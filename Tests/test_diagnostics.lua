@@ -33,7 +33,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "missing language keys: 0")
 		contains(text, "instance: none")
 		contains(text, "on: alerts, analytics, coach, export, monitor, multitarget, recording, replay, reports, timeline")
-		contains(text, "off: heatmap, profiles")
+		contains(text, "off: accessibility, heatmap, profiles")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()

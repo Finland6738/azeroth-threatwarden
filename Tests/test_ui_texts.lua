@@ -318,3 +318,65 @@ describe("the Profile card in Italian", function()
 		truthy(f.profileCopy.label:GetStringWidth() <= f.profileCopy:GetWidth() - 16, "the longest label fits its button")
 	end)
 end)
+
+describe("nothing on screen without a locale key, with accessibility (M8.4)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, multitarget = true, accessibility = true }
+		M.OnFilesLoaded(function() mark("enUS") end)
+	end)
+
+	it("in the Appearance card and in the monitor, with every kind of marks", function()
+		local ATW = AzerothThreatwarden
+		local shown = {}
+		local function read()
+			ATW.Window:Frame().pages.settings.view:Refresh()
+			for _, text in ipairs(texts({ ATW.Window:Frame() })) do shown[#shown + 1] = text end
+		end
+		build()
+		local pull = Fight.new{ mobs = { { key = "boss", tokens = { "target" } },
+			{ key = "add", tokens = { "nameplate1" } } } }
+		pull:at(0):start():threat("boss", "player", 500):threat("add", "player", 400)
+		pull:to(3)
+		ATW.Window:SelectTab("monitor")
+		ATW.ThreatList.view:Layout(380, 320)
+		for _, mode in ipairs({ "text", "icons", "both" }) do
+			ATW.Config:Set("account.settings.marks", mode)
+			ATW.Alerts.ToggleMute()
+			read()
+			ATW.Alerts.ToggleMute()
+			read()
+		end
+		local names = { Boss = true, Add = true, Testchar = true }   -- the units of the invented pull
+		local bad = {}
+		for _, text in ipairs(shown) do
+			if not names[text] and leftover(text) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		local all = table.concat(shown, "\n")
+		for _, key in ipairs({ "SET_COLOURS", "PALETTE_REDGREEN", "SET_MARKS", "MARK_MODE_TEXT", "MARK_MUTE" }) do
+			contains(all, key, key .. " was on screen")
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the short words of the marks fit their cells (SPEC-07 §5.3)", function()
+	before_boot(function(M) M.features = { monitor = true, multitarget = true, accessibility = true } end)
+
+	it("in English and in Italian", function()
+		local ATW = AzerothThreatwarden
+		local TREND = ATW.ThreatList.TREND_WIDTH
+		for _, lang in ipairs({ "enUS", "itIT" }) do
+			local words = ATW.Locale.Strings(lang)
+			for _, key in ipairs({ "MARK_UP", "MARK_DOWN", "MARK_FLAT", "MARK_OLD" }) do
+				-- the mock's width: 6 pt a byte; "−" is one glyph
+				local glyphs = select(2, words[key]:gsub("[^\128-\191]", ""))
+				truthy(glyphs * 6 <= TREND, lang .. " " .. key)
+			end
+			for _, key in ipairs({ "MARK_TANK", "MARK_HEALER", "MARK_DPS", "MARK_HOLDER", "MARK_PIN", "MARK_COACH",
+				"MARK_MUTE" }) do
+				truthy(#words[key] * 6 <= 48, lang .. " " .. key)
+			end
+		end
+	end)
+end)

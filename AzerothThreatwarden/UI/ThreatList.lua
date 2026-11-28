@@ -20,6 +20,10 @@
 -- With the `alerts` switch on, a right click on a row of another unit opens *Mute alerts about this unit* (SPEC-04
 -- §1.5, until the /reload); the tooltip of a muted row says so.
 -- During the demo (Core/Demo.lua) the data modules it reads are the invented ones and the footer says so.
+-- The secondary marks (role, holder, trend, prediction, stale, pin, footer) follow `account.settings.marks` through
+-- Theme.Mark (M8.4, SPEC-07 §5.3): in "words only" a short word takes the icon's place, and its column is given up where
+-- it does not fit (the tooltip keeps it); in "icons only" the footer is a warning icon or nothing, with its words in the
+-- tooltip. The state badge is the same in every mode.
 -- With the `heatmap` switch on and `account.settings.heatmap.rows` on (M8.3, SPEC-07 §3.2, ui-style §3.8), each row
 -- gets a tint of its state behind its content, in five steps (ThreatList.Heatmap): it repeats the badge, never replaces
 -- it, and an UNKNOWN row has none. With the switch or the setting off no heat texture is made.
@@ -33,12 +37,14 @@ ns.ThreatList, ns.modules.ThreatList = ThreatList, ThreatList
 local L, Widgets, Theme, Assets, Compat, Motion = ns.L, ns.Widgets, ns.Theme, ns.Assets, ns.Compat, ns.Motion
 local type, pairs, ipairs, tostring = type, pairs, ipairs, tostring
 local floor, max, min, sort = math.floor, math.max, math.min, table.sort
+local ShowMark = Widgets.ShowMark
 
 ThreatList.ROW_HEIGHT, ThreatList.HEADER_HEIGHT, ThreatList.NOTICE_HEIGHT = 20, 34, 12
 ThreatList.LISTHEAD_HEIGHT, ThreatList.FOOTER_HEIGHT = 14, 16
 ThreatList.PAD_X, ThreatList.PAD_TOP = 8, 4
 ThreatList.RESORT = 1                -- seconds between two automatic orderings (MON-13)
 ThreatList.TREND_WIDTH = 28          -- the trend cell: an arrow, or "~4 s" for a predicted overtake
+ThreatList.NAME_MIN = 36             -- "words only": a mark word gives up its column before the name gets narrower
 ThreatList.SORTS = ns.Config.SORTS
 ThreatList.DEFAULTS = { sort = ns.Config.MONITOR_DEFAULTS.sort, pinSelf = ns.Config.MONITOR_DEFAULTS.pinSelf }
 local SORT_PATH, PIN_PATH = "account.settings.monitor.sort", "account.settings.monitor.pinSelf"
@@ -578,23 +584,43 @@ end
 -- Columns of a row for a content width.
 function View:Columns(width)
 	local badge = self.badgeWidth
-	local c = { badge = badge, showRole = width >= 250, showTrend = width >= 230, showMargin = width >= 370 }
-	local x = 8
-	c.roleX = x
-	if c.showRole then x = x + 12 end
-	c.tankX = x
-	x = x + 12
-	c.nameX = x
-	local right = badge + 4
-	if c.showTrend then right = right + ThreatList.TREND_WIDTH + 2 end
-	if c.showMargin then right = right + 34 end
-	local rest = width - x - right - 4
-	c.track = rest >= 110
-	if c.track then
-		c.bar = min(max(70, floor(rest * 0.5)), rest - 40)
-	else
-		c.bar = 50
+	local c = { badge = badge, showRole = width >= 250, showTank = true, showTrend = width >= 230,
+		showMargin = width >= 370 }
+	local words = Theme.MarksMode() == "text"
+	local roleWidth, tankWidth = 12, 12
+	if words then
+		roleWidth = Widgets.MarkWidth("role-tank", "role-healer", "role-dps") + 3
+		tankWidth = Widgets.MarkWidth("holder") + 3
 	end
+	local x, rest
+	local function fit()
+		x = 8
+		c.roleX = x
+		if c.showRole then x = x + roleWidth end
+		c.tankX = x
+		if c.showTank then x = x + tankWidth end
+		local right = badge + 4
+		if c.showTrend then right = right + ThreatList.TREND_WIDTH + 2 end
+		if c.showMargin then right = right + 34 end
+		rest = width - x - right - 4
+		c.track = rest >= 110
+		if c.track then
+			c.bar = min(max(70, floor(rest * 0.5)), rest - 40)
+		else
+			c.bar = 50
+		end
+	end
+	fit()
+	-- a word needs more room than an icon: the role gives up its column first, then the holder
+	if words and c.showRole and rest - c.bar < ThreatList.NAME_MIN then
+		c.showRole = false
+		fit()
+	end
+	if words and rest - c.bar < ThreatList.NAME_MIN then
+		c.showTank = false
+		fit()
+	end
+	c.nameX = x
 	c.name = max(20, rest - c.bar)
 	c.barX = x + c.name + 4
 	c.marginX = c.barX + c.bar + 2
@@ -607,6 +633,7 @@ function View:Layout(width, height)
 	height = height - ThreatList.PAD_TOP - 2
 	if width == self.contentWidth and height == self.contentHeight then return end
 	self.contentWidth, self.contentHeight = width, height
+	if self.marks ~= Theme.MarksMode() then self:ApplyMarks() end
 	self.columns = self:Columns(width)
 	self.layoutVersion = self.layoutVersion + 1
 	for _, w in ipairs(self.widgets) do self:LayoutRow(w) end
@@ -702,8 +729,8 @@ local function fillRow(view, w, row)
 	show(w.ring, rec.unitToken == "player")
 	local roleIcon = rec.role and ROLE_ICON[rec.role]
 	if roleIcon then setIcon(w.role, roleIcon) end
-	show(w.role, c.showRole and roleIcon ~= nil)
-	show(w.tank, row.isHolder == true)
+	ShowMark(w.role, roleIcon or "role-dps", c.showRole and roleIcon ~= nil)
+	ShowMark(w.tank, "holder", c.showTank and row.isHolder == true)
 
 	local unknown = state == "UNKNOWN"
 	local stateOnly = not unknown and rec.mode == "state"
@@ -750,7 +777,7 @@ local function fillRow(view, w, row)
 			Theme.Tint(w.trend, token)
 		end
 	end
-	show(w.trend, c.showTrend and arrow ~= nil)
+	ShowMark(w.trend, arrow or "trend-flat", c.showTrend and arrow ~= nil, w.trend.token, "CENTER")
 	show(w.time, c.showTrend and eta ~= nil)
 	if eta then setText(view, w.time, eta) end
 
@@ -813,18 +840,20 @@ local function drawHeader(view, situation)
 		and ns.TargetTracker.Pinned() ~= nil and ns.TargetTracker.Pinned() == ns.TargetTracker.mobKey
 	pinned = pinned == true
 	show(view.unpin, pinned)
+	if pinned then ShowMark(view.unpin.icon, "pin", true, "text-2", "CENTER") end
+	local pinWidth = pinned and view.pinWidth or 0
 	if view.headerPinned ~= pinned then
 		view.headerPinned = pinned
 		view.mobLayout = nil
 		view.mob:ClearAllPoints()
-		view.mob:SetPoint("TOPLEFT", view.header, "TOPLEFT", pinned and 14 or 0, -1)
+		view.mob:SetPoint("TOPLEFT", view.header, "TOPLEFT", pinWidth, -1)
 	end
 	if view.mob.shownText ~= title or view.mobLayout ~= view.layoutVersion then
 		setText(view, view.mob, title)
 		-- as wide as its text (the kind sits right after it), cut when it does not fit
 		view.mobLayout = view.layoutVersion
 		view.mob:SetWidth(0)
-		view.mob:SetWidth(min(view.mob:GetStringWidth() + 1, view.mobMax - (pinned and 14 or 0)))
+		view.mob:SetWidth(min(view.mob:GetStringWidth() + 1, view.mobMax - pinWidth))
 	end
 	show(view.class, class ~= nil)
 	if class then setText(view, view.class, class) end
@@ -842,7 +871,8 @@ local function drawHeader(view, situation)
 	elseif situation == "ended" then tank = mobName end
 	view.tankWhy = fight and tankWhy or nil
 	show(view.tank, tank ~= nil)
-	show(view.tankIcon, fight and State.tank ~= nil)
+	-- "words only": the line already says "Tank: …", so the mark has no word of its own here
+	show(view.tankIcon, fight and State.tank ~= nil and view.marks ~= "text")
 	if tank then setText(view, view.tank, tank) end
 
 	local margin, marginWhy = nil, nil
@@ -910,6 +940,16 @@ local function drawFooter(view, situation)
 	view.valid = valid
 	setText(view, view.quality, text)
 	ink(view.quality, token)
+	-- "icons only": the words go to the tooltip and a warning icon says that the data is old or poor. The demo keeps its
+	-- words: they are no mark, they say that nothing on screen is real
+	local iconsOnly = view.marks == "icons" and not (ns.Demo and ns.Demo.IsActive())
+	show(view.quality, not iconsOnly)
+	local warn = iconsOnly and token == "warn"
+	if warn and not view.staleIcon then
+		view.staleIcon = iconTexture(view.footer, "stale", 10, "warn")
+		view.staleIcon:SetPoint("LEFT", view.footer, "LEFT", 0, 0)
+	end
+	if view.staleIcon then show(view.staleIcon, warn) end
 end
 
 local function listMessage(view, situation)
@@ -1102,6 +1142,20 @@ function View:MobsUpdated()
 	end
 end
 
+-- New marks (the setting, or the first layout): what depends on them outside a redraw (the pin's width, the place of
+-- the tank line); the rows are laid out again.
+function View:ApplyMarks()
+	local mode = Theme.MarksMode()
+	self.marks = mode
+	local words = mode == "text"
+	self.pinWidth = words and Widgets.MarkWidth("pin") + 4 or 14
+	self.unpin:SetWidth(self.pinWidth)
+	self.headerPinned, self.mobLayout = nil, nil
+	self.tank:ClearAllPoints()
+	self.tank:SetPoint("TOPLEFT", self.header, "TOPLEFT", words and 0 or 14, -20)
+	self.layoutVersion = self.layoutVersion + 1
+end
+
 -- Draws the view from the Data modules. A hidden view only notes that it is out of date.
 function View:Redraw()
 	if not (ns.Features and ns.Features.On("monitor")) or not self.columns then return end
@@ -1111,6 +1165,11 @@ function View:Redraw()
 	end
 	self.dirty = false
 	self.redraws = self.redraws + 1
+	if self.marks ~= Theme.MarksMode() then
+		self:ApplyMarks()
+		self.columns = self:Columns(self.contentWidth)
+		for _, w in ipairs(self.widgets) do self:LayoutRow(w) end
+	end
 	local situation = ThreatList.Situation()
 	self.situation = situation
 	drawHeader(self, situation)
@@ -1157,6 +1216,7 @@ function ThreatList.Build(page)
 	view:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -ThreatList.PAD_X, 2)
 	for name, fn in pairs(View) do view[name] = fn end
 	view.redraws, view.writes, view.sorts, view.layoutVersion = 0, 0, 0, 0
+	view.marks, view.pinWidth = "both", 14
 	view.widgets, view.order, view.member, view.keys = {}, {}, {}, {}
 	view.sortedAt, view.forceSort, view.mobKey = -math.huge, true, nil
 	view.headerHeight, view.shownRows = ThreatList.HEADER_HEIGHT, 0
@@ -1237,10 +1297,11 @@ function ThreatList.Build(page)
 	view.quality:SetPoint("LEFT", footer, "LEFT", 0, 0)
 	Widgets.Tooltip.Attach(footer, function()
 		if ns.Demo and ns.Demo.IsActive() then return L.MON_DEMO_TIP end
-		if view.valid == nil and (view.situation == "list" or view.situation == "unavailable") then
-			return L.WHY_NO_READS
-		end
-		return nil
+		local why = view.valid == nil and (view.situation == "list" or view.situation == "unavailable")
+			and L.WHY_NO_READS or nil
+		local text = view.marks == "icons" and view.quality.shownText or nil
+		if text and text ~= "" then return why and { text, why } or text end
+		return why
 	end, "TOP")
 
 	view:SetScript("OnShow", function(self) self:Redraw() end)

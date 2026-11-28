@@ -52,6 +52,19 @@ def esc(s):
 
 # ---- the themes: the tokens of UI/Theme.lua ---------------------------------------------------------------------------
 
+def palette(name):
+    """{state token: CSS colour} of Theme.STATE_PALETTES[name] of UI/Theme.lua."""
+    source = _read("UI", "Theme.lua").split("Theme.STATE_PALETTES = {", 1)[1]
+    block = re.search(r"^\t%s = \{[^\n]*\n(.*?)^\t\}," % name, source, re.M | re.S).group(1)
+    return dict(re.findall(r'\["([\w-]+)"\]\s*=\s*hex\("(#[0-9A-Fa-f]{6})"\)', block))
+
+
+def painted(name, html):
+    """`html` with the state colours of the palette `name`."""
+    style = "".join(f"--{token}:{colour};" for token, colour in palette(name).items())
+    return f'<div style="{style}">{html}</div>'
+
+
 def themes():
     """{theme id: {token: CSS colour}} read from Theme.themes of UI/Theme.lua."""
     if "themes" in _cache:
@@ -71,9 +84,8 @@ def themes():
                        r"rgba\(r, g, b, ([\d.]+)\)", source).groups()
     for token, alpha in zip(("border-subtle", "border", "border-strong"), alphas):
         out["aurora"][token] = "rgba(%s,%s,%s,%s)" % (*ink.groups(), alpha)
-    # the four state colours and their ink, the same in every theme (Theme.STATE)
-    state = re.search(r"^Theme\.STATE = \{(.*?)^\}", source, re.M | re.S).group(1)
-    for token, colour in re.findall(r'\["([\w-]+)"\]\s*=\s*hex\("(#[0-9A-Fa-f]{6})"\)', state):
+    # the four state colours and their ink, the same in every theme (the standard palette of Theme.STATE_PALETTES)
+    for token, colour in palette("standard").items():
         for theme in out:
             out[theme][token] = colour
     _cache["themes"] = out

@@ -6,7 +6,7 @@
 local ADDON_NAME, ns = ...
 ns = ns or {}
 local Widgets, Theme, Motion, Assets, L = ns.Widgets, ns.Theme, ns.Motion, ns.Assets, ns.L
-local type, max, min = type, math.max, math.min
+local type, max, min, select = type, math.max, math.min, select
 
 local function stateIcon(parent, size, token)
 	local icon = parent:CreateTexture(nil, "ARTWORK")
@@ -14,6 +14,59 @@ local function stateIcon(parent, size, token)
 	icon:SetSize(size, size)
 	Theme.Tint(icon, token)
 	return icon
+end
+
+-- --- secondary marks (SPEC-07 §5.3, M8.4) -----------------------------------------------------------------------------
+
+-- Shows the mark `id` (Theme.MARK_WORDS) of the icon texture `icon` as the marks setting asks: the icon, or, in "words
+-- only", its short word in `Row` and `token` (text-2) at the icon's place (the same `point` of both, LEFT by default).
+-- `shown` false hides both. The word is made the first time it is needed: with the default marks nothing is made.
+function Widgets.ShowMark(icon, id, shown, token, point)
+	local showIcon, key = Theme.Mark(id)
+	local drawn = shown and showIcon
+	if icon:IsShown() ~= drawn then icon:SetShown(drawn) end
+	local word = icon.word
+	if shown and key then
+		token = token or "text-2"
+		if not word then
+			word = Theme.NewText(icon:GetParent(), "Row", token)
+			word.token = token
+			if word.SetWordWrap then word:SetWordWrap(false) end
+			point = point or "LEFT"
+			word:SetPoint(point, icon, point, 0, 0)
+			icon.word = word
+		end
+		if word.token ~= token then
+			word.token = token
+			Theme.Text(word, token)
+		end
+		if word.key ~= key then
+			word.key = key
+			word:SetText(L[key])
+		end
+		if not word:IsShown() then word:Show() end
+	elseif word and word:IsShown() then
+		word:Hide()
+	end
+end
+
+local measure
+-- The width of the widest word of the marks `...` in the language on screen, in `Row`.
+function Widgets.MarkWidth(...)
+	if not measure then
+		local holder = CreateFrame("Frame")
+		holder:Hide()
+		measure = Theme.NewText(holder, "Row", "text-2")
+	end
+	local widest = 0
+	for i = 1, select("#", ...) do
+		local key = Theme.MARK_WORDS[(select(i, ...))]
+		if key then
+			measure:SetText(L[key])
+			widest = max(widest, measure:GetStringWidth())
+		end
+	end
+	return widest
 end
 
 -- --- StateBadge -------------------------------------------------------------------------------------------------------
@@ -205,10 +258,12 @@ function Widgets.ThreatBar(parent, opts)
 		local unknown = not isPercent(percent) or state == "unknown" or not Theme.STATES[state]
 		if unknown then state, percent = "unknown", nil end
 		estimated, predicted = estimated == true, predicted == true
+		local marks = Theme.MarksMode()
 		if self.state == state and self.percent == percent and self.estimated == estimated and self.predicted == predicted
-			and self.tooltip == tooltip then
+			and self.tooltip == tooltip and self.marks == marks then
 			return
 		end
+		self.marks = marks
 		local changedState = self.state ~= state
 		local previous = self.state
 		self.estimated, self.predicted = estimated, predicted
@@ -221,7 +276,7 @@ function Widgets.ThreatBar(parent, opts)
 		end
 		local ink = (unknown or estimated) and "text-2" or "text-1"
 		if self.ink ~= ink then self.ink = ink; Theme.Text(self.number, ink) end
-		self.predict:SetShown(not unknown and predicted)
+		Widgets.ShowMark(self.predict, "predict", not unknown and predicted)
 		self.over:SetShown(not unknown and percent > 100)
 		showUnknown(unknown)
 

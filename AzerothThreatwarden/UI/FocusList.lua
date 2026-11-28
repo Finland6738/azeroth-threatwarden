@@ -14,6 +14,9 @@
 -- game API is named here (ARC-02). A mob that cannot be read never shows a number (ADR 0003): its state is UNKNOWN,
 -- with the reason in the row and the tooltip. Redrawn on MOBS_UPDATED only while visible; a text is written only when it
 -- changes. With the `multitarget` switch off, or the setting off, nothing of it is shown.
+-- The secondary marks (the holder, the pull) follow `account.settings.marks` (M8.4, SPEC-07 §5.3): in "words only" a
+-- short word takes the holder icon's place, left out where it does not fit, and the pull icon goes; in "icons only" the
+-- pull bar shows the icon and the number, and its tooltip the words.
 -- During the demo the sources are the invented ones (Core/Demo.lua) and a mob cannot be pinned.
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -23,7 +26,8 @@ local FocusList = {}
 ns.FocusList, ns.modules.FocusList = FocusList, FocusList
 
 local L, Widgets, Theme, Assets, Compat = ns.L, ns.Widgets, ns.Theme, ns.Assets, ns.Compat
-local type, floor, max, min = type, math.floor, math.max, math.min
+local type, floor, max, min, tostring = type, math.floor, math.max, math.min, tostring
+local ShowMark = Widgets.ShowMark
 
 FocusList.BAR_HEIGHT, FocusList.ROW_HEIGHT = 20, 20
 FocusList.POOL = 12
@@ -376,6 +380,15 @@ function Focus:DrawBar(MT)
 	self.top = top
 	local title = n >= 2 and L.FOCUS_PULL:format(n) or L.FOCUS_PULL_ONLY
 	self.barTitle = title
+	local mode = Theme.MarksMode()
+	ShowMark(self.barIcon, "pull", true)
+	local labelX = mode == "text" and 4 or 20
+	if self.labelX ~= labelX then
+		self.labelX = labelX
+		self.barLabel:ClearAllPoints()
+		self.barLabel:SetPoint("LEFT", self.bar, "LEFT", labelX, 0)
+	end
+	if mode == "icons" then title = n >= 2 and tostring(n) or "" end
 	setText(self, self.barLabel, title)
 
 	local reach = MT.Reach()
@@ -399,7 +412,7 @@ function Focus:DrawBar(MT)
 
 	show(self.barBadge, badge ~= nil)
 	if badge then setBadge(self.barBadge, badge) end
-	local x = 18 + (self.barLabel:GetStringWidth() or 0) + 8
+	local x = labelX - 2 + (self.barLabel:GetStringWidth() or 0) + 8
 	if badge then
 		place(self.barBadge, self.bar, x)
 		x = x + (self.barBadge:GetWidth() or 0) + 6
@@ -422,9 +435,15 @@ function Focus:Columns(width)
 	c.name = max(36, floor(rest * 0.4))
 	c.middle = max(14, rest - c.name - 4)
 	c.middleX = c.nameX + c.name + 4
-	c.showHolderName = c.middle >= 70
-	c.holderName = c.showHolderName and floor((c.middle - 14) / 2) or 0
-	c.closestX = c.middleX + 14 + (c.showHolderName and c.holderName + 4 or 0)
+	-- the holder's mark: 14 pt for the icon; its word in "words only", left out where the middle cannot hold it
+	local mark = 14
+	if Theme.MarksMode() == "text" then mark = Widgets.MarkWidth("tank", "holder") + 4 end
+	c.showMark = mark <= c.middle
+	if not c.showMark then mark = 0 end
+	c.showHolderName = c.middle >= 56 + mark
+	c.holderX = c.middleX + mark
+	c.holderName = c.showHolderName and floor((c.middle - mark) / 2) or 0
+	c.closestX = c.holderX + (c.showHolderName and c.holderName + 4 or 0)
 	c.closest = max(0, c.middleX + c.middle - c.closestX)
 	c.percentX = width - right + 2
 	c.marginX = width - 32
@@ -493,7 +512,7 @@ function Focus:LayoutRow(w, unknown)
 	w.badge:SetWidth(c.badge)
 	w.nameWidth = unknown and c.unknownName or c.name
 	place(w.holderIcon, w, c.middleX)
-	place(w.holder, w, c.middleX + 14, max(1, c.holderName))
+	place(w.holder, w, c.holderX, max(1, c.holderName))
 	place(w.closest, w, c.closestX, max(1, c.closest))
 	place(w.percent, w, unknown and (self.contentWidth - 14) or c.percentX, unknown and 12 or 34)
 	place(w.margin, w, c.marginX, 30)
@@ -541,8 +560,11 @@ function Focus:FillRow(w, entry, now)
 		holder, icon = holderOf(entry)
 		closest, percent, above = closestOf(entry)
 	end
-	show(w.holderIcon, not unknown and icon ~= nil)
 	if icon then setIcon(w.holderIcon, icon, icon == "state-warning" and "state-warning" or "text-2") end
+	-- the word says "Tank" only for a holder whose role is tank
+	local held = not unknown and entry.holder
+	local markId = (held and held.role == "TANK") and "tank" or "holder"
+	ShowMark(w.holderIcon, markId, c.showMark and not unknown and icon ~= nil)
 	show(w.holder, not unknown and c.showHolderName)
 	if not unknown and c.showHolderName then setText(self, w.holder, holder or L.MON_DASH) end
 	local closestText = closest and (above and (closest .. " · " .. above) or closest) or L.MON_DASH
@@ -661,8 +683,9 @@ end
 
 -- Called by the view with its content width and the height the list gets.
 function Focus:Layout(width, height)
-	if width ~= self.contentWidth then
-		self.contentWidth = width
+	local marks = Theme.MarksMode()
+	if width ~= self.contentWidth or marks ~= self.marks then
+		self.contentWidth, self.marks = width, marks
 		self.columns = self:Columns(width)
 		self.layoutVersion = self.layoutVersion + 1
 	end

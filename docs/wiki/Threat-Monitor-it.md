@@ -152,6 +152,9 @@ vedere com'è il monitor e a provare le impostazioni.
 Il piede dice quanto sono vecchi i dati e quante letture degli ultimi 10 s erano utilizzabili. La pastiglia nella barra
 del titolo dice *In attesa*, *In diretta*, *Solo stato*, *Non disponibile* o *Demo*.
 
+Dalla `v0.8.0` si possono scegliere colori degli stati adatti al daltonismo e mostrare i piccoli segni solo a parole o
+solo a icone: [Impostazioni → Accessibilità](Settings-it#accessibilità).
+
 L'interfaccia è in italiano e in inglese:
 
 ![Il monitor in italiano, tema Aurora](../specs/mockups/previews/monitor-values-aurora-it.webp)

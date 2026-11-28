@@ -15,6 +15,8 @@
 --   multitarget      several mobs and dungeon focus (only if the probe allows it)   M7.R
 --   profiles, heatmap role profiles (Data/Profiles.lua, the Profile card, /atw profile); the heat of the monitor
 --                    rows, the overlay on the game's raid frames (UI/RaidOverlay.lua), the Heatmap card   M8.R
+--   accessibility    the colour-blind palettes and the secondary marks (UI/Theme.lua), Colours and Marks in the
+--                    Appearance card; off, `standard` and `both` apply                                   M8.R
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -32,6 +34,7 @@ local Features = {
 	multitarget = true,
 	profiles = false,
 	heatmap = false,
+	accessibility = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

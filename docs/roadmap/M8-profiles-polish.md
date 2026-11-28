@@ -147,9 +147,17 @@ every key M8.3 and M8.4 need, even with the switches off.
   `MARK_*` and `PALETTE_*` keys; the wiki *Settings* page and a section *Accessibility* (both languages); previews
   `settings-appearance` and `monitor` in the palettes.
 - Done when:
-  - [ ] Every palette passes ST-01–ST-03 and the heat rule in three themes, and its distances are recorded; the state
+  - [x] Every palette passes ST-01–ST-03 and the heat rule in three themes, and its distances are recorded; the state
     badge is the same in every mode; no mark loses information in any mode (the tooltip keeps it); the words fit at
     the minimum size in both languages; with the switch off `standard` and `both` apply.
+- *Done (2026-11-28): behind `accessibility` (off) `Theme.STATE_PALETTES`, `Theme.SetPalette`, `Theme.MarksMode` and
+  `Theme.Mark`; `Widgets.ShowMark`/`MarkWidth` and the marks of SPEC-07 §5.3 in the threat bar, the monitor, the pull
+  bar, the Dungeon Focus and the Coach strip; *Colours* (with a preview) and *Marks* in the *Appearance* card.
+  `redgreen` `#0D7FF2`/`#A67B00`/`#D35B4E`/`#828282` (smallest ΔE 23.0, deuteranopia), `blueyellow`
+  `#00908B`/`#D24DA6`/`#F43427`/`#828282` (smallest 42.9, tritanopia), luminance 0.214–0.223; contrasts, heat and
+  distances in ui-style §3.8 and §4.4. Choices and the series distance in SPEC-09 Q30. Previews `settings-appearance`,
+  `monitor-redgreen`, `monitor-blueyellow` (three themes, both languages). Tests: `test_marks.lua`, additions to
+  `test_theme.lua`, `test_settings.lua`, `test_ui_texts.lua`.*
 - Tests: additions to `test_theme.lua`, `test_settings.lua`, `test_ui_texts.lua`; `test_marks.lua` (SPEC-07 §6).
 - Real client: the palettes seen by colour-blind players (or a screen simulator); the marks at the minimum size and in
   Italian.

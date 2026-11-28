@@ -4,8 +4,9 @@
 -- Changes: the cards are Threatwarden's own (Appearance, Language, Profile while the `profiles` switch is on (SPEC-07
 -- §4.6), Window, Monitor while the `monitor` switch is on,
 -- Alerts while the `alerts` switch is on (SPEC-04 §4.2, its Coach switch with `coach`), Recording while the
--- `recording` switch is on (SPEC-05 §3.6), Heatmap while the `heatmap` switch is on (SPEC-07 §3.5), Reset); no model
--- file, because every value
+-- `recording` switch is on (SPEC-05 §3.6), Heatmap while the `heatmap` switch is on (SPEC-07 §3.5), Reset;
+-- Appearance has Colours and Marks while the `accessibility` switch is on (SPEC-07 §5.4)); no model file, because every
+-- value
 -- is a path of Core/Config.lua; the cards follow the width they get; the scale is saved when the slider is released.
 --
 -- Every control writes through Config:Set and the change applies at once through CONFIG_CHANGED (Theme, Motion,
@@ -53,6 +54,7 @@ local function coachOn() return ns.Features ~= nil and ns.Features.On("coach") e
 local function recordingOn() return ns.Features ~= nil and ns.Features.On("recording") end
 local function focusOn() return ns.Features ~= nil and ns.Features.On("multitarget") end
 local function heatmapOn() return ns.Features ~= nil and ns.Features.On("heatmap") end
+local function accessibilityOn() return ns.Features ~= nil and ns.Features.On("accessibility") end
 -- the Profile card: the `profiles` switch was on at login (Data/Profiles.lua registered its events)
 local function profilesOn() return ns.Profiles ~= nil and ns.Profiles.Enabled() end
 
@@ -206,12 +208,40 @@ local function segment(view, card, path, label, items)
 	return card:Add(controlRow(card, label, seg), 8, { stretch = true })
 end
 
+-- *Colours* (the three palettes, with the four state badges as they look) and *Marks* (SPEC-07 §5.4).
+local function buildAccessibility(view, f, card)
+	local function choice(path, field, label, ids, prefix)
+		View.CardText(card, "BodyMedium", "text-1", L[label], 12)
+		local items = {}
+		for i, id in ipairs(ids) do items[i] = { id = id, text = L[prefix .. id:upper()] } end
+		f[field] = Widgets.Segmented(card, items, function(id) write(view, card, path, id) end)
+		card:Add(f[field], 8)
+	end
+	choice("account.settings.palette", "palette", "SET_COLOURS", ns.Config.PALETTES, "PALETTE_")
+	local preview = CreateFrame("Frame", nil, card)
+	preview:SetHeight(Widgets.BADGE_HEIGHT_LARGE)
+	preview.badges = {}
+	local x = 0
+	for i, id in ipairs(Theme.STATE_ORDER) do
+		local badge = Widgets.StateBadge(preview, { large = true, state = id })
+		badge:SetPoint("LEFT", preview, "LEFT", x, 0)
+		x = x + badge:GetWidth() + 6
+		preview.badges[i] = badge
+	end
+	preview:SetWidth(x)
+	f.palettePreview = card:Add(preview, 8)
+	View.CardText(card, "Small", "text-3", L["SET_COLOURS_NOTE"], 4)
+	choice("account.settings.marks", "marks", "SET_MARKS", ns.Config.MARKS, "MARK_MODE_")
+	View.CardText(card, "Small", "text-3", L["SET_MARKS_NOTE"], 4)
+end
+
 local function buildAppearance(view, f, page)
 	local card = View.StackCard(page.frame)
 	View.CardText(card, "H2", "text-1", L["SET_APPEARANCE"], 0)
 	local themes = {}
 	for i, id in ipairs(Theme.List()) do themes[i] = { id = id, text = L["THEME_" .. id:upper()] } end
 	f.theme = segment(view, card, "account.settings.theme", L["SET_THEME"], themes)
+	if accessibilityOn() then buildAccessibility(view, f, card) end
 	f.effects = switch(view, card, "account.settings.effects", L["SET_EFFECTS"])
 	View.CardText(card, "Small", "text-3", L["SET_EFFECTS_NOTE"], 2)
 	f.animations = switch(view, card, "account.settings.animations", L["SET_ANIMATIONS"])
@@ -777,6 +807,10 @@ end
 local function refreshSettings(view, f)
 	local theme = get("account.settings.theme")
 	f.theme.control:Select(theme or Theme.DEFAULT)
+	if f.palette then
+		f.palette:Select(get("account.settings.palette") or "standard")
+		f.marks:Select(get("account.settings.marks") or "both")
+	end
 	f.effects.control:SetOn(get("account.settings.effects") ~= false, true)
 	f.animations.control:SetOn(get("account.settings.animations") ~= false, true)
 	f.font.control:Select(get("account.settings.font") or "addon")

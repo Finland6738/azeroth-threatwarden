@@ -812,6 +812,10 @@ risposte proposte in [Q30](SPEC-09-risks-open-questions.md).
 | `blueyellow` | *Blue-yellow friendly* | tritanopia | SAFE verde-acqua, WARNING rosa, DANGER rosso, UNKNOWN grigio neutro |
 
 - Il cambio vale subito (`Theme` ridipinge ed emette `THEME_CHANGED`), senza `/reload`.
+- *M8.4*: i valori sono in [ui-style §4.4](ui-style.md#44-tavolozze-per-il-daltonismo-e-segni-m8) con contrasti e
+  distanze: `redgreen` `#0D7FF2`, `#A67B00`, `#D35B4E`, `#828282` (minimo ΔE 23,0 in deuteranopia, 35,8 in
+  protanopia); `blueyellow` `#00908B`, `#D24DA6`, `#F43427`, `#828282` (minimo 42,9 in tritanopia). La regola del calore
+  di §3.2 regge in ogni tavolozza. `Theme.SetPalette` ridipinge senza salvare; il valore salvato lo scrive la card.
 - **Limite detto com'è**: per reggere insieme i temi scuri e quello chiaro un riempimento di stato deve stare in una
   fascia stretta di luminanza (circa 0,20–0,27, ui-style §4.3), quindi per chi vede un solo asse di colore le quattro
   tinte non possono distinguersi molto; per questo la garanzia vera è AC-01 (forma dell'icona e parola), e la tavolozza
@@ -834,6 +838,15 @@ Riguarda i **segni secondari** della disposizione compatta, non il distintivo di
   loro cella alla larghezza minima (220 pt) in inglese e in italiano; dove non stanno, la cella si nasconde come le
   colonne della finestra stretta (SPEC-03 §2.6) e il tooltip dice tutto.
 - `icons` non toglie mai un'informazione: ciò che non è più scritto resta nel tooltip.
+- *M8.4* (`Theme.Mark`, `Widgets.ShowMark`): la parola sta in `Row`, `text-2`, al posto dell'icona. Chi tiene il mob è
+  *Aggro* nelle righe del monitor (il ruolo, accanto, dice già *Tank*, e chi tiene il mob può non esserlo); nel Dungeon
+  Focus è *Tank* se chi lo tiene ha il ruolo di tank, *Aggro* negli altri casi. Nell'intestazione il segno `tank` in
+  `text` non ha parola: la riga dice già *Tank: …*. In una riga stretta la colonna del ruolo si cede per prima, poi
+  quella di chi tiene il mob, quando il nome scenderebbe sotto 36 pt (`ThreatList.NAME_MIN`); la striscia del Coach
+  salta una parola se il testo scenderebbe sotto 40 pt (`CoachStrip.MIN_TEXT`). In `icons` il piede mostra l'icona
+  `stale` in `warn` quando il piede sarebbe in `warn` (dati vecchi o scarsi, portata ridotta), altrimenti niente, e il
+  testo è nel tooltip; il testo della **demo** resta scritto in ogni modalità (non è un segno: dice che i dati sono
+  inventati). Timeline, replay, report e i segni sui riquadri del raid non cambiano con le modalità.
 
 ### 5.4 Impostazioni e card
 
@@ -842,6 +855,9 @@ predefinito `both`), per **account** come l'aspetto (ui-style §2), nello schema
 profili. Nella card *Appearance*, sotto il tema: *Colours* (le tre tavolozze, con un'anteprima dei quattro distintivi)
 e *Marks* (*Icons and words*, *Words only*, *Icons only*). L'interruttore `accessibility` (§6) li nasconde finché è
 spento, e allora valgono `standard` e `both`.
+
+*M8.4*: *Colours* e *Marks* sono selettori a pillole sotto *Theme*; l'anteprima sono i quattro distintivi grandi, che
+seguono la tavolozza scelta. Con l'interruttore spento la card non li costruisce e le scelte salvate restano.
 
 ## 6. Moduli, eventi, interruttori e test per step (M8.2–M8.4)
 

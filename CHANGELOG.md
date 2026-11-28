@@ -7,6 +7,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M8.4: **accessibility**, behind the `accessibility` switch, which stays off until `v0.8.0`: nothing of it is visible
+  yet, and with the switch off the standard colours and *Icons and words* apply. Two colour-blind palettes besides
+  *Standard*, *Red-green friendly* (blue, golden amber, vermilion, grey) and *Blue-yellow friendly* (teal, pink, red,
+  grey), change only the four state colours: each keeps the same contrast in the three themes and keeps Safe, Warning
+  and Danger apart in the simulated vision it is for (the figures are in ui-style §4.4; there is no free colour choice).
+  *Marks* chooses how the small marks show: *Icons and words* (as before), *Words only* (role, who holds the mob,
+  trend, prediction, old data, pull, pin, Coach and mute as short words, left out where they do not fit) or *Icons only*
+  (the pull bar shows the icon and the number, the footer a warning icon when the data is poor, with the words in the
+  tooltip; the demo keeps saying it is a demo). The state badge always shows its icon and word, and nothing is lost:
+  the tooltips keep it. Both are in the *Appearance* card, with a preview of the four badges, and apply at once. Not
+  verified in the game: the palettes seen by colour-blind players, the words at the minimum size.
 - M8.3: the **heatmap**, behind the `heatmap` switch, which stays off until `v0.8.0`: nothing of it is visible yet, and
   with the switch off it makes no frame and registers no game event. Each row of the Threat Monitor gets a light tint of
   its own state, in five steps (none on Unknown, nor on Safe below 50 %; stronger as a Warning nears Danger; strongest

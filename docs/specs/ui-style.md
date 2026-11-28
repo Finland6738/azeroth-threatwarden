@@ -211,14 +211,25 @@ token nuovo: il calore usa i token di stato (§4.2) della tavolozza attiva (§4.
 
 La regola del contrasto con il calore (testo sul fondo mescolato al passo 4) è in SPEC-07 §3.2. **M8.3** l'ha misurata
 (`Tests/test_theme.lua`): il valore peggiore di ogni inchiostro sul token di stato (SAFE, WARNING, DANGER) al passo 4
-(trasparenza 0,18) sopra `surface-1` e `surface-2`, nella tavolozza `standard`; `Heatmap.ALPHA[4]` resta 0,18 perché
-ogni combinazione regge. M8.4 aggiunge le righe delle altre due tavolozze.
+(trasparenza 0,18) sopra `surface-1` e `surface-2`, in ogni tavolozza (la prima tabella è `standard`);
+`Heatmap.ALPHA[4]` resta 0,18 perché ogni combinazione regge.
 
 | Tema | `text-1` (≥ 4,5) | `text-2` (≥ 4,5) | `text-3` (≥ 3) | `accent-text` (≥ 4,5) |
 |---|---|---|---|---|
 | Nebula | 13,38 | 8,08 | 5,01 | 6,53 |
 | Aurora | 12,09 | 5,95 | 4,24 | 4,95 |
 | Warden | 10,19 | 7,26 | 4,41 | 6,42 |
+
+Le altre due tavolozze (**M8.4**, §4.4), stesso calcolo:
+
+| Tavolozza · tema | `text-1` (≥ 4,5) | `text-2` (≥ 4,5) | `text-3` (≥ 3) | `accent-text` (≥ 4,5) |
+|---|---|---|---|---|
+| `redgreen` · Nebula | 13,32 | 8,04 | 4,99 | 6,51 |
+| `redgreen` · Aurora | 12,28 | 6,04 | 4,30 | 5,03 |
+| `redgreen` · Warden | 10,25 | 7,30 | 4,43 | 6,46 |
+| `blueyellow` · Nebula | 13,30 | 8,03 | 4,99 | 6,50 |
+| `blueyellow` · Aurora | 11,86 | 5,84 | 4,15 | 4,86 |
+| `blueyellow` · Warden | 10,19 | 7,26 | 4,41 | 6,42 |
 
 La barra della riga non si mescola col calore: il riempimento di stato sta sul suo binario `surface-3` opaco, disegnato
 sopra il calore (e nascosto con il binario nelle righe strette), quindi vale ST-03 com'è (§4.3). Sul fondo mescolato
@@ -323,27 +334,68 @@ scuri e chiari), quindi un valore non si cambia senza ricalcolare la tabella; le
 
 ### 4.4 Tavolozze per il daltonismo e segni (M8)
 
-Fissato in M8.1; il comportamento è in [SPEC-07 §5](SPEC-07-multi-target-heatmap-profiles.md#5-accessibilità-m84).
-Una **tavolozza** sostituisce soltanto i quattro riempimenti di §4.2 (`Theme.STATE_PALETTES[palette]`, con
-`Theme.STATE` che punta a quella attiva); `on-state` resta `#0A0F14`, i temi non cambiano (ST-01) e le regole ST-02,
-ST-03 e §4.3 valgono per ogni tavolozza.
+Fissato in M8.1, valori e misure in **M8.4**; il comportamento è in
+[SPEC-07 §5](SPEC-07-multi-target-heatmap-profiles.md#5-accessibilità-m84). Una **tavolozza** sostituisce soltanto i
+quattro riempimenti di §4.2 (`Theme.STATE_PALETTES[palette]`, con `Theme.STATE` che punta a quella attiva); `on-state`
+resta `#0A0F14`, i temi non cambiano (ST-01) e le regole ST-02, ST-03 e §4.3 valgono per ogni tavolozza.
 
-| Tavolozza | `state-safe` | `state-warning` | `state-danger` | `state-unknown` |
+| Tavolozza | Per | `state-safe` | `state-warning` | `state-danger` | `state-unknown` |
+|---|---|---|---|---|---|
+| `standard` | tutti | `#299159` (verde) | `#B07309` (ambra) | `#E5473C` (rosso) | `#6F819A` (grigio-blu) |
+| `redgreen` | deuteranopia e protanopia | `#0D7FF2` (blu) | `#A67B00` (giallo-ambra) | `#D35B4E` (vermiglio) | `#828282` (grigio neutro) |
+| `blueyellow` | tritanopia | `#00908B` (verde-acqua) | `#D24DA6` (rosa) | `#F43427` (rosso) | `#828282` (grigio neutro) |
+
+**Contrasto** (formula di §4.3; le calcola `Tests/test_theme.lua`; `on-state` sul riempimento, minimo 4,5:1; il
+riempimento sul peggiore di `bg`, `surface-1/2/3`, `raised` di ogni tema, minimo 3:1). Tutti i riempimenti hanno una
+luminanza relativa fra 0,214 e 0,223, dentro la fascia che regge entrambe le regole.
+
+| Tavolozza | Token | `on-state` | Nebula | Aurora | Warden |
+|---|---|---|---|---|---|
+| `standard` | `state-safe` `#299159` | 4,85 | 3,95 | 3,23 | 3,02 |
+| `standard` | `state-warning` `#B07309` | 4,86 | 3,96 | 3,23 | 3,03 |
+| `standard` | `state-danger` `#E5473C` | 4,85 | 3,96 | 3,23 | 3,03 |
+| `standard` | `state-unknown` `#6F819A` | 4,84 | 3,95 | 3,24 | 3,02 |
+| `redgreen` | `state-safe` `#0D7FF2` | 4,89 | 3,99 | 3,21 | 3,05 |
+| `redgreen` | `state-warning` `#A67B00` | 5,00 | 4,08 | 3,14 | 3,12 |
+| `redgreen` | `state-danger` `#D35B4E` | 4,93 | 4,02 | 3,18 | 3,07 |
+| `redgreen` | `state-unknown` `#828282` | 5,01 | 4,09 | 3,13 | 3,12 |
+| `blueyellow` | `state-safe` `#00908B` | 4,91 | 4,01 | 3,19 | 3,06 |
+| `blueyellow` | `state-warning` `#D24DA6` | 4,90 | 4,00 | 3,20 | 3,06 |
+| `blueyellow` | `state-danger` `#F43427` | 4,92 | 4,01 | 3,19 | 3,07 |
+| `blueyellow` | `state-unknown` `#828282` | 5,01 | 4,09 | 3,13 | 3,12 |
+
+**Distanze** (ΔE CIE76 in CIELAB, D65; visione simulata di Machado, Oliveira e Fernandes 2009 a gravità piena, sul
+RGB lineare; le misura e le scrive `Tests/test_theme.lua`). Il minimo di 15 (AC-04) vale per la visione a cui la
+tavolozza è destinata: protanopia e deuteranopia per `redgreen`, tritanopia per `blueyellow`; `standard` non ha un
+minimo.
+
+| Tavolozza | Visione | SAFE–WARNING | SAFE–DANGER | WARNING–DANGER |
 |---|---|---|---|---|
-| `standard` | `#299159` | `#B07309` | `#E5473C` | `#6F819A` |
-| `redgreen` | blu (proposta) | giallo-ambra (proposta) | arancio-vermiglio (proposta) | grigio neutro (proposta) |
-| `blueyellow` | verde-acqua (proposta) | rosa (proposta) | rosso (proposta) | grigio neutro (proposta) |
+| `standard` | normale | 70,1 | 104,8 | 46,6 |
+| `standard` | protanopia | 28,9 | 10,9 | 27,7 |
+| `standard` | deuteranopia | 39,7 | 29,3 | 11,3 |
+| `standard` | tritanopia | 75,2 | 121,5 | 46,6 |
+| `redgreen` | normale | 125,8 | 101,5 | 48,6 |
+| `redgreen` | protanopia | 119,5 | 84,5 | 35,8 |
+| `redgreen` | deuteranopia | 128,5 | 105,9 | 23,0 |
+| `redgreen` | tritanopia | 65,1 | 101,1 | 36,9 |
+| `blueyellow` | normale | 95,5 | 119,4 | 75,0 |
+| `blueyellow` | protanopia | 31,6 | 42,9 | 71,3 |
+| `blueyellow` | deuteranopia | 7,5 | 68,9 | 74,0 |
+| `blueyellow` | tritanopia | 94,7 | 126,8 | 42,9 |
 
-- I valori di `redgreen` e `blueyellow` li fissa **M8.4** con `Tests/test_theme.lua`: ogni riempimento nella fascia di
-  luminanza che regge `on-state` ≥ 4,5:1 e ≥ 3:1 su ogni superficie dei tre temi (in pratica circa 0,20–0,27), e la
-  distanza ΔE (CIE76) fra SAFE, WARNING e DANGER nella visione simulata a cui la tavolozza è destinata (Machado 2009)
-  di almeno 15, o il massimo che la fascia permette (Q30). M8.4 sostituisce le parole *proposta* con i valori e scrive
-  qui la tabella dei contrasti e delle distanze.
-- La tavolozza `standard` si misura con le stesse simulazioni e le sue distanze si scrivono (senza un minimo: sono i
-  colori dell'identità, §5).
+- Le due tavolozze allargano la distanza SAFE–DANGER, la coppia che conta di più, nella visione a cui sono destinate
+  (con `standard` è 10,9 per la protanopia, 29,3 per la deuteranopia, 121,5 per la tritanopia).
+- `blueyellow` non è per chi ha deuteranopia (SAFE–WARNING 7,5): ogni tavolozza è per la sua visione, e la garanzia
+  resta icona e parola (ST-02).
+- **Serie della timeline** (SR-02, ΔE ≥ 30 dai token di stato): i colori delle serie non cambiano (AC-02) e la regola
+  è controllata su `standard`; nelle altre due tavolozze il minimo scende a 24,3 (`redgreen`, SAFE blu) e a 15,0
+  (`blueyellow`, WARNING rosa). Sono linee contro strisce di stato, di forma diversa; da guardare in gioco (checklist
+  M8, [Q30](SPEC-09-risks-open-questions.md)).
 - **Segni** (`settings.marks`): `both`, `text`, `icons` cambiano solo i segni secondari (ruolo, tank, trend,
   previsione, dato vecchio, pull, pin, Coach, silenzio, piede); il distintivo di stato è lo stesso in tutte e tre.
-  Le parole brevi di `text` stanno in `Row` o `Small`, `text-2`, nello spazio dell'icona che sostituiscono.
+  Le parole brevi di `text` stanno in `Row`, `text-2`, nello spazio dell'icona che sostituiscono
+  ([SPEC-07 §5.3](SPEC-07-multi-target-heatmap-profiles.md#53-segni-icone-e-parole-settingsmarks)).
 
 ## 5. Logo e crediti
 

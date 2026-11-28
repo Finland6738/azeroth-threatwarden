@@ -148,6 +148,9 @@ looks like and to try the settings.
 The footer says how old the data is and how many reads of the last 10 s were usable. The pill in the title bar says
 *Idle*, *Live*, *State only*, *Unavailable* or *Demo*.
 
+From `v0.8.0` you can choose colour-blind friendly state colours and show the small marks as words only or icons only:
+[Settings → Accessibility](Settings#accessibility).
+
 The interface is also in Italian:
 
 ![The monitor in Italian, theme Aurora](../specs/mockups/previews/monitor-values-aurora-it.webp)

@@ -21,7 +21,8 @@ local SAME = {
 		REPORTS_REPLAY = true, ANALYTICS_PCT_WHOLE = true, ANALYTICS_APPROX = true, ANALYTICS_PAGE = true,
 		ANALYTICS_HEADER = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_AGG_PART = true, ANALYTICS_AGG_DATED = true,
 		ANALYTICS_MARK_CALCULATED = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true,
-		HEATMAP_TITLE = true },
+		HEATMAP_TITLE = true, PALETTE_STANDARD = true, MARK_TANK = true, MARK_DPS = true, MARK_HOLDER = true,
+		MARK_UP = true, MARK_DOWN = true, MARK_FLAT = true, MARK_PREDICT = true, MARK_COACH = true },
 }
 
 -- The checks, as functions that return a list of problems: the group at the end proves they find them. -----------

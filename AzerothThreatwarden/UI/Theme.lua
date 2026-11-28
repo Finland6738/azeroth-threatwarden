@@ -1,13 +1,16 @@
 -- Theme: the tokens of docs/specs/ui-style.md sections 3.5 and 4 in three themes (Nebula, Aurora, Warden), the four
--- state tokens of the threat (the same in every theme), the registry of tinted regions, font objects, the Px() helper and the 9-slice
--- shapes. Lua 5.1; UI only, no game data. This is the only file of the addon that writes a colour (tools/check_addon.py).
+-- state tokens of the threat (the same in every theme) in the palettes of 4.4, the secondary marks (SPEC-07 §5), the
+-- registry of tinted regions, font objects, the Px() helper and the 9-slice shapes. Lua 5.1; UI only, no game data. This is the only file of the addon that writes a colour (tools/check_addon.py).
 -- Adapted from Azeroth Accord (UI/Theme.lua, itself from Finland Dragon Credit Points), same owner, GPL-3.0 (ADR 0012).
 -- Changes: the Warden theme takes the place of Accord's, Theme.STATE, the compact fonts, and every client call through
 -- Core/Compat.lua (ARC-02). The look is saved per ACCOUNT (account.settings.theme / effects / animations / font).
 -- * Every texture is white; a region that shows a token registers itself (Theme.Tint / Theme.Text / Theme.Call) and
 --   Theme.Apply recolours all of them without /reload. The registry has weak keys: a region that is gone costs nothing.
 -- * A font that fails to load falls back to the game's font (SetFont answers false); "Font: game" forces the fallback.
--- * Bus: THEME_CHANGED(themeId) after Apply; it listens to CONFIG_LOADED (reads the saved look) and CONFIG_CHANGED.
+-- * With the `accessibility` switch on (M8.4) the saved palette and marks (account.settings.palette / marks) apply;
+--   off, `standard` and `both`.
+-- * Bus: THEME_CHANGED(themeId) after Apply (also for a new palette or new marks); it listens to CONFIG_LOADED (reads
+--   the saved look) and CONFIG_CHANGED.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 
@@ -88,11 +91,26 @@ Theme.ORDER = { "nebula", "aurora", "warden" }
 Theme.DEFAULT = "nebula"
 
 -- The four state colours of the threat (ui-style 4.2, ADR 0015 rule 4): outside the themes, so that no theme can change
--- them (ST-01), plus `on-state`, the ink of the word and the icon inside a state badge.
-Theme.STATE = {
-	["state-safe"] = hex("#299159"), ["state-warning"] = hex("#B07309"), ["state-danger"] = hex("#E5473C"),
-	["state-unknown"] = hex("#6F819A"), ["on-state"] = hex("#0A0F14"),
+-- them (ST-01), plus `on-state`, the ink of the word and the icon inside a state badge. A palette (ui-style 4.4, SPEC-07
+-- §5.2) replaces only the four fills; every fill stays in the narrow luminance band that holds 4.5:1 for `on-state` and
+-- 3:1 on every surface of every theme (Tests/test_theme.lua recomputes all of it).
+Theme.PALETTE_ORDER = { "standard", "redgreen", "blueyellow" }
+Theme.STATE_PALETTES = {
+	standard = {
+		["state-safe"] = hex("#299159"), ["state-warning"] = hex("#B07309"), ["state-danger"] = hex("#E5473C"),
+		["state-unknown"] = hex("#6F819A"), ["on-state"] = hex("#0A0F14"),
+	},
+	redgreen = {   -- for deuteranopia and protanopia: blue, golden amber, vermilion, neutral grey
+		["state-safe"] = hex("#0D7FF2"), ["state-warning"] = hex("#A67B00"), ["state-danger"] = hex("#D35B4E"),
+		["state-unknown"] = hex("#828282"), ["on-state"] = hex("#0A0F14"),
+	},
+	blueyellow = {   -- for tritanopia: teal, pink, red, neutral grey
+		["state-safe"] = hex("#00908B"), ["state-warning"] = hex("#D24DA6"), ["state-danger"] = hex("#F43427"),
+		["state-unknown"] = hex("#828282"), ["on-state"] = hex("#0A0F14"),
+	},
 }
+-- The table of the active palette: what Theme.Color reads for a state token.
+Theme.STATE = Theme.STATE_PALETTES.standard
 -- How each state shows (ST-02: always an icon and a word together). `labelKey` is a key of Locales/.
 Theme.STATE_ORDER = { "safe", "warning", "danger", "unknown" }
 Theme.STATES = {
@@ -121,6 +139,63 @@ function Theme.Color(token, themeId)
 	local c = Theme.STATE[token] or (Theme.themes[themeId or current] or Theme.themes[Theme.DEFAULT])[token]
 	if not c then return 1, 0, 1, 1 end
 	return c[1], c[2], c[3], c[4]
+end
+
+-- --- palettes and secondary marks (SPEC-07 §5, M8.4) ------------------------------------------------------------------
+
+local palette, marks = "standard", "both"
+local MARK_MODES = { both = true, text = true, icons = true }
+
+-- The saved account.settings.<name> while the `accessibility` switch is on; else nil (the default applies).
+local function saved(name)
+	if not (ns.Features and ns.Features.On("accessibility")) then return nil end
+	local cfg = ns.Config
+	if cfg and cfg.db then return cfg:Get("account.settings." .. name) end
+	return nil
+end
+
+local function usePalette(id)
+	palette = id
+	Theme.STATE = Theme.STATE_PALETTES[id]
+end
+
+-- Reads the saved palette and marks (no repaint: the caller applies).
+local function readAccessibility()
+	local id = saved("palette")
+	usePalette(Theme.STATE_PALETTES[id or ""] and id or "standard")
+	local mode = saved("marks")
+	marks = MARK_MODES[mode or ""] and mode or "both"
+end
+
+function Theme.Palette() return palette end
+
+-- Switches the four state fills and recolours every registered region, without /reload. Returns true when the palette
+-- exists. It saves nothing: the Settings card writes account.settings.palette and the theme follows.
+function Theme.SetPalette(id)
+	if not Theme.STATE_PALETTES[id or ""] then return false end
+	usePalette(id)
+	return Theme.Apply()
+end
+
+-- "both", "text" or "icons": how the secondary marks show (never the state badge, AC-01).
+function Theme.MarksMode() return marks end
+
+-- The locale key of the short word of each mark in "text" mode (SPEC-07 §5.3); false: the mark has no word there (the
+-- pull bar keeps its own words). `holder` marks the unit that holds the mob when its role is not tank.
+Theme.MARK_WORDS = {
+	tank = "MARK_TANK", holder = "MARK_HOLDER", ["role-tank"] = "MARK_TANK", ["role-healer"] = "MARK_HEALER",
+	["role-dps"] = "MARK_DPS", ["trend-up"] = "MARK_UP", ["trend-down"] = "MARK_DOWN", ["trend-flat"] = "MARK_FLAT",
+	predict = "MARK_PREDICT", stale = "MARK_OLD", pin = "MARK_PIN", coach = "MARK_COACH", mute = "MARK_MUTE",
+	pull = false,
+}
+
+-- How the mark `id` shows: whether its icon is drawn, and the locale key of the word that takes its place (or nil).
+function Theme.Mark(id)
+	if marks == "text" then
+		local key = Theme.MARK_WORDS[id]
+		if key ~= nil then return false, key or nil end
+	end
+	return true, nil
 end
 
 -- --- the registry of tinted regions -----------------------------------------------------------------------------------
@@ -434,12 +509,16 @@ end
 -- once, the effects (glows, shadows, text glow) at once, the fonts (a new font file is only read when the client starts).
 if ns.Bus then
 	ns.Bus.On("CONFIG_LOADED", function()
+		readAccessibility()
 		Theme.Load()
 		Theme.SetupFonts()
 	end)
 	ns.Bus.On("CONFIG_CHANGED", function(path)
 		if path == "account.settings.theme" then Theme.Load()
 		elseif path == "account.settings.effects" then Theme.Apply()
+		elseif path == "account.settings.palette" or path == "account.settings.marks" then
+			readAccessibility()
+			Theme.Apply()
 		elseif path == "account.settings.font" then Theme.SetupFonts() end
 	end)
 end

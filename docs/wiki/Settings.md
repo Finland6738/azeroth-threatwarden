@@ -26,9 +26,62 @@ Saved for the whole account.
 | Neon effects | on / off: glows and shadows; off gives a flat look | on |
 | Animations | on / off: fades and slides; off makes every change immediate | on |
 | Font | **Addon font** (Orbitron, Outfit, JetBrains Mono) or **Game font** | Addon font |
+| Colours | *from `v0.8.0`*: **Standard**, **Red-green friendly** or **Blue-yellow friendly** ([Accessibility](#accessibility)) | Standard |
+| Marks | *from `v0.8.0`*: **Icons and words**, **Words only** or **Icons only** ([Accessibility](#accessibility)) | Icons and words |
 
 A change of **font** is complete only after you **restart the game**: the game reads new font files only when it starts.
 The colours of the threat states do not change with the theme.
+
+## Accessibility
+
+> **Coming in `v0.8.0`**: built and tested offline, switched off in this version, not verified in game.
+
+Two choices in the *Appearance* card, under the theme, saved for the whole account (they are not part of the
+[role profiles](#role-profiles)). They apply at once, without a reload. Under *Colours* the card shows the four state
+badges as they look.
+
+![The Appearance card with Colours and Marks, theme Nebula](../specs/mockups/previews/settings-appearance-nebula.webp)
+
+**Whatever you choose, a state is always an icon and a word** (Safe, Warning, Danger, Unknown): colour is never the
+only way to read it, and nothing flashes or has to move to be understood.
+
+### Colours
+
+Only the four state colours change; the theme, the class colours and the lines of the timeline stay as they are. You
+cannot pick a colour of your own: a free colour could not guarantee that the words stay readable.
+
+| Palette | For | Safe · Warning · Danger · Unknown |
+|---|---|---|
+| Standard | everyone | green · amber · red · blue-grey |
+| Red-green friendly | deuteranopia and protanopia | blue · golden amber · vermilion · grey |
+| Blue-yellow friendly | tritanopia | teal · pink · red · grey |
+
+To stay readable on dark and light themes at once, the four colours have about the same brightness: a palette puts
+Safe, Warning and Danger further apart for the vision it is made for, but the icon and the word are what carries the
+meaning. Each palette is for its own kind of colour vision; if one does not help you, try the others. They have been
+checked with a computer simulation, not by colour-blind players.
+
+![The monitor with the red-green friendly palette, theme Warden](../specs/mockups/previews/monitor-redgreen-warden.webp)
+
+![The monitor in Italian with the blue-yellow friendly palette, theme Nebula](../specs/mockups/previews/monitor-blueyellow-nebula-it.webp)
+
+### Marks
+
+The small marks are the ones besides the state badge.
+
+| Mark | Icons and words (default) | Words only | Icons only |
+|---|---|---|---|
+| the role of a unit | icon | *Tank*, *Heal*, *DPS* | icon |
+| who holds the mob | icon | *Aggro* (*Tank* in the Dungeon Focus when it is the tank) | icon |
+| trend and prediction | icon, and `~4 s` | `+`, `−`, `=`, `~`, and `~4 s` | icon, and `~4 s` |
+| old data | icon | *old* | icon |
+| the pull bar | icon and *Pull · 5* | *Pull · 5* | icon and `5` |
+| pinned mob, Coach, muted alerts | icon | *Pinned*, *Coach*, *Muted* | icon |
+| the footer (data quality) | words | words | a warning icon when the data is old or poor, else nothing |
+
+In a narrow window a word that has no room is left out (the role first, then *Aggro*); **the tooltip always says it**.
+With *Icons only* the footer's words are in its tooltip. During the [demo](Threat-Monitor#demo-mode) the footer keeps
+saying that the fight is invented.
 
 ## Language
 

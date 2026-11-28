@@ -18,6 +18,8 @@
 -- A predicted basis adds the `predict` icon, an estimated or predicted one a confidence pill; `mute` at the right while
 -- the alerts are muted. The tooltip says the whole text, why, the category and the confidence, and since when.
 --
+-- The `coach`, `mute` and `predict` marks follow `account.settings.marks` (M8.4, SPEC-07 §5.3): in "words only" a
+-- short word takes the icon's place unless it would leave the text less than MIN_TEXT; the tooltip says it all.
 -- An alert is kept only while the strip can show it (an old alert is of no use, SPEC-04 §1.4). Redrawn on its own
 -- events only, never per tick; the texts are written only when they change.
 local ADDON_NAME, ns = ...
@@ -29,10 +31,12 @@ ns.CoachStrip, ns.modules.CoachStrip = CoachStrip, CoachStrip
 
 local L, Widgets, Theme, Assets, Compat = ns.L, ns.Widgets, ns.Theme, ns.Assets, ns.Compat
 local type, max, floor = type, math.max, math.floor
+local ShowMark = Widgets.ShowMark
 
 CoachStrip.HEIGHT = 18
 CoachStrip.NOTE_HOLD = 2
 CoachStrip.NOTICE_HOLD = 8
+CoachStrip.MIN_TEXT = 40     -- "words only": a mark word is left out before the text gets narrower
 
 local ALERTS_PREFIX, COACH_PREFIX = "account.settings.alerts.", "account.settings.coach."
 local NOTICE_PATH = "account.settings.recording.notice"
@@ -107,6 +111,15 @@ local function atRight(self, region, offset)
 	region:SetPoint("RIGHT", self, "RIGHT", -offset, 0)
 end
 
+-- The room a mark takes beside the text: `icon` pt for the icon; in "words only" its word and 4 pt, nil when the word
+-- would leave the text (`free` pt are left) less than MIN_TEXT.
+local function room(id, icon, free)
+	if Theme.MarksMode() ~= "text" then return icon end
+	local width = Widgets.MarkWidth(id) + 4
+	if free - width < CoachStrip.MIN_TEXT then return nil end
+	return width
+end
+
 -- Writes the parts: kind "note", "alert", "notice", "tip", "idle" or "empty"; the others from what is given.
 function Strip:Draw(kind, text, state, category, confidence)
 	local isAlert, isTip = kind == "alert", kind == "tip"
@@ -121,7 +134,12 @@ function Strip:Draw(kind, text, state, category, confidence)
 	end
 	setShown(self.badge, isAlert)
 	if isAlert then self.badge:SetState(state) end
-	setShown(self.coachIcon, isTip)
+	local width = self.contentWidth or self:GetWidth()
+	local left = 8
+	if isAlert then left = left + self.badge:GetWidth() + 4 end
+	local coach = isTip and room("coach", 16, width - left - 4) or nil
+	ShowMark(self.coachIcon, "coach", coach ~= nil, "text-2")
+	left = left + (coach or 0)
 
 	local ink = (kind == "idle") and "text-3" or (kind == "note" and "text-2" or "text-1")
 	if self.ink ~= ink then
@@ -141,12 +159,10 @@ function Strip:Draw(kind, text, state, category, confidence)
 		atRight(self, self.openLabel, right)
 		right = right + self.openLabel:GetStringWidth() + 8
 	end
-	local isMuted = muted()
-	setShown(self.muteIcon, isMuted)
-	if isMuted then
-		atRight(self, self.muteIcon, right)
-		right = right + 14
-	end
+	local mute = muted() and room("mute", 14, width - left - right) or nil
+	if mute then atRight(self, self.muteIcon, right) end
+	ShowMark(self.muteIcon, "mute", mute ~= nil, "text-2", "RIGHT")
+	right = right + (mute or 0)
 	local pill = (isAlert or isTip) and (category == "estimated" or category == "predicted")
 		and PILL_LABEL[confidence or ""] or nil
 	setShown(self.pill, pill ~= nil)
@@ -157,18 +173,14 @@ function Strip:Draw(kind, text, state, category, confidence)
 		right = right + self.pill:GetWidth() + 4
 	end
 	local predicted = (isAlert or isTip) and category == "predicted"
-	setShown(self.predictIcon, predicted)
-	if predicted then
-		atRight(self, self.predictIcon, right)
-		right = right + 14
-	end
+		and room("predict", 14, width - left - right) or nil
+	if predicted then atRight(self, self.predictIcon, right) end
+	ShowMark(self.predictIcon, "predict", predicted ~= nil, "text-2", "RIGHT")
+	right = right + (predicted or 0)
 
-	local left = 8
-	if isAlert then left = left + self.badge:GetWidth() + 4 end
-	if isTip then left = left + 16 end
 	self.text:ClearAllPoints()
 	self.text:SetPoint("LEFT", self, "LEFT", left, 0)
-	self.text:SetWidth(max(10, (self.contentWidth or self:GetWidth()) - left - right))
+	self.text:SetWidth(max(10, width - left - right))
 	self.kind = kind
 end
 

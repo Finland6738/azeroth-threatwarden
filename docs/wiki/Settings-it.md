@@ -26,9 +26,62 @@ Salvato per tutto l'account.
 | Effetti neon | sì / no: bagliori e ombre; spenti danno un aspetto piatto | sì |
 | Animazioni | sì / no: dissolvenze e scorrimenti; spente rendono ogni cambio immediato | sì |
 | Carattere | **Dell'addon** (Orbitron, Outfit, JetBrains Mono) o **Del gioco** | Dell'addon |
+| Colori | *dalla `v0.8.0`*: **Standard**, **Per rosso-verde** o **Per blu-giallo** ([Accessibilità](#accessibilità)) | Standard |
+| Segni | *dalla `v0.8.0`*: **Icone e parole**, **Solo parole** o **Solo icone** ([Accessibilità](#accessibilità)) | Icone e parole |
 
 Il cambio di **carattere** è completo solo dopo il **riavvio del gioco**: il gioco legge i nuovi file dei caratteri
 solo quando parte. I colori degli stati della threat non cambiano con il tema.
+
+## Accessibilità
+
+> **In arrivo nella `v0.8.0`**: costruita e provata offline, spenta in questa versione, non verificata in gioco.
+
+Due scelte nella card *Aspetto*, sotto il tema, salvate per tutto l'account (non fanno parte dei
+[profili per ruolo](#profili-per-ruolo)). Valgono subito, senza ricaricare. Sotto *Colori* la card mostra i quattro
+distintivi di stato come appaiono.
+
+![La card Aspetto con Colori e Segni, tema Nebula](../specs/mockups/previews/settings-appearance-nebula.webp)
+
+**Qualunque cosa tu scelga, uno stato è sempre un'icona e una parola** (Sicuro, Attenzione, Pericolo, Sconosciuto): il
+colore non è mai l'unico modo di leggerlo, e nulla lampeggia o deve muoversi per essere capito.
+
+### Colori
+
+Cambiano solo i quattro colori degli stati; il tema, i colori di classe e le linee della timeline restano come sono. Non
+si può scegliere un colore proprio: un colore libero non potrebbe garantire che le parole restino leggibili.
+
+| Tavolozza | Per | Sicuro · Attenzione · Pericolo · Sconosciuto |
+|---|---|---|
+| Standard | tutti | verde · ambra · rosso · grigio-blu |
+| Per rosso-verde | deuteranopia e protanopia | blu · giallo-ambra · vermiglio · grigio |
+| Per blu-giallo | tritanopia | verde-acqua · rosa · rosso · grigio |
+
+Per restare leggibili insieme sui temi scuri e su quello chiaro, i quattro colori hanno circa la stessa luminosità: una
+tavolozza allontana Sicuro, Attenzione e Pericolo nella visione per cui è fatta, ma il significato lo portano l'icona e
+la parola. Ogni tavolozza è per il suo tipo di visione dei colori; se una non ti aiuta, prova le altre. Sono state
+controllate con una simulazione al computer, non da giocatori daltonici.
+
+![Il monitor con la tavolozza per rosso-verde, tema Warden](../specs/mockups/previews/monitor-redgreen-warden.webp)
+
+![Il monitor con la tavolozza per blu-giallo, tema Nebula](../specs/mockups/previews/monitor-blueyellow-nebula-it.webp)
+
+### Segni
+
+I piccoli segni sono quelli oltre al distintivo di stato.
+
+| Segno | Icone e parole (predefinito) | Solo parole | Solo icone |
+|---|---|---|---|
+| il ruolo di un'unità | icona | *Tank*, *Cura*, *DPS* | icona |
+| chi tiene il mob | icona | *Aggro* (*Tank* nel Dungeon Focus se è il tank) | icona |
+| andamento e previsione | icona, e `~4 s` | `+`, `−`, `=`, `~`, e `~4 s` | icona, e `~4 s` |
+| dato vecchio | icona | *vec.* | icona |
+| la barra del pull | icona e *Pull · 5* | *Pull · 5* | icona e `5` |
+| mob fissato, Coach, avvisi silenziati | icona | *Fisso*, *Coach*, *Muto* | icona |
+| il piede (qualità dei dati) | parole | parole | un'icona di avvertimento se i dati sono vecchi o scarsi, altrimenti niente |
+
+In una finestra stretta una parola senza spazio non si scrive (prima il ruolo, poi *Aggro*); **il tooltip la dice
+sempre**. Con *Solo icone* le parole del piede stanno nel suo tooltip. Durante la [demo](Threat-Monitor-it#modalità-demo)
+il piede continua a dire che lo scontro è inventato.
 
 ## Lingua
 

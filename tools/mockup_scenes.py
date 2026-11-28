@@ -260,6 +260,15 @@ def monitor_heat(theme):
     return mon_window(theme, "live", body, quality(100))
 
 
+# The colour-blind palettes (M8.4, ui-style §4.4): the monitor with the values of the preview `monitor-values`.
+def monitor_redgreen(theme):
+    return lib.painted("redgreen", monitor_values(theme))
+
+
+def monitor_blueyellow(theme):
+    return lib.painted("blueyellow", monitor_values(theme))
+
+
 def pager(on):
     return f'<div class="pager">{seg([T("PAGE_SETTINGS"), T("PAGE_ABOUT")], on)}</div>'
 
@@ -288,6 +297,32 @@ def settings_cards(theme):
     reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT"))}</div>'
                  + button(T("SET_RESET_BUTTON"), "wide"))
     return [appearance, language, window_card, reset]
+
+
+# The Appearance card with the accessibility switch on (UI/Settings.lua, M8.4): Colours with the preview of the four
+# badges and Marks, under the theme. `chosen` is the palette in use (0 standard, 1 red-green).
+def appearance_card(theme, chosen):
+    badges = "".join(f'<span style="display:inline-flex">{badge(state, True)}</span>'.replace("badge large", "badge")
+                     for state in ("safe", "warning", "danger", "unknown"))
+    return card(T("SET_APPEARANCE"),
+                row(T("SET_THEME"), seg([T("THEME_NEBULA"), T("THEME_AURORA"), T("THEME_WARDEN")],
+                                        THEMES.index(theme)))
+                + f'<div class="label">{esc(T("SET_COLOURS"))}</div>'
+                + seg([T("PALETTE_STANDARD"), T("PALETTE_REDGREEN"), T("PALETTE_BLUEYELLOW")], chosen,
+                      "margin-top:8px")
+                + f'<div style="display:flex;gap:6px;margin-top:8px">{badges}</div>'
+                + note(T("SET_COLOURS_NOTE"), "margin-top:4px")
+                + f'<div class="label">{esc(T("SET_MARKS"))}</div>'
+                + seg([T("MARK_MODE_BOTH"), T("MARK_MODE_TEXT"), T("MARK_MODE_ICONS")], 0, "margin-top:8px")
+                + note(T("SET_MARKS_NOTE"), "margin-top:4px")
+                + row(T("SET_EFFECTS"), switch(True)) + note(T("SET_EFFECTS_NOTE"))
+                + row(T("SET_ANIMATIONS"), switch(True)))
+
+
+def settings_appearance(theme):
+    left = page(theme, 0, [appearance_card(theme, 0)], LEFT)
+    right = page(theme, 0, [appearance_card(theme, 1)], RIGHT)
+    return left + lib.painted("redgreen", right)
 
 
 # The Monitor card of Settings (M2.6, with the `monitor` switch on) and the Reset card below it.
@@ -883,6 +918,15 @@ MONITOR_KINDS = [
     ("monitor-heat", monitor_heat, THEMES,
      "The heatmap of the rows: a tint of each state, stronger near the next one; none on a low SAFE (v0.8.0)",
      "La heatmap delle righe: una tinta di ogni stato, più forte vicino al successivo; niente su un SAFE basso (v0.8.0)"),
+    ("monitor-redgreen", monitor_redgreen, THEMES,
+     "The monitor with the red-green friendly palette (v0.8.0)",
+     "Il monitor con la tavolozza per rosso-verde (v0.8.0)"),
+    ("monitor-blueyellow", monitor_blueyellow, THEMES,
+     "The monitor with the blue-yellow friendly palette (v0.8.0)",
+     "Il monitor con la tavolozza per blu-giallo (v0.8.0)"),
+    ("settings-appearance", settings_appearance, THEMES,
+     "The Appearance card with Colours and Marks: the standard palette and the red-green friendly one (v0.8.0)",
+     "La card Aspetto con Colori e Segni: la tavolozza standard e quella per rosso-verde (v0.8.0)"),
     ("settings-monitor", settings_monitor, ["nebula", "warden"],
      "Settings: the Monitor card, its top and the page scrolled down",
      "Impostazioni: la card Monitor, la parte alta e la pagina scorsa in basso"),

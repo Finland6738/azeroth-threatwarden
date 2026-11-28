@@ -618,3 +618,201 @@ describe("the heat of the monitor rows (SPEC-07 §3.2, ui-style §3.8, M8.3)", f
 		end
 	end)
 end)
+
+describe("the colour-blind palettes (SPEC-07 §5.2, ui-style §4.4, M8.4)", function()
+	before_boot(function(M) M.features = { monitor = true, accessibility = true } end)
+
+	local PALETTES = { "standard", "redgreen", "blueyellow" }
+	-- each palette and the simulated vision it is made for (AC-04); `standard` is measured with no minimum
+	local FOR = { redgreen = { "protan", "deutan" }, blueyellow = { "tritan" } }
+	local VISIONS = { "normal", "protan", "deutan", "tritan" }
+	local VISION_WORD = { normal = "normale", protan = "protanopia", deutan = "deuteranopia", tritan = "tritanopia" }
+	-- Machado, Oliveira and Fernandes 2009, severity 1.0, applied to linear RGB
+	local MACHADO = {
+		protan = { { 0.152286, 1.052583, -0.204868 }, { 0.114503, 0.786281, 0.099216 }, { -0.003882, -0.048116, 1.051998 } },
+		deutan = { { 0.367322, 0.860646, -0.227968 }, { 0.280085, 0.672501, 0.047413 }, { -0.011820, 0.042940, 0.968881 } },
+		tritan = { { 1.255528, -0.076749, -0.178779 }, { -0.078411, 0.930809, 0.147602 }, { 0.004733, 0.691367, 0.303900 } },
+	}
+	local PAIRS = { { "state-safe", "state-warning" }, { "state-safe", "state-danger" },
+		{ "state-warning", "state-danger" } }
+
+	local function lin(c) if c <= 0.04045 then return c / 12.92 end return ((c + 0.055) / 1.055) ^ 2.4 end
+	local function seen(token, vision)
+		local r, g, b = Th().Color(token)
+		local v = { lin(r), lin(g), lin(b) }
+		local m = MACHADO[vision]
+		if m then
+			local out = {}
+			for i = 1, 3 do
+				out[i] = math.min(1, math.max(0, m[i][1] * v[1] + m[i][2] * v[2] + m[i][3] * v[3]))
+			end
+			v = out
+		end
+		local function f(t) if t > 0.008856 then return t ^ (1 / 3) end return 7.787 * t + 16 / 116 end
+		local x = f((0.4124 * v[1] + 0.3576 * v[2] + 0.1805 * v[3]) / 0.95047)
+		local y = f(0.2126 * v[1] + 0.7152 * v[2] + 0.0722 * v[3])
+		local z = f((0.0193 * v[1] + 0.1192 * v[2] + 0.9505 * v[3]) / 1.08883)
+		return 116 * y - 16, 500 * (x - y), 200 * (y - z)
+	end
+	local function apart(a, b, vision)
+		local l1, a1, b1 = seen(a, vision)
+		local l2, a2, b2 = seen(b, vision)
+		return math.sqrt((l1 - l2) ^ 2 + (a1 - a2) ^ 2 + (b1 - b2) ^ 2)
+	end
+	local function it_(v, d) return (string.format("%." .. (d or 2) .. "f", v):gsub("%.", ",")) end
+
+	it("are the three of Config, in order, with the same tokens; standard is today's", function()
+		deepEq(Th().PALETTE_ORDER, PALETTES)
+		deepEq(Mock.ns.Config.PALETTES, PALETTES)
+		for _, id in ipairs(PALETTES) do
+			local p = Th().STATE_PALETTES[id]
+			for _, token in ipairs(STATES) do notNil(p[token], id .. " " .. token) end
+			deepEq(p["on-state"], Th().STATE_PALETTES.standard["on-state"], id)
+			local n = 0
+			for _ in pairs(p) do n = n + 1 end
+			eq(n, 5, id .. " changes only the state tokens (AC-02)")
+			for _, theme in ipairs(THEMES) do
+				for token in pairs(p) do isNil(Th().themes[theme][token], theme .. " " .. token) end
+			end
+		end
+		eq(Th().Palette(), "standard")
+		eq(hexOf("state-safe"), "#299159")
+	end)
+
+	it("keep ST-02 and ST-03 in every theme and one luminance band, with the table of the specification", function()
+		local text = spec()
+		for _, id in ipairs(PALETTES) do
+			truthy(Th().SetPalette(id))
+			for _, token in ipairs(STATES) do
+				local ink = worst({ "on-state" }, { token })
+				truthy(ink >= 4.5, id .. " " .. token .. " on-state " .. ink)
+				local row = { it_(ink) }
+				for _, theme in ipairs(THEMES) do
+					local c = worst({ token }, SURFACES, theme)
+					truthy(c >= 3, id .. " " .. theme .. " " .. token .. " " .. c)
+					row[#row + 1] = it_(c)
+				end
+				local lum = luminance(token)
+				truthy(lum >= 0.20 and lum <= 0.27, id .. " " .. token .. " " .. lum)
+				contains(text, string.format("| `%s` | `%s` `%s` | %s |", id, token, hexOf(token), table.concat(row, " | ")))
+			end
+		end
+	end)
+
+	it("keep the heat rule in every theme, with the numbers of the specification", function()
+		local alpha = Mock.ns.Heatmap.ALPHA[4]
+		local rule = { ["text-1"] = 4.5, ["text-2"] = 4.5, ["text-3"] = 3, ["accent-text"] = 4.5 }
+		local inks = { "text-1", "text-2", "text-3", "accent-text" }
+		local names = { nebula = "Nebula", aurora = "Aurora", warden = "Warden" }
+		local text = spec()
+		for _, id in ipairs(PALETTES) do
+			truthy(Th().SetPalette(id))
+			for _, theme in ipairs(THEMES) do
+				local row = {}
+				for _, ink in ipairs(inks) do
+					local low = math.huge
+					for _, state in ipairs({ "state-safe", "state-warning", "state-danger" }) do
+						for _, surface in ipairs({ "surface-1", "surface-2" }) do
+							local sr, sg, sb = Th().Color(state, theme)
+							local br, bg, bb = Th().Color(surface, theme)
+							local heated = 0.2126 * lin(sr * alpha + br * (1 - alpha))
+								+ 0.7152 * lin(sg * alpha + bg * (1 - alpha)) + 0.0722 * lin(sb * alpha + bb * (1 - alpha))
+							local a, b = luminance(ink, theme), heated
+							if a < b then a, b = b, a end
+							low = math.min(low, (a + 0.05) / (b + 0.05))
+						end
+					end
+					low = math.floor(low * 100 + 0.5) / 100
+					truthy(low >= rule[ink], id .. " " .. theme .. " " .. ink .. " " .. low)
+					row[#row + 1] = it_(low)
+				end
+				if id ~= "standard" then
+					contains(text, string.format("| `%s` · %s | %s |", id, names[theme], table.concat(row, " | ")))
+				end
+			end
+		end
+	end)
+
+	it("keep SAFE, WARNING and DANGER at least 15 apart in the vision they are for (AC-04), and are measured", function()
+		local text = spec()
+		for _, id in ipairs(PALETTES) do
+			truthy(Th().SetPalette(id))
+			for _, vision in ipairs(VISIONS) do
+				local row = {}
+				for _, pair in ipairs(PAIRS) do
+					local d = apart(pair[1], pair[2], vision ~= "normal" and vision or nil)
+					row[#row + 1] = it_(d, 1)
+					for _, target in ipairs(FOR[id] or {}) do
+						if target == vision then truthy(d >= 15, id .. " " .. vision .. " " .. pair[1] .. " " .. d) end
+					end
+				end
+				T.log(string.format("      dE %s %s: %s", id, vision, table.concat(row, " / ")))
+				contains(text, string.format("| `%s` | %s | %s |", id, VISION_WORD[vision], table.concat(row, " | ")))
+			end
+		end
+	end)
+
+	it("widen SAFE and DANGER, the pair that counts most, over the standard in the vision they are for", function()
+		for id, visions in pairs(FOR) do
+			for _, vision in ipairs(visions) do
+				Th().SetPalette("standard")
+				local before = apart("state-safe", "state-danger", vision)
+				Th().SetPalette(id)
+				truthy(apart("state-safe", "state-danger", vision) > before, id .. " " .. vision)
+			end
+		end
+	end)
+
+	it("SetPalette recolours every registered region at once, without /reload", function()
+		local f = CreateFrame("Frame")
+		local fill = f:CreateTexture()
+		Th().Tint(fill, "state-danger")
+		local badge = Mock.ns.Widgets.StateBadge(f, { state = "safe" })
+		local heard = 0
+		Mock.ns.Bus.On("THEME_CHANGED", function() heard = heard + 1 end)
+		truthy(Th().SetPalette("redgreen"))
+		eq(heard, 1)
+		eq(Th().Palette(), "redgreen")
+		eq(hexOf("state-safe"), "#0D7FF2")
+		near3(fill, "state-danger")
+		near3(badge.fill, "state-safe")
+		falsy(Th().SetPalette("rainbow"))
+		eq(Th().Palette(), "redgreen")
+		truthy(Th().SetPalette("standard"))
+		near3(fill, "state-danger")
+		eq(hexOf("state-danger"), "#E5473C")
+	end)
+
+	it("follow the saved setting at once and through /reload, and Reset settings", function()
+		truthy(C():Set("account.settings.palette", "blueyellow"))
+		eq(Th().Palette(), "blueyellow")
+		Mock.Reload()
+		eq(Th().Palette(), "blueyellow")
+		C():ResetSettings()
+		eq(Th().Palette(), "standard")
+	end)
+
+	it("the state words and icons do not change with the palette (ST-02)", function()
+		for _, id in ipairs(PALETTES) do
+			Th().SetPalette(id)
+			for _, state in ipairs(Th().STATE_ORDER) do
+				eq(Th().State(state).icon, "state-" .. state, id)
+				eq(Th().State(state).token, "state-" .. state, id)
+			end
+		end
+	end)
+end)
+
+describe("the palettes with the accessibility switch off", function()
+	before_boot(function(M)
+		M.features = { accessibility = false }
+		M.saved = { AzerothThreatwardenDB = { schema = 7, settings = { palette = "redgreen" } } }
+	end)
+
+	it("are standard, whatever is saved", function()
+		eq(Th().Palette(), "standard")
+		eq(hexOf("state-safe"), "#299159")
+		truthy(C():Set("account.settings.palette", "blueyellow"))
+		eq(Th().Palette(), "standard")
+	end)
+end)
