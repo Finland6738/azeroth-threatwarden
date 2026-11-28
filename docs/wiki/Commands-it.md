@@ -12,7 +12,7 @@ compaiono solo nella tua finestra di chat, nella lingua dell'addon; nulla viene 
 | `/atw hide` | nasconde la finestra |
 | `/atw lock` | blocca la finestra: non si sposta né si ridimensiona |
 | `/atw unlock` | sblocca la finestra |
-| `/atw reset` | riporta posizione, dimensioni e scala della finestra ai valori predefiniti e la mostra al centro |
+| `/atw reset` | riporta posizione, dimensioni e scala della finestra ai valori predefiniti, riaccende l'[altezza automatica](Threat-Monitor-it#laltezza-della-finestra) e la mostra al centro |
 | `/atw settings` | apre la pagina [Impostazioni](Settings-it) |
 | `/atw about` | apre la pagina [Info](About-it) |
 | `/atw debug` | apre il [rapporto diagnostico](Reporting-Bugs-and-Feedback-it), pronto da copiare (sempre in inglese) |
@@ -42,8 +42,11 @@ categoria degli addon), senza tasto predefinito: fa quello che fa `/atw mute`. I
   anche aprirsi e chiudersi da sola ([quando si mostra la finestra](Settings-it#monitor)).
 - Si **sposta** trascinando la barra del titolo e si **ridimensiona** dall'angolo tratteggiato in basso a destra. Il
   lucchetto nella barra del titolo blocca entrambe le cose.
-- La scheda **Monitor** è piccola, per stare sopra il gioco; **Impostazioni** è più grande. Ognuna ricorda la propria
-  dimensione.
+- La scheda **Monitor** è piccola, per stare sopra il gioco, e di predefinito è
+  [alta quanto le sue righe](Threat-Monitor-it#laltezza-della-finestra) (ridimensionarla dall'angolo lo spegne);
+  **Report** e **Impostazioni** sono più grandi. Ogni disposizione ricorda la propria dimensione.
+- Report e replay si aprono anche **senza comandi**: il pulsante *Ultimo scontro* del Monitor, il menu qui sotto e la
+  scheda *Report* ([Giro dell'interfaccia](Interface-Tour-it#report-replay-e-analytics-solo-con-i-clic)).
 - La pastiglia nella barra del titolo dice cosa sta facendo il
   [monitor della threat](Threat-Monitor-it#il-piede-e-la-barra-del-titolo): *In attesa*, *In diretta*, *Solo stato*,
   *Non disponibile* o *Demo*.
@@ -52,5 +55,6 @@ categoria degli addon), senza tasto predefinito: fa quello che fa `/atw mute`. I
 ## Pulsante della minimappa e Addon Compartment
 
 Il pulsante sulla minimappa e la voce nell'Addon Compartment del gioco (se il tuo client lo ha) funzionano allo stesso
-modo: **clic sinistro** mostra o nasconde la finestra, **clic destro** apre le Impostazioni. Trascina il pulsante per
-spostarlo attorno alla minimappa.
+modo: **clic sinistro** mostra o nasconde la finestra, **clic destro** apre un piccolo menu: *Monitor*, *Ultimo
+report*, *Ultimo replay* e *Impostazioni*. Una voce senza nulla da aprire è attenuata e il suo tooltip dice perché; un
+clic altrove o `Esc` chiude il menu. Trascina il pulsante per spostarlo attorno alla minimappa.

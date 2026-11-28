@@ -613,12 +613,13 @@ Fissato in **M8.1**. Due file, scritti da M8.8 e eseguiti dal proprietario:
   `v0.7.0`); heatmap delle righe nei tre temi e nelle tre tavolozze; la sovrapposizione dei riquadri del raid in party e
   in un raid da 40, alle scale comuni, dopo un cambio del roster, con `/console taintLog 1` acceso dal proprietario e il
   file `Logs/taint.log` letto dopo, e gli `ADDON_ACTION_BLOCKED` di `/atw debug`; le modalità dei segni alla
-  dimensione minima e in italiano; una lingua di prova (un file parziale) per la guida delle traduzioni; le note per
-  Q28–Q30.
+  dimensione minima e in italiano; la comodità della finestra di M8.4b (altezza automatica in un raid e al bordo
+  dello schermo, il menu della minimappa e del Compartment, il pulsante *Last fight*, l'avviso di fine scontro dopo un
+  aggiornamento); una lingua di prova (un file parziale) per la guida delle traduzioni; le note per Q28–Q30 e Q32–Q34.
 - **`docs/checklists/release.md`**, il controllo completo prima della `v1.0.0` (ADR 0014 punto 3): lo zip della
   GitHub Release installato in una cartella pulita (solo `AzerothThreatwarden/`, `## Version`, nessuna riga di
   sviluppo); dati nuovi e dati vecchi (un salvataggio di una versione precedente, con una copia di sicurezza) che
-  migrano allo schema 7 e 3; il probe P1–P12 eseguito (o scritto *not run*); le checklist M1–M8 eseguite, con i
+  migrano allo schema 8 e 3; il probe P1–P12 eseguito (o scritto *not run*); le checklist M1–M8 eseguite, con i
   risultati nel modulo *In-game test report*; le dodici voci di §5.1 una per una, con la prova che le chiude; le
   prestazioni (P10) in party e raid; nessun errore Lua (gli errori del gioco visibili, l'anello di `/atw debug`);
   il taint; le due lingue; la pagina CurseForge e *Limits and Compatibility* rilette contro ciò che le checklist hanno

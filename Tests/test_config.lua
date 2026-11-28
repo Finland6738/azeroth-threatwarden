@@ -17,8 +17,8 @@ local function changes()
 end
 
 describe("defaults (SPEC-02 §3.2, §3.3)", function()
-	it("creates both variables, account schema 7 and character schema 3, with every default, with no problem", function()
-		eq(AzerothThreatwardenDB.schema, 7)
+	it("creates both variables, account schema 8 and character schema 3, with every default, with no problem", function()
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(AzerothThreatwardenCharDB.schema, 3)
 		deepEq(AzerothThreatwardenDB.settings, { language = "auto", theme = "nebula", effects = true, animations = true,
 			font = "addon", minimap = { hide = false, minimapPos = 200 },
@@ -27,8 +27,8 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
 			marks = "both" })
 		deepEq(AzerothThreatwardenDB.corrupt, {})
-		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, lastTab = "monitor",
-			lastPage = "settings", replay = { speed = 1 } })
+		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
+			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 } })
 		isNil(C():Get("char.ui.pos"), "the window starts at the centre")
 		eq(#C().issues, 0)
 		falsy(C():IsReadOnly())
@@ -321,7 +321,7 @@ describe("damaged data (DAT-24)", function()
 			M.saved = { AzerothThreatwardenDB = { settings = { theme = "aurora" } },
 				AzerothThreatwardenCharDB = { schema = "two", ui = { locked = true } } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(AzerothThreatwardenDB.settings.theme, "aurora")
 		eq(AzerothThreatwardenCharDB.schema, 3)
 		eq(AzerothThreatwardenCharDB.ui.locked, true)
@@ -333,7 +333,7 @@ describe("damaged data (DAT-24)", function()
 		for _, bad in ipairs({ -3, 1.5 }) do
 			boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = bad } } end)
 			eq(C().found.account, "damaged", tostring(bad))
-			eq(AzerothThreatwardenDB.schema, 7)
+			eq(AzerothThreatwardenDB.schema, 8)
 		end
 	end)
 end)
@@ -366,7 +366,7 @@ describe("migrations (DAT-20)", function()
 				AzerothThreatwardenCharDB = { ui = { shown = false, lastTab = "settings", scale = 0.8 } },
 			}
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(C():Get("account.settings.language"), "itIT")
 		eq(C():Get("account.settings.theme"), "warden")
 		eq(C():Get("account.settings.effects"), false)
@@ -381,7 +381,7 @@ describe("migrations (DAT-20)", function()
 	local function laterSchema(M, steps)
 		M.OnFilesLoaded(function()
 			local Config = M.ns.Config
-			Config.SCHEMAS.account = 8
+			Config.SCHEMAS.account = 10
 			for n, fn in pairs(steps) do Config.migrations.account[n] = fn end
 		end)
 	end
@@ -389,59 +389,59 @@ describe("migrations (DAT-20)", function()
 	it("run in order from the stored version; the saved table keeps its identity", function()
 		calls = {}
 		boot(function(M)
-			M.saved = { AzerothThreatwardenDB = { schema = 6, settings = { oldTheme = "aurora" } } }
+			M.saved = { AzerothThreatwardenDB = { schema = 8, settings = { oldTheme = "aurora" } } }
 			laterSchema(M, {
-				[7] = function(db)
-					calls[#calls + 1] = 7
+				[9] = function(db)
+					calls[#calls + 1] = 9
 					if db.settings.oldTheme ~= nil then db.settings.theme, db.settings.oldTheme = db.settings.oldTheme, nil end
 				end,
-				[8] = function(db) calls[#calls + 1] = 8 end,
+				[10] = function(db) calls[#calls + 1] = 10 end,
 			})
 		end)
-		deepEq(calls, { 7, 8 })
-		eq(AzerothThreatwardenDB.schema, 8)
+		deepEq(calls, { 9, 10 })
+		eq(AzerothThreatwardenDB.schema, 10)
 		eq(AzerothThreatwardenDB.settings.theme, "aurora")
 		isNil(AzerothThreatwardenDB.settings.oldTheme)
 		eq(C().db.account, AzerothThreatwardenDB)
 		falsy(C():IsReadOnly("account"))
 		C():Load()
-		deepEq(calls, { 7, 8 }, "a second load runs no step")
+		deepEq(calls, { 9, 10 }, "a second load runs no step")
 	end)
 
 	it("a step that fails leaves the saved data untouched and the variable read-only", function()
 		boot(function(M)
-			M.saved = { AzerothThreatwardenDB = { schema = 6, settings = { effects = false } } }
+			M.saved = { AzerothThreatwardenDB = { schema = 8, settings = { effects = false } } }
 			laterSchema(M, {
-				[7] = function(db) db.settings.effects = true end,
-				[8] = function(db) db.settings.theme = "aurora"; error("boom") end,
+				[9] = function(db) db.settings.effects = true end,
+				[10] = function(db) db.settings.theme = "aurora"; error("boom") end,
 			})
 		end)
-		eq(AzerothThreatwardenDB.schema, 6)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(AzerothThreatwardenDB.settings.effects, false)
 		isNil(AzerothThreatwardenDB.settings.theme)
 		truthy(C():IsReadOnly("account"))
 		falsy(C():IsReadOnly("char"))
-		contains(issues(), "AzerothThreatwardenDB: migration step 8 failed, read-only")
+		contains(issues(), "AzerothThreatwardenDB: migration step 10 failed, read-only")
 		eq(select(2, C():Set("account.settings.theme", "warden")), "read-only")
 		eq(#Mock.errors, 0)
 		Mock.Reload()
 		matches(Mock.savedText.AzerothThreatwardenDB, '%["effects"%]=false')
-		matches(Mock.savedText.AzerothThreatwardenDB, '%["schema"%]=6')
+		matches(Mock.savedText.AzerothThreatwardenDB, '%["schema"%]=8')
 	end)
 
 	it("a step that is missing fails the same way", function()
 		boot(function(M)
-			M.saved = { AzerothThreatwardenDB = { schema = 6, settings = { theme = "aurora" } } }
-			laterSchema(M, { [7] = function() end })
+			M.saved = { AzerothThreatwardenDB = { schema = 8, settings = { theme = "aurora" } } }
+			laterSchema(M, { [9] = function() end })
 		end)
 		truthy(C():IsReadOnly("account"))
-		contains(issues(), "migration step 8 missing")
-		eq(AzerothThreatwardenDB.schema, 6)
+		contains(issues(), "migration step 10 missing")
+		eq(AzerothThreatwardenDB.schema, 8)
 	end)
 end)
 
 describe("a newer schema (DAT-21, DAT-25)", function()
-	local ACCOUNT = { schema = 8, settings = { language = "itIT", theme = "future", minimap = "x" }, future = { keep = true } }
+	local ACCOUNT = { schema = 9, settings = { language = "itIT", theme = "future", minimap = "x" }, future = { keep = true } }
 	local CHAR = { schema = 6, ui = { lastTab = "timeline", newKey = 1 } }
 	before_boot(function(M) M.saved = { AzerothThreatwardenDB = ACCOUNT, AzerothThreatwardenCharDB = CHAR } end)
 
@@ -450,7 +450,7 @@ describe("a newer schema (DAT-21, DAT-25)", function()
 		truthy(C():IsReadOnly("char"))
 		deepEq(AzerothThreatwardenDB, ACCOUNT)
 		deepEq(AzerothThreatwardenCharDB, CHAR)
-		contains(issues(), "AzerothThreatwardenDB: schema 8 is newer than 7, read-only")
+		contains(issues(), "AzerothThreatwardenDB: schema 9 is newer than 8, read-only")
 		contains(issues(), "AzerothThreatwardenCharDB: schema 6 is newer than 3, read-only")
 	end)
 
@@ -479,7 +479,7 @@ describe("a newer schema (DAT-21, DAT-25)", function()
 		Mock.Relog(3600)
 		deepEq(AzerothThreatwardenCharDB, CHAR)
 		local text = report()
-		contains(text, "AzerothThreatwardenDB: schema found 8, current 7, about ")
+		contains(text, "AzerothThreatwardenDB: schema found 9, current 8, about ")
 		contains(text, "READ-ONLY: saved by a newer version, never rewritten")
 	end)
 end)
@@ -556,7 +556,7 @@ describe("the saved data in /atw debug (SPEC-01 §9)", function()
 		local loop = {}
 		loop.self = loop
 		truthy(C().EstimateSize(loop) > 0, "a circular table ends")
-		matches(report(), "AzerothThreatwardenDB: schema found none, current 7, about %d+%.%d KB\n")
+		matches(report(), "AzerothThreatwardenDB: schema found none, current 8, about %d+%.%d KB\n")
 	end)
 
 	it("lists the `corrupt` entries by path and type, never their content or a name", function()
@@ -590,7 +590,7 @@ describe("schema 2: the monitor settings (SPEC-02 §3.5)", function()
 			M.saved = { AzerothThreatwardenDB = { schema = 1, future = 7,
 				settings = { theme = "aurora", language = "itIT", minimap = { hide = true } } } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(C().found.account, 1)
 		eq(AzerothThreatwardenDB.settings.theme, "aurora")
 		eq(AzerothThreatwardenDB.settings.language, "itIT")
@@ -600,7 +600,7 @@ describe("schema 2: the monitor settings (SPEC-02 §3.5)", function()
 		falsy(C():IsReadOnly())
 		eq(#C().issues, 0)
 		Mock.Reload()
-		eq(C().found.account, 7)
+		eq(C().found.account, 8)
 		deepEq(AzerothThreatwardenDB.settings.monitor, DEFAULTS)
 	end)
 
@@ -689,7 +689,7 @@ describe("schema 2: the monitor settings (SPEC-02 §3.5)", function()
 	end)
 
 	it("are refused on read-only data", function()
-		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 8 } } end)
+		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9 } } end)
 		eq(select(2, C():SetThresholds(60, 70)), "read-only")
 		eq(select(2, C():Set(P .. "rate", 3)), "read-only")
 	end)
@@ -727,7 +727,7 @@ describe("schema 3: the alert settings (SPEC-02 §3.6, SPEC-04 §4.1)", function
 			M.saved = { AzerothThreatwardenDB = { schema = 2, future = 7,
 				settings = { theme = "aurora", monitor = { warning = 70, show = "manual" } } } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(C().found.account, 2)
 		eq(AzerothThreatwardenDB.settings.theme, "aurora")
 		eq(AzerothThreatwardenDB.settings.monitor.warning, 70)
@@ -737,7 +737,7 @@ describe("schema 3: the alert settings (SPEC-02 §3.6, SPEC-04 §4.1)", function
 		falsy(C():IsReadOnly())
 		eq(#C().issues, 0)
 		Mock.Reload()
-		eq(C().found.account, 7)
+		eq(C().found.account, 8)
 		deepEq(AzerothThreatwardenDB.settings.alerts, DEFAULTS)
 	end)
 
@@ -811,7 +811,7 @@ describe("schema 3: the Coach settings (SPEC-02 §3.6, SPEC-04 §4.1)", function
 			M.features = { monitor = true, coach = true }
 			M.saved = { AzerothThreatwardenDB = { schema = 2, settings = { theme = "aurora" } } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		deepEq(AzerothThreatwardenDB.settings.coach, { enabled = true })
 		eq(#C().issues, 0)
 		truthy(C():Set(PATH, false))
@@ -845,7 +845,7 @@ describe("schema 5: the thresholds decided by the owner (SPEC-09 Q7, 2026-11-26)
 		eq(C():Get(P .. "warning"), 82)
 		eq(C():Get(P .. "danger"), 91)
 		deepEq(C().OLD_THRESHOLDS, { warning = 80, danger = 95 })
-		eq(C().SCHEMAS.account, 7)
+		eq(C().SCHEMAS.account, 8)
 		eq(#C().issues, 0)
 	end)
 
@@ -854,7 +854,7 @@ describe("schema 5: the thresholds decided by the owner (SPEC-09 Q7, 2026-11-26)
 			M.saved = { AzerothThreatwardenDB = { schema = 4, future = 7, settings = { theme = "aurora",
 				monitor = { warning = 80, danger = 95, rate = 8, sort = "risk" } } } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(C().found.account, 4)
 		eq(C():Get(P .. "warning"), 82)
 		eq(C():Get(P .. "danger"), 91)
@@ -865,7 +865,7 @@ describe("schema 5: the thresholds decided by the owner (SPEC-09 Q7, 2026-11-26)
 		eq(#C().issues, 0)
 		eq(Mock.ns.ThreatState.Thresholds(), 82)
 		Mock.Reload()
-		eq(C().found.account, 7)
+		eq(C().found.account, 8)
 		eq(C():Get(P .. "warning"), 82)
 	end)
 
@@ -914,7 +914,7 @@ describe("schema 5: the thresholds decided by the owner (SPEC-09 Q7, 2026-11-26)
 
 	it("never rewrite data of a newer schema", function()
 		boot(function(M)
-			M.saved = { AzerothThreatwardenDB = { schema = 8, settings = { monitor = { warning = 80, danger = 95 } } } }
+			M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { monitor = { warning = 80, danger = 95 } } } }
 		end)
 		truthy(C():IsReadOnly("account"))
 		eq(AzerothThreatwardenDB.settings.monitor.warning, 80)
@@ -924,14 +924,14 @@ end)
 
 describe("schema 4: recording and sessions (SPEC-02 §3.7, SPEC-05 §2.3)", function()
 	local P = "account.settings.recording."
-	local DEFAULTS = { enabled = true, when = "group", rate = 2, maxSessions = 25, maxKB = 2048, notice = false }
+	local DEFAULTS = { enabled = true, when = "group", rate = 2, maxSessions = 25, maxKB = 2048, notice = true }
 
 	it("are added with their defaults, which are the one place of Q8 and Q16", function()
 		deepEq(C():Get("account.settings.recording"), DEFAULTS)
 		deepEq(C().RECORDING_DEFAULTS, DEFAULTS)
 		deepEq(AzerothThreatwardenDB.sessions, {})
 		deepEq(C().RECORD_WHEN, { "group", "instance", "always" })
-		eq(C().SCHEMAS.account, 7)
+		eq(C().SCHEMAS.account, 8)
 		eq(C().SCHEMAS.char, 3)
 	end)
 
@@ -940,7 +940,7 @@ describe("schema 4: recording and sessions (SPEC-02 §3.7, SPEC-05 §2.3)", func
 			M.saved = { AzerothThreatwardenDB = { schema = 3, future = 7,
 				settings = { theme = "aurora", alerts = { cooldown = 12 }, coach = { enabled = false } } } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(C().found.account, 3)
 		eq(AzerothThreatwardenDB.settings.theme, "aurora")
 		eq(AzerothThreatwardenDB.settings.alerts.cooldown, 12)
@@ -950,7 +950,7 @@ describe("schema 4: recording and sessions (SPEC-02 §3.7, SPEC-05 §2.3)", func
 		deepEq(AzerothThreatwardenDB.sessions, {})
 		eq(#C().issues, 0)
 		Mock.Reload()
-		eq(C().found.account, 7)
+		eq(C().found.account, 8)
 		deepEq(AzerothThreatwardenDB.sessions, {})
 	end)
 
@@ -960,7 +960,7 @@ describe("schema 4: recording and sessions (SPEC-02 §3.7, SPEC-05 §2.3)", func
 			M.features = { recording = false }   -- the migration alone, without the checks of Storage
 			M.saved = { AzerothThreatwardenDB = { schema = 3, sessions = old } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		deepEq(AzerothThreatwardenDB.sessions, old)
 		eq(#C().issues, 0)
 	end)
@@ -1110,7 +1110,7 @@ describe("schema 6: the other mobs and the alerts about them (SPEC-02 §3.10, SP
 	local DEFAULTS = { enabled = true, max = 8, nameplates = true }
 
 	it("adds settings.mobs and alerts.onlyTarget with their defaults, the one place of Q26", function()
-		eq(C().SCHEMAS.account, 7)
+		eq(C().SCHEMAS.account, 8)
 		eq(C().SCHEMAS.char, 3, "the character schema is 3 since M8.2")
 		deepEq(C():Get("account.settings.mobs"), DEFAULTS)
 		deepEq(C().MOBS_DEFAULTS, DEFAULTS)
@@ -1122,7 +1122,7 @@ describe("schema 6: the other mobs and the alerts about them (SPEC-02 §3.10, SP
 
 	it("is written with the multitarget switch off too (as schema 3 with the alerts off)", function()
 		boot(function(M) M.features = { multitarget = false } end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		deepEq(AzerothThreatwardenDB.settings.mobs, DEFAULTS)
 	end)
 
@@ -1133,7 +1133,7 @@ describe("schema 6: the other mobs and the alerts about them (SPEC-02 §3.10, SP
 				settings = { theme = "warden", monitor = { warning = 70, danger = 85 }, alerts = { cooldown = 12, sound = true },
 					recording = { maxKB = 4096 } } } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(C().found.account, 5)
 		eq(AzerothThreatwardenDB.future, 7)
 		eq(AzerothThreatwardenDB.sessions[1].id, "keep")
@@ -1148,7 +1148,7 @@ describe("schema 6: the other mobs and the alerts about them (SPEC-02 §3.10, SP
 		falsy(C():IsReadOnly())
 		eq(#C().issues, 0)
 		Mock.Reload()
-		eq(C().found.account, 7)
+		eq(C().found.account, 8)
 		deepEq(AzerothThreatwardenDB.settings.mobs, DEFAULTS)
 	end)
 
@@ -1228,7 +1228,7 @@ describe("schema 6: the other mobs and the alerts about them (SPEC-02 §3.10, SP
 	end)
 
 	it("are read-only in data of a newer schema", function()
-		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 8, settings = { mobs = { max = 3 } } } } end)
+		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { mobs = { max = 3 } } } } end)
 		truthy(C():IsReadOnly("account"))
 		eq(C():Get(P .. "max"), 3)
 		eq(select(2, C():Set(P .. "max", 4)), "read-only")
@@ -1238,7 +1238,7 @@ end)
 
 describe("account schema 7 and character schema 3: profiles, heatmap, palette, marks (SPEC-02 §3.11)", function()
 	it("add every key of M8.2-M8.4 with its default, the one place of Q28-Q30", function()
-		eq(C().SCHEMAS.account, 7)
+		eq(C().SCHEMAS.account, 8)
 		eq(C().SCHEMAS.char, 3)
 		deepEq(C():Get("account.settings.heatmap"), { rows = true, raidFrames = false })
 		deepEq(C().HEATMAP_DEFAULTS, { rows = true, raidFrames = false })
@@ -1256,7 +1256,7 @@ describe("account schema 7 and character schema 3: profiles, heatmap, palette, m
 
 	it("are written with the profiles, heatmap and accessibility switches off", function()
 		boot(function(M) M.features = { profiles = false, heatmap = false } end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(AzerothThreatwardenCharDB.schema, 3)
 		notNil(AzerothThreatwardenDB.profiles.tank)
 	end)
@@ -1339,7 +1339,7 @@ describe("account schema 7 and character schema 3: profiles, heatmap, palette, m
 
 	it("are read-only in data of a newer schema", function()
 		boot(function(M)
-			M.saved = { AzerothThreatwardenDB = { schema = 8, profiles = { tank = { monitor = { warning = 60 } } } },
+			M.saved = { AzerothThreatwardenDB = { schema = 9, profiles = { tank = { monitor = { warning = 60 } } } },
 				AzerothThreatwardenCharDB = { schema = 4, profile = { active = "tank" } } }
 		end)
 		truthy(C():IsReadOnly("account"))
@@ -1348,5 +1348,86 @@ describe("account schema 7 and character schema 3: profiles, heatmap, palette, m
 		eq(select(2, C():SetProfileValues("tank", { ["alerts.cooldown"] = 10 })), "read-only")
 		eq(AzerothThreatwardenDB.profiles.tank.monitor.warning, 60)
 		isNil(AzerothThreatwardenDB.profiles.healer)
+	end)
+end)
+
+describe("account schema 8: the end-of-fight notice is on (M8.4b, SPEC-02 §3.12, SPEC-09 Q32)", function()
+	local P = "account.settings.recording.notice"
+	local function saved(schema, recording)
+		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = schema, settings = { recording = recording } } } end)
+	end
+
+	it("is on for a new installation", function()
+		eq(C().SCHEMAS.account, 8)
+		eq(C():Get(P), true)
+		eq(C().RECORDING_DEFAULTS.notice, true)
+	end)
+
+	it("turns the saved old default on once, from every earlier schema, keeping the rest", function()
+		for _, schema in ipairs({ 4, 6, 7 }) do
+			saved(schema, { notice = false, rate = 4 })
+			eq(AzerothThreatwardenDB.schema, 8)
+			eq(C():Get(P), true, "from schema " .. schema)
+			eq(C():Get("account.settings.recording.rate"), 4)
+			eq(#C().issues, 0)
+		end
+		-- the player turns it off: it stays off
+		truthy(C():Set(P, false))
+		Mock.Reload()
+		eq(C():Get(P), false)
+		Mock.Relog(3600)
+		eq(C():Get(P), false)
+	end)
+
+	it("gives it on to data without the setting", function()
+		saved(3, nil)
+		eq(C():Get(P), true)
+	end)
+
+	it("keeps a notice the player had turned on", function()
+		saved(7, { notice = true })
+		eq(C():Get(P), true)
+	end)
+
+	it("step 8 is idempotent and leaves odd data to the rules", function()
+		local data = { schema = 7, settings = { recording = { notice = false } } }
+		truthy(C().Migrate("account", data, 7, 8))
+		eq(data.schema, 8)
+		local twice = C().Copy(data)
+		C().migrations.account[8](twice)
+		deepEq(twice, data)
+		for _, odd in ipairs({ {}, { settings = "x" }, { settings = { recording = 3 } },
+			{ settings = { recording = { notice = "yes" } } } }) do
+			local before = C().Copy(odd)
+			truthy(C().Migrate("account", odd, 7, 8))
+			before.schema = 8
+			deepEq(odd, before)
+		end
+		saved(7, { notice = "yes" })
+		eq(C():Get(P), true, "a damaged value goes back to the default")
+	end)
+
+	it("never rewrites data of a newer schema", function()
+		saved(9, { notice = false })
+		truthy(C():IsReadOnly("account"))
+		eq(AzerothThreatwardenDB.settings.recording.notice, false)
+		eq(C():Get(P), false)
+	end)
+end)
+
+describe("the window's Auto height (M8.4b, SPEC-02 §3.12)", function()
+	it("is added to a character of schema 3 without it, and put on again by Reset window", function()
+		boot(function(M)
+			M.saved = { AzerothThreatwardenCharDB = { schema = 3, ui = { scale = 1.5, size = { compact = { w = 360, h = 300 } } } } }
+		end)
+		eq(C():Get("char.ui.autoHeight"), true)
+		eq(C():Get("char.ui.maxRows"), 10)
+		eq(C():Get("char.ui.scale"), 1.5)
+		deepEq(C():Get("char.ui.size.compact"), { w = 360, h = 300 })
+		truthy(C():Set("char.ui.autoHeight", false))
+		truthy(C():Set("char.ui.maxRows", 15))
+		truthy(C():ResetWindow())
+		eq(C():Get("char.ui.autoHeight"), true)
+		eq(C():Get("char.ui.maxRows"), 15, "a preference, as the lock")
 	end)
 end)

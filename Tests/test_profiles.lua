@@ -108,7 +108,7 @@ describe("an upgrade from schema 6 (DAT-20)", function()
 				end)
 			end)
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(AzerothThreatwardenCharDB.schema, 3)
 		local mine = playerSettings()
 		for _, key in ipairs(C().PROFILE_KEYS) do
@@ -128,7 +128,7 @@ describe("an upgrade from schema 6 (DAT-20)", function()
 			M.features = { profiles = false }
 			M.saved = { AzerothThreatwardenDB = { schema = 6, settings = playerSettings() } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		for _, id in ipairs({ "tank", "healer", "damager" }) do deepEq(profile(id), live(), id) end
 		deepEq(char(), { auto = true })
 		eq(S("monitor.warning"), 70)
@@ -220,7 +220,7 @@ describe("an upgrade from schema 6 (DAT-20)", function()
 		deepEq(AzerothThreatwardenDB.profiles, before)
 		Mock.Relog(3600)
 		deepEq(AzerothThreatwardenDB.profiles, before)
-		eq(C().found.account, 7)
+		eq(C().found.account, 8)
 	end)
 end)
 
@@ -501,7 +501,7 @@ end)
 
 describe("read-only data (PR-07)", function()
 	it("changes no profile and writes nothing", function()
-		local ACCOUNT = { schema = 8, settings = { theme = "aurora" } }
+		local ACCOUNT = { schema = 9, settings = { theme = "aurora" } }
 		boot(function(M)
 			M.features = ON
 			M.player.role = "TANK"

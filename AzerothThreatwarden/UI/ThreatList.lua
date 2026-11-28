@@ -27,6 +27,10 @@
 -- With the `heatmap` switch on and `account.settings.heatmap.rows` on (M8.3, SPEC-07 §3.2, ui-style §3.8), each row
 -- gets a tint of its state behind its content, in five steps (ThreatList.Heatmap): it repeats the badge, never replaces
 -- it, and an UNKNOWN row has none. With the switch or the setting off no heat texture is made.
+-- With *Auto height* on (M8.4b, SPEC-03 §4.7) a redraw first asks the window for the height of what it draws: the
+-- header, the strip, the pull bar, from Config.ROWS.min to `char.ui.maxRows` rows and the footer; the list never takes
+-- more rows than that. The footer ends with *Last fight* (SPEC-03 §4.8): the report of the latest finished recording,
+-- greyed with the reason in its tooltip when there is none; an icon where its words do not fit.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -36,12 +40,15 @@ ns.ThreatList, ns.modules.ThreatList = ThreatList, ThreatList
 
 local L, Widgets, Theme, Assets, Compat, Motion = ns.L, ns.Widgets, ns.Theme, ns.Assets, ns.Compat, ns.Motion
 local type, pairs, ipairs, tostring = type, pairs, ipairs, tostring
-local floor, max, min, sort = math.floor, math.max, math.min, table.sort
+local floor, max, min, abs, sort = math.floor, math.max, math.min, math.abs, table.sort
 local ShowMark = Widgets.ShowMark
 
 ThreatList.ROW_HEIGHT, ThreatList.HEADER_HEIGHT, ThreatList.NOTICE_HEIGHT = 20, 34, 12
 ThreatList.LISTHEAD_HEIGHT, ThreatList.FOOTER_HEIGHT = 14, 16
-ThreatList.PAD_X, ThreatList.PAD_TOP = 8, 4
+ThreatList.PAD_X, ThreatList.PAD_TOP, ThreatList.PAD_BOTTOM = 8, 4, 2
+ThreatList.LAST_INSET = 12           -- the *Last fight* button keeps clear of the window's resize grip
+ThreatList.LAST_ICON_WIDTH = 16      -- the button as an icon, where its words do not fit
+ThreatList.LAST_SPARE = 12           -- the words come back only with that much room to spare (no flapping)
 ThreatList.RESORT = 1                -- seconds between two automatic orderings (MON-13)
 ThreatList.TREND_WIDTH = 28          -- the trend cell: an arrow, or "~4 s" for a predicted overtake
 ThreatList.NAME_MIN = 36             -- "words only": a mark word gives up its column before the name gets narrower
@@ -630,8 +637,8 @@ end
 
 function View:Layout(width, height)
 	width = width - 2 * ThreatList.PAD_X
-	height = height - ThreatList.PAD_TOP - 2
-	if width == self.contentWidth and height == self.contentHeight then return end
+	height = height - ThreatList.PAD_TOP - ThreatList.PAD_BOTTOM
+	if width == self.contentWidth and abs(height - (self.contentHeight or -1)) < 0.5 then return end
 	self.contentWidth, self.contentHeight = width, height
 	if self.marks ~= Theme.MarksMode() then self:ApplyMarks() end
 	self.columns = self:Columns(width)
@@ -643,7 +650,7 @@ function View:Layout(width, height)
 	self.notice:SetWidth(width)
 	self.message:SetWidth(width - 8)
 	self.reason:SetWidth(width - 8)
-	self.quality:SetWidth(width - 16)
+	self.footerLength = false      -- the footer is shared again between its text and the button
 	if self.strip then self.strip.contentWidth = width end
 	if self.focus then self.focus:Layout(width, self.focus.listHeight or 0) end
 	self:Redraw()
@@ -950,6 +957,47 @@ local function drawFooter(view, situation)
 		view.staleIcon:SetPoint("LEFT", view.footer, "LEFT", 0, 0)
 	end
 	if view.staleIcon then show(view.staleIcon, warn) end
+	-- the footer's font is monospaced: its room changes with the length of the text, not with every digit
+	if view.footerLength ~= #(view.quality.shownText or "") or view.footerMarks ~= view.marks then view:LayoutLast() end
+end
+
+-- Shares the footer between its text and *Last fight*: the words where both fit, an icon where they do not; "words
+-- only" keeps the words and "icons only" the icon (SPEC-07 §5.3). A text cut short is said by the footer's tooltip.
+function View:LayoutLast()
+	local last, quality = self.last, self.quality
+	local width = self.contentWidth or 0
+	self.footerLength, self.footerMarks = #(quality.shownText or ""), self.marks
+	local needed = 0
+	if self.marks ~= "icons" then
+		quality:SetWidth(0)                 -- the natural width first
+		needed = quality:GetStringWidth()
+	end
+	local words = last.label:GetStringWidth() + 8
+	local room = width - ThreatList.LAST_INSET - words - 6
+	local asWords = last.asWords
+	if self.marks == "text" then asWords = true
+	elseif self.marks == "icons" or needed > room then asWords = false
+	elseif asWords == nil or needed <= room - ThreatList.LAST_SPARE then asWords = true end
+	last.asWords = asWords
+	show(last.label, asWords)
+	show(last.icon, not asWords)
+	local buttonWidth = asWords and words or ThreatList.LAST_ICON_WIDTH
+	last:SetWidth(buttonWidth)
+	local free = max(20, width - ThreatList.LAST_INSET - buttonWidth - 6)
+	quality:SetWidth(free)
+	self.footerCut = needed > free
+end
+
+-- Whether there is a fight to open: on the events of the store and when the view shows, never per redraw.
+function View:RefreshLast()
+	local on = ns.Shortcuts.Report() ~= nil
+	local last = self.last
+	if last.on == on then return end
+	last.on = on
+	local token = on and "accent-text" or "text-3"
+	Theme.Text(last.label, token)
+	Theme.Tint(last.icon, token)
+	if not on then Theme.Tint(last.hover, "surface-3", 0) end
 end
 
 local function listMessage(view, situation)
@@ -997,7 +1045,8 @@ local function drawRows(view, situation)
 	local Model = ns.ThreatModel
 	local height = (view.contentHeight or 0) - view.headerHeight - view.stripHeight - view.listHeadHeight
 		- ThreatList.FOOTER_HEIGHT
-	local places = max(1, floor(height / ThreatList.ROW_HEIGHT))
+	local places = max(1, floor((height + 0.5) / ThreatList.ROW_HEIGHT))
+	if view.rowCap then places = min(places, view.rowCap) end
 	local total, used = 0, 0
 	local order
 	view.now = Compat.Now()
@@ -1127,6 +1176,47 @@ function View:Arrange()
 	if strip then show(strip, present) end
 end
 
+-- The units of the monitored mob the list would show.
+local function listed(situation)
+	if situation ~= "list" and situation ~= "ended" then return 0 end
+	local Model, n = ns.ThreatModel, 0
+	for i = 1, Model.count do
+		local row = Model.rows[i]
+		if row.present and row.state then n = n + 1 end
+	end
+	return n
+end
+
+-- The mobs of the open list of the Dungeon Focus.
+local function pulled()
+	local _, n = ns.MobTracker.List()
+	return min(n, ns.FocusList.POOL)
+end
+
+-- The rows the window makes room for: what there is, from Config.ROWS.min to the player's most.
+local function rowsFor(view, count) return max(ns.Config.ROWS.min, min(count, view.rowCap)) end
+
+-- Auto height (SPEC-03 §4.7): asks the window for the height of what is about to be drawn, before it is arranged.
+function View:Fit(situation)
+	local Window = ns.Window
+	self.rowCap = Window and Window:AutoRows() or nil
+	self.fitRows = nil
+	if not self.rowCap then return end
+	local focus = self.focus
+	local pull = focus ~= nil and ns.FocusList.Present()
+	local listOpen = pull and focus.open
+	local rows = rowsFor(self, listOpen and pulled() or listed(situation))
+	if listOpen then self.fitRows = rows end
+	local height = self.headerHeight + rows * ThreatList.ROW_HEIGHT + ThreatList.FOOTER_HEIGHT
+	if not listOpen then height = height + ThreatList.LISTHEAD_HEIGHT end
+	if self.strip and ns.CoachStrip.Present() then height = height + ns.CoachStrip.HEIGHT end
+	if pull then height = height + ns.FocusList.BAR_HEIGHT end
+	self.fitting = true            -- the new size of the frame must not draw the view inside this draw
+	local given = Window:FitMonitor(height)
+	self.fitting = false
+	if given then self.contentHeight = given end
+end
+
 -- The Dungeon Focus has read the pull again (MOBS_UPDATED): the bar and its list are drawn, and the whole view only when
 -- the bar comes or goes. A hidden view only notes that it is out of date.
 function View:MobsUpdated()
@@ -1136,6 +1226,8 @@ function View:MobsUpdated()
 		return
 	end
 	if ns.FocusList.Present() ~= (self.focusPresent == true) then return self:Redraw() end
+	-- the open list wants another height
+	if self.fitRows and self.rowCap and rowsFor(self, pulled()) ~= self.fitRows then return self:Redraw() end
 	if self.focusPresent then
 		self.focus:Draw()
 		if self.focus.open then drawFooter(self, self.situation or ThreatList.Situation()) end
@@ -1158,7 +1250,7 @@ end
 
 -- Draws the view from the Data modules. A hidden view only notes that it is out of date.
 function View:Redraw()
-	if not (ns.Features and ns.Features.On("monitor")) or not self.columns then return end
+	if not (ns.Features and ns.Features.On("monitor")) or not self.columns or self.fitting then return end
 	if not self:IsVisible() then
 		self.dirty = true
 		return
@@ -1173,6 +1265,7 @@ function View:Redraw()
 	local situation = ThreatList.Situation()
 	self.situation = situation
 	drawHeader(self, situation)
+	self:Fit(situation)
 	self:Arrange()
 	if self.listOpen then
 		show(self.listHead, false)
@@ -1295,16 +1388,42 @@ function ThreatList.Build(page)
 	view.footer = footer
 	view.quality = line(footer, "RowMono", "text-3")
 	view.quality:SetPoint("LEFT", footer, "LEFT", 0, 0)
+	local last = CreateFrame("Button", nil, footer)
+	last:SetHeight(ThreatList.FOOTER_HEIGHT - 2)
+	last:SetPoint("RIGHT", footer, "RIGHT", -ThreatList.LAST_INSET, 0)
+	last.hover = Theme.Slice(last, "rr_fill_4", "surface-3", "BACKGROUND", 0)
+	last.hover:SetAllPoints(last)
+	last.label = line(last, "Th", "text-3", "CENTER")
+	last.label:SetPoint("CENTER", last, "CENTER", 0, 0)
+	last.label:SetText(L.LAST_FIGHT)
+	last.icon = iconTexture(last, "clock", 10, "text-3")
+	last.icon:SetPoint("CENTER", last, "CENTER", 0, 0)
+	last.icon:Hide()
+	last:SetScript("OnEnter", function(self)
+		if self.on then Theme.Tint(self.hover, "surface-3", 1) end
+	end)
+	last:SetScript("OnLeave", function(self) Theme.Tint(self.hover, "surface-3", 0) end)
+	last:SetScript("OnClick", function() ns.Shortcuts.OpenReport() end)   -- nothing without a finished recording
+	Widgets.Tooltip.Attach(last, function()
+		local id, why, more = ns.Shortcuts.Report()
+		if id then return { L.LAST_FIGHT, L.LAST_FIGHT_TIP } end
+		return { L.LAST_FIGHT, why, more }
+	end, "TOP")
+	view.last = last
 	Widgets.Tooltip.Attach(footer, function()
 		if ns.Demo and ns.Demo.IsActive() then return L.MON_DEMO_TIP end
 		local why = view.valid == nil and (view.situation == "list" or view.situation == "unavailable")
 			and L.WHY_NO_READS or nil
-		local text = view.marks == "icons" and view.quality.shownText or nil
+		local text = (view.marks == "icons" or view.footerCut) and view.quality.shownText or nil
 		if text and text ~= "" then return why and { text, why } or text end
 		return why
 	end, "TOP")
 
-	view:SetScript("OnShow", function(self) self:Redraw() end)
+	view:RefreshLast()
+	view:SetScript("OnShow", function(self)
+		self:RefreshLast()
+		self:Redraw()
+	end)
 	view:SetScript("OnHide", function() Widgets.Menu.Hide() end)
 	ThreatList.view = view
 	return view
@@ -1337,6 +1456,15 @@ if ns.Bus then
 		readHeat()
 		readAnimations()
 	end)
+	-- whether *Last fight* has a fight to open
+	local function lastFight()
+		local view = ThreatList.view
+		if view then view:RefreshLast() end
+	end
+	Bus.On("SESSIONS_CHANGED", lastFight)
+	Bus.On("SESSION_STARTED", lastFight)
+	Bus.On("SESSION_ENDED", lastFight)
+	Bus.On("CONFIG_LOADED", lastFight)
 	Bus.On("STATE_CHANGED", function(_, _, _, new)
 		local view = ThreatList.view
 		if view and new == "DANGER" then view.forceSort = true end

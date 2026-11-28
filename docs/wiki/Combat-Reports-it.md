@@ -4,9 +4,18 @@
 
 > **Nuovo nella `v0.4.0`**, non verificato in gioco.
 
-L'addon registra ciò che il monitor ha letto durante uno scontro e ne mostra un breve report, nella scheda **Report**
-(`/atw reports`, o un clic su *Apri report* nell'avviso di fine scontro). Tutto resta sul tuo computer. Le
-registrazioni contengono i nomi dei compagni ([[Privacy e dati|Privacy-and-Data-it]]).
+L'addon registra ciò che il monitor ha letto durante uno scontro e ne mostra un breve report, nella scheda **Report**.
+Tutto resta sul tuo computer. Le registrazioni contengono i nomi dei compagni
+([[Privacy e dati|Privacy-and-Data-it]]).
+
+## Aprire un report
+
+- la scheda **Report** in cima alla finestra;
+- **Ultimo scontro** in fondo al Monitor: il report dell'ultimo scontro finito;
+- un clic destro sul pulsante della minimappa (o la voce dell'Addon Compartment), **Ultimo report**;
+- *Apri report* nell'avviso che compare per qualche secondo nel Monitor dopo uno scontro registrato (acceso di
+  predefinito, nella [card Registrazione](Settings-it#registrazione));
+- oppure il comando `/atw reports`.
 
 ![La scheda Report: l'elenco delle registrazioni, e l'elenco vuoto con il motivo](../specs/mockups/previews/reports-list-nebula.webp)
 

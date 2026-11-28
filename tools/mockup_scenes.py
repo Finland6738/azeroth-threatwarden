@@ -37,6 +37,7 @@ ICONS = {
     "trend-flat": '<path d="M3 12h17M15 7l5 5-5 5"/>',
     "predict": '<path d="M2 12h.01M8 12h.01"/><path d="M14 6l8 6-8 6z" fill="currentColor" stroke="none"/>',
     "check": '<path d="M4 12l5 5L20 6"/>', "minus": '<path d="M5 12h14"/>',
+    "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 3"/>',
     "mute": '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 21h4"/><path d="M3 3l18 18"/>',
     "pull": '<circle cx="5" cy="15" r="4" fill="currentColor" stroke="none"/><circle cx="12" cy="9" r="4.6" fill="currentColor" stroke="none"/><circle cx="19" cy="15" r="4" fill="currentColor" stroke="none"/>',
     "chevron": '<path d="M9 4l8 8-8 8"/>', "arrow_down": '<path d="M12 4v16M5 13l7 7 7-7"/>',
@@ -104,11 +105,35 @@ def tip(lines, top):
             + "".join(f"<div>{esc(line)}</div>" for line in lines[1:]) + "</div>")
 
 
+# The footer with *Last fight* at its end (M8.4b, UI/ThreatList.lua View:LayoutLast): the words where both fit, else the
+# icon. The mono font of the text is 6 px a character; the view is 284 px wide and the button keeps 12 px from the end.
+def mon_foot(footer, warn):
+    words = T("LAST_FIGHT")
+    room = 284 - 12 - (len(words) * 6 + 8) - 6
+    last = esc(words) if len(footer) * 6 <= room else icon("clock")
+    return (f'<div class="mfoot{" warn" if warn else ""}"><span class="mtext">{esc(footer)}</span>'
+            f'<span class="mlast">{last}</span></div>')
+
+
+# *Auto height* (M8.4b, SPEC-03 §4.7): title and tabs 52, margins 6, header 34 (12 more with its notice), the strip,
+# the pull bar, the list header (its room goes to the open list of the pull), three rows at least and the footer 16.
+def mon_height(body):
+    rows = body.count('class="mrow')
+    focus = body.count('class="frow')
+    height = 52 + 6 + 34 + 16 + 20 * max(3, rows + focus)
+    height += 18 if 'class="strip"' in body else 0
+    height += 20 if 'class="pull"' in body else 0
+    height += 0 if focus else 14
+    height += 12 if 'class="mnotice"' in body else 0
+    return height
+
+
 def mon_window(theme, module, body, footer="", warn=False):
-    foot = f'<div class="mfoot{" warn" if warn else ""}">{esc(footer)}</div>'
     # the compact bar gives up its title before the state loses its word (UI/Window.lua)
     hidden = len(T(lib.MODULE[module][0])) > 12
-    return lib.window(theme, "monitor", f'<div class="mon">{body}{foot}</div>', 60, 110, 2.0, module, hidden)
+    html = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(footer, warn)}</div>', 60, 110, 2.0, module,
+                      hidden)
+    return html.replace("transform-origin:0 0", f"transform-origin:0 0;height:{mon_height(body)}px", 1)
 
 
 def quality(valid):
@@ -293,6 +318,8 @@ def settings_cards(theme):
     window_card = card(T("SET_WINDOW"),
                        row(T("SET_LOCK"), switch(False))
                        + row(T("SET_SCALE"), lib.slider((100 - 50) / 150, T("SET_PERCENT", 100)))
+                       + row(T("SET_AUTO_HEIGHT"), switch(True)) + note(T("SET_AUTO_HEIGHT_NOTE"))
+                       + row(T("SET_MAX_ROWS"), lib.slider((10 - 3) / 22, "10")) + note(T("SET_MAX_ROWS_NOTE"))
                        + row(T("SET_MINIMAP"), switch(True)) + button(T("SET_RESET_WINDOW")))
     reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT"))}</div>'
                  + button(T("SET_RESET_BUTTON"), "wide"))
@@ -767,7 +794,7 @@ def recording_card():
              + slide("SET_RECORDING_RATE", (2 - 1) / 4, T("SET_HERTZ", 2)) + note(T("SET_RECORDING_RATE_NOTE"))
              + slide("SET_RECORDING_SESSIONS", (25 - 5) / 95, "25")
              + slide("SET_RECORDING_SIZE", (2048 - 512) / 7680, T("REPORTS_MB_WHOLE", 2))
-             + note(T("SET_RECORDING_LIMITS_NOTE")) + row(T("SET_RECORDING_NOTICE"), switch(False))
+             + note(T("SET_RECORDING_LIMITS_NOTE")) + row(T("SET_RECORDING_NOTICE"), switch(True))
              + note(T("SET_RECORDING_NOTICE_NOTE")) + note(usage, "margin-top:12px;color:var(--text-2)")
              + button(T("SET_RECORDING_DELETE"), "wide", "margin-top:12px;width:300px")
              + note(T("SET_RECORDING_NAMES"), "margin-top:12px"))
@@ -873,8 +900,7 @@ def focus_list(theme):
              T("FOCUS_TIP_CLOSEST", category(T("UNIT_YOU") + ", 94 %", "CAT_DETECTED")),
              T("FOCUS_TIP_MARGIN", category("+6", "CAT_CALCULATED")), T("TIP_READ", 0.2),
              T("FOCUS_TIP_SOURCE", T("FOCUS_SOURCE_GROUP")), T("TIP_MODE", T("MODULE_LIVE")), T("FOCUS_CLICK_PIN")]
-    html = mon_window(theme, "live", body, foot)   # a window dragged taller: every mob of the pull on screen
-    return html.replace("transform-origin:0 0", "transform-origin:0 0;height:266px", 1) + tip(lines, 190)
+    return mon_window(theme, "live", body, foot) + tip(lines, 190)   # the window is as high as the mobs of the pull
 
 
 FOCUS_KINDS = [

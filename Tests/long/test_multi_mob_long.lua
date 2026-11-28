@@ -302,6 +302,7 @@ describe("thirty minutes of a raid with 40 nameplates and 12 mobs (SPEC-07 §2.8
 		truthy(Config:Set("account.settings.mobs.max", MOBS))
 		ns.Window:Open()
 		ns.Window:SelectTab("monitor")
+		truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))   -- a size given by hand
 		ns.ThreatList.view:Layout(560, 760)
 		local pull = newRaid()
 		pull:at(0):start()

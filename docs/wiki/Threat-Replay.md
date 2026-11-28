@@ -24,6 +24,8 @@ has not been run in the game yet ([all previews](https://github.com/Finland6738/
 - **Replay** in the card at the top of a report, in the [Reports tab](Combat-Reports). It is off, with the reason in its
   tooltip, for the fight being recorded and for a damaged recording.
 - A click on the report's **Timeline** card opens the replay at that moment.
+- **Last replay** in the menu of a right click on the minimap button (or the Addon Compartment entry) opens the latest
+  finished fight.
 - `/atw replay` opens the latest finished fight; `/atw replay 2` opens the second one of the list (1 is the newest).
 
 The window starts in the centre; move it by its title bar and resize it from the dashed corner (from 640 × 420 to

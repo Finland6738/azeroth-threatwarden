@@ -23,7 +23,10 @@ which mob, warns you before you pull aggro, records your fights and explains wha
 > enemy and exports them as text or CSV that you copy yourself. Thresholds (Warning 82 %, Danger 91 %), cooldown and sampling
 > rate are provisional ([Threat Monitor](docs/wiki/Threat-Monitor.md)). It also has saved settings (versioned, with
 > migrations), the ecosystem look, a movable window with Settings and an Info page with the credits, the
-> [commands](docs/wiki/Commands.md) `/atw` and `/threatwarden`, a minimap button and the Addon Compartment entry. In a pull with
+> [commands](docs/wiki/Commands.md) `/atw` and `/threatwarden`, a minimap button and the Addon Compartment entry. Not
+> released yet: the Monitor window grows with its rows, and the latest report and replay open without commands, from a
+> menu (right click on the minimap button) and a *Last fight* button
+> ([Interface tour](docs/wiki/Interface-Tour.md)). In a pull with
 > several mobs, the [Dungeon Focus](docs/wiki/Dungeon-Focus.md) lists the ones at risk, with optional alerts about them;
 > how much it can show depends on what the client lets an addon read. The addon is
 > checked by offline tests only: the M0 probe and the in-game checks of [M1](docs/checklists/M1.md),

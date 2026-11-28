@@ -458,6 +458,7 @@ describe("the Reports tab opened and closed many times", function()
 			Window:Open()
 			truthy(Window:SelectTab("reports"))
 			view = ns.Window:Frame().pages.reports.view
+			truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))   -- a size given by hand
 			view:Layout(700, 600)
 			open(ids[(i - 1) % #ids + 1])
 			if i % 3 == 0 then open(ids[i % #ids + 1]) end
@@ -494,6 +495,7 @@ describe("the Reports tab opened and closed many times", function()
 		-- in combat, with the tab open on a report, new recordings coming and the old ones going
 		Window:Open()
 		truthy(Window:SelectTab("reports"))
+		truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))   -- a size given by hand
 		view:Layout(700, 600)
 		local function oldest()
 			local headers = store().List()

@@ -3,8 +3,9 @@
 -- Adapted from Azeroth Accord (the Compartment functions of Core/Init.lua), same owner, GPL-3.0 (ADR 0012); the minimap
 -- button is Threatwarden's own (Accord has none).
 --
--- Left click shows or hides the window, right click opens Settings. The button's place and visibility are
--- `account.settings.minimap`, the table handed to LibDBIcon. No game API is named here (ARC-02).
+-- Left click shows or hides the window, right click opens the addon's own menu (monitor, last report, last replay,
+-- settings; UI/Shortcuts.lua, M8.4b): under the minimap button, or at the pointer for the compartment. The button's
+-- place and visibility are `account.settings.minimap`, the table handed to LibDBIcon. No game API is named here (ARC-02).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -36,9 +37,15 @@ function Launcher.FillTooltip(tip)
 	tip:AddLine(L["TOOLTIP_RIGHT"])
 end
 
-function Launcher.Click(button)
+-- `anchor`: the frame the menu hangs from (the minimap button); nil for the compartment.
+function Launcher.Click(button, anchor)
 	if not ns.Window then return end
-	if button == "RightButton" then ns.Window:OpenPage("settings") else ns.Window:Toggle() end
+	if button == "RightButton" then
+		if Launcher.minimapTip then Launcher.minimapTip:Hide() end   -- the menu takes its place
+		ns.Shortcuts.ShowMenu(anchor)
+	else
+		ns.Window:Toggle()
+	end
 end
 
 local function minimapSettings()
@@ -55,8 +62,11 @@ function Launcher:Register()
 		type = "launcher",
 		label = L["ADDON_TITLE"],
 		icon = Assets.logos.logo_64.path,
-		OnClick = function(_, button) Launcher.Click(button) end,
-		OnTooltipShow = function(tip) Launcher.FillTooltip(tip) end,
+		OnClick = function(frame, button) Launcher.Click(button, frame) end,
+		OnTooltipShow = function(tip)
+			Launcher.minimapTip = tip
+			Launcher.FillTooltip(tip)
+		end,
 	})
 	if not dbicon:IsRegistered(Launcher.NAME) then dbicon:Register(Launcher.NAME, self.object, db) end
 	self.icon = dbicon

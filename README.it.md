@@ -25,7 +25,9 @@ ciò che è **noto** da ciò che è **stimato**.
 > ([Monitor della threat](docs/wiki/Threat-Monitor-it.md)). Ha anche le impostazioni salvate (con versione e
 > migrazioni), l'aspetto dell'ecosistema, una finestra spostabile con le Impostazioni e la pagina Info con i crediti, i
 > [comandi](docs/wiki/Commands-it.md) `/atw` e `/threatwarden`, il pulsante della minimappa e la voce nell'Addon
-> Compartment. In un pull
+> Compartment. Non ancora rilasciato: la finestra del Monitor cresce con le righe, e l'ultimo report e l'ultimo replay
+> si aprono senza comandi, da un menu (clic destro sul pulsante della minimappa) e dal pulsante *Ultimo scontro*
+> ([Giro dell'interfaccia](docs/wiki/Interface-Tour-it.md)). In un pull
 > con più nemici, il [Dungeon Focus](docs/wiki/Dungeon-Focus-it.md) elenca quelli a rischio, con avvisi facoltativi su
 > di loro; quanto può mostrare dipende da ciò che il client lascia leggere a un addon. L'addon è controllato solo da test offline: la sonda M0 e le verifiche in gioco della
 > [M1](docs/checklists/M1.md), della [M2](docs/checklists/M2.md), della [M3](docs/checklists/M3.md), della

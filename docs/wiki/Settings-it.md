@@ -2,8 +2,8 @@
 
 *English: [[Settings|Settings]]*
 
-Si aprono con `/atw settings`, con un clic destro sul pulsante della minimappa o dalla scheda **Impostazioni** della
-finestra. La stessa pagina è nella finestra delle impostazioni del gioco, in *Opzioni → AddOns → Azeroth
+Si aprono con `/atw settings`, con **Impostazioni** nel menu del clic destro sul pulsante della minimappa o dalla scheda
+**Impostazioni** della finestra. La stessa pagina è nella finestra delle impostazioni del gioco, in *Opzioni → AddOns → Azeroth
 Threatwarden*, se il tuo client lo permette. Una modifica fatta in un posto si vede nell'altro, e ogni modifica viene
 salvata subito. Si applica **subito**, tranne il carattere (completo dopo il riavvio del gioco) e la lingua (dopo aver
 ricaricato l'interfaccia). La pagina si scorre con la rotella del mouse.
@@ -139,8 +139,10 @@ Salvata per personaggio, tranne il pulsante della minimappa (tutto l'account).
 |---|---|---|
 | Blocca la finestra | la finestra non si sposta né si ridimensiona (anche il lucchetto nella barra del titolo, `/atw lock`) | no |
 | Scala della finestra | dal 50 % al 200 %, a passi del 5 %; si applica quando rilasci il cursore | 100 % |
+| Altezza automatica | la finestra del Monitor è [alta quanto le sue righe](Threat-Monitor-it#laltezza-della-finestra); ridimensionarla dall'angolo la spegne | sì |
+| Righe al massimo | con l'*Altezza automatica*, le righe al massimo a cui fa posto, da 3 a 25; si salva quando rilasci il cursore | 10 |
 | Mostra il pulsante sulla minimappa | mostra o nasconde il pulsante | sì |
-| Ripristina finestra | posizione, dimensioni e scala predefinite, finestra al centro (come `/atw reset`) | — |
+| Ripristina finestra | posizione, dimensioni e scala predefinite, *Altezza automatica* di nuovo accesa, finestra al centro (come `/atw reset`) | — |
 
 ## Monitor
 
@@ -250,7 +252,7 @@ Salvata per tutto l'account, sotto *Avvisi*. Che cosa sono le registrazioni è i
 | Frequenza | quante volte al secondo si salvano le letture; si salva quando rilasci il cursore | da 1 a 5 Hz | 2 Hz |
 | Tieni al massimo | quante registrazioni si tengono | da 5 a 100 | 25 |
 | Limite di spazio | lo spazio stimato che possono occupare, a passi di 0,5 MB | da 0,5 a 8 MB | 2 MB |
-| Avviso a fine scontro | una riga nella finestra con *Apri report*; mai in chat, mai un suono | sì / no | no |
+| Avviso a fine scontro | una riga nella finestra con *Apri report*; mai in chat, mai un suono. Acceso di predefinito (un aggiornamento dalla `v0.7.0` lo accende una volta) | sì / no | sì |
 | Elimina tutte le registrazioni | toglie tutte le registrazioni chiuse; chiede un secondo clic entro 8 secondi | pulsante | |
 
 Oltre il numero o il limite di spazio le **registrazioni più vecchie si tolgono subito**. La card dice quanto spazio

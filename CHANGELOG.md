@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M8.4b (owner's request): **window comfort**. *Auto height* (Settings, *Window*, on) makes the Monitor window as high
+  as its rows: from 3 rows to *Rows at most* (10, 3 to 25), with *+N more* beyond. It grows at once; in combat it gets
+  lower 2 s later, so a unit that leaves and comes back does not make it jump, and at once out of combat. Its top edge
+  stays where you put it and it stays on the screen. Resizing it by the corner turns *Auto height* off and keeps your
+  size; the switch, `/atw reset` and *Reset window* turn it on again. The Settings, Info and Reports tabs keep their
+  sizes. A **right click on the minimap button** or on the Addon Compartment entry now opens a small menu of the addon
+  (none of the game's menus): *Monitor*, *Last report*, *Last replay*, *Settings*; an entry with nothing to open is
+  greyed and says why. A **Last fight** button at the bottom of the Monitor opens the report of the latest finished
+  fight (an icon where the words do not fit). Not verified in the game: the window in a raid, the menu from the
+  Compartment, the footer with the real fonts.
 - M8.4: **accessibility**, behind the `accessibility` switch, which stays off until `v0.8.0`: nothing of it is visible
   yet, and with the switch off the standard colours and *Icons and words* apply. Two colour-blind palettes besides
   *Standard*, *Red-green friendly* (blue, golden amber, vermilion, grey) and *Blue-yellow friendly* (teal, pink, red,
@@ -43,6 +53,13 @@ All notable changes to this project are documented here. The format follows
   The saved data goes to **account schema 7 and character schema 3** now, with every key of M8 (profiles, heatmap,
   palette, marks): upgrading copies your settings of today into all three profiles, so nothing on screen changes, and
   every saved value is kept.
+
+### Changed
+
+- M8.4b: the **notice after a fight** with *Open report* is **on** by default. The saved data goes to **account
+  schema 8**: an upgrade turns the notice on once where it was saved off, because the saved data cannot tell a choice
+  from the old default; turn it off again in the *Recording* card if you had chosen so. The footer of the Monitor
+  says *0.2 s ago · 96 % valid (10 s)*, without *Updated*, to make room for *Last fight*.
 
 ### Documentation
 

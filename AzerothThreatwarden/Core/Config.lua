@@ -1,4 +1,4 @@
--- Config: the two SavedVariables, their schemas (account 7, character 3), typed rules, defaults, migrations, read-only on a newer schema and damaged
+-- Config: the two SavedVariables, their schemas (account 8, character 3), typed rules, defaults, migrations, read-only on a newer schema and damaged
 -- tables set aside under `corrupt` (SPEC-02 §3, ADR 0005). Lua 5.1, no game API but Compat.ServerTime.
 -- Adapted from Azeroth Accord (Core/Config.lua), same owner, GPL-3.0 (ADR 0012). Kept from there: the copy, the rules
 -- by path checked parents first, the merge of the defaults, the migrations on a copy, read-only on a newer schema, Get
@@ -17,8 +17,9 @@
 --                                               heatmap = { rows, raidFrames }, palette, marks },
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
---   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, lastTab, lastPage,
---                                               replay = { pos, size, speed } }, profile = { active, auto, role } }
+--   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
+--                                               lastTab, lastPage, replay = { pos, size, speed } },
+--                                               profile = { active, auto, role } }
 --
 -- Load() runs at ADDON_LOADED (Core/Init.lua, before Locale.Apply): the defaults are added without overwriting, old data
 -- is migrated step by step, wrong values go back to their defaults and are listed in Config.issues (paths, never
@@ -38,8 +39,8 @@ local type, pairs, ipairs, pcall, tostring, next, select = type, pairs, ipairs, 
 local floor, huge, abs = math.floor, math.huge, math.abs
 local concat, sort = table.concat, table.sort
 
--- The schema of each variable that this version of the addon knows (SPEC-02 §3.2, §3.3, §3.5-§3.11).
-Config.SCHEMAS = { account = 7, char = 3 }
+-- The schema of each variable that this version of the addon knows (SPEC-02 §3.2, §3.3, §3.5-§3.12).
+Config.SCHEMAS = { account = 8, char = 3 }
 
 -- Development build. A checkout of the repository is one; the BigWigs packager comments out the block between the
 -- debug markers below in every packaged build, so a release has DEV = false (tools/check_package.py checks it).
@@ -105,7 +106,8 @@ Config.COACH_DEFAULTS = {
 	enabled = true,
 }
 -- The recording (schema 4, SPEC-02 §3.7, SPEC-05 §1.1): when a fight is recorded, the ranges and the one place of the
--- defaults, the proposed answers of Q8 (how many sessions and how much) and Q16 (when, how often, the notice).
+-- defaults, the proposed answers of Q8 (how many sessions and how much), Q16 (when, how often) and Q32 (the end-of-fight
+-- notice, on since schema 8, M8.4b).
 Config.RECORD_WHEN = { "group", "instance", "always" }
 Config.RECORDING = {
 	rate = { min = 1, max = 5 },              -- Hz of the recording tick
@@ -118,7 +120,7 @@ Config.RECORDING_DEFAULTS = {
 	rate = 2,
 	maxSessions = 25,
 	maxKB = 2048,
-	notice = false,
+	notice = true,
 }
 -- The heatmap (schema 7, SPEC-07 §3.4, Q29): the one place of its defaults; the raid frames are off for their risk.
 Config.HEATMAP_DEFAULTS = {
@@ -181,6 +183,12 @@ function Config.ProfileValue(tbl, key)
 	return group[parts[2]]
 end
 
+-- The Monitor window's *Auto height* (M8.4b, SPEC-03 §4.7): the range of the rows the list may take, the smallest also
+-- the fewest rows the window ever makes room for, and the one place of the defaults (SPEC-09 Q33). Per character, as
+-- the size of the window is.
+Config.ROWS = { min = 3, max = 25 }
+Config.WINDOW_DEFAULTS = { autoHeight = true, maxRows = 10 }
+
 Config.POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" }
 
 -- The window: scale 50-200 % in steps of 5 %; the sizes of the two layouts (SPEC-03 §4) and of the replay window
@@ -231,6 +239,7 @@ Config.defaults = {
 			scale = 1.0,
 			-- pos: nil until the window is moved (the centre)
 			size = {},                -- compact = { w, h }, wide = { w, h }: nil until resized
+			-- autoHeight and maxRows (M8.4b) are filled from WINDOW_DEFAULTS below
 			lastTab = "monitor",
 			lastPage = "settings",
 			-- the replay window (schema 2, SPEC-02 §3.9): pos and size nil until moved or resized
@@ -247,6 +256,7 @@ for key, value in pairs(Config.COACH_DEFAULTS) do Config.defaults.account.settin
 for key, value in pairs(Config.RECORDING_DEFAULTS) do Config.defaults.account.settings.recording[key] = value end
 for key, value in pairs(Config.MOBS_DEFAULTS) do Config.defaults.account.settings.mobs[key] = value end
 for key, value in pairs(Config.HEATMAP_DEFAULTS) do Config.defaults.account.settings.heatmap[key] = value end
+for key, value in pairs(Config.WINDOW_DEFAULTS) do Config.defaults.char.ui[key] = value end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Helpers
@@ -426,6 +436,8 @@ Config.rules = {
 	["char.ui.size"] = { type = "table", container = true },
 	["char.ui.size.compact"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("compact") },
 	["char.ui.size.wide"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("wide") },
+	["char.ui.autoHeight"] = { type = "boolean" },
+	["char.ui.maxRows"] = { type = "number", integer = true, min = Config.ROWS.min, max = Config.ROWS.max },
 	["char.ui.lastTab"] = { type = "string", enum = Config.TABS },
 	["char.ui.lastPage"] = { type = "string", enum = Config.PAGES },
 	["char.ui.replay"] = { type = "table", container = true },
@@ -687,6 +699,10 @@ end
 -- defaults add what is missing, the rules check the rest); one that is not a table goes into `corrupt` first.
 -- `settings.heatmap`, `settings.palette` and `settings.marks` are new too: the defaults add them. Written with the
 -- `profiles`, `heatmap` and `accessibility` switches off too.
+-- Account step 8 (M8.4b, SPEC-02 §3.12, SPEC-09 Q32): the end-of-fight notice is on by default. The defaults are written
+-- into the saved data and nothing records whether the player ever touched the switch, so a saved `false` is taken for
+-- the old default and becomes `true`, once; a saved `true` stays. Someone who had turned it on and off again gets it
+-- once more and turns it off in the *Recording* card. Anything else is left to the rules.
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.
 Config.OLD_THRESHOLDS = { warning = 80, danger = 95 }
@@ -726,6 +742,10 @@ Config.migrations = {
 				profiles[id] = profile
 			end
 			db.profiles = profiles
+		end,
+		[8] = function(db)
+			local recording = type(db.settings) == "table" and db.settings.recording or nil
+			if type(recording) == "table" and recording.notice == false then recording.notice = true end
 		end,
 	},
 	char = {
@@ -969,13 +989,15 @@ function Config:SetProfileValues(id, values)
 	return true
 end
 
--- /atw reset (M1.7): the window's position, sizes and scale back to the defaults.
+-- /atw reset (M1.7): the window's position, sizes and scale back to the defaults, *Auto height* on again (M8.4b; the
+-- rows it may take stay, as the lock does).
 function Config:ResetWindow()
 	if not Config.db.char then return false, "not loaded" end
 	if Config.readOnly.char then return false, "read-only" end
 	resetUnder("char", "char.ui.pos")
 	resetUnder("char", "char.ui.size.")
 	resetUnder("char", "char.ui.scale")
+	resetUnder("char", "char.ui.autoHeight")
 	return true
 end
 

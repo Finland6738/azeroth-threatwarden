@@ -12,7 +12,7 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw hide` | hides the window |
 | `/atw lock` | locks the window: it cannot be moved or resized |
 | `/atw unlock` | unlocks the window |
-| `/atw reset` | puts the window's position, size and scale back to the defaults and shows it in the centre |
+| `/atw reset` | puts the window's position, size and scale back to the defaults, turns [Auto height](Threat-Monitor#the-height-of-the-window) on again and shows it in the centre |
 | `/atw settings` | opens the [Settings](Settings) page |
 | `/atw about` | opens the [Info](About) page |
 | `/atw debug` | opens the [diagnostic report](Reporting-Bugs-and-Feedback), ready to copy (always in English) |
@@ -42,7 +42,11 @@ with no key set: it does the same as `/atw mute`. Its name is in the language of
   can also open and close by itself ([when the window shows](Settings#monitor)).
 - **Move** it by dragging its title bar, **resize** it from the dashed corner at the bottom right. The lock button in
   the title bar stops both.
-- The **Monitor** tab is small, to sit over the game; **Settings** is larger. Each remembers its own size.
+- The **Monitor** tab is small, to sit over the game, and by default [as high as its rows](Threat-Monitor#the-height-of-the-window)
+  (resizing it by the corner turns that off); **Reports** and **Settings** are larger. Each layout remembers its own
+  size.
+- Reports and the replay open **without commands** too: the *Last fight* button of the Monitor, the menu below and the
+  *Reports* tab ([Interface tour](Interface-Tour#reports-replay-and-analytics-with-clicks-only)).
 - The pill in the title bar says what the [threat monitor](Threat-Monitor#the-footer-and-the-title-bar) is doing:
   *Idle*, *Live*, *State only*, *Unavailable* or *Demo*.
 - `Esc` closes it. It can be shown, hidden, moved and resized in combat too.
@@ -50,5 +54,6 @@ with no key set: it does the same as `/atw mute`. Its name is in the language of
 ## Minimap button and Addon Compartment
 
 The button on the minimap and the entry in the game's Addon Compartment (if your client has it) work the same way:
-**left click** shows or hides the window, **right click** opens Settings. Drag the minimap button to move it around the
-minimap.
+**left click** shows or hides the window, **right click** opens a small menu: *Monitor*, *Last report*, *Last replay*
+and *Settings*. An entry with nothing to open is greyed, and its tooltip says why; a click elsewhere or `Esc` closes the
+menu. Drag the minimap button to move it around the minimap.

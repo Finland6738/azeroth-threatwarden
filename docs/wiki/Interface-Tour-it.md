@@ -7,10 +7,14 @@ Ciò che l'addon mostra oggi.
 ## La finestra
 
 Si apre con `/atw`, con il pulsante della minimappa o dall'Addon Compartment. La **barra del titolo** ha il logo, lo
-stato del [[monitor della threat|Threat-Monitor-it]] (*In attesa*, *In diretta*, *Solo stato*, *Non disponibile* o *Demo*), il lucchetto e la chiusura. La finestra si sposta dalla
-barra del titolo e si ridimensiona dall'angolo tratteggiato; la pagina [[Comandi|Commands-it]] elenca i comandi.
+stato del [[monitor della threat|Threat-Monitor-it]] (*In attesa*, *In diretta*, *Solo stato*, *Non disponibile* o
+*Demo*), il lucchetto e la chiusura. Sotto ci sono le schede: **Monitor**, **Report** e **Impostazioni**. La finestra si
+sposta dalla barra del titolo e si ridimensiona dall'angolo tratteggiato; la pagina [[Comandi|Commands-it]] elenca i
+comandi.
 
-La scheda **Monitor** è piccola, per stare sopra il gioco:
+La scheda **Monitor** è piccola, per stare sopra il gioco. Di predefinito è **alta quanto le sue righe**, fino a 10, e
+cresce verso il basso dal punto in cui la metti ([[Altezza automatica|Threat-Monitor-it#laltezza-della-finestra]]); in
+basso a destra, **Ultimo scontro** apre il report dell'ultimo scontro.
 
 ![La scheda Monitor con uno scontro inventato, tema Nebula](../specs/mockups/previews/monitor-values-nebula.webp)
 
@@ -21,6 +25,33 @@ La scheda **Monitor** è piccola, per stare sopra il gioco:
 In combattimento una striscia sopra l'elenco mostra [[avvisi e consigli|Alerts-and-Coach-it]]:
 
 ![La striscia di un DPS, tema Nebula](../specs/mockups/previews/coach-dps-nebula.webp)
+
+## Report, replay e analytics solo con i clic
+
+Non serve alcun comando:
+
+| Vuoi | Clicca |
+|---|---|
+| il report dell'ultimo scontro | **Ultimo scontro** in fondo al Monitor; oppure clic destro sul pulsante della minimappa, **Ultimo report**; oppure *Apri report* nell'avviso che compare dopo uno scontro registrato |
+| l'elenco degli scontri registrati | la scheda **Report** in cima alla finestra, poi uno scontro dell'elenco |
+| il replay dell'ultimo scontro | clic destro sul pulsante della minimappa, **Ultimo replay** |
+| il replay di un altro scontro | la scheda **Report**, lo scontro, poi **Replay** (o un clic sulla sua card **Timeline**, che lo apre in quel momento) |
+| analytics e confronto | la scheda **Report**, poi **Analytics** nel selettore in cima; ci porta anche la card **Analytics** di un report |
+
+La voce dell'Addon Compartment (se il tuo client lo ha) apre lo stesso menu del pulsante della minimappa:
+
+| Voce del menu | Che cosa apre |
+|---|---|
+| Monitor | la finestra sulla scheda Monitor |
+| Ultimo report | la scheda **Report** sull'ultimo scontro finito |
+| Ultimo replay | il [[Replay della threat|Threat-Replay-it]] dello stesso scontro |
+| Impostazioni | la pagina Impostazioni |
+
+Una voce (o il pulsante *Ultimo scontro*) senza nulla da aprire è attenuata; passa il mouse per leggere il motivo:
+ancora nessuno scontro finito, o lo scontro ancora in registrazione. Che cosa si registra è in
+[[Report dei combattimenti|Combat-Reports-it]].
+
+![La scheda Report: l'elenco delle registrazioni, e l'elenco vuoto con il motivo](../specs/mockups/previews/reports-list-nebula.webp)
 
 ## Impostazioni e Info
 

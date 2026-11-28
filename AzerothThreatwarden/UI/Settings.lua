@@ -442,6 +442,16 @@ local function buildWindowCard(view, f, page)
 	f.scale = card:Add(controlRow(card, L["SET_SCALE"], box), 8, { stretch = true })
 	f.scaleBox = box
 
+	if monitorOn() then
+		f.autoHeight = switch(view, card, "char.ui.autoHeight", L["SET_AUTO_HEIGHT"])
+		View.CardText(card, "Small", "text-3", L["SET_AUTO_HEIGHT_NOTE"], 2)
+		local rows = ns.Config.ROWS
+		f.maxRows = sliderBox(card, { min = rows.min, max = rows.max, step = 1, format = tostring,
+			commit = function(v) write(view, card, "char.ui.maxRows", floor(v + 0.5)) end })
+		card:Add(controlRow(card, L["SET_MAX_ROWS"], f.maxRows), 12, { stretch = true })
+		View.CardText(card, "Small", "text-3", L["SET_MAX_ROWS_NOTE"], 2)
+	end
+
 	f.minimap = switch(view, card, "account.settings.minimap.hide", L["SET_MINIMAP"], true)
 	f.resetWindow = Widgets.Button(card, { text = L["SET_RESET_WINDOW"], style = "secondary", onClick = function()
 		local ok = ns.Window:Reset()
@@ -820,6 +830,10 @@ local function refreshSettings(view, f)
 	f.reload:SetEnabled(ns.Locale.Resolve(language) ~= ns.Locale.Active())
 	f.lock.control:SetOn(get("char.ui.locked") == true, true)
 	f.scaleBox:Update((get("char.ui.scale") or 1) * 100)
+	if f.autoHeight then
+		f.autoHeight.control:SetOn(get("char.ui.autoHeight") ~= false, true)
+		f.maxRows:Update(get("char.ui.maxRows") or ns.Config.WINDOW_DEFAULTS.maxRows)
+	end
 	f.minimap.control:SetOn(get("account.settings.minimap.hide") ~= true, true)
 	if f.profile then refreshProfile(f) end
 	if f.warning then refreshMonitor(f) end

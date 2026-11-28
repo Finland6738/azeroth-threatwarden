@@ -1,0 +1,108 @@
+-- Shortcuts: the monitor, the latest report, the latest replay and Settings with a click, without a command (M8.4b,
+-- SPEC-03 §4.6, §4.8). Lua 5.1; no game API is named here (ARC-02). Threatwarden's own.
+--
+-- The menu is the addon's own (Widgets.Menu: no UIDropDownMenu or any other menu of the game, which would taint). The
+-- minimap button and the Addon Compartment entry open it with a right click (UI/Launcher.lua); the *Last fight* button
+-- of the Monitor tab (UI/ThreatList.lua) and the end-of-fight notice (UI/CoachStrip.lua) open a report through it.
+--
+--   Shortcuts.Report()        the id of the latest finished recording, or nil and why (a text, and a second line)
+--   Shortcuts.Replay()        the same for the replay (`replay` and `timeline` switches)
+--   Shortcuts.OpenMonitor() / OpenReport(id) / OpenReplay(id) / OpenSettings()
+--   Shortcuts.MenuItems()     the four entries; an entry without data is disabled and its tooltip says why
+--   Shortcuts.ShowMenu(anchor)  under `anchor`; without one (the Addon Compartment) where the pointer is
+local ADDON_NAME, ns = ...
+ns = ns or {}
+ns.modules = ns.modules or {}
+
+local Shortcuts = {}
+ns.Shortcuts, ns.modules.Shortcuts = Shortcuts, Shortcuts
+
+local L, Widgets, Compat = ns.L, ns.Widgets, ns.Compat
+
+-- The version that brought each part: what a part switched off says (as its command does).
+Shortcuts.REPORTS_VERSION, Shortcuts.REPLAY_VERSION = "v0.4.0", "v0.5.0"
+
+local function on(name) return ns.Features ~= nil and ns.Features.On(name) end
+
+-- The latest finished recording, or nil, the reason and, where there is one, why nothing is recorded.
+local function latest()
+	local Storage = ns.Storage
+	local id, recording
+	if Storage then id, recording = Storage.Latest() end
+	if id then return id end
+	if recording then return nil, L.SHORTCUT_RECORDING end
+	return nil, L.SHORTCUT_NONE, ns.Reports and ns.Reports.EmptyReason() or nil
+end
+
+function Shortcuts.Report()
+	if not on("reports") then return nil, L.CMD_LATER:format(Shortcuts.REPORTS_VERSION) end
+	return latest()
+end
+
+function Shortcuts.Replay()
+	if not on("replay") or not on("timeline") then return nil, L.CMD_LATER:format(Shortcuts.REPLAY_VERSION) end
+	return latest()
+end
+
+function Shortcuts.OpenMonitor()
+	if not ns.Window then return false end
+	ns.Window:Open()
+	ns.Window:SelectTab("monitor")
+	return true
+end
+
+-- The Reports tab on the recording `id` (nil: the latest finished one).
+function Shortcuts.OpenReport(id)
+	id = id or Shortcuts.Report()
+	if not id or not on("reports") or not ns.Window then return false end
+	ns.Window:Open()
+	if ns.Reports then ns.Reports.ShowPage("recordings") end
+	ns.Window:SelectTab("reports")
+	if ns.Bus then ns.Bus.Emit("REPORT_REQUESTED", id) end
+	return true
+end
+
+-- The replay window on the recording `id` (nil: the latest finished one).
+function Shortcuts.OpenReplay(id)
+	id = id or Shortcuts.Replay()
+	if not id or not on("replay") or not on("timeline") then return false end
+	if ns.Bus then ns.Bus.Emit("REPLAY_REQUESTED", id, nil) end
+	return true
+end
+
+function Shortcuts.OpenSettings()
+	if not ns.Window then return false end
+	ns.Window:OpenPage("settings")
+	return true
+end
+
+-- An entry that needs a recording: disabled without one, with the reason in its tooltip.
+local function recorded(label, find, open)
+	local id, why, more = find()
+	if id then return { text = label, onClick = function() open(id) end } end
+	return { text = label, disabled = true, tip = { label, why, more } }
+end
+
+function Shortcuts.MenuItems()
+	return {
+		{ text = L.TAB_MONITOR, onClick = Shortcuts.OpenMonitor },
+		recorded(L.MENU_LAST_REPORT, Shortcuts.Report, Shortcuts.OpenReport),
+		recorded(L.MENU_LAST_REPLAY, Shortcuts.Replay, Shortcuts.OpenReplay),
+		{ text = L.TAB_SETTINGS, onClick = Shortcuts.OpenSettings },
+	}
+end
+
+function Shortcuts.ShowMenu(anchor)
+	local items = Shortcuts.MenuItems()
+	if anchor then return Widgets.Menu.Show(anchor, items) end
+	-- no frame to hang it on (the compartment's list closes with the click): at the pointer, else in the middle
+	local parent = Compat.UIParent()
+	local x, y = Compat.CursorPosition()
+	local scale = parent and parent.GetEffectiveScale and parent:GetEffectiveScale()
+	if not x or not scale or scale <= 0 then
+		x, y, scale = (parent:GetWidth() or 0) / 2, (parent:GetHeight() or 0) / 2, 1
+	end
+	return Widgets.Menu.Show(parent, items, x / scale, y / scale)
+end
+
+if ns.addon then ns.addon.Shortcuts = Shortcuts end

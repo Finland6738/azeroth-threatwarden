@@ -3,6 +3,10 @@
 -- with the logo, the module state, the lock and the close button; tabs; moved by the title bar, resized from the grip
 -- in the corner, scaled, locked; position, size, scale, lock, tab and visibility per character in `char.ui`; Esc closes
 -- it. Lua 5.1.
+-- With *Auto height* on (`char.ui.autoHeight`, M8.4b, SPEC-03 §4.7) the compact window is as high as the rows of the
+-- monitor ask (UI/ThreatList.lua calls :FitMonitor), its top-left corner kept where the player put it ("home") unless
+-- the screen's edge pushes it up; it grows at once and shrinks SHRINK_DELAY seconds later, or at once out of combat and
+-- out of the demo. A resize from the grip turns it off and keeps the size given.
 -- Adapted from Azeroth Accord (UI/Window.lua and the tab handling of UI/Shell.lua), same owner, GPL-3.0 (ADR 0012).
 -- Changes: two layouts with the top-left corner kept still between them; the position is checked against the screen
 -- with plain arithmetic (Window.Rect, Window.Clamp); the lock and the module state are Threatwarden's own.
@@ -35,6 +39,8 @@ Window.GRIP = 14
 Window.PAGE_MARGIN = 20   -- around the Settings tab
 Window.AUTO_CLOSE = 10    -- seconds after a fight outside a group before the window closes itself ("auto")
 Window.EFFECT_HOLD = 1.5  -- seconds the border keeps the colour of an alert (SPEC-04 §3.2)
+Window.SHRINK_DELAY = 2   -- seconds in combat before an auto-height window gets lower (SPEC-09 Q34)
+local AUTO_PATH, ROWS_PATH = "char.ui.autoHeight", "char.ui.maxRows"
 local SHOW_PATH = "account.settings.monitor.show"
 
 -- The tabs, in order. `feature`: shown only while that switch of Core/Features.lua is on (ADR 0014).
@@ -188,11 +194,109 @@ function Window.Size(layout)
 	return size.w, size.h
 end
 
+-- Forgets the height the rows asked for: the next request applies at once (a new size, place or setting, a hidden
+-- window).
+local function forgetHeight(f)
+	f.autoH, f.shrinkTo = nil, nil
+	Window.shrinkToken = (Window.shrinkToken or 0) + 1
+end
+
 local function applySize(f)
 	local layout = f.layout
 	local lim = ns.Config.SIZES[layout]
+	forgetHeight(f)
 	if f.SetResizeBounds then f:SetResizeBounds(lim.minW, lim.minH, lim.maxW, lim.maxH) end
 	f:SetSize(Window.Size(layout))
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- Auto height (M8.4b, SPEC-03 §4.7)
+---------------------------------------------------------------------------------------------------------------------
+-- On unless the player turned it off; on read-only data a turn by the grip lasts for the session.
+function Window:AutoHeight()
+	if self.autoOverride ~= nil then return self.autoOverride end
+	return get(AUTO_PATH) ~= false
+end
+
+-- The most rows the list may take while the height follows them, nil while it does not (the setting off, a resize in
+-- progress, another tab).
+function Window:AutoRows()
+	local f = self.frame
+	if not f or f.tab ~= "monitor" or f.sizing or not self:AutoHeight() then return nil end
+	return get(ROWS_PATH) or ns.Config.WINDOW_DEFAULTS.maxRows
+end
+
+-- The player's top-left corner, from where the window is now.
+local function rememberHome(f)
+	local sw, sh = screenSize(f)
+	if not sw then f.homeLeft, f.homeTop = nil, nil return end
+	f.homeLeft, f.homeTop = Window.Rect(currentPos(f), f:GetWidth(), f:GetHeight(), sw, sh)
+end
+
+-- The new height, the top-left corner at home and the window on the screen.
+local function applyHeight(f, h)
+	f.autoH = h
+	if abs(f:GetHeight() - h) < 0.5 then return end
+	local sw, sh = screenSize(f)
+	if not sw or not f.homeTop then f:SetHeight(h) return end
+	local left, top = Window.Clamp(f.homeLeft, f.homeTop, f:GetWidth(), h, sw, sh)
+	f:SetHeight(h)
+	anchor(f, { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = left, y = top })
+end
+
+local function redrawMonitor(f)
+	local view = f.pages.monitor.view
+	if view and f.tab == "monitor" then view:Redraw() end
+end
+
+-- A lower height wanted during a fight: applied SHRINK_DELAY seconds later, as the highest asked meanwhile, so that a
+-- unit that leaves and comes back does not make the window bounce. A request for the height in force cancels it.
+local function shrinkLater(f, h)
+	if f.shrinkTo then
+		f.shrinkTo = max(f.shrinkTo, h)
+		return
+	end
+	f.shrinkTo = h
+	Window.shrinkToken = (Window.shrinkToken or 0) + 1
+	local mine = Window.shrinkToken
+	Compat.After(Window.SHRINK_DELAY, function()
+		if mine ~= Window.shrinkToken or not f.shrinkTo then return end
+		local to = f.shrinkTo
+		f.shrinkTo = nil
+		if f.tab ~= "monitor" or f.sizing or f.moving or not f:IsShown() or not Window:AutoHeight() then return end
+		applyHeight(f, to)
+		redrawMonitor(f)       -- asks again: lower still, it waits again
+	end)
+end
+
+-- The Monitor view asks for `content` points of height. Returns the height the view has now (more than asked while a
+-- shrink waits), or nil when the window does not follow the rows.
+function Window:FitMonitor(content)
+	local f = self.frame
+	if not f or f.tab ~= "monitor" or self.selecting or self.placing or f.sizing or f.moving
+		or not self:AutoHeight() then
+		return nil
+	end
+	local chrome = Widgets.TITLE_HEIGHT_COMPACT + Widgets.TAB_HEIGHT_COMPACT + ns.ThreatList.PAD_TOP
+		+ ns.ThreatList.PAD_BOTTOM
+	local lim = ns.Config.SIZES.compact
+	local h = max(lim.minH, min(lim.maxH, content + chrome))
+	local current = f.autoH
+	if not current or h >= current - 0.5 or not (inCombat() or demoOn()) then
+		f.shrinkTo = nil
+		if not current or abs(h - current) >= 0.5 then applyHeight(f, h) end
+	else
+		shrinkLater(f, h)
+	end
+	return f.autoH - chrome
+end
+
+-- The monitor view given the size of the window.
+local function layoutMonitor(f)
+	local view = f.pages.monitor.view
+	if view and f.layout == "compact" and featureOn("monitor") then
+		view:Layout(f:GetWidth(), f:GetHeight() - Widgets.TITLE_HEIGHT_COMPACT - Widgets.TAB_HEIGHT_COMPACT)
+	end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -262,7 +366,16 @@ local function stopMoving(f)
 	f.moving = false
 	f:StopMovingOrSizing()
 	local pos = currentPos(f)
-	if pos then save("char.ui.pos", pos) end
+	rememberHome(f)
+	if pos then
+		-- with auto height the saved place is the top-left corner: a place from another point would move with the height
+		if f.layout == "compact" and f.homeTop and Window:AutoHeight() and not pos.point:find("TOP", 1, true) then
+			pos = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = f.homeLeft, y = f.homeTop }
+			anchor(f, pos)
+		end
+		save("char.ui.pos", pos)
+	end
+	redrawMonitor(f)   -- the rows may have changed during the drag
 end
 
 local function stopSizing(f)
@@ -270,12 +383,24 @@ local function stopSizing(f)
 	f.sizing = false
 	f:StopMovingOrSizing()
 	local pos = currentPos(f)
+	if f.layout == "compact" and Window:AutoHeight() then
+		-- the grip clicked and released where it was: the height goes on following the rows
+		if abs(f:GetWidth() - (f.sizingW or 0)) < 0.5 and abs(f:GetHeight() - (f.sizingH or 0)) < 0.5 then
+			redrawMonitor(f)
+			return
+		end
+		-- a size given by hand: auto height off, on read-only data for the session
+		forgetHeight(f)
+		if not save(AUTO_PATH, false) then Window.autoOverride = false end
+	end
 	save("char.ui.size." .. f.layout, { w = f:GetWidth(), h = f:GetHeight() })
 	-- Config brings the size within the limits; a read-only character keeps the size just given
 	local saved = get("char.ui.size." .. f.layout)
 	if saved and not (config() and config():IsReadOnly("char")) then f:SetSize(saved.w, saved.h) end
 	if pos then save("char.ui.pos", pos) end
+	rememberHome(f)
 	Window:LayoutTitle()
+	redrawMonitor(f)
 end
 
 local function titleBar(f, compact)
@@ -346,6 +471,7 @@ local function buildGrip(f)
 	grip:SetScript("OnMouseDown", function()
 		if Window:IsLocked() then return end
 		f.sizing = true
+		f.sizingW, f.sizingH = f:GetWidth(), f:GetHeight()
 		f:StartSizing("BOTTOMRIGHT")
 	end)
 	grip:SetScript("OnMouseUp", function() stopSizing(f) end)
@@ -420,16 +546,14 @@ local function build()
 	f:SetScript("OnSizeChanged", function()
 		Window:LayoutTitle()
 		if f.layout == "wide" then layoutReports(f) end
-		local view = f.pages.monitor.view
-		if view and f.layout == "compact" and featureOn("monitor") then
-			view:Layout(f:GetWidth(), f:GetHeight() - Widgets.TITLE_HEIGHT_COMPACT - Widgets.TAB_HEIGHT_COMPACT)
-		end
+		layoutMonitor(f)
 	end)
 	f:SetScript("OnShow", function() Window:Refresh() emit("WINDOW_SHOWN", true) end)
 	f:SetScript("OnHide", function(self)
 		stopMoving(self)
 		stopSizing(self)
 		Window:EndEffect()
+		forgetHeight(self)
 		-- hidden with the whole interface (Alt+Z, a cinematic) the window is still "shown": nothing to remember
 		if not self:IsShown() then
 			Window:CancelAutoClose()
@@ -481,9 +605,7 @@ local function paintMonitor(f)
 	if on and not page.view then page.view = ns.ThreatList.Build(page) end
 	if page.view then
 		page.view:SetShown(on)
-		if on and f.layout == "compact" then
-			page.view:Layout(f:GetWidth(), f:GetHeight() - Widgets.TITLE_HEIGHT_COMPACT - Widgets.TAB_HEIGHT_COMPACT)
-		end
+		if on then layoutMonitor(f) end
 	end
 end
 
@@ -557,11 +679,16 @@ end
 -- Scale, size and position from `char.ui`.
 local function place(f)
 	f.scale = get("char.ui.scale") or 1
+	Window.placing = true   -- the rows ask for their height once the window is in its place
 	f:SetScale(f.scale)
 	applySize(f)
 	anchor(f, get("char.ui.pos"))
+	rememberHome(f)
 	keepOnScreen(f)
+	Window.placing = false
 	Window:LayoutTitle()
+	layoutMonitor(f)
+	redrawMonitor(f)
 end
 
 function Window:Frame()
@@ -619,12 +746,15 @@ function Window:SelectTab(id, quiet)
 	local oldLayout, sw, sh = f.layout, screenSize(f)
 	local left, top
 	if sw then left, top = Window.Rect(currentPos(f), f:GetWidth(), f:GetHeight(), sw, sh) end
+	-- a monitor that grew with its rows may have been pushed up by the edge: the corner kept is the player's
+	if left and oldLayout == "compact" and f.autoH and f.homeTop then left, top = f.homeLeft, f.homeTop end
 	stopMoving(f)
 	stopSizing(f)
 	showTab(f, id)
 	if f.layout ~= oldLayout then
 		applySize(f)
 		if left then
+			if f.layout == "compact" then f.homeLeft, f.homeTop = left, top end
 			left, top = Window.Clamp(left, top, f:GetWidth(), f:GetHeight(), sw, sh)
 			local pos = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = left, y = top }
 			anchor(f, pos)
@@ -634,6 +764,7 @@ function Window:SelectTab(id, quiet)
 	if not quiet then save("char.ui.lastTab", id) end
 	self.selecting = false
 	self:Refresh()
+	redrawMonitor(f)
 	emit("TAB_CHANGED", id)
 	return true
 end
@@ -705,7 +836,10 @@ function Window:Reset()
 		self.saving = false
 	end
 	local f = self:Frame()
-	if ok then place(f) end
+	if ok then
+		self.autoOverride = nil
+		place(f)
+	end
 	self:Open()
 	return ok, why
 end
@@ -721,6 +855,7 @@ function Window:DebugLines()
 		("layout %s, size %d x %d, scale %.2f, locked %s, position %s"):format((f and f.layout) or "-", w, h,
 			get("char.ui.scale") or 1, self:IsLocked() and "yes" or "no",
 			pos and ("%s %.0f %.0f"):format(pos.point, pos.x, pos.y) or "centre"),
+		("auto height %s, rows at most %s"):format(self:AutoHeight() and "on" or "off", tostring(get(ROWS_PATH))),
 	}
 end
 
@@ -785,6 +920,13 @@ local function onConfigChanged(path)
 	if not f or Window.saving or type(path) ~= "string" then return end
 	if path == "char.ui.locked" then
 		refreshLock(f)
+	elseif path == AUTO_PATH then
+		Window.autoOverride = nil
+		-- off: the size given last, or the default; a wide tab takes it up on the way back to the monitor
+		if f.layout == "compact" then place(f) end
+	elseif path == ROWS_PATH then
+		forgetHeight(f)    -- the player's choice: at once, in combat too
+		redrawMonitor(f)
 	elseif path == "char.ui.scale" then
 		-- the saved offsets are in the units of the window: converted, so that the window stays where it is
 		local old, new = f.scale or 1, get("char.ui.scale") or 1
@@ -803,7 +945,12 @@ if ns.Bus then
 	ns.Bus.On("CONFIG_LOADED", function() if Window.frame then place(Window.frame) Window:Refresh() end end)
 	ns.Bus.On("CONFIG_CHANGED", onConfigChanged)
 	ns.Bus.On("ALERT_RAISED", function(alert) Window:AlertEffect(alert) end)
-	ns.Bus.On("DISPLAY_CHANGED", function() if Window.frame then keepOnScreen(Window.frame) end end)
+	ns.Bus.On("DISPLAY_CHANGED", function()
+		local f = Window.frame
+		if not f then return end
+		-- following the rows, the window is anchored by absolute numbers: placed again from the saved position
+		if f.layout == "compact" and f.autoH then place(f) else keepOnScreen(f) end
+	end)
 	local function state() Window:RefreshState() end
 	ns.Bus.On("COMBAT_STARTED", function()
 		Window.dismissed = false
@@ -813,6 +960,8 @@ if ns.Bus then
 	end)
 	ns.Bus.On("COMBAT_ENDED", function()
 		if Window.ShowMode() == "auto" and Window:IsShown() and not inGroup() then closeLater() end
+		local f = Window.frame
+		if f and f.shrinkTo then redrawMonitor(f) end   -- out of combat a shrink does not wait
 		state()
 	end)
 	ns.Bus.On("GROUP_CHANGED", function(grouped)

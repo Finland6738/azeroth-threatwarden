@@ -11,7 +11,7 @@
 --   2. an alert for Alerts.HOLD seconds (a new one of the same or a higher severity replaces it, a lower one does not
 --      cover it): the 3 pt stripe in the state colour and the state badge (icon and word, ST-02);
 --   3. the end-of-fight notice for NOTICE_HOLD seconds (SPEC-05 §3.5, the `reports` switch and
---      settings.recording.notice, off by default): "Fight recorded · 1:42 · 3 threshold crossings" with "Open report" at
+--      settings.recording.notice, on by default since M8.4b): "Fight recorded · 1:42 · 3 threshold crossings" with "Open report" at
 --      the right; a click opens the Reports tab and emits REPORT_REQUESTED(id). Never chat, a sound or the window opened;
 --   4. the Coach's tip: the stripe in `accent` and the `coach` icon;
 --   5. out of combat with the Coach on, "Advice appears during combat"; else nothing (the place stays).
@@ -72,7 +72,7 @@ local function coachOn() return on("coach") and ns.Coach ~= nil and ns.Coach.Ena
 local function alertsOn() return on("alerts") and settings.enabled and settings.window end
 local function muted() return on("alerts") and ns.Alerts ~= nil and ns.Alerts.IsMuted() end
 
-local function noticeOn() return on("reports") and setting(NOTICE_PATH, false) end
+local function noticeOn() return on("reports") and setting(NOTICE_PATH, ns.Config.RECORDING_DEFAULTS.notice) end
 
 -- Is there a strip at all?
 function CoachStrip.Present() return coachOn() or alertsOn() or notice.on end
@@ -320,12 +320,7 @@ function CoachStrip.OpenReport()
 	if not notice.on then return false end
 	local id = notice.id
 	dropNotice()
-	local window = ns.Window
-	if window then
-		window:Open()
-		window:SelectTab("reports")
-	end
-	if ns.Bus then ns.Bus.Emit("REPORT_REQUESTED", id) end
+	ns.Shortcuts.OpenReport(id)
 	redrawView()
 	return true
 end

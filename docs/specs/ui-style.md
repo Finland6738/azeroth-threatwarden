@@ -75,6 +75,12 @@ La finestra ha due disposizioni ([SPEC-03 §4.2](SPEC-03-threat-monitor-ui.md#42
 | Testo minimo | 10 pt | 10 pt (`Badge`, Outfit SemiBold 9 pt maiuscolo, solo dentro il distintivo di stato) |
 | Effetti | un elemento neon per vista | nessun neon e nessun bagliore nella compatta: niente distrae dal combattimento; il bagliore del logo resta nella ampia. L'effetto visivo degli avvisi (M3) è il bordo colorato una volta, non un bagliore ([SPEC-04 §3.2](SPEC-04-alerts-coach.md#32-leffetto-visivo)) |
 
+Da **M8.4b** l'altezza della compatta segue le righe ([SPEC-03 §4.7](SPEC-03-threat-monitor-ui.md#47-altezza-automatica-m84b))
+e il piede finisce con il pulsante **Last fight** ([§4.8](SPEC-03-threat-monitor-ui.md#48-aprire-report-e-replay-con-i-clic-m84b)):
+testo `Th` in `accent-text` (`text-3` quando non c'è nulla da aprire), alto 14 pt, fondo `surface-3` al passaggio del
+mouse, a 12 pt dal bordo destro del piede (libera la maniglia); senza posto per le parole, l'icona `clock` da 10 pt. Il
+menu della minimappa è il menu dell'addon (`raised`, bordo `border-strong`), con le voci senza dati in `text-3`.
+
 ### 3.2 La barra della threat (`Widgets.ThreatBar`, M1.6; dati da M2)
 
 - Binario `surface-3`, alto 10 pt nella riga da 20 pt, raggio 4 (9-slice `rr_fill_4`, aggiunta in M1.6).

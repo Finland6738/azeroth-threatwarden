@@ -219,7 +219,9 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .mrow .badgebox { margin-left: 2px; margin-right: 2px; flex: none; display: flex; justify-content: flex-end; }
 .mmsg { position: absolute; left: 4px; right: 4px; top: 48px; bottom: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center; font: 500 13px/1.35 'Outfit', sans-serif; color: var(--text-2); }
 .mmsg small { font: 400 11px/14px 'Outfit', sans-serif; color: var(--text-3); }
-.mfoot { position: absolute; left: 0; right: 12px; bottom: 0; height: 16px; font: 400 10px/16px 'JetBrains Mono', monospace; color: var(--text-3); white-space: nowrap; overflow: hidden; }
+.mfoot { position: absolute; left: 0; right: 12px; bottom: 0; height: 16px; display: flex; gap: 6px; font: 400 10px/16px 'JetBrains Mono', monospace; color: var(--text-3); white-space: nowrap; }
+.mfoot .mtext { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mlast { flex: none; display: flex; align-items: center; justify-content: center; height: 14px; margin-top: 1px; min-width: 16px; padding: 0 4px; color: var(--accent-text); font: 600 10px/14px 'Outfit', sans-serif; }
 .mfoot.warn { color: var(--warn); }
 .pull { display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 4px; background: var(--surface-2); border-radius: 4px; color: var(--text-2); font: 400 11px/14px 'Outfit', sans-serif; white-space: nowrap; }
 .pull .word { flex: 1; min-width: 0; margin-left: 2px; overflow: hidden; text-overflow: ellipsis; }

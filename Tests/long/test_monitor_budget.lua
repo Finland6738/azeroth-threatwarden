@@ -20,6 +20,7 @@
 local WARMUP = 600          -- ticks before any measure: rows, widgets, rings and strings made
 local INSTRUCTION_TICKS = 200
 local ALLOC_TICKS, ALLOC_BATCHES = 400, 3
+local ALLOC_SETTLE = 100    -- ticks after the collections of a batch, before its count starts
 local TIME_TICKS, TIME_BATCHES = 100, 7
 
 -- Measured by M2.7 over the six cases: 156 000 to 168 000 instructions, 14 to 27 bytes and 9 to 14 reference units per
@@ -137,7 +138,8 @@ end
 
 -- Builds the raid, the window and the tick. `switching`: a new target every 25 ticks (a new creature behind the target
 -- token, as TargetTracker.Check sees it at a scan: no event of the mock, which would allocate).
-local function setup(rate, switching, recording)
+-- `rows`: with *Auto height* (M8.4b) and that many rows at most; without it a large window given by hand.
+local function setup(rate, switching, recording, rows)
 	local ns = Mock.ns
 	local record = recording and catchRecordTick()
 	if recording then unlimited() end
@@ -146,7 +148,12 @@ local function setup(rate, switching, recording)
 	truthy(ns.Config:Set("account.settings.monitor.rate", rate))
 	ns.Window:Open()
 	ns.Window:SelectTab("monitor")
-	ns.ThreatList.view:Layout(560, 760)
+	if rows then
+		truthy(ns.Config:Set("char.ui.maxRows", rows))
+	else
+		truthy(ns.Config:Set("char.ui.autoHeight", false))
+		ns.ThreatList.view:Layout(560, 760)
+	end
 	raid:advance(1)
 	ns.Scheduler.Stop("threat")   -- the ticks are made here
 	if recording then
@@ -199,6 +206,9 @@ local function measure(tick)
 	for _ = 1, ALLOC_BATCHES do
 		collectgarbage("collect")
 		collectgarbage("collect")
+		-- a full collection may halve the interpreter's table of strings; its growing back, which depends on how many
+		-- strings the whole run holds, is not the tick's allocation
+		run(tick, ALLOC_SETTLE)
 		collectgarbage("stop")
 		local before = collectgarbage("count")
 		run(tick, ALLOC_TICKS)
@@ -397,4 +407,27 @@ describe("the budget of one tick in a raid of 40 with the heatmap (M8.3)", funct
 		truthy(rows.bytes - off.bytes <= NOISE, ("heat: %.1f B per tick more"):format(rows.bytes - off.bytes))
 		truthy(overlay.bytes - rows.bytes <= NOISE, ("overlay: %.1f B per tick more"):format(overlay.bytes - rows.bytes))
 	end)
+end)
+
+-- The window as shipped since M8.4b: its height follows the rows (the most of them here, so that the list is as long as
+-- it can be while it follows them). Asking for the height is part of every tick.
+describe("the budget of one tick in a raid of 40, with Auto height", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = false, multitarget = false }
+	end)
+
+	for _, case in ipairs({ { id = "one", name = "on one mob" }, { id = "switching", name = "with new targets" } }) do
+		it("stays inside its budget at 5 Hz " .. case.name, function()
+			local tick = setup(5, case.id == "switching", false, 25)
+			local ns = Mock.ns
+			local instructions, bytes = measure(tick)
+			eq(ns.ThreatList.view.shownRows, 24, "25 places, the last one says how many more")
+			eq(ns.Window.frame:GetHeight(), 140 + 25 * 20)
+			eq(#Mock.errors, 0)
+			T.log(("auto height, 5 Hz %s: %.0f instructions, %.1f B/tick"):format(case.name, instructions, bytes))
+			truthy(instructions <= BUDGET.instructions,
+				("work: %.0f instructions per tick, budget %d"):format(instructions, BUDGET.instructions))
+			truthy(bytes <= 160, ("allocation: %.1f B per tick, budget 160"):format(bytes))
+		end)
+	end
 end)

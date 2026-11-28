@@ -7,7 +7,14 @@ local function button() return icon():GetMinimapButton("AzerothThreatwarden") en
 local function Config() return AzerothThreatwarden.Config end
 
 local TIP = { "Azeroth Threatwarden", "Development build", "Threat monitor: Idle", "Left-click: show or hide",
-	"Right-click: settings" }
+	"Right-click: menu" }
+local function menu() return AzerothThreatwarden.Widgets.Menu end
+-- The row of the open menu with this text.
+local function entry(text)
+	for _, row in ipairs(menu().frame.rows) do
+		if row:IsShown() and row.label:GetText() == text then return row end
+	end
+end
 
 describe("the minimap button", function()
 	it("is on the minimap at login, with the logo", function()
@@ -18,7 +25,7 @@ describe("the minimap button", function()
 		eq(button():GetParent(), Minimap)
 	end)
 
-	it("shows or hides the window with the left button and opens Settings with the right one", function()
+	it("shows or hides the window with the left button and opens the menu with the right one", function()
 		button():Click("LeftButton")
 		falsy(W():IsShown())
 		button():Click("LeftButton")
@@ -26,6 +33,12 @@ describe("the minimap button", function()
 		eq(W():Tab(), "monitor")
 		W():Close()
 		button():Click("RightButton")
+		falsy(W():IsShown(), "the menu only")
+		truthy(menu().IsOpen())
+		local _, anchor = menu().frame:GetPoint(1)
+		eq(anchor, button(), "under the button")
+		entry("Settings"):Click()
+		falsy(menu().IsOpen())
 		truthy(W():IsShown())
 		eq(W():Tab(), "settings")
 		eq(AzerothThreatwardenCharDB.ui.lastPage, "settings")
@@ -75,12 +88,14 @@ describe("the minimap button", function()
 end)
 
 describe("the Addon Compartment (TOC functions)", function()
-	it("shows or hides the window with a click and opens Settings with the right button", function()
+	it("shows or hides the window with a click and opens the menu with the right button", function()
 		AzerothThreatwarden_OnAddonCompartmentClick("AzerothThreatwarden", "LeftButton")
 		falsy(W():IsShown())
 		AzerothThreatwarden_OnAddonCompartmentClick("AzerothThreatwarden")
 		truthy(W():IsShown())
 		AzerothThreatwarden_OnAddonCompartmentClick("AzerothThreatwarden", "RightButton")
+		truthy(menu().IsOpen())
+		entry("Settings"):Click()
 		eq(W():Tab(), "settings")
 		eq(#Mock.output, 0)
 	end)
@@ -106,6 +121,6 @@ describe("an Italian client", function()
 	it("shows the tooltip in Italian", function()
 		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden")
 		deepEq(Mock.TooltipLines(), { "Azeroth Threatwarden", "Versione di sviluppo", "Monitor della threat: In attesa",
-			"Clic sinistro: mostra o nascondi", "Clic destro: impostazioni" })
+			"Clic sinistro: mostra o nascondi", "Clic destro: menu" })
 	end)
 end)

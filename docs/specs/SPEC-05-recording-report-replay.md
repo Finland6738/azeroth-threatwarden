@@ -343,11 +343,13 @@ dell'aggro, qualità dei dati. Un'unità con meno di 3 righe utili mostra *Insuf
 
 ### 3.5 Avviso di fine scontro
 
-Con `settings.recording.notice` acceso (spento di predefinito, [Q16](SPEC-09-risks-open-questions.md)) e l'interruttore
-`reports`: quando una sessione si chiude come `complete` e si tiene, se la finestra è visibile la striscia del Coach
+Con `settings.recording.notice` acceso (di predefinito da M8.4b, prima spento: [Q32](SPEC-09-risks-open-questions.md),
+[SPEC-02 §3.12](SPEC-02-data-model-storage.md#312-schema-8-dellaccount-lavviso-di-fine-scontro-acceso-m84b)) e
+l'interruttore `reports`: quando una sessione si chiude come `complete` e si tiene, se la finestra è visibile la striscia del Coach
 mostra per 8 s *Fight recorded · 1:42 · 3 threshold crossings* con *Open report* (un clic apre la scheda Reports su
 quella sessione). Mai chat, mai un suono, mai la finestra aperta da sola; una sessione scartata o interrotta non dà
-avviso.
+avviso. Il report e il replay si aprono con i clic anche dal pulsante *Last fight* del Monitor e dal menu della
+minimappa ([SPEC-03 §4.6, §4.8](SPEC-03-threat-monitor-ui.md#48-aprire-report-e-replay-con-i-clic-m84b)).
 
 ### 3.6 La scheda Reports e la card Recording (M4.5)
 

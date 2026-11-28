@@ -108,7 +108,7 @@ lo **schema 1** qui sotto è quello che M1.5 realizza; nessuna chiave dipende da
 
 | Chiave | Contenuto | Da |
 |---|---|---|
-| `db.schema` | numero di versione dello schema | M1 (schema 1), M2 (schema 2, §3.5), M3 (schema 3, §3.6), M4 (schema 4, §3.7), correzione Q7 (schema 5, §3.8), M7 (schema 6, §3.10), M8 (schema 7, §3.11) |
+| `db.schema` | numero di versione dello schema | M1 (schema 1), M2 (schema 2, §3.5), M3 (schema 3, §3.6), M4 (schema 4, §3.7), correzione Q7 (schema 5, §3.8), M7 (schema 6, §3.10), M8 (schema 7, §3.11; schema 8, §3.12) |
 | `db.settings` | lingua, aspetto, minimappa (M1); soglie, frequenza, quando mostrare la finestra, ordinamento (M2); avvisi e Coach (M3, §3.6); registrazione e suoi limiti (M4, §3.7); altri mob e avvisi sugli altri mob (M7, §3.10); heatmap, tavolozza e segni (M8, §3.11) | M1 → |
 | `db.sessions` | registrazioni (§4), la più vecchia prima; il contenuto lo controlla `Data/Storage.lua` | M4 (schema 4, §3.7) |
 | `db.profiles` | i tre profili per ruolo (`tank`, `healer`, `damager`), §3.11 | M8 (schema 7) |
@@ -147,6 +147,8 @@ per **account** (gusti della persona, come in Accord); la finestra è per **pers
 | `ui.scale` | numero | `1.0` | 0,5–2,0, arrotondato a 0,05 | scala propria della finestra |
 | `ui.pos` | tabella, facoltativa | `nil` (al centro) | `{ point, relativePoint, x, y }`: i due punti fra i nove ancoraggi del gioco (`TOPLEFT`… `CENTER`), `x` e `y` numeri finiti | posizione rispetto a `UIParent` |
 | `ui.size` | tabella | `{}` | `compact` e `wide`, ciascuna facoltativa `{ w, h }` dentro i limiti di [SPEC-03 §4](SPEC-03-threat-monitor-ui.md#4-finestra) | dimensioni della disposizione compatta (Monitor) e ampia (Settings, Info, Reports) |
+| `ui.autoHeight` | booleano | `true` | — | la finestra del Monitor segue le righe (M8.4b, §3.12, [SPEC-03 §4.7](SPEC-03-threat-monitor-ui.md#47-altezza-automatica-m84b)) |
+| `ui.maxRows` | intero | `10` | 3–25 | righe al massimo con l'altezza automatica (M8.4b) |
 | `ui.lastTab` | stringa | `"monitor"` | enum `Config.TABS` = `monitor`, `settings` (`reports` da M4) | scheda aperta per ultima |
 | `ui.lastPage` | stringa | `"settings"` | enum `settings`, `about` | pagina della scheda Settings (selettore a pillole) |
 
@@ -279,7 +281,7 @@ frequenza, avviso).
 | `settings.recording.rate` | intero | `2` | 1–5 (Hz) | frequenza del tick di registrazione ([SPEC-05 §1.3](SPEC-05-recording-report-replay.md#13-campioni-il-tick-di-registrazione)) |
 | `settings.recording.maxSessions` | intero | `25` | 5–100 | sessioni tenute (Q8) |
 | `settings.recording.maxKB` | intero | `2048` | 512–8192 (KB) | dimensione stimata massima di tutte le sessioni (Q8) |
-| `settings.recording.notice` | booleano | `false` | — | avviso di fine scontro nella finestra ([SPEC-05 §3.5](SPEC-05-recording-report-replay.md#35-avviso-di-fine-scontro)) |
+| `settings.recording.notice` | booleano | `true` (`false` fino allo schema 7, §3.12) | — | avviso di fine scontro nella finestra ([SPEC-05 §3.5](SPEC-05-recording-report-replay.md#35-avviso-di-fine-scontro)) |
 | `sessions` | array | `{}` | tabella; il contenuto lo controlla `Storage` (§4.6) | le sessioni registrate, la più vecchia prima |
 
 `Config` controlla di `sessions` solo che sia una tabella (altrimenti voce in `corrupt` con il solo tipo e tabella
@@ -405,6 +407,23 @@ lavora in sola lettura (§3.4, punto 4).
   `Config:ResetSettings(keep)` lascia com'è un insieme di percorsi. Un'installazione nuova pesa circa 2,3 KB (i tre
   profili). Una migrazione dallo schema 5 o prima non ha ancora `alerts.onlyTarget` e le chiavi `heatmap`: nei profili
   prendono quella del preset, come dice la regola sopra (il tank ha `onlyTarget` spento).
+
+### 3.12 Schema 8 dell'account: l'avviso di fine scontro acceso (M8.4b)
+
+Richiesta del proprietario (2026-11-28): report e replay si raggiungono senza comandi, e l'avviso di fine scontro con
+*Open report* è acceso di predefinito ([Q32](SPEC-09-risks-open-questions.md)).
+
+- `settings.recording.notice` ha predefinito **`true`**; lo schema dell'account passa da **7 a 8**.
+- **Migrazione `Config.migrations.account[8]`**: un `notice` salvato `false` diventa `true`; `true` resta. I
+  predefiniti si scrivono nei dati salvati e nulla ricorda se il giocatore ha mai toccato l'interruttore, quindi un
+  `false` si prende per il vecchio predefinito, **una volta sola** (come lo schema 5 per le soglie). Chi l'aveva
+  acceso e poi spento lo ritrova acceso una volta e lo spegne dalla card *Recording*: caso non distinguibile. Un valore
+  di tipo sbagliato resta alle regole (torna al predefinito). Il test parte dagli schemi 4, 6 e 7 (DAT-20). Uno schema
+  nuovo, e non un predefinito diverso dentro lo schema 7, perché lo schema 7 non è stato rilasciato ma le copie di
+  sviluppo lo hanno già scritto; una versione precedente lavora in sola lettura (§3.4, punto 4).
+- **Personaggio** (schema 3, invariato): le chiavi nuove `ui.autoHeight` e `ui.maxRows` le aggiungono i predefiniti,
+  come ogni chiave nuova di una variabile non ancora rilasciata con quello schema; una versione precedente le lascia
+  come sono (§3.4, punto 7). `Config:ResetWindow` riporta anche `ui.autoHeight` al predefinito, non `ui.maxRows`.
 
 ## 4. Sessioni registrate (schema 4, M4)
 

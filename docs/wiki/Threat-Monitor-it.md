@@ -52,6 +52,17 @@ altri* e la tua resta visibile.
 
 ![La vista del tank, con il margine sul secondo](../specs/mockups/previews/monitor-tank-warden.webp)
 
+## L'altezza della finestra
+
+L'**Altezza automatica** (accesa, nella [card Finestra](Settings-it#finestra)) rende la finestra alta quanto ciò che
+mostra: da 3 righe a **Righe al massimo** (10, si sceglie da 3 a 25). Con più unità di così l'ultima riga dice *+N
+altri*. Il bordo in alto resta dove hai messo la finestra, che cresce verso il basso; vicino al fondo dello schermo sale
+solo quanto serve e torna al suo posto quando si abbassa. Cresce subito; in combattimento si abbassa **2 secondi** dopo,
+così un membro che esce e rientra non la fa saltare, e fuori dal combattimento subito. Con l'elenco del
+[Dungeon Focus](Dungeon-Focus-it) aperto segue i mob di quell'elenco. **Ridimensionala dall'angolo tratteggiato** e
+l'*Altezza automatica* si spegne tenendo la tua misura; si riaccende dalle Impostazioni o con `/atw reset`. Le schede
+Impostazioni e Report tengono la loro dimensione.
+
 ## Gli stati
 
 | Stato | Per un DPS o un guaritore | Per il tank che tiene il nemico |
@@ -149,8 +160,11 @@ vedere com'è il monitor e a provare le impostazioni.
 
 ## Il piede e la barra del titolo
 
-Il piede dice quanto sono vecchi i dati e quante letture degli ultimi 10 s erano utilizzabili. La pastiglia nella barra
-del titolo dice *In attesa*, *In diretta*, *Solo stato*, *Non disponibile* o *Demo*.
+Il piede dice quanto sono vecchi i dati e quante letture degli ultimi 10 s erano utilizzabili
+(*0.2 s fa · 96 % valide (10 s)*). A destra, **Ultimo scontro** apre il [report](Combat-Reports-it) dell'ultimo scontro
+finito; dove le parole non ci stanno è una piccola icona di orologio. È attenuato, e il tooltip dice perché, finché non
+c'è uno scontro finito. Se il testo del piede è tagliato, passaci sopra per leggerlo tutto. La pastiglia nella barra del
+titolo dice *In attesa*, *In diretta*, *Solo stato*, *Non disponibile* o *Demo*.
 
 Dalla `v0.8.0` si possono scegliere colori degli stati adatti al daltonismo e mostrare i piccoli segni solo a parole o
 solo a icone: [Impostazioni → Accessibilità](Settings-it#accessibilità).

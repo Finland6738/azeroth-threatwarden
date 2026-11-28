@@ -2,7 +2,7 @@
 
 *Italiano: [[Impostazioni|Settings-it]]*
 
-Open it with `/atw settings`, with a right click on the minimap button, or from the **Settings** tab of the window. The
+Open it with `/atw settings`, with **Settings** in the right-click menu of the minimap button, or from the **Settings** tab of the window. The
 same page is in the game's own settings window, under *Options → AddOns → Azeroth Threatwarden*, if your client allows
 it. A change made in one place shows in the other, and every change is saved as you make it. It applies **at once**,
 except the font (complete after you restart the game) and the language (after a reload of the interface). The page
@@ -139,8 +139,10 @@ Saved for each character, except the minimap button (whole account).
 |---|---|---|
 | Lock the window | the window cannot be moved or resized (also the lock in the title bar, `/atw lock`) | off |
 | Window scale | 50 % to 200 %, in steps of 5 %; it applies when you release the slider | 100 % |
+| Auto height | the Monitor window is [as high as its rows](Threat-Monitor#the-height-of-the-window); resizing it by the corner turns this off | on |
+| Rows at most | with *Auto height*, the most rows it makes room for, from 3 to 25; saved when you release the slider | 10 |
 | Show minimap button | shows or hides the button on the minimap | on |
-| Reset window | position, size and scale back to the defaults, the window in the centre (like `/atw reset`) | — |
+| Reset window | position, size and scale back to the defaults, *Auto height* on again, the window in the centre (like `/atw reset`) | — |
 
 ## Monitor
 
@@ -249,7 +251,7 @@ change applies at once.
 | Recording rate | how many times a second the readings are saved; saved when you release the slider | 1 to 5 Hz | 2 Hz |
 | Keep at most | how many recordings are kept | 5 to 100 | 25 |
 | Size limit | the estimated space they may take, in steps of 0.5 MB | 0.5 to 8 MB | 2 MB |
-| Notice after a fight | a line in the window with *Open report*; never in chat, never a sound | on / off | off |
+| Notice after a fight | a line in the window with *Open report*; never in chat, never a sound. On by default (an update from `v0.7.0` turns it on once) | on / off | on |
 | Delete all recordings | removes every closed recording; asks for a second click within 8 seconds | button | |
 
 Past the number or the size limit the **oldest recordings are removed at once**. The card says how much space the

@@ -4,9 +4,18 @@
 
 > **New in `v0.4.0`**, not verified in game.
 
-The addon records what the monitor read during a fight and shows a short report of it, in the **Reports** tab
-(`/atw reports`, or a click on *Open report* in the notice after a fight). Everything stays on your computer. The
-recordings keep the names of your companions ([[Privacy and Data|Privacy-and-Data]]).
+The addon records what the monitor read during a fight and shows a short report of it, in the **Reports** tab.
+Everything stays on your computer. The recordings keep the names of your companions
+([[Privacy and Data|Privacy-and-Data]]).
+
+## Opening a report
+
+- the **Reports** tab at the top of the window;
+- **Last fight** at the bottom of the Monitor: the report of the latest finished fight;
+- a right click on the minimap button (or the Addon Compartment entry), **Last report**;
+- *Open report* in the notice that appears for a few seconds in the Monitor after a recorded fight (on by default, in
+  the [Recording card](Settings#recording));
+- or the command `/atw reports`.
 
 ![The Reports tab: the list of recordings, and the empty list with its reason](../specs/mockups/previews/reports-list-nebula.webp)
 

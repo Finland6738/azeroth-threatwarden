@@ -89,7 +89,7 @@ mentre si caricano i file di `Locales/`, M1.4), `Core/Locale.lua`, `Locales/enUS
 `Core/Init.lua` (che aggancia Bus, Compat e Locale all'oggetto dell'addon), `Core/Features.lua`,
 `Core/Scheduler.lua`, `Core/Config.lua`, `Core/Diagnostics.lua`, `Core/Commands.lua`, poi (da M2.2)
 `Data/TargetTracker.lua`, `Data/ThreatScanner.lua`, poi `UI/Assets.lua`, `UI/Theme.lua`, `UI/Motion.lua`,
-`UI/Widgets/*.lua`, `UI/DiagnosticsBox.lua`, `UI/Window.lua`, `UI/Launcher.lua`, `UI/Settings.lua`, `UI/About.lua`. Un modulo non usa un
+`UI/Widgets/*.lua`, `UI/DiagnosticsBox.lua`, `UI/Window.lua`, `UI/Launcher.lua`, `UI/Shortcuts.lua`, `UI/Settings.lua`, `UI/About.lua`. Un modulo non usa un
 altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori.
 
 | File | Responsabilità | Bus: emette / ascolta | Test | Step |
@@ -108,8 +108,9 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | `UI/Motion.lua` | animazioni del tema (durate 120/200/320 ms), spente con `settings.animations` | — | `test_theme.lua` | M1.6 |
 | `UI/Widgets/` | il kit di Accord (`Core.lua`: Button, Card, Badge, Tabs, Segmented, TitleBar, Dialog, EditBox, ChoiceList; `Controls.lua`: Switch, Slider, Select e, da M3.5, Menu (il menu di una riga); `ThinBar.lua`; `Tooltip.lua`), più `Threat.lua` con `ThreatBar`, `StateBadge` e `StateStripe` (vuoti di dati fino a M2) | — | `test_widgets.lua` | M1.6 |
 | `UI/DiagnosticsBox.lua` | la finestra da cui copiare il rapporto di `/atw debug`: dal M1.6 un `Widgets.Dialog` senza velo, spostabile | — | `test_diagnostics.lua` | M1.4 |
-| `UI/Window.lua` | finestra principale ([SPEC-03 §4](SPEC-03-threat-monitor-ui.md#4-finestra)): barra del titolo, schede, spostamento, blocco, ridimensionamento, scala, posizione per personaggio, Esc | emette `WINDOW_SHOWN(shown)`, `TAB_CHANGED(tabId)`; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `DISPLAY_CHANGED`, `COMBAT_STARTED`, `COMBAT_ENDED`, `CAPABILITY_CHANGED` (i colori li ridipinge il registro del tema) | `test_window.lua` | M1.7 |
+| `UI/Window.lua` | finestra principale ([SPEC-03 §4](SPEC-03-threat-monitor-ui.md#4-finestra)): barra del titolo, schede, spostamento, blocco, ridimensionamento, scala, posizione per personaggio, Esc, l'altezza automatica del Monitor ([SPEC-03 §4.7](SPEC-03-threat-monitor-ui.md#47-altezza-automatica-m84b), M8.4b) | emette `WINDOW_SHOWN(shown)`, `TAB_CHANGED(tabId)`; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `DISPLAY_CHANGED`, `COMBAT_STARTED`, `COMBAT_ENDED`, `CAPABILITY_CHANGED` (i colori li ridipinge il registro del tema) | `test_window.lua` | M1.7 |
 | `UI/Launcher.lua` | pulsante della minimappa (LibDataBroker + LibDBIcon, nascondibile) e voce dell'Addon Compartment (le tre funzioni globali del TOC), con lo stesso tooltip | ascolta `CONFIG_CHANGED` (`settings.minimap.*`) | `test_launcher.lua` | M1.7 |
+| `UI/Shortcuts.lua` | monitor, ultimo report, ultimo replay e Settings con un clic: il menu della minimappa e del Compartment, il pulsante *Last fight*, l'avviso di fine scontro ([SPEC-03 §4.6, §4.8](SPEC-03-threat-monitor-ui.md#48-aprire-report-e-replay-con-i-clic-m84b)) | emette `REPORT_REQUESTED(id)`, `REPLAY_REQUESTED(id, t)` | `test_comfort.lua` | M8.4b |
 | `UI/Settings.lua` | selettore *Settings · Info* e pagina Settings (Aspetto, Lingua, Finestra, ripristino) nella scheda e nel pannello Impostazioni del gioco; `Settings.Build(parent, opts)`, `Settings.AddPage(id, def)`, `Settings.RegisterPanel()`; sezione *Settings* di `/atw debug` (stato del pannello) | emette `SETTINGS_CHANGED(key)`; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `THEME_CHANGED` | `test_settings.lua`, `test_ui_texts.lua` | M1.8 |
 | `UI/About.lua` | pagina Info: logo, versione, crediti NEBULA, link da copiare, licenza | — | `test_about.lua` | M1.8 |
 
@@ -238,6 +239,13 @@ in attesa della misura nel client (P10, [Q14](SPEC-09-risks-open-questions.md)).
   aperta, il suo tick a 2 Hz fra quelli del monitor): lavoro **162 000 – 181 000** istruzioni (il budget resta
   220 000), tempo 9 – 11 (budget 30), **110 – 610 byte** per tick del monitor (le righe tenute, 8 byte l'una, e
   l'unione di 256 di esse), budget **1 200 byte**. Sul PC di sviluppo circa 1,7 – 2 ms per tick, come il solo monitor.
+- Da **M8.4b** le misure qui sopra tengono la finestra grande data a mano (altezza automatica spenta), per misurare
+  l'elenco più lungo; una configurazione in più misura il monitor con l'**altezza automatica** e 25 righe al massimo
+  (la vista chiede l'altezza a ogni disegno), a 5 Hz con avvisi e Coach: circa **155 000** istruzioni e **42 – 93
+  byte** per tick, entro 220 000 e 160. Prima di contare le allocazioni ora girano 100 tick dopo le raccolte complete
+  (`ALLOC_SETTLE`): la raccolta può dimezzare la tabella delle stringhe dell'interprete, e la sua ricrescita (circa 7
+  byte per tick, che secondo l'ordine dei test cadeva in una misura o in un'altra, anche in `main`) non è un costo del
+  tick; le allocazioni misurate scendono rispetto ai numeri qui sopra, i budget restano.
 - Il **tick di registrazione** da solo, a 40 unità (stesso test; la finestra non conta, il tick legge solo il modello):
 
   | Modalità | Istruzioni in media | Nel tick peggiore (impacchetta 256 righe) | Byte per tick | Budget (medio / peggiore / byte) |
@@ -525,6 +533,7 @@ ogni file di test cita i requisiti che prova.
 | `test_window.lua` | Window | posizione, dimensioni, scala, blocco dopo `/reload`; Esc; schermo più piccolo | M1.7 |
 | `test_commands.lua` | Commands | ogni comando nelle due lingue, argomenti sbagliati | M1.7 |
 | `test_launcher.lua` | Launcher | minimappa nascosta e mostrata, Compartment, tooltip | M1.7 |
+| `test_comfort.lua` | Window, ThreatList, Shortcuts | altezza automatica (righe, attesa, posto, maniglia, sola lettura), *Last fight*, menu senza taint (`mock/75_taint.lua`) | M8.4b |
 | `test_settings.lua` | Settings | ogni impostazione si applica subito (tranne font e lingua) | M1.8 |
 | `test_about.lua` | About | crediti, logo NEBULA per tema, link | M1.8 |
 | `test_ui_texts.lua` | tutta `UI/` | nulla a schermo senza chiave di lingua; in italiano solo testi italiani | M1.8 |

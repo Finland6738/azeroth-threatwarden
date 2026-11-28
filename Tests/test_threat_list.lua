@@ -452,6 +452,7 @@ end)
 
 describe("a small window (SPEC-03 §3, §4.2)", function()
 	local function raidPull()
+		truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))   -- a size given by hand
 		local members = { { key = "m1", role = "TANK" } }
 		for i = 2, 9 do members[i] = { key = "m" .. i, class = "ROGUE" } end
 		local pull = newPull{ raid = true, party = members }
@@ -479,6 +480,7 @@ describe("a small window (SPEC-03 §3, §4.2)", function()
 	end)
 
 	it("drops the role icon, the trend and the track before the state's word when narrow", function()
+		truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))
 		partyPull(84):to(1)
 		V():Layout(220, 140)
 		local w = shownRows()[1]
@@ -495,6 +497,8 @@ end)
 
 describe("bounded redraws", function()
 	it("draws once per THREAT_UPDATED and nothing when nothing happens", function()
+		-- the end-of-fight notice draws the view when it comes and when it goes
+		truthy(Mock.ns.Config:Set("account.settings.recording.notice", false))
 		local pull = partyPull()
 		pull:to(1)
 		local updates, redraws = 0, V().redraws

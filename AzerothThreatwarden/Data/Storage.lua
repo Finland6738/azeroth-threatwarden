@@ -28,6 +28,7 @@
 --                           one decoded session kept in memory at a time
 --   Storage.Delete(id)      true, or false and "off", "read-only", "unknown", "recording" (the open session)
 --   Storage.DeleteAll()     true and how many went (the open session stays), or false and "off" / "read-only"
+--   Storage.Latest()        the id of the newest finished recording, and whether one is being recorded
 --   Storage.Add(s)          the recorder at the opening: the session appended, SESSIONS_CHANGED
 --   Storage.Closed(s, kept) the recorder at the close: a dropped one taken out, the size, pruning, SESSIONS_CHANGED
 --   Storage.Prune()         how many sessions went
@@ -601,6 +602,21 @@ local function find(id)
 end
 
 function Storage.Get(id) return find(id) end
+
+-- The id of the newest finished recording, in the order of the list (nil without one), and whether a fight is being
+-- recorded. For the shortcuts to the report and the replay (UI/Shortcuts.lua, M8.4b): nothing decoded.
+function Storage.Latest()
+	local best, recording = nil, false
+	local open = current()
+	for _, s in ipairs(visible()) do
+		if s == open then
+			recording = true
+		elseif not best or s.started >= best.started then   -- the later position wins a tie, as in the list
+			best = s
+		end
+	end
+	return best and best.id, recording
+end
 
 -- The headers, newest first (by `started`, then by position): plain values, `sum` and `rec`, never the columns.
 function Storage.List()

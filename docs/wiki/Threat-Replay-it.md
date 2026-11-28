@@ -24,6 +24,8 @@ l'addon non è ancora stato provato in gioco ([tutte le anteprime](https://githu
 - **Replay** nella card in cima a un report, nella [scheda Report](Combat-Reports-it). È spento, con il motivo nel
   tooltip, per lo scontro in registrazione e per una registrazione danneggiata.
 - Un clic sulla card **Timeline** del report apre il replay in quel momento.
+- **Ultimo replay** nel menu del clic destro sul pulsante della minimappa (o nella voce dell'Addon Compartment) apre
+  l'ultimo scontro finito.
 - `/atw replay` apre l'ultimo scontro finito; `/atw replay 2` apre il secondo dell'elenco (1 è il più recente).
 
 La finestra si apre al centro; si sposta dalla barra del titolo e si ridimensiona dall'angolo tratteggiato (da

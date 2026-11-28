@@ -53,7 +53,7 @@ describe("a long raid fight", function()
 		eq(#Mock.threat.Mobs(), 0)
 		-- the monitor may still hold a state that falls after the fight (1 s dwell) and the recorder, on since v0.4.0,
 		-- keeps its session open for END_DELAY after it
-		Mock.Advance(Mock.ns.Recorder.END_DELAY + 2)
+		Mock.Advance(Mock.ns.Recorder.END_DELAY + Mock.ns.CoachStrip.NOTICE_HOLD + 2)   -- and the end-of-fight notice
 		eq(Mock.PendingTimers(), 0)
 		eq(reads, (SECONDS / 10) * MOBS * (PLAYERS + 1))
 		T.log(string.format("%d simulated seconds, %d readings, %.1f s of CPU", SECONDS, reads, Mock.RealClock() - t0))

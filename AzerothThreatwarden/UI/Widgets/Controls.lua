@@ -210,9 +210,12 @@ end
 -- --- Menu -------------------------------------------------------------------------------------------------------------
 
 -- A popup list under an anchor (the menu of a row of the threat list): no UIDropDownMenu, which taints. items =
--- { { text, checked, onClick(item), header } }: a click runs onClick and closes the menu; a `header` is a heading, not a
--- choice. One menu at a time; a click anywhere else or Esc closes it.
--- Widgets.Menu.Show(anchor, items) -> the frame, .Hide(), .IsOpen(), .frame (rows in .frame.rows).
+-- { { text, checked, onClick(item), header, disabled, tip } }: a click runs onClick and closes the menu; a `header` is
+-- a heading, not a choice; a `disabled` entry is greyed and a click on it does nothing; `tip` (tooltip content) shows
+-- while the pointer is on the entry, the reason of a disabled one (M8.4b). One menu at a time; a click anywhere else or
+-- Esc closes it.
+-- Widgets.Menu.Show(anchor, items, x, y) -> the frame, its top-left at the anchor's bottom-left, 2 pt below, or at
+-- x, y from there; .Hide(), .IsOpen(), .frame (rows in .frame.rows).
 local Menu = {}
 Widgets.Menu = Menu
 Menu.ROW, Menu.MIN_WIDTH = 22, 160
@@ -252,12 +255,22 @@ local function menuRow(menu, i)
 	row.label:SetPoint("LEFT", row, "LEFT", 26, 0)
 	row.label:SetJustifyH("LEFT")
 	row:SetScript("OnEnter", function(self)
-		if self.item and not self.item.header then Theme.Fill(self.hover, "surface-3", 1) end
+		local item = self.item
+		if not item then return end
+		if not item.header and not item.disabled then Theme.Fill(self.hover, "surface-3", 1) end
+		if item.tip and Widgets.Tooltip then Widgets.Tooltip.Show(self, item.tip, "LEFT") end
 	end)
-	row:SetScript("OnLeave", function(self) Theme.Fill(self.hover, "surface-3", 0) end)
+	local function dropTip(self)
+		if Widgets.Tooltip and Widgets.Tooltip.Owner() == self then Widgets.Tooltip.Hide() end
+	end
+	row:SetScript("OnLeave", function(self)
+		Theme.Fill(self.hover, "surface-3", 0)
+		dropTip(self)
+	end)
+	row:SetScript("OnHide", dropTip)
 	row:SetScript("OnClick", function(self)
 		local item = self.item
-		if not item or item.header then return end
+		if not item or item.header or item.disabled then return end
 		Menu.Hide()
 		if item.onClick then item.onClick(item) end
 	end)
@@ -265,7 +278,7 @@ local function menuRow(menu, i)
 	return row
 end
 
-function Menu.Show(anchor, items)
+function Menu.Show(anchor, items, x, y)
 	local menu = Menu.frame
 	if not menu then menu = buildMenu(); Menu.frame = menu end
 	local width = Menu.MIN_WIDTH
@@ -275,7 +288,7 @@ function Menu.Show(anchor, items)
 		row.check:SetShown(item.checked == true and not item.header)
 		row.label:SetWidth(0)   -- natural width first
 		row.label:SetText(item.text or "")
-		Theme.Text(row.label, item.header and "accent-text" or "text-1")
+		Theme.Text(row.label, item.header and "accent-text" or (item.disabled and "text-3" or "text-1"))
 		Theme.Fill(row.hover, "surface-3", 0)
 		width = max(width, (row.label:GetStringWidth() or 0) + 42)
 		row:Show()
@@ -293,7 +306,7 @@ function Menu.Show(anchor, items)
 	end
 	menu:SetSize(width, 8 + #items * Menu.ROW)
 	menu:ClearAllPoints()
-	menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+	menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", x or 0, y or -2)
 	menu.catcher:Show()
 	menu:Show()
 	Motion.FadeIn(menu, Motion.FAST)

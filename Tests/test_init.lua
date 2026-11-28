@@ -44,6 +44,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/UI/Motion.lua", "AzerothThreatwarden/UI/Widgets/Core.lua",
 			"AzerothThreatwarden/UI/Widgets/Controls.lua", "AzerothThreatwarden/UI/Widgets/ThinBar.lua",
 			"AzerothThreatwarden/UI/Widgets/Tooltip.lua", "AzerothThreatwarden/UI/Widgets/Threat.lua",
+			"AzerothThreatwarden/UI/Shortcuts.lua",
 			"AzerothThreatwarden/UI/CoachStrip.lua", "AzerothThreatwarden/UI/FocusList.lua",
 			"AzerothThreatwarden/UI/ThreatList.lua", "AzerothThreatwarden/UI/RaidOverlay.lua",
 			"AzerothThreatwarden/UI/DiagnosticsBox.lua", "AzerothThreatwarden/UI/Window.lua",
@@ -241,7 +242,7 @@ describe("a /reload", function()
 		local t = GetServerTime()
 		Mock.Relog(3600)
 		eq(GetServerTime(), t + 3600)
-		eq(AzerothThreatwardenDB.schema, 7)
+		eq(AzerothThreatwardenDB.schema, 8)
 		eq(#Mock.errors, 0)
 	end)
 end)

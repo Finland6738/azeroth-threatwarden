@@ -19,6 +19,7 @@ local function bigWindow(rate)
 	truthy(ns.Config:Set("account.settings.monitor.rate", rate))
 	ns.Window:Open()
 	ns.Window:SelectTab("monitor")
+	truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))   -- a size given by hand
 	ns.ThreatList.view:Layout(560, 760)
 end
 

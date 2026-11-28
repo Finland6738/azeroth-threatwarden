@@ -51,6 +51,16 @@ at once when someone enters Danger. Both choices are saved. When the list does n
 
 ![The tank's view, with the margin over the second](../specs/mockups/previews/monitor-tank-warden.webp)
 
+## The height of the window
+
+**Auto height** (on, in the [Window card](Settings#window)) makes the window as high as what it shows: from 3 rows to
+**Rows at most** (10, you can choose 3 to 25). With more units than that, the last line says *+N more*. The top edge
+stays where you put the window and it grows downward; near the bottom of the screen it moves up only as much as needed
+and goes back when it gets lower. It grows at once; in a fight it gets lower **2 seconds** later, so a member who leaves
+and comes back does not make it jump, and out of combat at once. With the [Dungeon Focus](Dungeon-Focus) list open it
+follows the mobs of that list. **Resize it by the dashed corner** and *Auto height* turns off, keeping your size; turn it
+on again in Settings or with `/atw reset`. The Settings and Reports tabs keep their own sizes.
+
 ## The states
 
 | State | For a damage dealer or healer | For the tank holding the mob |
@@ -145,8 +155,11 @@ looks like and to try the settings.
 
 ## The footer and the title bar
 
-The footer says how old the data is and how many reads of the last 10 s were usable. The pill in the title bar says
-*Idle*, *Live*, *State only*, *Unavailable* or *Demo*.
+The footer says how old the data is and how many reads of the last 10 s were usable
+(*0.2 s ago · 96 % valid (10 s)*). At its right, **Last fight** opens the [report](Combat-Reports) of your latest
+finished fight; where the words do not fit it is a small clock icon. It is greyed, and its tooltip says why, while
+there is no finished fight. If the footer's text is cut, hold the mouse over it to read it all. The pill in the title bar
+says *Idle*, *Live*, *State only*, *Unavailable* or *Demo*.
 
 From `v0.8.0` you can choose colour-blind friendly state colours and show the small marks as words only or icons only:
 [Settings → Accessibility](Settings#accessibility).

@@ -331,6 +331,7 @@ describe("the list", function()
 		pull:at(0):start():threat("boss", "tank", 1000)
 		for i = 1, 11 do pull:threat("m" .. i, "tank", 1000) end
 		pull:to(10)
+		truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))   -- a size given by hand
 		open()
 		V():Layout(284, 180)
 		local shown = #shownRows()

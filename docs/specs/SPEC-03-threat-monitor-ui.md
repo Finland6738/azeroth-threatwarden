@@ -152,8 +152,9 @@ registrati gli eventi della threat (ARC-05, M2.2 *Done when*):
 - Una riga `stale` diventa UNKNOWN con motivo `stale` (rispettando la permanenza di §2.4): barra tratteggiata, `?`,
   icona `stale` al posto del trend, tooltip *Stale: last read 1.4 s ago*. I suoi campioni non contano per il trend.
 - **Indicatore di qualità** (MON-03), nel piede da 16 pt della compatta, in `RowMono` `text-3`:
-  *Updated 0.2 s ago · 96 % valid (10 s)* (in modalità `state` la forma breve *State only · 0.2 s ago · 96 % valid*,
-  perché stia in 300 pt; M2.5). `Updated` = tempo dall'ultima scansione completa; `valid` = letture in
+  *0.2 s ago · 96 % valid (10 s)* (in modalità `state` la forma breve *State only · 0.2 s ago · 96 % valid*,
+  perché stia in 300 pt; M2.5; senza *Updated* da M8.4b, perché lasci posto al pulsante *Last fight*, §4.8). Il primo
+  numero è il tempo dall'ultima scansione completa; `valid` = letture in
   `values` o `state` diviso tutte le letture delle unità osservate negli ultimi 10 s (le `nil` non contano: non essere
   nella lista non è un errore), in un anello di dieci secchielli da 1 s (nessuna allocazione). Il testo passa al token
   `warn` quando le valide sono meno del 50 % o l'ultimo aggiornamento è più vecchio di `2 · I`. In modalità `state` il
@@ -351,7 +352,8 @@ tiene il mob).
 - **MON-13** MUST: l'ordine si ricalcola al massimo una volta al secondo, e subito quando una riga entra in DANGER; in
   mezzo le righe restano al loro posto mentre i valori cambiano.
 - Le righe visibili sono quante ne entrano (20 pt ciascuna); le altre si riassumono nell'ultima come *+N more*. La
-  propria riga è sempre visibile: se cadrebbe sotto, prende l'ultimo posto visibile.
+  propria riga è sempre visibile: se cadrebbe sotto, prende l'ultimo posto visibile. Con l'altezza automatica (§4.7,
+  M8.4b) la finestra si alza da sola fino al massimo di righe del giocatore, e solo oltre compare *+N more*.
 - L'ordinamento si sceglie dalla card *Monitor* (§5) e cliccando l'intestazione dell'elenco (passa al successivo); si
   salva in `settings.monitor.sort`. Nella stessa intestazione il pulsante *Me on top: on/off* cambia `pinSelf`. Con i
   dati in sola lettura le due scelte valgono per la sessione (M2.5, M2.6).
@@ -383,7 +385,7 @@ ricordano ciascuna la propria dimensione (`char.ui.size.compact` e `.wide`, [SPE
 | | **Compatta** (scheda Monitor) | **Ampia** (Settings, Info; Reports da M4) |
 |---|---|---|
 | Scopo | sovrapposta al gioco durante il combattimento | leggere e configurare fuori dal combattimento |
-| Dimensione predefinita | 300 × 220 pt | 560 × 520 pt |
+| Dimensione predefinita | 300 × 220 pt (con l'altezza automatica, §4.7, l'altezza segue le righe) | 560 × 520 pt |
 | Minimo / massimo | 220 × 140 / 600 × 800 | 480 × 420 / 900 × 900 |
 | Barra del titolo | 28 pt: logo 18 pt, `THREATWARDEN` (Orbitron, 12 pt), stato del modulo, blocco, chiusura | 52 pt (come il kit di M1.6): logo 24 pt, `AZEROTH THREATWARDEN` (Orbitron, font `Display`), stato del modulo come sottotitolo mono, blocco, chiusura |
 | Schede | 24 pt, solo testo, indicatore da 2 pt | 36 pt, indicatore da 2 pt (come Accord) |
@@ -393,7 +395,7 @@ ricordano ciascuna la propria dimensione (`char.ui.size.compact` e `.wide`, [SPE
 - Se nella compatta nome e stato non ci stanno insieme (finestra stretta, parola lunga), sparisce il nome: resta il
   logo, e lo stato non perde la parola.
 - La dimensione si cambia dalla maniglia in basso a destra (icona `dashed`, come Accord), dentro i limiti della
-  disposizione; si salva al rilascio.
+  disposizione; si salva al rilascio. Nella compatta un ridimensionamento a mano spegne l'altezza automatica (§4.7).
 - In combattimento la finestra resta com'è; l'opzione di M2 *Compact in combat* (nascondere le schede in
   combattimento) è prevista con il monitor.
 
@@ -444,21 +446,62 @@ pagina ricordata. Le card si restringono con la finestra (al massimo 520 pt) e l
 | Blocco | `char.ui.locked`, dal lucchetto, da `/atw lock` e `/atw unlock`, dalla card Finestra |
 | Esc | chiude la finestra (frame in `UISpecialFrames` attraverso Compat), anche in combattimento |
 | Livello | strato `MEDIUM`, sopra le finestre normali quando si clicca (`SetToplevel`) |
+| Altezza della compatta | automatica di predefinito (§4.7, M8.4b), anche in combattimento: è un frame normale dell'addon |
 | `/reload` | posizione, dimensioni, scala, blocco, scheda e apertura tornano come erano (DAT-23) |
 | Dati in sola lettura | la finestra si apre, si chiude, si sposta e cambia scheda, senza scrivere nulla; `lock`, `unlock` e `reset` dicono che nulla è cambiato |
 
 ### 4.6 Minimappa e Addon Compartment
 
 - **Minimappa** (`UI/Launcher.lua`): un oggetto LibDataBroker di tipo `launcher` con il logo (`logo_64`), mostrato da
-  LibDBIcon con `account.settings.minimap`; clic sinistro apre o chiude la finestra, clic destro apre Settings; si
-  nasconde dalla card Finestra (*Show minimap button*).
+  LibDBIcon con `account.settings.minimap`; clic sinistro apre o chiude la finestra, clic destro apre il **menu**
+  dell'addon (M8.4b; fino a M8.4 apriva Settings); si nasconde dalla card Finestra (*Show minimap button*).
 - **Addon Compartment**: le righe del TOC `## AddonCompartmentFunc`, `AddonCompartmentFuncOnEnter`,
   `AddonCompartmentFuncOnLeave` con le funzioni globali `AzerothThreatwarden_OnAddonCompartmentClick`, `…Enter`,
   `…Leave` e `## IconTexture` col logo; clic sinistro e destro come la minimappa.
 - Tooltip (lo stesso nei due): nome dell'addon, versione, stato del modulo, *Left-click: show or hide*, *Right-click:
-  settings*.
+  menu*.
+- **Menu** (M8.4b, `UI/Shortcuts.lua`, disegnato con `Widgets.Menu`: un frame dell'addon, **mai** `UIDropDownMenu`,
+  `EasyMenu`, `MenuUtil` o un altro menu del gioco, che porterebbero taint): *Monitor*, *Last report*, *Last replay*,
+  *Settings*. Dalla minimappa si apre sotto il pulsante (il tooltip del pulsante si chiude), dal Compartment dove è il
+  puntatore (`Compat.CursorPosition`; senza, al centro dello schermo). Un clic su una voce la apre e chiude il menu; un
+  clic altrove o Esc lo chiude. *Last report* apre la scheda Reports sull'ultima registrazione **finita** (quella più
+  recente non aperta), *Last replay* la finestra del replay della stessa. Senza dati la voce è attenuata, un clic non fa
+  nulla e il tooltip della voce dice perché: *This arrives in v0.4.0.* (o *v0.5.0*) con l'interruttore spento, *The
+  fight being recorded is not finished yet.*, oppure *No finished fight recorded yet.* con, se c'è, il motivo per cui
+  non si registra (come l'elenco vuoto di Reports).
 - Il Compartment e il pannello Impostazioni del gioco non sono nel dump: si cercano a runtime e, se mancano, resta la
   minimappa e la scheda Settings **[da provare in gioco]**.
+
+### 4.7 Altezza automatica (M8.4b)
+
+Richiesta del proprietario (2026-11-28): la finestra del Monitor è piccola e deve crescere con le righe.
+
+| Cosa | Regola |
+|---|---|
+| Impostazione | *Auto height* (`char.ui.autoHeight`, acceso) e *Rows at most* (`char.ui.maxRows`, 10, da 3 a 25), nella card Finestra, per personaggio come la dimensione della finestra ([Q33](SPEC-09-risks-open-questions.md)); i predefiniti in `Config.WINDOW_DEFAULTS`, l'intervallo in `Config.ROWS` |
+| Che cosa vale | solo la disposizione compatta (scheda Monitor); Settings, Info e Reports tengono la loro dimensione |
+| Altezza | barra del titolo e schede, margini, intestazione del mob (con il suo avviso), barra del pull e striscia del Coach se presenti, intestazione dell'elenco, le righe, il piede; le righe sono quelle dell'elenco (con il Dungeon Focus aperto i suoi mob, al posto anche dell'intestazione dell'elenco), **mai meno di 3** (c'è posto per i messaggi) né più di *Rows at most*; oltre il massimo l'ultima riga è *+N more* e la propria resta visibile (§3) |
+| Quando cambia | **cresce subito**; in combattimento (e in demo) **si abbassa dopo 2 s** (`Window.SHRINK_DELAY`, [Q34](SPEC-09-risks-open-questions.md)) al valore più alto chiesto nell'attesa, così un'unità che esce e rientra non fa saltare la finestra; fuori dal combattimento, a `COMBAT_ENDED`, quando il giocatore cambia un'impostazione e quando la finestra si mostra o torna sul Monitor, subito |
+| Posto | il bordo **in alto** resta dov'è il giocatore l'ha messo e la finestra cresce verso il basso; resta nello schermo (se il bordo in basso la spinge su, torna al suo posto appena si abbassa). La posizione salvata non cambia; quando il giocatore la trascina con l'altezza automatica, un ancoraggio non in alto si salva come `TOPLEFT` |
+| Maniglia | un ridimensionamento (altezza o larghezza) **spegne** l'altezza automatica e tiene la dimensione data (`char.ui.size.compact`); un clic senza muoverla non cambia nulla. Mentre la si tiene la finestra non si muove da sola |
+| Riaccenderla | l'interruttore, `/atw reset` e *Reset window* (che tengono *Rows at most*, come il blocco); la larghezza salvata resta. Spegnendola dall'interruttore torna la dimensione salvata (o 300 × 220) |
+| Sola lettura | la maniglia spegne l'altezza automatica per la sessione, senza scrivere |
+| Costo | nessun lavoro per fotogramma: la vista chiede l'altezza solo quando si ridisegna (`THREAT_UPDATED` e gli altri eventi), più un solo timer mentre aspetta di abbassarsi |
+
+### 4.8 Aprire report e replay con i clic (M8.4b)
+
+- **Last fight** (*Ultimo scontro*), in fondo al piede del Monitor, a 12 pt dal bordo perché lasci libera la maniglia:
+  apre la scheda Reports sull'ultima registrazione finita. Dove il testo del piede e le parole del pulsante non stanno
+  insieme, il pulsante diventa l'icona `clock` (le parole tornano con 12 pt di margine, per non alternare); *Words
+  only* tiene le parole, *Icons only* l'icona (SPEC-07 §5.3). Un testo del piede tagliato si legge nel suo tooltip.
+  Senza una registrazione finita, o con `reports` spento, è attenuato, non fa nulla e il tooltip dice perché (gli stessi
+  motivi del menu, §4.6). Lo stato si rilegge agli eventi delle registrazioni (`SESSIONS_CHANGED`, `SESSION_STARTED`,
+  `SESSION_ENDED`, `CONFIG_LOADED`) e quando la vista si mostra, mai a ogni disegno (`Storage.Latest`).
+- Le altre strade senza comandi: il menu della minimappa e del Compartment (§4.6); l'avviso di fine scontro, acceso di
+  predefinito da M8.4b ([SPEC-05 §3.5](SPEC-05-recording-report-replay.md#35-avviso-di-fine-scontro)); la scheda
+  Reports, con *Replay*, la card Timeline e il selettore *Recordings · Analytics*.
+- Nessun interruttore nuovo in `Core/Features.lua`: sono rifiniture di parti già accese e provate offline; seguono gli
+  interruttori `monitor`, `reports`, `timeline` e `replay`.
 
 ## 5. Comandi e configurazione
 
@@ -473,7 +516,7 @@ inglese.
 | *(nessuno)* | apre o chiude la finestra | M1 |
 | `show` / `hide` | apre / chiude la finestra | M1 |
 | `lock` / `unlock` | blocca / sblocca la finestra | M1 |
-| `reset` | riporta posizione, dimensioni e scala della finestra ai predefiniti e la mostra al centro (non tocca le impostazioni) | M1 |
+| `reset` | riporta posizione, dimensioni e scala della finestra ai predefiniti, riaccende l'altezza automatica (M8.4b) e la mostra al centro (non tocca le impostazioni) | M1 |
 | `settings` | apre la scheda Settings | M1 |
 | `about` | apre la pagina Info | M1 |
 | `debug` | apre il rapporto diagnostico da copiare ([SPEC-01 §9](SPEC-01-platform-architecture.md#9-diagnostica-atw-debug)) | M1 |
@@ -496,7 +539,7 @@ si applica subito, tranne il font (al riavvio del client) e la lingua (dopo `/re
 |---|---|---|---|
 | **Appearance** | tema (segmentato *Nebula · Aurora · Warden*), effetti (interruttore), animazioni (interruttore), font (segmentato *Addon font · Game font*) | `account.settings.theme`, `effects`, `animations`, `font` | M1.8 |
 | **Language** | *Automatic · English · Italiano*, nota e pulsante *Reload now* | `account.settings.language` | M1.8 |
-| **Window** | blocco (interruttore), scala (cursore 50–200 %, salvata al rilascio perché la finestra si scala sotto il mouse), *Show minimap button* (interruttore), *Reset window* | `char.ui.locked`, `scale`, `account.settings.minimap.hide` | M1.8 |
+| **Window** | blocco (interruttore), scala (cursore 50–200 %, salvata al rilascio perché la finestra si scala sotto il mouse), *Auto height* (interruttore) e *Rows at most* (cursore 3–25) con l'interruttore `monitor` (M8.4b, §4.7), *Show minimap button* (interruttore), *Reset window* | `char.ui.locked`, `scale`, `autoHeight`, `maxRows`, `account.settings.minimap.hide` | M1.8, M8.4b |
 | **Reset** | *Reset settings* con conferma: un secondo clic entro 8 s, o la prima è annullata anche cambiando pagina (riporta ai predefiniti `account.settings`, [SPEC-02 §3.4](SPEC-02-data-model-storage.md#34-caricamento-migrazioni-e-dati-danneggiati)) | — | M1.8 |
 | **Monitor** (solo con l'interruttore `monitor`, prima di *Reset*) | soglie (cursori *Warning threshold* 50–95 % e *Danger threshold* 60–100 %; spostandone uno l'altro si sposta per tenere `danger ≥ warning + 5`, quindi oltre 95 % la soglia WARNING non è utile), frequenza (cursore 2–10 Hz), unità massime (cursore 5–40), quando mostrare la finestra (segmentato *In group or combat · Always · Manually*), ordinamento (menu a tendina, §3), *Pin me on top*, *Follow the target of a friend*, pulsante *Start the demo* / *Stop the demo*; i cursori si salvano al rilascio | `account.settings.monitor.*`, schema 2 ([SPEC-02 §3.5](SPEC-02-data-model-storage.md#35-schema-2-m2-le-impostazioni-del-monitor)) | M2.6 |
 | **Alerts** (solo con l'interruttore `alerts`, dopo *Monitor*) | avvisi, canali (finestra, effetto, suono), cooldown (cursore 3–30 s), avvisi su altre unità, famiglio, riga delle soglie con il collegamento a *Monitor*, nota dell'avviso nativo, Threat Coach ([SPEC-04 §4.2](SPEC-04-alerts-coach.md#42-la-card-alerts-m35)) | `account.settings.alerts.*`, `account.settings.coach.enabled`, schema 3 ([SPEC-02 §3.6](SPEC-02-data-model-storage.md#36-schema-3-m3-avvisi-e-coach)) | M3.5 |

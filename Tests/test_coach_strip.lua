@@ -100,6 +100,7 @@ end)
 describe("a low window", function()
 	it("keeps the strip and drops the list header in a window with fewer than two rows", function()
 		local pull = dpsPull(40)
+		set("char.ui.autoHeight", false)   -- a size given by hand
 		pull:to(2)
 		V():Layout(300, 190)
 		truthy(V().listHead:IsShown())
@@ -483,7 +484,16 @@ describe("the end-of-fight notice (SPEC-05 §3.5)", function()
 		return AzerothThreatwardenDB.sessions[1]
 	end
 
-	it("is off by default", function()
+	it("is on by default (M8.4b, SPEC-09 Q32) and stays away once turned off", function()
+		eq(Mock.ns.Config.RECORDING_DEFAULTS.notice, true)
+		fight()
+		eq(S().kind, "notice")
+		set("account.settings.recording.notice", false)
+		truthy(S().kind ~= "notice", "it goes at once")
+	end)
+
+	it("is not shown with the setting off", function()
+		set("account.settings.recording.notice", false)
 		fight()
 		truthy(S().kind ~= "notice")
 	end)

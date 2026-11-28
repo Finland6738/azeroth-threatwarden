@@ -23,6 +23,7 @@ page with the documentation of limits, and the full release check
 | M8.2 Profiles and role presets (account schema 7, character schema 3) | Opus | high |
 | M8.3 Heatmap (rows; raid frames only through a detached overlay) | Opus | high |
 | M8.4 Accessibility: colour-blind palettes, text-only and icon-only marks | Sonnet | medium |
+| M8.4b Window comfort: auto height, report shortcuts (owner's request of 2026-11-28) | Sonnet | medium |
 | M8.5 Translator guide and locale checks | Sonnet | low |
 | M8.6 Final performance and memory pass | Sonnet | high |
 | M8.7 CurseForge page and documentation of limits | Sonnet | low |
@@ -162,9 +163,41 @@ every key M8.3 and M8.4 need, even with the switches off.
 - Real client: the palettes seen by colour-blind players (or a screen simulator); the marks at the minimum size and in
   Italian.
 
+### M8.4b — Window comfort
+- Branch: `step/m8-4b-window-comfort`
+- Depends on: M8.4
+- Added on the owner's request of 2026-11-28, after trying the addon: the Monitor window is too small and should grow
+  with its rows; the reports and the replay should open with buttons, without console commands.
+- Spec: SPEC-03 §1.5, §4.2, §4.5–§4.8; SPEC-02 §3.3, §3.12; SPEC-05 §3.5; ui-style §3.1; SPEC-09 Q32–Q34
+- Scope: *Auto height* (on) and *Rows at most* (10, 3 to 25) per character in `char.ui`, in the *Window* card:
+  `Window:FitMonitor` and `ThreatList` `View:Fit` (the height follows the rows, header, strip, pull bar and footer;
+  grows at once, shrinks after 2 s in combat or at once out of it; the top edge fixed, on the screen; a resize from the
+  grip turns it off; `/atw reset`, *Reset window* and the setting turn it on); account schema 8 with the end-of-fight
+  notice on (migration of a saved `false`); `UI/Shortcuts.lua`: the addon's own menu on the right click of the minimap
+  button and the Addon Compartment (*Monitor*, *Last report*, *Last replay*, *Settings*, greyed with the reason), and
+  the *Last fight* button in the Monitor footer (`Storage.Latest`; an icon where its words do not fit); the footer's
+  text without *Updated*; the wiki *Interface Tour*, *Commands*, *Settings*, *Threat Monitor*, *Combat Reports* and
+  *Threat Replay* pages (both languages); previews of the monitor, its settings and the Recording card.
+- Switches: none new. These are polish on parts that are already on (`monitor`, `reports`, `timeline`, `replay`),
+  complete and tested offline, so they are on from this step.
+- Done when:
+  - [x] The window follows the rows between 3 and the player's most with *+N more* beyond, grows at once and shrinks
+    after the delay or out of combat without bouncing, keeps its top edge on the screen and gives way to the grip; the
+    wide tabs keep their sizes; the budget tests pass; a new installation has the notice on and an upgrade turns a saved
+    default on once; the report and the replay of the latest finished fight open with clicks only, greyed with the
+    reason without one; no menu of the game is used and the mock logs no taint.
+- *Done (2026-11-29): as the scope says, on without a switch. `Window.SHRINK_DELAY` 2 s, `Config.ROWS` and
+  `Config.WINDOW_DEFAULTS`, `Config.migrations.account[8]`, `Storage.Latest`, `Widgets.Menu` with greyed entries and
+  tooltips, `Tests/mock/75_taint.lua`; tests `test_comfort.lua` and additions to `test_config.lua`, `test_launcher.lua`,
+  `test_window.lua`, `test_coach_strip.lua`, `test_settings.lua`; SPEC-00 D30, SPEC-09 Q32–Q34.*
+- Real client: the window growing and shrinking in a party and a raid, near the bottom of the screen and at several
+  scales; the grip turning *Auto height* off; the menu under the minimap button and at the pointer from the Addon
+  Compartment, also in combat, with the game's error and taint logs; the footer's text and *Last fight* with the real
+  fonts in both languages; the notice after upgrading from `v0.7.0`.
+
 ### M8.5 — Translator guide and locale checks
 - Branch: `step/m8-5-translations`
-- Depends on: M8.4
+- Depends on: M8.4b
 - Spec: SPEC-08 §7; ADR 0009
 - Scope: `Config.LANGUAGES` derived from the registered tables plus `auto`, and `LANGUAGE_NAME` in each locale file
   (LOC-01); partial locales allowed with a warning count, `itIT` still complete (LOC-02); in `tools/check_addon.py` the
@@ -215,11 +248,11 @@ every key M8.3 and M8.4 need, even with the switches off.
 - Depends on: M8.7
 - Spec: SPEC-08 §4, §5.1, §10
 - Scope: `docs/checklists/M8.md` (switches on in the installed copy while they are off, backup; profiles, heat,
-  overlay with the taint log, palettes, marks, a partial locale, Q28–Q30 notes, a table linking every *Real client*
-  line of M8.2–M8.7 to a section); `docs/checklists/release.md` (the full check of SPEC-08 §10, the twelve items of the
+  overlay with the taint log, palettes, marks, the window comfort of M8.4b, a partial locale, Q28–Q30 and Q32–Q34
+  notes, a table linking every *Real client* line of M8.2–M8.7, M8.4b included, to a section); `docs/checklists/release.md` (the full check of SPEC-08 §10, the twelve items of the
   Definition of Done one by one, the go / no-go for `v1.0.0` that answers Q31); the checklists index; README status.
 - Done when:
-  - [ ] `M8.md` covers every *Real client* line of M8.2–M8.7; `release.md` covers every item of SPEC-08 §5.1 and every
+  - [ ] `M8.md` covers every *Real client* line of M8.2–M8.7 (M8.4b included); `release.md` covers every item of SPEC-08 §5.1 and every
     checklist M1–M8 and the probe, and ends with the go / no-go.
 - Real client: both checklists are for the owner to run.
 
@@ -228,7 +261,7 @@ every key M8.3 and M8.4 need, even with the switches off.
 - Depends on: M8.8
 - Spec: SPEC-08 §6; ADR 0014; `docs/RELEASING.md`; SPEC-09 Q6, Q31
 - Scope, `v0.8.0`: the `profiles`, `heatmap` and `accessibility` switches on (Q28–Q30), `SHIPPED_ON` in
-  `test_features.lua`; changelog promoted to `0.8.0`; READMEs and wiki status; `docs/curseforge.md`; the Release
+  `test_features.lua` (M8.4b adds no switch: it is on already; the account schema is 8); changelog promoted to `0.8.0`; READMEs and wiki status; `docs/curseforge.md`; the Release
   workflow dry run (with `--long`), then the tag `v0.8.0` and its GitHub Release; CurseForge only if the owner has set
   it up (Q6).
 - Scope, `v1.0.0`: with nothing left in the plan, `chore/release-v1.0.0`: changelog `1.0.0`, status, wiki, CurseForge
