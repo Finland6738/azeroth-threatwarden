@@ -1,0 +1,129 @@
+# M9 — Zero-clutter
+
+**Goal:** smart defaults so the window shows only what helps now: it appears by itself in combat, the parts the
+current role or group does not need stay hidden or collapsed, and a minimal combat view keeps the mob, the rows and the
+Coach strip. The owner's idea **E** of 2026-11-27, planned on 2026-11-29
+([issue 84](https://github.com/Finland6738/azeroth-threatwarden/issues/84), [SPEC-09 Q39](../specs/SPEC-09-risks-open-questions.md)).
+
+**Exit criterion:** in a party, a raid and solo, the window opens and closes by itself with combat as the player chose,
+nothing the role or group does not need takes room, and every hidden part comes back with one click; released as
+`v1.1.0` after `v1.0.0`.
+
+*State (2026-11-29): planned. Nothing is built yet.*
+
+> **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
+> update). M9 is built now, step by step, behind its own switch `zeroclutter` in `Core/Features.lua`, **off** on `main`:
+> with the switch off the addon behaves exactly as `v1.0.0`. M9.R turns it on and tags `v1.1.0` only after the tag
+> `v1.0.0` exists; until then the coordinator skips M9.R and goes on with M10.1.
+>
+> **Before the probe** (decision D7, as M2–M8). The automatic choices read the assigned role (P9), the group and combat;
+> with `NONE` or a secret role nothing changes on screen (as the profiles, SPEC-07 §4.3).
+
+| Step | Model | Effort |
+|---|---|---|
+| M9.1 Specification of zero-clutter | Opus | high |
+| M9.2 Clutter rules, settings and the next account schema | Opus | high |
+| M9.3 Minimal combat view and the hidden parts | Sonnet | medium |
+| M9.4 *Combat view* card, role presets, command and manual | Sonnet | medium |
+| M9.5 In-game checklist M9 | Sonnet | low |
+| M9.R Release preparation `v1.1.0` (waits for `v1.0.0`) | Sonnet | medium |
+
+**Switch.** `zeroclutter` (new in M9.2) stays **off** until M9.R. Off, the window opens, closes and lays out as in
+`v1.0.0`, no new game event is registered and nothing is written but the schema; tests that need it off set it to
+`false` in `M.features`, and `test_features.lua` keeps it off in the shipped code until `v1.1.0`. The parts already on
+(`monitor`, `multitarget`, `profiles`, the window comfort of M8.4b) do not change with the switch off.
+
+### M9.1 — Specification of zero-clutter
+- Branch: `step/m9-1-spec`
+- Spec: SPEC-03 §4.2, §4.5, §4.7, §5.1; SPEC-04 §3.1; SPEC-07 §2.3, §4; SPEC-02 §3.11–§3.12; ui-style; SPEC-09 Q13,
+  Q28, Q32–Q34, Q39; ADR 0003, 0014, 0015, 0020
+- Scope: a new SPEC-03 §7 *Zero-clutter (M9)*: the rules ZC-01… for when the window shows itself (a new value of
+  `settings.monitor.show`, *In combat only*, next to `auto`, `always`, `manual`, and its delay), the **minimal combat
+  view** (the *Compact in combat* of §4.2: no tabs, no footer in combat; header, rows, Coach strip; the title bar kept
+  for moving and closing), which parts hide or collapse for which role and group (the Dungeon Focus and the pull bar
+  solo or with the reach *target only*, the Coach strip for whom, the footer), how a hidden part comes back (one click,
+  a tooltip with the reason), what never hides (the state badge, UNKNOWN and its reason, an alert); the keys and their
+  defaults, which ones go into the role profiles (`Config.PROFILE_KEYS`) and the presets; upgrades never overwrite what
+  the player chose (the lesson of Q32: a migration adds only new keys); the switch, events, card, command, debug
+  section, demo, tests per step and what waits for the game; SPEC-02 the next account schema (**9** if no other step
+  took it); SPEC-00 §5 and D-entries; SPEC-09 new Q for the defaults; the steps below detailed.
+- Done when:
+  - [ ] SPEC-03 §7 says, for every key, role answer, group and combat state, what the player sees and how each hidden
+    part comes back; nothing reliable (state, UNKNOWN, reason, alert) can be hidden by a rule; the defaults are a
+    proposed answer in SPEC-09; `check_docs.py` passes.
+- Real client: none (specification).
+
+### M9.2 — Clutter rules, settings and the next account schema
+- Branch: `step/m9-2-clutter-rules`
+- Depends on: M9.1
+- Spec: SPEC-03 §7; SPEC-02 (the new account schema); ADR 0005, 0020
+- Scope: the `zeroclutter` switch (off) in `Core/Features.lua` and `test_features.lua`; `Core/Config.lua` the new
+  account schema **whole** (the keys of SPEC-03 §7, their rules, the new `show` value, the profile keys and presets,
+  the migration adding only the new keys); behind the switch `Data/Clutter.lua` (no frames): from `COMBAT_STARTED`,
+  `COMBAT_ENDED`, `GROUP_CHANGED`, `PROFILE_CHANGED`, `MOBS_UPDATED` (the reach) and the role, which parts are visible,
+  collapsed or hidden and why, emitted as `CLUTTER_CHANGED` on the Bus; the *Clutter* section of `/atw debug`.
+- Done when:
+  - [ ] Upgrading from schema 8 changes nothing on screen and keeps every saved choice; every role, group, reach and
+    combat answer of SPEC-03 §7 gives the parts it lists; `NONE` or a secret role changes nothing; with the switch off
+    nothing is registered and `Clutter` answers "everything visible".
+- Tests: `test_clutter.lua`; additions to `test_config.lua` (the new schema and its migration), `test_features.lua`,
+  `test_diagnostics.lua`, `test_profiles.lua`, `test_api_boundary.lua`.
+- Real client: the role answer in a finder group, a hand-made group and a raid (P9); `GROUP_ROSTER_UPDATE` when
+  joining and leaving.
+
+### M9.3 — Minimal combat view and the hidden parts
+- Branch: `step/m9-3-combat-view`
+- Depends on: M9.2
+- Spec: SPEC-03 §4.2, §4.7, §7; ui-style
+- Scope: behind the switch: in `UI/Window.lua` the *In combat only* show rule and the minimal combat view (tabs and
+  footer out in combat, back at `COMBAT_ENDED`; the top edge fixed; the auto height of M8.4b following the parts
+  shown); `UI/FocusList.lua` and the pull bar collapsed to one line with the reason, or hidden, as `CLUTTER_CHANGED`
+  says; `UI/CoachStrip.lua` hidden where the rules say; one click (or the collapsed line) brings a part back until the
+  next combat; previews of the minimal view (three themes, both languages).
+- Done when:
+  - [ ] The window opens and closes with combat as the setting says, never during a demo, never taking keys in
+    combat; the minimal view keeps the state badge, UNKNOWN and its reason visible; a hidden part comes back with one
+    click and its tooltip says why it was hidden; the window does not jump when parts hide or show; the budget tests
+    pass; with the switch off the window is as in `v1.0.0`.
+- Tests: additions to `test_window.lua`, `test_comfort.lua`, `test_focus_list.lua`, `test_coach_strip.lua`,
+  `Tests/long/test_monitor_budget.lua`; a test that no frame is shown or hidden by the rules in combat lockdown where
+  the game forbids it (the window is not protected: the mock's taint log stays empty).
+- Real client: the minimal view in combat in a party and a raid, at several scales; opening and closing with combat in
+  a battleground; the game's taint log.
+
+### M9.4 — *Combat view* card, role presets, command and manual
+- Branch: `step/m9-4-combat-view-card`
+- Depends on: M9.3
+- Spec: SPEC-03 §7; SPEC-07 §4.2
+- Scope: behind the switch: the *Combat view* card in `UI/Settings.lua` (show rule, minimal view, the parts per role),
+  saved into the active profile where SPEC-03 §7 says; the presets of `tank`, `healer`, `damager`; `/atw view` (or the
+  name M9.1 fixes) in `Core/Commands.lua`; the locale keys in `enUS` and `itIT`; the wiki *Settings*, *Interface Tour*,
+  *Threat Monitor* and *Commands* pages and a section *Zero-clutter* (both languages); previews of the card.
+- Done when:
+  - [ ] Every option of the card changes what M9.3 shows, at once out of combat and at the next combat in combat; the
+    presets give the defaults of SPEC-03 §7; the texts fit at the minimum size in both languages; the manual explains
+    how to bring every part back.
+- Tests: additions to `test_settings.lua`, `test_commands.lua`, `test_ui_texts.lua`, `test_profiles.lua`.
+- Real client: the card's texts with the real fonts in both languages.
+
+### M9.5 — In-game checklist M9
+- Branch: `step/m9-5-checklist`
+- Depends on: M9.4
+- Spec: SPEC-08 §4
+- Scope: `docs/checklists/M9.md` (the switch on in the installed copy while it is off, backup; every *Real client* line
+  of M9.2–M9.4 in a section; the defaults of SPEC-09; a table linking each line to its section); the checklists index.
+- Done when:
+  - [ ] `M9.md` covers every *Real client* line of M9.2–M9.4.
+- Real client: the checklist is for the owner to run.
+
+### M9.R — Release preparation `v1.1.0`
+- Branch: `chore/release-v1.1.0`
+- Depends on: M9.5 **and the tag `v1.0.0`** (until it exists the coordinator skips this step)
+- Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-29); `docs/RELEASING.md`
+- Scope: the `zeroclutter` switch on, `SHIPPED_ON` in `test_features.lua`; the M9 entries of the changelog promoted to
+  `1.1.0`; READMEs, wiki and CurseForge draft status; the Release workflow dry run (with `--long`), then the tag
+  `v1.1.0` (standing approval, owner's decision of 2026-11-29) and its GitHub Release; CurseForge only if the owner has
+  set it up (Q6).
+- Done when:
+  - [ ] The switch is on; changelog promoted, status updated; the checks are green (quick and long); the dry run is
+    green, and the tag `v1.1.0` and its GitHub Release exist.

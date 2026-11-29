@@ -73,6 +73,11 @@ in gioco ([tutte le anteprime: inglese e italiano, tre temi](docs/specs/mockups/
 | **Multi-target / Dungeon Focus** | I mob su cui il gruppo è più vicino a perdere l'aggro, se il client lo consente | M7 |
 | **Profili e Heatmap** | Preset per tank, DPS e healer; stati leggibili anche con il daltonismo | M8 |
 
+**Dopo la `v1.0.0`.** Sono previste altre cinque milestone, costruite già ora dietro interruttori spenti fino al loro
+rilascio ([Roadmap](ROADMAP.md)): **Zero-clutter** (M9, `v1.1.0`), **"Perché abbiamo perso l'aggro?"** (M10, `v1.2.0`),
+**Time-to-Pull per mob** (M11, `v1.3.0`), **segnali di ruolo** (M12, `v1.4.0`) e **pre-aggro**, solo se il gioco lo
+lascia leggere a un addon senza tirare a indovinare (M13, `v1.5.0`).
+
 **Dati onesti.** Ogni numero è letto dal gioco, calcolato, stimato o previsto, e l'addon dice quale; quando il gioco
 non dà un valore, mostra *Unknown* invece di indovinare ([ADR 0003](docs/adr/0003-data-reliability-categories.md)).
 

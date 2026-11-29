@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- Roadmap: the owner's five post-1.0 ideas are planned as milestones M9–M13 (zero-clutter, *Aggro lost* card,
+  Time-to-Pull per mob, role signals, pre-aggro with a feasibility check first), each with its steps, the model and
+  effort of each step session, and an issue. They are built behind switches that stay off on `main` and are released
+  in order as `v1.1.0`–`v1.5.0` after `v1.0.0` (ADR 0014 update, SPEC-09 Q39–Q42 and R16–R18, SPEC-00 D31).
+
 ## [1.0.0-rc.1] - 2026-11-29
 
 **Release candidate** of `1.0.0`, published as a pre-release for those who want to try it. Every milestone of the plan

@@ -17,6 +17,11 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
 | **[M6 – Analytics and export](docs/roadmap/M6-analytics-export.md)** | `step/m6-…` | Descriptive metrics, comparison, text and CSV export | every metric traceable to samples | `v0.6.0` |
 | **[M7 – Multi-target](docs/roadmap/M7-multi-target.md)** | `step/m7-…` | Several mobs, dungeon focus — a **conditional go** before M0 (reads what the client allows, D21) | clean degradation on unreachable mobs | `v0.7.0` |
 | **[M8 – Profiles and polish](docs/roadmap/M8-profiles-polish.md)** | `step/m8-…` | Role profiles, heatmap, accessibility, translator guide, CurseForge page | full release checklist | `v0.8.0`, `v1.0.0` |
+| **[M9 – Zero-clutter](docs/roadmap/M9-zero-clutter.md)** | `step/m9-…` | Smart defaults: the window shows itself in combat, parts the role or group does not need hide or collapse, a minimal combat view (idea E, [issue 84](https://github.com/Finland6738/azeroth-threatwarden/issues/84)) | nothing unneeded takes room, every hidden part comes back with one click | `v1.1.0` |
+| **[M10 – "Why did we lose aggro?"](docs/roadmap/M10-aggro-lost.md)** | `step/m10-…` | An *Aggro lost* card from the recorded samples: who peaked, the margin closing, a link to the replay; the cause stays *not known* (idea D, [issue 85](https://github.com/Finland6738/azeroth-threatwarden/issues/85)) | every loss has a card with recorded facts only | `v1.2.0` |
+| **[M11 – Time-to-Pull per mob](docs/roadmap/M11-time-to-pull.md)** | `step/m11-…` | Seconds until a mob may change holder, with net threat per second, in the Dungeon Focus; for every probe outcome (idea A, [issue 86](https://github.com/Finland6738/azeroth-threatwarden/issues/86)) | a time only with enough samples, *Unknown* with the reason otherwise | `v1.3.0` |
+| **[M12 – Adaptive role signals](docs/roadmap/M12-role-signals.md)** | `step/m12-…` | Signals per role and a *threat drop seen in the samples* as a hypothesis; combat-log events checked and left out (idea B, [issue 87](https://github.com/Finland6738/azeroth-threatwarden/issues/87)) | no cause, no ability named, hypotheses worded *probably* | `v1.4.0` |
+| **[M13 – Pre-aggro](docs/roadmap/M13-pre-aggro.md)** | `step/m13-…` | **Feasibility first**: at most hostile nameplates not yet in combat, as a hypothesis; never positions or aggro radius (idea C, [issue 88](https://github.com/Finland6738/azeroth-threatwarden/issues/88)) | a hint that invents nothing, or a documented *not feasible* | `v1.5.0` (only if feasible) |
 
 **Status (2026-11-29):** M1–M8 are complete in code and released as `v0.1.0`–`v0.8.0` (the MVP is `v0.4.0`). M0 waits
 for the owner's runs in the real client (M0.7), as do the in-game checklists M1–M8 and the
@@ -25,8 +30,16 @@ for the owner's runs in the real client (M0.7), as do the in-game checklists M1�
 [SPEC-09 Q31](docs/specs/SPEC-09-risks-open-questions.md) with a release candidate: [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1)
 is out as a pre-release, and the final `v1.0.0` waits for those runs (blockers: Q38).
 
+**After `v1.0.0` (owner's decision of 2026-11-29):** the owner's five post-1.0 ideas are milestones **M9–M13**, in the
+order E, D, A, B, C ([SPEC-09 Q39](docs/specs/SPEC-09-risks-open-questions.md)). They are built now, one step at a
+time, each behind its own switch in `Core/Features.lua`, **off** on `main`; every `M<N>.R` waits for the tag `v1.0.0`
+and the previous release, and the coordinator skips it meanwhile and goes on with the next milestone. M13 starts with a
+feasibility check and may close there as *not feasible*.
+
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
+After `v1.0.0`, M9–M13 are released in order as `v1.1.0`–`v1.5.0`, each with its switch turned on by its `M<N>.R`
+(same standing approval as the `v0.N.0` tags; [update of 2026-11-29](docs/adr/0014-one-version-per-milestone-and-feature-switches.md#update-2026-11-29-milestones-after-v100)).
 Unfinished parts of later milestones are switched off in `Core/Features.lua`: a release never carries half a feature.
 
 ## Rules for every step

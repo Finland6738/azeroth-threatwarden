@@ -24,3 +24,26 @@
 
 - Each milestone file ends with its in-game checklist step and a release-preparation step.
 - The "Unreleased" section of the changelog is promoted to `0.N.0` at each milestone release.
+- After `v1.0.0`, the milestones after M8 follow the update below.
+
+## Update 2026-11-29: milestones after v1.0.0
+
+The owner's post-1.0 ideas became milestones M9–M13 (owner's decision of 2026-11-29,
+[SPEC-09 Q39](../specs/SPEC-09-risks-open-questions.md)). Point 3 now reads "`v1.0.0` is released when M1–M8 are
+done, after the full release check": M9–M13 are not needed for it. Points 1 and 6 are extended for them:
+
+1. **Built now, behind a switch.** Each milestone from M9 on is built step by step on `main`, behind its own switch in
+   `Core/Features.lua` (`zeroclutter`, `aggrolost`, `timetopull`, `rolesignals`, `preaggro`), **off** in the shipped
+   code and checked by `Tests/test_features.lua`. With every switch off, `main` behaves as `v1.0.0`: a migration of
+   such a milestone only adds keys with their defaults and changes nothing on screen.
+2. **Released as `v1.N.0` after `v1.0.0`.** M9 is released as `v1.1.0`, M10 as `v1.2.0`, M11 as `v1.3.0`, M12 as
+   `v1.4.0`, M13 as `v1.5.0`, in that order: the release step `M<N>.R` (branch `chore/release-v1.N.0`) waits for the
+   tag `v1.0.0` and for the release of the milestone before it, then turns its switch on and follows point 6. Fixes
+   raise only the last number (`v1.1.1`).
+3. **Same standing approval.** These `v1.N.0` tags have the owner's standing approval, like the `v0.N.0` tags; the tag
+   `v1.0.0` itself is still asked (SPEC-09 Q31, Q38).
+4. **A milestone may end without a release.** M13 starts with a feasibility check; if it finds nothing readable without
+   inventing data, it closes with a documented *not feasible* and no tag.
+5. While an `M<N>.R` waits, the coordinating session skips it and starts the next milestone's first step; the release
+   steps then run in order once `v1.0.0` exists. How `v1.0.0` itself is cut while `main` carries these switched-off
+   parts, and what its changelog says about them, is [SPEC-09 Q40](../specs/SPEC-09-risks-open-questions.md).

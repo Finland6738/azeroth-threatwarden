@@ -1,0 +1,126 @@
+# M10 — "Why did we lose aggro?"
+
+**Goal:** after a fight, one *Aggro lost* card for each time a non-tank took the mob: who peaked and when, how the
+margin closed in the seconds before, what was not readable, and a link that opens the timeline and the replay at that
+moment. The cause stays *not known*. The owner's idea **D** of 2026-11-27, planned on 2026-11-29
+([issue 85](https://github.com/Finland6738/azeroth-threatwarden/issues/85), [SPEC-09 Q39](../specs/SPEC-09-risks-open-questions.md)).
+
+**Exit criterion:** every aggro loss of a recorded fight has its card with only recorded or calculated facts, the gaps
+named, and a link that lands the replay on the moment; released as `v1.2.0` after `v1.1.0`.
+
+*State (2026-11-29): planned. Nothing is built yet.*
+
+> **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
+> update). Built now behind the switch `aggrolost`, **off** on `main`; M10.R turns it on and tags `v1.2.0` only after
+> `v1.1.0` exists.
+>
+> **What the data allows.** The card reads only the recorded session (ADR 0016–0018): the events `A` (who took the mob
+> from whom), the rows of every unit with their codes and percentages, the gaps. The **cause** of a loss (a resisted or
+> missed taunt, a threat drop, a pull of a new mob) needs the combat log, which an addon cannot read on Forever
+> (`CombatLogGetCurrentEventInfo` is absent from the API dump, [SPEC-09 R3](../specs/SPEC-09-risks-open-questions.md)):
+> the card always says *The cause is not known* (COA-05, D9, D15). The **tank's own trend** is not in the recordings:
+> they keep the scaled percentage, relative to whoever holds the mob, so a rising percentage of the taker can mean the
+> taker rose or the tank fell. The card shows the **margin** closing; M10.1 decides whether to record the tank's raw
+> threat (a new column and session schema) or to leave it out (proposed: leave it out; M10.1 records the choice in SPEC-09).
+
+| Step | Model | Effort |
+|---|---|---|
+| M10.1 Specification of the *Aggro lost* card | Opus | high |
+| M10.2 The model of an aggro loss (`Data/AggroLoss.lua`) | Opus | medium |
+| M10.3 The card in the report and the link to the replay | Sonnet | medium |
+| M10.4 Aggro losses in Analytics and the export | Sonnet | medium |
+| M10.5 In-game checklist M10 | Sonnet | low |
+| M10.R Release preparation `v1.2.0` (waits for `v1.1.0`) | Sonnet | medium |
+
+**Switch.** `aggrolost` (new in M10.2) stays **off** until M10.R. Off, the report, the timeline, the replay, Analytics
+and the export are as in `v1.1.0`; nothing new is computed or written. No new saved key is planned (the card is
+computed in memory like the report, D17); if M10.1 decides otherwise, the schema goes up in M10.2 with a migration.
+
+### M10.1 — Specification of the *Aggro lost* card
+- Branch: `step/m10-1-spec`
+- Spec: SPEC-05 §1.4, §3.1–§3.4, §4.5, §5.2–§5.4; SPEC-06 §1, §4; SPEC-02 §4; SPEC-04 §2.4; SPEC-09 R3, R9, Q20, Q22, Q39;
+  ADR 0003, 0016, 0017, 0018
+- Scope: a new SPEC-05 §11 *Aggro lost (M10)*: the rules AL-01… (only recorded and calculated facts, every value with
+  its category, *The cause is not known* always, no blame, WR-01–WR-05); which losses get a card (events `A` with a
+  non-tank, the first one of a fight, a loss to a pet, a loss after a `/reload`); the **window before** the loss (3–5 s,
+  proposed **5 s**, a constant), the **peak** (highest recorded percentage of the taker in the window, *highest
+  recorded* as in §3.2), the **margin** (the taker's percentage at the start and end of the window, the points per
+  second, *estimated*, with the confidence rules of SPEC-03 §2.5), the other units above the Warning threshold, the
+  alerts and Coach tips recorded in the window, the gaps and unknown time in the window (*Not available* with the
+  reason, never a guess), the three outcomes (values; *state only*: who and when, the game states, no numbers; nothing
+  readable: *Not available*); the tank's raw threat (decide: not recorded, proposed, or a new column); the link (opens
+  the replay at the window's start with the loss selected); card, timeline marker, export lines; the switch, tests per
+  step and what waits for the game; SPEC-09 new Q for the window and the card's limits; the steps below detailed.
+- Done when:
+  - [ ] SPEC-05 §11 says, for every kind of loss and every outcome, what the card shows and with which category, what
+    it never says, and how the link lands; `check_docs.py` passes.
+- Real client: none (specification).
+
+### M10.2 — The model of an aggro loss
+- Branch: `step/m10-2-model`
+- Depends on: M10.1
+- Spec: SPEC-05 §11; ADR 0018, 0022
+- Scope: the `aggrolost` switch (off) in `Core/Features.lua` and `test_features.lua`; `Data/AggroLoss.lua` (no
+  frames): from a session and its report walk (`Report.Walk` hooks, no second decoding), one entry per loss with the
+  window, peak, margin and trend with its confidence, the units above Warning, the recorded alerts and tips, the gaps
+  and their reasons; cut into frames like the report (ADR 0022, `Scheduler.Frame`), cached with the report.
+- Done when:
+  - [ ] Every scripted fight gives the entries of SPEC-05 §11 to the tenth of a second; a gap in the window gives
+    *Not available* with its reason, never a number; *state only* and nothing-readable sessions give their forms; a
+    session at the limits stays within 1 000 000 instructions per frame; with the switch off nothing is computed.
+- Tests: `test_aggro_loss.lua`; additions to `test_report.lua`, `test_features.lua`, `Tests/long/test_frame_budget.lua`;
+  `Tests/long/` a session at the limits with many losses.
+- Real client: none beyond the recordings themselves (the events `A` in a party, P6).
+
+### M10.3 — The card in the report and the link to the replay
+- Branch: `step/m10-3-card`
+- Depends on: M10.2
+- Spec: SPEC-05 §3.6, §4.5, §5.5, §11; ui-style
+- Scope: behind the switch: the *Aggro lost* cards in `UI/Reports.lua` (one per loss, in time order, collapsed beyond
+  three with *and N more*), the category word on every value, *The cause is not known*; the link opens
+  `UI/ReplayWindow.lua` at the window's start with the loss selected (`Replay.Seek`, `Focus`); the marker of the loss on
+  the timeline gets the card in its tooltip; the locale keys; the wiki *Combat Reports* and *Threat Replay* pages and a
+  section *Why did we lose aggro?* (both languages); previews of the card (three themes, both languages).
+- Done when:
+  - [ ] Each loss of a recorded fight has its card with only the facts of SPEC-05 §11; the link lands the replay on
+    the moment, out of combat only (Q18); the words pass the wording test (no cause, no blame, *may* for the trend);
+    the texts fit at the minimum size in both languages; with the switch off the report is as in `v1.1.0`.
+- Tests: additions to `test_reports.lua`, `test_replay_window.lua`,
+  `test_timeline_widget.lua`, `test_coach_wording.lua` (the card's keys), `test_ui_texts.lua`.
+- Real client: the card and the link with a real recording; the replay opening at the right place.
+
+### M10.4 — Aggro losses in Analytics and the export
+- Branch: `step/m10-4-analytics-export`
+- Depends on: M10.3
+- Spec: SPEC-06 §1, §2, §4; SPEC-05 §11
+- Scope: behind the switch: the loss entries in the text and CSV export of *This fight* (fixed English CSV header with
+  the category of each value, the names replaced when the player asks, Q15); in the comparison, the count of losses
+  and the median peak, only where SPEC-06 §2 allows a comparison (no ranking of people, D19); the wiki *Threat
+  Analytics* page (both languages).
+- Done when:
+  - [ ] The export carries every entry with its category and nothing else; the anonymous names cover the card; the
+    comparison never ranks people; with the switch off the export is byte for byte as in `v1.1.0`.
+- Tests: additions to `test_export.lua`, `test_compare.lua`, `test_metrics.lua`.
+- Real client: the copy box with a long export of losses (R12).
+
+### M10.5 — In-game checklist M10
+- Branch: `step/m10-5-checklist`
+- Depends on: M10.4
+- Spec: SPEC-08 §4
+- Scope: `docs/checklists/M10.md` (switch on in the installed copy while it is off, backup; a party fight with a loss
+  provoked on purpose; every *Real client* line of M10.2–M10.4; a table linking each line to its section); the
+  checklists index.
+- Done when:
+  - [ ] `M10.md` covers every *Real client* line of M10.2–M10.4.
+- Real client: the checklist is for the owner to run.
+
+### M10.R — Release preparation `v1.2.0`
+- Branch: `chore/release-v1.2.0`
+- Depends on: M10.5 **and the tag `v1.1.0`** (until it exists the coordinator skips this step)
+- Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-29); `docs/RELEASING.md`
+- Scope: the `aggrolost` switch on, `SHIPPED_ON`; the M10 entries of the changelog promoted to `1.2.0`; READMEs, wiki
+  and CurseForge draft status; the dry run (with `--long`), then the tag `v1.2.0` (standing approval) and its GitHub
+  Release; CurseForge only if set up (Q6).
+- Done when:
+  - [ ] The switch is on; changelog promoted, status updated; the checks are green (quick and long); the dry run is
+    green, and the tag `v1.2.0` and its GitHub Release exist.

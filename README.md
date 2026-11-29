@@ -70,6 +70,11 @@ yet ([all previews: English and Italian, three themes](docs/specs/mockups/previe
 | **Multi-target / Dungeon Focus** | The mobs where your group is closest to losing aggro, if the client allows it | M7 |
 | **Profiles and Heatmap** | Presets for tanks, damage dealers and healers; colour-blind friendly states | M8 |
 
+**After `v1.0.0`.** Five more milestones are planned, built now behind switches that stay off until their release
+([Roadmap](ROADMAP.md)): **Zero-clutter** (M9, `v1.1.0`), **"Why did we lose aggro?"** (M10, `v1.2.0`),
+**Time-to-Pull per mob** (M11, `v1.3.0`), **role signals** (M12, `v1.4.0`) and **pre-aggro**, only if the game lets an
+addon read it without guessing (M13, `v1.5.0`).
+
 **Honest data.** Every number is either read from the game, calculated from it, estimated or predicted, and the
 addon shows which; when the game does not give a value, it says *Unknown* instead of guessing
 ([ADR 0003](docs/adr/0003-data-reliability-categories.md)).

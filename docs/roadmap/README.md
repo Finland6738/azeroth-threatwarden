@@ -16,11 +16,17 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M6** | [M6-analytics-export.md](M6-analytics-export.md) | Descriptive metrics, comparison, export | 6 + R | `v0.6.0` |
 | **M7** | [M7-multi-target.md](M7-multi-target.md) | Several mobs and the dungeon focus, a **conditional go** before M0 (reads what the client allows, D21) | 5 + R | `v0.7.0` |
 | **M8** | [M8-profiles-polish.md](M8-profiles-polish.md) | Role profiles, heatmap, accessibility, translations, CurseForge page | 8 + R | `v0.8.0`, then `v1.0.0` |
+| **M9** | [M9-zero-clutter.md](M9-zero-clutter.md) | Zero-clutter: show in combat, hide what the role or group does not need, minimal combat view (idea E) | 5 + R | `v1.1.0` |
+| **M10** | [M10-aggro-lost.md](M10-aggro-lost.md) | "Why did we lose aggro?": the *Aggro lost* card from the recorded samples (idea D) | 5 + R | `v1.2.0` |
+| **M11** | [M11-time-to-pull.md](M11-time-to-pull.md) | Time-to-Pull per mob in the Dungeon Focus, for every probe outcome (idea A) | 5 + R | `v1.3.0` |
+| **M12** | [M12-role-signals.md](M12-role-signals.md) | Adaptive role signals; a threat drop seen in the samples as a hypothesis (idea B) | 5 + R | `v1.4.0` |
+| **M13** | [M13-pre-aggro.md](M13-pre-aggro.md) | Pre-aggro, **feasibility first**: at most hostile nameplates not in combat, as a hypothesis (idea C) | 5 + R | `v1.5.0`, only if feasible |
 
 ```mermaid
 flowchart LR
   M0[M0 Probe] --> M1[M1 Foundations] --> M2[M2 Threat Monitor] --> M3[M3 Alerts and Coach] --> M4[M4 Recording and report = MVP]
   M4 --> M5[M5 Timeline and Replay] --> M6[M6 Analytics and export] --> M7[M7 Multi-target] --> M8[M8 Profiles and polish] --> V1[v1.0.0]
+  V1 --> M9[M9 Zero-clutter] --> M10[M10 Aggro lost] --> M11[M11 Time-to-Pull] --> M12[M12 Role signals] --> M13[M13 Pre-aggro]
 ```
 
 M0 can change the plan: each probe check names the specs and ADRs it may revise, and M0.7 rewrites the milestones the
@@ -28,6 +34,13 @@ results contradict (above all M2 if threat values are secret, M7 if other mobs c
 the owner runs the probe, because it does not read threat yet. **M2 also starts before M0.7**, by the owner's decision
 of 2026-11-25 ("Parti con M2"): its specification (M2.1) is designed for every probe outcome, and M0.7 revises M2 where
 the results contradict it.
+
+**After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md#update-2026-11-29-milestones-after-v100)):
+M9–M13 are the owner's post-1.0 ideas E, D, A, B, C, in that order. They are built **now**, each behind its own switch
+in `Core/Features.lua`, off on `main`, so `main` keeps behaving as `v1.0.0`. Each `M<N>.R` waits for the tag `v1.0.0`
+and for the release of the milestone before it (`v1.1.0` … `v1.5.0`); while it waits, the coordinator skips it and
+starts the next milestone's first step. M13 opens with a feasibility check and closes there if nothing can be read
+without inventing data.
 
 ## Rules every step follows
 
