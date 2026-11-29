@@ -3,7 +3,8 @@
 The offline tests prove that the code agrees with our assumptions about the client; these checklists prove that the
 client agrees with the code. Each milestone ends with one, `M<N>.md`, written in its last step and run by the owner in
 WoW Forever ([SPEC-08 §4](../specs/SPEC-08-quality-probe-release.md#4-prove-nel-client)); `release.md` is the full check
-before `v1.0.0`. Results are reported with the *In-game test report* issue form.
+before `v1.0.0`: it gathers the package, the saved data, the probe, every checklist and the Definition of Done, and
+ends with the go / no-go for `v1.0.0`. Results are reported with the *In-game test report* issue form.
 
 | Checklist | Milestone | State |
 |---|---|---|
@@ -14,3 +15,5 @@ before `v1.0.0`. Results are reported with the *In-game test report* issue form.
 | [M5.md](M5.md) | M5 Threat Timeline and Replay | written, **not run yet** (after or with M4; the switches are on from `v0.5.0`) |
 | [M6.md](M6.md) | M6 Threat Analytics and export | written, **not run yet** (after or with M5; the switches are on from `v0.6.0`) |
 | [M7.md](M7.md) | M7 Multi-target and Dungeon Focus | written, **not run yet** (with checks P5 and P6 of the probe; the switch is on from `v0.7.0`) |
+| [M8.md](M8.md) | M8 Profiles, heatmap, accessibility, window comfort, translations | written, **not run yet** (with checks P9–P11 of the probe; the switches are on from `v0.8.0`) |
+| [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (answers [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)) |

@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M8.8: **in-game checklists**, for the owner to run; none has been run. `docs/checklists/M8.md` checks the profiles,
+  the heat and the raid frame marks with the game's taint log, the palettes and marks, the window comfort, a partial
+  language, the update from `v0.7.0` and the cost. `docs/checklists/release.md` is the full check before `v1.0.0`: the
+  package, new and old saved data, the probe, every checklist M1–M8, the twelve items of the Definition of Done one by
+  one, and the go / no-go. What blocks `v1.0.0` is proposed in SPEC-09 Q38. Nothing changes in the addon.
 - M8.7: **documentation of limits**. New wiki page *Limits and Compatibility* (English and Italian, linked from *Home*
   and the sidebar): the client, what the addon can and cannot read, what depends on the probe checks P1–P12, what is
   tested offline and not verified in the game, other addons, performance. The READMEs gain a *Limits* section. The

@@ -17,8 +17,8 @@ Italian; [SPEC-09 Q6](specs/SPEC-09-risks-open-questions.md); the first CurseFor
   (M8.R), and the self-sizing window and new translations are first released there. Do not publish this text with an
   older file.
 - [ ] Run the [probe](spike/README.md), P1 to P12.
-- [ ] Run the in-game checklists ([M1](checklists/M1.md) to [M7](checklists/M7.md), then M8 and the full release
-  check, written in M8.8).
+- [ ] Run the in-game checklists ([M1](checklists/M1.md) to [M7](checklists/M7.md), then [M8](checklists/M8.md) and the
+  [full release check](checklists/release.md).
 - [ ] Rewrite *What is verified*, the notice at the top of the description and the feature list with what the probe and
   the checklists showed. Remove every feature that did not work; if the game blames the raid frame marks, remove them.
 - [ ] For `v1.0.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): change the version in *What is in version 0.8.0*;

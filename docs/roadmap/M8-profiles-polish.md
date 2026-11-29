@@ -272,9 +272,13 @@ every key M8.3 and M8.4 need, even with the switches off.
   notes, a table linking every *Real client* line of M8.2–M8.7, M8.4b included, to a section); `docs/checklists/release.md` (the full check of SPEC-08 §10, the twelve items of the
   Definition of Done one by one, the go / no-go for `v1.0.0` that answers Q31); the checklists index; README status.
 - Done when:
-  - [ ] `M8.md` covers every *Real client* line of M8.2–M8.7 (M8.4b included); `release.md` covers every item of SPEC-08 §5.1 and every
+  - [x] `M8.md` covers every *Real client* line of M8.2–M8.7 (M8.4b included); `release.md` covers every item of SPEC-08 §5.1 and every
     checklist M1–M8 and the probe, and ends with the go / no-go.
 - Real client: both checklists are for the owner to run.
+- *Done (2026-11-29): [M8.md](../checklists/M8.md) (13 sections, the table of the *Real client* lines) and
+  [release.md](../checklists/release.md) (package, data, probe, M1–M8, the twelve items, performance, errors, taint,
+  languages, pages, go / no-go for Q31); checklists index, README status, SPEC-08 §10 note, SPEC-09 Q38 (blockers).
+  Neither checklist has been run.*
 
 ### M8.R — Release preparation `v0.8.0`, then `v1.0.0`
 - Branch: `chore/release-v0.8.0`, then `chore/release-v1.0.0`

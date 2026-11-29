@@ -31,9 +31,9 @@ ciò che è **noto** da ciò che è **stimato**.
 > con più nemici, il [Dungeon Focus](docs/wiki/Dungeon-Focus-it.md) elenca quelli a rischio, con avvisi facoltativi su
 > di loro; quanto può mostrare dipende da ciò che il client lascia leggere a un addon. L'addon è controllato solo da test offline: la sonda M0 e le verifiche in gioco della
 > [M1](docs/checklists/M1.md), della [M2](docs/checklists/M2.md), della [M3](docs/checklists/M3.md), della
-> [M4](docs/checklists/M4.md), della [M5](docs/checklists/M5.md), della [M6](docs/checklists/M6.md) e della
-> [M7](docs/checklists/M7.md) (tutte in inglese)
-> sono ancora aperte. La
+> [M4](docs/checklists/M4.md), della [M5](docs/checklists/M5.md), della [M6](docs/checklists/M6.md), della
+> [M7](docs/checklists/M7.md) e della [M8](docs/checklists/M8.md) sono ancora aperte, come il
+> [controllo completo di rilascio](docs/checklists/release.md) che decide la `v1.0.0` (tutte in inglese). La
 > [sonda](docs/spike/README.md) (uno strumento di sviluppo, mai distribuito) verifica nel client vero quali dati di
 > threat WoW Forever dà a un addon, perché in alcune situazioni il client può nascondere i valori agli addon: il client e
 > le funzioni della threat, compreso se i loro valori sono segreti (P1–P4), quali unità e mob rispondono, gli eventi
@@ -78,8 +78,9 @@ e puoi cancellarle ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
 
 ## Limiti
 
-> **Nulla è stato verificato in gioco.** La sonda M0 non è stata eseguita e nessuna checklist in gioco (M1–M8) è stata
-> fatta. Solo WoW Forever (`## Interface: 16001`); nessun'altra versione è dichiarata.
+> **Nulla è stato verificato in gioco.** La sonda M0 non è stata eseguita, e nemmeno una checklist in gioco (M1–M8) o
+> il [controllo completo di rilascio](docs/checklists/release.md). Solo WoW Forever
+> (`## Interface: 16001`); nessun'altra versione è dichiarata.
 
 - L'addon mostra solo ciò che il gioco lascia leggere a un addon: percentuali, *solo stato*, o *Sconosciuto* con il
   motivo.

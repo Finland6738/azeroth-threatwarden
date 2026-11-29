@@ -645,3 +645,8 @@ Fissato in **M8.1**. Due file, scritti da M8.8 e eseguiti dal proprietario:
   prestazioni (P10) in party e raid; nessun errore Lua (gli errori del gioco visibili, l'anello di `/atw debug`);
   il taint; le due lingue; la pagina CurseForge e *Limits and Compatibility* rilette contro ciò che le checklist hanno
   mostrato; l'esito: **go** o **no-go** per la `v1.0.0`, che risponde a Q31.
+- *M8.8* (2026-11-29): scritti [M8.md](../checklists/M8.md) e [release.md](../checklists/release.md), **non eseguiti**.
+  `release.md` si esegue sullo zip della `v0.8.x` (o su quello della prova a vuoto della preparazione `v1.0.0`, perché
+  lo zip della `v1.0.0` non esiste prima del tag). L'esito ha quattro risposte (go, go senza verifica, anteprima,
+  no-go) e un elenco di blocchi che valgono anche per chi accetta di rilasciare senza tutte le prove
+  ([Q38](SPEC-09-risks-open-questions.md)).

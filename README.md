@@ -31,8 +31,9 @@ which mob, warns you before you pull aggro, records your fights and explains wha
 > how much it can show depends on what the client lets an addon read. The addon is
 > checked by offline tests only: the M0 probe and the in-game checks of [M1](docs/checklists/M1.md),
 > [M2](docs/checklists/M2.md), [M3](docs/checklists/M3.md), [M4](docs/checklists/M4.md),
-> [M5](docs/checklists/M5.md), [M6](docs/checklists/M6.md) and [M7](docs/checklists/M7.md) are still
-> open. The
+> [M5](docs/checklists/M5.md), [M6](docs/checklists/M6.md), [M7](docs/checklists/M7.md) and
+> [M8](docs/checklists/M8.md) are still open, as is the [full release check](docs/checklists/release.md) that decides
+> `v1.0.0`. The
 > [probe](docs/spike/README.md) (a development tool, never distributed) checks in the real
 > client which threat data WoW Forever gives an addon, because the client may hide threat values from addons in some
 > situations: the client and the threat functions, including whether their values are secret (P1–P4), which units and
@@ -78,8 +79,9 @@ you can delete them ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
 
 ## Limits
 
-> **Nothing has been verified in the game.** The M0 probe has not been run and no in-game checklist (M1–M8) has been
-> run. Only WoW Forever (`## Interface: 16001`); no other version is claimed.
+> **Nothing has been verified in the game.** Neither the M0 probe, nor any in-game checklist (M1–M8), nor the
+> [full release check](docs/checklists/release.md) has been run. Only WoW Forever
+> (`## Interface: 16001`); no other version is claimed.
 
 - The addon shows only what the game lets an addon read: percentages, *state only*, or *Unknown* with the reason.
 - The monitor follows one enemy; how many other mobs the Dungeon Focus can show depends on the client.
