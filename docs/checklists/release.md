@@ -4,11 +4,14 @@ The last check before `v1.0.0` ([ADR 0014](../adr/0014-one-version-per-milestone
 [SPEC-08 §10](../specs/SPEC-08-quality-probe-release.md#10-checklist-m8-e-checklist-di-rilascio-completa-m88),
 Italian). The owner runs it in WoW Forever. It gathers everything: the package, the saved data, the
 [probe](../spike/README.md), the checklists [M1](M1.md) to [M8](M8.md), the twelve items of the Definition of Done, and
-it ends with the [go / no-go](#11-go--no-go-for-v100), which answers
-[SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md).
+it ends with the [go / no-go](#11-go--no-go-for-v100) of the final `v1.0.0`. The owner answered
+[SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md) on 2026-11-29 with a release candidate,
+[`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1); the final waits for this check.
 
-> **State: not run.** Nobody has run the addon, the probe or any checklist on WoW Forever. Nothing is verified in the
-> game, and `v1.0.0` is not tagged until the owner answers Q31.
+> **State: not run.** Nobody has run the addon, the probe or any checklist on WoW Forever. **Nothing is verified in the
+> game**: no item of section 5 that needs the client, none of the probe questions P1–P12, not the default thresholds
+> (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames), not
+> the taint of the raid frame marks. `v1.0.0-rc.1` is out as a pre-release; `v1.0.0` is **not tagged**.
 
 It takes several sessions. A good order: sections 1 and 2, then the probe (3) together with the checklists (4), noting
 sections 6 to 9 as you go, then 5, 10 and 11. Report problems with the
@@ -20,9 +23,9 @@ means not run.
 
 - WoW Forever with at least two characters; a party with a tank and a healer or damage dealer, a group from the finder,
   a dungeon with a boss, and a raid (ideally 40 players).
-- The **version under test**: the zip of the `v0.8.0` [GitHub Release](https://github.com/Finland6738/azeroth-threatwarden/releases),
-  or of the latest `v0.8.x` fix. (The zip of the *Release* workflow's dry run of the `v1.0.0` preparation holds the same
-  addon, if you prefer it; say which you used.) All three M8 switches are on in it: do **not** edit `Features.lua`.
+- The **version under test**: the zip of the [`v1.0.0-rc.1` pre-release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1), or of a later release
+  candidate or fix. It holds the same addon as `v0.8.0`. All three M8 switches are on in it: do **not** edit
+  `Features.lua`.
 - A **backup** of your saved data, with the game closed, as in the
   [M8 checklist](M8.md#back-up-your-saved-data-first), and a copy made by an **older version** (for section 2).
 - Lua errors visible: `/console scriptErrors 1`, or BugSack. For section 8, the game's taint log.
@@ -193,12 +196,12 @@ Any of these, still open, means **no-go**, also if you accept to release without
 
 ### Outcome
 
-| Outcome | When | Answer to Q31 |
+| Outcome | When | What follows |
 |---|---|---|
-| **Go** | no blocker; the probe run and M0.7 done; M1–M8 run with no open fail; the twelve items of section 5 closed | **(a)** tag `v1.0.0` after the check |
-| **Go, not verified** | your choice: no blocker in what you ran, but something was not run or an item is open | **(b)** tag `v1.0.0` now; the notes, README, *Limits and Compatibility* and the CurseForge draft list what is *not verified in the game* |
-| **Release candidate** | you want others to try it first | **(c)** a pre-release `v1.0.0-rc.1` |
-| **No-go** | a blocker, or you are not satisfied | no `v1.0.0`: fixes go out as `v0.8.x`, then this check again for what they touch |
+| **Go** | no blocker; the probe run and M0.7 done; M1–M8 run with no open fail; the twelve items of section 5 closed | tag `v1.0.0` |
+| **Go, not verified** | your explicit choice: no blocker in what you ran, but something was not run or an item is open | tag `v1.0.0`; the notes, README, *Limits and Compatibility* and the CurseForge draft list what is *not verified in the game* |
+| **Release candidate** | you want others to try a change first | another pre-release `v1.0.0-rc.N` |
+| **No-go** | a blocker, or you are not satisfied | no `v1.0.0`: fixes go out first, then this check again for what they touch |
 
 | | |
 |---|---|
@@ -209,7 +212,7 @@ Any of these, still open, means **no-go**, also if you accept to release without
 | What is still not verified | everything, as of today |
 | Date | |
 
-**What to do with the answer.** Write it in the open `v1.0.0` pull request (or tell the session that coordinates the
-work), with this table. Do not merge that pull request from the GitHub website: a development session updates the
-documents with your results, fast-forwards `main`, creates the tag and the GitHub Release
+**What to do with the answer.** Tell the session that coordinates the work (or write it in an
+[issue](https://github.com/Finland6738/azeroth-threatwarden/issues)), with this table. A development session then
+prepares `v1.0.0` with your results in a new pull request, ships it, and creates the tag and the GitHub Release
 ([RELEASING](../RELEASING.md)).

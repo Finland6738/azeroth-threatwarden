@@ -7,10 +7,11 @@ della threat, di coaching e di analisi dei combattimenti per **World of Warcraft
 quale mob, ti avvisa prima che tu prenda l'aggro, registra i combattimenti e spiega cosa è successo, distinguendo sempre
 ciò che è **noto** da ciò che è **stimato**.
 
-> **Stato: sviluppo iniziale. La [`v0.8.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.8.0) è
-> l'ottava versione di prova: aggiunge i profili di ruolo, la heatmap con segni facoltativi sui riquadri del raid
-> (spenti di partenza), le opzioni di accessibilità, la finestra del Monitor che si adatta con le scorciatoie ai report
-> e le traduzioni in un solo file, non verificati in gioco.**
+> **Stato: la [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) è una release candidate
+> (pre-release) della `v1.0.0`, con le stesse funzioni della `v0.8.0`. È controllata solo da test offline e non è
+> verificata in gioco**
+> ([che cosa non è verificato](docs/wiki/Limits-and-Compatibility-it.md#non-verificato-nella-v100-rc1)). La `v1.0.0`
+> finale arriva dopo le verifiche in gioco.
 > Si scarica da [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases)
 > ([come installarla](docs/wiki/Installation-it.md)). La scheda Monitor mostra chi minaccia il nemico che selezioni, il
 > tank, la percentuale, il margine, la tendenza e uno stato, oppure *solo stato* / *sconosciuto* con il motivo quando il
@@ -34,8 +35,8 @@ ciò che è **noto** da ciò che è **stimato**.
 > di loro; quanto può mostrare dipende da ciò che il client lascia leggere a un addon. L'addon è controllato solo da test offline: la sonda M0 e le verifiche in gioco della
 > [M1](docs/checklists/M1.md), della [M2](docs/checklists/M2.md), della [M3](docs/checklists/M3.md), della
 > [M4](docs/checklists/M4.md), della [M5](docs/checklists/M5.md), della [M6](docs/checklists/M6.md), della
-> [M7](docs/checklists/M7.md) e della [M8](docs/checklists/M8.md) sono ancora aperte, come il
-> [controllo completo di rilascio](docs/checklists/release.md) che decide la `v1.0.0` (tutte in inglese). La
+> [M7](docs/checklists/M7.md) e della [M8](docs/checklists/M8.md) sono ancora aperte,
+> come il [controllo completo di rilascio](docs/checklists/release.md) (tutte in inglese). La
 > [sonda](docs/spike/README.md) (uno strumento di sviluppo, mai distribuito) verifica nel client vero quali dati di
 > threat WoW Forever dà a un addon, perché in alcune situazioni il client può nascondere i valori agli addon: il client e
 > le funzioni della threat, compreso se i loro valori sono segreti (P1–P4), quali unità e mob rispondono, gli eventi
@@ -88,6 +89,8 @@ e puoi cancellarle ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
   motivo.
 - Il monitor segue un solo nemico; quanti altri il Dungeon Focus può mostrare dipende dal client.
 - Sulle prestazioni ci sono solo stime offline. L'uso con altri addon non è stato provato.
+- Non verificati in gioco: le domande P1–P12 della sonda, le soglie predefinite (82 % e 91 %), il costo delle letture e
+  ciò che il client simulato suppone (calcolo della threat, valori segreti, riquadri del raid).
 - I segni della heatmap sui riquadri del raid sono spenti di partenza e non sono stati provati con i riquadri protetti
   del gioco; spegnili se il gioco segnala un'azione bloccata.
 

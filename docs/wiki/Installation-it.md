@@ -2,14 +2,15 @@
 
 *English: [[Installation|Installation]]*
 
-> **La `v0.8.0` è l'ottava versione di prova: aggiunge i [[profili per ruolo|Settings-it]], la heatmap e le opzioni di
-> accessibilità, la finestra del Monitor che si adatta da sola e le [[traduzioni|Translating-it]] in un solo file.** Non è
-> ancora stata verificata nel client vero.
+> **La `v1.0.0-rc.1` è una release candidate (pre-release) della `v1.0.0`, con le funzioni della `v0.8.0`.** Non è
+> verificata nel client vero ([[che cosa non è verificato|Limits-and-Compatibility-it]]).
 
 ## Da una versione pubblicata
 
 1. Scarica lo zip dell'ultima versione (`AzerothThreatwarden-….zip`, non gli archivi *Source code*) da
-   [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases).
+   [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases). Una release candidate non è segnata
+   come *Latest*: prendi il suo zip dalla
+   [pre-release `v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1).
 2. Estrai la cartella `AzerothThreatwarden` in `<WoW folder>/_forever_/Interface/AddOns/`.
 3. Avvia il gioco; nella schermata del personaggio apri *AddOns* e controlla che Azeroth Threatwarden sia attivo.
 4. In gioco scrivi `/atw`. Al primo accesso la finestra si apre da sola.

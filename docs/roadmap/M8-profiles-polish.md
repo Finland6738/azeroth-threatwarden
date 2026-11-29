@@ -8,8 +8,8 @@ page with the documentation of limits, and the full release check
 **Exit criterion:** the full release checklist passes; released as `v0.8.0` and then, with nothing left in the plan,
 `v1.0.0`.
 
-*State (2026-11-29): M8 is complete in code (steps M8.1–M8.8, offline tests in CI) and released as `v0.8.0` (M8.R).
-The exit criterion needs the game and is **open** until the owner runs the
+*State (2026-11-29): M8 is complete in code (steps M8.1–M8.8, offline tests in CI) and released as `v0.8.0` (M8.R),
+then as the release candidate `v1.0.0-rc.1`. The exit criterion needs the game and is **open** until the owner runs the
 [full release check](../checklists/release.md).*
 
 > **Before the probe** (owner's decision D7, as M2–M7). M8 is specified and built offline for every outcome of the
@@ -19,7 +19,8 @@ The exit criterion needs the game and is **open** until the owner runs the
 > **`v1.0.0`** needs the full release check and the Definition of Done, eight items of which need the real client
 > ([SPEC-08 §5.1](../specs/SPEC-08-quality-probe-release.md#51-come-si-chiude-ogni-voce-m81)); while the probe and the
 > checklists have not been run, M8.R tags `v0.8.0`, prepares `v1.0.0` and **stops before its tag**, waiting for the
-> owner's answer to [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md) (D29).
+> owner's answer to [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md) (D29). *Answered on 2026-11-29: a release
+> candidate, `v1.0.0-rc.1`; the final `v1.0.0` waits for the probe and the checklists.*
 
 | Step | Model | Effort |
 |---|---|---|
@@ -300,9 +301,8 @@ every key M8.3 and M8.4 need, even with the switches off.
 - Done when:
   - [x] `v0.8.0`: the three switches are on; changelog promoted, status updated; the checks are green (quick and long);
     the dry run is green, and the tag `v0.8.0` and its GitHub Release exist.
-  - [ ] `v1.0.0`: the preparation is in its branch and an open pull request with the question (not fast-forwarded to
-    `main`, so that `main` never says `1.0.0` without the tag), the dry run is green; the merge, the tag `v1.0.0` and
-    its GitHub Release happen **only after the owner's answer to Q31**.
+  - [ ] `v1.0.0`: after the probe and the checklists, with no blocker of Q38 open: a new preparation with their
+    results, the dry run, the tag `v1.0.0` (asked to the owner) and its GitHub Release.
 - *Done, `v0.8.0` (2026-11-29): `profiles`, `heatmap` and `accessibility` switched on, changelog promoted, status, wiki,
   the M8 checklist and the CurseForge draft updated (commit `16b8753`, pull request 80; tests of the addon without the
   M8 parts now set those switches off; 1939 tests, 2010 with `--long`, locally and in the *Long tests* workflow). The
@@ -311,3 +311,10 @@ every key M8.3 and M8.4 need, even with the switches off.
   as notes and `AzerothThreatwarden-v0.8.0-forever.zip` (200 entries, all in `AzerothThreatwarden/`;
   `## Version: v0.8.0`). CurseForge skipped (no project ID and no `CF_API_KEY`, SPEC-09 Q6). The zip has not been
   installed or run in the game; the M0 probe, the M1–M8 checklists and the full release check are still open.*
+- *Release candidate `v1.0.0-rc.1` (2026-11-29): the owner answered
+  [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md) with option (c). The `v1.0.0` preparation (branch
+  `chore/release-v1.0.0`, pull request 82, never merged) was adapted in `chore/release-v1.0.0-rc.1` and superseded:
+  changelog `1.0.0-rc.1`, status, wiki, CurseForge draft and `release.md` saying what is not verified in the game; no
+  code changes. Released as a [GitHub pre-release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) from the annotated tag on
+  this preparation's commit (CurseForge skipped for `-rc`). The `v1.0.0` box stays unticked: it waits for the probe and
+  the checklists, with the blockers of Q38.*

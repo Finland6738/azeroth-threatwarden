@@ -533,6 +533,11 @@ note della versione, nel README, nella pagina *Limits and Compatibility* e nella
 82/91 tarate a occhio dal proprietario ma non misurate con il client (P4); i costi (P10); le ipotesi del client finto
 (il calcolo della threat, i valori segreti, i riquadri del raid); il taint della sovrapposizione (SPEC-07 §3.3).
 
+- *M8.R* (2026-11-29): la `v0.8.0` è uscita. Il proprietario ha risposto a Q31 con (c): è uscita la
+  **`v1.0.0-rc.1`** (pre-release, stesso codice della `v0.8.0`), preparata in `chore/release-v1.0.0-rc.1` a partire da
+  `chore/release-v1.0.0` (pull request 82, chiusa senza merge perché superata). La `v1.0.0` finale aspetta il probe e le
+  checklist, con i blocchi di Q38, e avrà una preparazione nuova.
+
 ## 7. Traduzioni e controlli delle lingue (M8.5)
 
 Fissato in **M8.1**; vale [ADR 0009](../adr/0009-interface-and-documentation-languages.md) (inglese predefinito,
@@ -649,4 +654,5 @@ Fissato in **M8.1**. Due file, scritti da M8.8 e eseguiti dal proprietario:
   `release.md` si esegue sullo zip della `v0.8.x` (o su quello della prova a vuoto della preparazione `v1.0.0`, perché
   lo zip della `v1.0.0` non esiste prima del tag). L'esito ha quattro risposte (go, go senza verifica, anteprima,
   no-go) e un elenco di blocchi che valgono anche per chi accetta di rilasciare senza tutte le prove
-  ([Q38](SPEC-09-risks-open-questions.md)).
+  ([Q38](SPEC-09-risks-open-questions.md)). Dalla `v1.0.0-rc.1` (§6.2) si esegue sullo zip della pre-release, o di
+  una successiva, e decide la `v1.0.0` finale.
