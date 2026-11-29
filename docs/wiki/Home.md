@@ -14,6 +14,9 @@ coach and combat analysis addon for World of Warcraft: Forever.
 > credits, its commands and its minimap button. It is checked by offline tests only: the check of which threat data the
 > game gives an addon and the in-game checks are still open. This manual grows with each version.
 
+What it cannot do, what depends on the game and what is not verified yet:
+[[Limits and Compatibility|Limits-and-Compatibility]].
+
 ## What it will do
 
 - **Threat Monitor**: every group member's threat on your target, the tank, how close each one is to pulling aggro,
@@ -42,5 +45,6 @@ coach and combat analysis addon for World of Warcraft: Forever.
 | Change its look, language or window | [[Settings|Settings]] |
 | Know who made it | [[About and credits|About]] |
 | See what I can type, and what the window does | [[Commands|Commands]] |
+| Know the limits and what is verified | [[Limits and Compatibility|Limits-and-Compatibility]] |
 | Know what the addon keeps and where | [[Privacy and Data|Privacy-and-Data]] |
 | Report a problem or suggest something | [[Reporting Bugs and Feedback|Reporting-Bugs-and-Feedback]] |

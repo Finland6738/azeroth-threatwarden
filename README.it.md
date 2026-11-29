@@ -76,6 +76,36 @@ non dà un valore, mostra *Unknown* invece di indovinare ([ADR 0003](docs/adr/00
 **Privato per scelta.** Niente rete, niente messaggi tra addon, nulla in chat; le registrazioni restano sul tuo computer
 e puoi cancellarle ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
 
+## Limiti
+
+> **Nulla è stato verificato in gioco.** La sonda M0 non è stata eseguita e nessuna checklist in gioco (M1–M8) è stata
+> fatta. Solo WoW Forever (`## Interface: 16001`); nessun'altra versione è dichiarata.
+
+- L'addon mostra solo ciò che il gioco lascia leggere a un addon: percentuali, *solo stato*, o *Sconosciuto* con il
+  motivo.
+- Il monitor segue un solo nemico; quanti altri il Dungeon Focus può mostrare dipende dal client.
+- Sulle prestazioni ci sono solo stime offline. L'uso con altri addon non è stato provato.
+- In arrivo con la `v0.8.0` (oggi spenti o non rilasciati): profili di ruolo, heatmap con segni facoltativi sui
+  riquadri del raid (spenti di partenza, mai provati con i riquadri protetti del gioco), accessibilità, la finestra che
+  si adatta con le scorciatoie ai report, e le traduzioni in un solo file.
+
+| Voce | Test offline | Gioco vero |
+|---|---|---|
+| Client di destinazione identificato e documentato | solo dall'elenco delle API | non verificato |
+| Sonda delle API completata | strumento scritto | non eseguita |
+| API usate, verificate sul client | controllate sull'elenco | non verificate |
+| Threat Monitor in condizioni reali | provato | non verificato |
+| Dati sconosciuti e insufficienti gestiti | provato | non verificato |
+| Avvisi configurabili e non invadenti | provato | non verificato |
+| Nessun errore Lua | provato | non verificato |
+| Prestazioni in gruppo e raid | stime | non misurate |
+| Dati salvati con versione e migrazione | provato | non verificato |
+| Impostazioni che sopravvivono a reload e uscita | simulato | non verificato |
+| Limiti e compatibilità documentati | [pagina del manuale](docs/wiki/Limits-and-Compatibility-it.md) | da rileggere dopo le prove |
+| Pagina CurseForge senza promesse non verificate | [bozza](docs/curseforge.md) (in inglese) | non pubblicata |
+
+Dettagli: [Limiti e compatibilità](docs/wiki/Limits-and-Compatibility-it.md).
+
 ## Come è fatto
 
 - Target: WoW Forever, `## Interface: 16001`; Lua 5.1 con Ace3 incorporato.

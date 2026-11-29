@@ -255,10 +255,13 @@ every key M8.3 and M8.4 need, even with the switches off.
   owner); the wiki page *Limits and Compatibility* (both languages, in the sidebar); the limits in `README.md` and
   `README.it.md`; the *Home* page links it.
 - Done when:
-  - [ ] The page, the README and the wiki say what is verified offline and what is not verified in the game, line by
+  - [x] The page, the README and the wiki say what is verified offline and what is not verified in the game, line by
     line as SPEC-08 §5.1, and promise nothing that a checklist has not shown; the wiki page exists in both languages.
 - Tests: `check_docs.py` (wiki twins and links).
 - Real client: none; the owner reviews the page against the probe and the checklists before publishing it.
+- *Done (2026-11-29): `docs/curseforge.md` rewritten for `v0.8.0`/`v1.0.0` (not published); wiki *Limits and
+  Compatibility* in both languages, linked from *Home* and the sidebar; *Limits* in both READMEs with the twelve items
+  of SPEC-08 §5.1; none is verified in the game.*
 
 ### M8.8 — In-game checklist M8 and the full release checklist
 - Branch: `step/m8-8-release-checklist`

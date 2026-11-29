@@ -15,6 +15,9 @@ della threat, di coaching e di analisi dei combattimenti per World of Warcraft: 
 > i crediti, i comandi e il pulsante della minimappa. È controllata solo da test offline: la verifica di quali dati di
 > threat il gioco dà a un addon e le verifiche in gioco sono ancora aperte. Questo manuale cresce a ogni versione.
 
+Che cosa non può fare, che cosa dipende dal gioco e che cosa non è ancora verificato:
+[[Limiti e compatibilità|Limits-and-Compatibility-it]].
+
 ## Cosa farà
 
 - **Threat Monitor**: la threat di ogni membro del gruppo sul tuo target, il tank, quanto manca a ciascuno per prendere
@@ -43,5 +46,6 @@ della threat, di coaching e di analisi dei combattimenti per World of Warcraft: 
 | Cambiarne aspetto, lingua o finestra | [[Impostazioni|Settings-it]] |
 | Sapere chi l'ha fatto | [[Informazioni e crediti|About-it]] |
 | Sapere cosa posso scrivere e cosa fa la finestra | [[Comandi|Commands-it]] |
+| Conoscere i limiti e cosa è verificato | [[Limiti e compatibilità|Limits-and-Compatibility-it]] |
 | Sapere cosa conserva l'addon e dove | [[Privacy e dati|Privacy-and-Data-it]] |
 | Segnalare un problema o proporre un'idea | [[Segnalare bug e dare feedback|Reporting-Bugs-and-Feedback-it]] |

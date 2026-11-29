@@ -1,0 +1,113 @@
+# Limits and Compatibility
+
+*Italiano: [[Limiti e compatibilità|Limits-and-Compatibility-it]]*
+
+> **Nothing in this manual has been verified in the game.** The addon is checked by offline tests with a simulated
+> client. The probe that asks the game which data it gives an addon has **not been run**, and no in-game checklist
+> (M1 to M8) has been run. Parts marked *from `v0.8.0`* are built and switched off until that version.
+
+## Which game
+
+- **World of Warcraft: Forever only**, interface `16001`. No support is claimed for any other version of the game.
+- What the addon knows about the game comes from a list of its API (build `1.60.1`, 70170), not from trying it there.
+  Another build may differ.
+- On a client that does not look like WoW Forever the window, the settings and `/atw debug` still open, the monitor
+  stays off and the title bar says *Unsupported client*.
+
+## What the addon reads, and what it cannot
+
+The addon reads what the game offers to addons: the threat of your group on a mob (the unit threat functions), the
+units, names, classes and roles needed to show it, and the start and end of combat. It does not read the combat log,
+and it never reads or works around a value the game marks as secret.
+
+| The game gives | You see |
+|---|---|
+| numbers | percentages, margin, trend, states |
+| only the state | **state only**: who holds the mob and each state, no bars, margin or trend |
+| nothing readable, or old data | **Unknown**, with the reason. Never a 0 standing for "unknown" |
+
+- The monitor follows **one enemy**: your target, a friend's target, or the mob you pick in the
+  [[Dungeon Focus|Dungeon-Focus]]. The other mobs are only shown, never recorded, and only as far as the game lets an
+  addon read them: it may be your focus and the bosses only, or your target only. Mobs nobody targets need the enemy
+  nameplates.
+- Values are *detected*, *calculated*, *estimated* or *predicted*, and say which. Predictions say *may*.
+- The thresholds (Warning 82 %, Danger 91 %), the cooldown and the reading rate are provisional.
+- Reports, replay and analytics hold only what the monitor read at the recording rate; gaps stay gaps. They say what
+  happened and when, never why.
+- Recordings are limited (25 recordings or about 2 MB by default); the oldest are removed first.
+
+## What depends on the game
+
+A small test addon (the *probe*, never distributed) will ask the real client these questions. Until it is run, every
+answer is open.
+
+| Check | The question | If the answer is bad |
+|---|---|---|
+| P1 | Which client and interface is it? | diagnostic mode only |
+| P2 | Do the threat functions answer on your target? | *Unknown*, with the reason |
+| P3 | Are the values secret, and where (dungeon, raid, combat)? | *state only* or *Unknown* there. If the state is secret too in groups, there is little the addon can do, and its scope has to be decided again |
+| P4 | Does threat follow the usual rules for taking aggro? | thresholds and predictions have to be revised |
+| P5 | Which units and mobs can be asked? | a smaller Dungeon Focus, or only your target |
+| P6 | Do the threat events arrive? | the monitor relies on its timed reads |
+| P7, P8 | Can fight events or the game's damage meter be read? | reports hold only what the monitor sees |
+| P9 | Are unit identities and group roles readable? | fewer mobs can be followed; the role profile does not change by itself |
+| P10 | What does reading cost in a raid? | a lower reading rate or fewer units |
+| P11 | Does the game block or restrict anything, also when the addon reads the raid frames? | parts are switched off where it happens; the raid frame marks are removed |
+| P12 | What survives a `/reload` or a logout in combat? | the fight in progress may be incomplete or lost |
+
+## What is verified
+
+*Offline* means automated tests with a simulated client: they show that the code does what we intend, not that the
+game behaves as we assumed.
+
+| Item | Offline | In the real game |
+|---|---|---|
+| Target client identified and documented | from the API list only | **not verified** (P1) |
+| API probe completed | the tool is written | **not run** |
+| The game functions used, checked on the client | checked against the API list | **not verified** |
+| Threat Monitor working in real conditions | tested | **not verified** |
+| Unknown and insufficient data handled | tested | **not verified** |
+| Alerts configurable and unobtrusive | tested | **not verified** |
+| No Lua errors | tests run without errors | **not verified** |
+| Performance in party and raid | estimates only | **not measured** |
+| Saved data versioned and migrated | tested | **not verified** |
+| Settings survive `/reload` and logout | tested on a simulation | **not verified** |
+| Limits and compatibility documented | this page | to be reviewed after the in-game checks |
+| Project page that promises nothing unverified | draft written | not published |
+
+This holds for every part: monitor, alerts, coach, recording, report, timeline, replay, analytics, export, Dungeon
+Focus and settings, and, from `v0.8.0`, role profiles, heatmap, accessibility, the self-sizing window with its report
+shortcuts, and new translations.
+
+## Limits of single parts
+
+- **Role profiles** (from `v0.8.0`) follow the role your group assigns. Without a role, or when the game hides it, the
+  profile stays as it is. They never change in combat.
+- **Raid frame marks** (from `v0.8.0`, off by default) draw on top of the game's own party and raid frames after reading
+  their position. They should not make the game block an action, but this has **not been tried in the game**: turn them
+  off if it ever does ([Threat Monitor](Threat-Monitor#the-heatmap)). They hide until the fight ends if the group
+  changes during it, and other addons' frames get none.
+- **Colour-blind palettes** (from `v0.8.0`) were checked with a computer simulation, not by colour-blind players. A state
+  is always an icon and a word.
+- **Languages**: English and Italian. A new language is one file ([[Translating|Translating]], from `v0.8.0`);
+  alphabets other than Latin have not been tried.
+- **Window and shortcuts** (from `v0.8.0`): the self-sizing Monitor window, the menu on the minimap button, *Last fight*
+  and the notice after a fight have not been seen in the game.
+
+## Performance
+
+Only offline estimates exist: no frame rate, time or memory figure comes from the game. In a 40-player raid at the
+default 5 reads a second the cost may be higher than we aim for; lower *Reads per second* or *Units per read* in
+[Settings](Settings#monitor) if the game feels slower. A very long recording appears after a moment, because the addon
+builds it over several frames.
+
+## Other addons
+
+Azeroth Threatwarden is independent: it needs no other addon and shares no data with any. It copies nothing from other
+threat meters. Running it together with other addons has not been tried. The raid frame marks only look for the game's
+own frames. The game's own threat warning, if on, may warn you a second time.
+
+## Privacy and data
+
+Nothing leaves your computer: [[Privacy and Data|Privacy-and-Data]]. Found a difference between this page and the game?
+[[Tell us|Reporting-Bugs-and-Feedback]].

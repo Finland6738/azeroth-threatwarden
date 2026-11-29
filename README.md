@@ -76,6 +76,35 @@ addon shows which; when the game does not give a value, it says *Unknown* instea
 **Private by design.** No network, no addon messages, nothing posted in chat; your recordings stay on your computer and
 you can delete them ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
 
+## Limits
+
+> **Nothing has been verified in the game.** The M0 probe has not been run and no in-game checklist (M1–M8) has been
+> run. Only WoW Forever (`## Interface: 16001`); no other version is claimed.
+
+- The addon shows only what the game lets an addon read: percentages, *state only*, or *Unknown* with the reason.
+- The monitor follows one enemy; how many other mobs the Dungeon Focus can show depends on the client.
+- Performance has offline estimates only. Use with other addons has not been tried.
+- Coming in `v0.8.0` (switched off or unreleased today): role profiles, heatmap with optional raid frame marks (off by
+  default, not tried against the game's protected frames), accessibility, the self-sizing window with report shortcuts,
+  and one-file translations.
+
+| Item | Offline tests | Real game |
+|---|---|---|
+| Target client identified and documented | from the API dump only | not verified |
+| API probe completed | tool written | not run |
+| APIs used, verified on the client | checked against the dump | not verified |
+| Threat Monitor in real conditions | tested | not verified |
+| Unknown and insufficient data handled | tested | not verified |
+| Alerts configurable and unobtrusive | tested | not verified |
+| No Lua errors | tested | not verified |
+| Performance in party and raid | estimates | not measured |
+| Saved data versioned and migrated | tested | not verified |
+| Settings survive reload and logout | simulated | not verified |
+| Limits and compatibility documented | [manual page](docs/wiki/Limits-and-Compatibility.md) | to review after the checks |
+| CurseForge page promising nothing unverified | [draft](docs/curseforge.md) | not published |
+
+Details: [Limits and Compatibility](docs/wiki/Limits-and-Compatibility.md).
+
 ## How it is built
 
 - Target: WoW Forever, `## Interface: 16001` ([ADR 0002](docs/adr/0002-wow-forever-target-and-api-dump.md)); Lua 5.1

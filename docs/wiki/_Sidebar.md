@@ -15,6 +15,7 @@
 - [[Settings|Settings]]
 - [[About and credits|About]]
 - [[Translating|Translating]]
+- [[Limits and Compatibility|Limits-and-Compatibility]]
 - [[Privacy and Data|Privacy-and-Data]]
 - [[Reporting Bugs and Feedback|Reporting-Bugs-and-Feedback]]
 
@@ -33,5 +34,6 @@
 - [[Impostazioni|Settings-it]]
 - [[Informazioni e crediti|About-it]]
 - [[Tradurre|Translating-it]]
+- [[Limiti e compatibilità|Limits-and-Compatibility-it]]
 - [[Privacy e dati|Privacy-and-Data-it]]
 - [[Segnalare bug e dare feedback|Reporting-Bugs-and-Feedback-it]]

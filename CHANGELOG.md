@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M8.7: **documentation of limits**. New wiki page *Limits and Compatibility* (English and Italian, linked from *Home*
+  and the sidebar): the client, what the addon can and cannot read, what depends on the probe checks P1–P12, what is
+  tested offline and not verified in the game, other addons, performance. The READMEs gain a *Limits* section. The
+  CurseForge draft (`docs/curseforge.md`, not published) is rewritten for `v0.8.0` and `v1.0.0` with every feature,
+  what each depends on, and the owner's checks before publishing.
 - M8.6: the **Dungeon Focus rows get the heat** too (behind `heatmap`, off until `v0.8.0`): a light tint for a mob in
   Warning or Danger, by the state its row shows, with the *Colour the monitor rows* setting.
 - M8.5: **translations**. A new language is one file in `Locales/` and one line in the TOC: the *Language* card lists

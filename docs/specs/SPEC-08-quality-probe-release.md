@@ -488,8 +488,8 @@ gioco è chiusa.
 | Prestazioni accettabili in party e raid | budget offline (§8, SPEC-01 §5.1) | P10, checklist M2, M4, M7, M8 | **aperta**: solo stime offline |
 | SavedVariables versionate e gestite | schemi, migrazioni con test (DAT-20), dati danneggiati, sola lettura | checklist di rilascio: aggiornamento da un salvataggio vecchio | **offline fatta**, nel gioco aperta |
 | Configurazione che sopravvive a logout e reload | l'harness simula `/reload` e nuovo accesso | checklist M1, M4 (P12) | **offline fatta**, nel gioco aperta |
-| Documentazione con limiti e compatibilità | pagina del manuale *Limits and Compatibility* e README (M8.7, §9) | — (la scrive M8.7; il proprietario la rilegge dopo il probe) | aperta fino a M8.7 |
-| Pagina CurseForge che non promette funzioni non verificate | `docs/curseforge.md` (M8.7, §9) | il proprietario la pubblica dopo il probe e le checklist | aperta fino a M8.7; pubblicazione del proprietario |
+| Documentazione con limiti e compatibilità | pagina del manuale *Limits and Compatibility* e README (M8.7, §9) | — (la scrive M8.7; il proprietario la rilegge dopo il probe) | **scritta** (M8.7, 2026-11-29); la rilegge il proprietario dopo il probe |
+| Pagina CurseForge che non promette funzioni non verificate | `docs/curseforge.md` (M8.7, §9) | il proprietario la pubblica dopo il probe e le checklist | bozza **scritta** (M8.7), non pubblicata; pubblicazione del proprietario |
 
 ## 6. Rilascio
 
