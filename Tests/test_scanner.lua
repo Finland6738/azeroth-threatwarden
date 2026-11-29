@@ -6,7 +6,7 @@
 -- assumptions until the M0 probe (Tests/mock/70_threat.lua).
 
 -- recording off: the recorder is a scanner consumer of its own (test_recorder.lua)
-before_boot(function(M) M.features = { monitor = true, recording = false, multitarget = false } end)
+before_boot(function(M) M.features = { monitor = true, recording = false, multitarget = false, profiles = false } end)
 
 local function TS() return Mock.ns.ThreatScanner end
 local function Cap(id) return (Mock.ns.Compat.Capability(id)) end
@@ -564,7 +564,7 @@ describe("performance (ARC-06, MON-08)", function()
 end)
 
 describe("the monitor switch off", function()
-	before_boot(function(M) M.features = { monitor = false } end)
+	before_boot(function(M) M.features = { monitor = false, profiles = false } end)
 
 	it("reads nothing and registers nothing, in combat with a target", function()
 		local pull = partyPull()

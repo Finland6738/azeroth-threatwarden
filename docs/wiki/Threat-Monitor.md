@@ -77,7 +77,7 @@ changed them, the old 80 % and 95 % became 82 % and 91 % with this version, whil
 
 ## The heatmap
 
-> **Coming in `v0.8.0`**: built and tested offline, switched off in this version, not verified in game.
+> **New in `v0.8.0`**, not verified in game.
 
 ![The heatmap of the rows: a tint of each state, stronger near the next one](../specs/mockups/previews/monitor-heat-nebula.webp)
 

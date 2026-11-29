@@ -4,7 +4,8 @@
 
 > **Nothing in this manual has been verified in the game.** The addon is checked by offline tests with a simulated
 > client. The probe that asks the game which data it gives an addon has **not been run**, and no in-game checklist
-> (M1 to M8) has been run, nor the [full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md). Parts marked *from `v0.8.0`* are built and switched off until that version.
+> (M1 to M8) has been run, nor the [full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
+> Parts marked *from `v0.8.0`* arrived with that version and are not verified in the game either.
 
 ## Which game
 

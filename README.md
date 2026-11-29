@@ -7,10 +7,10 @@ threat coaching and combat analysis addon for **World of Warcraft: Forever**. It
 which mob, warns you before you pull aggro, records your fights and explains what happened, always telling what is
 **known** from what is **estimated**.
 
-> **Status: early development. [`v0.7.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.7.0) is
-> the seventh test version: it adds the Dungeon Focus and its optional alerts about other mobs to the Threat Monitor,
-> Alerts, the Threat Coach, the recording of fights, the combat report, the Threat Timeline, the Threat Replay and
-> Threat Analytics with export, not verified in game.** Download it
+> **Status: early development. [`v0.8.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.8.0) is
+> the eighth test version: it adds role profiles, a heatmap with optional raid frame marks (off by default),
+> accessibility options, a Monitor window that sizes itself with report shortcuts and one-file translations, not
+> verified in game.** Download it
 > from [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases)
 > ([how to install](docs/wiki/Installation.md)). The Monitor tab shows who threatens the mob you target, the tank, the
 > percentage, the margin, the trend and a state, or *state only* / *unknown* with the reason when the client gives no
@@ -23,10 +23,11 @@ which mob, warns you before you pull aggro, records your fights and explains wha
 > enemy and exports them as text or CSV that you copy yourself. Thresholds (Warning 82 %, Danger 91 %), cooldown and sampling
 > rate are provisional ([Threat Monitor](docs/wiki/Threat-Monitor.md)). It also has saved settings (versioned, with
 > migrations), the ecosystem look, a movable window with Settings and an Info page with the credits, the
-> [commands](docs/wiki/Commands.md) `/atw` and `/threatwarden`, a minimap button and the Addon Compartment entry. Not
-> released yet: the Monitor window grows with its rows, and the latest report and replay open without commands, from a
-> menu (right click on the minimap button) and a *Last fight* button
-> ([Interface tour](docs/wiki/Interface-Tour.md)). In a pull with
+> [commands](docs/wiki/Commands.md) `/atw` and `/threatwarden`, a minimap button and the Addon Compartment entry. The
+> Monitor window grows with its rows, and the latest report and replay open without commands, from a menu (right click on the minimap button) and a *Last fight* button
+> ([Interface tour](docs/wiki/Interface-Tour.md)). [Role profiles](docs/wiki/Settings.md#role-profiles) follow your group
+> role or your choice, the [heatmap](docs/wiki/Threat-Monitor.md#the-heatmap) tints the rows, and
+> [Accessibility](docs/wiki/Settings.md#accessibility) offers colour-blind friendly colours. In a pull with
 > several mobs, the [Dungeon Focus](docs/wiki/Dungeon-Focus.md) lists the ones at risk, with optional alerts about them;
 > how much it can show depends on what the client lets an addon read. The addon is
 > checked by offline tests only: the M0 probe and the in-game checks of [M1](docs/checklists/M1.md),
@@ -86,9 +87,8 @@ you can delete them ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
 - The addon shows only what the game lets an addon read: percentages, *state only*, or *Unknown* with the reason.
 - The monitor follows one enemy; how many other mobs the Dungeon Focus can show depends on the client.
 - Performance has offline estimates only. Use with other addons has not been tried.
-- Coming in `v0.8.0` (switched off or unreleased today): role profiles, heatmap with optional raid frame marks (off by
-  default, not tried against the game's protected frames), accessibility, the self-sizing window with report shortcuts,
-  and one-file translations.
+- The raid frame marks of the heatmap are off by default and have not been tried against the game's protected frames;
+  turn them off if the game reports a blocked action.
 
 | Item | Offline tests | Real game |
 |---|---|---|

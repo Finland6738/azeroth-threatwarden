@@ -6,7 +6,8 @@
 -- (Tests/mock/70_threat.lua): where a number matters the script fixes the scaled % or the game's state.
 
 -- recording off: the recorder is a scanner consumer of its own (test_recorder.lua)
-before_boot(function(M) M.features = { monitor = true, alerts = true, coach = false, recording = false } end)
+before_boot(function(M) M.features = { monitor = true, alerts = true, coach = false, recording = false,
+	profiles = false } end)
 
 local P = "account.settings.alerts."
 
@@ -1052,7 +1053,8 @@ end)
 ---------------------------------------------------------------------------------------------------------------------
 describe("the alerts about other mobs (SPEC-07 §2.5)", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = false, recording = false, multitarget = true }
+		M.features = { monitor = true, alerts = true, coach = false, recording = false, multitarget = true,
+			profiles = false }
 	end)
 
 	local function MT() return Mock.ns.MobTracker end
@@ -1580,7 +1582,8 @@ end)
 
 describe("the alerts about other mobs with multitarget off (SPEC-07 §2.7)", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = false, recording = false, multitarget = false }
+		M.features = { monitor = true, alerts = true, coach = false, recording = false, multitarget = false,
+			profiles = false }
 	end)
 
 	it("counts onlyTarget as on: no consumer, no alert, nothing about other mobs in /atw debug", function()
@@ -1602,7 +1605,7 @@ end)
 
 describe("the alerts switch off (ADR 0014)", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = false, coach = false, recording = false }
+		M.features = { monitor = true, alerts = false, coach = false, recording = false, profiles = false }
 		M.saved = { AzerothThreatwardenDB = { schema = 3, settings = { alerts = { sound = true } } } }
 	end)
 

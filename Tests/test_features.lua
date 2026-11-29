@@ -8,11 +8,12 @@ local function A() return AzerothThreatwarden end
 
 -- SPEC-01 §3.4: the switches, and those on in this version (M2.R: the threat monitor; M3.R: alerts
 -- and Coach; M4.R: recording and report; M5.R: timeline and replay;
--- M6.R: analytics and export; M7.R: multi-target).
+-- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility).
 local SWITCHES = { "accessibility", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget", "profiles",
 	"recording", "replay", "reports", "timeline" }
-local SHIPPED_ON = { alerts = true, analytics = true, coach = true, export = true, monitor = true, multitarget = true,
-	recording = true, reports = true, replay = true, timeline = true }
+local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
+	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
+	timeline = true }
 
 local function switchNames()
 	local names = {}
@@ -62,7 +63,8 @@ describe("a part that is switched off", function()
 
 	before_boot(function(M)
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
-			timeline = false, replay = false, analytics = false, export = false, multitarget = false }
+			timeline = false, replay = false, analytics = false, export = false, multitarget = false, profiles = false,
+			heatmap = false, accessibility = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()

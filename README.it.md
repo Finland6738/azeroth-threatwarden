@@ -7,10 +7,10 @@ della threat, di coaching e di analisi dei combattimenti per **World of Warcraft
 quale mob, ti avvisa prima che tu prenda l'aggro, registra i combattimenti e spiega cosa è successo, distinguendo sempre
 ciò che è **noto** da ciò che è **stimato**.
 
-> **Stato: sviluppo iniziale. La [`v0.7.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.7.0) è
-> la settima versione di prova: aggiunge il Dungeon Focus e i suoi avvisi facoltativi sugli altri nemici al monitor
-> della threat, agli avvisi, al Threat Coach, alla registrazione dei combattimenti, al report, alla Timeline, al Replay
-> e ad Analytics della threat con l'esportazione, non verificati in gioco.**
+> **Stato: sviluppo iniziale. La [`v0.8.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.8.0) è
+> l'ottava versione di prova: aggiunge i profili di ruolo, la heatmap con segni facoltativi sui riquadri del raid
+> (spenti di partenza), le opzioni di accessibilità, la finestra del Monitor che si adatta con le scorciatoie ai report
+> e le traduzioni in un solo file, non verificati in gioco.**
 > Si scarica da [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases)
 > ([come installarla](docs/wiki/Installation-it.md)). La scheda Monitor mostra chi minaccia il nemico che selezioni, il
 > tank, la percentuale, il margine, la tendenza e uno stato, oppure *solo stato* / *sconosciuto* con il motivo quando il
@@ -25,9 +25,11 @@ ciò che è **noto** da ciò che è **stimato**.
 > ([Monitor della threat](docs/wiki/Threat-Monitor-it.md)). Ha anche le impostazioni salvate (con versione e
 > migrazioni), l'aspetto dell'ecosistema, una finestra spostabile con le Impostazioni e la pagina Info con i crediti, i
 > [comandi](docs/wiki/Commands-it.md) `/atw` e `/threatwarden`, il pulsante della minimappa e la voce nell'Addon
-> Compartment. Non ancora rilasciato: la finestra del Monitor cresce con le righe, e l'ultimo report e l'ultimo replay
+> Compartment. La finestra del Monitor cresce con le righe, e l'ultimo report e l'ultimo replay
 > si aprono senza comandi, da un menu (clic destro sul pulsante della minimappa) e dal pulsante *Ultimo scontro*
-> ([Giro dell'interfaccia](docs/wiki/Interface-Tour-it.md)). In un pull
+> ([Giro dell'interfaccia](docs/wiki/Interface-Tour-it.md)). I [profili di ruolo](docs/wiki/Settings-it.md#profili-per-ruolo)
+> seguono il ruolo del gruppo o la tua scelta, la [heatmap](docs/wiki/Threat-Monitor-it.md#la-heatmap) tinge le righe e
+> l'[Accessibilità](docs/wiki/Settings-it.md#accessibilità) offre colori adatti al daltonismo. In un pull
 > con più nemici, il [Dungeon Focus](docs/wiki/Dungeon-Focus-it.md) elenca quelli a rischio, con avvisi facoltativi su
 > di loro; quanto può mostrare dipende da ciò che il client lascia leggere a un addon. L'addon è controllato solo da test offline: la sonda M0 e le verifiche in gioco della
 > [M1](docs/checklists/M1.md), della [M2](docs/checklists/M2.md), della [M3](docs/checklists/M3.md), della
@@ -86,9 +88,8 @@ e puoi cancellarle ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
   motivo.
 - Il monitor segue un solo nemico; quanti altri il Dungeon Focus può mostrare dipende dal client.
 - Sulle prestazioni ci sono solo stime offline. L'uso con altri addon non è stato provato.
-- In arrivo con la `v0.8.0` (oggi spenti o non rilasciati): profili di ruolo, heatmap con segni facoltativi sui
-  riquadri del raid (spenti di partenza, mai provati con i riquadri protetti del gioco), accessibilità, la finestra che
-  si adatta con le scorciatoie ai report, e le traduzioni in un solo file.
+- I segni della heatmap sui riquadri del raid sono spenti di partenza e non sono stati provati con i riquadri protetti
+  del gioco; spegnili se il gioco segnala un'azione bloccata.
 
 | Voce | Test offline | Gioco vero |
 |---|---|---|

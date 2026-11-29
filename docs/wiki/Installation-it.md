@@ -2,10 +2,9 @@
 
 *English: [[Installation|Installation]]*
 
-> **La `v0.7.0` è la settima versione di prova: aggiunge il [[Dungeon Focus|Dungeon-Focus-it]] al
-> [[monitor della threat|Threat-Monitor-it]], ad [[Avvisi e Coach|Alerts-and-Coach-it]], ai
-> [[report dei combattimenti|Combat-Reports-it]], al [[Replay della threat|Threat-Replay-it]] e ad
-> [[Analytics della threat|Threat-Analytics-it]].** Non è ancora stata verificata nel client vero.
+> **La `v0.8.0` è l'ottava versione di prova: aggiunge i [[profili per ruolo|Settings-it]], la heatmap e le opzioni di
+> accessibilità, la finestra del Monitor che si adatta da sola e le [[traduzioni|Translating-it]] in un solo file.** Non è
+> ancora stata verificata nel client vero.
 
 ## Da una versione pubblicata
 

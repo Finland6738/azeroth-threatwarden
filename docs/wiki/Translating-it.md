@@ -6,7 +6,7 @@ Azeroth Threatwarden parla inglese e italiano. **Una lingua nuova è un file e u
 Può essere **parziale**: ciò che manca si vede in inglese. Questa pagina riguarda i testi dell'addon; questo manuale
 resta in inglese e italiano.
 
-> **In arrivo nella `v0.8.0`**: aggiungere una lingua così è controllato solo offline, non verificato nel gioco. Fino
+> **Nuovo nella `v0.8.0`**: aggiungere una lingua così è controllato solo offline, non verificato nel gioco. Fino
 > alla `v0.7.0` una lingua nuova chiedeva anche una modifica al codice.
 
 ## Dove sono i testi

@@ -4,6 +4,9 @@
 local function A() return AzerothThreatwarden end
 
 describe("loading the addon", function()
+	-- without the profiles (M8), which write the live settings of the player's role at login (test_profiles.lua)
+	before_boot(function(M) M.features = { profiles = false } end)
+
 	it("boots with no Lua error, with the addon object and its modules", function()
 		eq(#Mock.errors, 0)
 		notNil(A())

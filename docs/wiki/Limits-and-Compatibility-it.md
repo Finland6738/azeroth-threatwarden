@@ -4,8 +4,8 @@
 
 > **Nulla di quanto descrive questo manuale è stato verificato in gioco.** L'addon è controllato da test offline con un
 > client simulato. La sonda che chiede al gioco quali dati dà a un addon **non è stata eseguita**, e nessuna checklist
-> in gioco (da M1 a M8) è stata fatta, né il [controllo completo di rilascio](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md). Le parti segnate *dalla `v0.8.0`* sono scritte e restano spente fino a quella
-> versione.
+> in gioco (da M1 a M8) è stata fatta, né il [controllo completo di rilascio](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
+> Le parti segnate *dalla `v0.8.0`* sono arrivate con quella versione e nemmeno loro sono verificate in gioco.
 
 ## Quale gioco
 

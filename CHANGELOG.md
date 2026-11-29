@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-29
+
+The eighth test version: **role profiles, the heatmap and accessibility** (milestone M8), switched on, with a
+self-sizing Monitor window, report shortcuts and one-file translations.
+
+It has been checked by offline tests only. The M0 probe (which threat data the client gives an addon), the in-game
+checklists of [M1](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/M1.md), [M2](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/M2.md), [M3](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/M3.md), [M4](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/M4.md), [M5](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/M5.md), [M6](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/M6.md), [M7](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/M7.md) and [M8](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/M8.md) and the
+[full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/release.md) were **not run** before this tag, so **nothing below has been
+verified in the real client** and the [MVP check](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/checklists/M4.md#12-mvp-check) is **not met yet**. In
+particular the raid frame marks (off until you turn them on) have never met the game's protected frames: turn them off
+if the game reports a blocked action. The probe is a development tool in the repository and is not part of this package.
+What the addon cannot do and what depends on the game:
+[Limits and Compatibility](https://github.com/Finland6738/azeroth-threatwarden/wiki/Limits-and-Compatibility).
+
 ### Added
 
 - M8.8: **in-game checklists**, for the owner to run; none has been run. `docs/checklists/M8.md` checks the profiles,
@@ -76,6 +90,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- M8.R: the `profiles`, `heatmap` and `accessibility` switches are on: role profiles, `/atw profile`, the row and
+  Dungeon Focus heat, the optional raid frame marks (off by default), the colour-blind palettes and the *Marks* choice
+  are part of this version. Entries below and above that say a part is "behind the switch", "stays off" or that nothing
+  of it is visible yet describe it before this release.
 - M8.6: **final performance and memory pass**. No click, report, comparison, replay, export or end of a recording costs
   more than 1 000 000 instructions in one frame in the offline measure, whatever the size of the recording (before: up
   to about 12 000 000, most of it never seen by the test counter, which did not count coroutines). A long recording now
@@ -94,8 +112,8 @@ All notable changes to this project are documented here. The format follows
 
 - M8.1: specification of **role profiles**, the **heatmap**, **accessibility** and the **release path to 1.0.0**
   (SPEC-07 §3–§7 and SPEC-08 §5–§10, Italian), written before the in-game probe like M2–M7, with two decision
-  records ([ADR 0020](docs/adr/0020-role-profiles-are-copies-of-chosen-settings-applied-onto-the-live-settings.md),
-  [ADR 0021](docs/adr/0021-raid-frames-are-only-overlaid-never-touched.md)). Three profiles (tank, healer, damage)
+  records ([ADR 0020](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/adr/0020-role-profiles-are-copies-of-chosen-settings-applied-onto-the-live-settings.md),
+  [ADR 0021](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.8.0/docs/adr/0021-raid-frames-are-only-overlaid-never-touched.md)). Three profiles (tank, healer, damage)
   hold your thresholds, alert choices, Coach and heatmap settings; the one in use follows the role your group assigns
   you, stays as it is when there is no role or it cannot be read, keeps a choice you made by hand, and never changes in
   combat; upgrading copies today's settings into all three. The heatmap tints the monitor rows by state; the game's own

@@ -13,7 +13,8 @@ end
 
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
 	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings",
-	"Target", "Threat scanner", "Mobs", "Recording", "Timeline and replay", "Analytics and export", "Last errors" }
+	"Target", "Threat scanner", "Profiles", "Mobs", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
+	"Last errors" }
 
 describe("the report (SPEC-01 §9)", function()
 	it("has the header and the sections in order", function()
@@ -32,8 +33,9 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "language: setting auto, active enUS")
 		contains(text, "missing language keys: 0")
 		contains(text, "instance: none")
-		contains(text, "on: alerts, analytics, coach, export, monitor, multitarget, recording, replay, reports, timeline")
-		contains(text, "off: accessibility, heatmap, profiles")
+		contains(text, "on: accessibility, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
+			.. "recording, replay, reports, timeline")
+		contains(text, "off: none")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()

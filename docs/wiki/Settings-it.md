@@ -34,7 +34,7 @@ solo quando parte. I colori degli stati della threat non cambiano con il tema.
 
 ## Accessibilità
 
-> **In arrivo nella `v0.8.0`**: costruita e provata offline, spenta in questa versione, non verificata in gioco.
+> **Nuovo nella `v0.8.0`**, non verificato in gioco.
 
 Due scelte nella card *Aspetto*, sotto il tema, salvate per tutto l'account (non fanno parte dei
 [profili per ruolo](#profili-per-ruolo)). Valgono subito, senza ricaricare. Sotto *Colori* la card mostra i quattro
@@ -93,7 +93,7 @@ lingua a schermo) o scrivi `/reload`.
 
 ## Profili per ruolo
 
-> **In arrivo nella `v0.8.0`**: costruiti e provati offline, spenti in questa versione, non verificati in gioco.
+> **Nuovo nella `v0.8.0`**, non verificato in gioco.
 
 Tre profili, uno per ogni ruolo del gioco: **Tank**, **Guaritore** e **Danni**. Un profilo tiene le impostazioni che
 dipendono da ciò che fai in un gruppo; la card *Profilo*, subito dopo *Lingua*, mostra quale si usa e permette di
@@ -193,7 +193,7 @@ Salvata per tutto l'account, sotto *Monitor*. Che cosa mostra è in [[Dungeon Fo
 
 ## Heatmap
 
-> **In arrivo nella `v0.8.0`**: costruita e provata offline, spenta in questa versione, non verificata in gioco.
+> **Nuovo nella `v0.8.0`**, non verificato in gioco.
 
 Sotto *Dungeon Focus*. Le due opzioni fanno parte dei [profili per ruolo](#profili-per-ruolo). Che cosa mostrano è in
 [Monitor della threat → La heatmap](Threat-Monitor-it#la-heatmap).

@@ -15,6 +15,22 @@ end
 
 local function icon() return LibStub("LibDBIcon-1.0"):GetMinimapButton("AzerothThreatwarden") end
 
+-- The cards of M8 (Profile, Heatmap) have their own groups below; the others count the cards without them.
+before_boot(function(M) M.features = { profiles = false, heatmap = false } end)
+
+describe("the shipped Settings page", function()
+	before_boot(function(M) M.features = {} end)
+
+	it("has the Profile and Heatmap cards of M8 among the others", function()
+		local f = open()
+		eq(#f.cards, 11)
+		notNil(f.profileCard)
+		notNil(f.heatmapCard)
+		notNil(f.palette)
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("the Settings page", function()
 	it("is built when the tab is first shown, with the cards of SPEC-03", function()
 		isNil(W():Frame().pages.settings.view, "nothing built while the Monitor is on screen")
@@ -348,7 +364,7 @@ describe("a client without a reload function", function()
 end)
 
 describe("the Monitor card (SPEC-03 §5)", function()
-	before_boot(function(M) M.features = { monitor = true, multitarget = false } end)
+	before_boot(function(M) M.features = { monitor = true, multitarget = false, profiles = false, heatmap = false } end)
 
 	local function monitor() return account().monitor end
 
@@ -364,7 +380,8 @@ describe("the Monitor card (SPEC-03 §5)", function()
 		eq(#f.cards, 8, "Monitor, Alerts, Recording and Reset")
 		truthy(f.cards[5]:IsShown())
 		notNil(f.warning)
-		boot(function(M) M.features = { monitor = false, alerts = false, coach = false, recording = false, multitarget = false } end)
+		boot(function(M) M.features = { monitor = false, alerts = false, coach = false, recording = false,
+			multitarget = false, profiles = false, heatmap = false } end)
 		local off = open()
 		eq(#off.cards, 5)
 		isNil(off.warning)
@@ -472,7 +489,7 @@ describe("the Monitor card (SPEC-03 §5)", function()
 
 	it("changes nothing on read-only data, and says why", function()
 		boot(function(M)
-			M.features = { monitor = true, multitarget = false }
+			M.features = { monitor = true, multitarget = false, profiles = false, heatmap = false }
 			M.saved = { AzerothThreatwardenDB = { schema = 99 } }
 		end)
 		local f = open()
@@ -495,7 +512,8 @@ describe("the Monitor card (SPEC-03 §5)", function()
 	end)
 
 	it("is in Italian on an Italian client", function()
-		boot(function(M) M.features = { monitor = true, multitarget = false }; M.player.locale = "itIT" end)
+		boot(function(M) M.features = { monitor = true, multitarget = false, profiles = false,
+			heatmap = false }; M.player.locale = "itIT" end)
 		local f = open()
 		eq(f.demo:GetLabel(), "Avvia la demo")
 		eq(f.show.buttons.always.label:GetText(), "Sempre")
@@ -508,7 +526,8 @@ end)
 local function alertsAccount() return AzerothThreatwardenDB.settings.alerts end
 
 describe("the Alerts card with the switches off (ADR 0014)", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = false, coach = false, recording = false, multitarget = false } end)
+	before_boot(function(M) M.features = { monitor = true, alerts = false, coach = false, recording = false,
+		multitarget = false, profiles = false, heatmap = false } end)
 
 	it("is not there, and Reset says nothing of it", function()
 		local f = open()
@@ -521,7 +540,8 @@ describe("the Alerts card with the switches off (ADR 0014)", function()
 	end)
 
 	it("is not there with the Coach's switch alone", function()
-		boot(function(M) M.features = { monitor = true, alerts = false, coach = true, recording = false, multitarget = false } end)
+		boot(function(M) M.features = { monitor = true, alerts = false, coach = true, recording = false,
+			multitarget = false, profiles = false, heatmap = false } end)
 		local f = open()
 		isNil(f.alertsCard)
 		isNil(f.coach)
@@ -529,7 +549,8 @@ describe("the Alerts card with the switches off (ADR 0014)", function()
 end)
 
 describe("the Alerts card", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = true, coach = true, recording = false, multitarget = false } end)
+	before_boot(function(M) M.features = { monitor = true, alerts = true, coach = true, recording = false,
+		multitarget = false, profiles = false, heatmap = false } end)
 
 	it("stands after Monitor and before Reset", function()
 		local f = open()
@@ -642,7 +663,8 @@ describe("the Alerts card", function()
 	end)
 
 	it("has no Coach switch with the `coach` switch off", function()
-		boot(function(M) M.features = { monitor = true, alerts = true, coach = false, multitarget = false } end)
+		boot(function(M) M.features = { monitor = true, alerts = true, coach = false, multitarget = false,
+			profiles = false, heatmap = false } end)
 		local f = open()
 		truthy(f.alertsCard)
 		isNil(f.coach)
@@ -659,7 +681,8 @@ describe("the Alerts card", function()
 end)
 
 describe("the note of the game's own threat warning (ALR-03)", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = true, multitarget = false } end)
+	before_boot(function(M) M.features = { monitor = true, alerts = true, multitarget = false, profiles = false,
+		heatmap = false } end)
 
 	it("shows while the client says the warning is on, read when the card shows and entering the world", function()
 		Mock.threat.SetWarning(false)
@@ -697,7 +720,8 @@ end)
 
 describe("the Alerts card on read-only data", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = true, multitarget = false }
+		M.features = { monitor = true, alerts = true, coach = true, multitarget = false, profiles = false,
+			heatmap = false }
 		M.saved = { AzerothThreatwardenDB = { schema = 99, settings = {} } }
 	end)
 
@@ -712,7 +736,8 @@ end)
 
 describe("the Recording card (SPEC-05 §3.6)", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, multitarget = false }
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true,
+			multitarget = false, profiles = false, heatmap = false }
 	end)
 
 	local function recording() return account().recording end
@@ -809,7 +834,8 @@ describe("the Recording card (SPEC-05 §3.6)", function()
 
 	it("says Not saved and deletes nothing on read-only data", function()
 		T.boot(function(M)
-			M.features = { monitor = true, recording = true, reports = true, multitarget = false }
+			M.features = { monitor = true, recording = true, reports = true, multitarget = false, profiles = false,
+				heatmap = false }
 			M.saved = { AzerothThreatwardenDB = { schema = 99, sessions = {} } }
 		end)
 		local f = open()
@@ -821,7 +847,8 @@ describe("the Recording card (SPEC-05 §3.6)", function()
 end)
 
 describe("with the `recording` switch off", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = true, recording = false, reports = true, multitarget = false } end)
+	before_boot(function(M) M.features = { monitor = true, alerts = true, recording = false, reports = true,
+		multitarget = false, profiles = false, heatmap = false } end)
 	it("has no Recording card", function()
 		local f = open()
 		isNil(f.recordingCard)
@@ -831,7 +858,8 @@ describe("with the `recording` switch off", function()
 end)
 
 describe("Alerts about other mobs in the Alerts card (SPEC-07 §2.6, M7.4)", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = true, multitarget = true } end)
+	before_boot(function(M) M.features = { monitor = true, alerts = true, multitarget = true, profiles = false,
+		heatmap = false } end)
 
 	local function alertsOf() return AzerothThreatwardenDB.settings.alerts end
 
@@ -859,7 +887,8 @@ describe("Alerts about other mobs in the Alerts card (SPEC-07 §2.6, M7.4)", fun
 	end)
 
 	it("is absent with the multitarget switch off", function()
-		boot(function(M) M.features = { monitor = true, alerts = true, multitarget = false } end)
+		boot(function(M) M.features = { monitor = true, alerts = true, multitarget = false, profiles = false,
+			heatmap = false } end)
 		local f = open()
 		notNil(f.alertsCard)
 		isNil(f.alertsMobs)
@@ -874,7 +903,8 @@ describe("Alerts about other mobs in the Alerts card (SPEC-07 §2.6, M7.4)", fun
 end)
 
 describe("the Dungeon Focus card (SPEC-07 §2.6)", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = true, multitarget = true } end)
+	before_boot(function(M) M.features = { monitor = true, alerts = true, multitarget = true, profiles = false,
+		heatmap = false } end)
 
 	it("is there with the switch, after Monitor and before Alerts", function()
 		local f = open()
@@ -901,7 +931,7 @@ describe("the Dungeon Focus card (SPEC-07 §2.6)", function()
 	end)
 
 	it("is absent with the switch off", function()
-		boot(function(M) M.features = { monitor = true, multitarget = false } end)
+		boot(function(M) M.features = { monitor = true, multitarget = false, profiles = false, heatmap = false } end)
 		local f = open()
 		isNil(f.focusCard)
 		isNil(f.mobsMax)
@@ -909,7 +939,7 @@ describe("the Dungeon Focus card (SPEC-07 §2.6)", function()
 end)
 
 describe("the Profile card (SPEC-07 §4.6)", function()
-	before_boot(function(M) M.features = { profiles = true } end)
+	before_boot(function(M) M.features = { profiles = true, heatmap = false } end)
 	local function char() return AzerothThreatwardenCharDB.profile end
 	local function role(r)
 		Mock.player.role = r
@@ -1054,7 +1084,7 @@ describe("the Profile card (SPEC-07 §4.6)", function()
 	end)
 
 	it("is not there with the switch off", function()
-		boot(function(M) M.features = { profiles = false } end)
+		boot(function(M) M.features = { profiles = false, heatmap = false } end)
 		local f = open()
 		eq(#f.cards, 9)
 		isNil(f.profileCard)
@@ -1062,7 +1092,8 @@ describe("the Profile card (SPEC-07 §4.6)", function()
 end)
 
 describe("the Heatmap card (SPEC-07 §3.5, M8.3)", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = true, multitarget = true, heatmap = true } end)
+	before_boot(function(M) M.features = { monitor = true, alerts = true, multitarget = true, heatmap = true,
+		profiles = false } end)
 
 	it("is there with the switch, after Dungeon Focus and before Alerts", function()
 		local f = open()
@@ -1127,7 +1158,7 @@ describe("the Heatmap card (SPEC-07 §3.5, M8.3)", function()
 
 	it("writes Italian", function()
 		boot(function(M)
-			M.features = { monitor = true, alerts = true, multitarget = true, heatmap = true }
+			M.features = { monitor = true, alerts = true, multitarget = true, heatmap = true, profiles = false }
 			M.player.locale = "itIT"
 		end)
 		local f = open()
@@ -1136,7 +1167,8 @@ describe("the Heatmap card (SPEC-07 §3.5, M8.3)", function()
 	end)
 
 	it("is absent with the switch off", function()
-		boot(function(M) M.features = { monitor = true, alerts = true, multitarget = true, heatmap = false } end)
+		boot(function(M) M.features = { monitor = true, alerts = true, multitarget = true, heatmap = false,
+			profiles = false } end)
 		local f = open()
 		isNil(f.heatmapCard)
 		isNil(f.heatRows)
@@ -1144,7 +1176,7 @@ describe("the Heatmap card (SPEC-07 §3.5, M8.3)", function()
 end)
 
 describe("the Appearance card with the accessibility switch (SPEC-07 §5.4, M8.4)", function()
-	before_boot(function(M) M.features = { accessibility = true } end)
+	before_boot(function(M) M.features = { accessibility = true, profiles = false, heatmap = false } end)
 
 	it("has Colours with the three palettes and a preview, and Marks, under the theme", function()
 		local f = open()
@@ -1194,7 +1226,8 @@ describe("the Appearance card with the accessibility switch (SPEC-07 §5.4, M8.4
 	end)
 
 	describe("in Italian", function()
-		before_boot(function(M) M.features = { accessibility = true } M.player.locale = "itIT" end)
+		before_boot(function(M) M.features = { accessibility = true, profiles = false,
+			heatmap = false } M.player.locale = "itIT" end)
 
 		it("fits the card and says the choices", function()
 			local f = open()
@@ -1207,7 +1240,7 @@ describe("the Appearance card with the accessibility switch (SPEC-07 §5.4, M8.4
 end)
 
 describe("the Appearance card with the accessibility switch off", function()
-	before_boot(function(M) M.features = { accessibility = false } end)
+	before_boot(function(M) M.features = { accessibility = false, profiles = false, heatmap = false } end)
 
 	it("has no Colours nor Marks", function()
 		local f = open()

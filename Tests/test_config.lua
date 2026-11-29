@@ -16,6 +16,9 @@ local function changes()
 	return seen
 end
 
+-- The profiles (M8) write the live settings at login; their own groups and test_profiles.lua switch them on.
+before_boot(function(M) M.features = { profiles = false } end)
+
 describe("defaults (SPEC-02 §3.2, §3.3)", function()
 	it("creates both variables, account schema 8 and character schema 3, with every default, with no problem", function()
 		eq(AzerothThreatwardenDB.schema, 8)

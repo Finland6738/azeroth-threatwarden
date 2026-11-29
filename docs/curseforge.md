@@ -2,7 +2,8 @@
 
 Draft of the project page for `v0.8.0` and, after it, `v1.0.0` ([SPEC-08 §9](specs/SPEC-08-quality-probe-release.md#9-pagina-curseforge-e-documentazione-dei-limiti-m87),
 Italian; [SPEC-09 Q6](specs/SPEC-09-risks-open-questions.md); the first CurseForge candidate was `v0.4.0`).
-**Nothing is published**: the owner creates the project and the secret
+**Nothing is published on CurseForge** (`v0.8.0` is on
+GitHub Releases only): the owner creates the project and the secret
 ([RELEASING](RELEASING.md#setting-up-curseforge-once)). Title, summary and keywords follow
 [SPEC-00 §6](specs/SPEC-00-vision-scope.md#6-nome-tono-e-identità) and the source specification §16.
 
@@ -17,7 +18,7 @@ Italian; [SPEC-09 Q6](specs/SPEC-09-risks-open-questions.md); the first CurseFor
   (M8.R), and the self-sizing window and new translations are first released there. Do not publish this text with an
   older file.
 - [ ] Run the [probe](spike/README.md), P1 to P12.
-- [ ] Run the in-game checklists ([M1](checklists/M1.md) to [M7](checklists/M7.md), then [M8](checklists/M8.md) and the
+- [ ] Run the in-game checklists ([M1](checklists/M1.md) to [M7](checklists/M7.md), then [M8](checklists/M8.md)) and the
   [full release check](checklists/release.md).
 - [ ] Rewrite *What is verified*, the notice at the top of the description and the feature list with what the probe and
   the checklists showed. Remove every feature that did not work; if the game blames the raid frame marks, remove them.

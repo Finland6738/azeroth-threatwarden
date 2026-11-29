@@ -34,7 +34,7 @@ The colours of the threat states do not change with the theme.
 
 ## Accessibility
 
-> **Coming in `v0.8.0`**: built and tested offline, switched off in this version, not verified in game.
+> **New in `v0.8.0`**, not verified in game.
 
 Two choices in the *Appearance* card, under the theme, saved for the whole account (they are not part of the
 [role profiles](#role-profiles)). They apply at once, without a reload. Under *Colours* the card shows the four state
@@ -93,7 +93,7 @@ choice differs from the language on screen) or type `/reload`.
 
 ## Role profiles
 
-> **Coming in `v0.8.0`**: built and tested offline, switched off in this version, not verified in game.
+> **New in `v0.8.0`**, not verified in game.
 
 Three profiles, one for each role of the game: **Tank**, **Healer** and **Damage**. A profile holds the settings that
 depend on what you do in a group; the *Profile* card, right after *Language*, shows which one is in use and lets you
@@ -192,7 +192,7 @@ Saved for the whole account, below *Monitor*. What it shows is on [[Dungeon Focu
 
 ## Heatmap
 
-> **Coming in `v0.8.0`**: built and tested offline, switched off in this version, not verified in game.
+> **New in `v0.8.0`**, not verified in game.
 
 Below *Dungeon Focus*. Both options are part of the [role profiles](#role-profiles). What they show is on
 [Threat Monitor → The heatmap](Threat-Monitor#the-heatmap).

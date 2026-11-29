@@ -80,7 +80,7 @@ te restano tue. Uno stato sale subito e scende solo dopo un secondo, così non l
 
 ## La heatmap
 
-> **In arrivo nella `v0.8.0`**: costruita e provata offline, spenta in questa versione, non verificata in gioco.
+> **Nuovo nella `v0.8.0`**, non verificato in gioco.
 
 ![La heatmap delle righe: una tinta di ogni stato, più forte vicino al successivo](../specs/mockups/previews/monitor-heat-nebula.webp)
 

@@ -6,7 +6,7 @@ Azeroth Threatwarden speaks English and Italian. **A new language is one file an
 may be **partial**: whatever it lacks shows in English. This page is about the texts of the addon; this manual stays in
 English and Italian.
 
-> **Coming in `v0.8.0`**: adding a language this way is checked offline only, not verified in the game. Up to `v0.7.0`
+> **New in `v0.8.0`**: adding a language this way is checked offline only, not verified in the game. Up to `v0.7.0`
 > a new language also needed a change in the code.
 
 ## Where the texts are

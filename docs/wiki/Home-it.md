@@ -7,10 +7,9 @@
 **Conosci la tua threat. Capisci i tuoi errori. Non perdere l'aggro.** Azeroth Threatwarden è un addon di monitoraggio
 della threat, di coaching e di analisi dei combattimenti per World of Warcraft: Forever.
 
-> **Stato: sviluppo iniziale. La `v0.7.0` è la settima versione di prova: aggiunge il
-> [[Dungeon Focus|Dungeon-Focus-it]] al [[monitor della threat|Threat-Monitor-it]], ad
-> [[Avvisi e Coach|Alerts-and-Coach-it]], ai [[report dei combattimenti|Combat-Reports-it]], al
-> [[Replay della threat|Threat-Replay-it]] e ad [[Analytics della threat|Threat-Analytics-it]], non verificati in gioco.**
+> **Stato: sviluppo iniziale. La `v0.8.0` è l'ottava versione di prova: aggiunge i [[profili per ruolo|Settings-it]],
+> la heatmap e le opzioni di accessibilità, la finestra del Monitor che si adatta da sola e le
+> [[traduzioni|Translating-it]] in un solo file, non verificati in gioco.**
 > Si scarica da [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases). Ha anche la finestra, le impostazioni e
 > i crediti, i comandi e il pulsante della minimappa. È controllata solo da test offline: la verifica di quali dati di
 > threat il gioco dà a un addon e le verifiche in gioco sono ancora aperte. Questo manuale cresce a ogni versione.

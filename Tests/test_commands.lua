@@ -105,7 +105,8 @@ for _, code in ipairs({ "enUS", "itIT" }) do
 			contains(out, "/atw reports - ")
 			contains(out, "/atw replay - ")
 			contains(out, "/atw focus - ")
-			eq(#Mock.output, #NAMES + 7)
+			contains(out, "/atw profile - ")
+			eq(#Mock.output, #NAMES + 8)
 		end)
 
 		it("say what an unknown word is", function()
