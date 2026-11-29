@@ -6,7 +6,7 @@ distinguono ciò che è rilevato da ciò che è stimato.
 
 - Stato: **Bozza 1** (2026-11-25), da rivedere dopo il probe M0; SPEC-01, SPEC-02 §3, SPEC-03 §4–§5 e `ui-style.md`
   completati in M1.1; SPEC-03 in M2.1; SPEC-04 in M3.1; SPEC-02 §3.7–§4 e SPEC-05 §1–§3 in M4.1; SPEC-05 §4–§5 e
-  SPEC-02 §3.9 in M5.1; SPEC-06 in M6.1; SPEC-07 §0–§2 e SPEC-02 §3.10 in M7.1; SPEC-07 §3–§7, SPEC-08 §5–§10 e SPEC-02 §3.11 in M8.1 (le righe che aspettano il probe sono marcate **[probe Pn]**)
+  SPEC-02 §3.9 in M5.1; SPEC-06 in M6.1; SPEC-07 §0–§2 e SPEC-02 §3.10 in M7.1; SPEC-07 §3–§7, SPEC-08 §5–§10 e SPEC-02 §3.11 in M8.1; SPEC-03 §7 e SPEC-02 §3.13 in M9.1 (le righe che aspettano il probe sono marcate **[probe Pn]**)
 - Architettura in inglese, con i diagrammi: [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
 - Fonte: le [specifiche originali del proprietario](source-specification.md), che restano la fonte di verità su
   **cosa** fa l'addon; questi file le dettagliano e le collegano a roadmap e ADR
@@ -21,8 +21,8 @@ distinguono ciò che è rilevato da ciò che è stimato.
 |---|---|---|---|
 | 00 | [Visione, ambito e affidabilità dei dati](SPEC-00-vision-scope.md) | obiettivi e non-obiettivi, pubblico, categorie dei dati, funzioni per versione, registro delle decisioni | tutte |
 | 01 | [Piattaforma e architettura](SPEC-01-platform-architecture.md) | vincoli del client, API dal dump, moduli con eventi e test, Bus, interruttori, librerie, Compat (API, capacità, lettura della threat), diagnostica, lingue | M1 |
-| 02 | [Modello dati e salvataggio](SPEC-02-data-model-storage.md) | `ThreatRecord`, campioni, sessioni in colonne compatte, SavedVariables (schemi 1–7 dell'account e 1–3 del personaggio, con chiavi, tipi e predefiniti), migrazioni, dati danneggiati, limiti | M1–M4 |
-| 03 | [Threat Monitor e interfaccia](SPEC-03-threat-monitor-ui.md) | stati SAFE/WARNING/DANGER/UNKNOWN, soglie, ordinamenti, finestra (disposizioni compatta e ampia), minimappa e Compartment, comandi, pagina Settings | M1, M2 |
+| 02 | [Modello dati e salvataggio](SPEC-02-data-model-storage.md) | `ThreatRecord`, campioni, sessioni in colonne compatte, SavedVariables (schemi 1–9 dell'account e 1–3 del personaggio, con chiavi, tipi e predefiniti), migrazioni, dati danneggiati, limiti | M1–M4 |
+| 03 | [Threat Monitor e interfaccia](SPEC-03-threat-monitor-ui.md) | stati SAFE/WARNING/DANGER/UNKNOWN, soglie, ordinamenti, finestra (disposizioni compatta e ampia), minimappa e Compartment, comandi, pagina Settings, zero-clutter (*In combat only*, vista minima, parti per ruolo e gruppo) | M1, M2, M9 |
 | 04 | [Avvisi e Threat Coach](SPEC-04-alerts-coach.md) | canali, cooldown, regole, motivazione e confidenza | M3 |
 | 05 | [Registrazione, report, timeline e replay](SPEC-05-recording-report-replay.md) | recorder, sessioni, report di fine combattimento, timeline, replay | M4, M5 |
 | 06 | [Analytics ed esportazione](SPEC-06-analytics-export.md) | metriche descrittive per scontro (con le definizioni del report e ANA-02), confronto fra scontri con lo stesso nemico e aggregati, vista Analytics nella scheda Reports, esportazione testo e CSV in una casella da copiare, nomi sostituibili | M6 |
@@ -42,7 +42,7 @@ completare in M<N>.1]** e aggiunge, quando serve, `ui-style.md` e i mockup.
 - Le API marcate **[verificare]** non compaiono nel dump oppure il loro comportamento su Forever non è ancora stato
   osservato: le conferma il probe M0 ([SPEC-08 §1](SPEC-08-quality-probe-release.md#1-probe-m0)).
 - Ogni requisito ha un identificativo (`DAT-xx`, `ARC-xx`, `MON-xx`, `ALR-xx`, `COA-xx`, `REC-xx`, `RPL-xx`, `ANA-xx`,
-  `MT-xx`, `QA-xx`, `PRB-xx` per il probe) da citare in issue, PR e test.
+  `MT-xx`, `ZC-xx`, `QA-xx`, `PRB-xx` per il probe) da citare in issue, PR e test.
 - Ogni dato mostrato appartiene a una categoria (rilevato, calcolato, stimato, previsto, ipotesi):
   [SPEC-00 §4](SPEC-00-vision-scope.md#4-affidabilità-dei-dati-vincolante), [ADR 0003](../adr/0003-data-reliability-categories.md).
 - Le decisioni definitive si registrano come ADR in [`docs/adr/`](../adr/README.md); le domande aperte in

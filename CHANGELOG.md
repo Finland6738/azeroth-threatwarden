@@ -12,6 +12,17 @@ All notable changes to this project are documented here. The format follows
   effort of each step session, and an issue. They are built behind switches that stay off on `main` and are released
   in order as `v1.1.0`–`v1.5.0` after `v1.0.0` (ADR 0014 update, SPEC-09 Q39–Q42 and R16–R18, SPEC-00 D31).
 
+### Built behind switches (not in the next release)
+
+- M9.1: specification of zero-clutter (SPEC-03 §7, for `v1.1.0` after `v1.0.0`, behind the `zeroclutter` switch): a
+  new *In combat only* choice for when the window shows itself, with a delay before it closes; a minimal combat view
+  without tabs, list header and footer (the footer stays while it warns); the pull bar out when alone, when no other
+  mob can be read, and for healers and damage dealers in a raid (back by itself for a danger to the player); the Coach
+  strip taking no room when alone until its first message. Nothing reliable is ever hidden (the state, UNKNOWN and its
+  reason, alerts), parts only come back during a fight, and an eye button in the title bar brings everything back with
+  one click and says why it was hidden. Account schema 9 only adds keys (SPEC-02 §3.13); proposed defaults in SPEC-09
+  Q43; decisions SPEC-00 D32–D34.
+
 ## [1.0.0-rc.1] - 2026-11-29
 
 **Release candidate** of `1.0.0`, published as a pre-release for those who want to try it. Every milestone of the plan

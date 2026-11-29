@@ -241,6 +241,21 @@ La barra della riga non si mescola col calore: il riempimento di stato sta sul s
 sopra il calore (e nascosto con il binario nelle righe strette), quindi vale ST-03 com'è (§4.3). Sul fondo mescolato
 direttamente il riempimento non reggerebbe in Aurora (2,75:1): per questo il binario resta opaco.
 
+### 3.9 Zero-clutter (M9)
+
+Fissato in M9.1; il comportamento è in [SPEC-03 §7](SPEC-03-threat-monitor-ui.md#7-zero-clutter-m9). Nessun token,
+font o icona nuovi: la vista minima è la compatta di §3.1 con meno parti.
+
+| Elemento | Aspetto |
+|---|---|
+| Vista minima | barra del titolo da 28 pt, intestazione del mob, barra del pull e striscia del Coach se ci sono, righe da 20 pt; nessuna scheda, nessuna intestazione dell'elenco, nessun piede (che torna, uguale, quando avverte) |
+| Pulsante `eye` | icona `eye` da 16 pt in `text-2`, `text-1` al passaggio del mouse, a sinistra del lucchetto, nello stesso passo dei pulsanti della barra; c'è solo con una parte fuori; senza posto cede prima il nome, mai la pastiglia |
+| Tooltip di `eye` | il tooltip di sempre: titolo in `text-1`, una riga per parte fuori in `text-2`, il motivo del ruolo con la sua categoria, le righe del clic e di Settings in `text-3` |
+| Card *Combat view* | le card di Settings di sempre: menu a tendina, cursore, interruttore, due segmentati *Smart · Always*, la riga *Smart, now:* in `text-2` |
+
+Le parti spariscono e tornano senza animazione (nessuna dissolvenza: in combattimento non deve muoversi nulla che non
+porti un'informazione); con le animazioni accese non cambia.
+
 ## 4. Il tema Warden e i token di stato
 
 ### 4.1 Token del tema Warden
@@ -429,6 +444,8 @@ Il nome pubblico è solo "Finland": nessun nome reale, e-mail o percorso persona
 | **M7.3** barra del pull, lista del Dungeon Focus, anteprime | §3 (righe da pool) | §3.4, §3.7; [SPEC-07 §2.3](SPEC-07-multi-target-heatmap-profiles.md#23-la-barra-del-pull-e-la-lista-uifocuslistlua) |
 | **M8.3** calore delle righe, segni sui riquadri del raid | — | §3.8, §4.2; [SPEC-07 §3](SPEC-07-multi-target-heatmap-profiles.md#3-heatmap-m83) |
 | **M8.4** tavolozze, segni, card *Appearance*, anteprime | §2, §8 | §4.2–§4.4; [SPEC-07 §5](SPEC-07-multi-target-heatmap-profiles.md#5-accessibilità-m84) |
+| **M9.3** vista minima, pulsante `eye`, anteprime | — | §3.1, §3.9; [SPEC-03 §7.3–§7.5](SPEC-03-threat-monitor-ui.md#73-la-vista-minima-in-combattimento-viewminimal) |
+| **M9.4** card *Combat view*, anteprime | §3 (card), §8 | §3.9; [SPEC-03 §7.7](SPEC-03-threat-monitor-ui.md#77-card-comando-diagnostica-demo-e-anteprime) |
 
 ## 7. Cosa non è verificato nel client
 
@@ -451,3 +468,5 @@ elencano (TGA e font su Forever, 9-slice a scala frazionaria, fusione `ADD`, col
 - da M8: il calore delle righe in combattimento (si legge ancora il testo? distrae?); i segni sui riquadri del raid alle
   scale comuni e dopo un cambio del roster; le tavolozze `redgreen` e `blueyellow` guardate da chi è daltonico; le parole
   brevi dei segni in italiano alla dimensione minima.
+- da M9: la vista minima in combattimento alle scale comuni e in italiano; il pulsante `eye` in una barra del titolo
+  stretta, accanto alla parola della pastiglia.

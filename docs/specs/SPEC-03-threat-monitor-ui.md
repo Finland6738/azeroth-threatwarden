@@ -3,7 +3,8 @@
 > Fonte: [specifiche originali](source-specification.md) §5.1, §6. Finestra e comandi (§4–§5) completati in **M1.1**;
 > monitor (§1–§3, §6) completato in **M2.1** (2026-11-25) **prima** dell'esito del probe M0, per decisione del
 > proprietario ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D7): vale per i tre esiti possibili
-> (§1.1) e ciò che il probe può cambiare è marcato **[probe Pn]**; M0.7 lo rivede.
+> (§1.1) e ciò che il probe può cambiare è marcato **[probe Pn]**; M0.7 lo rivede. Lo zero-clutter (§7) è completato
+> in **M9.1** (2026-11-29), dietro l'interruttore `zeroclutter`, per la `v1.1.0` dopo la `v1.0.0`.
 
 ## 1. Cosa mostra il monitor
 
@@ -399,8 +400,9 @@ ricordano ciascuna la propria dimensione (`char.ui.size.compact` e `.wide`, [SPE
   logo, e lo stato non perde la parola.
 - La dimensione si cambia dalla maniglia in basso a destra (icona `dashed`, come Accord), dentro i limiti della
   disposizione; si salva al rilascio. Nella compatta un ridimensionamento a mano spegne l'altezza automatica (§4.7).
-- In combattimento la finestra resta com'è; l'opzione di M2 *Compact in combat* (nascondere le schede in
-  combattimento) è prevista con il monitor.
+- In combattimento la finestra resta com'è. L'opzione *Compact in combat* (nascondere le schede in combattimento),
+  prevista con il monitor e non fatta in M2, è la **vista minima in combattimento** dello zero-clutter (§7.3, M9),
+  dietro l'interruttore `zeroclutter`.
 
 ### 4.3 Barra del titolo e stato del modulo
 
@@ -440,7 +442,7 @@ pagina ricordata. Le card si restringono con la finestra (al massimo 520 pt) e l
 
 | Cosa | Regola |
 |---|---|
-| Apertura al login | secondo `char.ui.shown` (vero la prima volta); da M2.6 con `settings.monitor.show` ([Q13](SPEC-09-risks-open-questions.md), §5.1) |
+| Apertura al login | secondo `char.ui.shown` (vero la prima volta); da M2.6 con `settings.monitor.show` ([Q13](SPEC-09-risks-open-questions.md), §5.1); da M9 anche *In combat only* (§7.2) |
 | Spostamento | trascinando la barra del titolo; la finestra resta nello schermo (`SetClampedToScreen`) e torna dentro a `DISPLAY_SIZE_CHANGED` e `UI_SCALE_CHANGED` |
 | Ridimensionamento | dalla maniglia nell'angolo, entro i limiti della disposizione; la scheda aperta (Monitor, Reports, Settings) si ridispone mentre la misura cambia; la dimensione si salva al rilascio |
 | Posizione | per personaggio (`char.ui.pos`), salvata al rilascio e quando il cambio di disposizione ancora l'angolo in alto a sinistra; `nil` = al centro. Il client non la salva per conto suo (`SetDontSavePosition`) |
@@ -527,6 +529,7 @@ inglese.
 | `demo` | combattimento inventato per provare il monitor | M2 |
 | `mute` | silenzia gli avvisi fino alla fine del combattimento (fuori dal combattimento, del prossimo); di nuovo li riaccende ([SPEC-04 §1.5](SPEC-04-alerts-coach.md#15-opzioni-esclusioni-e-silenzio)) | M3 |
 | `reports` | apre la scheda Reports ([SPEC-05 §3.6](SPEC-05-recording-report-replay.md#36-la-scheda-reports-e-la-card-recording-m45)); con l'interruttore spento risponde *This arrives in v0.4.0.* | M4.5 |
+| `view` | mostra fino alla fine del combattimento ciò che lo zero-clutter ha nascosto, come il pulsante `eye`; senza nulla di nascosto apre la card *Combat view* (§7.7); con l'interruttore spento risponde *This arrives in v1.1.0.* | M9.4 |
 
 Un comando sconosciuto risponde *Unknown command: <x>. Type /atw help.*; un comando di una parte spenta in `Features`
 risponde *This arrives in v0.N.0.* e non fa nulla.
@@ -580,7 +583,7 @@ Precisato in M2.6:
 
 Le aperture e chiusure automatiche non scrivono `char.ui.shown` (che resta la scelta a mano), né la scheda o la
 posizione; con dati in sola lettura le regole sono le stesse. *Compact in combat* (nascondere le schede in combattimento, §4.2) resta
-un'opzione prevista, non in M2.
+un'opzione prevista, non in M2: è la vista minima di §7.3 (M9), che aggiunge anche il valore *In combat only* (§7.2).
 
 ### 5.2 Modalità demo (`/atw demo`, M2.6)
 
@@ -623,3 +626,272 @@ mock sono **ipotesi** fino al probe (SPEC-08 §2), come i significati di §2.3.
 prima): `monitor-values` (party, un DPS in WARNING con la previsione e uno in DANGER), `monitor-state` (*state only*),
 `monitor-unknown` (`none`, *Threat data unavailable*), `monitor-no-target`, `monitor-tank` (la vista del tank con il
 margine). M2.6 aggiunge `monitor-demo` e `settings-monitor` (Nebula e Warden, nelle due lingue). Non si fanno in M2.1: le scene si costruiscono dalle chiavi di lingua e dalla vista, che arrivano con M2.5.
+
+## 7. Zero-clutter (M9)
+
+Idea **E** del proprietario (2026-11-27), pianificata il 2026-11-29 ([issue 84](https://github.com/Finland6738/azeroth-threatwarden/issues/84),
+[Q39](SPEC-09-risks-open-questions.md), D31): *predefiniti intelligenti, così la finestra mostra solo ciò che serve
+ora*. Completato in **M9.1** (2026-11-29); decisioni D32–D34 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)),
+predefiniti proposti in [Q43](SPEC-09-risks-open-questions.md). Si costruisce dietro l'interruttore `zeroclutter`,
+spento su `main` fino a M9.R, e si rilascia come `v1.1.0` dopo la `v1.0.0`
+([ADR 0014, aggiornamento del 2026-11-29](../adr/0014-one-version-per-milestone-and-feature-switches.md#update-2026-11-29-milestones-after-v100)).
+Moduli: `Data/Clutter.lua` (le regole, nessun frame) e le viste che già esistono; piano per step in §7.8–§7.9.
+
+Come M2–M8 prima del probe (D7), le regole leggono il ruolo assegnato al giocatore (**[probe P9]**), il gruppo e il
+combattimento; con `NONE` o un ruolo segreto nulla di ciò che dipende dal ruolo cambia sullo schermo, come per i
+profili ([SPEC-07 §4.3](SPEC-07-multi-target-heatmap-profiles.md#43-la-scelta-automatica-dal-ruolo)).
+
+### 7.1 Principi
+
+- **ZC-01** MUST: nessuna regola toglie ciò che è affidabile e serve in combattimento: la pastiglia dello stato del
+  modulo con il suo tooltip (§4.3), l'intestazione del mob con il distintivo del proprio stato (icona e parola, ST-02)
+  e il suo avviso da 12 pt, ogni riga UNKNOWN con `?` e il motivo nel tooltip (MON-01), la propria riga (§3), un avviso
+  nella striscia del Coach e l'effetto sul bordo ([SPEC-04 §3](SPEC-04-alerts-coach.md#3-la-striscia-del-coach-e-leffetto-visivo-uicoachstriplua-uiwindowlua-m34)),
+  il segno della demo (pastiglia *Demo* e piede *DEMO*). Le regole possono togliere **soltanto** le parti di §7.3 e §7.4:
+  le schede, l'intestazione dell'elenco, il piede (con *Last fight*), la barra del pull con la lista del Dungeon Focus e
+  il posto vuoto della striscia del Coach.
+- **ZC-02** MUST: ogni parte tolta torna con **un clic** (il pulsante `eye`, §7.5), e il suo tooltip dice quali parti
+  sono fuori e **perché**: una parte si toglie solo per un motivo che si può scrivere.
+- **ZC-03** MUST: le regole leggono solo dati **rilevati** ([ADR 0003](../adr/0003-data-reliability-categories.md)): il
+  combattimento (`COMBAT_STARTED`, `COMBAT_ENDED`), il gruppo (`Compat.Group.InGroup`, `Compat.Group.InRaid`), il ruolo
+  assegnato al giocatore (`Compat.Unit.Role("player")`, come lo legge `Data/Profiles.lua`), la portata del tracker dei
+  mob (`MobTracker.Reach`, [SPEC-07 §1.4](SPEC-07-multi-target-heatmap-profiles.md#14-la-portata-mobtrackerreach)) e la
+  demo. Una regola che dipende dal ruolo, con `NONE` o un ruolo segreto, assente o in errore, dà **mostrata**: il ruolo
+  non si indovina (niente specializzazione, come D26).
+- **ZC-04** MUST: **in combattimento una parte può solo tornare, mai andarsene.** Che cosa è fuori si decide a
+  `COMBAT_STARTED` (e fuori dal combattimento quando cambia una regola o un'impostazione). Durante lo scontro una parte
+  torna per un clic, un gruppo raggiunto, un pericolo, un messaggio o un avvertimento (§7.3–§7.4) e resta fino a
+  `COMBAT_ENDED`; ciò che vorrebbe toglierla (un gruppo lasciato, un ruolo cambiato, la portata ridotta, l'impostazione
+  cambiata) aspetta il combattimento successivo. Così la finestra cambia forma all'inizio e alla fine dello scontro, e
+  al più una volta per ogni parte che torna.
+- **ZC-05** MUST: la finestra non salta: il bordo in alto resta dove il giocatore l'ha messo (come §4.7). Con l'altezza
+  automatica la finestra si abbassa o cresce **subito** all'inizio e alla fine dello scontro e cresce subito quando una
+  parte torna (l'attesa `Window.SHRINK_DELAY` resta per le righe, Q34); senza l'altezza automatica la dimensione non
+  cambia e lo spazio delle parti tolte va alle righe.
+- **ZC-06** MUST: un aggiornamento non cambia ciò che il giocatore ha scelto: lo schema 9 dell'account
+  ([SPEC-02 §3.13](SPEC-02-data-model-storage.md#313-schema-9-dellaccount-lo-zero-clutter-m9)) **aggiunge soltanto
+  chiavi** con i loro predefiniti; non riscrive `monitor.show` né alcun valore salvato (la lezione di Q32).
+- **ZC-07** MUST: con l'interruttore `zeroclutter` spento la finestra si apre, si chiude e si dispone come nella
+  `v1.0.0`: `Data/Clutter.lua` non registra ascoltatori e risponde *tutto mostrato*, il valore `combat` vale `auto`, la
+  chiusura aspetta `Window.AUTO_CLOSE` (10 s), nessun pulsante `eye`, nessuna card *Combat view*, `/atw view` risponde
+  *This arrives in v1.1.0.*, nessuna sezione *Clutter* in `/atw debug`; si scrive soltanto lo schema 9 con i suoi
+  predefiniti.
+- **ZC-08** MUST: nulla è protetto: le parti sono frame normali dell'addon, che si mostrano e si nascondono anche in
+  combattimento (§4.1); la finestra non prende mai la tastiera e nessun frame del gioco è toccato.
+- **ZC-09** MUST: nessun lavoro per fotogramma né per tick: `Clutter` decide agli eventi; in combattimento guarda
+  `MOBS_UPDATED` (2 Hz) solo mentre la barra del pull è fuori e può tornare per un pericolo, e allora scorre al più i
+  mob del tracker (`settings.mobs.max`, al più 12).
+
+### 7.2 Quando si mostra la finestra: *In combat only*
+
+`settings.monitor.show` (§5.1, Q13) prende un quarto valore, **`combat`**, e la chiusura dopo lo scontro un'attesa da
+scegliere:
+
+| Valore | Si apre da sola | Si chiude da sola | Al login |
+|---|---|---|---|
+| `auto` (*In group or combat*, predefinito) | a `COMBAT_STARTED` e entrando in un gruppo | `monitor.hideDelay` s dopo `COMBAT_ENDED`, solo fuori da un gruppo (§5.1) | aperta se `char.ui.shown` o in un gruppo |
+| **`combat`** (*In combat only*) | a `COMBAT_STARTED`, da soli e in un gruppo; **non** entrando in un gruppo | `monitor.hideDelay` s dopo `COMBAT_ENDED`, anche in un gruppo, ma **solo se l'ha aperta la regola** | chiusa (un `/reload` in combattimento arriva come `COMBAT_STARTED`) |
+| `always` | al login e dopo ogni `/reload` | mai | aperta |
+| `manual` | mai | mai | secondo `char.ui.shown` |
+
+- **`monitor.hideDelay`**: da 0 a 60 s a passi di 1, predefinito **10** (il `Window.AUTO_CLOSE` di oggi, Q43); 0 chiude
+  a `COMBAT_ENDED`. Vale per `auto` e `combat`; con l'interruttore spento vale 10.
+- **Solo ciò che ha aperto**: con `combat` la chiusura tocca soltanto una finestra che la regola ha aperto in quello
+  scontro. Una finestra aperta dal giocatore (comando, minimappa, Compartment, menu) resta aperta finché non la chiude
+  lui, anche dopo uno scontro. `auto` resta com'è nella `v1.0.0`.
+- La chiusura si annulla come in §5.1: un nuovo combattimento durante l'attesa (in un campo di battaglia il
+  combattimento va e viene: la finestra resta aperta), il giocatore che riapre la finestra o passa a un'altra scheda,
+  l'opzione cambiata. Durante una demo la regola non apre né chiude nulla.
+- Chiusa dal giocatore (Esc, croce) durante uno scontro, non si riapre da sola fino allo scontro successivo (§5.1).
+- Un'apertura automatica mostra la scheda Monitor, già nella vista minima (§7.3); non scrive `char.ui.shown`, la scheda
+  né la posizione. Con dati in sola lettura le regole sono le stesse.
+- `show` e `hideDelay` non stanno nei profili (come `show` oggi, SPEC-07 §4.2): sono scelte della persona, per account.
+
+### 7.3 La vista minima in combattimento (`view.minimal`)
+
+È la *Compact in combat* di §4.2. Vale quando tutto è vero: interruttore acceso, `view.minimal` acceso (predefinito,
+Q43), finestra sulla scheda Monitor (disposizione compatta), giocatore in combattimento o demo in corso. Comincia a
+`COMBAT_STARTED` (o all'inizio della demo, o tornando sul Monitor durante lo scontro) e finisce a `COMBAT_ENDED` (o alla
+fine della demo).
+
+| Parte, dall'alto | Fuori dal combattimento | Vista minima | Perché |
+|---|---|---|---|
+| Barra del titolo (28 pt): logo, nome, pastiglia, `eye` (§7.5), blocco, chiusura | c'è | **c'è**: si trascina, si blocca, si chiude; senza posto sparisce prima il nome (§4.2) | spostare e chiudere servono sempre |
+| Schede (24 pt) | ci sono | **fuori** | in combattimento non si cambia scheda; tornano con `eye`; Settings o Reports aperti da un comando o dal menu sono la disposizione ampia di sempre, con le schede |
+| Intestazione del mob (34 pt, più l'avviso da 12 pt) | c'è | **c'è** | ZC-01 |
+| Barra del pull (20 pt) | — (solo in combattimento, SPEC-07 §2.3) | §7.4 | |
+| Striscia del Coach (18 pt) | §7.4 | §7.4 | |
+| Intestazione dell'elenco (14 pt: ordinamento, *Me on top*) | c'è | **fuori** | l'ordine e *Me on top* restano quelli scelti; si cambiano dalla card *Monitor* o fuori dal combattimento |
+| Righe (20 pt) | ci sono | **ci sono** | ZC-01 |
+| Piede (16 pt: qualità dei dati, *Last fight*) | c'è | **fuori**, tranne quando avverte | in combattimento non c'è un report da aprire; la qualità passa nel tooltip della pastiglia |
+
+- **Il piede che avverte resta.** Il piede torna, e resta fino a `COMBAT_ENDED`, appena il suo testo è in `warn`:
+  letture valide sotto il 50 % o vecchie (§1.5, MON-03), il piede della lista del Dungeon Focus con la portata ridotta
+  (SPEC-07 §2.3), la demo (*DEMO · invented fight, not the game*, che dice che nulla è vero). Nella vista minima il
+  tooltip della pastiglia ha sempre anche la riga della qualità del piede.
+- La vista minima toglie fino a **54 pt** (schede 24, intestazione dell'elenco 14, piede 16; l'intestazione dell'elenco
+  manca già in una finestra bassa, SPEC-04 §3.1).
+- Tornando sulla scheda Monitor durante uno scontro (dopo Settings o Reports) la vista minima riprende; le parti tornate
+  con `eye` restano tornate fino a `COMBAT_ENDED`.
+- Con `view.minimal` spento la finestra in combattimento è quella della `v1.0.0`; le regole di §7.4 valgono lo stesso.
+
+### 7.4 Le parti per ruolo, gruppo e portata
+
+Due parti seguono il ruolo e il gruppo, ognuna con l'impostazione `auto` (*Smart*, predefinito) o `always` (*Always*:
+com'è nella `v1.0.0`). Fuori dalle regole qui sotto, una parte c'è quando c'è oggi.
+
+**Barra del pull e lista del Dungeon Focus** (`view.focus`; esistono solo con l'interruttore `multitarget` e
+`mobs.enabled`, [SPEC-07 §2.3](SPEC-07-multi-target-heatmap-profiles.md#23-la-barra-del-pull-e-la-lista-uifocuslistlua)).
+Con `auto` sono **fuori**:
+
+1. **da soli** (non in un gruppo; il famiglio non conta): in un pull da soli ogni mob è sul giocatore o sul famiglio, e
+   avvisi e Coach lo dicono già; la barra torna da sola entrando in un gruppo durante lo scontro;
+2. **con la portata `target` o `none`** (SPEC-07 §1.4): nessun altro mob si legge e la barra direbbe solo perché; il
+   motivo passa nel tooltip di `eye`. Con `focus-boss` la barra resta (dice che cosa si legge);
+3. **per healer e DPS in un raid** (ruolo letto `HEALER` o `DAMAGER`, `Compat.Group.InRaid` vero): in un raid i mob
+   sono molti e la barra serve a chi li tiene; mai per il tank, mai con un ruolo che non si legge (ZC-03). **Torna da
+   sola per un pericolo al giocatore**, e resta fino a `COMBAT_ENDED`: un mob diverso da quello monitorato in DANGER
+   `aggro` sul giocatore, o con lo stato del giocatore (`selfState`) in DANGER
+   ([SPEC-07 §1.8](SPEC-07-multi-target-heatmap-profiles.md#18-stato-e-rischio-di-un-mob-datamobrisklua)). Gli avvisi
+   sugli altri mob (`alerts.onlyTarget` spento, SPEC-07 §2.5) non cambiano.
+
+Con la barra fuori il tracker dei mob continua a leggere come oggi (la finestra lo vuole ancora): serve al ritorno per
+un pericolo e agli avvisi, e il costo non cambia. Se la lista era aperta a `COMBAT_STARTED`, si chiude.
+
+**Striscia del Coach** (`view.strip`; esiste quando la vuole [SPEC-04 §3.1](SPEC-04-alerts-coach.md#31-la-striscia)).
+Con `auto`, **da soli** la striscia **non ha posto finché non ha qualcosa da dire** (stato `waiting`): fuori dal
+combattimento niente *Advice appears during combat*; in combattimento il primo avviso o consiglio dello scontro le dà
+i suoi 18 pt, che restano fino a `COMBAT_ENDED`. Nessun messaggio si perde: per Alerts e Coach la striscia c'è
+(`CoachStrip.Present()` non cambia) e il posto si apre prima che il messaggio si disegni. Da soli, senza nessun altro
+nella lista, il Coach tace già (SPEC-04 §2.1). In un gruppo, per ogni ruolo, la striscia è com'è oggi: il Coach parla a
+tank, healer e DPS.
+
+**Che cosa vede il giocatore** (`view.minimal` acceso, `view.focus` e `view.strip` su `auto`; *fuori* = tolta, torna
+con `eye`):
+
+| Situazione | Schede, intestazione dell'elenco, piede | Barra del pull | Striscia del Coach |
+|---|---|---|---|
+| Fuori dal combattimento, da soli | ci sono | — | nessun posto (nulla da dire) |
+| Fuori dal combattimento, in un gruppo | ci sono | — | c'è (*Advice appears during combat*) |
+| In combattimento, da soli, ogni ruolo | fuori (il piede torna se avverte) | fuori; torna entrando in un gruppo | posto al primo messaggio |
+| In combattimento, party (non raid), ogni risposta del ruolo | fuori | c'è | c'è |
+| In combattimento, raid, `TANK` | fuori | c'è | c'è |
+| In combattimento, raid, `HEALER` o `DAMAGER` | fuori | fuori; torna per un pericolo al giocatore | c'è |
+| In combattimento, raid, `NONE`, segreto, assente o in errore | fuori | c'è (ZC-03) | c'è |
+| In combattimento, in un gruppo, portata `target` o `none` | fuori | fuori (il motivo nel tooltip di `eye`) | c'è |
+| Demo (anche fuori dal combattimento) | schede e intestazione dell'elenco fuori; il piede resta (*DEMO*) | c'è (il pull inventato) | c'è |
+
+- Con `view.minimal` spento la prima colonna è sempre *ci sono*; con `view.focus` o `view.strip` su `always` la loro
+  colonna è come nella `v1.0.0` in ogni riga.
+- *In un gruppo* è `Compat.Group.InGroup()`, *raid* `Compat.Group.InRaid()`; un campo di battaglia vale come dice il
+  client **[da provare in gioco]**.
+- Durante la demo le regole delle parti non tolgono nulla (il pull inventato si deve vedere); vale solo la vista minima
+  di §7.3.
+- Il ruolo si prende da `PROFILE_ROLE_READ` (nessuna seconda lettura negli stessi momenti di SPEC-07 §4.3), più una
+  lettura di `Compat.Unit.Role("player")` a `COMBAT_STARTED` se non ne è arrivata nessuna; mai in un tick.
+
+### 7.5 Come torna una parte
+
+- **Pulsante `eye`** nella barra del titolo della compatta: icona `eye` (già nell'atlante) da 16 pt in `text-2`
+  (`text-1` al passaggio), a sinistra del blocco. C'è solo mentre almeno una parte è fuori per queste regole (quindi
+  solo in combattimento o in demo); senza posto sparisce prima il nome (§4.2), mai la pastiglia.
+- **Un clic mostra tutto fino alla fine dello scontro** (`Clutter.Reveal()`): schede, intestazione dell'elenco, piede,
+  barra del pull, posto della striscia; il pulsante sparisce. A `COMBAT_ENDED` (o alla fine della demo) si torna alle
+  regole. Nulla si salva.
+- **Tooltip** (proposte `enUS`): *Hidden to keep the window small*, poi una riga per parte fuori con il motivo —
+  *Tabs, list header and footer: minimal combat view*; *Pull bar: you are not in a group*; *Pull bar: no other mob can be
+  read here* con il motivo della portata; *Pull bar: hidden for healers and damage dealers in a raid (group role:
+  Healer, detected)*; *Coach strip: opens with the first message* — poi *Click: show everything until the end of this
+  fight.* e *Settings → Combat view*. Il ruolo si scrive con la sua categoria, come nella card *Profile*.
+- **Altre strade**: `/atw view` fa come il clic (§5); `/atw focus` mostra la barra fuori e apre la lista (SPEC-07 §2.6);
+  da soli un avviso apre la striscia da sé (§7.4).
+
+### 7.6 Impostazioni, profili e preset
+
+Tutte per **account**, schema 9 ([SPEC-02 §3.13](SPEC-02-data-model-storage.md#313-schema-9-dellaccount-lo-zero-clutter-m9)):
+
+| Chiave (`account.settings.`) | Predefinito | Valori | Dove | Nei profili |
+|---|---|---|---|---|
+| `monitor.show` | `auto` (invariato, Q13) | `auto`, `always`, `manual`, **`combat`** | §7.2 | no |
+| `monitor.hideDelay` | 10 | da 0 a 60 s | §7.2 | no |
+| `view.minimal` | `true` | booleano | §7.3 | no |
+| `view.focus` | `auto` | `auto`, `always` (`Config.VIEW_PARTS`) | §7.4 | **sì** |
+| `view.strip` | `auto` | `auto`, `always` | §7.4 | **sì** |
+
+- `view.focus` e `view.strip` entrano in `Config.PROFILE_KEYS` (e `view` in `Config.PROFILE_GROUPS`): un healer che
+  vuole la barra del pull anche in raid mette *Always* nel suo profilo, e il suo profilo da tank resta *Smart*.
+- **Preset**: `auto` nei tre profili (`Config.PRESETS`). Le differenze di ruolo stanno **nelle regole** di §7.4, che
+  leggono il ruolo da sé: così cambiare profilo non cambia nulla a schermo, la migrazione non deve indovinare un
+  ruolo, e lo zero-clutter funziona anche con il profilo scelto a mano o con l'interruttore `profiles` spento.
+- Non stanno nei profili `monitor.show`, `monitor.hideDelay` e `view.minimal`: sono della finestra e della persona,
+  come la finestra e `show` oggi (SPEC-07 §4.2).
+- *Reset settings* (§5) le riporta ai predefiniti come le altre (`view.focus` e `view.strip` al preset del profilo
+  attivo, SPEC-07 §4.4).
+
+### 7.7 Card, comando, diagnostica, demo e anteprime
+
+- **Card *Combat view*** (M9.4; solo con l'interruttore, dopo *Window*):
+  - *Show the window*: un menu a tendina *In group or combat · In combat only · Always · Manually* (con l'interruttore
+    acceso prende il posto del segmentato della card *Monitor*, che tiene il resto);
+  - *Hide after combat*: cursore 0–60 s, salvato al rilascio; attenuato con *Always* e *Manually*;
+  - *Minimal view in combat*: interruttore, con la nota *Tabs, list header and footer step aside during a fight. The
+    eye button brings them back.*;
+  - *Pull bar* e *Coach strip*: segmentati *Smart · Always*; *Pull bar* attenuato con il motivo nel tooltip quando la
+    barra non esiste (*Other mobs are off in Settings.*), *Coach strip* quando Coach e messaggio degli avvisi sono
+    spenti;
+  - una riga *Smart, now:* che dice che cosa fanno le regole nel gruppo e con il ruolo di adesso (`Clutter.Explain()`,
+    per esempio *You are alone: no pull bar, the Coach strip opens with its first message.*);
+  - con l'interruttore `profiles`, la nota *Pull bar and Coach strip are kept in your role profile.*
+  - Fuori dal combattimento ogni scelta vale subito; in combattimento ciò che torna torna subito e ciò che si toglie
+    aspetta lo scontro successivo (ZC-04), e la card lo dice (*Applies at the next fight*). Con dati in sola lettura
+    *Not saved*, come le altre card.
+- **`/atw view`** (M9.4): con una parte fuori la mostra fino alla fine dello scontro e risponde *Everything is shown
+  until the end of this fight.*; senza nulla fuori apre Settings sulla card *Combat view*; con l'interruttore spento
+  *This arrives in v1.1.0.*
+- **`/atw debug`**, sezione *Clutter* (M9.2, con `AddDebugSection`, solo con l'interruttore): impostazioni (`show`,
+  `hideDelay`, `minimal`, `focus`, `strip`), in combattimento sì o no, gruppo (`solo`, `party`, `raid`), ruolo letto e
+  motivo (la parola, mai un nome), portata, per ogni parte `shown`, `hidden` o `waiting` con il codice del motivo
+  (`minimal`, `solo`, `reach`, `raid-role`, `quiet`), *revealed* sì o no, i ritorni da quando l'addon è caricato per
+  causa (`click`, `group`, `danger`, `message`, `warning`), le aperture e chiusure della regola. Mai nomi né GUID.
+- **Demo**: la vista minima sì, le regole delle parti no (§7.4); la regola di §7.2 non apre né chiude nulla; il piede
+  *DEMO* resta.
+- **Anteprime** ([ADR 0013](../adr/0013-design-previews-original-art-invented-data.md), `tools/make_mockups.py`, inglese
+  e italiano): M9.3 `monitor-minimal` (party, un DPS in WARNING e uno UNKNOWN, nei tre temi) e `monitor-minimal-solo`
+  (la striscia senza posto e il tooltip di `eye`); M9.4 `settings-combat-view` (Nebula e Warden).
+
+### 7.8 Moduli, eventi e interruttore
+
+| File | Responsabilità | Bus | Step |
+|---|---|---|---|
+| `Core/Features.lua`, `Tests/test_features.lua` | l'interruttore `zeroclutter`, spento fino a M9.R | — | M9.2 |
+| `Core/Config.lua` (cambio) | lo schema 9 **intero**: `Config.SHOW_MODES` con `combat`, `Config.MONITOR.hideDelay` e `MONITOR_DEFAULTS.hideDelay`, `Config.VIEW_DEFAULTS`, `Config.VIEW_PARTS`, le regole, `view.focus` e `view.strip` in `PROFILE_KEYS`, `PROFILE_GROUPS` e `PRESETS`, `Config.migrations.account[9]` | — | M9.2 |
+| `Data/Clutter.lua` (nuovo, nessun frame; nel TOC dopo `Data/Profiles.lua`) | le regole di §7.3–§7.4 per le parti `tabs`, `listhead`, `footer`, `focus`, `strip`: `Clutter.State(part)` → `shown`, `hidden` o `waiting` e il motivo; `Clutter.Minimal()`; `Clutter.Hidden()` (le righe del tooltip); `Clutter.Reveal()`; `Clutter.Return(part, cause)` (chiamata dalla vista per il piede che avverte e il primo messaggio della striscia); `Clutter.Explain()`; la sezione *Clutter* | emette `CLUTTER_CHANGED()` dopo ogni cambio; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `COMBAT_STARTED`, `COMBAT_ENDED`, `GROUP_CHANGED`, `PROFILE_CHANGED`, `PROFILE_ROLE_READ`, `MOBS_UPDATED` (portata e pericolo, ZC-09), `DEMO_CHANGED`, `TAB_CHANGED`; nessun evento del gioco | M9.2 |
+| `UI/Window.lua` (cambio) | §7.2 (`combat`, `hideDelay`, solo ciò che ha aperto); le schede fuori; il pulsante `eye` e il suo tooltip; l'altezza della cornice con le parti mostrate (§4.7, ZC-05) | ascolta `CLUTTER_CHANGED` | M9.3 |
+| `UI/ThreatList.lua`, `UI/FocusList.lua`, `UI/CoachStrip.lua` (cambi) | intestazione dell'elenco e piede fuori, il piede che avverte; la barra fuori e il suo ritorno; la striscia `waiting` | ascoltano `CLUTTER_CHANGED` | M9.3 |
+| `UI/Settings.lua`, `Core/Commands.lua`, `Locales/enUS.lua`, `Locales/itIT.lua` (cambi) | card *Combat view*, `/atw view`, le chiavi di lingua; pagine del manuale | — | M9.4 |
+
+- L'interruttore `zeroclutter` è nuovo in M9.2; i test che lo vogliono spento lo mettono a `false` in `M.features`, e
+  `test_features.lua` lo tiene spento nel codice rilasciato fino alla `v1.1.0` (M9.R lo aggiunge a `SHIPPED_ON`).
+- `CLUTTER_CHANGED` entra nella tabella del Bus ([SPEC-01 §3.3](SPEC-01-platform-architecture.md#33-eventi-del-bus)).
+
+### 7.9 Test per step
+
+Ogni test che passa per il ruolo gira su ogni risposta di `Compat.Unit.Role("player")` (`TANK`, `HEALER`, `DAMAGER`,
+`NONE`, segreto, assente, errore) con `Fight` e `role(unit, role)`; quelli della barra del pull anche sulle quattro
+portate (`all`, `focus-boss`, `target`, `none`) e sui tre esiti (`Fight.OUTCOMES`).
+
+| Step | Test e casi |
+|---|---|
+| **M9.2** | `test_clutter.lua`: ogni riga della tabella di §7.4 (da soli, party, raid; ogni risposta del ruolo; le portate; demo), `always` e `view.minimal` spento; ZC-04 (in combattimento un gruppo lasciato, un ruolo cambiato, la portata ridotta e un'impostazione tolta aspettano; un gruppo raggiunto, un pericolo, un messaggio, un avvertimento e `Reveal` tornano subito e restano fino a `COMBAT_ENDED`); il pericolo dai mob (`aggro` sul giocatore, `selfState` in DANGER) con il tracker; `CLUTTER_CHANGED` una volta per cambio; nessun lavoro a `MOBS_UPDATED` con la barra mostrata; interruttore spento (nessun ascoltatore, tutto `shown`). In `test_config.lua` lo schema 9 (DAT-20) dai dati degli schemi 8 e 7, con `show` su ognuno dei tre valori e scelte del giocatore che restano, idempotenza, le regole delle chiavi nuove (`combat` accettato, `hideDelay` fuori intervallo al predefinito); in `test_profiles.lua` le chiavi nuove nei profili e nei preset, la migrazione e la copia all'indietro; `test_features.lua`; in `test_diagnostics.lua` la sezione; in `test_api_boundary.lua` `Data/Clutter.lua` |
+| **M9.3** | in `test_window.lua` §7.2 riga per riga (login, `/reload` in combattimento, solo ciò che ha aperto, gli annullamenti, la demo, la chiusura del giocatore, un combattimento che va e viene, `hideDelay` 0 e 60; interruttore spento: `combat` vale `auto` e 10 s), le schede fuori e dentro a `COMBAT_STARTED` e `COMBAT_ENDED`, Settings in combattimento, il pulsante `eye` (c'è solo con parti fuori, righe del tooltip, clic); in `test_comfort.lua` l'altezza con e senza l'altezza automatica, il bordo in alto fermo, nessuna attesa all'inizio e alla fine dello scontro, una parte che torna fa crescere subito; in `test_focus_list.lua` la barra fuori, la lista chiusa, il ritorno per un pericolo, `/atw focus`; in `test_coach_strip.lua` la striscia `waiting`, il primo avviso e il primo consiglio che la aprono senza perdere il messaggio; il piede che avverte; in `Tests/long/test_monitor_budget.lua` il tick con l'interruttore acceso entro i budget di SPEC-08 §8; nessuna riga nel registro del taint del client finto mentre le parti si mostrano e si nascondono in combattimento; con l'interruttore spento gli stessi frame mostrati della `v1.0.0` |
+| **M9.4** | in `test_settings.lua` la card (ogni controllo cambia ciò che M9.3 mostra, *Applies at the next fight*, sola lettura); in `test_commands.lua` le tre risposte di `/atw view`; in `test_ui_texts.lua` le chiavi nuove e le larghezze alla dimensione minima nelle due lingue; in `test_profiles.lua` la card che scrive nel profilo attivo |
+
+### 7.10 Cosa aspetta il probe e il gioco
+
+- **[probe P9]** il ruolo del giocatore in un gruppo dal cercatore, in uno fatto a mano e in un raid: la regola del raid
+  (§7.4, riga 3) vale solo dove il ruolo si legge; **[probe P5]** la portata in istanza (quanto spesso la barra è fuori
+  per `target`).
+- **[da provare in gioco]** (checklist M9.5): la finestra che si apre e si chiude con il combattimento da soli, in party,
+  in raid e in un campo di battaglia (il combattimento che va e viene, `IsInRaid` lì); `GROUP_ROSTER_UPDATE` entrando e
+  uscendo da un gruppo durante uno scontro; la vista minima leggibile alle scale comuni e in italiano; il pulsante `eye`
+  in una barra del titolo stretta; nessuna riga di taint (`/console taintLog 1`) e nessun `ADDON_ACTION_BLOCKED`.

@@ -9,7 +9,7 @@ Coach strip. The owner's idea **E** of 2026-11-27, planned on 2026-11-29
 nothing the role or group does not need takes room, and every hidden part comes back with one click; released as
 `v1.1.0` after `v1.0.0`.
 
-*State (2026-11-29): planned. Nothing is built yet.*
+*State (2026-11-29): specified (M9.1, SPEC-03 §7). Nothing is built yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). M9 is built now, step by step, behind its own switch `zeroclutter` in `Core/Features.lua`, **off** on `main`:
@@ -48,9 +48,14 @@ nothing the role or group does not need takes room, and every hidden part comes 
   section, demo, tests per step and what waits for the game; SPEC-02 the next account schema (**9** if no other step
   took it); SPEC-00 §5 and D-entries; SPEC-09 new Q for the defaults; the steps below detailed.
 - Done when:
-  - [ ] SPEC-03 §7 says, for every key, role answer, group and combat state, what the player sees and how each hidden
+  - [x] SPEC-03 §7 says, for every key, role answer, group and combat state, what the player sees and how each hidden
     part comes back; nothing reliable (state, UNKNOWN, reason, alert) can be hidden by a rule; the defaults are a
     proposed answer in SPEC-09; `check_docs.py` passes.
+  - *Done (2026-11-29)*: SPEC-03 §7 (ZC-01–ZC-09; `combat` and `monitor.hideDelay`; the minimal view; the pull bar out
+    solo, with reach `target`/`none` and for healers and damage dealers in a raid, back for a danger to the player; the
+    Coach strip without room solo until its first message; parts only come back during a fight; the `eye` button;
+    `/atw view`); SPEC-02 §3.13 account schema **9** (a no-op migration, `view.focus` and `view.strip` in the profiles
+    with `auto` presets); SPEC-00 D32–D34; SPEC-01 `zeroclutter` and `CLUTTER_CHANGED`; ui-style §3.9; SPEC-09 Q43.
 - Real client: none (specification).
 
 ### M9.2 — Clutter rules, settings and the next account schema
@@ -77,9 +82,9 @@ nothing the role or group does not need takes room, and every hidden part comes 
 - Spec: SPEC-03 §4.2, §4.7, §7; ui-style
 - Scope: behind the switch: in `UI/Window.lua` the *In combat only* show rule and the minimal combat view (tabs and
   footer out in combat, back at `COMBAT_ENDED`; the top edge fixed; the auto height of M8.4b following the parts
-  shown); `UI/FocusList.lua` and the pull bar collapsed to one line with the reason, or hidden, as `CLUTTER_CHANGED`
-  says; `UI/CoachStrip.lua` hidden where the rules say; one click (or the collapsed line) brings a part back until the
-  next combat; previews of the minimal view (three themes, both languages).
+  shown); the list header and the footer out in combat (the footer back while it warns); `UI/FocusList.lua` the pull bar and
+  list out, or back for a danger to the player, as `CLUTTER_CHANGED` says (no collapsed line: SPEC-03 §7.4); `UI/CoachStrip.lua` without room (`waiting`) where the rules say, opened by its first message; the `eye` button in
+  the title bar brings every part back until the end of the fight; previews of the minimal view (three themes, both languages).
 - Done when:
   - [ ] The window opens and closes with combat as the setting says, never during a demo, never taking keys in
     combat; the minimal view keeps the state badge, UNKNOWN and its reason visible; a hidden part comes back with one
@@ -96,8 +101,7 @@ nothing the role or group does not need takes room, and every hidden part comes 
 - Depends on: M9.3
 - Spec: SPEC-03 §7; SPEC-07 §4.2
 - Scope: behind the switch: the *Combat view* card in `UI/Settings.lua` (show rule, minimal view, the parts per role),
-  saved into the active profile where SPEC-03 §7 says; the presets of `tank`, `healer`, `damager`; `/atw view` (or the
-  name M9.1 fixes) in `Core/Commands.lua`; the locale keys in `enUS` and `itIT`; the wiki *Settings*, *Interface Tour*,
+  saved into the active profile where SPEC-03 §7 says; the presets of `tank`, `healer`, `damager` (`auto` for all, SPEC-03 §7.6); `/atw view` in `Core/Commands.lua`; the locale keys in `enUS` and `itIT`; the wiki *Settings*, *Interface Tour*,
   *Threat Monitor* and *Commands* pages and a section *Zero-clutter* (both languages); previews of the card.
 - Done when:
   - [ ] Every option of the card changes what M9.3 shows, at once out of combat and at the next combat in combat; the

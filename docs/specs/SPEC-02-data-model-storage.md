@@ -108,8 +108,8 @@ lo **schema 1** qui sotto è quello che M1.5 realizza; nessuna chiave dipende da
 
 | Chiave | Contenuto | Da |
 |---|---|---|
-| `db.schema` | numero di versione dello schema | M1 (schema 1), M2 (schema 2, §3.5), M3 (schema 3, §3.6), M4 (schema 4, §3.7), correzione Q7 (schema 5, §3.8), M7 (schema 6, §3.10), M8 (schema 7, §3.11; schema 8, §3.12) |
-| `db.settings` | lingua, aspetto, minimappa (M1); soglie, frequenza, quando mostrare la finestra, ordinamento (M2); avvisi e Coach (M3, §3.6); registrazione e suoi limiti (M4, §3.7); altri mob e avvisi sugli altri mob (M7, §3.10); heatmap, tavolozza e segni (M8, §3.11) | M1 → |
+| `db.schema` | numero di versione dello schema | M1 (schema 1), M2 (schema 2, §3.5), M3 (schema 3, §3.6), M4 (schema 4, §3.7), correzione Q7 (schema 5, §3.8), M7 (schema 6, §3.10), M8 (schema 7, §3.11; schema 8, §3.12), M9 (schema 9, §3.13) |
+| `db.settings` | lingua, aspetto, minimappa (M1); soglie, frequenza, quando mostrare la finestra, ordinamento (M2); avvisi e Coach (M3, §3.6); registrazione e suoi limiti (M4, §3.7); altri mob e avvisi sugli altri mob (M7, §3.10); heatmap, tavolozza e segni (M8, §3.11); la vista in combattimento e l'attesa prima della chiusura (M9, §3.13) | M1 → |
 | `db.sessions` | registrazioni (§4), la più vecchia prima; il contenuto lo controlla `Data/Storage.lua` | M4 (schema 4, §3.7) |
 | `db.profiles` | i tre profili per ruolo (`tank`, `healer`, `damager`), §3.11 | M8 (schema 7) |
 | `db.corrupt` | tabelle danneggiate messe da parte (§3.4) | M1 |
@@ -117,7 +117,7 @@ lo **schema 1** qui sotto è quello che M1.5 realizza; nessuna chiave dipende da
 | `char.profile` | profilo attivo, scelta dal ruolo, ultimo ruolo (§3.11) | M8 (schema 3) |
 
 Ogni milestone che cambia la forma dei dati alza lo schema di uno con una migrazione (DAT-20); il numero esatto lo
-fissa lo step di specifica di quella milestone (M2.1, M3.1, M4.1, M5.1, M7.1, M8.1). Le impostazioni dell'aspetto e la lingua sono
+fissa lo step di specifica di quella milestone (M2.1, M3.1, M4.1, M5.1, M7.1, M8.1, M9.1). Le impostazioni dell'aspetto e la lingua sono
 per **account** (gusti della persona, come in Accord); la finestra è per **personaggio**.
 
 ### 3.2 Schema 1: account (`AzerothThreatwardenDB`)
@@ -424,6 +424,37 @@ Richiesta del proprietario (2026-11-28): report e replay si raggiungono senza co
 - **Personaggio** (schema 3, invariato): le chiavi nuove `ui.autoHeight` e `ui.maxRows` le aggiungono i predefiniti,
   come ogni chiave nuova di una variabile non ancora rilasciata con quello schema; una versione precedente le lascia
   come sono (§3.4, punto 7). `Config:ResetWindow` riporta anche `ui.autoHeight` al predefinito, non `ui.maxRows`.
+
+### 3.13 Schema 9 dell'account: lo zero-clutter (M9)
+
+Fissato in **M9.1**, realizzato **tutto** da **M9.2** (chiavi, regole, predefiniti, profili e la migrazione), anche
+con l'interruttore `zeroclutter` spento, come gli schemi 6 e 7 ([SPEC-03 §7.6](SPEC-03-threat-monitor-ui.md#76-impostazioni-profili-e-preset)).
+Nessun altro step ha preso lo schema 9: lo schema dell'account passa da **8 a 9**; quello del personaggio resta **3**
+(nulla dello zero-clutter si salva per personaggio: il *mostra tutto* di `eye` vale per lo scontro e non si scrive).
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.monitor.show` | stringa | `"auto"` (invariato) | enum `Config.SHOW_MODES` = `auto`, `always`, `manual`, **`combat`** | quando si mostra la finestra ([SPEC-03 §7.2](SPEC-03-threat-monitor-ui.md#72-quando-si-mostra-la-finestra-in-combat-only)) |
+| `settings.monitor.hideDelay` | numero intero | `10` | da 0 a 60 (`Config.MONITOR.hideDelay`) | secondi dopo lo scontro prima che la finestra si chiuda da sola |
+| `settings.view` | tabella | `{}` | — | |
+| `settings.view.minimal` | booleano | `true` | — | la vista minima in combattimento ([SPEC-03 §7.3](SPEC-03-threat-monitor-ui.md#73-la-vista-minima-in-combattimento-viewminimal)) |
+| `settings.view.focus` | stringa | `"auto"` | enum `Config.VIEW_PARTS` = `auto`, `always` | barra del pull e lista del Dungeon Focus ([SPEC-03 §7.4](SPEC-03-threat-monitor-ui.md#74-le-parti-per-ruolo-gruppo-e-portata)) |
+| `settings.view.strip` | stringa | `"auto"` | enum `Config.VIEW_PARTS` | il posto della striscia del Coach |
+| `profiles.<id>.view.focus`, `profiles.<id>.view.strip` | stringa | `"auto"` nei tre preset | la regola della stessa chiave sotto `settings` | le chiavi nuove di `Config.PROFILE_KEYS` |
+
+- **Perché uno schema nuovo**: la `v1.0.0` (schema 8) troverebbe `show = "combat"` fuori dall'enumerazione e lo
+  riporterebbe ad `auto` scrivendolo (§3.4, punto 6, DAT-22): con lo schema 9 una versione precedente lavora in sola
+  lettura (§3.4, punto 4) e non tocca la scelta. Le altre chiavi da sole non lo chiederebbero (punto 7).
+- **Migrazione `Config.migrations.account[9]`**: **non cambia nessun valore** (ZC-06, la lezione di Q32): le chiavi
+  nuove le aggiungono i predefiniti, in `settings` e in ogni profilo già presente (i profili prendono il valore del
+  loro preset, `auto`); `monitor.show` resta com'è. Così chi aggiorna dalla `v1.0.0` o dalla `v1.0.0-rc.1` non vede
+  nulla cambiare finché l'interruttore è spento, e dalla `v1.1.0` trova la vista minima e le parti *Smart* come le chiavi
+  nuove dicono. Il test parte dai dati degli schemi 8 e 7, con `show` su ognuno dei tre valori di oggi e con valori
+  scelti dal giocatore e fuori regola (DAT-20); idempotente.
+- Un valore sbagliato torna al predefinito (DAT-22); in un profilo al valore del preset, come §3.11.
+- Non si salvano: il gruppo, il ruolo e la portata letti, che cosa è fuori in questo scontro, il *mostra tutto*, chi ha
+  aperto la finestra. Nessun nome né GUID.
+- Le sessioni registrate (§4) non cambiano.
 
 ## 4. Sessioni registrate (schema 4, M4)
 
