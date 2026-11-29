@@ -8,6 +8,10 @@ page with the documentation of limits, and the full release check
 **Exit criterion:** the full release checklist passes; released as `v0.8.0` and then, with nothing left in the plan,
 `v1.0.0`.
 
+*State (2026-11-29): M8 is complete in code (steps M8.1–M8.8, offline tests in CI) and released as `v0.8.0` (M8.R).
+The exit criterion needs the game and is **open** until the owner runs the
+[full release check](../checklists/release.md).*
+
 > **Before the probe** (owner's decision D7, as M2–M7). M8 is specified and built offline for every outcome of the
 > probe. Two things depend on the game more than the rest: the automatic choice of a profile needs the assigned role to
 > be readable (P9), and the raid-frame marks must cause no taint, which only the game's taint log can show. Both have a
@@ -294,8 +298,16 @@ every key M8.3 and M8.4 need, even with the switches off.
   `tools/ship_step.py --no-merge`, the pull request stays open with the question until the owner answers; then the
   fast-forward of `main`, the tag and the GitHub Release.
 - Done when:
-  - [ ] `v0.8.0`: the three switches are on; changelog promoted, status updated; the checks are green (quick and long);
+  - [x] `v0.8.0`: the three switches are on; changelog promoted, status updated; the checks are green (quick and long);
     the dry run is green, and the tag `v0.8.0` and its GitHub Release exist.
   - [ ] `v1.0.0`: the preparation is in its branch and an open pull request with the question (not fast-forwarded to
     `main`, so that `main` never says `1.0.0` without the tag), the dry run is green; the merge, the tag `v1.0.0` and
     its GitHub Release happen **only after the owner's answer to Q31**.
+- *Done, `v0.8.0` (2026-11-29): `profiles`, `heatmap` and `accessibility` switched on, changelog promoted, status, wiki,
+  the M8 checklist and the CurseForge draft updated (commit `16b8753`, pull request 80; tests of the addon without the
+  M8 parts now set those switches off; 1939 tests, 2010 with `--long`, locally and in the *Long tests* workflow). The
+  dry run of the Release workflow was green; annotated tag `v0.8.0` on that commit,
+  [GitHub Release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.8.0) with the changelog section
+  as notes and `AzerothThreatwarden-v0.8.0-forever.zip` (200 entries, all in `AzerothThreatwarden/`;
+  `## Version: v0.8.0`). CurseForge skipped (no project ID and no `CF_API_KEY`, SPEC-09 Q6). The zip has not been
+  installed or run in the game; the M0 probe, the M1–M8 checklists and the full release check are still open.*

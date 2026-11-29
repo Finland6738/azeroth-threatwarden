@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- M8.R: `v0.8.0` released on GitHub; the first box of the release step is ticked in the M8 milestone file. CurseForge
+  was skipped (no project ID and no `CF_API_KEY`).
+
 ## [0.8.0] - 2026-11-29
 
 The eighth test version: **role profiles, the heatmap and accessibility** (milestone M8), switched on, with a
