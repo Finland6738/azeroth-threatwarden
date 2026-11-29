@@ -6,8 +6,19 @@
 local MARK = "\194\171"   -- « opens a marker, » closes it
 local END = "\194\187"
 
+-- Texts that are not language: addresses and what the theme or the client gives.
+local PLAIN = {
+	["https://github.com/Finland6738/azeroth-threatwarden"] = true,
+	["https://ko-fi.com/finland6738"] = true,
+}
+
 -- Replaces each string of `code` by «KEY», followed by its placeholders so that string.format still works.
 local function mark(code)
+	-- the Language card shows each language's own name, read from that language's table
+	for _, other in ipairs(AzerothThreatwarden.Config.LANGUAGES) do
+		local strings = AzerothThreatwarden.Locale.Strings(other)
+		if other ~= code and strings then PLAIN[AzerothThreatwarden.Locale.Name(other)] = true end
+	end
 	local strings = AzerothThreatwarden.Locale.Strings(code)
 	for key, text in pairs(strings) do
 		local holders = {}
@@ -15,12 +26,6 @@ local function mark(code)
 		strings[key] = MARK .. key .. table.concat(holders) .. END
 	end
 end
-
--- Texts that are not language: addresses and what the theme or the client gives.
-local PLAIN = {
-	["https://github.com/Finland6738/azeroth-threatwarden"] = true,
-	["https://ko-fi.com/finland6738"] = true,
-}
 
 -- Every window of the addon, opened on every page.
 local function build()
@@ -189,7 +194,7 @@ describe("the screens in Italian", function()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
-			if it_[key] ~= text then translated[text] = key end
+			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
 		end
 		local found = {}
 		for _, text in ipairs(texts(build())) do
@@ -300,7 +305,7 @@ describe("the Profile card in Italian", function()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
-			if it_[key] ~= text then translated[text] = key end
+			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
 		end
 		build()
 		local f = ATW.Window:Frame().pages.settings.view.settings
@@ -360,23 +365,57 @@ describe("nothing on screen without a locale key, with accessibility (M8.4)", fu
 	end)
 end)
 
-describe("the short words of the marks fit their cells (SPEC-07 §5.3)", function()
+-- LOC-04 (SPEC-08 §7): in every language present, the words of the state badges, of the compact tabs and of the marks
+-- fit at the minimum size. A key a partial language lacks shows in English. The mock's width: 6 pt a glyph.
+local BADGE_MAX = 96   -- the state column of a row: the icon, the paddings (25 pt) and the word
+
+local function fitProblems(words, base, trendWidth, minWidth)
+	local problems = {}
+	local function width(key)
+		return select(2, (words[key] or base[key]):gsub("[^\128-\191]", "")) * 6
+	end
+	local function limit(keys, extra, most)
+		for _, key in ipairs(keys) do
+			if width(key) + extra > most then problems[#problems + 1] = key end
+		end
+	end
+	limit({ "STATE_SAFE", "STATE_WARNING", "STATE_DANGER", "STATE_UNKNOWN" }, 25, BADGE_MAX)
+	limit({ "MARK_UP", "MARK_DOWN", "MARK_FLAT", "MARK_OLD" }, 0, trendWidth)
+	limit({ "MARK_TANK", "MARK_HEALER", "MARK_DPS", "MARK_HOLDER", "MARK_PIN", "MARK_COACH", "MARK_MUTE" }, 0, 48)
+	-- the compact tabs side by side: each its word and 8 pt on both sides, at least 48, 4 pt apart
+	local tabs = -4
+	for _, key in ipairs({ "TAB_MONITOR", "TAB_REPORTS", "TAB_SETTINGS" }) do
+		tabs = tabs + math.max(48, width(key) + 16) + 4
+	end
+	if tabs > minWidth then problems[#problems + 1] = "the compact tabs: " .. tabs end
+	return problems
+end
+
+describe("the short words fit their places in every language (SPEC-07 §5.3, SPEC-08 LOC-04)", function()
 	before_boot(function(M) M.features = { monitor = true, multitarget = true, accessibility = true } end)
 
-	it("in English and in Italian", function()
+	local function limits()
 		local ATW = AzerothThreatwarden
-		local TREND = ATW.ThreatList.TREND_WIDTH
-		for _, lang in ipairs({ "enUS", "itIT" }) do
-			local words = ATW.Locale.Strings(lang)
-			for _, key in ipairs({ "MARK_UP", "MARK_DOWN", "MARK_FLAT", "MARK_OLD" }) do
-				-- the mock's width: 6 pt a byte; "−" is one glyph
-				local glyphs = select(2, words[key]:gsub("[^\128-\191]", ""))
-				truthy(glyphs * 6 <= TREND, lang .. " " .. key)
-			end
-			for _, key in ipairs({ "MARK_TANK", "MARK_HEALER", "MARK_DPS", "MARK_HOLDER", "MARK_PIN", "MARK_COACH",
-				"MARK_MUTE" }) do
-				truthy(#words[key] * 6 <= 48, lang .. " " .. key)
+		return ATW.ThreatList.TREND_WIDTH, ATW.Config.SIZES.compact.minW
+	end
+
+	it("state badges, compact tabs and marks", function()
+		local ATW = AzerothThreatwarden
+		local base, trend, minWidth = ATW.Locale.Strings("enUS"), limits()
+		local seen = 0
+		for _, code in ipairs(ATW.Config.LANGUAGES) do
+			if code ~= "auto" then
+				seen = seen + 1
+				deepEq(fitProblems(ATW.Locale.Strings(code), base, trend, minWidth), {}, code)
 			end
 		end
+		truthy(seen >= 2)
+	end)
+
+	it("and the check itself finds words too long", function()
+		local base, trend, minWidth = AzerothThreatwarden.Locale.Strings("enUS"), limits()
+		local long = string.rep("x", 40)
+		deepEq(fitProblems({ STATE_DANGER = long, MARK_UP = long, MARK_PIN = long, TAB_SETTINGS = long }, base, trend,
+			minWidth), { "STATE_DANGER", "MARK_UP", "MARK_PIN", "the compact tabs: 380" })
 	end)
 end)

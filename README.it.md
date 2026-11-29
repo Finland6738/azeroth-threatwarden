@@ -80,7 +80,8 @@ e puoi cancellarle ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
 
 - Target: WoW Forever, `## Interface: 16001`; Lua 5.1 con Ace3 incorporato.
 - Threat letta solo dall'API della threat del gioco, su eventi e con un campionamento limitato in combattimento.
-- Inglese predefinito, italiano dalla prima versione; un'altra lingua è un solo file.
+- Inglese predefinito, italiano dalla prima versione; un'altra lingua è un file e una riga del TOC, anche parziale
+  ([Tradurre](docs/wiki/Translating-it.md)).
 - Lo stile della famiglia di addon del proprietario (Finland Dragon Credit Points, Azeroth Accord), con un tema
   **Warden** ricavato dal logo.
 - Test offline con un client finto e combattimenti scriptati.

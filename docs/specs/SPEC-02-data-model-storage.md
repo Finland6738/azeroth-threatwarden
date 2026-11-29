@@ -126,7 +126,7 @@ per **account** (gusti della persona, come in Accord); la finestra è per **pers
 |---|---|---|---|---|
 | `schema` | intero ≥ 0 | `1` | — | versione |
 | `settings` | tabella | `{}` | — | |
-| `settings.language` | stringa | `"auto"` | enum `Config.LANGUAGES` = `auto`, `enUS`, `itIT` | lingua dell'interfaccia ([SPEC-09 Q5](SPEC-09-risks-open-questions.md), [SPEC-01 §10](SPEC-01-platform-architecture.md#10-lingue-corelocalelua)); vale dopo `/reload` |
+| `settings.language` | stringa | `"auto"` | enum `Config.LANGUAGES`: `auto`, `enUS` e ogni altra lingua registrata da `Locales/` (M8.5; un valore senza file torna ad `auto`) | lingua dell'interfaccia ([SPEC-09 Q5](SPEC-09-risks-open-questions.md), [SPEC-01 §10](SPEC-01-platform-architecture.md#10-lingue-corelocalelua)); vale dopo `/reload` |
 | `settings.theme` | stringa | `"nebula"` | enum `Config.THEMES` = `nebula`, `aurora`, `warden` | tema ([ui-style §2](ui-style.md#2-impostazioni-dellaspetto)) |
 | `settings.effects` | booleano | `true` | — | bagliori e testo neon |
 | `settings.animations` | booleano | `true` | — | movimento di `UI/Motion.lua` |

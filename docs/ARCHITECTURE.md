@@ -290,8 +290,13 @@ internal tables reachable through `AzerothThreatwarden` exist for tests and may 
 
 ### Adding a language
 
-One more file in `Locales/` that calls `ns.Locale.Register("<code>", { … })`, one line in the TOC and a value in
-`Config.LANGUAGES`; the locale test checks keys and placeholders. A translator guide comes in M8.5: a new language is one file and one TOC line, partial files fall back to English, and `tools/check_addon.py` checks placeholders ([SPEC-08 §7](specs/SPEC-08-quality-probe-release.md#7-traduzioni-e-controlli-delle-lingue-m85)).
+One more file in `Locales/` that calls `ns.Locale.Register("<code>", { LANGUAGE_NAME = "…", … })` and one line in the
+TOC with the other languages. `Config.LANGUAGES` is derived from the registered tables (`Locale.Choices`), and the
+*Language* card shows each language's own name. A new file may be partial (missing keys fall back to English, counted as
+a warning); `itIT` stays complete. `tools/check_addon.py` and the tests check the files, and `Tests/new_locale.py` adds
+a partial `deDE` to a temporary copy to prove nothing else is needed
+([SPEC-08 §7](specs/SPEC-08-quality-probe-release.md#7-traduzioni-e-controlli-delle-lingue-m85), the wiki page
+[Translating](wiki/Translating.md)).
 
 ## 6. What is planned and not there yet
 

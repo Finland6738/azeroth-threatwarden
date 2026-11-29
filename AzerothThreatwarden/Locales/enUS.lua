@@ -3,6 +3,9 @@
 local ADDON_NAME, ns = ...
 
 ns.Locale.Register("enUS", {
+	-- The name of this language in this language, shown by the Language card.
+	LANGUAGE_NAME = "English",
+
 	ADDON_TITLE = "Azeroth Threatwarden",
 
 	-- The window (SPEC-03 §4)
@@ -290,8 +293,6 @@ ns.Locale.Register("enUS", {
 	SET_FONT_NOTE = "A change of font is complete only after you restart the game.",
 	SET_LANGUAGE = "Language",
 	LANGUAGE_AUTO = "Automatic",
-	LANGUAGE_ENUS = "English",
-	LANGUAGE_ITIT = "Italiano",
 	SET_LANGUAGE_NOTE = "Automatic follows the language of your game. A change takes effect after a reload of the interface.",
 	SET_RELOAD = "Reload now",
 	SET_WINDOW = "Window",

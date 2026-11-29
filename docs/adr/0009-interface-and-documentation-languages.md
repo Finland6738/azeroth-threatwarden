@@ -42,3 +42,12 @@ data is read, `Core/Locale.lua` picks the active one from `account.settings.lang
 effect after `/reload`, and Settings offers *Reload now*. Point 1 reads "every visible string is a key of
 `Locales/enUS.lua`"; points 3–5 are unchanged ([SPEC-01 §10](../specs/SPEC-01-platform-architecture.md#10-lingue-corelocalelua)).
 AceLocale is not embedded ([ADR 0005](0005-embedded-ace3-savedvariables-and-schema-versions.md), update).
+
+## Update (2026-11-29, M8.5)
+
+Point 1 is now literal: another language is one file in `Locales/` (with `LANGUAGE_NAME`, its name in itself) and one
+TOC line. The list of languages a player can choose is derived from the registered tables, so no code changes. A
+language other than Italian may be partial (missing keys show in English; `tools/check_addon.py` warns with their
+number); `enUS` stays the base and `itIT` stays complete. Point 3 applies in full to `itIT`; for other languages the
+missing and identical-to-English checks do not apply. The translator guide is the wiki page
+[Translating](../wiki/Translating.md) ([SPEC-08 §7](../specs/SPEC-08-quality-probe-release.md#7-traduzioni-e-controlli-delle-lingue-m85)).

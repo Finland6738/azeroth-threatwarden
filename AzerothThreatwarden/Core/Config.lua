@@ -51,9 +51,9 @@ Config.DEV = true
 Config.VARIABLES = { account = "AzerothThreatwardenDB", char = "AzerothThreatwardenCharDB" }
 Config.SCOPES = { "account", "char" }
 
--- The enumerations of SPEC-02 §3.2 and §3.3. LANGUAGES is the one list of the languages a player can choose: every
--- code but "auto" has its file in Locales/ (test_language.lua checks both ways).
-Config.LANGUAGES = { "auto", "enUS", "itIT" }
+-- The enumerations of SPEC-02 §3.2 and §3.3. LANGUAGES is the list of the languages a player can choose, "auto" and
+-- every table the files of Locales/ registered (they load before this file; SPEC-08 LOC-01).
+Config.LANGUAGES = ns.Locale.Choices()
 Config.THEMES = { "nebula", "aurora", "warden" }
 Config.FONT_SOURCES = { "addon", "game" }
 Config.TABS = { "monitor", "settings", "reports" }   -- "reports" from M4 (shown only with its switch, UI/Window.lua)

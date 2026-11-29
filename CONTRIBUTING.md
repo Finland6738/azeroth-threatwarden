@@ -41,6 +41,8 @@ specification in `docs/specs/` is in Italian; the user manual in `docs/wiki/` is
 - Every game API call goes through `Core/Compat.lua`; a secret value is never read.
 - Every visible string goes through the addon's language table (`L["KEY"]`, `Core/Locale.lua`) and exists in `enUS`
   and `itIT`. The architecture is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- **Translations**: a new language is one file in `Locales/` and one line in the TOC, and may be partial; follow the
+  wiki page [Translating](docs/wiki/Translating.md) ([in italiano](docs/wiki/Translating-it.md)).
 - Saved data changes need a schema migration ([ADR 0005](docs/adr/0005-embedded-ace3-savedvariables-and-schema-versions.md)).
 - Libraries are never committed: they are pinned in `.pkgmeta`.
 

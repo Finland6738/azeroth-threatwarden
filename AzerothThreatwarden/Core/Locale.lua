@@ -70,6 +70,25 @@ function Locale.Active()
 	return activeCode
 end
 
+-- The choices of the *Language* setting (SPEC-08 LOC-01): "auto", English, then every other registered language in
+-- code order. Asked after the files of Locales/ have loaded.
+function Locale.Choices()
+	local codes = {}
+	for code in pairs(tables) do
+		if code ~= Locale.BASE then codes[#codes + 1] = code end
+	end
+	table.sort(codes)
+	table.insert(codes, 1, Locale.BASE)
+	table.insert(codes, 1, "auto")
+	return codes
+end
+
+-- The name of a language in that language (LANGUAGE_NAME of its own file, never the active one), or its code.
+function Locale.Name(code)
+	local name = tables[code] and tables[code].LANGUAGE_NAME
+	return type(name) == "string" and name or code
+end
+
 -- The registered table of a language, nil when it has no file.
 function Locale.Strings(code)
 	return tables[code]

@@ -155,6 +155,37 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		end)
 	end
 
+	-- SPEC-08 LOC-04: COA-04 holds in every language present, whichever they are. A class or an ability keeps its
+	-- English name often enough for that list to serve every language (a language adds its own words to ABILITY above);
+	-- the one advice about spells names no number, so no COACH_ or ALERT_ string holds a digit of its own.
+	local function coa04(words)
+		local problems = {}
+		for key, text in pairs(words) do
+			if key:sub(1, 6) == "COACH_" or key:sub(1, 6) == "ALERT_" then
+				for _, word in ipairs(ABILITY) do
+					if has(text, word) then problems[#problems + 1] = key .. ": " .. word end
+				end
+				-- [0-9], not %d: on Windows %d also matches a byte of an accented letter ("più")
+				if text:gsub("%%[%.%d]*%a", ""):find("[0-9]") then problems[#problems + 1] = key .. ": a number" end
+			end
+		end
+		table.sort(problems)
+		return problems
+	end
+
+	it("name no class, ability or rank number in any language present (COA-04, LOC-04)", function()
+		local seen = 0
+		for _, code in ipairs(Mock.ns.Config.LANGUAGES) do
+			if code ~= "auto" then
+				seen = seen + 1
+				deepEq(coa04(strings(code)), {}, code)
+			end
+		end
+		truthy(seen >= 2)
+		deepEq(coa04({ COACH_X = "Taunt!", ALERT_X = "Rang 3", ALERT_Y = "%d %% (%.1f)", OTHER = "Mage 3" }),
+			{ "ALERT_X: a number", "COACH_X: Taunt" })
+	end)
+
 	it("keep the messages within 60 characters in English with the longest arguments (WR-06)", function()
 		local L = strings("enUS")
 		local keys = {}

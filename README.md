@@ -82,8 +82,8 @@ you can delete them ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
   with embedded Ace3.
 - Threat read only from the game's unit threat API, on events and by bounded sampling during combat
   ([ADR 0004](docs/adr/0004-threat-from-the-unit-threat-api-sampled-in-combat.md)).
-- English by default, Italian from the first version; another language is one file
-  ([ADR 0009](docs/adr/0009-interface-and-documentation-languages.md)).
+- English by default, Italian from the first version; another language is one file and one TOC line, and may be
+  partial ([Translating](docs/wiki/Translating.md), [ADR 0009](docs/adr/0009-interface-and-documentation-languages.md)).
 - The look of the owner's addon family (Finland Dragon Credit Points, Azeroth Accord), with a **Warden** theme drawn
   from the logo ([ADR 0015](docs/adr/0015-interface-follows-the-ecosystem-style.md)).
 - Offline tests with a mock client and scripted fights ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)).

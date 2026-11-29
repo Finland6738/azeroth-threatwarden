@@ -502,7 +502,9 @@ errori degli ascoltatori); Scheduler (tick attivi, ms per tick); poi le sezioni 
 - **ARC-14** MUST: i file di `Locales/` registrano la loro tabella con `ns.Locale.Register(code, strings)` qualunque sia
   la lingua del client; `Locales/enUS.lua` è la base. All'`ADDON_LOADED`, letti i dati salvati, `Locale.Apply` sceglie
   la lingua attiva da `account.settings.language` ([SPEC-09 Q5](SPEC-09-risks-open-questions.md)): `auto` segue
-  `GetLocale()` (`enGB` vale `enUS`; una lingua senza file vale inglese), `enUS` e `itIT` la forzano.
+  `GetLocale()` (`enGB` vale `enUS`; una lingua senza file vale inglese), il codice di una lingua registrata la forza.
+  Da M8.5 le scelte (`Locale.Choices`, `Config.LANGUAGES`) sono `auto`, `enUS` e le altre lingue registrate, con il nome
+  che ognuna dà di sé (`LANGUAGE_NAME`, `Locale.Name`) ([SPEC-08 §7](SPEC-08-quality-probe-release.md#7-traduzioni-e-controlli-delle-lingue-m85)).
 - `ns.L[key]` risponde nella lingua attiva, poi in inglese; una chiave che manca anche in inglese restituisce la chiave
   stessa (così si vede) e lo conta per `/atw debug`. I moduli tengono `local L = ns.L` al caricamento del file: la
   tabella è la stessa prima e dopo la scelta.
@@ -519,7 +521,7 @@ ogni file di test cita i requisiti che prova.
 |---|---|---|---|
 | `test_init.lua` | Init | avvio nel mock, client non Forever (ARC-01), `/reload` simulato, `ADDON_READY`, combattimento | M1.3 |
 | `test_features.lua` | Features | accesi solo quelli delle parti rilasciate (`monitor` dalla `v0.2.0`, `alerts` e `coach` dalla `v0.3.0`, `recording` e `reports` dalla `v0.4.0`, `timeline` e `replay` dalla `v0.5.0`, `analytics` ed `export` dalla `v0.6.0`, `multitarget` dalla `v0.7.0`); una parte spenta non registra eventi, non legge la threat e non scrive nulla (i comandi di una parte spenta li prova `test_commands.lua`, M1.7) | M1.3 |
-| `test_locales.lua` | Locales | ADR 0009 regola 3 (chiavi, segnaposti, stringhe vuote o uguali) | M1.3 |
+| `test_locales.lua` | Locales | ADR 0009 regola 3 (chiavi, segnaposti, stringhe vuote o uguali; da M8.5 le traduzioni diverse da `itIT` possono essere parziali) | M1.3 |
 | `test_bus.lua` | Bus | ordine, duplicati, `Off` durante un `Emit`, errori isolati | M1.4 |
 | `test_compat.lua` | Compat | ogni voce di §8.2 `available`/`missing`/`restricted`/`error` nel mock; valori segreti mai letti; §8.3 con risposte scriptate (valori, solo stato, segreto, `nil`, errore) | M1.4 |
 | `test_api_boundary.lua` | tutti i file dell'addon tranne Compat | nessuna chiamata diretta a un'API del gioco (ARC-02); `UI/` può solo creare frame | M1.4 |

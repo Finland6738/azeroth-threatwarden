@@ -275,8 +275,9 @@ end
 -- --- Segmented (pill selector) ----------------------------------------------------------------------------------------
 
 -- items: { { id, text } }. A surface-2 pill with the selected segment raised. :Select(id), :Active(), :Clear(),
--- :SetEnabled(bool), :SetItemText(id, text). onSelect(id) runs after a change.
-function Widgets.Segmented(parent, items, onSelect)
+-- :SetEnabled(bool), :SetItemText(id, text). onSelect(id) runs after a change. opts.wrap: the pill takes a :Reflow(width)
+-- that puts the segments on more rows when they do not fit in that width (a list that grows, like the languages).
+function Widgets.Segmented(parent, items, onSelect, opts)
 	local seg = CreateFrame("Frame", nil, parent)
 	seg:SetHeight(32)
 	seg.fill = Theme.Slice(seg, "rr_fill_12", "surface-2", "BACKGROUND")
@@ -328,6 +329,20 @@ function Widgets.Segmented(parent, items, onSelect)
 		seg.order[#seg.order + 1] = item.id
 	end
 	seg:SetWidth(x + 2)
+	if opts and opts.wrap then
+		function seg:Reflow(width)
+			local at, row, widest = 4, 0, 0
+			for _, id in ipairs(self.order) do
+				local ob = self.buttons[id]
+				if at > 4 and at + ob:GetWidth() + 4 > width then at, row = 4, row + 1 end
+				ob:ClearAllPoints()
+				ob:SetPoint("TOPLEFT", self, "TOPLEFT", at, -4 - 26 * row)
+				at = at + ob:GetWidth() + 2
+				widest = max(widest, at + 2)
+			end
+			self:SetSize(widest, 32 + 26 * row)
+		end
+	end
 	-- A new text for a segment (a count on a page's name): the segments move to make room.
 	function seg:SetItemText(id, text)
 		local b = self.buttons[id]

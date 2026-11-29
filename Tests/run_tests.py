@@ -15,7 +15,8 @@ client (Tests/mock/*.lua), then the files of the addon in TOC order exactly like
 name and one private table), restores the SavedVariables, fires ADDON_LOADED / PLAYER_LOGIN / PLAYER_ENTERING_WORLD
 and runs every Tests/test_*.lua, each test on a freshly built client. The Ace3, LibDataBroker and LibDBIcon libraries
 are the real ones from AzerothThreatwarden/Libs/ (tools/fetch_libs.py downloads them; this script runs it when they are
-missing).
+missing). Last, Tests/new_locale.py checks in a temporary copy that a new language is one file and one TOC line
+(filter "new language" to run only that).
 """
 import json
 import os
@@ -225,6 +226,16 @@ def main(argv):
           + (", long scenarios included" if long_runs else "")
           + ("" if events else ", API dump not found (event names are not validated)"))
     passed, failed, files = H.run()
+    name = "new language > a partial deDE file in a temporary copy of the addon"
+    if not os.environ.get("AZTW_IN_COPY") and flt.lower() in name:
+        sys.stdout.flush()
+        sys.path.insert(0, HERE)
+        import new_locale
+        problems = new_locale.check(ROOT, ADDON_NAME, API_DUMP)
+        print(("  FAIL  " if problems else "  ok    ") + name)
+        for problem in problems:
+            print("          " + problem)
+        passed, failed, files = passed + (not problems), failed + bool(problems), files + 1
     print(f"\n{passed + failed} tests in {files} files: {passed} passed, {failed} failed.")
     return 1 if failed or passed == 0 else 0   # running nothing is not a pass
 

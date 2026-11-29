@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M8.5: **translations**. A new language is one file in `Locales/` and one line in the TOC: the *Language* card lists
+  every language the addon has, each under its own name (on more than one row if needed), and a partial file shows in
+  English what it lacks. Italian stays complete. The new wiki page *Translating* (English and Italian) explains how,
+  and `CONTRIBUTING.md` points to it. `tools/check_addon.py` now checks placeholders (kind and order), unknown keys,
+  colour and texture codes, empty strings, the language's name and its place in the TOC, and counts missing keys as a
+  warning; the tests check in every language that the short words fit and that the Coach names no class, ability or
+  number; a test adds a partial German file to a temporary copy. Not verified in the game: the language list in the
+  card and a partial language after `/reload`, alphabets other than Latin.
 - M8.4b (owner's request): **window comfort**. *Auto height* (Settings, *Window*, on) makes the Monitor window as high
   as its rows: from 3 rows to *Rows at most* (10, 3 to 25), with *+N more* beyond. It grows at once; in combat it gets
   lower 2 s later, so a unit that leaves and comes back does not make it jump, and at once out of combat. Its top edge

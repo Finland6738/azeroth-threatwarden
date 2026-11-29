@@ -111,6 +111,24 @@ describe("tabs and segmented", function()
 	end)
 end)
 
+describe("a segmented selector that wraps (the languages, SPEC-08 LOC-01)", function()
+	it("keeps one row when the segments fit, and takes more rows when they do not", function()
+		local items = {}
+		for i = 1, 6 do items[i] = { id = "l" .. i, text = "Language " .. i } end
+		local seg = AzerothThreatwarden.Widgets.Segmented(UIParent, items, nil, { wrap = true })
+		seg:Reflow(2000)
+		eq(seg:GetHeight(), 32)
+		seg:Reflow(200)
+		truthy(seg:GetHeight() > 32)
+		truthy(seg:GetWidth() <= 200)
+		for _, b in pairs(seg.buttons) do
+			local _, _, _, x, y = b:GetPoint(1)
+			truthy(x + b:GetWidth() <= 200 and -y + 24 <= seg:GetHeight(), b.label:GetText())
+		end
+		isNil(AzerothThreatwarden.Widgets.Segmented(UIParent, items).Reflow)
+	end)
+end)
+
 describe("title bar", function()
 	it("wide: 52 pt, the logo at 24 pt, the title in the display face and the neon glow", function()
 		local closed = 0

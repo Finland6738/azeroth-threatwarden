@@ -86,7 +86,9 @@ saying that the fight is invented.
 ## Language
 
 **Automatic** (follows the language of your game: English, or Italian in an Italian client), **English** or
-**Italiano**. The change takes effect after a reload of the interface: press **Reload now** (it is active only when the
+**Italiano**. From `v0.8.0` the card lists every language the addon has a file for, each under its own name, on more
+than one row if needed; a language may be partial, and shows in English what it lacks ([[Translating]] explains how to
+add one). The change takes effect after a reload of the interface: press **Reload now** (it is active only when the
 choice differs from the language on screen) or type `/reload`.
 
 ## Role profiles

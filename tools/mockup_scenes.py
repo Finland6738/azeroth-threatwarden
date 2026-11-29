@@ -313,7 +313,7 @@ def settings_cards(theme):
                       + row(T("SET_FONT"), seg([T("SET_FONT_ADDON"), T("SET_FONT_GAME")], 0))
                       + note(T("SET_FONT_NOTE")))
     language = card(T("SET_LANGUAGE"),
-                    seg([T("LANGUAGE_AUTO"), T("LANGUAGE_ENUS"), T("LANGUAGE_ITIT")], 0, "margin-top:12px")
+                    seg([T("LANGUAGE_AUTO"), "English", "Italiano"], 0, "margin-top:12px")   # each file's LANGUAGE_NAME
                     + note(T("SET_LANGUAGE_NOTE"), "margin-top:8px") + button(T("SET_RELOAD"), "primary off"))
     window_card = card(T("SET_WINDOW"),
                        row(T("SET_LOCK"), switch(False))

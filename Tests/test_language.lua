@@ -30,7 +30,7 @@ describe("auto follows the client", function()
 	end)
 
 	it("enGB is English, a client language without a file falls back to English", function()
-		for _, code in ipairs({ "enGB", "deDE", "frFR", "zhCN" }) do
+		for _, code in ipairs({ "enGB", "xxXX", "yyYY", "zzZZ" }) do
 			boot(client(code))
 			eq(Locale().Active(), "enUS", code)
 			eq(L().COMING_SOON, EN, code)
@@ -45,8 +45,8 @@ describe("enUS and itIT force the language", function()
 		eq(L().COMING_SOON, EN)
 	end)
 
-	it("Italian on an English or a German client", function()
-		for _, code in ipairs({ "enUS", "deDE" }) do
+	it("Italian on an English or a client without a file", function()
+		for _, code in ipairs({ "enUS", "xxXX" }) do
 			boot(function(M) client(code)(M); language("itIT")(M) end)
 			eq(Locale().Active(), "itIT", code)
 			eq(L().COMING_SOON, IT, code)
@@ -60,7 +60,7 @@ describe("enUS and itIT force the language", function()
 	end)
 
 	it("a saved language that is not allowed goes back to auto (DAT-22)", function()
-		boot(function(M) client("itIT")(M); language("deDE")(M) end)
+		boot(function(M) client("itIT")(M); language("xxXX")(M) end)
 		eq(Config():Get("account.settings.language"), "auto")
 		eq(Locale().Active(), "itIT")
 		contains(table.concat(Config().issues, "\n"), "account.settings.language: reset (not an allowed value)")
@@ -123,5 +123,17 @@ describe("the list of languages", function()
 			end
 		end
 		eq(files, #Config().LANGUAGES - 1)
+	end)
+
+	it("is derived from the registered tables: auto, English, then the others by code (LOC-01)", function()
+		local L_ = Locale()
+		deepEq(Config().LANGUAGES, L_.Choices())
+		L_.Register("zzZZ", { LANGUAGE_NAME = "Zed" })
+		L_.Register("aaAA", {})
+		local choices = L_.Choices()
+		deepEq({ choices[1], choices[2], choices[3], choices[#choices] }, { "auto", "enUS", "aaAA", "zzZZ" })
+		eq(L_.Name("zzZZ"), "Zed")
+		eq(L_.Name("aaAA"), "aaAA", "a file without a name shows its code, not the English name")
+		eq(L_.Name("itIT"), "Italiano")
 	end)
 end)

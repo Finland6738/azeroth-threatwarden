@@ -1,16 +1,19 @@
 -- Adapted from Azeroth Accord (Tests/test_locales.lua), same owner, GPL-3.0 (ADR 0012).
--- ADR 0009 rule 3: this file fails when a key exists in one language table only, a string is empty, placeholders differ
--- in kind or order, a key used in the code is missing in English, or a string is identical in both languages without
--- being on the short list of intended ones (SAME below). Every file of Locales/ that the TOC loads is checked against
--- English, so a new language needs no change here but its own intended identical strings.
+-- ADR 0009 rule 3 and SPEC-08 §7: this file fails when a string is empty, a translation has a key English lacks, other
+-- placeholders (in kind or order) or other codes, a key used in the code is missing in English, or, for the complete
+-- translations (COMPLETE below), a key is missing or identical to English without being on the short list of intended
+-- ones (SAME below). Every file of Locales/ that the TOC loads is checked against English; a new language may be
+-- partial and needs no change here.
 
 local ADDON = "AzerothThreatwarden/"
+
+-- The translations that must have every key (LOC-02).
+local COMPLETE = { itIT = true }
 
 -- Strings that are the same as English on purpose (names, loanwords, bare numbers), per language.
 local SAME = {
 	itIT = { ADDON_TITLE = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, TAB_MONITOR = true,
-		PAGE_ABOUT = true, THEME_NEBULA = true, THEME_AURORA = true, THEME_WARDEN = true, LANGUAGE_ENUS = true,
-		LANGUAGE_ITIT = true, SET_PERCENT = true, MON_CLASS_BOSS = true,
+		PAGE_ABOUT = true, THEME_NEBULA = true, THEME_AURORA = true, THEME_WARDEN = true, SET_PERCENT = true, MON_CLASS_BOSS = true,
 		FOCUS_PULL = true, FOCUS_PULL_ONLY = true, FOCUS_SOURCE_BOSS = true, FOCUS_SOURCE_FOCUS = true,
 		FOCUS_UNKNOWN_MARK = true, SET_FOCUS = true, MON_DASH = true, MON_TANK = true,
 		MON_TIME = true, ROLE_TANK = true, TIP_TAGGED = true, TIP_THREAT = true, MODULE_DEMO = true, SET_MONITOR = true, SET_HERTZ = true,
@@ -65,18 +68,18 @@ local function badStrings(name, strings)
 	return problems
 end
 
--- A translation against English.
-local function differences(name, base, other, same)
+-- A translation against English. `partial`: it may lack keys and keep English words.
+local function differences(name, base, other, same, partial)
 	local problems = {}
 	local function add(text) problems[#problems + 1] = name .. ": " .. text end
 	for _, key in ipairs(sortedKeys(base)) do
 		local en, text = base[key], other[key]
 		if text == nil then
-			add(key .. " is missing")
+			if not partial then add(key .. " is missing") end
 		elseif type(en) == "string" and type(text) == "string" then
 			if placeholders(text) ~= placeholders(en) then add(key .. " has other placeholders than English") end
 			if codes(text) ~= codes(en) then add(key .. " has other codes than English") end
-			if text == en and not (same and same[key]) then add(key .. " is identical to English") end
+			if not partial and text == en and not (same and same[key]) then add(key .. " is identical to English") end
 		end
 	end
 	for _, key in ipairs(sortedKeys(other)) do
@@ -135,10 +138,10 @@ describe("the language tables (ADR 0009 rule 3)", function()
 		truthy(#sortedKeys(strings("enUS")) >= 3, "the table was really read")
 	end)
 
-	it("have the same keys, placeholders and codes, and nothing untranslated by accident", function()
+	it("have the keys, placeholders and codes of English; the complete ones lack nothing, translated", function()
 		for _, code in ipairs(languages()) do
 			if code ~= "enUS" then
-				deepEq(differences(code, strings("enUS"), strings(code), SAME[code]), {})
+				deepEq(differences(code, strings("enUS"), strings(code), SAME[code], not COMPLETE[code]), {})
 			end
 		end
 	end)
@@ -177,10 +180,14 @@ describe("the language tables (ADR 0009 rule 3)", function()
 		deepEq(AzerothThreatwarden.Locale.MissingKeys(), {})
 	end)
 
-	it("hold the Notes of the TOC in each language", function()
+	it("name themselves in LANGUAGE_NAME (LOC-01)", function()
+		for _, code in ipairs(languages()) do notNil(rawget(strings(code), "LANGUAGE_NAME"), code) end
+	end)
+
+	it("hold the Notes of the TOC in English and in each complete language", function()
 		notNil(C_AddOns.GetAddOnMetadata("AzerothThreatwarden", "Notes"))
-		for _, code in ipairs(languages()) do
-			if code ~= "enUS" then notNil(C_AddOns.GetAddOnMetadata("AzerothThreatwarden", "Notes-" .. code), code) end
+		for code in pairs(COMPLETE) do
+			notNil(C_AddOns.GetAddOnMetadata("AzerothThreatwarden", "Notes-" .. code), code)
 		end
 	end)
 end)
@@ -200,7 +207,7 @@ describe("an Italian client", function()
 end)
 
 describe("a client in a language with no file", function()
-	before_boot(function(M) M.player.locale = "frFR" end)
+	before_boot(function(M) M.player.locale = "xxXX" end)
 
 	it("answers in English", function()
 		eq(AzerothThreatwarden.Locale.Active(), "enUS")
@@ -234,6 +241,11 @@ describe("the checks themselves find", function()
 	it("a key that exists in one table only", function()
 		found(with("HELLO", nil), "HELLO is missing")
 		found(with("EXTRA", "Extra"), "EXTRA is not an English key")
+	end)
+
+	it("in a partial language, what is wrong but not what is missing or still English", function()
+		deepEq(differences("xx", en, { HELLO = "Hello" }, nil, true), {})
+		eq(#differences("xx", en, { COUNT = "%s di %d", EXTRA = "x" }, nil, true), 2)
 	end)
 
 	it("placeholders that differ in kind, order or number", function()

@@ -559,6 +559,21 @@ italiano completo, una lingua per file).
   gioco (*Language* nella card, `/reload`), come si propone (pull request con il DCO, nessun dato personale, licenza
   GPL-3.0); che il manuale resta in inglese e italiano.
 
+**Come l'ha costruito M8.5** (dettagli che i requisiti non fissavano):
+
+- `Locale.Choices()` mette `auto`, `enUS`, poi le altre lingue in ordine di codice; i file di `Locales/` stanno nel TOC
+  prima di `Core\Init.lua` (lo controlla `check_addon.py`), cioè prima di `Core/Config.lua`.
+- La card *Language* va a capo quando le lingue non stanno in una riga (`Widgets.Segmented`, `wrap`).
+- `## Notes-<codice>` nel TOC è richiesto solo per `itIT`; per le altre è facoltativo.
+- Segnaposto: stessa sequenza dell'inglese, `%%` compreso, e nessun `%` in più in una stringa con segnaposto; il
+  divieto dei codici di colore e texture vale anche per `enUS`.
+- LOC-04: distintivo di stato al massimo 96 pt, le tre schede compatte entro la larghezza minima (220 pt), i segni nelle
+  celle di SPEC-07 §5.3 (misure del client finto, 6 pt per carattere). Per COA-04 in ogni lingua: l'elenco di classi e
+  abilità del test (inglese e italiano; un'altra lingua vi aggiunge le sue parole) e nessuna cifra nelle chiavi
+  `COACH_*` e `ALERT_*`. Le altre regole di §2.4 restano controllate in `enUS` e `itIT`.
+- `Tests/new_locale.py` (lanciato da `run_tests.py`) aggiunge un `deDE` parziale a una copia temporanea e vi esegue
+  `check_addon.py` e i test delle lingue.
+
 ## 8. Passata finale di prestazioni e memoria (M8.6)
 
 Fissato in **M8.1**. Le misure sono **offline** (istruzioni della VM, allocazioni, tempo relativo; §3) e dicono se una

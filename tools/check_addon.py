@@ -6,8 +6,11 @@ Adapted from Azeroth Accord (tools/check_addon.py), same owner, GPL-3.0 (ADR 001
   * TOC: Interface 16001, the required fields (SPEC-01, ADR 0011), every listed file exists, every Lua file of the addon
     is loaded, the Addon Compartment functions named by the TOC are defined.
   * embeds.xml loads only libraries pinned in .pkgmeta (their files are checked once tools/fetch_libs.py fetched them).
-  * Locales (ADR 0009): every file of Locales/ registers the table of its own language, one `KEY = "text"` per line,
-    with exactly the keys of enUS; every L["KEY"] or L.KEY used in the code exists in enUS.
+  * Locales (ADR 0009, SPEC-08 §7): every file of Locales/ registers the table of its own language, one `KEY = "text"`
+    per line, with its LANGUAGE_NAME, and loads before Core/Init.lua; itIT has every key of enUS, another language may
+    lack some (counted as a warning: they show in English); no translation has an unknown key, other placeholders than
+    English (kind and order) or an empty string, and no string holds a colour or texture code; every L["KEY"] or L.KEY
+    used in the code exists in enUS.
   * No colour outside UI/Theme.lua (a line that must write one says `theme-ok`).
   * Media: every media path used exists, every file of Media/ is described in docs/third-party.md and (but the font
     licences) listed in UI/Assets.lua, every font folder has its licence text, and once the logo texture exists the TOC
@@ -38,6 +41,7 @@ EXACT_TOC = {
 COMPARTMENT_KEYS = ("AddonCompartmentFunc", "AddonCompartmentFuncOnEnter", "AddonCompartmentFuncOnLeave")
 ICON = "Interface\\AddOns\\" + NAME + "\\Media\\logo_64"
 BASE_LOCALE = "enUS"
+COMPLETE_LOCALES = ("itIT",)   # translations that must have every key (SPEC-08 LOC-02)
 
 
 def _path(base, rel):
@@ -144,12 +148,25 @@ def check_toc(addon, problems):
 # --- locales -------------------------------------------------------------------------------------------------------
 
 REGISTER = re.compile(r'^ns\.Locale\.Register\(\s*"(\w+)"\s*,\s*\{[ \t]*\n(.*?)^\}\)', re.M | re.S)
-LOCALE_LINE = re.compile(r'^\s*([A-Z][A-Z0-9_]*)\s*=\s*"(?:[^"\\]|\\.)*"\s*,?\s*(?:--.*)?$')
+LOCALE_LINE = re.compile(r'^\s*([A-Z][A-Z0-9_]*)\s*=\s*"((?:[^"\\]|\\.)*)"\s*,?\s*(?:--.*)?$')
+ESCAPE = re.compile(r"\\(\d{1,3}|.)")
+PLACEHOLDER = re.compile(r"%(?:%|[-+ #0]*\d*(?:\.\d+)?[cdiouxXeEfgGqs])")
+GAME_CODE = re.compile(r"\|[cCrRtT]")
 KEY_USE = re.compile(r'(?<![\w.])(?:ns\.)?L(?:\[\s*"(\w+)"\s*\]|\.([A-Z][A-Z0-9_]*)\b)')
 
 
-def locale_keys(addon, path, problems):
-    """The keys of one file of Locales/, None when it has no table."""
+def unescape(text):
+    """The text of a Lua string literal, as far as the checks need it (\\n, \\", \\124 and the like)."""
+    def one(m):
+        e = m.group(1)
+        if e.isdigit():
+            return chr(int(e))
+        return {"n": "\n", "t": "\t"}.get(e, e)
+    return ESCAPE.sub(one, text)
+
+
+def locale_strings(addon, path, problems):
+    """{key: text} of one file of Locales/, None when it has no table."""
     code = os.path.splitext(os.path.basename(path))[0]
     m = REGISTER.search(_read(path))
     if not m:
@@ -157,45 +174,75 @@ def locale_keys(addon, path, problems):
         return None
     if m.group(1) != code:
         problems.append(f"{addon.rel(path)}: registers {m.group(1)!r}, the file name says {code!r}")
-    keys = set()
+    strings = {}
     for line in m.group(2).splitlines():
         if not line.strip() or line.strip().startswith("--"):
             continue
         entry = LOCALE_LINE.match(line)
         if not entry:
             problems.append(f"{addon.rel(path)}: a line that is not one KEY = \"text\": {line.strip()[:60]}")
-        elif entry.group(1) in keys:
+        elif entry.group(1) in strings:
             problems.append(f"{addon.rel(path)}: {entry.group(1)} is defined twice")
         else:
-            keys.add(entry.group(1))
-    return keys
+            strings[entry.group(1)] = unescape(entry.group(2))
+    if "LANGUAGE_NAME" not in strings:
+        problems.append(f"{addon.rel(path)}: LANGUAGE_NAME (the language's name in that language) is missing")
+    for key, text in strings.items():
+        if not text.strip():
+            problems.append(f"{addon.rel(path)}: {key} is an empty string")
+        if GAME_CODE.search(text):
+            problems.append(f"{addon.rel(path)}: {key} holds a colour or texture code (colours are UI/Theme.lua's)")
+    return strings
 
 
-def check_locales(addon, problems):
+def placeholders_differ(english, text):
+    wanted = PLACEHOLDER.findall(english)
+    if PLACEHOLDER.findall(text) != wanted:
+        return True
+    # a format string: a lone % (a half-typed placeholder) would break it
+    return bool(wanted) and PLACEHOLDER.sub("", text).count("%") > PLACEHOLDER.sub("", english).count("%")
+
+
+def check_locales(addon, problems, warnings):
     folder = os.path.join(addon.dir, "Locales")
     names = sorted(f for f in os.listdir(folder) if f.endswith(".lua")) if os.path.isdir(folder) else []
-    for required in (BASE_LOCALE + ".lua", "itIT.lua"):
-        if required not in names:
-            problems.append(f"{NAME}/Locales/{required} is missing (ADR 0009)")
+    for required in [BASE_LOCALE] + list(COMPLETE_LOCALES):
+        if required + ".lua" not in names:
+            problems.append(f"{NAME}/Locales/{required}.lua is missing (ADR 0009)")
     if BASE_LOCALE + ".lua" not in names:
         return
-    base = locale_keys(addon, os.path.join(folder, BASE_LOCALE + ".lua"), problems) or set()
+    files = read_toc(_read(addon.toc))[1]
+    listed = [f.replace("\\", "/") for f in files]
+    if "Core/Init.lua" in listed:
+        for name in names:
+            rel = "Locales/" + name
+            if rel in listed and listed.index(rel) > listed.index("Core/Init.lua"):
+                problems.append(f"TOC: {rel} must be listed before Core\\Init.lua, with the other languages")
+    base = locale_strings(addon, os.path.join(folder, BASE_LOCALE + ".lua"), problems) or {}
     for name in names:
         if name == BASE_LOCALE + ".lua":
             continue
-        keys = locale_keys(addon, os.path.join(folder, name), problems)
-        if keys is None:
+        strings = locale_strings(addon, os.path.join(folder, name), problems)
+        if strings is None:
             continue
-        for key in sorted(keys - base):
+        for key in sorted(strings.keys() - base.keys()):
             problems.append(f"Locales/{name}: {key} is not an English key (typo?)")
-        for key in sorted(base - keys):
-            problems.append(f"Locales/{name}: {key} is missing (ADR 0009)")
+        for key in sorted(strings.keys() & base.keys()):
+            if placeholders_differ(base[key], strings[key]):
+                problems.append(f"Locales/{name}: {key} has other placeholders than English "
+                                f"({' '.join(PLACEHOLDER.findall(base[key])) or 'none'}, in this order)")
+        missing = sorted(base.keys() - strings.keys())
+        if os.path.splitext(name)[0] in COMPLETE_LOCALES:
+            for key in missing:
+                problems.append(f"Locales/{name}: {key} is missing (ADR 0009)")
+        elif missing:
+            warnings.append(f"Locales/{name}: {len(missing)} of {len(base)} keys missing (they show in English)")
     for path in addon.lua_files():
         if os.path.dirname(path) == folder:
             continue
         code = "\n".join(line.split("--", 1)[0] for line in _read(path).splitlines())
         used = {a or b for a, b in KEY_USE.findall(code)} | set(re.findall(r'labelKey\s*=\s*"(\w+)"', code))
-        for key in sorted(used - base):
+        for key in sorted(used - base.keys()):
             problems.append(f"{addon.rel(path)}: L[\"{key}\"] has no string in Locales/{BASE_LOCALE}.lua")
 
 
@@ -267,13 +314,14 @@ def check_media(addon, meta, problems):
         problems.append(f"TOC ## IconTexture must be the addon's logo ({ICON}): Media/logo_64 exists")
 
 
-def run(root):
+def run(root, warnings=None):
+    """The problems of the addon under `root`; what is only worth saying goes into the list `warnings`."""
     problems = []
     addon = Addon(root)
     meta = check_toc(addon, problems)
     if meta is None:
         return problems
-    check_locales(addon, problems)
+    check_locales(addon, problems, [] if warnings is None else warnings)
     check_colours(addon, problems)
     check_media(addon, meta, problems)
     return problems
@@ -287,7 +335,8 @@ def _good_files():
         [f"## {k}: {v}" for k, v in EXACT_TOC.items()] +
         ["", "embeds.xml", "Locales\\enUS.lua", "Locales\\itIT.lua", "Core\\Init.lua", ""])
     functions = "".join(f"function {EXACT_TOC[k]}() end\n" for k in COMPARTMENT_KEYS)
-    locale = 'local _, ns = ...\nns.Locale.Register("%s", {\n\tHELLO = "%s",   -- a greeting\n})\n'
+    locale = ('local _, ns = ...\nns.Locale.Register("%s", {\n\tLANGUAGE_NAME = "x",\n'
+              '\tHELLO = "%s",   -- a greeting\n\tCOUNT = "%%d of %%s (100%%%%)",\n})\n')
     return {
         ".pkgmeta": f"externals:\n  {NAME}/Libs/Lib:\n    url: https://github.com/a/b\n    tag: v1\n",
         "docs/third-party.md": "# Third party\n",
@@ -299,14 +348,14 @@ def _good_files():
     }
 
 
-def _run_files(files):
+def _run_files(files, warnings=None):
     with tempfile.TemporaryDirectory() as root:
         for name, text in files.items():
             path = _path(root, name)
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
-        return run(root)
+        return run(root, warnings)
 
 
 def self_test(problems):
@@ -326,7 +375,18 @@ def self_test(problems):
     toc, init, it = f"{NAME}/{NAME}.toc", f"{NAME}/Core/Init.lua", f"{NAME}/Locales/itIT.lua"
 
     def change(name, old, new):
+        assert old in good[name], (name, old)
         return {**good, name: good[name].replace(old, new)}
+
+    # a new language is one file and one TOC line, and may be partial: accepted, with a warning that counts
+    de = f"{NAME}/Locales/deDE.lua"
+    partial = {**change(toc, "Locales\\itIT.lua", "Locales\\itIT.lua\nLocales\\deDE.lua"),
+               de: 'local _, ns = ...\nns.Locale.Register("deDE", {\n\tLANGUAGE_NAME = "Deutsch",\n})\n'}
+    warnings = []
+    found = _run_files(partial, warnings)
+    if found or warnings != ["Locales/deDE.lua: 2 of 3 keys missing (they show in English)"]:
+        problems.append(f"tools/check_addon.py: a partial language gave {found} and the warnings {warnings}")
+    english = f"{NAME}/Locales/enUS.lua"
 
     cases = {
         "a wrong Interface": (change(toc, INTERFACE, "11500"), "Interface"),
@@ -339,6 +399,19 @@ def self_test(problems):
         "a fetched Libs folder without the file": ({**good, f"{NAME}/Libs/Lib/Readme.txt": ""}, "missing Libs"),
         "a key without English": (change(init, 'L["HELLO"]', 'L["NOPE"]'), 'L["NOPE"]'),
         "a missing Italian key": (change(it, "HELLO", "OTHER"), "HELLO is missing"),
+        "an unknown key": (change(it, "HELLO", "OTHER"), "OTHER is not an English key"),
+        "swapped placeholders": (change(it, "%d of %s", "%s of %d"), "COUNT has other placeholders"),
+        "a lost placeholder": (change(it, "%d of %s", "%d of"), "COUNT has other placeholders"),
+        "another precision": (change(it, "%d of %s", "%.1f of %s"), "COUNT has other placeholders"),
+        "a lost percent sign": (change(it, "(100%%)", "(100)"), "COUNT has other placeholders"),
+        "a lone percent sign": (change(it, "(100%%)", "(100%%) %"), "COUNT has other placeholders"),
+        "a colour code in a string": (change(it, "Ciao", "|cffff0000Ciao|r"), "colour or texture code"),
+        "a texture code in a string": (change(it, "Ciao", "\\124Tx:0\\124t"), "colour or texture code"),
+        "a colour code in English": (change(english, "Hello", "Hello|r"), "colour or texture code"),
+        "an empty string": (change(it, "Ciao", " "), "HELLO is an empty string"),
+        "a language without its name": (change(it, "LANGUAGE_NAME", "HELLO_TOO"), "LANGUAGE_NAME"),
+        "a language listed too late": (change(toc, "Locales\\itIT.lua\nCore\\Init.lua",
+                                              "Core\\Init.lua\nLocales\\itIT.lua"), "before Core"),
         "an unreadable locale line": (change(it, '\tHELLO = "Ciao",', '\tHELLO = "Ci" .. "ao",'), "not one KEY"),
         "a wrong locale code": (change(it, '"itIT"', '"frFR"'), "file name says"),
         "a colour escape": (change(init, "print(", 'print("|cff00ff00", '), "colour escape"),
@@ -358,7 +431,10 @@ def self_test(problems):
 
 
 def check(problems):
-    problems.extend(f"addon: {p}" for p in run(ROOT))
+    warnings = []
+    problems.extend(f"addon: {p}" for p in run(ROOT, warnings))
+    for w in warnings:
+        print(f"warning: addon: {w}")
     self_test(problems)
 
 

@@ -85,7 +85,9 @@ il piede continua a dire che lo scontro è inventato.
 
 ## Lingua
 
-**Automatica** (segue la lingua del gioco: inglese, o italiano in un client italiano), **English** o **Italiano**. Il
+**Automatica** (segue la lingua del gioco: inglese, o italiano in un client italiano), **English** o **Italiano**. Dalla `v0.8.0` la card elenca ogni lingua per cui l'addon ha un file, ciascuna col suo
+nome, anche su più righe; una lingua può essere parziale e mostra in inglese ciò che le manca ([[Tradurre|Translating-it]]
+spiega come aggiungerne una). Il
 cambio vale dopo aver ricaricato l'interfaccia: premi **Ricarica ora** (è attivo solo se la scelta è diversa dalla
 lingua a schermo) o scrivi `/reload`.
 

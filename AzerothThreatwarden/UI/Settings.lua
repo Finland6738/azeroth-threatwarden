@@ -256,8 +256,11 @@ local function buildLanguage(view, f, page)
 	local card = View.StackCard(page.frame)
 	View.CardText(card, "H2", "text-1", L["SET_LANGUAGE"], 0)
 	local items = {}
-	for i, code in ipairs(ns.Config.LANGUAGES) do items[i] = { id = code, text = L["LANGUAGE_" .. code:upper()] } end
-	f.language = Widgets.Segmented(card, items, function(id) write(view, card, "account.settings.language", id) end)
+	for i, code in ipairs(ns.Config.LANGUAGES) do
+		items[i] = { id = code, text = code == "auto" and L["LANGUAGE_AUTO"] or ns.Locale.Name(code) }
+	end
+	f.language = Widgets.Segmented(card, items, function(id) write(view, card, "account.settings.language", id) end,
+		{ wrap = true })
 	card:Add(f.language, 12)
 	f.languageNote = View.CardText(card, "Small", "text-3", L["SET_LANGUAGE_NOTE"], 8)
 	f.reload = Widgets.Button(card, { text = L["SET_RELOAD"], style = "primary", onClick = function() Compat.Reload() end })

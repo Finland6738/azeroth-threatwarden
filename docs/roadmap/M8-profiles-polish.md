@@ -205,12 +205,17 @@ every key M8.3 and M8.4 need, even with the switches off.
   `test_ui_texts.lua` and `test_coach_wording.lua` for every locale present; the wiki page *Translating*
   (`docs/wiki/Translating.md` and `Translating-it.md`, in the sidebar); `CONTRIBUTING.md` points to it.
 - Done when:
-  - [ ] A new locale is one file and one TOC line (a test adds a partial `deDE` file in a temporary copy and the addon
+  - [x] A new locale is one file and one TOC line (a test adds a partial `deDE` file in a temporary copy and the addon
     loads it, lists it in the *Language* card and falls back to English for the missing keys); every check of LOC-03
     fails on a broken example and passes on the real files; the guide exists in both languages.
 - Tests: additions to `test_language.lua`, `test_locales.lua`, `test_ui_texts.lua`, `test_coach_wording.lua`; the
   self-tests of `tools/check_addon.py`.
 - Real client: the language list in the card and a partial locale after `/reload`.
+- *Done (2026-11-29): `Locale.Choices` and `Locale.Name`, `Config.LANGUAGES` derived, `LANGUAGE_NAME` in both files
+  (`LANGUAGE_ENUS`/`LANGUAGE_ITIT` removed), the *Language* card wraps; the LOC-03 checks and their self-tests in
+  `tools/check_addon.py`; `Tests/new_locale.py` with `Tests/copy/partial_locale.lua`; additions to `test_language.lua`,
+  `test_locales.lua`, `test_ui_texts.lua`, `test_coach_wording.lua`, `test_widgets.lua`; wiki *Translating*; SPEC-08 §7
+  notes, ADR 0009 update, SPEC-09 Q35. Not verified in the game.*
 
 ### M8.6 — Final performance and memory pass
 - Branch: `step/m8-6-performance`
