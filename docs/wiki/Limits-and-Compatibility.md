@@ -2,7 +2,7 @@
 
 *Italiano: [[Limiti e compatibilità|Limits-and-Compatibility-it]]*
 
-> **Nothing in this manual has been verified in the game.** The addon is checked by offline tests with a simulated
+> **Nothing in this manual has been verified in the game, also in `v1.0.0`.** The addon is checked by offline tests with a simulated
 > client. The probe that asks the game which data it gives an addon has **not been run**, and no in-game checklist
 > (M1 to M8) has been run, nor the [full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
 > Parts marked *from `v0.8.0`* arrived with that version and are not verified in the game either.
@@ -101,6 +101,17 @@ Only offline estimates exist: no frame rate, time or memory figure comes from th
 default 5 reads a second the cost may be higher than we aim for; lower *Reads per second* or *Units per read* in
 [Settings](Settings#monitor) if the game feels slower. A very long recording appears after a moment, because the addon
 builds it over several frames.
+
+## Not verified in `v1.0.0`
+
+Besides every row of the table above:
+
+- the answers to the probe questions P1–P12 and everything that depends on them;
+- the default thresholds (Warning 82 %, Danger 91 %): set from play experience, not measured against the client (P4);
+- the cost of reading threat and the frame rate (P10);
+- what the simulated client assumes: how the game computes threat, which values are secret, how the raid frames are
+  built;
+- whether the raid frame marks cause taint or blocked actions.
 
 ## Other addons
 

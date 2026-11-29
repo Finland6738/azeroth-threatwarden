@@ -2,9 +2,8 @@
 
 *Italiano: [[Installazione|Installation-it]]*
 
-> **`v0.8.0` is the eighth test version: it adds [[role profiles|Settings]], the heatmap and accessibility options, a
-> Monitor window that sizes itself and one-file [[translations|Translating]].** It has not been checked in the real
-> client yet.
+> **`v1.0.0` has the features of `v0.8.0` and completes the plan.** It has not been verified in the real client
+> ([[what is not verified|Limits-and-Compatibility]]).
 
 ## From a release
 

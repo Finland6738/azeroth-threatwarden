@@ -2,7 +2,7 @@
 
 *English: [[Limits and Compatibility|Limits-and-Compatibility]]*
 
-> **Nulla di quanto descrive questo manuale è stato verificato in gioco.** L'addon è controllato da test offline con un
+> **Nulla di quanto descrive questo manuale è stato verificato in gioco, nemmeno nella `v1.0.0`.** L'addon è controllato da test offline con un
 > client simulato. La sonda che chiede al gioco quali dati dà a un addon **non è stata eseguita**, e nessuna checklist
 > in gioco (da M1 a M8) è stata fatta, né il [controllo completo di rilascio](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
 > Le parti segnate *dalla `v0.8.0`* sono arrivate con quella versione e nemmeno loro sono verificate in gioco.
@@ -102,6 +102,18 @@ Esistono solo stime offline: nessun dato di fotogrammi, tempi o memoria viene da
 letture al secondo di partenza il costo può essere più alto di quello che vogliamo; se il gioco rallenta, abbassa le
 letture al secondo o le unità per lettura nelle [Impostazioni](Settings-it). Una registrazione molto lunga compare dopo
 un momento, perché l'addon la costruisce su più fotogrammi.
+
+## Non verificato nella `v1.0.0`
+
+Oltre a ogni riga della tabella qui sopra:
+
+- le risposte alle domande P1–P12 della sonda e tutto ciò che ne dipende;
+- le soglie predefinite (Attenzione 82 %, Pericolo 91 %): scelte dall'esperienza di gioco, non misurate con il client
+  (P4);
+- il costo delle letture della threat e i fotogrammi al secondo (P10);
+- ciò che il client simulato suppone: come il gioco calcola la threat, quali valori sono segreti, come sono fatti i
+  riquadri del raid;
+- se i segni sui riquadri del raid causano taint o azioni bloccate.
 
 ## Altri addon
 

@@ -2,8 +2,8 @@
 
 Draft of the project page for `v0.8.0` and, after it, `v1.0.0` ([SPEC-08 §9](specs/SPEC-08-quality-probe-release.md#9-pagina-curseforge-e-documentazione-dei-limiti-m87),
 Italian; [SPEC-09 Q6](specs/SPEC-09-risks-open-questions.md); the first CurseForge candidate was `v0.4.0`).
-**Nothing is published on CurseForge** (`v0.8.0` is on
-GitHub Releases only): the owner creates the project and the secret
+**Nothing is published on CurseForge** (releases are on
+GitHub only): the owner creates the project and the secret
 ([RELEASING](RELEASING.md#setting-up-curseforge-once)). Title, summary and keywords follow
 [SPEC-00 §6](specs/SPEC-00-vision-scope.md#6-nome-tono-e-identità) and the source specification §16.
 
@@ -22,8 +22,8 @@ GitHub Releases only): the owner creates the project and the secret
   [full release check](checklists/release.md).
 - [ ] Rewrite *What is verified*, the notice at the top of the description and the feature list with what the probe and
   the checklists showed. Remove every feature that did not work; if the game blames the raid frame marks, remove them.
-- [ ] For `v1.0.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): change the version in *What is in version 0.8.0*;
-  drop *Early version* only for what has been verified.
+- [ ] For `v1.0.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): the text below is written for `1.0.0`, which has the
+  features of `0.8.0`. Drop *Not verified in the game* only for what has been verified.
 - [ ] Add screenshots only from the real game, with names hidden. The design previews of the repository are not
   screenshots: do not upload them as such.
 
@@ -33,8 +33,8 @@ Azeroth Threatwarden — Threat Meter, Coach & Combat Replay
 
 ## Summary
 
-A local-only threat monitor, threat coach, combat report and combat replay addon for WoW Forever. Early version, not
-yet verified in the game.
+A local-only threat monitor, threat coach, combat report and combat replay addon for WoW Forever. Not yet verified in
+the game.
 
 ## Description
 
@@ -47,12 +47,12 @@ threat coach, an aggro warning, a combat report, a combat replay, threat analyti
 other mobs of a pull, role profiles and a heatmap. It is an independent addon, for players who want an Omen alternative
 that says what it knows and what it does not.
 
-> **Early version, not yet verified in the game.** It has been tested only offline, with a simulated client. The check
+> **Not yet verified in the game.** It has been tested only offline, with a simulated client. The check
 > of which data WoW Forever gives an addon has not been run, and no in-game checklist has been completed. The game may
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.8.0
+### What is in version 1.0.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|
@@ -88,6 +88,13 @@ that says what it knows and what it does not.
 - Use together with other addons has not been tried.
 
 More: [Limits and Compatibility](https://github.com/Finland6738/azeroth-threatwarden/wiki/Limits-and-Compatibility).
+
+### Not verified in the game
+
+The answers to the questions of the API check (whether threat values can be read, how pulling aggro is computed, which
+units and mobs answer, events, group roles, restrictions, what survives a reload); the default thresholds (82 % and
+91 %), set from play experience and not measured; performance; the assumptions of the simulated client (threat
+computation, secret values, raid frames); whether the raid frame marks cause blocked actions.
 
 ### What is verified
 

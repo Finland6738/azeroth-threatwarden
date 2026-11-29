@@ -5,6 +5,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
+The first `1.x` version: every milestone of the plan (M1–M8) is built. It is the same addon as `0.8.0`; nothing in the
+code changes.
+
+**It has not been verified in the game.** It has been checked by offline tests with a simulated client only. The M0
+probe, the in-game checklists [M1](https://github.com/Finland6738/azeroth-threatwarden/blob/v1.0.0/docs/checklists/M1.md) to [M8](https://github.com/Finland6738/azeroth-threatwarden/blob/v1.0.0/docs/checklists/M8.md) and the
+[full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/v1.0.0/docs/checklists/release.md) were **not run**. In particular, **not verified in the game**:
+
+- every item of the Definition of Done that needs the real client: the target client, the API probe, the game functions
+  used, the threat monitor in real conditions, unknown and insufficient data, the alerts, the absence of Lua errors,
+  performance in party and raid, saved data and its migrations, settings surviving a reload and a logout; the manual is
+  still to be reviewed after those checks and the project page is not published;
+- the answers to the probe questions P1–P12 and what depends on them: whether threat values can be read or are secret,
+  how pulling aggro is computed, which units and mobs answer (Dungeon Focus), the threat and combat events, group roles
+  (role profiles), restrictions, and what survives a reload;
+- the default thresholds (Warning 82 %, Danger 91 %): set from play experience, not measured against the client (P4);
+- the cost of reading threat and frame rate (P10);
+- the assumptions of the simulated client: the threat computation, secret values, the raid frames;
+- taint from the raid frame marks (off until you turn them on): turn them off if the game reports a blocked action.
+
+What the addon cannot do and what depends on the game:
+[Limits and Compatibility](https://github.com/Finland6738/azeroth-threatwarden/wiki/Limits-and-Compatibility).
+
 ### Documentation
 
 - M8.R: `v0.8.0` released on GitHub; the first box of the release step is ticked in the M8 milestone file. CurseForge

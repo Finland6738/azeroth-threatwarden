@@ -7,10 +7,9 @@ threat coaching and combat analysis addon for **World of Warcraft: Forever**. It
 which mob, warns you before you pull aggro, records your fights and explains what happened, always telling what is
 **known** from what is **estimated**.
 
-> **Status: early development. [`v0.8.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.8.0) is
-> the eighth test version: it adds role profiles, a heatmap with optional raid frame marks (off by default),
-> accessibility options, a Monitor window that sizes itself with report shortcuts and one-file translations, not
-> verified in game.** Download it
+> **Status: [`v1.0.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0) completes the plan,
+> with the same features as `v0.8.0`. It is checked by offline tests only and has not been verified in the game**
+> ([what is not verified](docs/wiki/Limits-and-Compatibility.md#not-verified-in-v100)). Download it
 > from [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases)
 > ([how to install](docs/wiki/Installation.md)). The Monitor tab shows who threatens the mob you target, the tank, the
 > percentage, the margin, the trend and a state, or *state only* / *unknown* with the reason when the client gives no
@@ -33,8 +32,7 @@ which mob, warns you before you pull aggro, records your fights and explains wha
 > checked by offline tests only: the M0 probe and the in-game checks of [M1](docs/checklists/M1.md),
 > [M2](docs/checklists/M2.md), [M3](docs/checklists/M3.md), [M4](docs/checklists/M4.md),
 > [M5](docs/checklists/M5.md), [M6](docs/checklists/M6.md), [M7](docs/checklists/M7.md) and
-> [M8](docs/checklists/M8.md) are still open, as is the [full release check](docs/checklists/release.md) that decides
-> `v1.0.0`. The
+> [M8](docs/checklists/M8.md) are still open, as is the [full release check](docs/checklists/release.md). The
 > [probe](docs/spike/README.md) (a development tool, never distributed) checks in the real
 > client which threat data WoW Forever gives an addon, because the client may hide threat values from addons in some
 > situations: the client and the threat functions, including whether their values are secret (P1–P4), which units and
@@ -87,6 +85,8 @@ you can delete them ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
 - The addon shows only what the game lets an addon read: percentages, *state only*, or *Unknown* with the reason.
 - The monitor follows one enemy; how many other mobs the Dungeon Focus can show depends on the client.
 - Performance has offline estimates only. Use with other addons has not been tried.
+- Not verified in the game: the probe questions P1–P12, the default thresholds (82 % and 91 %), the cost of reading,
+  and what the simulated client assumes (threat computation, secret values, raid frames).
 - The raid frame marks of the heatmap are off by default and have not been tried against the game's protected frames;
   turn them off if the game reports a blocked action.
 

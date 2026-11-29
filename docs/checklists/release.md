@@ -7,8 +7,10 @@ Italian). The owner runs it in WoW Forever. It gathers everything: the package, 
 it ends with the [go / no-go](#11-go--no-go-for-v100), which answers
 [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md).
 
-> **State: not run.** Nobody has run the addon, the probe or any checklist on WoW Forever. Nothing is verified in the
-> game, and `v1.0.0` is not tagged until the owner answers Q31.
+> **State: not run.** Nobody has run the addon, the probe or any checklist on WoW Forever. **Nothing is verified in the
+> game**: no item of section 5 that needs the client, none of the probe questions P1–P12, not the default thresholds
+> (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames), not
+> the taint of the raid frame marks. `v1.0.0` is prepared and **not tagged** until the owner answers Q31.
 
 It takes several sessions. A good order: sections 1 and 2, then the probe (3) together with the checklists (4), noting
 sections 6 to 9 as you go, then 5, 10 and 11. Report problems with the

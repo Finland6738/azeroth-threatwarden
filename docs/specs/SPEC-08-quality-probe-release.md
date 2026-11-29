@@ -533,6 +533,10 @@ note della versione, nel README, nella pagina *Limits and Compatibility* e nella
 82/91 tarate a occhio dal proprietario ma non misurate con il client (P4); i costi (P10); le ipotesi del client finto
 (il calcolo della threat, i valori segreti, i riquadri del raid); il taint della sovrapposizione (SPEC-07 §3.3).
 
+- *M8.R* (2026-11-29): la `v0.8.0` è uscita; la `v1.0.0` è preparata in `chore/release-v1.0.0` e la pull request resta
+  aperta con la domanda Q31. Il codice è quello della `v0.8.0`. Al tag, la data della sezione del changelog diventa
+  quella del giorno; con la risposta (c) la sezione e i testi vanno adattati alla `v1.0.0-rc.1`.
+
 ## 7. Traduzioni e controlli delle lingue (M8.5)
 
 Fissato in **M8.1**; vale [ADR 0009](../adr/0009-interface-and-documentation-languages.md) (inglese predefinito,

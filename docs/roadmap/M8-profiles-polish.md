@@ -311,3 +311,8 @@ every key M8.3 and M8.4 need, even with the switches off.
   as notes and `AzerothThreatwarden-v0.8.0-forever.zip` (200 entries, all in `AzerothThreatwarden/`;
   `## Version: v0.8.0`). CurseForge skipped (no project ID and no `CF_API_KEY`, SPEC-09 Q6). The zip has not been
   installed or run in the game; the M0 probe, the M1–M8 checklists and the full release check are still open.*
+- *`v1.0.0` prepared (2026-11-29), **not done**: branch `chore/release-v1.0.0` with the changelog, status, wiki,
+  CurseForge draft and `release.md` saying what is not verified in the game; shipped with `ship_step.py --no-merge`.
+  The second box stays unticked: the merge, the tag `v1.0.0` and its GitHub Release wait for the owner's answer to
+  [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md), with the blockers of Q38. At the tag, the date of the
+  changelog section is set to that day.*

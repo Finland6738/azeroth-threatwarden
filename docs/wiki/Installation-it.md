@@ -2,9 +2,8 @@
 
 *English: [[Installation|Installation]]*
 
-> **La `v0.8.0` è l'ottava versione di prova: aggiunge i [[profili per ruolo|Settings-it]], la heatmap e le opzioni di
-> accessibilità, la finestra del Monitor che si adatta da sola e le [[traduzioni|Translating-it]] in un solo file.** Non è
-> ancora stata verificata nel client vero.
+> **La `v1.0.0` ha le funzioni della `v0.8.0` e completa il piano.** Non è verificata nel client vero
+> ([[che cosa non è verificato|Limits-and-Compatibility-it]]).
 
 ## Da una versione pubblicata
 
