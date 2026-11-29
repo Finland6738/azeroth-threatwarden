@@ -678,6 +678,64 @@ describe("the pools (§4.8)", function()
 	end)
 end)
 
+describe("a long recording drawn over frames (M8.6, ARC-07)", function()
+	local function counts(w) return { w.lines.used, w.textures.used, w.texts.used, w.used } end
+
+	it("has its size and pointer area at once, then the same regions as a drawing made at once", function()
+		local m = rich()
+		local atOnce = widget(m)
+		isNil(atOnce.job)
+		TL().SPREAD, TL().FRAME_WORK = 0, 10
+		local w = widget(m)
+		notNil(w.job, "more frames to go")
+		eq(w.used, atOnce.used, "the height at once")
+		eq(w.plot.width, atOnce.plot.width)
+		eq(w.lines.used, 0, "nothing of the chart in the first frame")
+		local frames = 0
+		while w.job do
+			Mock.Advance(0.02, 0.02)
+			frames = frames + 1
+			truthy(frames < 500, "never ends")
+		end
+		truthy(frames > 3, "frames: " .. frames)
+		deepEq(counts(w), counts(atOnce))
+		eq(#shown(w.lines), #shown(atOnce.lines))
+		eq(#shown(w.textures), #shown(atOnce.textures))
+		eq(#Mock.errors, 0)
+	end)
+
+	it("starts again for a new view, and stops when the model goes", function()
+		TL().SPREAD, TL().FRAME_WORK = 0, 10
+		local w = widget(rich())
+		Mock.Advance(0.02, 0.02)
+		w:SetView(0, 500)
+		while w.job do Mock.Advance(0.02, 0.02) end
+		local after = counts(w)
+		TL().SPREAD = 1e9
+		local atOnce = widget(rich())
+		atOnce:SetView(0, 500)
+		deepEq(after, counts(atOnce))
+		TL().SPREAD = 0
+		w:SetView(100, 900)
+		notNil(w.job)
+		w:SetModel(nil)
+		isNil(w.job)
+		for _ = 1, 20 do Mock.Advance(0.02, 0.02) end
+		eq(#shown(w.lines), 0)
+		eq(#shown(w.textures), 0)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("draws nothing again for the series already shown", function()
+		local w = widget(rich())
+		local before = w.drawing
+		w:SetSeries(w.shown)
+		eq(w.drawing, before)
+		w:SetSeries({ 1 })
+		eq(w.drawing, before + 1)
+	end)
+end)
+
 describe("without Line regions", function()
 	before_boot(function(M)
 		M.features = ON()

@@ -464,6 +464,47 @@ describe("the switch and the setting", function()
 	end)
 end)
 
+describe("the heat of the list's rows (M8.6, SPEC-07 §3.2)", function()
+	before_boot(function(M) M.features = { monitor = true, multitarget = true, recording = false, heatmap = true } end)
+
+	local function alphaOf(w) return w.heat and w.heat:GetAlpha() or 0 end
+
+	it("tints WARNING and DANGER by the state the mob shows, and nothing safe or unknown", function()
+		local A = Mock.ns.Heatmap.ALPHA
+		truthy(Config():Set("account.settings.animations", false))
+		local pull = standard()
+		open()
+		eq(row("loose").badge:GetState(), "danger")
+		eq(alphaOf(row("loose")), A[4])
+		isNil(row("calm").heat, "a safe row gets no texture")
+		pull:taunt("loose", "tank"):threat("loose", "rogue", { raw = 100, scaled = 10 }):to(8)
+		eq(row("loose").badge:GetState(), "safe")
+		eq(alphaOf(row("loose")), 0, "safe again")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("goes with the setting, at once", function()
+		local A = Mock.ns.Heatmap.ALPHA
+		truthy(Config():Set("account.settings.animations", false))
+		standard()
+		open()
+		eq(alphaOf(row("loose")), A[4])
+		truthy(Config():Set("account.settings.heatmap.rows", false))
+		eq(alphaOf(row("loose")), 0)
+		truthy(Config():Set("account.settings.heatmap.rows", true))
+		eq(alphaOf(row("loose")), A[4])
+		eq(#Mock.errors, 0)
+	end)
+
+	it("makes no texture with the switch off", function()
+		T.boot(function(M) M.features = { monitor = true, multitarget = true, recording = false, heatmap = false } end)
+		standard()
+		open()
+		for _, w in ipairs(shownRows()) do isNil(w.heat) end
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("a small window", function()
 	it("keeps the state and the percentage, and the reason of an unknown mob", function()
 		standard("none")

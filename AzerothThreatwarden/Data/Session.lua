@@ -9,8 +9,8 @@
 --   Session.AddEvent(s, t, k, m, u, v, a, b, c, n)   an event record (SPEC-02 §4.3) -> true, or false (a duplicate in
 --                                       the same tenth, or past LIMITS.events: the last one is Z e)
 --   Session.Join(s)                     the close: the pieces and `buf` become one string per column; parts and buf go
---   Session.Decode(s)                   the rows and events of a session, open, interrupted or closed -> table, or nil
---                                       and why
+--   Session.Decode(s, pause)            the rows and events of a session, open, interrupted or closed -> table, or nil
+--                                       and why; `pause` is called between the frames of a large one (M8.6)
 --   Session.RowCode(rec, fresh)         the code of a read (SPEC-02 §4.2) and whether the row carries a number
 --
 -- While a session is open the rows and events wait in `buf` (arrays of numbers and one-character codes, reused: the
@@ -372,36 +372,89 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Decoding
 ---------------------------------------------------------------------------------------------------------------------
-local function decodeColumn(str, w, count, out, column)
-	if type(str) ~= "string" or #str ~= w * count then return false end
-	for i = 1, count do
-		local pos = (i - 1) * w + 1
-		if column == "s" then
-			local ch = str:sub(pos, pos)
-			if not Session.ROW_CODES[ch] then return false end
-			out[#out + 1] = ch
-		elseif column == "p" and str:sub(pos, pos + 1) == "--" then
-			out[#out + 1] = -1
-		else
-			local n = Session.Read(str, pos, w)
-			if n == nil then return false end
-			out[#out + 1] = n
+-- A recording at the limits is some millions of instructions to decode: `pause` (when given) is called after every
+-- PAUSE_ROWS rows or PAUSE_EVENTS events, so that a build in a coroutine goes on in the next frame (ARC-07, SPEC-08
+-- §8). Only for a session that no longer changes. The characters are read as bytes: no string made per value.
+Session.PAUSE_ROWS = 4000
+Session.PAUSE_EVENTS = 2500
+Session.BLOCK = 500                  -- rows or events read between two looks at the counter
+
+local byte, min = string.byte, math.min
+local DASH = byte("-")
+local BYTE, CODE_OF_BYTE, KIND_OF_BYTE = {}, {}, {}   -- byte -> value 0..61, row code, event kind
+for ch, v in pairs(VALUE) do BYTE[byte(ch)] = v end
+for ch in pairs(Session.ROW_CODES) do CODE_OF_BYTE[byte(ch)] = ch end
+for ch in pairs(Session.EVENT_KINDS) do KIND_OF_BYTE[byte(ch)] = ch end
+
+-- The values `from` .. `to` of a column, written after the first `n` of `out`; false on a character it cannot hold.
+local function decodeValues(str, column, from, to, out, n)
+	if column == "s" then
+		for i = from, to do
+			local code = CODE_OF_BYTE[byte(str, i)]
+			if not code then return false end
+			n = n + 1
+			out[n] = code
+		end
+	elseif column == "p" then
+		for i = from, to do
+			local a, b = byte(str, 2 * i - 1, 2 * i)
+			n = n + 1
+			if a == DASH and b == DASH then
+				out[n] = -1
+			else
+				local x, y = BYTE[a], BYTE[b]
+				if not x or not y then return false end
+				out[n] = x * 62 + y
+			end
+		end
+	elseif WIDTH[column] == 3 then
+		for i = from, to do
+			local a, b, c = byte(str, 3 * i - 2, 3 * i)
+			local x, y, z = BYTE[a], BYTE[b], BYTE[c]
+			if not x or not y or not z then return false end
+			n = n + 1
+			out[n] = x * 3844 + y * 62 + z
+		end
+	else
+		for i = from, to do
+			local x = BYTE[byte(str, i)]
+			if not x then return false end
+			n = n + 1
+			out[n] = x
 		end
 	end
 	return true
 end
 
-local function decodeEvents(str, out)
+-- Calls `pause` once `work.done` reaches `every`.
+local function paced(work, count, every, pause)
+	if not pause then return end
+	work.done = work.done + count
+	if work.done >= every then
+		work.done = 0
+		pause()
+	end
+end
+
+local function decodeEvents(str, out, work, pause)
 	if type(str) ~= "string" or #str % 12 ~= 0 then return false end
-	for pos = 1, #str, 12 do
-		local t = Session.Read(str, pos, 3)
-		local k = str:sub(pos + 3, pos + 3)
-		local m, u, v = Session.Read(str, pos + 4, 1), Session.Read(str, pos + 5, 1), Session.Read(str, pos + 6, 1)
-		if t == nil or not Session.EVENT_KINDS[k] or m == nil or u == nil or v == nil then return false end
-		local raw = str:sub(pos + 10, pos + 11)
-		out[#out + 1] = { t = t, k = k, m = m, u = u, v = v, a = str:sub(pos + 7, pos + 7),
-			b = str:sub(pos + 8, pos + 8), c = str:sub(pos + 9, pos + 9),
-			n = raw == "--" and -1 or (Session.Read(raw, 1, 2) or -1), raw = raw }
+	local n, count = #out, #str / 12
+	for first = 1, count, Session.BLOCK do
+		local last = min(first + Session.BLOCK - 1, count)
+		for i = first, last do
+			local pos = 12 * i - 11
+			local a, b, c, kind, bm, bu, bv = byte(str, pos, pos + 6)
+			local x, y, z = BYTE[a], BYTE[b], BYTE[c]
+			local k, m, u, v = KIND_OF_BYTE[kind], BYTE[bm], BYTE[bu], BYTE[bv]
+			if not x or not y or not z or not k or not m or not u or not v then return false end
+			local p1, p2 = byte(str, pos + 10, pos + 11)
+			local high, low = BYTE[p1], BYTE[p2]
+			n = n + 1
+			out[n] = { t = x * 3844 + y * 62 + z, k = k, m = m, u = u, v = v, a = str:sub(pos + 7, pos + 7),
+				b = str:sub(pos + 8, pos + 8), c = str:sub(pos + 9, pos + 9),
+				n = (high and low) and high * 62 + low or -1, raw = str:sub(pos + 10, pos + 11) }
+		end
+		paced(work, last - first + 1, Session.PAUSE_EVENTS, pause)
 	end
 	return true
 end
@@ -409,7 +462,7 @@ end
 -- The rows and events of `s` (closed: from the columns; open or interrupted: the columns, the pieces and buf):
 -- { n, t = {}, m = {}, u = {}, p = {} (-1 none), s = {}, ne, events = { { t, k, m, u, v, a, b, c, n } } }, or nil and
 -- why ("rows", "events", "count"). The checks of the deep check of Storage (M4.3) build on it.
-function Session.Decode(s)
+function Session.Decode(s, pause)
 	if type(s) ~= "table" then return nil, "session" end
 	local out = { t = {}, m = {}, u = {}, p = {}, s = {}, events = {} }
 	local cols = type(s.cols) == "table" and s.cols or {}
@@ -419,14 +472,25 @@ function Session.Decode(s)
 	local function rowsIn(str) return type(str) == "string" and #str / 3 or -1 end
 	local sources = { { cols = cols } }
 	for i = 1, #(parts.t or {}) do sources[#sources + 1] = { piece = i } end
+	local work, done = { done = 0 }, 0
 	for _, source in ipairs(sources) do
 		local count
 		if source.cols then count = rowsIn(cols.t) else count = rowsIn(parts.t[source.piece]) end
 		if count < 0 or count ~= floor(count) then return nil, "rows" end
+		local strs = {}
 		for _, column in ipairs(Session.COLUMNS) do
 			local str
 			if source.cols then str = cols[column] else str = (parts[column] or {})[source.piece] end
-			if not decodeColumn(str, WIDTH[column], count, out[column], column) then return nil, "rows" end
+			if type(str) ~= "string" or #str ~= WIDTH[column] * count then return nil, "rows" end
+			strs[column] = str
+		end
+		for first = 1, count, Session.BLOCK do
+			local last = min(first + Session.BLOCK - 1, count)
+			for _, column in ipairs(Session.COLUMNS) do
+				if not decodeValues(strs[column], column, first, last, out[column], done) then return nil, "rows" end
+			end
+			done = done + last - first + 1
+			paced(work, last - first + 1, Session.PAUSE_ROWS, pause)
 		end
 	end
 	local waiting = type(buf.t) == "table" and #buf.t or 0
@@ -435,9 +499,10 @@ function Session.Decode(s)
 		if waiting > 0 and (type(list) ~= "table" or #list ~= waiting) then return nil, "rows" end
 		for i = 1, waiting do out[column][#out[column] + 1] = list[i] end
 	end
-	if not decodeEvents(s.ev or "", out.events) then return nil, "events" end
+	work.done = 0
+	if not decodeEvents(s.ev or "", out.events, work, pause) then return nil, "events" end
 	for _, piece in ipairs(parts.ev or {}) do
-		if not decodeEvents(piece, out.events) then return nil, "events" end
+		if not decodeEvents(piece, out.events, work, pause) then return nil, "events" end
 	end
 	local ev = type(buf.ev) == "table" and buf.ev or {}
 	if #ev % F ~= 0 then return nil, "events" end

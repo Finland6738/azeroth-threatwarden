@@ -72,8 +72,9 @@ possono confrontare. Clicca un nemico per confrontare i suoi scontri:
   che non conta;
 - in una finestra stretta le ultime colonne spariscono e restano nel suggerimento della riga.
 
-Il confronto si calcola uno scontro alla volta e **si ferma durante il combattimento**. Una registrazione eliminata ne
-esce; per quelle nuove compare il pulsante **Aggiorna**.
+Il confronto si calcola uno scontro alla volta, un po' a ogni fotogramma, e **si ferma durante il combattimento**:
+confrontare per la prima volta molti scontri di raid molto lunghi richiede diversi secondi, e il gioco non si ferma.
+Una registrazione eliminata ne esce; per quelle nuove compare il pulsante **Aggiorna**.
 
 ## Esportazione
 

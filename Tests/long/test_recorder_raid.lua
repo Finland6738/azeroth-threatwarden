@@ -268,7 +268,10 @@ describe("the limits of one session", function()
 		eq(d.events[d.ne].a, "e", "the last event says the events stopped")
 		local report, problem
 		ns.Report.Build(s.id, function(r, w) report, problem = r, w end)
-		rest(5)
+		for _ = 1, 400 do                      -- a recording at the limits takes many frames (M8.6)
+			if report or problem then break end
+			Mock.Advance(0.05, 0.05)
+		end
 		notNil(report, problem)
 		eq(report.truncated, trunc)
 		truthy(report.eventsCut)

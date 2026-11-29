@@ -520,8 +520,15 @@ trasparenza viene dal **passo**:
   passaggio del mouse) in ogni tema e in ogni tavolozza, e controlla `text-1` e `text-2` ≥ 4,5:1, `text-3` ≥ 3:1,
   `accent-text` ≥ 4,5:1 e la barra della riga (il riempimento di stato sul fondo mescolato) ≥ 3:1. Se una combinazione
   non regge, si abbassa `Heatmap.ALPHA[4]` (un solo punto) e ui-style §3.8 scrive il valore.
-- Le righe del **Dungeon Focus** (§2.3) **non** hanno calore in M8: il margine del tick dei mob sul tick del monitor è
-  di circa il 2 % (M7.4); M8.6 può aggiungerlo se la misura lo permette, con una nota qui.
+- Le righe del **Dungeon Focus** (§2.3) non avevano calore fino a M8.6 (il margine del tick dei mob sul tick del
+  monitor era di circa il 2 %, M7.4).
+- *M8.6*: recuperato il margine (ogni riga di un mob si controlla una volta per tick, `Data/MobRisk.lua`), le righe del
+  Dungeon Focus hanno il calore con la stessa impostazione *Colour the monitor rows*: come una riga del monitor in
+  `state`, dallo stato mostrato del mob (WARNING passo 2, DANGER passo 4; nessuno su SAFE e UNKNOWN), senza altre
+  isteresi (lo stato ha già le sue), con la stessa dissolvenza per lo stesso mob; con l'interruttore o l'impostazione
+  spenti nessuna texture. Gli stessi fondi di §3.2, quindi gli stessi contrasti. Un punto: `HEAT_STEP` in
+  `UI/FocusList.lua`. Il tick dei mob con la lista e il calore resta circa il 13 % sotto il tick del monitor
+  ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)).
 - La demo (`/atw demo`) mostra il calore sulle righe inventate.
 - *M8.3*: fatto in `UI/ThreatList.lua` (`ThreatList.Heatmap`: `ALPHA`, `HYSTERESIS`, `HOLD` = 1 s, `SAFE_FROM` = 50,
   `Step`, `For`). Il limite di un cambio al secondo vale **dentro lo stesso stato** (i due confini); un cambio dello

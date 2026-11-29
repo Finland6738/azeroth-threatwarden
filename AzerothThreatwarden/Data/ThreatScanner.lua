@@ -20,7 +20,8 @@
 --   UNIT_THREAT_LIST_UPDATE(unit) for the mob (its token, or UnitIsUnit with it): a full scan is asked.
 --   UNIT_THREAT_SITUATION_UPDATE(unit) for a watched token: that unit is read.
 -- Asked scans are gathered (MON-07): at most one full scan every MIN_GAP (0.1 s); the waiting one runs at the end of the
--- gap, with one callback made once; a one-unit read merges into a waiting scan. Every read is of the current state,
+-- gap, with one callback made once; a one-unit read merges into a waiting scan, and past UNIT_BURST one-unit reads in a
+-- MIN_GAP the others ask a full scan instead (M8.6). Every read is of the current state,
 -- with its own observedAt, so a duplicate or late event costs one read at most and never a wrong value; an event for a
 -- unit that is not watched, for another mob, or with a secret payload, is ignored. [probe P6]: with timely events M0.7
 -- may lower the tick to a safety net (SAFETY_HZ).
@@ -47,6 +48,7 @@ ThreatScanner.DEFAULTS = { rate = Defaults.rate, maxUnits = Defaults.maxUnits }
 ThreatScanner.MIN_RATE, ThreatScanner.MAX_RATE = Limits.rate.min, Limits.rate.max
 ThreatScanner.MIN_UNITS, ThreatScanner.MAX_UNITS = Limits.maxUnits.min, Limits.maxUnits.max
 ThreatScanner.MIN_GAP = 0.1          -- seconds between two full scans asked by events (MON-07)
+ThreatScanner.UNIT_BURST = 8         -- units read one by one in a MIN_GAP; more events ask one full scan (M8.6, Q36)
 ThreatScanner.SAFETY_HZ = nil        -- [probe P6]: a lower safety-net tick when the events prove timely
 ThreatScanner.TICK = "threat"
 local RATE_PATH, UNITS_PATH = "account.settings.monitor.rate", "account.settings.monitor.maxUnits"
@@ -103,6 +105,7 @@ end
 
 local rate, maxUnits = ThreatScanner.DEFAULTS.rate, ThreatScanner.DEFAULTS.maxUnits
 local scanning, pending = false, false
+local burstAt, burstReads                     -- the start of the MIN_GAP of the one-unit reads, and how many it saw
 local window = { shown = false, tab = nil }
 local cursor = 0              -- the round robin: the last record index read in turn
 
@@ -369,9 +372,18 @@ function ThreatScanner.RequestScan()
 	return false
 end
 
--- An event asks one unit: read now, unless a full scan is waiting (it will read the unit).
+-- An event asks one unit: read now, unless a full scan is waiting (it will read the unit). Each such read redraws the
+-- model, the states and the list, about 40 % of a scan: past UNIT_BURST of them in a MIN_GAP (many units changing
+-- status at once, in one frame) the others are gathered into one full scan, so that a burst has a bounded cost.
 local function requestUnit(rec)
 	if not ThreatScanner.active or scanning or pending then return end
+	local now = Compat.Now()
+	if not burstAt or now - burstAt >= ThreatScanner.MIN_GAP - 1e-6 or now < burstAt then burstAt, burstReads = now, 0 end
+	burstReads = burstReads + 1
+	if burstReads > ThreatScanner.UNIT_BURST then
+		ThreatScanner.RequestScan()
+		return
+	end
 	local Tracker = ns.TargetTracker
 	local mobToken, mobKey = Tracker.mobToken, Tracker.mobKey
 	if not mobToken then return end
@@ -409,6 +421,7 @@ end
 
 local function stop()
 	ThreatScanner.active, pending = false, false
+	burstAt = nil
 	ns.Scheduler.Stop(ThreatScanner.TICK)
 	ThreatScanner:UnregisterEvent("UNIT_THREAT_LIST_UPDATE")
 	ThreatScanner:UnregisterEvent("UNIT_THREAT_SITUATION_UPDATE")

@@ -50,7 +50,10 @@ Hold the mouse over a row to see each value with its category.
 
 ## The report
 
-A click opens the report under the list. A long one is built over a few frames (*Building report…*), in combat too.
+A click opens the report under the list. A long one is built over several frames (*Building report…*), in combat too:
+the game does not stop for it, so the report of a very long raid fight appears after about a second (more on a slow
+computer), then its timeline and its analytics one after the other. For the same reason the list may show the summary of
+a long fight a moment after it ends, and not during the next fight.
 **Close report** goes back to the full list. It has a **Fight** card (duration, main enemy, tanks observed, tank
 changes, aggro losses, data quality, deaths, alerts) and one card for each member observed (rises to and time in
 Warning and Danger, highest percentage recorded, aggro taken, data quality).

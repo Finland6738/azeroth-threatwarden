@@ -431,3 +431,44 @@ describe("the budget of one tick in a raid of 40, with Auto height", function()
 		end)
 	end
 end)
+
+-- Everything that v0.8.0 turns on, together (M8.6, SPEC-08 §8): the alerts, the Coach, a recording, the profiles, the
+-- heat of the rows, the overlay on 40 raid frames of the game, a colour-blind palette and the marks as words or as
+-- icons. The budgets of the monitor with a recording.
+for _, marks in ipairs({ "text", "icons" }) do
+describe("the budget of one tick in a raid of 40 with everything of M8, marks " .. marks, function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
+			replay = true, analytics = true, export = true, multitarget = false, profiles = true, heatmap = true,
+			accessibility = true }
+		local units = {}
+		for i = 1, 40 do units[i] = "raid" .. i end
+		M.raidFrames.Raid(units, true)
+	end)
+
+	for _, case in ipairs({ { id = "one", name = "on one mob" }, { id = "switching", name = "with new targets" } }) do
+		it("stays inside its budget at 5 Hz " .. case.name, function()
+			local ns = Mock.ns
+			truthy(ns.Config:Set("account.settings.heatmap.rows", true))
+			truthy(ns.Config:Set("account.settings.heatmap.raidFrames", true))
+			truthy(ns.Config:Set("account.settings.palette", "blueyellow"))
+			truthy(ns.Config:Set("account.settings.marks", marks))
+			local tick = setup(5, case.id == "switching", true)
+			truthy(ns.RaidOverlay.Active())
+			eq(ns.Theme.MarksMode(), marks)
+			local instructions, bytes, time, ms = measure(tick)
+			notNil(ns.Recorder.current)
+			eq(#Mock.errors, 0)
+			eq(ns.Bus.errorCount, 0)
+			deepEq(Mock.raidFrames.log, {}, "no forbidden touch of the game's frames")
+			T.log(("everything on, marks %s, 5 Hz %s: %.2f ms/tick (time %.2f), %.0f instructions, %.1f B/tick"):format(
+				marks, case.name, ms, time, instructions, bytes))
+			truthy(instructions <= BUDGET.instructions,
+				("work: %.0f instructions per tick, budget %d"):format(instructions, BUDGET.instructions))
+			truthy(bytes <= 1200, ("allocation: %.1f B per tick, budget 1200"):format(bytes))
+			truthy(time <= BUDGET.time, ("time: %.1f reference units per tick, budget %d"):format(time, BUDGET.time))
+		end)
+	end
+end)
+end
+

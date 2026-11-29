@@ -1,0 +1,347 @@
+-- The work of one frame outside the ticks (run_tests.py --long, SPEC-08 §8, SPEC-01 §5.1, ARC-07, M8.6): a click, a
+-- report, a comparison, a replay or an export opened on recordings at the limits of one session, the close of such a
+-- recording, a change of theme with the charts built, a burst of events of the game. No frame may cost more than FRAME
+-- Lua VM instructions (T.instructions, the same on every machine, coroutines counted): what is heavier is cut over
+-- frames. Every switch of M8 is on, with the raid frames of the game for the overlay. Offline numbers on the mock
+-- client, whose own functions cost instructions too and nothing like the game's: they compare versions, and what a
+-- frame costs in the game is the probe's P10.
+
+local FRAME = 1000000
+
+before_boot(function(M)
+	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
+		replay = true, analytics = true, export = true, multitarget = true, profiles = true, heatmap = true,
+		accessibility = true }
+	local units = {}
+	for i = 1, 40 do units[i] = "raid" .. i end
+	M.raidFrames.Raid(units, true)
+end)
+
+local UNITS, TICKS = 40, 750     -- 30 000 rows (the sizes below the limit: `ticks` of full)
+
+-- A session at the limit of rows and, nearly, of events. `step` (tenths between two ticks): 5 is the pace of a
+-- recording at 2 Hz; 30 makes every segment of the chart an estimate, drawn dashed.
+local function full(k, step, ticks)
+	local S = Mock.ns.Session
+	step, ticks = step or 5, ticks or TICKS
+	local s = S.New{ id = "full-" .. k .. "-" .. step .. "-" .. ticks, started = 100000 + k, group = "raid",
+		rec = { hz = 2, warning = 80, danger = 95, mode = "values" } }
+	for u = 1, UNITS do
+		S.AddUnit(s, { name = "Raider" .. u, token = "raid" .. u, me = u == 1 or nil,
+			role = u <= 2 and "TANK" or "DAMAGER", class = "ROGUE" }, 0)
+	end
+	for m = 1, 5 do S.AddMob(s, { name = "Boss" .. m, class = "worldboss", npc = 9000 + m }, 0) end
+	S.AddEvent(s, 0, "C", 0, 0, 0, "1")
+	S.AddEvent(s, 0, "M", 0, 0, 0, "v")
+	S.AddEvent(s, 0, "T", 1)
+	S.AddEvent(s, 0, "A", 1, 2, 0, "1")
+	for u = 1, UNITS do S.AddEvent(s, 0, "S", 1, u, 0, "S", "-") end
+	local state = {}
+	for tick = 1, ticks do
+		local t = tick * step
+		for u = 1, UNITS do
+			local p = u == 2 and 1000 or ((tick * 7 + u * 13 + k) % 1100)
+			S.AddRow(s, t, 1, u, p, p >= 1000 and "3" or "0")
+		end
+		for u = 3, 12 do
+			local now = (tick + u) % 4 == 0 and "W" or ((tick + u) % 11 == 0 and "D" or "S")
+			if state[u] ~= now and s.ne < 5900 then
+				S.AddEvent(s, t, "S", 1, u, 0, now, state[u] or "S")
+				state[u] = now
+			end
+		end
+		for u = 13, 16 do
+			if s.ne < tick * 7.9 and s.ne < 5900 then S.AddEvent(s, t, "L", 1, u, 3, "w", "1", "0") end
+		end
+		if tick % 20 == 0 and s.ne < 5950 then S.AddEvent(s, t, "A", 1, 1 + tick % 2, 2 - tick % 2, "1", "1") end
+		if tick % 50 == 0 then S.AddEvent(s, t, "D", 0, 1 + tick % UNITS) end
+	end
+	for u = 1, UNITS do s.q.v[u] = ticks end
+	S.AddEvent(s, ticks * step + 5, "c")
+	S.Join(s)
+	s.state, s.ended, s.dur, s.fight = "complete", "combat", ticks * step + 5, ticks * step + 5
+	eq(s.n, ticks * UNITS)
+	if ticks == TICKS then
+		eq(s.n, S.LIMITS.rows)
+		truthy(s.ne > 5500, "events: " .. s.ne)
+	end
+	return s
+end
+
+local function frame(fn) return T.instructions(fn, 1000) end
+local function nextFrame() Mock.Advance(0.02, 0.02) end
+
+local worstOfAll = {}       -- name -> the worst frame, for the log
+
+-- Does `click` in one frame and then the frames after it, until `done()` says the work is over (and ten frames more
+-- for what was left for later). Every frame is measured against FRAME.
+local function act(name, click, done)
+	local worst, frames = frame(click), 1
+	local first = worst
+	if done then
+		while not done() do
+			worst = math.max(worst, frame(nextFrame))
+			frames = frames + 1
+			truthy(frames < 5000, name .. " never ends")
+		end
+	end
+	for _ = 1, 40 do worst = math.max(worst, frame(nextFrame)) end
+	worstOfAll[#worstOfAll + 1] = { name, worst }
+	T.log(("%-34s the click %8d, the worst frame %8d, %d frames of work"):format(name, first, worst, frames))
+	truthy(worst <= FRAME, ("%s: %d instructions in one frame, budget %d"):format(name, worst, FRAME))
+	eq(#Mock.errors, 0, Mock.errors[1] and Mock.errors[1].message)
+	eq(Mock.ns.Bus.errorCount, 0, Mock.ns.Bus.errors[1] and Mock.ns.Bus.errors[1].message)
+end
+
+-- Stores `sessions` (their summaries already made, but for the last one when `summarize`).
+local function store(sessions)
+	local ns = Mock.ns
+	truthy(ns.Config:Set("account.settings.recording.maxKB", ns.Config.RECORDING.maxKB.max))
+	for _, s in ipairs(sessions) do
+		truthy(ns.Storage.Add(s))
+		truthy(ns.Storage.Closed(s, true))
+		for _ = 1, 400 do
+			if s.sum then break end
+			nextFrame()
+		end
+		notNil(s.sum, "the summary")
+	end
+end
+
+describe("one frame outside the ticks, with recordings at the limits", function()
+	it("keeps the close of a recording, the reports, the analytics and the exports inside the budget", function()
+		local ns = Mock.ns
+		local St = ns.Storage
+		local sessions = {}
+		for k = 1, 25 do sessions[k] = full(k) end
+		store(sessions)
+		eq(St.Usage().count, 25)
+		for _ = 1, 100 do nextFrame() end
+
+		act("the load of 25 recordings", function() St.Load() end)
+		local s = sessions[3]
+		s.sum = nil
+		act("the close, with the summary", function() St.Closed(s, true) end, function() return s.sum ~= nil end)
+		eq(s.sum.mob, 1)
+
+		act("the window opened", function() ns.Window:Open() end)
+		act("the Reports tab, first time", function() ns.Window:SelectTab("reports") end)
+		local view = ns.Window:Frame().pages.reports.view
+		local function built() return view.data and view.model and view.metrics end
+		act("a click on a report", function() view:Select(sessions[1].id) end, built)
+		eq(view.data.id, sessions[1].id)
+		act("a click on another report", function() view:Select(sessions[2].id) end, built)
+		act("a report drawn again", function() view:Refresh() end)
+		act("the Reports view resized", function() view:Layout(700, 600) end)
+		act("a report closed", function() view:Select(nil) end)
+
+		act("the Analytics page", function() view:SetPage("analytics") end)
+		local page = view.analyticsPage
+		local key = ns.Compare.Overview()[1].key
+		act("a comparison of 20 fights", function()
+			ns.Analytics.key = key
+			page:Start()
+			page:Paint()
+		end, function() return page.job == nil end)
+		notNil(ns.Compare.Current())
+		act("the comparison drawn again", function() page:Paint() end)
+		view:SetPage("recordings")
+
+		local n = 4
+		for _, case in ipairs({ { "fight", "text" }, { "fight", "csv" }, { "events", "csv" }, { "readings", "csv" } }) do
+			local got
+			n = n + 1
+			act(("the export, %s %s"):format(case[1], case[2]), function()
+				ns.Export.Build({ kind = case[1], format = case[2], id = sessions[n].id }, function(a) got = a or false end)
+			end, function() return got ~= nil end)
+			truthy(got, "a text")
+		end
+		act("the export box", function() ns.ExportBox.Open("readings", sessions[10].id) end,
+			function() return not ns.Export.Building() end)
+		act("the export box closed", function() ns.ExportBox.frame:Hide() end)
+
+		act("one recording deleted", function() truthy(St.Delete(sessions[11].id)) end)
+		act("the limit of sessions lowered", function()
+			truthy(ns.Config:Set("account.settings.recording.maxSessions", 5))
+		end)
+		eq(St.Usage().count, 5)
+		act("every recording deleted", function() truthy(St.DeleteAll()) end)
+	end)
+
+	it("keeps the summaries of recordings saved without one inside the budget, paused in combat", function()
+		local ns = Mock.ns
+		local St = ns.Storage
+		local sessions = {}
+		for k = 1, 3 do sessions[k] = full(k) end
+		store(sessions)
+		for _, s in ipairs(sessions) do s.sum = nil end
+		local function all()
+			for _, s in ipairs(sessions) do
+				if s.sum == nil then return false end
+			end
+			return true
+		end
+		act("a load without summaries", function() St.Load() end, all)
+		for _, s in ipairs(sessions) do s.sum = nil end
+		St.Load()
+		nextFrame()
+		Mock.combat.Enter()
+		for _ = 1, 200 do nextFrame() end
+		isNil(sessions[1].sum, "nothing is summarized in combat")
+		act("the end of a fight, summaries waiting", function() Mock.combat.Leave() end, all)
+		truthy(all())
+	end)
+
+	for _, case in ipairs({ { step = 5, name = "read at the recording's pace" },
+		{ step = 30, name = "with every segment an estimate" } }) do
+		it("keeps the replay of a recording " .. case.name .. " inside the budget", function()
+			local ns = Mock.ns
+			local sessions = { full(1, case.step), full(2, case.step) }
+			store(sessions)
+			local RW, Rp = ns.ReplayWindow, ns.Replay
+			local function ready() return RW.mode == "ready" and RW.frame.chart.job == nil end
+			local function drawn() return RW.frame.chart.job == nil end
+
+			act("the replay opened", function() RW.Open(sessions[1].id) end, ready)
+			local chart = RW.frame.chart
+			truthy(chart.large, "drawn over frames")
+			truthy(chart.lines.used > 100, "lines drawn: " .. chart.lines.used)
+			local dur = Rp.state.model.dur
+			act("a seek", function() Rp.Seek(math.floor(dur / 3)) end, drawn)
+			act("a zoom", function() Rp.SetView(100, 900) end, drawn)
+			act("the whole fight", function() Rp.WholeFight() end, drawn)
+			act("a selection of the whole fight", function() Rp.SetSelection(100, dur - 100) end, drawn)
+			act("a pointer over the selection", function()
+				Mock.cursor.x, Mock.cursor.y = ns.Timeline.X(dur / 2, chart.a, chart.b, chart.plot.width), 10
+				Mock.RunScript(chart.hit, "OnEnter")
+			end)
+			Mock.RunScript(chart.hit, "OnLeave")
+			act("the events filtered", function() Rp.SetFilter(Rp.FILTERS[2]) end, drawn)
+			act("a series shown or hidden", function() Rp.ToggleSeries(12) end, drawn)
+			act("the next event", function() Rp.NextEvent(1) end, drawn)
+			act("a step", function() Rp.Step(1) end, drawn)
+			act("the window resized", function()
+				RW.frame:SetSize(700, 500)
+				Mock.RunScript(RW.frame, "OnSizeChanged", 700, 500)
+			end, drawn)
+			act("playing at the highest speed", function()
+				Rp.SetSpeed(Rp.SPEEDS[#Rp.SPEEDS])
+				truthy(Rp.Play())
+			end)
+			Rp.Pause()
+			act("the replay closed", function() RW.Close() end)
+			act("the same replay again", function() RW.Open(sessions[1].id) end, ready)
+			act("another replay over it", function() RW.Open(sessions[2].id) end, ready)
+
+			-- with a report's chart and the replay's built, a theme change repaints every region of both
+			ns.Window:Open()
+			ns.Window:SelectTab("reports")
+			local view = ns.Window:Frame().pages.reports.view
+			act("a report beside the replay", function() view:Select(sessions[1].id) end,
+				function() return view.data and view.model and view.metrics end)
+			act("a theme change with the charts", function()
+				truthy(ns.Config:Set("account.settings.theme", "aurora"))
+			end)
+			act("a palette change with the charts", function()
+				truthy(ns.Config:Set("account.settings.palette", "redgreen"))
+			end)
+			act("a marks change with the charts", function()
+				truthy(ns.Config:Set("account.settings.marks", "text"))
+			end)
+			act("Reset settings", function() ns.Config:ResetSettings() end)
+			eq(ns.Theme.Current and ns.Theme.Current() or ns.Config:Get("account.settings.theme"),
+				ns.Theme.DEFAULT)
+		end)
+	end
+end)
+
+-- Around the sizes where a build or a drawing starts to take frames: nothing small is heavy in one frame either.
+describe("one frame outside the ticks, recordings of every size", function()
+	for _, ticks in ipairs({ 5, 9, 10, 25, 50, 75, 100, 125, 200, 375 }) do
+		it(("keeps the report and the replay of %d rows inside the budget"):format(ticks * UNITS), function()
+			local ns = Mock.ns
+			local s = full(1, 5, ticks)
+			local other = full(2, 30, ticks)
+			store({ s, other })
+			truthy(ns.Config:Set("account.settings.recording.maxSessions", 25))
+			ns.Window:Open()
+			ns.Window:SelectTab("reports")
+			for _ = 1, 10 do nextFrame() end   -- no click comes in the frame the tab opens: the spare cards are made
+			local view = ns.Window:Frame().pages.reports.view
+			local function built()
+				return view.data and view.model and view.metrics
+					and (not view.timeline or view.timeline.chart.job == nil)
+			end
+			act(("report, %d rows %d events"):format(s.n, s.ne), function() view:Select(s.id) end, built)
+			act("report of the estimates", function() view:Select(other.id) end, built)
+			local RW = ns.ReplayWindow
+			local function ready() return RW.mode == "ready" and RW.frame.chart.job == nil end
+			act("replay", function() RW.Open(s.id) end, ready)
+			act("replay of the estimates", function() RW.Open(other.id) end, ready)
+			act("replay again", function() RW.Open(s.id) end, ready)
+		end)
+	end
+end)
+
+describe("one frame outside the ticks, the window and the settings", function()
+	it("keeps every tab, setting and command inside the budget", function()
+		local ns = Mock.ns
+		local W, Config = ns.Window, ns.Config
+		act("the window, first time", function() W:Open() end)
+		for _, tab in ipairs({ "settings", "reports", "monitor", "settings" }) do
+			act("the tab " .. tab, function() truthy(W:SelectTab(tab)) end)
+		end
+		for _, set in ipairs({ { "theme", "aurora" }, { "theme", "warden" }, { "palette", "redgreen" }, { "marks", "text" },
+			{ "effects", false }, { "heatmap.rows", true }, { "heatmap.raidFrames", true } }) do
+			act("the setting " .. set[1], function() truthy(Config:Set("account.settings." .. set[1], set[2])) end)
+		end
+		act("the window scaled", function() truthy(Config:Set("char.ui.scale", 1.2)) end)
+		act("a profile switched", function() ns.Profiles.Switch("tank") end)
+		act("another profile", function() ns.Profiles.Switch("healer") end)
+		act("Reset settings", function() ns.Config:ResetSettings() end)
+		act("the demo", function() ns.Demo.Start() end)
+		act("the demo on the monitor", function() truthy(W:SelectTab("monitor")) end)
+		act("the demo stopped", function() ns.Demo.Stop() end)
+		act("the report of /atw debug", function() ns.Diagnostics.Report() end)
+	end)
+end)
+
+describe("one frame outside the ticks, bursts of events in a raid", function()
+	it("keeps 40 events of one frame inside the budget", function()
+		local ns = Mock.ns
+		truthy(ns.Config:Set("account.settings.monitor.show", "manual"))
+		truthy(ns.Config:Set("account.settings.heatmap.rows", true))
+		truthy(ns.Config:Set("account.settings.heatmap.raidFrames", true))
+		ns.Window:Open()
+		ns.Window:SelectTab("monitor")
+		local raid = Raid.new{ adds = 4 }
+		act("the first events of a fight", function()
+			raid:step(1)
+			raid:events()
+		end)
+		for round = 1, 3 do
+			act("40 situation events, round " .. round, function()
+				raid:step(7)
+				for i = 1, 39 do Mock.Fire("UNIT_THREAT_SITUATION_UPDATE", "raid" .. i) end
+				Mock.Fire("UNIT_THREAT_SITUATION_UPDATE", "player")
+			end)
+		end
+		eq(ns.ThreatModel.count, 40)
+		act("40 changes of threat list", function()
+			for _ = 1, 40 do Mock.Fire("UNIT_THREAT_LIST_UPDATE", "target") end
+		end)
+		act("40 targets changing", function()
+			for i = 1, 39 do Mock.Fire("UNIT_TARGET", "raid" .. i) end
+		end)
+		act("40 nameplates added", function()
+			for i = 1, 40 do Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate" .. i) end
+		end)
+		act("40 nameplates removed", function()
+			for i = 1, 40 do Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate" .. i) end
+		end)
+		act("a change of the group", function() Mock.Fire("GROUP_ROSTER_UPDATE") end)
+		act("the end of the fight", function() raid.pull:stop() end)
+		act("the next fight", function() raid.pull:start() end)
+		raid.pull:stop()
+	end)
+end)

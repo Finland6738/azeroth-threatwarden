@@ -285,3 +285,28 @@ describe("the limits (SPEC-05 §1.7)", function()
 		eq(d.events[1].t, S().MAX_T)
 	end)
 end)
+
+describe("decoding in slices (M8.6, ARC-07)", function()
+	it("pauses between blocks of rows and events and gives the same answer", function()
+		local s = newSession()
+		S().AddUnit(s, { name = "Testchar", token = "player", me = true }, 0)
+		S().AddMob(s, { name = "Boss" }, 0)
+		for i = 1, 1300 do
+			truthy(S().AddRow(s, i, 1, 1, i % 11 == 0 and -1 or (i * 3) % 1100, i % 11 == 0 and "S" or "0"))
+			if i % 3 == 0 then truthy(S().AddEvent(s, i, "S", 1, 1, 0, i % 2 == 0 and "W" or "S", "-")) end
+		end
+		S().Join(s)
+		local whole = assert(S().Decode(s))
+		S().BLOCK, S().PAUSE_ROWS, S().PAUSE_EVENTS = 100, 200, 100
+		local pauses = 0
+		local cut = assert(S().Decode(s, function() pauses = pauses + 1 end))
+		eq(pauses, 6 + 4, "every 200 rows and every 100 events")
+		deepEq(cut, whole)
+		eq(cut.n, 1300)
+		eq(cut.ne, 433)
+		s.cols.p = s.cols.p:sub(1, 2000) .. "??" .. s.cols.p:sub(2003)
+		local out, why = S().Decode(s)
+		isNil(out)
+		eq(why, "rows")
+	end)
+end)

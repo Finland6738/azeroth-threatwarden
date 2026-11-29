@@ -577,23 +577,22 @@ function Metrics.Build(id, done)
 	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then done(nil, "recording") return end
 	local hit = find(id, s)
 	if hit then done(hit) return end
-	local d, why = Storage.Decode(id)
-	if not d then done(nil, why) return end
 
-	local count, slice, ms, frames = 0, Metrics.SLICE, 0, 0
+	local ms, frames = 0, 0
+	local step, pause, edge = Report.Slicer(s, Metrics.SLICE)
 	local co = coroutine.create(function()
-		return Metrics.Compute(s, d, function()
-			count = count + 1
-			if count >= slice then
-				count = 0
-				coroutine.yield()
-			end
-		end)
+		edge()
+		local d, why = Storage.Decode(id, pause)
+		if not d then return nil, why end
+		edge()
+		local result = Metrics.Compute(s, d, step)
+		edge()
+		return result
 	end)
 	local function resume()
 		if Storage.Get(id) ~= s then done(nil, "unknown") return end   -- deleted while building
 		local before = Compat.ProfileMs()
-		local ok, result = coroutine.resume(co)
+		local ok, result, why = coroutine.resume(co)
 		local after = Compat.ProfileMs()
 		frames = frames + 1
 		if before and after then ms = ms + after - before end
@@ -602,11 +601,12 @@ function Metrics.Build(id, done)
 			Metrics.lastError = Diag and Diag.CleanError(result) or tostring(result)
 			done(nil, "error")
 		elseif coroutine.status(co) == "dead" then
+			if not result then done(nil, why) return end
 			store(id, s, result)
 			local st = Metrics.stats
 			st.builds, st.frames, st.ms = st.builds + 1, frames, (before and after) and ms or nil
 			done(result)
-		elseif not Compat.After(0, resume) then
+		elseif not ns.Scheduler.Frame(resume) then
 			resume()
 		end
 	end

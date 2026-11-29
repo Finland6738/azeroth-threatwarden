@@ -52,7 +52,9 @@ Passa il mouse su una riga per vedere ogni valore con la sua categoria.
 ## Il report
 
 Un clic apre il report sotto l'elenco. Uno lungo si prepara in più fotogrammi (*Preparazione del report…*), anche in
-combattimento. **Chiudi report** torna all'elenco intero. C'è una card **Scontro** (durata, nemico principale, tank
+combattimento: il gioco non si ferma, quindi il report di uno scontro di raid molto lungo compare dopo circa un secondo
+(di più su un computer lento), poi la sua timeline e le sue analytics una dopo l'altra. Per lo stesso motivo l'elenco
+può mostrare il riepilogo di uno scontro lungo un momento dopo la sua fine, e non durante lo scontro seguente. **Chiudi report** torna all'elenco intero. C'è una card **Scontro** (durata, nemico principale, tank
 osservati, cambi di tank, perdite dell'aggro, qualità dei dati, morti, avvisi) e una card per ogni membro osservato
 (salite e tempo in Attenzione e Pericolo, percentuale massima registrata, prese dell'aggro, qualità dei dati).
 

@@ -34,6 +34,9 @@ monitored mob has a ring. A narrow window shortens or drops names, never the sta
 line says *+N more* (the least risky ones). The footer says the **reach**, the mobs followed out of the limit and how
 old the data is.
 
+With the heatmap (from `v0.8.0`, [Settings → Heatmap](Settings#heatmap) → *Colour the monitor rows*) the line of a mob
+in Warning or Danger also gets a light tint of that state.
+
 Hover a line to see every value with its kind (*detected*, *calculated*), the age, where the mob was found (your focus,
 a boss, a nameplate, a group member's target) and what a click does.
 

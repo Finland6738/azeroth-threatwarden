@@ -99,7 +99,8 @@ stato **Sconosciuto** non ha alcuna tinta.
 Una riga cambia tinta al più una volta al secondo finché il suo stato resta lo stesso, e un confine ha 2 punti di
 margine, così la tinta non tremola; un cambio di stato (il Pericolo prima di tutto) la cambia subito. Il cambio sfuma in
 120 ms con le animazioni attive; non lampeggia mai. Il testo resta leggibile sulla tinta più forte in ogni tema. Le
-righe del [[Dungeon Focus|Dungeon-Focus-it]] non hanno tinta. Anche la [demo](#modalità-demo) la mostra.
+righe del [[Dungeon Focus|Dungeon-Focus-it]] prendono la stessa tinta per un mob in **Attenzione** (leggera) o in
+**Pericolo** (forte), e nessuna quando è Sicuro o Sconosciuto. Anche la [demo](#modalità-demo) la mostra.
 
 **I riquadri del raid del gioco (spenti di predefinito).** Con *Segna i riquadri del raid del gioco* acceso, l'addon
 disegna un **segno** sopra i riquadri del gruppo e del raid del gioco (i *Compact Raid Frames*) di chi è in

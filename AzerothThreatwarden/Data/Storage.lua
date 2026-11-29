@@ -40,7 +40,8 @@ local Storage = {}
 ns.Storage, ns.modules.Storage = Storage, Storage
 
 local Config, Session, Compat = ns.Config, ns.Session, ns.Compat
-local type, pairs, ipairs, pcall, tostring, floor, sort = type, pairs, ipairs, pcall, tostring, math.floor, table.sort
+local type, pairs, ipairs, pcall, tostring, floor, min, sort = type, pairs, ipairs, pcall, tostring, math.floor,
+	math.min, table.sort
 
 -- SPEC-05 §1.7: one table, the one of Data/Session.lua (the recorder needs it before Storage).
 Storage.LIMITS = Session.LIMITS
@@ -107,6 +108,8 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The fast check (SPEC-05 §2.2 point 1): types, ranges and the lengths and characters of the strings, nothing decoded
 ---------------------------------------------------------------------------------------------------------------------
+Storage.CHECK_ROWS = 4000       -- rows of the deep check between two frames of a large recording (M8.6)
+
 local BAD = "[^0-9A-Za-z%-]"
 local WIDTH, COLUMNS, F = Session.WIDTH, Session.COLUMNS, Session.EVENT_FIELDS
 
@@ -220,27 +223,47 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 local NUMBERED, ROW_CODES, KINDS = Session.NUMBERED, Session.ROW_CODES, Session.EVENT_KINDS
 
-local function deepCheck(s, out)
+-- A row is checked in place (a whole number in its range, as `isInt`, without its call): 30 000 of them in a loop.
+local function deepCheck(s, out, pause)
 	local nu, nm = #s.units, #s.mobs
+	local MAX_T, MAX_N, block = Session.MAX_T, Session.MAX_N, Storage.CHECK_ROWS
+	local times, mobs, units, values, codes = out.t, out.m, out.u, out.p, out.s
 	local last = 0
-	for i = 1, out.n do
-		local t, m, u, p, c = out.t[i], out.m[i], out.u[i], out.p[i], out.s[i]
-		if not isInt(t, last, Session.MAX_T) then return "time" end
-		last = t
-		if not isInt(m, 1, nm) or not isInt(u, 1, nu) then return "index" end
-		if not ROW_CODES[c] then return "code" end
-		if NUMBERED[c] then
-			if not isInt(p, 0, Session.MAX_N) then return "value" end
-		elseif p ~= -1 then
-			return "value"                   -- DAT-31: an unknown read is a code, never a number
+	for first = 1, out.n, block do
+		for i = first, min(first + block - 1, out.n) do
+			local t, m, u, p, c = times[i], mobs[i], units[i], values[i], codes[i]
+			if type(t) ~= "number" or not (t >= last and t <= MAX_T and t % 1 == 0) then return "time" end
+			last = t
+			if type(m) ~= "number" or not (m >= 1 and m <= nm and m % 1 == 0)
+				or type(u) ~= "number" or not (u >= 1 and u <= nu and u % 1 == 0) then
+				return "index"
+			end
+			if not ROW_CODES[c] then return "code" end
+			if NUMBERED[c] then
+				if type(p) ~= "number" or not (p >= 0 and p <= MAX_N and p % 1 == 0) then return "value" end
+			elseif p ~= -1 then
+				return "value"                   -- DAT-31: an unknown read is a code, never a number
+			end
 		end
+		if pause and first + block <= out.n then pause() end
 	end
+	if pause and out.n >= block / 2 then pause() end
 	last = 0
-	for _, e in ipairs(out.events) do
-		if not isInt(e.t, last, Session.MAX_T) then return "time" end
-		last = e.t
-		if not KINDS[e.k] then return "code" end
-		if not isInt(e.m, 0, nm) or not isInt(e.u, 0, nu) or not isInt(e.v, 0, nu) then return "index" end
+	local events, count = out.events, #out.events
+	for first = 1, count, block do
+		for i = first, min(first + block - 1, count) do
+			local e = events[i]
+			local t, m, u, v = e.t, e.m, e.u, e.v
+			if type(t) ~= "number" or not (t >= last and t <= MAX_T and t % 1 == 0) then return "time" end
+			last = t
+			if not KINDS[e.k] then return "code" end
+			if type(m) ~= "number" or not (m >= 0 and m <= nm and m % 1 == 0)
+				or type(u) ~= "number" or not (u >= 0 and u <= nu and u % 1 == 0)
+				or type(v) ~= "number" or not (v >= 0 and v <= nu and v % 1 == 0) then
+				return "index"
+			end
+		end
+		if pause and first + block <= count then pause() end
 	end
 	return nil
 end
@@ -334,22 +357,71 @@ local function total(list)
 	return bytes
 end
 
--- `sum` for the list (SPEC-05 §3.4) by Data/Report.lua (M4.4), out of combat; until it exists `sum` stays nil.
+-- `sum` for the list (SPEC-05 §3.4) by Data/Report.lua (M4.4), out of combat; until it exists `sum` stays nil. The
+-- summary of a large recording is built in slices (M8.6, ARC-07): the first on the next frame, none in combat (it goes
+-- on at COMBAT_ENDED), and at most one large recording per frame. Small ones are done at once, up to Report.AT_ONCE
+-- rows and events in a frame; the others follow on the next frames.
+local summing                 -- { s, co }: the summary being built
+local sumScheduled = false    -- a frame already waits for it
+local summarizeLater
+
+local function listed(s)
+	for _, other in ipairs(sessions() or {}) do
+		if other == s then return true end
+	end
+	return false
+end
+
+-- Returns true when a summary was stored.
 local function summarize()
-	if #waitingSum == 0 or readOnly() or inCombat() then return end
+	if sumScheduled or readOnly() or inCombat() then return false end
 	local Report = ns.Report
-	if Report and type(Report.Summary) == "function" then
-		for _, s in ipairs(waitingSum) do
-			if s.sum == nil and not hidden[s] then
-				local ok, sum = pcall(Report.Summary, s)
-				if ok and type(sum) == "table" then
-					s.sum = sum
-					size[s] = nil   -- the summary is part of what is saved: estimated again
+	if not (Report and type(Report.SummaryTask) == "function") then
+		clear(waitingSum)
+		return false
+	end
+	local stored, spent = false, 0
+	while true do
+		if not summing then
+			if spent > Report.AT_ONCE and #waitingSum > 0 and ns.Scheduler.Frame(summarizeLater) then
+				sumScheduled = true
+				return stored
+			end
+			local s = table.remove(waitingSum, 1)
+			if not s then return stored end
+			if s.sum == nil and not hidden[s] then summing = { s = s, co = Report.SummaryTask(s) } end
+		end
+		if summing then
+			local s = summing.s
+			if s.sum ~= nil or hidden[s] or not listed(s) then
+				summing = nil
+			else
+				local ok, sum = coroutine.resume(summing.co)
+				if ok and coroutine.status(summing.co) ~= "dead" then
+					if ns.Scheduler.Frame(summarizeLater) then
+						sumScheduled = true
+						return stored
+					end                          -- no timers: the next slice in this frame
+				else
+					summing = nil
+					spent = spent + s.n + s.ne
+					if ok and type(sum) == "table" then
+						s.sum = sum
+						size[s] = nil            -- the summary is part of what is saved: estimated again
+						stored = true
+					end
 				end
 			end
 		end
 	end
-	clear(waitingSum)
+end
+
+-- A frame of the summaries: when one was stored, the limits and the list again.
+function summarizeLater()
+	sumScheduled = false
+	if not Storage.loaded or not summarize() then return end
+	Storage.Prune()
+	emit("SESSIONS_CHANGED")
 end
 
 local function needsSum(s)
@@ -508,6 +580,7 @@ function Storage.Load()
 	for s in pairs(hidden) do hidden[s] = nil end
 	for s in pairs(damagedLater) do damagedLater[s] = nil end
 	decoded.s, decoded.out = nil, nil
+	summing = nil
 	clear(waitingEnded)
 	clear(waitingSum)
 	listen()
@@ -546,7 +619,11 @@ end
 function onCombatEnded()
 	if not Storage.loaded then return end
 	setAsideLater()
-	summarize()
+	if summing and not sumScheduled and ns.Scheduler.Frame(summarizeLater) then
+		sumScheduled = true          -- a summary under way goes on in a frame of its own
+	else
+		summarize()
+	end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -648,12 +725,17 @@ function Storage.Usage()
 		pruned = st.pruned, damaged = st.damaged, dropped = st.dropped }
 end
 
-function Storage.Decode(id)
+-- `pause` (a build running in a coroutine): called between the frames of a large recording (ARC-07, Session.Decode).
+function Storage.Decode(id, pause)
 	local s = find(id)
 	if not s then return nil, "unknown" end
 	if decoded.s == s then return decoded.out end
-	local out, why = Session.Decode(s)
-	if out then why = deepCheck(s, out) end
+	local out, why = Session.Decode(s, pause)
+	if out then
+		-- the end of the decoding is a frame's work, the check the next one's
+		if pause and out.n + out.ne >= Storage.CHECK_ROWS / 2 then pause() end
+		why = deepCheck(s, out, pause)
+	end
 	if not out or why then
 		damagedAtDecode(s, why or "decode")
 		return nil, "damaged"

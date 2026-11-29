@@ -513,13 +513,20 @@ if ns.Bus then
 		Theme.Load()
 		Theme.SetupFonts()
 	end)
+	-- A repaint goes through every region: after a batch of changes (Reset settings) it is made once, at the last one.
+	local repaint = false
 	ns.Bus.On("CONFIG_CHANGED", function(path)
-		if path == "account.settings.theme" then Theme.Load()
-		elseif path == "account.settings.effects" then Theme.Apply()
-		elseif path == "account.settings.palette" or path == "account.settings.marks" then
+		if path == "account.settings.theme" or path == "account.settings.effects"
+			or path == "account.settings.palette" or path == "account.settings.marks" then
+			repaint = true
+		elseif path == "account.settings.font" then
+			Theme.SetupFonts()
+		end
+		if repaint and not (ns.Config and ns.Config.more) then
+			repaint = false
 			readAccessibility()
-			Theme.Apply()
-		elseif path == "account.settings.font" then Theme.SetupFonts() end
+			Theme.Load()
+		end
 	end)
 end
 

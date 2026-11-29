@@ -28,6 +28,9 @@ l'addon non è ancora stato provato in gioco ([tutte le anteprime](https://githu
   l'ultimo scontro finito.
 - `/atw replay` apre l'ultimo scontro finito; `/atw replay 2` apre il secondo dell'elenco (1 è il più recente).
 
+Uno scontro lungo compare dopo un momento (prima il messaggio di preparazione), e il suo grafico si riempie in una
+frazione di secondo, anche dopo uno zoom o un cambio di dimensione; il gioco non si ferma.
+
 La finestra si apre al centro; si sposta dalla barra del titolo e si ridimensiona dall'angolo tratteggiato (da
 640 × 420 a 1400 × 1000). Posizione, dimensione e velocità di riproduzione si ricordano per ogni personaggio.
 

@@ -64,6 +64,7 @@ local ROW_REASON = { S = "secret", E = "error", M = "missing", U = "no-unit", X 
 
 local session                        -- the session of the open replay
 local data                           -- its indexes, made at Open (see index below)
+local indexes = setmetatable({}, { __mode = "k" })   -- model -> its indexes, kept while the model is
 local building                       -- the id being built, nil otherwise
 local generation = 0                 -- of Open and Close: a build of an older one is ignored
 local opened = 0                     -- the generation of the last Open
@@ -311,8 +312,19 @@ end
 
 function Replay.Listening() return listening end
 
+-- The indexes of a model, made once and kept with it: opening the same recording again makes nothing.
+local function indexOf(model)
+	local made = indexes[model]
+	if not made then
+		made = index(model)
+		indexes[model] = made
+	end
+	made.passed, made.events = nil, {}
+	return made
+end
+
 local function setUp(model, s, t)
-	session, data = s, index(model)
+	session, data = s, indexOf(model)
 	local first = model.combat[1] and model.combat[1][1] or 0
 	local cursor = (type(t) == "number" and t == t) and t or first
 	local a, b = Timeline.Clamp(model, 0, model.dur)
@@ -340,13 +352,29 @@ function Replay.Open(id, t, done)
 			done(false, opened > mine and "replaced" or "closed")
 			return
 		end
-		building = nil
-		if not model then done(false, why) return end
-		local s = Storage.Get(id)
-		if not s then done(false, "unknown") return end
-		setUp(model, s, t)
-		notify("model")
-		done(true)
+		if not model then
+			building = nil
+			done(false, why)
+			return
+		end
+		local function show()
+			if mine ~= generation then
+				done(false, opened > mine and "replaced" or "closed")
+				return
+			end
+			building = nil
+			local s = Storage.Get(id)
+			if not s then done(false, "unknown") return end
+			setUp(model, s, t)
+			notify("model")
+			done(true)
+		end
+		-- the indexes of a long recording are a frame's work of their own, before the window shows it (M8.6)
+		local function prepare()
+			if mine == generation then indexOf(model) end
+			if not Scheduler.Frame(show) then show() end
+		end
+		if indexes[model] or model.rows + model.ne <= ns.Report.AT_ONCE or not Scheduler.Frame(prepare) then show() end
 	end)
 end
 

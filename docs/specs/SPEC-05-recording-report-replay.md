@@ -334,12 +334,24 @@ dell'aggro, qualità dei dati. Un'unità con meno di 3 righe utili mostra *Insuf
 ### 3.4 Costruzione, riepilogo e cache
 
 - `Report.Build(id, done)` decodifica la sessione (`Storage.Decode`, con il controllo profondo di §2.2) e calcola a
-  **fette** di `Report.SLICE` = 5 000 righe o eventi per frame (`Compat.After(0)`), dentro o fuori dal combattimento;
+  **fette** di `Report.SLICE` = 5 000 righe o eventi per frame (`Scheduler.Frame` dalla M8.6, una fetta di un solo
+  lavoro per frame), dentro o fuori dal combattimento;
   `done(report)` riceve una tabella di righe `{ key, value, category, reason, args }` per l'interfaccia; il risultato
   di un'unica passata e quello a fette sono uguali (test). Il report si tiene in memoria per l'ultima sessione aperta
   nella scheda, mai salvato; si butta a `SESSIONS_CHANGED` se quella sessione non c'è più.
 - `Report.Summary(session)` calcola `sum` (SPEC-02 §4.1) alla chiusura e al completamento di una sessione interrotta,
   sempre fuori dal combattimento, con le stesse funzioni del report.
+- *M8.6* ([ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md), [SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86)):
+  anche la **decodifica** e il controllo profondo si spezzano (`Session.Decode(s, pause)`: una pausa ogni
+  `Session.PAUSE_ROWS` = 4 000 righe o `PAUSE_EVENTS` = 2 500 eventi; il controllo ogni `Storage.CHECK_ROWS` = 4 000).
+  Una registrazione di al più `Report.AT_ONCE` = **500** righe ed eventi si costruisce nel frame che la chiede; una più
+  lunga non fa nulla di pesante in quel frame e finisce in un frame suo, libero per il disegno (`Report.Slicer`, usato
+  anche da timeline, metriche ed esportazione). Il riepilogo `sum` di una registrazione lunga si fa a fette
+  (`Report.SummaryTask`): la prima nel frame dopo la chiusura, nessuna in combattimento (riprende a `COMBAT_ENDED`),
+  al più una registrazione lunga per frame; l'elenco la mostra quando c'è (`SESSIONS_CHANGED`), e al `PLAYER_LOGOUT`
+  quello non finito si rifà al caricamento seguente. Nella scheda Reports la scelta di un report disegna **una volta**
+  per frame, le card delle unità di un raid (`Reports.SPARE_CARDS` = 40) si preparano in anticipo, 8 per frame, e un
+  *Reset settings* ridisegna una volta (`Config.more`).
 
 ### 3.5 Avviso di fine scontro
 
@@ -425,7 +437,7 @@ riproduzione e salti sono del replay (§5), che la usa.
 ### 4.2 Il modello (`Data/Timeline.lua`, M5.2)
 
 `Timeline.Build(id, done)` fa come `Report.Build` (§3.4): `Storage.Decode`, poi `Timeline.Compute(s, d, step)` a
-**fette** di `Timeline.SLICE` = 5 000 righe o eventi per frame (`Compat.After(0)`), dentro o fuori dal combattimento;
+**fette** di `Timeline.SLICE` = 5 000 righe o eventi per frame (`Scheduler.Frame`), dentro o fuori dal combattimento;
 `done(model)` o `done(nil, motivo)` con `off` (interruttore `timeline` spento), `unknown` (anche se la sessione si
 elimina durante la costruzione), `recording` (la sessione aperta), `damaged` o `error`. Il risultato a fette e quello
 di un'unica passata sono uguali (test). Si tiene in memoria **un** modello, l'ultimo costruito, mai salvato; si butta a
@@ -569,6 +581,13 @@ prima lettura del monitor; quel decimo resta un buco `mode` con il suo motivo.
   ha misurato circa 132 000 istruzioni con le 6 serie predefinite e 884 000 con tutte le 40 unità come serie (ogni riga
   passata), 0 byte dopo il riscaldamento: non serve farla a fette. Costruire il modello di quella sessione costa circa
   2,5 milioni di istruzioni, a fette di `SLICE`.
+- *M8.6*: il **disegno** di una registrazione con più di `Timeline.SPREAD` = 4 000 righe ed eventi dura più frame
+  (circa 5 milioni di istruzioni per il grafico intero al limite): altezza, area del puntatore, cursore e selezione ci
+  sono subito; legenda a parte, il grafico, le serie, le corsie, i superamenti, la traccia e l'asse arrivano a blocchi
+  di `Timeline.FRAME_WORK` = 500 (regioni prese più ciò che si guarda), e ciò che c'era prima sparisce all'inizio. Un
+  nuovo disegno (vista, serie, misura) prende il posto di quello in corso. Le stesse serie non ridisegnano nulla. Il
+  disegno a più frame dà le stesse regioni di uno in un frame (test). Il replay prepara gli indici di una registrazione
+  lunga in un frame loro prima di mostrarla e li tiene con il modello (riaprirla non li rifà).
 - **Zoom**: *Zoom to selection* (§4.8) e la rotella sopra il grafico (×2 avanti o indietro intorno al puntatore, entro
   `MIN_VIEW` e la sessione intera); *Whole fight* torna alla sessione intera.
 

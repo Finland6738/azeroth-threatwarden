@@ -942,7 +942,12 @@ local function resetUnder(scope, prefix, keep)
 			end
 		end
 	end
-	for _, path in ipairs(changed) do emit("CONFIG_CHANGED", path) end
+	-- Config.more is true while more changes of this batch follow: what repaints everything waits for the last one
+	for i, path in ipairs(changed) do
+		Config.more = i < #changed
+		emit("CONFIG_CHANGED", path)
+	end
+	Config.more = false
 	return true
 end
 

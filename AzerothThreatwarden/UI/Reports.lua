@@ -37,6 +37,8 @@ Reports.ROWS_WITH_REPORT = 3     -- rows of the list that stay on screen above a
 Reports.HEADER_HEIGHT = 20
 Reports.CONFIRM_SECONDS = 8      -- how long "Click again to delete" waits (as Reset settings)
 Reports.CARD_WIDTH = 520
+Reports.SPARE_CARDS = 40         -- unit cards made ahead, a raid's: SPARE_PER_FRAME a frame (M8.6)
+Reports.SPARE_PER_FRAME = 8
 Reports.BADGE_HEIGHT = 16
 
 local STATE_BADGE = { S = "safe", W = "warning", D = "danger", U = "unknown" }
@@ -352,6 +354,21 @@ local function unitCard(view)
 	return card
 end
 
+-- The cards of a raid are made ahead, a few a frame after the view is built: the first report of a raid then draws
+-- without making them, which is the larger part of its cost (M8.6, ARC-07). A report asked sooner makes its own.
+local function prepareCards(view)
+	local function more()
+		for _ = 1, Reports.SPARE_PER_FRAME do
+			if #view.units + #view.spare >= Reports.SPARE_CARDS then return end
+			local card = unitCard(view)
+			card:Hide()
+			view.spare[#view.spare + 1] = card
+		end
+		ns.Scheduler.Frame(more)
+	end
+	ns.Scheduler.Frame(more)
+end
+
 local function paintUnit(card, report, u)
 	local name = u.me and L.UNIT_YOU or ns.Report.UnitName(report, u.index)
 	card.unit = u
@@ -557,7 +574,10 @@ local function paintReport(view)
 		end
 		for i, u in ipairs(report.units) do
 			local card = view.units[i]
-			if not card then card = unitCard(view) view.units[i] = card end
+			if not card then
+				card = table.remove(view.spare) or unitCard(view)
+				view.units[i] = card
+			end
 			paintUnit(card, report, u)
 			cards[#cards + 1] = card
 		end
@@ -581,7 +601,7 @@ end
 function Reports.Build(parent)
 	local view = CreateFrame("Frame", nil, parent)
 	view:SetAllPoints(parent)
-	view.rows, view.units, view.headers = {}, {}, {}
+	view.rows, view.units, view.spare, view.headers = {}, {}, {}, {}
 	view.armToken, view.armed, view.buildToken = 0, false, 0
 
 	view.usage = Widgets.Text(view, "BodyMedium", "text-1", "LEFT")
@@ -702,6 +722,7 @@ function Reports.Build(parent)
 	end
 
 	function view:Refresh()
+		if self.holding then return end          -- a selection draws once, at its end
 		local Storage = storage()
 		self.headers = Storage.List()
 		local usage = Storage.Usage()
@@ -772,8 +793,10 @@ function Reports.Build(parent)
 		self.data, self.problem, self.building = nil, nil, id
 		self.model, self.modelProblem = nil, nil
 		self.metrics, self.metricsProblem = nil, nil
-		paintReport(self)
-		self:Layout()
+		if not self.holding then
+			paintReport(self)
+			self:Layout()
+		end
 		ns.Report.Build(id, function(report, why)
 			if mine ~= self.buildToken or self.selected ~= id then return end
 			self.building = nil
@@ -821,11 +844,16 @@ function Reports.Build(parent)
 		self.metrics, self.metricsProblem = nil, nil
 		self.buildToken = self.buildToken + 1
 		self.report:SetVerticalScroll(0)
-		self:Refresh()
-		if id and self.selected == id then      -- an id that is not in the list opens nothing
-			self:Rebuild()
-			self:Refresh()
+		if id and not storage().Get(id) then self.selected = nil end   -- an id that is not in the list opens nothing
+		if self.selected then
+			-- Drawn once, with whatever of it is built in this frame (a short recording: all of it, M8.6): each drawing
+			-- of a report with its cards is a large part of what one frame may cost.
+			self.holding = true
+			local ok, err = pcall(self.Rebuild, self)
+			self.holding = false
+			if not ok then error(err, 0) end
 		end
+		self:Refresh()
 	end
 
 	view:SetScript("OnHide", function(self) disarm(self) end)
@@ -838,11 +866,18 @@ function Reports.Build(parent)
 		Bus.On("SESSIONS_CHANGED", changed)
 		Bus.On("SESSION_STARTED", changed)
 		Bus.On("SESSION_ENDED", changed)
+		-- Only the recording settings show here (the use of the store, why the list is empty). *Reset settings* changes
+		-- several of them at once: the view is drawn once, at the last change of the batch (M8.6).
+		local stale = false
 		Bus.On("CONFIG_CHANGED", function(path)
-			if type(path) == "string" and path:find("^account%.settings") then changed() end
+			if type(path) == "string" and path:find("^account%.settings%.recording%.") then stale = true end
+			if stale and not (ns.Config and ns.Config.more) then
+				stale = false
+				changed()
+			end
 		end)
 		-- the summaries are computed at the end of a fight, after the listeners of this one
-		Bus.On("COMBAT_ENDED", function() Compat.After(0, changed) end)
+		Bus.On("COMBAT_ENDED", function() ns.Scheduler.Frame(changed) end)
 		Bus.On("REPORT_REQUESTED", function(id)
 			view:SetPage("recordings")
 			view:Select(id)
@@ -851,6 +886,7 @@ function Reports.Build(parent)
 	Reports.view = view
 	view.ready = true
 	if view.segmented then view.segmented:Select(Reports.page) end
+	prepareCards(view)
 	return view
 end
 

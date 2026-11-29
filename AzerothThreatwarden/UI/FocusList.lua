@@ -26,6 +26,7 @@ local FocusList = {}
 ns.FocusList, ns.modules.FocusList = FocusList, FocusList
 
 local L, Widgets, Theme, Assets, Compat = ns.L, ns.Widgets, ns.Theme, ns.Assets, ns.Compat
+local Motion = ns.Motion
 local type, floor, max, min, tostring = type, math.floor, math.max, math.min, tostring
 local ShowMark = Widgets.ShowMark
 
@@ -520,6 +521,35 @@ function Focus:LayoutRow(w, unknown)
 	w.nameKey = nil
 end
 
+-- The heat of a row (M8.6, SPEC-07 §3.2): the steps of a `state` row of the monitor, from the state the mob shows, so
+-- WARNING and DANGER only; UNKNOWN and SAFE have none. With the *Colour the monitor rows* setting
+-- (ThreatList.Heatmap); off, no texture is made. A change of the same mob fades when animations are on.
+local HEAT_STEP = { WARNING = 2, DANGER = 4 }
+
+local function paintHeat(w, state, id, key)
+	local Heatmap = ns.Heatmap                -- UI/ThreatList.lua's, loaded after this file
+	local heatOn = Heatmap ~= nil and Heatmap.RowsOn()
+	local alpha = heatOn and Heatmap.ALPHA[HEAT_STEP[state] or 0] or 0
+	local heat = w.heat
+	if not heat then
+		if alpha == 0 then return end
+		heat = w:CreateTexture(nil, "BACKGROUND")
+		heat:SetAllPoints(w)
+		heat:SetAlpha(0)
+		w.heat, w.heatAlpha = heat, 0
+	end
+	local same = w.heatKey == key
+	w.heatKey = key
+	if alpha > 0 and w.heatState ~= id then
+		w.heatState = id
+		Theme.Fill(heat, Theme.State(id).token)
+	end
+	if w.heatAlpha ~= alpha then
+		w.heatAlpha = alpha
+		Motion.Fade(heat, alpha, (same and heatOn and Theme.AnimationsOn()) and Motion.FAST or 0)
+	end
+end
+
 function Focus:FillRow(w, entry, now)
 	local c = self.columns
 	local state = entry.state or "UNKNOWN"
@@ -527,6 +557,7 @@ function Focus:FillRow(w, entry, now)
 	local unknown = state == "UNKNOWN"
 	w.key = entry.key
 	self:LayoutRow(w, unknown)
+	paintHeat(w, state, id, entry.key)
 	w.stripe:SetState(id)
 	setBadge(w.badge, id, c.badge)
 	show(w.ring, entry.monitored == true)

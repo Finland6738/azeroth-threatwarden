@@ -199,7 +199,7 @@ Below *Dungeon Focus*. Both options are part of the [role profiles](#role-profil
 
 | Option | What it does | Default |
 |---|---|---|
-| Colour the monitor rows | each row of the monitor gets a light tint of its state; the icon and the word stay, an unknown row has none | on |
+| Colour the monitor rows | each row of the monitor gets a light tint of its state (in the [[Dungeon Focus|Dungeon-Focus]] list only Warning and Danger); the icon and the word stay, an unknown row has none | on |
 | Mark the game's raid frames | marks over the game's own party and raid frames for Warning, Danger and aggro on a non-tank, drawn on top of them without changing them | **off** |
 
 Under the second option the card says what it found: *Raid frames found: 25*, *The game's raid frames are not shown*

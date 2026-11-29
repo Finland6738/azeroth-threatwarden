@@ -1,0 +1,55 @@
+# 0022. Heavy work outside the ticks is cut into frames, one slice per frame
+
+- Status: Accepted (M8.6, before the M0 probe; to verify in the game: P10)
+- Date: 2026-11-29
+
+## Context
+
+SPEC-01 ARC-07 asks for heavy analysis out of combat or split over frames, and SPEC-08 §8 gives the final performance
+pass a number: at most 1 000 000 Lua VM instructions in one frame outside the ticks, in the offline measure. The
+recordings had grown the work behind a click far past it. The offline counter of the tests did not see it: it did not
+count the work done inside coroutines, which is where the report, the timeline, the metrics and the export were already
+cut into slices. Counted properly, a click on a recording at the limits cost about 12 million instructions in one frame
+(the decoding was never cut), the close of such a recording about 8 million (its summary), a comparison and a replay as
+much, a drawing of the chart about 5 million, and a burst of threat events about 2 million.
+
+Several pieces of work can run at the same time: a summary after a fight, a report, the chart of its timeline, the
+metrics, a comparison. Each cut to fit a frame on its own still adds up when two of them take the same frame.
+
+## Decision
+
+1. **One queue of slices.** `Scheduler.Frame(fn)` runs one waiting function per frame, in the order asked. Every long
+   job goes on through it: builds, summaries, exports, comparisons, the drawing of a long chart, the indexes of a
+   replay. Two jobs going on together take turns; none of them adds up with another in a frame.
+2. **Everything that grows with a recording can pause.** The decoding and the deep check pause between blocks of rows
+   and events; the builders yield every few thousand rows or events (`Report.Slicer`); the chart yields after a number
+   of regions; the summary of a large recording is made a slice at a time and waits while the player fights.
+3. **Small stays immediate.** A recording of at most `Report.AT_ONCE` rows and events is built in the frame that asks
+   for it, as before, and a chart of at most `Timeline.SPREAD` is drawn at once. A larger one does nothing heavy in the
+   caller's frame and ends in a frame of its own, free for what shows the result.
+4. **What is drawn, once.** A selection in the Reports tab draws the report once; the unit cards of a raid are made
+   ahead, a few a frame; a batch of settings (*Reset settings*) repaints the theme and the report once, at its last
+   change (`Config.more`); an opened replay keeps its indexes with its model.
+5. **Events have a bounded cost.** Past 8 one-unit reads in 100 ms, the threat events ask one full scan instead
+   (SPEC-09 Q36).
+6. **Measured.** `Tests/long/test_frame_budget.lua` does every action on recordings of every size and fails on a frame
+   over the budget; the instruction counter of the tests counts coroutines.
+
+## Alternatives considered
+
+- **A budget per job, each on its own timer.** What the code did for the builders: simpler, but two jobs in one frame
+  add up, and the sum depends on what the player happens to do.
+- **A time budget per frame (`debugprofilestop`).** It would adapt to the machine, but nothing could be tested offline
+  and a yield could fall anywhere; counting rows and regions gives the same cuts everywhere.
+- **Decoding only what a view needs.** Less work in total, but another format of reading for every view, for a gain
+  nobody can measure before the probe.
+- **Keeping the largest recordings smaller.** The limits of a session are the owner's (SPEC-09 Q8).
+
+## Consequences
+
+- Positive: no click, close or opening can take more than a bounded part of a frame, whatever the size of the
+  recording; the cost is checked by a test on every size.
+- Negative: a long recording appears after a moment (*Building report…*, then the chart filling in): offline about 70
+  frames for a report at the limits, about 1 s at 60 frames per second, and a comparison of 20 such fights several
+  seconds. Two things asked at once finish later than one. What a frame of these slices takes in the game is P10's to
+  say; the constants (`Report.SLICE`, `Session.PAUSE_ROWS`, `Timeline.FRAME_WORK`…) are the places to change.

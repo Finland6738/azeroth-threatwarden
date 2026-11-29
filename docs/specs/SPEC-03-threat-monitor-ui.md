@@ -131,7 +131,10 @@ registrati gli eventi della threat (ARC-05, M2.2 *Done when*):
   una del tick non si fa. Un evento duplicato costa al più una lettura in più, mai un dato sbagliato: ogni
   lettura legge lo stato **attuale** e porta il proprio `observedAt` (`GetTime`), e un campione più vecchio non
   sostituisce mai uno più nuovo. Un evento fuori ordine o per un'unità non osservata si ignora; un payload segreto si
-  ignora (ARC-11).
+  ignora (ARC-11). *M8.6* ([Q36](SPEC-09-risks-open-questions.md)): ogni lettura di una sola unità rifà modello,
+  stati ed elenco (circa il 40 % di un tick), e molte unità che cambiano stato insieme in un frame valevano milioni di
+  istruzioni: dopo `ThreatScanner.UNIT_BURST` (**8**) letture singole in 100 ms le altre chiedono una scansione
+  completa, che le raccoglie.
 - **MON-08** MUST: una scansione non alloca (ARC-06): un record del pool per unità osservata, riusato; l'elenco delle
   unità si ricostruisce solo a `GROUP_ROSTER_UPDATE` e `UNIT_PET`.
 - Gli eventi rendono `threatEvents` `available` quando ne arriva uno per il mob monitorato in combattimento; la loro

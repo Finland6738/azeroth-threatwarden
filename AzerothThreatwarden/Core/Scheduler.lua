@@ -6,6 +6,9 @@
 --                                                     COMBAT_ENDED (the threat tick of M2)
 --   Scheduler.Stop(name), Scheduler.StopAll(), Scheduler.IsRunning(name), Scheduler.Rate(name), Scheduler.Active()
 --   Scheduler.Cost(name) -> median and maximum ms per tick over the last SAMPLES ticks, ticks run, errors
+--   Scheduler.Frame(fn)   fn on a coming frame, one such function per frame, in turn (M8.6, ARC-07): the next slice of a
+--                         build, a drawing or a summary, so that two of them going on together never add up in a frame.
+--                         False when the client has no timers. Scheduler.Waiting() -> how many wait.
 --
 -- Nothing runs while nothing is needed: no fixed OnUpdate, and in M1 no tick is started at all. A tick runs under
 -- pcall: an error stops that tick (it would fail again on every tick) and goes into the error ring of
@@ -125,6 +128,35 @@ function Scheduler.Cost(name)
 	local median = job.count % 2 == 1 and sorted[mid] or (sorted[mid] + sorted[mid + 1]) / 2
 	return median, job.max, job.ticks, job.errors
 end
+
+---------------------------------------------------------------------------------------------------------------------
+-- Work cut into frames
+---------------------------------------------------------------------------------------------------------------------
+local queue = {}          -- the functions waiting, the first one next
+local waiting = false     -- a timer of the next frame is set
+
+local function nextFrame()
+	waiting = false
+	local fn = table.remove(queue, 1)
+	if not fn then return end
+	if #queue > 0 then waiting = Compat.After(0, nextFrame) end   -- set before: an error of fn leaves the others
+	fn()
+end
+
+function Scheduler.Frame(fn)
+	if type(fn) ~= "function" then return false end
+	queue[#queue + 1] = fn
+	if not waiting then
+		waiting = Compat.After(0, nextFrame)
+		if not waiting then
+			queue[#queue] = nil
+			return false
+		end
+	end
+	return true
+end
+
+function Scheduler.Waiting() return #queue end
 
 -- The ticks bound to combat stop when it ends.
 local function onCombatEnded()

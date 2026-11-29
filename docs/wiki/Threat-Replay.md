@@ -28,6 +28,9 @@ has not been run in the game yet ([all previews](https://github.com/Finland6738/
   finished fight.
 - `/atw replay` opens the latest finished fight; `/atw replay 2` opens the second one of the list (1 is the newest).
 
+A long fight appears after a moment (*Building…* first), and its chart fills in over a fraction of a second, also after
+a zoom or a change of size; the game does not stop for it.
+
 The window starts in the centre; move it by its title bar and resize it from the dashed corner (from 640 × 420 to
 1400 × 1000). Its place, its size and the playback speed are remembered for each character.
 

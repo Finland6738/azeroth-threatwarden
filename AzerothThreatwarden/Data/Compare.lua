@@ -337,7 +337,7 @@ end
 
 local run
 local function later(j)
-	if not Compat.After(0, function() run(j) end) then run(j) end
+	if not ns.Scheduler.Frame(function() run(j) end) then run(j) end
 end
 
 function run(j)

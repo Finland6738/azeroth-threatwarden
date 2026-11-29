@@ -181,7 +181,8 @@ metrics = {
   hooks)` con i richiami `state`, `hold`, `cross`, `watch` e `holder`, poi un passaggio sulle righe per `maxNotHolding`.
   Due passaggi sugli eventi (al più 6 000) e due sulle righe: il costo resta vicino a quello del report.
 - `Metrics.Build(id, done)` come `Report.Build`: `Storage.Decode`, poi `Compute` a **fette** di `Metrics.SLICE` =
-  5 000 righe o eventi per frame (`Compat.After(0)`), dentro o fuori dal combattimento; `done(metrics)` o
+  5 000 righe o eventi per frame (`Scheduler.Frame`; dalla M8.6 anche la decodifica, come SPEC-05 §3.4), dentro o
+  fuori dal combattimento; `done(metrics)` o
   `done(nil, motivo)` con `off`, `unknown` (anche eliminata durante la costruzione), `recording`, `damaged`, `error`. Il
   risultato a fette è uguale a quello di un'unica passata (test).
 - **Cache in memoria** di al più `Metrics.CACHE` = **25** sessioni (la meno usata esce), per `id` e per tabella della
@@ -549,7 +550,8 @@ Per incollarlo in una chat esterna o in un forum (come il *testo per Discord* di
   `SetMaxLetters(0)`, di **sola lettura** (ciò che si scrive si annulla subito e il testo torna selezionato), tutto
   selezionato all'apertura e quando prende il fuoco; Esc chiude. M6.5 sposta quel campo in una funzione comune
   (`Widgets.CopyArea`, come `CopyBox.Area` di Accord) usata dalle due caselle.
-- **Costruzione** del testo a fette di `Export.SLICE` = **2 000** righe o eventi per frame, con *Building export…*;
+- **Costruzione** del testo a fette di `Export.SLICE` = **800** righe o eventi per frame (2 000 fino a M8.6: scrivere
+  le righe costa più di leggerle), con la decodifica anch'essa a fette, e con *Building export…*;
   un cambio di formato, contenuto o nomi ricostruisce. Il testo si dà al campo con **un** `SetText`.
 - **Limiti della casella del client** **[da provare in gioco]**: quanto tempo prende `SetText` con 256 KB, se lo
   scorrimento e Ctrl+A / Ctrl+C reggono tutto il testo, se `||` si copia come `|`. Se il client regge meno, cambia solo
@@ -594,9 +596,10 @@ pulsanti *Export*, con queste precisazioni:
   perde una.
 - **Pulsanti**: nella card di testa del report i pulsanti vanno su due righe in una card stretta; *Export* è spento per
   una registrazione aperta o danneggiata. Nella card del confronto compare con una tabella.
-- **Misure** (prova lunga, sessione di 40 unità al limite): delle 30 000 righe di letture ne entrano **6 140** in 256 KB
-  (4 frame); di 6 000 avvisi, il caso più lungo, 2 299 eventi; il frame peggiore è quello del report (decodifica e prima
-  fetta); la memoria non cresce ripetendo l'esportazione.
+- **Misure** (prova lunga, sessione di 40 unità al limite; rimisurate in M8.6 contando anche il lavoro delle
+  coroutine): delle 30 000 righe di letture ne entrano **6 140** in 256 KB (27 frame); di 6 000 avvisi, il caso più
+  lungo, 2 299 eventi (10 frame); il frame peggiore costa circa 530 000 istruzioni, circa 1,4 volte quello del report;
+  la memoria non cresce ripetendo l'esportazione.
 
 ## 5. Moduli, interruttori, diagnostica (M6)
 

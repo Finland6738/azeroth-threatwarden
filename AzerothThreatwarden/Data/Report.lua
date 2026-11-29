@@ -1,5 +1,5 @@
 -- Report: the combat report of a recorded session (SPEC-05 §3; REC-10, REC-11; ADR 0003, 0016). Lua 5.1, no game API
--- (the next frame through Core/Compat.lua) and nothing saved but the summary `sum` of Data/Storage.lua. Behind the
+-- (the next frame through Core/Scheduler.lua) and nothing saved but the summary `sum` of Data/Storage.lua. Behind the
 -- `reports` switch (ADR 0014). Threatwarden's own.
 --
 -- Everything comes from the rows and the events of the session only, so the same data give the same report. A metric
@@ -12,7 +12,9 @@
 --   Report.Build(id, done)                  Storage.Decode, then Compute in slices of SLICE rows or events per frame;
 --                                           done(report) or done(nil, "off" / "unknown" / "recording" / "damaged" /
 --                                           "error"); the last report is kept in memory
---   Report.Summary(session)                 `sum` (SPEC-02 §4.1) for the list, nil while the switch is off
+--   Report.Summary(session)                 `sum` (SPEC-02 §4.1) for the list, nil while the switch is off;
+--   Report.SummaryTask(session)             the same as a coroutine that yields between frames (M8.6)
+--   Report.Slicer(session, slice)           how a build is cut into frames (ARC-07): step, pause, edge
 --   Report.Walk(session, decoded, step, hooks)  the pass over the events alone (periods, states, holders, crossings),
 --                                           with optional hooks, so that Data/Timeline.lua (M5.2) uses the same
 --                                           functions: hooks.state(u, m, state, from, to), hooks.hold(u, m, from, to),
@@ -31,11 +33,12 @@ ns.modules = ns.modules or {}
 local Report = {}
 ns.Report, ns.modules.Report = Report, Report
 
-local Session, Storage, Compat = ns.Session, ns.Storage, ns.Compat
+local Session, Storage, Scheduler = ns.Session, ns.Storage, ns.Scheduler
 local type, pairs, ipairs, tostring, floor, max, min, sort = type, pairs, ipairs, tostring, math.floor, math.max, math.min, table.sort
 local concat = table.concat
 
 Report.SLICE = 5000                 -- rows or events per frame (§3.4)
+Report.AT_ONCE = 500                -- rows and events a build takes in the caller's frame; more take their own (M8.6)
 Report.MIN_ROWS = 3                 -- useful readings below which a unit metric is "Insufficient data" (REC-10)
 Report.MIN_KNOWN = 10               -- tenths of known state below which a state metric is "Insufficient data"
 Report.POINTS_WINDOW = 30           -- tenths before an aggro loss for "+N points in the 3 s before"
@@ -59,6 +62,8 @@ local function on()
 	local F = ns.Features
 	return F ~= nil and F.On("reports")
 end
+
+local function noop() end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Intervals (tenths): lists of { from, to }
@@ -562,12 +567,41 @@ function Report.Compute(s, d, step)
 	return report
 end
 
--- `sum` (SPEC-02 §4.1): computed by the same functions as the report, nil while the switch is off.
-function Report.Summary(s)
+-- The work of a build of `s` cut into frames (ARC-07, SPEC-08 §8), for a coroutine: `step`, called once per row or
+-- event, yields every `slice` of them; `pause` yields at once (the decoding calls it); `edge` is `pause` for a recording
+-- of more than AT_ONCE rows and events (or than one slice) and does nothing for a smaller one. A large recording is
+-- built with nothing of it in the caller's frame, and its end is a frame of its own, free for what shows the result.
+function Report.Slicer(s, slice)
+	local count = 0
+	local function pause()
+		count = 0
+		coroutine.yield()
+	end
+	local function step()
+		count = count + 1
+		if count >= slice then pause() end
+	end
+	local large = (s.n or 0) + (s.ne or 0) > min(slice, Report.AT_ONCE)
+	return step, pause, large and pause or noop
+end
+
+-- `sum` (SPEC-02 §4.1): computed by the same functions as the report, nil while the switch is off. `step` and `pause`
+-- (Report.Slicer) cut a large one into frames.
+function Report.Summary(s, step, pause)
 	if not on() then return nil end
-	local d = Session.Decode(s)
+	local d = Session.Decode(s, pause)
 	if not d then return nil end
-	return Report.Compute(s, d).summary
+	return Report.Compute(s, d, step).summary
+end
+
+-- Report.Summary as a coroutine, for Data/Storage.lua: resume it, a frame at a time, until it is dead.
+function Report.SummaryTask(s)
+	local step, pause, edge = Report.Slicer(s, Report.SLICE)
+	return coroutine.create(function()
+		edge()
+		local sum = Report.Summary(s, step, pause)
+		return sum
+	end)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -579,29 +613,28 @@ function Report.Build(id, done)
 	if not s then done(nil, "unknown") return end
 	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then done(nil, "recording") return end
 	if cache.s == s then done(cache.report) return end
-	local d, why = Storage.Decode(id)
-	if not d then done(nil, why) return end
 
-	local count, slice = 0, Report.SLICE
+	local step, pause, edge = Report.Slicer(s, Report.SLICE)
 	local co = coroutine.create(function()
-		return Report.Compute(s, d, function()
-			count = count + 1
-			if count >= slice then
-				count = 0
-				coroutine.yield()
-			end
-		end)
+		edge()
+		local d, why = Storage.Decode(id, pause)
+		if not d then return nil, why end
+		edge()
+		local result = Report.Compute(s, d, step)
+		edge()
+		return result
 	end)
 	local function resume()
 		if Storage.Get(id) ~= s then done(nil, "unknown") return end   -- deleted while building
-		local ok, result = coroutine.resume(co)
+		local ok, result, why = coroutine.resume(co)
 		if not ok then
 			Report.lastError = tostring(result)
 			done(nil, "error")
 		elseif coroutine.status(co) == "dead" then
+			if not result then done(nil, why) return end
 			cache.s, cache.report = s, result
 			done(result)
-		elseif not Compat.After(0, resume) then
+		elseif not Scheduler.Frame(resume) then
 			resume()
 		end
 	end

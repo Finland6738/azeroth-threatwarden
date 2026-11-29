@@ -8,9 +8,11 @@
 
 local UNITS, TICKS, STEP = 40, 750, 5
 
--- A frame of the export may cost at most this much more than the report's worst frame (which is Storage.Decode and a
--- first slice of the report's pass; the export's worst is Storage.Decode and a first slice of rows or events).
+-- A frame of the export may cost at most this much more than the report's worst frame (both are slices of the decoding
+-- or of a pass over the rows). Since M8.6 the work of the coroutines counts, and no frame costs more than FRAME
+-- (SPEC-08 §8).
 local FRAME_FACTOR = 1.5
+local FRAME = 1000000
 -- What the first export may leave (the client's string table and buffers, which grew with the text, not the text
 -- itself: measured about 380 KB), and what three more of it may add.
 local LEFT_KB, REPEAT_KB = 768, 64
@@ -46,6 +48,7 @@ local function readingsSession(k)
 	eq(s.n, S.LIMITS.rows)
 	truthy(Mock.ns.Storage.Add(s))
 	truthy(Mock.ns.Storage.Closed(s, true))
+	while Mock.ns.Scheduler.Waiting() > 0 do Mock.Advance(0.02, 0.02) end   -- its summary, a slice a frame
 	return s
 end
 
@@ -68,22 +71,21 @@ local function eventsSession()
 	eq(s.ne, S.LIMITS.events)
 	truthy(Mock.ns.Storage.Add(s))
 	truthy(Mock.ns.Storage.Closed(s, true))
+	while Mock.ns.Scheduler.Waiting() > 0 do Mock.Advance(0.02, 0.02) end   -- its summary, a slice a frame
 	return s
 end
 
--- Runs the frames of Compat.After one by one, each measured; returns the worst frame and the count.
+-- Runs `start` and then the frames after it while a slice waits (Scheduler.Frame), each measured; returns the worst
+-- frame and how many frames there were.
 local function pump(start)
-	local Compat = Mock.ns.Compat
-	local queue, after = {}, Compat.After
-	Compat.After = function(_, fn) queue[#queue + 1] = fn return true end
+	local Scheduler = Mock.ns.Scheduler
 	local worst, count = T.instructions(start, 1000), 1
-	while #queue > 0 do
-		local fn = table.remove(queue, 1)
-		local work = T.instructions(fn, 1000)
+	while Scheduler.Waiting() > 0 do
+		local work = T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000)
 		count = count + 1
 		if work > worst then worst = work end
+		truthy(count < 20000, "never ends")
 	end
-	Compat.After = after
 	return worst, count
 end
 
@@ -135,6 +137,7 @@ describe("the cost of the export of a session at the limits (SPEC-06 §4.7)", fu
 				total, count, worst, reportWorst, worst / reportWorst, peak, left, again))
 			truthy(count >= 2, kind .. " in slices: " .. count)
 			truthy(worst <= reportWorst * FRAME_FACTOR, kind .. " worst frame " .. worst)
+			truthy(worst <= FRAME, kind .. " worst frame " .. worst)
 			truthy(left <= LEFT_KB, kind .. " left " .. left .. " KB")
 			truthy(again <= REPEAT_KB, kind .. " kept " .. again .. " KB more")
 		end

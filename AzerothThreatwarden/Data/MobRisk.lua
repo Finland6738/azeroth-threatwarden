@@ -87,6 +87,9 @@ local function usable(rec, key, now, floor)
 	return now - at <= limit + 1e-9
 end
 
+-- Which of recs[1 .. count] count for the mob being summarized: each is checked once a tick (reused, no table made).
+local fresh = {}
+
 -- The rows of the mob: its mode, holder, closest other and the player's row. Returns the reason of a mob in `none`.
 local function summarize(entry, recs, count, now, floor, designated)
 	local key = entry.key
@@ -96,7 +99,9 @@ local function summarize(entry, recs, count, now, floor, designated)
 	local tankOnList, anyRow = false, false
 	for i = 1, count do
 		local rec = recs[i]
-		if rec and usable(rec, key, now, floor) then
+		local counts = rec ~= nil and usable(rec, key, now, floor)
+		fresh[i] = counts
+		if counts then
 			anyRow = true
 			local mode, reason = rec.mode, rec.reason
 			local present = not (mode == "none" and reason == "nil")
@@ -113,7 +118,7 @@ local function summarize(entry, recs, count, now, floor, designated)
 	-- the closest of the others, once the holder is known
 	for i = 1, count do
 		local rec = recs[i]
-		if rec and rec ~= holder and usable(rec, key, now, floor) and rec.mode ~= "none" then
+		if fresh[i] and rec ~= holder and rec.mode ~= "none" then
 			local p = rec.mode == "values" and rec.scaledPercent or nil
 			if type(p) == "number" then
 				if topPercent == nil or p > topPercent then top, topPercent = rec, p end

@@ -228,11 +228,23 @@ every key M8.3 and M8.4 need, even with the switches off.
   only if the margin allows it (a note in SPEC-07 §3.2); the memory after loading and with 25 sessions recorded; the
   numbers in SPEC-01 §5.1.
 - Done when:
-  - [ ] Every measure of SPEC-08 §8 is within its budget and written in SPEC-01 §5.1; no frame of work outside a tick
+  - [x] Every measure of SPEC-08 §8 is within its budget and written in SPEC-01 §5.1; no frame of work outside a tick
     exceeds 1 000 000 instructions; the memory does not grow in any long test.
 - Tests: the long tests above, with `--long` in CI.
 - Real client: FPS and the tick times of `/atw debug` in a party and a 40-player raid, with and without the overlay
-  (P10).
+  (P10); how long a long recording takes to appear and whether any frame of it is felt (SPEC-09 Q37); the heat on the
+  Dungeon Focus rows.
+- *Done (2026-11-29): the tests' instruction counter now counts coroutines, which showed up to about 12 million
+  instructions in one frame behind a click. Decoding, deep check and summaries are cut into frames, every long job takes
+  its turn through `Scheduler.Frame`, the chart of a long recording is drawn over frames, a report is drawn once per
+  selection with its raid cards made ahead, replay indexes are kept with the model, a batch of settings repaints once,
+  and threat events past 8 in 100 ms ask one full scan (worst frame now about 860 000). The mobs tick with the list is
+  14 % under the monitor's (it was 2 %, Q26 unchanged) and the Dungeon Focus rows got the heat; monitor, mobs, frames,
+  memory and saved size measured with every M8 switch on, in SPEC-01 §5.1. New [ADR
+  0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md), SPEC-09 Q36 and Q37. Tests:
+  `test_frame_budget.lua`, `test_memory.lua`, additions to the long tests and to `test_scanner.lua`,
+  `test_scheduler.lua`, `test_session.lua`, `test_report.lua`, `test_theme.lua`, `test_timeline_widget.lua`,
+  `test_comfort.lua`, `test_focus_list.lua`. Not verified in the game.*
 
 ### M8.7 — CurseForge page and documentation of limits
 - Branch: `step/m8-7-curseforge`

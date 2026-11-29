@@ -212,6 +212,23 @@ describe("Auto height: no jitter", function()
 		eq(#Mock.errors, 0)
 	end)
 
+	it("does no layout work in the frames between two readings (M8.6)", function()
+		local pull = partyPull()
+		pull:to(1)
+		Mock.ns.Scheduler.Stop("threat")      -- no reading comes: nothing may be laid out again
+		Mock.Advance(1)
+		local redraws, seen, fits = V().redraws, watchHeight(), 0
+		local fit = W().FitMonitor
+		W().FitMonitor = function(...) fits = fits + 1 return fit(...) end
+		for _ = 1, 100 do Mock.Advance(0.02, 0.02) end
+		eq(V().redraws, redraws)
+		eq(fits, 0)
+		deepEq(seen, {})
+		isNil(F():GetScript("OnUpdate"))
+		isNil(V():GetScript("OnUpdate"))
+		eq(#Mock.errors, 0)
+	end)
+
 	it("fits at once when the window is shown again", function()
 		local pull = partyPull()
 		pull:to(1)

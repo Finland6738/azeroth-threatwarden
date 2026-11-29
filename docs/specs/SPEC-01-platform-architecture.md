@@ -99,7 +99,7 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | `Core/Features.lua` | interruttori delle parti non finite (§3.4); `Features.On(name)` si chiede quando si agisce, mai una volta sola al caricamento | — | `test_features.lua` | M1.2 |
 | `Core/Bus.lua` | publish/subscribe interno, copiato da Accord: `Bus.On`, `Bus.Off`, `Bus.Emit` (chiamate con il punto); un ascoltatore che solleva un errore non ferma gli altri (l'errore va nell'anello degli errori); un `Emit` non alloca (ARC-06) e non consegna un evento con un argomento segreto | — | `test_bus.lua` | M1.4 |
 | `Core/Compat.lua` | unica porta verso le API del gioco: `Resolve`, `Call` sotto `pcall`, `IsSecret`/`Readable`, tabella delle API e delle capacità (§8), lettura normalizzata della threat (§8.3), timer, restrizioni | emette `CAPABILITY_CHANGED`; ascolta (dal gioco) `ADDON_RESTRICTION_STATE_CHANGED` | `test_compat.lua`, `test_api_boundary.lua` (nessun file di `UI/` chiama il gioco) | M1.4 |
-| `Core/Scheduler.lua` | tick limitati con nome (ARC-09): avvio, arresto, frequenza, misura del costo | ascolta `COMBAT_ENDED` (ferma i tick legati al combattimento) | `test_scheduler.lua` | M1.4 |
+| `Core/Scheduler.lua` | tick limitati con nome (ARC-09): avvio, arresto, frequenza, misura del costo; da M8.6 `Scheduler.Frame`, la coda di un lavoro lungo per frame (ARC-07) | ascolta `COMBAT_ENDED` (ferma i tick legati al combattimento) | `test_scheduler.lua` | M1.4 |
 | `Core/Config.lua` | SavedVariables, schema 1, regole tipizzate, predefiniti, migrazioni, sola lettura, `corrupt` ([SPEC-02 §3](SPEC-02-data-model-storage.md#3-savedvariables)); `Config:Get(path)`, `Config:Set(path, value)`, `Config:ResetSettings()`, `Config:ResetWindow()`, `Config:DebugLines()` (sezione *Saved data* di §9); `Config.LANGUAGES`, l'elenco delle lingue (§10) | emette `CONFIG_LOADED`, `CONFIG_CHANGED(path)` | `test_config.lua`, `test_language.lua` | M1.5 |
 | `Core/Diagnostics.lua` | anello degli errori dell'addon (10, ripuliti dai percorsi), testo del rapporto (§9), mai nomi | — (legge Bus, Compat, Config, Scheduler) | `test_diagnostics.lua` | M1.4 |
 | `Core/Commands.lua` | `/threatwarden` e `/atw` ([SPEC-03 §5](SPEC-03-threat-monitor-ui.md#5-comandi-e-configurazione)); un comando di una parte spenta in `Features` risponde *This arrives in vX* e non fa nulla | — (chiama le funzioni pubbliche di Window e Diagnostics) | `test_commands.lua` | M1.7 |
@@ -200,7 +200,11 @@ aggiornamento di M1.1; §10).
   con frequenza configurabile e limite di unità e mob osservati.
 - **ARC-06** MUST: nei percorsi frequenti nessuna allocazione ripetuta: tabelle riusate (pool), stringhe dell'interfaccia
   aggiornate solo quando cambiano.
-- **ARC-07** MUST: analisi e serializzazioni pesanti fuori dal combattimento o spezzate su più frame.
+- **ARC-07** MUST: analisi e serializzazioni pesanti fuori dal combattimento o spezzate su più frame. Dalla M8.6
+  ([ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): al più 1 000 000 di istruzioni offline
+  in un frame fuori dai tick, e le fette di ogni lavoro lungo passano da `Scheduler.Frame(fn)`, una funzione in attesa
+  per frame, nell'ordine in cui è stata chiesta (`Scheduler.Waiting()` dice quante aspettano; senza timer del client
+  `Frame` risponde `false` e il lavoro prosegue subito).
 - **ARC-08** SHOULD: la frequenza predefinita la decide la misura del probe (P10), non una scelta arbitraria
   ([Q14](SPEC-09-risks-open-questions.md)).
 - **ARC-09** MUST: ogni lavoro periodico passa da `Core/Scheduler.lua`: tick con nome (`Scheduler.Start(name, hz, fn)`,
@@ -260,7 +264,8 @@ in attesa della misura nel client (P10, [Q14](SPEC-09-risks-open-questions.md)).
   800 000), il 17 % se la registrazione è portata a 5 Hz. Prima di M4.6 un impacchettamento allocava circa 60 KB
   (8 600 byte per tick): ora riusa una sola tabella e un impacchettamento alloca solo le
   stringhe unite e i loro buffer (circa 3 KB). Quanto costa **nel gioco** lo dice P10.
-- Fuori dai tick, misurato in M4.6 (`test_recorder_raid.lua`), sempre offline: ridisegnare un report di 38 unità
+- Fuori dai tick, misurato in M4.6 (`test_recorder_raid.lua`), sempre offline (*superato dalla passata di M8.6 qui
+  sotto*): ridisegnare un report di 38 unità
   nella scheda circa 210 000 istruzioni (1,3 tick del monitor; solo quando le registrazioni o le impostazioni
   cambiano); decodificare una registrazione di 18 000 righe circa 3,7 milioni di istruzioni (circa 23 tick, in un solo
   frame al clic su quella registrazione, una volta), il calcolo del report altri 740 000 a fette. Una registrazione al
@@ -270,9 +275,9 @@ in attesa della misura nel client (P10, [Q14](SPEC-09-risks-open-questions.md)).
   modello e calcoli circa 21 % (di più a 10 Hz, per i campioni della tendenza), stati circa 6 %. In *state only* un
   tick costa circa il 55 % di uno con i valori, con nulla di leggibile circa il 35 %.
 - La lettura di **una sola unità** chiesta da `UNIT_THREAT_SITUATION_UPDATE` rifà modello, stati ed elenco: circa il
-  40 % di un tick ciascuna. Una raffica di questi eventi conta più della frequenza del tick; se raggrupparli lo decide
-  M0.7 con P6 e P10 (il comportamento di [MON-07](SPEC-03-threat-monitor-ui.md#14-quando-si-legge-eventi-e-tick) non
-  cambia con M2.7).
+  40 % di un tick ciascuna. Una raffica di questi eventi conta più della frequenza del tick: dalla M8.6 oltre 8 in
+  100 ms diventano una scansione completa ([MON-07](SPEC-03-threat-monitor-ui.md#14-quando-si-legge-eventi-e-tick),
+  [Q36](SPEC-09-risks-open-questions.md)); M0.7 rivede il numero con P6 e P10.
 - Il budget proposto per P10 (≤ 1 ms per tick al p95 e ≤ 5 ms al secondo,
   [SPEC-08](SPEC-08-quality-probe-release.md#p10--costo-del-campionamento)) offline **non** è rispettato a 40 unità e
   5 Hz sul PC di sviluppo: se P10 lo conferma nel client, si abbassa la frequenza o il limite di unità, o si riduce il
@@ -290,19 +295,66 @@ sempre), finestra aperta sulla scheda Monitor. Si contano le istruzioni della VM
 (40 unità) e di ogni tick dei mob, nello stesso scenario e sulle stesse risposte del client finto; sono misure
 **offline**, il costo nel gioco lo dice P10.
 
-| Per tick | Istruzioni in media | Al peggio |
-|---|---|---|
-| Monitor, 40 unità (elenco della threat visibile) | circa 153 000 | circa 191 000 |
-| Mob, con la barra del pull (avvisi compresi) | circa 138 000 | circa 176 000 |
-| Mob, con la lista del Dungeon Focus aperta | circa 149 000 | circa 184 000 |
+| Per tick | Istruzioni in media (M7.4) | Al peggio (M7.4) | In media (M8.6) | Al peggio (M8.6) |
+|---|---|---|---|---|
+| Monitor, 40 unità (elenco della threat visibile) | circa 153 000 | circa 191 000 | circa 157 000 | circa 199 000 |
+| Mob, con la barra del pull (avvisi compresi) | circa 138 000 | circa 176 000 | circa 123 000 | circa 150 000 |
+| Mob, con la lista del Dungeon Focus aperta | circa 149 000 | circa 184 000 | circa 135 000 | circa 164 000 |
 
 - Letture per tick: al più **33** di 40, in media 31,7 (3 mob di un raid, 10 unità e chi li tiene); mob noti insieme
-  al più 14; memoria piatta (7,7 MB, entro 10 KB, misurata ogni 5 minuti; il test fallisce oltre 64 KB di crescita).
-- Il test fallisce se un tick dei mob costa in media o al peggio più di uno del monitor, se legge oltre il budget, se
-  la memoria cresce, o se un mob elencato mostra numeri più vecchi del suo limite di freschezza.
+  al più 14; memoria piatta (misurata ogni 5 minuti; il test fallisce oltre 64 KB di crescita).
+- Il test fallisce se un tick dei mob non sta in media almeno il **5 %** sotto uno del monitor (M8.6; prima bastava
+  non superarlo) o costa al peggio più del peggiore del monitor, se legge oltre il budget, se la memoria cresce, o se un mob elencato
+  mostra numeri più vecchi del suo limite di freschezza.
 - Con il budget di M7.1 (48 letture, circa 42 per tick) il tick dei mob costava 165 000 (barra) e 174 000 (lista)
   istruzioni, più del monitor: `MobTracker.READ_BUDGET` è sceso a **40** (Q26). Il tick dei mob gira a 2 Hz contro i
-  5 Hz del monitor: al secondo pesa circa 300 000 istruzioni contro 765 000.
+  5 Hz del monitor: al secondo pesa circa 270 000 istruzioni contro 785 000.
+- *M8.6*: le misure di M8.6 hanno **tutte le parti di M8 accese** (profili, calore sulle righe del monitor e del
+  Dungeon Focus, accessibilità con la tavolozza *Red-green friendly* e i segni *Words only*). Il margine è salito dal
+  2–4 % al **14 %** con la lista (21 % con la barra) perché `Data/MobRisk.lua` controlla una sola volta per tick se la
+  lettura di una riga vale; le costanti di Q26 non cambiano.
+
+**La passata finale (misura offline di M8.6)**
+
+Il contatore delle istruzioni dei test non contava il lavoro fatto nelle **coroutine** (Lua 5.1 aggancia un thread
+alla volta), cioè proprio le fette di report, timeline, metriche ed esportazione: ora lo conta, e le misure "per frame"
+precedenti erano per difetto.
+
+Tick del monitor con 40 unità, tutto M8 acceso con la registrazione (5 Hz, `test_monitor_budget.lua`): **176 000 –
+179 000** istruzioni e **234 – 327** byte per tick, tempo 8 – 13, entro 220 000, 1 200 byte e 30. Senza la heatmap il
+monitor solo resta a 165 000 – 177 000 e 1 – 4 byte, con avvisi e Coach a 167 000 – 178 000 e 23 – 94 byte, con la
+registrazione a 172 000 – 191 000 e 112 – 627 byte; il calore aggiunge 3 560 istruzioni e la sovrapposizione di 40
+riquadri 1 920; l'altezza automatica 153 000 – 155 000 e 42 – 93 byte; il tick di registrazione 27 000 / 13 600 /
+13 200 (al più 67 000). Con l'altezza automatica nessun lavoro di disposizione fra una lettura e l'altra, nessun
+`OnUpdate` (`test_comfort.lua`).
+
+Lavoro in **un frame fuori dai tick** (`test_frame_budget.lua`, registrazioni di ogni taglia fino al limite di 30 000
+righe e 6 000 eventi; budget 1 000 000, [SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86),
+[ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)):
+
+| Azione | Prima di M8.6, frame peggiore | M8.6, frame peggiore | M8.6, frame di lavoro al limite |
+|---|---|---|---|
+| Chiusura di uno scontro (riepilogo) | circa 8,2 milioni | circa 570 000 | circa 18 |
+| Clic su un report (report, timeline, analytics) | circa 12,2 milioni | circa 850 000 | circa 70 |
+| Confronto di 20 scontri | circa 12 milioni | circa 850 000 | circa 760 |
+| Replay aperto | circa 12,3 milioni | circa 840 000 | 54 – 64 |
+| Replay riaperto | circa 10,4 milioni | circa 710 000 | circa 30 |
+| Disegno del grafico intero (zoom, serie) | circa 5,1 milioni | circa 660 000 | circa 30 |
+| Esportazione (testo o CSV) | circa 12,6 milioni | circa 850 000 | 28 – 48 |
+| Clic su un report breve (200 – 360 righe, costruito subito) | circa 1,3 – 2 milioni | circa 800 000 | 1 |
+| Tema con i due grafici costruiti / *Reset settings* | 630 000 / 1,8 milioni | circa 590 000 / 860 000 | 1 |
+| 40 eventi di una sola unità in un frame | circa 2,3 milioni | circa 580 000 | 1 |
+
+- Caricamento con 25 registrazioni al limite: circa 600 000 (fuori dal combattimento, alla schermata di
+  caricamento).
+- La memoria (`test_memory.lua`, client finto: dice come cambia fra due versioni, non quanto pesa in gioco): **3 307
+  KB** dopo il caricamento (librerie e addon), **+1 216 KB** con 25 registrazioni di un raid da 100 s (1 747 KB stimati
+  nelle SavedVariables), **4 483 KB** dopo un `/reload` con quelle, **+17 233 KB** con ogni finestra, un report e un
+  replay aperti (quasi tutto frame del client finto). I dati salvati dell'account: 1 750 KB, di cui 2,2 oltre alle
+  registrazioni.
+- Nei test lunghi la memoria dopo il riscaldamento non cresce.
+- **Non misurabile offline**: quanti millisecondi vale un frame di queste fette nel gioco, gli FPS e la memoria vera
+  (P10, `/atw debug`).
 
 ## 6. Sicurezza, privacy, conformità (fonte §10)
 

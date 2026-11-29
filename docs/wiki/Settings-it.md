@@ -200,7 +200,7 @@ Sotto *Dungeon Focus*. Le due opzioni fanno parte dei [profili per ruolo](#profi
 
 | Opzione | Cosa fa | Predefinito |
 |---|---|---|
-| Colora le righe del monitor | ogni riga del monitor prende una tinta leggera del suo stato; icona e parola restano, una riga sconosciuta non ne ha | sì |
+| Colora le righe del monitor | ogni riga del monitor prende una tinta leggera del suo stato (nell'elenco del [[Dungeon Focus|Dungeon-Focus-it]] solo Attenzione e Pericolo); icona e parola restano, una riga sconosciuta non ne ha | sì |
 | Segna i riquadri del raid del gioco | segni sopra i riquadri del gruppo e del raid del gioco per Attenzione, Pericolo e l'aggro di chi non è tank, disegnati sopra senza cambiarli | **no** |
 
 Sotto la seconda opzione la card dice che cosa ha trovato: *Riquadri del raid trovati: 25*, *I riquadri del raid del

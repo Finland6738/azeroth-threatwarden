@@ -69,8 +69,9 @@ compared. Click an enemy to compare its fights:
 - one row per fight, newest first; a click opens its report. A damaged recording has a row that does not count;
 - in a narrow window the last columns disappear and stay in the row's tooltip.
 
-The comparison is built one fight at a time and **pauses during combat**. A deleted recording leaves it; for new ones a
-**Refresh** button appears.
+The comparison is built one fight at a time, a little in every frame, and **pauses during combat**: comparing many very
+long raid fights for the first time takes several seconds, and the game does not stop for it. A deleted recording leaves
+it; for new ones a **Refresh** button appears.
 
 ## Export
 

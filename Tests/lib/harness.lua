@@ -112,6 +112,19 @@ local function isLibrary(name)
 	return name:find("^" .. cfg.addonName .. "/Libs/") ~= nil or name:find("^" .. cfg.addonName .. "/embeds%.xml") ~= nil
 end
 
+-- The size of the Lua state in KB after full collections, until it stops shrinking: Lua 5.1 halves its string table and
+-- its buffer only once per collection.
+function H.memoryKB()
+	local before, now = math.huge, nil
+	for _ = 1, 20 do
+		collectgarbage("collect")
+		now = collectgarbage("count")
+		if before - now < 1 then break end
+		before = now
+	end
+	return now
+end
+
 -- Builds a fresh client and loads the addon.
 --   opts.carry     keep Mock.world (clock, player, units, threat, saved text, errors): true on /reload and re-login
 --   opts.setups    functions called with Mock after the mock client is built, before the addon loads
@@ -148,6 +161,9 @@ function H.boot(opts)
 	function Mock.OnFilesLoaded(fn) filesLoaded[#filesLoaded + 1] = fn end
 
 	for _, setup in ipairs(opts.setups or {}) do setup(Mock) end
+	-- Mock.world.measureMemory (a setup): the Lua state in KB before the files of the addon and its libraries load, and
+	-- after the login (Mock.memory, through /reload too).
+	if Mock.world.measureMemory then Mock.memory = { before = H.memoryKB() } end
 
 	Mock.loadedFiles = {}
 	local sourcePaths = {}
@@ -211,6 +227,7 @@ function H.boot(opts)
 	Mock.player.loggedIn = true
 	Mock.Fire("PLAYER_LOGIN")
 	Mock.Fire("PLAYER_ENTERING_WORLD", not opts.isReload, opts.isReload == true)
+	if Mock.memory then Mock.memory.loaded = H.memoryKB() end
 end
 
 -- Logout: PLAYER_LOGOUT, then the SavedVariables the TOC declares, as the client would write them. Mock.savedText keeps
@@ -280,13 +297,28 @@ T.log = function(...)
 end
 
 -- How many Lua VM instructions fn() runs, counted in blocks of `step` (100 by default): a measure of work that does not
--- depend on the machine, for the per-tick budget (Tests/long/test_monitor_budget.lua).
+-- depend on the machine, for the budgets (Tests/long/). Lua 5.1 hooks one thread at a time, so the coroutines resumed
+-- meanwhile (the slices of the report and of the other builds) are hooked too: without that their work counts nothing.
 T.instructions = function(fn, step)
 	step = step or 100
 	local count = 0
-	debug.sethook(function() count = count + 1 end, "", step)
+	local function hook() count = count + 1 end
+	local library, hooked = E.coroutine, {}
+	local resume = library and library.resume
+	if resume then
+		library.resume = function(thread, ...)
+			debug.sethook(thread, hook, "", step)
+			hooked[thread] = true
+			return resume(thread, ...)
+		end
+	end
+	debug.sethook(hook, "", step)
 	local ok, err = pcall(fn)
 	debug.sethook()
+	if resume then
+		library.resume = resume
+		for thread in pairs(hooked) do debug.sethook(thread) end
+	end
 	if not ok then error(err, 0) end
 	return count * step
 end
@@ -300,6 +332,9 @@ local function checkErrors()
 			.. errors[1].trace, 0)
 	end
 end
+
+-- The settled size of the Lua state (KB).
+T.memoryKB = H.memoryKB
 
 -- Boots a fresh client again inside a test (new world), keeping the setups of the enclosing groups.
 T.boot = function(extraSetup)

@@ -38,7 +38,7 @@ Export.FORMATS = { "csv", "text" }
 Export.CSV_ONLY = { events = true, readings = true }   -- too long to read as text
 Export.MAX_TEXT = 262144          -- 256 KB: over it, whole rows (and whole parts) only (EXP-07)
 Export.PART_MAX = 1900            -- characters of one part of the text (a chat message takes 2000)
-Export.SLICE = 2000               -- events or rows per frame
+Export.SLICE = 800                -- events or rows per frame
 Export.NAME_CUT = 18              -- characters of a name in the table of the text
 Export.ANONYMOUS_DEFAULT = false  -- the names stay unless the player asks to replace them (Q15)
 
@@ -885,25 +885,24 @@ local function atOnce(j, compose)
 	if ok then finish(j, text, info) else fail(j, "error", text) end
 end
 
--- Runs `compose(step)` as a coroutine, SLICE records per frame.
+-- Runs `compose(step, pause)` as a coroutine, SLICE records per frame (Report.Slicer): it returns the text and what it
+-- says about it, or nil and why it cannot.
 local function sliced(j, compose)
-	local count = 0
+	local step, pause, edge = Report.Slicer(j.session, Export.SLICE)
 	local co = coroutine.create(function()
-		return compose(function()
-			count = count + 1
-			if count >= Export.SLICE then
-				count = 0
-				coroutine.yield()
-			end
-		end)
+		edge()
+		local text, info = compose(step, pause, edge)
+		edge()
+		return text, info
 	end)
 	local function resume()
 		if job ~= j then return end
 		if Storage.Get(j.id) ~= j.session then fail(j, "unknown") return end   -- deleted while building
 		local ok, text, info = coroutine.resume(co)
 		if not ok then fail(j, "error", text)
-		elseif coroutine.status(co) == "dead" then finish(j, text, info)
-		elseif not Compat.After(0, resume) then resume() end
+		elseif coroutine.status(co) == "dead" then
+			if text then finish(j, text, info) else fail(j, info) end
+		elseif not ns.Scheduler.Frame(resume) then resume() end
 	end
 	resume()
 end
@@ -963,9 +962,10 @@ function Export.Build(request, done)
 		return
 	end
 
-	local d, why = Storage.Decode(j.id)
-	if not d then fail(j, why) return end
-	sliced(j, function(step)
+	sliced(j, function(step, pause, edge)
+		local d, why = Storage.Decode(j.id, pause)
+		if not d then return nil, why end
+		edge()
 		if kind == "events" then return eventsCSV(s, d, names, step) end
 		return readingsCSV(s, d, names, step)
 	end)

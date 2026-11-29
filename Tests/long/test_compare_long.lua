@@ -10,9 +10,10 @@
 local UNITS, TICKS, STEP, FIGHTS = 40, 750, 5, 20
 
 -- A frame of the queue may cost at most this much more than the report's worst frame: the metrics' passes over the
--- events and the rows do a little more per row than the report's. M6.3 measured 1.00: the worst frame of both is the
--- first one, Storage.Decode of the session and a first slice of the report's own pass.
+-- events and the rows do a little more per row than the report's. Since M8.6 the decoding is cut over frames too and
+-- the work of the coroutines counts; no frame costs more than FRAME (SPEC-08 §8).
 local FRAME_FACTOR = 1.5
+local FRAME = 1000000
 -- What a second comparison of the same twenty fights (all from the cache) may leave in memory.
 local REPEAT_KB = 256
 
@@ -54,22 +55,21 @@ local function fullSession(k)
 	eq(s.n, S.LIMITS.rows)
 	truthy(Mock.ns.Storage.Add(s))
 	truthy(Mock.ns.Storage.Closed(s, true))
+	while Mock.ns.Scheduler.Waiting() > 0 do Mock.Advance(0.02, 0.02) end   -- its summary, a slice a frame
 	return s
 end
 
--- Runs the frames of Compat.After one by one, each measured; returns the worst frame and the count.
+-- Runs `start` and then the frames after it while a slice waits (Scheduler.Frame), each measured; returns the worst
+-- frame and how many frames there were.
 local function pump(start)
-	local Compat = Mock.ns.Compat
-	local queue, after = {}, Compat.After
-	Compat.After = function(_, fn) queue[#queue + 1] = fn return true end
+	local Scheduler = Mock.ns.Scheduler
 	local worst, count = T.instructions(start, 1000), 1
-	while #queue > 0 do
-		local fn = table.remove(queue, 1)
-		local work = T.instructions(fn, 1000)
+	while Scheduler.Waiting() > 0 do
+		local work = T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000)
 		count = count + 1
 		if work > worst then worst = work end
+		truthy(count < 20000, "never ends")
 	end
-	Compat.After = after
 	return worst, count
 end
 
@@ -108,6 +108,7 @@ describe("the cost of a comparison of twenty fights at the row limit (SPEC-06 §
 		T.log(("comparison: worst frame %d instructions over %d frames (%.2f of the report's)"):format(worst, count,
 			worst / reportWorst))
 		truthy(worst <= reportWorst * FRAME_FACTOR, ("worst frame %d, report %d"):format(worst, reportWorst))
+		truthy(worst <= FRAME and reportWorst <= FRAME, ("a frame of %d instructions"):format(math.max(worst, reportWorst)))
 		truthy(count >= FIGHTS, "one session at a time")
 		small = nil
 		Compare.Cancel()

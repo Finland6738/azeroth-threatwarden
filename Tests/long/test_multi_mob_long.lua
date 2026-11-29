@@ -3,8 +3,8 @@
 -- on the same nameplate, nameplates reshuffled, a player who changes target and focus, with the other mobs shown in the
 -- window and alerted about (`alerts.onlyTarget` off, `others` always). It checks that
 --   * a tick of the mobs never reads more than the budget (counted at the client, not only in the tracker's own stats);
---   * a tick of the mobs costs at most a tick of the monitor with 40 units, in Lua VM instructions (the same on every
---     machine), on average and at the worst;
+--   * a tick of the mobs costs at least MARGIN less than a tick of the monitor with 40 units, in Lua VM instructions
+--     (the same on every machine), on average (M8.6), and no more than the monitor's worst at the worst;
 --   * the memory does not grow;
 --   * no listed mob shows numbers older than its staleness limit (DAT-12), or a state it can no longer stand on;
 --   * every `mob` alert is about another mob than the monitored one, one that can be read, once per transition and
@@ -13,7 +13,10 @@
 -- the cost in the game is the probe's P10.
 
 before_boot(function(M)
-	M.features = { monitor = true, alerts = true, coach = false, recording = false, multitarget = true }
+	-- with every part of M8 on: the heat of the rows (M8.3, and on the list's since M8.6), the profiles and the
+	-- accessibility, with *Words only* below (M8.4)
+	M.features = { monitor = true, alerts = true, coach = false, recording = false, multitarget = true,
+		profiles = true, heatmap = true, accessibility = true }
 end)
 
 local sin, floor, max = math.sin, math.floor, math.max
@@ -27,6 +30,7 @@ local WARMUP = 300        -- seconds before the memory is first measured
 local EVERY = 300         -- and then every so often
 local GROWTH_KB = 64      -- how much the Lua state may grow between the first and the last measure
 local TANKS = { 1, 2 }    -- raid1, raid2
+local MARGIN = 0.05       -- what an average tick of the mobs costs less than the monitor's at least (SPEC-08 §8, M8.6)
 
 -- The mobs' tokens, each string made once.
 local PLATE, TARGET_OF = {}, {}
@@ -300,6 +304,8 @@ describe("thirty minutes of a raid with 40 nameplates and 12 mobs (SPEC-07 §2.8
 		truthy(Config:Set("account.settings.alerts.others", "always"))
 		truthy(Config:Set("account.settings.alerts.cooldown", 5))
 		truthy(Config:Set("account.settings.mobs.max", MOBS))
+		truthy(Config:Set("account.settings.palette", "redgreen"))
+		truthy(Config:Set("account.settings.marks", "text"))
 		ns.Window:Open()
 		ns.Window:SelectTab("monitor")
 		truthy(Mock.ns.Config:Set("char.ui.autoHeight", false))   -- a size given by hand
@@ -448,12 +454,16 @@ describe("thirty minutes of a raid with 40 nameplates and 12 mobs (SPEC-07 §2.8
 			mean(mobsCost), mobsCost.worst, mean(listCost), listCost.worst))
 		T.log(("reads per tick: at most %d of %d, %.1f on average; mobs known at most %d; %d mob alerts"):format(
 			mostReads, MT.READ_BUDGET, MT.stats.reads / MT.stats.ticks, known, raised.total))
+		T.log(("margin on the monitor tick: %.1f %% with the pull bar, %.1f %% with the list; at the worst %.1f %%, %.1f %%")
+			:format(100 * (1 - mean(mobsCost) / mean(monitorCost)), 100 * (1 - mean(listCost) / mean(monitorCost)),
+				100 * (1 - mobsCost.worst / monitorCost.worst), 100 * (1 - listCost.worst / monitorCost.worst)))
 		T.log("memory (KB) every " .. EVERY .. " s from " .. WARMUP .. " s: " .. table.concat(series, " "))
 
 		-- the cost of a mobs tick against the monitor's (SPEC-01 §5.1)
 		for _, cost in ipairs({ mobsCost, listCost }) do
-			truthy(mean(cost) <= mean(monitorCost),
-				("a mobs tick costs %.0f instructions, a monitor tick %.0f"):format(mean(cost), mean(monitorCost)))
+			truthy(mean(cost) <= mean(monitorCost) * (1 - MARGIN),
+				("a mobs tick costs %.0f instructions, a monitor tick %.0f: less than %d %% of margin"):format(mean(cost),
+					mean(monitorCost), MARGIN * 100))
 			truthy(cost.worst <= monitorCost.worst,
 				("the worst mobs tick costs %.0f instructions, the worst monitor tick %.0f"):format(cost.worst,
 					monitorCost.worst))

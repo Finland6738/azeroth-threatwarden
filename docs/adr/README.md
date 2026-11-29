@@ -32,3 +32,4 @@ detailed design is in the [specification](../specs/README.md) (Italian).
 | [0019](0019-other-mobs-are-read-by-a-separate-budgeted-rotation-and-only-shown.md) | Other mobs are read by a separate, budgeted rotation and only shown; the monitor keeps one mob | accepted (conditional go before the M0 probe; to verify in M0: P5, P6, P9, P10) |
 | [0020](0020-role-profiles-are-copies-of-chosen-settings-applied-onto-the-live-settings.md) | Role profiles are copies of chosen settings, applied onto the live settings | accepted (to verify in M0: P9, the assigned role) |
 | [0021](0021-raid-frames-are-only-overlaid-never-touched.md) | The game's raid frames are only overlaid, never touched | accepted (to verify in the game: no taint, no blocked action) |
+| [0022](0022-heavy-work-outside-the-ticks-is-cut-into-frames.md) | Heavy work outside the ticks is cut into frames, one slice per frame | accepted (to verify in the game: P10) |

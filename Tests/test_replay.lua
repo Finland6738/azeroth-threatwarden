@@ -87,7 +87,7 @@ end
 local function open(s, t)
 	local ok, why
 	Rp().Open(s.id, t, function(o, w) ok, why = o, w end)
-	Mock.Advance(0.2)
+	for _ = 1, 20 do Mock.Advance(0.05) end   -- a recording of more than Report.AT_ONCE rows takes some frames
 	truthy(ok, tostring(why))
 	return Rp().state
 end

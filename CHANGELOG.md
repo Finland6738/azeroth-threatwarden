@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M8.6: the **Dungeon Focus rows get the heat** too (behind `heatmap`, off until `v0.8.0`): a light tint for a mob in
+  Warning or Danger, by the state its row shows, with the *Colour the monitor rows* setting.
 - M8.5: **translations**. A new language is one file in `Locales/` and one line in the TOC: the *Language* card lists
   every language the addon has, each under its own name (on more than one row if needed), and a partial file shows in
   English what it lacks. Italian stays complete. The new wiki page *Translating* (English and Italian) explains how,
@@ -64,6 +66,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- M8.6: **final performance and memory pass**. No click, report, comparison, replay, export or end of a recording costs
+  more than 1 000 000 instructions in one frame in the offline measure, whatever the size of the recording (before: up
+  to about 12 000 000, most of it never seen by the test counter, which did not count coroutines). A long recording now
+  **appears after a moment**: *Building report…*, then the chart filling in (offline about 70 frames for a report at the
+  limits); two things asked at once take turns. The summary of a fight in the list is made a slice at a time and waits
+  while you fight. Many threat events of one instant are gathered into one full read (past 8 in 100 ms, SPEC-09 Q36).
+  *Reset settings* repaints once. A tick of the other mobs now costs about 14 % less than a tick of the monitor with 40 units
+  with the list open (it was 2 %). Measured memory and saved size in SPEC-01 §5.1 (ADR 0022). Not verified in the game:
+  frame times, FPS and memory in the real client (P10).
 - M8.4b: the **notice after a fight** with *Open report* is **on** by default. The saved data goes to **account
   schema 8**: an upgrade turns the notice on once where it was saved off, because the saved data cannot tell a choice
   from the old default; turn it off again in the *Recording* card if you had chosen so. The footer of the Monitor

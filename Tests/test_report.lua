@@ -460,6 +460,45 @@ describe("Build (SPEC-05 §3.4)", function()
 		eq(why, "unknown")
 	end)
 
+	it("makes the summary of a large recording in slices, none of them in combat (M8.6)", function()
+		R().SLICE = 3
+		local s = add(build(known()))
+		isNil(s.sum, "not in the frame of the close")
+		for _ = 1, 40 do Mock.Advance(0.05) end
+		deepEq(s.sum, { mob = 1, worst = "D", cross = 3, aggro = 1, valid = 100 })
+		s.sum = nil
+		St().Load()
+		Mock.combat.Enter()
+		for _ = 1, 40 do Mock.Advance(0.05) end
+		isNil(s.sum, "paused in combat")
+		Mock.combat.Leave()
+		for _ = 1, 40 do Mock.Advance(0.05) end
+		notNil(s.sum)
+		-- a recording deleted while its summary is made is dropped
+		local gone = add(build(known()))
+		truthy(St().Delete(gone.id))
+		for _ = 1, 40 do Mock.Advance(0.05) end
+		isNil(gone.sum)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("makes many small summaries over several frames, not all in one (M8.6)", function()
+		local list = {}
+		for i = 1, 6 do list[i] = add(build(known())) end
+		for _, s in ipairs(list) do s.sum = nil end
+		R().AT_ONCE = 40                        -- a known() session has some 30 rows and events
+		St().Load()
+		local function made()
+			local n = 0
+			for _, s in ipairs(list) do if s.sum then n = n + 1 end end
+			return n
+		end
+		truthy(made() >= 1 and made() < 6, "in the frame of the load: " .. made())
+		for _ = 1, 40 do Mock.Advance(0.05) end
+		eq(made(), 6)
+		eq(#Mock.errors, 0)
+	end)
+
 	it("lets Storage write `sum` at the close", function()
 		local s = add(build(known()))
 		deepEq(s.sum, { mob = 1, worst = "D", cross = 3, aggro = 1, valid = 100 })

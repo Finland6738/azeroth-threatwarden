@@ -3,6 +3,49 @@
 
 local function S() return Mock.ns.Scheduler end
 
+describe("work cut into frames (Scheduler.Frame, M8.6, ARC-07)", function()
+	it("runs one function per frame, in the order asked, one that asks again going to the end", function()
+		local seen = {}
+		local again = true
+		local function a()
+			seen[#seen + 1] = "a"
+			if again then
+				again = false
+				truthy(S().Frame(a))
+			end
+		end
+		truthy(S().Frame(a))
+		truthy(S().Frame(function() seen[#seen + 1] = "b" end))
+		eq(S().Waiting(), 2)
+		deepEq(seen, {}, "nothing in the caller's frame")
+		Mock.Advance(0.1, 0.1)
+		deepEq(seen, { "a" })
+		Mock.Advance(0.1, 0.1)
+		deepEq(seen, { "a", "b" })
+		Mock.Advance(0.1, 0.1)
+		deepEq(seen, { "a", "b", "a" })
+		eq(S().Waiting(), 0)
+		eq(Mock.PendingTimers(), 0)
+		falsy(S().Frame("no function"))
+	end)
+
+	it("keeps the others going when one fails", function()
+		local ran = false
+		S().Frame(function() error("boom") end)
+		S().Frame(function() ran = true end)
+		Mock.Advance(0.3, 0.1)
+		truthy(ran)
+		eq(#Mock.errors, 1)
+		for i = #Mock.errors, 1, -1 do Mock.errors[i] = nil end
+	end)
+
+	it("says false without timers, so that the caller goes on at once", function()
+		Mock.ns.Compat.After = function() return false end
+		falsy(S().Frame(function() end))
+		eq(S().Waiting(), 0)
+	end)
+end)
+
 describe("starting and stopping", function()
 	it("runs nothing at login (no tick in M1)", function()
 		deepEq(S().Active(), {})

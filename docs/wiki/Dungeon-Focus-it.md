@@ -35,6 +35,9 @@ altri con la sua quota di threat e il margine rimasto. Il mob monitorato ha un a
 toglie i nomi, mai lo stato. Se i mob non ci stanno, l'ultima riga dice *+N altri* (i meno a rischio). Il piede dice la
 **portata**, i mob seguiti sul limite e l'età dei dati.
 
+Con la heatmap (dalla `v0.8.0`, [Impostazioni → Heatmap](Settings-it#heatmap) → *Colora le righe del monitor*) la riga
+di un mob in Attenzione o in Pericolo prende anche una tinta leggera di quello stato.
+
 Passando il mouse su una riga vedi ogni valore con il suo tipo (*rilevato*, *calcolato*), l'età, dove è stato trovato
 il mob (il tuo focus, un boss, una targa, il bersaglio di un compagno) e che cosa fa un clic.
 

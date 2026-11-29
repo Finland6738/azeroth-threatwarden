@@ -27,6 +27,10 @@ local type, pairs, ipairs, floor, ceil, max, min, abs, sqrt, sort, concat = type
 
 Timeline.MAX_LINES = 3000
 Timeline.MAX_TEXTURES = 1200
+Timeline.SPREAD = 4000          -- rows and events of a recording drawn at once; a longer one takes frames (M8.6)
+Timeline.FRAME_WORK = 500       -- the work of one of those frames: regions taken, and what was looked at
+Timeline.ROWS_PER_WORK = 150    -- rows of the readings per column that weigh as one region
+Timeline.EVENTS_PER_WORK = 40   -- events looked at that weigh as one region
 Timeline.DASH = { 4, 3 }        -- a dash and the space after it, in pixels
 Timeline.DASH_MAX = 24          -- dashes of a segment at most: a longer one has longer dashes
 Timeline.DASH_MIN = 3           -- a shorter estimate is left as a hole: one dash that short would read as solid
@@ -477,6 +481,7 @@ local function take(self, pool, cap, create, counter)
 		Timeline.regions[counter] = Timeline.regions[counter] + 1
 	end
 	pool.used = i
+	self.work = self.work + 1
 	region:ClearAllPoints()
 	region:Show()
 	return region
@@ -566,6 +571,7 @@ local function label(self, kind, font, token, str, x, y, width, point)
 		pool.list[i] = fs
 	end
 	pool.used = i
+	self.work = self.work + 1
 	fs:SetFontObject(Theme.Font(font))
 	Theme.Text(fs, token)
 	fs.kind, fs.token = kind, token
@@ -582,6 +588,24 @@ end
 
 local function release(pool)
 	for i = pool.used + 1, #pool.list do pool.list[i]:Hide() end
+end
+
+local function releaseAll(self)
+	release(self.textures)
+	release(self.lines)
+	release(self.texts)
+end
+
+-- A long recording is drawn over several frames (ARC-07, M8.6): `pace` adds the work of what was looked at (a region
+-- taken counts one) and, past FRAME_WORK, goes on in the next frame. Only between two pieces of the drawing: nothing
+-- shared by two charts is in use there.
+local function pace(self, work)
+	if not self.large then return end
+	self.work = self.work + (work or 0)
+	if self.work >= Timeline.FRAME_WORK then
+		self.work = 0
+		coroutine.yield()
+	end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -669,8 +693,6 @@ local function drawPiece(self, g, s, p, joinIn, joinOut)
 	end
 end
 
-local pieceA, pieceB = {}, {}
-
 -- The lowest and highest of the readings from..to.
 local function extremes(dp, rows, from, to)
 	local lo, hi = from, from
@@ -686,6 +708,7 @@ local function drawSeries(self, g, s, col)
 	local dt, dp, rows, segs = d.t, d.p, se.rows, se.segs
 	local function px(k) return g.left + Timeline.X(dt[rows[k]], g.a, g.b, g.width) end
 	local function py(k) return g.y(dp[rows[k]]) end
+	local pieceA, pieceB = {}, {}
 	local held, heldJoin, spare = nil, "none", pieceA
 
 	-- The piece `p` follows the one held: the segment between them, then the held piece itself.
@@ -713,6 +736,7 @@ local function drawSeries(self, g, s, col)
 	local columnWidth = g.width / buckets
 	local lastShown = nil
 	for c = 1, buckets do
+		pace(self)
 		local first, last = col.first[c], col.last[c]
 		if first ~= 0 then
 			lastShown = last
@@ -835,6 +859,7 @@ local function drawChart(self, g, res, buckets)
 		end
 	end
 	g.ymax = Timeline.YMax(highest / 10)
+	pace(self, model.rows / Timeline.ROWS_PER_WORK)
 
 	-- out of combat: a plain band, no gap
 	items.n = 0
@@ -854,6 +879,8 @@ local function drawChart(self, g, res, buckets)
 			label(self, "band", "Small", "text-3", L.TIMELINE_OUT_OF_COMBAT, band[1] + 2, g.top + BAND_TEXT, w - 4)
 		end
 	end
+
+	pace(self)
 
 	-- the bands of a mixed fight: state only
 	if model.outcome == "mixed" then
@@ -879,6 +906,7 @@ local function drawChart(self, g, res, buckets)
 	end
 
 	-- the gaps of the whole chart: dashed bands with their reason
+	pace(self)
 	items.n = 0
 	for _, gap in ipairs(model.gaps) do addInView(g, gap[1], gap[2], gap, 1) end
 	sortItems()
@@ -909,6 +937,7 @@ local function drawChart(self, g, res, buckets)
 	end
 
 	-- the changes of mob, with the name where there is room
+	pace(self, model.ne / Timeline.EVENTS_PER_WORK)
 	items.n = 0
 	for _, mk in ipairs(model.events) do
 		if mk.k == "T" and mk.m > 0 and mk.t >= g.a and mk.t <= g.b then
@@ -936,7 +965,8 @@ local function drawCrossings(self, g, res, laneY)
 	for _, u in ipairs(self.shown) do shown[u] = true end
 	local lastAt = {}
 	local spacing = max(Timeline.MARKER_PX, res * 2)
-	for _, mk in ipairs(model.events) do
+	for i, mk in ipairs(model.events) do
+		if i % 100 == 0 then pace(self, 100 / Timeline.EVENTS_PER_WORK) end
 		if mk.kind == "cross" and mk.t >= g.a and mk.t <= g.b then
 			local u = mk.u
 			local se = model.units[u]
@@ -976,6 +1006,7 @@ local function drawLanes(self, g, res, lanes, top)
 	for j, u in ipairs(self.shown) do tokenOf[u] = self.tokens[j] end
 	local y = top
 	for _, lane in ipairs(lanes) do
+		pace(self, lane.holder and model.ne / Timeline.EVENTS_PER_WORK or 0)
 		local height = lane.holder and Timeline.HOLDER_HEIGHT or Timeline.LANE_HEIGHT
 		items.n = 0
 		if lane.holder then
@@ -1038,8 +1069,10 @@ local function drawLanes(self, g, res, lanes, top)
 end
 
 local function drawTrack(self, g, top)
+	pace(self, #self.model.events / Timeline.EVENTS_PER_WORK)
 	local groups = Timeline.Group(self.model.events, g.a, g.b, g.width, self.groups)
 	for i = 1, groups.n do
+		pace(self)
 		local group = groups[i]
 		local name, token = Timeline.Icon(group.top)
 		if name then
@@ -1065,6 +1098,18 @@ local function drawAxis(self, g, top)
 	end
 end
 
+local placeMarks            -- the cursor and the selection in their places (below, with the pointer)
+
+-- The widget's height and the pointer's area for the drawing that starts, with the cursor and the selection.
+local function fit(self, height)
+	self:SetSize(self.width, height)
+	self.used = height
+	self.hit:ClearAllPoints()
+	self.hit:SetPoint("TOPLEFT", self, "TOPLEFT", self.plot.left, -self.plot.top)
+	self.hit:SetSize(self.plot.width, self.plot.bottom - self.plot.top)
+	placeMarks(self)
+end
+
 -- One drawing with columns `bucket` pixels wide. Sets self.over when a pool reached its cap.
 local function drawOnce(self, bucket)
 	self.over = false
@@ -1087,6 +1132,30 @@ local function drawOnce(self, bucket)
 		px = Theme.Px(1, self), arrows = {}, names = {}, thresholds = {}, ymax = Timeline.Y_MIN }
 	local buckets = min(max(floor(plot / bucket), 1), Timeline.MAX_BUCKETS)
 
+	if not plan.chart then
+		self.note:ClearAllPoints()
+		self.note:SetPoint("TOPLEFT", self, "TOPLEFT", left, -(top + 4))
+		self.note:SetWidth(plot)
+		self.note:SetText(Timeline.OutcomeText(model) or "")
+		self.note:Show()
+		chartHeight = max(chartHeight, (self.note:GetStringHeight() or 14) + 8)
+		g.height = chartHeight
+	else
+		self.note:Hide()
+	end
+	local lanesTop = top + chartHeight + 2
+	local trackTop = lanesTop + lanesHeight
+	local axisTop = trackTop + Timeline.TRACK_HEIGHT
+	self.plan, self.geometry = plan, g
+	self.plot = { left = left, width = plot, top = top, bottom = axisTop }
+	self.bucket, self.buckets = bucket, buckets
+	fit(self, axisTop + Timeline.AXIS_HEIGHT)
+	if self.large then
+		releaseAll(self)         -- what the last drawing showed goes: this one comes in as its frames do
+		self.work = 0
+		coroutine.yield()
+	end
+
 	if plan.chart then
 		-- tenths of a percent -> pixels from the top of the widget
 		g.y = function(p) return g.top + g.height - Timeline.Y(p / 10, g.ymax, g.height) end
@@ -1098,30 +1167,16 @@ local function drawOnce(self, bucket)
 					thickness = Theme.Px(me and 2 or 1.5, self) }, self.viewOut[j])
 			end
 		end
-		self.note:Hide()
-	else
-		self.note:ClearAllPoints()
-		self.note:SetPoint("TOPLEFT", self, "TOPLEFT", left, -(top + 4))
-		self.note:SetWidth(plot)
-		self.note:SetText(Timeline.OutcomeText(model) or "")
-		self.note:Show()
-		chartHeight = max(chartHeight, (self.note:GetStringHeight() or 14) + 8)
-		g.height = chartHeight
 	end
 
-	local lanesTop = top + chartHeight + 2
 	local laneY = {}
 	if not self.over then laneY = drawLanes(self, g, res, plan.lanes, lanesTop) end
 	if not self.over then drawCrossings(self, g, res, laneY) end
-	local trackTop = lanesTop + lanesHeight
 	if not self.over then drawTrack(self, g, trackTop) end
-	local axisTop = trackTop + Timeline.TRACK_HEIGHT
-	if not self.over then drawAxis(self, g, axisTop) end
-
-	self.plan, self.geometry = plan, g
-	self.plot = { left = left, width = plot, top = top, bottom = axisTop }
-	self.bucket, self.buckets = bucket, buckets
-	return axisTop + Timeline.AXIS_HEIGHT
+	if not self.over then
+		pace(self)
+		drawAxis(self, g, axisTop)
+	end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -1159,6 +1214,11 @@ local function placeAt(self, tex, t)
 	tex:SetPoint("TOPLEFT", self.hit, "TOPLEFT", Timeline.X(t, self.a, self.b, plot.width), 0)
 	tex:SetSize(Theme.Px(1, self), plot.bottom - plot.top)
 	tex:Show()
+end
+
+function placeMarks(self)
+	placeAt(self, self.cursor, self.cursorAt)
+	placeRange(self, self.selected, self.selection and self.selection[1], self.selection and self.selection[2])
 end
 
 local function showTip(self, x)
@@ -1289,28 +1349,44 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The widget
 ---------------------------------------------------------------------------------------------------------------------
--- Draws again when something that shows changed.
-function Chart:Redraw()
-	if not self.dirty or not self.model or not self.width then return end
-	self.dirty = false
-	self.tokens = Timeline.SeriesTokens(self.model, self.shown)
-	local bucket, height = Timeline.BUCKET_PX, nil
+-- The whole drawing, in a coroutine: at once for a short recording.
+local function draw(self)
+	local bucket = Timeline.BUCKET_PX
 	for _ = 1, 16 do
-		height = drawOnce(self, bucket)
+		drawOnce(self, bucket)
 		if not self.over then break end
 		bucket = bucket * 2            -- a cap would be passed: columns twice as wide, never data left out
 		Timeline.regions.widened = Timeline.regions.widened + 1
 	end
-	release(self.textures)
-	release(self.lines)
-	release(self.texts)
-	self:SetSize(self.width, height)
-	self.used = height
-	self.hit:ClearAllPoints()
-	self.hit:SetPoint("TOPLEFT", self, "TOPLEFT", self.plot.left, -self.plot.top)
-	self.hit:SetSize(self.plot.width, self.plot.bottom - self.plot.top)
-	placeAt(self, self.cursor, self.cursorAt)
-	placeRange(self, self.selected, self.selection and self.selection[1], self.selection and self.selection[2])
+	releaseAll(self)
+end
+
+-- The next frame of drawing `token`; a drawing asked after it takes its place.
+function Chart:Continue(token)
+	local job = self.job
+	if not job or token ~= self.drawing then return end
+	local ok, err = coroutine.resume(job, self)
+	if not ok then
+		self.job = nil
+		error(err, 0)
+	elseif coroutine.status(job) == "dead" then
+		self.job = nil
+	elseif not ns.Scheduler.Frame(function() self:Continue(token) end) then
+		return self:Continue(token)
+	end
+end
+
+-- Draws again when something that shows changed. A recording of more than SPREAD rows and events takes some frames
+-- (M8.6): its size, the cursor, the selection and the pointer's area are there at once, the chart comes in after.
+function Chart:Redraw()
+	if not self.dirty or not self.model or not self.width then return end
+	self.dirty = false
+	self.tokens = Timeline.SeriesTokens(self.model, self.shown)
+	self.large = (self.model.rows or 0) + (self.model.ne or 0) > Timeline.SPREAD
+	self.work = 0
+	self.drawing = self.drawing + 1
+	self.job = coroutine.create(draw)
+	self:Continue(self.drawing)
 end
 
 local function setShown(self, list)
@@ -1330,10 +1406,9 @@ function Chart:SetModel(model)
 	self.hover:Hide()
 	if Widgets.Tooltip.Owner() == self.hit then Widgets.Tooltip.Hide() end
 	if not model then
+		self.job, self.drawing = nil, self.drawing + 1    -- a drawing under way stops here
 		self.textures.used, self.lines.used, self.texts.used = 0, 0, 0
-		release(self.textures)
-		release(self.lines)
-		release(self.texts)
+		releaseAll(self)
 		self.note:Hide()
 		return
 	end
@@ -1357,10 +1432,20 @@ end
 
 function Chart:View() return self.a, self.b end
 
+local function sameList(a, b)
+	if #a ~= #b then return false end
+	for i = 1, #a do
+		if a[i] ~= b[i] then return false end
+	end
+	return true
+end
+
+-- The same series as drawn draw nothing again (the replay window sets them right after the model).
 function Chart:SetSeries(list)
 	if not self.model then return end
+	local before = self.shown
 	setShown(self, list)
-	self.dirty = true
+	if not sameList(before, self.shown) then self.dirty = true end
 	self:Redraw()
 end
 
@@ -1396,6 +1481,7 @@ function Timeline.Widget(parent, opts)
 	local f = CreateFrame("Frame", nil, parent)
 	for name, method in pairs(Chart) do f[name] = method end
 	f.opts, f.shown = opts, {}
+	f.drawing, f.work = 0, 0
 	f.useLines = type(f.CreateLine) == "function"
 	f.textures, f.lines, f.texts = { list = {}, used = 0 }, { list = {}, used = 0 }, { list = {}, used = 0 }
 	f.viewOut, f.groups = {}, {}

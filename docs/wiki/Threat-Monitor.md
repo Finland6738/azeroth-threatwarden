@@ -96,7 +96,8 @@ at all.
 A row changes tint at most once a second while its state stays the same, and a border has 2 points of margin, so the
 tint does not flicker; a change of state (Danger above all) changes it at once. The change fades in 120 ms when
 animations are on; it never flashes. The text stays readable on the strongest tint in every theme. The rows of the
-[[Dungeon Focus|Dungeon-Focus]] have no tint. The [demo](#demo-mode) shows it too.
+[[Dungeon Focus|Dungeon-Focus]] get the same tint for a mob in **Warning** (light) or **Danger** (strong), and none when
+it is Safe or Unknown. The [demo](#demo-mode) shows it too.
 
 **The game's raid frames (off by default).** With *Mark the game's raid frames* on, the addon draws a **mark** over the
 game's own party and raid frames (the *Compact Raid Frames*) of whoever is in **Warning** or **Danger**, or holds the mob

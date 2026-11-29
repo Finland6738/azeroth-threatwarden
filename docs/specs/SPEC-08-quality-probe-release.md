@@ -588,13 +588,19 @@ numeri in SPEC-01 §5.1.
 | — tempo | ≤ 30 cicli di riferimento | SPEC-01 §5.1 |
 | Lo stesso con il calore delle righe e la sovrapposizione accesi (M8.3) | gli stessi budget; il calore aggiunge al più **8 000** istruzioni per tick (circa il 5 %), la sovrapposizione al più **15 000** e **0** byte dopo il riscaldamento (tolleranza di misura 4 byte). Misurato in M8.3 a 5 Hz: 160 200 senza heatmap, +3 560 con il calore, +1 925 con la sovrapposizione di 40 riquadri, 0 byte in più | nuovo (M8.1) |
 | Tick di registrazione (40 unità) | 36 000 in media, 90 000 nel peggiore, 1 024 byte con i valori, 48 altrimenti | SPEC-01 §5.1 |
-| Tick dei mob con la lista | non oltre il tick del monitor con 40 unità; M8.6 cerca di riportare il margine ad almeno il **5 %** (oggi circa il 2 %) senza cambiare le costanti di Q26 | ADR 0019, M7.4 |
-| Lavoro in un solo frame fuori dai tick (clic, apertura di un report o di un replay) | ≤ **1 000 000** istruzioni per frame: oltre si spezza su più frame (ARC-07). Oggi la decodifica di una registrazione al limite (30 000 righe, circa 6 milioni) non regge: M8.6 la spezza | nuovo (M8.1) |
-| Memoria | nei test lunghi (raid da 40 per due ore, replay aperto e chiuso, export, Dungeon Focus) la memoria Lua dopo il riscaldamento non cresce (pool, registro dei colori, cache); M8.6 scrive la memoria dell'addon dopo il caricamento e con 25 sessioni | §3 |
-| SavedVariables | la stima di `Config.EstimateSize` resta sotto `maxKB` (2 MB) con lo storico pieno, profili compresi | Q8 |
+| Tick dei mob con la lista | almeno il **5 %** in meno di un tick del monitor con 40 unità in media (e non oltre il suo peggiore). Misurato in M8.6 con tutte le parti di M8 accese: **14 %** in meno con la lista e il calore, **21 %** con la sola barra (prima di M8.6 circa il 2–4 %); le costanti di Q26 non cambiano | ADR 0019, M7.4, M8.6 |
+| Lavoro in un solo frame fuori dai tick (clic, apertura di un report o di un replay, chiusura di uno scontro, cambio di un'impostazione, raffica di eventi) | ≤ **1 000 000** istruzioni per frame, coroutine comprese: oltre si spezza su più frame (ARC-07, [ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)). Misurato in M8.6: al più circa **860 000** (prima fino a circa 12 milioni); un tema ridipinto con i due grafici costruiti circa 600 000, *Reset settings* circa 860 000 | M8.1, M8.6 |
+| Memoria | nei test lunghi (raid da 40 per due ore, replay aperto e chiuso, export, Dungeon Focus) la memoria Lua dopo il riscaldamento non cresce (pool, registro dei colori, cache). Dopo il caricamento ≤ 4 300 KB (misurati 3 307), con 25 registrazioni ≤ 1 600 KB in più (1 216), dopo un `/reload` con quelle ≤ 5 900 KB (4 483), ogni finestra con un report e un replay ≤ 22 500 KB in più (17 233, quasi tutto frame del client finto) | §3, M8.6 |
+| SavedVariables | la stima di `Config.EstimateSize` dei **dati dell'account** resta sotto `maxKB` (2 MB) con 25 registrazioni di un raid da 100 s, profili compresi (1 750 KB di cui 2,2 oltre alle registrazioni; la tabella del personaggio 0,3 KB). Il limite `maxKB` vale sulle **registrazioni** (STO-02): con lo storico potato proprio al limite i dati dell'account lo superano di quanto pesa il resto, al più 32 KB (controllato) | Q8, M8.6 |
 
 - Un numero oltre il budget fa fallire il test; M8.6 non alza un budget senza scriverlo qui e in SPEC-01 §5.1 con il
   perché.
+- *M8.6* (2026-11-29): rimisurato tutto con gli interruttori di M8 accesi (`Tests/long/test_monitor_budget.lua`,
+  *everything of M8*: monitor, avvisi, Coach, registrazione, profili, calore, sovrapposizione, tavolozza e segni, circa
+  176 000–179 000 istruzioni e 234–327 byte per tick a 5 Hz, entro 220 000 e 1 200). Nessun budget alzato; il margine
+  del tick dei mob e il lavoro per frame sono budget nuovi e controllati (`test_multi_mob_long.lua`,
+  `test_frame_budget.lua`, `test_memory.lua`). Il contatore delle istruzioni dei test non contava il lavoro nelle
+  coroutine: ora lo conta.
 - **[da provare in gioco]** P10 e la checklist di rilascio (§10): FPS e `/atw debug` (tempo per tick misurato da
   `Scheduler`) in party e in un raid da 40, con e senza la sovrapposizione dei riquadri.
 
