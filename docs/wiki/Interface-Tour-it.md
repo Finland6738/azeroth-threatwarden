@@ -26,7 +26,7 @@ In combattimento una striscia sopra l'elenco mostra [[avvisi e consigli|Alerts-a
 
 ![La striscia di un DPS, tema Nebula](../specs/mockups/previews/coach-dps-nebula.webp)
 
-Dalla `v1.1.0` (non ancora nella versione attuale) la finestra può lasciare spazio al gioco da sola
+Dalla `v0.9.0` la finestra può lasciare spazio al gioco da sola
 ([[Zero-clutter|Threat-Monitor-it#zero-clutter]]): in combattimento le schede, l'intestazione dell'elenco e il piede si
 fanno da parte, e il **pulsante con l'occhio** nella barra del titolo riporta tutto. Le scelte sono nella
 [[card Vista in combattimento|Settings-it#vista-in-combattimento]] delle Impostazioni:

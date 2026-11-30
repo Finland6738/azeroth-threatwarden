@@ -7,6 +7,9 @@ della threat, di coaching e di analisi dei combattimenti per **World of Warcraft
 quale mob, ti avvisa prima che tu prenda l'aggro, registra i combattimenti e spiega cosa è successo, distinguendo sempre
 ciò che è **noto** da ciò che è **stimato**.
 
+> **Ultima versione: la [`v0.9.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0) aggiunge lo zero-clutter** alle funzioni della `v1.0.0-rc.1`: la finestra
+> mostra ciò che serve ora e ogni parte nascosta torna con un clic. Non è verificata in gioco.
+
 > **Stato: la [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) è una release candidate
 > (pre-release) della `v1.0.0`, con le stesse funzioni della `v0.8.0`. È controllata solo da test offline e non è
 > verificata in gioco**
@@ -71,12 +74,13 @@ in gioco ([tutte le anteprime: inglese e italiano, tre temi](docs/specs/mockups/
 | **Threat Timeline e Replay** | Come si è mossa la threat durante lo scontro, con play, pausa e salto; stime e buchi ben segnati | M5 |
 | **Threat Analytics** | Numeri descrittivi per scontro e tra scontri, ed esportazione da copiare; nessuna classifica accusatoria | M6 |
 | **Multi-target / Dungeon Focus** | I mob su cui il gruppo è più vicino a perdere l'aggro, se il client lo consente | M7 |
+| **Zero-clutter** | La finestra si apre con il combattimento se vuoi, vista minima in combattimento, le parti che il tuo ruolo o gruppo non usa si fanno da parte e tornano con un clic | M9 (`v0.9.0`) |
 | **Profili e Heatmap** | Preset per tank, DPS e healer; stati leggibili anche con il daltonismo | M8 |
 
-**Dopo la `v1.0.0`.** Sono previste altre cinque milestone, costruite già ora dietro interruttori spenti fino al loro
-rilascio ([Roadmap](ROADMAP.md)): **Zero-clutter** (M9, `v1.1.0`), **"Perché abbiamo perso l'aggro?"** (M10, `v1.2.0`),
-**Time-to-Pull per mob** (M11, `v1.3.0`), **segnali di ruolo** (M12, `v1.4.0`) e **pre-aggro**, solo se il gioco lo
-lascia leggere a un addon senza tirare a indovinare (M13, `v1.5.0`).
+**In arrivo.** Lo zero-clutter (M9) è uscito in anticipo, come `v0.9.0`. Dopo la `v1.0.0` sono previste altre quattro
+milestone, costruite ora dietro interruttori spenti fino al rilascio ([Roadmap](ROADMAP.md)): **"Perché abbiamo perso
+l'aggro?"** (M10, `v1.2.0`), **Time-to-Pull per mob** (M11, `v1.3.0`), **segnali di ruolo** (M12, `v1.4.0`) e
+**pre-aggro**, solo se il gioco permette a un addon di leggerlo senza indovinare (M13, `v1.5.0`).
 
 **Dati onesti.** Ogni numero è letto dal gioco, calcolato, stimato o previsto, e l'addon dice quale; quando il gioco
 non dà un valore, mostra *Unknown* invece di indovinare ([ADR 0003](docs/adr/0003-data-reliability-categories.md)).

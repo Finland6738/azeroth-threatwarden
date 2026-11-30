@@ -5,50 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Documentation
-
-- M9.5: the [in-game checklist for M9](docs/checklists/M9.md) (zero-clutter), to be run by the owner with the
-  `zeroclutter` switch turned on in the installed copy: update with the switch off, parts by group and role, joining and
-  leaving a group, the minimal view, opening and closing with combat, the taint log, the card's texts and the proposed
-  defaults (Q43–Q45). Not run yet.
-- Roadmap: the owner's five post-1.0 ideas are planned as milestones M9–M13 (zero-clutter, *Aggro lost* card,
-  Time-to-Pull per mob, role signals, pre-aggro with a feasibility check first), each with its steps, the model and
-  effort of each step session, and an issue. They are built behind switches that stay off on `main` and are released
-  in order as `v1.1.0`–`v1.5.0` after `v1.0.0` (ADR 0014 update, SPEC-09 Q39–Q42 and R16–R18, SPEC-00 D31).
-
 ### Built behind switches (not in the next release)
 
-- M9.1: specification of zero-clutter (SPEC-03 §7, for `v1.1.0` after `v1.0.0`, behind the `zeroclutter` switch): a
-  new *In combat only* choice for when the window shows itself, with a delay before it closes; a minimal combat view
-  without tabs, list header and footer (the footer stays while it warns); the pull bar out when alone, when no other
-  mob can be read, and for healers and damage dealers in a raid (back by itself for a danger to the player); the Coach
-  strip taking no room when alone until its first message. Nothing reliable is ever hidden (the state, UNKNOWN and its
-  reason, alerts), parts only come back during a fight, and an eye button in the title bar brings everything back with
-  one click and says why it was hidden. Account schema 9 only adds keys (SPEC-02 §3.13); proposed defaults in SPEC-09
-  Q43; decisions SPEC-00 D32–D34.
-- M9.2: the rules and the settings of zero-clutter. The `zeroclutter` switch (off). Account schema 9: *In combat only*
-  as a fourth value of when the window shows itself, the delay before it closes after a fight (0–60 s, 10 by default),
-  the minimal combat view and the *Smart* or *Always* choice for the pull bar and the Coach strip, the last two in the
-  role profiles; the upgrade adds only these keys and changes no saved value. `Data/Clutter.lua`, without frames,
-  decides from combat, the group, the assigned role and the reach which parts are shown, out or waiting and why, emits
-  `CLUTTER_CHANGED`, lets a part only come back during a fight, and brings the pull bar back for a danger to the player;
-  a *Clutter* section in `/atw debug`. With the switch off nothing is registered, every part is shown, the Monitor card
-  does not offer the new value and the window behaves as in `1.0.0`. The view comes in M9.3, the card in M9.4.
-- M9.3: the visible side of zero-clutter. *In combat only* opens the window at the start of a fight and, after the
-  delay chosen, closes the window the rule opened, also in a group; it stays closed at login. In the minimal combat view
-  the tabs, the list header and the footer are out; the footer comes back when it warns about the readings. The pull bar
-  is out and the Coach strip has no room where the rules say, `/atw focus` and the first message of a fight bring them
-  back, and an eye button in the title bar says what is hidden and why and brings everything back until the end of the
-  fight. An automatic height follows the parts shown, with the top edge kept still. While the footer is out the resize
-  grip is drawn only under the pointer. Previews `monitor-minimal` and `monitor-minimal-solo`. With the switch off the
-  window behaves as in `1.0.0`.
-- M9.4: the *Combat view* card of Settings, after *Window*: *Show the window* with *In combat only* (it replaces *When
-  the window shows* of the Monitor card), *Hide after combat*, *Minimal view in combat*, *Pull bar* and *Coach strip* on
-  *Smart* or *Always* (kept in the role profile; dimmed with the reason where the part does not exist), a line that says
-  what the *Smart* rules do now, and *Applies at the next fight* during a fight. `/atw view` shows every hidden part
-  until the end of the fight, or opens the card when nothing is hidden. Manual: *Combat view* in Settings, *Zero-clutter*
-  in Threat Monitor, the interface tour and the commands, in both languages; preview `settings-combat-view`.
-- M10.1: specification of the *Aggro lost* card (SPEC-05 §11, for `v1.2.0` after `v1.1.0`, behind the `aggrolost`
+- M10.1: specification of the *Aggro lost* card (SPEC-05 §11, for `v1.2.0` after `v1.0.0`, behind the `aggrolost`
   switch): after a fight, one card for each time a unit not treated as a tank took the enemy (the losses the report
   already counts, also the first holder of a pull, a pet and the holder after a `/reload`). It shows only what was
   recorded or calculated, each value with its category: who took the enemy, from whom and when; in the 5 s before, the
@@ -71,6 +30,39 @@ All notable changes to this project are documented here. The format follows
   rule (`Timeline.Segment`, `Timeline.Between`), both exposed with the monitor and the timeline unchanged. It is cut
   into the report's frames (a recording at the limits with 188 losses stays under 1 000 000 instructions a frame) and
   kept only in memory with the report. With the switch off nothing of it is computed. The card comes in M10.3.
+
+## [0.9.0] - 2026-11-30
+
+**Zero-clutter**: the window shows what helps now and puts the rest away. Everything else is as in `1.0.0-rc.1`; the
+final `1.0.0` still comes after the in-game checks.
+
+**It has not been verified in the game.** It has been checked by offline tests with a simulated client only; the
+[M9 checklist](docs/checklists/M9.md) and the earlier ones have not been run.
+
+### Added
+
+- *In combat only*, a new choice for when the window shows itself: it opens when a fight starts and closes after it (0 to
+  60 seconds, 10 by default), also in a group; a window you opened yourself stays.
+- A **minimal view in combat**, on by default: the tabs, the list header and the footer step aside during a fight; the
+  footer comes back when it warns about the readings.
+- **Smart** pull bar and Coach strip, on by default: the pull bar steps aside when you are alone, where no other mob can
+  be read, and for healers and damage dealers in a raid (it comes back when another mob is a danger to you); alone, the
+  Coach strip takes no room until its first message.
+- An **eye button** in the title bar, and `/atw view`, say what is hidden and why and bring everything back until the end
+  of the fight. Your state, unknown rows, your own row and alerts are never hidden, and during a fight parts only come
+  back.
+- The **Combat view** card in Settings; *Pull bar* and *Coach strip* are kept in your role profile.
+
+### Changed
+
+- With the new defaults the window looks different in combat after the update: turn *Minimal view in combat* off, or set
+  *Pull bar* and *Coach strip* to *Always*, to keep it as before. Your saved choices are not changed.
+- Account saved data is now schema 9 (new keys only): an older version shows it read-only until you restore a copy.
+
+### Documentation
+
+- Manual pages for zero-clutter in English and Italian, and the in-game checklist for M9.
+- Roadmap: milestones M9–M13 planned (ADR 0014, SPEC-09 Q39–Q42).
 
 ## [1.0.0-rc.1] - 2026-11-29
 

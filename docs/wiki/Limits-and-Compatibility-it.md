@@ -7,6 +7,9 @@
 > in gioco (da M1 a M8) è stata fatta, né il [controllo completo di rilascio](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
 > Le parti segnate *dalla `v0.8.0`* sono arrivate con quella versione e nemmeno loro sono verificate in gioco.
 
+Nemmeno lo zero-clutter, *dalla `v0.9.0`*, è verificato in gioco: si basa sul gruppo, sul ruolo assegnato e sui nemici
+che il gioco lascia leggere a un addon.
+
 ## Quale gioco
 
 - **Solo World of Warcraft: Forever**, interfaccia `16001`. Non si dichiara il supporto a nessun'altra versione del

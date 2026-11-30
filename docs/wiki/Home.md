@@ -7,6 +7,9 @@
 **Know your threat. Understand your mistakes. Prevent aggro loss.** Azeroth Threatwarden is a threat monitor, threat
 coach and combat analysis addon for World of Warcraft: Forever.
 
+> **Latest: [`v0.9.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0) adds zero-clutter** to the features of `v1.0.0-rc.1`: the window shows what helps now
+> and every hidden part comes back with one click. It has not been verified in the game.
+
 > **Status: [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) is a release
 > candidate (pre-release) of `v1.0.0`, with the same features as `v0.8.0`. It has not been verified in the game**
 > ([[what is not verified|Limits-and-Compatibility]]). The final `v1.0.0` comes after the in-game checks. Download it

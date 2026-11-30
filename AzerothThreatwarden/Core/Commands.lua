@@ -132,7 +132,7 @@ Commands.LIST = {
 	{ name = "replay", help = "HELP_REPLAY", feature = "replay", also = "timeline", version = "v0.5.0", run = replay },
 	{ name = "focus", help = "HELP_FOCUS", feature = "multitarget", also = "monitor", version = "v0.7.0", run = focus },
 	{ name = "profile", help = "HELP_PROFILE", feature = "profiles", version = "v0.8.0", run = profile },
-	{ name = "view", help = "HELP_VIEW", feature = "zeroclutter", also = "monitor", version = "v1.1.0",
+	{ name = "view", help = "HELP_VIEW", feature = "zeroclutter", also = "monitor", version = "v0.9.0",
 		run = combatView },
 }
 

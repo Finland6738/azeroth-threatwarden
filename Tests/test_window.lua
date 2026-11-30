@@ -34,8 +34,11 @@ local function point()
 	return { p, rel, x, y }
 end
 
+-- Written for the layout without zero-clutter (on from v0.9.0): these tests turn it off; its own groups turn it on.
+before_boot(function(M) M.features = { zeroclutter = false } end)
+
 describe("the window with the monitor switched off", function()
-	before_boot(function(M) M.features = { monitor = false } end)
+	before_boot(function(M) M.features = { zeroclutter = false, monitor = false } end)
 
 	it("says that the monitor arrives in v0.2.0", function()
 		eq(F().pages.monitor.text:GetText(), "Threat monitoring arrives in v0.2.0")
@@ -169,14 +172,14 @@ describe("tabs and the two layouts", function()
 	end)
 
 	it("refuses a tab that does not exist or whose part is off", function()
-		boot(function(M) M.features = { reports = false } end)
+		boot(function(M) M.features = { zeroclutter = false, reports = false } end)
 		falsy(W():SelectTab("reports"))
 		falsy(W():SelectTab("nothing"))
 		eq(W():Tab(), "monitor")
 	end)
 
 	it("shows the Reports tab only with its switch on", function()
-		boot(function(M) M.features = { reports = true } end)
+		boot(function(M) M.features = { zeroclutter = false, reports = true } end)
 		truthy(F().tabs.compact.buttons.reports:IsShown())
 		truthy(W():SelectTab("reports"))
 		eq(W():Layout(), "wide")
@@ -250,7 +253,7 @@ describe("moving and resizing", function()
 
 	-- The client runs OnSizeChanged whenever the size changes; the mock's SetSize does not, so the test runs it.
 	it("lays the open tab out again when the wide window changes size", function()
-		boot(function(M) M.features = { monitor = true, reports = true } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = true, reports = true } end)
 		local f = F()
 		local function resize(w, h)
 			f:SetSize(w, h)
@@ -398,7 +401,7 @@ end)
 
 describe("the module state (SPEC-03 §4.3)", function()
 	it("is Off while the monitor is switched off, with an icon, a word and the reason in the tooltip", function()
-		boot(function(M) M.features = { monitor = false } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = false } end)
 		eq(W().ModuleState(), "off")
 		for _, bar in pairs(F().titles) do
 			eq(bar.chip.label:GetText(), "Off")
@@ -410,7 +413,7 @@ describe("the module state (SPEC-03 §4.3)", function()
 	end)
 
 	it("follows the capabilities and the fight once the monitor is on", function()
-		boot(function(M) M.features = { monitor = true } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = true } end)
 		local Compat = AzerothThreatwarden.Compat
 		eq(W().ModuleState(), "idle")
 		Compat:SetCapability("threatValues", "available")
@@ -453,7 +456,7 @@ describe("an Italian client", function()
 	end)
 
 	it("writes the placeholder and Off in Italian with the monitor switched off", function()
-		boot(function(M) M.features = { monitor = false }; M.player.locale = "itIT" end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = false }; M.player.locale = "itIT" end)
 		eq(F().pages.monitor.text:GetText(), "Il monitor della threat arriva nella v0.2.0")
 		eq(F().titles.compact.chip.label:GetText(), "Spento")
 	end)
@@ -469,7 +472,7 @@ describe("the debug section", function()
 end)
 
 describe("when the window shows itself (SPEC-03 §5.1, Q13)", function()
-	before_boot(function(M) M.features = { monitor = true } end)
+	before_boot(function(M) M.features = { zeroclutter = false, monitor = true } end)
 
 	local function show(mode) truthy(Config():Set("account.settings.monitor.show", mode)) end
 	local function join()
@@ -478,7 +481,7 @@ describe("when the window shows itself (SPEC-03 §5.1, Q13)", function()
 	end
 	local function closed(setup)
 		boot(function(M)
-			M.features = { monitor = true }
+			M.features = { zeroclutter = false, monitor = true }
 			M.saved = { AzerothThreatwardenCharDB = { schema = 1, ui = { shown = false, lastTab = "settings" } } }
 			if setup then setup(M) end
 		end)
@@ -649,7 +652,7 @@ describe("when the window shows itself (SPEC-03 §5.1, Q13)", function()
 
 	it("follows the same rules on read-only data, writing nothing", function()
 		boot(function(M)
-			M.features = { monitor = true }
+			M.features = { zeroclutter = false, monitor = true }
 			M.saved = { AzerothThreatwardenCharDB = { schema = 99 } }
 		end)
 		fight()
@@ -672,7 +675,7 @@ describe("when the window shows itself (SPEC-03 §5.1, Q13)", function()
 
 	it("does nothing by itself while the monitor is switched off", function()
 		boot(function(M)
-			M.features = { monitor = false }
+			M.features = { zeroclutter = false, monitor = false }
 			M.saved = { AzerothThreatwardenCharDB = { schema = 1, ui = { shown = false } } }
 		end)
 		eq(W().ShowMode(), "manual")

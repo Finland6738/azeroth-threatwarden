@@ -3,7 +3,8 @@
 -- screen, gives way to the grip), the *Last fight* button of the footer, and the menu of the minimap button and the
 -- Addon Compartment (the addon's own frame: nothing that taints). Fight scripts: Tests/lib/fight.lua.
 
-before_boot(function(M) M.features = { monitor = true, multitarget = false } end)
+-- Written for the layout without zero-clutter (on from v0.9.0): these tests turn it off; its own groups turn it on.
+before_boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = false } end)
 
 local function W() return Mock.ns.Window end
 local function F() return W():Frame() end
@@ -399,7 +400,7 @@ describe("Auto height: the grip, reset and the setting", function()
 	end)
 
 	it("has no setting with the monitor switched off", function()
-		boot(function(M) M.features = { monitor = false } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = false } end)
 		W():OpenPage("settings")
 		isNil(F().pages.settings.view.settings.autoHeight)
 		eq(height(), 520)
@@ -409,7 +410,7 @@ describe("Auto height: the grip, reset and the setting", function()
 end)
 
 describe("Auto height: the Dungeon Focus", function()
-	before_boot(function(M) M.features = { monitor = true, multitarget = true, recording = false } end)
+	before_boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = true, recording = false } end)
 
 	it("follows the mobs of the open list", function()
 		local mobs = { { key = "boss", tokens = { "target" } } }
@@ -522,7 +523,7 @@ describe("the Last fight button (SPEC-03 §4.8)", function()
 	end)
 
 	it("is greyed with the reason while the reports are switched off", function()
-		boot(function(M) M.features = { monitor = true, reports = false } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = true, reports = false } end)
 		falsy(last().on)
 		contains(hover(last()), "This arrives in v0.4.0.")
 		last():Click()
@@ -566,7 +567,7 @@ describe("the Last fight button: the room of the footer", function()
 
 	it("follows the marks: words only keeps the words, icons only the icon", function()
 		set("char.ui.autoHeight", false)
-		boot(function(M) M.features = { monitor = true, multitarget = false, accessibility = true } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = false, accessibility = true } end)
 		set("char.ui.autoHeight", false)
 		partyPull():to(3)
 		V():Layout(220, 220)
@@ -658,7 +659,7 @@ describe("the menu of the minimap button (SPEC-03 §4.6)", function()
 	end)
 
 	it("greys the report or the replay of a part switched off, with the version it arrives in", function()
-		boot(function(M) M.features = { monitor = true, reports = false, timeline = false } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = true, reports = false, timeline = false } end)
 		local rows = openMenu()
 		contains(table.concat(rows[2].item.tip, "\n"), "This arrives in v0.4.0.")
 		contains(table.concat(rows[3].item.tip, "\n"), "This arrives in v0.5.0.")

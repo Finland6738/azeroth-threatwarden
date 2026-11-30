@@ -106,7 +106,8 @@ for _, code in ipairs({ "enUS", "itIT" }) do
 			contains(out, "/atw replay - ")
 			contains(out, "/atw focus - ")
 			contains(out, "/atw profile - ")
-			eq(#Mock.output, #NAMES + 8)
+			contains(out, "/atw view - ")
+			eq(#Mock.output, #NAMES + 9)
 		end)
 
 		it("say what an unknown word is", function()
@@ -508,7 +509,7 @@ describe("/atw view (SPEC-03 §7.7)", function()
 
 	it("says when it arrives with the switch off, and is not in help", function()
 		boot(function(M) M.features = { monitor = true, zeroclutter = false } end)
-		contains(run("/atw view"), "This arrives in v1.1.0.")
+		contains(run("/atw view"), "This arrives in v0.9.0.")
 		falsy(run("/atw help"):find("/atw view", 1, true))
 	end)
 

@@ -145,7 +145,7 @@ scomparso mostra *Bersaglio morto* o *Bersaglio perso*.
 
 ## Zero-clutter
 
-> **Dalla `v1.1.0`**: non è ancora nella versione attuale, e non è verificato in gioco.
+> **Nuovo nella `v0.9.0`**, non verificato in gioco.
 
 La finestra mostra ciò che serve ora e mette da parte il resto. Tutto si regola nella
 [card Vista in combattimento](Settings-it#vista-in-combattimento).

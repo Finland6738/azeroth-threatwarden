@@ -629,6 +629,9 @@ margine). M2.6 aggiunge `monitor-demo` e `settings-monitor` (Nebula e Warden, ne
 
 ## 7. Zero-clutter (M9)
 
+> **Aggiornamento del 2026-11-30**: lo zero-clutter è uscito in anticipo come `v0.9.0`, con l'interruttore acceso
+> ([Q47](SPEC-09-risks-open-questions.md)); dove sotto si legge `v1.1.0` o *spento fino a M9.R*, vale questo.
+
 Idea **E** del proprietario (2026-11-27), pianificata il 2026-11-29 ([issue 84](https://github.com/Finland6738/azeroth-threatwarden/issues/84),
 [Q39](SPEC-09-risks-open-questions.md), D31): *predefiniti intelligenti, così la finestra mostra solo ciò che serve
 ora*. Completato in **M9.1** (2026-11-29); decisioni D32–D34 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)),

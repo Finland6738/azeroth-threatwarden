@@ -13,6 +13,9 @@ it ends with the [go / no-go](#11-go--no-go-for-v100) of the final `v1.0.0`. The
 > (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames), not
 > the taint of the raid frame marks. `v1.0.0-rc.1` is out as a pre-release; `v1.0.0` is **not tagged**.
 
+> **2026-11-30:** zero-clutter came out as `v0.9.0` and is part of `v1.0.0`. Test `v0.9.0` or later, with its switches
+> as shipped, and run the [M9 checklist](M9.md) too.
+
 It takes several sessions. A good order: sections 1 and 2, then the probe (3) together with the checklists (4), noting
 sections 6 to 9 as you go, then 5, 10 and 11. Report problems with the
 [*In-game test report* form](https://github.com/Finland6738/azeroth-threatwarden/issues/new?template=ingame_test.yml)

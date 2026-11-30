@@ -9,13 +9,13 @@ local function A() return AzerothThreatwarden end
 -- SPEC-01 §3.4: the switches, and those on in this version (M2.R: the threat monitor; M3.R: alerts
 -- and Coach; M4.R: recording and report; M5.R: timeline and replay;
 -- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility). `zeroclutter` (M9.2) stays
--- off until v1.1.0, after v1.0.0: M9.R adds it to SHIPPED_ON. `aggrolost` (M10.2) stays off until v1.2.0, after
--- v1.1.0: M10.R adds it.
+-- on from v0.9.0 (owner's decision of 2026-11-30, ADR 0014). `aggrolost` (M10.2) stays off until
+-- v1.2.0, after v1.0.0: M10.R adds it.
 local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget", "profiles",
 	"recording", "replay", "reports", "timeline", "zeroclutter" }
 local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
-	timeline = true }
+	timeline = true, zeroclutter = true }
 
 local function switchNames()
 	local names = {}
@@ -102,24 +102,12 @@ describe("the shipped code", function()
 	end)
 end)
 
-describe("zero-clutter in the shipped code (M9.2, ZC-07)", function()
-	it("is off: Data/Clutter.lua registers nothing and every part is shown", function()
-		eq(A().Features.On("zeroclutter"), false)
-		local Z = Mock.ns.Clutter
-		falsy(Z.Enabled())
-		for _, part in ipairs(Z.PARTS) do eq(Z.State(part), "shown", part) end
-		falsy(Z.Minimal())
-		local pull = Fight.new{ mobs = { { key = "boss", tokens = { "target" } } } }
-		pull:at(0):start()
-		pull:at(3):stop()
-		pull:finish()
-		for _, part in ipairs(Z.PARTS) do eq(Z.State(part), "shown", part) end
-		eq(Z.counts.changes, 0)
-		for _, section in ipairs(A().debugSections) do falsy(section.title == "Clutter") end
-		eq(Mock.ns.Config:Get("account.settings.view.minimal"), true, "schema 9 is written with its defaults anyway")
-		eq(Mock.ns.Window.ShowMode(), "auto")
+describe("zero-clutter in the shipped code (v0.9.0)", function()
+	it("is on: Data/Clutter.lua listens and In combat only is a mode of its own", function()
+		eq(A().Features.On("zeroclutter"), true)
+		truthy(Mock.ns.Clutter.Enabled())
 		truthy(Mock.ns.Config:Set("account.settings.monitor.show", "combat"))
-		eq(Mock.ns.Window.ShowMode(), "auto", "In combat only counts as In group or combat")
+		eq(Mock.ns.Window.ShowMode(), "combat")
 	end)
 end)
 

@@ -16,6 +16,7 @@ is asked first, and only the owner adds secrets. Development steps create no tag
 |---|---|
 | `v0.1.0` … `v0.8.0` | after milestone M1 … M8 is complete ([the plan](roadmap/README.md)); M0 is the probe and has no release; `v0.4.0` is the MVP |
 | `v0.<N>.<F>` | the F-th fix release of milestone N (`v0.2.1`, `v0.2.2`) |
+| `v0.9.0` | zero-clutter (M9), released early by the owner's decision of 2026-11-30 |
 | `v1.0.0` | when every planned milestone is done, after the full release check |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.

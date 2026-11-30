@@ -235,9 +235,12 @@ local function measure(tick)
 end
 
 for _, config in ipairs(CONFIGS) do
+-- Written for the layout without zero-clutter (on from v0.9.0): these tests turn it off; its own groups turn it on.
+before_boot(function(M) M.features = { zeroclutter = false } end)
+
 describe("the budget of one tick in a raid of 40, " .. config.name, function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = config.alerts, coach = config.coach, recording = config.recording == true,
+		M.features = { zeroclutter = false, monitor = true, alerts = config.alerts, coach = config.coach, recording = config.recording == true,
 			reports = config.recording == true }
 	end)
 
@@ -282,7 +285,7 @@ end
 
 describe("the budget of one recording tick in a raid of 40", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true }
+		M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true, recording = true, reports = true }
 	end)
 
 	for _, outcome in ipairs(Fight.OUTCOMES) do
@@ -363,7 +366,7 @@ local heatMeasures = {}
 
 describe("the budget of one tick in a raid of 40 with the heatmap (M8.3)", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = false, coach = false, recording = false, reports = false,
+		M.features = { zeroclutter = false, monitor = true, alerts = false, coach = false, recording = false, reports = false,
 			heatmap = true, multitarget = false }
 		local units = {}
 		for i = 1, 40 do units[i] = "raid" .. i end
@@ -413,7 +416,7 @@ end)
 -- it can be while it follows them). Asking for the height is part of every tick.
 describe("the budget of one tick in a raid of 40, with Auto height", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = true, recording = false, multitarget = false }
+		M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true, recording = false, multitarget = false }
 	end)
 
 	for _, case in ipairs({ { id = "one", name = "on one mob" }, { id = "switching", name = "with new targets" } }) do
@@ -438,7 +441,7 @@ end)
 for _, marks in ipairs({ "text", "icons" }) do
 describe("the budget of one tick in a raid of 40 with everything of M8, marks " .. marks, function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
+		M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 			replay = true, analytics = true, export = true, multitarget = false, profiles = true, heatmap = true,
 			accessibility = true }
 		local units = {}

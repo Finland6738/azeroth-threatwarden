@@ -12,10 +12,11 @@
 -- Everything is a function of the time: no random number, no real clock. These are offline numbers on the mock client:
 -- the cost in the game is the probe's P10.
 
+-- Written for the layout without zero-clutter (on from v0.9.0): these tests turn it off; its own groups turn it on.
 before_boot(function(M)
 	-- with every part of M8 on: the heat of the rows (M8.3, and on the list's since M8.6), the profiles and the
 	-- accessibility, with *Words only* below (M8.4)
-	M.features = { monitor = true, alerts = true, coach = false, recording = false, multitarget = true,
+	M.features = { zeroclutter = false, monitor = true, alerts = true, coach = false, recording = false, multitarget = true,
 		profiles = true, heatmap = true, accessibility = true }
 end)
 

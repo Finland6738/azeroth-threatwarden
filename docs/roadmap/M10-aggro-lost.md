@@ -6,13 +6,13 @@ moment. The cause stays *not known*. The owner's idea **D** of 2026-11-27, plann
 ([issue 85](https://github.com/Finland6738/azeroth-threatwarden/issues/85), [SPEC-09 Q39](../specs/SPEC-09-risks-open-questions.md)).
 
 **Exit criterion:** every aggro loss of a recorded fight has its card with only recorded or calculated facts, the gaps
-named, and a link that lands the replay on the moment; released as `v1.2.0` after `v1.1.0`.
+named, and a link that lands the replay on the moment; released as `v1.2.0` after `v1.0.0`.
 
 *State (2026-11-30): specified (M10.1, SPEC-05 §11); the model is built behind the switch (M10.2). No card yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `aggrolost`, **off** on `main`; M10.R turns it on and tags `v1.2.0` only after
-> `v1.1.0` exists.
+> `v1.0.0` exists (M9 came out early as `v0.9.0`).
 >
 > **What the data allows.** The card reads only the recorded session (ADR 0016–0018): the events `A` (who took the mob
 > from whom), the rows of every unit with their codes and percentages, the gaps. The **cause** of a loss (a resisted or
@@ -30,10 +30,10 @@ named, and a link that lands the replay on the moment; released as `v1.2.0` afte
 | M10.3 The card in the report and the link to the replay | Sonnet | medium |
 | M10.4 Aggro losses in Analytics and the export | Sonnet | medium |
 | M10.5 In-game checklist M10 | Sonnet | low |
-| M10.R Release preparation `v1.2.0` (waits for `v1.1.0`) | Sonnet | medium |
+| M10.R Release preparation `v1.2.0` (waits for `v1.0.0`) | Sonnet | medium |
 
 **Switch.** `aggrolost` (new in M10.2) stays **off** until M10.R. Off, the report, the timeline, the replay, Analytics
-and the export are as in `v1.1.0`; nothing new is computed or written. No new saved key is planned (the card is
+and the export are as in `v0.9.0`; nothing new is computed or written. No new saved key is planned (the card is
 computed in memory like the report, D17); if M10.1 decides otherwise, the schema goes up in M10.2 with a migration.
 
 ### M10.1 — Specification of the *Aggro lost* card
@@ -106,7 +106,7 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
 - Done when:
   - [ ] Each loss of a recorded fight has its card with only the facts of SPEC-05 §11; the link lands the replay on
     the moment, also in combat, where playback stays off (Q18); the words pass the wording test (no cause, no blame, *may* for the trend);
-    the texts fit at the minimum size in both languages; with the switch off the report is as in `v1.1.0`.
+    the texts fit at the minimum size in both languages; with the switch off the report is as in `v0.9.0`.
 - Tests: additions to `test_reports.lua`, `test_replay_window.lua`,
   `test_timeline_widget.lua`, `test_coach_wording.lua` (the card's keys), `test_ui_texts.lua`.
 - Real client: the card and the link with a real recording; the replay opening at the right place.
@@ -122,7 +122,7 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
   comparison (no ranking of people, D19); the wiki *Threat Analytics* page (both languages).
 - Done when:
   - [ ] The export carries every entry with its category and nothing else; the anonymous names cover the card; the
-    comparison never ranks people; with the switch off the export is byte for byte as in `v1.1.0`.
+    comparison never ranks people; with the switch off the export is byte for byte as in `v0.9.0`.
 - Tests: additions to `test_export.lua`, `test_compare.lua`, `test_metrics.lua`.
 - Real client: the copy box with a long export of losses (R12).
 
@@ -139,7 +139,7 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
 
 ### M10.R — Release preparation `v1.2.0`
 - Branch: `chore/release-v1.2.0`
-- Depends on: M10.5 **and the tag `v1.1.0`** (until it exists the coordinator skips this step)
+- Depends on: M10.5 **and the tag `v1.0.0`** (until it exists the coordinator skips this step; M9 came out early as `v0.9.0`)
 - Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-29); `docs/RELEASING.md`
 - Scope: the `aggrolost` switch on, `SHIPPED_ON`; the M10 entries of the changelog promoted to `1.2.0`; READMEs, wiki
   and CurseForge draft status; the dry run (with `--long`), then the tag `v1.2.0` (standing approval) and its GitHub

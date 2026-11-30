@@ -148,7 +148,7 @@ Salvata per personaggio, tranne il pulsante della minimappa (tutto l'account).
 
 ## Vista in combattimento
 
-> **Dalla `v1.1.0`**: non è ancora nella versione attuale, e non è verificata in gioco.
+> **Nuovo nella `v0.9.0`**, non verificato in gioco.
 
 La card *Vista in combattimento*, subito dopo *Finestra*, regola lo
 [zero-clutter](Threat-Monitor-it#zero-clutter) della finestra: quando si mostra da sola e quali parti si fanno da
@@ -190,7 +190,7 @@ Salvato per tutto l'account. Ogni modifica si applica subito, anche a una
 | Soglia di pericolo | da questa quota, **Pericolo** | dal 60 % al 100 % | 91 % |
 | Letture al secondo | ogni quanto si legge la threat in combattimento: una frequenza più alta reagisce prima e costa di più | da 2 a 10 Hz | 5 Hz |
 | Unità per lettura | quante unità si leggono ogni volta; in un gruppo più grande le altre si leggono a turno (tu, il famiglio, i tank e chi tiene il nemico ogni volta) | da 5 a 40 | 40 |
-| Quando si mostra la finestra | vedi sotto; dalla `v1.1.0` passa nella [card Vista in combattimento](#vista-in-combattimento) | In gruppo o in lotta, Sempre, A mano | In gruppo o in lotta |
+| Quando si mostra la finestra | vedi sotto; dalla `v0.9.0` passa nella [card Vista in combattimento](#vista-in-combattimento) | In gruppo o in lotta, Sempre, A mano | In gruppo o in lotta |
 | Ordine dell'elenco | *Percentuale*, *Threat assoluta*, *Rischio*, *Variazione recente* (anche il pulsante **Ordine** dell'elenco) | | Percentuale |
 | Tienimi in cima | la tua riga viene per prima (anche **Io in cima** nell'elenco) | sì / no | no |
 | Segui il bersaglio di un alleato | con un alleato selezionato (il tank), il monitor mostra il nemico che ha come bersaglio | sì / no | sì |

@@ -47,3 +47,15 @@ done, after the full release check": M9–M13 are not needed for it. Points 1 an
 5. While an `M<N>.R` waits, the coordinating session skips it and starts the next milestone's first step; the release
    steps then run in order once `v1.0.0` exists. How `v1.0.0` itself is cut while `main` carries these switched-off
    parts, and what its changelog says about them, is [SPEC-09 Q40](../specs/SPEC-09-risks-open-questions.md).
+
+## Update 2026-11-30: M9 released early as v0.9.0
+
+By the owner's decision of 2026-11-30 ([SPEC-09 Q47](../specs/SPEC-09-risks-open-questions.md)) zero-clutter (M9) is
+released as `v0.9.0`, before `v1.0.0`, with the `zeroclutter` switch **on**. This replaces, for M9 only, point 2 of the
+update above:
+
+- there is no `v1.1.0` for M9, and `v1.0.0` includes zero-clutter, so its release check also needs the
+  [M9 checklist](../checklists/M9.md);
+- `v0.9.0` is lower than `v1.0.0-rc.1` in version order although it holds newer code; the owner accepted this;
+- M10–M13 keep their numbers (`v1.2.0`–`v1.5.0`) and still wait for the tag `v1.0.0`; M10.R no longer waits for a tag
+  `v1.1.0`.

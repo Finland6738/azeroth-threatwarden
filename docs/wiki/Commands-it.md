@@ -27,7 +27,7 @@ compaiono solo nella tua finestra di chat, nella lingua dell'addon; nulla viene 
 | `/atw profile` | dalla `v0.8.0`: dice quale [profilo per ruolo](Settings-it#profili-per-ruolo) è in uso e da dove viene |
 | `/atw profile tank` | sceglie un profilo a mano: `tank`, `healer` o `dps`; in combattimento vale dopo lo scontro |
 | `/atw profile auto` | il profilo torna a seguire il ruolo che ti dà il gruppo |
-| `/atw view` | dalla `v1.1.0`: mostra ogni parte che lo [zero-clutter](Threat-Monitor-it#zero-clutter) ha nascosto, fino alla fine dello scontro; se non c'è nulla di nascosto apre la [card Vista in combattimento](Settings-it#vista-in-combattimento) |
+| `/atw view` | dalla `v0.9.0`: mostra ogni parte che lo [zero-clutter](Threat-Monitor-it#zero-clutter) ha nascosto, fino alla fine dello scontro; se non c'è nulla di nascosto apre la [card Vista in combattimento](Settings-it#vista-in-combattimento) |
 
 Prima della loro versione, `/atw reports`, `/atw replay`, `/atw focus`, `/atw profile` e `/atw view` rispondono con la
 versione che li porterà.
@@ -40,7 +40,7 @@ categoria degli addon), senza tasto predefinito: fa quello che fa `/atw mute`. I
 ## La finestra
 
 - Si apre al primo accesso; poi resta aperta o chiusa come l'hai lasciata, per ogni personaggio. Può
-  anche aprirsi e chiudersi da sola ([quando si mostra la finestra](Settings-it#monitor); dalla `v1.1.0` nella [card Vista in combattimento](Settings-it#vista-in-combattimento)).
+  anche aprirsi e chiudersi da sola ([quando si mostra la finestra](Settings-it#monitor); dalla `v0.9.0` nella [card Vista in combattimento](Settings-it#vista-in-combattimento)).
 - Si **sposta** trascinando la barra del titolo e si **ridimensiona** dall'angolo tratteggiato in basso a destra. Il
   lucchetto nella barra del titolo blocca entrambe le cose.
 - La scheda **Monitor** è piccola, per stare sopra il gioco, e di predefinito è

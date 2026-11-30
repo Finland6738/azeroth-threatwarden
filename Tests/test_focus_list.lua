@@ -4,7 +4,8 @@
 -- icon of the header, the tooltips with categories, age and source, both languages, nothing with the switch or the
 -- setting off. Fight scripts: Tests/lib/fight.lua.
 
-before_boot(function(M) M.features = { monitor = true, multitarget = true, recording = false } end)
+-- Written for the layout without zero-clutter (on from v0.9.0): these tests turn it off; its own groups turn it on.
+before_boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = true, recording = false } end)
 
 local function FL() return Mock.ns.FocusList end
 local function V() return Mock.ns.ThreatList.view end
@@ -443,7 +444,7 @@ end)
 
 describe("the switch and the setting", function()
 	it("show nothing with the switch off", function()
-		boot(function(M) M.features = { monitor = true, multitarget = false, recording = false } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = false, recording = false } end)
 		standard()
 		truthy(V():IsVisible())
 		falsy(F().bar:IsShown())
@@ -465,7 +466,7 @@ describe("the switch and the setting", function()
 end)
 
 describe("the heat of the list's rows (M8.6, SPEC-07 §3.2)", function()
-	before_boot(function(M) M.features = { monitor = true, multitarget = true, recording = false, heatmap = true } end)
+	before_boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = true, recording = false, heatmap = true } end)
 
 	local function alphaOf(w) return w.heat and w.heat:GetAlpha() or 0 end
 
@@ -497,7 +498,7 @@ describe("the heat of the list's rows (M8.6, SPEC-07 §3.2)", function()
 	end)
 
 	it("makes no texture with the switch off", function()
-		T.boot(function(M) M.features = { monitor = true, multitarget = true, recording = false, heatmap = false } end)
+		T.boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = true, recording = false, heatmap = false } end)
 		standard()
 		open()
 		for _, w in ipairs(shownRows()) do isNil(w.heat) end
@@ -521,7 +522,7 @@ end)
 describe("in Italian", function()
 	before_boot(function(M)
 		M.player.locale = "itIT"
-		M.features = { monitor = true, multitarget = true, recording = false }
+		M.features = { zeroclutter = false, monitor = true, multitarget = true, recording = false }
 	end)
 
 	it("writes the bar, the list and the tooltips in Italian", function()
@@ -575,7 +576,7 @@ describe("the demo", function()
 	end)
 
 	it("leaves the tracker alone with the switch off", function()
-		boot(function(M) M.features = { monitor = true, multitarget = false } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = false } end)
 		local real = Mock.ns.MobTracker
 		demo()
 		eq(Mock.ns.MobTracker, real)

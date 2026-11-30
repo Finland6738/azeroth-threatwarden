@@ -13,7 +13,7 @@ end
 
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
 	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings",
-	"Target", "Threat scanner", "Profiles", "Mobs", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
+	"Target", "Threat scanner", "Profiles", "Clutter", "Mobs", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
 	"Last errors" }
 
 describe("the report (SPEC-01 §9)", function()
@@ -34,8 +34,8 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "missing language keys: 0")
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
-			.. "recording, replay, reports, timeline")
-		contains(text, "off: aggrolost, zeroclutter")
+			.. "recording, replay, reports, timeline, zeroclutter")
+		contains(text, "off: aggrolost")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -58,7 +58,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "problems corrected at load: none")
 		contains(text, "addon memory: 2048.2 KB")
 		contains(text, "framerate: 60 fps")
-		contains(text, "COMBAT_ENDED: 14 listener(s)")
+		contains(text, "COMBAT_ENDED: 15 listener(s)")
 		contains(text, "no tick running")
 		contains(text, "no addon errors recorded this session")
 	end)

@@ -7,6 +7,9 @@
 > (M1 to M8) has been run, nor the [full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
 > Parts marked *from `v0.8.0`* arrived with that version and are not verified in the game either.
 
+Zero-clutter, *from `v0.9.0`*, is not verified in the game either: it relies on the group, the assigned role and the
+enemies the game lets an addon read.
+
 ## Which game
 
 - **World of Warcraft: Forever only**, interface `16001`. No support is claimed for any other version of the game.

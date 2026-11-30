@@ -6,7 +6,8 @@
 -- memory stays flat. The simulated raid is Tests/lib/raid.lua; its numbers are assumptions until the M0 probe. What one
 -- tick may cost is the other file, test_monitor_budget.lua.
 
-before_boot(function(M) M.features = { monitor = true, recording = false } end)
+-- Written for the layout without zero-clutter (on from v0.9.0): these tests turn it off; its own groups turn it on.
+before_boot(function(M) M.features = { zeroclutter = false, monitor = true, recording = false } end)
 
 local MINUTE = 60
 local LEVEL = { SAFE = 1, WARNING = 2, DANGER = 3 }

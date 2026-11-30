@@ -5,6 +5,8 @@
 > **`v1.0.0-rc.1` is a release candidate (pre-release) of `v1.0.0`, with the features of `v0.8.0`.** It has not been
 > verified in the real client ([[what is not verified|Limits-and-Compatibility]]).
 
+The latest release is [`v0.9.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0): the same features plus zero-clutter, not verified in game either.
+
 ## From a release
 
 1. Download the zip of the latest release (`AzerothThreatwarden-….zip`, not the *Source code* archives) from

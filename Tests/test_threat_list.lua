@@ -5,7 +5,8 @@
 -- window ("+N more", the player's row always visible), bounded redraws and texts written only on a change, and the
 -- texts in both languages.
 
-before_boot(function(M) M.features = { monitor = true, multitarget = false, profiles = false } end)
+-- Written for the layout without zero-clutter (on from v0.9.0): these tests turn it off; its own groups turn it on.
+before_boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = false, profiles = false } end)
 
 local function TL() return Mock.ns.ThreatList end
 local function V() return TL().view end
@@ -72,7 +73,7 @@ describe("the monitor tab", function()
 		local page = Mock.ns.Window.frame.pages.monitor
 		falsy(page.text:IsShown())
 		falsy(page.logo:IsShown())
-		boot(function(M) M.features = { monitor = false, profiles = false } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = false, profiles = false } end)
 		isNil(TL().view)
 		local old = Mock.ns.Window.frame.pages.monitor
 		truthy(old.text:IsShown())
@@ -555,7 +556,7 @@ describe("bounded redraws", function()
 
 	it("raises no error through a whole fight in the three outcomes", function()
 		for _, outcome in ipairs(Fight.OUTCOMES) do
-			boot(function(M) M.features = { monitor = true, multitarget = false, profiles = false } end)
+			boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = false, profiles = false } end)
 			local pull = partyPull(84, 97, outcome)
 			pull:to(3)
 			Mock.combat.Leave()
@@ -566,7 +567,7 @@ describe("bounded redraws", function()
 end)
 
 describe("the texts in Italian", function()
-	before_boot(function(M) M.features = { monitor = true, multitarget = false,
+	before_boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = false,
 		profiles = false } M.player.locale = "itIT" end)
 
 	it("writes the view and the tooltips in Italian", function()
@@ -582,7 +583,7 @@ end)
 describe("nothing on screen without a locale key, with the monitor", function()
 	local MARK, END = "\194\171", "\194\187"
 	before_boot(function(M)
-		M.features = { monitor = true, multitarget = false, profiles = false }
+		M.features = { zeroclutter = false, monitor = true, multitarget = false, profiles = false }
 		M.OnFilesLoaded(function()
 			local strings = AzerothThreatwarden.Locale.Strings("enUS")
 			for key, value in pairs(strings) do
@@ -642,7 +643,7 @@ local function menuRows()
 end
 
 describe("the row menu with the alerts switched off", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = false, multitarget = false, profiles = false } end)
+	before_boot(function(M) M.features = { zeroclutter = false, monitor = true, alerts = false, multitarget = false, profiles = false } end)
 
 	it("does not open, and the tooltip says nothing about alerts", function()
 		partyPull():to(0.5)
@@ -653,7 +654,7 @@ describe("the row menu with the alerts switched off", function()
 end)
 
 describe("the row menu", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = true, recording = false,
+	before_boot(function(M) M.features = { zeroclutter = false, monitor = true, alerts = true, recording = false,
 		multitarget = false, profiles = false } end)
 
 	it("opens on a right click with the unit's name and the one choice", function()
@@ -742,7 +743,7 @@ describe("the Dungeon Focus in the monitor (M7.3)", function()
 	end)
 
 	it("puts the pull bar between the header and the list header", function()
-		boot(function(M) M.features = { monitor = true, multitarget = true, profiles = false } end)
+		boot(function(M) M.features = { zeroclutter = false, monitor = true, multitarget = true, profiles = false } end)
 		partyPull():to(3)
 		truthy(V().focus.bar:IsShown())
 		local _, relative = V().focus.bar:GetPoint(1)

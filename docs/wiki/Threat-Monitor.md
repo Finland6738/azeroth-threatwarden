@@ -140,7 +140,7 @@ stay, marked as stale, under *Combat ended*. A dead or vanished enemy shows *Tar
 
 ## Zero-clutter
 
-> **From `v1.1.0`**: not in the current release yet, and not verified in game.
+> **New in `v0.9.0`**, not verified in game.
 
 The window shows what helps now and puts the rest away. Everything is set on the
 [Combat view card](Settings#combat-view).

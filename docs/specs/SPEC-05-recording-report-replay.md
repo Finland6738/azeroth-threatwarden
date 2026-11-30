@@ -1132,7 +1132,8 @@ Idea **D** del proprietario (2026-11-27), pianificata il 2026-11-29 ([issue 85](
 [Q39](SPEC-09-risks-open-questions.md), D31): *perché abbiamo perso l'aggro?* Completato in **M10.1** (2026-11-30);
 decisioni D35–D38 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)), finestra e limiti della card
 proposti in [Q46](SPEC-09-risks-open-questions.md). Si costruisce dietro l'interruttore `aggrolost`, spento su `main`
-fino a M10.R, e si rilascia come `v1.2.0` dopo la `v1.1.0`
+fino a M10.R, e si rilascia come `v1.2.0` dopo la `v1.0.0` (dal 2026-11-30, [Q47](SPEC-09-risks-open-questions.md): dove qui
+sotto si legge `v1.1.0`, vale la `v0.9.0`)
 ([ADR 0014, aggiornamento del 2026-11-29](../adr/0014-one-version-per-milestone-and-feature-switches.md#update-2026-11-29-milestones-after-v100)).
 Moduli: `Data/AggroLoss.lua` (il modello, nessun frame) e le viste che già esistono; piano per step in §11.13–§11.14.
 

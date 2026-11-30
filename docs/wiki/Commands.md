@@ -27,7 +27,7 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw profile` | from `v0.8.0`: says which [role profile](Settings#role-profiles) is in use and where it comes from |
 | `/atw profile tank` | chooses a profile by hand: `tank`, `healer` or `dps`; in combat it applies after the fight |
 | `/atw profile auto` | the profile follows the role your group gives you again |
-| `/atw view` | from `v1.1.0`: shows every part [zero-clutter](Threat-Monitor#zero-clutter) has hidden, until the end of the fight; with nothing hidden, opens the [Combat view card](Settings#combat-view) |
+| `/atw view` | from `v0.9.0`: shows every part [zero-clutter](Threat-Monitor#zero-clutter) has hidden, until the end of the fight; with nothing hidden, opens the [Combat view card](Settings#combat-view) |
 
 Until its version, `/atw reports`, `/atw replay`, `/atw focus`, `/atw profile` and `/atw view` answer with the
 version that will bring them.
@@ -40,7 +40,7 @@ with no key set: it does the same as `/atw mute`. Its name is in the language of
 ## The window
 
 - It opens the first time you log in; afterwards it stays open or closed as you left it, for each character. It
-  can also open and close by itself ([when the window shows](Settings#monitor); from `v1.1.0` on the [Combat view card](Settings#combat-view)).
+  can also open and close by itself ([when the window shows](Settings#monitor); from `v0.9.0` on the [Combat view card](Settings#combat-view)).
 - **Move** it by dragging its title bar, **resize** it from the dashed corner at the bottom right. The lock button in
   the title bar stops both.
 - The **Monitor** tab is small, to sit over the game, and by default [as high as its rows](Threat-Monitor#the-height-of-the-window)

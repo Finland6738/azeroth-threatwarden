@@ -9,6 +9,9 @@ Coach strip. The owner's idea **E** of 2026-11-27, planned on 2026-11-29
 nothing the role or group does not need takes room, and every hidden part comes back with one click; released as
 `v1.1.0` after `v1.0.0`.
 
+*Released early as `v0.9.0` with the switch on ([SPEC-09 Q47](../specs/SPEC-09-risks-open-questions.md)); the
+notes below about `v1.1.0` and the switch off are the plan it replaced.*
+
 *State (2026-11-30): specified (M9.1, SPEC-03 §7); the rules, the settings and account schema 9 (M9.2) and the show
 rule, the minimal combat view and the `eye` button (M9.3) and the *Combat view* card, `/atw view` and the manual
 (M9.4) are built behind the switch; the [in-game checklist](../checklists/M9.md) is written (M9.5), not run.*
@@ -28,7 +31,7 @@ rule, the minimal combat view and the `eye` button (M9.3) and the *Combat view* 
 | M9.3 Minimal combat view and the hidden parts | Sonnet | medium |
 | M9.4 *Combat view* card, role presets, command and manual | Sonnet | medium |
 | M9.5 In-game checklist M9 | Sonnet | low |
-| M9.R Release preparation `v1.1.0` (waits for `v1.0.0`) | Sonnet | medium |
+| M9.R Release preparation `v0.9.0` | Sonnet | medium |
 
 **Switch.** `zeroclutter` (new in M9.2) stays **off** until M9.R. Off, the window opens, closes and lays out as in
 `v1.0.0`, no new game event is registered and nothing is written but the schema; tests that need it off set it to
@@ -142,14 +145,15 @@ rule, the minimal combat view and the `eye` button (M9.3) and the *Combat view* 
     table linking each line to its section; checklists index. Not run in the game.
 - Real client: the checklist is for the owner to run.
 
-### M9.R — Release preparation `v1.1.0`
-- Branch: `chore/release-v1.1.0`
-- Depends on: M9.5 **and the tag `v1.0.0`** (until it exists the coordinator skips this step)
-- Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-29); `docs/RELEASING.md`
+### M9.R — Release preparation `v0.9.0`
+- Branch: `chore/release-v0.9.0`
+- Depends on: M9.5 (the owner's decision of 2026-11-30 replaced the wait for `v1.0.0` and the number `v1.1.0`,
+  [SPEC-09 Q47](../specs/SPEC-09-risks-open-questions.md))
+- Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-30); `docs/RELEASING.md`
 - Scope: the `zeroclutter` switch on, `SHIPPED_ON` in `test_features.lua`; the M9 entries of the changelog promoted to
-  `1.1.0`; READMEs, wiki and CurseForge draft status; the Release workflow dry run (with `--long`), then the tag
-  `v1.1.0` (standing approval, owner's decision of 2026-11-29) and its GitHub Release; CurseForge only if the owner has
-  set it up (Q6).
+  `0.9.0`; READMEs, wiki and CurseForge draft status; the Release workflow dry run (with `--long`), then the tag
+  `v0.9.0` and its GitHub Release; CurseForge only if the owner has set it up (Q6).
 - Done when:
-  - [ ] The switch is on; changelog promoted, status updated; the checks are green (quick and long); the dry run is
-    green, and the tag `v1.1.0` and its GitHub Release exist.
+  - [x] The switch is on; changelog promoted, status updated; the checks are green (quick and long).
+  - *Done (2026-11-30)*: release preparation; the dry run and the tag `v0.9.0` follow the merge. Not verified in the
+    game.

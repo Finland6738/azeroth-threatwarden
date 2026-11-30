@@ -7,6 +7,9 @@ threat coaching and combat analysis addon for **World of Warcraft: Forever**. It
 which mob, warns you before you pull aggro, records your fights and explains what happened, always telling what is
 **known** from what is **estimated**.
 
+> **Latest: [`v0.9.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0) adds zero-clutter** to the features of `v1.0.0-rc.1`: the window shows what helps now
+> and every hidden part comes back with one click. It has not been verified in the game.
+
 > **Status: [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) is a release candidate (pre-release)
 > of `v1.0.0`, with the same features as `v0.8.0`. It is checked by offline tests only and has not been verified in the
 > game** ([what is not verified](docs/wiki/Limits-and-Compatibility.md#not-verified-in-v100-rc1)). The final `v1.0.0`
@@ -68,12 +71,13 @@ yet ([all previews: English and Italian, three themes](docs/specs/mockups/previe
 | **Threat Timeline and Replay** | How threat moved during a fight, with play, pause and seek; estimates and gaps clearly marked | M5 |
 | **Threat Analytics** | Descriptive numbers per fight and across fights, and an export to copy; no blame rankings | M6 |
 | **Multi-target / Dungeon Focus** | The mobs where your group is closest to losing aggro, if the client allows it | M7 |
+| **Zero-clutter** | The window opens with combat if you want, a minimal combat view, parts your role or group does not need step aside, one click brings them back | M9 (`v0.9.0`) |
 | **Profiles and Heatmap** | Presets for tanks, damage dealers and healers; colour-blind friendly states | M8 |
 
-**After `v1.0.0`.** Five more milestones are planned, built now behind switches that stay off until their release
-([Roadmap](ROADMAP.md)): **Zero-clutter** (M9, `v1.1.0`), **"Why did we lose aggro?"** (M10, `v1.2.0`),
-**Time-to-Pull per mob** (M11, `v1.3.0`), **role signals** (M12, `v1.4.0`) and **pre-aggro**, only if the game lets an
-addon read it without guessing (M13, `v1.5.0`).
+**Next.** Zero-clutter (M9) came out early, as `v0.9.0`. Four more milestones are planned for after `v1.0.0`, built
+now behind switches that stay off until their release ([Roadmap](ROADMAP.md)): **"Why did we lose aggro?"** (M10,
+`v1.2.0`), **Time-to-Pull per mob** (M11, `v1.3.0`), **role signals** (M12, `v1.4.0`) and **pre-aggro**, only if the
+game lets an addon read it without guessing (M13, `v1.5.0`).
 
 **Honest data.** Every number is either read from the game, calculated from it, estimated or predicted, and the
 addon shows which; when the game does not give a value, it says *Unknown* instead of guessing

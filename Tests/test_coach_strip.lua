@@ -4,7 +4,8 @@
 -- window, the border once per alert with and without animations, the pill's icon without the window message, the texts
 -- in both languages. Fight scripts over the mock client (Tests/lib/fight.lua).
 
-before_boot(function(M) M.features = { monitor = true, alerts = true, coach = true } end)
+-- Written for the layout without zero-clutter (on from v0.9.0): these tests turn it off; its own groups turn it on.
+before_boot(function(M) M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true } end)
 
 local function CS() return Mock.ns.CoachStrip end
 local function V() return Mock.ns.ThreatList.view end
@@ -85,7 +86,7 @@ describe("where the strip is", function()
 end)
 
 describe("with both switches off (ADR 0014)", function()
-	before_boot(function(M) M.features = { monitor = true, alerts = false, coach = false } end)
+	before_boot(function(M) M.features = { zeroclutter = false, monitor = true, alerts = false, coach = false } end)
 
 	it("has no strip, whatever happens", function()
 		falsy(S():IsShown())
@@ -448,7 +449,7 @@ end)
 
 describe("the strip in Italian", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = true }
+		M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true }
 		M.player.locale = "itIT"
 	end)
 
@@ -469,7 +470,7 @@ end)
 
 describe("the end-of-fight notice (SPEC-05 §3.5)", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true }
+		M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true, recording = true, reports = true }
 	end)
 
 	local function turnOn() set("account.settings.recording.notice", true) end

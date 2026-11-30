@@ -28,6 +28,9 @@ GitHub only): the owner creates the project and the secret
 - [ ] Add screenshots only from the real game, with names hidden. The design previews of the repository are not
   screenshots: do not upload them as such.
 
+> **2026-11-30:** the latest release is `v0.9.0` (zero-clutter added); the description below is updated to it, and the
+> notes about `1.0.0-rc.1` above apply to it too.
+
 ## Project name
 
 Azeroth Threatwarden — Threat Meter, Coach & Combat Replay
@@ -53,7 +56,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 1.0.0-rc.1
+### What is in version 0.9.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|
@@ -69,6 +72,7 @@ that says what it knows and what it does not.
 | **Heatmap** | A light tint on monitor rows by state. Optional marks over the game's party and raid frames, **off by default**, drawn on top without changing them | Whether those frames can be read and whether the game objects to it. **Not tried in the game**: turn the marks off if the game reports a blocked action |
 | **Accessibility** | Two colour-blind friendly palettes (checked by computer simulation only); marks as icons and words, words only or icons only; a state is always an icon and a word | How they look in the real client |
 | **Comfortable window** | The monitor window grows with its rows; a notice at the end of a recorded fight; a menu on the minimap button (right click) and a *Last fight* button open the report and replay without commands | How it behaves with the real fonts, scales and raid sizes |
+| **Zero-clutter** | New in 0.9.0: the window can open with combat only; a minimal combat view; the pull bar and the Coach strip step aside where your group or role does not need them; an eye button or `/atw view` brings everything back | Whether the group, the role and other mobs can be read |
 | **Languages** | English and Italian; a [translator guide](https://github.com/Finland6738/azeroth-threatwarden/wiki/Translating): a new, even partial, language is one file | Alphabets other than Latin have not been tried |
 
 ### Limits
@@ -126,7 +130,7 @@ hold those names: it leaves the game only if you copy it.
 ### Commands
 
 `/atw` shows or hides the window, `/atw reports` the reports, `/atw replay` the replay, `/atw focus` the Dungeon Focus,
-`/atw profile` the role profile, `/atw settings` the settings, `/atw mute` mutes alerts, `/atw demo` plays an invented
+`/atw profile` the role profile, `/atw view` the hidden parts, `/atw settings` the settings, `/atw mute` mutes alerts, `/atw demo` plays an invented
 fight, `/atw help` lists everything.
 
 ### Feedback and source
