@@ -895,6 +895,25 @@ Tutte per **account**, schema 9 ([SPEC-02 §3.13](SPEC-02-data-model-storage.md#
   - Con l'interruttore acceso gli ascoltatori del Bus si registrano a `PLAYER_LOGIN` (`Clutter.EVENTS`, anche
     `ENTERING_WORLD` per il gruppo dopo una schermata di caricamento); spento nessuno, e tutto è `shown`.
 
+- *Realizzato in M9.3* (2026-11-30), `UI/Window.lua`, `UI/ThreatList.lua`, `UI/FocusList.lua`, `UI/CoachStrip.lua`:
+  - Ascolta `CLUTTER_CHANGED` solo `UI/Window.lua`, che ridisegna la vista; le altre tre chiedono a `Clutter` quando si
+    dispongono.
+  - `combat`: la finestra aperta dalla regola resta *sua* finché si chiude, il giocatore la apre (`Open`), cambia scheda,
+    parte una demo o cambia l'opzione; un combattimento che va e viene non lo cambia. Un nuovo `hideDelay` annulla
+    soltanto la chiusura in attesa; con 0 si chiude dentro `COMBAT_ENDED`. Entrare in un gruppo non annulla la chiusura
+    di `combat`.
+  - Una parte che esce abbassa subito la finestra con l'altezza automatica; una che torna non cancella l'attesa di
+    `SHRINK_DELAY` delle righe.
+  - Il piede torna soltanto se le letture in `warn` sono fatte adesso (scanner attivo, o la lista del Dungeon Focus
+    aperta): letture vecchie perché la finestra era chiusa o su un'altra scheda non lo riportano.
+  - La striscia ha posto quando è mostrata da Clutter **o** ha qualcosa da dire (nota, avviso, avviso di fine scontro,
+    consiglio): fuori dal combattimento il posto c'è solo finché il messaggio c'è; in combattimento la vista chiama
+    `Clutter.Return("strip", "message")` prima di disporsi.
+  - Con il piede fuori la maniglia di ridimensionamento coprirebbe l'ultima riga: si disegna solo sotto il puntatore
+    (resta cliccabile, [Q45](SPEC-09-risks-open-questions.md)).
+  - `CLUTTER_CHANGED` esce anche quando compare o sparisce qualcosa per il pulsante `eye` (un combattimento o una demo
+    che inizia o finisce con le stesse parti fuori).
+
 ### 7.9 Test per step
 
 Ogni test che passa per il ruolo gira su ogni risposta di `Compat.Unit.Role("player")` (`TANK`, `HEALER`, `DAMAGER`,

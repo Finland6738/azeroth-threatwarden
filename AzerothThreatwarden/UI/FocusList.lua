@@ -18,6 +18,7 @@
 -- short word takes the holder icon's place, left out where it does not fit, and the pull icon goes; in "icons only" the
 -- pull bar shows the icon and the number, and its tooltip the words.
 -- During the demo the sources are the invented ones (Core/Demo.lua) and a mob cannot be pinned.
+-- With zero-clutter (SPEC-03 §7.4) the bar and the list may be out (FocusList.Placed): the tracker reads as before.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -112,6 +113,12 @@ function FocusList.Present()
 		if not list[i].monitored then return true end
 	end
 	return FocusList.Reduced() and inGroup()
+end
+
+-- Is the bar in the view: there is one, and zero-clutter leaves it in place (SPEC-03 §7.4; always with the
+-- `zeroclutter` switch off)?
+function FocusList.Placed()
+	return (ns.Clutter == nil or ns.Clutter.Shown("focus")) and FocusList.Present()
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -768,12 +775,14 @@ function FocusList.Build(view)
 	return f
 end
 
--- Opens or closes the list of the view. Returns false when there is no pull bar to open it from.
+-- Opens or closes the list of the view. Returns false when there is no pull bar to open it from. Opening brings back a
+-- bar that zero-clutter had taken out, until the end of the fight (/atw focus, SPEC-03 §7.5).
 function FocusList.SetOpen(open)
 	local view = ns.ThreatList and ns.ThreatList.view
 	local f = view and view.focus
 	if not f then return false end
 	if open and not FocusList.Present() then return false end
+	if open and ns.Clutter then ns.Clutter.Return("focus", "click") end
 	if f.open ~= (open == true) then
 		f.open = open == true
 		f.forceSort = true

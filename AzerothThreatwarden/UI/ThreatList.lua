@@ -8,6 +8,9 @@
 -- and a word (ST-02); a value that is not known is "?" or "—" with its reason in a tooltip; trends and predictions carry
 -- "~" and their category.
 --
+-- Zero-clutter (SPEC-03 §7.3-§7.4, Data/Clutter.lua): the list header, the footer, the pull bar and the room of the
+-- Coach strip may be out of the view; a footer that warns comes back until the end of the fight, before it is drawn.
+--
 -- Redraws are bounded: one per THREAT_UPDATED while the view is visible (STATE_CHANGED only asks for a new order),
 -- plus settings, theme, size and showing; a hidden view only remembers that it is out of date. A text is written only
 -- when it differs from what is there. Row widgets are made once per visible place and reused.
@@ -925,7 +928,8 @@ function View:HeaderTooltip()
 	return lines
 end
 
-local function drawFooter(view, situation)
+-- What the footer says: the text, its colour and the share of valid reads (nil out of a reading).
+local function footerState(view, situation)
 	local Scanner, State = ns.ThreatScanner, ns.ThreatState
 	local text, token, valid = "", "text-3", nil
 	if ns.Demo and ns.Demo.IsActive() then
@@ -944,6 +948,26 @@ local function drawFooter(view, situation)
 	end
 	local focus = view.focus
 	if focus and focus.open and not (ns.Demo and ns.Demo.IsActive()) then text, token = focus:Footer() end
+	return text, token, valid
+end
+
+-- Does zero-clutter leave this part in place? True with the `zeroclutter` switch off.
+local function partShown(part) return ns.Clutter == nil or ns.Clutter.Shown(part) end
+
+-- A footer that is out and warns comes back until the end of the fight (SPEC-03 §7.3). Readings that are old only
+-- because nobody has asked for new ones yet (the window just shown) are not a warning.
+local function bringFooter(view, token)
+	if token ~= "warn" or partShown("footer") then return end
+	local listOpen = view.focus and view.focus.open
+	if not listOpen and not ns.ThreatScanner.active then return end
+	local deciding = view.deciding
+	view.deciding = true            -- the change must not draw the view inside this draw
+	ns.Clutter.Return("footer", "warning")
+	view.deciding = deciding
+end
+
+local function drawFooter(view, situation)
+	local text, token, valid = footerState(view, situation)
 	view.valid = valid
 	setText(view, view.quality, text)
 	ink(view.quality, token)
@@ -1044,7 +1068,7 @@ end
 local function drawRows(view, situation)
 	local Model = ns.ThreatModel
 	local height = (view.contentHeight or 0) - view.headerHeight - view.stripHeight - view.listHeadHeight
-		- ThreatList.FOOTER_HEIGHT
+		- view.footerHeight
 	local places = max(1, floor((height + 0.5) / ThreatList.ROW_HEIGHT))
 	if view.rowCap then places = min(places, view.rowCap) end
 	local total, used = 0, 0
@@ -1124,26 +1148,31 @@ end
 -- the list header and the list (SPEC-07 §2.3); it closes when the bar goes.
 function View:Arrange()
 	local strip, focus = self.strip, self.focus
-	local present = strip ~= nil and ns.CoachStrip.Present()
-	local pull = focus ~= nil and ns.FocusList.Present()
+	local present = strip ~= nil and ns.CoachStrip.Placed()
+	local pull = focus ~= nil and ns.FocusList.Placed()
 	if focus and not pull then focus.open = false end
 	local listOpen = pull and focus.open
 	local height = present and ns.CoachStrip.HEIGHT or 0
 	if pull then height = height + ns.FocusList.BAR_HEIGHT end
-	local room = (self.contentHeight or 0) - self.headerHeight - height - ThreatList.LISTHEAD_HEIGHT
-		- ThreatList.FOOTER_HEIGHT
-	local short = (present or pull) and floor(room / ThreatList.ROW_HEIGHT) < 2
-	self.stripHeight = height
-	self.listHeadHeight = short and 0 or ThreatList.LISTHEAD_HEIGHT
-	if focus then
-		self.focusPresent = pull
-		focus:Layout(self.contentWidth or 0, room + ThreatList.LISTHEAD_HEIGHT)
+	local headHeight = partShown("listhead") and ThreatList.LISTHEAD_HEIGHT or 0
+	local footHeight = partShown("footer") and ThreatList.FOOTER_HEIGHT or 0
+	local room = (self.contentHeight or 0) - self.headerHeight - height - headHeight - footHeight
+	if (present or pull) and floor(room / ThreatList.ROW_HEIGHT) < 2 then
+		room, headHeight = room + headHeight, 0
+		if focus then focus:Layout(self.contentWidth or 0, room) end
+	elseif focus then
+		focus:Layout(self.contentWidth or 0, room + headHeight)
 	end
-	if present == self.stripPresent and short == self.shortList and pull == self.pullPlaced
-		and listOpen == self.listOpen then
+	local noHead = headHeight == 0
+	self.stripHeight, self.listHeadHeight, self.footerHeight = height, headHeight, footHeight
+	if focus then self.focusPresent = pull end
+	show(self.footer, footHeight > 0)
+	if present == self.stripPresent and noHead == self.noListHead and footHeight == self.footerPlaced
+		and pull == self.pullPlaced and listOpen == self.listOpen then
 		return
 	end
-	self.stripPresent, self.shortList, self.pullPlaced, self.listOpen = present, short, pull, listOpen
+	self.stripPresent, self.noListHead, self.pullPlaced, self.listOpen = present, noHead, pull, listOpen
+	self.footerPlaced = footHeight
 	local above = self.header
 	if pull then
 		focus.bar:ClearAllPoints()
@@ -1161,8 +1190,8 @@ function View:Arrange()
 	self.listHead:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, 0)
 	self.listHead:SetPoint("TOPRIGHT", above, "BOTTOMRIGHT", 0, 0)
 	self.list:ClearAllPoints()
-	self.list:SetPoint("TOPLEFT", short and above or self.listHead, "BOTTOMLEFT", 0, 0)
-	self.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, ThreatList.FOOTER_HEIGHT)
+	self.list:SetPoint("TOPLEFT", noHead and above or self.listHead, "BOTTOMLEFT", 0, 0)
+	self.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, footHeight)
 	if focus then
 		show(focus.bar, pull)
 		show(focus.list, listOpen)
@@ -1170,7 +1199,7 @@ function View:Arrange()
 		if listOpen then
 			focus.list:ClearAllPoints()
 			focus.list:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, 0)
-			focus.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, ThreatList.FOOTER_HEIGHT)
+			focus.list:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, footHeight)
 		end
 	end
 	if strip then show(strip, present) end
@@ -1203,13 +1232,14 @@ function View:Fit(situation)
 	self.fitRows = nil
 	if not self.rowCap then return end
 	local focus = self.focus
-	local pull = focus ~= nil and ns.FocusList.Present()
+	local pull = focus ~= nil and ns.FocusList.Placed()
 	local listOpen = pull and focus.open
 	local rows = rowsFor(self, listOpen and pulled() or listed(situation))
 	if listOpen then self.fitRows = rows end
-	local height = self.headerHeight + rows * ThreatList.ROW_HEIGHT + ThreatList.FOOTER_HEIGHT
-	if not listOpen then height = height + ThreatList.LISTHEAD_HEIGHT end
-	if self.strip and ns.CoachStrip.Present() then height = height + ns.CoachStrip.HEIGHT end
+	local height = self.headerHeight + rows * ThreatList.ROW_HEIGHT
+	if partShown("footer") then height = height + ThreatList.FOOTER_HEIGHT end
+	if not listOpen and partShown("listhead") then height = height + ThreatList.LISTHEAD_HEIGHT end
+	if self.strip and ns.CoachStrip.Placed() then height = height + ns.CoachStrip.HEIGHT end
 	if pull then height = height + ns.FocusList.BAR_HEIGHT end
 	self.fitting = true            -- the new size of the frame must not draw the view inside this draw
 	local given = Window:FitMonitor(height)
@@ -1225,12 +1255,22 @@ function View:MobsUpdated()
 		self.dirty = true
 		return
 	end
-	if ns.FocusList.Present() ~= (self.focusPresent == true) then return self:Redraw() end
+	if ns.FocusList.Placed() ~= (self.focusPresent == true) then return self:Redraw() end
 	-- the open list wants another height
 	if self.fitRows and self.rowCap and rowsFor(self, pulled()) ~= self.fitRows then return self:Redraw() end
 	if self.focusPresent then
 		self.focus:Draw()
-		if self.focus.open then drawFooter(self, self.situation or ThreatList.Situation()) end
+		if self.focus.open then
+			local situation = self.situation or ThreatList.Situation()
+			if not partShown("footer") then
+				local _, token = footerState(self, situation)
+				if token == "warn" then
+					bringFooter(self, token)
+					return self:Redraw()
+				end
+			end
+			drawFooter(self, situation)
+		end
 	end
 end
 
@@ -1250,7 +1290,9 @@ end
 
 -- Draws the view from the Data modules. A hidden view only notes that it is out of date.
 function View:Redraw()
-	if not (ns.Features and ns.Features.On("monitor")) or not self.columns or self.fitting then return end
+	if not (ns.Features and ns.Features.On("monitor")) or not self.columns or self.fitting or self.deciding then
+		return
+	end
 	if not self:IsVisible() then
 		self.dirty = true
 		return
@@ -1265,6 +1307,16 @@ function View:Redraw()
 	local situation = ThreatList.Situation()
 	self.situation = situation
 	drawHeader(self, situation)
+	-- what zero-clutter had taken out and is needed now comes back before the parts are placed
+	if self.strip then
+		self.deciding = true
+		ns.CoachStrip.Claim()
+		self.deciding = false
+	end
+	if not partShown("footer") then
+		local _, token = footerState(self, situation)
+		bringFooter(self, token)
+	end
 	self:Fit(situation)
 	self:Arrange()
 	if self.listOpen then
@@ -1348,6 +1400,7 @@ function ThreatList.Build(page)
 	Widgets.Tooltip.Attach(header, function() return view:HeaderTooltip() end, "BOTTOM")
 
 	view.stripHeight, view.listHeadHeight = 0, ThreatList.LISTHEAD_HEIGHT
+	view.footerHeight = ThreatList.FOOTER_HEIGHT
 	if ns.CoachStrip then
 		view.strip = ns.CoachStrip.Build(view)
 		view.strip:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)

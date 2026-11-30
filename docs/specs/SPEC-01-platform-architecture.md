@@ -161,7 +161,7 @@ Accord.
 | `MOB_STATE_CHANGED` | `mobKey`, `old`, `new`, `reason` (lo stato mostrato di un mob diverso da quello monitorato, dopo isteresi e permanenza) | `Data/MobRisk.lua` | nessuno (Alerts guarda la lista a ogni `MOBS_UPDATED`, M7.4) | M7.2 |
 | `PIN_CHANGED` | `mobKey` (`nil` = nessun mob fissato) | `Data/TargetTracker.lua` (`Pin`) | la barra del pull, l'intestazione del monitor | M7.2 |
 | `PROFILE_CHANGED` | `id`, `old`, `why` (`role`, `manual`, `copy`, `reset`): un profilo per ruolo scritto sulle impostazioni, una volta per cambio, dopo i `CONFIG_CHANGED` | `Data/Profiles.lua` ([SPEC-07 §4.4](SPEC-07-multi-target-heatmap-profiles.md#44-scrittura-cambio-copia-e-reset-dataprofileslua)) | la card *Profile* | M8.2 |
-| `CLUTTER_CHANGED` | — (quali parti della compatta sono mostrate, fuori o in attesa: `Clutter.State(part)`) | `Data/Clutter.lua` ([SPEC-03 §7.8](SPEC-03-threat-monitor-ui.md#78-moduli-eventi-e-interruttore)) | Window, ThreatList, FocusList, CoachStrip, la card *Combat view* | M9.2 |
+| `CLUTTER_CHANGED` | — (quali parti della compatta sono mostrate, fuori o in attesa: `Clutter.State(part)`; da M9.3 anche quando compare o sparisce qualcosa per il pulsante `eye`) | `Data/Clutter.lua` ([SPEC-03 §7.8](SPEC-03-threat-monitor-ui.md#78-moduli-eventi-e-interruttore)) | Window (da M9.3, che ridisegna ThreatList, FocusList e CoachStrip), la card *Combat view* | M9.2 |
 | `PROFILE_ROLE_READ` | `role` (`TANK`, `HEALER`, `DAMAGER` o `nil`), `reason` (`none`, `secret`, `missing`, `error`, `nil`; `nil` quando il ruolo si legge): il ruolo assegnato letto è diverso dall'ultimo | `Data/Profiles.lua` | la card *Profile* | M8.2 |
 
 `/atw debug` mostra per ogni evento il numero di ascoltatori e gli ultimi errori degli ascoltatori.

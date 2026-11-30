@@ -14,14 +14,21 @@
 -- Nothing here is protected: ordinary frames, no secure template, no Blizzard frame touched, so showing, hiding, moving
 -- and resizing work in combat too. No game API is named (ARC-02): CreateFrame and Core/Compat.lua.
 --
--- When it shows itself (SPEC-03 §5.1, `account.settings.monitor.show`, only while the `monitor` switch is on): "auto"
--- opens it at a fight's start and on joining a group, and closes it AUTO_CLOSE seconds after a fight outside a group;
--- "always" opens it at login; "manual" leaves it as the player left it. Showing or hiding by itself never writes
--- `char.ui.shown` or the tab, which stay the player's choice.
+-- When it shows itself (SPEC-03 §5.1, §7.2, `account.settings.monitor.show`, only while the `monitor` switch is on):
+-- "auto" opens it at a fight's start and on joining a group, and closes it after a fight outside a group; "combat" (*In
+-- combat only*, `zeroclutter` switch; off, it counts as "auto") opens it at a fight's start and closes it after the
+-- fight, also in a group, only when the rule opened it, and not at login; "always" opens it at login; "manual" leaves it
+-- as the player left it. The delay before closing is `monitor.hideDelay` (AUTO_CLOSE with the switch off). Showing or
+-- hiding by itself never writes `char.ui.shown` or the tab, which stay the player's choice.
+--
+-- Zero-clutter (SPEC-03 §7.3, §7.5; Data/Clutter.lua decides): in the minimal combat view the tabs are out and the
+-- monitor page starts under the title bar; the `eye` button of the compact title bar, there only while a part is out,
+-- brings every part back until the end of the fight and its tooltip says which and why. With the switch off Clutter
+-- answers "shown" for everything and the button is never made.
 --
 -- Bus: emits WINDOW_SHOWN(shown) and TAB_CHANGED(tabId); listens CONFIG_LOADED, CONFIG_CHANGED, DISPLAY_CHANGED,
 -- COMBAT_STARTED, COMBAT_ENDED, GROUP_CHANGED, CAPABILITY_CHANGED, THREAT_MODE_CHANGED, TARGET_CHANGED and DEMO_CHANGED
--- (the pill), ALERT_RAISED (the effect on the border).
+-- (the pill), ALERT_RAISED (the effect on the border) and CLUTTER_CHANGED (the parts of zero-clutter).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -37,11 +44,12 @@ Window.DEFAULT_SIZE = { compact = { w = 300, h = 220 }, wide = { w = 560, h = 52
 Window.RADIUS = { compact = 8, wide = 12 }
 Window.GRIP = 14
 Window.PAGE_MARGIN = 20   -- around the Settings tab
-Window.AUTO_CLOSE = 10    -- seconds after a fight outside a group before the window closes itself ("auto")
+Window.AUTO_CLOSE = 10    -- seconds after a fight before the window closes itself, with the `zeroclutter` switch off
 Window.EFFECT_HOLD = 1.5  -- seconds the border keeps the colour of an alert (SPEC-04 §3.2)
 Window.SHRINK_DELAY = 2   -- seconds in combat before an auto-height window gets lower (SPEC-09 Q34)
 local AUTO_PATH, ROWS_PATH = "char.ui.autoHeight", "char.ui.maxRows"
 local SHOW_PATH = "account.settings.monitor.show"
+local DELAY_PATH = "account.settings.monitor.hideDelay"
 
 -- The tabs, in order. `feature`: shown only while that switch of Core/Features.lua is on (ADR 0014).
 Window.TABS = {
@@ -76,6 +84,9 @@ local function featureOn(name) return ns.Features ~= nil and ns.Features.On(name
 local function demoOn() return ns.Demo ~= nil and ns.Demo.IsActive() end
 local function inCombat() return ns.addon ~= nil and ns.addon.inCombat == true end
 local function inGroup() return Compat.Group.InGroup() == true end
+-- Does zero-clutter leave this part of the compact view in place (SPEC-03 §7)? True with the switch off.
+local function partShown(part) return ns.Clutter == nil or ns.Clutter.Shown(part) end
+local function tabsHeight(f) return f.tabsOut and 0 or Widgets.TAB_HEIGHT_COMPACT end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Module state
@@ -108,10 +119,57 @@ function Window.ModuleState()
 	return "idle"
 end
 
--- The lines of the pill's tooltip: the word and the reason.
+-- The lines of the pill's tooltip: the word and the reason; in the minimal combat view also the data quality of the
+-- footer, which is out of sight (SPEC-03 §7.3).
 function Window.ModuleTip()
 	local def = Window.STATES[Window.ModuleState()]
-	return { L[def.labelKey], L[def.tipKey] }
+	local lines = { L[def.labelKey], L[def.tipKey] }
+	local view = ns.ThreatList and ns.ThreatList.view
+	if view and ns.Clutter and ns.Clutter.Minimal() then
+		local quality = view.quality.shownText
+		if quality and quality ~= "" then lines[#lines + 1] = quality end
+	end
+	return lines
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The tooltip of the `eye` button (SPEC-03 §7.5): what is out and why
+---------------------------------------------------------------------------------------------------------------------
+local REACH_WHY = {
+	["no-guid"] = "FOCUS_REASON_NO_GUID", ["no-compare"] = "FOCUS_REASON_NO_COMPARE", secret = "FOCUS_REASON_SECRET",
+	["nameplates-off"] = "FOCUS_REASON_NAMEPLATES", ["no-answer"] = "FOCUS_REASON_NO_ANSWER",
+}
+
+-- One line per part out (the three of the minimal view share one), nil when nothing is. A strip that does not exist is
+-- not said to be out.
+function Window.ClutterTip()
+	local Clutter = ns.Clutter
+	if not Clutter or not Clutter.Enabled() then return nil end
+	local lines = { L.CLUTTER_TIP_TITLE }
+	local minimal, footer = false, false
+	for _, h in ipairs(Clutter.Hidden()) do
+		if h.reason == "minimal" then
+			if not minimal then
+				minimal = #lines + 1
+				lines[minimal] = ""
+			end
+			if h.part == "footer" then footer = true end
+		elseif h.reason == "solo" then
+			lines[#lines + 1] = L.CLUTTER_TIP_SOLO
+		elseif h.reason == "reach" then
+			lines[#lines + 1] = L.CLUTTER_TIP_REACH
+			if REACH_WHY[h.reachReason or ""] then lines[#lines + 1] = L[REACH_WHY[h.reachReason]] end
+		elseif h.reason == "raid-role" then
+			lines[#lines + 1] = L.CLUTTER_TIP_RAID_ROLE:format(L["ROLE_" .. h.role], L.CAT_DETECTED)
+		elseif h.reason == "quiet" and ns.CoachStrip and ns.CoachStrip.Present() then
+			lines[#lines + 1] = L.CLUTTER_TIP_STRIP
+		end
+	end
+	if minimal then lines[minimal] = L[footer and "CLUTTER_TIP_MINIMAL" or "CLUTTER_TIP_MINIMAL_NO_FOOTER"] end
+	if #lines == 1 then return nil end
+	lines[#lines + 1] = L.CLUTTER_TIP_CLICK
+	lines[#lines + 1] = L.CLUTTER_TIP_SETTINGS
+	return lines
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -277,8 +335,7 @@ function Window:FitMonitor(content)
 		or not self:AutoHeight() then
 		return nil
 	end
-	local chrome = Widgets.TITLE_HEIGHT_COMPACT + Widgets.TAB_HEIGHT_COMPACT + ns.ThreatList.PAD_TOP
-		+ ns.ThreatList.PAD_BOTTOM
+	local chrome = Widgets.TITLE_HEIGHT_COMPACT + tabsHeight(f) + ns.ThreatList.PAD_TOP + ns.ThreatList.PAD_BOTTOM
 	local lim = ns.Config.SIZES.compact
 	local h = max(lim.minH, min(lim.maxH, content + chrome))
 	local current = f.autoH
@@ -295,7 +352,7 @@ end
 local function layoutMonitor(f)
 	local view = f.pages.monitor.view
 	if view and f.layout == "compact" and featureOn("monitor") then
-		view:Layout(f:GetWidth(), f:GetHeight() - Widgets.TITLE_HEIGHT_COMPACT - Widgets.TAB_HEIGHT_COMPACT)
+		view:Layout(f:GetWidth(), f:GetHeight() - Widgets.TITLE_HEIGHT_COMPACT - tabsHeight(f))
 	end
 end
 
@@ -358,6 +415,31 @@ local function lockButton(bar)
 	b:SetScript("OnLeave", function(self) Theme.Tint(self.bg, "surface-3", 0) end)
 	b:SetScript("OnClick", function() Window:SetLocked(not Window:IsLocked()) end)
 	Widgets.Tooltip.Attach(b, function() return L[Window:IsLocked() and "WINDOW_UNLOCK" or "WINDOW_LOCK"] end, "BOTTOM")
+	return b
+end
+
+-- The `eye` button of the compact title bar (SPEC-03 §7.5): made the first time a part is out.
+local function eyeButton(bar)
+	local b = CreateFrame("Button", nil, bar)
+	b:SetSize(18, 18)
+	b:SetPoint("RIGHT", bar.lock, "LEFT", -4, 0)
+	b.bg = Theme.Slice(b, "rr_fill_8", "surface-3", "BACKGROUND", 0)
+	b.bg:SetAllPoints(b)
+	b.icon = icon(b, "eye", 16, "text-2")
+	b.icon:SetPoint("CENTER")
+	b:SetScript("OnEnter", function(self)
+		Theme.Tint(self.bg, "surface-3", 1)
+		Theme.Tint(self.icon, "text-1")
+	end)
+	b:SetScript("OnLeave", function(self)
+		Theme.Tint(self.bg, "surface-3", 0)
+		Theme.Tint(self.icon, "text-2")
+	end)
+	b:SetScript("OnClick", function()
+		Widgets.Tooltip.Hide()
+		ns.Clutter.Reveal()
+	end)
+	Widgets.Tooltip.Attach(b, function() return Window.ClutterTip() end, "BOTTOM")
 	return b
 end
 
@@ -465,8 +547,15 @@ local function buildGrip(f)
 	grip:SetFrameLevel((f:GetFrameLevel() or 1) + 30)   -- over the views in the body
 	grip.icon = icon(grip, "dashed", Window.GRIP, "text-3")
 	grip.icon:SetAllPoints(grip)
-	grip:SetScript("OnEnter", function(self) Theme.Tint(self.icon, "accent-text") end)
-	grip:SetScript("OnLeave", function(self) Theme.Tint(self.icon, "text-3") end)
+	-- with the footer out the grip would lie over the last row: its picture shows only under the pointer
+	grip:SetScript("OnEnter", function(self)
+		Theme.Tint(self.icon, "accent-text")
+		if f.gripQuiet then self.icon:SetAlpha(1) end
+	end)
+	grip:SetScript("OnLeave", function(self)
+		Theme.Tint(self.icon, "text-3")
+		if f.gripQuiet then self.icon:SetAlpha(0) end
+	end)
 	Widgets.Tooltip.Attach(grip, L["WINDOW_RESIZE"], "TOP")
 	grip:SetScript("OnMouseDown", function()
 		if Window:IsLocked() then return end
@@ -538,6 +627,7 @@ local function build()
 		f.tabs[layout] = tabs
 	end
 
+	f.tabsOut = false
 	buildPages(f)
 	buildGrip(f)
 	buildEffect(f)
@@ -557,6 +647,7 @@ local function build()
 		-- hidden with the whole interface (Alt+Z, a cinematic) the window is still "shown": nothing to remember
 		if not self:IsShown() then
 			Window:CancelAutoClose()
+			Window.openedByRule = false
 			if not Window.autoHiding then
 				-- closed by the player: during a fight it stays closed until the next one (SPEC-03 §5.1)
 				if inCombat() then Window.dismissed = true end
@@ -571,6 +662,23 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- State of the frame
 ---------------------------------------------------------------------------------------------------------------------
+-- What zero-clutter takes out of the frame itself (SPEC-03 §7.3): the tabs of the compact layout, and then the monitor
+-- page starts under the title bar; the grip's picture while the footer is out.
+local function applyParts(f)
+	local compact = f.layout == "compact"
+	local out = compact and not partShown("tabs")
+	f.tabs.compact:SetShown(compact and not out)
+	if f.tabsOut ~= out then
+		f.tabsOut = out
+		f.pages.monitor:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(Widgets.TITLE_HEIGHT_COMPACT + tabsHeight(f)))
+	end
+	local quiet = compact and not partShown("footer")
+	if quiet ~= (f.gripQuiet == true) then
+		f.gripQuiet = quiet
+		f.grip.icon:SetAlpha(quiet and 0 or 1)
+	end
+end
+
 -- Shows the parts of the layout of tab `id`.
 local function showTab(f, id)
 	local layout = tabById[id].layout
@@ -581,6 +689,7 @@ local function showTab(f, id)
 	for pageId, page in pairs(f.pages) do page:SetShown(pageId == id) end
 	for name, ring in pairs(f.flash.rings) do ring:SetShown(name == layout) end
 	for _, tabs in pairs(f.tabs) do tabs:Select(id) end
+	applyParts(f)
 end
 
 local function tabAvailable(id)
@@ -648,7 +757,22 @@ function Window:LayoutTitle()
 	if not f then return end
 	local bar = f.titles.compact
 	local free = f:GetWidth() - 32 - 54   -- the logo on the left, the lock and the close button on the right
+	if bar.eye and bar.eye:IsShown() then free = free - 22 end
 	bar.title:SetShown(bar.title:GetStringWidth() + 8 + bar.chip:GetWidth() <= free)
+end
+
+-- The `eye` button, there only while a part is out (in combat or during a demo); the pill makes room for it.
+function Window:RefreshEye()
+	local f = self.frame
+	if not f then return end
+	local bar = f.titles.compact
+	local out = Window.ClutterTip() ~= nil
+	if out and not bar.eye then bar.eye = eyeButton(bar) end
+	if not bar.eye then return end
+	bar.eye:SetShown(out)
+	bar.chip:ClearAllPoints()
+	bar.chip:SetPoint("RIGHT", out and bar.eye or bar.lock, "LEFT", -6, 0)
+	self:LayoutTitle()
 end
 
 function Window:RefreshState()
@@ -674,6 +798,7 @@ function Window:Refresh()
 	paintReports(f)
 	paintMonitor(f)
 	self:RefreshState()
+	self:RefreshEye()
 end
 
 -- Scale, size and position from `char.ui`.
@@ -716,6 +841,7 @@ function Window:IsLocked() return get("char.ui.locked") == true end
 
 function Window:Open()
 	self.dismissed = false
+	self.openedByRule = false     -- the player's window stays until the player closes it
 	self:CancelAutoClose()
 	local f = self:Frame()
 	if not f:IsShown() then f:Show() end
@@ -761,7 +887,10 @@ function Window:SelectTab(id, quiet)
 			if not quiet then save("char.ui.pos", pos) end
 		end
 	end
-	if not quiet then save("char.ui.lastTab", id) end
+	if not quiet then
+		self.openedByRule = false
+		save("char.ui.lastTab", id)
+	end
 	self.selecting = false
 	self:Refresh()
 	redrawMonitor(f)
@@ -779,14 +908,22 @@ function Window:ShowMonitor()
 	return f
 end
 
--- When the window shows itself: "auto", "always" or "manual" (always "manual" while the monitor is off). The value
--- "combat" of schema 9 (*In combat only*, SPEC-03 §7.2) counts as "auto" until M9.3 builds it, and always while the
--- `zeroclutter` switch is off (ZC-07).
+-- When the window shows itself: "auto", "combat", "always" or "manual" (always "manual" while the monitor is off). The
+-- value "combat" (*In combat only*, SPEC-03 §7.2) counts as "auto" while the `zeroclutter` switch is off (ZC-07).
 function Window.ShowMode()
 	if not featureOn("monitor") or (ns.addon and ns.addon.isForever == false) then return "manual" end
 	local mode = get(SHOW_PATH) or "manual"
-	if mode == "combat" then return "auto" end
+	if mode == "combat" and not featureOn("zeroclutter") then return "auto" end
 	return mode
+end
+
+-- Seconds after a fight before the window closes itself (SPEC-03 §7.2): 0 closes at once.
+function Window.HideDelay()
+	if featureOn("zeroclutter") then
+		local delay = get(DELAY_PATH)
+		if type(delay) == "number" then return delay end
+	end
+	return Window.AUTO_CLOSE
 end
 
 local function openByItself()
@@ -797,17 +934,29 @@ function Window:CancelAutoClose()
 	self.closeToken = (self.closeToken or 0) + 1
 end
 
--- "auto", after a fight outside a group: the window closes AUTO_CLOSE seconds later, unless by then another fight
--- started, a group was joined, the player went to another tab or a demo runs.
+-- The window closed by its own rule, if it still may: no fight, no demo, still on the Monitor tab; "auto" only outside a
+-- group, "combat" only a window the rule opened.
+local function closeByItself()
+	local mode = Window.ShowMode()
+	if (mode ~= "auto" and mode ~= "combat") or not Window:IsShown() then return end
+	if inCombat() or demoOn() or Window:Tab() ~= "monitor" then return end
+	if mode == "auto" and inGroup() then return end
+	if mode == "combat" and not Window.openedByRule then return end
+	Window.autoHiding = true
+	Window.frame:Hide()
+	Window.autoHiding = false
+	if mode == "combat" and ns.Clutter then ns.Clutter.NoteWindow("closed") end
+end
+
+-- After a fight: HideDelay seconds later, unless by then another fight started, the player opened the window again or
+-- the option changed (and, for "auto", a group was joined).
 local function closeLater()
 	Window:CancelAutoClose()
+	local delay = Window.HideDelay()
+	if delay <= 0 then return closeByItself() end
 	local mine = Window.closeToken
-	Compat.After(Window.AUTO_CLOSE, function()
-		if mine ~= Window.closeToken or Window.ShowMode() ~= "auto" or not Window:IsShown() then return end
-		if inCombat() or inGroup() or demoOn() or Window:Tab() ~= "monitor" then return end
-		Window.autoHiding = true
-		Window.frame:Hide()
-		Window.autoHiding = false
+	Compat.After(delay, function()
+		if mine == Window.closeToken then closeByItself() end
 	end)
 end
 
@@ -917,7 +1066,12 @@ end
 local function onConfigChanged(path)
 	if path == SHOW_PATH then
 		Window:CancelAutoClose()
+		Window.openedByRule = false
 		if Window.ShowMode() == "always" then openByItself() end
+		return
+	end
+	if path == DELAY_PATH then
+		if featureOn("zeroclutter") then Window:CancelAutoClose() end
 		return
 	end
 	local f = Window.frame
@@ -945,7 +1099,27 @@ local function onConfigChanged(path)
 	end
 end
 
+-- Data/Clutter.lua took a part out or brought one back. A part that goes lowers an auto-height window at once; one that
+-- comes back grows it at once anyway (SPEC-03 ZC-05).
+local function onClutter()
+	local f = Window.frame
+	if not f then return end
+	local out, gone = f.outParts or {}, false
+	f.outParts = out
+	for _, part in ipairs(ns.Clutter.PARTS) do
+		local isOut = not partShown(part)
+		if isOut and not out[part] then gone = true end
+		out[part] = isOut
+	end
+	if gone then forgetHeight(f) end
+	applyParts(f)
+	Window:RefreshEye()
+	layoutMonitor(f)
+	redrawMonitor(f)
+end
+
 if ns.Bus then
+	ns.Bus.On("CLUTTER_CHANGED", onClutter)
 	ns.Bus.On("CONFIG_LOADED", function() if Window.frame then place(Window.frame) Window:Refresh() end end)
 	ns.Bus.On("CONFIG_CHANGED", onConfigChanged)
 	ns.Bus.On("ALERT_RAISED", function(alert) Window:AlertEffect(alert) end)
@@ -959,11 +1133,21 @@ if ns.Bus then
 	ns.Bus.On("COMBAT_STARTED", function()
 		Window.dismissed = false
 		Window:CancelAutoClose()
-		if Window.ShowMode() == "auto" then openByItself() end
+		local mode = Window.ShowMode()
+		if mode == "auto" then
+			openByItself()
+		elseif mode == "combat" and not demoOn() and not Window:IsShown() then
+			Window:ShowMonitor()
+			Window.openedByRule = true
+			if ns.Clutter then ns.Clutter.NoteWindow("opened") end
+		end
 		state()
 	end)
 	ns.Bus.On("COMBAT_ENDED", function()
-		if Window.ShowMode() == "auto" and Window:IsShown() and not inGroup() then closeLater() end
+		local mode = Window.ShowMode()
+		if Window:IsShown() and ((mode == "auto" and not inGroup()) or (mode == "combat" and Window.openedByRule)) then
+			closeLater()
+		end
 		local f = Window.frame
 		if f and f.shrinkTo then redrawMonitor(f) end   -- out of combat a shrink does not wait
 		state()
@@ -972,23 +1156,29 @@ if ns.Bus then
 		local was = Window.grouped
 		Window.grouped = grouped
 		if not grouped then return end
-		Window:CancelAutoClose()
-		if not was and not Window.dismissed and Window.ShowMode() == "auto" then openByItself() end
+		local mode = Window.ShowMode()
+		if mode ~= "combat" then Window:CancelAutoClose() end
+		if not was and not Window.dismissed and mode == "auto" then openByItself() end
 	end)
-	ns.Bus.On("DEMO_CHANGED", state)
+	ns.Bus.On("DEMO_CHANGED", function(active)
+		if active then Window.openedByRule = false end
+		state()
+	end)
 	ns.Bus.On("CAPABILITY_CHANGED", state)
 	ns.Bus.On("THREAT_MODE_CHANGED", state)
 	ns.Bus.On("TARGET_CHANGED", state)
 end
 
 -- At login the window is shown as the character left it (shown the first time); "always" shows it anyway, "auto" also
--- in a group (a fight at login arrives as COMBAT_STARTED).
+-- in a group; "combat" leaves it closed (a fight at login arrives as COMBAT_STARTED).
 if ns.OnEnable then
 	ns.OnEnable(function()
 		local mode = Window.ShowMode()
 		Window.grouped = mode ~= "manual" and inGroup()
-		if get("char.ui.shown") then Window:Open()
-		elseif mode == "always" or (mode == "auto" and Window.grouped) then openByItself() end
+		if mode ~= "combat" then
+			if get("char.ui.shown") then Window:Open()
+			elseif mode == "always" or (mode == "auto" and Window.grouped) then openByItself() end
+		end
 	end)
 end
 

@@ -562,3 +562,87 @@ describe("the end-of-fight notice (SPEC-05 §3.5)", function()
 		falsy(W():IsShown())
 	end)
 end)
+
+-- Zero-clutter (M9.3, SPEC-03 §7.4; `zeroclutter` switch): alone the strip has no room until it has something to say;
+-- the first alert or tip of a fight opens it without losing the message.
+describe("zero-clutter: the strip alone", function()
+	before_boot(function(M) M.features = { monitor = true, alerts = true, coach = true, zeroclutter = true } end)
+
+	local function soloPull()
+		local pull = Fight.new{ player = { class = "WARRIOR", role = "TANK" },
+			mobs = { { key = "boss", tokens = { "target" }, name = "Gorrak" } } }
+		pull:at(0):start():threat("boss", "player", 1000)
+		pull:to(1)
+		return pull
+	end
+
+	local function placed() return S():IsShown() end
+
+	it("has no room out of combat or at the start of a fight", function()
+		falsy(placed())
+		soloPull()
+		falsy(placed())
+		eq(Mock.ns.Clutter.State("strip"), "waiting")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("opens for the first alert, without losing it, and keeps the room until the end of the fight", function()
+		local pull = soloPull()
+		raise()
+		truthy(placed())
+		eq(S().kind, "alert")
+		truthy(S().text:GetText() ~= "")
+		eq(Mock.ns.Clutter.counts.message, 1)
+		pull:to(20)
+		truthy(placed(), "after the alert too")
+		Mock.combat.Leave()
+		falsy(placed())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("opens for the first tip", function()
+		soloPull()
+		local C = Mock.ns.Coach
+		C.Current = function() return { category = "detected", confidence = "high", since = 0 } end
+		C.Text = function() return "Ease off", "because" end
+		bus().Emit("COACH_TIP")
+		truthy(placed())
+		eq(S().kind, "tip")
+		eq(S().text:GetText(), "Ease off")
+		eq(Mock.ns.Clutter.counts.message, 1)
+	end)
+
+	it("opens for a tip that was already there when the window is shown", function()
+		set("account.settings.monitor.show", "manual")
+		W():Close()
+		soloPull()
+		local C = Mock.ns.Coach
+		C.Current = function() return { category = "detected", confidence = "high", since = 0 } end
+		C.Text = function() return "Ease off", "because" end
+		W():Open()
+		truthy(placed())
+		truthy(placed())
+		eq(S().text:GetText(), "Ease off")
+	end)
+
+	it("shows a note out of combat only while it holds it", function()
+		bus().Emit("MUTE_CHANGED", true)
+		truthy(placed())
+		eq(S().kind, "note")
+		Mock.Advance(CS().NOTE_HOLD + 0.1)
+		falsy(placed())
+		eq(Mock.ns.Clutter.counts.message, 0)
+	end)
+
+	it("is as before in a group", function()
+		dpsPull():to(1)
+		truthy(placed())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("is as before with view.strip always", function()
+		set("account.settings.view.strip", "always")
+		truthy(placed())
+		eq(S().kind, "idle")
+	end)
+end)

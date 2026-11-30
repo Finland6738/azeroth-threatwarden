@@ -250,7 +250,8 @@ font o icona nuovi: la vista minima è la compatta di §3.1 con meno parti.
 |---|---|
 | Vista minima | barra del titolo da 28 pt, intestazione del mob, barra del pull e striscia del Coach se ci sono, righe da 20 pt; nessuna scheda, nessuna intestazione dell'elenco, nessun piede (che torna, uguale, quando avverte) |
 | Pulsante `eye` | icona `eye` da 16 pt in `text-2`, `text-1` al passaggio del mouse, a sinistra del lucchetto, nello stesso passo dei pulsanti della barra; c'è solo con una parte fuori; senza posto cede prima il nome, mai la pastiglia |
-| Tooltip di `eye` | il tooltip di sempre: titolo in `text-1`, una riga per parte fuori in `text-2`, il motivo del ruolo con la sua categoria, le righe del clic e di Settings in `text-3` |
+| Tooltip di `eye` | il tooltip di sempre dell'addon, con i suoi colori (fondo `text-1`, testo `bg`): il titolo, una riga per parte fuori (quella del ruolo con la sua categoria), le righe del clic e di Settings |
+| Maniglia | con il piede fuori l'icona `dashed` è trasparente e compare sotto il puntatore; resta cliccabile |
 | Card *Combat view* | le card di Settings di sempre: menu a tendina, cursore, interruttore, due segmentati *Smart · Always*, la riga *Smart, now:* in `text-2` |
 
 Le parti spariscono e tornano senza animazione (nessuna dissolvenza: in combattimento non deve muoversi nulla che non

@@ -37,7 +37,8 @@
 --   RAID_FRAMES_READ(count, state)  UI/RaidOverlay.lua (M8.3), a copy of the game's raid frames found another number or
 --                                   capability state, or the marks hid after a roster change in combat.
 --   CLUTTER_CHANGED()               Data/Clutter.lua (M9.2, `zeroclutter` switch), a part of the compact view was shown,
---                                   put out or set waiting (Clutter.State(part)).
+--                                   put out or set waiting (Clutter.State(part)), or something for the `eye` button
+--                                   appeared or went (a fight or a demo with parts out starting or ending).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

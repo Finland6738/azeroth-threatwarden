@@ -41,6 +41,7 @@ ICONS = {
     "mute": '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 21h4"/><path d="M3 3l18 18"/>',
     "pull": '<circle cx="5" cy="15" r="4" fill="currentColor" stroke="none"/><circle cx="12" cy="9" r="4.6" fill="currentColor" stroke="none"/><circle cx="19" cy="15" r="4" fill="currentColor" stroke="none"/>',
     "chevron": '<path d="M9 4l8 8-8 8"/>', "arrow_down": '<path d="M12 4v16M5 13l7 7 7-7"/>',
+    "eye": '<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
     "coach": '<path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9l-6 5v-5H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="12" cy="10.5" r="2" fill="currentColor"/>',
 }
 CLASS = {"warrior": "#C69B6D", "mage": "#3FC7EB", "priest": "#FFFFFF", "rogue": "#FFF468"}
@@ -292,6 +293,43 @@ def monitor_redgreen(theme):
 
 def monitor_blueyellow(theme):
     return lib.painted("blueyellow", monitor_values(theme))
+
+
+# Zero-clutter (M9.3, SPEC-03 §7.3-§7.5): the minimal combat view has no tabs, no list header and no footer, and the eye
+# button stands left of the lock. Title 28, margins 6, header 34, the pull bar, the strip and the rows (three at least).
+def minimal_window(theme, body):
+    rows = body.count('class="mrow')
+    height = 28 + 6 + 34 + 20 * max(3, rows)
+    height += 18 if 'class="strip"' in body else 0
+    height += 20 if 'class="pull"' in body else 0
+    height = max(140, height)
+    hidden = len(T(lib.MODULE["live"][0])) > 5      # with the eye button there is less room for the name
+    html = lib.window(theme, "monitor", f'<div class="mon" style="top:32px">{body}</div>', 60, 110, 2.0, "live",
+                      hidden, eye=icon("eye", 16))
+    start = html.index('<div class="tabs">')
+    html = html[:start] + html[html.index("</div>", start) + len("</div>"):]
+    html = html.replace(lib.GRIP, "")       # drawn only under the pointer while the footer is out
+    return html.replace("transform-origin:0 0", f"transform-origin:0 0;height:{height}px", 1)
+
+
+def monitor_minimal(theme):
+    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", 100, holder=True),
+            mon_row(theme, T("UNIT_YOU"), "mage", "dps", "warning", 84, me=True, eta=4),
+            mon_row(theme, "Kor", "rogue", "dps", "safe", 49, trend="up"),
+            mon_row(theme, "Sela", "priest", "healer", "unknown", state_only=True)]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", "Bram"), "+16")
+            + pull_bar(4, "safe", T("FOCUS_ALL_SAFE")) + strip(T("COACH_RISING"), pill="CONF_PILL_MEDIUM", predicted=True)
+            + "".join(rows))
+    lines = ["Sela", T("TIP_STATE_UNKNOWN", T("STATE_UNKNOWN")), T("WHY_SECRET"), T("TIP_MODE", T("MODULE_LIVE"))]
+    return minimal_window(theme, body) + tip(lines, 190)
+
+
+def monitor_minimal_solo(theme):
+    rows = [mon_row(theme, T("UNIT_YOU"), "warrior", "tank", "safe", 100, holder=True, me=True)]
+    body = mon_head("Gorrak", T("MON_CLASS_ELITE"), "safe", T("MON_TANK", T("UNIT_YOU")), T("MON_DASH")) + "".join(rows)
+    lines = [T("CLUTTER_TIP_TITLE"), T("CLUTTER_TIP_MINIMAL"), T("CLUTTER_TIP_SOLO"), T("CLUTTER_TIP_STRIP"),
+             T("CLUTTER_TIP_CLICK"), T("CLUTTER_TIP_SETTINGS")]
+    return minimal_window(theme, body) + tip(lines, 110)
 
 
 def pager(on):
@@ -941,6 +979,12 @@ MONITOR_KINDS = [
     ("monitor-no-target", monitor_no_target, ["nebula", "warden"], "No target", "Nessun bersaglio"),
     ("monitor-demo", monitor_demo, ["nebula", "warden"], "Demo mode: an invented fight, said to be one",
      "Modalità demo: uno scontro inventato, dichiarato tale"),
+    ("monitor-minimal", monitor_minimal, THEMES,
+     "The minimal combat view in a party: no tabs, list header or footer; a damage dealer in WARNING and an unknown row (v1.1.0)",
+     "La vista minima in combattimento in un gruppo: niente schede, intestazione o piede; un DPS in ATTENZIONE e una riga sconosciuta (v1.1.0)"),
+    ("monitor-minimal-solo", monitor_minimal_solo, THEMES,
+     "Alone in combat: the Coach strip has no room and the eye button says what is hidden and why (v1.1.0)",
+     "Da soli in combattimento: la striscia del Coach non ha posto e il pulsante con l'occhio dice cosa è nascosto e perché (v1.1.0)"),
     ("monitor-heat", monitor_heat, THEMES,
      "The heatmap of the rows: a tint of each state, stronger near the next one; none on a low SAFE (v0.8.0)",
      "La heatmap delle righe: una tinta di ogni stato, più forte vicino al successivo; niente su un SAFE basso (v0.8.0)"),

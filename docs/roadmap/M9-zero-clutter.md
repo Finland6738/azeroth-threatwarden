@@ -9,8 +9,8 @@ Coach strip. The owner's idea **E** of 2026-11-27, planned on 2026-11-29
 nothing the role or group does not need takes room, and every hidden part comes back with one click; released as
 `v1.1.0` after `v1.0.0`.
 
-*State (2026-11-29): specified (M9.1, SPEC-03 §7); the rules, the settings and account schema 9 are built behind the
-switch (M9.2). The view and the card are not built yet.*
+*State (2026-11-30): specified (M9.1, SPEC-03 §7); the rules, the settings and account schema 9 (M9.2) and the show
+rule, the minimal combat view and the `eye` button (M9.3) are built behind the switch. The card is not built yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). M9 is built now, step by step, behind its own switch `zeroclutter` in `Core/Features.lua`, **off** on `main`:
@@ -93,10 +93,16 @@ switch (M9.2). The view and the card are not built yet.*
   list out, or back for a danger to the player, as `CLUTTER_CHANGED` says (no collapsed line: SPEC-03 §7.4); `UI/CoachStrip.lua` without room (`waiting`) where the rules say, opened by its first message; the `eye` button in
   the title bar brings every part back until the end of the fight; previews of the minimal view (three themes, both languages).
 - Done when:
-  - [ ] The window opens and closes with combat as the setting says, never during a demo, never taking keys in
+  - [x] The window opens and closes with combat as the setting says, never during a demo, never taking keys in
     combat; the minimal view keeps the state badge, UNKNOWN and its reason visible; a hidden part comes back with one
     click and its tooltip says why it was hidden; the window does not jump when parts hide or show; the budget tests
     pass; with the switch off the window is as in `v1.0.0`.
+  - *Done (2026-11-30)*: behind `zeroclutter`: `UI/Window.lua` (`combat` and `monitor.hideDelay`, the tabs out, the
+    `eye` button and its tooltip, the pill's quality line, the height of the parts shown), `UI/ThreatList.lua` (list
+    header and footer out, the footer back when it warns), `FocusList.Placed` and `/atw focus`, `CoachStrip.Placed` and
+    `Claim`; SPEC-03 §7.8, SPEC-09 Q45; previews `monitor-minimal` and `monitor-minimal-solo`; tests in `test_window`,
+    `test_comfort`, `test_focus_list`, `test_coach_strip` and `Tests/long/test_monitor_budget`. The wiki comes with the
+    card (M9.4): nothing is visible with the switch off.
 - Tests: additions to `test_window.lua`, `test_comfort.lua`, `test_focus_list.lua`, `test_coach_strip.lua`,
   `Tests/long/test_monitor_budget.lua`; a test that no frame is shown or hidden by the rules in combat lockdown where
   the game forbids it (the window is not protected: the mock's taint log stays empty).

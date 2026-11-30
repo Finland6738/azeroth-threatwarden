@@ -377,7 +377,7 @@ MODULE_ICONS = {
 }
 
 
-def window(theme, tab, body, x, y, scale=1.0, module="off", title_hidden=False, reports=False):
+def window(theme, tab, body, x, y, scale=1.0, module="off", title_hidden=False, reports=False, eye=""):
     """The window: wide (Settings, Info) or compact (Monitor); `x`, `y` its top-left corner on the stage."""
     compact = tab == "monitor"
     layout = "compact" if compact else "wide"
@@ -385,7 +385,9 @@ def window(theme, tab, body, x, y, scale=1.0, module="off", title_hidden=False, 
     tone = (f' style="color:var(--{token});background:color-mix(in srgb,var(--{token}) 16%,transparent)"'
             if compact and module != "off" else (f' style="color:var(--{token})"' if module != "off" else ""))
     state = f'<span class="state"{tone}>{_svg(MODULE_ICONS[module], 10)}{esc(T(key))}</span>'
-    icons = (f'<span class="icons"><span>{icon_unlock(12 if compact else 16)}</span>'
+    # `eye`: the svg of the eye button (M9.3), left of the lock while a part is out
+    button = f'<span style="color:var(--text-2)">{eye}</span>' if eye else ""
+    icons = (f'<span class="icons">{button}<span>{icon_unlock(12 if compact else 16)}</span>'
              f'<span>{icon_cross(12 if compact else 16)}</span></span>')
     if compact:
         name = "" if title_hidden else f'<span class="name">{esc(T("WINDOW_TITLE_COMPACT"))}</span>'

@@ -34,7 +34,8 @@
 -- ZC-09: no work per frame or tick; in combat MOBS_UPDATED is looked at only while the pull bar is out for
 -- "raid-role", and then at most the tracker's list (settings.mobs.max, at most 12).
 --
--- Bus: CLUTTER_CHANGED() once after every change of a part's state. Listens to CONFIG_CHANGED, COMBAT_STARTED,
+-- Bus: CLUTTER_CHANGED() once after every change of a part's state, or of whether there is something for the `eye`
+-- button (a fight or a demo starting or ending with the same parts out). Listens to CONFIG_CHANGED, COMBAT_STARTED,
 -- COMBAT_ENDED, GROUP_CHANGED, ENTERING_WORLD, PROFILE_CHANGED, PROFILE_ROLE_READ, MOBS_UPDATED, DEMO_CHANGED and
 -- TAB_CHANGED, registered at PLAYER_LOGIN and only while the `zeroclutter` switch is on (ZC-07): off, nothing is
 -- registered and every part is "shown". Nothing is saved: the group, the role, the reach, the revealed flag and the
@@ -47,7 +48,7 @@ local Clutter = {}
 ns.Clutter, ns.modules.Clutter = Clutter, Clutter
 
 local Compat, Config = ns.Compat, ns.Config
-local type, ipairs, pairs, tostring = type, ipairs, pairs, tostring
+local type, ipairs, pairs, tostring, next = type, ipairs, pairs, tostring, next
 
 Clutter.PARTS = { "tabs", "listhead", "footer", "focus", "strip" }
 Clutter.MINIMAL_PARTS = { tabs = true, listhead = true, footer = true }
@@ -73,6 +74,7 @@ Clutter.counts = { click = 0, group = 0, danger = 0, message = 0, warning = 0, r
 	opened = 0, closed = 0, changes = 0, scans = 0 }   -- since the addon was loaded
 
 local out = {}            -- part -> reason: the parts out now (nil: shown)
+local offered = false     -- something was out in a fight or a demo: the `eye` button had something to bring back
 local returned = {}       -- part -> cause: came back in this fight (or since the last rule decision)
 local fight = {}          -- what COMBAT_STARTED decided: fight.focus, fight.strip (reasons), fight.minimal, fight.reach
 local function switchOn() return ns.Features ~= nil and ns.Features.On("zeroclutter") end
@@ -216,6 +218,8 @@ local function refresh(cause)
 			out[part] = nextOut[part]
 		end
 	end
+	local offer = (Clutter.inCombat or inDemo()) and next(out) ~= nil or false
+	if offer ~= offered then offered, changed = offer, true end
 	if changed then
 		Clutter.counts.changes = Clutter.counts.changes + 1
 		emit("CLUTTER_CHANGED")

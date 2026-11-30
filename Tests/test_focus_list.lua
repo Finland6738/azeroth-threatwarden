@@ -582,3 +582,82 @@ describe("the demo", function()
 		falsy(F().bar:IsShown())
 	end)
 end)
+
+-- Zero-clutter (M9.3, SPEC-03 §7.4-§7.5; `zeroclutter` switch): the pull bar and the list out, the list closed at the
+-- start of a fight, the return for a danger to the player and for /atw focus.
+describe("zero-clutter: the pull bar", function()
+	before_boot(function(M) M.features = { monitor = true, multitarget = true, recording = false, zeroclutter = true } end)
+
+	local function Z() return Mock.ns.Clutter end
+
+	local function raid(role)
+		local party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" } }
+		for _, m in ipairs(PARTY) do if m.key ~= "tank" then party[#party + 1] = m end end
+		local pull = newPull(nil, { player = { class = "MAGE", role = role }, party = party })
+		Mock.group.Set{ raid = true, members = { "tank", "rogue", "healer" } }
+		return pull
+	end
+
+	local function play(pull)
+		pull:at(0):start()
+			:threat("boss", "tank", 1000):threat("boss", "player", { raw = 300, scaled = 30 })
+			:threat("loose", "rogue", 500):threat("loose", "tank", { raw = 100, scaled = 20 })
+		pull:to(3)
+		return pull
+	end
+
+	it("is there in a party, as before", function()
+		standard()
+		truthy(F().bar:IsShown())
+		truthy(FL().Placed())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("is out for a damage dealer in a raid, and the open list closes at the start of the next fight", function()
+		play(raid("DAMAGER"))
+		truthy(FL().Present())
+		falsy(FL().Placed())
+		falsy(F().bar:IsShown())
+		falsy(F().list:IsShown())
+		eq(Z().Shown("focus"), false)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("comes back, until the end of the fight, for a danger to the player", function()
+		local pull = play(raid("HEALER"))
+		falsy(F().bar:IsShown())
+		pull:at(4):threat("loose", "player", { raw = 900, scaled = 100 }):aggro("loose", "player")
+		pull:to(6)
+		truthy(F().bar:IsShown())
+		eq(Z().counts.danger, 1)
+		pull:at(7):aggro("loose", "tank"):drop("loose", "player")
+		pull:to(10)
+		truthy(F().bar:IsShown(), "until the end of the fight")
+	end)
+
+	it("is opened by /atw focus, which brings it back", function()
+		play(raid("DAMAGER"))
+		Mock.Slash("/atw focus")
+		truthy(F().bar:IsShown())
+		truthy(F().list:IsShown())
+		truthy(F().open)
+		eq(Z().counts.click, 1)
+		Mock.Slash("/atw focus")
+		falsy(F().open)
+		truthy(F().bar:IsShown())
+	end)
+
+	it("comes back with the eye button", function()
+		play(raid("DAMAGER"))
+		truthy(Z().Reveal())
+		truthy(F().bar:IsShown())
+		eq(#Mock.errors, 0)
+		deepEq(Mock.taint, {})
+	end)
+
+	it("stays with view.focus always", function()
+		truthy(Config():Set("account.settings.view.focus", "always"))
+		play(raid("DAMAGER"))
+		truthy(F().bar:IsShown())
+	end)
+end)

@@ -30,6 +30,14 @@ All notable changes to this project are documented here. The format follows
   `CLUTTER_CHANGED`, lets a part only come back during a fight, and brings the pull bar back for a danger to the player;
   a *Clutter* section in `/atw debug`. With the switch off nothing is registered, every part is shown, the Monitor card
   does not offer the new value and the window behaves as in `1.0.0`. The view comes in M9.3, the card in M9.4.
+- M9.3: the visible side of zero-clutter. *In combat only* opens the window at the start of a fight and, after the
+  delay chosen, closes the window the rule opened, also in a group; it stays closed at login. In the minimal combat view
+  the tabs, the list header and the footer are out; the footer comes back when it warns about the readings. The pull bar
+  is out and the Coach strip has no room where the rules say, `/atw focus` and the first message of a fight bring them
+  back, and an eye button in the title bar says what is hidden and why and brings everything back until the end of the
+  fight. An automatic height follows the parts shown, with the top edge kept still. While the footer is out the resize
+  grip is drawn only under the pointer. Previews `monitor-minimal` and `monitor-minimal-solo`. With the switch off the
+  window behaves as in `1.0.0`.
 
 ## [1.0.0-rc.1] - 2026-11-29
 

@@ -20,6 +20,9 @@
 --
 -- The `coach`, `mute` and `predict` marks follow `account.settings.marks` (M8.4, SPEC-07 §5.3): in "words only" a
 -- short word takes the icon's place unless it would leave the text less than MIN_TEXT; the tooltip says it all.
+-- With zero-clutter (SPEC-03 §7.4, Data/Clutter.lua) the strip of a player alone has no room until it has something to
+-- say: in a fight the first message brings the room back until the end of it (:Claim, before it is drawn); out of
+-- combat the room is there only while a message is held.
 -- An alert is kept only while the strip can show it (an old alert is of no use, SPEC-04 §1.4). Redrawn on its own
 -- events only, never per tick; the texts are written only when they change.
 local ADDON_NAME, ns = ...
@@ -85,6 +88,27 @@ local function nameOf(unitKey)
 		if rec and rec.unitKey == unitKey then return ns.ThreatList.UnitLabel(rec) end
 	end
 	return nil
+end
+
+-- Zero-clutter keeps the strip without its room (false with the `zeroclutter` switch off).
+local function waiting() return ns.Clutter ~= nil and not ns.Clutter.Shown("strip") end
+
+-- Is there a message to show: a note, an alert, the notice or the Coach's tip?
+function CoachStrip.Speaking()
+	return note ~= nil or alert.on or notice.on or (coachOn() and ns.Coach.Current() ~= nil) or false
+end
+
+-- Does the strip take its room in the view?
+function CoachStrip.Placed()
+	return CoachStrip.Present() and (not waiting() or CoachStrip.Speaking())
+end
+
+-- In a fight the first message brings the room back for the rest of it (SPEC-03 §7.4). The view calls it before it
+-- places its parts.
+function CoachStrip.Claim()
+	if waiting() and ns.Clutter.inCombat and CoachStrip.Present() and CoachStrip.Speaking() then
+		ns.Clutter.Return("strip", "message")
+	end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -297,6 +321,13 @@ local function update()
 	if CoachStrip.frame then CoachStrip.frame:Update() end
 end
 
+local redrawView
+
+-- After a message came or went: the strip drawn again, the whole view when zero-clutter gives or takes its room.
+local function settle()
+	if waiting() then redrawView() else update() end
+end
+
 local function dropAlert()
 	alert.on = false
 	alertToken = alertToken + 1
@@ -306,8 +337,6 @@ local function dropNote()
 	note = nil
 	noteToken = noteToken + 1
 end
-
-local redrawView
 
 local function dropNotice()
 	if not notice.on then return end
@@ -353,7 +382,8 @@ end
 local function onAlert(raised)
 	if not alertsOn() or not raised.window then return end
 	local f = CoachStrip.frame
-	if not f or not f:IsVisible() then return end
+	-- a strip without its room can still show it: the room opens with the message
+	if not f or not (f:IsVisible() or (waiting() and f:GetParent():IsVisible())) then return end
 	if alert.on and raised.severity < alert.severity then return end
 	local message, reason = ns.Alerts.Text(raised, nameOf)
 	if not message then return end
@@ -368,9 +398,9 @@ local function onAlert(raised)
 	Compat.After(ns.Alerts.HOLD, function()
 		if mine ~= alertToken then return end
 		alert.on = false
-		update()
+		settle()
 	end)
-	update()
+	settle()
 end
 
 local function onMute(value)
@@ -382,9 +412,9 @@ local function onMute(value)
 	Compat.After(CoachStrip.NOTE_HOLD, function()
 		if mine ~= noteToken then return end
 		note = nil
-		update()
+		settle()
 	end)
-	update()
+	settle()
 end
 
 function redrawView()
@@ -396,7 +426,7 @@ end
 if ns.Bus then
 	local Bus = ns.Bus
 	Bus.On("ALERT_RAISED", onAlert)
-	Bus.On("COACH_TIP", update)
+	Bus.On("COACH_TIP", settle)
 	Bus.On("MUTE_CHANGED", onMute)
 	Bus.On("COMBAT_STARTED", function()
 		if notice.on then

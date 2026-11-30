@@ -1076,4 +1076,15 @@ ns.Locale.Register("itIT", {
 	MARK_PIN = "Fisso",
 	MARK_COACH = "Coach",
 	MARK_MUTE = "Muto",
+
+	-- zero-clutter (M9.3, SPEC-03 §7.5): il tooltip del pulsante con l'occhio, cosa è fuori dalla finestra e perché
+	CLUTTER_TIP_TITLE = "Nascosto per tenere piccola la finestra",
+	CLUTTER_TIP_MINIMAL = "Schede, intestazione dell'elenco e piede: vista minima in combattimento",
+	CLUTTER_TIP_MINIMAL_NO_FOOTER = "Schede e intestazione dell'elenco: vista minima in combattimento",
+	CLUTTER_TIP_SOLO = "Barra del pull: non sei in un gruppo",
+	CLUTTER_TIP_REACH = "Barra del pull: qui non si legge nessun altro mob",
+	CLUTTER_TIP_RAID_ROLE = "Barra del pull: nascosta per guaritori e danni in raid (ruolo nel gruppo: %s, %s)",
+	CLUTTER_TIP_STRIP = "Striscia del Coach: si apre con il primo messaggio",
+	CLUTTER_TIP_CLICK = "Clic: mostra tutto fino alla fine di questo scontro.",
+	CLUTTER_TIP_SETTINGS = "Impostazioni → Vista in combattimento",
 })

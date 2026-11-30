@@ -1077,4 +1077,15 @@ ns.Locale.Register("enUS", {
 	MARK_PIN = "Pinned",
 	MARK_COACH = "Coach",
 	MARK_MUTE = "Muted",
+
+	-- zero-clutter (M9.3, SPEC-03 §7.5): the tooltip of the eye button, what is out of the window and why
+	CLUTTER_TIP_TITLE = "Hidden to keep the window small",
+	CLUTTER_TIP_MINIMAL = "Tabs, list header and footer: minimal combat view",
+	CLUTTER_TIP_MINIMAL_NO_FOOTER = "Tabs and list header: minimal combat view",
+	CLUTTER_TIP_SOLO = "Pull bar: you are not in a group",
+	CLUTTER_TIP_REACH = "Pull bar: no other mob can be read here",
+	CLUTTER_TIP_RAID_ROLE = "Pull bar: hidden for healers and damage dealers in a raid (group role: %s, %s)",
+	CLUTTER_TIP_STRIP = "Coach strip: opens with the first message",
+	CLUTTER_TIP_CLICK = "Click: show everything until the end of this fight.",
+	CLUTTER_TIP_SETTINGS = "Settings → Combat view",
 })

@@ -472,3 +472,32 @@ describe("the budget of one tick in a raid of 40 with everything of M8, marks " 
 end)
 end
 
+
+-- Zero-clutter (M9.3, SPEC-08 §8): the tick in a raid of 40 with the `zeroclutter` switch on: the minimal combat view,
+-- the player a damage dealer (the pull bar out), the alerts, the Coach and the other mobs read. The budgets of the
+-- monitor alone for the work and the time.
+describe("the budget of one tick in a raid of 40 with zero-clutter (M9.3)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = false, multitarget = true,
+			zeroclutter = true }
+	end)
+
+	for _, case in ipairs({ { id = "one", name = "on one mob" }, { id = "switching", name = "with new targets" } }) do
+		it("stays inside its budget at 5 Hz " .. case.name, function()
+			local tick = setup(5, case.id == "switching", false, 25)
+			local ns = Mock.ns
+			truthy(ns.Clutter.Minimal(), "the minimal view applies")
+			local instructions, bytes, time, ms = measure(tick)
+			falsy(ns.ThreatList.view.listHead:IsShown())
+			eq(#Mock.errors, 0)
+			eq(ns.Bus.errorCount, 0)
+			deepEq(Mock.taint, {})
+			T.log(("zero-clutter, 5 Hz %s: %.2f ms/tick (time %.2f), %.0f instructions, %.1f B/tick"):format(case.name, ms,
+				time, instructions, bytes))
+			truthy(instructions <= BUDGET.instructions,
+				("work: %.0f instructions per tick, budget %d"):format(instructions, BUDGET.instructions))
+			truthy(bytes <= 1200, ("allocation: %.1f B per tick, budget 1200"):format(bytes))
+			truthy(time <= BUDGET.time, ("time: %.1f reference units per tick, budget %d"):format(time, BUDGET.time))
+		end)
+	end
+end)
