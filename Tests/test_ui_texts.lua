@@ -419,3 +419,116 @@ describe("the short words fit their places in every language (SPEC-07 §5.3, SPE
 			minWidth), { "STATE_DANGER", "MARK_UP", "MARK_PIN", "the compact tabs: 380" })
 	end)
 end)
+
+describe("nothing on screen without a locale key, with the Combat view card (M9.4)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, multitarget = true, profiles = true, zeroclutter = true }
+		M.OnFilesLoaded(function() mark("enUS") end)
+	end)
+
+	it("in every state the card can show", function()
+		local ATW = AzerothThreatwarden
+		local shown, used = {}, {}
+		local function read()
+			ATW.Window:Frame().pages.settings.view:Refresh()
+			for _, text in ipairs(texts({ ATW.Window:Frame() })) do shown[#shown + 1] = text end
+		end
+		build()
+		local f = ATW.Window:Frame().pages.settings.view.settings
+		read()
+		for _, mode in ipairs({ "combat", "always", "manual", "auto" }) do
+			f.viewShow:Select(mode)
+			read()
+		end
+		Mock.units.Add("tank", { class = "WARRIOR", role = "TANK" })
+		Mock.group.Set{ members = { "tank" } }
+		read()
+		Mock.group.Set{ raid = true, members = { "tank" } }
+		for _, r in ipairs({ "HEALER", "NONE" }) do
+			Mock.player.role = r
+			Mock.Fire("PLAYER_ROLES_ASSIGNED")
+			read()
+		end
+		UnitGroupRolesAssigned = function() return Mock.Secret("string") end
+		Mock.Fire("PLAYER_ROLES_ASSIGNED")
+		read()
+		ATW.Config:Set("account.settings.mobs.enabled", false)
+		ATW.Config:Set("account.settings.coach.enabled", false)
+		ATW.Config:Set("account.settings.alerts.window", false)
+		read()
+		for _, region in ipairs({ f.viewFocus.row, f.viewStrip.row }) do
+			Mock.RunScript(region, "OnEnter")
+			for _, line in ipairs(ATW.Widgets.Tooltip.Lines()) do shown[#shown + 1] = line end
+			Mock.RunScript(region, "OnLeave")
+		end
+		Mock.combat.Enter()
+		ATW.Window:SelectTab("settings")
+		read()
+		local bad = {}
+		for _, text in ipairs(shown) do
+			if leftover((text:gsub("…", ""))) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		local all = table.concat(shown, "\n")
+		for _, key in ipairs({ "SET_VIEW", "SET_VIEW_SHOW_NOTE_AUTO", "SET_VIEW_SHOW_NOTE_COMBAT",
+			"SET_VIEW_SHOW_NOTE_ALWAYS", "SET_VIEW_SHOW_NOTE_MANUAL", "SET_VIEW_DELAY", "SET_VIEW_MINIMAL_NOTE",
+			"SET_VIEW_PROFILE_NOTE", "SET_VIEW_COMBAT", "VIEW_NOW", "VIEW_NOW_SOLO", "VIEW_NOW_PARTY", "VIEW_NOW_RAID",
+			"VIEW_NOW_RAID_NO_ROLE", "VIEW_NOW_RAID_UNREAD", "VIEW_NOW_BAR_OFF", "VIEW_NOW_STRIP_OFF", "VIEW_STRIP_OFF",
+			"CMD_FOCUS_OFF" }) do
+			contains(all, key, key .. " was on screen")
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the Combat view card in Italian (M9.4)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, multitarget = true, profiles = true, zeroclutter = true }
+		M.player.locale = "itIT"
+	end)
+
+	it("shows no English text that has an Italian one", function()
+		local ATW = AzerothThreatwarden
+		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
+		local translated = {}
+		for key, text in pairs(en) do
+			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+		end
+		build()
+		ATW.Window:Frame().pages.settings.view:Refresh()
+		local found = {}
+		for _, text in ipairs(texts({ ATW.Window:Frame() })) do
+			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
+		end
+		deepEq(found, {})
+		eq(#Mock.errors, 0)
+	end)
+
+	-- At the narrowest column (the window at its minimum width) every label and its control share a row without
+	-- running over each other, in every language.
+	for _, code in ipairs({ "enUS", "itIT" }) do
+		it("fits its rows at the minimum size in " .. code, function()
+			boot(function(M)
+				M.features = { monitor = true, alerts = true, coach = true, multitarget = true, profiles = true,
+					zeroclutter = true }
+				M.player.locale = code
+			end)
+			local ATW = AzerothThreatwarden
+			ATW.Window:OpenPage("settings")
+			local view = ATW.Window:Frame().pages.settings.view
+			local width = ATW.Config.SIZES.wide.minW - 2 * 20
+			Mock.RunScript(view, "OnSizeChanged", width, 400)
+			local f = view.settings
+			local inner = f.combatCard:GetWidth() - 2 * ATW.Settings.CARD_PAD
+			for _, row in ipairs({ f.viewShow:GetParent(), f.hideDelay:GetParent(), f.viewMinimal, f.viewFocus.row,
+				f.viewStrip.row }) do
+				local need = row.label:GetStringWidth() + 12 + row.control:GetWidth()
+				truthy(need <= inner, code .. ": " .. tostring(row.label:GetText()) .. " needs " .. need .. " of " .. inner)
+			end
+			for _, mode in ipairs({ "auto", "combat", "always", "manual" }) do
+				f.viewShow:Select(mode)
+				truthy(f.viewShow.label:GetStringWidth() <= f.viewShow:GetWidth() - 36, code .. " " .. mode)
+			end
+		end)
+	end
+end)

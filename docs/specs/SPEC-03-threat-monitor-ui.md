@@ -914,6 +914,20 @@ Tutte per **account**, schema 9 ([SPEC-02 §3.13](SPEC-02-data-model-storage.md#
   - `CLUTTER_CHANGED` esce anche quando compare o sparisce qualcosa per il pulsante `eye` (un combattimento o una demo
     che inizia o finisce con le stesse parti fuori).
 
+- *Realizzato in M9.4* (2026-11-30), `UI/Settings.lua`, `Core/Commands.lua`:
+  - La card c'è con l'interruttore acceso e il monitor; con l'interruttore spento la card *Monitor* tiene il suo
+    segmentato come nella `v1.0.0`. L'ordine del menu è *In group or combat · In combat only · Always · Manually*, e
+    sotto una riga dice che cosa fa la scelta.
+  - La barra del pull «esiste» con `multitarget` e `mobs.enabled` (`Clutter.FocusExists`), la striscia quando
+    `CoachStrip.Present()`; il tooltip del motivo sta sulla riga e sui segmenti spenti.
+  - *Smart, now:* si compone di tre pezzi (gruppo e ruolo, barra, striscia). Con l'interruttore `profiles` spento il
+    ruolo si legge solo a `COMBAT_STARTED`: prima dice che in raid il ruolo non è letto.
+  - *Applies at the next fight* resta scritto per tutto il combattimento. La card ascolta `COMBAT_STARTED`,
+    `COMBAT_ENDED`, `GROUP_CHANGED`, `PROFILE_ROLE_READ` e `CLUTTER_CHANGED`, registrati alla prima costruzione, dopo
+    quelli di `Data/Clutter.lua`.
+  - `/atw view` mostra tutto quando il pulsante `eye` c'è (`Window.ClutterTip`), anche a finestra chiusa, senza aprirla;
+    altrimenti `Settings.ShowCombatView()`. Serve anche l'interruttore `monitor`.
+
 ### 7.9 Test per step
 
 Ogni test che passa per il ruolo gira su ogni risposta di `Compat.Unit.Role("player")` (`TANK`, `HEALER`, `DAMAGER`,

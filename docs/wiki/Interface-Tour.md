@@ -25,6 +25,13 @@ In a fight a strip above the list shows [[alerts and advice|Alerts-and-Coach]]:
 
 ![The strip of a damage dealer, theme Nebula](../specs/mockups/previews/coach-dps-nebula.webp)
 
+From `v1.1.0` (not in the current release yet) the window can leave room to the game by itself
+([[Zero-clutter|Threat-Monitor#zero-clutter]]): in combat the tabs, the list header and the footer step aside, and the
+**eye button** in the title bar brings everything back. The choices are on the
+[[Combat view card|Settings#combat-view]] of Settings:
+
+![The Combat view card, theme Nebula: the top and the page scrolled down](../specs/mockups/previews/settings-combat-view-nebula.webp)
+
 ## Reports, replay and analytics with clicks only
 
 No command is needed:

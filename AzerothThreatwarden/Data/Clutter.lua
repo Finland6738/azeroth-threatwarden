@@ -125,6 +125,8 @@ local function focusExists()
 	return ns.Features ~= nil and ns.Features.On("multitarget") and get("account.settings.mobs.enabled") ~= false
 end
 
+Clutter.FocusExists = focusExists
+
 local function onMonitor()
 	local tab = Clutter.tab
 	if tab == nil then tab = get("char.ui.lastTab") or "monitor" end
@@ -288,8 +290,8 @@ function Clutter.Return(part, cause)
 end
 
 -- What the *Smart* rules do in the group and with the role of now (the *Smart, now:* line of the Combat view card,
--- M9.4): { group, role, roleReason, reach, reachReason, focus = reason or nil, strip = reason or nil, raid = the
--- pull bar would be out in a raid for this role }. Off: nil.
+-- UI/Settings.lua): { group, role, roleReason, reach, reachReason, focus = reason or nil, strip = reason or nil }.
+-- Off: nil.
 function Clutter.Explain()
 	if not Clutter.enabled then return nil end
 	local reach, reachReason = liveReach()

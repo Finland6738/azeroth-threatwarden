@@ -146,6 +146,37 @@ Salvata per personaggio, tranne il pulsante della minimappa (tutto l'account).
 | Mostra il pulsante sulla minimappa | mostra o nasconde il pulsante | sì |
 | Ripristina finestra | posizione, dimensioni e scala predefinite, *Altezza automatica* di nuovo accesa, finestra al centro (come `/atw reset`) | — |
 
+## Vista in combattimento
+
+> **Dalla `v1.1.0`**: non è ancora nella versione attuale, e non è verificata in gioco.
+
+La card *Vista in combattimento*, subito dopo *Finestra*, regola lo
+[zero-clutter](Threat-Monitor-it#zero-clutter) della finestra: quando si mostra da sola e quali parti si fanno da
+parte. Si salva per tutto l'account; *Barra del pull* e *Striscia del Coach* stanno anche nel tuo
+[profilo per ruolo](#profili-per-ruolo).
+
+![La card Vista in combattimento, tema Nebula: la parte alta e la pagina scorsa in basso](../specs/mockups/previews/settings-combat-view-nebula.webp)
+
+![La card Vista in combattimento in italiano, tema Warden](../specs/mockups/previews/settings-combat-view-warden-it.webp)
+
+| Opzione | Cosa fa | Scelte | Predefinito |
+|---|---|---|---|
+| Mostra la finestra | quando la finestra si apre e si chiude da sola (prende il posto di *Quando si mostra la finestra* della card Monitor) | In gruppo o in lotta, Solo in combattimento, Sempre, A mano | In gruppo o in lotta |
+| Chiudi dopo lo scontro | secondi fra la fine di uno scontro e la chiusura della finestra; 0 chiude subito. Attenuato con *Sempre* e *A mano* | da 0 a 60 s | 10 s |
+| Vista minima in combattimento | schede, intestazione dell'elenco e piede si fanno da parte durante uno scontro | sì / no | sì |
+| Barra del pull | *Intelligente* nasconde la [barra del pull](Dungeon-Focus-it) dove non serve; *Sempre* la tiene. Attenuata mentre *Segui gli altri mob* è spento | Intelligente, Sempre | Intelligente |
+| Striscia del Coach | *Intelligente* non dà posto alla [striscia](Alerts-and-Coach-it) quando sei da solo, finché non ha qualcosa da dire; *Sempre* la tiene. Attenuata mentre il Coach e il messaggio degli avvisi sono spenti | Intelligente, Sempre | Intelligente |
+
+- **Solo in combattimento**: la finestra si apre quando inizia uno scontro, da solo o in gruppo (entrare in un gruppo
+  non la apre), e si chiude dopo l'attesa, anche in gruppo. Si chiude solo una finestra che ha aperto da sé: una aperta
+  da te resta. All'accesso è chiusa.
+- Le altre tre scelte sono quelle di [quando si mostra la finestra](#monitor).
+- La riga **Intelligente, adesso:** dice cosa fanno le regole *Intelligente* nel tuo gruppo e con il tuo ruolo in quel
+  momento. Quali parti escono e perché è in [Zero-clutter](Threat-Monitor-it#zero-clutter).
+- Fuori dal combattimento ogni scelta vale **subito**. Durante uno scontro una parte può solo tornare: ciò che una
+  scelta toglie aspetta lo scontro successivo, e la card lo dice (*Vale dal prossimo scontro*).
+- I tre [profili per ruolo](#profili-per-ruolo) partono con *Intelligente* per entrambe le parti.
+
 ## Monitor
 
 Salvato per tutto l'account. Ogni modifica si applica subito, anche a una
@@ -159,7 +190,7 @@ Salvato per tutto l'account. Ogni modifica si applica subito, anche a una
 | Soglia di pericolo | da questa quota, **Pericolo** | dal 60 % al 100 % | 91 % |
 | Letture al secondo | ogni quanto si legge la threat in combattimento: una frequenza più alta reagisce prima e costa di più | da 2 a 10 Hz | 5 Hz |
 | Unità per lettura | quante unità si leggono ogni volta; in un gruppo più grande le altre si leggono a turno (tu, il famiglio, i tank e chi tiene il nemico ogni volta) | da 5 a 40 | 40 |
-| Quando si mostra la finestra | vedi sotto | In gruppo o in lotta, Sempre, A mano | In gruppo o in lotta |
+| Quando si mostra la finestra | vedi sotto; dalla `v1.1.0` passa nella [card Vista in combattimento](#vista-in-combattimento) | In gruppo o in lotta, Sempre, A mano | In gruppo o in lotta |
 | Ordine dell'elenco | *Percentuale*, *Threat assoluta*, *Rischio*, *Variazione recente* (anche il pulsante **Ordine** dell'elenco) | | Percentuale |
 | Tienimi in cima | la tua riga viene per prima (anche **Io in cima** nell'elenco) | sì / no | no |
 | Segui il bersaglio di un alleato | con un alleato selezionato (il tank), il monitor mostra il nemico che ha come bersaglio | sì / no | sì |

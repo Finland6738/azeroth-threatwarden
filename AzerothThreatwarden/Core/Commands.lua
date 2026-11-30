@@ -102,6 +102,13 @@ local function profile(rest)
 	say(L["SET_NOT_SAVED"]:format(tostring(why)))
 end
 
+-- /atw view (SPEC-03 §7.7): as a click on the `eye` button, every part out shown until the end of the fight; with
+-- nothing out, the Combat view card of Settings.
+local function combatView()
+	if ns.Window.ClutterTip() and ns.Clutter.Reveal() then return say(L["CMD_VIEW_SHOWN"]) end
+	ns.Settings.ShowCombatView()
+end
+
 -- In the order of `help`. `help`: the key of its line. `feature` and `version`: a part of a later milestone.
 Commands.LIST = {
 	{ name = "show", help = "HELP_SHOW", run = function() ns.Window:Open() end },
@@ -125,6 +132,8 @@ Commands.LIST = {
 	{ name = "replay", help = "HELP_REPLAY", feature = "replay", also = "timeline", version = "v0.5.0", run = replay },
 	{ name = "focus", help = "HELP_FOCUS", feature = "multitarget", also = "monitor", version = "v0.7.0", run = focus },
 	{ name = "profile", help = "HELP_PROFILE", feature = "profiles", version = "v0.8.0", run = profile },
+	{ name = "view", help = "HELP_VIEW", feature = "zeroclutter", also = "monitor", version = "v1.1.0",
+		run = combatView },
 }
 
 local function featureOn(name) return name == nil or (ns.Features ~= nil and ns.Features.On(name)) end

@@ -441,6 +441,29 @@ def settings_alerts(theme):
     return page(theme, 0, cards, LEFT, module="idle") + page(theme, 0, cards, RIGHT, 330, "idle")
 
 
+# The Combat view card of Settings (M9.4, with the `zeroclutter` switch on), for a player alone: the top of the card and
+# the page scrolled to what the Smart rules do now.
+def combat_view_card():
+    def smart(name, off=""):
+        return row(T(name), seg([T("VIEW_PART_AUTO"), T("VIEW_PART_ALWAYS")], 0, off))
+
+    now = T("VIEW_NOW", T("VIEW_NOW_SOLO"), T("VIEW_NOW_NO_BAR"), T("VIEW_NOW_STRIP_QUIET"))
+    inner = (row(T("SET_VIEW_SHOW"), select(T("SHOW_COMBAT"))) + note(T("SET_VIEW_SHOW_NOTE_COMBAT"))
+             + row(T("SET_VIEW_DELAY"), lib.slider(10 / 60, T("SET_SECONDS", 10)))
+             + row(T("SET_VIEW_MINIMAL"), switch(True)) + note(T("SET_VIEW_MINIMAL_NOTE"))
+             + smart("SET_VIEW_FOCUS") + smart("SET_VIEW_STRIP")
+             + note(now, "margin-top:12px;color:var(--text-2)")
+             + note(T("SET_VIEW_PROFILE_NOTE"), "margin-top:8px"))
+    return card(T("SET_VIEW"), inner)
+
+
+def settings_combat_view(theme):
+    reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT_PROFILES"))}</div>'
+                 + button(T("SET_RESET_BUTTON"), "wide"))
+    cards = [combat_view_card(), reset]
+    return page(theme, 0, cards, LEFT, module="idle") + page(theme, 0, cards, RIGHT, 170, "idle")
+
+
 # ---- the Reports tab (UI/Reports.lua). Invented data: the places, the players and the fights do not exist. -----------
 
 def cat(kind, label=None):
@@ -1000,6 +1023,9 @@ MONITOR_KINDS = [
     ("settings-monitor", settings_monitor, ["nebula", "warden"],
      "Settings: the Monitor card, its top and the page scrolled down",
      "Impostazioni: la card Monitor, la parte alta e la pagina scorsa in basso"),
+    ("settings-combat-view", settings_combat_view, ["nebula", "warden"],
+     "Settings: the Combat view card, its top and the page scrolled down (v1.1.0)",
+     "Impostazioni: la card Vista in combattimento, la parte alta e la pagina scorsa in basso (v1.1.0)"),
     ("settings-alerts", settings_alerts, ["nebula", "warden"],
      "Settings: the Alerts card with the note of the game's own threat warning",
      "Impostazioni: la card Avvisi con la nota dell'avviso della threat del gioco"),

@@ -1249,3 +1249,218 @@ describe("the Appearance card with the accessibility switch off", function()
 		isNil(f.palettePreview)
 	end)
 end)
+
+-- The *Combat view* card (SPEC-03 §7.7, M9.4): only with the `zeroclutter` switch on; every control changes what the
+-- window shows, at once out of combat and at the next fight what a choice takes away.
+describe("the Combat view card (SPEC-03 §7.7)", function()
+	local ON = { monitor = true, multitarget = true, alerts = true, coach = true, profiles = false, heatmap = false,
+		zeroclutter = true }
+	before_boot(function(M) M.features = ON end)
+
+	local function settings() return account() end
+	local function Z() return AzerothThreatwarden.Clutter end
+	local function slide(box, value)
+		Mock.RunScript(box.slider, "OnMouseDown", "LeftButton")
+		box.slider:SetValue(value)
+		Mock.RunScript(box.slider, "OnMouseUp", "LeftButton")
+	end
+	local function ensureMate()
+		if not Mock.units.Get("tank") then Mock.units.Add("tank", { class = "WARRIOR", role = "TANK" }) end
+	end
+	local function join(raid)
+		ensureMate()
+		Mock.group.Set{ raid = raid == true, members = { "tank" } }
+	end
+	local function role(r)
+		Mock.player.role = r
+		Mock.Fire("PLAYER_ROLES_ASSIGNED")
+	end
+
+	it("comes after Window, and takes When the window shows away from the Monitor card", function()
+		local f = open()
+		eq(#f.cards, 10)
+		eq(f.cards[5], f.combatCard)
+		eq(f.cards[6], f.monitorCard)
+		truthy(f.combatCard:IsShown())
+		isNil(f.show)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("shows the saved values with the defaults of SPEC-03 §7.6", function()
+		local f = open()
+		eq(f.viewShow:Selected(), "auto")
+		eq(f.viewShowNote:GetText(), "Opens when a fight starts or you join a group, and closes after a fight outside a group.")
+		eq(f.hideDelay.value:GetText(), "10 s")
+		truthy(f.viewMinimal.control:IsOn())
+		eq(f.viewFocus:Active(), "auto")
+		eq(f.viewStrip:Active(), "auto")
+		falsy(f.viewWait:IsShown())
+		isNil(f.viewProfile, "no profile note without the profiles")
+	end)
+
+	it("writes every choice, and the window obeys at once", function()
+		local seen = {}
+		AzerothThreatwarden.Bus.On("SETTINGS_CHANGED", function(key) seen[#seen + 1] = key end)
+		local f = open()
+		f.viewShow:Select("combat")
+		eq(settings().monitor.show, "combat")
+		eq(AzerothThreatwarden.Window.ShowMode(), "combat")
+		eq(f.viewShowNote:GetText(),
+			"Opens when a fight starts and closes after it, in a group too. A window you opened yourself stays.")
+		slide(f.hideDelay, 30)
+		eq(settings().monitor.hideDelay, 30)
+		eq(AzerothThreatwarden.Window.HideDelay(), 30)
+		f.viewMinimal.control:Click()
+		eq(settings().view.minimal, false)
+		f.viewFocus.buttons.always:Click()
+		eq(settings().view.focus, "always")
+		f.viewStrip.buttons.always:Click()
+		eq(settings().view.strip, "always")
+		deepEq(seen, { "account.settings.monitor.show", "account.settings.monitor.hideDelay",
+			"account.settings.view.minimal", "account.settings.view.focus", "account.settings.view.strip" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("dims the delay while the window never closes by itself", function()
+		local f = open()
+		for _, mode in ipairs({ "always", "manual" }) do
+			f.viewShow:Select(mode)
+			falsy(f.hideDelay.slider:IsEnabled(), mode)
+			eq(f.hideDelay:GetAlpha(), 0.45)
+		end
+		for _, mode in ipairs({ "combat", "auto" }) do
+			f.viewShow:Select(mode)
+			truthy(f.hideDelay.slider:IsEnabled(), mode)
+			eq(f.hideDelay:GetAlpha(), 1)
+		end
+	end)
+
+	it("dims the pull bar and the Coach strip where they do not exist, with the reason in a tooltip", function()
+		local f = open()
+		local Config_, Tip = Config(), AzerothThreatwarden.Widgets.Tooltip
+		local function tipOf(region)
+			Mock.RunScript(region, "OnEnter")
+			local text = table.concat(Tip.Lines(), "\n")
+			local shown = Tip.IsShown()
+			Mock.RunScript(region, "OnLeave")
+			return shown and text or nil
+		end
+		isNil(tipOf(f.viewFocus.row))
+		isNil(tipOf(f.viewStrip.buttons.auto))
+		Config_:Set("account.settings.mobs.enabled", false)
+		eq(f.viewFocus.enabled, false)
+		eq(tipOf(f.viewFocus.row), "Other mobs are off in Settings.")
+		eq(tipOf(f.viewFocus.buttons.always), "Other mobs are off in Settings.")
+		matches(f.viewNow:GetText(), "no pull bar %(other mobs are off%)")
+		Config_:Set("account.settings.coach.enabled", false)
+		truthy(f.viewStrip.enabled, "the alert message still wants the strip")
+		Config_:Set("account.settings.alerts.window", false)
+		eq(f.viewStrip.enabled, false)
+		eq(tipOf(f.viewStrip.row), "The Coach and the alert message are off in Settings.")
+		matches(f.viewNow:GetText(), "no Coach strip")
+		Config_:Set("account.settings.mobs.enabled", true)
+		truthy(f.viewFocus.enabled)
+	end)
+
+	it("says what the Smart rules do in the group and with the role of now", function()
+		-- the role is read at the events of the profiles (shipped on)
+		boot(function(M)
+			M.features = { monitor = true, multitarget = true, alerts = true, coach = true, heatmap = false,
+				profiles = true, zeroclutter = true }
+		end)
+		local f = open()
+		eq(f.viewNow:GetText(), "Smart, now: you are alone: no pull bar, the Coach strip opens with its first message.")
+		join(false)
+		eq(f.viewNow:GetText(), "Smart, now: you are in a party: the pull bar stays, the Coach strip stays.")
+		join(true)
+		role("HEALER")
+		eq(f.viewNow:GetText(), "Smart, now: you are in a raid (group role: Healer, detected): the pull bar comes back "
+			.. "for a danger to you, the Coach strip stays.")
+		role("NONE")
+		eq(f.viewNow:GetText(), "Smart, now: you are in a raid (no group role): the pull bar stays, the Coach strip stays.")
+		UnitGroupRolesAssigned = function() return Mock.Secret("string") end
+		Mock.Fire("PLAYER_ROLES_ASSIGNED")
+		matches(f.viewNow:GetText(), "^Smart, now: you are in a raid %(")
+	end)
+
+	it("says the raid role is not read before a fight without the profiles", function()
+		join(true)
+		role("HEALER")
+		local f = open()
+		eq(f.viewNow:GetText(),
+			"Smart, now: you are in a raid (group role not read): the pull bar stays, the Coach strip stays.")
+	end)
+
+	it("says that a choice taking a part away waits for the next fight", function()
+		join(false)
+		local f = open()
+		falsy(f.viewWait:IsShown())
+		Mock.combat.Enter()
+		W():SelectTab("settings")
+		truthy(f.viewWait:IsShown())
+		eq(f.viewWait:GetText(), "Applies at the next fight: during this one a part can only come back.")
+		Mock.combat.Leave()
+		falsy(f.viewWait:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("changes what the minimal view shows: at once back in a fight, at the next fight taken away", function()
+		join(false)
+		local f = open()
+		Mock.combat.Enter()
+		W():SelectTab("monitor")
+		eq(Z().State("tabs"), "hidden")
+		W():SelectTab("settings")
+		f.viewMinimal.control:Click()
+		W():SelectTab("monitor")
+		eq(Z().State("tabs"), "shown", "off: back at once")
+		W():SelectTab("settings")
+		f.viewMinimal.control:Click()
+		W():SelectTab("monitor")
+		eq(Z().State("tabs"), "shown", "on again: it waits for the next fight")
+		Mock.combat.Leave()
+		Mock.combat.Enter()
+		eq(Z().State("tabs"), "hidden")
+		truthy(not W():Frame().tabs.compact:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("changes the pull bar and the strip: at once out of combat, at the next fight in combat", function()
+		local f = open()
+		eq(Z().State("focus"), "hidden", "alone: out by the Smart rules")
+		eq(Z().State("strip"), "waiting")
+		f.viewFocus.buttons.always:Click()
+		f.viewStrip.buttons.always:Click()
+		eq(Z().State("focus"), "shown")
+		eq(Z().State("strip"), "shown")
+		Mock.combat.Enter()
+		W():SelectTab("settings")
+		f.viewFocus.buttons.auto:Click()
+		f.viewStrip.buttons.auto:Click()
+		eq(Z().State("focus"), "shown", "waits")
+		eq(Z().State("strip"), "shown", "waits")
+		Mock.combat.Leave()
+		Mock.combat.Enter()
+		eq(Z().State("focus"), "hidden")
+		eq(Z().State("strip"), "waiting")
+	end)
+
+	it("says Not saved on read-only data", function()
+		boot(function(M)
+			M.features = ON
+			M.saved = { AzerothThreatwardenDB = { schema = 999 } }
+		end)
+		local f = open()
+		f.viewMinimal.control:Click()
+		matches(f.combatCard.status:GetText(), "^Not saved")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("is not there with the switch off, and the Monitor card keeps When the window shows", function()
+		boot(function(M) M.features = { monitor = true, zeroclutter = false, profiles = false, heatmap = false } end)
+		local f = open()
+		isNil(f.combatCard)
+		notNil(f.show)
+		isNil(f.show.buttons.combat)
+	end)
+end)

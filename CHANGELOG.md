@@ -38,6 +38,12 @@ All notable changes to this project are documented here. The format follows
   fight. An automatic height follows the parts shown, with the top edge kept still. While the footer is out the resize
   grip is drawn only under the pointer. Previews `monitor-minimal` and `monitor-minimal-solo`. With the switch off the
   window behaves as in `1.0.0`.
+- M9.4: the *Combat view* card of Settings, after *Window*: *Show the window* with *In combat only* (it replaces *When
+  the window shows* of the Monitor card), *Hide after combat*, *Minimal view in combat*, *Pull bar* and *Coach strip* on
+  *Smart* or *Always* (kept in the role profile; dimmed with the reason where the part does not exist), a line that says
+  what the *Smart* rules do now, and *Applies at the next fight* during a fight. `/atw view` shows every hidden part
+  until the end of the fight, or opens the card when nothing is hidden. Manual: *Combat view* in Settings, *Zero-clutter*
+  in Threat Monitor, the interface tour and the commands, in both languages; preview `settings-combat-view`.
 
 ## [1.0.0-rc.1] - 2026-11-29
 

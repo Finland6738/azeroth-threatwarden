@@ -146,6 +146,36 @@ Saved for each character, except the minimap button (whole account).
 | Show minimap button | shows or hides the button on the minimap | on |
 | Reset window | position, size and scale back to the defaults, *Auto height* on again, the window in the centre (like `/atw reset`) | — |
 
+## Combat view
+
+> **From `v1.1.0`**: not in the current release yet, and not verified in game.
+
+The *Combat view* card, right after *Window*, sets the [zero-clutter](Threat-Monitor#zero-clutter) of the window: when
+it shows by itself and which parts step aside. Saved for the whole account; *Pull bar* and *Coach strip* are also kept
+in your [role profile](#role-profiles).
+
+![The Combat view card, theme Nebula: the top and the page scrolled down](../specs/mockups/previews/settings-combat-view-nebula.webp)
+
+![The Combat view card in Italian, theme Warden](../specs/mockups/previews/settings-combat-view-warden-it.webp)
+
+| Option | What it does | Choices | Default |
+|---|---|---|---|
+| Show the window | when the window opens and closes by itself (it replaces *When the window shows* of the Monitor card) | In group or combat, In combat only, Always, Manually | In group or combat |
+| Hide after combat | seconds between the end of a fight and the closing of the window; 0 closes at once. Dimmed with *Always* and *Manually* | 0 to 60 s | 10 s |
+| Minimal view in combat | tabs, list header and footer step aside during a fight | on / off | on |
+| Pull bar | *Smart* hides the [pull bar](Dungeon-Focus) where it is not useful; *Always* keeps it. Dimmed while *Track other mobs* is off | Smart, Always | Smart |
+| Coach strip | *Smart* gives the [strip](Alerts-and-Coach) no room when you are alone until it has something to say; *Always* keeps it. Dimmed while the Coach and the alert message are off | Smart, Always | Smart |
+
+- **In combat only**: the window opens when a fight starts, alone or in a group (joining a group does not open it), and
+  closes after the delay, in a group too. Only a window it opened itself is closed: one you opened stays. At login it is
+  closed.
+- The other three choices are those of [when the window shows](#monitor).
+- The line **Smart, now:** says what the *Smart* rules do in your group and with your role at this moment. Which parts
+  go and why is in [Zero-clutter](Threat-Monitor#zero-clutter).
+- Out of combat every choice applies **at once**. During a fight a part can only come back: what a choice takes away
+  waits for the next fight, and the card says *Applies at the next fight*.
+- The three [role profiles](#role-profiles) start with *Smart* for both parts.
+
 ## Monitor
 
 Saved for the whole account. Every change applies at once, also to a
@@ -159,7 +189,7 @@ Saved for the whole account. Every change applies at once, also to a
 | Danger threshold | from this share, **Danger** | 60 % to 100 % | 91 % |
 | Reads per second | how often the threat is read in combat: a higher rate reacts sooner and costs more | 2 to 10 Hz | 5 Hz |
 | Units per read | how many units are read each time; in a larger group the others are read in turn (you, your pet, the tanks and who holds the mob every time) | 5 to 40 | 40 |
-| When the window shows | see below | In group or combat, Always, Manually | In group or combat |
+| When the window shows | see below; from `v1.1.0` it moves to the [Combat view card](#combat-view) | In group or combat, Always, Manually | In group or combat |
 | Order of the list | *Percentage*, *Absolute threat*, *Risk*, *Recent change* (also the **Sort** button of the list) | | Percentage |
 | Pin me on top | your row comes first (also **Me on top** in the list) | on / off | off |
 | Follow the target of a friend | with a friendly target (the tank), the monitor shows the enemy it targets | on / off | on |

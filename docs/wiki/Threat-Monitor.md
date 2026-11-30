@@ -138,6 +138,48 @@ bar that looks like 0 %.
 Without an enemy the window says *No target*. Out of combat it says *Not in combat*; when a fight ends the last rows
 stay, marked as stale, under *Combat ended*. A dead or vanished enemy shows *Target died* or *Target lost*.
 
+## Zero-clutter
+
+> **From `v1.1.0`**: not in the current release yet, and not verified in game.
+
+The window shows what helps now and puts the rest away. Everything is set on the
+[Combat view card](Settings#combat-view).
+
+**The minimal view in combat.** From the start of a fight to its end, on the Monitor tab, the tabs, the list header and
+the footer are out. The title bar (move, lock, close), the mob, your state, the rows and the Coach strip stay. The
+footer comes back, until the end of the fight, as soon as it warns: few or old readings, a reduced reach of the other
+mobs, the demo. The data quality is also in the tooltip of the state pill.
+
+![The minimal combat view in a party](../specs/mockups/previews/monitor-minimal-nebula.webp)
+
+**Parts that follow your group and role** (with *Smart*):
+
+| Situation | Pull bar | Coach strip |
+|---|---|---|
+| Alone | out; it comes back if you join a group | no room until the first message of the fight |
+| Party | shown | shown |
+| Raid, tank, or a role that cannot be read | shown | shown |
+| Raid, healer or damage dealer | out; it comes back, until the end of the fight, when another mob is a danger to you | shown |
+| A group where no other mob can be read | out | shown |
+
+The group role is the one your group gives you, never guessed. The reach of the other mobs is the one known when the
+fight starts. During the [demo](#demo-mode) only the minimal view applies, so that the invented pull is seen.
+
+**How to bring every part back:**
+
+- **One click on the eye button** in the title bar, there while something is out: everything is shown until the end of
+  the fight. Its tooltip says what is hidden and why.
+- Type **`/atw view`**: the same. With nothing hidden it opens the Combat view settings.
+- `/atw focus` brings back the pull bar and opens its list.
+- To keep them for good: turn *Minimal view in combat* off, or set *Pull bar* or *Coach strip* to *Always* on the
+  [Combat view card](Settings#combat-view).
+
+![Alone in combat: the Coach strip has no room, and the tooltip of the eye button says why](../specs/mockups/previews/monitor-minimal-solo-warden.webp)
+
+**What is never hidden:** the state pill, your state with its word and icon, a row that is *Unknown* with its reason, your
+own row, an alert, and the mark of the demo. During a fight a part can only come back, never go; the top edge of the
+window stays where you put it.
+
 ## Demo mode
 
 Type `/atw demo`, or press **Start the demo** in the Monitor card of Settings, to watch an invented fight without being

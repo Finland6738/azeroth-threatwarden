@@ -466,3 +466,55 @@ describe("/atw profile (SPEC-07 §4.6)", function()
 		falsy(out:find("/atw profile", 1, true))
 	end)
 end)
+
+-- /atw view (SPEC-03 §7.5, §7.7, M9.4): as the `eye` button with a part out, else the Combat view card.
+describe("/atw view (SPEC-03 §7.7)", function()
+	local ON = { monitor = true, zeroclutter = true }
+	before_boot(function(M) M.features = ON end)
+
+	local function settingsView() return W():Frame().pages.settings.view.settings end
+
+	it("is listed by help", function()
+		contains(run("/atw help"), "/atw view - show every hidden part until the end of the fight")
+	end)
+
+	it("shows every part out until the end of the fight and says so", function()
+		Mock.combat.Enter()
+		eq(AzerothThreatwarden.Clutter.State("tabs"), "hidden")
+		contains(run("/atw view"), "Everything is shown until the end of this fight.")
+		eq(AzerothThreatwarden.Clutter.State("tabs"), "shown")
+		eq(AzerothThreatwarden.Clutter.counts.click, 1)
+		Mock.combat.Leave()
+		Mock.combat.Enter()
+		eq(AzerothThreatwarden.Clutter.State("tabs"), "hidden", "back to the rules at the next fight")
+	end)
+
+	it("opens Settings on the Combat view card with nothing out", function()
+		W():Close()
+		eq(run("/atw view"), "")
+		truthy(W():IsShown())
+		eq(W():Tab(), "settings")
+		local f = settingsView()
+		truthy(f.combatCard:IsShown())
+		truthy(f.page.scroll:GetVerticalScroll() > 0, "scrolled to the card")
+	end)
+
+	it("opens the card too after the parts have come back", function()
+		Mock.combat.Enter()
+		run("/atw view")
+		eq(run("/atw view"), "")
+		eq(W():Tab(), "settings")
+	end)
+
+	it("says when it arrives with the switch off, and is not in help", function()
+		boot(function(M) M.features = { monitor = true, zeroclutter = false } end)
+		contains(run("/atw view"), "This arrives in v1.1.0.")
+		falsy(run("/atw help"):find("/atw view", 1, true))
+	end)
+
+	it("answers in Italian", function()
+		boot(function(M) M.player.locale = "itIT"; M.features = ON end)
+		Mock.combat.Enter()
+		contains(run("/atw view"), "Tutto è mostrato fino alla fine di questo scontro.")
+	end)
+end)

@@ -143,6 +143,49 @@ Senza un nemico la finestra dice *Nessun bersaglio*. Fuori dal combattimento dic
 un combattimento le ultime righe restano, segnate come vecchie, sotto *Combattimento finito*. Un nemico morto o
 scomparso mostra *Bersaglio morto* o *Bersaglio perso*.
 
+## Zero-clutter
+
+> **Dalla `v1.1.0`**: non è ancora nella versione attuale, e non è verificato in gioco.
+
+La finestra mostra ciò che serve ora e mette da parte il resto. Tutto si regola nella
+[card Vista in combattimento](Settings-it#vista-in-combattimento).
+
+**La vista minima in combattimento.** Dall'inizio alla fine di uno scontro, sulla scheda Monitor, le schede,
+l'intestazione dell'elenco e il piede sono fuori. Restano la barra del titolo (spostare, bloccare, chiudere), il nemico,
+il tuo stato, le righe e la striscia del Coach. Il piede torna, fino alla fine dello scontro, appena avverte: letture
+poche o vecchie, una portata ridotta sugli altri mob, la demo. La qualità dei dati è anche nel tooltip della pastiglia
+dello stato.
+
+![La vista minima in combattimento in un gruppo](../specs/mockups/previews/monitor-minimal-nebula.webp)
+
+**Le parti che seguono gruppo e ruolo** (con *Intelligente*):
+
+| Situazione | Barra del pull | Striscia del Coach |
+|---|---|---|
+| Da solo | fuori; torna se entri in un gruppo | nessun posto fino al primo messaggio dello scontro |
+| Party | c'è | c'è |
+| Raid, tank, o un ruolo che non si legge | c'è | c'è |
+| Raid, guaritore o DPS | fuori; torna, fino alla fine dello scontro, quando un altro mob è un pericolo per te | c'è |
+| Un gruppo in cui nessun altro mob si legge | fuori | c'è |
+
+Il ruolo è quello che ti dà il gruppo, mai indovinato. La portata sugli altri mob è quella nota all'inizio dello
+scontro. Durante la [demo](#modalità-demo) vale solo la vista minima, perché si veda il pull inventato.
+
+**Come far tornare ogni parte:**
+
+- **Un clic sul pulsante con l'occhio** nella barra del titolo, presente mentre qualcosa è fuori: tutto si mostra fino
+  alla fine dello scontro. Il suo tooltip dice cosa è nascosto e perché.
+- Scrivi **`/atw view`**: lo stesso. Se non c'è nulla di nascosto apre le impostazioni della vista in combattimento.
+- `/atw focus` riporta la barra del pull e apre il suo elenco.
+- Per tenerle sempre: spegni *Vista minima in combattimento*, o metti *Barra del pull* o *Striscia del Coach* su
+  *Sempre* nella [card Vista in combattimento](Settings-it#vista-in-combattimento).
+
+![Da solo in combattimento: la striscia del Coach non ha posto, e il tooltip del pulsante con l'occhio dice perché](../specs/mockups/previews/monitor-minimal-solo-warden.webp)
+
+**Ciò che non si nasconde mai:** la pastiglia dello stato, il tuo stato con parola e icona, una riga *Sconosciuto* con il
+suo motivo, la tua riga, un avviso e il segno della demo. Durante uno scontro una parte può solo tornare, mai
+andarsene; il bordo in alto della finestra resta dove l'hai messo.
+
 ## Modalità demo
 
 Scrivi `/atw demo`, o premi **Avvia la demo** nella card Monitor delle Impostazioni, per guardare uno scontro inventato

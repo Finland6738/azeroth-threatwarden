@@ -2,7 +2,8 @@
 -- docs/specs/ui-style.md §2 and §3). Lua 5.1; no game API is named here (ARC-02): CreateFrame and Core/Compat.lua.
 -- Adapted from Azeroth Accord (UI/Settings.lua and the panel of UI/SettingsModel.lua), same owner, GPL-3.0 (ADR 0012).
 -- Changes: the cards are Threatwarden's own (Appearance, Language, Profile while the `profiles` switch is on (SPEC-07
--- §4.6), Window, Monitor while the `monitor` switch is on,
+-- §4.6), Window, Combat view while zero-clutter is on (SPEC-03 §7.7: it takes over *When the window shows* from the
+-- Monitor card), Monitor while the `monitor` switch is on,
 -- Alerts while the `alerts` switch is on (SPEC-04 §4.2, its Coach switch with `coach`), Recording while the
 -- `recording` switch is on (SPEC-05 §3.6), Heatmap while the `heatmap` switch is on (SPEC-07 §3.5), Reset;
 -- Appearance has Colours and Marks while the `accessibility` switch is on (SPEC-07 §5.4)); no model file, because every
@@ -25,7 +26,8 @@
 -- Bus: emits SETTINGS_CHANGED(key) after the player changes an option; listens CONFIG_LOADED, CONFIG_CHANGED,
 -- THEME_CHANGED, DEMO_CHANGED, ENTERING_WORLD, PROFILE_CHANGED, PROFILE_ROLE_READ, RAID_FRAMES_READ and, with the
 -- Recording card, SESSIONS_CHANGED, SESSION_STARTED and
--- SESSION_ENDED; ENTERING_WORLD (the game's own threat warning is read again) to repaint the pages
+-- SESSION_ENDED; with the Combat view card, registered when it is first built so that they run after
+-- Data/Clutter.lua's, COMBAT_STARTED, COMBAT_ENDED, GROUP_CHANGED, PROFILE_ROLE_READ and CLUTTER_CHANGED; ENTERING_WORLD (the game's own threat warning is read again) to repaint the pages
 -- on screen.
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -57,6 +59,8 @@ local function heatmapOn() return ns.Features ~= nil and ns.Features.On("heatmap
 local function accessibilityOn() return ns.Features ~= nil and ns.Features.On("accessibility") end
 -- the Profile card: the `profiles` switch was on at login (Data/Profiles.lua registered its events)
 local function profilesOn() return ns.Profiles ~= nil and ns.Profiles.Enabled() end
+-- the Combat view card: the `zeroclutter` switch was on at login (Data/Clutter.lua registered its events)
+local function clutterOn() return monitorOn() and ns.Clutter ~= nil and ns.Clutter.Enabled() end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Cards and rows (also used by UI/About.lua)
@@ -467,6 +471,109 @@ local function buildWindowCard(view, f, page)
 end
 
 local MONITOR = "account.settings.monitor."
+local VIEW = "account.settings.view."
+-- the order of *Show the window* on the Combat view card (SPEC-03 §7.7)
+local VIEW_SHOW_ORDER = { "auto", "combat", "always", "manual" }
+
+-- *Smart, now:* what the rules of `auto` do in the group and with the role of now (Clutter.Explain), in words.
+local NOW_BAR = { solo = "VIEW_NOW_NO_BAR", reach = "VIEW_NOW_NO_BAR_REACH", ["raid-role"] = "VIEW_NOW_BAR_DANGER" }
+local function smartNow()
+	local info = ns.Clutter.Explain()
+	if not info then return "" end
+	local where
+	if info.group ~= "raid" then
+		where = L[info.group == "party" and "VIEW_NOW_PARTY" or "VIEW_NOW_SOLO"]
+	elseif info.role then
+		where = L["VIEW_NOW_RAID"]:format(L["ROLE_" .. info.role], L["CAT_DETECTED"])
+	else
+		where = L[info.roleReason == "none" and "VIEW_NOW_RAID_NO_ROLE" or "VIEW_NOW_RAID_UNREAD"]
+	end
+	local bar = ns.Clutter.FocusExists() and (NOW_BAR[info.focus or ""] or "VIEW_NOW_BAR") or "VIEW_NOW_BAR_OFF"
+	local strip = "VIEW_NOW_STRIP_OFF"
+	if ns.CoachStrip and ns.CoachStrip.Present() then
+		strip = info.strip and "VIEW_NOW_STRIP_QUIET" or "VIEW_NOW_STRIP"
+	end
+	return L["VIEW_NOW"]:format(where, L[bar], L[strip])
+end
+
+-- The *Combat view* card (SPEC-03 §7.7), only with zero-clutter on: when the window shows itself (instead of the
+-- segmented of the Monitor card), the delay before it closes, the minimal view, the pull bar and the Coach strip
+-- (*Smart* or *Always*, kept in the active profile), and what the *Smart* rules do now. Every choice is saved at once;
+-- in a fight what it takes away waits for the next one (ZC-04), and the card says so.
+local function buildCombatView(view, f, page)
+	local Limits = ns.Config.MONITOR.hideDelay
+	local card = View.StackCard(page.frame)
+	View.CardText(card, "H2", "text-1", L["SET_VIEW"], 0)
+
+	local modes = {}
+	for i, id in ipairs(VIEW_SHOW_ORDER) do modes[i] = { id = id, text = L["SHOW_" .. id:upper()] } end
+	f.viewShow = Widgets.Select(card, { width = 220, rows = #modes, choices = modes,
+		onSelect = function(id) write(view, card, MONITOR .. "show", id) end })
+	card:Add(controlRow(card, L["SET_VIEW_SHOW"], f.viewShow), 12, { stretch = true })
+	f.viewShowNote = View.CardText(card, "Small", "text-3", "", 2)
+
+	f.hideDelay = sliderBox(card, { min = Limits.min, max = Limits.max, step = 1,
+		format = function(v) return L["SET_SECONDS"]:format(v) end,
+		commit = function(v) write(view, card, MONITOR .. "hideDelay", floor(v + 0.5)) end })
+	card:Add(controlRow(card, L["SET_VIEW_DELAY"], f.hideDelay), 12, { stretch = true })
+
+	f.viewMinimal = switch(view, card, VIEW .. "minimal", L["SET_VIEW_MINIMAL"])
+	View.CardText(card, "Small", "text-3", L["SET_VIEW_MINIMAL_NOTE"], 2)
+
+	-- a part that does not exist now is dimmed, and a tooltip says why
+	local function part(key, label, why)
+		local items = {}
+		for i, id in ipairs(ns.Config.VIEW_PARTS) do items[i] = { id = id, text = L["VIEW_PART_" .. id:upper()] } end
+		local seg = Widgets.Segmented(card, items, function(id) write(view, card, VIEW .. key, id) end)
+		local row = card:Add(controlRow(card, label, seg), 12, { stretch = true })
+		local function tip() if seg.missing then return L[why] end end
+		row:EnableMouse(true)
+		Widgets.Tooltip.Attach(row, tip, "TOP")
+		for _, b in pairs(seg.buttons) do
+			if b.SetMotionScriptsWhileDisabled then b:SetMotionScriptsWhileDisabled(true) end
+			Widgets.Tooltip.Attach(b, tip, "TOP")
+		end
+		seg.row = row
+		return seg
+	end
+	f.viewFocus = part("focus", L["SET_VIEW_FOCUS"], "CMD_FOCUS_OFF")
+	f.viewStrip = part("strip", L["SET_VIEW_STRIP"], "VIEW_STRIP_OFF")
+	f.viewNow = View.CardText(card, "Small", "text-2", "", 12)
+	if profilesOn() then f.viewProfile = View.CardText(card, "Small", "text-3", L["SET_VIEW_PROFILE_NOTE"], 8) end
+	f.viewWait = View.CardText(card, "Small", "warn", L["SET_VIEW_COMBAT"], 8)
+	statusLine(card)
+
+	-- what the card says follows the fight, the group and the role (registered once, after Data/Clutter.lua's)
+	if ns.Bus and not View.listensClutter then
+		View.listensClutter = true
+		for _, event in ipairs({ "COMBAT_STARTED", "COMBAT_ENDED", "GROUP_CHANGED", "PROFILE_ROLE_READ",
+			"CLUTTER_CHANGED" }) do
+			ns.Bus.On(event, View.RefreshAll)
+		end
+	end
+	return card
+end
+
+local function refreshCombatView(f)
+	local defaults = ns.Config.MONITOR_DEFAULTS
+	local show = get(MONITOR .. "show") or defaults.show
+	f.viewShow:Select(show, true)
+	f.viewShowNote:SetText(L["SET_VIEW_SHOW_NOTE_" .. show:upper()])
+	f.hideDelay:Update(get(MONITOR .. "hideDelay") or defaults.hideDelay)
+	local closes = show == "auto" or show == "combat"
+	f.hideDelay.slider:SetEnabled(closes)
+	f.hideDelay:SetAlpha(closes and 1 or 0.45)
+	f.viewMinimal.control:SetOn(get(VIEW .. "minimal") == true, true)
+	local function part(seg, key, exists)
+		seg:Select(get(VIEW .. key) or ns.Config.VIEW_DEFAULTS[key])
+		seg.missing = not exists
+		seg:SetEnabled(exists)
+	end
+	part(f.viewFocus, "focus", ns.Clutter.FocusExists())
+	part(f.viewStrip, "strip", ns.CoachStrip ~= nil and ns.CoachStrip.Present() == true)
+	f.viewNow:SetText(smartNow())
+	f.viewWait:SetShown(ns.Clutter.inCombat == true)
+end
 
 -- Moving one threshold pushes the other when they would come closer than the gap (Core/Config.lua).
 local function setThresholds(view, card, warning, danger)
@@ -507,15 +614,17 @@ local function buildMonitor(view, f, page)
 	number("rate", L["SET_RATE"], function(v) return L["SET_HERTZ"]:format(v) end, L["SET_RATE_NOTE"])
 	number("maxUnits", L["SET_MAX_UNITS"], tostring, L["SET_MAX_UNITS_NOTE"])
 
-	View.CardText(card, "BodyMedium", "text-1", L["SET_SHOW"], 12)
-	local modes = {}
-	-- "combat" (*In combat only*, SPEC-03 §7.2) belongs to the Combat view card of zero-clutter (M9.4), not here
-	for _, id in ipairs(ns.Config.SHOW_MODES) do
-		if id ~= "combat" then modes[#modes + 1] = { id = id, text = L["SHOW_" .. id:upper()] } end
+	-- with zero-clutter the Combat view card chooses when the window shows; *In combat only* is only there
+	if not clutterOn() then
+		View.CardText(card, "BodyMedium", "text-1", L["SET_SHOW"], 12)
+		local modes = {}
+		for _, id in ipairs(ns.Config.SHOW_MODES) do
+			if id ~= "combat" then modes[#modes + 1] = { id = id, text = L["SHOW_" .. id:upper()] } end
+		end
+		f.show = Widgets.Segmented(card, modes, function(id) write(view, card, MONITOR .. "show", id) end)
+		card:Add(f.show, 8)
+		View.CardText(card, "Small", "text-3", L["SET_SHOW_NOTE"]:format(ns.Window.AUTO_CLOSE), 8)
 	end
-	f.show = Widgets.Segmented(card, modes, function(id) write(view, card, MONITOR .. "show", id) end)
-	card:Add(f.show, 8)
-	View.CardText(card, "Small", "text-3", L["SET_SHOW_NOTE"]:format(ns.Window.AUTO_CLOSE), 8)
 
 	local orders = {}
 	for i, id in ipairs(ns.Config.SORTS) do orders[i] = { id = id, text = L["SORT_" .. id:upper()] } end
@@ -538,8 +647,10 @@ end
 
 local function refreshMonitor(f)
 	for _, key in ipairs({ "warning", "danger", "rate", "maxUnits" }) do f[key]:Update(get(MONITOR .. key)) end
-	local show = get(MONITOR .. "show")
-	f.show:Select(show == "combat" and "auto" or show)   -- as Window.ShowMode until the Combat view card (M9.4)
+	if f.show then
+		local show = get(MONITOR .. "show")
+		f.show:Select(show == "combat" and "auto" or show)   -- as Window.ShowMode with zero-clutter off
+	end
 	f.sort:Select(get(MONITOR .. "sort"), true)
 	f.pinSelf.control:SetOn(get(MONITOR .. "pinSelf") == true, true)
 	f.follow.control:SetOn(get(MONITOR .. "followTargetOfTarget") == true, true)
@@ -843,6 +954,7 @@ local function refreshSettings(view, f)
 	end
 	f.minimap.control:SetOn(get("account.settings.minimap.hide") ~= true, true)
 	if f.profile then refreshProfile(f) end
+	if f.viewShow then refreshCombatView(f) end
 	if f.warning then refreshMonitor(f) end
 	if f.mobsMax then refreshFocus(f) end
 	if f.heatRows then refreshHeatmap(f) end
@@ -869,6 +981,10 @@ local function buildSettingsPage(holder, view)
 		page.cards[#page.cards + 1] = f.profileCard
 	end
 	page.cards[#page.cards + 1] = buildWindowCard(view, f, page)
+	if clutterOn() then
+		f.combatCard = buildCombatView(view, f, page)
+		page.cards[#page.cards + 1] = f.combatCard
+	end
 	if monitorOn() then
 		f.monitorCard = buildMonitor(view, f, page)
 		page.cards[#page.cards + 1] = f.monitorCard
@@ -987,6 +1103,17 @@ function View.Build(parent, opts)
 	View.instances[#View.instances + 1] = view
 	view:ShowPage("settings")
 	return view
+end
+
+-- Opens the window on the Settings page scrolled to the Combat view card (/atw view with nothing out). Returns false
+-- when there is no such card.
+function View.ShowCombatView()
+	ns.Window:OpenPage("settings")
+	local frame = ns.Window:Frame()
+	local view = frame.pages.settings and frame.pages.settings.view
+	if not view or not view.settings or not view.settings.combatCard then return false end
+	view.settings.page:ScrollTo(view.settings.combatCard)
+	return true
 end
 
 -- Repaints the views on screen (a change made in one shows in the other); a hidden one repaints when it is shown.

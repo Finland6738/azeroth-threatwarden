@@ -10,7 +10,8 @@ nothing the role or group does not need takes room, and every hidden part comes 
 `v1.1.0` after `v1.0.0`.
 
 *State (2026-11-30): specified (M9.1, SPEC-03 §7); the rules, the settings and account schema 9 (M9.2) and the show
-rule, the minimal combat view and the `eye` button (M9.3) are built behind the switch. The card is not built yet.*
+rule, the minimal combat view and the `eye` button (M9.3) and the *Combat view* card, `/atw view` and the manual
+(M9.4) are built behind the switch.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). M9 is built now, step by step, behind its own switch `zeroclutter` in `Core/Features.lua`, **off** on `main`:
@@ -117,9 +118,14 @@ rule, the minimal combat view and the `eye` button (M9.3) are built behind the s
   saved into the active profile where SPEC-03 §7 says; the presets of `tank`, `healer`, `damager` (`auto` for all, SPEC-03 §7.6); `/atw view` in `Core/Commands.lua`; the locale keys in `enUS` and `itIT`; the wiki *Settings*, *Interface Tour*,
   *Threat Monitor* and *Commands* pages and a section *Zero-clutter* (both languages); previews of the card.
 - Done when:
-  - [ ] Every option of the card changes what M9.3 shows, at once out of combat and at the next combat in combat; the
+  - [x] Every option of the card changes what M9.3 shows, at once out of combat and at the next combat in combat; the
     presets give the defaults of SPEC-03 §7; the texts fit at the minimum size in both languages; the manual explains
     how to bring every part back.
+  - *Done (2026-11-30)*: behind `zeroclutter`: the *Combat view* card in `UI/Settings.lua` (it takes *When the window
+    shows* from the Monitor card), `/atw view` in `Core/Commands.lua`, the texts in `enUS` and `itIT`; the presets were
+    already `auto` since M9.2; SPEC-03 §7.8 *Realizzato in M9.4*; wiki *Settings*, *Interface Tour*, *Threat Monitor*
+    (*Zero-clutter*) and *Commands*; preview `settings-combat-view`; tests in `test_settings`, `test_commands`,
+    `test_profiles`, `test_ui_texts`.
 - Tests: additions to `test_settings.lua`, `test_commands.lua`, `test_ui_texts.lua`, `test_profiles.lua`.
 - Real client: the card's texts with the real fonts in both languages.
 
