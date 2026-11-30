@@ -8,10 +8,13 @@
 -- with a reason code. With unknown time the counts and times of a unit are lower bounds (category estimated). A
 -- report never says why something happened: at most "+N points in the 3 s before" an aggro loss (calculated).
 --
---   Report.Compute(session, decoded, step)  the report table (one pass; `step` is called once per row and event)
+--   Report.Compute(session, decoded, step, hooks)  the report table (one pass; `step` is called once per row and
+--                                           event) and the pass's accumulator; `hooks` as Walk's, and hooks.rows = true
+--                                           keeps each unit's rows without a number too (unit.others, M10.2)
 --   Report.Build(id, done)                  Storage.Decode, then Compute in slices of SLICE rows or events per frame;
 --                                           done(report) or done(nil, "off" / "unknown" / "recording" / "damaged" /
---                                           "error"); the last report is kept in memory
+--                                           "error"); the last report is kept in memory; with the switch `aggrolost`
+--                                           the report carries report.aggroLost (Data/AggroLoss.lua, SPEC-05 §11.10)
 --   Report.Summary(session)                 `sum` (SPEC-02 §4.1) for the list, nil while the switch is off;
 --   Report.SummaryTask(session)             the same as a coroutine that yields between frames (M8.6)
 --   Report.Slicer(session, slice)           how a build is cut into frames (ARC-07): step, pause, edge
@@ -110,6 +113,7 @@ local function newUnit(index, entry)
 		index = index, name = entry.name, class = entry.class, role = entry.role, token = entry.token,
 		me = entry.me == true, pet = entry.pet == true,
 		numbered = {},              -- indexes of the rows with a number
+		others = {},                -- indexes of the rows without one, only with hooks.rows (M10.2)
 		stateRows = 0, unknownRows = 0, max = nil, maxAt = nil, maxMob = nil,
 		inList = {}, unknownState = {}, warning = {}, danger = {}, safe = {},
 		warningCross = 0, dangerCross = 0, aggro = 0, game = false, thresholds = false, worst = nil,
@@ -276,6 +280,7 @@ end
 local function walkRows(d, acc, step)
 	local units, mobs = acc.units, acc.mobs
 	local NUMBERED = Session.NUMBERED
+	local keep = acc.hooks ~= nil and acc.hooks.rows == true
 	for i = 1, d.n do
 		local unit, mob = units[d.u[i]], mobs[d.m[i]]
 		local code = d.s[i]
@@ -286,12 +291,15 @@ local function walkRows(d, acc, step)
 				acc.readableValue = true
 				local p = d.p[i]
 				if not unit.max or p > unit.max then unit.max, unit.maxAt, unit.maxMob = p, d.t[i], d.m[i] end
-			elseif STATE_ONLY[code] then
-				unit.stateRows = unit.stateRows + 1
-				acc.readableState = true
-			elseif ROW_REASON[code] then
-				unit.unknownRows = unit.unknownRows + 1
-				acc.reasons[code] = (acc.reasons[code] or 0) + 1
+			else
+				if keep then unit.others[#unit.others + 1] = i end
+				if STATE_ONLY[code] then
+					unit.stateRows = unit.stateRows + 1
+					acc.readableState = true
+				elseif ROW_REASON[code] then
+					unit.unknownRows = unit.unknownRows + 1
+					acc.reasons[code] = (acc.reasons[code] or 0) + 1
+				end
 			end
 		end
 		step()
@@ -456,9 +464,10 @@ end
 
 -- The report of `s` from its decoded rows and events `d`. `step` (may be nil) is called once per event and row, so the
 -- work can be cut into slices.
-function Report.Compute(s, d, step)
+function Report.Compute(s, d, step, hooks)
 	step = step or function() end
 	local acc = newAcc(s, d)
+	acc.hooks = hooks
 	local units, mobs, last = acc.units, acc.mobs, acc.last
 	walkEvents(s, d, acc, step)
 	walkRows(d, acc, step)
@@ -564,7 +573,7 @@ function Report.Compute(s, d, step)
 	local total = sv + ss + sx
 	report.summary = { mob = mob and mob.index or nil, worst = worst, cross = readable and cross or nil,
 		aggro = readable and aggro or nil, valid = total > 0 and percent(sv + ss, total) or nil }
-	return report
+	return report, acc
 end
 
 -- The work of a build of `s` cut into frames (ARC-07, SPEC-08 §8), for a coroutine: `step`, called once per row or
@@ -620,7 +629,13 @@ function Report.Build(id, done)
 		local d, why = Storage.Decode(id, pause)
 		if not d then return nil, why end
 		edge()
-		local result = Report.Compute(s, d, step)
+		local AggroLoss = ns.AggroLoss
+		local hooks = AggroLoss and AggroLoss.On() and AggroLoss.Hooks() or nil
+		local result, acc = Report.Compute(s, d, step, hooks)
+		if hooks then
+			edge()
+			result.aggroLost = AggroLoss.Compute(s, d, result, step, acc)   -- the same decoding and walk (§11.10)
+		end
 		edge()
 		return result
 	end)

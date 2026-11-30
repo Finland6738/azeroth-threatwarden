@@ -2,16 +2,16 @@
 -- report, a comparison, a replay or an export opened on recordings at the limits of one session, the close of such a
 -- recording, a change of theme with the charts built, a burst of events of the game. No frame may cost more than FRAME
 -- Lua VM instructions (T.instructions, the same on every machine, coroutines counted): what is heavier is cut over
--- frames. Every switch of M8 is on, with the raid frames of the game for the overlay. Offline numbers on the mock
--- client, whose own functions cost instructions too and nothing like the game's: they compare versions, and what a
--- frame costs in the game is the probe's P10.
+-- frames. Every switch of M8 is on, and `aggrolost` of M10 (the model built with every report), with the raid frames
+-- of the game for the overlay. Offline numbers on the mock client, whose own functions cost instructions too and
+-- nothing like the game's: they compare versions, and what a frame costs in the game is the probe's P10.
 
 local FRAME = 1000000
 
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true, multitarget = true, profiles = true, heatmap = true,
-		accessibility = true }
+		accessibility = true, aggrolost = true }
 	local units = {}
 	for i = 1, 40 do units[i] = "raid" .. i end
 	M.raidFrames.Raid(units, true)
@@ -20,8 +20,9 @@ end)
 local UNITS, TICKS = 40, 750     -- 30 000 rows (the sizes below the limit: `ticks` of full)
 
 -- A session at the limit of rows and, nearly, of events. `step` (tenths between two ticks): 5 is the pace of a
--- recording at 2 Hz; 30 makes every segment of the chart an estimate, drawn dashed.
-local function full(k, step, ticks)
+-- recording at 2 Hz; 30 makes every segment of the chart an estimate, drawn dashed. `losses`: every other tick a
+-- non-tank takes the boss (an aggro loss, SPEC-05 §11) and the tank takes it back, in place of the alerts.
+local function full(k, step, ticks, losses)
 	local S = Mock.ns.Session
 	step, ticks = step or 5, ticks or TICKS
 	local s = S.New{ id = "full-" .. k .. "-" .. step .. "-" .. ticks, started = 100000 + k, group = "raid",
@@ -50,10 +51,18 @@ local function full(k, step, ticks)
 				state[u] = now
 			end
 		end
-		for u = 13, 16 do
-			if s.ne < tick * 7.9 and s.ne < 5900 then S.AddEvent(s, t, "L", 1, u, 3, "w", "1", "0") end
+		if losses then
+			if s.ne < 5950 then
+				local taker = 3 + (tick % 38)
+				if tick % 4 == 1 then S.AddEvent(s, t, "A", 1, taker, 2, "0", "1")
+				elseif tick % 4 == 3 then S.AddEvent(s, t, "A", 1, 2, 3 + ((tick - 2) % 38), "1", "0") end
+			end
+		else
+			for u = 13, 16 do
+				if s.ne < tick * 7.9 and s.ne < 5900 then S.AddEvent(s, t, "L", 1, u, 3, "w", "1", "0") end
+			end
+			if tick % 20 == 0 and s.ne < 5950 then S.AddEvent(s, t, "A", 1, 1 + tick % 2, 2 - tick % 2, "1", "1") end
 		end
-		if tick % 20 == 0 and s.ne < 5950 then S.AddEvent(s, t, "A", 1, 1 + tick % 2, 2 - tick % 2, "1", "1") end
 		if tick % 50 == 0 then S.AddEvent(s, t, "D", 0, 1 + tick % UNITS) end
 	end
 	for u = 1, UNITS do s.q.v[u] = ticks end
@@ -63,7 +72,7 @@ local function full(k, step, ticks)
 	eq(s.n, ticks * UNITS)
 	if ticks == TICKS then
 		eq(s.n, S.LIMITS.rows)
-		truthy(s.ne > 5500, "events: " .. s.ne)
+		if not losses then truthy(s.ne > 5500, "events: " .. s.ne) end
 	end
 	return s
 end
@@ -253,6 +262,41 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 				ns.Theme.DEFAULT)
 		end)
 	end
+end)
+
+-- The Aggro lost model (SPEC-05 §11.10, M10.2) of a recording at the limit of rows with an aggro loss every 2 s: built
+-- with the report, in its slices.
+describe("one frame outside the ticks, the aggro losses of a recording at the limits", function()
+	it("keeps the report with many aggro losses inside the budget", function()
+		local ns = Mock.ns
+		local s = full(7, 5, TICKS, true)
+		eq(s.n, ns.Session.LIMITS.rows)
+		store({ s })
+		ns.Window:Open()
+		ns.Window:SelectTab("reports")
+		for _ = 1, 10 do nextFrame() end
+		local view = ns.Window:Frame().pages.reports.view
+		local function built()
+			return view.data and view.model and view.metrics and (not view.timeline or view.timeline.chart.job == nil)
+		end
+		act(("report, %d rows, aggro losses"):format(s.n), function() view:Select(s.id) end, built)
+		local report = ns.Report.Cached()
+		notNil(report.aggroLost)
+		truthy(report.aggroLost.count >= 150, "losses: " .. tostring(report.aggroLost.count))
+		eq(report.aggroLost.count, #report.rows.aggroLosses.value)
+		eq(#report.aggroLost.list, report.aggroLost.count)
+		local l = report.aggroLost.list[10]
+		eq(l.outcome, "values")
+		eq(l.cells.peak.status, "ok")
+		eq(l.cells.cause.reason, "no-combat-log")
+		-- the model alone, measured: one pass, then the same in the report's slices
+		local d = assert(ns.Storage.Decode(s.id))
+		local whole = T.instructions(function()
+			local r, acc = ns.Report.Compute(s, d, nil, ns.AggroLoss.Hooks())
+			ns.AggroLoss.Compute(s, d, r, nil, acc)
+		end, 1000)
+		T.log(("the report with %d aggro losses in one pass: %d instructions"):format(report.aggroLost.count, whole))
+	end)
 end)
 
 -- Around the sizes where a build or a drawing starts to take frames: nothing small is heavy in one frame either.

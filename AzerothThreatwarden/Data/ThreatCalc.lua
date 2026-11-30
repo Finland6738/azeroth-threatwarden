@@ -6,7 +6,8 @@
 --   TankMargin            calculated  the unit holding the mob: 100 - s, s the highest scaled % of the other rows read
 --                                     in `values`; [probe P2]: UnitThreatPercentageOfLead only when USE_LEAD is true
 --   Trend                 estimated   least-squares slope of the scaled % over the valid samples of the last 3 s
---                                     (N >= 3 over >= 0.5 s), points per second, with a confidence from N and R²
+--                                     (N >= 3 over >= 0.5 s), points per second, with a confidence from N and R²;
+--                                     Fit is that regression on its sums, TrendOf the same on a list of readings (M10.2)
 --   Overtake              predicted   (100 - p) / trend for a non tank, only with trend > 0, confidence >= medium,
 --                                     p < 100 and a result <= 10 s, rounded up to the second
 --   PredictedWarning      predicted   (D - p) / trend <= 3 s with confidence >= medium (the predicted WARNING, M2.4)
@@ -116,7 +117,14 @@ function ThreatCalc.Trend(s, now)
 		i = i - 1
 		if i < 1 then i = size end
 	end
-	if n < ThreatCalc.MIN_SAMPLES or (last - first) < ThreatCalc.MIN_SPAN then return nil, "unknown", n, nil end
+	return ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, n > 0 and last - first or 0)
+end
+
+-- ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span) -> slope or nil, confidence, n, r2: the least squares of the trend
+-- from the sums of n samples (x in seconds, y in percent) covering `span` seconds, with the thresholds of SPEC-03 §2.5.
+-- The one regression of the addon: Trend (the monitor) and TrendOf (Data/AggroLoss.lua, M10.2) both end here.
+function ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span)
+	if n < ThreatCalc.MIN_SAMPLES or span < ThreatCalc.MIN_SPAN then return nil, "unknown", n, nil end
 	local varX = sxx - sx * sx / n
 	if varX <= 0 then return nil, "unknown", n, nil end
 	local covXY = sxy - sx * sy / n
@@ -136,6 +144,22 @@ function ThreatCalc.Trend(s, now)
 		confidence = "medium"
 	end
 	return slope, confidence, n, r2
+end
+
+-- ThreatCalc.TrendOf(ts, ps, first, last) -> as Fit: the trend of the readings ts[first..last] (seconds, ascending)
+-- and ps[first..last] (percent), all of them, with the times taken relative to the newest like Trend. For a list of
+-- recorded readings (SPEC-05 §11.5), not for the ring of the monitor.
+function ThreatCalc.TrendOf(ts, ps, first, last)
+	if not first or not last or last < first then return nil, "unknown", 0, nil end
+	local newest = ts[last]
+	local n, sx, sy, sxx, sxy, syy = 0, 0, 0, 0, 0, 0
+	for i = last, first, -1 do
+		local x, y = ts[i] - newest, ps[i]
+		n = n + 1
+		sx, sy = sx + x, sy + y
+		sxx, sxy, syy = sxx + x * x, sxy + x * y, syy + y * y
+	end
+	return ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, newest - ts[first])
 end
 
 ---------------------------------------------------------------------------------------------------------------------

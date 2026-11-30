@@ -35,7 +35,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
 			.. "recording, replay, reports, timeline")
-		contains(text, "off: zeroclutter")
+		contains(text, "off: aggrolost, zeroclutter")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()

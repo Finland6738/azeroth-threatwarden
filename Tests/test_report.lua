@@ -520,6 +520,34 @@ describe("with the `reports` switch off (ADR 0014)", function()
 	end)
 end)
 
+describe("the report with the hooks of the Aggro lost model (M10.2, SPEC-05 §11.10)", function()
+	local function withSecret()
+		local spec = known()
+		spec.rows[#spec.rows + 1] = { 390, 1, 1, -1, "S" }
+		return build(spec)
+	end
+
+	it("is the same report: the hooks only collect, and the rows without a number are kept aside", function()
+		local s = withSecret()
+		local d = assert(S().Decode(s))
+		local plain = R().Compute(s, d)
+		local hooks = Mock.ns.AggroLoss.Hooks()
+		local hooked, acc = R().Compute(s, d, nil, hooks)
+		deepEq(hooked, plain)
+		eq(#hooks.holders, 2, "every A the report counts")
+		truthy(#hooks.watched >= 1)
+		notNil(hooks.states[101], "unit 1 on mob 1")
+		eq(#acc.units[1].others, 1)
+		eq(#acc.units[1].numbered, 6)
+	end)
+
+	it("keeps no rows aside without the hooks", function()
+		local s = withSecret()
+		local _, acc = R().Compute(s, assert(S().Decode(s)))
+		for _, unit in ipairs(acc.units) do eq(#unit.others, 0) end
+	end)
+end)
+
 describe("recordings of the real recorder", function()
 	for _, outcome in ipairs(Fight.OUTCOMES) do
 		it("report a party fight in " .. outcome, function()

@@ -59,6 +59,18 @@ All notable changes to this project are documented here. The format follows
   recorded (no new column, no schema change). A link opens the replay at the start of the window with the loss
   focused. The export gets one row per value of each loss, the comparison the median peak. Window and limits proposed
   in SPEC-09 Q46; decisions SPEC-00 D35–D38.
+- M10.2: the model of an aggro loss. The `aggrolost` switch (off). `Data/AggroLoss.lua`, without frames, builds with
+  the report, from the same decoding and the same pass over the events, one entry per aggro loss the report counts:
+  the kind (`from`, `first`, `reload`, a pet), the 5 s window cut at the start of combat, a change of enemy or the
+  previous holder change of that enemy, the highest recorded reading of the taker, the run of its readings after the
+  last gap with start, end, points from the holder, change and the estimated trend with its confidence, the states,
+  the other units above Warning, the alerts, Coach tips and deaths of the window, what came after, the gaps with their
+  reasons and the unknown time, the outcome of the window, and *The cause is not known.* as a cell Not available. A gap
+  is never crossed: after it margin and trend are Not available with its reason, never a number. The trend is the
+  monitor's own regression (`ThreatCalc.Fit`, `ThreatCalc.TrendOf`) and the run follows the timeline's own segment
+  rule (`Timeline.Segment`, `Timeline.Between`), both exposed with the monitor and the timeline unchanged. It is cut
+  into the report's frames (a recording at the limits with 188 losses stays under 1 000 000 instructions a frame) and
+  kept only in memory with the report. With the switch off nothing of it is computed. The card comes in M10.3.
 
 ## [1.0.0-rc.1] - 2026-11-29
 

@@ -1256,9 +1256,11 @@ teneva (come *Closest to the tank* di SPEC-06 §1.4).
   non era letta, per esempio oltre `maxUnits`), una sola lettura nella corsa (`few-values`: il picco c'è, il margine
   no), meno di 3 letture o meno di 0,5 s per la tendenza (`few-values`), finestra corta (`short-window`).
 - **Not available**: §11.7 e §11.8 (buco, *state only*, nulla di leggibile, campioni fermi al limite).
-- La regressione è **la stessa** del monitor: M10.2 la espone da `Data/ThreatCalc.lua` come funzione su un elenco di
-  letture, che `ThreatCalc.Trend` usa a sua volta (il monitor non cambia); la regola dei tratti è quella di
-  `Data/Timeline.lua` (§4.3), esposta e non copiata, come M5.2 fece con il report.
+- La regressione è **la stessa** del monitor: M10.2 la espone da `Data/ThreatCalc.lua` come `ThreatCalc.Fit` (le
+  somme, le soglie e la confidenza), che `ThreatCalc.Trend` usa a sua volta (il monitor non cambia), e
+  `ThreatCalc.TrendOf(ts, ps, first, last)` su un elenco di letture; la regola dei tratti è quella di
+  `Data/Timeline.lua` (§4.3), esposta e non copiata (`Timeline.AddBreaks`, `SortBreaks`, `Segment`, `Between`,
+  `FirstAfter`), come M5.2 fece con il report.
 - Le percentuali con un decimale, la tendenza con un decimale e il segno, i tempi `m:ss.t` (come il replay).
 
 ### 11.6 Gli altri fatti della finestra
@@ -1364,7 +1366,8 @@ Loss = {
 ```
 
 - `AggroLoss.Text(report, loss, cell)` e `AggroLoss.Tooltip(…)` danno le parole (chiavi `AGGROLOST_*`) per la card, il
-  tooltip del marcatore e il testo dell'esportazione: le stesse parole ovunque.
+  tooltip del marcatore e il testo dell'esportazione: le stesse parole ovunque. Arrivano in **M10.3** con le chiavi;
+  M10.2 dà solo i fatti.
 - Costanti, ognuna in un solo punto (Q46): `AggroLoss.WINDOW` = 50, `MIN_WINDOW` = 10, `MAX_OTHERS` = 5, `MAX_LIST` = 6,
   `SHOWN` = 3 (le card aperte, §11.11), `MAX_CARDS` = 20.
 - **Costo**: per perdita una ricerca binaria sulle righe del preso e sugli eventi, poi solo le righe e gli eventi della
@@ -1372,6 +1375,34 @@ Loss = {
   ([SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86), Q37), misurato in
   `Tests/long/test_frame_budget.lua`.
 - Con l'interruttore spento `Report.Build` non chiama nulla e `report.aggroLost` è `nil` (AL-07).
+
+**Precisazioni di M10.2** (2026-11-30, il codice):
+
+- **Chiamata**: `Report.Compute(s, d, step, hooks)` prende i richiami facoltativi e ridà anche il suo accumulatore;
+  `AggroLoss.Hooks()` dà i richiami `state`, `watch` e `holder` e `rows = true` (il report tiene da parte le righe senza
+  numero di ogni unità, `unit.others`, solo così); poi `AggroLoss.Compute(s, d, report, step, acc)`. Il report che ne
+  esce è identico (test). Un passaggio sugli eventi del modello (con `step` per evento) raccoglie i tratti di
+  `Timeline.AddBreaks`, le bande della modalità, i periodi di combattimento e di mob; poi, per perdita, solo ricerche
+  binarie e le righe e gli eventi della finestra. Gli stati di un'unità su un mob sono tenuti per `u * 100 + m`, in
+  ordine, e cercati con una ricerca binaria.
+- **Esito della finestra**: `values` e `state` insieme danno `mixed`; una banda `none` con `values` (o con `state`)
+  lascia l'esito `values` (o `state`) e sta in *Missing*; solo `none` dà `none` con il motivo della banda; senza
+  nessuna modalità registrata decidono le righe (`values`).
+- **Corsa**: si guarda anche il tratto fra l'**ultima** lettura e la perdita (`Timeline.Between`): un buco lì lascia la
+  corsa vuota, quindi inizio, margine, chiusura e tendenza sono *Not available* con il motivo del buco; una sola
+  lettura nella corsa dà *Insufficient data* (`few-values`). La cella `run` dice `from` (la prima lettura della corsa),
+  `readings`, `why` (il tratto che la ferma: `row`, `mode`, `tick`, `combat`, `target`, `limit`, `exit`, `mob`, `far`,
+  o `first` se prima non c'è nessuna lettura), `reason` (per `row` il motivo della riga, `state-only` per le righe
+  `a`–`d`; per `mode` il motivo della banda) e `at` (l'ultima lettura prima del tratto).
+- **Senza letture** nella finestra in `values`: *Not available* con il motivo del primo buco del preso, altrimenti
+  *Insufficient data* (`no-readings`) e una voce `noreading` in *Missing*.
+- **Dopo**: `ends` = `next` (con `u`, `tank` e `loss` se anche quella è una perdita), `combat`, `target`,
+  `interrupted` o `events` (gli ultimi tre *at least*, stimati); `held` in decimi.
+- **Nulla di leggibile** nella sessione: `report.aggroLost` = `{ status = "na", reason, list = {} }`, senza `count`,
+  come la riga del report.
+- **Costo misurato** (`Tests/long/test_frame_budget.lua`): una sessione al limite di 30 000 righe con 188 perdite,
+  costruita con il report: il frame peggiore circa 870 000 istruzioni, il report e il modello in un passaggio circa
+  3,7 milioni.
 
 ### 11.11 La card, il marcatore e il collegamento al replay
 
@@ -1470,7 +1501,8 @@ M10.4, solo con l'interruttore; con l'interruttore spento l'esportazione è byte
 - **Nessun dato nuovo**: nessuna chiave nelle sessioni, nessuno schema (l'account resta allo schema 9); le card aperte o
   chiuse stanno in memoria fino al `/reload` (D17).
 - **`/atw debug`**, sezione *Timeline and replay*: una riga *Aggro lost* con l'interruttore, le perdite dell'ultimo
-  report e i millisecondi e i frame del loro calcolo. Mai nomi, zone o mob.
+  report e i millisecondi e i frame del loro calcolo. Mai nomi, zone o mob. Arriva in **M10.3** con la card (M10.2 non
+  cambia la diagnostica: con l'interruttore spento resta com'è).
 
 ### 11.14 Test per step
 

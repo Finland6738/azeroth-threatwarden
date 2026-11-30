@@ -53,3 +53,10 @@ metrics, a comparison. Each cut to fit a frame on its own still adds up when two
   frames for a report at the limits, about 1 s at 60 frames per second, and a comparison of 20 such fights several
   seconds. Two things asked at once finish later than one. What a frame of these slices takes in the game is P10's to
   say; the constants (`Report.SLICE`, `Session.PAUSE_ROWS`, `Timeline.FRAME_WORK`…) are the places to change.
+
+## Update (2026-11-30, M10.2)
+
+The *Aggro lost* model runs inside the report's own slices (`Report.Slicer`): one `step` per event of its pass, per
+loss and per row or state it looks at, with binary searches instead of passes over the whole session for each loss.
+`Tests/long/test_frame_budget.lua` builds every report with it on, and a recording at the limit of 30 000 rows with an
+aggro loss every 2 s (188 losses): the worst frame is about 870 000 instructions, inside the budget.

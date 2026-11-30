@@ -8,7 +8,7 @@ moment. The cause stays *not known*. The owner's idea **D** of 2026-11-27, plann
 **Exit criterion:** every aggro loss of a recorded fight has its card with only recorded or calculated facts, the gaps
 named, and a link that lands the replay on the moment; released as `v1.2.0` after `v1.1.0`.
 
-*State (2026-11-30): specified (M10.1, SPEC-05 §11). Nothing is built yet.*
+*State (2026-11-30): specified (M10.1, SPEC-05 §11); the model is built behind the switch (M10.2). No card yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `aggrolost`, **off** on `main`; M10.R turns it on and tags `v1.2.0` only after
@@ -75,9 +75,18 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
   (`report.aggroLost`, SPEC-05 §11.10); the regression of `Data/ThreatCalc.lua` and the segment rule of
   `Data/Timeline.lua` exposed, not copied (the monitor and the timeline unchanged); the constants of Q46 in one place.
 - Done when:
-  - [ ] Every scripted fight gives the entries of SPEC-05 §11 to the tenth of a second; a gap in the window gives
+  - [x] Every scripted fight gives the entries of SPEC-05 §11 to the tenth of a second; a gap in the window gives
     *Not available* with its reason, never a number; *state only* and nothing-readable sessions give their forms; a
     session at the limits stays within 1 000 000 instructions per frame; with the switch off nothing is computed.
+  - *Done (2026-11-30)*: `Data/AggroLoss.lua` (no frames) with `AggroLoss.Hooks()` and `AggroLoss.Compute(s, d,
+    report, step, acc)`, called by `Report.Build` with the switch on on the same decoding and walk
+    (`Report.Compute(s, d, step, hooks)` now also returns its accumulator; the report is unchanged); one entry per loss
+    with kind, pet, window and cut, outcome, the cells of §11.10 each with its category, the gaps of the window and the
+    cause Not available; `ThreatCalc.Fit`/`TrendOf` and `Timeline.AddBreaks`/`SortBreaks`/`Segment`/`Between` exposed
+    (monitor and timeline unchanged); the switch `aggrolost` (off). The words, the debug line and the card are M10.3's
+    (SPEC-05 §11.10 *Precisazioni di M10.2*). Tests: `test_aggro_loss.lua` (37), additions to `test_report.lua`,
+    `test_features.lua`, `test_diagnostics.lua`, `test_init.lua`; `Tests/long/test_frame_budget.lua` with the switch on
+    and a recording at the limits with 188 losses (worst frame about 870 000 instructions).
 - Tests: `test_aggro_loss.lua`; additions to `test_report.lua`, `test_features.lua`, `Tests/long/test_frame_budget.lua`;
   `Tests/long/` a session at the limits with many losses.
 - Real client: none beyond the recordings themselves (the events `A` in a party, P6).

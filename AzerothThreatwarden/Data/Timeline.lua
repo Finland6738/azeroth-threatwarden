@@ -17,6 +17,8 @@
 --   Timeline.Group(markers, a, b, width, out)   the markers of the event track grouped under MARKER_PX
 --   Timeline.MarkerText / GapText / OutcomeText / ModeText / ReasonText / TimeText / PercentText   the words
 --                                               (TIMELINE_* keys)
+--   Timeline.AddBreaks / SortBreaks / Segment / Between / FirstAfter   the segment rule of §4.3, which
+--                                               Data/AggroLoss.lua (M10.2) uses on the readings before an aggro loss
 --
 -- Times are tenths of a second from the start of the session. A segment is kept on the reading it ends at: for the
 -- k-th reading of a series, segs[k] is "solid", "dashed" or "none" (from reading k - 1) and why[k] the reason of "none".
@@ -119,6 +121,85 @@ local function newSeries(index)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- The segment rule (§4.3), exposed for Data/AggroLoss.lua (SPEC-05 §11.5, M10.2): one rule, not a copy
+---------------------------------------------------------------------------------------------------------------------
+-- The breaks of event `e` added to `breaks` ({ t, reason }) and to `exits` (unit -> times it left the list): a `c`, a
+-- `T`, an `M` towards `state` or `none`, the two ends of a `G`, the `Z` of the samples, the `S` of an exit.
+function Timeline.AddBreaks(e, breaks, exits)
+	local t, k = e.t, e.k
+	if k == "c" then
+		breaks[#breaks + 1] = { t, "combat" }
+	elseif k == "T" then
+		breaks[#breaks + 1] = { t, "target" }
+	elseif k == "S" then
+		if e.a == "-" then
+			local list = exits[e.u]
+			if not list then list = {} exits[e.u] = list end
+			list[#list + 1] = t
+		end
+	elseif k == "M" then
+		local name = MODE_NAME[e.a]
+		if name and name ~= "values" then breaks[#breaks + 1] = { t, "mode" } end
+	elseif k == "G" then
+		if e.n > 0 then
+			breaks[#breaks + 1] = { max(t - e.n, 0), "tick" }
+			breaks[#breaks + 1] = { t, "tick" }
+		end
+	elseif k == "Z" then
+		if e.a == "r" or e.a == "t" then breaks[#breaks + 1] = { t, "limit" } end
+	end
+end
+
+-- The breaks in order of time (equal times in the order they were added): two arrays, times and reasons.
+function Timeline.SortBreaks(breaks)
+	for i, b in ipairs(breaks) do b[3] = i end
+	sort(breaks, function(x, y)
+		if x[1] ~= y[1] then return x[1] < y[1] end
+		return x[3] < y[3]
+	end)
+	local bt, bk = {}, {}
+	for i, b in ipairs(breaks) do bt[i], bk[i] = b[1], b[2] end
+	return bt, bk
+end
+
+-- The first position of the ascending list of times `list` holding a time after `t` (#list + 1 for none).
+function Timeline.FirstAfter(list, t)
+	local lo, hi = 1, #list
+	while lo <= hi do
+		local mid = floor((lo + hi) / 2)
+		if list[mid] <= t then lo = mid + 1 else hi = mid - 1 end
+	end
+	return lo
+end
+
+-- The segment between the readings in rows `prev` and `i` of one unit (§4.3): "solid", "dashed" or "none" and its
+-- reason. `dirty`: a row without a number of the unit lies between them; `bt`, `bk` the sorted breaks; `exits` the
+-- unit's exit times (or nil); `join` the tenths of a solid segment. `j` and `x` are where to start looking in `bt` and
+-- `exits` (positions not after the first time past the first reading; nil: found by a binary search); they come back
+-- moved on, so a walk forward over a series keeps them.
+function Timeline.Segment(d, prev, i, dirty, bt, bk, exits, join, j, x)
+	if d.m[prev] ~= d.m[i] then return "none", "mob", j, x end
+	return Timeline.Between(d.t[prev], d.t[i], dirty, bt, bk, exits, join, j, x)
+end
+
+-- The same rule from a reading at t1 to a time t2 on the same mob (Segment without the mob): what lies between a
+-- reading and a moment, such as the loss of SPEC-05 §11.5.
+function Timeline.Between(t1, t2, dirty, bt, bk, exits, join, j, x)
+	if dirty then return "none", "row", j, x end
+	j = j or Timeline.FirstAfter(bt, t1)
+	while bt[j] and bt[j] <= t1 do j = j + 1 end
+	if bt[j] and bt[j] < t2 then return "none", bk[j], j, x end
+	if exits then
+		x = x or Timeline.FirstAfter(exits, t1)
+		while exits[x] and exits[x] <= t1 do x = x + 1 end
+		if exits[x] and exits[x] < t2 then return "none", "exit", j, x end
+	end
+	if t2 - t1 > Timeline.ESTIMATE_MAX then return "none", "far", j, x end
+	if t2 - t1 <= join then return "solid", nil, j, x end
+	return "dashed", nil, j, x
+end
+
+---------------------------------------------------------------------------------------------------------------------
 -- The model (§4.2)
 ---------------------------------------------------------------------------------------------------------------------
 -- The events of the timeline's own: mode bands, whole-chart gaps, the breaks of the segments, the markers.
@@ -143,14 +224,13 @@ local function walkEvents(model, d, crossingOf, step)
 		local t, k = e.t, e.k
 		local mk = { t = t, k = k, m = e.m, u = e.u, v = e.v, a = e.a, b = e.b, c = e.c, n = e.n,
 			category = "detected", place = "track", prio = PRIO[k] or 8 }
+		Timeline.AddBreaks(e, breaks, exits)
 		if k == "C" then
 			mk.kind = "combat"
 		elseif k == "c" then
 			mk.kind, mk.place = "end", "chart"
-			breaks[#breaks + 1] = { t, "combat" }
 		elseif k == "T" then
 			mk.place = "chart"
-			breaks[#breaks + 1] = { t, "target" }
 			if e.m > 0 then
 				mk.kind = "target"
 				closeNomob(t)
@@ -173,11 +253,6 @@ local function walkEvents(model, d, crossingOf, step)
 			else
 				mk.kind = "state"
 			end
-			if e.a == "-" then
-				local list = exits[e.u]
-				if not list then list = {} exits[e.u] = list end
-				list[#list + 1] = t
-			end
 		elseif k == "A" then
 			if e.a == "1" then
 				mk.kind, mk.place = "holder", "lane"
@@ -194,15 +269,12 @@ local function walkEvents(model, d, crossingOf, step)
 					closeMode(t)
 					mode, modeFrom, modeReason = name, t, reason
 				end
-				if name ~= "values" then breaks[#breaks + 1] = { t, "mode" } end
 			end
 		elseif k == "G" then
 			mk.kind, mk.place = "tick", "chart"
 			if e.n > 0 then
 				local from = max(t - e.n, 0)
 				gaps[#gaps + 1] = { from, t, "tick", nil }
-				breaks[#breaks + 1] = { from, "tick" }
-				breaks[#breaks + 1] = { t, "tick" }
 			end
 		elseif k == "D" then
 			mk.kind = "death"
@@ -222,7 +294,6 @@ local function walkEvents(model, d, crossingOf, step)
 			mk.kind = "interrupted"
 		elseif k == "Z" then
 			mk.kind = "limit"
-			if e.a == "r" or e.a == "t" then breaks[#breaks + 1] = { t, "limit" } end
 		end
 		events[#events + 1] = mk
 		step()
@@ -249,14 +320,7 @@ local function walkEvents(model, d, crossingOf, step)
 	end)
 	model.gaps = whole
 
-	-- The breaks, in order of time: two arrays walked with one pointer per unit.
-	for i, b in ipairs(breaks) do b[3] = i end
-	sort(breaks, function(x, y)
-		if x[1] ~= y[1] then return x[1] < y[1] end
-		return x[3] < y[3]
-	end)
-	local bt, bk = {}, {}
-	for i, b in ipairs(breaks) do bt[i], bk[i] = b[1], b[2] end
+	local bt, bk = Timeline.SortBreaks(breaks)
 	return bt, bk, exits
 end
 
@@ -269,25 +333,7 @@ local function walkRows(model, d, bt, bk, exits, acc, step)
 	local hasNum, hasState = false, false
 	local dt, dm, dp, du, ds = d.t, d.m, d.p, d.u, d.s
 
-	local function segment(u, prev, i)
-		local t1, t2 = dt[prev], dt[i]
-		if dm[prev] ~= dm[i] then return "none", "mob" end
-		if dirty[u] then return "none", "row" end
-		local j = bp[u] or 1
-		while bt[j] and bt[j] <= t1 do j = j + 1 end
-		bp[u] = j
-		if bt[j] and bt[j] < t2 then return "none", bk[j] end
-		local list = exits[u]
-		if list then
-			local x = ep[u] or 1
-			while list[x] and list[x] <= t1 do x = x + 1 end
-			ep[u] = x
-			if list[x] and list[x] < t2 then return "none", "exit" end
-		end
-		if t2 - t1 > Timeline.ESTIMATE_MAX then return "none", "far" end
-		if t2 - t1 <= join then return "solid", nil end
-		return "dashed", nil
-	end
+	local Segment = Timeline.Segment
 	local function closeGap(u, t)
 		local g = openGap[u]
 		if not g then return end
@@ -315,7 +361,8 @@ local function walkRows(model, d, bt, bk, exits, acc, step)
 				if not se.maxP or p > se.maxP then se.maxP, se.maxT = p, t end
 				local prev = lastNum[u]
 				if prev then
-					se.segs[k], se.why[k] = segment(u, prev, i)
+					se.segs[k], se.why[k], bp[u], ep[u] = Segment(d, prev, i, dirty[u], bt, bk, exits[u], join,
+						bp[u] or 1, ep[u] or 1)
 				else
 					se.segs[k], se.why[k] = "none", "first"
 				end

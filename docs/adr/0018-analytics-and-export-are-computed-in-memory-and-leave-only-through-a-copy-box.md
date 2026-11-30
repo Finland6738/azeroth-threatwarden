@@ -63,3 +63,11 @@ The detailed rules are in [SPEC-06](../specs/SPEC-06-analytics-export.md) (Itali
 - Negative: a comparison decodes up to 20 sessions again each time it is built (paused in combat); the size limit of
   the copy box cuts the readings of long fights; the box with 256 KB of text, the `||` escape and the paste into
   Discord and a spreadsheet must be checked in the game (checklist M6.6).
+
+## Update (2026-11-30, M10.2)
+
+The model of the *Aggro lost* cards (`Data/AggroLoss.lua`, SPEC-05 §11, Italian) follows the same decision: it is
+computed in memory with the report, from the same decoding and the same pass over the events (`Report.Walk`'s hooks),
+kept in `report.aggroLost` and dropped with it; nothing is saved and no schema changes. Its values carry their
+categories like the report's cells, and the cause of a loss is always Not available (`no-combat-log`). It is behind
+the `aggrolost` switch until `v1.2.0`.

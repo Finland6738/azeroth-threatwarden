@@ -9,8 +9,9 @@ local function A() return AzerothThreatwarden end
 -- SPEC-01 §3.4: the switches, and those on in this version (M2.R: the threat monitor; M3.R: alerts
 -- and Coach; M4.R: recording and report; M5.R: timeline and replay;
 -- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility). `zeroclutter` (M9.2) stays
--- off until v1.1.0, after v1.0.0: M9.R adds it to SHIPPED_ON.
-local SWITCHES = { "accessibility", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget", "profiles",
+-- off until v1.1.0, after v1.0.0: M9.R adds it to SHIPPED_ON. `aggrolost` (M10.2) stays off until v1.2.0, after
+-- v1.1.0: M10.R adds it.
+local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget", "profiles",
 	"recording", "replay", "reports", "timeline", "zeroclutter" }
 local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
@@ -65,7 +66,7 @@ describe("a part that is switched off", function()
 	before_boot(function(M)
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
 			timeline = false, replay = false, analytics = false, export = false, multitarget = false, profiles = false,
-			heatmap = false, accessibility = false, zeroclutter = false }
+			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()
@@ -138,5 +139,34 @@ describe("the next test", function()
 	it("gets the shipped switches again", function()
 		eq(A().Features.On("monitor"), true)
 		eq(A().Features.On("alerts"), true)
+	end)
+end)
+
+describe("the Aggro lost model in the shipped code (M10.2, AL-07)", function()
+	it("is off: a report is built without it and nothing of it is computed", function()
+		eq(A().Features.On("aggrolost"), false)
+		local AL = Mock.ns.AggroLoss
+		falsy(AL.On())
+		local calls = 0
+		local compute, hooks = AL.Compute, AL.Hooks
+		AL.Compute = function(...) calls = calls + 1 return compute(...) end
+		AL.Hooks = function(...) calls = calls + 1 return hooks(...) end
+		local pull = Fight.new{ party = { { key = "tank", role = "TANK" } },
+			mobs = { { key = "boss", tokens = { "target" } } } }
+		pull:at(0):start():threat("boss", "tank", 1000)
+		pull:at(2):threat("boss", "player", 900)
+		pull:at(4):threat("boss", "player", 1100)
+		pull:at(8):stop()
+		pull:finish()
+		Mock.Advance(7)
+		local list = Mock.ns.Storage.List()
+		eq(#list, 1)
+		local report
+		Mock.ns.Report.Build(list[1].id, function(r) report = r end)
+		Mock.Advance(1)
+		notNil(report)
+		isNil(report.aggroLost)
+		eq(calls, 0)
+		AL.Compute, AL.Hooks = compute, hooks
 	end)
 end)

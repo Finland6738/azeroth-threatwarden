@@ -48,6 +48,7 @@ Data\Session.lua
 Data\Storage.lua
 Data\Recorder.lua
 Data\Report.lua
+Data\AggroLoss.lua
 Data\Timeline.lua
 Data\Metrics.lua
 Data\Compare.lua
