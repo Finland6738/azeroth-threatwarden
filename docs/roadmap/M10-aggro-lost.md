@@ -8,7 +8,8 @@ moment. The cause stays *not known*. The owner's idea **D** of 2026-11-27, plann
 **Exit criterion:** every aggro loss of a recorded fight has its card with only recorded or calculated facts, the gaps
 named, and a link that lands the replay on the moment; released as `v1.2.0` after `v1.0.0`.
 
-*State (2026-11-30): specified (M10.1, SPEC-05 §11); the model is built behind the switch (M10.2). No card yet.*
+*State (2026-11-30): specified (M10.1, SPEC-05 §11); the model (M10.2) and the cards with the replay link (M10.3) are
+built behind the switch. Export and comparison next.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `aggrolost`, **off** on `main`; M10.R turns it on and tags `v1.2.0` only after
@@ -104,9 +105,15 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
   languages); previews `report-aggro-lost`, `report-aggro-lost-state`, `replay-aggro-lost` (three themes, both
   languages).
 - Done when:
-  - [ ] Each loss of a recorded fight has its card with only the facts of SPEC-05 §11; the link lands the replay on
+  - [x] Each loss of a recorded fight has its card with only the facts of SPEC-05 §11; the link lands the replay on
     the moment, also in combat, where playback stays off (Q18); the words pass the wording test (no cause, no blame, *may* for the trend);
     the texts fit at the minimum size in both languages; with the switch off the report is as in `v0.9.0`.
+  - *Done (2026-11-30)*: the words of a card in `Data/AggroLoss.lua` (`AGGROLOST_*`, one place for the card, the
+    marker's tooltip and the replay's detail); the cards in `UI/Reports.lua` (three open, the others at a click, made a
+    few a frame, at most 20; the note for none and for events stopped); *Open in replay* emits
+    `REPLAY_REQUESTED(id, t, lossT, lossU)`; the replay lands (`Replay.Focus(i, cursor)`, `Replay.Include`) and builds
+    the report of its session for the marker's tooltip and the event detail; `/atw debug` line; previews in the three
+    themes and both languages; wiki pages in both languages (SPEC-05 §11.11 *Precisazioni di M10.3*).
 - Tests: additions to `test_reports.lua`, `test_replay_window.lua`,
   `test_timeline_widget.lua`, `test_coach_wording.lua` (the card's keys), `test_ui_texts.lua`.
 - Real client: the card and the link with a real recording; the replay opening at the right place.

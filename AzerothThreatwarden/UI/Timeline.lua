@@ -387,6 +387,26 @@ function Timeline.Info(model, q)
 		end
 	end
 
+	-- an aggro loss under the pointer (SPEC-05 §11.11): the marker of a unit not treated as a tank taking the enemy
+	-- adds the peak, the change with the trend and the cause, in a group only when it is on top; room is kept for them
+	local groups = Timeline.Group(model.events, a, b, width)
+	local px = Timeline.X(t, a, b, width)
+	local lossMark, lossLines
+	local AggroLoss = ns.AggroLoss
+	if q.losses and AggroLoss and AggroLoss.On() then
+		for i = 1, groups.n do
+			local g = groups[i]
+			if g.top.kind == "took" and abs(g.x - px) <= Timeline.MARKER_PX / 2 + 1 then
+				local loss = AggroLoss.Find(q.losses, g.top.t, g.top.u)
+				if loss then
+					lossMark, lossLines = g.top, AggroLoss.MarkerLines(q.losses, loss)
+					break
+				end
+			end
+		end
+	end
+	local kept = lossLines and #lossLines + 1 or 0
+
 	local seen, units = {}, {}
 	for _, u in ipairs(q.series or {}) do
 		if not seen[u] then seen[u], units[#units + 1] = true, { u, true } end
@@ -395,7 +415,7 @@ function Timeline.Info(model, q)
 		if lane.u and not seen[lane.u] then seen[lane.u], units[#units + 1] = true, { lane.u, false } end
 	end
 	for i, entry in ipairs(units) do
-		if #lines >= limit - 1 and i < #units then
+		if #lines >= limit - kept - 1 and i < #units then
 			lines[#lines + 1] = L.TIMELINE_MORE:format(#units - i + 1)
 			break
 		end
@@ -409,8 +429,6 @@ function Timeline.Info(model, q)
 	end
 
 	local near = {}
-	local groups = Timeline.Group(model.events, a, b, width)
-	local px = Timeline.X(t, a, b, width)
 	for i = 1, groups.n do
 		local g = groups[i]
 		if abs(g.x - px) <= Timeline.MARKER_PX / 2 + 1 then
@@ -422,6 +440,16 @@ function Timeline.Info(model, q)
 		if shown and abs(mk.t - t) <= Timeline.HOVER_PX * perPixel then near[#near + 1] = mk end
 	end
 	sort(near, function(x, y) return x.t < y.t end)
+	if lossMark then                -- first, so that it and its lines are never cut
+		for i, mk in ipairs(near) do
+			if mk == lossMark then
+				table.remove(near, i)
+				break
+			end
+		end
+		lines[#lines + 1] = markerLine(model, lossMark)
+		for _, line in ipairs(lossLines) do lines[#lines + 1] = line end
+	end
 	local room = limit - #lines
 	for i, mk in ipairs(near) do
 		if i >= room and i < #near then
@@ -1231,7 +1259,7 @@ local function showTip(self, x)
 		lines[#lines + 1] = L.TIMELINE_CLEAR_HINT
 	else
 		lines = Timeline.Info(self.model, { t = t, a = self.a, b = self.b, width = self.plot.width, series = self.shown,
-			lanes = self.plan.lanes, noLines = not self.useLines and self.plan.chart })
+			lanes = self.plan.lanes, noLines = not self.useLines and self.plan.chart, losses = self.losses })
 	end
 	Widgets.Tooltip.Show(self.hit, lines, "TOP")
 end

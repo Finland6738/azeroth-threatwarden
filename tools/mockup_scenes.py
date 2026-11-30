@@ -571,6 +571,96 @@ def report_unknown(theme):
     return report_scene(theme, "unknown")
 
 
+# ---- the Aggro lost cards (UI/Reports.lua, Data/AggroLoss.lua, SPEC-05 §11.11, M10.3). Invented data. ---------------
+
+def aggro_values(kind):
+    """The rows of the card of the invented loss at 2:30: (key, label, category, value)."""
+    who, tank, taker = names()
+    time = lambda x: clock(x)
+    secs = lambda x: T("REPORT_SECONDS", x)
+    pct = lambda x: T("TIMELINE_PERCENT", x)
+    na = T("AGGROLOST_PAIR", T("REPORT_NA"), T("REPLAY_WHY_STATE_ONLY"))
+    holder = T("AGGROLOST_TANK", tank)
+    from_state = T("AGGROLOST_STATE_FROM", T("TIMELINE_STATE_WARNING"), time(146.5))
+    states = T("AGGROLOST_STATES", taker, from_state + ", " + T("AGGROLOST_STATE_FROM", T("TIMELINE_STATE_DANGER"),
+                                                                    time(148.5)))
+    rows = [("after", T("AGGROLOST_ROW_AFTER"), "calculated",
+             T("AGGROLOST_AFTER_BACK", taker, secs(6.0), holder))]
+    if kind == "values":
+        rows += [
+            ("peak", T("AGGROLOST_ROW_PEAK"), "detected", T("AGGROLOST_PEAK", pct(96.4), time(149.5), secs(0.5))),
+            ("readings", T("AGGROLOST_ROW_READINGS", taker), "detected",
+             T("AGGROLOST_READINGS", pct(71.0), time(145.0), pct(96.4), time(149.5))),
+            ("change", T("AGGROLOST_ROW_CHANGE"), "calculated", T("AGGROLOST_CHANGE", 25.4, secs(4.5))),
+            ("margin", T("AGGROLOST_ROW_MARGIN"), "calculated", T("AGGROLOST_MARGIN", 29.0, 3.6)),
+            ("trend", T("AGGROLOST_ROW_TREND"), "estimated", T("AGGROLOST_TREND", 5.6, T("CONF_HIGH"), 10))]
+    else:
+        rows += [(key, T(label) if key != "readings" else T(label, taker), "unknown", na) for key, label in (
+            ("peak", "AGGROLOST_ROW_PEAK"), ("readings", "AGGROLOST_ROW_READINGS"),
+            ("change", "AGGROLOST_ROW_CHANGE"), ("margin", "AGGROLOST_ROW_MARGIN"),
+            ("trend", "AGGROLOST_ROW_TREND"))]
+        states = T("AGGROLOST_STATES", taker, T("AGGROLOST_STATE_FROM", T("TIMELINE_STATE_WARNING"), time(147.0)))
+    base = "calculated" if kind == "values" else "detected"
+    others = T("TIP_TAGGED", who, T("AGGROLOST_STATE_PCT", T("TIMELINE_STATE_WARNING"), pct(84.2))
+               if kind == "values" else T("TIMELINE_STATE_WARNING"))
+    alert = T("AGGROLOST_ALERT", T("REPORT_ALERT_DANGER"), taker, time(148.5))
+    alert = T("AGGROLOST_RECORDED", alert, T("CAT_CALCULATED" if kind == "values" else "CAT_DETECTED"),
+              T("CONF_MEDIUM"))
+    missing = (T("REPLAY_MISSING_NONE") if kind == "values"
+               else T("REPLAY_MISSING_STATE", time(145.0), time(150.0)))
+    rows += [("states", T("AGGROLOST_ROW_STATES"), base, states),
+             ("holder", T("AGGROLOST_ROW_HOLDER"), "detected", T("AGGROLOST_HELD_SINCE", holder, time(66.0))),
+             ("others", T("AGGROLOST_ROW_OTHERS"), base, others),
+             ("events", T("AGGROLOST_ROW_EVENTS"), "detected", alert + "\n" + T("AGGROLOST_NO_DEATHS")),
+             ("missing", T("AGGROLOST_ROW_MISSING"), "detected" if kind == "values" else "unknown", missing)]
+    return rows
+
+
+def aggro_row(label, kind, value):
+    off = " off" if kind == "unknown" else ""
+    return (f'<div class="metric"><div class="head2"><span>{esc(label)}</span>{cat(kind)}</div>'
+            f'<div class="val{off}" style="white-space:pre-line">{esc(value)}</div></div>')
+
+
+def aggro_card(kind, at="2:30.0", start="2:25.0"):
+    who, tank, taker = names()
+    rows = aggro_values(kind)
+    head = (f'<h2>{esc(T("AGGROLOST_TITLE_PULL", at, "Gorrak", 1))}</h2><div class="body" style="color:var(--text-1);'
+            f'margin-top:8px">{esc(T("AGGROLOST_FROM", taker, T("AGGROLOST_TANK", tank)))}</div>')
+    head += aggro_row(*rows[0][1:])
+    if kind == "state":
+        head += f'<div class="body" style="color:var(--warn);margin-top:8px">{esc(T("AGGROLOST_NOTE_STATE"))}</div>'
+    open_ = (f'<div class="buttons"><span class="btn" style="display:inline-flex;gap:8px;align-items:center">'
+             f'{ricon("play", 10)}{esc(T("AGGROLOST_OPEN"))}</span></div>')
+    window_ = f'<div class="note" style="margin-top:10px">{esc(T("AGGROLOST_WINDOW", T("REPORT_SECONDS", 5.0), start, at))}</div>'
+    body = head + open_ + window_ + "".join(aggro_row(*r[1:]) for r in rows[1:])
+    body += f'<div class="body" style="color:var(--text-1);margin-top:12px">{esc(T("AGGROLOST_CAUSE"))}</div>'
+    if kind == "values":
+        body += f'<div class="note" style="margin-top:4px">{esc(T("AGGROLOST_RELATIVE", taker, tank))}</div>'
+    return card(None, body)
+
+
+def aggro_page(theme, cards, x, bottom=False):
+    """The report's pane with `cards`: from the top, or (bottom) scrolled to the end."""
+    where = "bottom:0" if bottom else "top:0"
+    body = (f'<div class="page">{usage_line()}<div style="margin-top:6px">{report_list(2, 0)}</div>'
+            f'<div style="position:absolute;left:0;right:0;top:126px;bottom:0;overflow:hidden">'
+            f'<div class="column" style="position:absolute;left:0;right:0;{where}">{"".join(cards)}</div></div></div>')
+    return window(theme, "reports", body, x, TOP, module="idle", reports=True)
+
+
+def report_aggro_lost(theme):
+    more = card(None, f'<div class="buttons" style="margin-top:0">{button(T("AGGROLOST_MORE_ONE"), "ghost")}</div>')
+    cards = [aggro_card("values"), aggro_card("values", "2:52.0", "2:47.0"),
+             aggro_card("values", "3:18.0", "3:13.0"), more]
+    return aggro_page(theme, cards[:1], LEFT) + aggro_page(theme, cards[2:], RIGHT, True)
+
+
+def report_aggro_lost_state(theme):
+    cards = [aggro_card("state")]
+    return aggro_page(theme, cards, LEFT) + aggro_page(theme, cards, RIGHT, True)
+
+
 # ---- the timeline card and the replay window (UI/Timeline.lua, UI/ReplayWindow.lua). Invented data. -----------------
 
 REPLAY_ICONS = {
@@ -600,7 +690,7 @@ def names():
     return (T("UNIT_YOU"), "Bram", "Kor")
 
 
-def chart(kind, width, height, cursor=None, selection=None, legend=True, lanes=True, view=None):
+def chart(kind, width, height, cursor=None, selection=None, legend=True, lanes=True, view=None, loss=False):
     """The widget of the timeline as an SVG: legend, chart or note, lanes, event track and time axis. `view` (a, b)
     in seconds: zoomed on the window of an event."""
     left, right = 30, width - 6
@@ -637,7 +727,8 @@ def chart(kind, width, height, cursor=None, selection=None, legend=True, lanes=T
         # a gap: hatched band with its reason, never crossed by a line (zoomed: a pause of the recording)
         gap_a, gap_b = (132, 133.4) if view else (96, 118)
         gx, gw = x(gap_a), x(gap_b) - x(gap_a)
-        out.append(f'<rect x="{gx:.1f}" y="{y}" width="{gw:.1f}" height="{chart_h}" fill="url(#hatch)"/>'
+        if not loss:
+            out.append(f'<rect x="{gx:.1f}" y="{y}" width="{gw:.1f}" height="{chart_h}" fill="url(#hatch)"/>'
                    f'<text x="{gx + gw / 2:.1f}" y="{y + 14}" class="gap" text-anchor="middle">'
                    f'{esc(T("TIMELINE_GAP_TICK", T("REPORT_SECONDS", 1.4)) if view else T("TIMELINE_WHY_SECRET"))}</text>')
 
@@ -646,7 +737,14 @@ def chart(kind, width, height, cursor=None, selection=None, legend=True, lanes=T
             extra = ' stroke-dasharray="4 3"' if dash else ""
             out.append(f'<polyline points="{path}" fill="none" stroke="var(--{token})" stroke-width="{width_}"{extra}/>')
 
-        if view:
+        if loss:                   # the 5 s before an aggro loss and after: Kor takes the enemy from Bram at 150 s
+            line([(145, 100), (147.5, 100), (149.5, 100)], "series-3")
+            line([(150, 91), (152, 86), (155, 80)], "series-3")
+            line([(145, 71), (145.5, 73), (146, 76), (146.5, 82), (147, 83), (147.5, 86), (148, 89), (148.5, 92),
+                  (149, 93), (149.5, 96.4)], "series-2", 2)
+            line([(150, 100), (152.5, 100), (155, 100)], "series-2", 2)
+            line([(145, 44), (147, 52), (150, 58), (152, 61), (155, 66)], "series-1", 2)
+        elif view:
             line([(129, 100), (130.5, 100), (132, 100)], "series-3")
             line([(133.4, 100), (136, 100), (139, 100)], "series-3")
             line([(129, 76), (129.5, 78), (130, 81), (130.5, 82), (131, 85), (131.5, 87), (132, 88)], "series-1", 2)
@@ -840,6 +938,38 @@ def replay_unknown(theme):
 
 def replay_event(theme):
     return replay_window(theme, "values", focus=True)
+
+
+def replay_aggro_lost(theme):
+    """The replay landed on an aggro loss: the cursor at the start of the window, the event focused and its lines."""
+    who, tank, taker = names()
+    head = (f'<div class="bar">{lib.logo()}<span><span class="name">{esc(T("REPLAY_TITLE"))}</span>'
+            f'<span class="state">{esc(report_date("26", "21:14"))} · Gloomhold · Gorrak · 3:40</span></span>'
+            f'<span class="icons"><span>{lib.icon_cross()}</span></span></div>')
+    graph = chart("values", 796, 236, cursor=145.0, selection=(145, 155), view=(145, 155), loss=True)
+    buttons = ['skip-back', ('step-back', 'step-back'), 'step-back', 'play', 'step-forward',
+               ('step-forward', 'step-forward'), 'skip-forward']
+    controls = "".join(
+        f'<span class="ctl">{"".join(ricon(n, 10) for n in b) if isinstance(b, tuple) else ricon(b, 14)}</span>'
+        for b in buttons)
+    speed = seg([T("REPLAY_SPEED_ITEM", s) for s in (1, 2, 4, 8)], 0)
+    zoom = (f'<span class="zoombtns">{button(T("REPLAY_ZOOM_SELECTION"), "")}{button(T("REPLAY_WHOLE"), "")}</span>')
+    controls = f'<div class="controls">{controls}{speed}<span class="mono time">{clock(145.0)} / 3:40</span>{zoom}</div>'
+    tabs = seg([T("REPLAY_FILTER_KEY"), T("REPLAY_FILTER_ALERTS"), T("REPLAY_FILTER_ALL")], 0)
+    title = "" if len(T("REPLAY_FILTER_ALERTS")) > 14 else "<h2>" + esc(T("REPLAY_EVENTS")) + "</h2>"
+    events = f'<div class="panel"><div class="ph">{title}{tabs}</div>{event_rows("values", 4)}</div>'
+    detail = (f'<div class="dline head">{esc(T("REPLAY_SELECTED_EVENT"))}</div>'
+              + dline(T("TIMELINE_TOOK_FROM", taker, tank)) + dline(T("REPLAY_AT", clock(150.0)))
+              + f'<div class="dline head">{esc(T("AGGROLOST_HEADING"))}</div>'
+              + dline(T("AGGROLOST_FROM", taker, T("AGGROLOST_TANK", tank)))
+              + dline(T("AGGROLOST_WINDOW", T("REPORT_SECONDS", 5.0), clock(145.0), clock(150.0))))
+    for key, label, kind, value in aggro_values("values")[:6]:
+        tone = "warn" if kind == "estimated" else ""
+        detail += dline(T("TIMELINE_STATE", label, T("TIP_TAGGED", value, T("CAT_" + kind.upper()))), tone)
+    body = (f'<div class="rbody">{graph}{controls}<div class="panels">{events}<div class="panel detail">{detail}</div>'
+            f'</div></div>')
+    return (f'<div class="win replay {theme}" style="left:48px;top:9px;transform:scale(1.35);transform-origin:0 0">'
+            f'{head}{body}{lib.GRIP}</div>')
 
 
 # The Recording card of Settings (M4.5, with the `recording` switch on) and the Reset card below it.
@@ -1042,6 +1172,12 @@ REPORT_KINDS = [
      "A report when only the state is readable: no percentages", "Un report quando si legge solo lo stato: niente percentuali"),
     ("report-unknown", report_unknown, ["nebula", "warden"], "A report when nothing was readable, and why",
      "Un report quando nulla era leggibile, e perché"),
+    ("report-aggro-lost", report_aggro_lost, THEMES,
+     "The Aggro lost cards of a report: the first open one and, at the end of the page, the closed ones (behind a switch)",
+     "Le card Aggro perso di un report: la prima aperta e, in fondo alla pagina, quelle chiuse (dietro un interruttore)"),
+    ("report-aggro-lost-state", report_aggro_lost_state, THEMES,
+     "An Aggro lost card when only the state is readable: who and when, no percentages (behind a switch)",
+     "Una card Aggro perso quando si legge solo lo stato: chi e quando, nessuna percentuale (dietro un interruttore)"),
     ("settings-recording", settings_recording, ["nebula", "warden"],
      "Settings: the Recording card, its top and the page scrolled down",
      "Impostazioni: la card Registrazione, la parte alta e la pagina scorsa in basso"),
@@ -1059,6 +1195,9 @@ REPLAY_KINDS = [
     ("replay-event", replay_event, ["nebula"],
      "A selected event: the window of 5 s around it and its missing data",
      "Un evento selezionato: la finestra di 5 s intorno e i dati mancanti"),
+    ("replay-aggro-lost", replay_aggro_lost, THEMES,
+     "The replay opened on an aggro loss: the cursor at the start of the 5 s before and the lines of the loss (behind a switch)",
+     "Il replay aperto su una perdita dell'aggro: il cursore all'inizio dei 5 s prima e le righe della perdita (dietro un interruttore)"),
     ("report-timeline", report_timeline, ["nebula"],
      "The report with the Timeline card and the Replay button",
      "Il report con la card Timeline e il pulsante Replay"),

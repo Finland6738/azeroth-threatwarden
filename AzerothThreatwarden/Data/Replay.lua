@@ -11,8 +11,9 @@
 --                                 "replaced" / "closed"); a second Open replaces the first
 --   Replay.Close()                stops the tick and forgets the state
 --   Replay.Play / Pause / Toggle  the 10 Hz `replay` tick (Core/Scheduler.lua); in combat Play answers false, "combat"
---   Replay.Seek(t), Step(dir), Jump(dir), NextEvent(dir), Focus(i)      the cursor
+--   Replay.Seek(t), Step(dir), Jump(dir), NextEvent(dir), Focus(i, cursor)      the cursor
 --   Replay.SetSpeed(x), SetView(a, b), WholeFight(), SetSeries(list), ToggleSeries(u), SetFilter(f)
+--   Replay.Include(list)          puts these units among the series (the link of an aggro loss)
 --   Replay.SetSelection(a, b)                 an interval chosen on the chart (nil: none)
 --   Replay.KeyAction(key, shift, ctrl, alt), Do(action)      the keys of the window (Q19) and what a control does
 --   Replay.Events(filter), LastRow()          the event list: indexes into model.events, and the last one passed
@@ -666,6 +667,41 @@ function Replay.SetFilter(f)
 	return true
 end
 
+-- Puts the units of `list` among the series (the link of an aggro loss, SPEC-05 §11.11): with MAX_SERIES shown, each
+-- takes the place of the last one not chosen by the player (of the last one when they chose all), never of another
+-- unit of the list. They count as chosen.
+function Replay.Include(list)
+	local st = Replay.state
+	if not st or type(list) ~= "table" then return false end
+	local series, wanted, changed = st.series, {}, false
+	for _, u in ipairs(list) do wanted[u] = true end
+	for _, u in ipairs(list) do
+		local shown = false
+		for _, other in ipairs(series) do
+			if other == u then shown = true end
+		end
+		if validUnit(st.model, u) and not shown then
+			local place
+			if #series < Timeline.MAX_SERIES then
+				place = #series + 1
+			else
+				for _, manual in ipairs({ false, true }) do
+					for j = #series, 1, -1 do
+						local u2 = series[j]
+						if not place and not wanted[u2] and (st.manual[u2] == true) == manual then place = j end
+					end
+				end
+			end
+			if place then
+				if series[place] then st.manual[series[place]] = nil end
+				series[place], st.manual[u], changed = u, true, true
+			end
+		end
+	end
+	if changed then notify("series") end
+	return true
+end
+
 ---------------------------------------------------------------------------------------------------------------------
 -- The event list (§5.4)
 ---------------------------------------------------------------------------------------------------------------------
@@ -713,14 +749,16 @@ function Replay.LastRow()
 end
 
 -- The event `i` of model.events: cursor at its time, paused, its window selected and, on a longer session, in view.
-function Replay.Focus(i)
+-- `cursor` (optional) puts the cursor elsewhere inside that window (the link of an aggro loss, SPEC-05 §11.11).
+function Replay.Focus(i, cursor)
 	local st = Replay.state
 	local mk = st and st.model.events[i]
 	if not mk then return false end
 	Replay.Pause()
 	local dur = st.model.dur
 	local a, b = max(mk.t - Replay.WINDOW, 0), min(mk.t + Replay.WINDOW, dur)
-	st.cursor = max(0, min(mk.t, dur))
+	if type(cursor) ~= "number" or cursor ~= cursor then cursor = mk.t end
+	st.cursor = max(a, min(cursor, b))
 	st.focus = i
 	st.selection = { a, b }
 	if dur > Replay.FOCUS_ZOOM then setView(st, a, b) else follow(st) end

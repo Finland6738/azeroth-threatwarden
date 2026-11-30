@@ -296,6 +296,21 @@ describe("one frame outside the ticks, the aggro losses of a recording at the li
 			ns.AggroLoss.Compute(s, d, r, nil, acc)
 		end, 1000)
 		T.log(("the report with %d aggro losses in one pass: %d instructions"):format(report.aggroLost.count, whole))
+		-- the cards of M10.3: the closed ones opened, a landing on a loss in the replay, the tooltip of its marker
+		act("the closed Aggro lost cards", function() view.lossMore.button:Click() end,
+			function() return view.lossOpen[s.id] end)
+		eq(#view.losses, ns.AggroLoss.MAX_CARDS)
+		act("a report with its 20 cards drawn again", function() view:Refresh() end)
+		act("the replay on an aggro loss", function() view.losses[10].open:Click() end, function()
+			local f = ns.ReplayWindow.frame
+			return f and ns.ReplayWindow.report ~= nil and ns.Replay.state and ns.Replay.state.focus ~= nil
+				and f.chart.job == nil
+		end)
+		local loss = view.losses[10].loss
+		act("the tooltip on its marker", function()
+			ns.Timeline.Info(view.model, { t = loss.t, a = loss.t - 50, b = loss.t + 50, width = 500,
+				series = ns.Replay.state.series, losses = report })
+		end)
 	end)
 end)
 

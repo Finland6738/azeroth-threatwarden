@@ -85,6 +85,45 @@ the first card opens it from the start. Both are off for the fight being recorde
 A report also has an **Analytics** card, and the tab a page that compares fights against the same enemy:
 [[Threat Analytics|Threat-Analytics]].
 
+## Why did we lose aggro?
+
+> **Coming in `v1.2.0`**, after `v1.0.0`: built behind a switch that is off, so **the current release does not show
+> it**. Not verified in game.
+
+For each time a member the monitor did not treat as a tank took the enemy, the report shows an **Aggro lost** card, in
+time order, after the **Fight** card. The first three are open; *and N more aggro losses* opens the others (at most 20
+cards, and the report says how many are left). A card tells **what the recording holds** about the 5 seconds before:
+
+![The Aggro lost cards of a report](../specs/mockups/previews/report-aggro-lost-nebula.webp)
+
+![An Aggro lost card when only the state is readable](../specs/mockups/previews/report-aggro-lost-state-nebula.webp)
+
+*Design previews, not screenshots, with invented fights.*
+
+| Line | What it says | Category |
+|---|---|---|
+| the first lines | who took the enemy, from whom (*tank* when the monitor treated them as one), when; and what came after | detected, calculated |
+| Highest recorded | the highest percentage recorded for the taker; between two readings it may have been higher | detected |
+| Readings, Change, Points from holder | the first and the last reading, the change between them and how many points the holder was ahead | detected, calculated |
+| Trend | how fast the readings rose, with its confidence | estimated (`~`) |
+| States, Holder before, Also above Warning | the states of the taker and of the others, and who held the enemy before | calculated, detected |
+| Alerts, tips, deaths | what was recorded in those seconds (up to six, then *and N more*) | detected |
+| Missing | the gaps of those seconds, with their reason, or *No missing data in this window* | |
+
+The window is shorter, and says why, when the fight or the enemy changed less than 5 seconds before, or the enemy had
+just changed hands. **A gap is never crossed**: after one, the change and the trend count only the readings after it,
+or say *Not available* with the reason. When only the state was readable the card shows who, when and the game states,
+without numbers.
+
+**What the card cannot say.** Every card ends with **The cause is not known.** WoW Forever gives addons no combat log,
+so a resisted or missed taunt, a threat drop or a newly pulled enemy cannot be seen. The percentages are **relative to
+whoever holds the enemy**: a rising number may come from the taker's threat or from the holder's, and the recording does
+not keep the tank's own threat. The card describes; it never says whose fault it was. Hover a line to see its category,
+reason and window.
+
+**Open in replay** opens the [[Threat Replay|Threat-Replay]] at the start of those seconds, with the loss selected. For
+a loss right after a `/reload`, **Previous recording** opens the report of the part before.
+
 ## Deleting
 
 **Delete recording** asks for a second click within 8 seconds. Deletion cannot be undone, and it removes the names from

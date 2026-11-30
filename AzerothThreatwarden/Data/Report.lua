@@ -624,6 +624,10 @@ function Report.Build(id, done)
 	if cache.s == s then done(cache.report) return end
 
 	local step, pause, edge = Report.Slicer(s, Report.SLICE)
+	local frames = 0
+	-- the losses' work for /atw debug: the clock at its start and end, the resumes it spans, the time inside them
+	local started, ended, first, last
+	local ms = 0
 	local co = coroutine.create(function()
 		edge()
 		local d, why = Storage.Decode(id, pause)
@@ -634,19 +638,31 @@ function Report.Build(id, done)
 		local result, acc = Report.Compute(s, d, step, hooks)
 		if hooks then
 			edge()
+			started, first = ns.Compat.ProfileMs(), frames
 			result.aggroLost = AggroLoss.Compute(s, d, result, step, acc)   -- the same decoding and walk (§11.10)
+			ended, last = ns.Compat.ProfileMs(), frames
 		end
 		edge()
 		return result
 	end)
 	local function resume()
 		if Storage.Get(id) ~= s then done(nil, "unknown") return end   -- deleted while building
+		frames = frames + 1
+		local before = first and not last and ns.Compat.ProfileMs() or nil
 		local ok, result, why = coroutine.resume(co)
+		if first and (not last or last == frames) then       -- this frame's part of the losses' work
+			local a, b = before or started, ended or ns.Compat.ProfileMs()
+			if a and b then ms = ms + b - a end
+		end
 		if not ok then
 			Report.lastError = tostring(result)
 			done(nil, "error")
 		elseif coroutine.status(co) == "dead" then
 			if not result then done(nil, why) return end
+			if result.aggroLost then
+				ns.AggroLoss.stats = { losses = #result.aggroLost.list, ms = started and ms or nil,
+					frames = last - first + 1 }
+			end
 			cache.s, cache.report = s, result
 			done(result)
 		elseif not Scheduler.Frame(resume) then

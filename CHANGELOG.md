@@ -30,6 +30,14 @@ All notable changes to this project are documented here. The format follows
   rule (`Timeline.Segment`, `Timeline.Between`), both exposed with the monitor and the timeline unchanged. It is cut
   into the report's frames (a recording at the limits with 188 losses stays under 1 000 000 instructions a frame) and
   kept only in memory with the report. With the switch off nothing of it is computed. The card comes in M10.3.
+- M10.3: the *Aggro lost* cards and the link to the replay (behind `aggrolost`, off). In the report, after the *Fight*
+  card, one card for each aggro loss in time order: three open, the others at one click (at most 20), each value with
+  its category word, the window, the gaps, the outcome note and always *The cause is not known.*; a note says that the
+  percentages are relative to the holder. *Open in replay* opens the replay at the start of the window with the loss
+  focused, the taker and the old holder among the lines, Play off during combat; the marker of the loss on the timeline
+  and the replay's event detail say the same things; `/atw debug` gets an *aggro lost* line. Previews
+  `report-aggro-lost`, `report-aggro-lost-state` and `replay-aggro-lost`. With the switch off the report is as in
+  `v0.9.0`. The export of the losses comes in M10.4.
 
 ## [0.9.0] - 2026-11-30
 

@@ -25,7 +25,9 @@ local SAME = {
 		ANALYTICS_HEADER = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_AGG_PART = true, ANALYTICS_AGG_DATED = true,
 		ANALYTICS_MARK_CALCULATED = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true,
 		HEATMAP_TITLE = true, PALETTE_STANDARD = true, MARK_TANK = true, MARK_DPS = true, MARK_HOLDER = true,
-		MARK_UP = true, MARK_DOWN = true, MARK_FLAT = true, MARK_PREDICT = true, MARK_COACH = true },
+		MARK_UP = true, MARK_DOWN = true, MARK_FLAT = true, MARK_PREDICT = true, MARK_COACH = true,
+		AGGROLOST_TANK = true, AGGROLOST_PAIR = true, AGGROLOST_MARGIN = true, AGGROLOST_STATES = true,
+		AGGROLOST_STATE_PCT = true },
 }
 
 -- The checks, as functions that return a list of problems: the group at the end proves they find them. -----------

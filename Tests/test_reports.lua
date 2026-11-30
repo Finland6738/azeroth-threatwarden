@@ -586,3 +586,275 @@ describe("the Analytics selector and card (SPEC-06 §3.1, §3.3, M6.4)", functio
 		eq(view.report.cards[2], view.fight)
 	end)
 end)
+
+describe("the Aggro lost cards (SPEC-05 §11.11, M10.3)", function()
+	local function ON()
+		local on = ALL()
+		on.timeline, on.replay, on.aggrolost = true, true, true
+		return on
+	end
+	before_boot(function(M) M.features = ON() end)
+
+-- n aggro losses, one every 10 s: Kor rises from 60 % and takes Gorrak from Bram (tank) at 6.0, 16.0...; Bram takes
+-- it back one second later.
+local function lossFight(n, over)
+	counter = counter + 1
+	local spec = over or {}
+	local s = S().New{ id = spec.id or ("loss-" .. counter), started = 1767225600 + counter * 100, group = "party",
+		zone = "Gloomhold", rec = { hz = 2, warning = 80, danger = 95 }, after = spec.after }
+	S().AddUnit(s, { name = "Testchar", role = "DAMAGER", token = "player", me = true }, 0)
+	S().AddUnit(s, { name = "Bram", class = "WARRIOR", role = "TANK", token = "party1" }, 0)
+	S().AddUnit(s, { name = "Kor", class = "ROGUE", role = "DAMAGER", token = "party2" }, 0)
+	for u = 4, spec.units or 3 do S().AddUnit(s, { name = "Raider" .. u, token = "raid" .. u }, 0) end
+	S().AddMob(s, { name = "Gorrak", class = "elite", npc = 448 }, 0)
+	local state = spec.mode == "state"
+	S().AddEvent(s, 0, "C", 0, 0, 0, spec.first and "r" or "1")
+	S().AddEvent(s, 0, "M", 0, 0, 0, state and "s" or "v")
+	S().AddEvent(s, 0, "T", 1)
+	if not spec.first then S().AddEvent(s, 0, "A", 1, 2, 0, "1") end
+	for u = 1, 3 do S().AddEvent(s, 0, "S", 1, u, 0, "S", "-") end
+	for k = 1, n do
+		local base = (k - 1) * 100
+		for t = base + 10, base + 95, 5 do
+			local holds = t >= base + 60 and t < base + 70
+			local kor = holds and 1000 or (t < base + 60 and 600 + (t - base - 10) * 7 or 500)
+			if state then
+				S().AddRow(s, t, 1, 2, -1, holds and "b" or "d")
+				S().AddRow(s, t, 1, 3, -1, holds and "d" or "b")
+			else
+				S().AddRow(s, t, 1, 1, 300, "0")
+				S().AddRow(s, t, 1, 2, holds and 900 or 1000, holds and "0" or "3")
+				S().AddRow(s, t, 1, 3, kor, holds and "3" or "0")
+			end
+			if t == base + 60 then S().AddEvent(s, t, "A", 1, 3, (spec.first and k == 1) and 0 or 2, "0", "1") end
+			if t == base + 70 then S().AddEvent(s, t, "A", 1, 2, 3, "1", "0") end
+		end
+	end
+	local dur = n * 100 + 20
+	if spec.cut then S().AddEvent(s, dur, "Z", 0, 0, 0, "e") end
+	S().AddEvent(s, dur, "c")
+	for u = 1, #s.units do s.q.v[u], s.q.s[u], s.q.x[u] = 10, 0, 0 end
+	S().Join(s)
+	s.state, s.ended, s.dur, s.fight = "complete", "combat", dur, dur
+	truthy(St().Add(s))
+	truthy(St().Closed(s, true))
+	return s
+end
+
+	local function select(s)
+		local view = openTab()
+		view:Select(s.id)
+		Mock.Advance(2, 0.05)
+		eq(#Mock.errors, 0)
+		notNil(view.data)
+		return view
+	end
+
+	local function lossCards(view)
+		local out = {}
+		for _, card in ipairs(view.report.cards) do
+			if card.loss and card:IsShown() then
+				for _, own in ipairs(view.losses) do
+					if own == card then out[#out + 1] = card end
+				end
+			end
+		end
+		return out
+	end
+
+	local function rowsOf(card)
+		local out = {}
+		for _, row in ipairs(card.rows) do out[row.cell.key] = row end
+		return out
+	end
+
+	local function position(view, card)
+		for i, c in ipairs(view.report.cards) do
+			if c == card then return i end
+		end
+		return nil
+	end
+
+	it("follows the Fight card with one card per loss, before the units, each value with its category", function()
+		local view = select(lossFight(1))
+		local cards = lossCards(view)
+		eq(#cards, 1)
+		local card = cards[1]
+		eq(position(view, card), position(view, view.fight) + 1)
+		eq(position(view, view.units[1]), position(view, card) + 1)
+		eq(card.title:GetText(), "Aggro lost · 0:06.0 · Gorrak · pull 1")
+		eq(card.headline:GetText(), "Kor took the enemy from Bram (tank)")
+		eq(card.window:GetText(), "In the 5.0 s before (0:01.0–0:06.0)")
+		falsy(card.note:IsShown())
+		falsy(card.previous:IsShown())
+		local rows = rowsOf(card)
+		for _, spec in ipairs(Mock.ns.AggroLoss.ROWS) do
+			local row = rows[spec[1]]
+			notNil(row, spec[1])
+			truthy(row:IsShown(), spec[1])
+			truthy(row.marker.label:GetText() ~= "", spec[1] .. " has its category word")
+			contains(tooltip(row), L().REPORTS_TIP_CATEGORY:format(row.marker.label:GetText()))
+			contains(tooltip(row), "0:01.0–0:06.0")
+		end
+		eq(rows.after.value:GetText(), "Kor held it for 1.0 s, then Bram (tank) again")
+		eq(rows.peak.value:GetText(), "91.5 % at 0:05.5 (0.5 s before)")
+		eq(rows.peak.marker.label:GetText(), L().CAT_DETECTED)
+		eq(rows.readings.label:GetText(), "Readings of Kor")
+		eq(rows.readings.value:GetText(), "60.0 % at 0:01.0 → 91.5 % at 0:05.5")
+		eq(rows.change.value:GetText(), "+31.5 points in 4.5 s")
+		eq(rows.change.marker.label:GetText(), L().CAT_CALCULATED)
+		eq(rows.margin.value:GetText(), "40.0 → 8.5")
+		eq(rows.trend.value:GetText(), "~+7.0 points/s · high confidence (10 readings)")
+		eq(rows.trend.marker.label:GetText(), L().CAT_ESTIMATED)
+		eq(rows.states.value:GetText(), "Kor: Safe during the window")
+		contains(tooltip(rows.states), "Warning from 80 %, Danger from 95 %")
+		eq(rows.holder.value:GetText(), "Bram (tank) held it from 0:00.0")
+		eq(rows.others.value:GetText(), "No other unit above Warning recorded")
+		contains(rows.events.value:GetText(), L().AGGROLOST_NO_ALERTS)
+		contains(rows.events.value:GetText(), L().AGGROLOST_NO_DEATHS)
+		eq(rows.missing.value:GetText(), L().REPLAY_MISSING_NONE)
+		eq(card.cause:GetText(), "The cause is not known.")
+		eq(card.relative:GetText(),
+			"Percentages are relative to the holder: a rise may come from the threat of Kor or of Bram.")
+	end)
+
+	it("opens the first three in time order and the others at a click, remembered in memory", function()
+		local s = lossFight(5)
+		local other = lossFight(4)
+		local view = select(s)
+		local cards = lossCards(view)
+		eq(#cards, 3)
+		for i, card in ipairs(cards) do eq(card.loss.t, 60 + (i - 1) * 100) end
+		truthy(view.lossMore:IsShown())
+		eq(view.lossMore.button:GetLabel(), "and 2 more aggro losses")
+		view.lossMore.button:Click()
+		Mock.Advance(1, 0.05)
+		cards = lossCards(view)
+		eq(#cards, 5)
+		eq(cards[5].loss.t, 460)
+		falsy(view.lossMore:IsShown())
+		view:Select(other.id)
+		Mock.Advance(1, 0.05)
+		eq(#lossCards(view), 3, "another recording starts closed")
+		eq(view.lossMore.button:GetLabel(), L().AGGROLOST_MORE_ONE)
+		view:Select(nil)
+		view:Select(s.id)
+		Mock.Advance(1, 0.05)
+		eq(#lossCards(view), 5)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("draws at most 20 cards and says where the others are", function()
+		local view = select(lossFight(25))
+		eq(view.lossMore.button:GetLabel(), "and 22 more aggro losses")
+		view.lossMore.button:Click()
+		Mock.Advance(2, 0.05)
+		eq(#lossCards(view), 20)
+		eq(#view.losses, 20)
+		truthy(view.lossMore.text:IsShown())
+		falsy(view.lossMore.holder:IsShown())
+		eq(view.lossMore.text:GetText(), "5 more: see the export or the replay's event list")
+	end)
+
+	it("says that none was recorded, and that later ones were not when the events stopped", function()
+		local view = select(lossFight(0))
+		eq(#lossCards(view), 0)
+		truthy(view.lossNote:IsShown())
+		eq(view.lossNote.text:GetText(), L().AGGROLOST_NONE)
+		view:Select(lossFight(1, { cut = true }).id)
+		Mock.Advance(1, 0.05)
+		eq(#lossCards(view), 1)
+		contains(view.lossNote.text:GetText(), "Events stopped at 0:12.0 (limit reached)")
+	end)
+
+	it("says state only, with no percentage and no note on them, and keeps the cause", function()
+		local view = select(lossFight(1, { mode = "state" }))
+		local card = lossCards(view)[1]
+		truthy(card.note:IsShown())
+		eq(card.note:GetText(), L().AGGROLOST_NOTE_STATE)
+		local rows = rowsOf(card)
+		eq(rows.peak.value:GetText():sub(1, #L().REPORT_NA), L().REPORT_NA)
+		eq(rows.peak.marker.label:GetText(), L().CAT_UNKNOWN)
+		eq(rows.states.marker.label:GetText(), L().CAT_DETECTED)
+		for _, row in pairs(rows) do falsy(row.value:GetText():find("%%"), row.value:GetText()) end
+		eq(card.cause:GetText(), L().AGGROLOST_CAUSE)
+		falsy(card.relative:IsShown())
+	end)
+
+	it("links the recording before a /reload for a loss with no earlier holder", function()
+		local before = lossFight(0)
+		local view = select(lossFight(1, { first = true, after = before.id }))
+		local card = lossCards(view)[1]
+		eq(card.headline:GetText(), "Kor held the enemy when the recording continued after a reload")
+		eq(rowsOf(card).holder.value:GetText(), L().AGGROLOST_HOLDER_RELOAD)
+		eq(card.relative:GetText(), L().AGGROLOST_RELATIVE_UNKNOWN:format("Kor"))
+		truthy(card.previous:IsShown())
+		card.previous:Click()
+		eq(view.selected, before.id)
+	end)
+
+	it("asks for the replay at the start of the window, with the loss", function()
+		local s = lossFight(2)
+		local view = select(s)
+		local asked = {}
+		bus().On("REPLAY_REQUESTED", function(id, t, lossT, lossU) asked[#asked + 1] = { id, t, lossT, lossU } end)
+		local card = lossCards(view)[2]
+		eq(card.open:GetLabel(), L().AGGROLOST_OPEN)
+		truthy(card.open:IsEnabled())
+		contains(tooltip(card.open), L().AGGROLOST_OPEN_TIP)
+		card.open:Click()
+		deepEq(asked, { { s.id, 110, 160, 3 } })
+	end)
+
+	it("is the same in read-only data and in combat", function()
+		lossFight(1)
+		local saved = sessions()[1]
+		T.boot(function(M)
+			M.features = ON()
+			M.saved = { AzerothThreatwardenDB = { schema = 99, sessions = { saved } } }
+		end)
+		truthy(Config():IsReadOnly("account"))
+		Mock.combat.Enter()
+		local view = select(saved)
+		local card = lossCards(view)[1]
+		eq(card.cause:GetText(), L().AGGROLOST_CAUSE)
+		truthy(card.open:IsEnabled())
+	end)
+
+	it("has no card without the replay's button, nor for a recording that is open", function()
+		T.boot(function(M)
+			local on = ON()
+			on.replay = false
+			M.features = on
+		end)
+		local view = select(lossFight(1))
+		local card = lossCards(view)[1]
+		isNil(card.open)
+		falsy(card.buttons:IsShown())
+		local live = S().New{ id = "live-loss", started = 1767229999, group = "party", rec = {} }
+		truthy(St().Add(live))
+		Mock.ns.Recorder.current = live
+		view:Select(live.id)
+		eq(#lossCards(view), 0)
+		falsy(view.lossNote and view.lossNote:IsShown())
+		Mock.ns.Recorder.current = nil
+	end)
+
+	it("shows the tab as in v0.9.0 with the `aggrolost` switch off", function()
+		T.boot(function(M)
+			local on = ON()
+			on.aggrolost = false
+			M.features = on
+		end)
+		local view = select(lossFight(5))
+		isNil(view.data.aggroLost)
+		eq(#view.losses, 0)
+		isNil(view.lossNote)
+		isNil(view.lossMore)
+		isNil(view.timeline.chart.losses)
+		local expected = { view.head, view.timeline, view.fight }
+		for i, card in ipairs(expected) do eq(view.report.cards[i], card) end
+		eq(view.report.cards[4], view.units[1])
+		eq(#view.report.cards, 3 + #view.data.units)
+	end)
+end)

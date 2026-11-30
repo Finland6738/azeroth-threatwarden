@@ -10,7 +10,10 @@
 -- and never changed. Nothing here is protected, so the tab works in combat too. With the `analytics` switch a
 -- *Recordings · Analytics* selector sits at the top (the page is UI/Analytics.lua, remembered in memory until a
 -- /reload) and the report has an *Analytics* card after the timeline's, built after it, in slices (SPEC-06 §3). With
--- the `export` switch too, *Export* in the head card opens the export box (UI/ExportBox.lua, SPEC-06 §4).
+-- the `export` switch too, *Export* in the head card opens the export box (UI/ExportBox.lua, SPEC-06 §4). With the
+-- `aggrolost` switch the *Aggro lost* cards (Data/AggroLoss.lua, SPEC-05 §11.11) come after the *Fight* card, one for
+-- each aggro loss in time order, SHOWN of them open and the others behind one button, MAX_CARDS at most; their *Open
+-- in replay* asks for the replay at the start of the window with the loss focused.
 --
 --   Reports.Build(parent) -> view     built by UI/Window.lua the first time the tab shows; view:Layout(width, height),
 --                                     view:Refresh(), view:Select(id) (nil closes the report), view:Rebuild(),
@@ -20,7 +23,8 @@
 --   Reports.EmptyReason()             why the list is empty, nil when recording is on and would start
 --
 -- Bus (registered when the view is built): SESSIONS_CHANGED, SESSION_STARTED, SESSION_ENDED, REPORT_REQUESTED,
--- CONFIG_CHANGED, COMBAT_ENDED; it emits REPLAY_REQUESTED(id, t). Rows and cards are pooled: nothing new is made for a recording already shown.
+-- CONFIG_CHANGED, COMBAT_ENDED; it emits REPLAY_REQUESTED(id, t, lossT, lossU). Rows and cards
+-- are pooled: nothing new is made for a recording already shown.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -40,6 +44,7 @@ Reports.CARD_WIDTH = 520
 Reports.SPARE_CARDS = 40         -- unit cards made ahead, a raid's: SPARE_PER_FRAME a frame (M8.6)
 Reports.SPARE_PER_FRAME = 8
 Reports.BADGE_HEIGHT = 16
+Reports.LOSS_PER_FRAME = 4       -- Aggro lost cards made a frame when the closed ones are asked for
 
 local STATE_BADGE = { S = "safe", W = "warning", D = "danger", U = "unknown" }
 local STATE_WORD = { S = "STATE_SAFE", W = "STATE_WARNING", D = "STATE_DANGER", U = "STATE_UNKNOWN" }
@@ -63,6 +68,7 @@ local function timelineOn() return ns.Features ~= nil and ns.Features.On("timeli
 local function replayOn() return ns.Features ~= nil and ns.Features.On("replay") end
 local function analyticsOn() return ns.Analytics ~= nil and ns.Analytics.On() end
 local function exportOn() return ns.ExportBox ~= nil and ns.Export ~= nil and ns.Export.On() end
+local function lossOn() return ns.AggroLoss ~= nil and ns.AggroLoss.On() end
 
 Reports.page = "recordings"      -- kept in memory until a /reload (SPEC-06 §3.1)
 function Reports.ShowPage(page)
@@ -354,10 +360,174 @@ local function unitCard(view)
 	return card
 end
 
+---------------------------------------------------------------------------------------------------------------------
+-- The Aggro lost cards (SPEC-05 §11.11)
+---------------------------------------------------------------------------------------------------------------------
+local function lossCard(view)
+	local card = ns.Settings.StackCard(view.report.child)
+	card.title = ns.Settings.CardText(card, "H2", "text-1", "", 0)
+	card.headline = ns.Settings.CardText(card, "BodyMedium", "text-1", "", 8)
+	card.after = card:Add(metricRow(card), 8, { stretch = true })       -- the first of AggroLoss.ROWS
+	card.note = ns.Settings.CardText(card, "Body", "warn", "", 8)
+	local buttons = CreateFrame("Frame", nil, card)
+	buttons:SetHeight(32)
+	if replayOn() and timelineOn() then
+		local open = Widgets.Button(buttons, { text = L.AGGROLOST_OPEN, style = "secondary", onClick = function()
+			local loss = card.loss
+			if loss and view.selected and ns.Bus then
+				ns.Bus.Emit("REPLAY_REQUESTED", view.selected, loss.window[1], loss.t, loss.to)
+			end
+		end })
+		open.icon = open:CreateTexture(nil, "OVERLAY")
+		open.icon:SetTexture(ns.Assets.textures.icons.path)
+		open.icon:SetTexCoord(ns.Assets.IconCoords("play"))
+		open.icon:SetSize(10, 10)
+		open.icon:SetPoint("LEFT", open, "LEFT", 12, 0)
+		Theme.Tint(open.icon, "text-1")
+		open:SetWidth(open:GetWidth() + 16)
+		open.label:ClearAllPoints()
+		open.label:SetPoint("CENTER", open, "CENTER", 8, 0)
+		if open.SetMotionScriptsWhileDisabled then open:SetMotionScriptsWhileDisabled(true) end
+		Widgets.Tooltip.Attach(open, function(self) return self.tip end, "TOP")
+		card.open = open
+	end
+	-- the recording before a /reload, which holds who had the enemy
+	card.previous = Widgets.Button(buttons, { text = L.AGGROLOST_PREVIOUS, style = "ghost", onClick = function()
+		if card.loss and card.loss.after then view:Select(card.loss.after) end
+	end })
+	function buttons:Reflow(width)
+		local x, y = 0, 0
+		for _, button in ipairs({ card.open or card.previous, card.open and card.previous }) do
+			if button:IsShown() then
+				local w = button:GetWidth()
+				if x > 0 and x + w > width then x, y = 0, y + 40 end
+				button:ClearAllPoints()
+				button:SetPoint("TOPLEFT", self, "TOPLEFT", x, -y)
+				x = x + w + 8
+			end
+		end
+		self:SetHeight(y + 32)
+	end
+	card.buttons = card:Add(buttons, 10, { stretch = true })
+	card.window = ns.Settings.CardText(card, "Small", "text-3", "", 10)
+	card.rows = { card.after }
+	for i = 2, #ns.AggroLoss.ROWS do card.rows[i] = card:Add(metricRow(card), 10, { stretch = true }) end
+	card.cause = ns.Settings.CardText(card, "BodyMedium", "text-1", "", 12)
+	card.relative = ns.Settings.CardText(card, "Small", "text-3", "", 4)
+	return card
+end
+
+local function paintLoss(view, card, report, loss, why)
+	if card.open then
+		card.open:SetEnabled(why == nil)
+		card.open.tip = L[why or "AGGROLOST_OPEN_TIP"]
+	end
+	card.previous:SetShown(loss.after ~= nil and storage().Get(loss.after) ~= nil)
+	card.buttons:SetShown(card.open ~= nil or card.previous:IsShown())
+	card:Show()
+	if card.loss == loss and card.report == report then return end    -- the same words: nothing to write again
+	card.loss, card.report = loss, report
+	local AggroLoss = ns.AggroLoss
+	card.title:SetText(AggroLoss.Title(report, loss))
+	card.headline:SetText(AggroLoss.Headline(report, loss))
+	local note = AggroLoss.OutcomeNote(report, loss)
+	card.note:SetText(note or "")
+	card.note:SetShown(note ~= nil)
+	card.window:SetText(AggroLoss.WindowText(report, loss))
+	for i, r in ipairs(AggroLoss.Rows(report, loss)) do
+		local row = card.rows[i]
+		row.cell = r
+		local info = CATEGORY[r.category] or CATEGORY.unknown
+		row.label:SetText(r.label)
+		row.marker:Set(L[info.key], info.token)
+		row.value:SetText(r.text)
+		Theme.Text(row.value, (r.status == "ok" and not r.dim) and "text-2" or "text-3")
+		row.tip = AggroLoss.Tooltip(report, loss, r)
+		row:Show()
+	end
+	local notes = AggroLoss.Notes(report, loss)
+	card.cause:SetText(notes[1])
+	card.relative:SetText(notes[2] or "")
+	card.relative:SetShown(notes[2] ~= nil)
+end
+
+-- A card of one text: what has no card, or (with its button) the cards not shown.
+local function textCard(view, title)
+	local card = ns.Settings.StackCard(view.report.child)
+	if title then ns.Settings.CardText(card, "H2", "text-1", title, 0) end
+	card.text = ns.Settings.CardText(card, "Body", "text-2", "", title and 8 or 0)
+	return card
+end
+
+local function moreCard(view)
+	local card = textCard(view)
+	local holder = CreateFrame("Frame", nil, card)
+	holder:SetHeight(32)
+	card.button = Widgets.Button(holder, { text = "", style = "ghost", onClick = function() view:OpenLosses() end })
+	card.button:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
+	card.holder = card:Add(holder, 0, { stretch = true })
+	return card
+end
+
+-- Adds the cards of the report's losses to `cards`; hides the ones not shown.
+local function paintLosses(view, report, why, cards)
+	local model = report and lossOn() and report.aggroLost or nil
+	local count = model and model.count          -- none with nothing readable: the report's row says Not available
+	local lines = {}
+	if count and model.eventsCut then
+		lines[#lines + 1] = L.AGGROLOST_EVENTS_CUT:format(ns.Timeline.TimeText(model.eventsCut))
+	end
+	if count == 0 then lines[#lines + 1] = L.AGGROLOST_NONE end
+	if #lines > 0 then
+		if not view.lossNote then view.lossNote = textCard(view, L.AGGROLOST_HEADING) end
+		view.lossNote.text:SetText(concat(lines, "\n"))
+		view.lossNote:Show()
+		cards[#cards + 1] = view.lossNote
+	elseif view.lossNote then
+		view.lossNote:Hide()
+	end
+	local total = model and #model.list or 0
+	local open = view.lossOpen[view.selected or ""] == true
+	local shown = total > 0 and min(total, open and ns.AggroLoss.MAX_CARDS or ns.AggroLoss.SHOWN) or 0
+	for i = 1, shown do
+		local card = view.losses[i]
+		if not card then
+			card = lossCard(view)
+			view.losses[i] = card
+		end
+		paintLoss(view, card, report, model.list[i], why)
+		cards[#cards + 1] = card
+	end
+	for i = shown + 1, #view.losses do view.losses[i]:Hide() end
+	local rest = total - shown
+	if rest > 0 then
+		if not view.lossMore then view.lossMore = moreCard(view) end
+		local card = view.lossMore
+		card.holder:SetShown(not open)
+		card.text:SetShown(open)
+		if open then
+			card.text:SetText(L.AGGROLOST_BEYOND:format(rest))
+		else
+			card.button:SetLabel(rest == 1 and L.AGGROLOST_MORE_ONE or L.AGGROLOST_MORE:format(rest))
+		end
+		card:Show()
+		cards[#cards + 1] = card
+	elseif view.lossMore then
+		view.lossMore:Hide()
+	end
+end
+
 -- The cards of a raid are made ahead, a few a frame after the view is built: the first report of a raid then draws
 -- without making them, which is the larger part of its cost (M8.6, ARC-07). A report asked sooner makes its own.
 local function prepareCards(view)
 	local function more()
+		if lossOn() and #view.losses < ns.AggroLoss.SHOWN then       -- the open Aggro lost cards, one a frame, first
+			local card = lossCard(view)
+			card:Hide()
+			view.losses[#view.losses + 1] = card
+			ns.Scheduler.Frame(more)
+			return
+		end
 		for _ = 1, Reports.SPARE_PER_FRAME do
 			if #view.units + #view.spare >= Reports.SPARE_CARDS then return end
 			local card = unitCard(view)
@@ -504,6 +674,7 @@ local function paintTimeline(view)
 	card.message:SetText(message or "")
 	card.message:SetShown(message ~= nil)
 	if card.chart.model ~= model then card.chart:SetModel(model) end
+	card.chart.losses = lossOn() and view.data or nil
 	card.chart:SetShown(model ~= nil)
 	card.hint:SetShown(model ~= nil and replayOn())
 	card:Show()
@@ -572,6 +743,10 @@ local function paintReport(view)
 			local c = report.rows[ns.Report.SESSION_ROWS[i]]
 			if c then paintMetric(row, report, c) else row:Hide() end
 		end
+	end
+	local lossWhy = (h and h.open and "REPORTS_REPLAY_RECORDING") or (not h and "REPORTS_GONE") or nil
+	paintLosses(view, report, lossWhy, cards)
+	if report then
 		for i, u in ipairs(report.units) do
 			local card = view.units[i]
 			if not card then
@@ -602,6 +777,7 @@ function Reports.Build(parent)
 	local view = CreateFrame("Frame", nil, parent)
 	view:SetAllPoints(parent)
 	view.rows, view.units, view.spare, view.headers = {}, {}, {}, {}
+	view.losses, view.lossOpen = {}, {}      -- the Aggro lost cards; the recordings whose cards were opened, in memory
 	view.armToken, view.armed, view.buildToken = 0, false, 0
 
 	view.usage = Widgets.Text(view, "BodyMedium", "text-1", "LEFT")
@@ -829,6 +1005,27 @@ function Reports.Build(parent)
 			if waiting and self:IsVisible() then self:Refresh() end
 		end)
 		waiting = true
+	end
+
+	-- Opens the closed Aggro lost cards of the report: the missing ones are made a few a frame, then all are drawn.
+	function view:OpenLosses()
+		local id, report = self.selected, self.data
+		local model = report and report.aggroLost
+		if not id or not model then return end
+		local wanted = min(#model.list, ns.AggroLoss.MAX_CARDS)
+		local function make()
+			if self.selected ~= id then return end
+			for _ = 1, Reports.LOSS_PER_FRAME do
+				if #self.losses >= wanted then break end
+				local card = lossCard(self)
+				card:Hide()
+				self.losses[#self.losses + 1] = card
+			end
+			if #self.losses < wanted and ns.Scheduler.Frame(make) then return end
+			self.lossOpen[id] = true
+			self:Refresh()
+		end
+		make()
 	end
 
 	-- Opens the report of `id` under the list (nil closes it).

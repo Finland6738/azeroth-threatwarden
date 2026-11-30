@@ -8,7 +8,8 @@
 -- units above Warning, the alerts, tips and deaths recorded in the window, what came after and what was missing. Every
 -- value is a cell with its category; what is missing is "na" (Not available) with its reason, "insufficient" or
 -- "unknown", never a number. The cause is never known (AL-02): every entry has the cell `cause`, Not available,
--- `no-combat-log`. The words are M10.3's (keys AGGROLOST_*); this file only gives the facts.
+-- `no-combat-log`. The words (keys AGGROLOST_*, M10.3) are here too, so that the card, the marker's tooltip, the
+-- replay's detail and the export (M10.4) say the same things.
 --
 --   AggroLoss.On()                         the switches `aggrolost` and `reports` are both on
 --   AggroLoss.Hooks()                      the hooks Report.Compute needs for the losses (states, watched periods,
@@ -16,6 +17,15 @@
 --   AggroLoss.Compute(s, d, report, step, acc)   report.aggroLost (SPEC-05 §11.10) from the same decoding `d` and the
 --                                          accumulator `acc` of that Report.Compute; `step` is called once per event,
 --                                          loss and row looked at, so the work is cut into frames like the report's
+--
+--   AggroLoss.Find(report, t, u)           the entry of the loss at time t by unit u, and its number; nil for none
+--   AggroLoss.Title / Headline / WindowText / OutcomeNote / Notes (report, loss)   the lines of a card (§11.11)
+--   AggroLoss.Rows(report, loss)           the rows of a card, in the order of AggroLoss.ROWS: { key, label, text,
+--                                          category, status, reason, lower, dim, extra = { tooltip lines } }
+--   AggroLoss.Text(report, loss, row)      "label: value (category)"; AggroLoss.Tooltip(report, loss, row) its lines
+--   AggroLoss.MarkerLines(report, loss)    the three lines a marker's tooltip adds: the peak, the change with the
+--                                          trend, the cause
+--   AggroLoss.DebugLines(lines)            the line of /atw debug (switch on): counts and costs, never a name
 --
 -- Report.Build calls both with the switch on, in its own slices (ADR 0022); the result lives and dies with the report.
 local ADDON_NAME, ns = ...
@@ -25,7 +35,8 @@ ns.modules = ns.modules or {}
 local AggroLoss = {}
 ns.AggroLoss, ns.modules.AggroLoss = AggroLoss, AggroLoss
 
-local type, pairs, ipairs, floor, max, min, sort = type, pairs, ipairs, math.floor, math.max, math.min, table.sort
+local type, pairs, ipairs, tostring = type, pairs, ipairs, tostring
+local floor, max, min, sort, concat = math.floor, math.max, math.min, table.sort, table.concat
 
 -- The constants of SPEC-09 Q46, each in this one place.
 AggroLoss.WINDOW = 50          -- tenths before the loss (5 s)
@@ -694,6 +705,386 @@ function AggroLoss.Compute(s, d, report, step, acc)
 		end
 	end
 	return out
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- Words (§11.11, M10.3; ADR 0003, 0009; AL-02, AL-03, AL-06): only recorded and calculated facts, each with its
+-- category; no cause and no blame; the trend is an estimate and the note on the relative percentages says "may"
+---------------------------------------------------------------------------------------------------------------------
+local STATUS_KEY = { na = "REPORT_NA", insufficient = "REPORT_INSUFFICIENT", unknown = "REPORT_UNKNOWN" }
+local CATEGORY_KEY = { detected = "CAT_DETECTED", calculated = "CAT_CALCULATED", estimated = "CAT_ESTIMATED",
+	predicted = "CAT_PREDICTED", unknown = "CAT_UNKNOWN" }
+local CATEGORY_NOTE = { detected = "REPORTS_NOTE_DETECTED", calculated = "REPORTS_NOTE_CALCULATED",
+	estimated = "REPORTS_NOTE_ESTIMATED", unknown = "REPORTS_NOTE_UNKNOWN" }
+local CONFIDENCE_KEY = { high = "CONF_HIGH", medium = "CONF_MEDIUM", low = "CONF_LOW" }
+local ALERT_KEY = { warning = "REPORT_ALERT_WARNING", danger = "REPORT_ALERT_DANGER", aggro = "REPORT_ALERT_AGGRO",
+	margin = "REPORT_ALERT_MARGIN", lost = "REPORT_ALERT_LOST", pet = "REPORT_ALERT_PET", other = "REPORT_ALERT_OTHER" }
+local STATE_KEY = { S = "TIMELINE_STATE_SAFE", W = "TIMELINE_STATE_WARNING", D = "TIMELINE_STATE_DANGER",
+	U = "TIMELINE_STATE_UNKNOWN" }
+local CUT_KEY = { combat = "AGGROLOST_CUT_COMBAT", target = "AGGROLOST_CUT_TARGET", holder = "AGGROLOST_CUT_HOLDER" }
+-- the reasons that are not the report's or the timeline's
+AggroLoss.REASON_KEYS = {
+	["no-readings"] = "AGGROLOST_WHY_NO_READINGS", ["short-window"] = "AGGROLOST_WHY_SHORT",
+	["few-values"] = "AGGROLOST_WHY_FEW", ["no-combat-log"] = "AGGROLOST_WHY_NO_LOG",
+	["state-only"] = "REPLAY_WHY_STATE_ONLY", limit = "REPLAY_WHY_LIMIT", tick = "REPLAY_WHY_TICK",
+	combat = "REPLAY_WHY_COMBAT", target = "REPLAY_WHY_TARGET", mob = "REPLAY_WHY_TARGET", exit = "REPLAY_WHY_EXIT",
+	far = "TIMELINE_WHY_STALE",
+}
+
+local function categoryName(category) return ns.L[CATEGORY_KEY[category] or "CAT_UNKNOWN"] end
+local function tagged(text, category) return ns.L.TIP_TAGGED:format(text, categoryName(category)) end
+local function timeText(t) return ns.Timeline.TimeText(t) end
+local function seconds(tenths) return ns.Report.Seconds(tenths) end
+
+function AggroLoss.ReasonText(reason)
+	local key = AggroLoss.REASON_KEYS[reason or ""]
+	if key then return ns.L[key] end
+	return ns.Timeline.ReasonText(reason)
+end
+
+local function unitOf(report, u)
+	for _, unit in ipairs(report.units) do
+		if unit.index == u then return unit end
+	end
+	return nil
+end
+
+local function name(report, u) return ns.Report.UnitName(report, u) end
+
+-- The unit that took the enemy: a pet says so beside its name.
+local function takerName(report, loss)
+	local text = name(report, loss.to)
+	if not loss.pet then return text end
+	local unit = unitOf(report, loss.to)
+	return ns.L[unit and unit.token == "pet" and "AGGROLOST_YOUR_PET" or "AGGROLOST_PET"]:format(text)
+end
+
+local function tankName(report, u, tank)
+	local text = name(report, u)
+	if tank then return ns.L.AGGROLOST_TANK:format(text) end
+	return text
+end
+
+function AggroLoss.Find(report, t, u)
+	local model = report and report.aggroLost
+	for k, loss in ipairs(model and model.list or {}) do
+		if loss.t == t and loss.to == u then return loss, k end
+	end
+	return nil
+end
+
+function AggroLoss.Title(report, loss)
+	local L = ns.L
+	local mob = ns.Report.MobName(report, loss.mob)
+	if loss.pull then return L.AGGROLOST_TITLE_PULL:format(timeText(loss.t), mob, loss.pull) end
+	return L.AGGROLOST_TITLE:format(timeText(loss.t), mob)
+end
+
+function AggroLoss.Headline(report, loss)
+	local L, who = ns.L, takerName(report, loss)
+	if loss.kind == "from" then return L.AGGROLOST_FROM:format(who, tankName(report, loss.from, loss.fromTank)) end
+	if loss.kind == "reload" then return L.AGGROLOST_RELOAD:format(who) end
+	return L.AGGROLOST_FIRST:format(who)
+end
+
+-- "In the 5.0 s before (1:07.4–1:12.4)", and with a cut what cut it
+function AggroLoss.WindowText(_, loss)
+	local L = ns.L
+	local a, b = loss.window[1], loss.window[2]
+	if loss.cut then
+		return L.AGGROLOST_WINDOW_CUT:format(seconds(b - a), L[CUT_KEY[loss.cut]], timeText(a), timeText(b))
+	end
+	return L.AGGROLOST_WINDOW:format(seconds(b - a), timeText(a), timeText(b))
+end
+
+-- The extra note of an outcome (§11.8); nil for values and mixed.
+function AggroLoss.OutcomeNote(_, loss)
+	local L = ns.L
+	if loss.outcome == "state" then return L.AGGROLOST_NOTE_STATE end
+	if loss.outcome == "none" then
+		return L.AGGROLOST_NOTE_NONE:format(seconds(loss.window[2] - loss.window[1]),
+			AggroLoss.ReasonText(loss.cells.peak.reason))
+	end
+	if loss.outcome == "limit" then
+		for _, g in ipairs(loss.missing) do
+			if g.kind == "limit" then return L.AGGROLOST_NOTE_LIMIT:format(timeText(g.start or g.from)) end
+		end
+	end
+	return nil
+end
+
+local function relative(report, loss)
+	if loss.from then return ns.L.AGGROLOST_RELATIVE:format(name(report, loss.to), name(report, loss.from)) end
+	return ns.L.AGGROLOST_RELATIVE_UNKNOWN:format(name(report, loss.to))
+end
+
+-- The cause, always (AL-02), and with percentages the note on what they are relative to (§11.9).
+function AggroLoss.Notes(report, loss)
+	local lines = { ns.L.AGGROLOST_CAUSE }
+	if loss.cells.peak.status == "ok" then lines[2] = relative(report, loss) end
+	return lines
+end
+
+-- "Not available · secret value"
+local function absent(c)
+	local L = ns.L
+	local text = L[STATUS_KEY[c.status] or "REPORT_UNKNOWN"]
+	if c.reason then text = L.AGGROLOST_PAIR:format(text, AggroLoss.ReasonText(c.reason)) end
+	return text
+end
+
+local function percent(value, lower)
+	local text = ns.L.TIMELINE_PERCENT:format(value)
+	if lower then return ns.L.REPORT_AT_LEAST:format(text) end
+	return text
+end
+
+local words = {}
+
+function words.after(report, loss, c)
+	local L, v, who = ns.L, c.value, name(report, loss.to)
+	local held = seconds(v.held)
+	if v.ends == "next" then
+		local key = v.u == loss.from and "AGGROLOST_AFTER_BACK" or "AGGROLOST_AFTER_NEXT"
+		return L[key]:format(who, held, tankName(report, v.u, v.tank))
+	end
+	if v.ends == "target" then return L.AGGROLOST_AFTER_TARGET:format(who, held) end
+	if v.ends == "interrupted" then return L.AGGROLOST_AFTER_INTERRUPTED:format(who, held) end
+	if v.ends == "events" then return L.AGGROLOST_AFTER_EVENTS:format(who, held) end
+	return L.AGGROLOST_AFTER_COMBAT:format(who, held)
+end
+
+function words.peak(_, loss, c)
+	local L = ns.L
+	local text
+	if c.status ~= "ok" then
+		text = absent(c)
+	else
+		local v = c.value
+		text = L.AGGROLOST_PEAK:format(percent(v.pct, c.lower), timeText(v.t), seconds(v.before))
+	end
+	local unknown = loss.cells.unknown.value
+	if unknown and unknown > 0 then
+		text = L.AGGROLOST_PAIR:format(text, L.AGGROLOST_UNKNOWN_TIME:format(seconds(unknown)))
+	end
+	return text
+end
+
+function words.readings(_, loss, c)
+	local L, cells = ns.L, loss.cells
+	if c.status ~= "ok" then return absent(c) end
+	local a, b = c.value, cells.finish.value
+	local text = L.AGGROLOST_READINGS:format(percent(a.pct, c.lower), timeText(a.t),
+		percent(b.pct, cells.finish.lower), timeText(b.t))
+	local run = cells.run
+	if run.status == "ok" and run.cut and run.value.from then
+		text = text .. "\n" .. L.AGGROLOST_RUN_FROM:format(timeText(run.value.from),
+			AggroLoss.ReasonText(run.value.reason))
+	end
+	return text
+end
+
+function words.change(_, _, c)
+	local L = ns.L
+	if c.status ~= "ok" then return absent(c) end
+	local v = c.value
+	if v.rise then return L.AGGROLOST_CHANGE:format(v.points, seconds(v.span)) end
+	return L.AGGROLOST_NO_RISE:format(v.points)
+end
+
+function words.margin(_, _, c)
+	if c.status ~= "ok" then return absent(c) end
+	return ns.L.AGGROLOST_MARGIN:format(c.value.from, c.value.to)
+end
+
+function words.trend(_, _, c)
+	local L = ns.L
+	if c.status ~= "ok" then return absent(c) end
+	local v = c.value
+	return L.AGGROLOST_TREND:format(v.slope, L[CONFIDENCE_KEY[v.confidence] or "CAT_UNKNOWN"], v.n)
+end
+
+function words.states(report, loss, c)
+	local L = ns.L
+	if c.status ~= "ok" then return absent(c) end
+	local parts, safe = {}, false
+	for _, st in ipairs(c.value) do
+		if st.state == "S" then
+			safe = true
+		else
+			parts[#parts + 1] = L.AGGROLOST_STATE_FROM:format(L[STATE_KEY[st.state] or "TIMELINE_STATE_UNKNOWN"],
+				timeText(st.from))
+		end
+	end
+	local who = name(report, loss.to)
+	if #parts > 0 then return L.AGGROLOST_STATES:format(who, concat(parts, ", ")) end
+	if safe then return L.AGGROLOST_SAFE:format(who) end
+	return L.AGGROLOST_NO_STATE
+end
+
+function words.holder(report, _, c)
+	local L = ns.L
+	if c.status ~= "ok" then
+		return L[c.reason == "reload" and "AGGROLOST_HOLDER_RELOAD" or "AGGROLOST_HOLDER_NONE"]
+	end
+	local v = c.value
+	local who = tankName(report, v.u, v.tank)
+	if v.since then return L.AGGROLOST_HELD_SINCE:format(who, timeText(v.since)) end
+	return L.AGGROLOST_HELD:format(who)
+end
+
+function words.others(report, _, c)
+	local L = ns.L
+	if c.status ~= "ok" then return absent(c) end
+	local v = c.value
+	if v.total == 0 then return L.AGGROLOST_NO_OTHERS end
+	local parts = {}
+	for _, e in ipairs(v.list) do
+		local unit = unitOf(report, e.u)
+		local who = unit and unit.me and L.UNIT_YOU or name(report, e.u)
+		local state = L[STATE_KEY[e.state]]
+		if e.pct then state = L.AGGROLOST_STATE_PCT:format(state, percent(e.pct)) end
+		parts[#parts + 1] = L.TIP_TAGGED:format(who, state)
+	end
+	local text = concat(parts, ", ")
+	if v.more > 0 then text = L.AGGROLOST_AND_MORE:format(text, v.more) end
+	return text
+end
+
+-- Alerts, tips and deaths in order of time, MAX_LIST of them at most (§11.6); each alert and tip with its recorded
+-- category and confidence.
+function words.events(report, loss)
+	local L, cells = ns.L, loss.cells
+	local list = {}
+	local function add(t, text) list[#list + 1] = { t, #list, text } end
+	local function recorded(text, e)
+		return L.AGGROLOST_RECORDED:format(text, categoryName(e.category),
+			L[CONFIDENCE_KEY[e.confidence] or "CAT_UNKNOWN"])
+	end
+	for _, e in ipairs(cells.alerts.value) do
+		local who = (e.u and e.u > 0) and name(report, e.u) or ns.Report.MobName(report, e.m)
+		local text = L.AGGROLOST_ALERT:format(L[ALERT_KEY[e.kind] or "REPORT_ALERT_OTHER"], who, timeText(e.t))
+		if e.muted then text = L.TIMELINE_MUTED:format(text) end
+		add(e.t, recorded(text, e))
+	end
+	for _, e in ipairs(cells.tips.value) do
+		add(e.t, recorded(L.AGGROLOST_TIP:format(tostring(e.rule), timeText(e.t)), e))
+	end
+	for _, e in ipairs(cells.deaths.value) do
+		add(e.t, e.u and L.AGGROLOST_DIED:format(name(report, e.u), timeText(e.t))
+			or L.AGGROLOST_TARGET_DIED:format(timeText(e.t)))
+	end
+	sort(list, function(x, y)
+		if x[1] ~= y[1] then return x[1] < y[1] end
+		return x[2] < y[2]
+	end)
+	local lines = {}
+	for i = 1, min(#list, AggroLoss.MAX_LIST) do lines[i] = list[i][3] end
+	if #list > AggroLoss.MAX_LIST then lines[#lines + 1] = L.TIMELINE_MORE:format(#list - AggroLoss.MAX_LIST) end
+	if #cells.alerts.value == 0 and #cells.tips.value == 0 then lines[#lines + 1] = L.AGGROLOST_NO_ALERTS end
+	if #cells.deaths.value == 0 then lines[#lines + 1] = L.AGGROLOST_NO_DEATHS end
+	return concat(lines, "\n")
+end
+
+-- The missing data of the window, in the words of the replay (§5.3).
+function words.missing(report, loss)
+	local L, lines = ns.L, {}
+	local why = ns.Timeline.ReasonText
+	for _, g in ipairs(loss.missing) do
+		local from, to = timeText(g.from), timeText(g.to)
+		local text
+		if g.kind == "noreading" then text = L.REPLAY_MISSING_UNIT_WINDOW:format(name(report, g.u))
+		elseif g.u then text = L.REPLAY_MISSING_UNIT:format(name(report, g.u), from, to, why(g.reason))
+		elseif g.kind == "mode" then text = L.REPLAY_MISSING_MODE:format(from, to, why(g.reason))
+		elseif g.kind == "state" then text = L.REPLAY_MISSING_STATE:format(from, to)
+		elseif g.kind == "tick" then text = L.REPLAY_MISSING_TICK:format(from, to)
+		else text = L.REPLAY_MISSING_LIMIT:format(timeText(g.start or g.from)) end
+		lines[#lines + 1] = text
+	end
+	if #lines == 0 then return L.REPLAY_MISSING_NONE end
+	return concat(lines, "\n")
+end
+
+-- The rows of a card: the key of the words, the cell whose status and category it shows (none: its own), the label
+-- (none: the readings of the unit by name).
+AggroLoss.ROWS = {
+	{ "after", "after", "AGGROLOST_ROW_AFTER" }, { "peak", "peak", "AGGROLOST_ROW_PEAK" }, { "readings", "start" },
+	{ "change", "change", "AGGROLOST_ROW_CHANGE" }, { "margin", "margin", "AGGROLOST_ROW_MARGIN" },
+	{ "trend", "trend", "AGGROLOST_ROW_TREND" }, { "states", "state", "AGGROLOST_ROW_STATES" },
+	{ "holder", "holder", "AGGROLOST_ROW_HOLDER" }, { "others", "others", "AGGROLOST_ROW_OTHERS" },
+	{ "events", "alerts", "AGGROLOST_ROW_EVENTS" }, { "missing", false, "AGGROLOST_ROW_MISSING" },
+}
+
+local function rowOf(report, loss, spec)
+	local key, source, label = spec[1], spec[2], spec[3]
+	local c = source and loss.cells[source] or nil
+	local row = { key = key, text = words[key](report, loss, c), extra = {},
+		label = label and ns.L[label] or ns.L.AGGROLOST_ROW_READINGS:format(name(report, loss.to)) }
+	if c then
+		row.status, row.reason, row.lower = c.status, c.reason, c.lower
+		row.category = c.status == "ok" and c.category or "unknown"
+	else
+		row.status = "ok"
+		row.category = #loss.missing > 0 and "unknown" or "detected"
+	end
+	local ok, extra = row.status == "ok", row.extra
+	if key == "readings" and ok and loss.cells.finish.lower then row.category, row.lower = "estimated", true end
+	if (key == "states" or key == "others") and ok then extra[#extra + 1] = ns.Report.BasisText(report, c.basis) end
+	if key == "trend" and ok then row.dim = c.value.confidence == "low" or nil end
+	if key == "holder" and ok and c.value.since then
+		extra[#extra + 1] = ns.L.REPORTS_TIP_TIME:format(categoryName(c.sinceCategory))
+	end
+	if (key == "peak" or key == "readings") and ok then extra[#extra + 1] = relative(report, loss) end
+	return row
+end
+
+function AggroLoss.Rows(report, loss)
+	local rows = {}
+	for i, spec in ipairs(AggroLoss.ROWS) do rows[i] = rowOf(report, loss, spec) end
+	return rows
+end
+
+function AggroLoss.Text(_, _, row) return ns.L.TIMELINE_STATE:format(row.label, tagged(row.text, row.category)) end
+
+function AggroLoss.Tooltip(report, loss, row)
+	local L = ns.L
+	local lines = { row.label, L.REPORTS_TIP_CATEGORY:format(categoryName(row.category)),
+		L[CATEGORY_NOTE[row.category] or "REPORTS_NOTE_UNKNOWN"] }
+	if row.status ~= "ok" and row.reason then lines[#lines + 1] = AggroLoss.ReasonText(row.reason) end
+	if row.lower then lines[#lines + 1] = L.REPORTS_TIP_LOWER end
+	for _, line in ipairs(row.extra) do lines[#lines + 1] = line end
+	lines[#lines + 1] = AggroLoss.WindowText(report, loss)
+	return lines
+end
+
+function AggroLoss.MarkerLines(report, loss)
+	local L, cells = ns.L, loss.cells
+	local function of(c) return c.status == "ok" and c.category or "unknown" end
+	local second = tagged(words.change(report, loss, cells.change), of(cells.change))
+	if cells.trend.status == "ok" then
+		second = L.AGGROLOST_PAIR:format(second,
+			tagged(words.trend(report, loss, cells.trend), of(cells.trend)))
+	end
+	return {
+		L.AGGROLOST_MARKER_PEAK:format(tagged(words.peak(report, loss, cells.peak), of(cells.peak))),
+		second,
+		L.AGGROLOST_CAUSE,
+	}
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- /atw debug (§11.13): only with the switch on; counts and costs, never a name, a zone or a mob
+---------------------------------------------------------------------------------------------------------------------
+function AggroLoss.DebugLines(lines)
+	if not on() then return lines end
+	local st = AggroLoss.stats
+	if not st then
+		lines[#lines + 1] = "aggro lost: on, no report built yet"
+	else
+		lines[#lines + 1] = ("aggro lost: on, %d losses in the last report, computed in %s over %d frames"):format(
+			st.losses, st.ms and ("%.1f ms"):format(st.ms) or "unknown ms", st.frames)
+	end
+	return lines
 end
 
 if ns.addon then ns.addon.AggroLoss = AggroLoss end

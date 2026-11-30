@@ -80,7 +80,7 @@ def to_webp(png, webp):
 
 
 GROUPS = [("The threat monitor", "monitor-"), ("Dungeon Focus", "focus-"), ("Alerts and Coach", ("coach-", "alert-")),
-          ("Reports", ("reports-", "report-values-", "report-state-", "report-unknown-")),
+          ("Reports", ("reports-", "report-values-", "report-state-", "report-unknown-", "report-aggro-")),
           ("Timeline and replay", ("replay-", "report-timeline-")), ("Analytics and export", ("analytics-", "report-analytics-", "export-")), ("The window", "window-"), ("Settings", "settings-"), ("Info and credits", "about-")]
 
 

@@ -784,3 +784,112 @@ describe("the model as a whole (AL-01, AL-05, AL-07; ADR 0022)", function()
 		end)
 	end
 end)
+
+describe("the words of a card (SPEC-05 §11.11, M10.3)", function()
+	local function rows(spec)
+		local out, report = model(build(spec))
+		report.aggroLost = out
+		local l = out.list[1]
+		local by = {}
+		for _, row in ipairs(AL().Rows(report, l)) do by[row.key] = row end
+		return by, l, report
+	end
+
+	it("gives every row in order with a category, the same words for the card, the detail and the tooltip", function()
+		local by, l, report = rows(known())
+		local list = AL().Rows(report, l)
+		eq(#list, #AL().ROWS)
+		for i, spec in ipairs(AL().ROWS) do
+			eq(list[i].key, spec[1])
+			notNil(list[i].category, spec[1])
+			truthy(list[i].text ~= "", spec[1])
+		end
+		eq(AL().Headline(report, l), "Kor took the enemy from Bram (tank)")
+		eq(by.holder.text, "Bram (tank) held it from 0:00.0")
+		eq(by.states.text, "Kor: Warning from 0:27.0, Danger from 0:29.0")
+		eq(by.others.text, "You (Danger, 40.0 %)")
+		eq(by.after.text, "Kor held it for 4.0 s, then Bram (tank) again")
+		contains(by.events.text, "Coach tip (rule D3) at 0:28.0 (estimated, medium confidence)")
+		contains(by.events.text, "Alert: Danger · Kor · 0:29.0 (calculated, medium confidence)")
+		contains(by.events.text, "(muted)")
+		contains(by.events.text, "Bram died at 0:29.8")
+		eq(AL().Text(report, l, by.margin), "Points from holder: 30.0 → 7.5 (calculated)")
+		local tip = AL().Tooltip(report, l, by.margin)
+		eq(tip[1], "Points from holder")
+		eq(tip[#tip], "In the 5.0 s before (0:25.0–0:30.0)")
+		eq(AL().Notes(report, l)[1], "The cause is not known.")
+		eq(AL().Find(report, 300, 3), l)
+		isNil(AL().Find(report, 300, 2))
+		eq(#AL().MarkerLines(report, l), 3)
+	end)
+
+	it("says a pet beside its name, and the player's own as yours", function()
+		for token, text in pairs({ pet = "Wolf (your pet)", partypet2 = "Wolf (pet)" }) do
+			local _, l, report = rows(known(function(sp) sp.units[3] = { name = "Wolf", token = token, pet = true } end))
+			eq(AL().Headline(report, l), text .. " took the enemy from Bram (tank)")
+		end
+	end)
+
+	it("lists six alerts, tips and deaths at most, then how many more", function()
+		local _, l, report = rows(known(function(sp)
+			for i = 1, 6 do insertEvent(sp, { 280 + i, "D", 0, 1, 0, "g" }) end
+		end))
+		local lines = {}
+		for line in (AL().Rows(report, l)[10].text .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = line end
+		eq(#lines, AL().MAX_LIST + 1)
+		eq(lines[#lines], Mock.ns.L.TIMELINE_MORE:format(4))
+	end)
+
+	it("says what is missing with the reason, and never a number after a gap with no reading", function()
+		local by, l, report = rows(known(function(sp)
+			for _, r in ipairs(sp.rows) do
+				if r[3] == 3 and r[1] >= 280 and r[1] < 300 then r[4], r[5] = -1, "S" end
+			end
+		end))
+		eq(by.change.status, "na")
+		eq(by.change.category, "unknown")
+		eq(by.change.text, "Not available · secret value")
+		eq(by.margin.text, "Not available · secret value")
+		contains(by.peak.text, "of the window unknown")
+		contains(by.missing.text, "Kor: no readings")
+		eq(by.missing.category, "unknown")
+		eq(AL().MarkerLines(report, l)[2], "Not available · secret value (unknown)")
+	end)
+
+	it("says the outcome's note with nothing readable and with the samples stopped", function()
+		local _, l, report = rows(known(function(sp)
+			insertEvent(sp, { 200, "M", 0, 0, 0, "n", "S" })
+			local kept = {}
+			for _, r in ipairs(sp.rows) do
+				if r[1] < 200 or r[1] > 300 then kept[#kept + 1] = r end
+			end
+			sp.rows = kept
+		end))
+		eq(AL().OutcomeNote(report, l), "Nothing was readable in the 5.0 s before (secret value).")
+		eq(#AL().Notes(report, l), 1, "the cause only: there is no percentage")
+		_, l, report = rows(known(function(sp)
+			sp.trunc = 240
+			local kept = {}
+			for _, r in ipairs(sp.rows) do
+				if r[1] < 240 then kept[#kept + 1] = r end
+			end
+			sp.rows = kept
+		end))
+		eq(AL().OutcomeNote(report, l), "Samples stopped at 0:24.0 (limit reached).")
+	end)
+
+	it("has one line in /atw debug with counts and costs, never a name", function()
+		eq(AL().DebugLines({})[1], "aggro lost: on, no report built yet")
+		local s = build(known())
+		truthy(St().Add(s))
+		truthy(St().Closed(s, true))
+		local done
+		R().Build(s.id, function(r) done = r end)
+		for _ = 1, 200 do
+			if done then break end
+			Mock.Advance(0.02, 0.02)
+		end
+		matches(AL().DebugLines({})[1], "^aggro lost: on, 1 losses in the last report, computed in .- over %d+ frames$")
+		contains(table.concat(Mock.ns.Timeline.DebugLines(), "\n"), "aggro lost: on")
+	end)
+end)

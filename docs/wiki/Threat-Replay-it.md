@@ -82,6 +82,21 @@ sua età (*~61.0 % · 1.8 s prima*); senza lettura dice perché e da quando (*Ne
 segreto*). Passa il mouse su una riga per vederne la categoria. Una finestra stretta mostra uno dei due riquadri, con il
 selettore *Eventi · Dettagli*.
 
+## Aprirlo su una perdita dell'aggro
+
+> **In arrivo nella `v1.2.0`** (dietro un interruttore spento nella versione attuale). Non verificato in gioco.
+
+**Apri nel replay** su una card *Aggro perso* di un report ([[Perché abbiamo perso l'aggro?|Combat-Reports-it]]) apre il
+replay con il cursore all'**inizio dei secondi precedenti**, in pausa: la perdita è l'evento selezionato, i 5 secondi
+prima e dopo sono selezionati e in vista, chi ha preso il nemico e chi lo teneva sono fra le linee del grafico, e il
+dettaglio elenca gli stessi fatti della card, con in fondo *La causa non è nota.* **Riproduci** mostra quei secondi
+fino alla presa e oltre (non durante il combattimento). Sul grafico, il tooltip dell'icona della perdita aggiunge la
+percentuale massima registrata, la variazione con la tendenza e la stessa frase.
+
+![Il replay aperto su una perdita dell'aggro](../specs/mockups/previews/replay-aggro-lost-nebula.webp)
+
+*Un'anteprima di progetto, non uno screenshot, con uno scontro inventato.*
+
 ## In combattimento
 
 La riproduzione va in pausa quando inizia uno scontro e **Riproduci** resta spento fino alla fine; spostarsi, scegliere un

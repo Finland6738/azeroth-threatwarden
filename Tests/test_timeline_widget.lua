@@ -1051,3 +1051,78 @@ describe("with the `timeline` switch off", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("the marker of an aggro loss (SPEC-05 §11.11, M10.3)", function()
+	before_boot(function(M)
+		local on = ON()
+		on.aggrolost = true
+		M.features = on
+	end)
+
+	-- Kor takes Gorrak from Bram at 30.0 after rising from 70 %; `extra` adds events.
+	local function loss(extra, units)
+		local rows = {}
+		readings(rows, 3, 250, 295, 5, function(t) return 700 + (t - 250) * 5 end)
+		readings(rows, 2, 5, 495, 5, function() return 1000 end)
+		local list = { ME, TANK, KOR }
+		for u = 4, units or 3 do
+			list[u] = { name = "Unit" .. u, token = "raid" .. u }
+			readings(rows, u, 250, 300, 5, function() return 100 end)
+		end
+		local events = { { 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "v" }, { 0, "T", 1 }, { 0, "A", 1, 2, 0, "1" },
+			{ 300, "A", 1, 3, 2, "0", "1" } }
+		for _, e in ipairs(extra or {}) do events[#events + 1] = e end
+		events[#events + 1] = { 500, "c" }
+		local s = build{ units = list, mobs = { BOSS }, dur = 500, events = events, rows = sorted(rows) }
+		local d = assert(S().Decode(s))
+		local report, acc = Mock.ns.Report.Compute(s, d, nil, Mock.ns.AggroLoss.Hooks())
+		report.aggroLost = Mock.ns.AggroLoss.Compute(s, d, report, nil, acc)
+		return TL().Compute(s, d), report
+	end
+
+	local function info(m, report, series)
+		return TL().Info(m, { t = 300, a = 0, b = 500, width = 500, series = series or { 3 }, losses = report })
+	end
+
+	it("adds the peak, the change with the trend and the cause after the marker's line", function()
+		local m, report = loss()
+		local lines = info(m, report)
+		local at
+		for i, line in ipairs(lines) do
+			if line:find("Kor took the enemy from Bram", 1, true) then at = i break end
+		end
+		notNil(at)
+		eq(lines[at + 1], "Highest recorded: 92.5 % at 0:29.5 (0.5 s before) (detected)")
+		eq(lines[at + 2], "+22.5 points in 4.5 s (calculated) · ~+5.0 points/s · high confidence (10 readings) (estimated)")
+		eq(lines[at + 3], L().AGGROLOST_CAUSE)
+	end)
+
+	it("keeps them inside the tooltip's lines with a full group", function()
+		local m, report = loss(nil, 30)
+		local series = {}
+		for u = 1, 30 do series[u] = u end
+		local lines = info(m, report, series)
+		truthy(#lines <= Tip().MAX_LINES, "lines: " .. #lines)
+		contains(table.concat(lines, "\n"), L().AGGROLOST_CAUSE)
+	end)
+
+	it("adds nothing when another marker is on top of the group", function()
+		local m, report = loss({ { 301, "D", 0, 2, 0, "g" } })
+		local top = TL().Group(m.events, 0, 500, 500)
+		local covered = false
+		for i = 1, top.n do
+			if top[i].t >= 290 and top[i].t <= 301 and top[i].top.kind ~= "took" then covered = true end
+		end
+		local text = table.concat(info(m, report), "\n")
+		eq(text:find(L().AGGROLOST_CAUSE, 1, true) == nil, covered)
+	end)
+
+	it("adds nothing without the losses, and the widget passes its own", function()
+		local m, report = loss()
+		falsy(table.concat(info(m), "\n"):find(L().AGGROLOST_CAUSE, 1, true))
+		local w = widget(m)
+		falsy(hover(w, 300):find(L().AGGROLOST_CAUSE, 1, true))
+		w.losses = report
+		contains(hover(w, 301), L().AGGROLOST_CAUSE)
+	end)
+end)

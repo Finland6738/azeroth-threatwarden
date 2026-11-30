@@ -1460,6 +1460,28 @@ colore `warn`, sconosciuto `text-3`) e il tooltip con categoria, base, motivo e 
 - **Manuale** (M10.3): le pagine *Combat Reports* e *Threat Replay* e una sezione *Why did we lose aggro?* nelle due
   lingue: che cosa dice la card, che cosa non può dire (la causa, la threat del tank) e perché.
 
+**Precisazioni di M10.3** (2026-11-30, il codice):
+
+- **Righe**: ogni card ha undici righe nell'ordine di `AggroLoss.ROWS` (*Dopo* sotto la prima frase, poi, sotto la
+  riga della finestra, picco, letture, variazione, punti dal detentore, tendenza, stati, detentore prima, anche oltre
+  WARNING, avvisi consigli e morti insieme in ordine di tempo, dati mancanti), ognuna con la parola della sua categoria;
+  inizio e fine stanno in una riga *Letture di …* (rilevate; stimata se una è al limite), la variazione in una riga sua
+  (calcolata). La nota sulla percentuale relativa si mostra solo quando c'è un picco, e senza vecchio detentore dice
+  *… o di chi teneva il nemico*. Il testo del famiglio sta accanto al nome nella prima frase; in *Anche oltre
+  Attenzione* il giocatore è *Tu*.
+- **Pulsanti**: *Open in replay* (icona `play`) sotto le prime frasi; *Previous recording* per un tipo `reload` quando la
+  sessione `after` c'è ancora. Il report mostra le card solo per una registrazione chiusa e letta (aperte e danneggiate
+  non hanno report). Una card di sole parole dice *nessuna perdita registrata* e gli eventi fermi al limite.
+- **Card chiuse**: *and N more aggro losses* conta tutte quelle non aperte; il clic costruisce le card mancanti
+  `Reports.LOSS_PER_FRAME` = 4 per frame e ricorda la registrazione aperta fino al `/reload`. Le prime tre card si
+  preparano in anticipo con quelle delle unità (ADR 0022).
+- **Replay**: con l'interruttore la finestra chiede `Report.Build` della sua sessione (a fette, in cache) per il tooltip
+  del marcatore e il dettaglio dell'evento; `Replay.Include` mette il preso e il vecchio detentore fra le serie (al posto
+  delle ultime scelte in automatico, di quelle del giocatore solo se sono tutte sue, mai l'uno dell'altro); il filtro
+  *Alerts & tips* passa a *Key events*; nella finestra stretta si mostra il dettaglio.
+- **Tooltip del marcatore**: quando il marcatore della perdita è in cima al suo gruppo, la sua riga e le tre della
+  perdita vengono prima degli altri marcatori e le righe delle unità fanno posto (al più 16 righe).
+
 ### 11.12 Esportazione e confronto
 
 M10.4, solo con l'interruttore; con l'interruttore spento l'esportazione è byte per byte quella della `v1.1.0` (AL-07).

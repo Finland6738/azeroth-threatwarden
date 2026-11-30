@@ -82,6 +82,21 @@ combat, who held the enemy, and each member's state and reading. An old reading 
 the mouse over a line to see its category. A narrow window shows one of the two panels, with the *Events · Details*
 selector.
 
+## Opening on an aggro loss
+
+> **Coming in `v1.2.0`** (behind a switch that is off in the current release). Not verified in game.
+
+**Open in replay** on an *Aggro lost* card of a report ([[Why did we lose aggro?|Combat-Reports]]) opens the replay with
+the cursor at the **start of the seconds before**, paused: the loss is the selected event, the 5 seconds before and
+after are selected and in view, the member who took the enemy and the one who held it are among the lines of the chart,
+and the detail lists the same facts as the card, ending with *The cause is not known.* **Play** shows those seconds up
+to the takeover and beyond (not during combat). On the chart, the tooltip of the loss's icon adds the highest recorded
+percentage, the change with its trend and the same sentence.
+
+![The replay opened on an aggro loss](../specs/mockups/previews/replay-aggro-lost-nebula.webp)
+
+*A design preview, not a screenshot, with an invented fight.*
+
 ## During combat
 
 The playback pauses when a fight starts and **Play** stays off until it ends; seeking, picking an event and reading the

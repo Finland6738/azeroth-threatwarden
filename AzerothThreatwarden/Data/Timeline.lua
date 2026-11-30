@@ -916,6 +916,7 @@ function Timeline.DebugLines()
 	end
 	if Timeline.PoolLines then Timeline.PoolLines(lines) end   -- the widget's (UI/Timeline.lua)
 	if ns.Replay then ns.Replay.DebugLines(lines) end           -- the controller's (Data/Replay.lua)
+	if ns.AggroLoss then ns.AggroLoss.DebugLines(lines) end     -- nothing with its switch off
 	if Timeline.lastError then lines[#lines + 1] = "last build error: " .. Timeline.lastError end
 	return lines
 end

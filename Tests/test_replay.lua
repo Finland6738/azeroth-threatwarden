@@ -1141,3 +1141,24 @@ describe("the keys, the actions and a selection (SPEC-05 §5.5, Q19)", function(
 	end)
 end)
 
+describe("the cursor inside a focused event's window (SPEC-05 §11.11, M10.3)", function()
+	it("puts the cursor where asked, kept inside the window, and at the event without one", function()
+		open(fight())
+		local st = Rp().state
+		local i
+		for n, mk in ipairs(st.model.events) do
+			if mk.t >= 100 and mk.t <= st.model.dur - 100 then i = n break end
+		end
+		local t = st.model.events[i].t
+		truthy(Rp().Focus(i, t - 30))
+		eq(st.cursor, t - 30)
+		eq(st.focus, i)
+		truthy(Rp().Focus(i, 0))
+		eq(st.cursor, t - Rp().WINDOW)
+		truthy(Rp().Focus(i, st.model.dur))
+		eq(st.cursor, t + Rp().WINDOW)
+		truthy(Rp().Focus(i))
+		eq(st.cursor, t)
+		eq(st.focus, i)
+	end)
+end)

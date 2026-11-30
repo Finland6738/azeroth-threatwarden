@@ -532,3 +532,144 @@ describe("the Combat view card in Italian (M9.4)", function()
 		end)
 	end
 end)
+
+-- The Aggro lost cards (SPEC-05 §11.11, M10.3): nothing without a key, and the words fit at the minimum size.
+describe("nothing on screen without a locale key, with the Aggro lost cards (M10.3)", function()
+	local function ON()
+		return { monitor = true, recording = true, reports = true, timeline = true, replay = true, aggrolost = true }
+	end
+	before_boot(function(M) M.features = ON() end)
+
+	local function S() return Mock.ns.Session end
+	local function St() return Mock.ns.Storage end
+	local counter = 0
+-- n aggro losses, one every 10 s: Kor rises from 60 % and takes Gorrak from Bram (tank) at 6.0, 16.0...; Bram takes
+-- it back one second later.
+local function lossFight(n, over)
+	counter = counter + 1
+	local spec = over or {}
+	local s = S().New{ id = spec.id or ("loss-" .. counter), started = 1767225600 + counter * 100, group = "party",
+		zone = "Gloomhold", rec = { hz = 2, warning = 80, danger = 95 }, after = spec.after }
+	S().AddUnit(s, { name = "Testchar", role = "DAMAGER", token = "player", me = true }, 0)
+	S().AddUnit(s, { name = "Bram", class = "WARRIOR", role = "TANK", token = "party1" }, 0)
+	S().AddUnit(s, { name = "Kor", class = "ROGUE", role = "DAMAGER", token = "party2" }, 0)
+	for u = 4, spec.units or 3 do S().AddUnit(s, { name = "Raider" .. u, token = "raid" .. u }, 0) end
+	S().AddMob(s, { name = "Gorrak", class = "elite", npc = 448 }, 0)
+	local state = spec.mode == "state"
+	S().AddEvent(s, 0, "C", 0, 0, 0, spec.first and "r" or "1")
+	S().AddEvent(s, 0, "M", 0, 0, 0, state and "s" or "v")
+	S().AddEvent(s, 0, "T", 1)
+	if not spec.first then S().AddEvent(s, 0, "A", 1, 2, 0, "1") end
+	for u = 1, 3 do S().AddEvent(s, 0, "S", 1, u, 0, "S", "-") end
+	for k = 1, n do
+		local base = (k - 1) * 100
+		for t = base + 10, base + 95, 5 do
+			local holds = t >= base + 60 and t < base + 70
+			local kor = holds and 1000 or (t < base + 60 and 600 + (t - base - 10) * 7 or 500)
+			if state then
+				S().AddRow(s, t, 1, 2, -1, holds and "b" or "d")
+				S().AddRow(s, t, 1, 3, -1, holds and "d" or "b")
+			else
+				S().AddRow(s, t, 1, 1, 300, "0")
+				S().AddRow(s, t, 1, 2, holds and 900 or 1000, holds and "0" or "3")
+				S().AddRow(s, t, 1, 3, kor, holds and "3" or "0")
+			end
+			if t == base + 60 then S().AddEvent(s, t, "A", 1, 3, (spec.first and k == 1) and 0 or 2, "0", "1") end
+			if t == base + 70 then S().AddEvent(s, t, "A", 1, 2, 3, "1", "0") end
+		end
+	end
+	local dur = n * 100 + 20
+	if spec.cut then S().AddEvent(s, dur, "Z", 0, 0, 0, "e") end
+	S().AddEvent(s, dur, "c")
+	for u = 1, #s.units do s.q.v[u], s.q.s[u], s.q.x[u] = 10, 0, 0 end
+	S().Join(s)
+	s.state, s.ended, s.dur, s.fight = "complete", "combat", dur, dur
+	truthy(St().Add(s))
+	truthy(St().Closed(s, true))
+	return s
+end
+	local function settle() for _ = 1, 100 do Mock.Advance(0.05) end end
+
+	it("in the cards, their tooltips, the marker's tooltip and the replay's detail", function()
+		mark("enUS")
+		local ATW = AzerothThreatwarden
+		local s = lossFight(5, { cut = true })
+		ATW.Window:Open()
+		ATW.Window:SelectTab("reports")
+		local view = ATW.Window:Frame().pages.reports.view
+		view:Layout(900, 600)
+		view:Select(s.id)
+		settle()
+		view.lossMore.button:Click()
+		settle()
+		local shown = {}
+		local function read(root)
+			for _, text in ipairs(texts({ root })) do shown[#shown + 1] = text end
+		end
+		local function tooltipOf(widget)
+			Mock.RunScript(widget, "OnEnter")
+			for _, line in ipairs(ATW.Widgets.Tooltip.Lines()) do shown[#shown + 1] = line end
+			Mock.RunScript(widget, "OnLeave")
+		end
+		read(view)
+		for _, card in ipairs(view.losses) do
+			for _, row in ipairs(card.rows) do tooltipOf(row) end
+			tooltipOf(card.open)
+		end
+		for _, line in ipairs(Mock.ns.Timeline.Info(view.model, { t = 60, a = 0, b = view.model.dur, width = 500,
+			series = { 3 }, losses = view.data })) do shown[#shown + 1] = line end
+		view.losses[1].open:Click()
+		settle()
+		local replay = Mock.ns.ReplayWindow.frame
+		truthy(replay:IsShown())
+		read(replay.detail)
+		local bad = {}
+		for _, text in ipairs(shown) do
+			local plain = text:gsub("Gorrak", ""):gsub("Testchar", ""):gsub("Bram", ""):gsub("Kor", "")
+				:gsub("Gloomhold", ""):gsub("·", ""):gsub("–", ""):gsub("→", ""):gsub("…", "")
+			if leftover(plain) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		local all = table.concat(shown, "\n")
+		for _, key in ipairs({ "AGGROLOST_HEADING", "AGGROLOST_TITLE_PULL", "AGGROLOST_CAUSE", "AGGROLOST_RELATIVE",
+			"AGGROLOST_OPEN", "AGGROLOST_EVENTS_CUT", "AGGROLOST_PEAK", "AGGROLOST_MARKER_PEAK" }) do
+			contains(all, key, key .. " was on screen")
+		end
+		eq(#Mock.errors, 0)
+	end)
+
+	-- At the minimum size of the window (and of the replay), in both languages: the button and the category marker with
+	-- its label fit the card's width; every longer text wraps.
+	for _, code in ipairs({ "enUS", "itIT" }) do
+		it("fit the smallest window in " .. code, function()
+			boot(function(M)
+				M.features = ON()
+				M.player.locale = code
+			end)
+			local ATW = AzerothThreatwarden
+			local before = lossFight(0)
+			local s = lossFight(5, { first = true, after = before.id })
+			ATW.Window:Open()
+			ATW.Window:SelectTab("reports")
+			local view = ATW.Window:Frame().pages.reports.view
+			local width = ATW.Config.SIZES.wide.minW - 2 * 20
+			view:Layout(width, 400)
+			view:Select(s.id)
+			settle()
+			local card = view.losses[1]
+			local inner = card:GetWidth() - 2 * ATW.Settings.CARD_PAD
+			truthy(card:GetWidth() <= width, "the card in the view")
+			for _, c in ipairs({ card, view.losses[2] }) do
+				for _, button in ipairs({ c.open, c.previous }) do
+					truthy(button:GetWidth() <= inner, code .. ": " .. button:GetLabel())
+				end
+				truthy(c.open.label:GetStringWidth() <= c.open:GetWidth() - 32, code .. " the icon and the words")
+				for _, row in ipairs(c.rows) do
+					local need = row.label:GetStringWidth() + 8 + row.marker:GetWidth()
+					truthy(need <= inner, code .. ": " .. row.label:GetText() .. " needs " .. need .. " of " .. inner)
+				end
+			end
+			truthy(view.lossMore.button:GetWidth() <= inner, code .. " " .. view.lossMore.button:GetLabel())
+		end)
+	end
+end)

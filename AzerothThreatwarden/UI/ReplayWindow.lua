@@ -18,8 +18,11 @@
 -- keyboard is switched off during combat, so nothing is propagated or taken then; Esc closes it also in combat
 -- (UISpecialFrames). Nothing here is protected.
 --
--- Bus (registered at PLAYER_LOGIN with the switches on): REPLAY_REQUESTED(id, t), COMBAT_STARTED, COMBAT_ENDED,
--- CONFIG_LOADED, CONFIG_CHANGED (the scale and its own keys), DISPLAY_CHANGED, SESSIONS_CHANGED, SESSION_ENDED.
+-- With the `aggrolost` switch the window also asks for the report of its session, for the lines of an aggro loss in a
+-- marker's tooltip and in the detail of its event, and lands on a loss asked with lossT and lossU (SPEC-05 §11.11).
+--
+-- Bus (registered at PLAYER_LOGIN with the switches on): REPLAY_REQUESTED(id, t, lossT, lossU), COMBAT_STARTED,
+-- COMBAT_ENDED, CONFIG_LOADED, CONFIG_CHANGED (the scale and its own keys), DISPLAY_CHANGED, SESSIONS_CHANGED, SESSION_ENDED.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -644,6 +647,24 @@ local function unitRowAt(f, model, row, tokens)
 	if row.kind == "estimate" then detail.estimates[#detail.estimates + 1] = w end
 end
 
+-- The lines of the card of an aggro loss, under the event it is (a unit not treated as a tank taking the enemy).
+local function lossSection(f, mk)
+	local report, AggroLoss = ReplayWindow.report, ns.AggroLoss
+	if not report or not AggroLoss or not AggroLoss.On() or mk.kind ~= "took" then return end
+	local loss = AggroLoss.Find(report, mk.t, mk.u)
+	if not loss then return end
+	say(f, L.AGGROLOST_HEADING, "text-1", nil, "BodyMedium", 8)
+	say(f, AggroLoss.Headline(report, loss))
+	local note = AggroLoss.OutcomeNote(report, loss)
+	if note then say(f, note, "warn") end
+	say(f, AggroLoss.WindowText(report, loss), "text-3")
+	for _, row in ipairs(AggroLoss.Rows(report, loss)) do
+		say(f, AggroLoss.Text(report, loss, row), row.dim and "text-3" or CATEGORY_TOKEN[row.category] or "text-2",
+			AggroLoss.Tooltip(report, loss, row))
+	end
+	for _, line in ipairs(AggroLoss.Notes(report, loss)) do say(f, line, "text-1") end
+end
+
 local function eventSection(f, st)
 	local R, model, T = replay(), st.model, ns.Timeline
 	f.detail.event = R.EventDetail(st.focus, f.detail.event)
@@ -653,6 +674,7 @@ local function eventSection(f, st)
 	say(f, L.REPLAY_AT:format(T.TimeText(d.t)), "text-3")
 	local confidence = R.ConfidenceText(d)
 	if confidence then say(f, confidence, "text-3") end
+	lossSection(f, d.event)
 	if #d.units > 0 then
 		say(f, L.REPLAY_AROUND:format(T.TimeText(d.a), T.TimeText(d.b)), "text-1", nil, "BodyMedium", 8)
 		for _, r in ipairs(d.units) do
@@ -860,6 +882,7 @@ local function setMode(mode)
 	ReplayWindow.mode = mode
 	if mode ~= "ready" then
 		f.chart:SetModel(nil)
+		ReplayWindow.report, f.chart.losses = nil, nil
 		f.detail.snap, f.detail.event = nil, nil
 		for _, row in ipairs(f.rows) do row.index, row.model, row.tip = nil, nil, nil end
 		for _, w in ipairs(f.detail.units.list) do w.data, w.unit, w.tip = nil, nil, nil end
@@ -916,6 +939,45 @@ local function onChange(what, why)
 	end
 end
 
+-- The aggro losses of the session in the window, from its report (built in slices, cached by Data/Report.lua).
+local function requestLosses(f, id)
+	ReplayWindow.report, f.chart.losses = nil, nil
+	if not ns.AggroLoss or not ns.AggroLoss.On() then return end
+	local mine = ReplayWindow.token
+	ns.Report.Build(id, function(report)
+		if mine ~= ReplayWindow.token or ReplayWindow.mode ~= "ready" or ReplayWindow.id ~= id then return end
+		ReplayWindow.report, f.chart.losses = report, report
+		if report then paintDetail() end
+	end)
+end
+
+-- Lands on an aggro loss (SPEC-05 §11.11): the taker and the old holder among the series, the cursor at the start of
+-- its window, its event focused and listed; playback stays paused. Without its marker the cursor is only put there.
+local function land(f, from, lossT, lossU)
+	local R = replay()
+	local st = R.state
+	if not st then return end
+	local found
+	for i, mk in ipairs(st.model.events) do
+		if mk.kind == "took" and mk.t == lossT and mk.u == lossU then
+			found = i
+			break
+		end
+	end
+	if not found then
+		R.Seek(from or lossT)
+		return
+	end
+	R.Include({ lossU, st.model.events[found].v })          -- v = 0: no earlier holder
+	if st.filter == "alerts" then R.SetFilter("key") end
+	if ReplayWindow.narrow then
+		ReplayWindow.panel = "details"
+		f.switch:Select("details")
+	end
+	f.detail.scroll:SetVerticalScroll(0)
+	R.Focus(found, from)
+end
+
 -- The model is built: the chart takes it and the whole window shows it.
 local function ready()
 	local f = ReplayWindow.frame
@@ -932,6 +994,10 @@ local function ready()
 	f.detail.scroll:SetVerticalScroll(0)
 	paint()
 	follow(f, replay().LastRow())
+	requestLosses(f, st.id)
+	local want = ReplayWindow.landing
+	ReplayWindow.landing = nil
+	if want then land(f, want[1], want[2], want[3]) end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -1126,18 +1192,20 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 function ReplayWindow.IsShown() return ReplayWindow.frame ~= nil and ReplayWindow.frame:IsShown() end
 
-function ReplayWindow.Open(id, t)
+function ReplayWindow.Open(id, t, lossT, lossU)
 	if not on() or type(id) ~= "string" then return false end
+	local loss = ns.AggroLoss and ns.AggroLoss.On() and type(lossT) == "number" and type(lossU) == "number"
+		and { t, lossT, lossU } or nil
 	local f = ReplayWindow.frame or build()
 	local st = replay().state
 	if f:IsShown() and ReplayWindow.id == id and ReplayWindow.mode == "ready" and st and st.id == id then
-		if t then replay().Seek(t) end
+		if loss then land(f, t, lossT, lossU) elseif t then replay().Seek(t) end
 		if f.Raise then f:Raise() end
 		return true
 	end
 	ReplayWindow.token = (ReplayWindow.token or 0) + 1
 	local mine = ReplayWindow.token
-	ReplayWindow.id = id
+	ReplayWindow.id, ReplayWindow.landing = id, loss
 	if not f:IsShown() then
 		f:Show()
 		keepOnScreen(f)
@@ -1192,7 +1260,7 @@ local function listen()
 	if listening or not ns.Bus then return end
 	listening = true
 	local Bus = ns.Bus
-	Bus.On("REPLAY_REQUESTED", function(id, t) ReplayWindow.Open(id, t) end)
+	Bus.On("REPLAY_REQUESTED", function(id, t, lossT, lossU) ReplayWindow.Open(id, t, lossT, lossU) end)
 	Bus.On("COMBAT_STARTED", function()
 		local f = ReplayWindow.frame
 		if not f then return end

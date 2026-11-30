@@ -966,3 +966,189 @@ describe("Italian", function()
 		eq(f.speed.buttons[2].label:GetText(), "2×")
 	end)
 end)
+
+describe("landing on an aggro loss (SPEC-05 §11.11, M10.3)", function()
+	local function ON()
+		local on = ALL()
+		on.recording, on.reports, on.aggrolost = true, true, true
+		return on
+	end
+	before_boot(function(M) M.features = ON() end)
+
+	local counter = 0
+-- n aggro losses, one every 10 s: Kor rises from 60 % and takes Gorrak from Bram (tank) at 6.0, 16.0...; Bram takes
+-- it back one second later.
+local function lossFight(n, over)
+	counter = counter + 1
+	local spec = over or {}
+	local s = S().New{ id = spec.id or ("loss-" .. counter), started = 1767225600 + counter * 100, group = "party",
+		zone = "Gloomhold", rec = { hz = 2, warning = 80, danger = 95 }, after = spec.after }
+	S().AddUnit(s, { name = "Testchar", role = "DAMAGER", token = "player", me = true }, 0)
+	S().AddUnit(s, { name = "Bram", class = "WARRIOR", role = "TANK", token = "party1" }, 0)
+	S().AddUnit(s, { name = "Kor", class = "ROGUE", role = "DAMAGER", token = "party2" }, 0)
+	for u = 4, spec.units or 3 do S().AddUnit(s, { name = "Raider" .. u, token = "raid" .. u }, 0) end
+	S().AddMob(s, { name = "Gorrak", class = "elite", npc = 448 }, 0)
+	local state = spec.mode == "state"
+	S().AddEvent(s, 0, "C", 0, 0, 0, spec.first and "r" or "1")
+	S().AddEvent(s, 0, "M", 0, 0, 0, state and "s" or "v")
+	S().AddEvent(s, 0, "T", 1)
+	if not spec.first then S().AddEvent(s, 0, "A", 1, 2, 0, "1") end
+	for u = 1, 3 do S().AddEvent(s, 0, "S", 1, u, 0, "S", "-") end
+	for k = 1, n do
+		local base = (k - 1) * 100
+		for t = base + 10, base + 95, 5 do
+			local holds = t >= base + 60 and t < base + 70
+			local kor = holds and 1000 or (t < base + 60 and 600 + (t - base - 10) * 7 or 500)
+			if state then
+				S().AddRow(s, t, 1, 2, -1, holds and "b" or "d")
+				S().AddRow(s, t, 1, 3, -1, holds and "d" or "b")
+			else
+				S().AddRow(s, t, 1, 1, 300, "0")
+				S().AddRow(s, t, 1, 2, holds and 900 or 1000, holds and "0" or "3")
+				S().AddRow(s, t, 1, 3, kor, holds and "3" or "0")
+			end
+			if t == base + 60 then S().AddEvent(s, t, "A", 1, 3, (spec.first and k == 1) and 0 or 2, "0", "1") end
+			if t == base + 70 then S().AddEvent(s, t, "A", 1, 2, 3, "1", "0") end
+		end
+	end
+	local dur = n * 100 + 20
+	if spec.cut then S().AddEvent(s, dur, "Z", 0, 0, 0, "e") end
+	S().AddEvent(s, dur, "c")
+	for u = 1, #s.units do s.q.v[u], s.q.s[u], s.q.x[u] = 10, 0, 0 end
+	S().Join(s)
+	s.state, s.ended, s.dur, s.fight = "complete", "combat", dur, dur
+	truthy(St().Add(s))
+	truthy(St().Closed(s, true))
+	return s
+end
+
+	-- The marker of the loss at time t by unit u.
+	local function marker(t, u)
+		for i, mk in ipairs(Rp().state.model.events) do
+			if mk.kind == "took" and mk.t == t and mk.u == u then return i end
+		end
+		return nil
+	end
+
+	local function land(s, t, lossT, lossU)
+		bus().Emit("REPLAY_REQUESTED", s.id, t, lossT, lossU)
+		Mock.Advance(1, 0.05)
+		eq(#Mock.errors, 0)
+		eq(RW().mode, "ready")
+		return frame(), Rp().state
+	end
+
+	local function shows(st, u)
+		for _, other in ipairs(st.series) do
+			if other == u then return true end
+		end
+		return false
+	end
+
+	it("puts the cursor at the start of the window with the loss focused, selected, in view and listed", function()
+		local s = lossFight(4)
+		local f, st = land(s, 110, 160, 3)
+		eq(st.cursor, 110)
+		eq(f.chart.cursorAt, 110)
+		eq(st.focus, marker(160, 3))
+		notNil(st.focus)
+		deepEq(st.selection, { 110, 210 })
+		deepEq(st.view, { 110, 210 })
+		falsy(st.playing)
+		truthy(shows(st, 3) and shows(st, 2), "the taker and the old holder")
+		local focused
+		for _, row in ipairs(shownRows(f)) do
+			if row.focused then focused = row.index end
+		end
+		eq(focused, st.focus)
+		local text = detailText(f)
+		contains(text, L().AGGROLOST_HEADING)
+		contains(text, "Kor took the enemy from Bram (tank)")
+		contains(text, "Highest recorded: 91.5 % at 0:15.5 (0.5 s before) (detected)")
+		contains(text, L().AGGROLOST_CAUSE)
+		eq(f.chart.losses, RW().report)
+		notNil(f.chart.losses.aggroLost)
+		truthy(Rp().Play())
+		Mock.Advance(1, 0.05)
+		truthy(st.cursor > 110, "play goes on to the takeover")
+		truthy(Rp().Pause())
+	end)
+
+	it("lands in a window already open on the session, adding the units to the series", function()
+		local s = lossFight(3, { units = 9 })
+		local f = ready(s, 0)
+		Mock.Advance(1, 0.05)
+		Rp().SetSeries({ 1, 4, 5, 6, 7, 8 })
+		Rp().SetFilter("alerts")
+		land(s, 210, 260, 3)
+		local st = Rp().state
+		eq(frame(), f)
+		eq(st.cursor, 210)
+		eq(st.focus, marker(260, 3))
+		truthy(shows(st, 3) and shows(st, 2))
+		eq(#st.series, 6)
+		truthy(shows(st, 1), "what the player chose first stays")
+		Rp().SetSeries({ 1, 4 })
+		land(s, 10, 60, 3)
+		deepEq(Rp().state.series, { 1, 4, 3, 2 })
+		eq(st.filter, "key")
+	end)
+
+	it("shows the detail in a narrow window", function()
+		local s = lossFight(1)
+		local f = ready(s)
+		resize(f, 640, 420)
+		land(s, 10, 60, 3)
+		eq(RW().panel, "details")
+		truthy(f.detail:IsShown())
+		contains(detailText(f), L().AGGROLOST_CAUSE)
+	end)
+
+	it("lands in combat with Play off", function()
+		local s = lossFight(2)
+		Mock.combat.Enter()
+		local _, st = land(s, 110, 160, 3)
+		eq(st.cursor, 110)
+		eq(st.focus, marker(160, 3))
+		local ok, why = Rp().CanPlay()
+		falsy(ok)
+		eq(why, "combat")
+		falsy(st.playing)
+	end)
+
+	it("opens at the start of the window without a focus when there is no marker", function()
+		local s = lossFight(2)
+		local _, st = land(s, 110, 170, 1)
+		eq(st.cursor, 110)
+		isNil(st.focus)
+	end)
+
+	it("adds nothing to the detail of an event that is no loss", function()
+		local f = ready(lossFight(1))
+		Mock.Advance(1, 0.05)
+		for i, mk in ipairs(Rp().state.model.events) do
+			if mk.k == "A" and mk.kind == "holder" then
+				Rp().Focus(i)
+				break
+			end
+		end
+		falsy(detailText(f):find(L().AGGROLOST_CAUSE, 1, true))
+	end)
+
+	it("only seeks, builds no report and adds no line with the `aggrolost` switch off", function()
+		T.boot(function(M)
+			local on = ON()
+			on.aggrolost = false
+			M.features = on
+		end)
+		local s = lossFight(1)
+		local f, st = land(s, 10, 60, 3)
+		eq(st.cursor, 10)
+		isNil(st.focus)
+		isNil(RW().report)
+		isNil(f.chart.losses)
+		isNil(Mock.ns.Report.Cached())
+		Rp().Focus(marker(60, 3))
+		falsy(detailText(f):find(L().AGGROLOST_HEADING, 1, true))
+	end)
+end)

@@ -13,7 +13,8 @@ local LANGUAGES = { "enUS", "itIT" }
 local function strings(code) return AzerothThreatwarden.Locale.Strings(code) end
 local function rules() return Mock.ns.CoachRules end
 
-local PREFIXES = { "COACH_", "ALERT_", "REPORT_", "TIMELINE_", "REPLAY_", "ANALYTICS_", "EXPORT_" }
+local PREFIXES = { "COACH_", "ALERT_", "REPORT_", "TIMELINE_", "REPLAY_", "ANALYTICS_", "EXPORT_",
+	"AGGROLOST_" }
 
 -- Every key of a language that the wording rules cover, sorted.
 local function wordingKeys(code)
@@ -304,6 +305,44 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		end
 		truthy(has("This was the best pull", "best"))
 		falsy(has("Bestow", "best"))
+	end)
+
+	-- AL-02, AL-03, AL-06 (SPEC-05 §11.2, M10.3): the card of an aggro loss never says why, never blames, and the one
+	-- note that supposes anything says "may" and that the recording does not know which of the two.
+	local AGGRO = { "because", "after your", "due to", "taunt", "resist", "resisted", "stole", "pulled", "fault", "blame",
+		"should", "should have", "tank lost", "gained", "perché", "dopo il tuo", "provocazione", "provocato", "resistito",
+		"rubato", "colpa", "avresti dovuto", "dovevi", "dovresti", "ha tirato" }
+
+	it("keep the Aggro lost card to what was recorded: the cause not known, no cause and no blame (AL-02, AL-03)", function()
+		eq(strings("enUS").AGGROLOST_CAUSE, "The cause is not known.")
+		eq(strings("itIT").AGGROLOST_CAUSE, "La causa non è nota.")
+		for _, code in ipairs(LANGUAGES) do
+			local count = 0
+			for key, text in pairs(strings(code)) do
+				if key:sub(1, 10) == "AGGROLOST_" then
+					count = count + 1
+					for _, word in ipairs(AGGRO) do falsy(has(text, word), code .. " " .. key .. ": " .. word) end
+				end
+			end
+			truthy(count >= 70, code .. " AGGROLOST_ keys: " .. count)
+		end
+	end)
+
+	it("say may only in the note on the relative percentages, and show the trend as an estimate (AL-06)", function()
+		local NOTE = { AGGROLOST_RELATIVE = true, AGGROLOST_RELATIVE_UNKNOWN = true }
+		local may = { enUS = "may", itIT = "può" }
+		local HYPOTHESIS = { "probably", "likely", "maybe", "perhaps", "possibly", "seems", "might", "forse",
+			"probabilmente", "sembra", "potrebbe", "potresti" }
+		for _, code in ipairs(LANGUAGES) do
+			local L = strings(code)
+			for key, text in pairs(L) do
+				if key:sub(1, 10) == "AGGROLOST_" then
+					for _, word in ipairs(HYPOTHESIS) do falsy(has(text, word), code .. " " .. key .. ": " .. word) end
+					eq(says(text, " " .. may[code] .. " "), NOTE[key] == true, code .. " " .. key)
+				end
+			end
+			eq(L.AGGROLOST_TREND:sub(1, 1), "~", code)
+		end
 	end)
 
 	it("finds the forbidden words it looks for (the checks themselves)", function()

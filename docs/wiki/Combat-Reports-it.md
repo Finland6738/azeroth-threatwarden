@@ -85,6 +85,46 @@ teneva il nemico e gli eventi. Un clic apre il [[Replay della threat|Threat-Repl
 Un report ha anche una card **Analytics**, e la scheda una pagina che confronta gli scontri contro lo stesso nemico:
 [[Analytics della threat|Threat-Analytics-it]].
 
+## Perché abbiamo perso l'aggro?
+
+> **In arrivo nella `v1.2.0`**, dopo la `v1.0.0`: costruito dietro un interruttore spento, quindi **la versione
+> attuale non lo mostra**. Non verificato in gioco.
+
+Per ogni volta che un membro che il monitor non trattava da tank ha preso il nemico, il report mostra una card **Aggro
+perso**, in ordine di tempo, dopo la card **Scontro**. Le prime tre sono aperte; *e altre N perdite dell'aggro* apre le
+altre (al massimo 20 card, e il report dice quante restano). Una card dice **che cosa contiene la registrazione** dei 5
+secondi precedenti:
+
+![Le card Aggro perso di un report](../specs/mockups/previews/report-aggro-lost-nebula.webp)
+
+![Una card Aggro perso quando si legge solo lo stato](../specs/mockups/previews/report-aggro-lost-state-nebula.webp)
+
+*Anteprime di progetto, non screenshot, con scontri inventati.*
+
+| Riga | Che cosa dice | Categoria |
+|---|---|---|
+| le prime righe | chi ha preso il nemico, a chi (*tank* se il monitor lo trattava così), quando; e che cosa è successo dopo | rilevato, calcolato |
+| Massimo registrato | la percentuale più alta registrata di chi l'ha preso; fra due letture poteva essere più alta | rilevato |
+| Letture, Variazione, Punti dal detentore | la prima e l'ultima lettura, la variazione e di quanti punti il detentore era avanti | rilevato, calcolato |
+| Tendenza | quanto in fretta salivano le letture, con la confidenza | stimato (`~`) |
+| Stati, Detentore prima, Anche oltre Attenzione | gli stati di chi l'ha preso e degli altri, e chi teneva il nemico prima | calcolato, rilevato |
+| Avvisi, consigli, morti | ciò che è stato registrato in quei secondi (fino a sei, poi *e altri N*) | rilevato |
+| Dati mancanti | i buchi di quei secondi, con il motivo, oppure *Nessun dato mancante in questa finestra* | |
+
+La finestra è più corta, e dice perché, quando lo scontro o il nemico sono cambiati meno di 5 secondi prima, o il
+nemico aveva appena cambiato mano. **Un buco non si attraversa**: dopo un buco, variazione e tendenza contano solo le
+letture successive, oppure dicono *Non disponibile* con il motivo. Quando si leggeva solo lo stato la card mostra chi,
+quando e gli stati del gioco, senza numeri.
+
+**Che cosa la card non può dire.** Ogni card finisce con **La causa non è nota.** WoW Forever non dà agli addon il
+combat log, quindi un taunt resistito o mancato, una riduzione della threat o un nemico appena tirato non si vedono. Le
+percentuali sono **relative a chi tiene il nemico**: un numero che sale può venire dalla threat di chi lo ha preso o da
+quella del detentore, e la registrazione non conserva la threat del tank. La card descrive; non dice mai di chi è la
+colpa. Passa il mouse su una riga per vedere categoria, motivo e finestra.
+
+**Apri nel replay** apre il [[Replay della threat|Threat-Replay-it]] all'inizio di quei secondi, con la perdita
+selezionata. Per una perdita subito dopo un `/reload`, **Registrazione precedente** apre il report della parte prima.
+
 ## Eliminare
 
 **Elimina registrazione** chiede un secondo clic entro 8 secondi. L'eliminazione è definitiva e toglie i nomi dai dati
