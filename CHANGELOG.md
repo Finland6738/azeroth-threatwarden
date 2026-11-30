@@ -45,6 +45,9 @@ All notable changes to this project are documented here. The format follows
   (`loss_peak_median_pct`, a line of the text, the tooltip of *Changed hands*), only between fights with percentages and
   the same thresholds, naming and ordering nobody. With losses a fight is exported in slices; with several dozen losses
   the 256 KB limit leaves the last rows out. With the switch off the export is as in `v0.9.0`. Choices in SPEC-09 Q48.
+- M10.5: the in-game checklist of M10 (`docs/checklists/M10.md`): how to switch `aggrolost` on in the installed copy
+  with a backup, a party fight with an aggro loss provoked on purpose, the cards, the replay link and the long export of
+  losses. Not run yet.
 
 ## [0.9.0] - 2026-11-30
 

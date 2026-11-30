@@ -17,4 +17,5 @@ ends with the go / no-go for `v1.0.0`. Results are reported with the *In-game te
 | [M7.md](M7.md) | M7 Multi-target and Dungeon Focus | written, **not run yet** (with checks P5 and P6 of the probe; the switch is on from `v0.7.0`) |
 | [M8.md](M8.md) | M8 Profiles, heatmap, accessibility, window comfort, translations | written, **not run yet** (with checks P9–P11 of the probe; the switches are on from `v0.8.0`) |
 | [M9.md](M9.md) | M9 Zero-clutter | written, **not run yet** (the switch is on from `v0.9.0`; with `release.md`, before `v1.0.0`) |
+| [M10.md](M10.md) | M10 "Why did we lose aggro?" | written, **not run yet** (the switch is off: turn it on in the installed copy; needs a party, probe P6) |
 | [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (needed for the final `v1.0.0`; `v1.0.0-rc.1` is out, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)) |

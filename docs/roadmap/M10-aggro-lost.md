@@ -10,7 +10,7 @@ named, and a link that lands the replay on the moment; released as `v1.2.0` afte
 
 *State (2026-11-30): specified (M10.1, SPEC-05 §11); the model (M10.2) and the cards with the replay link (M10.3) are
 built behind the switch. The export and the comparison carry them
-(M10.4). The checklist is next.*
+(M10.4). The [checklist](../checklists/M10.md) is written (M10.5), not run yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `aggrolost`, **off** on `main`; M10.R turns it on and tags `v1.2.0` only after
@@ -147,7 +147,11 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
   provoked on purpose; every *Real client* line of M10.2–M10.4; a table linking each line to its section); the
   checklists index.
 - Done when:
-  - [ ] `M10.md` covers every *Real client* line of M10.2–M10.4.
+  - [x] `M10.md` covers every *Real client* line of M10.2–M10.4.
+  - *Done (2026-11-30)*: [`M10.md`](../checklists/M10.md) (back-up, switching `aggrolost` on in the installed copy, a
+    party fight with losses provoked on purpose, the cards, the replay link, other contexts, sizes and Italian, the long
+    export, switching off, Q46 and Q48, a table linking each *Real client* line to its section) and the checklists
+    index. Not run in the game.
 - Real client: the checklist is for the owner to run.
 
 ### M10.R — Release preparation `v1.2.0`
