@@ -155,5 +155,6 @@ rule, the minimal combat view and the `eye` button (M9.3) and the *Combat view* 
   `v0.9.0` and its GitHub Release; CurseForge only if the owner has set it up (Q6).
 - Done when:
   - [x] The switch is on; changelog promoted, status updated; the checks are green (quick and long).
-  - *Done (2026-11-30)*: release preparation; the dry run and the tag `v0.9.0` follow the merge. Not verified in the
-    game.
+  - *Done (2026-11-30)*: release preparation shipped, dry run green, tag `v0.9.0` on `940cf7d` and its
+    [GitHub Release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0) published. Not verified in
+    the game; CurseForge is not set up in the repository.

@@ -37,7 +37,7 @@ All notable changes to this project are documented here. The format follows
 final `1.0.0` still comes after the in-game checks.
 
 **It has not been verified in the game.** It has been checked by offline tests with a simulated client only; the
-[M9 checklist](docs/checklists/M9.md) and the earlier ones have not been run.
+[M9 checklist](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.9.0/docs/checklists/M9.md) and the earlier ones have not been run.
 
 ### Added
 
