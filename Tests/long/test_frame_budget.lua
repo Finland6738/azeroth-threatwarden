@@ -314,6 +314,32 @@ describe("one frame outside the ticks, the aggro losses of a recording at the li
 	end)
 end)
 
+-- Analytics and the export of the same kind of recording (M10.4, SPEC-05 §11.12): the metrics with the median peak,
+-- and the export of a fight whose CSV has thousands of loss rows, in slices; the text with MAX_CARDS blocks.
+describe("one frame outside the ticks, the aggro losses in Analytics and the export", function()
+	it("keeps the metrics and both exports of a fight with many aggro losses inside the budget", function()
+		local ns = Mock.ns
+		local s = full(8, 5, TICKS, true)
+		store({ s })
+		for _ = 1, 100 do nextFrame() end
+		for _, format in ipairs({ "csv", "text" }) do
+			ns.Storage.Decode(s.id)
+			local text, info
+			act("export fight " .. format .. ", aggro losses", function()
+				ns.Export.Build({ kind = "fight", format = format, id = s.id }, function(a, b) text, info = a, b end)
+			end, function() return info ~= nil end)
+			notNil(text)
+			T.log(("export fight %s: %d bytes, %d rows, %d left out"):format(format, info.bytes, info.rows, info.left))
+			truthy(info.bytes <= ns.Export.MAX_TEXT)
+			-- far more losses than 256 KB hold: whole rows, the rest said (EXP-07); the text stops at MAX_CARDS blocks
+			if format == "csv" then truthy(info.left > 0 and info.rows > 60 * 26, "rows: " .. info.rows)
+			else eq(info.left, 0) end
+		end
+		notNil(ns.Metrics.Cached(s.id).cells.lossPeak)
+		eq(ns.Metrics.Cached(s.id).cells.lossPeak.status, "ok")
+	end)
+end)
+
 -- Around the sizes where a build or a drawing starts to take frames: nothing small is heavy in one frame either.
 describe("one frame outside the ticks, recordings of every size", function()
 	for _, ticks in ipairs({ 5, 9, 10, 25, 50, 75, 100, 125, 200, 375 }) do

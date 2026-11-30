@@ -125,6 +125,9 @@ colpa. Passa il mouse su una riga per vedere categoria, motivo e finestra.
 **Apri nel replay** apre il [[Replay della threat|Threat-Replay-it]] all'inizio di quei secondi, con la perdita
 selezionata. Per una perdita subito dopo un `/reload`, **Registrazione precedente** apre il report della parte prima.
 
+Anche l'[[esportazione di uno scontro|Threat-Analytics-it]] riporta ogni perdita, e il confronto il loro picco
+mediano.
+
 ## Eliminare
 
 **Elimina registrazione** chiede un secondo clic entro 8 secondi. L'eliminazione è definitiva e toglie i nomi dai dati

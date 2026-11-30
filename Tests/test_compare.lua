@@ -597,3 +597,53 @@ describe("with the `analytics` switch off (ADR 0014)", function()
 		isNil(C().Current())
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The median peak of the aggro losses (SPEC-05 §11.12, M10.4; ANA-01, D19)
+---------------------------------------------------------------------------------------------------------------------
+describe("the median peak of the aggro losses (SPEC-05 §11.12)", function()
+	local function lossBoot()
+		boot(function(M)
+			M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
+				analytics = true, aggrolost = true }
+		end)
+	end
+	-- Kor takes the enemy at 20.0 s; the player's helper writes Kor's readings at 5, 15 and 25 s, so a loss at 26.0 s
+	-- has the reading of 25.0 s (30.3 %) as its peak, one at 40.0 s has none.
+	local LOSS = { 260 }
+
+	it("is compared only between fights with values and the same thresholds, and aggregated as a median", function()
+		lossBoot()
+		local a = session{ taken = LOSS }
+		local b = session{ taken = LOSS }
+		local none = session{}
+		local other = session{ taken = LOSS, started = 4000, rec = { hz = 2, warning = 90, danger = 99, mode = "values" } }
+		local state = session{ taken = LOSS, mode = "state" }
+		local result = compare(KEY)
+		local ms = C().LOSS_PEAK
+		local function of(s) return C().Value(rowOf(result, s), ms) end
+		deepEq({ of(a).status, of(a).value, of(a).category }, { "ok", 30.3, "calculated" })
+		eq(of(b).status, "ok")
+		deepEq({ of(none).status, of(none).reason }, { "na", "no-peak" })
+		deepEq({ of(state).status, of(state).reason }, { "na", "state-only" })
+		eq(of(other).status, "not-comparable")
+		eq(C().CellText(ms, of(other)), "Not comparable: thresholds 90 / 99 and 80 / 95")
+		local agg = result.aggregates.lossPeak
+		deepEq({ agg.status, agg.n, agg.of, agg.median, agg.category }, { "ok", 2, 5, 30.3, "calculated" })
+		isNil(agg.total, "no total of a percentage")
+		eq(C().Value(rowOf(result, a), C().MEASURE.aggroTaken).value, 1, "the count of losses")
+		-- the fights stay in time order: nobody and nothing is ordered by a number
+		deepEq(idsOf(result.rows), { state.id, none.id, b.id, a.id, other.id })
+		eq(C().Measures()[#C().Measures()], ms)
+		eq(#C().Measures(), #C().MEASURES + 1)
+	end)
+
+	it("is not there with the switch off", function()
+		session{ taken = LOSS }
+		session{ taken = LOSS }
+		local result = compare(KEY)
+		isNil(result.aggregates.lossPeak)
+		eq(C().Measures(), C().MEASURES)
+		for _, row in ipairs(result.rows) do isNil(row.raw.lossPeak) end
+	end)
+end)

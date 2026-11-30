@@ -124,6 +124,8 @@ reason and window.
 **Open in replay** opens the [[Threat Replay|Threat-Replay]] at the start of those seconds, with the loss selected. For
 a loss right after a `/reload`, **Previous recording** opens the report of the part before.
 
+The [[export of a fight|Threat-Analytics]] has every loss too, and the comparison their median peak.
+
 ## Deleting
 
 **Delete recording** asks for a second click within 8 seconds. Deletion cannot be undone, and it removes the names from

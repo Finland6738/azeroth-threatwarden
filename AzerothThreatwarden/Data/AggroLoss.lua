@@ -20,8 +20,9 @@
 --
 --   AggroLoss.Find(report, t, u)           the entry of the loss at time t by unit u, and its number; nil for none
 --   AggroLoss.Title / Headline / WindowText / OutcomeNote / Notes (report, loss)   the lines of a card (§11.11)
---   AggroLoss.Rows(report, loss)           the rows of a card, in the order of AggroLoss.ROWS: { key, label, text,
---                                          category, status, reason, lower, dim, extra = { tooltip lines } }
+--   AggroLoss.Rows(report, loss, all)      the rows of a card, in the order of AggroLoss.ROWS: { key, label, text,
+--                                          category, status, reason, lower, dim, extra = { tooltip lines } }; `all`
+--                                          (the export, M10.4) lists every alert, tip and death, not MAX_LIST of them
 --   AggroLoss.Text(report, loss, row)      "label: value (category)"; AggroLoss.Tooltip(report, loss, row) its lines
 --   AggroLoss.MarkerLines(report, loss)    the three lines a marker's tooltip adds: the peak, the change with the
 --                                          trend, the cause
@@ -755,6 +756,7 @@ local function name(report, u) return ns.Report.UnitName(report, u) end
 local function takerName(report, loss)
 	local text = name(report, loss.to)
 	if not loss.pet then return text end
+	if text == ns.L.EXPORT_YOUR_PET then return text end      -- the replaced name of the export already says it
 	local unit = unitOf(report, loss.to)
 	return ns.L[unit and unit.token == "pet" and "AGGROLOST_YOUR_PET" or "AGGROLOST_PET"]:format(text)
 end
@@ -953,7 +955,7 @@ end
 
 -- Alerts, tips and deaths in order of time, MAX_LIST of them at most (§11.6); each alert and tip with its recorded
 -- category and confidence.
-function words.events(report, loss)
+function words.events(report, loss, _, all)
 	local L, cells = ns.L, loss.cells
 	local list = {}
 	local function add(t, text) list[#list + 1] = { t, #list, text } end
@@ -979,8 +981,9 @@ function words.events(report, loss)
 		return x[2] < y[2]
 	end)
 	local lines = {}
-	for i = 1, min(#list, AggroLoss.MAX_LIST) do lines[i] = list[i][3] end
-	if #list > AggroLoss.MAX_LIST then lines[#lines + 1] = L.TIMELINE_MORE:format(#list - AggroLoss.MAX_LIST) end
+	local most = all and #list or AggroLoss.MAX_LIST
+	for i = 1, min(#list, most) do lines[i] = list[i][3] end
+	if #list > most then lines[#lines + 1] = L.TIMELINE_MORE:format(#list - most) end
 	if #cells.alerts.value == 0 and #cells.tips.value == 0 then lines[#lines + 1] = L.AGGROLOST_NO_ALERTS end
 	if #cells.deaths.value == 0 then lines[#lines + 1] = L.AGGROLOST_NO_DEATHS end
 	return concat(lines, "\n")
@@ -1015,10 +1018,10 @@ AggroLoss.ROWS = {
 	{ "events", "alerts", "AGGROLOST_ROW_EVENTS" }, { "missing", false, "AGGROLOST_ROW_MISSING" },
 }
 
-local function rowOf(report, loss, spec)
+local function rowOf(report, loss, spec, all)
 	local key, source, label = spec[1], spec[2], spec[3]
 	local c = source and loss.cells[source] or nil
-	local row = { key = key, text = words[key](report, loss, c), extra = {},
+	local row = { key = key, text = words[key](report, loss, c, all), extra = {},
 		label = label and ns.L[label] or ns.L.AGGROLOST_ROW_READINGS:format(name(report, loss.to)) }
 	if c then
 		row.status, row.reason, row.lower = c.status, c.reason, c.lower
@@ -1038,9 +1041,9 @@ local function rowOf(report, loss, spec)
 	return row
 end
 
-function AggroLoss.Rows(report, loss)
+function AggroLoss.Rows(report, loss, all)
 	local rows = {}
-	for i, spec in ipairs(AggroLoss.ROWS) do rows[i] = rowOf(report, loss, spec) end
+	for i, spec in ipairs(AggroLoss.ROWS) do rows[i] = rowOf(report, loss, spec, all) end
 	return rows
 end
 

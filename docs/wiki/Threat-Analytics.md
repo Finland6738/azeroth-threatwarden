@@ -111,5 +111,32 @@ same number for the same name everywhere in the text. In the CSV these words are
 names stay**, and so do classes and roles, so the make-up of the group can still be read. Your saved recordings are not
 changed.
 
+### Aggro losses in the export and the comparison
+
+> **Coming in `v1.2.0`**, after `v1.0.0`: built behind a switch that is off, so **the current release does not have
+> it**. Not verified in game.
+
+The export of a fight and the comparison also carry the [[Aggro lost|Combat-Reports]] cards.
+
+- **CSV of a fight**: a new last column, `loss`, numbers the aggro losses (1, 2…; empty on the other rows). Each loss
+  has one row per value, with the member who took the enemy in `unit` and the enemy of that loss in `enemy`: time,
+  kind, who held it before, the 5 s window, the highest, first and last recorded percentages, the points from the
+  holder, the change, the estimated trend and its confidence, the unknown time, how many others were above Warning,
+  how many alerts, tips and deaths, how long it was held. Each row has its category and status. The cause row,
+  `loss_cause`, is always *not available* with the reason `no-combat-log`: WoW Forever gives addons no combat log. An
+  empty `loss_pet` or `loss_window_cut` with status `ok` means no pet, or a full window.
+- **Text of a fight**: an **Aggro lost** section after the lines of the report, one block for each loss in the words of
+  the card, with the category after each value, every alert, tip and death of those seconds, and *The cause is not
+  known.* at the end. At most 20 blocks; the text then says how many more are in the CSV.
+- **Events** and **readings** do not change.
+- **Names**: *Replace names* also covers the losses, the holder before and the words of the blocks.
+- **Size**: a loss takes about 3 KB in the CSV, so with several dozen losses in one fight the 256 KB limit can leave
+  the last rows out, and the box says how many.
+- **Comparison**: the number of losses is *Taken by a non-tank*. The **median peak of aggro losses** is the middle value
+  of the highest recorded percentage of each loss in a fight, and the median of those over the fights: in the tooltip
+  of the *Changed hands* column, as a line of the text and as the last CSV column, `loss_peak_median_pct`. Only fights
+  with percentages and the same thresholds are compared. A loss with no recorded reading stays out; a fight with none
+  says *No peak recorded*. It names nobody and orders nobody.
+
 The export has not been tried in the game yet: how the box copes with a very long text, and how the pasted text looks
 in a chat or a spreadsheet.

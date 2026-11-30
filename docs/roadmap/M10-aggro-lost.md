@@ -9,7 +9,8 @@ moment. The cause stays *not known*. The owner's idea **D** of 2026-11-27, plann
 named, and a link that lands the replay on the moment; released as `v1.2.0` after `v1.0.0`.
 
 *State (2026-11-30): specified (M10.1, SPEC-05 §11); the model (M10.2) and the cards with the replay link (M10.3) are
-built behind the switch. Export and comparison next.*
+built behind the switch. The export and the comparison carry them
+(M10.4). The checklist is next.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `aggrolost`, **off** on `main`; M10.R turns it on and tags `v1.2.0` only after
@@ -128,8 +129,13 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
   losses (already `taken_by_non_tank`) and the median peak (`loss_peak_median_pct`), only where SPEC-06 §2 allows a
   comparison (no ranking of people, D19); the wiki *Threat Analytics* page (both languages).
 - Done when:
-  - [ ] The export carries every entry with its category and nothing else; the anonymous names cover the card; the
+  - [x] The export carries every entry with its category and nothing else; the anonymous names cover the card; the
     comparison never ranks people; with the switch off the export is byte for byte as in `v0.9.0`.
+  - *Done (2026-11-30)*: `Data/Export.lua` (the `loss` column and the `loss_*` rows, the text section, in slices),
+    `Data/Metrics.lua` (the `lossPeak` cell), `Data/Compare.lua` (`LOSS_PEAK`, `Compare.Measures()`), the tooltip in
+    `UI/Analytics.lua`, locale keys, wiki in both languages (SPEC-05 §11.12 *Precisazioni di M10.4*, SPEC-09 Q48). A
+    loss takes about 3 KB of CSV: past about 85 losses (40 units) the 256 KB limit cuts whole rows (EXP-07). Tests: additions to
+    `test_export.lua`, `test_metrics.lua`, `test_compare.lua`, `Tests/long/test_frame_budget.lua`.
 - Tests: additions to `test_export.lua`, `test_compare.lua`, `test_metrics.lua`.
 - Real client: the copy box with a long export of losses (R12).
 

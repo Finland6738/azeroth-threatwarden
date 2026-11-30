@@ -601,6 +601,11 @@ pulsanti *Export*, con queste precisazioni:
   lungo, 2 299 eventi (10 frame); il frame peggiore costa circa 530 000 istruzioni, circa 1,4 volte quello del report;
   la memoria non cresce ripetendo l'esportazione.
 
+**Perdite dell'aggro** (M10.4, dietro l'interruttore `aggrolost`): la colonna `loss` e le righe `loss_*` di *This
+fight*, la sezione *Aggro lost* del testo, la mediana del picco nel confronto (`loss_peak_median_pct`) sono in
+[SPEC-05 §11.12](SPEC-05-recording-report-replay.md#1112-esportazione-e-confronto); con l'interruttore spento
+l'esportazione resta quella descritta qui, byte per byte.
+
 ## 5. Moduli, interruttori, diagnostica (M6)
 
 | File | Responsabilità | Bus | Step |

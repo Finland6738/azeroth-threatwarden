@@ -1505,6 +1505,34 @@ M10.4, solo con l'interruttore; con l'interruttore spento l'esportazione è byte
   scontri negli aggregati; nessun nome, nessuna persona ordinata (ANA-01, D19). Uno scontro senza perdite con un picco
   non entra nella mediana e lo dice (*no peak recorded*).
 
+**Precisazioni di M10.4** (2026-11-30, il codice; [Q48](SPEC-09-risks-open-questions.md)):
+
+- **CSV**: `Export.Columns(kind)` aggiunge `loss` in fondo a *This fight* e `loss_peak_median_pct` in fondo al
+  confronto, solo con l'interruttore. Le righe delle perdite vengono dopo quelle delle unità, nell'ordine delle metriche
+  elencate sopra (26 per perdita); `unit`, `role` e `class` sono del preso, `enemy` è il mob **di quella perdita**. Le
+  ore delle letture (`…_t_s`) sono *rilevate* anche quando la percentuale è al tetto. Senza vecchio detentore
+  `loss_from` e `loss_from_tank` sono `unknown` con `no-earlier-holder` o `reload`. `loss_pet` e `loss_window_cut`
+  vuote con stato `ok` vogliono dire nessun famiglio e finestra intera. `loss_alerts`, `loss_tips` e `loss_deaths` sono
+  conteggi (l'elenco è nel testo e nell'esportazione *Events*).
+- **Limite**: una perdita occupa circa 3 KB; in uno scontro con diverse decine di perdite il limite di 256 KB (EXP-07)
+  lascia fuori le ultime righe intere e la casella dice quante (nella prova, dopo le righe di 40 unità, 87 perdite intere).
+- **Testo**: la sezione sta fra le righe del report e quelle di Analytics; ogni blocco ha titolo, prima frase, finestra,
+  nota dell'esito, le undici righe di `AggroLoss.Rows(report, loss, true)` (avvisi, consigli e morti **tutti**), la nota
+  sulla percentuale relativa e per ultima la causa. Senza perdite *No aggro loss by a non-tank recorded*; senza nulla di
+  leggibile *Not available* con il motivo; sopra, la riga degli eventi fermi al limite. Con il famiglio del giocatore
+  sostituito il nome è già *Your pet*, senza ripeterlo fra parentesi.
+- **Costo**: con l'interruttore *This fight* si scrive a fette come eventi e letture (`Export.SLICE` righe, e
+  `Export.LOSS_BLOCKS` = 5 blocchi del testo, per frame); con 188 perdite il frame peggiore resta sotto 1 000 000 di
+  istruzioni.
+- **Metriche**: la cella `lossPeak` (solo con l'interruttore, calcolata da `AggroLoss.Compute` sulla stessa decodifica)
+  è la mediana dei picchi delle perdite che ne hanno uno (`peaks` su `losses`), con le regole delle percentuali (§1.3 di
+  SPEC-06: *Not available* in *state only*, *Insufficient data* sotto il 50 %); nessun picco: *Not available*,
+  `no-peak` (*No peak recorded*). Con un picco al tetto è un limite inferiore (stimata).
+- **Confronto**: `Compare.LOSS_PEAK`, gruppo `peak`, in `Compare.Measures()` solo con l'interruttore. La base di
+  riferimento è quella dello scontro più recente **che ha un picco**; con un'altra base *Not comparable*. In Analytics la
+  mediana sta nel suggerimento della colonna *Changed hands* (con quanti picchi su quante perdite); nel testo ha la riga
+  degli aggregati e una nota per ogni scontro che ne resta fuori; non ha una colonna nuova nella tabella.
+
 ### 11.13 Moduli, interruttore e diagnostica
 
 | File | Responsabilità | Bus | Step |

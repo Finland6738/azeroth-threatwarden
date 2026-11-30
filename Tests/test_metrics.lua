@@ -812,3 +812,89 @@ describe("with the `analytics` switch off (ADR 0014)", function()
 		contains(Mock.ns.Diagnostics.Report(), "switches: analytics off, export off")
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The median peak of the aggro losses (SPEC-05 §11.12, M10.4)
+---------------------------------------------------------------------------------------------------------------------
+describe("the median peak of the aggro losses (SPEC-05 §11.12)", function()
+	local function lossBoot()
+		boot(function(M)
+			M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
+				replay = true, analytics = true, aggrolost = true }
+		end)
+	end
+
+	-- One loss at each `at` (tenths), Kor (3) taking the enemy from Bram (2) after one reading `p` 1 s before.
+	local function session(peaks, o)
+		o = o or {}
+		local S = Mock.ns.Session
+		local s = S.New{ id = "lp-" .. #peaks .. "-" .. tostring(peaks[1]) .. tostring(o.mode), started = 9000,
+			group = "party", rec = { hz = 2, warning = 80, danger = 95, mode = o.mode or "values" } }
+		for _, u in ipairs({ { name = "Testchar", token = "player", me = true }, { name = "Bram", role = "TANK",
+			token = "party1" }, { name = "Kor", token = "party2" } }) do S.AddUnit(s, u, 0) end
+		S.AddMob(s, { name = "Gorrak", class = "elite", npc = 448 }, 0)
+		S.AddEvent(s, 0, "C", 0, 0, 0, "1")
+		S.AddEvent(s, 0, "M", 0, 0, 0, o.mode == "state" and "s" or "v")
+		S.AddEvent(s, 0, "T", 1)
+		S.AddEvent(s, 0, "A", 1, 2, 0, "1")
+		for i, p in ipairs(peaks) do
+			local t = i * 100
+			if p then S.AddRow(s, t - 10, 1, 3, o.mode == "state" and -1 or p, o.mode == "state" and "b" or "0") end
+			S.AddEvent(s, t, "A", 1, 3, 2, "0", "1")
+			S.AddEvent(s, t + 20, "A", 1, 2, 3, "1", "0")
+		end
+		S.AddEvent(s, 900, "c")
+		for u = 1, 3 do
+			s.q.v[u], s.q.s[u] = o.mode == "state" and 0 or 100, o.mode == "state" and 100 or 0
+		end
+		S.Join(s)
+		s.state, s.ended, s.dur, s.fight = "complete", "combat", 900, 900
+		return s
+	end
+
+	local function peakOf(s)
+		local S, M = Mock.ns.Session, Mock.ns.Metrics
+		return M.Compute(s, assert(S.Decode(s))).cells.lossPeak
+	end
+
+	it("is the median of the highest recorded readings, calculated, the losses without one left out", function()
+		lossBoot()
+		local c = peakOf(session{ 700, 900, 800 })
+		eq(c.status, "ok")
+		eq(c.category, "calculated")
+		deepEq(c.value, { pct = 80, peaks = 3, losses = 3 })
+		c = peakOf(session{ 700, 905, false })
+		deepEq(c.value, { pct = 80.3, peaks = 2, losses = 3 })
+		c = peakOf(session{ 3843, 800 })
+		eq(c.lower, true)
+		eq(c.category, "estimated")
+	end)
+
+	it("says why there is none: no peak recorded, state only", function()
+		lossBoot()
+		local c = peakOf(session{ false, false })
+		deepEq({ c.status, c.reason }, { "na", "no-peak" })
+		eq(Mock.ns.Metrics.ReasonText(c), Mock.ns.L.ANALYTICS_WHY_NO_PEAK)
+		c = peakOf(session{})
+		deepEq({ c.status, c.reason }, { "na", "no-peak" })
+		c = peakOf(session({ 700 }, { mode = "state" }))
+		deepEq({ c.status, c.reason }, { "na", "state-only" })
+	end)
+
+	it("changes no other metric, and with the switch off is not computed", function()
+		lossBoot()
+		local s = session{ 700, 900 }
+		local S, M = Mock.ns.Session, Mock.ns.Metrics
+		local on = M.Compute(s, assert(S.Decode(s)))
+		on.cells.lossPeak = nil
+		Mock.ns.Features.aggrolost = false
+		local calls = 0
+		local compute = Mock.ns.AggroLoss.Compute
+		Mock.ns.AggroLoss.Compute = function(...) calls = calls + 1 return compute(...) end
+		local off = M.Compute(s, assert(S.Decode(s)))
+		Mock.ns.AggroLoss.Compute = compute
+		isNil(off.cells.lossPeak)
+		eq(calls, 0)
+		deepEq(off.cells, on.cells)
+	end)
+end)

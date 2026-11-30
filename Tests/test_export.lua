@@ -846,3 +846,299 @@ describe("the switches off (ADR 0014)", function()
 		end
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The aggro losses (SPEC-05 §11.12, M10.4; Q15, AL-02, AL-07)
+---------------------------------------------------------------------------------------------------------------------
+local LOSS_METRICS = { "loss_time_s", "loss_kind", "loss_from", "loss_from_tank", "loss_pet", "loss_window_s",
+	"loss_window_cut", "loss_outcome", "loss_peak_pct", "loss_peak_t_s", "loss_start_pct", "loss_start_t_s",
+	"loss_end_pct", "loss_end_t_s", "loss_margin_start_pts", "loss_margin_end_pts", "loss_change_pts",
+	"loss_trend_pts_s", "loss_trend_confidence", "loss_unknown_s", "loss_others_above_warning", "loss_alerts",
+	"loss_tips", "loss_deaths", "loss_held_s", "loss_cause" }
+-- empty when there is nothing to say (a pet, a cut), with a status ok
+local MAY_BE_EMPTY = { loss_pet = true, loss_window_cut = true }
+
+local function lossBoot(extra)
+	boot(function(M)
+		M.features = features{ aggrolost = true }
+		if extra then extra(M) end
+	end)
+end
+
+-- Kor takes Gorrak from Bram (tank) at 31.0 s after rising from 70.0 % at 27.0 s to 92.0 % at 30.5 s; Bram takes it
+-- back at 33.0 s; then Kor again at 37.0 s with nothing read of Kor.
+local function losses(extra)
+	local rows = {}
+	for i, p in ipairs({ 700, 730, 760, 790, 820, 850, 890, 920 }) do rows[#rows + 1] = { 265 + i * 5, 1, 3, p, "0" } end
+	for t = 270, 390, 20 do rows[#rows + 1] = { t, 1, 2, 1000, "3" } end
+	table.sort(rows, function(a, b)
+		if a[1] ~= b[1] then return a[1] < b[1] end
+		return a[3] < b[3]
+	end)
+	local spec = { dur = 400, rows = rows, q = { v = { 80, 80, 80 }, s = { 0, 0, 0 }, x = { 0, 0, 0 } },
+		events = {
+			{ 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "v" }, { 0, "T", 1 }, { 0, "A", 1, 2, 0, "1" },
+			{ 0, "S", 1, 3, 0, "S", "-" }, { 290, "S", 1, 3, 0, "W", "S" }, { 300, "L", 1, 3, 0, "d", "2", "0", "cm" },
+			{ 310, "A", 1, 3, 2, "0", "1" }, { 330, "A", 1, 2, 3, "1", "0" }, { 370, "A", 1, 3, 2, "0", "1" },
+			{ 400, "c" },
+		} }
+	for k, v in pairs(extra or {}) do spec[k] = v end
+	return spec
+end
+
+local function lossHeader()
+	local out = {}
+	for i, c in ipairs(E().CSV.fight) do out[i] = c end
+	out[#out + 1] = "loss"
+	return out
+end
+
+local function lossRecords(s, extra)
+	local text, info = export("fight", "csv", s, extra)
+	truthy(text, tostring(info))
+	local header, out = CSV.records(text)
+	deepEq(header, lossHeader())
+	return out, text, info
+end
+
+describe("the aggro losses in the CSV of a fight (SPEC-05 §11.12)", function()
+	it("adds the loss column at the end and one row per metric and loss, the taker as the unit", function()
+		lossBoot()
+		local s = build(losses())
+		local list, _, info = lossRecords(s)
+		eq(#list, 25 + 3 * 9 + 2 * #LOSS_METRICS)
+		eq(info.rows, #list)
+		eq(info.left, 0)
+		for i = 1, 25 + 3 * 9 do eq(list[i].loss, "", list[i].metric) end
+		for k = 1, 2 do
+			for n, name in ipairs(LOSS_METRICS) do
+				local r = list[25 + 3 * 9 + (k - 1) * #LOSS_METRICS + n]
+				eq(r.metric, name)
+				eq(r.loss, tostring(k))
+				eq(r.unit, "Kor")
+				eq(r.class, "ROGUE")
+				eq(r.role, "DAMAGER")
+				eq(r.enemy, "Gorrak")
+				truthy(STATUS[r.status], name .. " " .. r.status)
+				truthy(CATEGORY[r.category], name .. " " .. r.category)
+				if r.status == "ok" then
+					ne(r.category, "unknown", name)
+					if not MAY_BE_EMPTY[name] then ne(r.value, "", name) end
+				else
+					eq(r.value, "", name)
+					eq(r.category, "unknown", name)
+					ne(r.reason, "", name)
+				end
+			end
+		end
+		local function of(name, k) return find(list, { metric = name, loss = tostring(k or 1) }) end
+		local expected = { loss_time_s = { "31.0", "detected" }, loss_kind = { "from", "detected" },
+			loss_from = { "Bram", "detected" }, loss_from_tank = { "yes", "detected" }, loss_pet = { "", "detected" },
+			loss_window_s = { "5.0", "calculated" }, loss_window_cut = { "", "calculated" },
+			loss_outcome = { "values", "calculated" }, loss_peak_pct = { "92.0", "detected" },
+			loss_peak_t_s = { "30.5", "detected" }, loss_start_pct = { "70.0", "detected" },
+			loss_start_t_s = { "27.0", "detected" }, loss_end_pct = { "92.0", "detected" },
+			loss_end_t_s = { "30.5", "detected" }, loss_margin_start_pts = { "30.0", "calculated" },
+			loss_margin_end_pts = { "8.0", "calculated" }, loss_change_pts = { "22.0", "calculated" },
+			loss_unknown_s = { "0.0", "calculated" }, loss_others_above_warning = { "0", "calculated" },
+			loss_alerts = { "1", "detected" }, loss_tips = { "0", "detected" }, loss_deaths = { "0", "detected" },
+			loss_held_s = { "2.0", "calculated" } }
+		for name, want in pairs(expected) do
+			deepEq({ of(name).value, of(name).category, of(name).status }, { want[1], want[2], "ok" }, name)
+		end
+		eq(of("loss_trend_pts_s").category, "estimated")
+		eq(of("loss_trend_confidence").value, "high")
+		eq(of("loss_others_above_warning").basis, "thresholds")
+		for k = 1, 2 do
+			deepEq({ of("loss_cause", k).value, of("loss_cause", k).status, of("loss_cause", k).reason,
+				of("loss_cause", k).category }, { "", "na", "no-combat-log", "unknown" })
+		end
+		eq(of("loss_peak_pct", 2).status, "insufficient")
+		eq(of("loss_peak_pct", 2).reason, "no-readings")
+		eq(of("loss_peak_t_s", 2).status, "insufficient")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says a reading at the limit as at least, a first holder as unknown and a state only loss without numbers", function()
+		lossBoot()
+		local capped = losses()
+		for _, r in ipairs(capped.rows) do
+			if r[1] == 305 and r[3] == 3 then r[4], r[5] = 3843, "0" end
+		end
+		capped.events[4] = { 0, "A", 1, 3, 0, "0" }
+		local list = lossRecords(build(capped))
+		local function of(name, k) return find(list, { metric = name, loss = tostring(k or 1) }) end
+		deepEq({ of("loss_from").status, of("loss_from").reason, of("loss_from").value }, { "unknown", "no-earlier-holder", "" })
+		eq(of("loss_from_tank").status, "unknown")
+		eq(of("loss_kind").value, "first")
+		deepEq({ of("loss_peak_pct", 2).value, of("loss_peak_pct", 2).at_least, of("loss_peak_pct", 2).category },
+			{ "384.3", "yes", "estimated" })
+		eq(of("loss_peak_t_s", 2).at_least, "")
+		local state = losses{ rec = { hz = 2, warning = 80, danger = 95, mode = "state" },
+			events = { { 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "s" }, { 0, "T", 1 }, { 0, "A", 1, 2, 0, "1" },
+				{ 310, "A", 1, 3, 2, "0", "1" }, { 400, "c" } },
+			rows = { { 300, 1, 3, -1, "b" } }, q = { v = { 0, 0, 0 }, s = { 80, 80, 80 }, x = { 0, 0, 0 } } }
+		list = lossRecords(build(state))
+		deepEq({ of("loss_peak_pct").status, of("loss_peak_pct").reason, of("loss_peak_pct").value }, { "na", "state-only", "" })
+		eq(of("loss_outcome").value, "state")
+		eq(of("loss_cause").reason, "no-combat-log")
+	end)
+
+	it("keeps the header with no loss at all, and cuts at whole rows with the rest counted", function()
+		lossBoot()
+		local none = build(losses{ events = { { 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "v" }, { 0, "T", 1 },
+			{ 0, "A", 1, 2, 0, "1" }, { 400, "c" } } })
+		local list = lossRecords(none)
+		eq(#list, 25 + 3 * 9)
+		local s = build(losses())
+		E().SLICE = 7
+		local full = export("fight", "csv", s)
+		E().MAX_TEXT = #full - 50
+		local cut, info = export("fight", "csv", s)
+		truthy(info.left > 0)
+		eq(info.rows + info.left, 25 + 3 * 9 + 2 * #LOSS_METRICS)
+		eq(full:sub(1, #cut), cut)
+	end)
+end)
+
+describe("the aggro losses in the text of a fight (SPEC-05 §11.12)", function()
+	local function block(text) return (text:gsub("\n```\n\n```\n[^\n]*", "")) end
+
+	it("writes one block per loss in the words of the card, the cause last in each", function()
+		lossBoot()
+		local s = build(losses())
+		local text = block(export("fight", "text", s))
+		local heading = "\n" .. L().AGGROLOST_HEADING .. "\n"
+		contains(text, heading)
+		truthy(text:find(heading, 1, true) < text:find("\n" .. L().ANALYTICS_PAGE .. "\n", 1, true))
+		contains(text, L().AGGROLOST_FROM:format("Kor", L().AGGROLOST_TANK:format("Bram")))
+		contains(text, L().AGGROLOST_ROW_PEAK .. ": 92.0 %")
+		matches(text, L().AGGROLOST_ROW_TREND .. ": ~%+[%d%.]+ points/s[^\n]*%(" .. L().CAT_ESTIMATED .. "%)")
+		contains(text, "(" .. L().CAT_DETECTED .. ")")
+		local _, causes = text:gsub(L().AGGROLOST_CAUSE:gsub("%.", "%%."), "")
+		eq(causes, 2)
+		-- the cause closes each block: the next line is the next card or Analytics
+		contains(text, L().AGGROLOST_CAUSE .. "\n" .. L().AGGROLOST_TITLE_PULL:sub(1, 10))
+		contains(text, L().AGGROLOST_CAUSE .. "\n" .. L().ANALYTICS_PAGE)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("lists every alert, writes at most MAX_CARDS blocks and says the rest is in the CSV", function()
+		lossBoot()
+		local spec = losses()
+		for i = 1, 8 do table.insert(spec.events, { 300 + i, "L", 1, 3, 0, "w", "1", "0", "ch" }) end
+		local s = build(spec)
+		local text = block(export("fight", "text", s))
+		local _, alerts = text:gsub("Alert: ", "")
+		eq(alerts, 9, "the card shows 6, the export all")
+		Mock.ns.AggroLoss.MAX_CARDS = 1
+		text = block(export("fight", "text", build(losses())))
+		contains(text, L().EXPORT_LOSSES_MORE_ONE)
+		local _, causes = text:gsub(L().AGGROLOST_CAUSE:gsub("%.", "%%."), "")
+		eq(causes, 1)
+		eq(#lossRecords(build(losses())), 25 + 3 * 9 + 2 * #LOSS_METRICS, "the CSV has every loss")
+	end)
+
+	it("says no loss recorded, and Not available with the reason when nothing was readable", function()
+		lossBoot()
+		local none = build(losses{ events = { { 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "v" }, { 0, "T", 1 },
+			{ 400, "c" } } })
+		contains(export("fight", "text", none), L().AGGROLOST_NONE)
+		local nothing = build(losses{ rec = { hz = 2, warning = 80, danger = 95, mode = "none" },
+			events = { { 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "n", "S" }, { 0, "T", 1 }, { 400, "c" } },
+			rows = { { 10, 1, 1, -1, "S" } }, q = { v = { 0, 0, 0 }, s = { 0, 0, 0 }, x = { 80, 80, 80 } } })
+		contains(export("fight", "text", nothing), L().AGGROLOST_HEADING .. "\n" .. L().REPORT_NA .. " · ")
+	end)
+
+	it("replaces every name, in loss_from and in the words of the cards too, in both formats", function()
+		lossBoot()
+		local units = { { name = "Zeldris", token = "player", me = true, role = "DAMAGER" },
+			{ name = "Mordane", token = "party1", role = "TANK" }, { name = "Whiskers", token = "pet", pet = true } }
+		local s = build(losses{ units = units })
+		local list = lossRecords(s, { replace = true })
+		eq(find(list, { metric = "loss_from", loss = "1" }).value, "Player 1")
+		eq(find(list, { metric = "loss_time_s", loss = "1" }).unit, "Your pet")
+		eq(find(list, { metric = "loss_pet", loss = "1" }).value, "yes")
+		for _, format in ipairs({ "csv", "text" }) do
+			local text = export("fight", format, s, { replace = true })
+			for _, name in ipairs({ "Zeldris", "Mordane", "Whiskers" }) do
+				falsy(text:find(name, 1, true), format .. ": " .. name)
+			end
+		end
+		local text = block(export("fight", "text", s, { replace = true }))
+		contains(text, L().AGGROLOST_FROM:format("Your pet", L().AGGROLOST_TANK:format("Player 1")))
+		falsy(text:find("(your pet)", 1, true))
+		contains(block(export("fight", "text", s)), L().AGGROLOST_FROM:format(L().AGGROLOST_YOUR_PET:format("Whiskers"),
+			L().AGGROLOST_TANK:format("Mordane")))
+	end)
+
+	it("speaks Italian in the text and English in the CSV", function()
+		lossBoot(function(M) M.player.locale = "itIT" end)
+		local s = build(losses())
+		contains(export("fight", "text", s), "La causa non è nota.")
+		contains(export("fight", "csv", s), ",loss_cause,")
+	end)
+end)
+
+describe("the comparison with the aggro losses (SPEC-05 §11.12)", function()
+	it("adds the median peak as the last column, in the list of its status or category", function()
+		lossBoot()
+		build(losses())
+		build(losses{ started = 1767250000 })
+		build(losses{ started = 1767260000, events = { { 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "v" }, { 0, "T", 1 },
+			{ 400, "c" } } })
+		local result = compare()
+		local text = export("compare", "csv", nil, { result = result })
+		local header, list = CSV.records(text)
+		eq(header[#header], "loss_peak_median_pct")
+		eq(#header, #E().CSV.compare + 1)
+		eq(list[2].loss_peak_median_pct, "92.0")
+		contains(list[2].calculated, "loss_peak_median_pct")
+		eq(list[1].loss_peak_median_pct, "")
+		contains(list[1].not_available, "loss_peak_median_pct")
+		local words = export("compare", "text", nil, { result = result })
+		contains(words, L().ANALYTICS_M_LOSS_PEAK .. " (" .. L().CAT_CALCULATED .. "): Median 92.0 %")
+		contains(words, "2 of 3 fights")
+		contains(words, L().ANALYTICS_M_LOSS_PEAK .. ": " .. L().ANALYTICS_WHY_NO_PEAK)
+		for _, name in ipairs({ "Kor", "Bram", "Testchar" }) do
+			falsy(words:find(name, 1, true), name)
+			falsy(text:find(name, 1, true), name)
+		end
+	end)
+end)
+
+describe("the aggro losses with the switch off (AL-07)", function()
+	it("leaves every export byte for byte as without them", function()
+		local function all()
+			counter = 100
+			local s = build(losses())
+			build(losses{ started = 1767250000 })
+			local out = {}
+			local result = compare()
+			for _, kind in ipairs({ "fight", "events", "readings", "compare" }) do
+				for _, format in ipairs({ "csv", "text" }) do
+					out[#out + 1] = export(kind, format, s, { result = result }) or "-"
+				end
+			end
+			return out
+		end
+		local off = all()
+		deepEq(CSV.parse(off[1])[1], E().CSV.fight)
+		deepEq(CSV.parse(off[7])[1], E().CSV.compare)
+		falsy(off[1]:find("loss_", 1, true))
+		falsy(off[2]:find(L().AGGROLOST_HEADING .. "\n", 1, true))
+		falsy(off[7]:find("loss_peak", 1, true))
+		falsy(off[8]:find(L().ANALYTICS_M_LOSS_PEAK, 1, true))
+		eq(#off, 8)
+		lossBoot()
+		local on = all()
+		-- the events and the readings are the same with the switch on
+		for _, i in ipairs({ 3, 5 }) do eq(on[i], off[i]) end
+		-- and the fight CSV only gains the last column and the loss rows
+		local lines = {}
+		for line in (on[1] .. "\n"):gmatch("([^\n]*)\n") do
+			if not line:find(",loss_", 1, true) then lines[#lines + 1] = (line:gsub(",loss$", ""):gsub(",$", "")) end
+		end
+		eq(table.concat(lines, "\n"), off[1])
+	end)
+end)

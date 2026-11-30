@@ -139,10 +139,11 @@ local function fightLines(lines, seen, row, id)
 			addOnce(lines, seen, Metrics.ReasonText({ reason = v.reason, valid = v.valid, coverage = v.coverage }))
 		end
 	end
-	if ms.group == "state" and row.basis then
+	if (ms.group == "state" or ms.group == "peak") and row.basis then
 		addOnce(lines, seen, L.ANALYTICS_TIP_BASIS:format(Compare.BasisText(row.basis)))
 	end
 	if v.status == "ok" then
+		if v.peaks then addOnce(lines, seen, L.ANALYTICS_LOSS_PEAKS:format(v.peaks, v.losses)) end
 		if v.valid then addOnce(lines, seen, L.ANALYTICS_TIP_VALID:format(v.valid)) end
 		if v.coverage then addOnce(lines, seen, L.ANALYTICS_COVERAGE:format(v.coverage)) end
 		if v.lower then
@@ -226,7 +227,10 @@ end
 
 local function cellTip(result, line, column)
 	local lines, seen = { L[column.key], maxLines = Analytics.TIP_LINES }, {}
-	for _, id in ipairs(column.measures) do
+	local measures = column.measures
+	-- with the `aggrolost` switch the median peak of the aggro losses goes with the changes of hands (SPEC-05 §11.12)
+	if column.id == "holders" and ns.Compare.LossOn() then measures = { measures[1], measures[2], "lossPeak" } end
+	for _, id in ipairs(measures) do
 		if line.kind == "all" then aggregateLines(lines, seen, result, id)
 		else fightLines(lines, seen, line.row, id) end
 	end

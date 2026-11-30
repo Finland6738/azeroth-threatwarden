@@ -115,5 +115,33 @@ tutto il testo. Nel CSV queste parole sono sempre in inglese (*You*, *Your pet*,
 nemici e della zona restano**, come classi e ruoli: la composizione del gruppo si può ancora leggere. Le registrazioni
 salvate non cambiano.
 
+### Le perdite dell'aggro nell'esportazione e nel confronto
+
+> **In arrivo nella `v1.2.0`**, dopo la `v1.0.0`: costruito dietro un interruttore spento, quindi **la versione
+> attuale non lo ha**. Non verificato in gioco.
+
+L'esportazione di uno scontro e il confronto riportano anche le card [[Aggro perso|Combat-Reports-it]].
+
+- **CSV di uno scontro**: una nuova ultima colonna, `loss`, numera le perdite dell'aggro (1, 2…; vuota nelle altre
+  righe). Ogni perdita ha una riga per valore, con chi ha preso il nemico in `unit` e il nemico di quella perdita in
+  `enemy`: ora, tipo, chi lo teneva prima, la finestra di 5 s, la percentuale più alta, la prima e l'ultima registrate,
+  i punti dal detentore, la variazione, la tendenza stimata con la confidenza, il tempo sconosciuto, quanti altri erano
+  oltre Attenzione, quanti avvisi, consigli e morti, per quanto l'ha tenuto. Ogni riga ha la sua categoria e il suo
+  stato. La riga della causa, `loss_cause`, è sempre non disponibile con il motivo `no-combat-log`: WoW Forever non dà
+  agli addon il combat log. Un `loss_pet` o un `loss_window_cut` vuoti con stato `ok` significano nessun famiglio, o
+  una finestra intera.
+- **Testo di uno scontro**: una sezione **Aggro perso** dopo le righe del report, un blocco per ogni perdita con le
+  parole della card, la categoria dopo ogni valore, tutti gli avvisi, i consigli e le morti di quei secondi, e *La
+  causa non è nota.* in fondo. Al più 20 blocchi; poi il testo dice quante altre sono nel CSV.
+- **Eventi** e **letture** non cambiano.
+- **Nomi**: *Sostituisci i nomi* vale anche per le perdite, per il detentore precedente e per le parole dei blocchi.
+- **Dimensione**: una perdita occupa circa 3 KB nel CSV, quindi con diverse decine di perdite in uno scontro il limite
+  di 256 KB può lasciare fuori le ultime righe, e la casella dice quante.
+- **Confronto**: il numero delle perdite è *Preso da un non tank*. Il **picco mediano delle perdite dell'aggro** è il
+  valore di mezzo delle percentuali più alte registrate nelle perdite di uno scontro, e la mediana di questi fra gli
+  scontri: nel suggerimento della colonna dei cambi di mano, come riga del testo e come ultima colonna del CSV,
+  `loss_peak_median_pct`. Si confrontano solo scontri con percentuali e con le stesse soglie. Una perdita senza letture
+  registrate resta fuori; uno scontro senza picchi dice *Nessun picco registrato*. Non nomina e non ordina nessuno.
+
 L'esportazione non è ancora stata provata in gioco: come la casella regge un testo molto lungo e che aspetto ha il
 testo incollato in una chat o in un foglio di calcolo.

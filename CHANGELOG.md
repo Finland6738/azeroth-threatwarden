@@ -38,6 +38,13 @@ All notable changes to this project are documented here. The format follows
   and the replay's event detail say the same things; `/atw debug` gets an *aggro lost* line. Previews
   `report-aggro-lost`, `report-aggro-lost-state` and `replay-aggro-lost`. With the switch off the report is as in
   `v0.9.0`. The export of the losses comes in M10.4.
+- M10.4: the aggro losses in Analytics and the export (behind `aggrolost`, off). The CSV of *This fight* gets a last
+  column `loss` and 26 `loss_*` rows for each loss, each with category and status, `loss_cause` always not available
+  with `no-combat-log`; the text gets an *Aggro lost* section with one block per loss (at most 20, every alert, tip and
+  death, the cause last); *Replace names* covers them. The comparison gets the median peak of the losses
+  (`loss_peak_median_pct`, a line of the text, the tooltip of *Changed hands*), only between fights with percentages and
+  the same thresholds, naming and ordering nobody. With losses a fight is exported in slices; with several dozen losses
+  the 256 KB limit leaves the last rows out. With the switch off the export is as in `v0.9.0`. Choices in SPEC-09 Q48.
 
 ## [0.9.0] - 2026-11-30
 

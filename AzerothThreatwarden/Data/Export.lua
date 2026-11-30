@@ -14,8 +14,10 @@
 --                                   format  "csv" | "text"
 --                                 done(text, info) with info = { kind, format, rows, left, bytes, replaced, parts }, or
 --                                 done(nil, "off" / "kind" / "format" / "unknown" / "recording" / "damaged" / "empty" /
---                                 "error"). Events and readings are built in slices of SLICE records per frame; a new
---                                 Build (or Export.Cancel) drops the one running.
+--                                 "error"). Events and readings are built in slices of SLICE records per frame (and a
+--                                 fight with its aggro losses too); a new Build (or Export.Cancel) drops the one running.
+--   Export.Columns(kind)          the CSV columns of a content: Export.CSV, and with the `aggrolost` switch the loss
+--                                 columns at the end (SPEC-05 §11.12)
 --   Export.Display(text)          the text as the edit box takes it: "|" doubled (EXP-04)
 --   Export.Names(replace, words)  who is who in an export, with the names replaced (§4.5)
 --
@@ -40,6 +42,7 @@ Export.MAX_TEXT = 262144          -- 256 KB: over it, whole rows (and whole part
 Export.PART_MAX = 1900            -- characters of one part of the text (a chat message takes 2000)
 Export.SLICE = 800                -- events or rows per frame
 Export.NAME_CUT = 18              -- characters of a name in the table of the text
+Export.LOSS_BLOCKS = 5            -- aggro loss blocks of the text per frame
 Export.ANONYMOUS_DEFAULT = false  -- the names stay unless the player asks to replace them (Q15)
 
 -- The CSV columns, fixed and not translated: a program reads them (§4.3). `detected` and `calculated` list, like
@@ -55,6 +58,21 @@ Export.CSV = {
 	events = { "t_s", "event", "enemy", "unit", "other_unit", "detail", "category" },
 	readings = { "t_s", "enemy", "unit", "percent", "reading", "situation", "reason", "category", "at_least" },
 }
+
+-- The column the `aggrolost` switch adds at the end of a content (SPEC-05 §11.12); with the switch off the header,
+-- and so the export, stays as without it (AL-07).
+Export.LOSS_COLUMNS = { fight = "loss", compare = "loss_peak_median_pct" }
+
+local function lossOn() return ns.AggroLoss ~= nil and ns.AggroLoss.On() end
+
+function Export.Columns(kind)
+	local columns, extra = Export.CSV[kind], Export.LOSS_COLUMNS[kind]
+	if not (extra and lossOn()) then return columns end
+	local out = {}
+	for i, column in ipairs(columns) do out[i] = column end
+	out[#out + 1] = extra
+	return out
+end
 
 -- The words of the replaced names in the CSV, which stays in English.
 local CSV_WORDS = { you = "You", ownPet = "Your pet", pet = "Pet %d", player = "Player %d", unknown = "unknown" }
@@ -163,7 +181,7 @@ end
 
 -- A CSV being written: whole rows while they fit in MAX_TEXT.
 local function csvWriter(kind)
-	local columns = Export.CSV[kind]
+	local columns = Export.Columns(kind)
 	local head = concat(columns, ",")
 	local w = { lines = { head }, size = #head, rows = 0, full = false }
 	function w:Add(record)
@@ -193,7 +211,61 @@ local function utc(epoch) return Compat.DateText("!%Y-%m-%d %H:%M", epoch) or ""
 ---------------------------------------------------------------------------------------------------------------------
 -- This fight, CSV: one row per metric, for the session and for every unit
 ---------------------------------------------------------------------------------------------------------------------
-local function fightCSV(s, metrics, names)
+-- The aggro losses of the fight (SPEC-05 §11.12): one row per metric and loss, the unit that took the enemy in
+-- `unit`, the number of the loss in `loss`, the enemy of that loss. `add` as in fightCSV.
+local function lossRows(s, model, names, add)
+	local yesNo = function(v) return v and "yes" or "no" end
+	for k, loss in ipairs(model and model.list or {}) do
+		local entry = s.units[loss.to] or {}
+		local who = { name = names:Unit(s, loss.to), role = ROLES[entry.role or ""] and entry.role or "",
+			class = entry.class or "" }
+		local of = { loss = k, enemy = names:Mob(s, loss.mob) or "" }
+		local cells = loss.cells
+		local function put(metric, c, value) add(who, metric, c, value, nil, of) end
+		local detected = { status = "ok", category = "detected" }
+		local calculated = { status = "ok", category = "calculated" }
+		local function value(metric, c, fn)
+			local v
+			if c.status == "ok" then v = fn(c.value) end
+			put(metric, c, v)
+		end
+		-- the time of a reading is detected and exact, even where its percentage is at the limit
+		local function reading(name, c)
+			value("loss_" .. name .. "_pct", c, function(v) return decimal(v.pct) end)
+			local v = c.status == "ok" and c.value
+			put("loss_" .. name .. "_t_s", v and detected or c, v and seconds(v.t) or nil)
+		end
+		put("loss_time_s", detected, seconds(loss.t))
+		put("loss_kind", detected, loss.kind)
+		-- no earlier holder: unknown with its reason, never an empty name
+		local holder = cells.holder
+		value("loss_from", holder, function(v) return names:Unit(s, v.u) end)
+		value("loss_from_tank", holder, function(v) return yesNo(v.tank) end)
+		put("loss_pet", detected, loss.pet and "yes" or "")
+		put("loss_window_s", calculated, seconds(loss.window[2] - loss.window[1]))
+		put("loss_window_cut", calculated, loss.cut or "")
+		put("loss_outcome", calculated, loss.outcome)
+		reading("peak", cells.peak)
+		reading("start", cells.start)
+		reading("end", cells.finish)
+		value("loss_margin_start_pts", cells.margin, function(v) return decimal(v.from) end)
+		value("loss_margin_end_pts", cells.margin, function(v) return decimal(v.to) end)
+		value("loss_change_pts", cells.change, function(v) return decimal(v.points) end)
+		value("loss_trend_pts_s", cells.trend, function(v) return decimal(v.slope) end)
+		value("loss_trend_confidence", cells.trend, function(v) return v.confidence end)
+		value("loss_unknown_s", cells.unknown, seconds)
+		value("loss_others_above_warning", cells.others, function(v) return whole(v.total) end)
+		local function count(v) return whole(#v) end
+		value("loss_alerts", cells.alerts, count)
+		value("loss_tips", cells.tips, count)
+		value("loss_deaths", cells.deaths, count)
+		value("loss_held_s", cells.after, function(v) return seconds(v.held) end)
+		put("loss_cause", cells.cause, nil)
+	end
+end
+
+-- `step` (may be nil) is called once per row written.
+local function fightCSV(s, metrics, report, names, step)
 	local w = csvWriter("fight")
 	local total = 0
 	local zone = type(s.zone) == "string" and s.zone or ""
@@ -201,17 +273,19 @@ local function fightCSV(s, metrics, names)
 	local started = utc(s.started)
 
 	-- `c` a cell (nil: no cell), `value` its text when the cell is ok (nil: unknown inside an ok cell)
-	local function add(unit, metric, c, value, extra)
+	local function add(unit, metric, c, value, extra, of)
 		local ok = c.status == "ok"
 		local status, category, reason = c.status, c.category, c.reason
 		if ok and value == nil then status, category = "unknown", "unknown" end
 		if extra and extra.status then status, category, reason = extra.status, "unknown", extra.reason end
 		total = total + 1
-		w:Add({ session = s.id, started_utc = started, zone = zone, enemy = enemy, unit = unit and unit.name or "",
+		w:Add({ session = s.id, started_utc = started, zone = zone, enemy = of and of.enemy or enemy,
+			loss = of and of.loss or nil, unit = unit and unit.name or "",
 			role = unit and unit.role or "", class = unit and unit.class or "", metric = metric,
 			value = status == "ok" and value or "", category = status == "ok" and category or "unknown", status = status,
 			reason = reason or "", at_least = (status == "ok" and c.lower) and "yes" or "",
 			basis = c.basis or "" })
+		if step then step() end
 	end
 
 	local cells = metrics.cells
@@ -284,6 +358,7 @@ local function fightCSV(s, metrics, names)
 		end))
 		add(who, "unknown_pct", quality, part(quality, function(v) return decimal(v.unknown) end))
 	end
+	lossRows(s, report.aggroLost, names, add)
 	return w:Text(), { rows = w.rows, left = total - w.rows }
 end
 
@@ -448,6 +523,11 @@ local function compareRecord(row, names)
 	local situations = risk.status == "ok" and {
 		status = "ok", category = "calculated", lower = risk.cellLower or row.interrupted } or risk
 	record.risk_situations = value("risk_situations", risk.situations, whole, situations)
+	if lossOn() then
+		local column = Export.LOSS_COLUMNS.compare
+		local entry = Compare.Value(row, Compare.LOSS_PEAK)
+		record[column] = value(column, entry.value, decimal, entry)
+	end
 	for name, list in pairs(lists) do record[name] = concat(list, ";") end
 	return record
 end
@@ -687,7 +767,45 @@ local function unitValue(key, c)
 	return text
 end
 
-local function fightText(s, report, metrics, names)
+-- The section *Aggro lost* (SPEC-05 §11.12): one block per loss in the words of the card, the category after every
+-- value, every alert, tip and death of the window, and "The cause is not known." last in each block. At most MAX_CARDS
+-- blocks; the CSV has every loss. `r` is the report with the export's names.
+local function lossText(doc, r, pause)
+	local model = r.aggroLost
+	if not model then return end
+	local L, AggroLoss = ns.L, ns.AggroLoss
+	doc:Add(L.AGGROLOST_HEADING)
+	if model.status == "na" then
+		doc:Add(L.AGGROLOST_PAIR:format(L.REPORT_NA, AggroLoss.ReasonText(model.reason)))
+		return
+	end
+	if model.eventsCut then doc:Add(L.AGGROLOST_EVENTS_CUT:format(ns.Timeline.TimeText(model.eventsCut))) end
+	if #model.list == 0 then doc:Add(L.AGGROLOST_NONE) end
+	for k = 1, math.min(#model.list, AggroLoss.MAX_CARDS) do
+		local loss = model.list[k]
+		doc:Add(AggroLoss.Title(r, loss))
+		doc:Add(AggroLoss.Headline(r, loss))
+		doc:Add(AggroLoss.WindowText(r, loss))
+		local note = AggroLoss.OutcomeNote(r, loss)
+		if note then doc:Add(note) end
+		for _, row in ipairs(AggroLoss.Rows(r, loss, true)) do
+			local indent = ""
+			for text in (AggroLoss.Text(r, loss, row) .. "\n"):gmatch("([^\n]*)\n") do
+				doc:Add(indent .. text)
+				indent = "  "
+			end
+		end
+		local notes = AggroLoss.Notes(r, loss)       -- the cause, then the note on the percentages
+		if notes[2] then doc:Add(notes[2]) end
+		doc:Add(notes[1])
+		if pause and k % Export.LOSS_BLOCKS == 0 then pause() end
+	end
+	local rest = #model.list - AggroLoss.MAX_CARDS
+	if rest > 0 then doc:Add(rest == 1 and L.EXPORT_LOSSES_MORE_ONE or L.EXPORT_LOSSES_MORE:format(rest)) end
+	if pause then pause() end
+end
+
+local function fightText(s, report, metrics, names, pause)
 	local L = ns.L
 	local r, m = renamed(report, s, names), renamed(metrics, s, names)
 	local doc = document()
@@ -696,6 +814,8 @@ local function fightText(s, report, metrics, names)
 		local c = report.rows[key]
 		if c then line(doc, L[Report.METRIC_KEYS[key]], c, Report.CellText(r, c), Report.ReasonText(c.reason)) end
 	end
+
+	lossText(doc, r, pause)
 
 	doc:Add(L.ANALYTICS_PAGE)
 	local nothing = metrics.outcome == "none"
@@ -798,7 +918,7 @@ local function compareText(result, names)
 	for _, note in ipairs(Compare.NoteLines(result)) do doc:Add(note) end
 
 	doc:Add(L.ANALYTICS_ALL_FIGHTS)
-	for _, ms in ipairs(Compare.MEASURES) do aggregateLine(doc, result.aggregates[ms.id]) end
+	for _, ms in ipairs(Compare.Measures()) do aggregateLine(doc, result.aggregates[ms.id]) end
 
 	local header = { L.ANALYTICS_COL_DATE }
 	for i, column in ipairs(TEXT_COLUMNS) do header[i + 1] = L[column[1]] end
@@ -830,6 +950,14 @@ local function compareText(result, names)
 					end
 				end
 				cells[i + 1] = concat(shown, " / ")
+			end
+			if lossOn() then
+				-- the median peak has no column: a fight that stays out of it says why
+				local v = Compare.Value(row, Compare.LOSS_PEAK)
+				local why
+				if v.status == "not-comparable" then why = Compare.NotComparableText(v.nc)
+				elseif v.status ~= "ok" then why = Metrics.ReasonText(v) end
+				if why then note(day .. ": " .. L.REPORTS_TIP_LINE:format(L[Compare.MEASURE_KEYS.lossPeak], why)) end
 			end
 			for _, text in ipairs(Compare.RowNotes(row)) do note(day .. ": " .. text) end
 		end
@@ -953,10 +1081,13 @@ function Export.Build(request, done)
 			Metrics.Build(j.id, function(metrics, reason)
 				if job ~= j then return end
 				if not metrics then fail(j, reason) return end
-				atOnce(j, function()
-					if format == "csv" then return fightCSV(s, metrics, names) end
-					return fightText(s, report, metrics, names)
-				end)
+				local function compose(step, pause)
+					if format == "csv" then return fightCSV(s, metrics, report, names, step) end
+					return fightText(s, report, metrics, names, pause)
+				end
+				-- a fight with many aggro losses is thousands of rows: it is written in slices too
+				if report.aggroLost then sliced(j, compose)
+				else atOnce(j, function() return compose() end) end
 			end)
 		end)
 		return

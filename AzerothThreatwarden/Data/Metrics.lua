@@ -152,7 +152,10 @@ end
 -- every pass, so the work can be cut into slices; the result is the same either way. Nothing of `s` or `d` changes.
 function Metrics.Compute(s, d, step)
 	step = step or noop
-	local report = Report.Compute(s, d, step)
+	-- with the `aggrolost` switch the report's walk also keeps what the losses need (SPEC-05 §11.12)
+	local AggroLoss = ns.AggroLoss
+	local lossHooks = AggroLoss and AggroLoss.On() and AggroLoss.Hooks() or nil
+	local report, lossAcc = Report.Compute(s, d, step, lossHooks)
 	local sunits = s.units
 
 	-- The report's pass over the events, with the hooks of the metrics.
@@ -525,6 +528,35 @@ function Metrics.Compute(s, d, step)
 	risk.basis = basis
 	cells.risk = risk
 
+	-- lossPeak (only with the switch): the median of the highest recorded readings of this fight's aggro losses, for the
+	-- comparison (SPEC-05 §11.12); a loss without a peak stays out of it
+	if lossHooks then
+		local peak = gate("lossPeak", "values")
+		if not peak then
+			local model = AggroLoss.Compute(s, d, report, step, lossAcc)
+			local list, capped = {}, false
+			for _, loss in ipairs(model.list) do
+				local c = loss.cells.peak
+				if c.status == "ok" then
+					list[#list + 1] = c.value.pct
+					if c.lower then capped = true end
+				end
+				step()
+			end
+			if #list == 0 then
+				peak = withBase(missing("lossPeak", "na", "no-peak"), "values")
+			else
+				sort(list)
+				local half = floor((#list + 1) / 2)
+				local median = #list % 2 == 1 and list[half] or floor((list[half] + list[half + 1]) * 5 + 0.5) / 10
+				peak = withBase(cell("lossPeak", capped and "estimated" or "calculated",
+					{ pct = median, peaks = #list, losses = #model.list },
+					{ lower = capped or nil, lowerBy = capped and { cap = true } or nil }), "values")
+			end
+		end
+		cells.lossPeak = peak
+	end
+
 	-- deaths and alerts: the report's rows, as context
 	cells.deaths = copy(rows.deaths)
 	cells.alerts = copy(rows.alerts)
@@ -630,7 +662,7 @@ local STATUS_KEY = { na = "REPORT_NA", insufficient = "REPORT_INSUFFICIENT", unk
 Metrics.REASON_KEYS = {
 	["low-valid"] = "ANALYTICS_WHY_LOW_VALID", ["little-monitored"] = "ANALYTICS_WHY_LITTLE_MONITORED",
 	["no-units"] = "ANALYTICS_WHY_NO_UNITS", ["few-not-holding"] = "ANALYTICS_WHY_FEW_NOT_HOLDING",
-	["short-known"] = "ANALYTICS_WHY_SHORT_KNOWN",
+	["short-known"] = "ANALYTICS_WHY_SHORT_KNOWN", ["no-peak"] = "ANALYTICS_WHY_NO_PEAK",
 }
 Metrics.METRIC_KEYS = {
 	context = "ANALYTICS_METRIC_CONTEXT", valid = "ANALYTICS_METRIC_VALID", crossings = "ANALYTICS_METRIC_CROSSINGS",

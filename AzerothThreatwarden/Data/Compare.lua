@@ -70,6 +70,22 @@ Compare.MEASURES = {
 }
 Compare.MEASURE = {}
 for _, ms in ipairs(Compare.MEASURES) do Compare.MEASURE[ms.id] = ms end
+-- Only with the `aggrolost` switch (SPEC-05 §11.12): the median peak of a fight's aggro losses, a percentage compared
+-- only between fights with values and the same basis (group "peak"). It names nobody and orders nobody (ANA-01).
+Compare.LOSS_PEAK = { id = "lossPeak", cell = "lossPeak", group = "peak", kind = "pct", get = field("pct") }
+Compare.MEASURE.lossPeak = Compare.LOSS_PEAK
+
+local function lossOn() return ns.AggroLoss ~= nil and ns.AggroLoss.On() end
+Compare.LossOn = lossOn
+
+-- The measures in use: MEASURES, and with the switch the loss peak at the end.
+function Compare.Measures()
+	if not lossOn() then return Compare.MEASURES end
+	local out = {}
+	for i, ms in ipairs(Compare.MEASURES) do out[i] = ms end
+	out[#out + 1] = Compare.LOSS_PEAK
+	return out
+end
 
 local job                         -- the comparison being built
 local last                        -- the last comparison built
@@ -179,7 +195,7 @@ local function extract(row)
 	local player = playerOf(m)
 	row.hasPlayer = player ~= nil
 	row.raw = {}
-	for _, ms in ipairs(Compare.MEASURES) do
+	for _, ms in ipairs(Compare.Measures()) do
 		local c
 		if ms.unit then c = player and player.cells[ms.cell] else c = m.cells[ms.cell] end
 		local entry
@@ -195,6 +211,7 @@ local function extract(row)
 				local lower = c.lower == true or (row.interrupted and (ms.kind == "count" or ms.kind == "time")) or false
 				entry = { status = "ok", value = value, lower = lower, lowerBy = c.lowerBy, valid = c.valid,
 					coverage = c.coverage, category = lower and "estimated" or c.category }
+				if ms.group == "peak" then entry.peaks, entry.losses = c.value.peaks, c.value.losses end
 				if ms.kind == "rate" then
 					entry.situations, entry.known, entry.cellLower = c.value.situations, c.value.known, c.lower == true
 				end
@@ -210,6 +227,7 @@ function Compare.Value(row, ms)
 	if row.status ~= "ok" then return { status = row.status } end
 	if ms.unit and row.nc.player then return { status = "not-comparable", nc = row.nc.player } end
 	if ms.group == "state" and row.nc.state then return { status = "not-comparable", nc = row.nc.state } end
+	if ms.group == "peak" and row.nc.peak then return { status = "not-comparable", nc = row.nc.peak } end
 	return row.raw[ms.id]
 end
 
@@ -286,6 +304,15 @@ function Compare.Assemble(set, rows, gone)
 		end
 	end
 	result.basis = refBasis
+	-- the loss peaks have their own reference: the basis of the most recent fight that has one, so that a newer fight
+	-- without percentages does not set the older ones aside
+	local peakBasis
+	if lossOn() then
+		for _, row in ipairs(rows) do
+			local v = row.status == "ok" and row.raw.lossPeak
+			if v and v.status == "ok" then peakBasis = row.basis break end
+		end
+	end
 	for _, row in ipairs(rows) do
 		row.nc = {}
 		if row.status == "ok" then
@@ -294,6 +321,10 @@ function Compare.Assemble(set, rows, gone)
 			if row.basis and row.basis ~= refBasis then
 				row.nc.state = { reason = "basis", basis = row.basis, ref = refBasis }
 			end
+			local peak = row.raw.lossPeak
+			if peak and peak.status == "ok" and row.basis ~= peakBasis then
+				row.nc.peak = { reason = "basis", basis = row.basis, ref = peakBasis }
+			end
 			if row.role ~= set.ref.role then
 				row.nc.player = { reason = "role", role = row.role, ref = set.ref.role }
 			end
@@ -301,7 +332,7 @@ function Compare.Assemble(set, rows, gone)
 			result.damaged = result.damaged + 1
 		end
 	end
-	for _, ms in ipairs(Compare.MEASURES) do result.aggregates[ms.id] = aggregate(rows, ms) end
+	for _, ms in ipairs(Compare.Measures()) do result.aggregates[ms.id] = aggregate(rows, ms) end
 	return result
 end
 
@@ -499,6 +530,7 @@ Compare.MEASURE_KEYS = {
 	deaths = "ANALYTICS_M_DEATHS", myWarningCross = "ANALYTICS_M_MY_WARNING_CROSS",
 	myDangerCross = "ANALYTICS_M_MY_DANGER_CROSS", myWarningTime = "ANALYTICS_M_MY_WARNING_TIME",
 	myDangerTime = "ANALYTICS_M_MY_DANGER_TIME", myMaxPct = "ANALYTICS_M_MY_MAX", myAggro = "ANALYTICS_M_MY_AGGRO",
+	lossPeak = "ANALYTICS_M_LOSS_PEAK",
 }
 Compare.FILTER_KEYS = { group = "ANALYTICS_FILTER_GROUP", diff = "ANALYTICS_FILTER_DIFF", role = "ANALYTICS_FILTER_ROLE" }
 Compare.AGGREGATE_KEYS = { total = "ANALYTICS_AGG_TOTAL", median = "ANALYTICS_AGG_MEDIAN", min = "ANALYTICS_AGG_MIN",

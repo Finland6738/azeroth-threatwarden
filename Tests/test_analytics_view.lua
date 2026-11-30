@@ -726,3 +726,30 @@ describe("with the `analytics` switch off", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("the median peak of the aggro losses (SPEC-05 §11.12, M10.4)", function()
+	local function choosePeak()
+		session{ taken = { 260 } }
+		session{ taken = { 260 } }
+		local _, page = analytics()
+		return tableRows(choose(page, "npc:448"))
+	end
+
+	it("is said in the tooltips of the Changed hands column, with no column of its own", function()
+		boot(function(M) M.features = features{ aggrolost = true } end)
+		local rows = choosePeak()
+		local fight = tooltip(cellOf(rows[2], "holders"))
+		contains(fight, L().ANALYTICS_M_LOSS_PEAK .. ": 30.3 % (" .. L().CAT_CALCULATED .. ")")
+		contains(fight, L().ANALYTICS_LOSS_PEAKS:format(1, 1))
+		contains(tooltip(cellOf(rows[1], "holders")), L().ANALYTICS_M_LOSS_PEAK .. ": Median 30.3 %")
+		eq(#A().COLUMNS, 10)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("is nowhere with the switch off", function()
+		local rows = choosePeak()
+		for _, row in ipairs({ rows[1], rows[2] }) do
+			falsy(tooltip(cellOf(row, "holders")):find(L().ANALYTICS_M_LOSS_PEAK, 1, true))
+		end
+	end)
+end)
