@@ -52,3 +52,13 @@ M2–M7 used account schemas 2–6. Four questions had to be settled before the 
 - See [SPEC-07 §4](../specs/SPEC-07-multi-target-heatmap-profiles.md#4-profili-e-preset-m82) and
   [SPEC-02 §3.11](../specs/SPEC-02-data-model-storage.md#311-schema-7-dellaccount-e-schema-3-del-personaggio-m8)
   (Italian).
+
+## Update (2026-11-29, M9.2)
+
+Two keys join `Config.PROFILE_KEYS` with account schema 9: `view.focus` and `view.strip` (the pull bar and the Coach
+strip of zero-clutter, `auto` or `always`), in a new group `view`; the minimal view, `monitor.show` and
+`monitor.hideDelay` stay outside, as the person's own. The three presets hold `auto` for both: the differences between
+roles live in the rules of `Data/Clutter.lua`, which read the assigned role themselves, so switching profile changes
+nothing on screen and zero-clutter works with a profile chosen by hand or with the `profiles` switch off. Adding the
+keys needed no copy step: the defaults add them to every saved profile with its preset's value
+([SPEC-03 §7.6](../specs/SPEC-03-threat-monitor-ui.md#76-impostazioni-profili-e-preset), Italian).

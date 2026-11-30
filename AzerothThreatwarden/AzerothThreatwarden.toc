@@ -38,6 +38,7 @@ Data\ThreatCalc.lua
 Data\ThreatModel.lua
 Data\ThreatState.lua
 Data\Profiles.lua
+Data\Clutter.lua
 Data\MobRisk.lua
 Data\MobTracker.lua
 Data\Alerts.lua

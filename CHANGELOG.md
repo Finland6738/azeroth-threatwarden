@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
   reason, alerts), parts only come back during a fight, and an eye button in the title bar brings everything back with
   one click and says why it was hidden. Account schema 9 only adds keys (SPEC-02 §3.13); proposed defaults in SPEC-09
   Q43; decisions SPEC-00 D32–D34.
+- M9.2: the rules and the settings of zero-clutter. The `zeroclutter` switch (off). Account schema 9: *In combat only*
+  as a fourth value of when the window shows itself, the delay before it closes after a fight (0–60 s, 10 by default),
+  the minimal combat view and the *Smart* or *Always* choice for the pull bar and the Coach strip, the last two in the
+  role profiles; the upgrade adds only these keys and changes no saved value. `Data/Clutter.lua`, without frames,
+  decides from combat, the group, the assigned role and the reach which parts are shown, out or waiting and why, emits
+  `CLUTTER_CHANGED`, lets a part only come back during a fight, and brings the pull bar back for a danger to the player;
+  a *Clutter* section in `/atw debug`. With the switch off nothing is registered, every part is shown, the Monitor card
+  does not offer the new value and the window behaves as in `1.0.0`. The view comes in M9.3, the card in M9.4.
 
 ## [1.0.0-rc.1] - 2026-11-29
 

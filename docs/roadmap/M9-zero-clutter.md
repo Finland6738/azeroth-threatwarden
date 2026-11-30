@@ -9,7 +9,8 @@ Coach strip. The owner's idea **E** of 2026-11-27, planned on 2026-11-29
 nothing the role or group does not need takes room, and every hidden part comes back with one click; released as
 `v1.1.0` after `v1.0.0`.
 
-*State (2026-11-29): specified (M9.1, SPEC-03 §7). Nothing is built yet.*
+*State (2026-11-29): specified (M9.1, SPEC-03 §7); the rules, the settings and account schema 9 are built behind the
+switch (M9.2). The view and the card are not built yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). M9 is built now, step by step, behind its own switch `zeroclutter` in `Core/Features.lua`, **off** on `main`:
@@ -68,9 +69,15 @@ nothing the role or group does not need takes room, and every hidden part comes 
   `COMBAT_ENDED`, `GROUP_CHANGED`, `PROFILE_CHANGED`, `MOBS_UPDATED` (the reach) and the role, which parts are visible,
   collapsed or hidden and why, emitted as `CLUTTER_CHANGED` on the Bus; the *Clutter* section of `/atw debug`.
 - Done when:
-  - [ ] Upgrading from schema 8 changes nothing on screen and keeps every saved choice; every role, group, reach and
+  - [x] Upgrading from schema 8 changes nothing on screen and keeps every saved choice; every role, group, reach and
     combat answer of SPEC-03 §7 gives the parts it lists; `NONE` or a secret role changes nothing; with the switch off
     nothing is registered and `Clutter` answers "everything visible".
+  - *Done (2026-11-29)*: `zeroclutter` (off); account schema 9 whole in `Core/Config.lua` (`combat`, `hideDelay`,
+    `view.*`, 18 profile keys, an empty step 9); `Data/Clutter.lua` with `State`, `Minimal`, `Hidden`, `Reveal`,
+    `Return`, `Explain` and the *Clutter* debug section; a sixth return cause `rule` and the reach known at
+    `COMBAT_STARTED` (SPEC-03 §7.8, Q44); the Monitor card leaves `combat` to M9.4 and `Window.ShowMode` counts it as
+    `auto` until M9.3. Tests: `test_clutter.lua` and additions to `test_config`, `test_profiles`, `test_features`,
+    `test_diagnostics`, `test_api_boundary`.
 - Tests: `test_clutter.lua`; additions to `test_config.lua` (the new schema and its migration), `test_features.lua`,
   `test_diagnostics.lua`, `test_profiles.lua`, `test_api_boundary.lua`.
 - Real client: the role answer in a finder group, a hand-made group and a raid (P9); `GROUP_ROSTER_UPDATE` when

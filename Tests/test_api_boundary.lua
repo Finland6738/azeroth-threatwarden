@@ -263,3 +263,17 @@ describe("the heatmap (M8.3, ADR 0021)", function()
 		end
 	end)
 end)
+
+describe("zero-clutter (M9.2)", function()
+	it("Data/Clutter.lua is loaded, names no game API and makes no frame; group and role only through Compat", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		truthy(files[ADDON .. "Data/Clutter.lua"])
+		local source = Mock.ReadSource(ADDON .. "Data/Clutter.lua")
+		deepEq(violations("Data/Clutter.lua", source, gameNames(), false), {})
+		local code = codeOnly(source)
+		for _, name in ipairs({ "UnitGroupRolesAssigned", "IsInRaid", "IsInGroup", "CreateFrame", "RegisterEvent" }) do
+			falsy(code:find(name, 1, true), name)
+		end
+	end)
+end)

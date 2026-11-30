@@ -452,7 +452,7 @@ describe("/atw profile (SPEC-07 §4.6)", function()
 	end)
 
 	it("changes nothing on read-only data", function()
-		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9 } } end)
+		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 10 } } end)
 		contains(run("/atw profile tank"), TEXT.enUS.readOnly)
 		contains(run("/atw profile auto"), TEXT.enUS.readOnly)
 		contains(run("/atw profile"), "No profile chosen yet.")

@@ -18,6 +18,9 @@
 --                    rows, the overlay on the game's raid frames (UI/RaidOverlay.lua), the Heatmap card   M8.R
 --   accessibility    the colour-blind palettes and the secondary marks (UI/Theme.lua), Colours and Marks in the
 --                    Appearance card; off, `standard` and `both` apply                                   M8.R
+--   zeroclutter      zero-clutter (SPEC-03 §7): the rules of Data/Clutter.lua, the *In combat only* show rule, the
+--                    minimal combat view, the `eye` button, the Combat view card, /atw view; off, the window opens,
+--                    closes and lays out as in v1.0.0 (ZC-07)   M9.R, after v1.0.0
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -36,6 +39,7 @@ local Features = {
 	profiles = true,
 	heatmap = true,
 	accessibility = true,
+	zeroclutter = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

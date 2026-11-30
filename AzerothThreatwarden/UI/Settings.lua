@@ -509,7 +509,10 @@ local function buildMonitor(view, f, page)
 
 	View.CardText(card, "BodyMedium", "text-1", L["SET_SHOW"], 12)
 	local modes = {}
-	for i, id in ipairs(ns.Config.SHOW_MODES) do modes[i] = { id = id, text = L["SHOW_" .. id:upper()] } end
+	-- "combat" (*In combat only*, SPEC-03 §7.2) belongs to the Combat view card of zero-clutter (M9.4), not here
+	for _, id in ipairs(ns.Config.SHOW_MODES) do
+		if id ~= "combat" then modes[#modes + 1] = { id = id, text = L["SHOW_" .. id:upper()] } end
+	end
 	f.show = Widgets.Segmented(card, modes, function(id) write(view, card, MONITOR .. "show", id) end)
 	card:Add(f.show, 8)
 	View.CardText(card, "Small", "text-3", L["SET_SHOW_NOTE"]:format(ns.Window.AUTO_CLOSE), 8)
@@ -535,7 +538,8 @@ end
 
 local function refreshMonitor(f)
 	for _, key in ipairs({ "warning", "danger", "rate", "maxUnits" }) do f[key]:Update(get(MONITOR .. key)) end
-	f.show:Select(get(MONITOR .. "show"))
+	local show = get(MONITOR .. "show")
+	f.show:Select(show == "combat" and "auto" or show)   -- as Window.ShowMode until the Combat view card (M9.4)
 	f.sort:Select(get(MONITOR .. "sort"), true)
 	f.pinSelf.control:SetOn(get(MONITOR .. "pinSelf") == true, true)
 	f.follow.control:SetOn(get(MONITOR .. "followTargetOfTarget") == true, true)

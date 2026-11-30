@@ -41,3 +41,12 @@ Points 2–4 are unchanged; the keys, defaults and rules of schema 1 are in
 Points 2 and 4 are kept for the recordings of M4: they stay in `AzerothThreatwardenDB.sessions` (account schema 4),
 stored as compact columns, each session checked on its own and set aside under `corrupt` when damaged; the limits are
 settings with the proposed defaults of SPEC-09 Q8 ([ADR 0016](0016-recordings-are-the-monitors-readings-in-compact-columns.md)).
+
+## Update (2026-11-29, M9.2)
+
+Point 3 also covers a **new value** of an enumeration, not only a new key: account schema 9 adds `combat` (*In combat
+only*) to `settings.monitor.show`. A version that knows schema 8 would find the value outside its enumeration and write
+its default over it; with a new schema number it works read-only instead and never touches the player's choice. The
+migration itself changes no value (the defaults add the new keys, in the settings and in every saved profile), so an
+upgrade changes nothing on screen ([SPEC-02 §3.13](../specs/SPEC-02-data-model-storage.md#313-schema-9-dellaccount-lo-zero-clutter-m9),
+Italian; the lesson of SPEC-09 Q32).

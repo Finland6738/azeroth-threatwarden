@@ -422,7 +422,7 @@ describe("the saved look", function()
 	end)
 
 	it("data of a newer schema is not rewritten: the theme is not saved", function()
-		T.boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { theme = "warden" } } } end)
+		T.boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 10, settings = { theme = "warden" } } } end)
 		eq(Th().Current(), "warden", "the read-only data is read")
 		local ok, why = Th().Set("aurora")
 		falsy(ok); eq(why, "read-only")

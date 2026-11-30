@@ -455,6 +455,13 @@ Nessun altro step ha preso lo schema 9: lo schema dell'account passa da **8 a 9*
 - Non si salvano: il gruppo, il ruolo e la portata letti, che cosa è fuori in questo scontro, il *mostra tutto*, chi ha
   aperto la finestra. Nessun nome né GUID.
 - Le sessioni registrate (§4) non cambiano.
+- *Realizzato in M9.2* (2026-11-29): `Config.SCHEMAS.account = 9`, `Config.SHOW_MODES` con `combat`,
+  `Config.MONITOR.hideDelay` e `MONITOR_DEFAULTS.hideDelay = 10`, `Config.VIEW_DEFAULTS` e `Config.VIEW_PARTS`, le
+  regole (`view` è un contenitore: una `view` che non è una tabella va in `corrupt` e torna ai predefiniti), `view.focus`
+  e `view.strip` in `PROFILE_KEYS` (18 chiavi) con il gruppo `view` e `auto` nei tre preset, `Config.migrations.account[9]`
+  vuota. Con l'interruttore `zeroclutter` spento il valore `combat` vale `auto` (`Window.ShowMode`) e la card *Monitor*
+  non lo offre (lo offrirà la card *Combat view*, M9.4). Il test parte dai dati degli schemi 8 (con profili salvati) e 7,
+  con `show` su `auto`, `always` e `manual` ([ADR 0005, aggiornamento del 2026-11-29](../adr/0005-embedded-ace3-savedvariables-and-schema-versions.md#update-2026-11-29-m92)).
 
 ## 4. Sessioni registrate (schema 4, M4)
 

@@ -108,7 +108,7 @@ describe("an upgrade from schema 6 (DAT-20)", function()
 				end)
 			end)
 		end)
-		eq(AzerothThreatwardenDB.schema, 8)
+		eq(AzerothThreatwardenDB.schema, 9)
 		eq(AzerothThreatwardenCharDB.schema, 3)
 		local mine = playerSettings()
 		for _, key in ipairs(C().PROFILE_KEYS) do
@@ -128,7 +128,7 @@ describe("an upgrade from schema 6 (DAT-20)", function()
 			M.features = { profiles = false }
 			M.saved = { AzerothThreatwardenDB = { schema = 6, settings = playerSettings() } }
 		end)
-		eq(AzerothThreatwardenDB.schema, 8)
+		eq(AzerothThreatwardenDB.schema, 9)
 		for _, id in ipairs({ "tank", "healer", "damager" }) do deepEq(profile(id), live(), id) end
 		deepEq(char(), { auto = true })
 		eq(S("monitor.warning"), 70)
@@ -220,7 +220,7 @@ describe("an upgrade from schema 6 (DAT-20)", function()
 		deepEq(AzerothThreatwardenDB.profiles, before)
 		Mock.Relog(3600)
 		deepEq(AzerothThreatwardenDB.profiles, before)
-		eq(C().found.account, 8)
+		eq(C().found.account, 9)
 	end)
 end)
 
@@ -501,7 +501,7 @@ end)
 
 describe("read-only data (PR-07)", function()
 	it("changes no profile and writes nothing", function()
-		local ACCOUNT = { schema = 9, settings = { theme = "aurora" } }
+		local ACCOUNT = { schema = 10, settings = { theme = "aurora" } }
 		boot(function(M)
 			M.features = ON
 			M.player.role = "TANK"
@@ -562,5 +562,77 @@ describe("the switch off (ADR 0014)", function()
 		boot(function(M) M.features = ON end)
 		eq(Mock.Listeners("PLAYER_ROLES_ASSIGNED"), 1)
 		truthy(P().Enabled())
+	end)
+end)
+
+describe("the keys of zero-clutter in the profiles (schema 9, SPEC-03 §7.6, M9.2)", function()
+	before_boot(function(M) M.features = ON end)
+
+	it("view.focus and view.strip are profile keys with `auto` in the three presets; the rest of view is not", function()
+		truthy(C().PROFILE_PATHS["account.settings.view.focus"])
+		truthy(C().PROFILE_PATHS["account.settings.view.strip"])
+		isNil(C().PROFILE_PATHS["account.settings.view.minimal"])
+		isNil(C().PROFILE_PATHS["account.settings.monitor.show"])
+		isNil(C().PROFILE_PATHS["account.settings.monitor.hideDelay"])
+		for _, id in ipairs(C().PROFILE_IDS) do
+			deepEq(C().PRESETS[id].view, { focus = "auto", strip = "auto" }, id)
+			deepEq(profile(id).view, { focus = "auto", strip = "auto" }, id)
+		end
+	end)
+
+	it("a change in a card lands in the active profile only, and a switch brings each profile's own back", function()
+		role("HEALER")
+		truthy(C():Set("account.settings.view.focus", "always"))
+		eq(profile("healer").view.focus, "always")
+		eq(profile("tank").view.focus, "auto")
+		role("TANK")
+		eq(S("view.focus"), "auto", "the tank's profile stays Smart")
+		role("HEALER")
+		eq(S("view.focus"), "always", "the healer keeps the pull bar in a raid")
+		truthy(C():Set("account.settings.view.minimal", false))
+		role("TANK")
+		eq(S("view.minimal"), false, "the minimal view is the person's, not the profile's")
+	end)
+
+	it("an upgrade from schema 8 adds the keys to every saved profile with its preset, and changes nothing on screen", function()
+		local saved = { schema = 8, settings = playerSettings(), profiles = {} }
+		for _, id in ipairs({ "tank", "healer", "damager" }) do
+			saved.profiles[id] = C().Copy(C().PRESETS[id])
+			saved.profiles[id].view = nil
+			saved.profiles[id].monitor.warning = 70
+			saved.profiles[id].monitor.danger = 85
+		end
+		local seen
+		boot(function(M)
+			M.features = ON
+			M.player.role = "HEALER"
+			M.saved = { AzerothThreatwardenDB = saved, AzerothThreatwardenCharDB = { schema = 3,
+				profile = { active = "healer", auto = true, role = "HEALER" } } }
+			M.OnFilesLoaded(function()
+				seen = {}
+				M.ns.Bus.On("CONFIG_CHANGED", function(path)
+					if path:find("^account%.settings%.") then seen[#seen + 1] = path end
+				end)
+			end)
+		end)
+		eq(AzerothThreatwardenDB.schema, 9)
+		for _, id in ipairs({ "tank", "healer", "damager" }) do
+			deepEq(profile(id).view, { focus = "auto", strip = "auto" }, id)
+			eq(profile(id).monitor.warning, 70, id)
+		end
+		deepEq(seen, {}, "no setting changed")
+		eq(#C().issues, 0)
+	end)
+
+	it("a wrong value in a profile goes back to its preset", function()
+		local saved = { schema = 9, profiles = { healer = C().Copy(C().PRESETS.healer) } }
+		saved.profiles.healer.view.focus = "never"
+		boot(function(M)
+			M.features = ON
+			M.player.role = "HEALER"
+			M.saved = { AzerothThreatwardenDB = saved }
+		end)
+		eq(profile("healer").view.focus, "auto")
+		eq(S("view.focus"), "auto")
 	end)
 end)

@@ -779,10 +779,14 @@ function Window:ShowMonitor()
 	return f
 end
 
--- When the window shows itself: "auto", "always" or "manual" (always "manual" while the monitor is off).
+-- When the window shows itself: "auto", "always" or "manual" (always "manual" while the monitor is off). The value
+-- "combat" of schema 9 (*In combat only*, SPEC-03 §7.2) counts as "auto" until M9.3 builds it, and always while the
+-- `zeroclutter` switch is off (ZC-07).
 function Window.ShowMode()
 	if not featureOn("monitor") or (ns.addon and ns.addon.isForever == false) then return "manual" end
-	return get(SHOW_PATH) or "manual"
+	local mode = get(SHOW_PATH) or "manual"
+	if mode == "combat" then return "auto" end
+	return mode
 end
 
 local function openByItself()

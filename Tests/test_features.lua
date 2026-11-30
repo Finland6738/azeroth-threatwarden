@@ -8,9 +8,10 @@ local function A() return AzerothThreatwarden end
 
 -- SPEC-01 §3.4: the switches, and those on in this version (M2.R: the threat monitor; M3.R: alerts
 -- and Coach; M4.R: recording and report; M5.R: timeline and replay;
--- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility).
+-- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility). `zeroclutter` (M9.2) stays
+-- off until v1.1.0, after v1.0.0: M9.R adds it to SHIPPED_ON.
 local SWITCHES = { "accessibility", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget", "profiles",
-	"recording", "replay", "reports", "timeline" }
+	"recording", "replay", "reports", "timeline", "zeroclutter" }
 local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true }
@@ -64,7 +65,7 @@ describe("a part that is switched off", function()
 	before_boot(function(M)
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
 			timeline = false, replay = false, analytics = false, export = false, multitarget = false, profiles = false,
-			heatmap = false, accessibility = false }
+			heatmap = false, accessibility = false, zeroclutter = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()
@@ -97,6 +98,27 @@ describe("the shipped code", function()
 		for _, event in ipairs({ "ENCOUNTER_START", "ENCOUNTER_END", "PLAYER_LOGOUT" }) do
 			truthy(Mock.Listeners(event) > 0, "recording is on: " .. event)
 		end
+	end)
+end)
+
+describe("zero-clutter in the shipped code (M9.2, ZC-07)", function()
+	it("is off: Data/Clutter.lua registers nothing and every part is shown", function()
+		eq(A().Features.On("zeroclutter"), false)
+		local Z = Mock.ns.Clutter
+		falsy(Z.Enabled())
+		for _, part in ipairs(Z.PARTS) do eq(Z.State(part), "shown", part) end
+		falsy(Z.Minimal())
+		local pull = Fight.new{ mobs = { { key = "boss", tokens = { "target" } } } }
+		pull:at(0):start()
+		pull:at(3):stop()
+		pull:finish()
+		for _, part in ipairs(Z.PARTS) do eq(Z.State(part), "shown", part) end
+		eq(Z.counts.changes, 0)
+		for _, section in ipairs(A().debugSections) do falsy(section.title == "Clutter") end
+		eq(Mock.ns.Config:Get("account.settings.view.minimal"), true, "schema 9 is written with its defaults anyway")
+		eq(Mock.ns.Window.ShowMode(), "auto")
+		truthy(Mock.ns.Config:Set("account.settings.monitor.show", "combat"))
+		eq(Mock.ns.Window.ShowMode(), "auto", "In combat only counts as In group or combat")
 	end)
 end)
 

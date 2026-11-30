@@ -1,4 +1,4 @@
--- Config: the two SavedVariables, their schemas (account 8, character 3), typed rules, defaults, migrations, read-only on a newer schema and damaged
+-- Config: the two SavedVariables, their schemas (account 9, character 3), typed rules, defaults, migrations, read-only on a newer schema and damaged
 -- tables set aside under `corrupt` (SPEC-02 §3, ADR 0005). Lua 5.1, no game API but Compat.ServerTime.
 -- Adapted from Azeroth Accord (Core/Config.lua), same owner, GPL-3.0 (ADR 0012). Kept from there: the copy, the rules
 -- by path checked parents first, the merge of the defaults, the migrations on a copy, read-only on a newer schema, Get
@@ -9,12 +9,13 @@
 --
 --   AzerothThreatwardenDB      (account)   = { schema, settings = { language, theme, effects, animations, font,
 --                                               minimap = { hide, minimapPos }, monitor = { warning, danger, rate,
---                                               maxUnits, show, sort, pinSelf, followTargetOfTarget },
+--                                               maxUnits, show, hideDelay, sort, pinSelf, followTargetOfTarget },
 --                                               alerts = { enabled, window, visual, sound, cooldown, others, pet,
 --                                               onlyTarget }, coach = { enabled },
 --                                               mobs = { enabled, max, nameplates },
 --                                               recording = { enabled, when, rate, maxSessions, maxKB, notice },
---                                               heatmap = { rows, raidFrames }, palette, marks },
+--                                               heatmap = { rows, raidFrames }, palette, marks,
+--                                               view = { minimal, focus, strip } },
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
 --   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
@@ -39,8 +40,8 @@ local type, pairs, ipairs, pcall, tostring, next, select = type, pairs, ipairs, 
 local floor, huge, abs = math.floor, math.huge, math.abs
 local concat, sort = table.concat, table.sort
 
--- The schema of each variable that this version of the addon knows (SPEC-02 §3.2, §3.3, §3.5-§3.12).
-Config.SCHEMAS = { account = 8, char = 3 }
+-- The schema of each variable that this version of the addon knows (SPEC-02 §3.2, §3.3, §3.5-§3.13).
+Config.SCHEMAS = { account = 9, char = 3 }
 
 -- Development build. A checkout of the repository is one; the BigWigs packager comments out the block between the
 -- debug markers below in every packaged build, so a release has DEV = false (tools/check_package.py checks it).
@@ -59,7 +60,9 @@ Config.FONT_SOURCES = { "addon", "game" }
 Config.TABS = { "monitor", "settings", "reports" }   -- "reports" from M4 (shown only with its switch, UI/Window.lua)
 Config.PAGES = { "settings", "about" }
 -- The monitor (schema 2, SPEC-02 §3.5): when the window shows itself (SPEC-03 §5.1) and the list orders (§3).
-Config.SHOW_MODES = { "auto", "always", "manual" }
+-- "combat" (*In combat only*, schema 9, SPEC-03 §7.2) is used only with the `zeroclutter` switch on; off, it counts as
+-- "auto" (ZC-07) and the Monitor card does not offer it.
+Config.SHOW_MODES = { "auto", "always", "manual", "combat" }
 Config.SORTS = { "relative", "absolute", "risk", "change" }
 
 -- The ranges of the monitor's settings. `gap`: danger is at least that many points above warning (more than the
@@ -69,15 +72,17 @@ Config.MONITOR = {
 	danger = { min = 60, max = 100 },
 	rate = { min = 2, max = 10 },
 	maxUnits = { min = 5, max = 40 },
+	hideDelay = { min = 0, max = 60 },        -- seconds after a fight before the window closes itself (schema 9)
 	gap = 5,
 }
 -- The one place of the monitor's defaults (SPEC-09): the thresholds (Q7, decided by the owner on 2026-11-26: from 82 %
 -- ease off, from 91 % stop for a moment), when the window shows itself (Q13), the sampling rate and the units read per
--- scan (Q14, provisional until the probe P10 measures them in the game; their offline cost is in SPEC-01 §5.1).
+-- scan (Q14, provisional until the probe P10 measures them in the game; their offline cost is in SPEC-01 §5.1), and the
+-- wait before the window closes itself after a fight (schema 9, SPEC-03 §7.2, Q43: the 10 s of Window.AUTO_CLOSE).
 Config.MONITOR_DEFAULTS = {
 	warning = 82, danger = 91,
 	rate = 5, maxUnits = 40,
-	show = "auto",
+	show = "auto", hideDelay = 10,
 	sort = "relative", pinSelf = false,
 	followTargetOfTarget = true,
 }
@@ -130,12 +135,22 @@ Config.HEATMAP_DEFAULTS = {
 -- The state palettes and the secondary marks (schema 7, SPEC-07 §5.2-§5.4, Q30): per account, not in the profiles.
 Config.PALETTES = { "standard", "redgreen", "blueyellow" }
 Config.MARKS = { "both", "text", "icons" }
+-- Zero-clutter (schema 9, SPEC-03 §7.3-§7.6, SPEC-02 §3.13): the minimal combat view and the two parts that follow the
+-- role and the group, `auto` (*Smart*: Data/Clutter.lua's rules) or `always` (as in v1.0.0). The one place of the
+-- defaults, the proposed answer of Q43; `focus` and `strip` are in the profiles, `minimal` is not.
+Config.VIEW_PARTS = { "auto", "always" }
+Config.VIEW_DEFAULTS = {
+	minimal = true,
+	focus = "auto",
+	strip = "auto",
+}
 
 -- The role profiles (schema 7 of the account, 3 of the character; SPEC-07 §4, SPEC-02 §3.11, ADR 0020, Q28). Three
 -- profiles named after the game's roles; a profile holds a value for each key of PROFILE_KEYS (paths below
 -- `account.settings.`, in the same shape as the settings). PRESETS is the one place of what each holds when new: the
 -- defaults of today, the owner's thresholds for all (D12), *pin me on top* for healers and damage dealers, alerts about
--- other mobs for tanks (`onlyTarget` off, the alternative of Q26).
+-- other mobs for tanks (`onlyTarget` off, the alternative of Q26); the two parts of zero-clutter on *Smart* for all
+-- (schema 9, SPEC-03 §7.6: the role differences are in the rules of Data/Clutter.lua, not in the presets).
 Config.PROFILE_IDS = { "tank", "healer", "damager" }
 Config.ROLES = { "TANK", "HEALER", "DAMAGER" }
 Config.ROLE_PROFILE = { TANK = "tank", HEALER = "healer", DAMAGER = "damager" }
@@ -146,8 +161,9 @@ Config.PROFILE_KEYS = {
 	"coach.enabled",
 	"mobs.enabled",
 	"heatmap.rows", "heatmap.raidFrames",
+	"view.focus", "view.strip",
 }
-Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap" }   -- the tables of a profile
+Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap", "view" }   -- the tables of a profile
 -- "monitor.warning" -> { "monitor", "warning" }, split once (the keys are a fixed list).
 Config.PROFILE_KEY_PARTS = {}
 for _, key in ipairs(Config.PROFILE_KEYS) do
@@ -166,6 +182,7 @@ local function preset(pinSelf, onlyTarget)
 		coach = { enabled = Config.COACH_DEFAULTS.enabled },
 		mobs = { enabled = Config.MOBS_DEFAULTS.enabled },
 		heatmap = { rows = Config.HEATMAP_DEFAULTS.rows, raidFrames = Config.HEATMAP_DEFAULTS.raidFrames },
+		view = { focus = Config.VIEW_DEFAULTS.focus, strip = Config.VIEW_DEFAULTS.strip },
 	}
 end
 Config.PRESETS = {
@@ -226,6 +243,7 @@ Config.defaults = {
 			heatmap = {},             -- filled from HEATMAP_DEFAULTS below (schema 7, M8)
 			palette = "standard",     -- schema 7 (M8.4 uses it)
 			marks = "both",           -- schema 7 (M8.4 uses it)
+			view = {},                -- filled from VIEW_DEFAULTS below (schema 9, M9)
 		},
 		profiles = {},                -- the three PRESETS below (schema 7, M8.2)
 		sessions = {},                -- the recorded sessions, the oldest first (SPEC-02 §4; their content is Storage's)
@@ -256,6 +274,7 @@ for key, value in pairs(Config.COACH_DEFAULTS) do Config.defaults.account.settin
 for key, value in pairs(Config.RECORDING_DEFAULTS) do Config.defaults.account.settings.recording[key] = value end
 for key, value in pairs(Config.MOBS_DEFAULTS) do Config.defaults.account.settings.mobs[key] = value end
 for key, value in pairs(Config.HEATMAP_DEFAULTS) do Config.defaults.account.settings.heatmap[key] = value end
+for key, value in pairs(Config.VIEW_DEFAULTS) do Config.defaults.account.settings.view[key] = value end
 for key, value in pairs(Config.WINDOW_DEFAULTS) do Config.defaults.char.ui[key] = value end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -383,6 +402,8 @@ Config.rules = {
 	["account.settings.monitor.maxUnits"] = { type = "number", integer = true, min = Config.MONITOR.maxUnits.min,
 		max = Config.MONITOR.maxUnits.max },
 	["account.settings.monitor.show"] = { type = "string", enum = Config.SHOW_MODES },
+	["account.settings.monitor.hideDelay"] = { type = "number", integer = true, min = Config.MONITOR.hideDelay.min,
+		max = Config.MONITOR.hideDelay.max },
 	["account.settings.monitor.sort"] = { type = "string", enum = Config.SORTS },
 	["account.settings.monitor.pinSelf"] = { type = "boolean" },
 	["account.settings.monitor.followTargetOfTarget"] = { type = "boolean" },
@@ -418,6 +439,10 @@ Config.rules = {
 	["account.settings.heatmap.raidFrames"] = { type = "boolean" },
 	["account.settings.palette"] = { type = "string", enum = Config.PALETTES },
 	["account.settings.marks"] = { type = "string", enum = Config.MARKS },
+	["account.settings.view"] = { type = "table", container = true },
+	["account.settings.view.minimal"] = { type = "boolean" },
+	["account.settings.view.focus"] = { type = "string", enum = Config.VIEW_PARTS },
+	["account.settings.view.strip"] = { type = "string", enum = Config.VIEW_PARTS },
 	-- Config checks only that `sessions` is a table (anything else: its type in `corrupt`, a new table); every session
 	-- is checked by Data/Storage.lua (M4.3, SPEC-02 §3.7).
 	["account.sessions"] = { type = "table", container = true },
@@ -703,6 +728,11 @@ end
 -- into the saved data and nothing records whether the player ever touched the switch, so a saved `false` is taken for
 -- the old default and becomes `true`, once; a saved `true` stays. Someone who had turned it on and off again gets it
 -- once more and turns it off in the *Recording* card. Anything else is left to the rules.
+-- Account step 9 (M9.2, SPEC-02 §3.13, SPEC-03 ZC-06): zero-clutter. `monitor.hideDelay` and `settings.view` are new,
+-- and `view.focus` and `view.strip` join the profiles: the defaults add them, in the settings and in every profile
+-- already there (with the value of its preset). No saved value changes, `monitor.show` least of all (the lesson of
+-- Q32): nothing to do. A new schema only because v1.0.0 (schema 8) would find `show = "combat"` outside its enum and
+-- write `auto` over it; with schema 9 it works read-only instead (SPEC-02 §3.4, point 4).
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.
 Config.OLD_THRESHOLDS = { warning = 80, danger = 95 }
@@ -747,6 +777,7 @@ Config.migrations = {
 			local recording = type(db.settings) == "table" and db.settings.recording or nil
 			if type(recording) == "table" and recording.notice == false then recording.notice = true end
 		end,
+		[9] = function(db) end,
 	},
 	char = {
 		[1] = function(db) end,

@@ -873,6 +873,27 @@ Tutte per **account**, schema 9 ([SPEC-02 §3.13](SPEC-02-data-model-storage.md#
 - L'interruttore `zeroclutter` è nuovo in M9.2; i test che lo vogliono spento lo mettono a `false` in `M.features`, e
   `test_features.lua` lo tiene spento nel codice rilasciato fino alla `v1.1.0` (M9.R lo aggiunge a `SHIPPED_ON`).
 - `CLUTTER_CHANGED` entra nella tabella del Bus ([SPEC-01 §3.3](SPEC-01-platform-architecture.md#33-eventi-del-bus)).
+- *Realizzato in M9.2* (2026-11-29), `Data/Clutter.lua`:
+  - `Clutter.State(part)` → `shown`, `hidden` o `waiting` e il codice del motivo; `Clutter.Shown(part)`;
+    `Clutter.Minimal()`; `Clutter.Hidden()` → un elenco `{ part, state, reason }` (con `role`, `roleReason` per
+    `raid-role` e `reach`, `reachReason` per `reach`) soltanto in combattimento o in demo, le parole le scrive la vista
+    (M9.3); `Clutter.Reveal()`; `Clutter.Return(part, cause)`; `Clutter.Explain()` → `{ group, role, roleReason, reach,
+    reachReason, focus, strip }` con i motivi delle regole *Smart* di adesso, qualunque sia l'impostazione (la riga
+    *Smart, now:* di M9.4 li mette in parole); `Clutter.NoteWindow("opened" | "closed")` per i conteggi di M9.3.
+  - Le cause dei ritorni sono le cinque di §7.7 più **`rule`**: un'impostazione o un ruolo letto che in combattimento
+    toglie la regola che teneva fuori una parte (per esempio *Always* scelto durante lo scontro, o il ruolo che diventa
+    `TANK`); la parte torna e resta fino a `COMBAT_ENDED`, come le altre.
+  - La portata usata in uno scontro è quella nota a `COMBAT_STARTED`: il tracker la riazzera all'inizio dello scontro,
+    quindi vale quella dello scontro precedente (`MobTracker.lastReach`); al primo scontro dopo il login è `unknown` e la
+    barra resta. Durante lo scontro la portata non si segue (ZC-09; [Q44](SPEC-09-risks-open-questions.md)).
+  - `Clutter.Return` vale anche fuori dal combattimento e dura fino al `COMBAT_STARTED` o al `COMBAT_ENDED` successivo,
+    o alla fine della demo; il *mostra tutto* e i ritorni non si salvano. Il piede della demo resta senza un
+    `Return`: lo dice la regola (§7.4, riga della demo).
+  - Senza la barra del pull (interruttore `multitarget` spento o *Other mobs* spento) la parte `focus` è `shown`: non c'è
+    nulla da togliere. La striscia del Coach esiste dove la vuole `CoachStrip.Present()`: `Clutter` non legge la vista,
+    e la vista (M9.3) non scrive la riga della striscia nel tooltip di `eye` quando la striscia non esiste.
+  - Con l'interruttore acceso gli ascoltatori del Bus si registrano a `PLAYER_LOGIN` (`Clutter.EVENTS`, anche
+    `ENTERING_WORLD` per il gruppo dopo una schermata di caricamento); spento nessuno, e tutto è `shown`.
 
 ### 7.9 Test per step
 
