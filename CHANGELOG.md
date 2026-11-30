@@ -48,6 +48,16 @@ All notable changes to this project are documented here. The format follows
 - M10.5: the in-game checklist of M10 (`docs/checklists/M10.md`): how to switch `aggrolost` on in the installed copy
   with a backup, a party fight with an aggro loss provoked on purpose, the cards, the replay link and the long export of
   losses. Not run yet.
+- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.2.0`, behind the `timetopull`
+  switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
+  (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
+  percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
+  For each mob the two closest units that are not the holder or a designated tank are read on every read of it; a time
+  needs at least 5 readings over 2 s in a 5 s window, so the rotation reads the mobs near the pull on every tick,
+  within half of its budget and without a single extra read. *State only* mobs show their state without a time,
+  unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
+  only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
+  both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
 
 ## [0.9.0] - 2026-11-30
 

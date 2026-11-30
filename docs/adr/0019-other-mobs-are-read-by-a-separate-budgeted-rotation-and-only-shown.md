@@ -1,6 +1,6 @@
 # 0019. Other mobs are read by a separate, budgeted rotation and only shown; the monitor keeps one mob
 
-- Status: Accepted (M7.1, before the M0 probe: a conditional go; to verify in M0: P5, P6, P9, P10)
+- Status: Accepted (M7.1, before the M0 probe: a conditional go; to verify in M0: P5, P6, P9, P10; updated in M11.1)
 - Date: 2026-11-27
 
 ## Context
@@ -33,7 +33,7 @@ mob's rows and keys. Four questions had to be settled before the modules are wri
 2. **A bounded rotation.** At most 8 mobs (2 to 12, a setting), at most 40 reads per tick (48 until M7.4 measured it), at most 10 units per mob
    read (the player, the pet, the designated tanks and the last holder always, the others in turn); events only move a
    mob to the front of the next tick, never read outside it; a mob whose reads are all secret is read again after
-   5 s. No trend or prediction on other mobs.
+   5 s. No trend or prediction on other mobs (with the `timetopull` switch on, see the update of 2026-11-30).
 3. **Keys from GUIDs, tokens only when stable.** A mob is `mob:<GUID>`, the TargetTracker's own key, with the tokens
    that name it now (focus, boss, nameplates, the members' targets), checked against the GUID before every read and
    found again with `UnitTokenFromGUID`. Without a readable GUID only `focus` and `boss1–5` are used, compared with
@@ -71,3 +71,34 @@ The detailed rules are in [SPEC-07 §0–§2](../specs/SPEC-07-multi-target-heat
 - Negative: other mobs are less fresh than the monitored one (about once a second in a raid); without the game's enemy
   nameplates most mobs nobody targets are invisible; whether any of this answers on Forever is unknown until the probe
   and the checklist M7.5.
+
+## Update (2026-11-30, M11.1): a trend and a time to pull per mob, behind `timetopull`
+
+The owner's idea A (M11) asks for the seconds until the closest unit may take each mob of the pull. Point 2 said *no
+trend or prediction on other mobs*, because a rotation gives them too few samples. That holds while the new switch
+`timetopull` is off. With it on ([SPEC-07 §8](../specs/SPEC-07-multi-target-heatmap-profiles.md#8-time-to-pull-per-mob-m11),
+[SPEC-09 Q41](../specs/SPEC-09-risks-open-questions.md)):
+
+1. **Two followed units per mob.** The two candidates with the highest scaled percentage (not the holder, not a
+   designated tank) join the units read on every read of that mob, inside the same `UNITS_PER_MOB`; each has a ring of
+   16 samples made once with its slot. A ring restarts on a gap longer than the mob's own freshness limit
+   (`max(2 · I, 1 s)`), a new holder, a unit leaving the followed pair, the mob losing its slot, and the start or end of
+   a fight.
+2. **Stricter rules for a prediction.** The monitor's regression with rules of its own: a 5 s window, at least 5
+   readings over at least 2 s, confidence at least medium, at most 10 s, rounded up, worded with *may* and *about*.
+   Against the real spacing of the rotation this means a mob gets a time only when it is read at least once a second.
+3. **The rotation prefers the mobs near the pull, within the same budget.** After the marked and DANGER mobs, the *hot*
+   ones (a followed unit at WARNING or above, or rising towards the pull within 20 s) are read on every tick while the
+   tick's reads stay within half of `READ_BUDGET`; the rest rotate as before. No read is added: a party still reads its
+   other mobs every second, a raid every 1.5 s with 8 slots (2.5 s instead of 2 s with 12).
+4. **Only shown.** The time never changes a mob's state, the order beyond a tie-break, the alerts, the Coach or the
+   recording; nothing is saved. The net threat per second is estimated only from raw threat values that are readable
+   and not secret. *State only* mobs show their state without a time; unreadable ones stay Unknown with the reason.
+5. **The monitored mob** shows the monitor's own time; the monitor does not change.
+
+Alternatives considered: a larger budget only for the mobs near the pull (the cost would rise exactly when the pull is
+busiest, against SPEC-01 §5.1); a margin and an estimated trend without a time (safer, but not what the idea asks);
+the monitor's 3 s window (a rotated mob never reaches medium confidence in it). Consequences: with readable values on
+other mobs (probe P5, P3) a few mobs at a time get a time, in a raid usually one; the mobs tick does slightly more work
+per read, bounded in SPEC-07 §8.10 and measured in M11.4; whether any of this answers on Forever is still the probe's
+to say.

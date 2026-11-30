@@ -9,7 +9,7 @@ holds it, with the net threat per second in the tooltip where the raw values are
 enough samples and at least medium confidence, *state only* mobs show their state without a time, and unreadable mobs
 stay *Unknown* with the reason; the mobs tick stays within its budget; released as `v1.3.0` after `v1.2.0`.
 
-*State (2026-11-29): planned. Nothing is built yet.*
+*State (2026-11-30): specified (M11.1, SPEC-07 §8). Nothing is built yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `timetopull`, **off** on `main`; M11.R turns it on and tags `v1.3.0` only after
@@ -53,23 +53,43 @@ Focus are as in `v1.2.0` (MT-07 holds), and no sample is kept per mob. The monit
   bar says; the update of MT-07 and ADR 0019; the switch, events, debug section, demo, tests per step and what waits
   for the game; SPEC-09 Q41 detailed; the steps below detailed.
 - Done when:
-  - [ ] SPEC-07 §8 says, for every outcome, reach and rotation, when a time is shown, with which category and
+  - [x] SPEC-07 §8 says, for every outcome, reach and rotation, when a time is shown, with which category and
     confidence, and when it is not and why; the cost is bounded against SPEC-01 §5.1; `check_docs.py` passes.
+  - *Done (2026-11-30)*: SPEC-07 §8 (TP-01–TP-08): two followed units per mob (not the holder, not a designated tank)
+    read on every read of the mob inside `UNITS_PER_MOB`, a ring of 16 samples each made with the slot, reset on a gap
+    over `max(2 · I, 1 s)`, a new holder, the unit or the mob leaving, combat start and end; the monitor's regression
+    with mob rules (5 s window, at least 5 readings over 2 s, medium confidence, at most 10 s, rounded up, *may* and
+    *about*), checked against the real spacing (party every 1 s, raid every 1.5 s: a time only for mobs read at least
+    once a second); *hot* mobs read on every tick after the marked and DANGER ones within half of `READ_BUDGET`, no
+    extra read; the net threat per second estimated from readable, non-secret raw threat only (scale P2); the three
+    outcomes (time, *state only* without a time, *Unknown* with the reason); the *Pull in* column, a tie-break after
+    the margin in whole points, the tooltip, the pull bar's phrases (1) and (1b); the monitored mob with the monitor's
+    time; the cost bound (+8 % on the mobs tick, still 5 % under the monitor); switch, debug lines, demo, tests per
+    step, what waits for the game. MT-07 and ADR 0019 updated (dated), SPEC-09 Q41 detailed, R16, Q27 note; SPEC-00
+    D39–D41; SPEC-01 the `timetopull` switch and §5.1; ui-style §3.7.
 - Real client: none (specification).
 
 ### M11.2 — Per-mob trend, time-to-pull and net TPS
 - Branch: `step/m11-2-model`
 - Depends on: M11.1
-- Spec: SPEC-07 §8; ADR 0019 (update)
-- Scope: the `timetopull` switch (off) in `Core/Features.lua` and `test_features.lua`; in `Data/MobTracker.lua` the
-  per-mob sample rings and the rotation's preference (behind the switch); in `Data/ThreatCalc.lua` (or a sibling) the
-  trend and time functions shared with the monitor, with the rotation's spacing; in `Data/MobRisk.lua` the time, its
-  confidence and the net TPS on the mob's row; the *Time-to-pull* lines of the *Mobs* section of `/atw debug` (keys and
+- Spec: SPEC-07 §8.1–§8.7, §8.10–§8.12; ADR 0019 (update of 2026-11-30)
+- Scope: the `timetopull` switch (off, needs `multitarget`) in `Core/Features.lua` and `test_features.lua`; in
+  `Data/ThreatCalc.lua` `ThreatCalc.MOB` (`window` 5, `minSamples` 5, `minSpan` 2, `size` 16) and optional rules for
+  `Fit` and `Trend` (without them the monitor's: no change to the monitor), the sums of the raw difference `d`; in
+  `Data/MobTracker.lua` behind the switch: `FOLLOW` (2) followed units in the fixed group of a read, `FOLLOW` rings
+  per slot made in `slotOf` and for the monitored mob (fed from the monitor's records at most every 0.5 s), the pushes
+  and every reset of §8.2, the *hot* pass after the marked and DANGER ones within `HOT_SHARE` (0.5) of
+  `READ_BUDGET`, `HOT_AHEAD` (20 s); in `Data/MobRisk.lua` the fields `pullIn`, `pullReason`, `pullUnit`,
+  `pullTrend`, `pullConfidence`, `pullSamples`, `pullSpan`, `pullAt`, `netTps`, `netConfidence`, `netSamples`,
+  `netReason`, `hot` (§8.3, §8.6), `NET_SCALE` (1, probe P2), the tie-break of the order (§8.8); the monitored mob's
+  time from `ThreatModel` (`overtakeIn`); the *Time-to-pull* line of the *Mobs* section of `/atw debug` (keys and
   counts only, MT-05).
 - Done when:
-  - [ ] Scripted pulls give the times of SPEC-07 §8 to the second, only with enough samples and medium or high
-    confidence; a secret, *state only* or stale mob never has a time; net TPS appears only from readable raw values;
-    the tick allocates nothing; with the switch off the tracker is as in `v1.2.0`.
+  - [ ] Scripted pulls give the times of SPEC-07 §8 to the second, only with at least 5 readings over 2 s and medium
+    or high confidence; a secret, *state only*, stale or holder-less mob never has a time; net TPS appears only from
+    readable raw values; a party and a 40-unit raid with 8 and 12 slots read their other mobs at the intervals of the
+    table of §8.3, never over `READ_BUDGET`; the tick allocates nothing; with the switch off the tracker reads exactly
+    as in `v1.2.0`, tick for tick.
 - Tests: additions to `test_multi_mob.lua`, `test_mob_risk.lua`, `test_threat_calc.lua`, `test_features.lua`,
   `test_diagnostics.lua`.
 - Real client: whether other mobs answer with values in a dungeon (P5, P6) and how often (the real spacing of reads).
@@ -77,14 +97,19 @@ Focus are as in `v1.2.0` (MT-07 holds), and no sample is kept per mob. The monit
 ### M11.3 — The *Pull in* column and its tooltip
 - Branch: `step/m11-3-column`
 - Depends on: M11.2
-- Spec: SPEC-07 §2.2–§2.3, §8; ui-style
-- Scope: behind the switch: the *Pull in* column in `UI/FocusList.lua` (`~4 s` with the `predict` icon, `—` with the
-  reason, never `0`), its tooltip (time, trend, confidence, raw %, net TPS, age, the category word for each); the pull
-  bar's line about the nearest pull; the marks of M8.4 in every mode; the locale keys; the wiki *Dungeon Focus* page
-  (both languages) with what the column needs from the game; previews (three themes, both languages).
+- Spec: SPEC-07 §2.1–§2.3, §8.7–§8.9, §8.11; ui-style §3.7
+- Scope: behind the switch: the *Pull in* column in `UI/FocusList.lua` (34 pt left of the percentage, `~4 s` with the
+  `predict` icon, `—` in `text-3` with the reason in the tooltip, nothing on an UNKNOWN row, never `0`; the middle
+  gives up the holder's name, then the closest), its tooltip in the five lines of §8.8 with the category word for each;
+  the pull bar's phrase (1) with ` · ~4 s` and the new phrase (1b) *A mob may change hands in about 4 s*, and the bar
+  tooltip's *Nearest pull* line; the order's tie-break in `Focus:Order`; the marks of M8.4 in every mode; the demo's
+  times (§8.11); the locale keys `FOCUS_PULL_*`, `FOCUS_NET*`, `FOCUS_BAR_PULL_IN` in `enUS` and `itIT`; the wiki
+  *Dungeon Focus* page (both languages) with what the column needs from the game; previews `focus-list-pull` (three
+  themes, both languages).
 - Done when:
-  - [ ] The column follows SPEC-07 §8 in every outcome and mark mode; the words pass the wording test (*may*,
-    *about*); it fits at the minimum width in both languages; with the switch off the list is as in `v1.2.0`.
+  - [ ] The column follows SPEC-07 §8.7–§8.9 in every outcome and mark mode; the words pass the wording test (*may*,
+    *about*, no *will*); the time and the percentage fit at the minimum width in both languages; with the switch off
+    the list and the bar are as in `v1.2.0`.
 - Tests: additions to `test_focus_list.lua`, `test_coach_wording.lua` (the new keys), `test_ui_texts.lua`,
   `test_marks.lua`.
 - Real client: the column with real fonts in both languages; whether the time is useful in a real pull.
@@ -92,13 +117,15 @@ Focus are as in `v1.2.0` (MT-07 holds), and no sample is kept per mob. The monit
 ### M11.4 — Budget, outcomes and long pulls
 - Branch: `step/m11-4-budget`
 - Depends on: M11.3
-- Spec: SPEC-07 §8; SPEC-08 §8; SPEC-01 §5.1
+- Spec: SPEC-07 §8.10; SPEC-08 §8; SPEC-01 §5.1
 - Scope: long tests with 8 and 12 mobs, mixed outcomes per mob (values, *state only*, secret, stale), pins and
   unpins, holders changing, mobs forgotten and coming back, a `/reload` in combat; the mobs tick measured with the
-  switch on against the monitor tick (Q26's margin); the numbers in SPEC-01 §5.1; any fix the measures ask for.
+  switch on against the same tick off and against the monitor tick (the bound of §8.10); the numbers in SPEC-01 §5.1;
+  if a measure passes the bound, `FOLLOW` 1 or a smaller `HOT_SHARE` (never the monitor's budget).
 - Done when:
-  - [ ] Every long test passes with the switch on; the mobs tick with the column stays under the monitor's tick as
-    SPEC-07 §8 fixes; no frame passes 1 000 000 instructions; the memory does not grow.
+  - [ ] Every long test passes with the switch on; the mobs tick with the column costs at most 8 % more than with the
+    switch off and stays at least 5 % under the monitor's tick on average (SPEC-07 §8.10); no frame passes 1 000 000
+    instructions; the memory does not grow past the rings made at the warm-up.
 - Tests: additions to `Tests/long/test_multi_mob_long.lua`, `test_monitor_budget.lua`, `test_memory.lua`.
 - Real client: FPS and the tick times of `/atw debug` in a dungeon pull with the column on (P10).
 
@@ -106,8 +133,9 @@ Focus are as in `v1.2.0` (MT-07 holds), and no sample is kept per mob. The monit
 - Branch: `step/m11-5-checklist`
 - Depends on: M11.4
 - Spec: SPEC-08 §4
-- Scope: `docs/checklists/M11.md` (switch on in the installed copy while it is off, backup; with checks P5 and P6 of
-  the probe; every *Real client* line of M11.2–M11.4; a table linking each line to its section); the checklists index.
+- Scope: `docs/checklists/M11.md` (switch on in the installed copy while it is off, backup; with checks P2, P3, P5
+  and P6 of the probe; a dungeon pull with a damage dealer rising on a mob not monitored; every *Real client* line of
+  M11.2–M11.4 and SPEC-07 §8.13; a table linking each line to its section); the checklists index.
 - Done when:
   - [ ] `M11.md` covers every *Real client* line of M11.2–M11.4.
 - Real client: the checklist is for the owner to run.

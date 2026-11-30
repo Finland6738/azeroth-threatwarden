@@ -203,6 +203,11 @@ posto della classificazione), l'icona e, se c'è posto, il nome di chi lo tiene,
 un mob UNKNOWN mostra il motivo breve nello spazio dei valori e `?` al bordo destro. La barra, aperta, ha l'icona
 `arrow_down` al posto del chevron.
 
+*M11.1* (con l'interruttore `timetopull`, [SPEC-07 §8.8](SPEC-07-multi-target-heatmap-profiles.md#88-la-colonna-pull-in-lordine-e-il-tooltip)):
+la colonna *Pull in*, 34 pt a sinistra della percentuale, in `RowMono`: `~4 s` in `text-1` (in `text-2` con
+confidenza media) con l'icona `predict` come il tempo del monitor, `—` in `text-3` senza tempo; nessun colore nuovo,
+nessuna intestazione. Lo spazio si toglie dalla parte centrale (prima il nome di chi lo tiene, poi il più vicino).
+
 Un mob non si riconosce dal solo colore (ST-02): lo stato ha sempre l'icona e la parola, il motivo la parola.
 
 ### 3.8 Heatmap (M8)

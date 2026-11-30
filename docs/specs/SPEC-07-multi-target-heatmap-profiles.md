@@ -9,6 +9,8 @@
 > §1 e §2.4 realizzati in **M7.2** (`Data/MobRisk.lua`, `Data/MobTracker.lua`, la regola 0 di `Data/TargetTracker.lua`,
 > lo schema 6) dietro l'interruttore `multitarget`, spento fino a M7.R (acceso dalla `v0.7.0`); le note *M7.2* dicono come il codice ha letto i punti
 > lasciati aperti.
+> §8 (Time-to-Pull per mob, idea A) completato in **M11.1** (2026-11-30), anch'esso prima del probe, dietro
+> l'interruttore `timetopull` (spento fino a M11.R, `v1.3.0`).
 > **Gate** (fonte §8): niente promesse di multi-target finché il probe non dimostra che i dati sono ottenibili (P5, P6):
 > la pagina del manuale e le note della versione dicono che cosa dipende dal probe.
 
@@ -66,6 +68,11 @@ aggiornamento.
   (`TargetUnit`, `SetFocus` sono protette): sceglie soltanto il mob del monitor (§2.4).
 - **MT-07** MUST: niente trend né previsioni sugli altri mob: letti a rotazione hanno troppo pochi campioni (le
   categorie `estimated` e `predicted` restano del mob monitorato, SPEC-03 §2.5).
+  *Aggiornamento (2026-11-30, M11.1,* [*Q41*](SPEC-09-risks-open-questions.md)*)*: con l'interruttore `timetopull`
+  acceso un mob della rotazione può avere un trend (stimato), una threat netta al secondo (stimata) e un tempo al pull
+  (previsto) **solo** alle condizioni di [§8](#8-time-to-pull-per-mob-m11): due unità seguite lette a ogni lettura del
+  mob, almeno 5 letture su almeno 2 s in una finestra di 5 s, confidenza almeno media, al più 10 s, *may* e *about*,
+  nulla di registrato e nessuno stato o avviso cambiato. Con l'interruttore spento MT-07 vale come prima.
 
 ### 1.2 Fonti dei mob (`Data/MobTracker.lua`)
 
@@ -205,6 +212,9 @@ this mob now*, *Stale: last read 3.2 s ago*, *Waiting for a read*, *Not availabl
   posto diviso i mob letti nel tick (arrotondato in su); una riga letta a turno dentro il mob ha `I` per i giri del
   suo cursore. Il costo stimato di un mob prima di leggerlo è le sue unità più la lettura di chi lo tiene
   (`ReadLead`).
+- *M11.1*: con l'interruttore `timetopull` acceso il gruppo fisso di una lettura comprende anche le due unità seguite
+  del mob, e l'ordine di un tick ha un passo in più, i mob **caldi** dopo quelli in DANGER, entro metà del budget
+  ([§8.2, §8.4](#84-la-rotazione-preferisce-i-mob-vicini-al-pull)); il budget e il costo di una lettura non cambiano.
 
 ### 1.7 Ciclo di vita di un mob
 
@@ -286,6 +296,9 @@ Gli stessi mob di §1 (al più `settings.mobs.max`), compreso il mob monitorato,
 L'ordine si ricalcola al più una volta al secondo, e subito quando un mob entra in DANGER (come MON-13); in mezzo le
 righe restano al loro posto mentre i valori cambiano.
 
+*M11.1*: con l'interruttore `timetopull` il punto 3 confronta il margine in punti interi e a parità mette prima un mob
+con un tempo al pull, il più breve ([§8.8](#88-la-colonna-pull-in-lordine-e-il-tooltip)); stato e motivo non cambiano.
+
 ### 2.2 Che cosa si vede di un mob
 
 | Campo | Fonte | Categoria | `values` | `state` | `none` |
@@ -326,6 +339,9 @@ Nella scheda **Monitor** (compatta), costruite da `UI/ThreatList.lua` come la st
   **portata è ridotta** per `none` sempre, per `focus-boss` e `target` solo se c'è un motivo (così un combattimento con
   un solo mob non è una riduzione). *In un gruppo* vuol dire che le unità dello Scanner hanno un membro `party` o
   `raid`.
+- *M11.1*: con l'interruttore `timetopull` la frase (1) prende il tempo del mob (*Close · ~4 s*) e una frase nuova
+  (1b) dice *A mob may change hands in about 4 s* quando nessun altro mob è in DANGER o WARNING; la lista ha la
+  colonna *Pull in* ([§8.8, §8.9](#89-che-cosa-dice-la-barra-del-pull)).
 - *M7.3* La lista mostra le righe che entrano nell'altezza (al più 12); in una finestra di 300 × 220 ne entrano tre e
   *+N more*. In una finestra stretta restano distintivo, nome, icona di chi lo tiene, percentuale e, per un mob
   UNKNOWN, il motivo breve nella riga. Chi lo tiene, quando nessuna unità osservata lo tiene, è il bersaglio del mob
@@ -905,3 +921,270 @@ seguono la tavolozza scelta. Con l'interruttore spento la card non li costruisce
   del roster, con il registro del taint acceso dal proprietario (`/console taintLog 1`) e nessun `ADDON_ACTION_BLOCKED`;
   le tavolozze guardate da chi è daltonico (o con un simulatore di schermo); le modalità dei segni alla dimensione
   minima e in italiano.
+
+## 8. Time-to-Pull per mob (M11)
+
+Idea **A** del proprietario (2026-11-27, [issue 86](https://github.com/Finland6738/azeroth-threatwarden/issues/86),
+[M11](../roadmap/M11-time-to-pull.md)): nel Dungeon Focus, per ogni mob, i secondi prima che l'unità più vicina
+**possa** superare chi lo tiene, con la threat netta al secondo nel tooltip dove la threat grezza si legge. Completata
+in **M11.1** (2026-11-30) **prima** del probe (D7, come M7): ogni esito di P5, P3 e P2 ha la sua forma (§8.7), e ciò che
+il probe può cambiare sono costanti (§8.10). Dietro l'interruttore **`timetopull`**, spento su `main` fino a M11.R
+(`v1.3.0`, dopo la `v1.2.0`). Risposta proposta in [SPEC-09 Q41](SPEC-09-risks-open-questions.md), decisioni
+[SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D39–D41, aggiornamento datato di MT-07 (§1.1) e di
+[ADR 0019](../adr/0019-other-mobs-are-read-by-a-separate-budgeted-rotation-and-only-shown.md).
+
+La percentuale **scalata** (`scaledPercent`, il 3° valore di `UnitDetailedThreatSituation`) vale già 100 quando
+un'unità prende il mob, con le regole del 110 % in mischia e del 130 % a distanza del client: nessuna soglia separata;
+la percentuale **grezza** (`rawPercent`, il 4° valore) va solo nel tooltip ([SPEC-02 §1](SPEC-02-data-model-storage.md#1-threatrecord-in-memoria)).
+
+### 8.1 Principi
+
+- **TP-01** MUST: un tempo per mob è **previsto** ([ADR 0003](../adr/0003-data-reliability-categories.md)) e segue
+  WR-01 ([SPEC-04 §2.4](SPEC-04-alerts-coach.md#24-regole-di-scrittura)): *may* / *potrebbe*, *about* / *circa*, secondi
+  interi **arrotondati per eccesso**, mostrato solo da 1 a **10 s**, mai con confidenza bassa, mai `0`, mai *will*.
+- **TP-02** MUST: un tempo nasce solo da percentuali scalate lette in `values`, fresche, non segrete. Un mob *state
+  only* mostra il suo stato senza tempo; un mob UNKNOWN resta UNKNOWN con il motivo di §1.5 (MT-01). Mai un numero
+  vecchio presentato come attuale.
+- **TP-03** MUST: la threat netta al secondo è **stimata** e nasce solo dalla threat grezza (`rawThreat`, il 5° valore)
+  di chi tiene il mob e dell'unità, entrambe leggibili e non segrete nella stessa lettura; mai dalle percentuali. Senza,
+  *Not available* con il motivo.
+- **TP-04** MUST: il tempo e la threat netta si **mostrano soltanto**: non cambiano stato, motivo, isteresi o permanenza
+  di un mob (§1.8), l'ordine oltre al pareggio di §8.8, gli avvisi (§2.5), il Coach, la registrazione, il report né
+  l'esportazione; nulla si salva (MT-05).
+- **TP-05** MUST: **nessuna lettura in più**. La preferenza per i mob vicini al pull (§8.4) cambia soltanto l'ordine e
+  le unità delle letture dentro `READ_BUDGET` (Q26) e `UNITS_PER_MOB`; nessun evento fa una lettura fuori dal tick;
+  nessuna allocazione nel tick dopo il riscaldamento (ARC-06).
+- **TP-06** MUST: chi tiene il mob dev'essere un'**unità osservata** nota (`entry.holder`); i candidati al pull sono le
+  unità che non lo tengono e non sono **tank designati** (SPEC-03 §2.1): un tank che prende il mob da un altro tank non
+  è un pull. Senza tank designati sono candidate tutte le unità tranne chi lo tiene.
+- **TP-07** MUST: con l'interruttore spento vale MT-07 per intero: nessun anello creato, nessuna unità seguita, la
+  rotazione e la lista come nella `v1.2.0`. Il mob monitorato tiene il suo trend e il suo tempo (SPEC-03 §2.5) comunque.
+- **TP-08** MUST: un tempo si calcola a **ogni lettura** del mob e si mostra con la sua età finché il mob è fresco
+  (§1.5); fra due letture **non** si conta all'indietro (sarebbe una previsione sopra una previsione).
+
+### 8.2 I campioni per mob: gli anelli
+
+- **Unità seguite**: a ogni lettura di un mob in `values` il tracker sceglie fino a `MobTracker.FOLLOW` (**2**) unità
+  candidate (TP-06) con la percentuale scalata più alta, in quest'ordine (a pari valore l'ordine delle unità dello
+  Scanner). Dalla lettura seguente sono lette **sempre**, come `player`, `pet`, i tank designati e l'ultimo detentore
+  (§1.6): si aggiungono al gruppo fisso, dentro le `UNITS_PER_MOB` unità del mob; il costo di una lettura resta quello
+  di §1.6 (le unità, più `ReadLead`). In un party (fino a 6 unità) non cambia nulla: ogni lettura le legge già tutte.
+- **Anelli**: ogni posto di §1.6 ha `FOLLOW` anelli, creati **una volta** con il posto (`slotOf`), mai nel tick; ogni
+  anello ha `SIZE` (**16**) campioni in tre array di numeri: `t` (`observedAt`), `p` (la percentuale scalata), `d`
+  (la threat grezza dell'unità meno quella di chi tiene il mob, solo quando entrambe si leggono, TP-03; altrimenti il
+  campione non ha `d`). Un anello sa di quale unità è (`unitKey`), su quale detentore (`holderKey`) e con quale
+  intervallo atteso è stato riempito l'ultima volta (`interval`). Il mob monitorato ha i suoi `FOLLOW` anelli (§8.5).
+- **Spinta**: a ogni lettura del mob, per ogni unità seguita con una riga `values` fresca e una percentuale finita, un
+  campione. Un campione non più nuovo dell'ultimo si ignora (come `ThreatCalc.Push`). Una riga `state`, `none` o non
+  nella lista non spinge nulla: è un campione mancante.
+- **Azzeramento** di un anello:
+  - un **buco**: fra l'ultimo campione e il nuovo passa più del limite di freschezza della lettura precedente,
+    `max(2 · I, 1 s)` (§1.5), con `I` l'intervallo salvato nell'anello: una lettura che sarebbe diventata `stale`
+    rompe la serie (il monitor usa 1 s fisso perché legge 5 volte al secondo);
+  - **cambio di chi tiene il mob** (`holderKey` diverso): la percentuale si misura ora su un altro;
+  - l'unità **esce** dalle seguite (l'anello passa alla nuova, vuoto);
+  - il mob **perde il posto**, esce dalla lista, è dimenticato (`FORGET`), muore, diventa il mob monitorato o smette
+    di esserlo (§1.7: il posto riparte con le righe pulite); `COMBAT_STARTED` e `COMBAT_ENDED`; un cambio del roster
+    (lo Scanner ricostruisce le unità); un `/reload` (nulla in memoria);
+  - l'interruttore o `settings.mobs.enabled` spenti.
+- **Memoria**: al più (11 posti + il mob monitorato) × 2 anelli × 3 array × 16 numeri = 1 152 numeri, meno di 20 KB,
+  fatti al riscaldamento e poi piatti; nessuna chiave nuova nel tick (le chiavi delle unità sono quelle dei record).
+
+### 8.3 Tendenza, confidenza e tempo per mob
+
+Le funzioni sono quelle del monitor (`ThreatCalc.Fit`, `ThreatCalc.Overtake`), con **regole per mob** passate come
+argomento (`ThreatCalc.MOB`), perché la spaziatura delle letture è più larga; il monitor non cambia.
+
+| Regola | Monitor (SPEC-03 §2.5) | Mob della rotazione (`ThreatCalc.MOB`) | Perché |
+|---|---|---|---|
+| Finestra | 3 s | **5 s** | a 2 Hz 3 s danno al più 7 letture: la confidenza alta (8) non arriverebbe mai |
+| Campioni minimi | 3 | **5** | la soglia della confidenza media: un tempo non c'è comunque con meno (TP-01) |
+| Durata minima | 0,5 s | **2 s** | cinque letture a 2 Hz coprono 2 s; meno è un caso, non una tendenza |
+| Buco che azzera | 1 s | `max(2 · I, 1 s)` | il limite di freschezza del mob (§1.5) |
+| Confidenza | alta ≥ 8 e R² ≥ 0,8; media ≥ 5 e R² ≥ 0,5; bassa altrimenti | uguale | stessa regressione, stesse parole |
+| Tempo | `(100 − p) / trend`, trend > 0, `p < 100`, confidenza ≥ media, ≤ 10 s, per eccesso | uguale (`MAX_OVERTAKE`) | TP-01 |
+
+- **Trend di un'unità seguita** (stimato): pendenza ai minimi quadrati della percentuale scalata sui campioni del suo
+  anello negli ultimi 5 s, in punti al secondo; con meno di 5 campioni o meno di 2 s, *Insufficient data*.
+- **Tempo del mob** (previsto): per ogni unità seguita `ThreatCalc.Overtake(p, trend, confidenza)` con `p` l'ultimo
+  campione; il tempo del mob è il **più breve** fra le unità che ne hanno uno, con il nome di quell'unità nel tooltip
+  (rilevato). Senza nessun tempo, `pullReason` è il primo, in quest'ordine, fra i motivi delle unità seguite:
+  `has-aggro`, `low-confidence`, `beyond`, `not-rising`, `insufficient`; prima ancora quelli del mob: `state-only`,
+  `no-holder` (TP-06), `alone` (nessuna unità candidata nella sua lista), o il motivo UNKNOWN di §1.5.
+- **Campi sulla voce del mob** (scritti da `Data/MobRisk.lua` dopo la valutazione, solo con l'interruttore):
+  `pullIn` (secondi interi o `nil`), `pullReason`, `pullUnit` (la riga dell'unità), `pullTrend`, `pullConfidence`,
+  `pullSamples`, `pullSpan`, `pullAt` (l'`observedAt` della lettura), `netTps`, `netConfidence`, `netSamples`,
+  `netReason`, `hot`. Le categorie: `pullIn` prevista, `pullTrend` e `netTps` stimate, l'unità e la percentuale grezza
+  rilevate.
+
+**Contro la spaziatura vera della rotazione** (§1.6, misura offline di M7.4; con eventi puntuali P6 e P10 la
+cambiano). `I` = l'intervallo atteso del mob; *campioni in 5 s* = quante letture cadono nella finestra.
+
+| Pull | Mob | Letture per tick | `I` | Campioni in 5 s | Tempo possibile |
+|---|---|---|---|---|---|
+| Party (6 unità, 7 letture a mob), 8 posti | caldi (al più 2, §8.4) | 14 di 40 | 0,5 s | 10–11 | sì, fino a confidenza alta |
+| | gli altri 5 | 21 di 40 | 1 s | 5–6 | sì, al più media (alta solo se letti più spesso) |
+| Party, 12 posti | gli altri 9 | 21 di 40 | 1,5 s | 3–4 | no: *Insufficient data* finché non diventano caldi |
+| Raid da 40 (11 letture a mob), 8 posti | caldo (1) | 11 di 40 | 0,5 s | 10–11 | sì |
+| | gli altri 6 | 22 di 40 | 1,5 s (come oggi) | 3–4 | no, finché non diventano caldi |
+| Raid da 40, 12 posti | gli altri 10 | 22 di 40 | 2,5 s (oggi 2 s) | 2 | no |
+
+Così, con valori leggibili, un mob mostra un tempo solo quando è letto almeno ogni secondo; nella pratica i mob vicini
+al pull, perché la rotazione li rende caldi (§8.4).
+
+### 8.4 La rotazione preferisce i mob vicini al pull
+
+- **Mob caldo** (`entry.hot`, ricalcolato a ogni lettura del mob, solo con l'interruttore): in `values`, fresco, con un
+  detentore noto e un'unità seguita che (a) ha un tempo (§8.3), oppure (b) ha `p ≥ W` (la soglia WARNING del monitor),
+  oppure (c) ha una tendenza **grezza** in salita — almeno 3 campioni in 5 s su almeno 0,5 s, a qualsiasi confidenza,
+  usata solo per scegliere, mai mostrata — con `(100 − p) / trend ≤ HOT_AHEAD` (**20 s**). La stima grezza ordina i
+  caldi: prima la più breve; senza stima, la `p` più alta.
+- **Ordine dei mob in un tick** (§1.6, con un passo nuovo): 1. quelli segnati da un evento; 2. quelli in DANGER; **3.
+  quelli caldi**, nell'ordine sopra, finché le letture del tick restano entro `HOT_SHARE` (**metà** di `READ_BUDGET`,
+  20 letture); 4. gli altri a turno dopo l'ultimo letto, fino a `READ_BUDGET`. Almeno un mob per tick, come oggi.
+- **Perché metà**: in un party due mob caldi (14 letture) lasciano 26 letture, tre mob a turno; in un raid un mob caldo
+  (11) ne lascia 29, due a turno: gli altri mob sono letti **ogni 1 s** in un party e **ogni 1,5 s** in un raid con 8
+  posti, come con l'interruttore spento (tabella di §8.3). Solo con 12 posti in un raid gli altri passano da 2 s a
+  2,5 s, sempre dentro il loro limite di freschezza (`2 · I`).
+- Un mob caldo letto a ogni tick ha `I = 0,5 s` (§1.6, *Intervallo atteso*): la sua freschezza e il buco del suo anello
+  lo seguono. Un mob che smette di essere caldo torna alla rotazione con il suo anello: se l'intervallo si allarga
+  oltre il limite, il buco lo azzera.
+
+### 8.5 Il mob monitorato
+
+- Il **tempo** del mob monitorato nella lista è quello del monitor (SPEC-03 §2.5, `overtakeIn` di `Data/ThreatModel.lua`):
+  il più breve fra le righe che non lo tengono e non sono tank designati, con la stessa unità, confidenza e motivo
+  (`overtakeReason`). Mai ricalcolato con le regole di §8.3: la lista e il monitor dicono la stessa cosa (MT-03).
+- La **threat netta** del mob monitorato viene dai suoi `FOLLOW` anelli, riempiti dai record del monitor dopo
+  `THREAT_UPDATED` (come la sua riga, §1.5; nessuna lettura del tracker), **al più un campione ogni `1 / RATE`** (0,5 s),
+  così la finestra di 5 s ha la stessa spaziatura di un mob caldo. Gli anelli si azzerano a `TARGET_CHANGED` e alle
+  regole di §8.2.
+- Il monitor non cambia: né le sue righe, né il suo tempo, né il suo costo (MT-03); ciò che serve alla lista lo fa il
+  tracker.
+
+### 8.6 La threat netta al secondo (stimata)
+
+- **Che cosa è**: quanto l'unità che fa il tempo (o, senza tempo, l'unità seguita più vicina) guadagna su chi tiene il
+  mob, in threat grezza al secondo: la pendenza ai minimi quadrati di `d` = threat grezza dell'unità − threat grezza
+  del detentore sui campioni dell'anello con `d` negli ultimi 5 s. Positiva = si avvicina.
+- **Quando c'è**: almeno 5 campioni con `d` su almeno 2 s, con la confidenza di §8.3 scritta accanto (anche bassa,
+  attenuata in `text-3`, come il trend del monitor: è una stima, non una previsione; WR-01 non vale). Altrimenti
+  *Not available* con il motivo: `secret` (una delle due threat grezze è segreta), `missing` (il client non le dà),
+  `insufficient`, `state-only`, `no-holder`.
+- **Scala**: la threat grezza come la dà il client ([SPEC-03 §1.6](SPEC-03-threat-monitor-ui.md#16-i-campi-uno-per-uno));
+  il suo significato e la sua scala li dice il probe **[probe P2]** (per esempio threat moltiplicata per 100). Il
+  numero è arrotondato all'intero, con il separatore delle migliaia della lingua; nessuna conversione inventata. Se
+  P2 mostra una scala, M0.7 cambia una costante (`MobRisk.NET_SCALE`, **1**).
+
+### 8.7 Tre esiti per mob, tre forme
+
+Per ogni mob (e per ogni portata, §1.4) la colonna ha una sola forma; ogni esito è anche quello di P5 e P3 sugli altri
+mob, mob per mob (D7).
+
+| Esito del mob | Colonna *Pull in* | Tooltip | Note |
+|---|---|---|---|
+| `values` con un tempo | `~4 s` con l'icona `predict` | tempo, chi, trend, confidenza, percentuale grezza, threat netta, età (§8.8) | solo un mob fresco con detentore noto |
+| `values` senza tempo | `—` in `text-3` | il motivo: *Insufficient data (3 of 5 readings)*, *Low confidence*, *Not getting closer*, *More than 10 s away*, *Already at 100 %*, *The holder is not in the list*, *No one else to compare* (motivo `alone`) | il trend e la threat netta, se ci sono, restano nel tooltip |
+| `state` (*state only*) | `—` in `text-3` | *State only: no time without percentages* | il distintivo e il motivo di §1.8 restano: *Close*, *Getting close* dallo stato del gioco |
+| `none` (UNKNOWN) | nessuna: la riga UNKNOWN mostra il motivo breve (§2.3) | *Pull in: Unknown* e il motivo di §1.5 (*Secret value*, *Stale…*, *No unit names this mob now*, *Waiting for a read*) | nessun numero, nemmeno vecchio |
+
+- **Portata** (§1.4): `all` e `focus-boss` → la tabella per ogni mob; `target` → c'è solo il mob monitorato, con il
+  tempo del monitor (§8.5); `none` → nessuna lista.
+- **Valori grezzi segreti ma scalati leggibili** (P3 per valore, P2): il tempo c'è, la threat netta è *Not available*
+  `secret`. **Interruttore spento**: nessuna colonna, nessun campo, nessun anello (TP-07).
+
+### 8.8 La colonna *Pull in*, l'ordine e il tooltip
+
+- **Colonna** (34 pt, a sinistra della percentuale, `RowMono` `text-1`; `text-2` con confidenza media): `~4 s` con
+  l'icona `predict` come il tempo del monitor (SPEC-03 §1.6). Segni (§5.3): *Icons and words* icona e `~4 s`; *Words
+  only* `~4 s` senza icona; *Icons only* icona e `~4 s` (il numero resta: è il dato). Nessuna intestazione (la lista
+  non ne ha): il nome *Pull in* sta nel tooltip e nel manuale. I 34 pt si tolgono dalla parte centrale: il nome di chi
+  lo tiene esce per primo (come oggi), poi il nome del più vicino; il tempo e la percentuale restano sempre. M11.3
+  prova la larghezza minima nelle due lingue.
+- **Ordine** (§2.1, Q27): il tempo **non** cambia stato e motivo, quindi non sposta un mob sopra un altro più a
+  rischio. Diventa un **pareggio**: al punto 3 il margine si confronta in **punti interi** (come si mostra, `+13`), e a
+  parità di margine (o di stato del gioco in `state`) viene prima un mob con un tempo, il più breve; poi i punti 4 e 5.
+  L'ordine si ricalcola ancora al più una volta al secondo (MON-13).
+- **Tooltip della riga**, in quest'ordine, ognuno con la parola della sua categoria (SPEC-07 §2.2):
+  1. *Pull in: about 4 s — predicted, medium confidence*; sotto, *Mage may take this mob in about 4 s if the trend
+     continues.* (WR-01; il nome come lo mostra la lista, *Unknown* se segreto); senza tempo, *Pull in: —* e il motivo
+     di §8.7;
+  2. *Trend: +6.2 %/s — estimated, medium confidence (9 readings in 5 s)*, oppure *Insufficient data*;
+  3. *Raw: 104 % of the holder's threat — detected*, oppure *Raw: Secret value* / *Not available*;
+  4. *Net threat: +1 240/s on the holder — estimated, low confidence*, oppure *Net threat: Not available* e il
+     motivo;
+  5. *Read 0.4 s ago* (l'età della lettura che ha fatto il tempo).
+- **Mob monitorato**: le stesse righe, dal monitor (§8.5), con *From the monitor* sotto la prima.
+
+### 8.9 Che cosa dice la barra del pull
+
+L'ordine delle frasi di §2.3 (*M7.3*) resta, con due cambi solo con l'interruttore:
+
+- frase **(1)** (il mob più a rischio diverso dal monitorato in DANGER o WARNING): se quel mob ha un tempo, la parola
+  del motivo prende ` · ~4 s` con l'icona `predict` (*Close · ~4 s*);
+- frase nuova **(1b)**, subito dopo: se nessun altro mob è in DANGER o WARNING ma uno ha un tempo, il distintivo del suo
+  stato e *A mob may change hands in about 4 s* (il più breve; `FOCUS_BAR_PULL_IN`). Non è mai *All safe*.
+- Il tooltip della barra aggiunge una riga *Nearest pull: about 4 s (Mage), predicted*, o *No pull time* quando nessun
+  mob ne ha uno. La barra non appare per un tempo (le sue condizioni di §2.3 e dello zero-clutter, SPEC-03 §7.4, non
+  cambiano).
+
+### 8.10 Costo, limiti e costanti
+
+- **Letture**: nessuna in più (TP-05): `READ_BUDGET` 40, `UNITS_PER_MOB` 10 e il costo di una lettura di §1.6
+  restano; il passo dei caldi ne usa al più `HOT_SHARE`.
+- **Lavoro**: per ogni mob letto al più `FOLLOW` spinte e, per ogni unità seguita, una passata sull'anello (le somme di
+  `p` e di `d` insieme, al più 16 campioni) con due valutazioni (tendenza grezza per i caldi, regola di §8.3); in un raid
+  3 mob per tick, circa 6 000 istruzioni in più per tick nel client finto (stima, la misura è di M11.4).
+- **Il limite** ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)):
+  con l'interruttore acceso il tick dei mob (1) costa in media al più l'**8 %** in più dello stesso tick spento, nello
+  scenario del test lungo; (2) resta in media almeno il **5 %** sotto il tick del monitor con 40 unità e al peggio non
+  sopra il peggiore del monitor (la regola di M8.6, che oggi ha il 14 % di margine con la lista); (3) legge entro il
+  budget; (4) non alloca dopo il riscaldamento; (5) la memoria non cresce (oltre ai meno di 20 KB degli anelli, fatti
+  una volta). Se una misura lo supera, M11.4 abbassa `FOLLOW` a 1 o `HOT_SHARE`, non il budget del monitor.
+- **Costanti, un solo punto ciascuna** ([SPEC-09 Q41](SPEC-09-risks-open-questions.md)): `ThreatCalc.MOB` = `{ window =
+  5, minSamples = 5, minSpan = 2, size = 16 }`; `ThreatCalc.MAX_OVERTAKE` (10, condivisa con il monitor);
+  `MobTracker.FOLLOW` (2), `MobTracker.HOT_SHARE` (0,5), `MobTracker.HOT_AHEAD` (20); `MobRisk.NET_SCALE` (1, **[probe
+  P2]**). P6 e P10 cambiano `RATE` e `READ_BUDGET` (§0), e con loro la tabella di §8.3.
+
+### 8.11 Interruttore, eventi, diagnostica e demo
+
+- **Interruttore** `timetopull` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md), nuovo in
+  M11.2): spento fino a M11.R. Spento: nessun anello, nessuna unità seguita, nessun passo dei caldi, nessun campo
+  `pull*`/`net*`, nessuna colonna, la barra e l'ordine come nella `v1.2.0`, nessuna riga *Time-to-pull* in `/atw debug`
+  (TP-07). Vale solo con `multitarget` acceso (senza tracker non c'è nulla da prevedere). I test che lo vogliono spento
+  lo mettono a `false` in `M.features`; `SHIPPED_ON` di `test_features.lua` lo aggiunge in M11.R.
+- **Eventi**: nessun evento nuovo del Bus né del gioco; i campi stanno sulla voce del mob e la vista li legge a
+  `MOBS_UPDATED` (§2.3). Nulla per gli avvisi né per il Recorder (TP-04).
+- **Impostazioni**: nessuna; nessuno schema nuovo (l'account resta allo schema in vigore).
+- **`/atw debug`**, sezione *Mobs* (solo chiavi e conteggi, MT-05): *Time-to-pull: on · hot 1 (11 of 20 reads) ·
+  followed 6 · times 2 · no time: insufficient 3, low 1, not rising 2, beyond 0, has aggro 0, state only 1, no holder 0,
+  alone 0 · net: 2 shown, 1 secret, 0 missing*.
+- **Demo** (`Data/Demo.lua`): il pull inventato dà un tempo al mob *vicino a strappare* (`~3 s`, confidenza media, con
+  la threat netta), `—` *Not getting closer* al mob senza tank, `—` *Already at 100 %* al mob sciolto sul DPS, i due
+  UNKNOWN come oggi; il golem monitorato il tempo del monitor della demo. Nulla letto, nulla salvato.
+
+### 8.12 Moduli e test per step
+
+| File | Che cosa cambia | Step |
+|---|---|---|
+| `Core/Features.lua` (cambio) | l'interruttore `timetopull`, spento | M11.2 |
+| `Data/ThreatCalc.lua` (cambio) | `ThreatCalc.MOB`; `Fit` e `Trend` con regole facoltative (senza, quelle del monitor: nessun cambio per il monitor); le somme di `d` | M11.2 |
+| `Data/MobTracker.lua` (cambio) | anelli per posto e per il mob monitorato, unità seguite nel gruppo fisso, il passo dei caldi, le spinte e gli azzeramenti di §8.2, le righe di `/atw debug` | M11.2 |
+| `Data/MobRisk.lua` (cambio) | i campi `pull*`, `net*` e `hot` della voce (§8.3, §8.6), il pareggio dell'ordine (§8.8) | M11.2 |
+| `UI/FocusList.lua`, `Data/Demo.lua`, `Core/Demo.lua`, le lingue (cambi) | colonna, tooltip, barra, demo, chiavi `FOCUS_PULL_*`, `FOCUS_NET*`, `FOCUS_BAR_PULL_IN` | M11.3 |
+
+| Step | Test e casi |
+|---|---|
+| **M11.2** | `test_threat_calc.lua`: `ThreatCalc.MOB` (5 campioni, 2 s, finestra 5 s), `Fit` con e senza regole (il monitor identico), il buco `max(2 · I, 1 s)`, i motivi di `Overtake`. `test_multi_mob.lua`: unità seguite (le due più alte, tank designati esclusi, senza tank designati, il party che le legge già tutte), anelli creati con il posto e mai nel tick, ogni azzeramento di §8.2 (buco, detentore, unità che esce, posto perso, mob monitorato, roster, inizio e fine del combattimento), il passo dei caldi dentro `HOT_SHARE` e `READ_BUDGET` in un party e in un raid da 40 con 8 e 12 posti (gli intervalli della tabella di §8.3), almeno un mob per tick, nessuna lettura fuori dal tick, nessuna allocazione, il mob monitorato riempito al più ogni 0,5 s; interruttore spento come la `v1.2.0` (nessun anello, stesse letture tick per tick). `test_mob_risk.lua`: i tempi al secondo di pull scritti (salita lineare, rumorosa, piatta, in discesa, oltre 10 s, `p ≥ 100`), la confidenza, la threat netta con grezzi leggibili, segreti e mancanti, *state only* e UNKNOWN senza tempo, un mob `stale` senza tempo, il pareggio dell'ordine. `test_features.lua` e `test_diagnostics.lua`: l'interruttore e le righe *Time-to-pull* |
+| **M11.3** | `test_focus_list.lua`: la colonna in ogni riga di §8.7 e nelle tre modalità dei segni, il tooltip con le categorie e le età, la barra (frasi 1 e 1b), la larghezza minima nelle due lingue, la demo, l'interruttore spento (lista come la `v1.2.0`); `test_coach_wording.lua`: le chiavi nuove (*may*, *about*, nessun *will*); `test_ui_texts.lua`; `test_marks.lua` |
+| **M11.4** | `Tests/long/test_multi_mob_long.lua` con l'interruttore acceso: 8 e 12 mob, esiti misti per mob (valori, *state only*, segreti, `stale`), detentori che cambiano, mob dimenticati e di ritorno, il mob fissato, un `/reload` in combattimento; il limite di §8.10 (8 % sullo stesso tick spento, 5 % sotto il monitor, nessun frame oltre 1 000 000 istruzioni); `test_monitor_budget.lua` e `test_memory.lua` |
+
+### 8.13 Cosa aspetta il probe e il gioco
+
+- **[probe P5, P3]** se gli altri mob rispondono con i valori in un dungeon (senza, la colonna è sempre `—` *state
+  only* o UNKNOWN); **[probe P6, P10]** la spaziatura vera delle letture (la tabella di §8.3) e quindi quanti mob hanno
+  un tempo; **[probe P2]** la scala della threat grezza (`NET_SCALE`) e se è segreta.
+- **[da provare in gioco]** (checklist M11.5): un pull di dungeon da 3–6 mob con un DPS che sale su un mob non
+  monitorato: il tempo compare, scende e il mob cambia di mano entro il tempo detto o il tempo sparisce; la leggibilità
+  della colonna e del tooltip in combattimento e in italiano; FPS e tempi del tick in `/atw debug` con la colonna
+  accesa; se il tempo è utile o distrae.
