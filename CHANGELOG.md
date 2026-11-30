@@ -48,6 +48,17 @@ All notable changes to this project are documented here. The format follows
   what the *Smart* rules do now, and *Applies at the next fight* during a fight. `/atw view` shows every hidden part
   until the end of the fight, or opens the card when nothing is hidden. Manual: *Combat view* in Settings, *Zero-clutter*
   in Threat Monitor, the interface tour and the commands, in both languages; preview `settings-combat-view`.
+- M10.1: specification of the *Aggro lost* card (SPEC-05 §11, for `v1.2.0` after `v1.1.0`, behind the `aggrolost`
+  switch): after a fight, one card for each time a unit not treated as a tank took the enemy (the losses the report
+  already counts, also the first holder of a pull, a pet and the holder after a `/reload`). It shows only what was
+  recorded or calculated, each value with its category: who took the enemy, from whom and when; in the 5 s before, the
+  highest recorded percentage of the taker, the margin closing from the first to the last reading after the last gap,
+  with an estimated trend and its confidence; the other units above Warning, the alerts, Coach tips and deaths of
+  those seconds, how long the taker held it, and what was missing. A gap is never crossed, and every card says *The
+  cause is not known.*: without a combat log the addon cannot see taunts or threat drops. The tank's raw threat is not
+  recorded (no new column, no schema change). A link opens the replay at the start of the window with the loss
+  focused. The export gets one row per value of each loss, the comparison the median peak. Window and limits proposed
+  in SPEC-09 Q46; decisions SPEC-00 D35–D38.
 
 ## [1.0.0-rc.1] - 2026-11-29
 

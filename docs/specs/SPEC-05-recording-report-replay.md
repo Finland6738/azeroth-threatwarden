@@ -5,7 +5,8 @@
 > [SPEC-02 §3.7 e §4](SPEC-02-data-model-storage.md#4-sessioni-registrate-schema-4-m4) e la decisione di architettura
 > in [ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md); §4–§5 (timeline e replay)
 > completati in **M5.1**, con i moduli e i test per step in §9–§10 e la decisione di architettura in
-> [ADR 0017](../adr/0017-timeline-and-replay-are-views-over-the-recorded-session.md).
+> [ADR 0017](../adr/0017-timeline-and-replay-are-views-over-the-recorded-session.md); §11 (la card *Aggro lost*, M10,
+> dopo la `v1.1.0`) completato in **M10.1**, con le decisioni D35–D38 e la domanda Q46.
 
 ## 0. Principi
 
@@ -1124,3 +1125,374 @@ Le sessioni dei test si scrivono con il recorder vero da uno scontro scriptato (
 | **M5.4** | `test_replay.lua`: aprire e chiudere; riproduzione con il tempo finto a ogni velocità, pausa alla fine, salti del client fermo; passi sui momenti registrati; ±5 s; evento seguente e precedente con i filtri; `Focus` con la finestra tagliata ai bordi; `Seek` dentro e fuori dalla vista; dettaglio con le tre categorie e i motivi nei tre esiti; dati mancanti (anche *nessuno*); pausa e rifiuto in combattimento; sessione eliminata mentre è aperta; interruttori spenti; il tick non alloca. `test_coach_wording.lua` esteso alle chiavi `TIMELINE_*` e `REPLAY_*` |
 | **M5.5** | `test_replay_window.lua`: apertura dal pulsante, dalla card, da `/atw replay [n]` e da `REPLAY_REQUESTED`; disposizione larga e a pannello unico; ogni riga della tabella degli stati di §5.5; tasti solo fuori dal combattimento e con il puntatore sopra, gli altri tasti lasciati al gioco; Esc; posizione, dimensione e velocità per personaggio dopo un `/reload`; sola lettura; il tema. `test_config.lua`: lo schema 2 del personaggio e la migrazione da dati dello schema 1. `test_commands.lua`: `/atw replay`. `Tests/long/test_replay_long.lua` (fonte §13, *apertura e chiusura ripetuta del replay*): sessioni ai limiti aperte, riprodotte, cercate e chiuse più di 200 volte, anche in combattimento e con la potatura; pool, righe, regioni e memoria che smettono di crescere. Manuale *Threat Replay* nelle due lingue con le anteprime |
 | **M5.6** | `docs/checklists/M5.md`: ogni riga *Real client* di M5.2–M5.5 e il criterio di uscita |
+
+## 11. *Aggro lost* (M10)
+
+Idea **D** del proprietario (2026-11-27), pianificata il 2026-11-29 ([issue 85](https://github.com/Finland6738/azeroth-threatwarden/issues/85),
+[Q39](SPEC-09-risks-open-questions.md), D31): *perché abbiamo perso l'aggro?* Completato in **M10.1** (2026-11-30);
+decisioni D35–D38 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)), finestra e limiti della card
+proposti in [Q46](SPEC-09-risks-open-questions.md). Si costruisce dietro l'interruttore `aggrolost`, spento su `main`
+fino a M10.R, e si rilascia come `v1.2.0` dopo la `v1.1.0`
+([ADR 0014, aggiornamento del 2026-11-29](../adr/0014-one-version-per-milestone-and-feature-switches.md#update-2026-11-29-milestones-after-v100)).
+Moduli: `Data/AggroLoss.lua` (il modello, nessun frame) e le viste che già esistono; piano per step in §11.13–§11.14.
+
+Dopo uno scontro, per ogni volta che un non tank ha preso il mob, una card *Aggro lost* dice **che cosa è registrato**
+dei secondi prima: chi l'ha preso, da chi e quando, il picco della sua percentuale, come si è chiuso il margine, chi
+altro era sopra WARNING, gli avvisi e i consigli di quei secondi, che cosa mancava; e un collegamento che apre il replay
+su quel momento. **La causa non c'è mai**: la card la dice *non nota*, sempre. Come timeline, replay e Analytics, la
+card **legge** la sessione registrata e non vi scrive nulla: nessuna chiave nuova, nessuno schema nuovo
+([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md),
+[ADR 0017](../adr/0017-timeline-and-replay-are-views-over-the-recorded-session.md),
+[ADR 0018](../adr/0018-analytics-and-export-are-computed-in-memory-and-leave-only-through-a-copy-box.md), D17).
+
+### 11.1 Che cosa dicono i dati, e che cosa no
+
+| Dato | Da dove (SPEC-02 §4) | Che cosa permette |
+|---|---|---|
+| chi prende il mob, da chi, quando, se trattati da tank | eventi `A` (`u`, `v`, `a`, `b`) | chi, da chi, quando: **rilevato** |
+| la percentuale di ogni unità che il monitor leggeva | righe con un numero (`p`, codici `0`–`4`) | picco, margine e tendenza del **preso**, relativi a chi teneva il mob |
+| gli stati mostrati | eventi `S` | WARNING e DANGER del preso e degli altri (soglie in `values`, stati del gioco in `state`) |
+| avvisi e consigli mostrati | eventi `L`, `H` | che cosa il giocatore ha visto in quei secondi, con la categoria e la confidenza registrate |
+| buchi e modalità | righe con un motivo, `T`; eventi `M`, `G`, `T` senza mob, `Z` | che cosa non era leggibile, e perché |
+| morti | eventi `D` (**[probe P7]**) | una morte registrata nella finestra |
+
+Non c'è, e quindi la card **non lo dice mai**:
+
+- **la causa** (un taunt resistito o mancato, una riduzione della threat, un'abilità, un nuovo mob tirato, una
+  distanza): serve il combat log, che un addon su Forever non legge (`CombatLogGetCurrentEventInfo` assente dal dump,
+  [SPEC-09 R3](SPEC-09-risks-open-questions.md)); taunt e abilità non si registrano (REC-03, D10);
+- **la threat grezza del tank** e il suo andamento: le righe hanno la percentuale **scalata**, relativa a chi tiene il
+  mob ([SPEC-03 §2.2](SPEC-03-threat-monitor-ui.md#22-modalità-values)); chi tiene il mob sta sempre a 100 %. Una
+  percentuale del preso che sale può voler dire che la sua threat è salita **o** che quella del tank è scesa: la
+  registrazione non sa quale (§11.9);
+- danni, cure, distanze, posizioni.
+
+### 11.2 Regole
+
+- **AL-01** MUST: la card mostra **solo** fatti registrati (rilevati) e calcolati o stimati da quelli, dalle righe e
+  dagli eventi della sessione (REC-10, RPL-01, ANA-03): la stessa sessione dà le stesse card (test). Nulla si
+  interpola, si media o si ricostruisce; ogni valore porta la sua categoria (ADR 0003, DAT-04): *rilevata*,
+  *calcolata*, *stimata*. Mai una previsione, mai un'ipotesi (D9, D15).
+- **AL-02** MUST: ogni card dice **The cause is not known.** (*La causa non è nota.*), in ogni esito (§11.8), anche
+  quando ogni altro valore c'è; nell'esportazione la causa è una riga *Not available* con il motivo `no-combat-log`
+  (§11.12). Nessun testo dice o lascia intendere una causa (WR-03): niente *because*, *after your*, *due to*,
+  *perché*, *dopo il tuo*, nessun nome di abilità o di classe (WR-04), nessun *taunt* né *resist*. La card non dice nemmeno *the
+  tank lost threat* o *Ana gained threat*: dice che il **margine** si è chiuso (§11.1, §11.9).
+- **AL-03** MUST (WR-05, ANA-01): nessuna colpa e nessun giudizio. Si scrive *Ana took the enemy from Thrall*, come la
+  timeline (§4.5), mai *stole*, *pulled*, *fault*, *should*; nessun conteggio di perdite per persona ordinato, nessuna
+  classifica; le card sono in ordine di tempo.
+- **AL-04** MUST (DAT-02, RPL-07): ciò che manca si dice **Not available** con il motivo, **Insufficient data** o
+  **Unknown**, mai un numero; un margine non attraversa mai un buco (§11.5, §11.7). *No … recorded* (mai *no …*) per
+  ciò che poteva solo non essere registrato (morti, avvisi).
+- **AL-05** MUST: le perdite che hanno una card sono **esattamente** le *perdite dell'aggro* del report (§3.2, ogni
+  `A` con `a = 0` contata da `Report.Walk`) e il loro numero è quello della riga del report e di `aggroTaken` di
+  Analytics sulla stessa sessione (test).
+- **AL-06** MUST (WR-01–WR-07 sulle chiavi `AGGROLOST_*`): le parole passano la prova di `test_coach_wording.lua`,
+  estesa in M10.3 con *taunt*, *resist*, *stole*, *pulled*, *fault*, *blame*, *should have* e le loro forme
+  italiane; la tendenza è *stimata* (`~`, *Estimate* nel tooltip, la confidenza); la nota sulla percentuale relativa usa
+  *may* (*può*) e dice che la registrazione non sa quale delle due (§11.9).
+- **AL-07** MUST (ADR 0014): con l'interruttore `aggrolost` spento nulla si calcola, nulla si mostra, nulla cambia nel
+  report, nella timeline, nel replay, in Analytics e nell'esportazione rispetto alla `v1.1.0` (byte per byte per
+  l'esportazione); nessun dato si scrive con l'interruttore acceso o spento.
+
+### 11.3 Quali perdite hanno una card
+
+Una card per ogni perdita di AL-05, in ordine di tempo (a pari tempo, nell'ordine degli eventi). Il **tipo** della
+perdita viene dall'evento `A` e dall'intestazione:
+
+| Tipo | Quando | Prima riga della card (proposte `enUS`) | Da chi |
+|---|---|---|---|
+| `from` | `v` è un'unità con una voce (il vecchio detentore è noto) | *Ana took the enemy from Thrall (tank)*; senza *(tank)* se `b = 0` | il nome del vecchio, il suo ruolo registrato e *trattato da tank* (`b`), rilevati |
+| `first` | `v = 0` in un periodo di combattimento iniziato da `C` con `a = 1` o `2`, o dopo un cambio del mob monitorato: nessun detentore prima nella registrazione | *Ana held the enemy first: no earlier holder recorded* | *Unknown* (*no earlier holder recorded*) |
+| `reload` | `v = 0` nel primo periodo di combattimento di una sessione che continua dopo un `/reload` (`C` con `a = r`, `after`, §1.6), prima di ogni altro `A` di quel mob | *Ana held the enemy when the recording continued after a reload* | *Unknown*: *who held it before is in the previous recording* con il collegamento alla sessione `after` (come *Continued from…* del replay) |
+
+- **Famiglio**: se il preso è un famiglio (`pet = true`, o un token da famiglio `pet`, `partypetN`, `raidpetN`) la
+  card lo dice accanto al nome (*Your pet*, *pet*), rilevato; le regole sono le stesse. Un famiglio non è mai trattato da
+  tank dal monitor (SPEC-03 §2.1), quindi ogni sua presa è una perdita.
+- **Non hanno una card**: un `A` con `a = 1` (un tank che prende o riprende il mob: *cambi di tank* del report, o il
+  ritorno a un tank, §11.6); un `A` fuori dal combattimento, senza mob o con un'unità senza voce (oltre 61, `Z u`): il
+  report non lo conta e la card nemmeno.
+- **Perdite vicine** (il mob che passa più volte in pochi secondi): una card per ognuna; la finestra di una comincia al
+  più all'`A` precedente dello stesso mob (§11.4), quindi due card non contano due volte la stessa salita.
+- **Eventi fermati al limite** (`Z e`): le perdite dopo non sono registrate; sopra le card una riga dice *Events
+  stopped at 4:12 (limit reached): later aggro losses were not recorded.* e il numero è *at least* (come il report).
+- **Nessuna perdita**: con dati leggibili, *No aggro loss by a non-tank recorded* (mai *no aggro loss*); senza nulla di
+  leggibile, la riga del report *Not available* con il motivo (§11.8) e nessuna card.
+
+### 11.4 La finestra prima della perdita
+
+- Per una perdita al tempo `t` (decimi), la **finestra** è `[from, t]` con `from = t − AggroLoss.WINDOW`,
+  **`AggroLoss.WINDOW` = 50** decimi (**5 s**, una costante: [Q46](SPEC-09-risks-open-questions.md)), estremi compresi.
+  5 s è la metà prima della finestra ±5 s del replay (RPL-08) e, a 2 Hz, dà circa 10 letture: abbastanza per la
+  confidenza alta della tendenza (8 campioni, SPEC-03 §2.5), che in 3 s a 2 Hz non si raggiunge mai.
+- **Taglio**: `from` non va mai prima di nessuno di questi, e la card dice il primo che taglia (*Window: 2.1 s, since
+  combat started*):
+  - l'inizio del periodo di combattimento che contiene `t` (`combat`; dopo un `/reload` è il `C` con `a = r`);
+  - l'inizio del periodo del mob (l'ultimo `T` verso quel mob, `target`);
+  - l'`A` precedente **dello stesso mob** nello stesso periodo di combattimento (`holder`): prima di quello le
+    percentuali erano relative a un altro detentore (come l'azzeramento di SPEC-03 §2.5).
+- Una finestra più corta di **1 s** (`AggroLoss.MIN_WINDOW` = 10 decimi) ha picco e margine *Insufficient data*
+  (`short-window`); chi, da chi, quando e i fatti degli eventi restano.
+- La riga *Report* di §3.2 (*+N points in the 3 s before*, `Report.POINTS_WINDOW`) **non cambia** con l'interruttore
+  acceso: dice i suoi 3 s, la card i suoi 5 s, e ognuna scrive la sua finestra (Q46).
+
+### 11.5 Il picco, il margine e la tendenza
+
+Le **letture del preso** nella finestra sono le sue righe con un numero sullo stesso mob, con `from ≤ tr ≤ t`, che
+dicono che **non** teneva il mob: codici `0` e `1`, e `4` solo con `p < 1000` (la situazione non letta, ma sotto
+100 %). Le righe `2` e `3` (tiene il mob) e `4` da 100 % in su non contano: sono di dopo la presa o non dicono chi la
+teneva (come *Closest to the tank* di SPEC-06 §1.4).
+
+| Valore | Come | Categoria | Si mostra |
+|---|---|---|---|
+| **Picco** | la lettura più alta del preso nella finestra, con l'ora e quanto prima della perdita | rilevata (*highest recorded*: fra due letture poteva essere più alta, §3.2); `p = 3843`: *at least 384.3 %*, stimata | *Highest recorded: 98.6 % at 1:12.1 (0.3 s before)* |
+| **Corsa** | le letture del preso dalla **fine** della finestra all'indietro finché il tratto fra due letture consecutive non è *nessuno* secondo §4.3 (un buco, una riga senza numero, `G`, `M` verso `state` o `none`, `c`, l'uscita dalla lista, lo `Z` dei campioni), con in più l'`A` dello stesso mob di §11.4 | — | la parte della finestra su cui valgono le righe sotto; se comincia dopo `from`, la card dice da quando e perché la parte prima manca (§11.7) |
+| **Inizio e fine** | la prima e l'ultima lettura della corsa | rilevate | *71.0 % at 1:07.6 → 96.2 % at 1:12.1* |
+| **Margine** | `100 − p` della prima e dell'ultima lettura: quanti punti mancavano a chi teneva il mob (SPEC-02 §2) | calcolato | *29.0 → 3.8 points from the holder* |
+| **Chiusura** | fine − inizio, in punti, e il tempo fra le due letture | calcolata | *+25.2 points in 4.5 s*; con fine ≤ inizio *No rise recorded in the window* (−3.1 points, mai nascosto) |
+| **Tendenza** | pendenza ai minimi quadrati sulle letture della corsa, con le soglie e la confidenza di [SPEC-03 §2.5](SPEC-03-threat-monitor-ui.md#25-trend-e-tempo-al-superamento-datathreatcalclua): almeno **3** letture su almeno 0,5 s, `high` con 8 e R² ≥ 0,8, `medium` con 5 e R² ≥ 0,5, `low` altrimenti | stimata, con la confidenza | *~+5.6 points/s, medium confidence (9 readings)*; con confidenza `low` nel colore attenuato come la freccia del monitor; mai un tempo previsto |
+
+- **Insufficient data**: nessuna lettura nella finestra (`no-readings`, se l'unità non ha neanche un buco registrato:
+  non era letta, per esempio oltre `maxUnits`), una sola lettura nella corsa (`few-values`: il picco c'è, il margine
+  no), meno di 3 letture o meno di 0,5 s per la tendenza (`few-values`), finestra corta (`short-window`).
+- **Not available**: §11.7 e §11.8 (buco, *state only*, nulla di leggibile, campioni fermi al limite).
+- La regressione è **la stessa** del monitor: M10.2 la espone da `Data/ThreatCalc.lua` come funzione su un elenco di
+  letture, che `ThreatCalc.Trend` usa a sua volta (il monitor non cambia); la regola dei tratti è quella di
+  `Data/Timeline.lua` (§4.3), esposta e non copiata, come M5.2 fece con il report.
+- Le percentuali con un decimale, la tendenza con un decimale e il segno, i tempi `m:ss.t` (come il replay).
+
+### 11.6 Gli altri fatti della finestra
+
+| Riga | Da | Categoria | Si mostra (proposte `enUS`) |
+|---|---|---|---|
+| **Stato del preso** | gli intervalli di stato del richiamo `state` di `Report.Walk` che toccano la finestra | calcolata in `values` (soglie `rec`), rilevata in `state` (*game state*) | *Ana: Warning from 1:09.1, Danger from 1:11.0* (*thresholds 82 / 91* nel tooltip) · *Ana: Safe during the window* |
+| **Chi teneva il mob** | il detentore prima della perdita (`v`) e da quando (l'`A` che gliel'aveva dato) | rilevata (chi), calcolata (da quando) | *Thrall held it from 0:02.1* |
+| **Altri sopra WARNING** | le unità diverse dal preso e dal detentore con uno stato WARNING o DANGER sullo stesso mob in un momento della finestra; per ognuna lo stato più alto e, in `values`, la lettura più alta nella finestra | stato: calcolata o rilevata come sopra; lettura: rilevata | *Also above Warning: You (Danger, 93.0 %), Jaina (Warning)*; al più `AggroLoss.MAX_OTHERS` = **5**, poi *and N more*; nell'ordine del report (il giocatore, i tank designati, poi l'indice: AL-03), mai per valore. Nessuna: *No other unit above Warning recorded* |
+| **Avvisi** | eventi `L` nella finestra (estremi compresi: anche l'avviso `aggro` della perdita stessa) | quella registrata dell'avviso, con la confidenza | *Alerts: Danger · Ana · 1:11.0 · muted* (le parole del marcatore `L` di §4.5) |
+| **Consigli** | eventi `H` nella finestra | quella registrata, con la confidenza | *Coach tip (rule D3) at 1:10.2*: le parole del consiglio non sono registrate e non si ricostruiscono (D15) |
+| **Morti** | eventi `D` nella finestra **[probe P7]** | rilevata | *Thrall died at 1:12.0*; senza: *No death recorded in the window* (mai *no deaths*) |
+| **Dopo** | l'`A` seguente dello stesso mob, o la fine del periodo di combattimento, del periodo del mob o della registrazione | rilevata (chi), calcolata (quanto); *at least* (stimata) se finisce per un cambio del mob, per l'interruzione o per `Z e` | *Ana held it for 3.8 s, then Thrall (tank) again* · *…then Jaina* (anch'essa una perdita, con la sua card) · *…until combat ended* · *at least 2.0 s: the enemy changed* · *at least 1.4 s: recording interrupted* |
+
+Avvisi, consigli e morti: insieme al più `AggroLoss.MAX_LIST` = **6** righe, poi *and N more* (l'elenco intero è
+nell'esportazione e nell'elenco degli eventi del replay).
+
+### 11.7 Buchi e dati mancanti
+
+- Nella finestra si cercano i buchi di §4.4 che la toccano: del mob intero (`mode`, `tick`, `nomob`, `limit`), del
+  preso e del detentore (`unknown`, `stale`); più i tratti *state only* (una voce del mob, come `Replay.Missing`) e il
+  preso senza letture mentre i valori erano leggibili.
+- La riga **Missing** li elenca con le parole del replay (§5.3): *Ana: no readings 1:08.0–1:09.6 (secret value)*,
+  *Recording paused 1:10.0–1:11.2*, *State only, no percentages 1:07.4–1:09.0*, *Samples stopped at 3:10 (limit
+  reached)*; senza nulla: *No missing data in this window* (come RPL-08). Il **tempo sconosciuto** del preso nella
+  finestra (l'unione dei suoi buchi e di quelli del mob) è calcolato e sta accanto al picco (*2.4 s of the window
+  unknown*).
+- **Un buco non si attraversa**: la corsa di §11.5 finisce al buco, quindi inizio, margine, chiusura e tendenza valgono
+  solo dopo l'ultimo buco, e la card lo scrive (*From 1:09.6: the readings before are missing (secret value)*). Senza
+  letture dopo il buco, margine, chiusura e tendenza sono **Not available** con il motivo del buco, mai un numero. Il
+  picco resta *highest recorded* su tutte le letture della finestra, con il tempo sconosciuto accanto.
+
+### 11.8 I tre esiti
+
+L'esito di una card si decide sulla **finestra**, con le regole di §4.6 (le bande della modalità e le righe del preso):
+
+| Esito della finestra | Chi, da chi, quando, dopo | Picco, margine, tendenza | Stati (preso, altri) | Avvisi, consigli, morti | Testo in più |
+|---|---|---|---|---|---|
+| **values** | sì (rilevati) | sì (§11.5) | dalle soglie registrate | sì | — |
+| **state** (*state only*) | sì | *Not available* (`state-only`) | gli **stati del gioco**, senza numeri | sì | *Percentages were not available here (state only): who took the enemy and the game states are shown.* |
+| **none** (nulla di leggibile nella finestra) | sì: l'`A` stesso è registrato | *Not available* con il motivo della modalità (`secret`…) | *Not available* | sì (morti; avvisi non scattano senza stati) | *Nothing was readable in the 5 s before (secret value).* |
+| **mixed** | sì | solo sulle letture dei tratti `values`, con la corsa che si ferma alla banda (§11.7) | soglie e stati del gioco, ognuno con la sua base | sì | la riga *Missing* con la banda |
+| **campioni fermi** (`trunc ≤ from`) | sì (gli eventi continuano) | *Not available* (`limit`) | sì (gli `S` sono eventi) | sì | *Samples stopped at 3:10 (limit reached).* |
+
+- Una sessione **senza nulla di leggibile** non ha eventi `A` (senza letture il detentore non si conosce): nessuna card;
+  la riga del report *Aggro losses: Not available* con il motivo prevalente basta.
+- Una sessione **interrotta** vale fino all'ultimo record (§3.1): una perdita vicina alla fine ha *Dopo* con *at least*
+  e *recording interrupted*.
+- *The cause is not known.* in **ogni** riga di questa tabella (AL-02).
+
+### 11.9 La threat grezza del tank: non si registra
+
+**Decisione (D37, proposta in [Q46](SPEC-09-risks-open-questions.md))**: la `rawThreat` della lettura (SPEC-02 §1) **non
+si registra**; nessuna colonna nuova, nessuno schema nuovo dell'account. La card mostra il margine che si chiude (la
+percentuale del preso relativa al detentore) e lo dice: *Percentages are relative to the holder: a rise may come from
+Ana's threat or from Thrall's.* (*Le percentuali sono relative a chi tiene il mob: una salita può venire dalla threat di
+Ana o da quella di Thrall.*), con la categoria *detected* della percentuale nel tooltip.
+
+Perché:
+
+- **la causa resta non nota anche con la threat grezza**: sapere che la threat del tank è scesa non dice perché (un
+  taunt, una morte, una riduzione, un mob nuovo: R3), e la card non lo direbbe comunque (AL-02);
+- **il monitor non la mostra**: si registra ciò che il monitor ha letto e mostrato (ADR 0016, §0); il significato dei
+  valori grezzi su Forever e quanto spesso sono segreti in un gruppo non sono provati (**[probe P2, P3]**, R2);
+- **costo**: una colonna `r` con la threat grezza di ogni riga chiede 4 caratteri in base 62 (i valori superano 3 843),
+  cioè circa **+50 %** della dimensione dei campioni (30 000 righe: circa +120 KB, oltre i 320 KB di §1.7), lo schema
+  10 dell'account con una migrazione delle sessioni (quelle vecchie direbbero comunque *Not available*) e un nuovo
+  `Session.LIMITS`.
+
+Alternativa (Q46): la colonna `r` con lo schema 10, scritta solo con l'interruttore acceso e letta dalla card come
+*andamento del detentore*; si sceglie solo se il probe P2 mostra valori grezzi leggibili e il proprietario lo chiede.
+
+### 11.10 Il modello (`Data/AggroLoss.lua`)
+
+Nessun frame, nessuna funzione del gioco. Si calcola **con il report**: `Report.Build`, con l'interruttore acceso,
+chiama `AggroLoss.Compute(s, d, report, step)` sulla **stessa** decodifica `d` (nessuna seconda `Storage.Decode`),
+con i richiami `state` e `holder` di `Report.Walk` (i risultati del report non cambiano, come in M5.2 e M6.2), le righe
+numerate del preso già raccolte dal report (`unit.numbered`, con le ricerche binarie di `pointsBefore`) e al più un
+passaggio breve sugli eventi per i tagli, gli avvisi, i consigli e le morti di ogni finestra. A fette come il report
+(ADR 0022, `Scheduler.Frame`, `Report.SLICE`); il risultato sta in `report.aggroLost`, in memoria, si butta con il
+report (§3.4): mai salvato.
+
+```lua
+report.aggroLost = {
+    count = 3, lower = nil,            -- le perdite (= la riga del report, AL-05); lower = true con Z e
+    eventsCut = nil,                   -- t dello Z e, se c'è
+    list = { Loss, … },                -- in ordine di tempo
+}
+Loss = {
+    t = 724, mob = 1, to = 3, from = 1,          -- l'evento A: tempo (decimi), indici; from nil per first e reload
+    kind = "from", pet = nil,                    -- from | first | reload; pet = true per un famiglio (§11.3)
+    toTank = false, fromTank = true,             -- a e b dell'evento
+    pull = 2, after = nil,                       -- il periodo di combattimento; l'id della sessione after per reload
+    window = { 674, 724 }, cut = nil,            -- [from, t]; cut = combat | target | holder (§11.4)
+    outcome = "values",                          -- values | state | none | mixed | limit (§11.8)
+    cells = {                                    -- celle come quelle del report: { key, category, status, value, reason, lower }
+        peak = c, run = c, start = c, finish = c, margin = c, change = c, trend = c,
+        unknown = c, state = c, holder = c, others = c, alerts = c, tips = c, deaths = c, after = c,
+        cause = { key = "cause", category = "unknown", status = "na", reason = "no-combat-log" },
+    },
+    missing = { { kind, from, to, reason, u }, … },   -- §11.7, le voci di Replay.Missing nella finestra
+}
+```
+
+- `AggroLoss.Text(report, loss, cell)` e `AggroLoss.Tooltip(…)` danno le parole (chiavi `AGGROLOST_*`) per la card, il
+  tooltip del marcatore e il testo dell'esportazione: le stesse parole ovunque.
+- Costanti, ognuna in un solo punto (Q46): `AggroLoss.WINDOW` = 50, `MIN_WINDOW` = 10, `MAX_OTHERS` = 5, `MAX_LIST` = 6,
+  `SHOWN` = 3 (le card aperte, §11.11), `MAX_CARDS` = 20.
+- **Costo**: per perdita una ricerca binaria sulle righe del preso e sugli eventi, poi solo le righe e gli eventi della
+  finestra; una sessione al limite con molte perdite resta entro **1 000 000** di istruzioni per frame
+  ([SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86), Q37), misurato in
+  `Tests/long/test_frame_budget.lua`.
+- Con l'interruttore spento `Report.Build` non chiama nulla e `report.aggroLost` è `nil` (AL-07).
+
+### 11.11 La card, il marcatore e il collegamento al replay
+
+**Card *Aggro lost*** (M10.3, `UI/Reports.lua`, solo con l'interruttore): nel report, **dopo la card *Fight* e prima
+delle card delle unità**, una per perdita in ordine di tempo; le prime `SHOWN` = **3** aperte, le altre chiuse in una
+riga *and 5 more aggro losses* che un clic apre (al più `MAX_CARDS` = **20** card; oltre, *12 more: see the export or
+the replay's event list*). Ogni valore ha l'indicatore della sua categoria come le altre card del report (stimato nel
+colore `warn`, sconosciuto `text-3`) e il tooltip con categoria, base, motivo e finestra.
+
+```
+┌ Aggro lost · 1:12.4 · Hogger · pull 2 ──────────────────────── ▶ Open in replay ┐
+│ ⚠ Ana took the enemy from Thrall (tank)                                          │
+│   Ana held it for 3.8 s, then Thrall (tank) again                                │
+│ In the 5 s before (1:07.4–1:12.4)                                                │
+│   Highest recorded    98.6 % at 1:12.1 (0.3 s before)                       D    │
+│   Ana                 71.0 % → 96.2 % (1:07.6 → 1:12.1) · +25.2 points      D C  │
+│   Points from holder  29.0 → 3.8                                            C    │
+│   Trend               ~+5.6 points/s · medium confidence                    E    │
+│   States              Ana: Warning from 1:09.1, Danger from 1:11.0          C    │
+│   Also above Warning  You (Danger, 93.0 %), Jaina (Warning)                 C    │
+│   Alerts and tips     Danger · Ana · 1:11.0 · Coach tip (rule D3) 1:10.2    D    │
+│   Missing             No missing data in this window                             │
+│ The cause is not known. Percentages are relative to the holder: a rise may come  │
+│ from Ana's threat or from Thrall's.                                              │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- I testi stanno alla larghezza minima della scheda Reports nelle due lingue (M10.3, `test_ui_texts.lua`); una riga
+  troppo lunga va a capo, mai tagliata senza tooltip. *state only*, nulla di leggibile e campioni fermi hanno le righe e
+  la nota di §11.8. In sola lettura la card è uguale (legge soltanto).
+- **Marcatore della timeline**: il tooltip del marcatore `A` di un non tank (§4.5), nella card *Timeline* del report e
+  nel replay, aggiunge dopo la sua riga il picco, la chiusura con la tendenza e *The cause is not known.* (tre righe,
+  dentro le 16 del tooltip; in un gruppo di marcatori solo per quello in cima). Il **dettaglio dell'evento** del replay
+  (§5.3, `Replay.EventDetail`) per un `A` di un non tank aggiunge le righe della card.
+- **Il collegamento** (*Open in replay*, icona `play`, solo con gli interruttori `replay` e `timeline`; spento con il
+  tooltip per una registrazione aperta o danneggiata): emette `REPLAY_REQUESTED(id, t, lossT, lossU)` con `t` = `from`, e i due
+  argomenti nuovi facoltativi `lossT` (il tempo della perdita) e `lossU` (l'indice del preso): numeri, mai nomi. Il replay si apre (o, già
+  aperto su quella sessione, resta) e **atterra**:
+  - il **cursore all'inizio della finestra** (`from`, tagliato come §11.4), in pausa;
+  - il **focus sull'evento `A`** della perdita (il marcatore con quel `t`, `k = "A"`, quella `u` e `a = 0`), con la
+    selezione della finestra ±5 s di `Replay.Focus` (RPL-08) e, se la sessione è più lunga di 20 s, la vista sulla
+    selezione: M10.3 dà a `Replay.Focus(i, cursor)` un secondo argomento facoltativo, il cursore dentro la finestra
+    dell'evento invece del suo tempo;
+  - il preso e il vecchio detentore fra le **serie mostrate** (al posto delle ultime scelte in automatico, al più 6, come
+    §5.4), l'elenco degli eventi sulla riga dell'`A`, il dettaglio dell'evento;
+  - *Play* riproduce i 5 s prima fino alla presa e oltre.
+  In combattimento il collegamento apre e atterra come la card *Timeline* (cercare e passare a un evento funzionano), ma
+  *Play* resta spento fino alla fine del combattimento ([Q18](SPEC-09-risks-open-questions.md)). Senza il marcatore
+  (un caso che non dovrebbe esistere) il replay apre a `from` senza focus.
+- **Parole** (chiavi `AGGROLOST_*` in `enUS` e `itIT`, M10.3); *Why did we lose aggro?* (*Perché abbiamo perso
+  l'aggro?*) è il titolo della sezione del manuale, non della card: la card non risponde a un perché.
+- **Anteprime** (ADR 0013, dati inventati, `tools/make_mockups.py`, inglese e italiano): `report-aggro-lost` (tre card,
+  una chiusa, nei tre temi), `report-aggro-lost-state` (*state only*) e `replay-aggro-lost` (il replay atterrato).
+- **Manuale** (M10.3): le pagine *Combat Reports* e *Threat Replay* e una sezione *Why did we lose aggro?* nelle due
+  lingue: che cosa dice la card, che cosa non può dire (la causa, la threat del tank) e perché.
+
+### 11.12 Esportazione e confronto
+
+M10.4, solo con l'interruttore; con l'interruttore spento l'esportazione è byte per byte quella della `v1.1.0` (AL-07).
+
+- **CSV di *This fight*** (SPEC-06 §4.3): una colonna nuova **in fondo**, `loss` (il numero della perdita, 1, 2…; vuota
+  per le altre righe), e per ogni perdita una riga per metrica, con `unit` = il preso (nomi sostituiti come le altre
+  unità, Q15): `loss_time_s`, `loss_kind` (`from`, `first`, `reload`), `loss_from` (il nome del vecchio detentore,
+  sostituito), `loss_from_tank` (`yes`, `no`), `loss_pet` (`yes` o vuota), `loss_window_s`, `loss_window_cut`,
+  `loss_outcome`, `loss_peak_pct`, `loss_peak_t_s`, `loss_start_pct`, `loss_start_t_s`, `loss_end_pct`, `loss_end_t_s`,
+  `loss_margin_start_pts`, `loss_margin_end_pts`, `loss_change_pts`, `loss_trend_pts_s`, `loss_trend_confidence`,
+  `loss_unknown_s`, `loss_others_above_warning` (il numero), `loss_alerts`, `loss_tips`, `loss_deaths`, `loss_held_s`
+  e `loss_cause` (vuota, `status` `na`, `reason` `no-combat-log`); ognuna con `category`, `status`, `reason`,
+  `at_least` e `basis` come le altre (EXP-06). L'intestazione è fissa con l'interruttore acceso.
+- **Testo** (SPEC-06 §4.4): dopo le righe del report una sezione *Aggro lost* con un blocco per perdita, le parole della
+  card, la categoria fra parentesi dopo ogni valore e, in fondo a ogni blocco, *The cause is not known.*; i nomi
+  sostituiti come altrove. Al più `MAX_CARDS` blocchi, poi *N more aggro losses in the CSV*.
+- **Eventi** e **letture**: invariati (gli eventi `A` ci sono già, `kind=to_non_tank`).
+- **Confronto** (SPEC-06 §2): il numero delle perdite c'è già (`aggroTaken`, `taken_by_non_tank`); si aggiunge la
+  **mediana del picco** delle perdite di ogni scontro (`loss_peak_median_pct`, colonna in fondo al CSV e riga nel testo,
+  calcolata), solo dove SPEC-06 §2 confronta percentuali (scontri con valori, stesse soglie), con la mediana fra gli
+  scontri negli aggregati; nessun nome, nessuna persona ordinata (ANA-01, D19). Uno scontro senza perdite con un picco
+  non entra nella mediana e lo dice (*no peak recorded*).
+
+### 11.13 Moduli, interruttore e diagnostica
+
+| File | Responsabilità | Bus | Step |
+|---|---|---|---|
+| `Core/Features.lua`, `Tests/test_features.lua` | l'interruttore `aggrolost`, spento fino a M10.R | — | M10.2 |
+| `Data/AggroLoss.lua` (nuovo, nessun frame; nel TOC dopo `Data/Report.lua`) | il modello di §11.3–§11.10, le parole | — (lo chiama `Report.Build`) | M10.2 |
+| `Data/Report.lua` (cambio) | con l'interruttore acceso, `AggroLoss.Compute` nella stessa costruzione, a fette, e `report.aggroLost`; i risultati del report non cambiano | — | M10.2 |
+| `Data/ThreatCalc.lua`, `Data/Timeline.lua` (cambi) | la regressione su un elenco di letture e la regola dei tratti di §4.3, esposte; monitor e timeline non cambiano | — | M10.2 |
+| `UI/Reports.lua`, `UI/Timeline.lua`, `Data/Replay.lua`, `UI/ReplayWindow.lua` (cambi) | le card, il tooltip del marcatore, il dettaglio dell'evento, il collegamento e l'atterraggio (`Replay.Focus(i, cursor)`), le serie | emette e ascolta `REPLAY_REQUESTED(id, t, lossT, lossU)` | M10.3 |
+| `Data/Export.lua`, `Data/Compare.lua`, `UI/Analytics.lua` (cambi) | le righe e la colonna `loss`, il testo, la mediana del picco nel confronto | — | M10.4 |
+| `Locales/enUS.lua`, `Locales/itIT.lua` | le chiavi `AGGROLOST_*` (M10.3) ed `EXPORT_*`/`ANALYTICS_*` nuove (M10.4) | — | M10.3, M10.4 |
+
+- L'interruttore `aggrolost` è nuovo in M10.2; `test_features.lua` lo tiene spento nel codice rilasciato fino alla
+  `v1.2.0` (M10.R lo aggiunge a `SHIPPED_ON`). I test che lo vogliono spento lo mettono a `false` in `M.features`.
+- **Bus**: `REPLAY_REQUESTED` prende i due argomenti facoltativi `lossT` e `lossU` (M10.3 aggiorna
+  [SPEC-01 §3.3](SPEC-01-platform-architecture.md#33-eventi-del-bus)); nessun evento nuovo.
+- **Nessun dato nuovo**: nessuna chiave nelle sessioni, nessuno schema (l'account resta allo schema 9); le card aperte o
+  chiuse stanno in memoria fino al `/reload` (D17).
+- **`/atw debug`**, sezione *Timeline and replay*: una riga *Aggro lost* con l'interruttore, le perdite dell'ultimo
+  report e i millisecondi e i frame del loro calcolo. Mai nomi, zone o mob.
+
+### 11.14 Test per step
+
+Le sessioni dei test si scrivono con il recorder vero da uno scontro scriptato (`Fight`, nei tre esiti di
+`Fight.OUTCOMES`) o si costruiscono a mano con `Data/Session.lua` per un caso esatto, come in M5 e M6.
+
+| Step | Test e casi |
+|---|---|
+| **M10.2** | `test_aggro_loss.lua`: sessioni note con card note al decimo di secondo: ogni tipo (`from` con `b` 1 e 0, `first` all'inizio e dopo un cambio del mob, `reload` con `after`), un famiglio, perdite vicine (la finestra tagliata all'`A` precedente), ogni taglio (`combat`, `target`, `holder`) e la finestra sotto 1 s; picco con le righe `2`, `3`, `4` escluse e `4` sotto 100 % compresa, `p = 3843`; corsa fermata da ogni causa di §4.3; un buco nella finestra (margine solo dopo, *Not available* con il motivo senza letture dopo, mai un numero); tendenza alle soglie di confidenza e uguale a `ThreatCalc` sulle stesse letture; ogni riga di §11.6 (altri sopra WARNING oltre 5, avvisi e consigli, morti, *Dopo* in ogni modo); ogni esito di §11.8 e la sessione senza nulla di leggibile (nessuna card); interrotta, troncata, `Z e`; AL-05 (il numero uguale alla riga del report e ad `aggroTaken`); stessa sessione, stesse card; costruzione a fette uguale a quella intera; la sessione identica prima e dopo; interruttore spento (nulla calcolato, report uguale). In `test_report.lua` il report invariato con l'interruttore acceso; `test_features.lua`; `Tests/long/test_frame_budget.lua` e una sessione al limite con molte perdite in `Tests/long/` |
+| **M10.3** | in `test_reports.lua` le card (ordine, tre aperte, *and N more*, `MAX_CARDS`, ogni esito, indicatori e tooltip, sola lettura, interruttore spento: la scheda come nella `v1.1.0`); in `test_replay_window.lua` e `test_replay.lua` il collegamento (cursore a `from`, focus sull'`A`, selezione, vista, serie, dettaglio; finestra già aperta sulla stessa sessione; in combattimento *Play* spento; senza `replay`); in `test_timeline_widget.lua` il tooltip del marcatore; in `test_coach_wording.lua` le chiavi `AGGROLOST_*` (AL-02, AL-03, AL-06: la frase della causa presente, nessuna parola di causa, colpa o abilità, *may* nella nota); in `test_ui_texts.lua` le chiavi e le larghezze alla dimensione minima nelle due lingue |
+| **M10.4** | in `test_export.lua` le righe e la colonna `loss` (categoria, stato, `at_least`, `loss_cause` `na`), il testo con *The cause is not known.* per blocco, i nomi sostituiti anche in `loss_from` e nei testi della card, l'esportazione byte per byte uguale alla `v1.1.0` con l'interruttore spento; in `test_compare.lua` e `test_metrics.lua` la mediana del picco solo fra scontri con valori e stesse soglie, nessun nome, nessun ordine di persone |
+
+### 11.15 Cosa aspetta il probe e il gioco
+
+- **[probe P6]** che `AGGRO_CHANGED` (dal detentore letto dallo Scanner) arrivi a ogni cambio vero in un gruppo, e con
+  quale ritardo rispetto alle letture: la fine della finestra è il tempo dell'evento `A`, non quello della presa nel
+  server.
+- **[probe P2, P4]** il significato di `scaledPercent` su Forever (100 % = prende il mob, la regola del 110 % / 130 %):
+  il picco e i punti dal detentore si leggono così; la threat grezza (§11.9).
+- **[probe P3]** quale esito hanno le finestre nei gruppi veri: se le istanze sono *state only*, le card diranno stati e
+  chi, senza numeri.
+- **[probe P7]** le morti nella finestra; **[probe P12]** il tipo `reload`.
+- **[da provare in gioco]** (checklist M10.5): una perdita provocata apposta in un party con la card e i suoi valori
+  contro ciò che si è visto; il collegamento che apre il replay al posto giusto, anche in combattimento; i testi alla
+  dimensione minima e in italiano; il costo con una registrazione di un raid.

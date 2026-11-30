@@ -8,7 +8,7 @@ moment. The cause stays *not known*. The owner's idea **D** of 2026-11-27, plann
 **Exit criterion:** every aggro loss of a recorded fight has its card with only recorded or calculated facts, the gaps
 named, and a link that lands the replay on the moment; released as `v1.2.0` after `v1.1.0`.
 
-*State (2026-11-29): planned. Nothing is built yet.*
+*State (2026-11-30): specified (M10.1, SPEC-05 §11). Nothing is built yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `aggrolost`, **off** on `main`; M10.R turns it on and tags `v1.2.0` only after
@@ -52,8 +52,16 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
   the replay at the window's start with the loss selected); card, timeline marker, export lines; the switch, tests per
   step and what waits for the game; SPEC-09 new Q for the window and the card's limits; the steps below detailed.
 - Done when:
-  - [ ] SPEC-05 §11 says, for every kind of loss and every outcome, what the card shows and with which category, what
+  - [x] SPEC-05 §11 says, for every kind of loss and every outcome, what the card shows and with which category, what
     it never says, and how the link lands; `check_docs.py` passes.
+  - *Done (2026-11-30)*: SPEC-05 §11 (AL-01–AL-07; one card per loss of the report: `from`, `first`, `reload`, a pet;
+    the 5 s window cut at combat start, target change and the previous `A` of the mob; the peak of the rows that say the
+    unit was not holding; start, end, margin and trend on the run of readings after the last gap, with the monitor's
+    regression and confidence; the other units above Warning, alerts, tips, deaths, what came after; the gaps; the
+    outcomes `values`, `state`, `none`, `mixed`, samples stopped; *The cause is not known.* always); the tank's raw
+    threat **not recorded** (no column, no schema); the link `REPLAY_REQUESTED(id, t, lossT, lossU)` landing at the
+    window's start with the loss focused, also in combat with Play off; the export rows with a `loss` column and the
+    median peak in the comparison; SPEC-00 D35–D38; SPEC-01 the `aggrolost` switch; SPEC-09 Q46 and R9.
 - Real client: none (specification).
 
 ### M10.2 — The model of an aggro loss
@@ -63,7 +71,9 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
 - Scope: the `aggrolost` switch (off) in `Core/Features.lua` and `test_features.lua`; `Data/AggroLoss.lua` (no
   frames): from a session and its report walk (`Report.Walk` hooks, no second decoding), one entry per loss with the
   window, peak, margin and trend with its confidence, the units above Warning, the recorded alerts and tips, the gaps
-  and their reasons; cut into frames like the report (ADR 0022, `Scheduler.Frame`), cached with the report.
+  and their reasons; cut into frames like the report (ADR 0022, `Scheduler.Frame`), cached with the report
+  (`report.aggroLost`, SPEC-05 §11.10); the regression of `Data/ThreatCalc.lua` and the segment rule of
+  `Data/Timeline.lua` exposed, not copied (the monitor and the timeline unchanged); the constants of Q46 in one place.
 - Done when:
   - [ ] Every scripted fight gives the entries of SPEC-05 §11 to the tenth of a second; a gap in the window gives
     *Not available* with its reason, never a number; *state only* and nothing-readable sessions give their forms; a
@@ -77,13 +87,16 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
 - Depends on: M10.2
 - Spec: SPEC-05 §3.6, §4.5, §5.5, §11; ui-style
 - Scope: behind the switch: the *Aggro lost* cards in `UI/Reports.lua` (one per loss, in time order, collapsed beyond
-  three with *and N more*), the category word on every value, *The cause is not known*; the link opens
-  `UI/ReplayWindow.lua` at the window's start with the loss selected (`Replay.Seek`, `Focus`); the marker of the loss on
-  the timeline gets the card in its tooltip; the locale keys; the wiki *Combat Reports* and *Threat Replay* pages and a
-  section *Why did we lose aggro?* (both languages); previews of the card (three themes, both languages).
+  three with *and N more*, at most 20), the category word on every value, *The cause is not known*; the link emits
+  `REPLAY_REQUESTED(id, t, lossT, lossU)` and `UI/ReplayWindow.lua` lands at the window's start with the loss focused
+  (`Replay.Focus(i, cursor)`), the taker and the old holder among the series (SPEC-05 §11.11; SPEC-01 §3.3 updated);
+  the marker of the loss on the timeline gets the card in its tooltip and the replay's event detail its lines; the
+  locale keys; the wiki *Combat Reports* and *Threat Replay* pages and a section *Why did we lose aggro?* (both
+  languages); previews `report-aggro-lost`, `report-aggro-lost-state`, `replay-aggro-lost` (three themes, both
+  languages).
 - Done when:
   - [ ] Each loss of a recorded fight has its card with only the facts of SPEC-05 §11; the link lands the replay on
-    the moment, out of combat only (Q18); the words pass the wording test (no cause, no blame, *may* for the trend);
+    the moment, also in combat, where playback stays off (Q18); the words pass the wording test (no cause, no blame, *may* for the trend);
     the texts fit at the minimum size in both languages; with the switch off the report is as in `v1.1.0`.
 - Tests: additions to `test_reports.lua`, `test_replay_window.lua`,
   `test_timeline_widget.lua`, `test_coach_wording.lua` (the card's keys), `test_ui_texts.lua`.
@@ -94,9 +107,10 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
 - Depends on: M10.3
 - Spec: SPEC-06 §1, §2, §4; SPEC-05 §11
 - Scope: behind the switch: the loss entries in the text and CSV export of *This fight* (fixed English CSV header with
-  the category of each value, the names replaced when the player asks, Q15); in the comparison, the count of losses
-  and the median peak, only where SPEC-06 §2 allows a comparison (no ranking of people, D19); the wiki *Threat
-  Analytics* page (both languages).
+  the category of each value, a `loss` column at the end and the `loss_*` metrics of SPEC-05 §11.12, `loss_cause` as
+  *Not available* with `no-combat-log`, the names replaced when the player asks, Q15); in the comparison, the count of
+  losses (already `taken_by_non_tank`) and the median peak (`loss_peak_median_pct`), only where SPEC-06 §2 allows a
+  comparison (no ranking of people, D19); the wiki *Threat Analytics* page (both languages).
 - Done when:
   - [ ] The export carries every entry with its category and nothing else; the anonymous names cover the card; the
     comparison never ranks people; with the switch off the export is byte for byte as in `v1.1.0`.
