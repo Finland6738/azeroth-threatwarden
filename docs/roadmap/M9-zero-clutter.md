@@ -11,7 +11,7 @@ nothing the role or group does not need takes room, and every hidden part comes 
 
 *State (2026-11-30): specified (M9.1, SPEC-03 §7); the rules, the settings and account schema 9 (M9.2) and the show
 rule, the minimal combat view and the `eye` button (M9.3) and the *Combat view* card, `/atw view` and the manual
-(M9.4) are built behind the switch.*
+(M9.4) are built behind the switch; the [in-game checklist](../checklists/M9.md) is written (M9.5), not run.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). M9 is built now, step by step, behind its own switch `zeroclutter` in `Core/Features.lua`, **off** on `main`:
@@ -136,7 +136,10 @@ rule, the minimal combat view and the `eye` button (M9.3) and the *Combat view* 
 - Scope: `docs/checklists/M9.md` (the switch on in the installed copy while it is off, backup; every *Real client* line
   of M9.2–M9.4 in a section; the defaults of SPEC-09; a table linking each line to its section); the checklists index.
 - Done when:
-  - [ ] `M9.md` covers every *Real client* line of M9.2–M9.4.
+  - [x] `M9.md` covers every *Real client* line of M9.2–M9.4.
+  - *Done (2026-11-30)*: [docs/checklists/M9.md](../checklists/M9.md): backup, the update from schema 8 with the switch
+    off, the switch turned on in the installed copy, a section per *Real client* line, the defaults of Q43–Q45 and the
+    table linking each line to its section; checklists index. Not run in the game.
 - Real client: the checklist is for the owner to run.
 
 ### M9.R — Release preparation `v1.1.0`

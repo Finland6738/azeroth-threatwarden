@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- M9.5: the [in-game checklist for M9](docs/checklists/M9.md) (zero-clutter), to be run by the owner with the
+  `zeroclutter` switch turned on in the installed copy: update with the switch off, parts by group and role, joining and
+  leaving a group, the minimal view, opening and closing with combat, the taint log, the card's texts and the proposed
+  defaults (Q43–Q45). Not run yet.
 - Roadmap: the owner's five post-1.0 ideas are planned as milestones M9–M13 (zero-clutter, *Aggro lost* card,
   Time-to-Pull per mob, role signals, pre-aggro with a feasibility check first), each with its steps, the model and
   effort of each step session, and an issue. They are built behind switches that stay off on `main` and are released
