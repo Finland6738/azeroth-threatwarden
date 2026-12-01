@@ -292,7 +292,7 @@ describe("/atw debug, section Signals (SPEC-04 §8.9)", function()
 		contains(text, "rules: points 25, from 50 %, span 1.0 s, share 0.25, settle 3 s, again 3 s, show 5 s")
 		contains(text, "drops: raw 1, scaled 0; last drop: ")
 		contains(text, "refused: gap ")
-		contains(text, "shown: T8 0, T9 0, D6 0, D7 0")
+		contains(text, "shown: T8 0, T9 0, D6 0, D7 1")   -- the Coach showed D7 (M12.3)
 		local section = text:match("== Signals ==\n(.-)\n==")
 		notNil(section)
 		for _, name in ipairs({ "Testchar", "tank", "rogue", "Creature", "Player%-" }) do falsy(section:find(name), name) end

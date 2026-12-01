@@ -670,3 +670,53 @@ describe("/atw debug, section Recording", function()
 		contains(Mock.ns.Diagnostics.Report(), "== Recording ==")
 	end)
 end)
+
+-- The Coach's tips of the role signals (M12.3, SPEC-04 §8.5): an `H` event with the codes E-H of Session.RULE_CODE, the
+-- category of the form shown (calculated for the raw form, hypothesis for the scaled one) and no confidence.
+describe("the tips of the role signals (SPEC-04 §8.5)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, rolesignals = true,
+			multitarget = true, timetopull = true }
+	end)
+
+	it("has the codes E to H, and the Coach's id of each is the code's name (SPEC-05 §1.4)", function()
+		eq(S().RULE_CODE.T8, "E")
+		eq(S().RULE_CODE.T9, "F")
+		eq(S().RULE_CODE.D6, "G")
+		eq(S().RULE_CODE.D7, "H")
+		local seen = {}
+		for _, code in pairs(S().RULE_CODE) do
+			truthy(not seen[code], "a code is used once: " .. code)
+			seen[code] = true
+		end
+		for id in pairs(Mock.ns.CoachRules.BY_ID) do truthy(S().RULE_CODE[id], id) end
+	end)
+
+	for _, case in ipairs({ { "the form raw", false, "c" }, { "the form scaled", true, "h" } }) do
+		it("records the drop of the player as an H event with the code H (" .. case[1] .. ")", function()
+			local pull = newPull()
+			pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 600, scaled = 60 })
+				:threat("boss", "rogue", value(20, 300))
+			if case[2] then
+				local R = Mock.threat.Returns
+				pull:at(0):answer("UnitDetailedThreatSituation", "player", "*", R(false, 0, 60, 54, nil))
+				pull:at(5):answer("UnitDetailedThreatSituation", "player", "*", R(false, 0, 20, 18, nil))
+			else
+				pull:at(5):threat("boss", "player", { raw = 200, scaled = 20 })
+			end
+			pull:at(12):stop()
+			pull:finish()
+			Mock.Advance(6)
+			local s = list()[1]
+			local found = nil
+			for _, e in ipairs(eventsOf(s, "H")) do if e.a == "H" then found = e end end
+			notNil(found, "an H event with the code H")
+			eq(found.u, unitOf(s, "player"))
+			eq(found.b, case[3])
+			eq(found.c, "-", "no confidence")
+			-- the recording of the Coach's rules reads them back by name (Timeline, Export)
+			eq(S().RULE_CODE.D7, found.a)
+			eq(#Mock.errors, 0)
+		end)
+	end
+end)

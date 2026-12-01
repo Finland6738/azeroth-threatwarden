@@ -269,6 +269,23 @@ ns.Locale.Register("enUS", {
 	COACH_WHY_UNKNOWN_TANK = "No one on the list is known to hold the mob.",
 	COACH_WHY_MARGIN_UNKNOWN = "Your margin over the second is not known.",
 
+	-- Role signals (M12.3, SPEC-04 §8.5-§8.6, switch `rolesignals`): T8, T9, D6 and D7. A hypothesis says probably and
+	-- never a cause; the raw forms are calculated facts.
+	COACH_TANK_OVERTAKE_MOB = "%s may take another mob in about %d s",
+	COACH_TANK_DROP = "%s's threat probably dropped: %d %% to %d %%",
+	COACH_TANK_DROP_RAW = "%s's threat dropped: %d %% to %d %%",
+	COACH_SPREAD = "High threat on %d mobs: ease off healing",
+	COACH_DROP = "Your threat probably dropped: %d %% to %d %%",
+	COACH_DROP_RAW = "Your threat dropped: %d %% to %d %%",
+	COACH_WHY_TREND_MOB = "On that mob their threat is rising by %.1f points per second (%s confidence).",
+	COACH_WHY_DROP_OTHER = "Their percentage fell %d points in %.1f s, the holder unchanged. The cause is not known.",
+	COACH_WHY_DROP_OTHER_RAW = "Their own threat fell by %d %% in %.1f s (raw threat). The cause is not known.",
+	COACH_WHY_SPREAD = "You are at Warning or above on %d mobs (Warning from %d %%).",
+	COACH_WHY_DROP = "Your percentage fell %d points in %.1f s, the holder unchanged. The cause is not known.",
+	COACH_WHY_DROP_RAW = "Your own threat fell by %d %% in %.1f s (raw threat). The cause is not known.",
+	CAT_HYPOTHESIS = "hypothesis",
+	STRIP_BASIS_ONLY = "Basis: %s",
+
 	-- The Coach strip (SPEC-04 §3.1)
 	STRIP_IDLE = "Advice appears during combat",
 	STRIP_MUTED = "Alerts muted",

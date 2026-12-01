@@ -101,3 +101,63 @@ describe("a raid of 40 with alerts about everybody", function()
 		falsy(ns.Alerts.IsMuted())
 	end)
 end)
+
+-- The same raid with the role signals on (M12.3, SPEC-04 §8.5, RS-03, RS-07): 10 minutes in which the player's percentage
+-- swings by more than 25 points from above 50 % every few seconds, so that drops are seen and D7 is shown. Throughout: no
+-- error, no alert of a kind the alerts did not have, a hypothesis only as D7 or T9 with its priority 20 and never an
+-- alert, and the memory flat.
+describe("a raid of 40 with the role signals on", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = false, rolesignals = true }
+	end)
+
+	it("shows the drops of the player without an alert and without growing", function()
+		local ns = Mock.ns
+		truthy(ns.Config:Set("account.settings.monitor.show", "manual"))
+		truthy(ns.Config:Set("account.settings.alerts.others", "always"))
+		truthy(ns.Config:Set("account.settings.alerts.sound", true))   -- the alerts ask for the readings with the window closed
+		local raid = Raid.new()
+		raid.wave[40] = { base = 62, amplitude = 36, period = 7 }       -- the player: falls by more than 25 points in a second
+		for u = 9, 14 do raid.wave[u] = { base = 70, amplitude = 25, period = 5 + u % 5 } end
+		ns.Window:Close()
+		local KINDS = { warning = true, danger = true, aggro = true, margin = true, lost = true, pet = true, other = true,
+			mob = true }
+		local alerts, rules, hypotheses = 0, {}, 0
+		ns.Bus.On("ALERT_RAISED", function(a)
+			alerts = alerts + 1
+			truthy(KINDS[a.kind], "an alert kind: " .. tostring(a.kind))
+			truthy(a.category ~= "hypothesis", a.kind)
+		end)
+		ns.Bus.On("COACH_TIP", function(t)
+			if not t then return end
+			rules[t.rule] = (rules[t.rule] or 0) + 1
+			if t.category == "hypothesis" then
+				hypotheses = hypotheses + 1
+				truthy(t.rule == "D7" or t.rule == "T9", t.rule)
+				eq(t.priority, 20)
+				eq(t.confidence, false)
+			end
+		end)
+		raid:advance(1)
+		local dt, first = 1 / RATE, nil
+		for second = 0, 10 * MINUTE - 1 do
+			for _ = 1, RATE do raid:advance(dt) end
+			if second % MINUTE == MINUTE - 1 then
+				eq(#Mock.errors, 0)
+				eq(ns.Bus.errorCount, 0, ns.Bus.errors[1] and ns.Bus.errors[1].message)
+			end
+			if second % (5 * MINUTE) == 5 * MINUTE - 1 then
+				local kb = memoryKB()
+				if not first then first = kb else truthy(kb - first < MEMORY_KB, ("memory grew from %.0f to %.0f KB"):format(first, kb)) end
+			end
+		end
+		local drops = ns.ThreatDrop.counts.drops
+		truthy(drops.raw + drops.scaled > 10, "drops: " .. (drops.raw + drops.scaled))
+		truthy((rules.D7 or 0) > 0, "D7 was shown")
+		truthy(hypotheses + (rules.D7 or 0) > 0)
+		truthy(alerts > 0, "alerts still come")
+		eq(ns.ThreatDrop.shown.D7, rules.D7 or 0)
+		T.log(("%d drops (raw %d, scaled %d), D7 %d, T9 %d, %d alerts"):format(drops.raw + drops.scaled, drops.raw,
+			drops.scaled, rules.D7 or 0, rules.T9 or 0, alerts))
+	end)
+end)

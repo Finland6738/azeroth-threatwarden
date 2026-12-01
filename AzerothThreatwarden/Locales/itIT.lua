@@ -268,6 +268,23 @@ ns.Locale.Register("itIT", {
 	COACH_WHY_UNKNOWN_TANK = "Nessuno nella lista risulta tenere il nemico.",
 	COACH_WHY_MARGIN_UNKNOWN = "Il tuo margine sul secondo non è noto.",
 
+	-- Segnali di ruolo (M12.3, SPEC-04 §8.5-§8.6, interruttore `rolesignals`): T8, T9, D6 e D7. Un'ipotesi dice
+	-- probabilmente e mai una causa; le forme raw sono fatti calcolati.
+	COACH_TANK_OVERTAKE_MOB = "%s potrebbe prendere un altro nemico fra circa %d s",
+	COACH_TANK_DROP = "La threat di %s è probabilmente calata: %d %% a %d %%",
+	COACH_TANK_DROP_RAW = "La threat di %s è calata: %d %% a %d %%",
+	COACH_SPREAD = "Threat alta su %d nemici: cura meno",
+	COACH_DROP = "La tua threat è probabilmente calata: %d %% a %d %%",
+	COACH_DROP_RAW = "La tua threat è calata: %d %% a %d %%",
+	COACH_WHY_TREND_MOB = "Su quel nemico la sua threat sale di %.1f punti al secondo (affidabilità %s).",
+	COACH_WHY_DROP_OTHER = "La sua percentuale è scesa di %d punti in %.1f s, con chi tiene il nemico invariato. La causa non è nota.",
+	COACH_WHY_DROP_OTHER_RAW = "La sua threat è scesa del %d %% in %.1f s (threat grezza). La causa non è nota.",
+	COACH_WHY_SPREAD = "Sei in Attenzione o sopra su %d nemici (Attenzione dal %d %%).",
+	COACH_WHY_DROP = "La tua percentuale è scesa di %d punti in %.1f s, con chi tiene il nemico invariato. La causa non è nota.",
+	COACH_WHY_DROP_RAW = "La tua threat è scesa del %d %% in %.1f s (threat grezza). La causa non è nota.",
+	CAT_HYPOTHESIS = "ipotesi",
+	STRIP_BASIS_ONLY = "Base: %s",
+
 	-- The Coach strip (SPEC-04 §3.1)
 	STRIP_IDLE = "I consigli compaiono in combattimento",
 	STRIP_MUTED = "Avvisi silenziati",

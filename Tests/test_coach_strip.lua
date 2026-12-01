@@ -647,3 +647,99 @@ describe("zero-clutter: the strip alone", function()
 		eq(S().kind, "idle")
 	end)
 end)
+
+-- The role signals in the strip (M12.3, SPEC-04 §8.5): a hypothesis has no confidence pill and no predict icon and its
+-- tooltip says "hypothesis"; the raw form is a calculated fact without a confidence; T8 is a prediction like T4.
+describe("the strip with the role signals (M12.3)", function()
+	before_boot(function(M)
+		M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true, rolesignals = true,
+			multitarget = true, timetopull = true }
+	end)
+
+	-- The player (a mage) holds 60 % from 0 s and falls to 20 % at 5 s; `scaled`: no raw threat is readable.
+	local function ownFall(scaled)
+		local pull = dpsPull(60)
+		pull:at(0):threat("boss", "player", { raw = 600, scaled = 60 })
+		if scaled then
+			local R = Mock.threat.Returns
+			pull:at(0):answer("UnitDetailedThreatSituation", "player", "*", R(false, 0, 60, 54, nil))
+			pull:at(5):answer("UnitDetailedThreatSituation", "player", "*", R(false, 0, 20, 18, nil))
+		else
+			pull:at(5):threat("boss", "player", { raw = 200, scaled = 20 })
+		end
+		return pull
+	end
+
+	it("shows a hypothesis without a pill and without the predict icon, and its tooltip says hypothesis", function()
+		local pull = ownFall(true)
+		pull:to(5.6)
+		eq(S().kind, "tip")
+		eq(S().tip.category, "hypothesis")
+		eq(S().text:GetText(), "Your threat probably dropped: 60 % to 20 %")
+		falsy(S().pill:IsShown())
+		falsy(S().predictIcon:IsShown())
+		truthy(S().coachIcon:IsShown())
+		local tip = hover()
+		contains(tip, "Your threat probably dropped: 60 % to 20 %")
+		contains(tip, "Why: Your percentage fell 40 points in")
+		contains(tip, "The cause is not known.")
+		contains(tip, "Basis: hypothesis")
+		falsy(tip:find("confidence", 1, true), "a hypothesis has no confidence")
+		contains(tip, "Advice")
+	end)
+
+	it("shows the raw form as a calculated fact, without a pill and without a confidence", function()
+		local pull = ownFall(false)
+		pull:to(5.6)
+		eq(S().tip.category, "calculated")
+		eq(S().text:GetText(), "Your threat dropped: 60 % to 20 %")
+		falsy(S().pill:IsShown())
+		local tip = hover()
+		contains(tip, "Basis: calculated")
+		falsy(tip:find("confidence", 1, true))
+		falsy(tip:find("hypothesis", 1, true))
+	end)
+
+	it("keeps the pill and the predict icon of T8, a prediction about another mob", function()
+		local pull = Fight.new{
+			player = { class = "WARRIOR", role = "TANK" },
+			party = { { key = "ot", class = "PALADIN", role = "DAMAGER", name = "Bram" },
+				{ key = "healer", class = "PRIEST", role = "HEALER", name = "Sela" },
+				{ key = "rogue", class = "ROGUE", role = "DAMAGER", name = "Kor" } },
+			mobs = { { key = "boss", tokens = { "target", "boss1" }, classification = "worldboss", name = "Gorrak" } },
+		}
+		pull:at(0):start():threat("boss", "player", 1000):threat("boss", "rogue", { raw = 300, scaled = 40 })
+		local me = Mock.ns.ThreatScanner.RecordOf("player").unitKey
+		local kor = Mock.ns.ThreatScanner.RecordOf("party3").unitKey
+		local entries = { { key = "m2", monitored = false, state = "SAFE", mode = "values", holderKey = me, pullIn = 5,
+			pullTrend = 3.2, pullConfidence = "medium", pullUnit = { unitKey = kor } } }
+		Mock.ns.MobTracker.List = function() return entries, 1 end
+		pull:to(3)
+		eq(Mock.ns.Coach.Current().rule, "T8")
+		eq(S().tip.category, "predicted")
+		truthy(S().pill:IsShown())
+		eq(S().pill.label:GetText(), "MEDIUM")
+		truthy(S().predictIcon:IsShown())
+		contains(hover(), "Basis: predicted, medium confidence")
+	end)
+
+	it("an alert still takes the strip over a hypothesis", function()
+		local pull = ownFall(true)
+		pull:to(5.6)
+		eq(Mock.ns.Coach.Current().rule, "D7")
+		raise()
+		eq(S().kind, "alert")
+		falsy(S().pill:IsShown())
+	end)
+
+	it("says hypothesis in Italian", function()
+		set("account.settings.language", "itIT")
+		Mock.Reload()
+		local pull = ownFall(true)
+		pull:to(5.6)
+		eq(S().text:GetText(), "La tua threat è probabilmente calata: 60 % a 20 %")
+		local tip = hover()
+		contains(tip, "Base: ipotesi")
+		contains(tip, "La causa non è nota.")
+	end)
+end)

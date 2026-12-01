@@ -1637,3 +1637,51 @@ describe("the alerts switch off (ADR 0014)", function()
 		eq(changes, 2)
 	end)
 end)
+
+-- The role signals (M12.3, SPEC-04 §8.5, WR-10, RS-03): M12 adds no alert. The same fight with the signals on and off
+-- gives the same alerts, whatever the Coach says about the drop.
+local SIGNALS_FIGHT = "warning/ALERT_WARNING"
+
+local function dropFight()
+	local pull = dpsPull(90)
+	pull:at(0):threat("boss", "player", { raw = 900, scaled = 90 }):threat("boss", "rogue", { raw = 880, scaled = 88 })
+	pull:at(5):threat("boss", "player", { raw = 300, scaled = 30 }):threat("boss", "rogue", { raw = 300, scaled = 30 })
+	return pull
+end
+
+describe("the role signals raise no alert (WR-10)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = false, profiles = false,
+			rolesignals = true, multitarget = true, timetopull = true }
+	end)
+
+	it("a drop of the player and of another unit is shown by the Coach and never as an alert", function()
+		local seen = record()
+		local tips = {}
+		Mock.ns.Bus.On("COACH_TIP", function(t) if t then tips[#tips + 1] = t.rule end end)
+		dropFight():to(9)
+		eq(summary(seen), SIGNALS_FIGHT)
+		eq(Mock.ns.ThreatDrop.counts.drops.raw >= 1, true, "a drop was seen")
+		truthy(table.concat(tips, " "):find("D7", 1, true), "the Coach said it: " .. table.concat(tips, " "))
+		eq(#Mock.sound.calls, 0)
+		for _, a in ipairs(seen) do
+			truthy(a.category ~= "hypothesis", a.kind)
+			truthy(AL().REASONS[a.message] ~= nil, a.message)
+		end
+		for _, key in ipairs(AL().MESSAGES) do truthy(not key:find("DROP"), key) end
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the same fight with the signals switch off", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = false, profiles = false,
+			rolesignals = false }
+	end)
+
+	it("gives the same alerts", function()
+		local seen = record()
+		dropFight():to(9)
+		eq(summary(seen), SIGNALS_FIGHT)
+	end)
+end)

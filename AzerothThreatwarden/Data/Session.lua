@@ -64,7 +64,7 @@ Session.CATEGORY_CODE = { detected = "d", calculated = "c", estimated = "e", pre
 Session.CONFIDENCE_CODE = { high = "h", medium = "m", low = "l", unknown = "u" }
 Session.ALERT_CODE = { warning = "w", danger = "d", aggro = "a", margin = "m", lost = "l", pet = "p", other = "o" }
 Session.RULE_CODE = { T1 = "1", T2 = "2", T3 = "3", T4 = "4", T5 = "5", T6 = "6", T7 = "7", D1 = "8", D2 = "9",
-	D3 = "A", D4 = "B", D5 = "C", A1 = "D" }
+	D3 = "A", D4 = "B", D5 = "C", A1 = "D", T8 = "E", T9 = "F", D6 = "G", D7 = "H" }   -- E-H: M12.3 (SPEC-04 §8.5)
 
 -- The code of a reason of S and M ("-" none, "X" any other).
 function Session.Reason(reason)

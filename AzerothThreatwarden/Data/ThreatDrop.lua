@@ -272,6 +272,36 @@ function ThreatDrop.Last(unitKey)
 	return nil
 end
 
+-- The drops the Coach shows (SPEC-04 §8.5, M12.3): a drop on `mobKey` of at most `show` seconds before `now`. Both give
+-- the table of the row (reused: read it at once, keep nothing) or nil.
+-- Recent(unitKey, mobKey, now): the drop of that unit (D7).
+function ThreatDrop.Recent(unitKey, mobKey, now)
+	if unitKey == nil or mobKey == nil then return nil end
+	local show = ThreatDrop.RULES.show + EPS
+	for i = 1, #series do
+		local s = series[i]
+		local d = s.drop
+		if s.unitKey == unitKey and d.at ~= nil and d.mobKey == mobKey and now - d.at <= show then return d end
+	end
+	return nil
+end
+
+-- RecentOther(exceptKey, mobKey, now, from): the most recent drop of any unit but `exceptKey` that fell from `from` %
+-- or more (T9: from the Warning threshold up).
+function ThreatDrop.RecentOther(exceptKey, mobKey, now, from)
+	if mobKey == nil then return nil end
+	local show, best = ThreatDrop.RULES.show + EPS, nil
+	for i = 1, #series do
+		local s = series[i]
+		local d = s.drop
+		if s.unitKey ~= nil and s.unitKey ~= exceptKey and d.at ~= nil and d.mobKey == mobKey and now - d.at <= show
+			and d.from >= from and (best == nil or d.at > best.at) then
+			best = d
+		end
+	end
+	return best
+end
+
 local handlers = {
 	THREAT_UPDATED = function() ThreatDrop.Update() end,
 	AGGRO_CHANGED = function(mobKey, unitKey)

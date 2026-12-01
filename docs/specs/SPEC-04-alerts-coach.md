@@ -218,7 +218,7 @@ leggono nulla che il monitor non abbia già.
 
 | Ruolo del Coach | Quando | Regole |
 |---|---|---|
-| `tank` | la riga del giocatore è tank (`row.isTank`): ruolo `TANK`, o senza tank designati il giocatore che tiene il mob | T1–T7 |
+| `tank` | la riga del giocatore è tank (`row.isTank`): ruolo `TANK`, o senza tank designati il giocatore che tiene il mob | T1–T7 (T8, T9 con `rolesignals`, §8.5) |
 | `healer` | ruolo `HEALER` | D1–D5 con le parole del guaritore |
 | `dps` | ruolo `DAMAGER`, oppure nessun ruolo (`NONE` o segreto, **[probe P9]**) e non tank | D1–D5 |
 
@@ -507,7 +507,7 @@ Idea **B** del proprietario (2026-11-27, [issue 87](https://github.com/Finland67
 Completata in **M12.1** (2026-12-01) **prima** del probe (D7, come M7 e M11): ogni segnale ha la sua forma per i tre esiti
 (§8.4, §8.5), e ciò che il probe può cambiare sono costanti (§8.4) o verdetti (§8.3). Dietro l'interruttore
 **`rolesignals`**, spento su `main` fino a M12.R (`v0.12.0`, dopo il rilascio di M11). **M12.2** (2026-12-01) ha
-costruito l'interruttore, le chiavi di §8.8 e il calo di §8.4 con i suoi dati nel report (§8.7). Risposte proposte in
+costruito l'interruttore, le chiavi di §8.8 e il calo di §8.4 con i suoi dati nel report (§8.7). **M12.3** (2026-12-01) ha messo le regole T8, T9, D6 e D7 nel Coach (§8.5). Risposte proposte in
 [SPEC-09 Q42, Q53, Q54](SPEC-09-risks-open-questions.md), decisioni
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D42–D44, rischio R17.
 
@@ -701,6 +701,35 @@ cambiano (in combattimento, con un mob, il giocatore nella sua lista).
 - **Registrazione**: gli eventi `H` (SPEC-05 §1.4) restano com'erano, con quattro codici nuovi in `Session.RULE_CODE`:
   `E` = T8, `F` = T9, `G` = D6, `H` = D7 (nessuno schema nuovo delle sessioni; una versione vecchia che legge un codice
   sconosciuto mostra la regola come sconosciuta). La categoria registrata è quella della forma mostrata.
+
+**Realizzato in M12.3** (2026-12-01, `Data/CoachRules.lua`, `Data/Coach.lua`, `UI/CoachStrip.lua`, `Locales/`):
+
+- Ogni regola nuova ha un campo `signal` (la chiave di `settings.signals.*`): `Coach.SignalOn(chiave)` risponde `true`
+  solo con l'interruttore `rolesignals` acceso **e** la chiave accesa; con l'interruttore spento le quattro regole non
+  si chiedono mai e la riga *coach rules shown* di `/atw debug` non le elenca (la `v0.11.0`). `CoachRules.TANK` e
+  `OTHER` le contengono già nell'ordine di priorità (T1 T2 T3 T4 T5 **T8** T6 **T9** T7; D1 D2 D3 **D6** D4 **D7** D5).
+- Il contesto si riempie **una volta per valutazione**, senza allocare, e solo con l'interruttore acceso: `ctx.pull`
+  (T8: fra le voci di `MobTracker.List()` che non sono il mob monitorato, fresche (stato noto, modo non `none`), con
+  `holderKey` = il giocatore, `pullIn ≤ 10`, un'unità del tempo e confidenza almeno media, la più corta), `ctx.spread`
+  (D6: il mob monitorato con la riga del giocatore in WARNING o DANGER senza tenerlo, più le voci con `selfState` in
+  WARNING o DANGER il cui `holderKey` non è il giocatore), `ctx.ownDrop` (D7: `ThreatDrop.Recent`, il calo della riga
+  del giocatore sul mob monitorato negli ultimi `show` secondi) e `ctx.otherDrop` (T9, solo se il giocatore tiene il
+  mob: `ThreatDrop.RecentOther`, il calo più recente di un'altra riga con `from ≥ W`). T8 vale solo con `multitarget`,
+  `timetopull` e `mobs.enabled`; D6 con `multitarget` e `mobs.enabled`.
+- Il Coach ascolta `THREAT_DROP` e valuta di nuovo (il calo nasce dentro `THREAT_UPDATED`, prima dell'ascoltatore del
+  Coach: la seconda valutazione dello stesso aggiornamento non cambia nulla, i numeri cambiano al più una volta al
+  secondo); a ogni mostra di T8, T9, D6, D7 sale `ThreatDrop.shown[id]` (la riga *shown* di `/atw debug`).
+- **Forme**: il calo `raw` è base *calcolata*, `scaled` è base *ipotesi*, tutti e due con **confidenza `false`** (nessuna
+  pastiglia). La motivazione di un calo dà i punti persi (`scaled`) o la quota di threat grezza persa (`raw`, in
+  percentuale intera) e i secondi con un decimale.
+- **La striscia**: la base *ipotesi* non ha pastiglia né icona `predict`; il tooltip dice *Basis: hypothesis* / *Base:
+  ipotesi* (`CAT_HYPOTHESIS`) senza la confidenza (`STRIP_BASIS_ONLY`, anche per la forma `raw`: *Basis: calculated*).
+  T8 è come T4 (icona `predict` e pastiglia con la confidenza del suo tempo).
+- **Parole**: le 12 chiavi di §8.5 (`CoachRules.SIGNAL_MESSAGES`, `SIGNAL_REASONS`; `SIGNAL_PREDICTED`,
+  `SIGNAL_HYPOTHESIS`) nelle due lingue; i messaggi dell'ipotesi dicono *probably* / *probabilmente* una volta, le loro
+  motivazioni finiscono con la causa non nota; WR-08–WR-12 le prova `test_coach_wording.lua`.
+- Nessuna domanda nuova: tutte le scelte stanno in §8.5 e in Q53 e Q54. Non provato nel gioco: che T8, T9, D6 e D7
+  si vedano in un gruppo vero e che aiutino invece di distrarre (checklist M12.5).
 
 ### 8.6 Le nuove regole delle parole
 

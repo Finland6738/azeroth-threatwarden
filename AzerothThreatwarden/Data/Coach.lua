@@ -19,11 +19,18 @@
 --
 -- COACH_TIP(tip) when the tip changes; COACH_TIP(nil) when there is none any more. `tip` is one reused table (a
 -- listener that keeps it copies it):
---   { rule (T1-T7, D1-D5, A1), name, role, message, reason (locale keys), args, nargs, reasonArgs, nreason (numbers of
+--   { rule (T1-T9, D1-D7, A1), name, role, message, reason (locale keys), args, nargs, reasonArgs, nreason (numbers of
 --     the message and of the reason), otherKey (the unit of the `%s`, or false), category, confidence (false for A1),
 --     priority, since, mobKey, demo }
 -- Never a name, never a secret value: the rows hold none (SPEC-01 §3.3). Coach.Text formats a tip for the strip
 -- (M3.4). Allocation-free per update after the warm-up (ARC-06).
+--
+-- Role signals (M12.3, SPEC-04 §8.5, RS-01-RS-08), only with the `rolesignals` switch on: the rules T8, T9, D6 and D7
+-- (a `signal` key each, settings.signals.*, all on by default) are asked too, the role being the Coach's (roleOf), never
+-- the profile's. Evaluate fills what they read (T8 and D6 from the entries of Data/MobTracker.lua, T9 and D7 from the drops
+-- of Data/ThreatDrop.lua, listened at THREAT_DROP) once per evaluation: no reading of the game, nothing allocated. A
+-- hypothesis (the form `scaled` of T9 and D7) has priority 20 and no confidence; it never raises an alert. Switch off,
+-- these rules are never asked and the Coach is as in v0.11.0.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -36,6 +43,7 @@ local type, pairs, ipairs, floor = type, pairs, ipairs, math.floor
 Coach.NUMBERS_EVERY = 1   -- seconds between two changes of the numbers of the same rule
 local EPSILON = 1e-9
 local ENABLED_PATH = "account.settings.coach.enabled"
+local SIGNALS_PREFIX = "account.settings.signals."
 
 local Rules, Compat, Config = ns.CoachRules, ns.Compat, ns.Config
 
@@ -54,7 +62,10 @@ local numbersAt = 0           -- when the numbers of the shown tip last changed
 local leftAt = {}             -- rule id -> when it last left the strip
 for id in pairs(Rules.BY_ID) do leftAt[id] = -math.huge end
 
-local ctx = { me = nil, role = "dps", holder = nil, second = nil, others = 0, warning = 0, danger = 0 }
+local ctx = { me = nil, role = "dps", holder = nil, second = nil, others = 0, warning = 0, danger = 0,
+	pull = nil, spread = 0, ownDrop = nil, otherDrop = nil }
+local signals = {}            -- settings.signals: which role signals may show (the keys of Config.SIGNALS_DEFAULTS)
+for key, value in pairs(Config.SIGNALS_DEFAULTS) do signals[key] = value end
 
 Coach.stats = { tips = 0, cleared = 0, evaluations = 0, rules = {} }
 for id in pairs(Rules.BY_ID) do Coach.stats.rules[id] = 0 end
@@ -71,9 +82,24 @@ local function readSettings()
 	local value = Config.Get and Config:Get(ENABLED_PATH)
 	if type(value) ~= "boolean" then value = Config.COACH_DEFAULTS.enabled end
 	enabled = value
+	for key, default in pairs(Config.SIGNALS_DEFAULTS) do
+		local v = Config.Get and Config:Get(SIGNALS_PREFIX .. key)
+		if type(v) ~= "boolean" then v = default end
+		signals[key] = v
+	end
 end
 
 function Coach.Enabled() return enabled end
+
+-- True while the role signals may show: the `rolesignals` switch (SPEC-04 §8.9) and, for a `key` of settings.signals,
+-- its setting.
+local function signalsOn()
+	return ns.Features ~= nil and ns.Features.On("rolesignals")
+end
+function Coach.SignalOn(key)
+	if not signalsOn() then return false end
+	return key == nil or signals[key] == true
+end
 
 -- The tip shown now, or nil.
 function Coach.Current()
@@ -92,8 +118,58 @@ local function roleOf(me)
 	return "dps"
 end
 
+-- T8, T9, D6, D7 (SPEC-04 §8.5): what their rules read, once per evaluation and only with the switch on. T8: the other
+-- mob the player holds with the shortest time to pull of at least medium confidence within SIGNAL_WITHIN seconds; D6: how
+-- many fresh mobs the player is at Warning or above on without holding them (the monitored mob by its row, the others by
+-- their entries); T9 and D7: the recent drop of another row from the Warning threshold up (the tank holding the mob) or
+-- of the player's own.
+local function fillSignals(now)
+	ctx.pull, ctx.spread, ctx.ownDrop, ctx.otherDrop = nil, 0, nil, nil
+	if not signalsOn() then return end
+	local me, role = ctx.me, ctx.role
+	local myKey = me.record.unitKey
+	local mobKey = ns.ThreatModel.mobKey
+	local Drop = ns.ThreatDrop
+	if signals.drop and Drop and Drop.enabled then
+		if role == "tank" then
+			if me.isHolder then ctx.otherDrop = Drop.RecentOther(myKey, mobKey, now, ctx.warning) end
+		else
+			ctx.ownDrop = Drop.Recent(myKey, mobKey, now)
+		end
+	end
+	local Tracker, Features = ns.MobTracker, ns.Features
+	if not (Tracker and Features.On("multitarget") and Tracker.Enabled()) then return end
+	local wantPull = role == "tank" and signals.otherMob and ns.MobRisk.TimeToPullOn()
+	local wantSpread = role == "healer" and signals.spread
+	if not (wantPull or wantSpread) then return end
+	local list, n = Tracker.List()
+	local spread, best = 0, nil
+	if wantSpread and not me.isHolder and not me.stale and (me.state == "WARNING" or me.state == "DANGER") then
+		spread = 1
+	end
+	local within = Rules.SIGNAL_WITHIN
+	for i = 1, n do
+		local entry = list[i]
+		local state = entry.state
+		if not entry.monitored and state and state ~= "UNKNOWN" and entry.mode ~= "none" then
+			local mine = entry.selfState
+			if wantSpread and (mine == "WARNING" or mine == "DANGER") and entry.holderKey ~= myKey then
+				spread = spread + 1
+			end
+			if wantPull and entry.holderKey == myKey then
+				local t = entry.pullIn
+				if type(t) == "number" and t <= within and entry.pullUnit and Rules.Trusted(entry.pullConfidence)
+					and (best == nil or t < best.pullIn) then
+					best = entry
+				end
+			end
+		end
+	end
+	ctx.pull, ctx.spread = best, spread
+end
+
 -- Fills ctx; false when there is nothing to advise (no player row, no one else on the list).
-local function fillContext()
+local function fillContext(now)
 	local Model, State = ns.ThreatModel, ns.ThreatState
 	local me = State.self
 	if not me or not me.present or not me.record then return false end
@@ -111,6 +187,7 @@ local function fillContext()
 	if others == 0 then return false end
 	ctx.me, ctx.role, ctx.holder, ctx.second, ctx.others = me, roleOf(me), holder, second, others
 	ctx.warning, ctx.danger = State.Thresholds()
+	fillSignals(now)
 	return true
 end
 
@@ -129,7 +206,7 @@ local function pick(now)
 	local waiting = false
 	for i = 1, #list do
 		local rule = list[i]
-		if rule.test(ctx, cand) then
+		if (not rule.signal or Coach.SignalOn(rule.signal)) and rule.test(ctx, cand) then
 			if eligible(rule, now) then return rule end
 			waiting = true
 		end
@@ -180,6 +257,10 @@ local function show(rule, now)
 		tip.role, tip.mobKey, tip.demo = ctx.role, mobKey, demo
 		numbersAt = now
 		Coach.stats.rules[rule.id] = Coach.stats.rules[rule.id] + 1
+		if rule.signal and ns.ThreatDrop then
+			local shownCount = ns.ThreatDrop.shown
+			shownCount[rule.id] = (shownCount[rule.id] or 0) + 1
+		end
 	elseif cand.message ~= tip.message or cand.reason ~= tip.reason or ctx.role ~= tip.role or mobKey ~= tip.mobKey then
 		copyCandidate()       -- another form or another role of the same rule: at once
 		tip.role, tip.mobKey, tip.demo = ctx.role, mobKey, demo
@@ -210,7 +291,7 @@ function Coach.Evaluate()
 		return nil
 	end
 	if not (Scanner and Scanner.inCombat == true) or not Model or Model.mobKey == nil
-		or not ns.ThreatState or not fillContext() then
+		or not ns.ThreatState or not fillContext(now) then
 		clear(now)
 		return nil
 	end
@@ -269,8 +350,11 @@ end
 function Coach.DebugLines()
 	local stats = Coach.stats
 	local counts = {}
+	local withSignals = signalsOn()
 	for _, list in ipairs({ Rules.TANK, Rules.OTHER, { Rules.A1 } }) do
-		for _, rule in ipairs(list) do counts[#counts + 1] = rule.id .. " " .. stats.rules[rule.id] end
+		for _, rule in ipairs(list) do
+			if withSignals or not rule.signal then counts[#counts + 1] = rule.id .. " " .. stats.rules[rule.id] end
+		end
 	end
 	return {
 		("coach: enabled %s, tip %s, %d tip(s), %d cleared, %d evaluation(s)"):format(enabled and "yes" or "no",
@@ -291,10 +375,24 @@ if ns.Bus then
 	end)
 	Bus.On("CONFIG_LOADED", readSettings)
 	Bus.On("CONFIG_CHANGED", function(path)
-		if path ~= ENABLED_PATH then return end
+		if path ~= ENABLED_PATH and not (type(path) == "string" and path:sub(1, #SIGNALS_PREFIX) == SIGNALS_PREFIX) then
+			return
+		end
 		readSettings()
 		if on() then Coach.Evaluate() end
 	end)
 end
+
+-- PLAYER_LOGIN (Core/Init.lua): with the `rolesignals` switch off the Coach listens to nothing more than in v0.11.0
+-- (RS-08). A drop of the monitor's readings (Data/ThreatDrop.lua): D7 and T9 may hold now.
+function Coach.Enable()
+	if Coach.listening or not ns.Bus or not signalsOn() then return false end
+	Coach.listening = true
+	ns.Bus.On("THREAT_DROP", function()
+		if on() then Coach.Evaluate() end
+	end)
+	return true
+end
+if ns.OnEnable then ns.OnEnable(Coach.Enable) end
 
 if ns.addon then ns.addon.Coach = Coach end

@@ -192,6 +192,7 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		local keys = {}
 		for _, key in ipairs(rules().MESSAGES) do keys[#keys + 1] = key end
 		for _, key in ipairs(Mock.ns.Alerts.MESSAGES) do keys[#keys + 1] = key end
+		for _, key in ipairs(rules().SIGNAL_MESSAGES) do keys[#keys + 1] = key end   -- M12.3, WR-06
 		for _, key in ipairs(keys) do
 			local text = L[key]:gsub("%%s", "Abcdefghijkl"):gsub("%%d", "100"):gsub("%%%%", "%%")
 			truthy(#text <= 60, key .. " is " .. #text .. " characters: " .. text)
@@ -247,20 +248,24 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 				truthy(rule.priority < last, rule.id .. " in order of priority")
 				last = rule.priority
 				truthy(rule.base == "detected" or rule.base == "calculated" or rule.base == "estimated"
-					or rule.base == "predicted", rule.id)
+					or rule.base == "predicted" or rule.base == "hypothesis", rule.id)
 				truthy(rule.cooldown == 0 or rule.cooldown == 8 or rule.cooldown == 15, rule.id)
 				seen[rule.id] = rule.base
 			end
 		end
 		eq(seen.T4, "predicted")
 		eq(seen.D3, "predicted")
+		eq(seen.T8, "predicted")      -- M12.3, WR-11: a prediction about another mob
+		eq(seen.T9, "hypothesis")
+		eq(seen.D7, "hypothesis")
 		for id, base in pairs(seen) do
-			if id ~= "T4" and id ~= "D3" then truthy(base ~= "predicted" and base ~= "hypothesis", id) end
+			if id ~= "T4" and id ~= "D3" and id ~= "T8" then truthy(base ~= "predicted", id) end
+			if id ~= "T9" and id ~= "D7" then truthy(base ~= "hypothesis", id) end
 		end
 		eq(rules().A1.base, false)
 		for _, code in ipairs(LANGUAGES) do
-			for _, word in ipairs({ "CAT_DETECTED", "CAT_CALCULATED", "CAT_ESTIMATED", "CAT_PREDICTED", "CONF_HIGH",
-				"CONF_MEDIUM" }) do
+			for _, word in ipairs({ "CAT_DETECTED", "CAT_CALCULATED", "CAT_ESTIMATED", "CAT_PREDICTED", "CAT_HYPOTHESIS",
+				"CONF_HIGH", "CONF_MEDIUM", "STRIP_BASIS_ONLY" }) do
 				notNil(strings(code)[word], code .. " " .. word)
 			end
 		end
@@ -352,6 +357,144 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		falsy(has("Willing", "will"))
 		falsy(has("Image", "Mage"))
 		eq(argsOf("%s is at %d %% (%.1f)"), "sdf")
+	end)
+end)
+
+-- The wording rules of the role signals (SPEC-04 §8.6, M12.3): WR-08 (a hypothesis says probably, a fact never does, the
+-- cause not known), WR-09 (the drops name no cause, no ability), WR-10 (never an alert), WR-11 (T8 is a prediction, only
+-- D7 and T9 a hypothesis), WR-12 (the report's drop lines are facts).
+describe("the words of the role signals (SPEC-04 §8.6, WR-08-WR-12)", function()
+	local HYP = { enUS = { "probably", "likely", "maybe", "perhaps", "possibly", "seems" },
+		itIT = { "probabilmente", "forse", "possibilmente", "sembra" } }
+	local PROBABLY = { enUS = "probably", itIT = "probabilmente" }
+	local NOT_KNOWN = { enUS = "The cause is not known.", itIT = "La causa non è nota." }
+	local DROP_WORDS = { "taunt", "resist", "redirect", "misdirect", "used", "cast", "ability", "spell", "aura", "buff",
+		"provocazione", "reindirizz", "usat", "lanciat", "abilità", "incantesim" }
+	-- plain substring in lower case ASCII (the Italian stems are prefixes)
+	local function low(x) return (x:gsub("[A-Z]", string.lower)) end
+	local function contain(text, word) return low(text):find(low(word), 1, true) ~= nil end
+	local function count(text, word)
+		local n, from = 0, 1
+		while true do
+			local i, j = low(text):find(low(word), from, true)
+			if not i then return n end
+			n, from = n + 1, j + 1
+		end
+	end
+	local function ends(text, tail) return text:sub(-#tail) == tail end
+	local function dropKeys(code)
+		local out = {}
+		for key in pairs(strings(code)) do
+			if key:find("^COACH_.*DROP") or key:find("^COACH_WHY_DROP") or key:find("^REPORT_DROP") then
+				out[#out + 1] = key
+			end
+		end
+		table.sort(out)
+		return out
+	end
+
+	for _, code in ipairs(LANGUAGES) do
+		it("WR-08: a hypothesis says probably once and ends with the cause not known; a fact never says probably (" .. code .. ")",
+			function()
+			local L, R = strings(code), rules()
+			for key in pairs(R.SIGNAL_HYPOTHESIS) do
+				local text = L[key]
+				if key:find("^COACH_WHY") then
+					truthy(ends(text, NOT_KNOWN[code]), code .. " " .. key)
+				else
+					eq(count(text, PROBABLY[code]), 1, code .. " " .. key)
+				end
+			end
+			-- the raw forms and the reason of every raw drop are facts: no word of hypothesis, but the cause not known
+			for _, key in ipairs({ "COACH_TANK_DROP_RAW", "COACH_DROP_RAW" }) do
+				for _, word in ipairs(HYP[code]) do falsy(contain(L[key], word), code .. " " .. key .. ": " .. word) end
+			end
+			for _, key in ipairs({ "COACH_WHY_DROP_RAW", "COACH_WHY_DROP_OTHER_RAW" }) do
+				truthy(ends(L[key], NOT_KNOWN[code]), code .. " " .. key)
+				for _, word in ipairs(HYP[code]) do falsy(contain(L[key], word), code .. " " .. key .. ": " .. word) end
+			end
+			-- no other text of the Coach or of the alerts is a hypothesis
+			for _, key in ipairs(wordingKeys(code)) do
+				if (key:find("^COACH_") or key:find("^ALERT_")) and not R.SIGNAL_HYPOTHESIS[key] then
+					for _, word in ipairs(HYP[code]) do falsy(contain(L[key], word), code .. " " .. key .. ": " .. word) end
+				end
+			end
+		end)
+
+		it("WR-09: the texts of a drop say neither a cause nor that anyone used or cast anything (" .. code .. ")", function()
+			local keys = dropKeys(code)
+			truthy(#keys >= 8, "keys: " .. #keys)
+			for _, key in ipairs(keys) do
+				local text = strings(code)[key]
+				for _, word in ipairs(DROP_WORDS) do falsy(contain(text, word), code .. " " .. key .. ": " .. word) end
+				for _, list in ipairs({ CAUSE, ABILITY, BLAME }) do
+					for _, word in ipairs(list) do falsy(has(text, word), code .. " " .. key .. ": " .. word) end
+				end
+				falsy(has(text, "rank") or has(text, "ranks"), code .. " " .. key .. ": lower ranks stays where it was")
+			end
+		end)
+
+		it("WR-10: no alert text is a hypothesis and M12 adds no ALERT_ key (" .. code .. ")", function()
+			local L = strings(code)
+			for key, text in pairs(L) do
+				if key:find("^ALERT_") then
+					for _, word in ipairs(HYP[code]) do falsy(contain(text, word), code .. " " .. key .. ": " .. word) end
+				end
+			end
+			for _, list in ipairs({ rules().SIGNAL_MESSAGES, rules().SIGNAL_REASONS }) do
+				for _, key in ipairs(list) do falsy(key:find("^ALERT_"), key) end
+			end
+		end)
+
+		it("WR-11: T8 says may and about, in the words of a prediction about another mob (" .. code .. ")", function()
+			local L, R = strings(code), rules()
+			local may = code == "enUS" and { "may" } or { "potresti", "potrebbe" }
+			local about = code == "enUS" and "about %d s" or "circa %d s"
+			contains(L.COACH_TANK_OVERTAKE_MOB, about)
+			local found = false
+			for _, word in ipairs(may) do found = found or has(L.COACH_TANK_OVERTAKE_MOB, word) end
+			truthy(found, code .. " COACH_TANK_OVERTAKE_MOB")
+			for _, word in ipairs(CERTAIN) do
+				falsy(has(L.COACH_TANK_OVERTAKE_MOB, word), code .. ": " .. word)
+				falsy(has(L.COACH_WHY_TREND_MOB, word), code .. ": " .. word)
+			end
+			eq(R.SIGNAL_PREDICTED.COACH_TANK_OVERTAKE_MOB, true)
+			-- a prediction names the confidence word of its trend
+			eq(argsOf(L.COACH_WHY_TREND_MOB), "fs")
+			-- the other signals make no prediction: no "about N s" in a drop or in the spread
+			for _, key in ipairs({ "COACH_TANK_DROP", "COACH_DROP", "COACH_SPREAD", "COACH_WHY_SPREAD" }) do
+				falsy(contain(L[key], code == "enUS" and "about" or "circa"), code .. " " .. key)
+			end
+		end)
+
+		it("WR-12: the report's drop lines, when there are some, are facts without a word of hypothesis (" .. code .. ")",
+			function()
+			for key, text in pairs(strings(code)) do
+				if key:find("^REPORT_DROP") then
+					for _, word in ipairs(HYP[code]) do falsy(contain(text, word), code .. " " .. key .. ": " .. word) end
+				end
+			end
+			truthy(true)
+		end)
+	end
+
+	it("has every key of the role signals in both languages with the arguments CoachRules formats", function()
+		local R = rules()
+		for _, code in ipairs(LANGUAGES) do
+			for _, list in ipairs({ R.SIGNAL_MESSAGES, R.SIGNAL_REASONS }) do
+				for _, key in ipairs(list) do
+					notNil(strings(code)[key], code .. " " .. key)
+					notNil(R.KEYS[key], key)
+					eq(argsOf(strings(code)[key]), (R.KEYS[key]:gsub("c", "s")), code .. " " .. key)
+				end
+			end
+		end
+	end)
+
+	it("finds the words it looks for (the checks themselves)", function()
+		eq(count("probably probably", "probably"), 2)
+		truthy(contain("It was USED", "used"))
+		falsy(contain("The cause is unknown", "cast"))
 	end)
 end)
 

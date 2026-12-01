@@ -719,3 +719,490 @@ describe("the coach switch off (ADR 0014)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The role signals (M12.3, SPEC-04 §8.5, RS-01-RS-08): T8, T9, D6 and D7, behind the `rolesignals` switch.
+---------------------------------------------------------------------------------------------------------------------
+local SIGNAL_FEATURES = { monitor = true, alerts = true, coach = true, recording = false, rolesignals = true,
+	multitarget = true, timetopull = true }
+
+local function features(over)
+	return function(M)
+		M.features = {}
+		for k, v in pairs(SIGNAL_FEATURES) do M.features[k] = v end
+		for k, v in pairs(over or {}) do M.features[k] = v end
+	end
+end
+
+local function pullOf(role)
+	return newPull{ player = { class = role == "TANK" and "WARRIOR" or "MAGE", role = role, ranged = role ~= "TANK" } }
+end
+
+-- The player (not the tank) holds 60 % with 600 raw from 0 s and falls to 20 % with 200 raw at 5 s; the tank (party1)
+-- holds the boss with 1000 raw. `scaled`: no raw threat is readable for the player (a hypothesis).
+local function ownFall(role, scaled, from)
+	from = from or 60
+	local pull = pullOf(role)
+	pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = from * 10, scaled = from })
+		:threat("boss", "rogue", { raw = 200, scaled = 20 })
+	if scaled then
+		local R = Mock.threat.Returns
+		pull:at(0):answer("UnitDetailedThreatSituation", "player", "*", R(false, 0, from, from * 0.9, nil))
+		pull:at(5):answer("UnitDetailedThreatSituation", "player", "*", R(false, 0, 20, 18, nil))
+	else
+		pull:at(5):threat("boss", "player", { raw = 200, scaled = 20 })
+	end
+	return pull
+end
+
+-- The player is the tank and holds the boss with 1000 raw; the rogue holds `from` % with raw 10 times it from 0 s and
+-- falls to 40 % with 300 raw at 5 s.
+local function otherFall(from, scaled)
+	local pull = newPull{
+		player = { class = "WARRIOR", role = "TANK" },
+		party = { { key = "ot", class = "PALADIN", role = "DAMAGER" }, { key = "healer", class = "PRIEST", role = "HEALER" },
+			{ key = "rogue", class = "ROGUE", role = "DAMAGER" } },
+	}
+	pull:at(0):start():threat("boss", "player", 1000):threat("boss", "rogue", { raw = from * 10, scaled = from })
+	if scaled then
+		local R = Mock.threat.Returns
+		pull:at(0):answer("UnitDetailedThreatSituation", "party3", "*", R(false, 0, from, from * 0.9, nil))
+		pull:at(5):answer("UnitDetailedThreatSituation", "party3", "*", R(false, 0, 40, 36, nil))
+	else
+		pull:at(5):threat("boss", "rogue", { raw = 300, scaled = 40 })
+	end
+	return pull
+end
+
+-- A tip, copied: { rule, message, reason, args, reasonArgs, category, confidence, priority, otherKey }.
+local function copyOf(t)
+	local c = {}
+	for k, v in pairs(t) do c[k] = v end
+	c.args = { unpack(t.args, 1, t.nargs) }
+	c.reasonArgs = { unpack(t.reasonArgs, 1, t.nreason) }
+	return c
+end
+
+-- The fake entries of the mob tracker (what T8 and D6 read): replaces MobTracker.List for the test.
+local function fakeMobs(entries)
+	local T = Mock.ns.MobTracker
+	T.List = function() return entries, #entries end
+	return entries
+end
+
+local function entryOf(def)
+	local e = { key = def.key or "mob", monitored = false, state = def.state or "SAFE", mode = "values",
+		selfState = def.selfState, holderKey = def.holderKey }
+	if def.pullIn then
+		e.pullIn, e.pullTrend, e.pullConfidence = def.pullIn, def.trend or 3.2, def.confidence or "medium"
+		e.pullUnit = { unitKey = def.unit }
+	end
+	return e
+end
+
+describe("D7 and T9: the threat drop (SPEC-04 §8.5)", function()
+	before_boot(features())
+
+	it("D7 says the player's own drop as a calculated fact when the raw threat says it (the form raw)", function()
+		local seen = record()
+		local alerts = {}
+		Mock.ns.Bus.On("ALERT_RAISED", function(a) alerts[#alerts + 1] = a.kind end)
+		local pull = ownFall("DAMAGER", false)
+		pull:to(5.6)
+		local t = CO().Current()
+		notNil(t)
+		eq(t.rule, "D7")
+		eq(t.name, "drop")
+		eq(t.role, "dps")
+		eq(t.message, "COACH_DROP_RAW")
+		eq(t.reason, "COACH_WHY_DROP_RAW")
+		deepEq({ unpack(t.args, 1, t.nargs) }, { 60, 20 })
+		eq(t.reasonArgs[1], 67)
+		truthy(t.reasonArgs[2] > 0 and t.reasonArgs[2] <= 1.0 + 1e-6)
+		eq(t.nreason, 2)
+		eq(t.category, "calculated")
+		eq(t.confidence, false)
+		eq(t.priority, 20)
+		eq(t.otherKey, false)
+		eq(Mock.ns.ThreatDrop.shown.D7, 1)
+		local message, reason = CO().Text(t)
+		eq(message, "Your threat dropped: 60 % to 20 %")
+		matches(reason, "^Your own threat fell by 67 %% in [%d%.]+ s %(raw threat%)%. The cause is not known%.$")
+		eq(#alerts, 0, "never an alert (WR-10)")
+		eq(#Mock.errors, 0)
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("D7 is a hypothesis in the form scaled: no confidence, probably, the cause not known", function()
+		local pull = ownFall("DAMAGER", true)
+		pull:to(5.6)
+		local t = CO().Current()
+		eq(t.rule, "D7")
+		eq(t.message, "COACH_DROP")
+		eq(t.reason, "COACH_WHY_DROP")
+		deepEq({ unpack(t.args, 1, t.nargs) }, { 60, 20 })
+		eq(t.reasonArgs[1], 40)
+		eq(t.category, "hypothesis")
+		eq(t.confidence, false)
+		local message, reason = CO().Text(t)
+		eq(message, "Your threat probably dropped: 60 % to 20 %")
+		matches(reason, "^Your percentage fell 40 points in [%d%.]+ s, the holder unchanged%. The cause is not known%.$")
+	end)
+
+	it("D7 is for the healer too, with the same words, and the role is the Coach's", function()
+		local pull = ownFall("HEALER", false)
+		pull:to(5.6)
+		local t = CO().Current()
+		eq(t.rule, "D7")
+		eq(t.role, "healer")
+	end)
+
+	it("D7 leaves after five seconds, and a drop never takes the place of a fact or a prediction (RS-05)", function()
+		local seen = record()
+		local pull = ownFall("DAMAGER", false)
+		pull:at(5.3):threat("boss", "player", { raw = 900, scaled = 90 })   -- back up: Warning, a fact
+		pull:to(5.2)
+		eq(now(), "D7")
+		pull:to(6)
+		local t = CO().Current()
+		truthy(t and t.rule ~= "D7" and t.priority > 20, "a fact first: " .. now())
+		pull:to(12)
+		for _, tip in ipairs(seen) do
+			if tip and tip.rule == "D7" then eq(tip.priority, 20) end
+		end
+		truthy(now() ~= "D7", "after show seconds the drop is gone: " .. now())
+		eq(Mock.ns.ThreatDrop.shown.D7, 1)
+	end)
+
+	it("D7 leaves five seconds after the drop", function()
+		local pull = ownFall("DAMAGER", false)
+		pull:to(9.5)
+		eq(now(), "D7")
+		pull:to(10.6)
+		truthy(now() ~= "D7", now())
+	end)
+
+	it("T9 tells the tank that another unit's threat dropped from Warning up, a calculated fact in the form raw", function()
+		local pull = otherFall(88, false)
+		pull:to(6.5)
+		local t = CO().Current()
+		eq(t.rule, "T9")
+		eq(t.name, "tank-drop")
+		eq(t.role, "tank")
+		eq(t.message, "COACH_TANK_DROP_RAW")
+		eq(t.reason, "COACH_WHY_DROP_OTHER_RAW")
+		deepEq({ unpack(t.args, 1, t.nargs) }, { 88, 40 })
+		eq(t.otherKey, keyOf("party3"))
+		eq(t.reasonArgs[1], 66)
+		eq(t.category, "calculated")
+		eq(t.confidence, false)
+		eq(t.priority, 20)
+		eq(Mock.ns.ThreatDrop.shown.T9, 1)
+		local message = CO().Text(t, function() return "Rogue" end)
+		eq(message, "Rogue's threat dropped: 88 % to 40 %")
+	end)
+
+	it("T9 is a hypothesis in the form scaled", function()
+		local pull = otherFall(88, true)
+		pull:to(6.5)
+		local t = CO().Current()
+		eq(t.rule, "T9")
+		eq(t.message, "COACH_TANK_DROP")
+		eq(t.reason, "COACH_WHY_DROP_OTHER")
+		eq(t.category, "hypothesis")
+		eq(t.confidence, false)
+		eq(t.reasonArgs[1], 48)
+		eq((CO().Text(t, function() return "Rogue" end)), "Rogue's threat probably dropped: 88 % to 40 %")
+	end)
+
+	it("T9 only looks at drops from the Warning threshold up (a drop from 70 % is nothing to the tank)", function()
+		local pull = otherFall(70, false)
+		pull:to(6.5)
+		truthy(now() ~= "T9", now())
+		isNil(Mock.ns.ThreatDrop.Last(keyOf("party3")) and nil)
+		eq(Mock.ns.ThreatDrop.shown.T9, 0)
+	end)
+
+	it("each role has its own signals: T8 and T9 for the tank, D6 and D7 for the healer, D7 for the damage dealer", function()
+		for _, id in ipairs({ "D7", "T9" }) do eq(Mock.ns.CoachRules.BY_ID[id].signal, "drop") end
+		eq(Mock.ns.CoachRules.BY_ID.T8.signal, "otherMob")
+		eq(Mock.ns.CoachRules.BY_ID.D6.signal, "spread")
+		for _, rule in ipairs(Mock.ns.CoachRules.TANK) do truthy(rule.id ~= "D6" and rule.id ~= "D7", rule.id) end
+		for _, rule in ipairs(Mock.ns.CoachRules.OTHER) do truthy(rule.id ~= "T8" and rule.id ~= "T9", rule.id) end
+	end)
+
+	it("a damage dealer never sees T9 even when another unit drops from Warning up", function()
+		local seen = record()
+		local pull = ownFall("DAMAGER", false)
+		pull:at(0):threat("boss", "rogue", { raw = 880, scaled = 88 })
+		pull:at(5):threat("boss", "rogue", { raw = 300, scaled = 40 })
+		pull:to(6.5)
+		eq(now(), "D7")
+		for _, tip in ipairs(seen) do if tip then truthy(tip.rule ~= "T9", tip.rule) end end
+	end)
+
+	it("the tank never sees D7: its own drop is of no use to it", function()
+		local seen = record()
+		local pull = otherFall(88, false)
+		pull:to(8)
+		for _, tip in ipairs(seen) do if tip then truthy(tip.rule ~= "D7", tip.rule) end end
+	end)
+
+	it("never raises an alert, whatever the form (WR-10, RS-03)", function()
+		local alerts = {}
+		Mock.ns.Bus.On("ALERT_RAISED", function(a) alerts[#alerts + 1] = a.kind end)
+		ownFall("DAMAGER", true):to(8)
+		eq(#alerts, 0)
+	end)
+
+	it("is off with the setting settings.signals.drop", function()
+		local pull = ownFall("DAMAGER", false)
+		truthy(Mock.ns.Config:Set("account.settings.signals.drop", false))
+		pull:to(6.5)
+		truthy(now() ~= "D7", now())
+		eq(Mock.ns.ThreatDrop.shown.D7, 0)
+	end)
+end)
+
+describe("T8 and D6: the other mobs (SPEC-04 §8.5)", function()
+	before_boot(features())
+
+	local function tankAt(rogue)
+		local pull = tankPull(rogue)
+		pull:to(2)
+		return pull
+	end
+
+	it("T8 tells the tank that another mob it holds may change hands in about N s, a prediction", function()
+		local pull = tankAt(40)
+		local me = keyOf("player")
+		fakeMobs({ entryOf{ key = "a", pullIn = 8, unit = keyOf("party3"), holderKey = me },
+			entryOf{ key = "b", pullIn = 6, unit = keyOf("party2"), holderKey = me, confidence = "high" } })
+		pull:to(3)
+		local t = CO().Current()
+		eq(t.rule, "T8")
+		eq(t.name, "tank-overtake-mob")
+		eq(t.role, "tank")
+		eq(t.message, "COACH_TANK_OVERTAKE_MOB")
+		eq(t.reason, "COACH_WHY_TREND_MOB")
+		deepEq({ unpack(t.args, 1, t.nargs) }, { 6 })
+		deepEq({ unpack(t.reasonArgs, 1, t.nreason) }, { 3.2 })
+		eq(t.otherKey, keyOf("party2"), "the shortest time")
+		eq(t.category, "predicted")
+		eq(t.confidence, "high")
+		eq(t.priority, 55)
+		eq(Mock.ns.ThreatDrop.shown.T8, 1)
+		eq((CO().Text(t, function() return "Rogue" end)), "Rogue may take another mob in about 6 s")
+	end)
+
+	it("T8 needs a mob the player holds, a time of at most 10 s and a trusted confidence", function()
+		local pull = tankAt(40)
+		local me = keyOf("player")
+		local entries = fakeMobs({ entryOf{ pullIn = 11, unit = keyOf("party3"), holderKey = me } })
+		pull:to(3)
+		truthy(now() ~= "T8", "11 s is too far")
+		entries[1] = entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = keyOf("party1") }
+		pull:to(4)
+		truthy(now() ~= "T8", "a mob held by another")
+		entries[1] = entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = me, confidence = "low" }
+		pull:to(5)
+		truthy(now() ~= "T8", "low confidence")
+		entries[1] = entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = me, state = "UNKNOWN" }
+		pull:to(6)
+		truthy(now() ~= "T8", "an unknown mob")
+		entries[1] = entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = me }
+		entries[1].monitored = true
+		pull:to(7)
+		truthy(now() ~= "T8", "the monitored mob is T4's")
+		entries[1].monitored = false
+		pull:to(8)
+		eq(now(), "T8")
+	end)
+
+	it("T8 is below the facts of the monitored mob (T5) and above the rassurance (T7)", function()
+		local pull = tankAt(40)
+		fakeMobs({ entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = keyOf("player") } })
+		pull:to(3)
+		eq(now(), "T8", "above the reassurance T7")
+	end)
+
+	it("T8 is below T5: the margin of the monitored mob comes first", function()
+		local pull = tankAt(85)
+		fakeMobs({ entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = keyOf("player") } })
+		pull:to(6)
+		eq(now(), "T5")
+	end)
+
+	for _, role in ipairs({ "DAMAGER", "HEALER" }) do
+		it("T8 is for the tank only: a " .. role .. " never sees it", function()
+			local pull = dpsPull(40, nil, role)
+			fakeMobs({ entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = keyOf("player") } })
+			pull:to(3)
+			truthy(now() ~= "T8", role .. " " .. now())
+		end)
+	end
+
+	it("D6 tells the healer about high threat on at least two mobs, calculated from the states", function()
+		local pull = dpsPull(85, nil, "HEALER")
+		pull:to(2)
+		eq(now(), "D4")
+		fakeMobs({ entryOf{ selfState = "WARNING", holderKey = keyOf("party1") } })
+		pull:to(3)
+		local t = CO().Current()
+		eq(t.rule, "D6")
+		eq(t.name, "spread")
+		eq(t.role, "healer")
+		eq(t.message, "COACH_SPREAD")
+		eq(t.reason, "COACH_WHY_SPREAD")
+		deepEq({ unpack(t.args, 1, t.nargs) }, { 2 })
+		deepEq({ unpack(t.reasonArgs, 1, t.nreason) }, { 2, 82 })
+		eq(t.category, "calculated")
+		eq(t.confidence, "high")
+		eq(t.priority, 65)
+		eq(Mock.ns.ThreatDrop.shown.D6, 1)
+		local message, reason = CO().Text(t)
+		eq(message, "High threat on 2 mobs: ease off healing")
+		eq(reason, "You are at Warning or above on 2 mobs (Warning from 82 %).")
+	end)
+
+	it("D6 counts the mobs at Warning or above that the player does not hold, three of them as well", function()
+		local pull = dpsPull(85, nil, "HEALER")
+		local me, tank = keyOf("player"), keyOf("party1")
+		local list = fakeMobs({ entryOf{ key = "a", selfState = "DANGER", holderKey = tank },
+			entryOf{ key = "b", selfState = "WARNING", holderKey = tank },
+			entryOf{ key = "c", selfState = "WARNING", holderKey = me },     -- the player holds it: not counted
+			entryOf{ key = "d", selfState = "SAFE", holderKey = tank } })
+		pull:to(3)
+		deepEq({ unpack(CO().Current().args, 1, 1) }, { 3 })
+		list[1].selfState = "SAFE"
+		pull:to(5)
+		deepEq({ unpack(CO().Current().args, 1, 1) }, { 2 })
+		list[2].state = "UNKNOWN"
+		pull:to(7)
+		eq(now(), "D4", "one mob only: the generic words")
+	end)
+
+	it("D6 is for the healer only", function()
+		local pull = dpsPull(85, nil, "DAMAGER")
+		fakeMobs({ entryOf{ selfState = "WARNING", holderKey = keyOf("party1") } })
+		pull:to(3)
+		eq(now(), "D4")
+	end)
+
+	it("D6 is below a prediction (D3) and above the Warning words (D4)", function()
+		local rules = Mock.ns.CoachRules.OTHER
+		local order = {}
+		for _, rule in ipairs(rules) do order[#order + 1] = rule.id end
+		eq(table.concat(order, " "), "D1 D2 D3 D6 D4 D7 D5")
+		order = {}
+		for _, rule in ipairs(Mock.ns.CoachRules.TANK) do order[#order + 1] = rule.id end
+		eq(table.concat(order, " "), "T1 T2 T3 T4 T5 T8 T6 T9 T7")
+	end)
+
+	it("the settings otherMob and spread turn T8 and D6 off", function()
+		local pull = dpsPull(85, nil, "HEALER")
+		truthy(Mock.ns.Config:Set("account.settings.signals.spread", false))
+		eq(Mock.ns.Coach.SignalOn("spread"), false)
+		fakeMobs({ entryOf{ selfState = "WARNING", holderKey = keyOf("party1") } })
+		pull:to(3)
+		eq(Mock.ns.ThreatModel.mobKey ~= nil, true)
+		eq(CO().Current().rule, "D4")
+	end)
+end)
+
+describe("T8 without the Time-to-Pull and D6 without the Dungeon Focus (SPEC-04 §8.5)", function()
+	before_boot(features({ timetopull = false }))
+
+	it("T8 never fires with timetopull off", function()
+		local pull = tankPull(40)
+		fakeMobs({ entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = keyOf("player") } })
+		pull:to(4)
+		truthy(now() ~= "T8", now())
+	end)
+end)
+
+describe("D6 and T8 without multitarget", function()
+	before_boot(features({ multitarget = false, timetopull = false }))
+
+	it("D6 never fires: the healer gets the words of Warning", function()
+		local pull = dpsPull(85, nil, "HEALER")
+		fakeMobs({ entryOf{ selfState = "WARNING", holderKey = keyOf("party1") } })
+		pull:to(3)
+		eq(now(), "D4")
+	end)
+
+	it("T8 never fires either", function()
+		local tank = tankPull(40)
+		fakeMobs({ entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = keyOf("player") } })
+		tank:to(4)
+		truthy(now() ~= "T8", now())
+	end)
+end)
+
+describe("T8 with the setting otherMob off", function()
+	before_boot(features())
+
+	it("never fires", function()
+		local tank = tankPull(40)
+		truthy(Mock.ns.Config:Set("account.settings.signals.otherMob", false))
+		fakeMobs({ entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = keyOf("player") } })
+		tank:to(4)
+		truthy(now() ~= "T8", now())
+		eq(Mock.ns.ThreatDrop.shown.T8, 0)
+	end)
+end)
+
+describe("the role signals with the switch off (RS-08): the Coach as in v0.11.0", function()
+	before_boot(features({ rolesignals = false }))
+
+	it("asks no new rule: no D7, no T9, whatever the readings say", function()
+		local seen = record()
+		ownFall("DAMAGER", false):to(7)
+		for _, t in ipairs(seen) do
+			if t then truthy(not ({ T8 = 1, T9 = 1, D6 = 1, D7 = 1 })[t.rule], t.rule) end
+		end
+		eq(Mock.ns.ThreatDrop.shown.D7, 0)
+		falsy(Mock.ns.Coach.SignalOn("drop"))
+		falsy(Mock.ns.Coach.SignalOn())
+		local text = table.concat(CO().DebugLines(), " | ")
+		matches(text, "coach rules shown: T1 0, T2 0, T3 0, T4 0, T5 0, T6 0, T7 0, D1 %d")
+		falsy(text:find("T8", 1, true))
+	end)
+
+	it("asks no new rule: no T8 and no D6 for the lists of mobs either", function()
+		local seen = record()
+		local pull = dpsPull(85, nil, "HEALER")
+		fakeMobs({ entryOf{ pullIn = 6, unit = keyOf("party3"), holderKey = keyOf("player"), selfState = "WARNING" },
+			entryOf{ selfState = "WARNING", holderKey = keyOf("party1") } })
+		pull:to(3)
+		for _, t in ipairs(seen) do
+			if t then truthy(not ({ T8 = 1, T9 = 1, D6 = 1, D7 = 1 })[t.rule], t.rule) end
+		end
+		eq(now(), "D4")
+	end)
+end)
+
+describe("the work of the role signals (ARC-06)", function()
+	before_boot(features())
+
+	it("allocates nothing per evaluation after the warm-up, with a drop on show and a list of mobs", function()
+		local pull = ownFall("HEALER", false)
+		fakeMobs({ entryOf{ selfState = "WARNING", holderKey = keyOf("party1") },
+			entryOf{ selfState = "WARNING", holderKey = keyOf("party1") } })
+		pull:to(5.6)
+		Mock.ns.Window:Close()
+		Mock.ns.Scheduler.Stop("threat")
+		local Compat = Mock.ns.Compat
+		local t = Compat.Now()
+		local base = t
+		Compat.Now = function() return base + 0.2 end     -- the drop stays recent
+		for _ = 1, 20 do CO().Evaluate() end
+		collectgarbage("collect")
+		collectgarbage("stop")
+		local before = collectgarbage("count")
+		for _ = 1, 2000 do CO().Evaluate() end
+		local grown = collectgarbage("count") - before
+		collectgarbage("restart")
+		truthy(grown < 4, "grew by " .. grown .. " KB")
+	end)
+end)

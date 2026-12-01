@@ -15,8 +15,9 @@
 --      the right; a click opens the Reports tab and emits REPORT_REQUESTED(id). Never chat, a sound or the window opened;
 --   4. the Coach's tip: the stripe in `accent` and the `coach` icon;
 --   5. out of combat with the Coach on, "Advice appears during combat"; else nothing (the place stays).
--- A predicted basis adds the `predict` icon, an estimated or predicted one a confidence pill; `mute` at the right while
--- the alerts are muted. The tooltip says the whole text, why, the category and the confidence, and since when.
+-- A predicted basis adds the `predict` icon, an estimated or predicted one a confidence pill; a hypothesis (M12.3, the
+-- role signals, SPEC-04 §8.5) has neither, and its tooltip says "hypothesis"; `mute` at the right while the alerts are
+-- muted. The tooltip says the whole text, why, the category and the confidence, and since when.
 --
 -- The `coach`, `mute` and `predict` marks follow `account.settings.marks` (M8.4, SPEC-07 §5.3): in "words only" a
 -- short word takes the icon's place unless it would leave the text less than MIN_TEXT; the tooltip says it all.
@@ -45,6 +46,7 @@ local ALERTS_PREFIX, COACH_PREFIX = "account.settings.alerts.", "account.setting
 local NOTICE_PATH = "account.settings.recording.notice"
 local CATEGORY_LABEL = {
 	detected = "CAT_DETECTED", calculated = "CAT_CALCULATED", estimated = "CAT_ESTIMATED", predicted = "CAT_PREDICTED",
+	hypothesis = "CAT_HYPOTHESIS",
 }
 local CONFIDENCE_LABEL = { high = "CONF_HIGH", medium = "CONF_MEDIUM", low = "CONF_LOW" }
 local PILL_LABEL = { high = "CONF_PILL_HIGH", medium = "CONF_PILL_MEDIUM", low = "CONF_PILL_LOW" }
@@ -258,7 +260,11 @@ function Strip:TooltipLines()
 		lines[#lines + 1] = L.STRIP_WHY:format(held.reason)
 		local category = CATEGORY_LABEL[held.category or ""]
 		local confidence = CONFIDENCE_LABEL[held.confidence or ""]
-		if category and confidence then lines[#lines + 1] = L.STRIP_BASIS:format(L[category], L[confidence]) end
+		if category and confidence then
+			lines[#lines + 1] = L.STRIP_BASIS:format(L[category], L[confidence])
+		elseif category and held.confidence == false then
+			lines[#lines + 1] = L.STRIP_BASIS_ONLY:format(L[category])   -- a hypothesis (SPEC-04 §8.5): no confidence
+		end
 		lines[#lines + 1] = self.kind == "alert" and L.STRIP_ALERT or L.STRIP_ADVICE
 		local since = self.kind == "alert" and held.at or held.since
 		lines[#lines + 1] = L.STRIP_SINCE:format(floor(max(Compat.Now() - since, 0)))

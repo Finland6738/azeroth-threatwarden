@@ -69,6 +69,17 @@ All notable changes to this project are documented here. The format follows
   with the switch on. The three keys `settings.signals.*` are added to the settings and to every saved profile (on),
   with no new schema; no saved choice changes. Offline cost: the monitor's tick about 2.2 % more with the switch on,
   no allocation per update. Not verified in game.
+- M12.3: the role signals in the Coach, behind the `rolesignals` switch (**off**; nothing changes on screen until it is
+  on, and with it off the Coach is as in v0.11.0). Four new rules, each with its own `settings.signals.*` key: **T8** (tank:
+  *Kor may take another mob in about 6 s*, a prediction about another mob the player holds, only with `multitarget`
+  and `timetopull`, within 10 s and with medium or high confidence), **T9** (tank: another unit that was at the Warning
+  threshold or more dropped, in the last 5 s), **D6** (healer: *High threat on 2 mobs: ease off healing*, from the
+  states of the mobs, only with `multitarget`) and **D7** (damage dealer and healer: the player's own drop). A drop is
+  *calculated* when the raw threat says it (*Your threat dropped: 60 % to 20 %*) and a **hypothesis** otherwise (*Your
+  threat probably dropped…*, always ending *The cause is not known.*); a hypothesis has the lowest priority (20), is
+  never above a fact or a prediction and never an alert. The role is the Coach's, not the profile's. In the strip a
+  hypothesis has no confidence pill, and its tooltip says *Basis: hypothesis*. The recorded tips use the new codes
+  `E`–`H`. New words in English and Italian and wording rules WR-08–WR-12. Not verified in game.
 
 ## [0.11.0] - 2026-12-01
 

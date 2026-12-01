@@ -11,6 +11,13 @@
 -- The context `c`: c.me (the player's row, on the list), c.role ("tank", "healer", "dps"), c.holder (the row holding
 -- the mob, nil: Unknown tank), c.second (the fresh `values` row with the highest scaled % after the holder, or nil),
 -- c.others (other rows on the list), c.warning, c.danger (the thresholds in use).
+-- With the `rolesignals` switch on (M12.3, SPEC-04 §8.5) Data/Coach.lua also fills c.pull (T8: the entry of the other
+-- mob the player holds with the shortest time to pull, or nil), c.spread (D6: the number of fresh mobs where the player
+-- is at Warning or above without holding the mob), c.ownDrop and c.otherDrop (D7, T9: the recent threat drop of the
+-- player's row and of the other row that fell the most recently from the Warning threshold up, or nil; the tables of
+-- Data/ThreatDrop.lua, read at once). A rule with a `signal` (the key of settings.signals) is asked only while that
+-- signal is on (Coach.SignalOn); a hypothesis (the form `scaled` of D7 and T9) is category "hypothesis" with no
+-- confidence and the priority 20: it never takes the place of a fact or a prediction (RS-05).
 --
 -- Every value a rule needs must be known: a rule whose number is missing does not hold (DAT-02, never invented). The
 -- rules read only the rows' states (already cleaned by hysteresis and dwell, MON-10, MON-12) and their known numbers;
@@ -42,6 +49,10 @@ CoachRules.KEYS = {
 	COACH_WHY_TREND_OTHER = "fc", COACH_WHY_SECOND_W = "sdd", COACH_WHY_HOLDER_TANK = "s", COACH_WHY_MARGIN = "dd",
 	COACH_WHY_LEAD = "", COACH_WHY_TOP = "", COACH_WHY_P_DANGER = "dd", COACH_WHY_TREND = "ddc",
 	COACH_WHY_P_WARNING = "dd", COACH_WHY_P_SAFE = "dc", COACH_WHY_UNKNOWN_TANK = "", COACH_WHY_MARGIN_UNKNOWN = "",
+	-- the role signals of M12 (SPEC-04 §8.5, rule `rolesignals`)
+	COACH_TANK_OVERTAKE_MOB = "sd", COACH_WHY_TREND_MOB = "fc", COACH_TANK_DROP = "sdd", COACH_TANK_DROP_RAW = "sdd",
+	COACH_WHY_DROP_OTHER = "df", COACH_WHY_DROP_OTHER_RAW = "df", COACH_SPREAD = "d", COACH_WHY_SPREAD = "dd",
+	COACH_DROP = "dd", COACH_DROP_RAW = "dd", COACH_WHY_DROP = "df", COACH_WHY_DROP_RAW = "df",
 	-- the reasons of A1 shared with the list (M2.5)
 	WHY_SECRET = "", WHY_MISSING = "", WHY_ERROR = "", WHY_NO_UNIT = "", WHY_STALE_SHORT = "", WHY_INSUFFICIENT = "",
 	WHY_LOW_CONFIDENCE = "", WHY_STATE_ONLY = "", WHY_UNKNOWN = "",
@@ -55,6 +66,17 @@ CoachRules.MESSAGES = { "COACH_TANK_LOST", "COACH_TANK_BEHIND", "COACH_TANK_DANG
 CoachRules.PREDICTED = { COACH_TANK_OVERTAKE = true, COACH_RISING = true, COACH_RISING_HEALER = true,
 	COACH_WHY_TREND = true }
 
+-- The keys of the role signals of M12 (SPEC-04 §8.5-§8.6): the messages and the reasons, and which are predictions (T8,
+-- WR-11) and hypotheses (the form `scaled` of D7 and T9, WR-02, WR-08); the strip and the wording test read them.
+CoachRules.SIGNAL_MESSAGES = { "COACH_TANK_OVERTAKE_MOB", "COACH_TANK_DROP", "COACH_TANK_DROP_RAW", "COACH_SPREAD",
+	"COACH_DROP", "COACH_DROP_RAW" }
+CoachRules.SIGNAL_REASONS = { "COACH_WHY_TREND_MOB", "COACH_WHY_DROP_OTHER", "COACH_WHY_DROP_OTHER_RAW",
+	"COACH_WHY_SPREAD", "COACH_WHY_DROP", "COACH_WHY_DROP_RAW" }
+CoachRules.SIGNAL_PREDICTED = { COACH_TANK_OVERTAKE_MOB = true, COACH_WHY_TREND_MOB = true }
+CoachRules.SIGNAL_HYPOTHESIS = { COACH_TANK_DROP = true, COACH_WHY_DROP_OTHER = true, COACH_DROP = true,
+	COACH_WHY_DROP = true }
+CoachRules.SIGNAL_WITHIN = 10   -- seconds: T8 holds for a mob whose time to pull is at most this (as T4)
+
 -- The reason of an unknown row, a trend or a margin (Data/ThreatModel.lua, Data/ThreatState.lua) as a key of A1.
 CoachRules.WHY = {
 	secret = "WHY_SECRET", missing = "WHY_MISSING", error = "WHY_ERROR", ["no-unit"] = "WHY_NO_UNIT",
@@ -63,6 +85,7 @@ CoachRules.WHY = {
 }
 
 local function trusted(confidence) return ns.ThreatCalc.Trusted(confidence) end
+CoachRules.Trusted = trusted
 
 local function whole(v) return floor(v + 0.5) end
 
@@ -115,8 +138,32 @@ local function healer(c, plain, forHealer)
 	return c.role == "healer" and forHealer or plain
 end
 
+-- A threat drop (Data/ThreatDrop.lua) as a tip: the form `raw` is calculated (its own raw threat fell), the form
+-- `scaled` is a hypothesis (SPEC-04 §8.4-§8.5); a hypothesis has no confidence. `own`: the player's drop (D7) or
+-- another unit's (T9).
+local function dropTip(out, d, own)
+	local scaled = d.kind ~= "raw"
+	local message, reason
+	if own then
+		message, reason = scaled and "COACH_DROP" or "COACH_DROP_RAW", scaled and "COACH_WHY_DROP" or "COACH_WHY_DROP_RAW"
+	else
+		message = scaled and "COACH_TANK_DROP" or "COACH_TANK_DROP_RAW"
+		reason = scaled and "COACH_WHY_DROP_OTHER" or "COACH_WHY_DROP_OTHER_RAW"
+	end
+	set(out, message, reason, not own and d.unitKey or false, scaled and "hypothesis" or "calculated", false)
+	arg(out, d.from)
+	arg(out, d.to)
+	if scaled then
+		rarg(out, d.from - d.to)
+	else
+		rarg(out, whole((d.raw or 0) * 100))
+	end
+	rarg(out, floor((d.span or 0) * 10 + 0.5) / 10)
+	return true
+end
+
 ---------------------------------------------------------------------------------------------------------------------
--- The tank (T1-T7)
+-- The tank (T1-T9)
 ---------------------------------------------------------------------------------------------------------------------
 CoachRules.TANK = {
 	{ id = "T1", name = "tank-lost", priority = 100, cooldown = 0, base = "detected",
@@ -169,6 +216,21 @@ CoachRules.TANK = {
 			end
 			return set(out, "COACH_TANK_WARNING", "COACH_WHY_STATE", false, "detected", "high")
 		end },
+	{ id = "T8", name = "tank-overtake-mob", priority = 55, cooldown = 8, base = "predicted", signal = "otherMob",
+		test = function(c, out)
+			local entry = c.pull
+			if not entry then return false end
+			local t, trend = entry.pullIn, entry.pullTrend
+			local unit = entry.pullUnit
+			if type(t) ~= "number" or type(trend) ~= "number" or trend <= 0 or not trusted(entry.pullConfidence)
+				or not unit then
+				return false
+			end
+			set(out, "COACH_TANK_OVERTAKE_MOB", "COACH_WHY_TREND_MOB", unit.unitKey, "predicted", entry.pullConfidence)
+			arg(out, ceil(t - 1e-9))
+			rarg(out, floor(trend * 10 + 0.5) / 10)
+			return true
+		end },
 	{ id = "T6", name = "tank-other", priority = 30, cooldown = 8, base = "detected",
 		test = function(c, out)
 			local me, holder = c.me, c.holder
@@ -176,6 +238,12 @@ CoachRules.TANK = {
 				return false
 			end
 			return set(out, "COACH_TANK_OTHER", "COACH_WHY_HOLDER_TANK", keyOf(holder), "detected", "high")
+		end },
+	{ id = "T9", name = "tank-drop", priority = 20, cooldown = 8, base = "hypothesis", signal = "drop",
+		test = function(c, out)
+			local d = c.otherDrop
+			if not d or not c.me.isHolder then return false end
+			return dropTip(out, d, false)
 		end },
 	{ id = "T7", name = "tank-safe", priority = 10, cooldown = 15, base = "calculated",
 		test = function(c, out)
@@ -236,6 +304,16 @@ CoachRules.OTHER = {
 			rarg(out, ceil(t - 1e-9))
 			return true
 		end },
+	{ id = "D6", name = "spread", priority = 65, cooldown = 8, base = "calculated", signal = "spread",
+		test = function(c, out)
+			local n = c.spread
+			if c.role ~= "healer" or type(n) ~= "number" or n < 2 then return false end
+			set(out, "COACH_SPREAD", "COACH_WHY_SPREAD", false, "calculated", "high")
+			arg(out, n)
+			rarg(out, n)
+			rarg(out, c.warning)
+			return true
+		end },
 	{ id = "D4", name = "warning", priority = 60, cooldown = 8, base = "detected",
 		test = function(c, out)
 			local me = c.me
@@ -250,6 +328,12 @@ CoachRules.OTHER = {
 			rarg(out, p)
 			rarg(out, c.warning)
 			return true
+		end },
+	{ id = "D7", name = "drop", priority = 20, cooldown = 8, base = "hypothesis", signal = "drop",
+		test = function(c, out)
+			local d = c.ownDrop
+			if not d then return false end
+			return dropTip(out, d, true)
 		end },
 	{ id = "D5", name = "safe", priority = 10, cooldown = 15, base = "estimated",
 		test = function(c, out)

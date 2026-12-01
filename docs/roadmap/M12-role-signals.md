@@ -124,12 +124,20 @@ in `v0.11.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, wit
   - the strip: no confidence pill and *hypothesis* in the tooltip for a hypothesis;
   - the wording test extended with WR-08–WR-12.
 - Done when:
-  - [ ] Each role sees only its signals; a hypothesis never takes the place of a fact or a prediction and never raises
+  - [x] Each role sees only its signals; a hypothesis never takes the place of a fact or a prediction and never raises
     an alert; every new text passes the wording test in both languages; with `timetopull` off T8 never fires, without
     `multitarget` D6 never fires; with the switch off the Coach is as in `v0.11.0`.
 - Tests: additions to `test_coach.lua`, `test_coach_wording.lua`, `test_coach_strip.lua`, `test_alerts.lua`,
   `test_recorder.lua`; `Tests/long/test_alerts_raid.lua` with the signals on.
 - Real client: the signals in a real party for each role; whether they help or distract (the owner's judgement).
+- *Done (2026-12-01)*: T8, T9, D6 and D7 in `Data/CoachRules.lua` (a `signal` key each; `Coach.SignalOn` asks the
+  switch and the setting, so with the switch off they are never asked and `/atw debug` does not list them), their
+  context filled once per evaluation by `Data/Coach.lua` (T8 and D6 from the tracker's entries, T9 and D7 from
+  `ThreatDrop.Recent` / `RecentOther`, listened at `THREAT_DROP`); `Session.RULE_CODE` `E`–`H`; the 12 keys of SPEC-04
+  §8.5 in both languages with `CAT_HYPOTHESIS` and `STRIP_BASIS_ONLY`; the strip shows no pill and no predict icon for
+  a hypothesis and *Basis: hypothesis* in its tooltip. WR-08–WR-12 in `test_coach_wording.lua`. `ThreatDrop.shown`
+  counts the shows. The Coach listens to `THREAT_DROP` only with the switch on. No new Q. 2412 quick tests, 2496 with
+  `--long`.
 
 ### M12.4 — *Signals* card, presets and manual
 - Branch: `step/m12-4-signals-card`
