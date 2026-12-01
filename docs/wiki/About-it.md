@@ -17,7 +17,7 @@ dei combattimenti. Funziona solo nel tuo client: nulla esce dal tuo computer
 ## In gioco
 
 Gli stessi crediti sono nella pagina **Info** delle Impostazioni: si apre con `/atw about`, o con la pillola **Info** in
-cima alla scheda Impostazioni (anche nella finestra delle impostazioni del gioco). Mostra il logo e la versione, i
+cima alla finestra delle impostazioni (anche in quella del gioco). Mostra il logo e la versione, i
 crediti con il logo NEBULA (quello scuro nei temi Nebula e Warden, quello chiaro in Aurora), i link, la licenza e le
 note.
 

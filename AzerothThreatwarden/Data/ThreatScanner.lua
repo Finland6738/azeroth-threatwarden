@@ -444,7 +444,7 @@ end
 
 local function windowWants()
 	local tab = window.tab
-	if tab == nil then tab = ns.Config and ns.Config.Get and ns.Config:Get("char.ui.lastTab") or "monitor" end
+	if tab == nil then tab = ns.Config and ns.Config.LastTab and ns.Config:LastTab() or "monitor" end
 	return window.shown and tab == "monitor"
 end
 

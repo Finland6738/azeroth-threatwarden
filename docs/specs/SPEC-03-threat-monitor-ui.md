@@ -384,20 +384,24 @@ forme, la barra della threat e il distintivo di stato) è in [ui-style.md](ui-st
 ### 4.2 Due disposizioni, una finestra
 
 Un solo frame, `AzerothThreatwardenWindow` (il nome serve a chiuderlo con Esc, ARC-04), con due disposizioni che
-ricordano ciascuna la propria dimensione (`char.ui.size.compact` e `.wide`, [SPEC-02 §3.3](SPEC-02-data-model-storage.md#33-schema-1-personaggio-azeroththreatwardenchardb)):
+ricordano ciascuna la propria dimensione (`char.ui.size.compact` e `.wide`, [SPEC-02 §3.3](SPEC-02-data-model-storage.md#33-schema-1-personaggio-azeroththreatwardenchardb)).
+Fino a M11.1b anche Settings e Info erano nella disposizione ampia: da **M11.1c** hanno una finestra loro (§4.10).
 
-| | **Compatta** (scheda Monitor) | **Ampia** (Settings, Info; Reports da M4) |
+| | **Compatta** (scheda Monitor) | **Ampia** (Reports da M4) |
 |---|---|---|
 | Scopo | sovrapposta al gioco durante il combattimento | leggere e configurare fuori dal combattimento |
 | Dimensione predefinita | 300 × 220 pt (con l'altezza automatica, §4.7, l'altezza segue le righe) | 560 × 520 pt |
 | Minimo / massimo | 220 × 140 / 600 × 800 | 480 × 420 / 900 × 900 |
-| Barra del titolo | 28 pt: logo 18 pt, `THREATWARDEN` (Orbitron, 12 pt), stato del modulo, blocco, chiusura | 52 pt (come il kit di M1.6): logo 24 pt, `AZEROTH THREATWARDEN` (Orbitron, font `Display`), stato del modulo come sottotitolo mono, blocco, chiusura |
+| Barra del titolo | 28 pt: logo 18 pt, `THREATWARDEN` (Orbitron, 12 pt), stato del modulo, ingranaggio (M11.1c), blocco, chiusura | 52 pt (come il kit di M1.6): logo 24 pt, `AZEROTH THREATWARDEN` (Orbitron, font `Display`), stato del modulo come sottotitolo mono, ingranaggio, blocco, chiusura |
 | Schede | 24 pt, solo testo, indicatore da 2 pt | 36 pt, indicatore da 2 pt (come Accord) |
-| Contenuto | intestazione del mob, striscia del Coach da 18 pt (M3, [SPEC-04 §3](SPEC-04-alerts-coach.md#3-la-striscia-del-coach-e-leffetto-visivo-uicoachstriplua-uiwindowlua-m34)), righe da 20 pt, piede da 16 pt con la qualità dei dati (M2) | colonna di card larga fino a 520 pt, con il selettore a pillole *Settings · Info* in Settings |
+| Contenuto | intestazione del mob, striscia del Coach da 18 pt (M3, [SPEC-04 §3](SPEC-04-alerts-coach.md#3-la-striscia-del-coach-e-leffetto-visivo-uicoachstriplua-uiwindowlua-m34)), righe da 20 pt, piede da 16 pt con la qualità dei dati (M2) | l'elenco delle registrazioni, il report e Analytics |
 
 - Passando da una disposizione all'altra l'angolo in alto a sinistra resta fermo e la finestra resta nello schermo.
 - Se nella compatta nome e stato non ci stanno insieme (finestra stretta, parola lunga), sparisce il nome: resta il
-  logo, e lo stato non perde la parola.
+  logo, e lo stato non perde la parola. Da **M11.1c**, con un pulsante in più, se la pastiglia coprirebbe il logo
+  sparisce anche il logo; solo se neppure così ci sta (finestra al minimo, *Unsupported client* o simili, tutti i
+  pulsanti) la pastiglia tiene la sola icona e la parola va nel suo tooltip ([Q51](SPEC-09-risks-open-questions.md)).
+  Con i font dell'addon, a 300 pt di larghezza e con *Mobs* e l'ingranaggio il nome cede già con *Live*.
 - La dimensione si cambia dalla maniglia in basso a destra (icona `dashed`, come Accord), dentro i limiti della
   disposizione; si salva al rilascio. Nella compatta un ridimensionamento a mano spegne l'altezza automatica (§4.7).
 - In combattimento la finestra resta com'è. L'opzione *Compact in combat* (nascondere le schede in combattimento),
@@ -418,6 +422,9 @@ Lo **stato del modulo** è una pastiglia con icona e parola (mai solo colore), c
 | `unsupported` | client non riconosciuto (ARC-01) | *Unsupported client* | `err` |
 | `demo` | modalità demo in corso (§5.2, M2.6) | *Demo* | `warn` |
 
+A destra della pastiglia stanno, nell'ordine, `eye` (§7.5), *Mobs* (§4.9), l'**ingranaggio** (M11.1c: apre la finestra
+Settings, o la chiude; tooltip *Open settings* / *Close settings*), il blocco e la chiusura.
+
 Il tooltip della pastiglia dice il motivo (dalle capacità di Compat). Si controlla prima *Unsupported client*, poi
 l'interruttore `monitor`, poi le capacità. Quali di questi stati compaiono davvero in gruppo
 e in istanza lo dice il probe **[probe P3]**. Pulsanti a destra: **blocco** (lucchetto aperto o chiuso; con la finestra
@@ -430,13 +437,13 @@ bloccata.
 |---|---|---|---|
 | **Monitor** | compatta | in M1 solo il testo *Threat monitoring arrives in v0.2.0* sotto il logo attenuato; da M2 il monitor (§1) | M1.7, M2 |
 | **Reports** | ampia | sessioni registrate e report; non compare finché l'interruttore `reports` è spento | M4 |
-| **Settings** | ampia | pagina *Settings* (card Aspetto, Lingua, Finestra, ripristino) e pagina *Info* (logo, versione, crediti, link) | M1.8 |
+
+La scheda **Settings** (M1.8) non c'è più da **M11.1c**: le sue pagine *Settings* e *Info* sono la finestra di §4.10.
 
 Il **replay** (M5) non è una scheda: ha una finestra sua, `AzerothThreatwardenReplay`, che si apre dalla scheda
 Reports e lascia la finestra principale com'è ([SPEC-05 §5.5](SPEC-05-recording-report-replay.md#55-la-finestra-del-replay-uireplaywindowlua-m55)).
-La scheda e la pagina aperte per ultime si ricordano per personaggio (`char.ui.lastTab`, `lastPage`). La scheda
-Settings si costruisce la prima volta che si mostra; il pannello del gioco ha lo stesso contenuto e non cambia la
-pagina ricordata. Le card si restringono con la finestra (al massimo 520 pt) e la pagina scorre con la rotella.
+La scheda e la pagina di Settings aperte per ultime si ricordano per personaggio (`char.ui.lastTab`, `lastPage`); un
+`lastTab` salvato a `settings` vale come `monitor` (`Config:LastTab`) e non viene riscritto.
 
 ### 4.5 Comportamento
 
@@ -444,7 +451,7 @@ pagina ricordata. Le card si restringono con la finestra (al massimo 520 pt) e l
 |---|---|
 | Apertura al login | secondo `char.ui.shown` (vero la prima volta); da M2.6 con `settings.monitor.show` ([Q13](SPEC-09-risks-open-questions.md), §5.1); da M9 anche *In combat only* (§7.2) |
 | Spostamento | trascinando la barra del titolo; la finestra resta nello schermo (`SetClampedToScreen`) e torna dentro a `DISPLAY_SIZE_CHANGED` e `UI_SCALE_CHANGED` |
-| Ridimensionamento | dalla maniglia nell'angolo, entro i limiti della disposizione; la scheda aperta (Monitor, Reports, Settings) si ridispone mentre la misura cambia; la dimensione si salva al rilascio |
+| Ridimensionamento | dalla maniglia nell'angolo, entro i limiti della disposizione; la scheda aperta (Monitor, Reports) si ridispone mentre la misura cambia; la dimensione si salva al rilascio |
 | Posizione | per personaggio (`char.ui.pos`), salvata al rilascio e quando il cambio di disposizione ancora l'angolo in alto a sinistra; `nil` = al centro. Il client non la salva per conto suo (`SetDontSavePosition`) |
 | Schermo più piccolo | la finestra torna dentro senza riscrivere la posizione salvata, che torna valida con lo schermo di prima |
 | Scala | `char.ui.scale` 50–200 % dalla card Finestra; si somma alla scala dell'interfaccia del gioco; al cambio gli scostamenti salvati sono convertiti, così la finestra resta dov'è |
@@ -475,7 +482,7 @@ pagina ricordata. Le card si restringono con la finestra (al massimo 520 pt) e l
   fight being recorded is not finished yet.*, oppure *No finished fight recorded yet.* con, se c'è, il motivo per cui
   non si registra (come l'elenco vuoto di Reports).
 - Il Compartment e il pannello Impostazioni del gioco non sono nel dump: si cercano a runtime e, se mancano, resta la
-  minimappa e la scheda Settings **[da provare in gioco]**.
+  minimappa e la finestra Settings **[da provare in gioco]**.
 
 ### 4.7 Altezza automatica (M8.4b)
 
@@ -484,7 +491,7 @@ Richiesta del proprietario (2026-11-28): la finestra del Monitor è piccola e de
 | Cosa | Regola |
 |---|---|
 | Impostazione | *Auto height* (`char.ui.autoHeight`, acceso) e *Rows at most* (`char.ui.maxRows`, 10, da 3 a 25), nella card Finestra, per personaggio come la dimensione della finestra ([Q33](SPEC-09-risks-open-questions.md)); i predefiniti in `Config.WINDOW_DEFAULTS`, l'intervallo in `Config.ROWS` |
-| Che cosa vale | solo la disposizione compatta (scheda Monitor); Settings, Info e Reports tengono la loro dimensione |
+| Che cosa vale | solo la disposizione compatta (scheda Monitor); Reports e la finestra Settings (§4.10) tengono la loro dimensione |
 | Altezza | barra del titolo e schede, margini, intestazione del mob (con il suo avviso), barra del pull e striscia del Coach se presenti, intestazione dell'elenco, le righe, il piede; le righe sono quelle dell'elenco (con il Dungeon Focus aperto i suoi mob, al posto anche dell'intestazione dell'elenco), **mai meno di 3** (c'è posto per i messaggi) né più di *Rows at most*; oltre il massimo l'ultima riga è *+N more* e la propria resta visibile (§3) |
 | Quando cambia | **cresce subito**; in combattimento (e in demo) **si abbassa dopo 2 s** (`Window.SHRINK_DELAY`, [Q34](SPEC-09-risks-open-questions.md)) al valore più alto chiesto nell'attesa, così un'unità che esce e rientra non fa saltare la finestra; fuori dal combattimento, a `COMBAT_ENDED`, quando il giocatore cambia un'impostazione e quando la finestra si mostra o torna sul Monitor, subito |
 | Posto | il bordo **in alto** resta dov'è il giocatore l'ha messo e la finestra cresce verso il basso; resta nello schermo (se il bordo in basso la spinge su, torna al suo posto appena si abbassa). La posizione salvata non cambia; quando il giocatore la trascina con l'altezza automatica, un ancoraggio non in alto si salva come `TOPLEFT` |
@@ -517,6 +524,36 @@ oppure, con *Mob window* accesa (spenta di predefinito), mostra e nasconde una *
 scala, righe al massimo, tema e segni. Il comportamento è in
 [SPEC-07 §2.10](SPEC-07-multi-target-heatmap-profiles.md#210-la-finestra-dei-mob-m111b).
 
+### 4.10 La finestra Settings (M11.1c)
+
+Richiesta del proprietario (2026-12-01): un'icona a ingranaggio per arrivare alle impostazioni direttamente dalla
+finestra dell'addon, e una finestra delle impostazioni proporzionata, che usi lo spazio disponibile. Proporzioni e
+scelte sono le risposte proposte di [Q51](SPEC-09-risks-open-questions.md). `UI/SettingsWindow.lua`.
+
+| Cosa | Regola |
+|---|---|
+| Frame | `AzerothThreatwardenSettings`, frame normale dell'addon nello strato `HIGH` (sopra il Monitor e la finestra dei mob; menu, dialoghi e tooltip più in alto), barra del titolo ampia con sottotitolo *Settings*, blocco e chiusura; il contenuto è `Settings.Build` (selettore *Settings · Info*, card) |
+| Come si apre | l'ingranaggio della finestra del Monitor (nelle due disposizioni, anche nella vista minima) e della finestra dei mob (apre e chiude), `/atw settings`, `/atw about`, `/atw view` senza nulla di nascosto, la voce *Settings* del menu della minimappa e del Compartment |
+| Monitor | resta com'è: stessa scheda, posto e dimensione, aggiornata mentre si cambiano le impostazioni; con la finestra Settings aperta il Monitor **non si chiude da solo** (§5.1), e aprirla annulla una chiusura in attesa |
+| Dimensione predefinita | il **55 %** della larghezza e il **70 %** dell'altezza di `UIParent` alla scala in uso (`Config.SETTINGS_SHARE`), fra **480 × 420** e **1092 × 1000** (`Config.SIZES.settings`: il minimo della disposizione ampia, il massimo per due colonne da 520), mai più alta dello schermo |
+| Posto predefinito | al centro |
+| A mano | spostata dalla barra del titolo e ridimensionata dalla maniglia (entro i limiti); posto e dimensione dati a mano si ricordano per personaggio (`char.ui.settings.pos`, `.size`, [SPEC-02 §3.15](SPEC-02-data-model-storage.md#315-le-chiavi-della-finestra-settings-m111c)) e vincono; un clic sulla maniglia senza muoverla non fissa la dimensione |
+| Reset | `/atw reset` e *Reset window* riportano la proporzione e il centro (senza aprirla se è chiusa) |
+| Schermo | senza una dimensione salvata segue lo schermo (`DISPLAY_SIZE_CHANGED`, `UI_SCALE_CHANGED`); una salvata più grande dello schermo si mostra ridotta senza riscriverla; resta nello schermo |
+| Blocco e scala | quelli della finestra del Monitor (`char.ui.locked`, `scale`) |
+| Esc | la chiude (`UISpecialFrames`); il client chiude insieme anche le altre finestre dell'addon **[da provare in gioco]** |
+| `/reload` e login | non si apre da sola |
+| Combattimento | si apre, si chiude, si sposta e si ridimensiona: nulla di protetto |
+| Sola lettura | si apre e si muove senza scrivere |
+| Diagnostica | sezione *Settings window* di `/atw debug`: creata, mostrata, pagina, dimensione, colonne, posto |
+
+**Colonne.** Con almeno **692 pt** di contenuto (`2 × Settings.COLUMN_MIN` 340 + 12) le card stanno in **due colonne**,
+al più di 520 pt, altrimenti in una. Si leggono dall'alto in basso nella prima colonna e poi nella seconda, divise nel
+punto che rende le due colonne più pari; ogni card tiene la sua colonna finché non cambiano la larghezza o le card
+mostrate. L'avviso dei dati in sola lettura occupa tutta la larghezza. In una colonna stretta un controllo che non sta
+accanto alla sua etichetta va **sotto** (gli interruttori restano a destra e l'etichetta va a capo), i segmentati e i
+distintivi vanno su più righe. La stessa regola vale nel pannello del gioco e nella pagina Info.
+
 ## 5. Comandi e configurazione
 
 `/threatwarden` e `/atw` (Q1), con AceConsole (`Core/Commands.lua`; conta solo la prima parola, in qualsiasi
@@ -530,8 +567,8 @@ inglese.
 | *(nessuno)* | apre o chiude la finestra | M1 |
 | `show` / `hide` | apre / chiude la finestra | M1 |
 | `lock` / `unlock` | blocca / sblocca la finestra | M1 |
-| `reset` | riporta posizione, dimensioni e scala della finestra ai predefiniti, riaccende l'altezza automatica (M8.4b) e la mostra al centro (non tocca le impostazioni) | M1 |
-| `settings` | apre la scheda Settings | M1 |
+| `reset` | riporta posizione, dimensioni e scala della finestra ai predefiniti, riaccende l'altezza automatica (M8.4b) e la mostra al centro, e riporta la finestra Settings alla proporzione dello schermo (M11.1c) (non tocca le impostazioni) | M1 |
+| `settings` | apre la finestra Settings (§4.10; fino a M11.1b la scheda Settings) | M1 |
 | `about` | apre la pagina Info | M1 |
 | `debug` | apre il rapporto diagnostico da copiare ([SPEC-01 §9](SPEC-01-platform-architecture.md#9-diagnostica-atw-debug)) | M1 |
 | `help` | elenca i comandi disponibili, con una riga ciascuno | M1 |
@@ -587,7 +624,8 @@ Precisato in M2.6:
   (`GROUP_ROSTER_UPDATE`, evento Bus `GROUP_CHANGED`).
 - La chiusura dopo 10 s si annulla se nel frattempo inizia un combattimento, il giocatore entra in un gruppo, riapre la
   finestra a mano, passa a un'altra scheda o cambia l'opzione, e non chiude mai una demo in corso. Chiudere con Esc o la
-  croce durante un combattimento vale come chiusura del giocatore.
+  croce durante un combattimento vale come chiusura del giocatore. *M11.1c*: la annulla anche l'apertura della finestra
+  Settings, e finché è aperta il Monitor non si chiude da solo (§4.10).
 - Un'apertura automatica mostra la scheda Monitor (se la finestra era chiusa).
 
 Le aperture e chiusure automatiche non scrivono `char.ui.shown` (che resta la scelta a mano), né la scheda o la

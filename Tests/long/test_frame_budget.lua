@@ -373,7 +373,10 @@ describe("one frame outside the ticks, the window and the settings", function()
 		local ns = Mock.ns
 		local W, Config = ns.Window, ns.Config
 		act("the window, first time", function() W:Open() end)
-		for _, tab in ipairs({ "settings", "reports", "monitor", "settings" }) do
+		act("the Settings window, first time", function() truthy(ns.SettingsWindow.Open("settings")) end)
+		act("the Info page", function() truthy(ns.SettingsWindow.Open("about")) end)
+		act("the Settings page again", function() truthy(ns.SettingsWindow.Open("settings")) end)
+		for _, tab in ipairs({ "reports", "monitor" }) do
 			act("the tab " .. tab, function() truthy(W:SelectTab(tab)) end)
 		end
 		for _, set in ipairs({ { "theme", "aurora" }, { "theme", "warden" }, { "palette", "redgreen" }, { "marks", "text" },

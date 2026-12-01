@@ -12,9 +12,9 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw hide` | hides the window |
 | `/atw lock` | locks the window: it cannot be moved or resized |
 | `/atw unlock` | unlocks the window |
-| `/atw reset` | puts the window's position, size and scale back to the defaults, turns [Auto height](Threat-Monitor#the-height-of-the-window) on again and shows it in the centre |
-| `/atw settings` | opens the [Settings](Settings) page |
-| `/atw about` | opens the [Info](About) page |
+| `/atw reset` | puts the window's position, size and scale back to the defaults, turns [Auto height](Threat-Monitor#the-height-of-the-window) on again and shows it in the centre; the [Settings window](Settings#the-settings-window) goes back to its proportional size |
+| `/atw settings` | opens the [Settings window](Settings#the-settings-window) |
+| `/atw about` | opens its [Info](About) page |
 | `/atw debug` | opens the [diagnostic report](Reporting-Bugs-and-Feedback), ready to copy (always in English) |
 | `/atw help` | lists the commands |
 | `/atw demo` | starts [demo mode](Threat-Monitor#demo-mode), an invented fight (typed again, stops it) |
@@ -44,13 +44,14 @@ with no key set: it does the same as `/atw mute`. Its name is in the language of
 - **Move** it by dragging its title bar, **resize** it from the dashed corner at the bottom right. The lock button in
   the title bar stops both.
 - The **Monitor** tab is small, to sit over the game, and by default [as high as its rows](Threat-Monitor#the-height-of-the-window)
-  (resizing it by the corner turns that off); **Reports** and **Settings** are larger. Each layout remembers its own
-  size.
+  (resizing it by the corner turns that off); **Reports** is larger. Each layout remembers its own size.
+- The **gear** in the title bar (new, for the next release) opens the [Settings window](Settings#the-settings-window),
+  beside this one.
 - Reports and the replay open **without commands** too: the *Last fight* button of the Monitor, the menu below and the
   *Reports* tab ([Interface tour](Interface-Tour#reports-replay-and-analytics-with-clicks-only)).
 - The pill in the title bar says what the [threat monitor](Threat-Monitor#the-footer-and-the-title-bar) is doing:
   *Idle*, *Live*, *State only*, *Unavailable* or *Demo*.
-- `Esc` closes it. It can be shown, hidden, moved and resized in combat too.
+- `Esc` closes it, together with the addon's other windows. It can be shown, hidden, moved and resized in combat too.
 - The **Mobs button** in its title bar (new, for the next release) opens the list of the
   [Dungeon Focus](Dungeon-Focus), or shows and hides the [mob window](Dungeon-Focus#a-window-of-its-own). `Esc` closes
   that window too, and the lock and `/atw reset` apply to both.

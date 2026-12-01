@@ -70,10 +70,10 @@ function Shortcuts.OpenReplay(id)
 	return true
 end
 
+-- The Settings window; the Monitor window stays as it is (M11.1c).
 function Shortcuts.OpenSettings()
-	if not ns.Window then return false end
-	ns.Window:OpenPage("settings")
-	return true
+	if not ns.SettingsWindow then return false end
+	return ns.SettingsWindow.Open("settings") ~= nil
 end
 
 -- An entry that needs a recording: disabled without one, with the reason in its tooltip.

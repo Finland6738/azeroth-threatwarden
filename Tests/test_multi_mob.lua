@@ -651,7 +651,7 @@ describe("consumers and activity (SPEC-07 §1.6, ARC-05)", function()
 		falsy(MT().ticking)
 		Mock.ns.Window:ShowMonitor()
 		truthy(MT().ticking)
-		Mock.ns.Window:SelectTab("settings", true)
+		Mock.ns.Window:SelectTab("reports", true)
 		falsy(MT().ticking)
 	end)
 

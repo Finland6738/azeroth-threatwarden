@@ -62,8 +62,8 @@ altri*. Il bordo in alto resta dove hai messo la finestra, che cresce verso il b
 solo quanto serve e torna al suo posto quando si abbassa. Cresce subito; in combattimento si abbassa **2 secondi** dopo,
 così un membro che esce e rientra non la fa saltare, e fuori dal combattimento subito. Con l'elenco del
 [Dungeon Focus](Dungeon-Focus-it) aperto segue i mob di quell'elenco. **Ridimensionala dall'angolo tratteggiato** e
-l'*Altezza automatica* si spegne tenendo la tua misura; si riaccende dalle Impostazioni o con `/atw reset`. Le schede
-Impostazioni e Report tengono la loro dimensione.
+l'*Altezza automatica* si spegne tenendo la tua misura; si riaccende dalle Impostazioni o con `/atw reset`. La scheda
+Report e la finestra delle impostazioni tengono la loro dimensione.
 
 ## Gli stati
 

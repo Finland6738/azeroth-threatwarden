@@ -65,7 +65,7 @@ grafica, testabile offline), `UI/` (viste), `Locales/`.
 | Recorder, Session, Storage | `Data/Recorder.lua`, `Data/Session.lua`, `Data/Storage.lua` | M4 |
 | Replay | `Data/Replay.lua` | M5 |
 | Metrics, Reports | `Data/Report.lua` (M4), `Data/Metrics.lua`, `Data/Export.lua` (M6) | M4, M6 |
-| UI | `UI/Theme.lua`, `Assets.lua`, `Motion.lua`, `Widgets/`, `Window.lua`, `Launcher.lua`, `ThreatList.lua`, `Timeline.lua`, `ReplayWindow.lua`, `Settings.lua`, `About.lua` | M1… |
+| UI | `UI/Theme.lua`, `Assets.lua`, `Motion.lua`, `Widgets/`, `Window.lua`, `Launcher.lua`, `ThreatList.lua`, `Timeline.lua`, `ReplayWindow.lua`, `Settings.lua`, `SettingsWindow.lua`, `About.lua` | M1… |
 | Localization | `Locales/enUS.lua`, `Locales/itIT.lua` | M1 |
 
 **ARC-03** MUST: i moduli comunicano con il Bus interno (`THREAT_UPDATED`, `STATE_CHANGED`, `COMBAT_STARTED`,
@@ -111,8 +111,9 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | `UI/Window.lua` | finestra principale ([SPEC-03 §4](SPEC-03-threat-monitor-ui.md#4-finestra)): barra del titolo, schede, spostamento, blocco, ridimensionamento, scala, posizione per personaggio, Esc, l'altezza automatica del Monitor ([SPEC-03 §4.7](SPEC-03-threat-monitor-ui.md#47-altezza-automatica-m84b), M8.4b) | emette `WINDOW_SHOWN(shown)`, `TAB_CHANGED(tabId)`; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `DISPLAY_CHANGED`, `COMBAT_STARTED`, `COMBAT_ENDED`, `CAPABILITY_CHANGED` (i colori li ridipinge il registro del tema) | `test_window.lua` | M1.7 |
 | `UI/Launcher.lua` | pulsante della minimappa (LibDataBroker + LibDBIcon, nascondibile) e voce dell'Addon Compartment (le tre funzioni globali del TOC), con lo stesso tooltip | ascolta `CONFIG_CHANGED` (`settings.minimap.*`) | `test_launcher.lua` | M1.7 |
 | `UI/Shortcuts.lua` | monitor, ultimo report, ultimo replay e Settings con un clic: il menu della minimappa e del Compartment, il pulsante *Last fight*, l'avviso di fine scontro ([SPEC-03 §4.6, §4.8](SPEC-03-threat-monitor-ui.md#48-aprire-report-e-replay-con-i-clic-m84b)) | emette `REPORT_REQUESTED(id)`, `REPLAY_REQUESTED(id, t)` | `test_comfort.lua` | M8.4b |
-| `UI/Settings.lua` | selettore *Settings · Info* e pagina Settings (Aspetto, Lingua, Finestra, ripristino) nella scheda e nel pannello Impostazioni del gioco; `Settings.Build(parent, opts)`, `Settings.AddPage(id, def)`, `Settings.RegisterPanel()`; sezione *Settings* di `/atw debug` (stato del pannello) | emette `SETTINGS_CHANGED(key)`; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `THEME_CHANGED` | `test_settings.lua`, `test_ui_texts.lua` | M1.8 |
+| `UI/Settings.lua` | selettore *Settings · Info* e pagina Settings (Aspetto, Lingua, Finestra, ripristino) nella finestra Settings (fino a M11.1b nella scheda) e nel pannello Impostazioni del gioco, in una o due colonne (M11.1c); `Settings.Build(parent, opts)`, `Settings.AddPage(id, def)`, `Settings.RegisterPanel()`; sezione *Settings* di `/atw debug` (stato del pannello) | emette `SETTINGS_CHANGED(key)`; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `THEME_CHANGED` | `test_settings.lua`, `test_ui_texts.lua` | M1.8 |
 | `UI/About.lua` | pagina Info: logo, versione, crediti NEBULA, link da copiare, licenza | — | `test_about.lua` | M1.8 |
+| `UI/SettingsWindow.lua` | la finestra `AzerothThreatwardenSettings`: dimensione in proporzione allo schermo, posto e dimensione per personaggio, blocco e scala del Monitor, Esc ([SPEC-03 §4.10](SPEC-03-threat-monitor-ui.md#410-la-finestra-settings-m111c)); sezione *Settings window* di `/atw debug` | emette `SETTINGS_WINDOW_SHOWN(shown)`; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `DISPLAY_CHANGED` | `test_settings_window.lua` | M11.1c |
 
 ### 3.2 I moduli delle milestone successive (previsti)
 
@@ -153,6 +154,7 @@ Accord.
 | `ENTERING_WORLD` | — (da M4.2: `isInitialLogin`, `isReloadingUi`) | `Core/Init.lua` da `PLAYER_ENTERING_WORLD` | Settings (rilegge l'avviso della threat del gioco); Recorder e Storage (M4: com'è finita una sessione interrotta) | M3.5 |
 | `WINDOW_SHOWN` | `shown` (bool) | `UI/Window.lua` | Scanner (M2: legge solo se serve) | M1.7 |
 | `TAB_CHANGED` | `tabId` | `UI/Window.lua` | le schede | M1.7 |
+| `SETTINGS_WINDOW_SHOWN` | `shown` (bool) | `UI/SettingsWindow.lua` | Window (annulla la chiusura in attesa) | M11.1c |
 | `TARGET_CHANGED`, `THREAT_SCANNED`, `THREAT_UPDATED`, `STATE_CHANGED`, `THREAT_MODE_CHANGED` | vedi §3.2 | `Data/` | UI, Alerts, Recorder | M2 |
 | `AGGRO_CHANGED` | `mobKey`, `unitKey`, `oldUnitKey` (chi tiene il mob, prima e dopo; mai il motivo) | `Data/ThreatState.lua` | Alerts, Coach | M3.2 |
 | `ALERT_RAISED`, `COACH_TIP`, `MUTE_CHANGED` | vedi §3.2 e [SPEC-04 §5](SPEC-04-alerts-coach.md#5-moduli-eventi-e-diagnostica) | `Data/` | Window, striscia del Coach, Recorder (M4) | M3 |

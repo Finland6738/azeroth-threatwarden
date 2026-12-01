@@ -30,6 +30,7 @@ stay *Unknown* with the reason; the mobs tick stays within its budget; released 
 |---|---|---|
 | M11.1 Specification of Time-to-Pull per mob | Opus | high |
 | M11.1b Separate mob window (owner's request of 2026-12-01) | Sonnet | high |
+| M11.1c Gear icon and a proportional Settings window (owner's request of 2026-12-01) | Sonnet | high |
 | M11.2 Per-mob trend, time-to-pull and net TPS | Opus | medium |
 | M11.3 The *Pull in* column and its tooltip | Sonnet | medium |
 | M11.4 Budget, outcomes and long pulls | Sonnet | high |
@@ -90,6 +91,28 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
     off); proposed answers in SPEC-09 Q50. The other previews of the compact window do not draw the *Mobs* button yet.
 - Real client: the two windows with real fonts and in both languages; Esc with both open; the place beside the Monitor
   window on other screen sizes and scales; combat without blocked actions or taint.
+
+### M11.1c — Gear icon and a proportional Settings window
+- Branch: `step/m11-1c-settings-window`
+- Depends on: M11.1b (an extra step, **owner's request of 2026-12-01**: "add a gear icon to reach the settings directly
+  from the addon's window, and it must open a settings window that is proportionate, using the available space"). Not
+  behind `timetopull`.
+- Spec: SPEC-03 §4.2–§4.4, §4.10, §5, §5.1; SPEC-02 §3.15; SPEC-01 §3; ui-style §3.10; SPEC-09 Q51
+- Scope: the gear button in the title bar of the Monitor window (both layouts) and of the mob window;
+  `UI/SettingsWindow.lua`, a window of its own for Settings and Info, sized from the screen, its place and size per
+  character, the lock and scale shared, Esc, `/atw reset`; the cards in one or two columns with rows that stack where
+  they are narrow; the Settings tab removed (the gear, the commands and the minimap menu open the window); the new keys
+  with no new schema; locale keys, previews, wiki.
+- Done when:
+  - [x] The gear opens Settings beside the Monitor window, which stays as it is; the window is a share of the screen
+    within its limits, centred the first time and always on screen, and a place or size set by hand wins until
+    `/atw reset`; every card fits its column at the narrowest widths in both languages; it opens and closes in combat
+    with an empty taint log; `check_docs.py` and the tests pass, long tests included.
+  - *Done (2026-12-01)*: built as scoped. The share is 55 % × 70 %, between 480 × 420 and 1092 × 1000, two columns
+    from 692 pt of content; the icon is the addon's own `gear`. With the extra button the compact title bar gives up
+    its name more often (at the default width already with *Live*), then its logo. Proposed answers in SPEC-09 Q51.
+- Real client: the window with real fonts in both languages and at other screen sizes and UI scales; the menus over it;
+  Esc with the other windows open; the title bar at 220–300 pt; combat without blocked actions or taint.
 
 ### M11.2 — Per-mob trend, time-to-pull and net TPS
 - Branch: `step/m11-2-model`

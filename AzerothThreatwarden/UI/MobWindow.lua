@@ -3,7 +3,7 @@
 --
 -- With *Mob window* on (`char.ui.mobs.window`, off by default) the list of UI/FocusList.lua lives here instead of taking
 -- the place of the threat list, so that players and mobs are on screen together: one frame, AzerothThreatwardenMobs,
--- with a compact title bar (lock, close), the list (FocusList.Build with `listOnly`: the same rows, order, tooltips and
+-- with a compact title bar (gear, lock, close), the list (FocusList.Build with `listOnly`: the same rows, order, tooltips and
 -- pinning click) and a footer with the reach. It is moved by the title bar and resized from the grip; its position,
 -- size and *Auto height* are its own, per character (`char.ui.mobs.pos`, `.size`, `.autoHeight`); the lock, the scale
 -- and *Rows at most* are the Monitor window's. Until it is moved it stands beside the Monitor window. Esc closes it.
@@ -393,6 +393,7 @@ local function build()
 	end)
 	bar:SetScript("OnDragStop", function() stopMoving(f) end)
 	bar.lock = Window.LockButton(bar)
+	bar.gear = Window.GearButton(bar)
 	f.title = bar
 
 	f.view = buildView(f)

@@ -61,7 +61,7 @@ stays where you put the window and it grows downward; near the bottom of the scr
 and goes back when it gets lower. It grows at once; in a fight it gets lower **2 seconds** later, so a member who leaves
 and comes back does not make it jump, and out of combat at once. With the [Dungeon Focus](Dungeon-Focus) list open it
 follows the mobs of that list. **Resize it by the dashed corner** and *Auto height* turns off, keeping your size; turn it
-on again in Settings or with `/atw reset`. The Settings and Reports tabs keep their own sizes.
+on again in Settings or with `/atw reset`. The Reports tab and the Settings window keep their own sizes.
 
 ## The states
 

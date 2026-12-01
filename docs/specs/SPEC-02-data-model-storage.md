@@ -149,8 +149,8 @@ per **account** (gusti della persona, come in Accord); la finestra è per **pers
 | `ui.size` | tabella | `{}` | `compact` e `wide`, ciascuna facoltativa `{ w, h }` dentro i limiti di [SPEC-03 §4](SPEC-03-threat-monitor-ui.md#4-finestra) | dimensioni della disposizione compatta (Monitor) e ampia (Settings, Info, Reports) |
 | `ui.autoHeight` | booleano | `true` | — | la finestra del Monitor segue le righe (M8.4b, §3.12, [SPEC-03 §4.7](SPEC-03-threat-monitor-ui.md#47-altezza-automatica-m84b)) |
 | `ui.maxRows` | intero | `10` | 3–25 | righe al massimo con l'altezza automatica (M8.4b) |
-| `ui.lastTab` | stringa | `"monitor"` | enum `Config.TABS` = `monitor`, `settings` (`reports` da M4) | scheda aperta per ultima |
-| `ui.lastPage` | stringa | `"settings"` | enum `settings`, `about` | pagina della scheda Settings (selettore a pillole) |
+| `ui.lastTab` | stringa | `"monitor"` | enum `Config.TABS` = `monitor`, `settings` (`reports` da M4) | scheda aperta per ultima; da M11.1c `settings` non è più una scheda e vale come `monitor` (`Config:LastTab`), il valore salvato resta (§3.15) |
+| `ui.lastPage` | stringa | `"settings"` | enum `settings`, `about` | pagina di Settings (selettore a pillole), dalla M11.1c nella sua finestra |
 
 Nessun nome di giocatore, gilda o reame nelle impostazioni: i nomi stanno solo nelle sessioni registrate (M4,
 [Q15](SPEC-09-risks-open-questions.md)).
@@ -485,6 +485,23 @@ Per **personaggio**, come le altre posizioni; i predefiniti in `Config.MOBWINDOW
   predefiniti.
 - *Reset settings* (`account.settings`) non le tocca; `/atw reset` riporta `pos`, `size` e `autoHeight`, non `window`
   né `shown`.
+
+### 3.15 Le chiavi della finestra Settings (M11.1c)
+
+Richiesta del proprietario (2026-12-01, [SPEC-03 §4.10](SPEC-03-threat-monitor-ui.md#410-la-finestra-settings-m111c)).
+Per **personaggio**; i limiti in `Config.SIZES.settings`.
+
+| Percorso (`char.ui.settings.`) | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `pos` | tabella, facoltativa | `nil` (al centro) | come `ui.pos` | posizione data a mano |
+| `size` | tabella, facoltativa | `nil` (55 % × 70 % dello schermo) | `{ w, h }` fra 480 × 420 e 1092 × 1000 | dimensione data a mano |
+
+- **Nessuno schema nuovo** (il personaggio resta allo schema **3**), come §3.14: si aggiunge solo la tabella vuota
+  `settings`; nessuna scelta salvata cambia (con il suo test), e una versione precedente lascia le chiavi come sono.
+- `ui.size.wide` resta la dimensione della disposizione ampia (Reports): la finestra Settings non la eredita.
+- `ui.lastTab = "settings"`, salvato da una versione precedente, resta valido per la regola e vale come `monitor`.
+- Una `settings` che non è una tabella va in `corrupt` (§3.4); un valore sbagliato torna a `nil`.
+- `/atw reset` riporta `pos` e `size`; *Reset settings* non le tocca.
 
 ## 4. Sessioni registrate (schema 4, M4)
 

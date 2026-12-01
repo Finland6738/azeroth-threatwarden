@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M11.1c: a **gear button** in the title bar of the Monitor window and of the mob window: it opens the settings, and
+  closes them.
+- M11.1c: **Settings in a window of its own**, beside the Monitor window, which stays on screen. It takes about 55 % of
+  the screen's width and 70 % of its height, between a readable minimum and a maximum, with the cards in **two columns**
+  where there is room and one where it is narrow. Move and resize it as you like: each character keeps the place and the
+  size, `/atw reset` puts the proportional ones back. It shares the lock and the scale, closes with Esc and works in
+  combat.
 - M11.1b: ***Mob window*** (Settings → *Dungeon Focus*, **off by default**, saved per character): the list of the mobs
   gets a window of its own, so that the players' bars and the mobs are on screen together. It is moved, resized and
   closed with Esc like the Monitor window, keeps its own place, size and *Auto height*, shares the lock, the scale,
@@ -18,6 +25,14 @@ All notable changes to this project are documented here. The format follows
   window; with it off it opens and closes the list inside the Monitor tab, as a click on the pull bar does, and says so
   in its tooltip. With the mob window on, the pull bar and `/atw focus` show the window instead of swapping the list.
   It is the only change on screen while the setting is off.
+
+### Changed
+
+- M11.1c: the **Settings tab is gone**: the window has *Monitor* and *Reports*. `/atw settings`, `/atw about`,
+  `/atw view` and the minimap menu open the Settings window. While it is open, the Monitor window does not close by
+  itself.
+- M11.1c: with the gear, the compact title bar gives up the name *THREATWARDEN* more often, and then its logo, so that
+  the module state keeps its word.
 
 ### Built behind switches (not in the next release)
 

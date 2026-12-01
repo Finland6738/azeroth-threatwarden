@@ -98,8 +98,8 @@ describe("the memory of the addon (SPEC-08 §8)", function()
 		local before = T.memoryKB()
 		local ns = Mock.ns
 		ns.Window:Open()
-		for _, tab in ipairs({ "monitor", "reports", "settings" }) do truthy(ns.Window:SelectTab(tab)) end
-		truthy(ns.Window:SelectTab("reports"))
+		for _, tab in ipairs({ "monitor", "reports" }) do truthy(ns.Window:SelectTab(tab)) end
+		ns.SettingsWindow.Open("settings")
 		settle()
 		local view = ns.Window:Frame().pages.reports.view
 		local id = ns.Storage.Latest()

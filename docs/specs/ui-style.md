@@ -62,7 +62,7 @@ accanto c'è `account.settings.language`. Il cambio si vede subito tranne il fon
 ### 3.1 Densità
 
 La finestra ha due disposizioni ([SPEC-03 §4.2](SPEC-03-threat-monitor-ui.md#42-due-disposizioni-una-finestra)). La
-**ampia** (Settings, Info, Reports) segue Accord §3 così com'è: barra del titolo, schede da 36 pt con l'indicatore da
+**ampia** (Reports; e, nella loro finestra da M11.1c, Settings e Info, §3.10) segue Accord §3 così com'è: barra del titolo, schede da 36 pt con l'indicatore da
 2 pt, colonna di card larga fino a 520 pt, raggio 12, ombra. La **compatta** (Monitor) cambia la densità di FDCP:
 
 | Elemento | Accord / FDCP | Compatta di Threatwarden |
@@ -267,6 +267,18 @@ font o icona nuovi: la vista minima è la compatta di §3.1 con meno parti.
 
 Le parti spariscono e tornano senza animazione (nessuna dissolvenza: in combattimento non deve muoversi nulla che non
 porti un'informazione); con le animazioni accese non cambia.
+
+### 3.10 Ingranaggio e finestra Settings (M11.1c)
+
+Il comportamento è in [SPEC-03 §4.10](SPEC-03-threat-monitor-ui.md#410-la-finestra-settings-m111c). Nessun token, font
+o icona nuovi: l'icona `gear` è già nel foglio dell'addon (nessuna texture del gioco).
+
+| Elemento | Aspetto |
+|---|---|
+| Ingranaggio | pulsante quadrato della barra del titolo come il blocco: 18 pt con l'icona `gear` da 12 pt nella compatta (finestra del Monitor e dei mob), 28 pt con l'icona da 16 pt nell'ampia; `text-2`, fondo `surface-3` al passaggio del mouse; a sinistra del blocco, alla stessa distanza |
+| Finestra Settings | il pannello dell'ampia (raggio 12, `bg`, ombra), barra del titolo da 52 pt con logo, `AZEROTH THREATWARDEN`, il sottotitolo mono *Settings*, blocco e chiusura (niente ingranaggio); margine di 20 pt, 10 pt sotto la barra |
+| Card | una colonna, o due con 12 pt in mezzo da 692 pt di contenuto, ciascuna fra 340 e 520 pt |
+| Riga stretta | l'etichetta sopra e il controllo sotto, 4 pt in mezzo |
 
 ## 4. Il tema Warden e i token di stato
 

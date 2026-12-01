@@ -6,9 +6,8 @@ local function locale() return Mock.ns.Locale end
 
 local function card()
 	local W = AzerothThreatwarden.Window
-	W:Open()
-	W:SelectTab("settings")
-	return W:Frame().pages.settings.view.settings
+	W:OpenPage("settings")
+	return AzerothThreatwarden.SettingsWindow.View().settings
 end
 
 describe("a partial deDE file on a German client", function()

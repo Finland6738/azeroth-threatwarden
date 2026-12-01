@@ -1,4 +1,4 @@
--- About: the Info page of the Settings tab, opened by `/atw about` (SPEC-03 §4.4 and §5). Lua 5.1; no game API is
+-- About: the Info page of the Settings window, opened by `/atw about` (SPEC-03 §4.4 and §5). Lua 5.1; no game API is
 -- named here (ARC-02). Logo, version, what the addon is, who made it (Finland, with the Italian guild NEBULA, whose logo
 -- follows the theme), the links, the licence. The game cannot open a web page, so every link is a copy box (click it,
 -- Ctrl+C). Words come from locale keys; the names and the links are constants of this file.
@@ -98,7 +98,7 @@ end
 
 function About.Build(holder, view)
 	local t = About.Lines()
-	local page = Pages.Column(holder)
+	local page = Pages.Column(holder, { columns = true })
 	local info = { page = page, links = {}, labels = {} }
 	view.info = info
 

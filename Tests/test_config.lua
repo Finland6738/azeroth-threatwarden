@@ -32,7 +32,7 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 		deepEq(AzerothThreatwardenDB.corrupt, {})
 		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
 			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 },
-			mobs = { window = false, shown = false, autoHeight = true } })
+			mobs = { window = false, shown = false, autoHeight = true }, settings = {} })
 		isNil(C():Get("char.ui.pos"), "the window starts at the centre")
 		eq(#C().issues, 0)
 		falsy(C():IsReadOnly())

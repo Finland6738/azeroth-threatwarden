@@ -621,7 +621,7 @@ end)
 describe("the Settings card", function()
 	local function settings()
 		W():OpenPage("settings")
-		return W():Frame().pages.settings.view.settings
+		return Mock.ns.SettingsWindow.View().settings
 	end
 
 	it("has the switch, off, and the auto height that waits for it", function()

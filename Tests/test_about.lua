@@ -6,7 +6,7 @@ local function Theme() return AzerothThreatwarden.Theme end
 
 local function open()
 	W():OpenPage("about")
-	local view = W():Frame().pages.settings.view
+	local view = AzerothThreatwarden.SettingsWindow.View()
 	return view.info, view
 end
 
@@ -16,9 +16,9 @@ describe("the Info page", function()
 	it("opens with /atw about", function()
 		W():Close()
 		truthy(Mock.Slash("/atw about"))
-		truthy(W():IsShown())
-		eq(W():Tab(), "settings")
-		local view = W():Frame().pages.settings.view
+		truthy(AzerothThreatwarden.SettingsWindow.IsShown())
+		falsy(W():IsShown(), "the Monitor window stays closed")
+		local view = AzerothThreatwarden.SettingsWindow.View()
 		eq(view.pageId, "about")
 		eq(view.pager:Active(), "about")
 		eq(#Mock.errors, 0)

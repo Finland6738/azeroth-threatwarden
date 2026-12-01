@@ -2,15 +2,37 @@
 
 *English: [[Settings|Settings]]*
 
-Si aprono con `/atw settings`, con **Impostazioni** nel menu del clic destro sul pulsante della minimappa o dalla scheda
-**Impostazioni** della finestra. La stessa pagina è nella finestra delle impostazioni del gioco, in *Opzioni → AddOns → Azeroth
-Threatwarden*, se il tuo client lo permette. Una modifica fatta in un posto si vede nell'altro, e ogni modifica viene
-salvata subito. Si applica **subito**, tranne il carattere (completo dopo il riavvio del gioco) e la lingua (dopo aver
-ricaricato l'interfaccia). La pagina si scorre con la rotella del mouse.
+Si aprono con l'**ingranaggio** nella barra del titolo della finestra dell'addon, con `/atw settings` o con
+**Impostazioni** nel menu del clic destro sul pulsante della minimappa. La stessa pagina è nella finestra delle
+impostazioni del gioco, in *Opzioni → AddOns → Azeroth Threatwarden*, se il tuo client lo permette. Una modifica fatta
+in un posto si vede nell'altro, e ogni modifica viene salvata subito. Si applica **subito**, tranne il carattere
+(completo dopo il riavvio del gioco) e la lingua (dopo aver ricaricato l'interfaccia). La pagina si scorre con la
+rotella del mouse.
 
-![La pagina Impostazioni, tema Nebula: la parte alta e la pagina scorsa in basso](../specs/mockups/previews/settings-nebula.webp)
+## La finestra delle impostazioni
 
-![La pagina Impostazioni in italiano, tema Warden](../specs/mockups/previews/settings-warden-it.webp)
+> Nuovo, per la prossima versione; non verificato in gioco. Fino alla `v0.10.0` le Impostazioni erano una scheda della
+> finestra dell'addon.
+
+Le impostazioni hanno una **finestra tutta loro**: la finestra del Monitor resta dov'è, così vedi lì ogni modifica.
+
+![L'ingranaggio nella barra del titolo e la finestra delle impostazioni che apre](../specs/mockups/previews/window-settings-gear-nebula.webp)
+
+| | |
+|---|---|
+| Dimensione | circa il **55 %** della larghezza dello schermo e il **70 %** dell'altezza, mai più piccola di 480 × 420 né più grande di 1092 × 1000, e mai più alta dello schermo |
+| Colonne | le card in **due colonne** quando la finestra è abbastanza larga (si leggono lungo la prima, poi la seconda), in una quando è stretta; dove un comando non sta accanto al suo nome va sotto |
+| Posto | al centro la prima volta; si trascina dalla barra del titolo |
+| Ridimensionare | dall'angolo tratteggiato. Il posto o la misura che le dai **restano per ogni personaggio** e vincono su quella proporzionale; `/atw reset` (o *Ripristina finestra*) riporta quella proporzionale |
+| Blocco e scala | gli stessi della finestra del Monitor |
+| Chiusura | di nuovo l'ingranaggio, la croce o `Esc` (come ovunque nel gioco, `Esc` chiude insieme le altre finestre dell'addon). Dopo aver ricaricato non si apre da sola |
+| Combattimento | si apre, si sposta e si chiude anche in combattimento |
+
+Mentre è aperta, la finestra del Monitor non si chiude da sola.
+
+![La finestra delle impostazioni in due colonne, tema Nebula](../specs/mockups/previews/settings-nebula.webp)
+
+![La finestra delle impostazioni in italiano, tema Warden](../specs/mockups/previews/settings-warden-it.webp)
 
 ![La card Monitor in italiano, tema Warden](../specs/mockups/previews/settings-monitor-warden-it.webp)
 
@@ -144,7 +166,7 @@ Salvata per personaggio, tranne il pulsante della minimappa (tutto l'account).
 | Altezza automatica | la finestra del Monitor è [alta quanto le sue righe](Threat-Monitor-it#laltezza-della-finestra); ridimensionarla dall'angolo la spegne | sì |
 | Righe al massimo | con l'*Altezza automatica*, le righe al massimo a cui fa posto, da 3 a 25; si salva quando rilasci il cursore | 10 |
 | Mostra il pulsante sulla minimappa | mostra o nasconde il pulsante | sì |
-| Ripristina finestra | posizione, dimensioni e scala predefinite, *Altezza automatica* di nuovo accesa, finestra al centro (come `/atw reset`); la [finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro) torna al suo fianco | — |
+| Ripristina finestra | posizione, dimensioni e scala predefinite, *Altezza automatica* di nuovo accesa, finestra al centro (come `/atw reset`); la [finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro) torna al suo fianco; la [finestra delle impostazioni](#la-finestra-delle-impostazioni) torna alla misura proporzionale, al centro | — |
 
 ## Vista in combattimento
 

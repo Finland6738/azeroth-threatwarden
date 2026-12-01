@@ -27,7 +27,9 @@ ciò che è **noto** da ciò che è **stimato**.
 > scontri contro lo stesso nemico e li esporta in testo o CSV che copi tu. Soglie (Attenzione 82 %,
 > Pericolo 91 %), cooldown e frequenza di lettura sono provvisori
 > ([Monitor della threat](docs/wiki/Threat-Monitor-it.md)). Ha anche le impostazioni salvate (con versione e
-> migrazioni), l'aspetto dell'ecosistema, una finestra spostabile con le Impostazioni e la pagina Info con i crediti, i
+> migrazioni), l'aspetto dell'ecosistema, una finestra spostabile (un ingranaggio nella barra del titolo apre le
+> Impostazioni, in una finestra loro proporzionata allo schermo, con la pagina Info con i crediti; nuovo, per la prossima
+> versione), i
 > [comandi](docs/wiki/Commands-it.md) `/atw` e `/threatwarden`, il pulsante della minimappa e la voce nell'Addon
 > Compartment. La finestra del Monitor cresce con le righe, e l'ultimo report e l'ultimo replay
 > si aprono senza comandi, da un menu (clic destro sul pulsante della minimappa) e dal pulsante *Ultimo scontro*
@@ -56,7 +58,7 @@ ciò che è **noto** da ciò che è **stimato**.
 Anteprime di progetto, non screenshot: disegnate dal layout e dai testi dell'addon, perché non è ancora stato provato
 in gioco ([tutte le anteprime: inglese e italiano, tre temi](docs/specs/mockups/previews/README.md)).
 
-![La pagina Impostazioni, tema Nebula](docs/specs/mockups/previews/settings-nebula-it.webp)
+![La finestra delle impostazioni in due colonne, tema Nebula](docs/specs/mockups/previews/settings-nebula-it.webp)
 
 ![La pagina Info con i crediti, tema Warden](docs/specs/mockups/previews/about-warden-it.webp)
 

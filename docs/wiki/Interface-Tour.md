@@ -7,9 +7,11 @@ What the addon shows today.
 ## The window
 
 Open it with `/atw`, the minimap button or the Addon Compartment. The **title bar** has the logo, the state of the
-[[threat monitor|Threat-Monitor]] (*Idle*, *Live*, *State only*, *Unavailable* or *Demo*), the lock and the close
-button. Below it are the tabs: **Monitor**, **Reports** and **Settings**. Move the window by its title bar and resize it
-from the dashed corner; the [[Commands|Commands]] page lists the commands.
+[[threat monitor|Threat-Monitor]] (*Idle*, *Live*, *State only*, *Unavailable* or *Demo*), the **gear** (the
+[settings](#settings-and-info), new for the next release), the lock and the close button. Below it are the tabs:
+**Monitor** and **Reports**. Move the window by its title bar and resize it from the dashed corner; the
+[[Commands|Commands]] page lists the commands. In a narrow window the name gives way first, then the logo, so that the
+state keeps its word.
 
 The **Monitor** tab is small, to sit over the game. By default it is **as high as its rows**, up to 10 of them, and
 grows downward from where you put it ([[Auto height|Threat-Monitor#the-height-of-the-window]]); at its bottom right,
@@ -56,7 +58,7 @@ The entry of the Addon Compartment (if your client has one) opens the same menu 
 | Monitor | the window on the Monitor tab |
 | Last report | the **Reports** tab on the latest finished fight |
 | Last replay | the [[Threat Replay|Threat-Replay]] of the same fight |
-| Settings | the Settings page |
+| Settings | the [[Settings window|Settings#the-settings-window]] |
 
 An entry (or the *Last fight* button) with nothing to open is greyed; hold the mouse over it to read why: no finished
 fight yet, or the fight still being recorded. What gets recorded is on [[Combat Reports|Combat-Reports]].
@@ -65,15 +67,18 @@ fight yet, or the fight still being recorded. What gets recorded is on [[Combat 
 
 ## Settings and Info
 
-The **Settings** tab is larger and has two pages, chosen with the pills at its top: [[Settings|Settings]] and
-[[Info|About]]. Scroll with the mouse wheel.
+The **gear** opens a second window, sized to your screen, beside the Monitor window
+([[how it behaves|Settings#the-settings-window]]). It has two pages, chosen with the pills at its top:
+[[Settings|Settings]] and [[Info|About]]. Scroll with the mouse wheel.
 
-![The Settings page, theme Nebula: the top and the page scrolled down](../specs/mockups/previews/settings-nebula.webp)
+![The gear in the title bar and the Settings window it opens](../specs/mockups/previews/window-settings-gear-nebula.webp)
+
+![The Settings window in two columns, theme Nebula](../specs/mockups/previews/settings-nebula.webp)
 
 ![The Info page, theme Warden: the logo, the credits, the links](../specs/mockups/previews/about-warden.webp)
 
 The interface is in English or Italian:
 
-![The Settings page in Italian, theme Aurora](../specs/mockups/previews/settings-aurora-it.webp)
+![The Settings window in Italian, theme Aurora](../specs/mockups/previews/settings-aurora-it.webp)
 
 *Design previews, not screenshots: drawn from the addon's own layout and texts, because the addon has not been run in the game yet ([all previews](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*

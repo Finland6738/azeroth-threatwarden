@@ -1,16 +1,17 @@
--- Window: the one window of the addon (SPEC-03 §4, ui-style 3.1). One frame, AzerothThreatwardenWindow, with two
--- layouts that remember their own size: compact (the Monitor tab, over the game) and wide (Settings, Reports). Title bar
--- with the logo, the module state, the lock and the close button; tabs; moved by the title bar, resized from the grip
--- in the corner, scaled, locked; position, size, scale, lock, tab and visibility per character in `char.ui`; Esc closes
--- it. Lua 5.1.
+-- Window: the Monitor window of the addon (SPEC-03 §4, ui-style 3.1). One frame, AzerothThreatwardenWindow, with two
+-- layouts that remember their own size: compact (the Monitor tab, over the game) and wide (Reports). Title bar with the
+-- logo, the module state, the gear (Settings, in the window of UI/SettingsWindow.lua since M11.1c), the lock and the
+-- close button; tabs; moved by the title bar, resized from the grip in the corner, scaled, locked; position, size,
+-- scale, lock, tab and visibility per character in `char.ui`; Esc closes it. Lua 5.1.
 -- With *Auto height* on (`char.ui.autoHeight`, M8.4b, SPEC-03 §4.7) the compact window is as high as the rows of the
 -- monitor ask (UI/ThreatList.lua calls :FitMonitor), its top-left corner kept where the player put it ("home") unless
 -- the screen's edge pushes it up; it grows at once and shrinks SHRINK_DELAY seconds later, or at once out of combat and
 -- out of the demo. A resize from the grip turns it off and keeps the size given.
 -- The compact title bar has a *Mobs* button (M11.1b, SPEC-07 §2.10, only with the `multitarget` switch and
 -- `mobs.enabled`): with the mob window on (UI/MobWindow.lua) it shows and hides that window, else it opens and closes
--- the Dungeon Focus list in the Monitor tab, as the pull bar does. Window.Geometry, Window.LockButton and Window.Grip
--- are shared with the mob window.
+-- the Dungeon Focus list in the Monitor tab, as the pull bar does. Window.Geometry, Window.LockButton,
+-- Window.GearButton and Window.Grip are shared with the mob window and the Settings window.
+-- In a title bar too narrow, the title gives way first, then the logo, and only then the word of the module state.
 -- Adapted from Azeroth Accord (UI/Window.lua and the tab handling of UI/Shell.lua), same owner, GPL-3.0 (ADR 0012).
 -- Changes: two layouts with the top-left corner kept still between them; the position is checked against the screen
 -- with plain arithmetic (Window.Rect, Window.Clamp); the lock and the module state are Threatwarden's own.
@@ -23,7 +24,8 @@
 -- combat only*, `zeroclutter` switch; off, it counts as "auto") opens it at a fight's start and closes it after the
 -- fight, also in a group, only when the rule opened it, and not at login; "always" opens it at login; "manual" leaves it
 -- as the player left it. The delay before closing is `monitor.hideDelay` (AUTO_CLOSE with the switch off). Showing or
--- hiding by itself never writes `char.ui.shown` or the tab, which stay the player's choice.
+-- hiding by itself never writes `char.ui.shown` or the tab, which stay the player's choice. While the Settings window is
+-- open it does not close by itself.
 --
 -- Zero-clutter (SPEC-03 §7.3, §7.5; Data/Clutter.lua decides): in the minimal combat view the tabs are out and the
 -- monitor page starts under the title bar; the `eye` button of the compact title bar, there only while a part is out,
@@ -47,7 +49,7 @@ Window.NAME = "AzerothThreatwardenWindow"
 Window.DEFAULT_SIZE = { compact = { w = 300, h = 220 }, wide = { w = 560, h = 520 } }
 Window.RADIUS = { compact = 8, wide = 12 }
 Window.GRIP = 14
-Window.PAGE_MARGIN = 20   -- around the Settings tab
+Window.PAGE_MARGIN = 20   -- around the Reports tab
 Window.AUTO_CLOSE = 10    -- seconds after a fight before the window closes itself, with the `zeroclutter` switch off
 Window.EFFECT_HOLD = 1.5  -- seconds the border keeps the colour of an alert (SPEC-04 §3.2)
 Window.SHRINK_DELAY = 2   -- seconds in combat before an auto-height window gets lower (SPEC-09 Q34)
@@ -59,7 +61,6 @@ local DELAY_PATH = "account.settings.monitor.hideDelay"
 Window.TABS = {
 	{ id = "monitor", labelKey = "TAB_MONITOR", layout = "compact" },
 	{ id = "reports", labelKey = "TAB_REPORTS", layout = "wide", feature = "reports" },   -- M4
-	{ id = "settings", labelKey = "TAB_SETTINGS", layout = "wide" },
 }
 local tabById = {}
 for _, t in ipairs(Window.TABS) do tabById[t.id] = t end
@@ -405,7 +406,14 @@ local function stateChip(parent, filled)
 		Theme.Text(self.label, def.token)
 		if self.fill then Theme.Tint(self.fill, def.token, 0.16) end
 		self.label:SetText(L[def.labelKey])
-		self:SetWidth(self.pad * 2 + 14 + self.label:GetStringWidth())
+		self.fullWidth = self.pad * 2 + 14 + self.label:GetStringWidth()
+		self:SetShort(self.short)
+	end
+	-- `short`: the icon alone, the word in the tooltip (a title bar with no room left)
+	function chip:SetShort(short)
+		self.short = short == true
+		self.label:SetShown(not self.short)
+		self:SetWidth(self.short and self.pad * 2 + 10 or self.fullWidth)
 	end
 	function chip:SetAlert(id)
 		self.alert = id
@@ -414,6 +422,35 @@ local function stateChip(parent, filled)
 	chip:EnableMouse(true)
 	Widgets.Tooltip.Attach(chip, function() return Window.ModuleTip() end, "BOTTOM")
 	return chip
+end
+
+-- A square button of a title bar with the icon `name`, left of `beside`.
+local function titleButton(bar, name, beside)
+	local size = bar.compact and 18 or 28
+	local b = CreateFrame("Button", nil, bar)
+	b:SetSize(size, size)
+	b:SetPoint("RIGHT", beside, "LEFT", bar.compact and -4 or -6, 0)
+	b.bg = Theme.Slice(b, "rr_fill_8", "surface-3", "BACKGROUND", 0)
+	b.bg:SetAllPoints(b)
+	b.icon = icon(b, name, bar.compact and 12 or 16, "text-2")
+	b.icon:SetPoint("CENTER")
+	b:SetScript("OnEnter", function(self) Theme.Tint(self.bg, "surface-3", 1) end)
+	b:SetScript("OnLeave", function(self) Theme.Tint(self.bg, "surface-3", 0) end)
+	return b
+end
+
+-- The gear of a title bar, left of the lock (`bar.lock`): opens the Settings window, or closes it (M11.1c).
+local function gearButton(bar)
+	local b = titleButton(bar, "gear", bar.lock)
+	b:SetScript("OnClick", function()
+		Widgets.Tooltip.Hide()
+		if ns.SettingsWindow then ns.SettingsWindow.Toggle() end
+	end)
+	Widgets.Tooltip.Attach(b, function()
+		local open = ns.SettingsWindow ~= nil and ns.SettingsWindow.IsShown()
+		return L[open and "WINDOW_SETTINGS_CLOSE" or "WINDOW_SETTINGS_OPEN"]
+	end, "BOTTOM")
+	return b
 end
 
 local function lockButton(bar)
@@ -436,7 +473,7 @@ end
 local function eyeButton(bar)
 	local b = CreateFrame("Button", nil, bar)
 	b:SetSize(18, 18)
-	b:SetPoint("RIGHT", bar.lock, "LEFT", -4, 0)   -- anchorTitle moves it beside *Mobs*
+	b:SetPoint("RIGHT", bar.gear, "LEFT", -4, 0)   -- anchorTitle moves it beside *Mobs*
 	b.bg = Theme.Slice(b, "rr_fill_8", "surface-3", "BACKGROUND", 0)
 	b.bg:SetAllPoints(b)
 	b.icon = icon(b, "eye", 16, "text-2")
@@ -503,7 +540,7 @@ local MOBS_INK = { on = "accent-text", off = "text-2", idle = "text-3" }
 local function mobsButton(bar)
 	local b = CreateFrame("Button", nil, bar)
 	b:SetSize(18, 18)
-	b:SetPoint("RIGHT", bar.lock, "LEFT", -4, 0)
+	b:SetPoint("RIGHT", bar.gear, "LEFT", -4, 0)
 	b.bg = Theme.Slice(b, "rr_fill_8", "surface-3", "BACKGROUND", 0)
 	b.bg:SetAllPoints(b)
 	b.icon = icon(b, "pull", 14, "text-2")
@@ -515,9 +552,9 @@ local function mobsButton(bar)
 	return b
 end
 
--- The right end of the compact bar, from the lock: *Mobs*, then `eye`, then the pill, each there or not.
+-- The right end of the compact bar, from the lock: the gear, then *Mobs*, `eye` and the pill, each there or not.
 local function anchorTitle(bar)
-	local last = bar.lock
+	local last = bar.gear
 	if bar.mobs and bar.mobs:IsShown() then last = bar.mobs end
 	if bar.eye and bar.eye:IsShown() then
 		bar.eye:ClearAllPoints()
@@ -584,9 +621,10 @@ local function titleBar(f, compact)
 	end)
 	bar:SetScript("OnDragStop", function() stopMoving(f) end)
 	bar.lock = lockButton(bar)
+	bar.gear = gearButton(bar)
 	bar.chip = stateChip(bar, compact)
 	if compact then
-		bar.chip:SetPoint("RIGHT", bar.lock, "LEFT", -6, 0)
+		bar.chip:SetPoint("RIGHT", bar.gear, "LEFT", -6, 0)
 	else
 		bar.subtitle:SetText("")
 		bar.chip:SetPoint("TOPLEFT", bar.title, "BOTTOMLEFT", 0, -3)
@@ -806,24 +844,6 @@ local function paintMonitor(f)
 	end
 end
 
--- The Settings tab (UI/Settings.lua), built the first time it is shown, on the page opened last (`char.ui.lastPage`;
--- Window.page wins while the character's data cannot be written).
-local function paintPage(f)
-	if f.tab ~= "settings" or not ns.Settings then return end
-	local page = f.pages.settings
-	if not page.view then
-		local holder = CreateFrame("Frame", nil, page)
-		holder:SetPoint("TOPLEFT", page, "TOPLEFT", Window.PAGE_MARGIN, -10)
-		holder:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -Window.PAGE_MARGIN, Window.PAGE_MARGIN)
-		page.view = ns.Settings.Build(holder, { onPage = function(id)
-			Window.page = id
-			save("char.ui.lastPage", id)
-		end })
-	end
-	page.view.width = f:GetWidth() - 2 * Window.PAGE_MARGIN
-	page.view:ShowPage(Window.page or get("char.ui.lastPage") or "settings")
-end
-
 -- The Reports tab (UI/Reports.lua), built the first time it is shown, only while the `reports` switch is on (the tab
 -- cannot be selected without it).
 local function paintReports(f)
@@ -839,15 +859,20 @@ local function paintReports(f)
 	page.view:Refresh()
 end
 
--- The compact bar gives up its title before the state loses its word.
+-- The compact bar gives up its title first, then its logo, so that the state keeps its word; only with no room even
+-- then does the pill keep its icon alone.
 function Window:LayoutTitle()
 	local f = self.frame
 	if not f then return end
 	local bar = f.titles.compact
-	local free = f:GetWidth() - 32 - 54   -- the logo on the left, the lock and the close button on the right
+	-- the logo on the left; the gear, the lock and the close button on the right
+	local free = f:GetWidth() - 32 - 76
 	if bar.mobs and bar.mobs:IsShown() then free = free - 22 end
 	if bar.eye and bar.eye:IsShown() then free = free - 22 end
-	bar.title:SetShown(bar.title:GetStringWidth() + 8 + bar.chip:GetWidth() <= free)
+	local pill = bar.chip.fullWidth or bar.chip:GetWidth()
+	bar.title:SetShown(bar.title:GetStringWidth() + 8 + pill <= free)
+	bar.logo:SetShown(pill <= free + 4)
+	bar.chip:SetShort(pill > free + 26)   -- what the logo's place gives
 end
 
 -- The `eye` button, there only while a part is out (in combat or during a demo); the pill makes room for it.
@@ -906,7 +931,6 @@ function Window:Refresh()
 	if not f then return end
 	applyTabSwitches(f)
 	refreshLock(f)
-	paintPage(f)
 	paintReports(f)
 	paintMonitor(f)
 	self:RefreshState()
@@ -1053,6 +1077,7 @@ local function closeByItself()
 	local mode = Window.ShowMode()
 	if (mode ~= "auto" and mode ~= "combat") or not Window:IsShown() then return end
 	if inCombat() or demoOn() or Window:Tab() ~= "monitor" then return end
+	if ns.SettingsWindow and ns.SettingsWindow.IsShown() then return end   -- the player is configuring it
 	if mode == "auto" and inGroup() then return end
 	if mode == "combat" and not Window.openedByRule then return end
 	Window.autoHiding = true
@@ -1073,14 +1098,11 @@ local function closeLater()
 	end)
 end
 
--- Opens the window on a page of the Settings tab: "settings" or "about".
+-- Opens the Settings window on a page: "settings" or "about". The Monitor window stays as it is; when it is shown, a
+-- pending closing of its show rule is cancelled.
 function Window:OpenPage(page)
-	page = page == "about" and "about" or "settings"
-	self.page = page            -- shown also when the character's data cannot be written
-	save("char.ui.lastPage", page)
-	self:Open()
-	self:SelectTab("settings")
-	paintPage(self.frame)
+	if not ns.SettingsWindow then return end
+	ns.SettingsWindow.Open(page == "about" and "about" or "settings")
 end
 
 -- Returns true, or false and the reason ("read-only").
@@ -1092,8 +1114,8 @@ function Window:SetLocked(locked)
 	return ok, why
 end
 
--- Position, sizes and scale back to the defaults, the window shown in the centre. Returns true, or false and the
--- reason; the window is shown either way.
+-- Position, sizes and scale back to the defaults, the window shown in the centre; the mob window and the Settings
+-- window too. Returns true, or false and the reason; the window is shown either way.
 function Window:Reset()
 	local ok, why
 	if config() then
@@ -1106,6 +1128,7 @@ function Window:Reset()
 		self.autoOverride = nil
 		place(f)
 		if ns.MobWindow then ns.MobWindow.Reset() end
+		if ns.SettingsWindow then ns.SettingsWindow.Reset() end
 	end
 	self:Open()
 	return ok, why
@@ -1241,7 +1264,7 @@ Window.Geometry = {
 	ScreenSize = screenSize, CurrentPos = currentPos, Anchor = anchor, KeepOnScreen = keepOnScreen,
 	RememberHome = rememberHome, ForgetHeight = forgetHeight, FitHeight = fitHeight,
 }
-Window.LockButton, Window.Grip = lockButton, buildGrip
+Window.LockButton, Window.GearButton, Window.Grip = lockButton, gearButton, buildGrip
 
 if ns.Bus then
 	ns.Bus.On("CLUTTER_CHANGED", onClutter)
@@ -1250,6 +1273,12 @@ if ns.Bus then
 	ns.Bus.On("CONFIG_LOADED", function() if Window.frame then place(Window.frame) Window:Refresh() end end)
 	ns.Bus.On("CONFIG_CHANGED", onConfigChanged)
 	ns.Bus.On("ALERT_RAISED", function(alert) Window:AlertEffect(alert) end)
+	-- the Monitor stays while the player changes its settings: a closing pending since the fight is off
+	ns.Bus.On("SETTINGS_WINDOW_SHOWN", function(shown)
+		if not shown then return end
+		Window:CancelAutoClose()
+		Window.openedByRule = false
+	end)
 	ns.Bus.On("DISPLAY_CHANGED", function()
 		local f = Window.frame
 		if not f then return end

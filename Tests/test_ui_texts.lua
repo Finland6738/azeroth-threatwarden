@@ -32,7 +32,6 @@ local function build()
 	local ATW = AzerothThreatwarden
 	local W = ATW.Window
 	W:Open()
-	W:SelectTab("settings")
 	W:OpenPage("about")
 	W:OpenPage("settings")
 	ATW.Settings.panel:Show()
@@ -40,9 +39,9 @@ local function build()
 	ATW.Settings.panel.view:ShowPage("settings")
 	ATW.Diagnostics.Show()
 	-- the states a click brings on
-	local f = W:Frame().pages.settings.view.settings
+	local f = ATW.SettingsWindow.View().settings
 	f.reset:Click()
-	return { W:Frame(), ATW.Settings.panel }
+	return { W:Frame(), ATW.SettingsWindow.frame, ATW.Settings.panel }
 end
 
 -- Every widget under `root`: its children and regions.
@@ -227,8 +226,8 @@ describe("nothing on screen without a locale key, with the Dungeon Focus", funct
 		for _, w in ipairs(view.focus.rows) do
 			if w:IsShown() then tooltipOf(w) end
 		end
-		ATW.Window:SelectTab("settings")
-		for _, text in ipairs(texts({ ATW.Window.frame.pages.settings })) do shown[#shown + 1] = text end
+		ATW.SettingsWindow.Open("settings")
+		for _, text in ipairs(texts({ ATW.SettingsWindow.frame })) do shown[#shown + 1] = text end
 		local bad = {}
 		for _, text in ipairs(shown) do
 			-- the invented names of the demo's units are not language
@@ -252,8 +251,8 @@ describe("nothing on screen without a locale key, with the profiles (M8.2)", fun
 		local ATW = AzerothThreatwarden
 		local shown = {}
 		local function read()
-			ATW.Window:Frame().pages.settings.view:Refresh()
-			for _, text in ipairs(texts({ ATW.Window:Frame() })) do shown[#shown + 1] = text end
+			ATW.SettingsWindow.View():Refresh()
+			for _, text in ipairs(texts({ ATW.Window:Frame(), ATW.SettingsWindow.frame })) do shown[#shown + 1] = text end
 		end
 		build()
 		read()
@@ -266,7 +265,7 @@ describe("nothing on screen without a locale key, with the profiles (M8.2)", fun
 		UnitGroupRolesAssigned = function() return Mock.Secret("string") end
 		Mock.Fire("PLAYER_ROLES_ASSIGNED")
 		read()
-		local f = ATW.Window:Frame().pages.settings.view.settings
+		local f = ATW.SettingsWindow.View().settings
 		f.profileCopy:Click()
 		ATW.Widgets.Menu.frame.rows[1]:Click()
 		f.profileReset:Click()
@@ -281,7 +280,8 @@ describe("nothing on screen without a locale key, with the profiles (M8.2)", fun
 		pull:finish()
 		local bad = {}
 		for _, text in ipairs(shown) do
-			if leftover((text:gsub("…", ""))) ~= "" then bad[#bad + 1] = text end
+			-- the Monitor beside Settings shows the invented mob's name, which is not language
+			if leftover((text:gsub("…", ""):gsub("Boss", ""))) ~= "" then bad[#bad + 1] = text end
 		end
 		deepEq(bad, {})
 		local all = table.concat(shown, "\n")
@@ -308,11 +308,11 @@ describe("the Profile card in Italian", function()
 			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
 		end
 		build()
-		local f = ATW.Window:Frame().pages.settings.view.settings
+		local f = ATW.SettingsWindow.View().settings
 		Mock.player.role = "HEALER"
 		Mock.Fire("PLAYER_ROLES_ASSIGNED")
 		local found = {}
-		for _, text in ipairs(texts({ ATW.Window:Frame() })) do
+		for _, text in ipairs(texts({ ATW.Window:Frame(), ATW.SettingsWindow.frame })) do
 			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
 		end
 		deepEq(found, {})
@@ -334,8 +334,8 @@ describe("nothing on screen without a locale key, with accessibility (M8.4)", fu
 		local ATW = AzerothThreatwarden
 		local shown = {}
 		local function read()
-			ATW.Window:Frame().pages.settings.view:Refresh()
-			for _, text in ipairs(texts({ ATW.Window:Frame() })) do shown[#shown + 1] = text end
+			ATW.SettingsWindow.View():Refresh()
+			for _, text in ipairs(texts({ ATW.Window:Frame(), ATW.SettingsWindow.frame })) do shown[#shown + 1] = text end
 		end
 		build()
 		local pull = Fight.new{ mobs = { { key = "boss", tokens = { "target" } },
@@ -430,11 +430,11 @@ describe("nothing on screen without a locale key, with the Combat view card (M9.
 		local ATW = AzerothThreatwarden
 		local shown, used = {}, {}
 		local function read()
-			ATW.Window:Frame().pages.settings.view:Refresh()
-			for _, text in ipairs(texts({ ATW.Window:Frame() })) do shown[#shown + 1] = text end
+			ATW.SettingsWindow.View():Refresh()
+			for _, text in ipairs(texts({ ATW.Window:Frame(), ATW.SettingsWindow.frame })) do shown[#shown + 1] = text end
 		end
 		build()
-		local f = ATW.Window:Frame().pages.settings.view.settings
+		local f = ATW.SettingsWindow.View().settings
 		read()
 		for _, mode in ipairs({ "combat", "always", "manual", "auto" }) do
 			f.viewShow:Select(mode)
@@ -462,7 +462,7 @@ describe("nothing on screen without a locale key, with the Combat view card (M9.
 			Mock.RunScript(region, "OnLeave")
 		end
 		Mock.combat.Enter()
-		ATW.Window:SelectTab("settings")
+		ATW.SettingsWindow.Open("settings")
 		read()
 		local bad = {}
 		for _, text in ipairs(shown) do
@@ -495,9 +495,9 @@ describe("the Combat view card in Italian (M9.4)", function()
 			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
 		end
 		build()
-		ATW.Window:Frame().pages.settings.view:Refresh()
+		ATW.SettingsWindow.View():Refresh()
 		local found = {}
-		for _, text in ipairs(texts({ ATW.Window:Frame() })) do
+		for _, text in ipairs(texts({ ATW.Window:Frame(), ATW.SettingsWindow.frame })) do
 			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
 		end
 		deepEq(found, {})
@@ -515,14 +515,15 @@ describe("the Combat view card in Italian (M9.4)", function()
 			end)
 			local ATW = AzerothThreatwarden
 			ATW.Window:OpenPage("settings")
-			local view = ATW.Window:Frame().pages.settings.view
-			local width = ATW.Config.SIZES.wide.minW - 2 * 20
+			local view = ATW.SettingsWindow.View()
+			local width = ATW.Config.SIZES.settings.minW - 2 * ATW.SettingsWindow.MARGIN
 			Mock.RunScript(view, "OnSizeChanged", width, 400)
 			local f = view.settings
 			local inner = f.combatCard:GetWidth() - 2 * ATW.Settings.CARD_PAD
 			for _, row in ipairs({ f.viewShow:GetParent(), f.hideDelay:GetParent(), f.viewMinimal, f.viewFocus.row,
 				f.viewStrip.row }) do
 				local need = row.label:GetStringWidth() + 12 + row.control:GetWidth()
+				if row.stacked then need = row.control:GetWidth() end   -- the control under its label
 				truthy(need <= inner, code .. ": " .. tostring(row.label:GetText()) .. " needs " .. need .. " of " .. inner)
 			end
 			for _, mode in ipairs({ "auto", "combat", "always", "manual" }) do

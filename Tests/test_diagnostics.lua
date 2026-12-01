@@ -12,7 +12,7 @@ local function titles(text)
 end
 
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
-	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings",
+	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings", "Settings window",
 	"Target", "Threat scanner", "Profiles", "Clutter", "Mobs", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
 	"Mob window", "Last errors" }
 

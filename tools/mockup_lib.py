@@ -142,6 +142,13 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .tabs span.on { color: var(--text-1); }
 .tabs span.on::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: -1px; height: 2px; background: var(--accent); }
 .compact .tabs { height: 24px; }
+.settings .page { top: 62px; }
+.bar .sub { display: block; margin-top: 4px; font: 400 11px/1 'JetBrains Mono', monospace; color: var(--text-3); }
+.cols { display: flex; gap: 12px; align-items: flex-start; }
+.cols .column { flex: 1; min-width: 0; }
+.row.stack { flex-direction: column; align-items: flex-start; gap: 4px; height: auto; }
+.tip.small { width: auto; padding: 6px 10px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
+.tip.small b { font-size: 14px; }
 .compact .tabs span { padding: 0 8px; font-size: 11px; }
 .empty { position: absolute; left: 12px; right: 12px; top: 52px; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
 .empty img { width: 32px; height: 32px; border-radius: 50%; opacity: .35; }
@@ -317,6 +324,17 @@ def icon_minus(size=10):
     return _svg('<path d="M5 12h14"/>', size)
 
 
+def icon_pull(size=14):
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="currentColor">'
+            '<circle cx="5" cy="15" r="4"/><circle cx="12" cy="9" r="4.6"/><circle cx="19" cy="15" r="4"/></svg>')
+
+
+def icon_gear(size=16):
+    return _svg('<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/>'
+                '<path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+                size)
+
+
 GRIP = ('<svg class="grip" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" '
         'stroke-linecap="round" stroke-dasharray="2.5 3"><path d="M13 2 2 13M13 8 8 13"/></svg>')
 
@@ -336,8 +354,9 @@ def switch(on=True):
     return f'<span class="sw{" on" if on else ""}"></span>'
 
 
-def row(label, control):
-    return f'<div class="row"><b>{esc(label)}</b>{control}</div>'
+def row(label, control, stacked=False):
+    """A line of a card; `stacked`: the control under its label, as in a narrow column (UI/Settings.lua)."""
+    return f'<div class="row{" stack" if stacked else ""}"><b>{esc(label)}</b>{control}</div>'
 
 
 def note(text, style=""):
@@ -377,8 +396,14 @@ MODULE_ICONS = {
 }
 
 
-def window(theme, tab, body, x, y, scale=1.0, module="off", title_hidden=False, reports=False, eye="", mobs=""):
-    """The window: wide (Settings, Info) or compact (Monitor); `x`, `y` its top-left corner on the stage."""
+def title_hidden(word, eye=False):
+    """Does the compact bar give up its title at the default width (UI/Window.lua, LayoutTitle)? The title is about
+    121 pt wide, the pill 24 pt and about 4.7 pt a letter."""
+    return 121 + 8 + 24 + 4.7 * len(word) > 170 - (22 if eye else 0)
+
+
+def window(theme, tab, body, x, y, scale=1.0, module="off", title_hidden=False, eye="", mobs=""):
+    """The Monitor window: wide (Reports) or compact (Monitor); `x`, `y` its top-left corner on the stage."""
     compact = tab == "monitor"
     layout = "compact" if compact else "wide"
     key, token = MODULE[module]
@@ -387,16 +412,32 @@ def window(theme, tab, body, x, y, scale=1.0, module="off", title_hidden=False, 
     state = f'<span class="state"{tone}>{_svg(MODULE_ICONS[module], 10)}{esc(T(key))}</span>'
     # `eye`: the svg of the eye button (M9.3), left of the lock while a part is out
     button = f'<span style="color:var(--text-2)">{eye}</span>' if eye else ""
-    # `mobs`: the svg of the *Mobs* button (M11.1b), between the eye and the lock, here with the mob window shown
-    button += f'<span style="color:var(--accent-text)">{mobs}</span>' if mobs else ""
-    icons = (f'<span class="icons">{button}<span>{icon_unlock(12 if compact else 16)}</span>'
-             f'<span>{icon_cross(12 if compact else 16)}</span></span>')
+    # `mobs`: the svg of the *Mobs* button (M11.1b), between the eye and the gear, lit with the mob window shown; without
+    # one the compact bar has the button unlit while the monitor works
+    if mobs:
+        button += f'<span style="color:var(--accent-text)">{mobs}</span>'
+    elif compact and module != "off":
+        button += f'<span style="color:var(--text-2)">{icon_pull(14)}</span>'
+    size = 12 if compact else 16
+    icons = (f'<span class="icons">{button}<span>{icon_gear(size)}</span><span>{icon_unlock(size)}</span>'
+             f'<span>{icon_cross(size)}</span></span>')
     if compact:
         name = "" if title_hidden else f'<span class="name">{esc(T("WINDOW_TITLE_COMPACT"))}</span>'
         title = f'{name}{state}'
     else:
         title = f'<span><span class="name">{esc(T("WINDOW_TITLE"))}</span>{state}</span>'
     tabs = "".join(f'<span class="{"on" if t == tab else ""}">{esc(T("TAB_" + t.upper()))}</span>'
-                   for t in (("monitor", "reports", "settings") if reports else ("monitor", "settings")))
+                   for t in ("monitor", "reports"))
     return (f'<div class="win {layout} {theme}" style="left:{x}px;top:{y}px;transform:scale({scale});transform-origin:0 0">'
             f'<div class="bar">{logo()}{title}{icons}</div><div class="tabs">{tabs}</div>{body}{GRIP}</div>')
+
+
+def settings_window(theme, body, x, y, width=560, height=520, scale=1.0):
+    """The Settings window (UI/SettingsWindow.lua, M11.1c): the wide title bar with the lock and the close button, and
+    the page."""
+    icons = f'<span class="icons"><span>{icon_unlock(16)}</span><span>{icon_cross(16)}</span></span>'
+    title = (f'<span><span class="name">{esc(T("WINDOW_TITLE"))}</span>'
+             f'<span class="sub">{esc(T("TAB_SETTINGS"))}</span></span>')
+    return (f'<div class="win wide settings {theme}" style="left:{x}px;top:{y}px;width:{width}px;height:{height}px;'
+            f'transform:scale({scale});transform-origin:0 0"><div class="bar">{logo()}{title}{icons}</div>{body}{GRIP}</div>')
+

@@ -129,7 +129,7 @@ Clutter.FocusExists = focusExists
 
 local function onMonitor()
 	local tab = Clutter.tab
-	if tab == nil then tab = get("char.ui.lastTab") or "monitor" end
+	if tab == nil then tab = ns.Config and ns.Config:LastTab() or "monitor" end
 	return tab == "monitor"
 end
 

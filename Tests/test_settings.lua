@@ -1,15 +1,17 @@
--- UI/Settings.lua (SPEC-03 §5): the Settings tab and the panel of the game's own Settings window. Every setting
--- applies at once, except the font (complete after a restart) and the language (after /reload).
+-- UI/Settings.lua (SPEC-03 §5): the pages of the Settings window and of the panel of the game's own Settings window.
+-- Every setting applies at once, except the font (complete after a restart) and the language (after /reload).
 
 local function W() return AzerothThreatwarden.Window end
 local function Config() return AzerothThreatwarden.Config end
 local function Theme() return AzerothThreatwarden.Theme end
 local function account() return AzerothThreatwardenDB.settings end
 
--- The window's Settings page: the view and its controls.
+local function SW() return AzerothThreatwarden.SettingsWindow end
+
+-- The Settings page of the Settings window: the view and its controls.
 local function open()
 	W():OpenPage("settings")
-	local view = W():Frame().pages.settings.view
+	local view = SW().View()
 	return view.settings, view
 end
 
@@ -34,8 +36,8 @@ describe("the shipped Settings page", function()
 end)
 
 describe("the Settings page", function()
-	it("is built when the tab is first shown, with the cards of SPEC-03", function()
-		isNil(W():Frame().pages.settings.view, "nothing built while the Monitor is on screen")
+	it("is built when the window is first opened, with the cards of SPEC-03", function()
+		isNil(SW().frame, "nothing built before it is asked for")
 		local f, view = open()
 		eq(view.pageId, "settings")
 		eq(#f.cards, 9, "read-only warning, Appearance, Language, Window, Monitor, Dungeon Focus, Alerts, Recording, Reset")
@@ -66,13 +68,13 @@ describe("the Settings page", function()
 		deepEq(seen, { "account.settings.theme", "char.ui.locked" })
 	end)
 
-	it("keeps the column at most 520 wide and narrows it with the window", function()
+	it("follows the width of the window: one column that fills it, or two of at most 520", function()
 		local f, view = open()
-		eq(f.cards[2]:GetWidth(), 520)
-		Mock.RunScript(view, "OnSizeChanged", 440, 400)
-		eq(f.cards[2]:GetWidth(), 440)
-		Mock.RunScript(view, "OnSizeChanged", 900, 400)
-		eq(f.cards[2]:GetWidth(), 520)
+		eq(f.cards[2]:GetWidth(), 502, "two columns at the proportional size")
+		for _, case in ipairs({ { 440, 440 }, { 640, 640 }, { 692, 340 }, { 900, 444 }, { 2000, 520 } }) do
+			Mock.RunScript(view, "OnSizeChanged", case[1], 400)
+			eq(f.cards[2]:GetWidth(), case[2], "at " .. case[1])
+		end
 	end)
 
 	it("scrolls with the wheel and never above the top", function()
@@ -93,14 +95,14 @@ describe("the Appearance card", function()
 			eq(account().theme, id)
 			eq(Theme().Current(), id)
 			local r, g, b = Theme().Color("bg", id)
-			local sr, sg, sb = W():Frame().skins.wide.parts.fill:GetVertexColor()
+			local sr, sg, sb = SW().frame.skin.parts.fill:GetVertexColor()
 			deepEq({ sr, sg, sb }, { r, g, b }, "the window is repainted: " .. id)
 		end
 	end)
 
 	it("turns the glows off and on at once", function()
 		local f = open()
-		local glow = W():Frame().titles.wide.logoGlow
+		local glow = SW().frame.title.logoGlow
 		truthy(glow:IsShown())
 		f.effects.control:Click()
 		eq(account().effects, false)
@@ -166,7 +168,8 @@ describe("the Window card", function()
 		f.lock.control:Click()
 		eq(AzerothThreatwardenCharDB.ui.locked, true)
 		falsy(W():Frame().grip:IsShown())
-		W():Frame().titles.wide.lock:Click()
+		falsy(SW().frame.grip:IsShown())
+		SW().frame.title.lock:Click()
 		eq(AzerothThreatwardenCharDB.ui.locked, false)
 		falsy(f.lock.control:IsOn())
 	end)
@@ -270,8 +273,9 @@ describe("the page selector", function()
 		falsy(view.holders.settings:IsShown())
 		truthy(view.holders.about:IsShown())
 		Mock.Reload()
-		W():SelectTab("settings")
-		eq(W():Frame().pages.settings.view.pageId, "about")
+		falsy(SW().IsShown(), "it does not open by itself")
+		SW().Open()
+		eq(SW().View().pageId, "about")
 	end)
 end)
 
@@ -481,9 +485,9 @@ describe("the Monitor card (SPEC-03 §5)", function()
 		truthy(Mock.ns.Demo.IsActive())
 		eq(W():Tab(), "monitor")
 		eq(account().lastTab, nil)
-		eq(AzerothThreatwardenCharDB.ui.lastTab, "settings")
+		eq(AzerothThreatwardenCharDB.ui.lastTab, "monitor")
+		truthy(SW().IsShown(), "the Monitor shows the demo beside Settings")
 		eq(f.demo:GetLabel(), "Stop the demo")
-		W():SelectTab("settings")
 		f.demo:Click()
 		falsy(Mock.ns.Demo.IsActive())
 		eq(f.demo:GetLabel(), "Start the demo")
@@ -641,7 +645,8 @@ describe("the Alerts card", function()
 	end)
 
 	it("follows the monitor's thresholds and goes to their card", function()
-		local f = open()
+		local f, view = open()
+		Mock.RunScript(view, "OnSizeChanged", 440, 400)   -- one column: the cards one under the other
 		Config():SetThresholds(70, 90)
 		contains(f.thresholds:GetText(), "Warning 70 %, Danger 90 %")
 		Mock.RunScript(f.page.scroll, "OnMouseWheel", -100)
@@ -695,8 +700,8 @@ describe("the note of the game's own threat warning (ALR-03)", function()
 		truthy(f.native:IsShown())
 		contains(f.native:GetText(), "two warnings")
 		Mock.threat.SetWarning(false)
-		W():SelectTab("monitor")
-		W():SelectTab("settings")
+		SW().Close()
+		SW().Open()
 		falsy(f.native:IsShown())
 	end)
 
@@ -1398,7 +1403,6 @@ describe("the Combat view card (SPEC-03 §7.7)", function()
 		local f = open()
 		falsy(f.viewWait:IsShown())
 		Mock.combat.Enter()
-		W():SelectTab("settings")
 		truthy(f.viewWait:IsShown())
 		eq(f.viewWait:GetText(), "Applies at the next fight: during this one a part can only come back.")
 		Mock.combat.Leave()
@@ -1410,15 +1414,10 @@ describe("the Combat view card (SPEC-03 §7.7)", function()
 		join(false)
 		local f = open()
 		Mock.combat.Enter()
-		W():SelectTab("monitor")
 		eq(Z().State("tabs"), "hidden")
-		W():SelectTab("settings")
 		f.viewMinimal.control:Click()
-		W():SelectTab("monitor")
 		eq(Z().State("tabs"), "shown", "off: back at once")
-		W():SelectTab("settings")
 		f.viewMinimal.control:Click()
-		W():SelectTab("monitor")
 		eq(Z().State("tabs"), "shown", "on again: it waits for the next fight")
 		Mock.combat.Leave()
 		Mock.combat.Enter()
@@ -1436,7 +1435,6 @@ describe("the Combat view card (SPEC-03 §7.7)", function()
 		eq(Z().State("focus"), "shown")
 		eq(Z().State("strip"), "shown")
 		Mock.combat.Enter()
-		W():SelectTab("settings")
 		f.viewFocus.buttons.auto:Click()
 		f.viewStrip.buttons.auto:Click()
 		eq(Z().State("focus"), "shown", "waits")

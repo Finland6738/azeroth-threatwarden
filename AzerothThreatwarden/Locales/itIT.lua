@@ -23,6 +23,8 @@ ns.Locale.Register("itIT", {
 	TAB_MONITOR = "Monitor",
 	TAB_REPORTS = "Report",
 	TAB_SETTINGS = "Impostazioni",
+	WINDOW_SETTINGS_OPEN = "Apri le impostazioni",
+	WINDOW_SETTINGS_CLOSE = "Chiudi le impostazioni",
 	MONITOR_COMING = "Il monitor della threat arriva nella v0.2.0",
 
 	-- Lo stato del monitor, nella barra del titolo e nei tooltip

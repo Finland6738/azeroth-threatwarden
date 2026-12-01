@@ -16,7 +16,7 @@ Forever. It runs only in your client: nothing leaves your computer ([[Privacy an
 ## In the game
 
 The same credits are on the **Info** page of Settings: open it with `/atw about`, or with the **Info** pill at the top of
-the Settings tab (also in the game's own settings window). It shows the logo and the version, the credits with the
+the Settings window (also in the game's own settings window). It shows the logo and the version, the credits with the
 NEBULA logo (the dark one on the Nebula and Warden themes, the light one on Aurora), the links, the licence and the
 notices.
 

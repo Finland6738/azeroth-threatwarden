@@ -24,6 +24,8 @@ ns.Locale.Register("enUS", {
 	TAB_MONITOR = "Monitor",
 	TAB_REPORTS = "Reports",
 	TAB_SETTINGS = "Settings",
+	WINDOW_SETTINGS_OPEN = "Open settings",
+	WINDOW_SETTINGS_CLOSE = "Close settings",
 	MONITOR_COMING = "Threat monitoring arrives in v0.2.0",
 
 	-- The state of the threat monitor, in the title bar and in the tooltips

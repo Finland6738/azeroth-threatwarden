@@ -20,7 +20,8 @@
 --                                               sessions = { ... }, corrupt = { ... } }
 --   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
 --                                               lastTab, lastPage, replay = { pos, size, speed },
---                                               mobs = { window, shown, autoHeight, pos, size } },
+--                                               mobs = { window, shown, autoHeight, pos, size },
+--                                               settings = { pos, size } },
 --                                               profile = { active, auto, role } }
 --
 -- Load() runs at ADDON_LOADED (Core/Init.lua, before Locale.Apply): the defaults are added without overwriting, old data
@@ -58,7 +59,9 @@ Config.SCOPES = { "account", "char" }
 Config.LANGUAGES = ns.Locale.Choices()
 Config.THEMES = { "nebula", "aurora", "warden" }
 Config.FONT_SOURCES = { "addon", "game" }
-Config.TABS = { "monitor", "settings", "reports" }   -- "reports" from M4 (shown only with its switch, UI/Window.lua)
+-- "reports" from M4 (shown only with its switch, UI/Window.lua). "settings" was a tab until M11.1c: a saved one stays
+-- valid and counts as "monitor" (Config:LastTab), Settings now has a window of its own.
+Config.TABS = { "monitor", "settings", "reports" }
 Config.PAGES = { "settings", "about" }
 -- The monitor (schema 2, SPEC-02 §3.5): when the window shows itself (SPEC-03 §5.1) and the list orders (§3).
 -- "combat" (*In combat only*, schema 9, SPEC-03 §7.2) is used only with the `zeroclutter` switch on; off, it counts as
@@ -214,14 +217,20 @@ Config.MOBWINDOW_DEFAULTS = { window = false, shown = false, autoHeight = true }
 
 Config.POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" }
 
--- The window: scale 50-200 % in steps of 5 %; the sizes of the two layouts (SPEC-03 §4) and of the replay window
--- (SPEC-05 §5.5), and of the mob window (SPEC-07 §2.10).
+-- The Settings window's size on a screen never resized (M11.1c, SPEC-03 §4.10): this share of UIParent's width and
+-- height, within SIZES.settings. The one place of the proposed answer of SPEC-09 Q51.
+Config.SETTINGS_SHARE = { w = 0.55, h = 0.70 }
+
+-- The window: scale 50-200 % in steps of 5 %; the sizes of the two layouts (SPEC-03 §4), of the replay window
+-- (SPEC-05 §5.5), of the mob window (SPEC-07 §2.10) and of the Settings window (SPEC-03 §4.10: the smallest is the
+-- wide layout's, the widest holds two columns of cards of 520).
 Config.SCALE = { min = 0.5, max = 2.0, step = 0.05 }
 Config.SIZES = {
 	compact = { minW = 220, minH = 140, maxW = 600, maxH = 800 },
 	wide = { minW = 480, minH = 420, maxW = 900, maxH = 900 },
 	replay = { minW = 640, minH = 420, maxW = 1400, maxH = 1000 },
 	mobs = { minW = 220, minH = 100, maxW = 600, maxH = 800 },
+	settings = { minW = 480, minH = 420, maxW = 1092, maxH = 1000 },
 }
 
 -- `account.corrupt`: at most MAX_CORRUPT entries, the oldest goes first; the copy of a damaged table keeps
@@ -270,6 +279,7 @@ Config.defaults = {
 			-- the replay window (schema 2, SPEC-02 §3.9): pos and size nil until moved or resized
 			replay = { speed = 1 },
 			mobs = {},                -- filled from MOBWINDOW_DEFAULTS below (M11.1b); pos and size nil until moved
+			settings = {},            -- the Settings window (M11.1c): pos and size nil until moved or resized
 		},
 		-- the profile of this character (schema 3, M8.2): active nil until the first choice, role nil until a role chose
 		profile = { auto = true },
@@ -488,6 +498,9 @@ Config.rules = {
 	["char.ui.mobs.autoHeight"] = { type = "boolean" },
 	["char.ui.mobs.pos"] = { type = "table", optional = true, validate = Config.IsPos },
 	["char.ui.mobs.size"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("mobs") },
+	["char.ui.settings"] = { type = "table", container = true },
+	["char.ui.settings.pos"] = { type = "table", optional = true, validate = Config.IsPos },
+	["char.ui.settings.size"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("settings") },
 	["char.profile"] = { type = "table", container = true },
 	["char.profile.active"] = { type = "string", optional = true, enum = Config.PROFILE_IDS },
 	["char.profile.auto"] = { type = "boolean" },
@@ -929,6 +942,14 @@ function Config:Get(path)
 	return node
 end
 
+-- The tab of the window left last: "monitor" or "reports". A saved "settings" (a tab until M11.1c) counts as
+-- "monitor"; the saved value is not rewritten.
+function Config:LastTab()
+	local tab = self:Get("char.ui.lastTab")
+	if tab == nil or tab == "settings" then return "monitor" end
+	return tab
+end
+
 -- Validated write. Returns true, or false and the reason: "unknown path", "not a value" (a whole container),
 -- "read-only", or the rule broken. A size is brought within its limits and the scale rounded, as at load.
 -- CONFIG_CHANGED(path) is emitted only when the stored value changes.
@@ -1044,7 +1065,7 @@ end
 
 -- /atw reset (M1.7): the window's position, sizes and scale back to the defaults, *Auto height* on again (M8.4b; the
 -- rows it may take stay, as the lock does); the same for the mob window (M11.1b: whether it exists and whether it is
--- open stay).
+-- open stay) and the Settings window (M11.1c).
 function Config:ResetWindow()
 	if not Config.db.char then return false, "not loaded" end
 	if Config.readOnly.char then return false, "read-only" end
@@ -1053,6 +1074,8 @@ function Config:ResetWindow()
 	resetUnder("char", "char.ui.mobs.pos")       -- before the scale: no place left to convert
 	resetUnder("char", "char.ui.mobs.size")
 	resetUnder("char", "char.ui.mobs.autoHeight")
+	resetUnder("char", "char.ui.settings.pos")    -- the proportional size, in the centre (M11.1c)
+	resetUnder("char", "char.ui.settings.size")
 	resetUnder("char", "char.ui.scale")
 	resetUnder("char", "char.ui.autoHeight")
 	return true

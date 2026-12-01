@@ -8,9 +8,10 @@ Ciò che l'addon mostra oggi.
 
 Si apre con `/atw`, con il pulsante della minimappa o dall'Addon Compartment. La **barra del titolo** ha il logo, lo
 stato del [[monitor della threat|Threat-Monitor-it]] (*In attesa*, *In diretta*, *Solo stato*, *Non disponibile* o
-*Demo*), il lucchetto e la chiusura. Sotto ci sono le schede: **Monitor**, **Report** e **Impostazioni**. La finestra si
-sposta dalla barra del titolo e si ridimensiona dall'angolo tratteggiato; la pagina [[Comandi|Commands-it]] elenca i
-comandi.
+*Demo*), l'**ingranaggio** (le [impostazioni](#impostazioni-e-info), nuovo per la prossima versione), il lucchetto e la
+chiusura. Sotto ci sono le schede: **Monitor** e **Report**. La finestra si sposta dalla barra del titolo e si
+ridimensiona dall'angolo tratteggiato; la pagina [[Comandi|Commands-it]] elenca i comandi. In una finestra stretta cede
+prima il nome, poi il logo, così lo stato tiene la sua parola.
 
 La scheda **Monitor** è piccola, per stare sopra il gioco. Di predefinito è **alta quanto le sue righe**, fino a 10, e
 cresce verso il basso dal punto in cui la metti ([[Altezza automatica|Threat-Monitor-it#laltezza-della-finestra]]); in
@@ -58,7 +59,7 @@ La voce dell'Addon Compartment (se il tuo client lo ha) apre lo stesso menu del 
 | Monitor | la finestra sulla scheda Monitor |
 | Ultimo report | la scheda **Report** sull'ultimo scontro finito |
 | Ultimo replay | il [[Replay della threat|Threat-Replay-it]] dello stesso scontro |
-| Impostazioni | la pagina Impostazioni |
+| Impostazioni | la [[finestra delle impostazioni|Settings-it#la-finestra-delle-impostazioni]] |
 
 Una voce (o il pulsante *Ultimo scontro*) senza nulla da aprire è attenuata; passa il mouse per leggere il motivo:
 ancora nessuno scontro finito, o lo scontro ancora in registrazione. Che cosa si registra è in
@@ -68,15 +69,18 @@ ancora nessuno scontro finito, o lo scontro ancora in registrazione. Che cosa si
 
 ## Impostazioni e Info
 
-La scheda **Impostazioni** è più grande e ha due pagine, scelte con le pillole in cima: [[Impostazioni|Settings-it]] e
-[[Info|About-it]]. Si scorre con la rotella del mouse.
+L'**ingranaggio** apre una seconda finestra, proporzionata al tuo schermo, accanto a quella del Monitor
+([[come si comporta|Settings-it#la-finestra-delle-impostazioni]]). Ha due pagine, scelte con le pillole in cima:
+[[Impostazioni|Settings-it]] e [[Info|About-it]]. Si scorre con la rotella del mouse.
 
-![La pagina Impostazioni, tema Nebula: la parte alta e la pagina scorsa in basso](../specs/mockups/previews/settings-nebula.webp)
+![L'ingranaggio nella barra del titolo e la finestra delle impostazioni che apre](../specs/mockups/previews/window-settings-gear-nebula.webp)
+
+![La finestra delle impostazioni in due colonne, tema Nebula](../specs/mockups/previews/settings-nebula.webp)
 
 ![La pagina Info, tema Warden: il logo, i crediti, i link](../specs/mockups/previews/about-warden.webp)
 
 L'interfaccia è in inglese o in italiano:
 
-![La pagina Impostazioni in italiano, tema Aurora](../specs/mockups/previews/settings-aurora-it.webp)
+![La finestra delle impostazioni in italiano, tema Aurora](../specs/mockups/previews/settings-aurora-it.webp)
 
 *Anteprime di progetto, non screenshot: disegnate dal layout e dai testi dell'addon, perché l'addon non è ancora stato provato in gioco ([tutte le anteprime](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*

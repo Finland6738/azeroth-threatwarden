@@ -2,15 +2,35 @@
 
 *Italiano: [[Impostazioni|Settings-it]]*
 
-Open it with `/atw settings`, with **Settings** in the right-click menu of the minimap button, or from the **Settings** tab of the window. The
-same page is in the game's own settings window, under *Options → AddOns → Azeroth Threatwarden*, if your client allows
-it. A change made in one place shows in the other, and every change is saved as you make it. It applies **at once**,
-except the font (complete after you restart the game) and the language (after a reload of the interface). The page
-scrolls with the mouse wheel.
+Open them with the **gear** in the title bar of the addon's window, with `/atw settings`, or with **Settings** in the
+right-click menu of the minimap button. The same page is in the game's own settings window, under *Options → AddOns →
+Azeroth Threatwarden*, if your client allows it. A change made in one place shows in the other, and every change is
+saved as you make it. It applies **at once**, except the font (complete after you restart the game) and the language
+(after a reload of the interface). The page scrolls with the mouse wheel.
 
-![The Settings page, theme Nebula: the top and the page scrolled down](../specs/mockups/previews/settings-nebula.webp)
+## The Settings window
 
-![The Settings page in Italian, theme Warden](../specs/mockups/previews/settings-warden-it.webp)
+> New, for the next release; not verified in game. Until `v0.10.0` Settings was a tab of the addon's window.
+
+The settings have a **window of their own**: the Monitor window stays where it is, so you see each change on it.
+
+![The gear in the title bar and the Settings window it opens](../specs/mockups/previews/window-settings-gear-nebula.webp)
+
+| | |
+|---|---|
+| Size | about **55 %** of the screen's width and **70 %** of its height, never smaller than 480 × 420 or larger than 1092 × 1000, and never higher than the screen |
+| Columns | the cards in **two columns** when the window is wide enough (read down the first, then the second), in one when it is narrow; where a control does not fit beside its name it goes under it |
+| Place | in the centre the first time; drag it by its title bar |
+| Resizing | from the dashed corner. A place or a size you give it is **kept for each character** and wins over the proportional one; `/atw reset` (or *Reset window*) puts the proportional one back |
+| Lock and scale | the same as the Monitor window's |
+| Closing | the gear again, the cross or `Esc` (as everywhere in the game, `Esc` closes the addon's other windows with it). It does not open by itself after a reload |
+| Combat | it opens, moves and closes in combat too |
+
+While it is open, the Monitor window does not close by itself.
+
+![The Settings window in two columns, theme Nebula](../specs/mockups/previews/settings-nebula.webp)
+
+![The Settings window in Italian, theme Warden](../specs/mockups/previews/settings-warden-it.webp)
 
 ![The Monitor card in Italian, theme Warden](../specs/mockups/previews/settings-monitor-warden-it.webp)
 
@@ -144,7 +164,7 @@ Saved for each character, except the minimap button (whole account).
 | Auto height | the Monitor window is [as high as its rows](Threat-Monitor#the-height-of-the-window); resizing it by the corner turns this off | on |
 | Rows at most | with *Auto height*, the most rows it makes room for, from 3 to 25; saved when you release the slider | 10 |
 | Show minimap button | shows or hides the button on the minimap | on |
-| Reset window | position, size and scale back to the defaults, *Auto height* on again, the window in the centre (like `/atw reset`); the [mob window](Dungeon-Focus#a-window-of-its-own) goes back beside it | — |
+| Reset window | position, size and scale back to the defaults, *Auto height* on again, the window in the centre (like `/atw reset`); the [mob window](Dungeon-Focus#a-window-of-its-own) goes back beside it and the [Settings window](#the-settings-window) to its proportional size in the centre | — |
 
 ## Combat view
 

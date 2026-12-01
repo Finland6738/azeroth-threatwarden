@@ -1,5 +1,6 @@
--- Settings: the Settings tab of the window and the panel of the game's own Settings window (SPEC-03 §4.4 and §5,
--- docs/specs/ui-style.md §2 and §3). Lua 5.1; no game API is named here (ARC-02): CreateFrame and Core/Compat.lua.
+-- Settings: the pages of the Settings window (UI/SettingsWindow.lua, M11.1c) and of the panel of the game's own
+-- Settings window (SPEC-03 §4.4, §4.10 and §5, docs/specs/ui-style.md §2, §3 and §3.10). Lua 5.1; no game API is named
+-- here (ARC-02): CreateFrame and Core/Compat.lua.
 -- Adapted from Azeroth Accord (UI/Settings.lua and the panel of UI/SettingsModel.lua), same owner, GPL-3.0 (ADR 0012).
 -- Changes: the cards are Threatwarden's own (Appearance, Language, Profile while the `profiles` switch is on (SPEC-07
 -- §4.6), Window, Combat view while zero-clutter is on (SPEC-03 §7.7: it takes over *When the window shows* from the
@@ -8,14 +9,16 @@
 -- `recording` switch is on (SPEC-05 §3.6), Heatmap while the `heatmap` switch is on (SPEC-07 §3.5), Reset;
 -- Appearance has Colours and Marks while the `accessibility` switch is on (SPEC-07 §5.4)); no model file, because every
 -- value
--- is a path of Core/Config.lua; the cards follow the width they get; the scale is saved when the slider is released.
+-- is a path of Core/Config.lua; the cards follow the width they get, in two columns where both are at least COLUMN_MIN
+-- wide, and a row puts its control under its label where they do not fit side by side; the scale is saved when the
+-- slider is released.
 --
 -- Every control writes through Config:Set and the change applies at once through CONFIG_CHANGED (Theme, Motion,
 -- Window, Launcher listen to it). Two exceptions, said on the card: the font is complete after the game restarts, and
 -- the language after /reload.
 --
---   Settings.Build(parent, opts) -> view   a page selector (Settings, Info) and the pages; one builder for the window's
---                                          Settings tab and for the game's panel. opts.onPage(id): the player chose a page.
+--   Settings.Build(parent, opts) -> view   a page selector (Settings, Info) and the pages; one builder for the Settings
+--                                          window and for the game's panel. opts.onPage(id): the player chose a page.
 --                                          view.pager, view:ShowPage(id), view:Layout(), view:Refresh(); the controls of
 --                                          the Settings page are fields of view.settings, the parts of Info of view.info.
 --   Settings.AddPage(id, def)              another page: def = { labelKey, order, build(holder, view) -> page }, where
@@ -39,7 +42,8 @@ ns.Settings, ns.modules.Settings = View, View
 local L, Widgets, Theme, Compat, Assets = ns.L, ns.Widgets, ns.Theme, ns.Compat, ns.Assets
 local ipairs, type, max, min, floor = ipairs, type, math.max, math.min, math.floor
 
-View.PAGE_WIDTH = 520        -- the widest a column of cards gets
+View.PAGE_WIDTH = 520        -- the widest a column of cards gets in two columns, and the width of a view with none
+View.COLUMN_MIN = 340        -- the narrowest column of two (M11.1c): every card fits it in every language
 View.CARD_PAD = 20           -- inside a card
 View.CARD_GAP = 12           -- between cards
 View.PAGER_HEIGHT = 44       -- the page selector
@@ -109,8 +113,34 @@ function View.CardText(card, font, token, str, gap)
 	return card:Add(fs, gap, { stretch = true })
 end
 
--- A scrolling column of cards inside `holder`: returns the page, { frame, scroll, cards = {} } with :Layout(width).
-function View.Column(holder)
+-- 1 or 2: the columns a page takes at `width`.
+function View.Columns(width)
+	return width >= 2 * View.COLUMN_MIN + View.CARD_GAP and 2 or 1
+end
+
+-- The widest the cards of a page get: two columns of PAGE_WIDTH.
+function View.MaxWidth() return 2 * View.PAGE_WIDTH + View.CARD_GAP end
+
+-- Where the second column starts: the index of its first card, so that the two are as even as the order allows (the
+-- cards are read down the first column, then down the second).
+local function splitAt(cards)
+	local total = 0
+	for _, card in ipairs(cards) do total = total + card:GetHeight() + View.CARD_GAP end
+	local first, best, left = 2, nil, 0
+	for i = 1, #cards - 1 do
+		left = left + cards[i]:GetHeight() + View.CARD_GAP
+		local taller = max(left, total - left)
+		if not best or taller < best then first, best = i + 1, taller end
+	end
+	return first
+end
+
+-- A scrolling page of cards inside `holder`: returns the page, { frame, scroll, cards = {} } with :Layout(width). The
+-- cards stack in one column; with opts.columns (the pages of Settings) in two where there is room (View.Columns), where a
+-- card with `.span` takes the whole width, above them. The cards keep their column until the width or the cards on
+-- screen change.
+function View.Column(holder, opts)
+	local two = opts ~= nil and opts.columns == true
 	local scroll = CreateFrame("ScrollFrame", nil, holder)
 	scroll:SetAllPoints(holder)
 	local frame = CreateFrame("Frame", nil, scroll)
@@ -122,45 +152,97 @@ function View.Column(holder)
 	scroll:SetScript("OnMouseWheel", function(self, delta)
 		self:SetVerticalScroll(min(range(), max(0, (self:GetVerticalScroll() or 0) - delta * View.WHEEL_STEP)))
 	end)
+	local function put(card, x, y)
+		card:ClearAllPoints()
+		card:SetPoint("TOPLEFT", page.frame, "TOPLEFT", x, -y)
+		card.x, card.y = x, y
+		return y + card:GetHeight() + View.CARD_GAP
+	end
 	function page:Layout(width)
-		local y = 0
-		for _, card in ipairs(self.cards) do
+		local columns = two and View.Columns(width) or 1
+		local column = columns == 2 and floor((width - View.CARD_GAP) / 2) or width
+		local y, rest, key = 0, {}, columns .. ":" .. column
+		for i, card in ipairs(self.cards) do
 			if card:IsShown() then
-				card:Layout(width)
-				card:ClearAllPoints()
-				card:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 0, -y)
-				y = y + card:GetHeight() + View.CARD_GAP
+				if card.span then
+					card:Layout(width)
+					y = put(card, 0, y)
+					key = key .. ":+" .. i
+				else
+					card:Layout(column)
+					rest[#rest + 1] = card
+					key = key .. ":" .. i
+				end
 			end
 		end
-		self.height = max(1, y - View.CARD_GAP + 8)
+		self.columns = columns
+		local bottom
+		if columns == 2 and #rest > 1 then
+			if self.splitKey ~= key then self.splitKey, self.split = key, splitAt(rest) end
+			local left, right = y, y
+			for i, card in ipairs(rest) do
+				if i < self.split then left = put(card, 0, left)
+				else right = put(card, column + View.CARD_GAP, right) end
+			end
+			bottom = max(left, right)
+		else
+			for _, card in ipairs(rest) do y = put(card, 0, y) end
+			bottom = y
+		end
+		self.height = max(1, bottom - View.CARD_GAP + 8)
 		self.frame:SetSize(width, self.height)
 		if (self.scroll:GetVerticalScroll() or 0) > range() then self.scroll:SetVerticalScroll(range()) end
 	end
 	-- Scrolls so that `card` starts at the top (or as near as the end of the page allows).
 	function page:ScrollTo(card)
-		local y = 0
-		for _, other in ipairs(self.cards) do
-			if other == card then break end
-			if other:IsShown() then y = y + other:GetHeight() + View.CARD_GAP end
-		end
-		self.scroll:SetVerticalScroll(min(range(), y))
+		self.scroll:SetVerticalScroll(min(range(), card.y or 0))
 	end
 	return page
 end
 
--- A line with a label at the left and `control` at the right.
+-- A line with a label at the left and `control` at the right. Where they do not fit side by side the control goes
+-- under the label (row.stacked); a switch stays at the right and the label wraps beside it.
+local SMALL_CONTROL = 60
 local function controlRow(card, label, control, height)
+	height = height or 32
 	local row = CreateFrame("Frame", nil, card)
-	row:SetHeight(height or 32)
+	row:SetHeight(height)
 	control:SetParent(row)
 	control:ClearAllPoints()
 	control:SetPoint("RIGHT", row, "RIGHT", 0, 0)
 	row.label = Widgets.Text(row, "BodyMedium", "text-1", "LEFT")
+	row.label:SetWordWrap(true)
 	row.label:SetPoint("LEFT", row, "LEFT", 0, 0)
 	row.label:SetPoint("RIGHT", control, "LEFT", -12, 0)
 	row.label:SetText(label)
 	row.control = control
+	function row:Reflow(inner)
+		if control.Reflow then control:Reflow(inner) end   -- its width in this card, before the two are compared
+		local text, small = self.label, control:GetWidth() <= SMALL_CONTROL
+		text:ClearAllPoints()
+		text:SetWidth(0)   -- the width the words ask for
+		local stacked = not small and text:GetStringWidth() + 12 + control:GetWidth() > inner
+		control:ClearAllPoints()
+		if stacked then
+			text:SetWidth(inner)
+			text:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
+			local above = text:GetStringHeight() + 4
+			control:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -above)
+			self:SetHeight(above + control:GetHeight())
+		else
+			control:SetPoint("RIGHT", self, "RIGHT", 0, 0)
+			text:SetWidth(inner - 12 - control:GetWidth())
+			text:SetPoint("LEFT", self, "LEFT", 0, 0)
+			self:SetHeight(max(height, text:GetStringHeight() + 8))
+		end
+		self.stacked = stacked
+	end
 	return row
+end
+
+-- A pill selector of a card: its segments go on more rows where the card is narrow.
+local function pills(card, items, onSelect)
+	return Widgets.Segmented(card, items, onSelect, { wrap = true })
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -208,7 +290,7 @@ local function switch(view, card, path, label, invert)
 end
 
 local function segment(view, card, path, label, items)
-	local seg = Widgets.Segmented(card, items, function(id) write(view, card, path, id) end)
+	local seg = pills(card, items, function(id) write(view, card, path, id) end)
 	return card:Add(controlRow(card, label, seg), 8, { stretch = true })
 end
 
@@ -218,7 +300,7 @@ local function buildAccessibility(view, f, card)
 		View.CardText(card, "BodyMedium", "text-1", L[label], 12)
 		local items = {}
 		for i, id in ipairs(ids) do items[i] = { id = id, text = L[prefix .. id:upper()] } end
-		f[field] = Widgets.Segmented(card, items, function(id) write(view, card, path, id) end)
+		f[field] = pills(card, items, function(id) write(view, card, path, id) end)
 		card:Add(f[field], 8)
 	end
 	choice("account.settings.palette", "palette", "SET_COLOURS", ns.Config.PALETTES, "PALETTE_")
@@ -233,6 +315,18 @@ local function buildAccessibility(view, f, card)
 		preview.badges[i] = badge
 	end
 	preview:SetWidth(x)
+	-- the badges go on a second row where the card is narrow
+	function preview:Reflow(inner)
+		local at, line, widest, height = 0, 0, 0, Widgets.BADGE_HEIGHT_LARGE
+		for _, badge in ipairs(self.badges) do
+			if at > 0 and at + badge:GetWidth() > inner then at, line = 0, line + 1 end
+			badge:ClearAllPoints()
+			badge:SetPoint("TOPLEFT", self, "TOPLEFT", at, -line * (height + 6))
+			at = at + badge:GetWidth() + 6
+			widest = max(widest, at - 6)
+		end
+		self:SetSize(widest, height + line * (height + 6))
+	end
 	f.palettePreview = card:Add(preview, 8)
 	View.CardText(card, "Small", "text-3", L["SET_COLOURS_NOTE"], 4)
 	choice("account.settings.marks", "marks", "SET_MARKS", ns.Config.MARKS, "MARK_MODE_")
@@ -263,8 +357,7 @@ local function buildLanguage(view, f, page)
 	for i, code in ipairs(ns.Config.LANGUAGES) do
 		items[i] = { id = code, text = code == "auto" and L["LANGUAGE_AUTO"] or ns.Locale.Name(code) }
 	end
-	f.language = Widgets.Segmented(card, items, function(id) write(view, card, "account.settings.language", id) end,
-		{ wrap = true })
+	f.language = pills(card, items, function(id) write(view, card, "account.settings.language", id) end)
 	card:Add(f.language, 12)
 	f.languageNote = View.CardText(card, "Small", "text-3", L["SET_LANGUAGE_NOTE"], 8)
 	f.reload = Widgets.Button(card, { text = L["SET_RELOAD"], style = "primary", onClick = function() Compat.Reload() end })
@@ -328,7 +421,7 @@ local function buildProfile(view, f, page)
 
 	local items = {}
 	for i, id in ipairs(P.IDS) do items[i] = { id = id, text = Assets.IconText(PROFILE_ICON[id], 14) .. " " .. profileName(id) } end
-	f.profile = Widgets.Segmented(card, items, function(id)
+	f.profile = pills(card, items, function(id)
 		if view.refreshing then return end
 		after(P.Switch(id, "manual"))
 	end)
@@ -524,7 +617,7 @@ local function buildCombatView(view, f, page)
 	local function part(key, label, why)
 		local items = {}
 		for i, id in ipairs(ns.Config.VIEW_PARTS) do items[i] = { id = id, text = L["VIEW_PART_" .. id:upper()] } end
-		local seg = Widgets.Segmented(card, items, function(id) write(view, card, VIEW .. key, id) end)
+		local seg = pills(card, items, function(id) write(view, card, VIEW .. key, id) end)
 		local row = card:Add(controlRow(card, label, seg), 12, { stretch = true })
 		local function tip() if seg.missing then return L[why] end end
 		row:EnableMouse(true)
@@ -621,7 +714,7 @@ local function buildMonitor(view, f, page)
 		for _, id in ipairs(ns.Config.SHOW_MODES) do
 			if id ~= "combat" then modes[#modes + 1] = { id = id, text = L["SHOW_" .. id:upper()] } end
 		end
-		f.show = Widgets.Segmented(card, modes, function(id) write(view, card, MONITOR .. "show", id) end)
+		f.show = pills(card, modes, function(id) write(view, card, MONITOR .. "show", id) end)
 		card:Add(f.show, 8)
 		View.CardText(card, "Small", "text-3", L["SET_SHOW_NOTE"]:format(ns.Window.AUTO_CLOSE), 8)
 	end
@@ -762,7 +855,7 @@ local function buildAlerts(view, f, page)
 	View.CardText(card, "BodyMedium", "text-1", L["SET_ALERTS_OTHERS"], 12)
 	local choices = {}
 	for i, id in ipairs(ns.Config.ALERT_OTHERS) do choices[i] = { id = id, text = L["SET_OTHERS_" .. id:upper()] } end
-	f.others = Widgets.Segmented(card, choices, function(id) write(view, card, ALERTS .. "others", id) end)
+	f.others = pills(card, choices, function(id) write(view, card, ALERTS .. "others", id) end)
 	card:Add(f.others, 8)
 	f.alertsPet = switch(view, card, ALERTS .. "pet", L["SET_ALERTS_PET"])
 	if focusOn() then
@@ -825,7 +918,7 @@ local function buildRecording(view, f, page)
 	View.CardText(card, "BodyMedium", "text-1", L["SET_RECORDING_WHEN"], 12)
 	local choices = {}
 	for i, id in ipairs(ns.Config.RECORD_WHEN) do choices[i] = { id = id, text = L["SET_WHEN_" .. id:upper()] } end
-	f.when = Widgets.Segmented(card, choices, function(id) write(view, card, RECORDING .. "when", id) end)
+	f.when = pills(card, choices, function(id) write(view, card, RECORDING .. "when", id) end)
 	card:Add(f.when, 8)
 
 	-- `field`: the name of the control in `f` (the Monitor card has a `rate` of its own)
@@ -941,6 +1034,7 @@ end
 -- The warning of saved data that is never rewritten (SPEC-02 §3.4).
 local function buildReadOnly(f, page)
 	local card = View.StackCard(page.frame)
+	card.span = true   -- over both columns
 	f.readOnly = View.CardText(card, "BodyMedium", "warn", "", 0)
 	return card
 end
@@ -984,7 +1078,7 @@ local function refreshSettings(view, f)
 end
 
 local function buildSettingsPage(holder, view)
-	local page = View.Column(holder)
+	local page = View.Column(holder, { columns = true })
 	local f = { page = page }
 	view.settings = f
 	f.readOnlyCard = buildReadOnly(f, page)
@@ -1061,13 +1155,16 @@ function View.Build(parent, opts)
 	function view:Width()
 		local w = self.width or self:GetWidth()
 		if not w or w <= 0 then return View.PAGE_WIDTH end
-		return min(View.PAGE_WIDTH, w)
+		return min(View.MaxWidth(), w)
 	end
 
 	-- Places the cards of the page on screen at the width the view has now.
 	function view:Layout()
 		local page = self.pageId and self.built[self.pageId]
-		if page then page:Layout(self:Width()) end
+		if page then
+			page:Layout(self:Width())
+			self.columns = page.columns
+		end
 	end
 
 	function view:Refresh()
@@ -1118,12 +1215,12 @@ function View.Build(parent, opts)
 	return view
 end
 
--- Opens the window on the Settings page scrolled to the Combat view card (/atw view with nothing out). Returns false
--- when there is no such card.
+-- Opens the Settings window on the Settings page scrolled to the Combat view card (/atw view with nothing out). Returns
+-- false when there is no such card.
 function View.ShowCombatView()
-	ns.Window:OpenPage("settings")
-	local frame = ns.Window:Frame()
-	local view = frame.pages.settings and frame.pages.settings.view
+	local window = ns.SettingsWindow
+	if not window or not window.Open("settings") then return false end
+	local view = window.View()
 	if not view or not view.settings or not view.settings.combatCard then return false end
 	view.settings.page:ScrollTo(view.settings.combatCard)
 	return true

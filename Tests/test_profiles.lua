@@ -642,7 +642,7 @@ describe("the Combat view card writes into the active profile (SPEC-03 §7.6, M9
 
 	local function open()
 		AzerothThreatwarden.Window:OpenPage("settings")
-		return AzerothThreatwarden.Window:Frame().pages.settings.view.settings
+		return AzerothThreatwarden.SettingsWindow.View().settings
 	end
 
 	it("Pull bar and Coach strip land in the active profile only, and a switch brings each back", function()

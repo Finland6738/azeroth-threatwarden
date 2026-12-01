@@ -25,7 +25,8 @@ which mob, warns you before you pull aggro, records your fights and explains wha
 > [Threat Analytics](docs/wiki/Threat-Analytics.md) describes a fight with numbers, compares fights against the same
 > enemy and exports them as text or CSV that you copy yourself. Thresholds (Warning 82 %, Danger 91 %), cooldown and sampling
 > rate are provisional ([Threat Monitor](docs/wiki/Threat-Monitor.md)). It also has saved settings (versioned, with
-> migrations), the ecosystem look, a movable window with Settings and an Info page with the credits, the
+> migrations), the ecosystem look, a movable window (a gear in its title bar opens the Settings, in a window of their own
+> sized to the screen, with an Info page with the credits; new, for the next release), the
 > [commands](docs/wiki/Commands.md) `/atw` and `/threatwarden`, a minimap button and the Addon Compartment entry. The
 > Monitor window grows with its rows, and the latest report and replay open without commands, from a menu (right click on the minimap button) and a *Last fight* button
 > ([Interface tour](docs/wiki/Interface-Tour.md)). [Role profiles](docs/wiki/Settings.md#role-profiles) follow your group
@@ -53,7 +54,7 @@ which mob, warns you before you pull aggro, records your fights and explains wha
 Design previews, not screenshots: drawn from the addon's own layout and texts, because it has not been run in the game
 yet ([all previews: English and Italian, three themes](docs/specs/mockups/previews/README.md)).
 
-![The Settings page, theme Nebula](docs/specs/mockups/previews/settings-nebula.webp)
+![The Settings window in two columns, theme Nebula](docs/specs/mockups/previews/settings-nebula.webp)
 
 ![The Info page and the credits, theme Warden](docs/specs/mockups/previews/about-warden.webp)
 

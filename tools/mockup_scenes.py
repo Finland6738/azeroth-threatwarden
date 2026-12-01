@@ -131,7 +131,7 @@ def mon_height(body):
 
 def mon_window(theme, module, body, footer="", warn=False):
     # the compact bar gives up its title before the state loses its word (UI/Window.lua)
-    hidden = len(T(lib.MODULE[module][0])) > 12
+    hidden = lib.title_hidden(T(lib.MODULE[module][0]))
     html = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(footer, warn)}</div>', 60, 110, 2.0, module,
                       hidden)
     return html.replace("transform-origin:0 0", f"transform-origin:0 0;height:{mon_height(body)}px", 1)
@@ -303,7 +303,7 @@ def minimal_window(theme, body):
     height += 18 if 'class="strip"' in body else 0
     height += 20 if 'class="pull"' in body else 0
     height = max(140, height)
-    hidden = len(T(lib.MODULE["live"][0])) > 5      # with the eye button there is less room for the name
+    hidden = lib.title_hidden(T(lib.MODULE["live"][0]), True)   # with the eye button there is less room
     html = lib.window(theme, "monitor", f'<div class="mon" style="top:32px">{body}</div>', 60, 110, 2.0, "live",
                       hidden, eye=icon("eye", 16))
     start = html.index('<div class="tabs">')
@@ -336,13 +336,21 @@ def pager(on):
     return f'<div class="pager">{seg([T("PAGE_SETTINGS"), T("PAGE_ABOUT")], on)}</div>'
 
 
-def page(theme, selected, cards, x, scroll=0, module="off", reports=False):
+# The Settings window at its narrowest columns (one column of cards), here 560 x 520.
+def page(theme, selected, cards, x, scroll=0):
     body = (f'<div class="page">{pager(selected)}<div class="scroll"><div class="column" style="margin-top:-{scroll}px">'
             f'{"".join(cards)}</div></div></div>')
-    return window(theme, "settings", body, x, TOP, module=module, reports=reports)
+    return lib.settings_window(theme, body, x, TOP)
 
 
-def settings_cards(theme):
+# The Settings window in two columns, at its size on a 1365 x 768 screen (55 % x 70 %: 751 x 538).
+def columns_window(theme, left, right, x, y, scale):
+    body = (f'<div class="page">{pager(0)}<div class="scroll"><div class="cols"><div class="column">{"".join(left)}</div>'
+            f'<div class="column">{"".join(right)}</div></div></div></div>')
+    return lib.settings_window(theme, body, x, y, 751, 538, scale)
+
+
+def settings_cards(theme, narrow=False):
     appearance = card(T("SET_APPEARANCE"),
                       row(T("SET_THEME"), seg([T("THEME_NEBULA"), T("THEME_AURORA"), T("THEME_WARDEN")],
                                               THEMES.index(theme)))
@@ -355,9 +363,9 @@ def settings_cards(theme):
                     + note(T("SET_LANGUAGE_NOTE"), "margin-top:8px") + button(T("SET_RELOAD"), "primary off"))
     window_card = card(T("SET_WINDOW"),
                        row(T("SET_LOCK"), switch(False))
-                       + row(T("SET_SCALE"), lib.slider((100 - 50) / 150, T("SET_PERCENT", 100)))
+                       + row(T("SET_SCALE"), lib.slider((100 - 50) / 150, T("SET_PERCENT", 100)), narrow)
                        + row(T("SET_AUTO_HEIGHT"), switch(True)) + note(T("SET_AUTO_HEIGHT_NOTE"))
-                       + row(T("SET_MAX_ROWS"), lib.slider((10 - 3) / 22, "10")) + note(T("SET_MAX_ROWS_NOTE"))
+                       + row(T("SET_MAX_ROWS"), lib.slider((10 - 3) / 22, "10"), narrow) + note(T("SET_MAX_ROWS_NOTE"))
                        + row(T("SET_MINIMAP"), switch(True)) + button(T("SET_RESET_WINDOW")))
     reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT"))}</div>'
                  + button(T("SET_RESET_BUTTON"), "wide"))
@@ -413,7 +421,7 @@ def settings_monitor(theme):
     reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT_MONITOR"))}</div>'
                  + button(T("SET_RESET_BUTTON"), "wide"))
     cards = [monitor_card(), reset]
-    return page(theme, 0, cards, LEFT, module="idle") + page(theme, 0, cards, RIGHT, 330, "idle")
+    return page(theme, 0, cards, LEFT) + page(theme, 0, cards, RIGHT, 330)
 
 
 # The Alerts card of Settings (M3.5, with the `alerts` and `coach` switches on), with the note of the game's own threat
@@ -438,7 +446,7 @@ def settings_alerts(theme):
     reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT_ALERTS"))}</div>'
                  + button(T("SET_RESET_BUTTON"), "wide"))
     cards = [alerts_card(), reset]
-    return page(theme, 0, cards, LEFT, module="idle") + page(theme, 0, cards, RIGHT, 330, "idle")
+    return page(theme, 0, cards, LEFT) + page(theme, 0, cards, RIGHT, 330)
 
 
 # The Combat view card of Settings (M9.4, with the `zeroclutter` switch on), for a player alone: the top of the card and
@@ -461,7 +469,7 @@ def settings_combat_view(theme):
     reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT_PROFILES"))}</div>'
                  + button(T("SET_RESET_BUTTON"), "wide"))
     cards = [combat_view_card(), reset]
-    return page(theme, 0, cards, LEFT, module="idle") + page(theme, 0, cards, RIGHT, 170, "idle")
+    return page(theme, 0, cards, LEFT) + page(theme, 0, cards, RIGHT, 170)
 
 
 # ---- the Reports tab (UI/Reports.lua). Invented data: the places, the players and the fights do not exist. -----------
@@ -512,15 +520,15 @@ def report_page(theme, cards, x, scroll, module):
     body = (f'<div class="page">{usage_line()}<div style="margin-top:6px">{report_list(3, 0)}</div>'
             f'<div style="position:absolute;left:0;right:0;top:172px;bottom:0;overflow:hidden">'
             f'<div class="column" style="margin-top:-{scroll}px">{"".join(cards)}</div></div></div>')
-    return window(theme, "reports", body, x, TOP, module=module, reports=True)
+    return window(theme, "reports", body, x, TOP, module=module)
 
 
 def reports_list(theme):
     full = f'<div class="page">{usage_line()}<div style="margin-top:6px">{report_list()}</div></div>'
     empty = (f'<div class="page"><div class="empty2"><h2>{esc(T("REPORTS_EMPTY"))}</h2>'
              f'<p>{esc(T("REPORTS_EMPTY_GROUP"))}</p></div></div>')
-    return (window(theme, "reports", full, LEFT, TOP, module="idle", reports=True)
-            + window(theme, "reports", empty, RIGHT, TOP, module="idle", reports=True))
+    return (window(theme, "reports", full, LEFT, TOP, module="idle")
+            + window(theme, "reports", empty, RIGHT, TOP, module="idle"))
 
 
 def report_scene(theme, kind):
@@ -646,7 +654,7 @@ def aggro_page(theme, cards, x, bottom=False):
     body = (f'<div class="page">{usage_line()}<div style="margin-top:6px">{report_list(2, 0)}</div>'
             f'<div style="position:absolute;left:0;right:0;top:126px;bottom:0;overflow:hidden">'
             f'<div class="column" style="position:absolute;left:0;right:0;{where}">{"".join(cards)}</div></div></div>')
-    return window(theme, "reports", body, x, TOP, module="idle", reports=True)
+    return window(theme, "reports", body, x, TOP, module="idle")
 
 
 def report_aggro_lost(theme):
@@ -996,8 +1004,7 @@ def settings_recording(theme):
     reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT_RECORDING"))}</div>'
                  + button(T("SET_RESET_BUTTON"), "wide"))
     cards = [recording_card(), reset]
-    return (page(theme, 0, cards, LEFT, module="idle", reports=True)
-            + page(theme, 0, cards, RIGHT, 300, "idle", reports=True))
+    return page(theme, 0, cards, LEFT) + page(theme, 0, cards, RIGHT, 300)
 
 
 def about_cards(theme):
@@ -1023,10 +1030,25 @@ def about_cards(theme):
     return [addon, credits, links, legal]
 
 
-# The window at its default size shows the top of a page: the second one of a scene is the same page scrolled down.
+# The window at its size on a common screen: two columns of cards, read down the first and then down the second.
 def settings(theme):
-    cards = settings_cards(theme)
-    return page(theme, 0, cards, LEFT) + page(theme, 0, cards, RIGHT, 466)
+    appearance, language, window_card, reset = settings_cards(theme, True)
+    return columns_window(theme, [appearance, language], [window_card, reset], 130, 14, 1.25)
+
+
+# The gear of the Monitor window's title bar and, beside it, the Settings window it opened (M11.1c).
+def window_settings_gear(theme):
+    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", 100, holder=True),
+            mon_row(theme, "Kor", "rogue", "dps", "safe", 71, trend="up"),
+            mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 30, me=True, trend="flat")]
+    body = mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", "Bram"), "+29") + mon_list(rows)
+    monitor_html = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(quality(100), False)}</div>', 24, 110,
+                              1.6, "live", lib.title_hidden(T(lib.MODULE["live"][0])))
+    monitor_html = monitor_html.replace("transform-origin:0 0", f"transform-origin:0 0;height:{mon_height(body)}px", 1)
+    # under the gear: 241 points from the window's left edge
+    tooltip = f'<div class="tip small" style="left:340px;top:150px"><b>{esc(T("WINDOW_SETTINGS_CLOSE"))}</b></div>'
+    appearance, language, window_card, reset = settings_cards(theme, True)
+    return monitor_html + columns_window(theme, [appearance, language], [window_card, reset], 536, 110, 0.86) + tooltip
 
 
 def about(theme):
@@ -1103,7 +1125,7 @@ def focus_window(theme):
             mon_row(theme, "Sela", "priest", "healer", "safe", 8, trend="flat")]
     body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", "Kor")) + mon_list(rows)
     main = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(quality(100), False)}</div>', 40, 110, 1.8,
-                      "live", len(T(lib.MODULE["live"][0])) > 8, mobs=icon("pull", 14))
+                      "live", lib.title_hidden(T(lib.MODULE["live"][0])), mobs=icon("pull", 14))
     main = main.replace("transform-origin:0 0", f"transform-origin:0 0;height:{mon_height(body)}px", 1)
     mobs = [focus_row(T("DEMO_MOB_LOOSE"), "danger", "Kor", False, "Bram", 64, 36),
             focus_row(T("DEMO_MOB_CLOSE"), "danger", "Bram", True, T("UNIT_YOU"), 94, 6),
@@ -1113,7 +1135,7 @@ def focus_window(theme):
             focus_row(T("DEMO_MOB_GONE"), "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
     foot = T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 6, 8, 0.4)
     bar = (f'<div class="bar">{lib.logo()}<span class="name">{esc(T("WINDOW_TITLE_MOBS"))}</span>'
-           f'<span class="icons" style="margin-left:auto"><span>{lib.icon_unlock(12)}</span>'
+           f'<span class="icons" style="margin-left:auto"><span>{lib.icon_gear(12)}</span><span>{lib.icon_unlock(12)}</span>'
            f'<span>{lib.icon_cross(12)}</span></span></div>')
     second = (f'<div class="win compact {theme}" style="left:620px;top:110px;transform:scale(1.8);transform-origin:0 0;'
               f'height:{50 + 20 * len(mobs)}px">{bar}<div class="mon" style="top:32px">{"".join(mobs)}'
@@ -1235,7 +1257,7 @@ REPLAY_KINDS = [
 
 # ---- Analytics (UI/Analytics.lua, M6.4). Invented data: the places, the players and the fights do not exist. --------
 
-def analytics_head(on, reports=True):
+def analytics_head(on):
     selector = seg([T("ANALYTICS_PAGE_RECORDINGS"), T("ANALYTICS_PAGE")], on)
     if on:
         text = T("ANALYTICS_HEADER", T("REPORTS_COUNT", 12), T("ANALYTICS_ENEMIES_COUNT", 3))
@@ -1330,7 +1352,7 @@ def compare_card(columns):
 def analytics_window(theme, cards, x, style="", module="idle", scroll=0):
     body = (f'<div class="page">{analytics_head(1)}<div class="column" style="margin-top:-{scroll}px">'
             f'{"".join(cards)}</div></div>')
-    html = window(theme, "reports", body, x, TOP, module=module, reports=True)
+    html = window(theme, "reports", body, x, TOP, module=module)
     return html.replace('style="left:', f'style="{style}left:', 1)
 
 
@@ -1371,7 +1393,7 @@ def report_analytics(theme):
     def shot(x, scroll):
         body = (f'<div class="page">{analytics_head(0)}<div style="position:absolute;left:0;right:0;top:44px;bottom:0;'
                 f'overflow:hidden"><div class="column" style="margin-top:-{scroll}px">{"".join(cards)}</div></div></div>')
-        return window(theme, "reports", body, x, TOP, module="idle", reports=True)
+        return window(theme, "reports", body, x, TOP, module="idle")
 
     return shot(LEFT, 90) + shot(RIGHT, 390)
 
@@ -1447,8 +1469,11 @@ ANALYTICS_KINDS = [
 KINDS = [
     ("window", monitor, "The window of v0.1.0: the Monitor tab before threat monitoring arrives",
      "La finestra della v0.1.0: la scheda Monitor prima che arrivi il monitor della threat"),
-    ("settings", settings, "Settings: the top of the page and the page scrolled down",
-     "Impostazioni: la parte alta della pagina e la pagina scorsa in basso"),
+    ("settings", settings, "The Settings window on a common screen: the cards in two columns",
+     "La finestra Impostazioni su uno schermo comune: le card in due colonne"),
+    ("window-settings-gear", window_settings_gear,
+     "The gear in the title bar and the Settings window it opens beside the Monitor window",
+     "L'ingranaggio nella barra del titolo e la finestra Impostazioni che apre accanto al Monitor"),
     ("about", about, "Info and credits: the top of the page and the page scrolled down",
      "Info e crediti: la parte alta della pagina e la pagina scorsa in basso"),
 ]

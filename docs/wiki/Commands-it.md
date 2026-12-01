@@ -12,9 +12,9 @@ compaiono solo nella tua finestra di chat, nella lingua dell'addon; nulla viene 
 | `/atw hide` | nasconde la finestra |
 | `/atw lock` | blocca la finestra: non si sposta né si ridimensiona |
 | `/atw unlock` | sblocca la finestra |
-| `/atw reset` | riporta posizione, dimensioni e scala della finestra ai valori predefiniti, riaccende l'[altezza automatica](Threat-Monitor-it#laltezza-della-finestra) e la mostra al centro |
-| `/atw settings` | apre la pagina [Impostazioni](Settings-it) |
-| `/atw about` | apre la pagina [Info](About-it) |
+| `/atw reset` | riporta posizione, dimensioni e scala della finestra ai valori predefiniti, riaccende l'[altezza automatica](Threat-Monitor-it#laltezza-della-finestra) e la mostra al centro; la [finestra delle impostazioni](Settings-it#la-finestra-delle-impostazioni) torna alla misura proporzionale |
+| `/atw settings` | apre la [finestra delle impostazioni](Settings-it#la-finestra-delle-impostazioni) |
+| `/atw about` | apre la sua pagina [Info](About-it) |
 | `/atw debug` | apre il [rapporto diagnostico](Reporting-Bugs-and-Feedback-it), pronto da copiare (sempre in inglese) |
 | `/atw help` | elenca i comandi |
 | `/atw demo` | avvia la [modalità demo](Threat-Monitor-it#modalità-demo), uno scontro inventato (scritto di nuovo, la chiude) |
@@ -45,13 +45,16 @@ categoria degli addon), senza tasto predefinito: fa quello che fa `/atw mute`. I
   lucchetto nella barra del titolo blocca entrambe le cose.
 - La scheda **Monitor** è piccola, per stare sopra il gioco, e di predefinito è
   [alta quanto le sue righe](Threat-Monitor-it#laltezza-della-finestra) (ridimensionarla dall'angolo lo spegne);
-  **Report** e **Impostazioni** sono più grandi. Ogni disposizione ricorda la propria dimensione.
+  **Report** è più grande. Ogni disposizione ricorda la propria dimensione.
+- L'**ingranaggio** nella barra del titolo (nuovo, per la prossima versione) apre la
+  [finestra delle impostazioni](Settings-it#la-finestra-delle-impostazioni), accanto a questa.
 - Report e replay si aprono anche **senza comandi**: il pulsante *Ultimo scontro* del Monitor, il menu qui sotto e la
   scheda *Report* ([Giro dell'interfaccia](Interface-Tour-it#report-replay-e-analytics-solo-con-i-clic)).
 - La pastiglia nella barra del titolo dice cosa sta facendo il
   [monitor della threat](Threat-Monitor-it#il-piede-e-la-barra-del-titolo): *In attesa*, *In diretta*, *Solo stato*,
   *Non disponibile* o *Demo*.
-- `Esc` la chiude. Si mostra, si nasconde, si sposta e si ridimensiona anche in combattimento.
+- `Esc` la chiude, insieme alle altre finestre dell'addon. Si mostra, si nasconde, si sposta e si ridimensiona anche in
+  combattimento.
 - Il **pulsante Mob** nella sua barra del titolo (nuovo, per la prossima versione) apre l'elenco del
   [Dungeon Focus](Dungeon-Focus-it), o mostra e nasconde la [finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro).
   `Esc` chiude anche quella finestra, e il lucchetto e `/atw reset` valgono per entrambe.
