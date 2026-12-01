@@ -48,7 +48,7 @@ All notable changes to this project are documented here. The format follows
   both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
 - M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
   the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
-  percentage (not the holder, not a designated tank) and reads them on every read of the mob, each with a ring of 16
+  percentage (not the holder, not a designated tank; one since M11.4) and reads them on every read of the mob, each with a ring of 16
   samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
   hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
   medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
@@ -67,6 +67,17 @@ All notable changes to this project are documented here. The format follows
   The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
   other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
   number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
+- M11.4: the cost of the time to pull, measured offline in long pulls of 8 and 12 mobs (mixed outcomes, stale mobs,
+  pins, mobs forgotten and coming back, a `/reload` in combat) against the same pulls with the switch off. Each mob now
+  has **one** followed unit instead of two (SPEC-09 Q52): with two the mobs tick cost 8–17 % more than with the switch off, over the 8 % limit;
+  with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
+  time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
+  not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+
+### Fixed
+
+- The Dungeon Focus list no longer fails to redraw (a Lua error caught by the addon and counted in `/atw debug`) when a
+  pinned mob that nothing names any more is released.
 
 ## [0.10.0] - 2026-11-30
 

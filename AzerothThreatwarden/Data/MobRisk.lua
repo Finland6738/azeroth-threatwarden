@@ -292,10 +292,11 @@ local function mobReason(entry)
 	return nil, nil
 end
 
-local fit = {}   -- the sums of one ring (reused)
+local fit = {}           -- the sums of one ring (reused)
+local fits = { {}, {} }  -- and of each ring of a mob of the rotation, fitted once per read (FOLLOW is at most 2)
 
--- The net threat of the ring `r` (already fitted in `fit`), or its reason.
-local function writeNet(entry, r)
+-- The net threat of the ring `r` from its sums `fit`, or its reason.
+local function writeNet(entry, r, fit)
 	local net = fit.net
 	entry.netSamples = fit.netN or 0
 	if net ~= nil then
@@ -319,26 +320,28 @@ function MobRisk.Pull(entry, rings, nRings, now, readAt, w, hotAhead)
 		return
 	end
 	local holderKey = entry.holder.unitKey
-	local best, bestRing, bestFitN, bestSpan, bestTrend, bestConf = nil, nil, 0, 0, nil, nil
+	local best, bestRing = nil, nil
 	local reason, reasonRank = nil, PULL_OTHER + 1
 	local close, closeP = nil, nil
 	local ahead, hotP, hot = nil, nil, false
 	local followed = 0
+	local bestFit, closeFit = nil, nil
 	for k = 1, nRings do
 		local r = rings[k]
 		if r.unitKey then
 			followed = followed + 1
-			ThreatCalc_MobFit(r, now, fit)
-			local p = fit.p
-			local current = r.count > 0 and r.holderKey == holderKey and fit.at ~= nil and fit.at >= readAt - 1e-9
+			-- a ring counts when its newest sample is from this read, on this holder: only those are fitted
+			local current = r.count > 0 and r.holderKey == holderKey and r.t[r.head] >= readAt - 1e-9
 			if not current then
 				if PULL_RANK.insufficient < reasonRank then reason, reasonRank = "insufficient", PULL_RANK.insufficient end
 			else
-				if closeP == nil or p > closeP then close, closeP = r, p end
+				local fit = ThreatCalc_MobFit(r, now, fits[k])
+				local p = fit.p
+				if closeP == nil or p > closeP then close, closeP, closeFit = r, p, fit end
 				local t, tWhy = Calc().Overtake(p, fit.trend, fit.confidence)
 				if t then
 					if best == nil or t < best then
-						best, bestRing, bestFitN, bestSpan, bestTrend, bestConf = t, r, fit.n, fit.span, fit.trend, fit.confidence
+						best, bestRing, bestFit = t, r, fit
 					end
 					hot = true
 					if ahead == nil or t < ahead then ahead = t end
@@ -365,21 +368,20 @@ function MobRisk.Pull(entry, rings, nRings, now, readAt, w, hotAhead)
 		entry.pullReason, entry.netReason, entry.pullAt = "alone", "insufficient", entry.observedAt
 		return
 	end
-	local r = bestRing or close
+	local r, fit = bestRing or close, bestFit or closeFit
 	if best then
 		entry.pullIn, entry.pullReason = best, nil
-		entry.pullTrend, entry.pullConfidence, entry.pullSamples, entry.pullSpan = bestTrend, bestConf, bestFitN, bestSpan
+		entry.pullTrend, entry.pullConfidence, entry.pullSamples, entry.pullSpan = fit.trend, fit.confidence, fit.n, fit.span
 	else
 		entry.pullIn, entry.pullReason = nil, reason or "insufficient"
 		entry.pullTrend, entry.pullConfidence, entry.pullSamples, entry.pullSpan = nil, nil, 0, 0
 	end
 	if r then
-		ThreatCalc_MobFit(r, now, fit)
 		entry.pullUnit = r.row or nil
 		if not best then
 			entry.pullTrend, entry.pullConfidence, entry.pullSamples, entry.pullSpan = fit.trend, fit.trend and fit.confidence or nil, fit.n, fit.span
 		end
-		writeNet(entry, r)
+		writeNet(entry, r, fit)
 	else
 		entry.pullUnit = nil
 		entry.netTps, entry.netConfidence, entry.netSamples, entry.netReason = nil, nil, 0, "insufficient"
@@ -433,7 +435,7 @@ function MobRisk.PullFromMonitor(entry, rows, count, rings, nRings, now, designa
 		local r = rings[k]
 		if r.unitKey and r.unitKey == unitKey and r.count > 0 and r.holderKey == entry.holder.unitKey then
 			ThreatCalc_MobFit(r, now, fit)
-			writeNet(entry, r)
+			writeNet(entry, r, fit)
 			return
 		end
 	end

@@ -107,3 +107,9 @@ to say.
 the tracker reads exactly as in v0.10.0, tick for tick. Until the probe, a read with a secret raw threat and a readable
 scaled percentage is *state only* (the threat read is shared with the monitor and does not change), so such a mob has
 no time instead of a time without net threat (SPEC-07 §8.12, SPEC-09 Q41).
+
+*Measured in M11.4 (2026-12-01)*: **one followed unit per mob, not two** (point 1). With two, a mobs tick cost 13–17 %
+more than with the switch off, and still 8.0–10.1 % more after removing repeated work, over the 8 % of SPEC-07 §8.10;
+with one it costs 5.7–7.6 % more with the pull bar or the list. A rotated mob gets a time and a net threat only for its
+highest candidate. The hot pass and the budgets do not change, and neither does the monitor's own budget
+([SPEC-09 Q52](../specs/SPEC-09-risks-open-questions.md)).

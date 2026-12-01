@@ -11,7 +11,7 @@ stay *Unknown* with the reason; the mobs tick stays within its budget; released 
 
 *State (2026-12-01): specified (M11.1, SPEC-07 §8); the mob window (M11.1b) and the Settings window (M11.1c) are
 built; the data side (M11.2) and the column with its tooltip and bar phrases (M11.3) are built behind the switch, off:
-nothing of the time is shown yet.*
+nothing of the time is shown yet. Its cost is measured offline (M11.4); the checklist is next.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `timetopull`, **off** on `main`; M11.R turns it on and tags `v1.3.0` only after
@@ -123,7 +123,7 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
 - Scope: the `timetopull` switch (off, needs `multitarget`) in `Core/Features.lua` and `test_features.lua`; in
   `Data/ThreatCalc.lua` `ThreatCalc.MOB` (`window` 5, `minSamples` 5, `minSpan` 2, `size` 16) and optional rules for
   `Fit` and `Trend` (without them the monitor's: no change to the monitor), the sums of the raw difference `d`; in
-  `Data/MobTracker.lua` behind the switch: `FOLLOW` (2) followed units in the fixed group of a read, `FOLLOW` rings
+  `Data/MobTracker.lua` behind the switch: `FOLLOW` (2; 1 since M11.4) followed units in the fixed group of a read, `FOLLOW` rings
   per slot made in `slotOf` and for the monitored mob (fed from the monitor's records at most every 0.5 s), the pushes
   and every reset of §8.2, the *hot* pass after the marked and DANGER ones within `HOT_SHARE` (0.5) of
   `READ_BUDGET`, `HOT_AHEAD` (20 s); in `Data/MobRisk.lua` the fields `pullIn`, `pullReason`, `pullUnit`,
@@ -181,9 +181,18 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
   switch on against the same tick off and against the monitor tick (the bound of §8.10); the numbers in SPEC-01 §5.1;
   if a measure passes the bound, `FOLLOW` 1 or a smaller `HOT_SHARE` (never the monitor's budget).
 - Done when:
-  - [ ] Every long test passes with the switch on; the mobs tick with the column costs at most 8 % more than with the
+  - [x] Every long test passes with the switch on; the mobs tick with the column costs at most 8 % more than with the
     switch off and stays at least 5 % under the monitor's tick on average (SPEC-07 §8.10); no frame passes 1 000 000
     instructions; the memory does not grow past the rings made at the warm-up.
+  - *Done (2026-12-01)*: with `FOLLOW` 2 the bound failed (+13–17 %, +8.0–10.1 % after removing repeated work), so
+    **`FOLLOW` is 1** (SPEC-09 Q52; `HOT_SHARE` unchanged): +5.7–7.6 % with the pull bar or the list, 7.5–20 % under
+    the monitor in the plain pull. Two limits are narrower than the sentence above: the 5 % under the monitor holds in
+    the plain long pull only (in the mixed one it fails with the switch off too, since M7: the monitor is often on a mob
+    without values), and a tick with a row's tooltip under the mouse reaches +8.5 %. The switch is on in the new long
+    tests (8 and 12 mobs), the monitor budget and the memory test; it stays off in `Core/Features.lua`. Checked once with
+    the switch forced on in a local copy: every long test passes with it (the multi-mob tests ask for their off runs
+    themselves; the thirty minutes of M7.4, run with it on, stay 16.4 % and 9.6 % under the monitor). A pre-existing
+    error of the Dungeon Focus (released pinned mob, since M7.3) found by these tests is fixed. Numbers in SPEC-01 §5.1.
 - Tests: additions to `Tests/long/test_multi_mob_long.lua`, `test_monitor_budget.lua`, `test_memory.lua`.
 - Real client: FPS and the tick times of `/atw debug` in a dungeon pull with the column on (P10).
 

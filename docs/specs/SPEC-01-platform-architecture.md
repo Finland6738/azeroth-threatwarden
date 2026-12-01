@@ -324,7 +324,35 @@ sempre), finestra aperta sulla scheda Monitor. Si contano le istruzioni della VM
 - *M11.1*: con l'interruttore `timetopull` (M11) il tick dei mob non legge di più ma lavora un po' di più per ogni
   lettura (anelli, tendenze, mob caldi): in media al più l'**8 %** in più dello stesso tick spento, e sempre almeno il
   5 % sotto il monitor e al peggio non sopra il suo peggiore ([SPEC-07 §8.10](SPEC-07-multi-target-heatmap-profiles.md#810-costo-limiti-e-costanti)).
-  La misura e le righe di questa tabella sono di M11.4.
+  La misura è qui sotto.
+
+**Il tick dei mob con il Time-to-Pull (misura offline di M11.4)**
+
+Lo stesso scenario, ogni pull una volta con `timetopull` spento e una volta acceso, tutto M8 compreso. *Semplice*: quello
+qui sopra per 15 minuti. *Misto*: 20 minuti con i tre esiti insieme (valori, *state only*, segreti), il tick dei mob
+saltato per 3 s ogni 90 s (mob `stale`), pin e rilasci e un `/reload` in combattimento. Le percentuali sono la media
+acceso rispetto a spento; il margine è la media del tick acceso rispetto al tick del monitor **spento** (il più basso).
+
+| Pull | Mob | Tick con la barra, spento → acceso | Con la lista, spento → acceso | Margine acceso (barra / lista) |
+|---|---|---|---|---|
+| Semplice | 8 | 117 400 → 125 100 (+6,6 %) | 126 500 → 135 300 (+6,9 %) | 20,0 % / 13,5 % |
+| Semplice | 12 | 123 700 → 133 000 (+7,6 %) | 137 400 → 145 300 (+5,7 %) | 15,3 % / 7,5 % |
+| Misto | 8 | 117 200 → 124 400 (+6,1 %) | 125 200 → 133 800 (+6,9 %) | 5,5 % / −1,7 % |
+| Misto | 12 | 126 200 → 134 300 (+6,4 %) | 138 700 → 148 800 (+7,3 %) | −3,0 % / −14,2 % |
+
+- Limiti ([SPEC-07 §8.10](SPEC-07-multi-target-heatmap-profiles.md#810-costo-limiti-e-costanti), controllati): al più
+  l'8 % in più dello stesso tick spento (barra e lista); mai oltre il peggiore del monitor; nel pull semplice almeno il
+  5 % sotto il monitor. Nel pull misto il monitor è spesso su un mob senza valori e costa circa 130 000 istruzioni invece
+  di 157 000: il margine non c'è già con l'interruttore spento (con 12 mob 3,2 % con la barra e −6,4 % con la lista).
+- **`FOLLOW` 1** invece di 2: con 2 unità seguite il tick costava il 13 – 17 % in più, l'8,0 – 10,1 % dopo aver tolto il
+  lavoro ripetuto ([Q52](SPEC-09-risks-open-questions.md)).
+- Letture al più 33 di 40 in entrambi i casi; nessun frame oltre 230 000 istruzioni (limite 1 000 000); memoria piatta;
+  13 anelli pieni circa 25 KB. Il suggerimento di una riga sotto il mouse porta il suo tick a +5,2 – 8,5 %.
+- Il **tick del monitor** a 40 unità e 5 Hz (`test_monitor_budget.lua`, avvisi, Coach e altri mob accesi): 173 800
+  istruzioni spento, 176 400 acceso (+2 600, +1,5 %: l'anello del mob monitorato e il suo tempo per la lista), 0 byte in
+  più; entro i budget di 220 000 e 160 byte, che non cambiano.
+- A interruttore spento, nel test lungo di 30 minuti, il tick dei mob scende a circa 124 600 (barra) e 136 300 (lista)
+  istruzioni, 21,2 % e 13,9 % sotto il monitor: anche il percorso spento non chiede più una funzione per ogni unità.
 
 **La passata finale (misura offline di M8.6)**
 

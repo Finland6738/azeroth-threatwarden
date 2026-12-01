@@ -876,38 +876,43 @@ describe("time-to-pull: followed units and rings (SPEC-07 §8.2)", function()
 		end
 	end
 
-	it("follows the two highest candidates, not the holder, not a designated tank, with rings made with the slot", function()
-		local members = { { key = "r1", role = "TANK" }, { key = "r2", role = "TANK" } }
-		for i = 3, 39 do members[i] = { key = "r" .. i, class = "ROGUE" } end
-		local pull = newPull{ raid = true, party = members, mobs = { { key = "boss", tokens = { "target" } },
-			{ key = "m1", tokens = { "nameplate1" } } } }
-		local at0 = pull:at(0):start():threat("boss", "r1", 1000):threat("m1", "r1", 1000):threat("m1", "r2", 990)
-		for j = 3, 39 do at0:threat("m1", "r" .. j, 10 * j) end
-		engage(pull, false)
-		ticks(8)
-		local e, rings = ringsOf("m1")
-		notNil(rings, "made with the slot")
-		eq(#rings, MT().FOLLOW)
-		eq(MT().FOLLOW, 2)
-		-- the cursor reads 10 units a time: after four reads every unit was read, the two highest are r39 and r38
-		ticks(4)
-		e, rings = ringsOf("m1")
-		local want = { "unit:" .. Mock.units.Get("r38").guid, "unit:" .. Mock.units.Get("r39").guid }
-		table.sort(want)
-		deepEq(keysOf(rings), want)
-		local rows = MT().Rows(e.key)
-		for _ = 1, 3 do
-			ticks(1)
-			for i = 1, 40 do
-				if rows[i].unitKey == want[1] or rows[i].unitKey == want[2] then
-					truthy(rows[i].scanned, "read on every read of the mob, in the fixed group")
+	for _, follow in ipairs({ 1, 2 }) do
+		it(("follows the %s highest candidate(s), not the holder, not a designated tank, with rings made with the slot")
+			:format(follow == 1 and "one" or "two"), function()
+			eq(MT().FOLLOW, 1, "one since M11.4 (SPEC-07 §8.10)")
+			MT().FOLLOW = follow   -- before the slots are made
+			local members = { { key = "r1", role = "TANK" }, { key = "r2", role = "TANK" } }
+			for i = 3, 39 do members[i] = { key = "r" .. i, class = "ROGUE" } end
+			local pull = newPull{ raid = true, party = members, mobs = { { key = "boss", tokens = { "target" } },
+				{ key = "m1", tokens = { "nameplate1" } } } }
+			local at0 = pull:at(0):start():threat("boss", "r1", 1000):threat("m1", "r1", 1000):threat("m1", "r2", 990)
+			for j = 3, 39 do at0:threat("m1", "r" .. j, 10 * j) end
+			engage(pull, false)
+			ticks(8)
+			local e, rings = ringsOf("m1")
+			notNil(rings, "made with the slot")
+			eq(#rings, follow)
+			-- the cursor reads 10 units a time: after four reads every unit was read, the highest are r39 and r38
+			ticks(4)
+			e, rings = ringsOf("m1")
+			local want = { "unit:" .. Mock.units.Get("r39").guid }
+			if follow == 2 then want[2] = "unit:" .. Mock.units.Get("r38").guid end
+			table.sort(want)
+			deepEq(keysOf(rings), want)
+			local rows = MT().Rows(e.key)
+			for _ = 1, 3 do
+				ticks(1)
+				for i = 1, 40 do
+					if rows[i].unitKey == want[1] or rows[i].unitKey == want[2] then
+						truthy(rows[i].scanned, "read on every read of the mob, in the fixed group")
+					end
 				end
 			end
-		end
-		eq(e.holder.unitKey, "unit:" .. Mock.units.Get("r1").guid, "r1 holds it")
-		for k = 1, 2 do ne(rings[k].unitKey, e.holder.unitKey) end
-		truthy(MT().stats.lastReads <= MT().READ_BUDGET)
-	end)
+			eq(e.holder.unitKey, "unit:" .. Mock.units.Get("r1").guid, "r1 holds it")
+			for k = 1, follow do ne(rings[k].unitKey, e.holder.unitKey) end
+			truthy(MT().stats.lastReads <= MT().READ_BUDGET)
+		end)
+	end
 
 	it("without designated tanks every unit but the holder is a candidate; a party reads every unit anyway", function()
 		local pull = newPull{ party = { { key = "tank", class = "WARRIOR" }, { key = "rogue", class = "ROGUE" },
@@ -921,9 +926,7 @@ describe("time-to-pull: followed units and rings (SPEC-07 §8.2)", function()
 		local scanner = Mock.ns.ThreatScanner
 		local key = {}
 		for i = 1, scanner.count do key[scanner.records[i].unitToken] = scanner.records[i].unitKey end
-		local want = { key.party3, key.party2 }
-		table.sort(want)
-		deepEq(keysOf(rings), want, "the healer and the rogue, the holder left out")
+		deepEq(keysOf(rings), { key.party3 }, "the healer, the highest, the holder left out")
 		eq(e.holder.unitToken, "party1")
 	end)
 
@@ -979,12 +982,12 @@ describe("time-to-pull: followed units and rings (SPEC-07 §8.2)", function()
 		truthy(ring.count <= 1, "a new holder: " .. ring.count)
 		isNil(e.pullIn)
 		step(pull, 4)
-		truthy(ring.count >= 4 or rings[1].count + rings[2].count >= 4)
+		truthy(ring.count >= 4, "readings after the new holder: " .. ring.count)
 		Mock.group.Set{ members = { "tank", "rogue", "healer", { key = "hunter", class = "HUNTER" } } }
 		ticks(1)
-		for k = 1, 2 do truthy(rings[k].count <= 1, "the roster: " .. rings[k].count) end
+		for k = 1, #rings do truthy(rings[k].count <= 1, "the roster: " .. rings[k].count) end
 		pull:stop()
-		for k = 1, 2 do eq(rings[k].count, 0, "the end of the combat") ; falsy(rings[k].unitKey) end
+		for k = 1, #rings do eq(rings[k].count, 0, "the end of the combat") ; falsy(rings[k].unitKey) end
 	end)
 
 	it("a gap longer than max(2 * I, 1 s) restarts the ring", function()

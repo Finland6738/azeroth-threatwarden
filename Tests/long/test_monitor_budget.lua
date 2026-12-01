@@ -504,3 +504,55 @@ describe("the budget of one tick in a raid of 40 with zero-clutter (M9.3)", func
 		end)
 	end
 end)
+
+-- The time to pull (M11.4, SPEC-07 §8.10, MT-03): the column never touches the monitor's budget. The same tick of the
+-- monitor at 5 Hz with the other mobs on, with the `timetopull` switch off and on: on, the tracker also feeds the
+-- monitored mob's ring after THREAT_UPDATED and takes the monitor's time for the list. Both stay inside the budgets of
+-- the monitor; the switch adds at most PULL instructions per tick and no byte (within NOISE).
+local PULL = 6000
+local pullMeasures = {}
+
+describe("the budget of one tick in a raid of 40 with the time to pull (M11.4)", function()
+	for _, case in ipairs({ "off", "on" }) do
+		describe("switch " .. case, function()
+			before_boot(function(M)
+				M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true, recording = false,
+					multitarget = true, timetopull = case == "on" }
+			end)
+
+			it("stays inside its budget at 5 Hz", function()
+				local tick = setup(5, false, false)
+				local ns = Mock.ns
+				local MT = ns.MobTracker
+				truthy(MT.ticking and MT.monitored, "the tracker follows the monitored mob")
+				local instructions, bytes, time, ms = measure(tick)
+				pullMeasures[case] = { instructions = instructions, bytes = bytes }
+				if case == "on" then
+					truthy(MT.monitored.pullFromMonitor, "the monitored mob's time is the monitor's")
+					truthy(MT.MonitorRings()[1].count > 0, "its ring was fed")
+				else
+					isNil(MT.MonitorRings())
+					falsy(MT.monitored.pullFromMonitor)
+				end
+				eq(#Mock.errors, 0)
+				eq(ns.Bus.errorCount, 0)
+				T.log(("time to pull %s: %.2f ms/tick (time %.2f), %.0f instructions, %.1f B/tick"):format(case, ms, time,
+					instructions, bytes))
+				truthy(instructions <= BUDGET.instructions,
+					("work: %.0f instructions per tick, budget %d"):format(instructions, BUDGET.instructions))
+				truthy(bytes <= 160, ("allocation: %.1f B per tick, budget 160"):format(bytes))
+				truthy(time <= BUDGET.time, ("time: %.1f reference units per tick, budget %d"):format(time, BUDGET.time))
+			end)
+		end)
+	end
+
+	it("adds at most 6 000 instructions to the monitor's tick and no allocation", function()
+		local off, on = pullMeasures.off, pullMeasures.on
+		truthy(off and on, "both measures ran")
+		local added = on.instructions - off.instructions
+		T.log(("time to pull on the monitor's tick: %+.0f instructions, %+.1f B"):format(added, on.bytes - off.bytes))
+		truthy(added <= PULL, ("%.0f instructions per tick more, budget %d"):format(added, PULL))
+		truthy(on.bytes - off.bytes <= NOISE, ("%.1f B per tick more"):format(on.bytes - off.bytes))
+	end)
+end)
+

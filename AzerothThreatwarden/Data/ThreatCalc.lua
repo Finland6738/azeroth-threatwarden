@@ -267,11 +267,23 @@ function ThreatCalc.MobFit(r, now, out)
 	end
 	local span = n > 0 and last - first or 0
 	out.span = span
-	out.trend, out.confidence, out.n = ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span, ThreatCalc.MOB)
-	out.rough = ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span, ThreatCalc.ROUGH)
+	-- the same sums once: a trend is also the rough slope (one window), and too few samples need no regression (M11.4)
+	local MOB = ThreatCalc.MOB
+	out.n = n
+	if n >= MOB.minSamples then
+		out.trend, out.confidence = ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span, MOB)
+	end
+	if out.trend then
+		out.rough = out.trend
+	elseif n >= ThreatCalc.ROUGH.minSamples then
+		out.rough = ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span, ThreatCalc.ROUGH)
+	end
 	local dSpan = m > 0 and dLast - dFirst or 0
 	out.netSpan = dSpan
-	out.net, out.netConfidence, out.netN = ThreatCalc.Fit(m, dx, dy, dxx, dxy, dyy, dSpan, ThreatCalc.MOB)
+	out.netN = m
+	if m >= MOB.minSamples then
+		out.net, out.netConfidence = ThreatCalc.Fit(m, dx, dy, dxx, dxy, dyy, dSpan, MOB)
+	end
 	return out
 end
 

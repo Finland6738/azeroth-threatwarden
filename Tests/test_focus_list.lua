@@ -406,6 +406,22 @@ describe("the pinned mob (SPEC-07 §2.4)", function()
 		falsy(F().open)
 	end)
 
+	-- M11.4: the pinned mob's entry leaves between two ticks (TARGET_CHANGED), before PIN_CHANGED redraws the list.
+	it("releasing a pinned mob that no token names any more leaves no gone mob in the list", function()
+		local pull = standard()
+		open()
+		click(row("close"))
+		open()
+		pull:token("nameplate2", nil):event("NAME_PLATE_UNIT_REMOVED", "nameplate2")
+		truthy(TT().Pin(nil) or TT().Pinned() == nil)
+		isNil(TT().Pinned())
+		local list, n = MT().List()
+		eq(#list, n)
+		for i = 1, n do truthy(list[i].key, "a listed mob has its key") end
+		eq(Mock.ns.Bus.errorCount, 0, Mock.ns.Bus.errors[1] and Mock.ns.Bus.errors[1].message)
+		eq(#Mock.errors, 0)
+	end)
+
 	it("never changes the game's target", function()
 		standard()
 		local target = UnitGUID("target")

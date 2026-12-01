@@ -70,8 +70,8 @@ aggiornamento.
   categorie `estimated` e `predicted` restano del mob monitorato, SPEC-03 §2.5).
   *Aggiornamento (2026-11-30, M11.1,* [*Q41*](SPEC-09-risks-open-questions.md)*)*: con l'interruttore `timetopull`
   acceso un mob della rotazione può avere un trend (stimato), una threat netta al secondo (stimata) e un tempo al pull
-  (previsto) **solo** alle condizioni di [§8](#8-time-to-pull-per-mob-m11): due unità seguite lette a ogni lettura del
-  mob, almeno 5 letture su almeno 2 s in una finestra di 5 s, confidenza almeno media, al più 10 s, *may* e *about*,
+  (previsto) **solo** alle condizioni di [§8](#8-time-to-pull-per-mob-m11): l'unità seguita (una da M11.4, erano due)
+  letta a ogni lettura del mob, almeno 5 letture su almeno 2 s in una finestra di 5 s, confidenza almeno media, al più 10 s, *may* e *about*,
   nulla di registrato e nessuno stato o avviso cambiato. Con l'interruttore spento MT-07 vale come prima.
 
 ### 1.2 Fonti dei mob (`Data/MobTracker.lua`)
@@ -212,8 +212,8 @@ this mob now*, *Stale: last read 3.2 s ago*, *Waiting for a read*, *Not availabl
   posto diviso i mob letti nel tick (arrotondato in su); una riga letta a turno dentro il mob ha `I` per i giri del
   suo cursore. Il costo stimato di un mob prima di leggerlo è le sue unità più la lettura di chi lo tiene
   (`ReadLead`).
-- *M11.1*: con l'interruttore `timetopull` acceso il gruppo fisso di una lettura comprende anche le due unità seguite
-  del mob, e l'ordine di un tick ha un passo in più, i mob **caldi** dopo quelli in DANGER, entro metà del budget
+- *M11.1*: con l'interruttore `timetopull` acceso il gruppo fisso di una lettura comprende anche l'unità seguita del
+  mob (due fino a M11.4), e l'ordine di un tick ha un passo in più, i mob **caldi** dopo quelli in DANGER, entro metà del budget
   ([§8.2, §8.4](#84-la-rotazione-preferisce-i-mob-vicini-al-pull)); il budget e il costo di una lettura non cambiano.
 
 ### 1.7 Ciclo di vita di un mob
@@ -1024,8 +1024,8 @@ la percentuale **grezza** (`rawPercent`, il 4° valore) va solo nel tooltip ([SP
 
 ### 8.2 I campioni per mob: gli anelli
 
-- **Unità seguite**: a ogni lettura di un mob in `values` il tracker sceglie fino a `MobTracker.FOLLOW` (**2**) unità
-  candidate (TP-06) con la percentuale scalata più alta, in quest'ordine (a pari valore l'ordine delle unità dello
+- **Unità seguite**: a ogni lettura di un mob in `values` il tracker sceglie fino a `MobTracker.FOLLOW` (**1** da M11.4;
+  erano 2, §8.10; il codice ne regge al più 2) unità candidate (TP-06) con la percentuale scalata più alta, in quest'ordine (a pari valore l'ordine delle unità dello
   Scanner). Dalla lettura seguente sono lette **sempre**, come `player`, `pet`, i tank designati e l'ultimo detentore
   (§1.6): si aggiungono al gruppo fisso, dentro le `UNITS_PER_MOB` unità del mob; il costo di una lettura resta quello
   di §1.6 (le unità, più `ReadLead`). In un party (fino a 6 unità) non cambia nulla: ogni lettura le legge già tutte.
@@ -1047,8 +1047,9 @@ la percentuale **grezza** (`rawPercent`, il 4° valore) va solo nel tooltip ([SP
     di esserlo (§1.7: il posto riparte con le righe pulite); `COMBAT_STARTED` e `COMBAT_ENDED`; un cambio del roster
     (lo Scanner ricostruisce le unità); un `/reload` (nulla in memoria);
   - l'interruttore o `settings.mobs.enabled` spenti.
-- **Memoria**: al più (11 posti + il mob monitorato) × 2 anelli × 3 array × 16 numeri = 1 152 numeri, meno di 20 KB,
-  fatti al riscaldamento e poi piatti; nessuna chiave nuova nel tick (le chiavi delle unità sono quelle dei record).
+- **Memoria**: al più (12 posti + il mob monitorato) × `FOLLOW` anelli × 4 array (i tre e il segno che dice se `d`
+  c'è) × 16 valori = 832 valori; misurati in M11.4 sul client finto circa **25 KB** (2 KB per anello; la stima di M11.1,
+  meno di 20 KB per il doppio degli anelli, contava i soli numeri), fatti al riscaldamento e poi piatti; nessuna chiave nuova nel tick (le chiavi delle unità sono quelle dei record).
 
 ### 8.3 Tendenza, confidenza e tempo per mob
 
@@ -1215,16 +1216,29 @@ L'ordine delle frasi di §2.3 (*M7.3*) resta, con due cambi solo con l'interrutt
   restano; il passo dei caldi ne usa al più `HOT_SHARE`.
 - **Lavoro**: per ogni mob letto al più `FOLLOW` spinte e, per ogni unità seguita, una passata sull'anello (le somme di
   `p` e di `d` insieme, al più 16 campioni) con due valutazioni (tendenza grezza per i caldi, regola di §8.3); in un raid
-  3 mob per tick, circa 6 000 istruzioni in più per tick nel client finto (stima, la misura è di M11.4).
+  3 mob per tick. Misurato in M11.4: circa **7 000 – 10 000** istruzioni in più per tick, scelta delle unità, tempo del
+  mob monitorato e colonna compresi (la stima di M11.1 era 6 000).
 - **Il limite** ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)):
   con l'interruttore acceso il tick dei mob (1) costa in media al più l'**8 %** in più dello stesso tick spento, nello
   scenario del test lungo; (2) resta in media almeno il **5 %** sotto il tick del monitor con 40 unità e al peggio non
   sopra il peggiore del monitor (la regola di M8.6, che oggi ha il 14 % di margine con la lista); (3) legge entro il
   budget; (4) non alloca dopo il riscaldamento; (5) la memoria non cresce (oltre ai meno di 20 KB degli anelli, fatti
   una volta). Se una misura lo supera, M11.4 abbassa `FOLLOW` a 1 o `HOT_SHARE`, non il budget del monitor.
+- *M11.4 (2026-12-01)*, misurato ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)):
+  con 2 unità seguite il tick dei mob costava il 13 – 17 % in più che spento; tolto il lavoro ripetuto senza cambiare ciò
+  che si mostra (le chiavi delle unità seguite chieste una volta per lettura, un solo adattamento per anello, nessuna
+  regressione con troppo pochi campioni, la freschezza chiesta solo alle righe che possono entrare) restava l'8,0 – 10,1 %;
+  quindi **`FOLLOW` 1** (5,7 – 7,6 % nei test lunghi), con `HOT_SHARE` invariata (il passo dei caldi legge di rado: in un raid i segnati
+  e i DANGER prendono quasi tutto il tick). Conseguenza: un mob della rotazione ha un tempo e una threat netta solo per
+  il candidato più alto, anche quando un secondo salisse più in fretta, finché non diventa il più alto; con `FOLLOW` 1
+  nello scenario del test lungo compaiono circa un quarto di tempi in meno. Il punto (2) vale nello scenario del test
+  lungo: in quello con gli esiti misti il monitor è spesso su un mob senza valori e costa meno, e il tick dei mob non sta
+  il 5 % sotto già con l'interruttore spento (dalla M7); lì valgono l'8 % e il peggiore del monitor. Il suggerimento di
+  una riga sotto il mouse, che aggiunge le righe del tempo, costa il 5,2 – 8,5 % in più del suo tick spento: non è nel
+  limite, che è del tick con la barra e con la lista ([Q52](SPEC-09-risks-open-questions.md)).
 - **Costanti, un solo punto ciascuna** ([SPEC-09 Q41](SPEC-09-risks-open-questions.md)): `ThreatCalc.MOB` = `{ window =
   5, minSamples = 5, minSpan = 2, size = 16 }`; `ThreatCalc.MAX_OVERTAKE` (10, condivisa con il monitor);
-  `MobTracker.FOLLOW` (2), `MobTracker.HOT_SHARE` (0,5), `MobTracker.HOT_AHEAD` (20); `MobRisk.NET_SCALE` (1, **[probe
+  `MobTracker.FOLLOW` (1, [Q52](SPEC-09-risks-open-questions.md)), `MobTracker.HOT_SHARE` (0,5), `MobTracker.HOT_AHEAD` (20); `MobRisk.NET_SCALE` (1, **[probe
   P2]**). P6 e P10 cambiano `RATE` e `READ_BUDGET` (§0), e con loro la tabella di §8.3.
 
 ### 8.11 Interruttore, eventi, diagnostica e demo
@@ -1270,6 +1284,13 @@ porta in `state` (motivo `secret`) l'intera lettura appena uno dei cinque valori
 segreti ma scalati leggibili* non c'è: un mob così è *state only* senza tempo, con la threat netta *Not available*
 `secret`. Cambiarlo toccherebbe il monitor (MT-03), quindi aspetta il probe (P2, P3) e M0.7 ([SPEC-09 Q41](SPEC-09-risks-open-questions.md)).
 Per i test e `/atw debug` il tracker espone in sola lettura `MobTracker.Slots()` e `MobTracker.MonitorRings()`.
+
+*M11.4 (2026-12-01)*: i test lunghi della riga qui sopra, con 8 e 12 mob (15 minuti il pull semplice, 20 quello misto
+con scatti che saltano il tick dei mob per 3 s, pin e rilasci, mob dimenticati e di ritorno e un `/reload` in
+combattimento), il suggerimento di una riga sotto il mouse, il tick del monitor con l'interruttore spento e acceso
+(`test_monitor_budget.lua`) e gli anelli (`test_memory.lua`); misure in §8.10. Trovato e corretto un errore presente
+dalla M7.3: rilasciato un mob fissato che nessun token nomina più, la lista veniva ridisegnata (`PIN_CHANGED`) con un
+mob già uscito e l'ascoltatore falliva; ora un mob che esce lascia subito anche la lista.
 
 ### 8.13 Cosa aspetta il probe e il gioco
 

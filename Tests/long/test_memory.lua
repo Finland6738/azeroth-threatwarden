@@ -1,6 +1,7 @@
 -- The memory of the addon and the size of what it saves (run_tests.py --long, SPEC-08 §8, SPEC-01 §5.1, Q8, M8.6): the
 -- Lua state after loading, with 25 recordings of a raid stored, after a /reload with them, and with every window built;
--- the estimate of the SavedVariables with a full history and the profiles. Every switch of M8 is on. The libraries are
+-- the estimate of the SavedVariables with a full history and the profiles. Every switch of M8 is on, and `timetopull` (M11.4): the rings
+-- of the time to pull are made at the warm-up, weigh about 25 KB (SPEC-07 §8.2) and a long pull adds none. The libraries are
 -- counted with the addon, the mock client is not (it is there before). Offline numbers on the mock client, whose frames
 -- are Lua tables much larger than the game's: they compare versions; what the addon takes in the game is
 -- UpdateAddOnMemoryUsage's to say (`/atw debug`, P10). That the memory does not grow with the time is the business of
@@ -14,11 +15,16 @@ local BUDGET = {
 	windows = 22500,      -- every window built, a report and a replay open, on top: mostly the mock's frames
 }
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
+local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)
+local GROWTH_KB = 16      -- how much the Lua state may grow over a long pull of twelve mobs after its warm-up
+-- The warm-up and the time measured (s): the tables of the mock client grow for some twenty minutes of such a pull
+-- (the same with the switch off), then stay.
+local WARM, MEASURED = 1200, 600
 
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true, multitarget = true, profiles = true, heatmap = true,
-		accessibility = true }
+		accessibility = true, timetopull = true }
 	M.world.measureMemory = true
 end)
 
@@ -120,6 +126,107 @@ describe("the memory of the addon (SPEC-08 §8)", function()
 		truthy(recordings <= BUDGET.recordings, ("%.0f KB with the recordings"):format(recordings))
 		truthy(reload <= BUDGET.reload, ("%.0f KB after the reload"):format(reload))
 		truthy(windows <= BUDGET.windows, ("%.0f KB with the windows"):format(windows))
+		eq(#Mock.errors, 0)
+		eq(ns.Bus.errorCount, 0)
+	end)
+end)
+
+-- A raid of 20 on twelve mobs: the tanks swap the mobs, a damage dealer of each comes close, mobs lose their nameplate
+-- for longer than FORGET and come back. Played second by second on the mock client, with no list of the harness growing
+-- with it.
+local MOBS, MEMBERS = 12, 19
+
+local function pullOf()
+	local members = { { key = "r1", class = "WARRIOR", role = "TANK" }, { key = "r2", class = "DRUID", role = "TANK" } }
+	for i = 3, MEMBERS do members[i] = { key = "r" .. i, class = "ROGUE", role = "DAMAGER" } end
+	local mobs = {}
+	for m = 1, MOBS do mobs[m] = { key = "m" .. m, tokens = { "nameplate" .. m } } end
+	local pull = Fight.new{ raid = true, party = members, mobs = mobs }
+	pull:start()
+	for m = 1, MOBS do
+		pull:threat("m" .. m, "r1", 100000):threat("m" .. m, "r2", 90000)
+		for u = 3, MEMBERS do pull:threat("m" .. m, "r" .. u, 20000 + 100 * u) end
+	end
+	pull:target("player", "m1")
+	return pull
+end
+
+local function play(pull, from, to)
+	for second = from, to do
+		for m = 1, MOBS do
+			local riser = "r" .. (3 + (m + math.floor(second / 20)) % (MEMBERS - 2))
+			pull:threat("m" .. m, riser, 60000 + (second % 20) * 2500)
+			if second % 37 == m then pull:aggro("m" .. m, second % 74 < 37 and "r1" or "r2") end
+		end
+		if second % 45 == 0 then pull:token("nameplate" .. (second / 45 % MOBS + 1), nil) end
+		if second % 45 == 15 then
+			local m = math.floor(second / 45) % MOBS + 1
+			pull:token("nameplate" .. m, "m" .. m):event("NAME_PLATE_UNIT_ADDED", "nameplate" .. m)
+		end
+		Mock.Advance(1, 0.1)
+	end
+end
+
+describe("the memory of the time to pull (M11.4, SPEC-07 §8.2, §8.10)", function()
+	it("is the rings made at the warm-up, within their budget, and a long pull of twelve mobs adds nothing", function()
+		local ns = Mock.ns
+		local MT, Calc = ns.MobTracker, ns.ThreatCalc
+		truthy(MT.TimeToPullOn())
+
+		-- what the rings weigh once full: the twelve places and the monitored mob
+		local count = MT.FOLLOW * 13
+		local keep = {}
+		for i = 1, count do keep[i] = false end
+		local before = T.memoryKB()
+		for i = 1, count do
+			local ring = Calc.NewMobRing()
+			for k = 1, 40 do Calc.PushMob(ring, k * 0.5, 50, 10, 0.5) end
+			keep[i] = ring
+		end
+		local weight = T.memoryKB() - before
+		eq(keep[count].count, Calc.MOB.size)
+		truthy(weight <= RINGS_KB, ("%d full rings weigh %.1f KB"):format(count, weight))
+
+		truthy(ns.Config:Set("account.settings.mobs.max", MOBS))
+		truthy(ns.Config:Set("account.settings.monitor.show", "manual"))
+		ns.Window:Open()
+		ns.Window:SelectTab("monitor")
+		local pull = pullOf()
+		play(pull, 1, 5)
+		truthy(ns.FocusList.SetOpen(true))
+		play(pull, 6, WARM)
+		local rings, made = {}, 0
+		local function note()
+			local new = 0
+			local function each(list)
+				for k = 1, #list do
+					if not rings[list[k]] then
+						rings[list[k]] = true
+						made, new = made + 1, new + 1
+					end
+				end
+			end
+			for _, slot in ipairs(MT.Slots()) do each(slot.rings) end
+			each(MT.MonitorRings())
+			return new
+		end
+		note()
+		truthy(made >= MT.FOLLOW * MOBS and made <= count, "rings at the warm-up: " .. made)
+		local times = 0
+		ns.Bus.On("MOBS_UPDATED", function()
+			local list, n = MT.List()
+			for i = 1, n do if list[i].pullIn then times = times + 1 end end
+		end)
+		Mock.ClearOutput()
+		local warm = T.memoryKB()
+		play(pull, WARM + 1, WARM + MEASURED)
+		eq(note(), 0, "no ring made after the warm-up")
+		Mock.ClearOutput()
+		local grown = T.memoryKB() - warm
+		truthy(times > 0, "times were shown: " .. times)
+		T.log(("time to pull: %d full rings weigh %.1f KB; %d made in the pull, none after the warm-up; the memory grew "
+			.. "by %.1f KB over %d s after it; %d times"):format(count, weight, made, grown, MEASURED, times))
+		truthy(grown <= GROWTH_KB, ("the memory grew by %.1f KB"):format(grown))
 		eq(#Mock.errors, 0)
 		eq(ns.Bus.errorCount, 0)
 	end)

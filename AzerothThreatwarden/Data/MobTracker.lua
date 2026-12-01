@@ -38,10 +38,10 @@
 --
 -- Time-to-pull per mob (SPEC-07 §8, M11.2), only with the `timetopull` switch (TP-07: off, nothing of this exists and
 -- every tick reads as in v0.10.0): each slot has FOLLOW rings made with it (slotOf), the monitored mob FOLLOW of its own.
--- After each read the FOLLOW candidates with the highest scaled % (not the holder, not a designated tank) are chosen;
--- from the next read they join the units read every time (inside UNITS_PER_MOB). Each read pushes a sample of each
--- followed unit read in `values`; a ring restarts on a gap over max(2 * I, 1 s), a new holder, its unit leaving the
--- pair, the slot changing hands, the monitored mob changing, the roster, the start and end of a combat. The monitored
+-- After each read the FOLLOW candidates (one) with the highest scaled % (not the holder, not a designated tank) are
+-- chosen; from the next read they join the units read every time (inside UNITS_PER_MOB). Each read pushes a sample of
+-- each followed unit read in `values`; a ring restarts on a gap over max(2 * I, 1 s), a new holder, its unit no longer
+-- followed, the slot changing hands, the monitored mob changing, the roster, the start and end of a combat. The monitored
 -- mob's rings are fed from the monitor's records after THREAT_UPDATED, at most every 1 / RATE s (§8.5). The hot mobs
 -- (Data/MobRisk.lua) are read after the marked and DANGER ones while the tick's reads stay within HOT_SHARE of
 -- READ_BUDGET (§8.4): no read more, no allocation in the tick.
@@ -69,8 +69,10 @@ MobTracker.RETRY = 5
 MobTracker.FORGET = 10
 MobTracker.SWEEP = 12
 MobTracker.TICK = "mobs"
--- SPEC-07 §8.2, §8.4, SPEC-09 Q41 (M11.4 may lower FOLLOW or HOT_SHARE against the cost bound of §8.10).
-MobTracker.FOLLOW = 2
+-- SPEC-07 §8.2, §8.4, §8.10, SPEC-09 Q41, Q52. FOLLOW was 2 until M11.4: with 2 a tick of the mobs cost 8.0 to 10.1 %
+-- more than with the switch off, over the 8 % of §8.10, so one unit per mob is followed. 1 or 2: followKeys and
+-- Data/MobRisk.lua hold no more.
+MobTracker.FOLLOW = 1
 MobTracker.HOT_SHARE = 0.5
 MobTracker.HOT_AHEAD = 20
 -- The sources in their order of priority, each with `on` (all on until M0.7: the one place the probe P5 changes).
@@ -310,6 +312,14 @@ removeEntry = function(entry, why)
 		end
 	end
 	if MobTracker.monitored == entry then MobTracker.monitored = nil end
+	-- a view may be drawn before the next tick rebuilds the list (PIN_CHANGED after a release, M11.4): no gone mob in it
+	for i = 1, MobTracker.listCount do
+		if list[i] == entry then
+			for j = i, MobTracker.listCount do list[j] = list[j + 1] end
+			MobTracker.listCount = MobTracker.listCount - 1
+			break
+		end
+	end
 	goneKey, goneWhy = entry.key, why
 	entry.key, entry.guid, entry.monitored = nil, nil, false
 	entry.holder, entry.top, entry.selfRec = nil, nil, nil
@@ -722,9 +732,17 @@ local function readRow(row, srec, token, key, interval)
 	tickReads = tickReads + 1
 end
 
--- True when `unitKey` is followed in `rings` (nil rings: the switch is off, nothing is followed).
+-- The unit keys followed in `rings`, false where none is (nil rings: the switch is off, nothing is followed). Asked once
+-- per read of a mob, so that the loops over the units compare keys and call nothing (M11.4). Two keys: FOLLOW is at
+-- most 2.
+local function followKeys(rings)
+	if not rings then return false, false end
+	local second = rings[2]
+	return rings[1].unitKey, second and second.unitKey or false
+end
+
+-- True when `unitKey` is followed in `rings`.
 local function followed(rings, unitKey)
-	if not rings or unitKey == nil then return false end
 	for k = 1, #rings do
 		if rings[k].unitKey == unitKey then return true end
 	end
@@ -739,19 +757,21 @@ local pickRow, pickP = {}, {}
 local function follow(rings, rows, count, holder, key, designated, readAt, interval, any)
 	local n = #rings
 	for k = 1, n do pickRow[k], pickP[k] = false, -huge end
+	local least = -huge   -- the lowest pick: only a row above it can enter, and most rows stop there (M11.4)
 	for i = 1, count do
 		local row = rows[i]
-		if row and row ~= holder and row.mobKey == key and row.mode == "values" and not (designated > 0 and row.role == "TANK") then
-			local p = row.scaledPercent
-			if type(p) == "number" and p == p and readAt - (row.observedAt or 0) <= Calc.MobGap(row.interval) + 1e-9 then
-				for k = 1, n do
-					if p > pickP[k] then
-						for j = n, k + 1, -1 do pickRow[j], pickP[j] = pickRow[j - 1], pickP[j - 1] end
-						pickRow[k], pickP[k] = row, p
-						break
-					end
+		local p = row and row.scaledPercent
+		if type(p) == "number" and p > least and row ~= holder and row.mobKey == key and row.mode == "values"
+			and not (designated > 0 and row.role == "TANK")
+			and readAt - (row.observedAt or 0) <= Calc.MobGap(row.interval) + 1e-9 then
+			for k = 1, n do
+				if p > pickP[k] then
+					for j = n, k + 1, -1 do pickRow[j], pickP[j] = pickRow[j - 1], pickP[j - 1] end
+					pickRow[k], pickP[k] = row, p
+					break
 				end
 			end
+			least = pickP[n]
 		end
 	end
 	-- the rings of units no longer picked are freed; the picked units keep theirs or take a free one, emptied
@@ -805,11 +825,12 @@ local function costOf(entry)
 	local count = Scanner.count
 	local recs = Scanner.records
 	local fixed = 0
-	local rings = entry.slot and slots[entry.slot] and slots[entry.slot].rings
+	local f1, f2 = followKeys(entry.slot and slots[entry.slot] and slots[entry.slot].rings)
+	local holderKey = entry.holderKey
 	for i = 1, count do
 		local srec = recs[i]
-		if srec.always or srec.role == "TANK" or (entry.holderKey and srec.unitKey == entry.holderKey)
-			or followed(rings, srec.unitKey) then
+		local unitKey = srec.unitKey
+		if srec.always or srec.role == "TANK" or (holderKey and unitKey == holderKey) or unitKey == f1 or unitKey == f2 then
 			fixed = fixed + 1
 		end
 	end
@@ -840,6 +861,8 @@ local function readMob(entry, now, period)
 	-- the units read every time (§1.6), then the others in turn from the slot's cursor
 	local budget = MobTracker.UNITS_PER_MOB
 	local fixed = 0
+	local f1, f2 = followKeys(slot.rings)
+	local holderKey = entry.holderKey
 	for i = 1, count do
 		local row = rows[i]
 		if not row then
@@ -848,8 +871,8 @@ local function readMob(entry, now, period)
 		end
 		row.scanned = false
 		local srec = recs[i]
-		if srec.always or srec.role == "TANK" or (entry.holderKey and srec.unitKey == entry.holderKey)
-			or followed(slot.rings, srec.unitKey) then
+		local unitKey = srec.unitKey
+		if srec.always or srec.role == "TANK" or (holderKey and unitKey == holderKey) or unitKey == f1 or unitKey == f2 then
 			fixed = fixed + 1
 			readRow(row, srec, token, key, interval)
 			budget = budget - 1
