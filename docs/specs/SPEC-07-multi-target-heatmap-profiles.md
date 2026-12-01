@@ -1301,3 +1301,5 @@ mob già uscito e l'ascoltatore falliva; ora un mob che esce lascia subito anche
   monitorato: il tempo compare, scende e il mob cambia di mano entro il tempo detto o il tempo sparisce; la leggibilità
   della colonna e del tooltip in combattimento e in italiano; FPS e tempi del tick in `/atw debug` con la colonna
   accesa; se il tempo è utile o distrae.
+
+*M11.5 (2026-12-01)*: scritta la [checklist M11](../checklists/M11.md), **non eseguita**.

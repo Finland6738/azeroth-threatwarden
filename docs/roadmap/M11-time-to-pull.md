@@ -11,7 +11,7 @@ stay *Unknown* with the reason; the mobs tick stays within its budget; released 
 
 *State (2026-12-01): specified (M11.1, SPEC-07 §8); the mob window (M11.1b) and the Settings window (M11.1c) are
 built; the data side (M11.2) and the column with its tooltip and bar phrases (M11.3) are built behind the switch, off:
-nothing of the time is shown yet. Its cost is measured offline (M11.4); the checklist is next.*
+nothing of the time is shown yet. Its cost is measured offline (M11.4); the checklist (M11.5) is written, not run.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `timetopull`, **off** on `main`; M11.R turns it on and tags `v1.3.0` only after
@@ -204,7 +204,11 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
   and P6 of the probe; a dungeon pull with a damage dealer rising on a mob not monitored; every *Real client* line of
   M11.2–M11.4 and SPEC-07 §8.13; a table linking each line to its section); the checklists index.
 - Done when:
-  - [ ] `M11.md` covers every *Real client* line of M11.2–M11.4.
+  - [x] `M11.md` covers every *Real client* line of M11.2–M11.4.
+  - *Done (2026-12-01)*: [`docs/checklists/M11.md`](../checklists/M11.md), **not run**: the switch on in the installed
+    copy with a backup, P2, P3, P5 and P6, the pull with a damage dealer rising on a mob not monitored, the cost (P10),
+    `FOLLOW` 1 (Q52), the mob window and the Settings window (M11.1b, M11.1c), SPEC-07 §8.13 and a table linking each
+    line to its section; the checklists index.
 - Real client: the checklist is for the owner to run.
 
 ### M11.R — Release preparation `v1.3.0`

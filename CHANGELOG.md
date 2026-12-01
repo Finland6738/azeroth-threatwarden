@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M11.5: the [in-game checklist of M11](docs/checklists/M11.md), not run yet: the time to pull (with the `timetopull`
+  switch on in the installed copy), the probe checks it depends on, its cost, the mob window and the Settings window.
 - M11.1c: a **gear button** in the title bar of the Monitor window and of the mob window: it opens the settings, and
   closes them.
 - M11.1c: **Settings in a window of its own**, beside the Monitor window, which stays on screen. It takes about 55 % of
