@@ -779,3 +779,412 @@ describe("/atw debug, section Mobs (SPEC-07 §2.6)", function()
 		falsy(text:find("Add1", 1, true), "no name")
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- Time-to-pull per mob (SPEC-07 §8, M11.2)
+---------------------------------------------------------------------------------------------------------------------
+-- The trace of every read of the tracker, tick by tick, as "tick:mob token>unit;" folded into a checksum, for a party
+-- of 4 with 8 mobs and a raid of 40 with 12 mobs, the threat moving and the holder changing once. TRACE holds the value
+-- the v0.10.0 code gives (measured on main b25a5d7, before M11.2): with the switch off the tracker must read exactly
+-- the same, tick for tick (TP-07).
+local TRACE = { party = { n = 43785, sum = 1068658605 }, raid = { n = 39185, sum = 215022180 } }
+
+local function traceOf(kind)
+	local members, mobs = nil, { { key = "boss", tokens = { "target" } } }
+	local nMobs = kind == "raid" and 13 or 8
+	for i = 1, nMobs do mobs[#mobs + 1] = { key = "m" .. i, tokens = { "nameplate" .. i } } end
+	local pull
+	if kind == "raid" then
+		members = { { key = "r1", role = "TANK" }, { key = "r2", role = "TANK" } }
+		for i = 3, 39 do members[i] = { key = "r" .. i, class = "ROGUE" } end
+		pull = newPull{ raid = true, party = members, mobs = mobs }
+	else
+		pull = newPull{ mobs = mobs }
+	end
+	local tank, other = kind == "raid" and "r1" or "tank", kind == "raid" and "r7" or "rogue"
+	pull:at(0):start():threat("boss", tank, 1000)
+	for i = 1, nMobs do pull:threat("m" .. i, tank, 1000):threat("m" .. i, other, 100 + 10 * i) end
+	if kind == "raid" then
+		for i = 1, nMobs do pull:threat("m" .. i, "r" .. (10 + i), 300 + i) end
+	end
+	if kind == "raid" then truthy(Mock.ns.Config:Set("account.settings.mobs.max", 12)) end
+	engage(pull, false)
+	local n, sum, tickNo = 0, 0, 0
+	local real = C_Secrets.ShouldUnitThreatStateBeSecret
+	C_Secrets.ShouldUnitThreatStateBeSecret = function(unit, mob)
+		if mob ~= nil then
+			local s = tickNo .. ":" .. tostring(mob) .. ">" .. tostring(unit) .. ";"
+			for i = 1, #s do
+				n = n + 1
+				sum = (sum * 31 + s:byte(i) * (n % 97 + 1)) % 2147483647
+			end
+		end
+		return real(unit, mob)
+	end
+	for t = 1, 60 do
+		tickNo = t
+		Mock.ns.Compat.Now()   -- the clock moves only with Mock.Advance
+		for i = 1, nMobs do pull:add("m" .. i, other, 8 * i) end
+		if t == 30 then pull:aggro("m2", other) end
+		Mock.Advance(0.5)
+		ticks(1)
+	end
+	C_Secrets.ShouldUnitThreatStateBeSecret = real
+	return n, sum
+end
+
+describe("time-to-pull: the switch off (TP-07)", function()
+	for _, kind in ipairs({ "party", "raid" }) do
+		it("reads exactly as v0.10.0, tick for tick, in a " .. kind, function()
+			eq(Mock.ns.Features.On("timetopull"), false)
+			local n, sum = traceOf(kind)
+			eq(n .. "/" .. sum, TRACE[kind].n .. "/" .. TRACE[kind].sum, "characters traced / checksum")
+		end)
+	end
+end)
+
+describe("time-to-pull: followed units and rings (SPEC-07 §8.2)", function()
+	before_boot(function(M) M.features = { monitor = true, multitarget = true, recording = false, timetopull = true } end)
+
+	local function ringsOf(unit)
+		local e = entryOf(unit)
+		return e, e and e.slot and MT().Slots()[e.slot].rings
+	end
+	local function keysOf(rings)
+		local keys = {}
+		for k = 1, #rings do if rings[k].unitKey then keys[#keys + 1] = rings[k].unitKey end end
+		table.sort(keys)
+		return keys
+	end
+
+	-- A party pull: the tank holds add1, the rogue rises 6 %/s of scaled threat (33 raw each 0.5 s against 1000 at
+	-- 110 %), the mage stays low. Each step: the threat, half a second, one tick.
+	local function rising()
+		local pull = newPull()
+		pull:at(0):start():threat("boss", "tank", 1000)
+			:threat("add1", "tank", 1000):threat("add1", "rogue", 770):threat("add1", "player", 110)
+			:threat("add2", "tank", 400):threat("add2", "player", 100)
+		pull:to(0)
+		engage(pull)
+		return pull
+	end
+	local function step(pull, n)
+		for _ = 1, n or 1 do
+			pull:add("add1", "rogue", 33)
+			Mock.Advance(0.5)
+			ticks(1)
+		end
+	end
+
+	it("follows the two highest candidates, not the holder, not a designated tank, with rings made with the slot", function()
+		local members = { { key = "r1", role = "TANK" }, { key = "r2", role = "TANK" } }
+		for i = 3, 39 do members[i] = { key = "r" .. i, class = "ROGUE" } end
+		local pull = newPull{ raid = true, party = members, mobs = { { key = "boss", tokens = { "target" } },
+			{ key = "m1", tokens = { "nameplate1" } } } }
+		local at0 = pull:at(0):start():threat("boss", "r1", 1000):threat("m1", "r1", 1000):threat("m1", "r2", 990)
+		for j = 3, 39 do at0:threat("m1", "r" .. j, 10 * j) end
+		engage(pull, false)
+		ticks(8)
+		local e, rings = ringsOf("m1")
+		notNil(rings, "made with the slot")
+		eq(#rings, MT().FOLLOW)
+		eq(MT().FOLLOW, 2)
+		-- the cursor reads 10 units a time: after four reads every unit was read, the two highest are r39 and r38
+		ticks(4)
+		e, rings = ringsOf("m1")
+		local want = { "unit:" .. Mock.units.Get("r38").guid, "unit:" .. Mock.units.Get("r39").guid }
+		table.sort(want)
+		deepEq(keysOf(rings), want)
+		local rows = MT().Rows(e.key)
+		for _ = 1, 3 do
+			ticks(1)
+			for i = 1, 40 do
+				if rows[i].unitKey == want[1] or rows[i].unitKey == want[2] then
+					truthy(rows[i].scanned, "read on every read of the mob, in the fixed group")
+				end
+			end
+		end
+		eq(e.holder.unitKey, "unit:" .. Mock.units.Get("r1").guid, "r1 holds it")
+		for k = 1, 2 do ne(rings[k].unitKey, e.holder.unitKey) end
+		truthy(MT().stats.lastReads <= MT().READ_BUDGET)
+	end)
+
+	it("without designated tanks every unit but the holder is a candidate; a party reads every unit anyway", function()
+		local pull = newPull{ party = { { key = "tank", class = "WARRIOR" }, { key = "rogue", class = "ROGUE" },
+			{ key = "healer", class = "PRIEST" } } }
+		pull:at(0):start():threat("boss", "tank", 1000):threat("add1", "tank", 1000):threat("add1", "healer", 800)
+			:threat("add1", "rogue", 500):threat("add1", "player", 100)
+		pull:to(0)
+		engage(pull)
+		ticks(2)
+		local e, rings = ringsOf("add1")
+		local scanner = Mock.ns.ThreatScanner
+		local key = {}
+		for i = 1, scanner.count do key[scanner.records[i].unitToken] = scanner.records[i].unitKey end
+		local want = { key.party3, key.party2 }
+		table.sort(want)
+		deepEq(keysOf(rings), want, "the healer and the rogue, the holder left out")
+		eq(e.holder.unitToken, "party1")
+	end)
+
+	it("gives a time to the second only with 5 readings over 2 s, then predicted", function()
+		local pull = rising()
+		step(pull, 3)
+		local e = entryOf("add1")
+		isNil(e.pullIn, "4 readings")
+		eq(e.pullReason, "insufficient")
+		step(pull, 1)
+		-- 5 readings over 2 s: the rogue at 70 + 3 * 4 = 82 %, 6 %/s, (100 - 82) / 6 = 3 s
+		near(e.pullUnit.scaledPercent, 82, 1e-6)
+		near(e.pullTrend, 6, 1e-6)
+		eq(e.pullIn, 3)
+		eq(e.pullConfidence, "medium")
+		eq(e.pullSamples, 5)
+		eq(e.pullUnit.unitToken, "party2")
+		near(e.netTps, 66, 1e-6, "33 raw each 0.5 s on the holder")
+		step(pull, 3)
+		near(e.pullUnit.scaledPercent, 91, 1e-6)
+		eq(e.pullIn, 2, "9 / 6 = 1.5: about 2 s")
+		eq(e.pullConfidence, "high")
+		eq(e.pullAt, e.observedAt)
+		truthy(e.hot)
+		eq(entryOf("add2").pullReason, "not-rising")
+		isNil(entryOf("add2").pullIn)
+	end)
+
+	it("a stale, secret or state-only mob has no time", function()
+		local pull = rising()
+		step(pull, 5)
+		notNil(entryOf("add1").pullIn)
+		pull:outcome("state")
+		step(pull, 1)
+		isNil(entryOf("add1").pullIn)
+		eq(entryOf("add1").pullReason, "state-only")
+		eq(entryOf("add1").netReason, "secret")
+		pull:outcome("none")
+		step(pull, 1)
+		isNil(entryOf("add1").pullIn)
+		eq(entryOf("add1").pullReason, "secret")
+		falsy(entryOf("add1").hot)
+	end)
+
+	it("restarts a ring when the holder changes, the roster changes, the slot changes hands and the combat ends", function()
+		local pull = rising()
+		step(pull, 5)
+		local e, rings = ringsOf("add1")
+		local ring = rings[1].unitKey and rings[1] or rings[2]
+		truthy(ring.count >= 5)
+		pull:aggro("add1", "rogue")
+		step(pull, 1)
+		truthy(ring.count <= 1, "a new holder: " .. ring.count)
+		isNil(e.pullIn)
+		step(pull, 4)
+		truthy(ring.count >= 4 or rings[1].count + rings[2].count >= 4)
+		Mock.group.Set{ members = { "tank", "rogue", "healer", { key = "hunter", class = "HUNTER" } } }
+		ticks(1)
+		for k = 1, 2 do truthy(rings[k].count <= 1, "the roster: " .. rings[k].count) end
+		pull:stop()
+		for k = 1, 2 do eq(rings[k].count, 0, "the end of the combat") ; falsy(rings[k].unitKey) end
+	end)
+
+	it("a gap longer than max(2 * I, 1 s) restarts the ring", function()
+		local pull = rising()
+		step(pull, 5)
+		local _, rings = ringsOf("add1")
+		local ring = rings[1].unitKey and rings[1] or rings[2]
+		local before = ring.count
+		Mock.Advance(1.2)
+		ticks(1)
+		eq(ring.count, 1, "1.7 s after the last sample at I = 0.5 s (was " .. before .. ")")
+	end)
+
+	it("the monitored mob's rings are fed from the monitor at most every 0.5 s; its time is the monitor's", function()
+		local pull = newPull()
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "rogue", 770):threat("add1", "tank", 100)
+		pull:to(0)
+		engage(pull)
+		for _ = 1, 20 do
+			pull:add("boss", "rogue", 13)
+			Mock.Advance(0.2)   -- the monitor scans at 5 Hz
+			if _ % 5 == 0 then ticks(1) end
+		end
+		local mon = MT().monitored
+		local rings = MT().MonitorRings()
+		local fed = 0
+		for k = 1, #rings do if rings[k].unitKey then fed = math.max(fed, rings[k].count) end end
+		truthy(fed >= 7 and fed <= 9, "about one sample each 0.5 s in 4 s: " .. fed)
+		truthy(mon.pullFromMonitor)
+		local row = Mock.ns.ThreatModel.RowOf("party2")
+		eq(mon.pullIn, row.overtakeIn, "the monitor's own time")
+		if row.overtakeIn == nil then eq(mon.pullReason, row.overtakeReason) end
+		notNil(mon.netTps)
+		pull:target("player", "add1")
+		ticks(1)
+		for k = 1, #rings do eq(rings[k].count, 0, "another monitored mob") end
+	end)
+end)
+
+describe("time-to-pull: the hot pass (SPEC-07 §8.4)", function()
+	before_boot(function(M) M.features = { monitor = true, multitarget = true, recording = false, timetopull = true } end)
+
+	-- `others` mobs on nameplates (a slot each, `slots` places), the first `hot` of them with a unit close to the pull.
+	local function crowd(kind, slots, others, hot)
+		local mobs = { { key = "boss", tokens = { "target" } } }
+		for i = 1, others do mobs[#mobs + 1] = { key = "m" .. i, tokens = { "nameplate" .. i } } end
+		local pull, tank, dps
+		if kind == "raid" then
+			local members = { { key = "r1", role = "TANK" } }
+			for i = 2, 39 do members[i] = { key = "r" .. i, class = "ROGUE" } end
+			pull = newPull{ raid = true, party = members, mobs = mobs }
+			tank, dps = "r1", "r5"
+		else
+			-- a party of five and a pet: 6 units, 7 reads a mob (SPEC-07 §8.3)
+			pull = newPull{ mobs = mobs, party = { PARTY[1], PARTY[2], PARTY[3], { key = "hunter", class = "HUNTER" } } }
+			Mock.units.Add("wolf", { class = "HUNTER" })
+			Mock.units.SetToken("pet", "wolf")
+			Mock.Fire("UNIT_PET", "player")
+			tank, dps = "tank", "rogue"
+		end
+		local at0 = pull:at(0):start():threat("boss", tank, 1000)
+		for i = 1, others do at0:threat("m" .. i, tank, 1000):threat("m" .. i, dps, i <= hot and 990 or 200) end
+		truthy(Mock.ns.Config:Set("account.settings.mobs.max", slots))
+		engage(pull, false)
+		return pull
+	end
+
+	-- The intervals of the mobs after the warm-up, and the reads per tick (never over READ_BUDGET).
+	local function measure(n)
+		local worst = 0
+		for _ = 1, n do
+			Mock.Advance(0.5)
+			ticks(1)
+			if MT().stats.lastReads > worst then worst = MT().stats.lastReads end
+		end
+		return worst
+	end
+
+	for _, case in ipairs({
+		{ kind = "party", slots = 8, hot = 2, hotI = 0.5, otherI = 1, hotReads = 14 },
+		{ kind = "raid", slots = 8, hot = 1, hotI = 0.5, otherI = 1.5, hotReads = 11 },
+		{ kind = "raid", slots = 12, hot = 1, hotI = 0.5, otherI = 2.5, hotReads = 11 },
+	}) do
+		it(("a %s with %d slots: %d hot every 0.5 s, the others every %.1f s, within READ_BUDGET"):format(case.kind,
+			case.slots, case.hot, case.otherI), function()
+			local pull = crowd(case.kind, case.slots, case.slots - 1, case.hot + 1)
+			measure(30)
+			local worst = measure(12)
+			truthy(worst <= MT().READ_BUDGET, "worst tick " .. worst)
+			eq(MT().stats.hotMobs, case.hot)
+			eq(MT().stats.hotReads, case.hotReads, "within HOT_SHARE (20 reads)")
+			local hotSeen, others = 0, 0
+			local list, n = MT().List()
+			for i = 1, n do
+				local e = list[i]
+				if not e.monitored then
+					if e.readHot then
+						hotSeen = hotSeen + 1
+						near(e.interval, case.hotI, 1e-9)
+					else
+						others = others + 1
+						near(e.interval, case.otherI, 1e-9, "the others")
+					end
+				end
+			end
+			eq(hotSeen, case.hot)
+			eq(others, case.slots - 1 - case.hot)
+			local _ = pull
+		end)
+	end
+
+	it("reads at least one mob per tick and nothing outside the tick", function()
+		local pull = crowd("party", 8, 7, 3)
+		measure(10)
+		MT().READ_BUDGET = 1
+		ticks(1)
+		truthy(MT().stats.mobsRead > 0)
+		MT().READ_BUDGET = 40
+		local outside = readsDuring(function() pull:add("m1", "rogue", 1) end)
+		isNil(outside.nameplate1, "no read outside the tick")
+	end)
+
+	it("allocates nothing per tick after the warm-up, in a raid of 40 with 8 mobs", function()
+		local members = { { key = "r1", role = "TANK" } }
+		for i = 2, 39 do members[i] = { key = "r" .. i, class = "ROGUE" } end
+		local mobs = { { key = "boss", tokens = { "target" } } }
+		for i = 1, 9 do mobs[#mobs + 1] = { key = "m" .. i, tokens = { "nameplate" .. i } } end
+		local pull = newPull{ raid = true, party = members, mobs = mobs }
+		pull:at(0):start()
+		for i = 1, 9 do pull:threat("m" .. i, "r1", 1000):threat("m" .. i, "r5", 900) end
+		engage(pull, false)
+		ticks(30)
+		local guidOf = {}
+		for i = 1, 9 do guidOf["nameplate" .. i] = Mock.units.Get("m" .. i).guid end
+		guidOf.target = Mock.units.Get("boss").guid
+		UnitExists = function(u) return guidOf[u] ~= nil or u == "player" or u:find("^raid") ~= nil end
+		UnitIsDead = function() return false end
+		UnitCanAttack = function(_, u) return guidOf[u] ~= nil end
+		UnitAffectingCombat = function() return true end
+		UnitGUID = function(u) return guidOf[u] end
+		UnitIsUnit = function() return false end
+		C_Secrets.ShouldUnitThreatStateBeSecret = function() return false end
+		C_Secrets.ShouldUnitThreatValuesBeSecret = function() return false end
+		-- a rising unit on every mob: the rings fill and wrap, the hot pass runs
+		local clock = 0
+		local t0 = GetTime()
+		GetTime = function() return t0 + clock * 0.5 end
+		UnitDetailedThreatSituation = function(unit)
+			if unit == "raid1" then return true, 3, 100, 100, 100000 end
+			if unit == "raid5" then return false, 0, 80 + (clock % 10), 88, 88000 + 10 * clock end
+			return false, 0, 40, 44, 44000
+		end
+		UnitThreatPercentageOfLead = function() return 150 end
+		UnitThreatLeadSituation = function() return 0 end
+		for _ = 1, 30 do clock = clock + 1; MT().Tick() end
+		local grown = math.huge
+		for _ = 1, 3 do
+			collectgarbage("collect")
+			collectgarbage("stop")
+			local before = collectgarbage("count")
+			for _ = 1, 300 do clock = clock + 1; MT().Tick() end
+			grown = math.min(grown, collectgarbage("count") - before)
+			collectgarbage("restart")
+		end
+		truthy(grown < 4, "grew by " .. grown .. " KB")
+		truthy(MT().stats.hotMobs >= 1, "the hot pass ran")
+		truthy(MT().stats.lastReads <= MT().READ_BUDGET)
+	end)
+end)
+
+describe("time-to-pull: /atw debug (SPEC-07 §8.11)", function()
+	before_boot(function(M) M.features = { monitor = true, multitarget = true, recording = false, timetopull = true } end)
+
+	it("has the Time-to-pull line, counts and reasons only", function()
+		local pull = standard()
+		ticks(3)
+		local text = Mock.ns.Diagnostics.Report()
+		contains(text, "Time-to-pull: on · hot ")
+		contains(text, "of 20 reads) · followed ")
+		contains(text, " · no time: insufficient ")
+		contains(text, " · net: ")
+		for _, unit in ipairs({ "boss", "add1", "add2" }) do
+			falsy(text:find(Mock.units.Get(unit).guid, 1, true), unit)
+		end
+		local _ = pull
+	end)
+end)
+
+describe("time-to-pull: the switch off has no line and no field", function()
+	it("no Time-to-pull line, no rings, no pull fields", function()
+		local pull = standard()
+		ticks(3)
+		falsy(Mock.ns.Diagnostics.Report():find("Time-to-pull", 1, true))
+		local list, n = MT().List()
+		for i = 1, n do
+			isNil(list[i].pullReason)
+			isNil(list[i].hot)
+			if list[i].slot then isNil(MT().Slots()[list[i].slot].rings) end
+		end
+		isNil(MT().MonitorRings())
+		local _ = pull
+	end)
+end)

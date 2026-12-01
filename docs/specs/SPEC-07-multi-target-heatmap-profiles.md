@@ -1239,8 +1239,19 @@ L'ordine delle frasi di §2.3 (*M7.3*) resta, con due cambi solo con l'interrutt
 | Step | Test e casi |
 |---|---|
 | **M11.2** | `test_threat_calc.lua`: `ThreatCalc.MOB` (5 campioni, 2 s, finestra 5 s), `Fit` con e senza regole (il monitor identico), il buco `max(2 · I, 1 s)`, i motivi di `Overtake`. `test_multi_mob.lua`: unità seguite (le due più alte, tank designati esclusi, senza tank designati, il party che le legge già tutte), anelli creati con il posto e mai nel tick, ogni azzeramento di §8.2 (buco, detentore, unità che esce, posto perso, mob monitorato, roster, inizio e fine del combattimento), il passo dei caldi dentro `HOT_SHARE` e `READ_BUDGET` in un party e in un raid da 40 con 8 e 12 posti (gli intervalli della tabella di §8.3), almeno un mob per tick, nessuna lettura fuori dal tick, nessuna allocazione, il mob monitorato riempito al più ogni 0,5 s; interruttore spento come la `v0.10.0` (nessun anello, stesse letture tick per tick). `test_mob_risk.lua`: i tempi al secondo di pull scritti (salita lineare, rumorosa, piatta, in discesa, oltre 10 s, `p ≥ 100`), la confidenza, la threat netta con grezzi leggibili, segreti e mancanti, *state only* e UNKNOWN senza tempo, un mob `stale` senza tempo, il pareggio dell'ordine. `test_features.lua` e `test_diagnostics.lua`: l'interruttore e le righe *Time-to-pull* |
+| *M11.2 (fatto)* | come sopra; in più la traccia di ogni lettura, tick per tick, con l'interruttore spento confrontata con quella del codice della `v0.10.0` (party di 4 con 8 mob, raid da 40 con 12), e il party della tabella di §8.3 con 6 unità (cinque giocatori e un pet) |
 | **M11.3** | `test_focus_list.lua`: la colonna in ogni riga di §8.7 e nelle tre modalità dei segni, il tooltip con le categorie e le età, la barra (frasi 1 e 1b), la larghezza minima nelle due lingue, la demo, l'interruttore spento (lista come la `v0.10.0`); `test_coach_wording.lua`: le chiavi nuove (*may*, *about*, nessun *will*); `test_ui_texts.lua`; `test_marks.lua` |
 | **M11.4** | `Tests/long/test_multi_mob_long.lua` con l'interruttore acceso: 8 e 12 mob, esiti misti per mob (valori, *state only*, segreti, `stale`), detentori che cambiano, mob dimenticati e di ritorno, il mob fissato, un `/reload` in combattimento; il limite di §8.10 (8 % sullo stesso tick spento, 5 % sotto il monitor, nessun frame oltre 1 000 000 istruzioni); `test_monitor_budget.lua` e `test_memory.lua` |
+
+*M11.2 (2026-12-01)*: costruito dietro l'interruttore. Le unità seguite si scelgono **dopo** ogni lettura fra le righe
+fresche in `values` del mob (dalla lettura seguente sono nel gruppo fisso) e i campioni di quella stessa lettura entrano
+subito nei loro anelli; la stima grezza dei caldi è la regressione con le regole `ThreatCalc.ROUGH` (3 campioni su
+0,5 s nella stessa finestra di 5 s); l'intervallo atteso di un mob letto nel passo dei caldi è `1 / RATE`, quello degli
+altri le volte della rotazione contate senza i caldi. **Una differenza dal testo di §8.7**: oggi `Compat.Threat.Read`
+porta in `state` (motivo `secret`) l'intera lettura appena uno dei cinque valori è segreto, quindi il caso *grezzi
+segreti ma scalati leggibili* non c'è: un mob così è *state only* senza tempo, con la threat netta *Not available*
+`secret`. Cambiarlo toccherebbe il monitor (MT-03), quindi aspetta il probe (P2, P3) e M0.7 ([SPEC-09 Q41](SPEC-09-risks-open-questions.md)).
+Per i test e `/atw debug` il tracker espone in sola lettura `MobTracker.Slots()` e `MobTracker.MonitorRings()`.
 
 ### 8.13 Cosa aspetta il probe e il gioco
 

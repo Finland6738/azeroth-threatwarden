@@ -265,3 +265,185 @@ describe("the order of the Dungeon Focus (SPEC-07 §2.1, Q27)", function()
 		falsy(R().Before(a, b))
 	end)
 end)
+
+-- Time-to-pull per mob (SPEC-07 §8.3-§8.8, M11.2): MobRisk.Pull on rings written by hand, as Data/MobTracker.lua fills
+-- them; the rows of the read at `now`.
+local function C() return Mock.ns.ThreatCalc end
+local W, AHEAD = 82, 20
+
+-- A ring of `unit` (its row) on `holderKey`: p(t) and d(t) at every 0.5 s from `from` to now.
+local function ring(rowOf, holderKey, from, pfn, dfn, step)
+	local r = C().NewMobRing()
+	C().ResetMobRing(r, rowOf.unitKey)
+	r.row = rowOf
+	local t0 = now()
+	step = step or 0.5
+	local t = t0 - from
+	while t <= t0 + 1e-9 do
+		C().PushMob(r, t, pfn(t - t0), dfn and dfn(t - t0) or nil, step)
+		t = t + step
+	end
+	r.holderKey = holderKey
+	return r
+end
+
+-- A mob held by the tank, with a mage rising: the entry evaluated on its rows, then Pull. `p` the mage's last %, the
+-- ring from `p(x)` with x the seconds before now (x <= 0).
+local function pullOf(t)
+	local holder = t.mode == "state" and tank{ tank = true, g = 3, reason = t.reason } or tank{ p = 100, tank = true, g = 3 }
+	holder.rawThreat = 10000
+	local mage = row{ token = "party3", key = "unit:mage", p = t.p and t.p(0) or nil, g = t.g, mode = t.mode,
+		reason = t.reason }
+	mage.rawThreat = t.raw
+	local rows = { holder, mage }
+	local e = entry()
+	R().Evaluate(e, rows, #rows, now(), t.unknown, t.designated or 1, 1)
+	e.observedAt = now()
+	local rings = { ring(mage, t.holderKey or holder.unitKey, t.span or 4, t.p or function() return 0 end, t.d) }
+	if t.empty then C().ResetMobRing(rings[1], false) end
+	R().Pull(e, rings, #rings, now(), now(), W, AHEAD)
+	return e
+end
+
+describe("the time to pull of a mob (SPEC-07 §8.3)", function()
+	it("a straight rise: the seconds to 100 %, rounded up, predicted with its confidence", function()
+		local e = pullOf{ p = function(x) return 70 + 6 * x end }
+		eq(e.pullIn, 5, "(100 - 70) / 6 = 5")
+		isNil(e.pullReason)
+		near(e.pullTrend, 6, 1e-9)
+		eq(e.pullConfidence, "high")
+		eq(e.pullSamples, 9)
+		near(e.pullSpan, 4, 1e-9)
+		eq(e.pullUnit.unitKey, "unit:mage")
+		eq(e.pullAt, now())
+		truthy(e.hot)
+		e = pullOf{ p = function(x) return 76 + 7 * x end }
+		eq(e.pullIn, 4, "24 / 7 = 3.4: about 4 s")
+	end)
+
+	it("never with fewer than 5 readings over 2 s: insufficient, and only medium or high confidence", function()
+		local e = pullOf{ p = function(x) return 70 + 6 * x end, span = 1.5 }
+		isNil(e.pullIn)
+		eq(e.pullReason, "insufficient")
+		truthy(e.hot, "the rough trend already makes it hot")
+		local noisy = { 0, 9, -8, 7, -9, 8, -7, 9, 0 }
+		local i = 0
+		e = pullOf{ p = function(x) i = i + 1 return 80 + 1.5 * x + (noisy[i] or 0) end }
+		isNil(e.pullIn)
+		eq(e.pullReason, "low-confidence")
+	end)
+
+	it("flat, falling, beyond 10 s, already at 100 %", function()
+		eq(pullOf{ p = function() return 60 end }.pullReason, "not-rising")
+		eq(pullOf{ p = function(x) return 60 - 3 * x end }.pullReason, "not-rising")
+		local e = pullOf{ p = function(x) return 40 + 3 * x end }
+		eq(e.pullReason, "beyond")
+		truthy(e.hot, "60 / 3 = 20 s: within HOT_AHEAD, hot")
+		e = pullOf{ p = function(x) return 30 + 3 * x end }
+		falsy(e.hot, "70 / 3 = 23 s: not hot")
+		eq(pullOf{ p = function(x) return 100 end }.pullReason, "has-aggro")
+	end)
+
+	it("a mob state only, UNKNOWN, stale or without a holder never has a time", function()
+		local e = pullOf{ g = 1, mode = "state", p = nil }
+		isNil(e.pullIn)
+		eq(e.pullReason, "state-only")
+		eq(e.netReason, "state-only")
+		e = pullOf{ g = 1, mode = "state", reason = "secret", p = nil }
+		eq(e.netReason, "secret", "the values were secret")
+		e = pullOf{ p = function(x) return 70 + 6 * x end, unknown = "stale" }
+		isNil(e.pullIn)
+		eq(e.pullReason, "stale")
+		falsy(e.hot)
+		e = pullOf{ p = function(x) return 70 + 6 * x end, unknown = "secret" }
+		eq(e.pullReason, "secret")
+		-- no watched unit holds it
+		local mage = row{ token = "party3", key = "unit:mage", p = 90 }
+		local x = entry()
+		R().Evaluate(x, { mage }, 1, now(), nil, 0, 1)
+		x.observedAt = now()
+		R().Pull(x, { ring(mage, "unit:party1", 4, function(s) return 70 + 6 * s end) }, 1, now(), now(), W, AHEAD)
+		isNil(x.pullIn)
+		eq(x.pullReason, "no-holder")
+		eq(x.netReason, "no-holder")
+	end)
+
+	it("alone: no unit to follow; a ring on another holder or from an older read does not count", function()
+		eq(pullOf{ p = function(x) return 70 + 6 * x end, empty = true }.pullReason, "alone")
+		local e = pullOf{ p = function(x) return 70 + 6 * x end, holderKey = "unit:other" }
+		eq(e.pullReason, "insufficient")
+	end)
+
+	it("the shortest of the followed units, with its unit", function()
+		local holder = tank{ p = 100, tank = true, g = 3 }
+		local a = row{ token = "party2", key = "unit:a", p = 70 }
+		local b = row{ token = "party3", key = "unit:b", p = 88 }
+		local e = entry()
+		R().Evaluate(e, { holder, a, b }, 3, now(), nil, 1, 1)
+		e.observedAt = now()
+		local rings = { ring(a, holder.unitKey, 4, function(x) return 70 + 6 * x end),
+			ring(b, holder.unitKey, 4, function(x) return 88 + 4 * x end) }
+		R().Pull(e, rings, 2, now(), now(), W, AHEAD)
+		eq(e.pullIn, 3, "12 / 4 = 3 before 30 / 6 = 5")
+		eq(e.pullUnit.unitKey, "unit:b")
+		near(e.hotAhead, 3, 1e-9)
+		eq(e.hotP, 88)
+	end)
+end)
+
+describe("the net threat per second of a mob (SPEC-07 §8.6)", function()
+	it("comes from the readable raw threat only, with its confidence even low", function()
+		local e = pullOf{ p = function(x) return 70 + 6 * x end, raw = 9000, d = function(x) return -1000 + 1240 * x end }
+		near(e.netTps, 1240, 1e-6)
+		eq(e.netConfidence, "high")
+		eq(e.netSamples, 9)
+		isNil(e.netReason)
+		local wob = { 300, -400, 500, -300, 200, -500, 400, -200, 0 }
+		local i = 0
+		e = pullOf{ p = function(x) return 70 + 6 * x end, raw = 9000,
+			d = function(x) i = i + 1 return -1000 + 60 * x + wob[i] end }
+		notNil(e.netTps)
+		eq(e.netConfidence, "low", "shown, attenuated")
+	end)
+
+	it("missing without raw threat, insufficient with too few samples", function()
+		local e = pullOf{ p = function(x) return 70 + 6 * x end }
+		isNil(e.netTps)
+		eq(e.netReason, "missing")
+		eq(e.pullIn, 5, "the time does not need it")
+		e = pullOf{ p = function(x) return 70 + 6 * x end, raw = 9000, d = function(x) return 100 * x end, span = 1 }
+		eq(e.netReason, "insufficient")
+	end)
+
+	it("follows NET_SCALE, the one place of probe P2", function()
+		eq(R().NET_SCALE, 1)
+		R().NET_SCALE = 100
+		local e = pullOf{ p = function(x) return 70 + 6 * x end, raw = 9000, d = function(x) return 124000 * x end }
+		near(e.netTps, 1240, 1e-6)
+		R().NET_SCALE = 1
+	end)
+end)
+
+describe("the order with the timetopull switch (SPEC-07 §8.8)", function()
+	before_boot(function(M) M.features = { monitor = true, multitarget = true, recording = false, timetopull = true } end)
+
+	it("compares the margin in whole points, then a mob with a time first, the shortest", function()
+		local function e(name, n, margin, pullIn)
+			return { name = name, n = n, state = "WARNING", reason = "near", margin = margin, pullIn = pullIn }
+		end
+		local list = { e("m13none", 1, 13.2), e("m13t6", 2, 12.8, 6), e("m13t3", 3, 13.4, 3), e("m10", 4, 10.4) }
+		R().Order(list, #list)
+		local names = {}
+		for i, item in ipairs(list) do names[i] = item.name end
+		deepEq(names, { "m10", "m13t3", "m13t6", "m13none" })
+	end)
+end)
+
+describe("the order without the switch (TP-07)", function()
+	it("compares the exact margin and never looks at a time", function()
+		local a = { n = 1, state = "WARNING", reason = "near", margin = 13.4, pullIn = 2 }
+		local b = { n = 2, state = "WARNING", reason = "near", margin = 12.8 }
+		truthy(R().Before(b, a))
+		eq(Mock.ns.Features.On("timetopull"), false)
+	end)
+end)

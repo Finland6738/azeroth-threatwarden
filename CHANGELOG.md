@@ -46,6 +46,18 @@ All notable changes to this project are documented here. The format follows
   unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
   only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
   both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
+- M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
+  the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
+  percentage (not the holder, not a designated tank) and reads them on every read of the mob, each with a ring of 16
+  samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
+  hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
+  medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
+  second comes only from readable raw values. The *hot* mobs (a followed unit near the pull) are read on every tick
+  after the marked and DANGER ones, within half of the read budget, never over it, allocating nothing; the monitored
+  mob takes the monitor's own time and feeds its rings from the monitor at most every 0.5 s. With the switch on the
+  order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
+  *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
+  trace), and the monitor does not change.
 
 ## [0.10.0] - 2026-11-30
 

@@ -35,6 +35,16 @@
 -- The reach (§1.4): "unknown", "all", "focus-boss", "target", "none", with reachReason ("no-guid", "no-compare",
 -- "secret", "nameplates-off", "no-answer"); it sets the capability otherMobs. Bus: MOBS_UPDATED() after each tick and at
 -- the end of a combat. Nothing is saved (MT-05); no name or GUID in an event or in /atw debug.
+--
+-- Time-to-pull per mob (SPEC-07 §8, M11.2), only with the `timetopull` switch (TP-07: off, nothing of this exists and
+-- every tick reads as in v0.10.0): each slot has FOLLOW rings made with it (slotOf), the monitored mob FOLLOW of its own.
+-- After each read the FOLLOW candidates with the highest scaled % (not the holder, not a designated tank) are chosen;
+-- from the next read they join the units read every time (inside UNITS_PER_MOB). Each read pushes a sample of each
+-- followed unit read in `values`; a ring restarts on a gap over max(2 * I, 1 s), a new holder, its unit leaving the
+-- pair, the slot changing hands, the monitored mob changing, the roster, the start and end of a combat. The monitored
+-- mob's rings are fed from the monitor's records after THREAT_UPDATED, at most every 1 / RATE s (§8.5). The hot mobs
+-- (Data/MobRisk.lua) are read after the marked and DANGER ones while the tick's reads stay within HOT_SHARE of
+-- READ_BUDGET (§8.4): no read more, no allocation in the tick.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -45,6 +55,7 @@ ns.MobTracker, ns.modules.MobTracker = MobTracker, MobTracker
 local Compat = ns.Compat
 local Unit, Threat = Compat.Unit, Compat.Threat
 local Risk = ns.MobRisk
+local Calc = ns.ThreatCalc
 -- The real modules: demo mode puts invented ones in ns.TargetTracker and ns.ThreatScanner (Core/Demo.lua).
 local RealTracker, RealScanner = ns.TargetTracker, ns.ThreatScanner
 local type, pairs, ipairs, floor, ceil = type, pairs, ipairs, math.floor, math.ceil
@@ -58,6 +69,10 @@ MobTracker.RETRY = 5
 MobTracker.FORGET = 10
 MobTracker.SWEEP = 12
 MobTracker.TICK = "mobs"
+-- SPEC-07 §8.2, §8.4, SPEC-09 Q41 (M11.4 may lower FOLLOW or HOT_SHARE against the cost bound of §8.10).
+MobTracker.FOLLOW = 2
+MobTracker.HOT_SHARE = 0.5
+MobTracker.HOT_AHEAD = 20
 -- The sources in their order of priority, each with `on` (all on until M0.7: the one place the probe P5 changes).
 MobTracker.SOURCES = {
 	{ kind = "monitored", on = true },
@@ -136,7 +151,8 @@ local fight = { wide = false, stable = false, monitorRead = false, monitorNone =
 	guidSecret = false, compareOk = false, compareRefused = false }
 
 -- /atw debug: counts only.
-local stats = { ticks = 0, reads = 0, lastReads = 0, mobsRead = 0, turns = 1, events = {}, bySource = {} }
+local stats = { ticks = 0, reads = 0, lastReads = 0, mobsRead = 0, turns = 1, events = {}, bySource = {},
+	hotMobs = 0, hotReads = 0 }
 for _, kind in ipairs(KINDS) do
 	stats.events[kind] = 0
 	stats.bySource[kind] = { values = 0, state = 0, none = 0 }
@@ -158,6 +174,12 @@ local function sourceOn(kind)
 end
 
 local function switchOn() return ns.Features ~= nil and ns.Features.On("multitarget") end
+-- The time to pull per mob (SPEC-07 §8.11): the `timetopull` switch, only with `multitarget`.
+local function ttpOn() return switchOn() and ns.Features.On("timetopull") end
+MobTracker.TimeToPullOn = ttpOn
+
+local monRings = nil          -- the monitored mob's rings (§8.5), made at Enable with the switch on
+local monFedAt = -huge        -- the last time they were fed
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Settings
@@ -190,6 +212,8 @@ local function clearReading(entry)
 	entry.holder, entry.top, entry.selfRec, entry.topPercent, entry.topSituation, entry.margin = nil, nil, nil, nil, nil, nil
 	entry.tankOnList, entry.designated, entry.marked, entry.readThisTick = false, 0, false, false
 	entry.allSecret = false
+	entry.readHot = false
+	if ttpOn() then Risk.ClearPull(entry) end
 end
 
 local function newEntry(key, guid, now)
@@ -293,9 +317,22 @@ removeEntry = function(entry, why)
 	pool[#pool + 1] = entry
 end
 
+-- Empties rings (and gives them to no unit): §8.2.
+local function resetRings(rings)
+	if not rings then return end
+	for k = 1, #rings do Calc.ResetMobRing(rings[k], false) end
+end
+
+local function resetAllRings()
+	for _, slot in ipairs(slots) do resetRings(slot.rings) end
+	resetRings(monRings)
+	monFedAt = -huge
+end
+
 local function clearAll()
 	while MobTracker.count > 0 do removeEntry(mobs[MobTracker.count], nil) end
 	for _, slot in ipairs(slots) do slot.entry = nil end
+	resetAllRings()
 	MobTracker.monitored = nil
 	MobTracker.listCount = 0
 	for i = #list, 1, -1 do list[i] = nil end
@@ -481,6 +518,7 @@ local function checkRoster()
 	sweepCount = k
 	if sweepCursor > k then sweepCursor = 0 end
 	for _, slot in ipairs(slots) do slot.cursor = 0 end   -- §1.7: the roster changed, readings kept
+	resetAllRings()   -- §8.2: the followed units are rows of the roster
 	return true
 end
 
@@ -501,6 +539,8 @@ local function syncMonitored(now)
 	local key = Tracker and Tracker.mobKey or nil
 	local mon = MobTracker.monitored
 	if mon and mon.key == key then return mon end
+	resetRings(monRings)   -- §8.5: another monitored mob
+	monFedAt = -huge
 	if mon then
 		Risk.Leave(mon)   -- while still monitored: its state was the monitor's, never announced
 		mon.monitored = false
@@ -641,12 +681,20 @@ local function newRow()
 	return row
 end
 
+-- FOLLOW rings, made once (with the slot, or for the monitored mob at Enable): §8.2.
+local function newRings()
+	local rings = {}
+	for k = 1, MobTracker.FOLLOW do rings[k] = Calc.NewMobRing() end
+	return rings
+end
+
 local function slotOf(s)
 	local slot = slots[s]
 	if not slot then
 		slot = { rows = {}, entry = nil, cursor = 0 }
 		slots[s] = slot
 	end
+	if not slot.rings and ttpOn() then slot.rings = newRings() end
 	return slot
 end
 
@@ -657,9 +705,11 @@ local function clearRows(slot)
 		row.mobKey, row.observedAt, row.mode, row.reason, row.scanned = nil, 0, "none", nil, false
 	end
 	slot.cursor = 0
+	resetRings(slot.rings)   -- §8.2: the slot changes hands
 end
 
 local tickReads = 0
+local tickDesignated = 0
 
 local function readRow(row, srec, token, key, interval)
 	if row.unitToken ~= srec.unitToken then
@@ -672,15 +722,94 @@ local function readRow(row, srec, token, key, interval)
 	tickReads = tickReads + 1
 end
 
+-- True when `unitKey` is followed in `rings` (nil rings: the switch is off, nothing is followed).
+local function followed(rings, unitKey)
+	if not rings or unitKey == nil then return false end
+	for k = 1, #rings do
+		if rings[k].unitKey == unitKey then return true end
+	end
+	return false
+end
+
+-- The followed units of a mob (§8.2): the FOLLOW candidates with the highest fresh scaled % read on `key` (not the
+-- holder, not a designated tank), ties in the order of the scanner's units; each keeps its ring, a new one gets a ring
+-- emptied; then a sample of each followed unit read at `readAt` (every one newer for the monitored mob), with d when
+-- the raw threat of the unit and of the holder are both readable. Allocation-free.
+local pickRow, pickP = {}, {}
+local function follow(rings, rows, count, holder, key, designated, readAt, interval, any)
+	local n = #rings
+	for k = 1, n do pickRow[k], pickP[k] = false, -huge end
+	for i = 1, count do
+		local row = rows[i]
+		if row and row ~= holder and row.mobKey == key and row.mode == "values" and not (designated > 0 and row.role == "TANK") then
+			local p = row.scaledPercent
+			if type(p) == "number" and p == p and readAt - (row.observedAt or 0) <= Calc.MobGap(row.interval) + 1e-9 then
+				for k = 1, n do
+					if p > pickP[k] then
+						for j = n, k + 1, -1 do pickRow[j], pickP[j] = pickRow[j - 1], pickP[j - 1] end
+						pickRow[k], pickP[k] = row, p
+						break
+					end
+				end
+			end
+		end
+	end
+	-- the rings of units no longer picked are freed; the picked units keep theirs or take a free one, emptied
+	for k = 1, n do
+		local r = rings[k]
+		if r.unitKey then
+			local kept = false
+			for j = 1, n do
+				local row = pickRow[j]
+				if row and row.unitKey == r.unitKey then kept = true; r.row = row; break end
+			end
+			if not kept then Calc.ResetMobRing(r, false) end
+		end
+	end
+	for j = 1, n do
+		local row = pickRow[j]
+		if row and not followed(rings, row.unitKey) then
+			for k = 1, n do
+				local r = rings[k]
+				if not r.unitKey then
+					Calc.ResetMobRing(r, row.unitKey)
+					r.row = row
+					break
+				end
+			end
+		end
+	end
+	if not holder then return end   -- TP-06: no sample without a known holder
+	local holderKey = holder.unitKey
+	local hraw = holder.mode == "values" and holder.rawThreat or nil
+	for k = 1, n do
+		local r = rings[k]
+		local row = r.unitKey and r.row
+		if row then
+			if r.holderKey and r.holderKey ~= holderKey then Calc.ResetMobRing(r, nil); r.row = row end   -- a new holder
+			local at = row.observedAt
+			if row.mobKey == key and row.mode == "values" and type(row.scaledPercent) == "number"
+				and (any or (type(at) == "number" and at >= readAt - 1e-9)) then
+				local raw = row.rawThreat
+				local d = nil
+				if type(raw) == "number" and type(hraw) == "number" then d = raw - hraw end
+				if Calc.PushMob(r, at, row.scaledPercent, d, interval) then r.holderKey = holderKey end
+			end
+		end
+	end
+end
+
 -- How many reads one read of a mob costs: its units and the lead of the holder.
 local function costOf(entry)
 	local Scanner = RealScanner
 	local count = Scanner.count
 	local recs = Scanner.records
 	local fixed = 0
+	local rings = entry.slot and slots[entry.slot] and slots[entry.slot].rings
 	for i = 1, count do
 		local srec = recs[i]
-		if srec.always or srec.role == "TANK" or (entry.holderKey and srec.unitKey == entry.holderKey) then
+		if srec.always or srec.role == "TANK" or (entry.holderKey and srec.unitKey == entry.holderKey)
+			or followed(rings, srec.unitKey) then
 			fixed = fixed + 1
 		end
 	end
@@ -719,7 +848,8 @@ local function readMob(entry, now, period)
 		end
 		row.scanned = false
 		local srec = recs[i]
-		if srec.always or srec.role == "TANK" or (entry.holderKey and srec.unitKey == entry.holderKey) then
+		if srec.always or srec.role == "TANK" or (entry.holderKey and srec.unitKey == entry.holderKey)
+			or followed(slot.rings, srec.unitKey) then
 			fixed = fixed + 1
 			readRow(row, srec, token, key, interval)
 			budget = budget - 1
@@ -775,6 +905,7 @@ local function readMob(entry, now, period)
 	end
 	entry.observedAt = now
 	entry.allSecret = any and allSecret
+	if slot.rings then follow(slot.rings, rows, count, holder, key, tickDesignated, now, interval, false) end
 	if onList then entry.lastOnListAt = now end
 	local mode = best or "none"
 	local by = stats.bySource[kind] or stats.bySource.lookup
@@ -867,6 +998,7 @@ local function retryWaits(entry, now)
 end
 
 local readMobs, tickNow, tickPeriod = 0, 0, 0.5
+local hotList = {}            -- the hot mobs of a tick (reused)
 
 -- Reads `entry` when it is due and its read fits in the budget: false when it does not fit (the tick stops there, but
 -- at least one mob is read per tick).
@@ -878,15 +1010,65 @@ local function try(entry)
 	return true
 end
 
--- The reads of one tick (§1.6): 1. the mobs an event marked, 2. DANGER, 3. in turn after the last one read. Returns
--- how many mobs were read.
+-- True when hot mob `a` is read before `b` (§8.4): the shortest rough estimate first, then the highest p, then the
+-- order of discovery.
+local function hotBefore(a, b)
+	local ea, eb = a.hotAhead, b.hotAhead
+	if ea ~= eb then
+		if ea == nil then return false end
+		if eb == nil then return true end
+		return ea < eb
+	end
+	local pa, pb = a.hotP or -1, b.hotP or -1
+	if pa ~= pb then return pa > pb end
+	return a.n < b.n
+end
+
+-- The hot pass (§8.4): the hot mobs in their order while the tick's reads stay within HOT_SHARE of READ_BUDGET.
+local function readHot(places)
+	local n = 0
+	for s = 1, places do
+		local slot = slots[s]
+		local entry = slot and slot.entry
+		if entry and entry.hot and not entry.readThisTick then
+			n = n + 1
+			hotList[n] = entry
+		end
+	end
+	for i = 2, n do
+		local item, j = hotList[i], i - 1
+		while j >= 1 and hotBefore(item, hotList[j]) do
+			hotList[j + 1] = hotList[j]
+			j = j - 1
+		end
+		hotList[j + 1] = item
+	end
+	local share = MobTracker.HOT_SHARE * MobTracker.READ_BUDGET
+	for i = 1, n do
+		local entry = hotList[i]
+		if not retryWaits(entry, tickNow) then
+			if readMobs > 0 and tickReads + costOf(entry) > share + 1e-9 then break end
+			local before = tickReads
+			readMob(entry, tickNow, tickPeriod)
+			readMobs = readMobs + 1
+			entry.readHot = true
+			stats.hotMobs = stats.hotMobs + 1
+			stats.hotReads = stats.hotReads + (tickReads - before)
+		end
+	end
+	for i = 1, n do hotList[i] = nil end
+end
+
+-- The reads of one tick (§1.6): 1. the mobs an event marked, 2. DANGER, (with the `timetopull` switch, 3. the hot
+-- ones, §8.4), then in turn after the last one read. Returns how many mobs were read.
 local function readTick(now, period)
 	readMobs, tickNow, tickPeriod = 0, now, period
 	local places = maxMobs - (MobTracker.monitored and 1 or 0)
 	for s = 1, places do
 		local slot = slots[s]
-		if slot and slot.entry then slot.entry.readThisTick = false end
+		if slot and slot.entry then slot.entry.readThisTick, slot.entry.readHot = false, false end
 	end
+	stats.hotMobs, stats.hotReads = 0, 0
 	for pass = 1, 2 do
 		for s = 1, places do
 			local slot = slots[s]
@@ -896,6 +1078,7 @@ local function readTick(now, period)
 			end
 		end
 	end
+	if ttpOn() then readHot(places) end
 	for _ = 1, places do
 		rrSlot = rrSlot % places + 1
 		local slot = slots[rrSlot]
@@ -928,8 +1111,16 @@ local function unknownOf(entry, now)
 	return nil
 end
 
+local function warningAt()
+	local State = ns.ThreatState
+	if State and State.Thresholds then return (State.Thresholds()) end
+	return 82
+end
+
 local function lifecycle(now, designated)
 	local forget = MobTracker.FORGET
+	local ttp = ttpOn()
+	local w = ttp and warningAt() or 0
 	local i = 1
 	while i <= MobTracker.count do
 		local entry = mobs[i]
@@ -949,10 +1140,21 @@ local function lifecycle(now, designated)
 				local unknown = unknownOf(entry, now)
 				entry.unknown = unknown
 				Risk.Evaluate(entry, slot.rows, RealScanner.count, now, unknown, designated, 1)
+				-- §8.3: computed on each read, never counted down; an unknown mob loses its time at once (TP-02, TP-08)
+				if ttp and slot.rings and ((entry.readThisTick and entry.observedAt == now) or unknown or entry.mode == "none") then
+					Risk.Pull(entry, slot.rings, #slot.rings, now, entry.observedAt, w, MobTracker.HOT_AHEAD)
+				end
 			end
 			i = i + 1
 		end
 	end
+end
+
+-- The monitored mob's time (the monitor's, §8.5) and net threat (its own rings).
+function MobTracker.PullMonitored(mon, now, designated)
+	local Model = ns.ThreatModel
+	if not Model or not monRings then return end
+	Risk.PullFromMonitor(mon, Model.rows, Model.count, monRings, #monRings, now, designated)
 end
 
 local function buildList()
@@ -977,6 +1179,11 @@ end
 -- The listed mobs (read only): the array and its count; the monitored mob first, then the slots. Data/MobRisk.lua's
 -- Order sorts a copy in the order of the Dungeon Focus.
 function MobTracker.List() return list, MobTracker.listCount end
+
+-- The slots (read only: rows, entry, cursor and, with the `timetopull` switch, rings) and the monitored mob's rings
+-- (nil with the switch off): for the tests and /atw debug.
+function MobTracker.Slots() return slots end
+function MobTracker.MonitorRings() return monRings end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- The reach (§1.4)
@@ -1074,6 +1281,7 @@ local function tickBody()
 	setThreatEvents(other)
 	tickReads = 0
 	local designated = designatedTanks()
+	tickDesignated = designated
 	local read = 0
 	if other then
 		local n = assignSlots()
@@ -1082,17 +1290,28 @@ local function tickBody()
 		local places = maxMobs - (MobTracker.monitored and 1 or 0)
 		local slotted = n < places and n or places
 		local turns = 1
-		if read > 0 and slotted > read then turns = ceil(slotted / read) end
+		local hot = stats.hotMobs
+		if ttpOn() and hot > 0 then
+			-- §8.4: a hot mob is read every tick; the others share the rest of the tick
+			if read > hot and slotted - hot > read - hot then turns = ceil((slotted - hot) / (read - hot)) end
+		elseif read > 0 and slotted > read then
+			turns = ceil(slotted / read)
+		end
 		stats.turns = turns
 		for s = 1, places do
 			local slot = slots[s]
 			local entry = slot and slot.entry
-			if entry and entry.readThisTick and entry.observedAt == now then entry.interval = period * turns end
+			if entry and entry.readThisTick and entry.observedAt == now then
+				entry.interval = entry.readHot and period or period * turns
+			end
 		end
 	end
 	lifecycle(now, designated)
 	local mon = MobTracker.monitored
-	if mon then Risk.Evaluate(mon, RealScanner.records, RealScanner.count, now, nil, designated, 0.5) end
+	if mon then
+		Risk.Evaluate(mon, RealScanner.records, RealScanner.count, now, nil, designated, 0.5)
+		if monRings and ttpOn() then MobTracker.PullMonitored(mon, now, designated) end
+	end
 	buildList()
 	updateReach()
 	stats.ticks = stats.ticks + 1
@@ -1216,6 +1435,7 @@ function MobTracker.Enable()
 	if not AceEvent then return false end
 	AceEvent:Embed(MobTracker)
 	MobTracker.enabled = true
+	if ttpOn() then monRings = newRings() end
 	readSettings()
 	MobTracker.inCombat = ns.addon and ns.addon.inCombat == true or false
 	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Mobs", MobTracker.DebugLines) end
@@ -1252,7 +1472,17 @@ if ns.Bus then
 		elseif Scanner.scans > 0 and reason ~= nil and reason ~= "nil" then fight.monitorNone = true end
 		local mon = MobTracker.monitored
 		if mon and RealTracker and mon.key == RealTracker.mobKey then
-			Risk.Evaluate(mon, Scanner.records, Scanner.count, Compat.Now(), nil, designatedTanks(), 0.5)
+			local now, designated = Compat.Now(), designatedTanks()
+			Risk.Evaluate(mon, Scanner.records, Scanner.count, now, nil, designated, 0.5)
+			if monRings and ttpOn() then
+				-- §8.5: fed from the monitor's records, at most one sample every 1 / RATE s, no read of the tracker
+				if now - monFedAt >= 1 / MobTracker.RATE - 1e-9 then
+					monFedAt = now
+					follow(monRings, Scanner.records, Scanner.count, mon.holder, mon.key, designated, now,
+						1 / MobTracker.RATE, true)
+				end
+				MobTracker.PullMonitored(mon, now, designated)
+			end
 		end
 	end)
 	Bus.On("WINDOW_SHOWN", function(shown)
@@ -1316,8 +1546,38 @@ function MobTracker.DebugLines()
 		("reads by source (values/state/none): focus %s, boss %s, group %s, plate %s, lookup %s"):format(
 			modes(b.focus), modes(b.boss), modes(b.group), modes(b.plate), modes(b.lookup)),
 	}
+	if ttpOn() then lines[#lines + 1] = MobTracker.PullDebugLine() end
 	if ns.Alerts then lines[#lines + 1] = ns.Alerts.MobDebugLine() end   -- Data/Alerts.lua, loaded after this file
 	return lines
+end
+
+-- The *Time-to-pull* line (SPEC-07 §8.11), only with the switch: counts and reasons' words only (MT-05).
+local NO_TIME = { "insufficient", "low-confidence", "not-rising", "beyond", "has-aggro", "state-only", "no-holder", "alone" }
+local noTime = {}
+function MobTracker.PullDebugLine()
+	for _, why in ipairs(NO_TIME) do noTime[why] = 0 end
+	local hot, follows, times, netShown, netSecret, netMissing = 0, 0, 0, 0, 0, 0
+	for i = 1, MobTracker.listCount do
+		local entry = list[i]
+		if entry.hot then hot = hot + 1 end
+		local rings = entry.monitored and monRings or (entry.slot and slots[entry.slot] and slots[entry.slot].rings)
+		if rings then
+			for k = 1, #rings do if rings[k].unitKey then follows = follows + 1 end end
+		end
+		if entry.pullIn then
+			times = times + 1
+		elseif entry.pullReason and noTime[entry.pullReason] then
+			noTime[entry.pullReason] = noTime[entry.pullReason] + 1
+		end
+		if entry.netTps then netShown = netShown + 1
+		elseif entry.netReason == "secret" then netSecret = netSecret + 1
+		elseif entry.netReason == "missing" then netMissing = netMissing + 1 end
+	end
+	return ("Time-to-pull: on · hot %d (%d of %d reads) · followed %d · times %d · no time: insufficient %d, low %d, "
+		.. "not rising %d, beyond %d, has aggro %d, state only %d, no holder %d, alone %d · net: %d shown, %d secret, "
+		.. "%d missing"):format(hot, stats.hotReads, floor(MobTracker.HOT_SHARE * MobTracker.READ_BUDGET + 0.5), follows,
+		times, noTime.insufficient, noTime["low-confidence"], noTime["not-rising"], noTime.beyond, noTime["has-aggro"],
+		noTime["state-only"], noTime["no-holder"], noTime.alone, netShown, netSecret, netMissing)
 end
 
 if ns.addon then ns.addon.MobTracker = MobTracker end

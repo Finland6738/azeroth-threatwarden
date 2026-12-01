@@ -24,6 +24,9 @@
 --   aggrolost        the Aggro lost cards (SPEC-05 §11): the model of each aggro loss (Data/AggroLoss.lua), computed
 --                    with the report; off, nothing of it is computed and the report, timeline, replay, Analytics and
 --                    export are as in v0.9.0 (AL-07)   M10.R (v0.10.0)
+--   timetopull       Time-to-Pull per mob (SPEC-07 §8): the followed units, rings and hot pass of Data/MobTracker.lua,
+--                    the pull*/net* fields of Data/MobRisk.lua and its tie-break; only with `multitarget`; off, the
+--                    tracker, the list and the order are as in v0.10.0 (TP-07)   M11.R (v1.3.0, after v1.0.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -44,6 +47,7 @@ local Features = {
 	accessibility = true,
 	zeroclutter = true,
 	aggrolost = true,
+	timetopull = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

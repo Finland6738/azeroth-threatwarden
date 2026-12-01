@@ -35,7 +35,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
 			.. "recording, replay, reports, timeline, zeroclutter")
-		contains(text, "off: none")
+		contains(text, "off: timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -362,5 +362,23 @@ describe("the Clutter section (SPEC-03 §7.7, M9.2)", function()
 	it("is absent with the switch off", function()
 		boot(function(M) M.features = { zeroclutter = false } end)
 		falsy(D().Report():find("== Clutter ==", 1, true))
+	end)
+end)
+
+describe("the Time-to-pull line of the Mobs section (SPEC-07 §8.11, M11.2)", function()
+	before_boot(function(M) M.features = { monitor = true, multitarget = true, timetopull = true } end)
+
+	it("is in the Mobs section with the switch on: counts only", function()
+		local text = D().Report()
+		contains(text, "Time-to-pull: on · hot 0 (0 of 20 reads) · followed 0 · times 0 · no time: insufficient 0, low 0, "
+			.. "not rising 0, beyond 0, has aggro 0, state only 0, no holder 0, alone 0 · net: 0 shown, 0 secret, 0 missing")
+		contains(text, "timetopull")
+	end)
+
+	it("is absent with the switch off", function()
+		boot(function(M) M.features = { timetopull = false } end)
+		local text = D().Report()
+		contains(text, "== Mobs ==")
+		falsy(text:find("Time-to-pull", 1, true))
 	end)
 end)

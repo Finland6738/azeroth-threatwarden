@@ -28,6 +28,21 @@
 --
 -- MOB_STATE_CHANGED(mobKey, old, new, reason) is emitted for the shown state of a mob other than the monitored one
 -- (old nil: it entered the list, new nil: it left it). Allocation-free (ARC-06).
+--
+-- Time-to-pull per mob (SPEC-07 §8.3-§8.6, M11.2), only with the `timetopull` switch (and `multitarget`): MobRisk.Pull
+-- writes on the entry, from the rings of its followed units (Data/MobTracker.lua) and after Evaluate,
+--   pullIn          predicted   whole seconds until a followed unit may take the mob (the shortest), nil with pullReason
+--                               (the mob's: the UNKNOWN reason, "state-only", "no-holder", "alone"; else the first of
+--                               PULL_REASONS among its followed units)
+--   pullUnit        detected    the row of the unit of the time (or, without a time, the closest followed unit)
+--   pullTrend       estimated   its trend in points per second, pullConfidence, pullSamples, pullSpan; pullAt the read
+--   netTps          estimated   the slope of its raw threat minus the holder's, per second (/ NET_SCALE), netConfidence
+--                               (even low), netSamples; nil with netReason ("secret", "missing", "insufficient",
+--                               "state-only", "no-holder", or the UNKNOWN reason)
+--   hot                         the rotation reads it on every tick within HOT_SHARE (SPEC-07 §8.4); hotAhead, hotP
+-- MobRisk.PullFromMonitor does the same for the monitored mob with the monitor's own time (overtakeIn of
+-- Data/ThreatModel.lua, §8.5). Nothing of it changes a state, a reason, an alert or a record (TP-04); the order takes
+-- it only as a tie-break (§8.8).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -35,7 +50,7 @@ ns.modules = ns.modules or {}
 local MobRisk = {}
 ns.MobRisk, ns.modules.MobRisk = MobRisk, MobRisk
 
-local type = type
+local type, floor = type, math.floor
 
 -- SPEC-07 §2.1, SPEC-09 Q27: the order of the reasons of the same state (the one place).
 MobRisk.REASON_ORDER = { "aggro", "close", "no-tank", "near" }
@@ -43,10 +58,27 @@ local REASON_RANK = {}
 for i, reason in ipairs(MobRisk.REASON_ORDER) do REASON_RANK[reason] = i end
 local OTHER_RANK = #MobRisk.REASON_ORDER + 1
 
+local function Calc() return ns.ThreatCalc end
+local function ThreatCalc_MobFit(r, now, out) return ns.ThreatCalc.MobFit(r, now, out) end
+
 local LEVEL = { SAFE = 1, WARNING = 2, DANGER = 3 }   -- UNKNOWN has no level: leaving it is a rise, entering it a fall
 local ORDER_RANK = { DANGER = 3, WARNING = 2, SAFE = 1, UNKNOWN = 0 }
 
 MobRisk.changes = 0          -- MOB_STATE_CHANGED emitted
+
+-- SPEC-07 §8.3, §8.6, SPEC-09 Q41: the order of the reasons of a followed unit without a time, and the scale of the raw
+-- threat [probe P2] (the one place of each).
+MobRisk.PULL_REASONS = { "has-aggro", "low-confidence", "beyond", "not-rising", "insufficient" }
+MobRisk.NET_SCALE = 1
+local PULL_RANK = {}
+for i, reason in ipairs(MobRisk.PULL_REASONS) do PULL_RANK[reason] = i end
+local PULL_OTHER = #MobRisk.PULL_REASONS + 1
+
+-- True while the time to pull is computed: the `timetopull` switch, which needs `multitarget` (SPEC-07 §8.11).
+function MobRisk.TimeToPullOn()
+	local Features = ns.Features
+	return Features ~= nil and Features.On("timetopull") and Features.On("multitarget")
+end
 
 local function emit(event, ...)
 	if ns.Bus then ns.Bus.Emit(event, ...) end
@@ -96,7 +128,7 @@ local function summarize(entry, recs, count, now, floor, designated)
 	local best, noneReason = nil, nil
 	local holder, selfRec = nil, nil
 	local top, topPercent, topSituation = nil, nil, nil
-	local tankOnList, anyRow = false, false
+	local tankOnList, anyRow, secretRows = false, false, false
 	for i = 1, count do
 		local rec = recs[i]
 		local counts = rec ~= nil and usable(rec, key, now, floor)
@@ -106,6 +138,7 @@ local function summarize(entry, recs, count, now, floor, designated)
 			local mode, reason = rec.mode, rec.reason
 			local present = not (mode == "none" and reason == "nil")
 			if present then
+				if reason == "secret" then secretRows = true end
 				if mode == "values" then best = "values"
 				elseif mode == "state" then if best ~= "values" then best = "state" end
 				elseif not noneReason then noneReason = reason end
@@ -134,7 +167,7 @@ local function summarize(entry, recs, count, now, floor, designated)
 	entry.holder, entry.selfRec, entry.top = holder, selfRec, top
 	entry.topPercent, entry.topSituation = topPercent, topSituation
 	entry.margin = topPercent and (100 - topPercent) or nil
-	entry.tankOnList, entry.designated = tankOnList, designated
+	entry.tankOnList, entry.designated, entry.secretRows = tankOnList, designated, secretRows
 	if best then return nil end
 	if not anyRow then return "pending" end
 	return noneReason or "missing"
@@ -198,6 +231,7 @@ end
 function MobRisk.Evaluate(entry, recs, count, now, unknown, designated, floor)
 	local w, d, h, dwell = thresholds()
 	local why = summarize(entry, recs, count or 0, now, floor or 1, designated or 0)
+	entry.why = unknown or why
 	local new, reason
 	if unknown then
 		new, reason = "UNKNOWN", unknown
@@ -234,25 +268,208 @@ function MobRisk.Leave(entry)
 	end
 end
 
+---------------------------------------------------------------------------------------------------------------------
+-- Time-to-pull per mob (SPEC-07 §8, M11.2)
+---------------------------------------------------------------------------------------------------------------------
+-- Empties the pull*, net* and hot fields of an entry.
+function MobRisk.ClearPull(entry)
+	entry.pullIn, entry.pullReason, entry.pullUnit, entry.pullTrend, entry.pullConfidence = nil, nil, nil, nil, nil
+	entry.pullSamples, entry.pullSpan, entry.pullAt, entry.pullFromMonitor = 0, 0, nil, false
+	entry.netTps, entry.netConfidence, entry.netSamples, entry.netReason = nil, nil, 0, nil
+	entry.hot, entry.hotAhead, entry.hotP = false, nil, nil
+end
+
+-- The reason of the mob itself, before its units (§8.3): the UNKNOWN reason, state-only, no-holder; nil when its rows
+-- in values and its holder let the followed units decide. Also the reason of the net threat for such a mob.
+local function mobReason(entry)
+	if entry.state == "UNKNOWN" or entry.mode == "none" then
+		local why = entry.why
+		if why == nil and entry.state == "UNKNOWN" then why = entry.reason end
+		return why or "missing", why or "missing"
+	end
+	if entry.mode == "state" then return "state-only", entry.secretRows and "secret" or "state-only" end
+	if entry.holder == nil then return "no-holder", "no-holder" end
+	return nil, nil
+end
+
+local fit = {}   -- the sums of one ring (reused)
+
+-- The net threat of the ring `r` (already fitted in `fit`), or its reason.
+local function writeNet(entry, r)
+	local net = fit.net
+	entry.netSamples = fit.netN or 0
+	if net ~= nil then
+		entry.netTps, entry.netConfidence, entry.netReason = net / MobRisk.NET_SCALE, fit.netConfidence, nil
+		return
+	end
+	entry.netTps, entry.netConfidence = nil, nil
+	entry.netReason = (r.count > 0 and not r.hasD[r.head]) and "missing" or "insufficient"
+end
+
+-- MobRisk.Pull(entry, rings, nRings, now, readAt, w, hotAhead): the time to pull of a mob of the rotation from the
+-- rings of its followed units (§8.3), its net threat (§8.6) and whether it is hot (§8.4). `readAt`: the observedAt of
+-- the mob's last read (a unit's newest sample counts only when it is from that read); `w`: the WARNING threshold;
+-- `hotAhead`: HOT_AHEAD seconds. Call after Evaluate, on each read of the mob. Allocation-free.
+function MobRisk.Pull(entry, rings, nRings, now, readAt, w, hotAhead)
+	local why, netWhy = mobReason(entry)
+	entry.pullAt, entry.pullFromMonitor = entry.observedAt, false
+	if why then
+		MobRisk.ClearPull(entry)
+		entry.pullReason, entry.netReason, entry.pullAt = why, netWhy, entry.observedAt
+		return
+	end
+	local holderKey = entry.holder.unitKey
+	local best, bestRing, bestFitN, bestSpan, bestTrend, bestConf = nil, nil, 0, 0, nil, nil
+	local reason, reasonRank = nil, PULL_OTHER + 1
+	local close, closeP = nil, nil
+	local ahead, hotP, hot = nil, nil, false
+	local followed = 0
+	for k = 1, nRings do
+		local r = rings[k]
+		if r.unitKey then
+			followed = followed + 1
+			ThreatCalc_MobFit(r, now, fit)
+			local p = fit.p
+			local current = r.count > 0 and r.holderKey == holderKey and fit.at ~= nil and fit.at >= readAt - 1e-9
+			if not current then
+				if PULL_RANK.insufficient < reasonRank then reason, reasonRank = "insufficient", PULL_RANK.insufficient end
+			else
+				if closeP == nil or p > closeP then close, closeP = r, p end
+				local t, tWhy = Calc().Overtake(p, fit.trend, fit.confidence)
+				if t then
+					if best == nil or t < best then
+						best, bestRing, bestFitN, bestSpan, bestTrend, bestConf = t, r, fit.n, fit.span, fit.trend, fit.confidence
+					end
+					hot = true
+					if ahead == nil or t < ahead then ahead = t end
+				else
+					local rank = PULL_RANK[tWhy] or PULL_OTHER
+					if rank < reasonRank then reason, reasonRank = tWhy, rank end
+				end
+				if p >= w then hot = true end
+				local rough = fit.rough
+				if rough ~= nil and rough > 1e-6 and p < 100 then
+					local est = (100 - p) / rough
+					if est <= hotAhead then
+						hot = true
+						if ahead == nil or est < ahead then ahead = est end
+					end
+				end
+				if hotP == nil or p > hotP then hotP = p end
+			end
+		end
+	end
+	entry.hot, entry.hotAhead, entry.hotP = hot, hot and ahead or nil, hot and hotP or nil
+	if followed == 0 then
+		MobRisk.ClearPull(entry)
+		entry.pullReason, entry.netReason, entry.pullAt = "alone", "insufficient", entry.observedAt
+		return
+	end
+	local r = bestRing or close
+	if best then
+		entry.pullIn, entry.pullReason = best, nil
+		entry.pullTrend, entry.pullConfidence, entry.pullSamples, entry.pullSpan = bestTrend, bestConf, bestFitN, bestSpan
+	else
+		entry.pullIn, entry.pullReason = nil, reason or "insufficient"
+		entry.pullTrend, entry.pullConfidence, entry.pullSamples, entry.pullSpan = nil, nil, 0, 0
+	end
+	if r then
+		ThreatCalc_MobFit(r, now, fit)
+		entry.pullUnit = r.row or nil
+		if not best then
+			entry.pullTrend, entry.pullConfidence, entry.pullSamples, entry.pullSpan = fit.trend, fit.trend and fit.confidence or nil, fit.n, fit.span
+		end
+		writeNet(entry, r)
+	else
+		entry.pullUnit = nil
+		entry.netTps, entry.netConfidence, entry.netSamples, entry.netReason = nil, nil, 0, "insufficient"
+	end
+end
+
+-- MobRisk.PullFromMonitor(entry, rows, count, rings, nRings, now, designated): the monitored mob (§8.5): its time is the
+-- monitor's (the shortest overtakeIn of the rows of Data/ThreatModel.lua that do not hold it and are not designated
+-- tanks), never computed again; its net threat comes from its own rings, fed from the monitor's records.
+function MobRisk.PullFromMonitor(entry, rows, count, rings, nRings, now, designated)
+	local why, netWhy = mobReason(entry)
+	if why then
+		MobRisk.ClearPull(entry)
+		entry.pullReason, entry.netReason, entry.pullFromMonitor = why, netWhy, true
+		return
+	end
+	local best, bestRow, reason, reasonRank, candidates = nil, nil, nil, PULL_OTHER + 1, 0
+	local close, closeP = nil, nil
+	for i = 1, count do
+		local row = rows[i]
+		local rec = row and row.record
+		if rec and row.present and not row.isHolder and not (designated > 0 and rec.role == "TANK") then
+			candidates = candidates + 1
+			local t = row.overtakeIn
+			if t then
+				if best == nil or t < best then best, bestRow = t, row end
+			else
+				local rank = PULL_RANK[row.overtakeReason] or PULL_OTHER
+				if rank < reasonRank then reason, reasonRank = row.overtakeReason, rank end
+			end
+			local p = rec.mode == "values" and not row.stale and rec.scaledPercent or nil
+			if type(p) == "number" and (closeP == nil or p > closeP) then close, closeP = row, p end
+		end
+	end
+	entry.hot, entry.hotAhead, entry.hotP, entry.pullFromMonitor = false, nil, nil, true
+	if candidates == 0 then
+		MobRisk.ClearPull(entry)
+		entry.pullReason, entry.netReason, entry.pullFromMonitor = "alone", "insufficient", true
+		return
+	end
+	local row = bestRow or close
+	entry.pullIn, entry.pullReason = best, best == nil and (reason or "insufficient") or nil
+	entry.pullUnit = row and row.record or nil
+	entry.pullTrend = row and row.trend or nil
+	entry.pullConfidence = row and row.trend and row.trendConfidence or nil
+	entry.pullSamples, entry.pullSpan = row and row.trendSamples or 0, nil
+	entry.pullAt = row and row.record.observedAt or entry.observedAt
+	-- the net threat: the ring of that unit, when one follows it
+	local unitKey = row and row.record.unitKey
+	for k = 1, nRings do
+		local r = rings[k]
+		if r.unitKey and r.unitKey == unitKey and r.count > 0 and r.holderKey == entry.holder.unitKey then
+			ThreatCalc_MobFit(r, now, fit)
+			writeNet(entry, r)
+			return
+		end
+	end
+	entry.netTps, entry.netConfidence, entry.netSamples, entry.netReason = nil, nil, 0, "insufficient"
+end
+
 -- The rank of a reason in REASON_ORDER (1 first), after them every other reason.
 function MobRisk.ReasonRank(reason) return REASON_RANK[reason] or OTHER_RANK end
 
 -- true when mob `a` comes before mob `b` in the Dungeon Focus (SPEC-07 §2.1): the state (UNKNOWN last), the reason,
 -- the smaller margin (values) or the higher situation of the closest (state), the player's own state, then the order of
--- discovery (entry.n), never the name.
+-- discovery (entry.n), never the name. With the `timetopull` switch (SPEC-07 §8.8) the margin is compared in whole
+-- points, as shown, and on a tie a mob with a time to pull comes first, the shortest.
 function MobRisk.Before(a, b)
 	local ra, rb = ORDER_RANK[a.state] or 0, ORDER_RANK[b.state] or 0
 	if ra ~= rb then return ra > rb end
 	local qa, qb = REASON_RANK[a.reason] or OTHER_RANK, REASON_RANK[b.reason] or OTHER_RANK
 	if qa ~= qb then return qa < qb end
+	local ttp = MobRisk.TimeToPullOn()
 	local ma, mb = a.margin, b.margin
 	if ma ~= nil and mb ~= nil then
+		if ttp then ma, mb = floor(ma + 0.5), floor(mb + 0.5) end
 		if ma ~= mb then return ma < mb end
 	elseif ma ~= nil or mb ~= nil then
 		return ma ~= nil
 	else
 		local ga, gb = a.topSituation or -1, b.topSituation or -1
 		if ga ~= gb then return ga > gb end
+	end
+	if ttp then
+		local pa, pb = a.pullIn, b.pullIn
+		if pa ~= pb then
+			if pa == nil then return false end
+			if pb == nil then return true end
+			return pa < pb
+		end
 	end
 	local sa, sb = ORDER_RANK[a.selfState] or -1, ORDER_RANK[b.selfState] or -1
 	if sa ~= sb then return sa > sb end

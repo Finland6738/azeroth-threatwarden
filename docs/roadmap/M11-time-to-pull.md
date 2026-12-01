@@ -9,7 +9,8 @@ holds it, with the net threat per second in the tooltip where the raw values are
 enough samples and at least medium confidence, *state only* mobs show their state without a time, and unreadable mobs
 stay *Unknown* with the reason; the mobs tick stays within its budget; released as `v1.3.0` after `v1.0.0`.
 
-*State (2026-11-30): specified (M11.1, SPEC-07 §8). Nothing is built yet.*
+*State (2026-12-01): specified (M11.1, SPEC-07 §8); the mob window (M11.1b) and the Settings window (M11.1c) are
+built; the data side is built behind the switch, off (M11.2). Nothing of the time is shown yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `timetopull`, **off** on `main`; M11.R turns it on and tags `v1.3.0` only after
@@ -130,11 +131,16 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
   time from `ThreatModel` (`overtakeIn`); the *Time-to-pull* line of the *Mobs* section of `/atw debug` (keys and
   counts only, MT-05).
 - Done when:
-  - [ ] Scripted pulls give the times of SPEC-07 §8 to the second, only with at least 5 readings over 2 s and medium
+  - [x] Scripted pulls give the times of SPEC-07 §8 to the second, only with at least 5 readings over 2 s and medium
     or high confidence; a secret, *state only*, stale or holder-less mob never has a time; net TPS appears only from
     readable raw values; a party and a 40-unit raid with 8 and 12 slots read their other mobs at the intervals of the
     table of §8.3, never over `READ_BUDGET`; the tick allocates nothing; with the switch off the tracker reads exactly
     as in `v0.10.0`, tick for tick.
+  - *Done (2026-12-01)*: built as scoped, behind `timetopull` (off). The off case is checked against a checksum of
+    every read, tick by tick, taken from the v0.10.0 code before the change (a party and a 40-unit raid). The table's
+    party has 6 units (five players and a pet). A secret raw value with a readable scaled % is still a *state only*
+    read (Compat unchanged, the monitor shares it): no time instead of a time without net TPS, until the probe (SPEC-09
+    Q41). `MobTracker.Slots()` and `MonitorRings()` are read-only accessors for tests and debug.
 - Tests: additions to `test_multi_mob.lua`, `test_mob_risk.lua`, `test_threat_calc.lua`, `test_features.lua`,
   `test_diagnostics.lua`.
 - Real client: whether other mobs answer with values in a dungeon (P5, P6) and how often (the real spacing of reads).

@@ -15,6 +15,11 @@
 -- Nothing here ever turns an unknown into a number: a nil in gives a nil out, with the reason it is missing
 -- ("insufficient" = Insufficient data, "state-only", "alone", "not-rising", "low-confidence", "beyond", "holder", or the
 -- reason of the read). The samples are a ring of SIZE pairs (observedAt, scaled %), made once per row (ARC-06).
+--
+-- Time-to-pull per mob (SPEC-07 §8.3, M11.2): the mobs of the rotation use the same regression with the rules of
+-- ThreatCalc.MOB (a 5 s window, at least 5 samples over 2 s) on a ring of their own (NewMobRing: observedAt, scaled %
+-- and d, the raw threat of the unit minus the holder's), restarted after a gap of max(2 * I, 1 s); MobFit sums p and d
+-- in one pass. Without rules Fit and Trend are the monitor's: nothing changes for the monitor.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -35,6 +40,10 @@ ThreatCalc.MAX_OVERTAKE = 10  -- seconds: a later overtake is not shown
 ThreatCalc.ARROW = 2          -- points per second beyond which the trend arrow points up or down (SPEC-03 §2.5)
 ThreatCalc.WARNING_AHEAD = 3  -- seconds: the predicted WARNING (SPEC-03 §2.2)
 ThreatCalc.USE_LEAD = false   -- [probe P2]: true only if UnitThreatPercentageOfLead proves to be the % over the second
+-- SPEC-07 §8.3, SPEC-09 Q41: the rules of a trend on a mob of the rotation (the one place).
+ThreatCalc.MOB = { window = 5, minSamples = 5, minSpan = 2, size = 16 }
+-- SPEC-07 §8.4: the rough trend that only chooses the hot mobs (never shown): 3 samples over 0.5 s in the same window.
+ThreatCalc.ROUGH = { window = 5, minSamples = 3, minSpan = 0.5 }
 
 local EPSILON = 1e-6
 local RANK = { high = 3, medium = 2, low = 1, unknown = 0 }
@@ -93,13 +102,14 @@ end
 -- Least squares over the samples of the last WINDOW seconds before `now` (the newest sample when `now` is nil).
 -- Fewer than MIN_SAMPLES samples, or less than MIN_SPAN seconds between the first and the last: nil, "unknown"
 -- (Insufficient data). A constant series has slope 0 and counts as R² = 1.
-function ThreatCalc.Trend(s, now)
+-- `rules` (optional, ThreatCalc.MOB): window, minSamples, minSpan of a mob of the rotation; without, the monitor's.
+function ThreatCalc.Trend(s, now, rules)
 	local count = s.count
 	if count == 0 then return nil, "unknown", 0, nil end
-	local size, ts, ps, head = ThreatCalc.SIZE, s.t, s.p, s.head
+	local size, ts, ps, head = s.size or ThreatCalc.SIZE, s.t, s.p, s.head
 	local newest = ts[head]
 	if not finite(now) then now = newest end
-	local from, to = now - ThreatCalc.WINDOW - EPSILON, now + EPSILON   -- a little slack for the float sums of times
+	local from, to = now - (rules and rules.window or ThreatCalc.WINDOW) - EPSILON, now + EPSILON   -- a little slack for the float sums of times
 	local n, sx, sy, sxx, sxy, syy = 0, 0, 0, 0, 0, 0
 	local first, last = nil, nil
 	local i = head
@@ -117,14 +127,17 @@ function ThreatCalc.Trend(s, now)
 		i = i - 1
 		if i < 1 then i = size end
 	end
-	return ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, n > 0 and last - first or 0)
+	return ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, n > 0 and last - first or 0, rules)
 end
 
 -- ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span) -> slope or nil, confidence, n, r2: the least squares of the trend
 -- from the sums of n samples (x in seconds, y in percent) covering `span` seconds, with the thresholds of SPEC-03 §2.5.
--- The one regression of the addon: Trend (the monitor) and TrendOf (Data/AggroLoss.lua, M10.2) both end here.
-function ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span)
-	if n < ThreatCalc.MIN_SAMPLES or span < ThreatCalc.MIN_SPAN then return nil, "unknown", n, nil end
+-- The one regression of the addon: Trend (the monitor) and TrendOf (Data/AggroLoss.lua, M10.2) both end here, and
+-- MobFit (M11.2). `rules` (optional): minSamples and minSpan of ThreatCalc.MOB or ROUGH; without, the monitor's.
+function ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span, rules)
+	local minSamples, minSpan = ThreatCalc.MIN_SAMPLES, ThreatCalc.MIN_SPAN
+	if rules then minSamples, minSpan = rules.minSamples, rules.minSpan - EPSILON end   -- float dust of the clock
+	if n < minSamples or span < minSpan then return nil, "unknown", n, nil end
 	local varX = sxx - sx * sx / n
 	if varX <= 0 then return nil, "unknown", n, nil end
 	local covXY = sxy - sx * sy / n
@@ -160,6 +173,106 @@ function ThreatCalc.TrendOf(ts, ps, first, last)
 		sxx, sxy, syy = sxx + x * x, sxy + x * y, syy + y * y
 	end
 	return ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, newest - ts[first])
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The ring of a followed unit of a mob (SPEC-07 §8.2, M11.2)
+---------------------------------------------------------------------------------------------------------------------
+-- A ring of MOB.size samples: t (observedAt), p (scaled %), d (raw threat of the unit minus the holder's) with hasD,
+-- filled with zeros once (made with the slot, never in a tick). unitKey, holderKey and interval say which unit, on
+-- which holder and at which expected interval it was filled last.
+function ThreatCalc.NewMobRing()
+	local size = ThreatCalc.MOB.size
+	local r = { t = {}, p = {}, d = {}, hasD = {}, head = 0, count = 0, size = size,
+		unitKey = false, holderKey = false, interval = 0, row = false }
+	for i = 1, size do r.t[i], r.p[i], r.d[i], r.hasD[i] = 0, 0, 0, false end
+	return r
+end
+
+-- Empties the ring; `unitKey` (optional) gives it to another unit (false: to none).
+function ThreatCalc.ResetMobRing(r, unitKey)
+	r.head, r.count = 0, 0
+	r.holderKey, r.row = false, false
+	if unitKey ~= nil then r.unitKey = unitKey end
+end
+
+-- The gap that restarts a mob's ring: max(2 * interval, 1 s), the freshness limit of the mob (SPEC-07 §1.5, §8.2).
+function ThreatCalc.MobGap(interval)
+	if finite(interval) and 2 * interval > 1 then return 2 * interval end
+	return 1
+end
+
+-- Adds a sample to a mob's ring: t, p (finite), d (a number or nil: no raw threat), at the expected `interval` of the
+-- read. A sample not newer than the last one is ignored; a gap over MobGap of the interval saved with the last sample
+-- restarts the ring. Returns true when added.
+function ThreatCalc.PushMob(r, t, p, d, interval)
+	if not finite(t) or not finite(p) then return false end
+	if r.count > 0 then
+		local last = r.t[r.head]
+		if t <= last then return false end
+		if t - last > ThreatCalc.MobGap(r.interval) + 1e-9 then r.head, r.count = 0, 0 end
+	end
+	local size = r.size
+	local head = r.head % size + 1
+	r.t[head], r.p[head] = t, p
+	if finite(d) then r.d[head], r.hasD[head] = d, true else r.d[head], r.hasD[head] = 0, false end
+	r.head = head
+	if r.count < size then r.count = r.count + 1 end
+	r.interval = finite(interval) and interval or 0
+	return true
+end
+
+-- ThreatCalc.MobFit(r, now, out) -> out: one pass over the samples of the last MOB.window seconds, the sums of p and of
+-- d together (SPEC-07 §8.3, §8.6). Writes in `out` (the caller's, reused):
+--   trend, confidence, n, span      the scaled % with the rules of MOB (estimated; nil: Insufficient data)
+--   rough                            the slope with the rules of ROUGH (3 samples over 0.5 s), only to choose hot mobs
+--   p                                the newest sample's scaled %, at                  its observedAt
+--   net, netConfidence, netN, netSpan  the slope of d with the rules of MOB (raw threat per second, estimated)
+function ThreatCalc.MobFit(r, now, out)
+	out.trend, out.confidence, out.n, out.span, out.rough = nil, "unknown", 0, 0, nil
+	out.p, out.at = nil, nil
+	out.net, out.netConfidence, out.netN, out.netSpan = nil, "unknown", 0, 0
+	local count = r.count
+	if count == 0 then return out end
+	local size, ts, ps, ds, hs, head = r.size, r.t, r.p, r.d, r.hasD, r.head
+	local newest = ts[head]
+	out.p, out.at = ps[head], newest
+	if not finite(now) then now = newest end
+	local from, to = now - ThreatCalc.MOB.window - EPSILON, now + EPSILON
+	local n, sx, sy, sxx, sxy, syy = 0, 0, 0, 0, 0, 0
+	local m, dx, dy, dxx, dxy, dyy = 0, 0, 0, 0, 0, 0
+	local first, last, dFirst, dLast = nil, nil, nil, nil
+	local i = head
+	for _ = 1, count do
+		local t = ts[i]
+		if t < from then break end
+		if t <= to then
+			local x, y = t - newest, ps[i]
+			n = n + 1
+			sx, sy = sx + x, sy + y
+			sxx, sxy, syy = sxx + x * x, sxy + x * y, syy + y * y
+			if not last then last = t end
+			first = t
+			if hs[i] then
+				local v = ds[i]
+				m = m + 1
+				dx, dy = dx + x, dy + v
+				dxx, dxy, dyy = dxx + x * x, dxy + x * v, dyy + v * v
+				if not dLast then dLast = t end
+				dFirst = t
+			end
+		end
+		i = i - 1
+		if i < 1 then i = size end
+	end
+	local span = n > 0 and last - first or 0
+	out.span = span
+	out.trend, out.confidence, out.n = ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span, ThreatCalc.MOB)
+	out.rough = ThreatCalc.Fit(n, sx, sy, sxx, sxy, syy, span, ThreatCalc.ROUGH)
+	local dSpan = m > 0 and dLast - dFirst or 0
+	out.netSpan = dSpan
+	out.net, out.netConfidence, out.netN = ThreatCalc.Fit(m, dx, dy, dxx, dxy, dyy, dSpan, ThreatCalc.MOB)
+	return out
 end
 
 ---------------------------------------------------------------------------------------------------------------------

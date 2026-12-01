@@ -10,9 +10,9 @@ local function A() return AzerothThreatwarden end
 -- and Coach; M4.R: recording and report; M5.R: timeline and replay;
 -- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility). `zeroclutter` (M9.2) stays
 -- on from v0.9.0 (owner's decision of 2026-11-30, ADR 0014). `aggrolost` (M10.2) on from v0.10.0
--- (owner's decision of 2026-11-30, ADR 0014).
+-- (owner's decision of 2026-11-30, ADR 0014). `timetopull` (M11.2) stays off until M11.R (v1.3.0, after v1.0.0).
 local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget", "profiles",
-	"recording", "replay", "reports", "timeline", "zeroclutter" }
+	"recording", "replay", "reports", "timeline", "timetopull", "zeroclutter" }
 local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true }
@@ -66,7 +66,7 @@ describe("a part that is switched off", function()
 	before_boot(function(M)
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
 			timeline = false, replay = false, analytics = false, export = false, multitarget = false, profiles = false,
-			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false }
+			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false, timetopull = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()

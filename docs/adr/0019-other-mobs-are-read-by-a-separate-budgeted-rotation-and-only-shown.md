@@ -102,3 +102,8 @@ the monitor's 3 s window (a rotated mob never reaches medium confidence in it). 
 other mobs (probe P5, P3) a few mobs at a time get a time, in a raid usually one; the mobs tick does slightly more work
 per read, bounded in SPEC-07 §8.10 and measured in M11.4; whether any of this answers on Forever is still the probe's
 to say.
+
+*Built in M11.2 (2026-12-01)*, behind `timetopull` (off): points 1–5 as written; with the switch off a test checks that
+the tracker reads exactly as in v0.10.0, tick for tick. Until the probe, a read with a secret raw threat and a readable
+scaled percentage is *state only* (the threat read is shared with the monitor and does not change), so such a mob has
+no time instead of a time without net threat (SPEC-07 §8.12, SPEC-09 Q41).
