@@ -13,6 +13,9 @@ it ends with the [go / no-go](#11-go--no-go-for-v100) of the final `v1.0.0`. The
 > (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames), not
 > the taint of the raid frame marks. `v1.0.0-rc.1` is out as a pre-release; `v1.0.0` is **not tagged**.
 
+> **2026-11-30:** the *Aggro lost* cards came out as `v0.10.0` and are part of `v1.0.0`: test `v0.10.0` or later and run
+> the [M10 checklist](M10.md) too.
+
 > **2026-11-30:** zero-clutter came out as `v0.9.0` and is part of `v1.0.0`. Test `v0.9.0` or later, with its switches
 > as shipped, and run the [M9 checklist](M9.md) too.
 

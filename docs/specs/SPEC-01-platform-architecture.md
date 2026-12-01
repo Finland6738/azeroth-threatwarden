@@ -184,7 +184,7 @@ scritto; un comando di quella parte risponde che arriva in una versione successi
 | `profiles`, `heatmap`, `accessibility` | profili per ruolo; heatmap delle righe e sovrapposizione dei riquadri del raid; tavolozze e segni ([SPEC-07 §6](SPEC-07-multi-target-heatmap-profiles.md#6-moduli-eventi-interruttori-e-test-per-step-m82m84)) | M8.R |
 | `zeroclutter` | *In combat only*, vista minima in combattimento, parti tolte per ruolo e gruppo, pulsante `eye`, card *Combat view*, `/atw view` ([SPEC-03 §7](SPEC-03-threat-monitor-ui.md#7-zero-clutter-m9)); nuovo in M9.2 | M9.R (`v1.1.0`, dopo la `v1.0.0`) |
 | `aggrolost` | le card *Aggro lost* del report, il tooltip del marcatore, il collegamento al replay, le righe dell'esportazione e la mediana del picco nel confronto ([SPEC-05 §11](SPEC-05-recording-report-replay.md#11-aggro-lost-m10)); nuovo in M10.2 | M10.R (`v1.2.0`, dopo la `v1.1.0`) |
-| `timetopull` | il Time-to-Pull per mob: unità seguite e anelli per mob, il passo dei mob caldi della rotazione, la colonna *Pull in* del Dungeon Focus con il tooltip e la frase della barra del pull ([SPEC-07 §8](SPEC-07-multi-target-heatmap-profiles.md#8-time-to-pull-per-mob-m11)); nuovo in M11.2 | M11.R (`v1.3.0`, dopo la `v1.2.0`) |
+| `timetopull` | il Time-to-Pull per mob: unità seguite e anelli per mob, il passo dei mob caldi della rotazione, la colonna *Pull in* del Dungeon Focus con il tooltip e la frase della barra del pull ([SPEC-07 §8](SPEC-07-multi-target-heatmap-profiles.md#8-time-to-pull-per-mob-m11)); nuovo in M11.2 | M11.R (`v1.3.0`, dopo la `v0.10.0`) |
 
 ## 4. Librerie
 

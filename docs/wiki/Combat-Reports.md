@@ -87,8 +87,7 @@ A report also has an **Analytics** card, and the tab a page that compares fights
 
 ## Why did we lose aggro?
 
-> **Coming in `v1.2.0`**, after `v1.0.0`: built behind a switch that is off, so **the current release does not show
-> it**. Not verified in game.
+> *From `v0.10.0`.* Not verified in game.
 
 For each time a member the monitor did not treat as a tank took the enemy, the report shows an **Aggro lost** card, in
 time order, after the **Fight** card. The first three are open; *and N more aggro losses* opens the others (at most 20

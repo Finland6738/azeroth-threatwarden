@@ -84,7 +84,7 @@ selector.
 
 ## Opening on an aggro loss
 
-> **Coming in `v1.2.0`** (behind a switch that is off in the current release). Not verified in game.
+> *From `v0.10.0`.* Not verified in game.
 
 **Open in replay** on an *Aggro lost* card of a report ([[Why did we lose aggro?|Combat-Reports]]) opens the replay with
 the cursor at the **start of the seconds before**, paused: the loss is the selected event, the 5 seconds before and

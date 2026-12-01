@@ -23,7 +23,7 @@
 --                    closes and lays out as in v1.0.0 (ZC-07)   M9.R (v0.9.0)
 --   aggrolost        the Aggro lost cards (SPEC-05 §11): the model of each aggro loss (Data/AggroLoss.lua), computed
 --                    with the report; off, nothing of it is computed and the report, timeline, replay, Analytics and
---                    export are as in v0.9.0 (AL-07)   M10.R, after v1.0.0
+--                    export are as in v0.9.0 (AL-07)   M10.R (v0.10.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -43,7 +43,7 @@ local Features = {
 	heatmap = true,
 	accessibility = true,
 	zeroclutter = true,
-	aggrolost = false,
+	aggrolost = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 

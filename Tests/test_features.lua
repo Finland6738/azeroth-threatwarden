@@ -9,13 +9,13 @@ local function A() return AzerothThreatwarden end
 -- SPEC-01 §3.4: the switches, and those on in this version (M2.R: the threat monitor; M3.R: alerts
 -- and Coach; M4.R: recording and report; M5.R: timeline and replay;
 -- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility). `zeroclutter` (M9.2) stays
--- on from v0.9.0 (owner's decision of 2026-11-30, ADR 0014). `aggrolost` (M10.2) stays off until
--- v1.2.0, after v1.0.0: M10.R adds it.
+-- on from v0.9.0 (owner's decision of 2026-11-30, ADR 0014). `aggrolost` (M10.2) on from v0.10.0
+-- (owner's decision of 2026-11-30, ADR 0014).
 local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget", "profiles",
 	"recording", "replay", "reports", "timeline", "zeroclutter" }
 local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
-	timeline = true, zeroclutter = true }
+	timeline = true, zeroclutter = true, aggrolost = true }
 
 local function switchNames()
 	local names = {}
@@ -130,11 +130,11 @@ describe("the next test", function()
 	end)
 end)
 
-describe("the Aggro lost model in the shipped code (M10.2, AL-07)", function()
-	it("is off: a report is built without it and nothing of it is computed", function()
-		eq(A().Features.On("aggrolost"), false)
+describe("the Aggro lost model in the shipped code (v0.10.0)", function()
+	it("is on: a report is built with the losses", function()
+		eq(A().Features.On("aggrolost"), true)
 		local AL = Mock.ns.AggroLoss
-		falsy(AL.On())
+		truthy(AL.On())
 		local calls = 0
 		local compute, hooks = AL.Compute, AL.Hooks
 		AL.Compute = function(...) calls = calls + 1 return compute(...) end
@@ -153,8 +153,8 @@ describe("the Aggro lost model in the shipped code (M10.2, AL-07)", function()
 		Mock.ns.Report.Build(list[1].id, function(r) report = r end)
 		Mock.Advance(1)
 		notNil(report)
-		isNil(report.aggroLost)
-		eq(calls, 0)
+		notNil(report.aggroLost)
+		truthy(calls > 0)
 		AL.Compute, AL.Hooks = compute, hooks
 	end)
 end)

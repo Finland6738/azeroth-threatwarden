@@ -17,7 +17,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M7** | [M7-multi-target.md](M7-multi-target.md) | Several mobs and the dungeon focus, a **conditional go** before M0 (reads what the client allows, D21) | 5 + R | `v0.7.0` |
 | **M8** | [M8-profiles-polish.md](M8-profiles-polish.md) | Role profiles, heatmap, accessibility, translations, CurseForge page | 8 + R | `v0.8.0`, then `v1.0.0` |
 | **M9** | [M9-zero-clutter.md](M9-zero-clutter.md) | Zero-clutter: show in combat, hide what the role or group does not need, minimal combat view (idea E) | 5 + R | `v0.9.0` |
-| **M10** | [M10-aggro-lost.md](M10-aggro-lost.md) | "Why did we lose aggro?": the *Aggro lost* card from the recorded samples (idea D) | 5 + R | `v1.2.0` |
+| **M10** | [M10-aggro-lost.md](M10-aggro-lost.md) | "Why did we lose aggro?": the *Aggro lost* card from the recorded samples (idea D) | 5 + R | `v0.10.0` |
 | **M11** | [M11-time-to-pull.md](M11-time-to-pull.md) | Time-to-Pull per mob in the Dungeon Focus, for every probe outcome (idea A) | 5 + R | `v1.3.0` |
 | **M12** | [M12-role-signals.md](M12-role-signals.md) | Adaptive role signals; a threat drop seen in the samples as a hypothesis (idea B) | 5 + R | `v1.4.0` |
 | **M13** | [M13-pre-aggro.md](M13-pre-aggro.md) | Pre-aggro, **feasibility first**: at most hostile nameplates not in combat, as a hypothesis (idea C) | 5 + R | `v1.5.0`, only if feasible |
@@ -34,6 +34,8 @@ results contradict (above all M2 if threat values are secret, M7 if other mobs c
 the owner runs the probe, because it does not read threat yet. **M2 also starts before M0.7**, by the owner's decision
 of 2026-11-25 ("Parti con M2"): its specification (M2.1) is designed for every probe outcome, and M0.7 revises M2 where
 the results contradict it.
+
+**2026-11-30:** M10 came out early too, as `v0.10.0` with its switch on ([SPEC-09 Q49](../specs/SPEC-09-risks-open-questions.md)).
 
 **2026-11-30:** M9 came out early as `v0.9.0` with its switch on ([SPEC-09 Q47](../specs/SPEC-09-risks-open-questions.md)).
 

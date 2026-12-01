@@ -929,7 +929,7 @@ Idea **A** del proprietario (2026-11-27, [issue 86](https://github.com/Finland67
 **possa** superare chi lo tiene, con la threat netta al secondo nel tooltip dove la threat grezza si legge. Completata
 in **M11.1** (2026-11-30) **prima** del probe (D7, come M7): ogni esito di P5, P3 e P2 ha la sua forma (§8.7), e ciò che
 il probe può cambiare sono costanti (§8.10). Dietro l'interruttore **`timetopull`**, spento su `main` fino a M11.R
-(`v1.3.0`, dopo la `v1.2.0`). Risposta proposta in [SPEC-09 Q41](SPEC-09-risks-open-questions.md), decisioni
+(`v1.3.0`, dopo la `v1.0.0`). Risposta proposta in [SPEC-09 Q41](SPEC-09-risks-open-questions.md), decisioni
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D39–D41, aggiornamento datato di MT-07 (§1.1) e di
 [ADR 0019](../adr/0019-other-mobs-are-read-by-a-separate-budgeted-rotation-and-only-shown.md).
 
@@ -958,7 +958,7 @@ la percentuale **grezza** (`rawPercent`, il 4° valore) va solo nel tooltip ([SP
   unità che non lo tengono e non sono **tank designati** (SPEC-03 §2.1): un tank che prende il mob da un altro tank non
   è un pull. Senza tank designati sono candidate tutte le unità tranne chi lo tiene.
 - **TP-07** MUST: con l'interruttore spento vale MT-07 per intero: nessun anello creato, nessuna unità seguita, la
-  rotazione e la lista come nella `v1.2.0`. Il mob monitorato tiene il suo trend e il suo tempo (SPEC-03 §2.5) comunque.
+  rotazione e la lista come nella `v0.10.0`. Il mob monitorato tiene il suo trend e il suo tempo (SPEC-03 §2.5) comunque.
 - **TP-08** MUST: un tempo si calcola a **ogni lettura** del mob e si mostra con la sua età finché il mob è fresco
   (§1.5); fra due letture **non** si conta all'indietro (sarebbe una previsione sopra una previsione).
 
@@ -1150,7 +1150,7 @@ L'ordine delle frasi di §2.3 (*M7.3*) resta, con due cambi solo con l'interrutt
 
 - **Interruttore** `timetopull` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md), nuovo in
   M11.2): spento fino a M11.R. Spento: nessun anello, nessuna unità seguita, nessun passo dei caldi, nessun campo
-  `pull*`/`net*`, nessuna colonna, la barra e l'ordine come nella `v1.2.0`, nessuna riga *Time-to-pull* in `/atw debug`
+  `pull*`/`net*`, nessuna colonna, la barra e l'ordine come nella `v0.10.0`, nessuna riga *Time-to-pull* in `/atw debug`
   (TP-07). Vale solo con `multitarget` acceso (senza tracker non c'è nulla da prevedere). I test che lo vogliono spento
   lo mettono a `false` in `M.features`; `SHIPPED_ON` di `test_features.lua` lo aggiunge in M11.R.
 - **Eventi**: nessun evento nuovo del Bus né del gioco; i campi stanno sulla voce del mob e la vista li legge a
@@ -1175,8 +1175,8 @@ L'ordine delle frasi di §2.3 (*M7.3*) resta, con due cambi solo con l'interrutt
 
 | Step | Test e casi |
 |---|---|
-| **M11.2** | `test_threat_calc.lua`: `ThreatCalc.MOB` (5 campioni, 2 s, finestra 5 s), `Fit` con e senza regole (il monitor identico), il buco `max(2 · I, 1 s)`, i motivi di `Overtake`. `test_multi_mob.lua`: unità seguite (le due più alte, tank designati esclusi, senza tank designati, il party che le legge già tutte), anelli creati con il posto e mai nel tick, ogni azzeramento di §8.2 (buco, detentore, unità che esce, posto perso, mob monitorato, roster, inizio e fine del combattimento), il passo dei caldi dentro `HOT_SHARE` e `READ_BUDGET` in un party e in un raid da 40 con 8 e 12 posti (gli intervalli della tabella di §8.3), almeno un mob per tick, nessuna lettura fuori dal tick, nessuna allocazione, il mob monitorato riempito al più ogni 0,5 s; interruttore spento come la `v1.2.0` (nessun anello, stesse letture tick per tick). `test_mob_risk.lua`: i tempi al secondo di pull scritti (salita lineare, rumorosa, piatta, in discesa, oltre 10 s, `p ≥ 100`), la confidenza, la threat netta con grezzi leggibili, segreti e mancanti, *state only* e UNKNOWN senza tempo, un mob `stale` senza tempo, il pareggio dell'ordine. `test_features.lua` e `test_diagnostics.lua`: l'interruttore e le righe *Time-to-pull* |
-| **M11.3** | `test_focus_list.lua`: la colonna in ogni riga di §8.7 e nelle tre modalità dei segni, il tooltip con le categorie e le età, la barra (frasi 1 e 1b), la larghezza minima nelle due lingue, la demo, l'interruttore spento (lista come la `v1.2.0`); `test_coach_wording.lua`: le chiavi nuove (*may*, *about*, nessun *will*); `test_ui_texts.lua`; `test_marks.lua` |
+| **M11.2** | `test_threat_calc.lua`: `ThreatCalc.MOB` (5 campioni, 2 s, finestra 5 s), `Fit` con e senza regole (il monitor identico), il buco `max(2 · I, 1 s)`, i motivi di `Overtake`. `test_multi_mob.lua`: unità seguite (le due più alte, tank designati esclusi, senza tank designati, il party che le legge già tutte), anelli creati con il posto e mai nel tick, ogni azzeramento di §8.2 (buco, detentore, unità che esce, posto perso, mob monitorato, roster, inizio e fine del combattimento), il passo dei caldi dentro `HOT_SHARE` e `READ_BUDGET` in un party e in un raid da 40 con 8 e 12 posti (gli intervalli della tabella di §8.3), almeno un mob per tick, nessuna lettura fuori dal tick, nessuna allocazione, il mob monitorato riempito al più ogni 0,5 s; interruttore spento come la `v0.10.0` (nessun anello, stesse letture tick per tick). `test_mob_risk.lua`: i tempi al secondo di pull scritti (salita lineare, rumorosa, piatta, in discesa, oltre 10 s, `p ≥ 100`), la confidenza, la threat netta con grezzi leggibili, segreti e mancanti, *state only* e UNKNOWN senza tempo, un mob `stale` senza tempo, il pareggio dell'ordine. `test_features.lua` e `test_diagnostics.lua`: l'interruttore e le righe *Time-to-pull* |
+| **M11.3** | `test_focus_list.lua`: la colonna in ogni riga di §8.7 e nelle tre modalità dei segni, il tooltip con le categorie e le età, la barra (frasi 1 e 1b), la larghezza minima nelle due lingue, la demo, l'interruttore spento (lista come la `v0.10.0`); `test_coach_wording.lua`: le chiavi nuove (*may*, *about*, nessun *will*); `test_ui_texts.lua`; `test_marks.lua` |
 | **M11.4** | `Tests/long/test_multi_mob_long.lua` con l'interruttore acceso: 8 e 12 mob, esiti misti per mob (valori, *state only*, segreti, `stale`), detentori che cambiano, mob dimenticati e di ritorno, il mob fissato, un `/reload` in combattimento; il limite di §8.10 (8 % sullo stesso tick spento, 5 % sotto il monitor, nessun frame oltre 1 000 000 istruzioni); `test_monitor_budget.lua` e `test_memory.lua` |
 
 ### 8.13 Cosa aspetta il probe e il gioco

@@ -7,13 +7,13 @@ holds it, with the net threat per second in the tooltip where the raw values are
 
 **Exit criterion:** in a dungeon pull with readable values, each mob shows a time-to-pull only when its trend has
 enough samples and at least medium confidence, *state only* mobs show their state without a time, and unreadable mobs
-stay *Unknown* with the reason; the mobs tick stays within its budget; released as `v1.3.0` after `v1.2.0`.
+stay *Unknown* with the reason; the mobs tick stays within its budget; released as `v1.3.0` after `v1.0.0`.
 
 *State (2026-11-30): specified (M11.1, SPEC-07 §8). Nothing is built yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `timetopull`, **off** on `main`; M11.R turns it on and tags `v1.3.0` only after
-> `v1.2.0` exists.
+> `v1.0.0` exists.
 >
 > **Before the probe** (decision D7, as M7). A time per mob needs **readable values on each mob** (probe P5, P6) and
 > not secret (P3). M11 is designed for every outcome: **values** → the column; **state only** → the state, no time;
@@ -33,10 +33,10 @@ stay *Unknown* with the reason; the mobs tick stays within its budget; released 
 | M11.3 The *Pull in* column and its tooltip | Sonnet | medium |
 | M11.4 Budget, outcomes and long pulls | Sonnet | high |
 | M11.5 In-game checklist M11 | Sonnet | low |
-| M11.R Release preparation `v1.3.0` (waits for `v1.2.0`) | Sonnet | medium |
+| M11.R Release preparation `v1.3.0` (waits for `v1.0.0`) | Sonnet | medium |
 
 **Switch.** `timetopull` (new in M11.2) stays **off** until M11.R. Off, the mobs tick, its rotation and the Dungeon
-Focus are as in `v1.2.0` (MT-07 holds), and no sample is kept per mob. The monitored mob keeps its own trend and time
+Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The monitored mob keeps its own trend and time
 (SPEC-03 §2.5) whatever the switch says.
 
 ### M11.1 — Specification of Time-to-Pull per mob
@@ -89,7 +89,7 @@ Focus are as in `v1.2.0` (MT-07 holds), and no sample is kept per mob. The monit
     or high confidence; a secret, *state only*, stale or holder-less mob never has a time; net TPS appears only from
     readable raw values; a party and a 40-unit raid with 8 and 12 slots read their other mobs at the intervals of the
     table of §8.3, never over `READ_BUDGET`; the tick allocates nothing; with the switch off the tracker reads exactly
-    as in `v1.2.0`, tick for tick.
+    as in `v0.10.0`, tick for tick.
 - Tests: additions to `test_multi_mob.lua`, `test_mob_risk.lua`, `test_threat_calc.lua`, `test_features.lua`,
   `test_diagnostics.lua`.
 - Real client: whether other mobs answer with values in a dungeon (P5, P6) and how often (the real spacing of reads).
@@ -109,7 +109,7 @@ Focus are as in `v1.2.0` (MT-07 holds), and no sample is kept per mob. The monit
 - Done when:
   - [ ] The column follows SPEC-07 §8.7–§8.9 in every outcome and mark mode; the words pass the wording test (*may*,
     *about*, no *will*); the time and the percentage fit at the minimum width in both languages; with the switch off
-    the list and the bar are as in `v1.2.0`.
+    the list and the bar are as in `v0.10.0`.
 - Tests: additions to `test_focus_list.lua`, `test_coach_wording.lua` (the new keys), `test_ui_texts.lua`,
   `test_marks.lua`.
 - Real client: the column with real fonts in both languages; whether the time is useful in a real pull.
@@ -142,7 +142,7 @@ Focus are as in `v1.2.0` (MT-07 holds), and no sample is kept per mob. The monit
 
 ### M11.R — Release preparation `v1.3.0`
 - Branch: `chore/release-v1.3.0`
-- Depends on: M11.5 **and the tag `v1.2.0`** (until it exists the coordinator skips this step)
+- Depends on: M11.5 **and the tag `v1.0.0`** (until it exists the coordinator skips this step)
 - Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-29); `docs/RELEASING.md`
 - Scope: the `timetopull` switch on, `SHIPPED_ON`; the M11 entries of the changelog promoted to `1.3.0`; READMEs, wiki
   and CurseForge draft status; the dry run (with `--long`), then the tag `v1.3.0` (standing approval) and its GitHub

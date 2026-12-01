@@ -7,48 +7,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
-- M10.1: specification of the *Aggro lost* card (SPEC-05 §11, for `v1.2.0` after `v1.0.0`, behind the `aggrolost`
-  switch): after a fight, one card for each time a unit not treated as a tank took the enemy (the losses the report
-  already counts, also the first holder of a pull, a pet and the holder after a `/reload`). It shows only what was
-  recorded or calculated, each value with its category: who took the enemy, from whom and when; in the 5 s before, the
-  highest recorded percentage of the taker, the margin closing from the first to the last reading after the last gap,
-  with an estimated trend and its confidence; the other units above Warning, the alerts, Coach tips and deaths of
-  those seconds, how long the taker held it, and what was missing. A gap is never crossed, and every card says *The
-  cause is not known.*: without a combat log the addon cannot see taunts or threat drops. The tank's raw threat is not
-  recorded (no new column, no schema change). A link opens the replay at the start of the window with the loss
-  focused. The export gets one row per value of each loss, the comparison the median peak. Window and limits proposed
-  in SPEC-09 Q46; decisions SPEC-00 D35–D38.
-- M10.2: the model of an aggro loss. The `aggrolost` switch (off). `Data/AggroLoss.lua`, without frames, builds with
-  the report, from the same decoding and the same pass over the events, one entry per aggro loss the report counts:
-  the kind (`from`, `first`, `reload`, a pet), the 5 s window cut at the start of combat, a change of enemy or the
-  previous holder change of that enemy, the highest recorded reading of the taker, the run of its readings after the
-  last gap with start, end, points from the holder, change and the estimated trend with its confidence, the states,
-  the other units above Warning, the alerts, Coach tips and deaths of the window, what came after, the gaps with their
-  reasons and the unknown time, the outcome of the window, and *The cause is not known.* as a cell Not available. A gap
-  is never crossed: after it margin and trend are Not available with its reason, never a number. The trend is the
-  monitor's own regression (`ThreatCalc.Fit`, `ThreatCalc.TrendOf`) and the run follows the timeline's own segment
-  rule (`Timeline.Segment`, `Timeline.Between`), both exposed with the monitor and the timeline unchanged. It is cut
-  into the report's frames (a recording at the limits with 188 losses stays under 1 000 000 instructions a frame) and
-  kept only in memory with the report. With the switch off nothing of it is computed. The card comes in M10.3.
-- M10.3: the *Aggro lost* cards and the link to the replay (behind `aggrolost`, off). In the report, after the *Fight*
-  card, one card for each aggro loss in time order: three open, the others at one click (at most 20), each value with
-  its category word, the window, the gaps, the outcome note and always *The cause is not known.*; a note says that the
-  percentages are relative to the holder. *Open in replay* opens the replay at the start of the window with the loss
-  focused, the taker and the old holder among the lines, Play off during combat; the marker of the loss on the timeline
-  and the replay's event detail say the same things; `/atw debug` gets an *aggro lost* line. Previews
-  `report-aggro-lost`, `report-aggro-lost-state` and `replay-aggro-lost`. With the switch off the report is as in
-  `v0.9.0`. The export of the losses comes in M10.4.
-- M10.4: the aggro losses in Analytics and the export (behind `aggrolost`, off). The CSV of *This fight* gets a last
-  column `loss` and 26 `loss_*` rows for each loss, each with category and status, `loss_cause` always not available
-  with `no-combat-log`; the text gets an *Aggro lost* section with one block per loss (at most 20, every alert, tip and
-  death, the cause last); *Replace names* covers them. The comparison gets the median peak of the losses
-  (`loss_peak_median_pct`, a line of the text, the tooltip of *Changed hands*), only between fights with percentages and
-  the same thresholds, naming and ordering nobody. With losses a fight is exported in slices; with several dozen losses
-  the 256 KB limit leaves the last rows out. With the switch off the export is as in `v0.9.0`. Choices in SPEC-09 Q48.
-- M10.5: the in-game checklist of M10 (`docs/checklists/M10.md`): how to switch `aggrolost` on in the installed copy
-  with a backup, a party fight with an aggro loss provoked on purpose, the cards, the replay link and the long export of
-  losses. Not run yet.
-- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.2.0`, behind the `timetopull`
+- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
   percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
@@ -58,6 +17,34 @@ All notable changes to this project are documented here. The format follows
   unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
   only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
   both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
+
+## [0.10.0] - 2026-11-30
+
+**Why did we lose aggro?** After a fight, the report tells what was recorded each time someone who is not a tank took
+the enemy.
+
+**It has not been verified in the game.** It has been checked by offline tests with a simulated client only; the
+[M10 checklist](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.10.0/docs/checklists/M10.md) and the earlier ones have not been run.
+
+### Added
+
+- ***Aggro lost* cards** in the report, one for each loss in time order (three open, the others at one click, at most 20):
+  who took the enemy, from whom and when; in the 5 seconds before, the highest recorded percentage, the first and last
+  reading, the points from the holder, an estimated trend with its confidence, the states, the others above Warning,
+  alerts, Coach tips and deaths, what happened next and what was missing. Each value has its category.
+- ***Open in replay***: the replay opens, paused, at the start of those seconds with the loss selected. The icon of the
+  loss on the timeline and the replay's event detail tell the same facts.
+- **Export**: the fight text gets an *Aggro lost* section and the CSV a `loss` column with the `loss_*` rows; *Replace
+  names* covers them. The comparison adds the median peak of the losses, naming and ordering nobody.
+
+### Good to know
+
+- Every card ends with **The cause is not known.** The game gives addons no combat log, so taunts and threat drops cannot
+  be seen. Percentages are relative to whoever holds the enemy.
+- A group needs an assigned tank role: without one, whoever holds the enemy is treated as the tank and no loss is
+  counted.
+- Saved data does not change. Fights recorded with earlier versions get the cards too.
+- In a very long fight with several dozen losses, the 256 KB export limit leaves the last rows out and says how many.
 
 ## [0.9.0] - 2026-11-30
 

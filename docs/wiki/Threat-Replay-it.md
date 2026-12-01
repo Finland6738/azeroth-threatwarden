@@ -84,7 +84,7 @@ selettore *Eventi · Dettagli*.
 
 ## Aprirlo su una perdita dell'aggro
 
-> **In arrivo nella `v1.2.0`** (dietro un interruttore spento nella versione attuale). Non verificato in gioco.
+> *Dalla `v0.10.0`.* Non verificato in gioco.
 
 **Apri nel replay** su una card *Aggro perso* di un report ([[Perché abbiamo perso l'aggro?|Combat-Reports-it]]) apre il
 replay con il cursore all'**inizio dei secondi precedenti**, in pausa: la perdita è l'evento selezionato, i 5 secondi

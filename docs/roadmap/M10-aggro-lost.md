@@ -6,11 +6,10 @@ moment. The cause stays *not known*. The owner's idea **D** of 2026-11-27, plann
 ([issue 85](https://github.com/Finland6738/azeroth-threatwarden/issues/85), [SPEC-09 Q39](../specs/SPEC-09-risks-open-questions.md)).
 
 **Exit criterion:** every aggro loss of a recorded fight has its card with only recorded or calculated facts, the gaps
-named, and a link that lands the replay on the moment; released as `v1.2.0` after `v1.0.0`.
+named, and a link that lands the replay on the moment; released early as `v0.10.0` ([SPEC-09 Q49](../specs/SPEC-09-risks-open-questions.md)).
 
-*State (2026-11-30): specified (M10.1, SPEC-05 §11); the model (M10.2) and the cards with the replay link (M10.3) are
-built behind the switch. The export and the comparison carry them
-(M10.4). The [checklist](../checklists/M10.md) is written (M10.5), not run yet.*
+*Released as `v0.10.0` with the switch on; the notes below about `v1.2.0` and the switch off are the plan it replaced.
+The [checklist](../checklists/M10.md) is not run yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `aggrolost`, **off** on `main`; M10.R turns it on and tags `v1.2.0` only after
@@ -32,7 +31,7 @@ built behind the switch. The export and the comparison carry them
 | M10.3 The card in the report and the link to the replay | Sonnet | medium |
 | M10.4 Aggro losses in Analytics and the export | Sonnet | medium |
 | M10.5 In-game checklist M10 | Sonnet | low |
-| M10.R Release preparation `v1.2.0` (waits for `v1.0.0`) | Sonnet | medium |
+| M10.R Release preparation `v0.10.0` | Sonnet | medium |
 
 **Switch.** `aggrolost` (new in M10.2) stays **off** until M10.R. Off, the report, the timeline, the replay, Analytics
 and the export are as in `v0.9.0`; nothing new is computed or written. No new saved key is planned (the card is
@@ -154,13 +153,15 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
     index. Not run in the game.
 - Real client: the checklist is for the owner to run.
 
-### M10.R — Release preparation `v1.2.0`
-- Branch: `chore/release-v1.2.0`
-- Depends on: M10.5 **and the tag `v1.0.0`** (until it exists the coordinator skips this step; M9 came out early as `v0.9.0`)
-- Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-29); `docs/RELEASING.md`
-- Scope: the `aggrolost` switch on, `SHIPPED_ON`; the M10 entries of the changelog promoted to `1.2.0`; READMEs, wiki
-  and CurseForge draft status; the dry run (with `--long`), then the tag `v1.2.0` (standing approval) and its GitHub
-  Release; CurseForge only if set up (Q6).
+### M10.R — Release preparation `v0.10.0`
+- Branch: `chore/release-v0.10.0`
+- Depends on: M10.5 (the owner's decision of 2026-11-30 replaced the wait for `v1.0.0` and the number `v1.2.0`,
+  [SPEC-09 Q49](../specs/SPEC-09-risks-open-questions.md))
+- Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-30); `docs/RELEASING.md`
+- Scope: the `aggrolost` switch on, `SHIPPED_ON`; the M10 entries of the changelog promoted to `0.10.0`; READMEs, wiki
+  and CurseForge draft status; the dry run (with `--long`), then the tag `v0.10.0` and its GitHub Release; CurseForge
+  only if set up (Q6).
 - Done when:
-  - [ ] The switch is on; changelog promoted, status updated; the checks are green (quick and long); the dry run is
-    green, and the tag `v1.2.0` and its GitHub Release exist.
+  - [x] The switch is on; changelog promoted, status updated; the checks are green (quick and long).
+  - *Done (2026-11-30)*: release preparation; the dry run and the tag `v0.10.0` follow the merge. Not verified in the
+    game.

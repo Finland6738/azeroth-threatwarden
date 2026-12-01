@@ -113,8 +113,7 @@ changed.
 
 ### Aggro losses in the export and the comparison
 
-> **Coming in `v1.2.0`**, after `v1.0.0`: built behind a switch that is off, so **the current release does not have
-> it**. Not verified in game.
+> *From `v0.10.0`.* Not verified in game.
 
 The export of a fight and the comparison also carry the [[Aggro lost|Combat-Reports]] cards.
 

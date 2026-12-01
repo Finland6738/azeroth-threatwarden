@@ -59,3 +59,12 @@ update above:
 - `v0.9.0` is lower than `v1.0.0-rc.1` in version order although it holds newer code; the owner accepted this;
 - M10–M13 keep their numbers (`v1.2.0`–`v1.5.0`) and still wait for the tag `v1.0.0`; M10.R no longer waits for a tag
   `v1.1.0`.
+
+## Update 2026-11-30: M10 released early as v0.10.0
+
+By the owner's request of 2026-11-30 ([SPEC-09 Q49](../specs/SPEC-09-risks-open-questions.md)) M10 is released as
+`v0.10.0`, before `v1.0.0`, with the `aggrolost` switch **on**:
+
+- there is no `v1.2.0` for M10, and `v1.0.0` includes the *Aggro lost* cards, so its release check also needs the
+  [M10 checklist](../checklists/M10.md);
+- M11–M13 keep their numbers (`v1.3.0`–`v1.5.0`) and wait for the tag `v1.0.0`.

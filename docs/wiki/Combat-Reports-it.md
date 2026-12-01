@@ -87,8 +87,7 @@ Un report ha anche una card **Analytics**, e la scheda una pagina che confronta 
 
 ## Perché abbiamo perso l'aggro?
 
-> **In arrivo nella `v1.2.0`**, dopo la `v1.0.0`: costruito dietro un interruttore spento, quindi **la versione
-> attuale non lo mostra**. Non verificato in gioco.
+> *Dalla `v0.10.0`.* Non verificato in gioco.
 
 Per ogni volta che un membro che il monitor non trattava da tank ha preso il nemico, il report mostra una card **Aggro
 perso**, in ordine di tempo, dopo la card **Scontro**. Le prime tre sono aperte; *e altre N perdite dell'aggro* apre le

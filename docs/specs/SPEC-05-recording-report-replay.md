@@ -1135,6 +1135,8 @@ proposti in [Q46](SPEC-09-risks-open-questions.md). Si costruisce dietro l'inter
 fino a M10.R, e si rilascia come `v1.2.0` dopo la `v1.0.0` (dal 2026-11-30, [Q47](SPEC-09-risks-open-questions.md): dove qui
 sotto si legge `v1.1.0`, vale la `v0.9.0`)
 ([ADR 0014, aggiornamento del 2026-11-29](../adr/0014-one-version-per-milestone-and-feature-switches.md#update-2026-11-29-milestones-after-v100)).
+**Dal 2026-11-30** M10 esce come `v0.10.0` con l'interruttore acceso ([Q49](SPEC-09-risks-open-questions.md)): dove si
+legge `v1.2.0` o *spento fino a M10.R*, vale questo.
 Moduli: `Data/AggroLoss.lua` (il modello, nessun frame) e le viste che già esistono; piano per step in §11.13–§11.14.
 
 Dopo uno scontro, per ogni volta che un non tank ha preso il mob, una card *Aggro lost* dice **che cosa è registrato**

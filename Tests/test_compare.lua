@@ -7,7 +7,7 @@
 
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
-		analytics = true }
+		analytics = true, aggrolost = false }
 end)
 
 local function C() return Mock.ns.Compare end

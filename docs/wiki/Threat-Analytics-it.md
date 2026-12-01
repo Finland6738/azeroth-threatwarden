@@ -117,8 +117,7 @@ salvate non cambiano.
 
 ### Le perdite dell'aggro nell'esportazione e nel confronto
 
-> **In arrivo nella `v1.2.0`**, dopo la `v1.0.0`: costruito dietro un interruttore spento, quindi **la versione
-> attuale non lo ha**. Non verificato in gioco.
+> *Dalla `v0.10.0`.* Non verificato in gioco.
 
 L'esportazione di uno scontro e il confronto riportano anche le card [[Aggro perso|Combat-Reports-it]].
 

@@ -5,7 +5,7 @@
 > **La `v1.0.0-rc.1` è una release candidate (pre-release) della `v1.0.0`, con le funzioni della `v0.8.0`.** Non è
 > verificata nel client vero ([[che cosa non è verificato|Limits-and-Compatibility-it]]).
 
-L'ultima versione è la [`v0.9.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0): le stesse funzioni più lo zero-clutter, anch'essa non verificata in gioco.
+L'ultima versione è la [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0): le stesse funzioni più lo zero-clutter e le card *Aggro perso*, anch'esse non verificate in gioco.
 
 ## Da una versione pubblicata
 
