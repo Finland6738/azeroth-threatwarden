@@ -163,5 +163,5 @@ computed in memory like the report, D17); if M10.1 decides otherwise, the schema
   only if set up (Q6).
 - Done when:
   - [x] The switch is on; changelog promoted, status updated; the checks are green (quick and long).
-  - *Done (2026-11-30)*: release preparation; the dry run and the tag `v0.10.0` follow the merge. Not verified in the
-    game.
+  - *Done (2026-12-01)*: release preparation shipped, dry run green, tag `v0.10.0` on `e68006a` and its
+    [GitHub Release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) published. Not verified in the game; CurseForge is not set up in the repository.

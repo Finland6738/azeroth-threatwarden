@@ -36,7 +36,7 @@ time, each behind its own switch in `Core/Features.lua`, **off** on `main`; ever
 and the previous release, and the coordinator skips it meanwhile and goes on with the next milestone. M13 starts with a
 feasibility check and may close there as *not feasible*.
 
-**2026-11-30:** M10 came out early too, as `v0.10.0` ([SPEC-09 Q49](docs/specs/SPEC-09-risks-open-questions.md)).
+**2026-11-30:** M10 came out early too, as [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) ([SPEC-09 Q49](docs/specs/SPEC-09-risks-open-questions.md)).
 
 **2026-11-30:** M9 came out early as [`v0.9.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0), with its switch on, so `v1.0.0` includes it ([SPEC-09 Q47](docs/specs/SPEC-09-risks-open-questions.md)).
 
