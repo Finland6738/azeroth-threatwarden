@@ -58,6 +58,15 @@ All notable changes to this project are documented here. The format follows
   order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
   *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
   trace), and the monitor does not change.
+- M11.3: the time to pull on screen, behind the same `timetopull` switch (**off**). In the list of the Dungeon Focus,
+  in the Monitor tab and in the mob window, a ***Pull in* column** left of the percentage: `~4 s` with the predict icon
+  (dimmer with medium confidence), `—` without a time, nothing on an unknown row, never `0`. The room comes from the
+  middle of the row: the name of who holds the mob goes first, then the name of the closest, and the time and the
+  percentage stay at the minimum width in both languages. A row's tooltip gives the time (*may*, *about*, predicted),
+  the trend, the raw percentage, the net threat per second and the age, each with its category, or why one is missing.
+  The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
+  other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
+  number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
 
 ## [0.10.0] - 2026-11-30
 

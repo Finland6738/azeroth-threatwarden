@@ -1066,7 +1066,7 @@ def pull_bar(count, state=None, word="", open_=False, text3=False):
 
 
 def focus_row(name, state, holder=None, tank=True, closest=None, percent=None, margin=None, why=None, me=False,
-              kind=None):
+              kind=None, pull=None):
     width = 82 if lib.LANG[0] == "itIT" else 66
     unknown = state == "unknown"
     sub = f' <small>{esc(kind)}</small>' if kind else ""
@@ -1077,11 +1077,18 @@ def focus_row(name, state, holder=None, tank=True, closest=None, percent=None, m
         out += f'<span class="fwhy">{esc(why)}</span><span class="fpct" style="color:var(--text-3)">{esc(T("FOCUS_UNKNOWN_MARK"))}</span>'
     else:
         mark = (f'<span style="color:var(--{"text-2" if tank else "state-warning"});display:grid">'
-                f'{icon("tank" if tank else "state-warning")}</span>') if holder else '<span style="width:10px"></span>'
-        out += (f'{mark}<span class="fholder">{esc(holder or "")}</span><span class="fclose">{esc(closest or T("MON_DASH"))}</span>'
-                f'<span class="fpct">{esc(f"{percent} %" if percent is not None else T("MON_DASH"))}</span>'
+                f'{icon("tank" if tank else "state-warning")}</span>') if holder is not None else '<span style="width:10px"></span>'
+        column = ""
+        if pull is not None:   # the *Pull in* column (SPEC-07 §8.8): seconds with the predict icon, or the dash; at
+            holder, closest = None if holder is None else "", ""   # this width it takes the room of the two names
+            mark_pull = icon("predict", 8) if pull else ""
+            ink = "var(--text-2)" if pull else "var(--text-3)"
+            column = (f'<span class="fpredict">{mark_pull}</span><span class="fpull" style="color:{ink}">'
+                      f'{esc(T("MON_TIME", pull) if pull else T("MON_DASH"))}</span>')
+        out += (f'{mark}<span class="fholder">{esc(holder or "")}</span><span class="fclose">{esc(T("MON_DASH") if closest is None else closest)}</span>'
+                f'{column}<span class="fpct">{esc(f"{percent} %" if percent is not None else T("MON_DASH"))}</span>'
                 f'<span class="fmargin">{esc(f"+{margin}" if margin is not None else T("MON_DASH"))}</span>')
-    cls = "frow" + (" self" if me else "") + (" unknown" if unknown else "")
+    cls = "frow" + (" self" if me else "") + (" unknown" if unknown else "") + (" timed" if pull is not None else "")
     return f'<div class="{cls}">{out}</div>'
 
 
@@ -1114,6 +1121,24 @@ def focus_list(theme):
              T("FOCUS_TIP_MARGIN", category("+6", "CAT_CALCULATED")), T("TIP_READ", 0.2),
              T("FOCUS_TIP_SOURCE", T("FOCUS_SOURCE_GROUP")), T("TIP_MODE", T("MODULE_LIVE")), T("FOCUS_CLICK_PIN")]
     return mon_window(theme, "live", body, foot) + tip(lines, 190)   # the window is as high as the mobs of the pull
+
+
+# The same list with the time to pull (behind the `timetopull` switch): the demo's invented times, the tooltip of the
+# mob about to be pulled with its five lines.
+def focus_list_pull(theme):
+    rows = [focus_row(T("DEMO_MOB_LOOSE"), "danger", "Kor", False, "Bram", 64, 36, pull=0),
+            focus_row(T("DEMO_MOB_CLOSE"), "danger", "Bram", True, T("UNIT_YOU"), 94, 6, pull=3),
+            focus_row(T("DEMO_MOB_NO_TANK"), "warning", None, True, "Sela", 55, 45, pull=0),
+            focus_row("Gorrak", "safe", "Bram", True, "Kor", 71, 29, me=True, pull=0),
+            focus_row(T("DEMO_MOB_SECRET"), "unknown", why=T("FOCUS_SHORT_SECRET")),
+            focus_row(T("DEMO_MOB_GONE"), "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
+    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", "Kor"), open_=True) + "".join(rows)
+    foot = T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 6, 8, 0.4)
+    lines = [T("DEMO_MOB_CLOSE"), T("TIP_STATE", T("STATE_DANGER"), T("CAT_CALCULATED")), T("FOCUS_WHY_CLOSE"),
+             T("FOCUS_PULL_TIME", 3, T("CONF_MEDIUM")), T("FOCUS_PULL_MAY_YOU", 3),
+             T("FOCUS_PULL_TREND", 2.1, T("CONF_MEDIUM"), 6, 5), T("FOCUS_PULL_RAW", 122),
+             T("FOCUS_NET", "+240", T("CONF_MEDIUM")), T("TIP_READ", 0.2), T("FOCUS_CLICK_PIN")]
+    return mon_window(theme, "live", body, foot) + tip(lines, 150)
 
 
 # The Monitor window and the mob window side by side (UI/MobWindow.lua, SPEC-07 §2.10): the players keep their list and
@@ -1149,6 +1174,9 @@ FOCUS_KINDS = [
     ("focus-list", focus_list, THEMES,
      "The list of the Dungeon Focus: by risk, the monitored mob ringed, unknown mobs with their reason",
      "L'elenco del Dungeon Focus: per rischio, il mob monitorato con l'anello, i mob sconosciuti con il motivo"),
+    ("focus-list-pull", focus_list_pull, THEMES,
+     "The list of the Dungeon Focus with the Pull in column and the tooltip of a mob about to change hands (behind a switch)",
+     "L'elenco del Dungeon Focus con la colonna Pull tra e il tooltip di un mob che sta per cambiare mani (dietro un interruttore)"),
     ("focus-window", focus_window, THEMES,
      "The mob window beside the Monitor window: the players' threat and the mobs together, the Mobs button lit",
      "La finestra dei mob accanto a quella del Monitor: la threat dei giocatori e i mob insieme, il pulsante Mob acceso"),

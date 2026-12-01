@@ -313,6 +313,48 @@ describe("the pull bar and the Dungeon Focus", function()
 	end)
 end)
 
+describe("the time to pull in the three modes (SPEC-07 §8.8, M11.3)", function()
+	before_boot(function(M)
+		M.features = { zeroclutter = false, monitor = true, multitarget = true, recording = false, accessibility = true,
+			timetopull = true }
+	end)
+
+	it("keeps the number in every mode, with the predict icon but in words only", function()
+		pull()
+		wide()
+		truthy(Mock.ns.FocusList.SetOpen(true))
+		wide()
+		local entry = Mock.ns.MobTracker.List()
+		local loose
+		for i = 1, 4 do
+			if entry[i] and Mock.ns.MobTracker.NameOf(entry[i].key) == "Loose imp" then loose = entry[i] end
+		end
+		truthy(loose)
+		local function draw()
+			loose.pullIn, loose.pullUnit, loose.pullConfidence = 4, loose.top or loose.holder, "high"
+			loose.mode, loose.state, loose.reason = "values", "DANGER", "close"
+			F():Draw()
+		end
+		local function cell()
+			for _, w in ipairs(F().rows) do
+				if w:IsShown() and w.key == loose.key then return w end
+			end
+		end
+		for _, mode in ipairs({ "both", "text", "icons" }) do
+			marks(mode)
+			draw()
+			local w = cell()
+			eq(w.pull:GetText(), "~4 s", mode)
+			truthy(w.pull:IsShown(), mode)
+			eq(w.predict:IsShown(), mode ~= "text", mode)
+			isNil(w.predict.word, "no second ~ in " .. mode)
+			eq(F().barPredict:IsShown(), mode ~= "text", mode)
+			contains(F().barWord:GetText(), "~4 s", mode)
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("the Coach strip", function()
 	it("writes Coach, Muted and ~ in words only", function()
 		pull()

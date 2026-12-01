@@ -662,3 +662,409 @@ describe("zero-clutter: the pull bar", function()
 		truthy(F().bar:IsShown())
 	end)
 end)
+
+-- The *Pull in* column, its tooltip and the pull bar's phrases (SPEC-07 §8.7-§8.9, M11.3; `timetopull` switch).
+local PULL_FEATURES = { zeroclutter = false, monitor = true, multitarget = true, recording = false, timetopull = true }
+
+-- The tank holds the boss and the other mobs; on "close" the rogue climbs 6 points a second.
+local function rising(to)
+	local pull = newPull()
+	pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 300, scaled = 30 })
+		:threat("loose", "tank", 1000):threat("loose", "healer", { raw = 100, scaled = 20 })
+		:threat("calm", "tank", 1000):threat("calm", "healer", { raw = 100, scaled = 8 })
+	for i = 0, 20 do
+		local t = i * 0.5
+		pull:at(t):threat("close", "tank", 1000)
+			:threat("close", "rogue", { raw = 500 + 66 * t, scaled = 50 + 6 * t })
+	end
+	pull:to(to or 6)
+	return pull
+end
+
+local function seconds(w) return w.pull:IsShown() and w.pull:GetText() or nil end
+
+-- A mob's entry written by hand (as Data/MobRisk.lua writes it) and drawn at once, before the next tick.
+local function write(unit, fields)
+	local entry = MT().Get(keyOf(unit))
+	for k, v in pairs(fields) do entry[k] = v end
+	if fields.pullIn == nil and fields.pullReason then entry.pullIn = nil end
+	F():Draw()
+	return entry, row(unit)
+end
+
+local function rightEdge(region)
+	local _, _, _, x = region:GetPoint(1)
+	return x, x + region:GetWidth()
+end
+
+describe("the Pull in column (SPEC-07 §8.7-§8.8)", function()
+	before_boot(function(M) M.features = PULL_FEATURES end)
+
+	it("shows about the seconds with the predict icon on a rising mob, a dash on the others, and never 0", function()
+		rising(6)
+		open()
+		local w = row("close")
+		matches(seconds(w), "^~[1-9]%d? s$")
+		truthy(w.predict:IsShown())
+		eq(w.predict.name, "predict")
+		local calm = row("calm")
+		eq(seconds(calm), "—")
+		falsy(calm.predict:IsShown())
+		eq(calm.pull.token, "text-3")
+		for _, r in ipairs(shownRows()) do
+			if r.pull:IsShown() then falsy(r.pull:GetText():find("~0", 1, true)) end
+		end
+		local entry = MT().Get(keyOf("close"))
+		eq(seconds(w), "~" .. entry.pullIn .. " s")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("writes the time in text-1, in text-2 with medium confidence", function()
+		rising(6)
+		open()
+		local _, w = write("close", { pullIn = 4, pullReason = false, pullConfidence = "high" })
+		eq(w.pull:GetText(), "~4 s")
+		eq(w.pull.token, "text-1")
+		_, w = write("close", { pullIn = 4, pullConfidence = "medium" })
+		eq(w.pull.token, "text-2")
+	end)
+
+	it("never shows a time of 0, of a mob state only, without a holder, or read no more", function()
+		rising(6)
+		open()
+		local entry = MT().Get(keyOf("close"))
+		local holder = entry.holder
+		local _, w = write("close", { pullIn = 0 })
+		eq(seconds(w), "—")
+		_, w = write("close", { pullIn = 4, mode = "state" })
+		eq(seconds(w), "—")
+		falsy(w.predict:IsShown())
+		_, w = write("close", { pullIn = 4, mode = "values", holder = false })
+		entry.holder = nil
+		F():Draw()
+		eq(seconds(row("close")), "—")
+		entry.holder = holder
+		_, w = write("close", { pullIn = 4, mode = "none" })
+		eq(seconds(w), "—")
+	end)
+
+	it("shows nothing at all on an unknown row, which keeps its reason", function()
+		local pull = rising(6)
+		open()
+		pull:token("nameplate2", nil):to(9)
+		local w = row("close")
+		eq(w.badge:GetState(), "unknown")
+		falsy(w.pull:IsShown())
+		falsy(w.predict:IsShown())
+		eq(w.why:GetText(), "No unit")
+		local tip = hover(w)
+		contains(tip, "Pull in: Unknown — No unit names this mob now")
+		falsy(tip:find("Net threat", 1, true))
+		falsy(tip:find("Trend:", 1, true))
+		falsy(tip:find("Raw:", 1, true))
+	end)
+
+	for _, outcome in ipairs({ "state", "none" }) do
+		it("gives no time when the client answers " .. outcome, function()
+			standard(outcome)
+			open()
+			for _, w in ipairs(shownRows()) do
+				if w.badge:GetState() == "unknown" then falsy(w.pull:IsShown())
+				else eq(seconds(w), "—") end
+				falsy(w.predict:IsShown())
+			end
+			if outcome == "state" then
+				local w
+				for _, r in ipairs(shownRows()) do if r.badge:GetState() ~= "unknown" then w = w or r end end
+				truthy(w, "some row has a state")
+				local tip = hover(w)
+				contains(tip, "State only: no time without percentages")
+				contains(tip, "Net threat: Not available")
+				contains(tip, "Raw: ")
+			end
+			eq(#Mock.errors, 0)
+		end)
+	end
+
+	it("gives the five lines of the tooltip in order, each with its category", function()
+		rising(6)
+		open()
+		local w = row("close")
+		local entry = MT().Get(keyOf("close"))
+		local tip = hover(w)
+		local wanted = { "Pull in: about " .. entry.pullIn .. " s — predicted, ",
+			"Kor may take this mob in about " .. entry.pullIn .. " s if the trend continues.",
+			"Trend: +6.0 %/s — estimated, ", "readings in 5 s)", "% of the holder's threat — detected",
+			"Net threat: +66/s on the holder — estimated, ", "Last read " }
+		local from = 1
+		for _, piece in ipairs(wanted) do
+			local at = tip:find(piece, from, true)
+			truthy(at, piece .. " in:\n" .. tip)
+			from = at
+		end
+		falsy(tip:find("will", 1, true))
+		local _, reads = tip:gsub("Last read", "")
+		eq(reads, 1, "one age: the read that made the time")
+		falsy(tip:find("From the monitor", 1, true))
+	end)
+
+	it("groups the thousands of the net threat, and says why it has none", function()
+		rising(6)
+		open()
+		write("close", { netTps = 1240.4, netConfidence = "low" })
+		contains(hover(row("close")), "Net threat: +1,240/s on the holder — estimated, low confidence")
+		write("close", { netTps = -1234567, netConfidence = "high" })
+		contains(hover(row("close")), "Net threat: -1,234,567/s")
+		local entry = MT().Get(keyOf("close"))
+		for reason, words in pairs({ secret = "Secret value", missing = "The client does not give it",
+			insufficient = "Insufficient data", ["no-holder"] = "The holder is not in the list" }) do
+			entry.netTps, entry.netReason = nil, reason
+			F():Draw()
+			contains(hover(row("close")), "Net threat: Not available — " .. words, reason)
+		end
+	end)
+
+	it("says why there is no time", function()
+		rising(6)
+		open()
+		for reason, words in pairs({ ["low-confidence"] = "Low confidence", ["not-rising"] = "Not getting closer",
+			beyond = "More than 10 s away", ["has-aggro"] = "Already at 100 %", ["no-holder"] = "The holder is not in the list",
+			alone = "No one else to compare" }) do
+			write("close", { pullReason = reason })
+			local tip = hover(row("close"))
+			contains(tip, "Pull in: —", reason)
+			contains(tip, words, reason)
+		end
+		write("close", { pullReason = "insufficient", pullSamples = 3 })
+		contains(hover(row("close")), "Insufficient data (3 of 5 readings)")
+		write("close", { pullReason = "insufficient", pullSamples = 7 })
+		falsy(hover(row("close")):find("of 5 readings", 1, true))
+	end)
+
+	it("takes the monitored mob's time from the monitor, and says so", function()
+		rising(6)
+		open()
+		local tip = hover(row("boss"))
+		contains(tip, "From the monitor")
+		contains(tip, "Pull in: ")
+		write("boss", { pullReason = "insufficient", pullSamples = 2 })
+		contains(hover(row("boss")), "Insufficient data (2 of 3 readings)")
+	end)
+
+	it("puts the mob with the time first on a tie of the margin in whole points", function()
+		rising(6)
+		open()
+		local a, b = MT().Get(keyOf("loose")), MT().Get(keyOf("calm"))
+		a.state, a.reason, a.margin, a.pullIn = "SAFE", nil, 40.2, nil
+		b.state, b.reason, b.margin, b.pullIn = "SAFE", nil, 39.8, 6
+		F().forceSort = true
+		F():Draw()
+		local order = names()
+		local at = {}
+		for i, name in ipairs(order) do at[name] = i end
+		truthy(at["Calm rat"] < at["Loose imp"], table.concat(order, ", "))
+	end)
+
+	it("is in the mob window too, with the same code", function()
+		rising(6)
+		truthy(Config():Set("char.ui.mobs.window", true))
+		Mock.ns.MobWindow.Open()
+		Mock.ns.MobWindow.Redraw()
+		local list = Mock.ns.MobWindow.frame.view.focus
+		local found
+		for _, w in ipairs(list.rows) do
+			if w:IsShown() and w.key == keyOf("close") then found = w end
+		end
+		truthy(found)
+		matches(found.pull:GetText(), "^~%d+ s$")
+		truthy(found.predict:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
+	for _, locale in ipairs({ "enUS", "itIT" }) do
+		it("fits the time and the percentage at the minimum width, in " .. locale, function()
+			boot(function(M) M.player.locale = locale; M.features = PULL_FEATURES end)
+			rising(6)
+			truthy(Config():Set("char.ui.autoHeight", false))
+			open()
+			local min = Config().SIZES.compact.minW
+			eq(min, Config().SIZES.mobs.minW, "the two places have the same minimum")
+			for _, width in ipairs({ min, 250, 300 }) do
+				V():Layout(width, 320)
+				F():Draw()
+				for _, w in ipairs(shownRows()) do
+					if w.pull:IsShown() then
+						local nameFrom, nameTo = rightEdge(w.name)
+						local from, to = rightEdge(w.pull)
+						local pctFrom, pctTo = rightEdge(w.percent)
+						eq(w.pull:GetWidth(), 34, width)
+						eq(w.percent:GetWidth(), 34, width)
+						truthy(nameTo <= from, ("name %d-%d, time from %d at %d"):format(nameFrom, nameTo, from, width))
+						truthy(to <= pctFrom, "time before percentage at " .. width)
+						truthy(pctTo <= width - 2 * Mock.ns.ThreatList.PAD_X, "percentage inside at " .. width)
+						if w.predict:IsShown() then
+							local iconFrom, iconTo = rightEdge(w.predict)
+							truthy(iconTo <= from and iconFrom >= nameTo, "icon between at " .. width)
+						end
+						if w.closest:IsShown() then
+							local _, closestTo = rightEdge(w.closest)
+							truthy(closestTo <= (w.predict:IsShown() and rightEdge(w.predict) or from), "closest before at " .. width)
+						end
+					end
+				end
+			end
+			eq(#Mock.errors, 0)
+		end)
+	end
+
+	it("takes its room from the middle: the holder's name goes first, then the closest, the name last", function()
+		rising(6)
+		open()
+		local seen = { name = false, closest = false }
+		for width = 220, 480, 4 do
+			V():Layout(width, 320)
+			local c = F().columns
+			if c.showHolderName then truthy(c.closest >= 20, "the closest stays while the holder's name does, at " .. width) end
+			if c.showHolderName then seen.name = true elseif c.closest >= 20 then seen.closest = true end
+			-- the name keeps its width of the list without the column while the middle has room
+			local rest = math.max(40, F().contentWidth - c.nameX - 40 - (c.showMargin and 30 or 0) - 2)
+			if c.middle > 0 then eq(c.name, math.max(36, math.floor(rest * 0.4)), "at " .. width) end
+		end
+		truthy(seen.name and seen.closest, "both steps were seen")
+	end)
+end)
+
+describe("the pull bar with a time (SPEC-07 §8.9)", function()
+	before_boot(function(M) M.features = PULL_FEATURES end)
+
+	it("(1) adds the time to the word of the riskiest mob, with the predict icon", function()
+		standard()
+		local loose = MT().Get(keyOf("loose"))
+		loose.pullIn, loose.pullUnit, loose.pullConfidence = 4, loose.top, "medium"
+		F():Draw()
+		eq(F().barWord:GetText(), "On Kor · ~4 s")
+		truthy(F().barPredict:IsShown())
+		contains(hover(F().bar), "Nearest pull: about 4 s (")
+		loose.pullIn = nil
+		F():Draw()
+		eq(F().barWord:GetText(), "On Kor")
+		falsy(F().barPredict:IsShown())
+	end)
+
+	it("(1b) says a mob may change hands when no other mob is in DANGER or WARNING, never All safe", function()
+		local pull = newPull{ { key = "boss", tokens = { "target" } }, { key = "calm", tokens = { "nameplate1" } } }
+		pull:at(0):start():threat("boss", "tank", 1000):threat("calm", "tank", 1000)
+			:threat("calm", "healer", { raw = 100, scaled = 10 })
+		pull:to(3)
+		eq(F().barWord:GetText(), "All safe")
+		contains(hover(F().bar), "No pull time")
+		local calm = MT().Get(keyOf("calm"))
+		calm.pullIn, calm.pullUnit = 4, calm.top
+		F():Draw()
+		eq(F().barBadge:GetState(), "safe")
+		eq(F().barWord:GetText(), "A mob may change hands in about 4 s")
+		truthy(F().barPredict:IsShown())
+		contains(hover(F().bar), "Nearest pull: about 4 s (Sela), predicted")
+	end)
+
+	it("takes the shortest time of the other mobs, never the monitored one's", function()
+		local pull = newPull{ { key = "boss", tokens = { "target" } }, { key = "a", tokens = { "nameplate1" } },
+			{ key = "b", tokens = { "nameplate2" } } }
+		pull:at(0):start():threat("boss", "tank", 1000):threat("a", "tank", 1000):threat("b", "tank", 1000)
+		pull:to(3)
+		local boss, a, b = MT().Get(keyOf("boss")), MT().Get(keyOf("a")), MT().Get(keyOf("b"))
+		boss.pullIn, a.pullIn, b.pullIn = 1, 7, 5
+		a.pullUnit, b.pullUnit = a.holder, b.holder
+		F():Draw()
+		eq(F().barWord:GetText(), "A mob may change hands in about 5 s")
+	end)
+
+	it("is not there for a time alone", function()
+		local pull = newPull{ { key = "boss", tokens = { "target", "nameplate1" } } }
+		pull:at(0):start():threat("boss", "tank", 100)
+		pull:to(3)
+		falsy(F().bar:IsShown())
+	end)
+end)
+
+describe("the time to pull in the demo (SPEC-07 §8.11)", function()
+	before_boot(function(M) M.features = PULL_FEATURES end)
+
+	it("gives the invented times and reasons", function()
+		Mock.ns.Window:Open()
+		Mock.ns.Demo.Start()
+		Mock.Advance(0.3)
+		truthy(FL().SetOpen(true))
+		V():Layout(420, 340)
+		F():Draw()
+		local entries = {}
+		local list, n = Mock.ns.MobTracker.List()
+		for i = 1, n do entries[list[i].key] = list[i] end
+		local function rowOf(key)
+			for _, w in ipairs(shownRows()) do if w.key == key then return w end end
+		end
+		local close = rowOf("demo:mob2")
+		eq(close.pull:GetText(), "~3 s")
+		eq(close.pull.token, "text-2")
+		local tip = hover(close)
+		contains(tip, "You may take this mob in about 3 s if the trend continues.")
+		contains(tip, "Net threat: +240/s")
+		eq(rowOf("demo:mob3").pull:GetText(), "—")
+		contains(hover(rowOf("demo:mob3")), "Not getting closer")
+		contains(hover(rowOf("demo:mob1")), "Already at 100 %")
+		falsy(rowOf("demo:mob4").pull:IsShown())
+		falsy(rowOf("demo:mob5").pull:IsShown())
+		contains(hover(rowOf(Mock.ns.TargetTracker.mobKey)), "From the monitor")
+		contains(hover(F().bar), "Nearest pull: about 3 s")
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("with the timetopull switch off (as v0.10.0)", function()
+	before_boot(function(M)
+		M.features = { zeroclutter = false, monitor = true, multitarget = true, recording = false, timetopull = false }
+	end)
+
+	it("has no column, no cell, no time in the bar or in the tooltips", function()
+		rising(6)
+		local loose = MT().Get(keyOf("close"))
+		loose.pullIn, loose.pullUnit = 4, loose.top
+		open()
+		F():Draw()
+		isNil(F().columns.pullX)
+		isNil(F().barPredict)
+		falsy(F().barWord:GetText():find("~", 1, true))
+		for _, w in ipairs(shownRows()) do
+			isNil(w.pull)
+			isNil(w.predict)
+			local tip = hover(w)
+			falsy(tip:find("Pull in", 1, true))
+			falsy(tip:find("Net threat", 1, true))
+		end
+		falsy(hover(F().bar):find("pull time", 1, true))
+		falsy(hover(F().bar):find("Nearest pull", 1, true))
+	end)
+
+	it("lays the rows out as before", function()
+		standard()
+		open()
+		V():Layout(300, 320)
+		local c = F().columns
+		local width = F().contentWidth
+		local rest = math.max(40, width - c.nameX - 40 - 30 - 2)
+		eq(c.name, math.max(36, math.floor(rest * 0.4)))
+		eq(c.middle, math.max(14, rest - c.name - 4))
+		eq(c.unknownName, c.name)
+	end)
+
+	it("makes no demo field", function()
+		Mock.ns.Window:Open()
+		Mock.ns.Demo.Start()
+		Mock.Advance(0.3)
+		local list, n = Mock.ns.MobTracker.List()
+		for i = 1, n do
+			isNil(list[i].pullIn)
+			isNil(list[i].pullReason)
+		end
+	end)
+end)

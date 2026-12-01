@@ -1179,6 +1179,24 @@ mob, mob per mob (D7).
 *M11.1b*: la lista ha due posti, la scheda Monitor e la finestra dei mob (§2.10), con larghezze diverse: la colonna
 vale in entrambi, con lo stesso codice (`Focus:Columns`).
 
+*M11.3 (2026-12-01)*, costruita dietro l'interruttore:
+
+- **Spazio**: il nome del mob tiene la larghezza che avrebbe senza la colonna finché la parte centrale ne ha; l'icona
+  `predict` (8 pt, 2 di distanza) sta a sinistra dei 34 pt e si toglie anch'essa dal centro. Sotto 14 pt la parte
+  centrale lascia tutto al nome; l'icona manca solo dove il centro non ha 10 pt (alle larghezze minime), e restano
+  `~4 s` e il tooltip. Alla larghezza predefinita (300) il nome del più vicino non entra più: resta nel tooltip, con la
+  percentuale nella riga.
+- La colonna e il tempo della barra si mostrano solo per un mob letto ora in `values`, con un detentore e `pullIn ≥ 1`:
+  un mob diventato *state only* o illeggibile fra due letture non mostra un numero, nemmeno nel tooltip.
+- **Tooltip**: le righe del tempo seguono *Il tuo stato su questo mob*; la quinta (l'età) sostituisce quella generica
+  quando la lettura è la stessa. La finestra del trend è di 5 s per i mob della rotazione, 3 s per quello monitorato;
+  con meno letture del minimo *Insufficient data (3 of 5 readings)* (2 di 3 per il monitorato). Se l'unità sei tu:
+  *You may take this mob…*. Un mob UNKNOWN ha la sola riga *Pull in: Unknown* con il motivo.
+- **Barra**: la frase (1b) e *Nearest pull* guardano i mob diversi dal monitorato (il suo tempo è già nel monitor);
+  l'icona `predict` (10 pt) precede le parole, tranne in *Words only*.
+- La demo dà i campi inventati solo con l'interruttore acceso; per il golem usa `MobRisk.PullFromMonitor` senza anelli
+  (threat netta *Insufficient data*). L'ordine è già quello di `MobRisk.Before` (M11.2).
+
 ### 8.9 Che cosa dice la barra del pull
 
 L'ordine delle frasi di §2.3 (*M7.3*) resta, con due cambi solo con l'interruttore:

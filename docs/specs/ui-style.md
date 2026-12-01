@@ -207,6 +207,9 @@ un mob UNKNOWN mostra il motivo breve nello spazio dei valori e `?` al bordo des
 la colonna *Pull in*, 34 pt a sinistra della percentuale, in `RowMono`: `~4 s` in `text-1` (in `text-2` con
 confidenza media) con l'icona `predict` come il tempo del monitor, `—` in `text-3` senza tempo; nessun colore nuovo,
 nessuna intestazione. Lo spazio si toglie dalla parte centrale (prima il nome di chi lo tiene, poi il più vicino).
+*M11.3*: l'icona è di 8 pt, a 2 pt dalla colonna, tinta `text-2`, e manca solo dove il centro non ha 10 pt; il nome del
+mob tiene la sua larghezza finché il centro ne ha. Nella barra del pull l'icona è di 10 pt davanti alle parole.
+Anteprime `focus-list-pull`.
 
 *M11.1b* ([SPEC-07 §2.10](SPEC-07-multi-target-heatmap-profiles.md#210-la-finestra-dei-mob-m111b)): nella barra del
 titolo compatta il pulsante *Mobs*, 18 pt con l'icona `pull` da 14 pt, a sinistra del blocco: `accent-text` con la lista

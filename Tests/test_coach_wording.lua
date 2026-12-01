@@ -354,3 +354,48 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		eq(argsOf("%s is at %d %% (%.1f)"), "sdf")
 	end)
 end)
+
+-- The time to pull per mob (SPEC-07 §8, TP-01; M11.3): its keys follow the same rules. FOCUS_PULL_TREND gives the
+-- length of the window of past readings ("in 5 s"), not a prediction.
+describe("the words of the time to pull (SPEC-07 §8, TP-01)", function()
+	local function pullKeys(code)
+		local out = {}
+		for key in pairs(strings(code)) do
+			if key:find("^FOCUS_PULL_") or key:find("^FOCUS_NET") or key:find("^FOCUS_BAR_PULL_") then out[#out + 1] = key end
+		end
+		table.sort(out)
+		return out
+	end
+	local MAY = { FOCUS_PULL_MAY = true, FOCUS_PULL_MAY_YOU = true, FOCUS_BAR_PULL_IN = true }
+	local TIMED = { FOCUS_PULL_MAY = true, FOCUS_PULL_MAY_YOU = true, FOCUS_BAR_PULL_IN = true,
+		FOCUS_PULL_TIME = true, FOCUS_BAR_PULL_NEAREST = true }
+
+	for _, code in ipairs(LANGUAGES) do
+		it("says may and about, never will, names no cause, ability or blame (" .. code .. ")", function()
+			local keys = pullKeys(code)
+			truthy(#keys >= 20, "keys: " .. #keys)
+			local may = code == "enUS" and { "may" } or { "potresti", "potrebbe" }
+			local about = code == "enUS" and "about %d s" or "circa %d s"
+			for _, key in ipairs(keys) do
+				local text = strings(code)[key]
+				for _, list in ipairs({ CAUSE, ABILITY, BLAME, CERTAIN }) do
+					for _, word in ipairs(list) do falsy(has(text, word), code .. " " .. key .. ": " .. word) end
+				end
+				if TIMED[key] then
+					contains(text, about, code .. " " .. key)
+				elseif key ~= "FOCUS_PULL_TREND" then
+					falsy(text:find("%d s", 1, true), code .. " " .. key .. " has seconds: add it to TIMED")
+				end
+				if MAY[key] then
+					local found = false
+					for _, word in ipairs(may) do found = found or has(text, word) end
+					truthy(found, code .. " " .. key)
+				end
+			end
+			-- a time that is not a sentence says it is predicted
+			local predicted = code == "enUS" and "predicted" or "previsto"
+			contains(strings(code).FOCUS_PULL_TIME, predicted)
+			contains(strings(code).FOCUS_BAR_PULL_NEAREST, predicted)
+		end)
+	end
+end)

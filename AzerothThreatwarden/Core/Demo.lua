@@ -77,6 +77,7 @@ end
 local Mobs = { reach = "all", reachReason = nil, lastTickAt = nil, list = {}, listCount = 0 }
 local mobByKey, mobEntries = {}, {}
 local golem = { key = nil, n = 1, monitored = true, source = "monitored", stateSince = 0 }
+local NO_RINGS = {}
 
 function Mobs.Enabled()
 	local value = ns.Config and ns.Config:Get("account.settings.mobs.enabled")
@@ -107,7 +108,7 @@ function Mobs.TargetName() return nil end
 local function buildMobs()
 	for i = #mobEntries, 1, -1 do mobEntries[i] = nil end
 	for key in pairs(mobByKey) do mobByKey[key] = nil end
-	local entries = ns.DemoData.Mobs(Scanner.records)
+	local entries = ns.DemoData.Mobs(Scanner.records, ns.MobRisk ~= nil and ns.MobRisk.TimeToPullOn())
 	local n = 1
 	Mobs.list[1] = golem
 	golem.state, golem.reason, golem.stateSince = nil, nil, 0
@@ -130,6 +131,11 @@ local function tickMobs(now)
 	ns.DemoData.TickMobs(mobEntries, now)
 	if ns.MobRisk then
 		ns.MobRisk.Evaluate(golem, Scanner.records, Scanner.count, now, nil, 1, 0.5)
+		-- its time is the monitor's of the demo (SPEC-07 §8.5, §8.11): no rings, so no net threat
+		local Model = ns.ThreatModel
+		if Model and ns.MobRisk.TimeToPullOn() then
+			ns.MobRisk.PullFromMonitor(golem, Model.rows, Model.count, NO_RINGS, 0, now, 1)
+		end
 	end
 	golem.observedAt = now
 	Mobs.lastTickAt = now

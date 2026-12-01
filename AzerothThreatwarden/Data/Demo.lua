@@ -27,7 +27,7 @@ local DemoData = {}
 ns.DemoData, ns.modules.DemoData = DemoData, DemoData
 if ns.addon then ns.addon.DemoData = DemoData end
 
-local ipairs = ipairs
+local ipairs, pairs = ipairs, pairs
 
 DemoData.LENGTH = 40
 
@@ -51,6 +51,14 @@ local HOLDERS = { { 0, "party1" }, { 28, "party3" }, { 32, "party1" } }
 
 -- The game's raw threat is higher than the scaled one by this much (melee 110 %, ranged 130 %): invented like the rest.
 local MELEE, RANGED = 1.1, 1.3
+
+-- Is the unit of `token` a ranged one (its pull is at 130 % of the raw threat, else at 110 %)?
+function DemoData.Ranged(token)
+	for _, unit in ipairs(DemoData.UNITS) do
+		if unit.token == token then return unit.ranged == true end
+	end
+	return false
+end
 
 function DemoData.Holder(t)
 	local token = HOLDERS[1][2]
@@ -77,19 +85,25 @@ function DemoData.Percent(token, t)
 end
 
 -- The invented mobs besides the golem. `state`, `reason`: what Data/MobRisk.lua would say of them; `holder` and `top`:
--- unit tokens of DemoData.UNITS; percent: of the closest, in points; age: seconds since its last read.
+-- unit tokens of DemoData.UNITS; percent: of the closest, in points; age: seconds since its last read; pull: the
+-- invented fields of the time to pull (SPEC-07 §8.11), given to the entry only when asked for (`timetopull`).
 DemoData.MOBS = {
 	{ key = "demo:mob1", nameKey = "DEMO_MOB_LOOSE", state = "DANGER", reason = "aggro", holder = "party3",
-		top = "party1", percent = 64, age = 0.4, source = "plate" },
+		top = "party1", percent = 64, age = 0.4, source = "plate",
+		pull = { pullReason = "has-aggro", netReason = "insufficient" } },
 	{ key = "demo:mob2", nameKey = "DEMO_MOB_CLOSE", state = "DANGER", reason = "close", holder = "party1",
-		top = "player", percent = 94, age = 0.2, source = "group", classification = "elite" },
+		top = "player", percent = 94, age = 0.2, source = "group", classification = "elite",
+		pull = { pullIn = 3, pullTrend = 2.1, pullConfidence = "medium", pullSamples = 6, pullSpan = 2.5,
+			netTps = 240, netConfidence = "medium", netSamples = 6 } },
 	{ key = "demo:mob3", nameKey = "DEMO_MOB_NO_TANK", state = "WARNING", reason = "no-tank",
-		top = "party2", percent = 55, age = 1.6, source = "plate" },
+		top = "party2", percent = 55, age = 1.6, source = "plate",
+		pull = { pullReason = "not-rising", pullTrend = -0.4, pullConfidence = "medium", pullSamples = 5, pullSpan = 4,
+			netReason = "insufficient" } },
 	{ key = "demo:mob4", nameKey = "DEMO_MOB_SECRET", state = "UNKNOWN", reason = "secret", age = 3, source = "boss" },
 	{ key = "demo:mob5", nameKey = "DEMO_MOB_GONE", state = "UNKNOWN", reason = "no-token", age = 6, source = "group" },
 }
 
-function DemoData.Mobs(records)
+function DemoData.Mobs(records, withPull)
 	local byToken = {}
 	for i, unit in ipairs(DemoData.UNITS) do byToken[unit.token] = records[i] end
 	local out = {}
@@ -102,6 +116,7 @@ function DemoData.Mobs(records)
 			local r = { unitToken = token, unitKey = rec.unitKey, unitName = rec.unitName, classFile = rec.classFile,
 				role = rec.role, mobKey = def.key, mode = "values", scaledPercent = percent, isTanking = holding,
 				situation = holding and 3 or 0, observedAt = 0 }
+			if withPull then r.rawPercent = percent * (DemoData.Ranged(token) and RANGED or MELEE) end
 			rows[#rows + 1] = r
 			return r
 		end
@@ -114,6 +129,12 @@ function DemoData.Mobs(records)
 			margin = top and (100 - def.percent) or nil, designated = 1, source = def.source, age = def.age, rows = rows,
 			observedAt = 0, selfState = nil }
 		if top and def.top == "player" then out[i].selfState = def.state end
+		if withPull and def.pull then
+			local entry = out[i]
+			entry.pullSamples, entry.netSamples = 0, 0
+			for k, v in pairs(def.pull) do entry[k] = v end
+			entry.pullUnit, entry.withPull = top, true
+		end
 	end
 	return out
 end
@@ -122,6 +143,7 @@ function DemoData.TickMobs(entries, now)
 	for _, entry in ipairs(entries) do
 		entry.observedAt = now - entry.age
 		for _, r in ipairs(entry.rows) do r.observedAt = entry.observedAt end
+		if entry.withPull then entry.pullAt = entry.observedAt end
 	end
 end
 

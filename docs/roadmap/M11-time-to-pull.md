@@ -10,7 +10,8 @@ enough samples and at least medium confidence, *state only* mobs show their stat
 stay *Unknown* with the reason; the mobs tick stays within its budget; released as `v1.3.0` after `v1.0.0`.
 
 *State (2026-12-01): specified (M11.1, SPEC-07 §8); the mob window (M11.1b) and the Settings window (M11.1c) are
-built; the data side is built behind the switch, off (M11.2). Nothing of the time is shown yet.*
+built; the data side (M11.2) and the column with its tooltip and bar phrases (M11.3) are built behind the switch, off:
+nothing of the time is shown yet.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `timetopull`, **off** on `main`; M11.R turns it on and tags `v1.3.0` only after
@@ -159,9 +160,14 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
   *Dungeon Focus* page (both languages) with what the column needs from the game; previews `focus-list-pull` (three
   themes, both languages).
 - Done when:
-  - [ ] The column follows SPEC-07 §8.7–§8.9 in every outcome and mark mode; the words pass the wording test (*may*,
+  - [x] The column follows SPEC-07 §8.7–§8.9 in every outcome and mark mode; the words pass the wording test (*may*,
     *about*, no *will*); the time and the percentage fit at the minimum width in both languages; with the switch off
     the list and the bar are as in `v0.10.0`.
+  - *Done (2026-12-01)*: built as scoped, behind `timetopull` (off). The mob keeps its name width and the room comes
+    from the middle of the row, so at the default width the name of the closest leaves the row (it stays in the
+    tooltip); at the minimum width the predict icon leaves too, never the time or the percentage (offline, with the
+    mock's fixed character width). "The list and the bar as in v0.10.0" means plus M11.1b and M11.1c. Previews
+    `focus-list-pull`; details in SPEC-07 §8.8 and proposed answers in SPEC-09 Q41.
 - Tests: additions to `test_focus_list.lua`, `test_coach_wording.lua` (the new keys), `test_ui_texts.lua`,
   `test_marks.lua`.
 - Real client: the column with real fonts in both languages; whether the time is useful in a real pull.

@@ -17,6 +17,10 @@
 -- The secondary marks (the holder, the pull) follow `account.settings.marks` (M8.4, SPEC-07 §5.3): in "words only" a
 -- short word takes the holder icon's place, left out where it does not fit, and the pull icon goes; in "icons only" the
 -- pull bar shows the icon and the number, and its tooltip the words.
+-- With the `timetopull` switch (SPEC-07 §8.7-§8.9, M11.3) a row has the *Pull in* column left of the percentage
+-- ("~4 s" with the predict icon, "—" without a time, nothing on an unknown row), its tooltip the time, trend, raw
+-- percentage, net threat and age with their categories, and the pull bar the time of the nearest pull. The fields are
+-- Data/MobRisk.lua's; nothing is computed here. Off, the list and the bar are as without it.
 -- During the demo the sources are the invented ones (Core/Demo.lua) and a mob cannot be pinned.
 -- With zero-clutter (SPEC-03 §7.4) the bar and the list may be out (FocusList.Placed): the tracker reads as before.
 -- With the mob window on (M11.1b, SPEC-07 §2.10; UI/MobWindow.lua) the Monitor tab keeps the pull bar only: a click on
@@ -37,6 +41,8 @@ local ShowMark = Widgets.ShowMark
 FocusList.BAR_HEIGHT, FocusList.ROW_HEIGHT = 20, 20
 FocusList.POOL = 12
 FocusList.RESORT = 1        -- seconds between two automatic orderings (as MON-13)
+FocusList.PULL_WIDTH = 34   -- the *Pull in* column (SPEC-07 §8.8)
+FocusList.PULL_ICON = 8     -- its predict icon, left of it (10 in the pull bar)
 
 local MOBS_PREFIX = "account.settings.mobs."
 local STATE_ID = { SAFE = "safe", WARNING = "warning", DANGER = "danger", UNKNOWN = "unknown" }
@@ -68,6 +74,18 @@ local SOURCE_LABEL = {
 	plate = "FOCUS_SOURCE_PLATE", group = "FOCUS_SOURCE_GROUP", lookup = "FOCUS_SOURCE_LOOKUP",
 }
 local CATEGORY_LABEL = { detected = "CAT_DETECTED", calculated = "CAT_CALCULATED" }
+local CONFIDENCE_LABEL = { high = "CONF_HIGH", medium = "CONF_MEDIUM", low = "CONF_LOW" }
+-- why a mob has no time to pull (SPEC-07 §8.3, §8.7): the key of the sentence; anything else is the monitor's reason
+local PULL_WHY = {
+	["state-only"] = "FOCUS_PULL_WHY_STATE", ["no-holder"] = "FOCUS_PULL_WHY_NO_HOLDER",
+	alone = "FOCUS_PULL_WHY_ALONE", ["has-aggro"] = "FOCUS_PULL_WHY_HAS_AGGRO",
+	["low-confidence"] = "WHY_LOW_CONFIDENCE", beyond = "WHY_BEYOND", ["not-rising"] = "FOCUS_PULL_WHY_NOT_RISING",
+	insufficient = "WHY_INSUFFICIENT",
+}
+local NET_WHY = {
+	secret = "WHY_SECRET", missing = "FOCUS_NET_MISSING", insufficient = "WHY_INSUFFICIENT",
+	["state-only"] = "WHY_STATE_ONLY", ["no-holder"] = "FOCUS_PULL_WHY_NO_HOLDER",
+}
 local MODE_LABEL = { values = "MODULE_LIVE", state = "MODULE_STATE", none = "MODULE_UNAVAILABLE" }
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -83,6 +101,17 @@ local function tracker()
 end
 
 local function demoOn() return ns.Demo ~= nil and ns.Demo.IsActive() end
+
+-- Is the time to pull shown (the `timetopull` switch, which needs `multitarget`, SPEC-07 §8.11)?
+local function pullOn() return ns.MobRisk ~= nil and ns.MobRisk.TimeToPullOn() end
+
+-- The seconds a mob shows: only a mob read in values now, with a holder (SPEC-07 §8.7, TP-02), and never 0.
+local function pullSeconds(entry)
+	local t = entry.pullIn
+	if entry.state == "UNKNOWN" or entry.mode ~= "values" or entry.holder == nil then return nil end
+	if type(t) ~= "number" or t < 1 then return nil end
+	return t
+end
 
 local function inGroup()
 	local Scanner = ns.ThreatScanner
@@ -214,6 +243,89 @@ local function clickHint(entry, standalone)
 	return L.FOCUS_CLICK_PIN
 end
 
+-- The thousands separator of the language: "+1,240", "+1.240" in Italian.
+local function grouped(v)
+	local r = round(v)
+	local sign = r > 0 and "+" or (r < 0 and "-" or "")
+	local digits = tostring(r < 0 and -r or r)
+	local n = #digits
+	local head = (n - 1) % 3 + 1
+	local out = digits:sub(1, head)
+	for i = head + 1, n, 3 do out = out .. L.FOCUS_THOUSANDS .. digits:sub(i, i + 2) end
+	return sign .. out
+end
+
+-- Why there is no time: the sentence for the reason, with the readings so far when they are too few.
+local function pullWhy(entry, now)
+	if entry.mode == "none" then return longWhy({ reason = entry.why, observedAt = entry.observedAt }, now) end
+	local reason = entry.pullReason
+	if entry.mode == "state" then reason = "state-only" end
+	if reason == "insufficient" or reason == nil then
+		local Calc = ns.ThreatCalc
+		local least = entry.pullFromMonitor and Calc.MIN_SAMPLES or Calc.MOB.minSamples
+		local n = entry.pullSamples or 0
+		if n < least then return L.FOCUS_PULL_WHY_FEW:format(n, least) end
+		return L.WHY_INSUFFICIENT
+	end
+	if PULL_WHY[reason] then return (L[PULL_WHY[reason]]:format()) end   -- :format() writes "%%" as "%"
+	return ns.ThreatList.Why(reason)
+end
+
+-- The trend, the raw percentage and the net threat show numbers only for a mob read in values now: never an old one.
+local function trendLine(entry)
+	local trend = entry.mode == "values" and entry.pullTrend or nil
+	if type(trend) ~= "number" then
+		return L.FOCUS_PULL_TREND_NONE:format(entry.mode == "state" and L.WHY_STATE_ONLY or L.WHY_INSUFFICIENT)
+	end
+	local confidence = L[CONFIDENCE_LABEL[entry.pullConfidence] or "CONF_LOW"]
+	local Calc = ns.ThreatCalc
+	local window = entry.pullFromMonitor and Calc.WINDOW or Calc.MOB.window
+	return L.FOCUS_PULL_TREND:format(trend, confidence, entry.pullSamples or 0, window)
+end
+
+local function rawLine(entry)
+	local unit = entry.mode == "values" and entry.pullUnit or nil
+	local raw = unit and unit.rawPercent
+	if type(raw) == "number" then return L.FOCUS_PULL_RAW:format(round(raw)) end
+	return L.FOCUS_PULL_RAW_NONE:format(entry.netReason == "secret" and L.WHY_SECRET or L.WHY_MISSING)
+end
+
+local function netLine(entry)
+	local net = entry.mode == "values" and entry.netTps or nil
+	if type(net) == "number" then
+		return L.FOCUS_NET:format(grouped(net), L[CONFIDENCE_LABEL[entry.netConfidence] or "CONF_LOW"])
+	end
+	local reason = entry.netReason or "insufficient"
+	return L.FOCUS_NET_NONE:format(NET_WHY[reason] and L[NET_WHY[reason]] or ns.ThreatList.Why(reason))
+end
+
+-- The five lines of SPEC-07 §8.8, in order, added to the tooltip of a row: the time (predicted), the trend and the net
+-- threat (estimated), the raw percentage (detected) and the age of the read that made them. An unknown mob has one
+-- line with the reason: no number, not even an old one.
+local function pullLines(lines, entry, now)
+	if entry.state == "UNKNOWN" then
+		lines[#lines + 1] = L.FOCUS_PULL_UNKNOWN:format(longWhy(entry, now))
+		return
+	end
+	local seconds = pullSeconds(entry)
+	if seconds then
+		local confidence = L[CONFIDENCE_LABEL[entry.pullConfidence] or "CONF_LOW"]
+		lines[#lines + 1] = L.FOCUS_PULL_TIME:format(seconds, confidence)
+		local unit = entry.pullUnit
+		if unit and unit.unitToken == "player" then lines[#lines + 1] = L.FOCUS_PULL_MAY_YOU:format(seconds)
+		elseif unit then lines[#lines + 1] = L.FOCUS_PULL_MAY:format(unitLabel(unit), seconds) end
+	else
+		lines[#lines + 1] = L.FOCUS_PULL_NONE
+		lines[#lines + 1] = pullWhy(entry, now)
+	end
+	if entry.pullFromMonitor then lines[#lines + 1] = L.FOCUS_PULL_MONITOR end
+	lines[#lines + 1] = trendLine(entry)
+	lines[#lines + 1] = rawLine(entry)
+	lines[#lines + 1] = netLine(entry)
+	local at = entry.mode == "values" and entry.pullAt or nil
+	if type(at) == "number" and at > 0 then lines[#lines + 1] = L.TIP_READ:format(max(now - at, 0)) end
+end
+
 -- The tooltip of a row (SPEC-07 §2.2): every value with its category, everything missing with its reason.
 function FocusList.RowTooltip(entry, now, standalone)
 	if not entry or not entry.key then return nil end
@@ -256,8 +368,12 @@ function FocusList.RowTooltip(entry, now, standalone)
 			lines[#lines + 1] = L.FOCUS_TIP_SELF:format(L[Theme.State(STATE_ID[entry.selfState]).labelKey])
 		end
 	end
+	if pullOn() then pullLines(lines, entry, now) end
 	local at = entry.observedAt or 0
-	if at > 0 then lines[#lines + 1] = L.TIP_READ:format(max(now - at, 0)) end
+	-- (the same read as the time's: its age is already there)
+	if at > 0 and not (pullOn() and not unknown and entry.mode == "values" and entry.pullAt == at) then
+		lines[#lines + 1] = L.TIP_READ:format(max(now - at, 0))
+	end
 	local source = entry.monitored and "monitored" or entry.source
 	if SOURCE_LABEL[source or ""] then lines[#lines + 1] = L.FOCUS_TIP_SOURCE:format(L[SOURCE_LABEL[source]]) end
 	lines[#lines + 1] = L.TIP_MODE:format(L[MODE_LABEL[entry.mode or "none"] or "MODULE_UNAVAILABLE"])
@@ -355,6 +471,19 @@ function FocusList.ReachLines(lines)
 	return lines
 end
 
+-- The mob other than the monitored one with the shortest time to pull, and that time (SPEC-07 §8.9).
+local function nearest(list, n)
+	local best, seconds = nil, nil
+	for i = 1, n do
+		local entry = list[i]
+		if not entry.monitored then
+			local t = pullSeconds(entry)
+			if t and (seconds == nil or t < seconds) then best, seconds = entry, t end
+		end
+	end
+	return best, seconds
+end
+
 local function barTooltip(focus)
 	local MT = tracker()
 	if not MT then return nil end
@@ -368,6 +497,15 @@ local function barTooltip(focus)
 			lines[#lines + 1] = longWhy(top, Compat.Now())
 		elseif RISK_WHY[top.reason or ""] then
 			lines[#lines + 1] = L[RISK_WHY[top.reason]]
+		end
+	end
+	if pullOn() then
+		local list, n = MT.List()
+		local mob, seconds = nearest(list, n)
+		if mob and mob.pullUnit then
+			lines[#lines + 1] = L.FOCUS_BAR_PULL_NEAREST:format(seconds, unitLabel(mob.pullUnit))
+		else
+			lines[#lines + 1] = L.FOCUS_BAR_PULL_NONE
 		end
 	end
 	local action = focus.open and "FOCUS_BAR_CLOSE" or "FOCUS_BAR_OPEN"
@@ -421,8 +559,15 @@ function Focus:DrawBar(MT)
 	local reach = MT.Reach()
 	local state = top and (top.state or "UNKNOWN")
 	local badge, word, token = nil, "", "text-1"
+	local seconds, soon, soonIn = nil, nil, nil
+	local ttp = pullOn()
+	if ttp then soon, soonIn = nearest(list, n) end
 	if state == "DANGER" or state == "WARNING" then
 		badge, word = STATE_ID[state], badgeWord(top) or ""
+		if ttp then seconds = pullSeconds(top) end
+		if seconds then word = word .. " · " .. L.MON_TIME:format(seconds) end
+	elseif soon then   -- (1b): no other mob is in DANGER or WARNING, but one has a time: never "All safe"
+		badge, word, seconds = STATE_ID[soon.state or "UNKNOWN"], L.FOCUS_BAR_PULL_IN:format(soonIn), soonIn
 	elseif reach == "unknown" then
 		word, token = L.FOCUS_READING, "text-3"
 	elseif FocusList.Reduced() and REACH_SENTENCE[reach] then
@@ -444,6 +589,19 @@ function Focus:DrawBar(MT)
 		place(self.barBadge, self.bar, x)
 		x = x + (self.barBadge:GetWidth() or 0) + 6
 	end
+	-- the predict icon of a time, left of the words (the words alone in "words only", SPEC-07 §5.3)
+	local timed = seconds ~= nil
+	if self.barPredict or timed then
+		if not self.barPredict then
+			self.barPredict = iconTexture(self.bar, "predict", 10, "text-2")
+		end
+		local drawn = timed and mode ~= "text"
+		show(self.barPredict, drawn)
+		if drawn then
+			place(self.barPredict, self.bar, x)
+			x = x + 12
+		end
+	end
 	ink(self.barWord, token)
 	setText(self, self.barWord, word)
 	place(self.barWord, self.bar, x, max(10, (self.contentWidth or 0) - x - 18))
@@ -459,8 +617,25 @@ function Focus:Columns(width)
 	local right = 36 + 4                       -- the percentage
 	if c.showMargin then right = right + 30 end
 	local rest = max(40, width - c.nameX - right - 2)
-	c.name = max(36, floor(rest * 0.4))
-	c.middle = max(14, rest - c.name - 4)
+	-- an unknown mob has no *Pull in*: its row keeps the room of the list without it
+	local unknownRest = rest
+	local pull = pullOn()
+	if pull then
+		-- the column takes its room from the middle (SPEC-07 §8.8): the name keeps its width of the list without the
+		-- column while there is room. Never clamped, so nothing goes under the time or the percentage.
+		local room = max(0, width - c.nameX - right - FocusList.PULL_WIDTH - 4 - 2)
+		c.name = min(room, max(36, floor(rest * 0.4)))
+		c.middle = max(0, room - c.name - 4)
+		local icon = FocusList.PULL_ICON + 2
+		c.showPredict = Theme.MarksMode() ~= "text" and c.middle >= icon
+		if c.showPredict then c.middle = c.middle - icon end
+		if c.middle < 14 then c.name, c.middle = min(room, c.name + 4 + c.middle), 0 end
+		c.pullX = width - right + 2 - 4 - FocusList.PULL_WIDTH
+		c.predictX = c.pullX - icon
+	else
+		c.name = max(36, floor(rest * 0.4))
+		c.middle = max(14, rest - c.name - 4)
+	end
 	c.middleX = c.nameX + c.name + 4
 	-- the holder's mark: 14 pt for the icon; its word in "words only", left out where the middle cannot hold it
 	local mark = 14
@@ -475,7 +650,7 @@ function Focus:Columns(width)
 	c.percentX = width - right + 2
 	c.marginX = width - 32
 	-- an unknown mob says why in the room of the holder, the closest and the figures
-	c.unknownName = max(36, floor(rest * 0.4))
+	c.unknownName = max(36, floor(unknownRest * 0.4))
 	c.whyX = c.nameX + c.unknownName + 4
 	c.why = max(20, width - c.whyX - 16)
 	return c
@@ -545,6 +720,10 @@ function Focus:LayoutRow(w, unknown)
 	place(w.percent, w, unknown and (self.contentWidth - 14) or c.percentX, unknown and 12 or 34)
 	place(w.margin, w, c.marginX, 30)
 	place(w.why, w, c.whyX, c.why)
+	if w.pull then
+		place(w.pull, w, c.pullX, FocusList.PULL_WIDTH)
+		place(w.predict, w, c.predictX)
+	end
 	w.nameKey = nil
 end
 
@@ -635,9 +814,30 @@ function Focus:FillRow(w, entry, now)
 	if c.showMargin and not unknown then
 		setText(self, w.margin, entry.margin and signed(entry.margin) or L.MON_DASH)
 	end
+	if c.pullX or w.pull then self:FillPull(w, entry, unknown) end
 	if Widgets.Tooltip.Owner() == w then
 		Widgets.Tooltip.Show(w, FocusList.RowTooltip(entry, now, self.standalone), "TOP")
 	end
+end
+
+-- The *Pull in* cell of a row (SPEC-07 §8.7-§8.8): "~4 s" with the predict icon (text-2 with medium confidence), "—"
+-- without a time, nothing on an unknown row. The cell is made the first time it is needed: with the switch off, never.
+function Focus:FillPull(w, entry, unknown)
+	local c = self.columns
+	local on = c.pullX ~= nil
+	if not w.pull then
+		w.pull = line(w, "RowMono", "text-1", "RIGHT")
+		w.predict = iconTexture(w, "predict", FocusList.PULL_ICON, "text-2")
+		w.predict:Hide()
+		place(w.pull, w, c.pullX, FocusList.PULL_WIDTH)
+		place(w.predict, w, c.predictX)
+	end
+	show(w.pull, on and not unknown)
+	local seconds = on and not unknown and pullSeconds(entry) or nil
+	show(w.predict, seconds ~= nil and c.showPredict)
+	if not on or unknown then return end
+	ink(w.pull, seconds and (entry.pullConfidence == "medium" and "text-2" or "text-1") or "text-3")
+	setText(self, w.pull, seconds and L.MON_TIME:format(seconds) or L.MON_DASH)
 end
 
 -- Brings the order of the keys up to date (SPEC-07 §2.1): at once when a mob enters DANGER, else once a second; in

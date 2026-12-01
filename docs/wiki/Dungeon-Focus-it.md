@@ -49,6 +49,41 @@ threat. *Senza unità ora*: nessuna unità lo indica più (la sua targa è uscit
 bersaglio). *Dato vecchio*: l'ultima lettura è troppo vecchia. *In attesa*: non è ancora stato letto. Gli ultimi
 valori, con la loro età, restano solo nel suggerimento.
 
+## Pull tra: quanto manca perché un mob cambi mani
+
+> **Costruito, ma spento: previsto per la `v1.3.0`**, dopo la `v1.0.0`. Non è nella versione attuale e non è
+> verificato in gioco.
+
+![L'elenco con la colonna Pull tra e il suggerimento di un mob che sta per cambiare mani](../specs/mockups/previews/focus-list-pull-nebula.webp)
+
+Con la funzione accesa ogni riga ha la colonna **Pull tra** a sinistra della percentuale:
+
+- **`~4 s`** con un piccolo segno di previsione: il più vicino degli altri **potrebbe** prendere il mob tra **circa** 4
+  secondi se la sua threat continua a salire come prima. È una previsione, arrotondata per eccesso, mostrata solo fino a
+  10 secondi, solo con una tendenza di affidabilità almeno media (in quel caso più tenue) e mai come `0`. Fra due
+  letture non conta alla rovescia.
+- **`—`**: nessun tempo. Il suggerimento dice il motivo: ancora poche letture, affidabilità bassa, non si avvicina,
+  oltre 10 secondi, già al 100 %, chi lo tiene non è nell'elenco, nessun altro da confrontare, oppure si legge solo lo
+  stato.
+- **Nulla** su un mob sconosciuto, che dice il motivo come prima.
+
+Il suggerimento dà il tempo, la **tendenza** (stimata, in punti al secondo), la percentuale **grezza** della threat di
+chi lo tiene (rilevata), la **threat netta** al secondo che quell'unità guadagna su chi lo tiene (stimata, solo dove la
+threat grezza si legge) e l'età della lettura. Per il mob monitorato vengono dal monitor (*Dal monitor*).
+
+La barra del pull aggiunge il tempo al suo avviso (*Vicino · ~4 s*) e, quando nessun altro mob è in Attenzione o
+Pericolo, dice *Un mob potrebbe cambiare mani tra circa 4 s*; il suo suggerimento nomina il pull più vicino. Fra due mob
+con lo stesso stato, motivo e margine viene prima quello con il tempo più breve. Il tempo di un mob non cambia stati,
+avvisi o registrazioni.
+
+Per fargli posto, alla larghezza predefinita le righe lasciano il nome del più vicino (resta nel suggerimento); una
+finestra più larga lo mostra di nuovo. I [segni](Settings-it#segni) *solo parole* tolgono il segno di previsione, non
+il numero.
+
+**Che cosa chiede al gioco**: i **numeri** della threat dei mob diversi dal tuo bersaglio, leggibili e non segreti,
+letti abbastanza spesso (almeno cinque letture in due secondi). Se il gioco dà solo lo stato, i mob lo mostrano con
+`—`; se non dà nulla, restano sconosciuti. Quale caso capiti lo dirà la sonda M0.
+
 ## Seguire un mob
 
 **Clicca una riga** per **fissare** quel mob: il monitor lo segue, con la sua intestazione e le sue righe, e accanto al

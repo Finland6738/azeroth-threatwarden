@@ -46,6 +46,38 @@ An **unknown** mob never shows a number: its line says why. *Secret value*: the 
 unit names it any more (its nameplate left the screen and nobody targets it). *Stale*: the last reading is too old.
 *Waiting*: not read yet. The last values, with their age, stay in the tooltip only.
 
+## Pull in: how soon a mob may change hands
+
+> **Built, but switched off: planned for `v1.3.0`**, after `v1.0.0`. Not in the current release and not verified in the
+> game.
+
+![The list with the Pull in column and the tooltip of a mob about to change hands](../specs/mockups/previews/focus-list-pull-nebula.webp)
+
+With it on, each line has a **Pull in** column left of the percentage:
+
+- **`~4 s`** with a small prediction mark: the closest of the others **may** take the mob in **about** 4 seconds if its
+  threat keeps rising as it did. It is a prediction, rounded up, shown only up to 10 seconds, only when the trend is
+  at least of medium confidence (dimmer then), and never as `0`. It does not count down between two readings.
+- **`—`**: no time. The tooltip says why: not enough readings yet, low confidence, not getting closer, more than 10
+  seconds away, already at 100 %, the holder is not in the list, no one else to compare, or only the state can be
+  read.
+- **Nothing** on an unknown mob, which says why as before.
+
+The tooltip gives the time, the **trend** (estimated, in points per second), the **raw** share of the holder's threat
+(detected), the **net threat** per second that unit gains on the holder (estimated, only where the raw threat can be
+read) and how old the reading is. For the monitored mob they come from the monitor (*From the monitor*).
+
+The pull bar adds the time to its warning (*Close · ~4 s*) and, when no other mob is in Warning or Danger, says *A mob
+may change hands in about 4 s*; its tooltip names the nearest pull. Between two mobs with the same state, reason and
+margin, the one with the shortest time comes first. A mob's time changes no state, alert or recording.
+
+To make room, at the default width the lines drop the name of the closest (the tooltip keeps it); a wider window shows
+it again. The words-only [marks](Settings#marks) leave out the prediction mark, not the number.
+
+**What it needs from the game**: the threat **numbers** of mobs other than your target, readable and not secret, read
+often enough (at least five readings in two seconds). If the game gives only the state, mobs show it with `—`; if it
+gives nothing, they stay unknown. Which of these happens waits for the M0 probe.
+
 ## Following a mob
 
 **Click a line** to **pin** that mob: the monitor follows it, with its header and rows, and a pin appears next to its

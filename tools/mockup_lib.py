@@ -242,6 +242,11 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .frow .fholder, .frow .fclose { flex: .8; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
 .frow .fwhy { flex: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); }
 .frow .fpct { width: 36px; flex: none; text-align: right; font: 500 11px/14px 'JetBrains Mono', monospace; }
+.frow .fpredict { width: 8px; flex: none; display: grid; color: var(--text-2); }
+.frow .fpull { width: 34px; flex: none; text-align: right; font: 500 11px/14px 'JetBrains Mono', monospace; }
+.frow.timed .fname { flex: 3; }
+.frow.timed .fholder { flex: none; width: 0; }
+.frow.timed .fclose { flex: none; width: 0; }
 .frow .fmargin { width: 28px; flex: none; text-align: right; font: 500 11px/14px 'JetBrains Mono', monospace; color: var(--text-3); margin-right: 4px; }
 .usage { display: flex; align-items: center; gap: 8px; height: 20px; font: 500 13px/16px 'Outfit', sans-serif; }
 .cat { display: inline-block; height: 16px; padding: 0 6px; border-radius: 8px; color: var(--text-2); background: color-mix(in srgb, var(--text-2) 16%, transparent); font: 600 9px/16px 'Outfit', sans-serif; white-space: nowrap; }
