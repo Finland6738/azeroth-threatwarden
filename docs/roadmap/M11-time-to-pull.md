@@ -7,11 +7,12 @@ holds it, with the net threat per second in the tooltip where the raw values are
 
 **Exit criterion:** in a dungeon pull with readable values, each mob shows a time-to-pull only when its trend has
 enough samples and at least medium confidence, *state only* mobs show their state without a time, and unreadable mobs
-stay *Unknown* with the reason; the mobs tick stays within its budget; released as `v1.3.0` after `v1.0.0`.
+stay *Unknown* with the reason; the mobs tick stays within its budget; released as `v0.11.0`, with the column still off (SPEC-09 Q55).
 
 *State (2026-12-01): specified (M11.1, SPEC-07 §8); the mob window (M11.1b) and the Settings window (M11.1c) are
 built; the data side (M11.2) and the column with its tooltip and bar phrases (M11.3) are built behind the switch, off:
-nothing of the time is shown yet. Its cost is measured offline (M11.4); the checklist (M11.5) is written, not run.*
+nothing of the time is shown yet. Its cost is measured offline (M11.4); the checklist (M11.5) is written, not run. Released as `v0.11.0` with the switch off (M11.R); the notes below about
+`v1.3.0` and `v1.0.0` are the plan it replaced.*
 
 > **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `timetopull`, **off** on `main`; M11.R turns it on and tags `v1.3.0` only after
@@ -37,7 +38,7 @@ nothing of the time is shown yet. Its cost is measured offline (M11.4); the chec
 | M11.3 The *Pull in* column and its tooltip | Sonnet | medium |
 | M11.4 Budget, outcomes and long pulls | Sonnet | high |
 | M11.5 In-game checklist M11 | Sonnet | low |
-| M11.R Release preparation `v1.3.0` (waits for `v1.0.0`) | Sonnet | medium |
+| M11.R Release preparation `v0.11.0` | Sonnet | medium |
 
 **Switch.** `timetopull` (new in M11.2) stays **off** until M11.R. Off, the mobs tick, its rotation and the Dungeon
 Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The monitored mob keeps its own trend and time
@@ -211,14 +212,15 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
     line to its section; the checklists index.
 - Real client: the checklist is for the owner to run.
 
-### M11.R — Release preparation `v1.3.0`
-- Branch: `chore/release-v1.3.0`
-- Depends on: M11.5 **and the tag `v1.0.0`** (until it exists the coordinator skips this step)
-- Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-29); `docs/RELEASING.md`
-- Scope: the `timetopull` switch on, `SHIPPED_ON`; the M11 entries of the changelog promoted to `1.3.0`; READMEs, wiki
-  and CurseForge draft status; the dry run (with `--long`), then the tag `v1.3.0` (standing approval) and its GitHub
-  Release; CurseForge only if set up (Q6). If the probe says other mobs never answer with values (P5), the release step
-  asks the owner, as Q25 did for M7, whether to ship the column off.
+### M11.R — Release preparation `v0.11.0`
+- Branch: `chore/release-v0.11.0`
+- Depends on: M11.5 (the owner's decisions of 2026-12-01 replaced the wait for `v1.0.0` and the number `v1.3.0`,
+  [SPEC-09 Q55](../specs/SPEC-09-risks-open-questions.md))
+- Spec: SPEC-08 §6; ADR 0014 (update of 2026-12-01); `docs/RELEASING.md`
+- Scope: the `timetopull` switch **off**; the changelog of M11.1b, M11.1c, M11.5 and the fix promoted to `0.11.0`;
+  READMEs, wiki and CurseForge draft status; the numbering of M12 and M13; the dry run, then the tag `v0.11.0` and its
+  GitHub Release; CurseForge only if set up (Q6).
 - Done when:
-  - [ ] The switch is on (or the owner's answer is recorded); changelog promoted, status updated; the checks are green
-    (quick and long); the dry run is green, and the tag `v1.3.0` and its GitHub Release exist.
+  - [x] The owner's answer is recorded (column off); changelog promoted, status updated; the checks are green (quick and
+    long); then the dry run, the tag `v0.11.0` and its GitHub Release.
+  - *Done (2026-12-01)*: prepared as scoped. Not verified in the game.

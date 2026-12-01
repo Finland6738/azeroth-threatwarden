@@ -26,7 +26,7 @@ resto sono nella [card Monitor delle Impostazioni](Settings-it#monitor).
 Dalla `v0.3.0` sotto l'intestazione c'è una striscia con [[avvisi e consigli|Alerts-and-Coach-it]]. Dalla `v0.7.0`
 (non verificato in gioco), in un pull con più mob una barra sotto l'intestazione apre il [[Dungeon Focus|Dungeon-Focus-it]],
 e una puntina accanto al nome segna un mob che hai scelto di seguire dal suo elenco. Il **pulsante Mob** nella barra del
-titolo (nuovo, per la prossima versione) apre quell'elenco, o [la finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro)
+titolo (dalla `v0.11.0`) apre quell'elenco, o [la finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro)
 se l'hai accesa: allora giocatori e mob sono a schermo insieme.
 
 ## L'elenco

@@ -26,7 +26,7 @@
 --                    export are as in v0.9.0 (AL-07)   M10.R (v0.10.0)
 --   timetopull       Time-to-Pull per mob (SPEC-07 §8): the followed units, rings and hot pass of Data/MobTracker.lua,
 --                    the pull*/net* fields of Data/MobRisk.lua and its tie-break; only with `multitarget`; off, the
---                    tracker, the list and the order are as in v0.10.0 (TP-07)   M11.R (v1.3.0, after v1.0.0)
+--                    tracker, the list and the order are as in v0.10.0 (TP-07)   M11, off in v0.11.0 (SPEC-09 Q55)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

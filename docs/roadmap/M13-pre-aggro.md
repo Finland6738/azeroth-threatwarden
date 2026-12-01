@@ -8,7 +8,7 @@ distances, an aggro radius or a patrol path ([ADR 0003](../adr/0003-data-reliabi
 
 **Exit criterion:** either a documented **not feasible** (M13.1, the milestone closes there, the issue closes as not
 planned and nothing is released), or a hint that counts only what the game says (hostile, attackable, not in combat,
-on a nameplate), labelled hypothesis, with every unknown shown as unknown; released as `v1.5.0` after `v1.4.0`.
+on a nameplate), labelled hypothesis, with every unknown shown as unknown; released as `v0.13.0` after `v0.12.0`.
 
 *State (2026-11-29): planned. Nothing is built yet.*
 
@@ -21,8 +21,8 @@ on a nameplate), labelled hypothesis, with every unknown shown as unknown; relea
 > yet: M13.1 adds a probe question (**P13**). If the dump or the probe says nothing is readable, M13 stops at M13.1 or
 > at M13.R with *not feasible*.
 >
-> **After `v1.0.0`** ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md) update). Built behind
-> the switch `preaggro`, **off** on `main`; M13.R turns it on and tags `v1.5.0` only after `v1.4.0` exists and only
+> **Before `v1.0.0` since 2026-12-01** ([SPEC-09 Q55](../specs/SPEC-09-risks-open-questions.md); [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md) update). Built behind
+> the switch `preaggro`, **off** on `main`; M13.R turns it on and tags `v0.13.0` only after `v0.12.0` exists and only
 > if P13 shows the hint can be read. The hint needs the game's enemy nameplates, which the addon never turns on
 > (as M7, SPEC-07 §1.2).
 
@@ -33,7 +33,7 @@ on a nameplate), labelled hypothesis, with every unknown shown as unknown; relea
 | M13.3 Hostile nameplates not in combat (`Data/PreAggro.lua`) | Opus | high |
 | M13.4 The pre-aggro hint, its setting and manual | Sonnet | medium |
 | M13.5 In-game checklist M13 | Sonnet | low |
-| M13.R Release preparation `v1.5.0` (waits for `v1.4.0` and P13) | Sonnet | medium |
+| M13.R Release preparation `v0.13.0` (waits for `v0.12.0` and P13) | Sonnet | medium |
 
 **Switch.** `preaggro` (new in M13.3) stays **off** until M13.R. Off, nothing reads a nameplate out of combat, no
 event is registered and nothing is written. If M13.1 ends with *not feasible*, steps M13.2–M13.R are not done: each box
@@ -117,14 +117,14 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
   - [ ] `M13.md` covers every *Real client* line of M13.2–M13.4.
 - Real client: the checklist is for the owner to run.
 
-### M13.R — Release preparation `v1.5.0`
-- Branch: `chore/release-v1.5.0`
-- Depends on: M13.5, **the tag `v1.4.0`** and **the answer of P13** (until both exist the coordinator skips this step)
+### M13.R — Release preparation `v0.13.0`
+- Branch: `chore/release-v0.13.0`
+- Depends on: M13.5, **the tag `v0.12.0`** and **the answer of P13** (until both exist the coordinator skips this step)
 - Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-29); `docs/RELEASING.md`
 - Scope: if P13 says the hint can be read: the `preaggro` switch on, `SHIPPED_ON`; the M13 entries of the changelog
-  promoted to `1.5.0`; READMEs, wiki and CurseForge draft status; the dry run (with `--long`), then the tag `v1.5.0`
+  promoted to `0.13.0`; READMEs, wiki and CurseForge draft status; the dry run (with `--long`), then the tag `v0.13.0`
   (standing approval) and its GitHub Release; CurseForge only if set up (Q6). If P13 says it cannot: the code is
   removed or stays off, *not feasible* is documented as in M13.1, and no tag is made.
 - Done when:
-  - [ ] Either the switch is on and the tag `v1.5.0` and its GitHub Release exist after green checks and dry run, or
+  - [ ] Either the switch is on and the tag `v0.13.0` and its GitHub Release exist after green checks and dry run, or
     the milestone is closed as not feasible with the reasons written.

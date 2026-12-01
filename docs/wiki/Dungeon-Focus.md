@@ -21,7 +21,7 @@ is on its threat list) or **Getting close**. When every other mob is safe it say
 it says how many are unknown, and never *All safe* when that cannot be known. A pull with a single mob has no bar.
 
 **Click the bar** (or type `/atw focus`) to see the list; click again to go back to the threat list. The **Mobs
-button** in the title bar of the Monitor window (new, for the next release) does the same; it is dimmed while there is
+button** in the title bar of the Monitor window (from `v0.11.0`) does the same; it is dimmed while there is
 no list to show. With the [mob window](#a-window-of-its-own) on, the three open that window instead.
 
 ## The list
@@ -48,8 +48,7 @@ unit names it any more (its nameplate left the screen and nobody targets it). *S
 
 ## Pull in: how soon a mob may change hands
 
-> **Built, but switched off: planned for `v1.3.0`**, after `v1.0.0`. Not in the current release and not verified in the
-> game.
+> **Built, but switched off**, also in `v0.11.0`: it will come in a later release. Not verified in the game.
 
 ![The list with the Pull in column and the tooltip of a mob about to change hands](../specs/mockups/previews/focus-list-pull-nebula.webp)
 
@@ -87,7 +86,7 @@ found, and at the end of the fight. A mob without a stable identity cannot be fo
 
 ## A window of its own
 
-> **New, for the next release**, not verified in game.
+> *From `v0.11.0`.* Not verified in game.
 
 By default there is one window: the players' threat, with the mobs one click away in its place. Turn on **Mob window**
 in the [Dungeon Focus card](Settings#dungeon-focus) of Settings to have **two**: the Monitor window keeps the players'

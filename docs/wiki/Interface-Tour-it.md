@@ -8,7 +8,7 @@ Ciò che l'addon mostra oggi.
 
 Si apre con `/atw`, con il pulsante della minimappa o dall'Addon Compartment. La **barra del titolo** ha il logo, lo
 stato del [[monitor della threat|Threat-Monitor-it]] (*In attesa*, *In diretta*, *Solo stato*, *Non disponibile* o
-*Demo*), l'**ingranaggio** (le [impostazioni](#impostazioni-e-info), nuovo per la prossima versione), il lucchetto e la
+*Demo*), l'**ingranaggio** (le [impostazioni](#impostazioni-e-info), dalla `v0.11.0`), il lucchetto e la
 chiusura. Sotto ci sono le schede: **Monitor** e **Report**. La finestra si sposta dalla barra del titolo e si
 ridimensiona dall'angolo tratteggiato; la pagina [[Comandi|Commands-it]] elenca i comandi. In una finestra stretta cede
 prima il nome, poi il logo, così lo stato tiene la sua parola.
@@ -23,7 +23,7 @@ basso a destra, **Ultimo scontro** apre il report dell'ultimo scontro.
 
 ![La scheda Monitor con uno scontro inventato, tema Warden](../specs/mockups/previews/monitor-values-warden.webp)
 
-Il **pulsante Mob** nella barra del titolo (nuovo, per la prossima versione) apre il [[Dungeon Focus|Dungeon-Focus-it]]:
+Il **pulsante Mob** nella barra del titolo (dalla `v0.11.0`) apre il [[Dungeon Focus|Dungeon-Focus-it]]:
 nella stessa finestra o, con la *Finestra dei mob* accesa, in una [seconda finestra](Dungeon-Focus-it#una-finestra-tutta-loro)
 al suo fianco.
 

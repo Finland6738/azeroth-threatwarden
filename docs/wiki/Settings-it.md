@@ -11,7 +11,7 @@ rotella del mouse.
 
 ## La finestra delle impostazioni
 
-> Nuovo, per la prossima versione; non verificato in gioco. Fino alla `v0.10.0` le Impostazioni erano una scheda della
+> *Dalla `v0.11.0`.* Non verificato in gioco. Fino alla `v0.10.0` le Impostazioni erano una scheda della
 > finestra dell'addon.
 
 Le impostazioni hanno una **finestra tutta loro**: la finestra del Monitor resta dov'è, così vedi lì ogni modifica.
@@ -237,7 +237,7 @@ Le aperture e chiusure automatiche non cambiano mai la tua scelta a mano.
 > **Nuovo nella `v0.7.0`**, non verificato in gioco.
 
 Sotto *Monitor*. Che cosa mostra è in [[Dungeon Focus|Dungeon-Focus-it]]. Salvata per tutto l'account, tranne le due
-opzioni della *Finestra dei mob* (nuove, per la prossima versione), salvate per personaggio.
+opzioni della *Finestra dei mob* (dalla `v0.11.0`), salvate per personaggio.
 
 | Opzione | Cosa fa | Scelte | Predefinito |
 |---|---|---|---|

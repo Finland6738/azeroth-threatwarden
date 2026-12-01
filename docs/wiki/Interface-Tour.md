@@ -8,7 +8,7 @@ What the addon shows today.
 
 Open it with `/atw`, the minimap button or the Addon Compartment. The **title bar** has the logo, the state of the
 [[threat monitor|Threat-Monitor]] (*Idle*, *Live*, *State only*, *Unavailable* or *Demo*), the **gear** (the
-[settings](#settings-and-info), new for the next release), the lock and the close button. Below it are the tabs:
+[settings](#settings-and-info), from `v0.11.0`), the lock and the close button. Below it are the tabs:
 **Monitor** and **Reports**. Move the window by its title bar and resize it from the dashed corner; the
 [[Commands|Commands]] page lists the commands. In a narrow window the name gives way first, then the logo, so that the
 state keeps its word.
@@ -23,7 +23,7 @@ grows downward from where you put it ([[Auto height|Threat-Monitor#the-height-of
 
 ![The Monitor tab with an invented fight, theme Warden](../specs/mockups/previews/monitor-values-warden.webp)
 
-The **Mobs button** in the title bar (new, for the next release) opens the [[Dungeon Focus|Dungeon-Focus]]: in the same
+The **Mobs button** in the title bar (from `v0.11.0`) opens the [[Dungeon Focus|Dungeon-Focus]]: in the same
 window, or, with *Mob window* on, in a [second window](Dungeon-Focus#a-window-of-its-own) beside it.
 
 ![The Monitor window and the mob window side by side](../specs/mockups/previews/focus-window-warden.webp)

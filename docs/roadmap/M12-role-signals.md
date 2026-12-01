@@ -9,13 +9,13 @@ of 2026-11-27, planned on 2026-11-29
 
 **Exit criterion:** each role gets only its signals, each signal says on which data it rests and with which category,
 a hypothesis is worded *probably* and never as a cause or an alert, and no class or ability is named beyond the
-owner's *lower ranks*; released as `v1.4.0` after `v1.3.0`.
+owner's *lower ranks*; released as `v0.12.0` after `v0.11.0`.
 
 *State (2026-12-01): M12.1 done (the specification, [SPEC-04 §8](../specs/SPEC-04-alerts-coach.md#8-segnali-di-ruolo-m12)); nothing is built yet.*
 
-> **After `v1.0.0`** (owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
-> update). Built now behind the switch `rolesignals`, **off** on `main`; M12.R turns it on and tags `v1.4.0` only after
-> `v1.3.0` exists.
+> **Before `v1.0.0` since 2026-12-01** ([SPEC-09 Q55](../specs/SPEC-09-risks-open-questions.md); first planned after it, owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
+> update). Built now behind the switch `rolesignals`, **off** on `main`; M12.R turns it on and tags `v0.12.0` only after
+> `v0.11.0` exists.
 >
 > **What exists and what cannot be read.** The tank's *fast-approaching damage dealer* is Coach T4 (SPEC-04 §2.2); a
 > melee / ranged split is not needed (the scaled percentage puts the pull at 100 %); the thresholds are configurable
@@ -35,10 +35,10 @@ owner's *lower ranks*; released as `v1.4.0` after `v1.3.0`.
 | M12.3 Role-adaptive signals in the Coach | Sonnet | high |
 | M12.4 *Signals* card, presets and manual | Sonnet | medium |
 | M12.5 In-game checklist M12 | Sonnet | low |
-| M12.R Release preparation `v1.4.0` (waits for `v1.3.0`) | Sonnet | medium |
+| M12.R Release preparation `v0.12.0` (waits for `v0.11.0`) | Sonnet | medium |
 
 **Switch.** `rolesignals` (new in M12.2) stays **off** until M12.R. Off, the Coach, the alerts and the reports are as
-in `v1.3.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, with their defaults (no new schema, SPEC-09 Q54).
+in `v0.11.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, with their defaults (no new schema, SPEC-09 Q54).
 
 ### M12.1 — Specification and feasibility of role signals
 - Branch: `step/m12-1-spec`
@@ -94,7 +94,7 @@ in `v1.3.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, with
   - [ ] Scripted fights give the drops of SPEC-04 §8.4 in both forms and nothing at a gap, a stale reading, a holder or
     mob change, *state only*, `none`, a secret value, the holder's row, a unit leaving the list, before `settle` or
     within `again`; loading data of schemas 9 and 8 adds the keys and keeps every saved choice; with the switch off
-    nothing is computed or registered and the report is as in `v1.3.0`.
+    nothing is computed or registered and the report is as in `v0.11.0`.
 - Tests: `test_threat_drop.lua`; additions to `test_config.lua`, `test_report.lua`, `test_features.lua`,
   `test_diagnostics.lua`, `test_profiles.lua`, `test_api_boundary.lua`.
 - Real client: whether a real threat drop shows in the readings at 5 Hz, and how often a reading gap looks like one
@@ -119,7 +119,7 @@ in `v1.3.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, with
 - Done when:
   - [ ] Each role sees only its signals; a hypothesis never takes the place of a fact or a prediction and never raises
     an alert; every new text passes the wording test in both languages; with `timetopull` off T8 never fires, without
-    `multitarget` D6 never fires; with the switch off the Coach is as in `v1.3.0`.
+    `multitarget` D6 never fires; with the switch off the Coach is as in `v0.11.0`.
 - Tests: additions to `test_coach.lua`, `test_coach_wording.lua`, `test_coach_strip.lua`, `test_alerts.lua`,
   `test_recorder.lua`; `Tests/long/test_alerts_raid.lua` with the signals on.
 - Real client: the signals in a real party for each role; whether they help or distract (the owner's judgement).
@@ -156,13 +156,13 @@ in `v1.3.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, with
   - [ ] `M12.md` covers every *Real client* line of M12.2–M12.4.
 - Real client: the checklist is for the owner to run.
 
-### M12.R — Release preparation `v1.4.0`
-- Branch: `chore/release-v1.4.0`
-- Depends on: M12.5 **and the tag `v1.3.0`** (until it exists the coordinator skips this step)
+### M12.R — Release preparation `v0.12.0`
+- Branch: `chore/release-v0.12.0`
+- Depends on: M12.5 **and the tag `v0.11.0`** (until it exists the coordinator skips this step)
 - Spec: SPEC-08 §6; ADR 0014 (update of 2026-11-29); `docs/RELEASING.md`
-- Scope: the `rolesignals` switch on, `SHIPPED_ON`; the M12 entries of the changelog promoted to `1.4.0`; READMEs, wiki
-  and CurseForge draft status; the dry run (with `--long`), then the tag `v1.4.0` (standing approval) and its GitHub
+- Scope: the `rolesignals` switch on, `SHIPPED_ON`; the M12 entries of the changelog promoted to `0.12.0`; READMEs, wiki
+  and CurseForge draft status; the dry run (with `--long`), then the tag `v0.12.0` (standing approval) and its GitHub
   Release; CurseForge only if set up (Q6).
 - Done when:
   - [ ] The switch is on; changelog promoted, status updated; the checks are green (quick and long); the dry run is
-    green, and the tag `v1.4.0` and its GitHub Release exist.
+    green, and the tag `v0.12.0` and its GitHub Release exist.

@@ -23,7 +23,7 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw reports` | opens the [Reports tab](Combat-Reports) |
 | `/atw replay` | opens the [Threat Replay](Threat-Replay) of the latest finished fight |
 | `/atw replay 2` | the replay of the second fight of the list (1 is the newest) |
-| `/atw focus` | from `v0.7.0`: opens the list of the [Dungeon Focus](Dungeon-Focus) (typed again, closes it); it says so when there is no other mob or the part is off in Settings. With the [mob window](Dungeon-Focus#a-window-of-its-own) on (new, for the next release) it opens that window, or brings it to the front |
+| `/atw focus` | from `v0.7.0`: opens the list of the [Dungeon Focus](Dungeon-Focus) (typed again, closes it); it says so when there is no other mob or the part is off in Settings. With the [mob window](Dungeon-Focus#a-window-of-its-own) on (from `v0.11.0`) it opens that window, or brings it to the front |
 | `/atw profile` | from `v0.8.0`: says which [role profile](Settings#role-profiles) is in use and where it comes from |
 | `/atw profile tank` | chooses a profile by hand: `tank`, `healer` or `dps`; in combat it applies after the fight |
 | `/atw profile auto` | the profile follows the role your group gives you again |
@@ -45,14 +45,14 @@ with no key set: it does the same as `/atw mute`. Its name is in the language of
   the title bar stops both.
 - The **Monitor** tab is small, to sit over the game, and by default [as high as its rows](Threat-Monitor#the-height-of-the-window)
   (resizing it by the corner turns that off); **Reports** is larger. Each layout remembers its own size.
-- The **gear** in the title bar (new, for the next release) opens the [Settings window](Settings#the-settings-window),
+- The **gear** in the title bar (from `v0.11.0`) opens the [Settings window](Settings#the-settings-window),
   beside this one.
 - Reports and the replay open **without commands** too: the *Last fight* button of the Monitor, the menu below and the
   *Reports* tab ([Interface tour](Interface-Tour#reports-replay-and-analytics-with-clicks-only)).
 - The pill in the title bar says what the [threat monitor](Threat-Monitor#the-footer-and-the-title-bar) is doing:
   *Idle*, *Live*, *State only*, *Unavailable* or *Demo*.
 - `Esc` closes it, together with the addon's other windows. It can be shown, hidden, moved and resized in combat too.
-- The **Mobs button** in its title bar (new, for the next release) opens the list of the
+- The **Mobs button** in its title bar (from `v0.11.0`) opens the list of the
   [Dungeon Focus](Dungeon-Focus), or shows and hides the [mob window](Dungeon-Focus#a-window-of-its-own). `Esc` closes
   that window too, and the lock and `/atw reset` apply to both.
 

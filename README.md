@@ -7,7 +7,10 @@ threat coaching and combat analysis addon for **World of Warcraft: Forever**. It
 which mob, warns you before you pull aggro, records your fights and explains what happened, always telling what is
 **known** from what is **estimated**.
 
-> **Latest: [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) adds *Why did we lose aggro?*** to zero-clutter (`v0.9.0`) and the features of `v1.0.0-rc.1`: after a fight, a card
+> **Latest: [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0)** adds a window of its own for the mobs and the Settings window; not verified in the
+> game.
+>
+> **[`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) adds *Why did we lose aggro?*** to zero-clutter (`v0.9.0`) and the features of `v1.0.0-rc.1`: after a fight, a card
 > for each time a non-tank took the enemy, with a link to the replay. It has not been verified in the game.
 
 > **Status: [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) is a release candidate (pre-release)
@@ -26,7 +29,7 @@ which mob, warns you before you pull aggro, records your fights and explains wha
 > enemy and exports them as text or CSV that you copy yourself. Thresholds (Warning 82 %, Danger 91 %), cooldown and sampling
 > rate are provisional ([Threat Monitor](docs/wiki/Threat-Monitor.md)). It also has saved settings (versioned, with
 > migrations), the ecosystem look, a movable window (a gear in its title bar opens the Settings, in a window of their own
-> sized to the screen, with an Info page with the credits; new, for the next release), the
+> sized to the screen, with an Info page with the credits; from `v0.11.0`), the
 > [commands](docs/wiki/Commands.md) `/atw` and `/threatwarden`, a minimap button and the Addon Compartment entry. The
 > Monitor window grows with its rows, and the latest report and replay open without commands, from a menu (right click on the minimap button) and a *Last fight* button
 > ([Interface tour](docs/wiki/Interface-Tour.md)). [Role profiles](docs/wiki/Settings.md#role-profiles) follow your group
@@ -71,15 +74,15 @@ yet ([all previews: English and Italian, three themes](docs/specs/mockups/previe
 | **Combat Report** | Every fight recorded while it happens; at the end, threshold crossings, time in danger, tank changes | M4 (MVP) |
 | **Threat Timeline and Replay** | How threat moved during a fight, with play, pause and seek; estimates and gaps clearly marked | M5 |
 | **Threat Analytics** | Descriptive numbers per fight and across fights, and an export to copy; no blame rankings | M6 |
-| **Multi-target / Dungeon Focus** | The mobs where your group is closest to losing aggro, if the client allows it; in the next release also in a [window of their own](docs/wiki/Dungeon-Focus.md#a-window-of-its-own), off by default | M7, M11.1b |
+| **Multi-target / Dungeon Focus** | The mobs where your group is closest to losing aggro, if the client allows it; from `v0.11.0` also in a [window of their own](docs/wiki/Dungeon-Focus.md#a-window-of-its-own), off by default | M7, M11.1b |
 | **Zero-clutter** | The window opens with combat if you want, a minimal combat view, parts your role or group does not need step aside, one click brings them back | M9 (`v0.9.0`) |
 | **Why did we lose aggro?** | A card for each time a non-tank took the enemy, with what was recorded and a link to the replay | M10 (`v0.10.0`) |
 | **Profiles and Heatmap** | Presets for tanks, damage dealers and healers; colour-blind friendly states | M8 |
 
-**Next.** Zero-clutter (M9) and **"Why did we lose aggro?"** (M10) came out early, as `v0.9.0` and `v0.10.0`. Three
-more milestones are planned for after `v1.0.0`, built behind switches that stay off until their release
-([Roadmap](ROADMAP.md)): **Time-to-Pull per mob** (M11, `v1.3.0`), **role signals** (M12, `v1.4.0`) and **pre-aggro**,
-only if the game lets an addon read it without guessing (M13, `v1.5.0`).
+**Next.** M9, M10 and the windows of M11 are out, as `v0.9.0`–`v0.11.0`. Still to come, each behind a switch that stays
+off until its release ([Roadmap](ROADMAP.md)): the **Time-to-Pull per mob** column (M11, built and off), **role
+signals** (M12, `v0.12.0`) and **pre-aggro**, only if the game lets an addon read it without guessing (M13,
+`v0.13.0`). The final `v1.0.0` comes after all of them.
 
 **Honest data.** Every number is either read from the game, calculated from it, estimated or predicted, and the
 addon shows which; when the game does not give a value, it says *Unknown* instead of guessing

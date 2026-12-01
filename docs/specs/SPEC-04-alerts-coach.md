@@ -559,7 +559,7 @@ lo vietano (ammesso solo il generico *rank più bassi*). M12 non lo fa ([Q42](SP
 - **RS-07** MUST: nessuna lettura in più, nessun frame in `Data/ThreatDrop.lua`, nessuna allocazione per aggiornamento
   dopo il riscaldamento (ARC-06); nessun nome negli eventi del Bus, nelle impostazioni e in `/atw debug`.
 - **RS-08** MUST: con l'interruttore `rolesignals` spento il Coach, gli avvisi, il report, l'esportazione e la demo sono
-  quelli della `v1.3.0`: nessun calo calcolato, nessun evento, nessuna regola nuova valutata, nessuna card; nei dati
+  quelli della `v0.11.0`: nessun calo calcolato, nessun evento, nessuna regola nuova valutata, nessuna card; nei dati
   salvati solo le chiavi di §8.8 con i predefiniti.
 
 ### 8.3 Fattibilità: un verdetto per ogni segnale dell'idea B
@@ -724,7 +724,7 @@ nelle due lingue.
   mostrato, non un'ipotesi del report.
 - Si costruisce in `Report.Build` con gli agganci di `Report.Walk` (nessun secondo giro delle righe), solo con
   l'interruttore acceso; nulla si salva. Esportazione, confronto, Analytics, timeline e replay restano quelli della
-  `v1.3.0` (alternative in Q53).
+  `v0.11.0` (alternative in Q53).
 
 ### 8.8 Impostazioni, profili e preset
 
@@ -775,7 +775,7 @@ predefiniti hanno un solo posto, `Config.SIGNALS_DEFAULTS`. Dettaglio in
 | Step | Moduli | Test |
 |---|---|---|
 | **M12.2** | `Core/Features.lua` (`rolesignals`), `Core/Config.lua` (le chiavi intere: `SIGNALS_DEFAULTS`, le regole, `PROFILE_KEYS`, `PROFILE_GROUPS`, `PRESETS`; nessuno schema nuovo), `Data/ThreatDrop.lua` (§8.4, `THREAT_DROP`), `Data/Report.lua` (i cali con `Report.Walk`, §8.7), `Core/Diagnostics.lua` (sezione *Signals*) | `test_threat_drop.lua`: un calo a 5 Hz in `values` nelle forme `raw` e `scaled`; nessun calo a un buco, a una lettura vecchia, a un cambio di detentore o di mob, in *state only*, in `none`, con un valore segreto, sulla riga del detentore, prima di `settle`, entro `again`, all'uscita dalla lista; `holder-rose` e `both-fell`; i tre esiti del probe (`Fight.OUTCOMES`); nessuna allocazione dopo il riscaldamento; il costo; interruttore spento (nessun ascoltatore, nessun array). Aggiunte a `test_config.lua` (le chiavi nuove dai dati dello schema 9 e 8, ogni scelta salvata tenuta, valori fuori regola), `test_profiles.lua` (chiavi, preset, copia all'indietro), `test_report.lua` (la riga dei cali, *Not available*, *Insufficient data*, il limite inferiore, nessuna ipotesi), `test_features.lua`, `test_diagnostics.lua`, `test_api_boundary.lua` (nessuna API nuova) |
-| **M12.3** | `Data/CoachRules.lua` (T8, T9, D6, D7, `KEYS`), `Data/Coach.lua` (le chiavi, `THREAT_DROP`, le voci del tracker), `Data/Session.lua` (`RULE_CODE`), `Locales/` (le chiavi di §8.5 in `enUS` e `itIT`) | aggiunte a `test_coach.lua` (ogni regola per ogni ruolo; un ruolo non vede le regole degli altri; priorità e cooldown fra T1–T9 e D1–D7; un'ipotesi mai sopra un fatto; T8 mai con `timetopull` spento; D6 mai senza `multitarget`; le forme `raw` e `scaled`; interruttore spento come la `v1.3.0`), `test_coach_wording.lua` (WR-08–WR-12), `test_coach_strip.lua` (nessuna pastiglia per l'ipotesi, *hypothesis* nel tooltip), `test_alerts.lua` (nessun avviso dalle regole nuove), `test_recorder.lua` (gli `H` con i codici nuovi); `Tests/long/test_alerts_raid.lua` con i segnali accesi |
+| **M12.3** | `Data/CoachRules.lua` (T8, T9, D6, D7, `KEYS`), `Data/Coach.lua` (le chiavi, `THREAT_DROP`, le voci del tracker), `Data/Session.lua` (`RULE_CODE`), `Locales/` (le chiavi di §8.5 in `enUS` e `itIT`) | aggiunte a `test_coach.lua` (ogni regola per ogni ruolo; un ruolo non vede le regole degli altri; priorità e cooldown fra T1–T9 e D1–D7; un'ipotesi mai sopra un fatto; T8 mai con `timetopull` spento; D6 mai senza `multitarget`; le forme `raw` e `scaled`; interruttore spento come la `v0.11.0`), `test_coach_wording.lua` (WR-08–WR-12), `test_coach_strip.lua` (nessuna pastiglia per l'ipotesi, *hypothesis* nel tooltip), `test_alerts.lua` (nessun avviso dalle regole nuove), `test_recorder.lua` (gli `H` con i codici nuovi); `Tests/long/test_alerts_raid.lua` con i segnali accesi |
 | **M12.4** | `UI/Settings.lua` (card *Signals*), `UI/Reports.lua` (la riga dei cali), `Data/Demo.lua` (il calo inventato), manuale e anteprime | aggiunte a `test_settings.lua`, `test_reports.lua`, `test_ui_texts.lua`, `test_profiles.lua`; pagine *Alerts and Coach*, *Settings*, *Combat Reports* e la sezione *Role signals* (con i verdetti di §8.3) nelle due lingue |
 | **M12.5** | `docs/checklists/M12.md` | — |
 

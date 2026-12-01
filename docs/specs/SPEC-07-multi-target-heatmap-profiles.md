@@ -10,7 +10,7 @@
 > lo schema 6) dietro l'interruttore `multitarget`, spento fino a M7.R (acceso dalla `v0.7.0`); le note *M7.2* dicono come il codice ha letto i punti
 > lasciati aperti.
 > §8 (Time-to-Pull per mob, idea A) completato in **M11.1** (2026-11-30), anch'esso prima del probe, dietro
-> l'interruttore `timetopull` (spento fino a M11.R, `v1.3.0`).
+> l'interruttore `timetopull` (spento anche nella `v0.11.0`, [Q55](SPEC-09-risks-open-questions.md)).
 > **Gate** (fonte §8): niente promesse di multi-target finché il probe non dimostra che i dati sono ottenibili (P5, P6):
 > la pagina del manuale e le note della versione dicono che cosa dipende dal probe.
 
@@ -989,7 +989,7 @@ Idea **A** del proprietario (2026-11-27, [issue 86](https://github.com/Finland67
 **possa** superare chi lo tiene, con la threat netta al secondo nel tooltip dove la threat grezza si legge. Completata
 in **M11.1** (2026-11-30) **prima** del probe (D7, come M7): ogni esito di P5, P3 e P2 ha la sua forma (§8.7), e ciò che
 il probe può cambiare sono costanti (§8.10). Dietro l'interruttore **`timetopull`**, spento su `main` fino a M11.R
-(`v1.3.0`, dopo la `v1.0.0`). Risposta proposta in [SPEC-09 Q41](SPEC-09-risks-open-questions.md), decisioni
+(spento nella `v0.11.0`, [Q55](SPEC-09-risks-open-questions.md)). Risposta proposta in [SPEC-09 Q41](SPEC-09-risks-open-questions.md), decisioni
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D39–D41, aggiornamento datato di MT-07 (§1.1) e di
 [ADR 0019](../adr/0019-other-mobs-are-read-by-a-separate-budgeted-rotation-and-only-shown.md).
 

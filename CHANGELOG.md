@@ -5,37 +5,6 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- M11.5: the [in-game checklist of M11](docs/checklists/M11.md), not run yet: the time to pull (with the `timetopull`
-  switch on in the installed copy), the probe checks it depends on, its cost, the mob window and the Settings window.
-- M11.1c: a **gear button** in the title bar of the Monitor window and of the mob window: it opens the settings, and
-  closes them.
-- M11.1c: **Settings in a window of its own**, beside the Monitor window, which stays on screen. It takes about 55 % of
-  the screen's width and 70 % of its height, between a readable minimum and a maximum, with the cards in **two columns**
-  where there is room and one where it is narrow. Move and resize it as you like: each character keeps the place and the
-  size, `/atw reset` puts the proportional ones back. It shares the lock and the scale, closes with Esc and works in
-  combat.
-- M11.1b: ***Mob window*** (Settings → *Dungeon Focus*, **off by default**, saved per character): the list of the mobs
-  gets a window of its own, so that the players' bars and the mobs are on screen together. It is moved, resized and
-  closed with Esc like the Monitor window, keeps its own place, size and *Auto height*, shares the lock, the scale,
-  *Rows at most*, the theme, the colours and the marks, reads on its own when the Monitor window is closed, and opens and
-  closes in combat. The rows, their order and the pinning click are the same; a click leaves the list open. With
-  zero-clutter it steps aside in a fight together with the pull bar and comes back with the `eye` button, `/atw focus`
-  or its button. `/atw reset` puts its place and size back too.
-- M11.1b: a ***Mobs* button** in the title bar of the Monitor window. With the mob window on it shows and hides that
-  window; with it off it opens and closes the list inside the Monitor tab, as a click on the pull bar does, and says so
-  in its tooltip. With the mob window on, the pull bar and `/atw focus` show the window instead of swapping the list.
-  It is the only change on screen while the setting is off.
-
-### Changed
-
-- M11.1c: the **Settings tab is gone**: the window has *Monitor* and *Reports*. `/atw settings`, `/atw about`,
-  `/atw view` and the minimap menu open the Settings window. While it is open, the Monitor window does not close by
-  itself.
-- M11.1c: with the gear, the compact title bar gives up the name *THREATWARDEN* more often, and then its logo, so that
-  the module state keeps its word.
-
 ### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
@@ -87,6 +56,45 @@ All notable changes to this project are documented here. The format follows
   combat log is not readable and recognising casts or auras would name abilities; redirected threat cannot be
   measured. Three settings, on by default and in every profile, with no new saved-data schema. Proposed answers in
   SPEC-09 Q42 (detailed), Q53 and Q54; decisions SPEC-00 D42–D44.
+
+## [0.11.0] - 2026-12-01
+
+**A window for the mobs, and Settings in a window of its own.**
+
+**It has not been verified in the game.** It has been checked by offline tests with a simulated client only; the
+[M11 checklist](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.11.0/docs/checklists/M11.md) and the earlier ones have not been run. The
+time to pull of M11 (the *Pull in* column) is in the code but **switched off**.
+
+### Added
+
+- M11.5: the [in-game checklist of M11](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.11.0/docs/checklists/M11.md), not run yet: the time to pull (with the `timetopull`
+  switch on in the installed copy), the probe checks it depends on, its cost, the mob window and the Settings window.
+- M11.1c: a **gear button** in the title bar of the Monitor window and of the mob window: it opens the settings, and
+  closes them.
+- M11.1c: **Settings in a window of its own**, beside the Monitor window, which stays on screen. It takes about 55 % of
+  the screen's width and 70 % of its height, between a readable minimum and a maximum, with the cards in **two columns**
+  where there is room and one where it is narrow. Move and resize it as you like: each character keeps the place and the
+  size, `/atw reset` puts the proportional ones back. It shares the lock and the scale, closes with Esc and works in
+  combat.
+- M11.1b: ***Mob window*** (Settings → *Dungeon Focus*, **off by default**, saved per character): the list of the mobs
+  gets a window of its own, so that the players' bars and the mobs are on screen together. It is moved, resized and
+  closed with Esc like the Monitor window, keeps its own place, size and *Auto height*, shares the lock, the scale,
+  *Rows at most*, the theme, the colours and the marks, reads on its own when the Monitor window is closed, and opens and
+  closes in combat. The rows, their order and the pinning click are the same; a click leaves the list open. With
+  zero-clutter it steps aside in a fight together with the pull bar and comes back with the `eye` button, `/atw focus`
+  or its button. `/atw reset` puts its place and size back too.
+- M11.1b: a ***Mobs* button** in the title bar of the Monitor window. With the mob window on it shows and hides that
+  window; with it off it opens and closes the list inside the Monitor tab, as a click on the pull bar does, and says so
+  in its tooltip. With the mob window on, the pull bar and `/atw focus` show the window instead of swapping the list.
+  It is the only change on screen while the setting is off.
+
+### Changed
+
+- M11.1c: the **Settings tab is gone**: the window has *Monitor* and *Reports*. `/atw settings`, `/atw about`,
+  `/atw view` and the minimap menu open the Settings window. While it is open, the Monitor window does not close by
+  itself.
+- M11.1c: with the gear, the compact title bar gives up the name *THREATWARDEN* more often, and then its logo, so that
+  the module state keeps its word.
 
 ### Fixed
 

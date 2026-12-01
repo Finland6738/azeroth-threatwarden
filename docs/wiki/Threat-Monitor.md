@@ -25,8 +25,8 @@ group ([when the window shows](Settings#monitor)); thresholds, rate, order and t
 
 Since `v0.3.0` a strip with [[alerts and advice|Alerts-and-Coach]] sits under the header. From `v0.7.0` (not
 verified in game), in a pull with several mobs a bar under the header opens the [[Dungeon Focus|Dungeon-Focus]], and a pin
-next to the mob's name marks a mob you chose to follow from its list. The **Mobs button** in the title bar (new, for the
-next release) opens that list, or [the mob window](Dungeon-Focus#a-window-of-its-own) if you turned it on: then the
+next to the mob's name marks a mob you chose to follow from its list. The **Mobs button** in the title bar (from
+`v0.11.0`) opens that list, or [the mob window](Dungeon-Focus#a-window-of-its-own) if you turned it on: then the
 players and the mobs are on screen together.
 
 ## The list

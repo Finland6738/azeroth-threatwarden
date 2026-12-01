@@ -18,5 +18,5 @@ ends with the go / no-go for `v1.0.0`. Results are reported with the *In-game te
 | [M8.md](M8.md) | M8 Profiles, heatmap, accessibility, window comfort, translations | written, **not run yet** (with checks P9–P11 of the probe; the switches are on from `v0.8.0`) |
 | [M9.md](M9.md) | M9 Zero-clutter | written, **not run yet** (the switch is on from `v0.9.0`; with `release.md`, before `v1.0.0`) |
 | [M10.md](M10.md) | M10 "Why did we lose aggro?" | written, **not run yet** (the switch is on from `v0.10.0`; needs a party, probe P6) |
-| [M11.md](M11.md) | M11 Time-to-Pull, mob window, Settings window | written, **not run yet** (the `timetopull` switch is off: on in the installed copy; with checks P2, P3, P5, P6 and P10 of the probe) |
+| [M11.md](M11.md) | M11 Time-to-Pull, mob window, Settings window | written, **not run yet** (windows from `v0.11.0`; the `timetopull` switch is off: on in the installed copy; with checks P2, P3, P5, P6 and P10 of the probe) |
 | [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (needed for the final `v1.0.0`; `v1.0.0-rc.1` is out, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)) |

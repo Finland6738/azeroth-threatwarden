@@ -7,7 +7,10 @@ della threat, di coaching e di analisi dei combattimenti per **World of Warcraft
 quale mob, ti avvisa prima che tu prenda l'aggro, registra i combattimenti e spiega cosa è successo, distinguendo sempre
 ciò che è **noto** da ciò che è **stimato**.
 
-> **Ultima versione: la [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) aggiunge *Perché abbiamo perso l'aggro?*** allo zero-clutter (`v0.9.0`) e alle funzioni della `v1.0.0-rc.1`: dopo lo scontro,
+> **Ultima versione: la [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0)** aggiunge una finestra per i mob e la finestra delle impostazioni; non è
+> verificata in gioco.
+>
+> **La [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) aggiunge *Perché abbiamo perso l'aggro?*** allo zero-clutter (`v0.9.0`) e alle funzioni della `v1.0.0-rc.1`: dopo lo scontro,
 > una card per ogni presa del nemico da parte di un non tank, con il collegamento al replay. Non è verificata in gioco.
 
 > **Stato: la [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) è una release candidate
@@ -28,8 +31,8 @@ ciò che è **noto** da ciò che è **stimato**.
 > Pericolo 91 %), cooldown e frequenza di lettura sono provvisori
 > ([Monitor della threat](docs/wiki/Threat-Monitor-it.md)). Ha anche le impostazioni salvate (con versione e
 > migrazioni), l'aspetto dell'ecosistema, una finestra spostabile (un ingranaggio nella barra del titolo apre le
-> Impostazioni, in una finestra loro proporzionata allo schermo, con la pagina Info con i crediti; nuovo, per la prossima
-> versione), i
+> Impostazioni, in una finestra loro proporzionata allo schermo, con la pagina Info con i crediti; dalla
+> `v0.11.0`), i
 > [comandi](docs/wiki/Commands-it.md) `/atw` e `/threatwarden`, il pulsante della minimappa e la voce nell'Addon
 > Compartment. La finestra del Monitor cresce con le righe, e l'ultimo report e l'ultimo replay
 > si aprono senza comandi, da un menu (clic destro sul pulsante della minimappa) e dal pulsante *Ultimo scontro*
@@ -75,15 +78,15 @@ in gioco ([tutte le anteprime: inglese e italiano, tre temi](docs/specs/mockups/
 | **Combat Report** | Ogni combattimento registrato mentre accade; alla fine superamenti di soglia, tempo in pericolo, cambi di tank | M4 (MVP) |
 | **Threat Timeline e Replay** | Come si è mossa la threat durante lo scontro, con play, pausa e salto; stime e buchi ben segnati | M5 |
 | **Threat Analytics** | Numeri descrittivi per scontro e tra scontri, ed esportazione da copiare; nessuna classifica accusatoria | M6 |
-| **Multi-target / Dungeon Focus** | I mob su cui il gruppo è più vicino a perdere l'aggro, se il client lo consente; nella prossima versione anche in una [finestra tutta loro](docs/wiki/Dungeon-Focus-it.md#una-finestra-tutta-loro), spenta di predefinito | M7, M11.1b |
+| **Multi-target / Dungeon Focus** | I mob su cui il gruppo è più vicino a perdere l'aggro, se il client lo consente; dalla `v0.11.0` anche in una [finestra tutta loro](docs/wiki/Dungeon-Focus-it.md#una-finestra-tutta-loro), spenta di predefinito | M7, M11.1b |
 | **Zero-clutter** | La finestra si apre con il combattimento se vuoi, vista minima in combattimento, le parti che il tuo ruolo o gruppo non usa si fanno da parte e tornano con un clic | M9 (`v0.9.0`) |
 | **Perché abbiamo perso l'aggro?** | Una card per ogni presa del nemico da parte di un non tank, con ciò che è registrato e il collegamento al replay | M10 (`v0.10.0`) |
 | **Profili e Heatmap** | Preset per tank, DPS e healer; stati leggibili anche con il daltonismo | M8 |
 
-**In arrivo.** Lo zero-clutter (M9) e **"Perché abbiamo perso l'aggro?"** (M10) sono usciti in anticipo, come `v0.9.0` e
-`v0.10.0`. Dopo la `v1.0.0` sono previste altre tre milestone, costruite dietro interruttori spenti fino al rilascio
-([Roadmap](ROADMAP.md)): **Time-to-Pull per mob** (M11, `v1.3.0`), **segnali di ruolo** (M12, `v1.4.0`) e
-**pre-aggro**, solo se il gioco permette a un addon di leggerlo senza indovinare (M13, `v1.5.0`).
+**In arrivo.** M9, M10 e le finestre di M11 sono usciti come `v0.9.0`–`v0.11.0`. Mancano, ciascuna dietro un
+interruttore spento fino al suo rilascio ([Roadmap](ROADMAP.md)): la colonna **Time-to-Pull per mob** (M11, costruita
+e spenta), i **segnali di ruolo** (M12, `v0.12.0`) e il **pre-aggro**, solo se il gioco permette a un addon di leggerlo
+senza indovinare (M13, `v0.13.0`). La `v1.0.0` finale arriva dopo tutte.
 
 **Dati onesti.** Ogni numero è letto dal gioco, calcolato, stimato o previsto, e l'addon dice quale; quando il gioco
 non dà un valore, mostra *Unknown* invece di indovinare ([ADR 0003](docs/adr/0003-data-reliability-categories.md)).

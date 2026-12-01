@@ -22,7 +22,7 @@ sicuro**; se alcuni non si leggono dice quanti sono ignoti, e non dice mai *Tutt
 sapere. Un pull con un solo mob non ha la barra.
 
 **Clicca la barra** (o scrivi `/atw focus`) per vedere l'elenco; clicca di nuovo per tornare all'elenco della threat.
-Il **pulsante Mob** nella barra del titolo della finestra del Monitor (nuovo, per la prossima versione) fa lo stesso; è
+Il **pulsante Mob** nella barra del titolo della finestra del Monitor (dalla `v0.11.0`) fa lo stesso; è
 attenuato mentre non c'è un elenco da mostrare. Con la [finestra dei mob](#una-finestra-tutta-loro) accesa, tutti e tre
 aprono quella finestra.
 
@@ -51,8 +51,7 @@ valori, con la loro età, restano solo nel suggerimento.
 
 ## Pull tra: quanto manca perché un mob cambi mani
 
-> **Costruito, ma spento: previsto per la `v1.3.0`**, dopo la `v1.0.0`. Non è nella versione attuale e non è
-> verificato in gioco.
+> **Costruito, ma spento**, anche nella `v0.11.0`: arriverà in una versione successiva. Non è verificato in gioco.
 
 ![L'elenco con la colonna Pull tra e il suggerimento di un mob che sta per cambiare mani](../specs/mockups/previews/focus-list-pull-nebula.webp)
 
@@ -94,7 +93,7 @@ lo dice.
 
 ## Una finestra tutta loro
 
-> **Nuovo, per la prossima versione**, non verificato in gioco.
+> *Dalla `v0.11.0`.* Non verificato in gioco.
 
 Di predefinito la finestra è una sola: la threat dei giocatori, con i mob a un clic al suo posto. Accendi **Finestra dei
 mob** nella [card Dungeon Focus](Settings-it#dungeon-focus) delle Impostazioni per averne **due**: la finestra del

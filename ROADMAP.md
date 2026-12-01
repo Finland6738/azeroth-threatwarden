@@ -19,9 +19,9 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
 | **[M8 – Profiles and polish](docs/roadmap/M8-profiles-polish.md)** | `step/m8-…` | Role profiles, heatmap, accessibility, translator guide, CurseForge page | full release checklist | `v0.8.0`, `v1.0.0` |
 | **[M9 – Zero-clutter](docs/roadmap/M9-zero-clutter.md)** | `step/m9-…` | Smart defaults: the window shows itself in combat, parts the role or group does not need hide or collapse, a minimal combat view (idea E, [issue 84](https://github.com/Finland6738/azeroth-threatwarden/issues/84)) | nothing unneeded takes room, every hidden part comes back with one click | `v0.9.0` |
 | **[M10 – "Why did we lose aggro?"](docs/roadmap/M10-aggro-lost.md)** | `step/m10-…` | An *Aggro lost* card from the recorded samples: who peaked, the margin closing, a link to the replay; the cause stays *not known* (idea D, [issue 85](https://github.com/Finland6738/azeroth-threatwarden/issues/85)) | every loss has a card with recorded facts only | `v0.10.0` |
-| **[M11 – Time-to-Pull per mob](docs/roadmap/M11-time-to-pull.md)** | `step/m11-…` | Seconds until a mob may change holder, with net threat per second, in the Dungeon Focus; for every probe outcome (idea A, [issue 86](https://github.com/Finland6738/azeroth-threatwarden/issues/86)) | a time only with enough samples, *Unknown* with the reason otherwise | `v1.3.0` |
-| **[M12 – Adaptive role signals](docs/roadmap/M12-role-signals.md)** | `step/m12-…` | Signals per role and a *threat drop seen in the samples* as a hypothesis; combat-log events checked and left out (idea B, [issue 87](https://github.com/Finland6738/azeroth-threatwarden/issues/87)) | no cause, no ability named, hypotheses worded *probably* | `v1.4.0` |
-| **[M13 – Pre-aggro](docs/roadmap/M13-pre-aggro.md)** | `step/m13-…` | **Feasibility first**: at most hostile nameplates not yet in combat, as a hypothesis; never positions or aggro radius (idea C, [issue 88](https://github.com/Finland6738/azeroth-threatwarden/issues/88)) | a hint that invents nothing, or a documented *not feasible* | `v1.5.0` (only if feasible) |
+| **[M11 – Time-to-Pull per mob](docs/roadmap/M11-time-to-pull.md)** | `step/m11-…` | Seconds until a mob may change holder, with net threat per second, in the Dungeon Focus; for every probe outcome (idea A, [issue 86](https://github.com/Finland6738/azeroth-threatwarden/issues/86)) | a time only with enough samples, *Unknown* with the reason otherwise | `v0.11.0` (column off) |
+| **[M12 – Adaptive role signals](docs/roadmap/M12-role-signals.md)** | `step/m12-…` | Signals per role and a *threat drop seen in the samples* as a hypothesis; combat-log events checked and left out (idea B, [issue 87](https://github.com/Finland6738/azeroth-threatwarden/issues/87)) | no cause, no ability named, hypotheses worded *probably* | `v0.12.0` |
+| **[M13 – Pre-aggro](docs/roadmap/M13-pre-aggro.md)** | `step/m13-…` | **Feasibility first**: at most hostile nameplates not yet in combat, as a hypothesis; never positions or aggro radius (idea C, [issue 88](https://github.com/Finland6738/azeroth-threatwarden/issues/88)) | a hint that invents nothing, or a documented *not feasible* | `v0.13.0` (only if feasible) |
 
 **Status (2026-11-29):** M1–M8 are complete in code and released as `v0.1.0`–`v0.8.0` (the MVP is `v0.4.0`). M0 waits
 for the owner's runs in the real client (M0.7), as do the in-game checklists M1–M8 and the
@@ -36,14 +36,19 @@ time, each behind its own switch in `Core/Features.lua`, **off** on `main`; ever
 and the previous release, and the coordinator skips it meanwhile and goes on with the next milestone. M13 starts with a
 feasibility check and may close there as *not feasible*.
 
+**2026-12-01:** `v1.0.0` will follow all the milestones; M11 came out as
+[`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0), with the *Pull in* column off
+([SPEC-09 Q55](docs/specs/SPEC-09-risks-open-questions.md)). This replaces the waits for `v1.0.0` above.
+
 **2026-11-30:** M10 came out early too, as [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) ([SPEC-09 Q49](docs/specs/SPEC-09-risks-open-questions.md)).
 
 **2026-11-30:** M9 came out early as [`v0.9.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0), with its switch on, so `v1.0.0` includes it ([SPEC-09 Q47](docs/specs/SPEC-09-risks-open-questions.md)).
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
-After `v1.0.0`, M9–M13 are released in order as `v1.1.0`–`v1.5.0`, each with its switch turned on by its `M<N>.R`
-(same standing approval as the `v0.N.0` tags; [update of 2026-11-29](docs/adr/0014-one-version-per-milestone-and-feature-switches.md#update-2026-11-29-milestones-after-v100)).
+Since 2026-12-01 `v1.0.0` follows every milestone, M13 included, and M11–M13 are released as `v0.11.0`–`v0.13.0`
+([SPEC-09 Q55](docs/specs/SPEC-09-risks-open-questions.md)).
+
 Unfinished parts of later milestones are switched off in `Core/Features.lua`: a release never carries half a feature.
 
 ## Rules for every step

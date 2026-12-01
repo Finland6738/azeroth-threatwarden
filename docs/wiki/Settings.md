@@ -10,7 +10,7 @@ saved as you make it. It applies **at once**, except the font (complete after yo
 
 ## The Settings window
 
-> New, for the next release; not verified in game. Until `v0.10.0` Settings was a tab of the addon's window.
+> *From `v0.11.0`.* Not verified in game. Until `v0.10.0` Settings was a tab of the addon's window.
 
 The settings have a **window of their own**: the Monitor window stays where it is, so you see each change on it.
 
@@ -233,7 +233,7 @@ Opening or closing by itself never changes what you chose by hand.
 > **New in `v0.7.0`**, not verified in game.
 
 Below *Monitor*. What it shows is on [[Dungeon Focus|Dungeon-Focus]]. Saved for the whole account, except the two
-*Mob window* options (new, for the next release), saved for each character.
+*Mob window* options (from `v0.11.0`), saved for each character.
 
 | Option | What it does | Choices | Default |
 |---|---|---|---|

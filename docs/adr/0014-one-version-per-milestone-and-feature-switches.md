@@ -68,3 +68,14 @@ By the owner's request of 2026-11-30 ([SPEC-09 Q49](../specs/SPEC-09-risks-open-
 - there is no `v1.2.0` for M10, and `v1.0.0` includes the *Aggro lost* cards, so its release check also needs the
   [M10 checklist](../checklists/M10.md);
 - M11–M13 keep their numbers (`v1.3.0`–`v1.5.0`) and wait for the tag `v1.0.0`.
+
+## Update 2026-12-01: v1.0.0 after every milestone, v0.11.0 without the time to pull
+
+By the owner's decisions of 2026-12-01 ([SPEC-09 Q55](../specs/SPEC-09-risks-open-questions.md)). This replaces points 2,
+3 and 5 of the update of 2026-11-29, and the numbers kept by the two updates of 2026-11-30:
+
+- the final `v1.0.0` comes **after all the milestones**, M13 included;
+- until then each milestone N is released as `v0.N.0` (M11 `v0.11.0`, M12 `v0.12.0`, M13 `v0.13.0` if feasible), in
+  that order, without waiting for `v1.0.0`; there is no `v1.1.0` to `v1.5.0` plan any more;
+- `v0.11.0` ships the mob window and the Settings window (M11.1b, M11.1c) with the `timetopull` switch **off**: when the
+  *Pull in* column is turned on is open (Q55).
