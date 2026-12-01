@@ -19,6 +19,9 @@
 -- pull bar shows the icon and the number, and its tooltip the words.
 -- During the demo the sources are the invented ones (Core/Demo.lua) and a mob cannot be pinned.
 -- With zero-clutter (SPEC-03 §7.4) the bar and the list may be out (FocusList.Placed): the tracker reads as before.
+-- With the mob window on (M11.1b, SPEC-07 §2.10; UI/MobWindow.lua) the Monitor tab keeps the pull bar only: a click on
+-- it shows that window, which holds a second list of the same code (FocusList.Build with `listOnly`), always open: a
+-- click on a row pins or releases its mob and the list stays.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -90,6 +93,12 @@ local function inGroup()
 	end
 	return false
 end
+
+-- Does the Dungeon Focus exist now (the switch and *Track other mobs*)?
+function FocusList.Available() return tracker() ~= nil end
+
+-- Does the list live in the mob window instead of the Monitor tab?
+function FocusList.Separate() return ns.MobWindow ~= nil and ns.MobWindow.Separate() end
 
 -- true when what can be read is less than the whole pull, for a reason that can be said (SPEC-07 §1.4): a fight with a
 -- single mob has no reason and is not a reduction.
@@ -194,11 +203,11 @@ local function lastValues(entry, now)
 	return L.FOCUS_TIP_LAST:format(max(now - at, 0), unitLabel(best), round(best.scaledPercent))
 end
 
--- What a click on the row does (SPEC-07 §2.4).
-local function clickHint(entry)
+-- What a click on the row does (SPEC-07 §2.4). `standalone`: in the mob window, where no click closes the list.
+local function clickHint(entry, standalone)
 	local Tracker = ns.TargetTracker
 	if Tracker.Pinned and Tracker.Pinned() == entry.key then return L.FOCUS_CLICK_UNPIN end
-	if entry.monitored then return L.FOCUS_CLICK_MONITORED end
+	if entry.monitored then return L[standalone and "FOCUS_TIP_MONITORED" or "FOCUS_CLICK_MONITORED"] end
 	if demoOn() then return L.FOCUS_CANNOT_DEMO end
 	if not Tracker.CanPin(entry.key) then return L.FOCUS_CANNOT_IDENTITY end
 	if entry.reason == "no-token" then return L.FOCUS_CANNOT_NO_TOKEN end
@@ -206,7 +215,7 @@ local function clickHint(entry)
 end
 
 -- The tooltip of a row (SPEC-07 §2.2): every value with its category, everything missing with its reason.
-function FocusList.RowTooltip(entry, now)
+function FocusList.RowTooltip(entry, now, standalone)
 	if not entry or not entry.key then return nil end
 	now = now or Compat.Now()
 	local name, classification = mobName(entry.key)
@@ -252,7 +261,7 @@ function FocusList.RowTooltip(entry, now)
 	local source = entry.monitored and "monitored" or entry.source
 	if SOURCE_LABEL[source or ""] then lines[#lines + 1] = L.FOCUS_TIP_SOURCE:format(L[SOURCE_LABEL[source]]) end
 	lines[#lines + 1] = L.TIP_MODE:format(L[MODE_LABEL[entry.mode or "none"] or "MODULE_UNAVAILABLE"])
-	lines[#lines + 1] = clickHint(entry)
+	lines[#lines + 1] = clickHint(entry, standalone)
 	return lines
 end
 
@@ -336,14 +345,22 @@ end
 
 -- --- the pull bar ------------------------------------------------------------------------------------------------------
 
+-- The lines of a reduced reach, with its reason, added to `lines`; nothing while the whole pull can be read.
+function FocusList.ReachLines(lines)
+	local MT = tracker()
+	if not MT or not FocusList.Reduced() then return lines end
+	local reach, reason = MT.Reach()
+	if REACH_SENTENCE[reach] then lines[#lines + 1] = L[REACH_SENTENCE[reach]] end
+	if WHY_REASON[reason or ""] then lines[#lines + 1] = L[WHY_REASON[reason]] end
+	return lines
+end
+
 local function barTooltip(focus)
 	local MT = tracker()
 	if not MT then return nil end
 	local lines = { focus.barTitle or L.FOCUS_PULL_ONLY }
 	if demoOn() then lines[#lines + 1] = L.MON_DEMO_TIP end
-	local reach, reason = MT.Reach()
-	if FocusList.Reduced() and REACH_SENTENCE[reach] then lines[#lines + 1] = L[REACH_SENTENCE[reach]] end
-	if FocusList.Reduced() and WHY_REASON[reason or ""] then lines[#lines + 1] = L[WHY_REASON[reason]] end
+	FocusList.ReachLines(lines)
 	local top = focus.top
 	if top and top.key then
 		lines[#lines + 1] = (mobName(top.key))
@@ -353,7 +370,9 @@ local function barTooltip(focus)
 			lines[#lines + 1] = L[RISK_WHY[top.reason]]
 		end
 	end
-	lines[#lines + 1] = L[focus.open and "FOCUS_BAR_CLOSE" or "FOCUS_BAR_OPEN"]
+	local action = focus.open and "FOCUS_BAR_CLOSE" or "FOCUS_BAR_OPEN"
+	if FocusList.Separate() then action = "FOCUS_BAR_WINDOW" end
+	lines[#lines + 1] = L[action]
 	return lines
 end
 
@@ -462,20 +481,21 @@ function Focus:Columns(width)
 	return c
 end
 
+-- The list closes after a click, except in the mob window, where it is all there is.
 function Focus:Click(w)
 	local key = w.key
 	if not key then return end
 	local Tracker = ns.TargetTracker
 	Widgets.Tooltip.Hide()
 	if Tracker.Pinned and Tracker.Pinned() == key then
-		self.open = false
+		self.open = self.standalone == true
 		Tracker.Pin(nil)
 	else
 		local entry = ns.MobTracker.Get(key)
 		if entry and not entry.monitored then
 			if not Tracker.Pin(key) then return end   -- the tooltip says why it cannot be followed
 		end
-		self.open = false
+		self.open = self.standalone == true
 	end
 	self.view:Redraw()
 end
@@ -504,7 +524,7 @@ function Focus:NewRow(i)
 	w:EnableMouse(true)
 	Widgets.Tooltip.Attach(w, function(row)
 		local entry = row.key and ns.MobTracker.Get(row.key)
-		return entry and FocusList.RowTooltip(entry)
+		return entry and FocusList.RowTooltip(entry, nil, focus.standalone)
 	end, "TOP")
 	w:SetScript("OnMouseUp", function(row, button)
 		if button == "LeftButton" then focus:Click(row) end
@@ -616,7 +636,7 @@ function Focus:FillRow(w, entry, now)
 		setText(self, w.margin, entry.margin and signed(entry.margin) or L.MON_DASH)
 	end
 	if Widgets.Tooltip.Owner() == w then
-		Widgets.Tooltip.Show(w, FocusList.RowTooltip(entry, now), "TOP")
+		Widgets.Tooltip.Show(w, FocusList.RowTooltip(entry, now, self.standalone), "TOP")
 	end
 end
 
@@ -699,10 +719,10 @@ end
 function Focus:Draw()
 	local MT = tracker()
 	if not MT or not self.columns then return end
-	self:DrawBar(MT)
+	if self.bar then self:DrawBar(MT) end
 	if self.open then self:DrawList(MT) end
 	local owner = Widgets.Tooltip.Owner()
-	if owner == self.bar then Widgets.Tooltip.Show(self.bar, barTooltip(self), "BOTTOM") end
+	if self.bar and owner == self.bar then Widgets.Tooltip.Show(self.bar, barTooltip(self), "BOTTOM") end
 end
 
 -- The footer of the view while the list is open: "Reach: all · 6 of 8 · 0.4 s ago", in `warn` when reduced.
@@ -730,20 +750,8 @@ function Focus:Layout(width, height)
 	self.listHeight = height
 end
 
--- Builds the bar and the list in `view` (UI/ThreatList.lua places and shows them).
-function FocusList.Build(view)
-	local f = { view = view, writes = 0, sorts = 0, layoutVersion = 0, open = false, sortedAt = -math.huge,
-		forceSort = true, order = {}, sorted = {}, byKey = {}, member = {}, dangers = {}, rows = {}, shownRows = 0 }
-	for name, fn in pairs(Focus) do f[name] = fn end
-	local measure = Widgets.StateBadge(view)
-	local widest = 0
-	for _, id in ipairs(Theme.STATE_ORDER) do
-		measure:SetState(id)
-		widest = max(widest, measure:GetWidth())
-	end
-	measure:Hide()
-	f.badgeWidth = widest
-
+-- The pull bar of a view (not of the mob window).
+local function buildBar(view, f)
 	local bar = CreateFrame("Frame", nil, view)
 	bar:SetHeight(FocusList.BAR_HEIGHT)
 	bar.fill = Theme.Slice(bar, "rr_fill_4", "surface-2", "BACKGROUND")
@@ -761,11 +769,40 @@ function FocusList.Build(view)
 	bar:EnableMouse(true)
 	bar:SetScript("OnMouseUp", function(_, button)
 		if button ~= "LeftButton" then return end
-		FocusList.SetOpen(not f.open)
+		if FocusList.Separate() then
+			Widgets.Tooltip.Hide()
+			ns.MobWindow.Open()
+		else
+			FocusList.SetOpen(not f.open)
+		end
 	end)
 	Widgets.Tooltip.Attach(bar, function() return barTooltip(f) end, "BOTTOM")
 	bar:Hide()
 	f.bar = bar
+end
+
+-- The lists of the mob window: reset with the view's.
+FocusList.standalone = {}
+
+-- Builds the bar and the list in `view` (UI/ThreatList.lua places and shows them). `opts.listOnly`: the list alone,
+-- always open, for the mob window; `view` is then anything with :Redraw().
+function FocusList.Build(view, opts)
+	local listOnly = opts ~= nil and opts.listOnly == true
+	local f = { view = view, writes = 0, sorts = 0, layoutVersion = 0, open = listOnly, standalone = listOnly,
+		sortedAt = -math.huge, forceSort = true, order = {}, sorted = {}, byKey = {}, member = {}, dangers = {}, rows = {},
+		shownRows = 0 }
+	for name, fn in pairs(Focus) do f[name] = fn end
+	local measure = Widgets.StateBadge(view)
+	local widest = 0
+	for _, id in ipairs(Theme.STATE_ORDER) do
+		measure:SetState(id)
+		widest = max(widest, measure:GetWidth())
+	end
+	measure:Hide()
+	f.badgeWidth = widest
+
+	if listOnly then FocusList.standalone[#FocusList.standalone + 1] = f
+	else buildBar(view, f) end
 
 	local list = CreateFrame("Frame", nil, view)
 	list:Hide()
@@ -775,13 +812,14 @@ function FocusList.Build(view)
 	return f
 end
 
--- Opens or closes the list of the view. Returns false when there is no pull bar to open it from. Opening brings back a
--- bar that zero-clutter had taken out, until the end of the fight (/atw focus, SPEC-03 §7.5).
+-- Opens or closes the list of the view. Returns false when there is no pull bar to open it from, or when the list
+-- lives in the mob window. Opening brings back a bar that zero-clutter had taken out, until the end of the fight (/atw
+-- focus, SPEC-03 §7.5).
 function FocusList.SetOpen(open)
 	local view = ns.ThreatList and ns.ThreatList.view
 	local f = view and view.focus
 	if not f then return false end
-	if open and not FocusList.Present() then return false end
+	if open and (FocusList.Separate() or not FocusList.Present()) then return false end
 	if open and ns.Clutter then ns.Clutter.Return("focus", "click") end
 	if f.open ~= (open == true) then
 		f.open = open == true
@@ -812,20 +850,27 @@ if ns.Bus then
 		if v and v.focus then v:Redraw() end
 	end)
 	-- another fight (or the demo's): nothing of the order or the list stays
-	local function reset()
-		local v = view()
-		local f = v and v.focus
-		if not f then return end
-		f.open, f.forceSort = false, true
+	local function forget(f)
+		f.open, f.forceSort = f.standalone == true, true
 		for k in pairs(f.dangers) do f.dangers[k] = nil end
 		for i = #f.order, 1, -1 do f.order[i] = nil end
+	end
+	local function reset()
+		local v = view()
+		if v and v.focus then forget(v.focus) end
+		for _, f in ipairs(FocusList.standalone) do forget(f) end
 	end
 	Bus.On("COMBAT_STARTED", reset)
 	Bus.On("DEMO_CHANGED", reset)
 	Bus.On("CONFIG_CHANGED", function(path)
-		if type(path) ~= "string" or path:sub(1, #MOBS_PREFIX) ~= MOBS_PREFIX then return end
+		if type(path) ~= "string" then return end
+		local moved = path == "char.ui.mobs.window"
+		if not moved and path:sub(1, #MOBS_PREFIX) ~= MOBS_PREFIX then return end
 		local v = view()
-		if v and v.focus then v:Redraw() end
+		if v and v.focus then
+			if moved and FocusList.Separate() then v.focus.open = false end
+			v:Redraw()
+		end
 	end)
 end
 

@@ -325,6 +325,8 @@ Nella scheda **Monitor** (compatta), costruite da `UI/ThreatList.lua` come la st
   *Pull · 5* (i mob seguiti), poi il distintivo del mob più a rischio **diverso da quello monitorato** con la parola del
   motivo (*On Mage*, *Close*, *No tank*), oppure *All safe*; con la portata ridotta, la frase di §1.4 in `text-3` con
   il motivo nel tooltip. Un clic apre la lista al posto dell'elenco della threat; un altro clic la chiude.
+- *M11.1b*: con la **finestra dei mob** accesa (§2.10) la lista sta in una finestra sua e la barra la apre; spenta, vale
+  quanto segue. Il pulsante *Mobs* della barra del titolo fa come la barra.
 - **Lista** (al posto dell'elenco della threat, stessa altezza): una riga da 20 pt per mob, da un pool di 12, nei campi
   di §2.2; il mob monitorato con l'anello `accent`; le righe UNKNOWN tratteggiate con `?`; le righe che non entrano si
   riassumono nell'ultima come *+N more* (le meno a rischio). Piede: *Reach: all · 6 of 8 · 0.4 s ago* (portata, mob
@@ -482,6 +484,64 @@ confronto, nessuno dei due), con il client finto (che ha già targhe, focus, bos
   DPS e uno che il tank non ha preso; il clic che fissa un mob e il ritorno al target; la leggibilità della barra e
   della lista in combattimento e in italiano; il costo (FPS) con 40 targhe in un raid; gli avvisi `mob` con
   `onlyTarget` spento.
+
+### 2.10 La finestra dei mob (M11.1b)
+
+Richiesta del proprietario (2026-12-01): *due finestre del monitor della threat, una con le barre dei giocatori e una con
+quelle dei mob, ma di predefinito una sola, quella dei giocatori*, e la possibilità di aprirla dalla prima. Nessun
+interruttore nuovo: segue `multitarget` e `monitor`; non c'entra con `timetopull` (§8). Risposte proposte in
+[Q50](SPEC-09-risks-open-questions.md).
+
+**Impostazione.** *Mob window* (`char.ui.mobs.window`, **spenta**, per personaggio,
+[SPEC-02 §3.14](SPEC-02-data-model-storage.md#314-le-chiavi-della-finestra-dei-mob-m111b)), nella card *Dungeon
+Focus*, con *Mob window: auto height* (`char.ui.mobs.autoHeight`), attenuata mentre la prima è spenta.
+
+**Spenta**, tutto è come in §2.3: la lista prende il posto dell'elenco della threat, il clic sulla barra e `/atw focus`
+la aprono e la chiudono, nessuna seconda finestra, nessun consumatore in più. L'unica aggiunta a schermo è il pulsante
+*Mobs*.
+
+**Il pulsante *Mobs*** (`UI/Window.lua`): nella barra del titolo della compatta, a sinistra del blocco (l'`eye` di
+[SPEC-03 §7.5](SPEC-03-threat-monitor-ui.md#75-come-torna-una-parte) va alla sua sinistra), icona `pull` da 14 pt;
+c'è con gli interruttori `monitor` e `multitarget` e `mobs.enabled`. Senza posto sparisce prima il nome (§4.2 di
+SPEC-03). Colore: `accent-text` quando la lista è a schermo, `text-2` quando un clic la mostra, `text-3` quando non c'è
+nulla da mostrare. Tooltip: *Mobs of the pull* e l'azione.
+
+| Finestra dei mob | Clic sul pulsante | Tooltip |
+|---|---|---|
+| spenta | apre o chiude la lista nella scheda Monitor, come la barra del pull; senza barra non fa nulla | *Click to see the mobs* / *Click to return to the threat list* / *No other mobs to show right now.*, poi *Settings → Dungeon Focus can give the mobs a window of their own.* |
+| accesa | mostra o nasconde la finestra dei mob | *Click to show the mob window* / *Click to hide the mob window* |
+
+**Accesa**, la scheda Monitor tiene l'elenco della threat e la barra del pull; la lista **non** prende più il suo posto
+(se era aperta torna all'elenco). Il clic sulla barra e `/atw focus` **aprono** la finestra dei mob o la portano in primo
+piano (non la chiudono, e `/atw focus` non apre la finestra del Monitor né scrive in chat); `/atw help` lo dice. Con
+`mobs.enabled` spento la finestra non si mostra e `/atw focus` risponde come in §2.6.
+
+**La finestra** (`UI/MobWindow.lua`, `AzerothThreatwardenMobs`): frame normale dell'addon, strato `MEDIUM`, nessun
+template sicuro: si apre, si chiude, si sposta e si ridimensiona anche in combattimento. Barra del titolo compatta
+(logo, *MOBS*, blocco, chiusura), la lista, un piede da 16 pt.
+
+| Cosa | Regola |
+|---|---|
+| Lista | la stessa di §2.3 (`FocusList.Build` con `listOnly`): righe, ordine, ricalcolo, tooltip, clic che fissa e lascia. Il clic **non la chiude**; sul mob monitorato non fa nulla (*This is the monitored mob*) |
+| Senza lista | fuori dal combattimento *The mobs of a fight appear here.*; in combattimento senza mob *Reading the pull…* o *No other mobs to show right now.* |
+| Piede | quello della lista (*Reach: …*), *Not in combat* fuori dal combattimento, *DEMO* nella demo; il tooltip dice la frase della portata ridotta e il motivo, e il testo se è tagliato; segni di §5.3 come il piede del monitor |
+| Apertura | accendendo l'impostazione si apre subito; poi `char.ui.mobs.shown` dice come l'ha lasciata il giocatore. La chiudono la croce, Esc (che chiude ogni finestra dell'addon aperta) e il pulsante. Le regole di *Show the window* (SPEC-03 §5.1, §7.2) non la aprono né la chiudono; chiudere la finestra del Monitor non la tocca |
+| Posto | `char.ui.mobs.pos`; finché non la si sposta sta a destra della finestra del Monitor, a 8 pt, o a sinistra se lo schermo finisce |
+| Dimensione | `char.ui.mobs.size`, predefinita 300 × 180, da 220 × 100 a 600 × 800 |
+| Altezza automatica | come [SPEC-03 §4.7](SPEC-03-threat-monitor-ui.md#47-altezza-automatica-m84b), con la propria chiave: i mob della lista, mai meno di 3 righe, al più `char.ui.maxRows` e 12; la maniglia spegne **solo la sua** |
+| Blocco, scala | quelli della finestra del Monitor (`char.ui.locked`, `scale`) |
+| Ripristino | `/atw reset` e *Reset window* riportano posto, dimensione e altezza automatica; `window` e `shown` restano |
+| Aspetto | tema, tavolozza, segni, heatmap e animazioni come la lista nella scheda Monitor |
+| Letture | finché è lasciata aperta (e l'impostazione e `mobs.enabled` sono accesi) è un consumatore (`mobwindow`) dello Scanner e del tracker, così funziona con la finestra del Monitor chiusa; chiusa, non legge nulla per sé |
+| Ridisegno | a `MOBS_UPDATED`, `PIN_CHANGED`, `THEME_CHANGED` e ai cambi di impostazione, solo se visibile; un testo si scrive solo quando cambia |
+
+**Zero-clutter** ([SPEC-03 §7.4](SPEC-03-threat-monitor-ui.md#74-le-parti-per-ruolo-gruppo-e-portata)). La parte
+`focus` vale anche per la finestra: **in combattimento**, mentre è fuori, la finestra è nascosta (resta aperta:
+`shown` non cambia e il tracker continua a leggere, così torna per un pericolo) e il tooltip di `eye` lo dice (*Mob
+window: hidden with the pull bar*). Torna con la parte: `eye`, `/atw view`, un gruppo, un pericolo, il pulsante
+*Mobs*, la barra del pull o `/atw focus` (che la riportano con la causa `click`), e a fine combattimento. Fuori dal
+combattimento si vede come il giocatore l'ha lasciata. Il piede segue la parte `footer` della vista minima e torna
+quando avverte. Con `view.focus = always`, in demo o con l'interruttore `zeroclutter` spento nulla la nasconde.
 
 ## 3. Heatmap (M8.3)
 
@@ -1115,6 +1175,9 @@ mob, mob per mob (D7).
      motivo;
   5. *Read 0.4 s ago* (l'età della lettura che ha fatto il tempo).
 - **Mob monitorato**: le stesse righe, dal monitor (§8.5), con *From the monitor* sotto la prima.
+
+*M11.1b*: la lista ha due posti, la scheda Monitor e la finestra dei mob (§2.10), con larghezze diverse: la colonna
+vale in entrambi, con lo stesso codice (`Focus:Columns`).
 
 ### 8.9 Che cosa dice la barra del pull
 

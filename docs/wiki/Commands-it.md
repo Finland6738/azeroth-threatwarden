@@ -23,7 +23,7 @@ compaiono solo nella tua finestra di chat, nella lingua dell'addon; nulla viene 
 | `/atw reports` | apre la [scheda Report](Combat-Reports-it) |
 | `/atw replay` | apre il [Replay della threat](Threat-Replay-it) dell'ultimo scontro finito |
 | `/atw replay 2` | il replay del secondo scontro dell'elenco (1 è il più recente) |
-| `/atw focus` | dalla `v0.7.0`: apre l'elenco del [Dungeon Focus](Dungeon-Focus-it) (scritto di nuovo, lo chiude); lo dice quando non ci sono altri mob o la parte è spenta nelle Impostazioni |
+| `/atw focus` | dalla `v0.7.0`: apre l'elenco del [Dungeon Focus](Dungeon-Focus-it) (scritto di nuovo, lo chiude); lo dice quando non ci sono altri mob o la parte è spenta nelle Impostazioni. Con la [finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro) accesa (nuova, per la prossima versione) apre quella finestra, o la porta in primo piano |
 | `/atw profile` | dalla `v0.8.0`: dice quale [profilo per ruolo](Settings-it#profili-per-ruolo) è in uso e da dove viene |
 | `/atw profile tank` | sceglie un profilo a mano: `tank`, `healer` o `dps`; in combattimento vale dopo lo scontro |
 | `/atw profile auto` | il profilo torna a seguire il ruolo che ti dà il gruppo |
@@ -52,6 +52,9 @@ categoria degli addon), senza tasto predefinito: fa quello che fa `/atw mute`. I
   [monitor della threat](Threat-Monitor-it#il-piede-e-la-barra-del-titolo): *In attesa*, *In diretta*, *Solo stato*,
   *Non disponibile* o *Demo*.
 - `Esc` la chiude. Si mostra, si nasconde, si sposta e si ridimensiona anche in combattimento.
+- Il **pulsante Mob** nella sua barra del titolo (nuovo, per la prossima versione) apre l'elenco del
+  [Dungeon Focus](Dungeon-Focus-it), o mostra e nasconde la [finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro).
+  `Esc` chiude anche quella finestra, e il lucchetto e `/atw reset` valgono per entrambe.
 
 ## Pulsante della minimappa e Addon Compartment
 

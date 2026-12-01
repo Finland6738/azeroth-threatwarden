@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- M11.1b: ***Mob window*** (Settings → *Dungeon Focus*, **off by default**, saved per character): the list of the mobs
+  gets a window of its own, so that the players' bars and the mobs are on screen together. It is moved, resized and
+  closed with Esc like the Monitor window, keeps its own place, size and *Auto height*, shares the lock, the scale,
+  *Rows at most*, the theme, the colours and the marks, reads on its own when the Monitor window is closed, and opens and
+  closes in combat. The rows, their order and the pinning click are the same; a click leaves the list open. With
+  zero-clutter it steps aside in a fight together with the pull bar and comes back with the `eye` button, `/atw focus`
+  or its button. `/atw reset` puts its place and size back too.
+- M11.1b: a ***Mobs* button** in the title bar of the Monitor window. With the mob window on it shows and hides that
+  window; with it off it opens and closes the list inside the Monitor tab, as a click on the pull bar does, and says so
+  in its tooltip. With the mob window on, the pull bar and `/atw focus` show the window instead of swapping the list.
+  It is the only change on screen while the setting is off.
+
 ### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`

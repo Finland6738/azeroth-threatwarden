@@ -144,7 +144,7 @@ Salvata per personaggio, tranne il pulsante della minimappa (tutto l'account).
 | Altezza automatica | la finestra del Monitor è [alta quanto le sue righe](Threat-Monitor-it#laltezza-della-finestra); ridimensionarla dall'angolo la spegne | sì |
 | Righe al massimo | con l'*Altezza automatica*, le righe al massimo a cui fa posto, da 3 a 25; si salva quando rilasci il cursore | 10 |
 | Mostra il pulsante sulla minimappa | mostra o nasconde il pulsante | sì |
-| Ripristina finestra | posizione, dimensioni e scala predefinite, *Altezza automatica* di nuovo accesa, finestra al centro (come `/atw reset`) | — |
+| Ripristina finestra | posizione, dimensioni e scala predefinite, *Altezza automatica* di nuovo accesa, finestra al centro (come `/atw reset`); la [finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro) torna al suo fianco | — |
 
 ## Vista in combattimento
 
@@ -214,13 +214,16 @@ Le aperture e chiusure automatiche non cambiano mai la tua scelta a mano.
 
 > **Nuovo nella `v0.7.0`**, non verificato in gioco.
 
-Salvata per tutto l'account, sotto *Monitor*. Che cosa mostra è in [[Dungeon Focus|Dungeon-Focus-it]].
+Sotto *Monitor*. Che cosa mostra è in [[Dungeon Focus|Dungeon-Focus-it]]. Salvata per tutto l'account, tranne le due
+opzioni della *Finestra dei mob* (nuove, per la prossima versione), salvate per personaggio.
 
 | Opzione | Cosa fa | Scelte | Predefinito |
 |---|---|---|---|
 | Segui gli altri mob | la barra del pull e l'elenco degli altri mob, in combattimento; spento, di loro non si legge nulla | sì / no | sì |
 | Mob seguiti | quanti mob insieme, compreso quello monitorato; si salva quando rilasci il cursore | da 2 a 12 | 8 |
 | Usa le targhe dei nemici | trova i mob dalle targhe dei nemici; le mostra solo mentre le targhe dei nemici del gioco sono attive | sì / no | sì |
+| Finestra dei mob | l'elenco dei mob ha [una finestra tutta sua](Dungeon-Focus-it#una-finestra-tutta-loro), così giocatori e mob sono entrambi a schermo; spenta, l'elenco prende il posto di quello della threat quando lo apri | sì / no | no |
+| Finestra dei mob: altezza automatica | la finestra dei mob è alta quanto i suoi mob, fino a [Righe al massimo](#finestra); un ridimensionamento a mano la spegne. Attenuata mentre *Finestra dei mob* è spenta | sì / no | sì |
 
 ## Heatmap
 

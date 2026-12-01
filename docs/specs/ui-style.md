@@ -208,6 +208,12 @@ la colonna *Pull in*, 34 pt a sinistra della percentuale, in `RowMono`: `~4 s` i
 confidenza media) con l'icona `predict` come il tempo del monitor, `—` in `text-3` senza tempo; nessun colore nuovo,
 nessuna intestazione. Lo spazio si toglie dalla parte centrale (prima il nome di chi lo tiene, poi il più vicino).
 
+*M11.1b* ([SPEC-07 §2.10](SPEC-07-multi-target-heatmap-profiles.md#210-la-finestra-dei-mob-m111b)): nella barra del
+titolo compatta il pulsante *Mobs*, 18 pt con l'icona `pull` da 14 pt, a sinistra del blocco: `accent-text` con la lista
+a schermo, `text-2` quando un clic la mostra, `text-3` senza nulla da mostrare. La **finestra dei mob** ha il pannello
+della compatta (raggio 8, `surface-1`), la barra da 28 pt con logo, *MOBS*, blocco e chiusura, senza pastiglia e senza
+schede, le righe della lista e il piede in `RowMono`; la maniglia come la compatta. Nessun token nuovo.
+
 Un mob non si riconosce dal solo colore (ST-02): lo stato ha sempre l'icona e la parola, il motivo la parola.
 
 ### 3.8 Heatmap (M8)

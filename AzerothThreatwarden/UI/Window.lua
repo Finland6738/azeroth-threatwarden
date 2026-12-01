@@ -7,6 +7,10 @@
 -- monitor ask (UI/ThreatList.lua calls :FitMonitor), its top-left corner kept where the player put it ("home") unless
 -- the screen's edge pushes it up; it grows at once and shrinks SHRINK_DELAY seconds later, or at once out of combat and
 -- out of the demo. A resize from the grip turns it off and keeps the size given.
+-- The compact title bar has a *Mobs* button (M11.1b, SPEC-07 §2.10, only with the `multitarget` switch and
+-- `mobs.enabled`): with the mob window on (UI/MobWindow.lua) it shows and hides that window, else it opens and closes
+-- the Dungeon Focus list in the Monitor tab, as the pull bar does. Window.Geometry, Window.LockButton and Window.Grip
+-- are shared with the mob window.
 -- Adapted from Azeroth Accord (UI/Window.lua and the tab handling of UI/Shell.lua), same owner, GPL-3.0 (ADR 0012).
 -- Changes: two layouts with the top-left corner kept still between them; the position is checked against the screen
 -- with plain arithmetic (Window.Rect, Window.Clamp); the lock and the module state are Threatwarden's own.
@@ -164,6 +168,9 @@ function Window.ClutterTip()
 		elseif h.reason == "quiet" and ns.CoachStrip and ns.CoachStrip.Present() then
 			lines[#lines + 1] = L.CLUTTER_TIP_STRIP
 		end
+		if h.part == "focus" and ns.MobWindow and ns.MobWindow.Concealed() then
+			lines[#lines + 1] = L.CLUTTER_TIP_MOBS
+		end
 	end
 	if minimal then lines[minimal] = L[footer and "CLUTTER_TIP_MINIMAL" or "CLUTTER_TIP_MINIMAL_NO_FOOTER"] end
 	if #lines == 1 then return nil end
@@ -256,7 +263,7 @@ end
 -- window).
 local function forgetHeight(f)
 	f.autoH, f.shrinkTo = nil, nil
-	Window.shrinkToken = (Window.shrinkToken or 0) + 1
+	f.shrinkToken = (f.shrinkToken or 0) + 1
 end
 
 local function applySize(f)
@@ -308,23 +315,37 @@ local function redrawMonitor(f)
 end
 
 -- A lower height wanted during a fight: applied SHRINK_DELAY seconds later, as the highest asked meanwhile, so that a
--- unit that leaves and comes back does not make the window bounce. A request for the height in force cancels it.
+-- unit that leaves and comes back does not make the window bounce. A request for the height in force cancels it. The
+-- frame says whether it still follows its rows (f.follows) and draws itself again (f.redraw), which asks again.
 local function shrinkLater(f, h)
 	if f.shrinkTo then
 		f.shrinkTo = max(f.shrinkTo, h)
 		return
 	end
 	f.shrinkTo = h
-	Window.shrinkToken = (Window.shrinkToken or 0) + 1
-	local mine = Window.shrinkToken
+	f.shrinkToken = (f.shrinkToken or 0) + 1
+	local mine = f.shrinkToken
 	Compat.After(Window.SHRINK_DELAY, function()
-		if mine ~= Window.shrinkToken or not f.shrinkTo then return end
+		if mine ~= f.shrinkToken or not f.shrinkTo then return end
 		local to = f.shrinkTo
 		f.shrinkTo = nil
-		if f.tab ~= "monitor" or f.sizing or f.moving or not f:IsShown() or not Window:AutoHeight() then return end
+		if f.sizing or f.moving or not f:IsShown() or not f.follows() then return end
 		applyHeight(f, to)
-		redrawMonitor(f)       -- asks again: lower still, it waits again
+		f.redraw()       -- asks again: lower still, it waits again
 	end)
+end
+
+-- A height the rows ask for: at once when it grows, and out of combat and out of the demo; else later. Returns the
+-- height the frame has now.
+local function fitHeight(f, h)
+	local current = f.autoH
+	if not current or h >= current - 0.5 or not (inCombat() or demoOn()) then
+		f.shrinkTo = nil
+		if not current or abs(h - current) >= 0.5 then applyHeight(f, h) end
+	else
+		shrinkLater(f, h)
+	end
+	return f.autoH
 end
 
 -- The Monitor view asks for `content` points of height. Returns the height the view has now (more than asked while a
@@ -338,14 +359,7 @@ function Window:FitMonitor(content)
 	local chrome = Widgets.TITLE_HEIGHT_COMPACT + tabsHeight(f) + ns.ThreatList.PAD_TOP + ns.ThreatList.PAD_BOTTOM
 	local lim = ns.Config.SIZES.compact
 	local h = max(lim.minH, min(lim.maxH, content + chrome))
-	local current = f.autoH
-	if not current or h >= current - 0.5 or not (inCombat() or demoOn()) then
-		f.shrinkTo = nil
-		if not current or abs(h - current) >= 0.5 then applyHeight(f, h) end
-	else
-		shrinkLater(f, h)
-	end
-	return f.autoH - chrome
+	return fitHeight(f, h) - chrome
 end
 
 -- The monitor view given the size of the window.
@@ -422,7 +436,7 @@ end
 local function eyeButton(bar)
 	local b = CreateFrame("Button", nil, bar)
 	b:SetSize(18, 18)
-	b:SetPoint("RIGHT", bar.lock, "LEFT", -4, 0)
+	b:SetPoint("RIGHT", bar.lock, "LEFT", -4, 0)   -- anchorTitle moves it beside *Mobs*
 	b.bg = Theme.Slice(b, "rr_fill_8", "surface-3", "BACKGROUND", 0)
 	b.bg:SetAllPoints(b)
 	b.icon = icon(b, "eye", 16, "text-2")
@@ -441,6 +455,77 @@ local function eyeButton(bar)
 	end)
 	Widgets.Tooltip.Attach(b, function() return Window.ClutterTip() end, "BOTTOM")
 	return b
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The *Mobs* button of the compact title bar (M11.1b, SPEC-07 §2.10)
+---------------------------------------------------------------------------------------------------------------------
+local function separateMobs() return ns.MobWindow ~= nil and ns.MobWindow.Separate() end
+
+-- nil: no button (the Dungeon Focus does not exist). Else "on" (its list is on screen: the mob window, or the list in
+-- the Monitor tab), "off" (a click shows it) or "idle" (the list has nothing to show here now).
+function Window.MobsState()
+	local FocusList = ns.FocusList
+	if not featureOn("monitor") or not FocusList or not FocusList.Available() then return nil end
+	if separateMobs() then return ns.MobWindow.IsShown() and "on" or "off" end
+	if FocusList.IsOpen() then return "on" end
+	return FocusList.Present() and "off" or "idle"
+end
+
+function Window.MobsTip()
+	local state = Window.MobsState()
+	if not state then return nil end
+	local lines = { L.MOBS_BUTTON_TITLE }
+	if separateMobs() then
+		lines[#lines + 1] = L[state == "on" and "MOBS_BUTTON_HIDE" or "MOBS_BUTTON_SHOW"]
+		return lines
+	end
+	if state == "on" then lines[#lines + 1] = L.FOCUS_BAR_CLOSE
+	elseif state == "off" then lines[#lines + 1] = L.FOCUS_BAR_OPEN
+	else lines[#lines + 1] = L.CMD_FOCUS_NONE end
+	lines[#lines + 1] = L.MOBS_BUTTON_HINT
+	return lines
+end
+
+function Window:ClickMobs()
+	Widgets.Tooltip.Hide()
+	if not Window.MobsState() then return end
+	if separateMobs() then
+		ns.MobWindow.Toggle()
+	else
+		ns.FocusList.SetOpen(not ns.FocusList.IsOpen())
+	end
+	self:RefreshMobs()
+end
+
+local MOBS_INK = { on = "accent-text", off = "text-2", idle = "text-3" }
+
+local function mobsButton(bar)
+	local b = CreateFrame("Button", nil, bar)
+	b:SetSize(18, 18)
+	b:SetPoint("RIGHT", bar.lock, "LEFT", -4, 0)
+	b.bg = Theme.Slice(b, "rr_fill_8", "surface-3", "BACKGROUND", 0)
+	b.bg:SetAllPoints(b)
+	b.icon = icon(b, "pull", 14, "text-2")
+	b.icon:SetPoint("CENTER")
+	b:SetScript("OnEnter", function(self) Theme.Tint(self.bg, "surface-3", 1) end)
+	b:SetScript("OnLeave", function(self) Theme.Tint(self.bg, "surface-3", 0) end)
+	b:SetScript("OnClick", function() Window:ClickMobs() end)
+	Widgets.Tooltip.Attach(b, function() return Window.MobsTip() end, "BOTTOM")
+	return b
+end
+
+-- The right end of the compact bar, from the lock: *Mobs*, then `eye`, then the pill, each there or not.
+local function anchorTitle(bar)
+	local last = bar.lock
+	if bar.mobs and bar.mobs:IsShown() then last = bar.mobs end
+	if bar.eye and bar.eye:IsShown() then
+		bar.eye:ClearAllPoints()
+		bar.eye:SetPoint("RIGHT", last, "LEFT", -4, 0)
+		last = bar.eye
+	end
+	bar.chip:ClearAllPoints()
+	bar.chip:SetPoint("RIGHT", last, "LEFT", -6, 0)
 end
 
 local function stopMoving(f)
@@ -540,7 +625,8 @@ local function buildPages(f)
 	placeholder(f.pages.monitor, "MONITOR_COMING")   -- shown while the `monitor` switch is off (paintMonitor)
 end
 
-local function buildGrip(f)
+-- The resize grip of an addon window; `stop(f)` ends a resize.
+local function buildGrip(f, stop)
 	local grip = CreateFrame("Button", nil, f)
 	grip:SetSize(Window.GRIP, Window.GRIP)
 	grip:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -3, 3)
@@ -563,7 +649,7 @@ local function buildGrip(f)
 		f.sizingW, f.sizingH = f:GetWidth(), f:GetHeight()
 		f:StartSizing("BOTTOMRIGHT")
 	end)
-	grip:SetScript("OnMouseUp", function() stopSizing(f) end)
+	grip:SetScript("OnMouseUp", function() stop(f) end)
 	f.grip = grip
 end
 
@@ -629,7 +715,9 @@ local function build()
 
 	f.tabsOut = false
 	buildPages(f)
-	buildGrip(f)
+	f.follows = function() return f.tab == "monitor" and Window:AutoHeight() end
+	f.redraw = function() redrawMonitor(f) end
+	buildGrip(f, stopSizing)
 	buildEffect(f)
 	Widgets.CloseOnEscape(Window.NAME)
 
@@ -757,6 +845,7 @@ function Window:LayoutTitle()
 	if not f then return end
 	local bar = f.titles.compact
 	local free = f:GetWidth() - 32 - 54   -- the logo on the left, the lock and the close button on the right
+	if bar.mobs and bar.mobs:IsShown() then free = free - 22 end
 	if bar.eye and bar.eye:IsShown() then free = free - 22 end
 	bar.title:SetShown(bar.title:GetStringWidth() + 8 + bar.chip:GetWidth() <= free)
 end
@@ -770,9 +859,32 @@ function Window:RefreshEye()
 	if out and not bar.eye then bar.eye = eyeButton(bar) end
 	if not bar.eye then return end
 	bar.eye:SetShown(out)
-	bar.chip:ClearAllPoints()
-	bar.chip:SetPoint("RIGHT", out and bar.eye or bar.lock, "LEFT", -6, 0)
+	anchorTitle(bar)
 	self:LayoutTitle()
+end
+
+-- The *Mobs* button as the Dungeon Focus is now; nothing is written while it does not change.
+function Window:RefreshMobs()
+	local f = self.frame
+	if not f then return end
+	local bar = f.titles.compact
+	local state = Window.MobsState()
+	local b = bar.mobs
+	if not b then
+		if not state then return end
+		b = mobsButton(bar)
+		bar.mobs, b.there = b, false
+	end
+	if b.there ~= (state ~= nil) then
+		b.there = state ~= nil
+		b:SetShown(b.there)
+		anchorTitle(bar)
+		self:LayoutTitle()
+	end
+	if state and b.state ~= state then
+		b.state = state
+		Theme.Tint(b.icon, MOBS_INK[state])
+	end
 end
 
 function Window:RefreshState()
@@ -799,6 +911,7 @@ function Window:Refresh()
 	paintMonitor(f)
 	self:RefreshState()
 	self:RefreshEye()
+	self:RefreshMobs()
 end
 
 -- Scale, size and position from `char.ui`.
@@ -992,6 +1105,7 @@ function Window:Reset()
 	if ok then
 		self.autoOverride = nil
 		place(f)
+		if ns.MobWindow then ns.MobWindow.Reset() end
 	end
 	self:Open()
 	return ok, why
@@ -1064,6 +1178,10 @@ end
 -- Events
 ---------------------------------------------------------------------------------------------------------------------
 local function onConfigChanged(path)
+	if path == "account.settings.mobs.enabled" or path == "char.ui.mobs.window" then
+		Window:RefreshMobs()
+		return
+	end
 	if path == SHOW_PATH then
 		Window:CancelAutoClose()
 		Window.openedByRule = false
@@ -1118,8 +1236,17 @@ local function onClutter()
 	redrawMonitor(f)
 end
 
+-- Shared with UI/MobWindow.lua: the geometry of an addon window (the screen, the anchor, auto height).
+Window.Geometry = {
+	ScreenSize = screenSize, CurrentPos = currentPos, Anchor = anchor, KeepOnScreen = keepOnScreen,
+	RememberHome = rememberHome, ForgetHeight = forgetHeight, FitHeight = fitHeight,
+}
+Window.LockButton, Window.Grip = lockButton, buildGrip
+
 if ns.Bus then
 	ns.Bus.On("CLUTTER_CHANGED", onClutter)
+	-- the *Mobs* button; UI/MobWindow.lua refreshes it at the fights' starts and ends and at the demo's
+	ns.Bus.On("MOBS_UPDATED", function() Window:RefreshMobs() end)
 	ns.Bus.On("CONFIG_LOADED", function() if Window.frame then place(Window.frame) Window:Refresh() end end)
 	ns.Bus.On("CONFIG_CHANGED", onConfigChanged)
 	ns.Bus.On("ALERT_RAISED", function(alert) Window:AlertEffect(alert) end)

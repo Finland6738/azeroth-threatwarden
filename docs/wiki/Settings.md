@@ -144,7 +144,7 @@ Saved for each character, except the minimap button (whole account).
 | Auto height | the Monitor window is [as high as its rows](Threat-Monitor#the-height-of-the-window); resizing it by the corner turns this off | on |
 | Rows at most | with *Auto height*, the most rows it makes room for, from 3 to 25; saved when you release the slider | 10 |
 | Show minimap button | shows or hides the button on the minimap | on |
-| Reset window | position, size and scale back to the defaults, *Auto height* on again, the window in the centre (like `/atw reset`) | — |
+| Reset window | position, size and scale back to the defaults, *Auto height* on again, the window in the centre (like `/atw reset`); the [mob window](Dungeon-Focus#a-window-of-its-own) goes back beside it | — |
 
 ## Combat view
 
@@ -212,13 +212,16 @@ Opening or closing by itself never changes what you chose by hand.
 
 > **New in `v0.7.0`**, not verified in game.
 
-Saved for the whole account, below *Monitor*. What it shows is on [[Dungeon Focus|Dungeon-Focus]].
+Below *Monitor*. What it shows is on [[Dungeon Focus|Dungeon-Focus]]. Saved for the whole account, except the two
+*Mob window* options (new, for the next release), saved for each character.
 
 | Option | What it does | Choices | Default |
 |---|---|---|---|
 | Track other mobs | the pull bar and the list of the other mobs, in combat; off, nothing of them is read | on / off | on |
 | Mobs followed | how many mobs at once, the monitored one included; saved when you release the slider | 2 to 12 | 8 |
 | Use enemy nameplates | finds mobs through the enemy nameplates; it shows mobs only while the game's enemy nameplates are on | on / off | on |
+| Mob window | the list of the mobs gets [a window of its own](Dungeon-Focus#a-window-of-its-own), so players and mobs are both on screen; off, the list takes the place of the threat list when you open it | on / off | off |
+| Mob window: auto height | the mob window is as high as its mobs, up to [Rows at most](#window); a resize by hand turns it off. Dimmed while *Mob window* is off | on / off | on |
 
 ## Heatmap
 

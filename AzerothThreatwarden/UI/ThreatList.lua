@@ -1172,6 +1172,7 @@ function View:Arrange()
 		return
 	end
 	self.stripPresent, self.noListHead, self.pullPlaced, self.listOpen = present, noHead, pull, listOpen
+	if focus and ns.Window then ns.Window:RefreshMobs() end   -- its *Mobs* button says whether the list is open
 	self.footerPlaced = footHeight
 	local above = self.header
 	if pull then

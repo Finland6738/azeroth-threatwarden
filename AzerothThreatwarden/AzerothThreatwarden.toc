@@ -69,6 +69,7 @@ UI\ThreatList.lua
 UI\RaidOverlay.lua
 UI\DiagnosticsBox.lua
 UI\Window.lua
+UI\MobWindow.lua
 UI\Launcher.lua
 UI\Settings.lua
 UI\Timeline.lua

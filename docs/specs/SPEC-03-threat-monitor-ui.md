@@ -508,6 +508,15 @@ Richiesta del proprietario (2026-11-28): la finestra del Monitor è piccola e de
 - Nessun interruttore nuovo in `Core/Features.lua`: sono rifiniture di parti già accese e provate offline; seguono gli
   interruttori `monitor`, `reports`, `timeline` e `replay`.
 
+### 4.9 Il pulsante *Mobs* e la finestra dei mob (M11.1b)
+
+Richiesta del proprietario (2026-12-01). La barra del titolo della compatta ha, a sinistra del blocco, il pulsante
+**Mobs** (con gli interruttori `monitor` e `multitarget` e `mobs.enabled`): apre il Dungeon Focus nella scheda Monitor
+oppure, con *Mob window* accesa (spenta di predefinito), mostra e nasconde una **seconda finestra** con i soli mob,
+`AzerothThreatwardenMobs`, che ha posto, dimensione e altezza automatica suoi, per personaggio, e condivide blocco,
+scala, righe al massimo, tema e segni. Il comportamento è in
+[SPEC-07 §2.10](SPEC-07-multi-target-heatmap-profiles.md#210-la-finestra-dei-mob-m111b).
+
 ## 5. Comandi e configurazione
 
 `/threatwarden` e `/atw` (Q1), con AceConsole (`Core/Commands.lua`; conta solo la prima parola, in qualsiasi
@@ -545,7 +554,7 @@ si applica subito, tranne il font (al riavvio del client) e la lingua (dopo `/re
 |---|---|---|---|
 | **Appearance** | tema (segmentato *Nebula · Aurora · Warden*), effetti (interruttore), animazioni (interruttore), font (segmentato *Addon font · Game font*) | `account.settings.theme`, `effects`, `animations`, `font` | M1.8 |
 | **Language** | *Automatic · English · Italiano*, nota e pulsante *Reload now* | `account.settings.language` | M1.8 |
-| **Window** | blocco (interruttore), scala (cursore 50–200 %, salvata al rilascio perché la finestra si scala sotto il mouse), *Auto height* (interruttore) e *Rows at most* (cursore 3–25) con l'interruttore `monitor` (M8.4b, §4.7), *Show minimap button* (interruttore), *Reset window* | `char.ui.locked`, `scale`, `autoHeight`, `maxRows`, `account.settings.minimap.hide` | M1.8, M8.4b |
+| **Window** (dalla M11.1b blocco, scala, righe al massimo e ripristino valgono anche per la finestra dei mob, §4.9) | blocco (interruttore), scala (cursore 50–200 %, salvata al rilascio perché la finestra si scala sotto il mouse), *Auto height* (interruttore) e *Rows at most* (cursore 3–25) con l'interruttore `monitor` (M8.4b, §4.7), *Show minimap button* (interruttore), *Reset window* | `char.ui.locked`, `scale`, `autoHeight`, `maxRows`, `account.settings.minimap.hide` | M1.8, M8.4b |
 | **Reset** | *Reset settings* con conferma: un secondo clic entro 8 s, o la prima è annullata anche cambiando pagina (riporta ai predefiniti `account.settings`, [SPEC-02 §3.4](SPEC-02-data-model-storage.md#34-caricamento-migrazioni-e-dati-danneggiati)) | — | M1.8 |
 | **Monitor** (solo con l'interruttore `monitor`, prima di *Reset*) | soglie (cursori *Warning threshold* 50–95 % e *Danger threshold* 60–100 %; spostandone uno l'altro si sposta per tenere `danger ≥ warning + 5`, quindi oltre 95 % la soglia WARNING non è utile), frequenza (cursore 2–10 Hz), unità massime (cursore 5–40), quando mostrare la finestra (segmentato *In group or combat · Always · Manually*), ordinamento (menu a tendina, §3), *Pin me on top*, *Follow the target of a friend*, pulsante *Start the demo* / *Stop the demo*; i cursori si salvano al rilascio | `account.settings.monitor.*`, schema 2 ([SPEC-02 §3.5](SPEC-02-data-model-storage.md#35-schema-2-m2-le-impostazioni-del-monitor)) | M2.6 |
 | **Alerts** (solo con l'interruttore `alerts`, dopo *Monitor*) | avvisi, canali (finestra, effetto, suono), cooldown (cursore 3–30 s), avvisi su altre unità, famiglio, riga delle soglie con il collegamento a *Monitor*, nota dell'avviso nativo, Threat Coach ([SPEC-04 §4.2](SPEC-04-alerts-coach.md#42-la-card-alerts-m35)) | `account.settings.alerts.*`, `account.settings.coach.enabled`, schema 3 ([SPEC-02 §3.6](SPEC-02-data-model-storage.md#36-schema-3-m3-avvisi-e-coach)) | M3.5 |

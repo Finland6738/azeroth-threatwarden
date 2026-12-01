@@ -73,7 +73,7 @@ in gioco ([tutte le anteprime: inglese e italiano, tre temi](docs/specs/mockups/
 | **Combat Report** | Ogni combattimento registrato mentre accade; alla fine superamenti di soglia, tempo in pericolo, cambi di tank | M4 (MVP) |
 | **Threat Timeline e Replay** | Come si è mossa la threat durante lo scontro, con play, pausa e salto; stime e buchi ben segnati | M5 |
 | **Threat Analytics** | Numeri descrittivi per scontro e tra scontri, ed esportazione da copiare; nessuna classifica accusatoria | M6 |
-| **Multi-target / Dungeon Focus** | I mob su cui il gruppo è più vicino a perdere l'aggro, se il client lo consente | M7 |
+| **Multi-target / Dungeon Focus** | I mob su cui il gruppo è più vicino a perdere l'aggro, se il client lo consente; nella prossima versione anche in una [finestra tutta loro](docs/wiki/Dungeon-Focus-it.md#una-finestra-tutta-loro), spenta di predefinito | M7, M11.1b |
 | **Zero-clutter** | La finestra si apre con il combattimento se vuoi, vista minima in combattimento, le parti che il tuo ruolo o gruppo non usa si fanno da parte e tornano con un clic | M9 (`v0.9.0`) |
 | **Perché abbiamo perso l'aggro?** | Una card per ogni presa del nemico da parte di un non tank, con ciò che è registrato e il collegamento al replay | M10 (`v0.10.0`) |
 | **Profili e Heatmap** | Preset per tank, DPS e healer; stati leggibili anche con il daltonismo | M8 |

@@ -113,7 +113,7 @@ lo **schema 1** qui sotto è quello che M1.5 realizza; nessuna chiave dipende da
 | `db.sessions` | registrazioni (§4), la più vecchia prima; il contenuto lo controlla `Data/Storage.lua` | M4 (schema 4, §3.7) |
 | `db.profiles` | i tre profili per ruolo (`tank`, `healer`, `damager`), §3.11 | M8 (schema 7) |
 | `db.corrupt` | tabelle danneggiate messe da parte (§3.4) | M1 |
-| `char.schema`, `char.ui` | finestra: aperta, blocco, scala, posizione, dimensioni, ultima scheda; finestra del replay (M5, §3.9) | M1 (schema 1), M5 (schema 2, §3.9) |
+| `char.schema`, `char.ui` | finestra: aperta, blocco, scala, posizione, dimensioni, ultima scheda; finestra del replay (M5, §3.9); finestra dei mob (M11.1b, §3.14) | M1 (schema 1), M5 (schema 2, §3.9) |
 | `char.profile` | profilo attivo, scelta dal ruolo, ultimo ruolo (§3.11) | M8 (schema 3) |
 
 Ogni milestone che cambia la forma dei dati alza lo schema di uno con una migrazione (DAT-20); il numero esatto lo
@@ -462,6 +462,29 @@ Nessun altro step ha preso lo schema 9: lo schema dell'account passa da **8 a 9*
   vuota. Con l'interruttore `zeroclutter` spento il valore `combat` vale `auto` (`Window.ShowMode`) e la card *Monitor*
   non lo offre (lo offrirà la card *Combat view*, M9.4). Il test parte dai dati degli schemi 8 (con profili salvati) e 7,
   con `show` su `auto`, `always` e `manual` ([ADR 0005, aggiornamento del 2026-11-29](../adr/0005-embedded-ace3-savedvariables-and-schema-versions.md#update-2026-11-29-m92)).
+
+### 3.14 Le chiavi della finestra dei mob (M11.1b)
+
+Richiesta del proprietario (2026-12-01, [SPEC-07 §2.10](SPEC-07-multi-target-heatmap-profiles.md#210-la-finestra-dei-mob-m111b)).
+Per **personaggio**, come le altre posizioni; i predefiniti in `Config.MOBWINDOW_DEFAULTS`, i limiti in
+`Config.SIZES.mobs`.
+
+| Percorso (`char.ui.mobs.`) | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `window` | booleano | `false` | — | l'impostazione *Mob window* ([Q50](SPEC-09-risks-open-questions.md)) |
+| `shown` | booleano | `false` | — | la finestra lasciata aperta (accendere l'impostazione lo mette a vero) |
+| `autoHeight` | booleano | `true` | — | la sua altezza segue i mob; un ridimensionamento a mano lo spegne |
+| `pos` | tabella, facoltativa | `nil` (accanto alla finestra del Monitor) | come `ui.pos` | posizione |
+| `size` | tabella, facoltativa | `nil` (300 × 180) | `{ w, h }` fra 220 × 100 e 600 × 800 | dimensione |
+
+- **Nessuno schema nuovo** (il personaggio resta allo schema **3**), come `ui.autoHeight` e `ui.maxRows` in M8.4b:
+  sono solo chiavi nuove, senza valori nuovi di enumerazioni. I predefiniti aggiungono soltanto ciò che manca e nessuna
+  scelta salvata cambia (DAT-20, con il suo test); una versione precedente non le conosce e le lascia come sono (§3.4,
+  punto 7), restando in grado di scrivere il resto.
+- Un valore sbagliato torna al predefinito; una `mobs` che non è una tabella va in `corrupt` (§3.4) e torna ai
+  predefiniti.
+- *Reset settings* (`account.settings`) non le tocca; `/atw reset` riporta `pos`, `size` e `autoHeight`, non `window`
+  né `shown`.
 
 ## 4. Sessioni registrate (schema 4, M4)
 

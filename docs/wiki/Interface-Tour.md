@@ -21,6 +21,11 @@ grows downward from where you put it ([[Auto height|Threat-Monitor#the-height-of
 
 ![The Monitor tab with an invented fight, theme Warden](../specs/mockups/previews/monitor-values-warden.webp)
 
+The **Mobs button** in the title bar (new, for the next release) opens the [[Dungeon Focus|Dungeon-Focus]]: in the same
+window, or, with *Mob window* on, in a [second window](Dungeon-Focus#a-window-of-its-own) beside it.
+
+![The Monitor window and the mob window side by side](../specs/mockups/previews/focus-window-warden.webp)
+
 In a fight a strip above the list shows [[alerts and advice|Alerts-and-Coach]]:
 
 ![The strip of a damage dealer, theme Nebula](../specs/mockups/previews/coach-dps-nebula.webp)

@@ -14,7 +14,7 @@ end
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
 	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings",
 	"Target", "Threat scanner", "Profiles", "Clutter", "Mobs", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
-	"Last errors" }
+	"Mob window", "Last errors" }
 
 describe("the report (SPEC-01 §9)", function()
 	it("has the header and the sections in order", function()
@@ -58,7 +58,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "problems corrected at load: none")
 		contains(text, "addon memory: 2048.2 KB")
 		contains(text, "framerate: 60 fps")
-		contains(text, "COMBAT_ENDED: 15 listener(s)")
+		contains(text, "COMBAT_ENDED: 16 listener(s)")
 		contains(text, "no tick running")
 		contains(text, "no addon errors recorded this session")
 	end)

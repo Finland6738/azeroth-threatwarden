@@ -29,6 +29,7 @@ stay *Unknown* with the reason; the mobs tick stays within its budget; released 
 | Step | Model | Effort |
 |---|---|---|
 | M11.1 Specification of Time-to-Pull per mob | Opus | high |
+| M11.1b Separate mob window (owner's request of 2026-12-01) | Sonnet | high |
 | M11.2 Per-mob trend, time-to-pull and net TPS | Opus | medium |
 | M11.3 The *Pull in* column and its tooltip | Sonnet | medium |
 | M11.4 Budget, outcomes and long pulls | Sonnet | high |
@@ -69,6 +70,27 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
     D39–D41; SPEC-01 the `timetopull` switch and §5.1; ui-style §3.7.
 - Real client: none (specification).
 
+### M11.1b — Separate mob window
+- Branch: `step/m11-1b-mob-window`
+- Depends on: M11.1 (an extra step, **owner's request of 2026-12-01**: "two threat meter windows, one with the players'
+  bars and one with the mobs' bars, but by default only one, the players' one", with a way to open it from the first
+  window). Not behind `timetopull`.
+- Spec: SPEC-07 §2.10; SPEC-03 §4.2, §4.9; SPEC-02 §3.14; SPEC-09 Q50
+- Scope: the setting *Mob window* (`char.ui.mobs.window`, off) in the *Dungeon Focus* card; `UI/MobWindow.lua`, a
+  window of its own for the list of `UI/FocusList.lua` (position, size, *Auto height* of its own; the lock, scale, theme,
+  palette, marks and *Rows at most* of the Monitor window; Esc; zero-clutter); the *Mobs* button in the compact title
+  bar; the pull bar and `/atw focus` open that window; the new keys with no new schema; locale keys, preview
+  `focus-window`, wiki.
+- Done when:
+  - [x] With the setting off the list, the pull bar and `/atw focus` are as in `v0.10.0` (the *Mobs* button is the only
+    addition on screen); with it on, the players' list and the mobs are on screen together, the rows, order and pinning
+    click are the same code, and the window opens and closes in combat with an empty taint log; `check_docs.py` and the
+    tests pass, long tests included.
+  - *Done (2026-12-01)*: built as scoped. No new switch in `Core/Features.lua` (`multitarget` is on, the setting is
+    off); proposed answers in SPEC-09 Q50. The other previews of the compact window do not draw the *Mobs* button yet.
+- Real client: the two windows with real fonts and in both languages; Esc with both open; the place beside the Monitor
+  window on other screen sizes and scales; combat without blocked actions or taint.
+
 ### M11.2 — Per-mob trend, time-to-pull and net TPS
 - Branch: `step/m11-2-model`
 - Depends on: M11.1
@@ -98,7 +120,8 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
 - Branch: `step/m11-3-column`
 - Depends on: M11.2
 - Spec: SPEC-07 §2.1–§2.3, §8.7–§8.9, §8.11; ui-style §3.7
-- Scope: behind the switch: the *Pull in* column in `UI/FocusList.lua` (34 pt left of the percentage, `~4 s` with the
+- Scope: behind the switch: the *Pull in* column in `UI/FocusList.lua`, **in both places of the list** (the Monitor tab
+  and the mob window of M11.1b, with their different widths; 34 pt left of the percentage, `~4 s` with the
   `predict` icon, `—` in `text-3` with the reason in the tooltip, nothing on an UNKNOWN row, never `0`; the middle
   gives up the holder's name, then the closest), its tooltip in the five lines of §8.8 with the category word for each;
   the pull bar's phrase (1) with ` · ~4 s` and the new phrase (1b) *A mob may change hands in about 4 s*, and the bar

@@ -59,9 +59,16 @@ local function replay(rest)
 end
 
 -- /atw focus (SPEC-07 §2.6): the window on the Monitor tab with the list of the Dungeon Focus open; again, closed.
+-- With the mob window on (§2.10) it opens that window, or brings it to the front.
+local function mobWindowOn() return ns.MobWindow ~= nil and ns.MobWindow.Separate() end
+
 local function focus()
 	local MT, view = ns.MobTracker, ns.ThreatList and ns.ThreatList.view
 	if MT and MT.Enabled and not MT.Enabled() then return say(L["CMD_FOCUS_OFF"]) end
+	if mobWindowOn() then
+		ns.MobWindow.Open()
+		return
+	end
 	local window = ns.Window
 	if view and view.focus and view.focus.open and view:IsVisible() then
 		ns.FocusList.SetOpen(false)
@@ -109,7 +116,8 @@ local function combatView()
 	ns.Settings.ShowCombatView()
 end
 
--- In the order of `help`. `help`: the key of its line. `feature` and `version`: a part of a later milestone.
+-- In the order of `help`. `help`: the key of its line (`helpNow`: another one while it answers a key). `feature` and
+-- `version`: a part of a later milestone.
 Commands.LIST = {
 	{ name = "show", help = "HELP_SHOW", run = function() ns.Window:Open() end },
 	{ name = "hide", help = "HELP_HIDE", run = function() ns.Window:Close() end },
@@ -130,7 +138,8 @@ Commands.LIST = {
 			ns.Window:SelectTab("reports")
 		end },
 	{ name = "replay", help = "HELP_REPLAY", feature = "replay", also = "timeline", version = "v0.5.0", run = replay },
-	{ name = "focus", help = "HELP_FOCUS", feature = "multitarget", also = "monitor", version = "v0.7.0", run = focus },
+	{ name = "focus", help = "HELP_FOCUS", feature = "multitarget", also = "monitor", version = "v0.7.0", run = focus,
+		helpNow = function() return mobWindowOn() and "HELP_FOCUS_WINDOW" or nil end },
 	{ name = "profile", help = "HELP_PROFILE", feature = "profiles", version = "v0.8.0", run = profile },
 	{ name = "view", help = "HELP_VIEW", feature = "zeroclutter", also = "monitor", version = "v0.9.0",
 		run = combatView },
@@ -147,7 +156,7 @@ function Commands.Help()
 	say(L["HELP_HEADER"])
 	say("/atw - " .. L["HELP_TOGGLE"])
 	for _, c in ipairs(Commands.LIST) do
-		if available(c) then say("/atw " .. c.name .. " - " .. L[c.help]) end
+		if available(c) then say("/atw " .. c.name .. " - " .. L[(c.helpNow and c.helpNow()) or c.help]) end
 	end
 end
 

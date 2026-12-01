@@ -672,6 +672,13 @@ local function buildFocus(view, f, page)
 	View.CardText(card, "Small", "text-3", L["SET_FOCUS_MAX_NOTE"], 2)
 	f.mobsNameplates = switch(view, card, MOBS .. "nameplates", L["SET_FOCUS_NAMEPLATES"])
 	View.CardText(card, "Small", "text-3", L["SET_FOCUS_NAMEPLATES_NOTE"], 2)
+	if monitorOn() then
+		-- the mob window and its own *Auto height* (SPEC-07 §2.10), per character
+		f.mobWindow = switch(view, card, "char.ui.mobs.window", L["SET_MOBWINDOW"])
+		View.CardText(card, "Small", "text-3", L["SET_MOBWINDOW_NOTE"], 2)
+		f.mobWindowAuto = switch(view, card, "char.ui.mobs.autoHeight", L["SET_MOBWINDOW_AUTO"])
+		View.CardText(card, "Small", "text-3", L["SET_MOBWINDOW_AUTO_NOTE"], 2)
+	end
 	statusLine(card)
 	return card
 end
@@ -686,6 +693,12 @@ local function refreshFocus(f)
 	f.mobsEnabled.control:SetOn(value("enabled") == true, true)
 	f.mobsMax:Update(value("max"))
 	f.mobsNameplates.control:SetOn(value("nameplates") == true, true)
+	if f.mobWindow then
+		local on = get("char.ui.mobs.window") == true
+		f.mobWindow.control:SetOn(on, true)
+		f.mobWindowAuto.control:SetOn(get("char.ui.mobs.autoHeight") ~= false, true)
+		f.mobWindowAuto.control:SetEnabled(on)
+	end
 end
 
 local HEAT = "account.settings.heatmap."

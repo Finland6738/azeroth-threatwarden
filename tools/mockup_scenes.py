@@ -1094,12 +1094,42 @@ def focus_list(theme):
     return mon_window(theme, "live", body, foot) + tip(lines, 190)   # the window is as high as the mobs of the pull
 
 
+# The Monitor window and the mob window side by side (UI/MobWindow.lua, SPEC-07 §2.10): the players keep their list and
+# the pull bar; the second window has the title bar, the rows of the Dungeon Focus and the footer, 28 + 6 + rows + 16.
+def focus_window(theme):
+    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", 100, holder=True),
+            mon_row(theme, "Kor", "rogue", "dps", "safe", 71, trend="up"),
+            mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 30, me=True, trend="flat"),
+            mon_row(theme, "Sela", "priest", "healer", "safe", 8, trend="flat")]
+    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", "Kor")) + mon_list(rows)
+    main = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(quality(100), False)}</div>', 40, 110, 1.8,
+                      "live", len(T(lib.MODULE["live"][0])) > 8, mobs=icon("pull", 14))
+    main = main.replace("transform-origin:0 0", f"transform-origin:0 0;height:{mon_height(body)}px", 1)
+    mobs = [focus_row(T("DEMO_MOB_LOOSE"), "danger", "Kor", False, "Bram", 64, 36),
+            focus_row(T("DEMO_MOB_CLOSE"), "danger", "Bram", True, T("UNIT_YOU"), 94, 6),
+            focus_row(T("DEMO_MOB_NO_TANK"), "warning", None, True, "Sela", 55, 45),
+            focus_row("Gorrak", "safe", "Bram", True, "Kor", 71, 29, me=True),
+            focus_row(T("DEMO_MOB_SECRET"), "unknown", why=T("FOCUS_SHORT_SECRET")),
+            focus_row(T("DEMO_MOB_GONE"), "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
+    foot = T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 6, 8, 0.4)
+    bar = (f'<div class="bar">{lib.logo()}<span class="name">{esc(T("WINDOW_TITLE_MOBS"))}</span>'
+           f'<span class="icons" style="margin-left:auto"><span>{lib.icon_unlock(12)}</span>'
+           f'<span>{lib.icon_cross(12)}</span></span></div>')
+    second = (f'<div class="win compact {theme}" style="left:620px;top:110px;transform:scale(1.8);transform-origin:0 0;'
+              f'height:{50 + 20 * len(mobs)}px">{bar}<div class="mon" style="top:32px">{"".join(mobs)}'
+              f'<div class="mfoot"><span class="mtext">{esc(foot)}</span></div></div>{lib.GRIP}</div>')
+    return main + second
+
+
 FOCUS_KINDS = [
     ("focus-bar", focus_bar, THEMES, "The pull bar of the Dungeon Focus: the count and the mob most at risk",
      "La barra del pull del Dungeon Focus: il numero e il mob più a rischio"),
     ("focus-list", focus_list, THEMES,
      "The list of the Dungeon Focus: by risk, the monitored mob ringed, unknown mobs with their reason",
      "L'elenco del Dungeon Focus: per rischio, il mob monitorato con l'anello, i mob sconosciuti con il motivo"),
+    ("focus-window", focus_window, THEMES,
+     "The mob window beside the Monitor window: the players' threat and the mobs together, the Mobs button lit",
+     "La finestra dei mob accanto a quella del Monitor: la threat dei giocatori e i mob insieme, il pulsante Mob acceso"),
 ]
 
 COACH_KINDS = [

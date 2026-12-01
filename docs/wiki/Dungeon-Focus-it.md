@@ -22,6 +22,9 @@ sicuro**; se alcuni non si leggono dice quanti sono ignoti, e non dice mai *Tutt
 sapere. Un pull con un solo mob non ha la barra.
 
 **Clicca la barra** (o scrivi `/atw focus`) per vedere l'elenco; clicca di nuovo per tornare all'elenco della threat.
+Il **pulsante Mob** nella barra del titolo della finestra del Monitor (nuovo, per la prossima versione) fa lo stesso; è
+attenuato mentre non c'è un elenco da mostrare. Con la [finestra dei mob](#una-finestra-tutta-loro) accesa, tutti e tre
+aprono quella finestra.
 
 ## L'elenco
 
@@ -54,6 +57,36 @@ clic sulla puntina (o di nuovo sulla sua riga), quando scegli **un altro nemico*
 non si trova più, e alla fine del combattimento. Un mob senza un'identità stabile non si può seguire, e il suggerimento
 lo dice.
 
+## Una finestra tutta loro
+
+> **Nuovo, per la prossima versione**, non verificato in gioco.
+
+Di predefinito la finestra è una sola: la threat dei giocatori, con i mob a un clic al suo posto. Accendi **Finestra dei
+mob** nella [card Dungeon Focus](Settings-it#dungeon-focus) delle Impostazioni per averne **due**: la finestra del
+Monitor tiene le barre dei giocatori e la barra del pull, e i mob hanno una loro piccola finestra, così li vedi insieme.
+
+![La finestra del Monitor e la finestra dei mob affiancate](../specs/mockups/previews/focus-window-nebula.webp)
+
+- Si **apre appena la accendi**, accanto alla finestra del Monitor. Poi resta come l'hai lasciata, per ogni
+  personaggio.
+- Si **apre e si chiude** con il **pulsante Mob** nella barra del titolo della finestra del Monitor, oppure con la sua
+  crocetta o con `Esc`. Un clic sulla barra del pull e `/atw focus` la aprono, o la portano in primo piano.
+- L'**elenco è lo stesso**: le stesse righe, lo stesso ordine, gli stessi suggerimenti e lo stesso
+  [clic per fissare](#seguire-un-mob). Un clic lascia la finestra aperta; un clic sul mob monitorato non fa nulla.
+- Si **sposta** dalla barra del titolo e si **ridimensiona** dall'angolo tratteggiato. Ha il suo posto, la sua
+  dimensione e la sua *Altezza automatica* (alta quanto i suoi mob, da 3 righe a [Righe al massimo](Settings-it#finestra);
+  un ridimensionamento a mano spegne solo la sua). Il **lucchetto**, la **scala**, il tema, i colori e i segni sono quelli
+  della finestra del Monitor. `/atw reset` rimette a posto entrambe le finestre.
+- Funziona **anche con la finestra del Monitor chiusa**, e si apre e si chiude in combattimento. Fuori dal combattimento
+  dice che lì compaiono i mob di uno scontro. Le regole di *Mostra la finestra* non la aprono né la chiudono.
+- Con lo [zero-clutter](Threat-Monitor-it#zero-clutter) segue la barra del pull: quando in uno scontro la barra si fa da
+  parte (da solo, guaritore o DPS in un raid, nulla da leggere) **lo fa anche la finestra**, e torna con il pulsante con
+  l'occhio, il pulsante Mob, `/atw focus`, un gruppo o un pericolo per te. Metti *Barra del pull* su *Sempre* per
+  tenerla. Nella vista minima in combattimento anche il suo piede si fa da parte, finché non ha un avvertimento.
+
+Spegnendo *Finestra dei mob* torna la finestra unica; spegnendo *Segui gli altri mob* spariscono la finestra dei mob e il
+suo pulsante.
+
 ## Che cosa deve permettere il gioco
 
 I mob si trovano dal tuo focus, dai boss, dai bersagli del gruppo e dalle **targhe dei nemici** (il tasto delle targhe
@@ -79,8 +112,8 @@ quando la tua threat su uno è molto alta: vedi [Avvisi sugli altri nemici](Aler
 
 ## Impostazioni e demo
 
-La [card Dungeon Focus](Settings-it#dungeon-focus) delle Impostazioni lo spegne e stabilisce quanti mob seguire e se
-usare le targhe. La [modalità demo](Threat-Monitor-it#modalità-demo) (`/atw demo`) aggiunge accanto al golem della demo
+La [card Dungeon Focus](Settings-it#dungeon-focus) delle Impostazioni lo spegne e stabilisce quanti mob seguire, se
+usare le targhe e se i mob hanno una finestra tutta loro. La [modalità demo](Threat-Monitor-it#modalità-demo) (`/atw demo`) aggiunge accanto al golem della demo
 un pull inventato di cinque mob, per vedere la barra e l'elenco senza un combattimento; lì un mob non si può fissare.
 
 *Anteprime di progetto, non screenshot: disegnate con la disposizione e i testi dell'addon, con mob inventati, perché l'addon non è ancora stato provato nel gioco ([tutte le anteprime](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*

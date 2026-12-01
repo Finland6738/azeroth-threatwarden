@@ -20,7 +20,9 @@ word: **On Kor** (it is on someone who is not a tank), **Close** (someone is abo
 is on its threat list) or **Getting close**. When every other mob is safe it says **All safe**; if some cannot be read
 it says how many are unknown, and never *All safe* when that cannot be known. A pull with a single mob has no bar.
 
-**Click the bar** (or type `/atw focus`) to see the list; click again to go back to the threat list.
+**Click the bar** (or type `/atw focus`) to see the list; click again to go back to the threat list. The **Mobs
+button** in the title bar of the Monitor window (new, for the next release) does the same; it is dimmed while there is
+no list to show. With the [mob window](#a-window-of-its-own) on, the three open that window instead.
 
 ## The list
 
@@ -51,6 +53,36 @@ name. **Your target in the game does not change**: an addon cannot change it. Th
 (or the mob's line again), when you pick **another enemy** as your target, when the mob dies or can no longer be
 found, and at the end of the fight. A mob without a stable identity cannot be followed, and its tooltip says so.
 
+## A window of its own
+
+> **New, for the next release**, not verified in game.
+
+By default there is one window: the players' threat, with the mobs one click away in its place. Turn on **Mob window**
+in the [Dungeon Focus card](Settings#dungeon-focus) of Settings to have **two**: the Monitor window keeps the players'
+bars and the pull bar, and the mobs get their own small window, so you see both at once.
+
+![The Monitor window and the mob window side by side](../specs/mockups/previews/focus-window-nebula.webp)
+
+- It **opens as soon as you turn it on**, beside the Monitor window. Afterwards it is as you left it, for each
+  character.
+- **Open and close it** with the **Mobs button** in the title bar of the Monitor window, or with its cross or `Esc`.
+  A click on the pull bar and `/atw focus` open it, or bring it to the front.
+- The **list is the same**: the same lines, order, tooltips and [pinning click](#following-a-mob). A click leaves the
+  window open; a click on the monitored mob does nothing.
+- **Move** it by its title bar and **resize** it from the dashed corner. It keeps its own place, size and *Auto height*
+  (as high as its mobs, from 3 lines to [Rows at most](Settings#window); a resize by hand turns off only its own). The
+  **lock**, the **scale**, the theme, the colours and the marks are those of the Monitor window. `/atw reset` puts both
+  windows back.
+- It works **with the Monitor window closed** too, and opens and closes in combat. Out of combat it says that the mobs
+  of a fight appear there. The rules of *Show the window* do not open or close it.
+- With [zero-clutter](Threat-Monitor#zero-clutter) it follows the pull bar: when the bar steps aside in a fight (alone,
+  a healer or damage dealer in a raid, nothing to read) **so does the window**, and it comes back with the eye button,
+  the Mobs button, `/atw focus`, a group or a danger to you. Set *Pull bar* to *Always* to keep it. In the minimal
+  combat view its footer steps aside too, until it has a warning.
+
+Turning *Mob window* off brings back the single window; turning *Track other mobs* off hides the mob window and its
+button.
+
 ## What the game must allow
 
 The mobs are found through your focus, the bosses, your group's targets and the **enemy nameplates** (the game's
@@ -76,8 +108,8 @@ one is very high: see [Alerts about other mobs](Alerts-and-Coach#alerts-about-ot
 
 ## Settings and demo
 
-The [Dungeon Focus card](Settings#dungeon-focus) of Settings turns it off, sets how many mobs are followed and whether
-nameplates are used. [Demo mode](Threat-Monitor#demo-mode) (`/atw demo`) adds an invented pull of five mobs beside the
+The [Dungeon Focus card](Settings#dungeon-focus) of Settings turns it off, sets how many mobs are followed, whether
+nameplates are used and whether the mobs have a window of their own. [Demo mode](Threat-Monitor#demo-mode) (`/atw demo`) adds an invented pull of five mobs beside the
 demo golem, to see the bar and the list without a fight; a mob cannot be pinned there.
 
 *Design previews, not screenshots: drawn from the addon's own layout and texts, with invented mobs, because the addon has not been run in the game yet ([all previews](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*

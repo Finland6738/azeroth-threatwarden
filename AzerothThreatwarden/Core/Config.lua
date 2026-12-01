@@ -19,7 +19,8 @@
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
 --   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
---                                               lastTab, lastPage, replay = { pos, size, speed } },
+--                                               lastTab, lastPage, replay = { pos, size, speed },
+--                                               mobs = { window, shown, autoHeight, pos, size } },
 --                                               profile = { active, auto, role } }
 --
 -- Load() runs at ADDON_LOADED (Core/Init.lua, before Locale.Apply): the defaults are added without overwriting, old data
@@ -205,16 +206,22 @@ end
 -- the size of the window is.
 Config.ROWS = { min = 3, max = 25 }
 Config.WINDOW_DEFAULTS = { autoHeight = true, maxRows = 10 }
+-- The mob window (M11.1b, SPEC-07 §2.10, SPEC-09 Q50), per character: whether the Dungeon Focus list has a window of its
+-- own (off: the list takes the place of the threat list, as before), whether the player left that window open, and its
+-- own *Auto height* (a resize by hand turns off only its own). Its position and size are nil until moved or resized; the
+-- lock, the scale and *Rows at most* are the Monitor window's.
+Config.MOBWINDOW_DEFAULTS = { window = false, shown = false, autoHeight = true }
 
 Config.POINTS = { "TOPLEFT", "TOP", "TOPRIGHT", "LEFT", "CENTER", "RIGHT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT" }
 
 -- The window: scale 50-200 % in steps of 5 %; the sizes of the two layouts (SPEC-03 §4) and of the replay window
--- (SPEC-05 §5.5).
+-- (SPEC-05 §5.5), and of the mob window (SPEC-07 §2.10).
 Config.SCALE = { min = 0.5, max = 2.0, step = 0.05 }
 Config.SIZES = {
 	compact = { minW = 220, minH = 140, maxW = 600, maxH = 800 },
 	wide = { minW = 480, minH = 420, maxW = 900, maxH = 900 },
 	replay = { minW = 640, minH = 420, maxW = 1400, maxH = 1000 },
+	mobs = { minW = 220, minH = 100, maxW = 600, maxH = 800 },
 }
 
 -- `account.corrupt`: at most MAX_CORRUPT entries, the oldest goes first; the copy of a damaged table keeps
@@ -262,6 +269,7 @@ Config.defaults = {
 			lastPage = "settings",
 			-- the replay window (schema 2, SPEC-02 §3.9): pos and size nil until moved or resized
 			replay = { speed = 1 },
+			mobs = {},                -- filled from MOBWINDOW_DEFAULTS below (M11.1b); pos and size nil until moved
 		},
 		-- the profile of this character (schema 3, M8.2): active nil until the first choice, role nil until a role chose
 		profile = { auto = true },
@@ -276,6 +284,7 @@ for key, value in pairs(Config.MOBS_DEFAULTS) do Config.defaults.account.setting
 for key, value in pairs(Config.HEATMAP_DEFAULTS) do Config.defaults.account.settings.heatmap[key] = value end
 for key, value in pairs(Config.VIEW_DEFAULTS) do Config.defaults.account.settings.view[key] = value end
 for key, value in pairs(Config.WINDOW_DEFAULTS) do Config.defaults.char.ui[key] = value end
+for key, value in pairs(Config.MOBWINDOW_DEFAULTS) do Config.defaults.char.ui.mobs[key] = value end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Helpers
@@ -473,6 +482,12 @@ Config.rules = {
 		local speeds = ns.Replay and ns.Replay.SPEEDS
 		return speeds ~= nil and contains(speeds, v)
 	end },
+	["char.ui.mobs"] = { type = "table", container = true },
+	["char.ui.mobs.window"] = { type = "boolean" },
+	["char.ui.mobs.shown"] = { type = "boolean" },
+	["char.ui.mobs.autoHeight"] = { type = "boolean" },
+	["char.ui.mobs.pos"] = { type = "table", optional = true, validate = Config.IsPos },
+	["char.ui.mobs.size"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("mobs") },
 	["char.profile"] = { type = "table", container = true },
 	["char.profile.active"] = { type = "string", optional = true, enum = Config.PROFILE_IDS },
 	["char.profile.auto"] = { type = "boolean" },
@@ -735,6 +750,8 @@ end
 -- write `auto` over it; with schema 9 it works read-only instead (SPEC-02 §3.4, point 4).
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.
+-- `ui.mobs` (M11.1b) came with no new schema, as `ui.autoHeight` did (M8.4b): the defaults add only the missing keys,
+-- no saved choice is touched, and an older version keeps the keys it does not know.
 Config.OLD_THRESHOLDS = { warning = 80, danger = 95 }
 Config.migrations = {
 	account = {
@@ -1026,12 +1043,16 @@ function Config:SetProfileValues(id, values)
 end
 
 -- /atw reset (M1.7): the window's position, sizes and scale back to the defaults, *Auto height* on again (M8.4b; the
--- rows it may take stay, as the lock does).
+-- rows it may take stay, as the lock does); the same for the mob window (M11.1b: whether it exists and whether it is
+-- open stay).
 function Config:ResetWindow()
 	if not Config.db.char then return false, "not loaded" end
 	if Config.readOnly.char then return false, "read-only" end
 	resetUnder("char", "char.ui.pos")
 	resetUnder("char", "char.ui.size.")
+	resetUnder("char", "char.ui.mobs.pos")       -- before the scale: no place left to convert
+	resetUnder("char", "char.ui.mobs.size")
+	resetUnder("char", "char.ui.mobs.autoHeight")
 	resetUnder("char", "char.ui.scale")
 	resetUnder("char", "char.ui.autoHeight")
 	return true

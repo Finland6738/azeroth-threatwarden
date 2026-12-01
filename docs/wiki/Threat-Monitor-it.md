@@ -25,7 +25,9 @@ resto sono nella [card Monitor delle Impostazioni](Settings-it#monitor).
 
 Dalla `v0.3.0` sotto l'intestazione c'è una striscia con [[avvisi e consigli|Alerts-and-Coach-it]]. Dalla `v0.7.0`
 (non verificato in gioco), in un pull con più mob una barra sotto l'intestazione apre il [[Dungeon Focus|Dungeon-Focus-it]],
-e una puntina accanto al nome segna un mob che hai scelto di seguire dal suo elenco.
+e una puntina accanto al nome segna un mob che hai scelto di seguire dal suo elenco. Il **pulsante Mob** nella barra del
+titolo (nuovo, per la prossima versione) apre quell'elenco, o [la finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro)
+se l'hai accesa: allora giocatori e mob sono a schermo insieme.
 
 ## L'elenco
 
@@ -176,7 +178,8 @@ scontro. Durante la [demo](#modalità-demo) vale solo la vista minima, perché s
 - **Un clic sul pulsante con l'occhio** nella barra del titolo, presente mentre qualcosa è fuori: tutto si mostra fino
   alla fine dello scontro. Il suo tooltip dice cosa è nascosto e perché.
 - Scrivi **`/atw view`**: lo stesso. Se non c'è nulla di nascosto apre le impostazioni della vista in combattimento.
-- `/atw focus` riporta la barra del pull e apre il suo elenco.
+- `/atw focus` (e il pulsante Mob) riporta la barra del pull e apre il suo elenco, o la
+  [finestra dei mob](Dungeon-Focus-it#una-finestra-tutta-loro), che si fa da parte con la barra.
 - Per tenerle sempre: spegni *Vista minima in combattimento*, o metti *Barra del pull* o *Striscia del Coach* su
   *Sempre* nella [card Vista in combattimento](Settings-it#vista-in-combattimento).
 

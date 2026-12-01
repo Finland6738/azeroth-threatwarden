@@ -70,7 +70,7 @@ yet ([all previews: English and Italian, three themes](docs/specs/mockups/previe
 | **Combat Report** | Every fight recorded while it happens; at the end, threshold crossings, time in danger, tank changes | M4 (MVP) |
 | **Threat Timeline and Replay** | How threat moved during a fight, with play, pause and seek; estimates and gaps clearly marked | M5 |
 | **Threat Analytics** | Descriptive numbers per fight and across fights, and an export to copy; no blame rankings | M6 |
-| **Multi-target / Dungeon Focus** | The mobs where your group is closest to losing aggro, if the client allows it | M7 |
+| **Multi-target / Dungeon Focus** | The mobs where your group is closest to losing aggro, if the client allows it; in the next release also in a [window of their own](docs/wiki/Dungeon-Focus.md#a-window-of-its-own), off by default | M7, M11.1b |
 | **Zero-clutter** | The window opens with combat if you want, a minimal combat view, parts your role or group does not need step aside, one click brings them back | M9 (`v0.9.0`) |
 | **Why did we lose aggro?** | A card for each time a non-tank took the enemy, with what was recorded and a link to the replay | M10 (`v0.10.0`) |
 | **Profiles and Heatmap** | Presets for tanks, damage dealers and healers; colour-blind friendly states | M8 |
