@@ -223,4 +223,6 @@ Focus are as in `v0.10.0` (MT-07 holds), and no sample is kept per mob. The moni
 - Done when:
   - [x] The owner's answer is recorded (column off); changelog promoted, status updated; the checks are green (quick and
     long); then the dry run, the tag `v0.11.0` and its GitHub Release.
-  - *Done (2026-12-01)*: prepared as scoped. Not verified in the game.
+  - *Done (2026-12-01)*: prepared as scoped; the dry run was green and
+    [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0) is published (tag on `af7a18d`);
+    CurseForge skipped by the workflow (not set up, Q6). Not verified in the game.
