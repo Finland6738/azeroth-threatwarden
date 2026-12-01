@@ -75,6 +75,18 @@ All notable changes to this project are documented here. The format follows
   with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+- M12.1: specification of *role signals* (SPEC-04 §8, for `v0.12.0` after M11's release, behind the `rolesignals` switch):
+  the Coach adapts to the role with what the addon already reads. The tank is told when **another mob it holds may
+  change hands** within 10 s (predicted, needs the Dungeon Focus and Time-to-Pull) and when someone close to the pull
+  sees their threat drop; a healer, when their threat is high on **several mobs**; healers and damage dealers, when
+  their own threat drops. A **threat drop seen in the samples** is a fall of at least 25 points from 50 % or more
+  within a second, never across a gap or a change of holder or mob; when raw threat is readable it counts only if the
+  unit's own threat fell, otherwise its reading is a hypothesis worded *probably*, never a cause and never an alert. In
+  the report a drop is only a calculated fact. A feasibility table gives a verdict for every signal of the idea: a
+  resisted taunt, a resisted threat drop and specific abilities wait for the probe (P7) and the owner, because the
+  combat log is not readable and recognising casts or auras would name abilities; redirected threat cannot be
+  measured. Three settings, on by default and in every profile, with no new saved-data schema. Proposed answers in
+  SPEC-09 Q42 (detailed), Q53 and Q54; decisions SPEC-00 D42–D44.
 
 ### Fixed
 

@@ -188,6 +188,7 @@ scritto; un comando di quella parte risponde che arriva in una versione successi
 | `zeroclutter` | *In combat only*, vista minima in combattimento, parti tolte per ruolo e gruppo, pulsante `eye`, card *Combat view*, `/atw view` ([SPEC-03 §7](SPEC-03-threat-monitor-ui.md#7-zero-clutter-m9)); nuovo in M9.2 | M9.R (`v1.1.0`, dopo la `v1.0.0`) |
 | `aggrolost` | le card *Aggro lost* del report, il tooltip del marcatore, il collegamento al replay, le righe dell'esportazione e la mediana del picco nel confronto ([SPEC-05 §11](SPEC-05-recording-report-replay.md#11-aggro-lost-m10)); nuovo in M10.2 | M10.R (`v1.2.0`, dopo la `v1.1.0`) |
 | `timetopull` | il Time-to-Pull per mob: unità seguite e anelli per mob, il passo dei mob caldi della rotazione, la colonna *Pull in* del Dungeon Focus con il tooltip e la frase della barra del pull ([SPEC-07 §8](SPEC-07-multi-target-heatmap-profiles.md#8-time-to-pull-per-mob-m11)); nuovo in M11.2 (fatto: il modello nel tracker e in `Data/MobRisk.lua`, la riga di `/atw debug`; la colonna è di M11.3) | M11.R (`v1.3.0`, dopo la `v1.0.0`) |
+| `rolesignals` | i segnali di ruolo del Coach (T8, T9, D6, D7), il calo di threat visto nei campioni (`Data/ThreatDrop.lua`, `THREAT_DROP`), la riga dei cali del report, la card *Signals* e la sezione *Signals* di `/atw debug` ([SPEC-04 §8](SPEC-04-alerts-coach.md#8-segnali-di-ruolo-m12)); nuovo in M12.2 | M12.R (`v0.12.0`, dopo il rilascio di M11) |
 
 ## 4. Librerie
 

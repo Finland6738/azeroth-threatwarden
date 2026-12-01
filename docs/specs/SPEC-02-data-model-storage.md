@@ -503,6 +503,31 @@ Per **personaggio**; i limiti in `Config.SIZES.settings`.
 - Una `settings` che non è una tabella va in `corrupt` (§3.4); un valore sbagliato torna a `nil`.
 - `/atw reset` riporta `pos` e `size`; *Reset settings* non le tocca.
 
+### 3.16 Le chiavi dei segnali di ruolo (M12)
+
+Fissate in **M12.1** ([SPEC-04 §8.8](SPEC-04-alerts-coach.md#88-impostazioni-profili-e-preset)), realizzate **tutte**
+da **M12.2**, anche con l'interruttore `rolesignals` spento. Per **account**; i predefiniti in `Config.SIGNALS_DEFAULTS`.
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.signals` | tabella | `{}` | — | |
+| `settings.signals.otherMob` | booleano | `true` | — | la regola T8 del Coach (un altro mob che il giocatore tiene può passare di mano) |
+| `settings.signals.spread` | booleano | `true` | — | la regola D6 (il guaritore in WARNING su più mob) |
+| `settings.signals.drop` | booleano | `true` | — | le regole D7 e T9 (il calo di threat visto nei campioni) |
+| `profiles.<id>.signals.*` | booleano | `true` nei tre preset | la regola della stessa chiave sotto `settings` | le tre chiavi nuove di `Config.PROFILE_KEYS`, gruppo `signals` |
+
+- **Nessuno schema nuovo** (l'account resta allo schema **9**, il personaggio allo **3**), come §3.14 e §3.15: sono solo
+  chiavi nuove, senza valori nuovi di enumerazioni, quindi una versione precedente le lascia come sono (§3.4, punto 7) e
+  continua a scrivere il resto. Il piano di M12 scriveva *the next account schema*: M12.1 lo toglie perché nulla lo
+  chiede ([Q54](SPEC-09-risks-open-questions.md)).
+- I predefiniti aggiungono le chiavi in `settings` e in ogni profilo già salvato (con il valore del preset, `true`);
+  nessuna scelta salvata cambia (DAT-20, con il suo test dai dati degli schemi 9 e 8, idempotente).
+- Un valore sbagliato torna al predefinito (in un profilo al preset, §3.11); una `signals` che non è una tabella va in
+  `corrupt` (§3.4) e torna ai predefiniti.
+- *Reset settings* le riporta ai predefiniti con le altre chiavi dei profili (SPEC-07 §4.4).
+- Non si salvano: i cali, l'ultimo calo, i conteggi di `/atw debug`. Le sessioni registrate (§4) non cambiano: le regole
+  nuove usano quattro codici nuovi dentro gli eventi `H` (SPEC-04 §8.5), senza colonne né campi nuovi.
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione

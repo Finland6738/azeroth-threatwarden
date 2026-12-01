@@ -4,7 +4,8 @@
 > dell'esito del probe M0, come M2 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D7): avvisi e Coach
 > leggono solo gli stati e i valori del monitor ([SPEC-03](SPEC-03-threat-monitor-ui.md)), quindi valgono per i tre
 > esiti del probe (§2.5); ciò che il probe può cambiare è marcato **[probe Pn]**, ciò che solo il gioco può dire
-> **[da provare in gioco]**. Piano per step in §6.
+> **[da provare in gioco]**. Piano per step in §6. I segnali di ruolo di M12 (idea B, dietro l'interruttore
+> `rolesignals`) sono in §8, completata in **M12.1** (2026-12-01).
 
 Due parti, due interruttori ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)), spenti fino a
 M3.R e accesi dalla `v0.3.0`:
@@ -249,6 +250,9 @@ prima vera in ordine di priorità.
 | **D5** `safe` | dps, healer | SAFE con un tank noto; in `values` con un trend di confidenza almeno media non oltre +2 punti/s; in `state` `g = 0` | `COACH_SAFE` *The tank has enough margin according to current data.* (in `state` `COACH_SAFE_STATE` *You are below the tank's threat.*) | `COACH_WHY_P_SAFE` *Your threat is %d %%, steady or falling (%s confidence).* (in `state` `COACH_WHY_STATE`) | stimata (`state`: rilevata) | quella del trend (`state`: alta) | 10 | 15 s |
 | **A1** `insufficient` | tutti | in combattimento con un mob e nessun'altra regola vera: la riga del giocatore è UNKNOWN, la modalità è `none`, il tank è sconosciuto, o in `values` il trend è *Insufficient data* (§2.5) | `COACH_INSUFFICIENT` *Not enough data for advice.* | il motivo: quelli dell'elenco (*Secret value*, *Stale*, *Insufficient data*…, `WHY_*` di M2.5) o `COACH_WHY_UNKNOWN_TANK` *No one on the list is known to hold the mob.* | — | — | 0 | 0 |
 
+*M12.1*: con l'interruttore `rolesignals` le tabelle hanno anche **T8**, **T9** (tank), **D6** (healer) e **D7** (healer e
+dps), con le loro chiavi e priorità in [§8.5](#85-i-segnali-per-ruolo).
+
 - I quattro messaggi della fonte (§5.2) sono D3, D4, D5 (e T7) e A1. Gli altri sono proposte di questo documento.
   D4 e D2 dicono, dal 2026-11-26, cosa fare con le soglie decise dal proprietario (Q7): D4 non dice più *You are close
   to the risk threshold* / *Sei vicino alla soglia di rischio* della fonte, ma di ridurre danni o cure, i lanci o i rank
@@ -310,6 +314,8 @@ le prova il test delle parole di M3.3 (`test_coach_wording.lua`).
   confidenza. Una previsione con confidenza bassa non si mostra.
 - **WR-02** MUST (ipotesi, categoria *ipotesi*): *probably* / *probabilmente*, mai come causa, mai negli avvisi. In M3
   **nessuna** regola è un'ipotesi: la prima (nel report, M4 e oltre) seguirà questa regola.
+  *M12.1*: le prime regole di base *ipotesi* sono le forme `scaled` di D7 e T9, dietro l'interruttore `rolesignals`;
+  le regole in più WR-08–WR-12 sono in [§8.6](#86-le-nuove-regole-delle-parole).
 - **WR-03** MUST (**COA-05**, nessuna causa): nessun messaggio dice perché la threat è salita o perché l'aggro è passata:
   vietate *because*, *due to*, *caused by*, *after your*, *since you*, *perché*, *a causa di*, *per colpa di*, *dovuto a*,
   *dopo il tuo*. La **motivazione** spiega su quali dati poggia il consiglio (percentuali, soglie, trend, stato del
@@ -493,3 +499,294 @@ Ogni test che passa per il monitor gira sui tre esiti del probe (`Fight.OUTCOMES
 - **[da provare in gioco]** (checklist M3.6): il kit sonoro 8959 su Forever e il suo volume; il tasto nelle
   impostazioni dei tasti del gioco; che cosa fa l'avviso nativo e se si duplica; la leggibilità della striscia e
   dell'effetto del bordo in combattimento; se 8 s di cooldown sono giusti (Q12); se i messaggi aiutano davvero (Q11).
+
+## 8. Segnali di ruolo (M12)
+
+Idea **B** del proprietario (2026-11-27, [issue 87](https://github.com/Finland6738/azeroth-threatwarden/issues/87),
+[M12](../roadmap/M12-role-signals.md)): segnali che si adattano al ruolo, costruiti **solo** con ciò che l'addon legge.
+Completata in **M12.1** (2026-12-01) **prima** del probe (D7, come M7 e M11): ogni segnale ha la sua forma per i tre esiti
+(§8.4, §8.5), e ciò che il probe può cambiare sono costanti (§8.4) o verdetti (§8.3). Dietro l'interruttore
+**`rolesignals`**, spento su `main` fino a M12.R (`v0.12.0`, dopo il rilascio di M11). Risposte proposte in
+[SPEC-09 Q42, Q53, Q54](SPEC-09-risks-open-questions.md), decisioni
+[SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D42–D44, rischio R17.
+
+### 8.1 Che cosa si legge, e che cosa no
+
+Fatti dal dump di Forever (`../WoW-Addons/docs/api.json`, interfaccia 16001, build 70170; consultato, mai copiato,
+[ADR 0002](../adr/0002-wow-forever-target-and-api-dump.md)):
+
+- **La threat** c'è: `UnitDetailedThreatSituation(unit, mobGUID)` → `isTanking`, `status`, `scaledPercentage`,
+  `rawPercentage`, `rawThreat`; `UnitThreatSituation`, `UnitThreatLeadSituation`, `UnitThreatPercentageOfLead`; gli
+  eventi `UNIT_THREAT_LIST_UPDATE` e `UNIT_THREAT_SITUATION_UPDATE`; `C_Secrets.ShouldUnitThreatValuesBeSecret` e
+  `ShouldUnitThreatStateBeSecret`. È ciò che M2, M7 e M11 leggono già ([ADR 0004](../adr/0004-threat-from-the-unit-threat-api-sampled-in-combat.md)).
+- **Il combat log no**: `CombatLogGetCurrentEventInfo` **non** è nel dump; gli eventi `COMBAT_LOG_EVENT_UNFILTERED` e
+  `COMBAT_LOG_EVENT` ci sono ma **senza payload**; `C_CombatLogSecure.GetCurrentEventInfo` e
+  `C_CombatLogInternal.GetCurrentEventInfo` compaiono come sistemi ma non fra i globali (per i loro nomi, sono per
+  l'interfaccia del gioco); `C_CombatLog` ha solo filtri, limiti e `IsCombatLogRestricted`. Senza combat log non si vede
+  **chi** ha mancato **che cosa**: nessun *resist*, *miss* o *immune* di un'abilità precisa (R3, probe P7).
+- **I lanci** ci sono: `UNIT_SPELLCAST_SUCCEEDED`, `UNIT_SPELLCAST_START`, `UNIT_SPELLCAST_SENT`,
+  `UNIT_SPELLCAST_FAILED` con `spellID`; `UnitCastingInfo`, `UnitChannelInfo`; `C_Spell.GetSpellName`; il segreto da
+  `C_Secrets.ShouldUnitSpellCastBeSecret` e `GetSpellCastSecrecy`. Dicono **che** un membro del gruppo ha lanciato un
+  incantesimo, non **che effetto** ha avuto sul mob.
+- **Le aure** ci sono: `UNIT_AURA`, `C_UnitAuras.GetAuraDataByIndex`, `GetUnitAuraBySpellID`, `GetUnitAuras`; il segreto
+  da `C_Secrets.ShouldUnitAuraIndexBeSecret`, `ShouldSpellAuraBeSecret`, `GetSpellAuraSecrecy`. `UnitAura`, `UnitBuff`,
+  `UnitDebuff` non ci sono.
+- **`UNIT_COMBAT`** (`unitTarget`, `event`, `flagText`, `amount`, `schoolMask`) c'è: il testo di combattimento di
+  un'unità (colpita, mancata, resistito…), **senza** l'incantesimo e senza chi l'ha lanciato.
+- **Il ruolo**: `UnitGroupRolesAssigned` (e `UnitGroupRolesAssignedEnum`), `PLAYER_ROLES_ASSIGNED`; anche
+  `GetSpecializationRole`, che resta fuori (D26).
+
+Per riconoscere un taunt, un calo o un reindirizzamento da lanci o aure bisognerebbe tenere un elenco di ID di
+incantesimi, cioè **riconoscere abilità**: COA-04, WR-04 e la risposta del proprietario a [Q11](SPEC-09-risks-open-questions.md)
+lo vietano (ammesso solo il generico *rank più bassi*). M12 non lo fa ([Q42](SPEC-09-risks-open-questions.md)).
+
+### 8.2 Principi
+
+- **RS-01** MUST: i segnali nascono **solo** dalle letture della threat che il monitor (SPEC-03) e il tracker dei mob
+  (SPEC-07 §1, §8) fanno già, attraverso `Core/Compat.lua`. M12 non aggiunge API a Compat e non registra eventi del
+  combat log, `UNIT_SPELLCAST_*`, `UNIT_AURA` o `UNIT_COMBAT`.
+- **RS-02** MUST: nessuna abilità, incantesimo, talento, oggetto, postura o classe **nominata o riconosciuta**, nemmeno
+  dentro il codice: nessun elenco di ID di incantesimi (COA-04, WR-04, Q11, Q42).
+- **RS-03** MUST: ogni segnale è un **consiglio del Coach** con la sua base (ADR 0003) e la sua motivazione con i dati
+  (§2.2); un'**ipotesi** dice *probably* / *probabilmente*, mai una causa (WR-02, WR-03), e la motivazione finisce con
+  *The cause is not known.* M12 **non aggiunge avvisi**: nessun tipo nuovo in §1.2, nessun suono, nessun bordo.
+- **RS-04** MUST: ogni ruolo vede **solo** i suoi segnali (§8.5). Il ruolo è quello del Coach (§2.1, riga per riga),
+  non quello del profilo (PR-08); il profilo porta soltanto le chiavi che li accendono (§8.8).
+- **RS-05** MUST: un'ipotesi **non prende mai il posto** di un fatto o di una previsione: le regole di base *ipotesi*
+  hanno priorità **20**, sotto ogni altra regola del ruolo tranne le rassicurazioni D5 e T7 (10).
+- **RS-06** MUST: un calo non si conta mai attraverso un buco, una lettura vecchia, un cambio di chi tiene il mob o di
+  mob, una lettura *state only* o `none`, un valore segreto, né sulla riga di chi tiene il mob (§8.4).
+- **RS-07** MUST: nessuna lettura in più, nessun frame in `Data/ThreatDrop.lua`, nessuna allocazione per aggiornamento
+  dopo il riscaldamento (ARC-06); nessun nome negli eventi del Bus, nelle impostazioni e in `/atw debug`.
+- **RS-08** MUST: con l'interruttore `rolesignals` spento il Coach, gli avvisi, il report, l'esportazione e la demo sono
+  quelli della `v1.3.0`: nessun calo calcolato, nessun evento, nessuna regola nuova valutata, nessuna card; nei dati
+  salvati solo le chiavi di §8.8 con i predefiniti.
+
+### 8.3 Fattibilità: un verdetto per ogni segnale dell'idea B
+
+Verdetti: ***costruito*** (con i dati di oggi, nella sua categoria), ***costruito come ipotesi***, ***aspetta P7 e il
+proprietario*** (le API ci sono ma servirebbe riconoscere abilità: Q42), ***non fattibile*** (il dato non è leggibile
+da un addon).
+
+| # | Segnale | API o evento che servirebbe | Nel dump | Domanda del probe | Categoria | Verdetto e motivo |
+|---|---|---|---|---|---|---|
+| B1 | DPS che si avvicina in fretta sul **mob monitorato** (tank) | `UnitDetailedThreatSituation` (percentuale scalata), il trend del monitor (SPEC-03 §2.5) | sì (`Unit`) | P2 (i valori), P3 (segreti), P4 (pull al 100 %), P6 (eventi) | prevista | ***costruito***: è T4 dalla `v0.3.0` (§2.2); M12 non lo cambia e lo mette fra i segnali del tank. Mischia o distanza non servono: la percentuale scalata vale già 100 al pull (SPEC-07 §8) |
+| B2 | DPS che si avvicina in fretta su **un altro mob** (tank) | `UnitDetailedThreatSituation` sui token degli altri mob (`nameplateN`, `focus`, `bossN`, target dei membri) e il tempo al pull di M11 (`entry.pullIn`) | sì | P5 (altri mob), P3, P6, P10 (costo) | prevista | ***costruito***: la regola T8 (§8.5), solo con `multitarget` e `timetopull` accesi; nessuna lettura in più |
+| B3 | Threat del **guaritore su più mob** | `UnitDetailedThreatSituation` / `UnitThreatSituation` di `player` su ogni mob del tracker (`entry.selfState`), `UnitGroupRolesAssigned` | sì | P5, P3, P9 (ruoli) | calcolata (un conteggio di stati rilevati) | ***costruito***: la regola D6 (§8.5), solo con `multitarget` acceso |
+| B4 | **Calo di threat visto nei campioni** | `UnitDetailedThreatSituation` (scalata e, se leggibile, `rawThreat`) letta dal monitor a 5 Hz | sì | P2 (threat grezza leggibile, scala), P3, P6 e P10 (un calo vero si vede a 5 Hz? quanto spesso un buco gli somiglia?) | calcolata (il calo); ipotesi (la sua lettura, senza threat grezza) | ***costruito come ipotesi***: §8.4, le regole D7 e T9 (§8.5) e le righe del report (§8.7) |
+| B5 | **Taunt resistito** | combat log (`SPELL_MISSED` del taunt); oppure `UNIT_SPELLCAST_SUCCEEDED` del tank con il riconoscimento del taunt, più il target del mob che non cambia (`UNIT_TARGET`) o `UNIT_COMBAT` sul mob | combat log **no** (`CombatLogGetCurrentEventInfo` assente, eventi senza payload); lanci, `UNIT_TARGET`, `UNIT_COMBAT` sì | P7 (combat log; `spellID` dei lanci del gruppo non segreto; target del mob entro 0,5 s); `UNIT_COMBAT` **non** è nel probe | rilevata (il lancio), ipotesi (il *resistito*) | ***aspetta P7 e il proprietario***: dal combat log non fattibile; dai lanci servirebbe riconoscere il taunt (RS-02, Q42 alternativa (a)) |
+| B6 | **Calo di threat resistito** (un'abilità di calo senza effetto) | combat log; oppure il lancio riconosciuto più *nessun calo visto* (B4) subito dopo | combat log no; lanci sì | P7; P6 e P10 per il *nessun calo* | ipotesi | ***aspetta P7 e il proprietario***: senza riconoscere l'abilità l'assenza di un calo non dice nulla |
+| B7 | **Threat reindirizzata** (verso il tank) | combat log; oppure l'aura del reindirizzamento (`UNIT_AURA`, `C_UnitAuras.GetUnitAuraBySpellID`) | combat log no; aure sì | P7; le aure **non** sono nel probe | rilevata (l'aura); la threat spostata **non** si misura | ***non fattibile*** per la quantità spostata (la threat grezza del tank sale per molte ragioni e non si separa); vedere l'aura vorrebbe dire riconoscerla: aspetta P7 e il proprietario (Q42) |
+| B8 | **Abilità precise** di calo o di aggro (quelle nominate dall'idea B) | `UNIT_SPELLCAST_SUCCEEDED` dei membri (`spellID`), `C_Spell.GetSpellName` per il nome | sì | P7 (`spellID` leggibile in istanza) | rilevata (il lancio) | ***aspetta P7 e il proprietario***: riconoscerle vuol dire nominarle (COA-04, Q11); il loro **effetto** sulla threat, senza nome, è già B4 |
+
+- Nessun segnale che ha bisogno del combat log o che nomina un'abilità è pianificato per la costruzione (D42). Anche se
+  P7 trovasse il combat log leggibile, B5–B8 restano fermi finché il proprietario non risponde a Q42.
+- Un segnale che *aspetta P7 e il proprietario* si riapre solo con una nuova risposta a Q42 e uno step nuovo:
+  M12.2–M12.5 non ne costruiscono nessuna parte (nemmeno la registrazione di lanci o aure).
+
+### 8.4 Il calo di threat visto nei campioni (`Data/ThreatDrop.lua`)
+
+Un **calo** è un fatto **calcolato** dalle letture del monitor; che cosa voglia dire è un'**ipotesi**, tranne quando la
+threat grezza lo dice (forma `raw`). La percentuale scalata è **relativa** a chi tiene il mob (SPEC-03 §1.6): scende
+quando la threat dell'unità cala **o** quando quella del detentore sale. Per questo:
+
+- **Letture**: quelle del monitor, cioè le righe di `Data/ThreatModel.lua` sul mob monitorato, a `THREAT_UPDATED`
+  (circa 5 Hz). Per ogni riga `ThreatDrop` tiene, in array fatti con la riga, le letture **valide** dell'ultimo
+  `span`: lettura `values`, fresca (non `stale`), percentuale scalata finita e non segreta, con detentore noto
+  (`ThreatState.tank`) e lo stesso mob. Il tracker dei mob **non** dà cali (letture troppo rade; Q53).
+- **Chi**: ogni riga in `values` **tranne** quella di chi tiene il mob (la sua percentuale è 100) e tranne una riga
+  che lo ha tenuto dentro l'ultimo `span`.
+- **Quando è un calo**: alla lettura nuova `c` di una riga, con `b` la lettura valida con la percentuale **più alta**
+  fra quelle dell'ultimo `span` prima di `c`, senza interruzioni:
+  - `p(b) ≥ from` e `p(b) − p(c) ≥ points`;
+  - chi tiene il mob lo tiene da almeno `settle` secondi (dal suo `AGGRO_CHANGED` o da `COMBAT_STARTED`): all'inizio
+    di un pull la threat del tank cresce così in fretta che le percentuali degli altri scendono senza alcun calo;
+  - nessun altro calo della stessa riga sullo stesso mob negli ultimi `again` secondi (un calo si conta **una** volta).
+- **Interruzioni** (la serie riparte da `c`, nessun calo): un buco (fra due letture valide più di `span`, oppure in
+  mezzo una lettura `stale`, `state`, `none`, segreta o UNKNOWN), un cambio di chi tiene il mob, un cambio di mob
+  monitorato, l'uscita della riga dalla lista (MON-05: una riga che lascia la lista **non** è un calo, Q53),
+  `COMBAT_STARTED`, `COMBAT_ENDED`, un cambio del roster, la demo che si accende o si spegne, un `/reload`.
+- **La threat grezza** (forma `raw`), quando `rawThreat` dell'unità **e** del detentore sono leggibili e non segreti in
+  `b` e in `c`:
+  - la threat grezza dell'unità è scesa almeno di `share` (`1 − raw(c)/raw(b) ≥ share`: un rapporto, la scala del
+    client non conta, P2) **e** quella del detentore no → calo, forma **`raw`**, *calcolato*: la threat **propria**
+    dell'unità è calata;
+  - la threat grezza dell'unità **non** è scesa di `share` → **nessun calo** (la percentuale è scesa perché il detentore
+    è salito; contato in `/atw debug` come `holder-rose`);
+  - sono scese tutte e due di `share` → **nessun calo** (`both-fell`: qualcosa ha toccato tutta la lista del mob).
+- Altrimenti (threat grezza assente, segreta o leggibile per una sola delle due unità) → calo, forma **`scaled`**: il
+  calo della percentuale è calcolato, la sua lettura (*la threat dell'unità probabilmente è calata, non è salita quella
+  del detentore*) è un'**ipotesi**.
+- **Esiti del probe**: in `values` il calo esiste (forma `raw` o `scaled` secondo P2 e P3); in *state only* e con nulla
+  di leggibile **non** esiste (nessun numero, DAT-02): D7 e T9 non valgono e il report dice *Not available*.
+
+**Costanti** (`ThreatDrop.RULES`, un solo punto, [Q53](SPEC-09-risks-open-questions.md)):
+
+| Costante | Valore | Uso |
+|---|---|---|
+| `points` | **25** punti | il calo minimo della percentuale scalata |
+| `from` | **50** % | la percentuale minima prima del calo (sotto, un calo non cambia nulla per l'aggro) |
+| `span` | **1,0** s | la finestra delle letture e il buco massimo fra due letture valide (quello del trend del monitor, SPEC-03 §2.5) |
+| `share` | **0,25** | il calo minimo della threat grezza dell'unità, in proporzione; lo stesso per il detentore in `both-fell` |
+| `settle` | **3** s | da quanto chi tiene il mob deve tenerlo |
+| `again` | **3** s | fra due cali della stessa riga sullo stesso mob |
+| `show` | **5** s | quanto un calo resta *recente* per D7 e T9 |
+
+**Il calo** (una tabella riusata per riga, mai nomi): `{ unitKey, mobKey, at, from, to, span, kind, raw }`, con `from` e
+`to` le percentuali scalate di `b` e `c` (intere come nell'elenco), `span` i secondi fra le due letture, `kind` =
+`"raw"` o `"scaled"`, `raw` la proporzione della threat grezza calata (solo con `raw`). Sul Bus
+**`THREAT_DROP(unitKey, mobKey, kind)`** (solo chiavi; il resto con `ThreatDrop.Last(unitKey)`), emesso dopo
+`THREAT_UPDATED` della stessa lettura, solo in combattimento e con l'interruttore acceso; nella demo con il calo marcato
+`demo = true`.
+
+### 8.5 I segnali per ruolo
+
+Le regole nuove entrano nelle tabelle di §2.2 (`CoachRules.TANK`, `CoachRules.OTHER`) con le stesse colonne e valgono
+solo con l'interruttore `rolesignals` acceso, `coach.enabled` e la loro chiave (§8.8). Le precondizioni di §2.3 non
+cambiano (in combattimento, con un mob, il giocatore nella sua lista).
+
+| Id | Ruolo | Chiave | Condizione | Messaggio (chiave, proposta `enUS`) | Motivazione (chiave, proposta `enUS`) | Base | Confidenza | Prio | Cooldown |
+|---|---|---|---|---|---|---|---|---|---|
+| **T8** `tank-overtake-mob` | tank | `signals.otherMob` | interruttori `multitarget` e `timetopull` accesi, `mobs.enabled`; un mob **diverso** dal monitorato, fresco, **tenuto dal giocatore**, con `pullIn ≤ 10 s` e `pullConfidence` almeno media (SPEC-07 §8.3); il tempo più breve | `COACH_TANK_OVERTAKE_MOB` *%s may take another mob in about %d s* | `COACH_WHY_TREND_MOB` *On that mob their threat is rising by %.1f points per second (%s confidence).* | prevista | quella del tempo (media o alta) | 55 | 8 s |
+| **T9** `tank-drop` | tank | `signals.drop` | tiene il mob monitorato; un calo (§8.4) di un'altra riga **da almeno `W`** (`from ≥ W`) negli ultimi `show` secondi; il più recente | `scaled`: `COACH_TANK_DROP` *%s's threat probably dropped: %d %% to %d %%*; `raw`: `COACH_TANK_DROP_RAW` *%s's threat dropped: %d %% to %d %%* | `scaled`: `COACH_WHY_DROP_OTHER` *Their percentage fell %d points in %.1f s, the holder unchanged. The cause is not known.*; `raw`: `COACH_WHY_DROP_OTHER_RAW` *Their own threat fell by %d %% in %.1f s (raw threat). The cause is not known.* | ipotesi (`raw`: calcolata) | — | 20 | 8 s |
+| **D6** `spread` | healer | `signals.spread` | interruttore `multitarget` acceso e `mobs.enabled`; il giocatore è in WARNING o DANGER (senza tenere il mob) su **almeno 2** mob freschi: il monitorato (lo stato della sua riga) e quelli del tracker (`entry.selfState`, anche *state only*) | `COACH_SPREAD` *High threat on %d mobs: ease off healing* | `COACH_WHY_SPREAD` *You are at Warning or above on %d mobs (Warning from %d %%).* | calcolata | alta | 65 | 8 s |
+| **D7** `drop` | dps, healer | `signals.drop` | un calo (§8.4) della riga del giocatore sul mob monitorato negli ultimi `show` secondi | `scaled`: `COACH_DROP` *Your threat probably dropped: %d %% to %d %%*; `raw`: `COACH_DROP_RAW` *Your threat dropped: %d %% to %d %%* | `scaled`: `COACH_WHY_DROP` *Your percentage fell %d points in %.1f s, the holder unchanged. The cause is not known.*; `raw`: `COACH_WHY_DROP_RAW` *Your own threat fell by %d %% in %.1f s (raw threat). The cause is not known.* | ipotesi (`raw`: calcolata) | — | 20 | 8 s |
+
+**I segnali di ogni ruolo** (RS-04):
+
+| Ruolo del Coach | Segnali di M12 | Già prima |
+|---|---|---|
+| `tank` | T8 (un altro mob che può passare di mano), T9 (il calo di un altro sul proprio mob) | T4 (DPS che si avvicina sul mob monitorato, B1) |
+| `healer` | D6 (threat su più mob), D7 (il proprio calo) | D1–D5 con le parole del guaritore |
+| `dps` | D7 (il proprio calo) | D1–D5 |
+
+- **Ordine** (vale la prima vera in ordine di priorità): tank T1 100, T2 90, T3 80, T4 70, T5 60, **T8 55**, T6 30,
+  **T9 20**, T7 10; healer D1 100, D2 90, D3 80, **D6 65**, D4 60, **D7 20**, D5 10; dps come il healer senza D6.
+- T8 e D6 parlano di **altri** mob: stanno sotto i fatti del mob monitorato dello stesso livello (T5 sopra T8, D3 sopra
+  D6) e sopra le parole generiche (D6 sopra D4: dice di più). T8 vale solo per un mob tenuto dal giocatore: un mob
+  tenuto da un altro tank designato è suo (lo vede il suo addon), uno tenuto da un non tank è già DANGER `aggro` nel
+  Dungeon Focus (SPEC-07 §1.8).
+- D6 non è un segnale del DPS: l'idea B lo chiede per il guaritore, che fa threat su ogni mob del combattimento
+  (alternativa in Q54).
+- T9 guarda solo cali da `W` in su: al tank interessa che chi era vicino al pull ora non lo sia più; un calo da 55 % non
+  gli cambia nulla.
+- D7 e T9 durano `show` secondi dopo il calo, poi lasciano la striscia con il loro cooldown (COA-03). Se dopo il calo il
+  giocatore è ancora in WARNING o DANGER vale la regola di quello stato (priorità più alta); di solito è SAFE e D7 sta
+  sopra la rassicurazione D5.
+- `%s` è la chiave dell'unità (`otherKey`), mai il nome (§2.3); `%d` interi come nell'elenco; `%.1f` un decimale.
+  `CoachRules.KEYS` dice gli argomenti: `COACH_TANK_OVERTAKE_MOB` `s d`, `COACH_WHY_TREND_MOB` `f c`,
+  `COACH_TANK_DROP` e `COACH_TANK_DROP_RAW` `s d d`, `COACH_WHY_DROP_OTHER` e `COACH_WHY_DROP_OTHER_RAW` `d f`,
+  `COACH_SPREAD` `d`, `COACH_WHY_SPREAD` `d d`, `COACH_DROP` e `COACH_DROP_RAW` `d d`, `COACH_WHY_DROP` e
+  `COACH_WHY_DROP_RAW` `d f`.
+- **La striscia** (§3.1): una base *ipotesi* non ha né l'icona `predict` né la pastiglia di confidenza; il tooltip dice
+  *hypothesis* / *ipotesi* (WR-07) e la motivazione. T8 ha l'icona `predict` e la pastiglia come T4.
+- **Registrazione**: gli eventi `H` (SPEC-05 §1.4) restano com'erano, con quattro codici nuovi in `Session.RULE_CODE`:
+  `E` = T8, `F` = T9, `G` = D6, `H` = D7 (nessuno schema nuovo delle sessioni; una versione vecchia che legge un codice
+  sconosciuto mostra la regola come sconosciuta). La categoria registrata è quella della forma mostrata.
+
+### 8.6 Le nuove regole delle parole
+
+Si aggiungono a §2.4; le prova `test_coach_wording.lua` (M12.3) su tutte le chiavi `COACH_*`, `ALERT_*` e `REPORT_*`
+nelle due lingue.
+
+- **WR-08** MUST (ipotesi): ogni messaggio di base *ipotesi* (le forme `scaled` di D7 e T9) contiene una volta
+  *probably* / *probabilmente*, e la sua motivazione finisce con *The cause is not known.* / *La causa non è nota.*; un
+  messaggio di base rilevata o calcolata (anche le forme `raw`) **non** contiene *probably* né altre parole di ipotesi:
+  un fatto non si attenua.
+- **WR-09** MUST (cali): i testi del calo (`COACH_*DROP*`, `COACH_WHY_DROP*`, `REPORT_DROP*`) non dicono che cosa ha
+  fatto calare la threat né che qualcuno ha *usato* o *lanciato* qualcosa: oltre a WR-03 e WR-04 sono vietate *taunt*,
+  *resist*, *redirect*, *misdirect*, *used*, *cast*, *ability*, *spell*, *aura*, *buff*, *provocazione*, *resist*,
+  *reindirizz*, *usat*, *lanciat*, *abilità*, *incantesim*. Il consiglio *lower ranks* resta solo dov'era (D4,
+  `ALERT_WARNING`).
+- **WR-10** MUST (mai avvisi): nessuna chiave `ALERT_*` e nessuna motivazione `ALERT_WHY_*` ha base *ipotesi*; M12 non
+  aggiunge chiavi `ALERT_*`, e nessuna regola nuova emette `ALERT_RAISED`.
+- **WR-11** MUST (previsioni su altri mob): T8 segue WR-01 (*may*, *about*, per eccesso); il controllo di §2.4 che
+  ammette la base *prevista* solo per T4 e D3 la ammette anche per T8, e la base *ipotesi* solo per D7 e T9.
+- **WR-12** MUST (report): le chiavi `REPORT_DROP*` sono fatti calcolati (§8.7) e passano il controllo di REC-11:
+  nessuna parola di ipotesi nel report (D9).
+- WR-06 vale come sempre: al più 60 caratteri in `enUS` con un nome di 12 lettere e numeri di 3 cifre.
+
+### 8.7 Il report
+
+- **Nel report un calo è un fatto calcolato** dalle righe registrate (REC-10), senza la sua lettura: il report **non**
+  mostra ipotesi (REC-11 e D9 restano). Le righe sono quelle di `d` (SPEC-02 §4.2) con la regola di §8.4 e due
+  differenze: le letture sono quelle della registrazione (1–5 Hz, 2 di predefinito), quindi `span` è il passo pieno
+  della timeline, `max(3 / Hz, 1 s)` ([Q20](SPEC-09-risks-open-questions.md)); la threat grezza non si registra (D37),
+  quindi ogni calo del report ha la forma `scaled`. Chi tiene il mob viene dagli eventi `A`, il mob dai `T`, le
+  interruzioni da `G`, dalle righe con un motivo e dai periodi di combattimento (SPEC-05 §3.3).
+- **Dove**: una riga nuova della tabella delle metriche (SPEC-05 §3.2), *Percentage drops* / *Cali della percentuale*:
+  per unità quanti, e per ciascuno l'ora, il mob e *from 88 % to 40 % in 0.5 s* (calcolata); nel riepilogo per unità il
+  numero nel tooltip della riga. *State only*: *Not available* (*game states only*); nulla di leggibile: *Not
+  available*; un'unità con meno di 3 righe con un numero: *Insufficient data*. Con copertura parziale il conteggio è un
+  limite inferiore (`≥`, stimato), come i superamenti di soglia. Nessun calo: *No drop recorded* (mai *no drops*).
+- **Consigli registrati**: un `H` delle regole nuove si mostra come gli altri (l'id e la categoria registrata, per
+  esempio *D7 at 0:42 (hypothesis)*, nella card *Aggro lost* e nell'esportazione): è il ricordo di un consiglio
+  mostrato, non un'ipotesi del report.
+- Si costruisce in `Report.Build` con gli agganci di `Report.Walk` (nessun secondo giro delle righe), solo con
+  l'interruttore acceso; nulla si salva. Esportazione, confronto, Analytics, timeline e replay restano quelli della
+  `v1.3.0` (alternative in Q53).
+
+### 8.8 Impostazioni, profili e preset
+
+Una tabella nuova `settings.signals` (M12.2), **senza schema nuovo**: l'account resta allo schema **9** e il personaggio
+allo **3**, perché sono solo chiavi nuove, senza valori nuovi di enumerazioni (SPEC-02 §3.4, punto 7, come §3.14 e §3.15
+di SPEC-02); le aggiungono i predefiniti, anche con l'interruttore spento, e nessun valore salvato cambia (Q40, Q54). I
+predefiniti hanno un solo posto, `Config.SIGNALS_DEFAULTS`. Dettaglio in
+[SPEC-02 §3.16](SPEC-02-data-model-storage.md#316-le-chiavi-dei-segnali-di-ruolo-m12).
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.signals.otherMob` | booleano | `true` | — | T8 |
+| `settings.signals.spread` | booleano | `true` | — | D6 |
+| `settings.signals.drop` | booleano | `true` | — | D7 e T9 |
+
+- **Profili** (SPEC-07 §4, [ADR 0020](../adr/0020-role-profiles-are-copies-of-chosen-settings-applied-onto-the-live-settings.md)):
+  le tre chiavi entrano in `Config.PROFILE_KEYS` e il gruppo `signals` in `Config.PROFILE_GROUPS`; i predefiniti le
+  aggiungono anche ai tre profili salvati, con il valore del loro preset. **Preset**: tutte accese in `tank`, `healer` e `damager`
+  ([Q54](SPEC-09-risks-open-questions.md)): il ruolo del Coach decide già quali segnali si vedono (§8.5), e una chiave
+  che il ruolo non usa tiene il suo valore per quando il ruolo cambia (da soli, senza tank designati, il giocatore che
+  tiene il mob è tank per il Coach).
+- **Card *Signals*** (M12.4), dopo *Alerts*, solo con gli interruttori `rolesignals` e `coach`: tre interruttori con il
+  ruolo a cui servono (*Another mob may change hands (tank)*, *High threat on several mobs (healer)*, *Threat drops
+  (all roles)*), la nota *Signals that would need the combat log or name abilities are not available. See the manual.*
+  e le righe *Needs the Dungeon Focus* / *Needs Time-to-Pull* quando T8 e D6 non possono valere. Con il Coach spento i
+  controlli restano visibili e inattivi; con dati in sola lettura *Not saved* come nelle altre card.
+
+### 8.9 Interruttore, eventi, diagnostica e demo
+
+- **Interruttore `rolesignals`** (`Core/Features.lua`, nuovo in M12.2, spento fino a M12.R): spento vale RS-08;
+  `Data/ThreatDrop.lua` non registra eventi e non fa array; T8, T9, D6, D7 non si valutano; il report non calcola
+  cali; la card *Signals* e la sezione di `/atw debug` non ci sono. Le chiavi di §8.8 ci sono comunque.
+- **Bus**: `THREAT_DROP(unitKey, mobKey, kind)` (§8.4), ascoltato da `Data/Coach.lua`. `ThreatDrop` ascolta
+  `THREAT_UPDATED`, `AGGRO_CHANGED`, `TARGET_CHANGED`, `COMBAT_STARTED`, `COMBAT_ENDED`, l'evento dello Scanner che
+  ricostruisce le unità, `DEMO_CHANGED`, `CONFIG_LOADED`, `CONFIG_CHANGED`.
+- **`/atw debug`**, sezione *Signals* (solo con l'interruttore acceso): interruttore e chiavi; cali per forma (`raw`,
+  `scaled`); scartati per motivo (`gap`, `stale`, `holder`, `mob`, `settle`, `again`, `holder-rose`, `both-fell`,
+  `state`, `secret`); età dell'ultimo calo; quante volte T8, T9, D6 e D7 sono state mostrate. Mai nomi.
+- **Demo** (M12.4): il copione inventato ha un calo del giocatore (forma `scaled`), così la striscia mostra D7; nella
+  demo D6 e T8 non valgono (la demo non ha altri mob con un tempo); `demo = true`, nulla si registra.
+- **Costo** (M12.2): `ThreatDrop` lavora a `THREAT_UPDATED` su al più `maxUnits` righe, con pochi confronti per riga e
+  array fatti con la riga; al più il **3 %** in più del tick del monitor con l'interruttore acceso (misura offline come
+  SPEC-01 §5.1), memoria piatta dopo il riscaldamento. T8 e D6 guardano le voci del tracker (al più 12) una volta per
+  valutazione del Coach.
+
+### 8.10 Moduli e test per step
+
+| Step | Moduli | Test |
+|---|---|---|
+| **M12.2** | `Core/Features.lua` (`rolesignals`), `Core/Config.lua` (le chiavi intere: `SIGNALS_DEFAULTS`, le regole, `PROFILE_KEYS`, `PROFILE_GROUPS`, `PRESETS`; nessuno schema nuovo), `Data/ThreatDrop.lua` (§8.4, `THREAT_DROP`), `Data/Report.lua` (i cali con `Report.Walk`, §8.7), `Core/Diagnostics.lua` (sezione *Signals*) | `test_threat_drop.lua`: un calo a 5 Hz in `values` nelle forme `raw` e `scaled`; nessun calo a un buco, a una lettura vecchia, a un cambio di detentore o di mob, in *state only*, in `none`, con un valore segreto, sulla riga del detentore, prima di `settle`, entro `again`, all'uscita dalla lista; `holder-rose` e `both-fell`; i tre esiti del probe (`Fight.OUTCOMES`); nessuna allocazione dopo il riscaldamento; il costo; interruttore spento (nessun ascoltatore, nessun array). Aggiunte a `test_config.lua` (le chiavi nuove dai dati dello schema 9 e 8, ogni scelta salvata tenuta, valori fuori regola), `test_profiles.lua` (chiavi, preset, copia all'indietro), `test_report.lua` (la riga dei cali, *Not available*, *Insufficient data*, il limite inferiore, nessuna ipotesi), `test_features.lua`, `test_diagnostics.lua`, `test_api_boundary.lua` (nessuna API nuova) |
+| **M12.3** | `Data/CoachRules.lua` (T8, T9, D6, D7, `KEYS`), `Data/Coach.lua` (le chiavi, `THREAT_DROP`, le voci del tracker), `Data/Session.lua` (`RULE_CODE`), `Locales/` (le chiavi di §8.5 in `enUS` e `itIT`) | aggiunte a `test_coach.lua` (ogni regola per ogni ruolo; un ruolo non vede le regole degli altri; priorità e cooldown fra T1–T9 e D1–D7; un'ipotesi mai sopra un fatto; T8 mai con `timetopull` spento; D6 mai senza `multitarget`; le forme `raw` e `scaled`; interruttore spento come la `v1.3.0`), `test_coach_wording.lua` (WR-08–WR-12), `test_coach_strip.lua` (nessuna pastiglia per l'ipotesi, *hypothesis* nel tooltip), `test_alerts.lua` (nessun avviso dalle regole nuove), `test_recorder.lua` (gli `H` con i codici nuovi); `Tests/long/test_alerts_raid.lua` con i segnali accesi |
+| **M12.4** | `UI/Settings.lua` (card *Signals*), `UI/Reports.lua` (la riga dei cali), `Data/Demo.lua` (il calo inventato), manuale e anteprime | aggiunte a `test_settings.lua`, `test_reports.lua`, `test_ui_texts.lua`, `test_profiles.lua`; pagine *Alerts and Coach*, *Settings*, *Combat Reports* e la sezione *Role signals* (con i verdetti di §8.3) nelle due lingue |
+| **M12.5** | `docs/checklists/M12.md` | — |
+
+### 8.11 Cosa aspetta il probe e il gioco
+
+- **[probe P2]** se la threat grezza si legge e in che scala (forma `raw` o solo `scaled`); **[probe P3]** se in
+  istanza i valori sono segreti (allora nessun calo: D7 e T9 non valgono); **[probe P5]** gli altri mob (T8, D6);
+  **[probe P6]** e **[probe P10]** se un calo vero si vede a 5 Hz e quanto spesso un buco gli somiglia (si tarano
+  `points`, `span`, `settle`); **[probe P7]** solo per Q42: se i lanci del gruppo hanno uno `spellID` leggibile in
+  istanza; **[probe P9]** il ruolo del Coach.
+- **[da provare in gioco]** (checklist M12.5): un calo provocato apposta in un party (chi fa la prova usa una propria
+  abilità che riduce la threat; l'addon non la nomina); i segnali di ogni ruolo in un party vero; se D6 aiuta un
+  guaritore o distrae; se T9 serve al tank o in un raid è rumore (Q54); i testi della card con i font veri nelle due
+  lingue.
