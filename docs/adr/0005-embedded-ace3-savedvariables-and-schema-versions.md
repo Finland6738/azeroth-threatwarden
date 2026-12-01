@@ -50,3 +50,12 @@ its default over it; with a new schema number it works read-only instead and nev
 migration itself changes no value (the defaults add the new keys, in the settings and in every saved profile), so an
 upgrade changes nothing on screen ([SPEC-02 §3.13](../specs/SPEC-02-data-model-storage.md#313-schema-9-dellaccount-lo-zero-clutter-m9),
 Italian; the lesson of SPEC-09 Q32).
+
+## Update (2026-12-01, M12.2)
+
+Point 3 does **not** need a new schema for new keys alone, with no new enumeration value: the three keys of the role
+signals (`settings.signals.*`, booleans) and their copies in the profiles came with the account still at schema 9, as
+`char.ui.mobs` (M11.1b) and `char.ui.settings` (M11.1c) did for the character. The defaults add them, the rules check
+them, an older version leaves them as they are (SPEC-02 §3.4, point 7) and keeps writing the rest; a test loads the
+data of schemas 9 and 8 and finds every saved choice unchanged
+([SPEC-02 §3.16](../specs/SPEC-02-data-model-storage.md#316-le-chiavi-dei-segnali-di-ruolo-m12), Italian).

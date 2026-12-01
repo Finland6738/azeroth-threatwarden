@@ -62,3 +62,14 @@ roles live in the rules of `Data/Clutter.lua`, which read the assigned role them
 nothing on screen and zero-clutter works with a profile chosen by hand or with the `profiles` switch off. Adding the
 keys needed no copy step: the defaults add them to every saved profile with its preset's value
 ([SPEC-03 §7.6](../specs/SPEC-03-threat-monitor-ui.md#76-impostazioni-profili-e-preset), Italian).
+
+## Update (2026-12-01, M12.2)
+
+Three keys join `Config.PROFILE_KEYS`, in a new group `signals`: `signals.otherMob`, `signals.spread` and
+`signals.drop`, which let the role signals of the Coach show (M12, from M12.3). The three presets hold `true` for all:
+the Coach's own role (SPEC-04 §2.1, read row by row) decides which signals a player sees, so a key that a role does not
+use keeps its value for when the role changes. As with the keys of M9.2 no copy step was needed, and this time not even
+a new schema: the defaults add the keys to the settings and to every saved profile with its preset's value, no saved
+choice changes, and an older version keeps the keys it does not know
+([SPEC-04 §8.8](../specs/SPEC-04-alerts-coach.md#88-impostazioni-profili-e-preset),
+[SPEC-02 §3.16](../specs/SPEC-02-data-model-storage.md#316-le-chiavi-dei-segnali-di-ruolo-m12), Italian; SPEC-09 Q54).

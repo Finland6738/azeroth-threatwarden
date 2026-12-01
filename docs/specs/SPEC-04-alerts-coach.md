@@ -506,7 +506,8 @@ Idea **B** del proprietario (2026-11-27, [issue 87](https://github.com/Finland67
 [M12](../roadmap/M12-role-signals.md)): segnali che si adattano al ruolo, costruiti **solo** con ciò che l'addon legge.
 Completata in **M12.1** (2026-12-01) **prima** del probe (D7, come M7 e M11): ogni segnale ha la sua forma per i tre esiti
 (§8.4, §8.5), e ciò che il probe può cambiare sono costanti (§8.4) o verdetti (§8.3). Dietro l'interruttore
-**`rolesignals`**, spento su `main` fino a M12.R (`v0.12.0`, dopo il rilascio di M11). Risposte proposte in
+**`rolesignals`**, spento su `main` fino a M12.R (`v0.12.0`, dopo il rilascio di M11). **M12.2** (2026-12-01) ha
+costruito l'interruttore, le chiavi di §8.8 e il calo di §8.4 con i suoi dati nel report (§8.7). Risposte proposte in
 [SPEC-09 Q42, Q53, Q54](SPEC-09-risks-open-questions.md), decisioni
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D42–D44, rischio R17.
 
@@ -639,6 +640,23 @@ quando la threat dell'unità cala **o** quando quella del detentore sale. Per qu
 `THREAT_UPDATED` della stessa lettura, solo in combattimento e con l'interruttore acceso; nella demo con il calo marcato
 `demo = true`.
 
+**Realizzato in M12.2** (2026-12-01, `Data/ThreatDrop.lua`, `test_threat_drop.lua`):
+
+- Gli array di una riga sono un anello di `ThreatDrop.RING` = **16** posti (più di un secondo del monitor a 10 Hz con i
+  suoi eventi), fatti con la riga e tenuti; vi entrano solo le letture **dal `from` in su**, le sole che possono essere
+  `b`. Il massimo della serie (dall'ultima interruzione) fa da filtro: sotto `from`, o a meno di `points` dalla lettura
+  nuova, `b` non si cerca. Fra letture di percentuale uguale `b` è la più recente.
+- `settle` si guarda alla lettura `c`: un calo cominciato poco prima dei 3 s si conta alla prima lettura dopo, se la
+  lettura alta è ancora dentro l'ultimo `span` (come dice la regola, che guarda `b` e `c`).
+- Chi tiene il mob è `ThreatState.tank` con la sua chiave; da quando lo tiene viene da `AGGRO_CHANGED` (anche il primo
+  detentore noto di un mob in un combattimento, `oldUnitKey` nil) e da `COMBAT_STARTED`. Con un detentore sconosciuto
+  la lettura non vale (`holder`). Una riga `values` senza una percentuale finita è un buco (`gap`).
+- I conteggi di `/atw debug` contano un rifiuto quando interrompe una serie in corso (`gap`, `stale`, `holder`, `mob`,
+  `state`, `secret`) o quando scarta un calo candidato (`settle`, `again`, `holder-rose`, `both-fell`); l'uscita dalla
+  lista, l'inizio e la fine del combattimento, il roster e la demo interrompono senza contare.
+- `ThreatDrop.Last(unitKey)` dà la tabella del calo della riga (riusata: si legge, non si tiene); un nuovo combattimento,
+  la demo e un `/reload` la dimenticano, un cambio di mob o di detentore no (D7 e T9 guardano `mobKey` e `show`).
+
 ### 8.5 I segnali per ruolo
 
 Le regole nuove entrano nelle tabelle di §2.2 (`CoachRules.TANK`, `CoachRules.OTHER`) con le stesse colonne e valgono
@@ -725,6 +743,19 @@ nelle due lingue.
 - Si costruisce in `Report.Build` con gli agganci di `Report.Walk` (nessun secondo giro delle righe), solo con
   l'interruttore acceso; nulla si salva. Esportazione, confronto, Analytics, timeline e replay restano quelli della
   `v0.11.0` (alternative in Q53).
+- **Realizzato in M12.2** (i dati; la riga della scheda Reports e le sue parole sono di M12.4): due agganci nuovi della
+  passata, `hooks.event(e)` per ogni evento e `hooks.row(d, i, u)` per ogni riga di un'unità nota mentre `Report.Compute`
+  le percorre; `ThreatDrop.ReportHooks(hooks, s)` li aggiunge (insieme a `hooks.hold`, i periodi di chi tiene il mob) a
+  quelli del modello delle perdite dell'aggro, e `ThreatDrop.ReportDrops(acc, hooks)` dà **`report.drops`** =
+  `{ key = "drops", status, category, reason, value, lower, list, units }`: `list` ogni calo `{ unit, mob, t, from,
+  to, span, kind = "scaled" }` (decimi per `t` e `span`, percentuali intere), `units[i]` la cella dell'unità (`value`
+  il numero, `0` = *No drop recorded*, `list` i suoi). Le interruzioni sono quelle della regola dei segmenti della
+  timeline (`Timeline.AddBreaks`, `Timeline.Segment`: solo un segmento pieno continua la serie) più un cambio di chi
+  tiene il mob; `settle` si conta dall'`A` del detentore; una riga `2` o `3` (tiene il mob) interrompe la serie della
+  sua unità. *Not available* (`state-only` o il motivo prevalente) quando la sessione non ha nessuna percentuale;
+  *Insufficient data* (`few-values`) per un'unità con meno di 3 righe con un numero; categoria stimata e `lower` con la
+  copertura parziale dell'unità (e della sessione se ce n'è una). Con l'interruttore spento il report è quello della
+  `v0.11.0`, e anche acceso il resto del report non cambia (test).
 
 ### 8.8 Impostazioni, profili e preset
 
@@ -762,19 +793,23 @@ predefiniti hanno un solo posto, `Config.SIGNALS_DEFAULTS`. Dettaglio in
   ricostruisce le unità, `DEMO_CHANGED`, `CONFIG_LOADED`, `CONFIG_CHANGED`.
 - **`/atw debug`**, sezione *Signals* (solo con l'interruttore acceso): interruttore e chiavi; cali per forma (`raw`,
   `scaled`); scartati per motivo (`gap`, `stale`, `holder`, `mob`, `settle`, `again`, `holder-rose`, `both-fell`,
-  `state`, `secret`); età dell'ultimo calo; quante volte T8, T9, D6 e D7 sono state mostrate. Mai nomi.
+  `state`, `secret`); età dell'ultimo calo; quante volte T8, T9, D6 e D7 sono state mostrate. Mai nomi. *M12.2*: la
+  sezione la aggiunge `Data/ThreatDrop.lua` al login con `AddDebugSection` (come *Clutter*), dopo *Threat scanner*;
+  le righe dicono anche le costanti di `ThreatDrop.RULES`, le righe seguite e gli aggiornamenti; i contatori di T8, T9,
+  D6 e D7 (`ThreatDrop.shown`) li fa salire il Coach da M12.3.
 - **Demo** (M12.4): il copione inventato ha un calo del giocatore (forma `scaled`), così la striscia mostra D7; nella
   demo D6 e T8 non valgono (la demo non ha altri mob con un tempo); `demo = true`, nulla si registra.
 - **Costo** (M12.2): `ThreatDrop` lavora a `THREAT_UPDATED` su al più `maxUnits` righe, con pochi confronti per riga e
   array fatti con la riga; al più il **3 %** in più del tick del monitor con l'interruttore acceso (misura offline come
-  SPEC-01 §5.1), memoria piatta dopo il riscaldamento. T8 e D6 guardano le voci del tracker (al più 12) una volta per
+  SPEC-01 §5.1), memoria piatta dopo il riscaldamento. *Misurato in M12.2*: **+2,2 %** (149 300 → 152 600 istruzioni
+  per tick a 40 unità e 5 Hz), nessuna allocazione per aggiornamento ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)). T8 e D6 guardano le voci del tracker (al più 12) una volta per
   valutazione del Coach.
 
 ### 8.10 Moduli e test per step
 
 | Step | Moduli | Test |
 |---|---|---|
-| **M12.2** | `Core/Features.lua` (`rolesignals`), `Core/Config.lua` (le chiavi intere: `SIGNALS_DEFAULTS`, le regole, `PROFILE_KEYS`, `PROFILE_GROUPS`, `PRESETS`; nessuno schema nuovo), `Data/ThreatDrop.lua` (§8.4, `THREAT_DROP`), `Data/Report.lua` (i cali con `Report.Walk`, §8.7), `Core/Diagnostics.lua` (sezione *Signals*) | `test_threat_drop.lua`: un calo a 5 Hz in `values` nelle forme `raw` e `scaled`; nessun calo a un buco, a una lettura vecchia, a un cambio di detentore o di mob, in *state only*, in `none`, con un valore segreto, sulla riga del detentore, prima di `settle`, entro `again`, all'uscita dalla lista; `holder-rose` e `both-fell`; i tre esiti del probe (`Fight.OUTCOMES`); nessuna allocazione dopo il riscaldamento; il costo; interruttore spento (nessun ascoltatore, nessun array). Aggiunte a `test_config.lua` (le chiavi nuove dai dati dello schema 9 e 8, ogni scelta salvata tenuta, valori fuori regola), `test_profiles.lua` (chiavi, preset, copia all'indietro), `test_report.lua` (la riga dei cali, *Not available*, *Insufficient data*, il limite inferiore, nessuna ipotesi), `test_features.lua`, `test_diagnostics.lua`, `test_api_boundary.lua` (nessuna API nuova) |
+| **M12.2** | `Core/Features.lua` (`rolesignals`), `Core/Config.lua` (le chiavi intere: `SIGNALS_DEFAULTS`, le regole, `PROFILE_KEYS`, `PROFILE_GROUPS`, `PRESETS`; nessuno schema nuovo), `Data/ThreatDrop.lua` (§8.4, `THREAT_DROP`), `Data/Report.lua` (i cali con `Report.Walk`, §8.7), la sezione *Signals* (aggiunta da `Data/ThreatDrop.lua` a `/atw debug`, che `Core/Diagnostics.lua` raccoglie) | `test_threat_drop.lua`: un calo a 5 Hz in `values` nelle forme `raw` e `scaled`; nessun calo a un buco, a una lettura vecchia, a un cambio di detentore o di mob, in *state only*, in `none`, con un valore segreto, sulla riga del detentore, prima di `settle`, entro `again`, all'uscita dalla lista; `holder-rose` e `both-fell`; i tre esiti del probe (`Fight.OUTCOMES`); nessuna allocazione dopo il riscaldamento; il costo; interruttore spento (nessun ascoltatore, nessun array). Aggiunte a `test_config.lua` (le chiavi nuove dai dati dello schema 9 e 8, ogni scelta salvata tenuta, valori fuori regola), `test_profiles.lua` (chiavi, preset, copia all'indietro), `test_report.lua` (la riga dei cali, *Not available*, *Insufficient data*, il limite inferiore, nessuna ipotesi), `test_features.lua`, `test_diagnostics.lua`, `test_api_boundary.lua` (nessuna API nuova) |
 | **M12.3** | `Data/CoachRules.lua` (T8, T9, D6, D7, `KEYS`), `Data/Coach.lua` (le chiavi, `THREAT_DROP`, le voci del tracker), `Data/Session.lua` (`RULE_CODE`), `Locales/` (le chiavi di §8.5 in `enUS` e `itIT`) | aggiunte a `test_coach.lua` (ogni regola per ogni ruolo; un ruolo non vede le regole degli altri; priorità e cooldown fra T1–T9 e D1–D7; un'ipotesi mai sopra un fatto; T8 mai con `timetopull` spento; D6 mai senza `multitarget`; le forme `raw` e `scaled`; interruttore spento come la `v0.11.0`), `test_coach_wording.lua` (WR-08–WR-12), `test_coach_strip.lua` (nessuna pastiglia per l'ipotesi, *hypothesis* nel tooltip), `test_alerts.lua` (nessun avviso dalle regole nuove), `test_recorder.lua` (gli `H` con i codici nuovi); `Tests/long/test_alerts_raid.lua` con i segnali accesi |
 | **M12.4** | `UI/Settings.lua` (card *Signals*), `UI/Reports.lua` (la riga dei cali), `Data/Demo.lua` (il calo inventato), manuale e anteprime | aggiunte a `test_settings.lua`, `test_reports.lua`, `test_ui_texts.lua`, `test_profiles.lua`; pagine *Alerts and Coach*, *Settings*, *Combat Reports* e la sezione *Role signals* (con i verdetti di §8.3) nelle due lingue |
 | **M12.5** | `docs/checklists/M12.md` | — |

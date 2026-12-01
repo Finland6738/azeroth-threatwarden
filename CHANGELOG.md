@@ -56,6 +56,19 @@ All notable changes to this project are documented here. The format follows
   combat log is not readable and recognising casts or auras would name abilities; redirected threat cannot be
   measured. Three settings, on by default and in every profile, with no new saved-data schema. Proposed answers in
   SPEC-09 Q42 (detailed), Q53 and Q54; decisions SPEC-00 D42–D44.
+- M12.2: the threat drop seen in the samples, behind the new `rolesignals` switch (**off**; nothing is shown yet, the
+  Coach's signals are M12.3). `Data/ThreatDrop.lua` follows the monitor's rows of the monitored mob: a fall of at least
+  25 points from 50 % or more, measured from the highest reading of the last second, with the same holder for at least
+  3 s, once in 3 s per unit and mob, never on the holder's row. A gap, a stale, *state only*, `none` or secret reading,
+  a new holder, a new mob or the unit leaving the list starts the count again. With the raw threat of the unit and of
+  the holder readable, a drop counts only when the unit's own raw threat fell by a quarter and the holder's did not
+  (form `raw`, calculated); otherwise its reading is a hypothesis (form `scaled`). Each drop goes out on the internal
+  `THREAT_DROP` event, with keys only. In a report (with the switch on) the drops of the recorded rows are counted per
+  unit as calculated facts, at the timeline's full step and always `scaled`, with *Not available*, *Insufficient data*
+  and lower bounds as the other metrics; the rest of the report does not change. `/atw debug` has a *Signals* section
+  with the switch on. The three keys `settings.signals.*` are added to the settings and to every saved profile (on),
+  with no new schema; no saved choice changes. Offline cost: the monitor's tick about 2.2 % more with the switch on,
+  no allocation per update. Not verified in game.
 
 ## [0.11.0] - 2026-12-01
 

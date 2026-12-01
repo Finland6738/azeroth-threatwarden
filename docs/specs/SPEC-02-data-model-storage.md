@@ -506,7 +506,8 @@ Per **personaggio**; i limiti in `Config.SIZES.settings`.
 ### 3.16 Le chiavi dei segnali di ruolo (M12)
 
 Fissate in **M12.1** ([SPEC-04 §8.8](SPEC-04-alerts-coach.md#88-impostazioni-profili-e-preset)), realizzate **tutte**
-da **M12.2**, anche con l'interruttore `rolesignals` spento. Per **account**; i predefiniti in `Config.SIGNALS_DEFAULTS`.
+da **M12.2** (2026-12-01, con i test dai dati degli schemi 9 e 8 in `test_config.lua` e `test_profiles.lua`), anche
+con l'interruttore `rolesignals` spento. Per **account**; i predefiniti in `Config.SIGNALS_DEFAULTS`.
 
 | Percorso | Tipo | Predefinito | Regola | Uso |
 |---|---|---|---|---|

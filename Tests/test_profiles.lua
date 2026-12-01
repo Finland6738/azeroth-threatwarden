@@ -687,3 +687,65 @@ describe("the Combat view card writes into the active profile (SPEC-03 §7.6, M9
 		eq(profile("healer").view.focus, "auto")
 	end)
 end)
+
+describe("the keys of the role signals in the profiles (M12.2, SPEC-04 §8.8, SPEC-02 §3.16)", function()
+	before_boot(function(M) M.features = ON end)
+	local SIGNALS = { "signals.otherMob", "signals.spread", "signals.drop" }
+
+	it("are profile keys, on in the three presets", function()
+		for _, key in ipairs(SIGNALS) do truthy(C().PROFILE_PATHS["account.settings." .. key], key) end
+		for _, id in ipairs(C().PROFILE_IDS) do
+			deepEq(C().PRESETS[id].signals, { otherMob = true, spread = true, drop = true }, id)
+			deepEq(profile(id).signals, { otherMob = true, spread = true, drop = true }, id)
+		end
+	end)
+
+	it("a change lands in the active profile only, and a switch brings each profile's own back", function()
+		role("HEALER")
+		truthy(C():Set("account.settings.signals.spread", false))
+		eq(profile("healer").signals.spread, false, "copied back into the active profile")
+		eq(profile("tank").signals.spread, true)
+		role("TANK")
+		eq(S("signals.spread"), true)
+		role("HEALER")
+		eq(S("signals.spread"), false)
+	end)
+
+	it("an upgrade from data without them adds them to every saved profile with its preset, and changes nothing on screen",
+		function()
+		local saved = { schema = 9, settings = playerSettings(), profiles = {} }
+		for _, id in ipairs({ "tank", "healer", "damager" }) do
+			saved.profiles[id] = C().Copy(C().PRESETS[id])
+			saved.profiles[id].signals = nil
+			saved.profiles[id].monitor.warning = 72
+			saved.profiles[id].monitor.danger = 86
+		end
+		local seen
+		boot(function(M)
+			M.features = ON
+			M.player.role = "HEALER"
+			M.saved = { AzerothThreatwardenDB = saved, AzerothThreatwardenCharDB = { schema = 3,
+				profile = { active = "healer", auto = true, role = "HEALER" } } }
+			M.OnFilesLoaded(function()
+				seen = {}
+				M.ns.Bus.On("CONFIG_CHANGED", function(path)
+					if path:find("^account%.settings%.") then seen[#seen + 1] = path end
+				end)
+			end)
+		end)
+		for _, id in ipairs({ "tank", "healer", "damager" }) do
+			deepEq(profile(id).signals, { otherMob = true, spread = true, drop = true }, id)
+			eq(profile(id).monitor.warning, 72, id)
+		end
+		deepEq(seen, {}, "no setting changed")
+		eq(#C().issues, 0)
+	end)
+
+	it("Reset to preset puts them back on", function()
+		role("DAMAGER")
+		truthy(C():Set("account.settings.signals.drop", false))
+		truthy(P().ResetActive())
+		eq(S("signals.drop"), true)
+		eq(profile("damager").signals.drop, true)
+	end)
+end)

@@ -14,7 +14,9 @@
 --   Report.Build(id, done)                  Storage.Decode, then Compute in slices of SLICE rows or events per frame;
 --                                           done(report) or done(nil, "off" / "unknown" / "recording" / "damaged" /
 --                                           "error"); the last report is kept in memory; with the switch `aggrolost`
---                                           the report carries report.aggroLost (Data/AggroLoss.lua, SPEC-05 §11.10)
+--                                           the report carries report.aggroLost (Data/AggroLoss.lua, SPEC-05 §11.10),
+--                                           with the switch `rolesignals` report.drops (Data/ThreatDrop.lua, SPEC-04
+--                                           §8.7: the threat drops of the recorded rows, calculated)
 --   Report.Summary(session)                 `sum` (SPEC-02 §4.1) for the list, nil while the switch is off;
 --   Report.SummaryTask(session)             the same as a coroutine that yields between frames (M8.6)
 --   Report.Slicer(session, slice)           how a build is cut into frames (ARC-07): step, pause, edge
@@ -22,7 +24,9 @@
 --                                           with optional hooks, so that Data/Timeline.lua (M5.2) uses the same
 --                                           functions: hooks.state(u, m, state, from, to), hooks.hold(u, m, from, to),
 --                                           hooks.cross(u, m, t, state, event), hooks.watch(m, from, to),
---                                           hooks.holder(u, m, t, event) where the report counts an A (M6.2)
+--                                           hooks.holder(u, m, t, event) where the report counts an A (M6.2),
+--                                           hooks.event(event) for every event (M12.2); Compute also calls
+--                                           hooks.row(d, i, u) for every row of a known unit as it walks them (M12.2)
 --   Report.Intervals, Report.Prevailing(acc) the interval helpers and the prevailing reason, shared with the timeline
 --   Report.CellText(report, cell) ...       the words of the report, for the Reports tab (M4.5)
 --
@@ -272,6 +276,7 @@ local function walkEvents(s, d, acc, step)
 		elseif k == "Z" then
 			if e.a == "e" then acc.eventsCut = true end
 		end
+		if hooks.event then hooks.event(e) end
 		step()
 	end
 	endFight(acc.last)              -- an interrupted session: the open period ends at the last record
@@ -281,10 +286,12 @@ local function walkRows(d, acc, step)
 	local units, mobs = acc.units, acc.mobs
 	local NUMBERED = Session.NUMBERED
 	local keep = acc.hooks ~= nil and acc.hooks.rows == true
+	local rowHook = acc.hooks ~= nil and acc.hooks.row or nil
 	for i = 1, d.n do
 		local unit, mob = units[d.u[i]], mobs[d.m[i]]
 		local code = d.s[i]
 		if mob then mob.rows = mob.rows + 1 end
+		if unit and rowHook then rowHook(d, i, d.u[i]) end
 		if unit then
 			if NUMBERED[code] then
 				unit.numbered[#unit.numbered + 1] = i
@@ -633,10 +640,14 @@ function Report.Build(id, done)
 		local d, why = Storage.Decode(id, pause)
 		if not d then return nil, why end
 		edge()
-		local AggroLoss = ns.AggroLoss
-		local hooks = AggroLoss and AggroLoss.On() and AggroLoss.Hooks() or nil
+		local AggroLoss, ThreatDrop = ns.AggroLoss, ns.ThreatDrop
+		local losses = AggroLoss ~= nil and AggroLoss.On()
+		local hooks = losses and AggroLoss.Hooks() or nil
+		local drops = ThreatDrop ~= nil and ThreatDrop.On()
+		if drops then hooks = ThreatDrop.ReportHooks(hooks, s) end
 		local result, acc = Report.Compute(s, d, step, hooks)
-		if hooks then
+		if drops then result.drops = ThreatDrop.ReportDrops(acc, hooks) end
+		if losses then
 			edge()
 			started, first = ns.Compat.ProfileMs(), frames
 			result.aggroLost = AggroLoss.Compute(s, d, result, step, acc)   -- the same decoding and walk (§11.10)

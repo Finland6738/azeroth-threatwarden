@@ -35,7 +35,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
 			.. "recording, replay, reports, timeline, zeroclutter")
-		contains(text, "off: timetopull")
+		contains(text, "off: rolesignals, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -380,5 +380,37 @@ describe("the Time-to-pull line of the Mobs section (SPEC-07 §8.11, M11.2)", fu
 		local text = D().Report()
 		contains(text, "== Mobs ==")
 		falsy(text:find("Time-to-pull", 1, true))
+	end)
+end)
+
+describe("the Signals section (SPEC-04 §8.9, M12.2)", function()
+	before_boot(function(M) M.features = { monitor = true, rolesignals = true } end)
+
+	it("comes after the Threat scanner with the switch on: the switch, the keys, the rules and the counts, no name", function()
+		local text = D().Report()
+		local list = titles(text)
+		local at, scanner
+		for i, title in ipairs(list) do
+			if title == "Signals" then at = i end
+			if title == "Threat scanner" then scanner = i end
+		end
+		notNil(at)
+		truthy(at > scanner, "after the Threat scanner")
+		eq(list[#list], "Last errors")
+		contains(text, "switch: on")
+		contains(text, "keys: otherMob on, spread on, drop on")
+		contains(text, "drops: raw 0, scaled 0; last drop: none")
+		contains(text, "refused: gap 0, stale 0, holder 0, mob 0, settle 0, again 0, holder-rose 0, both-fell 0, state 0, "
+			.. "secret 0")
+		contains(text, "shown: T8 0, T9 0, D6 0, D7 0")
+		truthy(Mock.ns.Config:Set("account.settings.signals.spread", false))
+		contains(D().Report(), "keys: otherMob on, spread off, drop on")
+	end)
+
+	it("is absent with the switch off", function()
+		boot(function(M) M.features = { rolesignals = false } end)
+		local text = D().Report()
+		falsy(text:find("== Signals ==", 1, true))
+		deepEq(titles(text), SECTIONS)
 	end)
 end)

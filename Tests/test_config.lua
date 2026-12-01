@@ -28,7 +28,7 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 			monitor = Mock.ns.Config.MONITOR_DEFAULTS, alerts = Mock.ns.Config.ALERTS_DEFAULTS,
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
-			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS })
+			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS })
 		deepEq(AzerothThreatwardenDB.corrupt, {})
 		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
 			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 },
@@ -109,7 +109,7 @@ describe("wrong values (DAT-22)", function()
 			monitor = Mock.ns.Config.MONITOR_DEFAULTS, alerts = Mock.ns.Config.ALERTS_DEFAULTS,
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
-			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS })
+			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS })
 		local ui = AzerothThreatwardenCharDB.ui
 		eq(ui.shown, true)
 		eq(ui.locked, false)
@@ -1253,7 +1253,7 @@ describe("account schema 7 and character schema 3: profiles, heatmap, palette, m
 		deepEq(C().PALETTES, { "standard", "redgreen", "blueyellow" })
 		deepEq(C().MARKS, { "both", "text", "icons" })
 		deepEq(C().PROFILE_IDS, { "tank", "healer", "damager" })
-		eq(#C().PROFILE_KEYS, 18)
+		eq(#C().PROFILE_KEYS, 21, "18, and the three keys of the role signals (M12.2)")
 		for _, id in ipairs(C().PROFILE_IDS) do deepEq(AzerothThreatwardenDB.profiles[id], C().PRESETS[id], id) end
 		deepEq(AzerothThreatwardenCharDB.profile, { auto = true })
 		isNil(C():Get("char.profile.active"))
@@ -1625,5 +1625,121 @@ describe("account schema 9: zero-clutter (M9.2, SPEC-02 §3.13, SPEC-03 ZC-06)",
 		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 10, settings = { monitor = { show = "future" } } } } end)
 		truthy(C():IsReadOnly("account"))
 		eq(AzerothThreatwardenDB.settings.monitor.show, "future", "never written")
+	end)
+end)
+
+describe("the keys of the role signals (M12.2, SPEC-02 §3.16, SPEC-04 §8.8)", function()
+	local P = "account.settings.signals."
+	local ON = { otherMob = true, spread = true, drop = true }
+
+	-- The settings of a player of v0.11.0 (schema 9) or v1.0.0 (schema 8), many of them their own.
+	local function player(from)
+		local out = { theme = "warden", language = "itIT",
+			monitor = { warning = 75, danger = 88, rate = 6, maxUnits = 25, show = "always", sort = "risk", pinSelf = true,
+				followTargetOfTarget = false },
+			alerts = { enabled = false, window = true, visual = false, sound = true, cooldown = 15, others = "never",
+				pet = false, onlyTarget = false },
+			coach = { enabled = false }, mobs = { enabled = false, max = 4, nameplates = false },
+			recording = { enabled = false, when = "instance", rate = 3, maxSessions = 40, maxKB = 1024, notice = true },
+			heatmap = { rows = false, raidFrames = true }, palette = "blueyellow", marks = "icons" }
+		if from == 9 then
+			out.monitor.hideDelay = 25
+			out.view = { minimal = false, focus = "always", strip = "always" }
+		end
+		return out
+	end
+	local function profilesOf(from)
+		local out = {}
+		for _, id in ipairs({ "tank", "healer", "damager" }) do
+			out[id] = { monitor = { warning = 66, danger = 90, sort = "change", pinSelf = true },
+				alerts = { enabled = false, window = false, visual = true, sound = true, cooldown = 4, others = "always",
+					pet = false, onlyTarget = false },
+				coach = { enabled = false }, mobs = { enabled = false }, heatmap = { rows = false, raidFrames = true } }
+			if from == 9 then out[id].view = { focus = "always", strip = "auto" } end
+		end
+		return out
+	end
+
+	it("give a new installation the three keys on, the one place of their defaults, with no new schema", function()
+		eq(C().SCHEMAS.account, 9, "no new schema (Q54)")
+		eq(C().SCHEMAS.char, 3)
+		deepEq(C().SIGNALS_DEFAULTS, ON)
+		deepEq(C():Get("account.settings.signals"), ON)
+		for _, key in ipairs({ "signals.otherMob", "signals.spread", "signals.drop" }) do
+			local found = false
+			for _, k in ipairs(C().PROFILE_KEYS) do if k == key then found = true end end
+			truthy(found, key)
+		end
+		local group = false
+		for _, g in ipairs(C().PROFILE_GROUPS) do if g == "signals" then group = true end end
+		truthy(group)
+		for _, id in ipairs(C().PROFILE_IDS) do
+			deepEq(C().PRESETS[id].signals, ON, id)
+			deepEq(AzerothThreatwardenDB.profiles[id].signals, ON, id)
+		end
+		eq(#C().issues, 0)
+	end)
+
+	for _, from in ipairs({ 9, 8 }) do
+		it("are added to data of schema " .. from .. ", every saved choice kept", function()
+			boot(function(M)
+				M.saved = { AzerothThreatwardenDB = { schema = from, settings = player(from), profiles = profilesOf(from) } }
+			end)
+			eq(AzerothThreatwardenDB.schema, 9)
+			eq(C().found.account, from)
+			for group, values in pairs(player(from)) do
+				if type(values) == "table" then
+					for key, value in pairs(values) do eq(C():Get("account.settings." .. group .. "." .. key), value, group .. "." .. key) end
+				else
+					eq(C():Get("account.settings." .. group), values, group)
+				end
+			end
+			deepEq(C():Get("account.settings.signals"), ON)
+			local saved = profilesOf(from)
+			for _, id in ipairs(C().PROFILE_IDS) do
+				local p = AzerothThreatwardenDB.profiles[id]
+				deepEq(p.signals, ON, id)
+				for group, values in pairs(saved[id]) do
+					for key, value in pairs(values) do eq(p[group][key], value, id .. "." .. group .. "." .. key) end
+				end
+			end
+			eq(#C().issues, 0, issues())
+			falsy(C():IsReadOnly())
+			-- idempotent: a second load changes nothing
+			local first = C().Copy(AzerothThreatwardenDB)
+			Mock.Reload()
+			deepEq(AzerothThreatwardenDB, first)
+		end)
+	end
+
+	it("keep a saved choice and put a wrong value back to its default (in a profile to its preset)", function()
+		boot(function(M)
+			M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { signals = { otherMob = false, spread = "yes", drop = 0 } },
+				profiles = { healer = { signals = { spread = false, drop = "no" } } } } }
+		end)
+		deepEq(C():Get("account.settings.signals"), { otherMob = false, spread = true, drop = true })
+		contains(issues(), P .. "spread: reset")
+		contains(issues(), P .. "drop: reset")
+		deepEq(AzerothThreatwardenDB.profiles.healer.signals, { otherMob = true, spread = false, drop = true })
+		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { signals = "x" } } } end)
+		deepEq(C():Get("account.settings.signals"), ON)
+		eq(C().db.account.corrupt[1].path, "account.settings.signals")
+	end)
+
+	it("are written through Config, one rule for the settings and the profiles, and come back with Reset settings", function()
+		truthy(C():Set(P .. "drop", false))
+		falsy(C():Set(P .. "drop", "off"))
+		falsy(C():Set("account.settings.signals", {}), "a container")
+		eq(C().rules["account.profiles.tank.signals.drop"], C().rules[P .. "drop"])
+		truthy(C():ResetSettings())
+		eq(C():Get(P .. "drop"), true)
+	end)
+
+	it("are written with the rolesignals switch off, and data of a newer schema stays as it is", function()
+		boot(function(M) M.features = { rolesignals = false, profiles = false } end)
+		deepEq(C():Get("account.settings.signals"), ON)
+		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 10, settings = { signals = { drop = "future" } } } } end)
+		truthy(C():IsReadOnly("account"))
+		eq(AzerothThreatwardenDB.settings.signals.drop, "future", "never written")
 	end)
 end)

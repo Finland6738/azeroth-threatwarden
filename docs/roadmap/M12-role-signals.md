@@ -11,7 +11,7 @@ of 2026-11-27, planned on 2026-11-29
 a hypothesis is worded *probably* and never as a cause or an alert, and no class or ability is named beyond the
 owner's *lower ranks*; released as `v0.12.0` after `v0.11.0`.
 
-*State (2026-12-01): M12.1 done (the specification, [SPEC-04 §8](../specs/SPEC-04-alerts-coach.md#8-segnali-di-ruolo-m12)); nothing is built yet.*
+*State (2026-12-01): M12.1 done (the specification, [SPEC-04 §8](../specs/SPEC-04-alerts-coach.md#8-segnali-di-ruolo-m12)); M12.2 done (the threat drop and the keys, behind the switch, off); nothing is shown yet.*
 
 > **Before `v1.0.0` since 2026-12-01** ([SPEC-09 Q55](../specs/SPEC-09-risks-open-questions.md); first planned after it, owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
 > update). Built now behind the switch `rolesignals`, **off** on `main`; M12.R turns it on and tags `v0.12.0` only after
@@ -91,7 +91,7 @@ in `v0.11.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, wit
   - the *Signals* section of `/atw debug` (`Core/Diagnostics.lua`);
   - the offline cost against the monitor's tick with the switch off (at most +3 %).
 - Done when:
-  - [ ] Scripted fights give the drops of SPEC-04 §8.4 in both forms and nothing at a gap, a stale reading, a holder or
+  - [x] Scripted fights give the drops of SPEC-04 §8.4 in both forms and nothing at a gap, a stale reading, a holder or
     mob change, *state only*, `none`, a secret value, the holder's row, a unit leaving the list, before `settle` or
     within `again`; loading data of schemas 9 and 8 adds the keys and keeps every saved choice; with the switch off
     nothing is computed or registered and the report is as in `v0.11.0`.
@@ -99,6 +99,13 @@ in `v0.11.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, wit
   `test_diagnostics.lua`, `test_profiles.lua`, `test_api_boundary.lua`.
 - Real client: whether a real threat drop shows in the readings at 5 Hz, and how often a reading gap looks like one
   (P6, P10); whether raw threat is readable, so that the `raw` form exists (P2, P3).
+- *Done (2026-12-01)*: the `rolesignals` switch (off); `settings.signals.*` in the settings and in every profile, on in
+  the three presets, with no new schema (loads of schema 9 and 8 data keep every choice). `Data/ThreatDrop.lua`: rings
+  of 16 per row holding only readings from 50 % up, the series' peak as a pre-filter, both forms, every refusal counted
+  in the *Signals* section (added by the module at login, as *Clutter*), `ThreatDrop.Last`, `THREAT_DROP`. The report
+  gets `report.drops` through two new hooks of its walk (`hooks.event`, `hooks.row`) and the timeline's segment rule;
+  its row and words in the Reports tab are M12.4. Offline cost +2.2 % of the monitor's tick (149 300 → 152 600
+  instructions at 40 units and 5 Hz), no allocation per update. 2359 quick tests, 2442 with `--long`.
 
 ### M12.3 — Role-adaptive signals in the Coach
 - Branch: `step/m12-3-coach-signals`

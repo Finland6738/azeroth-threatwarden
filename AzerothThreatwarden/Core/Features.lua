@@ -27,6 +27,11 @@
 --   timetopull       Time-to-Pull per mob (SPEC-07 §8): the followed units, rings and hot pass of Data/MobTracker.lua,
 --                    the pull*/net* fields of Data/MobRisk.lua and its tie-break; only with `multitarget`; off, the
 --                    tracker, the list and the order are as in v0.10.0 (TP-07)   M11, off in v0.11.0 (SPEC-09 Q55)
+--   rolesignals      role signals (SPEC-04 §8): the threat drop seen in the samples (Data/ThreatDrop.lua, THREAT_DROP),
+--                    the drops of the report, the *Signals* section of /atw debug; from M12.3 the Coach's T8, T9, D6,
+--                    D7, from M12.4 the *Signals* card; off, nothing of it is computed or registered and the Coach,
+--                    the alerts, the report, the export and the demo are as in v0.11.0 (RS-08); the keys
+--                    settings.signals.* exist anyway   M12.R (v0.12.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -48,6 +53,7 @@ local Features = {
 	zeroclutter = true,
 	aggrolost = true,
 	timetopull = false,
+	rolesignals = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

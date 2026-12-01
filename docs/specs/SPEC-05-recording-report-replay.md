@@ -317,10 +317,15 @@ Ogni metrica nelle tre modalità (§0). *Detected* = letta (o fatto dell'addon),
 | **Qualità dei dati** (*percentuale di campioni validi*) | dai contatori: `Σq.v`, `Σq.s`, `Σq.x` sul totale dei tick (*Values 82 % · State only 0 % · Unknown 18 %*), per la sessione e per unità; poi i buchi: tempo con modalità `none`, senza mob, eventi `G` | calcolata | sì | sì | sì (*Unknown 100 %* con il motivo prevalente: *secret*…) |
 | **Morti** | eventi `D`, con l'ora; senza eventi *No death recorded* (mai *no deaths*) **[probe P7]** | rilevata | sì | sì | sì |
 | **Avvisi** | eventi `L`: quanti per tipo e quanti silenziati | rilevata | sì | sì | nessuno (gli avvisi non scattano senza stati) |
+| **Cali della percentuale** (*Percentage drops*, interruttore `rolesignals`, M12) per unità | la regola del calo di [SPEC-04 §8.4](SPEC-04-alerts-coach.md#84-il-calo-di-threat-visto-nei-campioni-datathreatdroplua) sulle righe con un numero, al passo pieno della timeline (`max(3 / Hz, 1 s)`), interrotta dalle rotture della regola dei segmenti (§4.3) e da un cambio di chi tiene il mob (eventi `A`): quanti, e per ciascuno l'ora, il mob, *from 88 % to 40 % in 0.5 s*; sempre la forma `scaled`, senza la sua lettura (REC-11) | calcolata (stimata con copertura parziale, `≥`) | sì, *Insufficient data* sotto 3 righe con un numero; *No drop recorded* senza cali | *Not available* | *Not available* |
 
 Il **riepilogo per unità** (una riga per voce di `units`, prima il giocatore, poi i tank designati, poi per numero di
 superamenti) mostra: ruolo, superamenti WARNING e DANGER, tempo in WARNING e DANGER, percentuale massima, prese
 dell'aggro, qualità dei dati. Un'unità con meno di 3 righe utili mostra *Insufficient data* nella riga intera.
+
+*M12.2* (2026-12-01): i cali sono `report.drops` (i dati, [SPEC-04 §8.7](SPEC-04-alerts-coach.md#87-il-report)), solo
+con l'interruttore `rolesignals` acceso; la loro riga nella scheda Reports e le parole sono di M12.4. Spento, il report
+è quello della `v0.11.0`.
 
 ### 3.3 Periodi e intervalli
 

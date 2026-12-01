@@ -277,3 +277,24 @@ describe("zero-clutter (M9.2)", function()
 		end
 	end)
 end)
+
+describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
+	it("Data/ThreatDrop.lua is loaded, names no game API, makes no frame and registers no game event", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		truthy(files[ADDON .. "Data/ThreatDrop.lua"])
+		local source = Mock.ReadSource(ADDON .. "Data/ThreatDrop.lua")
+		deepEq(violations("Data/ThreatDrop.lua", source, gameNames(), false), {})
+		local code = codeOnly(source)
+		for _, name in ipairs({ "CreateFrame", "RegisterEvent", "COMBAT_LOG", "UNIT_SPELLCAST", "UNIT_AURA", "UNIT_COMBAT",
+			"CombatLogGetCurrentEventInfo", "C_Spell", "C_UnitAuras", "GetSpellInfo", "spellID", "UnitName" }) do
+			falsy(code:find(name, 1, true), name)
+		end
+	end)
+
+	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0", function()
+		local count = 0
+		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
+		eq(count, 66, "64 available and 2 missing in the mock, as /atw debug says")
+	end)
+end)

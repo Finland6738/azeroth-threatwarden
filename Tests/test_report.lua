@@ -595,3 +595,196 @@ describe("recordings of the real recorder", function()
 		end)
 	end
 end)
+
+describe("the threat drops of the recorded rows (M12.2, SPEC-04 §8.7)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, aggrolost = false,
+			rolesignals = true }
+	end)
+
+	local function TD() return Mock.ns.ThreatDrop end
+
+	-- 20 s at 2 Hz: Bram (2) holds Gorrak from 0; Kor (3) at 90 % until 6.0 s, then `kor(t)`; the player at 30 %.
+	-- `extra` events are added in time order.
+	local function dropSpec(kor, extra)
+		local events = {
+			{ 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "v" }, { 0, "T", 1 }, { 0, "A", 1, 2, 0, "1" },
+			{ 0, "S", 1, 1, 0, "S", "-" }, { 0, "S", 1, 3, 0, "W", "-" },
+		}
+		for _, e in ipairs(extra or {}) do events[#events + 1] = e end
+		for i, e in ipairs(events) do e.order = i end
+		table.sort(events, function(a, b)
+			if a[1] ~= b[1] then return a[1] < b[1] end
+			return a.order < b.order
+		end)
+		events[#events + 1] = { 200, "c" }
+		local rows = {}
+		for t = 0, 195, 5 do
+			rows[#rows + 1] = { t, 1, 1, 300, "0" }
+			rows[#rows + 1] = { t, 1, 2, 1000, "3" }
+			local p, code = kor(t)
+			if p then rows[#rows + 1] = { t, 1, 3, p, code or "0" } end
+		end
+		return { units = { ME, TANK, KOR }, mobs = { BOSS }, dur = 200, events = events, rows = rows,
+			q = { v = { 40, 40, 40 }, s = { 0, 0, 0 }, x = { 0, 0, 0 } } }
+	end
+	local function fallAt(at) return function(t) return t < at and 900 or 400 end end
+
+	-- report.drops as Report.Build makes it, and the report.
+	local function dropsOf(s, hooks)
+		local d = assert(S().Decode(s))
+		hooks = TD().ReportHooks(hooks, s)
+		local report, acc = R().Compute(s, d, nil, hooks)
+		return TD().ReportDrops(acc, hooks), report
+	end
+
+	it("are calculated facts: the unit, the time, the mob, from and to, in the full step of the timeline", function()
+		local drops = dropsOf(build(dropSpec(fallAt(65))))
+		eq(drops.status, "ok")
+		eq(drops.category, "calculated")
+		eq(drops.value, 1)
+		isNil(drops.lower)
+		eq(#drops.list, 1)
+		deepEq(drops.list[1], { unit = 3, mob = 1, t = 65, from = 90, to = 40, span = 5, kind = "scaled" })
+		eq(drops.units[3].value, 1)
+		eq(drops.units[3].category, "calculated")
+		eq(drops.units[3].list[1], drops.list[1])
+		eq(drops.units[1].status, "ok")
+		eq(drops.units[1].value, 0, "No drop recorded: a fact, never invented")
+		eq(drops.units[2].value, 0, "the holder's row never drops")
+	end)
+
+	it("are always scaled and never a hypothesis (REC-11, D9)", function()
+		local drops = dropsOf(build(dropSpec(fallAt(65))))
+		for _, drop in ipairs(drops.list) do eq(drop.kind, "scaled") end
+		for _, c in pairs(drops.units) do ne(c.category, "hypothesis") end
+		ne(drops.category, "hypothesis")
+	end)
+
+	it("need the holder to hold for 3 s, and come once in 3 s on a mob", function()
+		eq(dropsOf(build(dropSpec(fallAt(10)))).value, 0, "before settle (the readings of 90 % are out of the step at 3.0 s)")
+		local again = function(t)
+			if t < 65 or (t >= 75 and t < 85) or (t >= 100 and t < 110) then return 900 end
+			return 400
+		end
+		local drops = dropsOf(build(dropSpec(again)))
+		-- 6.5 s; 8.5 s is within again; 9.5 s is 3 s later with 90 % at 8.0 s still in the step; 11.0 s is within again
+		eq(drops.value, 2)
+		eq(drops.list[1].t, 65)
+		eq(drops.list[2].t, 95)
+	end)
+
+	it("never across a break of the timeline's rule, a new holder or a reading too far", function()
+		-- a gap of ticks between 6.0 and 6.5 s
+		eq(dropsOf(build(dropSpec(fallAt(65), { { 65, "G", 0, 0, 0, "t", "-", "-", 4 } }))).value, 0, "gap")
+		-- Kor leaves the list and comes back
+		eq(dropsOf(build(dropSpec(fallAt(65), { { 62, "S", 1, 3, 0, "-", "W" }, { 64, "S", 1, 3, 0, "S", "-" } }))).value,
+			0, "exit")
+		-- the player takes the mob at 6.2 s
+		eq(dropsOf(build(dropSpec(fallAt(65), { { 62, "A", 1, 1, 2, "0", "1" } }))).value, 0, "holder")
+		-- the mode goes to state only and back
+		eq(dropsOf(build(dropSpec(fallAt(65), { { 62, "M", 0, 0, 0, "s" }, { 63, "M", 0, 0, 0, "v" } }))).value, 0, "mode")
+		-- a row without a number between b and c
+		local secret = function(t)
+			if t == 60 then return -1, "S" end
+			return t < 65 and 900 or 400
+		end
+		eq(dropsOf(build(dropSpec(secret))).value, 0, "a row without a number")
+		-- Kor read every 2.0 s: more than the step of 1.5 s at 2 Hz
+		local far = function(t)
+			if t % 20 ~= 0 then return nil end
+			return t < 80 and 900 or 400
+		end
+		eq(dropsOf(build(dropSpec(far))).value, 0, "too far")
+	end)
+
+	it("say Not available in state only and with nothing readable, Insufficient data under 3 readings", function()
+		local state = dropSpec(function() return -1, "a" end)
+		for _, r in ipairs(state.rows) do r[4], r[5] = -1, r[3] == 2 and "d" or "a" end
+		state.events[2] = { 0, "M", 0, 0, 0, "s" }
+		state.q = { v = { 0, 0, 0 }, s = { 40, 40, 40 }, x = { 0, 0, 0 } }
+		local drops = dropsOf(build(state))
+		eq(drops.status, "na")
+		eq(drops.reason, "state-only")
+		eq(drops.category, "unknown")
+		eq(drops.units[3].status, "na")
+		local none = dropSpec(function() return -1, "S" end)
+		for _, r in ipairs(none.rows) do r[4], r[5] = -1, "S" end
+		none.events[2] = { 0, "M", 0, 0, 0, "n", "S" }
+		none.events[5], none.events[6] = { 0, "S", 1, 1, 0, "U", "-" }, { 0, "S", 1, 3, 0, "U", "-" }
+		none.q = { v = { 0, 0, 0 }, s = { 0, 0, 0 }, x = { 40, 40, 40 } }
+		drops = dropsOf(build(none))
+		eq(drops.status, "na")
+		eq(drops.reason, "secret")
+		local few = dropSpec(function(t) if t <= 5 then return 900 end end)
+		drops = dropsOf(build(few))
+		eq(drops.units[3].status, "insufficient")
+		eq(drops.units[3].reason, "few-values")
+		eq(drops.status, "ok")
+	end)
+
+	it("are a lower bound with a partial coverage", function()
+		local spec = dropSpec(fallAt(65))
+		spec.rows[#spec.rows + 1] = { 196, 1, 3, -1, "S" }
+		local drops = dropsOf(build(spec))
+		eq(drops.units[3].lower, true)
+		eq(drops.units[3].category, "estimated")
+		eq(drops.units[3].value, 1)
+		eq(drops.lower, true)
+		eq(drops.category, "estimated")
+	end)
+
+	it("leave the rest of the report as it is, with the hooks of the Aggro lost model too", function()
+		local s = build(dropSpec(fallAt(65)))
+		local d = assert(S().Decode(s))
+		local plain = R().Compute(s, d)
+		local _, hooked = dropsOf(s)
+		deepEq(hooked, plain)
+		local losses = Mock.ns.AggroLoss.Hooks()
+		local drops, both = dropsOf(s, losses)
+		deepEq(both, plain)
+		eq(drops.value, 1)
+		eq(#losses.holders, 1, "the Aggro lost hooks still collect")
+	end)
+
+	it("come with Report.Build, in slices as in one pass; nothing is saved", function()
+		local s = add(build(dropSpec(fallAt(65))))
+		local sum = Mock.ns.Config.Copy(s.sum)
+		R().SLICE = 7
+		local got
+		R().Build(s.id, function(report) got = report end)
+		for _ = 1, 60 do Mock.Advance(0.05) end
+		notNil(got)
+		notNil(got.drops)
+		eq(got.drops.value, 1)
+		local plain = R().Compute(s, assert(S().Decode(s)))
+		local rest = {}
+		for k, v in pairs(got) do if k ~= "drops" then rest[k] = v end end
+		deepEq(rest, plain)
+		deepEq(s.sum, sum, "the summary does not change")
+		R().SLICE = 5000
+	end)
+end)
+
+describe("the report with the `rolesignals` switch off (RS-08)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, aggrolost = true,
+			rolesignals = false }
+	end)
+
+	it("is the report of v0.11.0: no drops, the same cells", function()
+		local s = add(build(known()))
+		local got
+		R().Build(s.id, function(report) got = report end)
+		for _ = 1, 20 do Mock.Advance(0.05) end
+		notNil(got)
+		isNil(got.drops)
+		local d = assert(S().Decode(s))
+		local hooks = Mock.ns.AggroLoss.Hooks()
+		local plain = R().Compute(s, d, nil, hooks)
+		plain.aggroLost = got.aggroLost
+		deepEq(got, plain)
+		isNil(hooks.event)
+		isNil(hooks.row)
+	end)
+end)

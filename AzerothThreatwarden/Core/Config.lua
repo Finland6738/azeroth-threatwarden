@@ -15,7 +15,8 @@
 --                                               mobs = { enabled, max, nameplates },
 --                                               recording = { enabled, when, rate, maxSessions, maxKB, notice },
 --                                               heatmap = { rows, raidFrames }, palette, marks,
---                                               view = { minimal, focus, strip } },
+--                                               view = { minimal, focus, strip },
+--                                               signals = { otherMob, spread, drop } },
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
 --   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
@@ -148,13 +149,23 @@ Config.VIEW_DEFAULTS = {
 	focus = "auto",
 	strip = "auto",
 }
+-- The role signals (M12.2, SPEC-04 §8.8, SPEC-02 §3.16, SPEC-09 Q54): which signals of the Coach may show, T8 (another
+-- mob the player holds may change hands), D6 (a healer high on several mobs), D7 and T9 (threat drops). The one place of
+-- the defaults; written with the `rolesignals` switch off too, with no new schema (the account stays at 9: only new
+-- keys, no new enumeration value); in the profiles, on in all three presets (the Coach's role picks what shows).
+Config.SIGNALS_DEFAULTS = {
+	otherMob = true,
+	spread = true,
+	drop = true,
+}
 
 -- The role profiles (schema 7 of the account, 3 of the character; SPEC-07 §4, SPEC-02 §3.11, ADR 0020, Q28). Three
 -- profiles named after the game's roles; a profile holds a value for each key of PROFILE_KEYS (paths below
 -- `account.settings.`, in the same shape as the settings). PRESETS is the one place of what each holds when new: the
 -- defaults of today, the owner's thresholds for all (D12), *pin me on top* for healers and damage dealers, alerts about
 -- other mobs for tanks (`onlyTarget` off, the alternative of Q26); the two parts of zero-clutter on *Smart* for all
--- (schema 9, SPEC-03 §7.6: the role differences are in the rules of Data/Clutter.lua, not in the presets).
+-- (schema 9, SPEC-03 §7.6: the role differences are in the rules of Data/Clutter.lua, not in the presets); the three
+-- role signals on for all (M12.2, SPEC-04 §8.8, Q54: the Coach's role decides which of them a player sees).
 Config.PROFILE_IDS = { "tank", "healer", "damager" }
 Config.ROLES = { "TANK", "HEALER", "DAMAGER" }
 Config.ROLE_PROFILE = { TANK = "tank", HEALER = "healer", DAMAGER = "damager" }
@@ -166,8 +177,9 @@ Config.PROFILE_KEYS = {
 	"mobs.enabled",
 	"heatmap.rows", "heatmap.raidFrames",
 	"view.focus", "view.strip",
+	"signals.otherMob", "signals.spread", "signals.drop",
 }
-Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap", "view" }   -- the tables of a profile
+Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap", "view", "signals" }   -- the tables of a profile
 -- "monitor.warning" -> { "monitor", "warning" }, split once (the keys are a fixed list).
 Config.PROFILE_KEY_PARTS = {}
 for _, key in ipairs(Config.PROFILE_KEYS) do
@@ -187,6 +199,8 @@ local function preset(pinSelf, onlyTarget)
 		mobs = { enabled = Config.MOBS_DEFAULTS.enabled },
 		heatmap = { rows = Config.HEATMAP_DEFAULTS.rows, raidFrames = Config.HEATMAP_DEFAULTS.raidFrames },
 		view = { focus = Config.VIEW_DEFAULTS.focus, strip = Config.VIEW_DEFAULTS.strip },
+		signals = { otherMob = Config.SIGNALS_DEFAULTS.otherMob, spread = Config.SIGNALS_DEFAULTS.spread,
+			drop = Config.SIGNALS_DEFAULTS.drop },
 	}
 end
 Config.PRESETS = {
@@ -260,6 +274,7 @@ Config.defaults = {
 			palette = "standard",     -- schema 7 (M8.4 uses it)
 			marks = "both",           -- schema 7 (M8.4 uses it)
 			view = {},                -- filled from VIEW_DEFAULTS below (schema 9, M9)
+			signals = {},             -- filled from SIGNALS_DEFAULTS below (M12.2, no new schema)
 		},
 		profiles = {},                -- the three PRESETS below (schema 7, M8.2)
 		sessions = {},                -- the recorded sessions, the oldest first (SPEC-02 §4; their content is Storage's)
@@ -293,6 +308,7 @@ for key, value in pairs(Config.RECORDING_DEFAULTS) do Config.defaults.account.se
 for key, value in pairs(Config.MOBS_DEFAULTS) do Config.defaults.account.settings.mobs[key] = value end
 for key, value in pairs(Config.HEATMAP_DEFAULTS) do Config.defaults.account.settings.heatmap[key] = value end
 for key, value in pairs(Config.VIEW_DEFAULTS) do Config.defaults.account.settings.view[key] = value end
+for key, value in pairs(Config.SIGNALS_DEFAULTS) do Config.defaults.account.settings.signals[key] = value end
 for key, value in pairs(Config.WINDOW_DEFAULTS) do Config.defaults.char.ui[key] = value end
 for key, value in pairs(Config.MOBWINDOW_DEFAULTS) do Config.defaults.char.ui.mobs[key] = value end
 
@@ -462,6 +478,10 @@ Config.rules = {
 	["account.settings.view.minimal"] = { type = "boolean" },
 	["account.settings.view.focus"] = { type = "string", enum = Config.VIEW_PARTS },
 	["account.settings.view.strip"] = { type = "string", enum = Config.VIEW_PARTS },
+	["account.settings.signals"] = { type = "table", container = true },
+	["account.settings.signals.otherMob"] = { type = "boolean" },
+	["account.settings.signals.spread"] = { type = "boolean" },
+	["account.settings.signals.drop"] = { type = "boolean" },
 	-- Config checks only that `sessions` is a table (anything else: its type in `corrupt`, a new table); every session
 	-- is checked by Data/Storage.lua (M4.3, SPEC-02 §3.7).
 	["account.sessions"] = { type = "table", container = true },
@@ -761,6 +781,10 @@ end
 -- already there (with the value of its preset). No saved value changes, `monitor.show` least of all (the lesson of
 -- Q32): nothing to do. A new schema only because v1.0.0 (schema 8) would find `show = "combat"` outside its enum and
 -- write `auto` over it; with schema 9 it works read-only instead (SPEC-02 §3.4, point 4).
+-- `settings.signals` (M12.2, SPEC-02 §3.16, SPEC-09 Q54) came with no new account schema, as `ui.mobs` did for the
+-- character: only new keys, no new enumeration value. The defaults add them, in the settings and in every profile
+-- already there (with the value of its preset, true); no saved choice is touched, and v0.11.0 keeps the keys it does
+-- not know. A step 7 that builds the profiles from older data finds no signals in the settings and takes the presets.
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.
 -- `ui.mobs` (M11.1b) came with no new schema, as `ui.autoHeight` did (M8.4b): the defaults add only the missing keys,
