@@ -17,6 +17,10 @@ most; nothing is read twice and the cost stays within the budget.
 > *Colour health by threat risk*; the classification icon follows the colour of the bar. Proposed and accepted: a
 > *compact badge* setting (icon only) for large pulls; the advice in **short forms** of two or three words, on one
 > plate at a time; the full sentence stays in the Coach strip.
+>
+> **The plates replicate the addon** (SPEC-00 D55, [Q65](../specs/SPEC-09-risks-open-questions.md)): the same states,
+> colours, icons and rules as the threat list, for the unknown too. A plate never shows what the threat list would
+> not show for the same reading.
 
 | Step | Model | Effort |
 |---|---|---|

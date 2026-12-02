@@ -2,7 +2,7 @@
 
 **Goal:** beyond threat, the Coach suggests what the character can do when a mob is on it or is casting: a **control**
 ability it knows (stun, root, slow, crowd control), an **interrupt** or a **silence** when a mob it can see is casting,
-and where to stand only as far as the game lets an addon know. The owner's request of 2026-12-02
+a **debuff** that lowers an enemy's damage or removes its buffs, and where to stand only as far as the game lets an addon know. The owner's request of 2026-12-02
 ([SPEC-09 Q60–Q62](../specs/SPEC-09-risks-open-questions.md)).
 
 **Exit criterion:** every advice names only an ability the character knows, says *you can* and never *this will*, and
@@ -12,15 +12,18 @@ read (patrol paths, the distance to an enemy) is documented as *not feasible* an
 *State (2026-12-02): planned. Nothing is built yet.*
 
 > **Scope.** With this milestone the addon moves from a threat coach to a **tactical coach**: SPEC-00 says so from
-> M17.1. Proposed until the owner says otherwise: interrupt and silence are **in** the Coach
-> ([Q61](../specs/SPEC-09-risks-open-questions.md)); *debuff* waits for the owner's definition and nothing is built
-> for it ([Q62](../specs/SPEC-09-risks-open-questions.md)).
+> M17.1. By the owner's answers of 2026-12-02: the Coach says *Interrupt* on the plate of a mob that is casting when
+> the character knows an interrupt or a silence ([Q61](../specs/SPEC-09-risks-open-questions.md), SPEC-00 D57), with
+> a setting of its own; *debuff* means lowering the damage an enemy does or removing its buffs
+> ([Q62](../specs/SPEC-09-risks-open-questions.md), SPEC-00 D56): two more kinds of the ability table, *weaken* and
+> *strip*.
 >
 > **What the dump says.** A unit's cast is readable on a nameplate unit, but *not interruptible* may be secret. There
 > are no enemy positions, no paths and no aggro radius: *watch the patrol* is at most the *new hostile mob in sight*
 > of a nameplate that appears (M13), as a hypothesis. The distance to a **group member** may be readable
 > (`UnitInRange`, `UnitDistanceSquared`): probe question P16 decides whether *move to the tank* can be more than a
-> general sentence.
+> general sentence. An enemy's buffs and debuffs are auras, which may be secret (`C_Secrets.ShouldAurasBeSecret`):
+> P16 also asks whether they can be read, and without them the Coach never says that a buff is there.
 
 | Step | Model | Effort |
 |---|---|---|
@@ -42,11 +45,12 @@ read (patrol paths, the distance to an enemy) is documented as *not feasible* an
   damage, move to the tank, move away, watch the patrol, crowd control, slow, root, stun, interrupt, silence, debuff)
   with the call or event it needs, its dump entry, its secrecy, the probe question, the category and the verdict
   (*buildable*, *buildable as a hypothesis*, *waits for P16*, *not feasible: would invent data*); the new kinds of the
-  ability table (control, interrupt, silence) and the rules TA-01… (when a mob is on a non-tank: a known control tool,
+  ability table (control, interrupt, silence, *weaken*, *strip*) and the rules TA-01… (when a mob is on a non-tank: a known control tool,
   worded as a possibility because immunity is not readable; when a followed mob casts: a known interrupt, with
   *interruptible not known* when the game hides it; never an advice on a mob the player cannot see; one advice at a
   time, below every threat advice of the same urgency); probe question **P16** (cast answers and their secrecy on
-  nameplate units; `UnitInRange` and `UnitDistanceSquared` on group members in a dungeon and a raid); the update of
+  nameplate units; `UnitInRange` and `UnitDistanceSquared` on group members in a dungeon and a raid; whether the
+  auras of an enemy can be read); the update of
   SPEC-00 §1 and §3 (the tactical coach); settings; tests per step.
 - Done when:
   - [ ] Every idea has a verdict with its reason and its source; nothing planned shows a position, a distance to an

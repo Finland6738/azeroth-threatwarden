@@ -2,7 +2,8 @@
 
 **Goal:** Threatwarden draws its **own enemy nameplates** in place of the game's: a health bar, the name, the level,
 the classification icon, the raid marker, the target highlight and a cast bar, simple and minimal, ready to carry the
-threat information of M15. The owner's request of 2026-12-02
+threat information of M15. In the interface the feature is called **Plateswarden** (the owner's name, SPEC-00 D54).
+The owner's request of 2026-12-02
 ([SPEC-09 Q60](../specs/SPEC-09-risks-open-questions.md); ADR [0023](../adr/0023-own-enemy-nameplates-replace-the-games.md),
 [0024](../adr/0024-secret-values-may-be-handed-to-display-widgets-unread.md),
 [0025](../adr/0025-nameplate-techniques-are-learned-from-other-addons-and-rewritten.md)).
@@ -33,7 +34,7 @@ taint; with another nameplate addon loaded Threatwarden draws none and says why.
 | M14.4 The plate frame: created, anchored, the game's plate hidden | Opus | high |
 | M14.5 The parts: health, name, level, classification, marker, target | Sonnet | high |
 | M14.6 The cast bar | Opus | high |
-| M14.7 The *Nameplates* card, the manual and the previews | Sonnet | medium |
+| M14.7 The *Plateswarden* card, the manual and the previews | Sonnet | medium |
 | M14.8 In-game checklist M14 | Sonnet | low |
 | M14.R Release preparation `v0.14.0` | Sonnet | medium |
 
@@ -138,14 +139,14 @@ and the game's plates are never touched.
 - Tests: `test_plate_cast.lua`; additions to `test_compat.lua`, `test_mock_game.lua`.
 - Real client: casts and channels of real mobs, interrupted casts, the bar's timing against the game's.
 
-### M14.7 — The *Nameplates* card, the manual and the previews
+### M14.7 — The *Plateswarden* card, the manual and the previews
 - Branch: `step/m14-7-plates-card`
 - Depends on: M14.6
 - Spec: SPEC-10; SPEC-03 §5; SPEC-02 (schema)
-- Scope: the *Nameplates* card in Settings (on or off, the cast bar, the size, the level, the note *Turn the enemy
+- Scope: the *Plateswarden* card in Settings (on or off, the cast bar, the size, the level, the note *Turn the enemy
   nameplates on with the game's key*, the reason when another nameplate addon stopped them), the keys
-  `settings.plates.*` with their migration; `/atw plates`; the locale keys in `enUS` and `itIT`; the wiki page
-  *Nameplates* and the *Limits and Compatibility* page in both languages; the credits of the techniques on the About
+  `settings.plates.*` with their migration; the command `/atw pw`; the locale keys in `enUS` and `itIT`; the wiki
+  page *Plateswarden* and the *Limits and Compatibility* page in both languages; the credits of the techniques on the About
   page (ADR 0025); previews.
 - Done when:
   - [ ] Every setting changes the plates at once and survives `/reload`; with the switch off the card is not there.

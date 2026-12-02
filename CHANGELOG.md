@@ -15,6 +15,11 @@ All notable changes to this project are documented here. The format follows
   ThreatPlates and Plater, code rewritten); ADR 0003 updated (the Coach may name an ability the character knows) and
   ADR 0014 (switches `plates`, `platethreat`, `classadvice`, `tactics`). M13.3 now waits for the nameplate layer of
   M14.3. SPEC-00 D47–D53, SPEC-09 R19–R22 and Q60–Q66.
+- Roadmap: the owner's answers of 2026-12-02 on M14–M17 (SPEC-09 Q61–Q63, Q65, Q66; SPEC-00 D54–D57): the nameplates
+  are called **Plateswarden** and their command is `/atw pw`; they replicate the threat list (same states, colours,
+  icons and rules, the unknown shown as unknown); *debuff* means lowering an enemy's damage or removing its buffs,
+  two more kinds of ability for M17; the classification icons follow the ecosystem's table; in M17 the Coach
+  also says *Interrupt* when a mob casts and the character knows an interrupt or a silence.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
