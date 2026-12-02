@@ -26,3 +26,4 @@ tools/local.ini
 
 # Libraries are fetched from .pkgmeta by tools/fetch_libs.py (from M1.2)
 AzerothThreatwarden/Libs/
+*.log
