@@ -296,7 +296,7 @@ avvisi per un po', o quelli su una sola unità, vedi [[Avvisi e Coach|Alerts-and
 
 ## Segnali
 
-> **Costruita, ma spenta**, anche nella `v0.11.0`: arriverà in una versione successiva (`v0.12.0`). Non verificata in
+> **Novità della `v0.12.0`.** Non verificata in
 > gioco. La card c'è solo con la card *Avvisi* e il Threat Coach accesi.
 
 Salvata nel [[profilo|Settings-it#profili-per-ruolo]] attivo, subito dopo *Avvisi*. Che cosa sono i segnali, e che cosa

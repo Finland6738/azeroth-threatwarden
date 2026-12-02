@@ -52,52 +52,6 @@ All notable changes to this project are documented here. The format follows
   with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
-- M12.1: specification of *role signals* (SPEC-04 §8, for `v0.12.0` after M11's release, behind the `rolesignals` switch):
-  the Coach adapts to the role with what the addon already reads. The tank is told when **another mob it holds may
-  change hands** within 10 s (predicted, needs the Dungeon Focus and Time-to-Pull) and when someone close to the pull
-  sees their threat drop; a healer, when their threat is high on **several mobs**; healers and damage dealers, when
-  their own threat drops. A **threat drop seen in the samples** is a fall of at least 25 points from 50 % or more
-  within a second, never across a gap or a change of holder or mob; when raw threat is readable it counts only if the
-  unit's own threat fell, otherwise its reading is a hypothesis worded *probably*, never a cause and never an alert. In
-  the report a drop is only a calculated fact. A feasibility table gives a verdict for every signal of the idea: a
-  resisted taunt, a resisted threat drop and specific abilities wait for the probe (P7) and the owner, because the
-  combat log is not readable and recognising casts or auras would name abilities; redirected threat cannot be
-  measured. Three settings, on by default and in every profile, with no new saved-data schema. Proposed answers in
-  SPEC-09 Q42 (detailed), Q53 and Q54; decisions SPEC-00 D42–D44.
-- M12.2: the threat drop seen in the samples, behind the new `rolesignals` switch (**off**; nothing is shown yet, the
-  Coach's signals are M12.3). `Data/ThreatDrop.lua` follows the monitor's rows of the monitored mob: a fall of at least
-  25 points from 50 % or more, measured from the highest reading of the last second, with the same holder for at least
-  3 s, once in 3 s per unit and mob, never on the holder's row. A gap, a stale, *state only*, `none` or secret reading,
-  a new holder, a new mob or the unit leaving the list starts the count again. With the raw threat of the unit and of
-  the holder readable, a drop counts only when the unit's own raw threat fell by a quarter and the holder's did not
-  (form `raw`, calculated); otherwise its reading is a hypothesis (form `scaled`). Each drop goes out on the internal
-  `THREAT_DROP` event, with keys only. In a report (with the switch on) the drops of the recorded rows are counted per
-  unit as calculated facts, at the timeline's full step and always `scaled`, with *Not available*, *Insufficient data*
-  and lower bounds as the other metrics; the rest of the report does not change. `/atw debug` has a *Signals* section
-  with the switch on. The three keys `settings.signals.*` are added to the settings and to every saved profile (on),
-  with no new schema; no saved choice changes. Offline cost: the monitor's tick about 2.2 % more with the switch on,
-  no allocation per update. Not verified in game.
-- M12.3: the role signals in the Coach, behind the `rolesignals` switch (**off**; nothing changes on screen until it is
-  on, and with it off the Coach is as in v0.11.0). Four new rules, each with its own `settings.signals.*` key: **T8** (tank:
-  *Kor may take another mob in about 6 s*, a prediction about another mob the player holds, only with `multitarget`
-  and `timetopull`, within 10 s and with medium or high confidence), **T9** (tank: another unit that was at the Warning
-  threshold or more dropped, in the last 5 s), **D6** (healer: *High threat on 2 mobs: ease off healing*, from the
-  states of the mobs, only with `multitarget`) and **D7** (damage dealer and healer: the player's own drop). A drop is
-  *calculated* when the raw threat says it (*Your threat dropped: 60 % to 20 %*) and a **hypothesis** otherwise (*Your
-  threat probably dropped…*, always ending *The cause is not known.*); a hypothesis has the lowest priority (20), is
-  never above a fact or a prediction and never an alert. The role is the Coach's, not the profile's. In the strip a
-  hypothesis has no confidence pill, and its tooltip says *Basis: hypothesis*. The recorded tips use the new codes
-  `E`–`H`. New words in English and Italian and wording rules WR-08–WR-12. Not verified in game.
-- M12.4: the *Signals* card, the report line and the manual of the role signals, behind the `rolesignals` switch (**off**).
-  Settings has a **Signals** card after *Alerts* (with the Coach on): three switches (*Another mob may change hands*,
-  *High threat on several mobs*, *Threat drops*) saved into the active profile, a note that what needs the combat log or
-  names abilities is not available, and *Needs the Dungeon Focus* / *Needs Time-to-Pull* where a tip cannot show; the
-  presets and *Reset to preset* keep them on. A report has one more line, **Percentage drops**, in the *Fight* card and
-  in each member's card: a calculated fact (when, which enemy, *from 90 % to 40 % in 0.5 s*, six lines at most), never a
-  hypothesis. The demo's player drops from 97 % to 58 % at 20 s so the strip shows the tip. The wiki has a new section
-  *Role signals* (every signal of the idea with its verdict and why: resisted taunts, resisted drops, redirected threat
-  and named abilities wait or are not possible), the card and the report line, in English and Italian; two new design
-  previews. Proposed answers in SPEC-09 Q56. Not verified in game.
 - M13.1: feasibility check of *pre-aggro* (SPEC-07 §9, for `v0.13.0`, behind the `preaggro` switch, which arrives in
   M13.3): the owner's idea C, a warning before a pull, checked against the API dump and the probe. A **body pull**, a
   **patrol** walking in and **which mob will join** are **not feasible**: no aggro radius, mob link or patrol path is
@@ -110,6 +64,50 @@ All notable changes to this project are documented here. The format follows
   otherwise M13 closes as not feasible with no release. Proposed answers in SPEC-09 Q57–Q59; decisions SPEC-00
   D45–D46. No code changed.
 
+## [0.12.0] - 2026-12-02
+
+**Signals for your role.**
+
+**It has not been verified in the game.** It has been checked by offline tests with a simulated client only; the
+[M12 checklist](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.12.0/docs/checklists/M12.md) and the earlier ones have not been run. The
+time to pull of M11 (the *Pull in* column) is still in the code but **switched off**.
+
+### Added
+
+- **Role signals in the Threat Coach**: four more tips, each shown only to the role it is for, from data the monitor
+  already reads. They are never alerts (no sound, no border) and have the lowest priority, so a fact or a prediction
+  about the same fight always comes first.
+  - Tank: *Kor may take another mob in about 6 s* (a prediction about another enemy you hold; needs the Dungeon Focus
+    and Time-to-Pull) and the drop of another unit that was at Warning or above on your enemy.
+  - Healer: *High threat on 2 mobs: ease off healing* (you are at Warning or above on at least two enemies; needs the
+    Dungeon Focus).
+  - Damage dealer and healer: *Your threat probably dropped: 90 % to 41 %*.
+- **A threat drop seen in the readings**: a fall of at least 25 points from 50 % or more within a second, with no gap, no
+  stale reading and no change of who holds the enemy, at most once every 3 s per unit and enemy. It is a **calculated
+  fact** when the game's raw threat is readable and a **hypothesis** (*probably*, *the cause is not known*) when only the
+  percentage is; a hypothesis has no prediction mark and no confidence pill, and its tooltip says *Basis: hypothesis*.
+- **Signals card** in Settings, after *Alerts*: three switches (*Another mob may change hands*, *High threat on
+  several mobs*, *Threat drops*), saved in the active profile and on in the three presets; it says when a tip needs the
+  Dungeon Focus or Time-to-Pull, and that anything needing the combat log or naming an ability is not available.
+- **Percentage drops** in the combat report: one more line in the *Fight* card and in each member's card (when, which
+  enemy, *from 90 % to 40 % in 0.5 s*, six lines at most), always a calculated fact. The demo shows one drop.
+- `/atw debug` has a *Signals* section with the drops seen and the reasons for each refusal.
+- The manual has a *Role signals* section with every signal of the idea and its verdict, in English and Italian: what is
+  built, what is a hypothesis, and what waits or is not possible (resisted taunts, resisted drops, redirected threat and
+  named abilities need the combat log, which the game does not give addons).
+- The [in-game checklist of M12](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.12.0/docs/checklists/M12.md),
+  not run yet: the switch in the installed copy, the probe checks it depends on, a drop provoked on purpose in a party
+  and each role's tips.
+
+### Good to know
+
+- The *Pull in* column of M11 stays **off** (the first tank tip needs it, so that one does not show until it is on).
+- No new saved-data schema: the three new settings are added with their defaults and every saved choice is kept.
+- A report is built in slices of 2 500 rows or events per frame instead of 5 000, so that finding the drops keeps every
+  frame inside its budget; a large recording takes a few more frames to open.
+- The monitor's tick costs about 2 % more with the signals on (offline measure), with no allocation per update.
+- No network, no combat log and no name of any ability or class: the signals only read what the monitor already reads.
+
 ## [0.11.0] - 2026-12-01
 
 **A window for the mobs, and Settings in a window of its own.**
@@ -120,7 +118,6 @@ time to pull of M11 (the *Pull in* column) is in the code but **switched off**.
 
 ### Added
 
-- M12.5: the in-game checklist of M12 (`docs/checklists/M12.md`) for the owner: the `rolesignals` switch turned on in the installed copy with a backup, the probe checks P2, P3, P5, P6, P7 (only for Q42), P9 and P10, a threat drop provoked on purpose in a party, each role's signals, and a table linking every *Real client* line to its section. Documentation only.
 - M11.5: the [in-game checklist of M11](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.11.0/docs/checklists/M11.md), not run yet: the time to pull (with the `timetopull`
   switch on in the installed copy), the probe checks it depends on, its cost, the mob window and the Settings window.
 - M11.1c: a **gear button** in the title bar of the Monitor window and of the mob window: it opens the settings, and

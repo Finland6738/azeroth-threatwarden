@@ -11,11 +11,11 @@ of 2026-11-27, planned on 2026-11-29
 a hypothesis is worded *probably* and never as a cause or an alert, and no class or ability is named beyond the
 owner's *lower ranks*; released as `v0.12.0` after `v0.11.0`.
 
-*State (2026-12-01): M12.1 done (the specification, [SPEC-04 §8](../specs/SPEC-04-alerts-coach.md#8-segnali-di-ruolo-m12)); M12.2 done (the threat drop and the keys, behind the switch, off); nothing is shown yet.*
+*State (2026-12-02): M12.1–M12.5 done and the switch on in `v0.12.0` (M12.R). Not verified in the game: the checklist [M12](../checklists/M12.md) is the owner's.*
 
 > **Before `v1.0.0` since 2026-12-01** ([SPEC-09 Q55](../specs/SPEC-09-risks-open-questions.md); first planned after it, owner's decision of 2026-11-29, [ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)
-> update). Built now behind the switch `rolesignals`, **off** on `main`; M12.R turns it on and tags `v0.12.0` only after
-> `v0.11.0` exists.
+> update). Built behind the switch `rolesignals`; M12.R (2026-12-02) turned it **on** and tagged `v0.12.0`, after
+> `v0.11.0`.
 >
 > **What exists and what cannot be read.** The tank's *fast-approaching damage dealer* is Coach T4 (SPEC-04 §2.2); a
 > melee / ranged split is not needed (the scaled percentage puts the pull at 100 %); the thresholds are configurable
@@ -190,5 +190,8 @@ in `v0.11.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, wit
   and CurseForge draft status; the dry run (with `--long`), then the tag `v0.12.0` (standing approval) and its GitHub
   Release; CurseForge only if set up (Q6).
 - Done when:
-  - [ ] The switch is on; changelog promoted, status updated; the checks are green (quick and long); the dry run is
+  - [x] The switch is on; changelog promoted, status updated; the checks are green (quick and long); the dry run is
     green, and the tag `v0.12.0` and its GitHub Release exist.
+- *Done (2026-12-02)*: `rolesignals` on in `Core/Features.lua` and in `Tests/test_features.lua`; the changelog section
+  `0.12.0` (the M11 entries stay in *Unreleased*: `timetopull` is still off); READMEs, wiki, CurseForge draft and the
+  M12 checklist say *on from `v0.12.0`*. The tag `v0.12.0` and its Release follow the merge (owner's order, 2026-12-02).

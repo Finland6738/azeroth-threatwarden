@@ -7,8 +7,8 @@
 **Conosci la tua threat. Capisci i tuoi errori. Non perdere l'aggro.** Azeroth Threatwarden è un addon di monitoraggio
 della threat, di coaching e di analisi dei combattimenti per World of Warcraft: Forever.
 
-> **Ultima versione: la [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0)** aggiunge una finestra per i mob e la finestra delle impostazioni; non è
-> verificata in gioco.
+> **Ultima versione: la [`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** aggiunge i segnali di ruolo al Threat Coach; non è
+> verificata in gioco. La [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0) ha aggiunto una finestra per i mob e la finestra delle impostazioni.
 
 > **La [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) aggiunge *Perché abbiamo perso l'aggro?*** allo zero-clutter (`v0.9.0`) e alle funzioni della `v1.0.0-rc.1`: dopo lo scontro,
 > una card per ogni presa del nemico da parte di un non tank, con il collegamento al replay. Non è verificata in gioco.

@@ -109,7 +109,7 @@ with unreadable data there is nothing to alert about.
 
 ## Role signals
 
-> **Built, but switched off**, also in `v0.11.0`: it will come in a later release (`v0.12.0`). Not verified in the game.
+> **New in `v0.12.0`.** Not verified in the game.
 > Settings has a [[Signals card|Settings#signals]] for it, and the demo shows one of the tips.
 
 Four more tips for your role, from the same data the monitor already reads. They are **hypotheses** where the data

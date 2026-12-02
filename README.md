@@ -7,8 +7,10 @@ threat coaching and combat analysis addon for **World of Warcraft: Forever**. It
 which mob, warns you before you pull aggro, records your fights and explains what happened, always telling what is
 **known** from what is **estimated**.
 
-> **Latest: [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0)** adds a window of its own for the mobs and the Settings window; not verified in the
+> **Latest: [`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** adds role signals to the Threat Coach (tips for the tank, the healer and the damage dealer, with a *Signals* card in Settings and a line in the report); not verified in the
 > game.
+>
+> **[`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0) adds a window of its own for the mobs and the Settings window**, also not verified in the game.
 >
 > **[`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) adds *Why did we lose aggro?*** to zero-clutter (`v0.9.0`) and the features of `v1.0.0-rc.1`: after a fight, a card
 > for each time a non-tank took the enemy, with a link to the replay. It has not been verified in the game.
@@ -79,9 +81,8 @@ yet ([all previews: English and Italian, three themes](docs/specs/mockups/previe
 | **Why did we lose aggro?** | A card for each time a non-tank took the enemy, with what was recorded and a link to the replay | M10 (`v0.10.0`) |
 | **Profiles and Heatmap** | Presets for tanks, damage dealers and healers; colour-blind friendly states | M8 |
 
-**Next.** M9, M10 and the windows of M11 are out, as `v0.9.0`–`v0.11.0`. Still to come, each behind a switch that stays
-off until its release ([Roadmap](ROADMAP.md)): the **Time-to-Pull per mob** column (M11, built and off), **role
-signals** (M12, `v0.12.0`) and **pre-aggro**, only if the game lets an addon read it without guessing (M13,
+**Next.** M9, M10, the windows of M11 and the role signals of M12 are out, as `v0.9.0`–`v0.12.0`. Still to come, each behind a switch that stays
+off until its release ([Roadmap](ROADMAP.md)): the **Time-to-Pull per mob** column (M11, built and off) and **pre-aggro**, only if the game lets an addon read it without guessing (M13,
 `v0.13.0`). Planned after them: Threatwarden's **own enemy nameplates** with the threat signs on each plate (M14,
 M15) and **advice by class** with the abilities the character knows (M16, M17). The final `v1.0.0` comes after all
 of them.

@@ -44,7 +44,7 @@ local Session, Storage, Scheduler = ns.Session, ns.Storage, ns.Scheduler
 local type, pairs, ipairs, tostring, floor, max, min, sort = type, pairs, ipairs, tostring, math.floor, math.max, math.min, table.sort
 local concat = table.concat
 
-Report.SLICE = 5000                 -- rows or events per frame (§3.4)
+Report.SLICE = 2500                 -- rows or events per frame (§3.4)
 Report.AT_ONCE = 500                -- rows and events a build takes in the caller's frame; more take their own (M8.6)
 Report.MIN_ROWS = 3                 -- useful readings below which a unit metric is "Insufficient data" (REC-10)
 Report.MIN_KNOWN = 10               -- tenths of known state below which a state metric is "Insufficient data"
@@ -630,7 +630,12 @@ function Report.Build(id, done)
 	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then done(nil, "recording") return end
 	if cache.s == s then done(cache.report) return end
 
-	local step, pause, edge = Report.Slicer(s, Report.SLICE)
+	-- with the drops of the role signals each row costs more (the hooks of ThreatDrop): half the rows per frame keep a
+	-- frame inside its budget (M12.R)
+	local ThreatDrop = ns.ThreatDrop
+	local slice = Report.SLICE
+	if ThreatDrop ~= nil and ThreatDrop.On() then slice = math.max(1, math.floor(slice / 2)) end
+	local step, pause, edge = Report.Slicer(s, slice)
 	local frames = 0
 	-- the losses' work for /atw debug: the clock at its start and end, the resumes it spans, the time inside them
 	local started, ended, first, last

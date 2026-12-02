@@ -31,7 +31,7 @@
 --                    the drops of the report, the *Signals* section of /atw debug; from M12.3 the Coach's T8, T9, D6,
 --                    D7, from M12.4 the *Signals* card; off, nothing of it is computed or registered and the Coach,
 --                    the alerts, the report, the export and the demo are as in v0.11.0 (RS-08); the keys
---                    settings.signals.* exist anyway   M12.R (v0.12.0)
+--                    settings.signals.* exist anyway   M12.R, on from v0.12.0
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -53,7 +53,7 @@ local Features = {
 	zeroclutter = true,
 	aggrolost = true,
 	timetopull = false,
-	rolesignals = false,
+	rolesignals = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 

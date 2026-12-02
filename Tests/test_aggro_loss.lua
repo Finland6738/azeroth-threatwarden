@@ -7,7 +7,7 @@
 
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
-		replay = true, analytics = true, export = true, aggrolost = true }
+		replay = true, analytics = true, export = true, aggrolost = true, rolesignals = false }
 end)
 
 local function AL() return Mock.ns.AggroLoss end

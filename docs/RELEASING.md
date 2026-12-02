@@ -19,7 +19,8 @@ is asked first, and only the owner adds secrets. Development steps create no tag
 | `v0.9.0` | zero-clutter (M9), released early by the owner's decision of 2026-11-30 |
 | `v0.10.0` | *Why did we lose aggro?* (M10), released early by the owner's decision of 2026-11-30 |
 | `v0.11.0` | the mob window and the Settings window (M11), `timetopull` off ([SPEC-09 Q55](specs/SPEC-09-risks-open-questions.md)) |
-| `v0.12.0`, `v0.13.0` | after milestone M12 and M13 (the latter only if feasible) |
+| `v0.12.0` | role signals (M12), `rolesignals` on |
+| `v0.13.0` | after milestone M13 (only if feasible) |
 | `v1.0.0` | when every planned milestone is done (M13 included), after the full release check |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.

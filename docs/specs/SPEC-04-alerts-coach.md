@@ -506,7 +506,7 @@ Idea **B** del proprietario (2026-11-27, [issue 87](https://github.com/Finland67
 [M12](../roadmap/M12-role-signals.md)): segnali che si adattano al ruolo, costruiti **solo** con ciò che l'addon legge.
 Completata in **M12.1** (2026-12-01) **prima** del probe (D7, come M7 e M11): ogni segnale ha la sua forma per i tre esiti
 (§8.4, §8.5), e ciò che il probe può cambiare sono costanti (§8.4) o verdetti (§8.3). Dietro l'interruttore
-**`rolesignals`**, spento su `main` fino a M12.R (`v0.12.0`, dopo il rilascio di M11). **M12.2** (2026-12-01) ha
+**`rolesignals`**, acceso da M12.R (`v0.12.0`, 2026-12-02; prima spento). **M12.2** (2026-12-01) ha
 costruito l'interruttore, le chiavi di §8.8 e il calo di §8.4 con i suoi dati nel report (§8.7). **M12.3** (2026-12-01) ha messo le regole T8, T9, D6 e D7 nel Coach (§8.5). Risposte proposte in
 [SPEC-09 Q42, Q53, Q54](SPEC-09-risks-open-questions.md), decisioni
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D42–D44, rischio R17.

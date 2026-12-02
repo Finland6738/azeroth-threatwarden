@@ -7,8 +7,10 @@ della threat, di coaching e di analisi dei combattimenti per **World of Warcraft
 quale mob, ti avvisa prima che tu prenda l'aggro, registra i combattimenti e spiega cosa è successo, distinguendo sempre
 ciò che è **noto** da ciò che è **stimato**.
 
-> **Ultima versione: la [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0)** aggiunge una finestra per i mob e la finestra delle impostazioni; non è
+> **Ultima versione: la [`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** aggiunge i segnali di ruolo al Threat Coach (consigli per tank, guaritore e danno, con una card *Segnali* nelle Impostazioni e una riga nel report); non è
 > verificata in gioco.
+>
+> **La [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0) aggiunge una finestra per i mob e la finestra delle impostazioni**, anch'essa non verificata in gioco.
 >
 > **La [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) aggiunge *Perché abbiamo perso l'aggro?*** allo zero-clutter (`v0.9.0`) e alle funzioni della `v1.0.0-rc.1`: dopo lo scontro,
 > una card per ogni presa del nemico da parte di un non tank, con il collegamento al replay. Non è verificata in gioco.
@@ -83,9 +85,9 @@ in gioco ([tutte le anteprime: inglese e italiano, tre temi](docs/specs/mockups/
 | **Perché abbiamo perso l'aggro?** | Una card per ogni presa del nemico da parte di un non tank, con ciò che è registrato e il collegamento al replay | M10 (`v0.10.0`) |
 | **Profili e Heatmap** | Preset per tank, DPS e healer; stati leggibili anche con il daltonismo | M8 |
 
-**In arrivo.** M9, M10 e le finestre di M11 sono usciti come `v0.9.0`–`v0.11.0`. Mancano, ciascuna dietro un
+**In arrivo.** M9, M10, le finestre di M11 e i segnali di ruolo di M12 sono usciti come `v0.9.0`–`v0.12.0`. Mancano, ciascuna dietro un
 interruttore spento fino al suo rilascio ([Roadmap](ROADMAP.md)): la colonna **Time-to-Pull per mob** (M11, costruita
-e spenta), i **segnali di ruolo** (M12, `v0.12.0`) e il **pre-aggro**, solo se il gioco permette a un addon di leggerlo
+e spenta) e il **pre-aggro**, solo se il gioco permette a un addon di leggerlo
 senza indovinare (M13, `v0.13.0`). In programma dopo: le **targhe nemiche proprie** dell'addon con i segni della
 threat su ogni targa (M14, M15) e i **consigli per classe** con le abilità che il personaggio conosce (M16, M17). La
 `v1.0.0` finale arriva dopo tutte.

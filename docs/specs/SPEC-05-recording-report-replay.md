@@ -340,7 +340,7 @@ con l'interruttore `rolesignals` acceso; la loro riga nella scheda Reports e le 
 ### 3.4 Costruzione, riepilogo e cache
 
 - `Report.Build(id, done)` decodifica la sessione (`Storage.Decode`, con il controllo profondo di §2.2) e calcola a
-  **fette** di `Report.SLICE` = 5 000 righe o eventi per frame (`Scheduler.Frame` dalla M8.6, una fetta di un solo
+  **fette** di `Report.SLICE` = 2 500 righe (5 000 fino alla v0.11.0: il calo di M12.2 pesa sul passo del report, 2026-12-02) o eventi per frame (`Scheduler.Frame` dalla M8.6, una fetta di un solo
   lavoro per frame), dentro o fuori dal combattimento;
   `done(report)` riceve una tabella di righe `{ key, value, category, reason, args }` per l'interfaccia; il risultato
   di un'unica passata e quello a fette sono uguali (test). Il report si tiene in memoria per l'ultima sessione aperta
