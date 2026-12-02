@@ -34,6 +34,18 @@ All notable changes to this project are documented here. The format follows
   registering nameplate events itself (SPEC-07 §9). ADR 0023 and 0024 updated; new open questions Q67–Q71 (enemy
   players, how the game's plate is hidden, ElvUI, two secret yes-or-no answers left to the game's colour choice, on by
   default). Design previews of the plate in the three themes.
+- M14.2: probe check **P14**, enemy nameplates, their secrets and the game's plate frames
+  (`tools/probe/AzTw_Probe/Checks_Plates.lua`, development only, never distributed; the addon is unchanged). With
+  `/atwp watch on`, in and out of combat, every nameplate is read when it appears and once a second: the kind questions
+  of SPEC-10 §2.1 and the kind of unit they make, the kind of answer of every part of the plate (the reaction,
+  classification, boss flag, level `-1` and raid marker with their value; never a name, GUID, health, spell name or
+  duration), the secret predictions, and whether the game's plate frame and its `UnitFrame` are found, protected or
+  forbidden. The opt-in trial `/atwp run P14 hide` makes the game's enemy plates transparent for 60 s exactly as
+  Plateswarden will (`SetAlpha(0)` and the guard's two hooks), then gives them back on its own, and counts blocked
+  actions, the game putting the alpha back, leaks and clicks on a hidden plate; the owner turns on the game's taint log
+  by hand and notes what it says. `/atwp run P14` proposes the verdict of SPEC-08 §1. `tools/check_probe.py` now fails
+  if P14 names a CVar or a call that moves, shows, hides or re-parents a frame, or writes a game frame outside its trial.
+  P1's census now has 81 APIs. Nothing verified in game yet.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

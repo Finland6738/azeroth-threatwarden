@@ -6,6 +6,11 @@
   3. The probe is never distributed: .pkgmeta ignores tools/.
   4. The probe never writes a CVar or a setting (PRB-04), and P13 (Checks_PreAggro.lua, M13.2) never asks a position,
      a distance or an interaction range (SPEC-07 PA-03): the code of those files, without comments, never names them.
+  5. P14 (Checks_Plates.lua, M14.2) touches no CVar at all, and on a game frame does only what the alpha trial of
+     SPEC-10 5.1-5.2 does: SetAlpha, hooksecurefunc on "SetAlpha" and HookScript on "OnShow", each hook named once and
+     all of them between the "trial: begin" and "trial: end" lines; never SetParent, ClearAllPoints, SetPoint, Hide,
+     Show or another call that moves, re-parents, shows, hides or unregisters a frame, and never rawset. No other file
+     of the probe names SetAlpha or HookScript.
 
 Usage: python -I -X utf8 tools/check_probe.py [--require]
   --require   fail, instead of skipping, when no Lua 5.1 compiler is available.
@@ -23,6 +28,14 @@ SETTING_WRITERS = ("SetCVar", "SetCVarBitfield", "ResetCVar", "ConsoleExec", "Se
 # P13 never asks where a unit is or how far (SPEC-07 PA-03, SPEC-08 P13).
 P13_FILE = "Checks_PreAggro.lua"
 P13_NEVER = ("UnitPosition", "UnitDistanceSquared", "CheckInteractDistance", "UnitInRange")
+# P14 never moves, re-parents, shows, hides, unregisters or writes a field of a game frame (SPEC-10 5.1, SPEC-08 P14).
+P14_FILE = "Checks_Plates.lua"
+P14_NEVER = ("SetParent", "ClearAllPoints", "SetPoint", "SetAllPoints", "Hide", "Show", "SetShown",
+             "UnregisterAllEvents", "UnregisterEvent", "SetScript", "SetScale", "EnableMouse", "SetHitTestPoints",
+             "SetAllHitTestPoints", "SetFrameStrata", "SetFrameLevel", "rawset")
+# What the alpha trial writes on a game frame: only between the two markers, and nowhere else in the probe.
+TRIAL_WRITES = ("SetAlpha", "hooksecurefunc", "HookScript")
+TRIAL_BEGIN, TRIAL_END = "-- trial: begin", "-- trial: end"
 
 
 def lupa_compiler():
@@ -68,6 +81,32 @@ def names_used(source, names):
     return [name for name in names if re.search(r"(?<![\w])" + name + r"(?![\w])", code)]
 
 
+def check_p14(problems, source):
+    name = P14_FILE
+    for used in names_used(source, P14_NEVER):
+        problems.append(f"{name}: names {used}: P14 never moves, shows, hides or rewrites a game frame (SPEC-10 5.1)")
+    cvar = re.search(r"\w*CVar\w*", code_only(source))
+    if cvar:
+        problems.append(f"{name}: names {cvar.group(0)}: P14 never reads or writes a CVar (PRB-04)")
+    lines = source.splitlines()
+    begins = [i for i, line in enumerate(lines) if line.strip().startswith(TRIAL_BEGIN)]
+    ends = [i for i, line in enumerate(lines) if line.strip().startswith(TRIAL_END)]
+    if len(begins) != 1 or len(ends) != 1 or begins[0] > ends[0]:
+        problems.append(f"{name}: needs exactly one '{TRIAL_BEGIN}' line before one '{TRIAL_END}' line")
+        return
+    inside = "\n".join(lines[begins[0]:ends[0] + 1])
+    outside = "\n".join(lines[:begins[0]] + lines[ends[0] + 1:])
+    for used in names_used(outside, TRIAL_WRITES):
+        problems.append(f"{name}: names {used} outside the alpha trial section")
+    code = code_only(inside)
+    hooks = [line for line in code.splitlines() if re.search(r"(?<![\w])hooksecurefunc(?![\w])", line)]
+    scripts = [line for line in code.splitlines() if re.search(r"(?<![\w])HookScript(?![\w])", line)]
+    if len(hooks) != 1 or '"SetAlpha"' not in hooks[0]:
+        problems.append(f"{name}: hooksecurefunc must be named once, on the UnitFrame's \"SetAlpha\" (SPEC-10 5.2)")
+    if len(scripts) != 1 or '"OnShow"' not in scripts[0]:
+        problems.append(f"{name}: HookScript must be named once, on \"OnShow\" (SPEC-10 5.2)")
+
+
 def check(problems, require=False):
     if not os.path.isdir(PROBE):
         problems.append("tools/probe/AzTw_Probe/ is missing")
@@ -92,8 +131,14 @@ def check(problems, require=False):
         if name == P13_FILE:
             for used in names_used(source, P13_NEVER):
                 problems.append(f"{name}: names {used}: P13 never asks a position or a distance (SPEC-07 PA-03)")
-    if P13_FILE not in lua_files:
-        problems.append(f"tools/probe/AzTw_Probe/{P13_FILE} is missing (P13, M13.2)")
+        if name == P14_FILE:
+            check_p14(problems, source)
+        else:
+            for used in names_used(source, ("SetAlpha", "HookScript")):
+                problems.append(f"{name}: names {used}: only the alpha trial of P14 ({P14_FILE}) writes a game frame")
+    for needed, check_id in ((P13_FILE, "P13, M13.2"), (P14_FILE, "P14, M14.2")):
+        if needed not in lua_files:
+            problems.append(f"tools/probe/AzTw_Probe/{needed} is missing ({check_id})")
 
     compile_file = lupa_compiler() or luac_compiler()
     if compile_file is None:

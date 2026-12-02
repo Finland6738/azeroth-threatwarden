@@ -6,7 +6,7 @@
 > P13 (targhe nemiche fuori dal combattimento, per il pre-aggro di M13) aggiunta in **M13.1** (2026-12-02) e scritta nel
 > probe in **M13.2** (2026-12-02).
 > P14 (targhe dei nemici: unità, segreti e riquadri del gioco, per *Plateswarden* di M14) aggiunta in **M14.1**
-> (2026-12-02).
+> (2026-12-02) e scritta nel probe in **M14.2** (2026-12-02).
 
 ## 1. Probe M0
 
@@ -470,6 +470,33 @@ trasparenza): parte solo quando il proprietario lo chiede e si annulla da solo.
 | Supportato | in ogni contesto le domande 6 e 7 di SPEC-10 §2.1 si leggono per i mob, `GetNamePlateForUnit` trova il riquadro di ogni nemico non proibito, `SetAlpha(0)` riesce anche in combattimento senza azioni bloccate né *taint*, la guardia tiene il riquadro nascosto e il clic seleziona ancora | M14.R accende `plates` e tagga `v0.14.0`; `LEAK` secondo i ritorni contati |
 | Parzialmente | alcune risposte sono segrete in alcuni contesti (per esempio la classificazione o la reazione in un raid), oppure la trasparenza riesce solo fuori dal combattimento | SPEC-10 §2.2 e §5.3: le forme *non note* dove serve, in combattimento le targhe nuove restano del gioco; il manuale dice dove; il proprietario decide se rilasciare (nuova domanda in SPEC-09) |
 | Non supportato | `GetNamePlateForUnit` non trova i riquadri dei nemici, oppure `SetAlpha` sul `UnitFrame` provoca azioni bloccate o *taint*, oppure il gioco rimette la trasparenza così spesso che le due targhe si vedono insieme | [ADR 0023](../adr/0023-own-enemy-nameplates-replace-the-games.md) punto 6: le targhe restano spente e M14.R non tagga; l'alternativa di [Q68](SPEC-09-risks-open-questions.md) (spostare il riquadro come ThreatPlates e Plater) torna al proprietario |
+
+**Come la legge il probe (M14.2).** Dal login si contano, per contesto, gli eventi delle targhe (aggiunte, tolte,
+create; quelle proibite solo contate), il riquadro e il suo `UnitFrame` a ogni `NAME_PLATE_UNIT_ADDED` e
+`NAME_PLATE_CREATED`, e a `PLAYER_TARGET_CHANGED` se il bersaglio ha un riquadro. Con `/atwp watch on`, **dentro e
+fuori** dal combattimento, ogni targa si legge all'aggiunta e poi una volta al secondo: le otto domande di SPEC-10 §2.1
+nell'ordine e il genere di unità che ne esce (`enemy` ostile, neutrale o con reazione non nota, `friendly`, `player`,
+`personal`, `widgets`, `object`, `unknown` con motivo e numero della domanda); le parti di §2.2 per genere di risposta
+(con il valore solo per reazione, classificazione, `UnitIsBossMob`, livello `-1` e marker); le cinque previsioni di
+`C_Secrets`; il riquadro base e il `UnitFrame` con `IsForbidden`, i due ritorni di `IsProtected` e il lockdown; la
+grandezza delle targhe. Le domande 6 e 7 del verdetto si contano sulle unità che arrivano alla domanda 6 (risposta
+*no* alle domande 2–5). La **prova della trasparenza** è il solo codice del probe che scrive su un riquadro del gioco
+(fra le righe `trial: begin` e `trial: end` di `Checks_Plates.lua`, e `tools/check_probe.py` lo controlla): nasconde
+le targhe `enemy` presenti e quelle aggiunte durante la prova, mette i due ganci una sola volta per riquadro, conta i
+ritorni della guardia per `SetAlpha` del gioco, per `OnShow` e per una trasparenza trovata diversa da zero nel
+controllo di ogni secondo (un'animazione la cambia senza chiamare `SetAlpha`), segna un *leak* quando una targa torna
+più di 5 volte in 10 s (`Plates.LEAK`), e restituisce la trasparenza a ogni `NAME_PLATE_UNIT_REMOVED`, alla fine dei
+60 s, a `/atwp run P14 stop`, a `/atwp reset` e a una schermata di caricamento. Il registro del *taint* lo legge il
+proprietario: `/atwp note P14 taint none` (o `taint seen`) lo porta nel verdetto, `/atwp note P14 click no` dice che un
+clic sulla targa nascosta non ha selezionato. **Proposta del verdetto**: *non supportato* se nessun riquadro di nemico
+è mai stato trovato, se la trasparenza è bloccata o fallisce fuori dal combattimento, se il proprietario ha visto il
+*taint*, se metà o più delle targhe nascoste hanno un *leak*, o se le domande 6 o 7 non si leggono in nessun contesto;
+*parzialmente* se le domande 6 o 7 non si leggono sempre in qualche contesto, se qualche nemico non ha riquadro, se la
+trasparenza è bloccata solo in combattimento, se c'è qualche *leak* o se il clic non seleziona; `todo` finché mancano
+le letture in `solo`, `party` o `dungeon`, la prova nel mondo e in un dungeon, una targa nascosta in combattimento, un
+clic su una targa nascosta o la nota sul registro del *taint*; *supportato* altrimenti. Il log `P14` ha il timbro di
+contesto, una riga per la prima lettura di ogni mob e per ogni cambio del suo genere (al più 60 per contesto) e le
+righe della prova; `/atwp export` aggiunge i contatori per contesto e le prove.
 
 ## 2. Test offline
 

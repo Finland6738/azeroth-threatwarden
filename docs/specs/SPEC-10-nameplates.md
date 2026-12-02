@@ -455,7 +455,7 @@ il test dei contrasti.
 
 | File | Che cosa cambia | Step |
 |---|---|---|
-| `tools/probe/AzTw_Probe/` (cambio) | P14 (SPEC-08 §1) in un file nuovo `Checks_Plates.lua`, lo stub nel registro, `tools/check_probe.py` (nessuna scrittura su un riquadro del gioco fuori dal comando di prova esplicito), la guida in `docs/spike/` e la riga P14 di `docs/checklists/release.md` §3 | M14.2 |
+| `tools/probe/AzTw_Probe/` (cambio) | P14 (SPEC-08 §1) in un file nuovo `Checks_Plates.lua`, lo stub nel registro, `tools/check_probe.py` (nessuna scrittura su un riquadro del gioco fuori dal comando di prova esplicito), la guida in `docs/spike/` e la riga P14 di `docs/checklists/release.md` §3; fatto in M14.2 (come lo legge il probe: SPEC-08 sotto la tabella di P14) | M14.2 |
 | `Core/Features.lua`, `Core/Compat.lua` (cambi) | l'interruttore `plates`, spento; le domande e le funzioni di §12; la capacità `plates`; la lista di §9 | M14.3 |
 | `Data/Plates.lua` (nuovo, senza frame) | il registro di §4.1–§4.2, la classificazione di §6, i consumatori, la sezione di `/atw debug` | M14.3 |
 | `Tests/lib/mock_game.lua` (cambio) | targhe e riquadri finti: `NamePlateFrame` con `UnitFrame` (protetto o no, proibito), i tre eventi, nemici ostili e neutrali, amici, giocatori, personale, widget, oggetti, *tapped*, ogni classificazione, boss in raid e dungeon, risposte segrete, `nil`, in errore, API mancanti; valori segreti finti che falliscono a ogni uso tranne il passaggio a un widget; un registro dei tocchi sui riquadri del gioco | M14.3 |

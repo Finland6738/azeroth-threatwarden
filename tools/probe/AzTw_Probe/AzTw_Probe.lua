@@ -1,6 +1,6 @@
 -- AzTw Probe: throwaway spike addon for Azeroth Threatwarden (milestone M0). Never distributed.
 -- Adapted from Azeroth Accord (tools/probe/AzAc_Probe/AzAc_Probe.lua), same owner, GPL-3.0 (ADR 0012).
--- Answers checks P1-P13 (docs/specs/SPEC-08-quality-probe-release.md, section 1) in the real client.
+-- Answers checks P1-P14 (docs/specs/SPEC-08-quality-probe-release.md, section 1) in the real client.
 --
 -- Lua 5.1. Rules (SPEC-08, PRB-01 to PRB-06):
 --   * every game API call goes through pcall (use Probe.Call);
@@ -460,14 +460,14 @@ function Probe:Log(name, line)
     end
 end
 
---- Runs one check inside pcall and stores its result.
-function Probe:Run(id)
+--- Runs one check inside pcall and stores its result. `rest` is the text after the id (`/atwp run P14 hide`).
+function Probe:Run(id, rest)
     local check = self.checks[id]
     if not check then
         out("unknown check '" .. tostring(id) .. "' (try /atwp list)")
         return
     end
-    local ok, verdict, details = pcall(check.fn, self)
+    local ok, verdict, details = pcall(check.fn, self, rest or "")
     if not ok then
         verdict, details = "todo", "error: " .. errorText(verdict)
     end
@@ -604,7 +604,7 @@ function Probe:Export()
 end
 
 ----------------------------------------------------------------------------------------------------------------------
--- Checks P1-P13: stubs until the step named here replaces them by calling Probe:Register with the same id.
+-- Checks P1-P14: stubs until the step named here replaces them by calling Probe:Register with the same id.
 ----------------------------------------------------------------------------------------------------------------------
 
 local STUBS = {
@@ -621,6 +621,7 @@ local STUBS = {
     { "P11", "M0.6", "Restrictions: blocked actions, errors, limits" },
     { "P12", "M0.6", "Reload and logout during a fight" },
     { "P13", "M13.2", "Enemy nameplates out of combat (pre-aggro)" },
+    { "P14", "M14.2", "Enemy nameplates: units, secrets and the game's plate frames" },
 }
 for _, stub in ipairs(STUBS) do
     local step = stub[2]
@@ -633,7 +634,7 @@ end
 -- Slash command
 ----------------------------------------------------------------------------------------------------------------------
 
-local USAGE = "/atwp [list] | run <id> | export | note <id> <text> | reset | help"
+local USAGE = "/atwp [list] | run <id> [hide|stop] | export | note <id> <text> | reset | help"
 local BUILT_IN = { note = true }
 
 --- The usage line, with the commands added by the Checks files.
@@ -652,7 +653,7 @@ end
 Probe.commands.note = function(id, text)
     id = id:upper()
     if not Probe.checks[id] or text == "" then
-        out("usage: /atwp note <id> <text> (id P1-P13; never write player or guild names)")
+        out("usage: /atwp note <id> <text> (id P1-P14; never write player or guild names)")
         return
     end
     Probe.LearnNames()
@@ -672,7 +673,7 @@ local function handle(message)
     if cmd == "" or cmd == "list" then
         Probe:List()
     elseif cmd == "run" and arg ~= "" then
-        Probe:Run(arg:upper())
+        Probe:Run(arg:upper(), rest)
     elseif cmd == "export" then
         Probe.LearnNames()
         Probe:Export()

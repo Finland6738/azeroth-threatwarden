@@ -88,12 +88,32 @@ and the game's plates are never touched.
   `SetPoint`, `Hide`, `Show`); the probe guide (how the owner turns on the game's taint log by hand) and the P14 row of
   `docs/checklists/release.md` §3. Never a name, GUID, health, spell name or duration value in the export.
 - Done when:
-  - [ ] The probe offers P14 offline with the context stamp and the export as P1–P13, proposes the verdict of SPEC-08
+  - [x] The probe offers P14 offline with the context stamp and the export as P1–P13, proposes the verdict of SPEC-08
     P14, and undoes the alpha trial on its own; it stays never distributed.
 - Tests: the probe's own checks and its mock run (nameplate units of every kind, protected and forbidden frames,
   secret answers, the trial undone at `NAME_PLATE_UNIT_REMOVED` and at the end).
 - Real client: P14 itself, run by the owner with the probe (open world, a dungeon with a boss, a raid if possible; the
   trial with a pull in the middle and the taint log on).
+- *Done (offline, 2026-12-02): `Checks_Plates.lua` (in the TOC, probe version 14.2.0) with P14 as SPEC-08 §1 writes
+  it. Read only, from the login: the plate events, the forbidden plate events (counted only), the frame and its
+  `UnitFrame` at each `NAME_PLATE_UNIT_ADDED` and `NAME_PLATE_CREATED`, the target's plate at `PLAYER_TARGET_CHANGED`;
+  with `/atwp watch on`, in and out of combat, each plate when it appears and once a second: the eight kind questions
+  of SPEC-10 §2.1 and the kind of unit they make, the parts of §2.2 by kind (reaction, classification, `UnitIsBossMob`,
+  level `-1`, marker with their value; never a name, GUID, health, spell name or duration), the five `C_Secrets`
+  predictions, `GetNamePlateForUnit`, `IsForbidden` and both returns of `IsProtected` of the base frame and of its
+  `UnitFrame` with the lockdown, and the plate size. `/atwp run P14` sweeps the 40 tokens and proposes the verdict.
+  The trial `/atwp run P14 hide` (60 s, `/atwp run P14 stop` ends it; also undone at a reset and a loading screen)
+  hides the `UnitFrame` of enemy plates with `SetAlpha(0)` and the guard's two hooks, once per frame, gives the alpha
+  back at `NAME_PLATE_UNIT_REMOVED` and at the end, and counts calls, blocked actions blaming the probe, guard returns
+  (game `SetAlpha`, `OnShow`, or an alpha found changed at the once-a-second check), leaks (more than 5 returns in
+  10 s), pooled frames arriving hidden and clicks on a hidden plate; the owner notes the taint log with
+  `/atwp note P14 taint none` (or `taint seen`). P14 stub in the registry, `/atwp run <id>` passes the rest of the line
+  to the check, P1's census at 81 APIs, `tools/check_probe.py` keeps every frame write of P14 inside its trial section
+  and fails on a CVar or a frame-moving call. Guide, P14 rows of the release checklist. Smoke-tested against the
+  throwaway mock client (every kind of unit, secret answers, secret dungeon, no frames, forbidden `UnitFrame`, alpha
+  blocked always or in combat only, game fades and leaks, taint noted, reset and loading screen mid-trial, watch off,
+  secret payloads; only `SetAlpha(0/1)` and the two hooks reach a game frame, no field written, every frame back at
+  alpha 1). Not run in the game.*
 
 ### M14.3 — The nameplate layer: Compat and the plate registry
 - Branch: `step/m14-3-plate-layer`

@@ -598,7 +598,7 @@ end)
 -- P1: client and interface
 ----------------------------------------------------------------------------------------------------------------------
 
--- What P2-P13 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
+-- What P2-P14 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
 local CENSUS = {
     "UnitDetailedThreatSituation", "UnitThreatSituation", "UnitThreatPercentageOfLead", "UnitThreatLeadSituation",
     "GetThreatStatusColor", "IsThreatWarningEnabled", "issecretvalue", "canaccessvalue", "issecrettable",
@@ -618,6 +618,12 @@ local CENSUS = {
     -- speed of a nameplate (only whether it answers and is above zero).
     "UnitIsPlayer", "UnitPlayerControlled", "UnitReaction", "UnitIsTapDenied", "GetCVarBool", "C_CVar.GetCVarBool",
     "GetUnitSpeed",
+    -- P14 (M14.2): the kind questions and parts of SPEC-10 2 on the enemy nameplates, the secret predictions, the
+    -- game's plate frames and the guard of the alpha trial.
+    "UnitNameplateShowsWidgetsOnly", "UnitIsGameObject", "UnitIsBossMob", "UnitLevel", "UnitName", "UnitHealth",
+    "UnitHealthMax", "GetRaidTargetIndex", "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration",
+    "UnitChannelDuration", "C_Secrets.ShouldUnitHealthMaxBeSecret", "C_Secrets.ShouldUnitSpellCastingBeSecret",
+    "C_NamePlate.GetNamePlateForUnit", "C_NamePlate.GetNamePlateSize", "hooksecurefunc",
 }
 
 local function censusEntry(path)

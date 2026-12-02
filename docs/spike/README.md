@@ -5,13 +5,17 @@ cannot answer offline: which threat data the client gives an addon, in which con
 P1–P12, with their exact calls, contexts, recorded fields and the consequence of each verdict, are specified in
 [SPEC-08 §1](../specs/SPEC-08-quality-probe-release.md#1-probe-m0) (in Italian); the steps are in
 [M0-probe.md](../roadmap/M0-probe.md). **P13** (enemy nameplates out of combat) was added later for the pre-aggro count
-of [M13](../roadmap/M13-pre-aggro.md) ([SPEC-08 P13](../specs/SPEC-08-quality-probe-release.md#p13--targhe-nemiche-fuori-dal-combattimento)).
+of [M13](../roadmap/M13-pre-aggro.md) ([SPEC-08 P13](../specs/SPEC-08-quality-probe-release.md#p13--targhe-nemiche-fuori-dal-combattimento)),
+and **P14** (enemy nameplates and the game's plate frames) for *Plateswarden* of [M14](../roadmap/M14-nameplates.md)
+([SPEC-08 P14](../specs/SPEC-08-quality-probe-release.md#p14--targhe-dei-nemici-unità-segreti-e-riquadri-del-gioco)).
 
 > **Status: P1–P12 written (M0.6).** The probe installs and loads, lists P1–P12, stores notes and exports; P1–P4
 > (client, threat functions, secret values, the tank and DPS trial), P5, P6, P9 (units and mobs, threat events, GUIDs
 > and roles), P7, P8 (combat events, the damage meter) and P10–P12 (cost of sampling, restrictions, reload and
 > logout) work, with `/atwp ctx`, `/atwp watch` and `/atwp perf`. **P13 written (M13.2)**: enemy nameplates out of
-> combat, for the pre-aggro count ([P13](#p13-m132)). Nothing has been verified in the real client yet.
+> combat, for the pre-aggro count ([P13](#p13-m132)). **P14 written (M14.2)**: enemy nameplates, their secrets and the
+> game's plate frames, with the only command of the probe that writes to a game frame, the alpha trial
+> ([P14](#p14-m142)). Nothing has been verified in the real client yet.
 
 ## What the probe is
 
@@ -23,6 +27,9 @@ of [M13](../roadmap/M13-pre-aggro.md) ([SPEC-08 P13](../specs/SPEC-08-quality-pr
 - No player, guild or character name is ever printed or stored, and no player GUID: players become `<player n>`, mobs
   `<mob n>` (plus the GUID type and the creature id, which are not personal data). Unit tokens such as `party2` are kept.
 - No network, no addon messages, nothing sent to chat channels, no CVar or game setting changed.
+- It never changes a frame of the game, with one exception you start yourself: the P14 trial
+  (`/atwp run P14 hide`) makes the game's enemy nameplates transparent for 60 s and then gives them back
+  ([P14](#p14-m142)).
 - Results are saved in `AzTw_ProbeDB` as `{id, verdict, details, build, context, time}` (verdict: `supported`,
   `partial`, `not supported` or `todo`), plus one log per check. `context` is the stamp of SPEC-08 §1.2.
 - Error texts and notes are scrubbed of GUIDs and of the names the probe has seen through a unit token (you, your
@@ -40,7 +47,7 @@ of [M13](../roadmap/M13-pre-aggro.md) ([SPEC-08 P13](../specs/SPEC-08-quality-pr
 
    It copies `tools/probe/AzTw_Probe/` into that folder and nothing else.
 3. In game, `/reload` (restart the client the first time, so that it sees the new folder). The chat shows
-   "AzTw Probe: loaded", and `/atwp` lists P1–P13. If it does not load, enable "Load out of date AddOns" and send the
+   "AzTw Probe: loaded", and `/atwp` lists P1–P14. If it does not load, enable "Load out of date AddOns" and send the
    exact error.
 
 Run the installer again after every update of the probe, then `/reload`. The results in `AzTw_ProbeDB` survive the
@@ -53,14 +60,15 @@ P7, `/atwp note P7 taunt`).
 
 | Command | Step | What it does |
 |---|---|---|
-| `/atwp` or `/atwp list` | M0.2 | Lists P1–P13 with a short description and the last verdict |
+| `/atwp` or `/atwp list` | M0.2 | Lists P1–P14 with a short description and the last verdict |
 | `/atwp run <id>` | M0.2 | Runs one check now, for example `/atwp run P2`; checks that need a fight start their readings by themselves while active |
 | `/atwp export` | M0.2 | Opens a movable frame with all results and logs as plain text, already selected: press Ctrl+C and paste it back |
 | `/atwp note <id> <text>` | M0.2 | Stores a free-text observation, for example `/atwp note P4 melee`; never write player or guild names in it |
-| `/atwp reset` | M0.2 | Clears the stored results and logs and stops a `/atwp perf` run; an armed P12 buffer is kept (do not reset in the middle of a P12 trial) |
+| `/atwp reset` | M0.2 | Clears the stored results and logs and stops a `/atwp perf` run; a running P14 trial is ended first (the plates come back); an armed P12 buffer is kept (do not reset in the middle of a P12 trial) |
 | `/atwp help` | M0.2 | Prints the commands your version has |
 | `/atwp ctx <label>` | M0.3 | Labels the current context (`solo`, `party`, `dungeon`, `raid`, `bg`…); every reading also carries the context the probe detects by itself. `/atwp ctx` alone prints the current stamp, `/atwp ctx clear` removes the label |
-| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13. It stays on across `/reload` until `/atwp watch off` |
+| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13, and in and out of combat those of P14. It stays on across `/reload` until `/atwp watch off` |
+| `/atwp run P14 hide` / `/atwp run P14 stop` | M14.2 | Starts the P14 alpha trial (the game's enemy nameplates transparent for 60 s, then given back by themselves) / ends it earlier ([P14](#p14-m142)) |
 | `/atwp perf [hz] [units] [mobs]` | M0.6 | P10: times the threat reading at 2, 5 and 10 Hz with 5, 10 and 40 units on 1 mob (or the given rate, units and mobs), 30 seconds each; it stops by itself. `/atwp perf stop` stops it earlier |
 
 Later steps may add commands; the usage line printed by `/atwp help` (and by any unknown command) always lists the
@@ -76,6 +84,7 @@ ones your version has.
 | M0.5 | P7, P8 | `Checks_Events.lua` |
 | M0.6 | P10–P12 | `Checks_Cost.lua` |
 | M13.2 | P13 | `Checks_PreAggro.lua` |
+| M14.2 | P14 | `Checks_Plates.lua` |
 
 ## P1–P4 (M0.3)
 
@@ -216,6 +225,62 @@ What to expect and what to send back:
   first reading of each mob and for every change of its outcome (mobs as `<mob n>` with GUID type and creature id).
   Send the whole text, and say whether you pressed the nameplates key and when.
 
+## P14 (M14.2)
+
+P14 answers the questions of *Plateswarden*, Threatwarden's own enemy nameplates of
+[M14](../roadmap/M14-nameplates.md): which answers of the enemy nameplates an addon can read and which are secret, in
+and out of combat, and whether the game's plate can be made transparent and kept so without trouble. The plate itself
+and its rules are in [SPEC-10](../specs/SPEC-10-nameplates.md) (Italian). Everything P14 reads is read only, and it
+never reads or changes a setting. The **trial** is the only command of the probe that writes to a frame of the game:
+it does exactly what Plateswarden will do (`SetAlpha(0)` on the `UnitFrame` of the enemy plates, two hooks that keep
+it so, `SetAlpha(1)` at the end) and nothing else: it never moves, re-parents, hides or shows a frame.
+
+| Check | What you do | What it records |
+|---|---|---|
+| P14 | `/atwp watch on`. With the **enemy nameplates shown**, walk near hostile, neutral and tapped mobs (an elite or a rare, players of the other faction if it happens), `/atwp run P14`, then pull. Then, with the **taint log on**, `/atwp run P14 hide`: the game's enemy plates become transparent for 60 s. During that minute click two or three hidden plates (each should select its mob), pull with the trial running, and look whether any game plate shows up. The trial ends by itself; `/atwp run P14 stop` ends it earlier. Do it alone in the open world, in a party, in a dungeon on trash and before and during a boss, and, if you can, in a raid | From the login: per context, the plate events, the forbidden plate events (only counted), whether each new plate has its frame and `UnitFrame`, and whether a new target has a plate frame. With the watch on, in and out of combat, every nameplate when it appears and once a second: the kind of answer of the eight questions that decide which plates Plateswarden draws (exists, the player itself, widgets only, a game object, a player, player-controlled, attackable, reaction) and the kind of unit they make; the kind of answer of each part of the plate (tapped, classification, boss, level, name, GUID, health, maximum health, raid marker, in combat, cast and channel with their *not interruptible* answer and duration), with the value only for the reaction, the classification, the boss answer, a level of `-1` and the marker; the five secret predictions; whether the game gives the plate's frame and its `UnitFrame`, and whether they are protected or forbidden, in and out of the combat lockdown. During the trial: the plates hidden, each call that worked or failed, a blocked action blaming the probe, how often the game put the alpha back (and how often in 10 s for one plate), plates reused from the game's pool that arrived hidden, and whether a click on a hidden plate selected its mob |
+
+**The game's taint log, turned on by you.** The probe never turns it on (it would mean changing a setting). Before the
+trial, type in the chat:
+
+```text
+/console taintLog 1
+```
+
+Play the trial and the pulls, then `/reload` (or log out) so that the file is complete, and turn it off again, because
+the setting stays on across sessions:
+
+```text
+/console taintLog 0
+```
+
+The file is `<WoW folder>/_forever_/Logs/taint.log`. Search it for `AzTw_Probe`:
+
+- nothing found: `/atwp note P14 taint none`;
+- lines that name `AzTw_Probe`: `/atwp note P14 taint seen`, and send those lines (only those) with the export; remove
+  any player name from them first.
+
+If a click on a hidden plate did not select its mob, write `/atwp note P14 click no` (the probe also counts the
+targets that sat on a hidden plate). Do not use another nameplate addon (Plater, ThreatPlates, TidyPlates, Kui
+Nameplates, NeatPlates, ElvUI's plates) during P14: disable it for these sessions.
+
+What to expect and what to send back:
+
+- The proposed verdict: `supported` when, alone, in a party and in a dungeon, *attackable* and *reaction* were always
+  readable on the plates of mobs, every enemy plate had its frame, the trial hid the plates in and out of combat with
+  no blocked action, the game did not keep putting them back, a click on a hidden plate selected its mob and the taint
+  log was clean. `partial` when some answers were secret in some context, some enemy plate had no frame, the trial was
+  blocked only in combat, a few plates leaked (shown again more than 5 times in 10 s), or a click did not select.
+  `not supported` when no enemy plate frame was ever found, the trial was blocked out of combat, the taint log names
+  the probe, half or more of the hidden plates leaked, or *attackable* and *reaction* were never readable. It stays
+  `todo` until you have read plates alone, in a party and in a dungeon, run the trial in the open world and in a
+  dungeon with a pull in the middle, clicked a hidden plate and noted the taint log.
+- During the trial you may briefly see a game plate come back and vanish again: the probe counts that. If game plates
+  **stay** visible, write `/atwp note P14` with what you saw (never a player name).
+- `/atwp export` adds, per context, the kinds of unit, the kinds of every answer per kind of unit, the predictions,
+  the classification with the boss answer and the instance type, the frames, the plate size, the targets, the trial's
+  counters and blocked actions, and one line per trial; the log `P14` has one line for the first reading of each mob,
+  for every change of its kind and for each trial (mobs as `<mob n>`). Send the whole text and the taint lines, if any.
+
 ## In-game procedure per context
 
 Do the contexts in this order; each one assumes the probe is installed and `/atwp watch on` was run once. At the end of
@@ -232,6 +297,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 5 | In another fight: `/atwp run P11` | P11 |
 | 6 | `/atwp run P8`, `/atwp watch off`, `/atwp perf` out of combat (simulated); then `/atwp watch on` again | P8, P10 |
 | 7 | Enemy nameplates shown: walk near hostile and neutral mobs (players of the other faction too, if any), stop, `/atwp run P13`; pull one. Then hide the enemy nameplates with the game's key, wait a few seconds, `/atwp run P13`, and show them again | P13 |
+| 8 | Enemy nameplates shown, near hostile, neutral and tapped mobs (an elite or a rare if you find one): `/atwp run P14`, pull one. Then `/console taintLog 1`, `/atwp run P14 hide`, click two or three hidden plates, pull a mob while the trial runs, wait for the end message; `/atwp run P14`. At the end of the session read the taint log and turn it off as [P14](#p14-m142) says | P14 |
 
 ### Party (open world, 2–5 players)
 
@@ -243,6 +309,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 4 | The tank uses a taunt at least once and you write `/atwp note P7 taunt`; `/atwp run P6`, `/atwp run P7` | P6, P7 |
 | 5 | During a fight: `/atwp run P11` | P11 |
 | 6 | Out of combat, enemy nameplates shown, near a group of mobs: `/atwp run P13`, then pull them; once with the nameplates hidden | P13 |
+| 7 | Near a group of mobs: `/atwp run P14`; then `/atwp run P14 hide`, click a hidden plate, pull them while the trial runs | P14 |
 
 ### Dungeon (5-player instance)
 
@@ -253,7 +320,8 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 3 | A boss: let the probe record the fight; after the kill `/atwp run P9` again | P3, P7, P9 |
 | 4 | During a trash fight: `/atwp run P11` | P11 |
 | 5 | Before a trash pack and before the boss, enemy nameplates shown: stop for a few seconds, `/atwp run P13`, then pull; once with the nameplates hidden | P13 |
-| 6 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13` | all of them |
+| 6 | Before a trash pack: `/atwp run P14`, then `/atwp run P14 hide`, click a hidden plate and pull while the trial runs; before the boss `/atwp run P14 hide` again and pull it (the trial lasts 60 s: start it just before the pull) | P14 |
+| 7 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
 
 ### Raid
 
@@ -264,6 +332,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 3 | During a long fight with as many players as possible: `/atwp watch off`, `/atwp perf`; then `/atwp watch on` again | P10 |
 | 4 | During a fight, after the perf run ended: `/atwp run P11`; then `/atwp run P3` | P3, P11 |
 | 5 | Optional: before a pull, enemy nameplates shown, `/atwp run P13` | P13 |
+| 6 | Optional, in a raid instance: before a boss `/atwp run P14`, then `/atwp run P14 hide` and pull | P14 |
 
 ### Battleground (optional)
 
@@ -276,4 +345,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 M0.7 reads the exports and writes `docs/spike/M0-results.md`: one row per check with the evidence, the verdict and the
 consequence, the feature support matrix per context, and the MVP scope decision. P13 has its row there too; its answer
 decides M13.R: the pre-aggro count is released only if P13 is `supported` (or, on the owner's choice, `partial`), and
-M13 closes as *not feasible* if it is `not supported` ([M13](../roadmap/M13-pre-aggro.md)).
+M13 closes as *not feasible* if it is `not supported` ([M13](../roadmap/M13-pre-aggro.md)). P14 has its row as well;
+its answer decides M14.R: Plateswarden is released only if P14 is `supported` (or, on the owner's choice, `partial`),
+and if it is `not supported` the plates stay off and the other way of hiding the game's plate goes back to the owner
+([M14](../roadmap/M14-nameplates.md), [SPEC-09 Q68](../specs/SPEC-09-risks-open-questions.md)).
