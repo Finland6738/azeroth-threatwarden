@@ -49,3 +49,23 @@ plate moves every frame, so the detached overlay at fixed coordinates of
 - **An overlay on whatever plate is there.** Small and compatible with every addon; rejected by the owner, who wants
   one coherent plate and no reliance on other addons.
 - **Recolouring the game's own health bar.** Hooks on protected code and a real risk of taint.
+
+## Update 2026-12-02 (M14.1): how the game's frame is hidden
+
+[SPEC-10](../specs/SPEC-10-nameplates.md) names the one way of point 2, as a proposal the owner may change
+([SPEC-09 Q68](../specs/SPEC-09-risks-open-questions.md)) and the probe checks (P14):
+
+- The game's `UnitFrame` is found with `C_NamePlate.GetNamePlateForUnit(unit, false)` and a `rawget` of its field;
+  nothing is touched when either frame is forbidden.
+- It is hidden with **`SetAlpha(0)`** and given back with `SetAlpha(1)`. Alpha is not a protected operation, and it
+  leaves the frame's parent, anchors, events and click area as they are, so a click still selects the unit through
+  the game's plate. ThreatPlates and Plater instead detach a protected frame from its parent; that writes an anchor and
+  stays excluded by point 2 unless the owner decides otherwise after P14.
+- A **guard** keeps it hidden: two hooks added once per frame (`hooksecurefunc(unitFrame, "SetAlpha", …)` and
+  `HookScript("OnShow", …)`) put the alpha back to zero while the addon owns that frame and do nothing otherwise. They
+  write nothing on the frame. If the game shows the frame too often, the addon's plate for that unit goes and the
+  game's stays.
+- The addon's frame is a child of the game's base plate frame (never of the `UnitFrame`), takes no mouse and inherits
+  the plate's scale and alpha once.
+- The registry of the nameplate units (`Data/Plates.lua`, no frames) is shared: the pre-aggro count of M13.3 reads it
+  as a consumer, also while the `plates` switch is off.

@@ -283,6 +283,23 @@ o icona nuovi: l'icona `gear` è già nel foglio dell'addon (nessuna texture del
 | Card | una colonna, o due con 12 pt in mezzo da 692 pt di contenuto, ciascuna fra 340 e 520 pt |
 | Riga stretta | l'etichetta sopra e il controllo sotto, 4 pt in mezzo |
 
+### 3.11 Le targhe *Plateswarden* (M14)
+
+Il comportamento, la disposizione in punti e i token nuovi sono in [SPEC-10 §7–§8](SPEC-10-nameplates.md#7-la-disposizione-in-punti).
+In breve, per chi disegna:
+
+| Elemento | Aspetto |
+|---|---|
+| Barra della vita | 120 × 10 pt, sfondo `plate-back`, riempimento nel token della reazione (`plate-hostile` rosso, `plate-neutral` giallo, `plate-tapped` grigio, `plate-unknown` con il contorno tratteggiato); nessun bordo acceso, nessun numero della vita |
+| Icona di classificazione | `dragon`, `skull`, `star`, `eye`, `crown` (le icone dell'ecosistema) da 12 pt nel colore della barra, su un dischetto `plate-disc` da 18 pt con l'anello `border-strong`, a cavallo del bordo sinistro; nessun dischetto senza icona |
+| Nome e livello | sopra la barra, `PlateName` (`textMedium` 10) e `PlateLevel` (`text` 9) con il contorno, inchiostro `text-1`/`text-2` e alone `bg` del tema |
+| Bersaglio | una linea `accent` di 2 pt sotto la barra |
+| Cast | 120 × 10 pt sotto la barra, `plate-cast`; `plate-cast-locked` con il lucchetto |
+| Posti di M15 | badge a sinistra del dischetto, percentuale a destra della barra, consiglio sopra il nome: vuoti in M14 |
+
+Il tema cambia solo i testi, l'anello del dischetto e il segno del bersaglio; i colori della reazione cambiano con la
+tavolozza (§4.4), come gli stati. Anteprime nel gruppo *Plateswarden* di [mockups/previews](mockups/previews/README.md).
+
 ## 4. Il tema Warden e i token di stato
 
 ### 4.1 Token del tema Warden
@@ -473,6 +490,8 @@ Il nome pubblico è solo "Finland": nessun nome reale, e-mail o percorso persona
 | **M8.4** tavolozze, segni, card *Appearance*, anteprime | §2, §8 | §4.2–§4.4; [SPEC-07 §5](SPEC-07-multi-target-heatmap-profiles.md#5-accessibilità-m84) |
 | **M9.3** vista minima, pulsante `eye`, anteprime | — | §3.1, §3.9; [SPEC-03 §7.3–§7.5](SPEC-03-threat-monitor-ui.md#73-la-vista-minima-in-combattimento-viewminimal) |
 | **M9.4** card *Combat view*, anteprime | §3 (card), §8 | §3.9; [SPEC-03 §7.7](SPEC-03-threat-monitor-ui.md#77-card-comando-diagnostica-demo-e-anteprime) |
+| **M14.5** parti della targa, token della reazione, icona `dragon` | §8 (icone) | §3.11, §4.3, §4.4; [SPEC-10 §7–§8](SPEC-10-nameplates.md#7-la-disposizione-in-punti) |
+| **M14.7** card *Plateswarden*, anteprime | §3 (card), §8 | §3.11; [SPEC-10 §10](SPEC-10-nameplates.md#10-impostazioni-card-e-comando) |
 
 ## 7. Cosa non è verificato nel client
 

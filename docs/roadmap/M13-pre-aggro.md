@@ -117,8 +117,9 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
   `Core/Compat.lua` (SPEC-07 §9.8) `Unit.Reaction`, `Unit.IsPlayer`, `Unit.PlayerControlled`, `Unit.IsTapDenied` and
   `EnemyPlatesShown` (read only, Q58) with their rows in the API table (dump entries, probe P13) and the capability
   `preAggro` (SPEC-01 §8.2 and §8.4 updated), secret answers as *not available*; behind the switch `Data/PreAggro.lua`
-  (no frames, no `OnUpdate`): the set of shown plates from `NAME_PLATE_UNIT_ADDED`/`_REMOVED` with the sweep at
-  activation, the seven questions of SPEC-07 §9.4 in their order, `count`/`unknown`/`plates`/`reason`, events that only
+  (no frames, no `OnUpdate`): the shown plates from the registry of M14.3 as its consumer `preaggro`
+  (`Plates.Want`, `PLATE_ADDED`/`_REMOVED`/`_CHANGED`, the sweep at activation; no nameplate event of its own, SPEC-07
+  §9.8 as updated in M14.1), the seven questions of SPEC-07 §9.4 in their order, `count`/`unknown`/`plates`/`reason`, events that only
   mark, the timer at `RATE` (2 Hz) for marked plates and the full pass every `FULL` (1 s), active only out of combat and
   in a group or an instance (§9.5), `PRE_AGGRO_UPDATED(count, unknown, reason)` on the Bus only when it changes; stops at
   `COMBAT_STARTED`; the key `settings.mobs.preAggro` read (it is created in M13.4: until then the module treats a missing

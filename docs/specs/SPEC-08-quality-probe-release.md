@@ -5,6 +5,8 @@
 > limiti, checklist di rilascio) completati in **M8.1** (2026-11-28).
 > P13 (targhe nemiche fuori dal combattimento, per il pre-aggro di M13) aggiunta in **M13.1** (2026-12-02) e scritta nel
 > probe in **M13.2** (2026-12-02).
+> P14 (targhe dei nemici: unità, segreti e riquadri del gioco, per *Plateswarden* di M14) aggiunta in **M14.1**
+> (2026-12-02).
 
 ## 1. Probe M0
 
@@ -28,6 +30,7 @@ vengono dal dump di Forever (build 70170, consultato il 2026-11-25); il comporta
 | P11 | Restrizioni: blocchi o errori `ADDON_ACTION_BLOCKED`, limiti di frequenza, comportamento in combattimento e in campo di battaglia | tutti | SPEC-01 | M0.6 |
 | P12 | `/reload` e logout durante un combattimento: cosa resta in `AzTw_ProbeDB` | solo | SPEC-05 §1 | M0.6 |
 | P13 | Targhe nemiche **fuori dal combattimento**: `NAME_PLATE_UNIT_ADDED` arriva? `UnitCanAttack`, `UnitReaction`, `UnitAffectingCombat` (e le altre domande di SPEC-07 §9.4) rispondono, e sono segrete? `UNIT_FLAGS` all'ingaggio; il CVar delle targhe nemiche si legge? | solo, party, dungeon, raid, fuori dal combattimento (e l'ingaggio) | SPEC-07 §9, M13.R | M13.2 |
+| P14 | Targhe dei **nemici**: le risposte di SPEC-10 §2 (genere, reazione, *tapped*, classificazione e `UnitIsBossMob`, nome, livello, vita, marker, cast, combattimento) e quali sono segrete; `GetNamePlateForUnit`, `IsProtected` e `IsForbidden` del riquadro base e del `UnitFrame`; la prova di `SetAlpha(0)` sul `UnitFrame` (tiene? azioni bloccate? *taint*? il clic seleziona ancora?) | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-10, ADR 0023, 0024, M14.R | M14.2 |
 
 **Gate di progetto**: niente Threat Replay completo né multi-target promessi finché il probe non dimostra che i dati
 sono ottenibili. M0.7 scrive `docs/spike/M0-results.md`, la matrice delle funzioni supportate e la decisione sul
@@ -413,6 +416,60 @@ sono; parzialmente se un contesto è misto o rotto, o se il CVar non ha mai risp
 `party` o `dungeon`; supportato quando i tre sono buoni e il CVar risponde (il dettaglio ricorda se mancano ancora un
 pull o una corsa con le targhe spente). Il log `P13` ha il timbro di contesto e una riga per la prima lettura di ogni
 mob e per ogni cambio del suo esito (al più 60 per contesto); `/atwp export` aggiunge i contatori per contesto.
+
+### P14 — Targhe dei nemici: unità, segreti e riquadri del gioco
+
+Aggiunta in **M14.1** (2026-12-02) per *Plateswarden* ([SPEC-10](SPEC-10-nameplates.md)); si scrive nel probe in
+**M14.2** (un file nuovo, `Checks_Plates.lua`). Le firme vengono dal dump (build 70170, consultato il 2026-12-02).
+Diversamente dagli altri controlli, P14 ha **un comando che scrive su un riquadro del gioco** (la prova della
+trasparenza): parte solo quando il proprietario lo chiede e si annulla da solo.
+
+- **Chiamate, sempre in sola lettura**: registrazione di `NAME_PLATE_CREATED`, `NAME_PLATE_UNIT_ADDED`,
+  `NAME_PLATE_UNIT_REMOVED` e (solo contate) `FORBIDDEN_NAME_PLATE_CREATED`, `FORBIDDEN_NAME_PLATE_UNIT_ADDED`,
+  `FORBIDDEN_NAME_PLATE_UNIT_REMOVED`; per ogni targa, all'aggiunta e poi ogni secondo finché resta (con
+  `/atwp watch on`): le domande di SPEC-10 §2.1 (`UnitExists`, `UnitIsUnit(t, "player")`,
+  `UnitNameplateShowsWidgetsOnly`, `UnitIsGameObject`, `UnitIsPlayer`, `UnitPlayerControlled`,
+  `UnitCanAttack("player", t)`, `UnitReaction(t, "player")`) e le parti di §2.2 (`UnitIsTapDenied`,
+  `UnitClassification`, `UnitIsBossMob`, `UnitLevel`, `UnitName`, `UnitHealth(t, false)`, `UnitHealthMax`,
+  `GetRaidTargetIndex`, `UnitAffectingCombat`, `UnitCastingInfo`, `UnitChannelInfo`, `UnitCastingDuration`,
+  `UnitChannelDuration`); le previsioni `C_Secrets.ShouldUnitIdentityBeSecret(t)`, `ShouldUnitHealthMaxBeSecret(t)`,
+  `ShouldUnitSpellCastingBeSecret(t)`, `ShouldUnitComparisonBeSecret(t, "player")`, `CanCompareUnitTokens(t, "target")`.
+  Per i riquadri: `C_NamePlate.GetNamePlateForUnit(t, false)` (c'è o no), `IsForbidden()` e i due ritorni di
+  `IsProtected()` del riquadro base e del suo `UnitFrame` (letto con `rawget`), dentro e fuori da
+  `InCombatLockdown()`; `C_NamePlate.GetNamePlateSize()` (due numeri, non dati personali); a `PLAYER_TARGET_CHANGED`
+  se `GetNamePlateForUnit("target", false)` dà un riquadro. Il genere di ogni risposta come in §1.3; la vita, il nome,
+  il nome dell'incantesimo, il GUID e la durata **solo come genere**, mai il valore (PRB-02, PRB-03); la
+  classificazione, `UnitIsBossMob`, la reazione, il livello e il marker con il valore se non segreti (non sono dati
+  personali).
+- **La prova della trasparenza** (`/atwp run P14 hide`, 60 s, poi si annulla da sola; `/atwp run P14 stop` la ferma
+  prima): sulle targhe dei nemici (genere `enemy` di SPEC-10 §2.1) il probe fa esattamente ciò che farà M14.4
+  (SPEC-10 §5.1–§5.2): `UnitFrame:SetAlpha(0)`, i due ganci della guardia, `SetAlpha(1)` alla fine e a ogni
+  `NAME_PLATE_UNIT_REMOVED`. Registra: chiamate riuscite e in errore, `ADDON_ACTION_BLOCKED` e `ADDON_ACTION_FORBIDDEN`
+  che nominano il probe (dentro e fuori dal combattimento), quante volte la guardia ha dovuto rimettere lo zero (per
+  `SetAlpha` del gioco e per `OnShow`), quanti riquadri riusati dal pool sono arrivati nascosti, e a ogni
+  `PLAYER_TARGET_CHANGED` se il nuovo bersaglio ha una targa nascosta (il clic sulla targa nascosta seleziona ancora).
+  **Mai** `SetParent`, `ClearAllPoints`, `SetPoint`, `Hide`, `Show`, `UnregisterAllEvents` o un campo scritto su un
+  riquadro del gioco (`tools/check_probe.py` lo controlla); mai una CVar (PRB-04).
+- **Contesti**: `solo` (mobs ostili, neutrali, *tapped*, un raro o un élite se capita, giocatori dell'altra fazione se
+  capita), `party`, `dungeon` (trash e un boss, fuori e dentro il combattimento), `raid` (facoltativo: un boss in
+  un'istanza raid); sempre con le targhe nemiche accese. La prova della trasparenza almeno nel mondo e in un dungeon,
+  **con un combattimento in mezzo**, e con il registro del *taint* del gioco acceso dal proprietario (la guida in
+  `docs/spike/` dice come; il probe non lo accende).
+- **Registrato**: per contesto e per genere di unità (SPEC-10 §2.1) il conteggio dei generi di ogni risposta; quante
+  unità sarebbero `enemy`, `unknown` (per motivo) e degli altri generi; la distribuzione delle reazioni, delle
+  classificazioni, delle coppie (classificazione, `UnitIsBossMob`, tipo di istanza) e dei livelli `-1`; i conteggi dei
+  riquadri trovati, protetti, proibiti, senza `UnitFrame` all'aggiunta; gli eventi proibiti; l'esito della prova della
+  trasparenza. Mai un nome, un GUID, una vita o un nome d'incantesimo (PRB-03).
+- **Come**: `/atwp watch on`, avvicinarsi a gruppi di mob con le targhe nemiche accese, `/atwp run P14` (legge subito
+  `nameplate1`–`nameplate40` e propone il verdetto); un pull; poi `/atwp run P14 hide`, cliccare su qualche targa
+  nemica per selezionarla, un pull con la prova attiva, e guardare se si vedono targhe del gioco; in un dungeon lo
+  stesso prima e durante un boss; `/atwp export`.
+
+| Verdetto | Quando | Conseguenza |
+|---|---|---|
+| Supportato | in ogni contesto le domande 6 e 7 di SPEC-10 §2.1 si leggono per i mob, `GetNamePlateForUnit` trova il riquadro di ogni nemico non proibito, `SetAlpha(0)` riesce anche in combattimento senza azioni bloccate né *taint*, la guardia tiene il riquadro nascosto e il clic seleziona ancora | M14.R accende `plates` e tagga `v0.14.0`; `LEAK` secondo i ritorni contati |
+| Parzialmente | alcune risposte sono segrete in alcuni contesti (per esempio la classificazione o la reazione in un raid), oppure la trasparenza riesce solo fuori dal combattimento | SPEC-10 §2.2 e §5.3: le forme *non note* dove serve, in combattimento le targhe nuove restano del gioco; il manuale dice dove; il proprietario decide se rilasciare (nuova domanda in SPEC-09) |
+| Non supportato | `GetNamePlateForUnit` non trova i riquadri dei nemici, oppure `SetAlpha` sul `UnitFrame` provoca azioni bloccate o *taint*, oppure il gioco rimette la trasparenza così spesso che le due targhe si vedono insieme | [ADR 0023](../adr/0023-own-enemy-nameplates-replace-the-games.md) punto 6: le targhe restano spente e M14.R non tagga; l'alternativa di [Q68](SPEC-09-risks-open-questions.md) (spostare il riquadro come ThreatPlates e Plater) torna al proprietario |
 
 ## 2. Test offline
 

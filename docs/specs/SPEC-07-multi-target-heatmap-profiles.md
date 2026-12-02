@@ -15,6 +15,8 @@
 > probe: costruibile solo il conteggio delle targhe ostili non in combattimento, come ipotesi, dietro l'interruttore
 > `preaggro`, e rilasciato solo se la domanda **P13** del probe lo permette; body pull, pattuglie e mob che si uniranno
 > non sono fattibili.
+> §9.4, §9.5, §9.8 e §9.9 aggiornati in **M14.1** (2026-12-02): il conteggio di M13.3 legge le targhe dal registro
+> di M14.3 ([SPEC-10 §4.1](SPEC-10-nameplates.md)) e non registra eventi delle targhe propri.
 > **Gate** (fonte §8): niente promesse di multi-target finché il probe non dimostra che i dati sono ottenibili (P5, P6):
 > la pagina del manuale e le note della versione dicono che cosa dipende dal probe.
 
@@ -1410,9 +1412,11 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
 
 ### 9.4 Il conteggio (`Data/PreAggro.lua`)
 
-- **Targhe viste**: un insieme di token (`nameplate1`–`nameplate40`, stringhe non segrete) aggiornato da
-  `NAME_PLATE_UNIT_ADDED` e `_REMOVED`; quando il conteggio si attiva (§9.5) una spazzata dei 40 token con `UnitExists`
-  lo ricostruisce, perché gli eventi possono essere arrivati mentre era fermo.
+- **Targhe viste**: le voci del **registro delle targhe** di M14.3 (`Data/Plates.lua`,
+  [SPEC-10 §4.1](SPEC-10-nameplates.md#41-il-registro-dataplateslua-m143-nessun-frame); token `nameplate1`–`nameplate40`,
+  stringhe non segrete), seguite con `PLATE_ADDED` e `PLATE_REMOVED` del Bus; quando il conteggio si attiva (§9.5)
+  `Plates.Want("preaggro", true)` fa la spazzata dei 40 token con `UnitExists`, perché gli eventi possono essere
+  arrivati mentre era fermo (aggiornamento di M14.1, [Q64](SPEC-09-risks-open-questions.md)).
 - **Le domande**, per ogni targa, in quest'ordine (la prima esclusione nota decide, così una risposta segreta dopo
   non conta):
 
@@ -1442,15 +1446,18 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
 - **Attivo** quando l'interruttore e l'impostazione (§9.6) sono accesi, il giocatore non è in combattimento (dal Bus:
   fra `COMBAT_ENDED` e `COMBAT_STARTED`; all'avvio da `Compat.Unit.AffectingCombat("player")`) e il giocatore è in un
   gruppo o in un'istanza (ricontrollati a `GROUP_ROSTER_UPDATE` e `PLAYER_ENTERING_WORLD`).
-- **Attivo**: registra `NAME_PLATE_UNIT_ADDED`, `NAME_PLATE_UNIT_REMOVED` e `UNIT_FLAGS`; un evento **segna** soltanto
-  (una targa nuova, o una targa il cui flag è cambiato), nessuna lettura dentro l'evento (come §1.6). Un timer a
+- **Attivo**: chiede il registro delle targhe (`Plates.Want("preaggro", true)`, SPEC-10 §4.1) e ascolta sul Bus
+  `PLATE_ADDED`, `PLATE_REMOVED` e `PLATE_CHANGED` (con `what` = `flags` a ogni `UNIT_FLAGS`, `kind` o `colour`); non
+  registra eventi delle targhe suoi. Un evento **segna** soltanto (una targa nuova, o una targa il cui flag è
+  cambiato), nessuna lettura dentro l'evento (come §1.6). Un timer a
   `PreAggro.RATE` (**2 Hz**) legge le targhe segnate; ogni `PreAggro.FULL` (**1 s**) rilegge tutte le targhe viste,
   perché il flag di combattimento di un mob può cambiare senza `UNIT_FLAGS` **[probe P13]**.
-- **Non attivo** (in combattimento, da soli nel mondo aperto, impostazione spenta): nessun timer, nessuna lettura, gli
-  eventi delle targhe e `UNIT_FLAGS` cancellati; `PRE_AGGRO_UPDATED` con il motivo. Con l'interruttore spento nemmeno
+- **Non attivo** (in combattimento, da soli nel mondo aperto, impostazione spenta): nessun timer, nessuna lettura,
+  `Plates.Want("preaggro", false)` (senza altri consumatori il registro cancella i suoi eventi); `PRE_AGGRO_UPDATED` con il motivo. Con l'interruttore spento nemmeno
   `GROUP_ROSTER_UPDATE` e `PLAYER_ENTERING_WORLD` si registrano (PA-09).
-- Il tracker dei mob (§1) registra già gli eventi delle targhe per sé: i due moduli restano separati (nessuno chiede
-  le letture dell'altro), e il tracker non legge fuori dal combattimento (§1.2, *candidato*).
+- Il tracker dei mob (§1) registra già gli eventi delle targhe per sé: resta separato dal registro (nessuno chiede le
+  letture dell'altro), e il tracker non legge fuori dal combattimento (§1.2, *candidato*). Il registro fa le sue
+  domande di genere (SPEC-10 §2.1) solo per sé: il conteggio fa comunque le sette di §9.4, nel loro ordine.
 
 ### 9.6 Che cosa si vede, l'impostazione (M13.4)
 
@@ -1504,8 +1511,12 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
   (SPEC-01 §8.4): `unknown` all'avvio, `available` dopo una targa con tutte le risposte leggibili fuori dal
   combattimento, `restricted` quando le risposte sono segrete, `missing` quando manca un'API delle domande 3, 4 o 7.
 - **Eventi del gioco** (solo con l'interruttore acceso): `GROUP_ROSTER_UPDATE`, `PLAYER_ENTERING_WORLD`, `CVAR_UPDATE`
-  (rilegge Q58); solo da attivo `NAME_PLATE_UNIT_ADDED`, `NAME_PLATE_UNIT_REMOVED`, `UNIT_FLAGS`. **Bus**: ascolta
-  `COMBAT_STARTED`, `COMBAT_ENDED` e il cambio dell'impostazione; emette `PRE_AGGRO_UPDATED`.
+  (rilegge Q58). **Nessun evento delle targhe** in `Data/PreAggro.lua` (aggiornamento di M14.1): da attivo è
+  consumatore `preaggro` del registro di M14.3 (SPEC-10 §4.1), che registra per lui `NAME_PLATE_UNIT_ADDED`,
+  `NAME_PLATE_UNIT_REMOVED` e `UNIT_FLAGS` (più `UNIT_FACTION`, `UNIT_CLASSIFICATION_CHANGED`) e nient'altro: nessun
+  frame, nessun riquadro del gioco, nessun evento di visualizzazione, anche con l'interruttore `plates` spento (come
+  nella `v0.13.0`). **Bus**: ascolta `COMBAT_STARTED`, `COMBAT_ENDED`, `PLATE_ADDED`, `PLATE_REMOVED`, `PLATE_CHANGED`
+  e il cambio dell'impostazione; emette `PRE_AGGRO_UPDATED`.
 - **`/atw debug`**, sezione *Pre-aggro* (solo conteggi, PA-06): *Pre-aggro: on · active · plates 6 · counted 3 ·
   unknown 0 · excluded: player 0, friendly 2, neutral 1, dead 0, tapped 0, combat 0 · enemy plates: shown · passes 42 ·
   reads 260*; spento: *Pre-aggro: off (switch)*.
@@ -1516,7 +1527,7 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
 |---|---|---|
 | `tools/probe/AzTw_Probe/` (cambio) | P13 (SPEC-08 §1), lo stub nel registro, `tools/check_probe.py`, la guida in `docs/spike/` e la riga P13 della tabella dei risultati (`docs/checklists/release.md` §3; `docs/spike/M0-results.md` non esiste ancora, la scrive M0.7); fatto in M13.2, nel file nuovo `Checks_PreAggro.lua` | M13.2 |
 | `Core/Features.lua`, `Core/Compat.lua` (cambi) | l'interruttore `preaggro`, spento; le quattro domande nuove e `EnemyPlatesShown`, la capacità `preAggro` | M13.3 |
-| `Data/PreAggro.lua` (nuovo, senza frame) | §9.4, §9.5, §9.7; la sezione di `/atw debug` | M13.3 |
+| `Data/PreAggro.lua` (nuovo, senza frame) | §9.4, §9.5, §9.7 sulle voci del registro di `Data/Plates.lua` (M14.3, SPEC-10 §4.1), senza eventi delle targhe propri; la sezione di `/atw debug` | M13.3 |
 | `Tests/lib/mock_game.lua` (cambio) | targhe fuori dal combattimento: ostili, neutrali, amiche, giocatori, morte, già di altri, in combattimento, segrete, senza risposta, API mancanti, targhe spente | M13.3 |
 | `UI/ThreatList.lua` (o un file `UI/PreAggroLine.lua`), `UI/Settings*`, `Core/Config.lua`, le lingue, la wiki (cambi) | la riga e il tooltip di §9.6, la chiave `mobs.preAggro`, le chiavi `PREAGGRO_*`, le pagine *Dungeon Focus* e *Limits and Compatibility* nelle due lingue | M13.4 |
 | `docs/checklists/M13.md` (nuovo) | la checklist in gioco | M13.5 |
@@ -1524,7 +1535,7 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
 | Step | Test e casi |
 |---|---|
 | **M13.2** | `tools/check_probe.py` (sintassi, TOC, mai distribuito); la corsa del probe con il client finto: P13 offerta con il timbro di contesto, l'esportazione come P1–P12, nessun nome né GUID nell'esportazione |
-| **M13.3** | `test_pre_aggro.lua`: ogni riga della tabella di §9.4 (contata, esclusa per ciascun motivo, sconosciuta per `secret`, `nil`, errore, API mancante), l'ordine delle domande (un'esclusione prima di una risposta segreta), *at least* con sconosciute, ogni motivo senza conteggio (`off`, `combat`, `solo`, `plates-off`, `missing`, `secret`, `no-answer`), la spazzata all'attivazione, `ADDED`/`REMOVED`/`UNIT_FLAGS` che segnano senza leggere, la passata di `FULL`, nulla letto in combattimento né da soli fuori da un'istanza, `PRE_AGGRO_UPDATED` solo ai cambi e senza nomi, nessuna allocazione dopo il riscaldamento, il limite di §9.7 contro il tick del monitor; con l'interruttore spento nessun evento registrato e nessuna lettura. Aggiunte a `test_compat.lua` (le quattro domande, `EnemyPlatesShown`, la capacità), `test_api_boundary.lua` (nessuna API di PA-03 in `Data/PreAggro.lua`, nessun `SetCVar`), `test_features.lua`, `test_diagnostics.lua` (la sezione), `test_mock_game.lua` |
+| **M13.3** | `test_pre_aggro.lua`: ogni riga della tabella di §9.4 (contata, esclusa per ciascun motivo, sconosciuta per `secret`, `nil`, errore, API mancante), l'ordine delle domande (un'esclusione prima di una risposta segreta), *at least* con sconosciute, ogni motivo senza conteggio (`off`, `combat`, `solo`, `plates-off`, `missing`, `secret`, `no-answer`), la spazzata all'attivazione (`Plates.Want`), `PLATE_ADDED`/`PLATE_REMOVED`/`PLATE_CHANGED` che segnano senza leggere, nessun evento delle targhe registrato da `Data/PreAggro.lua`, la passata di `FULL`, nulla letto in combattimento né da soli fuori da un'istanza, `PRE_AGGRO_UPDATED` solo ai cambi e senza nomi, nessuna allocazione dopo il riscaldamento, il limite di §9.7 contro il tick del monitor; con l'interruttore spento nessun evento registrato e nessuna lettura. Aggiunte a `test_compat.lua` (le quattro domande, `EnemyPlatesShown`, la capacità), `test_api_boundary.lua` (nessuna API di PA-03 in `Data/PreAggro.lua`, nessun `SetCVar`), `test_features.lua`, `test_diagnostics.lua` (la sezione), `test_mock_game.lua` |
 | **M13.4** | `test_window.lua` (o `test_focus_list.lua`): la riga in ogni stato di §9.6, sparita a `COMBAT_STARTED`, assente con l'impostazione o l'interruttore spenti e con *In combat only*; `test_settings.lua` (la chiave, la card, i profili e i preset); `test_config.lua` (la chiave nuova dai dati dello schema in vigore, idempotente); `test_coach_wording.lua` (*may*, *at least*, *not a guarantee*; nessun *will*, *safe*, *clear*, nessuna distanza o unità di misura); `test_ui_texts.lua` (chiavi nelle due lingue, larghezza) |
 | **M13.5** | nessun test di codice: la checklist copre ogni riga *Real client* di M13.2–M13.4 |
 

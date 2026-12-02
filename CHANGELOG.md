@@ -20,6 +20,20 @@ All notable changes to this project are documented here. The format follows
   icons and rules, the unknown shown as unknown); *debuff* means lowering an enemy's damage or removing its buffs,
   two more kinds of ability for M17; the classification icons follow the ecosystem's table; in M17 the Coach
   also says *Interrupt* when a mob casts and the character knows an interrupt or a silence.
+- M14.1: specification of **Plateswarden**, Threatwarden's own enemy nameplates (SPEC-10, for `v0.14.0`, behind the
+  `plates` switch; nothing is built yet). Only enemies get a plate of the addon (an attackable unit with a hostile or
+  neutral reaction that is not a player); friendly, personal, widget-only, forbidden plates and enemy players keep the
+  game's. Every part (colour, health, name, level, classification icon, marker, target, cast) has its source in the
+  API dump, its category and its *unknown* form; health, name and cast go to the game's widgets unread. The game's
+  plate is made transparent with a guard that keeps it so, never moved, so clicks still select the mob and nothing of
+  the game's frame is rewritten; no CVar is ever written. The classification icon follows the game's answer only
+  (dragon for a boss in a raid, skull for a world boss or a boss elsewhere, crown, star, eye). The plate's layout in
+  points, its reaction colours for every palette, the addons that stop it (Plater, ThreatPlates, TidyPlates, Kui
+  Nameplates, NeatPlates, ElvUI), the settings (on by default), `/atw pw` and the budget of one second with 40 plates.
+  New probe question **P14** (SPEC-08). The pre-aggro count of M13.3 now reads the shared nameplate registry instead of
+  registering nameplate events itself (SPEC-07 §9). ADR 0023 and 0024 updated; new open questions Q67–Q71 (enemy
+  players, how the game's plate is hidden, ElvUI, two secret yes-or-no answers left to the game's colour choice, on by
+  default). Design previews of the plate in the three themes.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

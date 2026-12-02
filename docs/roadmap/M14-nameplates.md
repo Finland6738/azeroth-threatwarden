@@ -12,7 +12,7 @@ The owner's request of 2026-12-02
 its health and casts without reading a secret value, can be clicked as the game's, and causes no blocked action or
 taint; with another nameplate addon loaded Threatwarden draws none and says why.
 
-*State (2026-12-02): planned. Nothing is built yet.*
+*State (2026-12-02): M14.1 done (SPEC-10). Nothing is built yet.*
 
 > **Decided by the owner (2026-12-02).** Own plates, not an overlay on other addons; enemies only (friendly plates stay
 > the game's); the health bar is **red** for a hostile unit and **yellow** for a neutral one by default; the
@@ -61,35 +61,59 @@ and the game's plates are never touched.
   pre-aggro count of M13.3 reads the registry of M14.3 and registers no nameplate event of its own; modules, events
   and tests per step; mockups of the plate in the three themes.
 - Done when:
-  - [ ] Every part of the plate has its source, category and its *unknown* form; every decision of Q60 is a rule with
+  - [x] Every part of the plate has its source, category and its *unknown* form; every decision of Q60 is a rule with
     a number; P14 is written; M14.2–M14.7 are detailed; `check_docs.py` passes.
 - Real client: none (specification).
+- *Done (2026-12-02):* [SPEC-10](../specs/SPEC-10-nameplates.md) §1–§14: rules NP-01–NP-16; who gets a plate (the
+  kind questions in order, enemy players left to the game, Q67); every part with its dump entry, category and
+  *unknown* form; the closed list of secret values handed to widgets (§3), with two secret yes-or-no answers handed to
+  the game's colour choice as a proposal (Q70); the registry `Data/Plates.lua` with consumers `plates` and `preaggro`
+  (nothing registered without a consumer) and the `PLATE_*` Bus events; the game's `UnitFrame` hidden with
+  `SetAlpha(0)` and a guard, never moved (Q68); the classification rule; the layout in points; the reaction tokens per
+  palette; the addons that stop the plates, ElvUI included (Q69); settings, on by default (Q71), and `/atw pw`; the
+  budget of one second with 40 plates. SPEC-08 P14; SPEC-07 §9.4–§9.9 (M13.3 reads the registry); SPEC-01, ui-style
+  §3.11, ADR 0023 and 0024 updated; previews of the plate in the three themes.
 
 ### M14.2 — Probe check P14: nameplate units and the game's plate frames
 - Branch: `step/m14-2-probe-p14`
 - Depends on: M14.1
-- Spec: SPEC-08 §1 (P14), PRB-01–PRB-06; `docs/spike/README.md`
-- Scope: P14 in `tools/probe/AzTw_Probe/` (the answers of SPEC-08 §1 and their secrecy on nameplate units, in and out
-  of combat; `IsProtected` and `IsForbidden` of the game's plate frames, read only; never a name or a GUID in the
-  export), its stub in the registry, `tools/check_probe.py`, the probe guide and the results template.
+- Spec: SPEC-08 §1 (P14), PRB-01–PRB-06; SPEC-10 §2, §5; `docs/spike/README.md`
+- Scope: P14 in a new `tools/probe/AzTw_Probe/Checks_Plates.lua`: the read-only part (the kind questions of SPEC-10
+  §2.1 and the parts of §2.2 on every nameplate unit, as kinds of answer, in and out of combat; the `C_Secrets`
+  predictions; `GetNamePlateForUnit`, `IsProtected` and `IsForbidden` of the base frame and of its `UnitFrame`; the
+  forbidden events counted; the target's plate frame), and the opt-in alpha trial `/atwp run P14 hide` (60 s, then
+  undone; exactly SPEC-10 §5.1–§5.2: `SetAlpha(0)`, the guard's two hooks, `SetAlpha(1)`; blocked actions, guard
+  returns, pooled frames, clicks that still select); its stub in the registry; `tools/check_probe.py` (no CVar; on a
+  game frame only `SetAlpha` and the two hooks, and only inside the trial; never `SetParent`, `ClearAllPoints`,
+  `SetPoint`, `Hide`, `Show`); the probe guide (how the owner turns on the game's taint log by hand) and the P14 row of
+  `docs/checklists/release.md` §3. Never a name, GUID, health, spell name or duration value in the export.
 - Done when:
-  - [ ] The probe offers P14 offline with the context stamp and the export as P1–P13; it stays never distributed.
-- Tests: the probe's own checks and its mock run.
-- Real client: P14 itself, run by the owner with the probe.
+  - [ ] The probe offers P14 offline with the context stamp and the export as P1–P13, proposes the verdict of SPEC-08
+    P14, and undoes the alpha trial on its own; it stays never distributed.
+- Tests: the probe's own checks and its mock run (nameplate units of every kind, protected and forbidden frames,
+  secret answers, the trial undone at `NAME_PLATE_UNIT_REMOVED` and at the end).
+- Real client: P14 itself, run by the owner with the probe (open world, a dungeon with a boss, a raid if possible; the
+  trial with a pull in the middle and the taint log on).
 
 ### M14.3 — The nameplate layer: Compat and the plate registry
 - Branch: `step/m14-3-plate-layer`
 - Depends on: M14.1
-- Spec: SPEC-10; SPEC-01 §8; ADR 0003, 0023
-- Scope: the `plates` switch (off) in `Core/Features.lua`; in `Core/Compat.lua` the nameplate calls of SPEC-10 with
-  their dump entries and the capability `plates` (frame lookup, the unit reads, the list of other nameplate addons
-  loaded), secret answers as *not available*; `Data/Plates.lua` (no frames): the registry of the nameplate units now on
-  screen (token, kind of unit, reaction, classification kind, in combat) kept from the three events, with
-  `PLATE_ADDED`, `PLATE_REMOVED` and `PLATE_CHANGED` on the Bus (never a name or a secret value in an argument); the
-  *Nameplates* section of `/atw debug`; nameplate units and frames in the mock client. M13.3 reads this registry.
+- Spec: SPEC-10 §2, §4.1–§4.2, §6, §9, §12; SPEC-01 §8; ADR 0003, 0023
+- Scope: the `plates` switch (off) in `Core/Features.lua`; in `Core/Compat.lua` the questions of SPEC-10 §12 with
+  their rows in SPEC-01 §8.2 (dump entries, probe P14; `Unit.Reaction`, `Unit.IsPlayer`, `Unit.PlayerControlled`,
+  `Unit.IsTapDenied` are written here if M13.3 has not yet), the fills of §3 (written here, used from M14.4), the frame
+  lookup, `OthersLoaded` with the list of §9, the capability `plates`, secret answers as *not available*;
+  `Data/Plates.lua` (no frames): the entries of §4.1 kept from the events of §4.2, the kind questions in their order,
+  the classification rule of §6, the consumers (`Plates.Want`: nothing registered without one; the display events only
+  for `plates`), the sweep, `PLATE_ADDED`, `PLATE_REMOVED`, `PLATE_CHANGED`, `PLATE_UPDATE` on the Bus (never a name or
+  a secret value in an argument), `Plates.Entry`, `Each`, `Count`; the *Nameplates* section of `/atw debug`; nameplate
+  units and frames in the mock client, with secret values that fail on any use but a widget hand-over and a log of
+  every touch on a game frame. M13.3 reads this registry as the consumer `preaggro`.
 - Done when:
-  - [ ] Every answer of the mock (hostile, neutral, friendly, tapped, each classification, secret, missing, forbidden)
-    gives the entry or the reason of SPEC-10; with the switch off nothing is registered; no `UI/` file calls the game.
+  - [ ] Every answer of the mock (hostile, neutral, friendly, tapped, player, personal, widgets, object, each
+    classification, boss in a raid and in a dungeon, secret, missing, forbidden) gives the entry or the reason of
+    SPEC-10; with no consumer nothing is registered and nothing is read; the `preaggro` consumer registers no display
+    event; no `UI/` file calls the game; no file of the addon names a function of NP-02.
 - Tests: `test_plates.lua`; additions to `test_compat.lua`, `test_api_boundary.lua`, `test_features.lua`,
   `test_diagnostics.lua`, `test_mock_game.lua`.
 - Real client: P14; the cost with 40 plates (P10).
@@ -97,59 +121,78 @@ and the game's plates are never touched.
 ### M14.4 — The plate frame: created, anchored, the game's plate hidden
 - Branch: `step/m14-4-plate-frame`
 - Depends on: M14.3
-- Spec: SPEC-10; ADR 0023, 0025
-- Scope: `UI/Plates.lua`: one frame of the addon per nameplate, a child of the game's nameplate frame, made at
-  `PLATE_ADDED` from a pool and released at `PLATE_REMOVED`; the game's own unit frame hidden as SPEC-10 says (through
-  `Core/Compat.lua` only, never in combat lockdown where the game forbids it) and shown again when the plates are
-  turned off, for a friendly unit and at logout; the click area; scale and alpha that do not inherit the game's twice;
-  no plate when another nameplate addon is loaded (a reason kept for the card of M14.7); the counters of blocked and
-  forbidden actions in `Core/Diagnostics.lua`.
+- Spec: SPEC-10 §4.3–§4.4, §5, §11, §12; ADR 0023, 0025
+- Scope: `UI/Plates.lua`: one frame of the addon per game plate frame, a child of the base plate frame (never of the
+  `UnitFrame`), made at `NAME_PLATE_CREATED` or at the first `PLATE_ADDED` of an older frame, kept in a weak table and
+  reused with the game's pool; the game's `UnitFrame` hidden with `SetAlpha(0)` and given back with `SetAlpha(1)`
+  through `Core/Compat.lua` only, with the guard of §5.2 (two hooks added once per frame, a re-entry flag, counted),
+  the retry when the `UnitFrame` is not there yet, the *leak* rule of §5.3, and the fallback to the game's plate when
+  P14 says the alpha cannot be set in combat; no mouse; scale and alpha inherited once; turning the plates on and off
+  (§4.4) gives the game's plates back at once, also in combat and at `PLAYER_LOGOUT`; no plate when an addon of §9 is
+  loaded (the reason kept for the card of M14.7); the counters of §12 and of blocked and forbidden actions in
+  `Core/Diagnostics.lua`; the offline measure of §11. Its header says the technique comes from ThreatPlates and Plater
+  (ADR 0025).
 - Done when:
   - [ ] In the mock every touch of a game frame other than those SPEC-10 lists fails the test; a pooled game frame
-    handed to another plate is hidden again; turning the plates off gives the game's plates back at once.
-- Tests: `test_plate_frame.lua`; additions to `test_mock.lua` (the taint log), `test_diagnostics.lua`.
-- Real client: no blocked action and no taint in a dungeon and a raid; the plate follows the mob; clicks select it.
+    handed to another plate is hidden again for an enemy and given back for a friend; the guard puts the alpha back
+    and does nothing once the plates are off; turning the plates off gives the game's plates back at once; one second
+    with 40 plates stays within the budget of §11.
+- Tests: `test_plate_frame.lua`; additions to `test_mock.lua` (the log of touches), `test_diagnostics.lua`.
+- Real client: no blocked action and no taint in a dungeon and a raid; the plate follows the mob; clicks select it; no
+  game plate shows through.
 
 ### M14.5 — The parts: health, name, level, classification, marker, target
 - Branch: `step/m14-5-plate-parts`
 - Depends on: M14.4
-- Spec: SPEC-10; ui-style; ADR 0024
-- Scope: `UI/PlateParts.lua`: the health bar fed with values **never read** (ADR 0024), in the reaction token (hostile,
-  neutral, tapped, unknown) of `UI/Theme.lua`, new for every palette; the name and the level (a secret name stays the
-  game's text, never compared); the classification icon on its dark disc across the left edge of the bar, in the bar's
-  colour, with the `dragon` icon ported from Azeroth Accord into `tools/make_media.py` (ADR 0012); the raid marker in
-  its own colours; the highlight of the target; the empty slots of M15 (badge, right text, advice line).
+- Spec: SPEC-10 §2.2, §3, §6, §7, §8; ui-style §3.11, §4.3, §4.4; ADR 0024
+- Scope: `UI/PlateParts.lua`: the health bar filled by `Compat.Plates.FillHealth` (values **never read**, ADR 0024)
+  in the reaction token (hostile, neutral, tapped, unknown with the dashed outline; tapped handed to the game's colour
+  choice when secret, Q70); the name by `FillName` (`PLATE_NAME_UNKNOWN` when it has no answer); the level (`??` for
+  `-1`, none when secret); the classification icon on its dark disc across the left edge, in the bar's colour, no disc
+  without an icon; the raid marker (none when secret); the target's line from `Compat.Plates.TargetFrame()` without
+  `UnitIsUnit`; the empty places of M15 (badge, right text, advice line), not drawn; the fonts `PlateName` and
+  `PlateLevel` with their outline and halo; the tokens of SPEC-10 §8 in `UI/Theme.lua` for every palette; the `dragon`
+  icon ported from Azeroth Accord into `tools/make_media.py` with its provenance line (ADR 0012).
 - Done when:
-  - [ ] No health, name or marker value is compared, stored or printed (the mock's secret values fail the test if
-    they are); every classification of SPEC-10 shows its icon or none; the three palettes pass the contrast test.
+  - [ ] No health, name, tapped or marker value is compared, stored or printed (the mock's secret values fail the test
+    if they are); every part shows its *unknown* form of SPEC-10 §2.2; every classification of SPEC-10 §6 shows its
+    icon or none; the three palettes pass the contrast test of SPEC-10 §8.
 - Tests: `test_plate_parts.lua`; additions to `test_theme.lua`, `test_assets.lua`, `test_ui_texts.lua`.
-- Real client: the bar matches the game's health; boss, elite and rare icons on real mobs; the marker; many plates.
+- Real client: the bar matches the game's health; boss, elite and rare icons on real mobs; the marker; the target's
+  line; many plates at once.
 
 ### M14.6 — The cast bar
 - Branch: `step/m14-6-plate-cast`
 - Depends on: M14.5
-- Spec: SPEC-10; ADR 0024
-- Scope: the cast bar of a plate: the spell cast events of nameplate units through `Core/Compat.lua`, the duration
-  handed to the bar unread, the spell's name and icon from the game, *not interruptible* shown only when the game says
-  so in a readable way (otherwise no mark, never a guess); `PLATE_CAST_STARTED` and `PLATE_CAST_ENDED` on the Bus for
-  M17 (no spell data in the arguments).
+- Spec: SPEC-10 §2.2 (cast), §3, §4.2, §7.1; ADR 0024
+- Scope: the cast bar of a plate: the spell cast events of SPEC-10 §2.2 registered by the registry only with
+  `plates.cast` on; `FillCast` (the duration object handed to `SetTimerDuration`, growing for a cast and shrinking for
+  a channel, no `OnUpdate`), `FillSpell` (the spell's name and icon from the game), `FillLock` (*not interruptible*:
+  read when readable, handed to `SetAlphaFromBoolean` and `SetVertexColorFromBoolean` when secret, Q70; no mark when
+  `nil`, never a guess); `PLATE_CAST_STARTED(unit, kind)` and `PLATE_CAST_ENDED(unit, kind, why)` on the Bus for M17
+  (no spell data in the arguments).
 - Done when:
-  - [ ] Casts, channels, interrupts and a unit removed while casting leave no bar behind; a secret duration or flag is
-    never compared; with the setting off no cast event is registered.
+  - [ ] Casts, channels, delays, interrupts, failures and a unit removed or a frame reused while casting leave no bar
+    behind; a secret duration or flag is never compared; with the setting off no cast event is registered.
 - Tests: `test_plate_cast.lua`; additions to `test_compat.lua`, `test_mock_game.lua`.
-- Real client: casts and channels of real mobs, interrupted casts, the bar's timing against the game's.
+- Real client: casts and channels of real mobs, interrupted casts, the bar's timing against the game's, the lock on a
+  cast that cannot be interrupted.
 
 ### M14.7 — The *Plateswarden* card, the manual and the previews
 - Branch: `step/m14-7-plates-card`
 - Depends on: M14.6
-- Spec: SPEC-10; SPEC-03 §5; SPEC-02 (schema)
-- Scope: the *Plateswarden* card in Settings (on or off, the cast bar, the size, the level, the note *Turn the enemy
-  nameplates on with the game's key*, the reason when another nameplate addon stopped them), the keys
-  `settings.plates.*` with their migration; the command `/atw pw`; the locale keys in `enUS` and `itIT`; the wiki
-  page *Plateswarden* and the *Limits and Compatibility* page in both languages; the credits of the techniques on the About
-  page (ADR 0025); previews.
+- Spec: SPEC-10 §9, §10, §14; SPEC-03 §5; SPEC-02 §3 (keys)
+- Scope: the *Plateswarden* card in Settings (on or off, *Cast bar*, *Size*, *Level*, the note *Turn the enemy
+  nameplates on with the game's key* and its form when `Compat.EnemyPlatesShown()` says they are off, the reason when
+  another nameplate addon stopped them, the limits line); the keys `settings.plates.*` in `Config.PLATES_DEFAULTS`
+  with their defaults (no new schema unless a value must be cleaned, SPEC-10 §10), not in the role profiles; the
+  command `/atw pw` (`on`, `off`, the answer line); the locale keys of SPEC-10 §10 in `enUS` and `itIT`; the wiki page
+  *Plateswarden* and the *Limits and Compatibility* page (the known limits of SPEC-10 §14) in both languages; the
+  credits of the techniques on the About page (ADR 0025); the previews of the card, and the plate previews of M14.1
+  redrawn from `UI/Theme.lua` instead of the values of SPEC-10 §8.
 - Done when:
-  - [ ] Every setting changes the plates at once and survives `/reload`; with the switch off the card is not there.
+  - [ ] Every setting changes the plates at once and survives `/reload`; with the switch off the card is not there and
+    `/atw pw` says the feature comes in a later version.
 - Tests: additions to `test_settings.lua`, `test_config.lua`, `test_commands.lua`, `test_about.lua`, `test_ui_texts.lua`.
 - Real client: the card in both languages; the settings on real plates.
 

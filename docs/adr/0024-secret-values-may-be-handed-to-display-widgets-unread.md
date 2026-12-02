@@ -33,3 +33,17 @@ nameplate, and the health of a mob in an instance is exactly what may be secret.
 - What is drawn this way is the game's value shown by the game: its category is *detected*, and nothing about it can
   be recorded or reviewed after the fight.
 - `Compat.IsSecret` and ARC-11 hold unchanged for every value the addon reasons about.
+
+## Update 2026-12-02 (M14.1): the list for M14
+
+[SPEC-10 §3](../specs/SPEC-10-nameplates.md#3-i-valori-segreti-passati-ai-widget-adr-0024) lists every use of
+point 3 in M14, each as one function of `Core/Compat.lua` that takes the widget and the unit token: the health
+(`UnitHealth`, `UnitHealthMax` into a status bar), the **name** (`UnitName` into a font string), the cast (the
+duration object of `UnitCastingDuration`/`UnitChannelDuration` into `SetTimerDuration`, the spell's name and icon).
+A level, a raid marker or a classification that is secret is **not** handed over: the plate shows its *unknown* form.
+
+Two yes-or-no answers about the unit itself, whether it is tapped by someone else and whether its cast cannot be
+interrupted, may be handed to the game's `SetVertexColorFromBoolean` and `SetAlphaFromBoolean`, so that the game picks
+between **two** colours of the addon without the addon knowing which. This is a proposal waiting for the owner
+([SPEC-09 Q70](../specs/SPEC-09-risks-open-questions.md)): it widens point 2 a little (a colour on the plate then
+depends on a secret, chosen by the game). With the answer *no*, those two parts show nothing when they are secret.

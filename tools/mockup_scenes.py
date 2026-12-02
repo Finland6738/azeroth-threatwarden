@@ -1532,6 +1532,142 @@ ANALYTICS_KINDS = [
 ]
 
 
+# ---- Plateswarden: the addon's own enemy nameplates (SPEC-10 §7–§8, planned for v0.14.0, not built yet) --------------
+# The reaction and cast colours are the values SPEC-10 §8 proposes for the standard palette; M14.5 moves them into
+# UI/Theme.lua and M14.7 redraws these previews from there. The mobs and spells are invented. The dragon is the glyph of
+# Azeroth Accord (tools/make_icons.py, same owner, GPL-3.0, ADR 0012); the other icons are drawn here.
+
+PLATE = {"hostile": "#D8402F", "neutral": "#E3B91C", "tapped": "#9E9E9E", "unknown": "#6F819A",
+         "cast": "#6FA8FF", "locked": "#9E9E9E", "back": "rgba(10,15,20,.80)", "disc": "rgba(10,15,20,.92)"}
+_DRAGON = [(3.0, 21.5), (4.6, 16.2), (3.2, 13.8), (5.6, 13.2), (4.4, 10.2), (7.0, 10.0), (2.4, 3.2), (8.2, 6.2),
+           (9.0, 2.0), (11.6, 6.4), (14.4, 6.6), (17.2, 8.6), (21.6, 10.0), (22.2, 12.2), (20.2, 13.2), (19.0, 12.4),
+           (18.0, 13.8), (16.8, 12.6), (14.2, 13.2), (16.6, 15.6), (20.6, 15.2), (19.0, 17.8), (14.6, 18.2),
+           (11.8, 17.4), (11.0, 21.5)]
+PLATE_ICONS = {
+    "dragon": '<polygon points="{}" fill="currentColor"/><polygon points="11.2,9 14.4,9.4 12.4,10.8" fill="{}"/>'.format(
+        " ".join(f"{x},{y}" for x, y in _DRAGON), PLATE["disc"]),
+    "skull": '<path d="M12 2.5a8.5 8.5 0 0 0-8.5 8.5c0 3 1.4 5 3.2 6.1V21h10.6v-3.9c1.8-1.1 3.2-3.1 3.2-6.1A8.5 8.5 0 0 0 '
+             '12 2.5z" fill="currentColor"/><circle cx="8.6" cy="11.4" r="2.2" fill="{0}"/><circle cx="15.4" cy="11.4" '
+             'r="2.2" fill="{0}"/><path d="M10 17.2h1.2v3.8H10zM12.8 17.2H14v3.8h-1.2z" fill="{0}"/>'.format(PLATE["disc"]),
+    "star": '<polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6" fill="currentColor"/>',
+    "eye": '<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="currentColor"/>'
+           '<circle cx="12" cy="12" r="3.4" fill="{}"/>'.format(PLATE["disc"]),
+    "crown": '<path d="M3 17.5 2 7l5.5 4.5L12 4l4.5 7.5L22 7l-1 10.5z" fill="currentColor"/><rect x="3" y="18.8" width="18" '
+             'height="2.4" rx="1" fill="currentColor"/>',
+    "lock": '<rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" '
+            'fill="none" stroke="currentColor" stroke-width="2.4"/>',
+    "spell": '<circle cx="12" cy="12" r="9" fill="#3B2A55"/><path d="M12 5l2 5 5 .5-4 3.5 1.5 5L12 16l-4.5 3 1.5-5-4-3.5 5-.5z" '
+             'fill="#F2D27A"/>',
+}
+HALO = ("text-shadow:-1px 0 0 var(--bg),1px 0 0 var(--bg),0 -1px 0 var(--bg),0 1px 0 var(--bg),"
+        "-1px -1px 0 var(--bg),1px 1px 0 var(--bg),1px -1px 0 var(--bg),-1px 1px 0 var(--bg)")
+
+
+def plate_icon(name, size, colour):
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" style="display:block;color:{colour}">'
+            f'{PLATE_ICONS[name]}</svg>')
+
+
+def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, target=False, cast=None,
+          health=0.7, slots=False, dashed=False):
+    """One plate at SPEC-10 §7.1 sizes times `z`; (x, y) is the top left corner of the health bar."""
+    fill, back, disc, unknown = PLATE[colour], PLATE["back"], PLATE["disc"], PLATE["unknown"]
+    def box(px, py, w, h, extra=""):
+        return f'position:absolute;left:{px * z:.1f}px;top:{py * z:.1f}px;width:{w * z:.1f}px;height:{h * z:.1f}px;{extra}'
+    parts = []
+    if slots:   # the places of M15, drawn dashed only in the layout preview
+        line = "border:1px dashed var(--text-3);border-radius:4px;"
+        parts += [f'<div style="{box(-63, -2, 52, 14, line)}"></div>', f'<div style="{box(122, -2, 44, 14, line)}"></div>',
+                  f'<div style="{box(-10, -27, 140, 12, line)}"></div>']
+    # the health bar: the back, then the fill one point inside it, or the unknown form
+    if health is None:
+        hatch = f"repeating-linear-gradient(135deg,transparent 0 {3 * z}px,{unknown}55 {3 * z}px {4 * z}px)"
+        parts.append(f'<div style="{box(0, 0, 120, 10, f"background:{hatch},{back};border-radius:{2 * z}px;")}">'
+                     f'<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--text-3);'
+                     f'font:600 {9 * z}px/1 Outfit,sans-serif">?</div></div>')
+    else:
+        edge = f"outline:{z:.0f}px dashed {fill};outline-offset:{z:.0f}px;" if dashed else ""
+        parts.append(f'<div style="{box(0, 0, 120, 10, f"background:{back};border-radius:{2 * z}px;{edge}")}">'
+                     f'<div style="{box(1, 1, 118 * health, 8, f"background:{fill};border-radius:{1.5 * z}px;")}"></div></div>')
+    if icon:
+        ring = (f"background:{disc};border-radius:50%;box-shadow:0 0 0 {max(1, z * .5):.1f}px var(--border-strong);"
+                "display:grid;place-items:center;")
+        parts.append(f'<div style="{box(-9, -4, 18, 18, ring)}">{plate_icon(icon, round(12 * z), fill)}</div>')
+    # the name line, centred on the bar: marker, name, level
+    mark = (f'<span style="display:inline-block;width:{10 * z}px;height:{10 * z}px;margin-right:{3 * z}px;'
+            f'background:#B455E0;transform:rotate(45deg) scale(.75);border-radius:{1.5 * z}px;'
+            f'box-shadow:0 0 0 {z * .6:.1f}px #2A0F38"></span>') if marker else ""
+    named = f'<span style="color:var(--text-1);{HALO}">{esc(name)}</span>'
+    lvl = (f'<span style="margin-left:{3 * z}px;color:var(--text-2);font:400 {9 * z}px/1 Outfit,sans-serif;{HALO}">'
+           f'{esc(level)}</span>') if level is not None else ""
+    parts.append(f'<div style="{box(-20, -14, 160, 12)}display:flex;justify-content:center;align-items:center;'
+                 f'white-space:nowrap;font:500 {10 * z}px/1 Outfit,sans-serif">{mark}{named}{lvl}</div>')
+    if target:
+        parts.append(f'<div style="{box(0, 11, 120, 2, "background:var(--accent);border-radius:1px;")}"></div>')
+    if cast:
+        spell, done, locked = cast
+        tint = PLATE["locked"] if locked else PLATE["cast"]
+        lock = (f'<div style="{box(110, 1, 8, 8, "display:grid;place-items:center;color:var(--text-1);")}">'
+                f'{plate_icon("lock", round(8 * z), "var(--text-1)")}</div>') if locked else ""
+        parts.append(f'<div style="{box(0, 14, 120, 10, f"background:{back};border-radius:{2 * z}px;")}">'
+                     f'<div style="{box(11, 1, 108 * done, 8, f"background:{tint};border-radius:{1.5 * z}px;")}"></div>'
+                     f'<div style="{box(0, 0, 10, 10, "display:grid;place-items:center;")}">{plate_icon("spell", round(10 * z), "")}</div>'
+                     f'<div style="{box(11, 0, 98, 10)}display:grid;place-items:center;color:var(--text-1);'
+                     f'font:500 {8 * z}px/1 Outfit,sans-serif;{HALO}">{esc(spell)}</div>{lock}</div>')
+    return f'<div style="position:absolute;left:{x}px;top:{y}px">{"".join(parts)}</div>'
+
+
+def _plates_italian():
+    return lib.LANG[0] == "itIT"
+
+
+def plates_kinds(theme):
+    """Hostile, neutral and tapped mobs; an elite as the target; a rare and a rare elite with a marker; a dungeon boss
+    casting and a raid boss casting what cannot be interrupted."""
+    z, xs, ys = 2.0, (120, 480, 840), (120, 330, 540)
+    ember, ward = ("Frusta di brace", "Sigillo cinereo") if _plates_italian() else ("Ember Lash", "Cinder Seal")
+    return "".join([
+        plate(xs[0], ys[0], z, "Ashfang Raider", "21", "hostile", health=.82),
+        plate(xs[1], ys[0], z, "Dustplain Strider", "19", "neutral", health=1.0),
+        plate(xs[2], ys[0], z, "Ridgeback Prowler", "20", "tapped", health=.55),
+        plate(xs[0], ys[1], z, "Gloomtide Warden", "61", "hostile", icon="star", target=True, health=.64),
+        plate(xs[1], ys[1], z, "Silvermane", "34", "hostile", icon="eye", health=.9),
+        plate(xs[2], ys[1], z, "Vexhollow the Old", "58", "neutral", icon="crown", marker=True, health=.71),
+        plate(xs[0], ys[2], z, "Gorrak", "??", "hostile", icon="skull", cast=(ember, .45, False), health=.38),
+        plate(xs[1], ys[2], z, "Vaelith the Ashen", "??", "hostile", icon="dragon", cast=(ward, .7, True), health=.93),
+        plate(xs[2], ys[2], z, "Ashfang Raider", "22", "hostile", cast=(ember, .2, False), health=.47),
+    ])
+
+
+def plates_unknown(theme):
+    """Left: one plate drawn large, with the dashed places of M15 (badge, percentage, advice). Right: the unknown forms:
+    a reaction not known, a health with no answer, a secret classification and level, a name with no answer."""
+    return "".join([
+        plate(260, 220, 3.2, "Gloomtide Warden", "61", "hostile", icon="star", target=True, slots=True, health=.64),
+        plate(820, 120, 2.0, "Murkfen Lurker", "27", "unknown", dashed=True, health=.6),
+        plate(820, 290, 2.0, "Murkfen Lurker", "27", "hostile", health=None),
+        plate(820, 460, 2.0, "Hollowbark Sentinel", None, "hostile", health=.75),
+        plate(820, 610, 2.0, T("REPORT_UNKNOWN"), "27", "hostile", icon="star", health=.5),
+    ])
+
+
+PLATE_KINDS = [
+    ("plates-kinds", plates_kinds, THEMES,
+     "Plateswarden (planned, v0.14.0): hostile red, neutral yellow, tapped grey; the classification icon on its disc "
+     "(star elite, eye rare, crown rare elite, skull boss, dragon raid boss); the target's line; a marker; cast bars, one "
+     "that cannot be interrupted",
+     "Plateswarden (prevista, v0.14.0): ostile rossa, neutrale gialla, già di altri grigia; l'icona di classificazione "
+     "sul dischetto (stella élite, occhio raro, corona raro élite, teschio boss, drago boss di raid); la linea del "
+     "bersaglio; un marker; barre di cast, una non interrompibile"),
+    ("plates-unknown", plates_unknown, THEMES,
+     "Plateswarden (planned): the places M15 fills, dashed (state badge, percentage and change, advice); the unknown "
+     "forms: reaction not known, health with no answer, no icon and no level when secret, a name with no answer",
+     "Plateswarden (prevista): i posti che riempie M15, tratteggiati (badge di stato, percentuale e variazione, "
+     "consiglio); le forme non note: reazione non nota, vita senza risposta, nessuna icona né livello se segreti, un "
+     "nome senza risposta"),
+]
+
+
 KINDS = [
     ("window", monitor, "The window of v0.1.0: the Monitor tab before threat monitoring arrives",
      "La finestra della v0.1.0: la scheda Monitor prima che arrivi il monitor della threat"),
@@ -1552,7 +1688,7 @@ for _lang in ("enUS", "itIT"):
             _name = f"{_kind}-{_theme}" + ("-it" if _lang == "itIT" else "")
             _caption = f"{_en if _lang == 'enUS' else _it} ({THEME_NAMES[_theme]})"
             SCENES.append((_name, _caption, (lambda f=_fn, t=_theme: f(t)), _lang, _theme))
-    for _kind, _fn, _themes, _en, _it in MONITOR_KINDS + FOCUS_KINDS + COACH_KINDS + REPORT_KINDS + REPLAY_KINDS + ANALYTICS_KINDS:
+    for _kind, _fn, _themes, _en, _it in MONITOR_KINDS + FOCUS_KINDS + COACH_KINDS + REPORT_KINDS + REPLAY_KINDS + ANALYTICS_KINDS + PLATE_KINDS:
         for _theme in _themes:
             _name = f"{_kind}-{_theme}" + ("-it" if _lang == "itIT" else "")
             _caption = f"{_en if _lang == 'enUS' else _it} ({THEME_NAMES[_theme]})"

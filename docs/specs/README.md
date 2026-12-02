@@ -6,7 +6,7 @@ distinguono ciò che è rilevato da ciò che è stimato.
 
 - Stato: **Bozza 1** (2026-11-25), da rivedere dopo il probe M0; SPEC-01, SPEC-02 §3, SPEC-03 §4–§5 e `ui-style.md`
   completati in M1.1; SPEC-03 in M2.1; SPEC-04 in M3.1; SPEC-02 §3.7–§4 e SPEC-05 §1–§3 in M4.1; SPEC-05 §4–§5 e
-  SPEC-02 §3.9 in M5.1; SPEC-06 in M6.1; SPEC-07 §0–§2 e SPEC-02 §3.10 in M7.1; SPEC-07 §3–§7, SPEC-08 §5–§10 e SPEC-02 §3.11 in M8.1; SPEC-03 §7 e SPEC-02 §3.13 in M9.1; SPEC-05 §11 in M10.1; SPEC-07 §8 in M11.1; SPEC-04 §8 e SPEC-02 §3.16 in M12.1; SPEC-07 §9, SPEC-08 P13 e SPEC-02 §3.17 in M13.1 (le righe che aspettano il probe sono marcate **[probe Pn]**)
+  SPEC-02 §3.9 in M5.1; SPEC-06 in M6.1; SPEC-07 §0–§2 e SPEC-02 §3.10 in M7.1; SPEC-07 §3–§7, SPEC-08 §5–§10 e SPEC-02 §3.11 in M8.1; SPEC-03 §7 e SPEC-02 §3.13 in M9.1; SPEC-05 §11 in M10.1; SPEC-07 §8 in M11.1; SPEC-04 §8 e SPEC-02 §3.16 in M12.1; SPEC-07 §9, SPEC-08 P13 e SPEC-02 §3.17 in M13.1; SPEC-10 §1–§14 e SPEC-08 P14 in M14.1 (le righe che aspettano il probe sono marcate **[probe Pn]**)
 - Architettura in inglese, con i diagrammi: [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
 - Fonte: le [specifiche originali del proprietario](source-specification.md), che restano la fonte di verità su
   **cosa** fa l'addon; questi file le dettagliano e le collegano a roadmap e ADR
@@ -27,8 +27,9 @@ distinguono ciò che è rilevato da ciò che è stimato.
 | 05 | [Registrazione, report, timeline e replay](SPEC-05-recording-report-replay.md) | recorder, sessioni, report di fine combattimento, timeline, replay, la card *Aggro lost* | M4, M5, M10 |
 | 06 | [Analytics ed esportazione](SPEC-06-analytics-export.md) | metriche descrittive per scontro (con le definizioni del report e ANA-02), confronto fra scontri con lo stesso nemico e aggregati, vista Analytics nella scheda Reports, esportazione testo e CSV in una casella da copiare, nomi sostituibili | M6 |
 | 07 | [Multi-target, heatmap e profili](SPEC-07-multi-target-heatmap-profiles.md) | go condizionato di M7 prima del probe, altri mob letti a rotazione con un budget e chiavi dai GUID, portata che si riduce a *focus e boss* o al solo target, stato e rischio di ogni mob, barra del pull e lista del Dungeon Focus, clic che fissa il mob del monitor, avvisi sugli altri mob; heatmap delle righe e sovrapposizione staccata dei riquadri del raid, profili per ruolo copiati sulle impostazioni, tavolozze per il daltonismo e modalità dei segni (M8); Time-to-Pull per mob con unità seguite, mob caldi e la colonna *Pull in* (M11); fattibilità del pre-aggro, al più il conteggio delle targhe ostili non in combattimento come ipotesi (M13) | M7, M8, M11, M13 |
-| 08 | [Qualità, probe e rilascio](SPEC-08-quality-probe-release.md) | probe M0 (P1–P12) e P13 del pre-aggro, test offline e lunghi, prove nel client, Definition of Done voce per voce, `v0.8.0` e `v1.0.0`, traduzioni, budget finali, pagina CurseForge e limiti, checklist di rilascio | M0, M13, tutte |
+| 08 | [Qualità, probe e rilascio](SPEC-08-quality-probe-release.md) | probe M0 (P1–P12), P13 del pre-aggro e P14 delle targhe, test offline e lunghi, prove nel client, Definition of Done voce per voce, `v0.8.0` e `v1.0.0`, traduzioni, budget finali, pagina CurseForge e limiti, checklist di rilascio | M0, M13, tutte |
 | 09 | [Rischi e domande aperte](SPEC-09-risks-open-questions.md) | rischi R1…, domande per il proprietario Q1… con risposta proposta | tutte |
+| 10 | [Le targhe dei nemici (*Plateswarden*)](SPEC-10-nameplates.md) | targhe proprie per i nemici al posto di quelle del gioco: che cosa si legge per ogni parte con la sua categoria e la sua forma *non nota*, i valori segreti passati ai widget, il registro delle targhe (condiviso con il pre-aggro), il riquadro del gioco reso trasparente con una guardia, la regola delle icone di classificazione, la disposizione in punti, i token della reazione, gli addon che le fermano, impostazioni e `/atw pw`, il costo con 40 targhe; la threat sulle targhe in M15.1 | M14, M15 |
 | — | [Stile dell'interfaccia](ui-style.md) | differenze da Accord: nomi, finestra compatta, barre della threat, token di stato, tema Warden con i contrasti | M1, M2 |
 | — | [Anteprime di progetto](mockups/README.md) | immagini dell'interfaccia (non screenshot), generate da `tools/make_mockups.py` | M1 → |
 | — | [Specifiche originali](source-specification.md) | il documento del proprietario, invariato | — |
@@ -42,7 +43,7 @@ completare in M<N>.1]** e aggiunge, quando serve, `ui-style.md` e i mockup.
 - Le API marcate **[verificare]** non compaiono nel dump oppure il loro comportamento su Forever non è ancora stato
   osservato: le conferma il probe M0 ([SPEC-08 §1](SPEC-08-quality-probe-release.md#1-probe-m0)).
 - Ogni requisito ha un identificativo (`DAT-xx`, `ARC-xx`, `MON-xx`, `ALR-xx`, `COA-xx`, `REC-xx`, `RPL-xx`, `ANA-xx`,
-  `MT-xx`, `ZC-xx`, `AL-xx`, `TP-xx`, `RS-xx`, `QA-xx`, `PRB-xx` per il probe) da citare in issue, PR e test.
+  `MT-xx`, `ZC-xx`, `AL-xx`, `TP-xx`, `RS-xx`, `PA-xx`, `NP-xx`, `QA-xx`, `PRB-xx` per il probe) da citare in issue, PR e test.
 - Ogni dato mostrato appartiene a una categoria (rilevato, calcolato, stimato, previsto, ipotesi):
   [SPEC-00 §4](SPEC-00-vision-scope.md#4-affidabilità-dei-dati-vincolante), [ADR 0003](../adr/0003-data-reliability-categories.md).
 - Le decisioni definitive si registrano come ADR in [`docs/adr/`](../adr/README.md); le domande aperte in
