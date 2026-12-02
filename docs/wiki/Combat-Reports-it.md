@@ -72,7 +72,7 @@ Il report dice cosa è successo e quando; non dice mai perché.
 
 ### Cali della percentuale
 
-> **Costruita, ma spenta**, anche nella `v0.11.0`: arriverà in una versione successiva (`v0.12.0`). Non verificata in
+> **Novità della `v0.12.0`.** Non verificata in
 > gioco.
 
 La riga conta le volte in cui la percentuale di un membro è scesa di almeno 25 punti in un secondo, partendo da almeno

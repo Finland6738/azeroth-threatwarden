@@ -4,7 +4,7 @@
 -- the summary `sum`, the words, and recordings of the real recorder in the three outcomes.
 
 before_boot(function(M)
-	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, aggrolost = false }
+	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, aggrolost = false, rolesignals = false }
 end)
 
 local function R() return Mock.ns.Report end

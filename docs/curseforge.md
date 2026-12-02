@@ -28,7 +28,10 @@ GitHub only): the owner creates the project and the secret
 - [ ] Add screenshots only from the real game, with names hidden. The design previews of the repository are not
   screenshots: do not upload them as such.
 
-> **2026-12-01:** the latest release is now `v0.11.0` (mob window and Settings window); the final `1.0.0` follows all the
+> **2026-12-02:** the latest release is now `v0.12.0` (role signals in the Coach); the final `1.0.0` follows all the
+> milestones.
+
+> **2026-12-01:** the release `v0.11.0` was (mob window and Settings window); the final `1.0.0` follows all the
 > milestones.
 
 > **2026-11-30:** the latest release is `v0.10.0` (zero-clutter and *Aggro lost* added); the description below is updated to it, and the
@@ -59,7 +62,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.11.0
+### What is in version 0.12.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|
@@ -78,6 +81,7 @@ that says what it knows and what it does not.
 | **Zero-clutter** | New in 0.9.0: the window can open with combat only; a minimal combat view; the pull bar and the Coach strip step aside where your group or role does not need them; an eye button or `/atw view` brings everything back | Whether the group, the role and other mobs can be read |
 | **Why did we lose aggro?** | New in 0.10.0: after a fight, a card for each time a non-tank took the enemy, with what was recorded and a link to the replay. It never claims to know the cause | Whether the monitor sees every change of holder; a tank role in the group |
 | **Mob and Settings windows** | New in 0.11.0: the mobs of a pull in a window of their own (off by default); a gear button opens the Settings in their own window | How they look with the real fonts and screens |
+| **Role signals** | New in 0.12.0: tips in the Coach for your role (another mob may change hands, ease off healing, your threat probably dropped), a *Signals* card in Settings and a *Percentage drops* line in the report. Hypotheses are marked as such; never an alert | Whether the game gives threat values in instances; whether the tips help or distract |
 | **Languages** | English and Italian; a [translator guide](https://github.com/Finland6738/azeroth-threatwarden/wiki/Translating): a new, even partial, language is one file | Alphabets other than Latin have not been tried |
 
 ### Limits

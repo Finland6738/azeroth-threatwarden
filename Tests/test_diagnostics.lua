@@ -13,7 +13,7 @@ end
 
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
 	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings", "Settings window",
-	"Target", "Threat scanner", "Profiles", "Clutter", "Mobs", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
+	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
 	"Mob window", "Last errors" }
 
 describe("the report (SPEC-01 §9)", function()
@@ -34,8 +34,8 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "missing language keys: 0")
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
-			.. "recording, replay, reports, timeline, zeroclutter")
-		contains(text, "off: rolesignals, timetopull")
+			.. "recording, replay, reports, rolesignals, timeline, zeroclutter")
+		contains(text, "off: timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -58,7 +58,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "problems corrected at load: none")
 		contains(text, "addon memory: 2048.2 KB")
 		contains(text, "framerate: 60 fps")
-		contains(text, "COMBAT_ENDED: 16 listener(s)")
+		contains(text, "COMBAT_ENDED: 17 listener(s)")
 		contains(text, "no tick running")
 		contains(text, "no addon errors recorded this session")
 	end)
@@ -411,6 +411,8 @@ describe("the Signals section (SPEC-04 §8.9, M12.2)", function()
 		boot(function(M) M.features = { rolesignals = false } end)
 		local text = D().Report()
 		falsy(text:find("== Signals ==", 1, true))
-		deepEq(titles(text), SECTIONS)
+		local without = {}
+		for _, title in ipairs(SECTIONS) do if title ~= "Signals" then without[#without + 1] = title end end
+		deepEq(titles(text), without)
 	end)
 end)

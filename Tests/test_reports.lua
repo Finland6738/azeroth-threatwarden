@@ -4,7 +4,7 @@
 
 local function ALL()
 	return { monitor = true, alerts = true, coach = true, recording = true, reports = true, analytics = false,
-		export = false }
+		export = false, rolesignals = false }
 end
 
 before_boot(function(M) M.features = ALL() end)

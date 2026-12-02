@@ -111,7 +111,7 @@ dati illeggibili non c'è nulla di cui avvisare.
 
 ## Segnali di ruolo
 
-> **Costruiti, ma spenti**, anche nella `v0.11.0`: arriveranno in una versione successiva (`v0.12.0`). Non verificati
+> **Novità della `v0.12.0`.** Non verificati
 > in gioco. Le Impostazioni hanno una [[card Segnali|Settings-it#segnali]] per loro, e la demo mostra uno dei consigli.
 
 Quattro consigli in più per il tuo ruolo, dagli stessi dati che il monitor già legge. Sono **ipotesi** dove i dati non

@@ -292,7 +292,7 @@ alerts about one unit, see [[Alerts and Coach|Alerts-and-Coach#muting]].
 
 ## Signals
 
-> **Built, but switched off**, also in `v0.11.0`: it will come in a later release (`v0.12.0`). Not verified in the
+> **New in `v0.12.0`.** Not verified in the
 > game. The card is there only with the *Alerts* card and the Threat Coach on.
 
 Saved in the active [[profile|Settings#role-profiles]], right after *Alerts*. What the signals are, and what they

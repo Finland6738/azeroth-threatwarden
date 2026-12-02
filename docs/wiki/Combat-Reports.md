@@ -71,7 +71,7 @@ The report says what happened and when; it never says why.
 
 ### Percentage drops
 
-> **Built, but switched off**, also in `v0.11.0`: it will come in a later release (`v0.12.0`). Not verified in the game.
+> **New in `v0.12.0`.** Not verified in the game.
 
 The line counts the times a member's percentage fell by at least 25 points in a second, from at least 50 %, between
 readings with no gap and no change of who held the enemy, and says when, on which enemy and *from 88 % to 40 % in 0.5 s*

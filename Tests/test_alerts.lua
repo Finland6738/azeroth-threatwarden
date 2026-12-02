@@ -1582,7 +1582,7 @@ end)
 
 describe("the alerts about other mobs with multitarget off (SPEC-07 §2.7)", function()
 	before_boot(function(M)
-		M.features = { monitor = true, alerts = true, coach = false, recording = false, multitarget = false,
+		M.features = { rolesignals = false, monitor = true, alerts = true, coach = false, recording = false, multitarget = false,
 			profiles = false }
 	end)
 
