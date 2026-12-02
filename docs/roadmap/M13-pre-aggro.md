@@ -99,7 +99,9 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
 
 ### M13.3 — Hostile nameplates not in combat
 - Branch: `step/m13-3-preaggro-model`
-- Depends on: M13.2
+- Depends on: M13.2 and **M14.3** (owner's decision of 2026-12-02, [SPEC-09 Q64](../specs/SPEC-09-risks-open-questions.md):
+  the count reads the nameplate units from the registry `Data/Plates.lua` of [M14.3](M14-nameplates.md) instead of
+  registering the nameplate events itself; until M14.3 is on `main` the coordinator skips this step)
 - Spec: SPEC-07 §9; SPEC-01 §8.3; ADR 0003, 0019
 - Scope: the `preaggro` switch (off) in `Core/Features.lua` (with its comment line) and `test_features.lua`; in
   `Core/Compat.lua` (SPEC-07 §9.8) `Unit.Reaction`, `Unit.IsPlayer`, `Unit.PlayerControlled`, `Unit.IsTapDenied` and

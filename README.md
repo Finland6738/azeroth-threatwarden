@@ -82,7 +82,9 @@ yet ([all previews: English and Italian, three themes](docs/specs/mockups/previe
 **Next.** M9, M10 and the windows of M11 are out, as `v0.9.0`–`v0.11.0`. Still to come, each behind a switch that stays
 off until its release ([Roadmap](ROADMAP.md)): the **Time-to-Pull per mob** column (M11, built and off), **role
 signals** (M12, `v0.12.0`) and **pre-aggro**, only if the game lets an addon read it without guessing (M13,
-`v0.13.0`). The final `v1.0.0` comes after all of them.
+`v0.13.0`). Planned after them: Threatwarden's **own enemy nameplates** with the threat signs on each plate (M14,
+M15) and **advice by class** with the abilities the character knows (M16, M17). The final `v1.0.0` comes after all
+of them.
 
 **Honest data.** Every number is either read from the game, calculated from it, estimated or predicted, and the
 addon shows which; when the game does not give a value, it says *Unknown* instead of guessing

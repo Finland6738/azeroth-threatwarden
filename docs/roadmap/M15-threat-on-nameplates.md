@@ -1,0 +1,126 @@
+# M15 — Threat on the nameplates
+
+**Goal:** each Threatwarden plate shows **the player's own threat on that mob** with the same signs as the threat
+list: the state badge (icon, word and colour) at the left, the percentage and its change at the right (an arrow, or
+`~4 s` for a predicted overtake), and a **short advice above the name** on the most urgent plate. The owner's request
+of 2026-12-02 ([SPEC-09 Q60](../specs/SPEC-09-risks-open-questions.md)).
+
+**Exit criterion:** in a pull of several mobs the player sees on each plate the state the monitor would show for it,
+an unknown value is shown as unknown with its reason, and one short advice tells what to do on the mob that needs it
+most; nothing is read twice and the cost stays within the budget.
+
+*State (2026-12-02): planned. Nothing is built yet.*
+
+> **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
+> the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
+> health bar keeps its reaction colour by default and takes the colour of the threat risk only with the setting
+> *Colour health by threat risk*; the classification icon follows the colour of the bar. Proposed and accepted: a
+> *compact badge* setting (icon only) for large pulls; the advice in **short forms** of two or three words, on one
+> plate at a time; the full sentence stays in the Coach strip.
+
+| Step | Model | Effort |
+|---|---|---|
+| M15.1 Specification of the threat on the plates | Opus | high |
+| M15.2 The player's threat per plate and the wider tank detection | Opus | high |
+| M15.3 Badge, percentage and trend on the plate | Sonnet | high |
+| M15.4 Health coloured by threat risk and the compact badge | Sonnet | medium |
+| M15.5 The short advice above the name | Sonnet | high |
+| M15.6 In-game checklist M15 | Sonnet | low |
+| M15.R Release preparation `v0.15.0` | Sonnet | medium |
+
+**Switch.** `platethreat` (new in M15.2), only with `plates`; **off** until M15.R. Off, the plates are those of
+`v0.14.0` and nothing more is read.
+
+### M15.1 — Specification of the threat on the plates
+- Branch: `step/m15-1-spec`
+- Spec: SPEC-10; SPEC-03 §2; SPEC-04 §2, §8; SPEC-07 §1, §8; SPEC-01 §8.3; ADR 0003, 0004, 0019
+- Scope: SPEC-10 *Threat on the plates*: which reads feed a plate (the monitor's records for the monitored mob, the
+  tracker's rows for the mobs it follows, and one read of `player` on the other nameplate units, within one budget and
+  never twice, MT-03); the state of the plate from the rules of SPEC-03 §2 for the player's role, in `values` and in
+  *state only*; the trend and the time to pull only where SPEC-07 §8 allows them; every *unknown* with its reason; the
+  **wider tank detection** (the raid's main tank assignment and the game's *effectively a tank* answer next to the
+  assigned role, each with its dump entry and its secrecy, changing the monitor's designated tanks in one place); the
+  rules of the badge, the right text and the compact form; the health colour option; the **short forms** of every
+  Coach rule (a table: rule, short text in English and Italian, at most three words) and the rule that picks the one
+  plate that shows the advice; the highlight of the plate the Coach strip speaks about; settings, budget, tests per
+  step.
+- Done when:
+  - [ ] Every Coach rule has its short form or the reason it has none; every state of SPEC-03 §2 has its plate form
+    in `values`, *state only* and *none*; the read budget with 40 plates is written; `check_docs.py` passes.
+- Real client: none (specification).
+
+### M15.2 — The player's threat per plate and the wider tank detection
+- Branch: `step/m15-2-plate-threat`
+- Depends on: M15.1, M14.5
+- Spec: SPEC-10; SPEC-01 §8.3; ADR 0019
+- Scope: the `platethreat` switch (off); `Data/PlateThreat.lua` (no frames): for each entry of `Data/Plates.lua` the
+  player's record on that mob (mode, state, reason, percentage, trend, time to pull), taken from the monitor or the
+  tracker when they have it and read through `Compat.Threat.Read` otherwise, on the threat events of the unit and a
+  budgeted tick; `PLATE_THREAT_CHANGED` on the Bus; the wider tank detection in `Core/Compat.lua` and the monitor's
+  designated tanks, with its tests; the *Nameplates* section of `/atw debug` (reads per tick, reasons).
+- Done when:
+  - [ ] Every scripted answer (values, state only, secret, `nil`, error, the unit gone) gives the state or the reason
+    of SPEC-10; no mob is read twice in a tick; the long test with 40 plates stays within the budget; with the switch
+    off nothing is read.
+- Tests: `test_plate_threat.lua`, `Tests/long/test_plate_budget.lua`; additions to `test_compat.lua`,
+  `test_threat_state.lua`, `test_scanner.lua`, `test_multi_mob.lua`.
+- Real client: P2, P3, P5 on nameplate units; the tank detection on each tank class; the cost in a raid.
+
+### M15.3 — Badge, percentage and trend on the plate
+- Branch: `step/m15-3-plate-badge`
+- Depends on: M15.2
+- Spec: SPEC-10; ui-style; SPEC-03 §3
+- Scope: on each plate the state pill of the threat list at the left of the classification icon, and at the right the
+  scaled percentage with the trend arrow or the predicted time (`~4 s`, with its prediction mark); *state only* shows
+  the pill alone; UNKNOWN shows the grey pill with the reason in the tooltip; nothing out of combat or on a unit that
+  has no threat list; the accessibility palettes and the marks setting apply.
+- Done when:
+  - [ ] The plate and the threat list show the same state, colour, icon and word for the same record; a predicted
+    value carries its mark; nothing invented is shown in any mode.
+- Tests: `test_plate_badge.lua`; additions to `test_theme.lua`, `test_marks.lua`, `test_ui_texts.lua`.
+- Real client: a pull of several mobs as tank, healer and DPS; the plate against the threat list.
+
+### M15.4 — Health coloured by threat risk and the compact badge
+- Branch: `step/m15-4-plate-colour`
+- Depends on: M15.3
+- Spec: SPEC-10; SPEC-03 §5
+- Scope: the settings *Colour health by threat risk* (off: red, yellow, grey by reaction; on: the state token in
+  combat, the reaction colour out of combat) and *Compact badge* (icon only); the classification icon follows the
+  bar's colour in both; the keys in `settings.plates.*`, the *Nameplates* card, the locale keys, the wiki in both
+  languages, previews.
+- Done when:
+  - [ ] Each setting changes every plate at once; with the option on the bar and the pill never disagree.
+- Tests: additions to `test_plate_parts.lua`, `test_plate_badge.lua`, `test_settings.lua`, `test_config.lua`.
+- Real client: both options in a real pull, in the three palettes.
+
+### M15.5 — The short advice above the name
+- Branch: `step/m15-5-plate-advice`
+- Depends on: M15.3
+- Spec: SPEC-10; SPEC-04 §2, §8
+- Scope: the short form of the Coach's current rule above the name of **one** plate (the rule of SPEC-10 picks it),
+  in the state's colour, with the same cooldowns and mute as the Coach; the locale keys `COACH_SHORT_*` in `enUS` and
+  `itIT`; the plate the Coach strip speaks about is highlighted; the setting to turn the advice off; the wording test
+  on the short forms (*may*, *probably* where they interpret; no ability named before M16).
+- Done when:
+  - [ ] At most one plate shows an advice at a time; it is the short form of what the strip says; it goes with the
+    rule that made it; muting the Coach mutes it.
+- Tests: `test_plate_advice.lua`; additions to `test_coach.lua`, `test_coach_wording.lua`, `test_locales.lua`.
+- Real client: the advice in real fights: is it on the right mob, and readable among many plates?
+
+### M15.6 — In-game checklist M15
+- Branch: `step/m15-6-checklist`
+- Depends on: M15.4, M15.5
+- Spec: SPEC-08 §4
+- Scope: `docs/checklists/M15.md` (every *Real client* line of M15.2–M15.5, per role); the checklists index.
+- Done when:
+  - [ ] `M15.md` covers every *Real client* line of M15.2–M15.5.
+- Real client: the checklist is for the owner to run.
+
+### M15.R — Release preparation `v0.15.0`
+- Branch: `chore/release-v0.15.0`
+- Depends on: M15.6 and the tag `v0.14.0`
+- Spec: SPEC-08 §6; ADR 0014; `docs/RELEASING.md`
+- Scope: the `platethreat` switch on, `SHIPPED_ON`; changelog promoted to `0.15.0`; READMEs, wiki and CurseForge
+  draft status; the dry run (with `--long`), then the tag `v0.15.0` and its GitHub Release, on the owner's word.
+- Done when:
+  - [ ] The switch is on, the checks and the dry run are green, and the tag `v0.15.0` and its GitHub Release exist.

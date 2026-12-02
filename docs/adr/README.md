@@ -13,7 +13,7 @@ detailed design is in the [specification](../specs/README.md) (Italian).
 |---|---|---|
 | [0001](0001-local-only-addon-no-network.md) | A local-only addon: no network, no addon messages, data stays on the computer | accepted |
 | [0002](0002-wow-forever-target-and-api-dump.md) | Target WoW Forever (Interface 16001) and use the API dump as a reference | accepted (threat APIs to verify in M0) |
-| [0003](0003-data-reliability-categories.md) | Every value shown has a reliability category; unknown is shown, never invented | accepted |
+| [0003](0003-data-reliability-categories.md) | Every value shown has a reliability category; unknown is shown, never invented | accepted (updated 2026-12-02: the Coach may name an ability the character knows) |
 | [0004](0004-threat-from-the-unit-threat-api-sampled-in-combat.md) | Threat is read from the unit threat API, on events and by bounded sampling during combat | accepted (to verify in M0) |
 | [0005](0005-embedded-ace3-savedvariables-and-schema-versions.md) | Embedded Ace3, SavedVariables and schema versions | accepted (updated in M1.1: the embedded libraries; in M4.1: the recordings; in M9.2: a new enum value is a new schema; in M12.2: new keys alone are not) |
 | [0006](0006-git-flow-and-automated-shipping.md) | Git flow and automated shipping of milestone steps | accepted |
@@ -24,7 +24,7 @@ detailed design is in the [specification](../specs/README.md) (Italian).
 | [0011](0011-license-gpl-3.md) | Licence: GNU GPL v3.0 for code and documentation | accepted |
 | [0012](0012-reuse-accord-and-unspoken-foundations.md) | Reuse the foundations of Azeroth Accord and Azeroth Unspoken | accepted |
 | [0013](0013-design-previews-original-art-invented-data.md) | Design previews: original art, invented data, drawn from the addon's texts | accepted |
-| [0014](0014-one-version-per-milestone-and-feature-switches.md) | One version per milestone, feature switches for unfinished parts; `v1.0.0` after the last milestone | accepted (updated 2026-11-29: M9–M13 behind switches, released as `v1.N.0` after `v1.0.0`; updated 2026-11-30: M9 released early as `v0.9.0`, M10 as `v0.10.0`; updated 2026-12-01: `v1.0.0` after every milestone, `v0.N.0` until then, `v0.11.0` with `timetopull` off) |
+| [0014](0014-one-version-per-milestone-and-feature-switches.md) | One version per milestone, feature switches for unfinished parts; `v1.0.0` after the last milestone | accepted (updated 2026-11-29: M9–M13 behind switches, released as `v1.N.0` after `v1.0.0`; updated 2026-11-30: M9 released early as `v0.9.0`, M10 as `v0.10.0`; updated 2026-12-01: `v1.0.0` after every milestone, `v0.N.0` until then, `v0.11.0` with `timetopull` off; updated 2026-12-02: M14–M17 as `v0.14.0`–`v0.17.0`, `v1.0.0` after M17) |
 | [0015](0015-interface-follows-the-ecosystem-style.md) | The interface follows the ecosystem style of FDCP and Accord, with a Warden theme from the logo | accepted |
 | [0016](0016-recordings-are-the-monitors-readings-in-compact-columns.md) | Recordings are the monitor's own readings, kept as compact columns in the account variable | accepted (to verify in M0: P7, P10, P12) |
 | [0017](0017-timeline-and-replay-are-views-over-the-recorded-session.md) | Timeline and replay are views over the recorded session, drawn from bounded pools in a window of their own | accepted (to verify in the game: line regions, cost, keyboard) |
@@ -33,3 +33,6 @@ detailed design is in the [specification](../specs/README.md) (Italian).
 | [0020](0020-role-profiles-are-copies-of-chosen-settings-applied-onto-the-live-settings.md) | Role profiles are copies of chosen settings, applied onto the live settings | accepted (to verify in M0: P9, the assigned role; updated in M9.2: the two keys of zero-clutter; in M12.2: the three keys of the role signals) |
 | [0021](0021-raid-frames-are-only-overlaid-never-touched.md) | The game's raid frames are only overlaid, never touched | accepted (to verify in the game: no taint, no blocked action) |
 | [0022](0022-heavy-work-outside-the-ticks-is-cut-into-frames.md) | Heavy work outside the ticks is cut into frames, one slice per frame | accepted (to verify in the game: P10; updated in M10.2: the *Aggro lost* model in the report's slices) |
+| [0023](0023-own-enemy-nameplates-replace-the-games.md) | Threatwarden draws its own enemy nameplates in place of the game's | accepted (owner's decision of 2026-12-02; to verify in the game: P14, no taint, no blocked action) |
+| [0024](0024-secret-values-may-be-handed-to-display-widgets-unread.md) | A secret value may be handed to a display widget, never read | accepted (owner's decision of 2026-12-02; to verify in the game: P14) |
+| [0025](0025-nameplate-techniques-are-learned-from-other-addons-and-rewritten.md) | Nameplate techniques are learned from ThreatPlates and Plater, and the code is rewritten | accepted (owner's decision of 2026-12-02) |

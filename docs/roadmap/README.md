@@ -21,12 +21,17 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M11** | [M11-time-to-pull.md](M11-time-to-pull.md) | Time-to-Pull per mob in the Dungeon Focus, for every probe outcome (idea A) | 5 + R | `v0.11.0` |
 | **M12** | [M12-role-signals.md](M12-role-signals.md) | Adaptive role signals; a threat drop seen in the samples as a hypothesis (idea B) | 5 + R | `v0.12.0` |
 | **M13** | [M13-pre-aggro.md](M13-pre-aggro.md) | Pre-aggro, **feasibility first**: at most hostile nameplates not in combat, as a hypothesis (idea C) | 5 + R | `v0.13.0`, only if feasible |
+| **M14** | [M14-nameplates.md](M14-nameplates.md) | Threatwarden's own enemy nameplates: health, name, classification icon, marker, target, cast bar | 8 + R | `v0.14.0` |
+| **M15** | [M15-threat-on-nameplates.md](M15-threat-on-nameplates.md) | The player's threat on each plate: state badge, percentage and change, a short advice above the name | 6 + R | `v0.15.0` |
+| **M16** | [M16-class-advice.md](M16-class-advice.md) | Class-aware advice: a threat tool the character knows, with the game's cooldown on its icon | 6 + R | `v0.16.0` |
+| **M17** | [M17-tactical-advice.md](M17-tactical-advice.md) | Tactical advice, **feasibility first**: control, interrupt and silence with known abilities | 6 + R | `v0.17.0` |
 
 ```mermaid
 flowchart LR
   M0[M0 Probe] --> M1[M1 Foundations] --> M2[M2 Threat Monitor] --> M3[M3 Alerts and Coach] --> M4[M4 Recording and report = MVP]
   M4 --> M5[M5 Timeline and Replay] --> M6[M6 Analytics and export] --> M7[M7 Multi-target] --> M8[M8 Profiles and polish] --> V1[v1.0.0]
   V1 --> M9[M9 Zero-clutter] --> M10[M10 Aggro lost] --> M11[M11 Time-to-Pull] --> M12[M12 Role signals] --> M13[M13 Pre-aggro]
+  M13 --> M14[M14 Nameplates] --> M15[M15 Threat on the nameplates] --> M16[M16 Class-aware advice] --> M17[M17 Tactical advice]
 ```
 
 M0 can change the plan: each probe check names the specs and ADRs it may revise, and M0.7 rewrites the milestones the
@@ -34,6 +39,12 @@ results contradict (above all M2 if threat values are secret, M7 if other mobs c
 the owner runs the probe, because it does not read threat yet. **M2 also starts before M0.7**, by the owner's decision
 of 2026-11-25 ("Parti con M2"): its specification (M2.1) is designed for every probe outcome, and M0.7 revises M2 where
 the results contradict it.
+
+**2026-12-02:** M14–M17 are the owner's request for Threatwarden's own nameplates and for advice by class and known
+abilities ([SPEC-09 Q60–Q66](../specs/SPEC-09-risks-open-questions.md); ADR 0023–0025; ADR 0003 and 0014, updates of
+2026-12-02). Each is built behind its own switch and released as `v0.14.0`–`v0.17.0`; `v1.0.0` follows M17. The
+count of M13.3 reads the nameplate layer of M14.3, so the coordinator runs M14.1–M14.3 before M13.3 (M13.2, the
+probe question, does not wait).
 
 **2026-12-01:** by the owner's decision `v1.0.0` comes after every milestone, and M11–M13 are released as
 `v0.11.0`–`v0.13.0` without waiting for it ([SPEC-09 Q55](../specs/SPEC-09-risks-open-questions.md)). It replaces the

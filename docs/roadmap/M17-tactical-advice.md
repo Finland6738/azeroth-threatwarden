@@ -1,0 +1,120 @@
+# M17 — Tactical advice
+
+**Goal:** beyond threat, the Coach suggests what the character can do when a mob is on it or is casting: a **control**
+ability it knows (stun, root, slow, crowd control), an **interrupt** or a **silence** when a mob it can see is casting,
+and where to stand only as far as the game lets an addon know. The owner's request of 2026-12-02
+([SPEC-09 Q60–Q62](../specs/SPEC-09-risks-open-questions.md)).
+
+**Exit criterion:** every advice names only an ability the character knows, says *you can* and never *this will*, and
+shows what is not known (whether the cast can be interrupted, whether the mob is immune) as not known; what cannot be
+read (patrol paths, the distance to an enemy) is documented as *not feasible* and never shown.
+
+*State (2026-12-02): planned. Nothing is built yet.*
+
+> **Scope.** With this milestone the addon moves from a threat coach to a **tactical coach**: SPEC-00 says so from
+> M17.1. Proposed until the owner says otherwise: interrupt and silence are **in** the Coach
+> ([Q61](../specs/SPEC-09-risks-open-questions.md)); *debuff* waits for the owner's definition and nothing is built
+> for it ([Q62](../specs/SPEC-09-risks-open-questions.md)).
+>
+> **What the dump says.** A unit's cast is readable on a nameplate unit, but *not interruptible* may be secret. There
+> are no enemy positions, no paths and no aggro radius: *watch the patrol* is at most the *new hostile mob in sight*
+> of a nameplate that appears (M13), as a hypothesis. The distance to a **group member** may be readable
+> (`UnitInRange`, `UnitDistanceSquared`): probe question P16 decides whether *move to the tank* can be more than a
+> general sentence.
+
+| Step | Model | Effort |
+|---|---|---|
+| M17.1 Specification and feasibility of tactical advice | Opus | high |
+| M17.2 Probe check P16: casts and ranges | Opus | high |
+| M17.3 Control and interrupt tools, and the cast watch | Opus | medium |
+| M17.4 The Coach's tactical rules | Sonnet | high |
+| M17.5 Settings, the manual and the per-class check list | Sonnet | medium |
+| M17.6 In-game checklist M17 | Sonnet | low |
+| M17.R Release preparation `v0.17.0` | Sonnet | medium |
+
+**Switch.** `tactics` (new in M17.3), only with `classadvice`; **off** until M17.R. Off, the Coach is that of
+`v0.16.0`.
+
+### M17.1 — Specification and feasibility of tactical advice
+- Branch: `step/m17-1-spec`
+- Spec: SPEC-04 §9; SPEC-07 §9; SPEC-10; SPEC-00 §1, §3; SPEC-08 §1; ADR 0003; SPEC-09 Q60–Q62
+- Scope: SPEC-04 §10 *Tactical advice (M17)*: a **feasibility table** for each of the owner's ideas (lower or stop the
+  damage, move to the tank, move away, watch the patrol, crowd control, slow, root, stun, interrupt, silence, debuff)
+  with the call or event it needs, its dump entry, its secrecy, the probe question, the category and the verdict
+  (*buildable*, *buildable as a hypothesis*, *waits for P16*, *not feasible: would invent data*); the new kinds of the
+  ability table (control, interrupt, silence) and the rules TA-01… (when a mob is on a non-tank: a known control tool,
+  worded as a possibility because immunity is not readable; when a followed mob casts: a known interrupt, with
+  *interruptible not known* when the game hides it; never an advice on a mob the player cannot see; one advice at a
+  time, below every threat advice of the same urgency); probe question **P16** (cast answers and their secrecy on
+  nameplate units; `UnitInRange` and `UnitDistanceSquared` on group members in a dungeon and a raid); the update of
+  SPEC-00 §1 and §3 (the tactical coach); settings; tests per step.
+- Done when:
+  - [ ] Every idea has a verdict with its reason and its source; nothing planned shows a position, a distance to an
+    enemy or a path; P16 is written; `check_docs.py` passes.
+- Real client: none (specification).
+
+### M17.2 — Probe check P16: casts and ranges
+- Branch: `step/m17-2-probe-p16`
+- Depends on: M17.1
+- Spec: SPEC-08 §1 (P16), PRB-01–PRB-06
+- Scope: P16 in the probe addon, its stub, `tools/check_probe.py`, the guide and the results template.
+- Done when:
+  - [ ] The probe offers P16 offline with the context stamp and the export as the other checks.
+- Tests: the probe's own checks and its mock run.
+- Real client: P16 itself, run by the owner in a dungeon.
+
+### M17.3 — Control and interrupt tools, and the cast watch
+- Branch: `step/m17-3-tactic-tools`
+- Depends on: M17.1, M16.3, M14.6
+- Spec: SPEC-04 §10; SPEC-01 §8
+- Scope: the `tactics` switch (off); the new kinds in `Data/Abilities.lua` and `Data/AbilityBook.lua`;
+  `Data/CastWatch.lua` (no frames): from `PLATE_CAST_STARTED` and `PLATE_CAST_ENDED` the mobs that are casting now and
+  whether the cast can be interrupted (*yes*, *no*, *not known*); the range to a group member only if SPEC-04 §10 says
+  it is read; the debug section; the mock client's casts.
+- Done when:
+  - [ ] A secret or missing answer is *not known*, never *yes*; with the switch off nothing is registered.
+- Tests: `test_cast_watch.lua`; additions to `test_abilities.lua`, `test_ability_book.lua`, `test_compat.lua`,
+  `test_features.lua`.
+- Real client: P16; the watch on real casts.
+
+### M17.4 — The Coach's tactical rules
+- Branch: `step/m17-4-coach-tactics`
+- Depends on: M17.3, M16.4
+- Spec: SPEC-04 §10; ADR 0003
+- Scope: the rules of SPEC-04 §10 in `Data/CoachRules.lua`, their short forms for the plate and their sentences for
+  the strip in `enUS` and `itIT`, with the icon and the game's cooldown as in M16.4; the wording test.
+- Done when:
+  - [ ] No rule fires on data that is not known; a threat advice of the same urgency always wins; no sentence
+    promises an effect.
+- Tests: additions to `test_coach.lua`, `test_coach_wording.lua`, `test_coach_strip.lua`, `test_plate_advice.lua`.
+- Real client: each rule in a dungeon, per role.
+
+### M17.5 — Settings, the manual and the per-class check list
+- Branch: `step/m17-5-tactics-card`
+- Depends on: M17.4
+- Spec: SPEC-04 §10; SPEC-03 §5
+- Scope: the tactical switches in the *Advice* card (per kind, with the role profiles), the keys with their
+  migration; the wiki pages *Threat Coach* and *Limits and Compatibility* in both languages, with what is not feasible
+  and why; the new rows of `docs/checklists/abilities.md`.
+- Done when:
+  - [ ] Every setting acts at once and survives `/reload`; the per-class list covers the new kinds.
+- Tests: additions to `test_settings.lua`, `test_config.lua`, `test_profiles.lua`, `test_ui_texts.lua`.
+- Real client: the card in both languages; the per-class list.
+
+### M17.6 — In-game checklist M17
+- Branch: `step/m17-6-checklist`
+- Depends on: M17.5
+- Spec: SPEC-08 §4
+- Scope: `docs/checklists/M17.md` (P16; every *Real client* line of M17.3–M17.5); the checklists index.
+- Done when:
+  - [ ] `M17.md` covers every *Real client* line of M17.3–M17.5.
+- Real client: the checklist is for the owner to run.
+
+### M17.R — Release preparation `v0.17.0`
+- Branch: `chore/release-v0.17.0`
+- Depends on: M17.6, the tag `v0.16.0` and **the answer of P16**
+- Spec: SPEC-08 §6; ADR 0014; `docs/RELEASING.md`
+- Scope: the `tactics` switch on, `SHIPPED_ON`; changelog promoted to `0.17.0`; READMEs, wiki and CurseForge draft
+  status; the dry run (with `--long`), then the tag `v0.17.0` and its GitHub Release, on the owner's word.
+- Done when:
+  - [ ] The switch is on, the checks and the dry run are green, and the tag `v0.17.0` and its GitHub Release exist.

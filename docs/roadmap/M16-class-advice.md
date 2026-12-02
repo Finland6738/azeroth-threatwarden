@@ -1,0 +1,125 @@
+# M16 — Class-aware advice: the threat tools
+
+**Goal:** in WARNING and DANGER the Coach suggests what **this character** can do about its threat: next to the
+general advice (ease off, stop, bring the mob to the tank) it shows an ability the character **knows** that lowers or
+drops threat, or, for a tank, one that takes the mob back. The owner's request of 2026-12-02
+([SPEC-09 Q60](../specs/SPEC-09-risks-open-questions.md); [ADR 0003](../adr/0003-data-reliability-categories.md), update
+of 2026-12-02).
+
+**Exit criterion:** an ability is shown only if the game says the character knows it; whether it is ready is shown by
+the game's own cooldown on its icon, or read only where the game allows it; nothing promises an effect; a class with
+no known tool gets the general advice only.
+
+*State (2026-12-02): planned. Nothing is built yet.*
+
+> **Decided by the owner (2026-12-02).** This reverses the rule that the Coach never names an ability (SPEC-09 Q11,
+> Q42; ADR 0003 point 5): it may name an ability **the character knows**. Proposed and accepted: when the cooldown is
+> secret the icon is shown with the game's own cooldown drawn on it, so the player sees whether it is ready and the
+> addon reads nothing. The name and the icon come from the game by spell identifier, so they follow the client's
+> language and rank; a wrong identifier in the table shows nothing, never a wrong advice.
+>
+> **What the dump says.** Present: the *is this spell known* calls, the spell cooldown calls with their duration
+> object, and `C_Secrets.ShouldSpellCooldownBeSecret`. Absent: the combat log, so whether an ability **worked**
+> (resisted, missed) is never known. Forever's classes drifted from Classic Era: the table is checked in the game,
+> class by class (M16.5).
+
+| Step | Model | Effort |
+|---|---|---|
+| M16.1 Specification and feasibility of class-aware advice | Opus | high |
+| M16.2 Probe check P15: known spells and cooldowns | Opus | high |
+| M16.3 The ability table and the ability book | Opus | medium |
+| M16.4 The Coach shows a known threat tool | Sonnet | high |
+| M16.5 The *Advice* card, the manual and the per-class check list | Sonnet | medium |
+| M16.6 In-game checklist M16 | Sonnet | low |
+| M16.R Release preparation `v0.16.0` | Sonnet | medium |
+
+**Switch.** `classadvice` (new in M16.3) stays **off** until M16.R. Off, the Coach names no ability, as in `v0.15.0`.
+
+### M16.1 — Specification and feasibility of class-aware advice
+- Branch: `step/m16-1-spec`
+- Spec: SPEC-04 §2, §8; SPEC-00 §3–§4; SPEC-01 §8; SPEC-08 §1; ADR 0003 (update of 2026-12-02); SPEC-09 Q11, Q42, Q60
+- Scope: SPEC-04 §9 *Class-aware advice (M16)*: a **feasibility table** (known spell, ready or not, usable, in range,
+  the effect) with the call, its dump entry, its secrecy and the verdict; the **kinds** of threat tool (drops threat,
+  lowers threat, takes the mob back, protects another) and which Coach rule may show which kind; the format of the
+  table (class, kind, spell identifiers, never a name written by hand); the rules CA-01… (shown only if known; ready
+  only when readable, otherwise the game's cooldown on the icon; worded *you can*, never *this will*; one ability at a
+  time; never in the demo with a real class's spells); where it shows (the Coach strip and the advice line of the
+  plate); probe question **P15** in SPEC-08 §1 (the answers and secrecy of the known and cooldown calls in and out of
+  combat, in a dungeon and a raid, and whether the identifiers of the table exist on Forever); settings; tests per
+  step; the updates of SPEC-00 §3 (non-goals) and of Q11 and Q42.
+- Done when:
+  - [ ] Every kind of tool has its rules and its verdict; the first table lists every class with the source of each
+    identifier; P15 is written; `check_docs.py` passes.
+- Real client: none (specification).
+
+### M16.2 — Probe check P15: known spells and cooldowns
+- Branch: `step/m16-2-probe-p15`
+- Depends on: M16.1
+- Spec: SPEC-08 §1 (P15), PRB-01–PRB-06
+- Scope: P15 in the probe addon, its stub, `tools/check_probe.py`, the guide and the results template.
+- Done when:
+  - [ ] The probe offers P15 offline with the context stamp and the export as the other checks.
+- Tests: the probe's own checks and its mock run.
+- Real client: P15 itself, run by the owner on at least one character per role.
+
+### M16.3 — The ability table and the ability book
+- Branch: `step/m16-3-ability-book`
+- Depends on: M16.1
+- Spec: SPEC-04 §9; SPEC-01 §8
+- Scope: the `classadvice` switch (off); `Data/Abilities.lua` (the table of SPEC-04 §9, data only); in
+  `Core/Compat.lua` the known and cooldown calls with their dump entries and the capability `abilities`;
+  `Data/AbilityBook.lua` (no frames): for the player's class the known tools per kind, refreshed when the spells
+  change, each with *ready*, *not ready* or *not readable*; the *Advice* section of `/atw debug`; spells and
+  cooldowns in the mock client.
+- Done when:
+  - [ ] An unknown, missing or secret answer never yields an ability; every class of the table has a test; with the
+    switch off nothing is read.
+- Tests: `test_abilities.lua`, `test_ability_book.lua`; additions to `test_compat.lua`, `test_api_boundary.lua`,
+  `test_features.lua`, `test_mock_game.lua`.
+- Real client: P15; the book on real characters.
+
+### M16.4 — The Coach shows a known threat tool
+- Branch: `step/m16-4-coach-tools`
+- Depends on: M16.3, M15.5
+- Spec: SPEC-04 §9; ADR 0003
+- Scope: `Data/CoachRules.lua` and `Data/Coach.lua`: the rules of SPEC-04 §9 add the tool of the right kind to their
+  message when the book has one; `UI/CoachStrip.lua` and the plate's advice line show its icon (with the game's
+  cooldown on it) and its name from the game; the recorder keeps the rule and the kind, never a spell name; the
+  wording test on the new sentences.
+- Done when:
+  - [ ] No sentence promises an effect; an ability is never shown when the book says unknown; the general advice is
+    unchanged when there is none.
+- Tests: additions to `test_coach.lua`, `test_coach_strip.lua`, `test_coach_wording.lua`, `test_plate_advice.lua`,
+  `test_recorder.lua`.
+- Real client: each rule on a real character; the cooldown on the icon against the action bar.
+
+### M16.5 — The *Advice* card, the manual and the per-class check list
+- Branch: `step/m16-5-advice-card`
+- Depends on: M16.4
+- Spec: SPEC-04 §9; SPEC-03 §5
+- Scope: the *Advice* card in Settings (class-aware advice on or off, per kind), the keys with their migration and
+  the role profiles; the locale keys; the wiki pages *Threat Coach* and *Limits and Compatibility* in both languages
+  (what is known, what is never known: whether an ability worked); `docs/checklists/abilities.md`, the list to check
+  the table class by class in the game.
+- Done when:
+  - [ ] Every setting acts at once and survives `/reload`; the per-class list covers every row of the table.
+- Tests: additions to `test_settings.lua`, `test_config.lua`, `test_profiles.lua`, `test_ui_texts.lua`.
+- Real client: the card in both languages; the per-class list.
+
+### M16.6 — In-game checklist M16
+- Branch: `step/m16-6-checklist`
+- Depends on: M16.5
+- Spec: SPEC-08 §4
+- Scope: `docs/checklists/M16.md` (P15; every *Real client* line of M16.3–M16.5); the checklists index.
+- Done when:
+  - [ ] `M16.md` covers every *Real client* line of M16.3–M16.5.
+- Real client: the checklist is for the owner to run.
+
+### M16.R — Release preparation `v0.16.0`
+- Branch: `chore/release-v0.16.0`
+- Depends on: M16.6, the tag `v0.15.0` and **the answer of P15**
+- Spec: SPEC-08 §6; ADR 0014; `docs/RELEASING.md`
+- Scope: the `classadvice` switch on, `SHIPPED_ON`; changelog promoted to `0.16.0`; READMEs, wiki and CurseForge
+  draft status; the dry run (with `--long`), then the tag `v0.16.0` and its GitHub Release, on the owner's word.
+- Done when:
+  - [ ] The switch is on, the checks and the dry run are green, and the tag `v0.16.0` and its GitHub Release exist.

@@ -1,0 +1,35 @@
+# 0024. A secret value may be handed to a display widget, never read
+
+- Status: Accepted (owner's decision of 2026-12-02; to verify in the game: P14)
+- Date: 2026-12-02
+
+## Context
+
+On this client a unit's health, its cast times and other answers can be **secret values**: an addon may not compare
+them, do arithmetic on them or use them as a key, but the game's own widgets accept them (a status bar's value, a
+font string's text, a cooldown's duration). Until now the rule was only the first half: a secret value becomes `nil`
+with the reason `secret`, and the interface says *Unknown*
+([ADR 0003](0003-data-reliability-categories.md); SPEC-01 ARC-11). A nameplate without a health bar is not a
+nameplate, and the health of a mob in an instance is exactly what may be secret.
+
+## Decision
+
+1. **A secret value may go straight from the game's call into a display widget of the game** (a status bar, a text, a
+   cooldown), inside `Core/Compat.lua`, without the addon ever holding it in a variable of its own modules.
+2. **It is still never read.** It is not compared, added, formatted by the addon, used as a key, stored, recorded,
+   exported, put on the Bus or printed; no decision of the addon (a state, an alert, an advice, a colour) depends on
+   it.
+3. **Only for what a nameplate shows of the unit itself**: health and cast progress in M14, and the cooldown drawn on
+   an ability's icon in M16. Each use is listed in the specification with its dump entry.
+4. **Threat is not covered.** A secret threat value is still *Unknown* with its reason everywhere, on the plates too:
+   the addon's states and advice are built on threat, and a number the addon cannot reason about must not sit next to
+   a state it computed ([SPEC-09 Q60](../specs/SPEC-09-risks-open-questions.md)).
+5. The mock client's secret values raise an error on any operation other than being passed to a widget, and the tests
+   fail on it.
+
+## Consequences
+
+- The plates show health and casts wherever the game's own plates do.
+- What is drawn this way is the game's value shown by the game: its category is *detected*, and nothing about it can
+  be recorded or reviewed after the fight.
+- `Compat.IsSecret` and ARC-11 hold unchanged for every value the addon reasons about.

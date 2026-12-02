@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- Roadmap: milestones **M14–M17** planned on the owner's request of 2026-12-02 (nothing is built yet): Threatwarden's
+  own enemy nameplates in place of the game's (M14, `v0.14.0`), the player's threat on each plate with the signs of the
+  threat list and a short advice above the name (M15, `v0.15.0`), advice by class with abilities the character knows
+  (M16, `v0.16.0`) and tactical advice, feasibility first (M17, `v0.17.0`); `v1.0.0` follows M17. New ADRs 0023 (own
+  nameplates), 0024 (a secret value may be handed to a display widget, never read) and 0025 (techniques learned from
+  ThreatPlates and Plater, code rewritten); ADR 0003 updated (the Coach may name an ability the character knows) and
+  ADR 0014 (switches `plates`, `platethreat`, `classadvice`, `tactics`). M13.3 now waits for the nameplate layer of
+  M14.3. SPEC-00 D47–D53, SPEC-09 R19–R22 and Q60–Q66.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

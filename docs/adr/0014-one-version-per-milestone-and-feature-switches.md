@@ -79,3 +79,21 @@ By the owner's decisions of 2026-12-01 ([SPEC-09 Q55](../specs/SPEC-09-risks-ope
   that order, without waiting for `v1.0.0`; there is no `v1.1.0` to `v1.5.0` plan any more;
 - `v0.11.0` ships the mob window and the Settings window (M11.1b, M11.1c) with the `timetopull` switch **off**: when the
   *Pull in* column is turned on is open (Q55).
+
+## Update 2026-12-02: M14–M17, the nameplates and the wider Coach
+
+The owner asked for Threatwarden's own nameplates and for advice by class and known abilities
+([SPEC-09 Q60–Q66](../specs/SPEC-09-risks-open-questions.md)). They are four more milestones, built like M9–M13: each
+behind its own switch in `Core/Features.lua`, off on `main` until its release step.
+
+| Milestone | Switch | Release |
+|---|---|---|
+| [M14 Nameplates](../roadmap/M14-nameplates.md) | `plates` | `v0.14.0` |
+| [M15 Threat on the nameplates](../roadmap/M15-threat-on-nameplates.md) | `platethreat` (needs `plates`) | `v0.15.0` |
+| [M16 Class-aware advice](../roadmap/M16-class-advice.md) | `classadvice` | `v0.16.0` |
+| [M17 Tactical advice](../roadmap/M17-tactical-advice.md) | `tactics` (needs `classadvice`) | `v0.17.0` |
+
+By the decision of 2026-12-01 `v1.0.0` follows every milestone, so it now follows **M17** (proposed in Q64 until the
+owner says otherwise). Each release waits for the one before it, for the owner's word and, where its file says so,
+for the answer of its probe question (P14, P15, P16). M13.3 waits for the nameplate layer of M14.3, but `v0.13.0`
+is still released before `v0.14.0`.

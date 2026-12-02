@@ -27,3 +27,18 @@ proven from the data the client gives.
 
 - Positive: players can trust what is shown; the limits of the client are visible instead of hidden.
 - Negative: more states to design and test; some screens will say "Unknown" often if the client restricts threat.
+
+## Update 2026-12-02: the Coach may name an ability the character knows
+
+The owner asked for advice that depends on the class and on the abilities the character has
+([SPEC-09 Q60](../specs/SPEC-09-risks-open-questions.md)). Point 5 of the decision now reads: the Coach never states
+an exact cause of an aggro loss without evidence, and **names a class ability only when the game says the character
+knows it**. Whether the ability is ready is said only where the game lets the addon read it; where the cooldown is a
+secret value the icon carries the game's own cooldown, drawn by the game
+([ADR 0024](0024-secret-values-may-be-handed-to-display-widgets-unread.md)), and the addon says nothing about it. An
+advice is worded as a possibility (*you can*), never as an effect (*this will*): without the combat log the addon
+never knows whether an ability worked. This replaces the answers to SPEC-09 Q11 and Q42 from
+[M16](../roadmap/M16-class-advice.md) on; until its switch is on, the Coach names no ability.
+
+Point 3 is unchanged for every value the addon reasons about; what a nameplate may draw of a secret value without
+reading it is in ADR 0024.
