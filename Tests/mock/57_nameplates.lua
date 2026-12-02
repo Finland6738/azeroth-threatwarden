@@ -1,0 +1,426 @@
+-- Mock client, part: nameplates (M14.3, SPEC-10 §2, §3, §13; ADR 0023, 0024), with a log of every touch on a frame of
+-- the game's plates. Threatwarden's own.
+--
+-- Imitates: the unit questions of the plates (UnitReaction, UnitIsTapDenied, UnitNameplateShowsWidgetsOnly,
+-- UnitIsGameObject, UnitPlayerControlled, UnitIsBossMob, UnitLevel, GetRaidTargetIndex), the parts (UnitHealth,
+-- UnitHealthMax, UnitCastingInfo, UnitChannelInfo, UnitCastingDuration, UnitChannelDuration), C_NamePlate
+-- .GetNamePlateForUnit and .GetNamePlates, C_AddOns.IsAddOnLoaded, the events NAME_PLATE_CREATED,
+-- NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED and their FORBIDDEN_ twins, and the status bar methods of the
+-- hand-overs: SetTimerDuration, SetVertexColorFromBoolean, SetAlphaFromBoolean (with IsForbidden and IsProtected).
+-- Dump (../WoW-Addons/docs/api.json, build 70170): system Unit (UnitReaction -> luaIndex nilable; the booleans not
+-- nilable; UnitHealth(unit, usePredicted); UnitLevel names its argument `name`), NamePlate (GetNamePlateForUnit(unitToken,
+-- includeForbidden) -> NamePlateFrame), RaidMarkers, AddOns (IsAddOnLoaded -> loadedOrLoading, loaded), SimpleStatusBarAPI,
+-- SimpleRegionAPI and SimpleFrameAPI. Enum.StatusBarInterpolation and Enum.StatusBarTimerDirection are interface code
+-- the dump does not list: their names here are an assumption [to be tried in game].
+--
+-- A unit (50_units.lua) gets these fields: reaction (1-8; default 2 for a hostile unit, 5 otherwise), tapDenied,
+-- widgetsOnly, gameObject, playerControlled (default: isPlayer), bossMob, marker (1-8), health, maxHealth (100, 100),
+-- cast = { kind = "cast" | "channel", name, texture, notInterruptible }. A question may answer otherwise:
+--   Mock.plates.Answer("boss", "reaction", "secret")   -- "secret", "nil", "error"; nil goes back to the plain answer
+-- Questions: exists, isUnit, widgetsOnly, gameObject, isPlayer, playerControlled, canAttack (the unit is the second
+-- argument), reaction, tapDenied, classification, bossMob, combat, level, marker, health, maxHealth, name, castInfo,
+-- channelInfo, lock (only notInterruptible), duration. A missing API: Mock.Remove("UnitReaction") before the boot.
+-- The answers are kept across Mock.Reload; the wrappers are installed only once a test asks for one (the budgets of
+-- the other tests do not pay for them).
+--
+-- The game's plates (UI: a reload forgets them):
+--   Mock.plates.Show("nameplate3", "boss", { forbidden, protected, noUnitFrame })
+--       takes a free base frame of the pool (or makes one: NAME_PLATE_CREATED(frame), or the FORBIDDEN_ twin), binds
+--       the token and fires NAME_PLATE_UNIT_ADDED (FORBIDDEN_NAME_PLATE_UNIT_ADDED for a forbidden one)
+--   Mock.plates.Hide("nameplate3")   fires the REMOVED event while the token still names the unit, frees the frame
+--   Mock.plates.FrameOf("nameplate3"), Mock.plates.created (frames made), Mock.plates.Strict()
+-- The log (Mock.plates.log, "name: what") gets an entry for every key of a game frame read through its metatable (a
+-- method looked up: "read X", and "call X" when called) and every field written ("write X"); rawget reads nothing
+-- through the metatable and logs nothing. Mock.plates.Touches({ IsForbidden = true }) lists the entries about any
+-- other key. hooksecurefunc and HookScript on a game frame log too ("hooksecurefunc SetAlpha", "HookScript OnShow":
+-- the whole entry is the key to allow).
+--
+-- Strict widgets (Mock.plates.Strict(), for the tests of the hand-overs): a secret value given to any widget method
+-- raises "secret value used: ...", except to the hand-overs SetValue, SetMinMaxValues, SetText, SetTexture,
+-- SetTimerDuration, SetVertexColorFromBoolean and SetAlphaFromBoolean, which count it in Mock.plates.handed[method].
+local Mock, H = ...
+local W = Mock.world
+
+local units = Mock.units
+local Widget = getmetatable(UIParent).__index
+
+W.plates = W.plates or { answers = {}, addons = {} }
+local answers = W.plates.answers
+
+local plates = { log = {}, created = 0, handed = {} }
+Mock.plates = plates
+
+-- Units -------------------------------------------------------------------------------------------------------------
+local function entity(unit, name)
+	if type(unit) ~= "string" then
+		if unit == nil then return nil end
+		error("Usage: " .. name .. "(unit)", 3)
+	end
+	if issecretvalue(unit) then error(name .. ": a secret value is not a unit token", 3) end
+	return units.Resolve(unit)
+end
+
+function UnitReaction(unit, other)
+	local e, o = entity(unit, "UnitReaction"), entity(other, "UnitReaction")
+	if not e or not o then return nil end
+	if e.reaction then return e.reaction end
+	return (e.hostile == true) ~= (o.hostile == true) and 2 or 5
+end
+
+function UnitIsTapDenied(unit)
+	local e = entity(unit, "UnitIsTapDenied")
+	return e ~= nil and e.tapDenied == true
+end
+
+function UnitNameplateShowsWidgetsOnly(unit)
+	local e = entity(unit, "UnitNameplateShowsWidgetsOnly")
+	return e ~= nil and e.widgetsOnly == true
+end
+
+function UnitIsGameObject(unit)
+	local e = entity(unit, "UnitIsGameObject")
+	return e ~= nil and e.gameObject == true
+end
+
+function UnitPlayerControlled(unit)
+	local e = entity(unit, "UnitPlayerControlled")
+	if not e then return false end
+	if e.playerControlled ~= nil then return e.playerControlled == true end
+	return e.isPlayer == true
+end
+
+function UnitIsBossMob(unit)
+	local e = entity(unit, "UnitIsBossMob")
+	return e ~= nil and e.bossMob == true
+end
+
+function UnitLevel(unit)
+	local e = entity(unit, "UnitLevel")
+	if e then return e.level or 60 end
+	return 0
+end
+
+function GetRaidTargetIndex(unit)
+	local e = entity(unit, "GetRaidTargetIndex")
+	return e and e.marker or nil
+end
+
+function UnitHealth(unit, usePredicted)
+	local e = entity(unit, "UnitHealth")
+	if e then return e.health or 100 end
+	return 0
+end
+
+function UnitHealthMax(unit)
+	local e = entity(unit, "UnitHealthMax")
+	if e then return e.maxHealth or 100 end
+	return 0
+end
+
+-- name, displayName, textureID, startTimeMs, endTimeMs, isTradeskill, castID, notInterruptible, castingSpellID,
+-- castBarID, delayTimeMs
+function UnitCastingInfo(unit)
+	local e = entity(unit, "UnitCastingInfo")
+	local c = e and e.cast
+	if not c or c.kind ~= "cast" then return nil end
+	return c.name or "Test Spell", c.name or "Test Spell", c.texture or 136243, 1000, 2500, false, "Cast-0-1",
+		c.notInterruptible, c.spellID or 1234, nil, 0
+end
+
+-- name, displayName, textureID, startTimeMs, endTimeMs, isTradeskill, notInterruptible, spellID, isEmpowered,
+-- numEmpowerStages, castBarID
+function UnitChannelInfo(unit)
+	local e = entity(unit, "UnitChannelInfo")
+	local c = e and e.cast
+	if not c or c.kind ~= "channel" then return nil end
+	return c.name or "Test Channel", c.name or "Test Channel", c.texture or 136243, 1000, 4000, false,
+		c.notInterruptible, c.spellID or 1234, false, 0, nil
+end
+
+-- A duration object of the client (LuaDurationObject): a plain table here.
+local function duration(unit, name, kind)
+	local e = entity(unit, name)
+	local c = e and e.cast
+	if not c or c.kind ~= kind then return nil end
+	return { duration = kind, total = kind == "cast" and 1.5 or 3 }
+end
+function UnitCastingDuration(unit) return duration(unit, "UnitCastingDuration", "cast") end
+function UnitChannelDuration(unit) return duration(unit, "UnitChannelDuration", "channel") end
+
+-- Answers that differ (secret, nil, error) ------------------------------------------------------------------------
+-- global, question, which argument is the unit, which answer becomes secret (nil: every non-nil one), its type
+local WRAPPED = {
+	{ "UnitExists", "exists", 1, 1, "boolean" },
+	{ "UnitIsUnit", "isUnit", 1, 1, "boolean" },
+	{ "UnitNameplateShowsWidgetsOnly", "widgetsOnly", 1, 1, "boolean" },
+	{ "UnitIsGameObject", "gameObject", 1, 1, "boolean" },
+	{ "UnitIsPlayer", "isPlayer", 1, 1, "boolean" },
+	{ "UnitPlayerControlled", "playerControlled", 1, 1, "boolean" },
+	{ "UnitCanAttack", "canAttack", 2, 1, "boolean" },
+	{ "UnitReaction", "reaction", 1, 1, "number" },
+	{ "UnitIsTapDenied", "tapDenied", 1, 1, "boolean" },
+	{ "UnitClassification", "classification", 1, 1, "string" },
+	{ "UnitIsBossMob", "bossMob", 1, 1, "boolean" },
+	{ "UnitAffectingCombat", "combat", 1, 1, "boolean" },
+	{ "UnitLevel", "level", 1, 1, "number" },
+	{ "GetRaidTargetIndex", "marker", 1, 1, "number" },
+	{ "UnitHealth", "health", 1, 1, "number" },
+	{ "UnitHealthMax", "maxHealth", 1, 1, "number" },
+	{ "UnitName", "name", 1, nil, "string" },
+	{ "UnitCastingInfo", "castInfo", 1, nil, "string" },
+	{ "UnitChannelInfo", "channelInfo", 1, nil, "string" },
+	{ "UnitCastingInfo", "lock", 1, 8, "boolean" },
+	{ "UnitChannelInfo", "lock", 1, 7, "boolean" },
+	{ "UnitCastingDuration", "duration", 1, 1, "table" },
+	{ "UnitChannelDuration", "duration", 1, 1, "table" },
+}
+
+local function secretAnswers(at, kind, n, ...)
+	local out = { ... }
+	if at and at > n then n = at end
+	for i = 1, n do
+		if (at == nil and out[i] ~= nil) or i == at then
+			out[i] = Mock.Secret(at == i and kind or type(out[i]))
+		end
+	end
+	return unpack(out, 1, n)
+end
+
+local installed = false
+local function install()
+	if installed then return end
+	installed = true
+	for _, row in ipairs(WRAPPED) do
+		local name, q, argAt, at, kind = row[1], row[2], row[3], row[4], row[5]
+		local plain = rawget(_G, name)
+		if type(plain) == "function" then
+			_G[name] = function(...)
+				local unit = select(argAt, ...)
+				local e = type(unit) == "string" and not issecretvalue(unit) and units.Resolve(unit)
+				local mode = e and answers[e.key] and answers[e.key][q]
+				if mode == "error" then error(name .. ": the mock client fails (" .. q .. ")", 2) end
+				if mode == "nil" then return nil end
+				if mode == "secret" then return secretAnswers(at, kind, select("#", plain(...)), plain(...)) end
+				return plain(...)
+			end
+		end
+	end
+end
+
+local MODES = { secret = true, ["nil"] = true, error = true }
+function plates.Answer(key, question, mode)
+	if mode ~= nil and not MODES[mode] then error("Mock.plates.Answer: unknown mode " .. tostring(mode), 2) end
+	answers[key] = answers[key] or {}
+	answers[key][question] = mode
+	install()
+end
+
+function plates.ResetAnswers()
+	for key in pairs(answers) do answers[key] = nil end
+end
+
+if next(answers) then install() end
+
+-- Other addons ------------------------------------------------------------------------------------------------------
+-- Mock.plates.LoadAddon("Plater") before the boot (kept across Mock.Reload): IsAddOnLoaded answers true for it.
+function plates.LoadAddon(name) W.plates.addons[name] = true end
+
+C_AddOns = C_AddOns or {}
+function C_AddOns.IsAddOnLoaded(name)
+	if type(name) ~= "string" then error("Usage: C_AddOns.IsAddOnLoaded(name)", 2) end
+	local loaded = name == H.addonName or W.plates.addons[name] == true
+	return loaded, loaded
+end
+
+-- Enumerations of the status bars (interface code) -----------------------------------------------------------------
+Enum.StatusBarInterpolation = { Immediate = 0, ExponentialEaseOut = 1 }
+Enum.StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 }
+
+-- Widget methods of the hand-overs ----------------------------------------------------------------------------------
+function Widget:SetTimerDuration(d, interpolation, direction) self._timer = { d, interpolation, direction } end
+function Widget:SetVertexColorFromBoolean(value, yes, no)
+	if type(yes) ~= "table" or type(no) ~= "table" then error("SetVertexColorFromBoolean: colours expected", 2) end
+	self._vertexFromBoolean = { value, yes, no }
+	if not issecretvalue(value) then
+		local c = value and yes or no
+		self._vertex = { c.r, c.g, c.b, c.a or 1 }
+	end
+end
+function Widget:SetAlphaFromBoolean(value, yes, no)
+	self._alphaFromBoolean = { value, yes, no }
+	if not issecretvalue(value) then self._alpha = value and yes or no end
+end
+function Widget:IsForbidden() return self._forbidden == true end
+function Widget:IsProtected() return self._protected == true, self._protected == true end
+
+-- The game's nameplate frames ---------------------------------------------------------------------------------------
+local defs = setmetatable({}, { __mode = "k" })   -- frame -> { name, token, forbidden }
+local free = {}                                     -- frames of the pool without a unit
+local byToken = {}
+
+local function log(name, what) plates.log[#plates.log + 1] = tostring(name) .. ": " .. what end
+function plates.ClearLog() for i = #plates.log, 1, -1 do plates.log[i] = nil end end
+function plates.IsGameFrame(value) return type(value) == "table" and defs[value] ~= nil end
+
+-- The entries of the log about a key not in `allowed` (a set of method or field names).
+function plates.Touches(allowed)
+	local out = {}
+	for _, entry in ipairs(plates.log) do
+		local what = entry:match(": (.+)$")
+		local key = what:match("^read (.+)$") or what:match("^call (.+)$") or what:match("^write (.+)$") or what
+		if not (allowed and allowed[key]) then out[#out + 1] = entry end
+	end
+	return out
+end
+
+local gameMeta = {
+	__index = function(self, key)
+		local d = defs[self]
+		log(d.name, "read " .. tostring(key))
+		local value = Widget[key]
+		if type(value) == "function" then
+			return function(me, ...)
+				log(d.name, "call " .. tostring(key))
+				return value(me, ...)
+			end
+		end
+		return value
+	end,
+	__newindex = function(self, key, value)
+		log(defs[self].name, "write " .. tostring(key))
+		rawset(self, key, value)
+	end,
+}
+
+local function makeGame(objectType, name, parent, forbidden, protected)
+	local frame = CreateFrame(objectType, nil, parent)
+	rawset(frame, "_forbidden", forbidden == true)
+	rawset(frame, "_protected", protected == true)
+	rawset(frame, "_allEvents", false)   -- read by Mock.Fire: a plain field, not a touch
+	defs[frame] = { name = name, forbidden = forbidden == true }
+	return setmetatable(frame, gameMeta)
+end
+
+local function newPlate(forbidden, protected)
+	plates.created = plates.created + 1
+	local name = "NamePlate" .. plates.created
+	local plate = makeGame("Frame", name, UIParent, forbidden, protected)
+	Mock.Fire(forbidden and "FORBIDDEN_NAME_PLATE_CREATED" or "NAME_PLATE_CREATED", plate)
+	return plate
+end
+
+-- The plate of a token, nil when it has none.
+function plates.FrameOf(token) return byToken[token] end
+
+function plates.Show(token, key, opts)
+	opts = opts or {}
+	if byToken[token] then error("Mock.plates.Show: " .. token .. " already has a plate", 2) end
+	local plate
+	for i, frame in ipairs(free) do
+		if defs[frame].forbidden == (opts.forbidden == true) then
+			plate = table.remove(free, i)
+			break
+		end
+	end
+	plate = plate or newPlate(opts.forbidden, opts.protected)
+	defs[plate].token = token
+	byToken[token] = plate
+	rawset(plate, "_protected", opts.protected == true)
+	Widget.Show(plate)
+	if opts.noUnitFrame then
+		rawset(plate, "UnitFrame", nil)
+	elseif rawget(plate, "UnitFrame") == nil then
+		rawset(plate, "UnitFrame", makeGame("Button", defs[plate].name .. ".UnitFrame", plate, opts.forbidden,
+			opts.protected))
+	end
+	if opts.forbidden then
+		W.units.tokens[token] = key
+		Mock.Fire("FORBIDDEN_NAME_PLATE_UNIT_ADDED", token)
+	else
+		units.SetToken(token, key)
+	end
+	return plate
+end
+
+function plates.Hide(token)
+	local plate = byToken[token]
+	if not plate then error("Mock.plates.Hide: " .. token .. " has no plate", 2) end
+	if defs[plate].forbidden then
+		Mock.Fire("FORBIDDEN_NAME_PLATE_UNIT_REMOVED", token)
+		W.units.tokens[token] = nil
+	else
+		units.SetToken(token, nil)
+	end
+	byToken[token], defs[plate].token = nil, nil
+	Widget.Hide(plate)
+	free[#free + 1] = plate
+end
+
+local function plateOf(token)
+	if token == "target" then
+		local target = W.player.target
+		if not target then return nil end
+		for t, plate in pairs(byToken) do
+			if W.units.tokens[t] == target then return plate end
+		end
+		return nil
+	end
+	return byToken[token]
+end
+
+C_NamePlate = {}
+function C_NamePlate.GetNamePlateForUnit(unitToken, includeForbidden)
+	if type(unitToken) ~= "string" or issecretvalue(unitToken) then
+		error("Usage: C_NamePlate.GetNamePlateForUnit(unitToken, includeForbidden)", 2)
+	end
+	local plate = plateOf(unitToken)
+	if plate and defs[plate].forbidden and not includeForbidden then return nil end
+	return plate
+end
+
+function C_NamePlate.GetNamePlates(includeForbidden)
+	local out = {}
+	for _, plate in pairs(byToken) do
+		if includeForbidden or not defs[plate].forbidden then out[#out + 1] = plate end
+	end
+	return out
+end
+
+-- Hooks on a game frame log (M14.4 adds the two allowed ones to its tests).
+local plainHook = hooksecurefunc
+function hooksecurefunc(a, b, c)
+	if plates.IsGameFrame(a) then log(defs[a].name, "hooksecurefunc " .. tostring(b)) end
+	return plainHook(a, b, c)
+end
+local plainHookScript = Widget.HookScript
+function Widget:HookScript(name, fn)
+	if plates.IsGameFrame(self) then log(defs[self].name, "HookScript " .. tostring(name)) end
+	return plainHookScript(self, name, fn)
+end
+
+-- Strict widgets ---------------------------------------------------------------------------------------------------
+local HAND_OVERS = { SetValue = true, SetMinMaxValues = true, SetText = true, SetTexture = true,
+	SetTimerDuration = true, SetVertexColorFromBoolean = true, SetAlphaFromBoolean = true }
+plates.HAND_OVERS = HAND_OVERS
+
+local strict = false
+function plates.Strict()
+	if strict then return end
+	strict = true
+	local names = {}
+	for name, fn in pairs(Widget) do
+		if type(fn) == "function" and name ~= "__index" then names[#names + 1] = name end
+	end
+	for _, name in ipairs(names) do
+		local fn = Widget[name]
+		Widget[name] = function(self, ...)
+			for i = 1, select("#", ...) do
+				if issecretvalue((select(i, ...))) then
+					if not HAND_OVERS[name] then error("secret value used: given to " .. name, 2) end
+					plates.handed[name] = (plates.handed[name] or 0) + 1
+				end
+			end
+			return fn(self, ...)
+		end
+	end
+end

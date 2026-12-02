@@ -242,6 +242,30 @@ Compat.APIS = {
 	-- with rawget (raw); "missing" before the game builds them or with the frames of another addon
 	{ id = "frames.Raid", paths = { "CompactPartyFrameMember1", "CompactRaidFrame1", "CompactRaidGroup1Member1" },
 		raw = true, check = "read", since = "M8", probe = "P11" },
+	-- the nameplates (M14.3, SPEC-10 §2, §3, §12): the questions of the plate registry (Data/Plates.lua), the parts the
+	-- plates hand to their widgets, the frame lookup and the addons that stop the plates. UnitReaction, UnitIsPlayer,
+	-- UnitPlayerControlled and UnitIsTapDenied are the pre-aggro's too (M13.3, SPEC-07 §9.8) [probe P13, P14]
+	{ id = "unit.Reaction", paths = { "UnitReaction" }, check = "exists", since = "M14", probe = "P13, P14" },
+	{ id = "unit.IsPlayer", paths = { "UnitIsPlayer" }, check = "exists", since = "M14", probe = "P13, P14" },
+	{ id = "unit.PlayerControlled", paths = { "UnitPlayerControlled" }, check = "exists", since = "M14",
+		probe = "P13, P14" },
+	{ id = "unit.IsTapDenied", paths = { "UnitIsTapDenied" }, check = "exists", since = "M14", probe = "P13, P14" },
+	{ id = "unit.WidgetsOnly", paths = { "UnitNameplateShowsWidgetsOnly" }, check = "exists", since = "M14",
+		probe = "P14" },
+	{ id = "unit.IsGameObject", paths = { "UnitIsGameObject" }, check = "exists", since = "M14", probe = "P14" },
+	{ id = "unit.Level", paths = { "UnitLevel" }, check = "exists", since = "M14", probe = "P14" },
+	{ id = "unit.IsBossMob", paths = { "UnitIsBossMob" }, check = "exists", since = "M14", probe = "P14" },
+	{ id = "unit.RaidMarker", paths = { "GetRaidTargetIndex" }, check = "exists", since = "M14", probe = "P14" },
+	{ id = "unit.Health", paths = { "UnitHealth", "UnitHealthMax" }, all = true, check = "exists", since = "M14",
+		probe = "P14" },
+	{ id = "unit.Cast", paths = { "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration", "UnitChannelDuration" },
+		all = true, check = "exists", since = "M14", probe = "P14" },
+	{ id = "plates.ForUnit", paths = { "C_NamePlate.GetNamePlateForUnit" }, check = "exists", since = "M14",
+		probe = "P14" },
+	-- the enumerations of the status bar methods (interface code, not in the dump): looked up when a part is filled
+	{ id = "plates.BarEnums", paths = { "Enum.StatusBarInterpolation", "Enum.StatusBarTimerDirection" }, all = true,
+		check = "read", since = "M14", probe = "game" },
+	{ id = "addon.IsLoaded", paths = { "C_AddOns.IsAddOnLoaded" }, check = "exists", since = "M14", probe = "-" },
 }
 
 local apiById = {}
@@ -249,8 +273,9 @@ for _, entry in ipairs(Compat.APIS) do apiById[entry.id] = entry end
 
 -- The capabilities of SPEC-01 §8.4, in report order; restricted.<Type> entries follow, one per restriction type.
 Compat.CAPABILITIES = { "threatValues", "threatState", "threatLead", "threatEvents", "groupThreat", "otherMobs",
-	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames" }
-local CAPABILITY_STATES = { available = true, missing = true, restricted = true, unknown = true }
+	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames", "plates" }
+-- "off": the part is stopped on purpose, not by the client (the plates with another nameplate addon, SPEC-10 §9)
+local CAPABILITY_STATES = { available = true, missing = true, restricted = true, unknown = true, off = true }
 
 Compat.api = {}            -- id -> { state, detail, path (the one found), value (show entries only) }
 Compat.capabilities = {}   -- id -> { state, detail }
@@ -364,6 +389,13 @@ local function initialCapabilities()
 	for _, t in ipairs(Compat.restrictionTypes) do
 		setCapability("restricted." .. t.name, restrictionState(t.value))
 	end
+	-- the plates (SPEC-10 §12): missing without the frame lookup; Data/Plates.lua says the rest (a refused
+	-- NAME_PLATE_UNIT_ADDED, secret kind questions, another nameplate addon) and M14.4 proves `available`
+	if type(Resolve("C_NamePlate.GetNamePlateForUnit")) ~= "function" then
+		setCapability("plates", MISSING, "C_NamePlate.GetNamePlateForUnit missing")
+	else
+		setCapability("plates", UNKNOWN, nil)
+	end
 end
 
 -- ADDON_LOADED (Core/Init.lua): fills the API table and the capabilities. Never raises; may run again.
@@ -396,7 +428,7 @@ function Compat.Capability(id)
 end
 
 -- A module tells what a reading proved (ARC-12): CAPABILITY_CHANGED(id, state) is emitted when the state changes.
--- Returns true when it changed. A state outside available / missing / restricted / unknown is refused.
+-- Returns true when it changed. A state outside available / missing / restricted / unknown / off is refused.
 function Compat:SetCapability(id, state, detail)
 	if type(id) ~= "string" or IsSecret(id) or not CAPABILITY_STATES[state] then return false end
 	if IsSecret(detail) or type(detail) ~= "string" then detail = nil else detail = cleanText(detail) end
@@ -808,6 +840,39 @@ end
 -- The classification of a unit ("normal", "elite", "rare", "rareelite", "worldboss", "minus"...) [probe P5].
 function Unit.Classification(unit) return text("UnitClassification", unit) end
 
+-- The questions of the plate registry (M14.3, SPEC-10 §2.1, §6) and of the pre-aggro (M13.3, SPEC-07 §9.4): booleans
+-- like `ask` (the dump gives non-nilable booleans), or nil and why [probe P13, P14: which are secret on the mobs].
+function Unit.IsPlayer(unit) return ask("UnitIsPlayer", unit) end
+function Unit.PlayerControlled(unit) return ask("UnitPlayerControlled", unit) end
+function Unit.IsTapDenied(unit) return ask("UnitIsTapDenied", unit) end
+function Unit.WidgetsOnly(unit) return ask("UnitNameplateShowsWidgetsOnly", unit) end
+function Unit.IsGameObject(unit) return ask("UnitIsGameObject", unit) end
+function Unit.IsBossMob(unit) return ask("UnitIsBossMob", unit) end
+
+-- A whole number of the client between low and high, or nil and why ("nil": no answer, or another number or type).
+local function whole(path, unit, other, low, high)
+	if not unitArg(unit) or (other ~= nil and not unitArg(other)) then return nil, "no-unit" end
+	local value, reason = one(path, unit, other)
+	if reason then return nil, reason end
+	value = plainNumber(value)
+	if value == nil or value < low or value > high or value % 1 ~= 0 then return nil, "nil" end
+	return value, nil
+end
+
+-- The reaction of `unit` towards `other` (UnitReaction, a luaIndex nilable in the dump): 1 (hated) to 8 (exalted); up
+-- to 3 hostile, 4 neutral, 5 or more friendly. nil and why otherwise.
+function Unit.Reaction(unit, other)
+	if not unitArg(other) then return nil, "no-unit" end
+	return whole("UnitReaction", unit, other, 1, 8)
+end
+
+-- The level of a unit (UnitLevel: the dump names the argument `name`, the client takes the token): a whole number, -1
+-- for a level the game writes "??"; nil and why otherwise. A secret level never becomes a text (SPEC-10 §2.2).
+function Unit.Level(unit) return whole("UnitLevel", unit, nil, -1, 1000) end
+
+-- The raid marker on a unit (GetRaidTargetIndex, luaIndex nilable): 1-8, or nil and why ("nil": no marker).
+function Unit.RaidMarker(unit) return whole("GetRaidTargetIndex", unit, nil, 1, 8) end
+
 -- The class file ("WARRIOR"...), the second value of UnitClass.
 function Unit.Class(unit)
 	if not unitArg(unit) then return nil, "no-unit" end
@@ -1000,6 +1065,253 @@ function RaidFrames.Collect(out)
 	Compat:SetCapability("raidFrames", state, state == MISSING and "no frame by name" or
 		(state == RESTRICTED and "reads secret or failed" or nil))
 	return count, state
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The nameplates (M14.3, SPEC-10 §3, §5.1, §9, §12; ADR 0023, 0024): the frame lookup, the addons that stop the plates
+-- and the hand-overs of secret values to the plates' own widgets.
+---------------------------------------------------------------------------------------------------------------------
+-- The game's nameplate frames are only looked up here: C_NamePlate.GetNamePlateForUnit(unit, false) (never the forbidden
+-- ones), their IsForbidden() and the `UnitFrame` field read with rawget. No field of theirs is written, nothing is
+-- hooked and no other method is called in M14.3; hiding and giving back the game's unit frame (§5) come with M14.4.
+-- No CVar is ever written (NP-02). Whether the lookup finds every enemy plate is [probe P14].
+local Plates = {}
+Compat.Plates = Plates
+
+-- The nameplate addons that stop Threatwarden's plates (§9, SPEC-09 Q69): one place.
+Plates.OTHERS = { "Plater", "TidyPlates_ThreatPlates", "TidyPlates", "Kui_Nameplates", "NeatPlates", "ElvUI" }
+
+-- The folder name of the first addon of Plates.OTHERS the client has loaded (or is loading), nil when none (or when the
+-- client cannot say: the second value is then "missing"). The name of an addon is not personal data.
+function Plates.OthersLoaded()
+	local fn = Resolve("C_AddOns.IsAddOnLoaded")
+	if type(fn) ~= "function" then return nil, "missing" end
+	local others = Plates.OTHERS
+	for i = 1, #others do
+		local ok, loadedOrLoading, loaded = pcall(fn, others[i])
+		if ok and not IsSecret(loadedOrLoading) and not IsSecret(loaded)
+			and (loadedOrLoading == true or loaded == true) then
+			return others[i], nil
+		end
+	end
+	return nil, nil
+end
+
+-- frame:IsForbidden() through a guarded lookup: true, false, or nil when the frame cannot say.
+local function forbidden(frame)
+	local fn = method(frame, "IsForbidden")
+	if not fn then return nil end
+	local ok, answer = pcall(fn, frame)
+	if not ok or IsSecret(answer) or type(answer) ~= "boolean" then return nil end
+	return answer
+end
+
+-- Plates.FrameFor(unit) -> the game's nameplate frame of `unit` (the base frame, NamePlateFrame), or nil and why:
+-- "no-unit", "missing", "error", "secret", "no-frame" (no plate, or a forbidden one: includeForbidden is false),
+-- "forbidden" (the frame says it is). Allocation-free; the frame is never written to.
+function Plates.FrameFor(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local fn = Resolve("C_NamePlate.GetNamePlateForUnit")
+	if type(fn) ~= "function" then return nil, "missing" end
+	local ok, frame = pcall(fn, unit, false)
+	if not ok then return nil, "error" end
+	if IsSecret(frame) then return nil, "secret" end
+	if type(frame) ~= "table" then return nil, "no-frame" end
+	local isForbidden = forbidden(frame)
+	if isForbidden == nil then return nil, "error" end
+	if isForbidden then return nil, "forbidden" end
+	return frame, nil
+end
+
+-- The nameplate frame of the player's target (SPEC-10 §2.2 *Target*): compared by the plates with their own frames,
+-- never with UnitIsUnit. nil and why as FrameFor.
+function Plates.TargetFrame() return Plates.FrameFor("target") end
+
+-- The game's unit frame inside a nameplate frame (its `UnitFrame` field, read with rawget), or nil and why: "no-frame"
+-- (not there yet: the game's handler has not run), "forbidden", "error". Read only (§5.1).
+function Plates.GameUnitFrame(plateFrame)
+	if type(plateFrame) ~= "table" or IsSecret(plateFrame) then return nil, "no-frame" end
+	local unitFrame = rawget(plateFrame, "UnitFrame")
+	if IsSecret(unitFrame) or type(unitFrame) ~= "table" then return nil, "no-frame" end
+	local isForbidden = forbidden(unitFrame)
+	if isForbidden == nil then return nil, "error" end
+	if isForbidden then return nil, "forbidden" end
+	return unitFrame, nil
+end
+
+-- The hand-overs (§3, ADR 0024): each calls the game and gives its answer to a widget of the plates in the same
+-- statement; the value is never compared, kept, put on the Bus or returned. The widgets are the plates' own
+-- (StatusBar, FontString, Texture). Each returns ok (true when the widget got the game's answer) and how: nil (a
+-- readable answer), "secret" (handed unread), "nil" (no answer), "missing", "error", "no-unit", "no-widget", "no-kind".
+-- The interpolation of the bars is Enum.StatusBarInterpolation.Immediate, looked up when used [to be tried in game].
+local function enumValue(path)
+	local value = Resolve(path)
+	if IsSecret(value) then return nil end
+	return plainNumber(value)
+end
+
+local function widget(w) return type(w) == "table" and not IsSecret(w) end
+
+local function handHealth(bar, maxFn, fn, unit, interpolation)
+	if interpolation then
+		bar:SetMinMaxValues(0, maxFn(unit), interpolation)
+		bar:SetValue(fn(unit, false), interpolation)
+	else
+		bar:SetMinMaxValues(0, maxFn(unit))
+		bar:SetValue(fn(unit, false))
+	end
+end
+
+-- The health bar: UnitHealthMax and UnitHealth (no prediction) straight into SetMinMaxValues and SetValue (§2.2).
+function Plates.FillHealth(bar, unit)
+	if not widget(bar) then return false, "no-widget" end
+	if not unitArg(unit) then return false, "no-unit" end
+	local maxFn, fn = Resolve("UnitHealthMax"), Resolve("UnitHealth")
+	if type(maxFn) ~= "function" or type(fn) ~= "function" then return false, "missing" end
+	if not pcall(handHealth, bar, maxFn, fn, unit, enumValue("Enum.StatusBarInterpolation.Immediate")) then
+		return false, "error"
+	end
+	return true, nil
+end
+
+-- The name: the first answer of UnitName into SetText; `unknown` (the text of PLATE_NAME_UNKNOWN, given by the view)
+-- when there is none or the call fails. A readable name is shown, never kept.
+function Plates.FillName(text, unit, unknown)
+	if not widget(text) then return false, "no-widget" end
+	if not unitArg(unit) then return false, "no-unit" end
+	local fn = Resolve("UnitName")
+	local ok, name, how = false, nil, "missing"
+	if type(fn) == "function" then
+		ok, name = pcall(fn, unit)
+		how = ok and "nil" or "error"
+	end
+	if ok and IsSecret(name) then
+		if pcall(text.SetText, text, name) then return true, "secret" end
+		return false, "error"
+	end
+	if ok and plainString(name) then
+		if pcall(text.SetText, text, name) then return true, nil end
+		how = "error"
+	end
+	pcall(text.SetText, text, unknown)
+	return false, how
+end
+
+-- The casts (M14.6): per kind the info and duration functions, where `notInterruptible` is in the info answers and
+-- which way the timer runs (Enum.StatusBarTimerDirection, interface code: a cast fills, a channel empties) [game].
+local CASTS = {
+	cast = { info = "UnitCastingInfo", duration = "UnitCastingDuration", lock = 8, direction = "ElapsedTime" },
+	channel = { info = "UnitChannelInfo", duration = "UnitChannelDuration", lock = 7, direction = "RemainingTime" },
+}
+Plates.CASTS = CASTS
+
+local function handTimer(bar, fn, unit, interpolation, direction)
+	bar:SetTimerDuration(fn(unit), interpolation, direction)
+end
+
+-- The cast bar: the duration object of the cast or channel straight into SetTimerDuration; the game animates it (no
+-- OnUpdate, NP-15). "missing" also when the client does not name the two enumerations.
+function Plates.FillCast(bar, unit, kind)
+	local cast = CASTS[kind]
+	if not cast then return false, "no-kind" end
+	if not widget(bar) then return false, "no-widget" end
+	if not unitArg(unit) then return false, "no-unit" end
+	local fn = Resolve(cast.duration)
+	local interpolation = enumValue("Enum.StatusBarInterpolation.Immediate")
+	local direction = enumValue("Enum.StatusBarTimerDirection." .. cast.direction)
+	if type(fn) ~= "function" or interpolation == nil or direction == nil then return false, "missing" end
+	if not pcall(handTimer, bar, fn, unit, interpolation, direction) then return false, "error" end
+	return true, nil
+end
+
+local function handSpell(text, icon, fn, unit)
+	local name, _, textureID = fn(unit)
+	text:SetText(name)
+	icon:SetTexture(textureID)
+end
+
+-- The spell of the cast bar: its name into SetText and its icon into SetTexture; no spell id is kept or sent (§3).
+function Plates.FillSpell(text, icon, unit, kind)
+	local cast = CASTS[kind]
+	if not cast then return false, "no-kind" end
+	if not widget(text) or not widget(icon) then return false, "no-widget" end
+	if not unitArg(unit) then return false, "no-unit" end
+	local fn = Resolve(cast.info)
+	if type(fn) ~= "function" then return false, "missing" end
+	if not pcall(handSpell, text, icon, fn, unit) then return false, "error" end
+	return true, nil
+end
+
+-- The `at`-th answer of fn(unit).
+local function answerAt(fn, unit, at) return (select(at, fn(unit))) end
+
+local function paint(texture, colour)
+	if type(colour) == "table" then
+		pcall(texture.SetVertexColor, texture, colour.r or 1, colour.g or 1, colour.b or 1, colour.a or 1)
+	end
+end
+
+-- A potentially secret boolean of the unit picks one of two colours of the addon (SPEC-10 §3, SPEC-09 Q70):
+-- readable, the addon paints `yes` or `no`; secret, the game does (SetVertexColorFromBoolean); unknown, `no`.
+-- Returns the readable flag, or nil and how.
+local function chooseColour(fill, flag, how, yes, no)
+	if how == "secret" then
+		if pcall(fill.SetVertexColorFromBoolean, fill, flag, yes, no) then return nil, "secret" end
+		paint(fill, no)
+		return nil, "error"
+	end
+	if how then
+		paint(fill, no)
+		return nil, how
+	end
+	paint(fill, flag and yes or no)
+	return flag, nil
+end
+
+-- One boolean answer of the client kept raw for a hand-over: flag, how (nil readable, "secret", "nil", "error",
+-- "missing"). A secret is returned only to the hand-over functions below, never out of this file.
+local function rawFlag(fn, unit, at)
+	if type(fn) ~= "function" then return nil, "missing" end
+	local ok, flag
+	if at then ok, flag = pcall(answerAt, fn, unit, at) else ok, flag = pcall(fn, unit) end
+	if not ok then return nil, "error" end
+	if IsSecret(flag) then return flag, "secret" end
+	if type(flag) ~= "boolean" then return nil, "nil" end
+	return flag, nil
+end
+
+-- The lock of a cast that cannot be interrupted (`notInterruptible` of the info answers): readable, the lock is shown
+-- or hidden and the fill painted `locked` or `normal`; secret, SetAlphaFromBoolean(flag, 1, 0) on the lock and
+-- SetVertexColorFromBoolean on the fill; nil or an error, no lock (never a guessed one). Returns the readable flag, or
+-- nil and how. `locked` and `normal` are colours of UI/Theme.lua ({ r, g, b, a }, or the client's colour objects).
+function Plates.FillLock(lock, fill, unit, kind, locked, normal)
+	local cast = CASTS[kind]
+	if not cast then return nil, "no-kind" end
+	if not widget(lock) or not widget(fill) then return nil, "no-widget" end
+	if not unitArg(unit) then return nil, "no-unit" end
+	local flag, how = rawFlag(Resolve(cast.info), unit, cast.lock)
+	if how == "secret" then
+		local shown = pcall(lock.SetAlphaFromBoolean, lock, flag, 1, 0)
+		if shown then pcall(lock.SetShown, lock, true) else pcall(lock.SetShown, lock, false) end
+		if not shown then
+			paint(fill, normal)
+			return nil, "error"
+		end
+	else
+		pcall(lock.SetShown, lock, how == nil and flag == true)
+		if how == nil then pcall(lock.SetAlpha, lock, 1) end
+	end
+	return chooseColour(fill, flag, how, locked, normal)
+end
+
+-- The colour of a mob already taken by others (UnitIsTapDenied): readable, `tapped` or `colour` (the reaction's);
+-- secret, the game picks one of the two (SetVertexColorFromBoolean); nil or an error, `colour`. Returns the readable
+-- flag, or nil and how.
+function Plates.FillTapped(fill, unit, tapped, colour)
+	if not widget(fill) then return nil, "no-widget" end
+	if not unitArg(unit) then return nil, "no-unit" end
+	local flag, how = rawFlag(Resolve("UnitIsTapDenied"), unit)
+	return chooseColour(fill, flag, how, tapped, colour)
 end
 
 ---------------------------------------------------------------------------------------------------------------------

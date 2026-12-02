@@ -13,7 +13,7 @@ end
 
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
 	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings", "Settings window",
-	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
+	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Nameplates", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
 	"Mob window", "Last errors" }
 
 describe("the report (SPEC-01 §9)", function()
@@ -35,12 +35,12 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
 			.. "recording, replay, reports, rolesignals, timeline, zeroclutter")
-		contains(text, "off: timetopull")
+		contains(text, "off: plates, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
 		local text = D().Report()
-		contains(text, "64 available, 2 missing, 0 restricted, 0 error")
+		contains(text, "78 available, 2 missing, 0 restricted, 0 error")
 		contains(text, "threat.Detailed: available")
 		contains(text, "ui.ClassColor: missing")
 		contains(text, "secret.HasSecretRestrictions: available = false")
@@ -414,5 +414,53 @@ describe("the Signals section (SPEC-04 §8.9, M12.2)", function()
 		local without = {}
 		for _, title in ipairs(SECTIONS) do if title ~= "Signals" then without[#without + 1] = title end end
 		deepEq(titles(text), without)
+	end)
+end)
+
+describe("the Nameplates section (SPEC-10 §12, M14.3)", function()
+	it("is there with the switch off: the switch, the consumers, the registry stopped, no name", function()
+		local text = D().Report()
+		contains(text, "== Nameplates ==\nNameplates: off (switch) · consumers none\nregistry: stopped\n")
+		contains(text, "stopped by: none")
+	end)
+
+	it("counts the plates by kind, colour and class once a consumer runs it, never a name", function()
+		boot(function(M)
+			M.features = { plates = true }
+			M.units.Add("orc", { name = "Orc Grunt", hostile = true, classification = "elite" })
+			M.units.Add("boar", { name = "Boar", hostile = true, reaction = 4 })
+			M.units.Add("guard", { name = "Guard", isPlayer = false })
+			M.units.Add("shy", { name = "Shy", hostile = true })
+			M.plates.Answer("shy", "canAttack", "secret")
+		end)
+		Mock.plates.Show("nameplate1", "orc")
+		Mock.plates.Show("nameplate2", "boar")
+		Mock.plates.Show("nameplate3", "guard")
+		Mock.plates.Show("nameplate4", "shy")
+		Mock.plates.Show("nameplate5", "player")
+		Mock.ns.Plates.Want("plates", true)
+		Mock.ns.Plates.Want("preaggro", true)
+		local text = D().Report()
+		contains(text, "Nameplates: on · consumers plates, preaggro")
+		contains(text, "units 5 (enemy 2, friendly 1, player 0, personal 1, widgets 0, object 0, unknown 1)")
+		contains(text, "colour: hostile 1, neutral 1, tapped 0, unknown 0, secret-tapped 0")
+		contains(text, "class: dragon 0, skull 0, star 1, eye 0, crown 0, none 1, unknown 0")
+		contains(text, "unknown: secret 1, no-answer 0, missing 0, error 0")
+		contains(text, "instance: none · display events: on")
+		contains(text, "plates: restricted (kind questions secret)")
+		for _, name in ipairs({ "Orc Grunt", "Boar", "Guard", "Shy", "Testchar" }) do
+			falsy(text:find(name, 1, true), name)
+		end
+	end)
+
+	it("names the nameplate addon that stops the plates", function()
+		boot(function(M)
+			M.features = { plates = true }
+			M.plates.LoadAddon("Plater")
+		end)
+		local text = D().Report()
+		contains(text, "Nameplates: off (Plater)")
+		contains(text, "stopped by: Plater")
+		contains(text, "plates: off (Plater)")
 	end)
 end)

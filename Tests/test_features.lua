@@ -11,9 +11,9 @@ local function A() return AzerothThreatwarden end
 -- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility). `zeroclutter` (M9.2) stays
 -- on from v0.9.0 (owner's decision of 2026-11-30, ADR 0014). `aggrolost` (M10.2) on from v0.10.0
 -- (owner's decision of 2026-11-30, ADR 0014). `timetopull` (M11.2) stays off until M11.R (v1.3.0, after v1.0.0).
--- `rolesignals` (M12.2) on from v0.12.0 (M12.R).
-local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget", "profiles",
-	"recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
+-- `rolesignals` (M12.2) on from v0.12.0 (M12.R). `plates` (M14.3) stays off until M14.R (v0.14.0, with P14).
+local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget",
+	"plates", "profiles", "recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
 local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true }
@@ -62,13 +62,15 @@ end)
 
 describe("a part that is switched off", function()
 	local GAME_EVENTS = { "UNIT_THREAT_LIST_UPDATE", "UNIT_THREAT_SITUATION_UPDATE", "PLAYER_TARGET_CHANGED",
-		"UNIT_TARGET", "GROUP_ROSTER_UPDATE", "ENCOUNTER_START", "ENCOUNTER_END" }
+		"UNIT_TARGET", "GROUP_ROSTER_UPDATE", "ENCOUNTER_START", "ENCOUNTER_END", "NAME_PLATE_UNIT_ADDED",
+		"NAME_PLATE_UNIT_REMOVED", "NAME_PLATE_CREATED", "UNIT_FACTION", "UNIT_CLASSIFICATION_CHANGED", "UNIT_HEALTH",
+		"RAID_TARGET_UPDATE" }
 
 	before_boot(function(M)
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
 			timeline = false, replay = false, analytics = false, export = false, multitarget = false, profiles = false,
 			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false, timetopull = false,
-			rolesignals = false }
+			rolesignals = false, plates = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()
@@ -158,5 +160,28 @@ describe("the Aggro lost model in the shipped code (v0.10.0)", function()
 		notNil(report.aggroLost)
 		truthy(calls > 0)
 		AL.Compute, AL.Hooks = compute, hooks
+	end)
+end)
+
+describe("Plateswarden switched off (M14.3, SPEC-10 NP-09)", function()
+	it("makes no frame, registers no event and touches no game frame; the registry waits for a consumer", function()
+		eq(A().Features.On("plates"), false)
+		Mock.units.Add("orc", { hostile = true })
+		Mock.plates.Show("nameplate1", "orc")
+		local P = Mock.ns.Plates
+		falsy(P.running)
+		falsy(P.Want("plates", true), "the plates' consumer is refused")
+		for _, event in ipairs(P.DISPLAY_EVENTS) do falsy(P.registered[event], event) end
+		for _, event in ipairs(P.BASE_EVENTS) do falsy(P.registered[event], event) end
+		deepEq(Mock.plates.Touches(), {})
+		eq(P.stats.reads, 0)
+	end)
+
+	it("lets the registry serve another consumer without display events (the pre-aggro, SPEC-07 §9.8)", function()
+		local P = Mock.ns.Plates
+		truthy(P.Want("preaggro", true))
+		for _, event in ipairs(P.BASE_EVENTS) do truthy(P.registered[event], event) end
+		for _, event in ipairs(P.DISPLAY_EVENTS) do falsy(P.registered[event], event) end
+		P.Want("preaggro", false)
 	end)
 end)

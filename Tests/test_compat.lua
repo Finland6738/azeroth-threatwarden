@@ -23,6 +23,10 @@ local SPEC_IDS = {
 	"ui.ScreenSize",
 	"ui.SettingsPanel", "ui.SpecialFrames", "ui.SlashCmdList", "ui.ClassColor", "ui.PlaySound", "ui.CursorPosition",
 	"ui.Modifiers", "frames.Raid",
+	-- the nameplates (M14.3, SPEC-10 §12)
+	"unit.Reaction", "unit.IsPlayer", "unit.PlayerControlled", "unit.IsTapDenied", "unit.WidgetsOnly",
+	"unit.IsGameObject", "unit.Level", "unit.IsBossMob", "unit.RaidMarker", "unit.Health", "unit.Cast",
+	"plates.ForUnit", "plates.BarEnums", "addon.IsLoaded",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -859,5 +863,263 @@ describe("the game's raid frames (Compat.RaidFrames.Collect, SPEC-07 §3.3, M8.3
 		C():Probe()
 		eq(C().ApiState("frames.Raid"), "available")
 		deepEq(Mock.raidFrames.log, {})
+	end)
+end)
+
+describe("the questions of the nameplates (M14.3, SPEC-10 §2.1, §12)", function()
+	before_boot(function(M)
+		M.units.Add("orc", { hostile = true, level = -1, marker = 8, tapDenied = true, bossMob = true })
+		M.units.Add("boar", { hostile = true, reaction = 4 })
+		M.units.Add("totem", { hostile = true, widgetsOnly = true, gameObject = true })
+		M.units.Add("wolf", { hostile = true, playerControlled = true })
+		M.units.SetToken("nameplate1", "orc")
+		M.units.SetToken("nameplate2", "boar")
+		M.units.SetToken("nameplate3", "totem")
+		M.units.SetToken("nameplate4", "wolf")
+	end)
+
+	local function U() return C().Unit end
+
+	it("answers each question, or nil and why", function()
+		deepEq({ U().Reaction("nameplate1", "player") }, { 2, nil })
+		deepEq({ U().Reaction("nameplate2", "player") }, { 4, nil })
+		deepEq({ U().Reaction("nameplate9", "player") }, { nil, "nil" }, "no unit, no answer")
+		deepEq({ U().Reaction("nameplate1") }, { nil, "no-unit" })
+		eq(U().IsTapDenied("nameplate1"), true)
+		eq(U().IsTapDenied("nameplate2"), false)
+		eq(U().WidgetsOnly("nameplate3"), true)
+		eq(U().IsGameObject("nameplate3"), true)
+		eq(U().IsPlayer("nameplate4"), false)
+		eq(U().PlayerControlled("nameplate4"), true)
+		eq(U().IsBossMob("nameplate1"), true)
+		deepEq({ U().Level("nameplate1") }, { -1, nil }, "-1 is the game's ??")
+		deepEq({ U().Level("nameplate2") }, { 60, nil })
+		deepEq({ U().RaidMarker("nameplate1") }, { 8, nil })
+		deepEq({ U().RaidMarker("nameplate2") }, { nil, "nil" }, "no marker")
+		deepEq({ U().IsPlayer(Mock.Secret("string")) }, { nil, "no-unit" })
+	end)
+
+	it("turns a secret, an error and a missing function into nil and the reason, never a value", function()
+		Mock.plates.Answer("orc", "reaction", "secret")
+		Mock.plates.Answer("orc", "level", "secret")
+		Mock.plates.Answer("orc", "marker", "error")
+		Mock.plates.Answer("boar", "tapDenied", "secret")
+		deepEq({ U().Reaction("nameplate1", "player") }, { nil, "secret" })
+		deepEq({ U().Level("nameplate1") }, { nil, "secret" })
+		deepEq({ U().RaidMarker("nameplate1") }, { nil, "error" })
+		deepEq({ U().IsTapDenied("nameplate2") }, { nil, "secret" })
+		UnitIsBossMob = nil
+		deepEq({ U().IsBossMob("nameplate1") }, { nil, "missing" })
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the frames of the game's nameplates (M14.3, SPEC-10 §5.1, §12)", function()
+	before_boot(function(M)
+		M.units.Add("orc", { hostile = true })
+		M.units.Add("guard", { isPlayer = false })
+		M.units.Add("ghost", { hostile = true })
+	end)
+
+	local function PL() return C().Plates end
+
+	it("finds the plate of a unit and its game unit frame, reading only IsForbidden and a raw field", function()
+		local plate = Mock.plates.Show("nameplate1", "orc")
+		Mock.plates.ClearLog()
+		local frame, why = PL().FrameFor("nameplate1")
+		truthy(frame == plate)
+		isNil(why)
+		local unitFrame = PL().GameUnitFrame(frame)
+		truthy(unitFrame == rawget(plate, "UnitFrame"))
+		deepEq(Mock.plates.Touches({ IsForbidden = true }), {}, "nothing but IsForbidden")
+		truthy(#Mock.plates.log > 0, "IsForbidden was asked")
+		deepEq({ PL().FrameFor("nameplate2") }, { nil, "no-frame" })
+		deepEq({ PL().FrameFor(Mock.Secret("string")) }, { nil, "no-unit" })
+	end)
+
+	it("leaves a forbidden plate alone: GetNamePlateForUnit never asks for one", function()
+		Mock.plates.Show("nameplate1", "guard", { forbidden = true })
+		Mock.plates.ClearLog()
+		deepEq({ PL().FrameFor("nameplate1") }, { nil, "no-frame" })
+		deepEq(Mock.plates.log, {})
+		local plate = Mock.plates.Show("nameplate2", "orc")
+		rawset(plate, "_forbidden", true)              -- a frame that says it is forbidden
+		deepEq({ PL().FrameFor("nameplate2") }, { nil, "forbidden" })
+		rawset(plate, "_forbidden", false)
+		rawset(rawget(plate, "UnitFrame"), "_forbidden", true)
+		deepEq({ PL().GameUnitFrame(plate) }, { nil, "forbidden" })
+		deepEq(Mock.plates.Touches({ IsForbidden = true }), {})
+	end)
+
+	it("says when the game's unit frame is not there yet", function()
+		local plate = Mock.plates.Show("nameplate1", "orc", { noUnitFrame = true })
+		deepEq({ PL().GameUnitFrame(plate) }, { nil, "no-frame" })
+		deepEq({ PL().GameUnitFrame(nil) }, { nil, "no-frame" })
+	end)
+
+	it("finds the plate of the target, without comparing units", function()
+		local plate = Mock.plates.Show("nameplate1", "orc")
+		Mock.plates.Show("nameplate2", "ghost")
+		deepEq({ PL().TargetFrame() }, { nil, "no-frame" }, "no target")
+		Mock.units.Target("player", "orc")
+		truthy(PL().TargetFrame() == plate)
+		Mock.units.Target("player", "guard")
+		deepEq({ PL().TargetFrame() }, { nil, "no-frame" }, "a target without a plate")
+	end)
+
+	it("answers `missing` without the lookup", function()
+		C_NamePlate.GetNamePlateForUnit = nil
+		deepEq({ PL().FrameFor("nameplate1") }, { nil, "missing" })
+		C_NamePlate.GetNamePlateForUnit = function() error("boom") end
+		deepEq({ PL().FrameFor("nameplate1") }, { nil, "error" })
+	end)
+end)
+
+describe("the addons that stop the plates (SPEC-10 §9)", function()
+	it("names none when none is loaded", function()
+		deepEq({ C().Plates.OthersLoaded() }, { nil, nil })
+		deepEq(C().Plates.OTHERS, { "Plater", "TidyPlates_ThreatPlates", "TidyPlates", "Kui_Nameplates", "NeatPlates",
+			"ElvUI" })
+	end)
+
+	it("names the first of the list that is loaded", function()
+		boot(function(M)
+			M.plates.LoadAddon("ElvUI")
+			M.plates.LoadAddon("Kui_Nameplates")
+		end)
+		eq(C().Plates.OthersLoaded(), "Kui_Nameplates")
+	end)
+
+	it("cannot say without C_AddOns.IsAddOnLoaded", function()
+		C_AddOns.IsAddOnLoaded = nil
+		deepEq({ C().Plates.OthersLoaded() }, { nil, "missing" })
+	end)
+end)
+
+describe("the capability `plates` (SPEC-10 §12, SPEC-01 §8.4)", function()
+	it("is unknown at the start: nothing proved yet", function()
+		deepEq({ C().Capability("plates") }, { "unknown", nil })
+		contains(table.concat(C().CapabilityLines(), "\n"), "plates: unknown")
+	end)
+
+	it("is missing without the frame lookup", function()
+		boot(function(M) M.Remove("C_NamePlate.GetNamePlateForUnit") end)
+		deepEq({ C().Capability("plates") }, { "missing", "C_NamePlate.GetNamePlateForUnit missing" })
+		eq(C().ApiState("plates.ForUnit"), "missing")
+	end)
+
+	it("is off with another nameplate addon, and `off` is a state a module may set", function()
+		boot(function(M) M.plates.LoadAddon("TidyPlates_ThreatPlates") end)
+		deepEq({ C().Capability("plates") }, { "off", "TidyPlates_ThreatPlates" })
+		falsy(C():SetCapability("plates", "sideways"))
+	end)
+end)
+
+describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, ADR 0024)", function()
+	before_boot(function(M)
+		M.units.Add("orc", { name = "Orc Grunt", hostile = true, health = 40, maxHealth = 80,
+			cast = { kind = "cast", name = "Fireball", texture = 135812, notInterruptible = true } })
+		M.units.Add("shade", { name = "Shade", hostile = true,
+			cast = { kind = "channel", name = "Drain", texture = 136163, notInterruptible = false } })
+		M.units.Add("mute", { hostile = true, cast = { kind = "cast" } })
+		M.units.SetToken("nameplate1", "orc")
+		M.units.SetToken("nameplate2", "shade")
+		M.units.SetToken("nameplate3", "mute")
+	end)
+
+	local LOCKED, NORMAL = { r = 0.6, g = 0.6, b = 0.6, a = 1 }, { r = 0.4, g = 0.6, b = 1, a = 1 }
+	local function PL() return C().Plates end
+	local function bar() return CreateFrame("StatusBar") end
+	local function text() return bar():CreateFontString() end
+	local function texture() return bar():CreateTexture() end
+
+	it("fills readable parts with the game's answers", function()
+		Mock.plates.Strict()
+		local b, t = bar(), text()
+		deepEq({ PL().FillHealth(b, "nameplate1") }, { true, nil })
+		deepEq({ b:GetMinMaxValues() }, { 0, 80 })
+		eq(b:GetValue(), 40)
+		deepEq({ PL().FillName(t, "nameplate1", "Unknown") }, { true, nil })
+		eq(t:GetText(), "Orc Grunt")
+		local cast, spell, icon = bar(), text(), texture()
+		deepEq({ PL().FillCast(cast, "nameplate1", "cast") }, { true, nil })
+		eq(cast._timer[2], Enum.StatusBarInterpolation.Immediate)
+		eq(cast._timer[3], Enum.StatusBarTimerDirection.ElapsedTime)
+		deepEq({ PL().FillCast(cast, "nameplate2", "channel") }, { true, nil })
+		eq(cast._timer[3], Enum.StatusBarTimerDirection.RemainingTime, "a channel empties")
+		deepEq({ PL().FillSpell(spell, icon, "nameplate1", "cast") }, { true, nil })
+		eq(spell:GetText(), "Fireball")
+		eq(icon:GetTexture(), 135812)
+		local lock, fill = texture(), texture()
+		deepEq({ PL().FillLock(lock, fill, "nameplate1", "cast", LOCKED, NORMAL) }, { true, nil })
+		truthy(lock:IsShown())
+		deepEq({ fill:GetVertexColor() }, { 0.6, 0.6, 0.6, 1 })
+		deepEq({ PL().FillLock(lock, fill, "nameplate2", "channel", LOCKED, NORMAL) }, { false, nil })
+		falsy(lock:IsShown())
+		deepEq({ fill:GetVertexColor() }, { 0.4, 0.6, 1, 1 })
+		deepEq({ PL().FillLock(lock, fill, "nameplate3", "cast", LOCKED, NORMAL) }, { nil, "nil" },
+			"notInterruptible nil: no lock, never a guessed one")
+		falsy(lock:IsShown())
+		deepEq(Mock.plates.handed, {}, "nothing secret here")
+	end)
+
+	it("hands secret values to the widgets unread, and to the hand-over methods only", function()
+		Mock.plates.Strict()
+		for _, q in ipairs({ "health", "maxHealth", "name", "duration", "castInfo", "lock" }) do
+			Mock.plates.Answer("orc", q, "secret")
+		end
+		Mock.plates.Answer("orc", "tapDenied", "secret")
+		local b, t, cast, spell, icon, lock, fill = bar(), text(), bar(), text(), texture(), texture(), texture()
+		deepEq({ PL().FillHealth(b, "nameplate1") }, { true, nil })
+		deepEq({ PL().FillName(t, "nameplate1", "Unknown") }, { true, "secret" })
+		deepEq({ PL().FillCast(cast, "nameplate1", "cast") }, { true, nil })
+		deepEq({ PL().FillSpell(spell, icon, "nameplate1", "cast") }, { true, nil })
+		Mock.plates.Answer("orc", "castInfo", nil)
+		deepEq({ PL().FillLock(lock, fill, "nameplate1", "cast", LOCKED, NORMAL) }, { nil, "secret" })
+		truthy(lock:IsShown())
+		deepEq({ PL().FillTapped(fill, "nameplate1", LOCKED, NORMAL) }, { nil, "secret" })
+		deepEq(Mock.plates.handed, { SetMinMaxValues = 1, SetValue = 1, SetText = 2, SetTimerDuration = 1,
+			SetTexture = 1, SetAlphaFromBoolean = 1, SetVertexColorFromBoolean = 2 })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("the strict widgets refuse a secret given to any other method", function()
+		Mock.plates.Strict()
+		raises(function() bar():SetAlpha(Mock.Secret("number")) end, "secret value used: given to SetAlpha")
+		raises(function() text():SetTextColor(Mock.Secret("number"), 1, 1) end, "secret value used")
+	end)
+
+	it("shows the unknown forms when the game does not answer", function()
+		Mock.plates.Strict()
+		Mock.plates.Answer("orc", "name", "nil")
+		Mock.plates.Answer("shade", "name", "error")
+		Mock.plates.Answer("shade", "health", "error")
+		Mock.plates.Answer("shade", "tapDenied", "error")
+		local t = text()
+		deepEq({ PL().FillName(t, "nameplate1", "Unknown") }, { false, "nil" })
+		eq(t:GetText(), "Unknown")
+		t:SetText("x")
+		deepEq({ PL().FillName(t, "nameplate2", "Unknown") }, { false, "error" })
+		eq(t:GetText(), "Unknown")
+		deepEq({ PL().FillHealth(bar(), "nameplate2") }, { false, "error" })
+		local fill = texture()
+		deepEq({ PL().FillTapped(fill, "nameplate2", LOCKED, NORMAL) }, { nil, "error" })
+		deepEq({ fill:GetVertexColor() }, { 0.4, 0.6, 1, 1 }, "the reaction's colour")
+		deepEq({ PL().FillTapped(fill, "nameplate3", LOCKED, NORMAL) }, { false, nil })
+		deepEq({ PL().FillCast(bar(), "nameplate1", "spell") }, { false, "no-kind" })
+		deepEq({ PL().FillHealth(nil, "nameplate1") }, { false, "no-widget" })
+		deepEq({ PL().FillHealth(bar(), nil) }, { false, "no-unit" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("answers `missing` without the functions or the enumerations", function()
+		UnitHealth = nil
+		deepEq({ PL().FillHealth(bar(), "nameplate1") }, { false, "missing" })
+		Enum.StatusBarTimerDirection = nil
+		deepEq({ PL().FillCast(bar(), "nameplate1", "cast") }, { false, "missing" })
+		UnitName = nil
+		local t = text()
+		deepEq({ PL().FillName(t, "nameplate1", "Unknown") }, { false, "missing" })
+		eq(t:GetText(), "Unknown")
 	end)
 end)

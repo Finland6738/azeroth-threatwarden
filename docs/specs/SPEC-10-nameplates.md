@@ -451,6 +451,30 @@ il test dei contrasti.
   14, leaks 0, no-frame 0, forbidden 0 · blocked 0 · stopped by: none · enemy plates: shown*; spento: *Nameplates: off
   (switch)* o *off (Plater)*.
 
+**Fatto in M14.3** (2026-12-02, offline; ciò che il codice ha fissato dove questa specifica lasciava spazio):
+
+- **Interruttore** `plates` in `Core/Features.lua`, spento. `Plates.Want("plates", true)` è rifiutato con
+  l'interruttore spento (NP-09); il consumatore `preaggro` fa lavorare il registro senza eventi di visualizzazione.
+- **Compat**: le domande `Unit.Reaction`, `IsPlayer`, `PlayerControlled`, `IsTapDenied`, `WidgetsOnly`,
+  `IsGameObject`, `Level`, `IsBossMob`, `RaidMarker`; `Compat.Plates.OTHERS`, `OthersLoaded()` (il nome o `nil`;
+  `nil, "missing"` senza `C_AddOns.IsAddOnLoaded`), `FrameFor(t)` e `TargetFrame()` (il riquadro o `nil` e il motivo:
+  `no-unit`, `missing`, `error`, `secret`, `no-frame`, `forbidden`), `GameUnitFrame(plateFrame)` (il campo `UnitFrame`
+  letto con `rawget` e il suo `IsForbidden`: la sola lettura del riquadro del gioco in M14.3); `HideGameFrame` e
+  `ShowGameFrame` (§5) li scrive M14.4. I riempimenti di §3 restituiscono `ok` e *come* (`nil` per una risposta
+  leggibile, `secret` per un valore passato senza leggerlo, `nil`, `missing`, `error`, `no-unit`, `no-widget`,
+  `no-kind`); le firme fissate: `FillName(text, t, unknown)` (il testo di `PLATE_NAME_UNKNOWN` lo passa la vista),
+  `FillLock(lock, fill, t, kind, locked, normal)` e `FillTapped(fill, t, tapped, colour)` con i colori di `UI/Theme.lua`
+  passati dalla vista (in M14.3 nessun token nuovo); `FillLock` e `FillTapped` restituiscono il booleano leggibile,
+  oppure `nil` e come. La capacità `plates` accetta lo stato nuovo `off` (SPEC-01 §8.1, §8.4).
+- **Registro**: accetta solo i token `nameplate1`–`nameplate40` (`Plates.TOKEN_LIST`; un altro token o un segreto si
+  conta come *ignored*); la voce ha in più `reaction` (`hostile`, `neutral`, `unknown`), `at` (la domanda che ha reso
+  l'unità `unknown`) e `combatReason`; colore, classificazione e combattimento solo per un `enemy`. `UNIT_FACTION` e
+  `UNIT_FLAGS` rifanno le domande da 5, o da 1 se l'unità era `unknown` prima della domanda 5; una targa `personal`,
+  `widgets` o `object` non si richiede. `NAME_PLATE_CREATED` si conta e il riquadro va a `Plates.frameCreated` (la
+  funzione della vista da M14.4), mai sul Bus. Ogni evento passa da `Plates.OnEvent`; `Plates.registered` dice quali
+  sono registrati. La sezione *Nameplates* c'è sempre (con l'interruttore spento: *off (switch)* e *registry:
+  stopped* finché nessun consumatore lo fa lavorare).
+
 ## 13. Moduli e test per step
 
 | File | Che cosa cambia | Step |
@@ -458,7 +482,7 @@ il test dei contrasti.
 | `tools/probe/AzTw_Probe/` (cambio) | P14 (SPEC-08 §1) in un file nuovo `Checks_Plates.lua`, lo stub nel registro, `tools/check_probe.py` (nessuna scrittura su un riquadro del gioco fuori dal comando di prova esplicito), la guida in `docs/spike/` e la riga P14 di `docs/checklists/release.md` §3; fatto in M14.2 (come lo legge il probe: SPEC-08 sotto la tabella di P14) | M14.2 |
 | `Core/Features.lua`, `Core/Compat.lua` (cambi) | l'interruttore `plates`, spento; le domande e le funzioni di §12; la capacità `plates`; la lista di §9 | M14.3 |
 | `Data/Plates.lua` (nuovo, senza frame) | il registro di §4.1–§4.2, la classificazione di §6, i consumatori, la sezione di `/atw debug` | M14.3 |
-| `Tests/lib/mock_game.lua` (cambio) | targhe e riquadri finti: `NamePlateFrame` con `UnitFrame` (protetto o no, proibito), i tre eventi, nemici ostili e neutrali, amici, giocatori, personale, widget, oggetti, *tapped*, ogni classificazione, boss in raid e dungeon, risposte segrete, `nil`, in errore, API mancanti; valori segreti finti che falliscono a ogni uso tranne il passaggio a un widget; un registro dei tocchi sui riquadri del gioco | M14.3 |
+| `Tests/mock/57_nameplates.lua` (nuovo; il client finto è `Tests/mock/*.lua`) | targhe e riquadri finti: `NamePlateFrame` con `UnitFrame` (protetto o no, proibito), i tre eventi, nemici ostili e neutrali, amici, giocatori, personale, widget, oggetti, *tapped*, ogni classificazione, boss in raid e dungeon, risposte segrete, `nil`, in errore, API mancanti; valori segreti finti che falliscono a ogni uso tranne il passaggio a un widget; un registro dei tocchi sui riquadri del gioco | M14.3 |
 | `UI/Plates.lua` (nuovo) | il nostro frame per riquadro (§4.3), nascondere e restituire con la guardia (§5, da Compat), accendere e spegnere (§4.4), il motivo dell'addon che le ferma, i contatori di §12 | M14.4 |
 | `UI/PlateParts.lua` (nuovo), `UI/Theme.lua`, `tools/make_media.py` (cambi) | le parti di §7.1 (vita, nome, livello, icona sul dischetto, marker, bersaglio, i posti vuoti di M15); i token di §8 per ogni tavolozza; l'icona `dragon` portata da Accord | M14.5 |
 | `UI/PlateParts.lua`, `Core/Compat.lua` (cambi) | la barra di cast di §2.2, §3 e §7.1; `PLATE_CAST_STARTED`/`_ENDED` | M14.6 |

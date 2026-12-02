@@ -42,6 +42,7 @@ Data\Profiles.lua
 Data\Clutter.lua
 Data\MobRisk.lua
 Data\MobTracker.lua
+Data\Plates.lua
 Data\Alerts.lua
 Data\CoachRules.lua
 Data\Coach.lua

@@ -39,6 +39,9 @@
 --   CLUTTER_CHANGED()               Data/Clutter.lua (M9.2, `zeroclutter` switch), a part of the compact view was shown,
 --                                   put out or set waiting (Clutter.State(part)), or something for the `eye` button
 --                                   appeared or went (a fight or a demo with parts out starting or ending).
+--   PLATE_ADDED(unit, kind), PLATE_REMOVED(unit), PLATE_CHANGED(unit, what), PLATE_UPDATE(unit, part)
+--                                   Data/Plates.lua (M14.3, SPEC-10 §4.1), with a consumer: a nameplate token and fixed
+--                                   words, never a name, a GUID or a value.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

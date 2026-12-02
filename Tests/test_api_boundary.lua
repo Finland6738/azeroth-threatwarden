@@ -292,9 +292,53 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 		end
 	end)
 
-	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0", function()
+	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3", function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 66, "64 available and 2 missing in the mock, as /atw debug says")
+		eq(count, 80, "78 available and 2 missing in the mock, as /atw debug says (66 before M14.3)")
+	end)
+end)
+
+describe("the nameplates (M14.3, SPEC-10 NP-02, NP-04; ADR 0023)", function()
+	it("Data/Plates.lua is loaded, names no game API and makes no frame", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		truthy(files[ADDON .. "Data/Plates.lua"])
+		local source = Mock.ReadSource(ADDON .. "Data/Plates.lua")
+		deepEq(violations("Data/Plates.lua", source, gameNames(), false), {})
+		local code = codeOnly(source)
+		for _, name in ipairs({ "CreateFrame", "C_NamePlate", "GetNamePlateForUnit", "UnitHealth", "UnitName",
+			"SetAlpha", "hooksecurefunc", "HookScript", "rawget", "UnitFrame" }) do
+			falsy(code:find(name, 1, true), name)
+		end
+	end)
+
+	it("no file of the addon names a function of NP-02: no CVar is written, no plate setting changed", function()
+		local scanned = 0
+		for _, file in ipairs(addonFiles()) do
+			scanned = scanned + 1
+			local code = codeOnly(Mock.ReadSource(file))
+			for _, name in ipairs({ "SetCVar", "C_CVar", "SetNamePlateSize", "SetNamePlateHitTestInsets",
+				"SetNamePlateSimplified", "SetHitTestPoints", "SetAllHitTestPoints", "ClearAllHitTestPoints" }) do
+				falsy(code:find(name, 1, true), file .. " names " .. name)
+			end
+		end
+		truthy(scanned >= 60)
+	end)
+
+	it("the frames of the game's plates and their secrets are named only by Core/Compat.lua", function()
+		for _, file in ipairs(addonFiles()) do
+			if file ~= ADDON .. "Core/Compat.lua" then
+				local code = codeOnly(Mock.ReadSource(file))
+				for _, name in ipairs({ "C_NamePlate", "UnitHealth", "UnitCastingInfo", "UnitChannelInfo",
+					"UnitCastingDuration", "UnitChannelDuration", "SetTimerDuration", "FromBoolean",
+					"IsAddOnLoaded" }) do
+					falsy(code:find(name, 1, true), file .. " names " .. name)
+				end
+			end
+		end
+		local compat = Mock.ReadSource(ADDON .. "Core/Compat.lua")
+		truthy(compat:find("C_NamePlate.GetNamePlateForUnit", 1, true))
+		truthy(compat:find("SetVertexColorFromBoolean", 1, true))
 	end)
 end)

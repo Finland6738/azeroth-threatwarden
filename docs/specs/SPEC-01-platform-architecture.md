@@ -433,7 +433,8 @@ All'`ADDON_LOADED` `Compat:Probe()` riempie due tabelle, come in Accord:
   segreto, o un errore che parla di restrizioni, o una restrizione è attiva) o `error` (un altro errore, testo
   ripulito). Le funzioni senza effetti collaterali e poco costose si **chiamano** una volta; le altre si controllano solo
   come esistenza.
-- **Capacità** (§8.4): cosa l'addon può fare davvero, `available`, `missing`, `restricted` o `unknown`.
+- **Capacità** (§8.4): cosa l'addon può fare davvero, `available`, `missing`, `restricted` o `unknown`; da M14.3 anche
+  `off`, una parte fermata apposta e non dal client (le targhe con un altro addon di targhe, [SPEC-10 §9](SPEC-10-nameplates.md#9-gli-addon-che-fermano-le-targhe)).
 
 - **ARC-10** MUST: una voce mancante, in errore o segreta spegne la funzione che ne dipende, mai l'addon; nessun errore
   arriva al giocatore (`pcall` intorno a ogni chiamata).
@@ -525,6 +526,20 @@ senza firma), **assente** (si cerca a runtime). In grassetto le voci il cui comp
 | `ui.CursorPosition` | `GetCursorPosition` | esistenza | globale | passaggio del mouse, clic e trascinamento sulla timeline (`Compat.CursorPosition`, [SPEC-05 §4.8](SPEC-05-recording-report-replay.md#48-il-widget-uitimelinelua-m53)) | M5 | da provare in gioco (scala) |
 | `ui.Modifiers` | `IsShiftKeyDown`, `IsControlKeyDown`, `IsAltKeyDown` | esistenza | globale | tasti del replay (`Compat.ModifierDown`, [SPEC-05 §5.5](SPEC-05-recording-report-replay.md#55-la-finestra-del-replay-uireplaywindowlua-m55)) | M5 | — |
 | `frames.Raid` | `CompactPartyFrameMember1`, `CompactRaidFrame1`, `CompactRaidGroup1Member1` (cercati con `rawget`, mai attraverso una metatabella) | lettura | assente (codice dell'interfaccia: il dump elenca le funzioni `CompactUnitFrame_*`, nessun frame per nome) | i riquadri del raid di Blizzard per la sovrapposizione (`Compat.RaidFrames.Collect`: dei riquadri `CompactPartyFrameMember1–5`, `CompactRaidFrame1–40`, `CompactRaidGroup1–8Member1–5` legge solo `unit`/`displayedUnit` con `rawget`, `IsVisible`, `GetRect`, `GetEffectiveScale` dei sistemi `SimpleScriptRegionAPI` e `SimpleFrameAPI`, fuori da `InCombatLockdown`; [SPEC-07 §3.3](SPEC-07-multi-target-heatmap-profiles.md#33-i-riquadri-del-raid-di-blizzard-uiraidoverlaylua), [ADR 0021](../adr/0021-raid-frames-are-only-overlaid-never-touched.md)); `missing` prima che il gioco li crei o con i riquadri di un altro addon | M8 | P11, gioco |
+| `unit.Reaction` | `UnitReaction` | esistenza | firma `(unit, target)`, risultato `luaIndex` *nilable* | la domanda 7 del genere di una targa (`Compat.Unit.Reaction`: 1–8 o `nil` e il motivo; [SPEC-10 §2.1](SPEC-10-nameplates.md#21-il-genere-dellunità-chi-ha-una-targa-delladdon)); il pre-aggro di M13.3 | M14 | **P13, P14** |
+| `unit.IsPlayer` | `UnitIsPlayer` | esistenza | firma, booleano | domanda 5 (`Compat.Unit.IsPlayer`); il pre-aggro | M14 | **P13, P14** |
+| `unit.PlayerControlled` | `UnitPlayerControlled` | esistenza | firma, booleano | domanda 5, i famigli (`Compat.Unit.PlayerControlled`); il pre-aggro | M14 | **P13, P14** |
+| `unit.IsTapDenied` | `UnitIsTapDenied` | esistenza | firma, booleano | il colore *tapped* (`Compat.Unit.IsTapDenied`, `Compat.Plates.FillTapped`); il pre-aggro | M14 | **P13, P14** |
+| `unit.WidgetsOnly` | `UnitNameplateShowsWidgetsOnly` | esistenza | firma, booleano | domanda 3 (`Compat.Unit.WidgetsOnly`) | M14 | **P14** |
+| `unit.IsGameObject` | `UnitIsGameObject` | esistenza | firma (argomento *nilable*), booleano | domanda 4 (`Compat.Unit.IsGameObject`) | M14 | **P14** |
+| `unit.Level` | `UnitLevel` | esistenza | firma (il dump chiama l'argomento `name`) | il livello della targa (`Compat.Unit.Level`: −1 per `??`; segreto mai come testo) | M14 | **P14** |
+| `unit.IsBossMob` | `UnitIsBossMob` | esistenza | firma, booleano | la classificazione di §6 di SPEC-10 (`Compat.Unit.IsBossMob`: segreto o assente non fa un boss) | M14 | **P14** |
+| `unit.RaidMarker` | `GetRaidTargetIndex` | esistenza | firma, `luaIndex` *nilable* (sistema `RaidMarkers`) | il marker della targa (`Compat.Unit.RaidMarker`) | M14 | **P14** |
+| `unit.Health` | `UnitHealth`, `UnitHealthMax` | esistenza | firma, argomento `UnitTokenPvPRestrictedForAddOns` | solo passati alla barra senza leggerli (`Compat.Plates.FillHealth`, [SPEC-10 §3](SPEC-10-nameplates.md#3-i-valori-segreti-passati-ai-widget-adr-0024)) | M14 | **P14** |
+| `unit.Cast` | `UnitCastingInfo`, `UnitChannelInfo`, `UnitCastingDuration`, `UnitChannelDuration` | esistenza | firma, argomento `UnitTokenPvPRestrictedForAddOns`; `notInterruptible` *nilable*; la durata `LuaDurationObject` | la barra di cast (`Compat.Plates.FillCast`, `FillSpell`, `FillLock`; usata da M14.6) | M14 | **P14** |
+| `plates.ForUnit` | `C_NamePlate.GetNamePlateForUnit` | esistenza | firma `(unitToken, includeForbidden)` → `NamePlateFrame` | il riquadro della targa (`Compat.Plates.FrameFor`, `TargetFrame`, sempre con `includeForbidden` falso; `IsForbidden` e il campo `UnitFrame` letto con `rawget`, `Compat.Plates.GameUnitFrame`) | M14 | **P14** |
+| `plates.BarEnums` | `Enum.StatusBarInterpolation`, `Enum.StatusBarTimerDirection` | lettura | assente (codice dell'interfaccia; i metodi `SetValue`, `SetMinMaxValues`, `SetTimerDuration` del sistema `SimpleStatusBarAPI` li chiedono) | l'interpolazione immediata e la direzione del timer di cast; i nomi `Immediate`, `ElapsedTime`, `RemainingTime` sono un'ipotesi | M14 | da provare in gioco |
+| `addon.IsLoaded` | `C_AddOns.IsAddOnLoaded` | esistenza | firma → `loadedOrLoading`, `loaded` | gli addon di targhe che fermano *Plateswarden* (`Compat.Plates.OthersLoaded`, [SPEC-10 §9](SPEC-10-nameplates.md#9-gli-addon-che-fermano-le-targhe)) | M14 | — |
 
 Eventi del gioco (tutti nel dump con il loro payload), registrati solo attraverso `Core/Init.lua` e i moduli `Data/`
 con AceEvent: `ADDON_LOADED`, `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD` (`isInitialLogin`, `isReloadingUi`),
@@ -582,6 +597,7 @@ che leggono a ogni scansione, Compat ha anche letture senza allocazione: `Compat
 | `groupThreat` | la threat dei membri del gruppo sul mob | `unknown` | Scanner in gruppo (M2) | **P5** |
 | `otherMobs` | la threat su mob diversi dal target | `unknown` | MobTracker (M7.2), dalla portata ([SPEC-07 §1.4](SPEC-07-multi-target-heatmap-profiles.md#14-la-portata-mobtrackerreach)) | **P5** |
 | `raidFrames` | i riquadri del raid di Blizzard si trovano e si leggono (solo letture, fuori dal combattimento) | `unknown` | `Compat.RaidFrames.Collect` (M8.3, [SPEC-07 §3.3](SPEC-07-multi-target-heatmap-profiles.md#33-i-riquadri-del-raid-di-blizzard-uiraidoverlaylua)) | P11, gioco |
+| `plates` | le targhe dell'addon possono lavorare: il riquadro della targa di un nemico si trova e si nasconde ([SPEC-10 §12](SPEC-10-nameplates.md#12-interruttore-compat-eventi-diagnostica)) | `missing` senza `C_NamePlate.GetNamePlateForUnit`, altrimenti `unknown` | `Data/Plates.lua` (M14.3): `missing` se `NAME_PLATE_UNIT_ADDED` è rifiutato, `restricted` quando le domande del genere rispondono segreto (solo da `unknown`), `off` con il nome della cartella di un addon di targhe al login; `available` la dimostra M14.4 | **P14** |
 | `mobIdentity` | GUID dei mob leggibili e stabili | `unknown` | TargetTracker (M2) | **P9** |
 | `roles` | ruoli del gruppo leggibili | `unknown` | M2 | **P9** |
 | `combatLog` | il combat log è leggibile da un addon | `missing` se `CombatLogGetCurrentEventInfo` manca (atteso) | — | **P7** |

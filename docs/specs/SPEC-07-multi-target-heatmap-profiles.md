@@ -1505,7 +1505,9 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
   aggiunge in M13.R. Non dipende da `multitarget`.
 - **Compat** (M13.3, ogni voce con la sua riga del dump in SPEC-01 §8.2 e la domanda P13): nuove
   `Compat.Unit.Reaction(unit, other)` (un numero intero da 1 a 8, oppure `nil` e il motivo), `Compat.Unit.IsPlayer`,
-  `Compat.Unit.PlayerControlled`, `Compat.Unit.IsTapDenied` (booleani come `ask`), `Compat.EnemyPlatesShown()` (`true`,
+  `Compat.Unit.PlayerControlled`, `Compat.Unit.IsTapDenied` (booleani come `ask`; **scritte in M14.3** con il registro
+  delle targhe, righe `unit.Reaction`, `unit.IsPlayer`, `unit.PlayerControlled`, `unit.IsTapDenied` di SPEC-01 §8.2:
+  M13.3 le usa come sono), `Compat.EnemyPlatesShown()` (`true`,
   `false` o `nil` e il motivo, da `GetCVarBool("nameplateShowEnemies")`, sola lettura, Q58); già presenti `Exists`,
   `IsDead`, `CanAttack`, `AffectingCombat`, `Group.InGroup`, `Compat.InstanceType`. **Capacità** `preAggro`
   (SPEC-01 §8.4): `unknown` all'avvio, `available` dopo una targa con tutte le risposte leggibili fuori dal

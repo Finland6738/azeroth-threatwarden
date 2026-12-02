@@ -32,6 +32,10 @@
 --                    D7, from M12.4 the *Signals* card; off, nothing of it is computed or registered and the Coach,
 --                    the alerts, the report, the export and the demo are as in v0.11.0 (RS-08); the keys
 --                    settings.signals.* exist anyway   M12.R, on from v0.12.0
+--   plates           Plateswarden (SPEC-10): the addon's own enemy nameplates, their card, /atw pw; off, no frame is
+--                    made, no display event is registered and no frame of the game is touched (NP-09). The plate
+--                    registry (Data/Plates.lua) works anyway, only for another consumer (the pre-aggro count of M13)
+--   M14.R (v0.14.0, with the answer of P14)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -54,6 +58,7 @@ local Features = {
 	aggrolost = true,
 	timetopull = false,
 	rolesignals = true,
+	plates = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

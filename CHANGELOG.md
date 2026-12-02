@@ -46,6 +46,21 @@ All notable changes to this project are documented here. The format follows
   by hand and notes what it says. `/atwp run P14` proposes the verdict of SPEC-08 §1. `tools/check_probe.py` now fails
   if P14 names a CVar or a call that moves, shows, hides or re-parents a frame, or writes a game frame outside its trial.
   P1's census now has 81 APIs. Nothing verified in game yet.
+- M14.3: the nameplate layer, behind the new `plates` switch (off; nothing visible changes). `Data/Plates.lua` keeps
+  one entry per visible `nameplateN` token, without any frame: its kind (enemy, friendly, player, personal, widgets,
+  object, or unknown with the reason and the question that said so), and for an enemy its reaction, colour (hostile,
+  neutral, tapped, unknown, or chosen by the game when *tapped* is secret), classification icon and combat flag. It
+  works only for a consumer (`Plates.Want`: the plates of M14.4, refused while the switch is off, and the pre-aggro of
+  M13.3); with none, no game event is registered and nothing is read; the display events are registered only for the
+  plates. The first consumer sweeps nameplate1-40; the registry puts `PLATE_ADDED`, `PLATE_REMOVED`, `PLATE_CHANGED`
+  and `PLATE_UPDATE` on the Bus with a token and fixed words only. `Core/Compat.lua` gains the questions of the plates
+  (reaction, player, player-controlled, tapped, widgets only, game object, level, boss, raid marker), the lookup of the
+  game's plate frame (never a forbidden one, read only), the list of nameplate addons that stop the plates (Plater,
+  ThreatPlates, TidyPlates, Kui, NeatPlates, ElvUI), the capability `plates` (with the new state `off`) and the
+  hand-overs of health, name, cast and the two *FromBoolean* colours to the plates' widgets, unread. `/atw debug` has a
+  *Nameplates* section (counts only). The mock client gains nameplate units and frames, answers that can be secret,
+  nil or failing, strict widgets that refuse a secret outside a hand-over, and a log of every touch on a game frame.
+  Nothing verified in game yet (P14, and the cost with 40 plates, P10).
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

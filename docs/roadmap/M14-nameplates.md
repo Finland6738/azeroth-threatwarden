@@ -130,13 +130,22 @@ and the game's plates are never touched.
   units and frames in the mock client, with secret values that fail on any use but a widget hand-over and a log of
   every touch on a game frame. M13.3 reads this registry as the consumer `preaggro`.
 - Done when:
-  - [ ] Every answer of the mock (hostile, neutral, friendly, tapped, player, personal, widgets, object, each
+  - [x] Every answer of the mock (hostile, neutral, friendly, tapped, player, personal, widgets, object, each
     classification, boss in a raid and in a dungeon, secret, missing, forbidden) gives the entry or the reason of
     SPEC-10; with no consumer nothing is registered and nothing is read; the `preaggro` consumer registers no display
     event; no `UI/` file calls the game; no file of the addon names a function of NP-02.
 - Tests: `test_plates.lua`; additions to `test_compat.lua`, `test_api_boundary.lua`, `test_features.lua`,
   `test_diagnostics.lua`, `test_mock_game.lua`.
 - Real client: P14; the cost with 40 plates (P10).
+- *Done (offline, 2026-12-02): the `plates` switch (off); `Data/Plates.lua` (no frame) with the kind questions of
+  SPEC-10 §2.1 in order, the colour, the classification of §6, the consumers (`plates` refused while the switch is
+  off, `preaggro` without display events), the sweep, the events of §4.2 and `PLATE_ADDED/REMOVED/CHANGED/UPDATE`
+  (a token and words only), `Entry`/`Each`/`Count`, the *Nameplates* section of `/atw debug`; in `Core/Compat.lua`
+  14 new API rows (SPEC-01 §8.2), the questions (reaction, player, player-controlled, tapped, widgets, object,
+  level, boss, marker), `Plates.FrameFor`/`TargetFrame`/`GameUnitFrame` (read only), `OthersLoaded`, the six
+  hand-overs of §3, the capability `plates` with the new state `off`. The mock client's `Tests/mock/57_nameplates.lua`:
+  plate frames from a pool (forbidden ones too), answers secret/nil/failing per unit, strict widgets, the touch log.
+  What the code fixed where SPEC-10 left room is in SPEC-10 §12 (*Fatto in M14.3*). Not verified in game.*
 
 ### M14.4 — The plate frame: created, anchored, the game's plate hidden
 - Branch: `step/m14-4-plate-frame`
