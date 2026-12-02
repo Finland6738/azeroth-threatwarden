@@ -92,10 +92,20 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
   in the registry, the census of P1 (the new APIs), `tools/check_probe.py`, the probe guide `docs/spike/README.md` (the
   P13 row, the contexts with nameplates on and off) and the results template (P13 row).
 - Done when:
-  - [ ] The probe offers P13 offline (mock client) with the context stamp and the export as P1–P12; P13 never calls
+  - [x] The probe offers P13 offline (mock client) with the context stamp and the export as P1–P12; P13 never calls
     the APIs of PA-03 nor any `SetCVar`; the probe stays never distributed and touches nothing of the addon.
 - Tests: the probe's own checks (`tools/check_probe.py`) and its mock run.
 - Real client: P13 itself, run by the owner with the probe.
+- *Done (offline, 2026-12-02): `Checks_PreAggro.lua` (in the TOC, probe version 13.2.0) with P13 as SPEC-08 §1 writes
+  it: the nameplate events counted per context from the login; with `/atwp watch on` and out of combat, each plate read
+  when it appears, at `UNIT_FLAGS` and once a second (the nine answers by kind, the reaction number only when readable,
+  the outcome of the SPEC-07 §9.4 count, the speed only as answered / above zero); the counted plates followed for 5 s
+  at a pull; the enemy nameplates setting read only, every second and after `CVAR_UPDATE`; `/atwp run P13` sweeps the 40
+  tokens and proposes the verdict (how, in SPEC-08 below the P13 table). P13 stub in the registry, P1's census at 64
+  APIs, `tools/check_probe.py` now fails on a CVar writer anywhere in the probe and on a position or distance API in
+  P13; the guide and the P13 row of the release checklist. Smoke-tested against the throwaway mock client (readable,
+  secret in the dungeon, secret reaction in part, no CVar, secret speed, no event, watch off, secret payloads; no
+  secret, name or GUID saved or exported, no forbidden API called). Not run in the game.*
 
 ### M13.3 — Hostile nameplates not in combat
 - Branch: `step/m13-3-preaggro-model`

@@ -3,7 +3,8 @@
 > Fonte: [specifiche originali](source-specification.md) §8, §12, §13, §18.
 > §5.1 e §6–§10 (Definition of Done voce per voce, `v0.8.0` e `v1.0.0`, traduzioni, prestazioni, CurseForge e
 > limiti, checklist di rilascio) completati in **M8.1** (2026-11-28).
-> P13 (targhe nemiche fuori dal combattimento, per il pre-aggro di M13) aggiunta in **M13.1** (2026-12-02).
+> P13 (targhe nemiche fuori dal combattimento, per il pre-aggro di M13) aggiunta in **M13.1** (2026-12-02) e scritta nel
+> probe in **M13.2** (2026-12-02).
 
 ## 1. Probe M0
 
@@ -45,7 +46,9 @@ perimetro, e aggiorna specifiche, ADR e roadmap.
   personali. Il testo degli errori e le note passano dall'helper di pulizia, che sostituisce i nomi del gruppo. I token
   di unità (`party2`, `nameplate7`) non sono nomi e si salvano.
 - **PRB-04** MUST: nessuna rete, nessun messaggio di addon, nulla in chat tranne le righe del probe nella finestra del
-  giocatore ([ADR 0001](../adr/0001-local-only-addon-no-network.md)); nessuna CVar o impostazione del giocatore cambiata.
+  giocatore ([ADR 0001](../adr/0001-local-only-addon-no-network.md)); nessuna CVar o impostazione del giocatore cambiata
+  (da M13.2 `tools/check_probe.py` fallisce se il codice del probe nomina `SetCVar` o un'altra funzione che scrive una
+  CVar o un'impostazione).
 - **PRB-05** MUST: le funzioni che il dump non elenca come globali (per esempio `CombatLogGetCurrentEventInfo`,
   `WOW_PROJECT_ID`, i valori di `Enum.AddOnRestrictionType` e `Enum.DamageMeterType`, che il dump non documenta) si
   cercano a runtime con `rawget`/`type`: "assente" è una risposta.
@@ -94,7 +97,7 @@ Ogni controllo sotto dice la conseguenza di ciascun verdetto; M0.7 la applica a 
 - **Chiamate**: `GetBuildInfo()` (sei valori: versione, build, data, interfaccia, versione localizzata, buildInfo);
   `WOW_PROJECT_ID` (non nel dump, cercato a runtime); `GetLocale()`; `C_Secrets.HasSecretRestrictions()` (se `false`,
   nessuna API di questa build restituisce segreti); `C_CombatLog.IsCombatLogRestricted()`; il censimento delle API che
-  P2–P12 useranno (presente come funzione / assente).
+  P2–P13 useranno (presente come funzione / assente; 64 voci da M13.2).
 - **Contesti**: `solo`, una volta per ogni build del client.
 - **Registrato**: i sei valori di `GetBuildInfo`, `WOW_PROJECT_ID` o "assente", la lingua del client, i due booleani,
   la tabella del censimento.
@@ -358,7 +361,7 @@ senza verdetto e M0.7 lo dice.
 ### P13 — Targhe nemiche fuori dal combattimento
 
 Aggiunta in **M13.1** (2026-12-02) per il pre-aggro ([SPEC-07 §9](SPEC-07-multi-target-heatmap-profiles.md#9-pre-aggro-m13));
-la scrive nel probe **M13.2**. Le firme vengono dal dump (build 70170, consultato il 2026-12-02); `C_Secrets` non ha una
+scritta nel probe in **M13.2** (2026-12-02, `Checks_PreAggro.lua`; come la legge, sotto la tabella). Le firme vengono dal dump (build 70170, consultato il 2026-12-02); `C_Secrets` non ha una
 previsione per il combattimento, la reazione o l'attaccabilità di un'unità, quindi il segreto si vede solo con
 `issecretvalue` sulle risposte (PRB-02).
 
@@ -392,6 +395,24 @@ previsione per il combattimento, la reazione o l'attaccabilità di un'unità, qu
 | Supportato | in ogni contesto le targhe fuori dal combattimento arrivano con l'evento e rispondono alle domande 3, 4 e 7 di SPEC-07 §9.4 con valori leggibili (né segreti né `nil` per mob ostili) | M13.R accende `preaggro` e tagga `v0.13.0` (dopo la `v0.12.0`); `RATE` e `FULL` secondo `UNIT_FLAGS` (se arriva sempre, `FULL` sale a 2 s) |
 | Parzialmente | leggibili in alcuni contesti (per esempio nel mondo aperto ma segrete in istanza), o senza il CVar | SPEC-07 §9: la riga dice *Unknown · Secret value* dove le risposte sono segrete e il manuale dice dove funziona; il proprietario decide se rilasciare (nuova domanda in SPEC-09); senza il CVar resta lo zero con *not a guarantee* |
 | Non supportato | nessun evento per i mob fuori dal combattimento, oppure le domande 3, 4 o 7 sempre segrete, `nil` o in errore dove serve (dungeon) | M13 chiusa come ***non fattibile***: M13.R non accende l'interruttore e non tagga, SPEC-07 §9 e SPEC-09 lo scrivono, il codice resta spento o si toglie; la chiusura dell'issue spetta al proprietario |
+
+**Come la legge il probe (M13.2).** Gli eventi delle targhe (`NAME_PLATE_UNIT_ADDED`/`_REMOVED`, `UNIT_FLAGS` sui token
+`nameplateN`) si contano dal login, per contesto e con il genere del payload. Le letture avvengono solo con
+`/atwp watch on` e fuori dal combattimento: all'evento della targa, a `UNIT_FLAGS` e poi una volta al secondo per ogni
+targa ancora visibile; `/atwp run P13` legge subito tutti i token `nameplate1`–`nameplate40` (anche senza il watch, come
+la spazzata di SPEC-07 §9.5) e propone il verdetto. L'esito di ogni lettura segue l'ordine di SPEC-07 §9.4: la prima
+esclusione nota o la prima risposta sconosciuta decide (contata, esclusa per `gone`, `player`, `friendly`, `neutral`,
+`dead`, `tapped`, `combat`, sconosciuta per `secret`, `missing`, `no-answer`); le domande 3, 4 e 7 del verdetto si
+contano sulle targhe dei mob (né giocatori né controllate da un giocatore). All'ingaggio si seguono per 5 s, ogni
+0,2 s, le targhe contate al più 2,5 s prima. Il CVar si legge ogni secondo e dopo ogni `CVAR_UPDATE` (dell'evento si
+salvano solo i nomi che contengono *nameplate*, che sono identificativi del gioco); un cambio *on*/*off* registra le
+targhe viste prima e 1,5 s dopo. **Proposta del verdetto**, per codice di contesto: *buono* con almeno un
+`NAME_PLATE_UNIT_ADDED` fuori dal combattimento e le domande 3, 4 e 7 sempre leggibili; *rotto* senza l'evento o con
+una delle tre mai leggibile; *misto* altrimenti. Non supportato se il dungeon è rotto o se tutti i contesti visti lo
+sono; parzialmente se un contesto è misto o rotto, o se il CVar non ha mai risposto; `todo` finché mancano `solo`,
+`party` o `dungeon`; supportato quando i tre sono buoni e il CVar risponde (il dettaglio ricorda se mancano ancora un
+pull o una corsa con le targhe spente). Il log `P13` ha il timbro di contesto e una riga per la prima lettura di ogni
+mob e per ogni cambio del suo esito (al più 60 per contesto); `/atwp export` aggiunge i contatori per contesto.
 
 ## 2. Test offline
 

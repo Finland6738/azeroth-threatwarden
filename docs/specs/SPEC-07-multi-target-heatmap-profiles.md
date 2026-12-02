@@ -1514,7 +1514,7 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
 
 | File | Che cosa cambia | Step |
 |---|---|---|
-| `tools/probe/AzTw_Probe/` (cambio) | P13 (SPEC-08 §1), lo stub nel registro, `tools/check_probe.py`, la guida e il modello dei risultati in `docs/spike/` | M13.2 |
+| `tools/probe/AzTw_Probe/` (cambio) | P13 (SPEC-08 §1), lo stub nel registro, `tools/check_probe.py`, la guida in `docs/spike/` e la riga P13 della tabella dei risultati (`docs/checklists/release.md` §3; `docs/spike/M0-results.md` non esiste ancora, la scrive M0.7); fatto in M13.2, nel file nuovo `Checks_PreAggro.lua` | M13.2 |
 | `Core/Features.lua`, `Core/Compat.lua` (cambi) | l'interruttore `preaggro`, spento; le quattro domande nuove e `EnemyPlatesShown`, la capacità `preAggro` | M13.3 |
 | `Data/PreAggro.lua` (nuovo, senza frame) | §9.4, §9.5, §9.7; la sezione di `/atw debug` | M13.3 |
 | `Tests/lib/mock_game.lua` (cambio) | targhe fuori dal combattimento: ostili, neutrali, amiche, giocatori, morte, già di altri, in combattimento, segrete, senza risposta, API mancanti, targhe spente | M13.3 |

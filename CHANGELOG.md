@@ -68,6 +68,17 @@ All notable changes to this project are documented here. The format follows
   the new probe question **P13** (SPEC-08 §1) shows that nameplates answer out of combat without secret values;
   otherwise M13 closes as not feasible with no release. Proposed answers in SPEC-09 Q57–Q59; decisions SPEC-00
   D45–D46. No code changed.
+- M13.2: probe check **P13**, enemy nameplates out of combat (`tools/probe/AzTw_Probe/Checks_PreAggro.lua`,
+  development only, never distributed; the addon is unchanged). With `/atwp watch on`, out of combat, every nameplate is
+  read when it appears, at `UNIT_FLAGS` and then once a second: the kind of answer of the nine questions of the
+  pre-aggro count (the reaction number only when readable), and what the count would make of it (counted, excluded per
+  reason, unknown per reason); at a pull, whether the plates counted a moment before enter combat within 5 s and whether
+  `UNIT_FLAGS` came first; the enemy nameplates setting, **read only**, every second and after `CVAR_UPDATE`, with the
+  plates seen before and after the owner presses the game's key; on the side, for SPEC-09 Q59, only whether
+  `GetUnitSpeed` answers and is above zero. `/atwp run P13` reads every nameplate now and proposes the verdict of
+  SPEC-08 §1. Never a name, a GUID, a position or a distance; never a position, distance or range API, and no CVar
+  written: `tools/check_probe.py` now fails if the probe names a CVar writer or P13 names one of those APIs. P1's
+  census now has 64 APIs. Nothing verified in game yet.
 
 ## [0.12.0] - 2026-12-02
 

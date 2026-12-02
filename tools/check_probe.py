@@ -4,6 +4,8 @@
      installed the syntax check is skipped with a notice (CI installs lupa and uses --require, so it never skips).
   2. The TOC declares "## Interface: 16001" and AzTw_ProbeDB, and lists exactly the Lua files of the folder.
   3. The probe is never distributed: .pkgmeta ignores tools/.
+  4. The probe never writes a CVar or a setting (PRB-04), and P13 (Checks_PreAggro.lua, M13.2) never asks a position,
+     a distance or an interaction range (SPEC-07 PA-03): the code of those files, without comments, never names them.
 
 Usage: python -I -X utf8 tools/check_probe.py [--require]
   --require   fail, instead of skipping, when no Lua 5.1 compiler is available.
@@ -16,6 +18,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROBE = os.path.join(ROOT, "tools", "probe", "AzTw_Probe")
+# Functions that write a CVar or a game setting: no file of the probe names them (PRB-04).
+SETTING_WRITERS = ("SetCVar", "SetCVarBitfield", "ResetCVar", "ConsoleExec", "SetBinding", "SaveBindings")
+# P13 never asks where a unit is or how far (SPEC-07 PA-03, SPEC-08 P13).
+P13_FILE = "Checks_PreAggro.lua"
+P13_NEVER = ("UnitPosition", "UnitDistanceSquared", "CheckInteractDistance", "UnitInRange")
 
 
 def lupa_compiler():
@@ -49,6 +56,18 @@ def read(path):
         return f.read()
 
 
+def code_only(source):
+    """Lua source without comments (long comments, then line comments), so that a comment may name what code never
+    calls. Strings stay: a name inside a string (rawget(_G, "SetCVar")) still counts."""
+    source = re.sub(r"--\[(=*)\[.*?\]\1\]", "", source, flags=re.S)
+    return re.sub(r"--[^\n]*", "", source)
+
+
+def names_used(source, names):
+    code = code_only(source)
+    return [name for name in names if re.search(r"(?<![\w])" + name + r"(?![\w])", code)]
+
+
 def check(problems, require=False):
     if not os.path.isdir(PROBE):
         problems.append("tools/probe/AzTw_Probe/ is missing")
@@ -65,6 +84,16 @@ def check(problems, require=False):
 
     if not re.search(r"^ignore:\n(?:[ \t]+-.*\n)*?[ \t]+- tools[ \t]*$", read(os.path.join(ROOT, ".pkgmeta")), re.M):
         problems.append(".pkgmeta: 'tools' is not in the ignore list (the probe must never be distributed)")
+
+    for name in lua_files:
+        source = read(os.path.join(PROBE, name))
+        for used in names_used(source, SETTING_WRITERS):
+            problems.append(f"{name}: names {used}: the probe never changes a CVar or a setting (PRB-04)")
+        if name == P13_FILE:
+            for used in names_used(source, P13_NEVER):
+                problems.append(f"{name}: names {used}: P13 never asks a position or a distance (SPEC-07 PA-03)")
+    if P13_FILE not in lua_files:
+        problems.append(f"tools/probe/AzTw_Probe/{P13_FILE} is missing (P13, M13.2)")
 
     compile_file = lupa_compiler() or luac_compiler()
     if compile_file is None:
@@ -91,6 +120,7 @@ def check(problems, require=False):
 def main(argv):
     problems = []
     check(problems, require="--require" in argv)
+    problems = list(dict.fromkeys(problems))  # the isolated run may repeat what the second run found
     for p in problems:
         print(p)
     print(f"probe checked, {len(problems)} problem(s).")

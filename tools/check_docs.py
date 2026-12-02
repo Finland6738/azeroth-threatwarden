@@ -11,7 +11,8 @@
   6. The rules of tools/check_pr_docs.py behave as documented (a few fixed cases).
   7. From M1 on: the addon TOC (tools/check_addon.py) and the release package (tools/check_package.py). Each check runs
      only once its tool exists, so the design-phase repository passes without them.
-  8. The probe addon (tools/check_probe.py): Lua 5.1 syntax (when lupa or luac exists), TOC, never distributed.
+  8. The probe addon (tools/check_probe.py): Lua 5.1 syntax (when lupa or luac exists), TOC, never distributed, no
+     CVar written, P13 never asks a position or a distance.
 
 Usage: python -I -X utf8 tools/check_docs.py      (exit code 0 = all good, 1 = problems, listed one per line)
 """

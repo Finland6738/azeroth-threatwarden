@@ -70,7 +70,7 @@ With the game closed, delete `<WoW folder>/_forever_/Interface/AddOns/AzerothThr
 | 2.5 | The oldest copy you have (`v0.1.0`–`v0.4.0`), if any: it updates too. Write down its version | |
 | 2.6 | Restore your own files afterwards | |
 
-## 3. The probe, P1 to P12
+## 3. The probe, P1 to P13
 
 Follow [docs/spike/README.md](../spike/README.md), send back the `/atwp export` of each context, and delete the probe
 when you are done. Then a development session does **M0.7**: it writes `docs/spike/M0-results.md`, the support matrix,
@@ -91,6 +91,7 @@ and changes the specifications and the code where the answers ask for it. If M0.
 | P10 | Cost of reading | | |
 | P11 | Blocks and restrictions | | |
 | P12 | `/reload` and logout in combat | | |
+| P13 | Enemy nameplates out of combat (for the pre-aggro of [M13](../roadmap/M13-pre-aggro.md); its answer decides `v0.13.0`) | | |
 | M0.7 | `docs/spike/M0-results.md` written, specifications and code updated | | |
 
 ## 4. The checklists M1 to M8
@@ -216,7 +217,7 @@ Any of these, still open, means **no-go**, also if you accept to release without
 |---|---|
 | Outcome (**go** / **go, not verified** / **release candidate** / **no-go**) | *not run* |
 | Items of section 5 closed (of 12) | |
-| Probe run (P1–P12) | |
+| Probe run (P1–P13) | |
 | Checklists run | |
 | What is still not verified | everything, as of today |
 | Date | |

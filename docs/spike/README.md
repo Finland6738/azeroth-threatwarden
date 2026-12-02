@@ -4,12 +4,14 @@
 cannot answer offline: which threat data the client gives an addon, in which contexts, and at which cost. The checks
 P1–P12, with their exact calls, contexts, recorded fields and the consequence of each verdict, are specified in
 [SPEC-08 §1](../specs/SPEC-08-quality-probe-release.md#1-probe-m0) (in Italian); the steps are in
-[M0-probe.md](../roadmap/M0-probe.md).
+[M0-probe.md](../roadmap/M0-probe.md). **P13** (enemy nameplates out of combat) was added later for the pre-aggro count
+of [M13](../roadmap/M13-pre-aggro.md) ([SPEC-08 P13](../specs/SPEC-08-quality-probe-release.md#p13--targhe-nemiche-fuori-dal-combattimento)).
 
 > **Status: P1–P12 written (M0.6).** The probe installs and loads, lists P1–P12, stores notes and exports; P1–P4
 > (client, threat functions, secret values, the tank and DPS trial), P5, P6, P9 (units and mobs, threat events, GUIDs
 > and roles), P7, P8 (combat events, the damage meter) and P10–P12 (cost of sampling, restrictions, reload and
-> logout) work, with `/atwp ctx`, `/atwp watch` and `/atwp perf`. Nothing has been verified in the real client yet.
+> logout) work, with `/atwp ctx`, `/atwp watch` and `/atwp perf`. **P13 written (M13.2)**: enemy nameplates out of
+> combat, for the pre-aggro count ([P13](#p13-m132)). Nothing has been verified in the real client yet.
 
 ## What the probe is
 
@@ -38,7 +40,7 @@ P1–P12, with their exact calls, contexts, recorded fields and the consequence 
 
    It copies `tools/probe/AzTw_Probe/` into that folder and nothing else.
 3. In game, `/reload` (restart the client the first time, so that it sees the new folder). The chat shows
-   "AzTw Probe: loaded", and `/atwp` lists P1–P12. If it does not load, enable "Load out of date AddOns" and send the
+   "AzTw Probe: loaded", and `/atwp` lists P1–P13. If it does not load, enable "Load out of date AddOns" and send the
    exact error.
 
 Run the installer again after every update of the probe, then `/reload`. The results in `AzTw_ProbeDB` survive the
@@ -51,14 +53,14 @@ P7, `/atwp note P7 taunt`).
 
 | Command | Step | What it does |
 |---|---|---|
-| `/atwp` or `/atwp list` | M0.2 | Lists P1–P12 with a short description and the last verdict |
+| `/atwp` or `/atwp list` | M0.2 | Lists P1–P13 with a short description and the last verdict |
 | `/atwp run <id>` | M0.2 | Runs one check now, for example `/atwp run P2`; checks that need a fight start their readings by themselves while active |
 | `/atwp export` | M0.2 | Opens a movable frame with all results and logs as plain text, already selected: press Ctrl+C and paste it back |
 | `/atwp note <id> <text>` | M0.2 | Stores a free-text observation, for example `/atwp note P4 melee`; never write player or guild names in it |
 | `/atwp reset` | M0.2 | Clears the stored results and logs and stops a `/atwp perf` run; an armed P12 buffer is kept (do not reset in the middle of a P12 trial) |
 | `/atwp help` | M0.2 | Prints the commands your version has |
 | `/atwp ctx <label>` | M0.3 | Labels the current context (`solo`, `party`, `dungeon`, `raid`, `bg`…); every reading also carries the context the probe detects by itself. `/atwp ctx` alone prints the current stamp, `/atwp ctx clear` removes the label |
-| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9. It stays on across `/reload` until `/atwp watch off` |
+| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13. It stays on across `/reload` until `/atwp watch off` |
 | `/atwp perf [hz] [units] [mobs]` | M0.6 | P10: times the threat reading at 2, 5 and 10 Hz with 5, 10 and 40 units on 1 mob (or the given rate, units and mobs), 30 seconds each; it stops by itself. `/atwp perf stop` stops it earlier |
 
 Later steps may add commands; the usage line printed by `/atwp help` (and by any unknown command) always lists the
@@ -73,6 +75,7 @@ ones your version has.
 | M0.4 | P5, P6, P9 | `Checks_Units.lua` |
 | M0.5 | P7, P8 | `Checks_Events.lua` |
 | M0.6 | P10–P12 | `Checks_Cost.lua` |
+| M13.2 | P13 | `Checks_PreAggro.lua` |
 
 ## P1–P4 (M0.3)
 
@@ -186,6 +189,33 @@ or `simulated`); for P11 the counters per context, the bursts, tickers and error
 samples found, the final stamp and the readings after the load. Say also how many players were in the raid, whether the
 watch was on, and anything you saw on screen (a "blocked" message, a freeze).
 
+## P13 (M13.2)
+
+P13 answers one question for the pre-aggro count of [M13](../roadmap/M13-pre-aggro.md): **before a pull**, do the
+enemy nameplates answer, and can an addon tell which ones are hostile, attackable and not yet in combat? The count
+itself and its rules are in [SPEC-07 §9](../specs/SPEC-07-multi-target-heatmap-profiles.md#9-pre-aggro-m13) (Italian).
+The probe never asks where a mob is or how far it is, and never changes a setting: it only **reads** whether the
+enemy nameplates are shown. You turn them on and off yourself with the game's key.
+
+| Check | What you do | What it records |
+|---|---|---|
+| P13 | `/atwp watch on`. With the **enemy nameplates shown**, walk up to groups of mobs and stop before the pull, for a few seconds; `/atwp run P13`. Then pull. Then the same with the **enemy nameplates hidden** (the game's key) and back on. Do it alone in the open world (near hostile and neutral mobs and, if it happens, players of the other faction), in a party in the open world, in a dungeon before trash packs and before a boss, and, if you can, in a raid | From the login: per context, the nameplate events (`NAME_PLATE_UNIT_ADDED`, `_REMOVED`, `UNIT_FLAGS` on a nameplate) and the kind of their payload. With the watch on and out of combat, every nameplate when it appears, at `UNIT_FLAGS` and then once a second: the kind of answer of the nine questions (exists, player, player-controlled, attackable, reaction, dead, tapped by someone else, in combat, classification), the reaction number only when readable, and what the pre-aggro count would make of it (counted, excluded and why, unknown and why); on the side, only whether `GetUnitSpeed` answers and is above zero (never the speed). At a pull, for 5 s: which of the plates counted a moment before enter combat, after how long, and whether `UNIT_FLAGS` came first. Every second and after `CVAR_UPDATE`: whether the enemy nameplates setting reads *on* or *off*, and the plates seen before and after it changes. `/atwp run P13` also reads every nameplate token at once, even with the watch off |
+
+What to expect and what to send back:
+
+- The proposed verdict: `supported` when, alone, in a party and in a dungeon, the nameplates arrived with their event out
+  of combat and the questions *attackable*, *reaction* and *in combat* were always readable on the plates of mobs, and the
+  setting answered; the details still say if a pull or a run with the nameplates hidden is missing. `partial` when they
+  were readable only in some contexts or not always, or the setting never answered; `not supported` when no event came
+  out of combat, or one of those three questions was never readable in a dungeon (or anywhere you went). It stays
+  `todo` until you have been alone, in a party and in a dungeon.
+- The probe needs the game's nameplates: with the enemy nameplates hidden it sees nothing, and that is the point of the
+  run with them hidden (it shows whether the setting can be read).
+- `/atwp export` adds, per context, the events, the kinds of every answer, the outcomes, the reactions, the
+  classifications, the speed kinds, the setting with its changes, and the pulls; the log `P13` has one line for the
+  first reading of each mob and for every change of its outcome (mobs as `<mob n>` with GUID type and creature id).
+  Send the whole text, and say whether you pressed the nameplates key and when.
+
 ## In-game procedure per context
 
 Do the contexts in this order; each one assumes the probe is installed and `/atwp watch on` was run once. At the end of
@@ -201,6 +231,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 4 | `/atwp run P12`, pull a mob, `/reload` in the middle of the fight, wait 10 s, then `/atwp run P12` again; repeat with a logout | P12 |
 | 5 | In another fight: `/atwp run P11` | P11 |
 | 6 | `/atwp run P8`, `/atwp watch off`, `/atwp perf` out of combat (simulated); then `/atwp watch on` again | P8, P10 |
+| 7 | Enemy nameplates shown: walk near hostile and neutral mobs (players of the other faction too, if any), stop, `/atwp run P13`; pull one. Then hide the enemy nameplates with the game's key, wait a few seconds, `/atwp run P13`, and show them again | P13 |
 
 ### Party (open world, 2–5 players)
 
@@ -211,6 +242,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 3 | Pull 3 or more mobs, with one that nobody targets, with enemy nameplates shown and then hidden; `/atwp run P5` | P5 |
 | 4 | The tank uses a taunt at least once and you write `/atwp note P7 taunt`; `/atwp run P6`, `/atwp run P7` | P6, P7 |
 | 5 | During a fight: `/atwp run P11` | P11 |
+| 6 | Out of combat, enemy nameplates shown, near a group of mobs: `/atwp run P13`, then pull them; once with the nameplates hidden | P13 |
 
 ### Dungeon (5-player instance)
 
@@ -220,7 +252,8 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 2 | Play trash packs normally (3 or more mobs per pull when possible) | P3, P5, P6 |
 | 3 | A boss: let the probe record the fight; after the kill `/atwp run P9` again | P3, P7, P9 |
 | 4 | During a trash fight: `/atwp run P11` | P11 |
-| 5 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8` | all of them |
+| 5 | Before a trash pack and before the boss, enemy nameplates shown: stop for a few seconds, `/atwp run P13`, then pull; once with the nameplates hidden | P13 |
+| 6 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13` | all of them |
 
 ### Raid
 
@@ -230,6 +263,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 2 | Fight in the raid (a raid instance boss if possible) | P3, P5, P7 |
 | 3 | During a long fight with as many players as possible: `/atwp watch off`, `/atwp perf`; then `/atwp watch on` again | P10 |
 | 4 | During a fight, after the perf run ended: `/atwp run P11`; then `/atwp run P3` | P3, P11 |
+| 5 | Optional: before a pull, enemy nameplates shown, `/atwp run P13` | P13 |
 
 ### Battleground (optional)
 
@@ -240,4 +274,6 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 ## Results
 
 M0.7 reads the exports and writes `docs/spike/M0-results.md`: one row per check with the evidence, the verdict and the
-consequence, the feature support matrix per context, and the MVP scope decision.
+consequence, the feature support matrix per context, and the MVP scope decision. P13 has its row there too; its answer
+decides M13.R: the pre-aggro count is released only if P13 is `supported` (or, on the owner's choice, `partial`), and
+M13 closes as *not feasible* if it is `not supported` ([M13](../roadmap/M13-pre-aggro.md)).

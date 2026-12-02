@@ -598,7 +598,7 @@ end)
 -- P1: client and interface
 ----------------------------------------------------------------------------------------------------------------------
 
--- What P2-P12 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
+-- What P2-P13 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
 local CENSUS = {
     "UnitDetailedThreatSituation", "UnitThreatSituation", "UnitThreatPercentageOfLead", "UnitThreatLeadSituation",
     "GetThreatStatusColor", "IsThreatWarningEnabled", "issecretvalue", "canaccessvalue", "issecrettable",
@@ -614,6 +614,10 @@ local CENSUS = {
     "UnitAffectingCombat", "IsInInstance", "GetInstanceInfo", "IsInGroup", "IsInRaid", "GetNumGroupMembers", "GetTime",
     "debugprofilestop", "UpdateAddOnMemoryUsage", "GetAddOnMemoryUsage", "C_Timer.After", "C_Timer.NewTicker",
     "CreateFrame", "GetFramerate", "collectgarbage", "GetServerTime", "Enum.AddOnRestrictionState",
+    -- P13 (M13.2): the questions of the pre-aggro count, the enemy nameplates setting (read only) and, on the side, the
+    -- speed of a nameplate (only whether it answers and is above zero).
+    "UnitIsPlayer", "UnitPlayerControlled", "UnitReaction", "UnitIsTapDenied", "GetCVarBool", "C_CVar.GetCVarBool",
+    "GetUnitSpeed",
 }
 
 local function censusEntry(path)
