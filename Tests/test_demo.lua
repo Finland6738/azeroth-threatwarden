@@ -387,3 +387,55 @@ describe("the invented pull of the Dungeon Focus (SPEC-07 §2.6)", function()
 		deepEq(c2.ui, char.ui)
 	end)
 end)
+
+describe("the invented drop of the demo (M12.4, SPEC-04 §8.9)", function()
+	before_boot(function(M) M.features = { monitor = true, alerts = true, coach = true, multitarget = false, profiles = false,
+		rolesignals = true } end)
+
+	it("has the player's threat fall by 39 points in half a second at 20 s, nothing else near it", function()
+		local D = Mock.ns.DemoData
+		eq(D.Percent("player", 20), 97)
+		eq(D.Percent("player", 20.5), 58)
+		for _, token in ipairs({ "party1", "party2", "party3" }) do
+			truthy(math.abs(D.Percent(token, 20.5) - D.Percent(token, 20)) < 5, token)
+		end
+	end)
+
+	it("shows D7, a drop never an alert, once in a turn", function()
+		local alerts = {}
+		Mock.ns.Bus.On("ALERT_RAISED", function(a) alerts[#alerts + 1] = a.kind end)
+		truthy(Mock.ns.Demo.Start())
+		local seen, first = {}, nil
+		for step = 1, 40 * 5 do
+			Mock.Advance(0.2)
+			local tip = Mock.ns.Coach.Current()
+			if tip and tip.rule == "D7" then
+				first = first or step * 0.2
+				seen[tip.message] = true
+			end
+		end
+		notNil(first, "D7 was shown")
+		truthy(first >= 20 and first <= 22, "right after the drop: " .. tostring(first))
+		eq(Mock.ns.ThreatDrop.shown.D7, 1)
+		eq(Mock.ns.ThreatDrop.counts.drops.raw, 1, "one drop in the turn, of the form raw: the demo has raw threat")
+		eq(Mock.ns.ThreatDrop.counts.drops.scaled, 0)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("shows no D6 and no T8: the demo has no mob with a time", function()
+		Mock.ns.Demo.Start()
+		for _ = 1, 40 * 5 do
+			Mock.Advance(0.2)
+			local tip = Mock.ns.Coach.Current()
+			truthy(not tip or (tip.rule ~= "D6" and tip.rule ~= "T8"))
+		end
+	end)
+
+	it("records and saves nothing (the drop is `demo`)", function()
+		local before = Mock.ns.Config.Copy(AzerothThreatwardenDB)
+		Mock.ns.Demo.Start()
+		for _ = 1, 25 * 5 do Mock.Advance(0.2) end
+		eq(#(AzerothThreatwardenDB.sessions or {}), 0)
+		deepEq(AzerothThreatwardenDB.settings, before.settings)
+	end)
+end)

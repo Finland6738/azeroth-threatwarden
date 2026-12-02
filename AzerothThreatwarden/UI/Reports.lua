@@ -305,6 +305,8 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The report: cards of metric rows
 ---------------------------------------------------------------------------------------------------------------------
+local function dropsOn() return ns.ThreatDrop ~= nil and ns.ThreatDrop.On() end
+
 -- A metric: its name, the category marker at the right, the value under them (wrapping).
 local function metricRow(card)
 	local row = CreateFrame("Frame", nil, card)
@@ -345,6 +347,8 @@ local function sessionCard(view)
 	for i = 1, #ns.Report.SESSION_ROWS do
 		card.rows[i] = card:Add(metricRow(card), 10, { stretch = true })
 	end
+	-- the percentage drops (M12.4, SPEC-04 §8.7): one more row, only with the `rolesignals` switch
+	if dropsOn() then card.drops = card:Add(metricRow(card), 10, { stretch = true }) end
 	return card
 end
 
@@ -357,6 +361,7 @@ local function unitCard(view)
 	for i = 1, #ns.Report.UNIT_CELLS do
 		card.rows[i] = card:Add(metricRow(card), 10, { stretch = true })
 	end
+	if dropsOn() then card.drops = card:Add(metricRow(card), 10, { stretch = true }) end
 	return card
 end
 
@@ -563,6 +568,10 @@ local function paintUnit(card, report, u)
 		if c and (not whole or key == "quality") then paintMetric(card.rows[i], report, c)
 		else card.rows[i]:Hide() end
 	end
+	if card.drops then
+		local c = report.drops and report.drops.units[u.index]
+		if c and not whole then paintMetric(card.drops, report, c) else card.drops:Hide() end
+	end
 	card:Show()
 end
 
@@ -742,6 +751,9 @@ local function paintReport(view)
 		for i, row in ipairs(view.fight.rows) do
 			local c = report.rows[ns.Report.SESSION_ROWS[i]]
 			if c then paintMetric(row, report, c) else row:Hide() end
+		end
+		if view.fight.drops then
+			if report.drops then paintMetric(view.fight.drops, report, report.drops) else view.fight.drops:Hide() end
 		end
 	end
 	local lossWhy = (h and h.open and "REPORTS_REPLAY_RECORDING") or (not h and "REPORTS_GONE") or nil

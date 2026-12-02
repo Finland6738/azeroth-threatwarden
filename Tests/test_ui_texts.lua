@@ -712,3 +712,72 @@ end
 		end)
 	end
 end)
+
+describe("nothing on screen without a locale key, with the role signals (M12.4)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, multitarget = true, timetopull = false, recording = false,
+			rolesignals = true, profiles = false, heatmap = false, zeroclutter = false }
+		M.OnFilesLoaded(function() mark("enUS") end)
+	end)
+
+	it("in the Signals card, in the Coach strip and its tooltip during the demo", function()
+		local ATW = AzerothThreatwarden
+		ATW.Demo.Start()
+		local shown = {}
+		for _ = 1, 22 * 5 do
+			Mock.Advance(0.2)
+			local tip = ATW.Coach.Current()
+			if tip and tip.rule == "D7" and #shown == 0 then
+				for _, text in ipairs(texts({ ATW.CoachStrip.Frame and ATW.CoachStrip.Frame() or ATW.Window:Frame() })) do
+					shown[#shown + 1] = text
+				end
+				local message, reason = ATW.Coach.Text(tip)
+				shown[#shown + 1] = message
+				shown[#shown + 1] = reason
+			end
+		end
+		truthy(#shown > 0, "D7 was on screen")
+		ATW.SettingsWindow.Open("settings")
+		local card = ATW.SettingsWindow.View().settings.signalsCard
+		notNil(card)
+		for _, text in ipairs(texts({ card })) do shown[#shown + 1] = text end
+		local bad = {}
+		for _, text in ipairs(shown) do
+			local plain = text:gsub("Brannok", ""):gsub("Sela", ""):gsub("Kor", ""):gsub("·", ""):gsub("—", ""):gsub("…", "")
+			if leftover(plain) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the Signals card in Italian, narrow (M12.4)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, multitarget = false, timetopull = false, recording = false,
+			rolesignals = true, profiles = false, heatmap = false, zeroclutter = false }
+		M.player.locale = "itIT"
+	end)
+
+	it("shows no English text that has an Italian one, and every text fits its place at the narrowest size", function()
+		local ATW = AzerothThreatwarden
+		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
+		local translated = {}
+		for key, text in pairs(en) do
+			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+		end
+		ATW.SettingsWindow.Open("settings")
+		local view = ATW.SettingsWindow.View()
+		Mock.RunScript(view, "OnSizeChanged", 300, 400)   -- one narrow column
+		local f = view.settings
+		local found = {}
+		for _, text in ipairs(texts({ f.signalsCard })) do
+			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
+		end
+		deepEq(found, {})
+		for _, row in ipairs({ f.sigOtherMob, f.sigSpread, f.sigDrop }) do
+			local used = row.label:GetStringHeight() + (row.stacked and row.control:GetHeight() or 0)
+			truthy(row:GetHeight() >= used - 0.5, row.label:GetText() .. ": " .. row:GetHeight() .. " < " .. used)
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)

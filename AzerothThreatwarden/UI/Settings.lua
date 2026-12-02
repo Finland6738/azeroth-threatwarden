@@ -57,6 +57,8 @@ local function get(path) return config() and config():Get(path) end
 local function monitorOn() return ns.Features ~= nil and ns.Features.On("monitor") end
 local function alertsOn() return ns.Features ~= nil and ns.Features.On("alerts") end
 local function coachOn() return ns.Features ~= nil and ns.Features.On("coach") end
+local function signalsOn() return ns.Features ~= nil and ns.Features.On("rolesignals") end
+local function pullOn() return ns.Features ~= nil and ns.Features.On("timetopull") end
 local function recordingOn() return ns.Features ~= nil and ns.Features.On("recording") end
 local function focusOn() return ns.Features ~= nil and ns.Features.On("multitarget") end
 local function heatmapOn() return ns.Features ~= nil and ns.Features.On("heatmap") end
@@ -899,6 +901,40 @@ local function refreshAlerts(f)
 	if f.coach then f.coach.control:SetOn(get("account.settings.coach.enabled") ~= false, true) end
 end
 
+local SIGNALS = "account.settings.signals."
+
+-- The *Signals* card (M12.4, SPEC-04 §8.8), after *Alerts*, only with the `rolesignals` and `coach` switches: the three
+-- switches of the role signals, each with the role it serves, saved into the active profile like the other cards; the
+-- note about what cannot be detected; and why T8 and D6 cannot show (they need the Dungeon Focus and Time-to-Pull).
+-- With the Coach off the controls stay on screen, inactive (refreshSignals).
+local function buildSignals(view, f, page)
+	local card = View.StackCard(page.frame)
+	View.CardText(card, "H2", "text-1", L["SET_SIGNALS"], 0)
+	f.sigOtherMob = switch(view, card, SIGNALS .. "otherMob", L["SET_SIGNALS_OTHERMOB"])
+	f.sigNeedsPull = View.CardText(card, "Small", "text-3", L["SET_SIGNALS_NEEDS_PULL"], 2)
+	f.sigSpread = switch(view, card, SIGNALS .. "spread", L["SET_SIGNALS_SPREAD"])
+	f.sigNeedsFocus = View.CardText(card, "Small", "text-3", L["SET_SIGNALS_NEEDS_FOCUS"], 2)
+	f.sigDrop = switch(view, card, SIGNALS .. "drop", L["SET_SIGNALS_DROP"])
+	View.CardText(card, "Small", "text-3", L["SET_SIGNALS_NOTE"], 12)
+	statusLine(card)
+	return card
+end
+
+local function refreshSignals(f)
+	local defaults = ns.Config.SIGNALS_DEFAULTS
+	local enabled = get("account.settings.coach.enabled") ~= false
+	for _, row in ipairs({ { "sigOtherMob", "otherMob" }, { "sigSpread", "spread" }, { "sigDrop", "drop" } }) do
+		local v = get(SIGNALS .. row[2])
+		if v == nil then v = defaults[row[2]] end
+		f[row[1]].control:SetOn(v == true, true)
+		f[row[1]].control:SetEnabled(enabled)
+	end
+	-- T8 needs the Dungeon Focus and Time-to-Pull, D6 the Dungeon Focus (SPEC-04 §8.5)
+	f.sigNeedsPull:SetShown(not (focusOn() and pullOn()))
+	f.sigNeedsPull:SetText(L[focusOn() and "SET_SIGNALS_NEEDS_PULL" or "SET_SIGNALS_NEEDS_FOCUS"])
+	f.sigNeedsFocus:SetShown(not focusOn())
+end
+
 local RECORDING = "account.settings.recording."
 local KB_STEP = 512      -- the size limit moves in steps of 0.5 MB
 
@@ -1066,6 +1102,7 @@ local function refreshSettings(view, f)
 	if f.mobsMax then refreshFocus(f) end
 	if f.heatRows then refreshHeatmap(f) end
 	if f.cooldown then refreshAlerts(f) end
+	if f.sigDrop then refreshSignals(f) end
 	if f.when then refreshRecording(f) end
 
 	local cfg = config()
@@ -1107,6 +1144,10 @@ local function buildSettingsPage(holder, view)
 	if alertsOn() then
 		f.alertsCard = buildAlerts(view, f, page)
 		page.cards[#page.cards + 1] = f.alertsCard
+	end
+	if alertsOn() and coachOn() and signalsOn() then
+		f.signalsCard = buildSignals(view, f, page)
+		page.cards[#page.cards + 1] = f.signalsCard
 	end
 	if recordingOn() then
 		f.recordingCard = buildRecording(view, f, page)

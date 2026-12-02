@@ -56,7 +56,9 @@ combattimento: il gioco non si ferma, quindi il report di uno scontro di raid mo
 (di più su un computer lento), poi la sua timeline e le sue analytics una dopo l'altra. Per lo stesso motivo l'elenco
 può mostrare il riepilogo di uno scontro lungo un momento dopo la sua fine, e non durante lo scontro seguente. **Chiudi report** torna all'elenco intero. C'è una card **Scontro** (durata, nemico principale, tank
 osservati, cambi di tank, perdite dell'aggro, qualità dei dati, morti, avvisi) e una card per ogni membro osservato
-(salite e tempo in Attenzione e Pericolo, percentuale massima registrata, prese dell'aggro, qualità dei dati).
+(salite e tempo in Attenzione e Pericolo, percentuale massima registrata, prese dell'aggro, qualità dei dati). Con i [segnali di
+ruolo](Alerts-and-Coach-it#segnali-di-ruolo) accesi (spenti fino alla `v0.11.0`) hanno tutte e due una riga in più,
+**Cali della percentuale**.
 
 Ogni metrica ha un **indicatore di categoria** (*rilevato*, *calcolato*, *stimato* o *sconosciuto*); passando il mouse
 si legge che cosa vuol dire la categoria e perché un valore manca:
@@ -67,6 +69,21 @@ si legge che cosa vuol dire la categoria e perché un valore manca:
 - **almeno …**: parte del tempo era sconosciuta, quindi il valore è un limite inferiore.
 
 Il report dice cosa è successo e quando; non dice mai perché.
+
+### Cali della percentuale
+
+> **Costruita, ma spenta**, anche nella `v0.11.0`: arriverà in una versione successiva (`v0.12.0`). Non verificata in
+> gioco.
+
+La riga conta le volte in cui la percentuale di un membro è scesa di almeno 25 punti in un secondo, partendo da almeno
+il 50 %, fra letture senza buchi e senza cambio di chi teneva il nemico, e dice quando, su quale nemico e *da 88 % a
+40 % in 0,5 s* (al più sei righe, poi *e altri N*). È **calcolata** dalle righe registrate, al passo della
+registrazione (quindi un calo si vede con le letture che la registrazione tiene, non con quelle più rapide del monitor
+dal vivo) e sempre dalla percentuale. Il report non dice mai *probabilmente*: non dice che cosa ha causato un calo, e il
+consiglio dal vivo su di esso, un'ipotesi, nel report non c'è. *Nessun calo registrato* è un fatto; con il solo stato
+leggibile la riga dice *Non disponibile*, con troppe poche letture *Dati insufficienti*; con parte del tempo
+sconosciuta il numero è un limite inferiore (*almeno*). L'esportazione, il confronto, la timeline e il replay non
+cambiano.
 
 ## Timeline e replay
 

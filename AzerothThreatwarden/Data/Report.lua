@@ -709,6 +709,7 @@ Report.METRIC_KEYS = {
 	warningCross = "REPORT_METRIC_WARNING_CROSS", dangerCross = "REPORT_METRIC_DANGER_CROSS",
 	warningTime = "REPORT_METRIC_WARNING_TIME", dangerTime = "REPORT_METRIC_DANGER_TIME",
 	maxPct = "REPORT_METRIC_MAX", aggro = "REPORT_METRIC_AGGRO",
+	drops = "REPORT_METRIC_DROPS",      -- M12.4: report.drops and its unit cells (SPEC-04 §8.7), the rows of UI/Reports.lua
 }
 local BASIS_KEY = { thresholds = "REPORT_BASIS_THRESHOLDS", game = "REPORT_BASIS_GAME", mixed = "REPORT_BASIS_MIXED" }
 local ENDED_KEY = { reload = "REPORT_ENDED_RELOAD", login = "REPORT_ENDED_LOGIN" }
@@ -850,6 +851,28 @@ function words.alerts(_, c)
 			lines[#lines + 1] = L.REPORT_ALERT_KIND:format(L["REPORT_ALERT_" .. kind:upper()], v.kinds[kind])
 		end
 	end
+	return concat(lines, "\n")
+end
+
+-- The percentage drops (M12.4, SPEC-04 §8.7): a calculated fact, never its reading. The session's cell (it has `units`)
+-- names the unit of each drop, a unit's does not; at most DROPS_SHOWN lines, then how many more.
+Report.DROPS_SHOWN = 6
+function words.drops(report, c)
+	local L = ns.L
+	if (c.value or 0) == 0 then return L.REPORT_NO_DROP end
+	local lines = { L.REPORT_DROPS_TOTAL:format(atLeast(("%d"):format(c.value), c.lower)) }
+	local list_ = c.list or {}
+	for i = 1, min(#list_, Report.DROPS_SHOWN) do
+		local d = list_[i]
+		local span = Report.Seconds(d.span)
+		if c.units then
+			lines[#lines + 1] = L.REPORT_DROP_BY:format(Report.Time(d.t), Report.UnitName(report, d.unit),
+				Report.MobName(report, d.mob), d.from, d.to, span)
+		else
+			lines[#lines + 1] = L.REPORT_DROP:format(Report.Time(d.t), Report.MobName(report, d.mob), d.from, d.to, span)
+		end
+	end
+	if #list_ > Report.DROPS_SHOWN then lines[#lines + 1] = L.REPORT_DROPS_MORE:format(#list_ - Report.DROPS_SHOWN) end
 	return concat(lines, "\n")
 end
 

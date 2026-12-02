@@ -123,7 +123,7 @@ change it. The profiles are shared by all your characters; the profile in use is
 |---|---|
 | the Warning and Danger thresholds, the order of the list, *Pin me on top* | language, theme, effects, animations, font |
 | the alerts: on or off, message, visual effect, sound, cooldown, alerts about others, your pet, alerts about other mobs | the window, the minimap button |
-| the Threat Coach, *Track other mobs* | reads per second, units per read, when the window shows, *Follow the target of a friend* |
+| the Threat Coach, *Track other mobs*, the role signals (from `v0.12.0`) | reads per second, units per read, when the window shows, *Follow the target of a friend* |
 | the heatmap (from `v0.8.0`) | how many mobs are followed, the nameplates, the recording |
 
 **What a new profile holds.** The thresholds are 82 % and 91 % for every role. *Pin me on top* is on for Healer and
@@ -289,6 +289,30 @@ change applies at once.
 If the game's own threat warning is on (in the game's options), the card says that you may get two warnings for the
 same thing, and lets you choose: the addon never changes the game's setting. To mute the alerts for a while, or the
 alerts about one unit, see [[Alerts and Coach|Alerts-and-Coach#muting]].
+
+## Signals
+
+> **Built, but switched off**, also in `v0.11.0`: it will come in a later release (`v0.12.0`). Not verified in the
+> game. The card is there only with the *Alerts* card and the Threat Coach on.
+
+Saved in the active [[profile|Settings#role-profiles]], right after *Alerts*. What the signals are, and what they
+cannot be, is on [[Alerts and Coach|Alerts-and-Coach#role-signals]]. Every change applies at once.
+
+![The Signals card, with and without Time-to-Pull, theme Nebula](../specs/mockups/previews/settings-signals-nebula.webp)
+
+*Design preview, not a screenshot.*
+
+| Option | What it does | Default |
+|---|---|---|
+| Another mob may change hands (tank) | the tip that another mob you hold may be taken soon | on |
+| High threat on several mobs (healer) | the tip *ease off healing* when you are at Warning or above on at least 2 mobs | on |
+| Threat drops (all roles) | the tips about your own drop (everyone) and about a drop of someone else while you tank | on |
+
+All three are on in the three profiles: the Coach already shows each role only its own tips, and a switch that your
+role does not use keeps its value for when your role changes. *Needs Time-to-Pull* or *Needs the Dungeon Focus* under a
+switch says why a tip cannot show (the first two need the Dungeon Focus; the first also needs Time-to-Pull). With the
+Threat Coach off the switches stay visible but inactive. The note under them says that signals that would need the
+combat log or name abilities are not available. The profile's *Reset to preset* puts all three back on.
 
 ## Recording
 

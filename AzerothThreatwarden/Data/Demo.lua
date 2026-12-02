@@ -18,7 +18,8 @@
 --                           watched records; DemoData.TickMobs(entries, now) ages them. Nothing is read.
 --
 -- The story, in one turn: the player climbs (a predicted WARNING, then DANGER) and eases off; the rogue climbs, takes the
--- mob (the tank has lost it) and the tank takes it back.
+-- mob (the tank has lost it) and the tank takes it back. The player's threat drops by 39 points in half a second at
+-- 20 s (M12.4, SPEC-04 §8.9): an invented drop, so the Coach strip shows D7 with the `rolesignals` switch on.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -40,7 +41,7 @@ DemoData.UNITS = {
 
 -- { second, scaled % } by token, linear in between; the tank's line counts only while somebody else holds the mob.
 local LINES = {
-	player = { { 0, 20 }, { 8, 50 }, { 14, 86 }, { 18, 97 }, { 19, 97 }, { 23, 62 }, { 32, 50 }, { 40, 20 } },
+	player = { { 0, 20 }, { 8, 50 }, { 14, 86 }, { 18, 97 }, { 20, 97 }, { 20.5, 58 }, { 23, 62 }, { 32, 50 }, { 40, 20 } },
 	party1 = { { 0, 90 }, { 40, 90 } },
 	party2 = { { 0, 8 }, { 18, 14 }, { 32, 26 }, { 40, 8 } },
 	party3 = { { 0, 35 }, { 18, 55 }, { 22, 65 }, { 28, 99 }, { 32, 99 }, { 34, 76 }, { 40, 35 } },

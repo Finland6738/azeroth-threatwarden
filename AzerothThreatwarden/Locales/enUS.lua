@@ -286,6 +286,21 @@ ns.Locale.Register("enUS", {
 	CAT_HYPOTHESIS = "hypothesis",
 	STRIP_BASIS_ONLY = "Basis: %s",
 
+	-- Role signals, settings and report (M12.4, SPEC-04 §8.7-§8.8, switch `rolesignals`)
+	SET_SIGNALS = "Signals",
+	SET_SIGNALS_OTHERMOB = "Another mob may change hands (tank)",
+	SET_SIGNALS_SPREAD = "High threat on several mobs (healer)",
+	SET_SIGNALS_DROP = "Threat drops (all roles)",
+	SET_SIGNALS_NOTE = "Signals that would need the combat log or name abilities are not available. See the manual.",
+	SET_SIGNALS_NEEDS_FOCUS = "Needs the Dungeon Focus",
+	SET_SIGNALS_NEEDS_PULL = "Needs Time-to-Pull",
+	REPORT_METRIC_DROPS = "Percentage drops",
+	REPORT_NO_DROP = "No drop recorded",
+	REPORT_DROPS_TOTAL = "%s recorded",
+	REPORT_DROP = "%s  %s: from %d %% to %d %% in %s",
+	REPORT_DROP_BY = "%s  %s on %s: from %d %% to %d %% in %s",
+	REPORT_DROPS_MORE = "and %d more",
+
 	-- The Coach strip (SPEC-04 §3.1)
 	STRIP_IDLE = "Advice appears during combat",
 	STRIP_MUTED = "Alerts muted",

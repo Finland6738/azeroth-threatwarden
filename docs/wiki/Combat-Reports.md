@@ -56,7 +56,8 @@ computer), then its timeline and its analytics one after the other. For the same
 a long fight a moment after it ends, and not during the next fight.
 **Close report** goes back to the full list. It has a **Fight** card (duration, main enemy, tanks observed, tank
 changes, aggro losses, data quality, deaths, alerts) and one card for each member observed (rises to and time in
-Warning and Danger, highest percentage recorded, aggro taken, data quality).
+Warning and Danger, highest percentage recorded, aggro taken, data quality). With the [role
+signals](Alerts-and-Coach#role-signals) on (switched off up to `v0.11.0`), both have one more line, **Percentage drops**.
 
 Every metric has a **category marker** (*detected*, *calculated*, *estimated* or *unknown*); hold the mouse over it to
 see what the category means and why a value is missing:
@@ -67,6 +68,19 @@ see what the category means and why a value is missing:
 - **at least …**: part of the time was unknown, so the value is a lower bound.
 
 The report says what happened and when; it never says why.
+
+### Percentage drops
+
+> **Built, but switched off**, also in `v0.11.0`: it will come in a later release (`v0.12.0`). Not verified in the game.
+
+The line counts the times a member's percentage fell by at least 25 points in a second, from at least 50 %, between
+readings with no gap and no change of who held the enemy, and says when, on which enemy and *from 88 % to 40 % in 0.5 s*
+(six lines at most, then *and N more*). It is **calculated** from the recorded rows, at the step of the recording (so a
+drop is seen with the readings the recording keeps, not the faster ones of the live monitor) and always from the
+percentage. The report never says *probably*: it does not say what caused a drop, and the live tip about it, a
+hypothesis, is not in the report. *No drop recorded* is a fact; with only the state readable the line says *Not
+available*, and with too few readings *Insufficient data*; with part of the time unknown the number is a lower bound
+(*at least*). The export, the comparison, the timeline and the replay do not change.
 
 ## Timeline and replay
 

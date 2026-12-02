@@ -776,6 +776,7 @@ quelle del proprietario per tutti i ruoli (D12): il tank le usa sul secondo, com
 | `coach.enabled` | `true` | `true` | `true` | |
 | `mobs.enabled` | `true` | `true` | `true` | |
 | `heatmap.rows`, `heatmap.raidFrames` | `true`, `false` | `true`, `false` | `true`, `false` | Q29 |
+| `signals.otherMob`, `signals.spread`, `signals.drop` (M12, solo chiavi: nessuno schema nuovo) | `true`, `true`, `true` | `true`, `true`, `true` | `true`, `true`, `true` | il ruolo del Coach decide già chi vede che cosa; una chiave che il ruolo non usa tiene il suo valore (Q54; card *Signals* in M12.4, SPEC-04 §8.8) |
 
 - **Non** stanno nei profili (sono della persona o del computer, non del ruolo): lingua, tema, effetti, animazioni,
   font, tavolozza e segni (§5), minimappa, finestra, `monitor.rate`, `monitor.maxUnits`, `monitor.show`,

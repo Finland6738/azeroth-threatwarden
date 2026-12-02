@@ -108,3 +108,47 @@ una classe (l'unico consiglio sugli incantesimi è il generico *rank più bassi*
 
 Quali dati di threat dia WoW Forever è ancora da verificare: con dati *solo stato* i messaggi non hanno numeri, e con
 dati illeggibili non c'è nulla di cui avvisare.
+
+## Segnali di ruolo
+
+> **Costruiti, ma spenti**, anche nella `v0.11.0`: arriveranno in una versione successiva (`v0.12.0`). Non verificati
+> in gioco. Le Impostazioni hanno una [[card Segnali|Settings-it#segnali]] per loro, e la demo mostra uno dei consigli.
+
+Quattro consigli in più per il tuo ruolo, dagli stessi dati che il monitor già legge. Sono **ipotesi** dove i dati non
+possono dire di più: dicono *probabilmente*, non nominano mai una causa, un'abilità o una classe, e non sono mai un
+avviso (niente suono, niente bordo). Passa sopra la striscia per leggere il motivo e *Base: ipotesi*; un'ipotesi non ha
+né il segno della previsione né la pastiglia di affidabilità. La causa non è mai nota: una threat può calare per un
+buco nelle letture, per un cambio di chi tiene il nemico o per molte cose che l'addon non vede.
+
+![Un segnale di ruolo mostrato come ipotesi: la tua threat è probabilmente calata](../specs/mockups/previews/coach-hypothesis-nebula.webp)
+
+*Anteprima di progetto, non uno screenshot, con dati inventati.*
+
+| Consiglio | Per | Quando compare | Che cos'è |
+|---|---|---|---|
+| *Kor potrebbe prendere un altro nemico fra circa 4 s* | tank | un altro nemico **che tieni tu** può passare di mano entro 10 s (servono il Dungeon Focus e il Time-to-Pull) | previsto, con la sua affidabilità |
+| *La threat di Kor è probabilmente calata: 80 % a 31 %* | tank | mentre tieni il nemico, chi era in Attenzione o più è sceso di almeno 25 punti in un secondo | ipotesi; con la threat grezza del gioco leggibile, *La threat di Kor è calata* e un fatto calcolato |
+| *Threat alta su 2 nemici: cura meno* | guaritore | sei in Attenzione o più su almeno 2 nemici (serve il Dungeon Focus) | calcolato |
+| *La tua threat è probabilmente calata: 90 % a 41 %* | DPS, guaritore | la tua percentuale è scesa di almeno 25 punti in un secondo, partendo da almeno il 50 % | ipotesi, o calcolato con la threat grezza |
+
+Un calo si conta solo fra letture vicine nel tempo, **senza buchi, senza letture vecchie e senza cambio di chi tiene il
+nemico** in mezzo, con lo stesso detentore da almeno 3 secondi, e al più una volta ogni 3 secondi per la stessa unità e
+lo stesso nemico. Chi **esce dalla lista** non è calato. Il consiglio resta 5 secondi e ha la priorità più bassa: un
+fatto o una previsione sullo stesso scontro viene sempre prima.
+
+### Che cosa non può fare, e perché
+
+L'idea dietro questi consigli era mostrare anche taunt resistiti, cali di threat resistiti, threat reindirizzata e le
+abilità che li fanno. WoW Forever non dà agli addon **nessun combat log**, e riconoscere un'abilità vuol dire
+nominarla, cosa che l'addon non fa. Segnale per segnale:
+
+| Segnale | Verdetto | Perché |
+|---|---|---|
+| Un DPS che si avvicina al nemico monitorato (tank) | **costruito** | è il già esistente *il secondo potrebbe superarti*: la percentuale vale già 100 al pull, per mischia e distanza |
+| Un DPS che si avvicina a **un altro** nemico (tank) | **costruito** | il consiglio sull'altro nemico qui sopra, con il tempo al pull del Dungeon Focus |
+| La threat del guaritore su più nemici | **costruito** | il conteggio dei nemici su cui il guaritore è in Attenzione o più |
+| Un calo di threat visto nelle letture | **costruito, come ipotesi** | una discesa calcolata della percentuale; che cosa l'ha causata non è noto |
+| Un taunt resistito | **aspetta** | servirebbe il combat log (non c'è) o riconoscere il taunt fra i lanci del gruppo, cioè nominare abilità: aspetta il probe e la tua decisione (SPEC-09 Q42) |
+| Un calo di threat resistito | **aspetta** | senza riconoscere l'abilità, l'assenza di un calo non dice nulla |
+| Threat reindirizzata | **non fattibile** | la quantità non si separa dall'altra threat del tank; vedere l'aura vorrebbe dire riconoscerla |
+| Abilità precise, per nome | **aspetta** | riconoscerle vuol dire nominarle, cosa che Threatwarden non fa (il Coach non nomina mai un'abilità o una classe) |

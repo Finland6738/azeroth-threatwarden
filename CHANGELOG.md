@@ -80,6 +80,16 @@ All notable changes to this project are documented here. The format follows
   never above a fact or a prediction and never an alert. The role is the Coach's, not the profile's. In the strip a
   hypothesis has no confidence pill, and its tooltip says *Basis: hypothesis*. The recorded tips use the new codes
   `E`–`H`. New words in English and Italian and wording rules WR-08–WR-12. Not verified in game.
+- M12.4: the *Signals* card, the report line and the manual of the role signals, behind the `rolesignals` switch (**off**).
+  Settings has a **Signals** card after *Alerts* (with the Coach on): three switches (*Another mob may change hands*,
+  *High threat on several mobs*, *Threat drops*) saved into the active profile, a note that what needs the combat log or
+  names abilities is not available, and *Needs the Dungeon Focus* / *Needs Time-to-Pull* where a tip cannot show; the
+  presets and *Reset to preset* keep them on. A report has one more line, **Percentage drops**, in the *Fight* card and
+  in each member's card: a calculated fact (when, which enemy, *from 90 % to 40 % in 0.5 s*, six lines at most), never a
+  hypothesis. The demo's player drops from 97 % to 58 % at 20 s so the strip shows the tip. The wiki has a new section
+  *Role signals* (every signal of the idea with its verdict and why: resisted taunts, resisted drops, redirected threat
+  and named abilities wait or are not possible), the card and the report line, in English and Italian; two new design
+  previews. Proposed answers in SPEC-09 Q56. Not verified in game.
 
 ## [0.11.0] - 2026-12-01
 

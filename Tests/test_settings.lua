@@ -1464,3 +1464,136 @@ describe("the Combat view card (SPEC-03 §7.7)", function()
 		isNil(f.show.buttons.combat)
 	end)
 end)
+
+describe("the Signals card (SPEC-04 §8.8, M12.4)", function()
+	local function ON(over)
+		local on = { zeroclutter = false, monitor = true, alerts = true, coach = true, recording = false, multitarget = true,
+			timetopull = true, profiles = false, heatmap = false, rolesignals = true }
+		for k, v in pairs(over or {}) do on[k] = v end
+		return on
+	end
+	before_boot(function(M) M.features = ON() end)
+	local function signals() return AzerothThreatwardenDB.settings.signals end
+
+	it("stands after Alerts and before Reset, with the three switches on", function()
+		local f = open()
+		truthy(f.cards[#f.cards - 1] == f.signalsCard, "before Reset")
+		truthy(f.cards[#f.cards - 2] == f.alertsCard, "after Alerts")
+		truthy(f.signalsCard:IsShown())
+		truthy(f.sigOtherMob.control:IsOn())
+		truthy(f.sigSpread.control:IsOn())
+		truthy(f.sigDrop.control:IsOn())
+		eq(f.sigOtherMob.label:GetText(), "Another mob may change hands (tank)")
+		eq(f.sigSpread.label:GetText(), "High threat on several mobs (healer)")
+		eq(f.sigDrop.label:GetText(), "Threat drops (all roles)")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("saves every switch at once, and each changes what the Coach shows", function()
+		local seen = {}
+		AzerothThreatwarden.Bus.On("SETTINGS_CHANGED", function(key) seen[#seen + 1] = key end)
+		local f = open()
+		f.sigOtherMob.control:Click()
+		f.sigSpread.control:Click()
+		f.sigDrop.control:Click()
+		deepEq(signals(), { otherMob = false, spread = false, drop = false })
+		deepEq(seen, { "account.settings.signals.otherMob", "account.settings.signals.spread",
+			"account.settings.signals.drop" })
+		f.sigDrop.control:Click()
+		eq(signals().drop, true)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("has no needs line with the Dungeon Focus and Time-to-Pull on, and says which one is missing", function()
+		local f = open()
+		falsy(f.sigNeedsPull:IsShown())
+		falsy(f.sigNeedsFocus:IsShown())
+		boot(function(M) M.features = ON{ timetopull = false } end)
+		f = open()
+		truthy(f.sigNeedsPull:IsShown())
+		eq(f.sigNeedsPull:GetText(), "Needs Time-to-Pull")
+		falsy(f.sigNeedsFocus:IsShown())
+		boot(function(M) M.features = ON{ multitarget = false, timetopull = false } end)
+		f = open()
+		eq(f.sigNeedsPull:GetText(), "Needs the Dungeon Focus")
+		eq(f.sigNeedsFocus:GetText(), "Needs the Dungeon Focus")
+		truthy(f.sigNeedsFocus:IsShown())
+	end)
+
+	it("keeps the switches on screen but inactive while the Coach is off", function()
+		local f = open()
+		f.coach.control:Click()
+		for _, row in ipairs({ f.sigOtherMob, f.sigSpread, f.sigDrop }) do
+			truthy(row:IsShown())
+			falsy(row.control:IsEnabled())
+		end
+		f.coach.control:Click()
+		truthy(f.sigDrop.control:IsEnabled())
+	end)
+
+	it("is not there with the `rolesignals` switch off or the Coach off, and the keys stay", function()
+		local count = #open().cards
+		boot(function(M) M.features = ON{ rolesignals = false } end)
+		local f = open()
+		isNil(f.signalsCard)
+		eq(#f.cards, count - 1)
+		eq(AzerothThreatwardenDB.settings.signals.drop, true, "the keys exist anyway")
+		boot(function(M) M.features = ON{ coach = false } end)
+		isNil(open().signalsCard)
+	end)
+
+	it("follows Reset settings back to the defaults", function()
+		local f = open()
+		f.sigDrop.control:Click()
+		f.sigSpread.control:Click()
+		f.reset:Click()
+		f.reset:Click()
+		truthy(f.sigDrop.control:IsOn())
+		truthy(f.sigSpread.control:IsOn())
+	end)
+
+	it("says it in Italian", function()
+		boot(function(M) M.player.locale = "itIT" end)
+		local f = open()
+		eq(f.sigDrop.label:GetText(), "Cali di threat (tutti i ruoli)")
+		eq(f.sigOtherMob.label:GetText(), "Un altro mob può cambiare di mano (tank)")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says Not saved on read-only data", function()
+		boot(function(M)
+			M.saved = { AzerothThreatwardenDB = { schema = 99 } }
+		end)
+		local f = open()
+		f.sigDrop.control:Click()
+		truthy(f.signalsCard.status:IsShown())
+		contains(f.signalsCard.status:GetText(), "Not saved")
+	end)
+end)
+
+describe("the Signals card changes what the Coach shows (M12.4)", function()
+	before_boot(function(M) M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true,
+		multitarget = false, profiles = false, heatmap = false, rolesignals = true } end)
+
+	local function demoRules()
+		local seen = {}
+		Mock.ns.Demo.Start()
+		for _ = 1, 30 * 5 do
+			Mock.Advance(0.2)
+			local tip = Mock.ns.Coach.Current()
+			if tip then seen[tip.rule] = true end
+		end
+		Mock.ns.Demo.Stop()
+		return seen
+	end
+
+	it("the threat drops switch gives D7 in the demo, and without it none", function()
+		local f = open()
+		truthy(demoRules().D7)
+		f.sigDrop.control:Click()
+		falsy(demoRules().D7)
+		f.sigDrop.control:Click()
+		truthy(demoRules().D7)
+		eq(#Mock.errors, 0)
+	end)
+end)

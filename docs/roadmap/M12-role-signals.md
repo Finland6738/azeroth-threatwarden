@@ -153,11 +153,19 @@ in `v0.11.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, wit
     idea B, its verdict and why (both languages), the SPEC-07 §4.2 table with the new keys;
   - previews of the card and of a hypothesis tip.
 - Done when:
-  - [ ] Every option changes what M12.3 shows; the manual lists every signal of idea B with its verdict; the texts fit
+  - [x] Every option changes what M12.3 shows; the manual lists every signal of idea B with its verdict; the texts fit
     at the minimum size in both languages.
 - Tests: additions to `test_settings.lua`, `test_reports.lua`, `test_ui_texts.lua`, `test_profiles.lua`,
   `test_demo.lua`.
 - Real client: the card's texts with the real fonts in both languages.
+- *Done (2026-12-02)*: the *Signals* card (`buildSignals`, `refreshSignals` in `UI/Settings.lua`) after *Alerts*, only with
+  `rolesignals`, `alerts` and `coach` on: three switches saved into the active profile, *Needs the Dungeon Focus* /
+  *Needs Time-to-Pull*, inactive with the Coach off, the note; the presets and *Reset to preset* needed no new control
+  (M12.2 keys). The report gets one **Percentage drops** row in the *Fight* card and in each unit's card (`words.drops`,
+  at most 6 lines, calculated, never *probably*), outside `SESSION_ROWS` and `UNIT_CELLS`. The demo's player falls from 97 %
+  to 58 % at 20 s, so the strip shows D7 (form `raw`, a fact). Wiki *Alerts and Coach* (new section *Role signals* with the
+  verdict of every idea-B signal), *Settings*, *Combat Reports* in both languages; SPEC-07 §4.2 table; previews
+  `settings-signals` and `coach-hypothesis`. New Q56. Counts at the end of the step in the changelog and the pull request.
 
 ### M12.5 — In-game checklist M12
 - Branch: `step/m12-5-checklist`

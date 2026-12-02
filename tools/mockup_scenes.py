@@ -187,6 +187,20 @@ def coach_unknown(theme):
     return mon_window(theme, "unavailable", body, quality(0), True) + tip(lines, 190)
 
 
+def coach_hypothesis(theme):
+    """A role signal of M12 (SPEC-04 §8.5): the player's own drop in the form scaled, a hypothesis: the strip has neither
+    the prediction mark nor a confidence pill, and the tooltip says the basis is a hypothesis and the cause is not known."""
+    rows = [mon_row(theme, "Bram", "warrior", "tank", "danger", 100, holder=True),
+            mon_row(theme, "Kor", "rogue", "dps", "safe", 52, trend="flat"),
+            mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 41, me=True),
+            mon_row(theme, "Sela", "priest", "healer", "safe", 12, trend="flat")]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", "Bram"), "+48")
+            + strip(T("COACH_DROP", 90, 41)) + mon_list(rows))
+    lines = [T("COACH_DROP", 90, 41), T("STRIP_WHY", T("COACH_WHY_DROP", 49, 0.5)),
+             T("STRIP_BASIS_ONLY", T("CAT_HYPOTHESIS")), T("STRIP_ADVICE"), T("STRIP_SINCE", 2)]
+    return mon_window(theme, "live", body, quality(100)) + tip(lines, 190)
+
+
 def alert_danger(theme):
     rows = [mon_row(theme, "Bram", "warrior", "tank", "danger", 100, holder=True),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "danger", 97, me=True, trend="up"),
@@ -447,6 +461,24 @@ def settings_alerts(theme):
                  + button(T("SET_RESET_BUTTON"), "wide"))
     cards = [alerts_card(), reset]
     return page(theme, 0, cards, LEFT) + page(theme, 0, cards, RIGHT, 330)
+
+
+# The Signals card of Settings (M12.4, with the `rolesignals` switch on): the three switches with the role each serves, the
+# note about what cannot be detected, and the line that says what a signal needs (left: the Dungeon Focus and
+# Time-to-Pull are on; right: Time-to-Pull is off, so another mob cannot change hands).
+def signals_card(pull):
+    inner = (row(T("SET_SIGNALS_OTHERMOB"), switch(True))
+             + ("" if pull else note(T("SET_SIGNALS_NEEDS_PULL")))
+             + row(T("SET_SIGNALS_SPREAD"), switch(True))
+             + row(T("SET_SIGNALS_DROP"), switch(True))
+             + note(T("SET_SIGNALS_NOTE"), "margin-top:12px"))
+    return card(T("SET_SIGNALS"), inner)
+
+
+def settings_signals(theme):
+    reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT_ALERTS"))}</div>'
+                 + button(T("SET_RESET_BUTTON"), "wide"))
+    return page(theme, 0, [signals_card(True), reset], LEFT) + page(theme, 0, [signals_card(False), reset], RIGHT)
 
 
 # The Combat view card of Settings (M9.4, with the `zeroclutter` switch on), for a player alone: the top of the card and
@@ -1191,6 +1223,9 @@ COACH_KINDS = [
      "La striscia del Coach per un tank: il secondo potrebbe superarti, con il margine"),
     ("coach-unknown", coach_unknown, ["nebula", "warden"], "Not enough data for advice, and why",
      "Dati insufficienti per un consiglio, e perché"),
+    ("coach-hypothesis", coach_hypothesis, ["nebula", "warden"],
+     "A role signal shown as a hypothesis: the player's drop, no prediction mark, no confidence, \"basis: hypothesis\"",
+     "Un segnale di ruolo mostrato come ipotesi: il calo del giocatore, senza segno di previsione né affidabilità, «base: ipotesi»"),
     ("alert-danger", alert_danger, ["nebula", "warden"],
      "An alert in the strip, with the border in the colour of its state",
      "Un avviso nella striscia, con il bordo nel colore del suo stato"),
@@ -1236,6 +1271,9 @@ MONITOR_KINDS = [
     ("settings-combat-view", settings_combat_view, ["nebula", "warden"],
      "Settings: the Combat view card, its top and the page scrolled down (v0.9.0)",
      "Impostazioni: la card Vista in combattimento, la parte alta e la pagina scorsa in basso (v0.9.0)"),
+    ("settings-signals", settings_signals, ["nebula", "warden"],
+     "Settings: the Signals card (role signals), with and without Time-to-Pull",
+     "Impostazioni: la card Segnali (segnali di ruolo), con e senza il Time-to-Pull"),
     ("settings-alerts", settings_alerts, ["nebula", "warden"],
      "Settings: the Alerts card with the note of the game's own threat warning",
      "Impostazioni: la card Avvisi con la nota dell'avviso della threat del gioco"),

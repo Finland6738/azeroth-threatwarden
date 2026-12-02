@@ -285,6 +285,21 @@ ns.Locale.Register("itIT", {
 	CAT_HYPOTHESIS = "ipotesi",
 	STRIP_BASIS_ONLY = "Base: %s",
 
+	-- Segnali di ruolo, impostazioni e report (M12.4, SPEC-04 §8.7-§8.8, interruttore `rolesignals`)
+	SET_SIGNALS = "Segnali",
+	SET_SIGNALS_OTHERMOB = "Un altro mob può cambiare di mano (tank)",
+	SET_SIGNALS_SPREAD = "Threat alta su più mob (guaritore)",
+	SET_SIGNALS_DROP = "Cali di threat (tutti i ruoli)",
+	SET_SIGNALS_NOTE = "I segnali che richiederebbero il combat log o nominerebbero le abilità non ci sono. Vedi il manuale.",
+	SET_SIGNALS_NEEDS_FOCUS = "Serve il Dungeon Focus",
+	SET_SIGNALS_NEEDS_PULL = "Serve il Time-to-Pull",
+	REPORT_METRIC_DROPS = "Cali della percentuale",
+	REPORT_NO_DROP = "Nessun calo registrato",
+	REPORT_DROPS_TOTAL = "%s registrati",
+	REPORT_DROP = "%s  %s: da %d %% a %d %% in %s",
+	REPORT_DROP_BY = "%s  %s su %s: da %d %% a %d %% in %s",
+	REPORT_DROPS_MORE = "e altri %d",
+
 	-- The Coach strip (SPEC-04 §3.1)
 	STRIP_IDLE = "I consigli compaiono in combattimento",
 	STRIP_MUTED = "Avvisi silenziati",

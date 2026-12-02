@@ -70,6 +70,7 @@ end
 local function metrics(card)
 	local out = {}
 	for _, row in ipairs(card.rows) do if row:IsShown() then out[row.cell.key] = row end end
+	if card.drops and card.drops:IsShown() then out.drops = card.drops end
 	return out
 end
 
@@ -856,5 +857,105 @@ end
 		for i, card in ipairs(expected) do eq(view.report.cards[i], card) end
 		eq(view.report.cards[4], view.units[1])
 		eq(#view.report.cards, 3 + #view.data.units)
+	end)
+end)
+
+describe("the percentage drops of the report (M12.4, SPEC-04 §8.7)", function()
+	local function ON()
+		local on = ALL()
+		on.rolesignals = true
+		return on
+	end
+	before_boot(function(M) M.features = ON() end)
+
+	-- 20 s at 2 Hz: Bram (tank) holds Gorrak; the player is at 90 % and falls to 40 % at 6.5 s (and `again` at 16 s).
+	local function dropFight(falls)
+		local rows = {}
+		for t = 0, 195, 5 do
+			local p = 900
+			for _, at in ipairs(falls) do if t >= at then p = (t >= at + 30) and 900 or 400 end end
+			rows[#rows + 1] = { t, 1, 1, p, "0" }
+			rows[#rows + 1] = { t, 1, 2, 1000, "3" }
+		end
+		return add{ dur = 200, rows = rows, events = {
+			{ 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "v" }, { 0, "T", 1 }, { 0, "A", 1, 2, 0, "1" },
+			{ 0, "S", 1, 1, 0, "S", "-" }, { 200, "c" } } }
+	end
+
+	local function select_(s)
+		local view = openTab()
+		view:Select(s.id)
+		return view
+	end
+
+	it("has a row in the Fight card and one in each unit's card, calculated, never a hypothesis", function()
+		local view = select_(dropFight({ 65 }))
+		local fight = metrics(view.fight)
+		notNil(fight.drops)
+		eq(fight.drops.marker.label:GetText(), L().CAT_CALCULATED)
+		eq(fight.drops.label:GetText(), "Percentage drops")
+		local lines = {}
+		for line in fight.drops.value:GetText():gmatch("[^\n]+") do lines[#lines + 1] = line end
+		eq(lines[1], "1 recorded")
+		eq(lines[2], "0:06  Testchar on Gorrak: from 90 % to 40 % in 0.5 s")
+		local mine = metrics(view.units[1])
+		eq(mine.drops.value:GetText(), "1 recorded\n0:06  Gorrak: from 90 % to 40 % in 0.5 s")
+		eq(mine.drops.marker.label:GetText(), L().CAT_CALCULATED)
+		contains(tooltip(mine.drops), L().REPORTS_TIP_CATEGORY:format(L().CAT_CALCULATED))
+		for _, text in ipairs({ fight.drops.value:GetText(), mine.drops.value:GetText() }) do
+			falsy(text:lower():find("probabl") or text:lower():find("hypothes"))
+		end
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says No drop recorded for a unit without one, and the tank's row never drops", function()
+		local view = select_(dropFight({ 65 }))
+		local bram = metrics(view.units[2])
+		eq(bram.drops.value:GetText(), "No drop recorded")
+		select_(dropFight({}))
+		eq(metrics(Mock.ns.Window:Frame().pages.reports.view.fight).drops.value:GetText(), "No drop recorded")
+	end)
+
+	it("shows at most Report.DROPS_SHOWN lines and says how many more", function()
+		eq(Mock.ns.Report.DROPS_SHOWN, 6)
+		Mock.ns.Report.DROPS_SHOWN = 2
+		local view = select_(dropFight({ 65, 105, 145, 185 }))
+		local mine = metrics(view.units[1]).drops.value:GetText()
+		local lines = {}
+		for line in mine:gmatch("[^\n]+") do lines[#lines + 1] = line end
+		eq(#lines, 4, mine)
+		eq(lines[1], "4 recorded")
+		eq(lines[4], "and 2 more")
+	end)
+
+	it("says Not available when nothing is readable, with an unknown marker and the reason", function()
+		add{ events = { { 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "n", "S" }, { 400, "c" } },
+			rows = { { 10, 1, 1, nil, "S" } } }
+		Mock.Reload()
+		local s = sessions()[1]
+		s.q.v = { 0, 0 }
+		s.q.x = { 80, 80 }
+		local view = select_(s)
+		local fight = metrics(view.fight)
+		eq(fight.drops.value:GetText(), L().REPORT_NA)
+		eq(fight.drops.marker.label:GetText(), L().CAT_UNKNOWN)
+		contains(tooltip(fight.drops), L().REPORT_WHY_SECRET)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("is the report of v0.11.0 with the switch off: no row, nothing computed", function()
+		boot(function(M) M.features = ALL() end)
+		local view = select_(dropFight({ 65 }))
+		isNil(view.fight.drops)
+		isNil(view.data.drops)
+		isNil(view.units[1].drops)
+	end)
+
+	it("says it in Italian", function()
+		boot(function(M) M.features = ON(); M.player.locale = "itIT" end)
+		local view = select_(dropFight({ 65 }))
+		local mine = metrics(view.units[1])
+		eq(mine.drops.label:GetText(), "Cali della percentuale")
+		eq(mine.drops.value:GetText(), "1 registrati\n0:06  Gorrak: da 90 % a 40 % in 0.5 secondi")
 	end)
 end)

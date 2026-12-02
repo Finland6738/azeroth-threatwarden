@@ -785,6 +785,14 @@ nelle due lingue.
   *Insufficient data* (`few-values`) per un'unità con meno di 3 righe con un numero; categoria stimata e `lower` con la
   copertura parziale dell'unità (e della sessione se ce n'è una). Con l'interruttore spento il report è quello della
   `v0.11.0`, e anche acceso il resto del report non cambia (test).
+- **Realizzato in M12.4** (la riga e le sue parole; [Q56](SPEC-09-risks-open-questions.md)): `UI/Reports.lua` ha una
+  riga in più nella card *Fight* (`card.drops`, da `report.drops`: il totale e ogni calo con l'unità, *0:06  Testchar on
+  Gorrak: from 90 % to 40 % in 0.5 s*) e una nella card di ogni unità (`report.drops.units[i]`, senza il nome dell'unità),
+  solo con l'interruttore; le parole sono `words.drops` di `Data/Report.lua` (chiavi `REPORT_METRIC_DROPS`,
+  `REPORT_NO_DROP`, `REPORT_DROPS_TOTAL`, `REPORT_DROP`, `REPORT_DROP_BY`, `REPORT_DROPS_MORE`), al più
+  `Report.DROPS_SHOWN` = 6 righe. La riga **non** è in `Report.SESSION_ROWS` né in `Report.UNIT_CELLS`: `report.rows` e le
+  celle delle unità restano quelle della `v0.11.0`. Un'unità con una nota intera (*Insufficient data*) non ha la riga; il
+  tooltip è quello delle altre metriche (categoria, motivo, limite inferiore).
 
 ### 8.8 Impostazioni, profili e preset
 
@@ -811,6 +819,14 @@ predefiniti hanno un solo posto, `Config.SIGNALS_DEFAULTS`. Dettaglio in
   (all roles)*), la nota *Signals that would need the combat log or name abilities are not available. See the manual.*
   e le righe *Needs the Dungeon Focus* / *Needs Time-to-Pull* quando T8 e D6 non possono valere. Con il Coach spento i
   controlli restano visibili e inattivi; con dati in sola lettura *Not saved* come nelle altre card.
+- **Realizzato in M12.4** (`UI/Settings.lua`, `buildSignals`, `refreshSignals`): la card c'è con `rolesignals`, `alerts` e
+  `coach` accesi, subito dopo *Alerts* (e prima di *Recording*); i tre interruttori scrivono `settings.signals.*` con
+  `Config:Set`, quindi nel profilo attivo (SPEC-07 §4); la riga *Needs the Dungeon Focus* sta sotto il secondo e sotto il
+  primo con `multitarget` spento, *Needs Time-to-Pull* sotto il primo con `multitarget` acceso e `timetopull` spento;
+  con il Coach spento gli interruttori restano visibili e inattivi; sale e si ridisegna con *Reset settings*. I
+  preset e *Reset to preset* li fa già `Data/Profiles` dalle chiavi di M12.2 (tutte accese): la card *Profile* non ha
+  controlli nuovi. I testi stanno nelle due lingue e vanno a capo e si impilano come le altre righe di controllo (provato
+  a 300 px).
 
 ### 8.9 Interruttore, eventi, diagnostica e demo
 
@@ -826,7 +842,8 @@ predefiniti hanno un solo posto, `Config.SIGNALS_DEFAULTS`. Dettaglio in
   sezione la aggiunge `Data/ThreatDrop.lua` al login con `AddDebugSection` (come *Clutter*), dopo *Threat scanner*;
   le righe dicono anche le costanti di `ThreatDrop.RULES`, le righe seguite e gli aggiornamenti; i contatori di T8, T9,
   D6 e D7 (`ThreatDrop.shown`) li fa salire il Coach da M12.3.
-- **Demo** (M12.4): il copione inventato ha un calo del giocatore (forma `scaled`), così la striscia mostra D7; nella
+- **Demo** (M12.4): il copione inventato ha un calo del giocatore (a 20 s da 97 % a 58 % in mezzo secondo; la demo ha la
+  threat grezza, quindi la forma è `raw`, un fatto calcolato: *Your threat dropped*, [Q56](SPEC-09-risks-open-questions.md)), così la striscia mostra D7; nella
   demo D6 e T8 non valgono (la demo non ha altri mob con un tempo); `demo = true`, nulla si registra.
 - **Costo** (M12.2): `ThreatDrop` lavora a `THREAT_UPDATED` su al più `maxUnits` righe, con pochi confronti per riga e
   array fatti con la riga; al più il **3 %** in più del tick del monitor con l'interruttore acceso (misura offline come

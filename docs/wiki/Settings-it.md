@@ -125,7 +125,7 @@ cambiarlo. I profili sono comuni a tutti i tuoi personaggi; il profilo in uso si
 |---|---|
 | le soglie di Attenzione e Pericolo, l'ordine dell'elenco, *Tienimi in cima* | lingua, tema, effetti, animazioni, font |
 | gli avvisi: acceso o spento, messaggio, effetto visivo, suono, attesa, avvisi sugli altri, il tuo pet, avvisi sugli altri mob | la finestra, il pulsante della minimappa |
-| il Threat Coach, *Segui gli altri mob* | letture al secondo, unità per lettura, quando si mostra la finestra, *Segui il bersaglio di un alleato* |
+| il Threat Coach, *Segui gli altri mob*, i segnali di ruolo (dalla `v0.12.0`) | letture al secondo, unità per lettura, quando si mostra la finestra, *Segui il bersaglio di un alleato* |
 | la heatmap (dalla `v0.8.0`) | quanti mob si seguono, le targhe, la registrazione |
 
 **Che cosa tiene un profilo nuovo.** Le soglie sono 82 % e 91 % per ogni ruolo. *Tienimi in cima* è acceso per Guaritore e
@@ -293,6 +293,31 @@ Ogni modifica si applica subito.
 Se l'avviso della threat del gioco è acceso (nelle opzioni del gioco), la card dice che potresti ricevere due avvisi
 per la stessa cosa, e lascia a te la scelta: l'addon non cambia mai l'impostazione del gioco. Per silenziare gli
 avvisi per un po', o quelli su una sola unità, vedi [[Avvisi e Coach|Alerts-and-Coach-it#silenziare]].
+
+## Segnali
+
+> **Costruita, ma spenta**, anche nella `v0.11.0`: arriverà in una versione successiva (`v0.12.0`). Non verificata in
+> gioco. La card c'è solo con la card *Avvisi* e il Threat Coach accesi.
+
+Salvata nel [[profilo|Settings-it#profili-per-ruolo]] attivo, subito dopo *Avvisi*. Che cosa sono i segnali, e che cosa
+non possono essere, è in [[Avvisi e Coach|Alerts-and-Coach-it#segnali-di-ruolo]]. Ogni modifica si applica subito.
+
+![La card Segnali, con e senza il Time-to-Pull, tema Nebula](../specs/mockups/previews/settings-signals-nebula.webp)
+
+*Anteprima di progetto, non uno screenshot.*
+
+| Opzione | Cosa fa | Predefinito |
+|---|---|---|
+| Un altro mob può cambiare di mano (tank) | il consiglio che un altro mob che tieni tu può essere preso presto | sì |
+| Threat alta su più mob (guaritore) | il consiglio *cura meno* quando sei in Attenzione o più su almeno 2 mob | sì |
+| Cali di threat (tutti i ruoli) | i consigli sul tuo calo (per tutti) e sul calo di un altro mentre fai il tank | sì |
+
+Tutte e tre sono accese nei tre profili: il Coach mostra già a ogni ruolo solo i suoi consigli, e un interruttore che il
+tuo ruolo non usa tiene il suo valore per quando il ruolo cambia. *Serve il Time-to-Pull* o *Serve il Dungeon Focus*
+sotto un interruttore dice perché un consiglio non può comparire (i primi due servono il Dungeon Focus; il primo anche il
+Time-to-Pull). Con il Threat Coach spento gli interruttori restano visibili ma inattivi. La nota sotto dice che i segnali
+che richiederebbero il combat log o nominerebbero le abilità non ci sono. *Ripristina il preset* del profilo li riaccende
+tutti e tre.
 
 ## Registrazione
 

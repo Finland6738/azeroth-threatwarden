@@ -749,3 +749,31 @@ describe("the keys of the role signals in the profiles (M12.2, SPEC-04 §8.8, SP
 		eq(profile("damager").signals.drop, true)
 	end)
 end)
+
+describe("the Signals card and the profiles (M12.4, SPEC-04 §8.8)", function()
+	before_boot(function(M) M.features = { monitor = true, alerts = true, coach = true, rolesignals = true, profiles = true,
+		zeroclutter = false, heatmap = false } end)
+
+	it("shows the active profile's switches, a switch brings each profile's own, and Reset puts the preset back", function()
+		local ATW = AzerothThreatwarden
+		ATW.Window:OpenPage("settings")
+		local f = ATW.SettingsWindow.View().settings
+		truthy(f.signalsCard)
+		truthy(f.sigSpread.control:IsOn())
+		P().Switch("healer", "manual")
+		f.sigSpread.control:Click()
+		falsy(f.sigSpread.control:IsOn())
+		eq(profile("healer").signals.spread, false)
+		P().Switch("tank", "manual")
+		ATW.SettingsWindow.View():Refresh()
+		truthy(f.sigSpread.control:IsOn(), "the tank's own")
+		P().Switch("healer", "manual")
+		ATW.SettingsWindow.View():Refresh()
+		falsy(f.sigSpread.control:IsOn(), "the healer's own")
+		f.profileReset:Click()
+		f.profileReset:Click()
+		truthy(f.sigSpread.control:IsOn(), "the preset has all three on")
+		eq(profile("healer").signals.spread, true)
+		eq(#Mock.errors, 0)
+	end)
+end)

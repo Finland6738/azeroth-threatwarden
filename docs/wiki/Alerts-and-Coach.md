@@ -106,3 +106,47 @@ and it says *Not enough data for advice* (with why) when the game does not give 
 
 Which threat data WoW Forever gives is still being checked: with *state only* data the messages have no numbers, and
 with unreadable data there is nothing to alert about.
+
+## Role signals
+
+> **Built, but switched off**, also in `v0.11.0`: it will come in a later release (`v0.12.0`). Not verified in the game.
+> Settings has a [[Signals card|Settings#signals]] for it, and the demo shows one of the tips.
+
+Four more tips for your role, from the same data the monitor already reads. They are **hypotheses** where the data
+cannot say more: they say *probably*, they never name a cause, an ability or a class, and they are never an alert (no
+sound, no border). Hold the mouse over the strip to read the reason and *Basis: hypothesis*; a hypothesis has neither
+the prediction mark nor a confidence pill. The cause is never known: a threat can drop because of a full gap in the
+readings, a change of who holds the enemy, or many things the addon cannot see.
+
+![A role signal shown as a hypothesis: your threat probably dropped](../specs/mockups/previews/coach-hypothesis-nebula.webp)
+
+*Design preview, not a screenshot, with invented data.*
+
+| Tip | For | When it shows | What it is |
+|---|---|---|---|
+| *Kor may take another mob in about 4 s* | tank | another mob **you hold** may change hands within 10 s (needs the Dungeon Focus and Time-to-Pull) | predicted, with its confidence |
+| *Kor's threat probably dropped: 80 % to 31 %* | tank | while you hold the enemy, someone who was at Warning or more fell by at least 25 points in a second | hypothesis; with the game's raw threat readable, *Kor's threat dropped* and a calculated fact |
+| *High threat on 2 mobs: ease off healing* | healer | you are at Warning or above on at least 2 mobs (needs the Dungeon Focus) | calculated |
+| *Your threat probably dropped: 90 % to 41 %* | damage dealer, healer | your own percentage fell by at least 25 points in a second, from at least 50 % | hypothesis, or calculated with raw threat |
+
+A drop is counted only between readings that are close in time, with **no gap, no stale reading and no change of who
+holds the enemy** in between, with the same holder for at least 3 seconds, and at most once every 3 seconds for the
+same unit and enemy. Someone who **leaves the list** has not dropped. The tip stays 5 seconds and has the lowest
+priority: a fact or a prediction about the same fight always comes first.
+
+### What it cannot do, and why
+
+The idea behind these tips was to also show resisted taunts, resisted threat drops, redirected threat and the
+abilities that do these. WoW Forever gives addons **no combat log**, and recognising an ability means naming it,
+which the addon does not do. So, signal by signal:
+
+| Signal | Verdict | Why |
+|---|---|---|
+| A damage dealer closing in on the monitored enemy (tank) | **built** | it is the existing *the second may overtake you*: the percentage is already 100 at the pull, for melee and for ranged |
+| A damage dealer closing in on **another** enemy (tank) | **built** | the tip about another mob above, with the pull time of the Dungeon Focus |
+| The healer's threat on several enemies | **built** | a count of the enemies where the healer is at Warning or above |
+| A threat drop seen in the readings | **built, as a hypothesis** | a calculated fall of the percentage; what caused it is not known |
+| A resisted taunt | **waits** | it needs the combat log (not there) or recognising the taunt among the group's casts, i.e. naming abilities: waits for the probe and for your decision (SPEC-09 Q42) |
+| A resisted threat drop | **waits** | without recognising the ability, the absence of a drop says nothing |
+| Redirected threat | **not possible** | the amount cannot be told apart from the tank's other threat; seeing the aura would mean recognising it |
+| Precise abilities, by name | **waits** | recognising them means naming them, which Threatwarden does not do (the Coach never names an ability or a class) |
