@@ -203,13 +203,16 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Blocked and forbidden actions (M8.3, SPEC-07 §3.5, SPEC-09 Q29)
 ---------------------------------------------------------------------------------------------------------------------
--- While the overlay on the game's raid frames is on (UI/RaidOverlay.lua calls WatchActions(true)), the client's
--- ADDON_ACTION_BLOCKED and ADDON_ACTION_FORBIDDEN (RestrictedActions in the dump: the addon's name and the function)
--- are counted: all of them, and those that name this addon. The function is kept as a fixed word of the client (a
--- secret or anything that is not a short plain name is "?"). Nothing is registered while the overlay is off; the
--- counts last for the session, from the first time it was on. The game's taint log stays the owner's check (Q29).
+-- While the overlay on the game's raid frames is on (UI/RaidOverlay.lua) or the addon's nameplates are (UI/Plates.lua,
+-- M14.4, SPEC-10 §12), each calls WatchActions(true, who), the client's ADDON_ACTION_BLOCKED and ADDON_ACTION_FORBIDDEN
+-- (RestrictedActions in the dump: the addon's name and the function) are counted: all of them, and those that name this
+-- addon. The function is kept as a fixed word of the client (a secret or anything that is not a short plain name is
+-- "?"). Nothing is registered while no part watches; the counts last for the session, from the first time one did.
+-- Diag.OnAction(fn) calls fn(kind, ours) for each one counted (the plates' fallback of SPEC-10 §5.3). The game's taint
+-- log stays the owner's check (Q29).
 Diag.actions = { watching = false, since = nil, blocked = 0, forbidden = 0, blockedOurs = 0, forbiddenOurs = 0,
-	last = nil }
+	last = nil, by = {} }
+local actionListeners = {}
 
 local function plainWord(v)
 	if Compat and Compat.IsSecret(v) then return nil end
@@ -225,17 +228,25 @@ function Diag.ActionSeen(kind, addonName, fn)
 	local ours = plainWord(addonName) == ADDON_NAME
 	if ours then a[kind .. "Ours"] = a[kind .. "Ours"] + 1 end
 	a.last = ("%s %s%s"):format(kind, plainWord(fn) or "?", ours and " (this addon)" or "")
+	for i = 1, #actionListeners do pcall(actionListeners[i], kind, ours) end
 	return ours
+end
+
+-- fn(kind, ours) after each action counted.
+function Diag.OnAction(fn)
+	if type(fn) == "function" then actionListeners[#actionListeners + 1] = fn end
 end
 
 local actionEvents = { ADDON_ACTION_BLOCKED = "blocked", ADDON_ACTION_FORBIDDEN = "forbidden" }
 local watcher
 
--- Starts (true) or stops (false) counting. Returns true when the events are registered now.
-function Diag.WatchActions(on)
+-- `who` ("overlay" by default, "plates") starts (true) or stops (false) watching; the events are registered while one
+-- part watches. Returns true when they are registered now.
+function Diag.WatchActions(on, who)
 	local a = Diag.actions
-	on = on == true
-	if on == a.watching then return a.watching end
+	a.by[type(who) == "string" and who or "overlay"] = on == true or nil
+	local want = next(a.by) ~= nil
+	if want == a.watching then return a.watching end
 	if not watcher then
 		local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
 		if not AceEvent then return false end
@@ -243,23 +254,25 @@ function Diag.WatchActions(on)
 		AceEvent:Embed(watcher)
 	end
 	for event, kind in pairs(actionEvents) do
-		if on then
+		if want then
 			watcher:RegisterEvent(event, function(_, addonName, fn) Diag.ActionSeen(kind, addonName, fn) end)
 		else
 			watcher:UnregisterEvent(event)
 		end
 	end
-	a.watching = on
-	if on and not a.since then a.since = Compat and Compat.Now() or 0 end
-	return on
+	a.watching = want
+	if want and not a.since then a.since = Compat and Compat.Now() or 0 end
+	return want
 end
 
--- The lines of the *Heatmap* section of /atw debug about them (English, numbers and fixed words).
+-- The lines of the *Heatmap* and *Nameplates* sections of /atw debug about them (English, numbers and fixed words).
 function Diag.ActionLines()
 	local a = Diag.actions
-	if not a.since then return { "blocked and forbidden actions: not counted (the raid frame overlay was never on)" } end
+	if not a.since then
+		return { "blocked and forbidden actions: not counted (neither the raid frame overlay nor the nameplates were on)" }
+	end
 	return {
-		("blocked and forbidden actions since the overlay was first on (%s now): blocked %d (this addon %d), forbidden %d (this addon %d)")
+		("blocked and forbidden actions since first counted (%s now): blocked %d (this addon %d), forbidden %d (this addon %d)")
 			:format(a.watching and "counting" or "not counting", a.blocked, a.blockedOurs, a.forbidden, a.forbiddenOurs),
 		"last: " .. (a.last or "none"),
 	}

@@ -262,6 +262,8 @@ Compat.APIS = {
 		all = true, check = "exists", since = "M14", probe = "P14" },
 	{ id = "plates.ForUnit", paths = { "C_NamePlate.GetNamePlateForUnit" }, check = "exists", since = "M14",
 		probe = "P14" },
+	-- the guard on the game's unit frame of a plate (M14.4, SPEC-10 §5.2): hooksecurefunc(unitFrame, "SetAlpha")
+	{ id = "plates.Hook", paths = { "hooksecurefunc" }, check = "exists", since = "M14", probe = "P14" },
 	-- the enumerations of the status bar methods (interface code, not in the dump): looked up when a part is filled
 	{ id = "plates.BarEnums", paths = { "Enum.StatusBarInterpolation", "Enum.StatusBarTimerDirection" }, all = true,
 		check = "read", since = "M14", probe = "game" },
@@ -1072,9 +1074,9 @@ end
 -- and the hand-overs of secret values to the plates' own widgets.
 ---------------------------------------------------------------------------------------------------------------------
 -- The game's nameplate frames are only looked up here: C_NamePlate.GetNamePlateForUnit(unit, false) (never the forbidden
--- ones), their IsForbidden() and the `UnitFrame` field read with rawget. No field of theirs is written, nothing is
--- hooked and no other method is called in M14.3; hiding and giving back the game's unit frame (§5) come with M14.4.
--- No CVar is ever written (NP-02). Whether the lookup finds every enemy plate is [probe P14].
+-- ones), their IsForbidden() and the `UnitFrame` field read with rawget. No field of theirs is written and no other
+-- method is called, but SetAlpha and the guard's two hooks on the unit frame (M14.4, §5, below). No CVar is ever
+-- written (NP-02). Whether the lookup finds every enemy plate is [probe P14].
 local Plates = {}
 Compat.Plates = Plates
 
@@ -1137,6 +1139,136 @@ function Plates.GameUnitFrame(plateFrame)
 	if isForbidden == nil then return nil, "error" end
 	if isForbidden then return nil, "forbidden" end
 	return unitFrame, nil
+end
+
+-- Whether a nameplate frame of the game may get a child of the addon: true, or nil and why ("no-frame", "forbidden",
+-- "error"). Its IsForbidden is the only method called (NAME_PLATE_CREATED hands the frame over, M14.4).
+function Plates.Usable(plateFrame)
+	if type(plateFrame) ~= "table" or IsSecret(plateFrame) then return nil, "no-frame" end
+	local isForbidden = forbidden(plateFrame)
+	if isForbidden == nil then return nil, "error" end
+	if isForbidden then return nil, "forbidden" end
+	return true, nil
+end
+
+-- Hiding and giving back the game's unit frame (M14.4, SPEC-10 §5; ADR 0023). The technique (the alpha of the game's
+-- `UnitFrame` and a guard hooked on it) is the one ThreatPlates and Plater use on this client, read for their technique
+-- only and rewritten here (ADR 0025); where they move the game's frame, Threatwarden does not (SPEC-09 Q68).
+--   * the only writes: unitFrame:SetAlpha(0) to hide it, unitFrame:SetAlpha(1) to give it back;
+--   * the guard: the first time a unit frame is hidden, hooksecurefunc(unitFrame, "SetAlpha", guard) and
+--     unitFrame:HookScript("OnShow", guard), once per frame for good (a hook cannot be removed: given back, the
+--     guard finds the frame out of its table and does nothing). While the addon keeps the frame hidden the guard puts
+--     the alpha back to 0, with a flag that keeps it out of its own hook, and tells the plates (Plates.onGuard);
+--   * never Hide, Show, SetShown, SetParent, ClearAllPoints, SetPoint, a field, a script, an event of the game's frame.
+-- Whether the alpha holds, how often the game puts it back and whether it can be set in combat are [probe P14].
+Plates.ALPHA_IN_COMBAT = true            -- [probe P14]: SetAlpha on the game's unit frame is allowed in combat
+Plates.alphaInCombat = Plates.ALPHA_IN_COMBAT   -- false once a blocked action blames the addon in combat (§5.3)
+Plates.onGuard = nil                     -- function(plateFrame, how) of the plates (UI/Plates.lua): "returned", "lost"
+Plates.guardStats = { returned = 0, lost = 0, hooked = 0, hookFailed = 0 }
+
+local hiddenOf = setmetatable({}, { __mode = "kv" })   -- plateFrame -> its unit frame while the addon keeps it hidden
+local plateOfUnitFrame = setmetatable({}, { __mode = "kv" })   -- unit frame -> its plateFrame, from the first hide
+local hooked = setmetatable({}, { __mode = "k" })       -- unit frame -> true once the guard's two hooks are on it
+local guarding = false                                   -- our own SetAlpha is running: the guard stays out
+
+local function lockedOut()
+	return not Plates.alphaInCombat and Compat.InCombatLockdown()
+end
+
+local function setAlpha(unitFrame, alpha)
+	guarding = true
+	local ok = pcall(unitFrame.SetAlpha, unitFrame, alpha)
+	guarding = false
+	return ok
+end
+
+local function tell(plateFrame, how)
+	local fn = Plates.onGuard
+	if type(fn) == "function" then pcall(fn, plateFrame, how) end
+end
+
+-- Hooked on SetAlpha (self, alpha) and on OnShow (self): the game put the frame back on screen.
+local function guard(self, alpha)
+	if guarding then return end
+	local plateFrame = plateOfUnitFrame[self]
+	if plateFrame == nil or hiddenOf[plateFrame] ~= self then return end   -- given back: nothing
+	if alpha ~= nil and not IsSecret(alpha) and alpha == 0 then return end   -- the game hid it too
+	local s = Plates.guardStats
+	if lockedOut() or not setAlpha(self, 0) then
+		hiddenOf[plateFrame] = nil   -- the game's frame is on screen again: the plates give theirs up (NP-13)
+		s.lost = s.lost + 1
+		tell(plateFrame, "lost")
+		return
+	end
+	s.returned = s.returned + 1
+	tell(plateFrame, "returned")
+end
+
+local function hook(unitFrame)
+	if hooked[unitFrame] then return end
+	hooked[unitFrame] = true
+	local s = Plates.guardStats
+	local hookFn = Resolve("hooksecurefunc")
+	local okAlpha = type(hookFn) == "function" and pcall(hookFn, unitFrame, "SetAlpha", guard)
+	local okShow = pcall(unitFrame.HookScript, unitFrame, "OnShow", guard)
+	if okAlpha and okShow then s.hooked = s.hooked + 1 else s.hookFailed = s.hookFailed + 1 end
+end
+
+-- Plates.HideGameFrame(plateFrame) -> true, or false and why: "no-frame" (no unit frame yet: the game's handler has
+-- not run), "forbidden", "error", "combat" (the alpha is set out of combat only, §5.3), "blocked" (the client blocked
+-- it just now). Allocation-free after the first time a frame is hidden.
+function Plates.HideGameFrame(plateFrame)
+	local unitFrame, why = Plates.GameUnitFrame(plateFrame)
+	if not unitFrame then return false, why end
+	if lockedOut() then
+		if hiddenOf[plateFrame] == unitFrame then return true, nil end   -- still hidden from before the fight
+		return false, "combat"
+	end
+	hook(unitFrame)
+	plateOfUnitFrame[unitFrame] = plateFrame
+	hiddenOf[plateFrame] = unitFrame
+	local before = Plates.alphaInCombat
+	if not setAlpha(unitFrame, 0) then
+		hiddenOf[plateFrame] = nil
+		return false, "error"
+	end
+	if before and not Plates.alphaInCombat then   -- a blocked action blamed the addon during the call
+		hiddenOf[plateFrame] = nil
+		return false, "blocked"
+	end
+	return true, nil
+end
+
+-- Plates.ShowGameFrame(plateFrame) -> true (given back, or never hidden by the addon: "not-hidden"), or false and why:
+-- "combat" (still hidden: the alpha is set out of combat only), "error". Only a frame the addon hid is touched.
+function Plates.ShowGameFrame(plateFrame)
+	if type(plateFrame) ~= "table" then return true, "not-hidden" end
+	local unitFrame = hiddenOf[plateFrame]
+	if unitFrame == nil then return true, "not-hidden" end
+	if lockedOut() then return false, "combat" end
+	hiddenOf[plateFrame] = nil   -- first: the guard leaves it alone from now on
+	if not setAlpha(unitFrame, 1) then return false, "error" end
+	return true, nil
+end
+
+-- Whether the addon keeps the game's unit frame of this plate hidden.
+function Plates.IsHidden(plateFrame) return type(plateFrame) == "table" and hiddenOf[plateFrame] ~= nil end
+
+-- Every game frame the addon keeps hidden, given back (PLAYER_LOGOUT, the plates turned off). Returns how many were
+-- given back and how many are left (combat, §5.3).
+function Plates.ShowAllGameFrames()
+	local given, left = 0, 0
+	for plateFrame in pairs(hiddenOf) do
+		if Plates.ShowGameFrame(plateFrame) then given = given + 1 else left = left + 1 end
+	end
+	return given, left
+end
+
+-- How many game frames the addon keeps hidden now.
+function Plates.HiddenCount()
+	local n = 0
+	for _ in pairs(hiddenOf) do n = n + 1 end
+	return n
 end
 
 -- The hand-overs (§3, ADR 0024): each calls the game and gives its answer to a widget of the plates in the same

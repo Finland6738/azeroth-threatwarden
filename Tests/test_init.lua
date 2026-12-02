@@ -53,6 +53,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/UI/Shortcuts.lua",
 			"AzerothThreatwarden/UI/CoachStrip.lua", "AzerothThreatwarden/UI/FocusList.lua",
 			"AzerothThreatwarden/UI/ThreatList.lua", "AzerothThreatwarden/UI/RaidOverlay.lua",
+			"AzerothThreatwarden/UI/Plates.lua",
 			"AzerothThreatwarden/UI/DiagnosticsBox.lua", "AzerothThreatwarden/UI/Window.lua",
 			"AzerothThreatwarden/UI/MobWindow.lua", "AzerothThreatwarden/UI/Launcher.lua", "AzerothThreatwarden/UI/Settings.lua",
 			"AzerothThreatwarden/UI/SettingsWindow.lua",

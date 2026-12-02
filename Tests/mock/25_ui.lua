@@ -113,7 +113,7 @@ local function cascade(widget, script)
 end
 local function parentVisible(widget)
 	local p = widget._parent
-	return not p or p:IsVisible()
+	return not p or Widget.IsVisible(p)   -- the client's own check: not a touch of the parent (57_nameplates.lua)
 end
 function Widget:Show()
 	if not self._shown then

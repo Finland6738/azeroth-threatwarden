@@ -38,6 +38,14 @@ end
 
 local function show(token, key, opts) return Mock.plates.Show(token, key, opts) end
 
+-- The registry alone: the plates of UI/Plates.lua (M14.4) take the `plates` consumer at login when the switch is on;
+-- these tests turn them off with their setting, so that the consumers are only the test's.
+local function alone()
+	Mock.ns.Config.db.account.settings.plates = { enabled = false }
+	Mock.ns.PlateFrames.Refresh()
+	falsy(P().Wanted("plates"))
+end
+
 describe("nothing without a consumer (SPEC-10 §4.1, NP-09)", function()
 	before_boot(world)
 
@@ -73,13 +81,15 @@ describe("the consumers and the sweep (SPEC-10 §4.1)", function()
 	end)
 
 	it("sweeps nameplate1-40 at the first consumer, in token order, and empties the registry at the last", function()
+		alone()
+		local sweeps = P().stats.sweeps   -- the plates' own sweep at login (M14.4)
 		show("nameplate5", "boar")
 		show("nameplate2", "orc")
 		show("nameplate9", "guard")
 		local got = record()
 		truthy(P().Want("preaggro", true))
 		deepEq(got, { "PLATE_ADDED nameplate2 enemy", "PLATE_ADDED nameplate5 enemy", "PLATE_ADDED nameplate9 friendly" })
-		eq(P().stats.sweeps, 1)
+		eq(P().stats.sweeps, sweeps + 1)
 		eq(P().Count(), 3)
 		eq(P().Count("enemy"), 2)
 		local order = {}
@@ -87,7 +97,7 @@ describe("the consumers and the sweep (SPEC-10 §4.1)", function()
 		deepEq(order, { "nameplate2", "nameplate5", "nameplate9" })
 		clear(got)
 		truthy(P().Want("plates", true), "a second consumer: no second sweep")
-		eq(P().stats.sweeps, 1)
+		eq(P().stats.sweeps, sweeps + 1)
 		deepEq(got, {})
 		truthy(P().Want("preaggro", false), "still running for the plates")
 		falsy(P().Want("plates", false))
@@ -97,6 +107,7 @@ describe("the consumers and the sweep (SPEC-10 §4.1)", function()
 	end)
 
 	it("registers the base events for `preaggro` and the display events only for `plates`", function()
+		alone()
 		truthy(P().Want("preaggro", true))
 		for _, event in ipairs(P().BASE_EVENTS) do truthy(P().registered[event], event) end
 		for _, event in ipairs(P().DISPLAY_EVENTS) do falsy(P().registered[event], event) end
@@ -444,6 +455,7 @@ describe("the events of SPEC-10 §4.2", function()
 	end)
 
 	it("gives the display events as PLATE_UPDATE only with the `plates` consumer", function()
+		alone()
 		P().Want("preaggro", true)
 		show("nameplate1", "orc")
 		local got = record()
@@ -464,6 +476,7 @@ describe("the events of SPEC-10 §4.2", function()
 	end)
 
 	it("counts NAME_PLATE_CREATED and hands the frame to the view's function, only with `plates`", function()
+		alone()
 		local frames = {}
 		P().frameCreated = function(frame) frames[#frames + 1] = frame end
 		P().Want("preaggro", true)

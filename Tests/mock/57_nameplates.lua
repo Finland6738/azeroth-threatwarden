@@ -35,6 +35,17 @@
 -- other key. hooksecurefunc and HookScript on a game frame log too ("hooksecurefunc SetAlpha", "HookScript OnShow":
 -- the whole entry is the key to allow).
 --
+-- M14.4 adds what the plate frames need:
+--   Mock.plates.AsGame(fn, ...)   runs fn as the game's own code: its touches are not logged
+--   Mock.plates.GameShow(frame)   the game shows a frame of its plates again (its OnShow script and hooks run)
+--   Mock.plates.GameSetAlpha(frame, alpha)   the game's own SetAlpha on a frame of its plates (hooks included)
+--   Mock.plates.BlockAlpha(mode)  "combat" (or "always"): SetAlpha on a game frame does nothing in combat lockdown and
+--                                 fires ADDON_ACTION_BLOCKED(addon, "UnitFrame:SetAlpha()"), as a blocked action; nil: never
+--   Mock.plates.GiveUnitFrame(token)   the game's handler makes the unit frame of a plate shown without one
+--   Mock.plates.Quiet(on)         the log and the method wrappers off (the measures of SPEC-10 §11: what is counted is
+--                                 the addon's work, not the log's)
+-- hooksecurefunc on a game frame installs a wrapper that allocates nothing (the game's own hooks cost nothing here).
+--
 -- Strict widgets (Mock.plates.Strict(), for the tests of the hand-overs): a secret value given to any widget method
 -- raises "secret value used: ...", except to the hand-overs SetValue, SetMinMaxValues, SetText, SetTexture,
 -- SetTimerDuration, SetVertexColorFromBoolean and SetAlphaFromBoolean, which count it in Mock.plates.handed[method].
@@ -258,7 +269,41 @@ local defs = setmetatable({}, { __mode = "k" })   -- frame -> { name, token, for
 local free = {}                                     -- frames of the pool without a unit
 local byToken = {}
 
-local function log(name, what) plates.log[#plates.log + 1] = tostring(name) .. ": " .. what end
+local quiet = 0      -- > 0: nothing is logged (a measure)
+local asGame = 0     -- > 0: the game's own code runs (nothing logged, nothing blocked)
+local silent = false -- Quiet(true): game frames hand out their plain methods, without a logging wrapper
+local blockAlpha = nil
+local function log(name, what)
+	if quiet > 0 or asGame > 0 then return end
+	plates.log[#plates.log + 1] = tostring(name) .. ": " .. what
+end
+
+function plates.Quiet(on)
+	if on and not silent then quiet = quiet + 1 elseif not on and silent then quiet = quiet - 1 end
+	silent = on and true or false
+end
+
+function plates.AsGame(fn, ...)
+	asGame = asGame + 1
+	local ok, err = pcall(fn, ...)
+	asGame = asGame - 1
+	if not ok then error(err, 2) end
+end
+
+function plates.BlockAlpha(mode)
+	if mode ~= nil and mode ~= "combat" and mode ~= "always" then error("Mock.plates.BlockAlpha: " .. tostring(mode), 2) end
+	blockAlpha = mode
+end
+
+-- A blocked SetAlpha: nothing happens on the frame, the client blames the addon.
+local function alphaBlocked()
+	if asGame > 0 then return false end
+	if blockAlpha == "always" or (blockAlpha == "combat" and InCombatLockdown()) then
+		Mock.Fire("ADDON_ACTION_BLOCKED", H.addonName, "UnitFrame:SetAlpha()")
+		return true
+	end
+	return false
+end
 function plates.ClearLog() for i = #plates.log, 1, -1 do plates.log[i] = nil end end
 function plates.IsGameFrame(value) return type(value) == "table" and defs[value] ~= nil end
 
@@ -276,8 +321,10 @@ end
 local gameMeta = {
 	__index = function(self, key)
 		local d = defs[self]
-		log(d.name, "read " .. tostring(key))
 		local value = Widget[key]
+		if key == "SetAlpha" then value = plates.gameSetAlpha end
+		if silent then return value end
+		log(d.name, "read " .. tostring(key))
 		if type(value) == "function" then
 			return function(me, ...)
 				log(d.name, "call " .. tostring(key))
@@ -342,6 +389,17 @@ function plates.Show(token, key, opts)
 	return plate
 end
 
+-- The game's handler makes the unit frame of a plate shown with { noUnitFrame = true } (it had not run yet).
+function plates.GiveUnitFrame(token)
+	local plate = byToken[token]
+	if not plate then error("Mock.plates.GiveUnitFrame: " .. token .. " has no plate", 2) end
+	if rawget(plate, "UnitFrame") == nil then
+		rawset(plate, "UnitFrame", makeGame("Button", defs[plate].name .. ".UnitFrame", plate, defs[plate].forbidden,
+			rawget(plate, "_protected")))
+	end
+	return rawget(plate, "UnitFrame")
+end
+
 function plates.Hide(token)
 	local plate = byToken[token]
 	if not plate then error("Mock.plates.Hide: " .. token .. " has no plate", 2) end
@@ -386,11 +444,49 @@ function C_NamePlate.GetNamePlates(includeForbidden)
 	return out
 end
 
--- Hooks on a game frame log (M14.4 adds the two allowed ones to its tests).
+-- SetAlpha of a game frame: blocked when a test says so.
+function plates.gameSetAlpha(self, alpha)
+	if alphaBlocked() then return end
+	return Widget.SetAlpha(self, alpha)
+end
+
+-- Hooks on a game frame log (M14.4 allows hooksecurefunc(unitFrame, "SetAlpha") and HookScript("OnShow")). The wrapper
+-- of a hook on a game frame allocates nothing (the original's first two answers are returned).
 local plainHook = hooksecurefunc
 function hooksecurefunc(a, b, c)
-	if plates.IsGameFrame(a) then log(defs[a].name, "hooksecurefunc " .. tostring(b)) end
-	return plainHook(a, b, c)
+	if not plates.IsGameFrame(a) then return plainHook(a, b, c) end
+	log(defs[a].name, "hooksecurefunc " .. tostring(b))
+	local original = a[b]
+	assert(type(original) == "function", "hooksecurefunc: " .. tostring(b) .. " is not a function")
+	local wrapper = function(...)
+		local r1, r2 = original(...)
+		c(...)
+		return r1, r2
+	end
+	a[b] = wrapper
+	Mock.secureHooks[wrapper] = true
+end
+
+local function runHooks(frame, script, ...)
+	local fn = frame._scripts[script]
+	if fn then fn(frame, ...) end
+	local hooks = frame._hooks[script]
+	if hooks then
+		for i = 1, #hooks do hooks[i](frame, ...) end
+	end
+end
+
+-- The game shows a frame of its plates again: its OnShow runs (script and hooks).
+function plates.GameShow(frame)
+	plates.AsGame(function()
+		frame._shown = true
+		runHooks(frame, "OnShow")
+	end)
+end
+
+-- The game's own SetAlpha on a frame of its plates (through the hooks the addon put on it).
+function plates.GameSetAlpha(frame, alpha)
+	plates.AsGame(function() frame:SetAlpha(alpha) end)
 end
 local plainHookScript = Widget.HookScript
 function Widget:HookScript(name, fn)

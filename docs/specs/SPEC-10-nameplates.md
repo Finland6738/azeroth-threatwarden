@@ -419,7 +419,13 @@ il test dei contrasti.
   finiti, 4 cambi di bersaglio, 2 `RAID_TARGET_UPDATE`, 10 targhe tolte e 10 aggiunte dal pool) costa al più quanto
   **un tick del monitor** con 40 letture (lavoro entro 220 000 istruzioni della VM) e **0 byte** allocati dopo il
   riscaldamento (budget 48 byte, come il tick); la spazzata di 40 token all'accensione al più quanto un tick. Se la
-  misura lo supera, M14.4 toglie lavoro per evento, non eventi.
+  misura lo supera, M14.4 toglie lavoro per evento, non eventi. **Misurato da M14.4** (client finto, istruzioni contate
+  come il tick del monitor, a blocchi di 100, media di 20 secondi): un secondo con 40 targhe **147 000** istruzioni e
+  **2 byte**, nel limite. L'accensione con 40 targhe già sullo schermo (la spazzata del registro, 40 targhe prese, gli
+  eventi registrati) **298 000**: più di un tick, perché la spazzata fa le 12 domande di §2.1 e §6 per ciascuna delle
+  40 unità dove un tick legge 40 numeri; M14.4 ha tolto una `UnitExists` per token (la spazzata l'ha appena chiesta),
+  ed essendo un lavoro dell'accensione e del caricamento di una zona, mai di un secondo di combattimento, il suo limite
+  diventa **due tick** (440 000 istruzioni). Un solo punto: `Tests/test_plate_frame.lua`; P10 dice il costo nel gioco.
 - **Memoria**: un frame dell'addon e le sue parti per riquadro del gioco (al più quanti il gioco ne crea), una voce per
   token: non cresce con il tempo.
 - **Costanti, un solo punto ciascuna**: `Plates.TOKENS` (40, la spazzata), `Plates.LEAK` (5, §5.3),
@@ -474,6 +480,47 @@ il test dei contrasti.
   funzione della vista da M14.4), mai sul Bus. Ogni evento passa da `Plates.OnEvent`; `Plates.registered` dice quali
   sono registrati. La sezione *Nameplates* c'è sempre (con l'interruttore spento: *off (switch)* e *registry:
   stopped* finché nessun consumatore lo fa lavorare).
+
+**Fatto in M14.4** (2026-12-02, offline; ciò che il codice ha fissato dove questa specifica lasciava spazio):
+
+- **La vista** è `UI/Plates.lua` (`ns.PlateFrames`): un frame dell'addon per riquadro base del gioco, fatto a
+  `NAME_PLATE_CREATED` (dopo `Compat.Plates.Usable`, che chiede solo `IsForbidden`) o alla prima targa nemica di un
+  riquadro nato prima, grande quanto la barra di §7.1 (120 × 10), `SetPoint("CENTER", riquadro, "CENTER")`,
+  `EnableMouse(false)`, la scala di `Plates.SIZES` (in `Data/Plates.lua` con `Plates.LEAK_WINDOW`, 10 s). Le parti
+  (M14.5) e il cast (M14.6) mancano: il frame è vuoto. Il frame si fa anche per un riquadro che serve un amico
+  (`NAME_PLATE_CREATED` arriva prima di sapere l'unità) ma resta nascosto e il suo `UnitFrame` non si tocca.
+- **Compat**: `Compat.Plates.HideGameFrame(riquadro)` → `true`, o `false` e il motivo (`no-frame`, `forbidden`,
+  `error`, `combat`, `blocked`); `ShowGameFrame(riquadro)` tocca solo un riquadro nascosto dall'addon (altrimenti
+  `true, "not-hidden"`); `IsHidden`, `ShowAllGameFrames`, `HiddenCount`; la guardia in tre tabelle deboli (riquadro →
+  `UnitFrame` nascosto, `UnitFrame` → riquadro, `UnitFrame` agganciato) e `Compat.Plates.onGuard(riquadro, come)` per
+  la vista (`returned`: rimessa a zero; `lost`: lasciata, il gioco la mostra). `hooksecurefunc` si risolve per nome ed
+  ha la sua riga del dump `plates.Hook` (SPEC-01 §8.2). La guardia ignora un `SetAlpha(0)` del gioco.
+- **Il ripiego di §5.3**: `Compat.Plates.ALPHA_IN_COMBAT` (vero, **[probe P14]**) e `Compat.Plates.alphaInCombat`, che
+  la vista spegne al primo `ADDON_ACTION_BLOCKED` o `ADDON_ACTION_FORBIDDEN` che nomina l'addon **in combattimento**
+  mentre le targhe sono accese (`Core/Diagnostics.lua`, `Diag.OnAction`). Da allora, in combattimento: una targa nuova
+  resta del gioco fino a `COMBAT_ENDED`; un riquadro che il gioco rimostra si lascia al gioco (la nostra si nasconde);
+  un riquadro che non si può restituire (spegnimento in combattimento) tiene la nostra targa sullo schermo fino alla
+  fine dello scontro (NP-13). Fuori dal combattimento un'azione bloccata si conta soltanto.
+- **Il nuovo tentativo**: uno solo al frame successivo (`Scheduler.Frame`), poi a ogni `PLATE_UPDATE` dell'unità;
+  `no-frame` si conta una volta per targa, quando anche il tentativo del frame successivo fallisce.
+- **Leak**: più di `Plates.LEAK` ritorni contati dalla guardia in `Plates.LEAK_WINDOW` secondi per la stessa targa (il
+  conteggio riparte quando la finestra è passata); la targa torna al gioco fino al prossimo `PLATE_ADDED` di quel token.
+- **Accesa** quando l'interruttore era acceso al login ed è acceso, `account.settings.plates.enabled` non è `false` (la
+  chiave mancante è accesa, [Q71](SPEC-09-risks-open-questions.md); le chiavi le scrive M14.7) e nessun addon di §9 è
+  caricato; `CONFIG_CHANGED` di `account.settings.plates.*` la riaccende o la spegne, `.size` cambia la scala. Un addon
+  di §9 caricato dopo il login (`ADDON_LOADED`, registrato solo con le targhe accese) le spegne e scrive il suo nome in
+  `Plates.stoppedBy` e nella capacità `off`. La capacità `available` si scrive una volta, alla prima targa nascosta,
+  solo da `unknown`.
+- **Le azioni bloccate**: `Diag.WatchActions(on, who)` (`overlay` o `plates`): gli eventi registrati finché una parte
+  guarda; le righe dicono *since first counted* invece di *since the overlay was first on*.
+- **`/atw debug`**, sezione *Nameplates*, le righe della vista (`Plates.viewLines`): *plates: on · frames N (made N) ·
+  shown N · size medium*; *game frames hidden N (hides N, given back N), re-hidden N, leaks N, lost N, no-frame N,
+  forbidden N, error N, waiting N, retries N*; *guard: hooked N, failed N · blocked N · alpha in combat: yes* (o
+  *no (fallback)*).
+- **Il client finto**: `Mock.plates.AsGame`, `GameShow`, `GameSetAlpha` (il codice del gioco, non registrato né
+  bloccato), `BlockAlpha("combat"|"always")` (un `SetAlpha` bloccato che dà la colpa all'addon), `GiveUnitFrame`,
+  `Quiet` (per la misura di §11); `hooksecurefunc` su un riquadro del gioco non alloca. I test sono in
+  `test_mock_game.lua`, dove M14.3 ha messo quelli delle targhe del client finto.
 
 ## 13. Moduli e test per step
 

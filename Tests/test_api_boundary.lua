@@ -295,7 +295,7 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3", function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 80, "78 available and 2 missing in the mock, as /atw debug says (66 before M14.3)")
+		eq(count, 81, "79 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4)")
 	end)
 end)
 
@@ -340,5 +340,27 @@ describe("the nameplates (M14.3, SPEC-10 NP-02, NP-04; ADR 0023)", function()
 		local compat = Mock.ReadSource(ADDON .. "Core/Compat.lua")
 		truthy(compat:find("C_NamePlate.GetNamePlateForUnit", 1, true))
 		truthy(compat:find("SetVertexColorFromBoolean", 1, true))
+	end)
+
+	it("hides the game's unit frame only from Core/Compat.lua, with SetAlpha and the guard's two hooks (M14.4, §5)",
+		function()
+		local compat = codeOnly(Mock.ReadSource(ADDON .. "Core/Compat.lua"))
+		local raw = Mock.ReadSource(ADDON .. "Core/Compat.lua")
+		-- the hook is resolved by name (a string) once, on SetAlpha; HookScript once, on OnShow
+		local _, hooks = raw:gsub('pcall%(hookFn, unitFrame, "SetAlpha", guard%)', "")
+		eq(hooks, 1)
+		local _, scripts = compat:gsub("HookScript", "")
+		eq(scripts, 1, "one HookScript in Compat")
+		truthy(raw:find('pcall(unitFrame.HookScript, unitFrame, "OnShow", guard)', 1, true))
+		for _, name in ipairs({ "SetParent", "ClearAllPoints", "UnregisterAllEvents", "SetScript" }) do
+			falsy(compat:find(":" .. name, 1, true) or compat:find("." .. name .. ",", 1, true), "Compat calls " .. name)
+		end
+		-- the view names no game frame method but on its own frames, and never the unit frame
+		local view = codeOnly(Mock.ReadSource(ADDON .. "UI/Plates.lua"))
+		for _, name in ipairs({ "UnitFrame", "rawget", "hooksecurefunc", "HookScript", "SetAlpha", "SetParent",
+			"ClearAllPoints", "C_NamePlate" }) do
+			falsy(view:find(name, 1, true), "UI/Plates.lua names " .. name)
+		end
+		deepEq(violations("UI/Plates.lua", Mock.ReadSource(ADDON .. "UI/Plates.lua"), gameNames(), true), {})
 	end)
 end)

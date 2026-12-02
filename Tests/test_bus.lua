@@ -131,9 +131,9 @@ describe("the report and the lifecycle", function()
 		local lines = Bus().DebugLines()
 		matches(lines[1], "^events with listeners: %d+, listener errors: 1$")
 		contains(lines, "TEST_EVENT: 1 listener(s)")
-		contains(lines, "COMBAT_ENDED: 17 listener(s)",
+		contains(lines, "COMBAT_ENDED: 18 listener(s)",
 			"the Scheduler, TargetTracker, ThreatScanner, ThreatModel, the profiles, the other mobs, the alerts, the Coach, "
-				.. "the threat drop, the strip, the raid frame overlay, zero-clutter, the window, the mob window, Storage, the recorder and "
+				.. "the threat drop, the strip, the raid frame overlay, the nameplates, zero-clutter, the window, the mob window, Storage, the recorder and "
 				.. "the replay")
 	end)
 

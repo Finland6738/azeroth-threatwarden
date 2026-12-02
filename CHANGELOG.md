@@ -61,6 +61,21 @@ All notable changes to this project are documented here. The format follows
   *Nameplates* section (counts only). The mock client gains nameplate units and frames, answers that can be secret,
   nil or failing, strict widgets that refuse a secret outside a hand-over, and a log of every touch on a game frame.
   Nothing verified in game yet (P14, and the cost with 40 plates, P10).
+- M14.4: the plate frame, behind the `plates` switch (off; nothing visible changes). `UI/Plates.lua` makes one frame of
+  the addon per frame of the game's nameplates (never more, reused with the game's pool), a child of the game's base
+  plate frame centred on it, without the mouse, so clicks still select the mob. For an enemy the game's own unit frame
+  is made transparent through `Core/Compat.lua` (`SetAlpha(0)`, and `SetAlpha(1)` to give it back) with a guard that
+  puts the alpha back when the game raises it; nothing else of the game's frame is touched (no new parent, anchor,
+  field or script). The plate goes back to the game when the unit leaves, becomes a friend, when the game raises the
+  alpha more than 5 times in 10 seconds (a *leak*), when the plates are turned off (at once, in combat too) and at
+  logout. A unit frame not there yet is tried again at the next frame and at each update. If a blocked action blames
+  the addon in combat, new plates keep the game's look until the fight ends. With Plater, ThreatPlates, TidyPlates,
+  Kui Nameplates, NeatPlates or ElvUI loaded (also later) no plate is drawn and the reason is kept. `/atw debug`
+  counts frames hidden, re-hidden, leaks and blocked actions; the blocked and forbidden actions are now counted while
+  the raid frame overlay or the plates are on. The technique follows ThreatPlates and Plater, rewritten (ADR 0025).
+  Measured offline: a second of a fight with 40 plates 147 000 Lua instructions and 2 bytes, within a tick of the
+  monitor; turning the plates on with 40 plates on screen 298 000, within its new budget of two ticks. Nothing
+  verified in game yet (P14, P10).
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

@@ -12,7 +12,7 @@ The owner's request of 2026-12-02
 its health and casts without reading a secret value, can be clicked as the game's, and causes no blocked action or
 taint; with another nameplate addon loaded Threatwarden draws none and says why.
 
-*State (2026-12-02): M14.1 done (SPEC-10). Nothing is built yet.*
+*State (2026-12-02): M14.1–M14.4 done (SPEC-10, probe P14, the registry, the plate frame), all behind the `plates` switch.*
 
 > **Decided by the owner (2026-12-02).** Own plates, not an overlay on other addons; enemies only (friendly plates stay
 > the game's); the health bar is **red** for a hostile unit and **yellow** for a neutral one by default; the
@@ -162,13 +162,28 @@ and the game's plates are never touched.
   `Core/Diagnostics.lua`; the offline measure of §11. Its header says the technique comes from ThreatPlates and Plater
   (ADR 0025).
 - Done when:
-  - [ ] In the mock every touch of a game frame other than those SPEC-10 lists fails the test; a pooled game frame
+  - [x] In the mock every touch of a game frame other than those SPEC-10 lists fails the test; a pooled game frame
     handed to another plate is hidden again for an enemy and given back for a friend; the guard puts the alpha back
     and does nothing once the plates are off; turning the plates off gives the game's plates back at once; one second
     with 40 plates stays within the budget of §11.
 - Tests: `test_plate_frame.lua`; additions to `test_mock.lua` (the log of touches), `test_diagnostics.lua`.
 - Real client: no blocked action and no taint in a dungeon and a raid; the plate follows the mob; clicks select it; no
   game plate shows through.
+- *Done (offline, 2026-12-02): `UI/Plates.lua` (`ns.PlateFrames`): one frame per game plate frame, child of the base
+  frame, centred, no mouse, weak table, reused with the pool; the game's `UnitFrame` hidden and given back only by
+  `Compat.Plates.HideGameFrame`/`ShowGameFrame` (`SetAlpha(0/1)`, the guard `hooksecurefunc(…, "SetAlpha")` and
+  `HookScript("OnShow")` once per frame, a re-entry flag, `Compat.Plates.onGuard`), the retry at the next frame and at
+  each `PLATE_UPDATE`, the *leak* rule (`Plates.LEAK` returns in `Plates.LEAK_WINDOW` s), the fallback of §5.3
+  (`Compat.Plates.alphaInCombat`, turned off by a blocked action naming the addon in combat), on/off of §4.4 (setting
+  `account.settings.plates.enabled`, missing = on; the size `account.settings.plates.size` as our scale), at
+  `PLAYER_LOGOUT`, and an addon of §9 at login or at a later `ADDON_LOADED`. New API row `plates.Hook`
+  (`hooksecurefunc`, 81 rows); `Core/Diagnostics.lua` counts blocked and forbidden actions for the overlay and the
+  plates (`WatchActions(on, who)`, `OnAction`); the view's lines in the *Nameplates* section of `/atw debug`. The mock
+  client's touch log, game-side actions, blocked alpha and quiet mode are tested in `test_mock_game.lua` (where the
+  nameplate mock lives since M14.3). The measure of §11: 147 000 instructions and 2 bytes per second with 40 plates;
+  turning on with 40 plates 298 000, over one tick, so §11 gives it two (the registry's sweep asks 12 questions per
+  unit; one `UnitExists` per token less in the sweep). What the code fixed is in SPEC-10 §12 (*Fatto in M14.4*). Not
+  verified in game.*
 
 ### M14.5 — The parts: health, name, level, classification, marker, target
 - Branch: `step/m14-5-plate-parts`

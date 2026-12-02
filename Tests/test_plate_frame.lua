@@ -1,0 +1,518 @@
+-- UI/Plates.lua (SPEC-10 §4.3, §4.4, §5, §11, §12; ADR 0023, 0025; M14.4): the addon's frame on each enemy nameplate
+-- and the game's unit frame hidden under it. Every touch of a frame of the game's plates other than those SPEC-10 §13
+-- lists fails the test (the log of Tests/mock/57_nameplates.lua); a pooled game frame handed to another plate is hidden
+-- again for an enemy and given back for a friend; the guard puts the alpha back and does nothing once the plates are
+-- off; turning the plates off gives the game's plates back at once; one second with 40 plates stays within the budget
+-- of SPEC-10 §11.
+
+local function V() return Mock.ns.PlateFrames end
+local function R() return Mock.ns.Plates end
+local function CP() return Mock.ns.Compat.Plates end
+
+-- What SPEC-10 §13 lets the addon do to a frame of the game's plates: rawget of `UnitFrame` (not logged), IsForbidden,
+-- IsProtected, SetAlpha, hooksecurefunc(…, "SetAlpha"), HookScript("OnShow") and the creation of our child (no touch).
+local ALLOWED = { IsForbidden = true, IsProtected = true, SetAlpha = true, ["hooksecurefunc SetAlpha"] = true,
+	HookScript = true, ["HookScript OnShow"] = true }
+
+local function noOtherTouch()
+	deepEq(Mock.plates.Touches(ALLOWED), {}, "a touch SPEC-10 does not list")
+end
+
+local function world(M)
+	M.units.Add("orc", { name = "Orc Grunt", hostile = true })
+	M.units.Add("boar", { name = "Boar", hostile = true, reaction = 4 })
+	M.units.Add("wolf", { name = "Wolf", hostile = true })
+	M.units.Add("guard", { name = "Guard", isPlayer = false })
+	M.units.Add("rogue", { name = "Rogue", hostile = true })
+	M.units.Get("rogue").isPlayer = true
+end
+
+local function on(M)
+	world(M)
+	M.features = { plates = true }
+end
+
+local function show(token, key, opts) return Mock.plates.Show(token, key, opts) end
+local function unitFrameOf(plate) return rawget(plate, "UnitFrame") end
+local function alphaOf(frame) return rawget(frame, "_alpha") end
+local function setting(key, value)
+	local db = Mock.ns.Config.db.account.settings
+	db.plates = db.plates or {}
+	db.plates[key] = value
+	Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.plates." .. key)
+end
+
+describe("with the switch off (NP-09)", function()
+	before_boot(world)
+
+	it("makes no frame, registers no display event and touches no frame of the game", function()
+		show("nameplate1", "orc")
+		show("nameplate2", "guard")
+		falsy(V().Active())
+		falsy(V().enabled)
+		eq(V().stats.made, 0)
+		isNil(V().FrameOf(Mock.plates.FrameOf("nameplate1")))
+		for _, event in ipairs(R().DISPLAY_EVENTS) do falsy(R().registered[event], event) end
+		eq(alphaOf(unitFrameOf(Mock.plates.FrameOf("nameplate1"))), 1)
+		deepEq(Mock.plates.Touches(), {}, "no touch at all")
+		eq(Mock.Listeners("ADDON_ACTION_BLOCKED"), 0)
+	end)
+end)
+
+describe("the frame of a plate (SPEC-10 §4.3)", function()
+	before_boot(on)
+
+	it("is a child of the base plate frame, centred on it, without the mouse, scale and alpha its own", function()
+		local plate = show("nameplate1", "orc")
+		truthy(V().Active())
+		local f = V().FrameOf(plate)
+		notNil(f)
+		truthy(f:GetParent() == plate, "the base frame, never the UnitFrame")
+		falsy(f:GetParent() == unitFrameOf(plate))
+		local point, rel, relPoint, x, y = f:GetPoint(1)
+		eq(point, "CENTER") truthy(rel == plate) eq(relPoint, "CENTER") eq(x, 0) eq(y, 0)
+		eq(f:GetNumPoints(), 1)
+		falsy(f:IsMouseEnabled(), "NP-06: the clicks go to the game's plate")
+		eq(f:GetScale(), 1)
+		eq(f:GetAlpha(), 1)
+		eq((f:GetSize()), V().WIDTH)
+		truthy(f:IsShown())
+		truthy(V().ForUnit("nameplate1") == f)
+		eq(alphaOf(unitFrameOf(plate)), 0, "the game's unit frame hidden with its alpha")
+		truthy(rawget(unitFrameOf(plate), "_shown"), "never hidden with Hide")
+		eq(Mock.ns.Compat.Capability("plates"), "available")
+		noOtherTouch()
+	end)
+
+	it("hides the game's frame with SetAlpha(0) and the guard's two hooks, once per frame", function()
+		local plate = show("nameplate1", "orc")
+		local log = table.concat(Mock.plates.log, "\n")
+		contains(log, "NamePlate1.UnitFrame: hooksecurefunc SetAlpha")
+		contains(log, "NamePlate1.UnitFrame: HookScript OnShow")
+		Mock.plates.Hide("nameplate1")
+		show("nameplate2", "wolf")
+		local hooks = 0
+		for _, entry in ipairs(Mock.plates.log) do
+			if entry:find("hooksecurefunc", 1, true) then hooks = hooks + 1 end
+		end
+		eq(hooks, 1, "the same frame is hooked once")
+		eq(CP().guardStats.hooked, 1)
+		truthy(Mock.plates.FrameOf("nameplate2") == plate)
+		noOtherTouch()
+	end)
+
+	it("is made at NAME_PLATE_CREATED, one per game frame and never more", function()
+		local plates = {}
+		for i = 1, 6 do plates[i] = show("nameplate" .. i, i % 2 == 0 and "guard" or "orc") end
+		eq(Mock.plates.created, 6)
+		eq(V().stats.made, 6, "a frame for the friends' plates too: made with the game's frame")
+		for round = 1, 5 do
+			for i = 1, 6 do Mock.plates.Hide("nameplate" .. i) end
+			for i = 1, 6 do show("nameplate" .. i, (i + round) % 2 == 0 and "guard" or "orc") end
+		end
+		eq(Mock.plates.created, 6, "the game's pool")
+		eq(V().stats.made, 6, "as many frames as the game's")
+		for i = 1, 6 do notNil(V().FrameOf(plates[i])) end
+		noOtherTouch()
+	end)
+
+	it("makes the frame of a plate born before the plates were on when its enemy comes", function()
+		setting("enabled", false)
+		falsy(V().Active())
+		local plate = show("nameplate3", "orc")
+		eq(V().stats.made, 0)
+		eq(alphaOf(unitFrameOf(plate)), 1)
+		setting("enabled", true)
+		truthy(V().Active())
+		notNil(V().FrameOf(plate), "found by the sweep")
+		eq(alphaOf(unitFrameOf(plate)), 0)
+		noOtherTouch()
+	end)
+
+	it("leaves a friend, a player and the friends' frames untouched (NP-01)", function()
+		local guard = show("nameplate1", "guard")
+		local rogue = show("nameplate2", "rogue")
+		eq(alphaOf(unitFrameOf(guard)), 1)
+		eq(alphaOf(unitFrameOf(rogue)), 1)
+		falsy(V().FrameOf(guard):IsShown())
+		for _, entry in ipairs(Mock.plates.log) do
+			falsy(entry:find("UnitFrame", 1, true), "nothing on a friend's unit frame: " .. entry)
+		end
+	end)
+
+	it("touches nothing of a forbidden plate or of a forbidden unit frame", function()
+		show("nameplate1", "orc", { forbidden = true })
+		eq(V().stats.made, 0)
+		deepEq(Mock.plates.Touches(), {}, "the forbidden events are the game's")
+		local plate = show("nameplate2", "wolf")
+		Mock.plates.Hide("nameplate2")
+		rawset(unitFrameOf(plate), "_forbidden", true)
+		Mock.plates.ClearLog()
+		show("nameplate2", "orc")
+		eq(V().stats.forbidden, 1)
+		eq(alphaOf(unitFrameOf(plate)), 1)
+		falsy(V().FrameOf(plate):IsShown(), "the plate stays the game's")
+		deepEq(Mock.plates.Touches({ IsForbidden = true }), {}, "only asked whether it is forbidden")
+	end)
+end)
+
+describe("the game's pool (SPEC-10 §4.3, M14.4 Done when)", function()
+	before_boot(on)
+
+	it("hides a pooled frame again for an enemy and gives it back for a friend", function()
+		local plate = show("nameplate1", "orc")
+		local f = V().FrameOf(plate)
+		Mock.plates.Hide("nameplate1")
+		eq(alphaOf(unitFrameOf(plate)), 1, "given back at NAME_PLATE_UNIT_REMOVED: clean in the pool")
+		falsy(f:IsShown())
+		isNil(V().ForUnit("nameplate1"))
+		truthy(show("nameplate4", "guard") == plate, "the same frame for a friend")
+		eq(alphaOf(unitFrameOf(plate)), 1)
+		falsy(f:IsShown())
+		Mock.plates.Hide("nameplate4")
+		truthy(show("nameplate7", "boar") == plate, "and for an enemy again")
+		eq(alphaOf(unitFrameOf(plate)), 0)
+		truthy(f:IsShown())
+		truthy(V().ForUnit("nameplate7") == f)
+		eq(V().stats.made, 1)
+		noOtherTouch()
+	end)
+
+	it("follows a second NAME_PLATE_UNIT_ADDED without a removal", function()
+		local plate = show("nameplate1", "orc")
+		Mock.world.units.tokens.nameplate1 = "guard"
+		Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+		eq(alphaOf(unitFrameOf(plate)), 1, "a friend now: given back")
+		falsy(V().FrameOf(plate):IsShown())
+		Mock.world.units.tokens.nameplate1 = "wolf"
+		Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+		eq(alphaOf(unitFrameOf(plate)), 0)
+		truthy(V().FrameOf(plate):IsShown())
+	end)
+end)
+
+describe("the unit frame not there yet (SPEC-10 §4.2)", function()
+	before_boot(on)
+
+	it("tries again at the next frame, once", function()
+		local plate = show("nameplate1", "orc", { noUnitFrame = true })
+		local f = V().FrameOf(plate)
+		falsy(f:IsShown(), "nothing to hide yet: the game's plate")
+		truthy(f.pending)
+		Mock.plates.GiveUnitFrame("nameplate1")
+		Mock.Advance(0.05)
+		falsy(f.pending)
+		truthy(f:IsShown())
+		eq(alphaOf(unitFrameOf(plate)), 0)
+		eq(V().stats.retries, 1)
+		eq(V().stats["no-frame"], 0)
+		noOtherTouch()
+	end)
+
+	it("then at each PLATE_UPDATE of the unit, and counts it", function()
+		local plate = show("nameplate1", "orc", { noUnitFrame = true })
+		local f = V().FrameOf(plate)
+		Mock.Advance(0.05)
+		Mock.Advance(0.05)
+		eq(V().stats.retries, 1, "once at the next frame, not every frame")
+		eq(V().stats["no-frame"], 1)
+		truthy(f.pending)
+		Mock.Fire("UNIT_HEALTH", "nameplate1")
+		truthy(f.pending)
+		Mock.plates.GiveUnitFrame("nameplate1")
+		Mock.Fire("UNIT_HEALTH", "nameplate1")
+		falsy(f.pending)
+		truthy(f:IsShown())
+		eq(alphaOf(unitFrameOf(plate)), 0)
+		noOtherTouch()
+	end)
+end)
+
+describe("the guard (SPEC-10 §5.2)", function()
+	before_boot(on)
+
+	it("puts the alpha back when the game raises it or shows the frame, without entering its own hook", function()
+		local plate = show("nameplate1", "orc")
+		local uf = unitFrameOf(plate)
+		Mock.plates.GameSetAlpha(uf, 1)
+		eq(alphaOf(uf), 0)
+		eq(CP().guardStats.returned, 1, "once: our own SetAlpha(0) does not come back to the guard")
+		eq(V().stats.returned, 1)
+		Mock.plates.GameShow(uf)
+		eq(alphaOf(uf), 0)
+		eq(V().stats.returned, 2)
+		Mock.plates.GameSetAlpha(uf, 0)
+		eq(V().stats.returned, 2, "the game hiding it too is not a return")
+		noOtherTouch()
+	end)
+
+	it("does nothing once the frame is given back or the plates are off", function()
+		local plate = show("nameplate1", "orc")
+		local uf = unitFrameOf(plate)
+		Mock.plates.Hide("nameplate1")
+		Mock.plates.GameSetAlpha(uf, 0.5)
+		eq(alphaOf(uf), 0.5)
+		eq(V().stats.returned, 0)
+		local other = show("nameplate2", "wolf")
+		setting("enabled", false)
+		Mock.plates.GameSetAlpha(unitFrameOf(other), 0.7)
+		Mock.plates.GameShow(unitFrameOf(other))
+		eq(alphaOf(unitFrameOf(other)), 0.7)
+		eq(V().stats.returned, 0)
+		eq(CP().guardStats.returned, 0)
+	end)
+
+	it("gives a plate back to the game after more than LEAK returns in 10 s, until its next PLATE_ADDED", function()
+		local plate = show("nameplate1", "orc")
+		local uf, f = unitFrameOf(plate), V().FrameOf(plate)
+		for _ = 1, R().LEAK do
+			Mock.plates.GameSetAlpha(uf, 1)
+			Mock.Advance(1)
+		end
+		eq(alphaOf(uf), 0, "LEAK returns are still guarded")
+		eq(V().stats.leaks, 0)
+		Mock.plates.GameSetAlpha(uf, 1)
+		eq(V().stats.leaks, 1)
+		eq(alphaOf(uf), 1, "the game's plate")
+		falsy(f:IsShown(), "and not ours: one image (NP-13)")
+		Mock.plates.GameSetAlpha(uf, 1)
+		Mock.Fire("UNIT_HEALTH", "nameplate1")
+		eq(alphaOf(uf), 1, "not hidden again by an update")
+		eq(V().stats.leaks, 1)
+		Mock.plates.Hide("nameplate1")
+		show("nameplate1", "orc")
+		eq(alphaOf(uf), 0, "the next PLATE_ADDED tries again")
+		truthy(f:IsShown())
+		noOtherTouch()
+	end)
+
+	it("counts returns spread over more than 10 s as no leak", function()
+		local plate = show("nameplate1", "orc")
+		local uf = unitFrameOf(plate)
+		for _ = 1, 3 * R().LEAK do
+			Mock.plates.GameSetAlpha(uf, 1)
+			Mock.Advance(2.6)
+		end
+		eq(V().stats.leaks, 0)
+		eq(alphaOf(uf), 0)
+	end)
+end)
+
+describe("an enemy that changes (SPEC-10 §4.2, NP-16)", function()
+	before_boot(on)
+
+	it("gives the plate back when the enemy becomes a friend, and takes it when it becomes an enemy", function()
+		local plate = show("nameplate1", "boar")
+		local uf, f = unitFrameOf(plate), V().FrameOf(plate)
+		Mock.units.Get("boar").reaction = 5
+		Mock.units.Get("boar").hostile = false
+		Mock.Fire("UNIT_FACTION", "nameplate1")
+		eq(R().Entry("nameplate1").kind, "friendly")
+		eq(alphaOf(uf), 1)
+		falsy(f:IsShown())
+		Mock.units.Get("boar").reaction = 2
+		Mock.units.Get("boar").hostile = true
+		Mock.Fire("UNIT_FLAGS", "nameplate1")
+		eq(R().Entry("nameplate1").kind, "enemy")
+		eq(alphaOf(uf), 0)
+		truthy(f:IsShown())
+		noOtherTouch()
+	end)
+end)
+
+describe("turning the plates on and off (SPEC-10 §4.4)", function()
+	before_boot(on)
+
+	it("gives every game plate back at once, in combat too, and takes them again", function()
+		local plates = {}
+		for i = 1, 5 do plates[i] = show("nameplate" .. i, "orc") end
+		Mock.combat.Enter()
+		setting("enabled", false)
+		falsy(V().Active())
+		for i = 1, 5 do
+			eq(alphaOf(unitFrameOf(plates[i])), 1, "given back " .. i)
+			falsy(V().FrameOf(plates[i]):IsShown())
+		end
+		eq(CP().HiddenCount(), 0)
+		falsy(R().Wanted("plates"))
+		for _, event in ipairs(R().DISPLAY_EVENTS) do falsy(R().registered[event], event) end
+		eq(Mock.Listeners("ADDON_ACTION_BLOCKED"), 0)
+		setting("enabled", true)
+		truthy(V().Active())
+		for i = 1, 5 do eq(alphaOf(unitFrameOf(plates[i])), 0, "hidden again " .. i) end
+		Mock.combat.Leave()
+		eq(V().stats.made, 5)
+		noOtherTouch()
+	end)
+
+	it("gives every game plate back at PLAYER_LOGOUT", function()
+		local a, b = show("nameplate1", "orc"), show("nameplate2", "wolf")
+		Mock.combat.Enter()
+		Mock.Fire("PLAYER_LOGOUT")
+		eq(alphaOf(unitFrameOf(a)), 1)
+		eq(alphaOf(unitFrameOf(b)), 1)
+		eq(CP().HiddenCount(), 0)
+	end)
+
+	it("changes only its own scale with the size (§10)", function()
+		local plate = show("nameplate1", "orc")
+		setting("size", "large")
+		eq(V().FrameOf(plate):GetScale(), 1.25)
+		setting("size", "small")
+		eq(V().FrameOf(plate):GetScale(), 0.8)
+		noOtherTouch()
+	end)
+
+	it("stops at an addon of §9 loaded later, gives the plates back and keeps its name", function()
+		local plate = show("nameplate1", "orc")
+		Mock.plates.LoadAddon("Kui_Nameplates")
+		Mock.Fire("ADDON_LOADED", "Kui_Nameplates")
+		falsy(V().Active())
+		eq(R().stoppedBy, "Kui_Nameplates")
+		eq(Mock.ns.Compat.Capability("plates"), "off")
+		eq(alphaOf(unitFrameOf(plate)), 1)
+		show("nameplate2", "wolf")
+		eq(alphaOf(unitFrameOf(Mock.plates.FrameOf("nameplate2"))), 1)
+		contains(table.concat(R().DebugLines(), "\n"), "plates: off (Kui_Nameplates)")
+	end)
+end)
+
+describe("another nameplate addon at login (SPEC-10 §9, NP-08)", function()
+	before_boot(function(M)
+		on(M)
+		M.plates.LoadAddon("Plater")
+	end)
+
+	it("draws no plate, registers no display event and touches no frame; the reason is kept", function()
+		show("nameplate1", "orc")
+		falsy(V().Active())
+		truthy(V().enabled)
+		eq(R().stoppedBy, "Plater")
+		eq(V().stats.made, 0)
+		for _, event in ipairs(R().DISPLAY_EVENTS) do falsy(R().registered[event], event) end
+		deepEq(Mock.plates.Touches(), {})
+		contains(table.concat(R().DebugLines(), "\n"), "plates: off (Plater)")
+	end)
+end)
+
+describe("the fallback when the alpha cannot be set in combat (SPEC-10 §5.3)", function()
+	before_boot(on)
+
+	it("keeps the game's plate for a new enemy in combat after a blocked action, until the fight ends", function()
+		local before = show("nameplate1", "orc")
+		Mock.plates.BlockAlpha("combat")
+		Mock.combat.Enter()
+		local a = show("nameplate2", "wolf")
+		eq(Mock.ns.Diagnostics.actions.blockedOurs, 1)
+		falsy(CP().alphaInCombat)
+		eq(V().stats.fallback, 1)
+		eq(alphaOf(unitFrameOf(a)), 1, "the game's plate")
+		falsy(V().FrameOf(a):IsShown(), "one image (NP-13)")
+		eq(alphaOf(unitFrameOf(before)), 0, "hidden before the fight: still ours")
+		local b = show("nameplate3", "boar")
+		eq(Mock.ns.Diagnostics.actions.blockedOurs, 1, "no second try in combat")
+		eq(alphaOf(unitFrameOf(b)), 1)
+		-- the game shows a hidden frame again in combat: given up, not fought
+		Mock.plates.GameSetAlpha(unitFrameOf(before), 1)
+		eq(alphaOf(unitFrameOf(before)), 1)
+		falsy(V().FrameOf(before):IsShown())
+		eq(V().stats.lost, 1)
+		-- off in combat: what cannot be given back stays ours until the fight ends
+		Mock.combat.Leave()
+		for _, plate in ipairs({ before, a, b }) do
+			eq(alphaOf(unitFrameOf(plate)), 0)
+			truthy(V().FrameOf(plate):IsShown())
+		end
+		eq(Mock.ns.Diagnostics.actions.blockedOurs, 1)
+		noOtherTouch()
+	end)
+
+	it("keeps its own plate on screen when it cannot give the game's back in combat", function()
+		local plate = show("nameplate1", "orc")
+		CP().alphaInCombat = false
+		Mock.combat.Enter()
+		setting("enabled", false)
+		eq(alphaOf(unitFrameOf(plate)), 0, "the alpha waits for the end of the fight")
+		truthy(V().FrameOf(plate):IsShown(), "one image (NP-13)")
+		Mock.combat.Leave()
+		eq(alphaOf(unitFrameOf(plate)), 1)
+		falsy(V().FrameOf(plate):IsShown())
+		eq(CP().HiddenCount(), 0)
+	end)
+end)
+
+describe("the cost (SPEC-10 §11)", function()
+	-- One tick of the monitor with 40 reads may cost 220 000 instructions and 48 bytes (Tests/long/test_monitor_budget.lua,
+	-- SPEC-01 §5.1): one second of a fight with 40 enemy plates may cost no more, counted the same way (T.instructions in
+	-- blocks of 100, the mean of SECONDS). M14.4 measured 147 000 instructions and 2 bytes per second. Turning the plates
+	-- on with 40 plates on screen (the registry's sweep, 40 plates taken, the events registered) measured 290 000: more
+	-- than a tick, since the sweep asks the 12 questions of SPEC-10 §2.1 and §6 for each of 40 units where a tick reads
+	-- 40 numbers; it happens when the plates are turned on and after a loading screen, never in a fight's second, so its
+	-- budget is two ticks (SPEC-10 §11).
+	local BUDGET = { instructions = 220000, bytes = 48, turnOn = 440000 }
+	local SECONDS = 20
+
+	before_boot(function(M)
+		M.features = { plates = true }
+		for i = 1, 50 do M.units.Add("m" .. i, { hostile = true, classification = i % 4 == 0 and "elite" or "normal" }) end
+	end)
+
+	-- 200 UNIT_HEALTH, 20 UNIT_MAXHEALTH, 10 casts started and ended, 4 changes of target, 2 RAID_TARGET_UPDATE, 10 plates
+	-- removed and 10 added from the pool. The events go to the registry's handler, as the client's dispatch does.
+	local function second()
+		local On, list = R().OnEvent, R().TOKEN_LIST
+		for k = 1, 200 do On("UNIT_HEALTH", list[k % 40 + 1]) end
+		for k = 1, 20 do On("UNIT_MAXHEALTH", list[k * 2 - 1]) end
+		for k = 1, 10 do
+			On("UNIT_SPELLCAST_START", list[k * 3])
+			On("UNIT_SPELLCAST_STOP", list[k * 3])
+		end
+		for _ = 1, 4 do On("PLAYER_TARGET_CHANGED") end
+		for _ = 1, 2 do On("RAID_TARGET_UPDATE") end
+		for k = 31, 40 do On("NAME_PLATE_UNIT_REMOVED", list[k]) end
+		for k = 31, 40 do On("NAME_PLATE_UNIT_ADDED", list[k]) end
+	end
+
+	local function forty()
+		for i = 1, 40 do show("nameplate" .. i, "m" .. i) end
+		eq(CP().HiddenCount(), 40)
+		Mock.plates.Quiet(true)
+	end
+
+	it("stays within one tick of the monitor in work for one second of 40 plates", function()
+		forty()
+		second()
+		local work = T.instructions(function() for _ = 1, SECONDS do second() end end) / SECONDS
+		T.log(("one second of 40 plates: %.0f instructions (budget %d)"):format(work, BUDGET.instructions))
+		truthy(work <= BUDGET.instructions, "instructions: " .. work)
+		eq(CP().HiddenCount(), 40)
+		eq(V().stats.hides, 40 + 10 * (SECONDS + 1), "every plate added again was hidden again")
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("allocates nothing after the warm-up", function()
+		forty()
+		for _ = 1, 3 do second() end
+		collectgarbage("collect")
+		collectgarbage("stop")
+		local before = collectgarbage("count")
+		for _ = 1, SECONDS do second() end
+		local grown = (collectgarbage("count") - before) * 1024 / SECONDS
+		collectgarbage("restart")
+		T.log(("one second of 40 plates: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
+		truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("turns on with 40 plates on screen within two ticks of the monitor", function()
+		setting("enabled", false)
+		for i = 1, 40 do show("nameplate" .. i, "m" .. i) end
+		setting("enabled", true)   -- the frames are made and the hooks set once (the warm-up)
+		setting("enabled", false)
+		Mock.plates.Quiet(true)
+		local work = T.instructions(function() setting("enabled", true) end)
+		T.log(("turning on with 40 plates: %d instructions (budget %d)"):format(work, BUDGET.turnOn))
+		truthy(work <= BUDGET.turnOn, "instructions: " .. work)
+		eq(CP().HiddenCount(), 40)
+	end)
+end)

@@ -1,0 +1,425 @@
+-- PlateFrames: Threatwarden's own frame on each enemy nameplate, with the game's unit frame hidden under it (M14.4,
+-- SPEC-10 §4.3, §4.4, §5, §11, §12; ADR 0023, 0025; SPEC-09 Q68). Threatwarden's own. Lua 5.1.
+--
+-- Technique: the life of the frame (made at NAME_PLATE_CREATED, a child of the game's base plate frame, reused with the
+-- game's pool) and the way the game's unit frame is hidden with its alpha and kept hidden by a guard follow what
+-- ThreatPlates and Plater do on this client, read on 2026-12-02 for their technique only (ADR 0025). No code, table or
+-- asset of theirs is copied; where they move the game's frame (a new parent, new anchors) this file does not.
+--
+--   * one frame of the addon per game plate frame (NamePlateFrame), never more: made the first time that plate frame
+--     serves an enemy or at NAME_PLATE_CREATED, a child of the base plate frame (never of its UnitFrame), centred on it
+--     (SetPoint on our own frame), kept in a table with weak keys. Scale and alpha come from the parent (NP-07): never
+--     read or copied from the game; the size of §10 is the SetScale of our frame. No mouse (NP-06): the game's plate
+--     under it takes the clicks;
+--   * an enemy (Data/Plates.lua's PLATE_ADDED or PLATE_CHANGED "kind") gets the frame of its plate: the game's unit
+--     frame hidden through Core/Compat.lua (Compat.Plates.HideGameFrame: SetAlpha(0) and the guard's two hooks, the
+--     only touches), then our frame shown. Not there yet (the game's handler has not run): one more try at the next
+--     frame, then at each PLATE_UPDATE of the unit. Forbidden or failing: the plate stays the game's, counted;
+--   * PLATE_REMOVED, an enemy that becomes something else, the plates turned off, PLAYER_LOGOUT: our frame hidden and
+--     the game's unit frame given back (SetAlpha(1)) at once, so the frame goes back to the game's pool clean (NP-03);
+--   * the guard (Compat) puts the alpha back when the game raises it and tells this file: more than Plates.LEAK returns
+--     in Plates.LEAK_WINDOW seconds for one plate is a *leak*: that plate goes back to the game until its next
+--     PLATE_ADDED (SPEC-10 §5.3);
+--   * the fallback of §5.3: a blocked action that names the addon in combat while the plates are on means the alpha
+--     cannot be set in combat on this client (Compat.Plates.alphaInCombat false): from then on a new enemy in combat
+--     keeps the game's plate until the fight ends, and a frame the game shows again in combat is given up (one image
+--     per unit, NP-13);
+--   * the parts of the plate (health, name, level, icon, marker, target) are M14.5's and the cast bar M14.6's: this file
+--     makes the frame, places it and keeps the game's frame hidden.
+--
+-- Active only while the `plates` switch (Core/Features.lua) was on at login and is on, `account.settings.plates.enabled`
+-- is not false (a missing key is on, SPEC-09 Q71) and no nameplate addon of Compat.Plates.OTHERS is loaded (§9; the
+-- registry keeps its name in Plates.stoppedBy for the card of M14.7). Otherwise no frame is made, no display event is
+-- registered and no game frame is touched (NP-08, NP-09).
+-- The counters go to the *Nameplates* section of /atw debug (counts only, NP-12); the blocked and forbidden actions are
+-- counted by Core/Diagnostics.lua while the plates are on.
+local ADDON_NAME, ns = ...
+ns = ns or {}
+ns.modules = ns.modules or {}
+
+local PlateFrames = {}
+ns.PlateFrames, ns.modules.PlateFrames = PlateFrames, PlateFrames
+
+local Compat, Registry = ns.Compat, ns.Plates
+local CPlates = Compat.Plates
+local type, pairs = type, pairs
+
+-- The measures of SPEC-10 §7.1 this step needs: the health bar of a medium plate is the frame's size.
+PlateFrames.WIDTH = 120
+PlateFrames.HEIGHT = 10
+local SETTINGS = "account.settings.plates"
+PlateFrames.SETTINGS = SETTINGS
+
+PlateFrames.enabled = false   -- the switch was on at login
+PlateFrames.active = false    -- switch, setting, no other addon: the plates are on
+
+-- Counters for /atw debug (numbers only).
+PlateFrames.stats = { made = 0, hides = 0, given = 0, returned = 0, lost = 0, leaks = 0, ["no-frame"] = 0,
+	forbidden = 0, error = 0, waiting = 0, blocked = 0, fallback = 0, retries = 0 }
+local stats = PlateFrames.stats
+
+local frames = setmetatable({}, { __mode = "k" })   -- game plate frame -> our frame
+local byUnit = {}                                    -- nameplate token -> our frame bound to it now
+local TOKENS = Registry.TOKEN_LIST
+
+local function switchOn() return ns.Features ~= nil and ns.Features.On("plates") end
+local function setting(key)
+	local Config = ns.Config
+	if not (Config and Config.db) then return nil end
+	return Config:Get(SETTINGS .. "." .. key)
+end
+local function settingOn() return setting("enabled") ~= false end
+local function scale()
+	local size = setting("size")
+	return Registry.SIZES[type(size) == "string" and size or "medium"] or 1
+end
+local function lockdown() return Compat.InCombatLockdown() end
+
+function PlateFrames.Active() return PlateFrames.active end
+-- Our frame of a game plate frame (nil when none was made), and the one bound to a token now.
+function PlateFrames.FrameOf(plateFrame) return frames[plateFrame] end
+function PlateFrames.ForUnit(unit) return byUnit[unit] end
+
+---------------------------------------------------------------------------------------------------------------------
+-- Our frame
+---------------------------------------------------------------------------------------------------------------------
+local function make(plate)
+	local f = CreateFrame("Frame", nil, plate)
+	f:SetSize(PlateFrames.WIDTH, PlateFrames.HEIGHT)
+	f:SetPoint("CENTER", plate, "CENTER", 0, 0)
+	f:EnableMouse(false)
+	f:SetScale(scale())
+	f:Hide()
+	f.plate = plate
+	f.unit, f.pending, f.waiting, f.leaked, f.restore = nil, false, false, false, false
+	f.leakAt, f.leakCount = 0, 0
+	frames[plate] = f
+	stats.made = stats.made + 1
+	return f
+end
+
+-- The capability `plates` (SPEC-10 §12): available after the first enemy plate hidden without an error (asked once).
+local provenOnce = false
+local function proven()
+	if provenOnce then return end
+	provenOnce = true
+	if Compat.Capability("plates") == Compat.UNKNOWN then
+		Compat:SetCapability("plates", Compat.AVAILABLE, nil)
+	end
+end
+
+local retryQueued = false
+local retryAll
+
+local function queueRetry()
+	if retryQueued then return end
+	retryQueued = ns.Scheduler ~= nil and ns.Scheduler.Frame(retryAll) == true
+end
+
+-- Hides the game's unit frame of our frame's plate and shows ours. Returns whether the plate is ours now.
+local function hide(f)
+	local ok, why = CPlates.HideGameFrame(f.plate)
+	if ok then
+		f.pending, f.waiting = false, false
+		f:Show()
+		stats.hides = stats.hides + 1
+		proven()
+		return true
+	end
+	f:Hide()
+	if why == "no-frame" then
+		if not f.pending then
+			f.pending = true
+			queueRetry()
+		end
+	elseif why == "combat" or why == "blocked" then
+		f.waiting = true   -- the game's plate until the fight ends (§5.3)
+		stats.waiting = stats.waiting + 1
+	else
+		stats[why] = (stats[why] or 0) + 1
+	end
+	return false
+end
+
+-- The one more try of SPEC-10 §4.2, at the next frame: a plate still without its unit frame is counted and keeps
+-- waiting for a PLATE_UPDATE of its unit.
+retryAll = function()
+	retryQueued = false
+	if not PlateFrames.active then return end
+	for i = 1, #TOKENS do
+		local f = byUnit[TOKENS[i]]
+		if f and f.pending then
+			stats.retries = stats.retries + 1
+			if not hide(f) and f.pending then stats["no-frame"] = stats["no-frame"] + 1 end
+		end
+	end
+end
+
+-- Gives the game's unit frame back and hides ours. In combat with the fallback of §5.3 the game's frame cannot get its
+-- alpha back yet: ours stays on screen (one image, NP-13) unless the plate is gone, and the fight's end gives it back.
+local function giveBack(f, gone)
+	f.pending, f.waiting = false, false
+	local ok = CPlates.ShowGameFrame(f.plate)
+	if ok then
+		f.restore = false
+		f:Hide()
+		stats.given = stats.given + 1
+		return true
+	end
+	f.restore = true
+	if gone then f:Hide() end
+	return false
+end
+
+local function unbind(unit, keep)
+	local f = byUnit[unit]
+	if not f then return end
+	byUnit[unit] = nil
+	giveBack(f, not keep)
+	f.unit = nil
+end
+
+-- An enemy's plate becomes ours.
+local function claim(unit)
+	local plate, why = CPlates.FrameFor(unit)
+	if not plate then
+		stats[why] = (stats[why] or 0) + 1
+		return false
+	end
+	local f = frames[plate] or make(plate)
+	local old = f.unit
+	if old and old ~= unit and byUnit[old] == f then byUnit[old] = nil end   -- the frame went to another unit
+	local before = byUnit[unit]
+	if before and before ~= f then unbind(unit) end                          -- the unit came on another frame
+	byUnit[unit] = f
+	f.unit, f.leaked, f.leakAt, f.leakCount = unit, false, 0, 0
+	return hide(f)
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The registry's events (Bus) and the guard
+---------------------------------------------------------------------------------------------------------------------
+local function onAdded(unit, kind)
+	if not PlateFrames.active then return end
+	if kind == "enemy" then claim(unit) elseif byUnit[unit] then unbind(unit) end
+end
+
+local function onRemoved(unit)
+	if PlateFrames.active and byUnit[unit] then unbind(unit) end
+end
+
+local function onChanged(unit, what)
+	if not PlateFrames.active or what ~= "kind" then return end
+	local e = Registry.Entry(unit)
+	local enemy = e ~= nil and e.kind == "enemy"
+	if enemy and not byUnit[unit] then
+		claim(unit)
+	elseif not enemy and byUnit[unit] then
+		unbind(unit)
+	end
+end
+
+local function onUpdate(unit)
+	if not PlateFrames.active or unit == nil then return end
+	local f = byUnit[unit]
+	if f and f.pending then hide(f) end
+end
+
+-- Compat's guard: the game raised the alpha of a frame the addon keeps hidden ("returned": put back to 0), or put it
+-- on screen where the alpha cannot be set now ("lost").
+local function onGuard(plate, how)
+	local f = frames[plate]
+	if not f or not f.unit then return end
+	if how == "lost" then
+		stats.lost = stats.lost + 1
+		f:Hide()
+		f.waiting = true
+		return
+	end
+	stats.returned = stats.returned + 1
+	local now = Compat.Now()
+	if now - f.leakAt > Registry.LEAK_WINDOW then
+		f.leakAt, f.leakCount = now, 1
+	else
+		f.leakCount = f.leakCount + 1
+	end
+	if f.leakCount > Registry.LEAK then
+		stats.leaks = stats.leaks + 1
+		f.leaked = true
+		giveBack(f, false)
+	end
+end
+
+-- After a fight: the plates that waited (§5.3) become ours, the frames that could not be given back are.
+local function afterCombat()
+	for plate, f in pairs(frames) do
+		if f.restore and not (PlateFrames.active and f.unit) then giveBack(f, true) end
+	end
+	if not PlateFrames.active then return end
+	for i = 1, #TOKENS do
+		local f = byUnit[TOKENS[i]]
+		if f then
+			if f.restore then giveBack(f, false) end
+			if f.waiting and not f.leaked then
+				local e = Registry.Entry(f.unit)
+				if e and e.kind == "enemy" then hide(f) else unbind(f.unit) end
+			end
+		end
+	end
+end
+
+-- A blocked or forbidden action that names the addon while the plates are on (Core/Diagnostics.lua): counted; in
+-- combat it turns the fallback of §5.3 on.
+local function onAction(_, ours)
+	if not (ours and PlateFrames.active) then return end
+	stats.blocked = stats.blocked + 1
+	if CPlates.alphaInCombat and lockdown() then
+		CPlates.alphaInCombat = false
+		stats.fallback = stats.fallback + 1
+	end
+end
+
+local function onCreated(plate)
+	if not PlateFrames.active or frames[plate] then return end
+	if CPlates.Usable(plate) then make(plate) end
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- On and off (SPEC-10 §4.4)
+---------------------------------------------------------------------------------------------------------------------
+local gameEvents = {}
+
+-- Every frame of the game given back now (also in combat, but for the fallback of §5.3), every frame of ours hidden.
+local function giveAllBack(keep)
+	for i = 1, #TOKENS do
+		if byUnit[TOKENS[i]] then unbind(TOKENS[i], keep) end
+	end
+	CPlates.ShowAllGameFrames()
+end
+
+function gameEvents.PLAYER_LOGOUT() giveAllBack(false) end
+
+-- A nameplate addon of §9 loaded after the login stops the plates (the registry keeps its name for the card).
+function gameEvents.ADDON_LOADED()
+	local other = CPlates.OthersLoaded()
+	if not other then return end
+	Registry.stoppedBy = other
+	Compat:SetCapability("plates", "off", other)
+	PlateFrames.Refresh()
+end
+
+local function onGameEvent(event, ...)
+	local fn = gameEvents[event]
+	if fn then fn(event, ...) end
+end
+
+local function activate()
+	local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
+	if not AceEvent then return false end
+	if not PlateFrames.embedded then
+		AceEvent:Embed(PlateFrames)
+		PlateFrames.embedded = true
+	end
+	PlateFrames.active = true
+	Registry.frameCreated = onCreated
+	PlateFrames:RegisterEvent("PLAYER_LOGOUT", onGameEvent)
+	PlateFrames:RegisterEvent("ADDON_LOADED", onGameEvent)
+	if ns.Diagnostics then ns.Diagnostics.WatchActions(true, "plates") end
+	Registry.Want("plates", true)   -- the sweep: a PLATE_ADDED for each plate already on screen
+	if not Registry.Wanted("plates") then   -- refused (the switch): nothing is on
+		PlateFrames.active = false
+		return false
+	end
+	return true
+end
+
+local function deactivate()
+	giveAllBack(true)
+	PlateFrames.active = false
+	Registry.frameCreated = nil
+	Registry.Want("plates", false)
+	if PlateFrames.embedded then
+		PlateFrames:UnregisterEvent("PLAYER_LOGOUT")
+		PlateFrames:UnregisterEvent("ADDON_LOADED")
+	end
+	if ns.Diagnostics then ns.Diagnostics.WatchActions(false, "plates") end
+end
+
+local function want()
+	return PlateFrames.enabled and switchOn() and settingOn() and not Registry.stoppedBy
+		and not (ns.addon and ns.addon.isForever == false)
+end
+
+-- Turns the plates on or off to match the switch, the setting and the other addons; off gives the game's plates back
+-- at once, in combat too. Returns whether they are on.
+function PlateFrames.Refresh()
+	local w = want()
+	if w and not PlateFrames.active then activate()
+	elseif not w and PlateFrames.active then deactivate() end
+	return PlateFrames.active
+end
+
+-- The size of §10 changed: every frame of ours gets the new scale.
+local function rescale()
+	local s = scale()
+	for _, f in pairs(frames) do f:SetScale(s) end
+end
+
+-- PLAYER_LOGIN (Core/Init.lua). Nothing with the switch off.
+function PlateFrames.Enable()
+	if PlateFrames.enabled or not switchOn() then return false end
+	PlateFrames.enabled = true
+	PlateFrames.Refresh()
+	return true
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- /atw debug (the *Nameplates* section of Data/Plates.lua): counts and fixed words only (NP-12)
+---------------------------------------------------------------------------------------------------------------------
+function PlateFrames.DebugLines()
+	local why = "on"
+	if not PlateFrames.active then
+		why = not switchOn() and "off (switch)" or (Registry.stoppedBy and ("off (" .. Registry.stoppedBy .. ")"))
+			or (not settingOn() and "off (setting)") or "off"
+	end
+	local shown = 0
+	for _, f in pairs(byUnit) do if f:IsShown() then shown = shown + 1 end end
+	local made = 0
+	for _ in pairs(frames) do made = made + 1 end
+	local g = CPlates.guardStats
+	return {
+		("plates: %s · frames %d (made %d) · shown %d · size %s"):format(why, made, stats.made, shown,
+			tostring(setting("size") or "medium")),
+		("game frames hidden %d (hides %d, given back %d), re-hidden %d, leaks %d, lost %d, no-frame %d, forbidden %d, "
+			.. "error %d, waiting %d, retries %d"):format(CPlates.HiddenCount(), stats.hides, stats.given,
+			stats.returned, stats.leaks, stats.lost, stats["no-frame"], stats.forbidden, stats.error, stats.waiting,
+			stats.retries),
+		("guard: hooked %d, failed %d · blocked %d · alpha in combat: %s"):format(g.hooked, g.hookFailed,
+			stats.blocked, CPlates.alphaInCombat and "yes" or "no (fallback)"),
+	}
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- Wiring
+---------------------------------------------------------------------------------------------------------------------
+CPlates.onGuard = onGuard
+Registry.viewLines = PlateFrames.DebugLines
+if ns.Diagnostics and ns.Diagnostics.OnAction then ns.Diagnostics.OnAction(onAction) end
+
+if ns.Bus then
+	local Bus = ns.Bus
+	Bus.On("PLATE_ADDED", onAdded)
+	Bus.On("PLATE_REMOVED", onRemoved)
+	Bus.On("PLATE_CHANGED", onChanged)
+	Bus.On("PLATE_UPDATE", onUpdate)
+	Bus.On("COMBAT_ENDED", afterCombat)
+	Bus.On("CONFIG_LOADED", function() if PlateFrames.enabled then PlateFrames.Refresh() end end)
+	Bus.On("CONFIG_CHANGED", function(path)
+		if not PlateFrames.enabled or type(path) ~= "string" then return end
+		if path == SETTINGS .. ".size" then rescale() end
+		if path == "account.settings" or path:sub(1, #SETTINGS) == SETTINGS then PlateFrames.Refresh() end
+	end)
+end
+if ns.OnEnable then ns.OnEnable(PlateFrames.Enable) end
+
+if ns.addon then ns.addon.PlateFrames = PlateFrames end

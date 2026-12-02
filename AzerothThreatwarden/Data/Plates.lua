@@ -30,6 +30,7 @@
 -- An event for a token that is not in the registry is ignored with one table lookup (no string work).
 --
 -- Plates.Entry(unit), Plates.Each(fn), Plates.Count(kind), Plates.Want(id, on), Plates.Wanted(id), Plates.DebugLines().
+-- The frames on the plates are UI/Plates.lua's (M14.4): it sets Plates.frameCreated and Plates.viewLines.
 -- What the client answers on the mobs' plates is [probe P13, P14]; the cost with 40 plates is [probe P10].
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -45,6 +46,8 @@ local type, pairs, pcall = type, pairs, pcall
 -- The constants of SPEC-10 §11 that the registry owns (one place each; P10 and P14 may change them).
 Plates.TOKENS = 40   -- nameplate1 .. nameplate40: the sweep
 Plates.LEAK = 5      -- the game's frame back on screen more than this many times in 10 s: the plate goes back (M14.4)
+Plates.LEAK_WINDOW = 10   -- the seconds of that count (SPEC-10 §5.3)
+Plates.SIZES = { small = 0.8, medium = 1, large = 1.25 }   -- the scale of the addon's plate per `plates.size` (§10)
 
 Plates.KINDS = { "enemy", "friendly", "player", "personal", "widgets", "object", "unknown" }
 Plates.COLOURS = { "hostile", "neutral", "tapped", "unknown", "secret-tapped" }
@@ -68,6 +71,7 @@ Plates.running = false    -- the base events are registered
 Plates.display = false    -- the display events are registered
 Plates.instanceType = nil -- "raid", "party", "none"... (a fixed word of the client), nil when unknown
 Plates.frameCreated = nil -- function(plateFrame) of the view (M14.4), called at NAME_PLATE_CREATED
+Plates.viewLines = nil    -- function() -> lines of the view (UI/Plates.lua, M14.4) for the *Nameplates* section
 
 -- Counters for /atw debug (numbers only).
 Plates.stats = { added = 0, removed = 0, changed = 0, updates = 0, sweeps = 0, ignored = 0, gone = 0, created = 0,
@@ -241,11 +245,12 @@ local function drop(e)
 	emit("PLATE_REMOVED", e.unit)
 end
 
--- A token that appeared: a new entry and PLATE_ADDED, or nothing when the unit is already gone.
-local function add(unit)
+-- A token that appeared: a new entry and PLATE_ADDED, or nothing when the unit is already gone. `exists`: the sweep has
+-- just asked UnitExists (the questions start at 2: one read less per token, SPEC-10 §11).
+local function add(unit, exists)
 	local e = entryOf(unit)
 	if e.live then drop(e) end   -- a second ADDED without REMOVED: the unit may be another one
-	if read(e, 1) == "gone" then
+	if read(e, exists and 2 or 1) == "gone" then
 		stats.gone = stats.gone + 1
 		return
 	end
@@ -313,7 +318,7 @@ local function sweep()
 		stats.reads = stats.reads + 1
 		local e = entries[unit]
 		if exists == true then
-			if not (e and e.live) then add(unit) end
+			if not (e and e.live) then add(unit, true) end
 		elseif e and e.live then
 			drop(e)
 		end
@@ -563,6 +568,13 @@ function Plates.DebugLines()
 	lines[#lines + 1] = ("events: added %d, removed %d, changed %d, updates %d, sweeps %d, gone %d, ignored %d, "
 		.. "created %d, refused %d · reads %d"):format(stats.added, stats.removed, stats.changed, stats.updates,
 		stats.sweeps, stats.gone, stats.ignored, stats.created, stats.refused, stats.reads)
+	local view = Plates.viewLines
+	if type(view) == "function" then
+		local ok, more = pcall(view)
+		if ok and type(more) == "table" then
+			for i = 1, #more do lines[#lines + 1] = more[i] end
+		end
+	end
 	lines[#lines + 1] = "stopped by: " .. (others or "none")
 	return lines
 end
