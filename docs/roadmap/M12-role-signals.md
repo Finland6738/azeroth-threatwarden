@@ -176,8 +176,11 @@ in `v0.11.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, wit
   role's signals; every *Real client* line of M12.2–M12.4; a table linking each line to its section; the checklists
   index.
 - Done when:
-  - [ ] `M12.md` covers every *Real client* line of M12.2–M12.4.
+  - [x] `M12.md` covers every *Real client* line of M12.2–M12.4.
 - Real client: the checklist is for the owner to run.
+- *Done (2026-12-02)*: `docs/checklists/M12.md` (10 sections: install with the switch on and a backup, demo and card,
+  probe P2, P3, P5, P6, P7 for Q42, P9, P10, a drop provoked in a party, each role, dungeon and raid, cost, language,
+  switched off, defaults Q42, Q53, Q54, Q56, and a table linking every *Real client* line); the checklists index.
 
 ### M12.R — Release preparation `v0.12.0`
 - Branch: `chore/release-v0.12.0`

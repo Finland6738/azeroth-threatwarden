@@ -101,6 +101,7 @@ time to pull of M11 (the *Pull in* column) is in the code but **switched off**.
 
 ### Added
 
+- M12.5: the in-game checklist of M12 (`docs/checklists/M12.md`) for the owner: the `rolesignals` switch turned on in the installed copy with a backup, the probe checks P2, P3, P5, P6, P7 (only for Q42), P9 and P10, a threat drop provoked on purpose in a party, each role's signals, and a table linking every *Real client* line to its section. Documentation only.
 - M11.5: the [in-game checklist of M11](https://github.com/Finland6738/azeroth-threatwarden/blob/v0.11.0/docs/checklists/M11.md), not run yet: the time to pull (with the `timetopull`
   switch on in the installed copy), the probe checks it depends on, its cost, the mob window and the Settings window.
 - M11.1c: a **gear button** in the title bar of the Monitor window and of the mob window: it opens the settings, and
