@@ -11,6 +11,10 @@
 > lasciati aperti.
 > §8 (Time-to-Pull per mob, idea A) completato in **M11.1** (2026-11-30), anch'esso prima del probe, dietro
 > l'interruttore `timetopull` (spento anche nella `v0.11.0`, [Q55](SPEC-09-risks-open-questions.md)).
+> §9 (Pre-aggro, idea C) completato in **M13.1** (2026-12-02) come **verifica di fattibilità** contro il dump e il
+> probe: costruibile solo il conteggio delle targhe ostili non in combattimento, come ipotesi, dietro l'interruttore
+> `preaggro`, e rilasciato solo se la domanda **P13** del probe lo permette; body pull, pattuglie e mob che si uniranno
+> non sono fattibili.
 > **Gate** (fonte §8): niente promesse di multi-target finché il probe non dimostra che i dati sono ottenibili (P5, P6):
 > la pagina del manuale e le note della versione dicono che cosa dipende dal probe.
 
@@ -1304,3 +1308,234 @@ mob già uscito e l'ascoltatore falliva; ora un mob che esce lascia subito anche
   accesa; se il tempo è utile o distrae.
 
 *M11.5 (2026-12-01)*: scritta la [checklist M11](../checklists/M11.md), **non eseguita**.
+
+## 9. Pre-aggro (M13)
+
+Idea **C** del proprietario (2026-11-27, [issue 88](https://github.com/Finland6738/azeroth-threatwarden/issues/88),
+[M13](../roadmap/M13-pre-aggro.md)): avvisare **prima** di un pull: un *body pull*, una pattuglia che arriva, un mob che
+sta per unirsi. Per decisione del proprietario (2026-11-29, [Q39](SPEC-09-risks-open-questions.md)) la milestone comincia
+con una **verifica di fattibilità** e costruisce solo ciò che non inventa dati. Completata in **M13.1** (2026-12-02)
+**prima** del probe (D7, come M7, M11 e M12), contro il dump di Forever e le domande del probe: **una** parte dell'idea
+si può costruire come **ipotesi** (il conteggio delle targhe ostili non in combattimento, §9.4), e si rilascia solo se
+la nuova domanda del probe **P13** ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p13--targhe-nemiche-fuori-dal-combattimento))
+dice che le risposte si leggono; le altre tre **non sono fattibili** (§9.2). Dietro l'interruttore **`preaggro`**
+(nuovo in M13.3), spento su `main` fino a M13.R (`v0.13.0`, dopo la `v0.12.0` e solo con la risposta di P13). Risposte
+proposte in [SPEC-09 Q57–Q59](SPEC-09-risks-open-questions.md), decisioni
+[SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D45–D46, rischio R18.
+
+### 9.1 Che cosa si legge, e che cosa no
+
+Fatti dal dump di Forever (`../WoW-Addons/docs/api.json`, interfaccia 16001, build 70170; consultato il 2026-12-02, mai
+copiato, [ADR 0002](../adr/0002-wow-forever-target-and-api-dump.md)):
+
+- **Le targhe**: gli eventi `NAME_PLATE_UNIT_ADDED(unitToken)` e `NAME_PLATE_UNIT_REMOVED(unitToken)` (sistema
+  `NamePlateManager`, `unitToken` di tipo `UnitTokenType`, non *nilable*); le varianti `FORBIDDEN_NAME_PLATE_*` sono
+  delle targhe proibite del gioco e non servono. `C_NamePlate.GetNamePlates()` (una tabella di `NamePlateFrame`) e
+  `C_NamePlate.GetNamePlateForUnit(unitToken, includeForbidden)` danno i **frame** delle targhe: non servono (bastano i
+  token `nameplate1`–`nameplate40`, come in §1.2) e non si toccano (come i riquadri del raid,
+  [ADR 0021](../adr/0021-raid-frames-are-only-overlaid-never-touched.md)).
+- **Le domande su un'unità**, tutte con argomenti `UnitToken`: `UnitExists(unit)`, `UnitIsDead(unit)`,
+  `UnitIsPlayer(unit, partyIndex)`, `UnitPlayerControlled(unit)`, `UnitCanAttack(unit, target)`,
+  `UnitIsTapDenied(unit)`, `UnitAffectingCombat(unit)` rispondono un booleano **non** *nilable*;
+  `UnitReaction(unit, target)` un `luaIndex` *nilable* (da 1, odio, a 8; fino a 3 il mob è ostile e attacca a vista,
+  4 è neutrale); `UnitClassification(unit)` una stringa. Le prime quattro e `UnitCanAttack`, `UnitAffectingCombat` e
+  `UnitClassification` passano già da `Core/Compat.lua` (§1.2, SPEC-01 §8.2).
+- **Il segreto**: `C_Secrets` **non** ha una previsione per il combattimento, la reazione o l'attaccabilità di
+  un'unità (ne ha per l'identità, il confronto fra token, la threat, le aure, i lanci, i cooldown, la potenza, la vita
+  massima, le statistiche e i totem). L'unico controllo è quindi `issecretvalue` su **ogni** risposta, prima di usarla
+  (come `Compat` fa già, SPEC-01 §8.1), più `C_Secrets.HasSecretRestrictions()` per la build. L'identità
+  (`ShouldUnitIdentityBeSecret`, `UnitGUID`, `UnitName`) **non** serve: una targa è un'unità sola, quindi si contano i
+  token senza nome né GUID.
+- **Gruppo e istanza**: `IsInGroup`, `IsInInstance` (già in Compat); gli eventi `GROUP_ROSTER_UPDATE`,
+  `PLAYER_ENTERING_WORLD`, `PLAYER_REGEN_DISABLED`/`_ENABLED` (questi ultimi come `COMBAT_STARTED`/`COMBAT_ENDED` del
+  Bus). Il cambio del flag di combattimento di un'unità: `UNIT_FLAGS(unitTarget)`.
+- **Le targhe nemiche accese**: le accende il giocatore con il tasto del gioco; l'addon non tocca mai i CVar (§1.2).
+  `GetCVarBool(name)` (risultato *nilable*) e `C_CVar.GetCVarBool` ci sono; l'evento `CVAR_UPDATE(eventName, value)`
+  anche. Il nome del CVar (`nameplateShowEnemies`) **non** è nel dump: se risponde lo dice P13 ([Q58](SPEC-09-risks-open-questions.md)).
+- **Posizioni, distanze, movimento**: `UnitPosition(unit)` → `positionX`, `positionY`, `positionZ`, `mapID`;
+  `UnitDistanceSquared(unit)` → `distance`, `checkedDistance`; `CheckInteractDistance(unit, distIndex)` → booleano (le
+  distanze fisse di interazione); `UnitInRange(unit)` (i membri del gruppo); `GetUnitSpeed(unit)` → `currentSpeed`,
+  `runSpeed`, `flightSpeed`, `swimSpeed`; `C_NamePlateManager.IsNamePlateUnitBehindCamera(unitToken)` e l'evento
+  `NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED` (la **telecamera**, non il giocatore); `C_Minimap.GetViewRadius` (la
+  minimappa). Per un nemico `UnitPosition` e `UnitDistanceSquared` **non** dovrebbero rispondere (`checkedDistance`
+  falso); in ogni caso non si usano (PA-03).
+- **Che cosa non c'è**: nessun **raggio di aggro** o di rilevamento, nessun **collegamento** fra mob (chi aiuta chi),
+  nessun **percorso** di pattuglia o punto di passaggio, in nessuna funzione, evento o tabella del dump (cercati
+  *aggro*, *radius*, *detect*, *proximity*; le sole risposte sono funzioni dell'interfaccia del gioco per l'evidenziazione
+  dell'aggro sui riquadri, che leggono la threat in combattimento). E **nessuna threat prima del combattimento**:
+  `UnitDetailedThreatSituation` risponde solo per un'unità nella lista della threat del mob (MON-05), che un mob fuori
+  dal combattimento non ha.
+
+Quindi l'addon può sapere, al più, **che** una targa nemica è visibile, ostile, attaccabile e non in combattimento;
+non **dove** sia, **quanto** sia vicina, **se** si muove verso il gruppo o **se** e **quando** si unirà a un pull.
+
+### 9.2 Fattibilità: un verdetto per ogni parte dell'idea C
+
+Verdetti: ***costruibile come ipotesi*** (le risposte ci sono nel dump; il loro senso per il pull è un'ipotesi),
+***aspetta P13*** (si costruisce offline dietro l'interruttore e si rilascia solo se P13 dice che le risposte si leggono
+fuori dal combattimento), ***non fattibile: inventerebbe dati*** (il dato che servirebbe non è leggibile da un addon,
+e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-categories.md)).
+
+| # | Parte dell'idea C | API o evento che servirebbe | Nel dump (firma) | Controlli del segreto | Domanda del probe | Categoria | Verdetto e motivo |
+|---|---|---|---|---|---|---|---|
+| C1 | **Body pull**: avvicinarsi troppo a un mob e tirarlo | la distanza fra il giocatore (o un membro) e il mob, e il **raggio di aggro** del mob (dipende dai livelli, è del server) | `UnitDistanceSquared(unit)` → `distance`, `checkedDistance`; `UnitPosition(unit)` → x, y, z, `mapID`; `CheckInteractDistance(unit, distIndex)` → booleano; il raggio: **assente** | nessuna previsione in `C_Secrets`; `issecretvalue`; per un nemico `checkedDistance` falso o nessuna risposta (atteso) | nessuna: non si chiede, perché anche una risposta non darebbe il raggio e non si userebbe (PA-03) | — | ***non fattibile: inventerebbe dati***: senza il raggio ogni *troppo vicino* è un'ipotesi senza base; una distanza mostrata violerebbe PA-03; le distanze di interazione sono fisse e non dicono nulla dell'aggro |
+| C2 | **Pattuglia che arriva** | la posizione del mob nel tempo, la sua direzione e il suo percorso | `UnitPosition` (come sopra); `GetUnitSpeed(unit)` → `currentSpeed`, …: **se** si muove, non **dove**; `IsNamePlateUnitBehindCamera(unitToken)`: la telecamera; percorsi e punti di passaggio: **assenti** | `issecretvalue` sulle risposte | `GetUnitSpeed` sulle targhe fuori dal combattimento, **a margine** di P13 e solo per [Q59](SPEC-09-risks-open-questions.md) | rilevata (la velocità); ipotesi (la *pattuglia*) | ***non fattibile: inventerebbe dati***: senza posizione né direzione *si muove* non vuol dire *arriva* (vaga, torna al suo posto, scappa, segue un altro gruppo); un conteggio dei mob in movimento si leggerebbe come l'avviso di una pattuglia in arrivo ([Q59](SPEC-09-risks-open-questions.md)) |
+| C3 | **Un mob che sta per unirsi** (un vicino che aiuta, un gruppo collegato) | quali mob sono collegati e il loro raggio di aiuto (del server); il momento in cui entrano | i collegamenti: **assenti**; `UnitAffectingCombat` cambia solo **dopo** che il mob si è unito; `UNIT_THREAT_LIST_UPDATE` e il tracker di §1 lo vedono quando ha una lista della threat | `issecretvalue`; la threat come in §1.5 | P5, P6 (in combattimento, già nel probe) | ipotesi | ***non fattibile*** come previsione di **quale** mob o **quando**: inventerebbe dati. In parte coperto: **fuori** dal combattimento da C4 (*potrebbero unirsi*, senza dire quali); **in** combattimento il Dungeon Focus mostra un mob appena entra (§1–§2) e M13 non aggiunge nulla (PA-05) |
+| C4 | **Targhe ostili non in combattimento** | `NAME_PLATE_UNIT_ADDED`/`_REMOVED(unitToken)`, `UNIT_FLAGS(unitTarget)`; su `nameplateN`: `UnitExists`, `UnitIsDead`, `UnitIsPlayer`, `UnitPlayerControlled`, `UnitCanAttack("player", unit)`, `UnitReaction(unit, "player")`, `UnitIsTapDenied`, `UnitAffectingCombat`; il contesto da `IsInGroup`, `IsInInstance`; le targhe accese da `GetCVarBool` (Q58) | **tutte presenti**, con le firme di §9.1 (booleani non *nilable*, `UnitReaction` *nilable*, gli eventi con il token) | nessuna previsione in `C_Secrets`: `issecretvalue` su ogni risposta; `HasSecretRestrictions` | **P13** (nuova): le targhe nemiche fuori dal combattimento rispondono? il flag di combattimento e la reazione sono segreti? nel mondo aperto, in un dungeon e in un raid; P5 (i token delle targhe, in combattimento), P11 (restrizioni) | calcolata (il conteggio di risposte rilevate); **ipotesi** (*potrebbero unirsi*) | ***costruibile come ipotesi, aspetta P13***: M13.2–M13.5 lo costruiscono offline dietro l'interruttore (§9.3–§9.9); M13.R lo accende solo se P13 dice che le risposte si leggono e non sono segrete fuori dal combattimento, altrimenti la milestone si chiude come *non fattibile* senza rilascio |
+
+### 9.3 Principi
+
+- **PA-01** MUST: si mostra **solo un conteggio**: le unità con una targa che sono ostili, attaccabili e non in
+  combattimento (§9.4). Mai un nome, un elenco, un segno sulla targa, una freccia, un ordine o un *quale*: nulla che
+  dica dove sono o suggerisca un percorso.
+- **PA-02** MUST: la riga è un'**ipotesi** (la parola *hypothesis* / *ipotesi* sulla riga, ADR 0003) e dice *may* /
+  *potrebbero*, mai *will*, *safe*, *clear* o *sicuro*; **zero non vuol dire sicuro**: la riga lo dice. Ogni risposta
+  sconosciuta resta sconosciuta, con il motivo, e un conteggio parziale si dice *at least* / *almeno*.
+- **PA-03** MUST: mai una distanza, una posizione, un raggio, una direzione o una velocità. `UnitPosition`,
+  `UnitDistanceSquared`, `CheckInteractDistance`, `UnitInRange`, `GetUnitSpeed`, `IsNamePlateUnitBehindCamera` e i
+  frame di `C_NamePlate` non si chiedono per M13, e un test controlla che `Data/PreAggro.lua` non li nomini.
+- **PA-04** MUST: si legge solo **fuori dal combattimento** e solo **in un gruppo** (`IsInGroup`) **o in un'istanza**
+  (`IsInInstance`); da soli nel mondo aperto nulla ([Q57](SPEC-09-risks-open-questions.md)).
+- **PA-05** MUST: nulla in combattimento: a `COMBAT_STARTED` il conteggio si ferma, la riga sparisce e nulla si legge
+  fino a `COMBAT_ENDED`; in combattimento c'è il Dungeon Focus (§2).
+- **PA-06** MUST: nulla si salva oltre alla chiave di §9.6; nessun nome né GUID negli eventi del Bus e in `/atw debug`
+  (solo conteggi); nessun avviso, regola del Coach, suono, bordo o campo registrato nuovo.
+- **PA-07** MUST: l'addon non accende né spegne mai le targhe (nessun `SetCVar`); legge al più se le targhe nemiche
+  sono accese, per dire *Enemy nameplates are off* invece di uno zero ([Q58](SPEC-09-risks-open-questions.md)).
+- **PA-08** MUST: nessuna funzione protetta, nessun aggancio né lettura dei frame delle targhe del gioco: solo i token.
+- **PA-09** MUST: con l'interruttore `preaggro` spento nessun evento registrato, nessuna lettura, nulla mostrato,
+  nessuna sezione in `/atw debug`; la chiave di §9.6 esiste comunque.
+- **PA-10** MUST: il costo resta nel limite di §9.7, senza frame, senza `OnUpdate` e senza allocazioni dopo il
+  riscaldamento.
+
+### 9.4 Il conteggio (`Data/PreAggro.lua`)
+
+- **Targhe viste**: un insieme di token (`nameplate1`–`nameplate40`, stringhe non segrete) aggiornato da
+  `NAME_PLATE_UNIT_ADDED` e `_REMOVED`; quando il conteggio si attiva (§9.5) una spazzata dei 40 token con `UnitExists`
+  lo ricostruisce, perché gli eventi possono essere arrivati mentre era fermo.
+- **Le domande**, per ogni targa, in quest'ordine (la prima esclusione nota decide, così una risposta segreta dopo
+  non conta):
+
+| # | Domanda | Esclusa quando | Motivo dell'esclusione (solo conteggi) |
+|---|---|---|---|
+| 1 | `UnitExists(t)` | falso | — (la targa esce dall'insieme) |
+| 2 | `UnitIsPlayer(t)`, `UnitPlayerControlled(t)` | uno dei due vero | `player` (giocatori e loro famigli: il PvP è fuori dal perimetro) |
+| 3 | `UnitCanAttack("player", t)` | falso | `friendly` |
+| 4 | `UnitReaction(t, "player")` | più di `HOSTILE` (3) | `neutral` (un mob neutrale non attacca a vista) |
+| 5 | `UnitIsDead(t)` | vero | `dead` |
+| 6 | `UnitIsTapDenied(t)` | vero | `tapped` (già di un altro giocatore) |
+| 7 | `UnitAffectingCombat(t)` | vero | `combat` (già in un combattimento: se è il nostro, lo mostra il Dungeon Focus) |
+
+- Una targa che passa le sette domande è **contata**. Una targa con una risposta necessaria segreta, `nil` (anche
+  `UnitReaction`), in errore o con l'API mancante è **sconosciuta**, con il motivo (`secret`, `no-answer`, `missing`).
+- **Il risultato** (`PreAggro.state`, riusato, senza allocazioni): `count` (contate), `unknown` (sconosciute),
+  `plates` (viste), `reason`. Il motivo dice perché **non** c'è un conteggio: `off` (interruttore o impostazione
+  spenti), `combat`, `solo` (né gruppo né istanza), `plates-off` (le targhe nemiche risultano spente, Q58), `missing`
+  (manca un'API delle domande 3, 4 o 7), `secret` o `no-answer` (tutte le targhe viste sono sconosciute per quel
+  motivo); `nil` quando c'è un conteggio, anche zero.
+- **Categorie**: il conteggio è **calcolato** da risposte rilevate; la sua lettura per il pull (*potrebbero unirsi*) è
+  un'**ipotesi**, ed è la categoria della riga (PA-02).
+- **Bus**: `PRE_AGGRO_UPDATED(count, unknown, reason)` solo quando uno dei tre cambia; mai nomi, GUID o token.
+
+### 9.5 Quando si legge
+
+- **Attivo** quando l'interruttore e l'impostazione (§9.6) sono accesi, il giocatore non è in combattimento (dal Bus:
+  fra `COMBAT_ENDED` e `COMBAT_STARTED`; all'avvio da `Compat.Unit.AffectingCombat("player")`) e il giocatore è in un
+  gruppo o in un'istanza (ricontrollati a `GROUP_ROSTER_UPDATE` e `PLAYER_ENTERING_WORLD`).
+- **Attivo**: registra `NAME_PLATE_UNIT_ADDED`, `NAME_PLATE_UNIT_REMOVED` e `UNIT_FLAGS`; un evento **segna** soltanto
+  (una targa nuova, o una targa il cui flag è cambiato), nessuna lettura dentro l'evento (come §1.6). Un timer a
+  `PreAggro.RATE` (**2 Hz**) legge le targhe segnate; ogni `PreAggro.FULL` (**1 s**) rilegge tutte le targhe viste,
+  perché il flag di combattimento di un mob può cambiare senza `UNIT_FLAGS` **[probe P13]**.
+- **Non attivo** (in combattimento, da soli nel mondo aperto, impostazione spenta): nessun timer, nessuna lettura, gli
+  eventi delle targhe e `UNIT_FLAGS` cancellati; `PRE_AGGRO_UPDATED` con il motivo. Con l'interruttore spento nemmeno
+  `GROUP_ROSTER_UPDATE` e `PLAYER_ENTERING_WORLD` si registrano (PA-09).
+- Il tracker dei mob (§1) registra già gli eventi delle targhe per sé: i due moduli restano separati (nessuno chiede
+  le letture dell'altro), e il tracker non legge fuori dal combattimento (§1.2, *candidato*).
+
+### 9.6 Che cosa si vede, l'impostazione (M13.4)
+
+- **Dove**: una riga nella scheda **Monitor** (compatta), **fuori** dal combattimento, al posto della barra del pull
+  (§2.3, che c'è solo in combattimento); stessa altezza (20 pt), testo in `text-2`, la parola dell'ipotesi come nelle
+  righe del Coach di M12 (SPEC-04 §8.5). Si vede solo se la finestra si vede: con *In combat only* (SPEC-03 §7) fuori
+  dal combattimento la finestra è chiusa e la riga non c'è; nessuna regola di `Data/Clutter.lua` cambia.
+- **Testi** (chiavi `PREAGGRO_*` in `enUS` e `itIT`, test delle parole):
+
+| Stato | Inglese | Italiano |
+|---|---|---|
+| `count > 0`, nessuna sconosciuta | *3 hostile not in combat · may join a pull · hypothesis* | *3 ostili non in combattimento · potrebbero unirsi a un pull · ipotesi* |
+| con sconosciute | *At least 3 hostile not in combat (2 unreadable) · may join a pull · hypothesis* | *Almeno 3 ostili non in combattimento (2 illeggibili) · potrebbero unirsi a un pull · ipotesi* |
+| `count = 0` | *No hostile out of combat on nameplates · not a guarantee* | *Nessun ostile fuori dal combattimento sulle targhe · non è una garanzia* |
+| `plates-off` | *Enemy nameplates are off · nothing to count* | *Le targhe nemiche sono spente · niente da contare* |
+| `secret`, `no-answer`, `missing` | *Pre-pull: Unknown · Secret value* (o *Not available*) | *Prima del pull: sconosciuto · valore segreto* (o *non disponibile*) |
+
+- **Tooltip** della riga: che cosa conta (targhe ostili, attaccabili, non in combattimento: un conteggio calcolato,
+  la sua lettura un'ipotesi); che cosa **non** si può sapere prima di un pull (distanza, raggio di aggro, pattuglie,
+  quali mob sono collegati); che zero non vuol dire sicuro; che servono le targhe nemiche del gioco (il tasto del
+  gioco); che i mob dietro un muro o fuori dalla portata delle targhe non si contano, e quelli in un'altra stanza sì.
+- **Impostazione** `settings.mobs.preAggro` (*Count hostile nameplates before a pull*), booleano, **spenta** di
+  predefinito, nella card *Dungeon Focus*; nei profili (`Config.PROFILE_KEYS` `mobs.preAggro`, gruppo `mobs`), spenta
+  nei tre preset; nessuno schema nuovo (SPEC-02 §3.17, [Q57](SPEC-09-risks-open-questions.md)).
+- **Mai**: in combattimento, da soli nel mondo aperto, un numero per un mob preciso, un nome, un segno sulla targa.
+  Nessuna anteprima della demo (la demo è un combattimento, PA-05); le anteprime del manuale sono immagini come in
+  [ADR 0013](../adr/0013-design-previews-original-art-invented-data.md).
+
+### 9.7 Costo, limiti e costanti
+
+- **Letture**: al più 8 chiamate per targa (le sette domande, con le due della domanda 2); una passata completa con 40
+  targhe al più 320 chiamate, una al secondo, solo fuori dal combattimento; le targhe segnate fra due passate si leggono
+  una volta.
+- **Il limite** (misura offline di M13.3, come [SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)):
+  una passata con 40 targhe costa al più quanto un tick del monitor con 40 letture; nessuna allocazione dopo il
+  riscaldamento; nessun frame, nessun `OnUpdate`; la memoria non cresce (un insieme di al più 40 token e lo stato).
+  Se la misura lo supera, M13.3 alza `FULL` a 2 s, non legge di più.
+- **Costanti, un solo punto ciascuna**: `PreAggro.RATE` (2), `PreAggro.FULL` (1 s), `PreAggro.HOSTILE` (3, la
+  reazione più alta contata), `PreAggro.PLATES` (40). P10 e P13 possono cambiare `RATE` e `FULL`.
+
+### 9.8 Interruttore, Compat, eventi, diagnostica
+
+- **Interruttore** `preaggro` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md), nuovo in
+  M13.3): spento fino a M13.R, che lo accende solo con la risposta di P13; `SHIPPED_ON` di `test_features.lua` lo
+  aggiunge in M13.R. Non dipende da `multitarget`.
+- **Compat** (M13.3, ogni voce con la sua riga del dump in SPEC-01 §8.2 e la domanda P13): nuove
+  `Compat.Unit.Reaction(unit, other)` (un numero intero da 1 a 8, oppure `nil` e il motivo), `Compat.Unit.IsPlayer`,
+  `Compat.Unit.PlayerControlled`, `Compat.Unit.IsTapDenied` (booleani come `ask`), `Compat.EnemyPlatesShown()` (`true`,
+  `false` o `nil` e il motivo, da `GetCVarBool("nameplateShowEnemies")`, sola lettura, Q58); già presenti `Exists`,
+  `IsDead`, `CanAttack`, `AffectingCombat`, `Group.InGroup`, `Compat.InstanceType`. **Capacità** `preAggro`
+  (SPEC-01 §8.4): `unknown` all'avvio, `available` dopo una targa con tutte le risposte leggibili fuori dal
+  combattimento, `restricted` quando le risposte sono segrete, `missing` quando manca un'API delle domande 3, 4 o 7.
+- **Eventi del gioco** (solo con l'interruttore acceso): `GROUP_ROSTER_UPDATE`, `PLAYER_ENTERING_WORLD`, `CVAR_UPDATE`
+  (rilegge Q58); solo da attivo `NAME_PLATE_UNIT_ADDED`, `NAME_PLATE_UNIT_REMOVED`, `UNIT_FLAGS`. **Bus**: ascolta
+  `COMBAT_STARTED`, `COMBAT_ENDED` e il cambio dell'impostazione; emette `PRE_AGGRO_UPDATED`.
+- **`/atw debug`**, sezione *Pre-aggro* (solo conteggi, PA-06): *Pre-aggro: on · active · plates 6 · counted 3 ·
+  unknown 0 · excluded: player 0, friendly 2, neutral 1, dead 0, tapped 0, combat 0 · enemy plates: shown · passes 42 ·
+  reads 260*; spento: *Pre-aggro: off (switch)*.
+
+### 9.9 Moduli e test per step
+
+| File | Che cosa cambia | Step |
+|---|---|---|
+| `tools/probe/AzTw_Probe/` (cambio) | P13 (SPEC-08 §1), lo stub nel registro, `tools/check_probe.py`, la guida e il modello dei risultati in `docs/spike/` | M13.2 |
+| `Core/Features.lua`, `Core/Compat.lua` (cambi) | l'interruttore `preaggro`, spento; le quattro domande nuove e `EnemyPlatesShown`, la capacità `preAggro` | M13.3 |
+| `Data/PreAggro.lua` (nuovo, senza frame) | §9.4, §9.5, §9.7; la sezione di `/atw debug` | M13.3 |
+| `Tests/lib/mock_game.lua` (cambio) | targhe fuori dal combattimento: ostili, neutrali, amiche, giocatori, morte, già di altri, in combattimento, segrete, senza risposta, API mancanti, targhe spente | M13.3 |
+| `UI/ThreatList.lua` (o un file `UI/PreAggroLine.lua`), `UI/Settings*`, `Core/Config.lua`, le lingue, la wiki (cambi) | la riga e il tooltip di §9.6, la chiave `mobs.preAggro`, le chiavi `PREAGGRO_*`, le pagine *Dungeon Focus* e *Limits and Compatibility* nelle due lingue | M13.4 |
+| `docs/checklists/M13.md` (nuovo) | la checklist in gioco | M13.5 |
+
+| Step | Test e casi |
+|---|---|
+| **M13.2** | `tools/check_probe.py` (sintassi, TOC, mai distribuito); la corsa del probe con il client finto: P13 offerta con il timbro di contesto, l'esportazione come P1–P12, nessun nome né GUID nell'esportazione |
+| **M13.3** | `test_pre_aggro.lua`: ogni riga della tabella di §9.4 (contata, esclusa per ciascun motivo, sconosciuta per `secret`, `nil`, errore, API mancante), l'ordine delle domande (un'esclusione prima di una risposta segreta), *at least* con sconosciute, ogni motivo senza conteggio (`off`, `combat`, `solo`, `plates-off`, `missing`, `secret`, `no-answer`), la spazzata all'attivazione, `ADDED`/`REMOVED`/`UNIT_FLAGS` che segnano senza leggere, la passata di `FULL`, nulla letto in combattimento né da soli fuori da un'istanza, `PRE_AGGRO_UPDATED` solo ai cambi e senza nomi, nessuna allocazione dopo il riscaldamento, il limite di §9.7 contro il tick del monitor; con l'interruttore spento nessun evento registrato e nessuna lettura. Aggiunte a `test_compat.lua` (le quattro domande, `EnemyPlatesShown`, la capacità), `test_api_boundary.lua` (nessuna API di PA-03 in `Data/PreAggro.lua`, nessun `SetCVar`), `test_features.lua`, `test_diagnostics.lua` (la sezione), `test_mock_game.lua` |
+| **M13.4** | `test_window.lua` (o `test_focus_list.lua`): la riga in ogni stato di §9.6, sparita a `COMBAT_STARTED`, assente con l'impostazione o l'interruttore spenti e con *In combat only*; `test_settings.lua` (la chiave, la card, i profili e i preset); `test_config.lua` (la chiave nuova dai dati dello schema in vigore, idempotente); `test_coach_wording.lua` (*may*, *at least*, *not a guarantee*; nessun *will*, *safe*, *clear*, nessuna distanza o unità di misura); `test_ui_texts.lua` (chiavi nelle due lingue, larghezza) |
+| **M13.5** | nessun test di codice: la checklist copre ogni riga *Real client* di M13.2–M13.4 |
+
+### 9.10 Cosa aspetta il probe e il gioco
+
+- **[probe P13]** se le targhe nemiche fuori dal combattimento rispondono a `UnitCanAttack`, `UnitReaction`,
+  `UnitAffectingCombat` (e alle altre domande di §9.4) senza segreti, nel mondo aperto, in un dungeon e in un raid; se
+  `NAME_PLATE_UNIT_ADDED` arriva per i mob fuori dal combattimento; se `UNIT_FLAGS` arriva quando un mob entra in
+  combattimento; se il CVar delle targhe nemiche si legge (Q58); a margine `GetUnitSpeed` (Q59). **Senza** risposte
+  leggibili M13.R chiude la milestone come *non fattibile*.
+- **[probe P10]** il costo di una passata con molte targhe (una città, un raid).
+- **[da provare in gioco]** (checklist M13.5): prima di pull veri in un dungeon, il conteggio corrisponde ai mob che
+  poi si uniscono? quanti se ne contano che non si uniscono mai (un'altra stanza, dietro un muro)? la riga distrae o
+  aiuta? sparisce subito al pull?

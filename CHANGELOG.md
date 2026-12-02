@@ -90,6 +90,17 @@ All notable changes to this project are documented here. The format follows
   *Role signals* (every signal of the idea with its verdict and why: resisted taunts, resisted drops, redirected threat
   and named abilities wait or are not possible), the card and the report line, in English and Italian; two new design
   previews. Proposed answers in SPEC-09 Q56. Not verified in game.
+- M13.1: feasibility check of *pre-aggro* (SPEC-07 §9, for `v0.13.0`, behind the `preaggro` switch, which arrives in
+  M13.3): the owner's idea C, a warning before a pull, checked against the API dump and the probe. A **body pull**, a
+  **patrol** walking in and **which mob will join** are **not feasible**: no aggro radius, mob link or patrol path is
+  readable by an addon, and enemy distances and positions are never used (they would invent data). What can be built is
+  a **count**: out of combat and only in a group or an instance, the hostile, attackable nameplates that are not in
+  combat, in one line worded *may join a pull* and labelled **hypothesis** (*at least* when some cannot be read, *not a
+  guarantee* at zero, *Enemy nameplates are off* when the game's nameplates are off); never a name, a mark on a plate, a
+  distance or a speed, nothing in combat, no alert, nothing saved but one setting, off by default. It ships only if
+  the new probe question **P13** (SPEC-08 §1) shows that nameplates answer out of combat without secret values;
+  otherwise M13 closes as not feasible with no release. Proposed answers in SPEC-09 Q57–Q59; decisions SPEC-00
+  D45–D46. No code changed.
 
 ## [0.11.0] - 2026-12-01
 

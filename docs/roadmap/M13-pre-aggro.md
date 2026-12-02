@@ -10,7 +10,10 @@ distances, an aggro radius or a patrol path ([ADR 0003](../adr/0003-data-reliabi
 planned and nothing is released), or a hint that counts only what the game says (hostile, attackable, not in combat,
 on a nameplate), labelled hypothesis, with every unknown shown as unknown; released as `v0.13.0` after `v0.12.0`.
 
-*State (2026-11-29): planned. Nothing is built yet.*
+*State (2026-12-02): M13.1 done: the feasibility check says one part of idea C can be built as a hypothesis (the count
+of hostile nameplates not in combat), released only if the probe question P13 says it can be read; body pulls, patrols
+and a mob about to join are not feasible ([SPEC-07 §9](../specs/SPEC-07-multi-target-heatmap-profiles.md#9-pre-aggro-m13)).
+Nothing of the code is built yet.*
 
 > **Feasibility first** (owner's decision of 2026-11-29). There is no threat before combat, and an addon does not get
 > enemy positions or aggro radii. What the API dump lists: `NAME_PLATE_UNIT_ADDED` and `_REMOVED`,
@@ -55,22 +58,42 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
   verdict with its reasons in SPEC-07 §9, SPEC-09, the issue closed as *not planned*, M13.2–M13.R marked not done, the
   roadmap and READMEs updated.
 - Done when:
-  - [ ] Every part of idea C has a verdict with its reason and its source; nothing planned shows a position, a
+  - [x] Every part of idea C has a verdict with its reason and its source; nothing planned shows a position, a
     distance or a radius; either P13 is written and M13.2–M13.4 are detailed, or the milestone is closed as not
     feasible; `check_docs.py` passes.
 - Real client: none (specification).
+- *Done (2026-12-02)*: [SPEC-07 §9](../specs/SPEC-07-multi-target-heatmap-profiles.md#9-pre-aggro-m13) with the
+  dump facts (§9.1) and the feasibility table (§9.2): **C1** body pull and **C2** patrol *not feasible: would invent
+  data* (no aggro radius, path or direction is readable; enemy distances and positions are never used); **C3** a mob
+  about to join *not feasible* as a prediction of which or when, covered out of combat only by the count; **C4**
+  hostile nameplates not in combat *buildable as a hypothesis, waits for P13*. Rules PA-01–PA-10, the count and its
+  seven questions (§9.4), when it reads (§9.5), the line, texts and setting (§9.6), cost and constants (§9.7), switch,
+  Compat, events and diagnostics (§9.8), files and tests per step (§9.9), what waits for the game (§9.10); probe question
+  **P13** in [SPEC-08 §1](../specs/SPEC-08-quality-probe-release.md#p13--targhe-nemiche-fuori-dal-combattimento); the key
+  `settings.mobs.preAggro` in SPEC-02 §3.17 (no new schema); decisions D45–D46; R18 updated; new questions
+  [SPEC-09 Q57–Q59](../specs/SPEC-09-risks-open-questions.md) (the line, reading the enemy-nameplate CVar, movement).
+  No code changed.
 
 ### M13.2 — Probe check P13: nameplate units out of combat
 - Branch: `step/m13-2-probe-p13`
 - Depends on: M13.1 (only if it plans P13)
 - Spec: SPEC-08 §1 (P13), PRB-01–PRB-06; `docs/spike/README.md`
-- Scope: P13 in the probe addon `tools/probe/AzTw_Probe/` (in `Checks_Units.lua` or a file of its own: on
-  `NAME_PLATE_UNIT_ADDED` out of combat, the answers of the calls of SPEC-08 §1 and their secrecy, scrubbed as the other
-  checks, never a name or a GUID in the export), its stub in the registry, `tools/check_probe.py`, the probe guide and
-  the results template `docs/spike/` (P13 row).
+- Scope: P13 exactly as [SPEC-08 §1](../specs/SPEC-08-quality-probe-release.md#p13--targhe-nemiche-fuori-dal-combattimento)
+  writes it, in the probe addon `tools/probe/AzTw_Probe/` (in `Checks_Units.lua` or a file of its own, e.g.
+  `Checks_PreAggro.lua`, listed in the TOC): `NAME_PLATE_UNIT_ADDED`/`_REMOVED` and `UNIT_FLAGS` registered; for every
+  nameplate seen while the player is out of combat, at the event and then once a second, the kind of answer of the nine
+  calls (`UnitExists`, `UnitIsPlayer`, `UnitPlayerControlled`, `UnitCanAttack`, `UnitReaction`, `UnitIsDead`,
+  `UnitIsTapDenied`, `UnitAffectingCombat`, `UnitClassification`), the reaction number only when not secret; what the
+  count of SPEC-07 §9.4 would be (counted, excluded per reason, unknown); at `PLAYER_REGEN_DISABLED` which counted plates
+  enter combat within 5 s and whether `UNIT_FLAGS` came first; `GetCVarBool("nameplateShowEnemies")` (read only) and
+  `CVAR_UPDATE`; **on the side**, for Q59, the kind of answer of `GetUnitSpeed` and whether `currentSpeed` > 0, never the
+  value; never `UnitPosition`, `UnitDistanceSquared` or `CheckInteractDistance`. Scrubbed as the other checks (mobs as
+  `<mob n>` with the GUID type and creature id, never a name, a GUID, a position or a distance in the export). Its stub
+  in the registry, the census of P1 (the new APIs), `tools/check_probe.py`, the probe guide `docs/spike/README.md` (the
+  P13 row, the contexts with nameplates on and off) and the results template (P13 row).
 - Done when:
-  - [ ] The probe offers P13 offline (mock client) with the context stamp and the export as P1–P12; the probe stays
-    never distributed and touches nothing of the addon.
+  - [ ] The probe offers P13 offline (mock client) with the context stamp and the export as P1–P12; P13 never calls
+    the APIs of PA-03 nor any `SetCVar`; the probe stays never distributed and touches nothing of the addon.
 - Tests: the probe's own checks (`tools/check_probe.py`) and its mock run.
 - Real client: P13 itself, run by the owner with the probe.
 
@@ -78,16 +101,22 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
 - Branch: `step/m13-3-preaggro-model`
 - Depends on: M13.2
 - Spec: SPEC-07 §9; SPEC-01 §8.3; ADR 0003, 0019
-- Scope: the `preaggro` switch (off) in `Core/Features.lua` and `test_features.lua`; in `Core/Compat.lua` the calls of
-  SPEC-07 §9 with their dump entries and capability (`preAggro`), secret answers as *not available*; behind the switch
-  `Data/PreAggro.lua` (no frames): from `NAME_PLATE_UNIT_ADDED` and `_REMOVED` out of combat, in a group or an instance,
-  the count of hostile, attackable, not-in-combat nameplate units, with a reason when it cannot count (nameplates off,
-  secret, no answer), `PRE_AGGRO_UPDATED` on the Bus (counts only); stops at `COMBAT_STARTED`; the *Pre-aggro* section
-  of `/atw debug`; the mock client's nameplate units out of combat.
+- Scope: the `preaggro` switch (off) in `Core/Features.lua` (with its comment line) and `test_features.lua`; in
+  `Core/Compat.lua` (SPEC-07 §9.8) `Unit.Reaction`, `Unit.IsPlayer`, `Unit.PlayerControlled`, `Unit.IsTapDenied` and
+  `EnemyPlatesShown` (read only, Q58) with their rows in the API table (dump entries, probe P13) and the capability
+  `preAggro` (SPEC-01 §8.2 and §8.4 updated), secret answers as *not available*; behind the switch `Data/PreAggro.lua`
+  (no frames, no `OnUpdate`): the set of shown plates from `NAME_PLATE_UNIT_ADDED`/`_REMOVED` with the sweep at
+  activation, the seven questions of SPEC-07 §9.4 in their order, `count`/`unknown`/`plates`/`reason`, events that only
+  mark, the timer at `RATE` (2 Hz) for marked plates and the full pass every `FULL` (1 s), active only out of combat and
+  in a group or an instance (§9.5), `PRE_AGGRO_UPDATED(count, unknown, reason)` on the Bus only when it changes; stops at
+  `COMBAT_STARTED`; the key `settings.mobs.preAggro` read (it is created in M13.4: until then the module treats a missing
+  key as off); the *Pre-aggro* section of `/atw debug` (§9.8); the mock client's nameplate units out of combat; the cost
+  measured against the monitor tick (§9.7).
 - Done when:
-  - [ ] Every answer of the mock (attackable or not, in combat or not, secret, missing, nameplates off) gives the count
-    or the reason of SPEC-07 §9; nothing is read in combat or solo outside an instance; the count is never a guess; with
-    the switch off nothing is registered.
+  - [ ] Every answer of the mock (hostile, neutral, friendly, player, pet, dead, tapped, in combat, secret, `nil`,
+    error, missing API, nameplates off) gives the count or the reason of SPEC-07 §9.4; nothing is read in combat or solo
+    outside an instance; the count is never a guess; `Data/PreAggro.lua` names none of the APIs of PA-03 and no
+    `SetCVar`; with the switch off nothing is registered; the limit of §9.7 holds.
 - Tests: `test_pre_aggro.lua`; additions to `test_compat.lua`, `test_api_boundary.lua`, `test_features.lua`,
   `test_diagnostics.lua`, `test_mock_game.lua`.
 - Real client: P13; the cost with many nameplates in a city or a raid (P10).
@@ -96,14 +125,20 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
 - Branch: `step/m13-4-preaggro-hint`
 - Depends on: M13.3
 - Spec: SPEC-07 §9; ui-style; SPEC-04 §2.4 (WR-02)
-- Scope: behind the switch: the hint in the compact window out of combat (one line: *N hostile nearby may join*, the
-  hypothesis word, the reason when unknown), its setting (off by default unless SPEC-07 §9 proposes otherwise) in the
-  *Dungeon Focus* card; the locale keys; the wiki *Dungeon Focus* and *Limits and Compatibility* pages with what can
-  never be known before a pull (both languages); previews.
+- Scope: behind the switch: the line of SPEC-07 §9.6 in the compact window out of combat, in the place of the pull bar
+  (one line with the count, *may join a pull* and the word *hypothesis*; *at least* with unreadable plates; *not a
+  guarantee* at zero; *Enemy nameplates are off*; *Unknown* with the reason), its tooltip (what it counts, what can never
+  be known before a pull, zero is not safe, the game's nameplate key); the key `settings.mobs.preAggro` (off, in
+  `Config.MOBS_DEFAULTS`, `Config.PROFILE_KEYS` and false in the three presets, no new schema, SPEC-02 §3.17) and its
+  checkbox in the *Dungeon Focus* card; the locale keys `PREAGGRO_*` in `enUS` and `itIT`; the wiki *Dungeon Focus* and
+  *Limits and Compatibility* pages (both languages) with the line and what can never be known before a pull; previews
+  (ADR 0013). The text says "nearby" nowhere (it would suggest a distance): the line counts plates.
 - Done when:
-  - [ ] The hint shows only the count and its category, *may* and *probably* where it interprets, never a distance;
-    it disappears at `COMBAT_STARTED`; the words pass the wording test; with the switch off nothing is shown.
-- Tests: additions to `test_window.lua` (or `test_focus_list.lua`), `test_settings.lua`, `test_coach_wording.lua`,
+  - [ ] The line shows only the count and its category, *may*, never a distance, a name or a mark on a plate; it
+    disappears at `COMBAT_STARTED` and is absent solo in the open world and with *In combat only* while the window is
+    closed; the words pass the wording test; with the switch or the setting off nothing is shown.
+- Tests: additions to `test_window.lua` (or `test_focus_list.lua`), `test_settings.lua`, `test_config.lua` (the new
+  key from the saved data of the schema in force, idempotent), `test_profiles.lua`, `test_coach_wording.lua`,
   `test_ui_texts.lua`.
 - Real client: the hint before real pulls: does the count match the mobs that then join?
 
@@ -112,7 +147,10 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
 - Depends on: M13.4
 - Spec: SPEC-08 §4
 - Scope: `docs/checklists/M13.md` (switch on in the installed copy while it is off, backup; with P13 of the probe;
-  every *Real client* line of M13.2–M13.4; a table linking each line to its section); the checklists index.
+  every *Real client* line of M13.2–M13.4, including SPEC-07 §9.10: before real dungeon pulls, does the count match
+  the mobs that then join, how many counted never join (another room, behind a wall), does the line vanish at the pull,
+  with nameplates on and off; the cost in a city or a raid (P10); a table linking each line to its section); the
+  checklists index.
 - Done when:
   - [ ] `M13.md` covers every *Real client* line of M13.2–M13.4.
 - Real client: the checklist is for the owner to run.

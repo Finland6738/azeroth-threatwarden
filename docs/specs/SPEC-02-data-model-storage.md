@@ -529,6 +529,23 @@ con l'interruttore `rolesignals` spento. Per **account**; i predefiniti in `Conf
 - Non si salvano: i cali, l'ultimo calo, i conteggi di `/atw debug`. Le sessioni registrate (§4) non cambiano: le regole
   nuove usano quattro codici nuovi dentro gli eventi `H` (SPEC-04 §8.5), senza colonne né campi nuovi.
 
+### 3.17 La chiave del pre-aggro (M13)
+
+Fissata in **M13.1** ([SPEC-07 §9.6](SPEC-07-multi-target-heatmap-profiles.md#96-che-cosa-si-vede-limpostazione-m134)),
+da realizzare in **M13.4**, anche con l'interruttore `preaggro` spento. Per **account**; il predefinito in
+`Config.MOBS_DEFAULTS`.
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.mobs.preAggro` | booleano | `false` | — | la riga del conteggio delle targhe ostili non in combattimento, fuori dal combattimento (SPEC-07 §9) |
+| `profiles.<id>.mobs.preAggro` | booleano | `false` nei tre preset | come sopra | la chiave nuova di `Config.PROFILE_KEYS`, gruppo `mobs` |
+
+- **Nessuno schema nuovo**, come §3.14–§3.16: è solo una chiave nuova; una versione precedente la lascia com'è (§3.4,
+  punto 7). Il predefinito la aggiunge in `settings.mobs` e in ogni profilo già salvato (`false`); nessuna scelta
+  salvata cambia (DAT-20, con il suo test dai dati dello schema in vigore, idempotente).
+- Un valore sbagliato torna al predefinito (in un profilo al preset, §3.11); *Reset settings* la riporta a `false`.
+- Non si salvano: il conteggio, le targhe viste, i motivi, i conteggi di `/atw debug` (SPEC-07 §9, PA-06).
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione

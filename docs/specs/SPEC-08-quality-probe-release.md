@@ -3,6 +3,7 @@
 > Fonte: [specifiche originali](source-specification.md) §8, §12, §13, §18.
 > §5.1 e §6–§10 (Definition of Done voce per voce, `v0.8.0` e `v1.0.0`, traduzioni, prestazioni, CurseForge e
 > limiti, checklist di rilascio) completati in **M8.1** (2026-11-28).
+> P13 (targhe nemiche fuori dal combattimento, per il pre-aggro di M13) aggiunta in **M13.1** (2026-12-02).
 
 ## 1. Probe M0
 
@@ -25,6 +26,7 @@ vengono dal dump di Forever (build 70170, consultato il 2026-11-25); il comporta
 | P10 | Costo del campionamento: ms per tick a 2, 5 e 10 Hz con 5, 10 e 40 unità; memoria per minuto di campioni | raid o simulato | ARC-08, Q14 | M0.6 |
 | P11 | Restrizioni: blocchi o errori `ADDON_ACTION_BLOCKED`, limiti di frequenza, comportamento in combattimento e in campo di battaglia | tutti | SPEC-01 | M0.6 |
 | P12 | `/reload` e logout durante un combattimento: cosa resta in `AzTw_ProbeDB` | solo | SPEC-05 §1 | M0.6 |
+| P13 | Targhe nemiche **fuori dal combattimento**: `NAME_PLATE_UNIT_ADDED` arriva? `UnitCanAttack`, `UnitReaction`, `UnitAffectingCombat` (e le altre domande di SPEC-07 §9.4) rispondono, e sono segrete? `UNIT_FLAGS` all'ingaggio; il CVar delle targhe nemiche si legge? | solo, party, dungeon, raid, fuori dal combattimento (e l'ingaggio) | SPEC-07 §9, M13.R | M13.2 |
 
 **Gate di progetto**: niente Threat Replay completo né multi-target promessi finché il probe non dimostra che i dati
 sono ottenibili. M0.7 scrive `docs/spike/M0-results.md`, la matrice delle funzioni supportate e la decisione sul
@@ -352,6 +354,44 @@ senza verdetto e M0.7 lo dice.
 | Supportato | tutto fino all'ultimo tick sopravvive (`PLAYER_LOGOUT` arriva anche al `/reload`) e il combattimento è leggibile dopo | REC-04: il recorder chiude la sessione a `PLAYER_LOGOUT` come "interrotta" e dopo il ricaricamento ne apre una nuova collegata |
 | Parzialmente | si perdono gli ultimi campioni o il timbro finale (per esempio al logout in combattimento) | REC-04 segna la sessione "incompleta" dall'ultimo timbro; niente si afferma dopo |
 | Non supportato | le SavedVariables non si scrivono al `/reload` in combattimento | la sessione in corso si perde: SPEC-05 e la wiki lo dicono, REC-04 cambia di conseguenza |
+
+### P13 — Targhe nemiche fuori dal combattimento
+
+Aggiunta in **M13.1** (2026-12-02) per il pre-aggro ([SPEC-07 §9](SPEC-07-multi-target-heatmap-profiles.md#9-pre-aggro-m13));
+la scrive nel probe **M13.2**. Le firme vengono dal dump (build 70170, consultato il 2026-12-02); `C_Secrets` non ha una
+previsione per il combattimento, la reazione o l'attaccabilità di un'unità, quindi il segreto si vede solo con
+`issecretvalue` sulle risposte (PRB-02).
+
+- **Chiamate**: registrazione di `NAME_PLATE_UNIT_ADDED` e `NAME_PLATE_UNIT_REMOVED` (payload `unitToken`) e di
+  `UNIT_FLAGS` (payload `unitTarget`, solo i token `nameplateN`); per ogni targa vista **fuori** dal combattimento del
+  giocatore (`UnitAffectingCombat("player")` falso), all'evento e poi ogni secondo finché resta: `UnitExists`,
+  `UnitIsPlayer`, `UnitPlayerControlled`, `UnitCanAttack("player", t)`, `UnitReaction(t, "player")`, `UnitIsDead`,
+  `UnitIsTapDenied`, `UnitAffectingCombat(t)`, `UnitClassification(t)`; il genere di ogni risposta (§1.3) e, per la
+  reazione, il numero solo se non segreto. All'ingaggio (`PLAYER_REGEN_DISABLED`): per ogni targa contata fino a un
+  istante prima, se `UnitAffectingCombat(t)` diventa vero e se `UNIT_FLAGS` è arrivato prima della prossima lettura.
+  Il CVar delle targhe nemiche: `GetCVarBool("nameplateShowEnemies")` (sola lettura: genere della risposta, e se
+  cambia quando il proprietario preme il tasto delle targhe; il probe non tocca CVar, PRB-04), e `CVAR_UPDATE`. **A
+  margine**, solo per [SPEC-09 Q59](SPEC-09-risks-open-questions.md): il genere della risposta di `GetUnitSpeed(t)` e se
+  `currentSpeed` è maggiore di zero, mai il valore. **Mai** `UnitPosition`, `UnitDistanceSquared` o
+  `CheckInteractDistance` (SPEC-07 §9, PA-03): non servono e non si registrano.
+- **Contesti**: `solo` (nel mondo aperto, vicino a mob ostili, neutrali e a giocatori dell'altra fazione, se capita),
+  `party` (mondo aperto), `dungeon` (prima di ogni pull di trash e prima di un boss), `raid` (facoltativo); sempre con le
+  targhe nemiche **accese** e una volta **spente** (il proprietario preme il tasto del gioco). Una città con molte
+  targhe, se possibile, per P10.
+- **Registrato**: per contesto, le targhe viste fuori dal combattimento; per ogni domanda quante risposte booleane,
+  numeriche, segrete, `nil`, in errore; quante targhe sarebbero contate, escluse per motivo (SPEC-07 §9.4) o
+  sconosciute; la distribuzione delle reazioni (1–8) e delle classificazioni; all'ingaggio quante targhe contate sono
+  entrate in combattimento entro 5 s, e quante volte `UNIT_FLAGS` è arrivato prima della lettura; il genere del CVar
+  e se ha seguito il tasto; il genere di `GetUnitSpeed`. Mai un nome, un GUID, una posizione o una distanza (PRB-03);
+  i mob come `<mob n>` con il tipo del GUID e l'id della creatura, come P5.
+- **Come**: `/atwp watch on`, con le targhe nemiche accese avvicinarsi a gruppi di mob e fermarsi prima del pull,
+  `/atwp run P13`; poi un pull; poi la stessa cosa con le targhe spente; in ogni contesto.
+
+| Verdetto | Quando | Conseguenza |
+|---|---|---|
+| Supportato | in ogni contesto le targhe fuori dal combattimento arrivano con l'evento e rispondono alle domande 3, 4 e 7 di SPEC-07 §9.4 con valori leggibili (né segreti né `nil` per mob ostili) | M13.R accende `preaggro` e tagga `v0.13.0` (dopo la `v0.12.0`); `RATE` e `FULL` secondo `UNIT_FLAGS` (se arriva sempre, `FULL` sale a 2 s) |
+| Parzialmente | leggibili in alcuni contesti (per esempio nel mondo aperto ma segrete in istanza), o senza il CVar | SPEC-07 §9: la riga dice *Unknown · Secret value* dove le risposte sono segrete e il manuale dice dove funziona; il proprietario decide se rilasciare (nuova domanda in SPEC-09); senza il CVar resta lo zero con *not a guarantee* |
+| Non supportato | nessun evento per i mob fuori dal combattimento, oppure le domande 3, 4 o 7 sempre segrete, `nil` o in errore dove serve (dungeon) | M13 chiusa come ***non fattibile***: M13.R non accende l'interruttore e non tagga, SPEC-07 §9 e SPEC-09 lo scrivono, il codice resta spento o si toglie; la chiusura dell'issue spetta al proprietario |
 
 ## 2. Test offline
 
