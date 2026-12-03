@@ -292,7 +292,7 @@ In breve, per chi disegna:
 |---|---|
 | Barra della vita | 120 × 10 pt, sfondo `plate-back`, riempimento nel token della reazione (`plate-hostile` rosso, `plate-neutral` giallo, `plate-tapped` grigio, `plate-unknown` con il contorno tratteggiato); nessun bordo acceso, nessun numero della vita |
 | Icona di classificazione | `dragon`, `skull`, `star`, `eye`, `crown` (le icone dell'ecosistema) da 12 pt nel colore della barra, su un dischetto `plate-disc` da 18 pt con l'anello `border-strong`, a cavallo del bordo sinistro; nessun dischetto senza icona |
-| Nome e livello | sopra la barra, `PlateName` (`textMedium` 10) e `PlateLevel` (`text` 9) con il contorno, inchiostro `text-1`/`text-2` e alone `bg` del tema |
+| Nome e livello | sopra la barra, `PlateName` (`textMedium` 10) e `PlateLevel` (`text` 9) con il contorno, inchiostro `text-1`/`text-2` e alone `bg` del tema (da M14.5 quattro copie del testo in `bg`, non il contorno nero del gioco, [Q73](SPEC-09-risks-open-questions.md)) |
 | Bersaglio | una linea `accent` di 2 pt sotto la barra |
 | Cast | 120 × 10 pt sotto la barra, `plate-cast`; `plate-cast-locked` con il lucchetto |
 | Posti di M15 | badge a sinistra del dischetto, percentuale a destra della barra, consiglio sopra il nome: vuoti in M14 |

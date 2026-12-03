@@ -443,13 +443,14 @@ end)
 
 describe("the cost (SPEC-10 §11)", function()
 	-- One tick of the monitor with 40 reads may cost 220 000 instructions and 48 bytes (Tests/long/test_monitor_budget.lua,
-	-- SPEC-01 §5.1): one second of a fight with 40 enemy plates may cost no more, counted the same way (T.instructions in
-	-- blocks of 100, the mean of SECONDS). M14.4 measured 147 000 instructions and 2 bytes per second. Turning the plates
-	-- on with 40 plates on screen (the registry's sweep, 40 plates taken, the events registered) measured 290 000: more
-	-- than a tick, since the sweep asks the 12 questions of SPEC-10 §2.1 and §6 for each of 40 units where a tick reads
-	-- 40 numbers; it happens when the plates are turned on and after a loading screen, never in a fight's second, so its
-	-- budget is two ticks (SPEC-10 §11).
-	local BUDGET = { instructions = 220000, bytes = 48, turnOn = 440000 }
+	-- SPEC-01 §5.1), and the counts here are made the same way (T.instructions in blocks of 100, the mean of SECONDS).
+	-- M14.4, with empty frames, measured 147 000 instructions and 2 bytes per second and 298 000 to turn the plates on
+	-- with 40 plates on screen (the registry's sweep, 40 plates taken, the events registered; two ticks, since the sweep
+	-- asks the 12 questions of SPEC-10 §2.1 and §6 for each of 40 units, at the switch and after a loading screen only).
+	-- With the parts of M14.5 a health event fills a bar (220 of them in the second) and a plate taken fills every part:
+	-- one second of a fight measures 368 000, so its budget is two ticks too (SPEC-10 §11, SPEC-09 Q74); turning on
+	-- measures 435 000.
+	local BUDGET = { instructions = 440000, bytes = 48, turnOn = 440000 }
 	local SECONDS = 20
 
 	before_boot(function(M)
@@ -479,7 +480,7 @@ describe("the cost (SPEC-10 §11)", function()
 		Mock.plates.Quiet(true)
 	end
 
-	it("stays within one tick of the monitor in work for one second of 40 plates", function()
+	it("stays within two ticks of the monitor in work for one second of 40 plates", function()
 		forty()
 		second()
 		local work = T.instructions(function() for _ = 1, SECONDS do second() end end) / SECONDS
@@ -495,6 +496,7 @@ describe("the cost (SPEC-10 §11)", function()
 		for _ = 1, 3 do second() end
 		collectgarbage("collect")
 		collectgarbage("stop")
+		second()   -- a full collection shrinks the interpreter's own buffers: they grow back once, in this second
 		local before = collectgarbage("count")
 		for _ = 1, SECONDS do second() end
 		local grown = (collectgarbage("count") - before) * 1024 / SECONDS

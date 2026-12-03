@@ -1294,21 +1294,36 @@ local function handHealth(bar, maxFn, fn, unit, interpolation)
 	end
 end
 
+-- The health bar's interpolation is a constant of the client: looked up until found, then kept (it is asked at every
+-- health event, SPEC-10 §11).
+local immediate
+
 -- The health bar: UnitHealthMax and UnitHealth (no prediction) straight into SetMinMaxValues and SetValue (§2.2).
 function Plates.FillHealth(bar, unit)
 	if not widget(bar) then return false, "no-widget" end
 	if not unitArg(unit) then return false, "no-unit" end
 	local maxFn, fn = Resolve("UnitHealthMax"), Resolve("UnitHealth")
 	if type(maxFn) ~= "function" or type(fn) ~= "function" then return false, "missing" end
-	if not pcall(handHealth, bar, maxFn, fn, unit, enumValue("Enum.StatusBarInterpolation.Immediate")) then
+	if immediate == nil then immediate = enumValue("Enum.StatusBarInterpolation.Immediate") end
+	if not pcall(handHealth, bar, maxFn, fn, unit, immediate) then
 		return false, "error"
 	end
 	return true, nil
 end
 
+-- Writes one answer into the widget and into each of `copies` (the halo of the plate's text, M14.5): the same
+-- statement-level hand-over, nothing kept.
+local function setTexts(text, copies, value)
+	text:SetText(value)
+	if copies then
+		for i = 1, #copies do copies[i]:SetText(value) end
+	end
+end
+
 -- The name: the first answer of UnitName into SetText; `unknown` (the text of PLATE_NAME_UNKNOWN, given by the view)
--- when there is none or the call fails. A readable name is shown, never kept.
-function Plates.FillName(text, unit, unknown)
+-- when there is none or the call fails. `copies` (optional, a list of FontStrings) get the same text from the same
+-- answer. A readable name is shown, never kept.
+function Plates.FillName(text, unit, unknown, copies)
 	if not widget(text) then return false, "no-widget" end
 	if not unitArg(unit) then return false, "no-unit" end
 	local fn = Resolve("UnitName")
@@ -1318,14 +1333,14 @@ function Plates.FillName(text, unit, unknown)
 		how = ok and "nil" or "error"
 	end
 	if ok and IsSecret(name) then
-		if pcall(text.SetText, text, name) then return true, "secret" end
+		if pcall(setTexts, text, copies, name) then return true, "secret" end
 		return false, "error"
 	end
 	if ok and plainString(name) then
-		if pcall(text.SetText, text, name) then return true, nil end
+		if pcall(setTexts, text, copies, name) then return true, nil end
 		how = "error"
 	end
-	pcall(text.SetText, text, unknown)
+	pcall(setTexts, text, copies, unknown)
 	return false, how
 end
 

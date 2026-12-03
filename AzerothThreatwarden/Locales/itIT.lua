@@ -1275,4 +1275,9 @@ ns.Locale.Register("itIT", {
 	SET_VIEW_COMBAT = "Vale dal prossimo scontro: in questo una parte può solo tornare.",
 	HELP_VIEW = "mostra le parti nascoste fino alla fine dello scontro; se non ce ne sono, apre le opzioni della vista in combattimento",
 	CMD_VIEW_SHOWN = "Tutto è mostrato fino alla fine di questo scontro.",
+
+	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
+	PLATE_NAME_UNKNOWN = "Sconosciuto",
+	PLATE_LEVEL_SKULL = "??",
+	PLATE_UNKNOWN_MARK = "?",
 })

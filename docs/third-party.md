@@ -49,7 +49,7 @@ covered by the GPL-3.0.
 | `rr_ring_4.tga`, `rr_ring_8.tga`, `rr_ring_12.tga`, `rr_ring_18.tga` | 1 px rings of the same shapes |
 | `shadow.tga`, `glow_s.tga`, `glow_l.tga` | blurred shapes for shadows and glows |
 | `pill.tga`, `circle.tga`, `blob_radial.tga`, `dash.tga` | pill, circle, radial spot, dash for dashed outlines |
-| `icons.tga` | the icon sheet (16 px cells), including the four state icons, lock and unlock, tank, trends, predict and stale |
+| `icons.tga` | the icon sheet (16 px cells), including the four state icons, lock and unlock, tank, trends, predict and stale, and the classification icons of the plates. The `dragon` (a dragon's head in profile) is ported from Azeroth Accord (`tools/make_icons.py`, its own glyph `dragon`), same owner, GPL-3.0 ([ADR 0012](adr/0012-reuse-accord-and-unspoken-foundations.md)) |
 
 ## Logos (`AzerothThreatwarden/Media/`)
 

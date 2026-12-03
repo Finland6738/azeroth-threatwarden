@@ -433,7 +433,7 @@ describe("the saved look", function()
 	it("/atw debug has a Look section with the look and the client's answers", function()
 		local text = table.concat(Th().DebugLines(), "\n")
 		contains(text, "theme nebula, effects on, animations on, font source addon")
-		contains(text, "font objects: 18, using the game's font: 0")
+		contains(text, "font objects: 20, using the game's font: 0")
 		contains(text, "client: 9-slice yes")
 		contains(text, "textures the client refused: 0")
 		contains(Mock.ns.Diagnostics.Report(), "== Look ==")
@@ -827,5 +827,73 @@ describe("the palettes with the accessibility switch off", function()
 		eq(hexOf("state-safe"), "#299159")
 		truthy(C():Set("account.settings.palette", "blueyellow"))
 		eq(Th().Palette(), "standard")
+	end)
+end)
+
+describe("the plate tokens (SPEC-10 §8, M14.5)", function()
+	local PALETTES = { "standard", "redgreen", "blueyellow" }
+	local VALUES = {   -- the table of SPEC-10 §8
+		standard = { ["plate-hostile"] = "#D8402F", ["plate-neutral"] = "#E3B91C", ["plate-unknown"] = "#6F819A" },
+		redgreen = { ["plate-hostile"] = "#D55E00", ["plate-neutral"] = "#F0E442", ["plate-unknown"] = "#828282" },
+		blueyellow = { ["plate-hostile"] = "#E8392B", ["plate-neutral"] = "#F2C94C", ["plate-unknown"] = "#828282" },
+	}
+	local FILLS = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast",
+		"plate-cast-locked" }
+	before_boot(function(M) M.features = { accessibility = true } end)
+
+	it("has every token in every palette, outside the themes, with the values of the specification", function()
+		deepEq(Th().PLATE_TOKENS, { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast",
+			"plate-cast-locked", "plate-back", "plate-disc" })
+		for _, id in ipairs(PALETTES) do
+			local p = Th().PLATE_PALETTES[id]
+			notNil(p, id)
+			local n = 0
+			for _ in pairs(p) do n = n + 1 end
+			eq(n, #Th().PLATE_TOKENS, id)
+			truthy(Th().SetPalette(id))
+			for _, token in ipairs(Th().PLATE_TOKENS) do
+				notNil(p[token], id .. " " .. token)
+				for _, theme in ipairs(THEMES) do
+					isNil(Th().themes[theme][token], theme .. " " .. token)
+					deepEq({ Th().Color(token, theme) }, p[token], token .. " is the same in " .. theme)
+				end
+			end
+			for token, value in pairs(VALUES[id]) do eq(hexOf(token), value, id .. " " .. token) end
+			eq(hexOf("plate-tapped"), "#9E9E9E"); eq(hexOf("plate-cast"), "#6FA8FF")
+			eq(hexOf("plate-cast-locked"), "#9E9E9E"); eq(hexOf("plate-back"), "#0A0F14")
+			eq(hexOf("plate-disc"), "#0A0F14")
+			near(select(4, Th().Color("plate-back")), .80, 1e-6)
+			near(select(4, Th().Color("plate-disc")), .92, 1e-6)
+		end
+		contains(readFile("docs/specs/SPEC-10-nameplates.md"), "| `plate-hostile` | `#D8402F` | `#D55E00` | `#E8392B` |")
+	end)
+
+	it("reaches 3:1 on the back and the disc in every palette, red and yellow apart without hue", function()
+		for _, id in ipairs(PALETTES) do
+			Th().SetPalette(id)
+			for _, fill in ipairs(FILLS) do
+				for _, back in ipairs({ "plate-back", "plate-disc" }) do
+					local c = contrast(fill, back)
+					truthy(c >= 3, id .. " " .. fill .. " on " .. back .. ": " .. c)
+				end
+			end
+			local apart = math.abs(luminance("plate-hostile") - luminance("plate-neutral"))
+			truthy(apart >= 0.15, id .. " hostile and neutral: " .. apart)
+		end
+	end)
+
+	it("keeps the texts readable on their halo (bg) in every theme: 4.5:1", function()
+		for _, theme in ipairs(THEMES) do
+			for _, ink in ipairs({ "text-1", "text-2", "text-3" }) do
+				local c = contrast(ink, "bg", theme)
+				truthy(c >= 4.5, theme .. " " .. ink .. ": " .. c)
+			end
+		end
+	end)
+
+	it("has the fonts of the plates", function()
+		deepEq(Th().fontSpecs.PlateName, { "textMedium", 10 })
+		deepEq(Th().fontSpecs.PlateLevel, { "text", 9 })
+		notNil(Th().Font("PlateName")); notNil(Th().Font("PlateLevel"))
 	end)
 end)

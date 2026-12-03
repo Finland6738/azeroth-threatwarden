@@ -69,6 +69,7 @@ UI\CoachStrip.lua
 UI\FocusList.lua
 UI\ThreatList.lua
 UI\RaidOverlay.lua
+UI\PlateParts.lua
 UI\Plates.lua
 UI\DiagnosticsBox.lua
 UI\Window.lua

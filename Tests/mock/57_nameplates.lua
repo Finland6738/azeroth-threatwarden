@@ -264,6 +264,17 @@ end
 function Widget:IsForbidden() return self._forbidden == true end
 function Widget:IsProtected() return self._protected == true, self._protected == true end
 
+-- A status bar's fill texture (the plates tint it, M14.5): one texture per bar, made by SetStatusBarTexture.
+function Widget:SetStatusBarTexture(texture)
+	local t = rawget(self, "_barTexture")
+	if not t then
+		t = self:CreateTexture(nil, "ARTWORK")
+		self._barTexture = t
+	end
+	t:SetTexture(texture)
+end
+function Widget:GetStatusBarTexture() return rawget(self, "_barTexture") end
+
 -- The game's nameplate frames ---------------------------------------------------------------------------------------
 local defs = setmetatable({}, { __mode = "k" })   -- frame -> { name, token, forbidden }
 local free = {}                                     -- frames of the pool without a unit

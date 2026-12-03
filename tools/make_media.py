@@ -15,8 +15,9 @@ file belongs to a theme. All files are 32-bit uncompressed TGA with power-of-two
   blob_radial       128x128  radial fall-off for soft spots
   dash              8x8      4 px on, 4 px off: tiled horizontally for the dashed outline of an unknown threat bar
   icons             256x256  16 px cells (ICON_NAMES): chevron, check, cross, ..., the four state icons (different
-                             shapes, ui-style 3.4 and 4.2), lock and unlock, tank, trends, predict, stale; all drawn here
-                             with Pillow shapes (no third-party artwork; docs/third-party.md)
+                             shapes, ui-style 3.4 and 4.2), lock and unlock, tank, trends, predict, stale, ...; all drawn here
+                             with Pillow shapes (no third-party artwork; docs/third-party.md; the dragon's head
+                             is ported from Azeroth Accord, same owner, ADR 0012)
   logo_256                   the addon logo from assets/logo-source.webp, the whole picture
   logo_64                    the same, cut to the square around the shield so that it reads at 18-64 px
   nebula_dark_256, nebula_light_256
@@ -102,7 +103,18 @@ ICON_NAMES = ["chevron", "check", "cross", "dashed", "skull", "shield", "heal", 
               # Threatwarden (M5.5, SPEC-05 §5.5): the controls of the replay
               "play", "pause", "step-back", "step-forward", "skip-back", "skip-forward",
               # Threatwarden (M7.3, SPEC-07 §2.3-§2.4): the pull bar of the Dungeon Focus and the pinned mob
-              "pull", "pin"]
+              "pull", "pin",
+              # Threatwarden (M14.5, SPEC-10 §6): the raid boss of a Plateswarden plate
+              "dragon"]
+
+# The dragon's head in profile, facing right, on a grid of 24: ported from Azeroth Accord (tools/make_icons.py, the own
+# glyph "dragon" of OWN_GLYPHS, "it stands for raids", owner, 2026-11-30), same owner, GPL-3.0 (ADR 0012). "shape" is
+# the silhouette, "holes" are cut out of it. Drawn here filled, scaled to the 16 px grid of the sheet.
+DRAGON_SHAPE = [(3.0, 21.5), (4.6, 16.2), (3.2, 13.8), (5.6, 13.2), (4.4, 10.2), (7.0, 10.0), (2.4, 3.2), (8.2, 6.2),
+                (9.0, 2.0), (11.6, 6.4), (14.4, 6.6), (17.2, 8.6), (21.6, 10.0), (22.2, 12.2), (20.2, 13.2),
+                (19.0, 12.4), (18.0, 13.8), (16.8, 12.6), (14.2, 13.2), (16.6, 15.6), (20.6, 15.2), (19.0, 17.8),
+                (14.6, 18.2), (11.8, 17.4), (11.0, 21.5)]
+DRAGON_HOLES = [[(11.2, 9.0), (14.4, 9.4), (12.4, 10.8)]]
 
 
 def draw_icon(name):
@@ -337,6 +349,10 @@ def draw_icon(name):
     elif name == "pin":            # a drawing pin
         d.polygon([pt(5, 2), pt(11, 2), pt(10, 6.6), pt(12.6, 9.4), pt(3.4, 9.4), pt(6, 6.6)], fill=255)
         d.line([pt(8, 9.4), pt(8, 14.6)], fill=255, width=w)
+    elif name == "dragon":         # a dragon's head in profile (from Azeroth Accord, see DRAGON_SHAPE)
+        d.polygon([pt(x * 16 / 24, y * 16 / 24) for x, y in DRAGON_SHAPE], fill=255)
+        for hole in DRAGON_HOLES:
+            d.polygon([pt(x * 16 / 24, y * 16 / 24) for x, y in hole], fill=0)
     elif name == "role-dps":       # a sword, point up to the right
         d.line([pt(4.2, 11.8), pt(13.4, 2.6)], fill=255, width=int(2.2 * u))
         d.line([pt(3, 7.8), pt(8.2, 13)], fill=255, width=w)

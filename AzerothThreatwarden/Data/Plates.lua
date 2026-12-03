@@ -268,7 +268,7 @@ end
 
 -- Questions 5-7 again (a change of faction or flags): PLATE_CHANGED for what changed, PLATE_REMOVED when it is gone.
 local function recheck(e)
-	local kind, colour, class = e.kind, e.colour, e.class
+	local kind, colour, class, reaction = e.kind, e.colour, e.class, e.reaction
 	local from = (kind == "unknown" and (e.at or 1) < 5) and 1 or 5
 	if kind == "personal" or kind == "widgets" or kind == "object" then return true end   -- a faction changes none
 	if read(e, from) == "gone" then
@@ -278,7 +278,7 @@ local function recheck(e)
 	if e.kind ~= kind then
 		stats.changed = stats.changed + 1
 		emit("PLATE_CHANGED", e.unit, "kind")
-	elseif e.colour ~= colour then
+	elseif e.colour ~= colour or e.reaction ~= reaction then   -- a secret-tapped colour hides the reaction (M14.5)
 		stats.changed = stats.changed + 1
 		emit("PLATE_CHANGED", e.unit, "colour")
 	elseif e.class ~= class then

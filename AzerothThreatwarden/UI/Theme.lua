@@ -111,6 +111,29 @@ Theme.STATE_PALETTES = {
 }
 -- The table of the active palette: what Theme.Color reads for a state token.
 Theme.STATE = Theme.STATE_PALETTES.standard
+
+-- The colours of the Plateswarden plates (SPEC-10 §8, M14.5): outside the themes like the states (a plate sits on the
+-- game world, not on a window), one table per palette of PALETTE_ORDER. The reaction tokens change with the palette;
+-- the cast ones and the two dark backs are the same in every palette. Tests/test_theme.lua recomputes the contrasts.
+local PLATE_SHARED = {
+	["plate-tapped"] = hex("#9E9E9E"), ["plate-cast"] = hex("#6FA8FF"), ["plate-cast-locked"] = hex("#9E9E9E"),
+	["plate-back"] = rgba(10, 15, 20, .80), ["plate-disc"] = rgba(10, 15, 20, .92),
+}
+local function plates(own)
+	for token, colour in pairs(PLATE_SHARED) do own[token] = colour end
+	return own
+end
+Theme.PLATE_TOKENS = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast",
+	"plate-cast-locked", "plate-back", "plate-disc" }
+Theme.PLATE_PALETTES = {
+	standard = plates({ ["plate-hostile"] = hex("#D8402F"), ["plate-neutral"] = hex("#E3B91C"),
+		["plate-unknown"] = hex("#6F819A") }),
+	redgreen = plates({ ["plate-hostile"] = hex("#D55E00"), ["plate-neutral"] = hex("#F0E442"),
+		["plate-unknown"] = hex("#828282") }),
+	blueyellow = plates({ ["plate-hostile"] = hex("#E8392B"), ["plate-neutral"] = hex("#F2C94C"),
+		["plate-unknown"] = hex("#828282") }),
+}
+Theme.PLATE = Theme.PLATE_PALETTES.standard
 -- How each state shows (ST-02: always an icon and a word together). `labelKey` is a key of Locales/.
 Theme.STATE_ORDER = { "safe", "warning", "danger", "unknown" }
 Theme.STATES = {
@@ -133,10 +156,12 @@ local current = Theme.DEFAULT
 function Theme.Current() return current end
 function Theme.IsDark() return Theme.themes[current].dark end
 
--- The colour of a token in the current theme (or of `themeId`): r, g, b, a. A state token is the same in every theme.
+-- The colour of a token in the current theme (or of `themeId`): r, g, b, a. A state or a plate token is the same in every
+-- theme.
 -- An unknown token is magenta, so a typo shows.
 function Theme.Color(token, themeId)
-	local c = Theme.STATE[token] or (Theme.themes[themeId or current] or Theme.themes[Theme.DEFAULT])[token]
+	local c = Theme.STATE[token] or Theme.PLATE[token]
+		or (Theme.themes[themeId or current] or Theme.themes[Theme.DEFAULT])[token]
 	if not c then return 1, 0, 1, 1 end
 	return c[1], c[2], c[3], c[4]
 end
@@ -157,6 +182,7 @@ end
 local function usePalette(id)
 	palette = id
 	Theme.STATE = Theme.STATE_PALETTES[id]
+	Theme.PLATE = Theme.PLATE_PALETTES[id]
 end
 
 -- Reads the saved palette and marks (no repaint: the caller applies).
@@ -169,7 +195,7 @@ end
 
 function Theme.Palette() return palette end
 
--- Switches the four state fills and recolours every registered region, without /reload. Returns true when the palette
+-- Switches the four state fills (and the plate colours) and recolours every registered region, without /reload. Returns true when the palette
 -- exists. It saves nothing: the Settings card writes account.settings.palette and the theme follows.
 function Theme.SetPalette(id)
 	if not Theme.STATE_PALETTES[id or ""] then return false end
@@ -399,7 +425,7 @@ end
 
 -- --- fonts -------------------------------------------------------------------------------------------------------------
 
--- Font objects: id -> { key of Assets.fonts, size }. Names are AzerothThreatwardenFont<Id> (docs/specs/ui-style.md §1).
+-- Font objects: id -> { key of Assets.fonts, size[, flags] }. Names are AzerothThreatwardenFont<Id> (docs/specs/ui-style.md §1).
 Theme.fontSpecs = {
 	Display = { "display", 22 }, DisplaySmall = { "display", 12 },
 	H1 = { "textSemiBold", 16 }, H2 = { "textSemiBold", 14 },
@@ -409,6 +435,9 @@ Theme.fontSpecs = {
 	-- the compact combat layout (ui-style 3.1): its tabs, rows, numbers and the word inside a state badge
 	TabCompact = { "textMedium", 11 }, Row = { "textMedium", 11 }, RowMono = { "monoMedium", 11 },
 	Badge = { "textSemiBold", 9 },
+	-- the Plateswarden plates (SPEC-10 §7.1): their contour is drawn by UI/PlateParts.lua in `bg`, not by a font flag
+	-- (the game's outline is black, which would hide the dark ink of Aurora)
+	PlateName = { "textMedium", 10 }, PlateLevel = { "text", 9 },
 }
 Theme.fontStatus = {}   -- id -> "addon" | "game"
 Theme.fontObjects = {}  -- id -> font object

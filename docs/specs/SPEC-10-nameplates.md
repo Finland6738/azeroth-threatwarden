@@ -129,7 +129,7 @@ toccato in qualsiasi altro modo.
 | Funzione di Compat (M14.3–M14.6) | Chiamata del gioco | Widget e metodo | Note |
 |---|---|---|---|
 | `Compat.Plates.FillHealth(bar, t)` | `UnitHealthMax(t)`, `UnitHealth(t, false)` | `StatusBar:SetMinMaxValues(0, max)`, `StatusBar:SetValue(value, interpolation)` | l'interpolazione è il valore di `Enum.StatusBarInterpolation` trovato a runtime (immediata); restituisce `true` o `false` e il motivo (`missing`, `error`), mai il valore |
-| `Compat.Plates.FillName(text, t)` | `UnitName(t)` | `FontString:SetText(name)` | solo il primo ritorno; `nil` o errore: la chiave `PLATE_NAME_UNKNOWN` |
+| `Compat.Plates.FillName(text, t)` | `UnitName(t)` | `FontString:SetText(name)` | solo il primo ritorno; `nil` o errore: la chiave `PLATE_NAME_UNKNOWN`; da M14.5 la stessa risposta va anche alle copie dell'alone del nome (§12, Q73) |
 | `Compat.Plates.FillCast(bar, t, kind)` | `UnitCastingDuration(t)` o `UnitChannelDuration(t)` | `StatusBar:SetTimerDuration(duration, interpolation, direction)` | la direzione da `Enum.StatusBarTimerDirection` (cresce per un cast, cala per un canale); nessun `OnUpdate` |
 | `Compat.Plates.FillSpell(text, icon, t, kind)` | `UnitCastingInfo(t)` o `UnitChannelInfo(t)`: `name` e `textureID` | `FontString:SetText(name)`, `Texture:SetTexture(textureID)` | nessun ID d'incantesimo tenuto né messo sul Bus |
 | `Compat.Plates.FillLock(lock, fill, t, kind)` | `notInterruptible` di `UnitCastingInfo`/`UnitChannelInfo` | leggibile: `lock:SetShown(flag)` e il colore scelto dall'addon; **segreto**: `lock:SetAlphaFromBoolean(flag, 1, 0)` e `fill:SetVertexColorFromBoolean(flag, locked, normal)` | i due colori vengono da `UI/Theme.lua`; `nil`: nessun segno ([Q70](SPEC-09-risks-open-questions.md)) |
@@ -425,11 +425,15 @@ il test dei contrasti.
   eventi registrati) **298 000**: più di un tick, perché la spazzata fa le 12 domande di §2.1 e §6 per ciascuna delle
   40 unità dove un tick legge 40 numeri; M14.4 ha tolto una `UnitExists` per token (la spazzata l'ha appena chiesta),
   ed essendo un lavoro dell'accensione e del caricamento di una zona, mai di un secondo di combattimento, il suo limite
-  diventa **due tick** (440 000 istruzioni). Un solo punto: `Tests/test_plate_frame.lua`; P10 dice il costo nel gioco.
+  diventa **due tick** (440 000 istruzioni). **Con le parti di M14.5** (2026-12-03) ogni evento della vita riempie una
+  barra (circa 1 200 istruzioni con lo smistamento, 220 nel secondo) e ogni targa presa riempie ogni parte: un secondo
+  con 40 targhe misura **368 000** istruzioni e **0 byte**, e l'accensione **435 000**. Un tick non basta più, anche
+  togliendo il lavoro superfluo: il limite del secondo diventa **due tick** (440 000, proposta
+  [Q74](SPEC-09-risks-open-questions.md)). Un solo punto: `Tests/test_plate_frame.lua`; P10 dice il costo nel gioco.
 - **Memoria**: un frame dell'addon e le sue parti per riquadro del gioco (al più quanti il gioco ne crea), una voce per
   token: non cresce con il tempo.
 - **Costanti, un solo punto ciascuna**: `Plates.TOKENS` (40, la spazzata), `Plates.LEAK` (5, §5.3),
-  `Plates.SIZES` (`small` 0,8, `medium` 1, `large` 1,25), le misure di §7.1 in `UI/Plates.lua`. P10 e P14 possono
+  `Plates.SIZES` (`small` 0,8, `medium` 1, `large` 1,25), le misure di §7.1 in `UI/Plates.lua` (la barra) e `UI/PlateParts.lua` (le parti). P10 e P14 possono
   cambiarle.
 
 ## 12. Interruttore, Compat, eventi, diagnostica
@@ -521,6 +525,36 @@ il test dei contrasti.
   bloccato), `BlockAlpha("combat"|"always")` (un `SetAlpha` bloccato che dà la colpa all'addon), `GiveUnitFrame`,
   `Quiet` (per la misura di §11); `hooksecurefunc` su un riquadro del gioco non alloca. I test sono in
   `test_mock_game.lua`, dove M14.3 ha messo quelli delle targhe del client finto.
+
+**Fatto in M14.5** (2026-12-03, offline; ciò che il codice ha fissato dove questa specifica lasciava spazio):
+
+- **Le parti** sono `UI/PlateParts.lua` (`ns.PlateParts`), che la vista chiama quando la nostra targa va sullo schermo
+  (tutte le parti), a un `PLATE_UPDATE` (vita, nome, livello; marker e bersaglio per tutte), a un `PLATE_CHANGED` di
+  colore, classificazione o flag, al cambio di tema o tavolozza e a `CONFIG_CHANGED` di `plates.*`. Le regioni si fanno
+  una volta per riquadro, alla prima targa nemica: lo sfondo `plate-back`, la barra (`StatusBar` con la texture bianca
+  del gioco, di cui si tinge la texture di riempimento), sopra di essa uno strato per tratteggi, testi, dischetto, icona,
+  marker e linea del bersaglio. Nulla prende il mouse. I **posti di M15** sono solo misure (`PlateParts.SLOTS`).
+- **Colore**: il riempimento e l'icona prendono il token della reazione; con *tapped* segreto entrambi passano da
+  `Compat.Plates.FillTapped` con `plate-tapped` e il colore della reazione. Il **contorno tratteggiato** compare con la
+  reazione non nota (non per un *tapped* leggibile): il tratteggio sopra e sotto la barra e due tacche per lato, come
+  la riga sconosciuta dell'elenco. Il registro emette ora `PLATE_CHANGED(colour)` anche quando cambia la sola reazione
+  di un'unità con *tapped* segreto.
+- **Nome**: `FillName(text, t, unknown, copies)`; la parola *Unknown* è in `text-3`. Un nome **leggibile** più largo di
+  140 si fissa a 140 e il gioco lo tronca; un nome **segreto** non si misura e tiene la sua larghezza
+  ([Q72](SPEC-09-risks-open-questions.md)). Livello e marker sono ancorati ai lati del nome.
+- **Contorno e alone dei testi**: quattro copie di ogni testo (nome, livello, `?`) in `bg` del tema, a 1 punto attorno;
+  i caratteri `PlateName` e `PlateLevel` non hanno il contorno nero del gioco, che nasconderebbe l'inchiostro scuro di
+  Aurora ([Q73](SPEC-09-risks-open-questions.md)).
+- **Livello**: `??` e `?` sono le chiavi `PLATE_LEVEL_SKULL` e `PLATE_UNKNOWN_MARK`; `account.settings.plates.level`
+  si legge già (chiave mancante = acceso; la card è di M14.7).
+- **Icona**: nessun dischetto per `none` e `unknown`; il drago di Accord è la cella `dragon` del foglio delle icone.
+  Il dischetto è un cerchio `border-strong` di 18 punti con dentro `plate-disc` di 16.
+- **Bersaglio**: una sola linea per volta, sul nostro riquadro di `Compat.Plates.TargetFrame()`, anche per una targa
+  che appare già bersagliata.
+- **Token e caratteri**: `Theme.PLATE_PALETTES`, uno per tavolozza, fuori dai temi; `Theme.Color` li legge come quelli
+  di stato.
+- **[da provare in gioco]**: il colore dato alla texture di riempimento di una `StatusBar` resta dopo
+  `SetValue`; la larghezza di un nome leggibile è nota subito dopo `SetText`; i quattro aloni si leggono.
 
 ## 13. Moduli e test per step
 

@@ -781,3 +781,31 @@ describe("the Signals card in Italian, narrow (M12.4)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("nothing on screen without a locale key, on the plates (M14.5)", function()
+	before_boot(function(M)
+		M.features = { plates = true }
+		M.units.Add("a", { name = "Brannok", hostile = true, level = -1, marker = 3, classification = "elite" })
+		M.units.Add("b", { name = "Sela", hostile = true, level = 12 })
+	end)
+
+	it("in the name, the level and the unknown forms", function()
+		mark("enUS")
+		Mock.plates.Answer("b", "name", "nil")
+		Mock.plates.Answer("b", "health", "error")
+		local roots = {}
+		for token, key in pairs({ nameplate1 = "a", nameplate2 = "b" }) do
+			roots[#roots + 1] = Mock.ns.PlateFrames.FrameOf(Mock.plates.Show(token, key))
+		end
+		local bad, seen = {}, {}
+		for _, text in ipairs(texts(roots)) do
+			seen[text] = true
+			if leftover((text:gsub("Brannok", ""))) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		for _, key in ipairs({ "PLATE_NAME_UNKNOWN", "PLATE_LEVEL_SKULL", "PLATE_UNKNOWN_MARK" }) do
+			truthy(seen[MARK .. key .. END], key)
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)

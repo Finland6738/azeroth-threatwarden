@@ -24,8 +24,8 @@
 --     cannot be set in combat on this client (Compat.Plates.alphaInCombat false): from then on a new enemy in combat
 --     keeps the game's plate until the fight ends, and a frame the game shows again in combat is given up (one image
 --     per unit, NP-13);
---   * the parts of the plate (health, name, level, icon, marker, target) are M14.5's and the cast bar M14.6's: this file
---     makes the frame, places it and keeps the game's frame hidden.
+--   * the parts of the plate (health, name, level, icon, marker, target) are UI/PlateParts.lua's (M14.5): this file
+--     tells it when our frame is shown, hidden or has a part to refill. The cast bar is M14.6's.
 --
 -- Active only while the `plates` switch (Core/Features.lua) was on at login and is on, `account.settings.plates.enabled`
 -- is not false (a missing key is on, SPEC-09 Q71) and no nameplate addon of Compat.Plates.OTHERS is loaded (§9; the
@@ -40,7 +40,7 @@ ns.modules = ns.modules or {}
 local PlateFrames = {}
 ns.PlateFrames, ns.modules.PlateFrames = PlateFrames, PlateFrames
 
-local Compat, Registry = ns.Compat, ns.Plates
+local Compat, Registry, Parts = ns.Compat, ns.Plates, ns.PlateParts
 local CPlates = Compat.Plates
 local type, pairs = type, pairs
 
@@ -122,6 +122,7 @@ local function hide(f)
 	if ok then
 		f.pending, f.waiting = false, false
 		f:Show()
+		Parts.Fill(f)
 		stats.hides = stats.hides + 1
 		proven()
 		return true
@@ -163,11 +164,15 @@ local function giveBack(f, gone)
 	if ok then
 		f.restore = false
 		f:Hide()
+		Parts.Clear(f)
 		stats.given = stats.given + 1
 		return true
 	end
 	f.restore = true
-	if gone then f:Hide() end
+	if gone then
+		f:Hide()
+		Parts.Clear(f)
+	end
 	return false
 end
 
@@ -209,7 +214,12 @@ local function onRemoved(unit)
 end
 
 local function onChanged(unit, what)
-	if not PlateFrames.active or what ~= "kind" then return end
+	if not PlateFrames.active then return end
+	if what ~= "kind" then
+		local f = byUnit[unit]
+		if f and f:IsShown() then Parts.Changed(f, what) end
+		return
+	end
 	local e = Registry.Entry(unit)
 	local enemy = e ~= nil and e.kind == "enemy"
 	if enemy and not byUnit[unit] then
@@ -219,10 +229,36 @@ local function onChanged(unit, what)
 	end
 end
 
-local function onUpdate(unit)
-	if not PlateFrames.active or unit == nil then return end
+-- A display event: one unit (health, name, level) or every plate (marker, target). A plate still waiting for the
+-- game's unit frame is tried again.
+local function onUpdate(unit, part)
+	if not PlateFrames.active then return end
+	if unit == nil then
+		if part == "target" then
+			Parts.Target(frames)
+		elseif part == "marker" then
+			for i = 1, #TOKENS do
+				local f = byUnit[TOKENS[i]]
+				if f and f:IsShown() then Parts.Marker(f) end
+			end
+		end
+		return
+	end
 	local f = byUnit[unit]
-	if f and f.pending then hide(f) end
+	if not f then return end
+	if f.pending then
+		hide(f)
+	elseif f:IsShown() then
+		Parts.Update(f, part)
+	end
+end
+
+-- Every plate of ours on screen again: a theme or a palette change, or a setting of the parts.
+local function repaint()
+	for i = 1, #TOKENS do
+		local f = byUnit[TOKENS[i]]
+		if f and f:IsShown() then Parts.Fill(f) end
+	end
 end
 
 -- Compat's guard: the game raised the alpha of a frame the addon keeps hidden ("returned": put back to 0), or put it
@@ -233,6 +269,7 @@ local function onGuard(plate, how)
 	if how == "lost" then
 		stats.lost = stats.lost + 1
 		f:Hide()
+		Parts.Clear(f)
 		f.waiting = true
 		return
 	end
@@ -321,6 +358,7 @@ local function activate()
 		PlateFrames.embedded = true
 	end
 	PlateFrames.active = true
+	Parts.ReadSettings()
 	Registry.frameCreated = onCreated
 	PlateFrames:RegisterEvent("PLAYER_LOGOUT", onGameEvent)
 	PlateFrames:RegisterEvent("ADDON_LOADED", onGameEvent)
@@ -413,10 +451,23 @@ if ns.Bus then
 	Bus.On("PLATE_CHANGED", onChanged)
 	Bus.On("PLATE_UPDATE", onUpdate)
 	Bus.On("COMBAT_ENDED", afterCombat)
-	Bus.On("CONFIG_LOADED", function() if PlateFrames.enabled then PlateFrames.Refresh() end end)
+	Bus.On("THEME_CHANGED", function()
+		Parts.Repaint()
+		repaint()
+	end)
+	Bus.On("CONFIG_LOADED", function()
+		if not PlateFrames.enabled then return end
+		Parts.ReadSettings()
+		PlateFrames.Refresh()
+		repaint()
+	end)
 	Bus.On("CONFIG_CHANGED", function(path)
 		if not PlateFrames.enabled or type(path) ~= "string" then return end
 		if path == SETTINGS .. ".size" then rescale() end
+		if path == "account.settings" or path:sub(1, #SETTINGS) == SETTINGS then
+			Parts.ReadSettings()
+			repaint()
+		end
 		if path == "account.settings" or path:sub(1, #SETTINGS) == SETTINGS then PlateFrames.Refresh() end
 	end)
 end

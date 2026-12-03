@@ -1276,4 +1276,9 @@ ns.Locale.Register("enUS", {
 	SET_VIEW_COMBAT = "Applies at the next fight: during this one a part can only come back.",
 	HELP_VIEW = "show every hidden part until the end of the fight; with none hidden, open the Combat view settings",
 	CMD_VIEW_SHOWN = "Everything is shown until the end of this fight.",
+
+	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
+	PLATE_NAME_UNKNOWN = "Unknown",
+	PLATE_LEVEL_SKULL = "??",
+	PLATE_UNKNOWN_MARK = "?",
 })

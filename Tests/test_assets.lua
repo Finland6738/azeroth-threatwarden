@@ -123,6 +123,15 @@ describe("the icon sheet", function()
 		contains(A().IconText("tank", 10), "Media\\icons.tga:10:10")
 	end)
 
+	it("has the dragon of Azeroth Accord, with its provenance in make_media.py (M14.5, ADR 0012)", function()
+		notNil(A().IconCoords("dragon"))
+		local source = readFile("tools/make_media.py")
+		contains(source, "DRAGON_SHAPE")
+		contains(source, "ported from Azeroth Accord (tools/make_icons.py")
+		for _, name in ipairs({ "dragon", "skull", "star", "eye", "crown" }) do notNil(A().IconCoords(name), name) end
+		contains(readFile("docs/third-party.md"), "dragon")
+	end)
+
 	-- the alpha of one cell of the sheet, as a string, whatever the row order of the file
 	local function cell(data, name)
 		local sheet = A().textures.icons

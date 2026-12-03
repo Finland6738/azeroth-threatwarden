@@ -12,7 +12,8 @@ The owner's request of 2026-12-02
 its health and casts without reading a secret value, can be clicked as the game's, and causes no blocked action or
 taint; with another nameplate addon loaded Threatwarden draws none and says why.
 
-*State (2026-12-02): M14.1–M14.4 done (SPEC-10, probe P14, the registry, the plate frame), all behind the `plates` switch.*
+*State (2026-12-03): M14.1–M14.5 done (SPEC-10, probe P14, the registry, the plate frame and its parts), all behind the
+`plates` switch.*
 
 > **Decided by the owner (2026-12-02).** Own plates, not an overlay on other addons; enemies only (friendly plates stay
 > the game's); the health bar is **red** for a hostile unit and **yellow** for a neutral one by default; the
@@ -198,12 +199,20 @@ and the game's plates are never touched.
   `PlateLevel` with their outline and halo; the tokens of SPEC-10 §8 in `UI/Theme.lua` for every palette; the `dragon`
   icon ported from Azeroth Accord into `tools/make_media.py` with its provenance line (ADR 0012).
 - Done when:
-  - [ ] No health, name, tapped or marker value is compared, stored or printed (the mock's secret values fail the test
+  - [x] No health, name, tapped or marker value is compared, stored or printed (the mock's secret values fail the test
     if they are); every part shows its *unknown* form of SPEC-10 §2.2; every classification of SPEC-10 §6 shows its
     icon or none; the three palettes pass the contrast test of SPEC-10 §8.
 - Tests: `test_plate_parts.lua`; additions to `test_theme.lua`, `test_assets.lua`, `test_ui_texts.lua`.
 - Real client: the bar matches the game's health; boss, elite and rare icons on real mobs; the marker; the target's
   line; many plates at once.
+- *Done (offline, 2026-12-03): `UI/PlateParts.lua` (the health bar through `Compat.Plates.FillHealth`, the reaction
+  tokens with the dashed contour and the game's choice for a secret *tapped*, the name with `PLATE_NAME_UNKNOWN`, the
+  level, the classification icon on its disc, the raid marker, the target's line, the unknown forms; the places of M15
+  as measures only), `Theme.PLATE_PALETTES`, the fonts `PlateName`/`PlateLevel` with a halo of `bg` copies, the
+  `dragon` icon of Accord in `tools/make_media.py`; `FillName` fills the halo copies too; the registry reports a
+  reaction that changes under a secret *tapped*. One second of 40 plates now measures 368 000 instructions (budget two
+  ticks, Q74) and 0 bytes; turning on 435 000. Open choices Q72–Q74. What the code fixed is in SPEC-10 §12 (*Fatto in
+  M14.5*). Not verified in game.*
 
 ### M14.6 — The cast bar
 - Branch: `step/m14-6-plate-cast`

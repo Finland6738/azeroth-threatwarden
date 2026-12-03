@@ -76,6 +76,16 @@ All notable changes to this project are documented here. The format follows
   Measured offline: a second of a fight with 40 plates 147 000 Lua instructions and 2 bytes, within a tick of the
   monitor; turning the plates on with 40 plates on screen 298 000, within its new budget of two ticks. Nothing
   verified in game yet (P14, P10).
+- M14.5: the parts of the plate, behind the `plates` switch (off; nothing visible changes). `UI/PlateParts.lua` draws
+  the health bar (the game's values go straight to the bar, never read) in red for a hostile mob, yellow for a neutral
+  one, grey for one already taken, grey-blue with a dashed contour when the reaction is not known; the name (*Unknown*
+  when there is none), the level (`??` for a skull level, nothing when hidden), the classification icon on a dark disc
+  over the left edge (raid boss dragon, boss skull, elite star, rare elite crown, rare eye), the raid marker and a line
+  under the target's plate, with a hatched bar and `?` when the health does not answer. The reaction and cast colours
+  follow the colour-blind palettes (`Theme.PLATE_PALETTES`), texts have a halo of the theme's background, and the
+  `dragon` icon comes from Azeroth Accord. The places of the M15 threat signs stay empty. One second of a fight with 40
+  plates measures 368 000 Lua instructions (its budget becomes two ticks of the monitor, SPEC-09 Q74) and 0 bytes. New
+  questions Q72–Q74. Nothing verified in game yet.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
