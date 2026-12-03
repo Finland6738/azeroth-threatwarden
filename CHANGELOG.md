@@ -20,6 +20,16 @@ All notable changes to this project are documented here. The format follows
   unit without a role also counts as a tank when the game says it is the raid's main tank or has a tank aura. Open
   questions Q80–Q83 (the tank's margin on the plate, the cost and the monitor reading with the window closed, the
   advice only from the Coach strip, who is a tank without a role); ADR 0019 updated.
+- M15.2: the data of the threat on the nameplates, behind the new `platethreat` switch (**off**; nothing is drawn
+  yet). For each enemy plate the addon knows which mob it is, takes the player's row from the monitor (the target) or
+  from the multi-mob tracker when it has a fresh read, and reads the player's threat on every other plate itself, at
+  most 20 reads per tick at 2 Hz and only in combat, never a mob twice. Each plate gets the same state and reason as
+  the threat list would give (the rules of the threat states are now one function shared by the monitor and the
+  plates), its own hysteresis and dwell, the number (the percentage, or a tank's margin) and the change where it is
+  allowed. Without the Plateswarden module nothing is read. With the switch, a group member without a role also
+  counts as a tank when the game says it is the raid's main tank or has a tank aura (asked again every 5 s in combat);
+  a chosen healer or damage role always wins. `/atw debug` has a line for each. Measured offline: one second with 40
+  plates costs less than one tick of the monitor and allocates nothing.
 
 ### Built behind switches (not in the next release)
 

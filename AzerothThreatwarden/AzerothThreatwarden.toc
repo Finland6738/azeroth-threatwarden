@@ -44,6 +44,7 @@ Data\MobRisk.lua
 Data\MobTracker.lua
 Data\Plates.lua
 Data\PreAggro.lua
+Data\PlateThreat.lua
 Data\Alerts.lua
 Data\CoachRules.lua
 Data\Coach.lua

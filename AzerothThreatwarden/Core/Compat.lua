@@ -273,6 +273,11 @@ Compat.APIS = {
 	-- whether the game shows the enemy nameplates (SPEC-07 §9.8, SPEC-09 Q58): read only, never written (NP-02)
 	{ id = "plates.EnemyShown", paths = { "GetCVarBool" }, check = "exists", since = "M14", probe = "P13" },
 	{ id = "addon.IsLoaded", paths = { "C_AddOns.IsAddOnLoaded" }, check = "exists", since = "M14", probe = "-" },
+	-- the wider tank detection (M15.2, SPEC-10 §15.10, SPEC-09 Q83): the raid's main tank (in the dump only among the
+	-- globals, no signature) and the game's tank aura, for a unit without an assigned role [to be tried in game]
+	{ id = "unit.MainTank", paths = { "GetPartyAssignment" }, check = "exists", since = "M15", probe = "game" },
+	{ id = "unit.EffectiveTank", paths = { "UnitHasEffectivelyTankAura" }, check = "exists", since = "M15",
+		probe = "game" },
 }
 
 local apiById = {}
@@ -962,6 +967,29 @@ function Unit.Role(unit)
 	if reason then return nil, reason end
 	if ROLES[role] then return ROLES[role], nil end
 	return nil, "none"
+end
+
+-- The wider tank detection (M15.2, SPEC-10 §15.10, SPEC-09 Q83), asked by Data/ThreatScanner.lua only for a unit
+-- without an assigned role. Each answers true or false, or nil and why: "no-unit", "missing", "error", "secret", or
+-- "nil" for an answer that is not a boolean (nothing is guessed: such an answer says nothing).
+-- Whether the unit is a main tank of the raid: GetPartyAssignment("MAINTANK", unit), in the dump only among the globals
+-- (no signature), so it is called under pcall like every other [to be tried in game: does Forever answer it?].
+function Unit.MainTank(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local value, reason = one("GetPartyAssignment", "MAINTANK", unit)
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
+
+-- Whether the game sees a tank aura on the unit (a stance, a form, a presence): UnitHasEffectivelyTankAura(unit), system
+-- Unit, argument nilable, `bool` [to be tried in game: which forms answer true for each tank class].
+function Unit.EffectiveTank(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local value, reason = one("UnitHasEffectivelyTankAura", unit)
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
 end
 
 -- The game's colour of a class file: r, g, b in 0..1, or nil (unknown class, no API, a secret or bad answer).

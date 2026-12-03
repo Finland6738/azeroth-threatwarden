@@ -769,6 +769,8 @@ function Plates.DebugLines()
 			for i = 1, #more do lines[#lines + 1] = more[i] end
 		end
 	end
+	local threat = ns.PlateThreat   -- the threat on the plates (M15.2, SPEC-10 §15.12)
+	if threat and threat.DebugLine then lines[#lines + 1] = threat.DebugLine() end
 	lines[#lines + 1] = "stopped by: " .. (others or "none")
 	return lines
 end

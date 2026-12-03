@@ -27,6 +27,8 @@ local SPEC_IDS = {
 	"unit.Reaction", "unit.IsPlayer", "unit.PlayerControlled", "unit.IsTapDenied", "unit.WidgetsOnly",
 	"unit.IsGameObject", "unit.Level", "unit.IsBossMob", "unit.RaidMarker", "unit.Health", "unit.Cast",
 	"plates.ForUnit", "secret.SpellCasting", "plates.Hook", "plates.BarEnums", "plates.EnemyShown", "addon.IsLoaded",
+	-- the wider tank detection (M15.2, SPEC-10 §15.10)
+	"unit.MainTank", "unit.EffectiveTank",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -661,6 +663,47 @@ describe("finding a mob again and comparing tokens (M7.2, SPEC-07 §1.3)", funct
 		eq(select(2, U.CanCompare("target", "party1")), "secret")
 		Mock.Remove("C_Secrets.CanCompareUnitTokens")
 		eq(select(2, U.CanCompare("target", "party1")), "missing")
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the wider tank detection (M15.2, SPEC-10 §15.10, SPEC-09 Q83)", function()
+	before_boot(function(M)
+		M.units.Add("mt", { class = "WARRIOR", mainTank = true, tankAura = true })
+		M.units.Add("dps", { class = "ROGUE", mainTank = false, tankAura = false })
+		M.group.Set{ raid = true, members = { "mt", "dps" } }
+	end)
+
+	it("Unit.MainTank answers the raid's main tank assignment, a readable boolean only", function()
+		local U = C().Unit
+		eq(U.MainTank("raid1"), true)
+		eq(U.MainTank("raid2"), false)
+		for _, answer in ipairs({ "secret", "nil", "number", "error" }) do
+			Mock.units.Get("mt").mainTank = answer
+			local v, why = U.MainTank("raid1")
+			isNil(v, answer)
+			eq(why, answer == "number" and "nil" or answer, answer)
+		end
+		eq(select(2, U.MainTank(Mock.Secret("string"))), "no-unit")
+		eq(select(2, U.MainTank(nil)), "no-unit")
+		Mock.Remove("GetPartyAssignment")
+		eq(select(2, U.MainTank("raid1")), "missing")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Unit.EffectiveTank answers the game's tank aura, a readable boolean only", function()
+		local U = C().Unit
+		eq(U.EffectiveTank("raid1"), true)
+		eq(U.EffectiveTank("raid2"), false)
+		for _, answer in ipairs({ "secret", "nil", "number", "error" }) do
+			Mock.units.Get("mt").tankAura = answer
+			local v, why = U.EffectiveTank("raid1")
+			isNil(v, answer)
+			eq(why, answer == "number" and "nil" or answer, answer)
+		end
+		eq(select(2, U.EffectiveTank(Mock.Secret("string"))), "no-unit")
+		Mock.Remove("UnitHasEffectivelyTankAura")
+		eq(select(2, U.EffectiveTank("raid1")), "missing")
 		eq(#Mock.errors, 0)
 	end)
 end)

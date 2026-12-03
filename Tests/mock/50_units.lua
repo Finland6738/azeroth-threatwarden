@@ -2,7 +2,7 @@
 --
 -- Imitates: UnitExists, UnitGUID, UnitTokenFromGUID, UnitName, UnitClass, UnitClassification, UnitCanAttack,
 -- UnitIsDead, UnitIsUnit, UnitIsPlayer, UnitAffectingCombat, UnitGroupRolesAssigned, UnitInRaid, IsInGroup, IsInRaid,
--- GetNumGroupMembers.
+-- GetNumGroupMembers, GetPartyAssignment("MAINTANK", unit) and UnitHasEffectivelyTankAura (M15.2).
 -- Dump (../WoW-Addons/docs/api.json, build 70170): system Unit (the Unit* functions, UnitGUID with a nilable result
 -- and the argument type UnitTokenPvPRestrictedForAddOns); IsInGroup, IsInRaid and GetNumGroupMembers are in `globals`
 -- without a signature; UnitInRaid(unit [, partyIndex]) -> luaIndex, nilable. Events: PLAYER_TARGET_CHANGED,
@@ -19,6 +19,9 @@
 --   Mock.units.Get("boss")                         -- the entity: change .dead, .name, .guid, .combat directly
 --   Mock.units.Resolve("targettarget") -> entity, Mock.units.TokensOf("boss") -> { "target", "nameplate1" }
 --   Mock.group.Set{ raid = false, members = { "tank", "healer" } }     -- the OTHER members; fires GROUP_ROSTER_UPDATE
+-- The wider tank detection (M15.2, SPEC-10 §15.10): a unit's `mainTank` (GetPartyAssignment("MAINTANK", unit), only in
+-- a raid as the client does [to be tried in game]) and `tankAura` (UnitHasEffectivelyTankAura) are true, false, or one
+-- of the answers "secret", "nil" (no value), "number" (1, not a boolean) and "error" (the call raises).
 --   Mock.group.Leave()
 local Mock = ...
 local W = Mock.world
@@ -261,6 +264,31 @@ end
 function UnitAffectingCombat(unit)
 	local e = entityOf(unit, "UnitAffectingCombat")
 	return e ~= nil and e.combat == true
+end
+
+-- A scripted answer of the wider tank detection (true, false, "secret", "nil", "number", "error").
+local function tankAnswer(value, name)
+	if value == "secret" then return Mock.Secret("boolean") end
+	if value == "nil" then return nil end
+	if value == "number" then return 1 end
+	if value == "error" then error(name .. ": mock error", 3) end
+	return value == true
+end
+
+-- GetPartyAssignment(assignment, unit): in the dump only among the globals, no signature. The mock answers only
+-- "MAINTANK" and "MAINASSIST", and false outside a raid.
+function GetPartyAssignment(assignment, unit)
+	if assignment ~= "MAINTANK" and assignment ~= "MAINASSIST" then error("GetPartyAssignment: bad assignment", 2) end
+	local e = entityOf(unit, "GetPartyAssignment")
+	if not e or not group.raid or assignment ~= "MAINTANK" then return false end
+	return tankAnswer(e.mainTank, "GetPartyAssignment")
+end
+
+function UnitHasEffectivelyTankAura(unit)
+	if unit == nil then return false end
+	local e = entityOf(unit, "UnitHasEffectivelyTankAura")
+	if not e then return false end
+	return tankAnswer(e.tankAura, "UnitHasEffectivelyTankAura")
 end
 
 function UnitGroupRolesAssigned(unit)

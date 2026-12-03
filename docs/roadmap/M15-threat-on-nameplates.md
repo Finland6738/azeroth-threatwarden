@@ -9,7 +9,8 @@ of 2026-12-02 ([SPEC-09 Q60](../specs/SPEC-09-risks-open-questions.md)).
 an unknown value is shown as unknown with its reason, and one short advice tells what to do on the mob that needs it
 most; nothing is read twice and the cost stays within the budget.
 
-*State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 next. Nothing is built yet.*
+*State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 done (the data in the core, behind the
+`platethreat` switch, off); M15.3 next. Nothing is drawn yet.*
 
 > **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
 > the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
@@ -75,13 +76,22 @@ most; nothing is read twice and the cost stays within the budget.
   function (`ThreatState.Judge`); the wider tank detection (`Compat.Unit.MainTank`, `Unit.EffectiveTank`,
   `Data/ThreatScanner.lua`, §15.10); the lines of `/atw debug` (*Nameplates*, *Threat scanner*).
 - Done when:
-  - [ ] Every scripted answer (values, state only, secret, `nil`, error, the unit gone) gives the state or the reason
+  - [x] Every scripted answer (values, state only, secret, `nil`, error, the unit gone) gives the state or the reason
     of SPEC-10; no mob is read twice in a tick; the long test with 40 plates stays within the budget; with the switch
     off nothing is read.
 - Tests: `test_plate_threat.lua`, `Tests/long/test_plate_budget.lua`; additions to `test_compat.lua`,
   `test_threat_state.lua`, `test_scanner.lua`, `test_multi_mob.lua`, `test_plates_module.lua` (the core without the
   module reads nothing), `test_features.lua`, `test_diagnostics.lua`.
 - Real client: P2, P3, P5 on nameplate units; the tank detection on each tank class; the cost in a raid.
+- *Done (2026-12-03)*: the switch `platethreat` (off, only with `plates`: `Features.PlateThreat()`);
+  `Data/PlateThreat.lua` (no frame): a slot per `nameplateN` with the mob's key (GUID, or the monitored mob by
+  comparison, else `unmatched` and counted), the source (monitor, tracker when its read is fresh, own read), the state
+  and reason, the holder mark, the number (percent, or the tank's margin) and the change as data, a dwell per plate;
+  own reads 20 per tick at 2 Hz (marked, DANGER, then in turn; a secret one again after 5 s), `PLATE_THREAT_CHANGED`,
+  a line in *Nameplates*. `ThreatState.Judge` (the monitor's tests unchanged). `Compat.Unit.MainTank`,
+  `Unit.EffectiveTank`; the scanner makes a tank of a unit without a role from them (`rec.roleBy`, the aura again every
+  5 s in combat, `PLAYER_ROLES_ASSIGNED`), with a line in *Threat scanner*. The long test measured one second with 40
+  plates at 124 440 instructions and 0 bytes (budget 220 000 and 48). Nothing is drawn: M15.3.
 
 ### M15.3 — Badge, percentage and trend on the plate
 - Branch: `step/m15-3-plate-badge`

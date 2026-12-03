@@ -30,6 +30,15 @@
 -- plus Compat.Threat.ReadLead once per scan for the unit holding the mob. Secret values are never read: Compat turns
 -- them into nil with their reason. Each full scan emits THREAT_SCANNED(mobKey) and sets the threat capabilities
 -- (SPEC-03 §1.1); the mode of the monitor (MON-04) is kept in ThreatScanner.mode for Data/ThreatState.lua (M2.4).
+--
+-- Who is a tank (rec.role == "TANK", the one place every module asks, SPEC-03 §2.1): the assigned role (Unit.Role); with
+-- the `platethreat` switch (SPEC-10 §15.10, SPEC-09 Q83, M15.2) also, only for a unit WITHOUT an assigned role (NONE or
+-- secret), the raid's main tank (Unit.MainTank, only in a raid) or the game's tank aura (Unit.EffectiveTank). A chosen
+-- HEALER or DAMAGER always wins. rec.roleBy says which decided: "role", "main-tank", "aura" (false: not a tank). The role
+-- and the main tank are read at the roster events (GROUP_ROSTER_UPDATE, UNIT_PET, COMBAT_STARTED and, with the switch,
+-- PLAYER_ROLES_ASSIGNED); the aura again every TANK_RECHECK seconds in combat, at the scan, for the units without a role
+-- (a stance or a form changes without a group event; no UNIT_AURA). An unknown answer says nothing: never a guessed tank.
+-- Switch off: the role only, as in v0.14.0 (PT-10), and neither question is asked.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -51,6 +60,7 @@ ThreatScanner.MIN_GAP = 0.1          -- seconds between two full scans asked by 
 ThreatScanner.UNIT_BURST = 8         -- units read one by one in a MIN_GAP; more events ask one full scan (M8.6, Q36)
 ThreatScanner.SAFETY_HZ = nil        -- [probe P6]: a lower safety-net tick when the events prove timely
 ThreatScanner.TICK = "threat"
+ThreatScanner.TANK_RECHECK = 5       -- seconds between two questions of the tank aura in combat (SPEC-10 §15.10)
 local RATE_PATH, UNITS_PATH = "account.settings.monitor.rate", "account.settings.monitor.maxUnits"
 
 local PARTY, RAID = {}, {}
@@ -73,6 +83,10 @@ ThreatScanner.lastScanAt = -math.huge
 ThreatScanner.scans, ThreatScanner.reads = 0, 0
 ThreatScanner.turns = 1       -- turns of the round robin at the last scan (1: everybody read)
 ThreatScanner.holder = nil    -- the record holding the mob at the last scan
+-- The answers of the wider tank detection that said nothing (numbers only, for /atw debug).
+ThreatScanner.tankAnswers = { secret = 0, missing = 0 }
+local tankAnswers = ThreatScanner.tankAnswers
+local tankCheckedAt = -math.huge   -- Compat.Now() of the last question of the tank auras
 
 -- The data quality (MON-03, SPEC-03 §1.5): reads of the last QUALITY_SECONDS in one-second buckets, made once.
 -- A read "nil" (not on the list) is not an error and does not count.
@@ -147,6 +161,43 @@ local function newRecord()
 	return rec
 end
 
+-- The wider tank detection is on: the `platethreat` switch, with `plates` (SPEC-10 §15.10, §15.12).
+local function widerOn()
+	local Features = ns.Features
+	return Features ~= nil and Features.PlateThreat ~= nil and Features.PlateThreat()
+end
+ThreatScanner.WiderTanks = widerOn
+
+local function counted(reason)
+	if reason == "secret" then
+		tankAnswers.secret = tankAnswers.secret + 1
+	elseif reason == "missing" then
+		tankAnswers.missing = tankAnswers.missing + 1
+	end
+end
+
+-- The role of a unit without an assigned role from the main tank (asked at the roster events: `events`) and the aura.
+local function widerTank(rec, events)
+	local token = rec.unitToken
+	if events then
+		local mainTank, why = nil, nil
+		if Group.InRaid() then
+			mainTank, why = Unit.MainTank(token)
+			counted(why)
+		end
+		rec.mainTank = mainTank == true
+	end
+	local aura, why = Unit.EffectiveTank(token)
+	counted(why)
+	if rec.mainTank then
+		rec.role, rec.roleBy = "TANK", "main-tank"
+	elseif aura == true then
+		rec.role, rec.roleBy = "TANK", "aura"
+	else
+		rec.role, rec.roleBy = nil, false
+	end
+end
+
 -- Name, class and role of a record, and its key ("unit:" .. GUID, else "tok:" .. token). Never a secret value.
 local function readIdentity(rec)
 	local token = rec.unitToken
@@ -155,7 +206,8 @@ local function readIdentity(rec)
 	rec.unitName = (Unit.Name(token))
 	rec.classFile = (Unit.Class(token))
 	local role, reason = Unit.Role(token)
-	rec.role = role
+	rec.role, rec.roleBy, rec.assigned, rec.mainTank = role, role == "TANK" and "role" or false, role ~= nil, false
+	if role == nil and widerOn() then widerTank(rec, true) end
 	if reason == "secret" then
 		Compat:SetCapability("roles", Compat.RESTRICTED, "secret role")
 	elseif reason == nil or reason == "none" then
@@ -202,12 +254,24 @@ function ThreatScanner.Rebuild()
 		if rec.inUse then
 			clearReading(rec)
 			rec.inUse, rec.unitToken, rec.unitKey, rec.unitName, rec.classFile, rec.role = false, nil, nil, nil, nil, nil
+			rec.roleBy, rec.assigned, rec.mainTank = false, false, false
 		end
 	end
 	ThreatScanner.count = n
 	if cursor > n then cursor = 0 end
 	ThreatScanner.holder = nil
+	tankCheckedAt = Compat.Now()
 	return n
+end
+
+-- The tank auras again (SPEC-10 §15.10): every TANK_RECHECK seconds, at a scan, for the units without a role.
+local function recheckTanks(now)
+	if now - tankCheckedAt < ThreatScanner.TANK_RECHECK - 1e-6 or not widerOn() then return end
+	tankCheckedAt = now
+	for i = 1, ThreatScanner.count do
+		local rec = records[i]
+		if rec.assigned == false then widerTank(rec, false) end
+	end
 end
 
 function ThreatScanner.RecordOf(token) return byToken[token] end
@@ -268,6 +332,7 @@ local function scanBody()
 	local Tracker = ns.TargetTracker
 	if not (Tracker and Tracker.Check()) or not ThreatScanner.active then return end
 	local mobToken, mobKey = Tracker.mobToken, Tracker.mobKey
+	recheckTanks(Compat.Now())
 	local count, period = ThreatScanner.count, 1 / rate
 	local budget = maxUnits
 	local lastHolder = ThreatScanner.holder
@@ -479,6 +544,8 @@ function ThreatScanner.Enable()
 	AceEvent:Embed(ThreatScanner)
 	ThreatScanner:RegisterEvent("GROUP_ROSTER_UPDATE", onRoster)
 	ThreatScanner:RegisterEvent("UNIT_PET", onRoster)
+	-- the roles chosen again (SPEC-10 §15.10): only with the wider tank detection (PT-10)
+	if widerOn() then ThreatScanner:RegisterEvent("PLAYER_ROLES_ASSIGNED", onRoster) end
 	ThreatScanner.enabled = true
 	readSettings()
 	ThreatScanner.inCombat = ns.addon and ns.addon.inCombat == true or false
@@ -527,14 +594,35 @@ if ns.Bus then
 end
 if ns.OnEnable then ns.OnEnable(ThreatScanner.Enable) end
 
+-- How many watched units are tanks, by what decided it: total, role, main tank, aura.
+function ThreatScanner.Tanks()
+	local all, byRole, byMain, byAura = 0, 0, 0, 0
+	for i = 1, ThreatScanner.count do
+		local rec = records[i]
+		if rec.role == "TANK" then
+			all = all + 1
+			if rec.roleBy == "main-tank" then byMain = byMain + 1
+			elseif rec.roleBy == "aura" then byAura = byAura + 1
+			else byRole = byRole + 1 end
+		end
+	end
+	return all, byRole, byMain, byAura
+end
+
 -- /atw debug: counts and modes only, never a name, a GUID or a value.
 function ThreatScanner.DebugLines()
-	return {
+	local lines = {
 		("%s, %d unit(s) watched, max %d, %g Hz, %d turn(s)"):format(ThreatScanner.active and "active" or "idle",
 			ThreatScanner.count, maxUnits, rate, ThreatScanner.turns),
 		("%d scan(s), %d read(s), mode %s%s"):format(ThreatScanner.scans, ThreatScanner.reads, ThreatScanner.mode,
 			ThreatScanner.modeReason and (" (" .. ThreatScanner.modeReason .. ")") or ""),
 	}
+	if widerOn() then   -- SPEC-10 §15.10: the wider tank detection
+		local all, byRole, byMain, byAura = ThreatScanner.Tanks()
+		lines[#lines + 1] = ("tanks: %d (role %d, main tank %d, aura %d) · answers secret %d, missing %d"):format(all,
+			byRole, byMain, byAura, tankAnswers.secret, tankAnswers.missing)
+	end
+	return lines
 end
 
 if ns.addon then ns.addon.ThreatScanner = ThreatScanner end

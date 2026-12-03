@@ -14,9 +14,10 @@
 --   row.stateSince   Compat.Now() of the last change of the shown state
 --   row.predictedIn  seconds to DANGER of a predicted WARNING, else nil (predicted, ADR 0003)
 --
--- Rules (SPEC-03 §2.2–§2.4): in `values` a non tank compares its scaled % p with WARNING W and DANGER D, and is DANGER
--- while it holds the mob; the tank holding the mob compares the second's s = 100 - margin; in `state` the game's
--- situation (and the holder's lead situation) decide, without thresholds. Hysteresis HYSTERESIS points: a higher state
+-- Rules (SPEC-03 §2.2–§2.4; since M15.2 one pure function, ThreatState.Judge, which the plates use too): in `values`
+-- a non tank compares its scaled % p with WARNING W and DANGER D, and is DANGER while it holds the mob; the tank holding
+-- the mob compares the second's s = 100 - margin; in `state` the game's situation (and the holder's lead situation)
+-- decide, without thresholds. Hysteresis HYSTERESIS points: a higher state
 -- is entered at its threshold and left only HYSTERESIS points below it (MON-10). Dwell DWELL seconds: a row rises at
 -- once, but goes down or to UNKNOWN only when its last change is at least DWELL seconds old (MON-12); a held downgrade
 -- is checked again by one timer, so it happens after the combat too (no scan then). Entering or leaving the threat
@@ -123,29 +124,36 @@ local function byLead(l)
 	return "DANGER", "margin"
 end
 
--- The state the row should show, before the dwell: state, reason, predicted seconds.
-local function target(row, holderRow, holderTank)
-	local rec = row.record
-	if row.stale or rec.mode == "none" then return "UNKNOWN", row.reason or "missing" end
-	local cur = row.state
+-- ThreatState.Judge(rec, ctx, cur) -> state, reason, predicted seconds: the rules of SPEC-03 §2.2-§2.4 as one pure
+-- function (SPEC-10 §15.3), before the dwell. Used by the monitor (below) and by the plates (Data/PlateThreat.lua).
+--   rec   a record as Compat.Threat.Read fills it: mode, reason, isTanking, situation, scaledPercent, leadSituation,
+--         leadReason
+--   ctx   stale (the read is too old), reason (why it is unknown: the read's reason or "stale"), isTank, isHolder (this
+--         unit holds the mob), margin (the tank holder's margin over the second, 100 - s, calculated) and marginReason
+--         ("alone" when no one else is on the list), holderKnown (some known unit holds the mob) and holderTank (that
+--         one is treated as a tank), trend and trendConfidence (nil: no predicted WARNING)
+--   cur   the state shown now (hysteresis, MON-10), or nil
+-- Reads nothing of the game and keeps nothing: the same arguments give the same answer.
+function ThreatState.Judge(rec, ctx, cur)
+	if ctx.stale or rec.mode == "none" then return "UNKNOWN", ctx.reason or "missing" end
 	local mode = rec.mode
-	if row.isHolder and row.isTank then
+	if ctx.isHolder and ctx.isTank then
 		-- the tank holding the mob: its margin over the second (MON-11)
 		if rec.situation == 2 then return "DANGER", "behind" end
-		if mode == "values" and type(row.margin) == "number" then
-			return byThreshold(100 - row.margin, cur), nil
+		if mode == "values" and type(ctx.margin) == "number" then
+			return byThreshold(100 - ctx.margin, cur), nil
 		end
-		if mode == "values" and row.marginReason == "alone" then return "SAFE", "alone" end
+		if mode == "values" and ctx.marginReason == "alone" then return "SAFE", "alone" end
 		local state, why = byLead(rec.leadSituation)
 		if state then return state, why or (mode == "state" and "state-only" or nil) end
 		if mode == "state" then
 			if rec.situation == 3 then return "SAFE", "margin-unknown" end
 			return "UNKNOWN", rec.leadReason or "missing"
 		end
-		return "UNKNOWN", row.marginReason or "missing"
+		return "UNKNOWN", ctx.marginReason or "missing"
 	end
 	-- a designated tank that lost the mob to a non tank
-	if row.isTank and holderRow and not holderTank then return "DANGER", "lost-aggro" end
+	if ctx.isTank and ctx.holderKnown and not ctx.holderTank then return "DANGER", "lost-aggro" end
 	if holds(rec) then return "DANGER", "aggro" end
 	if mode == "state" then
 		local g = rec.situation
@@ -154,14 +162,29 @@ local function target(row, holderRow, holderTank)
 		return "UNKNOWN", "missing"
 	end
 	local p = rec.scaledPercent
-	if type(p) ~= "number" then return "UNKNOWN", row.reason or "missing" end
+	if type(p) ~= "number" then return "UNKNOWN", ctx.reason or "missing" end
 	local state = byThreshold(p, cur)
 	if state == "SAFE" then
 		local Calc = ns.ThreatCalc
-		local predicted, t = Calc.PredictedWarning(p, row.trend, row.trendConfidence, danger)
+		local predicted, t = Calc.PredictedWarning(p, ctx.trend, ctx.trendConfidence, danger)
 		if predicted then return "WARNING", "predicted", t end
 	end
 	return state, nil
+end
+local Judge = ThreatState.Judge
+
+-- The monitor's context of a row (one table, reused: nothing is allocated per update).
+local rowCtx = {}
+
+-- The state the row should show, before the dwell: state, reason, predicted seconds.
+local function target(row, holderRow, holderTank)
+	local ctx = rowCtx
+	ctx.stale, ctx.reason = row.stale, row.reason
+	ctx.isTank, ctx.isHolder = row.isTank, row.isHolder
+	ctx.margin, ctx.marginReason = row.margin, row.marginReason
+	ctx.holderKnown, ctx.holderTank = holderRow ~= nil, holderTank
+	ctx.trend, ctx.trendConfidence = row.trend, row.trendConfidence
+	return Judge(row.record, ctx, row.state)
 end
 
 -- True when going from `old` to `new` is a rise (immediate, MON-12).

@@ -172,6 +172,30 @@ describe("the core without the module (unticked in the AddOns list)", function()
 		contains(Mock.ns.Diagnostics.Report(), "Nameplates: on · module missing · consumers none")
 	end)
 
+	it("reads no threat for the plates, asks no GUID and registers nothing, even with `platethreat` (PT-07)", function()
+		local F = Mock.ns.Features
+		F.platethreat = true
+		Mock.ns.PlateThreat.Enable()
+		local pull = Fight.new{
+			player = { class = "MAGE", role = "DAMAGER" },
+			party = { { key = "tank", role = "TANK" } },
+			mobs = { { key = "boss", tokens = { "target" } } },
+		}
+		pull:start():threat("boss", "tank", 1000):threat("orc", "tank", 1000):threat("orc", "player", 500)
+		show("nameplate2", "orc")
+		Mock.Advance(3)
+		local PT = Mock.ns.PlateThreat
+		falsy(PT.active)
+		eq(PT.Gate(), "module missing")
+		eq(PT.stats.reads, 0)
+		eq(PT.stats.guids, 0)
+		falsy(PT.registered)
+		isNil(Mock.ns.ThreatScanner.consumers.plates)
+		falsy(Mock.ns.Scheduler.IsRunning(PT.TICK))
+		contains(Mock.ns.Diagnostics.Report(), "plate threat: off (module missing)")
+		F.platethreat = false
+	end)
+
 	it("stays without it through a /reload", function()
 		Mock.Reload()
 		eq(#Mock.errors, 0)

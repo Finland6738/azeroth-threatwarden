@@ -35,12 +35,12 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
 			.. "recording, replay, reports, rolesignals, timeline, zeroclutter")
-		contains(text, "off: plates, preaggro, timetopull")
+		contains(text, "off: plates, platethreat, preaggro, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
 		local text = D().Report()
-		contains(text, "81 available, 2 missing, 0 restricted, 0 error")
+		contains(text, "83 available, 2 missing, 0 restricted, 0 error")
 		contains(text, "threat.Detailed: available")
 		contains(text, "ui.ClassColor: missing")
 		contains(text, "secret.HasSecretRestrictions: available = false")
@@ -488,6 +488,45 @@ describe("the Nameplates section (SPEC-10 §12, M14.3)", function()
 		falsy(A.watching)
 		eq(Mock.Listeners("ADDON_ACTION_BLOCKED"), 0)
 		contains(D().Report(), "(not counting now): blocked 1 (this addon 1)")
+	end)
+end)
+
+describe("the threat on the plates and the tanks (SPEC-10 §15.10, §15.12, M15.2)", function()
+	it("says `off (switch)` and no tank line with the switch off", function()
+		local text = D().Report()
+		contains(text, "plate threat: off (switch)\nstopped by: none")
+		falsy(text:find("tanks: ", 1, true), "the scanner's section as in v0.14.0")
+	end)
+
+	it("counts the plates by source and state, the reads and the tanks by what decided, never a name", function()
+		boot(function(M)
+			M.features = { plates = true, platethreat = true, multitarget = false, recording = false }
+		end)
+		contains(D().Report(), "plate threat: idle (not in combat)")
+		local pull = Fight.new{
+			player = { class = "MAGE", role = "DAMAGER", ranged = true },
+			party = { { key = "tank", role = "TANK" }, { key = "bear", class = "DRUID", tankAura = true } },
+			mobs = { { key = "boss", tokens = { "target" } }, { key = "orc", name = "Orc Grunt" } },
+		}
+		pull:start():threat("boss", "tank", 1000):threat("boss", "player", 500)
+		pull:threat("orc", "tank", 1000):threat("orc", "player", 500)
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.plates.Show("nameplate2", "orc")
+		Mock.Advance(2)
+		local text = D().Report()
+		contains(text, "plate threat: on · plates 2 (monitor 1, tracker 0, own 1, unmatched 0) · reads ")
+		contains(text, "/s (budget 20 per tick, round 1 ticks) · stale 0 · secret 0 · states: danger 0, warning 0, "
+			.. "safe 2, unknown 0")
+		contains(text, "tanks: 2 (role 1, main tank 0, aura 1) · answers secret 0, missing 0")
+		for _, name in ipairs({ "Orc Grunt", "Testchar", "Creature-" }) do falsy(text:find(name, 1, true), name) end
+	end)
+
+	it("says the module is missing", function()
+		boot(function(M)
+			M.features = { plates = true, platethreat = true }
+			M.addons = { AzerothThreatwarden_Plateswarden = false }
+		end)
+		contains(D().Report(), "plate threat: off (module missing)")
 	end)
 end)
 

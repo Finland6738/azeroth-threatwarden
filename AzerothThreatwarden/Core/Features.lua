@@ -41,6 +41,10 @@
 --                    is registered, nothing is read and no debug section is made (PA-09); the key
 --                    settings.mobs.preAggro exists anyway (M13.4). Does not depend on `multitarget`
 --   M13, shipped off in v0.14.0 (SPEC-09 Q79): on in a later version, only with the answer of P13
+--   platethreat      the threat on the plates (SPEC-10 §15): the player's threat per enemy plate (Data/PlateThreat.lua),
+--                    the wider tank detection of the scanner (main tank, the game's tank aura, §15.10, Q83); effective
+--                    only with `plates` (Features.PlateThreat); off, the plates are those of v0.14.0, nothing is read
+--                    or registered for them and the designated tanks are the assigned roles only (PT-10)   M15.R
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -65,12 +69,18 @@ local Features = {
 	rolesignals = true,
 	plates = false,
 	preaggro = false,
+	platethreat = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
 -- True while the switch `name` is on; false for a name without a switch.
 function Features.On(name)
 	return Features[name] == true
+end
+
+-- True while the threat on the plates is switched on: `platethreat` together with `plates` (SPEC-10 §15.12).
+function Features.PlateThreat()
+	return Features.platethreat == true and Features.plates == true
 end
 
 if ns.addon then ns.addon.Features = Features end

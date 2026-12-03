@@ -740,6 +740,43 @@ describe("the setting off (settings.mobs.enabled)", function()
 	end)
 end)
 
+-- The tanks of the wider detection (M15.2, SPEC-10 §15.10): a druid without a role in bear form is a designated tank for
+-- the tracker and Data/MobRisk.lua too, with the switch; without it, as in v0.14.0.
+for _, switch in ipairs({ true, false }) do
+	describe("the tanks of the wider detection in the tracker, switch " .. (switch and "on" or "off"), function()
+		before_boot(function(M)
+			M.features = { monitor = true, multitarget = true, recording = false, plates = true, platethreat = switch }
+		end)
+
+		it(switch and "makes the bear a designated tank: a rogue holding an add is DANGER `aggro`"
+			or "keeps the roles only: the holder counts as the tank", function()
+			local pull = newPull({ party = {
+				{ key = "bear", class = "DRUID", tankAura = true },
+				{ key = "rogue", class = "ROGUE", role = "DAMAGER" },
+			} })
+			pull:at(0):start()
+				:threat("boss", "bear", 1000):threat("boss", "player", 300)
+				:threat("add1", "rogue", 800):threat("add1", "bear", 500)
+				:threat("add2", "bear", 400):threat("add2", "player", 100)
+			pull:to(0)
+			engage(pull)
+			ticks(3)
+			local e = entryOf("add1")
+			notNil(e)
+			eq(e.designated, switch and 1 or 0)
+			if switch then
+				eq(e.state, "DANGER")
+				eq(e.reason, "aggro")
+				local seen = readsDuring(function() ticks(2) end)
+				truthy((seen.nameplate1 or 0) > 0)
+			else
+				truthy(e.reason ~= "aggro", "without designated tanks the holder is the tank")
+			end
+			eq(Mock.ns.ThreatScanner.RecordOf("party1").role, switch and "TANK" or nil)
+		end)
+	end)
+end
+
 describe("the multitarget switch off (ADR 0014, SPEC-07 §2.7)", function()
 	before_boot(function(M) M.features = { monitor = true, multitarget = false, recording = false } end)
 

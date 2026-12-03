@@ -14,7 +14,7 @@ local function A() return AzerothThreatwarden end
 -- `rolesignals` (M12.2) on from v0.12.0 (M12.R). `plates` (M14.3) and `preaggro` (M13.3) ship off in v0.14.0
 -- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13.
 local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget",
-	"plates", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
+	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
 local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true }
@@ -71,7 +71,7 @@ describe("a part that is switched off", function()
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
 			timeline = false, replay = false, analytics = false, export = false, multitarget = false, profiles = false,
 			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false, timetopull = false,
-			rolesignals = false, plates = false, preaggro = false }
+			rolesignals = false, plates = false, preaggro = false, platethreat = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()
@@ -184,6 +184,30 @@ describe("Plateswarden switched off (M14.3, SPEC-10 NP-09)", function()
 		for _, event in ipairs(P.BASE_EVENTS) do truthy(P.registered[event], event) end
 		for _, event in ipairs(P.DISPLAY_EVENTS) do falsy(P.registered[event], event) end
 		P.Want("preaggro", false)
+	end)
+end)
+
+describe("the threat on the plates switched off (M15.2, SPEC-10 PT-10)", function()
+	it("ships off, and counts only together with `plates`", function()
+		eq(A().Features.On("platethreat"), false)
+		falsy(A().Features.PlateThreat())
+		local F = A().Features
+		F.platethreat = true
+		falsy(F.PlateThreat(), "without `plates`")
+		F.plates = true
+		truthy(F.PlateThreat())
+		F.platethreat, F.plates = false, false
+	end)
+
+	it("listens to nothing, reads nothing and leaves the tanks to the assigned roles", function()
+		local PT = Mock.ns.PlateThreat
+		falsy(PT.enabled)
+		falsy(PT.active)
+		eq(PT.stats.reads, 0)
+		eq(PT.stats.guids, 0)
+		isNil(PT.slots[1], "no slot made")
+		falsy(Mock.ns.ThreatScanner.WiderTanks())
+		eq(PT.DebugLine(), "plate threat: off (switch)")
 	end)
 end)
 

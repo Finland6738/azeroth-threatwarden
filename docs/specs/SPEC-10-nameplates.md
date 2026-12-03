@@ -1033,7 +1033,8 @@ può togliere dalla lista AddOns; i dati restano nel core, il disegno va nel mod
   secondo di combattimento con 40 targhe nemiche (39 lette da sole, il giocatore tank che ne tiene metà, 10 cambi di
   stato, 10 targhe tolte e 10 aggiunte) il lavoro di `Data/PlateThreat.lua` costa al più **un tick del monitor**
   (220 000 istruzioni) e **0 byte** dopo il riscaldamento (budget 48, il minimo di tre misure come §11). Se lo supera,
-  M15.2 abbassa `READ_BUDGET`, mai legge di più.
+  M15.2 abbassa `READ_BUDGET`, mai legge di più. *Misurato in M15.2 (2026-12-03)*: 124 440 istruzioni e 0 byte al
+  secondo, con le risposte del client da tabelle fatte una volta (come `Tests/lib/raid.lua`); `READ_BUDGET` resta 20.
 - **Il limite del disegno** (M15.3–M15.5, `Tests/test_plate_frame.lua`): il secondo di §11 con le parti della threat
   (40 badge, i numeri che cambiano a ogni lettura, 10 cambi di stato, un consiglio) costa al più **tre tick**
   (660 000) invece di due ([Q81](SPEC-09-risks-open-questions.md)): un testo si scrive solo se il valore mostrato

@@ -682,6 +682,68 @@ describe("thresholds (SPEC-09 Q7, SPEC-02 §3.5)", function()
 	end)
 end)
 
+describe("ThreatState.Judge: the rules as one pure function (M15.2, SPEC-10 §15.3)", function()
+	-- Judge with the monitor's context of a row gives the state the row shows (before the dwell, with no fall held).
+	local function judged(r)
+		local ctx = { stale = r.stale, reason = r.reason, isTank = r.isTank, isHolder = r.isHolder, margin = r.margin,
+			marginReason = r.marginReason, holderKnown = TM().holder ~= nil, holderTank = TM().holder ~= nil
+			and TM().holder.isTank, trend = r.trend, trendConfidence = r.trendConfidence }
+		return ST().Judge(r.record, ctx, r.state)
+	end
+
+	local function sameAsRows()
+		for i = 1, TM().count do
+			local r = TM().rows[i]
+			if r.present then
+				local s, why = judged(r)
+				eq(s, r.state, "row " .. i)
+				eq(why, r.stateReason, "row " .. i)
+			end
+		end
+	end
+
+	for _, outcome in ipairs(Fight.OUTCOMES) do
+		it("gives every row of the monitor the state the rules gave it before (" .. outcome .. ")", function()
+			local pull = partyPull(85, 95, outcome)
+			pull:to(1)
+			sameAsRows()
+			pull:at(2):aggro("boss", "player")
+			pull:to(2)
+			sameAsRows()
+			pull:at(3):die("tank")
+			pull:to(3)
+			sameAsRows()
+		end)
+	end
+
+	it("answers from its arguments only: the same call twice, nothing kept", function()
+		local rec = { mode = "values", scaledPercent = 95, situation = 0 }
+		local ctx = { isTank = false, isHolder = false }
+		local a1, b1 = ST().Judge(rec, ctx, nil)
+		local a2, b2 = ST().Judge(rec, ctx, nil)
+		eq(a1, "DANGER")
+		eq(a1, a2)
+		eq(b1, b2)
+		eq(ST().Judge(rec, ctx, "DANGER"), "DANGER")
+		eq(ST().Judge({ mode = "values", scaledPercent = 89, situation = 0 }, ctx, "DANGER"), "DANGER", "hysteresis")
+		eq(ST().Judge({ mode = "values", scaledPercent = 87, situation = 0 }, ctx, "DANGER"), "WARNING")
+		eq(ST().Judge({ mode = "none", reason = "secret" }, { reason = "secret" }, nil), "UNKNOWN")
+		eq(select(2, ST().Judge({ mode = "none", reason = "secret" }, { reason = "secret" }, nil)), "secret")
+		eq(select(2, ST().Judge(rec, { stale = true, reason = "stale" }, nil)), "stale")
+		-- the tank holding the mob: the margin, `alone`, the lead situation, and lost-aggro
+		local tank = { isTank = true, isHolder = true, margin = 20 }
+		eq(ST().Judge({ mode = "values", situation = 3, isTanking = true }, tank, nil), "SAFE")
+		eq(ST().Judge({ mode = "values", situation = 3, isTanking = true }, { isTank = true, isHolder = true,
+			marginReason = "alone" }, nil), "SAFE")
+		eq(select(2, ST().Judge({ mode = "values", situation = 3, isTanking = true, leadSituation = 2 },
+			{ isTank = true, isHolder = true, marginReason = "missing" }, nil)), "margin")
+		eq(select(2, ST().Judge({ mode = "values", scaledPercent = 40, situation = 0 }, { isTank = true,
+			holderKnown = true, holderTank = false }, nil)), "lost-aggro")
+		eq(select(2, ST().Judge({ mode = "values", scaledPercent = 40, situation = 0 }, { isTank = true,
+			holderKnown = false }, nil)), nil, "no Lost aggro without a known holder")
+	end)
+end)
+
 describe("performance and the switch", function()
 	it("allocates nothing per update with stable states (ARC-06)", function()
 		local pull = partyPull(40, 20)

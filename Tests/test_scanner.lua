@@ -586,3 +586,131 @@ describe("the debug section", function()
 		falsy(table.concat(lines, " "):find("Tank", 1, true))
 	end)
 end)
+
+describe("the wider tank detection (M15.2, SPEC-10 §15.10, SPEC-09 Q83)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, recording = false, multitarget = false, profiles = false, plates = true,
+			platethreat = true }
+	end)
+
+	-- Counts the calls of a global of the client while `fn` runs.
+	local function callsOf(name, fn)
+		local real, n = _G[name], 0
+		_G[name] = function(...)
+			n = n + 1
+			return real(...)
+		end
+		local ok, err = pcall(fn)
+		_G[name] = real
+		if not ok then error(err, 0) end
+		return n
+	end
+
+	local function raidPull(members)
+		return Fight.new{
+			player = { class = "MAGE", role = "DAMAGER" },
+			party = members,
+			raid = true,
+			mobs = { { key = "boss", tokens = { "target" } } },
+		}
+	end
+
+	it("makes a tank of a unit without a role from the raid's main tank or the tank aura; a chosen role wins", function()
+		raidPull({
+			{ key = "mt", class = "WARRIOR", mainTank = true },
+			{ key = "bear", class = "DRUID", tankAura = true },
+			{ key = "dps", class = "WARRIOR", role = "DAMAGER", mainTank = true, tankAura = true },
+			{ key = "tank", class = "PALADIN", role = "TANK" },
+			{ key = "priest", class = "PRIEST" },
+		})
+		eq(rec("raid1").role, "TANK")
+		eq(rec("raid1").roleBy, "main-tank")
+		eq(rec("raid2").role, "TANK")
+		eq(rec("raid2").roleBy, "aura")
+		eq(rec("raid3").role, "DAMAGER", "the role chosen wins over both")
+		eq(rec("raid3").roleBy, false)
+		eq(rec("raid4").roleBy, "role")
+		isNil(rec("raid5").role)
+		eq(rec("raid5").roleBy, false)
+		local all, byRole, byMain, byAura = TS().Tanks()
+		deepEq({ all, byRole, byMain, byAura }, { 3, 1, 1, 1 })
+		matches(TS().DebugLines()[3], "^tanks: 3 %(role 1, main tank 1, aura 1%) · answers secret 0, missing 0$")
+	end)
+
+	it("asks the main tank only in a raid, and neither question for a unit with a role", function()
+		local main = callsOf("GetPartyAssignment", function()
+			Fight.new{
+				player = { class = "MAGE", role = "DAMAGER" },
+				party = { { key = "mt", class = "WARRIOR", mainTank = true }, { key = "tank", role = "TANK" } },
+				mobs = { { key = "boss", tokens = { "target" } } },
+			}
+		end)
+		eq(main, 0, "a party: no main tank asked")
+		isNil(rec("party1").role)
+		local aura = callsOf("UnitHasEffectivelyTankAura", function() TS().Rebuild() end)
+		eq(aura, 1, "only the unit without a role")
+	end)
+
+	it("asks the aura again every TANK_RECHECK seconds in combat, at the scan", function()
+		local pull = Fight.new{
+			player = { class = "MAGE", role = "DAMAGER" },
+			party = { { key = "bear", class = "DRUID" }, { key = "rogue", class = "ROGUE", role = "DAMAGER" } },
+			mobs = { { key = "boss", tokens = { "target" } } },
+		}
+		TS().Want("test", true)
+		pull:at(0):start():threat("boss", "bear", 1000):threat("boss", "player", 500)
+		pull:to(0.5)
+		isNil(rec("party1").role)
+		Mock.units.Get("bear").tankAura = true   -- bear form: no group event
+		local n = callsOf("UnitHasEffectivelyTankAura", function() pull:to(2) end)
+		eq(n, 0, "not before TANK_RECHECK")
+		isNil(rec("party1").role)
+		n = callsOf("UnitHasEffectivelyTankAura", function() pull:to(6) end)
+		eq(n, 1, "once, for the one unit without a role")
+		eq(rec("party1").role, "TANK")
+		eq(rec("party1").roleBy, "aura")
+		Mock.units.Get("bear").tankAura = false   -- out of the form
+		pull:to(12)
+		isNil(rec("party1").role)
+	end)
+
+	for _, answer in ipairs({ "secret", "nil", "number", "error" }) do
+		it("says nothing with an answer `" .. answer .. "`: never a guessed tank", function()
+			raidPull({ { key = "w", class = "WARRIOR", mainTank = answer, tankAura = answer } })
+			isNil(rec("raid1").role)
+			eq(rec("raid1").roleBy, false)
+			if answer == "secret" then eq(TS().tankAnswers.secret, 2) end
+			eq(#Mock.errors, 0)
+		end)
+	end
+
+	it("reads the roles again at PLAYER_ROLES_ASSIGNED", function()
+		raidPull({ { key = "w", class = "WARRIOR", tankAura = true } })
+		eq(rec("raid1").roleBy, "aura")
+		Mock.units.Get("w").role = "DAMAGER"
+		Mock.Fire("PLAYER_ROLES_ASSIGNED")
+		eq(rec("raid1").role, "DAMAGER", "the role chosen now wins")
+		eq(rec("raid1").roleBy, false)
+	end)
+end)
+
+describe("the wider tank detection switched off (PT-10)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, recording = false, multitarget = false, profiles = false, plates = true,
+			platethreat = false }
+	end)
+
+	it("keeps the assigned roles only, asks neither question and listens to no new event", function()
+		Fight.new{
+			player = { class = "MAGE", role = "DAMAGER" },
+			party = { { key = "mt", class = "WARRIOR", mainTank = true, tankAura = true } },
+			raid = true,
+			mobs = { { key = "boss", tokens = { "target" } } },
+		}
+		isNil(rec("raid1").role)
+		eq(rec("raid1").roleBy, false)
+		eq(Mock.Listeners("PLAYER_ROLES_ASSIGNED"), 0)
+		eq(TS().tankAnswers.secret + TS().tankAnswers.missing, 0)
+		eq(#TS().DebugLines(), 2, "no tank line")
+	end)
+end)
