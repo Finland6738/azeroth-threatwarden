@@ -13,6 +13,13 @@
 --     disc without an icon;
 --   * raid marker: the game's own texture; none when there is none or it is secret;
 --   * target: a line under the bar on the frame of Compat.Plates.TargetFrame() (our frames compared, no UnitIsUnit);
+--   * cast bar (M14.6): under the target's line, while the registry says the unit casts (Data/Plates.lua's `cast`): the
+--     spell's name (with its halo) and icon by Compat.Plates.FillSpell, the duration object handed to the bar by
+--     FillCast (the game animates it: no OnUpdate, NP-15; growing for a cast, shrinking for a channel), the lock and
+--     the fill's colour by FillLock (`plate-cast`, or `plate-cast-locked` with the lock; a secret flag is handed to the
+--     game's choice, Q70; no lock when unknown). No spell answer: no bar; no duration: the bar without its fill, with
+--     the name. Refilled once per cast (the entry's castSerial), at a delay or a channel update, and at an
+--     interruptible change;
 --   * the places of M15 (Parts.SLOTS: badge, text at the right, advice line) are not drawn.
 -- The contour of the texts is `bg`-coloured copies of them behind each (the game's font outline is black and would hide
 -- the dark ink of Aurora, SPEC-09 Q73). Nothing takes the mouse (NP-06). Nothing is allocated per event after the
@@ -37,6 +44,11 @@ Parts.ICON, Parts.DISC, Parts.RING = 12, 18, 1
 Parts.MARKER, Parts.MARKER_GAP = 12, 2
 Parts.LEVEL_GAP = 3
 Parts.TARGET_GAP, Parts.TARGET_HEIGHT = 1, 2
+-- The cast bar (§7.1, M14.6): y 14-24 under the bar's top, as wide as the bar; the spell's icon inside at the left,
+-- the lock inside at the right, the name centred between them.
+Parts.CAST_GAP, Parts.CAST_HEIGHT = 4, 10
+Parts.CAST_ICON, Parts.CAST_LOCK = 10, 8
+Parts.CAST_TEXT = 120 - 2 * (10 + 2)
 -- The places M15 fills (SPEC-10 §7.1): kept as measures only, nothing is drawn there in M14.
 Parts.SLOTS = {
 	badge = { right = -11, height = 14, width = 52, compact = 14 },
@@ -54,7 +66,7 @@ Parts.ICONS = { dragon = "dragon", skull = "skull", star = "star", eye = "eye", 
 local HALO = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }
 
 -- Counters for /atw debug (numbers only).
-Parts.stats = { built = 0, fills = 0 }
+Parts.stats = { built = 0, fills = 0, casts = 0, castHidden = 0, untimed = 0 }
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Colours
@@ -214,7 +226,41 @@ local function build(f)
 	p.target:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", 0, -Parts.TARGET_GAP)
 	p.target:SetHeight(Parts.TARGET_HEIGHT)
 
+	-- the cast bar (M14.6): its back, the timer bar, and above them the spell's icon and name and the lock
+	local cast = CreateFrame("Frame", nil, f)
+	cast:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 0, -Parts.CAST_GAP)
+	cast:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", 0, -Parts.CAST_GAP)
+	cast:SetHeight(Parts.CAST_HEIGHT)
+	cast:EnableMouse(false)
+	p.cast = cast
+	p.castBack = swatch(cast, "BACKGROUND", "plate-back")
+	p.castBack:SetAllPoints(cast)
+	local timer = CreateFrame("StatusBar", nil, cast)
+	timer:SetPoint("TOPLEFT", cast, "TOPLEFT", Parts.INSET, -Parts.INSET)
+	timer:SetPoint("BOTTOMRIGHT", cast, "BOTTOMRIGHT", -Parts.INSET, Parts.INSET)
+	timer:EnableMouse(false)
+	timer:SetStatusBarTexture(Parts.BAR_TEXTURE)
+	p.castBar, p.castFill = timer, timer:GetStatusBarTexture()
+	local castOver = CreateFrame("Frame", nil, cast)
+	castOver:SetAllPoints(cast)
+	castOver:SetFrameLevel((timer:GetFrameLevel() or 0) + 1)
+	castOver:EnableMouse(false)
+	p.spellIcon = castOver:CreateTexture(nil, "ARTWORK")
+	p.spellIcon:SetSize(Parts.CAST_ICON, Parts.CAST_ICON)
+	p.spellIcon:SetPoint("LEFT", cast, "LEFT", 0, 0)
+	p.spell, p.spellHalo = text(castOver, "PlateLevel", "text-1")
+	p.spell:SetPoint("CENTER", cast, "CENTER", 0, 0)
+	setWidth(p.spell, p.spellHalo, Parts.CAST_TEXT)   -- the game cuts a longer name (never measured: it may be secret)
+	p.lock = image(castOver, "OVERLAY", Assets.textures.icons.path, "plate-back")
+	p.lock:SetTexCoord(Assets.IconCoords("lock"))
+	p.lock:SetSize(Parts.CAST_LOCK, Parts.CAST_LOCK)
+	p.lock:SetPoint("RIGHT", cast, "RIGHT", -Parts.INSET, 0)
+
+	p.castShown, p.castSerial, p.castTimed = false, false, true
+
 	-- everything optional starts hidden
+	cast:Hide()
+	p.lock:Hide()
 	p.hatch:Hide()
 	setShown(p.mark, p.markHalo, false)
 	setShown(p.level, p.levelHalo, false)
@@ -356,6 +402,56 @@ local function marker(p, unit)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- The cast bar (M14.6)
+---------------------------------------------------------------------------------------------------------------------
+local function hideCast(p)
+	p.castSerial = false   -- never nil: a key a collection found nil would rehash the table when set again
+	if p.castShown then
+		p.castShown = false
+		p.cast:Hide()
+	end
+end
+
+-- The lock and the fill's colour of the cast going on.
+local function lock(p, unit, kind)
+	CPlates.FillLock(p.lock, p.castFill, unit, kind, colourOf("plate-cast-locked"), colourOf("plate-cast"))
+end
+
+-- The duration object of the cast going on; without one, the bar without its fill (the name stays).
+local function timer(p, unit, kind)
+	local timed = CPlates.FillCast(p.castBar, unit, kind) and true or false
+	if p.castTimed ~= timed then
+		p.castTimed = timed
+		p.castBar:SetShown(timed)
+	end
+	if not timed then Parts.stats.untimed = Parts.stats.untimed + 1 end
+end
+
+-- The bar of the entry's cast: filled once per cast (`force`: again, the plate was drawn anew), hidden without one.
+local function castBar(p, e, force)
+	local kind = e.cast
+	if not kind then
+		hideCast(p)
+		return
+	end
+	if not force and p.castShown and p.castSerial == e.castSerial then return end
+	local unit = e.unit
+	if not CPlates.FillSpell(p.spell, p.spellIcon, unit, kind, p.spellHalo) then   -- no answer: no bar (§2.2)
+		Parts.stats.castHidden = Parts.stats.castHidden + 1
+		hideCast(p)
+		return
+	end
+	Parts.stats.casts = Parts.stats.casts + 1
+	p.castSerial = e.castSerial
+	timer(p, unit, kind)
+	lock(p, unit, kind)
+	if not p.castShown then
+		p.castShown = true
+		p.cast:Show()
+	end
+end
+
+---------------------------------------------------------------------------------------------------------------------
 -- The target's line: one frame of ours at a time
 ---------------------------------------------------------------------------------------------------------------------
 local marked   -- the frame of ours showing the line
@@ -392,15 +488,31 @@ function Parts.Fill(f)
 	level(p, unit)
 	marker(p, unit)
 	if CPlates.TargetFrame() == f.plate then mark(f) elseif marked == f then mark(nil) end
+	castBar(p, e, true)
 end
 
--- A display event of the unit: "health", "name" or "level".
+-- A display event of the unit: "health", "name" or "level"; for the cast going on "cast" (delayed, channel updated:
+-- the duration again) or "lock" (interruptible or not).
 function Parts.Update(f, part)
 	local p, unit = f.parts, f.unit
 	if not p or not unit then return end
 	if part == "health" then health(p, unit)
 	elseif part == "name" then name(p, unit)
-	elseif part == "level" then level(p, unit) end
+	elseif part == "level" then level(p, unit)
+	elseif part == "cast" or part == "lock" then
+		local e = p.castShown and Registry.Entry(unit)
+		local kind = e and e.cast
+		if not kind then return end
+		if part == "cast" then timer(p, unit, kind) else lock(p, unit, kind) end
+	end
+end
+
+-- PLATE_CAST_STARTED or PLATE_CAST_ENDED of the unit: the bar of the cast the registry has now, or none.
+function Parts.Cast(f)
+	local p = f.parts
+	if not p then return end
+	local e = f.unit and Registry.Entry(f.unit)
+	if e and e.kind == "enemy" then castBar(p, e, false) else hideCast(p) end
 end
 
 function Parts.Marker(f)
@@ -414,9 +526,10 @@ function Parts.Changed(f)
 	if e and e.kind == "enemy" and f.parts then colour(f.parts, e) end
 end
 
--- Our frame is hidden: it no longer holds the target's line.
+-- Our frame is hidden: it no longer holds the target's line nor a cast bar (a pooled frame keeps nothing of its unit).
 function Parts.Clear(f)
 	if marked == f then mark(nil) end
+	if f.parts then hideCast(f.parts) end
 end
 
 if ns.addon then ns.addon.PlateParts = Parts end

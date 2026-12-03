@@ -449,13 +449,17 @@ describe("the cost (SPEC-10 §11)", function()
 	-- asks the 12 questions of SPEC-10 §2.1 and §6 for each of 40 units, at the switch and after a loading screen only).
 	-- With the parts of M14.5 a health event fills a bar (220 of them in the second) and a plate taken fills every part:
 	-- one second of a fight measures 368 000, so its budget is two ticks too (SPEC-10 §11, SPEC-09 Q74); turning on
-	-- measures 435 000.
+	-- measures 435 000. M14.6 adds the cast bar: 10 of the 40 mobs cast (a bar filled at each start, ended at each stop)
+	-- and turning on asks each enemy whether it casts, which took turning on to 492 000; the registry now asks its
+	-- questions through Compat.OwnUnit (its own tokens are not checked for secrecy again), so one second measures
+	-- 396 000 and turning on 422 000 (SPEC-10 §11).
 	local BUDGET = { instructions = 440000, bytes = 48, turnOn = 440000 }
 	local SECONDS = 20
 
 	before_boot(function(M)
 		M.features = { plates = true }
 		for i = 1, 50 do M.units.Add("m" .. i, { hostile = true, classification = i % 4 == 0 and "elite" or "normal" }) end
+		for k = 1, 10 do M.units.Get("m" .. k * 3).cast = { kind = "cast", notInterruptible = k % 2 == 0 } end
 	end)
 
 	-- 200 UNIT_HEALTH, 20 UNIT_MAXHEALTH, 10 casts started and ended, 4 changes of target, 2 RAID_TARGET_UPDATE, 10 plates
@@ -488,6 +492,8 @@ describe("the cost (SPEC-10 §11)", function()
 		truthy(work <= BUDGET.instructions, "instructions: " .. work)
 		eq(CP().HiddenCount(), 40)
 		eq(V().stats.hides, 40 + 10 * (SECONDS + 1), "every plate added again was hidden again")
+		eq(Mock.ns.Plates.stats.castStarted, 10 * (SECONDS + 2), "the casting mobs, at turning on and in each second")
+		eq(Mock.ns.PlateParts.stats.casts, 10 * (SECONDS + 2), "a bar for each cast")
 		eq(Mock.ns.Bus.errorCount, 0)
 	end)
 
@@ -512,8 +518,23 @@ describe("the cost (SPEC-10 §11)", function()
 		return grown * 1024 / SECONDS
 	end
 
+	-- The mock's SetVertexColor makes a table at each call (the fill of a cast bar is painted at each cast, M14.6):
+	-- written into place, as Tests/long/test_monitor_budget.lua does, so that what is counted is the addon's.
+	local function quietVertex()
+		local Widget = getmetatable(UIParent).__index
+		Widget.SetVertexColor = function(self, r, g, b, a)
+			local c = rawget(self, "_vertex")
+			if not c then
+				c = {}
+				self._vertex = c
+			end
+			c[1], c[2], c[3], c[4] = r, g, b, a or 1
+		end
+	end
+
 	it("allocates nothing after the warm-up", function()
 		forty()
+		quietVertex()
 		for _ = 1, 3 do second() end
 		local grown = bytesPerSecond()
 		T.log(("one second of 40 plates: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
@@ -530,6 +551,7 @@ describe("the cost (SPEC-10 §11)", function()
 	it("allocates nothing after a collection that found plates removed", function()
 		local On, list = R().OnEvent, R().TOKEN_LIST
 		forty()
+		quietVertex()
 		for _ = 1, 3 do second() end
 		local plate = Mock.plates.FrameOf(list[31])
 		for k = 31, 37 do On("NAME_PLATE_UNIT_REMOVED", list[k]) end

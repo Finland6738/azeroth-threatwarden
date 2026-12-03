@@ -11,6 +11,9 @@
 --               widget picks tapped or the reaction's colour, SPEC-09 Q70)
 --   class, classReason   of an enemy: "dragon", "skull", "star", "eye", "crown", "none" or "unknown" with the reason (§6)
 --   combat, combatReason of an enemy: true, false, or nil with the reason (UnitAffectingCombat)
+--   cast        of an enemy while the cast events are registered (M14.6): "cast", "channel" or false (a fixed word:
+--               never the spell), with castSerial counting the casts begun on that token (the view fills a bar once
+--               per cast); both made with the entry
 -- Never a name, a GUID, a health or a secret value (NP-12): Compat turns every secret answer into nil and its reason.
 -- A field is written nil only when it holds a value (put), and a removed entry keeps its fields until it is read again
 -- (only live entries are handed out): in Lua 5.1 writing nil to a key the table does not hold, or a value again to a key
@@ -25,11 +28,18 @@
 --   Base events:    NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED, UNIT_FACTION, UNIT_FLAGS, UNIT_CLASSIFICATION_CHANGED,
 --                   PLAYER_ENTERING_WORLD (sweep again, instance type again)
 --   Display events: UNIT_HEALTH, UNIT_MAXHEALTH, UNIT_NAME_UPDATE, UNIT_LEVEL, RAID_TARGET_UPDATE, PLAYER_TARGET_CHANGED,
---                   NAME_PLATE_CREATED (counted, and handed to Plates.frameCreated, the view's function from M14.4); the
---                   cast events come with M14.6. Never FORBIDDEN_NAME_PLATE_*, never NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED.
+--                   NAME_PLATE_CREATED (counted, and handed to Plates.frameCreated, the view's function from M14.4).
+--                   Never FORBIDDEN_NAME_PLATE_*, never NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED.
+--   Cast events:    UNIT_SPELLCAST_START, _STOP, _FAILED, _INTERRUPTED, _DELAYED, _CHANNEL_START, _CHANNEL_UPDATE,
+--                   _CHANNEL_STOP, _INTERRUPTIBLE, _NOT_INTERRUPTIBLE (M14.6): only with the display events and while the
+--                   view wants casts (Plates.WantCasts, the setting `plates.cast`). Only the unit token of the payload
+--                   is used. A cast already going when a plate appears (or when the casts are turned on) is asked once
+--                   (Compat.Plates.Casting) and begins like any other.
 --   Bus (a token and fixed words, never a name or a value): PLATE_ADDED(unit, kind), PLATE_REMOVED(unit),
 --                   PLATE_CHANGED(unit, what: "kind", "colour", "class", "flags"), PLATE_UPDATE(unit or nil, part:
---                   "health", "name", "level", "marker", "target").
+--                   "health", "name", "level", "marker", "target", and for a cast "cast" (delayed, channel updated) or
+--                   "lock" (interruptible or not)), PLATE_CAST_STARTED(unit, kind: "cast", "channel"),
+--                   PLATE_CAST_ENDED(unit, kind, why: "stop", "interrupted", "failed", "removed"): no spell data.
 -- An event for a token that is not in the registry is ignored with one table lookup (no string work).
 --
 -- Plates.Entry(unit), Plates.Each(fn), Plates.Count(kind), Plates.Want(id, on), Plates.Wanted(id), Plates.DebugLines().
@@ -43,7 +53,8 @@ local Plates = {}
 ns.Plates, ns.modules.Plates = Plates, Plates
 
 local Compat = ns.Compat
-local Unit = Compat.Unit
+-- The questions about the registry's own tokens (TOKEN_LIST and "player": never a token of an event), M14.6
+local Unit = Compat.OwnUnit
 local type, pairs, pcall = type, pairs, pcall
 
 -- The constants of SPEC-10 §11 that the registry owns (one place each; P10 and P14 may change them).
@@ -60,6 +71,11 @@ Plates.BASE_EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT
 	"UNIT_CLASSIFICATION_CHANGED", "PLAYER_ENTERING_WORLD" }
 Plates.DISPLAY_EVENTS = { "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_NAME_UPDATE", "UNIT_LEVEL", "RAID_TARGET_UPDATE",
 	"PLAYER_TARGET_CHANGED", "NAME_PLATE_CREATED" }
+Plates.CAST_EVENTS = { "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED",
+	"UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_CHANNEL_START",
+	"UNIT_SPELLCAST_CHANNEL_UPDATE", "UNIT_SPELLCAST_CHANNEL_STOP", "UNIT_SPELLCAST_INTERRUPTIBLE",
+	"UNIT_SPELLCAST_NOT_INTERRUPTIBLE" }
+Plates.CAST_ENDS = { "stop", "interrupted", "failed", "removed" }
 
 local TOKENS, TOKEN_INDEX = {}, {}
 for i = 1, Plates.TOKENS do
@@ -72,14 +88,19 @@ local entries = {}    -- token -> its entry (kept for good, `live` while the tok
 Plates.consumers = {} -- id -> true
 Plates.running = false    -- the base events are registered
 Plates.display = false    -- the display events are registered
+Plates.casts = false      -- the cast events are registered (M14.6)
+Plates.castsWanted = false   -- the view wants casts (Plates.WantCasts: the setting `plates.cast`)
 Plates.instanceType = nil -- "raid", "party", "none"... (a fixed word of the client), nil when unknown
 Plates.frameCreated = nil -- function(plateFrame) of the view (M14.4), called at NAME_PLATE_CREATED
 Plates.viewLines = nil    -- function() -> lines of the view (UI/Plates.lua, M14.4) for the *Nameplates* section
 
 -- Counters for /atw debug (numbers only).
 Plates.stats = { added = 0, removed = 0, changed = 0, updates = 0, sweeps = 0, ignored = 0, gone = 0, created = 0,
-	refused = 0, reads = 0 }
+	refused = 0, reads = 0, castStarted = 0, castEnded = 0, castUpdates = 0 }
 local stats = Plates.stats
+-- The casts ended, per why (M14.6).
+Plates.castEnds = { stop = 0, interrupted = 0, failed = 0, removed = 0 }
+local castEnds = Plates.castEnds
 
 local function emit(event, ...)
 	if ns.Bus then ns.Bus.Emit(event, ...) end
@@ -250,14 +271,42 @@ end
 local function entryOf(unit)
 	local e = entries[unit]
 	if not e then
-		e = { unit = unit, live = false }
+		e = { unit = unit, live = false, cast = false, castSerial = 0 }
 		entries[unit] = e
 	end
 	return e
 end
 
+-- The cast of an entry ends (why: "stop", "interrupted", "failed", "removed").
+local function endCast(e, why)
+	local kind = e.cast
+	if not kind then return end
+	e.cast = false   -- never nil again (see the top)
+	stats.castEnded = stats.castEnded + 1
+	castEnds[why] = castEnds[why] + 1
+	emit("PLATE_CAST_ENDED", e.unit, kind, why)
+end
+
+-- A cast of `kind` begins on an entry; one still going ends first (no STOP came for it).
+local function startCast(e, kind)
+	if e.cast then endCast(e, "stop") end
+	e.cast = kind
+	e.castSerial = e.castSerial + 1
+	stats.castStarted = stats.castStarted + 1
+	emit("PLATE_CAST_STARTED", e.unit, kind)
+end
+
+-- A cast already going on an enemy (the plate appeared, or the casts were turned on): asked once.
+local function readCast(e)
+	if not Plates.casts or e.kind ~= "enemy" or e.cast then return end
+	local kind = Compat.Plates.Casting(e.unit)
+	stats.reads = stats.reads + 1
+	if kind then startCast(e, kind) end
+end
+
 -- The fields stay until the entry is read again (it is not handed out meanwhile): clearing them would rehash it.
 local function drop(e)
+	endCast(e, "removed")
 	e.live = false
 	stats.removed = stats.removed + 1
 	emit("PLATE_REMOVED", e.unit)
@@ -275,6 +324,7 @@ local function add(unit, exists)
 	e.live = true
 	stats.added = stats.added + 1
 	emit("PLATE_ADDED", unit, e.kind)
+	if Plates.casts and e.kind == "enemy" then readCast(e) end
 end
 
 -- The live entry of a token of an event, nil for any other (one lookup, no string work).
@@ -294,8 +344,10 @@ local function recheck(e)
 		return false
 	end
 	if e.kind ~= kind then
+		if e.kind ~= "enemy" then endCast(e, "removed") end
 		stats.changed = stats.changed + 1
 		emit("PLATE_CHANGED", e.unit, "kind")
+		if e.kind == "enemy" then readCast(e) end
 	elseif e.colour ~= colour or e.reaction ~= reaction then   -- a secret-tapped colour hides the reaction (M14.5)
 		stats.changed = stats.changed + 1
 		emit("PLATE_CHANGED", e.unit, "colour")
@@ -349,11 +401,12 @@ end
 local handlers = {}
 
 function handlers.NAME_PLATE_UNIT_ADDED(_, unit)
-	if TOKEN_INDEX[unit] == nil then   -- a secret, a missing or another token: one lookup
+	local index = TOKEN_INDEX[unit]
+	if index == nil then   -- a secret, a missing or another token: one lookup
 		stats.ignored = stats.ignored + 1
 		return
 	end
-	add(unit)
+	add(TOKENS[index])   -- the registry's own string from now on (Compat.OwnUnit)
 end
 
 function handlers.NAME_PLATE_UNIT_REMOVED(_, unit)
@@ -403,6 +456,56 @@ function handlers.UNIT_NAME_UPDATE(_, unit) if live(unit) then update(unit, "nam
 function handlers.UNIT_LEVEL(_, unit) if live(unit) then update(unit, "level") end end
 function handlers.RAID_TARGET_UPDATE() update(nil, "marker") end
 function handlers.PLAYER_TARGET_CHANGED() update(nil, "target") end
+
+-- The casts (M14.6): only an enemy's; the first event that ends a cast says why (SPEC-09 Q75).
+local function caster(unit)
+	local e = live(unit)
+	if e and e.kind == "enemy" then return e end
+	return nil
+end
+
+local function castUpdate(e, part)
+	stats.castUpdates = stats.castUpdates + 1
+	update(e.unit, part)
+end
+
+function handlers.UNIT_SPELLCAST_START(_, unit)
+	local e = caster(unit)
+	if e then startCast(e, "cast") end
+end
+function handlers.UNIT_SPELLCAST_CHANNEL_START(_, unit)
+	local e = caster(unit)
+	if e then startCast(e, "channel") end
+end
+function handlers.UNIT_SPELLCAST_STOP(_, unit)
+	local e = caster(unit)
+	if e and e.cast == "cast" then endCast(e, "stop") end
+end
+function handlers.UNIT_SPELLCAST_CHANNEL_STOP(_, unit)
+	local e = caster(unit)
+	if e and e.cast == "channel" then endCast(e, "stop") end
+end
+function handlers.UNIT_SPELLCAST_FAILED(_, unit)
+	local e = caster(unit)
+	if e and e.cast == "cast" then endCast(e, "failed") end
+end
+function handlers.UNIT_SPELLCAST_INTERRUPTED(_, unit)
+	local e = caster(unit)
+	if e and e.cast then endCast(e, "interrupted") end
+end
+function handlers.UNIT_SPELLCAST_DELAYED(_, unit)
+	local e = caster(unit)
+	if e and e.cast == "cast" then castUpdate(e, "cast") end
+end
+function handlers.UNIT_SPELLCAST_CHANNEL_UPDATE(_, unit)
+	local e = caster(unit)
+	if e and e.cast == "channel" then castUpdate(e, "cast") end
+end
+function handlers.UNIT_SPELLCAST_INTERRUPTIBLE(_, unit)
+	local e = caster(unit)
+	if e and e.cast then castUpdate(e, "lock") end
+end
+handlers.UNIT_SPELLCAST_NOT_INTERRUPTIBLE = handlers.UNIT_SPELLCAST_INTERRUPTIBLE
 
 function handlers.NAME_PLATE_CREATED(_, frame)
 	stats.created = stats.created + 1
@@ -481,11 +584,32 @@ local function stop()
 	end
 end
 
+-- The casts turned on (each enemy already casting begins its cast) or off (each cast ends, "removed").
+local function castsOn(on)
+	if on then
+		Plates.casts = true
+		register(Plates.CAST_EVENTS)
+		for i = 1, #TOKENS do
+			local e = entries[TOKENS[i]]
+			if e and e.live then readCast(e) end
+		end
+	else
+		Plates.casts = false
+		unregister(Plates.CAST_EVENTS)
+		for i = 1, #TOKENS do
+			local e = entries[TOKENS[i]]
+			if e and e.cast then endCast(e, "removed") end
+		end
+	end
+end
+
 -- Matches the registered events with the consumers. Returns whether the registry runs.
 function Plates.Refresh()
 	local want = hasConsumer() and not (ns.addon and ns.addon.isForever == false)
 	local display = want and Plates.consumers.plates == true
+	local casts = display and Plates.castsWanted
 	if want and not Plates.running then start() end
+	if not casts and Plates.casts then castsOn(false) end
 	if display and not Plates.display and Plates.running then
 		Plates.display = true
 		register(Plates.DISPLAY_EVENTS)
@@ -493,8 +617,17 @@ function Plates.Refresh()
 		Plates.display = false
 		unregister(Plates.DISPLAY_EVENTS)
 	end
+	if casts and not Plates.casts and Plates.display then castsOn(true) end
 	if not want and Plates.running then stop() end
 	return Plates.running
+end
+
+-- The view wants the casts of the enemies (the setting `plates.cast`, M14.6) or no longer. The cast events are
+-- registered only while the "plates" consumer is there too. Returns whether they are registered.
+function Plates.WantCasts(on)
+	Plates.castsWanted = on and true or false
+	Plates.Refresh()
+	return Plates.casts
 end
 
 -- A consumer wants the registry (on) or no longer (off): "plates" (refused while the `plates` switch is off) or
@@ -582,6 +715,17 @@ function Plates.DebugLines()
 		lines[#lines + 1] = "unknown: " .. table.concat(unknown, ", ")
 		lines[#lines + 1] = ("instance: %s · display events: %s"):format(Plates.instanceType or "unknown",
 			Plates.display and "on" or "off")
+		local casting, secret = 0, 0
+		Plates.Each(function(e)
+			if e.cast then
+				casting = casting + 1
+				if Compat.Plates.CastSecret(e.unit) == true then secret = secret + 1 end
+			end
+		end)
+		lines[#lines + 1] = ("casts: %s · casting %d (answers secret %d) · started %d, ended %d (stop %d, interrupted %d, "
+			.. "failed %d, removed %d), updates %d"):format(Plates.casts and "on" or "off", casting, secret,
+			stats.castStarted, stats.castEnded, castEnds.stop, castEnds.interrupted, castEnds.failed, castEnds.removed,
+			stats.castUpdates)
 	end
 	lines[#lines + 1] = ("events: added %d, removed %d, changed %d, updates %d, sweeps %d, gone %d, ignored %d, "
 		.. "created %d, refused %d · reads %d"):format(stats.added, stats.removed, stats.changed, stats.updates,

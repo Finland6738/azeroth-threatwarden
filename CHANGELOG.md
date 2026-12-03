@@ -93,6 +93,15 @@ All notable changes to this project are documented here. The format follows
   again, now keeps the least of three measures, each after a settle second (as the monitor's budget does), the mock no longer builds a log line
   while it is quiet, and a second test covers a collection that finds plates removed. Measured offline: 0 bytes a
   second. Nothing changes in game that can be seen.
+- M14.6: the cast bar of the plate, behind the `plates` switch (off; nothing visible changes). While an enemy casts or
+  channels, a bar under its plate shows the spell's name and icon, filled by the game itself as the cast grows or the
+  channel shrinks (no per-frame work of the addon); a spell that cannot be interrupted gets a lock and a grey bar, left
+  to the game's own choice when it hides the answer, and no lock at all when the game does not say. Casts, channels,
+  delays, interrupts and failures leave no bar behind, nor does a plate that goes or is reused while its mob casts. The
+  cast events are registered only while the plates and their cast bar setting are on; the nameplate registry tells
+  later parts when a cast starts and ends and why, never which spell. `/atw debug` counts the casts. One second of 40
+  plates with 10 casters stays within the budget. New open question Q75 (which of the game's two end events says why
+  a cast ended).
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

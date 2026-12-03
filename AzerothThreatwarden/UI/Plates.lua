@@ -25,7 +25,9 @@
 --     keeps the game's plate until the fight ends, and a frame the game shows again in combat is given up (one image
 --     per unit, NP-13);
 --   * the parts of the plate (health, name, level, icon, marker, target) are UI/PlateParts.lua's (M14.5): this file
---     tells it when our frame is shown, hidden or has a part to refill. The cast bar is M14.6's.
+--     tells it when our frame is shown, hidden or has a part to refill, the cast bar (M14.6) included: the registry's
+--     PLATE_CAST_STARTED and PLATE_CAST_ENDED, and its cast events only while `account.settings.plates.cast` is not
+--     false (a missing key is on, like the other settings until M14.7 writes them; Registry.WantCasts).
 --
 -- Active only while the `plates` switch (Core/Features.lua) was on at login and is on, `account.settings.plates.enabled`
 -- is not false (a missing key is on, SPEC-09 Q71) and no nameplate addon of Compat.Plates.OTHERS is loaded (§9; the
@@ -72,6 +74,7 @@ local function setting(key)
 	return Config:Get(SETTINGS .. "." .. key)
 end
 local function settingOn() return setting("enabled") ~= false end
+local function castOn() return setting("cast") ~= false end
 local function scale()
 	local size = setting("size")
 	return Registry.SIZES[type(size) == "string" and size or "medium"] or 1
@@ -256,6 +259,13 @@ local function onUpdate(unit, part)
 	end
 end
 
+-- A cast began or ended on the unit (the registry's PLATE_CAST_STARTED, PLATE_CAST_ENDED): its bar.
+local function onCast(unit)
+	if not PlateFrames.active then return end
+	local f = byUnit[unit]
+	if f and f:IsShown() then Parts.Cast(f) end
+end
+
 -- Every plate of ours on screen again: a theme or a palette change, or a setting of the parts.
 local function repaint()
 	for i = 1, #TOKENS do
@@ -366,6 +376,7 @@ local function activate()
 	PlateFrames:RegisterEvent("PLAYER_LOGOUT", onGameEvent)
 	PlateFrames:RegisterEvent("ADDON_LOADED", onGameEvent)
 	if ns.Diagnostics then ns.Diagnostics.WatchActions(true, "plates") end
+	Registry.WantCasts(castOn())    -- registered with the display events below
 	Registry.Want("plates", true)   -- the sweep: a PLATE_ADDED for each plate already on screen
 	if not Registry.Wanted("plates") then   -- refused (the switch): nothing is on
 		PlateFrames.active = false
@@ -378,6 +389,7 @@ local function deactivate()
 	giveAllBack(true)
 	PlateFrames.active = false
 	Registry.frameCreated = nil
+	Registry.WantCasts(false)
 	Registry.Want("plates", false)
 	if PlateFrames.embedded then
 		PlateFrames:UnregisterEvent("PLAYER_LOGOUT")
@@ -453,6 +465,8 @@ if ns.Bus then
 	Bus.On("PLATE_REMOVED", onRemoved)
 	Bus.On("PLATE_CHANGED", onChanged)
 	Bus.On("PLATE_UPDATE", onUpdate)
+	Bus.On("PLATE_CAST_STARTED", onCast)
+	Bus.On("PLATE_CAST_ENDED", onCast)
 	Bus.On("COMBAT_ENDED", afterCombat)
 	Bus.On("THEME_CHANGED", function()
 		Parts.Repaint()
@@ -462,6 +476,7 @@ if ns.Bus then
 		if not PlateFrames.enabled then return end
 		Parts.ReadSettings()
 		PlateFrames.Refresh()
+		if PlateFrames.active then Registry.WantCasts(castOn()) end
 		repaint()
 	end)
 	Bus.On("CONFIG_CHANGED", function(path)
@@ -471,7 +486,10 @@ if ns.Bus then
 			Parts.ReadSettings()
 			repaint()
 		end
-		if path == "account.settings" or path:sub(1, #SETTINGS) == SETTINGS then PlateFrames.Refresh() end
+		if path == "account.settings" or path:sub(1, #SETTINGS) == SETTINGS then
+			PlateFrames.Refresh()
+			if PlateFrames.active then Registry.WantCasts(castOn()) end
+		end
 	end)
 end
 if ns.OnEnable then ns.OnEnable(PlateFrames.Enable) end

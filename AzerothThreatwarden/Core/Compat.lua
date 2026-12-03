@@ -262,6 +262,9 @@ Compat.APIS = {
 		all = true, check = "exists", since = "M14", probe = "P14" },
 	{ id = "plates.ForUnit", paths = { "C_NamePlate.GetNamePlateForUnit" }, check = "exists", since = "M14",
 		probe = "P14" },
+	-- whether a unit's casts answer secret (M14.6): only counted for /atw debug (SPEC-10 §2.2)
+	{ id = "secret.SpellCasting", paths = { "C_Secrets.ShouldUnitSpellCastingBeSecret" }, check = "exists",
+		since = "M14", probe = "P14" },
 	-- the guard on the game's unit frame of a plate (M14.4, SPEC-10 §5.2): hooksecurefunc(unitFrame, "SetAlpha")
 	{ id = "plates.Hook", paths = { "hooksecurefunc" }, check = "exists", since = "M14", probe = "P14" },
 	-- the enumerations of the status bar methods (interface code, not in the dump): looked up when a part is filled
@@ -780,9 +783,10 @@ local function one(path, a, b)
 	return value, nil
 end
 
--- A boolean question about one or two units: true, false, or nil and the reason.
-local function ask(path, a, b)
-	if not unitArg(a) or (b ~= nil and not unitArg(b)) then return nil, "no-unit" end
+-- A boolean question about one or two units: true, false, or nil and the reason. `own`: the tokens are the addon's
+-- own (Compat.OwnUnit below), not checked again.
+local function ask(path, a, b, own)
+	if not own and (not unitArg(a) or (b ~= nil and not unitArg(b))) then return nil, "no-unit" end
 	local value, reason = one(path, a, b)
 	if reason then return nil, reason end
 	return value == true or (value ~= nil and value ~= false and value ~= 0), nil
@@ -795,8 +799,8 @@ function Unit.IsUnit(unit, other) return ask("UnitIsUnit", unit, other) end
 function Unit.AffectingCombat(unit) return ask("UnitAffectingCombat", unit) end
 
 -- A non-empty string answer (GUID, name, role), or nil and the reason ("nil" when the client gave none).
-local function text(path, unit)
-	if not unitArg(unit) then return nil, "no-unit" end
+local function text(path, unit, own)
+	if not own and not unitArg(unit) then return nil, "no-unit" end
 	local value, reason = one(path, unit)
 	if reason then return nil, reason end
 	value = plainString(value)
@@ -852,8 +856,8 @@ function Unit.IsGameObject(unit) return ask("UnitIsGameObject", unit) end
 function Unit.IsBossMob(unit) return ask("UnitIsBossMob", unit) end
 
 -- A whole number of the client between low and high, or nil and why ("nil": no answer, or another number or type).
-local function whole(path, unit, other, low, high)
-	if not unitArg(unit) or (other ~= nil and not unitArg(other)) then return nil, "no-unit" end
+local function whole(path, unit, other, low, high, own)
+	if not own and (not unitArg(unit) or (other ~= nil and not unitArg(other))) then return nil, "no-unit" end
 	local value, reason = one(path, unit, other)
 	if reason then return nil, reason end
 	value = plainNumber(value)
@@ -874,6 +878,25 @@ function Unit.Level(unit) return whole("UnitLevel", unit, nil, -1, 1000) end
 
 -- The raid marker on a unit (GetRaidTargetIndex, luaIndex nilable): 1-8, or nil and why ("nil": no marker).
 function Unit.RaidMarker(unit) return whole("GetRaidTargetIndex", unit, nil, 1, 8) end
+
+-- The same questions for the addon's own tokens (M14.6, SPEC-10 §11): Data/Plates.lua asks them only about
+-- "nameplate1".."nameplate40" (strings it made from constant text, Plates.TOKEN_LIST) and "player", never a token of an
+-- event or another module, so the secrecy check of the token is not made again (about 640 checks when 40 plates turn
+-- on). The answers are checked as in Compat.Unit; nothing else may call these.
+local OwnUnit = {}
+Compat.OwnUnit = OwnUnit
+function OwnUnit.Exists(unit) return ask("UnitExists", unit, nil, true) end
+function OwnUnit.IsUnit(unit, other) return ask("UnitIsUnit", unit, other, true) end
+function OwnUnit.CanAttack(unit, other) return ask("UnitCanAttack", unit, other, true) end
+function OwnUnit.AffectingCombat(unit) return ask("UnitAffectingCombat", unit, nil, true) end
+function OwnUnit.IsPlayer(unit) return ask("UnitIsPlayer", unit, nil, true) end
+function OwnUnit.PlayerControlled(unit) return ask("UnitPlayerControlled", unit, nil, true) end
+function OwnUnit.IsTapDenied(unit) return ask("UnitIsTapDenied", unit, nil, true) end
+function OwnUnit.WidgetsOnly(unit) return ask("UnitNameplateShowsWidgetsOnly", unit, nil, true) end
+function OwnUnit.IsGameObject(unit) return ask("UnitIsGameObject", unit, nil, true) end
+function OwnUnit.IsBossMob(unit) return ask("UnitIsBossMob", unit, nil, true) end
+function OwnUnit.Classification(unit) return text("UnitClassification", unit, true) end
+function OwnUnit.Reaction(unit, other) return whole("UnitReaction", unit, other, 1, 8, true) end
 
 -- The class file ("WARRIOR"...), the second value of UnitClass.
 function Unit.Class(unit)
@@ -1360,6 +1383,9 @@ local function handTimer(bar, fn, unit, interpolation, direction)
 	bar:SetTimerDuration(fn(unit), interpolation, direction)
 end
 
+-- The two directions of the timer, looked up until found, then kept (asked at every cast, SPEC-10 §11).
+local directions = {}
+
 -- The cast bar: the duration object of the cast or channel straight into SetTimerDuration; the game animates it (no
 -- OnUpdate, NP-15). "missing" also when the client does not name the two enumerations.
 function Plates.FillCast(bar, unit, kind)
@@ -1368,29 +1394,72 @@ function Plates.FillCast(bar, unit, kind)
 	if not widget(bar) then return false, "no-widget" end
 	if not unitArg(unit) then return false, "no-unit" end
 	local fn = Resolve(cast.duration)
-	local interpolation = enumValue("Enum.StatusBarInterpolation.Immediate")
-	local direction = enumValue("Enum.StatusBarTimerDirection." .. cast.direction)
-	if type(fn) ~= "function" or interpolation == nil or direction == nil then return false, "missing" end
-	if not pcall(handTimer, bar, fn, unit, interpolation, direction) then return false, "error" end
+	if immediate == nil then immediate = enumValue("Enum.StatusBarInterpolation.Immediate") end
+	local direction = directions[kind]
+	if direction == nil then
+		direction = enumValue("Enum.StatusBarTimerDirection." .. cast.direction)
+		directions[kind] = direction
+	end
+	if type(fn) ~= "function" or immediate == nil or direction == nil then return false, "missing" end
+	if not pcall(handTimer, bar, fn, unit, immediate, direction) then return false, "error" end
 	return true, nil
 end
 
-local function handSpell(text, icon, fn, unit)
+-- Hands the spell's name (to the text and its halo copies) and icon over; "nil" when the unit casts nothing. A secret
+-- name is a cast whose answers are hidden: handed over all the same.
+local function handSpell(text, icon, copies, fn, unit)
 	local name, _, textureID = fn(unit)
-	text:SetText(name)
+	if not IsSecret(name) and name == nil then return "nil" end
+	setTexts(text, copies, name)
 	icon:SetTexture(textureID)
+	return nil
 end
 
--- The spell of the cast bar: its name into SetText and its icon into SetTexture; no spell id is kept or sent (§3).
-function Plates.FillSpell(text, icon, unit, kind)
+-- The spell of the cast bar: its name into SetText (and into each of `copies`, the halo, M14.6) and its icon into
+-- SetTexture; no spell id is kept or sent (§3). false and "nil" when the unit casts nothing of that kind.
+function Plates.FillSpell(text, icon, unit, kind, copies)
 	local cast = CASTS[kind]
 	if not cast then return false, "no-kind" end
 	if not widget(text) or not widget(icon) then return false, "no-widget" end
 	if not unitArg(unit) then return false, "no-unit" end
 	local fn = Resolve(cast.info)
 	if type(fn) ~= "function" then return false, "missing" end
-	if not pcall(handSpell, text, icon, fn, unit) then return false, "error" end
+	local ok, how = pcall(handSpell, text, icon, copies, fn, unit)
+	if not ok then return false, "error" end
+	if how then return false, how end
 	return true, nil
+end
+
+-- Whether the unit casts something now (M14.6, for a plate that appears during a cast): "cast", "channel", or nil and
+-- how ("nil": nothing; "missing", "error", "no-unit"). Only whether the first answer (the spell's name) is there is
+-- looked at: a secret name is a cast (never read).
+local function casting(fn, unit)
+	local name = fn(unit)
+	return IsSecret(name) or name ~= nil
+end
+
+function Plates.Casting(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local how = "missing"
+	for i = 1, 2 do
+		local kind = i == 1 and "cast" or "channel"
+		local fn = Resolve(CASTS[kind].info)
+		if type(fn) == "function" then
+			local ok, yes = pcall(casting, fn, unit)
+			if ok and yes then return kind, nil end
+			if not ok then how = "error" elseif how == "missing" then how = "nil" end
+		end
+	end
+	return nil, how
+end
+
+-- Whether the client says the spell casting answers of the unit will be secret (C_Secrets
+-- .ShouldUnitSpellCastingBeSecret): true, false, or nil and why. For /atw debug only (SPEC-10 §2.2).
+function Plates.CastSecret(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local value, reason = one("C_Secrets.ShouldUnitSpellCastingBeSecret", unit)
+	if reason then return nil, reason end
+	return value == true, nil
 end
 
 -- The `at`-th answer of fn(unit).

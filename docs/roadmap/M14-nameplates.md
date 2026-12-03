@@ -225,11 +225,23 @@ and the game's plates are never touched.
   `nil`, never a guess); `PLATE_CAST_STARTED(unit, kind)` and `PLATE_CAST_ENDED(unit, kind, why)` on the Bus for M17
   (no spell data in the arguments).
 - Done when:
-  - [ ] Casts, channels, delays, interrupts, failures and a unit removed or a frame reused while casting leave no bar
+  - [x] Casts, channels, delays, interrupts, failures and a unit removed or a frame reused while casting leave no bar
     behind; a secret duration or flag is never compared; with the setting off no cast event is registered.
 - Tests: `test_plate_cast.lua`; additions to `test_compat.lua`, `test_mock_game.lua`.
 - Real client: casts and channels of real mobs, interrupted casts, the bar's timing against the game's, the lock on a
   cast that cannot be interrupted.
+- *Done (offline, 2026-12-03): the registry keeps `cast` (`cast`, `channel` or nil) in an enemy's entry and registers
+  the ten cast events of SPEC-10 §2.2 only with the display events and while the view wants them
+  (`Plates.WantCasts`, from `account.settings.plates.cast`, a missing key on); a cast already going when a plate
+  appears is asked once (`Compat.Plates.Casting`); `PLATE_CAST_STARTED(unit, kind)` and `PLATE_CAST_ENDED(unit, kind,
+  why)`, the first event that ends a cast giving the why (Q75); `PLATE_UPDATE` with `cast` (delayed, channel updated)
+  and `lock`. `UI/PlateParts.lua` draws the bar under the target's line: `FillSpell` (name with its halo, icon; no
+  answer, no bar), `FillCast` (the duration object to `SetTimerDuration`, no `OnUpdate`; failing, no fill), `FillLock`
+  (the `lock` icon and `plate-cast-locked`, or the game's choice when secret, none when nil); filled once per cast and
+  cleared with the frame. `Compat.Plates.CastSecret` (new API row `secret.SpellCasting`, 82 rows) for `/atw debug`.
+  The registry asks its questions through `Compat.OwnUnit` (its own tokens are not checked for secrecy again): one
+  second of 40 plates, 10 of them casting, measures 396 000 instructions and 0 bytes, turning on 422 000 (two ticks). What the code fixed is in SPEC-10 §12 (*Fatto in M14.6*).
+  Not verified in game.*
 
 ### M14.7 — The *Plateswarden* card, the manual and the previews
 - Branch: `step/m14-7-plates-card`

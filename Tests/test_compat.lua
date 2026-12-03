@@ -26,7 +26,7 @@ local SPEC_IDS = {
 	-- the nameplates (M14.3, SPEC-10 §12)
 	"unit.Reaction", "unit.IsPlayer", "unit.PlayerControlled", "unit.IsTapDenied", "unit.WidgetsOnly",
 	"unit.IsGameObject", "unit.Level", "unit.IsBossMob", "unit.RaidMarker", "unit.Health", "unit.Cast",
-	"plates.ForUnit", "plates.Hook", "plates.BarEnums", "addon.IsLoaded",
+	"plates.ForUnit", "secret.SpellCasting", "plates.Hook", "plates.BarEnums", "addon.IsLoaded",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1116,6 +1116,72 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 		deepEq({ PL().FillHealth(nil, "nameplate1") }, { false, "no-widget" })
 		deepEq({ PL().FillHealth(bar(), nil) }, { false, "no-unit" })
 		eq(#Mock.errors, 0)
+	end)
+
+	it("hands the spell's name to the halo copies and says `nil` when nothing is cast (M14.6)", function()
+		Mock.plates.Strict()
+		local spell, icon, a, b = text(), texture(), text(), text()
+		deepEq({ PL().FillSpell(spell, icon, "nameplate2", "channel", { a, b }) }, { true, nil })
+		eq(a:GetText(), "Drain"); eq(b:GetText(), "Drain")
+		spell:SetText("old")
+		deepEq({ PL().FillSpell(spell, icon, "nameplate1", "channel", { a }) }, { false, "nil" },
+			"the orc casts, it does not channel")
+		eq(spell:GetText(), "old", "nothing written without a cast")
+		Mock.plates.Answer("orc", "castInfo", "secret")
+		deepEq({ PL().FillSpell(spell, icon, "nameplate1", "cast", { a }) }, { true, nil })
+		truthy(issecretvalue(spell:GetText()) and issecretvalue(a:GetText()), "a secret name is a cast, handed over")
+		Mock.plates.Answer("orc", "castInfo", "error")
+		deepEq({ PL().FillSpell(spell, icon, "nameplate1", "cast") }, { false, "error" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says whether a unit casts, channels or neither, a secret answer being a cast (M14.6)", function()
+		deepEq({ PL().Casting("nameplate1") }, { "cast", nil })
+		deepEq({ PL().Casting("nameplate2") }, { "channel", nil })
+		deepEq({ PL().Casting("nameplate9") }, { nil, "nil" })
+		Mock.plates.Strict()
+		Mock.plates.Answer("shade", "channelInfo", "secret")
+		deepEq({ PL().Casting("nameplate2") }, { "channel", nil })
+		Mock.plates.Answer("orc", "castInfo", "error")
+		deepEq({ PL().Casting("nameplate1") }, { nil, "error" })
+		deepEq({ PL().Casting(Mock.Secret("string")) }, { nil, "no-unit" })
+		deepEq({ PL().Casting(nil) }, { nil, "no-unit" })
+		deepEq(Mock.plates.handed, {}, "nothing handed: only whether there is an answer")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("asks whether the casts answer secret, for /atw debug only (M14.6)", function()
+		deepEq({ PL().CastSecret("nameplate1") }, { false, nil })
+		Mock.units.Get("orc").castSecret = true
+		deepEq({ PL().CastSecret("nameplate1") }, { true, nil })
+		deepEq({ PL().CastSecret(nil) }, { nil, "no-unit" })
+		C_Secrets.ShouldUnitSpellCastingBeSecret = nil
+		deepEq({ PL().CastSecret("nameplate1") }, { nil, "missing" })
+	end)
+
+	it("asks the registry's questions about its own tokens with the same answers (Compat.OwnUnit, M14.6)", function()
+		local U, O = C().Unit, C().OwnUnit
+		Mock.units.SetToken("nameplate4", "shade")
+		for _, token in ipairs({ "nameplate1", "nameplate4", "nameplate9" }) do
+			for _, q in ipairs({ "Exists", "AffectingCombat", "IsPlayer", "PlayerControlled", "IsTapDenied", "WidgetsOnly",
+				"IsGameObject", "IsBossMob", "Classification" }) do
+				deepEq({ O[q](token) }, { U[q](token) }, q .. " " .. token)
+			end
+			deepEq({ O.IsUnit(token, "player") }, { U.IsUnit(token, "player") })
+			deepEq({ O.CanAttack("player", token) }, { U.CanAttack("player", token) })
+			deepEq({ O.Reaction(token, "player") }, { U.Reaction(token, "player") })
+		end
+		Mock.plates.Answer("orc", "reaction", "secret")
+		deepEq({ O.Reaction("nameplate1", "player") }, { nil, "secret" }, "a secret answer is still nil and why")
+		Mock.plates.Answer("orc", "classification", "error")
+		deepEq({ O.Classification("nameplate1") }, { nil, "error" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("answers `missing` without the cast functions (M14.6)", function()
+		UnitCastingInfo, UnitChannelInfo = nil, nil
+		deepEq({ PL().Casting("nameplate1") }, { nil, "missing" })
+		deepEq({ PL().FillSpell(text(), texture(), "nameplate1", "cast") }, { false, "missing" })
 	end)
 
 	it("answers `missing` without the functions or the enumerations", function()

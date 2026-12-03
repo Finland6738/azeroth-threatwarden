@@ -295,7 +295,8 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3", function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 81, "79 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4)")
+		eq(count, 82, "80 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+			.. "before M14.6)")
 	end)
 end)
 

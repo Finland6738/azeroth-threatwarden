@@ -178,7 +178,7 @@ toccato in qualsiasi altro modo.
 | `PLATE_ADDED` | `unit`, `kind` | una voce nuova (anche dalla spazzata) |
 | `PLATE_REMOVED` | `unit` | la voce esce (`NAME_PLATE_UNIT_REMOVED`, `UnitExists` falso, ultimo consumatore) |
 | `PLATE_CHANGED` | `unit`, `what` (`kind`, `colour`, `class`, `flags`) | una risposta del registro cambia; `flags` a ogni `UNIT_FLAGS` di un token del registro (il pre-aggro rilegge la sua domanda 7) |
-| `PLATE_UPDATE` | `unit` (`nil` per tutte), `part` (`health`, `name`, `level`, `marker`, `target`) | un evento di visualizzazione: la vista riempie la parte con Compat (§3) |
+| `PLATE_UPDATE` | `unit` (`nil` per tutte), `part` (`health`, `name`, `level`, `marker`, `target`; da M14.6 `cast` e `lock`) | un evento di visualizzazione: la vista riempie la parte con Compat (§3) |
 | `PLATE_CAST_STARTED`, `PLATE_CAST_ENDED` | `unit`, `kind` (`cast`, `channel`); per la fine anche `why` (`stop`, `interrupted`, `failed`, `removed`) | M14.6; per M17 (nessun dato dell'incantesimo negli argomenti) |
 
 - **API del registro**: `Plates.Entry(unit)` (la voce o `nil`), `Plates.Each(fn)` (le voci in ordine di token, senza
@@ -429,7 +429,14 @@ il test dei contrasti.
   barra (circa 1 200 istruzioni con lo smistamento, 220 nel secondo) e ogni targa presa riempie ogni parte: un secondo
   con 40 targhe misura **368 000** istruzioni e **0 byte**, e l'accensione **435 000**. Un tick non basta più, anche
   togliendo il lavoro superfluo: il limite del secondo diventa **due tick** (440 000, proposta
-  [Q74](SPEC-09-risks-open-questions.md)). Un solo punto: `Tests/test_plate_frame.lua`; P10 dice il costo nel gioco.
+  [Q74](SPEC-09-risks-open-questions.md)). **Con la barra di cast di M14.6** (2026-12-03) 10 dei 40 mob lanciano
+  davvero (una barra riempita a ogni inizio, tolta a ogni fine) e l'accensione chiede a ogni nemico se sta lanciando:
+  l'accensione arrivava a 492 000. Il registro ora fa le sue domande con `Compat.OwnUnit`: i suoi token
+  (`nameplate1`–`nameplate40`, stringhe sue, e `player`) non si controllano di nuovo per la segretezza (circa 640
+  controlli in meno all'accensione); un secondo misura **396 000** istruzioni e **0 byte**, l'accensione **422 000**, nei
+  due tick. Rendere più leggero `Compat.IsSecret` per tutti avrebbe abbassato il tick dei mob di M11.4 senza la colonna
+  e fatto superare alla colonna l'8 % di SPEC-07 §8.10 senza che il suo lavoro cambiasse: il risparmio resta delle
+  targhe. Un solo punto: `Tests/test_plate_frame.lua`; P10 dice il costo nel gioco.
   I byte sono **il minimo di tre misure** di 20 secondi, ciascuna dopo una raccolta completa e un secondo di assestamento con il collettore fermo,
   come il budget del monitor: una raccolta può dimezzare gli array dell'interprete (stack, tabella delle stringhe) e
   il loro ricrescere dentro una misura non è delle targhe; la misura singola è fallita una volta sola sulla CI
@@ -564,6 +571,45 @@ il test dei contrasti.
   di stato.
 - **[da provare in gioco]**: il colore dato alla texture di riempimento di una `StatusBar` resta dopo
   `SetValue`; la larghezza di un nome leggibile è nota subito dopo `SetText`; i quattro aloni si leggono.
+
+**Fatto in M14.6** (2026-12-03, offline; ciò che il codice ha fissato dove questa specifica lasciava spazio):
+
+- **Il registro** tiene nella voce di un nemico `cast` (`cast`, `channel` o `false`: una parola, mai l'incantesimo) e
+  `castSerial` (quanti cast sono cominciati su quel token), fatti con la voce e mai rimessi a nil (§11). Gli eventi di cast (`Plates.CAST_EVENTS`, i dieci di §2.2)
+  si registrano solo con quelli di visualizzazione e finché la vista li chiede (`Plates.WantCasts(on)`, dall'impostazione
+  `account.settings.plates.cast`: la chiave mancante è accesa come le altre finché M14.7 non le scrive). Un cast già in
+  corso quando la targa appare, quando un'unità diventa nemica o quando i cast si accendono si chiede una volta
+  (`Compat.Plates.Casting(t)`: c'è una risposta di `UnitCastingInfo` o `UnitChannelInfo`; una risposta segreta è un
+  cast, mai letta) e comincia come gli altri, dopo il suo `PLATE_ADDED`.
+- **Inizio e fine**: `_START` e `_CHANNEL_START` cominciano un cast (uno ancora in corso finisce prima con `stop`);
+  `_STOP` finisce solo un cast, `_CHANNEL_STOP` solo un canale, `_FAILED` solo un cast, `_INTERRUPTED` l'uno o l'altro;
+  il **primo** evento che finisce un cast dice il motivo e il secondo non fa nulla
+  ([Q75](SPEC-09-risks-open-questions.md)). `removed` quando la targa se ne va, l'unità smette di essere nemica o i cast
+  si spengono (l'impostazione, le targhe spente). `_DELAYED` e `_CHANNEL_UPDATE` danno `PLATE_UPDATE(t, "cast")` (la
+  durata di nuovo), `_INTERRUPTIBLE` e `_NOT_INTERRUPTIBLE` `PLATE_UPDATE(t, "lock")`. Gli eventi di un'unità che non è un
+  nemico del registro si ignorano.
+- **La barra** (`UI/PlateParts.lua`, fatta con le altre parti): sfondo `plate-back`, la `StatusBar` del timer con 1
+  punto di margine, sopra l'icona 10 × 10 a sinistra, il nome in `PlateLevel` `text-1` con l'alone, largo al più 96
+  punti fra icona e lucchetto (il gioco lo taglia, mai misurato), il lucchetto 8 × 8 (la cella `lock` del foglio delle
+  icone, tinta `plate-back`: scuro su entrambi i colori della barra, in ogni tema) a destra. Si riempie **una volta per
+  cast** (`castSerial`): prima `FillSpell` (nessuna risposta: nessuna barra), poi `FillCast` (in errore: la barra senza
+  riempimento, con il nome), poi `FillLock` con `plate-cast-locked` e `plate-cast`. `Parts.Clear` la toglie: un frame
+  che torna nel pool non porta con sé la barra di un'altra unità.
+- **Compat**: `FillSpell(text, icon, t, kind, copies)` riempie anche le copie dell'alone e risponde `false, "nil"`
+  quando l'unità non lancia nulla di quel genere; `FillCast` tiene le due direzioni del timer una volta trovate (come
+  l'interpolazione); `Casting(t)`; `CastSecret(t)` (`C_Secrets.ShouldUnitSpellCastingBeSecret`, nuova riga del dump
+  `secret.SpellCasting`, SPEC-01 §8.2) conta in `/atw debug` i cast con risposte segrete. `Compat.OwnUnit`: le domande
+  di `Compat.Unit` che il registro fa sui **suoi** token, senza ricontrollare il token (§11); il registro tiene la
+  propria stringa del token anche quando la targa arriva da `NAME_PLATE_UNIT_ADDED`.
+- **`/atw debug`**, sezione *Nameplates*: *casts: on · casting N (answers secret N) · started N, ended N (stop N,
+  interrupted N, failed N, removed N), updates N*.
+- **Il client finto**: un oggetto durata per unità e genere (fatto una volta), `SetTimerDuration` scritto al suo posto
+  (`_timer`, `_timers`), `C_Secrets.ShouldUnitSpellCastingBeSecret` (il campo `castSecret` o una risposta segreta di
+  `castInfo` o `channelInfo`). Il test delle allocazioni scrive al suo posto anche `SetVertexColor` (il riempimento
+  della barra di cast si dipinge a ogni cast), come la misura del monitor.
+- **[da provare in gioco]**: l'ordine di `_INTERRUPTED` e `_STOP` (Q75); la barra che il gioco anima con
+  `SetTimerDuration` e le due direzioni; `SetAlphaFromBoolean` con 1 e 0 (il dump dice 255 di predefinito); il lucchetto
+  leggibile sui due colori.
 
 ## 13. Moduli e test per step
 

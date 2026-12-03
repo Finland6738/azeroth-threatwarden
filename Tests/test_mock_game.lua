@@ -349,6 +349,33 @@ describe("nameplates (Tests/mock/57_nameplates.lua, M14.3)", function()
 		deepEq({ C_AddOns.IsAddOnLoaded("AzerothThreatwarden") }, { true, true })
 	end)
 
+	it("answers the casts from the unit's field, one duration object per unit and kind (M14.6)", function()
+		Mock.units.SetToken("nameplate1", "orc")
+		local orc = Mock.units.Get("orc")
+		orc.cast = { kind = "cast", name = "Hex", texture = 111, notInterruptible = true }
+		local info = { UnitCastingInfo("nameplate1") }
+		eq(info[1], "Hex"); eq(info[3], 111); eq(info[8], true)
+		isNil(UnitChannelInfo("nameplate1"))
+		local d = UnitCastingDuration("nameplate1")
+		eq(d.duration, "cast")
+		truthy(UnitCastingDuration("nameplate1") == d, "the same object again: the mock allocates nothing")
+		isNil(UnitChannelDuration("nameplate1"))
+		orc.cast = { kind = "channel", notInterruptible = false }
+		eq(select(7, UnitChannelInfo("nameplate1")), false)
+		eq(UnitChannelDuration("nameplate1").duration, "channel")
+		falsy(C_Secrets.ShouldUnitSpellCastingBeSecret("nameplate1"))
+		Mock.plates.Answer("orc", "channelInfo", "secret")
+		truthy(C_Secrets.ShouldUnitSpellCastingBeSecret("nameplate1"))
+		truthy(issecretvalue((UnitChannelInfo("nameplate1"))))
+		local bar = CreateFrame("StatusBar")
+		bar:SetTimerDuration(d, 0, 1)
+		local timer = bar._timer
+		bar:SetTimerDuration(d, 0, 0)
+		truthy(bar._timer == timer, "rewritten in place")
+		deepEq(timer, { d, 0, 0 })
+		eq(bar._timers, 2)
+	end)
+
 	it("answers a question secret, nil or failing when a test says so, and only for that unit", function()
 		Mock.units.SetToken("nameplate1", "orc")
 		Mock.units.SetToken("nameplate2", "guard")

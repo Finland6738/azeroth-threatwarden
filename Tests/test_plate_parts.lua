@@ -141,7 +141,8 @@ describe("a hostile enemy (SPEC-10 §7.1)", function()
 		for _, child in ipairs({ frameOf(plate):GetChildren() }) do
 			local kind = child:GetObjectType()
 			if kind ~= "Texture" and kind ~= "FontString" then
-				truthy(child == p.bar or child == p.over, "only the status bar and the layer above it: " .. kind)
+				truthy(child == p.bar or child == p.over or child == p.cast,
+					"only the status bar, the layer above it and the cast bar (M14.6): " .. kind)
 			end
 		end
 		local shown = {}
@@ -150,6 +151,7 @@ describe("a hostile enemy (SPEC-10 §7.1)", function()
 		end
 		-- name, level and their four halo copies each (the `?` and the optional parts are hidden)
 		eq(#shown, 10, "only the name line is drawn above the bar")
+		falsy(p.cast:IsShown(), "no cast bar without a cast")
 	end)
 end)
 

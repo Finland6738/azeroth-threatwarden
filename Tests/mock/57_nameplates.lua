@@ -3,7 +3,8 @@
 --
 -- Imitates: the unit questions of the plates (UnitReaction, UnitIsTapDenied, UnitNameplateShowsWidgetsOnly,
 -- UnitIsGameObject, UnitPlayerControlled, UnitIsBossMob, UnitLevel, GetRaidTargetIndex), the parts (UnitHealth,
--- UnitHealthMax, UnitCastingInfo, UnitChannelInfo, UnitCastingDuration, UnitChannelDuration), C_NamePlate
+-- UnitHealthMax, UnitCastingInfo, UnitChannelInfo, UnitCastingDuration, UnitChannelDuration,
+-- C_Secrets.ShouldUnitSpellCastingBeSecret), C_NamePlate
 -- .GetNamePlateForUnit and .GetNamePlates, C_AddOns.IsAddOnLoaded, the events NAME_PLATE_CREATED,
 -- NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED and their FORBIDDEN_ twins, and the status bar methods of the
 -- hand-overs: SetTimerDuration, SetVertexColorFromBoolean, SetAlphaFromBoolean (with IsForbidden and IsProtected).
@@ -15,7 +16,8 @@
 --
 -- A unit (50_units.lua) gets these fields: reaction (1-8; default 2 for a hostile unit, 5 otherwise), tapDenied,
 -- widgetsOnly, gameObject, playerControlled (default: isPlayer), bossMob, marker (1-8), health, maxHealth (100, 100),
--- cast = { kind = "cast" | "channel", name, texture, notInterruptible }. A question may answer otherwise:
+-- cast = { kind = "cast" | "channel", name, texture, notInterruptible }, castSecret (C_Secrets
+-- .ShouldUnitSpellCastingBeSecret, M14.6). A question may answer otherwise:
 --   Mock.plates.Answer("boss", "reaction", "secret")   -- "secret", "nil", "error"; nil goes back to the plain answer
 -- Questions: exists, isUnit, widgetsOnly, gameObject, isPlayer, playerControlled, canAttack (the unit is the second
 -- argument), reaction, tapDenied, classification, bossMob, combat, level, marker, health, maxHealth, name, castInfo,
@@ -148,15 +150,36 @@ function UnitChannelInfo(unit)
 		c.notInterruptible, c.spellID or 1234, false, 0, nil
 end
 
--- A duration object of the client (LuaDurationObject): a plain table here.
+-- A duration object of the client (LuaDurationObject): a plain table here, one per unit and kind (made once: the
+-- measures of SPEC-10 §11 count the addon's allocations, not the mock's).
 local function duration(unit, name, kind)
 	local e = entity(unit, name)
 	local c = e and e.cast
 	if not c or c.kind ~= kind then return nil end
-	return { duration = kind, total = kind == "cast" and 1.5 or 3 }
+	local made = rawget(e, "_durations")
+	if not made then
+		made = {}
+		e._durations = made
+	end
+	local d = made[kind]
+	if not d then
+		d = { duration = kind, total = kind == "cast" and 1.5 or 3 }
+		made[kind] = d
+	end
+	return d
 end
 function UnitCastingDuration(unit) return duration(unit, "UnitCastingDuration", "cast") end
 function UnitChannelDuration(unit) return duration(unit, "UnitChannelDuration", "channel") end
+
+-- Whether the casts of a unit answer secret (M14.6, for /atw debug only): true while its cast info is made secret by
+-- Mock.plates.Answer(key, "castInfo" or "channelInfo", "secret") or its field castSecret is true.
+C_Secrets = C_Secrets or {}
+function C_Secrets.ShouldUnitSpellCastingBeSecret(unit)
+	local e = entity(unit, "ShouldUnitSpellCastingBeSecret")
+	if not e then return false end
+	local a = answers[e.key]
+	return e.castSecret == true or (a ~= nil and (a.castInfo == "secret" or a.channelInfo == "secret"))
+end
 
 -- Answers that differ (secret, nil, error) ------------------------------------------------------------------------
 -- global, question, which argument is the unit, which answer becomes secret (nil: every non-nil one), its type
@@ -248,7 +271,16 @@ Enum.StatusBarInterpolation = { Immediate = 0, ExponentialEaseOut = 1 }
 Enum.StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 }
 
 -- Widget methods of the hand-overs ----------------------------------------------------------------------------------
-function Widget:SetTimerDuration(d, interpolation, direction) self._timer = { d, interpolation, direction } end
+-- The last duration handed to a bar in _timer (one table per bar, rewritten) and how many in _timers.
+function Widget:SetTimerDuration(d, interpolation, direction)
+	local t = rawget(self, "_timer")
+	if not t then
+		t = {}
+		self._timer = t
+	end
+	t[1], t[2], t[3] = d, interpolation, direction
+	self._timers = (rawget(self, "_timers") or 0) + 1
+end
 function Widget:SetVertexColorFromBoolean(value, yes, no)
 	if type(yes) ~= "table" or type(no) ~= "table" then error("SetVertexColorFromBoolean: colours expected", 2) end
 	self._vertexFromBoolean = { value, yes, no }

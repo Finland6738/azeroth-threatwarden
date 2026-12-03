@@ -1,0 +1,550 @@
+-- The cast bar of a Plateswarden plate (SPEC-10 §2.2, §3, §4.1, §4.2, §7.1; ADR 0024; M14.6): Data/Plates.lua's cast
+-- events and PLATE_CAST_*, UI/PlateParts.lua's bar. Casts, channels, delays, interrupts, failures, a unit removed or a
+-- frame reused while casting leave no bar behind; the lock read when readable, handed to the game when secret (Q70),
+-- none when unknown; a secret duration, name or flag is never compared (the mock's secret values fail the test); no
+-- OnUpdate; with `plates.cast` off no cast event is registered; PLATE_CAST_* carry a token and fixed words only.
+
+local function V() return Mock.ns.PlateFrames end
+local function R() return Mock.ns.Plates end
+local function Th() return Mock.ns.Theme end
+local function Parts() return Mock.ns.PlateParts end
+
+local function world(M)
+	M.units.Add("orc", { name = "Orc Grunt", hostile = true })
+	M.units.Add("boar", { name = "Boar", hostile = true, reaction = 4 })
+	M.units.Add("wolf", { name = "Wolf", hostile = true })
+	M.units.Add("guard", { name = "Guard", isPlayer = false })
+end
+
+local function on(M)
+	world(M)
+	M.features = { plates = true }
+end
+
+local function show(token, key, opts) return Mock.plates.Show(token, key, opts) end
+local function entity(key) return Mock.units.Get(key) end
+local function partsOf(token) return V().ForUnit(token).parts end
+local function fire(event, token) Mock.Fire(event, token, "Cast-3-0-0-0-0-0", 1234, nil) end
+
+local function setting(key, value)
+	local db = Mock.ns.Config.db.account.settings
+	db.plates = db.plates or {}
+	db.plates[key] = value
+	Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.plates." .. key)
+end
+
+-- The unit begins a cast of `kind` (the mock's answers) and the client says so.
+local function begin(token, key, kind, fields)
+	local cast = { kind = kind or "cast" }
+	for k, v in pairs(fields or {}) do cast[k] = v end
+	entity(key).cast = cast
+	fire(kind == "channel" and "UNIT_SPELLCAST_CHANNEL_START" or "UNIT_SPELLCAST_START", token)
+end
+
+local function finish(token, key, event)
+	entity(key).cast = nil
+	fire(event, token)
+end
+
+-- The PLATE_CAST_* of the registry, each as "EVENT arg1 arg2 ...".
+local function record()
+	local got = {}
+	for _, event in ipairs({ "PLATE_CAST_STARTED", "PLATE_CAST_ENDED" }) do
+		Mock.ns.Bus.On(event, function(...)
+			local parts = { event }
+			for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
+			got[#got + 1] = table.concat(parts, " ")
+		end)
+	end
+	return got
+end
+
+local function isColour(region, token)
+	local r, g, b = region:GetVertexColor()
+	local er, eg, eb = Th().Color(token)
+	near(r, er, 1e-6, token); near(g, eg, 1e-6, token); near(b, eb, 1e-6, token)
+end
+
+local function shownBar(p)
+	return p.cast:IsShown() and p.castShown == true
+end
+
+local function noBar(p, note)
+	falsy(p.cast:IsShown(), note or "no cast bar")
+	falsy(p.castShown, note or "no cast bar")
+end
+
+describe("a cast (SPEC-10 §2.2, §7.1)", function()
+	before_boot(on)
+
+	it("shows the spell's name, halo and icon, and a bar the game fills as it grows", function()
+		show("nameplate1", "orc")
+		local p = partsOf("nameplate1")
+		noBar(p, "nothing before the cast")
+		begin("nameplate1", "orc", "cast", { name = "Shadow Bolt", texture = 136197, notInterruptible = false })
+		truthy(shownBar(p))
+		eq(p.spell:GetText(), "Shadow Bolt")
+		for _, copy in ipairs(p.spellHalo) do eq(copy:GetText(), "Shadow Bolt", "the halo holds the name") end
+		eq(p.spellIcon:GetTexture(), 136197)
+		local timer = p.castBar._timer
+		notNil(timer, "the duration object went to SetTimerDuration")
+		eq(timer[1].duration, "cast")
+		eq(timer[2], Enum.StatusBarInterpolation.Immediate)
+		eq(timer[3], Enum.StatusBarTimerDirection.ElapsedTime, "a cast grows")
+		truthy(p.castBar:IsShown())
+		isColour(p.castFill, "plate-cast")
+		falsy(p.lock:IsShown(), "an interruptible cast has no lock")
+	end)
+
+	it("lies under the target's line, as wide as the bar, and takes no mouse (NP-06)", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		local f = V().ForUnit("nameplate1")
+		local p = f.parts
+		eq(p.cast:GetHeight(), Parts().CAST_HEIGHT)
+		local point, rel, relPoint, x, y = p.cast:GetPoint(1)
+		eq(point, "TOPLEFT"); eq(rel, f); eq(relPoint, "BOTTOMLEFT"); eq(x, 0); eq(y, -Parts().CAST_GAP)
+		point, rel, relPoint, x, y = p.cast:GetPoint(2)   -- as wide as the bar (the frame)
+		eq(point, "TOPRIGHT"); eq(rel, f); eq(relPoint, "BOTTOMRIGHT"); eq(x, 0); eq(y, -Parts().CAST_GAP)
+		eq(Parts().CAST_GAP + Parts().CAST_HEIGHT + 10, 24, "y 14-24 of SPEC-10 §7.1")
+		eq(p.spellIcon:GetWidth(), 10); eq(p.lock:GetWidth(), 8)
+		for _, w in ipairs({ p.cast, p.castBar }) do falsy(w:IsMouseEnabled(), "no mouse") end
+	end)
+
+	it("hides the bar at UNIT_SPELLCAST_STOP and says why on the Bus", function()
+		local got = record()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		finish("nameplate1", "orc", "UNIT_SPELLCAST_STOP")
+		noBar(partsOf("nameplate1"))
+		deepEq(got, { "PLATE_CAST_STARTED nameplate1 cast", "PLATE_CAST_ENDED nameplate1 cast stop" })
+		falsy(R().Entry("nameplate1").cast)
+	end)
+
+	it("ends at UNIT_SPELLCAST_INTERRUPTED and a later STOP adds nothing", function()
+		local got = record()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		finish("nameplate1", "orc", "UNIT_SPELLCAST_INTERRUPTED")
+		fire("UNIT_SPELLCAST_STOP", "nameplate1")
+		noBar(partsOf("nameplate1"))
+		deepEq(got, { "PLATE_CAST_STARTED nameplate1 cast", "PLATE_CAST_ENDED nameplate1 cast interrupted" })
+	end)
+
+	it("ends at UNIT_SPELLCAST_FAILED", function()
+		local got = record()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		finish("nameplate1", "orc", "UNIT_SPELLCAST_FAILED")
+		noBar(partsOf("nameplate1"))
+		eq(got[2], "PLATE_CAST_ENDED nameplate1 cast failed")
+		eq(R().castEnds.failed, 1)
+		eq(R().stats.removed, 0, "the plates removed are counted apart")
+	end)
+
+	it("hands the new duration over at UNIT_SPELLCAST_DELAYED", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		local p = partsOf("nameplate1")
+		p.castBar._timer = nil
+		fire("UNIT_SPELLCAST_DELAYED", "nameplate1")
+		notNil(p.castBar._timer, "the duration again")
+		truthy(shownBar(p))
+		eq(R().stats.castUpdates, 1)
+	end)
+
+	it("ignores a STOP, a DELAYED or a FAILED without a cast going", function()
+		local got = record()
+		show("nameplate1", "orc")
+		for _, event in ipairs({ "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_DELAYED", "UNIT_SPELLCAST_FAILED",
+			"UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_CHANNEL_STOP", "UNIT_SPELLCAST_CHANNEL_UPDATE",
+			"UNIT_SPELLCAST_INTERRUPTIBLE", "UNIT_SPELLCAST_NOT_INTERRUPTIBLE" }) do
+			fire(event, "nameplate1")
+		end
+		deepEq(got, {})
+		noBar(partsOf("nameplate1"))
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("replaces a cast that began without a STOP of the one before", function()
+		local got = record()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { name = "First" })
+		begin("nameplate1", "orc", "cast", { name = "Second" })
+		eq(partsOf("nameplate1").spell:GetText(), "Second")
+		deepEq(got, { "PLATE_CAST_STARTED nameplate1 cast", "PLATE_CAST_ENDED nameplate1 cast stop",
+			"PLATE_CAST_STARTED nameplate1 cast" })
+	end)
+end)
+
+describe("a channel", function()
+	before_boot(on)
+
+	it("shows a bar that shrinks, refilled at CHANNEL_UPDATE, gone at CHANNEL_STOP", function()
+		local got = record()
+		show("nameplate2", "boar")
+		begin("nameplate2", "boar", "channel", { name = "Drain" })
+		local p = partsOf("nameplate2")
+		truthy(shownBar(p))
+		eq(p.spell:GetText(), "Drain")
+		eq(p.castBar._timer[1].duration, "channel")
+		eq(p.castBar._timer[3], Enum.StatusBarTimerDirection.RemainingTime, "a channel shrinks")
+		p.castBar._timer = nil
+		fire("UNIT_SPELLCAST_CHANNEL_UPDATE", "nameplate2")
+		notNil(p.castBar._timer)
+		fire("UNIT_SPELLCAST_STOP", "nameplate2")   -- the STOP of a cast does not end a channel
+		truthy(shownBar(p))
+		finish("nameplate2", "boar", "UNIT_SPELLCAST_CHANNEL_STOP")
+		noBar(p)
+		deepEq(got, { "PLATE_CAST_STARTED nameplate2 channel", "PLATE_CAST_ENDED nameplate2 channel stop" })
+	end)
+
+	it("ends at UNIT_SPELLCAST_INTERRUPTED too", function()
+		local got = record()
+		show("nameplate2", "boar")
+		begin("nameplate2", "boar", "channel")
+		finish("nameplate2", "boar", "UNIT_SPELLCAST_INTERRUPTED")
+		noBar(partsOf("nameplate2"))
+		eq(got[2], "PLATE_CAST_ENDED nameplate2 channel interrupted")
+	end)
+end)
+
+describe("a plate that goes or comes while casting (SPEC-10 §4.2, §4.3)", function()
+	before_boot(on)
+
+	it("leaves no bar on a frame given back to the pool and reused by a unit that casts nothing", function()
+		local got = record()
+		local plate = show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		local f = V().ForUnit("nameplate1")
+		Mock.plates.Hide("nameplate1")   -- the unit goes while casting
+		noBar(f.parts, "the bar went with the unit")
+		deepEq(got, { "PLATE_CAST_STARTED nameplate1 cast", "PLATE_CAST_ENDED nameplate1 cast removed" })
+		eq(R().castEnds.removed, 1)
+		eq(R().stats.removed, 1, "one plate removed, counted apart from the cast")
+		local again = show("nameplate5", "wolf")
+		eq(again, plate, "the game's pool gave the same frame")
+		eq(V().ForUnit("nameplate5"), f, "and ours with it")
+		noBar(f.parts, "no bar of the old unit")
+	end)
+
+	it("shows the cast of a unit that appears while casting, after its PLATE_ADDED", function()
+		local got = {}
+		for _, event in ipairs({ "PLATE_ADDED", "PLATE_CAST_STARTED" }) do
+			Mock.ns.Bus.On(event, function(unit, kind) got[#got + 1] = event .. " " .. unit .. " " .. kind end)
+		end
+		entity("wolf").cast = { kind = "channel", name = "Howl" }
+		show("nameplate3", "wolf")
+		local p = partsOf("nameplate3")
+		truthy(shownBar(p))
+		eq(p.spell:GetText(), "Howl")
+		deepEq(got, { "PLATE_ADDED nameplate3 enemy", "PLATE_CAST_STARTED nameplate3 channel" })
+		eq(Parts().stats.casts, 1, "filled once")
+	end)
+
+	it("moves a reused frame from a casting unit to another one's cast", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { name = "Old" })
+		local f = V().ForUnit("nameplate1")
+		Mock.plates.Hide("nameplate1")
+		entity("wolf").cast = { kind = "cast", name = "New" }
+		show("nameplate4", "wolf")
+		eq(V().ForUnit("nameplate4"), f)
+		eq(f.parts.spell:GetText(), "New")
+		truthy(shownBar(f.parts))
+	end)
+
+	it("hides the bar when the caster becomes friendly, with the reason `removed`", function()
+		local got = record()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		local f = V().ForUnit("nameplate1")
+		entity("orc").reaction = 5
+		Mock.Fire("UNIT_FACTION", "nameplate1")
+		noBar(f.parts)
+		eq(got[#got], "PLATE_CAST_ENDED nameplate1 cast removed")
+	end)
+
+	it("takes no cast of a friendly unit", function()
+		local got = record()
+		show("nameplate6", "guard")
+		begin("nameplate6", "guard")
+		deepEq(got, {})
+		isNil(V().ForUnit("nameplate6"))
+	end)
+
+	it("gives the bars up when the plates turn off and shows the casts again when they turn on", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		local f = V().ForUnit("nameplate1")
+		setting("enabled", false)
+		noBar(f.parts)
+		for _, event in ipairs(R().CAST_EVENTS) do falsy(R().registered[event], event) end
+		setting("enabled", true)
+		truthy(shownBar(V().ForUnit("nameplate1").parts), "the cast still going")
+	end)
+end)
+
+describe("the lock: not interruptible (SPEC-10 §3, Q70)", function()
+	before_boot(on)
+
+	it("shows the lock and the grey fill for a readable true", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { notInterruptible = true })
+		local p = partsOf("nameplate1")
+		truthy(p.lock:IsShown())
+		eq(p.lock:GetAlpha(), 1)
+		isColour(p.castFill, "plate-cast-locked")
+		isColour(p.lock, "plate-back")
+	end)
+
+	it("shows no lock and the blue fill for a readable false", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { notInterruptible = false })
+		local p = partsOf("nameplate1")
+		falsy(p.lock:IsShown())
+		isColour(p.castFill, "plate-cast")
+	end)
+
+	it("shows no lock when the answer is nil: never a guessed one", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "channel", { notInterruptible = nil })
+		local p = partsOf("nameplate1")
+		truthy(shownBar(p))
+		falsy(p.lock:IsShown())
+		isColour(p.castFill, "plate-cast")
+	end)
+
+	it("follows UNIT_SPELLCAST_NOT_INTERRUPTIBLE and UNIT_SPELLCAST_INTERRUPTIBLE", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { notInterruptible = false })
+		local p = partsOf("nameplate1")
+		entity("orc").cast.notInterruptible = true
+		fire("UNIT_SPELLCAST_NOT_INTERRUPTIBLE", "nameplate1")
+		truthy(p.lock:IsShown())
+		isColour(p.castFill, "plate-cast-locked")
+		entity("orc").cast.notInterruptible = false
+		fire("UNIT_SPELLCAST_INTERRUPTIBLE", "nameplate1")
+		falsy(p.lock:IsShown())
+		isColour(p.castFill, "plate-cast")
+	end)
+
+	it("hands a secret flag to SetAlphaFromBoolean and SetVertexColorFromBoolean, unread", function()
+		Mock.plates.Strict()
+		Mock.plates.Answer("orc", "lock", "secret")
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { notInterruptible = true })
+		local p = partsOf("nameplate1")
+		truthy(shownBar(p))
+		truthy(p.lock:IsShown(), "shown: its alpha is the game's choice")
+		local alpha = p.lock._alphaFromBoolean
+		notNil(alpha)
+		truthy(issecretvalue(alpha[1]), "the secret flag itself")
+		eq(alpha[2], 1); eq(alpha[3], 0)
+		local colour = p.castFill._vertexFromBoolean
+		notNil(colour)
+		truthy(issecretvalue(colour[1]))
+		local lr, lg, lb = Th().Color("plate-cast-locked")
+		local nr, ng, nb = Th().Color("plate-cast")
+		near(colour[2].r, lr, 1e-6); near(colour[2].g, lg, 1e-6); near(colour[2].b, lb, 1e-6)
+		near(colour[3].r, nr, 1e-6); near(colour[3].g, ng, 1e-6); near(colour[3].b, nb, 1e-6)
+		eq(Mock.plates.handed.SetAlphaFromBoolean, 1)
+		eq(Mock.plates.handed.SetVertexColorFromBoolean, 1)
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("goes back to a readable lock on the next cast", function()
+		Mock.plates.Answer("orc", "lock", "secret")
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { notInterruptible = false })
+		finish("nameplate1", "orc", "UNIT_SPELLCAST_STOP")
+		Mock.plates.Answer("orc", "lock", nil)
+		begin("nameplate1", "orc", "cast", { notInterruptible = true })
+		local p = partsOf("nameplate1")
+		truthy(p.lock:IsShown())
+		eq(p.lock:GetAlpha(), 1, "the alpha the game chose is put back")
+	end)
+end)
+
+describe("secret and missing answers of a cast (NP-04, NP-05, ADR 0024)", function()
+	before_boot(on)
+
+	it("hands a secret duration to the bar, never compared", function()
+		Mock.plates.Strict()
+		Mock.plates.Answer("orc", "duration", "secret")
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		local p = partsOf("nameplate1")
+		truthy(shownBar(p))
+		truthy(issecretvalue(p.castBar._timer[1]))
+		eq(Mock.plates.handed.SetTimerDuration, 1)
+		truthy(p.castBar:IsShown())
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("hands a secret name and icon over, and shows the bar: a secret answer is a cast", function()
+		Mock.plates.Strict()
+		Mock.plates.Answer("orc", "castInfo", "secret")
+		Mock.plates.Answer("wolf", "channelInfo", "secret")
+		entity("wolf").cast = { kind = "channel", notInterruptible = false }
+		show("nameplate1", "orc")
+		show("nameplate3", "wolf")   -- appears while channelling: found by a secret answer
+		begin("nameplate1", "orc", "cast", { notInterruptible = true })
+		for _, token in ipairs({ "nameplate1", "nameplate3" }) do
+			local p = partsOf(token)
+			truthy(shownBar(p), token)
+			truthy(issecretvalue(p.spell:GetText()), token)
+			for _, copy in ipairs(p.spellHalo) do truthy(issecretvalue(copy:GetText())) end
+			truthy(issecretvalue(p.spellIcon:GetTexture()))
+			truthy(p.lock:IsShown(), "a secret flag: the game's choice")
+		end
+		truthy(Mock.plates.handed.SetText >= 10)
+		local lines = table.concat(R().DebugLines(), "\n")
+		truthy(lines:find("casting 2 (answers secret 2)", 1, true), lines)
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("shows the name on a bar without its fill when the duration fails", function()
+		Mock.plates.Answer("orc", "duration", "error")
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { name = "Frost Nova" })
+		local p = partsOf("nameplate1")
+		truthy(shownBar(p))
+		falsy(p.castBar:IsShown(), "no fill")
+		eq(p.spell:GetText(), "Frost Nova")
+		eq(Parts().stats.untimed, 1)
+		Mock.plates.Answer("orc", "duration", nil)
+		finish("nameplate1", "orc", "UNIT_SPELLCAST_STOP")
+		begin("nameplate1", "orc")
+		truthy(p.castBar:IsShown(), "the fill again with a duration")
+	end)
+
+	it("shows no bar when the spell has no answer", function()
+		show("nameplate1", "orc")
+		fire("UNIT_SPELLCAST_START", "nameplate1")   -- the mock answers nil: no cast to show
+		noBar(partsOf("nameplate1"))
+		for _, mode in ipairs({ "nil", "error" }) do
+			Mock.plates.Answer("orc", "castInfo", mode)
+			begin("nameplate1", "orc")
+			noBar(partsOf("nameplate1"), mode)
+			finish("nameplate1", "orc", "UNIT_SPELLCAST_STOP")
+		end
+		eq(Parts().stats.castHidden, 3)
+	end)
+
+	it("shows no bar when the client has no cast functions", function()
+		Mock.Remove("UnitCastingInfo")
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		noBar(partsOf("nameplate1"))
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+end)
+
+describe("no OnUpdate (NP-15)", function()
+	before_boot(on)
+
+	it("sets no OnUpdate on any frame of the plates: the game animates the bar", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		local f = V().ForUnit("nameplate1")
+		local p = f.parts
+		for _, w in ipairs({ f, p.bar, p.over, p.cast, p.castBar }) do isNil(w._scripts.OnUpdate) end
+		local list = {}
+		local function walk(w)
+			list[#list + 1] = w
+			for _, child in ipairs(w._children or {}) do walk(child) end
+		end
+		walk(f)
+		for _, w in ipairs(list) do isNil(w._scripts and w._scripts.OnUpdate) end
+		truthy(#list >= 5)
+	end)
+end)
+
+describe("the setting `plates.cast` (SPEC-10 §10)", function()
+	before_boot(on)
+
+	it("registers the cast events with the plates on and the key missing (on)", function()
+		truthy(V().Active())
+		for _, event in ipairs(R().CAST_EVENTS) do truthy(R().registered[event], event) end
+		truthy(R().casts)
+	end)
+
+	it("off: no cast event registered, the bars going ended, nothing read; on again: the casts going shown", function()
+		local got = record()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		local p = partsOf("nameplate1")
+		setting("cast", false)
+		for _, event in ipairs(R().CAST_EVENTS) do
+			falsy(R().registered[event], event)
+			eq(Mock.Listeners(event), 0, event)
+		end
+		noBar(p)
+		eq(got[#got], "PLATE_CAST_ENDED nameplate1 cast removed")
+		local reads = R().stats.reads
+		show("nameplate3", "wolf")
+		entity("wolf").cast = { kind = "cast" }
+		fire("UNIT_SPELLCAST_START", "nameplate3")
+		noBar(partsOf("nameplate3"))
+		eq(R().stats.reads - reads, 12, "only the questions of the new plate, no cast read")
+		setting("cast", true)
+		truthy(shownBar(p), "the cast still going")
+		truthy(shownBar(partsOf("nameplate3")))
+	end)
+end)
+
+describe("with the switch off or the pre-aggro alone (NP-09)", function()
+	before_boot(world)
+
+	it("registers no cast event", function()
+		falsy(V().Active())
+		R().Want("preaggro", true)
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc")
+		for _, event in ipairs(R().CAST_EVENTS) do falsy(R().registered[event], event) end
+		falsy(R().Entry("nameplate1").cast)
+		falsy(R().Want("plates", true) and R().casts, "the switch refuses the plates")
+		R().Want("preaggro", false)
+	end)
+end)
+
+describe("the Bus and /atw debug (NP-12)", function()
+	before_boot(on)
+
+	it("carry a token and fixed words, never a spell's name, id or icon", function()
+		local args = {}
+		for _, event in ipairs({ "PLATE_CAST_STARTED", "PLATE_CAST_ENDED", "PLATE_UPDATE" }) do
+			Mock.ns.Bus.On(event, function(...)
+				local n = select("#", ...)
+				args[#args + 1] = { event = event, n = n, ... }
+			end)
+		end
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { name = "Secret Plans", texture = 999, spellID = 4242 })
+		fire("UNIT_SPELLCAST_DELAYED", "nameplate1")
+		fire("UNIT_SPELLCAST_NOT_INTERRUPTIBLE", "nameplate1")
+		finish("nameplate1", "orc", "UNIT_SPELLCAST_INTERRUPTED")
+		local kinds = { cast = true, channel = true }
+		local ends = {}
+		for _, why in ipairs(R().CAST_ENDS) do ends[why] = true end
+		local seen = { PLATE_CAST_STARTED = 0, PLATE_CAST_ENDED = 0, PLATE_UPDATE = 0 }
+		for _, a in ipairs(args) do
+			seen[a.event] = seen[a.event] + 1
+			eq(a[1], "nameplate1")
+			if a.event == "PLATE_CAST_STARTED" then
+				eq(a.n, 2); truthy(kinds[a[2]])
+			elseif a.event == "PLATE_CAST_ENDED" then
+				eq(a.n, 3); truthy(kinds[a[2]]); truthy(ends[a[3]])
+			else
+				eq(a.n, 2); truthy(a[2] == "cast" or a[2] == "lock" or a[2] == "health", tostring(a[2]))
+			end
+		end
+		deepEq(seen, { PLATE_CAST_STARTED = 1, PLATE_CAST_ENDED = 1, PLATE_UPDATE = 2 })
+		local lines = table.concat(R().DebugLines(), "\n")
+		falsy(lines:find("Secret Plans", 1, true))
+		falsy(lines:find("4242", 1, true))
+		truthy(lines:find("casts: on · casting 0 (answers secret 0) · started 1, ended 1 (stop 0, interrupted 1, "
+			.. "failed 0, removed 0), updates 2", 1, true), lines)
+	end)
+end)
