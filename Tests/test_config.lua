@@ -28,7 +28,8 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 			monitor = Mock.ns.Config.MONITOR_DEFAULTS, alerts = Mock.ns.Config.ALERTS_DEFAULTS,
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
-			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS })
+			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
+			plates = Mock.ns.Config.PLATES_DEFAULTS })
 		deepEq(AzerothThreatwardenDB.corrupt, {})
 		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
 			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 },
@@ -109,7 +110,8 @@ describe("wrong values (DAT-22)", function()
 			monitor = Mock.ns.Config.MONITOR_DEFAULTS, alerts = Mock.ns.Config.ALERTS_DEFAULTS,
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
-			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS })
+			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
+			plates = Mock.ns.Config.PLATES_DEFAULTS })
 		local ui = AzerothThreatwardenCharDB.ui
 		eq(ui.shown, true)
 		eq(ui.locked, false)
@@ -1741,5 +1743,33 @@ describe("the keys of the role signals (M12.2, SPEC-02 §3.16, SPEC-04 §8.8)", 
 		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 10, settings = { signals = { drop = "future" } } } } end)
 		truthy(C():IsReadOnly("account"))
 		eq(AzerothThreatwardenDB.settings.signals.drop, "future", "never written")
+	end)
+end)
+
+describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
+	local ON = { enabled = true, cast = true, size = "medium", level = true }
+	local P = "account.settings.plates."
+	local function C() return AzerothThreatwarden.Config end
+
+	it("are there with their defaults, outside the role profiles", function()
+		deepEq(C().PLATES_DEFAULTS, ON)
+		deepEq(C():Get("account.settings.plates"), ON)
+		for _, key in ipairs(C().PROFILE_KEYS) do falsy(key:find("^plates"), key) end
+	end)
+
+	it("are written when saved data has none, once, and keep what the player chose", function()
+		AzerothThreatwardenDB.settings.plates = nil
+		Mock.Reload()
+		deepEq(C():Get("account.settings.plates"), ON)
+		truthy(C():Set(P .. "size", "small"))
+		Mock.Reload()
+		eq(C():Get(P .. "size"), "small")
+		eq(C():Get(P .. "cast"), true)
+	end)
+
+	it("refuse a size that does not exist and a switch that is not a yes or no", function()
+		falsy(C():Set(P .. "size", "huge"))
+		falsy(C():Set(P .. "level", "yes"))
+		eq(C():Get(P .. "size"), "medium")
 	end)
 end)

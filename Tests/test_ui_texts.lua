@@ -809,3 +809,56 @@ describe("nothing on screen without a locale key, on the plates (M14.5)", functi
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("nothing on screen without a locale key, on the Plateswarden card (M14.7)", function()
+	before_boot(function(M) M.features = { plates = true } end)
+
+	it("in the card, with the note of the enemy nameplates off and the addon that stops them", function()
+		mark("enUS")
+		Mock.world.plates.enemyShown = false
+		Mock.ns.Plates.stoppedBy = "Plater"
+		local ATW = AzerothThreatwarden
+		ATW.SettingsWindow.Open("settings")
+		local f = ATW.SettingsWindow.View().settings
+		local bad, seen = {}, {}
+		for _, text in ipairs(texts({ f.platesCard })) do
+			seen[text] = true
+			if leftover((text:gsub("Plater", ""))) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		for _, key in ipairs({ "PLATES_TITLE", "PLATES_ENABLED", "PLATES_OFF_NOTE", "PLATES_LIMITS" }) do
+			truthy(seen[MARK .. key .. END], key)
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the Plateswarden card in Italian, narrow (M14.7)", function()
+	before_boot(function(M)
+		M.features = { plates = true }
+		M.player.locale = "itIT"
+	end)
+
+	it("shows no English text that has an Italian one, and every row fits at the narrowest size", function()
+		local ATW = AzerothThreatwarden
+		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
+		local translated = {}
+		for key, text in pairs(en) do
+			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+		end
+		ATW.SettingsWindow.Open("settings")
+		local view = ATW.SettingsWindow.View()
+		Mock.RunScript(view, "OnSizeChanged", 300, 400)
+		local f = view.settings
+		local found = {}
+		for _, text in ipairs(texts({ f.platesCard })) do
+			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
+		end
+		deepEq(found, {})
+		for _, row in ipairs({ f.platesEnabled, f.platesCast, f.platesSize, f.platesLevel }) do
+			local used = row.label:GetStringHeight() + (row.stacked and row.control:GetHeight() or 0)
+			truthy(row:GetHeight() >= used - 0.5, row.label:GetText() .. ": " .. row:GetHeight() .. " < " .. used)
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)

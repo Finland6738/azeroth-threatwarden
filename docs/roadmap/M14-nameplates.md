@@ -12,8 +12,8 @@ The owner's request of 2026-12-02
 its health and casts without reading a secret value, can be clicked as the game's, and causes no blocked action or
 taint; with another nameplate addon loaded Threatwarden draws none and says why.
 
-*State (2026-12-03): M14.1–M14.6b done (SPEC-10, probe P14, the registry, the plate frame, its parts, the cast bar, and
-the drawn plates moved into their own addon folder), all behind the `plates` switch.*
+*State (2026-12-03): M14.1–M14.7 done (SPEC-10, probe P14, the registry, the plate frame, its parts, the cast bar,
+the drawn plates in their own addon folder, the card, the command and the manual), all behind the `plates` switch.*
 
 > **Decided by the owner (2026-12-02).** Own plates, not an overlay on other addons; enemies only (friendly plates stay
 > the game's); the health bar is **red** for a hostile unit and **yellow** for a neutral one by default; the
@@ -297,10 +297,15 @@ and the game's plates are never touched.
   credits of the techniques on the About page (ADR 0025); the previews of the card, and the plate previews of M14.1
   redrawn from `UI/Theme.lua` instead of the values of SPEC-10 §8.
 - Done when:
-  - [ ] Every setting changes the plates at once and survives `/reload`; with the switch off the card is not there and
+  - [x] Every setting changes the plates at once and survives `/reload`; with the switch off the card is not there and
     `/atw pw` says the feature comes in a later version; with the module unticked the card shows how to enable it.
 - Tests: additions to `test_settings.lua`, `test_config.lua`, `test_commands.lua`, `test_about.lua`, `test_ui_texts.lua`.
 - Real client: the card in both languages; the settings on real plates.
+- *Done (offline, 2026-12-03): the card in Settings after *Heatmap* (on/off at the top, cast bar, size, level, the
+  reason of another addon, the game's key note and its *off* form, the limits; without the module only how to enable
+  it), `/atw pw` with `on`, `off` and the toggle (a bare command changes nothing while another addon stops the plates),
+  `Config.PLATES_DEFAULTS` (no new schema), `Compat.EnemyPlatesShown` (83 API rows), the credits on the Info page, the
+  wiki page *Plateswarden* in both languages and the previews. SPEC-10 §12 *Fatto in M14.7*. Not verified in game.*
 
 ### M14.8 — In-game checklist M14
 - Branch: `step/m14-8-checklist`

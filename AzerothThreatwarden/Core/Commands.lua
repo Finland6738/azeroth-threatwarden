@@ -116,15 +116,27 @@ local function combatView()
 	ns.Settings.ShowCombatView()
 end
 
--- /atw pw (SPEC-10 §10): whether Plateswarden draws the plates. The drawn plates are the module
--- AzerothThreatwarden_Plateswarden (ADR 0026): without it the answer says how to enable it. M14.7 adds `on` and `off`.
-local function plateswarden()
+-- /atw pw [on|off] (SPEC-10 §10): turns Plateswarden on or off (without a word: the other of the two) and says what it
+-- is now. The drawn plates are the module AzerothThreatwarden_Plateswarden (ADR 0026): without it the answer says how to
+-- enable it and nothing is written. While another nameplate addon stops the plates, a bare /atw pw only says so.
+local PLATES_ENABLED = "account.settings.plates.enabled"
+
+local function plateswarden(rest)
 	local Plates = ns.Plates
 	local module = Plates.Module()
 	if module == "missing" then return say(L["CMD_PW_MISSING"]:format(Plates.MODULE_TITLE)) end
 	if module == "version" then return say(L["CMD_PW_VERSION"]:format(Plates.MODULE_TITLE)) end
+	local word = type(rest) == "string" and rest:lower() or ""
+	if word ~= "" and word ~= "on" and word ~= "off" then return say(L["CMD_PW_USAGE"]) end
+	if word ~= "" or not Plates.stoppedBy then
+		local on
+		if word == "" then on = ns.Config:Get(PLATES_ENABLED) == false else on = word == "on" end
+		local ok, why = ns.Config:Set(PLATES_ENABLED, on)
+		if not ok then return say(why == "read-only" and L["CMD_READ_ONLY"] or L["SET_NOT_SAVED"]:format(tostring(why))) end
+		if ns.Bus then ns.Bus.Emit("SETTINGS_CHANGED", PLATES_ENABLED) end
+	end
 	if Plates.view.Active() then return say(L["CMD_PW_ON"]) end
-	if Plates.stoppedBy then return say(L["CMD_PW_STOPPED"]:format(Plates.stoppedBy)) end
+	if Plates.stoppedBy then return say(L["PLATES_STOPPED_BY"]:format(Plates.stoppedBy)) end
 	say(L["CMD_PW_OFF"])
 end
 

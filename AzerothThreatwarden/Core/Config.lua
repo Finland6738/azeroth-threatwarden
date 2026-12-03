@@ -223,6 +223,10 @@ end
 -- the size of the window is.
 Config.ROWS = { min = 3, max = 25 }
 Config.WINDOW_DEFAULTS = { autoHeight = true, maxRows = 10 }
+-- Plateswarden (M14.7, SPEC-10 §10, SPEC-09 Q71): on or off, the cast bar, the size of the plate, the level. A
+-- preference of view like the theme: not in the role profiles, and no new schema (only new keys with defaults).
+Config.PLATE_SIZES = { "small", "medium", "large" }
+Config.PLATES_DEFAULTS = { enabled = true, cast = true, size = "medium", level = true }
 -- The mob window (M11.1b, SPEC-07 §2.10, SPEC-09 Q50), per character: whether the Dungeon Focus list has a window of its
 -- own (off: the list takes the place of the threat list, as before), whether the player left that window open, and its
 -- own *Auto height* (a resize by hand turns off only its own). Its position and size are nil until moved or resized; the
@@ -275,6 +279,7 @@ Config.defaults = {
 			marks = "both",           -- schema 7 (M8.4 uses it)
 			view = {},                -- filled from VIEW_DEFAULTS below (schema 9, M9)
 			signals = {},             -- filled from SIGNALS_DEFAULTS below (M12.2, no new schema)
+			plates = {},              -- filled from PLATES_DEFAULTS below (M14.7, no new schema)
 		},
 		profiles = {},                -- the three PRESETS below (schema 7, M8.2)
 		sessions = {},                -- the recorded sessions, the oldest first (SPEC-02 §4; their content is Storage's)
@@ -309,6 +314,7 @@ for key, value in pairs(Config.MOBS_DEFAULTS) do Config.defaults.account.setting
 for key, value in pairs(Config.HEATMAP_DEFAULTS) do Config.defaults.account.settings.heatmap[key] = value end
 for key, value in pairs(Config.VIEW_DEFAULTS) do Config.defaults.account.settings.view[key] = value end
 for key, value in pairs(Config.SIGNALS_DEFAULTS) do Config.defaults.account.settings.signals[key] = value end
+for key, value in pairs(Config.PLATES_DEFAULTS) do Config.defaults.account.settings.plates[key] = value end
 for key, value in pairs(Config.WINDOW_DEFAULTS) do Config.defaults.char.ui[key] = value end
 for key, value in pairs(Config.MOBWINDOW_DEFAULTS) do Config.defaults.char.ui.mobs[key] = value end
 
@@ -482,6 +488,11 @@ Config.rules = {
 	["account.settings.signals.otherMob"] = { type = "boolean" },
 	["account.settings.signals.spread"] = { type = "boolean" },
 	["account.settings.signals.drop"] = { type = "boolean" },
+	["account.settings.plates"] = { type = "table", container = true },
+	["account.settings.plates.enabled"] = { type = "boolean" },
+	["account.settings.plates.cast"] = { type = "boolean" },
+	["account.settings.plates.size"] = { type = "string", enum = Config.PLATE_SIZES },
+	["account.settings.plates.level"] = { type = "boolean" },
 	-- Config checks only that `sessions` is a table (anything else: its type in `corrupt`, a new table); every session
 	-- is checked by Data/Storage.lua (M4.3, SPEC-02 §3.7).
 	["account.sessions"] = { type = "table", container = true },

@@ -14,6 +14,9 @@ dei combattimenti. Funziona solo nel tuo client: nulla esce dal tuo computer
 - **Fatto con la gilda italiana NEBULA** ([la pagina della gilda](https://nebula-community.github.io/giochi/wow-forever/)).
   Il logo NEBULA è usato con il permesso della gilda.
 
+Il modo in cui [[Plateswarden|Plateswarden-it]] crea e riempie le sue targhe è stato appreso da **ThreatPlates** e
+**Plater**. Il codice è riscritto: nulla del loro è copiato. Lo dice anche la pagina Info, dalla `v0.14.0`.
+
 ## In gioco
 
 Gli stessi crediti sono nella pagina **Info** delle Impostazioni: si apre con `/atw about`, o con la pillola **Info** in

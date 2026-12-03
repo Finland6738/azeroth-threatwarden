@@ -268,6 +268,26 @@ nulla). Dopo un cambio del gruppo durante un combattimento dice che i segni torn
 riquadri che smettono di funzionare in combattimento): leggono soltanto i riquadri del gioco e non dovrebbero causarlo,
 ma non sono ancora stati provati in gioco. Spegnerli vale subito, senza ricaricare; la tinta delle righe non ne dipende.
 
+## Plateswarden
+
+> **Arriva nella `v0.14.0`.** Non verificato in gioco.
+
+Sotto *Heatmap*. Salvata per tutto l'account, non fa parte dei profili per ruolo. Che cosa mostrano le targhe è
+in [[Plateswarden|Plateswarden-it]]. Ogni cambiamento vale subito.
+
+![La card Plateswarden, e la card quando il modulo non è abilitato](../specs/mockups/previews/settings-plates-nebula.webp)
+
+| Opzione | Che cosa fa | Scelte | Predefinito |
+|---|---|---|---|
+| Disegna le targhe dei nemici | accende o spegne Plateswarden; spento, tornano subito le targhe del gioco | acceso / spento | acceso |
+| Barra di cast | la barra di cast delle targhe | acceso / spento | acceso |
+| Grandezza | quanto sono grandi le targhe | Piccola, Media, Grande | Media |
+| Livello | il livello accanto al nome | acceso / spento | acceso |
+
+La card dice anche che le targhe dei nemici si accendono con il tasto del gioco (in un altro colore quando il gioco dice
+che sono spente), quale altro addon di targhe ferma Plateswarden e i suoi limiti. Quando il modulo non ha la spunta nella
+lista *AddOns* del gioco, la card dice solo come abilitarlo; le tue scelte restano salvate.
+
 ## Avvisi
 
 > **Nuova nella `v0.3.0`**, non verificata in gioco.

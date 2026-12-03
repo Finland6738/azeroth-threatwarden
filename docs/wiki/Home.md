@@ -48,6 +48,7 @@ What it cannot do, what depends on the game and what is not verified yet:
 | Look at a past fight (from `v0.4.0`) | [[Combat Reports|Combat-Reports]] |
 | Compare fights and export them (from `v0.6.0`) | [[Threat Analytics|Threat-Analytics]] |
 | Watch the other mobs of a pull (from `v0.7.0`) | [[Dungeon Focus|Dungeon-Focus]] |
+| Use the addon's own enemy nameplates (from `v0.14.0`) | [[Plateswarden|Plateswarden]] |
 | Change its look, language or window | [[Settings|Settings]] |
 | Know who made it | [[About and credits|About]] |
 | See what I can type, and what the window does | [[Commands|Commands]] |

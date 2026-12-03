@@ -13,6 +13,9 @@ Forever. It runs only in your client: nothing leaves your computer ([[Privacy an
 - **Made with the Italian guild NEBULA** ([the guild's page](https://nebula-community.github.io/giochi/wow-forever/)).
   The NEBULA logo is used with the guild's permission.
 
+The way [[Plateswarden|Plateswarden]] creates and fills its nameplates was learned from **ThreatPlates** and
+**Plater**. The code is rewritten: none of theirs is copied. The Info page says so too, from `v0.14.0`.
+
 ## In the game
 
 The same credits are on the **Info** page of Settings: open it with `/atw about`, or with the **Info** pill at the top of

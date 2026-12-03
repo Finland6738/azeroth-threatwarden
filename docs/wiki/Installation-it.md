@@ -36,7 +36,7 @@ python -I -X utf8 tools/install_addon.py
 bisogno di Azeroth Threatwarden. Nella lista *AddOns* è la riga *Azeroth Threatwarden: Plateswarden*: togli la spunta
 per tenere le targhe del gioco, rimettila (poi `/reload`) per riaverle; le sue impostazioni restano in ogni caso. Quando
 è caricato si può spegnere anche da Threatwarden, senza `/reload`. Plateswarden arriva nella `v0.14.0`: fino ad allora
-la cartella c'è ma non fa nulla. `/atw pw` dice se è attivo e, quando non ha la spunta, come abilitarlo.
+la cartella c'è ma non fa nulla. `/atw pw` lo spegne e lo riaccende e, quando non ha la spunta, dice come abilitarlo. Che cosa fa è in [[Plateswarden|Plateswarden-it]].
 
 ## Aggiornare e rimuovere
 

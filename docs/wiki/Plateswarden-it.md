@@ -1,0 +1,50 @@
+# Plateswarden
+
+*English: [[Plateswarden|Plateswarden]]*
+
+> **Arriva nella `v0.14.0`.** Il codice è già nella cartella ma resta spento fino ad allora, e nulla è stato provato in
+> gioco.
+
+**Plateswarden** disegna le **targhe nemiche** proprie di Azeroth Threatwarden al posto di quelle del gioco. Le unità
+amiche, la tua targa e i giocatori nemici tengono le targhe del gioco.
+
+![Le targhe: mob ostili, neutrali e già di altri, le icone di classificazione, il bersaglio, un marker e le barre di cast](../specs/mockups/previews/plates-kinds-nebula.webp)
+
+## Che cosa mostra una targa
+
+| Parte | Che cosa vedi |
+|---|---|
+| Barra della vita | rossa per un nemico ostile, gialla per uno neutrale, grigia per uno già di altri; i colori seguono la tavolozza delle [[Impostazioni|Settings-it]] |
+| Nome e livello | il livello è `??` per un nemico molto sopra di te |
+| Icona di classificazione | drago: boss di raid; teschio: boss del mondo o di dungeon; stella: élite; occhio: raro; corona: raro élite |
+| Marker di raid | come lo dà il gioco |
+| Linea del bersaglio | sotto la targa del tuo bersaglio |
+| Barra di cast | l'incantesimo e la sua icona, si riempie per un cast e si svuota per un canale; un lucchetto quando non si può interrompere |
+
+Quello che il gioco non dice è mostrato come non noto o lasciato fuori, mai indovinato: un contorno tratteggiato per una
+reazione non nota, *Sconosciuto* per un nome, nessuna icona o livello quando il gioco li tiene segreti. Vita, nomi e
+cast passano alle barre del gioco senza essere letti.
+
+![Le forme non note di una targa](../specs/mockups/previews/plates-unknown-nebula.webp)
+
+## Accenderlo e spegnerlo
+
+- Accendi le **targhe dei nemici** con il tasto del gioco: l'addon non cambia mai quell'opzione.
+- Nelle [[Impostazioni|Settings-it#plateswarden]], la card *Plateswarden* accende o spegne subito le targhe e regola la
+  barra di cast, la grandezza e il livello. Lo stesso con `/atw pw`, `/atw pw on` e `/atw pw off`
+  ([[Comandi|Commands-it]]).
+- Plateswarden è un addon a parte, *Azeroth Threatwarden: Plateswarden* nella lista *AddOns* del gioco: togli la spunta
+  e scrivi `/reload` per farne a meno ([[Installazione|Installation-it#la-seconda-cartella-plateswarden]]). Le tue
+  impostazioni restano salvate.
+- Con **Plater, ThreatPlates, TidyPlates, Kui_Nameplates, NeatPlates o ElvUI** caricati, Plateswarden resta spento e
+  dice quale di loro disegna le targhe.
+
+![La card Plateswarden, e la card quando il modulo non è abilitato](../specs/mockups/previews/settings-plates-nebula.webp)
+
+*Anteprime di progetto, non screenshot: disegnate dal layout e dai testi dell'addon, perché l'addon non è ancora stato provato in gioco ([tutte le anteprime](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*
+
+## Limiti
+
+Il clic va alla targa del gioco, che resta sotto quella dell'addon: le parti fuori dalla sua barra della vita potrebbero
+non selezionare il nemico. Ciò che il gioco disegna dentro la propria targa nemica (per esempio i segni delle missioni)
+si nasconde con lei. Il resto in [[Limiti e compatibilità|Limits-and-Compatibility-it]].

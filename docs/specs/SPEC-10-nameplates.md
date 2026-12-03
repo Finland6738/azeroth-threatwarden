@@ -674,6 +674,22 @@ il test dei contrasti.
 - **[da provare in gioco]**: la riga del modulo nella lista AddOns, la dipendenza dal core (il core tolto: il modulo
   non si carica), toglierlo e rimetterlo con `/reload`.
 
+**Fatto in M14.7** (2026-12-03, offline):
+
+- **Card** (`UI/Settings.lua`, dopo *Heatmap*, solo con l'interruttore): il tasto *Draw the enemy nameplates* in cima,
+  *Cast bar*, *Size*, *Level*, il motivo di §9, la nota del tasto del gioco (in `warn` con la forma *spente* quando
+  `Compat.EnemyPlatesShown()` dice `false`) e i limiti; senza il modulo, o di un'altra versione, solo il titolo e la
+  frase di `/atw pw`. `Compat.EnemyPlatesShown` (riga `plates.EnemyShown`) è scritta qui perché M13.3 non c'è ancora.
+- **`/atw pw`**: senza parola scrive il contrario di ciò che è salvato; `on` e `off`; un'altra parola dice come si usa.
+  Con un addon di §9 il comando senza parola **non cambia nulla** e dice chi le disegna (spegnerle senza vederlo
+  confonderebbe, [Q77](SPEC-09-risks-open-questions.md)); `on` e `off` salvano la scelta. Senza modulo non scrive nulla. `CMD_PW_STOPPED` diventa
+  `PLATES_STOPPED_BY`.
+- **Chiavi**: `Config.PLATES_DEFAULTS` (SPEC-02 §3.18). `UI/Plates.lua` ridà la scala anche dopo *Reset settings* e il
+  caricamento dei dati.
+- **Crediti** (ADR 0025): una riga nella card legale della pagina Info, con l'interruttore. Manuale: la pagina
+  *Plateswarden* e le pagine toccate, nelle due lingue; anteprime della card, e i colori delle anteprime delle targhe
+  letti da `UI/Theme.lua`.
+
 ## 13. Moduli e test per step
 
 | File | Che cosa cambia | Step |

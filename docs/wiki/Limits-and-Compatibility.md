@@ -119,6 +119,18 @@ Besides every row of the table above:
   built;
 - whether the raid frame marks cause taint or blocked actions.
 
+## Plateswarden
+
+*From `v0.14.0`*, not verified in the game ([[Plateswarden|Plateswarden]]):
+
+- The enemy nameplates must be on, with the game's key: the addon never writes that option.
+- What the game draws inside its own enemy plate (quest marks, for example) is hidden with it.
+- Parts of the addon's plate outside the game's health bar may not be clickable.
+- Enemy players, friendly units and your own plate keep the game's plates.
+- With another nameplate addon (Plater, ThreatPlates, TidyPlates, Kui_Nameplates, NeatPlates, ElvUI) it stays off.
+- Which values the game keeps secret on the plates, and whether hiding its plate is safe in combat, is the open check
+  P14.
+
 ## Other addons
 
 Azeroth Threatwarden is independent: it needs no other addon and shares no data with any. It copies nothing from other

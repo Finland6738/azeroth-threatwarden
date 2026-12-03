@@ -264,6 +264,26 @@ says the marks come back when the fight ends.
 that stop working in combat): they only read the game's frames and should not cause it, but they have not been tried in
 the game yet. Turning them off takes effect at once, without a reload; the tint of the rows does not depend on it.
 
+## Plateswarden
+
+> **Arrives in `v0.14.0`.** Not verified in the game.
+
+Below *Heatmap*. Saved for the whole account, not part of the role profiles. What the plates show is on
+[[Plateswarden|Plateswarden]]. Every change applies at once.
+
+![The Plateswarden card, and the card when the module is not enabled](../specs/mockups/previews/settings-plates-nebula.webp)
+
+| Option | What it does | Choices | Default |
+|---|---|---|---|
+| Draw the enemy nameplates | turns Plateswarden on or off; off, the game's plates are back at once | on / off | on |
+| Cast bar | the cast bar of the plates | on / off | on |
+| Size | how big the plates are | Small, Medium, Large | Medium |
+| Level | the level beside the name | on / off | on |
+
+The card also says that the enemy nameplates are turned on with the game's key (in another colour when the game says
+they are off), which other nameplate addon stops Plateswarden, and its limits. When the module is unticked in the game's
+*AddOns* list, the card only says how to enable it; your choices stay saved.
+
 ## Alerts
 
 > **New in `v0.3.0`**, not verified in game.

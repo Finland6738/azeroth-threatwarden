@@ -27,7 +27,7 @@
 --   * the parts of the plate (health, name, level, icon, marker, target) are UI/PlateParts.lua's (M14.5): this file
 --     tells it when our frame is shown, hidden or has a part to refill, the cast bar (M14.6) included: the registry's
 --     PLATE_CAST_STARTED and PLATE_CAST_ENDED, and its cast events only while `account.settings.plates.cast` is not
---     false (a missing key is on, like the other settings until M14.7 writes them; Registry.WantCasts).
+--     false (a missing key is on; the card of M14.7 writes it; Registry.WantCasts).
 --
 -- Active only while the `plates` switch (Core/Features.lua) was on at login and is on, `account.settings.plates.enabled`
 -- is not false (a missing key is on, SPEC-09 Q71) and no nameplate addon of Compat.Plates.OTHERS is loaded (§9; the
@@ -479,21 +479,19 @@ if ns.Bus then
 	Bus.On("CONFIG_LOADED", function()
 		if not PlateFrames.enabled then return end
 		Parts.ReadSettings()
+		rescale()
 		PlateFrames.Refresh()
 		if PlateFrames.active then Registry.WantCasts(castOn()) end
 		repaint()
 	end)
 	Bus.On("CONFIG_CHANGED", function(path)
 		if not PlateFrames.enabled or type(path) ~= "string" then return end
-		if path == SETTINGS .. ".size" then rescale() end
-		if path == "account.settings" or path:sub(1, #SETTINGS) == SETTINGS then
-			Parts.ReadSettings()
-			repaint()
-		end
-		if path == "account.settings" or path:sub(1, #SETTINGS) == SETTINGS then
-			PlateFrames.Refresh()
-			if PlateFrames.active then Registry.WantCasts(castOn()) end
-		end
+		if path ~= "account.settings" and path:sub(1, #SETTINGS) ~= SETTINGS then return end   -- a reset, or ours
+		rescale()
+		Parts.ReadSettings()
+		repaint()   -- before Refresh: plates turned on here are filled once, by the sweep (the budget of §11)
+		PlateFrames.Refresh()
+		if PlateFrames.active then Registry.WantCasts(castOn()) end
 	end)
 end
 if ns.OnEnable then ns.OnEnable(PlateFrames.Enable) end

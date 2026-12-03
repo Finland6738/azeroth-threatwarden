@@ -270,6 +270,8 @@ Compat.APIS = {
 	-- the enumerations of the status bar methods (interface code, not in the dump): looked up when a part is filled
 	{ id = "plates.BarEnums", paths = { "Enum.StatusBarInterpolation", "Enum.StatusBarTimerDirection" }, all = true,
 		check = "read", since = "M14", probe = "game" },
+	-- whether the game shows the enemy nameplates (SPEC-07 §9.8, SPEC-09 Q58): read only, never written (NP-02)
+	{ id = "plates.EnemyShown", paths = { "GetCVarBool" }, check = "exists", since = "M14", probe = "P13" },
 	{ id = "addon.IsLoaded", paths = { "C_AddOns.IsAddOnLoaded" }, check = "exists", since = "M14", probe = "-" },
 }
 
@@ -719,6 +721,18 @@ function Compat.ThreatWarningEnabled()
 	local value = first("IsThreatWarningEnabled")
 	if type(value) == "boolean" then return value end
 	return nil
+end
+
+-- Whether the game shows the enemy nameplates (the note of the *Plateswarden* card): true or false, or nil and why
+-- ("missing", "error", "secret", "nil"). The name of the setting is not in the dump [probe P13]. Read only.
+function Compat.EnemyPlatesShown()
+	local fn = Resolve("GetCVarBool")
+	if type(fn) ~= "function" then return nil, "missing" end
+	local ok, value = pcall(fn, "nameplateShowEnemies")
+	if not ok then return nil, "error" end
+	if Compat.IsSecret(value) then return nil, "secret" end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value
 end
 
 -- Reloads the interface (the *Reload now* button of Settings): true when the client took the call. A click is the

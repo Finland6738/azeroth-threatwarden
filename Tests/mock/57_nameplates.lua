@@ -259,6 +259,13 @@ if next(answers) then install() end
 -- Mock.plates.LoadAddon("Plater") before the boot (kept across Mock.Reload): IsAddOnLoaded answers true for it.
 function plates.LoadAddon(name) W.plates.addons[name] = true end
 
+-- GetCVarBool: only the enemy nameplates (M14.7): W.plates.enemyShown = false turns them off, nil answers nil.
+if W.plates.enemyShown == nil then W.plates.enemyShown = true end
+function GetCVarBool(name)
+	if name ~= "nameplateShowEnemies" then return nil end
+	return W.plates.enemyShown
+end
+
 C_AddOns = C_AddOns or {}
 function C_AddOns.IsAddOnLoaded(name)
 	if type(name) ~= "string" then error("Usage: C_AddOns.IsAddOnLoaded(name)", 2) end

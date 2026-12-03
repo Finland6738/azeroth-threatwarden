@@ -504,6 +504,23 @@ def settings_combat_view(theme):
     return page(theme, 0, cards, LEFT) + page(theme, 0, cards, RIGHT, 170)
 
 
+# The Plateswarden card of Settings (M14.7, behind the `plates` switch). Left: the card with the module loaded and the
+# enemy nameplates of the game off; right: the module unticked in the AddOns list.
+def plates_card():
+    inner = (row(T("PLATES_ENABLED"), switch(True)) + row(T("PLATES_CAST"), switch(True))
+             + row(T("PLATES_SIZE"), seg([T("PLATES_SIZE_SMALL"), T("PLATES_SIZE_MEDIUM"), T("PLATES_SIZE_LARGE")], 1))
+             + row(T("PLATES_LEVEL"), switch(True))
+             + note(T("PLATES_OFF_NOTE"), "margin-top:12px;color:var(--warn)")
+             + note(T("PLATES_LIMITS"), "margin-top:8px"))
+    return card(T("PLATES_TITLE"), inner)
+
+
+def settings_plates(theme):
+    missing = card(T("PLATES_TITLE"), '<div class="body" style="margin-top:8px">%s</div>'
+                   % esc(T("CMD_PW_MISSING", "Azeroth Threatwarden: Plateswarden")))
+    return page(theme, 0, [plates_card()], LEFT) + page(theme, 0, [missing], RIGHT)
+
+
 # ---- the Reports tab (UI/Reports.lua). Invented data: the places, the players and the fights do not exist. -----------
 
 def cat(kind, label=None):
@@ -1274,6 +1291,9 @@ MONITOR_KINDS = [
     ("settings-signals", settings_signals, ["nebula", "warden"],
      "Settings: the Signals card (role signals), with and without Time-to-Pull",
      "Impostazioni: la card Segnali (segnali di ruolo), con e senza il Time-to-Pull"),
+    ("settings-plates", settings_plates, ["nebula", "warden"],
+     "Settings: the Plateswarden card (planned for v0.14.0), and the same card with the module not enabled",
+     "Impostazioni: la card Plateswarden (prevista per la v0.14.0), e la stessa card con il modulo non abilitato"),
     ("settings-alerts", settings_alerts, ["nebula", "warden"],
      "Settings: the Alerts card with the note of the game's own threat warning",
      "Impostazioni: la card Avvisi con la nota dell'avviso della threat del gioco"),
@@ -1532,13 +1552,12 @@ ANALYTICS_KINDS = [
 ]
 
 
-# ---- Plateswarden: the addon's own enemy nameplates (SPEC-10 §7–§8, planned for v0.14.0, not built yet) --------------
-# The reaction and cast colours are the values SPEC-10 §8 proposes for the standard palette; M14.5 moves them into
-# UI/Theme.lua and M14.7 redraws these previews from there. The mobs and spells are invented. The dragon is the glyph of
-# Azeroth Accord (tools/make_icons.py, same owner, GPL-3.0, ADR 0012); the other icons are drawn here.
+# ---- Plateswarden: the addon's own enemy nameplates (SPEC-10 §7–§8, behind the `plates` switch) ----------------------
+# The colours are those of UI/Theme.lua (the standard palette of Theme.PLATE_PALETTES and the shared ones). The mobs and
+# spells are invented. The dragon is the glyph of Azeroth Accord (tools/make_icons.py, same owner, GPL-3.0, ADR 0012);
+# the other icons are drawn here.
 
-PLATE = {"hostile": "#D8402F", "neutral": "#E3B91C", "tapped": "#9E9E9E", "unknown": "#6F819A",
-         "cast": "#6FA8FF", "locked": "#9E9E9E", "back": "rgba(10,15,20,.80)", "disc": "rgba(10,15,20,.92)"}
+PLATE = lib.plate_colours()
 _DRAGON = [(3.0, 21.5), (4.6, 16.2), (3.2, 13.8), (5.6, 13.2), (4.4, 10.2), (7.0, 10.0), (2.4, 3.2), (8.2, 6.2),
            (9.0, 2.0), (11.6, 6.4), (14.4, 6.6), (17.2, 8.6), (21.6, 10.0), (22.2, 12.2), (20.2, 13.2), (19.0, 12.4),
            (18.0, 13.8), (16.8, 12.6), (14.2, 13.2), (16.6, 15.6), (20.6, 15.2), (19.0, 17.8), (14.6, 18.2),
@@ -1653,16 +1672,16 @@ def plates_unknown(theme):
 
 PLATE_KINDS = [
     ("plates-kinds", plates_kinds, THEMES,
-     "Plateswarden (planned, v0.14.0): hostile red, neutral yellow, tapped grey; the classification icon on its disc "
+     "Plateswarden (v0.14.0, behind a switch): hostile red, neutral yellow, tapped grey; the classification icon on its disc "
      "(star elite, eye rare, crown rare elite, skull boss, dragon raid boss); the target's line; a marker; cast bars, one "
      "that cannot be interrupted",
-     "Plateswarden (prevista, v0.14.0): ostile rossa, neutrale gialla, già di altri grigia; l'icona di classificazione "
+     "Plateswarden (v0.14.0, dietro un interruttore): ostile rossa, neutrale gialla, già di altri grigia; l'icona di classificazione "
      "sul dischetto (stella élite, occhio raro, corona raro élite, teschio boss, drago boss di raid); la linea del "
      "bersaglio; un marker; barre di cast, una non interrompibile"),
     ("plates-unknown", plates_unknown, THEMES,
-     "Plateswarden (planned): the places M15 fills, dashed (state badge, percentage and change, advice); the unknown "
+     "Plateswarden (v0.14.0): the places M15 fills, dashed (state badge, percentage and change, advice); the unknown "
      "forms: reaction not known, health with no answer, no icon and no level when secret, a name with no answer",
-     "Plateswarden (prevista): i posti che riempie M15, tratteggiati (badge di stato, percentuale e variazione, "
+     "Plateswarden (v0.14.0): i posti che riempie M15, tratteggiati (badge di stato, percentuale e variazione, "
      "consiglio); le forme non note: reazione non nota, vita senza risposta, nessuna icona né livello se segreti, un "
      "nome senza risposta"),
 ]

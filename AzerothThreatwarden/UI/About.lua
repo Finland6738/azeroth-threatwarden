@@ -6,7 +6,7 @@
 -- Settings.AddPage built from the same cards; only the repository and Ko-fi are linked; no credits in the chat.
 --
 --   About.Lines()          the texts of the page: { title, version, purpose, purpose2, credits, permission, license,
---                          third, disclaimer }
+--                          third, techniques (with the `plates` switch), disclaimer }
 --   About.Build(holder, view) -> page   draws the page; the parts are fields of view.info: .logo, .nebula (the logo of
 --                          the theme), .links[id] (copy boxes), .cards
 local ADDON_NAME, ns = ...
@@ -47,6 +47,8 @@ function About.Lines()
 		permission = L["ABOUT_PERMISSION"]:format(About.GUILD),
 		license = L["ABOUT_LICENSE"]:format(About.LICENSE),
 		third = L["ABOUT_THIRD"],
+		-- the credits of the techniques of Plateswarden (ADR 0025), with its switch
+		techniques = ns.Features ~= nil and ns.Features.On("plates") and L["ABOUT_TECHNIQUES"] or nil,
 		disclaimer = L["ABOUT_DISCLAIMER"],
 	}
 end
@@ -134,6 +136,7 @@ function About.Build(holder, view)
 	Pages.CardText(c4, "H2", "text-1", L["ABOUT_LEGAL"], 0)
 	info.license = Pages.CardText(c4, "Body", "text-2", t.license, 8)
 	info.third = Pages.CardText(c4, "Body", "text-2", t.third, 6)
+	if t.techniques then info.techniques = Pages.CardText(c4, "Body", "text-2", t.techniques, 6) end
 	info.disclaimer = Pages.CardText(c4, "Small", "text-3", t.disclaimer, 12)
 
 	page.cards = { c1, c2, c3, c4 }

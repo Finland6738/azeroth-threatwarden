@@ -35,7 +35,7 @@ python -I -X utf8 tools/install_addon.py
 Azeroth Threatwarden. In the *AddOns* list it is the line *Azeroth Threatwarden: Plateswarden*: untick it to keep the
 game's nameplates, tick it again (then `/reload`) to get them back; its settings are kept either way. While it is
 loaded you can also turn it off from Threatwarden itself, without `/reload`. Plateswarden arrives in `v0.14.0`: until
-then the folder is there but does nothing. `/atw pw` says whether it is on, and how to enable it when it is unticked.
+then the folder is there but does nothing. `/atw pw` turns it off and on, and says how to enable it when it is unticked. What it does is on [[Plateswarden|Plateswarden]].
 
 ## Updating and removing
 

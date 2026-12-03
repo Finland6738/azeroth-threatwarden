@@ -112,6 +112,12 @@ All notable changes to this project are documented here. The format follows
   `v0.14.0`) says whether Plateswarden is on or off, or how to enable it when it is unticked; the card of M14.7 gets the
   on/off button. Release packages now carry both folders (the module does nothing while the switch is off), and
   `tools/install_addon.py` installs both. New ADR 0026; new open question Q76 (the module's folder name and title).
+- M14.7: the **Plateswarden settings**, behind the `plates` switch (off; nothing visible changes yet). Settings gets a
+  *Plateswarden* card with the on/off button at the top, the cast bar, the size and the level, the note that the enemy
+  nameplates are turned on with the game's key (and when they are off), which other nameplate addon stops Plateswarden
+  and its limits; with the module unticked the card only says how to enable it. `/atw pw`, `/atw pw on` and `/atw pw
+  off` turn it off and on. The Info page credits ThreatPlates and Plater for the technique. New manual page
+  *Plateswarden* in both languages and previews of the card.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

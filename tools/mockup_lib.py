@@ -59,6 +59,18 @@ def palette(name):
     return dict(re.findall(r'\["([\w-]+)"\]\s*=\s*hex\("(#[0-9A-Fa-f]{6})"\)', block))
 
 
+def plate_colours():
+    """The plate colours of UI/Theme.lua (the shared ones and the standard palette), keyed without `plate-`."""
+    source = _read("UI", "Theme.lua")
+    shared = source.split("local PLATE_SHARED = {", 1)[1].split("local function plates", 1)[0]
+    standard = source.split("Theme.PLATE_PALETTES = {", 1)[1].split("standard = plates({", 1)[1].split("}),", 1)[0]
+    pattern = r'\["plate-([\w-]+)"\]\s*=\s*(?:hex\("(#[0-9A-Fa-f]{6})"\)|rgba\(([\d.,\s]+)\))'
+    out = {}
+    for name, colour, rgba in re.findall(pattern, shared + standard):
+        out[{"cast-locked": "locked"}.get(name, name)] = colour or "rgba(%s)" % rgba.replace(" ", "")
+    return out
+
+
 def painted(name, html):
     """`html` with the state colours of the palette `name`."""
     style = "".join(f"--{token}:{colour};" for token, colour in palette(name).items())

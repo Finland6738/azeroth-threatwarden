@@ -546,6 +546,20 @@ da realizzare in **M13.4**, anche con l'interruttore `preaggro` spento. Per **ac
 - Un valore sbagliato torna al predefinito (in un profilo al preset, §3.11); *Reset settings* la riporta a `false`.
 - Non si salvano: il conteggio, le targhe viste, i motivi, i conteggi di `/atw debug` (SPEC-07 §9, PA-06).
 
+### 3.18 Le chiavi di Plateswarden (M14.7)
+
+Per **account**, fuori dai profili per ruolo; i predefiniti in `Config.PLATES_DEFAULTS`
+([SPEC-10 §10](SPEC-10-nameplates.md#10-impostazioni-card-e-comando)). **Nessuno schema nuovo**, come §3.14–§3.17: sono
+solo chiavi nuove; i predefiniti le aggiungono ai dati già salvati, un valore sbagliato torna al predefinito, *Reset
+settings* le riporta ai predefiniti.
+
+| Percorso | Tipo | Predefinito | Regola |
+|---|---|---|---|
+| `settings.plates.enabled` | booleano | `true` | — |
+| `settings.plates.cast` | booleano | `true` | — |
+| `settings.plates.size` | stringa | `medium` | `small`, `medium`, `large` |
+| `settings.plates.level` | booleano | `true` | — |
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione

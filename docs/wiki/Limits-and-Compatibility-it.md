@@ -121,6 +121,18 @@ Oltre a ogni riga della tabella qui sopra:
   riquadri del raid;
 - se i segni sui riquadri del raid causano taint o azioni bloccate.
 
+## Plateswarden
+
+*Dalla `v0.14.0`*, non verificato in gioco ([[Plateswarden|Plateswarden-it]]):
+
+- Le targhe dei nemici devono essere accese, con il tasto del gioco: l'addon non scrive mai quell'opzione.
+- Ciò che il gioco disegna dentro la propria targa nemica (per esempio i segni delle missioni) si nasconde con lei.
+- Le parti della targa dell'addon fuori dalla barra della vita del gioco potrebbero non essere cliccabili.
+- I giocatori nemici, le unità amiche e la tua targa tengono le targhe del gioco.
+- Con un altro addon di targhe (Plater, ThreatPlates, TidyPlates, Kui_Nameplates, NeatPlates, ElvUI) resta spento.
+- Quali valori il gioco tiene segreti sulle targhe, e se nascondere la sua targa è sicuro in combattimento, è la
+  verifica aperta P14.
+
 ## Altri addon
 
 Azeroth Threatwarden è indipendente: non richiede altri addon e non scambia dati con nessuno. Non copia nulla da altri

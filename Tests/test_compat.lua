@@ -26,7 +26,7 @@ local SPEC_IDS = {
 	-- the nameplates (M14.3, SPEC-10 §12)
 	"unit.Reaction", "unit.IsPlayer", "unit.PlayerControlled", "unit.IsTapDenied", "unit.WidgetsOnly",
 	"unit.IsGameObject", "unit.Level", "unit.IsBossMob", "unit.RaidMarker", "unit.Health", "unit.Cast",
-	"plates.ForUnit", "secret.SpellCasting", "plates.Hook", "plates.BarEnums", "addon.IsLoaded",
+	"plates.ForUnit", "secret.SpellCasting", "plates.Hook", "plates.BarEnums", "plates.EnemyShown", "addon.IsLoaded",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.

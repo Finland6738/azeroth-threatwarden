@@ -48,6 +48,7 @@ Che cosa non può fare, che cosa dipende dal gioco e che cosa non è ancora veri
 | Guardare uno scontro passato (dalla `v0.4.0`) | [[Report dei combattimenti|Combat-Reports-it]] |
 | Confrontare gli scontri ed esportarli (dalla `v0.6.0`) | [[Analytics della threat|Threat-Analytics-it]] |
 | Tenere d'occhio gli altri nemici di un pull (dalla `v0.7.0`) | [[Dungeon Focus|Dungeon-Focus-it]] |
+| Usare le targhe nemiche dell'addon (dalla `v0.14.0`) | [[Plateswarden|Plateswarden-it]] |
 | Cambiarne aspetto, lingua o finestra | [[Impostazioni|Settings-it]] |
 | Sapere chi l'ha fatto | [[Informazioni e crediti|About-it]] |
 | Sapere cosa posso scrivere e cosa fa la finestra | [[Comandi|Commands-it]] |

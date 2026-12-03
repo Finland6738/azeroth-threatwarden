@@ -59,6 +59,7 @@ local function alertsOn() return ns.Features ~= nil and ns.Features.On("alerts")
 local function coachOn() return ns.Features ~= nil and ns.Features.On("coach") end
 local function signalsOn() return ns.Features ~= nil and ns.Features.On("rolesignals") end
 local function pullOn() return ns.Features ~= nil and ns.Features.On("timetopull") end
+local function platesOn() return ns.Features ~= nil and ns.Features.On("plates") and ns.Plates ~= nil end
 local function recordingOn() return ns.Features ~= nil and ns.Features.On("recording") end
 local function focusOn() return ns.Features ~= nil and ns.Features.On("multitarget") end
 local function heatmapOn() return ns.Features ~= nil and ns.Features.On("heatmap") end
@@ -901,6 +902,54 @@ local function refreshAlerts(f)
 	if f.coach then f.coach.control:SetOn(get("account.settings.coach.enabled") ~= false, true) end
 end
 
+local PLATES = "account.settings.plates."
+
+-- The *Plateswarden* card (M14.7, SPEC-10 §10), only with the `plates` switch on: on or off at the top (the owner's
+-- decision of 2026-12-03), *Cast bar*, *Size*, *Level*, why another nameplate addon stops the plates, the game's key for
+-- the enemy nameplates and the limits. Without the module (unticked in the AddOns list, or of another version) the card
+-- says only how to enable it; the saved settings stay as they are (ADR 0026).
+local function buildPlates(view, f, page)
+	local card = View.StackCard(page.frame)
+	View.CardText(card, "H2", "text-1", L["PLATES_TITLE"], 0)
+	local module = ns.Plates.Module()
+	if module ~= "loaded" then
+		local key = module == "version" and "CMD_PW_VERSION" or "CMD_PW_MISSING"
+		f.platesMissing = View.CardText(card, "Body", "text-2", L[key]:format(ns.Plates.MODULE_TITLE), 8)
+		return card
+	end
+	f.platesEnabled = switch(view, card, PLATES .. "enabled", L["PLATES_ENABLED"])
+	f.platesStopped = View.CardText(card, "Small", "warn", "", 2)
+	f.platesStopped:Hide()
+	f.platesCast = switch(view, card, PLATES .. "cast", L["PLATES_CAST"])
+	local sizes = {}
+	for i, id in ipairs(ns.Config.PLATE_SIZES) do sizes[i] = { id = id, text = L["PLATES_SIZE_" .. id:upper()] } end
+	f.platesSize = segment(view, card, PLATES .. "size", L["PLATES_SIZE"], sizes)
+	f.platesLevel = switch(view, card, PLATES .. "level", L["PLATES_LEVEL"])
+	f.platesKey = View.CardText(card, "Small", "text-2", L["PLATES_KEY_NOTE"], 12)
+	f.platesLimits = View.CardText(card, "Small", "text-3", L["PLATES_LIMITS"], 8)
+	statusLine(card)
+	return card
+end
+
+local function refreshPlates(f)
+	local defaults = ns.Config.PLATES_DEFAULTS
+	local function value(key)
+		local v = get(PLATES .. key)
+		if v == nil then v = defaults[key] end
+		return v
+	end
+	f.platesEnabled.control:SetOn(value("enabled") == true, true)
+	f.platesCast.control:SetOn(value("cast") == true, true)
+	f.platesSize.control:Select(value("size"))
+	f.platesLevel.control:SetOn(value("level") == true, true)
+	local other = ns.Plates.stoppedBy
+	f.platesStopped:SetText(other and L["PLATES_STOPPED_BY"]:format(other) or "")
+	f.platesStopped:SetShown(other ~= nil)
+	local off = Compat.EnemyPlatesShown() == false
+	f.platesKey:SetText(L[off and "PLATES_OFF_NOTE" or "PLATES_KEY_NOTE"])
+	Theme.Text(f.platesKey, off and "warn" or "text-2")
+end
+
 local SIGNALS = "account.settings.signals."
 
 -- The *Signals* card (M12.4, SPEC-04 §8.8), after *Alerts*, only with the `rolesignals` and `coach` switches: the three
@@ -1101,6 +1150,7 @@ local function refreshSettings(view, f)
 	if f.warning then refreshMonitor(f) end
 	if f.mobsMax then refreshFocus(f) end
 	if f.heatRows then refreshHeatmap(f) end
+	if f.platesEnabled then refreshPlates(f) end
 	if f.cooldown then refreshAlerts(f) end
 	if f.sigDrop then refreshSignals(f) end
 	if f.when then refreshRecording(f) end
@@ -1140,6 +1190,10 @@ local function buildSettingsPage(holder, view)
 	if heatmapOn() then
 		f.heatmapCard = buildHeatmap(view, f, page)
 		page.cards[#page.cards + 1] = f.heatmapCard
+	end
+	if platesOn() then
+		f.platesCard = buildPlates(view, f, page)
+		page.cards[#page.cards + 1] = f.platesCard
 	end
 	if alertsOn() then
 		f.alertsCard = buildAlerts(view, f, page)

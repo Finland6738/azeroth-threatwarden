@@ -1,0 +1,49 @@
+# Plateswarden
+
+*Italiano: [[Plateswarden|Plateswarden-it]]*
+
+> **Arrives in `v0.14.0`.** The code is in the folder already but stays off until then, and nothing of it has been tried
+> in the game.
+
+**Plateswarden** draws Azeroth Threatwarden's own **enemy nameplates** in place of the game's. Friendly units, your own
+plate and enemy players keep the game's plates.
+
+![The plates: hostile, neutral and tapped mobs, the classification icons, the target, a raid marker and cast bars](../specs/mockups/previews/plates-kinds-nebula.webp)
+
+## What a plate shows
+
+| Part | What you see |
+|---|---|
+| Health bar | red for a hostile enemy, yellow for a neutral one, grey for one that already belongs to others; the colours follow the palette of [[Settings|Settings]] |
+| Name and level | the level is `??` for an enemy far above you |
+| Classification icon | dragon: raid boss; skull: world or dungeon boss; star: elite; eye: rare; crown: rare elite |
+| Raid marker | as the game gives it |
+| Target line | under the plate of your target |
+| Cast bar | the spell and its icon, filling for a cast and emptying for a channel; a lock when it cannot be interrupted |
+
+What the game does not say is shown as unknown or left out, never guessed: a dashed contour for a reaction not known,
+*Unknown* for a name, no icon or level when the game keeps them secret. Health, names and casts are handed to the
+game's own bars without being read.
+
+![The unknown forms of a plate](../specs/mockups/previews/plates-unknown-nebula.webp)
+
+## Turning it on and off
+
+- Turn the **enemy nameplates** on with the game's key: the addon never changes that option itself.
+- In [[Settings|Settings#plateswarden]], the *Plateswarden* card turns the plates on or off at once and sets the cast
+  bar, the size and the level. The same with `/atw pw`, `/atw pw on` and `/atw pw off` ([[Commands|Commands]]).
+- Plateswarden is a separate addon, *Azeroth Threatwarden: Plateswarden* in the game's *AddOns* list: untick it and
+  type `/reload` to be without it ([[Installation|Installation#the-second-folder-plateswarden]]). Your settings stay
+  saved.
+- With **Plater, ThreatPlates, TidyPlates, Kui_Nameplates, NeatPlates or ElvUI** loaded, Plateswarden stays off and
+  says which one draws the nameplates.
+
+![The Plateswarden card, and the card when the module is not enabled](../specs/mockups/previews/settings-plates-nebula.webp)
+
+*Design previews, not screenshots: drawn from the addon's own layout and texts, because the addon has not been run in the game yet ([all previews](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*
+
+## Limits
+
+You click the game's plate, which is still there under the addon's, so parts outside its health bar may not select the
+enemy. What the game draws inside its own enemy plate (quest marks, for example) is hidden with it. More on
+[[Limits and Compatibility|Limits-and-Compatibility]].
