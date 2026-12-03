@@ -30,7 +30,9 @@ the drawn plates in their own addon folder, the card, the command and the manual
 > strings and the settings stay in the core ([ADR 0026](../adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)).
 >
 > **Order with M13.** M13.3 (the count of hostile nameplates) reads the nameplate units through the layer of M14.3, so
-> M14.1–M14.3 come before M13.3; `v0.13.0` is still released before `v0.14.0`.
+> M14.1–M14.3 come before M13.3; (2026-12-03: both came out together in `v0.14.0`; there is no `v0.13.0`.)
+
+*Released (2026-12-03): in `v0.14.0` with the switch off ([SPEC-09 Q79](../specs/SPEC-09-risks-open-questions.md)).*
 
 | Step | Model | Effort |
 |---|---|---|
@@ -328,4 +330,7 @@ and the game's plates are never touched.
   and CurseForge draft status; the dry run (with `--long`), then the tag `v0.14.0` and its GitHub Release, on the
   owner's word as for the other releases.
 - Done when:
-  - [ ] The switch is on, the checks and the dry run are green, and the tag `v0.14.0` and its GitHub Release exist.
+  - [x] The switch is on, the checks and the dry run are green, and the tag `v0.14.0` and its GitHub Release exist.
+- *Done (2026-12-03):* released inside **`v0.14.0`** (one release for M13 and M14, no `v0.13.0`; SPEC-09 Q79, ADR 0014
+  update) with the `plates` switch **off**: no `SHIPPED_ON` change. Turning it on waits for the answer of P14 and the
+  [M14 checklist](../checklists/M14.md), in a later version.

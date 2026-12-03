@@ -1310,8 +1310,8 @@ MONITOR_KINDS = [
      "Settings: the Signals card (role signals), with and without Time-to-Pull",
      "Impostazioni: la card Segnali (segnali di ruolo), con e senza il Time-to-Pull"),
     ("settings-plates", settings_plates, ["nebula", "warden"],
-     "Settings: the Plateswarden card (planned for v0.14.0), and the same card with the module not enabled",
-     "Impostazioni: la card Plateswarden (prevista per la v0.14.0), e la stessa card con il modulo non abilitato"),
+     "Settings: the Plateswarden card (behind a switch), and the same card with the module not enabled",
+     "Impostazioni: la card Plateswarden (dietro un interruttore), e la stessa card con il modulo non abilitato"),
     ("settings-alerts", settings_alerts, ["nebula", "warden"],
      "Settings: the Alerts card with the note of the game's own threat warning",
      "Impostazioni: la card Avvisi con la nota dell'avviso della threat del gioco"),
@@ -1690,16 +1690,16 @@ def plates_unknown(theme):
 
 PLATE_KINDS = [
     ("plates-kinds", plates_kinds, THEMES,
-     "Plateswarden (v0.14.0, behind a switch): hostile red, neutral yellow, tapped grey; the classification icon on its disc "
+     "Plateswarden (behind a switch): hostile red, neutral yellow, tapped grey; the classification icon on its disc "
      "(star elite, eye rare, crown rare elite, skull boss, dragon raid boss); the target's line; a marker; cast bars, one "
      "that cannot be interrupted",
-     "Plateswarden (v0.14.0, dietro un interruttore): ostile rossa, neutrale gialla, già di altri grigia; l'icona di classificazione "
+     "Plateswarden (dietro un interruttore): ostile rossa, neutrale gialla, già di altri grigia; l'icona di classificazione "
      "sul dischetto (stella élite, occhio raro, corona raro élite, teschio boss, drago boss di raid); la linea del "
      "bersaglio; un marker; barre di cast, una non interrompibile"),
     ("plates-unknown", plates_unknown, THEMES,
-     "Plateswarden (v0.14.0): the places M15 fills, dashed (state badge, percentage and change, advice); the unknown "
+     "Plateswarden (behind a switch): the places M15 fills, dashed (state badge, percentage and change, advice); the unknown "
      "forms: reaction not known, health with no answer, no icon and no level when secret, a name with no answer",
-     "Plateswarden (v0.14.0): i posti che riempie M15, tratteggiati (badge di stato, percentuale e variazione, "
+     "Plateswarden (behind a switch): i posti che riempie M15, tratteggiati (badge di stato, percentuale e variazione, "
      "consiglio); le forme non note: reazione non nota, vita senza risposta, nessuna icona né livello se segreti, un "
      "nome senza risposta"),
 ]

@@ -131,7 +131,7 @@ Oltre a ogni riga della tabella qui sopra:
 
 ## Plateswarden
 
-*Dalla `v0.14.0`*, non verificato in gioco ([[Plateswarden|Plateswarden-it]]):
+*Spento nella `v0.14.0`*, non verificato in gioco ([[Plateswarden|Plateswarden-it]]):
 
 - Le targhe dei nemici devono essere accese, con il tasto del gioco: l'addon non scrive mai quell'opzione.
 - Ciò che il gioco disegna dentro la propria targa nemica (per esempio i segni delle missioni) si nasconde con lei.

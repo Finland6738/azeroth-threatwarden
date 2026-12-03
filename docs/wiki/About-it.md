@@ -15,7 +15,7 @@ dei combattimenti. Funziona solo nel tuo client: nulla esce dal tuo computer
   Il logo NEBULA è usato con il permesso della gilda.
 
 Il modo in cui [[Plateswarden|Plateswarden-it]] crea e riempie le sue targhe è stato appreso da **ThreatPlates** e
-**Plater**. Il codice è riscritto: nulla del loro è copiato. Lo dice anche la pagina Info, dalla `v0.14.0`.
+**Plater**. Il codice è riscritto: nulla del loro è copiato. Lo dice anche la pagina Info, quando Plateswarden sarà acceso.
 
 ## In gioco
 

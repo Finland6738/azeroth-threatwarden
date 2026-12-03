@@ -7,6 +7,75 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
+  switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
+  (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
+  percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
+  For each mob the two closest units that are not the holder or a designated tank are read on every read of it; a time
+  needs at least 5 readings over 2 s in a 5 s window, so the rotation reads the mobs near the pull on every tick,
+  within half of its budget and without a single extra read. *State only* mobs show their state without a time,
+  unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
+  only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
+  both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
+- M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
+  the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
+  percentage (not the holder, not a designated tank; one since M11.4) and reads them on every read of the mob, each with a ring of 16
+  samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
+  hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
+  medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
+  second comes only from readable raw values. The *hot* mobs (a followed unit near the pull) are read on every tick
+  after the marked and DANGER ones, within half of the read budget, never over it, allocating nothing; the monitored
+  mob takes the monitor's own time and feeds its rings from the monitor at most every 0.5 s. With the switch on the
+  order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
+  *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
+  trace), and the monitor does not change.
+- M11.3: the time to pull on screen, behind the same `timetopull` switch (**off**). In the list of the Dungeon Focus,
+  in the Monitor tab and in the mob window, a ***Pull in* column** left of the percentage: `~4 s` with the predict icon
+  (dimmer with medium confidence), `—` without a time, nothing on an unknown row, never `0`. The room comes from the
+  middle of the row: the name of who holds the mob goes first, then the name of the closest, and the time and the
+  percentage stay at the minimum width in both languages. A row's tooltip gives the time (*may*, *about*, predicted),
+  the trend, the raw percentage, the net threat per second and the age, each with its category, or why one is missing.
+  The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
+  other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
+  number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
+- M11.4: the cost of the time to pull, measured offline in long pulls of 8 and 12 mobs (mixed outcomes, stale mobs,
+  pins, mobs forgotten and coming back, a `/reload` in combat) against the same pulls with the switch off. Each mob now
+  has **one** followed unit instead of two (SPEC-09 Q52): with two the mobs tick cost 8–17 % more than with the switch off, over the 8 % limit;
+  with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
+  time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
+  not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+
+## [0.14.0] - 2026-12-03
+
+One release for milestones M13 and M14: there is no `v0.13.0` (owner's decision of 2026-12-03, SPEC-09 Q79). **Not
+verified in the game**: no probe answer or in-game checklist exists for what is below.
+
+### What you get
+
+- The fix of the window's title bar error (below).
+- A second folder in the zip, `AzerothThreatwarden_Plateswarden`, listed in the game's AddOns list as *Azeroth
+  Threatwarden: Plateswarden*. It does nothing in this version.
+
+### Included but switched off
+
+- **Plateswarden**, the addon's own enemy nameplates (switch `plates`), and the **pre-aggro count** of hostile
+  nameplates not in combat (switch `preaggro`) are in the code and **off**: nothing of them is shown, no game event
+  is registered for them and no frame of the game is touched. They need the answers of the in-game probe questions
+  P14 and P13, which nobody has run yet; a later version turns them on.
+- `/atw pw` answers *This arrives in a later version.*
+
+### Fixed
+
+- The window no longer raises `UI/Window.lua:416: bad argument #1 to 'SetWidth'` the first time it opens by itself
+  (at a fight or a group, the window left closed on a wide tab). The state pill had no width until its first state,
+  and the client laid the title bar out inside a `GetWidth` that resolved the window's new size while it was still
+  being placed: the pill now starts at the width of its icon (a word width that is not a number counts as none), and
+  the size handler waits until the window is in its place, which then lays everything out once. The test client now
+  refuses a size that is not a number and runs `OnSizeChanged` inside the read that resolves a new size, as the game
+  does.
+
+### Built in this version (details)
+
 - M13.5: the in-game checklist [M13](docs/checklists/M13.md) for the pre-aggro count and line (not run yet).
 - M13.4: the **pre-aggro line** (behind the `preaggro` switch, off): out of combat, in a group or an instance, the
   compact Monitor says how many hostile nameplates are not in combat and *may join a pull*, as a hypothesis, or that
@@ -124,43 +193,6 @@ All notable changes to this project are documented here. The format follows
   and its limits; with the module unticked the card only says how to enable it. `/atw pw`, `/atw pw on` and `/atw pw
   off` turn it off and on. The Info page credits ThreatPlates and Plater for the technique. New manual page
   *Plateswarden* in both languages and previews of the card.
-- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
-  switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
-  (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
-  percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
-  For each mob the two closest units that are not the holder or a designated tank are read on every read of it; a time
-  needs at least 5 readings over 2 s in a 5 s window, so the rotation reads the mobs near the pull on every tick,
-  within half of its budget and without a single extra read. *State only* mobs show their state without a time,
-  unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
-  only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
-  both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
-- M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
-  the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
-  percentage (not the holder, not a designated tank; one since M11.4) and reads them on every read of the mob, each with a ring of 16
-  samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
-  hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
-  medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
-  second comes only from readable raw values. The *hot* mobs (a followed unit near the pull) are read on every tick
-  after the marked and DANGER ones, within half of the read budget, never over it, allocating nothing; the monitored
-  mob takes the monitor's own time and feeds its rings from the monitor at most every 0.5 s. With the switch on the
-  order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
-  *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
-  trace), and the monitor does not change.
-- M11.3: the time to pull on screen, behind the same `timetopull` switch (**off**). In the list of the Dungeon Focus,
-  in the Monitor tab and in the mob window, a ***Pull in* column** left of the percentage: `~4 s` with the predict icon
-  (dimmer with medium confidence), `—` without a time, nothing on an unknown row, never `0`. The room comes from the
-  middle of the row: the name of who holds the mob goes first, then the name of the closest, and the time and the
-  percentage stay at the minimum width in both languages. A row's tooltip gives the time (*may*, *about*, predicted),
-  the trend, the raw percentage, the net threat per second and the age, each with its category, or why one is missing.
-  The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
-  other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
-  number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
-- M11.4: the cost of the time to pull, measured offline in long pulls of 8 and 12 mobs (mixed outcomes, stale mobs,
-  pins, mobs forgotten and coming back, a `/reload` in combat) against the same pulls with the switch off. Each mob now
-  has **one** followed unit instead of two (SPEC-09 Q52): with two the mobs tick cost 8–17 % more than with the switch off, over the 8 % limit;
-  with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
-  time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
-  not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 - M13.1: feasibility check of *pre-aggro* (SPEC-07 §9, for `v0.13.0`, behind the `preaggro` switch, which arrives in
   M13.3): the owner's idea C, a warning before a pull, checked against the API dump and the probe. A **body pull**, a
   **patrol** walking in and **which mob will join** are **not feasible**: no aggro radius, mob link or patrol path is
@@ -192,16 +224,6 @@ All notable changes to this project are documented here. The format follows
   *at least*, and the enemy nameplates switched off in the game are said as such, never as zero. Never a name, a
   position, a distance or a CVar written. New `Compat.CountUnit` (strict yes/no answers) and capability `preAggro`;
   the *Pre-aggro* section of `/atw debug`. A full pass of 40 plates measures 106 900 instructions and no allocation.
-
-### Fixed
-
-- The window no longer raises `UI/Window.lua:416: bad argument #1 to 'SetWidth'` the first time it opens by itself
-  (at a fight or a group, the window left closed on a wide tab). The state pill had no width until its first state,
-  and the client laid the title bar out inside a `GetWidth` that resolved the window's new size while it was still
-  being placed: the pill now starts at the width of its icon (a word width that is not a number counts as none), and
-  the size handler waits until the window is in its place, which then lays everything out once. The test client now
-  refuses a size that is not a number and runs `OnSizeChanged` inside the read that resolves a new size, as the game
-  does.
 
 ## [0.12.0] - 2026-12-02
 

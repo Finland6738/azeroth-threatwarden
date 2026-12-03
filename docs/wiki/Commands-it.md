@@ -28,7 +28,7 @@ compaiono solo nella tua finestra di chat, nella lingua dell'addon; nulla viene 
 | `/atw profile tank` | sceglie un profilo a mano: `tank`, `healer` o `dps`; in combattimento vale dopo lo scontro |
 | `/atw profile auto` | il profilo torna a seguire il ruolo che ti dà il gruppo |
 | `/atw view` | dalla `v0.9.0`: mostra ogni parte che lo [zero-clutter](Threat-Monitor-it#zero-clutter) ha nascosto, fino alla fine dello scontro; se non c'è nulla di nascosto apre la [card Vista in combattimento](Settings-it#vista-in-combattimento) |
-| `/atw pw` | dalla `v0.14.0`: spegne [Plateswarden](Plateswarden-it), o lo riaccende, e dice com'è ora; dice come abilitarlo quando non ha la spunta |
+| `/atw pw` | spento nella `v0.14.0` (lo dice); con Plateswarden acceso: spegne [Plateswarden](Plateswarden-it), o lo riaccende, e dice com'è ora; dice come abilitarlo quando non ha la spunta |
 | `/atw pw on`, `/atw pw off` | lo accende o lo spegne |
 
 Prima della loro versione, `/atw reports`, `/atw replay`, `/atw focus`, `/atw profile`, `/atw view` e `/atw pw`

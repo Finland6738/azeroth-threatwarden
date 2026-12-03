@@ -29,6 +29,8 @@ Nothing of the code is built yet.*
 > if P13 shows the hint can be read. The hint needs the game's enemy nameplates, which the addon never turns on
 > (as M7, SPEC-07 §1.2).
 
+*Released (2026-12-03): in `v0.14.0` with the switch off ([SPEC-09 Q79](../specs/SPEC-09-risks-open-questions.md)).*
+
 | Step | Model | Effort |
 |---|---|---|
 | M13.1 Feasibility check against the API dump and the probe | Opus | high |
@@ -192,5 +194,8 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
   (standing approval) and its GitHub Release; CurseForge only if set up (Q6). If P13 says it cannot: the code is
   removed or stays off, *not feasible* is documented as in M13.1, and no tag is made.
 - Done when:
-  - [ ] Either the switch is on and the tag `v0.13.0` and its GitHub Release exist after green checks and dry run, or
+  - [x] Either the switch is on and the tag `v0.13.0` and its GitHub Release exist after green checks and dry run, or
     the milestone is closed as not feasible with the reasons written.
+- *Done (2026-12-03):* released inside **`v0.14.0`** (one release for M13 and M14, no `v0.13.0`; SPEC-09 Q79, ADR 0014
+  update) with the `preaggro` switch **off**: no `SHIPPED_ON` change. Turning it on waits for the answer of P13 and the
+  [M13 checklist](../checklists/M13.md), in a later version.

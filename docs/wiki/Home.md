@@ -7,7 +7,10 @@
 **Know your threat. Understand your mistakes. Prevent aggro loss.** Azeroth Threatwarden is a threat monitor, threat
 coach and combat analysis addon for World of Warcraft: Forever.
 
-> **Latest: [`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** adds role signals to the Threat Coach; not verified in the
+> **Latest: [`v0.14.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.14.0)** fixes a window error and ships **Plateswarden** (own enemy nameplates) and the **pre-aggro
+> count switched off**, until their in-game checks; not verified in the game.
+>
+> **[`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** adds role signals to the Threat Coach; not verified in the
 > game. [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0) added a window of its own for the mobs and the Settings window.
 
 > **[`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) adds *Why did we lose aggro?*** to zero-clutter (`v0.9.0`) and the features of `v1.0.0-rc.1`: after a fight, a card
@@ -48,7 +51,7 @@ What it cannot do, what depends on the game and what is not verified yet:
 | Look at a past fight (from `v0.4.0`) | [[Combat Reports|Combat-Reports]] |
 | Compare fights and export them (from `v0.6.0`) | [[Threat Analytics|Threat-Analytics]] |
 | Watch the other mobs of a pull (from `v0.7.0`) | [[Dungeon Focus|Dungeon-Focus]] |
-| Use the addon's own enemy nameplates (from `v0.14.0`) | [[Plateswarden|Plateswarden]] |
+| Use the addon's own enemy nameplates (switched off for now) | [[Plateswarden|Plateswarden]] |
 | Change its look, language or window | [[Settings|Settings]] |
 | Know who made it | [[About and credits|About]] |
 | See what I can type, and what the window does | [[Commands|Commands]] |

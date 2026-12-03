@@ -1321,7 +1321,7 @@ con una **verifica di fattibilità** e costruisce solo ciò che non inventa dati
 si può costruire come **ipotesi** (il conteggio delle targhe ostili non in combattimento, §9.4), e si rilascia solo se
 la nuova domanda del probe **P13** ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p13--targhe-nemiche-fuori-dal-combattimento))
 dice che le risposte si leggono; le altre tre **non sono fattibili** (§9.2). Dietro l'interruttore **`preaggro`**
-(nuovo in M13.3), spento su `main` fino a M13.R (`v0.13.0`, dopo la `v0.12.0` e solo con la risposta di P13). Risposte
+(nuovo in M13.3), spento su `main` e nella `v0.14.0` (2026-12-03, SPEC-09 Q79; non esiste una `v0.13.0`): lo accende una versione successiva, solo con la risposta di P13. Risposte
 proposte in [SPEC-09 Q57–Q59](SPEC-09-risks-open-questions.md), decisioni
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D45–D46, rischio R18.
 

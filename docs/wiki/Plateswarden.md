@@ -2,8 +2,8 @@
 
 *Italiano: [[Plateswarden|Plateswarden-it]]*
 
-> **Arrives in `v0.14.0`.** The code is in the folder already but stays off until then, and nothing of it has been tried
-> in the game.
+> **Switched off in `v0.14.0`: a later version turns it on.** The code is in the folder already, and nothing of it has been
+> tried in the game.
 
 **Plateswarden** draws Azeroth Threatwarden's own **enemy nameplates** in place of the game's. Friendly units, your own
 plate and enemy players keep the game's plates.

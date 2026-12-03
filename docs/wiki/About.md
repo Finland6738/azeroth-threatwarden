@@ -14,7 +14,7 @@ Forever. It runs only in your client: nothing leaves your computer ([[Privacy an
   The NEBULA logo is used with the guild's permission.
 
 The way [[Plateswarden|Plateswarden]] creates and fills its nameplates was learned from **ThreatPlates** and
-**Plater**. The code is rewritten: none of theirs is copied. The Info page says so too, from `v0.14.0`.
+**Plater**. The code is rewritten: none of theirs is copied. The Info page says so too, once Plateswarden is switched on.
 
 ## In the game
 

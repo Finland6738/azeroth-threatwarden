@@ -11,8 +11,8 @@ local function A() return AzerothThreatwarden end
 -- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility). `zeroclutter` (M9.2) stays
 -- on from v0.9.0 (owner's decision of 2026-11-30, ADR 0014). `aggrolost` (M10.2) on from v0.10.0
 -- (owner's decision of 2026-11-30, ADR 0014). `timetopull` (M11.2) stays off until M11.R (v1.3.0, after v1.0.0).
--- `rolesignals` (M12.2) on from v0.12.0 (M12.R). `plates` (M14.3) stays off until M14.R (v0.14.0, with P14).
--- `preaggro` (M13.3) stays off until M13.R (v0.13.0, only with the answer of P13).
+-- `rolesignals` (M12.2) on from v0.12.0 (M12.R). `plates` (M14.3) and `preaggro` (M13.3) ship off in v0.14.0
+-- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13.
 local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget",
 	"plates", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
 local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,

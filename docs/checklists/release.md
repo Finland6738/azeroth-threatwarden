@@ -91,8 +91,8 @@ and changes the specifications and the code where the answers ask for it. If M0.
 | P10 | Cost of reading | | |
 | P11 | Blocks and restrictions | | |
 | P12 | `/reload` and logout in combat | | |
-| P13 | Enemy nameplates out of combat (for the pre-aggro of [M13](../roadmap/M13-pre-aggro.md); its answer decides `v0.13.0`) | | |
-| P14 | Enemy nameplates, their secrets and the game's plate frames, with the alpha trial and the taint log on (for *Plateswarden* of [M14](../roadmap/M14-nameplates.md); its answer decides `v0.14.0`) | | |
+| P13 | Enemy nameplates out of combat (for the pre-aggro of [M13](../roadmap/M13-pre-aggro.md); its answer decides when `preaggro` is turned on) | | |
+| P14 | Enemy nameplates, their secrets and the game's plate frames, with the alpha trial and the taint log on (for *Plateswarden* of [M14](../roadmap/M14-nameplates.md); its answer decides when `plates` is turned on) | | |
 | M0.7 | `docs/spike/M0-results.md` written, specifications and code updated | | |
 
 ## 4. The checklists M1 to M8

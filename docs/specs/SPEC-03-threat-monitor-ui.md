@@ -577,7 +577,7 @@ inglese.
 | `mute` | silenzia gli avvisi fino alla fine del combattimento (fuori dal combattimento, del prossimo); di nuovo li riaccende ([SPEC-04 §1.5](SPEC-04-alerts-coach.md#15-opzioni-esclusioni-e-silenzio)) | M3 |
 | `reports` | apre la scheda Reports ([SPEC-05 §3.6](SPEC-05-recording-report-replay.md#36-la-scheda-reports-e-la-card-recording-m45)); con l'interruttore spento risponde *This arrives in v0.4.0.* | M4.5 |
 | `view` | mostra fino alla fine del combattimento ciò che lo zero-clutter ha nascosto, come il pulsante `eye`; senza nulla di nascosto apre la card *Combat view* (§7.7); con l'interruttore spento risponde *This arrives in v1.1.0.* | M9.4 |
-| `pw` | `/atw pw`, `/atw pw on`, `/atw pw off`: accende o spegne *Plateswarden* e dice com'è ora ([SPEC-10 §10](SPEC-10-nameplates.md#10-impostazioni-card-e-comando)); con l'interruttore `plates` spento risponde *This arrives in v0.14.0.* | M14.7 |
+| `pw` | `/atw pw`, `/atw pw on`, `/atw pw off`: accende o spegne *Plateswarden* e dice com'è ora ([SPEC-10 §10](SPEC-10-nameplates.md#10-impostazioni-card-e-comando)); con l'interruttore `plates` spento risponde *This arrives in a later version.* (dalla `v0.14.0`, SPEC-09 Q79) | M14.7 |
 
 Un comando sconosciuto risponde *Unknown command: <x>. Type /atw help.*; un comando di una parte spenta in `Features`
 risponde *This arrives in v0.N.0.* e non fa nulla.

@@ -59,6 +59,7 @@ ns.Locale.Register("enUS", {
 	CMD_READ_ONLY = "Nothing was changed: your saved data is read-only (see /atw debug).",
 	CMD_UNKNOWN = "Unknown command: %s. Type /atw help.",
 	CMD_LATER = "This arrives in %s.",
+	CMD_LATER_UNSET = "This arrives in a later version.",
 	CMD_PW_MISSING = "Plateswarden is not enabled. Tick \"%s\" in the game's AddOns list, then type /reload.",
 	CMD_PW_VERSION = "\"%s\" comes from another version of Azeroth Threatwarden. Install both folders of the same version, then type /reload.",
 	CMD_PW_ON = "Plateswarden is on: the enemy nameplates are the addon's.",

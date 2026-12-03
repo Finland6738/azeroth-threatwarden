@@ -58,6 +58,7 @@ ns.Locale.Register("itIT", {
 	CMD_READ_ONLY = "Nulla è cambiato: i dati salvati sono in sola lettura (vedi /atw debug).",
 	CMD_UNKNOWN = "Comando sconosciuto: %s. Scrivi /atw help.",
 	CMD_LATER = "Arriva nella %s.",
+	CMD_LATER_UNSET = "Arriva in una versione successiva.",
 	CMD_PW_MISSING = "Plateswarden non è abilitato. Metti la spunta a \"%s\" nella lista AddOns del gioco, poi scrivi /reload.",
 	CMD_PW_VERSION = "\"%s\" è di un'altra versione di Azeroth Threatwarden. Installa le due cartelle della stessa versione, poi scrivi /reload.",
 	CMD_PW_ON = "Plateswarden è attivo: le targhe dei nemici sono quelle dell'addon.",

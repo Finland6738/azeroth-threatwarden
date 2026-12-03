@@ -20,8 +20,8 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M10** | [M10-aggro-lost.md](M10-aggro-lost.md) | "Why did we lose aggro?": the *Aggro lost* card from the recorded samples (idea D) | 5 + R | `v0.10.0` |
 | **M11** | [M11-time-to-pull.md](M11-time-to-pull.md) | Time-to-Pull per mob in the Dungeon Focus, for every probe outcome (idea A) | 5 + R | `v0.11.0` |
 | **M12** | [M12-role-signals.md](M12-role-signals.md) | Adaptive role signals; a threat drop seen in the samples as a hypothesis (idea B) | 5 + R | `v0.12.0` |
-| **M13** | [M13-pre-aggro.md](M13-pre-aggro.md) | Pre-aggro, **feasibility first**: at most hostile nameplates not in combat, as a hypothesis (idea C) | 5 + R | `v0.13.0`, only if feasible |
-| **M14** | [M14-nameplates.md](M14-nameplates.md) | Threatwarden's own enemy nameplates (*Plateswarden*): health, name, classification icon, marker, target, cast bar | 8 + R | `v0.14.0` |
+| **M13** | [M13-pre-aggro.md](M13-pre-aggro.md) | Pre-aggro, **feasibility first**: at most hostile nameplates not in combat, as a hypothesis (idea C) | 5 + R | in `v0.14.0`, switched off |
+| **M14** | [M14-nameplates.md](M14-nameplates.md) | Threatwarden's own enemy nameplates (*Plateswarden*): health, name, classification icon, marker, target, cast bar | 8 + R | `v0.14.0` (switched off) |
 | **M15** | [M15-threat-on-nameplates.md](M15-threat-on-nameplates.md) | The player's threat on each plate: state badge, percentage and change, a short advice above the name | 6 + R | `v0.15.0` |
 | **M16** | [M16-class-advice.md](M16-class-advice.md) | Class-aware advice: a threat tool the character knows, with the game's cooldown on its icon | 6 + R | `v0.16.0` |
 | **M17** | [M17-tactical-advice.md](M17-tactical-advice.md) | Tactical advice, **feasibility first**: control, interrupt and silence with known abilities | 6 + R | `v0.17.0` |

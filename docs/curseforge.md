@@ -28,6 +28,9 @@ GitHub only): the owner creates the project and the secret
 - [ ] Add screenshots only from the real game, with names hidden. The design previews of the repository are not
   screenshots: do not upload them as such.
 
+> **2026-12-03:** the latest release is now `v0.14.0` (a window error fixed; *Plateswarden* and the pre-aggro count
+> included but switched off, so the description below does not list them). There is no `v0.13.0`.
+
 > **2026-12-02:** the latest release is now `v0.12.0` (role signals in the Coach); the final `1.0.0` follows all the
 > milestones.
 
@@ -62,7 +65,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.12.0
+### What is in version 0.14.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|

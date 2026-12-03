@@ -7,7 +7,10 @@ threat coaching and combat analysis addon for **World of Warcraft: Forever**. It
 which mob, warns you before you pull aggro, records your fights and explains what happened, always telling what is
 **known** from what is **estimated**.
 
-> **Latest: [`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** adds role signals to the Threat Coach (tips for the tank, the healer and the damage dealer, with a *Signals* card in Settings and a line in the report); not verified in the
+> **Latest: [`v0.14.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.14.0)** fixes a window error and ships **Plateswarden** (own enemy nameplates) and the **pre-aggro
+> count switched off**, until their in-game checks; not verified in the game.
+>
+> **[`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** adds role signals to the Threat Coach (tips for the tank, the healer and the damage dealer, with a *Signals* card in Settings and a line in the report); not verified in the
 > game.
 >
 > **[`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0) adds a window of its own for the mobs and the Settings window**, also not verified in the game.
@@ -81,12 +84,12 @@ yet ([all previews: English and Italian, three themes](docs/specs/mockups/previe
 | **Why did we lose aggro?** | A card for each time a non-tank took the enemy, with what was recorded and a link to the replay | M10 (`v0.10.0`) |
 | **Profiles and Heatmap** | Presets for tanks, damage dealers and healers; colour-blind friendly states | M8 |
 
-**Next.** M9, M10, the windows of M11 and the role signals of M12 are out, as `v0.9.0`–`v0.12.0`. Still to come, each behind a switch that stays
-off until its release ([Roadmap](ROADMAP.md)): the **Time-to-Pull per mob** column (M11, built and off) and **pre-aggro**, only if the game lets an addon read it without guessing (M13, its line built and off,
-`v0.13.0`). Planned after them: Threatwarden's **own enemy nameplates** with the threat signs on each plate (M14,
-M15), a separate addon folder you can untick in the game's AddOns list
-([ADR 0026](docs/adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)), and **advice by class** with the abilities the character knows (M16, M17). The final `v1.0.0` comes after all
-of them.
+**Next.** M9, M10, the windows of M11 and the role signals of M12 are out, as `v0.9.0`–`v0.12.0`. `v0.14.0` carries
+**pre-aggro** (M13) and Threatwarden's **own enemy nameplates**, *Plateswarden* (M14, a separate addon folder you can
+untick in the game's AddOns list, [ADR 0026](docs/adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)),
+both **switched off** until their in-game probes ([Roadmap](ROADMAP.md)); there is no `v0.13.0`. The **Time-to-Pull
+per mob** column (M11) is built and off too. Planned after them: the threat signs on each plate (M15) and **advice by
+class** with the abilities the character knows (M16, M17). The final `v1.0.0` comes after all of them.
 
 **Honest data.** Every number is either read from the game, calculated from it, estimated or predicted, and the
 addon shows which; when the game does not give a value, it says *Unknown* instead of guessing

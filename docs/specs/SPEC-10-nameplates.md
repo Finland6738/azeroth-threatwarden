@@ -494,7 +494,7 @@ il test dei contrasti.
 ## 12. Interruttore, Compat, eventi, diagnostica
 
 - **Interruttore** `plates` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md), nuovo in
-  M14.3): spento fino a M14.R (`v0.14.0`, con la risposta di P14). Spento: NP-09. Il registro (§4.1) non dipende
+  M14.3): spento anche nella `v0.14.0` (2026-12-03, SPEC-09 Q79): lo accende una versione successiva, con la risposta di P14. Spento: NP-09. Il registro (§4.1) non dipende
   dall'interruttore: lavora per il consumatore `preaggro` anche nella `v0.13.0`, senza frame né eventi di
   visualizzazione.
 - **Compat** (M14.3–M14.6, ogni voce con la sua riga del dump in SPEC-01 §8.2 e la domanda P14): le domande di §2.1
@@ -659,7 +659,7 @@ il test dei contrasti.
 - **Core**: `Core/Init.lua` `ns.MODULES`, `ns.moduleState`, `ATW:JoinModule(cartella, api)`; `Data/Plates.lua`
   `Plates.MODULE`, `MODULE_TITLE`, `MODULE_API`, `view`, `RegisterView(view)`, `Module()`; `Want("plates", true)` è
   rifiutato anche senza vista; la prima riga della sezione *Nameplates* di `/atw debug` dice *module loaded*, *missing* o
-  *version*. `Core/Commands.lua`: `/atw pw` (interruttore `plates`, *This arrives in v0.14.0.* da spento) con le righe
+  *version*. `Core/Commands.lua`: `/atw pw` (interruttore `plates`, *This arrives in a later version.* da spento) con le righe
   `CMD_PW_ON`, `CMD_PW_OFF`, `CMD_PW_STOPPED`, `CMD_PW_MISSING`, `CMD_PW_VERSION` e `HELP_PW`.
 - **Strumenti**: `.pkgmeta` (`move-folders`: la seconda cartella), `tools/check_package.py` (le due cartelle in cima
   allo zip, la versione del modulo uguale a quella del core), `tools/check_addon.py` (il `.toc` del modulo, nessuna

@@ -141,7 +141,7 @@ local function plateswarden(rest)
 end
 
 -- In the order of `help`. `help`: the key of its line (`helpNow`: another one while it answers a key). `feature` and
--- `version`: a part of a later milestone.
+-- `version`: a part of a later milestone; without it, the release that turns it on is not decided.
 Commands.LIST = {
 	{ name = "show", help = "HELP_SHOW", run = function() ns.Window:Open() end },
 	{ name = "hide", help = "HELP_HIDE", run = function() ns.Window:Close() end },
@@ -167,7 +167,7 @@ Commands.LIST = {
 	{ name = "profile", help = "HELP_PROFILE", feature = "profiles", version = "v0.8.0", run = profile },
 	{ name = "view", help = "HELP_VIEW", feature = "zeroclutter", also = "monitor", version = "v0.9.0",
 		run = combatView },
-	{ name = "pw", help = "HELP_PW", feature = "plates", version = "v0.14.0", run = plateswarden },
+	{ name = "pw", help = "HELP_PW", feature = "plates", run = plateswarden },
 }
 
 local function featureOn(name) return name == nil or (ns.Features ~= nil and ns.Features.On(name)) end
@@ -198,7 +198,7 @@ function Commands.Run(input)
 	for _, c in ipairs(Commands.LIST) do
 		if c.name == name then
 			if available(c) then return c.run(rest) end
-			return say(L["CMD_LATER"]:format(c.version))
+			return say(c.version and L["CMD_LATER"]:format(c.version) or L["CMD_LATER_UNSET"])
 		end
 	end
 	say(L["CMD_UNKNOWN"]:format((word:gsub("|", "||"))))   -- no colour or link codes from what was typed

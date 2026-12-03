@@ -123,7 +123,7 @@ suo pulsante.
 
 ## Prima di un pull
 
-> **Non ancora nell'addon pubblicato**: è costruito e spento, e arriva solo se il gioco permette a un addon di leggere
+> **Spento nella `v0.14.0`**: il codice è nella versione, e la riga arriva solo se il gioco permette a un addon di leggere
 > le targhe dei nemici fuori dal combattimento (sonda P13). Non verificato in gioco.
 
 Accendi **Conta le targhe ostili prima di un pull** nella [card Dungeon Focus](Settings-it#dungeon-focus) (spenta di

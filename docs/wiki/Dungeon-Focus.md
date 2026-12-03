@@ -116,7 +116,7 @@ button.
 
 ## Before a pull
 
-> **Not in the released addon yet**: it is built and switched off, and comes only if the game lets an addon read the
+> **Switched off in `v0.14.0`**: the code is in the release, and the line comes only if the game lets an addon read the
 > enemy nameplates out of combat (probe P13). Not verified in game.
 
 Turn on **Count hostile nameplates before a pull** in the [Dungeon Focus card](Settings#dungeon-focus) (off by

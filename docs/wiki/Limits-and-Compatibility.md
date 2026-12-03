@@ -129,7 +129,7 @@ Besides every row of the table above:
 
 ## Plateswarden
 
-*From `v0.14.0`*, not verified in the game ([[Plateswarden|Plateswarden]]):
+*Switched off in `v0.14.0`*, not verified in the game ([[Plateswarden|Plateswarden]]):
 
 - The enemy nameplates must be on, with the game's key: the addon never writes that option.
 - What the game draws inside its own enemy plate (quest marks, for example) is hidden with it.

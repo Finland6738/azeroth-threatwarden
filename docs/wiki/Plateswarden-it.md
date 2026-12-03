@@ -2,7 +2,7 @@
 
 *English: [[Plateswarden|Plateswarden]]*
 
-> **Arriva nella `v0.14.0`.** Il codice è già nella cartella ma resta spento fino ad allora, e nulla è stato provato in
+> **Spento nella `v0.14.0`: lo accende una versione successiva.** Il codice è già nella cartella, e nulla è stato provato in
 > gioco.
 
 **Plateswarden** disegna le **targhe nemiche** proprie di Azeroth Threatwarden al posto di quelle del gioco. Le unità

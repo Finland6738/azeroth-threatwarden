@@ -35,12 +35,12 @@
 --   plates           Plateswarden (SPEC-10): the addon's own enemy nameplates, their card, /atw pw; off, no frame is
 --                    made, no display event is registered and no frame of the game is touched (NP-09). The plate
 --                    registry (Data/Plates.lua) works anyway, only for another consumer (the pre-aggro count of M13)
---   M14.R (v0.14.0, with the answer of P14)
+--   M14, shipped off in v0.14.0 (SPEC-09 Q79): on in a later version, with the answer of P14
 --   preaggro         the pre-aggro count (SPEC-07 §9): the hostile nameplates not in combat (Data/PreAggro.lua, the
 --                    consumer "preaggro" of the plate registry), out of combat in a group or an instance; off, no event
 --                    is registered, nothing is read and no debug section is made (PA-09); the key
 --                    settings.mobs.preAggro exists anyway (M13.4). Does not depend on `multitarget`
---   M13.R (v0.13.0, only with the answer of P13)
+--   M13, shipped off in v0.14.0 (SPEC-09 Q79): on in a later version, only with the answer of P13
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

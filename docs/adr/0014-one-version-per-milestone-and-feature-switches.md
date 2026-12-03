@@ -97,3 +97,13 @@ By the decision of 2026-12-01 `v1.0.0` follows every milestone, so it now follow
 owner says otherwise). Each release waits for the one before it, for the owner's word and, where its file says so,
 for the answer of its probe question (P14, P15, P16). M13.3 waits for the nameplate layer of M14.3, but `v0.13.0`
 is still released before `v0.14.0`.
+
+## Update 2026-12-03: one release `v0.14.0` for M13 and M14, switches off
+
+By the owner's decision of 2026-12-03 ([SPEC-09 Q79](../specs/SPEC-09-risks-open-questions.md)):
+
+- **one release, `v0.14.0`, carries M13 and M14; there is no `v0.13.0`** tag or release (M13.R is done inside it);
+- `preaggro` and `plates` ship **off**, because the probe answers P13 and P14 do not exist yet. This is an exception to
+  point 6 and to the table above: a later version turns each switch on, after its probe answer and in-game checklist;
+- the module folder `AzerothThreatwarden_Plateswarden` is in the package, inert (ADR 0026);
+- M15–M17 keep their planned numbers (`v0.15.0`–`v0.17.0`).
