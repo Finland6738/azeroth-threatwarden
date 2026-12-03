@@ -13,7 +13,8 @@ L'ultima versione è la [`v0.12.0`](https://github.com/Finland6738/azeroth-threa
    [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases). Una release candidate non è segnata
    come *Latest*: prendi il suo zip dalla
    [pre-release `v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1).
-2. Estrai la cartella `AzerothThreatwarden` in `<WoW folder>/_forever_/Interface/AddOns/`.
+2. Estrai ogni cartella dello zip in `<WoW folder>/_forever_/Interface/AddOns/`: `AzerothThreatwarden` e, nelle
+   versioni dopo la `v0.12.0`, anche `AzerothThreatwarden_Plateswarden` ([vedi sotto](#la-seconda-cartella-plateswarden)).
 3. Avvia il gioco; nella schermata del personaggio apri *AddOns* e controlla che Azeroth Threatwarden sia attivo.
 4. In gioco scrivi `/atw`. Al primo accesso la finestra si apre da sola.
 
@@ -27,13 +28,21 @@ python -I -X utf8 tools/fetch_libs.py
 python -I -X utf8 tools/install_addon.py
 ```
 
-3. In gioco, `/reload`.
+3. In gioco, `/reload`. Lo script installa entrambe le cartelle.
+
+## La seconda cartella: Plateswarden
+
+`AzerothThreatwarden_Plateswarden` è **Plateswarden**, le targhe nemiche proprie dell'addon: un addon a parte che ha
+bisogno di Azeroth Threatwarden. Nella lista *AddOns* è la riga *Azeroth Threatwarden: Plateswarden*: togli la spunta
+per tenere le targhe del gioco, rimettila (poi `/reload`) per riaverle; le sue impostazioni restano in ogni caso. Quando
+è caricato si può spegnere anche da Threatwarden, senza `/reload`. Plateswarden arriva nella `v0.14.0`: fino ad allora
+la cartella c'è ma non fa nulla. `/atw pw` dice se è attivo e, quando non ha la spunta, come abilitarlo.
 
 ## Aggiornare e rimuovere
 
-Per aggiornare, sostituisci la cartella con quella nuova: le impostazioni restano nelle variabili salvate del gioco e,
-se serve, vengono migrate ([[Privacy e dati|Privacy-and-Data-it]]). Per rimuovere l'addon, cancella la cartella
-`AzerothThreatwarden`.
+Per aggiornare, sostituisci le cartelle con quelle nuove, entrambe dallo stesso zip: le impostazioni restano nelle
+variabili salvate del gioco e, se serve, vengono migrate ([[Privacy e dati|Privacy-and-Data-it]]). Per rimuovere
+l'addon, cancella le cartelle `AzerothThreatwarden` e `AzerothThreatwarden_Plateswarden`.
 
 ## Lingua
 

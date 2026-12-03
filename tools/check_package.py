@@ -15,10 +15,16 @@ Two modes:
       Checks a zip the packager really built, with the same rules plus: the version in the TOC was filled in (and is
       the tag), and every file the TOC and embeds.xml load is inside.
 
+The package has two folders since M14.6b (ADR 0026): the addon AzerothThreatwarden/ and its module
+AzerothThreatwarden_Plateswarden/ (the drawn plates, which the player can untick in the AddOns list); the module ships
+in every package, also while the `plates` switch is off (it then does nothing).
+
 Rules: the GPL-3.0 LICENSE ships; Tests/, docs/, tools/ (with the probe), assets/, .github, Markdown files and other
 development files do not; no packaged Lua file can run as a development build (the `--@debug@` block of
 Core/Config.lua, from M1.5, is commented out by the packager, so Config.DEV is false in a release); every Lua file in
-the addon is loaded by the TOC; the texture the TOC names as IconTexture ships.
+the addon is loaded by the TOC; the texture the TOC names as IconTexture ships. Each module ships with its TOC (the
+same version as the addon's, filled in by the packager), every file its TOC loads and nothing it does not load, and no
+development file.
 
 Also called by tools/check_docs.py (with a self-test of the rules on small made-up packages).
 """
@@ -47,6 +53,8 @@ REQUIRED_MEDIA += ["Media/Fonts/" + n for n in (
     "Orbitron-Bold.ttf", "Orbitron-OFL.txt", "Outfit-Medium.ttf",
     "Outfit-OFL.txt", "Outfit-Regular.ttf", "Outfit-SemiBold.ttf")]
 LICENSE_FIRST_LINE = "GNU GENERAL PUBLIC LICENSE"
+ADDON = "AzerothThreatwarden"
+MODULES = ["AzerothThreatwarden_Plateswarden"]   # folders next to the addon in the package (ADR 0026)
 
 # Never in a package, whatever .pkgmeta says (matched on the path inside the package, folder by folder).
 FORBIDDEN_DIRS = {"Tests", "docs", "tools", "probe", "assets", ".github", ".git", ".idea", ".vscode", ".claude", "__pycache__"}
@@ -236,6 +244,35 @@ def check_contents(files, texts, problems, zip_mode, tag=None):
         check_config_block(texts["Core/Config.lua"], problems)
 
 
+def check_module(name, files, texts, problems, zip_mode, version=None):
+    """One module folder: files and texts relative to it. `version`: the addon's TOC version (they must agree)."""
+    toc_name = name + ".toc"
+    if toc_name not in files:
+        problems.append(f"{name}/{toc_name} is not in the package")
+        return
+    for path in sorted(files):
+        why = forbidden_reason(path)
+        if why:
+            problems.append(f"{name}/{path} would ship: {why}")
+    meta, listed = toc_info(texts.get(toc_name, ""))
+    module_version = meta.get("Version", "")
+    if zip_mode:
+        if not module_version or "@" in module_version:
+            problems.append(f"{name}: the TOC version is {module_version!r}: the packager did not fill it in")
+    elif module_version != "@project-version@":
+        problems.append(f"{name}: the TOC version is {module_version!r}: it must stay '## Version: @project-version@'")
+    if version is not None and module_version != version:
+        problems.append(f"{name}: the TOC version is {module_version!r}, the addon's is {version!r}")
+    for rel in listed:
+        if rel not in files:
+            problems.append(f"{name}: the TOC loads {rel} but it is not in the package")
+    for path in sorted(files):
+        if path.endswith(".lua") and path not in listed:
+            problems.append(f"{name}/{path} ships but nothing loads it (not in its TOC)")
+    lua = {p: t for p, t in texts.items() if p.endswith(".lua")}
+    check_dev_code(lua, problems, filtered=zip_mode)
+
+
 # --- source mode --------------------------------------------------------------------------------------------------
 
 def simulate(meta, tracked):
@@ -272,9 +309,18 @@ def check_source():
     package, result = simulate(meta, tracked_files())
     prefix = package + "/"
     files, texts, origin = set(), {}, {}
+    modules = {name: (set(), {}) for name in MODULES}
     for inside, path in result.items():
+        top = inside.split("/", 1)[0]
+        if top in modules:
+            rel = inside[len(top) + 1:]
+            modules[top][0].add(rel)
+            if rel.endswith((".lua", ".toc")):
+                with open(os.path.join(ROOT, *path.split("/")), encoding="utf-8", newline="") as f:
+                    modules[top][1][rel] = f.read()
+            continue
         if not inside.startswith(prefix):
-            problems.append(f"{path} would ship outside the folder {package}/: {inside}")
+            problems.append(f"{path} would ship outside the folders {package}/ and its modules: {inside}")
             continue
         rel = inside[len(prefix):]
         files.add(rel)
@@ -282,6 +328,12 @@ def check_source():
         if rel in ("LICENSE", "AzerothThreatwarden.toc", "Core/Config.lua") or rel.endswith((".lua", ".xml")):
             with open(os.path.join(ROOT, *path.split("/")), encoding="utf-8", newline="") as f:
                 texts[rel] = f.read()
+    for name, (module_files, module_texts) in modules.items():
+        if not module_files:
+            problems.append(f"the module {name}/ would not ship: add it to move-folders in .pkgmeta")
+            continue
+        check_module(name, module_files, module_texts, problems, zip_mode=False)
+        files.update(f"../{name}/{rel}" for rel in module_files)   # for --list only
     # Externals are fetched into Libs/ by the packager (fetch_libs puts them in the same place for development).
     for ext_path in meta["externals"]:
         dest = package + "/" + ext_path
@@ -290,7 +342,7 @@ def check_source():
                 dest = d + "/" + dest[len(src) + 1:]
         if dest.startswith(prefix):
             files.add(dest[len(prefix):] + "/")
-    files_for_rules = {f for f in files if not f.endswith("/")}
+    files_for_rules = {f for f in files if not f.endswith("/") and not f.startswith("../")}
     check_contents(files_for_rules, texts, problems, zip_mode=False)
     return problems, {"files": sorted(files), "externals": meta["externals"]}
 
@@ -298,32 +350,47 @@ def check_source():
 # --- zip mode -----------------------------------------------------------------------------------------------------
 
 def read_zip(zf):
-    """(files, texts) of a package zip, paths relative to its single top folder; problems for anything else."""
+    """(problems, files, texts, modules) of a package zip: files and texts of the addon folder, relative to it, and
+    {module: (files, texts)} for each module folder; problems for any other top folder or a missing one."""
     problems = []
     names = [n for n in zf.namelist() if not n.endswith("/")]
     tops = {n.split("/", 1)[0] for n in names}
-    if len(tops) != 1:
-        problems.append(f"the zip must have one top folder, it has: {sorted(tops)}")
-        return problems, set(), {}
-    top = tops.pop()
+    expected = {ADDON, *MODULES}
+    if tops != expected:
+        problems.append(f"the zip must have the top folders {sorted(expected)} (the addon and its modules), "
+                        f"it has: {sorted(tops)}")
+    if ADDON not in tops:
+        return problems, set(), {}, {}
     files, texts = set(), {}
+    modules = {name: (set(), {}) for name in MODULES if name in tops}
     for n in names:
-        rel = n[len(top) + 1:]
-        files.add(rel)
-        if rel in ("LICENSE", "AzerothThreatwarden.toc") or rel.endswith((".lua", ".xml")):
-            texts[rel] = zf.read(n).decode("utf-8", errors="replace")
-    if top != "AzerothThreatwarden":
-        problems.append(f"the top folder is {top!r}, it must be AzerothThreatwarden (the addon folder name)")
-    return problems, files, texts
+        top, _, rel = n.partition("/")
+        if top in modules:
+            modules[top][0].add(rel)
+            if rel.endswith((".lua", ".toc")):
+                modules[top][1][rel] = zf.read(n).decode("utf-8", errors="replace")
+        elif top == ADDON:
+            files.add(rel)
+            if rel in ("LICENSE", "AzerothThreatwarden.toc") or rel.endswith((".lua", ".xml")):
+                texts[rel] = zf.read(n).decode("utf-8", errors="replace")
+    return problems, files, texts, modules
 
 
 def check_zip(path, tag=None):
     with zipfile.ZipFile(path) as zf:
-        problems, files, texts = read_zip(zf)
-        if files:
-            check_contents(files, texts, problems, zip_mode=True, tag=tag)
+        problems, files, texts, modules = read_zip(zf)
+        check_zip_contents(files, texts, modules, problems, tag)
         total = sum(i.file_size for i in zf.infolist())
-    return problems, {"files": sorted(files), "bytes": total}
+    listed = sorted(files) + sorted(f"../{m}/{f}" for m, (fs, _) in modules.items() for f in fs)
+    return problems, {"files": listed, "bytes": total}
+
+
+def check_zip_contents(files, texts, modules, problems, tag=None):
+    if files:
+        check_contents(files, texts, problems, zip_mode=True, tag=tag)
+    version = toc_info(texts.get("AzerothThreatwarden.toc", ""))[0].get("Version")
+    for name, (module_files, module_texts) in modules.items():
+        check_module(name, module_files, module_texts, problems, zip_mode=True, version=version)
 
 
 # --- self-test (called by check_docs.py) --------------------------------------------------------------------------
@@ -344,6 +411,8 @@ GOOD = {
     "AzerothThreatwarden/Core/Config.lua": "Config.DEV = false\n--[==[@debug@\nConfig.DEV = true\n--@end-debug@]==]\n",
     "AzerothThreatwarden/LICENSE": "GNU GENERAL PUBLIC LICENSE\n",
     **{f"AzerothThreatwarden/{rel}": "" for rel in REQUIRED_MEDIA},
+    "AzerothThreatwarden_Plateswarden/AzerothThreatwarden_Plateswarden.toc": "## Version: v1.0.0\nModule.lua\n",
+    "AzerothThreatwarden_Plateswarden/Module.lua": "-- join\n",
 }
 
 
@@ -351,15 +420,15 @@ def self_test(problems):
     """The rules must accept a good package and refuse each kind of bad one."""
     def run(files, tag=None):
         with _zip(files) as zf:
-            found, names, texts = read_zip(zf)
-            if names:
-                check_contents(names, texts, found, zip_mode=True, tag=tag)
+            found, names, texts, modules = read_zip(zf)
+            check_zip_contents(names, texts, modules, found, tag)
             return found
 
     def without(suffix):
         return {k: v for k, v in GOOD.items() if not k.endswith(suffix)}
 
     toc = "AzerothThreatwarden/AzerothThreatwarden.toc"
+    mtoc = "AzerothThreatwarden_Plateswarden/AzerothThreatwarden_Plateswarden.toc"
     if run(GOOD, "v1.0.0"):
         problems.append(f"tools/check_package.py: the good test package was refused: {run(GOOD, 'v1.0.0')}")
     cases = {
@@ -375,6 +444,15 @@ def self_test(problems):
                            "TOC icon"),
         "a missing font": (without("/Fonts/Outfit-Regular.ttf"), "Outfit-Regular.ttf is not in the package"),
         "no Libs": ({k: v for k, v in GOOD.items() if "/Libs/" not in k}, "Libs"),
+        "no module": ({k: v for k, v in GOOD.items() if "_Plateswarden/" not in k}, "top folders"),
+        "another top folder": ({**GOOD, "Other/a.lua": ""}, "top folders"),
+        "a module without its TOC": (without("Plateswarden.toc"), "AzerothThreatwarden_Plateswarden.toc is not"),
+        "a module file nothing loads": ({**GOOD, "AzerothThreatwarden_Plateswarden/UI/Extra.lua": ""},
+                                        "nothing loads it (not in its TOC)"),
+        "a module of another version": ({**GOOD, mtoc: GOOD[mtoc].replace("v1.0.0", "v0.9.0")}, "the addon's is"),
+        "a module unfilled version": ({**GOOD, mtoc: GOOD[mtoc].replace("v1.0.0", "@project-version@")},
+                                      "did not fill it in"),
+        "a module Markdown file": ({**GOOD, "AzerothThreatwarden_Plateswarden/README.md": ""}, "documentation file"),
     }
     for label, (files, expect) in cases.items():
         found = run(files, "v1.0.0")
@@ -386,9 +464,11 @@ def self_test(problems):
     with open(PKGMETA, encoding="utf-8") as f:
         meta = parse_pkgmeta(f.read())
     tracked = ["LICENSE", "README.md", ".gitignore", "assets/logo-source.webp", "tools/probe/AzTw_Probe/AzTw_Probe.lua",
-               "docs/RELEASING.md", "Tests/run_tests.py", "AzerothThreatwarden/Core/Init.lua"]
+               "docs/RELEASING.md", "Tests/run_tests.py", "AzerothThreatwarden/Core/Init.lua",
+               "AzerothThreatwarden_Plateswarden/Module.lua"]
     _, shipped = simulate(meta, tracked)
-    expected = {"AzerothThreatwarden/LICENSE", "AzerothThreatwarden/Core/Init.lua"}
+    expected = {"AzerothThreatwarden/LICENSE", "AzerothThreatwarden/Core/Init.lua",
+                "AzerothThreatwarden_Plateswarden/Module.lua"}
     if set(shipped) != expected:
         problems.append(f"tools/check_package.py: .pkgmeta would ship {sorted(shipped)}, expected {sorted(expected)}")
     # The one parser of the externals refuses an entry without a tag (tools/fetch_libs.py).

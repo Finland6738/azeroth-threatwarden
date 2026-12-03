@@ -35,9 +35,12 @@
 -- registered and no game frame is touched (NP-08, NP-09).
 -- The counters go to the *Nameplates* section of /atw debug (counts only, NP-12); the blocked and forbidden actions are
 -- counted by Core/Diagnostics.lua while the plates are on.
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+-- Since M14.6b this file is part of the module AzerothThreatwarden_Plateswarden (ADR 0026): at load it hands this view
+-- to the registry (Plates.RegisterView), which is how the core knows the module is there. Unticked in the AddOns list,
+-- the file never runs, the registry never takes the `plates` consumer and the game's plates are never touched.
+local _, mod = ...
+local ns = mod and mod.ns   -- the core's private namespace (Module.lua, ADR 0026)
+if not ns then return end   -- the core refused the module: nothing of it runs
 
 local PlateFrames = {}
 ns.PlateFrames, ns.modules.PlateFrames = PlateFrames, PlateFrames
@@ -455,6 +458,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Wiring
 ---------------------------------------------------------------------------------------------------------------------
+if not Registry.RegisterView(PlateFrames) then return end   -- another view is there already: this one stays out
 CPlates.onGuard = onGuard
 Registry.viewLines = PlateFrames.DebugLines
 if ns.Diagnostics and ns.Diagnostics.OnAction then ns.Diagnostics.OnAction(onAction) end

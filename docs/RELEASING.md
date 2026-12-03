@@ -37,7 +37,10 @@ Pushing a tag `vMAJOR.MINOR.PATCH` (optionally with a pre-release suffix) starts
 1. checks what the package will contain (`tools/check_package.py`);
 2. builds the zip with the [BigWigs packager](https://github.com/BigWigsMods/packager): libraries from `.pkgmeta`,
    `## Version` filled in with the tag, `Tests/`, `docs/`, `tools/` (with the probe), `assets/` and Markdown left out,
-   `LICENSE` kept, development code switched off;
+   `LICENSE` kept, development code switched off; two folders at the top of the zip, the addon `AzerothThreatwarden/`
+   and its module `AzerothThreatwarden_Plateswarden/` (`move-folders` of `.pkgmeta`,
+   [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)), the module in every package, inert
+   while the `plates` switch is off;
 3. checks the zip itself (`tools/check_package.py --zip`) and keeps it as a workflow artifact for 14 days;
 4. creates the **GitHub Release** with that zip (a pre-release when the tag has a suffix); its body is the section of
    `CHANGELOG.md` for the version (`tools/release_notes.py`: the section of the exact tag, else of the base version,
@@ -58,7 +61,8 @@ python -I -X utf8 tools/fetch_libs.py
 python -I -X utf8 tools/install_addon.py
 ```
 
-`install_addon.py` replaces `Interface/AddOns/AzerothThreatwarden` with the folder of the repository. The AddOns folder
+`install_addon.py` replaces `Interface/AddOns/AzerothThreatwarden` and `Interface/AddOns/AzerothThreatwarden_Plateswarden`
+with the two folders of the repository. The AddOns folder
 comes from `tools/local.ini` (git-ignored; copy `tools/local.example.ini`). A development copy shows
 `@project-version@` as its version.
 
@@ -108,6 +112,6 @@ The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v
    ```
 
 4. Watch the run in the Actions tab, then open the GitHub Release (and CurseForge) and download the zip once: the folder
-   must be `AzerothThreatwarden/` with the TOC inside.
+   must have `AzerothThreatwarden/` and `AzerothThreatwarden_Plateswarden/`, each with its TOC inside.
 5. Wrong release? Delete the GitHub Release and the tag (`gh release delete vX --cleanup-tag --yes`), remove the file on
    CurseForge, fix, and tag again with a new patch number; do not reuse a tag that was public.

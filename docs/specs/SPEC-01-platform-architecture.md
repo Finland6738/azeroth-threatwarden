@@ -53,6 +53,15 @@ La struttura indicativa della fonte (§7) si adatta a quella di Azeroth Accord
 ([ADR 0012](../adr/0012-reuse-accord-and-unspoken-foundations.md)): `Core/` (infrastruttura), `Data/` (logica senza
 grafica, testabile offline), `UI/` (viste), `Locales/`.
 
+**Moduli in cartelle a parte** (da M14.6b, [ADR 0026](../adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)):
+una parte che il giocatore può togliere dalla lista AddOns del gioco è un secondo addon accanto al core, con
+`## Dependencies: AzerothThreatwarden`, la stessa versione e nessuna SavedVariables sua. Il primo file del modulo
+(`Module.lua`) chiede una volta il namespace privato del core con `AzerothThreatwarden:JoinModule(cartella, api)`
+(`Core/Init.lua`; il core lo dà solo alle cartelle di `ns.MODULES` e alla versione dell'interfaccia che offre) e lo
+tiene nella tabella privata del modulo; i file dopo di lui lavorano sul namespace del core come i file del core, con le
+stesse regole (Compat, Theme, chiavi delle lingue, media del core). Il core funziona senza il modulo. L'unico modulo è
+`AzerothThreatwarden_Plateswarden` (le targhe disegnate, [SPEC-10 §4.5](SPEC-10-nameplates.md)).
+
 | Fonte §7 | File | Milestone |
 |---|---|---|
 | Bootstrap, Events, Scheduler | `Core/Init.lua`, `Core/Bus.lua` (eventi interni), `Core/Scheduler.lua` (tick limitati) | M1 |
@@ -132,7 +141,7 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | `Data/MobRisk.lua`, `Data/MobTracker.lua`, `UI/FocusList.lua` | gli altri mob letti da un tick loro a 2 Hz, a rotazione e con un budget (al più 8 mob, 48 letture per tick, 10 unità per mob), chiavi dai GUID, portata (*tutti*, *focus e boss*, *solo il target*) con il motivo; stato e motivo di ogni mob; la barra del pull e la lista del Dungeon Focus nella scheda Monitor, il clic che fissa il mob del monitor (`TargetTracker.Pin`); avvisi sugli altri mob con `alerts.onlyTarget` spento ([SPEC-07 §0–§2](SPEC-07-multi-target-heatmap-profiles.md), moduli e test per step in §2.7–§2.8, [ADR 0019](../adr/0019-other-mobs-are-read-by-a-separate-budgeted-rotation-and-only-shown.md)) | MobTracker emette `MOBS_UPDATED()`, ascolta `COMBAT_*`, `TARGET_CHANGED`, `THREAT_UPDATED`, `WINDOW_SHOWN`, `TAB_CHANGED`, `CONFIG_*`, `DEMO_CHANGED`, dal gioco `NAME_PLATE_UNIT_ADDED/REMOVED`, `PLAYER_FOCUS_CHANGED`, `INSTANCE_ENCOUNTER_ENGAGE_UNIT`, `UNIT_TARGET`, `UNIT_THREAT_LIST_UPDATE`; MobRisk emette `MOB_STATE_CHANGED(mobKey, old, new, reason)`; Alerts ascolta `MOBS_UPDATED` (M7.4); TargetTracker emette `PIN_CHANGED(mobKey)` | M7 |
 | `UI/MobWindow.lua` | la finestra dei mob (M11.1b, [SPEC-07 §2.10](SPEC-07-multi-target-heatmap-profiles.md#210-la-finestra-dei-mob-m111b)): la lista di `UI/FocusList.lua` in un frame suo, spenta di predefinito; consumatore `mobwindow` dello Scanner e del tracker mentre è aperta | ascolta `MOBS_UPDATED`, `PIN_CHANGED`, `THEME_CHANGED`, `CLUTTER_CHANGED`, `COMBAT_*`, `DEMO_CHANGED`, `DISPLAY_CHANGED`, `CONFIG_*` | M11.1b |
 | `UI/ThreatList.lua` | elenco della threat nella scheda Monitor ([SPEC-03 §2.6, §3](SPEC-03-threat-monitor-ui.md#26-cosa-si-vede-in-ogni-stato)) | ascolta `THREAT_UPDATED`, `STATE_CHANGED`, `THREAT_MODE_CHANGED`, `TARGET_CHANGED`, `CONFIG_CHANGED`, `THEME_CHANGED` | M2.5 |
-| `Data/Plates.lua`, `UI/Plates.lua`, `UI/PlateParts.lua` | il registro delle targhe visibili (genere, colore, classificazione, combattimento; consumatori `plates` e `preaggro`, nessun frame), le targhe dei nemici con il riquadro del gioco reso trasparente, le parti e la barra di cast ([SPEC-10](SPEC-10-nameplates.md), moduli e test per step in §13, [ADR 0023](../adr/0023-own-enemy-nameplates-replace-the-games.md)–[0025](../adr/0025-nameplate-techniques-are-learned-from-other-addons-and-rewritten.md)) | il registro emette `PLATE_ADDED`, `PLATE_REMOVED`, `PLATE_CHANGED`, `PLATE_UPDATE`, `PLATE_CAST_STARTED`, `PLATE_CAST_ENDED`; dal gioco `NAME_PLATE_*`, `UNIT_FACTION`, `UNIT_FLAGS`, `UNIT_CLASSIFICATION_CHANGED`, `PLAYER_ENTERING_WORLD` e, con il consumatore `plates`, `UNIT_HEALTH`, `UNIT_MAXHEALTH`, `UNIT_NAME_UPDATE`, `UNIT_LEVEL`, `RAID_TARGET_UPDATE`, `PLAYER_TARGET_CHANGED`, `UNIT_SPELLCAST_*`; la vista ascolta i `PLATE_*`, `CONFIG_CHANGED`, `THEME_CHANGED`, `COMBAT_*` | M14.3–M14.6 (interruttore `plates`) |
+| `Data/Plates.lua`; nel modulo `AzerothThreatwarden_Plateswarden` (da M14.6b, ADR 0026): `Module.lua`, `UI/Plates.lua`, `UI/PlateParts.lua` | il registro delle targhe visibili (genere, colore, classificazione, combattimento; consumatori `plates` e `preaggro`, nessun frame), le targhe dei nemici con il riquadro del gioco reso trasparente, le parti e la barra di cast ([SPEC-10](SPEC-10-nameplates.md), moduli e test per step in §13, [ADR 0023](../adr/0023-own-enemy-nameplates-replace-the-games.md)–[0025](../adr/0025-nameplate-techniques-are-learned-from-other-addons-and-rewritten.md)) | il registro emette `PLATE_ADDED`, `PLATE_REMOVED`, `PLATE_CHANGED`, `PLATE_UPDATE`, `PLATE_CAST_STARTED`, `PLATE_CAST_ENDED`; dal gioco `NAME_PLATE_*`, `UNIT_FACTION`, `UNIT_FLAGS`, `UNIT_CLASSIFICATION_CHANGED`, `PLAYER_ENTERING_WORLD` e, con il consumatore `plates`, `UNIT_HEALTH`, `UNIT_MAXHEALTH`, `UNIT_NAME_UPDATE`, `UNIT_LEVEL`, `RAID_TARGET_UPDATE`, `PLAYER_TARGET_CHANGED`, `UNIT_SPELLCAST_*`; la vista ascolta i `PLATE_*`, `CONFIG_CHANGED`, `THEME_CHANGED`, `COMBAT_*` | M14.3–M14.6, M14.6b (interruttore `plates`) |
 
 Ogni M<N>.1 completa la riga dei propri moduli (eventi esatti e test) come questa sezione fa per M1: le righe di M2
 le ha completate M2.1, con i test per step in [SPEC-03 §6](SPEC-03-threat-monitor-ui.md#6-piano-di-m2-moduli-eventi-e-test-per-step).
@@ -420,7 +429,8 @@ le restrizioni (i valori segreti restano segreti); nessuna lettura della memoria
 
 ## 7. Compatibilità e dipendenze (fonte §11)
 
-L'addon funziona da solo; nessuna dipendenza obbligatoria. Con le UI personalizzate più comuni la finestra resta
+L'addon funziona da solo; nessuna dipendenza obbligatoria. Il modulo *Plateswarden* (ADR 0026) dipende dal core e si
+può togliere dalla lista AddOns senza che il core cambi. Con le UI personalizzate più comuni la finestra resta
 utilizzabile (verifica nelle checklist). Nessuna integrazione con gli altri addon del proprietario (Q4).
 
 ## 8. Compat: API, capacità e lettura della threat

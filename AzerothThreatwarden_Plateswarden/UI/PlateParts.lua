@@ -24,9 +24,9 @@
 -- The contour of the texts is `bg`-coloured copies of them behind each (the game's font outline is black and would hide
 -- the dark ink of Aurora, SPEC-09 Q73). Nothing takes the mouse (NP-06). Nothing is allocated per event after the
 -- warm-up (the colour objects are cached per token, the level texts per number).
-local ADDON_NAME, ns = ...
-ns = ns or {}
-ns.modules = ns.modules or {}
+local _, mod = ...
+local ns = mod and mod.ns   -- the core's private namespace (Module.lua, ADR 0026)
+if not ns then return end   -- the core refused the module: nothing of it runs
 
 local Parts = {}
 ns.PlateParts, ns.modules.PlateParts = Parts, Parts

@@ -40,6 +40,24 @@ function ATW:AddDebugSection(title, linesFn)
 	self.debugSections[#self.debugSections + 1] = { title = title, linesFn = linesFn }
 end
 
+-- Modules (ADR 0026): addons of this project that load after the core (## Dependencies: AzerothThreatwarden) and work on
+-- its private namespace, with no global of their own. The core module that owns one writes ns.MODULES[folder] = the
+-- version of the interface it offers (Data/Plates.lua for Plateswarden). The module's first file asks once:
+-- AzerothThreatwarden:JoinModule(folder, api) gives `ns`, or nil for a folder the core does not know, a second join, or
+-- another version (ns.moduleState[folder] = "version": the module does nothing and the core says why).
+ns.MODULES = ns.MODULES or {}
+ns.moduleState = ns.moduleState or {}
+function ATW:JoinModule(folder, api)
+	local offered = type(folder) == "string" and ns.MODULES[folder] or nil
+	if offered == nil or ns.moduleState[folder] == "joined" then return nil end
+	if api ~= offered then
+		ns.moduleState[folder] = "version"
+		return nil
+	end
+	ns.moduleState[folder] = "joined"
+	return ns
+end
+
 -- Shows or hides the window (UI/Window.lua).
 function ATW:Toggle()
 	if ns.Window then return ns.Window:Toggle() end

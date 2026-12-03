@@ -59,6 +59,11 @@ ns.Locale.Register("enUS", {
 	CMD_READ_ONLY = "Nothing was changed: your saved data is read-only (see /atw debug).",
 	CMD_UNKNOWN = "Unknown command: %s. Type /atw help.",
 	CMD_LATER = "This arrives in %s.",
+	CMD_PW_MISSING = "Plateswarden is not enabled. Tick \"%s\" in the game's AddOns list, then type /reload.",
+	CMD_PW_VERSION = "\"%s\" comes from another version of Azeroth Threatwarden. Install both folders of the same version, then type /reload.",
+	CMD_PW_ON = "Plateswarden is on: the enemy nameplates are the addon's.",
+	CMD_PW_OFF = "Plateswarden is off: the enemy nameplates are the game's.",
+	CMD_PW_STOPPED = "Plateswarden is off: %s draws the nameplates.",
 	HELP_HEADER = "Commands (/atw or /threatwarden):",
 	HELP_TOGGLE = "show or hide the window",
 	HELP_SHOW = "show the window",
@@ -1275,6 +1280,7 @@ ns.Locale.Register("enUS", {
 	SET_VIEW_PROFILE_NOTE = "Pull bar and Coach strip are kept in your role profile.",
 	SET_VIEW_COMBAT = "Applies at the next fight: during this one a part can only come back.",
 	HELP_VIEW = "show every hidden part until the end of the fight; with none hidden, open the Combat view settings",
+	HELP_PW = "say whether Plateswarden, the addon's own enemy nameplates, is on",
 	CMD_VIEW_SHOWN = "Everything is shown until the end of this fight.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)

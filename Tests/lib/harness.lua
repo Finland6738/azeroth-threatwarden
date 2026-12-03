@@ -16,6 +16,8 @@
 --   Mock.saved = { AzerothThreatwardenDB = { ... } }   the saved data "on disk" before the first login
 --   Mock.features = { monitor = true }                 feature switches turned on for this test (ADR 0014)
 --   Mock.OnFilesLoaded(function() ... end)             runs after the addon files, before ADDON_LOADED
+--   Mock.addons = { AzerothThreatwarden_Plateswarden = false }   a module unticked in the AddOns list (ADR 0026)
+-- The modules (cfg.modules) load after the core's ADDON_LOADED, each with its own name and private table.
 local cfg = ...
 
 local H = {
@@ -190,19 +192,26 @@ function H.boot(opts)
 		return names
 	end
 
-	for _, entry in ipairs(cfg.plan) do
-		if not before and not isLibrary(entry.name) then snapshot() end
-		Mock.loadedFiles[#Mock.loadedFiles + 1] = entry.name
-		if entry.path then sourcePaths[entry.name] = entry.path end
-		if entry.code then
-			local chunk, err = loadstring(entry.code, "@" .. entry.name)
-			if not chunk then error(err, 0) end
-			setfenv(chunk, E)
-			chunk(cfg.addonName, ns)
-		else
-			loadChunk(entry.path, entry.name)(cfg.addonName, ns)
+	-- The files of one addon in TOC order, each called with its name and its private table (as the client does).
+	local function loadFiles(plan, name, private)
+		for _, entry in ipairs(plan) do
+			if not before and not isLibrary(entry.name) then snapshot() end
+			Mock.loadedFiles[#Mock.loadedFiles + 1] = entry.name
+			if entry.path then sourcePaths[entry.name] = entry.path end
+			if entry.code then
+				local chunk, err = loadstring(entry.code, "@" .. entry.name)
+				if not chunk then error(err, 0) end
+				setfenv(chunk, E)
+				chunk(name, private)
+			else
+				loadChunk(entry.path, entry.name)(name, private)
+			end
 		end
+		H.loadedAddons[name] = true
 	end
+
+	H.loadedAddons = {}
+	loadFiles(cfg.plan, cfg.addonName, ns)
 	if not before then snapshot() end
 
 	-- Feature switches (Core/Features.lua): a setup writes Mock.features = { monitor = true }, and it holds from before
@@ -224,6 +233,19 @@ function H.boot(opts)
 	for name, text in pairs(saved or {}) do E[name] = deserialize(text) end
 
 	Mock.Fire("ADDON_LOADED", cfg.addonName, false)
+	-- The modules (ADR 0026), after the core's ADDON_LOADED as the client loads a dependent addon: each with its own
+	-- private table (Mock.moduleNs[name]), unless a setup left it out (Mock.addons = { [name] = false }, kept through
+	-- /reload like the switches: unticked in the AddOns list).
+	if Mock.addons then Mock.world.addons = Mock.addons end
+	Mock.moduleNs = {}
+	for _, module in ipairs(cfg.modules or {}) do
+		if not (Mock.world.addons and Mock.world.addons[module.name] == false) then
+			local private = {}
+			Mock.moduleNs[module.name] = private
+			loadFiles(module.plan, module.name, private)
+			Mock.Fire("ADDON_LOADED", module.name, false)
+		end
+	end
 	Mock.player.loggedIn = true
 	Mock.Fire("PLAYER_LOGIN")
 	Mock.Fire("PLAYER_ENTERING_WORLD", not opts.isReload, opts.isReload == true)

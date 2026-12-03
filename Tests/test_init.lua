@@ -53,7 +53,6 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/UI/Shortcuts.lua",
 			"AzerothThreatwarden/UI/CoachStrip.lua", "AzerothThreatwarden/UI/FocusList.lua",
 			"AzerothThreatwarden/UI/ThreatList.lua", "AzerothThreatwarden/UI/RaidOverlay.lua",
-			"AzerothThreatwarden/UI/PlateParts.lua", "AzerothThreatwarden/UI/Plates.lua",
 			"AzerothThreatwarden/UI/DiagnosticsBox.lua", "AzerothThreatwarden/UI/Window.lua",
 			"AzerothThreatwarden/UI/MobWindow.lua", "AzerothThreatwarden/UI/Launcher.lua", "AzerothThreatwarden/UI/Settings.lua",
 			"AzerothThreatwarden/UI/SettingsWindow.lua",
@@ -61,6 +60,9 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/UI/Analytics.lua", "AzerothThreatwarden/UI/ExportBox.lua",
 			"AzerothThreatwarden/UI/ReplayWindow.lua",
 			"AzerothThreatwarden/UI/About.lua",
+			-- the module of the drawn plates, after the core (ADR 0026)
+			"AzerothThreatwarden_Plateswarden/Module.lua", "AzerothThreatwarden_Plateswarden/UI/PlateParts.lua",
+			"AzerothThreatwarden_Plateswarden/UI/Plates.lua",
 		})
 	end)
 

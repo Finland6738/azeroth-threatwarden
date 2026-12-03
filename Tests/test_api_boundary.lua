@@ -9,6 +9,10 @@
 -- library, the client's Lua helpers (format, wipe, tinsert...) and the addon's own globals are allowed.
 
 local ADDON = "AzerothThreatwarden/"
+-- The module of the drawn plates (ADR 0026): its files are scanned like the core's, its UI/ like the core's UI/.
+local MODULE = "AzerothThreatwarden_Plateswarden/"
+local function ownFile(name) return name:find("^" .. ADDON) ~= nil or name:find("^" .. MODULE) ~= nil end
+local function uiFile(name) return name:find("^" .. ADDON .. "UI/") ~= nil or name:find("^" .. MODULE .. "UI/") ~= nil end
 
 -- The plain Lua library and the client's Lua helpers (Tests/mock/00_core.lua): not game API.
 local LUA = {}
@@ -127,7 +131,7 @@ end
 local function addonFiles()
 	local files = {}
 	for _, name in ipairs(Mock.loadedFiles) do
-		if name:find("^" .. ADDON) and not name:find("/Libs/", 1, true) and name:match("%.lua$") then
+		if ownFile(name) and not name:find("/Libs/", 1, true) and name:match("%.lua$") then
 			files[#files + 1] = name
 		end
 	end
@@ -138,7 +142,7 @@ describe("the door to the game (ARC-02)", function()
 	it("no file of UI/ names a game API", function()
 		local game, problems, scanned = gameNames(), {}, 0
 		for _, file in ipairs(addonFiles()) do
-			if file:find("^" .. ADDON .. "UI/") then
+			if uiFile(file) then
 				scanned = scanned + 1
 				for _, p in ipairs(violations(file, Mock.ReadSource(file), game, true)) do problems[#problems + 1] = p end
 			end
@@ -150,7 +154,7 @@ describe("the door to the game (ARC-02)", function()
 	it("no other file but Core/Compat.lua names one either", function()
 		local game, problems, scanned = gameNames(), {}, 0
 		for _, file in ipairs(addonFiles()) do
-			if not file:find("^" .. ADDON .. "UI/") and file ~= ADDON .. "Core/Compat.lua" then
+			if not uiFile(file) and file ~= ADDON .. "Core/Compat.lua" then
 				scanned = scanned + 1
 				for _, p in ipairs(violations(file, Mock.ReadSource(file), game, false)) do problems[#problems + 1] = p end
 			end
@@ -357,11 +361,11 @@ describe("the nameplates (M14.3, SPEC-10 NP-02, NP-04; ADR 0023)", function()
 			falsy(compat:find(":" .. name, 1, true) or compat:find("." .. name .. ",", 1, true), "Compat calls " .. name)
 		end
 		-- the view names no game frame method but on its own frames, and never the unit frame
-		local view = codeOnly(Mock.ReadSource(ADDON .. "UI/Plates.lua"))
+		local view = codeOnly(Mock.ReadSource(MODULE .. "UI/Plates.lua"))
 		for _, name in ipairs({ "UnitFrame", "rawget", "hooksecurefunc", "HookScript", "SetAlpha", "SetParent",
 			"ClearAllPoints", "C_NamePlate" }) do
 			falsy(view:find(name, 1, true), "UI/Plates.lua names " .. name)
 		end
-		deepEq(violations("UI/Plates.lua", Mock.ReadSource(ADDON .. "UI/Plates.lua"), gameNames(), true), {})
+		deepEq(violations("UI/Plates.lua", Mock.ReadSource(MODULE .. "UI/Plates.lua"), gameNames(), true), {})
 	end)
 end)

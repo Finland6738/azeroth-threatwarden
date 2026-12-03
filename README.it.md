@@ -89,7 +89,8 @@ in gioco ([tutte le anteprime: inglese e italiano, tre temi](docs/specs/mockups/
 interruttore spento fino al suo rilascio ([Roadmap](ROADMAP.md)): la colonna **Time-to-Pull per mob** (M11, costruita
 e spenta) e il **pre-aggro**, solo se il gioco permette a un addon di leggerlo
 senza indovinare (M13, `v0.13.0`). In programma dopo: le **targhe nemiche proprie** dell'addon con i segni della
-threat su ogni targa (M14, M15) e i **consigli per classe** con le abilità che il personaggio conosce (M16, M17). La
+threat su ogni targa (M14, M15), in una cartella di addon a parte che si può togliere dalla lista AddOns del gioco
+([ADR 0026](docs/adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)), e i **consigli per classe** con le abilità che il personaggio conosce (M16, M17). La
 `v1.0.0` finale arriva dopo tutte.
 
 **Dati onesti.** Ogni numero è letto dal gioco, calcolato, stimato o previsto, e l'addon dice quale; quando il gioco

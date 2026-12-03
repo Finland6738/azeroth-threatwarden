@@ -12,6 +12,7 @@ on:
       - "AzerothThreatwarden/Core/**"
       - "AzerothThreatwarden/Data/**"
       - "AzerothThreatwarden/UI/**"
+      - "AzerothThreatwarden_Plateswarden/**"
       - "Tests/lib/**"
       - "Tests/mock/**"
       - "Tests/long/**"

@@ -15,6 +15,10 @@ Adapted from Azeroth Accord (tools/check_addon.py), same owner, GPL-3.0 (ADR 001
   * Media: every media path used exists, every file of Media/ is described in docs/third-party.md and (but the font
     licences) listed in UI/Assets.lua, every font folder has its licence text, and once the logo texture exists the TOC
     shows it as IconTexture.
+  * Modules (ADR 0026): each folder of MODULES next to the addon has its TOC (the same Interface, the required fields,
+    ## Dependencies on the addon, the addon's logo, no SavedVariables), lists every Lua file it has and only files that
+    exist, starts with Module.lua (the join), and has no Libs/, Locales/ or Media/ of its own: its strings, textures and
+    fonts are the addon's, so its locale keys and media paths are checked against the addon's, and its colours too.
 
 Usage: python -I -X utf8 tools/check_addon.py (also called by tools/check_docs.py, with a self-test on made-up addons)
 """
@@ -42,6 +46,12 @@ COMPARTMENT_KEYS = ("AddonCompartmentFunc", "AddonCompartmentFuncOnEnter", "Addo
 ICON = "Interface\\AddOns\\" + NAME + "\\Media\\logo_64"
 BASE_LOCALE = "enUS"
 COMPLETE_LOCALES = ("itIT",)   # translations that must have every key (SPEC-08 LOC-02)
+MODULES = (NAME + "_Plateswarden",)   # the modules of the addon, folders next to it (ADR 0026)
+MODULE_REQUIRED_TOC_KEYS = ("Title", "Notes", "Notes-itIT", "Author", "Version")
+MODULE_EXACT_TOC = {"Dependencies": NAME, "IconTexture": ICON, "X-License": "GPL-3.0"}
+MODULE_FORBIDDEN_TOC = ("SavedVariables", "SavedVariablesPerCharacter")
+MODULE_FORBIDDEN_FOLDERS = ("Libs", "Locales", "Media")
+MODULE_FIRST = "Module.lua"
 
 
 def _path(base, rel):
@@ -75,15 +85,26 @@ class Addon:
     def rel(self, path):
         return os.path.relpath(path, self.root).replace(os.sep, "/")
 
-    def lua_files(self):
-        """Every Lua file of the addon except the libraries."""
-        for folder, subfolders, names in os.walk(self.dir):
-            if folder == self.dir and "Libs" in subfolders:
+    def lua_files(self, folder=None):
+        """Every Lua file of the addon (or of the module `folder`) except the libraries."""
+        top = folder or self.dir
+        for folder, subfolders, names in os.walk(top):
+            if folder == top and "Libs" in subfolders:
                 subfolders.remove("Libs")
             subfolders.sort()
             for name in sorted(names):
                 if name.endswith(".lua"):
                     yield os.path.join(folder, name)
+
+    def module_dirs(self):
+        return [os.path.join(self.root, name) for name in MODULES]
+
+    def all_lua_files(self):
+        """The addon's Lua files, then each module's that exists."""
+        yield from self.lua_files()
+        for folder in self.module_dirs():
+            if os.path.isdir(folder):
+                yield from self.lua_files(folder)
 
 
 # --- TOC and embeds ------------------------------------------------------------------------------------------------
@@ -237,7 +258,7 @@ def check_locales(addon, problems, warnings):
                 problems.append(f"Locales/{name}: {key} is missing (ADR 0009)")
         elif missing:
             warnings.append(f"Locales/{name}: {len(missing)} of {len(base)} keys missing (they show in English)")
-    for path in addon.lua_files():
+    for path in addon.all_lua_files():
         if os.path.dirname(path) == folder:
             continue
         code = "\n".join(line.split("--", 1)[0] for line in _read(path).splitlines())
@@ -262,7 +283,7 @@ HARD_COLOURS = (
 
 def check_colours(addon, problems):
     theme = os.path.join(addon.dir, "UI", "Theme.lua")
-    for path in addon.lua_files():
+    for path in addon.all_lua_files():
         if path == theme:
             continue
         for number, line in enumerate(_read(path).splitlines(), 1):
@@ -285,7 +306,7 @@ def check_media(addon, meta, problems):
     files = sorted(os.path.relpath(os.path.join(folder, name), media).replace(os.sep, "/")
                    for folder, _, names in os.walk(media) for name in names)
     have = {os.path.splitext(f)[0] for f in files}
-    for path in [addon.toc] + list(addon.lua_files()):
+    for path in [addon.toc] + list(addon.all_lua_files()):   # a module's TOC icon must be the addon's (check_modules)
         if not os.path.isfile(path):
             continue
         for m in MEDIA_PATH.finditer(_read(path)):
@@ -314,6 +335,49 @@ def check_media(addon, meta, problems):
         problems.append(f"TOC ## IconTexture must be the addon's logo ({ICON}): Media/logo_64 exists")
 
 
+# --- modules (ADR 0026) ---------------------------------------------------------------------------------------------
+
+def check_modules(addon, meta, problems):
+    for folder in addon.module_dirs():
+        name = os.path.basename(folder)
+        toc = os.path.join(folder, name + ".toc")
+        if not os.path.isfile(toc):
+            problems.append(f"{name}/{name}.toc is missing (the module of ADR 0026)")
+            continue
+        mmeta, files = read_toc(_read(toc))
+        if mmeta.get("Interface") != meta.get("Interface"):
+            problems.append(f"{name}: TOC Interface is {mmeta.get('Interface')!r}, the addon's is {meta.get('Interface')!r}")
+        for key in MODULE_REQUIRED_TOC_KEYS:
+            if not mmeta.get(key):
+                problems.append(f"{name}: TOC is missing ## {key}")
+        for key, value in MODULE_EXACT_TOC.items():
+            if mmeta.get(key) != value:
+                problems.append(f"{name}: TOC ## {key} is {mmeta.get(key)!r}, expected {value!r}")
+        if mmeta.get("Version") and mmeta.get("Version") != meta.get("Version"):
+            problems.append(f"{name}: TOC ## Version is {mmeta.get('Version')!r}, the addon's is {meta.get('Version')!r}")
+        for key in MODULE_FORBIDDEN_TOC:
+            if key in mmeta:
+                problems.append(f"{name}: TOC has ## {key}: a module keeps its data in the addon's saved variables")
+        for sub in MODULE_FORBIDDEN_FOLDERS:
+            if os.path.isdir(os.path.join(folder, sub)):
+                problems.append(f"{name}/{sub}/: a module uses the addon's libraries, strings and media")
+        listed = [f.replace("\\", "/") for f in files]
+        if not listed or listed[0] != MODULE_FIRST:
+            problems.append(f"{name}: the TOC must list {MODULE_FIRST} first (the join, ADR 0026)")
+        for rel in listed:
+            if not os.path.isfile(_path(folder, rel)):
+                problems.append(f"{name}: TOC lists a missing file: {rel}")
+            elif not rel.endswith(".lua"):
+                problems.append(f"{name}: TOC lists {rel}: a module loads only Lua files")
+        for path in addon.lua_files(folder):
+            inside = os.path.relpath(path, folder).replace(os.sep, "/")
+            if inside not in listed:
+                problems.append(f"{name}/{inside} is not listed in the TOC")
+        first = os.path.join(folder, MODULE_FIRST)
+        if os.path.isfile(first) and "JoinModule(" not in _read(first):
+            problems.append(f"{name}/{MODULE_FIRST} does not join the addon (JoinModule)")
+
+
 def run(root, warnings=None):
     """The problems of the addon under `root`; what is only worth saying goes into the list `warnings`."""
     problems = []
@@ -324,10 +388,14 @@ def run(root, warnings=None):
     check_locales(addon, problems, [] if warnings is None else warnings)
     check_colours(addon, problems)
     check_media(addon, meta, problems)
+    check_modules(addon, meta, problems)
     return problems
 
 
 # --- self-test -----------------------------------------------------------------------------------------------------
+
+MODULE = MODULES[0]
+
 
 def _good_files():
     toc = "\n".join(
@@ -345,6 +413,11 @@ def _good_files():
         f"{NAME}/Locales/enUS.lua": locale % ("enUS", "Hello"),
         f"{NAME}/Locales/itIT.lua": locale % ("itIT", "Ciao"),
         f"{NAME}/Core/Init.lua": 'local _, ns = ...\nlocal L = ns.L\nprint(L["HELLO"], L.HELLO)\n' + functions,
+        f"{MODULE}/{MODULE}.toc": "\n".join(
+            [f"## Interface: {INTERFACE}"] + [f"## {k}: x" for k in MODULE_REQUIRED_TOC_KEYS] +
+            [f"## {k}: {v}" for k, v in MODULE_EXACT_TOC.items()] + ["", "Module.lua", "UI\\View.lua", ""]),
+        f"{MODULE}/Module.lua": "local _, mod = ...\nmod.ns = AzerothThreatwarden:JoinModule('x', 1)\n",
+        f"{MODULE}/UI/View.lua": 'local _, mod = ...\nlocal L = mod.ns.L\nprint(L["HELLO"])\n',
     }
 
 
@@ -373,6 +446,7 @@ def self_test(problems):
     if found:
         problems.append(f"tools/check_addon.py: listed media were refused: {found}")
     toc, init, it = f"{NAME}/{NAME}.toc", f"{NAME}/Core/Init.lua", f"{NAME}/Locales/itIT.lua"
+    mtoc = f"{MODULE}/{MODULE}.toc"
 
     def change(name, old, new):
         assert old in good[name], (name, old)
@@ -421,6 +495,23 @@ def self_test(problems):
                                     "not listed in UI/Assets.lua"),
         "a font without its licence": ({**good, f"{NAME}/Media/Fonts/Foo-Bar.ttf": "", "docs/third-party.md": "Foo-Bar.ttf"},
                                        "Foo-OFL.txt"),
+        "a module without its TOC": ({k: v for k, v in good.items() if not k.endswith(MODULE + ".toc")},
+                                     "is missing (the module"),
+        "a module without the dependency": (change(mtoc, "## Dependencies: " + NAME, "## Dependencies: Other"),
+                                            "Dependencies"),
+        "a module with saved data": (change(mtoc, "## Interface", "## SavedVariables: X\n## Interface"),
+                                     "SavedVariables"),
+        "a module of another Interface": (change(mtoc, INTERFACE, "11500"), "the addon's is"),
+        "a module without Module.lua first": (change(mtoc, "Module.lua\nUI\\View.lua", "UI\\View.lua\nModule.lua"),
+                                              "Module.lua first"),
+        "a module file not listed": ({**good, f"{MODULE}/UI/Extra.lua": ""}, "not listed in the TOC"),
+        "a module file missing": (change(mtoc, "UI\\View.lua", "UI\\View.lua\nUI\\Gone.lua"), "missing file"),
+        "a module with its own strings": ({**good, f"{MODULE}/Locales/enUS.lua": ""}, "Locales/"),
+        "a module that does not join": (change(f"{MODULE}/Module.lua", "JoinModule(", "Join("), "does not join"),
+        "a module key without English": (change(f"{MODULE}/UI/View.lua", 'L["HELLO"]', 'L["NOPE"]'), 'L["NOPE"]'),
+        "a module colour": (change(f"{MODULE}/UI/View.lua", "print(", 'print("|cff00ff00", '), "colour escape"),
+        "a module's missing media": (change(f"{MODULE}/UI/View.lua", "print(", 'print("Media\\\\gone", '),
+                                     "file is missing"),
         "a logo without IconTexture": ({**good, f"{NAME}/Media/logo_64.tga": "",
                                         "docs/third-party.md": "logo_64.tga"}, "IconTexture"),
     }

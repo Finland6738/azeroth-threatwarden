@@ -12,8 +12,8 @@ The owner's request of 2026-12-02
 its health and casts without reading a secret value, can be clicked as the game's, and causes no blocked action or
 taint; with another nameplate addon loaded Threatwarden draws none and says why.
 
-*State (2026-12-03): M14.1–M14.5 done (SPEC-10, probe P14, the registry, the plate frame and its parts), all behind the
-`plates` switch.*
+*State (2026-12-03): M14.1–M14.6b done (SPEC-10, probe P14, the registry, the plate frame, its parts, the cast bar, and
+the drawn plates moved into their own addon folder), all behind the `plates` switch.*
 
 > **Decided by the owner (2026-12-02).** Own plates, not an overlay on other addons; enemies only (friendly plates stay
 > the game's); the health bar is **red** for a hostile unit and **yellow** for a neutral one by default; the
@@ -23,6 +23,11 @@ taint; with another nameplate addon loaded Threatwarden draws none and says why.
 > values go to the bar widgets unread; with Plater or ThreatPlates loaded the plates do not start. The way a plate is
 > created and filled follows what ThreatPlates and Plater do on this client, **rewritten** in this architecture: no
 > code of theirs is copied.
+>
+> **Decided by the owner (2026-12-03).** The plates are **modular and can be unticked in the game's AddOns list**;
+> when they are loaded, Settings still has a button to turn them off. The drawn plates are a second addon,
+> `AzerothThreatwarden_Plateswarden` (name and title to confirm, SPEC-09 Q76); the registry, Compat, the theme, the
+> strings and the settings stay in the core ([ADR 0026](../adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)).
 >
 > **Order with M13.** M13.3 (the count of hostile nameplates) reads the nameplate units through the layer of M14.3, so
 > M14.1–M14.3 come before M13.3; `v0.13.0` is still released before `v0.14.0`.
@@ -35,6 +40,7 @@ taint; with another nameplate addon loaded Threatwarden draws none and says why.
 | M14.4 The plate frame: created, anchored, the game's plate hidden | Opus | high |
 | M14.5 The parts: health, name, level, classification, marker, target | Sonnet | high |
 | M14.6 The cast bar | Opus | high |
+| M14.6b Plateswarden as its own addon | Opus | high |
 | M14.7 The *Plateswarden* card, the manual and the previews | Sonnet | medium |
 | M14.8 In-game checklist M14 | Sonnet | low |
 | M14.R Release preparation `v0.14.0` | Sonnet | medium |
@@ -243,21 +249,56 @@ and the game's plates are never touched.
   second of 40 plates, 10 of them casting, measures 396 000 instructions and 0 bytes, turning on 422 000 (two ticks). What the code fixed is in SPEC-10 §12 (*Fatto in M14.6*).
   Not verified in game.*
 
+### M14.6b — Plateswarden as its own addon
+- Branch: `step/m14-6b-plates-module`
+- Depends on: M14.6
+- Spec: SPEC-10 §4.4, §4.5, §10; SPEC-01 §3; ADR 0026
+- Scope: the owner's decision of 2026-12-03: the drawn plates become a second addon folder next to the core,
+  `AzerothThreatwarden_Plateswarden` (title *Azeroth Threatwarden: Plateswarden*, SPEC-09 Q76), with its own TOC (same
+  Interface and version, `## Dependencies: AzerothThreatwarden`, no SavedVariables); `UI/Plates.lua` and
+  `UI/PlateParts.lua` move there; the registry, Compat, the theme, the media, the strings and `settings.plates.*` stay
+  in the core. A documented interface: the module joins the core's namespace once through the core's addon object
+  (`JoinModule`, refused for an unknown folder, a second join or another version) and registers its view with the
+  registry; without it the registry refuses the consumer `plates` and touches nothing. `/atw pw` answers (switch off:
+  later version; module missing: how to enable it; loaded: on, off or stopped by another addon). The package carries
+  both folders (`.pkgmeta`, `tools/check_package.py`, `tools/install_addon.py`, `tools/check_addon.py`, the harness).
+- Done when:
+  - [x] The core loads and works without the module (the pre-aggro registry included) and never touches the game's
+    plates; the module joins, registers and does nothing with the switch off; on and off with the module loaded follow
+    SPEC-10 §4.4; every plate test of M14.3–M14.6 passes from the new place; the package checks know both folders.
+- Tests: `test_plates_module.lua`; additions to `test_init.lua`, `test_api_boundary.lua`, `test_diagnostics.lua`; the
+  self-tests of `tools/check_addon.py` and `tools/check_package.py`.
+- Real client: the module's line in the AddOns list; unticked, the core alone and `/atw pw`; ticked again after
+  `/reload`; the core unticked (the module does not load).
+- *Done (offline, 2026-12-03): `AzerothThreatwarden_Plateswarden/` with its TOC, `Module.lua` (the join),
+  `UI/PlateParts.lua` and `UI/Plates.lua` moved; `Core/Init.lua` `JoinModule` with `ns.MODULES` and `ns.moduleState`;
+  `Data/Plates.lua` `MODULE`, `MODULE_TITLE`, `MODULE_API`, `RegisterView`, `Module()`, the consumer `plates` refused
+  without a view, *module loaded/missing/version* in `/atw debug`; `/atw pw` with its answer lines (`on`, `off` come
+  in M14.7). The harness loads the module after the core's `ADDON_LOADED` with its own name and private table and
+  can leave it out (`Mock.addons`); `.pkgmeta` moves the second folder, `tools/check_package.py` wants both top
+  folders and the same version, `tools/check_addon.py` checks the module's TOC, files, keys, colours and media,
+  `tools/install_addon.py` copies both. The module ships in every package, inert while the switch is off. ADR 0026,
+  SPEC-10 §4.5 and *Fatto in M14.6b*, SPEC-01 §3, Q76; the Installation page (both languages). Not verified in game.*
+
 ### M14.7 — The *Plateswarden* card, the manual and the previews
 - Branch: `step/m14-7-plates-card`
-- Depends on: M14.6
-- Spec: SPEC-10 §9, §10, §14; SPEC-03 §5; SPEC-02 §3 (keys)
-- Scope: the *Plateswarden* card in Settings (on or off, *Cast bar*, *Size*, *Level*, the note *Turn the enemy
+- Depends on: M14.6b
+- Spec: SPEC-10 §4.5, §9, §10, §14; SPEC-03 §5; SPEC-02 §3 (keys); ADR 0026
+- Scope: the *Plateswarden* card in Settings (the **on/off button** at the top, the owner's decision of 2026-12-03;
+  *Cast bar*, *Size*, *Level*; with the module not loaded (`Plates.Module()` `missing` or `version`) the card shows
+  instead the form *module not loaded* with the sentence of `/atw pw` (tick it in the AddOns list, then `/reload`)
+  and keeps the settings saved; the note *Turn the enemy
   nameplates on with the game's key* and its form when `Compat.EnemyPlatesShown()` says they are off, the reason when
   another nameplate addon stopped them, the limits line); the keys `settings.plates.*` in `Config.PLATES_DEFAULTS`
   with their defaults (no new schema unless a value must be cleaned, SPEC-10 §10), not in the role profiles; the
-  command `/atw pw` (`on`, `off`, the answer line); the locale keys of SPEC-10 §10 in `enUS` and `itIT`; the wiki page
+  command `/atw pw` (`on`, `off` and on/off without an argument; the answer lines and the *module
+  missing* form are M14.6b's); the locale keys of SPEC-10 §10 in `enUS` and `itIT`; the wiki page
   *Plateswarden* and the *Limits and Compatibility* page (the known limits of SPEC-10 §14) in both languages; the
   credits of the techniques on the About page (ADR 0025); the previews of the card, and the plate previews of M14.1
   redrawn from `UI/Theme.lua` instead of the values of SPEC-10 §8.
 - Done when:
   - [ ] Every setting changes the plates at once and survives `/reload`; with the switch off the card is not there and
-    `/atw pw` says the feature comes in a later version.
+    `/atw pw` says the feature comes in a later version; with the module unticked the card shows how to enable it.
 - Tests: additions to `test_settings.lua`, `test_config.lua`, `test_commands.lua`, `test_about.lua`, `test_ui_texts.lua`.
 - Real client: the card in both languages; the settings on real plates.
 
@@ -266,7 +307,7 @@ and the game's plates are never touched.
 - Depends on: M14.7
 - Spec: SPEC-08 §4
 - Scope: `docs/checklists/M14.md` (the switch on in the installed copy while it is off; P14 of the probe; every
-  *Real client* line of M14.3–M14.7; the taint log; with and without another nameplate addon); the checklists index.
+  *Real client* line of M14.3–M14.7, M14.6b included (the module unticked and ticked again); the taint log; with and without another nameplate addon); the checklists index.
 - Done when:
   - [ ] `M14.md` covers every *Real client* line of M14.3–M14.7.
 - Real client: the checklist is for the owner to run.

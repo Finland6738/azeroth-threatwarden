@@ -102,6 +102,16 @@ All notable changes to this project are documented here. The format follows
   later parts when a cast starts and ends and why, never which spell. `/atw debug` counts the casts. One second of 40
   plates with 10 casters stays within the budget. New open question Q75 (which of the game's two end events says why
   a cast ended).
+- M14.6b: **Plateswarden becomes its own addon**, on the owner's decision of 2026-12-03, behind the `plates` switch
+  (off; nothing visible changes yet). The drawn plates (the frame on each enemy plate, its parts and the cast bar) move
+  into a second folder, `AzerothThreatwarden_Plateswarden`, shown in the game's AddOns list as *Azeroth Threatwarden:
+  Plateswarden*: unticking it keeps the game's nameplates, and Threatwarden works the same without it (the nameplate
+  registry used by the pre-aggro count stays in the main addon, and nothing of the game's plates is touched). The
+  plates' settings stay in Threatwarden's saved data, so unticking and ticking the module keeps them. The module joins
+  the main addon once, with no global of its own, and a module from another version is refused. `/atw pw` (from
+  `v0.14.0`) says whether Plateswarden is on or off, or how to enable it when it is unticked; the card of M14.7 gets the
+  on/off button. Release packages now carry both folders (the module does nothing while the switch is off), and
+  `tools/install_addon.py` installs both. New ADR 0026; new open question Q76 (the module's folder name and title).
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

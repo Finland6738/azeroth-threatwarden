@@ -14,9 +14,11 @@ externals:
     url: https://github.com/wowace-clone/LibDBIcon-1.0
     tag: v8.0.4
 
-# The addon lives in a subfolder of the repository: the packager moves it to the top level of the package.
+# The addon lives in a subfolder of the repository: the packager moves it to the top level of the package. Its module
+# Plateswarden (the drawn plates, ADR 0026) is a second folder next to it in the same zip.
 move-folders:
   AzerothThreatwarden/AzerothThreatwarden: AzerothThreatwarden
+  AzerothThreatwarden/AzerothThreatwarden_Plateswarden: AzerothThreatwarden_Plateswarden
 
 # What stays out of the package. The packager skips every dotfile and dot-folder and every file git does not track.
 # LICENSE (the GPL-3.0 text) is not listed on purpose: it must ship. tools/check_package.py (from M1.2) reads this file

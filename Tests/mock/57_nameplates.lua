@@ -262,7 +262,8 @@ function plates.LoadAddon(name) W.plates.addons[name] = true end
 C_AddOns = C_AddOns or {}
 function C_AddOns.IsAddOnLoaded(name)
 	if type(name) ~= "string" then error("Usage: C_AddOns.IsAddOnLoaded(name)", 2) end
-	local loaded = name == H.addonName or W.plates.addons[name] == true
+	local loaded = name == H.addonName or (H.loadedAddons ~= nil and H.loadedAddons[name] == true)
+		or W.plates.addons[name] == true
 	return loaded, loaded
 end
 

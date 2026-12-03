@@ -116,6 +116,18 @@ local function combatView()
 	ns.Settings.ShowCombatView()
 end
 
+-- /atw pw (SPEC-10 §10): whether Plateswarden draws the plates. The drawn plates are the module
+-- AzerothThreatwarden_Plateswarden (ADR 0026): without it the answer says how to enable it. M14.7 adds `on` and `off`.
+local function plateswarden()
+	local Plates = ns.Plates
+	local module = Plates.Module()
+	if module == "missing" then return say(L["CMD_PW_MISSING"]:format(Plates.MODULE_TITLE)) end
+	if module == "version" then return say(L["CMD_PW_VERSION"]:format(Plates.MODULE_TITLE)) end
+	if Plates.view.Active() then return say(L["CMD_PW_ON"]) end
+	if Plates.stoppedBy then return say(L["CMD_PW_STOPPED"]:format(Plates.stoppedBy)) end
+	say(L["CMD_PW_OFF"])
+end
+
 -- In the order of `help`. `help`: the key of its line (`helpNow`: another one while it answers a key). `feature` and
 -- `version`: a part of a later milestone.
 Commands.LIST = {
@@ -143,6 +155,7 @@ Commands.LIST = {
 	{ name = "profile", help = "HELP_PROFILE", feature = "profiles", version = "v0.8.0", run = profile },
 	{ name = "view", help = "HELP_VIEW", feature = "zeroclutter", also = "monitor", version = "v0.9.0",
 		run = combatView },
+	{ name = "pw", help = "HELP_PW", feature = "plates", version = "v0.14.0", run = plateswarden },
 }
 
 local function featureOn(name) return name == nil or (ns.Features ~= nil and ns.Features.On(name)) end

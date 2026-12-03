@@ -43,7 +43,12 @@
 -- An event for a token that is not in the registry is ignored with one table lookup (no string work).
 --
 -- Plates.Entry(unit), Plates.Each(fn), Plates.Count(kind), Plates.Want(id, on), Plates.Wanted(id), Plates.DebugLines().
--- The frames on the plates are UI/Plates.lua's (M14.4): it sets Plates.frameCreated and Plates.viewLines.
+-- The frames on the plates are UI/Plates.lua's (M14.4), in the module AzerothThreatwarden_Plateswarden since M14.6b
+-- (ADR 0026, SPEC-10 §4.5): the module joins the core's namespace (Core/Init.lua's JoinModule, with the version of the
+-- interface Plates.MODULE_API), then its view registers here once (Plates.RegisterView) and sets Plates.frameCreated
+-- and Plates.viewLines. Plates.Module() says "loaded", "missing" (unticked in the AddOns list, or not installed) or
+-- "version" (a module of another version, refused). Without a view the consumer "plates" is refused: the core alone
+-- never registers a display event and never touches a frame of the game.
 -- What the client answers on the mobs' plates is [probe P13, P14]; the cost with 40 plates is [probe P10].
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -93,6 +98,14 @@ Plates.castsWanted = false   -- the view wants casts (Plates.WantCasts: the sett
 Plates.instanceType = nil -- "raid", "party", "none"... (a fixed word of the client), nil when unknown
 Plates.frameCreated = nil -- function(plateFrame) of the view (M14.4), called at NAME_PLATE_CREATED
 Plates.viewLines = nil    -- function() -> lines of the view (UI/Plates.lua, M14.4) for the *Nameplates* section
+
+-- The module of the drawn plates (ADR 0026). Its folder and its title in the AddOns list are the owner's to confirm
+-- (SPEC-09 Q76): they change here, in the module's folder and .toc, and nowhere else in the code.
+Plates.MODULE = "AzerothThreatwarden_Plateswarden"
+Plates.MODULE_TITLE = "Azeroth Threatwarden: Plateswarden"
+Plates.MODULE_API = 1     -- the version of the interface between the core and the module (Module.lua's API)
+Plates.view = nil         -- the module's view once registered: Refresh(), Active(), DebugLines()
+if ns.MODULES then ns.MODULES[Plates.MODULE] = Plates.MODULE_API end
 
 -- Counters for /atw debug (numbers only).
 Plates.stats = { added = 0, removed = 0, changed = 0, updates = 0, sweeps = 0, ignored = 0, gone = 0, created = 0,
@@ -634,12 +647,31 @@ end
 -- "preaggro". Returns whether the registry runs.
 function Plates.Want(id, on)
 	if type(id) ~= "string" or Compat.IsSecret(id) then return false end
-	if on and id == "plates" and not (ns.Features and ns.Features.On("plates")) then return Plates.running end
+	if on and id == "plates" and not (ns.Features and ns.Features.On("plates") and Plates.view) then
+		return Plates.running   -- the switch is off, or the module is not loaded (ADR 0026)
+	end
 	Plates.consumers[id] = on and true or nil
 	return Plates.Refresh()
 end
 
 function Plates.Wanted(id) return Plates.consumers[id] == true end
+
+-- The module's view registers itself (UI/Plates.lua, at load): once, a table with Refresh, Active and DebugLines.
+-- Returns whether it was taken.
+function Plates.RegisterView(view)
+	if Plates.view ~= nil or type(view) ~= "table" then return false end
+	if type(view.Refresh) ~= "function" or type(view.Active) ~= "function" then return false end
+	Plates.view = view
+	return true
+end
+
+-- The module of the drawn plates: "loaded" (its view registered), "version" (written for another version of the
+-- interface: refused by Core/Init.lua) or "missing" (unticked in the AddOns list, not installed, or failed to load).
+function Plates.Module()
+	if Plates.view ~= nil then return "loaded" end
+	if ns.moduleState and ns.moduleState[Plates.MODULE] == "version" then return "version" end
+	return "missing"
+end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Reading the registry
@@ -699,7 +731,7 @@ function Plates.DebugLines()
 	local on = ns.Features and ns.Features.On("plates")
 	local others = Plates.stoppedBy
 	local state = on and (others and ("off (" .. others .. ")") or "on") or "off (switch)"
-	local lines = { "Nameplates: " .. state .. " · consumers " .. consumerList() }
+	local lines = { "Nameplates: " .. state .. " · module " .. Plates.Module() .. " · consumers " .. consumerList() }
 	if not Plates.running then
 		lines[#lines + 1] = "registry: stopped"
 	else

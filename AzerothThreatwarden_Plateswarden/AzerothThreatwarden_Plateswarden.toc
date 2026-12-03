@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Azeroth Threatwarden: Plateswarden
+## Notes: Plateswarden, the own enemy nameplates of Azeroth Threatwarden. Untick it to keep the game's nameplates.
+## Notes-itIT: Plateswarden, le barre nemiche di Azeroth Threatwarden. Togli la spunta per tenere quelle del gioco.
+## Author: Finland6738
+## Version: @project-version@
+## Dependencies: AzerothThreatwarden
+## IconTexture: Interface\AddOns\AzerothThreatwarden\Media\logo_64
+## X-Website: https://github.com/Finland6738/azeroth-threatwarden
+## X-Credits: Created and designed by Finland. Made with the Italian guild NEBULA.
+## X-License: GPL-3.0
+# A module of Azeroth Threatwarden (ADR 0026): it loads after the core, joins the core's private namespace in
+# Module.lua and keeps no SavedVariables of its own (the settings are the core's `settings.plates.*`). The textures,
+# fonts, colours and strings are the core's.
+
+Module.lua
+UI\PlateParts.lua
+UI\Plates.lua

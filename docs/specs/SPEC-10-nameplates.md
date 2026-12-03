@@ -223,6 +223,38 @@ toccato in qualsiasi altro modo.
 - **Spente** (impostazione, `/atw pw off`, un addon di §9 caricato dopo, l'interruttore): ogni nostro frame nascosto,
   ogni `UnitFrame` restituito **subito**, `Plates.Want("plates", false)`; gli eventi di visualizzazione cancellati. Le
   targhe del gioco tornano senza `/reload`.
+- **Il modulo tolto** dalla lista AddOns (§4.5): i file delle targhe non si caricano affatto; il registro rifiuta il
+  consumatore `plates` e non tocca nulla del gioco. Rimetterlo è la spunta e un `/reload` (o un nuovo login), come per
+  ogni addon.
+
+### 4.5 Il modulo *Plateswarden* (M14.6b, [ADR 0026](../adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md))
+
+Decisione del proprietario del 2026-12-03: la parte delle targhe è **modulare ed escludibile dalla lista AddOns**; se è
+attiva, le impostazioni hanno comunque un tasto per spegnerla (la card di M14.7).
+
+- **Due cartelle.** Le targhe disegnate sono un secondo addon accanto al core, `AzerothThreatwarden_Plateswarden`,
+  titolo *Azeroth Threatwarden: Plateswarden* (nome e titolo proposti, [Q76](SPEC-09-risks-open-questions.md)): un
+  `.toc` con la stessa `Interface` e la stessa versione del core, `## Dependencies: AzerothThreatwarden`, il logo del
+  core, **nessuna SavedVariables**; i file `Module.lua`, `UI/PlateParts.lua` (le parti e la barra di cast),
+  `UI/Plates.lua` (il frame, il riquadro del gioco nascosto e restituito, acceso e spento). Restano nel core il registro
+  `Data/Plates.lua` (anche il conteggio di pre-aggro di M13.3 lo legge), le funzioni delle targhe di `Core/Compat.lua`,
+  `UI/Theme.lua` (token e font `PlateName`, `PlateLevel`), le texture di `Media/`, le stringhe di `Locales/` e le
+  impostazioni `settings.plates.*` nella variabile dell'account del core (togliere e rimettere il modulo le tiene).
+- **L'aggancio** (nessuna nuova globale, ARC-04): il primo file del modulo, `Module.lua`, chiede una volta il namespace
+  privato del core a `AzerothThreatwarden:JoinModule(cartella, api)` e lo tiene nella tabella privata del modulo
+  (`mod.ns`) per i file dopo di lui. Il core lo dà solo a una cartella che conosce (`ns.MODULES`, scritto da
+  `Data/Plates.lua`), una volta sola, e solo per la versione dell'interfaccia che offre (`Plates.MODULE_API`, ora 1): un
+  modulo di un'altra versione è rifiutato (`ns.moduleState[cartella] = "version"`), i suoi file non fanno nulla e
+  `/atw pw` lo dice. Poi `UI/Plates.lua` dà la sua vista al registro, `Plates.RegisterView(view)` (una volta; la vista ha
+  `Refresh`, `Active`, `DebugLines`): `Plates.Module()` risponde `loaded`, `missing` (tolto dalla lista, non installato
+  o fallito) o `version`.
+- **Senza modulo** il core funziona come prima: il registro serve il consumatore `preaggro`, rifiuta `plates` (anche con
+  l'interruttore acceso), non registra eventi di visualizzazione e non tocca nessun riquadro del gioco; `/atw pw` dice
+  *Plateswarden is not enabled. Tick "Azeroth Threatwarden: Plateswarden" in the game's AddOns list, then type
+  /reload.*; la card di M14.7 ha la stessa forma.
+- **Con il modulo e l'interruttore spento** il modulo non fa nulla (NP-09): nessun frame, nessun evento, nessun tocco.
+- **Si distribuisce** in ogni pacchetto da M14.6b: lo zip ha due cartelle in cima, e il modulo si vede nella lista
+  AddOns dalla `v0.14.0` (inerte prima, con l'interruttore spento).
 
 ## 5. Il riquadro del gioco: nasconderlo e restituirlo
 
@@ -402,7 +434,14 @@ il test dei contrasti.
   with the game's key*); il motivo di §9 quando un altro addon le ferma; una riga sui limiti (l'area cliccabile, i
   widget del gioco nascosti, §14).
 - **`/atw pw`**: senza argomenti accende o spegne e risponde con una riga (lo stato nuovo e, se ferme, il motivo);
-  `/atw pw on`, `/atw pw off`; con l'interruttore spento risponde che arriva in una versione successiva. Nessun
+  `/atw pw on`, `/atw pw off`; con l'interruttore spento risponde che arriva in una versione successiva. Senza il
+  modulo (§4.5) dice che *Plateswarden* non è abilitato e come abilitarlo (la spunta nella lista AddOns, poi
+  `/reload`); con un modulo di un'altra versione dice di installare le due cartelle della stessa versione. M14.6b
+  scrive la riga di risposta (`CMD_PW_*`: acceso, spento, fermato da un altro addon, modulo mancante, altra versione);
+  M14.7 aggiunge `on`, `off` e l'accensione senza argomenti.
+- **La card con e senza modulo** (M14.7): con il modulo, il tasto per accendere e spegnere in cima alla card (§4.4);
+  senza, al posto delle impostazioni la forma *modulo non caricato* con la stessa frase di `/atw pw` (le impostazioni
+  restano salvate e tornano con il modulo). Nessun
   messaggio in chat oltre alla risposta al comando ([ADR 0001](../adr/0001-local-only-addon-no-network.md)).
 - **Testi nuovi** (chiavi in `enUS` e `itIT`, M14.4–M14.7): `PLATE_NAME_UNKNOWN`, `PLATES_*` della card e del comando,
   `PLATES_STOPPED_BY`, `PLATES_KEY_NOTE`, `PLATES_OFF_NOTE`, `PLATES_LIMITS`.
@@ -611,6 +650,30 @@ il test dei contrasti.
   `SetTimerDuration` e le due direzioni; `SetAlphaFromBoolean` con 1 e 0 (il dump dice 255 di predefinito); il lucchetto
   leggibile sui due colori.
 
+**Fatto in M14.6b** (2026-12-03, offline; [ADR 0026](../adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md),
+§4.5):
+
+- **Spostati** nel modulo `AzerothThreatwarden_Plateswarden/`: `UI/PlateParts.lua` e `UI/Plates.lua` (le prime righe
+  prendono `ns` da `mod.ns` e si fermano senza); nuovo `Module.lua`. Nessun media spostato: le parti usano le texture del
+  core (`Assets`, il foglio delle icone) e i suoi font.
+- **Core**: `Core/Init.lua` `ns.MODULES`, `ns.moduleState`, `ATW:JoinModule(cartella, api)`; `Data/Plates.lua`
+  `Plates.MODULE`, `MODULE_TITLE`, `MODULE_API`, `view`, `RegisterView(view)`, `Module()`; `Want("plates", true)` è
+  rifiutato anche senza vista; la prima riga della sezione *Nameplates* di `/atw debug` dice *module loaded*, *missing* o
+  *version*. `Core/Commands.lua`: `/atw pw` (interruttore `plates`, *This arrives in v0.14.0.* da spento) con le righe
+  `CMD_PW_ON`, `CMD_PW_OFF`, `CMD_PW_STOPPED`, `CMD_PW_MISSING`, `CMD_PW_VERSION` e `HELP_PW`.
+- **Strumenti**: `.pkgmeta` (`move-folders`: la seconda cartella), `tools/check_package.py` (le due cartelle in cima
+  allo zip, la versione del modulo uguale a quella del core), `tools/check_addon.py` (il `.toc` del modulo, nessuna
+  `Libs/`, `Locales/` o `Media/` sua, chiavi, colori e media controllati con quelli del core), `tools/install_addon.py`
+  (le due cartelle), `Tests/run_tests.py` e `Tests/lib/harness.lua` (il modulo dopo l'`ADDON_LOADED` del core, con il
+  suo nome e la sua tabella privata; `Mock.addons = { [cartella] = false }` lo toglie, anche attraverso `/reload`),
+  `Tests/new_locale.py` (copia anche il modulo), il percorso nel workflow *Long tests*.
+- **Test**: `test_plates_module.lua` (l'aggancio, il rifiuto di un secondo aggancio, di una cartella sconosciuta e di
+  un'altra versione, nessuna globale nuova, il core senza modulo che non tocca nulla e serve il `preaggro`, `/atw pw`
+  nelle due lingue, acceso e spento senza `/reload`); `test_init.lua` (l'ordine dei file), `test_api_boundary.lua` (i
+  file del modulo controllati come quelli del core), `test_diagnostics.lua`.
+- **[da provare in gioco]**: la riga del modulo nella lista AddOns, la dipendenza dal core (il core tolto: il modulo
+  non si carica), toglierlo e rimetterlo con `/reload`.
+
 ## 13. Moduli e test per step
 
 | File | Che cosa cambia | Step |
@@ -622,6 +685,7 @@ il test dei contrasti.
 | `UI/Plates.lua` (nuovo) | il nostro frame per riquadro (§4.3), nascondere e restituire con la guardia (§5, da Compat), accendere e spegnere (§4.4), il motivo dell'addon che le ferma, i contatori di §12 | M14.4 |
 | `UI/PlateParts.lua` (nuovo), `UI/Theme.lua`, `tools/make_media.py` (cambi) | le parti di §7.1 (vita, nome, livello, icona sul dischetto, marker, bersaglio, i posti vuoti di M15); i token di §8 per ogni tavolozza; l'icona `dragon` portata da Accord | M14.5 |
 | `UI/PlateParts.lua`, `Core/Compat.lua` (cambi) | la barra di cast di §2.2, §3 e §7.1; `PLATE_CAST_STARTED`/`_ENDED` | M14.6 |
+| `AzerothThreatwarden_Plateswarden/` (nuovo: `Module.lua`, `UI/PlateParts.lua`, `UI/Plates.lua` spostati), `Core/Init.lua`, `Data/Plates.lua`, `Core/Commands.lua`, gli strumenti del pacchetto e dei test (cambi) | il modulo di §4.5: l'aggancio, la vista registrata, il core senza modulo, la riga di `/atw pw`, lo zip con due cartelle | M14.6b |
 | `UI/Settings.lua`, `Core/Config.lua`, `Core/Commands.lua`, `UI/About.lua`, le lingue, la wiki (cambi) | la card e `/atw pw` (§10), le chiavi `settings.plates.*`, i crediti della tecnica (ADR 0025), le pagine *Plateswarden* e *Limits and Compatibility* nelle due lingue, le anteprime | M14.7 |
 | `docs/checklists/M14.md` (nuovo) | la checklist in gioco | M14.8 |
 
@@ -632,6 +696,7 @@ il test dei contrasti.
 | **M14.4** | `test_plate_frame.lua`: un frame per riquadro e mai di più, il riuso dal pool con il `UnitFrame` di nuovo nascosto per un nemico e restituito per un amico, il nuovo tentativo quando il `UnitFrame` manca, nessun tocco su un riquadro proibito, la guardia (il gioco rimette la trasparenza: torna a zero; spento: non fa nulla; nessun rientro), *leak* oltre `LEAK`, nemico che diventa amico e viceversa, spegnimento che restituisce tutto subito anche in combattimento, un addon di §9 (nessuna targa, il motivo), nessun mouse, scala e trasparenza non copiate, la misura di §11; aggiunte a `test_mock.lua` (il registro dei tocchi: **ogni** tocco su un riquadro del gioco diverso da `rawget` di `UnitFrame`, `IsForbidden`, `IsProtected`, `SetAlpha`, `hooksecurefunc(…, "SetAlpha")`, `HookScript("OnShow")` e la creazione del nostro figlio fa fallire il test), `test_diagnostics.lua` |
 | **M14.5** | `test_plate_parts.lua`: ogni parte di §7.1 e la sua forma *non nota* di §2.2, i valori segreti finti mai confrontati, salvati o stampati (vita, nome, *tapped*), il livello segreto senza testo e `-1` come `??`, ogni icona di §6 o nessuna con il dischetto solo con l'icona, il colore dell'icona uguale alla barra, il marker leggibile, segreto e assente, il bersaglio dal riquadro senza `UnitIsUnit`, i posti vuoti di M15 che non si vedono; aggiunte a `test_theme.lua` (i token di §8 in ogni tavolozza, i contrasti), `test_assets.lua` (l'icona `dragon` e la sua provenienza), `test_ui_texts.lua` |
 | **M14.6** | `test_plate_cast.lua`: cast e canali, interrotti, falliti, ritardati, un'unità tolta durante il cast, una targa riusata con un cast vecchio (nessuna barra rimasta), *non interrompibile* leggibile vero e falso, segreto (passato ai due metodi *FromBoolean*) e `nil` (nessun segno), la durata segreta mai confrontata, nessun `OnUpdate`, con `plates.cast` spento nessun evento di cast registrato, `PLATE_CAST_*` senza dati dell'incantesimo; aggiunte a `test_compat.lua`, `test_mock_game.lua` |
+| **M14.6b** | `test_plates_module.lua`: l'aggancio una volta sola, una cartella sconosciuta e un'altra versione rifiutate, nessuna globale del modulo, le impostazioni nella variabile del core, il core senza modulo (nessun file del modulo, il consumatore `plates` rifiutato, nessun evento di visualizzazione, nessun tocco, il `preaggro` che funziona, `/atw pw` e `/atw debug`), acceso e spento con il modulo; tutti i test delle targhe di M14.3–M14.6 dal nuovo posto; aggiunte a `test_init.lua`, `test_api_boundary.lua`, `test_diagnostics.lua`; `tools/check_addon.py` e `tools/check_package.py` con i loro casi |
 | **M14.7** | aggiunte a `test_settings.lua` (la card, ogni impostazione che cambia le targhe subito, la nota e il motivo), `test_config.lua` (le chiavi e i predefiniti, idempotente), `test_commands.lua` (`/atw pw`, `on`, `off`, con l'interruttore spento), `test_about.lua` (i crediti di ThreatPlates e Plater), `test_ui_texts.lua` (chiavi nelle due lingue, larghezze); con l'interruttore spento la card non c'è |
 | **M14.8** | nessun test di codice: la checklist copre ogni riga *Real client* di M14.3–M14.7 |
 
