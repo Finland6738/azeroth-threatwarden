@@ -392,6 +392,32 @@ describe("nameplates (Tests/mock/57_nameplates.lua, M14.3)", function()
 		eq(UnitReaction("nameplate1", "player"), 2)
 	end)
 
+	it("answers the pre-aggro's questions out of combat: dead, in combat, the enemy plates' setting (M13.3)", function()
+		Mock.units.SetToken("nameplate1", "orc")
+		local orc = Mock.units.Get("orc")
+		falsy(UnitAffectingCombat("nameplate1"), "a mob on a plate is out of combat until a test says otherwise")
+		falsy(UnitIsDead("nameplate1"))
+		truthy(UnitCanAttack("player", "nameplate1"))
+		orc.dead, orc.combat = true, true
+		truthy(UnitIsDead("nameplate1"))
+		truthy(UnitAffectingCombat("nameplate1"))
+		Mock.plates.Answer("orc", "dead", "secret")
+		truthy(issecretvalue(UnitIsDead("nameplate1")))
+		Mock.plates.Answer("orc", "dead", "nil")
+		isNil(UnitIsDead("nameplate1"))
+		Mock.plates.Answer("orc", "dead", "error")
+		raises(function() UnitIsDead("nameplate1") end, "the mock client fails")
+		eq(GetCVarBool("nameplateShowEnemies"), true)
+		isNil(GetCVarBool("nameplateShowFriends"), "only the enemy plates' setting")
+		Mock.world.plates.enemyShown = false
+		eq(GetCVarBool("nameplateShowEnemies"), false)
+		Mock.world.plates.enemyShown = "secret"
+		truthy(issecretvalue(GetCVarBool("nameplateShowEnemies")))
+		Mock.world.plates.enemyShown = "error"
+		raises(function() GetCVarBool("nameplateShowEnemies") end, "the mock client fails")
+		Mock.world.plates.enemyShown = true
+	end)
+
 	it("makes plate frames from a pool, fires the events and finds them, forbidden ones only when asked", function()
 		local got = {}
 		local f = CreateFrame("Frame")

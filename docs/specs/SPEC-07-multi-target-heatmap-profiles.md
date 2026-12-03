@@ -1431,12 +1431,16 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
 | 7 | `UnitAffectingCombat(t)` | vero | `combat` (già in un combattimento: se è il nostro, lo mostra il Dungeon Focus) |
 
 - Una targa che passa le sette domande è **contata**. Una targa con una risposta necessaria segreta, `nil` (anche
-  `UnitReaction`), in errore o con l'API mancante è **sconosciuta**, con il motivo (`secret`, `no-answer`, `missing`).
+  `UnitReaction`), in errore o con l'API mancante è **sconosciuta**, con il motivo (`secret`, `no-answer` per `nil` e
+  l'errore, `missing`). Le domande sono **rigide** (`Compat.CountUnit`, M13.3): il dump dà booleani non *nilable*, quindi
+  una risposta che non è un booleano è *nessuna risposta*, mai *falso* (come la conta P13). Nella domanda 2 un *vero*
+  di una delle due risposte decide `player` anche se l'altra manca (come P13).
 - **Il risultato** (`PreAggro.state`, riusato, senza allocazioni): `count` (contate), `unknown` (sconosciute),
   `plates` (viste), `reason`. Il motivo dice perché **non** c'è un conteggio: `off` (interruttore o impostazione
   spenti), `combat`, `solo` (né gruppo né istanza), `plates-off` (le targhe nemiche risultano spente, Q58), `missing`
-  (manca un'API delle domande 3, 4 o 7), `secret` o `no-answer` (tutte le targhe viste sono sconosciute per quel
-  motivo); `nil` quando c'è un conteggio, anche zero.
+  (manca un'API delle domande 3, 4 o 7, o il registro delle targhe non può lavorare), `secret` o `no-answer` (tutte le
+  targhe viste sono sconosciute: `secret` se almeno una lo è, poi `missing` se almeno una ha l'API mancante, altrimenti
+  `no-answer`); `nil` quando c'è un conteggio, anche zero. Senza un conteggio `count` è `nil`.
 - **Categorie**: il conteggio è **calcolato** da risposte rilevate; la sua lettura per il pull (*potrebbero unirsi*) è
   un'**ipotesi**, ed è la categoria della riga (PA-02).
 - **Bus**: `PRE_AGGRO_UPDATED(count, unknown, reason)` solo quando uno dei tre cambia; mai nomi, GUID o token.
@@ -1491,6 +1495,10 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
 - **Letture**: al più 8 chiamate per targa (le sette domande, con le due della domanda 2); una passata completa con 40
   targhe al più 320 chiamate, una al secondo, solo fuori dal combattimento; le targhe segnate fra due passate si leggono
   una volta.
+- **Misurato in M13.3** (`test_pre_aggro.lua`, [SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)):
+  una passata completa con 40 targhe ostili fuori dal combattimento costa **106 900** istruzioni e **0** byte; `FULL`
+  resta a 1 s. Con le targhe di M14 accese un secondo di 40 targhe (SPEC-10 §11) con i due tick del conteggio misura
+  **429 300** istruzioni, dentro i due limiti insieme.
 - **Il limite** (misura offline di M13.3, come [SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)):
   una passata con 40 targhe costa al più quanto un tick del monitor con 40 letture; nessuna allocazione dopo il
   riscaldamento; nessun frame, nessun `OnUpdate`; la memoria non cresce (un insieme di al più 40 token e lo stato).
@@ -1508,7 +1516,9 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
   `Compat.Unit.PlayerControlled`, `Compat.Unit.IsTapDenied` (booleani come `ask`; **scritte in M14.3** con il registro
   delle targhe, righe `unit.Reaction`, `unit.IsPlayer`, `unit.PlayerControlled`, `unit.IsTapDenied` di SPEC-01 §8.2:
   M13.3 le usa come sono), `Compat.EnemyPlatesShown()` (`true`,
-  `false` o `nil` e il motivo, da `GetCVarBool("nameplateShowEnemies")`, sola lettura, Q58); già presenti `Exists`,
+  `false` o `nil` e il motivo, da `GetCVarBool("nameplateShowEnemies")`, sola lettura, Q58: solo un `false` leggibile è
+  *targhe spente*, un segreto o un'assenza si conta comunque); le sette domande del conteggio passano da
+  `Compat.CountUnit` (M13.3: sui token del registro, che non si ricontrollano, e con risposte rigide, §9.4); già presenti `Exists`,
   `IsDead`, `CanAttack`, `AffectingCombat`, `Group.InGroup`, `Compat.InstanceType`. **Capacità** `preAggro`
   (SPEC-01 §8.4): `unknown` all'avvio, `available` dopo una targa con tutte le risposte leggibili fuori dal
   combattimento, `restricted` quando le risposte sono segrete, `missing` quando manca un'API delle domande 3, 4 o 7.
@@ -1519,9 +1529,12 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
   frame, nessun riquadro del gioco, nessun evento di visualizzazione, anche con l'interruttore `plates` spento (come
   nella `v0.13.0`). **Bus**: ascolta `COMBAT_STARTED`, `COMBAT_ENDED`, `PLATE_ADDED`, `PLATE_REMOVED`, `PLATE_CHANGED`
   e il cambio dell'impostazione; emette `PRE_AGGRO_UPDATED`.
-- **`/atw debug`**, sezione *Pre-aggro* (solo conteggi, PA-06): *Pre-aggro: on · active · plates 6 · counted 3 ·
-  unknown 0 · excluded: player 0, friendly 2, neutral 1, dead 0, tapped 0, combat 0 · enemy plates: shown · passes 42 ·
-  reads 260*; spento: *Pre-aggro: off (switch)*.
+- **`/atw debug`**, sezione *Pre-aggro* (solo conteggi e parole, PA-06), come scritta in M13.3: *Pre-aggro: on · active*
+  (o *on · stopped (combat)*, *(solo)*; con l'impostazione spenta *Pre-aggro: off (setting)*); *plates 6 · counted 3 ·
+  unknown 0 (secret 0, no-answer 0, missing 0) · reason none*; *excluded: player 0, friendly 2, neutral 1, dead 0,
+  tapped 0, combat 0*; *enemy plates: shown · group yes · instance no · capability available*; *passes 42 (full 21) ·
+  reads 260 · marked 12 · gone 0 · updates 3*. Con l'interruttore spento la sezione non c'è (PA-09: lo dice la sezione
+  *Features*).
 
 ### 9.9 Moduli e test per step
 

@@ -179,6 +179,13 @@ All notable changes to this project are documented here. The format follows
   census now has 64 APIs. Nothing verified in game yet.
 - M14.8: the [in-game checklist of M14](docs/checklists/M14.md) for the owner to run (Plateswarden, the separate addon
   folder, the probe question P14, the taint log, other nameplate addons). Nothing verified in game yet.
+- M13.3: the **pre-aggro count** model (`Data/PreAggro.lua`, behind the new switch `preaggro`, off; nothing is
+  shown yet): out of combat, in a group or an instance, how many visible nameplates are hostile, attackable and not in
+  combat, read from the nameplate registry of M14.3 (it works without the Plateswarden module) with the seven questions
+  of SPEC-07 §9.4 in their order; every unreadable answer stays unknown with its reason, a count with unknown plates is
+  *at least*, and the enemy nameplates switched off in the game are said as such, never as zero. Never a name, a
+  position, a distance or a CVar written. New `Compat.CountUnit` (strict yes/no answers) and capability `preAggro`;
+  the *Pre-aggro* section of `/atw debug`. A full pass of 40 plates measures 106 900 instructions and no allocation.
 
 ### Fixed
 

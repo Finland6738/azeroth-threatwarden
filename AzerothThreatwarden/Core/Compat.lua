@@ -280,7 +280,7 @@ for _, entry in ipairs(Compat.APIS) do apiById[entry.id] = entry end
 
 -- The capabilities of SPEC-01 §8.4, in report order; restricted.<Type> entries follow, one per restriction type.
 Compat.CAPABILITIES = { "threatValues", "threatState", "threatLead", "threatEvents", "groupThreat", "otherMobs",
-	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames", "plates" }
+	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames", "plates", "preAggro" }
 -- "off": the part is stopped on purpose, not by the client (the plates with another nameplate addon, SPEC-10 §9)
 local CAPABILITY_STATES = { available = true, missing = true, restricted = true, unknown = true, off = true }
 
@@ -403,6 +403,13 @@ local function initialCapabilities()
 	else
 		setCapability("plates", UNKNOWN, nil)
 	end
+	-- the pre-aggro count (SPEC-07 §9.8): missing without the API of its question 3, 4 or 7 (UnitCanAttack,
+	-- UnitReaction, UnitAffectingCombat); Data/PreAggro.lua proves `available` or `restricted` [probe P13]
+	local gone = nil
+	for _, apiId in ipairs({ "unit.CanAttack", "unit.Reaction", "unit.AffectingCombat" }) do
+		if Compat.api[apiId] and Compat.api[apiId].state == MISSING then gone = gone or (apiId .. " missing") end
+	end
+	setCapability("preAggro", gone and MISSING or UNKNOWN, gone)
 end
 
 -- ADDON_LOADED (Core/Init.lua): fills the API table and the capabilities. Never raises; may run again.
@@ -911,6 +918,29 @@ function OwnUnit.IsGameObject(unit) return ask("UnitIsGameObject", unit, nil, tr
 function OwnUnit.IsBossMob(unit) return ask("UnitIsBossMob", unit, nil, true) end
 function OwnUnit.Classification(unit) return text("UnitClassification", unit, true) end
 function OwnUnit.Reaction(unit, other) return whole("UnitReaction", unit, other, 1, 8, true) end
+
+-- The seven questions of the pre-aggro count (M13.3, SPEC-07 §9.4, §9.7) about the registry's tokens: Data/PreAggro.lua
+-- asks them only about the strings of Plates.TOKEN_LIST and "player", as Data/Plates.lua does (the secrecy check of the
+-- token is not made again: about 320 checks a second with 40 plates). Stricter than Compat.Unit: the dump gives
+-- non-nilable booleans, so an answer that is not a boolean (nil included) is no answer ("nil"), never `false`, as probe
+-- P13 counts it; a secret answer is nil and "secret". Nothing else may call these.
+local function flag(path, a, b)
+	local value, reason = one(path, a, b)
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
+
+local CountUnit = {}
+Compat.CountUnit = CountUnit
+function CountUnit.Exists(unit) return flag("UnitExists", unit) end
+function CountUnit.IsPlayer(unit) return flag("UnitIsPlayer", unit) end
+function CountUnit.PlayerControlled(unit) return flag("UnitPlayerControlled", unit) end
+function CountUnit.CanAttack(unit, other) return flag("UnitCanAttack", unit, other) end
+function CountUnit.Reaction(unit, other) return whole("UnitReaction", unit, other, 1, 8, true) end
+function CountUnit.IsDead(unit) return flag("UnitIsDead", unit) end
+function CountUnit.IsTapDenied(unit) return flag("UnitIsTapDenied", unit) end
+function CountUnit.AffectingCombat(unit) return flag("UnitAffectingCombat", unit) end
 
 -- The class file ("WARRIOR"...), the second value of UnitClass.
 function Unit.Class(unit)

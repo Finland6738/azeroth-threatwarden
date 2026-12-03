@@ -1195,3 +1195,87 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 		eq(t:GetText(), "Unknown")
 	end)
 end)
+
+describe("the questions of the pre-aggro count (M13.3, SPEC-07 §9.4, §9.8)", function()
+	before_boot(function(M)
+		M.units.Add("orc", { name = "Orc Grunt", hostile = true })
+		M.units.Add("guard", { name = "Guard", isPlayer = false })
+		M.units.SetToken("nameplate1", "orc")
+		M.units.SetToken("nameplate2", "guard")
+	end)
+
+	it("answers the four questions of the plates through Compat.Unit, a secret being nil and why", function()
+		local U = C().Unit
+		deepEq({ U.Reaction("nameplate1", "player") }, { 2, nil })
+		deepEq({ U.Reaction("nameplate2", "player") }, { 5, nil })
+		deepEq({ U.IsPlayer("nameplate1") }, { false, nil })
+		deepEq({ U.PlayerControlled("nameplate1") }, { false, nil })
+		deepEq({ U.IsTapDenied("nameplate1") }, { false, nil })
+		Mock.plates.Answer("orc", "tapDenied", "secret")
+		deepEq({ U.IsTapDenied("nameplate1") }, { nil, "secret" })
+		deepEq({ U.Reaction(Mock.Secret("string"), "player") }, { nil, "no-unit" })
+	end)
+
+	it("asks the seven questions strictly: a nil answer is no answer, never false (Compat.CountUnit)", function()
+		local Q = C().CountUnit
+		deepEq({ Q.Exists("nameplate1") }, { true, nil })
+		deepEq({ Q.Exists("nameplate9") }, { false, nil })
+		deepEq({ Q.IsPlayer("nameplate1") }, { false, nil })
+		deepEq({ Q.PlayerControlled("nameplate1") }, { false, nil })
+		deepEq({ Q.CanAttack("player", "nameplate1") }, { true, nil })
+		deepEq({ Q.CanAttack("player", "nameplate2") }, { false, nil })
+		deepEq({ Q.Reaction("nameplate1", "player") }, { 2, nil })
+		deepEq({ Q.IsDead("nameplate1") }, { false, nil })
+		deepEq({ Q.IsTapDenied("nameplate1") }, { false, nil })
+		deepEq({ Q.AffectingCombat("nameplate1") }, { false, nil })
+		Mock.units.Get("orc").dead = true
+		deepEq({ Q.IsDead("nameplate1") }, { true, nil })
+		for _, row in ipairs({ { "dead", "IsDead" }, { "combat", "AffectingCombat" }, { "exists", "Exists" } }) do
+			Mock.plates.Answer("orc", row[1], "nil")
+			deepEq({ Q[row[2]]("nameplate1") }, { nil, "nil" }, row[2] .. " nil")
+			deepEq({ C().Unit[row[2]]("nameplate1") }, { false, nil }, "Compat.Unit takes nil for false")
+			Mock.plates.Answer("orc", row[1], "secret")
+			deepEq({ Q[row[2]]("nameplate1") }, { nil, "secret" }, row[2] .. " secret")
+			Mock.plates.Answer("orc", row[1], "error")
+			deepEq({ Q[row[2]]("nameplate1") }, { nil, "error" }, row[2] .. " error")
+		end
+		UnitIsTapDenied = nil
+		deepEq({ Q.IsTapDenied("nameplate1") }, { nil, "missing" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("reads whether the enemy nameplates are shown, never writes it (Q58)", function()
+		deepEq({ C().EnemyPlatesShown() }, { true })
+		Mock.world.plates.enemyShown = false
+		deepEq({ C().EnemyPlatesShown() }, { false })
+		Mock.world.plates.enemyShown = "secret"
+		deepEq({ C().EnemyPlatesShown() }, { nil, "secret" })
+		Mock.world.plates.enemyShown = "error"
+		deepEq({ C().EnemyPlatesShown() }, { nil, "error" })
+		Mock.world.plates.enemyShown = nil
+		deepEq({ C().EnemyPlatesShown() }, { nil, "nil" })
+		Mock.world.plates.enemyShown = true
+		GetCVarBool = nil
+		deepEq({ C().EnemyPlatesShown() }, { nil, "missing" })
+	end)
+end)
+
+describe("the capability `preAggro` (SPEC-07 §9.8, SPEC-01 §8.4)", function()
+	it("is unknown at the start: nothing proved yet", function()
+		deepEq({ C().Capability("preAggro") }, { "unknown", nil })
+		contains(table.concat(C().CapabilityLines(), "\n"), "preAggro: unknown")
+	end)
+
+	for _, row in ipairs({ { "UnitCanAttack", "unit.CanAttack" }, { "UnitReaction", "unit.Reaction" },
+		{ "UnitAffectingCombat", "unit.AffectingCombat" } }) do
+		it("is missing without " .. row[1] .. " (question 3, 4 or 7)", function()
+			boot(function(M) M.Remove(row[1]) end)
+			deepEq({ C().Capability("preAggro") }, { "missing", row[2] .. " missing" })
+		end)
+	end
+
+	it("is not missing without UnitIsDead: that plate is unknown, the count says why", function()
+		boot(function(M) M.Remove("UnitIsDead") end)
+		deepEq({ C().Capability("preAggro") }, { "unknown", nil })
+	end)
+end)

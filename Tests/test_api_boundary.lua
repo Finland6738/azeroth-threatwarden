@@ -304,6 +304,32 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 	end)
 end)
 
+describe("the pre-aggro count (M13.3, SPEC-07 PA-03, PA-07, PA-08)", function()
+	it("Data/PreAggro.lua is loaded, names no game API and makes no frame", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		truthy(files[ADDON .. "Data/PreAggro.lua"])
+		local source = Mock.ReadSource(ADDON .. "Data/PreAggro.lua")
+		deepEq(violations("Data/PreAggro.lua", source, gameNames(), false), {})
+		local code = codeOnly(source)
+		for _, name in ipairs({ "CreateFrame", "OnUpdate", "SetScript", "rawget", "UnitFrame", "hooksecurefunc",
+			"SavedVariables", "UnitName", "UnitGUID" }) do
+			falsy(code:find(name, 1, true), name)
+		end
+	end)
+
+	it("names no position, distance, range, speed, camera or plate frame, writes no CVar, registers no plate event",
+		function()
+		-- the whole file, comments and strings included: not even a name in a comment
+		local source = Mock.ReadSource(ADDON .. "Data/PreAggro.lua")
+		for _, name in ipairs({ "UnitPosition", "UnitDistanceSquared", "CheckInteractDistance", "UnitInRange",
+			"GetUnitSpeed", "IsNamePlateUnitBehindCamera", "BEHIND_CAMERA", "C_NamePlate", "GetNamePlate", "C_Minimap",
+			"SetCVar", "C_CVar", "ConsoleExec", "NAME_PLATE_", "UNIT_FLAGS", "UNIT_FACTION" }) do
+			falsy(source:find(name, 1, true), "Data/PreAggro.lua names " .. name)
+		end
+	end)
+end)
+
 describe("the nameplates (M14.3, SPEC-10 NP-02, NP-04; ADR 0023)", function()
 	it("Data/Plates.lua is loaded, names no game API and makes no frame", function()
 		local files = {}

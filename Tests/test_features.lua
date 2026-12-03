@@ -12,8 +12,9 @@ local function A() return AzerothThreatwarden end
 -- on from v0.9.0 (owner's decision of 2026-11-30, ADR 0014). `aggrolost` (M10.2) on from v0.10.0
 -- (owner's decision of 2026-11-30, ADR 0014). `timetopull` (M11.2) stays off until M11.R (v1.3.0, after v1.0.0).
 -- `rolesignals` (M12.2) on from v0.12.0 (M12.R). `plates` (M14.3) stays off until M14.R (v0.14.0, with P14).
+-- `preaggro` (M13.3) stays off until M13.R (v0.13.0, only with the answer of P13).
 local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget",
-	"plates", "profiles", "recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
+	"plates", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
 local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true }
@@ -70,7 +71,7 @@ describe("a part that is switched off", function()
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
 			timeline = false, replay = false, analytics = false, export = false, multitarget = false, profiles = false,
 			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false, timetopull = false,
-			rolesignals = false, plates = false }
+			rolesignals = false, plates = false, preaggro = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()
@@ -183,5 +184,34 @@ describe("Plateswarden switched off (M14.3, SPEC-10 NP-09)", function()
 		for _, event in ipairs(P.BASE_EVENTS) do truthy(P.registered[event], event) end
 		for _, event in ipairs(P.DISPLAY_EVENTS) do falsy(P.registered[event], event) end
 		P.Want("preaggro", false)
+	end)
+end)
+
+describe("the pre-aggro count switched off (M13.3, SPEC-07 PA-09)", function()
+	before_boot(function(M)
+		M.units.Add("orc", { hostile = true })
+		M.instance.Set({ type = "party" })
+		M.group.Set({ members = { { key = "mate", class = "PRIEST" } } })
+	end)
+
+	it("registers no event, listens to nothing, reads nothing and makes no section, even with the setting on", function()
+		eq(A().Features.On("preaggro"), false)
+		local PA = Mock.ns.PreAggro
+		falsy(PA.enabled)
+		Mock.ns.Config.db.account.settings.mobs.preAggro = true
+		Mock.ns.Bus.Emit("CONFIG_CHANGED", PA.SETTING)
+		Mock.plates.Show("nameplate1", "orc")
+		Mock.Advance(3)
+		falsy(PA.active)
+		for _, event in ipairs(PA.EVENTS) do falsy(PA.registered[event], event) end
+		falsy(Mock.ns.Plates.Wanted("preaggro"))
+		falsy(Mock.ns.Plates.running)
+		eq(PA.stats.reads, 0)
+		eq(PA.stats.passes, 0)
+		falsy(Mock.ns.Scheduler.IsRunning(PA.TICK))
+		local titles = {}
+		for _, section in ipairs(A().debugSections) do titles[section.title] = true end
+		falsy(titles["Pre-aggro"], "no debug section")
+		Mock.ns.Config.db.account.settings.mobs.preAggro = nil
 	end)
 end)

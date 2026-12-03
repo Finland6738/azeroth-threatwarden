@@ -20,8 +20,8 @@
 -- .ShouldUnitSpellCastingBeSecret, M14.6). A question may answer otherwise:
 --   Mock.plates.Answer("boss", "reaction", "secret")   -- "secret", "nil", "error"; nil goes back to the plain answer
 -- Questions: exists, isUnit, widgetsOnly, gameObject, isPlayer, playerControlled, canAttack (the unit is the second
--- argument), reaction, tapDenied, classification, bossMob, combat, level, marker, health, maxHealth, name, castInfo,
--- channelInfo, lock (only notInterruptible), duration. A missing API: Mock.Remove("UnitReaction") before the boot.
+-- argument), reaction, dead (M13.3), tapDenied, classification, bossMob, combat, level, marker, health, maxHealth,
+-- name, castInfo, channelInfo, lock (only notInterruptible), duration. A missing API: Mock.Remove("UnitReaction") before the boot.
 -- The answers are kept across Mock.Reload; the wrappers are installed only once a test asks for one (the budgets of
 -- the other tests do not pay for them).
 --
@@ -195,6 +195,7 @@ local WRAPPED = {
 	{ "UnitIsTapDenied", "tapDenied", 1, 1, "boolean" },
 	{ "UnitClassification", "classification", 1, 1, "string" },
 	{ "UnitIsBossMob", "bossMob", 1, 1, "boolean" },
+	{ "UnitIsDead", "dead", 1, 1, "boolean" },
 	{ "UnitAffectingCombat", "combat", 1, 1, "boolean" },
 	{ "UnitLevel", "level", 1, 1, "number" },
 	{ "GetRaidTargetIndex", "marker", 1, 1, "number" },
@@ -259,11 +260,15 @@ if next(answers) then install() end
 -- Mock.plates.LoadAddon("Plater") before the boot (kept across Mock.Reload): IsAddOnLoaded answers true for it.
 function plates.LoadAddon(name) W.plates.addons[name] = true end
 
--- GetCVarBool: only the enemy nameplates (M14.7): W.plates.enemyShown = false turns them off, nil answers nil.
+-- GetCVarBool: only the enemy nameplates (M14.7): W.plates.enemyShown = false turns them off, nil answers nil (the
+-- pre-aggro count reads it too, M13.3: "secret" answers a secret boolean, "error" fails).
 if W.plates.enemyShown == nil then W.plates.enemyShown = true end
 function GetCVarBool(name)
 	if name ~= "nameplateShowEnemies" then return nil end
-	return W.plates.enemyShown
+	local shown = W.plates.enemyShown
+	if shown == "secret" then return Mock.Secret("boolean") end
+	if shown == "error" then error("GetCVarBool: the mock client fails", 2) end
+	return shown
 end
 
 C_AddOns = C_AddOns or {}

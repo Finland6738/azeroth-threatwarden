@@ -39,6 +39,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/Profiles.lua", "AzerothThreatwarden/Data/Clutter.lua",
 			"AzerothThreatwarden/Data/MobRisk.lua", "AzerothThreatwarden/Data/MobTracker.lua",
 			"AzerothThreatwarden/Data/Plates.lua",
+			"AzerothThreatwarden/Data/PreAggro.lua",
 			"AzerothThreatwarden/Data/Alerts.lua", "AzerothThreatwarden/Data/CoachRules.lua",
 			"AzerothThreatwarden/Data/Coach.lua", "AzerothThreatwarden/Data/Session.lua", "AzerothThreatwarden/Data/Storage.lua",
 			"AzerothThreatwarden/Data/Recorder.lua",

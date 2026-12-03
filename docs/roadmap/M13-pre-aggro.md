@@ -126,13 +126,21 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
   key as off); the *Pre-aggro* section of `/atw debug` (§9.8); the mock client's nameplate units out of combat; the cost
   measured against the monitor tick (§9.7).
 - Done when:
-  - [ ] Every answer of the mock (hostile, neutral, friendly, player, pet, dead, tapped, in combat, secret, `nil`,
+  - [x] Every answer of the mock (hostile, neutral, friendly, player, pet, dead, tapped, in combat, secret, `nil`,
     error, missing API, nameplates off) gives the count or the reason of SPEC-07 §9.4; nothing is read in combat or solo
     outside an instance; the count is never a guess; `Data/PreAggro.lua` names none of the APIs of PA-03 and no
     `SetCVar`; with the switch off nothing is registered; the limit of §9.7 holds.
 - Tests: `test_pre_aggro.lua`; additions to `test_compat.lua`, `test_api_boundary.lua`, `test_features.lua`,
   `test_diagnostics.lua`, `test_mock_game.lua`.
 - Real client: P13; the cost with many nameplates in a city or a raid (P10).
+- *Done (offline, 2026-12-03)*: `Data/PreAggro.lua` behind the switch `preaggro` (off), consumer `preaggro` of the
+  plate registry of M14.3 (works without the Plateswarden module, no nameplate event of its own): the seven questions in
+  their order through the new `Compat.CountUnit` (the registry's tokens, strict answers: a `nil` is no answer, never
+  false, as P13 counts it), `count`/`unknown`/`plates`/`reason`, the marks at `PLATE_*`, the tick at 2 Hz and the full
+  pass every second, active only out of combat in a group or an instance, `PRE_AGGRO_UPDATED` only on change, the
+  capability `preAggro`, the *Pre-aggro* section of `/atw debug`. The existing Compat questions and
+  `EnemyPlatesShown` of M14 are reused (no new API row). Measured: a full pass of 40 plates 106 900 instructions and
+  0 bytes (limit 220 000 and 48, `FULL` stays 1 s); with Plateswarden on too, one second of 40 plates 429 300.
 
 ### M13.4 — The pre-aggro hint, its setting and manual
 - Branch: `step/m13-4-preaggro-hint`
