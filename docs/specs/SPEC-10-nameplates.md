@@ -430,6 +430,15 @@ il test dei contrasti.
   con 40 targhe misura **368 000** istruzioni e **0 byte**, e l'accensione **435 000**. Un tick non basta più, anche
   togliendo il lavoro superfluo: il limite del secondo diventa **due tick** (440 000, proposta
   [Q74](SPEC-09-risks-open-questions.md)). Un solo punto: `Tests/test_plate_frame.lua`; P10 dice il costo nel gioco.
+  I byte sono **il minimo di tre misure** di 20 secondi, ciascuna dopo una raccolta completa e un secondo di assestamento con il collettore fermo,
+  come il budget del monitor: una raccolta può dimezzare gli array dell'interprete (stack, tabella delle stringhe) e
+  il loro ricrescere dentro una misura non è delle targhe; la misura singola è fallita una volta sola sulla CI
+  (124,3 byte al secondo) e mai più. Un'allocazione delle targhe c'è in ogni misura, quindi il minimo la vede.
+- **Nessuna chiave rimessa a nil** nelle tabelle riusate (le voci del registro, token → frame, i frame del gioco
+  nascosti in Compat): in Lua 5.1 una chiave che vale nil, o che una raccolta ha trovato nil, quando riceve di nuovo
+  un valore prende un posto nuovo e la tabella viene ricostruita (un'allocazione). Una voce tolta tiene i suoi campi
+  finché non viene letta di nuovo (non è più consegnata), un token o un frame restituito vale `false`. Prima della
+  correzione una voce veniva ricostruita due volte per ogni targa tolta e aggiunta.
 - **Memoria**: un frame dell'addon e le sue parti per riquadro del gioco (al più quanti il gioco ne crea), una voce per
   token: non cresce con il tempo.
 - **Costanti, un solo punto ciascuna**: `Plates.TOKENS` (40, la spazzata), `Plates.LEAK` (5, §5.3),

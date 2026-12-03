@@ -12,6 +12,9 @@
 --   class, classReason   of an enemy: "dragon", "skull", "star", "eye", "crown", "none" or "unknown" with the reason (§6)
 --   combat, combatReason of an enemy: true, false, or nil with the reason (UnitAffectingCombat)
 -- Never a name, a GUID, a health or a secret value (NP-12): Compat turns every secret answer into nil and its reason.
+-- A field is written nil only when it holds a value (put), and a removed entry keeps its fields until it is read again
+-- (only live entries are handed out): in Lua 5.1 writing nil to a key the table does not hold, or a value again to a key
+-- a collection found nil, takes a new slot, and the reused table is rehashed, which allocates (SPEC-10 §11).
 --
 -- Consumers (Plates.Want(id, on), like ThreatScanner.Want): "plates" (the plates, M14.4: refused while the `plates`
 -- switch is off, NP-09) and "preaggro" (M13.3, SPEC-07 §9.8). Without a consumer no game event is registered and
@@ -89,13 +92,19 @@ end
 local REASONS = { secret = "secret", missing = "missing", error = "error", ["nil"] = "no-answer",
 	["no-unit"] = "no-answer" }
 
+-- e[key] = value, without writing nil to a key the entry does not hold (no new slot, no rehash: see the top).
+local function put(e, key, value)
+	if value ~= nil or e[key] ~= nil then e[key] = value end
+end
+
 local function unknown(e, reason, at)
 	e.kind, e.reason, e.at = "unknown", REASONS[reason] or "no-answer", at
 	return "unknown"
 end
 
 local function settle(e, kind)
-	e.kind, e.reason, e.at = kind, nil, nil
+	e.kind = kind
+	if e.reason ~= nil then e.reason, e.at = nil, nil end   -- set together (unknown): no nil to a key not held
 	return kind
 end
 
@@ -114,7 +123,7 @@ local function classify(e)
 		stats.reads = stats.reads + 1
 		boss = isBoss == true
 	end
-	e.classReason = nil
+	if e.classReason ~= nil then e.classReason = nil end
 	if boss then
 		e.class = Plates.instanceType == "raid" and "dragon" or "skull"   -- an unknown instance: never a dragon
 	elseif c == "rareelite" then
@@ -144,7 +153,12 @@ end
 local function readCombat(e)
 	local combat, reason = Unit.AffectingCombat(e.unit)
 	stats.reads = stats.reads + 1
-	e.combat, e.combatReason = combat, reason and (REASONS[reason] or "no-answer") or nil
+	if combat ~= nil or e.combat ~= nil then e.combat = combat end
+	if reason then
+		e.combatReason = REASONS[reason] or "no-answer"
+	elseif e.combatReason ~= nil then
+		e.combatReason = nil
+	end
 end
 
 -- One question: the answer, or nil after marking the entry unknown.
@@ -216,7 +230,12 @@ local function read(e, from)
 		classify(e)
 		readCombat(e)
 	else
-		e.reaction, e.colour, e.class, e.classReason, e.combat, e.combatReason = nil, nil, nil, nil, nil, nil
+		put(e, "reaction", nil)
+		put(e, "colour", nil)
+		put(e, "class", nil)
+		put(e, "classReason", nil)
+		put(e, "combat", nil)
+		put(e, "combatReason", nil)
 	end
 	-- secret kind questions on a plate: `restricted` (SPEC-10 §12), once; never over `off` or `missing`
 	if kind == "unknown" and e.reason == "secret" and Compat.Capability("plates") == Compat.UNKNOWN then
@@ -237,10 +256,9 @@ local function entryOf(unit)
 	return e
 end
 
+-- The fields stay until the entry is read again (it is not handed out meanwhile): clearing them would rehash it.
 local function drop(e)
 	e.live = false
-	e.kind, e.reason, e.at, e.reaction, e.colour, e.class, e.classReason, e.combat, e.combatReason =
-		nil, nil, nil, nil, nil, nil, nil, nil, nil
 	stats.removed = stats.removed + 1
 	emit("PLATE_REMOVED", e.unit)
 end

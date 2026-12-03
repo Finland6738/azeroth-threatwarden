@@ -59,7 +59,10 @@ PlateFrames.stats = { made = 0, hides = 0, given = 0, returned = 0, lost = 0, le
 local stats = PlateFrames.stats
 
 local frames = setmetatable({}, { __mode = "k" })   -- game plate frame -> our frame
-local byUnit = {}                                    -- nameplate token -> our frame bound to it now
+-- nameplate token -> our frame bound to it now, false when none: a key is never set back to nil, and f.unit is false
+-- when the frame serves no unit (Lua 5.1 rehashes a reused table when a key a collection found nil gets a value again,
+-- which allocates: SPEC-10 §11)
+local byUnit = {}
 local TOKENS = Registry.TOKEN_LIST
 
 local function switchOn() return ns.Features ~= nil and ns.Features.On("plates") end
@@ -78,7 +81,7 @@ local function lockdown() return Compat.InCombatLockdown() end
 function PlateFrames.Active() return PlateFrames.active end
 -- Our frame of a game plate frame (nil when none was made), and the one bound to a token now.
 function PlateFrames.FrameOf(plateFrame) return frames[plateFrame] end
-function PlateFrames.ForUnit(unit) return byUnit[unit] end
+function PlateFrames.ForUnit(unit) return byUnit[unit] or nil end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Our frame
@@ -91,7 +94,7 @@ local function make(plate)
 	f:SetScale(scale())
 	f:Hide()
 	f.plate = plate
-	f.unit, f.pending, f.waiting, f.leaked, f.restore = nil, false, false, false, false
+	f.unit, f.pending, f.waiting, f.leaked, f.restore = false, false, false, false, false
 	f.leakAt, f.leakCount = 0, 0
 	frames[plate] = f
 	stats.made = stats.made + 1
@@ -179,9 +182,9 @@ end
 local function unbind(unit, keep)
 	local f = byUnit[unit]
 	if not f then return end
-	byUnit[unit] = nil
+	byUnit[unit] = false
 	giveBack(f, not keep)
-	f.unit = nil
+	f.unit = false
 end
 
 -- An enemy's plate becomes ours.
@@ -193,7 +196,7 @@ local function claim(unit)
 	end
 	local f = frames[plate] or make(plate)
 	local old = f.unit
-	if old and old ~= unit and byUnit[old] == f then byUnit[old] = nil end   -- the frame went to another unit
+	if old and old ~= unit and byUnit[old] == f then byUnit[old] = false end   -- the frame went to another unit
 	local before = byUnit[unit]
 	if before and before ~= f then unbind(unit) end                          -- the unit came on another frame
 	byUnit[unit] = f
@@ -421,7 +424,7 @@ function PlateFrames.DebugLines()
 			or (not settingOn() and "off (setting)") or "off"
 	end
 	local shown = 0
-	for _, f in pairs(byUnit) do if f:IsShown() then shown = shown + 1 end end
+	for _, f in pairs(byUnit) do if f and f:IsShown() then shown = shown + 1 end end
 	local made = 0
 	for _ in pairs(frames) do made = made + 1 end
 	local g = CPlates.guardStats

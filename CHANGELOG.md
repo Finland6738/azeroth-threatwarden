@@ -86,6 +86,13 @@ All notable changes to this project are documented here. The format follows
   `dragon` icon comes from Azeroth Accord. The places of the M15 threat signs stay empty. One second of a fight with 40
   plates measures 368 000 Lua instructions (its budget becomes two ticks of the monitor, SPEC-09 Q74) and 0 bytes. New
   questions Q72–Q74. Nothing verified in game yet.
+- Fix after M14.4 (behind the `plates` switch): the nameplate registry, the plate frames and `Core/Compat.lua` no
+  longer set a key of their reused tables back to nil (a field of a removed plate stays until it is read again, a
+  token or a frame given back is `false`): Lua 5.1 rehashed a registry entry twice for every plate removed and added,
+  and a table again after a collection. The allocation test of SPEC-10 §11, which failed once on CI and never
+  again, now keeps the least of three measures, each after a settle second (as the monitor's budget does), the mock no longer builds a log line
+  while it is quiet, and a second test covers a collection that finds plates removed. Measured offline: 0 bytes a
+  second. Nothing changes in game that can be seen.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

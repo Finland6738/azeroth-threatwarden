@@ -284,9 +284,10 @@ local quiet = 0      -- > 0: nothing is logged (a measure)
 local asGame = 0     -- > 0: the game's own code runs (nothing logged, nothing blocked)
 local silent = false -- Quiet(true): game frames hand out their plain methods, without a logging wrapper
 local blockAlpha = nil
-local function log(name, what)
+-- The entry is "name: what" or "name: what key": built only when it is logged (a measure allocates nothing here).
+local function log(name, what, key)
 	if quiet > 0 or asGame > 0 then return end
-	plates.log[#plates.log + 1] = tostring(name) .. ": " .. what
+	plates.log[#plates.log + 1] = tostring(name) .. ": " .. what .. (key ~= nil and (" " .. tostring(key)) or "")
 end
 
 function plates.Quiet(on)
@@ -335,17 +336,17 @@ local gameMeta = {
 		local value = Widget[key]
 		if key == "SetAlpha" then value = plates.gameSetAlpha end
 		if silent then return value end
-		log(d.name, "read " .. tostring(key))
+		log(d.name, "read", key)
 		if type(value) == "function" then
 			return function(me, ...)
-				log(d.name, "call " .. tostring(key))
+				log(d.name, "call", key)
 				return value(me, ...)
 			end
 		end
 		return value
 	end,
 	__newindex = function(self, key, value)
-		log(defs[self].name, "write " .. tostring(key))
+		log(defs[self].name, "write", key)
 		rawset(self, key, value)
 	end,
 }
@@ -466,7 +467,7 @@ end
 local plainHook = hooksecurefunc
 function hooksecurefunc(a, b, c)
 	if not plates.IsGameFrame(a) then return plainHook(a, b, c) end
-	log(defs[a].name, "hooksecurefunc " .. tostring(b))
+	log(defs[a].name, "hooksecurefunc", b)
 	local original = a[b]
 	assert(type(original) == "function", "hooksecurefunc: " .. tostring(b) .. " is not a function")
 	local wrapper = function(...)
@@ -501,7 +502,7 @@ function plates.GameSetAlpha(frame, alpha)
 end
 local plainHookScript = Widget.HookScript
 function Widget:HookScript(name, fn)
-	if plates.IsGameFrame(self) then log(defs[self].name, "HookScript " .. tostring(name)) end
+	if plates.IsGameFrame(self) then log(defs[self].name, "HookScript", name) end
 	return plainHookScript(self, name, fn)
 end
 

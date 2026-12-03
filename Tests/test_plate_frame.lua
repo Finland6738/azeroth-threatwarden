@@ -491,18 +491,59 @@ describe("the cost (SPEC-10 §11)", function()
 		eq(Mock.ns.Bus.errorCount, 0)
 	end)
 
+	-- The bytes of one second after the warm-up: SECONDS seconds after a full collection and one settle second with the
+	-- collector stopped, the least of BATCHES measures, as the monitor's, the timeline's and the alerts' budgets count
+	-- them. A full collection may halve the interpreter's own arrays (its stack, its table of strings), and their growing
+	-- back inside one measure is the interpreter's, not the plates': it made this test fail once on CI (124.3 bytes a
+	-- second, M14.4's main run) and never again. An allocation of the plates is in every measure, so the least of them
+	-- still shows it.
+	local BATCHES = 3
+	local function bytesPerSecond()
+		local grown = math.huge
+		for _ = 1, BATCHES do
+			collectgarbage("collect")
+			collectgarbage("stop")
+			second()   -- a full collection shrinks the interpreter's own buffers: they grow back once, in this second
+			local before = collectgarbage("count")
+			for _ = 1, SECONDS do second() end
+			grown = math.min(grown, collectgarbage("count") - before)
+			collectgarbage("restart")
+		end
+		return grown * 1024 / SECONDS
+	end
+
 	it("allocates nothing after the warm-up", function()
 		forty()
 		for _ = 1, 3 do second() end
-		collectgarbage("collect")
-		collectgarbage("stop")
-		second()   -- a full collection shrinks the interpreter's own buffers: they grow back once, in this second
-		local before = collectgarbage("count")
-		for _ = 1, SECONDS do second() end
-		local grown = (collectgarbage("count") - before) * 1024 / SECONDS
-		collectgarbage("restart")
+		local grown = bytesPerSecond()
 		T.log(("one second of 40 plates: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
 		truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
+		eq(CP().HiddenCount(), 40)
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	-- Lua 5.1 rehashes a reused table when a key it holds nil, or found nil at a collection, gets a value again: the
+	-- registry's entries, the plates' token table and Compat's hidden frames never set a key back to nil (false, or the
+	-- old fields of an entry no longer handed out). Before, a registry entry was rehashed twice for each plate removed
+	-- and added (freed and allocated again: the sum of one measure did not show it). A collection while plates are
+	-- removed, then the plates back: still nothing allocated, and the plates removed read as gone meanwhile.
+	it("allocates nothing after a collection that found plates removed", function()
+		local On, list = R().OnEvent, R().TOKEN_LIST
+		forty()
+		for _ = 1, 3 do second() end
+		local plate = Mock.plates.FrameOf(list[31])
+		for k = 31, 37 do On("NAME_PLATE_UNIT_REMOVED", list[k]) end
+		isNil(V().ForUnit(list[31]), "no frame for a token removed (false inside)")
+		isNil(R().Entry(list[31]))
+		falsy(CP().IsHidden(plate))
+		eq(CP().HiddenCount(), 33, "the frames given back are not counted")
+		collectgarbage("collect")
+		for k = 31, 37 do On("NAME_PLATE_UNIT_ADDED", list[k]) end
+		local grown = bytesPerSecond()
+		T.log(("after that collection: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
+		truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
+		eq(CP().HiddenCount(), 40)
+		for k = 31, 37 do truthy(V().ForUnit(list[k]):IsShown()) end
 		eq(Mock.ns.Bus.errorCount, 0)
 	end)
 
