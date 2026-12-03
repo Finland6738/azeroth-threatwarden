@@ -177,6 +177,8 @@ All notable changes to this project are documented here. The format follows
   SPEC-08 §1. Never a name, a GUID, a position or a distance; never a position, distance or range API, and no CVar
   written: `tools/check_probe.py` now fails if the probe names a CVar writer or P13 names one of those APIs. P1's
   census now has 64 APIs. Nothing verified in game yet.
+- M14.8: the [in-game checklist of M14](docs/checklists/M14.md) for the owner to run (Plateswarden, the separate addon
+  folder, the probe question P14, the taint log, other nameplate addons). Nothing verified in game yet.
 
 ### Fixed
 

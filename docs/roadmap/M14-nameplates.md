@@ -12,7 +12,7 @@ The owner's request of 2026-12-02
 its health and casts without reading a secret value, can be clicked as the game's, and causes no blocked action or
 taint; with another nameplate addon loaded Threatwarden draws none and says why.
 
-*State (2026-12-03): M14.1–M14.7 done (SPEC-10, probe P14, the registry, the plate frame, its parts, the cast bar,
+*State (2026-12-03): M14.1–M14.8 done (SPEC-10, probe P14, the registry, the plate frame, its parts, the cast bar,
 the drawn plates in their own addon folder, the card, the command and the manual), all behind the `plates` switch.*
 
 > **Decided by the owner (2026-12-02).** Own plates, not an overlay on other addons; enemies only (friendly plates stay
@@ -314,8 +314,11 @@ and the game's plates are never touched.
 - Scope: `docs/checklists/M14.md` (the switch on in the installed copy while it is off; P14 of the probe; every
   *Real client* line of M14.3–M14.7, M14.6b included (the module unticked and ticked again); the taint log; with and without another nameplate addon); the checklists index.
 - Done when:
-  - [ ] `M14.md` covers every *Real client* line of M14.3–M14.7.
+  - [x] `M14.md` covers every *Real client* line of M14.3–M14.7.
 - Real client: the checklist is for the owner to run.
+- *Done (2026-12-03):* [M14 checklist](../checklists/M14.md): both folders and the switch turned on in the installed
+  copy, P14 and P10, the plates, parts and cast bar, the card and `/atw pw`, the module unticked, the taint log,
+  Plater, ThreatPlates and ElvUI, Q67–Q77, and a table mapping each *Real client* line to its section. Not run yet.
 
 ### M14.R — Release preparation `v0.14.0`
 - Branch: `chore/release-v0.14.0`
