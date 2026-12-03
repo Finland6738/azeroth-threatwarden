@@ -101,6 +101,14 @@ shortcuts, and new translations.
 - **Window and shortcuts** (from `v0.8.0`): the self-sizing Monitor window, the menu on the minimap button, *Last fight*
   and the notice after a fight have not been seen in the game.
 
+## Before a pull
+
+The [line before a pull](Dungeon-Focus#before-a-pull) is built but switched off until the probe (P13) says the game
+answers. It only counts hostile enemy nameplates that are not in combat, as a hypothesis. No addon can know before a
+pull a mob's distance or aggro radius, a patrol's path, or which mobs come together; zero counted does not mean safe;
+without the game's enemy nameplates there is nothing to count. Not verified in game: whether the count matches the
+mobs that then join.
+
 ## Performance
 
 Only offline estimates exist: no frame rate, time or memory figure comes from the game. In a 40-player raid at the

@@ -110,6 +110,7 @@ Config.MOBS_DEFAULTS = {
 	enabled = true,
 	max = 8,
 	nameplates = true,
+	preAggro = false,   -- the line before a pull (SPEC-07 §9.6, M13.4, Q57): a hypothesis, off until the player asks
 }
 -- The Threat Coach (schema 3, SPEC-04 §4.1): the one place of its defaults.
 Config.COACH_DEFAULTS = {
@@ -174,7 +175,7 @@ Config.PROFILE_KEYS = {
 	"alerts.enabled", "alerts.window", "alerts.visual", "alerts.sound", "alerts.cooldown", "alerts.others", "alerts.pet",
 	"alerts.onlyTarget",
 	"coach.enabled",
-	"mobs.enabled",
+	"mobs.enabled", "mobs.preAggro",
 	"heatmap.rows", "heatmap.raidFrames",
 	"view.focus", "view.strip",
 	"signals.otherMob", "signals.spread", "signals.drop",
@@ -196,7 +197,7 @@ local function preset(pinSelf, onlyTarget)
 		alerts = { enabled = a.enabled, window = a.window, visual = a.visual, sound = a.sound, cooldown = a.cooldown,
 			others = a.others, pet = a.pet, onlyTarget = onlyTarget },
 		coach = { enabled = Config.COACH_DEFAULTS.enabled },
-		mobs = { enabled = Config.MOBS_DEFAULTS.enabled },
+		mobs = { enabled = Config.MOBS_DEFAULTS.enabled, preAggro = Config.MOBS_DEFAULTS.preAggro },
 		heatmap = { rows = Config.HEATMAP_DEFAULTS.rows, raidFrames = Config.HEATMAP_DEFAULTS.raidFrames },
 		view = { focus = Config.VIEW_DEFAULTS.focus, strip = Config.VIEW_DEFAULTS.strip },
 		signals = { otherMob = Config.SIGNALS_DEFAULTS.otherMob, spread = Config.SIGNALS_DEFAULTS.spread,
@@ -463,6 +464,7 @@ Config.rules = {
 	["account.settings.mobs.max"] = { type = "number", integer = true, min = Config.MOBS.max.min,
 		max = Config.MOBS.max.max },
 	["account.settings.mobs.nameplates"] = { type = "boolean" },
+	["account.settings.mobs.preAggro"] = { type = "boolean" },
 	["account.settings.coach"] = { type = "table", container = true },
 	["account.settings.coach.enabled"] = { type = "boolean" },
 	["account.settings.recording"] = { type = "table", container = true },

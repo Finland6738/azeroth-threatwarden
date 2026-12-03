@@ -114,6 +114,34 @@ bars and the pull bar, and the mobs get their own small window, so you see both 
 Turning *Mob window* off brings back the single window; turning *Track other mobs* off hides the mob window and its
 button.
 
+## Before a pull
+
+> **Not in the released addon yet**: it is built and switched off, and comes only if the game lets an addon read the
+> enemy nameplates out of combat (probe P13). Not verified in game.
+
+Turn on **Count hostile nameplates before a pull** in the [Dungeon Focus card](Settings#dungeon-focus) (off by
+default). **Out of combat, in a group or an instance**, a line then stands where the pull bar stands in a fight:
+
+![The line before a pull: how many hostile nameplates are not in combat, a hypothesis (behind a switch)](../specs/mockups/previews/focus-preaggro-nebula.webp)
+
+| The line says | What it means |
+|---|---|
+| *3 hostile not in combat · may join a pull · hypothesis* | three enemy nameplates are hostile, attackable and not in combat. The count is calculated; that they may join is a **hypothesis** |
+| *At least 3 hostile not in combat (2 unreadable) · …* | two more nameplates could not be read |
+| *No hostile out of combat on nameplates · not a guarantee* | none was counted. **This does not mean it is safe** |
+| *Enemy nameplates are off · nothing to count* | press the game's nameplate key to turn them on; the addon never does |
+| *Pre-pull: Unknown · …* | the game keeps the answers secret or does not give them |
+
+In a narrow window the line is shorter (*3 hostile · may join a pull · hypothesis*); its tooltip always has the whole
+sentence.
+
+**What can never be known before a pull**: how far a mob is, how close you can go before it notices you, where a
+patrol walks, and which mobs come together. The addon counts nameplates and nothing else: it names no mob, marks no
+plate and says no distance. A mob without a nameplate is not counted, and one in another room that has a nameplate is.
+
+The line disappears when a fight starts and is not there alone in the open world, in the demo, or while the window is
+closed (with *In combat only* the window is closed out of combat).
+
 ## What the game must allow
 
 The mobs are found through your focus, the bosses, your group's targets and the **enemy nameplates** (the game's

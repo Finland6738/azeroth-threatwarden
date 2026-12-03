@@ -102,6 +102,14 @@ le sue scorciatoie ai report, e le nuove traduzioni.
 - **Finestra e scorciatoie** (dalla `v0.8.0`): la finestra del Monitor che si adatta, il menu sul pulsante della
   minimappa, *Ultimo scontro* e l'avviso a fine combattimento non sono stati visti in gioco.
 
+## Prima di un pull
+
+La [riga prima di un pull](Dungeon-Focus-it#prima-di-un-pull) è costruita ma spenta finché la sonda (P13) non dice che
+il gioco risponde. Conta soltanto le targhe nemiche ostili non in combattimento, come ipotesi. Prima di un pull nessun
+addon può sapere la distanza o il raggio di aggro di un mob, il percorso di una pattuglia, né quali mob arrivano
+insieme; zero contati non vuol dire sicuro; senza le targhe dei nemici del gioco non c'è niente da contare. Non
+verificato in gioco: se il conteggio corrisponde ai mob che poi si uniscono.
+
 ## Prestazioni
 
 Esistono solo stime offline: nessun dato di fotogrammi, tempi o memoria viene dal gioco. In un raid da 40 con le 5

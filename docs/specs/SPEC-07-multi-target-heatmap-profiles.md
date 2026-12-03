@@ -1479,6 +1479,11 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
 | `plates-off` | *Enemy nameplates are off · nothing to count* | *Le targhe nemiche sono spente · niente da contare* |
 | `secret`, `no-answer`, `missing` | *Pre-pull: Unknown · Secret value* (o *Not available*) | *Prima del pull: sconosciuto · valore segreto* (o *non disponibile*) |
 
+- **Finestra stretta** (M13.4, [Q78](SPEC-09-risks-open-questions.md)): quando la frase non ci sta, la riga ne mostra
+  la forma breve (*3 hostile · may join a pull*, *At least 3 hostile · may join a pull*, *No hostile seen · not a
+  guarantee*, *Enemy nameplates are off*); la parola *hypothesis* sta a destra per conto suo e non si taglia mai; il
+  tooltip comincia sempre con la frase intera. Con una sola targa le frasi sono al singolare; con zero contate e
+  targhe illeggibili: *None counted (2 unreadable) · not a guarantee*. File: `UI/PreAggroLine.lua`.
 - **Tooltip** della riga: che cosa conta (targhe ostili, attaccabili, non in combattimento: un conteggio calcolato,
   la sua lettura un'ipotesi); che cosa **non** si può sapere prima di un pull (distanza, raggio di aggro, pattuglie,
   quali mob sono collegati); che zero non vuol dire sicuro; che servono le targhe nemiche del gioco (il tasto del

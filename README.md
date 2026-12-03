@@ -82,7 +82,7 @@ yet ([all previews: English and Italian, three themes](docs/specs/mockups/previe
 | **Profiles and Heatmap** | Presets for tanks, damage dealers and healers; colour-blind friendly states | M8 |
 
 **Next.** M9, M10, the windows of M11 and the role signals of M12 are out, as `v0.9.0`–`v0.12.0`. Still to come, each behind a switch that stays
-off until its release ([Roadmap](ROADMAP.md)): the **Time-to-Pull per mob** column (M11, built and off) and **pre-aggro**, only if the game lets an addon read it without guessing (M13,
+off until its release ([Roadmap](ROADMAP.md)): the **Time-to-Pull per mob** column (M11, built and off) and **pre-aggro**, only if the game lets an addon read it without guessing (M13, its line built and off,
 `v0.13.0`). Planned after them: Threatwarden's **own enemy nameplates** with the threat signs on each plate (M14,
 M15), a separate addon folder you can untick in the game's AddOns list
 ([ADR 0026](docs/adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)), and **advice by class** with the abilities the character knows (M16, M17). The final `v1.0.0` comes after all

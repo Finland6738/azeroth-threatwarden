@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- M13.4: the **pre-aggro line** (behind the `preaggro` switch, off): out of combat, in a group or an instance, the
+  compact Monitor says how many hostile nameplates are not in combat and *may join a pull*, as a hypothesis, or that
+  the enemy nameplates are off, or why the count is unknown; zero is *not a guarantee*. A short form in a narrow
+  window (SPEC-09 Q78). Its setting *Count hostile nameplates before a pull* (off) is in the *Dungeon Focus* card and
+  in the profiles; no new saved-data schema. Not verified in game.
 - Roadmap: milestones **M14–M17** planned on the owner's request of 2026-12-02 (nothing is built yet): Threatwarden's
   own enemy nameplates in place of the game's (M14, `v0.14.0`), the player's threat on each plate with the signs of the
   threat list and a short advice above the name (M15, `v0.15.0`), advice by class with abilities the character knows

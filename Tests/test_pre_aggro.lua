@@ -26,10 +26,8 @@ end
 
 local function show(token, key) return Mock.plates.Show(token, key) end
 
--- The setting of M13.4, written by hand until its key exists.
 local function setting(on)
-	Mock.ns.Config.db.account.settings.mobs.preAggro = on
-	Mock.ns.Bus.Emit("CONFIG_CHANGED", PA().SETTING)
+	Mock.ns.Config:Set(PA().SETTING, on)
 end
 
 -- PRE_AGGRO_UPDATED, each as "count unknown reason".
@@ -255,9 +253,9 @@ end)
 describe("when it reads (SPEC-07 §9.5, PA-04, PA-05)", function()
 	before_boot(world)
 
-	it("reads nothing with the setting missing or off: no event, no registry, no tick", function()
+	it("reads nothing with the setting off: no event, no registry, no tick", function()
 		local got = record()
-		isNil(Mock.ns.Config.db.account.settings.mobs.preAggro, "the key comes in M13.4")
+		eq(Mock.ns.Config.db.account.settings.mobs.preAggro, false, "off by default")
 		show("nameplate1", "orc")
 		Mock.Advance(2)
 		falsy(PA().active)

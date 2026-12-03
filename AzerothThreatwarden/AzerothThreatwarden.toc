@@ -67,6 +67,7 @@ UI\Widgets\Tooltip.lua
 UI\Widgets\Threat.lua
 UI\Shortcuts.lua
 UI\CoachStrip.lua
+UI\PreAggroLine.lua
 UI\FocusList.lua
 UI\ThreatList.lua
 UI\RaidOverlay.lua

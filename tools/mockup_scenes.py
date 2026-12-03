@@ -1217,7 +1217,25 @@ def focus_window(theme):
     return main + second
 
 
+# The pre-aggro line out of combat (UI/PreAggroLine.lua, SPEC-07 §9.6; behind the `preaggro` switch): in the place of
+# the pull bar, the short form of a narrow window, the tooltip with the full sentence.
+def focus_preaggro(theme):
+    line = (f'<div class="pull"><span class="word" style="color:var(--text-2);margin-left:4px">'
+            f'{esc(T("PREAGGRO_SHORT", 3))}</span><span style="margin-right:4px">· {esc(T("CAT_HYPOTHESIS"))}</span></div>')
+    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", 100, holder=True),
+            mon_row(theme, "Kor", "rogue", "dps", "safe", 71),
+            mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 30, me=True),
+            mon_row(theme, "Sela", "priest", "healer", "safe", 8)]
+    body = focus_head() + line + mon_list(rows)
+    lines = [T("PREAGGRO_COUNT", 3) + " · " + T("CAT_HYPOTHESIS"), T("PREAGGRO_TIP_COUNTS"), T("PREAGGRO_TIP_CATEGORY"),
+             T("PREAGGRO_TIP_NEVER"), T("PREAGGRO_TIP_ZERO"), T("PREAGGRO_TIP_PLATES"), T("PLATES_KEY_NOTE")]
+    return mon_window(theme, "live", body, quality(100)) + tip(lines, 200)
+
+
 FOCUS_KINDS = [
+    ("focus-preaggro", focus_preaggro, THEMES,
+     "The line before a pull: how many hostile nameplates are not in combat, a hypothesis (behind a switch)",
+     "La riga prima di un pull: quante targhe ostili non sono in combattimento, un'ipotesi (dietro un interruttore)"),
     ("focus-bar", focus_bar, THEMES, "The pull bar of the Dungeon Focus: the count and the mob most at risk",
      "La barra del pull del Dungeon Focus: il numero e il mob più a rischio"),
     ("focus-list", focus_list, THEMES,

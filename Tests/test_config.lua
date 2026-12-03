@@ -1115,7 +1115,7 @@ end)
 
 describe("schema 6: the other mobs and the alerts about them (SPEC-02 §3.10, SPEC-07 §1.9)", function()
 	local P = "account.settings.mobs."
-	local DEFAULTS = { enabled = true, max = 8, nameplates = true }
+	local DEFAULTS = { enabled = true, max = 8, nameplates = true, preAggro = false }
 
 	it("adds settings.mobs and alerts.onlyTarget with their defaults, the one place of Q26", function()
 		eq(C().SCHEMAS.account, 9)
@@ -1158,6 +1158,22 @@ describe("schema 6: the other mobs and the alerts about them (SPEC-02 §3.10, SP
 		Mock.Reload()
 		eq(C().found.account, 9)
 		deepEq(AzerothThreatwardenDB.settings.mobs, DEFAULTS)
+	end)
+
+	it("adds mobs.preAggro to data of the schema in force, off, in the profiles too, once (M13.4, no new schema)", function()
+		boot(function(M)
+			M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { mobs = { enabled = false, max = 4, nameplates = true } } } }
+		end)
+		eq(C().found.account, 9)
+		eq(C():Get(P .. "preAggro"), false)
+		eq(C():Get(P .. "enabled"), false)
+		eq(C():Get(P .. "max"), 4)
+		for _, id in ipairs(C().PROFILE_IDS) do eq(AzerothThreatwardenDB.profiles[id].mobs.preAggro, false, id) end
+		truthy(C():Set(P .. "preAggro", true))
+		falsy(C():Set(P .. "preAggro", 1))
+		Mock.Reload()
+		eq(C():Get(P .. "preAggro"), true, "kept")
+		eq(#C().issues, 0)
 	end)
 
 	it("keeps what a schema 5 already had under the new keys, within the rules", function()
@@ -1255,7 +1271,7 @@ describe("account schema 7 and character schema 3: profiles, heatmap, palette, m
 		deepEq(C().PALETTES, { "standard", "redgreen", "blueyellow" })
 		deepEq(C().MARKS, { "both", "text", "icons" })
 		deepEq(C().PROFILE_IDS, { "tank", "healer", "damager" })
-		eq(#C().PROFILE_KEYS, 21, "18, and the three keys of the role signals (M12.2)")
+		eq(#C().PROFILE_KEYS, 22, "18, the three keys of the role signals (M12.2) and the pre-aggro line (M13.4)")
 		for _, id in ipairs(C().PROFILE_IDS) do deepEq(AzerothThreatwardenDB.profiles[id], C().PRESETS[id], id) end
 		deepEq(AzerothThreatwardenCharDB.profile, { auto = true })
 		isNil(C():Get("char.profile.active"))

@@ -121,6 +121,36 @@ Monitor tiene le barre dei giocatori e la barra del pull, e i mob hanno una loro
 Spegnendo *Finestra dei mob* torna la finestra unica; spegnendo *Segui gli altri mob* spariscono la finestra dei mob e il
 suo pulsante.
 
+## Prima di un pull
+
+> **Non ancora nell'addon pubblicato**: è costruito e spento, e arriva solo se il gioco permette a un addon di leggere
+> le targhe dei nemici fuori dal combattimento (sonda P13). Non verificato in gioco.
+
+Accendi **Conta le targhe ostili prima di un pull** nella [card Dungeon Focus](Settings-it#dungeon-focus) (spenta di
+partenza). **Fuori dal combattimento, in gruppo o in un'istanza**, compare una riga dove in combattimento sta la barra
+del pull:
+
+![La riga prima di un pull: quante targhe ostili non sono in combattimento, un'ipotesi (dietro un interruttore)](../specs/mockups/previews/focus-preaggro-nebula.webp)
+
+| La riga dice | Che cosa vuol dire |
+|---|---|
+| *3 ostili non in combattimento · potrebbero unirsi a un pull · ipotesi* | tre targhe nemiche sono ostili, attaccabili e non in combattimento. Il conteggio è calcolato; che possano unirsi è un'**ipotesi** |
+| *Almeno 3 ostili non in combattimento (2 illeggibili) · …* | altre due targhe non si sono potute leggere |
+| *Nessun ostile fuori dal combattimento sulle targhe · non è una garanzia* | non se n'è contato nessuno. **Non vuol dire che sia sicuro** |
+| *Le targhe nemiche sono spente · niente da contare* | accendile con il tasto delle targhe del gioco; l'addon non lo fa mai |
+| *Prima del pull: sconosciuto · …* | il gioco tiene segrete le risposte o non le dà |
+
+In una finestra stretta la riga è più corta (*3 ostili · potrebbero unirsi · ipotesi*); il suo tooltip ha sempre la
+frase intera.
+
+**Che cosa non si può mai sapere prima di un pull**: quanto è lontano un mob, quanto puoi avvicinarti prima che ti
+noti, dove passa una pattuglia e quali mob arrivano insieme. L'addon conta le targhe e nient'altro: non nomina nessun
+mob, non segna nessuna targa e non dice distanze. Un mob senza targa non si conta, e uno in un'altra stanza che ha la
+targa sì.
+
+La riga sparisce quando comincia un combattimento e non c'è da soli nel mondo aperto, nella demo, o con la finestra
+chiusa (con *Solo in combattimento* la finestra è chiusa fuori dal combattimento).
+
 ## Che cosa deve permettere il gioco
 
 I mob si trovano dal tuo focus, dai boss, dai bersagli del gruppo e dalle **targhe dei nemici** (il tasto delle targhe

@@ -155,13 +155,18 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
   *Limits and Compatibility* pages (both languages) with the line and what can never be known before a pull; previews
   (ADR 0013). The text says "nearby" nowhere (it would suggest a distance): the line counts plates.
 - Done when:
-  - [ ] The line shows only the count and its category, *may*, never a distance, a name or a mark on a plate; it
+  - [x] The line shows only the count and its category, *may*, never a distance, a name or a mark on a plate; it
     disappears at `COMBAT_STARTED` and is absent solo in the open world and with *In combat only* while the window is
     closed; the words pass the wording test; with the switch or the setting off nothing is shown.
 - Tests: additions to `test_window.lua` (or `test_focus_list.lua`), `test_settings.lua`, `test_config.lua` (the new
   key from the saved data of the schema in force, idempotent), `test_profiles.lua`, `test_coach_wording.lua`,
   `test_ui_texts.lua`.
 - Real client: the hint before real pulls: does the count match the mobs that then join?
+- *Done (offline, 2026-12-03)*: `UI/PreAggroLine.lua` places the 20 pt line of SPEC-07 §9.6 under the header of the
+  Monitor tab out of combat (every state, the tooltip, a short form in a narrow window, Q78), built only with the
+  switch `preaggro` (still off); `settings.mobs.preAggro` (off, in the profiles and the three presets, no new schema)
+  and its checkbox in the *Dungeon Focus* card; the `PREAGGRO_*` keys in both languages; the wiki pages and the
+  previews `focus-preaggro`. Tests in `test_pre_aggro_line.lua` and `test_config.lua`. Not seen in the game.
 
 ### M13.5 — In-game checklist M13
 - Branch: `step/m13-5-checklist`

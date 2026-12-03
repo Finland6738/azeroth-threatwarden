@@ -244,6 +244,7 @@ opzioni della *Finestra dei mob* (dalla `v0.11.0`), salvate per personaggio.
 | Segui gli altri mob | la barra del pull e l'elenco degli altri mob, in combattimento; spento, di loro non si legge nulla | sì / no | sì |
 | Mob seguiti | quanti mob insieme, compreso quello monitorato; si salva quando rilasci il cursore | da 2 a 12 | 8 |
 | Usa le targhe dei nemici | trova i mob dalle targhe dei nemici; le mostra solo mentre le targhe dei nemici del gioco sono attive | sì / no | sì |
+| Conta le targhe ostili prima di un pull | la [riga prima di un pull](Dungeon-Focus-it#prima-di-un-pull); non ancora nell'addon pubblicato | sì / no | no |
 | Finestra dei mob | l'elenco dei mob ha [una finestra tutta sua](Dungeon-Focus-it#una-finestra-tutta-loro), così giocatori e mob sono entrambi a schermo; spenta, l'elenco prende il posto di quello della threat quando lo apri | sì / no | no |
 | Finestra dei mob: altezza automatica | la finestra dei mob è alta quanto i suoi mob, fino a [Righe al massimo](#finestra); un ridimensionamento a mano la spegne. Attenuata mentre *Finestra dei mob* è spenta | sì / no | sì |
 

@@ -768,6 +768,11 @@ local function buildFocus(view, f, page)
 	View.CardText(card, "Small", "text-3", L["SET_FOCUS_MAX_NOTE"], 2)
 	f.mobsNameplates = switch(view, card, MOBS .. "nameplates", L["SET_FOCUS_NAMEPLATES"])
 	View.CardText(card, "Small", "text-3", L["SET_FOCUS_NAMEPLATES_NOTE"], 2)
+	if monitorOn() and ns.PreAggro and ns.PreAggro.On() then
+		-- the line before a pull (SPEC-07 §9.6), only with the `preaggro` switch
+		f.mobsPreAggro = switch(view, card, MOBS .. "preAggro", L["SET_FOCUS_PREAGGRO"])
+		View.CardText(card, "Small", "text-3", L["SET_FOCUS_PREAGGRO_NOTE"], 2)
+	end
 	if monitorOn() then
 		-- the mob window and its own *Auto height* (SPEC-07 §2.10), per character
 		f.mobWindow = switch(view, card, "char.ui.mobs.window", L["SET_MOBWINDOW"])
@@ -789,6 +794,7 @@ local function refreshFocus(f)
 	f.mobsEnabled.control:SetOn(value("enabled") == true, true)
 	f.mobsMax:Update(value("max"))
 	f.mobsNameplates.control:SetOn(value("nameplates") == true, true)
+	if f.mobsPreAggro then f.mobsPreAggro.control:SetOn(value("preAggro") == true, true) end
 	if f.mobWindow then
 		local on = get("char.ui.mobs.window") == true
 		f.mobWindow.control:SetOn(on, true)

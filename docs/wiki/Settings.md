@@ -240,6 +240,7 @@ Below *Monitor*. What it shows is on [[Dungeon Focus|Dungeon-Focus]]. Saved for 
 | Track other mobs | the pull bar and the list of the other mobs, in combat; off, nothing of them is read | on / off | on |
 | Mobs followed | how many mobs at once, the monitored one included; saved when you release the slider | 2 to 12 | 8 |
 | Use enemy nameplates | finds mobs through the enemy nameplates; it shows mobs only while the game's enemy nameplates are on | on / off | on |
+| Count hostile nameplates before a pull | the [line before a pull](Dungeon-Focus#before-a-pull); not in the released addon yet | on / off | off |
 | Mob window | the list of the mobs gets [a window of its own](Dungeon-Focus#a-window-of-its-own), so players and mobs are both on screen; off, the list takes the place of the threat list when you open it | on / off | off |
 | Mob window: auto height | the mob window is as high as its mobs, up to [Rows at most](#window); a resize by hand turns it off. Dimmed while *Mob window* is off | on / off | on |
 

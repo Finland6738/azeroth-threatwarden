@@ -655,6 +655,7 @@ function View:Layout(width, height)
 	self.reason:SetWidth(width - 8)
 	self.footerLength = false      -- the footer is shared again between its text and the button
 	if self.strip then self.strip.contentWidth = width end
+	if self.preaggro then self.preaggro:Layout(width) end
 	if self.focus then self.focus:Layout(width, self.focus.listHeight or 0) end
 	self:Redraw()
 	if self.strip then self.strip:Update() end
@@ -1150,14 +1151,17 @@ function View:Arrange()
 	local strip, focus = self.strip, self.focus
 	local present = strip ~= nil and ns.CoachStrip.Placed()
 	local pull = focus ~= nil and ns.FocusList.Placed()
+	-- the pre-aggro line (UI/PreAggroLine.lua) is there out of combat only, the pull bar in combat only
+	local pre = self.preaggro ~= nil and not pull and ns.PreAggroLine.Present()
 	if focus and not pull then focus.open = false end
 	local listOpen = pull and focus.open
 	local height = present and ns.CoachStrip.HEIGHT or 0
 	if pull then height = height + ns.FocusList.BAR_HEIGHT end
+	if pre then height = height + ns.PreAggroLine.HEIGHT end
 	local headHeight = partShown("listhead") and ThreatList.LISTHEAD_HEIGHT or 0
 	local footHeight = partShown("footer") and ThreatList.FOOTER_HEIGHT or 0
 	local room = (self.contentHeight or 0) - self.headerHeight - height - headHeight - footHeight
-	if (present or pull) and floor(room / ThreatList.ROW_HEIGHT) < 2 then
+	if (present or pull or pre) and floor(room / ThreatList.ROW_HEIGHT) < 2 then
 		room, headHeight = room + headHeight, 0
 		if focus then focus:Layout(self.contentWidth or 0, room) end
 	elseif focus then
@@ -1168,10 +1172,11 @@ function View:Arrange()
 	if focus then self.focusPresent = pull end
 	show(self.footer, footHeight > 0)
 	if present == self.stripPresent and noHead == self.noListHead and footHeight == self.footerPlaced
-		and pull == self.pullPlaced and listOpen == self.listOpen then
+		and pull == self.pullPlaced and listOpen == self.listOpen and pre == self.prePlaced then
 		return
 	end
 	self.stripPresent, self.noListHead, self.pullPlaced, self.listOpen = present, noHead, pull, listOpen
+	self.prePlaced = pre
 	if focus and ns.Window then ns.Window:RefreshMobs() end   -- its *Mobs* button says whether the list is open
 	self.footerPlaced = footHeight
 	local above = self.header
@@ -1181,6 +1186,14 @@ function View:Arrange()
 		focus.bar:SetPoint("TOPRIGHT", above, "BOTTOMRIGHT", 0, 0)
 		above = focus.bar
 	end
+	if pre then
+		local line = self.preaggro
+		line:ClearAllPoints()
+		line:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, 0)
+		line:SetPoint("TOPRIGHT", above, "BOTTOMRIGHT", 0, 0)
+		above = line
+	end
+	if self.preaggro then show(self.preaggro, pre) end
 	if present then
 		strip:ClearAllPoints()
 		strip:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, 0)
@@ -1242,6 +1255,7 @@ function View:Fit(situation)
 	if not listOpen and partShown("listhead") then height = height + ThreatList.LISTHEAD_HEIGHT end
 	if self.strip and ns.CoachStrip.Placed() then height = height + ns.CoachStrip.HEIGHT end
 	if pull then height = height + ns.FocusList.BAR_HEIGHT end
+	if self.preaggro and not pull and ns.PreAggroLine.Present() then height = height + ns.PreAggroLine.HEIGHT end
 	self.fitting = true            -- the new size of the frame must not draw the view inside this draw
 	local given = Window:FitMonitor(height)
 	self.fitting = false
@@ -1326,7 +1340,20 @@ function View:Redraw()
 		drawRows(self, situation)
 	end
 	if self.focusPresent then self.focus:Draw() end
+	if self.prePlaced then self.preaggro:Draw() end
 	drawFooter(self, situation)
+end
+
+-- The count of the plates changed (PRE_AGGRO_UPDATED): the line is written again, and the whole view only when the line
+-- comes or goes.
+function View:PreAggroUpdated()
+	if not self.preaggro or not self.columns then return end
+	if not self:IsVisible() then
+		self.dirty = true
+		return
+	end
+	if ns.PreAggroLine.Present() ~= (self.prePlaced == true) then return self:Redraw() end
+	if self.prePlaced then self.preaggro:Draw() end
 end
 
 -- The tooltip of the list header's order button.
@@ -1402,6 +1429,7 @@ function ThreatList.Build(page)
 
 	view.stripHeight, view.listHeadHeight = 0, ThreatList.LISTHEAD_HEIGHT
 	view.footerHeight = ThreatList.FOOTER_HEIGHT
+	if ns.PreAggroLine and ns.PreAggro and ns.PreAggro.On() then view.preaggro = ns.PreAggroLine.Build(view) end
 	if ns.CoachStrip then
 		view.strip = ns.CoachStrip.Build(view)
 		view.strip:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, 0)
@@ -1496,6 +1524,10 @@ if ns.Bus then
 	-- the model and the states have run already (they registered first, TOC order)
 	Bus.On("THREAT_UPDATED", redraw)
 	Bus.On("TARGET_STATUS", redraw)
+	Bus.On("PRE_AGGRO_UPDATED", function()
+		local view = ThreatList.view
+		if view then view:PreAggroUpdated() end
+	end)
 	Bus.On("THEME_CHANGED", redraw)
 	Bus.On("DEMO_CHANGED", function()
 		local view = ThreatList.view

@@ -35,8 +35,8 @@
 --                active: no tick, no reading, the registry let go (Plates.Want("preaggro", false)).
 --   Bus          PRE_AGGRO_UPDATED(count, unknown, reason) only when one of the three changes.
 --   Game events  GROUP_ROSTER_UPDATE, PLAYER_ENTERING_WORLD, CVAR_UPDATE (the enemy plates read again), only while the
---                switch and the setting are on. The setting is settings.mobs.preAggro (made in M13.4: until then a
---                missing key is off).
+--                switch and the setting are on. The setting is settings.mobs.preAggro (off by default); the line of
+--                it is UI/PreAggroLine.lua.
 --   Never        a position, a distance, a range, a speed or the camera (PA-03, test_api_boundary), a CVar written
 --                (PA-07), a frame of the game's plates (PA-08), anything saved (PA-06).
 --
@@ -312,7 +312,7 @@ end
 local function readSettings()
 	local Config = ns.Config
 	local v = Config and Config.Get and Config:Get(PreAggro.SETTING)
-	PreAggro.settingOn = v == true   -- the key comes in M13.4: missing, it is off
+	PreAggro.settingOn = v == true
 end
 
 local function readPlace()
