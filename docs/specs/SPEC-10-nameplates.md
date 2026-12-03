@@ -9,7 +9,7 @@
 > (`../WoW-Addons/docs/api.json`, interfaccia 16001, build 70170; consultato il 2026-12-02, mai copiato,
 > [ADR 0002](../adr/0002-wow-forever-target-and-api-dump.md)) e la nuova domanda del probe **P14**
 > ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p14--targhe-dei-nemici-unità-segreti-e-riquadri-del-gioco)). Le righe
-> che aspettano il probe sono marcate **[probe P14]**. §15 (la threat sulle targhe) lo scrive **M15.1**.
+> che aspettano il probe sono marcate **[probe P14]**. §15 (la threat sulle targhe) è scritto in **M15.1** (2026-12-03).
 
 Threatwarden disegna le **sue** targhe per i nemici al posto di quelle del gioco: la barra della vita, il nome, il
 livello, l'icona di classificazione su un dischetto a cavallo del bordo sinistro, il marker del raid, il segno del
@@ -356,14 +356,14 @@ spazio visibile.
 |---|---|---|
 | **Barra della vita** | `x 0…120`, `y 0…10`; sfondo `plate-back`, riempimento con 1 pt di margine dentro lo sfondo | riempimento: il token della reazione (§8); nessun bordo acceso (D48) |
 | **Dischetto e icona** | dischetto Ø 18 pt con il centro sul **bordo sinistro** della barra (`x 0`, `y 5`); icona 12 × 12 al centro | dischetto `plate-disc` con un anello di 1 pt `border-strong` del tema; icona nel colore della barra (D49) |
-| **Badge di stato (M15)** | a sinistra del dischetto, bordo destro a `x −11`, alto 14, largo al più 52 (icona e parola) o 14 (compatto) | la pastiglia dell'elenco (D48); vuoto in M14 |
-| **Testo a destra (M15)** | da `x 122`, largo al più 44, alto 14 | percentuale e variazione (D48); vuoto in M14 |
+| **Badge di stato (M15)** | a sinistra del dischetto, bordo destro a `x −11`, alto 14, largo al più 84 (icona e parola; erano 52, M15.1, §15.5) o 14 (compatto) | la pastiglia dell'elenco (D48); vuoto in M14 |
+| **Testo a destra (M15)** | da `x 122`, largo al più 72 (erano 44, M15.1, §15.4), alto 14 | segno di chi tiene il mob, numero e variazione (D48); vuoto in M14 |
 | **Nome** | centrato sulla barra, `y −13…−2`, largo al più 140 (il gioco tronca) | carattere `PlateName` (`textMedium`, 10 pt, contorno); inchiostro `text-1` del tema, alone `bg` del tema (leggibile su ogni scena, anche con Aurora) |
 | **Livello** | subito dopo il nome, stessa riga, 3 pt di distanza | carattere `PlateLevel` (`text`, 9 pt, contorno), `text-2`; `??` per `-1`; nessuno se non noto (§2.2) o con `plates.level` spento |
 | **Marker** | 12 × 12 subito prima del nome, stessa riga | la texture dei marker del gioco (`Interface\TargetingFrame\UI-RaidTargetingIcons`) con i suoi colori: è l'immagine del gioco, non un colore dell'addon |
 | **Segno del bersaglio** | una linea di 2 pt sotto la barra, `x 0…120`, `y 11…13` | `accent` del tema; nessun bordo, nessun bagliore, la trasparenza delle altre targhe non cambia |
 | **Barra di cast (M14.6)** | `x 0…120`, `y 14…24`; icona 10 × 10 dentro a sinistra; nome centrato; lucchetto 8 × 8 dentro a destra | riempimento `plate-cast`, o `plate-cast-locked` con il lucchetto per *non interrompibile*; nome `PlateLevel` in `text-1` con l'alone |
-| **Consiglio (M15)** | centrato, `y −27…−15`, una riga | definito da M15.1; vuoto in M14 |
+| **Consiglio (M15)** | centrato, `y −27…−15`, una riga, largo al più 140 | l'icona `coach` e la forma corta nel token del badge (§15.7); vuoto in M14 |
 
 - **Grandezza** (`plates.size`, §10): *Small* scala 0,8, *Medium* 1, *Large* 1,25, applicata al nostro frame.
 - **Forma *non nota*** della vita: barra senza riempimento, sfondo con il tratteggio del token `plate-unknown`, `?` in
@@ -400,7 +400,7 @@ il test dei contrasti.
   `plate-disc`; `plate-hostile` e `plate-neutral` distinti anche senza tinta (luminanza relativa diversa di almeno
   0,15); `plate-tapped` e `plate-unknown` distinti dal contorno tratteggiato; i testi almeno **4,5:1** sul loro alone in
   ogni tema.
-- Con *Colour health by threat risk* (M15, D49) la barra prende il token di stato in combattimento: lo scrive M15.1.
+- Con *Colour health by threat risk* (M15, D49) la barra prende il token di stato in combattimento: §15.6.
 
 ## 9. Gli addon che fermano le targhe
 
@@ -490,6 +490,9 @@ il test dei contrasti.
 - **Costanti, un solo punto ciascuna**: `Plates.TOKENS` (40, la spazzata), `Plates.LEAK` (5, §5.3),
   `Plates.SIZES` (`small` 0,8, `medium` 1, `large` 1,25), le misure di §7.1 in `UI/Plates.lua` (la barra) e `UI/PlateParts.lua` (le parti). P10 e P14 possono
   cambiarle.
+- **Con la threat sulle targhe** (M15): il limite dei dati di `Data/PlateThreat.lua`, quello del secondo con le parti
+  della threat (tre tick, [Q81](SPEC-09-risks-open-questions.md)) e come il budget si divide con il pre-aggro sono in
+  §15.9.
 
 ## 12. Interruttore, Compat, eventi, diagnostica
 
@@ -733,5 +736,395 @@ il test dei contrasti.
 
 ## 15. La threat sulle targhe (M15)
 
-**[da completare in M15.1]**: quali letture alimentano una targa, lo stato e i suoi segni, il badge e il testo a
-destra, il consiglio sopra il nome, il colore della vita per il rischio ([M15](../roadmap/M15-threat-on-nameplates.md)).
+> Scritta in **M15.1** (2026-12-03) **prima** del probe (D7, come §1–§14), contro il dump di Forever
+> (`../WoW-Addons/docs/api.json`, interfaccia 16001, build 70170; consultato il 2026-12-03, mai copiato,
+> [ADR 0002](../adr/0002-wow-forever-target-and-api-dump.md)). Decisioni del proprietario: D48, D49, D55
+> ([Q60](SPEC-09-risks-open-questions.md), [Q65](SPEC-09-risks-open-questions.md)); risposte proposte nuove in
+> [Q80–Q83](SPEC-09-risks-open-questions.md); milestone [M15](../roadmap/M15-threat-on-nameplates.md). Dietro
+> l'interruttore **`platethreat`** (nuovo in M15.2, spento fino a M15.R), che vale solo con `plates`.
+
+Ogni targa dell'addon mostra **la threat del giocatore su quel mob** con i segni dell'elenco della threat: a sinistra
+il distintivo di stato (la pastiglia dell'elenco), a destra il numero e la sua variazione (una freccia, oppure `~4 s`
+per un superamento previsto), e sopra il nome, su **una** targa sola, la forma corta del consiglio del Coach. Mai le
+righe degli altri giocatori (D48).
+
+### 15.1 Regole (PT-xx)
+
+- **PT-01** MUST: solo la **riga del giocatore** (D48): il suo stato, il suo numero e la sua variazione su quel mob;
+  mai la threat di un altro membro, mai un nome.
+- **PT-02** MUST (D55, [Q65](SPEC-09-risks-open-questions.md)): la targa **replica l'elenco**: le stesse regole di
+  stato (SPEC-03 §2, con le soglie, l'isteresi e la permanenza del giocatore), gli stessi token, icone, parole e forme
+  dell'ignoto. Per la stessa lettura la targa e l'elenco dicono la stessa cosa, e la targa non mostra mai ciò che
+  l'elenco non mostrerebbe.
+- **PT-03** MUST: **nessun mob letto due volte** nello stesso tick (MT-03): il mob monitorato prende i record del
+  monitor, un mob del tracker le righe del tracker, ogni altro **una** lettura propria di `player` (§15.2). Le
+  letture del monitor e del tracker non cambiano; l'unica eccezione è una targa senza chiave (§15.2), contata.
+- **PT-04** MUST: si legge **solo in combattimento**, entro un budget per tick (§15.9); un evento segna soltanto, non
+  legge; nessuna allocazione dopo il riscaldamento (ARC-06); nessun `OnUpdate`.
+- **PT-05** MUST: trend e tempo **solo dove li ammettono** SPEC-03 §2.5 e SPEC-07 §8 (§15.4); una lettura propria non
+  ha mai trend né tempo (MT-07: una lettura al secondo non fa una tendenza).
+- **PT-06** MUST: ogni *non noto* ha il suo **motivo scritto sulla targa**: la targa non prende il mouse (NP-06),
+  quindi non ha un tooltip, e il motivo breve sta a destra (§15.4).
+- **PT-07** MUST: i **dati nel core**, il **disegno nel modulo** (§15.8). Senza il modulo, con l'interruttore spento,
+  con *Plateswarden* spento o fermato da un altro addon (§9) il core **non legge nulla** per la threat delle targhe.
+- **PT-08** MUST: **un consiglio alla volta**, sulla sola targa del mob di cui parla la striscia del Coach, nella forma
+  corta del consiglio della striscia (§15.7). Nessun avviso sulle targhe: gli avvisi restano nella striscia
+  ([SPEC-04 §1.4](SPEC-04-alerts-coach.md#14-canali)).
+- **PT-09** MUST: nessun nome, GUID o valore segreto sul Bus, in `/atw debug` o nei dati salvati (NP-12, MT-05): token,
+  stati, motivi e conteggi; la chiave `mob:…` del mob di una targa sta solo in memoria, come quella del tracker. Nulla
+  si registra nelle sessioni (la registrazione resta quella del monitor, SPEC-05).
+- **PT-10** MUST: con l'interruttore `platethreat` spento le targhe sono quelle della `v0.14.0`: nessuna lettura,
+  nessun evento, nessun badge; i tank designati come prima (§15.10); le chiavi nuove ci sono con i predefiniti.
+
+### 15.2 Che cosa alimenta una targa
+
+Per ogni voce `enemy` del registro (§4.1) mentre la threat delle targhe è attiva (§15.8).
+
+**Il mob della targa** (`mobKey`), chiesto a `PLATE_ADDED` e a `PLATE_CHANGED(kind)` verso `enemy` (un token del
+registro cambia unità solo passando da `NAME_PLATE_UNIT_REMOVED`, quindi una domanda per targa aggiunta):
+
+1. `UnitGUID(t)` (`Compat.Unit.GUID`; firma, argomento `UnitTokenPvPRestrictedForAddOns`, risultato *nilable*;
+   `issecretvalue`) leggibile → `"mob:" .. GUID`, la stessa chiave del TargetTracker e del tracker (SPEC-03 §1.2,
+   SPEC-07 §1.3). Sta nella tabella di `Data/PlateThreat.lua` per token, in memoria (PT-09).
+2. GUID segreto o `nil`: si riconosce solo il **mob monitorato**, con `UnitIsUnit(t, mobToken)` quando
+   `C_Secrets.CanCompareUnitTokens(t, mobToken)` risponde `true` e non segreto e `UnitIsUnit` risponde leggibile (le
+   due voci di Compat del tracker, SPEC-07 §1.3); la domanda si rifà a `TARGET_CHANGED` per le targhe senza chiave (al
+   più 40 coppie).
+3. Altrimenti la targa è **senza chiave** (`unmatched`): si legge da sola (fonte `own`) e si conta. Se in realtà è il
+   mob monitorato, quel mob è letto anche dal monitor: l'eccezione di PT-03, che succede solo con GUID segreti e
+   confronto vietato, contata in `/atw debug`.
+
+**La fonte** (`source`), rivista a ogni passata (§15.9), nell'ordine:
+
+| # | Fonte | Quando | Che cosa dà | Letture di PlateThreat |
+|---|---|---|---|---|
+| 1 | `monitor` | `mobKey` è quello del TargetTracker e il giocatore ha una riga nel modello | la riga del giocatore **come la mostra l'elenco**: stato e motivo già mostrati (dopo isteresi e permanenza), percentuale, margine, trend, previsione, se tiene il mob e se è tank | 0 |
+| 2 | `tracker` | il tracker ha il mob con un posto e una lettura fresca (SPEC-07 §1.5: non `stale`, non `pending`, non `no-token`) | il record del giocatore (`entry.selfRec`), chi lo tiene (`entry.holder`, e se è un tank designato), il più vicino (`entry.top`, `topPercent`, `topSituation`), `l` di chi lo tiene; con `timetopull` il tempo del mob (SPEC-07 §8.3) | 0 |
+| 3 | `own` | ogni altro nemico con `combat` del registro vero o non noto | `Compat.Threat.Read("player", t, rec)` (SPEC-01 §8.3); se il giocatore tiene il mob ed è tank (§15.3) anche `Compat.Threat.ReadLead("player", t, rec)` per `l` | 1, o 2 se lo tiene da tank |
+| — | `none` | threat delle targhe non attiva, fuori dal combattimento, un mob con `combat` falso (fuori dal combattimento non ha una lista che conti) | nulla: nessun badge | 0 |
+
+- **Il monitor**: mentre la threat delle targhe è attiva `Data/PlateThreat.lua` è un **consumatore dello Scanner**
+  (`ThreatScanner.Want("plates", true)`, SPEC-03 §1.4), così il mob monitorato ha la sua riga anche a finestra chiusa e
+  il Coach ha i dati del consiglio (§15.7) ([Q81](SPEC-09-risks-open-questions.md)).
+- **Il tracker non è chiesto**: PlateThreat usa le sue righe solo quando ci sono (la barra del pull o la lista visibili,
+  gli avvisi su altri mob, SPEC-07 §1.6) e non aggiunge nulla al suo budget.
+- Un mob che lascia il tracker (perde il posto, il tracker si ferma) tiene lo stato mostrato e la sua lettura propria
+  entra nella passata seguente; un mob che diventa il monitorato prende subito la riga del monitor.
+- **Mai letti** per le targhe: le altre unità del gruppo (D48), `UnitThreatPercentageOfLead`, il target del mob.
+
+### 15.3 Lo stato della targa
+
+- **Chi è tank** ([SPEC-03 §2.1](SPEC-03-threat-monitor-ui.md#21-chi-è-il-tank), con i tank designati di §15.10): il
+  giocatore è tank per una targa se è un tank designato, oppure, senza tank designati fra le unità osservate, se tiene
+  quel mob.
+- **Le regole sono una funzione sola**: M15.2 porta le regole di `Data/ThreatState.lua` (oggi locali al modulo) in una
+  funzione pura, `ThreatState.Judge(rec, ctx, cur)` → stato, motivo, secondi previsti, usata dal monitor e da
+  PlateThreat; i test del monitor passano invariati. `ctx` dice se il giocatore è tank, se tiene il mob, il secondo `s`
+  se noto, chi tiene il mob se noto e se è tank, il trend se c'è.
+
+| Fonte | Stato mostrato | `s` (il secondo, per il tank che tiene il mob) | Chi tiene il mob | WARNING prevista |
+|---|---|---|---|---|
+| `monitor` | quello della riga del monitor: **nessun calcolo** | — | — | quella del monitor |
+| `tracker` | `Judge`, con isteresi e permanenza per targa | `topPercent` (fra le unità che il tracker legge) | `entry.holder`: c'è anche *Lost aggro* | mai (il tempo di un mob non cambia uno stato, TP-04) |
+| `own` | `Judge`, con isteresi e permanenza per targa | non noto: decide `l` (SPEC-03 §2.2, *altre righe ma nessuna in `values`*) | non noto, salvo il giocatore stesso | mai |
+
+- **Isteresi e permanenza** (MON-10, MON-12): ogni targa tiene il suo stato mostrato e da quando nella sua voce
+  riusata; ripartono quando cambia il `mobKey` o comincia un combattimento. Una discesa trattenuta si ricontrolla alla
+  passata seguente (nessun timer per targa).
+- Con la sola lettura propria un tank designato che **non** tiene il mob segue le regole dei non tank (chi lo tiene
+  non è noto: niente *Lost aggro* senza saperlo), come la sua riga in un elenco con *Unknown tank*. Il numero a destra
+  dice comunque la sua percentuale e non il margine (§15.4): un mob che il tank non tiene si distingue a colpo d'occhio
+  da uno che tiene.
+
+**Le forme di ogni stato** (SPEC-03 §2.2–§2.6). *A destra* è il testo di §15.4; *niente* vuol dire nessun testo.
+
+| Stato (motivo) | Chi | Badge | `values`: a destra | `state` (*state only*): a destra | `none` |
+|---|---|---|---|---|---|
+| SAFE (soglia) | non tank | *SAFE* | `62 %` e la variazione | niente (`g = 0`) | — |
+| SAFE (margine), `alone` | tank che tiene il mob | *SAFE* | segno `tank` e `+38` (con `alone`: il segno solo) | segno `tank` (`g = 3`, `l = 0`; senza `l`: *Margin unknown*, il segno solo) | — |
+| WARNING (soglia) | non tank | *WARNING* | `84 %` e la variazione | — | — |
+| WARNING `predicted` | non tank | *WARNING* | `78 %` e la variazione con il segno `predict` (§15.4) | — | — |
+| WARNING `state-only` | non tank | *WARNING* | — | niente (`g = 1`) | — |
+| WARNING (margine) | tank che tiene il mob | *WARNING* | segno `tank` e `+12` | segno `tank` (`l = 1`) | — |
+| DANGER (soglia) | non tank | *DANGER* | `95 %` e la variazione | — | — |
+| DANGER `aggro` | non tank che tiene il mob | *DANGER* | segno `tank` e `100 %` | segno `tank` (`g` 2–3) | — |
+| DANGER `lost-aggro` | tank designato, lo tiene un non tank | *DANGER* | `40 %` (solo con le fonti `monitor` e `tracker`) | niente | — |
+| DANGER `behind`, (margine) | tank che tiene il mob | *DANGER* | segno `tank` e `+6` (o `−4` con `behind`) | segno `tank` (`g = 2` o `l` 2–3) | — |
+| UNKNOWN (`secret`, `missing`, `error`, `no-unit`, `stale`) | tutti | *UNKNOWN* grigio | `?` e il motivo breve | `?` e il motivo breve | `?` e il motivo breve (MON-01) |
+| non nella lista (motivo `nil`, MON-05) | tutti | **nessuno** | niente | niente | — |
+| non ancora letto, fuori dal combattimento, threat delle targhe non attiva | tutti | **nessuno** | niente | niente | niente |
+
+- *Non ancora letto*: una targa che entra in combattimento non mostra nulla fino alla sua prima lettura (al più un
+  giro della passata, §15.9): non c'è ancora una lettura da mostrare, e 30 targhe *UNKNOWN* all'inizio di ogni pull
+  sarebbero rumore. L'elenco fa lo stesso: una riga nasce con la prima scansione.
+- Fuori dal combattimento non c'è badge (le righe dell'elenco diventano tutte `stale` a `COMBAT_ENDED`; la targa
+  toglie tutto subito, `PLATE_THREAT_CHANGED(nil)`).
+
+### 15.4 Il testo a destra: numero e variazione
+
+Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota quando non serve:
+
+1. **Il segno di chi tiene il mob**: l'icona `tank` 10 × 10 quando il giocatore tiene il mob (`isTanking`, o `g` 2–3),
+   come l'icona prima del nome della riga che tiene il mob nell'elenco (SPEC-03 §1.6); con i segni *Words only* la
+   parola *Aggro* (`MARK_*` di SPEC-07 §5.3, come nelle righe del monitor).
+2. **Il numero** (`values` soltanto):
+   - chi non tiene il mob, e un non tank che lo tiene: la percentuale scalata intera, `84 %`, come l'elenco;
+   - **il tank che tiene il mob**: il **margine** `+12` (`100 − s`, calcolato, come nell'intestazione del monitor,
+     SPEC-03 §1.6) invece di `100 %` ([Q80](SPEC-09-risks-open-questions.md)); senza `s` (lettura propria, nessun altro
+     nella lista) nessun numero, solo il segno;
+   - *UNKNOWN*: `?` e il **motivo breve** (PT-06): *Secret* / *Segreto*, *Stale* / *Vecchio*, *N/A* / *N/D*,
+     *Error* / *Errore*, *No unit* / *No unità* (chiavi `PLATE_WHY_SECRET`, `_STALE`, `_MISSING`, `_ERROR`,
+     `_NO_UNIT`), in `text-3`.
+3. **La variazione** (la cella del trend dell'elenco, SPEC-03 §2.6), solo dove la ammettono SPEC-03 §2.5 e SPEC-07 §8:
+
+| Fonte | Chi | Variazione |
+|---|---|---|
+| `monitor` | non tank | come la riga dell'elenco: `~4 s` con l'icona `predict` quando la riga ha un tempo al superamento (al più 10 s, confidenza almeno media); altrimenti la freccia `trend-up`, `-down`, `-flat` (in `text-3` con confidenza bassa), con il segno `predict` quando la WARNING è prevista; niente con *Insufficient data* |
+| `monitor` | tank che tiene il mob | il tempo del mob, `overtakeIn` del modello (il più breve fra le righe che non lo tengono e non sono tank designati, SPEC-07 §8.5), `~4 s` con `predict` ([Q80](SPEC-09-risks-open-questions.md)); mai una freccia (la sua percentuale è 100) |
+| `tracker` | non tank | solo con `timetopull` e quando l'unità seguita del mob (`entry.pullUnit`) è il giocatore: `~4 s` da `pullIn`, o la freccia da `pullTrend` con la sua confidenza (stimata, SPEC-07 §8.3); altrimenti niente |
+| `tracker` | tank che tiene il mob | solo con `timetopull`: `~4 s` da `pullIn` del mob ([Q80](SPEC-09-risks-open-questions.md)) |
+| `own` | tutti | **mai** (PT-05) |
+
+- **Segni** (SPEC-07 §5.3): *Words only* `+`, `−`, `=` al posto della freccia e `~4 s` senza l'icona; *Icons only*
+  come *Icons and words*. Il badge non cambia con i segni (AC-01).
+- **Aspetto**: carattere `PlateLevel` (9 pt); il numero in `text-1`, la variazione in `text-2` (`text-3` con
+  confidenza bassa), il motivo breve in `text-3`; le quattro copie dell'alone in `bg` del tema come il nome (§12,
+  [Q73](SPEC-09-risks-open-questions.md)). Un testo si scrive solo quando il valore mostrato cambia (il numero intero,
+  il motivo, la freccia), mai a ogni lettura.
+- **Misure**: il posto va da `x 122` a `x 194` (largo al più **72**, `PlateThreat.RIGHT_MAX`; M14.1 aveva riservato
+  44, che non bastava per segno, numero e `~4 s` insieme), alto 14, centrato sulla barra; le tre celle 10, 28 e 30
+  punti con 2 di distanza.
+
+### 15.5 Il badge
+
+- **Che cosa**: la pastiglia dell'elenco ([ui-style §3.3](ui-style.md#33-il-distintivo-di-stato-widgetsstatebadge-m16-dati-da-m2)):
+  alta 14, icona di stato 10 e parola in `Badge` (maiuscolo), tutte e due in `on-state` sul riempimento del token di
+  stato della tavolozza (§8 di ui-style, D55). Le stesse chiavi `STATE_*`.
+- **Dove**: bordo destro a `x −11` (a sinistra del dischetto, D48), centrata sulla barra. Larga quanto la parola: al più
+  `PlateThreat.BADGE_MAX` = **84** punti (*SCONOSCIUTO* e *ATTENZIONE* in italiano non stanno nei 52 riservati da
+  M14.1); `test_ui_texts.lua` controlla le quattro parole nelle due lingue.
+- **Compatta** (`settings.plates.compact`, §15.11): solo l'icona, una pastiglia quadrata di 14 con l'icona 10. Le
+  quattro icone hanno forme diverse (ui-style §3.4), quindi lo stato non è detto dal solo colore (ST-02); è l'eccezione
+  alla parola accettata dal proprietario ([Q60](SPEC-09-risks-open-questions.md)) per i pull grandi.
+- **Quando**: in combattimento, per un `enemy` con una fonte e uno stato (§15.3). Mai per una targa del gioco, mai
+  fuori dal combattimento, mai prima della prima lettura.
+
+### 15.6 La vita nel colore del rischio
+
+- **Impostazione** *Colour health by threat risk* (`settings.plates.riskColour`, **spenta**, D49).
+- **Spenta**: i colori di §8 (rosso ostile, giallo neutrale, grigio *tapped* o non noto).
+- **Accesa**: in combattimento, quando la targa mostra un badge, il riempimento della vita e l'icona di classificazione
+  (D49: l'icona segue la barra) prendono il **token del badge** (`state-safe`, `state-warning`, `state-danger`,
+  `state-unknown`), così barra e pastiglia non sono mai in disaccordo. Senza badge (fuori dal combattimento, non nella
+  lista, non ancora letto) il colore della reazione di §8. Un *tapped* leggibile resta `plate-tapped` (il mob è di
+  altri); un *tapped* segreto passa da `Compat.Plates.FillTapped` con `plate-tapped` e il token del badge. Il contorno
+  tratteggiato resta solo il segno della **reazione** non nota (§7.1), non della threat.
+- **Contrasti** (test di M15.4, come §8): i quattro token di stato di ogni tavolozza almeno 3:1 su `plate-back` e su
+  `plate-disc`.
+- Il colore cambia con lo stato mostrato (`PLATE_THREAT_CHANGED`), mai a ogni lettura.
+
+### 15.7 Il consiglio sopra il nome
+
+- **Che cosa**: la **forma corta** del consiglio che la striscia del Coach mostra ora (`COACH_TIP`, SPEC-04 §2.3), con
+  le stesse regole di scelta, cooldown e priorità; nessuna valutazione nuova del Coach, nessun avviso
+  ([Q82](SPEC-09-risks-open-questions.md)). Spento il Coach (`coach.enabled` o l'interruttore `coach`), o con il
+  consiglio a riposo, nessun consiglio sulle targhe. Il Coach non si silenzia (SPEC-04 §1.5): `/atw mute` non lo
+  cambia.
+- **Su quale targa** (una sola, perché la striscia ha un consiglio alla volta): quella del mob di cui parla il
+  consiglio, che `Data/Coach.lua` scrive nel consiglio (`tip.about`, la chiave del mob, solo in memoria):
+  - T1–T7, T9, D1–D5, D7: il **mob monitorato** (`tip.mobKey`);
+  - T8: il mob di `ctx.pull` (SPEC-04 §8.5), un mob del tracker tenuto dal giocatore;
+  - D6: fra i mob contati, quello con lo stato del giocatore più alto (DANGER prima di WARNING); a pari stato il mob
+    monitorato, poi l'ordine del Dungeon Focus (`MobRisk.Order`).
+  La targa si trova con la chiave (`PlateThreat.UnitOf(mobKey)`); se il mob non ha una targa dell'addon sullo schermo
+  (nessuna targa, targa del gioco, targa senza chiave) **nessuna** targa ha il consiglio: mai su un altro mob.
+- **Aspetto**: una riga centrata a `y −27…−15` (§7.1): l'icona `coach` 10 × 10 (la stessa della striscia: è il
+  **segno della targa di cui parla la striscia**) e il testo corto in `PlateName` (10 pt) nel token del badge di quella
+  targa (`text-1` senza badge), con le quattro copie dell'alone in `bg`; largo al più 140, tagliato dal gioco. *Words
+  only*: la parola del Coach (SPEC-07 §5.3) al posto dell'icona.
+- **Regole senza forma corta** (T7, D5, T9): l'icona `coach` da sola, sulla targa di cui parla la striscia; A1: nulla.
+- **Impostazione** *Advice above the name* (`settings.plates.advice`, accesa): spenta, né testo né icona.
+- **Parole**: valgono WR-01–WR-12 (SPEC-04 §2.4, §8.6); al più **tre parole**, nessun numero, nessun nome, nessuna
+  abilità (le abilità arrivano con M16); *may* / *potrebbe* dove la base è *prevista*, *probably* / *probabilmente*
+  dove è *ipotesi* (WR-08). Le chiavi `COACH_SHORT_*` sono in `enUS` e `itIT`; `CoachRules.SHORT` dà per ogni chiave di
+  messaggio della striscia la sua chiave corta, o `false` (un solo posto).
+
+| Regola | Messaggio della striscia | Chiave corta | `enUS` | `itIT` | Base |
+|---|---|---|---|---|---|
+| **T1** `tank-lost` | `COACH_TANK_LOST` | `COACH_SHORT_TANK_LOST` | *Take it back* | *Riprendilo* | rilevata |
+| **T2** `tank-behind` | `COACH_TANK_BEHIND` | `COACH_SHORT_TANK_BEHIND` | *Someone above you* | *Qualcuno ti supera* | rilevata |
+| **T3** `tank-danger` | `COACH_TANK_DANGER`, `COACH_TANK_DANGER_STATE` | `COACH_SHORT_TANK_DANGER` | *Margin very small* | *Margine minimo* | calcolata (`state`: rilevata) |
+| **T4** `tank-overtake` | `COACH_TANK_OVERTAKE` | `COACH_SHORT_TANK_OVERTAKE` | *May be overtaken* | *Potresti essere superato* | prevista |
+| **T5** `tank-warning` | `COACH_TANK_WARNING` | `COACH_SHORT_TANK_WARNING` | *Margin shrinking* | *Margine in calo* | calcolata (`state`: rilevata) |
+| **T6** `tank-other` | `COACH_TANK_OTHER` | `COACH_SHORT_TANK_OTHER` | *Other tank* | *Altro tank* | rilevata |
+| **T7** `tank-safe` | `COACH_TANK_SAFE` | — | — | — | nessuna forma corta: è una rassicurazione, e il badge *SAFE* la dice già |
+| **T8** `tank-overtake-mob` | `COACH_TANK_OVERTAKE_MOB` | `COACH_SHORT_TANK_OVERTAKE_MOB` | *May be taken* | *Potrebbero prenderlo* | prevista |
+| **T9** `tank-drop` | `COACH_TANK_DROP`, `COACH_TANK_DROP_RAW` | — | — | — | nessuna forma corta: parla della threat di **un altro** sul mob, che la targa non mostra (D48, PT-01) |
+| **D1** `aggro` | `COACH_AGGRO` / `COACH_AGGRO_HEALER` | `COACH_SHORT_AGGRO` / `COACH_SHORT_AGGRO_HEALER` | *You have aggro* / *Mob on you* | *Hai l'aggro* / *Nemico su di te* | rilevata |
+| **D2** `danger` | `COACH_DANGER` / `COACH_DANGER_HEALER` | `COACH_SHORT_DANGER` / `COACH_SHORT_DANGER_HEALER` | *Stop damage* / *Stop healing* | *Ferma i danni* / *Ferma le cure* | rilevata |
+| **D3** `rising` | `COACH_RISING` / `COACH_RISING_HEALER` | `COACH_SHORT_RISING` / `COACH_SHORT_RISING_HEALER` | *Delay your burst* / *Mob may turn* | *Ritarda il burst* / *Potrebbe girarsi* | prevista |
+| **D4** `warning` | `COACH_WARNING`, `COACH_WARNING_HEALER`; `COACH_WARNING_STATE` | `COACH_SHORT_WARNING`; `COACH_SHORT_WARNING_STATE` | *Ease off*; *Above the tank* | *Rallenta*; *Sopra il tank* | rilevata |
+| **D5** `safe` | `COACH_SAFE`, `COACH_SAFE_STATE` | — | — | — | nessuna forma corta: rassicurazione, come T7 |
+| **D6** `spread` | `COACH_SPREAD` | `COACH_SHORT_SPREAD` | *Ease off healing* | *Rallenta le cure* | calcolata |
+| **D7** `drop` | `COACH_DROP` / `COACH_DROP_RAW` | `COACH_SHORT_DROP` / `COACH_SHORT_DROP_RAW` | *Probably dropped* / *Threat dropped* | *Probabilmente calata* / *Threat calata* | ipotesi / calcolata |
+| **A1** `insufficient` | `COACH_INSUFFICIENT` | — | — | — | nessuna forma corta né icona: non c'è nulla da fare, e il badge *UNKNOWN* con il motivo dice già che cosa manca |
+
+- La forma corta non ha argomenti: il tempo è già a destra (§15.4), il nome dell'altro non va sulla targa (PT-01).
+- Il consiglio sta sulla targa finché la striscia lo mostra; cambia con la regola, mai più spesso (i numeri della
+  striscia non ci sono).
+
+### 15.8 Dove sta ogni parte: core e modulo
+
+Il modulo *Plateswarden* (§4.5, [ADR 0026](../adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)) si
+può togliere dalla lista AddOns; i dati restano nel core, il disegno va nel modulo.
+
+| Parte | Dove | File |
+|---|---|---|
+| L'interruttore `platethreat` | core | `Core/Features.lua` |
+| La rilevazione allargata del tank (§15.10) | core | `Core/Compat.lua` (`Unit.MainTank`, `Unit.EffectiveTank`), `Data/ThreatScanner.lua` (il ruolo, un solo posto) |
+| Le regole di stato in una funzione (§15.3) | core | `Data/ThreatState.lua` (`ThreatState.Judge`) |
+| Chiavi, fonti, letture, stati, numero e variazione come dati, il consiglio di quale targa | core | `Data/PlateThreat.lua` (nuovo, **nessun frame**) |
+| Le forme corte e il mob di cui parla il consiglio | core | `Data/CoachRules.lua` (`SHORT`), `Data/Coach.lua` (`tip.about`) |
+| Le chiavi `settings.plates.*` nuove, i controlli della card | core | `Core/Config.lua`, `UI/Settings.lua` |
+| Le parole (`STATE_*` già, `PLATE_WHY_*`, `COACH_SHORT_*`, i controlli) | core | `Locales/enUS.lua`, `Locales/itIT.lua` |
+| I token (quelli di stato già ci sono; nessun token nuovo) | core | `UI/Theme.lua` |
+| Badge, numero, variazione, la riga del consiglio | modulo | `AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua` (nuovo, dopo `UI/PlateParts.lua` nel `.toc`) |
+| Il colore della vita e dell'icona per il rischio | modulo | `AzerothThreatwarden_Plateswarden/UI/PlateParts.lua` |
+| Chi ridisegna e quando | modulo | `AzerothThreatwarden_Plateswarden/UI/Plates.lua` |
+
+- **Attiva** (la threat delle targhe) quando: gli interruttori `platethreat` e `plates` sono accesi, il modulo è
+  caricato e della versione giusta (`Plates.Module() == "loaded"`), *Plateswarden* lavora (il consumatore `plates` è
+  accettato: impostazione accesa, nessun addon di §9) e il giocatore è in combattimento (`COMBAT_STARTED` …
+  `COMBAT_ENDED`). Solo allora PlateThreat chiede i GUID, è consumatore dello Scanner, registra
+  `UNIT_THREAT_LIST_UPDATE` e ha il suo tick.
+- **Senza il modulo** (tolto, mancante o di un'altra versione): il core non chiede GUID, non legge, non registra eventi
+  e non chiede lo Scanner per le targhe (PT-07); `/atw debug` dice *plate threat: off (module missing)*. Restano
+  soltanto la rilevazione allargata del tank, che è del **monitor** e vale con l'interruttore anche senza targhe
+  (§15.10), e le forme corte, che sono testi.
+- **L'interfaccia fra core e modulo** sale a `Plates.MODULE_API = 2` in M15.3 (il modulo legge `ns.PlateThreat`): un
+  modulo della `v0.14.0` con un core della `v0.15.0` è rifiutato con *version* e `/atw pw` dice di installare le due
+  cartelle della stessa versione (§4.5).
+- **Il registro** non cambia: PlateThreat **non** è un suo consumatore (lavora solo mentre lavora `plates`) e legge
+  dalle voci solo `kind` e `combat`; nessuna domanda del registro si fa due volte.
+
+### 15.9 Letture, budget e costo
+
+- **Tick** `"platethreat"` (`Core/Scheduler.lua`, solo in combattimento) a `PlateThreat.RATE` (**2 Hz**, come il
+  tracker). Le targhe con fonte `monitor` e `tracker` si rinfrescano **senza letture** a `THREAT_UPDATED` e a
+  `MOBS_UPDATED`; il tick fa le letture proprie entro `PlateThreat.READ_BUDGET` (**20** per tick; ogni `Read` e ogni
+  `ReadLead` contano una lettura): prima le targhe segnate da `UNIT_THREAT_LIST_UPDATE` (un evento segna e basta, come
+  SPEC-07 §1.6), poi quelle in DANGER, poi a turno dopo l'ultima letta; almeno una per tick. Una targa la cui ultima
+  lettura è stata segreta si rilegge solo dopo `PlateThreat.RETRY` (**5 s**) e intanto non consuma il budget.
+- **Freschezza**: ogni targa con lettura propria ha `I` = (1 / `RATE`) · giri, dove i giri sono le letture che servono
+  a passarle tutte divise per il budget (arrotondato in su); è `stale` quando `now − observedAt > max(2 · I, 1 s)`
+  (DAT-12, come SPEC-07 §1.5) e allora mostra *UNKNOWN Stale* (dopo la permanenza).
+- **Il budget con 40 targhe** (al più 40 letture al secondo, mai di più):
+
+| Pull | Targhe nemiche | `monitor` | `tracker` | `own` | Letture per un giro | Giro | `I` | `stale` dopo |
+|---|---|---|---|---|---|---|---|---|
+| Party, 12 mob, tracker acceso | 12 | 1 | 7 | 4 | 4 (8 se il tank li tiene tutti) | 1 tick | 0,5 s | 1 s |
+| Raid, 40 mob, tracker acceso (8 posti) | 40 | 1 | 7 | 32 | 32 (DPS, healer) | 2 tick | 1 s | 2 s |
+| Raid, 40 mob, tracker acceso, il giocatore tank li tiene tutti | 40 | 1 | 7 | 32 | 64 (`Read` e `ReadLead`) | 4 tick | 2 s | 4 s |
+| Raid, 40 mob, tracker spento o fermo | 40 | 1 | 0 | 39 | 39 (78 da tank) | 2 (4) tick | 1 (2) s | 2 (4) s |
+
+- **Confronto**: il monitor in un raid legge 40 unità a ogni tick, 200 letture al secondo; il tracker al più 80
+  (SPEC-07 §1.6). La threat delle targhe ne aggiunge al più **40**.
+- **Il limite dei dati** (misura offline di M15.2, `Tests/long/test_plate_budget.lua`, come SPEC-01 §5.1 e §11): un
+  secondo di combattimento con 40 targhe nemiche (39 lette da sole, il giocatore tank che ne tiene metà, 10 cambi di
+  stato, 10 targhe tolte e 10 aggiunte) il lavoro di `Data/PlateThreat.lua` costa al più **un tick del monitor**
+  (220 000 istruzioni) e **0 byte** dopo il riscaldamento (budget 48, il minimo di tre misure come §11). Se lo supera,
+  M15.2 abbassa `READ_BUDGET`, mai legge di più.
+- **Il limite del disegno** (M15.3–M15.5, `Tests/test_plate_frame.lua`): il secondo di §11 con le parti della threat
+  (40 badge, i numeri che cambiano a ogni lettura, 10 cambi di stato, un consiglio) costa al più **tre tick**
+  (660 000) invece di due ([Q81](SPEC-09-risks-open-questions.md)): un testo si scrive solo se il valore mostrato
+  cambia, un badge solo se cambia lo stato.
+- **Il pre-aggro** (SPEC-07 §9) lavora **solo fuori dal combattimento**, la threat delle targhe **solo dentro**: non
+  sono mai nello stesso secondo, quindi i loro costi non si sommano. Il secondo fuori dal combattimento resta quello
+  misurato in M13.3 (targhe e conteggio, 429 300); quello in combattimento è targhe e threat. Le domande del registro
+  (§2.1, §6) si fanno una volta per tutti i consumatori; PlateThreat aggiunge soltanto un `UnitGUID` per targa aggiunta.
+- **Il monitor a finestra chiusa** (§15.2) costa quanto il monitor a finestra aperta (SPEC-01 §5.1, il suo budget): non
+  entra nel secondo delle targhe, ma è un costo che prima, a finestra chiusa, non c'era ([Q81](SPEC-09-risks-open-questions.md)).
+- **Costanti, un solo punto ciascuna**: `PlateThreat.RATE` (2), `READ_BUDGET` (20), `RETRY` (5), `BADGE_MAX` (84),
+  `RIGHT_MAX` (72); `ThreatScanner.TANK_RECHECK` (5 s, §15.10). P10 può cambiarle.
+
+### 15.10 La rilevazione allargata del tank
+
+Molti gruppi di Forever non hanno ruoli assegnati (nessuno strumento di ricerca del gruppo li scrive): senza ruolo
+nessuno è tank designato, e il monitor tratta da tank solo chi tiene il mob. Due risposte del gioco in più, **accanto**
+al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
+
+| # | Fonte | API (dump, build 70170) | Segreto | Decide |
+|---|---|---|---|---|
+| 1 | Ruolo assegnato | `UnitGroupRolesAssigned(unit)` → `cstring` (sistema `Unit`; `Compat.Unit.Role`, già da M2) | `issecretvalue`: segreto = nessun ruolo | `TANK`: tank; `HEALER` o `DAMAGER`: **non** tank, qualunque cosa dicano le altre due (vince il ruolo scelto) |
+| 2 | Tank principale del raid | `GetPartyAssignment("MAINTANK", unit)` → booleano (nel dump solo fra i **globali**, senza firma: chiamato con `pcall`, un risultato che non è un booleano leggibile non dice nulla; `Compat.Unit.MainTank`, voce `unit.MainTank`) | `issecretvalue` | solo per un'unità **senza** ruolo assegnato e solo in un raid (`Compat.Group.InRaid`): `true` → tank |
+| 3 | Aura da tank del gioco | `UnitHasEffectivelyTankAura(unit)` → `bool` (sistema `Unit`, argomento *nilable*; `Compat.Unit.EffectiveTank`, voce `unit.EffectiveTank`) | `issecretvalue` | solo per un'unità **senza** ruolo assegnato: `true` → tank |
+
+- **Un solo posto**: lo Scanner, dove legge già il ruolo (a `GROUP_ROSTER_UPDATE`, `UNIT_PET`, `COMBAT_STARTED`; in
+  più `PLAYER_ROLES_ASSIGNED`, sistema `PartyInfo`, senza payload), scrive `rec.role = "TANK"` e `rec.roleBy` (`role`,
+  `main-tank`, `aura`) per l'unità che le fonti 2 o 3 fanno tank. Ogni modulo che chiede `rec.role == "TANK"`
+  (ThreatState, Scanner, MobTracker, MobRisk, Alerts, CoachRules, Data/ThreatDrop attraverso ThreatState) lo segue
+  **senza cambiare**: i tank designati cambiano per il monitor, il Dungeon Focus, gli avvisi, il Coach e le targhe
+  insieme. Una sessione registrata salva il ruolo come il monitor l'ha usato.
+- **In combattimento** l'aura (fonte 3) si richiede ogni `ThreatScanner.TANK_RECHECK` (**5 s**) per le unità senza
+  ruolo (una chiamata per unità: in un raid da 40 al più 8 al secondo), perché una postura o una forma cambia senza un
+  evento del gruppo; nessun `UNIT_AURA` registrato. Le fonti 1 e 2 solo agli eventi.
+- **Non noto** (segreto, `nil`, errore, API mancante): quella fonte non dice nulla; mai un tank indovinato. Una fonte
+  che cambia idea cambia `role` al giro seguente, come un ruolo nuovo.
+- **Interruttore spento** (PT-10): solo la fonte 1, come nella `v0.14.0`; nessuna chiamata delle fonti 2 e 3.
+- **`/atw debug`**, sezione *Threat scanner*: *tanks: 2 (role 1, main tank 1, aura 0) · answers secret 0, missing 0*.
+- **[da provare in gioco]** quali forme e posture fanno rispondere `true` alla fonte 3 per ogni classe da tank, se un
+  DPS la fa rispondere `true` per errore, e se `GetPartyAssignment` risponde in un raid di Forever (checklist M15.6).
+
+### 15.11 Impostazioni, card e comando
+
+| Chiave | Tipo | Predefinito | Che cosa fa | Step |
+|---|---|---|---|---|
+| `settings.plates.riskColour` | booleano | spento | *Colour health by threat risk* (§15.6) | M15.4 |
+| `settings.plates.compact` | booleano | spento | *Compact badge*: solo l'icona (§15.5) | M15.4 |
+| `settings.plates.advice` | booleano | acceso | *Advice above the name* (§15.7) | M15.5 |
+
+- **Nessuno schema nuovo**, come §10 e [SPEC-02 §3.18](SPEC-02-data-model-storage.md#318-le-chiavi-di-plateswarden-m147):
+  chiavi nuove in `Config.PLATES_DEFAULTS`, fuori dai profili per ruolo (sono preferenze di vista).
+- **Card *Plateswarden***: i tre controlli dopo *Level*, solo con l'interruttore `platethreat`; *Advice above the name*
+  con la riga *Needs the Coach* quando il Coach è spento (il controllo resta visibile e inattivo, come la card
+  *Signals*). Chiavi `PLATES_RISK_COLOUR`, `PLATES_COMPACT`, `PLATES_ADVICE`, `PLATES_NEEDS_COACH` con i loro aiuti.
+- **`/atw pw`** non cambia. Nessun messaggio in chat ([ADR 0001](../adr/0001-local-only-addon-no-network.md)).
+
+### 15.12 Interruttore, Bus, diagnostica, demo
+
+- **Interruttore** `platethreat` (`Core/Features.lua`, nuovo in M15.2, spento fino a M15.R): vale solo con `plates`;
+  spento vale PT-10.
+- **Bus**: `PLATE_THREAT_CHANGED(unit)` (il token; `nil` per tutte: fine del combattimento, un'impostazione, il tema),
+  solo quando cambia qualcosa di **mostrato** (stato, motivo, segno di chi tiene il mob, numero intero, variazione);
+  mai `mobKey`, nomi o valori (PT-09). La vista ascolta anche `COACH_TIP` (il consiglio e la sua targa),
+  `CONFIG_CHANGED` (`plates.*`, la tavolozza, i segni) e `THEME_CHANGED`.
+- **Eventi del gioco** (solo mentre è attiva): `UNIT_THREAT_LIST_UPDATE(unitTarget)` per segnare un token del registro
+  (un token che non c'è si ignora con una ricerca nella tabella); `PLAYER_ROLES_ASSIGNED` dello Scanner (§15.10).
+- **`/atw debug`**, sezione *Nameplates*, una riga in più: *plate threat: on · plates 31 (monitor 1, tracker 6, own 24,
+  unmatched 0) · reads 38/s (budget 20 per tick, round 2 ticks) · stale 0 · secret 3 · states: danger 2, warning 5,
+  safe 21, unknown 3 · advice: nameplate7 (D4)*; spenta: *plate threat: off (switch)*, *off (module missing)*, *off
+  (plates off)*, *idle (not in combat)*.
+- **Demo**: nessuna (la demo non crea targhe, NP-11). **Anteprime** (M15.3–M15.5, [ADR 0013](../adr/0013-design-previews-original-art-invented-data.md)):
+  le targhe con il badge in ogni stato, compatto, con il colore del rischio e con il consiglio, nei tre temi e nelle due
+  lingue, con nomi inventati.
+
+### 15.13 Moduli e test per step
+
+| Step | File | Test |
+|---|---|---|
+| **M15.2** | `Core/Features.lua` (`platethreat`), `Core/Compat.lua` (`Unit.MainTank`, `Unit.EffectiveTank` con le loro righe in SPEC-01 §8.2), `Data/ThreatScanner.lua` (§15.10, `PLAYER_ROLES_ASSIGNED`, `TANK_RECHECK`), `Data/ThreatState.lua` (`Judge`), `Data/PlateThreat.lua` (nuovo: §15.2–§15.4 come dati, §15.9, `PLATE_THREAT_CHANGED`, la riga di `/atw debug`) | `test_plate_threat.lua`: ogni risposta scritta (`values`, `state`, segreto, `nil`, errore, l'unità che se ne va) dà lo stato o il motivo di §15.3; le tre fonti e il passaggio fra loro; nessun mob letto due volte in un tick (le targhe del mob monitorato e dei mob del tracker non leggono); la targa senza chiave contata; isteresi e permanenza per targa; il tank che tiene il mob con `l`; nulla fuori dal combattimento; senza modulo nulla letto né registrato; interruttore spento come la `v0.14.0`. `Tests/long/test_plate_budget.lua`: la tabella di §15.9 e il limite dei dati. Aggiunte a `test_compat.lua` (le due domande, segreto, assente, non booleano), `test_threat_state.lua` (`Judge` uguale alle regole di prima), `test_scanner.lua` (le tre fonti, il ruolo scelto che vince, il controllo ogni 5 s, `roleBy`), `test_multi_mob.lua` (i tank nuovi nel tracker e in MobRisk), `test_plates_module.lua` (il core senza modulo), `test_features.lua`, `test_diagnostics.lua` |
+| **M15.3** | `AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua` (nuovo), `UI/Plates.lua` e il `.toc` del modulo, `Data/Plates.lua` (`MODULE_API` 2), `Locales/` (`PLATE_WHY_*`), anteprime | `test_plate_badge.lua`: per ogni riga di §15.3 il badge e il testo di §15.4 uguali a quelli dell'elenco per lo stesso record; la variazione per fonte e solo dove ammessa; il segno `predict`; il motivo breve; nulla di inventato; nulla prima della prima lettura e fuori dal combattimento. Aggiunte a `test_theme.lua`, `test_marks.lua` (`+ − =`, *Aggro*), `test_ui_texts.lua` (le parole nei 84 e nei 72 punti, nelle due lingue), `test_plates_module.lua` (`MODULE_API`), `test_plate_frame.lua` (il limite del disegno) |
+| **M15.4** | `Core/Config.lua` (`riskColour`, `compact`), `UI/Settings.lua` (la card), `AzerothThreatwarden_Plateswarden/UI/PlateParts.lua` (il colore), `AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua` (il badge compatto), `Locales/`, manuale e anteprime | aggiunte a `test_plate_parts.lua` (il colore della vita e dell'icona con l'impostazione, *tapped* leggibile e segreto), `test_plate_badge.lua` (compatto), `test_theme.lua` (i contrasti di §15.6), `test_settings.lua`, `test_config.lua` |
+| **M15.5** | `Data/CoachRules.lua` (`SHORT`), `Data/Coach.lua` (`tip.about`), `Core/Config.lua` (`advice`), `UI/Settings.lua`, `Locales/` (`COACH_SHORT_*`), `AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua` (la riga del consiglio), manuale e anteprime | `test_plate_advice.lua`: al più una targa con il consiglio; la targa di §15.7 per ogni regola (T8 sul suo mob, D6 sul mob più alto); nessuna targa se il mob non ne ha una; l'icona sola per T7, D5, T9 e nulla per A1; Coach spento e impostazione spenta. Aggiunte a `test_coach.lua` (`tip.about`), `test_coach_wording.lua` (le forme corte: tre parole, nessun numero o nome, *may* e *probably* dove serve, WR-03, WR-04, WR-09), `test_locales.lua`, `test_settings.lua`, `test_config.lua` |
+| **M15.6** | `docs/checklists/M15.md` | — |
+
+### 15.14 Cosa aspetta il probe e il gioco
+
+- **[probe P2, P3, P5]** se la threat del giocatore sulle unità `nameplateN` risponde in `values`, in `state` o segreta,
+  fuori e dentro le istanze; **[probe P9]** se i GUID delle targhe si leggono (senza, solo il mob monitorato ha la
+  chiave, §15.2); **[probe P6]** se `UNIT_THREAT_LIST_UPDATE` arriva per i token delle targhe; **[probe P10]** il
+  costo in un raid (`RATE`, `READ_BUDGET`).
+- **[da provare in gioco]** (checklist M15.6): la targa e l'elenco dicono lo stesso stato per il mob bersagliato; i
+  badge si leggono fra molte targhe e le parole italiane stanno; il numero del tank (Q80) serve; il consiglio sta sul
+  mob giusto e si legge; la vita nel colore del rischio nelle tre tavolozze; la rilevazione del tank per ogni classe
+  (§15.10); il costo con molte targhe in combattimento.

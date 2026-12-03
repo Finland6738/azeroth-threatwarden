@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### For the next release (`v0.15.0`, behind the `platethreat` switch)
+
+- M15.1: specification of **the threat on the nameplates** (SPEC-10 §15; nothing is built yet). Each Plateswarden
+  plate will show the player's own threat on that mob with the signs of the threat list: the state badge at the left
+  (icon only with *Compact badge*), at the right the holder mark, the percentage (for a tank holding the mob its
+  margin, `+12`) and the change, an arrow or `~4 s`, only where the monitor or the Time-to-Pull rules allow it; an
+  unknown shows `?` and a short reason, because a plate takes no mouse. No mob is read twice: the plate of the
+  monitored mob takes the monitor's rows, a tracked mob the tracker's rows, every other plate one read of the player
+  (20 per tick at 2 Hz, only in combat), so 40 plates add at most 40 reads a second; the pre-aggro reads only out of
+  combat. The data stay in the core and the drawing in the module; without the module nothing is read for the plates.
+  The health bar can take the colour of the threat risk; one short advice of at most three words (the short form of
+  the Coach's current advice, for every rule that has one) goes above the name of the mob the Coach speaks about. A
+  unit without a role also counts as a tank when the game says it is the raid's main tank or has a tank aura. Open
+  questions Q80–Q83 (the tank's margin on the plate, the cost and the monitor reading with the window closed, the
+  advice only from the Coach strip, who is a tank without a role); ADR 0019 updated.
+
 ### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`

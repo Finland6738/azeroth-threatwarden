@@ -113,3 +113,12 @@ more than with the switch off, and still 8.0–10.1 % more after removing repeat
 with one it costs 5.7–7.6 % more with the pull bar or the list. A rotated mob gets a time and a net threat only for its
 highest candidate. The hot pass and the budgets do not change, and neither does the monitor's own budget
 ([SPEC-09 Q52](../specs/SPEC-09-risks-open-questions.md)).
+
+*Update (2026-12-03, M15.1)*: the nameplates show **the player's own threat** on every enemy plate
+([SPEC-10 §15](../specs/SPEC-10-nameplates.md#15-la-threat-sulle-targhe-m15), behind `platethreat`). This is a third
+reader of other mobs, under the same rules: a plate of the monitored mob takes the monitor's records and a plate of a
+tracked mob the tracker's rows, so no mob is read twice in a tick (MT-03); every other plate gets **one** read of
+`player` (two for a tank holding it, with the lead situation), at most 20 per tick at 2 Hz, only in combat, never
+from an event. These reads are only shown: they never change the monitor, the tracker, the alerts or the recording,
+and a plate read alone has no trend and no time (MT-07). The Coach still judges the monitored mob; its short advice
+goes on the plate of the mob it speaks about ([SPEC-09 Q81, Q82](../specs/SPEC-09-risks-open-questions.md)).

@@ -566,6 +566,8 @@ senza firma), **assente** (si cerca a runtime). In grassetto le voci il cui comp
 | `plates.BarEnums` | `Enum.StatusBarInterpolation`, `Enum.StatusBarTimerDirection` | lettura | assente (codice dell'interfaccia; i metodi `SetValue`, `SetMinMaxValues`, `SetTimerDuration` del sistema `SimpleStatusBarAPI` li chiedono) | l'interpolazione immediata e la direzione del timer di cast; i nomi `Immediate`, `ElapsedTime`, `RemainingTime` sono un'ipotesi | M14 | da provare in gioco |
 | `plates.EnemyShown` | `GetCVarBool` | esistenza | `globals`; firma `(name)`, risultato *nilable* | solo la nota della card *Plateswarden* (`Compat.EnemyPlatesShown`, `nameplateShowEnemies`, sola lettura, [Q58](SPEC-09-risks-open-questions.md); il pre-aggro di M13.3 la rilegge a ogni passata completa: solo un `false` leggibile è *targhe spente*) | M14 | **P13** |
 | `addon.IsLoaded` | `C_AddOns.IsAddOnLoaded` | esistenza | firma → `loadedOrLoading`, `loaded` | gli addon di targhe che fermano *Plateswarden* (`Compat.Plates.OthersLoaded`, [SPEC-10 §9](SPEC-10-nameplates.md#9-gli-addon-che-fermano-le-targhe)) | M14 | — |
+| `unit.MainTank` | `GetPartyAssignment` | esistenza | `globals` (nessuna firma: chiamata con `pcall` come `GetPartyAssignment("MAINTANK", unit)`; un risultato che non è un booleano leggibile non dice nulla) | il tank principale del raid per un'unità **senza** ruolo assegnato (`Compat.Unit.MainTank`, solo con `IsInRaid`; [SPEC-10 §15.10](SPEC-10-nameplates.md#1510-la-rilevazione-allargata-del-tank), [Q83](SPEC-09-risks-open-questions.md)); scritta in M15.2 | M15 | da provare in gioco |
+| `unit.EffectiveTank` | `UnitHasEffectivelyTankAura` | esistenza | firma `(unit?)` → `bool` (sistema `Unit`) | l'aura da tank del gioco per un'unità **senza** ruolo assegnato (`Compat.Unit.EffectiveTank`, richiesta ogni 5 s in combattimento; SPEC-10 §15.10); scritta in M15.2 | M15 | da provare in gioco |
 
 Eventi del gioco (tutti nel dump con il loro payload), registrati solo attraverso `Core/Init.lua` e i moduli `Data/`
 con AceEvent: `ADDON_LOADED`, `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD` (`isInitialLogin`, `isReloadingUi`),
@@ -578,7 +580,9 @@ con AceEvent: `ADDON_LOADED`, `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD` (`isInitia
 con l'interruttore `heatmap` e l'impostazione `heatmap.raidFrames` accesi: `GROUP_ROSTER_UPDATE` (`PartyInfo`) e
 `COMPACT_UNIT_FRAME_PROFILES_LOADED` (`CompactUnitFrames`) da `UI/RaidOverlay.lua`, `ADDON_ACTION_BLOCKED` e
 `ADDON_ACTION_FORBIDDEN` (`RestrictedActions`, payload `isTainted` cioè il nome dell'addon, e `function`) da
-`Core/Diagnostics.lua`, che li conta e basta ([SPEC-07 §3.5](SPEC-07-multi-target-heatmap-profiles.md#35-card-diagnostica-e-demo)).
+`Core/Diagnostics.lua`, che li conta e basta ([SPEC-07 §3.5](SPEC-07-multi-target-heatmap-profiles.md#35-card-diagnostica-e-demo)). Da M15.2, con l'interruttore `platethreat`: `PLAYER_ROLES_ASSIGNED` (`PartyInfo`, senza payload) dallo Scanner
+(la rilevazione allargata del tank) e `UNIT_THREAT_LIST_UPDATE` da `Data/PlateThreat.lua` per i token delle targhe
+([SPEC-10 §15.10, §15.12](SPEC-10-nameplates.md#1512-interruttore-bus-diagnostica-demo)).
 
 ### 8.3 Lettura normalizzata della threat (M1.4, usata da M2)
 

@@ -1510,6 +1510,10 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
   Se la misura lo supera, M13.3 alza `FULL` a 2 s, non legge di più.
 - **Costanti, un solo punto ciascuna**: `PreAggro.RATE` (2), `PreAggro.FULL` (1 s), `PreAggro.HOSTILE` (3, la
   reazione più alta contata), `PreAggro.PLATES` (40). P10 e P13 possono cambiare `RATE` e `FULL`.
+- *M15.1* (2026-12-03): la threat sulle targhe (SPEC-10 §15) legge solo **in** combattimento e il conteggio solo
+  **fuori**: i due costi non sono mai nello stesso secondo, e il registro fa le sue domande una volta per tutti
+  ([SPEC-10 §15.9](SPEC-10-nameplates.md#159-letture-budget-e-costo)). Il tracker dei mob non cambia: le targhe usano le
+  sue righe quando ci sono, senza chiederle (MT-03).
 
 ### 9.8 Interruttore, Compat, eventi, diagnostica
 

@@ -559,6 +559,13 @@ settings* le riporta ai predefiniti.
 | `settings.plates.cast` | booleano | `true` | — |
 | `settings.plates.size` | stringa | `medium` | `small`, `medium`, `large` |
 | `settings.plates.level` | booleano | `true` | — |
+| `settings.plates.riskColour` | booleano | `false` | — (M15.4, [SPEC-10 §15.6](SPEC-10-nameplates.md#156-la-vita-nel-colore-del-rischio)) |
+| `settings.plates.compact` | booleano | `false` | — (M15.4, SPEC-10 §15.5) |
+| `settings.plates.advice` | booleano | `true` | — (M15.5, SPEC-10 §15.7) |
+
+Le ultime tre righe le fissa **M15.1** (2026-12-03, [SPEC-10 §15.11](SPEC-10-nameplates.md#1511-impostazioni-card-e-comando)),
+da realizzare in M15.4 e M15.5 allo stesso modo: chiavi nuove in `Config.PLATES_DEFAULTS`, nessuno schema nuovo,
+fuori dai profili. Non si salvano gli stati delle targhe, le loro chiavi né i conteggi (PT-09).
 
 ## 4. Sessioni registrate (schema 4, M4)
 

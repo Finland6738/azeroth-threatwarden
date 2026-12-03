@@ -214,6 +214,12 @@ e Coach lo dicono con queste parole ([SPEC-04 §1.2, §2.2](SPEC-04-alerts-coach
 - Un tank designato che **non** tiene il mob: se lo tiene un altro tank designato (cambio di tank, taunt), la sua riga
   segue la regola dei non tank ma senza il DANGER per "tiene il mob"; se lo tiene un non tank, la sua riga è DANGER con
   motivo *Lost aggro*.
+- *M15.1* (2026-12-03, con l'interruttore `platethreat`): un'unità **senza** ruolo assegnato è tank designato anche
+  quando il gioco dice che è il tank principale del raid (`GetPartyAssignment`) o che ha un'aura da tank
+  (`UnitHasEffectivelyTankAura`); un ruolo `HEALER` o `DAMAGER` scelto vince. Lo scrive lo Scanner nel ruolo del record,
+  un solo posto ([SPEC-10 §15.10](SPEC-10-nameplates.md#1510-la-rilevazione-allargata-del-tank),
+  [Q83](SPEC-09-risks-open-questions.md)). Le regole di questo paragrafo e di §2.2–§2.4 diventano in M15.2 una funzione
+  pura, `ThreatState.Judge`, usata anche dalle targhe (SPEC-10 §15.3).
 - **Tank sconosciuto** (*Unknown tank*): nessuna riga osservata tiene il mob. `ThreatState.tankReason` dice perché:
   `not-watched` (letture leggibili, ma lo tiene un'unità non osservata) o `unknown` (nulla di leggibile lo dice) (M2.4).
 

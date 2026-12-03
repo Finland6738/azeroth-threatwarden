@@ -9,7 +9,7 @@ of 2026-12-02 ([SPEC-09 Q60](../specs/SPEC-09-risks-open-questions.md)).
 an unknown value is shown as unknown with its reason, and one short advice tells what to do on the mob that needs it
 most; nothing is read twice and the cost stays within the budget.
 
-*State (2026-12-02): planned. Nothing is built yet.*
+*State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 next. Nothing is built yet.*
 
 > **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
 > the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
@@ -49,49 +49,68 @@ most; nothing is read twice and the cost stays within the budget.
   plate that shows the advice; the highlight of the plate the Coach strip speaks about; settings, budget, tests per
   step.
 - Done when:
-  - [ ] Every Coach rule has its short form or the reason it has none; every state of SPEC-03 §2 has its plate form
+  - [x] Every Coach rule has its short form or the reason it has none; every state of SPEC-03 §2 has its plate form
     in `values`, *state only* and *none*; the read budget with 40 plates is written; `check_docs.py` passes.
 - Real client: none (specification).
+- *Done (2026-12-03)*: SPEC-10 §15 (PT-01–PT-10). The data live in the core (`Data/PlateThreat.lua`, no frames; the
+  wider tank detection in `Core/Compat.lua` and `Data/ThreatScanner.lua`; the Coach's short forms), the drawing in the
+  module (a new `UI/PlateThreat.lua`); without the module the core reads nothing for the plates. Sources: the monitor's
+  records for the monitored mob, the tracker's rows for its mobs, one read of `player` (two for a tank holding it) on
+  every other plate, 20 per tick at 2 Hz, only in combat; the pre-aggro reads only out of combat, so the two never
+  share a second. A plate takes no mouse, so an unknown shows `?` and a short reason at the right. Short forms for
+  T1–T6, T8, D1–D4, D6, D7; none for T7, D5 (reassurances), T9 (another unit's threat) and A1. Proposed answers
+  [SPEC-09 Q80–Q83](../specs/SPEC-09-risks-open-questions.md) (the tank's margin on the plate, the cost and the
+  monitor reading with the window closed, the advice only from the strip, who is a tank without a role).
+  Updates: SPEC-01 §8.2, SPEC-02 §3.18, SPEC-03 §2.1, SPEC-04 §2.3, SPEC-07 §9.7, ADR 0019.
 
 ### M15.2 — The player's threat per plate and the wider tank detection
 - Branch: `step/m15-2-plate-threat`
 - Depends on: M15.1, M14.5
 - Spec: SPEC-10; SPEC-01 §8.3; ADR 0019
-- Scope: the `platethreat` switch (off); `Data/PlateThreat.lua` (no frames): for each entry of `Data/Plates.lua` the
-  player's record on that mob (mode, state, reason, percentage, trend, time to pull), taken from the monitor or the
-  tracker when they have it and read through `Compat.Threat.Read` otherwise, on the threat events of the unit and a
-  budgeted tick; `PLATE_THREAT_CHANGED` on the Bus; the wider tank detection in `Core/Compat.lua` and the monitor's
-  designated tanks, with its tests; the *Nameplates* section of `/atw debug` (reads per tick, reasons).
+- Scope (all in the core, `AzerothThreatwarden/`): the `platethreat` switch (off); `Data/PlateThreat.lua` (no
+  frames): for each enemy entry of `Data/Plates.lua` the mob's key, the source (monitor, tracker, own read) and the
+  player's state, reason, number and change of SPEC-10 §15.2–§15.4, read through `Compat.Threat.Read` only for its own
+  plates, marked by `UNIT_THREAT_LIST_UPDATE` and read by a budgeted tick (§15.9); a consumer of the Scanner while
+  active; nothing without the module; `PLATE_THREAT_CHANGED` on the Bus; the rules of `Data/ThreatState.lua` as one
+  function (`ThreatState.Judge`); the wider tank detection (`Compat.Unit.MainTank`, `Unit.EffectiveTank`,
+  `Data/ThreatScanner.lua`, §15.10); the lines of `/atw debug` (*Nameplates*, *Threat scanner*).
 - Done when:
   - [ ] Every scripted answer (values, state only, secret, `nil`, error, the unit gone) gives the state or the reason
     of SPEC-10; no mob is read twice in a tick; the long test with 40 plates stays within the budget; with the switch
     off nothing is read.
 - Tests: `test_plate_threat.lua`, `Tests/long/test_plate_budget.lua`; additions to `test_compat.lua`,
-  `test_threat_state.lua`, `test_scanner.lua`, `test_multi_mob.lua`.
+  `test_threat_state.lua`, `test_scanner.lua`, `test_multi_mob.lua`, `test_plates_module.lua` (the core without the
+  module reads nothing), `test_features.lua`, `test_diagnostics.lua`.
 - Real client: P2, P3, P5 on nameplate units; the tank detection on each tank class; the cost in a raid.
 
 ### M15.3 — Badge, percentage and trend on the plate
 - Branch: `step/m15-3-plate-badge`
 - Depends on: M15.2
 - Spec: SPEC-10; ui-style; SPEC-03 §3
-- Scope: on each plate the state pill of the threat list at the left of the classification icon, and at the right the
-  scaled percentage with the trend arrow or the predicted time (`~4 s`, with its prediction mark); *state only* shows
-  the pill alone; UNKNOWN shows the grey pill with the reason in the tooltip; nothing out of combat or on a unit that
-  has no threat list; the accessibility palettes and the marks setting apply.
+- Scope (in the module, `AzerothThreatwarden_Plateswarden/`: a new `UI/PlateThreat.lua` after `UI/PlateParts.lua`,
+  and `UI/Plates.lua`; in the core `Plates.MODULE_API` 2 and the `PLATE_WHY_*` keys): on each plate the state pill of
+  the threat list at the left of the classification icon, and at the right the holder mark, the scaled percentage (the
+  margin for a tank holding the mob, Q80) and the change, an arrow or the predicted time (`~4 s`, with its prediction
+  mark), only where SPEC-10 §15.4 allows it; *state only* shows the pill alone; UNKNOWN shows the grey pill with `?`
+  and the short reason at the right (a plate takes no mouse: no tooltip); nothing out of combat, before the first read
+  or on a unit that has no threat list; the accessibility palettes and the marks setting apply.
 - Done when:
   - [ ] The plate and the threat list show the same state, colour, icon and word for the same record; a predicted
     value carries its mark; nothing invented is shown in any mode.
-- Tests: `test_plate_badge.lua`; additions to `test_theme.lua`, `test_marks.lua`, `test_ui_texts.lua`.
+- Tests: `test_plate_badge.lua` (with the module loaded); additions to `test_theme.lua`, `test_marks.lua`,
+  `test_ui_texts.lua`, `test_plates_module.lua`, `test_plate_frame.lua` (the cost of a second with the threat parts).
 - Real client: a pull of several mobs as tank, healer and DPS; the plate against the threat list.
 
 ### M15.4 — Health coloured by threat risk and the compact badge
 - Branch: `step/m15-4-plate-colour`
 - Depends on: M15.3
 - Spec: SPEC-10; SPEC-03 §5
-- Scope: the settings *Colour health by threat risk* (off: red, yellow, grey by reaction; on: the state token in
-  combat, the reaction colour out of combat) and *Compact badge* (icon only); the classification icon follows the
-  bar's colour in both; the keys in `settings.plates.*`, the *Nameplates* card, the locale keys, the wiki in both
-  languages, previews.
+- Scope: the settings *Colour health by threat risk* (`settings.plates.riskColour`; off: red, yellow, grey by
+  reaction; on: the badge's state token in combat, the reaction colour without a badge) and *Compact badge*
+  (`settings.plates.compact`, icon only); the classification icon follows the bar's colour in both. In the core:
+  `Core/Config.lua`, the *Plateswarden* card in `UI/Settings.lua`, the locale keys; in the module:
+  `UI/PlateParts.lua` (the colour) and `UI/PlateThreat.lua` (the compact badge); the wiki in both languages,
+  previews.
 - Done when:
   - [ ] Each setting changes every plate at once; with the option on the bar and the pill never disagree.
 - Tests: additions to `test_plate_parts.lua`, `test_plate_badge.lua`, `test_settings.lua`, `test_config.lua`.
@@ -101,14 +120,17 @@ most; nothing is read twice and the cost stays within the budget.
 - Branch: `step/m15-5-plate-advice`
 - Depends on: M15.3
 - Spec: SPEC-10; SPEC-04 §2, §8
-- Scope: the short form of the Coach's current rule above the name of **one** plate (the rule of SPEC-10 picks it),
-  in the state's colour, with the same cooldowns and mute as the Coach; the locale keys `COACH_SHORT_*` in `enUS` and
-  `itIT`; the plate the Coach strip speaks about is highlighted; the setting to turn the advice off; the wording test
-  on the short forms (*may*, *probably* where they interpret; no ability named before M16).
+- Scope: the short form of the Coach's current rule above the name of **one** plate (the plate of the mob the tip
+  speaks about, SPEC-10 §15.7), in the colour of that plate's badge, with the same rules, priorities and cooldowns as
+  the strip; the `coach` icon marks the plate the strip speaks about (alone for T7, D5, T9). In the core:
+  `Data/CoachRules.lua` (`SHORT`), `Data/Coach.lua` (`tip.about`), the locale keys `COACH_SHORT_*` in `enUS` and
+  `itIT`, the setting `settings.plates.advice` and its control; in the module: the advice line in `UI/PlateThreat.lua`;
+  the wording test on the short forms (*may*, *probably* where they interpret; no ability named before M16).
 - Done when:
   - [ ] At most one plate shows an advice at a time; it is the short form of what the strip says; it goes with the
-    rule that made it; muting the Coach mutes it.
-- Tests: `test_plate_advice.lua`; additions to `test_coach.lua`, `test_coach_wording.lua`, `test_locales.lua`.
+    rule that made it; turning the Coach off removes it (the Coach has no mute, SPEC-04 §1.5).
+- Tests: `test_plate_advice.lua` (with the module loaded); additions to `test_coach.lua`, `test_coach_wording.lua`,
+  `test_locales.lua`, `test_settings.lua`, `test_config.lua`.
 - Real client: the advice in real fights: is it on the right mob, and readable among many plates?
 
 ### M15.6 — In-game checklist M15

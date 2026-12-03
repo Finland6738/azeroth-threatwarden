@@ -303,6 +303,12 @@ dps), con le loro chiavi e priorità in [§8.5](#85-i-segnali-per-ruolo).
   otherKey, category, confidence, priority, since, mobKey, demo }`; `args` e `reasonArgs` (M3.3: i numeri del messaggio
   e quelli della motivazione sono separati) hanno al più tre numeri, `otherKey` la chiave dell'unità di `%s` o `false`;
   per A1 `category` e `confidence` sono `false`. Mai nomi né valori segreti (SPEC-01 §3.3).
+- *M15.1* (2026-12-03, con l'interruttore `platethreat`): il consiglio ha anche `about`, la chiave del mob di cui parla
+  (il mob monitorato; per T8 il mob di `ctx.pull`; per D6 il mob contato con lo stato più alto), solo in memoria; e ogni
+  chiave di messaggio ha la sua **forma corta** di al più tre parole (`CoachRules.SHORT`, chiavi `COACH_SHORT_*`), o
+  nessuna per T7, T9, D5 e A1. La forma corta va sopra il nome della targa di quel mob, una sola alla volta; il Coach
+  non valuta nulla di più ([SPEC-10 §15.7](SPEC-10-nameplates.md#157-il-consiglio-sopra-il-nome),
+  [Q82](SPEC-09-risks-open-questions.md)).
 
 ### 2.4 Regole di scrittura
 
