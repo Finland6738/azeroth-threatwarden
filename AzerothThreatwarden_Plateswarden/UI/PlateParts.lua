@@ -20,7 +20,8 @@
 --     game's choice, Q70; no lock when unknown). No spell answer: no bar; no duration: the bar without its fill, with
 --     the name. Refilled once per cast (the entry's castSerial), at a delay or a channel update, and at an
 --     interruptible change;
---   * the places of M15 (Parts.SLOTS: badge, text at the right, advice line) are not drawn.
+--   * the places of M15 (Parts.SLOTS: badge, text at the right, advice line) are drawn by UI/PlateThreat.lua (the badge
+--     and the text since M15.3; the advice line is M15.5's). Its texts use this file's contour (Parts.Text).
 -- The contour of the texts is `bg`-coloured copies of them behind each (the game's font outline is black and would hide
 -- the dark ink of Aurora, SPEC-09 Q73). Nothing takes the mouse (NP-06). Nothing is allocated per event after the
 -- warm-up (the colour objects are cached per token, the level texts per number).
@@ -49,10 +50,10 @@ Parts.TARGET_GAP, Parts.TARGET_HEIGHT = 1, 2
 Parts.CAST_GAP, Parts.CAST_HEIGHT = 4, 10
 Parts.CAST_ICON, Parts.CAST_LOCK = 10, 8
 Parts.CAST_TEXT = 120 - 2 * (10 + 2)
--- The places M15 fills (SPEC-10 §7.1): kept as measures only, nothing is drawn there in M14.
+-- The places M15 fills (SPEC-10 §7.1): the badge's and the text's widths are PlateThreat's BADGE_MAX and RIGHT_MAX.
 Parts.SLOTS = {
-	badge = { right = -11, height = 14, width = 52, compact = 14 },
-	right = { left = 122, width = 44, height = 14 },
+	badge = { right = -11, height = 14, width = 92, compact = 14 },
+	right = { left = 122, width = 72, height = 14 },
 	advice = { bottom = 15, height = 12 },
 }
 -- The white texture of the status bar and the raid markers of the game (their own colours, §7.1).
@@ -271,6 +272,9 @@ local function build(f)
 	p.target:Hide()
 	return p
 end
+
+-- The same contour for the texts of UI/PlateThreat.lua.
+Parts.HALO, Parts.Text, Parts.SetText, Parts.SetShown = HALO, text, setText, setShown
 
 ---------------------------------------------------------------------------------------------------------------------
 -- The parts

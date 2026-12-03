@@ -897,3 +897,35 @@ describe("the plate tokens (SPEC-10 §8, M14.5)", function()
 		notNil(Th().Font("PlateName")); notNil(Th().Font("PlateLevel"))
 	end)
 end)
+
+describe("the threat on the plates in the themes and palettes (M15.3)", function()
+	before_boot(function(M) M.features = { plates = true, platethreat = true, accessibility = true, multitarget = false } end)
+
+	local function draw()
+		Mock.units.Add("orc", { name = "Orc", hostile = true })
+		Mock.plates.Show("nameplate1", "orc")
+		local slot = { state = "DANGER", reason = false, holds = true, number = 95, numberKind = "percent", arrow = "up",
+			low = false, timeIn = false, predict = false }
+		local PT = Mock.ns.PlateThreat
+		PT.Of = function() return slot end
+		Mock.ns.Bus.Emit("PLATE_THREAT_CHANGED", "nameplate1")
+		return Mock.ns.PlateFrames.ForUnit("nameplate1").threat
+	end
+
+	it("repaints the pill with the palette and the texts with the theme, with the contour in bg", function()
+		local t = draw()
+		for _, palette in ipairs({ "standard", "redgreen", "blueyellow" }) do
+			truthy(Mock.ns.Config:Set("account.settings.palette", palette), palette)
+			deepEq({ t.badge.fill:GetVertexColor() }, { Th().Color("state-danger") }, palette)
+			deepEq({ t.badge.label:GetTextColor() }, { Th().Color("on-state") }, palette)
+		end
+		for _, theme in ipairs(THEMES) do
+			truthy(Th().Set(theme), theme)
+			deepEq({ t.number.region:GetTextColor() }, { Th().Color("text-1") }, theme)
+			deepEq({ t.number.copies[1]:GetTextColor() }, { Th().Color("bg") }, theme)
+			deepEq({ t.arrow.region:GetVertexColor() }, { Th().Color("text-2") }, theme)
+			deepEq({ t.arrow.copies[1]:GetVertexColor() }, { Th().Color("bg") }, theme)
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)

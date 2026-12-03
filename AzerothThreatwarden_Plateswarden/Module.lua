@@ -15,7 +15,7 @@
 -- Once joined, UI/Plates.lua hands its view to the registry (Plates.RegisterView): that is how the core knows the module
 -- is loaded. With the `plates` switch off (Core/Features.lua) the view makes no frame and registers nothing (NP-09).
 local MODULE_NAME, mod = ...
-local API = 1   -- the version of the interface with the core this module is written for (Plates.MODULE_API)
+local API = 2   -- the version of the interface with the core this module is written for (Plates.MODULE_API)
 
 local core = _G.AzerothThreatwarden
 mod.ns = type(core) == "table" and type(core.JoinModule) == "function" and core:JoinModule(MODULE_NAME, API) or nil

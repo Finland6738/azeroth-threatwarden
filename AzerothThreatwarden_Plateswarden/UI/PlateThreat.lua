@@ -1,0 +1,321 @@
+-- PlateBadges: the player's threat on a Plateswarden plate (M15.3, SPEC-10 §15.3-§15.5, §15.8; SPEC-03 §3; ui-style
+-- 3.3). Threatwarden's own. Lua 5.1. It draws what Data/PlateThreat.lua (the core, ns.PlateThreat) keeps for the plate's
+-- token and reads nothing of the game.
+--
+--   * the badge: the state pill of the threat list (Widgets.StateBadge: icon, word and colour of the palette), its right
+--     edge 11 points left of the bar, centred on it;
+--   * at the right, from x 122, three cells: the holder mark (the `tank` icon; *Words only*: *Aggro*), the number (the
+--     scaled percentage, or `+12`: the margin of the tank holding the mob, Q80) and the change (an arrow, or `~4 s` with
+--     the `predict` mark; *Words only*: `+`, `-`, `=` and the time without the icon). *state only* has no number and no
+--     change. UNKNOWN: `?` and the short reason, alone (a plate takes no mouse, so there is no tooltip);
+--   * nothing at all out of combat, before the first read, or for a mob whose list the player is not on: the slot says
+--     `state` false and the pill and the texts are hidden.
+--
+-- The widgets are made the first time a plate shows a state, so with the switch `platethreat` off nothing is made. A text
+-- is written only when what it shows changes; the texts and the icons have their contour in `bg` as the name has
+-- (SPEC-09 Q73). Nothing takes the mouse (NP-06). UI/Plates.lua says when: PLATE_THREAT_CHANGED, a plate taken, a theme,
+-- palette or marks change, a plate given back.
+local _, mod = ...
+local ns = mod and mod.ns   -- the core's private namespace (Module.lua, ADR 0026)
+if not ns then return end   -- the core refused the module: nothing of it runs
+
+local Badges = {}
+ns.PlateBadges, ns.modules.PlateBadges = Badges, Badges
+
+local Theme, Assets, Widgets, Parts, Data = ns.Theme, ns.Assets, ns.Widgets, ns.PlateParts, ns.PlateThreat
+local L = ns.L
+local tostring = tostring
+
+-- The measures of SPEC-10 §7.1 and §15.4: the cells at the right (10, 28 and 30 points, 2 apart).
+Badges.MARK, Badges.NUMBER, Badges.CHANGE, Badges.CELL_GAP = 10, 28, 30, 2
+Badges.HEIGHT = 14
+Badges.ICON = 10
+Badges.PREDICT = 8      -- the prediction mark, so that `~10 s` fits the change cell beside it
+Badges.STATE_ID = { SAFE = "safe", WARNING = "warning", DANGER = "danger", UNKNOWN = "unknown" }
+-- The short reason of an UNKNOWN (SPEC-10 §15.4); any other word reads as not available.
+Badges.WHY = { secret = "PLATE_WHY_SECRET", stale = "PLATE_WHY_STALE", missing = "PLATE_WHY_MISSING",
+	error = "PLATE_WHY_ERROR", ["no-unit"] = "PLATE_WHY_NO_UNIT" }
+local ARROWS = { up = "trend-up", down = "trend-down", flat = "trend-flat" }
+
+-- Counters (numbers only).
+Badges.stats = { built = 0 }
+
+-- The texts of the numbers, made once each.
+local percents, margins, times = {}, {}, {}
+local function percentText(n)
+	local s = percents[n]
+	if not s then
+		s = ("%d %%"):format(n)   -- as the threat list's number
+		percents[n] = s
+	end
+	return s
+end
+local function marginText(n)
+	local s = margins[n]
+	if not s then
+		s = n > 0 and ("+" .. n) or tostring(n)   -- as the threat list's margin
+		margins[n] = s
+	end
+	return s
+end
+local function timeText(n)
+	local s = times[n]
+	if not s then
+		s = L.MON_TIME:format(n)
+		times[n] = s
+	end
+	return s
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- Elements: a text or an icon with its contour, shown, written and tinted only when it changes
+---------------------------------------------------------------------------------------------------------------------
+local function textElement(parent, token)
+	local region, copies = Parts.Text(parent, "PlateLevel", token)
+	Parts.SetShown(region, copies, false)
+	return { region = region, copies = copies, shown = false, value = false, token = token }
+end
+
+local function iconElement(parent, name, size, token)
+	local copies = {}
+	local region = parent:CreateTexture(nil, "OVERLAY")
+	region:SetTexture(Assets.textures.icons.path)
+	region:SetSize(size, size)
+	region:SetTexCoord(Assets.IconCoords(name))
+	Theme.Tint(region, token)
+	for i = 1, #Parts.HALO do
+		local copy = parent:CreateTexture(nil, "ARTWORK")
+		copy:SetTexture(Assets.textures.icons.path)
+		copy:SetSize(size, size)
+		copy:SetTexCoord(Assets.IconCoords(name))
+		copy:SetPoint("CENTER", region, "CENTER", Parts.HALO[i][1], Parts.HALO[i][2])
+		Theme.Tint(copy, "bg")
+		copies[i] = copy
+	end
+	Parts.SetShown(region, copies, false)
+	return { region = region, copies = copies, shown = false, name = name, token = token }
+end
+
+local function put(el, shown)
+	if el and el.shown ~= shown then
+		el.shown = shown
+		Parts.SetShown(el.region, el.copies, shown)
+	end
+end
+
+local function write(el, value)
+	if el.value ~= value then
+		el.value = value
+		Parts.SetText(el.region, el.copies, value)
+	end
+end
+
+local function image(el, name)
+	if el.name ~= name then
+		el.name = name
+		el.region:SetTexCoord(Assets.IconCoords(name))
+		for i = 1, #el.copies do el.copies[i]:SetTexCoord(Assets.IconCoords(name)) end
+	end
+end
+
+local function tint(el, token, isText)
+	if el.token ~= token then
+		el.token = token
+		if isText then Theme.Text(el.region, token) else Theme.Tint(el.region, token) end
+	end
+end
+
+local function at(region, anchor, point, x)
+	region:ClearAllPoints()
+	region:SetPoint("LEFT", anchor, point, x, 0)
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- Building the regions of one of our frames, and placing them as the marks setting asks
+---------------------------------------------------------------------------------------------------------------------
+local function build(f)
+	local t = { shown = false, mode = false, change = false }
+	f.threat = t
+	Badges.stats.built = Badges.stats.built + 1
+
+	local badge = Widgets.StateBadge(f)
+	badge:SetPoint("RIGHT", f, "LEFT", Parts.SLOTS.badge.right, 0)
+	badge:Hide()
+	t.badge = badge
+
+	local right = CreateFrame("Frame", nil, f)
+	right:SetSize(Data.RIGHT_MAX, Badges.HEIGHT)
+	right:SetPoint("LEFT", f, "LEFT", Parts.SLOTS.right.left, 0)
+	right:EnableMouse(false)
+	right:Hide()
+	t.right = right
+
+	-- the change cell: one point the change's parts start from
+	local cell = CreateFrame("Frame", nil, right)
+	cell:SetSize(1, Badges.HEIGHT)
+	cell:EnableMouse(false)
+	t.cell = cell
+
+	t.mark = iconElement(right, "tank", Badges.ICON, "text-2")
+	at(t.mark.region, right, "LEFT", 0)
+	t.number = textElement(right, "text-1")
+	t.why = textElement(right, "text-3")
+	at(t.why.region, right, "LEFT", 0)
+	t.arrow = iconElement(cell, "trend-flat", Badges.ICON, "text-2")
+	at(t.arrow.region, cell, "LEFT", 0)
+	t.predict = iconElement(cell, "predict", Badges.PREDICT, "text-2")
+	t.time = textElement(cell, "text-2")
+	return t
+end
+
+-- The words of "words only", made the first time they are needed (with the default marks none is made).
+local function words(t)
+	if t.markWord then return end
+	t.markWord = textElement(t.right, "text-2")
+	at(t.markWord.region, t.right, "LEFT", 0)
+	write(t.markWord, L[Theme.MARK_WORDS.holder])
+	t.arrowWord = textElement(t.cell, "text-2")
+	at(t.arrowWord.region, t.cell, "LEFT", 0)
+	t.predictWord = textElement(t.cell, "text-2")
+	write(t.predictWord, L[Theme.MARK_WORDS.predict])
+end
+
+-- The cells: fixed with the icons; with the words each follows the one before it, so that *Aggro* does not cover the
+-- number.
+local function layout(t, mode)
+	t.mode, t.change = mode, false
+	local gap = Badges.CELL_GAP
+	if mode == "text" then
+		words(t)
+		at(t.number.region, t.markWord.region, "RIGHT", gap)
+		at(t.cell, t.number.region, "RIGHT", gap)
+		at(t.time.region, t.cell, "LEFT", 0)
+		put(t.mark, false)
+		put(t.arrow, false)
+		put(t.predict, false)
+	else
+		at(t.number.region, t.right, "LEFT", Badges.MARK + gap)
+		at(t.cell, t.right, "LEFT", Badges.MARK + gap + Badges.NUMBER + gap)
+		at(t.time.region, t.cell, "LEFT", Badges.PREDICT + 1)
+		put(t.markWord, false)
+		put(t.arrowWord, false)
+		put(t.predictWord, false)
+	end
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The change cell: the time of a predicted overtake, or the arrow; the prediction mark with either, or alone
+---------------------------------------------------------------------------------------------------------------------
+local function change(t, slot, unknown)
+	local timeIn = not unknown and slot.timeIn
+	local arrow = not unknown and not timeIn and slot.arrow
+	local predict = not unknown and (slot.predict or (timeIn and true) or false)
+	local text = t.mode == "text"
+
+	-- where the prediction mark sits: after the arrow, or at the start of the cell
+	local kind = arrow and "arrow" or "alone"
+	if t.change ~= kind then
+		t.change = kind
+		if text then
+			if arrow then at(t.predictWord.region, t.arrowWord.region, "RIGHT", 1)
+			else at(t.predictWord.region, t.cell, "LEFT", 0) end
+		else
+			at(t.predict.region, t.cell, "LEFT", arrow and (Badges.ICON + 1) or 0)
+		end
+	end
+
+	if arrow then
+		local name = ARROWS[arrow] or "trend-flat"
+		local token = slot.low and "text-3" or "text-2"
+		if text then
+			write(t.arrowWord, L[Theme.MARK_WORDS[name]])
+			tint(t.arrowWord, token, true)
+			put(t.arrowWord, true)
+		else
+			image(t.arrow, name)
+			tint(t.arrow, token)
+			put(t.arrow, true)
+		end
+	else
+		put(text and t.arrowWord or t.arrow, false)
+	end
+
+	if timeIn then
+		write(t.time, timeText(timeIn))
+		put(t.time, true)
+	else
+		put(t.time, false)
+	end
+
+	-- "words only": the time already starts with "~", so it carries the mark itself (SPEC-10 §15.4)
+	if text then put(t.predictWord, predict and not timeIn or false)
+	else put(t.predict, predict) end
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The view's calls
+---------------------------------------------------------------------------------------------------------------------
+-- Our frame no longer shows anything of the threat.
+function Badges.Clear(f)
+	local t = f.threat
+	if t and t.shown then
+		t.shown = false
+		t.badge:Hide()
+		t.right:Hide()
+	end
+end
+
+-- Draws what the slot of f.unit keeps now (or nothing).
+function Badges.Update(f)
+	local unit = f.unit
+	local slot = unit and Data and Data.Of(unit)
+	local state = slot and slot.state
+	if not state then
+		Badges.Clear(f)
+		return
+	end
+	local t = f.threat or build(f)
+	local mode = Theme.MarksMode()
+	if t.mode ~= mode then layout(t, mode) end
+
+	local id = Badges.STATE_ID[state] or "unknown"
+	local badge = t.badge
+	if badge:GetState() ~= id then
+		badge:SetState(id)
+		if badge:GetWidth() > Data.BADGE_MAX then badge:SetWidth(Data.BADGE_MAX) end
+	end
+
+	local unknown = id == "unknown"
+	local holds = not unknown and slot.holds == true
+	if mode == "text" then put(t.markWord, holds) else put(t.mark, holds) end
+
+	local number = not unknown and slot.number
+	if number then
+		write(t.number, slot.numberKind == "margin" and marginText(number) or percentText(number))
+		put(t.number, true)
+	else
+		if mode == "text" then write(t.number, "") end   -- the change follows the number's right edge
+		put(t.number, false)
+	end
+
+	if unknown then
+		local reason = slot.reason or "missing"
+		if t.reason ~= reason then
+			t.reason = reason
+			write(t.why, L.PLATE_UNKNOWN_MARK .. " " .. L[Badges.WHY[reason] or Badges.WHY.missing])
+		end
+		put(t.why, true)
+	else
+		put(t.why, false)
+	end
+
+	change(t, slot, unknown)
+
+	if not t.shown then
+		t.shown = true
+		badge:Show()
+		t.right:Show()
+	end
+end
+
+if ns.addon then ns.addon.PlateBadges = Badges end

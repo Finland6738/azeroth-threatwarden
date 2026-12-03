@@ -103,7 +103,8 @@ Plates.viewLines = nil    -- function() -> lines of the view (UI/Plates.lua, M14
 -- (SPEC-09 Q76): they change here, in the module's folder and .toc, and nowhere else in the code.
 Plates.MODULE = "AzerothThreatwarden_Plateswarden"
 Plates.MODULE_TITLE = "Azeroth Threatwarden: Plateswarden"
-Plates.MODULE_API = 1     -- the version of the interface between the core and the module (Module.lua's API)
+Plates.MODULE_API = 2     -- the version of the interface between the core and the module (Module.lua's API; 2: M15.3,
+                          -- the module draws from ns.PlateThreat)
 Plates.view = nil         -- the module's view once registered: Refresh(), Active(), DebugLines()
 if ns.MODULES then ns.MODULES[Plates.MODULE] = Plates.MODULE_API end
 

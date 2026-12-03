@@ -243,7 +243,7 @@ attiva, le impostazioni hanno comunque un tasto per spegnerla (la card di M14.7)
 - **L'aggancio** (nessuna nuova globale, ARC-04): il primo file del modulo, `Module.lua`, chiede una volta il namespace
   privato del core a `AzerothThreatwarden:JoinModule(cartella, api)` e lo tiene nella tabella privata del modulo
   (`mod.ns`) per i file dopo di lui. Il core lo dà solo a una cartella che conosce (`ns.MODULES`, scritto da
-  `Data/Plates.lua`), una volta sola, e solo per la versione dell'interfaccia che offre (`Plates.MODULE_API`, ora 1): un
+  `Data/Plates.lua`), una volta sola, e solo per la versione dell'interfaccia che offre (`Plates.MODULE_API`, ora 2: M15.3, §15.8): un
   modulo di un'altra versione è rifiutato (`ns.moduleState[cartella] = "version"`), i suoi file non fanno nulla e
   `/atw pw` lo dice. Poi `UI/Plates.lua` dà la sua vista al registro, `Plates.RegisterView(view)` (una volta; la vista ha
   `Refresh`, `Active`, `DebugLines`): `Plates.Module()` risponde `loaded`, `missing` (tolto dalla lista, non installato
@@ -356,7 +356,7 @@ spazio visibile.
 |---|---|---|
 | **Barra della vita** | `x 0…120`, `y 0…10`; sfondo `plate-back`, riempimento con 1 pt di margine dentro lo sfondo | riempimento: il token della reazione (§8); nessun bordo acceso (D48) |
 | **Dischetto e icona** | dischetto Ø 18 pt con il centro sul **bordo sinistro** della barra (`x 0`, `y 5`); icona 12 × 12 al centro | dischetto `plate-disc` con un anello di 1 pt `border-strong` del tema; icona nel colore della barra (D49) |
-| **Badge di stato (M15)** | a sinistra del dischetto, bordo destro a `x −11`, alto 14, largo al più 84 (icona e parola; erano 52, M15.1, §15.5) o 14 (compatto) | la pastiglia dell'elenco (D48); vuoto in M14 |
+| **Badge di stato (M15)** | a sinistra del dischetto, bordo destro a `x −11`, alto 14, largo al più 92 (icona e parola; erano 52, poi 84 in M15.1, misurato in M15.3, §15.5) o 14 (compatto) | la pastiglia dell'elenco (D48); vuoto in M14 |
 | **Testo a destra (M15)** | da `x 122`, largo al più 72 (erano 44, M15.1, §15.4), alto 14 | segno di chi tiene il mob, numero e variazione (D48); vuoto in M14 |
 | **Nome** | centrato sulla barra, `y −13…−2`, largo al più 140 (il gioco tronca) | carattere `PlateName` (`textMedium`, 10 pt, contorno); inchiostro `text-1` del tema, alone `bg` del tema (leggibile su ogni scena, anche con Aurora) |
 | **Livello** | subito dopo il nome, stessa riga, 3 pt di distanza | carattere `PlateLevel` (`text`, 9 pt, contorno), `text-2`; `??` per `-1`; nessuno se non noto (§2.2) o con `plates.level` spento |
@@ -894,6 +894,12 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
 - **Misure**: il posto va da `x 122` a `x 194` (largo al più **72**, `PlateThreat.RIGHT_MAX`; M14.1 aveva riservato
   44, che non bastava per segno, numero e `~4 s` insieme), alto 14, centrato sulla barra; le tre celle 10, 28 e 30
   punti con 2 di distanza.
+- **Come è disegnato (M15.3)**: l'icona `predict` è di 8 punti (così `~10 s` sta nella terza cella), dopo la freccia o,
+  con il tempo, prima di lui. Con *Words only* le celle non sono fisse: il numero segue la parola *Aggro* e la
+  variazione segue il numero, perché la parola è più larga dei 10 punti del segno. Con *Words only* il `~` di `~4 s`
+  è già il segno della previsione (nessuna parola in più). `?` e il motivo stanno in un testo solo dall'inizio del
+  posto, e di un *UNKNOWN* non si disegna altro, nemmeno il segno di chi tiene il mob. Anche le icone hanno le quattro
+  copie dell'alone in `bg`.
 
 ### 15.5 Il badge
 
@@ -901,8 +907,10 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
   alta 14, icona di stato 10 e parola in `Badge` (maiuscolo), tutte e due in `on-state` sul riempimento del token di
   stato della tavolozza (§8 di ui-style, D55). Le stesse chiavi `STATE_*`.
 - **Dove**: bordo destro a `x −11` (a sinistra del dischetto, D48), centrata sulla barra. Larga quanto la parola: al più
-  `PlateThreat.BADGE_MAX` = **84** punti (*SCONOSCIUTO* e *ATTENZIONE* in italiano non stanno nei 52 riservati da
-  M14.1); `test_ui_texts.lua` controlla le quattro parole nelle due lingue.
+  `PlateThreat.BADGE_MAX` = **92** punti (*SCONOSCIUTO* e *ATTENZIONE* in italiano non stanno nei 52 riservati da
+  M14.1; M15.1 aveva proposto 84, ma nel font del badge, 9 pt, *SCONOSCIUTO* misura circa 90 punti con i margini
+  della pastiglia: M15.3 ha alzato il limite invece di stringere o tagliare la pastiglia dell'elenco);
+  `test_ui_texts.lua` controlla le quattro parole nelle due lingue.
 - **Compatta** (`settings.plates.compact`, §15.11): solo l'icona, una pastiglia quadrata di 14 con l'icona 10. Le
   quattro icone hanno forme diverse (ui-style §3.4), quindi lo stato non è detto dal solo colore (ST-02); è l'eccezione
   alla parola accettata dal proprietario ([Q60](SPEC-09-risks-open-questions.md)) per i pull grandi.
@@ -1045,7 +1053,7 @@ può togliere dalla lista AddOns; i dati restano nel core, il disegno va nel mod
   (§2.1, §6) si fanno una volta per tutti i consumatori; PlateThreat aggiunge soltanto un `UnitGUID` per targa aggiunta.
 - **Il monitor a finestra chiusa** (§15.2) costa quanto il monitor a finestra aperta (SPEC-01 §5.1, il suo budget): non
   entra nel secondo delle targhe, ma è un costo che prima, a finestra chiusa, non c'era ([Q81](SPEC-09-risks-open-questions.md)).
-- **Costanti, un solo punto ciascuna**: `PlateThreat.RATE` (2), `READ_BUDGET` (20), `RETRY` (5), `BADGE_MAX` (84),
+- **Costanti, un solo punto ciascuna**: `PlateThreat.RATE` (2), `READ_BUDGET` (20), `RETRY` (5), `BADGE_MAX` (92),
   `RIGHT_MAX` (72); `ThreatScanner.TANK_RECHECK` (5 s, §15.10). P10 può cambiarle.
 
 ### 15.10 La rilevazione allargata del tank
@@ -1105,7 +1113,8 @@ al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
   unmatched 0) · reads 38/s (budget 20 per tick, round 2 ticks) · stale 0 · secret 3 · states: danger 2, warning 5,
   safe 21, unknown 3 · advice: nameplate7 (D4)*; spenta: *plate threat: off (switch)*, *off (module missing)*, *off
   (plates off)*, *idle (not in combat)*.
-- **Demo**: nessuna (la demo non crea targhe, NP-11). **Anteprime** (M15.3–M15.5, [ADR 0013](../adr/0013-design-previews-original-art-invented-data.md)):
+- **Demo**: nessuna (la demo non crea targhe, NP-11). **Anteprime** (M15.3–M15.5, [ADR 0013](../adr/0013-design-previews-original-art-invented-data.md); `plates-threat`
+  di M15.3):
   le targhe con il badge in ogni stato, compatto, con il colore del rischio e con il consiglio, nei tre temi e nelle due
   lingue, con nomi inventati.
 

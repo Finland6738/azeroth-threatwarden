@@ -1309,6 +1309,11 @@ ns.Locale.Register("itIT", {
 	PLATE_NAME_UNKNOWN = "Sconosciuto",
 	PLATE_LEVEL_SKULL = "??",
 	PLATE_UNKNOWN_MARK = "?",
+	PLATE_WHY_SECRET = "Segreto",
+	PLATE_WHY_STALE = "Vecchio",
+	PLATE_WHY_MISSING = "N/D",
+	PLATE_WHY_ERROR = "Errore",
+	PLATE_WHY_NO_UNIT = "No unità",
 	-- M14.7: the Plateswarden card, /atw pw and the credits of its techniques
 	PLATES_TITLE = "Plateswarden",
 	PLATES_ENABLED = "Disegna le targhe dei nemici",

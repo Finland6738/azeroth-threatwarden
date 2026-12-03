@@ -862,3 +862,38 @@ describe("the Plateswarden card in Italian, narrow (M14.7)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("the threat on the plates, in English and Italian (M15.3, SPEC-10 §15.4, §15.5)", function()
+	for _, code in ipairs({ "enUS", "itIT" }) do
+		describe(code, function()
+			before_boot(function(M)
+				M.features = { plates = true, platethreat = true, multitarget = false }
+				M.player.locale = code
+			end)
+
+			it("fits the four state words in the badge and every reason at the right", function()
+				local L, PT = Mock.ns.L, Mock.ns.PlateThreat
+				Mock.units.Add("a", { name = "Brannok", hostile = true })
+				Mock.plates.Show("nameplate1", "a")
+				local slot = { state = false, reason = false, holds = false, number = false, numberKind = false,
+					arrow = false, low = false, timeIn = false, predict = false }
+				PT.Of = function() return slot end
+				local function draw(state, reason)
+					slot.state, slot.reason = state, reason or false
+					Mock.ns.Bus.Emit("PLATE_THREAT_CHANGED", "nameplate1")
+					return Mock.ns.PlateFrames.ForUnit("nameplate1").threat
+				end
+				for _, state in ipairs({ "SAFE", "WARNING", "DANGER", "UNKNOWN" }) do
+					local t = draw(state)
+					eq(t.badge.label:GetText(), L["STATE_" .. state])
+					truthy(t.badge.label:GetStringWidth() + 25 <= PT.BADGE_MAX, code .. " " .. L["STATE_" .. state])
+				end
+				for _, reason in ipairs({ "secret", "stale", "missing", "error", "no-unit" }) do
+					local t = draw("UNKNOWN", reason)
+					truthy(t.why.region:GetStringWidth() <= PT.RIGHT_MAX, code .. " " .. t.why.region:GetText())
+				end
+				eq(#Mock.errors, 0)
+			end)
+		end)
+	end
+end)

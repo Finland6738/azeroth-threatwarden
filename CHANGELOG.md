@@ -30,6 +30,16 @@ All notable changes to this project are documented here. The format follows
   counts as a tank when the game says it is the raid's main tank or has a tank aura (asked again every 5 s in combat);
   a chosen healer or damage role always wins. `/atw debug` has a line for each. Measured offline: one second with 40
   plates costs less than one tick of the monitor and allocates nothing.
+- M15.3: **the threat drawn on the plates**, still behind the `platethreat` switch (**off**: nothing changes). Each
+  Plateswarden plate gets the state badge of the threat list at the left of the classification icon (same icon, word,
+  colour and palettes), and at the right the mark of who holds the mob, the percentage (for a tank holding the mob its
+  margin, `+12`) and the change, an arrow or `~4 s` with the prediction mark, only where it is allowed. In *state
+  only* there is no number and no change; an unknown shows the grey badge with `?` and a short reason; nothing appears
+  out of combat, before the first read or for a mob whose list you are not on. The secondary-marks setting applies
+  (*Words only*: *Aggro*, `+`, `−`, `=`). The badge may be 92 points wide, not 84: the Italian *SCONOSCIUTO* does not
+  fit in 84. The core and the module now speak version 2 of their interface: install both folders of the same version.
+  Design preview `plates-threat`. Measured offline: one second with 40 plates and their threat costs about 431 000
+  instructions (budget 660 000) and allocates nothing. Not tried in the game.
 
 ### Built behind switches (not in the next release)
 

@@ -1606,7 +1606,7 @@ def plate_icon(name, size, colour):
 
 
 def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, target=False, cast=None,
-          health=0.7, slots=False, dashed=False):
+          health=0.7, slots=False, dashed=False, threat=None):
     """One plate at SPEC-10 §7.1 sizes times `z`; (x, y) is the top left corner of the health bar."""
     fill, back, disc, unknown = PLATE[colour], PLATE["back"], PLATE["disc"], PLATE["unknown"]
     def box(px, py, w, h, extra=""):
@@ -1614,7 +1614,7 @@ def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, 
     parts = []
     if slots:   # the places of M15, drawn dashed only in the layout preview
         line = "border:1px dashed var(--text-3);border-radius:4px;"
-        parts += [f'<div style="{box(-63, -2, 52, 14, line)}"></div>', f'<div style="{box(122, -2, 44, 14, line)}"></div>',
+        parts += [f'<div style="{box(-103, -2, 92, 14, line)}"></div>', f'<div style="{box(122, -2, 72, 14, line)}"></div>',
                   f'<div style="{box(-10, -27, 140, 12, line)}"></div>']
     # the health bar: the back, then the fill one point inside it, or the unknown form
     if health is None:
@@ -1651,7 +1651,34 @@ def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, 
                      f'<div style="{box(0, 0, 10, 10, "display:grid;place-items:center;")}">{plate_icon("spell", round(10 * z), "")}</div>'
                      f'<div style="{box(11, 0, 98, 10)}display:grid;place-items:center;color:var(--text-1);'
                      f'font:500 {8 * z}px/1 Outfit,sans-serif;{HALO}">{esc(spell)}</div>{lock}</div>')
+    if threat:
+        parts.append(plate_threat(box, z, **threat))
     return f'<div style="position:absolute;left:{x}px;top:{y}px">{"".join(parts)}</div>'
+
+
+def plate_threat(box, z, state, mark=False, number=None, why=None, arrow=False, predict=False, seconds=None):
+    """The threat of M15.3 on a plate (SPEC-10 §15.3-§15.5): the list's pill left of the disc, the cells at the right."""
+    out = [f'<div style="{box(-103, -2, 92, 14)}display:flex;justify-content:flex-end;align-items:center">'
+           f'<span style="display:block;transform:scale({z});transform-origin:right center">{badge(state)}</span></div>']
+    ink = (lambda text, colour: f'<span style="color:var({colour});font:400 {9 * z}px/1 Outfit,sans-serif;'
+                                f'white-space:nowrap;{HALO}">{esc(text)}</span>')
+    def cell(px, width, body):
+        return f'<div style="{box(px, -2, width, 14)}display:flex;align-items:center">{body}</div>'
+    def glyph(name, size):
+        return f'<div style="color:var(--text-2);filter:drop-shadow(0 0 {z}px var(--bg))">{icon(name, round(size * z))}</div>'
+    if why:
+        out.append(cell(122, 72, ink("? " + why, "--text-3")))
+    if mark:
+        out.append(cell(122, 10, glyph("tank", 10)))
+    if number:
+        out.append(cell(134, 28, ink(number, "--text-1")))
+    if arrow:
+        out.append(cell(164, 10, glyph("trend-up", 10)))
+    if predict:
+        out.append(cell(175 if arrow else 164, 8, glyph("predict", 8)))
+    if seconds:
+        out.append(cell(173, 21, ink(T("MON_TIME", seconds), "--text-2")))
+    return "".join(out)
 
 
 def _plates_italian():
@@ -1680,7 +1707,7 @@ def plates_unknown(theme):
     """Left: one plate drawn large, with the dashed places of M15 (badge, percentage, advice). Right: the unknown forms:
     a reaction not known, a health with no answer, a secret classification and level, a name with no answer."""
     return "".join([
-        plate(260, 220, 3.2, "Gloomtide Warden", "61", "hostile", icon="star", target=True, slots=True, health=.64),
+        plate(300, 220, 2.4, "Gloomtide Warden", "61", "hostile", icon="star", target=True, slots=True, health=.64),
         plate(820, 120, 2.0, "Murkfen Lurker", "27", "unknown", dashed=True, health=.6),
         plate(820, 290, 2.0, "Murkfen Lurker", "27", "hostile", health=None),
         plate(820, 460, 2.0, "Hollowbark Sentinel", None, "hostile", health=.75),
@@ -1688,7 +1715,31 @@ def plates_unknown(theme):
     ])
 
 
+def plates_threat(theme):
+    """The player's threat on the plates (M15.3, behind a switch): the list's pill, the holder mark, the percentage or the
+    tank's margin, the change, state only and unknown. Invented mobs and numbers."""
+    z, xs, ys = 2.0, (260, 800), (110, 260, 410, 560)
+    def mob(i, name, **threat):
+        return plate(xs[i % 2], ys[i // 2], z, name, "22", "hostile", health=.8 - .06 * i, threat=threat)
+    return "".join([
+        mob(0, "Ashfang Raider", state="safe", number="62 %", arrow=True),
+        mob(1, "Dustplain Strider", state="warning", number="84 %", predict=True, seconds=4),
+        mob(2, "Gloomtide Warden", state="danger", mark=True, number="100 %"),
+        mob(3, "Ridgeback Prowler", state="safe", mark=True, number="+38"),
+        mob(4, "Murkfen Lurker", state="warning", number="78 %", arrow=True, predict=True),
+        mob(5, "Hollowbark Sentinel", state="danger", mark=True, number="-4"),
+        mob(6, "Silvermane", state="safe"),
+        mob(7, "Vexhollow the Old", state="unknown", why=T("PLATE_WHY_SECRET")),
+    ])
+
+
 PLATE_KINDS = [
+    ("plates-threat", plates_threat, THEMES,
+     "Plateswarden (behind a switch): your threat on each plate: the threat list's badge; the holder mark, the percentage "
+     "or the tank's margin, an arrow or the predicted time; state only; unknown with its reason",
+     "Plateswarden (dietro un interruttore): la tua threat su ogni targa: il badge della lista della threat; il segno di "
+     "chi tiene il mob, la percentuale o il margine del tank, una freccia o il tempo previsto; solo stato; sconosciuto "
+     "con il suo motivo"),
     ("plates-kinds", plates_kinds, THEMES,
      "Plateswarden (behind a switch): hostile red, neutral yellow, tapped grey; the classification icon on its disc "
      "(star elite, eye rare, crown rare elite, skull boss, dragon raid boss); the target's line; a marker; cast bars, one "

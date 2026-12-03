@@ -24,6 +24,8 @@
 --     cannot be set in combat on this client (Compat.Plates.alphaInCombat false): from then on a new enemy in combat
 --     keeps the game's plate until the fight ends, and a frame the game shows again in combat is given up (one image
 --     per unit, NP-13);
+--   * the player's threat on the plate (badge, number, change; M15.3) is UI/PlateThreat.lua's: this file tells it when
+--     our frame is shown or hidden and at PLATE_THREAT_CHANGED (Data/PlateThreat.lua, `nil` for every plate);
 --   * the parts of the plate (health, name, level, icon, marker, target) are UI/PlateParts.lua's (M14.5): this file
 --     tells it when our frame is shown, hidden or has a part to refill, the cast bar (M14.6) included: the registry's
 --     PLATE_CAST_STARTED and PLATE_CAST_ENDED, and its cast events only while `account.settings.plates.cast` is not
@@ -45,7 +47,7 @@ if not ns then return end   -- the core refused the module: nothing of it runs
 local PlateFrames = {}
 ns.PlateFrames, ns.modules.PlateFrames = PlateFrames, PlateFrames
 
-local Compat, Registry, Parts = ns.Compat, ns.Plates, ns.PlateParts
+local Compat, Registry, Parts, Badges = ns.Compat, ns.Plates, ns.PlateParts, ns.PlateBadges
 local CPlates = Compat.Plates
 local type, pairs = type, pairs
 
@@ -132,6 +134,7 @@ local function hide(f)
 		f.pending, f.waiting = false, false
 		f:Show()
 		Parts.Fill(f)
+		Badges.Update(f)
 		stats.hides = stats.hides + 1
 		proven()
 		return true
@@ -174,6 +177,7 @@ local function giveBack(f, gone)
 		f.restore = false
 		f:Hide()
 		Parts.Clear(f)
+		Badges.Clear(f)
 		stats.given = stats.given + 1
 		return true
 	end
@@ -181,6 +185,7 @@ local function giveBack(f, gone)
 	if gone then
 		f:Hide()
 		Parts.Clear(f)
+		Badges.Clear(f)
 	end
 	return false
 end
@@ -269,11 +274,28 @@ local function onCast(unit)
 	if f and f:IsShown() then Parts.Cast(f) end
 end
 
--- Every plate of ours on screen again: a theme or a palette change, or a setting of the parts.
+-- The player's threat on a plate changed (Data/PlateThreat.lua), or on every plate (unit nil).
+local function onThreat(unit)
+	if not PlateFrames.active then return end
+	if unit == nil then
+		for i = 1, #TOKENS do
+			local f = byUnit[TOKENS[i]]
+			if f and f:IsShown() then Badges.Update(f) end
+		end
+		return
+	end
+	local f = byUnit[unit]
+	if f and f:IsShown() then Badges.Update(f) end
+end
+
+-- Every plate of ours on screen again: a theme, palette or marks change, or a setting of the parts.
 local function repaint()
 	for i = 1, #TOKENS do
 		local f = byUnit[TOKENS[i]]
-		if f and f:IsShown() then Parts.Fill(f) end
+		if f and f:IsShown() then
+			Parts.Fill(f)
+			Badges.Update(f)
+		end
 	end
 end
 
@@ -286,6 +308,7 @@ local function onGuard(plate, how)
 		stats.lost = stats.lost + 1
 		f:Hide()
 		Parts.Clear(f)
+		Badges.Clear(f)
 		f.waiting = true
 		return
 	end
@@ -471,6 +494,7 @@ if ns.Bus then
 	Bus.On("PLATE_UPDATE", onUpdate)
 	Bus.On("PLATE_CAST_STARTED", onCast)
 	Bus.On("PLATE_CAST_ENDED", onCast)
+	Bus.On("PLATE_THREAT_CHANGED", onThreat)
 	Bus.On("COMBAT_ENDED", afterCombat)
 	Bus.On("THEME_CHANGED", function()
 		Parts.Repaint()

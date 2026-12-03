@@ -54,6 +54,9 @@ local function codes(s)
 end
 
 -- Every string of one table: an upper-case key, a non-empty text with no space at either end.
+-- ASCII blanks only: with the host's locale %s also matches byte 0xA0, the second byte of "à" in UTF-8.
+local BLANK = "[ \t\r\n\f\v]"
+
 local function badStrings(name, strings)
 	local problems = {}
 	for _, key in ipairs(sortedKeys(strings)) do
@@ -61,9 +64,9 @@ local function badStrings(name, strings)
 		if not key:match("^[A-Z][A-Z0-9_]*$") then problems[#problems + 1] = name .. ": bad key " .. key end
 		if type(text) ~= "string" then
 			problems[#problems + 1] = name .. ": " .. key .. " is not a string"
-		elseif text:match("^%s*$") then
+		elseif text:match("^" .. BLANK .. "*$") then
 			problems[#problems + 1] = name .. ": " .. key .. " is empty"
-		elseif text:find("^%s") or text:find("%s$") then
+		elseif text:find("^" .. BLANK) or text:find(BLANK .. "$") then
 			problems[#problems + 1] = name .. ": " .. key .. " has a space at an end"
 		end
 	end
@@ -267,7 +270,7 @@ describe("the checks themselves find", function()
 	end)
 
 	it("empty strings, stray spaces and bad keys", function()
-		local problems = badStrings("xx", { A = "", B = "  ", C = "end ", lower = "x" })
+		local problems = badStrings("xx", { A = "", B = "  ", C = "end ", D = "unit\195\160", lower = "x" })
 		eq(#problems, 4, table.concat(problems, "; "))
 	end)
 

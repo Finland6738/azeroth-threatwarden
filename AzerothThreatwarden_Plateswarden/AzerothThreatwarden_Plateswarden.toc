@@ -15,4 +15,5 @@
 
 Module.lua
 UI\PlateParts.lua
+UI\PlateThreat.lua
 UI\Plates.lua

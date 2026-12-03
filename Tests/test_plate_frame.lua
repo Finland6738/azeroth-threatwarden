@@ -569,6 +569,77 @@ describe("the cost (SPEC-10 §11)", function()
 		eq(Mock.ns.Bus.errorCount, 0)
 	end)
 
+	describe("with the threat on the plates (M15.3, SPEC-10 §15.9)", function()
+		-- 40 badges; each plate's number changes once in the second (at most 40 reads a second, §15.9) and 10 states
+		-- change: three ticks of the monitor in all (Q81). The data are measured by Tests/long/test_plate_budget.lua, so
+		-- the slots are written by hand here.
+		local THREE_TICKS = 660000
+		before_boot(function(M) M.features = { plates = true, platethreat = true, multitarget = false } end)
+
+		local slots, ticks = {}, 0
+		local function threatSecond()
+			second()
+			ticks = ticks + 1
+			local list, Emit = R().TOKEN_LIST, Mock.ns.Bus.Emit
+			for i = 1, 40 do
+				local s = slots[list[i]]
+				s.number = 60 + (ticks + i) % 2
+				if i <= 10 then s.state = (ticks % 2 == 0) and "SAFE" or "WARNING" end
+				Emit("PLATE_THREAT_CHANGED", list[i])
+			end
+		end
+
+		local function setup()
+			local list = R().TOKEN_LIST
+			for i = 1, 40 do
+				slots[list[i]] = { state = "SAFE", reason = false, holds = i % 4 == 0, number = 60, numberKind = "percent",
+					arrow = "up", low = false, timeIn = false, predict = false }
+			end
+			Mock.ns.PlateThreat.Of = function(unit) return slots[unit] end
+			forty()
+			for i = 1, 40 do Mock.ns.Bus.Emit("PLATE_THREAT_CHANGED", list[i]) end
+			eq(Mock.ns.PlateBadges.stats.built, 40)
+		end
+
+		it("stays within three ticks of the monitor in work for one second of 40 plates", function()
+			setup()
+			threatSecond()
+			local work = T.instructions(function() for _ = 1, SECONDS do threatSecond() end end) / SECONDS
+			T.log(("one second of 40 plates with the threat: %.0f instructions (budget %d)"):format(work, THREE_TICKS))
+			truthy(work <= THREE_TICKS, "instructions: " .. work)
+			eq(Mock.ns.Bus.errorCount, 0)
+		end)
+
+		it("allocates nothing after the warm-up", function()
+			setup()
+			quietVertex()
+			-- the mock's SetTexCoord makes a table at each call (the pill's icon at each of the 10 state changes)
+			local Widget = getmetatable(UIParent).__index
+			Widget.SetTexCoord = function(self, a, b, c, d)
+				local t = rawget(self, "_texCoord")
+				if not t then
+					t = {}
+					self._texCoord = t
+				end
+				t[1], t[2], t[3], t[4] = a, b, c, d
+			end
+			for _ = 1, 3 do threatSecond() end
+			local grown = math.huge
+			for _ = 1, 3 do
+				collectgarbage("collect")
+				collectgarbage("stop")
+				threatSecond()
+				local before = collectgarbage("count")
+				for _ = 1, SECONDS do threatSecond() end
+				grown = math.min(grown, collectgarbage("count") - before)
+				collectgarbage("restart")
+			end
+			grown = grown * 1024 / SECONDS
+			T.log(("one second of 40 plates with the threat: %.1f bytes (budget %d)"):format(grown, BUDGET.bytes))
+			truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
+		end)
+	end)
+
 	it("turns on with 40 plates on screen within two ticks of the monitor", function()
 		setting("enabled", false)
 		for i = 1, 40 do show("nameplate" .. i, "m" .. i) end

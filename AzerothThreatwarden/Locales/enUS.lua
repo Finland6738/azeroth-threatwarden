@@ -1310,6 +1310,12 @@ ns.Locale.Register("enUS", {
 	PLATE_NAME_UNKNOWN = "Unknown",
 	PLATE_LEVEL_SKULL = "??",
 	PLATE_UNKNOWN_MARK = "?",
+	-- why a plate's threat is unknown, written at the right of the plate (it takes no mouse, so no tooltip; M15.3)
+	PLATE_WHY_SECRET = "Secret",
+	PLATE_WHY_STALE = "Stale",
+	PLATE_WHY_MISSING = "N/A",
+	PLATE_WHY_ERROR = "Error",
+	PLATE_WHY_NO_UNIT = "No unit",
 	-- M14.7: the Plateswarden card, /atw pw and the credits of its techniques
 	PLATES_TITLE = "Plateswarden",
 	PLATES_ENABLED = "Draw the enemy nameplates",

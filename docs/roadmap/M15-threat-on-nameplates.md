@@ -10,7 +10,8 @@ an unknown value is shown as unknown with its reason, and one short advice tells
 most; nothing is read twice and the cost stays within the budget.
 
 *State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 done (the data in the core, behind the
-`platethreat` switch, off); M15.3 next. Nothing is drawn yet.*
+`platethreat` switch, off); M15.3 done (the badge and the texts drawn by the module, still behind the switch);
+M15.4 next.*
 
 > **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
 > the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
@@ -105,11 +106,18 @@ most; nothing is read twice and the cost stays within the budget.
   and the short reason at the right (a plate takes no mouse: no tooltip); nothing out of combat, before the first read
   or on a unit that has no threat list; the accessibility palettes and the marks setting apply.
 - Done when:
-  - [ ] The plate and the threat list show the same state, colour, icon and word for the same record; a predicted
+  - [x] The plate and the threat list show the same state, colour, icon and word for the same record; a predicted
     value carries its mark; nothing invented is shown in any mode.
 - Tests: `test_plate_badge.lua` (with the module loaded); additions to `test_theme.lua`, `test_marks.lua`,
   `test_ui_texts.lua`, `test_plates_module.lua`, `test_plate_frame.lua` (the cost of a second with the threat parts).
 - Real client: a pull of several mobs as tank, healer and DPS; the plate against the threat list.
+- *Done (2026-12-03)*: `AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua` (`ns.PlateBadges`; the pill is the
+  threat list's `Widgets.StateBadge`), called by `UI/Plates.lua` at a plate taken or given back, a theme, palette or
+  marks change and `PLATE_THREAT_CHANGED`; `Plates.MODULE_API` 2; `PLATE_WHY_*`. *state only* has no number and no
+  change, and keeps the holder mark (the table of SPEC-10 §15.3). `BADGE_MAX` raised from 84 to 92: the Italian
+  *SCONOSCIUTO* in the badge font does not fit in 84 (SPEC-10 §15.5). Preview `plates-threat`. One second with 40
+  plates and their threat measured about 431 000 instructions and 0 bytes (budget 660 000 and 48). Not tried in the
+  game.
 
 ### M15.4 — Health coloured by threat risk and the compact badge
 - Branch: `step/m15-4-plate-colour`

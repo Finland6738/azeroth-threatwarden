@@ -486,3 +486,69 @@ describe("with the accessibility switch off", function()
 		eq(C():Get("account.settings.palette"), "redgreen", "the saved choice is kept")
 	end)
 end)
+
+describe("on the plates (M15.3, SPEC-10 §15.4)", function()
+	before_boot(function(M) M.features = { plates = true, platethreat = true, accessibility = true, multitarget = false } end)
+
+	local slot
+	local function draw(values)
+		slot = { state = "WARNING", reason = false, holds = false, number = false, numberKind = false, arrow = false,
+			low = false, timeIn = false, predict = false }
+		for k, v in pairs(values) do slot[k] = v end
+		local PT = Mock.ns.PlateThreat
+		PT.Of = function() return slot end
+		Mock.ns.Bus.Emit("PLATE_THREAT_CHANGED", "nameplate1")
+		return Mock.ns.PlateFrames.ForUnit("nameplate1").threat
+	end
+	local function shown(el)
+		if el and el.shown and el.region:IsShown() then
+			return el.name or el.region:GetText()   -- an icon has a name, a text none
+		end
+		return nil
+	end
+
+	local function plate()
+		Mock.units.Add("orc", { name = "Orc", hostile = true })
+		Mock.plates.Show("nameplate1", "orc")
+	end
+
+	it("draws the icons and no word with the default marks and with icons only", function()
+		plate()
+		for _, mode in ipairs({ "both", "icons" }) do
+			marks(mode)
+			local t = draw({ holds = true, arrow = "up", predict = true, number = 78, numberKind = "percent" })
+			eq(shown(t.mark), "tank", mode)
+			eq(shown(t.arrow), "trend-up", mode)
+			eq(shown(t.predict), "predict", mode)
+			isNil(t.markWord, mode .. ": no word is made")
+			isNil(t.arrowWord, mode)
+		end
+	end)
+
+	it("writes *Aggro*, + - = and ~ in words only, the time without the icon", function()
+		plate()
+		marks("text")
+		for arrow, word in pairs({ up = "+", down = "−", flat = "=" }) do
+			local t = draw({ arrow = arrow, number = 50, numberKind = "percent" })
+			eq(shown(t.arrowWord), word, arrow)
+			isNil(shown(t.arrow), arrow)
+			isNil(shown(t.markWord), "not holding")
+		end
+		local t = draw({ holds = true, number = 12, numberKind = "margin", timeIn = 4 })
+		eq(shown(t.markWord), "Aggro")
+		isNil(shown(t.mark))
+		eq(shown(t.number), "+12")
+		eq(shown(t.time), "~4 s")
+		isNil(shown(t.predict), "no icon")
+		isNil(shown(t.predictWord), "the ~ of the time is the mark")
+		t = draw({ arrow = "up", predict = true, number = 78, numberKind = "percent" })
+		eq(shown(t.arrowWord), "+")
+		eq(shown(t.predictWord), "~")
+		marks("both")
+		t = Mock.ns.PlateFrames.ForUnit("nameplate1").threat
+		eq(shown(t.arrow), "trend-up", "back to the icons without /reload")
+		isNil(shown(t.arrowWord))
+		isNil(shown(t.predictWord))
+		eq(#Mock.errors, 0)
+	end)
+end)

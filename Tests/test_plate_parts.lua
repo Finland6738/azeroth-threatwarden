@@ -134,7 +134,7 @@ describe("a hostile enemy (SPEC-10 §7.1)", function()
 		eq(Mock.ns.Bus.errorCount, 0)
 	end)
 
-	it("hides the places of M15: nothing is drawn there", function()
+	it("draws nothing at the places of M15 without the threat on the plates", function()
 		local plate = show("nameplate1", "orc")
 		local p = partsOf(plate)
 		notNil(Parts().SLOTS.badge); notNil(Parts().SLOTS.right); notNil(Parts().SLOTS.advice)
