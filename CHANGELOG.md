@@ -136,6 +136,16 @@ All notable changes to this project are documented here. The format follows
   written: `tools/check_probe.py` now fails if the probe names a CVar writer or P13 names one of those APIs. P1's
   census now has 64 APIs. Nothing verified in game yet.
 
+### Fixed
+
+- The window no longer raises `UI/Window.lua:416: bad argument #1 to 'SetWidth'` the first time it opens by itself
+  (at a fight or a group, the window left closed on a wide tab). The state pill had no width until its first state,
+  and the client laid the title bar out inside a `GetWidth` that resolved the window's new size while it was still
+  being placed: the pill now starts at the width of its icon (a word width that is not a number counts as none), and
+  the size handler waits until the window is in its place, which then lays everything out once. The test client now
+  refuses a size that is not a number and runs `OnSizeChanged` inside the read that resolves a new size, as the game
+  does.
+
 ## [0.12.0] - 2026-12-02
 
 **Signals for your role.**

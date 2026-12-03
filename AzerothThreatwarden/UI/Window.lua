@@ -396,6 +396,9 @@ local function stateChip(parent, filled)
 	chip.icon:SetPoint("LEFT", chip, "LEFT", chip.pad, 0)
 	chip.label = Theme.NewText(chip, filled and "Th" or "MonoSmall", "text-3")
 	chip.label:SetPoint("LEFT", chip.icon, "RIGHT", 4, 0)
+	-- the icon alone until the first state gives the word: the title bar may be laid out before it (place())
+	chip.shortWidth = chip.pad * 2 + 10
+	chip.fullWidth = chip.pad * 2 + 14
 	function chip:SetModuleState(id)
 		local def = Window.STATES[id]
 		self.state = id
@@ -406,14 +409,16 @@ local function stateChip(parent, filled)
 		Theme.Text(self.label, def.token)
 		if self.fill then Theme.Tint(self.fill, def.token, 0.16) end
 		self.label:SetText(L[def.labelKey])
-		self.fullWidth = self.pad * 2 + 14 + self.label:GetStringWidth()
+		local word = self.label:GetStringWidth()
+		if type(word) ~= "number" or word ~= word or word < 0 then word = 0 end
+		self.fullWidth = self.pad * 2 + 14 + word
 		self:SetShort(self.short)
 	end
 	-- `short`: the icon alone, the word in the tooltip (a title bar with no room left)
 	function chip:SetShort(short)
 		self.short = short == true
 		self.label:SetShown(not self.short)
-		self:SetWidth(self.short and self.pad * 2 + 10 or self.fullWidth)
+		self:SetWidth(self.short and self.shortWidth or self.fullWidth)
 	end
 	function chip:SetAlert(id)
 		self.alert = id
@@ -716,6 +721,13 @@ local function layoutReports(f)
 		f:GetHeight() - Widgets.TITLE_HEIGHT - Widgets.TAB_HEIGHT - 10 - Window.PAGE_MARGIN)
 end
 
+-- The title bar, the Reports tab and the monitor at the window's size.
+local function layoutAll(f)
+	Window:LayoutTitle()
+	if f.layout == "wide" then layoutReports(f) end
+	layoutMonitor(f)
+end
+
 local function build()
 	local f = CreateFrame("Frame", Window.NAME, Compat.UIParent())
 	f:Hide()
@@ -759,10 +771,11 @@ local function build()
 	buildEffect(f)
 	Widgets.CloseOnEscape(Window.NAME)
 
+	-- The client runs this inside a GetWidth/GetHeight that resolves a pending size: while place() is at work it lays
+	-- everything out itself once the window is in its place.
 	f:SetScript("OnSizeChanged", function()
-		Window:LayoutTitle()
-		if f.layout == "wide" then layoutReports(f) end
-		layoutMonitor(f)
+		if Window.placing then return end
+		layoutAll(f)
 	end)
 	f:SetScript("OnShow", function() Window:Refresh() emit("WINDOW_SHOWN", true) end)
 	f:SetScript("OnHide", function(self)
@@ -869,7 +882,7 @@ function Window:LayoutTitle()
 	local free = f:GetWidth() - 32 - 76
 	if bar.mobs and bar.mobs:IsShown() then free = free - 22 end
 	if bar.eye and bar.eye:IsShown() then free = free - 22 end
-	local pill = bar.chip.fullWidth or bar.chip:GetWidth()
+	local pill = bar.chip.fullWidth
 	bar.title:SetShown(bar.title:GetStringWidth() + 8 + pill <= free)
 	bar.logo:SetShown(pill <= free + 4)
 	bar.chip:SetShort(pill > free + 26)   -- what the logo's place gives
@@ -948,8 +961,7 @@ local function place(f)
 	rememberHome(f)
 	keepOnScreen(f)
 	Window.placing = false
-	Window:LayoutTitle()
-	layoutMonitor(f)
+	layoutAll(f)
 	redrawMonitor(f)
 end
 

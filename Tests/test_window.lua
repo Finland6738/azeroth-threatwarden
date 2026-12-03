@@ -109,6 +109,38 @@ describe("a window left closed", function()
 	end)
 end)
 
+-- The errors of v0.12.0 in the client (Window.lua:416, bad argument #1 to 'SetWidth'): a window first built by its own
+-- rule, on a wide tab, was laid out inside a GetWidth that resolved its new size while place() was still at work and
+-- before the state pill had its word, so the pill was given a nil width.
+describe("a window first built by its own rule", function()
+	before_boot(function(M)
+		M.features = { zeroclutter = false, monitor = true }
+		M.saved = { AzerothThreatwardenCharDB = { schema = 1, ui = { shown = false, lastTab = "settings" } } }
+	end)
+
+	it("opens at a fight with valid widths, laid out once it is in its place", function()
+		isNil(W().frame)
+		local layout, laid, early = W().LayoutTitle, 0, 0
+		W().LayoutTitle = function(self)
+			laid = laid + 1
+			if W().placing then early = early + 1 end
+			return layout(self)
+		end
+		Mock.combat.Enter()
+		W().LayoutTitle = layout
+		eq(#Mock.errors, 0)
+		truthy(W():IsShown())
+		eq(W():Tab(), "monitor")
+		eq(early, 0, "nothing laid out while the window is being placed")
+		truthy(laid > 0)
+		for layoutName, bar in pairs(F().titles) do
+			local w = bar.chip:GetWidth()
+			eq(type(w), "number", layoutName)
+			truthy(w > 0, layoutName)
+		end
+	end)
+end)
+
 describe("Esc", function()
 	it("closes it: its name is in UISpecialFrames, and the closing is remembered", function()
 		F()

@@ -82,12 +82,34 @@ function Widget:IsVisible()
 	return true
 end
 
-function Widget:SetSize(w, h) self._width, self._height = w, h end
-function Widget:GetSize() return self._width, self._height end
-function Widget:SetWidth(w) self._width = w end
-function Widget:SetHeight(h) self._height = h end
-function Widget:GetWidth() return self._width end
-function Widget:GetHeight() return self._height end
+-- Sizes as the client takes them: a value that is not a number is refused with the client's message (a numeric string is
+-- read as its number). A new size is "pending" until the frame's layout is resolved: reading the size (GetWidth,
+-- GetHeight, GetSize, GetRect) resolves it at once and runs OnSizeChanged inside the read, as the client does, so a
+-- handler can run in the middle of the code that asked for the width.
+local function checkSize(v, method, usage)
+	local n = tonumber(v)
+	if n == nil then error("bad argument #1 to '" .. method .. "' (Usage: self:" .. method .. "(" .. usage .. "))", 3) end
+	return n
+end
+local function resize(w, width, height)
+	if width == w._width and height == w._height then return end
+	w._width, w._height = width, height
+	if w._scripts.OnSizeChanged or w._hooks.OnSizeChanged then w._sizePending = true end
+end
+local function resolveSize(w)
+	if w._sizePending then
+		w._sizePending = nil
+		Mock.RunScript(w, "OnSizeChanged", w._width, w._height)
+	end
+end
+function Widget:SetSize(w, h)
+	resize(self, checkSize(w, "SetSize", "x, y"), checkSize(h, "SetSize", "x, y"))
+end
+function Widget:SetWidth(w) resize(self, checkSize(w, "SetWidth", "width"), self._height) end
+function Widget:SetHeight(h) resize(self, self._width, checkSize(h, "SetHeight", "height")) end
+function Widget:GetSize() resolveSize(self) return self._width, self._height end
+function Widget:GetWidth() resolveSize(self) return self._width end
+function Widget:GetHeight() resolveSize(self) return self._height end
 function Widget:SetAlpha(a) self._alpha = a end
 function Widget:GetAlpha() return self._alpha end
 function Widget:GetEffectiveAlpha() return self._alpha end
@@ -122,7 +144,7 @@ function Widget:GetLeft() return 0 end
 function Widget:GetRight() return self._width end
 function Widget:GetTop() return self._height end
 function Widget:GetBottom() return 0 end
-function Widget:GetRect() return 0, 0, self._width, self._height end
+function Widget:GetRect() resolveSize(self) return 0, 0, self._width, self._height end
 
 -- Frames that ever had an OnUpdate script, in creation order: the tick walks these instead of every frame.
 local updaters = {}
