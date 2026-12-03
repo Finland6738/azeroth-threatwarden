@@ -178,8 +178,10 @@ gets a *Not done: not feasible (M13.1)* note, and the switch is never created.
   with nameplates on and off; the cost in a city or a raid (P10); a table linking each line to its section); the
   checklists index.
 - Done when:
-  - [ ] `M13.md` covers every *Real client* line of M13.2–M13.4.
+  - [x] `M13.md` covers every *Real client* line of M13.2–M13.4.
 - Real client: the checklist is for the owner to run.
+- *Done (2026-12-03)*: [`docs/checklists/M13.md`](../checklists/M13.md) with its row in the checklists index; its table
+  links every *Real client* line, SPEC-07 §9.10, the Plateswarden module (ADR 0026) and Q78 to a section. Not run.
 
 ### M13.R — Release preparation `v0.13.0`
 - Branch: `chore/release-v0.13.0`

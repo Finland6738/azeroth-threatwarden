@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- M13.5: the in-game checklist [M13](docs/checklists/M13.md) for the pre-aggro count and line (not run yet).
 - M13.4: the **pre-aggro line** (behind the `preaggro` switch, off): out of combat, in a group or an instance, the
   compact Monitor says how many hostile nameplates are not in combat and *may join a pull*, as a hypothesis, or that
   the enemy nameplates are off, or why the count is unknown; zero is *not a guarantee*. A short form in a narrow
