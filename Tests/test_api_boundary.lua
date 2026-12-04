@@ -296,12 +296,12 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 		end
 	end)
 
-	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3 and the "
-		.. "tank questions of M15.2", function()
+	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3, the "
+		.. "tank questions of M15.2 and the spells of M16.3", function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 85, "83 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
-			.. "before M14.6, 82 before M14.7, 83 before M15.2)")
+		eq(count, 92, "90 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3)")
 	end)
 end)
 
@@ -394,5 +394,43 @@ describe("the nameplates (M14.3, SPEC-10 NP-02, NP-04; ADR 0023)", function()
 			falsy(view:find(name, 1, true), "UI/Plates.lua names " .. name)
 		end
 		deepEq(violations("UI/Plates.lua", Mock.ReadSource(MODULE .. "UI/Plates.lua"), gameNames(), true), {})
+	end)
+end)
+
+describe("class-aware advice (M16.3, SPEC-04 §9.8, CA-08, CA-09; ADR 0024 point 3)", function()
+	it("Data/Abilities.lua and Data/AbilityBook.lua are loaded, name no game API and make no frame", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		for _, name in ipairs({ "Data/Abilities.lua", "Data/AbilityBook.lua" }) do
+			truthy(files[ADDON .. name], name)
+			local source = Mock.ReadSource(ADDON .. name)
+			deepEq(violations(name, source, gameNames(), false), {}, name)
+			local code = codeOnly(source)
+			for _, word in ipairs({ "CreateFrame", "OnUpdate", "SetScript", "C_Spell", "C_SpellBook", "IsPlayerSpell",
+				"UnitClassBase", "UNIT_SPELLCAST", "UNIT_AURA", "COMBAT_LOG", "SavedVariables", "Compat.Spell.Name",
+				"Compat.Spell.Icon", "FillCooldown", "Scheduler" }) do
+				falsy(code:find(word, 1, true), name .. " names " .. word)
+			end
+		end
+		falsy(codeOnly(Mock.ReadSource(ADDON .. "Data/Abilities.lua")):find("Compat", 1, true), "data only")
+	end)
+
+	it("the spell calls and the hand-over of the cooldown are named only by Core/Compat.lua", function()
+		for _, file in ipairs(addonFiles()) do
+			if file ~= ADDON .. "Core/Compat.lua" then
+				local code = codeOnly(Mock.ReadSource(file))
+				for _, name in ipairs({ "C_Spell.", "C_SpellBook", "IsPlayerSpell", "UnitClassBase",
+					"GetSpellCooldownDuration", "SetCooldownFromDurationObject", "HasSecretValues", "IsZero" }) do
+					falsy(code:find(name, 1, true), file .. " names " .. name)
+				end
+			end
+		end
+		local compat = codeOnly(Mock.ReadSource(ADDON .. "Core/Compat.lua"))
+		local _, hands = compat:gsub("SetCooldownFromDurationObject", "")
+		eq(hands, 1, "one hand-over of the cooldown object (Compat.Spell.FillCooldown)")
+		for _, name in ipairs({ "CastSpell", "CastShapeshiftForm", "CancelShapeshiftForm", "UseAction", "PickupSpell",
+			"RunMacro", "TargetUnit", "SpellStop" }) do
+			falsy(compat:find(name, 1, true), "Compat names " .. name)
+		end
 	end)
 end)

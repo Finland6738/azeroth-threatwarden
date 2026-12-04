@@ -278,6 +278,23 @@ Compat.APIS = {
 	{ id = "unit.MainTank", paths = { "GetPartyAssignment" }, check = "exists", since = "M15", probe = "game" },
 	{ id = "unit.EffectiveTank", paths = { "UnitHasEffectivelyTankAura" }, check = "exists", since = "M15",
 		probe = "game" },
+	-- class-aware advice (M16.3, SPEC-04 §9.1 F1-F8, SPEC-01 §8.2): the character's class, whether a spell of the
+	-- ability table exists and is known, its name and icon, its cooldown (read where readable, else handed to the
+	-- game's Cooldown widget unread), usable, in range. Dump: UnitClassBase(unit) -> classFilename, classID (system
+	-- Unit); C_Spell.DoesSpellExist, GetSpellName, GetSpellTexture, GetSpellCooldownDuration(id, ignoreGCD) ->
+	-- LuaDurationObject (HasSecretValues, IsZero), IsSpellUsable -> isUsable, insufficientPower, IsSpellInRange(id,
+	-- unit) -> inRange nilable (system Spell); C_SpellBook.IsSpellKnown(spellID, spellBank = Player) (system
+	-- SpellBook), IsPlayerSpell among the globals [probe P15: answers and secrecy]
+	{ id = "unit.ClassBase", paths = { "UnitClassBase" }, check = "exists", since = "M16", probe = "P15" },
+	{ id = "spell.Exists", paths = { "C_Spell.DoesSpellExist" }, check = "exists", since = "M16", probe = "P15" },
+	{ id = "spell.Known", paths = { "C_SpellBook.IsSpellKnown", "IsPlayerSpell" }, check = "exists", since = "M16",
+		probe = "P15" },
+	{ id = "spell.NameIcon", paths = { "C_Spell.GetSpellName", "C_Spell.GetSpellTexture" }, all = true,
+		check = "exists", since = "M16", probe = "P15" },
+	{ id = "spell.Cooldown", paths = { "C_Spell.GetSpellCooldownDuration" }, check = "exists", since = "M16",
+		probe = "P15" },
+	{ id = "spell.Usable", paths = { "C_Spell.IsSpellUsable" }, check = "exists", since = "M16", probe = "P15" },
+	{ id = "spell.InRange", paths = { "C_Spell.IsSpellInRange" }, check = "exists", since = "M16", probe = "P15" },
 }
 
 local apiById = {}
@@ -285,7 +302,7 @@ for _, entry in ipairs(Compat.APIS) do apiById[entry.id] = entry end
 
 -- The capabilities of SPEC-01 §8.4, in report order; restricted.<Type> entries follow, one per restriction type.
 Compat.CAPABILITIES = { "threatValues", "threatState", "threatLead", "threatEvents", "groupThreat", "otherMobs",
-	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames", "plates", "preAggro" }
+	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames", "plates", "preAggro", "abilities" }
 -- "off": the part is stopped on purpose, not by the client (the plates with another nameplate addon, SPEC-10 §9)
 local CAPABILITY_STATES = { available = true, missing = true, restricted = true, unknown = true, off = true }
 
@@ -415,6 +432,15 @@ local function initialCapabilities()
 		if Compat.api[apiId] and Compat.api[apiId].state == MISSING then gone = gone or (apiId .. " missing") end
 	end
 	setCapability("preAggro", gone and MISSING or UNKNOWN, gone)
+	-- the character's abilities (SPEC-04 §9.8): missing without UnitClassBase or without both known calls;
+	-- Data/AbilityBook.lua proves `available` or `restricted` [probe P15]
+	if Compat.api["unit.ClassBase"] and Compat.api["unit.ClassBase"].state == MISSING then
+		setCapability("abilities", MISSING, "unit.ClassBase missing")
+	elseif Compat.api["spell.Known"] and Compat.api["spell.Known"].state == MISSING then
+		setCapability("abilities", MISSING, "spell.Known missing")
+	else
+		setCapability("abilities", UNKNOWN, nil)
+	end
 end
 
 -- ADDON_LOADED (Core/Init.lua): fills the API table and the capabilities. Never raises; may run again.
@@ -960,6 +986,17 @@ function Unit.Class(unit)
 	return classFile, nil
 end
 
+-- The character's class for the ability table (M16.3, SPEC-04 §9.1 F1): the classFilename, the first value of
+-- UnitClassBase ("WARRIOR"...), or nil and why ("no-unit", "missing", "error", "secret", "nil") [probe P15].
+function Unit.ClassBase(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local classFile, reason = one("UnitClassBase", unit)
+	if reason then return nil, reason end
+	classFile = plainString(classFile)
+	if classFile == nil then return nil, "nil" end
+	return classFile, nil
+end
+
 local ROLES = { TANK = "TANK", HEALER = "HEALER", DAMAGER = "DAMAGER" }
 -- The assigned role: "TANK", "HEALER", "DAMAGER"; nil for NONE (reason "none") or when unknown [probe P9].
 function Unit.Role(unit)
@@ -1023,6 +1060,147 @@ function Group.RaidIndex()
 	local n = plainNumber((one("UnitInRaid", "player")))
 	if n and n >= 1 then return math.floor(n) end
 	return nil
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The character's spells (M16.3, SPEC-04 §9.1 F2-F8, §9.8; ADR 0024 point 3). Used by Data/AbilityBook.lua only, for
+-- the identifiers of Data/Abilities.lua, and only while the `classadvice` switch is on (CA-10). Allocation-free: each
+-- answers the value, or nil and why ("no-spell": not a whole positive number or a secret, never handed to the client;
+-- "no-unit", "missing", "error", "secret", "nil": no answer of the expected type). A secret answer is never kept,
+-- compared or returned (ARC-11), and nothing is guessed: only a readable `true` of F3 makes a tool (CA-01).
+---------------------------------------------------------------------------------------------------------------------
+local Spell = {}
+Compat.Spell = Spell
+
+-- The calls of F3, in the order they are tried: the first that exists answers. Which one says "known" for a lower
+-- rank of a known spell is [probe P15]: this list changes here only. C_SpellBook.IsSpellKnown gets the spell bank of
+-- the book (nil: the client's default, Player; SPEC-09 Q88), IsPlayerSpell the identifier only.
+Spell.KNOWN = { "C_SpellBook.IsSpellKnown", "IsPlayerSpell" }
+-- How many spell calls reached the client (the cost of SPEC-04 §9.8, at most 8 per tip change; numbers only).
+Spell.stats = { calls = 0 }
+local spellStats = Spell.stats
+
+local function spellArg(id)
+	return not IsSecret(id) and type(id) == "number" and id > 0 and id % 1 == 0
+end
+
+-- The first value of path(a, b) under pcall, counted, checked for secrecy.
+local function spellOne(path, a, b)
+	local fn = Resolve(path)
+	if type(fn) ~= "function" then return nil, "missing" end
+	spellStats.calls = spellStats.calls + 1
+	local ok, value = pcall(fn, a, b)
+	if not ok then return nil, "error" end
+	if IsSecret(value) then return nil, "secret" end
+	return value, nil
+end
+
+-- A boolean answer about a spell: true, false, or nil and why.
+local function spellFlag(path, id, b)
+	if not spellArg(id) then return nil, "no-spell" end
+	local value, reason = spellOne(path, id, b)
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
+
+-- F2: whether the identifier exists on this client (C_Spell.DoesSpellExist). For /atw debug only.
+function Spell.Exists(id) return spellFlag("C_Spell.DoesSpellExist", id) end
+
+-- F3: whether the character knows the spell: true, false, or nil and why. The first call of Spell.KNOWN that exists
+-- answers; "missing" when none does. `bank` goes to C_SpellBook.IsSpellKnown only (nil: the client's default).
+function Spell.Known(id, bank)
+	local known = Spell.KNOWN
+	for i = 1, #known do
+		local path = known[i]
+		if type(Resolve(path)) == "function" then
+			if path == "C_SpellBook.IsSpellKnown" then return spellFlag(path, id, bank) end
+			return spellFlag(path, id)
+		end
+	end
+	if not spellArg(id) then return nil, "no-spell" end
+	return nil, "missing"
+end
+
+-- F4: the name the game gives the spell, in the client's language (C_Spell.GetSpellName), or nil and why. Shown,
+-- never kept, saved or put on the Bus (CA-08, CA-09); a secret name is no name (it is not handed to a text).
+function Spell.Name(id)
+	if not spellArg(id) then return nil, "no-spell" end
+	local name, reason = spellOne("C_Spell.GetSpellName", id)
+	if reason then return nil, reason end
+	name = plainString(name)
+	if name == nil then return nil, "nil" end
+	return name, nil
+end
+
+-- F4: the icon of the spell (C_Spell.GetSpellTexture, a fileID), or nil and why.
+function Spell.Icon(id)
+	if not spellArg(id) then return nil, "no-spell" end
+	local icon, reason = spellOne("C_Spell.GetSpellTexture", id)
+	if reason then return nil, reason end
+	if plainNumber(icon) == nil and plainString(icon) == nil then return nil, "nil" end
+	return icon, nil
+end
+
+-- The state of the cooldown object of fn(id, true): "ready", "not-ready", "secret" (the object, or a value in it, is
+-- secret) or "nil" (no object, or an answer of another type). The object stays in this function: never kept,
+-- compared, returned or saved; only its two methods of the dump are asked (LuaDurationObjectAPI).
+local function durationState(fn, id)
+	local duration = fn(id, true)
+	if IsSecret(duration) then return "secret" end
+	local kind = type(duration)
+	if kind ~= "table" and kind ~= "userdata" then return "nil" end
+	local hasSecret = duration:HasSecretValues()
+	if IsSecret(hasSecret) or hasSecret == true then return "secret" end
+	local zero = duration:IsZero()
+	if IsSecret(zero) then return "secret" end
+	if zero == true then return "ready" end
+	if zero == false then return "not-ready" end
+	return "nil"
+end
+
+-- F5: whether the spell is ready (its cooldown, the global cooldown ignored): true (ready), false (not ready), or nil
+-- and why ("secret": the game draws it, F6; "nil", "error", "missing", "no-spell"). CA-02: only a readable answer
+-- says ready or not ready.
+function Spell.Ready(id)
+	if not spellArg(id) then return nil, "no-spell" end
+	local fn = Resolve("C_Spell.GetSpellCooldownDuration")
+	if type(fn) ~= "function" then return nil, "missing" end
+	spellStats.calls = spellStats.calls + 1
+	local ok, how = pcall(durationState, fn, id)
+	if not ok then return nil, "error" end
+	if how == "ready" then return true, nil end
+	if how == "not-ready" then return false, nil end
+	return nil, how
+end
+
+-- F7: whether the spell is usable now (C_Spell.IsSpellUsable, the first value): true, false, or nil and why. Only a
+-- readable false sets a tool aside (CA-03).
+function Spell.Usable(id) return spellFlag("C_Spell.IsSpellUsable", id) end
+
+-- F8: whether `unit` is in range of the spell (C_Spell.IsSpellInRange): true, false, or nil and why ("nil": the
+-- client could not check). Only for the tool shown, only the tooltip's *Out of range now* (CA-11).
+function Spell.InRange(id, unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	return spellFlag("C_Spell.IsSpellInRange", id, unit)
+end
+
+local function handCooldown(cooldown, fn, id)
+	cooldown:SetCooldownFromDurationObject(fn(id, true), true)
+end
+
+-- F6: the cooldown of the spell drawn by the game on a Cooldown widget of the addon (ADR 0024 point 3): the object of
+-- C_Spell.GetSpellCooldownDuration goes to SetCooldownFromDurationObject in the same statement, never read, kept or
+-- compared; this is the only place that hands it over. Returns ok and why not ("no-widget", "no-spell", "missing",
+-- "error"). Used from M16.4 (the Coach strip and the plate's advice line).
+function Spell.FillCooldown(cooldown, id)
+	if IsSecret(cooldown) or type(cooldown) ~= "table" then return false, "no-widget" end
+	if not spellArg(id) then return false, "no-spell" end
+	local fn = Resolve("C_Spell.GetSpellCooldownDuration")
+	if type(fn) ~= "function" then return false, "missing" end
+	spellStats.calls = spellStats.calls + 1
+	if not pcall(handCooldown, cooldown, fn, id) then return false, "error" end
+	return true, nil
 end
 
 ---------------------------------------------------------------------------------------------------------------------

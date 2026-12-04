@@ -29,6 +29,8 @@ local SPEC_IDS = {
 	"plates.ForUnit", "secret.SpellCasting", "plates.Hook", "plates.BarEnums", "plates.EnemyShown", "addon.IsLoaded",
 	-- the wider tank detection (M15.2, SPEC-10 §15.10)
 	"unit.MainTank", "unit.EffectiveTank",
+	-- class-aware advice (M16.3, SPEC-04 §9.1)
+	"unit.ClassBase", "spell.Exists", "spell.Known", "spell.NameIcon", "spell.Cooldown", "spell.Usable", "spell.InRange",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1320,5 +1322,158 @@ describe("the capability `preAggro` (SPEC-07 §9.8, SPEC-01 §8.4)", function()
 	it("is not missing without UnitIsDead: that plate is unknown, the count says why", function()
 		boot(function(M) M.Remove("UnitIsDead") end)
 		deepEq({ C().Capability("preAggro") }, { "unknown", nil })
+	end)
+end)
+
+describe("the character's spells (M16.3, SPEC-04 §9.1 F1-F8, SPEC-01 §8.2)", function()
+	local function SP() return C().Spell end
+
+	it("Unit.ClassBase answers the classFilename, a readable string only", function()
+		Mock.player.class = "ROGUE"
+		deepEq({ C().Unit.ClassBase("player") }, { "ROGUE", nil })
+		for _, mode in ipairs({ "secret", "nil", "error" }) do
+			Mock.spells.Answer("class", mode)
+			local v, why = C().Unit.ClassBase("player")
+			isNil(v, mode)
+			eq(why, mode, mode)
+		end
+		eq(select(2, C().Unit.ClassBase(Mock.Secret("string"))), "no-unit")
+		Mock.Remove("UnitClassBase")
+		eq(select(2, C().Unit.ClassBase("player")), "missing")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Spell.Known says true only for a readable true; anything else is nil and why", function()
+		Mock.spells.Learn(25302)
+		deepEq({ SP().Known(25302) }, { true, nil })
+		deepEq({ SP().Known(11303) }, { false, nil })
+		for _, mode in ipairs({ "secret", "nil", "error", "number" }) do
+			Mock.spells.Answer("known", mode)
+			local v, why = SP().Known(25302)
+			isNil(v, mode)
+			eq(why, mode == "number" and "nil" or mode, mode)
+		end
+		Mock.spells.Answer("known", nil)
+		for _, bad in ipairs({ Mock.Secret("number"), "25302", 0, -1, 1.5 }) do
+			deepEq({ SP().Known(bad) }, { nil, "no-spell" })
+		end
+		eq((Mock.spells.calls.IsSpellKnown or 0), 6, "a bad identifier is never handed to the client")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Spell.Known tries C_SpellBook.IsSpellKnown, then IsPlayerSpell, then says missing", function()
+		Mock.spells.Learn(1857)
+		eq(SP().Known(1857), true)
+		eq(Mock.spells.calls.IsPlayerSpell, nil)
+		Mock.Remove("C_SpellBook.IsSpellKnown")
+		eq(SP().Known(1857), true)
+		eq(Mock.spells.calls.IsPlayerSpell, 1)
+		Mock.Remove("IsPlayerSpell")
+		deepEq({ SP().Known(1857) }, { nil, "missing" })
+		deepEq(SP().KNOWN, { "C_SpellBook.IsSpellKnown", "IsPlayerSpell" })
+	end)
+
+	it("Spell.Exists, Name and Icon answer readable values only", function()
+		eq(SP().Exists(355), true)
+		eq(SP().Name(355), "Spell 355")
+		eq(SP().Icon(355), 130355)
+		Mock.spells.Missing(355, true)
+		eq(SP().Exists(355), false)
+		deepEq({ SP().Name(355) }, { nil, "nil" })
+		deepEq({ SP().Icon(355) }, { nil, "nil" })
+		Mock.spells.Missing(355, false)
+		for _, mode in ipairs({ "secret", "error" }) do
+			Mock.spells.Answer("name", mode)
+			Mock.spells.Answer("icon", mode)
+			Mock.spells.Answer("exists", mode)
+			deepEq({ SP().Name(355) }, { nil, mode }, mode)
+			deepEq({ SP().Icon(355) }, { nil, mode }, mode)
+			deepEq({ SP().Exists(355) }, { nil, mode }, mode)
+		end
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Spell.Ready reads the duration object: ready, not ready, or nil and why; the object is never kept", function()
+		Mock.spells.Learn(10942)
+		deepEq({ SP().Ready(10942) }, { true, nil })
+		Mock.spells.Cooldown(10942, 30)
+		deepEq({ SP().Ready(10942) }, { false, nil })
+		local WHY = { secret = "secret", values = "secret", ["zero-secret"] = "secret", ["nil"] = "nil", error = "error" }
+		for mode, why in pairs(WHY) do
+			Mock.spells.Answer("cooldown", mode)
+			deepEq({ SP().Ready(10942) }, { nil, why }, mode)
+		end
+		Mock.spells.Answer("cooldown", nil)
+		Mock.spells.Answer("cooldown", "secret", 355)
+		deepEq({ SP().Ready(10942) }, { false, nil }, "an answer for one spell only")
+		deepEq({ SP().Ready(Mock.Secret("number")) }, { nil, "no-spell" })
+		Mock.Remove("C_Spell.GetSpellCooldownDuration")
+		deepEq({ SP().Ready(10942) }, { nil, "missing" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Spell.Usable and InRange answer readable booleans; InRange needs a unit", function()
+		Mock.spells.Learn(355)
+		eq(SP().Usable(355), true)
+		Mock.spells.Unusable(355, true)
+		eq(SP().Usable(355), false)
+		eq(SP().InRange(355, "target"), true)
+		Mock.spells.range = false
+		eq(SP().InRange(355, "target"), false)
+		Mock.spells.range = "nil"
+		deepEq({ SP().InRange(355, "target") }, { nil, "nil" })
+		deepEq({ SP().InRange(355, Mock.Secret("string")) }, { nil, "no-unit" })
+		deepEq({ SP().InRange(355) }, { nil, "no-unit" })
+		Mock.spells.range = true
+		for _, mode in ipairs({ "secret", "error" }) do
+			Mock.spells.Answer("usable", mode)
+			Mock.spells.Answer("range", mode)
+			deepEq({ SP().Usable(355) }, { nil, mode })
+			deepEq({ SP().InRange(355, "target") }, { nil, mode })
+		end
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Spell.FillCooldown hands the object to the widget in the same statement, unread, secret or not", function()
+		local given = {}
+		local widget = { SetCooldownFromDurationObject = function(_, d, clearIfZero)
+			eq(clearIfZero, true)
+			given[#given + 1] = issecretvalue(d) and "secret" or (rawget(d, "__duration") and "object" or "other")
+		end }
+		deepEq({ SP().FillCooldown(widget, 10942) }, { true, nil })
+		Mock.spells.Answer("cooldown", "secret")
+		deepEq({ SP().FillCooldown(widget, 10942) }, { true, nil })
+		deepEq(given, { "object", "secret" })
+		Mock.spells.Answer("cooldown", "error")
+		deepEq({ SP().FillCooldown(widget, 10942) }, { false, "error" })
+		deepEq({ SP().FillCooldown(nil, 10942) }, { false, "no-widget" })
+		deepEq({ SP().FillCooldown(widget, "x") }, { false, "no-spell" })
+		Mock.Remove("C_Spell.GetSpellCooldownDuration")
+		deepEq({ SP().FillCooldown(widget, 10942) }, { false, "missing" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("counts every spell call that reaches the client", function()
+		local before = SP().stats.calls
+		SP().Known(1)
+		SP().Ready(1)
+		SP().Usable(1)
+		SP().Known("x")
+		eq(SP().stats.calls - before, 3)
+	end)
+end)
+
+describe("the capability `abilities` (SPEC-04 §9.8, SPEC-01 §8.4)", function()
+	it("starts unknown with the calls, missing without the class or both known calls", function()
+		eq(C().Capability("abilities"), "unknown")
+		boot(function(M) M.Remove("UnitClassBase") end)
+		deepEq({ C().Capability("abilities") }, { "missing", "unit.ClassBase missing" })
+		boot(function(M) M.Remove("C_SpellBook.IsSpellKnown") end)
+		eq(C().Capability("abilities"), "unknown", "IsPlayerSpell is enough")
+		boot(function(M)
+			M.Remove("C_SpellBook.IsSpellKnown")
+			M.Remove("IsPlayerSpell")
+		end)
+		deepEq({ C().Capability("abilities") }, { "missing", "spell.Known missing" })
 	end)
 end)

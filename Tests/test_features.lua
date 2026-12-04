@@ -12,8 +12,10 @@ local function A() return AzerothThreatwarden end
 -- on from v0.9.0 (owner's decision of 2026-11-30, ADR 0014). `aggrolost` (M10.2) on from v0.10.0
 -- (owner's decision of 2026-11-30, ADR 0014). `timetopull` (M11.2) stays off until M11.R (v1.3.0, after v1.0.0).
 -- `rolesignals` (M12.2) on from v0.12.0 (M12.R). `plates` (M14.3) and `preaggro` (M13.3) ship off in v0.14.0
--- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13.
-local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget",
+-- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13. `classadvice`
+-- (M16.3) stays off until M16.R and the answer of P15.
+local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "classadvice", "coach", "export", "heatmap",
+	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
 local SHIPPED_ON = { plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
@@ -67,13 +69,14 @@ describe("a part that is switched off", function()
 	local GAME_EVENTS = { "UNIT_THREAT_LIST_UPDATE", "UNIT_THREAT_SITUATION_UPDATE", "PLAYER_TARGET_CHANGED",
 		"UNIT_TARGET", "GROUP_ROSTER_UPDATE", "ENCOUNTER_START", "ENCOUNTER_END", "NAME_PLATE_UNIT_ADDED",
 		"NAME_PLATE_UNIT_REMOVED", "NAME_PLATE_CREATED", "UNIT_FACTION", "UNIT_CLASSIFICATION_CHANGED", "UNIT_HEALTH",
-		"RAID_TARGET_UPDATE" }
+		"RAID_TARGET_UPDATE", "SPELLS_CHANGED", "LEARNED_SPELL_IN_SKILL_LINE", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE",
+		"SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "UPDATE_SHAPESHIFT_FORM" }
 
 	before_boot(function(M)
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
 			timeline = false, replay = false, analytics = false, export = false, multitarget = false, profiles = false,
 			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false, timetopull = false,
-			rolesignals = false, plates = false, preaggro = false, platethreat = false }
+			rolesignals = false, plates = false, preaggro = false, platethreat = false, classadvice = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()
@@ -249,5 +252,39 @@ describe("the pre-aggro count switched off (M13.3, SPEC-07 PA-09)", function()
 		for _, section in ipairs(A().debugSections) do titles[section.title] = true end
 		falsy(titles["Pre-aggro"], "no debug section")
 		Mock.ns.Config.db.account.settings.mobs.preAggro = nil
+	end)
+end)
+
+describe("class-aware advice switched off (M16.3, SPEC-04 CA-10)", function()
+	before_boot(function(M)
+		M.player.class = "ROGUE"
+		M.spells.Learn(25302, 1857)
+	end)
+
+	it("ships off: no listener, no spell event, no spell or class call, no book and no debug section", function()
+		eq(A().Features.On("classadvice"), false)
+		local B = Mock.ns.AbilityBook
+		falsy(B.enabled)
+		falsy(B.active)
+		for _, event in ipairs({ "SPELLS_CHANGED", "LEARNED_SPELL_IN_SKILL_LINE", "PLAYER_LEVEL_UP",
+			"PLAYER_TALENT_UPDATE", "SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "UPDATE_SHAPESHIFT_FORM" }) do
+			eq(Mock.Listeners(event), 0, event)
+			Mock.Fire(event)
+		end
+		Mock.ns.Config:Set("account.settings.coach.enabled", false)
+		Mock.ns.Config:Set("account.settings.coach.enabled", true)
+		local pull = Fight.new{ mobs = { { key = "boss", tokens = { "target" } } } }
+		pull:at(0):start():threat("boss", "player", 900)
+		pull:at(5):stop()
+		pull:finish()
+		local calls = 0
+		for _, n in pairs(Mock.spells.calls) do calls = calls + n end
+		eq(calls, 0, "no call of F1-F8")
+		eq(B.Count(), 0)
+		eq(#B.rows, 0)
+		eq(B.stats.rebuilds, 0)
+		local titles = {}
+		for _, section in ipairs(A().debugSections) do titles[section.title] = true end
+		falsy(titles.Advice, "no debug section")
 	end)
 end)

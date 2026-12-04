@@ -95,11 +95,21 @@ the probe, not run in the game). Nothing of the addon is built yet.*
   change, each with *ready*, *not ready* or *not readable*; the *Advice* section of `/atw debug`; spells and
   cooldowns in the mock client.
 - Done when:
-  - [ ] An unknown, missing or secret answer never yields an ability; every class of the table has a test; with the
+  - [x] An unknown, missing or secret answer never yields an ability; every class of the table has a test; with the
     switch off nothing is read.
 - Tests: `test_abilities.lua`, `test_ability_book.lua`; additions to `test_compat.lua`, `test_api_boundary.lua`,
   `test_features.lua`, `test_mock_game.lua`.
 - Real client: P15; the book on real characters.
+- *Done (offline, 2026-12-04)*: switch `classadvice` (off). `Data/Abilities.lua`: R1–R13 of SPEC-04 §9.4, codes and
+  identifiers only (the test reads the rows from the specification). `Core/Compat.lua`: seven entries of SPEC-01 §8.2
+  (92 APIs), `Compat.Unit.ClassBase`, `Compat.Spell.Exists`, `Known` (`Spell.KNOWN`: `C_SpellBook.IsSpellKnown`, then
+  `IsPlayerSpell`), `Name`, `Icon`, `Ready` (the duration object's `HasSecretValues`, `IsZero`, never kept), `Usable`,
+  `InRange`, `FillCooldown` (the only hand-over of the object, for M16.4), the capability `abilities`.
+  `Data/AbilityBook.lua`: the highest rank known per row, `For(kind)`, `Check`/`Watch` (ready, not ready, not readable;
+  usable), rebuilt at the five events of F11 and the watched tool checked at the three readiness events, each at most
+  once a second; `ABILITY_BOOK_CHANGED`; the *Advice* section of `/atw debug` (row codes and identifiers, never a name).
+  Reads nothing with the switch, the Coach or `settings.advice.enabled` off. Mock client `Tests/mock/58_spells.lua`.
+  Not run in the game.
 
 ### M16.4 — The Coach shows a known threat tool
 - Branch: `step/m16-4-coach-tools`

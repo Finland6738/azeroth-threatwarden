@@ -42,6 +42,8 @@
 --   PLATE_ADDED(unit, kind), PLATE_REMOVED(unit), PLATE_CHANGED(unit, what), PLATE_UPDATE(unit, part)
 --                                   Data/Plates.lua (M14.3, SPEC-10 §4.1), with a consumer: a nameplate token and fixed
 --                                   words, never a name, a GUID or a value.
+--   ABILITY_BOOK_CHANGED()          Data/AbilityBook.lua (M16.3, `classadvice` switch, SPEC-04 §9.8): the class, a known
+--                                   tool or the readiness of the watched tool changed; no argument (never a spell name).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

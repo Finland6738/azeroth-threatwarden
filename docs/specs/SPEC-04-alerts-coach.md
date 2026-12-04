@@ -1138,6 +1138,16 @@ Dettaglio in [SPEC-02 §3.19](SPEC-02-data-model-storage.md#319-le-chiavi-dei-co
   genere (nessuna chiamata); al più **8 chiamate** del gioco a ogni cambio di consiglio con strumento; nessuna
   allocazione dopo il riscaldamento (ARC-06). Misura offline in M16.4 (`Tests/long/test_alerts_raid.lua` con
   l'interruttore acceso): il tick del monitor non cresce.
+- **Fatto in M16.3** (2026-12-04): `Data/AbilityBook.lua` legge solo con `classadvice`, il Coach (interruttore e
+  `settings.coach.enabled`) e `settings.advice.enabled` accesi; finché M16.5 non aggiunge la chiave, `nil` vale come il
+  suo predefinito (acceso). Gli strumenti sono tabelle fatte una volta per classe e riusate (`{ row, kind, id, area,
+  target, ready, usable }`, `id` = l'identificativo conosciuto); `AbilityBook.Check(tool)` chiede F5 e F7 (al più 2
+  chiamate) e scrive `ready` (`ready`, `not-ready`, `not-readable`) e `usable` (`true`, `false`, `nil`);
+  `AbilityBook.Watch(tool)` tiene uno strumento da ricontrollare agli eventi della prontezza. Un evento che arriva meno
+  di un secondo dopo l'ultima ricostruzione (o l'ultimo controllo) aspetta la fine del secondo: una sola ricostruzione
+  in più. `Compat.Spell.KNOWN` (le chiamate di F3, la prima che esiste risponde) e `AbilityBook.BANK` (`nil`: il libro
+  `Player` predefinito, Q88) sono le due costanti che P15 può cambiare. Nessuna allocazione in una ricostruzione o in un
+  controllo dopo il riscaldamento (misurato offline).
 
 ### 9.9 Test per step
 

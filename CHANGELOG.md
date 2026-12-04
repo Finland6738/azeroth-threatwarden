@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.16.0`, behind the `classadvice` switch)
 
+- M16.3: **the ability table and the ability book**, behind the new `classadvice` switch (**off**: nothing changes,
+  no spell is asked). The table lists, per class, the threat tools of the specification by spell identifier only. The
+  book asks the game which of them the character knows (the highest rank known), rebuilt when the spells change; for
+  the one tool the Coach will show it asks whether it is ready, not ready or not readable (the game may hide it) and
+  whether it is usable now. An unknown, missing or secret answer never makes a tool. `/atw debug` gets an *Advice*
+  section with the class, each row's identifier or why it is not known, and the readiness answers, never a spell name.
+  The Coach does not use it yet (M16.4). Nothing verified in game yet.
 - M16.2: probe check **P15**, known spells and cooldowns (`tools/probe/AzTw_Probe/Checks_Spells.lua`, development
   only, never distributed; the addon is unchanged). `/atwp run P15` reads the character's class, whether every spell
   identifier of the ability table exists and the game's name for it, and, for the identifiers of the character's own

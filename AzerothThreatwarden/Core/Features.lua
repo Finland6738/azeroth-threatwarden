@@ -45,6 +45,10 @@
 --                    the wider tank detection of the scanner (main tank, the game's tank aura, §15.10, Q83); effective
 --                    only with `plates` (Features.PlateThreat); off, the plates are those of v0.14.0, nothing is read
 --                    or registered for them and the designated tanks are the assigned roles only (PT-10)   M15.R, on since v0.15.0
+--   classadvice      class-aware advice (SPEC-04 §9): the ability table (Data/Abilities.lua) and the book of the tools
+--                    the character knows (Data/AbilityBook.lua), the *Advice* section of /atw debug; from M16.4 the
+--                    Coach names a known tool; off, no spell call is made, no spell event is registered, no book is
+--                    made and the Coach is that of v0.15.0 (CA-10)   M16.R, only with the answer of P15
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -70,6 +74,7 @@ local Features = {
 	plates = true,
 	preaggro = false,
 	platethreat = true,
+	classadvice = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
