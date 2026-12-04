@@ -141,6 +141,19 @@ Oltre a ogni riga della tabella qui sopra:
 - Quali valori il gioco tiene segreti sulle targhe, e se nascondere la sua targa è sicuro in combattimento, è la
   verifica aperta P14.
 
+## Consigli per la tua classe
+
+*In arrivo nella `v0.16.0`* (spenti fino ad allora), non verificati in gioco
+([[Avvisi e Coach|Alerts-and-Coach-it#consigli-per-la-tua-classe]]):
+
+- **Si sa:** quali abilità della tabella dell'addon il tuo personaggio conosce; se una è pronta, usabile o a portata,
+  solo dove il gioco lo lascia leggere a un addon.
+- **Non si sa mai:** se un'abilità **ha funzionato** (resistita, mancata, immune), quanta threat ha tolto o se il suo
+  effetto è già attivo. Il combat log non c'è. Il consiglio dice *puoi*, mai che cosa succederà.
+- La tabella viene da Classic Era e per Forever può essere sbagliata: un identificativo che il gioco non conosce non
+  mostra nulla. Quali incantesimi conosce, e quali valori tiene segreti, è la verifica aperta P15.
+- Le abilità di famigli, razze e oggetti non ci sono; Mago e Stregone non hanno strumenti.
+
 ## Altri addon
 
 Azeroth Threatwarden è indipendente: non richiede altri addon e non scambia dati con nessuno. Non copia nulla da altri

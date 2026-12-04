@@ -332,6 +332,18 @@ ns.Locale.Register("itIT", {
 	SET_SIGNALS_NOTE = "I segnali che richiederebbero il combat log o nominerebbero le abilità non ci sono. Vedi il manuale.",
 	SET_SIGNALS_NEEDS_FOCUS = "Serve il Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Serve il Time-to-Pull",
+	-- The Advice card (M16.5, SPEC-04 §9.7, switch `classadvice`)
+	SET_ADVICE = "Consigli",
+	SET_ADVICE_ENABLED = "Consigli per la tua classe",
+	SET_ADVICE_DROP = "Azzera la threat (danni, guaritore)",
+	SET_ADVICE_LOWER = "Riduce la threat (danni, guaritore)",
+	SET_ADVICE_TAUNT = "Riprende il mob (tank)",
+	SET_ADVICE_PROTECT = "Protegge un altro (tank)",
+	SET_ADVICE_NOTE = "Il Coach nomina solo abilità che il tuo personaggio conosce. Se una ha funzionato non si può sapere.",
+	SET_ADVICE_KNOWN = "Strumenti conosciuti: %d",
+	SET_ADVICE_NONE = "Nessuno strumento di threat conosciuto per questo personaggio",
+	SET_ADVICE_UNAVAILABLE = "Non disponibile",
+
 	REPORT_METRIC_DROPS = "Cali della percentuale",
 	REPORT_NO_DROP = "Nessun calo registrato",
 	REPORT_DROPS_TOTAL = "%s registrati",

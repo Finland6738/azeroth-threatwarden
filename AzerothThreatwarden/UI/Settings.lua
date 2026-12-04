@@ -5,7 +5,7 @@
 -- Changes: the cards are Threatwarden's own (Appearance, Language, Profile while the `profiles` switch is on (SPEC-07
 -- §4.6), Window, Combat view while zero-clutter is on (SPEC-03 §7.7: it takes over *When the window shows* from the
 -- Monitor card), Monitor while the `monitor` switch is on,
--- Alerts while the `alerts` switch is on (SPEC-04 §4.2, its Coach switch with `coach`), Recording while the
+-- Alerts while the `alerts` switch is on (SPEC-04 §4.2, its Coach switch with `coach`), Signals, Advice while the `classadvice` and `coach` switches are on (SPEC-04 §9.7), Recording while the
 -- `recording` switch is on (SPEC-05 §3.6), Heatmap while the `heatmap` switch is on (SPEC-07 §3.5), Reset;
 -- Appearance has Colours and Marks while the `accessibility` switch is on (SPEC-07 §5.4)); no model file, because every
 -- value
@@ -27,7 +27,7 @@
 --                                          has none.
 --
 -- Bus: emits SETTINGS_CHANGED(key) after the player changes an option; listens CONFIG_LOADED, CONFIG_CHANGED,
--- THEME_CHANGED, DEMO_CHANGED, ENTERING_WORLD, PROFILE_CHANGED, PROFILE_ROLE_READ, RAID_FRAMES_READ and, with the
+-- THEME_CHANGED, DEMO_CHANGED, ENTERING_WORLD, PROFILE_CHANGED, PROFILE_ROLE_READ, RAID_FRAMES_READ, ABILITY_BOOK_CHANGED and, with the
 -- Recording card, SESSIONS_CHANGED, SESSION_STARTED and
 -- SESSION_ENDED; with the Combat view card, registered when it is first built so that they run after
 -- Data/Clutter.lua's, COMBAT_STARTED, COMBAT_ENDED, GROUP_CHANGED, PROFILE_ROLE_READ and CLUTTER_CHANGED; ENTERING_WORLD (the game's own threat warning is read again) to repaint the pages
@@ -57,6 +57,7 @@ local function get(path) return config() and config():Get(path) end
 local function monitorOn() return ns.Features ~= nil and ns.Features.On("monitor") end
 local function alertsOn() return ns.Features ~= nil and ns.Features.On("alerts") end
 local function coachOn() return ns.Features ~= nil and ns.Features.On("coach") end
+local function adviceOn() return ns.Features ~= nil and ns.Features.On("classadvice") and ns.AbilityBook ~= nil end
 local function signalsOn() return ns.Features ~= nil and ns.Features.On("rolesignals") end
 local function pullOn() return ns.Features ~= nil and ns.Features.On("timetopull") end
 local function platesOn() return ns.Features ~= nil and ns.Features.On("plates") and ns.Plates ~= nil end
@@ -1010,6 +1011,61 @@ local function refreshSignals(f)
 	f.sigNeedsFocus:SetShown(not focusOn())
 end
 
+local ADVICE = "account.settings.advice."
+local ADVICE_KINDS = { "drop", "lower", "taunt", "protect" }
+
+-- The *Advice* card (M16.5, SPEC-04 §9.7), after *Signals*, only with the `classadvice` and `coach` switches: class-aware
+-- advice on or off, one switch per kind of tool with the role that sees it, the note about what cannot be known and what
+-- the ability book knows now. Saved into the active profile like the other cards. With the Coach off the controls stay
+-- on screen, inactive; with the advice off the kinds do (refreshAdvice).
+local function buildAdvice(view, f, page)
+	local card = View.StackCard(page.frame)
+	View.CardText(card, "H2", "text-1", L["SET_ADVICE"], 0)
+	f.advEnabled = switch(view, card, ADVICE .. "enabled", L["SET_ADVICE_ENABLED"])
+	for _, kind in ipairs(ADVICE_KINDS) do
+		f["adv_" .. kind] = switch(view, card, ADVICE .. kind, L["SET_ADVICE_" .. kind:upper()])
+	end
+	View.CardText(card, "Small", "text-3", L["SET_ADVICE_NOTE"], 12)
+	f.advStatus = View.CardText(card, "Small", "text-2", "", 8)
+	statusLine(card)
+	return card
+end
+
+-- What the book knows now: nothing while it does not read (the line is hidden), "Not available" when the class or the
+-- known call cannot be read, else how many tools.
+local function adviceStatus()
+	local Book = ns.AbilityBook
+	if not Book.active then return nil end
+	local count = Book.Count()
+	if count > 0 then return L["SET_ADVICE_KNOWN"]:format(count) end
+	if not Book.class then return L["SET_ADVICE_UNAVAILABLE"] end
+	for _, entry in ipairs(Book.rows) do
+		if entry.status == "not-readable" then return L["SET_ADVICE_UNAVAILABLE"] end
+	end
+	return L["SET_ADVICE_NONE"]
+end
+
+local function refreshAdvice(f)
+	local defaults = ns.Config.ADVICE_DEFAULTS
+	local function value(key)
+		local v = get(ADVICE .. key)
+		if v == nil then v = defaults[key] end
+		return v == true
+	end
+	local coach = get("account.settings.coach.enabled") ~= false
+	local enabled = value("enabled")
+	f.advEnabled.control:SetOn(enabled, true)
+	f.advEnabled.control:SetEnabled(coach)
+	for _, kind in ipairs(ADVICE_KINDS) do
+		local row = f["adv_" .. kind]
+		row.control:SetOn(value(kind), true)
+		row.control:SetEnabled(coach and enabled)
+	end
+	local status = adviceStatus()
+	f.advStatus:SetText(status or "")
+	f.advStatus:SetShown(status ~= nil)
+end
+
 local RECORDING = "account.settings.recording."
 local KB_STEP = 512      -- the size limit moves in steps of 0.5 MB
 
@@ -1179,6 +1235,7 @@ local function refreshSettings(view, f)
 	if f.platesEnabled then refreshPlates(f) end
 	if f.cooldown then refreshAlerts(f) end
 	if f.sigDrop then refreshSignals(f) end
+	if f.advEnabled then refreshAdvice(f) end
 	if f.when then refreshRecording(f) end
 
 	local cfg = config()
@@ -1228,6 +1285,10 @@ local function buildSettingsPage(holder, view)
 	if alertsOn() and coachOn() and signalsOn() then
 		f.signalsCard = buildSignals(view, f, page)
 		page.cards[#page.cards + 1] = f.signalsCard
+	end
+	if alertsOn() and coachOn() and adviceOn() then
+		f.adviceCard = buildAdvice(view, f, page)
+		page.cards[#page.cards + 1] = f.adviceCard
 	end
 	if recordingOn() then
 		f.recordingCard = buildRecording(view, f, page)
@@ -1407,6 +1468,8 @@ if ns.Bus then
 	ns.Bus.On("PROFILE_CHANGED", View.RefreshAll)
 	ns.Bus.On("PROFILE_ROLE_READ", View.RefreshAll)
 	ns.Bus.On("RAID_FRAMES_READ", View.RefreshAll)
+	-- the Advice card's line: made again when the book changes (a change of the spells or of its settings)
+	ns.Bus.On("ABILITY_BOOK_CHANGED", View.RefreshAll)
 end
 if ns.OnEnable then ns.OnEnable(function() View.RegisterPanel() end) end
 if ns.addon then

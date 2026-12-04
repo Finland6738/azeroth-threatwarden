@@ -12,7 +12,7 @@ no known tool gets the general advice only.
 
 *State (2026-12-04): M16.1 done (the specification, SPEC-04 §9; probe question P15 in SPEC-08 §1); M16.2 done (P15 in
 the probe, not run in the game); M16.3 and M16.4 done offline (the table, the book, the tool in the Coach strip and on
-the plate), behind `classadvice` (off).*
+the plate), behind `classadvice` (off); M16.5 done offline (card, manual, per-class list).*
 
 > **Decided by the owner (2026-12-02).** This reverses the rule that the Coach never names an ability (SPEC-09 Q11,
 > Q42; ADR 0003 point 5): it may name an ability **the character knows**. Proposed and accepted: when the cooldown is
@@ -142,9 +142,13 @@ the plate), behind `classadvice` (off).*
   (what is known, what is never known: whether an ability worked); `docs/checklists/abilities.md`, the list to check
   the table class by class in the game.
 - Done when:
-  - [ ] Every setting acts at once and survives `/reload`; the per-class list covers every row of the table.
+  - [x] Every setting acts at once and survives `/reload`; the per-class list covers every row of the table.
 - Tests: additions to `test_settings.lua`, `test_config.lua`, `test_profiles.lua`, `test_ui_texts.lua`.
 - Real client: the card in both languages; the per-class list.
+- *Done (offline, 2026-12-04)*: card *Advice* after *Signals* (on or off, the four kinds, the note, the book's status
+  line); `settings.advice.*` in `Config.ADVICE_DEFAULTS` and the role profiles, no new schema; wiki *Alerts and Coach*,
+  *Limits and Compatibility* and *Settings* in both languages; `docs/checklists/abilities.md` (a test keeps one entry
+  per row R1–R13); preview `settings-advice`. Switch `classadvice` still off. Not run in the game.
 
 ### M16.6 — In-game checklist M16
 - Branch: `step/m16-6-checklist`

@@ -99,8 +99,9 @@ Di base gli avvisi parlano solo del nemico che il monitor segue. Accendi **Avvis
 Un consiglio alla volta per il tuo ruolo (tank, DPS o guaritore), per esempio *Threat in aumento: valuta di ritardare il
 burst*, *Rallenta: meno danni, meno lanci o rank più bassi* (dall'82 %), *A un passo dall'aggro: smetti di fare danni per
 un attimo* (dal 91 %; un guaritore legge *curare* invece di *fare danni*) o, per un tank, *il secondo potrebbe
-superarti*. Ogni consiglio ha il suo motivo. Non nomina mai un'abilità o
-una classe (l'unico consiglio sugli incantesimi è il generico *rank più bassi*), e dice *Dati insufficienti per formulare un consiglio* (con il perché) quando il gioco non dà abbastanza.
+superarti*. Ogni consiglio ha il suo motivo. Le sue parole non nominano mai
+un'abilità o una classe (dalla `v0.16.0` può mostrare un'[abilità che il tuo personaggio
+conosce](#consigli-per-la-tua-classe), con il nome dato dal gioco), e dice *Dati insufficienti per formulare un consiglio* (con il perché) quando il gioco non dà abbastanza.
 
 ![Dati insufficienti per formulare un consiglio, e il perché](../specs/mockups/previews/coach-unknown-nebula.webp)
 
@@ -108,6 +109,42 @@ una classe (l'unico consiglio sugli incantesimi è il generico *rank più bassi*
 
 Quali dati di threat dia WoW Forever è ancora da verificare: con dati *solo stato* i messaggi non hanno numeri, e con
 dati illeggibili non c'è nulla di cui avvisare.
+
+## Consigli per la tua classe
+
+> **In arrivo nella `v0.16.0`**: nella versione attuale è spento. Non verificati in gioco.
+
+In Attenzione e Pericolo il Coach può aggiungere al consiglio **un'abilità che il tuo personaggio conosce**, per la sua
+threat. La sua icona, con sopra il cooldown disegnato dal gioco, e il suo nome (dato dal gioco, nella lingua del gioco)
+stanno a destra del consiglio nella striscia; su una targa di Plateswarden seguono le poche parole sopra il nome. Il
+consiglio generale resta identico, parola per parola.
+
+| Genere | Per | Quando | Il tooltip dice |
+|---|---|---|---|
+| Azzera la threat | DPS, guaritore | il nemico è su di te | *Puoi usare …: può azzerare la tua threat.* |
+| Riduce la threat | DPS, guaritore | Attenzione, Pericolo, il nemico su di te, o un guaritore alto su più nemici | *Puoi usare …: può ridurre la tua threat.* |
+| Riprende il mob | tank | qualcun altro ha il mob o è sopra di te | *Puoi usare … per provare a riprendere il mob.* |
+| Protegge un altro | tank | il secondo della lista è vicino | *Puoi usare … su …: può ridurre la sua threat.* |
+
+**Che cosa sa l'addon**
+
+- Quali abilità della sua tabella **il tuo personaggio conosce**, al rank più alto conosciuto. Tutto ciò a cui il gioco
+  non risponde in modo chiaro vale come non conosciuto.
+- Se l'abilità è pronta, **solo quando il gioco lo lascia leggere a un addon**. Altrimenti il tooltip dice *Se è pronta:
+  guarda la sua icona.*
+- Se è usabile ora (postura, forma, risorse) e, nel tooltip, *Ora fuori portata*, quando il gioco lo dice.
+
+**Che cosa non sa mai**
+
+- **Se un'abilità ha funzionato** (resistita, mancata, immune) o quanta threat ha tolto: il combat log non c'è. Il
+  tooltip finisce sempre con *Se funziona non si può sapere.*
+- Se l'effetto è già attivo su di te o sull'altro giocatore.
+- Nulla delle abilità di famigli, razze o oggetti: non sono nella tabella.
+
+La tabella viene da Classic Era, che non è Forever: va ancora provata in gioco classe per classe
+([lista per classe](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/abilities.md), in
+inglese). Mago e Stregone non vi hanno strumenti e ricevono solo il consiglio generale. I consigli, o un solo genere di
+strumento, si spengono nella [[card Consigli|Settings-it#consigli]].
 
 ## Segnali di ruolo
 

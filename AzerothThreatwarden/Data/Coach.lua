@@ -89,7 +89,7 @@ for id in pairs(Rules.BY_ID) do Coach.stats.rules[id] = 0 end
 local tool = { kind = false, row = false, id = false, ready = false, inRange = nil, demo = false, seq = 0 }
 local toolName, toolIcon = nil, nil
 local aside = nil             -- a tool preferred to the one shown but set aside as not ready or not usable
-local kinds = {}              -- settings.advice.<kind>: false only when saved off (CA-06; the keys arrive with M16.5)
+local kinds = {}              -- settings.advice.<kind>: false only when saved off (CA-06)
 
 local function on()
 	return ns.Features ~= nil and ns.Features.On("coach")

@@ -97,7 +97,8 @@ By default the alerts speak only about the enemy the monitor follows. Turn on **
 
 One tip at a time for your role (tank, damage dealer or healer), for example *Threat rising: consider delaying your
 burst*, *Ease off: less damage, fewer casts or lower ranks* (from 82 %), *Very close to taking aggro: stop damage for a
-moment* (from 91 %; a healer reads *healing* instead of *damage*) or, for a tank, *the second may overtake you*. Every tip has its reason. It never names an ability or a class (the one advice about spells is the generic *lower ranks*),
+moment* (from 91 %; a healer reads *healing* instead of *damage*) or, for a tank, *the second may overtake you*. Every tip has its reason. Its own words never name an ability or a class (from `v0.16.0` it can show an
+[ability your character knows](#class-aware-advice), named by the game),
 and it says *Not enough data for advice* (with why) when the game does not give enough.
 
 ![Not enough data for advice, and why](../specs/mockups/previews/coach-unknown-nebula.webp)
@@ -106,6 +107,42 @@ and it says *Not enough data for advice* (with why) when the game does not give 
 
 Which threat data WoW Forever gives is still being checked: with *state only* data the messages have no numbers, and
 with unreadable data there is nothing to alert about.
+
+## Class-aware advice
+
+> **Coming in `v0.16.0`**: switched off in the current release. Not verified in the game.
+
+In Warning and Danger the Coach can add to its advice **one ability your character knows**, for its threat. Its icon,
+with the game's own cooldown drawn on it, and its name (from the game, in the game's language) stand at the right of
+the advice in the strip; on a Plateswarden plate they follow the short words above the name. The general advice stays as
+it is, word for word.
+
+| Kind | For | When | The tooltip says |
+|---|---|---|---|
+| Drops threat | damage dealer, healer | the enemy is on you | *You can use …: it can drop your threat.* |
+| Lowers threat | damage dealer, healer | Warning, Danger, the enemy on you, or a healer high on several mobs | *You can use …: it can lower your threat.* |
+| Takes the mob back | tank | someone else has the mob or is above you | *You can use … to try to take the mob back.* |
+| Protects another | tank | the second on the list is close | *You can use … on …: it can lower their threat.* |
+
+**What the addon knows**
+
+- Which abilities of its table **your character knows**, at the highest rank known. Anything the game does not answer
+  clearly counts as not known.
+- Whether the ability is ready, **only when the game lets an addon read it**. Otherwise the tooltip says *Whether it is
+  ready: see its icon.*
+- Whether it is usable now (stance, form, resources) and, in the tooltip, *Out of range now*, when the game says so.
+
+**What it never knows**
+
+- **Whether an ability worked** (resisted, missed, immune) or how much threat it removed: there is no combat log. The
+  tooltip always ends with *Whether it works cannot be known.*
+- Whether the effect is already on you or on the other player.
+- Anything about pet, racial or item abilities: they are not in the table.
+
+The table comes from Classic Era, which is not Forever: it is still to be checked class by class in the game
+([per-class list](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/abilities.md)). Mage
+and Warlock have no tool in it and get the general advice only. Turn the advice, or one kind of tool, off in the
+[[Advice card|Settings#advice]].
 
 ## Role signals
 

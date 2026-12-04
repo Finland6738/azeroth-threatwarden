@@ -16,7 +16,8 @@
 --                                               recording = { enabled, when, rate, maxSessions, maxKB, notice },
 --                                               heatmap = { rows, raidFrames }, palette, marks,
 --                                               view = { minimal, focus, strip },
---                                               signals = { otherMob, spread, drop } },
+--                                               signals = { otherMob, spread, drop },
+--                                               advice = { enabled, drop, lower, taunt, protect } },
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
 --   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
@@ -160,6 +161,17 @@ Config.SIGNALS_DEFAULTS = {
 	drop = true,
 }
 
+-- Class-aware advice (M16.5, SPEC-04 §9.7, SPEC-02 §3.19): the tools in the Coach and one key per kind of tool. The one
+-- place of the defaults; written with the `classadvice` switch off too, with no new schema; in the profiles, on in all
+-- three presets (the Coach's role picks the kinds a player sees).
+Config.ADVICE_DEFAULTS = {
+	enabled = true,
+	drop = true,
+	lower = true,
+	taunt = true,
+	protect = true,
+}
+
 -- The role profiles (schema 7 of the account, 3 of the character; SPEC-07 §4, SPEC-02 §3.11, ADR 0020, Q28). Three
 -- profiles named after the game's roles; a profile holds a value for each key of PROFILE_KEYS (paths below
 -- `account.settings.`, in the same shape as the settings). PRESETS is the one place of what each holds when new: the
@@ -179,8 +191,9 @@ Config.PROFILE_KEYS = {
 	"heatmap.rows", "heatmap.raidFrames",
 	"view.focus", "view.strip",
 	"signals.otherMob", "signals.spread", "signals.drop",
+	"advice.enabled", "advice.drop", "advice.lower", "advice.taunt", "advice.protect",
 }
-Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap", "view", "signals" }   -- the tables of a profile
+Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap", "view", "signals", "advice" }   -- the tables of a profile
 -- "monitor.warning" -> { "monitor", "warning" }, split once (the keys are a fixed list).
 Config.PROFILE_KEY_PARTS = {}
 for _, key in ipairs(Config.PROFILE_KEYS) do
@@ -202,6 +215,9 @@ local function preset(pinSelf, onlyTarget)
 		view = { focus = Config.VIEW_DEFAULTS.focus, strip = Config.VIEW_DEFAULTS.strip },
 		signals = { otherMob = Config.SIGNALS_DEFAULTS.otherMob, spread = Config.SIGNALS_DEFAULTS.spread,
 			drop = Config.SIGNALS_DEFAULTS.drop },
+		advice = { enabled = Config.ADVICE_DEFAULTS.enabled, drop = Config.ADVICE_DEFAULTS.drop,
+			lower = Config.ADVICE_DEFAULTS.lower, taunt = Config.ADVICE_DEFAULTS.taunt,
+			protect = Config.ADVICE_DEFAULTS.protect },
 	}
 end
 Config.PRESETS = {
@@ -283,6 +299,7 @@ Config.defaults = {
 			marks = "both",           -- schema 7 (M8.4 uses it)
 			view = {},                -- filled from VIEW_DEFAULTS below (schema 9, M9)
 			signals = {},             -- filled from SIGNALS_DEFAULTS below (M12.2, no new schema)
+			advice = {},              -- filled from ADVICE_DEFAULTS below (M16.5, no new schema)
 			plates = {},              -- filled from PLATES_DEFAULTS below (M14.7, no new schema)
 		},
 		profiles = {},                -- the three PRESETS below (schema 7, M8.2)
@@ -318,6 +335,7 @@ for key, value in pairs(Config.MOBS_DEFAULTS) do Config.defaults.account.setting
 for key, value in pairs(Config.HEATMAP_DEFAULTS) do Config.defaults.account.settings.heatmap[key] = value end
 for key, value in pairs(Config.VIEW_DEFAULTS) do Config.defaults.account.settings.view[key] = value end
 for key, value in pairs(Config.SIGNALS_DEFAULTS) do Config.defaults.account.settings.signals[key] = value end
+for key, value in pairs(Config.ADVICE_DEFAULTS) do Config.defaults.account.settings.advice[key] = value end
 for key, value in pairs(Config.PLATES_DEFAULTS) do Config.defaults.account.settings.plates[key] = value end
 for key, value in pairs(Config.WINDOW_DEFAULTS) do Config.defaults.char.ui[key] = value end
 for key, value in pairs(Config.MOBWINDOW_DEFAULTS) do Config.defaults.char.ui.mobs[key] = value end
@@ -493,6 +511,12 @@ Config.rules = {
 	["account.settings.signals.otherMob"] = { type = "boolean" },
 	["account.settings.signals.spread"] = { type = "boolean" },
 	["account.settings.signals.drop"] = { type = "boolean" },
+	["account.settings.advice"] = { type = "table", container = true },
+	["account.settings.advice.enabled"] = { type = "boolean" },
+	["account.settings.advice.drop"] = { type = "boolean" },
+	["account.settings.advice.lower"] = { type = "boolean" },
+	["account.settings.advice.taunt"] = { type = "boolean" },
+	["account.settings.advice.protect"] = { type = "boolean" },
 	["account.settings.plates"] = { type = "table", container = true },
 	["account.settings.plates.enabled"] = { type = "boolean" },
 	["account.settings.plates.cast"] = { type = "boolean" },
@@ -804,6 +828,7 @@ end
 -- character: only new keys, no new enumeration value. The defaults add them, in the settings and in every profile
 -- already there (with the value of its preset, true); no saved choice is touched, and v0.11.0 keeps the keys it does
 -- not know. A step 7 that builds the profiles from older data finds no signals in the settings and takes the presets.
+-- `settings.advice` (M16.5, SPEC-02 §3.19) came with no new account schema either, in the same way as `signals`.
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.
 -- `ui.mobs` (M11.1b) came with no new schema, as `ui.autoHeight` did (M8.4b): the defaults add only the missing keys,

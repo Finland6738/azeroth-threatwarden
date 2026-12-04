@@ -1118,6 +1118,11 @@ Dettaglio in [SPEC-02 §3.19](SPEC-02-data-model-storage.md#319-le-chiavi-dei-co
   character knows. Whether one worked cannot be known.*; la riga di stato del libro (*Known tools: 2* o *No threat tool
   known for this character*, *Not available* se F3 non si legge). Con il Coach spento i controlli restano visibili e
   inattivi; *Not saved* con dati in sola lettura.
+- *Fatto in M16.5* (2026-12-04): la card come sopra (e, come la card *Signals*, con l'interruttore `alerts`); le chiavi
+  `SET_ADVICE*`; con i consigli spenti anche i quattro generi sono inattivi e la riga di stato non si vede (il libro non
+  legge); *Not available* quando la classe o la risposta «conosciuta» non si leggono; la riga segue
+  `ABILITY_BOOK_CHANGED`. La lista per classe è `docs/checklists/abilities.md`, e `test_abilities.lua` controlla che
+  abbia una voce per riga di §9.4. Anteprima `settings-advice`. Non provata in gioco.
 
 ### 9.8 Moduli, libro, eventi, diagnostica, costo
 

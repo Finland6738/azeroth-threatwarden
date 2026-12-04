@@ -343,6 +343,30 @@ Time-to-Pull). Con il Threat Coach spento gli interruttori restano visibili ma i
 che richiederebbero il combat log o nominerebbero le abilità non ci sono. *Ripristina il preset* del profilo li riaccende
 tutti e tre.
 
+## Consigli
+
+> **In arrivo nella `v0.16.0`**: nella versione attuale è spenta. Non verificata in gioco. La card c'è solo con la card
+> *Avvisi* e il Threat Coach accesi.
+
+Salvata nel [[profilo|Settings-it#profili-per-ruolo]] attivo, dopo *Segnali*. Che cosa mostrano i consigli è in
+[[Avvisi e Coach|Alerts-and-Coach-it#consigli-per-la-tua-classe]]. Ogni modifica si applica subito.
+
+![La card Consigli, con due strumenti conosciuti e con nessuno, tema Nebula](../specs/mockups/previews/settings-advice-nebula.webp)
+
+*Anteprima di progetto, non uno screenshot.*
+
+| Opzione | Cosa fa | Predefinito |
+|---|---|---|
+| Consigli per la tua classe | il Coach aggiunge un'abilità che il personaggio conosce; spento, solo il consiglio generale | sì |
+| Azzera la threat (danni, guaritore) | le abilità che azzerano la tua threat | sì |
+| Riduce la threat (danni, guaritore) | le abilità che la riducono | sì |
+| Riprende il mob (tank) | le provocazioni | sì |
+| Protegge un altro (tank) | le abilità che riducono la threat di un altro giocatore | sì |
+
+La riga in fondo dice *Strumenti conosciuti: 2*, *Nessuno strumento di threat conosciuto per questo personaggio* o *Non
+disponibile* (il gioco non lo lascia leggere all'addon); con i consigli spenti non si vede. Con il Threat Coach spento
+gli interruttori restano visibili ma inattivi.
+
 ## Registrazione
 
 > **Nuova nella `v0.4.0`**, non verificata in gioco.

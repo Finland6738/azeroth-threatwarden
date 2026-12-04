@@ -897,3 +897,36 @@ describe("the threat on the plates, in English and Italian (M15.3, SPEC-10 §15.
 		end)
 	end
 end)
+
+describe("the Advice card in Italian, narrow (M16.5)", function()
+	before_boot(function(M)
+		M.features = { classadvice = true, monitor = true, alerts = true, coach = true, multitarget = false,
+			timetopull = false, recording = false, rolesignals = false, profiles = false, heatmap = false, zeroclutter = false }
+		M.player.locale = "itIT"
+		M.player.class = "ROGUE"
+	end)
+
+	it("shows no English text that has an Italian one, and every text fits its place at the narrowest size", function()
+		local ATW = AzerothThreatwarden
+		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
+		local translated = {}
+		for key, text in pairs(en) do
+			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+		end
+		ATW.SettingsWindow.Open("settings")
+		local view = ATW.SettingsWindow.View()
+		Mock.RunScript(view, "OnSizeChanged", 300, 400)
+		local f = view.settings
+		notNil(f.adviceCard)
+		local found = {}
+		for _, text in ipairs(texts({ f.adviceCard })) do
+			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
+		end
+		deepEq(found, {})
+		for _, row in ipairs({ f.advEnabled, f.adv_drop, f.adv_lower, f.adv_taunt, f.adv_protect }) do
+			local used = row.label:GetStringHeight() + (row.stacked and row.control:GetHeight() or 0)
+			truthy(row:GetHeight() >= used - 0.5, row.label:GetText() .. ": " .. row:GetHeight() .. " < " .. used)
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)

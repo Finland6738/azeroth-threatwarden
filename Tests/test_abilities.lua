@@ -135,3 +135,18 @@ describe("the first table (SPEC-04 §9.4)", function()
 		eq(rows, 13)
 	end)
 end)
+
+describe("the per-class check list (M16.5, docs/checklists/abilities.md)", function()
+	it("has one entry per row of the table, with the same identifiers, and no other", function()
+		local text = readFile("docs/checklists/abilities.md")
+		local listed, n = {}, 0
+		for code, ids in text:gmatch("\n| (R%d+) | ([%d, ]+) |") do
+			isNil(listed[code], "listed once: " .. code)
+			listed[code], n = ids, n + 1
+		end
+		for _, row in ipairs(AB().ROWS) do
+			eq(listed[row.row], table.concat(row.ids, ", "), row.row)
+		end
+		eq(n, #AB().ROWS)
+	end)
+end)

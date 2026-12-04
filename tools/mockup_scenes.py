@@ -481,6 +481,22 @@ def settings_signals(theme):
     return page(theme, 0, [signals_card(True), reset], LEFT) + page(theme, 0, [signals_card(False), reset], RIGHT)
 
 
+# The Advice card of Settings (M16.5, with the `classadvice` switch on): class-aware advice, one switch per kind of tool
+# with the role that sees it, the note and what the ability book knows (left: two tools; right: none).
+def advice_card(known):
+    inner = (row(T("SET_ADVICE_ENABLED"), switch(True))
+             + "".join(row(T("SET_ADVICE_" + k), switch(True)) for k in ("DROP", "LOWER", "TAUNT", "PROTECT"))
+             + note(T("SET_ADVICE_NOTE"), "margin-top:12px")
+             + note(T("SET_ADVICE_KNOWN", 2) if known else T("SET_ADVICE_NONE"), "color:var(--text-2)"))
+    return card(T("SET_ADVICE"), inner)
+
+
+def settings_advice(theme):
+    reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT_ALERTS"))}</div>'
+                 + button(T("SET_RESET_BUTTON"), "wide"))
+    return page(theme, 0, [advice_card(True), reset], LEFT) + page(theme, 0, [advice_card(False), reset], RIGHT)
+
+
 # The Combat view card of Settings (M9.4, with the `zeroclutter` switch on), for a player alone: the top of the card and
 # the page scrolled to what the Smart rules do now.
 def combat_view_card():
@@ -1312,6 +1328,9 @@ MONITOR_KINDS = [
     ("settings-signals", settings_signals, ["nebula", "warden"],
      "Settings: the Signals card (role signals), with and without Time-to-Pull",
      "Impostazioni: la card Segnali (segnali di ruolo), con e senza il Time-to-Pull"),
+    ("settings-advice", settings_advice, ["nebula", "warden"],
+     "Settings: the Advice card (class-aware advice, behind a switch), with two tools known and with none",
+     "Impostazioni: la card Consigli (consigli per classe, dietro un interruttore), con due strumenti noti e nessuno"),
     ("settings-plates", settings_plates, ["nebula", "warden"],
      "Settings: the Plateswarden card (behind a switch), and the same card with the module not enabled",
      "Impostazioni: la card Plateswarden (dietro un interruttore), e la stessa card con il modulo non abilitato"),

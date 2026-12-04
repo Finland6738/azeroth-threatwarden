@@ -338,6 +338,30 @@ switch says why a tip cannot show (the first two need the Dungeon Focus; the fir
 Threat Coach off the switches stay visible but inactive. The note under them says that signals that would need the
 combat log or name abilities are not available. The profile's *Reset to preset* puts all three back on.
 
+## Advice
+
+> **Coming in `v0.16.0`**: switched off in the current release. Not verified in the game. The card is there only with the
+> *Alerts* card and the Threat Coach on.
+
+Saved in the active [[profile|Settings#role-profiles]], after *Signals*. What the advice shows is on
+[[Alerts and Coach|Alerts-and-Coach#class-aware-advice]]. Every change applies at once.
+
+![The Advice card, with two tools known and with none, theme Nebula](../specs/mockups/previews/settings-advice-nebula.webp)
+
+*Design preview, not a screenshot.*
+
+| Option | What it does | Default |
+|---|---|---|
+| Class-aware advice | the Coach adds an ability your character knows; off, only the general advice | on |
+| Drops threat (damage, healer) | abilities that drop your threat | on |
+| Lowers threat (damage, healer) | abilities that lower it | on |
+| Takes the mob back (tank) | taunts | on |
+| Protects another (tank) | abilities that lower another player's threat | on |
+
+The line at the foot says *Known tools: 2*, *No threat tool known for this character* or *Not available* (the game does
+not let the addon read it); it is hidden while the advice is off. With the Threat Coach off the switches stay visible but
+inactive.
+
 ## Recording
 
 > **New in `v0.4.0`**, not verified in game.

@@ -29,7 +29,7 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
 			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
-			plates = Mock.ns.Config.PLATES_DEFAULTS })
+			advice = Mock.ns.Config.ADVICE_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS })
 		deepEq(AzerothThreatwardenDB.corrupt, {})
 		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
 			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 },
@@ -111,7 +111,7 @@ describe("wrong values (DAT-22)", function()
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
 			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
-			plates = Mock.ns.Config.PLATES_DEFAULTS })
+			advice = Mock.ns.Config.ADVICE_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS })
 		local ui = AzerothThreatwardenCharDB.ui
 		eq(ui.shown, true)
 		eq(ui.locked, false)
@@ -1271,7 +1271,7 @@ describe("account schema 7 and character schema 3: profiles, heatmap, palette, m
 		deepEq(C().PALETTES, { "standard", "redgreen", "blueyellow" })
 		deepEq(C().MARKS, { "both", "text", "icons" })
 		deepEq(C().PROFILE_IDS, { "tank", "healer", "damager" })
-		eq(#C().PROFILE_KEYS, 22, "18, the three keys of the role signals (M12.2) and the pre-aggro line (M13.4)")
+		eq(#C().PROFILE_KEYS, 27, "18, the role signals (M12.2), the pre-aggro line (M13.4) and the five advice keys (M16.5)")
 		for _, id in ipairs(C().PROFILE_IDS) do deepEq(AzerothThreatwardenDB.profiles[id], C().PRESETS[id], id) end
 		deepEq(AzerothThreatwardenCharDB.profile, { auto = true })
 		isNil(C():Get("char.profile.active"))
@@ -1806,5 +1806,72 @@ describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
 		falsy(C():Set(P .. "size", "huge"))
 		falsy(C():Set(P .. "level", "yes"))
 		eq(C():Get(P .. "size"), "medium")
+	end)
+end)
+
+describe("the keys of class-aware advice (M16.5, SPEC-02 §3.19, SPEC-04 §9.7)", function()
+	local P = "account.settings.advice."
+	local ON = { enabled = true, drop = true, lower = true, taunt = true, protect = true }
+
+	it("give a new installation the five keys on, in the settings and the three presets, with no new schema", function()
+		eq(C().SCHEMAS.account, 9)
+		eq(C().SCHEMAS.char, 3)
+		deepEq(C().ADVICE_DEFAULTS, ON)
+		deepEq(C():Get("account.settings.advice"), ON)
+		for key in pairs(ON) do truthy(C().PROFILE_PATHS[P .. key], key) end
+		for _, id in ipairs(C().PROFILE_IDS) do
+			deepEq(C().PRESETS[id].advice, ON, id)
+			deepEq(AzerothThreatwardenDB.profiles[id].advice, ON, id)
+		end
+		eq(#C().issues, 0)
+	end)
+
+	it("are added to data of the schema in force without them, every saved choice kept, once", function()
+		local profiles = {}
+		for _, id in ipairs({ "tank", "healer", "damager" }) do
+			profiles[id] = C().Copy(C().PRESETS[id])
+			profiles[id].advice = nil
+			profiles[id].coach.enabled = false
+		end
+		boot(function(M)
+			M.saved = { AzerothThreatwardenDB = { schema = 9, profiles = profiles,
+				settings = { theme = "warden", signals = { drop = false }, coach = { enabled = false } } } }
+		end)
+		deepEq(C():Get("account.settings.advice"), ON)
+		eq(C():Get("account.settings.theme"), "warden")
+		eq(C():Get("account.settings.signals.drop"), false)
+		eq(C():Get("account.settings.coach.enabled"), false)
+		for _, id in ipairs(C().PROFILE_IDS) do
+			deepEq(AzerothThreatwardenDB.profiles[id].advice, ON, id)
+			eq(AzerothThreatwardenDB.profiles[id].coach.enabled, false, id)
+		end
+		eq(#C().issues, 0)
+		local first = C().Copy(AzerothThreatwardenDB)
+		Mock.Reload()
+		deepEq(AzerothThreatwardenDB, first)
+	end)
+
+	it("keep a saved choice, reset a wrong value and set aside a table that is none", function()
+		boot(function(M)
+			M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { advice = { drop = false, lower = "no" } },
+				profiles = { tank = { advice = { taunt = false, protect = 1 } } } } }
+		end)
+		eq(C():Get(P .. "drop"), false)
+		eq(C():Get(P .. "lower"), true)
+		eq(AzerothThreatwardenDB.profiles.tank.advice.taunt, false)
+		eq(AzerothThreatwardenDB.profiles.tank.advice.protect, true)
+		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { advice = "x" } } } end)
+		deepEq(C():Get("account.settings.advice"), ON)
+		eq(C().db.account.corrupt[1].path, "account.settings.advice")
+	end)
+
+	it("survive a reload, come back with Reset settings and are written with the classadvice switch off", function()
+		eq(Mock.ns.Features.On("classadvice"), false)
+		truthy(C():Set(P .. "taunt", false))
+		falsy(C():Set("account.settings.advice", {}), "a container")
+		Mock.Reload()
+		eq(C():Get(P .. "taunt"), false)
+		truthy(C():ResetSettings())
+		eq(C():Get(P .. "taunt"), true)
 	end)
 end)

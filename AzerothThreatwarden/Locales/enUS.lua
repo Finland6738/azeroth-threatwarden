@@ -333,6 +333,18 @@ ns.Locale.Register("enUS", {
 	SET_SIGNALS_NOTE = "Signals that would need the combat log or name abilities are not available. See the manual.",
 	SET_SIGNALS_NEEDS_FOCUS = "Needs the Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Needs Time-to-Pull",
+	-- The Advice card (M16.5, SPEC-04 §9.7, switch `classadvice`)
+	SET_ADVICE = "Advice",
+	SET_ADVICE_ENABLED = "Class-aware advice",
+	SET_ADVICE_DROP = "Drops threat (damage, healer)",
+	SET_ADVICE_LOWER = "Lowers threat (damage, healer)",
+	SET_ADVICE_TAUNT = "Takes the mob back (tank)",
+	SET_ADVICE_PROTECT = "Protects another (tank)",
+	SET_ADVICE_NOTE = "The Coach names only abilities your character knows. Whether one worked cannot be known.",
+	SET_ADVICE_KNOWN = "Known tools: %d",
+	SET_ADVICE_NONE = "No threat tool known for this character",
+	SET_ADVICE_UNAVAILABLE = "Not available",
+
 	REPORT_METRIC_DROPS = "Percentage drops",
 	REPORT_NO_DROP = "No drop recorded",
 	REPORT_DROPS_TOTAL = "%s recorded",

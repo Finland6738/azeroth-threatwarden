@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.16.0`, behind the `classadvice` switch)
 
+- M16.5: **the *Advice* card** of Settings (still behind `classadvice`, **off**): class-aware advice on or off and one
+  switch per kind of tool with the role that sees it, a note that whether an ability worked cannot be known, and what
+  the ability book knows now. Every change applies at once, survives `/reload` and belongs to the role profile (new keys
+  `settings.advice.*`, all on, no new schema). The manual pages *Alerts and Coach*, *Limits and Compatibility* and
+  *Settings* describe the advice (in both languages), and `docs/checklists/abilities.md` is the list to check the
+  ability table class by class in the game. Nothing verified in game yet.
 - M16.4: **the Coach shows a known threat tool** (still behind `classadvice`, **off**: the Coach is that of
   `v0.15.0`). To its advice it may add one ability the character knows, of the kind the rule allows: for damage and
   healers one that drops threat or lowers it, for a tank one that takes the mob back, on one mob before one on every
@@ -16,7 +22,7 @@ All notable changes to this project are documented here. The format follows
   range now* when the game says so, and always ends with *Whether it works cannot be known.* A tool readably not
   ready or not usable is passed over for the next one and comes back when it is ready again; with none, the advice is
   exactly the general one. The demo shows an invented *Example ability* and asks the game nothing. A recording keeps
-  the rule and the kind of the tool, never the ability. The per-kind settings come with M16.5. Nothing verified in
+  the rule and the kind of the tool, never the ability. Nothing verified in
   game yet.
 - M16.3: **the ability table and the ability book**, behind the new `classadvice` switch (**off**: nothing changes,
   no spell is asked). The table lists, per class, the threat tools of the specification by spell identifier only. The

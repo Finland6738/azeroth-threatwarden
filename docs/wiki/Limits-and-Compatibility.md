@@ -139,6 +139,19 @@ Besides every row of the table above:
 - Which values the game keeps secret on the plates, and whether hiding its plate is safe in combat, is the open check
   P14.
 
+## Class-aware advice
+
+*Coming in `v0.16.0`* (switched off until then), not verified in the game
+([[Alerts and Coach|Alerts-and-Coach#class-aware-advice]]):
+
+- **Known:** which abilities of the addon's table your character knows; whether one is ready, usable or in range, only
+  where the game lets an addon read it.
+- **Never known:** whether an ability **worked** (resisted, missed, immune), how much threat it removed, or whether its
+  effect is already active. There is no combat log. The advice says *you can*, never what will happen.
+- The table comes from Classic Era and may be wrong for Forever: an identifier the game does not know shows nothing.
+  Which spells it knows, and which values it keeps secret, is the open check P15.
+- Pet, racial and item abilities are not in it; Mage and Warlock have no tool.
+
 ## Other addons
 
 Azeroth Threatwarden is independent: it needs no other addon and shares no data with any. It copies nothing from other

@@ -29,8 +29,8 @@
 --                a cast, an aura or the combat log (F9, F10).
 --
 -- Switch off, Coach off (switch or setting) or settings.advice.enabled off (CA-10): no listener of the readiness, no
--- game event, no call of F1-F8, an empty book. The setting settings.advice.enabled arrives with M16.5; until then the
--- book reads it as its default, on.
+-- game event, no call of F1-F8, an empty book. A missing settings.advice.enabled reads as its default, on
+-- (Config.ADVICE_DEFAULTS).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -239,7 +239,7 @@ end
 local function setting(path)
 	local Config = ns.Config
 	if not (Config and Config.Get) then return true end
-	return Config:Get(path) ~= false   -- nil: the default (on); settings.advice arrives with M16.5
+	return Config:Get(path) ~= false   -- nil: the default (on)
 end
 
 -- Why the book does not read now ("switch", "coach", "setting"), or nil.

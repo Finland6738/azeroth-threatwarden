@@ -585,6 +585,7 @@ Fissate in **M16.1** ([SPEC-04 §9.7](SPEC-04-alerts-coach.md#97-impostazioni-pr
   un profilo al preset); una `advice` che non è una tabella va in `corrupt` (§3.4).
 - Non si salvano: il libro delle abilità, la classe, gli identificativi, i nomi, la prontezza. Le sessioni (§4) tengono
   solo il genere dello strumento mostrato dentro l'evento `H` (SPEC-04 §9.8), senza schema nuovo.
+- *Fatto in M16.5* (2026-12-04) come sopra (`test_config.lua`, `test_profiles.lua`).
 
 ## 4. Sessioni registrate (schema 4, M4)
 
