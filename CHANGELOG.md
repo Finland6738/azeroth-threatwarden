@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### For the next release (`v0.15.0`, behind the `platethreat` switch)
 
+- M15.6: the in-game checklist of M15 ([docs/checklists/M15.md](docs/checklists/M15.md)): the threat on the plates for
+  tank, damage and healer, the advice, the two options, the tank detection and the cost. Not run yet.
 - M15.5: **the Coach's short advice above the name**, still behind the `platethreat` switch (**off**: nothing changes).
   One plate at a time, that of the mob the Coach speaks about (usually the target), shows the short form of the tip of
   the Coach strip (*Ease off*, *Take it back*, at most three words) with the Coach mark, in the colour of that plate's

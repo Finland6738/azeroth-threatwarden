@@ -11,7 +11,7 @@ most; nothing is read twice and the cost stays within the budget.
 
 *State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 done (the data in the core, behind the
 `platethreat` switch, off); M15.3 done (the badge and the texts drawn by the module, still behind the switch);
-M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the Coach's short advice on one plate); M15.6 next.*
+M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the Coach's short advice on one plate); M15.6 done (the in-game checklist, not run yet); M15.R waits for the owner.*
 
 > **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
 > the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
@@ -171,8 +171,10 @@ M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the 
 - Spec: SPEC-08 §4
 - Scope: `docs/checklists/M15.md` (every *Real client* line of M15.2–M15.5, per role); the checklists index.
 - Done when:
-  - [ ] `M15.md` covers every *Real client* line of M15.2–M15.5.
+  - [x] `M15.md` covers every *Real client* line of M15.2–M15.5.
 - Real client: the checklist is for the owner to run.
+- *Done (2026-12-04)*: [docs/checklists/M15.md](../checklists/M15.md), by role, with a table of where each *Real client*
+  line is checked, and the checklists index. Docs only. Nobody has run it.
 
 ### M15.R — Release preparation `v0.15.0`
 - Branch: `chore/release-v0.15.0`
