@@ -795,7 +795,7 @@ numeri in SPEC-01 §5.1.
 | Tick dei mob con la lista | almeno il **5 %** in meno di un tick del monitor con 40 unità in media (e non oltre il suo peggiore). Misurato in M8.6 con tutte le parti di M8 accese: **14 %** in meno con la lista e il calore, **21 %** con la sola barra (prima di M8.6 circa il 2–4 %); le costanti di Q26 non cambiano | ADR 0019, M7.4, M8.6 |
 | Lavoro in un solo frame fuori dai tick (clic, apertura di un report o di un replay, chiusura di uno scontro, cambio di un'impostazione, raffica di eventi) | ≤ **1 000 000** istruzioni per frame, coroutine comprese: oltre si spezza su più frame (ARC-07, [ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)). Misurato in M8.6: al più circa **860 000** (prima fino a circa 12 milioni); un tema ridipinto con i due grafici costruiti circa 600 000, *Reset settings* circa 860 000 | M8.1, M8.6 |
 | Tick dei mob con `timetopull` acceso (M11.4) | al più l'**8 %** in più dello stesso tick spento, mai oltre il peggiore del monitor e nel pull semplice almeno il 5 % sotto; misurato +5,7 – 7,6 % ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)) | SPEC-07 §8.10, M11.4 |
-| Memoria | nei test lunghi (raid da 40 per due ore, replay aperto e chiuso, export, Dungeon Focus) la memoria Lua dopo il riscaldamento non cresce (pool, registro dei colori, cache). Dopo il caricamento ≤ 4 300 KB (misurati 3 307), con 25 registrazioni ≤ 1 600 KB in più (1 216), dopo un `/reload` con quelle ≤ 5 900 KB (4 483), ogni finestra con un report e un replay ≤ 22 500 KB in più (17 233, quasi tutto frame del client finto) | §3, M8.6 |
+| Memoria | nei test lunghi (raid da 40 per due ore, replay aperto e chiuso, export, Dungeon Focus) la memoria Lua dopo il riscaldamento non cresce (pool, registro dei colori, cache). Dopo il caricamento ≤ 5 400 KB (misurati 4 129 dopo M15.5; in M8.6 erano 3 307 con il budget 4 300), con 25 registrazioni ≤ 1 600 KB in più (1 216), dopo un `/reload` con quelle ≤ 6 900 KB (5 304; in M8.6 4 483 e 5 900), ogni finestra con un report e un replay ≤ 24 600 KB in più (18 912, quasi tutto frame del client finto; in M8.6 17 233 e 22 500). Ribasati il 2026-12-04, vedi sotto | §3, M8.6, fix 2026-12-04 |
 | SavedVariables | la stima di `Config.EstimateSize` dei **dati dell'account** resta sotto `maxKB` (2 MB) con 25 registrazioni di un raid da 100 s, profili compresi (1 750 KB di cui 2,2 oltre alle registrazioni; la tabella del personaggio 0,3 KB). Il limite `maxKB` vale sulle **registrazioni** (STO-02): con lo storico potato proprio al limite i dati dell'account lo superano di quanto pesa il resto, al più 32 KB (controllato) | Q8, M8.6 |
 
 - Un numero oltre il budget fa fallire il test; M8.6 non alza un budget senza scriverlo qui e in SPEC-01 §5.1 con il
@@ -806,6 +806,20 @@ numeri in SPEC-01 §5.1.
   del tick dei mob e il lavoro per frame sono budget nuovi e controllati (`test_multi_mob_long.lua`,
   `test_frame_budget.lua`, `test_memory.lua`). Il contatore delle istruzioni dei test non contava il lavoro nelle
   coroutine: ora lo conta.
+- *Budget della memoria ribasati* (2026-12-04, dopo M15.5): il test della memoria falliva in locale (4 321 KB dopo il
+  caricamento, budget 4 300) e passava in CI (4 193). Due cause. (1) La misura contava anche i bucket della tabella delle
+  stringhe di Lua 5.1 (8 byte l'uno), che raddoppiano o si dimezzano a gradini di 32 – 256 KB quando il numero di
+  *tutte* le stringhe dello stato passa una potenza di due: in locale `run_tests.py` trova il dump delle API e ne carica
+  i circa 1 700 nomi di evento, in CI no, e anche i file di test eseguiti prima spostano i gradini. Ora `T.memoryKB`
+  (`Tests/lib/harness.lua`) li lascia fuori: con e senza dump la stessa versione misura lo stesso numero (4 129 KB
+  in entrambi i casi), e un test di `test_mock.lua` lo controlla. (2) Lo stato dopo il caricamento è cresciuto davvero con le
+  milestone, di codice e non di perdite (misura nuova, KB): 3 245 in M8.6, 3 461 in v0.9.0, 3 551 in v0.10.0, 3 716 in
+  v0.11.0, 3 785 in v0.12.0, 4 031 in v0.14.0, 4 129 dopo M15.5 (il modulo Plateswarden, caricato nel test, circa
+  240). Nessuna tabella costruita al caricamento che potrebbe aspettare per errore: le due più grandi sono volute, i
+  3 844 codici di due caratteri di `Data/Session.lua` (M4.6: impacchettare una registrazione non crea spazzatura) e le
+  tabelle di entrambe le lingue (`Core/Locale.lua`, circa 150 KB per l'italiano anche con il client in inglese: il
+  cambio di lingua e i test le usano). I budget seguono la regola di M8.6, circa 1,3 volte il misurato: 5 400 / 1 600 /
+  6 900 / 24 600 KB. Nessuna promessa di gioco cambia: la memoria vera resta quella di `/atw debug` (P10).
 - **[da provare in gioco]** P10 e la checklist di rilascio (§10): FPS e `/atw debug` (tempo per tick misurato da
   `Scheduler`) in party e in un raid da 40, con e senza la sovrapposizione dei riquadri.
 

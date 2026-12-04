@@ -257,3 +257,28 @@ describe("the saved data of a /reload", function()
 		eq(Mock.player.level, 60)
 	end)
 end)
+
+describe("the memory measure of the harness (test_memory.lua, SPEC-08 §8)", function()
+	-- The same strings and table measured twice, the second time with 40 000 other strings alive: the string table of
+	-- Lua 5.1 doubles at other counts (its buckets would add 256 KB or more to one of the two), the measure does not.
+	local function weigh()
+		local base = T.memoryKB()
+		local held = {}
+		for i = 1, 70000 do held[i] = "memory-measure-" .. i end
+		local kb = T.memoryKB() - base
+		held = nil
+		return kb
+	end
+
+	it("leaves out the buckets of the string table, which hang on every other string of the state", function()
+		local alone = weigh()
+		local others = {}
+		for i = 1, 40000 do others[i] = "other-string-" .. i end
+		local crowded = weigh()
+		others = nil
+		truthy(alone > 3000, ("70 000 strings weigh %.0f KB"):format(alone))
+		-- a few KB of the state (Lua's buffer halves once per collection) may still differ; a step of the buckets is
+		-- 32 KB or more, here 256 or more
+		near(crowded, alone, 16, ("%.1f KB alone, %.1f KB among other strings"):format(alone, crowded))
+	end)
+end)

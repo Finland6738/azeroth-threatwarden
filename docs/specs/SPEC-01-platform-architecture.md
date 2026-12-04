@@ -431,7 +431,9 @@ righe e 6 000 eventi; budget 1 000 000, [SPEC-08 §8](SPEC-08-quality-probe-rele
   KB** dopo il caricamento (librerie e addon), **+1 216 KB** con 25 registrazioni di un raid da 100 s (1 747 KB stimati
   nelle SavedVariables), **4 483 KB** dopo un `/reload` con quelle, **+17 233 KB** con ogni finestra, un report e un
   replay aperti (quasi tutto frame del client finto). I dati salvati dell'account: 1 750 KB, di cui 2,2 oltre alle
-  registrazioni.
+  registrazioni. Rimisurata il 2026-12-04 dopo M15.5, senza i bucket della tabella delle stringhe di Lua (che
+  cambiavano il numero da una macchina all'altra): **4 129 KB**, **+1 216**, **5 304**, **+18 912**; budget 5 400 /
+  1 600 / 6 900 / 24 600 ([SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86)).
 - Nei test lunghi la memoria dopo il riscaldamento non cresce.
 - **Non misurabile offline**: quanti millisecondi vale un frame di queste fette nel gioco, gli FPS e la memoria vera
   (P10, `/atw debug`).

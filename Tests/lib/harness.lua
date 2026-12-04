@@ -114,8 +114,32 @@ local function isLibrary(name)
 	return name:find("^" .. cfg.addonName .. "/Libs/") ~= nil or name:find("^" .. cfg.addonName .. "/embeds%.xml") ~= nil
 end
 
--- The size of the Lua state in KB after full collections, until it stops shrinking: Lua 5.1 halves its string table and
--- its buffer only once per collection.
+-- The bucket array of Lua 5.1's string table in KB (8 bytes a bucket). It doubles when the strings outnumber its
+-- buckets and halves at a collection when they are fewer than a quarter, so it moves in steps of 32 to 256 KB wherever
+-- the string count of the whole state crosses a power of two: the API dump's 1 700 event names (cfg.events, only where
+-- the dump is found) or the test files that ran before move those steps, not what a test measures. Found by making new
+-- strings with the collector stopped until the array doubles: the jump of the count is the old array plus one string.
+-- The strings are garbage at the next collection; the array stays doubled until a collection halves it again.
+local function stringBucketsKB()
+	collectgarbage("stop")
+	local last, jump = collectgarbage("count") * 1024, nil
+	for i = 1, 1e7 do
+		local _ = "\1" .. i          -- two new short strings, about 70 bytes; a doubling adds 256 bytes or more
+		local now = collectgarbage("count") * 1024
+		if now - last > 200 then
+			jump = now - last
+			break
+		end
+		last = now
+	end
+	collectgarbage("restart")
+	assert(jump, "the string table never doubled")
+	return 2 ^ math.floor(math.log(jump / 8) / math.log(2) + 1e-9) * 8 / 1024
+end
+
+-- The size of the Lua state in KB after full collections, until it stops shrinking (Lua 5.1 halves its string table and
+-- its buffer only once per collection), without the bucket array of the string table (above): the same objects give
+-- the same number whatever else the state holds, on every machine and in every order of the tests.
 function H.memoryKB()
 	local before, now = math.huge, nil
 	for _ = 1, 20 do
@@ -124,7 +148,7 @@ function H.memoryKB()
 		if before - now < 1 then break end
 		before = now
 	end
-	return now
+	return now - stringBucketsKB()
 end
 
 -- Builds a fresh client and loads the addon.

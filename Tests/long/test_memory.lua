@@ -7,12 +7,21 @@
 -- UpdateAddOnMemoryUsage's to say (`/atw debug`, P10). That the memory does not grow with the time is the business of
 -- the other long tests (a raid, the recorder, the replay, the export, the comparison, the Dungeon Focus).
 
--- The budgets are about 1.3 times what M8.6 measured (KB): 3 307 / 1 216 / 4 483 / 17 233.
+-- The budgets are about 1.3 times what was measured (KB, loaded / recordings / reload / windows), as SPEC-08 §8 says:
+--   M8.6 (2026-11-29): 3 307 / 1 216 / 4 483 / 17 233, budgets 4 300 / 1 600 / 5 900 / 22 500.
+--   2026-12-04, after M15.5: 4 129 / 1 216 / 5 304 / 18 912, budgets 5 400 / 1 600 / 6 900 / 24 600.
+-- Since 2026-12-04 T.memoryKB leaves out the buckets of Lua's string table (Tests/lib/harness.lua): they jump by 32 to
+-- 256 KB with every other string of the state, so the old measure gave 4 321 KB after loading where run_tests.py finds
+-- the API dump (its 1 700 event names) and 4 193 in CI, which has none, for the same addon. Measured the new way the
+-- loaded state grew with the milestones, not by a leak: 3 245 at M8.6, 3 461 at v0.9.0, 3 551 at v0.10.0, 3 716 at
+-- v0.11.0, 3 785 at v0.12.0, 4 031 at v0.14.0, 4 129 after M15.5 (the Plateswarden module, loaded here, about 240).
+-- Mostly code; the two biggest tables made at load are meant: Session's 3 844 codes of two characters (M4.6, so that
+-- packing a recording makes no garbage) and both language tables (Core/Locale.lua, about 150 KB for Italian).
 local BUDGET = {
-	loaded = 4300,        -- the libraries and the addon after the login, nothing recorded
+	loaded = 5400,        -- the libraries and the addon after the login, nothing recorded
 	recordings = 1600,    -- 25 recordings, about 1.7 MB of saved strings and tables
-	reload = 5900,        -- loaded with the 25 recordings saved
-	windows = 22500,      -- every window built, a report and a replay open, on top: mostly the mock's frames
+	reload = 6900,        -- loaded with the 25 recordings saved
+	windows = 24600,      -- every window built, a report and a replay open, on top: mostly the mock's frames
 }
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)

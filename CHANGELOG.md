@@ -71,6 +71,16 @@ All notable changes to this project are documented here. The format follows
   Design preview `plates-threat`. Measured offline: one second with 40 plates and their threat costs about 431 000
   instructions (budget 660 000) and allocates nothing. Not tried in the game.
 
+### Fixed
+
+- The long memory test (`Tests/long/test_memory.lua`) failed on a machine with the API dump (4 321 KB after loading,
+  budget 4 300) and passed in CI (4 193) for the same addon. The test harness counted the buckets of Lua's string table,
+  which jump by 32 to 256 KB with every other string of the state (the dump's 1 700 event names, the test files run
+  before): it now leaves them out, the same version measures the same everywhere, and a test of `test_mock.lua` checks
+  it. The loaded state did grow with M9–M15 (3 245 KB at M8.6, 4 129 after M15.5, measured the new way), from code
+  rather than from tables that could wait, so the four budgets are set again by M8.6's rule, about 1.3 times what is
+  measured: 5 400 / 1 600 / 6 900 / 24 600 KB (SPEC-08 §8). Tests only: nothing changes in the game.
+
 ### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
