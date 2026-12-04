@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### For a later release (`v0.16.0`, behind the `classadvice` switch)
+
+- M16.1: specification of **class-aware advice** (SPEC-04 §9; nothing is built yet). In Warning and Danger the Coach
+  may add one ability **the character knows** to its advice: for damage and healers one that lowers threat (in Danger
+  and Warning) or drops it (only once the mob is on them), for a tank one that takes the mob back or, while the second
+  closes in, one that lowers the second's threat. The name and the icon come from the game by spell identifier, so they
+  follow the client's language; a wrong identifier shows nothing. Whether it is ready is said only when the game lets
+  the addon read it; otherwise the icon carries the game's own cooldown. The words say *you can*, never what it will
+  do: without the combat log nobody can know whether it worked. The first table covers every class (Mage and Warlock
+  have no threat tool in Classic Era), each identifier with its source; Forever's classes are checked in the game with
+  the new probe question P15 and a per-class list. New settings `settings.advice.*`, no new schema. Open questions
+  Q85–Q88 (the name on the plate, protecting another when not tanking, dropping threat already in Danger, pets, races
+  and items).
+
 ### For the next release (`v0.15.0`, behind the `platethreat` switch)
 
 - M15.6: the in-game checklist of M15 ([docs/checklists/M15.md](docs/checklists/M15.md)): the threat on the plates for

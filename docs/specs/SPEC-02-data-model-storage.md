@@ -567,6 +567,25 @@ Le ultime tre righe le fissa **M15.1** (2026-12-03, [SPEC-10 §15.11](SPEC-10-na
 da realizzare in M15.4 e M15.5 allo stesso modo: chiavi nuove in `Config.PLATES_DEFAULTS`, nessuno schema nuovo,
 fuori dai profili. Non si salvano gli stati delle targhe, le loro chiavi né i conteggi (PT-09).
 
+### 3.19 Le chiavi dei consigli per classe (M16)
+
+Fissate in **M16.1** ([SPEC-04 §9.7](SPEC-04-alerts-coach.md#97-impostazioni-profili-e-card)), da realizzare in
+**M16.5**, anche con l'interruttore `classadvice` spento. Per **account**; i predefiniti in `Config.ADVICE_DEFAULTS`.
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.advice` | tabella | `{}` | — | |
+| `settings.advice.enabled` | booleano | `true` | — | gli strumenti di threat nel Coach |
+| `settings.advice.drop`, `.lower`, `.taunt`, `.protect` | booleano | `true` | — | un genere di strumento ciascuna (SPEC-04 §9.2) |
+| `profiles.<id>.advice.*` | booleano | `true` nei tre preset | la regola della stessa chiave sotto `settings` | le cinque chiavi in `Config.PROFILE_KEYS`, gruppo `advice` |
+
+- **Nessuno schema nuovo**, come §3.14–§3.18: solo chiavi nuove; una versione precedente le lascia come sono (§3.4,
+  punto 7). I predefiniti le aggiungono in `settings` e in ogni profilo già salvato; nessuna scelta salvata cambia
+  (DAT-20, con il suo test dai dati dello schema in vigore, idempotente). Un valore sbagliato torna al predefinito (in
+  un profilo al preset); una `advice` che non è una tabella va in `corrupt` (§3.4).
+- Non si salvano: il libro delle abilità, la classe, gli identificativi, i nomi, la prontezza. Le sessioni (§4) tengono
+  solo il genere dello strumento mostrato dentro l'evento `H` (SPEC-04 §9.8), senza schema nuovo.
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione

@@ -989,6 +989,9 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
     (PT-08) e il consiglio del Coach resta quello. Un consiglio della demo (`tip.demo`) non va mai su una targa vera.
   - L'icona prende lo stesso token del testo. L'italiano di D1 per l'healer è *Ti sta addosso*: *Nemico su di te* di
     M15.1 erano quattro parole ([Q84](SPEC-09-risks-open-questions.md)).
+- *M16.1* (2026-12-04, con l'interruttore `classadvice`): dopo la forma corta la riga può avere lo strumento di threat
+  che il personaggio conosce, con la sua icona, il cooldown del gioco e il nome dal gioco, sempre entro 140
+  ([SPEC-04 §9.6](SPEC-04-alerts-coach.md#96-dove-si-vede-e-le-parole), [Q85](SPEC-09-risks-open-questions.md)).
 
 ### 15.8 Dove sta ogni parte: core e modulo
 

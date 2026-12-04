@@ -10,7 +10,8 @@ of 2026-12-02).
 the game's own cooldown on its icon, or read only where the game allows it; nothing promises an effect; a class with
 no known tool gets the general advice only.
 
-*State (2026-12-02): planned. Nothing is built yet.*
+*State (2026-12-04): M16.1 done (the specification, SPEC-04 §9; probe question P15 in SPEC-08 §1). Nothing is built
+yet.*
 
 > **Decided by the owner (2026-12-02).** This reverses the rule that the Coach never names an ability (SPEC-09 Q11,
 > Q42; ADR 0003 point 5): it may name an ability **the character knows**. Proposed and accepted: when the cooldown is
@@ -48,9 +49,15 @@ no known tool gets the general advice only.
   combat, in a dungeon and a raid, and whether the identifiers of the table exist on Forever); settings; tests per
   step; the updates of SPEC-00 §3 (non-goals) and of Q11 and Q42.
 - Done when:
-  - [ ] Every kind of tool has its rules and its verdict; the first table lists every class with the source of each
+  - [x] Every kind of tool has its rules and its verdict; the first table lists every class with the source of each
     identifier; P15 is written; `check_docs.py` passes.
 - Real client: none (specification).
+- *Done (2026-12-04)*: SPEC-04 §9 (feasibility F1–F11 against the dump: known, ready, usable, in range are buildable
+  where readable, the cooldown drawn by the game when secret, whether an ability worked **not feasible**; four kinds
+  `drop`, `lower`, `taunt`, `protect` with the rules that may show each; the table format, never a name; the first
+  table R1–R13 for every class, each identifier from Wowhead Classic, Mage and Warlock with none; rules CA-01–CA-13,
+  WR-13–WR-15; strip and plate line; settings `settings.advice.*` without a new schema, SPEC-02 §3.19; tests per step).
+  P15 in SPEC-08 §1; SPEC-01 §8.2 and §8.4 (`abilities`); SPEC-00 §3, Q11, Q42, R21 updated; new Q85–Q88.
 
 ### M16.2 — Probe check P15: known spells and cooldowns
 - Branch: `step/m16-2-probe-p15`

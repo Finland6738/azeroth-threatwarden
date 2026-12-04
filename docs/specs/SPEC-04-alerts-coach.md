@@ -5,7 +5,8 @@
 > leggono solo gli stati e i valori del monitor ([SPEC-03](SPEC-03-threat-monitor-ui.md)), quindi valgono per i tre
 > esiti del probe (§2.5); ciò che il probe può cambiare è marcato **[probe Pn]**, ciò che solo il gioco può dire
 > **[da provare in gioco]**. Piano per step in §6. I segnali di ruolo di M12 (idea B, dietro l'interruttore
-> `rolesignals`) sono in §8, completata in **M12.1** (2026-12-01).
+> `rolesignals`) sono in §8, completata in **M12.1** (2026-12-01). I consigli per classe di M16 (gli strumenti di threat che
+> il personaggio conosce, dietro l'interruttore `classadvice`) sono in §9, completata in **M16.1** (2026-12-04).
 
 Due parti, due interruttori ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)), spenti fino a
 M3.R e accesi dalla `v0.3.0`:
@@ -222,9 +223,11 @@ leggono nulla che il monitor non abbia già.
 | `healer` | ruolo `HEALER` | D1–D5 con le parole del guaritore |
 | `dps` | ruolo `DAMAGER`, oppure nessun ruolo (`NONE` o segreto, **[probe P9]**) e non tank | D1–D5 |
 
-Nessun consiglio di classe o di abilità (Q11, COA-04): i ruoli cambiano solo le parole; l'unico consiglio sugli
+Nessun consiglio di classe o di abilità (Q11, COA-04) fino a M16: i ruoli cambiano solo le parole; l'unico consiglio sugli
 incantesimi ammesso è il generico *rank più bassi* (decisione del proprietario del 2026-11-26, Q7 e Q11, §2.4). Da soli, senza nessun altro
 nella lista (il giocatore che tiene il proprio mob, senza famiglio), il Coach tace: non c'è nulla da consigliare.
+*M16.1*: con l'interruttore `classadvice` alcune regole aggiungono al consiglio un'abilità che il personaggio
+**conosce** (§9, [Q11](SPEC-09-risks-open-questions.md)); le parole dell'addon non nominano comunque nessuna abilità.
 
 ### 2.2 Tabella delle regole (`Data/CoachRules.lua`)
 
@@ -336,7 +339,8 @@ le prova il test delle parole di M3.3 (`test_coach_wording.lua`).
   *Paladino*, *Druido*, *Sciamano*) e le abilità di threat più note (*Taunt*, *Growl*, *Feint*, *Fade*, *Cower*,
   *Vanish*, *Feign Death*, *Soulshatter*, *Salvation*, *Mocking Blow*, *Challenging Shout*, *Challenging Roar*, *Sunder
   Armor*, *Shield Slam*, *Righteous Fury*, *Defensive Stance*, *Bear Form* e i nomi italiani del client); l'elenco sta
-  nel test e si allunga quando serve.
+  nel test e si allunga quando serve. *M16.1*: con l'interruttore `classadvice` il nome di un'abilità conosciuta arriva dal gioco
+  dentro l'argomento `%s` delle chiavi `COACH_TOOL_*`; le chiavi dell'addon restano senza nomi (§9.6, WR-13).
 - **WR-05** MUST: nessuna colpa e nessun giudizio su altre persone (*%s has the mob*, mai *%s stole/pulled it*); nessun
   invito a scrivere in chat o ad avvisare altri.
 - **WR-06** SHOULD: messaggi brevi, al massimo **60 caratteri** in `enUS` con gli argomenti più lunghi (nome di 12
@@ -877,3 +881,280 @@ predefiniti hanno un solo posto, `Config.SIGNALS_DEFAULTS`. Dettaglio in
   abilità che riduce la threat; l'addon non la nomina); i segnali di ogni ruolo in un party vero; se D6 aiuta un
   guaritore o distrae; se T9 serve al tank o in un raid è rumore (Q54); i testi della card con i font veri nelle due
   lingue.
+
+## 9. Consigli per classe: gli strumenti di threat (M16)
+
+Richiesta del proprietario del 2026-12-02 ([SPEC-09 Q60](SPEC-09-risks-open-questions.md), decisione
+[SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D52, [ADR 0003](../adr/0003-data-reliability-categories.md)
+aggiornamento del 2026-12-02, [M16](../roadmap/M16-class-advice.md)): in WARNING e DANGER il Coach dice che cosa **questo
+personaggio** può fare per la sua threat, cioè un'abilità che **conosce** e che abbassa o azzera la threat o, per il
+tank, che riprende il mob. Completata in **M16.1** (2026-12-04) **prima** del probe (D7): ogni chiamata ha il suo
+verdetto e la sua forma quando il gioco non risponde (§9.1), e ciò che il probe può cambiare sta nella domanda **P15**
+([SPEC-08 §1](SPEC-08-quality-probe-release.md#p15--incantesimi-conosciuti-e-cooldown)). Dietro l'interruttore
+**`classadvice`** (nuovo in M16.3, spento fino a M16.R): spento, il Coach è quello della `v0.15.0` e non nomina nessuna
+abilità. Risposte proposte in [SPEC-09 Q85–Q88](SPEC-09-risks-open-questions.md).
+
+Questo paragrafo cambia, solo con l'interruttore acceso, COA-04 e WR-04 (§2.4): i **testi dell'addon** continuano a non
+nominare abilità né classi; il **nome** di un'abilità arriva dal gioco (`C_Spell.GetSpellName`) dentro l'argomento
+`%s` di poche chiavi nuove (§9.6, WR-13). Il consiglio generico *lower ranks* resta dov'è.
+
+### 9.1 Fattibilità: un verdetto per ogni domanda
+
+Fatti dal dump di Forever (`../WoW-Addons/docs/api.json`, interfaccia 16001, build 70170, consultato il 2026-12-04;
+mai copiato, [ADR 0002](../adr/0002-wow-forever-target-and-api-dump.md)). *Firma*: sistema documentato con argomenti e
+risultati; *globale*: solo nell'elenco dei globali. Verdetti: ***costruibile*** (rilevato, nella sua categoria),
+***costruibile dove leggibile*** (altrimenti la sua forma *non leggibile*), ***solo per il disegno*** (passato a un
+widget del gioco senza leggerlo, [ADR 0024](../adr/0024-secret-values-may-be-handed-to-display-widgets-unread.md) punto
+3), ***non fattibile*** (nessun addon lo può sapere: mai mostrato).
+
+| # | Domanda | Chiamata o evento | Nel dump | Segretezza | Verdetto e uso |
+|---|---|---|---|---|---|
+| F1 | La **classe** del personaggio | `UnitClassBase("player")` → `classFilename`, `classID` | firma (sistema `Unit`) | nessuna previsione `C_Secrets`; il valore passa da ARC-11 **[probe P15]** | ***costruibile*** (rilevata): sceglie le righe della tabella (§9.4). Segreta, `nil` o un nome non in tabella → nessuno strumento, solo il consiglio generico |
+| F2 | L'identificativo **esiste** su questo client | `C_Spell.DoesSpellExist(id)` → `spellExists` | firma (`Spell`) | come sopra **[P15]** | ***costruibile***: solo per `/atw debug` e il probe (le righe che non esistono su Forever); nessun consiglio ne dipende |
+| F3 | L'abilità è **conosciuta** | `C_SpellBook.IsSpellKnown(id, bank)` (`bank` predefinito `Player`) → `isKnown`; in mancanza `IsPlayerSpell(id)`. Il dump ha anche `IsSpellKnown` e `IsSpellKnownOrOverridesKnown` (globali) e `C_SpellBook.IsSpellKnownOrInSpellBook` (firma) | firma (`SpellBook`); `IsPlayerSpell` globale | nessuna previsione; ARC-11 **[P15]**; quale delle quattro risponde bene per i rank più bassi lo dice P15 (una costante) | ***costruibile*** (rilevata): **la base di tutto** (CA-01). Solo un `true` leggibile fa uno strumento; `false`, `nil`, segreto, errore o funzione assente → non conosciuto |
+| F4 | **Nome e icona** dell'abilità | `C_Spell.GetSpellName(id)` → `name`; `C_Spell.GetSpellTexture(id)` → `iconID` | firma (`Spell`) | nessuna previsione; ARC-11 **[P15]** | ***costruibile***: il nome nella lingua del client e del rank conosciuto, mai scritto a mano (CA-08). Nome o icona segreti o assenti → lo strumento **non** si mostra (un nome segreto non si passa a un testo: ADR 0024 punto 3 copre solo il cooldown) |
+| F5 | **Pronta** o no (il cooldown) | `C_Spell.GetSpellCooldownDuration(id, true)` → `LuaDurationObject` (`HasSecretValues`, `IsZero`); anche `C_Spell.GetSpellCooldown(id)` → `SpellCooldownInfo` (struttura **non descritta** nel dump: i campi li dice P15). Previsioni `C_Secrets.ShouldSpellCooldownBeSecret(id)`, `C_Secrets.GetSpellCooldownSecrecy(id)` (`SecrecyLevel`, valori non nel dump), `C_Secrets.ShouldCooldownsBeSecret()` | firma (`Spell`, `SecretUtil`, `LuaDurationObjectAPI`) | **attesa in combattimento e in istanza** (il dump ha tre previsioni apposta) **[P15]** | ***costruibile dove leggibile*** (rilevata): `IsZero()` leggibile vero → *pronta*, falso → *non pronta*; con valori segreti → *non leggibile*: lo strumento si mostra e il gioco disegna il cooldown (F6), l'addon non dice nulla della prontezza (CA-02) |
+| F6 | Il cooldown **disegnato** sull'icona | `Cooldown:SetCooldownFromDurationObject(duration, true)` con l'oggetto di F5 | firma (`FrameAPICooldown`) | il valore può essere segreto: si passa e basta | ***solo per il disegno*** (ADR 0024 punto 3, già scritto per M16): l'oggetto va dalla chiamata di F5 al widget dentro `Core/Compat.lua`, mai tenuto, confrontato o salvato; è la spirale del gioco, come sulla barra delle azioni |
+| F7 | **Usabile** ora (postura, forma, risorse) | `C_Spell.IsSpellUsable(id)` → `isUsable`, `insufficientPower` | firma (`Spell`) | nessuna previsione; ARC-11 **[P15]**; se una postura o una forma sbagliata dà `false` lo dice P15 | ***costruibile come filtro***: un `false` leggibile scarta lo strumento e si prova il successivo (CA-03); segreto, `nil` o errore non scartano nulla |
+| F8 | **A portata** del mob o dell'alleato | `C_Spell.IsSpellInRange(id, unit)` → `inRange`, *nilable* (`nil` = controllo non valido) | firma (`Spell`) | ARC-11 **[P15]** | ***costruibile dove leggibile***, solo per i generi con un bersaglio (`taunt`, `protect`) e **solo nel tooltip** (*Out of range now*): la portata cambia di continuo, quindi non nasconde e non sceglie mai uno strumento (CA-11) |
+| F9 | L'abilità **ha funzionato** (resistita, mancata, immune, quanta threat ha tolto) | combat log: `CombatLogGetCurrentEventInfo` **assente**; `COMBAT_LOG_EVENT_UNFILTERED` senza payload (§8.1, R3) | no | — | ***non fattibile***: mai detto. Le parole dicono *you can*, mai *this will*, e il tooltip dice che non si può sapere (CA-04). Un calo visto nei campioni resta quello di §8.4, mai attribuito all'abilità |
+| F10 | L'effetto è **già attivo** (un buff come *Salvation* già addosso) | aure (`C_UnitAuras`, `UNIT_AURA`), con `C_Secrets.ShouldAurasBeSecret` | sì | da P16 (M17) | ***non in M16***: aspetta P16 di [M17](../roadmap/M17-tactical-advice.md). Il consiglio non sa se l'effetto c'è già e lo dice come possibilità |
+| F11 | Quando **ricostruire** il libro | `SPELLS_CHANGED`, `LEARNED_SPELL_IN_SKILL_LINE` (`spellID`), `PLAYER_LEVEL_UP`, `PLAYER_TALENT_UPDATE`, `PLAYER_ENTERING_WORLD`; per la prontezza `SPELL_UPDATE_COOLDOWN` (`spellID`, `baseSpellID` *nilable*), `SPELL_UPDATE_USABLE`, `UPDATE_SHAPESHIFT_FORM` | firma (sistemi `SpellBook`, `SpecializationInfo`, `Unit`) | gli eventi arrivano? **[P15]** | ***costruibile***: il libro si rifà ai primi cinque; la prontezza dello strumento mostrato si rilegge agli ultimi tre, al più una volta al secondo (§9.8) |
+
+- Senza combat log (F9) nessuna parte di M16 sa se un'abilità è stata **usata**: il libro dice che cosa il personaggio
+  **conosce**, non che cosa fa. Nessun lancio (`UNIT_SPELLCAST_*`) e nessuna aura si registrano in M16 (RS-01 vale ancora
+  per i segnali di §8).
+- Il libro chiede solo le abilità **del personaggio** (`bank` `Player`): i famigli, le razze e gli oggetti non ci sono
+  ([Q88](SPEC-09-risks-open-questions.md)).
+
+### 9.2 I generi di strumento
+
+| Genere (codice) | Nome (`enUS` / `itIT`) | Che cosa fa nel gioco | Chi lo vede (ruolo del Coach, §2.1) | Bersaglio |
+|---|---|---|---|---|
+| `drop` | *Drops threat* / *Azzera la threat* | toglie il personaggio dalla lista della threat o la porta a zero | `dps`, `healer` | nessuno |
+| `lower` | *Lowers threat* / *Riduce la threat* | toglie una parte della threat, o ne riduce la crescita per un po' | `dps`, `healer` | nessuno |
+| `taunt` | *Takes the mob back* / *Riprende il mob* | costringe il mob ad attaccare il personaggio (provocazione), su un mob o ad area | `tank` | il mob |
+| `protect` | *Protects another* / *Protegge un altro* | riduce la threat che un **altro** genera | `tank` ([Q86](SPEC-09-risks-open-questions.md)) | un alleato |
+
+**Quale regola può mostrare quale genere** (il primo genere della cella si prova per primo; una cella vuota non mostra
+mai uno strumento):
+
+| Regola | Ruolo | Generi | Perché |
+|---|---|---|---|
+| **D1** `aggro` | dps, healer | `drop`, poi `lower` | il mob è già sul personaggio: azzerare serve più che ridurre |
+| **D2** `danger` | dps, healer | `lower` | a un passo dall'aggro; uno strumento `drop` (spesso con un cooldown lungo) solo quando l'aggro è presa ([Q87](SPEC-09-risks-open-questions.md)) |
+| **D4** `warning` (anche la forma `state`) | dps, healer | `lower` | *Ease off*: ridurre basta |
+| **D6** `spread` | healer | `lower` | threat alta su più mob |
+| **T1** `tank-lost` | tank | `taunt` (prima su un mob, poi ad area) | un non tank ha il mob |
+| **T2** `tank-behind` | tank | `taunt` (solo su un mob) | qualcuno è sopra il tank |
+| **T3** `tank-danger` | tank | `protect` | il secondo (`%s`) è a un passo: lo strumento va su di lui |
+| **T5** `tank-warning` | tank | `protect` | come T3, con più margine |
+| D3, D5, D7, T4, T6, T7, T8, T9, A1 | — | nessuno | previsioni (D3, T4, T8), rassicurazioni (D5, T7), ipotesi (D7, T9), l'altro tank (T6), nessun dato (A1) |
+
+- **Il tank non riceve mai** `drop` o `lower`, il non tank mai `taunt` o `protect`: resta vera la regola del test delle
+  parole per cui nessun testo del tank dice di fermarsi o rallentare (§2.4).
+- Un tank che tiene il mob non riceve `taunt` (T3, T5): provocare chi è già in cima non cambia nulla.
+- T1 e T2 parlano del mob monitorato; uno strumento `taunt` ad area (`area`) vale solo per T1 e solo quando nessuno su
+  un mob è conosciuto, usabile e non *non pronto*.
+
+### 9.3 Il formato della tabella (`Data/Abilities.lua`, M16.3)
+
+Solo dati, nessun frame e nessuna chiamata. Una riga per strumento, nell'ordine di preferenza dentro il genere:
+
+```lua
+-- §9.4 R7
+{ row = "R7", class = "ROGUE", kind = "lower", ids = { 25302, 11303, 8637, 6768, 1966 } },
+-- §9.4 R3
+{ row = "R3", class = "WARRIOR", kind = "taunt", ids = { 1161 }, area = true },
+-- §9.4 R11
+{ row = "R11", class = "PALADIN", kind = "protect", ids = { 1038 }, target = "ally" },
+```
+
+- `row`: il codice della riga di §9.4 (per `/atw debug`, la lista per classe di M16.5 e i test); `class`: il
+  `classFilename` di F1 (`WARRIOR`, `PALADIN`, `HUNTER`, `ROGUE`, `PRIEST`, `SHAMAN`, `MAGE`, `WARLOCK`, `DRUID`);
+  `kind`: un genere di §9.2; `ids`: gli identificativi degli incantesimi, **dal rank più alto al più basso** (il libro
+  prende il primo conosciuto); `area`: `true` per un `taunt` ad area; `target`: `"mob"` (predefinito per `taunt`),
+  `"ally"` (un `protect` che va su un alleato) o `"none"`.
+- **Mai un nome scritto a mano**, nemmeno in un commento: il commento dice solo la riga di §9.4. Il nome e l'icona li
+  dà il gioco per identificativo (F4), quindi seguono la lingua del client e il rank; un identificativo sbagliato non è
+  conosciuto e non mostra nulla, mai un consiglio sbagliato.
+- Una classe senza righe (`MAGE`, `WARLOCK` nella prima tabella) riceve solo il consiglio generico.
+- Una riga si aggiunge, si toglie o si corregge **solo** in questo file e in §9.4, con la sua fonte; la lista per classe
+  di M16.5 (`docs/checklists/abilities.md`) ha una voce per riga.
+
+### 9.4 La prima tabella
+
+Fonte di ogni identificativo: il database di Wowhead per WoW Classic (Classic Era), pagina
+`https://www.wowhead.com/classic/spell=<id>`, consultata il 2026-12-04 (nome e cooldown letti sulla pagina; le pagine
+non scrivono il rank, quindi l'ordine dei rank viene dal valore di threat che ogni pagina mostra: per esempio *Fade*
+da −55 a −820). Classic Era **non è** Forever: le classi di Forever si sono staccate, quindi ogni riga si prova in
+gioco con P15 (esiste? è conosciuta?) e con la lista per classe di M16.5. Il nome inglese nella tabella serve solo a
+chi legge questo documento.
+
+| Riga | Classe | Genere | Identificativi (rank più alto prima) | Nome di riferimento | Nota | Fonte |
+|---|---|---|---|---|---|---|
+| R1 | `WARRIOR` | `taunt` | 355 | *Taunt* | postura difensiva; cooldown 10 s | Wowhead Classic `spell=355` |
+| R2 | `WARRIOR` | `taunt` | 20560, 20559, 7402, 7400, 694 | *Mocking Blow* | postura da battaglia; cooldown 2 min | `spell=20560`, `20559`, `7402`, `7400`, `694` |
+| R3 | `WARRIOR` | `taunt` (`area`) | 1161 | *Challenging Shout* | cooldown 10 min | `spell=1161` |
+| R4 | `DRUID` | `taunt` | 6795 | *Growl* | forma d'orso; cooldown 10 s | `spell=6795` |
+| R5 | `DRUID` | `taunt` (`area`) | 5209 | *Challenging Roar* | forma d'orso; cooldown 10 min | `spell=5209` |
+| R6 | `DRUID` | `lower` | 9892, 9000, 8998 | *Cower* | forma felina; threat −600, −390, −240 | `spell=9892`, `9000`, `8998` |
+| R7 | `ROGUE` | `lower` | 25302, 11303, 8637, 6768, 1966 | *Feint* | threat −800…−150; cooldown 10 s | `spell=25302`, `11303`, `8637`, `6768`, `1966` |
+| R8 | `ROGUE` | `drop` | 1857, 1856 | *Vanish* | cooldown 5 min | `spell=1857`, `1856` |
+| R9 | `PRIEST` | `lower` | 10942, 10941, 9592, 9579, 9578, 586 | *Fade* | threat −820…−55 per 10 s; cooldown 30 s | `spell=10942`, `10941`, `9592`, `9579`, `9578`, `586` |
+| R10 | `HUNTER` | `drop` | 5384 | *Feign Death* | cooldown 30 s | `spell=5384` |
+| R11 | `PALADIN` | `protect` (`ally`) | 1038 | *Blessing of Salvation* | su un alleato | `spell=1038` |
+| R12 | `PALADIN` | `protect` (`ally`) | 25895 | *Greater Blessing of Salvation* | su un alleato (tutta la sua classe) | `spell=25895` |
+| R13 | `SHAMAN` | `lower` | 25908 | *Tranquil Air Totem* | totem per il gruppo, il personaggio compreso | `spell=25908` |
+| — | `MAGE` | — | — | — | nessuno strumento di threat in Classic Era (le riduzioni sono talenti passivi) | — |
+| — | `WARLOCK` | — | — | — | nessuno strumento del personaggio in Classic Era (quelli dei famigli: [Q88](SPEC-09-risks-open-questions.md)) | — |
+
+- Gli strumenti che Forever ha e Classic Era no (per esempio una provocazione del paladino o dello sciamano) entrano
+  quando P15 o la lista di M16.5 li trovano, con la loro fonte: uno step `fix/…` che cambia solo `Data/Abilities.lua` e
+  questa tabella.
+- I talenti passivi (che riducono la threat da soli) non sono strumenti: non si usano e non si consigliano.
+
+### 9.5 Le regole CA
+
+- **CA-01** MUST (conosciuta): uno strumento si mostra **solo** se F3 risponde un `true` leggibile per uno dei suoi
+  identificativi, quello del rank più alto conosciuto. Ogni altra risposta è *non conosciuto*: nessuno strumento, mai
+  un'abilità indovinata dalla classe.
+- **CA-02** MUST (pronta solo quando si legge): con F5 leggibile, *pronta* → si mostra; *non pronta* → si scarta e si
+  prova lo strumento successivo dei generi della regola (nessuno: il consiglio generico da solo). Con F5 non leggibile
+  (segreto, `nil`, errore) lo strumento si mostra con il cooldown **disegnato dal gioco** sull'icona (F6) e il tooltip
+  dice *Whether it is ready: see its icon*; l'addon non dice mai *ready* né *not ready*.
+- **CA-03** MUST (usabile): un `false` leggibile di F7 scarta lo strumento (postura, forma, risorse); qualsiasi altra
+  risposta non scarta nulla.
+- **CA-04** MUST (possibilità, mai effetto): ogni testo dice *you can* / *puoi*; mai *will*, *this will*, *drops your
+  threat* come fatto, *funzionerà*, *ti toglie*. Il tooltip finisce con *Whether it works cannot be known.* / *Se
+  funziona non si può sapere.* (F9).
+- **CA-05** MUST (uno alla volta): al più **uno** strumento per consiglio, scelto dopo la regola. Lo strumento non
+  cambia mai quale regola vale, la sua priorità, il suo cooldown (COA-03) né la sua categoria: è un'aggiunta al
+  consiglio. Senza strumento il consiglio è quello della `v0.15.0`, parola per parola.
+- **CA-06** MUST (genere e ruolo): solo i generi della regola in §9.2; il ruolo è quello del Coach (§2.1), non il ruolo
+  scelto nel profilo; ogni genere ha la sua chiave accesa (§9.7).
+- **CA-07** MUST (demo): nella demo **mai** un incantesimo vero né una chiamata di F1–F8: la demo ha uno strumento
+  inventato (`DEMO_TOOL` *Example ability* / *Abilità di esempio*, l'icona `coach` dell'addon, nessun cooldown) sul suo
+  consiglio D4, segnato `demo = true`.
+- **CA-08** MUST (nomi dal gioco): il nome e l'icona vengono solo da F4 per l'identificativo conosciuto; mai da una
+  chiave di lingua, da un file dell'addon o da un'altra classe. Nome o icona non leggibili → nessuno strumento.
+- **CA-09** MUST (nulla salvato): la registrazione tiene la regola e il **genere** dello strumento mostrato, mai il nome
+  né l'identificativo; il Bus porta il genere e il codice di riga, mai il nome; `/atw debug` dice i codici di riga e
+  gli identificativi (non sono dati personali), mai i nomi.
+- **CA-10** MUST (interruttore spento): con `classadvice` spento, `settings.advice.enabled` spento o il Coach spento
+  nulla si legge (nessuna chiamata di F1–F8), nessun evento di F11 si registra, nessun libro si fa; il Coach è quello
+  della `v0.15.0`.
+- **CA-11** MUST (portata): F8 si chiede solo per lo strumento mostrato, con un bersaglio, e dice solo *Out of range
+  now* nel tooltip; non nasconde e non sceglie.
+- **CA-12** MUST (`protect`): lo strumento va sul **secondo** della lista di T3 o T5 (`otherKey`, il suo nome dal
+  modello come nel messaggio); senza un secondo noto nessuno strumento `protect`. Mai su un'unità che non è nella
+  lista.
+- **CA-13** SHOULD (niente rumore): lo stesso strumento non si toglie e rimette più di una volta al secondo; un cambio
+  di prontezza leggibile da *non pronta* a *pronta* lo fa comparire alla rilettura successiva (§9.8).
+
+### 9.6 Dove si vede, e le parole
+
+**Nella striscia del Coach** (§3.1): a destra del testo del consiglio, prima dell'icona `mute`, l'**icona** dello
+strumento 14 × 14 con il widget `Cooldown` del gioco sopra (F6: la spirale e, se il gioco la mostra, la cifra), poi il
+**nome** dal gioco in `Row` `text-2`, al più 110 pt, tagliato con *…*; il testo del consiglio si accorcia per fargli
+posto. *Words only* (SPEC-07 §5.3): il nome senza icona. Il **tooltip** aggiunge, dopo la motivazione:
+
+| Chiave | `enUS` | `itIT` | Quando |
+|---|---|---|---|
+| `COACH_TOOL_DROP` | *You can use %s: it can drop your threat.* | *Puoi usare %s: può azzerare la tua threat.* | `drop` |
+| `COACH_TOOL_LOWER` | *You can use %s: it can lower your threat.* | *Puoi usare %s: può ridurre la tua threat.* | `lower` |
+| `COACH_TOOL_TAUNT` | *You can use %s to try to take the mob back.* | *Puoi usare %s per provare a riprendere il mob.* | `taunt` |
+| `COACH_TOOL_PROTECT` | *You can use %s on %s: it can lower their threat.* | *Puoi usare %s su %s: può ridurre la sua threat.* | `protect` con `target = "ally"` |
+| `COACH_TOOL_READY` | *Ready.* | *Pronta.* | F5 leggibile, pronta |
+| `COACH_TOOL_SEE_ICON` | *Whether it is ready: see its icon.* | *Se è pronta: guarda la sua icona.* | F5 non leggibile |
+| `COACH_TOOL_OUT_OF_RANGE` | *Out of range now.* | *Ora fuori portata.* | F8 leggibile `false` |
+| `COACH_TOOL_NOT_KNOWN` | *Whether it works cannot be known.* | *Se funziona non si può sapere.* | sempre, ultima riga |
+| `COACH_TOOL_KIND_*` | i nomi dei generi di §9.2 | | la riga *Basis* dello strumento: *Known ability (detected)* |
+
+Il primo `%s` è il nome dato dal gioco; il secondo di `COACH_TOOL_PROTECT` è la chiave dell'unità, come negli altri
+consigli (§2.3). Le chiavi e le parole definitive le fissa M16.4.
+
+**Sopra il nome della targa** (SPEC-10 §15.7): sulla stessa targa e solo insieme alla forma corta del consiglio,
+dopo il testo, l'icona dello strumento 10 × 10 con il cooldown del gioco e il nome dal gioco in `PlateName`; la riga
+resta larga al più 140 e il gioco taglia il nome ([Q85](SPEC-09-risks-open-questions.md)). Le regole di §9.2 con uno
+strumento hanno tutte una forma corta; la forma corta non cambia (al più tre parole **dell'addon**, il nome è del
+gioco). Con *Advice above the name* spento non c'è nulla, come oggi.
+
+**Le regole delle parole**, oltre a §2.4 e §8.6 (le prova `test_coach_wording.lua` da M16.4):
+
+- **WR-13** MUST: nessuna chiave dell'addon contiene il nome di un'abilità o di una classe, in nessuna lingua (WR-04 e
+  il suo elenco restano); il solo nome di un'abilità visibile è quello di F4 dentro il primo `%s` delle chiavi
+  `COACH_TOOL_*` e della striscia.
+- **WR-14** MUST: le chiavi `COACH_TOOL_*` dicono *can* / *puoi*, *può*; mai *will*, *would*, *guaranteed*, *funzionerà*,
+  *sicuramente*; nessuna dice che l'abilità è stata usata o ha avuto effetto (WR-09 vale anche qui).
+- **WR-15** MUST: nessuna chiave `ALERT_*` nomina uno strumento: gli avvisi restano quelli della `v0.15.0`.
+
+### 9.7 Impostazioni, profili e card
+
+Una tabella nuova `settings.advice` (M16.5), **senza schema nuovo** (come §8.8 e SPEC-02 §3.16): solo chiavi nuove, che i
+predefiniti aggiungono anche con l'interruttore spento; i predefiniti hanno un solo posto, `Config.ADVICE_DEFAULTS`.
+Dettaglio in [SPEC-02 §3.19](SPEC-02-data-model-storage.md#319-le-chiavi-dei-consigli-per-classe-m16).
+
+| Percorso | Tipo | Predefinito | Uso |
+|---|---|---|---|
+| `settings.advice.enabled` | booleano | `true` | gli strumenti nel Coach (spento: il Coach della `v0.15.0`) |
+| `settings.advice.drop` | booleano | `true` | il genere `drop` |
+| `settings.advice.lower` | booleano | `true` | il genere `lower` |
+| `settings.advice.taunt` | booleano | `true` | il genere `taunt` |
+| `settings.advice.protect` | booleano | `true` | il genere `protect` |
+
+- **Profili** (SPEC-07 §4): le cinque chiavi in `Config.PROFILE_KEYS`, gruppo `advice` in `Config.PROFILE_GROUPS`; tutte
+  accese nei tre preset (il ruolo del Coach sceglie già i generi, come §8.8).
+- **Card *Advice*** (M16.5), dopo *Signals*, solo con gli interruttori `classadvice` e `coach`: *Class-aware advice*
+  (interruttore) e i quattro generi con il ruolo che li vede (*Drops threat (damage, healer)*, *Lowers threat (damage,
+  healer)*, *Takes the mob back (tank)*, *Protects another (tank)*); la nota *The Coach names only abilities your
+  character knows. Whether one worked cannot be known.*; la riga di stato del libro (*Known tools: 2* o *No threat tool
+  known for this character*, *Not available* se F3 non si legge). Con il Coach spento i controlli restano visibili e
+  inattivi; *Not saved* con dati in sola lettura.
+
+### 9.8 Moduli, libro, eventi, diagnostica, costo
+
+- **`Data/AbilityBook.lua`** (M16.3, nessun frame): per la classe del personaggio, gli strumenti conosciuti per genere
+  (`AbilityBook.For(kind)` dà la lista riusata, nell'ordine della tabella) con, per ciascuno, la riga, l'identificativo
+  conosciuto e lo stato *ready*, *not ready* o *not readable*. Si rifà a `PLAYER_ENTERING_WORLD`, `SPELLS_CHANGED`,
+  `LEARNED_SPELL_IN_SKILL_LINE`, `PLAYER_LEVEL_UP`, `PLAYER_TALENT_UPDATE` (al più una volta al secondo, fuori dal tick
+  del monitor). La prontezza e l'uso (F5, F7) si chiedono **solo** per lo strumento che il Coach sta per mostrare o
+  mostra, alla scelta e a `SPELL_UPDATE_COOLDOWN`, `SPELL_UPDATE_USABLE`, `UPDATE_SHAPESHIFT_FORM` (al più una volta al
+  secondo). Emette `ABILITY_BOOK_CHANGED` (nessun argomento).
+- **`Core/Compat.lua`** (M16.3): `Compat.Unit.ClassBase`, `Compat.Spell.Exists`, `Known`, `Name`, `Icon`, `Ready`
+  (`true`, `false` o `nil` e il motivo), `Usable`, `InRange`, e `Compat.Spell.FillCooldown(cooldownWidget, id)`, l'unico
+  punto che passa l'oggetto di F5 al widget (F6); le voci di [SPEC-01 §8.2](SPEC-01-platform-architecture.md#82-tabella-delle-api)
+  con le loro righe del dump; la capacità **`abilities`** (SPEC-01 §8.4).
+- **`Data/Coach.lua`, `Data/CoachRules.lua`** (M16.4): ogni regola ha il campo `tools` (i generi di §9.2, nell'ordine);
+  il consiglio ha `tool = { kind, row, id, ready, inRange }` (riusato; `false` senza strumento) e lo strumento si
+  sceglie dopo la regola (CA-05). `COACH_TIP` si emette anche quando cambia solo lo strumento.
+- **Registrazione** (SPEC-05 §1.4): l'evento `H` tiene anche il genere (`d`, `l`, `t`, `p`) quando c'è uno strumento,
+  nessuno schema nuovo delle sessioni; una versione vecchia legge l'`H` come prima. Il formato lo fissa M16.4.
+- **`/atw debug`**, sezione *Advice* (solo con l'interruttore): interruttore e chiavi; classe (il `classFilename`) o il
+  motivo per cui non si legge; per ogni riga della classe *known* (con l'identificativo), *not known*, *does not exist*
+  (F2) o *not readable*; le risposte di F5 per genere (*ready*, *not ready*, *not readable*); quante volte ogni genere è
+  stato mostrato. Mai nomi.
+- **Costo**: il libro lavora agli eventi, non al tick; una valutazione del Coach legge al più la lista riusata di un
+  genere (nessuna chiamata); al più **8 chiamate** del gioco a ogni cambio di consiglio con strumento; nessuna
+  allocazione dopo il riscaldamento (ARC-06). Misura offline in M16.4 (`Tests/long/test_alerts_raid.lua` con
+  l'interruttore acceso): il tick del monitor non cresce.
+
+### 9.9 Test per step
+
+| Step | Moduli | Test |
+|---|---|---|
+| **M16.2** | `tools/probe/` (P15), il suo stub, `tools/check_probe.py`, la guida e il modello dei risultati in `docs/spike/` | i controlli del probe e il suo giro nel client finto: P15 offline con il timbro di contesto e l'esportazione; nessun nome di giocatore; la sola scrittura è sul widget `Cooldown` del probe |
+| **M16.3** | `Core/Features.lua` (`classadvice`), `Data/Abilities.lua`, `Core/Compat.lua`, `Data/AbilityBook.lua`, la sezione *Advice* di `/atw debug`, incantesimi e cooldown nel client finto | `test_abilities.lua` (il formato di §9.3: ogni riga con `row`, una classe nota, un genere noto, identificativi interi, nessuna stringa che non sia una chiave del formato; ogni riga di §9.4 c'è); `test_ability_book.lua` (ogni classe della tabella con il suo strumento conosciuto e non; il rank più alto conosciuto; F3 `false`, `nil`, segreto, errore, funzione assente → nessuno strumento; F5 pronta, non pronta, segreta; F7 `false`; classe segreta o sconosciuta; gli eventi di F11; nessuna lettura con l'interruttore spento; nessuna allocazione); aggiunte a `test_compat.lua`, `test_api_boundary.lua` (nessuna API nuova fuori da Compat), `test_features.lua`, `test_mock_game.lua` |
+| **M16.4** | `Data/CoachRules.lua`, `Data/Coach.lua`, `UI/CoachStrip.lua`, la riga del consiglio della targa (modulo *Plateswarden*), `Data/Session.lua` o `Data/Recorder.lua` (il genere nell'`H`), `Data/Demo.lua` (lo strumento inventato), `Locales/` | aggiunte a `test_coach.lua` (ogni regola di §9.2 con e senza strumento; i generi giusti per ruolo; nessuno strumento per le regole senza generi; CA-02, CA-03, CA-05: la regola, la priorità e il cooldown non cambiano; `protect` solo con un secondo noto), `test_coach_strip.lua` (icona, cooldown passato al widget e mai letto, nome, *words only*, tooltip), `test_coach_wording.lua` (WR-13–WR-15), `test_plate_advice.lua`, `test_recorder.lua` (il genere, mai il nome), `test_demo.lua` (CA-07); il test lungo del raid con l'interruttore acceso |
+| **M16.5** | `UI/Settings.lua` (card *Advice*), `Core/Config.lua` (`ADVICE_DEFAULTS`, profili), manuale (*Threat Coach*, *Limits and Compatibility* nelle due lingue), `docs/checklists/abilities.md` | aggiunte a `test_settings.lua`, `test_config.lua` (le chiavi dai dati dello schema in vigore, idempotente), `test_profiles.lua`, `test_ui_texts.lua`; la lista per classe ha una voce per ogni riga di §9.4 (`tools/check_docs.py` o un test) |
+| **M16.6** | `docs/checklists/M16.md` | — |
+
+### 9.10 Cosa aspetta il probe e il gioco
+
+- **[probe P15]** le risposte e la segretezza di F1, F3–F8 dentro e fuori dal combattimento, in un dungeon e in un raid;
+  quali identificativi di §9.4 esistono su Forever e con che nome; quale chiamata di F3 risponde bene per i rank più
+  bassi; i campi di `SpellCooldownInfo`; se gli eventi di F11 arrivano. Con F3 illeggibile in un contesto il libro è
+  vuoto lì e la card lo dice; con F5 sempre segreto ogni strumento si mostra con la spirale del gioco.
+- **[da provare in gioco]** (M16.5, M16.6): ogni riga di §9.4 su un personaggio della sua classe; la spirale sull'icona
+  contro quella della barra delle azioni; i nomi nelle due lingue del client; se lo strumento aiuta o distrae in un
+  gruppo vero.

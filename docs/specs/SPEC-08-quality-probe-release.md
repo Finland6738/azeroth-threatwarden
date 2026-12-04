@@ -7,6 +7,8 @@
 > probe in **M13.2** (2026-12-02).
 > P14 (targhe dei nemici: unità, segreti e riquadri del gioco, per *Plateswarden* di M14) aggiunta in **M14.1**
 > (2026-12-02) e scritta nel probe in **M14.2** (2026-12-02).
+> P15 (incantesimi conosciuti e cooldown, per i consigli per classe di M16) aggiunta in **M16.1** (2026-12-04), da scrivere
+> nel probe in **M16.2**.
 
 ## 1. Probe M0
 
@@ -31,6 +33,7 @@ vengono dal dump di Forever (build 70170, consultato il 2026-11-25); il comporta
 | P12 | `/reload` e logout durante un combattimento: cosa resta in `AzTw_ProbeDB` | solo | SPEC-05 §1 | M0.6 |
 | P13 | Targhe nemiche **fuori dal combattimento**: `NAME_PLATE_UNIT_ADDED` arriva? `UnitCanAttack`, `UnitReaction`, `UnitAffectingCombat` (e le altre domande di SPEC-07 §9.4) rispondono, e sono segrete? `UNIT_FLAGS` all'ingaggio; il CVar delle targhe nemiche si legge? | solo, party, dungeon, raid, fuori dal combattimento (e l'ingaggio) | SPEC-07 §9, M13.R | M13.2 |
 | P14 | Targhe dei **nemici**: le risposte di SPEC-10 §2 (genere, reazione, *tapped*, classificazione e `UnitIsBossMob`, nome, livello, vita, marker, cast, combattimento) e quali sono segrete; `GetNamePlateForUnit`, `IsProtected` e `IsForbidden` del riquadro base e del `UnitFrame`; la prova di `SetAlpha(0)` sul `UnitFrame` (tiene? azioni bloccate? *taint*? il clic seleziona ancora?) | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-10, ADR 0023, 0024, M14.R | M14.2 |
+| P15 | **Incantesimi conosciuti e cooldown**: la classe (`UnitClassBase`); le righe della tabella di SPEC-04 §9.4 esistono su Forever e con che nome; `C_SpellBook.IsSpellKnown`, `IsPlayerSpell`, `IsSpellKnown`, `IsSpellKnownOrOverridesKnown` per ogni rank; il cooldown (`C_Spell.GetSpellCooldown`, `GetSpellCooldownDuration`) e le sue previsioni `C_Secrets`, segreto o no; `IsSpellUsable`, `IsSpellInRange`; gli eventi degli incantesimi | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-04 §9, ADR 0024, M16.R | M16.2 |
 
 **Gate di progetto**: niente Threat Replay completo né multi-target promessi finché il probe non dimostra che i dati
 sono ottenibili. M0.7 scrive `docs/spike/M0-results.md`, la matrice delle funzioni supportate e la decisione sul
@@ -497,6 +500,55 @@ le letture in `solo`, `party` o `dungeon`, la prova nel mondo e in un dungeon, u
 clic su una targa nascosta o la nota sul registro del *taint*; *supportato* altrimenti. Il log `P14` ha il timbro di
 contesto, una riga per la prima lettura di ogni mob e per ogni cambio del suo genere (al più 60 per contesto) e le
 righe della prova; `/atwp export` aggiunge i contatori per contesto e le prove.
+
+### P15 — Incantesimi conosciuti e cooldown
+
+Aggiunta in **M16.1** (2026-12-04) per i consigli per classe ([SPEC-04 §9](SPEC-04-alerts-coach.md#9-consigli-per-classe-gli-strumenti-di-threat-m16));
+si scrive nel probe in **M16.2** (un file nuovo, `Checks_Spells.lua`, con la sua copia degli identificativi di SPEC-04
+§9.4). Le firme vengono dal dump (build 70170, consultato il 2026-12-04). Il probe **non lancia** nessun incantesimo: le
+abilità le usa il proprietario, quando la guida lo chiede.
+
+- **Chiamate, in sola lettura**: `UnitClassBase("player")` (il `classFilename` e il `classID` se non segreti); per
+  **ogni** identificativo di SPEC-04 §9.4, di tutte le classi: `C_Spell.DoesSpellExist(id)` e `C_Spell.GetSpellName(id)`
+  (il nome si registra: non è un dato personale, e dice se la riga è giusta su Forever); per gli identificativi della
+  classe del personaggio: `C_SpellBook.IsSpellKnown(id)`, `C_SpellBook.IsSpellKnownOrInSpellBook(id)`,
+  `IsPlayerSpell(id)`, `IsSpellKnown(id)`, `IsSpellKnownOrOverridesKnown(id)` (per vedere quale dice *conosciuto* per un
+  rank più basso di uno conosciuto), `C_Spell.GetSpellTexture(id)` (genere), `C_Secrets.ShouldCooldownsBeSecret()`,
+  `C_Secrets.ShouldSpellCooldownBeSecret(id)`, `C_Secrets.GetSpellCooldownSecrecy(id)` (il valore, se non segreto),
+  `C_Spell.GetSpellCooldown(id)` (i **nomi dei campi** della tabella e il genere di ogni campo: la struttura non è nel
+  dump), `C_Spell.GetSpellCooldownDuration(id, true)` con `HasSecretValues()` e `IsZero()` dell'oggetto,
+  `C_Spell.IsSpellUsable(id)` (i due valori), `C_Spell.IsSpellInRange(id, "target")`. Eventi contati con il genere del
+  payload: `SPELLS_CHANGED`, `LEARNED_SPELL_IN_SKILL_LINE`, `SPELL_UPDATE_COOLDOWN`, `SPELL_UPDATE_USABLE`,
+  `UPDATE_SHAPESHIFT_FORM`, `PLAYER_TALENT_UPDATE`.
+- **La prova della spirale** (`/atwp run P15 draw`): il probe passa l'oggetto di `GetSpellCooldownDuration` a un widget
+  `Cooldown` **suo** (`SetCooldownFromDurationObject`) sopra l'icona dello strumento, per 30 s, e registra se la
+  chiamata riesce con un oggetto segreto; il proprietario confronta la spirale con quella della barra delle azioni e lo
+  scrive con `/atwp note P15 swirl same` (o `swirl differs`, `swirl none`). È la sola scrittura del controllo, su un
+  frame del probe.
+- **Quando si legge**: a `/atwp run P15`, a ogni `SPELL_UPDATE_COOLDOWN` (al più una lettura al secondo) e una volta al
+  secondo per 20 s dopo `/atwp run P15 watch`, dentro e fuori dal combattimento.
+- **Contesti**: `solo`, `solo-combat`, `party`, `dungeon` (trash e un boss), `raid` (facoltativo), con **almeno un
+  personaggio per ruolo** (un tank, un DPS, un guaritore) e, se possibile, una classe per riga di SPEC-04 §9.4.
+- **Come**: `/atwp run P15` fuori dal combattimento; in combattimento `/atwp run P15 watch`, poi **usare** uno strumento
+  della tabella (per esempio *Taunt*, *Feint*, *Fade*) perché vada in cooldown, e ancora un po' dopo; lo stesso in un
+  dungeon durante un boss; per un guerriero o un druido una volta nella postura o nella forma sbagliata (per vedere se
+  `IsSpellUsable` dice `false`); `/atwp run P15 draw` con uno strumento in cooldown; `/atwp export`.
+- **Registrato**: per contesto e per identificativo il genere di ogni risposta (`true`, `false`, `nil`, `secret`,
+  `error`, `missing`); i nomi di `GetSpellName` e gli identificativi che non esistono; quale delle cinque chiamate del
+  *conosciuto* risponde `true` per i rank più bassi; i campi di `SpellCooldownInfo`; quante volte il cooldown è stato
+  leggibile, segreto o in errore, in combattimento e fuori; l'esito della prova della spirale. Mai un nome di giocatore.
+
+| Verdetto | Quando | Conseguenza |
+|---|---|---|
+| Supportato | in ogni contesto la classe e il *conosciuto* si leggono; il cooldown si legge **oppure** è segreto ma la spirale del gioco si disegna come sulla barra delle azioni; le righe della classe provata esistono | M16.R accende `classadvice`; le righe che non esistono si tolgono o si correggono (uno step `fix/…`) |
+| Parzialmente | il *conosciuto* o il cooldown non si leggono in qualche contesto, oppure la spirale non si disegna con un oggetto segreto, oppure solo una parte delle righe esiste | SPEC-04 §9.1: dove il *conosciuto* non si legge nessuno strumento; senza spirale uno strumento con cooldown segreto **non** si mostra (CA-02 cambia in un solo punto); il manuale dice dove; il proprietario decide se rilasciare (nuova domanda in SPEC-09) |
+| Non supportato | il *conosciuto* non si legge mai (assente, sempre segreto o in errore), oppure nessuna riga della tabella esiste su Forever | M16 non si rilascia: `classadvice` resta spento e il Coach resta quello della `v0.15.0` |
+
+**Proposta del verdetto** (M16.2): *non supportato* se nessuna delle chiamate del *conosciuto* dà mai un `true`
+leggibile, o se nessun identificativo esiste; *parzialmente* se in qualche contesto il *conosciuto* o il cooldown non si
+leggono o se il proprietario ha scritto `swirl differs` o `swirl none`; `todo` finché mancano le letture in `solo`,
+`party` o `dungeon`, una lettura in combattimento con uno strumento in cooldown o la nota sulla spirale; *supportato*
+altrimenti.
 
 ## 2. Test offline
 

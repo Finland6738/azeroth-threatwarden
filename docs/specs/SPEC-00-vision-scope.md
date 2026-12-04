@@ -38,6 +38,14 @@ non lo espone; rotazioni o consigli di classe completi; analisi automatica delle
 account o backend; invio di dati a server remoti ([ADR 0001](../adr/0001-local-only-addon-no-network.md)); replicare
 WeakAuras.
 
+*Aggiornato in M16.1 (2026-12-04)*: dalla `v0.16.0` (interruttore `classadvice`, decisione D52) il Coach può
+aggiungere al consiglio **un'abilità di threat che il personaggio conosce** (per esempio una provocazione per il tank,
+un'abilità che riduce la threat per un DPS), con il nome e l'icona dati dal gioco
+([SPEC-04 §9](SPEC-04-alerts-coach.md#9-consigli-per-classe-gli-strumenti-di-threat-m16)). Restano **non-obiettivi**:
+rotazioni o consigli di classe completi; abilità indovinate dalla classe o che il personaggio non conosce; dire se
+un'abilità **ha funzionato** (resistita, mancata, quanta threat ha tolto: senza combat log non si sa); riconoscere le
+abilità usate dagli altri; le abilità dei famigli, delle razze e degli oggetti (Q88).
+
 ## 4. Affidabilità dei dati (vincolante)
 
 Ogni informazione mostrata, registrata o riportata appartiene a una categoria
