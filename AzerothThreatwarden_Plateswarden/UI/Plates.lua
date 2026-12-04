@@ -280,12 +280,18 @@ local function onThreat(unit)
 	if unit == nil then
 		for i = 1, #TOKENS do
 			local f = byUnit[TOKENS[i]]
-			if f and f:IsShown() then Badges.Update(f) end
+			if f and f:IsShown() then
+				Parts.Threat(f)
+				Badges.Update(f)
+			end
 		end
 		return
 	end
 	local f = byUnit[unit]
-	if f and f:IsShown() then Badges.Update(f) end
+	if f and f:IsShown() then
+		Parts.Threat(f)
+		Badges.Update(f)
+	end
 end
 
 -- Every plate of ours on screen again: a theme, palette or marks change, or a setting of the parts.
@@ -398,6 +404,7 @@ local function activate()
 	end
 	PlateFrames.active = true
 	Parts.ReadSettings()
+	Badges.ReadSettings()
 	Registry.frameCreated = onCreated
 	PlateFrames:RegisterEvent("PLAYER_LOGOUT", onGameEvent)
 	PlateFrames:RegisterEvent("ADDON_LOADED", onGameEvent)
@@ -503,6 +510,7 @@ if ns.Bus then
 	Bus.On("CONFIG_LOADED", function()
 		if not PlateFrames.enabled then return end
 		Parts.ReadSettings()
+		Badges.ReadSettings()
 		rescale()
 		PlateFrames.Refresh()
 		if PlateFrames.active then Registry.WantCasts(castOn()) end
@@ -513,6 +521,7 @@ if ns.Bus then
 		if path ~= "account.settings" and path:sub(1, #SETTINGS) ~= SETTINGS then return end   -- a reset, or ours
 		rescale()
 		Parts.ReadSettings()
+		Badges.ReadSettings()
 		repaint()   -- before Refresh: plates turned on here are filled once, by the sweep (the budget of §11)
 		PlateFrames.Refresh()
 		if PlateFrames.active then Registry.WantCasts(castOn()) end

@@ -4,6 +4,7 @@
 --
 --   * the badge: the state pill of the threat list (Widgets.StateBadge: icon, word and colour of the palette), its right
 --     edge 11 points left of the bar, centred on it;
+--     with `plates.compact` (M15.4, §15.5) the icon alone, in a square pill of 14;
 --   * at the right, from x 122, three cells: the holder mark (the `tank` icon; *Words only*: *Aggro*), the number (the
 --     scaled percentage, or `+12`: the margin of the tank holding the mob, Q80) and the change (an arrow, or `~4 s` with
 --     the `predict` mark; *Words only*: `+`, `-`, `=` and the time without the icon). *state only* has no number and no
@@ -25,13 +26,14 @@ ns.PlateBadges, ns.modules.PlateBadges = Badges, Badges
 local Theme, Assets, Widgets, Parts, Data = ns.Theme, ns.Assets, ns.Widgets, ns.PlateParts, ns.PlateThreat
 local L = ns.L
 local tostring = tostring
+local max, min = math.max, math.min
 
 -- The measures of SPEC-10 §7.1 and §15.4: the cells at the right (10, 28 and 30 points, 2 apart).
 Badges.MARK, Badges.NUMBER, Badges.CHANGE, Badges.CELL_GAP = 10, 28, 30, 2
 Badges.HEIGHT = 14
 Badges.ICON = 10
 Badges.PREDICT = 8      -- the prediction mark, so that `~10 s` fits the change cell beside it
-Badges.STATE_ID = { SAFE = "safe", WARNING = "warning", DANGER = "danger", UNKNOWN = "unknown" }
+Badges.STATE_ID = Parts.STATE_ID
 -- The short reason of an UNKNOWN (SPEC-10 §15.4); any other word reads as not available.
 Badges.WHY = { secret = "PLATE_WHY_SECRET", stale = "PLATE_WHY_STALE", missing = "PLATE_WHY_MISSING",
 	error = "PLATE_WHY_ERROR", ["no-unit"] = "PLATE_WHY_NO_UNIT" }
@@ -253,6 +255,36 @@ local function change(t, slot, unknown)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- The badge: the list's pill, or with `plates.compact` its icon alone
+---------------------------------------------------------------------------------------------------------------------
+local compact = false
+-- The pill's width around its word, as Widgets.StateBadge: 5 + the icon + 3 + the word + 7.
+local BADGE_PAD = 5 + Badges.ICON + 3 + 7
+
+-- `plates.compact` (a missing key is off), read when it may have changed.
+function Badges.ReadSettings()
+	local Config = ns.Config
+	compact = (Config and Config.db and Config:Get("account.settings.plates.compact") == true) or false
+end
+
+local function pill(t, id)
+	local badge = t.badge
+	local state, form = badge:GetState() ~= id, t.compact ~= compact
+	if not (state or form) then return end
+	if state then badge:SetState(id) end   -- the widget sets its full width
+	if form then   -- the word and the icon's place change with the form only
+		t.compact = compact
+		badge.label:SetShown(not compact)
+		badge.icon:ClearAllPoints()
+		if compact then badge.icon:SetPoint("CENTER", badge, "CENTER", 0, 0)
+		else badge.icon:SetPoint("LEFT", badge, "LEFT", 5, 0) end
+	end
+	local width = compact and Parts.SLOTS.badge.compact
+		or min(badge.label:GetStringWidth() + BADGE_PAD, Data.BADGE_MAX)
+	badge:SetWidth(compact and width or max(2 * Badges.HEIGHT, width))
+end
+
+---------------------------------------------------------------------------------------------------------------------
 -- The view's calls
 ---------------------------------------------------------------------------------------------------------------------
 -- Our frame no longer shows anything of the threat.
@@ -279,11 +311,7 @@ function Badges.Update(f)
 	if t.mode ~= mode then layout(t, mode) end
 
 	local id = Badges.STATE_ID[state] or "unknown"
-	local badge = t.badge
-	if badge:GetState() ~= id then
-		badge:SetState(id)
-		if badge:GetWidth() > Data.BADGE_MAX then badge:SetWidth(Data.BADGE_MAX) end
-	end
+	pill(t, id)
 
 	local unknown = id == "unknown"
 	local holds = not unknown and slot.holds == true
@@ -313,7 +341,7 @@ function Badges.Update(f)
 
 	if not t.shown then
 		t.shown = true
-		badge:Show()
+		t.badge:Show()
 		t.right:Show()
 	end
 end

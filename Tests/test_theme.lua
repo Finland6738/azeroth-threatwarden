@@ -882,6 +882,18 @@ describe("the plate tokens (SPEC-10 §8, M14.5)", function()
 		end
 	end)
 
+	it("reaches 3:1 with the four state fills, which the health may take (SPEC-10 §15.6)", function()
+		for _, id in ipairs(PALETTES) do
+			Th().SetPalette(id)
+			for _, state in ipairs({ "state-safe", "state-warning", "state-danger", "state-unknown" }) do
+				for _, back in ipairs({ "plate-back", "plate-disc" }) do
+					local c = contrast(state, back)
+					truthy(c >= 3, id .. " " .. state .. " on " .. back .. ": " .. c)
+				end
+			end
+		end
+	end)
+
 	it("keeps the texts readable on their halo (bg) in every theme: 4.5:1", function()
 		for _, theme in ipairs(THEMES) do
 			for _, ink in ipairs({ "text-1", "text-2", "text-3" }) do

@@ -376,6 +376,152 @@ describe("the sources and the change (SPEC-10 §15.4, PT-05)", function()
 	end)
 end)
 
+local P = "account.settings.plates."
+local function set(key, value) truthy(Mock.ns.Config:Set(P .. key, value), key) end
+
+describe("the compact badge (SPEC-10 §15.5, M15.4)", function()
+	it("changes every plate at once to the icon alone, and back", function()
+		engage()
+		Mock.Advance(1)
+		local full = parts("nameplate1").badge:GetWidth()
+		set("compact", true)
+		for _, token in ipairs({ "nameplate1", "nameplate2" }) do
+			local badge = parts(token).badge
+			eq(badge:GetWidth(), 14, token)
+			eq(badge:GetHeight(), 14, token)
+			falsy(badge.label:IsShown(), token)
+			truthy(badge.icon:IsShown(), token)
+			eq((badge.icon:GetPoint(1)), "CENTER", token)
+			local point, _, relPoint, x = badge:GetPoint(1)
+			eq(point, "RIGHT") eq(relPoint, "LEFT") eq(x, -11)
+		end
+		set("compact", false)
+		local badge = parts("nameplate1").badge
+		truthy(badge.label:IsShown())
+		eq(badge:GetWidth(), full)
+		eq((badge.icon:GetPoint(1)), "LEFT")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("stays compact when the state changes, with the icon of the new state", function()
+		local pull = engage(500)
+		set("compact", true)
+		Mock.Advance(1)
+		local before = badgeLook(parts("nameplate1").badge)
+		pull:aggro("boss", "player"):threat("boss", "player", 1500)
+		Mock.Advance(1)
+		local badge = parts("nameplate1").badge
+		eq(badge:GetState(), "danger")
+		eq(badge:GetWidth(), 14)
+		falsy(badge.label:IsShown())
+		local after = badgeLook(badge)
+		falsy(after.icon[1] == before.icon[1] and after.icon[3] == before.icon[3], "another icon")
+		truthy(right("nameplate1"):find(" %", 1, true), "the texts at the right stay")
+	end)
+end)
+
+local function fill(token)
+	local p = frame(token).parts
+	return { p.fill:GetVertexColor() }, { p.icon:GetVertexColor() }
+end
+local function colour(token) local r, g, b, a = Th().Color(token) return { r, g, b, a } end
+
+describe("the health coloured by threat risk (SPEC-10 §15.6, M15.4)", function()
+	local function agree(token, note)
+		deepEq((fill(token)), { parts(token).badge.fill:GetVertexColor() }, note)
+	end
+
+	it("takes the badge's colour on every plate at once, and gives the reaction's back", function()
+		engage()
+		Mock.Advance(1)
+		deepEq((fill("nameplate1")), colour("plate-hostile"), "off by default")
+		set("riskColour", true)
+		agree("nameplate1") agree("nameplate2")
+		deepEq((fill("nameplate1")), colour("state-safe"))
+		set("riskColour", false)
+		deepEq((fill("nameplate1")), colour("plate-hostile"))
+		deepEq((fill("nameplate2")), colour("plate-hostile"))
+		eq(#Mock.errors, 0)
+	end)
+
+	it("never disagrees with the pill: every state, every palette, compact or not", function()
+		local pull = engage(500)
+		set("riskColour", true)
+		Mock.Advance(1)
+		agree("nameplate1", "safe")
+		pull:threat("boss", "player", { raw = 1100, scaled = 84 })
+		Mock.Advance(4)
+		eq(parts("nameplate1").badge:GetState(), "warning")
+		agree("nameplate1", "warning")
+		pull:aggro("boss", "player"):threat("boss", "player", 1500)
+		Mock.Advance(1)
+		eq(parts("nameplate1").badge:GetState(), "danger")
+		agree("nameplate1", "danger")
+		for _, palette in ipairs({ "redgreen", "blueyellow", "standard" }) do
+			truthy(Mock.ns.Config:Set("account.settings.palette", palette), palette)
+			agree("nameplate1", palette)
+			deepEq((fill("nameplate1")), colour("state-danger"), palette)
+		end
+		set("compact", true)
+		agree("nameplate1", "compact")
+		pull:stop()
+		falsy(visible("nameplate1"))
+		deepEq((fill("nameplate1")), colour("plate-hostile"), "out of combat: the reaction")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("colours the classification icon as the bar, grey for the unknown", function()
+		local pull = newPull()
+		pull:outcome("none")
+		pull:start():threat("add", "tank", 1000):threat("add", "player", 500)
+		show("nameplate2", "add")
+		set("riskColour", true)
+		Mock.Advance(1)
+		eq(parts("nameplate2").badge:GetState(), "unknown")
+		deepEq((fill("nameplate2")), colour("state-unknown"))
+		local e = Mock.ns.Plates.Entry("nameplate2")
+		local class = e.class
+		e.class = "star"
+		Mock.ns.Bus.Emit("PLATE_CHANGED", "nameplate2", "class")
+		local bar, ic = fill("nameplate2")
+		deepEq(ic, bar)
+		set("riskColour", false)
+		bar, ic = fill("nameplate2")
+		deepEq(bar, colour("plate-hostile"))
+		deepEq(ic, bar)
+		e.class = class
+	end)
+
+	it("leaves a tapped mob grey", function()
+		engage()
+		set("riskColour", true)
+		Mock.Advance(1)
+		local e = Mock.ns.Plates.Entry("nameplate1")
+		e.colour = "tapped"
+		Mock.ns.Bus.Emit("PLATE_CHANGED", "nameplate1", "colour")
+		truthy(visible("nameplate1"))
+		deepEq((fill("nameplate1")), colour("plate-tapped"))
+	end)
+
+	it("a secret tapped is handed to the game with the badge's colour", function()
+		engage()
+		set("riskColour", true)
+		Mock.Advance(1)
+		local CP = Mock.ns.Compat.Plates
+		local real, seen = CP.FillTapped, nil
+		CP.FillTapped = function(_, _, tapped, other) seen = { tapped = tapped, other = other } end
+		Mock.ns.Plates.Entry("nameplate1").colour = "secret-tapped"
+		Mock.ns.Bus.Emit("PLATE_CHANGED", "nameplate1", "colour")
+		CP.FillTapped = real
+		notNil(seen)
+		local r, g, b = seen.other.r, seen.other.g, seen.other.b
+		local er, eg, eb = Th().Color("state-safe")
+		near(r, er, 1e-6) near(g, eg, 1e-6) near(b, eb, 1e-6)
+		local tr = seen.tapped.r
+		near(tr, (Th().Color("plate-tapped")), 1e-6)
+	end)
+end)
+
 describe("with words only (SPEC-07 §5.3)", function()
 	it("writes *Aggro*, +, - and =, the time without the icon, and never touches the badge", function()
 		local pull = newPull({ player = { class = "WARRIOR", role = "TANK" }, party = { { key = "rogue", role = "DAMAGER" } } })

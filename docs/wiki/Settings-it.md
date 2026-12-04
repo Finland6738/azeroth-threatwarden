@@ -284,6 +284,8 @@ in [[Plateswarden|Plateswarden-it]]. Ogni cambiamento vale subito.
 | Barra di cast | la barra di cast delle targhe | acceso / spento | acceso |
 | Grandezza | quanto sono grandi le targhe | Piccola, Media, Grande | Media |
 | Livello | il livello accanto al nome | acceso / spento | acceso |
+| Colora la vita per rischio threat | in combattimento, una targa con il badge ne prende il colore ([[Plateswarden|Plateswarden-it#la-tua-threat-sulle-targhe]]); per ora spenta con l'interruttore | acceso / spento | spento |
+| Badge compatto | solo l'icona del badge, senza la parola; per ora spenta con l'interruttore | acceso / spento | spento |
 
 La card dice anche che le targhe dei nemici si accendono con il tasto del gioco (in un altro colore quando il gioco dice
 che sono spente), quale altro addon di targhe ferma Plateswarden e i suoi limiti. Quando il modulo non ha la spunta nella

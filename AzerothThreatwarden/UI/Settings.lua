@@ -911,7 +911,8 @@ end
 local PLATES = "account.settings.plates."
 
 -- The *Plateswarden* card (M14.7, SPEC-10 §10), only with the `plates` switch on: on or off at the top (the owner's
--- decision of 2026-12-03), *Cast bar*, *Size*, *Level*, why another nameplate addon stops the plates, the game's key for
+-- decision of 2026-12-03), *Cast bar*, *Size*, *Level*, with the
+-- `platethreat` switch *Colour health by threat risk* and *Compact badge* (M15.4, SPEC-10 §15.11), why another nameplate addon stops the plates, the game's key for
 -- the enemy nameplates and the limits. Without the module (unticked in the AddOns list, or of another version) the card
 -- says only how to enable it; the saved settings stay as they are (ADR 0026).
 local function buildPlates(view, f, page)
@@ -931,6 +932,12 @@ local function buildPlates(view, f, page)
 	for i, id in ipairs(ns.Config.PLATE_SIZES) do sizes[i] = { id = id, text = L["PLATES_SIZE_" .. id:upper()] } end
 	f.platesSize = segment(view, card, PLATES .. "size", L["PLATES_SIZE"], sizes)
 	f.platesLevel = switch(view, card, PLATES .. "level", L["PLATES_LEVEL"])
+	if ns.Features.PlateThreat() then
+		f.platesRiskColour = switch(view, card, PLATES .. "riskColour", L["PLATES_RISK_COLOUR"])
+		View.CardText(card, "Small", "text-3", L["PLATES_RISK_COLOUR_NOTE"], 2)
+		f.platesCompact = switch(view, card, PLATES .. "compact", L["PLATES_COMPACT"])
+		View.CardText(card, "Small", "text-3", L["PLATES_COMPACT_NOTE"], 2)
+	end
 	f.platesKey = View.CardText(card, "Small", "text-2", L["PLATES_KEY_NOTE"], 12)
 	f.platesLimits = View.CardText(card, "Small", "text-3", L["PLATES_LIMITS"], 8)
 	statusLine(card)
@@ -948,6 +955,10 @@ local function refreshPlates(f)
 	f.platesCast.control:SetOn(value("cast") == true, true)
 	f.platesSize.control:Select(value("size"))
 	f.platesLevel.control:SetOn(value("level") == true, true)
+	if f.platesRiskColour then
+		f.platesRiskColour.control:SetOn(value("riskColour") == true, true)
+		f.platesCompact.control:SetOn(value("compact") == true, true)
+	end
 	local other = ns.Plates.stoppedBy
 	f.platesStopped:SetText(other and L["PLATES_STOPPED_BY"]:format(other) or "")
 	f.platesStopped:SetShown(other ~= nil)

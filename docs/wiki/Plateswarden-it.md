@@ -27,6 +27,25 @@ cast passano alle barre del gioco senza essere letti.
 
 ![Le forme non note di una targa](../specs/mockups/previews/plates-unknown-nebula.webp)
 
+## La tua threat sulle targhe
+
+> **Spento: arriva in una versione successiva.** Non verificato in gioco.
+
+In combattimento ogni targa mostra la tua threat su quel mob: a sinistra il badge di stato della lista della threat,
+a destra chi tiene il mob, la percentuale o il margine del tank e la variazione. Uno stato non noto mostra `?` e un
+motivo breve.
+
+![La tua threat su ogni targa](../specs/mockups/previews/plates-threat-nebula.webp)
+
+Due opzioni della card delle [[Impostazioni|Settings-it#plateswarden]] ne cambiano l'aspetto, all'inizio spente:
+
+- **Colora la vita per rischio threat**: in combattimento, la barra della vita e l'icona di classificazione di una
+  targa con il badge ne prendono il colore. Spenta, e senza badge, la barra tiene il suo colore: un nemico ostile
+  resta rosso. Un mob già di altri resta grigio.
+- **Badge compatto**: solo l'icona del badge, senza la parola, per i pull grandi.
+
+![A sinistra la vita nel colore del rischio, a destra il badge compatto](../specs/mockups/previews/plates-threat-options-nebula.webp)
+
 ## Accenderlo e spegnerlo
 
 - Accendi le **targhe dei nemici** con il tasto del gioco: l'addon non cambia mai quell'opzione.

@@ -11,7 +11,7 @@ most; nothing is read twice and the cost stays within the budget.
 
 *State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 done (the data in the core, behind the
 `platethreat` switch, off); M15.3 done (the badge and the texts drawn by the module, still behind the switch);
-M15.4 next.*
+M15.4 done (the health coloured by risk and the compact badge); M15.5 next.*
 
 > **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
 > the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
@@ -130,9 +130,15 @@ M15.4 next.*
   `UI/PlateParts.lua` (the colour) and `UI/PlateThreat.lua` (the compact badge); the wiki in both languages,
   previews.
 - Done when:
-  - [ ] Each setting changes every plate at once; with the option on the bar and the pill never disagree.
+  - [x] Each setting changes every plate at once; with the option on the bar and the pill never disagree.
 - Tests: additions to `test_plate_parts.lua`, `test_plate_badge.lua`, `test_settings.lua`, `test_config.lua`.
 - Real client: both options in a real pull, in the three palettes.
+- *Done (2026-12-04)*: `settings.plates.riskColour` and `compact` (both off, no new schema); two switches with a note
+  in the *Plateswarden* card, only with `platethreat`. `UI/PlateParts.lua` paints the bar and the classification icon
+  with the badge's state token (a readable *tapped* stays grey, a secret one goes to the game with that colour);
+  `UI/PlateThreat.lua` draws the compact badge (a 14 square, the icon alone); `UI/Plates.lua` tells both. The owner
+  confirmed on 2026-12-04 that the bar stays red by default and that the option stays, off. Preview
+  `plates-threat-options`. Not tried in the game.
 
 ### M15.5 — The short advice above the name
 - Branch: `step/m15-5-plate-advice`

@@ -1763,7 +1763,7 @@ describe("the keys of the role signals (M12.2, SPEC-02 §3.16, SPEC-04 §8.8)", 
 end)
 
 describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
-	local ON = { enabled = true, cast = true, size = "medium", level = true }
+	local ON = { enabled = true, cast = true, size = "medium", level = true, riskColour = false, compact = false }
 	local P = "account.settings.plates."
 	local function C() return AzerothThreatwarden.Config end
 
@@ -1781,6 +1781,16 @@ describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
 		Mock.Reload()
 		eq(C():Get(P .. "size"), "small")
 		eq(C():Get(P .. "cast"), true)
+	end)
+
+	it("keep the two switches of the threat on the plates (M15.4), yes or no only", function()
+		eq(C().SCHEMAS.account, 9, "no new schema")
+		for _, key in ipairs({ "riskColour", "compact" }) do
+			falsy(C():Set(P .. key, 1), key)
+			truthy(C():Set(P .. key, true), key)
+			Mock.Reload()
+			eq(C():Get(P .. key), true, key)
+		end
 	end)
 
 	it("refuse a size that does not exist and a switch that is not a yes or no", function()

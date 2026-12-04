@@ -5,7 +5,8 @@
 --     answer: no fill, a hatched back and a `?`;
 --   * colour: the reaction token (`plate-hostile`, `plate-neutral`, `plate-tapped`, `plate-unknown`); an unknown
 --     reaction also a dashed contour. A secret *tapped* is handed to the game's colour choice (Q70), for the bar and
---     the icon alike;
+--     the icon alike. With `plates.riskColour` (M15.4, §15.6) a plate that shows a badge takes the badge's state token
+--     instead, for the bar and the icon (a *tapped* mob stays grey); the contour still says the reaction;
 --   * name: Compat.Plates.FillName (PLATE_NAME_UNKNOWN, muted, when there is none); a secret name is not measured, so
 --     only a readable one is cut at NAME_MAX (SPEC-09 Q72);
 --   * level: shown when it reads (`??` for -1), nothing when secret, nil or failing, or with `plates.level` off;
@@ -34,6 +35,7 @@ ns.PlateParts, ns.modules.PlateParts = Parts, Parts
 
 local Compat, Registry, Theme, Assets = ns.Compat, ns.Plates, ns.Theme, ns.Assets
 local CPlates, Unit = Compat.Plates, Compat.Unit
+local Data = ns.PlateThreat
 local L = ns.L
 local type, tostring, floor = type, tostring, math.floor
 
@@ -56,6 +58,8 @@ Parts.SLOTS = {
 	right = { left = 122, width = 72, height = 14 },
 	advice = { bottom = 15, height = 12 },
 }
+-- The state of Data/PlateThreat.lua's slot -> the state of Theme (the badge and, with `riskColour`, the bar).
+Parts.STATE_ID = { SAFE = "safe", WARNING = "warning", DANGER = "danger", UNKNOWN = "unknown" }
 -- The white texture of the status bar and the raid markers of the game (their own colours, §7.1).
 Parts.BAR_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 Parts.MARKERS = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
@@ -285,23 +289,36 @@ local function showContour(p, shown)
 	for i = 1, #p.contour do p.contour[i]:SetShown(shown) end
 end
 
--- Paints `region` for the entry: the colour's token, or the game's own choice between tapped and the reaction's colour
--- when *tapped* is secret. `key` remembers what is painted so that the same colour is not set again.
-local function paintRegion(p, region, e, key)
+local riskOn = false   -- `plates.riskColour`, off by default (Parts.ReadSettings)
+
+-- The badge's state token when the health is coloured by threat risk and the plate shows a badge; nil otherwise.
+local function riskToken(unit)
+	if not riskOn then return nil end
+	local slot = Data and Data.Of(unit)
+	local state = slot and slot.state
+	if not state then return nil end
+	return Theme.State(Parts.STATE_ID[state] or "unknown").token
+end
+
+-- Paints `region` for the entry: the colour's token (the threat risk's `risk` instead, but for a tapped mob), or the
+-- game's own choice between tapped and that colour when *tapped* is secret. `key` remembers what is painted so that
+-- the same colour is not set again.
+local function paintRegion(p, region, e, key, risk)
 	if e.colour == "secret-tapped" then
 		CPlates.FillTapped(region, e.unit, colourOf("plate-tapped"),
-			colourOf(Parts.TOKENS[e.reaction] or "plate-unknown"))
+			colourOf(risk or Parts.TOKENS[e.reaction] or "plate-unknown"))
 		p[key] = nil
 		return
 	end
 	local token = Parts.TOKENS[e.colour] or "plate-unknown"
+	if risk and e.colour ~= "tapped" then token = risk end
 	if p[key] == token and p[key .. "Generation"] == generation then return end
 	p[key], p[key .. "Generation"] = token, generation
 	region:SetVertexColor(Theme.Color(token))
 end
 
 -- The classification icon on its disc (§6): none for "none" and "unknown".
-local function class(p, e)
+local function class(p, e, risk)
 	local icon = Parts.ICONS[e.class]
 	local shown = icon ~= nil
 	if p.classShown ~= shown then
@@ -315,14 +332,15 @@ local function class(p, e)
 		p.iconName = icon
 		p.icon:SetTexCoord(Assets.IconCoords(icon))
 	end
-	paintRegion(p, p.icon, e, "iconPaint")
+	paintRegion(p, p.icon, e, "iconPaint", risk)
 end
 
 -- The bar's colour, the icon with it, and the contour of an unknown reaction.
 local function colour(p, e)
-	paintRegion(p, p.fill, e, "fillPaint")
+	local risk = riskToken(e.unit)
+	paintRegion(p, p.fill, e, "fillPaint", risk)
 	showContour(p, e.reaction == "unknown" and e.colour ~= "tapped")
-	class(p, e)
+	class(p, e, risk)
 end
 
 local function health(p, unit)
@@ -355,10 +373,11 @@ end
 
 local levelTexts = {}
 local levelOn = true
--- `plates.level` (a missing key is on; the card is M14.7's), read when it may have changed, not at every plate.
+-- `plates.level` (a missing key is on; the card is M14.7's) and `plates.riskColour` (a missing key is off), read when it may have changed, not at every plate.
 function Parts.ReadSettings()
 	local Config = ns.Config
 	levelOn = not (Config and Config.db and Config:Get("account.settings.plates.level") == false)
+	riskOn = (Config and Config.db and Config:Get("account.settings.plates.riskColour") == true) or false
 end
 
 local function level(p, unit)
@@ -521,6 +540,12 @@ end
 
 function Parts.Marker(f)
 	if f.parts and f.unit then marker(f.parts, f.unit) end
+end
+
+-- The plate's threat changed (Data/PlateThreat.lua): the colour again, which may follow the badge.
+function Parts.Threat(f)
+	local e = riskOn and f.parts and f.unit and Registry.Entry(f.unit)
+	if e and e.kind == "enemy" then colour(f.parts, e) end
 end
 
 -- The registry's PLATE_CHANGED but "kind": the colour, the class or the flags (the colour again: a secret *tapped* is

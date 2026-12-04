@@ -510,6 +510,8 @@ def plates_card():
     inner = (row(T("PLATES_ENABLED"), switch(True)) + row(T("PLATES_CAST"), switch(True))
              + row(T("PLATES_SIZE"), seg([T("PLATES_SIZE_SMALL"), T("PLATES_SIZE_MEDIUM"), T("PLATES_SIZE_LARGE")], 1))
              + row(T("PLATES_LEVEL"), switch(True))
+             + row(T("PLATES_RISK_COLOUR"), switch(False)) + note(T("PLATES_RISK_COLOUR_NOTE"))
+             + row(T("PLATES_COMPACT"), switch(False)) + note(T("PLATES_COMPACT_NOTE"))
              + note(T("PLATES_OFF_NOTE"), "margin-top:12px;color:var(--warn)")
              + note(T("PLATES_LIMITS"), "margin-top:8px"))
     return card(T("PLATES_TITLE"), inner)
@@ -1606,9 +1608,11 @@ def plate_icon(name, size, colour):
 
 
 def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, target=False, cast=None,
-          health=0.7, slots=False, dashed=False, threat=None):
+          health=0.7, slots=False, dashed=False, threat=None, risk=None):
     """One plate at SPEC-10 §7.1 sizes times `z`; (x, y) is the top left corner of the health bar."""
     fill, back, disc, unknown = PLATE[colour], PLATE["back"], PLATE["disc"], PLATE["unknown"]
+    if risk:   # *Colour health by threat risk*: the badge's state colour, bar and icon alike
+        fill = f"var(--state-{risk})"
     def box(px, py, w, h, extra=""):
         return f'position:absolute;left:{px * z:.1f}px;top:{py * z:.1f}px;width:{w * z:.1f}px;height:{h * z:.1f}px;{extra}'
     parts = []
@@ -1656,10 +1660,13 @@ def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, 
     return f'<div style="position:absolute;left:{x}px;top:{y}px">{"".join(parts)}</div>'
 
 
-def plate_threat(box, z, state, mark=False, number=None, why=None, arrow=False, predict=False, seconds=None):
+def plate_threat(box, z, state, mark=False, number=None, why=None, arrow=False, predict=False, seconds=None,
+                 compact=False):
     """The threat of M15.3 on a plate (SPEC-10 §15.3-§15.5): the list's pill left of the disc, the cells at the right."""
+    pill = (f'<span class="badge" style="background:var(--state-{state});width:14px;padding:0;'
+            f'justify-content:center">{icon("state-" + state)}</span>') if compact else badge(state)
     out = [f'<div style="{box(-103, -2, 92, 14)}display:flex;justify-content:flex-end;align-items:center">'
-           f'<span style="display:block;transform:scale({z});transform-origin:right center">{badge(state)}</span></div>']
+           f'<span style="display:block;transform:scale({z});transform-origin:right center">{pill}</span></div>']
     ink = (lambda text, colour: f'<span style="color:var({colour});font:400 {9 * z}px/1 Outfit,sans-serif;'
                                 f'white-space:nowrap;{HALO}">{esc(text)}</span>')
     def cell(px, width, body):
@@ -1733,7 +1740,25 @@ def plates_threat(theme):
     ])
 
 
+def plates_threat_options(theme):
+    """M15.4: left, *Colour health by threat risk*; right, the *Compact badge* (the bars in the reaction colour)."""
+    z, ys = 2.0, (120, 290, 460, 610)
+    rows = (("Ashfang Raider", "safe", "62 %"), ("Dustplain Strider", "warning", "84 %"),
+            ("Gloomtide Warden", "danger", "100 %"), ("Silvermane", "unknown", None))
+    out = []
+    for y, (name, state, number) in zip(ys, rows):
+        why = None if number else T("PLATE_WHY_SECRET")
+        out.append(plate(260, y, z, name, "22", "hostile", icon="star", health=.7, risk=state,
+                         threat=dict(state=state, number=number, why=why)))
+        out.append(plate(800, y, z, name, "22", "hostile", icon="star", health=.7,
+                         threat=dict(state=state, number=number, why=why, compact=True)))
+    return "".join(out)
+
+
 PLATE_KINDS = [
+    ("plates-threat-options", plates_threat_options, THEMES,
+     "Plateswarden (behind a switch): left, health coloured by threat risk; right, the compact badge",
+     "Plateswarden (dietro un interruttore): a sinistra la vita nel colore del rischio; a destra il badge compatto"),
     ("plates-threat", plates_threat, THEMES,
      "Plateswarden (behind a switch): your threat on each plate: the threat list's badge; the holder mark, the percentage "
      "or the tank's margin, an arrow or the predicted time; state only; unknown with its reason",

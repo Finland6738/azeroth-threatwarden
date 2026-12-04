@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### For the next release (`v0.15.0`, behind the `platethreat` switch)
 
+- M15.4: two settings in the *Plateswarden* card, both off by default and shown only with the `platethreat` switch
+  (**off**: nothing changes). *Colour health by threat risk*: in combat, the health bar and the classification icon of a
+  plate with a badge take the badge's colour; without a badge, and with the option off, they keep the colour of the
+  reaction (a hostile enemy stays red); a mob that belongs to others stays grey. *Compact badge*: the badge's icon
+  alone, without the word. Each applies to every plate at once. No new schema of the saved data.
 - M15.1: specification of **the threat on the nameplates** (SPEC-10 §15; nothing is built yet). Each Plateswarden
   plate will show the player's own threat on that mob with the signs of the threat list: the state badge at the left
   (icon only with *Compact badge*), at the right the holder mark, the percentage (for a tank holding the mob its

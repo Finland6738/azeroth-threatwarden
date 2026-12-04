@@ -224,10 +224,12 @@ end
 -- the size of the window is.
 Config.ROWS = { min = 3, max = 25 }
 Config.WINDOW_DEFAULTS = { autoHeight = true, maxRows = 10 }
--- Plateswarden (M14.7, SPEC-10 §10, SPEC-09 Q71): on or off, the cast bar, the size of the plate, the level. A
+-- Plateswarden (M14.7, SPEC-10 §10, SPEC-09 Q71): on or off, the cast bar, the size of the plate, the level; and of
+-- the threat on the plates (M15.4, SPEC-10 §15.5, §15.6) the health coloured by risk and the compact badge. A
 -- preference of view like the theme: not in the role profiles, and no new schema (only new keys with defaults).
 Config.PLATE_SIZES = { "small", "medium", "large" }
-Config.PLATES_DEFAULTS = { enabled = true, cast = true, size = "medium", level = true }
+Config.PLATES_DEFAULTS = { enabled = true, cast = true, size = "medium", level = true,
+	riskColour = false, compact = false }
 -- The mob window (M11.1b, SPEC-07 §2.10, SPEC-09 Q50), per character: whether the Dungeon Focus list has a window of its
 -- own (off: the list takes the place of the threat list, as before), whether the player left that window open, and its
 -- own *Auto height* (a resize by hand turns off only its own). Its position and size are nil until moved or resized; the
@@ -495,6 +497,8 @@ Config.rules = {
 	["account.settings.plates.cast"] = { type = "boolean" },
 	["account.settings.plates.size"] = { type = "string", enum = Config.PLATE_SIZES },
 	["account.settings.plates.level"] = { type = "boolean" },
+	["account.settings.plates.riskColour"] = { type = "boolean" },
+	["account.settings.plates.compact"] = { type = "boolean" },
 	-- Config checks only that `sessions` is a table (anything else: its type in `corrupt`, a new table); every session
 	-- is checked by Data/Storage.lua (M4.3, SPEC-02 §3.7).
 	["account.sessions"] = { type = "table", container = true },
