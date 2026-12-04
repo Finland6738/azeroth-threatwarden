@@ -743,3 +743,163 @@ describe("the strip with the role signals (M12.3)", function()
 		contains(tip, "La causa non è nota.")
 	end)
 end)
+
+describe("the threat tool in the strip (M16.4, SPEC-04 §9.6)", function()
+	before_boot(function(M)
+		M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true, classadvice = true }
+	end)
+
+	local FEINT = 25302
+
+	-- A rogue at 85 %: D4, with Feint known.
+	local function warned(me)
+		local pull = Fight.new{
+			player = { class = "ROGUE", role = "DAMAGER" },
+			party = { { key = "tank", role = "TANK", name = "Bram" }, { key = "healer", class = "PRIEST", role = "HEALER" } },
+			mobs = { { key = "boss", tokens = { "target", "boss1" }, classification = "worldboss", name = "Gorrak" } },
+		}
+		Mock.spells.Learn(FEINT)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = me or 85 })
+		pull:to(7)   -- past the WARNING alert, which holds the strip for 4 s
+		return pull
+	end
+
+	local function lastLine(text) return text:match("([^\n]*)$") end
+
+	it("draws the game's icon with the game's cooldown and the name, before mute, and shortens the text", function()
+		Mock.spells.Cooldown(FEINT, 0)
+		warned()
+		eq(S().kind, "tip")
+		truthy(S().toolIcon:IsShown())
+		eq(S().toolIcon.image:GetTexture(), 130000 + FEINT % 1000)
+		eq(S().toolIcon:GetWidth(), 14)
+		eq(S().toolIcon.cooldown:GetObjectType(), "Cooldown")
+		truthy((S().toolIcon.cooldown._fills or 0) >= 1, "the cooldown was handed to the widget")
+		truthy(S().toolName:IsShown())
+		eq(S().toolName:GetText(), "Spell " .. FEINT)
+		truthy(S().toolName:GetWidth() <= 110)
+		truthy(S().text:GetWidth() + S().toolName:GetWidth() + 14 < S().contentWidth)
+		falsy(S().toolIcon:IsMouseEnabled())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says it in the tooltip, ending with what cannot be known (CA-04)", function()
+		warned()
+		local tip = hover()
+		contains(tip, "You can use Spell 25302: it can lower your threat.")
+		contains(tip, "Lowers threat: known ability (detected)")
+		contains(tip, "Ready.")
+		falsy(tip:find("Out of range", 1, true))
+		eq(lastLine(tip), "Whether it works cannot be known.")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("with a secret cooldown shows the swirl, says to look at the icon and hands it over again at a check", function()
+		Mock.spells.Answer("cooldown", "values")
+		warned()
+		local cooldown = S().toolIcon.cooldown
+		eq(cooldown._cooldown, "secret", "drawn by the game, read by nobody")
+		local tip = hover()
+		contains(tip, "Whether it is ready: see its icon.")
+		falsy(tip:find("Ready.", 1, true))
+		local fills = cooldown._fills
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		truthy(cooldown._fills > fills)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("has no tool when the book knows none, and the strip is that of before", function()
+		local pull = warned()
+		local width = S().text:GetWidth()
+		Mock.spells.Forget(FEINT)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.2)
+		eq(S().kind, "tip")
+		falsy(S().toolIcon:IsShown())
+		falsy(S().toolName:IsShown())
+		truthy(S().text:GetWidth() > width)
+		falsy(hover():find("cannot be known", 1, true))
+		pull:stop()
+		eq(S().kind, "idle")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("hides the tool under an alert (WR-15) and brings it back", function()
+		warned()
+		raise()
+		eq(S().kind, "alert")
+		falsy(S().toolIcon:IsShown())
+		falsy(S().toolName:IsShown())
+		falsy(hover():find("Spell " .. FEINT, 1, true))
+		Mock.Advance(5)
+		eq(S().kind, "tip")
+		truthy(S().toolIcon:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("words only: the name without the icon, and no line that points at it", function()
+		set("account.settings.marks", "text")
+		Mock.spells.Answer("cooldown", "values")
+		warned()
+		truthy(S().toolName:IsShown())
+		falsy(S().toolIcon and S().toolIcon:IsShown())
+		local tip = hover()
+		contains(tip, "You can use Spell 25302")
+		falsy(tip:find("see its icon", 1, true))
+		eq(lastLine(tip), "Whether it works cannot be known.")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says it in Italian", function()
+		set("account.settings.language", "itIT")
+		Mock.Reload()
+		warned()
+		local tip = hover()
+		contains(tip, "Puoi usare Spell 25302: può ridurre la tua threat.")
+		eq(lastLine(tip), "Se funziona non si può sapere.")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("draws the invented tool of the demo with the addon's own mark and no spell call (CA-07)", function()
+		Mock.Advance(3)   -- past the book's own reading of the login
+		local before = Mock.ns.Compat.Spell.stats.calls
+		truthy(Mock.ns.Demo.Start())
+		local seen = false
+		for _ = 1, 300 do
+			Mock.Advance(0.1)
+			local tip = Mock.ns.Coach.Current()
+			if tip and tip.tool and S().kind == "tip" then
+				seen = true
+				eq(S().toolName:GetText(), "Example ability")
+				truthy(S().toolIcon.demo:IsShown())
+				falsy(S().toolIcon.image:IsShown())
+				eq(S().toolIcon.cooldown._cooldown, nil)
+				local text = hover()
+				contains(text, "You can use Example ability")
+				falsy(text:find("known ability", 1, true))
+				eq(lastLine(text), "Whether it works cannot be known.")
+				break
+			end
+		end
+		truthy(seen)
+		eq(Mock.ns.Compat.Spell.stats.calls, before)
+		Mock.ns.Demo.Stop()
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the strip with classadvice off (CA-10)", function()
+	it("makes no tool widget and no spell call", function()
+		Mock.spells.Learn(25302)
+		local pull = dpsPull(85)
+		pull:to(7)
+		eq(S().kind, "tip")
+		isNil(S().toolIcon)
+		isNil(S().toolName)
+		eq(Mock.ns.Compat.Spell.stats.calls, 0)
+		eq(#Mock.errors, 0)
+	end)
+end)

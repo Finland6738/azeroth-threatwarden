@@ -1241,3 +1241,403 @@ describe("the work of the role signals (ARC-06)", function()
 		truthy(grown < 4, "grew by " .. grown .. " KB")
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The threat tool of a tip (M16.4, SPEC-04 §9; CA-01-CA-13)
+---------------------------------------------------------------------------------------------------------------------
+local function advice(over)
+	return function(M)
+		M.features = { monitor = true, alerts = false, coach = true, recording = false, rolesignals = false,
+			classadvice = true }
+		for k, v in pairs(over or {}) do M.features[k] = v end
+	end
+end
+
+local function Book() return Mock.ns.AbilityBook end
+local function Sp() return Mock.spells end
+
+-- The character learns the identifiers and the book reads them (a rebuild at most once a second).
+local function knows(...)
+	Sp().Learn(...)
+	Mock.Fire("SPELLS_CHANGED")
+	Mock.Advance(1.1)
+end
+
+-- "R7 25302" of the tool of the tip, "-" without one.
+local function toolNow()
+	local t = CO().Current()
+	if not t or not t.tool then return "-" end
+	return t.tool.row .. " " .. tostring(t.tool.id)
+end
+
+local function spellCalls() return Mock.ns.Compat.Spell.stats.calls end
+
+-- A damage dealer (or healer) on the boss the tank holds.
+local function classPull(class, me, role, ...)
+	local pull = newPull{ player = { class = class, role = role or "DAMAGER" } }
+	knows(...)
+	pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", value(me))
+		:threat("boss", "rogue", value(20, 300))
+	return pull
+end
+
+-- The player is the tank; the rogue at a fixed scaled percentage.
+local function classTank(class, rogue, outcome, ...)
+	local pull = newPull{
+		player = { class = class, role = "TANK" },
+		party = { { key = "ot", class = "PALADIN", role = "DAMAGER" }, { key = "healer", class = "PRIEST", role = "HEALER" },
+			{ key = "rogue", class = "ROGUE", role = "DAMAGER" } },
+	}
+	knows(...)
+	if outcome then pull:outcome(outcome) end
+	pull:at(0):start():threat("boss", "player", 1000):threat("boss", "rogue", value(rogue, 300))
+	return pull
+end
+
+local FEINT, VANISH = 25302, 1857
+
+describe("the threat tool of a damage dealer or a healer (SPEC-04 §9.2)", function()
+	before_boot(advice())
+
+	it("D1: the one that drops threat first, then the one that lowers it when the first is not ready", function()
+		local pull = classPull("ROGUE", 97, nil, FEINT, VANISH)
+		pull:at(1):aggro("boss", "player")
+		pull:to(2)
+		eq(CO().Current().rule, "D1")
+		eq(toolNow(), "R8 " .. VANISH)
+		eq(CO().Current().tool.kind, "drop")
+		eq(CO().Current().tool.ready, "ready")
+		eq(CO().ToolText(CO().Current()), "You can use Spell 1857: it can drop your threat.")
+		eq(CO().Current().message, "COACH_AGGRO", "the advice itself is that of before (CA-05)")
+		eq(CO().Current().priority, 100)
+		eq(Book().shown.drop, 1)
+		-- the player uses it: the cooldown reads not ready, the next kind takes its place
+		Sp().Cooldown(VANISH, 300)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		eq(toolNow(), "R7 " .. FEINT)
+		eq(CO().ToolText(CO().Current()), "You can use Spell 25302: it can lower your threat.")
+		-- ready again: the preferred one comes back at the next check (CA-13)
+		Sp().Cooldown(VANISH, 0)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		eq(toolNow(), "R8 " .. VANISH)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("D2: only a tool that lowers threat, never the one that drops it (Q87)", function()
+		local pull = classPull("ROGUE", 97, nil, FEINT, VANISH)
+		pull:to(2)
+		eq(CO().Current().rule, "D2")
+		eq(toolNow(), "R7 " .. FEINT)
+		Sp().Cooldown(FEINT, 10)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		eq(CO().Current().rule, "D2")
+		eq(toolNow(), "-", "no Vanish in Danger")
+		eq(CO().Current().tool, false)
+		isNil(CO().ToolText(CO().Current()))
+		isNil(CO().ToolFace())
+		-- and it comes back when ready (the book watches the one set aside)
+		Sp().Cooldown(FEINT, 0)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		eq(toolNow(), "R7 " .. FEINT)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("D4: the highest rank known, for the healer too", function()
+		local pull = classPull("PRIEST", 85, "HEALER", 586, 9579)
+		pull:to(2)
+		eq(CO().Current().rule, "D4")
+		eq(toolNow(), "R9 9579")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("no tool for a rule without kinds: A1 first, then D5", function()
+		local pull = classPull("PRIEST", 40, "HEALER", 586)
+		pull:to(0.3)
+		eq(CO().Current().rule, "A1")
+		eq(CO().Current().tool, false)
+		pull:to(3)
+		eq(CO().Current().rule, "D5")
+		eq(CO().Current().tool, false)
+		isNil(Book().watched)
+		eq(#Mock.errors, 0)
+	end)
+
+	-- the same script with and without a tool learned, each in a test of its own: the same rules, priorities, messages
+	local function script(learn)
+		local seen = record()
+		local pull = classPull("ROGUE", 85, "DAMAGER", unpack(learn))
+		pull:to(3)
+		pull:at(4):threat("boss", "player", value(40))
+		pull:to(6)
+		pull:at(7):threat("boss", "player", value(85))
+		pull:to(20)
+		pull:stop()
+		local out, tools = {}, 0
+		for _, t in ipairs(seen) do
+			out[#out + 1] = t and (t.rule .. " " .. t.priority .. " " .. t.message) or "-"
+			if t and t.tool then tools = tools + 1 end
+		end
+		return table.concat(out, ", "), tools
+	end
+	local baseline = nil
+
+	it("never changes which rule shows (CA-05): the script without a tool", function()
+		local out, tools = script({})
+		eq(tools, 0)
+		baseline = out
+		contains(out, "D4 60 COACH_WARNING")
+	end)
+
+	it("never changes which rule shows (CA-05): the same script with a tool", function()
+		local out, tools = script({ FEINT })
+		truthy(tools > 0)
+		eq(out, baseline)
+	end)
+
+	it("never shows what the character does not know, and leaves the advice as it is (CA-01)", function()
+		local seen = record()
+		local pull = classPull("ROGUE", 85)
+		pull:to(2)
+		eq(CO().Current().rule, "D4")
+		eq(CO().Current().tool, false)
+		eq(CO().Current().message, "COACH_WARNING")
+		eq(CO().Current().reason, "COACH_WHY_P_WARNING")
+		for _, t in ipairs(seen) do
+			if t then eq(t.tool, false) end
+		end
+		-- learned during the fight: the tool is added, COACH_TIP says so
+		local before = #seen
+		knows(FEINT)
+		eq(toolNow(), "R7 " .. FEINT)
+		truthy(#seen > before, "COACH_TIP when only the tool changes")
+		eq(seen[#seen].rule, "D4")
+		-- and a class without rows has none
+		eq(#Mock.errors, 0)
+	end)
+
+	it("a class without a tool gets the general advice only", function()
+		local pull = classPull("MAGE", 85, nil, FEINT, VANISH)
+		pull:to(2)
+		eq(CO().Current().rule, "D4")
+		eq(CO().Current().tool, false)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("sets aside an unusable tool; a secret cooldown is shown without saying ready; no name, no tool", function()
+		local pull = classPull("ROGUE", 97, nil, FEINT, VANISH)
+		Sp().Unusable(VANISH, true)
+		pull:at(1):aggro("boss", "player")
+		pull:to(2)
+		eq(toolNow(), "R7 " .. FEINT, "CA-03")
+		Sp().Unusable(VANISH, false)
+		Sp().Answer("cooldown", "values")
+		Mock.Fire("SPELL_UPDATE_USABLE")
+		Mock.Advance(1.2)
+		eq(toolNow(), "R8 " .. VANISH)
+		eq(CO().Current().tool.ready, "not-readable", "CA-02")
+		Sp().Answer("name", "secret")
+		knows(5384)   -- any change of the book would choose again; a rank of Feint does
+		Sp().Forget(FEINT)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.2)
+		eq(toolNow(), "-", "CA-08: a secret name is no tool")
+		eq(CO().Current().rule, "D1")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("asks at most 8 things of the game for a tip with a tool, and nothing while the tip stays", function()
+		local pull = classPull("ROGUE", 97, nil, FEINT, VANISH)
+		pull:at(1):aggro("boss", "player")
+		pull:to(0.8)
+		local before = spellCalls()
+		pull:to(2)
+		eq(CO().Current().rule, "D1")
+		local chosen = spellCalls() - before
+		truthy(chosen > 0 and chosen <= 8, "calls " .. chosen)
+		before = spellCalls()
+		pull:to(6)
+		eq(spellCalls() - before, 0)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("stops showing a kind saved off, and every tool with the advice off (CA-06, CA-10)", function()
+		local pull = classPull("ROGUE", 97, nil, FEINT, VANISH)
+		pull:at(1):aggro("boss", "player")
+		pull:to(2)
+		local settings = AzerothThreatwardenDB.settings
+		settings.advice = { drop = false }
+		Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.advice.drop")
+		eq(toolNow(), "R7 " .. FEINT)
+		settings.advice.enabled = false
+		Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.advice.enabled")
+		eq(CO().Current().rule, "D1")
+		eq(CO().Current().tool, false)
+		local before = spellCalls()
+		pull:to(4)
+		eq(spellCalls() - before, 0)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("forgets the tool when the fight ends", function()
+		local pull = classPull("ROGUE", 85, nil, FEINT)
+		pull:to(2)
+		notNil(Book().watched)
+		pull:stop()
+		isNil(CO().Current())
+		isNil(CO().ToolFace())
+		isNil(Book().watched)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("has an invented tool in the demo and asks nothing for it (CA-07)", function()
+		knows(FEINT)
+		Mock.player.class = "ROGUE"
+		local seen = record()
+		truthy(Mock.ns.Demo.Start())
+		local before = spellCalls()
+		Mock.Advance(30)
+		local found = nil
+		for _, t in ipairs(seen) do
+			if t and t.rule == "D4" then
+				truthy(t.tool, "D4 has the demo tool")
+				found = t
+			elseif t then
+				eq(t.tool, false, t.rule)
+			end
+		end
+		notNil(found, rules(seen))
+		eq(spellCalls() - before, 0)
+		Mock.ns.Demo.Stop()
+		eq(#Mock.errors, 0)
+	end)
+
+	it("allocates nothing per update with a tool shown (ARC-06)", function()
+		Sp().Answer("cooldown", "nil")   -- the mock's duration object is a table
+		local pull = classPull("ROGUE", 85, nil, FEINT)
+		pull:to(3)
+		eq(toolNow(), "R7 " .. FEINT)
+		for _ = 1, 50 do CO().Evaluate() end
+		collectgarbage()
+		collectgarbage("stop")
+		local before = collectgarbage("count")
+		for _ = 1, 200 do CO().Evaluate() end
+		local grown = collectgarbage("count") - before
+		collectgarbage("restart")
+		truthy(grown < 0.5, "KB " .. grown)
+	end)
+end)
+
+describe("the threat tool of a tank (SPEC-04 §9.2)", function()
+	before_boot(advice())
+
+	local TAUNT, MOCKING, SHOUT = 355, 20560, 1161
+
+	it("T1: a taunt on one mob first, then one on every mob around", function()
+		local pull = classTank("WARRIOR", 40, nil, TAUNT, MOCKING, SHOUT)
+		pull:at(1):aggro("boss", "rogue")
+		pull:to(2)
+		eq(CO().Current().rule, "T1")
+		eq(toolNow(), "R1 " .. TAUNT)
+		eq(CO().ToolText(CO().Current()), "You can use Spell 355 to try to take the mob back.")
+		Sp().Cooldown(TAUNT, 10)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		eq(toolNow(), "R2 " .. MOCKING)
+		Sp().Cooldown(MOCKING, 120)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		eq(toolNow(), "R3 " .. SHOUT)
+		isNil(CO().ToolRange(), "a taunt on every mob around has no target")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("T2: a taunt on one mob only; out of range is asked only for the tooltip (CA-11)", function()
+		local pull = classTank("WARRIOR", 40, nil, TAUNT, SHOUT)
+		pull:at(1):threat("boss", "player", { raw = 1000, status = 2 })
+		pull:to(2)
+		eq(CO().Current().rule, "T2")
+		eq(toolNow(), "R1 " .. TAUNT)
+		eq(Sp().calls.IsSpellInRange or 0, 0)
+		eq(CO().ToolRange(), true)
+		Sp().range = false
+		eq(CO().ToolRange(), false)
+		Sp().Cooldown(TAUNT, 10)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		eq(toolNow(), "-")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("no tool for a safe tank (T7)", function()
+		local pull = classTank("PALADIN", 40, nil, 1038)
+		pull:to(2)
+		eq(CO().Current().rule, "T7")
+		eq(CO().Current().tool, false)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("T5 and T3: a protect on the second, named", function()
+		local pull = classTank("PALADIN", 85, nil, 1038)
+		pull:to(2)
+		local t = CO().Current()
+		eq(t.rule, "T5")
+		eq(toolNow(), "R11 1038")
+		eq(t.tool.kind, "protect")
+		eq(CO().ToolText(t, function(key) return key == keyOf("party3") and "Kor" or "?" end),
+			"You can use Spell 1038 on Kor: it can lower their threat.")
+		eq(CO().ToolRange(), true)
+		pull:at(3):threat("boss", "rogue", value(97, 300))
+		pull:to(4)
+		eq(CO().Current().rule, "T3")
+		eq(toolNow(), "R11 1038")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("no protect without a known second (the state forms, CA-12)", function()
+		local pull = classTank("PALADIN", 97, "state", 1038)
+		pull:at(1):threat("boss", "player", { raw = 1000, status = 2 })
+		pull:to(3)
+		local t = CO().Current()
+		notNil(t)
+		eq(t.otherKey, false, t.rule)
+		eq(t.tool, false)
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the threat tool of the spread (D6, SPEC-04 §9.2)", function()
+	before_boot(advice({ rolesignals = true, multitarget = true, timetopull = true }))
+
+	it("D6: a tool that lowers threat", function()
+		local pull = classPull("PRIEST", 40, "HEALER", 586)
+		pull:to(2)
+		local me = keyOf("player")
+		fakeMobs({ entryOf{ key = "a", state = "WARNING", selfState = "WARNING", holderKey = "x" },
+			entryOf{ key = "b", state = "DANGER", selfState = "DANGER", holderKey = "x" } })
+		pull:to(3)
+		eq(CO().Current().rule, "D6")
+		eq(toolNow(), "R9 586")
+		truthy(me)
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("class-aware advice off (CA-10): the Coach of before", function()
+	it("adds no tool and makes no spell call", function()
+		Mock.player.class = "ROGUE"
+		Sp().Learn(FEINT, VANISH)
+		local pull = dpsPull(97)
+		pull:at(1):aggro("boss", "player")
+		pull:to(3)
+		eq(CO().Current().rule, "D1")
+		eq(CO().Current().tool, false)
+		isNil(CO().ToolText(CO().Current()))
+		eq(spellCalls(), 0)
+		falsy(CO().listeningTools)
+		eq(#Mock.errors, 0)
+	end)
+end)

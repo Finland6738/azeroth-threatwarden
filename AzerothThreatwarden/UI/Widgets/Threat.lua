@@ -16,6 +16,60 @@ local function stateIcon(parent, size, token)
 	return icon
 end
 
+-- --- the icon of a threat tool (SPEC-04 §9.6, M16.4) -------------------------------------------------------------------
+
+-- The game's icon of an ability with the game's own cooldown drawn on it (F6): the addon hands the duration to the
+-- Cooldown widget through Compat and reads nothing (CA-02, ADR 0024 point 3). `icon:Show(texture)` draws a game icon,
+-- `icon:ShowDemo()` the addon's `coach` mark for the invented tool of the demo (CA-07); `icon:Fill(id)` hands the
+-- cooldown over again. Takes no mouse. Made only where a tool is first shown.
+local ToolIcon = {}
+
+function ToolIcon:SetTool(texture)
+	self.image:SetTexture(texture)
+	self.image:Show()
+	if self.demo then self.demo:Hide() end
+end
+
+function ToolIcon:SetDemo()
+	local demo = self.demo
+	if not demo then
+		demo = stateIcon(self, self.size, "accent-text")
+		demo:SetTexCoord(Assets.IconCoords("coach"))
+		demo:SetAllPoints(self)
+		self.demo = demo
+	end
+	demo:Show()
+	self.image:Hide()
+	if self.cooldown then self.cooldown:Clear() end
+end
+
+function ToolIcon:Fill(id)
+	local cooldown = self.cooldown
+	if not cooldown then return end
+	cooldown:Clear()
+	ns.Compat.Spell.FillCooldown(cooldown, id)
+end
+
+function Widgets.ToolIcon(parent, size)
+	local f = CreateFrame("Frame", nil, parent)
+	f:SetSize(size, size)
+	f:EnableMouse(false)
+	f.size = size
+	f.image = f:CreateTexture(nil, "ARTWORK")
+	f.image:SetAllPoints(f)
+	-- the game's template; a plain Cooldown where the client has not got it
+	local ok, cooldown = pcall(CreateFrame, "Cooldown", nil, f, "CooldownFrameTemplate")
+	if not ok then ok, cooldown = pcall(CreateFrame, "Cooldown", nil, f) end
+	if ok then
+		cooldown:SetAllPoints(f)
+		cooldown:EnableMouse(false)
+		f.cooldown = cooldown
+	end
+	for name, fn in pairs(ToolIcon) do f[name] = fn end
+	f:Hide()
+	return f
+end
+
 -- --- secondary marks (SPEC-07 §5.3, M8.4) -----------------------------------------------------------------------------
 
 -- Shows the mark `id` (Theme.MARK_WORDS) of the icon texture `icon` as the marks setting asks: the icon, or, in "words

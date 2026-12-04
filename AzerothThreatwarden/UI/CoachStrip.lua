@@ -19,6 +19,12 @@
 -- role signals, SPEC-04 §8.5) has neither, and its tooltip says "hypothesis"; `mute` at the right while the alerts are
 -- muted. The tooltip says the whole text, why, the category and the confidence, and since when.
 --
+-- With a threat tool on the tip (M16.4, SPEC-04 §9.6) its 14 pt icon, with the game's own cooldown on it, and its name
+-- from the game (`text-2`, at most TOOL_NAME_MAX, cut by the game) come before `mute`, and the tip's text gets shorter;
+-- "words only": the name without the icon. The tooltip ends with the tool: the sentence ("You can use ..."), what it
+-- rests on, whether it is ready where the game says it, "Out of range now", and always "Whether it works cannot be
+-- known." (CA-04). Only with a tip, never with an alert (WR-15).
+--
 -- The `coach`, `mute` and `predict` marks follow `account.settings.marks` (M8.4, SPEC-07 §5.3): in "words only" a
 -- short word takes the icon's place unless it would leave the text less than MIN_TEXT; the tooltip says it all.
 -- With zero-clutter (SPEC-03 §7.4, Data/Clutter.lua) the strip of a player alone has no room until it has something to
@@ -41,6 +47,9 @@ CoachStrip.HEIGHT = 18
 CoachStrip.NOTE_HOLD = 2
 CoachStrip.NOTICE_HOLD = 8
 CoachStrip.MIN_TEXT = 40     -- "words only": a mark word is left out before the text gets narrower
+CoachStrip.TOOL_ICON = 14
+CoachStrip.TOOL_NAME_MAX = 110
+CoachStrip.TOOL_NAME_MIN = 16   -- a name with less room is left out (the icon stays; the tooltip says it)
 
 local ALERTS_PREFIX, COACH_PREFIX = "account.settings.alerts.", "account.settings.coach."
 local NOTICE_PATH = "account.settings.recording.notice"
@@ -146,6 +155,85 @@ local function room(id, icon, free)
 	return width
 end
 
+-- The tool of the tip: its name `right` pt from the strip's right edge and its icon before it, in the `free` pt the
+-- text may give up. Returns the width taken, or nil without a tool (or without room for any of it).
+function Strip:PlaceTool(free, right)
+	local Coach = ns.Coach
+	local name, texture, demo
+	if Coach and Coach.ToolFace then name, texture, demo = Coach.ToolFace() end
+	local width, drawIcon = 0, false
+	if name then
+		local mark = Theme.MarksMode() ~= "text" and CoachStrip.TOOL_ICON + 2 or 0
+		local room = free - CoachStrip.MIN_TEXT - mark - 4
+		if not self.toolName then
+			self.toolName = Theme.NewText(self, "Row", "text-2")
+			self.toolName:SetJustifyH("LEFT")
+			if self.toolName.SetWordWrap then self.toolName:SetWordWrap(false) end
+		end
+		local label = self.toolName
+		if self.toolText ~= name then
+			self.toolText = name
+			label:SetText(name)
+		end
+		label:SetWidth(0)   -- measured as long as it is, then cut
+		local wanted = math.min(label:GetStringWidth(), CoachStrip.TOOL_NAME_MAX, room)
+		if wanted < math.min(CoachStrip.TOOL_NAME_MIN, label:GetStringWidth()) then wanted = 0 end
+		drawIcon = mark > 0 and room >= 0
+		if wanted > 0 then
+			label:SetWidth(wanted)
+			atRight(self, label, right)
+			width = wanted + 4
+		end
+		setShown(label, wanted > 0)
+		if drawIcon then
+			if not self.toolIcon then self.toolIcon = Widgets.ToolIcon(self, CoachStrip.TOOL_ICON) end
+			if demo then self.toolIcon:SetDemo() else self.toolIcon:SetTool(texture) end
+			self.toolIcon:ClearAllPoints()
+			self.toolIcon:SetPoint("RIGHT", self, "RIGHT", -(right + (wanted > 0 and wanted + 2 or 0)), 0)
+			width = width + (wanted > 0 and mark or mark + 2)
+		end
+	elseif self.toolName then
+		setShown(self.toolName, false)
+	end
+	if self.toolIcon then
+		setShown(self.toolIcon, drawIcon)
+		if not drawIcon then self.toolSeq = nil end   -- the cooldown is handed over again when it comes back
+	end
+	if drawIcon and not demo then self:FillTool(false) end
+	return width > 0 and width or nil
+end
+
+-- Hands the game's cooldown of the tool to the icon: when the tool changed, or `again` (a check of the book).
+function Strip:FillTool(again)
+	local tip = ns.Coach and ns.Coach.Current()
+	local tool = tip and tip.tool
+	if not tool or tool.demo or not self.toolIcon or not self.toolIcon:IsShown() then return end
+	if again or self.toolSeq ~= tool.seq then
+		self.toolSeq = tool.seq
+		self.toolIcon:Fill(tool.id)
+	end
+end
+
+-- The tooltip's lines of the tool, the last of all (SPEC-04 §9.6).
+local function toolLines(lines)
+	local Coach = ns.Coach
+	local tip = Coach and Coach.ToolText and Coach.Current()
+	local text = tip and Coach.ToolText(tip, nameOf)
+	if not text then return end
+	local tool = tip.tool
+	lines[#lines + 1] = text
+	if not tool.demo then
+		lines[#lines + 1] = L.COACH_TOOL_BASIS:format(L[ns.CoachRules.TOOL_KINDS[tool.kind]], L.CAT_DETECTED)
+		if tool.ready == "ready" then
+			lines[#lines + 1] = L.COACH_TOOL_READY
+		elseif Theme.MarksMode() ~= "text" then   -- "words only" draws no icon to look at
+			lines[#lines + 1] = L.COACH_TOOL_SEE_ICON
+		end
+		if Coach.ToolRange() == false then lines[#lines + 1] = L.COACH_TOOL_OUT_OF_RANGE end
+	end
+	lines[#lines + 1] = L.COACH_TOOL_NOT_KNOWN
+end
+
 -- Writes the parts: kind "note", "alert", "notice", "tip", "idle" or "empty"; the others from what is given.
 function Strip:Draw(kind, text, state, category, confidence)
 	local isAlert, isTip = kind == "alert", kind == "tip"
@@ -189,6 +277,16 @@ function Strip:Draw(kind, text, state, category, confidence)
 	if mute then atRight(self, self.muteIcon, right) end
 	ShowMark(self.muteIcon, "mute", mute ~= nil, "text-2", "RIGHT")
 	right = right + (mute or 0)
+	-- the tool of the tip, before `mute`; the other kinds of message hide it
+	if isTip then
+		right = right + (self:PlaceTool(width - left - right, right) or 0)
+	else
+		if self.toolName then setShown(self.toolName, false) end
+		if self.toolIcon then
+			setShown(self.toolIcon, false)
+			self.toolSeq = nil
+		end
+	end
 	local pill = (isAlert or isTip) and (category == "estimated" or category == "predicted")
 		and PILL_LABEL[confidence or ""] or nil
 	setShown(self.pill, pill ~= nil)
@@ -273,6 +371,7 @@ function Strip:TooltipLines()
 	if muted() then
 		lines[#lines + 1] = (ns.addon and ns.addon.inCombat) and L.STRIP_TIP_MUTED or L.STRIP_TIP_MUTED_NEXT
 	end
+	if self.kind == "tip" then toolLines(lines) end
 	if #lines == 0 then return nil end
 	return lines
 end
@@ -314,7 +413,10 @@ function CoachStrip.Build(parent)
 		if self.kind == "notice" and button ~= "RightButton" then CoachStrip.OpenReport() end
 	end)
 	Widgets.Tooltip.Attach(f, function(self) return self:TooltipLines() end, "BOTTOM")
-	f:SetScript("OnShow", function(self) self:Update() end)
+	f:SetScript("OnShow", function(self)
+		self.toolSeq = nil
+		self:Update()
+	end)
 	f:Hide()
 	CoachStrip.frame = f
 	return f
@@ -434,6 +536,11 @@ if ns.Bus then
 	Bus.On("ALERT_RAISED", onAlert)
 	Bus.On("COACH_TIP", settle)
 	Bus.On("MUTE_CHANGED", onMute)
+	-- the book checked the watched tool again: the game's cooldown goes to the icon again (never with `classadvice` off)
+	Bus.On("ABILITY_TOOL_CHECKED", function()
+		local f = CoachStrip.frame
+		if f and f.kind == "tip" and f:IsVisible() then f:FillTool(true) end
+	end)
 	Bus.On("COMBAT_STARTED", function()
 		if notice.on then
 			dropNotice()

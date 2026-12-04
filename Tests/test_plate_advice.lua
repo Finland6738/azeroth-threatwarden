@@ -386,3 +386,104 @@ describe("with the coach switch off (ADR 0014)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("the threat tool after the advice (M16.4, SPEC-04 §9.6, SPEC-10 §15.7)", function()
+	before_boot(function(M)
+		M.features = { plates = true, platethreat = true, monitor = true, coach = true, alerts = false, recording = false,
+			multitarget = false, rolesignals = false, classadvice = true }
+	end)
+
+	local FEINT = 25302
+	local NAME = "Spell " .. FEINT
+
+	local function rogue()
+		local pull = engage(nil, { player = { class = "ROGUE", role = "DAMAGER" } })
+		Mock.spells.Learn(FEINT)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(2)
+		return pull
+	end
+
+	local function advice(token)
+		local f = frame(token)
+		return f.threat and f.threat.advice
+	end
+
+	local function tool(token)
+		local a = advice(token)
+		if not (a and a.shown) then return nil end
+		local out = {}
+		if a.toolIcon and a.toolIcon:IsShown() then out.icon = a.toolIcon.image:GetTexture() end
+		if a.toolName and a.toolName.shown then out.name = a.toolName.region:GetText() end
+		return out
+	end
+
+	it("draws the icon, the cooldown and the name after the short form, within 140, on that plate only", function()
+		rogue()
+		eq(CO().Current().rule, "D4")
+		eq(withAdvice(), "nameplate1")
+		eq(line("nameplate1").text, "Ease off")
+		deepEq(tool("nameplate1"), { icon = 130000 + FEINT % 1000, name = NAME })
+		eq(PT().Of("nameplate1").tool, CO().Current().tool.seq)
+		eq(PT().Of("nameplate2").tool, false)
+		isNil(tool("nameplate2"))
+		local a = advice("nameplate1")
+		eq(a.toolIcon:GetWidth(), 10)
+		truthy((a.toolIcon.cooldown._fills or 0) >= 1)
+		truthy(a.line:GetWidth() <= 140, "width " .. a.line:GetWidth())
+		falsy(a.toolIcon:IsMouseEnabled())
+		falsy(a.toolIcon.cooldown:IsMouseEnabled())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("hands the cooldown over again at a check, and loses the tool with the book", function()
+		Mock.spells.Answer("cooldown", "values")
+		rogue()
+		local a = advice("nameplate1")
+		eq(a.toolIcon.cooldown._cooldown, "secret")
+		local fills = a.toolIcon.cooldown._fills
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		truthy(a.toolIcon.cooldown._fills > fills)
+		Mock.spells.Forget(FEINT)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.2)
+		eq(line("nameplate1").text, "Ease off", "the advice stays")
+		deepEq(tool("nameplate1"), {})
+		eq(PT().Of("nameplate1").tool, false)
+		truthy(a.line:GetWidth() < 100)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("goes with the advice: setting off, end of the fight", function()
+		local pull = rogue()
+		set(P .. "advice", false)
+		Mock.Advance(1)
+		eq(withAdvice(), "")
+		set(P .. "advice", true)
+		Mock.Advance(1)
+		eq(tool("nameplate1").name, NAME)
+		pull:stop()
+		eq(withAdvice(), "")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("never goes with the mark alone", function()
+		rogue()
+		local current = CO().Current()
+		local seq = current.tool.seq
+		tell({ rule = "T7", message = "COACH_TANK_SAFE", about = keyOf("nameplate1"), demo = false, tool = { seq = seq } })
+		eq(line("nameplate1").mark, "coach")
+		eq(PT().Of("nameplate1").tool, false)
+		deepEq(tool("nameplate1"), {})
+		eq(#Mock.errors, 0)
+	end)
+
+	it("words only: the name without the icon", function()
+		set("account.settings.marks", "text")
+		rogue()
+		deepEq(tool("nameplate1"), { name = NAME })
+		truthy(advice("nameplate1").line:GetWidth() <= 140)
+		eq(#Mock.errors, 0)
+	end)
+end)

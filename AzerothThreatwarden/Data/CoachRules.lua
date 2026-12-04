@@ -2,7 +2,10 @@
 -- API and no state: Data/Coach.lua fills a context from the rows of Data/ThreatModel.lua and Data/ThreatState.lua and
 -- asks the rules of the player's role, in order of priority. Threatwarden's own.
 --
--- A rule is { id, name, priority, cooldown (seconds), base (the category it rests on), test(c, out) }. test returns
+-- A rule is { id, name, priority, cooldown (seconds), base (the category it rests on), tools, area, test(c, out) }.
+-- `tools` (M16.4, SPEC-04 §9.2) lists the kinds of threat tool that may be added to its message, the first tried first
+-- (nil: never a tool); `area` true lets a taunt on every mob around be tried after the single-mob ones (T1 only). The
+-- tool never changes whether the rule holds, its priority, its cooldown or its category (CA-05). test returns
 -- true when the rule holds and then fills `out` (the candidate tip, reused):
 --   out.message, out.reason   locale keys (the reason says on what data the tip rests, never a cause, WR-03)
 --   out.otherKey              the unitKey of the `%s` name of the keys, or false
@@ -53,6 +56,12 @@ CoachRules.KEYS = {
 	COACH_TANK_OVERTAKE_MOB = "sd", COACH_WHY_TREND_MOB = "fc", COACH_TANK_DROP = "sdd", COACH_TANK_DROP_RAW = "sdd",
 	COACH_WHY_DROP_OTHER = "df", COACH_WHY_DROP_OTHER_RAW = "df", COACH_SPREAD = "d", COACH_WHY_SPREAD = "dd",
 	COACH_DROP = "dd", COACH_DROP_RAW = "dd", COACH_WHY_DROP = "df", COACH_WHY_DROP_RAW = "df",
+	-- the threat tool added to a tip (M16.4, SPEC-04 §9.6): the first `%s` is the name the game gives the ability, the
+	-- second of PROTECT the unit; BASIS takes the kind and the category
+	COACH_TOOL_DROP = "s", COACH_TOOL_LOWER = "s", COACH_TOOL_TAUNT = "s", COACH_TOOL_PROTECT = "ss",
+	COACH_TOOL_BASIS = "ss", COACH_TOOL_READY = "", COACH_TOOL_SEE_ICON = "", COACH_TOOL_OUT_OF_RANGE = "",
+	COACH_TOOL_NOT_KNOWN = "", COACH_TOOL_KIND_DROP = "", COACH_TOOL_KIND_LOWER = "", COACH_TOOL_KIND_TAUNT = "",
+	COACH_TOOL_KIND_PROTECT = "",
 	-- the reasons of A1 shared with the list (M2.5)
 	WHY_SECRET = "", WHY_MISSING = "", WHY_ERROR = "", WHY_NO_UNIT = "", WHY_STALE_SHORT = "", WHY_INSUFFICIENT = "",
 	WHY_LOW_CONFIDENCE = "", WHY_STATE_ONLY = "", WHY_UNKNOWN = "",
@@ -97,6 +106,12 @@ CoachRules.SHORT = {
 for _, short in pairs(CoachRules.SHORT) do
 	if short then CoachRules.KEYS[short] = "" end   -- a short form has no argument
 end
+
+-- The keys of a threat tool (SPEC-04 §9.6): the sentence and the name of each kind. The one place of these tables.
+CoachRules.TOOL_SENTENCES = { drop = "COACH_TOOL_DROP", lower = "COACH_TOOL_LOWER", taunt = "COACH_TOOL_TAUNT",
+	protect = "COACH_TOOL_PROTECT" }
+CoachRules.TOOL_KINDS = { drop = "COACH_TOOL_KIND_DROP", lower = "COACH_TOOL_KIND_LOWER",
+	taunt = "COACH_TOOL_KIND_TAUNT", protect = "COACH_TOOL_KIND_PROTECT" }
 
 -- The reason of an unknown row, a trend or a margin (Data/ThreatModel.lua, Data/ThreatState.lua) as a key of A1.
 CoachRules.WHY = {
@@ -188,18 +203,21 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 CoachRules.TANK = {
 	{ id = "T1", name = "tank-lost", priority = 100, cooldown = 0, base = "detected",
+		tools = { "taunt" }, area = true,
 		test = function(c, out)
 			local me = c.me
 			if me.state ~= "DANGER" or me.stateReason ~= "lost-aggro" or not c.holder then return false end
 			return set(out, "COACH_TANK_LOST", "COACH_WHY_HOLDER", keyOf(c.holder), "detected", "high")
 		end },
 	{ id = "T2", name = "tank-behind", priority = 90, cooldown = 0, base = "detected",
+		tools = { "taunt" },
 		test = function(c, out)
 			local me = c.me
 			if not me.isHolder or me.state ~= "DANGER" or me.stateReason ~= "behind" then return false end
 			return set(out, "COACH_TANK_BEHIND", "COACH_WHY_BEHIND", false, "detected", "high")
 		end },
 	{ id = "T3", name = "tank-danger", priority = 80, cooldown = 0, base = "calculated",
+		tools = { "protect" },
 		test = function(c, out)
 			local me = c.me
 			if not me.isHolder or me.state ~= "DANGER" or not leadForm(c) then return false end
@@ -226,6 +244,7 @@ CoachRules.TANK = {
 			return true
 		end },
 	{ id = "T5", name = "tank-warning", priority = 60, cooldown = 8, base = "calculated",
+		tools = { "protect" },
 		test = function(c, out)
 			local me = c.me
 			if not me.isHolder or me.state ~= "WARNING" or not leadForm(c) then return false end
@@ -287,12 +306,14 @@ CoachRules.TANK = {
 ---------------------------------------------------------------------------------------------------------------------
 CoachRules.OTHER = {
 	{ id = "D1", name = "aggro", priority = 100, cooldown = 0, base = "detected",
+		tools = { "drop", "lower" },
 		test = function(c, out)
 			local me = c.me
 			if me.state ~= "DANGER" or me.stateReason ~= "aggro" then return false end
 			return set(out, healer(c, "COACH_AGGRO", "COACH_AGGRO_HEALER"), "COACH_WHY_TOP", false, "detected", "high")
 		end },
 	{ id = "D2", name = "danger", priority = 90, cooldown = 0, base = "detected",
+		tools = { "lower" },
 		test = function(c, out)
 			local me = c.me
 			local p = percent(me)
@@ -326,6 +347,7 @@ CoachRules.OTHER = {
 			return true
 		end },
 	{ id = "D6", name = "spread", priority = 65, cooldown = 8, base = "calculated", signal = "spread",
+		tools = { "lower" },
 		test = function(c, out)
 			local n = c.spread
 			if c.role ~= "healer" or type(n) ~= "number" or n < 2 then return false end
@@ -336,6 +358,7 @@ CoachRules.OTHER = {
 			return true
 		end },
 	{ id = "D4", name = "warning", priority = 60, cooldown = 8, base = "detected",
+		tools = { "lower" },
 		test = function(c, out)
 			local me = c.me
 			if me.state ~= "WARNING" then return false end

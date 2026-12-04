@@ -161,3 +161,57 @@ describe("a raid of 40 with the role signals on", function()
 			drops.scaled, rules.D7 or 0, rules.T9 or 0, alerts))
 	end)
 end)
+
+-- The same raid with class-aware advice on (M16.4, SPEC-04 §9.8): a rogue who knows its tools, 10 minutes with the
+-- spell events firing every second. Throughout: no error, tools shown, no spell call between two changes of the tip
+-- but the checks the events ask for (at most one set a second), and the memory flat.
+describe("a raid of 40 with class-aware advice on", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = false, classadvice = true }
+		M.player.class = "ROGUE"
+	end)
+
+	it("shows the tools of the tips without growing and within the calls", function()
+		local ns = Mock.ns
+		truthy(ns.Config:Set("account.settings.monitor.show", "manual"))
+		truthy(ns.Config:Set("account.settings.alerts.sound", true))
+		local raid = Raid.new()
+		Mock.player.class = "ROGUE"
+		Mock.spells.Learn(25302, 1857)
+		Mock.Fire("SPELLS_CHANGED")
+		raid.wave[40] = { base = 82, amplitude = 17, period = 13 }
+		ns.Window:Close()
+		local withTool, changes, rules = 0, 0, {}
+		ns.Bus.On("COACH_TIP", function(t)
+			if not t then return end
+			changes = changes + 1
+			if t.tool then
+				withTool = withTool + 1
+				rules[t.rule] = t.tool.kind
+			end
+		end)
+		raid:advance(2)
+		local dt, first = 1 / RATE, nil
+		local calls = ns.Compat.Spell.stats.calls
+		for second = 0, 10 * MINUTE - 1 do
+			Mock.spells.Cooldown(25302, second % 20 < 5 and 3 or 0)
+			Mock.Fire("SPELL_UPDATE_COOLDOWN")
+			for _ = 1, RATE do raid:advance(dt) end
+			if second % MINUTE == MINUTE - 1 then
+				eq(#Mock.errors, 0)
+				eq(ns.Bus.errorCount, 0, ns.Bus.errors[1] and ns.Bus.errors[1].message)
+			end
+			if second % (5 * MINUTE) == 5 * MINUTE - 1 then
+				local kb = memoryKB()
+				if not first then first = kb else truthy(kb - first < MEMORY_KB, ("memory grew from %.0f to %.0f KB"):format(first, kb)) end
+			end
+		end
+		local used = ns.Compat.Spell.stats.calls - calls
+		truthy(withTool > 20, "tips with a tool: " .. withTool)
+		truthy(rules.D2 == "lower" or rules.D4 == "lower", "a lowering tool")
+		-- at most 8 for a change of the tip or of the tool, and 4 for the checks of each second's event
+		truthy(used <= 9 * changes + 8 * 10 * MINUTE, ("spell calls %d for %d changes"):format(used, changes))
+		truthy(used < 12 * 10 * MINUTE, "calls a second: " .. used / (10 * MINUTE))
+		T.log(("%d tips, %d with a tool, %.1f spell calls a second"):format(changes, withTool, used / (10 * MINUTE)))
+	end)
+end)

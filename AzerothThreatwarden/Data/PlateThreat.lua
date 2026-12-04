@@ -20,6 +20,8 @@
 --               locale key COACH_SHORT_* of the short form. At most one slot has one: the plate of the mob the Coach's
 --               current tip speaks about (tip.about), never another; none for A1, a demo tip, a tip at rest, the Coach
 --               off or `plates.advice` off. The Coach evaluates nothing more for it
+--   tool        (M16.4, SPEC-04 §9.6) false, or the `seq` of the Coach's threat tool on the plate that has the short
+--               form: the view draws its icon and name (Coach.ToolFace) after the words. Never with the mark alone
 -- The monitor's mob keeps the monitor's shown state (PT-02: no calculation); the tracker's and the own reads go through
 -- ThreatState.Judge with a hysteresis and a dwell of their own per plate (MON-10, MON-12), started again when the mob of
 -- the plate changes or a combat begins.
@@ -123,7 +125,7 @@ end
 local function clearSlot(slot)
 	slot.live, slot.mobKey, slot.keyed, slot.source = false, false, false, "none"
 	slot.readAt, slot.retryAt, slot.marked, slot.readTick, slot.lead = 0, 0, false, false, false
-	slot.advice = false
+	slot.advice, slot.tool = false, false
 	clearShown(slot)
 end
 
@@ -460,25 +462,25 @@ local function wantedAdvice()
 	if short == nil then return nil end
 	local unit = PlateThreat.UnitOf(tip.about)
 	if not unit then return nil end
-	return unit, short or true
+	return unit, short or true, short and tip.tool and tip.tool.seq or false
 end
 
 -- Puts the advice where it belongs now, telling the plate that loses it and the one that gets it.
 local function retip()
-	local unit, value = wantedAdvice()
+	local unit, value, toolSeq = wantedAdvice()
 	local old = adviceUnit
 	adviceUnit = unit or false
 	if old and old ~= unit then
 		local slot = slotOf(old)
 		if slot and slot.advice then
-			slot.advice = false
+			slot.advice, slot.tool = false, false
 			changed(old)
 		end
 	end
 	if unit then
 		local slot = slotOf(unit)
-		if slot and slot.advice ~= value then
-			slot.advice = value
+		if slot and (slot.advice ~= value or slot.tool ~= toolSeq) then
+			slot.advice, slot.tool = value, toolSeq or false
 			anyShown = true
 			changed(unit)
 		end

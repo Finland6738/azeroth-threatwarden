@@ -609,3 +609,101 @@ describe("the words of the time to pull (SPEC-07 §8, TP-01)", function()
 		end)
 	end
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The words of the threat tool (M16.4, SPEC-04 §9.6, WR-13-WR-15)
+---------------------------------------------------------------------------------------------------------------------
+describe("the words of the threat tool (SPEC-04 §9.6)", function()
+	local SENTENCES = { "COACH_TOOL_DROP", "COACH_TOOL_LOWER", "COACH_TOOL_TAUNT", "COACH_TOOL_PROTECT" }
+
+	local function toolKeys(code)
+		local out = {}
+		for key in pairs(strings(code)) do
+			if key:find("^COACH_TOOL_") or key == "DEMO_TOOL" then out[#out + 1] = key end
+		end
+		table.sort(out)
+		return out
+	end
+
+	for _, code in ipairs(LANGUAGES) do
+		it("names no ability or class of its own, no cause, no blame (WR-13, " .. code .. ")", function()
+			local keys = toolKeys(code)
+			eq(#keys, 14, "keys: " .. #keys)
+			for _, key in ipairs(keys) do
+				for _, list in ipairs({ CAUSE, ABILITY, BLAME, CERTAIN }) do
+					for _, word in ipairs(list) do falsy(has(strings(code)[key], word), code .. " " .. key .. ": " .. word) end
+				end
+			end
+		end)
+
+		it("says you can, never that it will (WR-14, " .. code .. ")", function()
+			local can = code == "enUS" and { "you can", "it can" } or { "puoi", "può" }
+			local never = code == "enUS" and { "will", "would", "guaranteed", "used", "dropped", "lowered" }
+				or { "funzionerà", "sicuramente", "usata", "ridotta", "azzerata", "ti toglie" }
+			for _, key in ipairs(SENTENCES) do
+				local text = strings(code)[key]
+				local found = false
+				for _, word in ipairs(can) do found = found or text:lower():find(word, 1, true) ~= nil end
+				truthy(found, code .. " " .. key)
+				truthy(text:sub(1, 8) == (code == "enUS" and "You can " or "Puoi usa"), code .. " " .. key .. " offers")
+			end
+			for _, key in ipairs(toolKeys(code)) do
+				for _, word in ipairs(never) do falsy(has(strings(code)[key], word), code .. " " .. key .. ": " .. word) end
+			end
+		end)
+
+		it("formats every key with the arguments of CoachRules.KEYS (" .. code .. ")", function()
+			for _, key in ipairs(toolKeys(code)) do
+				if key ~= "DEMO_TOOL" then eq(argsOf(strings(code)[key]), rules().KEYS[key], code .. " " .. key) end
+			end
+		end)
+
+		it("keeps the tools out of the alerts (WR-15, " .. code .. ")", function()
+			-- whole words from their start ("affidabilità" is no "abilità"); ASCII letters only are lowered, since
+			-- string.lower changes the bytes of accented letters on some systems and not on others
+			local words = code == "enUS" and { "you can use", "ability" } or { "puoi usare", "abilità" }
+			local function offers(text)
+				local low = " " .. text:gsub("[A-Z]", string.lower)
+				for _, word in ipairs(words) do
+					if low:find(" " .. word, 1, true) then return word end
+				end
+				return nil
+			end
+			notNil(offers(code == "enUS" and "You can use it" or "La tua abilità"), "the check itself")
+			for key, text in pairs(strings(code)) do
+				if key:find("^ALERT_") then
+					falsy(key:find("TOOL"), key)
+					isNil(offers(text), code .. " " .. key)
+				end
+			end
+		end)
+	end
+
+	it("gives every kind of the table its sentence and its name, and every rule only kinds of the table", function()
+		local R, kinds = rules(), {}
+		for _, kind in ipairs(Mock.ns.Abilities.KINDS) do
+			kinds[kind] = true
+			notNil(strings("enUS")[R.TOOL_SENTENCES[kind]], kind)
+			notNil(strings("enUS")[R.TOOL_KINDS[kind]], kind)
+		end
+		local with = {}
+		for id, rule in pairs(R.BY_ID) do
+			if rule.tools then
+				with[#with + 1] = id .. " " .. table.concat(rule.tools, "+") .. (rule.area and " area" or "")
+				for _, kind in ipairs(rule.tools) do truthy(kinds[kind], id .. " " .. kind) end
+			end
+		end
+		table.sort(with)
+		-- SPEC-04 §9.2, row by row
+		deepEq(with, { "D1 drop+lower", "D2 lower", "D4 lower", "D6 lower", "T1 taunt area", "T2 taunt", "T3 protect",
+			"T5 protect" })
+		for id, rule in pairs(R.BY_ID) do
+			if rule.tools then
+				local tank = id:sub(1, 1) == "T"
+				for _, kind in ipairs(rule.tools) do
+					eq(kind == "taunt" or kind == "protect", tank, "CA-06: " .. id .. " " .. kind)
+				end
+			end
+		end
+	end)
+end)

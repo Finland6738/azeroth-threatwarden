@@ -14,7 +14,10 @@
 --   * above the name (M15.5, §15.7), on the one plate whose slot says so (`advice`): a centred line with the `coach`
 --     icon (*Words only*: the word) and the short form of the Coach's tip, in the token of that plate's badge (`text-1`
 --     without a badge), at most ADVICE_MAX wide (the game cuts it); the icon alone for a tip without a short form.
---     Which plate and which words are Data/PlateThreat.lua's.
+--     Which plate and which words are Data/PlateThreat.lua's. With a threat tool on that plate (M16.4, SPEC-04 §9.6,
+--     the slot's `tool`) its icon (10, with the game's cooldown on it) and its name from the game (`PlateName`) follow
+--     the words, the line still at most ADVICE_MAX: the short form keeps its width and the game cuts the name; "words
+--     only": the name without the icon.
 --
 -- The widgets are made the first time a plate shows a state, so with the switch `platethreat` off nothing is made. A text
 -- is written only when what it shows changes; the texts and the icons have their contour in `bg` as the name has
@@ -40,6 +43,8 @@ Badges.PREDICT = 8      -- the prediction mark, so that `~10 s` fits the change 
 Badges.STATE_ID = Parts.STATE_ID
 -- The advice line (§7.1): at most 140 wide, the mark 10 and 2 points from the text.
 Badges.ADVICE_MAX, Badges.ADVICE_GAP = 140, 2
+-- The threat tool after the short form (SPEC-04 §9.6): TOOL_BEFORE points after the words, the icon, 2 points, the name.
+Badges.TOOL_BEFORE, Badges.TOOL_ICON = 4, 10
 -- The short reason of an UNKNOWN (SPEC-10 §15.4); any other word reads as not available.
 Badges.WHY = { secret = "PLATE_WHY_SECRET", stale = "PLATE_WHY_STALE", missing = "PLATE_WHY_MISSING",
 	error = "PLATE_WHY_ERROR", ["no-unit"] = "PLATE_WHY_NO_UNIT" }
@@ -307,9 +312,54 @@ local function buildAdvice(f, t)
 	return a
 end
 
--- The mark and the words, and the line's width around them: written when the advice or the marks change.
-local function adviceLayout(a, value, mode)
-	a.value, a.mode = value, mode
+-- The game's cooldown of the tool, handed to the icon of the line (again at each check of the book).
+local function fillTool(a)
+	local tip = ns.Coach and ns.Coach.Current()
+	local tool = tip and tip.tool
+	if tool and not tool.demo and a.toolIcon and a.toolIcon.drawn then a.toolIcon:Fill(tool.id) end
+end
+
+-- The tool after the words, in what is left of ADVICE_MAX. `x` is the line's width so far. Returns the new width.
+local function toolLayout(a, x, words)
+	local name, texture, demo
+	if a.toolSeq and ns.Coach.ToolFace then name, texture, demo = ns.Coach.ToolFace() end
+	local drawIcon, wanted = false, 0
+	if name and not demo then   -- a demo tip never goes on a plate (§15.7)
+		local before = Badges.TOOL_BEFORE
+		local mark = words and 0 or Badges.TOOL_ICON
+		local free = Badges.ADVICE_MAX - x - before - mark
+		drawIcon = not words and free >= 0
+		if drawIcon then
+			if not a.toolIcon then a.toolIcon = Widgets.ToolIcon(a.line, Badges.TOOL_ICON) end
+			a.toolIcon:SetTool(texture)
+			a.toolIcon:ClearAllPoints()
+			a.toolIcon:SetPoint("LEFT", a.line, "LEFT", x + before, 0)
+			free = free - 2
+		end
+		if free > 0 then
+			if not a.toolName then a.toolName = textElement(a.line, "text-1", "PlateName") end
+			local label = a.toolName
+			write(label, name)
+			label.region:SetWidth(0)
+			wanted = min(label.region:GetStringWidth(), free)
+			label.region:SetWidth(wanted)
+			for i = 1, #label.copies do label.copies[i]:SetWidth(wanted) end
+			at(label.region, a.line, "LEFT", x + before + (drawIcon and mark + 2 or 0))
+		end
+		if drawIcon then x = x + before + mark + (wanted > 0 and 2 + wanted or 0)
+		elseif wanted > 0 then x = x + before + wanted end
+	end
+	if a.toolName then put(a.toolName, wanted > 0) end
+	if a.toolIcon then
+		a.toolIcon.drawn = drawIcon
+		a.toolIcon:SetShown(drawIcon)
+	end
+	return x
+end
+
+-- The mark and the words, and the line's width around them: written when the advice, its tool or the marks change.
+local function adviceLayout(a, value, mode, toolSeq)
+	a.value, a.mode, a.toolSeq = value, mode, toolSeq
 	local words = mode == "text"
 	local mark = Badges.ICON
 	if words then
@@ -340,11 +390,12 @@ local function adviceLayout(a, value, mode)
 	else
 		put(a.text, false)
 	end
-	a.line:SetWidth(width)
+	a.line:SetWidth(toolLayout(a, width, words))
 end
 
--- `value`: false none, true the mark alone, or the locale key of the short form; `id` the badge's state, nil without.
-local function advise(f, t, value, id, mode)
+-- `value`: false none, true the mark alone, or the locale key of the short form; `id` the badge's state, nil without;
+-- `toolSeq` the slot's `tool` (false: none).
+local function advise(f, t, value, id, mode, toolSeq)
 	local a = t.advice
 	if not value then
 		if a and a.shown then
@@ -354,14 +405,21 @@ local function advise(f, t, value, id, mode)
 		return
 	end
 	a = a or buildAdvice(f, t)
-	if a.value ~= value or a.mode ~= mode then adviceLayout(a, value, mode) end
+	toolSeq = toolSeq or false
+	local laid = a.value ~= value or a.mode ~= mode or a.toolSeq ~= toolSeq
+	if laid then adviceLayout(a, value, mode, toolSeq) end
 	local token = id and Theme.State(id).token or "text-1"
 	tint(a.icon, token)
 	tint(a.text, token, true)
 	if a.word then tint(a.word, token, true) end
-	if not a.shown then
+	local appears = not a.shown
+	if appears then
 		a.shown = true
 		a.line:Show()
+	end
+	if toolSeq and (laid or appears) then
+		Badges.toolLine = a
+		fillTool(a)
 	end
 end
 
@@ -397,7 +455,7 @@ function Badges.Update(f)
 	end
 	local t = f.threat or build(f)
 	local mode = Theme.MarksMode()
-	advise(f, t, advice, state and (Badges.STATE_ID[state] or "unknown") or nil, mode)
+	advise(f, t, advice, state and (Badges.STATE_ID[state] or "unknown") or nil, mode, advice and slot.tool)
 	if not state then
 		hideBadge(t)
 		return
@@ -438,6 +496,14 @@ function Badges.Update(f)
 		t.badge:Show()
 		t.right:Show()
 	end
+end
+
+-- The book checked the watched tool again: its cooldown goes to the one line that shows it.
+if ns.Bus then
+	ns.Bus.On("ABILITY_TOOL_CHECKED", function()
+		local a = Badges.toolLine
+		if a and a.shown and a.toolSeq then fillTool(a) end
+	end)
 end
 
 if ns.addon then ns.addon.PlateBadges = Badges end

@@ -698,7 +698,7 @@ come calcolati o stimati (DAT-04). Una riga costa 8 caratteri: 30 000 righe (il 
 | `M` | modalità del monitor | — | — | — | `v` values, `s` state, `n` none | motivo | — | — | `THREAT_MODE_CHANGED` | rilevata |
 | `D` | morte | il mob (se è il mob) | l'unità, `0` se è il mob | — | `g` `UNIT_DIED`, `p` `PLAYER_DEAD`, `t` TargetTracker | — | — | — | **[probe P7]** | rilevata |
 | `L` | avviso | mob | soggetto | altra unità | tipo `w d a m l p o` (`warning`, `danger`, `aggro`, `margin`, `lost`, `pet`, `other`) | gravità `1`–`3` | `1` silenziato, `0` | categoria e confidenza dell'avviso (codici) | `ALERT_RAISED` | quella dell'avviso |
-| `H` | consiglio del Coach | — | giocatore | — | regola: `1`–`7` T1–T7, `8`–`C` D1–D5, `D` A1, `E`–`H` T8, T9, D6, D7 (M12.3) | categoria (codice) | confidenza (codice) | — | `COACH_TIP`, solo quando la regola cambia | quella del consiglio |
+| `H` | consiglio del Coach | — | giocatore | — | regola: `1`–`7` T1–T7, `8`–`C` D1–D5, `D` A1, `E`–`H` T8, T9, D6, D7 (M12.3) | categoria (codice) | confidenza (codice) | genere dello strumento mostrato, `d-` `l-` `t-` `p-` (`drop`, `lower`, `taunt`, `protect`), vuota senza (M16.4) | `COACH_TIP`, solo quando la regola cambia | quella del consiglio |
 | `N` | incontro | — | — | — | `s` inizio, `e` fine | `1` riuscito, `0` no (fine) | — | `encounterID` se ≤ 3843 | `ENCOUNTER_START`, `ENCOUNTER_END` **[probe P7]** | rilevata |
 | `G` | buco del tick di registrazione | — | — | — | `t` | — | — | durata in decimi (al più 3843) | Recorder | rilevata |
 | `X` | sessione interrotta | — | — | — | `o` `PLAYER_LOGOUT` | — | — | — | Recorder | rilevata |

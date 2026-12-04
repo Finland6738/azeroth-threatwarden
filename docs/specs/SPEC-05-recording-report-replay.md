@@ -118,7 +118,7 @@ periodo di combattimento:
 | `AGGRO_CHANGED(mobKey, unitKey, oldUnitKey)` (Bus) | `A` | con `row.isTank` delle due righe |
 | `THREAT_MODE_CHANGED(mode, reason)` (Bus) | `M` | anche all'apertura, con la modalità in vigore |
 | `ALERT_RAISED(alert)` (Bus) | `L` | si copia subito (l'avviso viene da un anello riusato, SPEC-04 §5); demo esclusa (non si registra in demo) |
-| `COACH_TIP(tip)` (Bus) | `H` | solo quando l'`id` della regola cambia (non quando cambiano solo i numeri); `nil` non si scrive |
+| `COACH_TIP(tip)` (Bus) | `H` | solo quando l'`id` della regola cambia (non quando cambiano solo i numeri); `nil` non si scrive. M16.4: con uno strumento di threat anche il suo **genere**, mai il nome né l'identificativo ([SPEC-04 §9.8](SPEC-04-alerts-coach.md#98-moduli-libro-eventi-diagnostica-costo)) |
 | `UNIT_DIED(unitGUID)` (gioco) | `D` con `a = g` | solo se il GUID è leggibile e corrisponde a un'unità osservata (`"unit:" .. GUID`) o al mob monitorato **[probe P7]** |
 | `PLAYER_DEAD` (gioco) | `D` con `a = p` | il giocatore |
 | `TargetTracker.status = "died"` | `D` con `a = t` | il mob, insieme a `T` con `a = d` |

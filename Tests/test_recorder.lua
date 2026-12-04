@@ -720,3 +720,60 @@ describe("the tips of the role signals (SPEC-04 §8.5)", function()
 		end)
 	end
 end)
+
+describe("the threat tool of a tip (M16.4, SPEC-04 §9.8, CA-09)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, classadvice = true }
+	end)
+
+	-- Everything a table holds, as one string.
+	local function dump(value, seen)
+		if type(value) ~= "table" then return tostring(value) end
+		seen = seen or {}
+		if seen[value] then return "" end
+		seen[value] = true
+		local out = {}
+		for k, v in pairs(value) do out[#out + 1] = tostring(k) .. "=" .. dump(v, seen) end
+		return table.concat(out, ";")
+	end
+
+	local function fight(class, learn, me)
+		local pull = newPull{ player = { class = class, role = "DAMAGER" } }
+		if learn then Mock.spells.Learn(learn) end
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", value(me or 85))
+		pull:at(6):stop()
+		pull:finish()
+		Mock.Advance(6)
+		return list()[1]
+	end
+
+	it("keeps the rule and the kind, never the ability's name or identifier", function()
+		local s = fight("ROGUE", 25302)
+		local found = nil
+		for _, e in ipairs(eventsOf(s, "H")) do
+			if e.a == S().RULE_CODE.D4 then found = e end
+		end
+		notNil(found, "a D4 event")
+		eq(found.raw, "l-")
+		eq(found.b, "d")
+		eq(found.c, "h")
+		local saved = dump(AzerothThreatwardenDB)
+		falsy(saved:find("Spell 25302", 1, true), "no name saved")
+		falsy(saved:find("25302", 1, true), "no identifier saved")
+		falsy(saved:find("__duration", 1, true))
+		eq(#Mock.errors, 0)
+	end)
+
+	it("has an empty column without a tool", function()
+		local s = fight("ROGUE", nil)
+		for _, e in ipairs(eventsOf(s, "H")) do eq(e.raw, "--") end
+		truthy(#eventsOf(s, "H") >= 1)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("has a code for every kind", function()
+		for _, kind in ipairs(Mock.ns.Abilities.KINDS) do notNil(S().TOOL_CODE[kind], kind) end
+	end)
+end)

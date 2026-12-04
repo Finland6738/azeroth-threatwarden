@@ -1074,6 +1074,13 @@ posto. *Words only* (SPEC-07 §5.3): il nome senza icona. Il **tooltip** aggiung
 Il primo `%s` è il nome dato dal gioco; il secondo di `COACH_TOOL_PROTECT` è la chiave dell'unità, come negli altri
 consigli (§2.3). Le chiavi e le parole definitive le fissa M16.4.
 
+*M16.4*: le parole sono quelle della tabella; in più `COACH_TOOL_BASIS` (*%s: known ability (%s)* / *%s: abilità
+conosciuta (%s)*, il genere e la categoria *detected*) e `DEMO_TOOL`. Il blocco dello strumento è in **fondo** al
+tooltip (dopo la motivazione, la base e il resto), così l'ultima riga è sempre `COACH_TOOL_NOT_KNOWN` (CA-04). Lo
+strumento della demo non ha la riga della base né quella della prontezza. *Words only*: senza icona non c'è la riga
+`COACH_TOOL_SEE_ICON` (non c'è un'icona da guardare). Un avviso che occupa la striscia non ha strumento. Con poca
+larghezza il nome si accorcia e, sotto 16 pt, resta la sola icona.
+
 **Sopra il nome della targa** (SPEC-10 §15.7): sulla stessa targa e solo insieme alla forma corta del consiglio,
 dopo il testo, l'icona dello strumento 10 × 10 con il cooldown del gioco e il nome dal gioco in `PlateName`; la riga
 resta larga al più 140 e il gioco taglia il nome ([Q85](SPEC-09-risks-open-questions.md)). Le regole di §9.2 con uno
@@ -1148,6 +1155,26 @@ Dettaglio in [SPEC-02 §3.19](SPEC-02-data-model-storage.md#319-le-chiavi-dei-co
   in più. `Compat.Spell.KNOWN` (le chiamate di F3, la prima che esiste risponde) e `AbilityBook.BANK` (`nil`: il libro
   `Player` predefinito, Q88) sono le due costanti che P15 può cambiare. Nessuna allocazione in una ricostruzione o in un
   controllo dopo il riscaldamento (misurato offline).
+
+- **Fatto in M16.4** (2026-12-04):
+  - `CoachRules`: ogni regola di §9.2 ha `tools`; T1 ha anche `area` (la provocazione ad area, dopo quelle su un mob).
+    `Data/Coach.lua`: `tip.tool` = `{ kind, row, id, ready, inRange, demo, seq }` o `false`; `seq` cresce quando lo
+    strumento cambia. Nome e icona restano in memoria nel Coach (`Coach.ToolFace`), mai nel consiglio, sul Bus o
+    salvati. Lo strumento si sceglie a un cambio del consiglio (regola, forma, ruolo, mob, unità di `protect`), a
+    `ABILITY_BOOK_CHANGED` e a un cambio di `settings.advice.<genere>`; mai a ogni valutazione.
+  - Il libro segue lo strumento mostrato (o, senza, il primo scartato). Dopo ogni controllo a un evento emette
+    `ABILITY_TOOL_CHECKED` (al più 1/s): chi disegna ripassa il cooldown al widget (anche quando con un cooldown
+    segreto nulla di leggibile cambia) e il Coach richiede lo strumento preferito scartato, che torna appena è pronto
+    e usabile (CA-13; al più 2 chiamate in più).
+  - F8 si chiede quando il tooltip lo dice (`Coach.ToolRange`), non alla scelta: *Out of range now* è di adesso. Un
+    `taunt` ad area non ha bersaglio e non si chiede.
+  - Costo: la scelta fa al più 8 chiamate (due per candidato, poi nome e icona); in più, una per ogni posto che
+    disegna il cooldown (striscia, targa). Misura offline nel raid (`Tests/long/test_alerts_raid.lua`): circa 2
+    chiamate al secondo con un evento degli incantesimi ogni secondo.
+  - Registrazione: la colonna `n` dell'evento `H` è `d-`, `l-`, `t-` o `p-` (vuota senza strumento). `H` si scrive
+    solo quando la regola cambia, quindi il genere è quello mostrato in quel momento.
+  - Vista: `Widgets.ToolIcon` (l'icona del gioco con il suo `Cooldown`, `CooldownFrameTemplate` o un `Cooldown`
+    semplice), usata dalla striscia e dalla riga del consiglio della targa.
 
 ### 9.9 Test per step
 

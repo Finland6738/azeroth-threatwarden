@@ -11,7 +11,8 @@ the game's own cooldown on its icon, or read only where the game allows it; noth
 no known tool gets the general advice only.
 
 *State (2026-12-04): M16.1 done (the specification, SPEC-04 §9; probe question P15 in SPEC-08 §1); M16.2 done (P15 in
-the probe, not run in the game). Nothing of the addon is built yet.*
+the probe, not run in the game); M16.3 and M16.4 done offline (the table, the book, the tool in the Coach strip and on
+the plate), behind `classadvice` (off).*
 
 > **Decided by the owner (2026-12-02).** This reverses the rule that the Coach never names an ability (SPEC-09 Q11,
 > Q42; ADR 0003 point 5): it may name an ability **the character knows**. Proposed and accepted: when the cooldown is
@@ -120,11 +121,17 @@ the probe, not run in the game). Nothing of the addon is built yet.*
   cooldown on it) and its name from the game; the recorder keeps the rule and the kind, never a spell name; the
   wording test on the new sentences.
 - Done when:
-  - [ ] No sentence promises an effect; an ability is never shown when the book says unknown; the general advice is
+  - [x] No sentence promises an effect; an ability is never shown when the book says unknown; the general advice is
     unchanged when there is none.
 - Tests: additions to `test_coach.lua`, `test_coach_strip.lua`, `test_coach_wording.lua`, `test_plate_advice.lua`,
   `test_recorder.lua`.
 - Real client: each rule on a real character; the cooldown on the icon against the action bar.
+- *Done (offline, 2026-12-04)*: the rules of SPEC-04 §9.2 carry their kinds; the Coach adds one tool after the rule
+  (`tip.tool`), chosen at a change of the tip or of the book, never per update; icon, game cooldown and name in the
+  strip and after the plate's short form (`Widgets.ToolIcon`, new Bus event `ABILITY_TOOL_CHECKED`); tooltip ending
+  with *Whether it works cannot be known.*; the demo's invented tool; the `H` event keeps the kind (`d-l-t-p-`). Tests
+  in `test_coach.lua`, `test_coach_strip.lua`, `test_coach_wording.lua`, `test_plate_advice.lua`,
+  `test_recorder.lua` and the long raid. Not run in the game.
 
 ### M16.5 — The *Advice* card, the manual and the per-class check list
 - Branch: `step/m16-5-advice-card`

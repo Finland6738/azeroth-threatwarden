@@ -21,7 +21,8 @@
 --                PLAYER_TALENT_UPDATE, at most once a second (a later event waits for the rest of the second); the
 --                watched tool is checked again at SPELL_UPDATE_COOLDOWN, SPELL_UPDATE_USABLE and
 --                UPDATE_SHAPESHIFT_FORM, at most once a second. No payload is read. Never at the monitor's tick.
---   Bus          ABILITY_BOOK_CHANGED() when the class, a known tool, or the readiness of the watched tool changes.
+--   Bus          ABILITY_BOOK_CHANGED() when the class, a known tool, or the readiness of the watched tool changes;
+--                ABILITY_TOOL_CHECKED() after each check of the watched tool at an event (M16.4: the drawn cooldown).
 --   Capability   `abilities` (SPEC-01 §8.4): available at the first readable answer of the class and the known call,
 --                restricted when one answers secret (only from unknown), missing when the client has neither call.
 --   Never        a spell name kept, saved or put on the Bus (CA-08, CA-09): the book holds row codes and identifiers;
@@ -220,13 +221,15 @@ function AbilityBook.Check(tool)
 	return state
 end
 
--- Keeps `tool` checked again at the readiness events (nil: none). Checks it now.
-function AbilityBook.Watch(tool)
+-- Keeps `tool` checked again at the readiness events (nil: none). Checks it now, unless the caller has just done it
+-- (`checked`: the Coach choosing a tool, M16.4).
+function AbilityBook.Watch(tool, checked)
 	if not AbilityBook.active or type(tool) ~= "table" or not tool.id then
 		AbilityBook.watched = nil
 		return nil
 	end
 	AbilityBook.watched = tool
+	if checked then return tool.ready end
 	return AbilityBook.Check(tool)
 end
 
@@ -331,6 +334,9 @@ local function recheck()
 	local ready, usable = tool.ready, tool.usable
 	AbilityBook.Check(tool)
 	if tool.ready ~= ready or tool.usable ~= usable then emit() end
+	-- the game's cooldown may have changed with nothing readable changing (a secret cooldown): whoever draws it hands it
+	-- to its widget again
+	if ns.Bus then ns.Bus.Emit("ABILITY_TOOL_CHECKED") end
 end
 
 local function checkSoon()

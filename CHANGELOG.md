@@ -7,6 +7,17 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.16.0`, behind the `classadvice` switch)
 
+- M16.4: **the Coach shows a known threat tool** (still behind `classadvice`, **off**: the Coach is that of
+  `v0.15.0`). To its advice it may add one ability the character knows, of the kind the rule allows: for damage and
+  healers one that drops threat or lowers it, for a tank one that takes the mob back, on one mob before one on every
+  mob around, or one that lowers the second's threat. The Coach strip shows its icon, with the game's own cooldown on
+  it, and its name from the game; the advice above a plate's name shows both after the short words, within the same
+  width. The tooltip says *You can use …*, what that rests on, whether it is ready where the game says so, *Out of
+  range now* when the game says so, and always ends with *Whether it works cannot be known.* A tool readably not
+  ready or not usable is passed over for the next one and comes back when it is ready again; with none, the advice is
+  exactly the general one. The demo shows an invented *Example ability* and asks the game nothing. A recording keeps
+  the rule and the kind of the tool, never the ability. The per-kind settings come with M16.5. Nothing verified in
+  game yet.
 - M16.3: **the ability table and the ability book**, behind the new `classadvice` switch (**off**: nothing changes,
   no spell is asked). The table lists, per class, the threat tools of the specification by spell identifier only. The
   book asks the game which of them the character knows (the highest rank known), rebuilt when the spells change; for

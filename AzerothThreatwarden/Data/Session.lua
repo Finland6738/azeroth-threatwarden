@@ -66,6 +66,10 @@ Session.ALERT_CODE = { warning = "w", danger = "d", aggro = "a", margin = "m", l
 Session.RULE_CODE = { T1 = "1", T2 = "2", T3 = "3", T4 = "4", T5 = "5", T6 = "6", T7 = "7", D1 = "8", D2 = "9",
 	D3 = "A", D4 = "B", D5 = "C", A1 = "D", T8 = "E", T9 = "F", D6 = "G", D7 = "H" }   -- E-H: M12.3 (SPEC-04 §8.5)
 
+-- The kind of the threat tool shown with a Coach tip, in the `n` column of its H event (M16.4, SPEC-04 §9.8): "d-",
+-- "l-", "t-", "p-"; without a tool the column stays empty. Only the kind: never a spell name or identifier (CA-09).
+Session.TOOL_CODE = { drop = "d", lower = "l", taunt = "t", protect = "p" }
+
 -- The code of a reason of S and M ("-" none, "X" any other).
 function Session.Reason(reason)
 	if reason == nil then return "-" end

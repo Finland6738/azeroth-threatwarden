@@ -31,6 +31,9 @@
 -- Mock.spells.calls[name] counts each call; Mock.spells.objects counts the duration objects made, and every one is a
 -- table with the field __duration (a test can look for one in the saved data or on the Bus).
 -- Mock.spells.KnownCalls() is the number of known questions asked (both paths).
+-- The game's Cooldown widget (M16.4; dump FrameAPICooldown: SetCooldownFromDurationObject, Clear): a Cooldown keeps in
+-- _fills how many durations it was handed, in _cooldown what it draws now ("secret", "cooldown", nil after Clear or for
+-- a spell off cooldown) and never the object.
 local Mock = ...
 local W = Mock.world
 
@@ -190,3 +193,17 @@ function C_Spell.IsSpellInRange(id, unit)
 	if r == "nil" then r = nil end
 	return answer("range", id, r, "boolean")
 end
+
+-- The Cooldown widget (every widget has the methods, as the others of the mock; the addon calls them on a Cooldown).
+local Widget = getmetatable(UIParent).__index
+function Widget:SetCooldownFromDurationObject(duration, clearIfZero)
+	if self:GetObjectType() ~= "Cooldown" then error("mock: SetCooldownFromDurationObject needs a Cooldown") end
+	if clearIfZero ~= true then error("mock: the cooldown is drawn with clearIfZero") end
+	self._fills = (self._fills or 0) + 1
+	if issecretvalue(duration) or duration.mode == "values" or duration.mode == "zero-secret" then
+		self._cooldown = "secret"
+	else
+		self._cooldown = duration.left > 0 and "cooldown" or nil
+	end
+end
+function Widget:Clear() self._cooldown = nil end

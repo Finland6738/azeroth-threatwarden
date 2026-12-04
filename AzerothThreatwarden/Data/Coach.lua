@@ -26,6 +26,16 @@
 -- monitored mob; for T8 the mob of c.pull; for D6 the counted mob with the highest state of the player (on a tie the
 -- monitored one, then the order of the Dungeon Focus); false for A1. Only in memory, as mobKey. A change of `about` is
 -- a change of the tip: shown at once.
+--
+-- Threat tools (M16.4, SPEC-04 §9, CA-01-CA-13), only while Data/AbilityBook.lua reads (the `classadvice` switch, the
+-- Coach and settings.advice.enabled): after the rule is chosen, tip.tool is one tool of the kinds of the rule (its
+-- `tools`), or false: { kind, row, id, ready ("ready", "not-readable"), inRange, demo, seq }. The first known tool
+-- that is not readably *not ready* nor unusable and whose name and icon the game gives; each kind has its setting. It
+-- is chosen when the tip changes (rule, form, role, mob, the unit of a `protect`) and when the book changes (at most 2
+-- calls a candidate, then the name and the icon), never per update; COACH_TIP is emitted also when only the tool
+-- changes. `seq` grows when the tool changes (the plates redraw). The name and the icon are kept here in memory only
+-- (Coach.ToolFace), never in the tip, on the Bus or saved (CA-08, CA-09). The demo has an invented tool on D4 and
+-- calls nothing (CA-07). Off, tip.tool stays false and the Coach is as in v0.15.0 (CA-10).
 -- Never a name, never a secret value: the rows hold none (SPEC-01 §3.3). Coach.Text formats a tip for the strip
 -- (M3.4). Allocation-free per update after the warm-up (ARC-06).
 --
@@ -48,6 +58,7 @@ Coach.NUMBERS_EVERY = 1   -- seconds between two changes of the numbers of the s
 local EPSILON = 1e-9
 local ENABLED_PATH = "account.settings.coach.enabled"
 local SIGNALS_PREFIX = "account.settings.signals."
+local ADVICE_PREFIX = "account.settings.advice."
 
 local Rules, Compat, Config = ns.CoachRules, ns.Compat, ns.Config
 
@@ -56,7 +67,7 @@ local enabled = Config.COACH_DEFAULTS.enabled
 local function newTip()
 	return { rule = false, name = false, role = false, message = false, reason = false, args = { 0, 0, 0 }, nargs = 0,
 		reasonArgs = { 0, 0, 0 }, nreason = 0, otherKey = false, category = false, confidence = false, priority = 0,
-		since = 0, mobKey = false, about = false, demo = false }
+		since = 0, mobKey = false, about = false, demo = false, tool = false }
 end
 
 local tip = newTip()          -- the tip shown (emitted)
@@ -74,6 +85,12 @@ for key, value in pairs(Config.SIGNALS_DEFAULTS) do signals[key] = value end
 Coach.stats = { tips = 0, cleared = 0, evaluations = 0, rules = {} }
 for id in pairs(Rules.BY_ID) do Coach.stats.rules[id] = 0 end
 
+-- The tool of the tip (reused; tip.tool is this table or false), and the name and icon the game gave for it.
+local tool = { kind = false, row = false, id = false, ready = false, inRange = nil, demo = false, seq = 0 }
+local toolName, toolIcon = nil, nil
+local aside = nil             -- a tool preferred to the one shown but set aside as not ready or not usable
+local kinds = {}              -- settings.advice.<kind>: false only when saved off (CA-06; the keys arrive with M16.5)
+
 local function on()
 	return ns.Features ~= nil and ns.Features.On("coach")
 end
@@ -90,6 +107,9 @@ local function readSettings()
 		local v = Config.Get and Config:Get(SIGNALS_PREFIX .. key)
 		if type(v) ~= "boolean" then v = default end
 		signals[key] = v
+	end
+	for _, kind in ipairs(ns.Abilities and ns.Abilities.KINDS or {}) do
+		kinds[kind] = not (Config.Get and Config:Get(ADVICE_PREFIX .. kind) == false)
 	end
 end
 
@@ -250,11 +270,132 @@ local function copyCandidate()
 	end
 end
 
+---------------------------------------------------------------------------------------------------------------------
+-- The threat tool of the tip (SPEC-04 §9.2, §9.5)
+---------------------------------------------------------------------------------------------------------------------
+-- May the tool be shown by what the game says of it now? CA-02, CA-03: only a readable *not ready* or *not usable*
+-- sets it aside.
+local function available(Book, t)
+	return Book.Check(t) ~= "not-ready" and t.usable ~= false
+end
+
+-- The first tool of the rule's kinds that may be shown, or nil; then the first one set aside (checked again with the
+-- shown one, so that it comes back when it is ready or usable again, CA-13). A `protect` needs the unit it goes on (CA-12); a taunt on every mob
+-- around only for a rule with `area`, after the single-mob ones.
+local function candidate(Book, rule)
+	local Spell = Compat.Spell
+	local first = nil
+	local wanted = rule.tools
+	for k = 1, #wanted do
+		local kind = wanted[k]
+		if kinds[kind] ~= false and (kind ~= "protect" or tip.otherKey) then
+			local list = Book.For(kind)
+			for pass = 1, rule.area and 2 or 1 do
+				for i = 1, #list do
+					local t = list[i]
+					if t.area == (pass == 2) then
+						if available(Book, t) then
+							local name = Spell.Name(t.id)               -- CA-08: without a name or an icon, no tool
+							local icon = name and Spell.Icon(t.id)
+							if icon then return t, name, icon, first end
+						else
+							first = first or t
+						end
+					end
+				end
+			end
+		end
+	end
+	return nil, nil, nil, first
+end
+
+local function setTool(kind, row, id, ready, demo, name, icon)
+	local changed = not tip.tool or tool.kind ~= kind or tool.row ~= row or tool.id ~= id or tool.ready ~= ready
+		or tool.demo ~= demo or toolName ~= name or toolIcon ~= icon
+	if not changed then return false end
+	tool.kind, tool.row, tool.id, tool.ready, tool.demo, tool.inRange = kind, row, id, ready, demo, nil
+	tool.seq = tool.seq + 1
+	toolName, toolIcon = name, icon
+	tip.tool = tool
+	return true
+end
+
+local function dropTool()
+	aside = nil
+	local had = tip.tool ~= false
+	tip.tool = false
+	toolName, toolIcon = nil, nil
+	return had
+end
+
+-- Chooses the tool of the tip shown (CA-05: after the rule). Returns whether it changed.
+local function chooseTool()
+	local Book = ns.AbilityBook
+	if not Book or not Book.active then return dropTool() end   -- CA-10: no call, no tool
+	local rule = shown and Rules.BY_ID[shown]
+	if not rule or not rule.tools then
+		Book.Watch(nil)
+		return dropTool()
+	end
+	if tip.demo then                                           -- CA-07: invented, on D4 only, nothing asked
+		Book.Watch(nil)
+		if rule.id == "D4" and kinds.lower ~= false then
+			return setTool("lower", false, false, false, true, nil, nil)
+		end
+		return dropTool()
+	end
+	local t, name, icon, first = candidate(Book, rule)
+	Book.Watch(t or first, true)   -- the shown one; with none shown, the first set aside
+	if not t then return dropTool() end
+	aside = first
+	local isNew = not tip.tool or tool.row ~= t.row
+	local changed = setTool(t.kind, t.row, t.id, t.ready, false, name, icon)
+	if isNew and Book.shown[t.kind] then Book.shown[t.kind] = Book.shown[t.kind] + 1 end
+	return changed
+end
+
+-- The name and the icon of the tip's tool as the game gave them, or nil; the third value is true for the invented tool
+-- of the demo (no icon of the game: the views draw the addon's own).
+function Coach.ToolFace()
+	if shown == nil or not tip.tool then return nil end
+	if tool.demo then return ns.L.DEMO_TOOL, nil, true end
+	return toolName, toolIcon, false
+end
+
+-- F8, asked only for the tool shown and only when a tooltip says it (CA-11): false when the client says the unit the
+-- tool goes on (the monitored mob, or the unit of a `protect`) is out of range, true when in range, nil otherwise (no
+-- target, a taunt on every mob around, the demo, not readable).
+function Coach.ToolRange()
+	local t = tip.tool
+	local Book = ns.AbilityBook
+	if shown == nil or not t or t.demo or not Book or not Book.active then return nil end
+	local entry = nil
+	local list = Book.For(t.kind)
+	for i = 1, #list do
+		if list[i].row == t.row then entry = list[i] end
+	end
+	local token = nil
+	if entry and entry.target == "mob" and not entry.area then
+		token = ns.TargetTracker and ns.TargetTracker.mobToken
+	elseif entry and entry.target == "ally" and tip.otherKey then
+		local Model = ns.ThreatModel
+		for i = 1, Model.count do
+			local rec = Model.rows[i].record
+			if rec and rec.unitKey == tip.otherKey then token = Model.rows[i].unitToken end
+		end
+	end
+	t.inRange = nil
+	if token then t.inRange = (Compat.Spell.InRange(t.id, token)) end
+	return t.inRange
+end
+
 -- No tip any more: the rule shown leaves the strip (its cooldown starts) and COACH_TIP(nil) says so once.
 local function clear(now)
 	if shown == nil then return end
 	leftAt[shown] = now or Compat.Now()
 	shown = nil
+	dropTool()
+	if ns.AbilityBook and ns.AbilityBook.watched then ns.AbilityBook.Watch(nil) end
 	Coach.stats.cleared = Coach.stats.cleared + 1
 	emit("COACH_TIP", nil)
 end
@@ -281,6 +422,7 @@ local function show(rule, now)
 		tip.rule, tip.name, tip.priority, tip.since = rule.id, rule.name, rule.priority, now
 		tip.role, tip.mobKey, tip.about, tip.demo = ctx.role, mobKey, about, demo
 		numbersAt = now
+		chooseTool()
 		Coach.stats.rules[rule.id] = Coach.stats.rules[rule.id] + 1
 		if rule.signal and ns.ThreatDrop then
 			local shownCount = ns.ThreatDrop.shown
@@ -291,11 +433,14 @@ local function show(rule, now)
 		copyCandidate()       -- another form, role or mob of the same rule: at once
 		tip.role, tip.mobKey, tip.about, tip.demo = ctx.role, mobKey, about, demo
 		numbersAt = now
+		chooseTool()
 	elseif sameNumbers(cand, tip) or now - numbersAt < Coach.NUMBERS_EVERY - EPSILON then
 		return                -- nothing new, or the numbers changed less than a second ago (the text does not tremble)
 	else
+		local unit = tip.otherKey
 		copyCandidate()
 		numbersAt = now
+		if tip.otherKey ~= unit and rule.tools then chooseTool() end   -- a `protect` follows the second (CA-12)
 	end
 	Coach.stats.tips = Coach.stats.tips + 1
 	emit("COACH_TIP", tip)
@@ -369,6 +514,19 @@ function Coach.Text(t, nameOf)
 	return format(L, t.message, t, t.args, t.nargs, name), format(L, t.reason, t, t.reasonArgs, t.nreason, name)
 end
 
+-- The sentence of the tip's tool in the active language (SPEC-04 §9.6), or nil without a tool. nameOf as in Coach.Text.
+function Coach.ToolText(t, nameOf)
+	if not t or not t.tool then return nil end
+	local name = Coach.ToolFace()
+	local key = Rules.TOOL_SENTENCES[t.tool.kind]
+	if not name or not key then return nil end
+	local L = ns.L
+	if t.tool.kind ~= "protect" then return L[key]:format(name) end
+	local unit = t.otherKey and (nameOf or defaultName)(t.otherKey) or nil
+	if type(unit) ~= "string" or unit == "" then unit = L.WHY_UNKNOWN end
+	return L[key]:format(name, unit)
+end
+
 ---------------------------------------------------------------------------------------------------------------------
 -- The end of a fight, the demo, the settings, /atw debug
 ---------------------------------------------------------------------------------------------------------------------
@@ -401,6 +559,11 @@ if ns.Bus then
 	end)
 	Bus.On("CONFIG_LOADED", readSettings)
 	Bus.On("CONFIG_CHANGED", function(path)
+		if type(path) == "string" and path:sub(1, #ADVICE_PREFIX) == ADVICE_PREFIX then
+			readSettings()
+			Coach.RefreshTool()   -- `advice.enabled` is the book's (ABILITY_BOOK_CHANGED); the kinds are ours
+			return
+		end
 		if path ~= ENABLED_PATH and not (type(path) == "string" and path:sub(1, #SIGNALS_PREFIX) == SIGNALS_PREFIX) then
 			return
 		end
@@ -411,6 +574,30 @@ end
 
 -- PLAYER_LOGIN (Core/Init.lua): with the `rolesignals` switch off the Coach listens to nothing more than in v0.11.0
 -- (RS-08). A drop of the monitor's readings (Data/ThreatDrop.lua): D7 and T9 may hold now.
+-- The book or a setting of the tools changed: the tool of the tip shown is chosen again; COACH_TIP when it changed.
+function Coach.RefreshTool()
+	if not on() or shown == nil or not chooseTool() then return false end
+	emit("COACH_TIP", tip)
+	return true
+end
+
+-- The book checked the shown tool again: the preferred one set aside is asked too (at most 2 calls, at most once a
+-- second, as the book's check), and takes its place back when it may be shown (CA-13).
+local function checkAside()
+	local Book = ns.AbilityBook
+	if aside and shown and Book.active and available(Book, aside) then Coach.RefreshTool() end
+end
+
+-- With the `classadvice` switch off the Coach does not listen to the book (CA-10).
+function Coach.EnableTools()
+	if Coach.listeningTools or not ns.Bus or not (ns.AbilityBook and ns.AbilityBook.On()) then return false end
+	Coach.listeningTools = true
+	ns.Bus.On("ABILITY_BOOK_CHANGED", function() Coach.RefreshTool() end)
+	ns.Bus.On("ABILITY_TOOL_CHECKED", checkAside)
+	return true
+end
+if ns.OnEnable then ns.OnEnable(Coach.EnableTools) end
+
 function Coach.Enable()
 	if Coach.listening or not ns.Bus or not signalsOn() then return false end
 	Coach.listening = true

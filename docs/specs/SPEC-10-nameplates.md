@@ -992,6 +992,10 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
 - *M16.1* (2026-12-04, con l'interruttore `classadvice`): dopo la forma corta la riga può avere lo strumento di threat
   che il personaggio conosce, con la sua icona, il cooldown del gioco e il nome dal gioco, sempre entro 140
   ([SPEC-04 §9.6](SPEC-04-alerts-coach.md#96-dove-si-vede-e-le-parole), [Q85](SPEC-09-risks-open-questions.md)).
+- *M16.4*: il campo `tool` della targa (`false`, o il `seq` dello strumento del consiglio) dice alla vista che cosa
+  disegnare dopo la forma corta: 4 pt, l'icona 10 × 10 con il cooldown del gioco, 2 pt, il nome in `PlateName`
+  `text-1`. La forma corta tiene la sua larghezza e il nome si taglia; *Words only*: il nome senza icona. Con il solo
+  segno `coach` (regole senza forma corta) nessuno strumento.
 
 ### 15.8 Dove sta ogni parte: core e modulo
 

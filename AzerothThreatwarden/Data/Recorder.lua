@@ -486,9 +486,10 @@ local function onCoachTip(tip)
 	if tip == nil then rt.lastRule = nil return end
 	if type(tip) ~= "table" or tip.demo or tip.rule == rt.lastRule then return end
 	rt.lastRule = tip.rule
+	local tool = tip.tool and Session.TOOL_CODE[tip.tool.kind]   -- the kind only, never the ability (CA-09)
 	event("H", 0, playerIndex(), 0, Session.RULE_CODE[tip.rule] or "-",
 		tip.category and Session.CATEGORY_CODE[tip.category] or "-",
-		tip.confidence and Session.CONFIDENCE_CODE[tip.confidence] or "-")
+		tip.confidence and Session.CONFIDENCE_CODE[tip.confidence] or "-", tool and (tool .. "-") or nil)
 end
 
 local function onDemo(active)

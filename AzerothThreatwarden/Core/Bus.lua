@@ -44,6 +44,7 @@
 --                                   words, never a name, a GUID or a value.
 --   ABILITY_BOOK_CHANGED()          Data/AbilityBook.lua (M16.3, `classadvice` switch, SPEC-04 §9.8): the class, a known
 --                                   tool or the readiness of the watched tool changed; no argument (never a spell name).
+--   ABILITY_TOOL_CHECKED()          Data/AbilityBook.lua (M16.4): the watched tool was checked again at an event (<= 1/s)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
