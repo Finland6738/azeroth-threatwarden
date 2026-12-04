@@ -512,6 +512,7 @@ def plates_card():
              + row(T("PLATES_LEVEL"), switch(True))
              + row(T("PLATES_RISK_COLOUR"), switch(False)) + note(T("PLATES_RISK_COLOUR_NOTE"))
              + row(T("PLATES_COMPACT"), switch(False)) + note(T("PLATES_COMPACT_NOTE"))
+             + row(T("PLATES_ADVICE"), switch(True)) + note(T("PLATES_ADVICE_NOTE"))
              + note(T("PLATES_OFF_NOTE"), "margin-top:12px;color:var(--warn)")
              + note(T("PLATES_LIMITS"), "margin-top:8px"))
     return card(T("PLATES_TITLE"), inner)
@@ -1661,7 +1662,7 @@ def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, 
 
 
 def plate_threat(box, z, state, mark=False, number=None, why=None, arrow=False, predict=False, seconds=None,
-                 compact=False):
+                 compact=False, advice=None):
     """The threat of M15.3 on a plate (SPEC-10 §15.3-§15.5): the list's pill left of the disc, the cells at the right."""
     pill = (f'<span class="badge" style="background:var(--state-{state});width:14px;padding:0;'
             f'justify-content:center">{icon("state-" + state)}</span>') if compact else badge(state)
@@ -1685,6 +1686,12 @@ def plate_threat(box, z, state, mark=False, number=None, why=None, arrow=False, 
         out.append(cell(175 if arrow else 164, 8, glyph("predict", 8)))
     if seconds:
         out.append(cell(173, 21, ink(T("MON_TIME", seconds), "--text-2")))
+    if advice:   # the Coach's short form above the name (M15.5): True is the mark alone, else the locale key
+        words = "" if advice is True else (f'<span style="margin-left:{2 * z}px;color:var(--state-{state});'
+                                           f'font:500 {10 * z}px/1 Outfit,sans-serif;{HALO}">{esc(T(advice))}</span>')
+        out.append(f'<div style="{box(-10, -27, 140, 12)}display:flex;justify-content:center;align-items:center;'
+                   f'white-space:nowrap"><span style="color:var(--state-{state});filter:drop-shadow(0 0 {z}px var(--bg))">'
+                   f'{icon("coach", round(10 * z))}</span>{words}</div>')
     return "".join(out)
 
 
@@ -1755,7 +1762,28 @@ def plates_threat_options(theme):
     return "".join(out)
 
 
+def plates_advice(theme):
+    """M15.5, two moments: left, a damage dealer's pull, the advice only above the mob the Coach speaks about; right, a
+    tank's pull, safe: the coach mark alone marks that mob."""
+    z, ys = 2.0, (140, 310, 480)
+    left = (("Gloomtide Warden", "warning", "86 %", "COACH_SHORT_WARNING"), ("Ashfang Raider", "danger", "95 %", None),
+            ("Silvermane", "safe", "41 %", None))
+    right = (("Dustplain Strider", "safe", "+38", True), ("Ridgeback Prowler", "safe", "+52", None),
+             ("Murkfen Lurker", "safe", "+47", None))
+    out = []
+    for x, rows, tank in ((260, left, False), (800, right, True)):
+        for i, (name, state, number, advice) in enumerate(rows):
+            out.append(plate(x, ys[i], z, name, "22", "hostile", health=.8 - .1 * i, target=i == 0,
+                             threat=dict(state=state, number=number, mark=tank, advice=advice)))
+    return "".join(out)
+
+
 PLATE_KINDS = [
+    ("plates-advice", plates_advice, THEMES,
+     "Plateswarden (behind a switch): the Coach's short advice above one name at a time; a mark alone when the Coach has "
+     "no short form",
+     "Plateswarden (dietro un interruttore): il consiglio breve del Coach sopra un solo nome alla volta; il solo segno "
+     "quando il Coach non ha una forma breve"),
     ("plates-threat-options", plates_threat_options, THEMES,
      "Plateswarden (behind a switch): left, health coloured by threat risk; right, the compact badge",
      "Plateswarden (dietro un interruttore): a sinistra la vita nel colore del rischio; a destra il badge compatto"),

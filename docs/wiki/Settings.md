@@ -282,6 +282,7 @@ Below *Heatmap*. Saved for the whole account, not part of the role profiles. Wha
 | Level | the level beside the name | on / off | on |
 | Colour health by threat risk | in combat, a plate with a badge takes its colour ([[Plateswarden|Plateswarden#your-threat-on-the-plates]]); switched off for now | on / off | off |
 | Compact badge | the badge's icon alone, without the word; switched off for now | on / off | off |
+| Advice above the name | the Coach's short advice on one plate at a time ([[Plateswarden|Plateswarden#your-threat-on-the-plates]]); needs the Coach, inactive while it is off; switched off for now | on / off | on |
 
 The card also says that the enemy nameplates are turned on with the game's key (in another colour when the game says
 they are off), which other nameplate addon stops Plateswarden, and its limits. When the module is unticked in the game's

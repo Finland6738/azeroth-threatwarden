@@ -21,7 +21,11 @@
 -- listener that keeps it copies it):
 --   { rule (T1-T9, D1-D7, A1), name, role, message, reason (locale keys), args, nargs, reasonArgs, nreason (numbers of
 --     the message and of the reason), otherKey (the unit of the `%s`, or false), category, confidence (false for A1),
---     priority, since, mobKey, demo }
+--     priority, since, mobKey, about, demo }
+-- `about` (M15.5, SPEC-10 §15.7) is the key of the mob the tip speaks about, for the advice above a plate's name: the
+-- monitored mob; for T8 the mob of c.pull; for D6 the counted mob with the highest state of the player (on a tie the
+-- monitored one, then the order of the Dungeon Focus); false for A1. Only in memory, as mobKey. A change of `about` is
+-- a change of the tip: shown at once.
 -- Never a name, never a secret value: the rows hold none (SPEC-01 §3.3). Coach.Text formats a tip for the strip
 -- (M3.4). Allocation-free per update after the warm-up (ARC-06).
 --
@@ -52,7 +56,7 @@ local enabled = Config.COACH_DEFAULTS.enabled
 local function newTip()
 	return { rule = false, name = false, role = false, message = false, reason = false, args = { 0, 0, 0 }, nargs = 0,
 		reasonArgs = { 0, 0, 0 }, nreason = 0, otherKey = false, category = false, confidence = false, priority = 0,
-		since = 0, mobKey = false, demo = false }
+		since = 0, mobKey = false, about = false, demo = false }
 end
 
 local tip = newTip()          -- the tip shown (emitted)
@@ -63,7 +67,7 @@ local leftAt = {}             -- rule id -> when it last left the strip
 for id in pairs(Rules.BY_ID) do leftAt[id] = -math.huge end
 
 local ctx = { me = nil, role = "dps", holder = nil, second = nil, others = 0, warning = 0, danger = 0,
-	pull = nil, spread = 0, ownDrop = nil, otherDrop = nil }
+	pull = nil, spread = 0, spreadKey = false, ownDrop = nil, otherDrop = nil }
 local signals = {}            -- settings.signals: which role signals may show (the keys of Config.SIGNALS_DEFAULTS)
 for key, value in pairs(Config.SIGNALS_DEFAULTS) do signals[key] = value end
 
@@ -118,13 +122,15 @@ local function roleOf(me)
 	return "dps"
 end
 
+local HIGH = { WARNING = 1, DANGER = 2 }   -- the player's states D6 counts, DANGER first
+
 -- T8, T9, D6, D7 (SPEC-04 §8.5): what their rules read, once per evaluation and only with the switch on. T8: the other
 -- mob the player holds with the shortest time to pull of at least medium confidence within SIGNAL_WITHIN seconds; D6: how
 -- many fresh mobs the player is at Warning or above on without holding them (the monitored mob by its row, the others by
 -- their entries); T9 and D7: the recent drop of another row from the Warning threshold up (the tank holding the mob) or
 -- of the player's own.
 local function fillSignals(now)
-	ctx.pull, ctx.spread, ctx.ownDrop, ctx.otherDrop = nil, 0, nil, nil
+	ctx.pull, ctx.spread, ctx.spreadKey, ctx.ownDrop, ctx.otherDrop = nil, 0, false, nil, nil
 	if not signalsOn() then return end
 	local me, role = ctx.me, ctx.role
 	local myKey = me.record.unitKey
@@ -144,8 +150,10 @@ local function fillSignals(now)
 	if not (wantPull or wantSpread) then return end
 	local list, n = Tracker.List()
 	local spread, best = 0, nil
+	-- D6's mob: the highest state of the player; topEntry nil while it is the monitored one, which wins a tie
+	local top, topEntry = 0, nil
 	if wantSpread and not me.isHolder and not me.stale and (me.state == "WARNING" or me.state == "DANGER") then
-		spread = 1
+		spread, top = 1, HIGH[me.state]
 	end
 	local within = Rules.SIGNAL_WITHIN
 	for i = 1, n do
@@ -155,6 +163,10 @@ local function fillSignals(now)
 			local mine = entry.selfState
 			if wantSpread and (mine == "WARNING" or mine == "DANGER") and entry.holderKey ~= myKey then
 				spread = spread + 1
+				local rank = HIGH[mine]
+				if rank > top or (rank == top and topEntry and ns.MobRisk.Before(entry, topEntry)) then
+					top, topEntry = rank, entry
+				end
 			end
 			if wantPull and entry.holderKey == myKey then
 				local t = entry.pullIn
@@ -166,6 +178,9 @@ local function fillSignals(now)
 		end
 	end
 	ctx.pull, ctx.spread = best, spread
+	if spread > 0 then
+		if topEntry then ctx.spreadKey = topEntry.key or false else ctx.spreadKey = mobKey or false end
+	end
 end
 
 -- Fills ctx; false when there is nothing to advise (no player row, no one else on the list).
@@ -244,8 +259,18 @@ local function clear(now)
 	emit("COACH_TIP", nil)
 end
 
+-- The mob a rule's tip speaks about (SPEC-10 §15.7).
+local function aboutOf(rule, mobKey)
+	local id = rule.id
+	if id == "A1" then return false end
+	if id == "T8" then return ctx.pull and ctx.pull.key or false end
+	if id == "D6" then return ctx.spreadKey end
+	return mobKey or false
+end
+
 local function show(rule, now)
 	local mobKey = ns.ThreatModel.mobKey
+	local about = aboutOf(rule, mobKey)
 	local demo = ns.Demo ~= nil and ns.Demo.IsActive() or false
 	if rule.id ~= shown then
 		-- a rule interrupted by a fact of higher priority without a cooldown (aggro, Danger, a tank behind or lost) did
@@ -254,16 +279,17 @@ local function show(rule, now)
 		shown = rule.id
 		copyCandidate()
 		tip.rule, tip.name, tip.priority, tip.since = rule.id, rule.name, rule.priority, now
-		tip.role, tip.mobKey, tip.demo = ctx.role, mobKey, demo
+		tip.role, tip.mobKey, tip.about, tip.demo = ctx.role, mobKey, about, demo
 		numbersAt = now
 		Coach.stats.rules[rule.id] = Coach.stats.rules[rule.id] + 1
 		if rule.signal and ns.ThreatDrop then
 			local shownCount = ns.ThreatDrop.shown
 			shownCount[rule.id] = (shownCount[rule.id] or 0) + 1
 		end
-	elseif cand.message ~= tip.message or cand.reason ~= tip.reason or ctx.role ~= tip.role or mobKey ~= tip.mobKey then
-		copyCandidate()       -- another form or another role of the same rule: at once
-		tip.role, tip.mobKey, tip.demo = ctx.role, mobKey, demo
+	elseif cand.message ~= tip.message or cand.reason ~= tip.reason or ctx.role ~= tip.role or mobKey ~= tip.mobKey
+		or about ~= tip.about then
+		copyCandidate()       -- another form, role or mob of the same rule: at once
+		tip.role, tip.mobKey, tip.about, tip.demo = ctx.role, mobKey, about, demo
 		numbersAt = now
 	elseif sameNumbers(cand, tip) or now - numbersAt < Coach.NUMBERS_EVERY - EPSILON then
 		return                -- nothing new, or the numbers changed less than a second ago (the text does not tremble)

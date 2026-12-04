@@ -115,6 +115,8 @@ describe("the damage dealer (D1-D5, values)", function()
 		eq(t.otherKey, false)
 		eq(t.priority, 10)
 		eq(t.mobKey, Mock.ns.ThreatModel.mobKey)
+		eq(t.about, t.mobKey, "the tip speaks about the monitored mob (M15.5)")
+		eq(seen[1].about, false, "A1 speaks about no plate")
 		falsy(t.demo)
 		eq(#Mock.errors, 0)
 	end)
@@ -991,6 +993,8 @@ describe("T8 and D6: the other mobs (SPEC-04 §8.5)", function()
 		eq(t.category, "predicted")
 		eq(t.confidence, "high")
 		eq(t.priority, 55)
+		eq(t.about, "b", "the tip speaks about the mob of c.pull (M15.5)")
+		eq(t.mobKey, Mock.ns.ThreatModel.mobKey)
 		eq(Mock.ns.ThreatDrop.shown.T8, 1)
 		eq((CO().Text(t, function() return "Rogue" end)), "Rogue may take another mob in about 6 s")
 	end)
@@ -1080,6 +1084,37 @@ describe("T8 and D6: the other mobs (SPEC-04 §8.5)", function()
 		list[2].state = "UNKNOWN"
 		pull:to(7)
 		eq(now(), "D4", "one mob only: the generic words")
+	end)
+
+	it("D6 speaks about the counted mob with the highest state: Danger first, then the monitored one", function()
+		local seen = record()
+		local pull = dpsPull(85, nil, "HEALER")
+		local tank, mob = keyOf("party1"), nil
+		local list = fakeMobs({ entryOf{ key = "a", selfState = "WARNING", holderKey = tank } })
+		pull:to(3)
+		mob = Mock.ns.ThreatModel.mobKey
+		eq(CO().Current().rule, "D6")
+		eq(CO().Current().about, mob, "a tie: the monitored mob")
+		local n = #seen
+		list[2] = entryOf{ key = "b", selfState = "DANGER", holderKey = tank }
+		pull:to(3.4)
+		eq(CO().Current().about, "b", "Danger before Warning")
+		truthy(#seen > n, "a change of mob is said at once")
+		eq(seen[#seen].about, "b")
+	end)
+
+	it("D6 breaks a tie between other mobs in the order of the Dungeon Focus", function()
+		local pull = dpsPull(40, nil, "HEALER")
+		local tank = keyOf("party1")
+		local a = entryOf{ key = "a", selfState = "WARNING", holderKey = tank, state = "SAFE" }
+		local b = entryOf{ key = "b", selfState = "WARNING", holderKey = tank, state = "DANGER" }
+		fakeMobs({ a, b })
+		pull:to(3)
+		eq(CO().Current().rule, "D6")
+		eq(CO().Current().about, "b", "the mob the Focus puts first")
+		a.state, b.state = "DANGER", "SAFE"
+		pull:to(5)
+		eq(CO().Current().about, "a")
 	end)
 
 	it("D6 is for the healer only", function()

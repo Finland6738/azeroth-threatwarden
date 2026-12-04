@@ -45,6 +45,18 @@ Two options of the [[Settings|Settings#plateswarden]] card change how it looks, 
 
 ![Left: health coloured by threat risk; right: the compact badge](../specs/mockups/previews/plates-threat-options-nebula.webp)
 
+Above the name of **one** plate you also find the short form of what the [[Coach|Alerts-and-Coach]] strip says, such as
+*Ease off* or *Take it back*, in the colour of that plate's badge:
+
+- it goes on the mob the Coach speaks about, usually your target; the other plates show their badge and no advice;
+- when the Coach has no short form (it reassures you, or speaks of someone else's threat) the Coach mark stands alone;
+  when it has too little data, nothing;
+- it goes away with the advice of the strip. With the Coach off there is none; muting the alerts does not change it.
+  While an alert takes the strip for a few seconds, the plate keeps the Coach's advice;
+- the *Advice above the name* option of the [[Settings|Settings#plateswarden]] card turns it off (on at first).
+
+![The Coach's short advice above one name; right, the mark alone](../specs/mockups/previews/plates-advice-nebula.webp)
+
 ## Turning it on and off
 
 - Turn the **enemy nameplates** on with the game's key: the addon never changes that option itself.

@@ -10,7 +10,11 @@
 --     the `predict` mark; *Words only*: `+`, `-`, `=` and the time without the icon). *state only* has no number and no
 --     change. UNKNOWN: `?` and the short reason, alone (a plate takes no mouse, so there is no tooltip);
 --   * nothing at all out of combat, before the first read, or for a mob whose list the player is not on: the slot says
---     `state` false and the pill and the texts are hidden.
+--     `state` false and the pill and the texts are hidden;
+--   * above the name (M15.5, §15.7), on the one plate whose slot says so (`advice`): a centred line with the `coach`
+--     icon (*Words only*: the word) and the short form of the Coach's tip, in the token of that plate's badge (`text-1`
+--     without a badge), at most ADVICE_MAX wide (the game cuts it); the icon alone for a tip without a short form.
+--     Which plate and which words are Data/PlateThreat.lua's.
 --
 -- The widgets are made the first time a plate shows a state, so with the switch `platethreat` off nothing is made. A text
 -- is written only when what it shows changes; the texts and the icons have their contour in `bg` as the name has
@@ -34,6 +38,8 @@ Badges.HEIGHT = 14
 Badges.ICON = 10
 Badges.PREDICT = 8      -- the prediction mark, so that `~10 s` fits the change cell beside it
 Badges.STATE_ID = Parts.STATE_ID
+-- The advice line (§7.1): at most 140 wide, the mark 10 and 2 points from the text.
+Badges.ADVICE_MAX, Badges.ADVICE_GAP = 140, 2
 -- The short reason of an UNKNOWN (SPEC-10 §15.4); any other word reads as not available.
 Badges.WHY = { secret = "PLATE_WHY_SECRET", stale = "PLATE_WHY_STALE", missing = "PLATE_WHY_MISSING",
 	error = "PLATE_WHY_ERROR", ["no-unit"] = "PLATE_WHY_NO_UNIT" }
@@ -72,8 +78,8 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Elements: a text or an icon with its contour, shown, written and tinted only when it changes
 ---------------------------------------------------------------------------------------------------------------------
-local function textElement(parent, token)
-	local region, copies = Parts.Text(parent, "PlateLevel", token)
+local function textElement(parent, token, font)
+	local region, copies = Parts.Text(parent, font or "PlateLevel", token)
 	Parts.SetShown(region, copies, false)
 	return { region = region, copies = copies, shown = false, value = false, token = token }
 end
@@ -285,15 +291,97 @@ local function pill(t, id)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- The advice line above the name (§15.7), made the first time a plate gets one
+---------------------------------------------------------------------------------------------------------------------
+local function buildAdvice(f, t)
+	local line = CreateFrame("Frame", nil, f)
+	line:SetSize(Badges.ICON, Parts.SLOTS.advice.height)
+	line:SetPoint("BOTTOM", f, "TOP", 0, Parts.SLOTS.advice.bottom)
+	line:EnableMouse(false)
+	line:Hide()
+	local a = { line = line, shown = false, value = nil, mode = false, textAt = false }
+	a.icon = iconElement(line, "coach", Badges.ICON, "text-1")
+	at(a.icon.region, line, "LEFT", 0)
+	a.text = textElement(line, "text-1", "PlateName")
+	t.advice = a
+	return a
+end
+
+-- The mark and the words, and the line's width around them: written when the advice or the marks change.
+local function adviceLayout(a, value, mode)
+	a.value, a.mode = value, mode
+	local words = mode == "text"
+	local mark = Badges.ICON
+	if words then
+		if not a.word then
+			a.word = textElement(a.line, a.icon.token, "PlateName")
+			at(a.word.region, a.line, "LEFT", 0)
+			write(a.word, L[Theme.MARK_WORDS.coach])
+		end
+		mark = a.word.region:GetStringWidth()
+	end
+	put(a.icon, not words)
+	if a.word then put(a.word, words) end
+	local width = mark
+	if value ~= true then
+		local region = a.text.region
+		write(a.text, L[value])
+		if a.textAt ~= mark then
+			a.textAt = mark
+			at(region, a.line, "LEFT", mark + Badges.ADVICE_GAP)
+		end
+		local free = Badges.ADVICE_MAX - mark - Badges.ADVICE_GAP
+		region:SetWidth(0)   -- measured as long as it is, then cut where the line ends
+		local wanted = min(region:GetStringWidth(), free)
+		region:SetWidth(wanted)
+		for i = 1, #a.text.copies do a.text.copies[i]:SetWidth(wanted) end
+		width = mark + Badges.ADVICE_GAP + wanted
+		put(a.text, true)
+	else
+		put(a.text, false)
+	end
+	a.line:SetWidth(width)
+end
+
+-- `value`: false none, true the mark alone, or the locale key of the short form; `id` the badge's state, nil without.
+local function advise(f, t, value, id, mode)
+	local a = t.advice
+	if not value then
+		if a and a.shown then
+			a.shown = false
+			a.line:Hide()
+		end
+		return
+	end
+	a = a or buildAdvice(f, t)
+	if a.value ~= value or a.mode ~= mode then adviceLayout(a, value, mode) end
+	local token = id and Theme.State(id).token or "text-1"
+	tint(a.icon, token)
+	tint(a.text, token, true)
+	if a.word then tint(a.word, token, true) end
+	if not a.shown then
+		a.shown = true
+		a.line:Show()
+	end
+end
+
+---------------------------------------------------------------------------------------------------------------------
 -- The view's calls
 ---------------------------------------------------------------------------------------------------------------------
--- Our frame no longer shows anything of the threat.
-function Badges.Clear(f)
-	local t = f.threat
-	if t and t.shown then
+local function hideBadge(t)
+	if t.shown then
 		t.shown = false
 		t.badge:Hide()
 		t.right:Hide()
+	end
+end
+
+-- Our frame no longer shows anything of the threat.
+function Badges.Clear(f)
+	local t = f.threat
+	if t then
+		hideBadge(t)
+		advise(f, t, false)
 	end
 end
 
@@ -302,12 +390,18 @@ function Badges.Update(f)
 	local unit = f.unit
 	local slot = unit and Data and Data.Of(unit)
 	local state = slot and slot.state
-	if not state then
+	local advice = slot and slot.advice or false
+	if not state and not advice then
 		Badges.Clear(f)
 		return
 	end
 	local t = f.threat or build(f)
 	local mode = Theme.MarksMode()
+	advise(f, t, advice, state and (Badges.STATE_ID[state] or "unknown") or nil, mode)
+	if not state then
+		hideBadge(t)
+		return
+	end
 	if t.mode ~= mode then layout(t, mode) end
 
 	local id = Badges.STATE_ID[state] or "unknown"

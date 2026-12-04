@@ -570,9 +570,9 @@ describe("the cost (SPEC-10 §11)", function()
 	end)
 
 	describe("with the threat on the plates (M15.3, SPEC-10 §15.9)", function()
-		-- 40 badges; each plate's number changes once in the second (at most 40 reads a second, §15.9) and 10 states
-		-- change: three ticks of the monitor in all (Q81). The data are measured by Tests/long/test_plate_budget.lua, so
-		-- the slots are written by hand here.
+		-- 40 badges; each plate's number changes once in the second (at most 40 reads a second, §15.9), 10 states
+		-- change and one plate has the Coach's advice (M15.5), which changes too: three ticks of the monitor in all (Q81).
+		-- The data are measured by Tests/long/test_plate_budget.lua, so the slots are written by hand here.
 		local THREE_TICKS = 660000
 		before_boot(function(M) M.features = { plates = true, platethreat = true, multitarget = false } end)
 
@@ -585,6 +585,7 @@ describe("the cost (SPEC-10 §11)", function()
 				local s = slots[list[i]]
 				s.number = 60 + (ticks + i) % 2
 				if i <= 10 then s.state = (ticks % 2 == 0) and "SAFE" or "WARNING" end
+				if i == 1 then s.advice = (ticks % 2 == 0) and "COACH_SHORT_WARNING" or true end
 				Emit("PLATE_THREAT_CHANGED", list[i])
 			end
 		end
@@ -593,7 +594,8 @@ describe("the cost (SPEC-10 §11)", function()
 			local list = R().TOKEN_LIST
 			for i = 1, 40 do
 				slots[list[i]] = { state = "SAFE", reason = false, holds = i % 4 == 0, number = 60, numberKind = "percent",
-					arrow = "up", low = false, timeIn = false, predict = false }
+					arrow = "up", low = false, timeIn = false, predict = false,
+					advice = i == 1 and "COACH_SHORT_WARNING" }
 			end
 			Mock.ns.PlateThreat.Of = function(unit) return slots[unit] end
 			forty()
@@ -622,6 +624,15 @@ describe("the cost (SPEC-10 §11)", function()
 					self._texCoord = t
 				end
 				t[1], t[2], t[3], t[4] = a, b, c, d
+			end
+			-- and its SetTextColor (the advice takes the badge's colour at each change)
+			Widget.SetTextColor = function(self, r, g, b, a)
+				local c = rawget(self, "_textColor")
+				if not c then
+					c = {}
+					self._textColor = c
+				end
+				c[1], c[2], c[3], c[4] = r, g, b, a or 1
 			end
 			for _ = 1, 3 do threatSecond() end
 			local grown = math.huge

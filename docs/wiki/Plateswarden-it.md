@@ -46,6 +46,19 @@ Due opzioni della card delle [[Impostazioni|Settings-it#plateswarden]] ne cambia
 
 ![A sinistra la vita nel colore del rischio, a destra il badge compatto](../specs/mockups/previews/plates-threat-options-nebula.webp)
 
+Sopra il nome di **una** targa trovi anche la forma breve di quello che dice la striscia del
+[[Coach|Alerts-and-Coach-it]], per esempio *Rallenta* o *Riprendilo*, nel colore del badge di quella targa:
+
+- sta sul mob di cui parla il Coach, di solito il tuo bersaglio; le altre targhe mostrano il badge e nessun consiglio;
+- quando il Coach non ha una forma breve (ti rassicura, o parla della threat di un altro) resta il solo segno del
+  Coach; quando ha troppo pochi dati, niente;
+- se ne va con il consiglio della striscia. Con il Coach spento non c'è; silenziare gli avvisi non lo cambia. Mentre un
+  avviso occupa la striscia per qualche secondo, la targa tiene il consiglio del Coach;
+- l'opzione *Consiglio sopra il nome* della card delle [[Impostazioni|Settings-it#plateswarden]] lo spegne (all'inizio
+  è accesa).
+
+![Il consiglio breve del Coach sopra un solo nome; a destra, il solo segno](../specs/mockups/previews/plates-advice-nebula.webp)
+
 ## Accenderlo e spegnerlo
 
 - Accendi le **targhe dei nemici** con il tasto del gioco: l'addon non cambia mai quell'opzione.

@@ -187,6 +187,73 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 			{ "ALERT_X: a number", "COACH_X: Taunt" })
 	end)
 
+	-- M15.5, SPEC-10 §15.7: the short forms above a plate's name. WR-03, WR-04 and WR-05 are checked above with every
+	-- COACH_ key; here their table and their own limits.
+	local function words(text)
+		local n = 0
+		for _ in text:gmatch("%S+") do n = n + 1 end
+		return n
+	end
+	local NO_FORM = { COACH_TANK_SAFE = true, COACH_SAFE = true, COACH_SAFE_STATE = true, COACH_TANK_DROP = true,
+		COACH_TANK_DROP_RAW = true, COACH_INSUFFICIENT = true }
+
+	it("give every message of the strip a short form or the reason it has none", function()
+		local R = rules()
+		local expected = 0
+		for _, list in ipairs({ R.MESSAGES, R.SIGNAL_MESSAGES }) do
+			for _, key in ipairs(list) do
+				expected = expected + 1
+				if NO_FORM[key] then eq(R.SHORT[key], false, key)
+				else matches(tostring(R.SHORT[key]), "^COACH_SHORT_", key) end
+			end
+		end
+		local n = 0
+		for _ in pairs(R.SHORT) do n = n + 1 end
+		eq(n, expected, "no entry for a message that does not exist")
+	end)
+
+	for _, code in ipairs(LANGUAGES) do
+		it("keep the short forms to three words, no number and no name (" .. code .. ")", function()
+			local L = strings(code)
+			for message, key in pairs(rules().SHORT) do
+				if key then
+					local text = L[key]
+					truthy(text, code .. " " .. key)
+					truthy(words(text) <= 3, code .. " " .. key .. ": " .. text)
+					eq(argsOf(text), "", code .. " " .. key)
+					falsy(text:find("[0-9]"), code .. " " .. key)
+					falsy(has(text, "taunt") or has(text, "provoca"), code .. " " .. key)
+				end
+				if key and message:find("^COACH_TANK_") then
+					for _, word in ipairs(STOP) do falsy(has(L[key], word), code .. " " .. key .. ": " .. word) end
+				end
+			end
+		end)
+
+		it("say may where a short form predicts and probably where it supposes (" .. code .. ")", function()
+			local L, R = strings(code), rules()
+			local may = code == "enUS" and { "may" } or { "potresti", "potrebbe", "potrebbero" }
+			local probably = code == "enUS" and "probably" or "probabilmente"
+			local function saysAny(text, list)
+				for _, word in ipairs(list) do
+					if has(text, word) then return true end
+				end
+				return false
+			end
+			for _, message in ipairs({ "COACH_TANK_OVERTAKE", "COACH_TANK_OVERTAKE_MOB", "COACH_RISING_HEALER" }) do
+				truthy(R.PREDICTED[message] or R.SIGNAL_PREDICTED[message], message)
+				truthy(saysAny(L[R.SHORT[message]], may), code .. " " .. message)
+			end
+			-- D3's short form for the damage dealer is an invitation, as its message: the strip's reason says may (WR-01)
+			falsy(saysAny(L.COACH_SHORT_RISING, may))
+			for message, key in pairs(R.SHORT) do
+				if key then
+					eq(has(L[key], probably), R.SIGNAL_HYPOTHESIS[message] == true, code .. " " .. key)
+				end
+			end
+		end)
+	end
+
 	it("keep the messages within 60 characters in English with the longest arguments (WR-06)", function()
 		local L = strings("enUS")
 		local keys = {}

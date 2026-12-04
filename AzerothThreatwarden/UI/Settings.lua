@@ -912,7 +912,9 @@ local PLATES = "account.settings.plates."
 
 -- The *Plateswarden* card (M14.7, SPEC-10 §10), only with the `plates` switch on: on or off at the top (the owner's
 -- decision of 2026-12-03), *Cast bar*, *Size*, *Level*, with the
--- `platethreat` switch *Colour health by threat risk* and *Compact badge* (M15.4, SPEC-10 §15.11), why another nameplate addon stops the plates, the game's key for
+-- `platethreat` switch *Colour health by threat risk* and *Compact badge* (M15.4, SPEC-10 §15.11) and *Advice above the
+-- name* (M15.5; with the Coach off it stays on screen, inactive, with *Needs the Coach*), why another nameplate addon
+-- stops the plates, the game's key for
 -- the enemy nameplates and the limits. Without the module (unticked in the AddOns list, or of another version) the card
 -- says only how to enable it; the saved settings stay as they are (ADR 0026).
 local function buildPlates(view, f, page)
@@ -937,6 +939,9 @@ local function buildPlates(view, f, page)
 		View.CardText(card, "Small", "text-3", L["PLATES_RISK_COLOUR_NOTE"], 2)
 		f.platesCompact = switch(view, card, PLATES .. "compact", L["PLATES_COMPACT"])
 		View.CardText(card, "Small", "text-3", L["PLATES_COMPACT_NOTE"], 2)
+		f.platesAdvice = switch(view, card, PLATES .. "advice", L["PLATES_ADVICE"])
+		View.CardText(card, "Small", "text-3", L["PLATES_ADVICE_NOTE"], 2)
+		f.platesNeedsCoach = View.CardText(card, "Small", "text-3", L["PLATES_NEEDS_COACH"], 2)
 	end
 	f.platesKey = View.CardText(card, "Small", "text-2", L["PLATES_KEY_NOTE"], 12)
 	f.platesLimits = View.CardText(card, "Small", "text-3", L["PLATES_LIMITS"], 8)
@@ -958,6 +963,10 @@ local function refreshPlates(f)
 	if f.platesRiskColour then
 		f.platesRiskColour.control:SetOn(value("riskColour") == true, true)
 		f.platesCompact.control:SetOn(value("compact") == true, true)
+		local coach = coachOn() and get("account.settings.coach.enabled") ~= false
+		f.platesAdvice.control:SetOn(value("advice") == true, true)
+		f.platesAdvice.control:SetEnabled(coach)
+		f.platesNeedsCoach:SetShown(not coach)
 	end
 	local other = ns.Plates.stoppedBy
 	f.platesStopped:SetText(other and L["PLATES_STOPPED_BY"]:format(other) or "")

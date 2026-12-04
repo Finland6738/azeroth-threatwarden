@@ -11,7 +11,7 @@ most; nothing is read twice and the cost stays within the budget.
 
 *State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 done (the data in the core, behind the
 `platethreat` switch, off); M15.3 done (the badge and the texts drawn by the module, still behind the switch);
-M15.4 done (the health coloured by risk and the compact badge); M15.5 next.*
+M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the Coach's short advice on one plate); M15.6 next.*
 
 > **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
 > the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
@@ -151,11 +151,19 @@ M15.4 done (the health coloured by risk and the compact badge); M15.5 next.*
   `itIT`, the setting `settings.plates.advice` and its control; in the module: the advice line in `UI/PlateThreat.lua`;
   the wording test on the short forms (*may*, *probably* where they interpret; no ability named before M16).
 - Done when:
-  - [ ] At most one plate shows an advice at a time; it is the short form of what the strip says; it goes with the
+  - [x] At most one plate shows an advice at a time; it is the short form of what the strip says; it goes with the
     rule that made it; turning the Coach off removes it (the Coach has no mute, SPEC-04 §1.5).
 - Tests: `test_plate_advice.lua` (with the module loaded); additions to `test_coach.lua`, `test_coach_wording.lua`,
   `test_locales.lua`, `test_settings.lua`, `test_config.lua`.
 - Real client: the advice in real fights: is it on the right mob, and readable among many plates?
+- *Done (2026-12-04)*: `CoachRules.SHORT` and `COACH_SHORT_*` (their arguments in `KEYS`, none); `tip.about` in
+  `Data/Coach.lua` (T8 its mob, D6 the highest counted mob, false for A1; a change of mob is said at once);
+  `Data/PlateThreat.lua` puts `advice` on that one plate (§15.8 places the choice in the core) and says it with
+  `PLATE_THREAT_CHANGED`; the line is drawn by `UI/PlateThreat.lua`; `settings.plates.advice` (on, no new schema) with
+  its switch in the card, only with `platethreat`. An alert holding the strip and a demo tip are noted in SPEC-10 §15.7.
+  *Ti sta addosso* replaces the four-word Italian healer form ([SPEC-09 Q84](../specs/SPEC-09-risks-open-questions.md)).
+  One second with 40 plates, their threat and an advice measured about 434 000 instructions and 0 bytes (budget 660 000
+  and 48). Preview `plates-advice`. Not tried in the game.
 
 ### M15.6 — In-game checklist M15
 - Branch: `step/m15-6-checklist`

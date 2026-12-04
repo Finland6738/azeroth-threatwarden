@@ -22,7 +22,7 @@
 --     the name. Refilled once per cast (the entry's castSerial), at a delay or a channel update, and at an
 --     interruptible change;
 --   * the places of M15 (Parts.SLOTS: badge, text at the right, advice line) are drawn by UI/PlateThreat.lua (the badge
---     and the text since M15.3; the advice line is M15.5's). Its texts use this file's contour (Parts.Text).
+--     and the text since M15.3, the advice line since M15.5). Its texts use this file's contour (Parts.Text).
 -- The contour of the texts is `bg`-coloured copies of them behind each (the game's font outline is black and would hide
 -- the dark ink of Aurora, SPEC-09 Q73). Nothing takes the mouse (NP-06). Nothing is allocated per event after the
 -- warm-up (the colour objects are cached per token, the level texts per number).

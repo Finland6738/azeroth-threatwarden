@@ -33,7 +33,7 @@ ns.modules = ns.modules or {}
 local CoachRules = {}
 ns.CoachRules, ns.modules.CoachRules = CoachRules, CoachRules
 
-local type, floor, ceil = type, math.floor, math.ceil
+local type, pairs, floor, ceil = type, pairs, math.floor, math.ceil
 
 CoachRules.RISING = 2   -- points per second beyond which the trend is "rising" (the arrow of the list, ThreatCalc.ARROW)
 
@@ -74,8 +74,29 @@ CoachRules.SIGNAL_REASONS = { "COACH_WHY_TREND_MOB", "COACH_WHY_DROP_OTHER", "CO
 	"COACH_WHY_SPREAD", "COACH_WHY_DROP", "COACH_WHY_DROP_RAW" }
 CoachRules.SIGNAL_PREDICTED = { COACH_TANK_OVERTAKE_MOB = true, COACH_WHY_TREND_MOB = true }
 CoachRules.SIGNAL_HYPOTHESIS = { COACH_TANK_DROP = true, COACH_WHY_DROP_OTHER = true, COACH_DROP = true,
-	COACH_WHY_DROP = true }
+	COACH_WHY_DROP = true, COACH_SHORT_DROP = true }
 CoachRules.SIGNAL_WITHIN = 10   -- seconds: T8 holds for a mob whose time to pull is at most this (as T4)
+
+-- The short form of each message for the advice above a plate's name (M15.5, SPEC-10 §15.7): at most three words, no
+-- number, no name, no ability; false: no short form (the reassurances T7 and D5, T9 which speaks of another unit's
+-- threat, and A1). The one place of this table; every message of MESSAGES and SIGNAL_MESSAGES has an entry.
+CoachRules.SHORT = {
+	COACH_TANK_LOST = "COACH_SHORT_TANK_LOST", COACH_TANK_BEHIND = "COACH_SHORT_TANK_BEHIND",
+	COACH_TANK_DANGER = "COACH_SHORT_TANK_DANGER", COACH_TANK_DANGER_STATE = "COACH_SHORT_TANK_DANGER",
+	COACH_TANK_OVERTAKE = "COACH_SHORT_TANK_OVERTAKE", COACH_TANK_WARNING = "COACH_SHORT_TANK_WARNING",
+	COACH_TANK_OTHER = "COACH_SHORT_TANK_OTHER", COACH_TANK_SAFE = false,
+	COACH_TANK_OVERTAKE_MOB = "COACH_SHORT_TANK_OVERTAKE_MOB", COACH_TANK_DROP = false, COACH_TANK_DROP_RAW = false,
+	COACH_AGGRO = "COACH_SHORT_AGGRO", COACH_AGGRO_HEALER = "COACH_SHORT_AGGRO_HEALER",
+	COACH_DANGER = "COACH_SHORT_DANGER", COACH_DANGER_HEALER = "COACH_SHORT_DANGER_HEALER",
+	COACH_RISING = "COACH_SHORT_RISING", COACH_RISING_HEALER = "COACH_SHORT_RISING_HEALER",
+	COACH_WARNING = "COACH_SHORT_WARNING", COACH_WARNING_HEALER = "COACH_SHORT_WARNING",
+	COACH_WARNING_STATE = "COACH_SHORT_WARNING_STATE", COACH_SAFE = false, COACH_SAFE_STATE = false,
+	COACH_SPREAD = "COACH_SHORT_SPREAD", COACH_DROP = "COACH_SHORT_DROP", COACH_DROP_RAW = "COACH_SHORT_DROP_RAW",
+	COACH_INSUFFICIENT = false,
+}
+for _, short in pairs(CoachRules.SHORT) do
+	if short then CoachRules.KEYS[short] = "" end   -- a short form has no argument
+end
 
 -- The reason of an unknown row, a trend or a margin (Data/ThreatModel.lua, Data/ThreatState.lua) as a key of A1.
 CoachRules.WHY = {

@@ -968,7 +968,7 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
 | **T7** `tank-safe` | `COACH_TANK_SAFE` | — | — | — | nessuna forma corta: è una rassicurazione, e il badge *SAFE* la dice già |
 | **T8** `tank-overtake-mob` | `COACH_TANK_OVERTAKE_MOB` | `COACH_SHORT_TANK_OVERTAKE_MOB` | *May be taken* | *Potrebbero prenderlo* | prevista |
 | **T9** `tank-drop` | `COACH_TANK_DROP`, `COACH_TANK_DROP_RAW` | — | — | — | nessuna forma corta: parla della threat di **un altro** sul mob, che la targa non mostra (D48, PT-01) |
-| **D1** `aggro` | `COACH_AGGRO` / `COACH_AGGRO_HEALER` | `COACH_SHORT_AGGRO` / `COACH_SHORT_AGGRO_HEALER` | *You have aggro* / *Mob on you* | *Hai l'aggro* / *Nemico su di te* | rilevata |
+| **D1** `aggro` | `COACH_AGGRO` / `COACH_AGGRO_HEALER` | `COACH_SHORT_AGGRO` / `COACH_SHORT_AGGRO_HEALER` | *You have aggro* / *Mob on you* | *Hai l'aggro* / *Ti sta addosso* | rilevata |
 | **D2** `danger` | `COACH_DANGER` / `COACH_DANGER_HEALER` | `COACH_SHORT_DANGER` / `COACH_SHORT_DANGER_HEALER` | *Stop damage* / *Stop healing* | *Ferma i danni* / *Ferma le cure* | rilevata |
 | **D3** `rising` | `COACH_RISING` / `COACH_RISING_HEALER` | `COACH_SHORT_RISING` / `COACH_SHORT_RISING_HEALER` | *Delay your burst* / *Mob may turn* | *Ritarda il burst* / *Potrebbe girarsi* | prevista |
 | **D4** `warning` | `COACH_WARNING`, `COACH_WARNING_HEALER`; `COACH_WARNING_STATE` | `COACH_SHORT_WARNING`; `COACH_SHORT_WARNING_STATE` | *Ease off*; *Above the tank* | *Rallenta*; *Sopra il tank* | rilevata |
@@ -980,6 +980,15 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
 - La forma corta non ha argomenti: il tempo è già a destra (§15.4), il nome dell'altro non va sulla targa (PT-01).
 - Il consiglio sta sulla targa finché la striscia lo mostra; cambia con la regola, mai più spesso (i numeri della
   striscia non ci sono).
+- **Realizzato in M15.5** (2026-12-04):
+  - `Data/Coach.lua` scrive `tip.about` (per A1 `false`); un cambio di mob con la stessa regola è un cambio del
+    consiglio, detto subito. Quale targa e quale forma li decide `Data/PlateThreat.lua` (§15.8): il campo `advice`
+    della targa (`false`, `true` per il solo segno, o la chiave corta), aggiornato a `COACH_TIP`, quando una targa
+    prende il mob, se ne va o cambia, e a un nuovo bersaglio; lo dice con `PLATE_THREAT_CHANGED`.
+  - Il consiglio di un avviso che occupa la striscia per 4 s non cambia la targa: gli avvisi non vanno sulle targhe
+    (PT-08) e il consiglio del Coach resta quello. Un consiglio della demo (`tip.demo`) non va mai su una targa vera.
+  - L'icona prende lo stesso token del testo. L'italiano di D1 per l'healer è *Ti sta addosso*: *Nemico su di te* di
+    M15.1 erano quattro parole ([Q84](SPEC-09-risks-open-questions.md)).
 
 ### 15.8 Dove sta ogni parte: core e modulo
 
@@ -1104,9 +1113,9 @@ al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
 - **Interruttore** `platethreat` (`Core/Features.lua`, nuovo in M15.2, spento fino a M15.R): vale solo con `plates`;
   spento vale PT-10.
 - **Bus**: `PLATE_THREAT_CHANGED(unit)` (il token; `nil` per tutte: fine del combattimento, un'impostazione, il tema),
-  solo quando cambia qualcosa di **mostrato** (stato, motivo, segno di chi tiene il mob, numero intero, variazione);
-  mai `mobKey`, nomi o valori (PT-09). La vista ascolta anche `COACH_TIP` (il consiglio e la sua targa),
-  `CONFIG_CHANGED` (`plates.*`, la tavolozza, i segni) e `THEME_CHANGED`.
+  solo quando cambia qualcosa di **mostrato** (stato, motivo, segno di chi tiene il mob, numero intero, variazione,
+  consiglio); mai `mobKey`, nomi o valori (PT-09). `Data/PlateThreat.lua` ascolta anche `COACH_TIP` (il consiglio e la
+  sua targa, §15.7); la vista `CONFIG_CHANGED` (`plates.*`, la tavolozza, i segni) e `THEME_CHANGED`.
 - **Eventi del gioco** (solo mentre è attiva): `UNIT_THREAT_LIST_UPDATE(unitTarget)` per segnare un token del registro
   (un token che non c'è si ignora con una ricerca nella tabella); `PLAYER_ROLES_ASSIGNED` dello Scanner (§15.10).
 - **`/atw debug`**, sezione *Nameplates*, una riga in più: *plate threat: on · plates 31 (monitor 1, tracker 6, own 24,

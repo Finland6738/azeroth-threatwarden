@@ -7,6 +7,15 @@ All notable changes to this project are documented here. The format follows
 
 ### For the next release (`v0.15.0`, behind the `platethreat` switch)
 
+- M15.5: **the Coach's short advice above the name**, still behind the `platethreat` switch (**off**: nothing changes).
+  One plate at a time, that of the mob the Coach speaks about (usually the target), shows the short form of the tip of
+  the Coach strip (*Ease off*, *Take it back*, at most three words) with the Coach mark, in the colour of that plate's
+  badge; the mark alone for a reassurance or a drop of another unit's threat; nothing for *Not enough data*, for a mob
+  without a plate, in the demo, with the Coach off or with the new setting *Advice above the name* off (on by default,
+  inactive with *Needs the Coach* while the Coach is off). Same rules, priorities and cooldowns as the strip: the Coach
+  evaluates nothing more. No ability is named. While an alert holds the strip the plate keeps the Coach's advice. The
+  Italian healer form is *Ti sta addosso* (the specified one had four words, open question Q84). Design preview
+  `plates-advice`. No new schema of the saved data. Not tried in the game.
 - M15.4: two settings in the *Plateswarden* card, both off by default and shown only with the `platethreat` switch
   (**off**: nothing changes). *Colour health by threat risk*: in combat, the health bar and the classification icon of a
   plate with a badge take the badge's colour; without a badge, and with the option off, they keep the colour of the

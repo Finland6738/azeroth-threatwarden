@@ -16,6 +16,10 @@
 --   number      a whole number or false, numberKind "percent" (the scaled %) or "margin" (the tank's 100 - s, Q80)
 --   arrow       "up", "down", "flat" or false, low (the trend's confidence is low), timeIn (whole seconds of a
 --               predicted overtake, the `~4 s`) or false, predict (the WARNING is predicted)
+--   advice      the Coach's short advice on this plate (M15.5, §15.7): false none, true the `coach` mark alone, or the
+--               locale key COACH_SHORT_* of the short form. At most one slot has one: the plate of the mob the Coach's
+--               current tip speaks about (tip.about), never another; none for A1, a demo tip, a tip at rest, the Coach
+--               off or `plates.advice` off. The Coach evaluates nothing more for it
 -- The monitor's mob keeps the monitor's shown state (PT-02: no calculation); the tracker's and the own reads go through
 -- ThreatState.Judge with a hysteresis and a dwell of their own per plate (MON-10, MON-12), started again when the mob of
 -- the plate changes or a combat begins.
@@ -34,8 +38,9 @@
 -- MT-03): only a plate without a key (`unmatched`) may be the monitored mob read again, and it is counted.
 --
 -- Bus: PLATE_THREAT_CHANGED(unit) when something shown changes (state, reason, the mark, the whole number, the
--- change); PLATE_THREAT_CHANGED(nil) for all of them (the end of the combat, the threat on the plates stopping). Never a
--- mobKey, a name or a value (PT-09). Nothing is saved or recorded.
+-- change, the advice: at COACH_TIP, at a plate keyed or gone, at a new target); PLATE_THREAT_CHANGED(nil) for all of
+-- them (the end of the combat, the threat on the plates stopping). Never a mobKey, a name or a value (PT-09). Nothing is
+-- saved or recorded.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -61,7 +66,7 @@ PlateThreat.TICK = "platethreat"
 PlateThreat.SOURCES = { "monitor", "tracker", "own", "none" }
 PlateThreat.STATES = { "DANGER", "WARNING", "SAFE", "UNKNOWN" }
 PlateThreat.BUS_EVENTS = { "COMBAT_STARTED", "COMBAT_ENDED", "PLATE_ADDED", "PLATE_REMOVED", "PLATE_CHANGED",
-	"TARGET_CHANGED", "THREAT_UPDATED", "MOBS_UPDATED", "CONFIG_CHANGED" }
+	"TARGET_CHANGED", "THREAT_UPDATED", "MOBS_UPDATED", "CONFIG_CHANGED", "COACH_TIP" }
 
 PlateThreat.enabled = false   -- the Bus listeners are there (the switches were on at PLAYER_LOGIN)
 PlateThreat.active = false    -- reading (§15.8)
@@ -81,6 +86,8 @@ local cursor = 0              -- the rotation: the last slot read in turn
 local roundTicks = 1          -- ticks one round of the own reads takes
 local readsSecond, readsSecondAt, readsLastSecond = 0, -1, 0
 local anyShown = false        -- some slot shows something (for PLATE_THREAT_CHANGED(nil))
+local adviceUnit = false      -- the token whose slot has the advice, false: none
+local adviceSetting = true    -- `plates.advice`, on unless saved off
 
 local function emit(event, ...)
 	if ns.Bus then ns.Bus.Emit(event, ...) end
@@ -116,6 +123,7 @@ end
 local function clearSlot(slot)
 	slot.live, slot.mobKey, slot.keyed, slot.source = false, false, false, "none"
 	slot.readAt, slot.retryAt, slot.marked, slot.readTick, slot.lead = 0, 0, false, false, false
+	slot.advice = false
 	clearShown(slot)
 end
 
@@ -428,6 +436,56 @@ local function pass(only)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- The advice (§15.7)
+---------------------------------------------------------------------------------------------------------------------
+local function changed(unit)
+	stats.emitted = stats.emitted + 1
+	emit("PLATE_THREAT_CHANGED", unit)
+end
+
+local function readAdviceSetting()
+	local Config = ns.Config
+	local value = nil
+	if Config and Config.db then value = Config:Get("account.settings.plates.advice") end
+	adviceSetting = value ~= false
+end
+
+-- The token and the advice (true: the mark alone; else the locale key) the plates should show now, or nil.
+local function wantedAdvice()
+	if not PlateThreat.active or not adviceSetting then return nil end
+	local Coach = ns.Coach
+	local tip = Coach and Coach.Current()
+	if not tip or tip.demo or not tip.about then return nil end
+	local short = ns.CoachRules.SHORT[tip.message]
+	if short == nil then return nil end
+	local unit = PlateThreat.UnitOf(tip.about)
+	if not unit then return nil end
+	return unit, short or true
+end
+
+-- Puts the advice where it belongs now, telling the plate that loses it and the one that gets it.
+local function retip()
+	local unit, value = wantedAdvice()
+	local old = adviceUnit
+	adviceUnit = unit or false
+	if old and old ~= unit then
+		local slot = slotOf(old)
+		if slot and slot.advice then
+			slot.advice = false
+			changed(old)
+		end
+	end
+	if unit then
+		local slot = slotOf(unit)
+		if slot and slot.advice ~= value then
+			slot.advice = value
+			anyShown = true
+			changed(unit)
+		end
+	end
+end
+
+---------------------------------------------------------------------------------------------------------------------
 -- The reads (§15.9)
 ---------------------------------------------------------------------------------------------------------------------
 local used, budget = 0, 0
@@ -528,7 +586,7 @@ function PlateThreat.Tick()
 			if going then cursor = i end
 		end
 	end
-	anyShown = false
+	anyShown = adviceUnit ~= false
 	for k = 1, n do
 		local slot = slots[k]
 		if slot.live then update(slot, now) end
@@ -585,7 +643,9 @@ local function start()
 		PlateThreat.registered = true
 	end
 	RealScanner.Want("plates", true)
+	readAdviceSetting()
 	ns.Plates.Each(keyEntry)
+	retip()   -- a tip may be there already
 	ns.Scheduler.Start(PlateThreat.TICK, PlateThreat.RATE, tick, { combat = true })
 end
 
@@ -598,6 +658,7 @@ local function stop()
 	end
 	if RealScanner.consumers.plates then RealScanner.Want("plates", false) end
 	for i = 1, PlateThreat.PLATES do clearSlot(slots[i]) end
+	if adviceUnit then anyShown, adviceUnit = true, false end
 	if anyShown then
 		anyShown = false
 		stats.emitted = stats.emitted + 1
@@ -636,7 +697,10 @@ local bus = {
 			return
 		end
 		local slot = slotOf(unit)
-		if slot and kind == "enemy" then keyPlate(slot) end
+		if slot and kind == "enemy" then
+			keyPlate(slot)
+			retip()
+		end
 	end,
 	PLATE_REMOVED = function(unit)
 		if not PlateThreat.active then return end
@@ -648,6 +712,7 @@ local bus = {
 				stats.emitted = stats.emitted + 1
 				emit("PLATE_THREAT_CHANGED", unit)
 			end
+			retip()
 		end
 	end,
 	PLATE_CHANGED = function(unit, what)
@@ -658,13 +723,14 @@ local bus = {
 		if e and e.kind == "enemy" then
 			keyPlate(slot)
 		elseif slot.live then
-			local shown = slot.state ~= false
+			local shown = slot.state ~= false or slot.advice ~= false
 			clearSlot(slot)
 			if shown then
 				stats.emitted = stats.emitted + 1
 				emit("PLATE_THREAT_CHANGED", unit)
 			end
 		end
+		retip()
 	end,
 	TARGET_CHANGED = function()
 		if not PlateThreat.active then return end
@@ -681,6 +747,7 @@ local bus = {
 			end
 		end
 		pass(nil)
+		retip()
 	end,
 	THREAT_UPDATED = function()
 		if PlateThreat.active then pass("monitor") end
@@ -689,7 +756,17 @@ local bus = {
 		if PlateThreat.active then pass("tracker") end
 	end,
 	CONFIG_CHANGED = function(path)
-		if type(path) == "string" and path:find("^account%.settings%.plates%.") then PlateThreat.Refresh() end
+		if type(path) ~= "string" then return end
+		if path == "account.settings" or path:find("^account%.settings%.plates") then
+			PlateThreat.Refresh()
+			readAdviceSetting()
+			if PlateThreat.active then retip() end
+		end
+	end,
+	-- the Coach's tip changed, or there is none any more (Data/Coach.lua). At the end of a fight (the Coach hears
+	-- COMBAT_ENDED first) everything goes at once with PLATE_THREAT_CHANGED(nil): nothing to say plate by plate
+	COACH_TIP = function()
+		if PlateThreat.active and not (ns.addon and ns.addon.inCombat == false) then retip() end
 	end,
 }
 
@@ -723,6 +800,9 @@ function PlateThreat.Of(unit)
 	if slot and slot.live then return slot end
 	return nil
 end
+
+-- The token of the plate that has the advice now, or nil.
+function PlateThreat.AdviceUnit() return adviceUnit or nil end
 
 -- The token of the plate of a mob (the advice of M15.5, §15.7), nil when no addon plate shows it with a key.
 function PlateThreat.UnitOf(mobKey)
@@ -759,10 +839,14 @@ function PlateThreat.DebugLine()
 			if slot.reason == "secret" then secret = secret + 1 end
 		end
 	end
+	local advice = "none"
+	local tip = adviceUnit and ns.Coach and ns.Coach.Current()
+	if tip then advice = ("%s (%s)"):format(adviceUnit, tip.rule) end
 	return ("plate threat: on · plates %d (monitor %d, tracker %d, own %d, unmatched %d) · reads %d/s (budget %d per tick, "
-		.. "round %d ticks) · stale %d · secret %d · states: danger %d, warning %d, safe %d, unknown %d"):format(plates,
+		.. "round %d ticks) · stale %d · secret %d · states: danger %d, warning %d, safe %d, unknown %d · "
+		.. "advice: %s"):format(plates,
 		by.monitor, by.tracker, by.own, unmatched, readsLastSecond, PlateThreat.READ_BUDGET, roundTicks, stale, secret,
-		states.DANGER, states.WARNING, states.SAFE, states.UNKNOWN)
+		states.DANGER, states.WARNING, states.SAFE, states.UNKNOWN, advice)
 end
 
 if ns.addon then ns.addon.PlateThreat = PlateThreat end
