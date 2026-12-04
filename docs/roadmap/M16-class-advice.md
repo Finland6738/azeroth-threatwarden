@@ -10,8 +10,8 @@ of 2026-12-02).
 the game's own cooldown on its icon, or read only where the game allows it; nothing promises an effect; a class with
 no known tool gets the general advice only.
 
-*State (2026-12-04): M16.1 done (the specification, SPEC-04 §9; probe question P15 in SPEC-08 §1). Nothing is built
-yet.*
+*State (2026-12-04): M16.1 done (the specification, SPEC-04 §9; probe question P15 in SPEC-08 §1); M16.2 done (P15 in
+the probe, not run in the game). Nothing of the addon is built yet.*
 
 > **Decided by the owner (2026-12-02).** This reverses the rule that the Coach never names an ability (SPEC-09 Q11,
 > Q42; ADR 0003 point 5): it may name an ability **the character knows**. Proposed and accepted: when the cooldown is
@@ -65,9 +65,25 @@ yet.*
 - Spec: SPEC-08 §1 (P15), PRB-01–PRB-06
 - Scope: P15 in the probe addon, its stub, `tools/check_probe.py`, the guide and the results template.
 - Done when:
-  - [ ] The probe offers P15 offline with the context stamp and the export as the other checks.
+  - [x] The probe offers P15 offline with the context stamp and the export as the other checks.
 - Tests: the probe's own checks and its mock run.
 - Real client: P15 itself, run by the owner on at least one character per role.
+- *Done (offline, 2026-12-04): `Checks_Spells.lua` (in the TOC, probe version 16.2.0) with P15 as SPEC-08 §1 writes it,
+  its own copy of the rows R1–R13 (codes and identifiers only). Read only: the six spell events from the login, with
+  whether their spell id is one of the table; `/atwp run P15` reads the class, whether each of the 29 identifiers exists
+  and its game name, and for the class's identifiers the five *known* calls, the lower ranks of a known one, the icon,
+  the three cooldown predictions, the fields of `GetSpellCooldown` (kinds only), the cooldown object (`ready`,
+  `not ready`, `secret`), `IsSpellUsable` with the stance or form number and `IsSpellInRange` on the target;
+  `/atwp run P15 watch` reads once a second for 20 s, and after the first run also at `SPELL_UPDATE_COOLDOWN` (once a
+  second at most). The swirl trial `/atwp run P15 draw` hands the cooldown object of a known tool to the probe's own
+  `Cooldown` widget for 30 s (cleared at a reset and a loading screen) and the owner notes `swirl same|differs|none`.
+  Proposes the verdict of SPEC-08 P15. P15 stub in the registry, usage line with `watch|draw`, P1's census at 98 APIs,
+  `tools/check_probe.py` fails on a call that casts, uses, targets, changes a form or hooks, and on
+  `SetCooldownFromDurationObject` outside the swirl section. Guide, P15 rows of the release checklist. Smoke-tested
+  against the throwaway mock client (a rogue with lower ranks, every context, secret cooldown values and a secret
+  object, a widget that refuses a secret object, secret *known* answers, `nil` cooldowns, nothing known, no identifier
+  existing, a dead row, a mage, a secret class, missing APIs, a reset and a loading screen during the trial; no
+  cooldown object saved, no player name). Not run in the game.*
 
 ### M16.3 — The ability table and the ability book
 - Branch: `step/m16-3-ability-book`

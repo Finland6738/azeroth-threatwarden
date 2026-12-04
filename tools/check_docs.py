@@ -12,7 +12,8 @@
   7. From M1 on: the addon TOC (tools/check_addon.py) and the release package (tools/check_package.py). Each check runs
      only once its tool exists, so the design-phase repository passes without them.
   8. The probe addon (tools/check_probe.py): Lua 5.1 syntax (when lupa or luac exists), TOC, never distributed, no
-     CVar written, P13 never asks a position or a distance, P14 writes a game frame only inside its alpha trial.
+     CVar written, P13 never asks a position or a distance, P14 writes a game frame only inside its alpha trial, P15
+     never casts and draws a cooldown only on its own widget inside its swirl trial.
 
 Usage: python -I -X utf8 tools/check_docs.py      (exit code 0 = all good, 1 = problems, listed one per line)
 """

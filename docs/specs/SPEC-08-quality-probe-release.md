@@ -7,8 +7,8 @@
 > probe in **M13.2** (2026-12-02).
 > P14 (targhe dei nemici: unità, segreti e riquadri del gioco, per *Plateswarden* di M14) aggiunta in **M14.1**
 > (2026-12-02) e scritta nel probe in **M14.2** (2026-12-02).
-> P15 (incantesimi conosciuti e cooldown, per i consigli per classe di M16) aggiunta in **M16.1** (2026-12-04), da scrivere
-> nel probe in **M16.2**.
+> P15 (incantesimi conosciuti e cooldown, per i consigli per classe di M16) aggiunta in **M16.1** (2026-12-04) e scritta
+> nel probe in **M16.2** (2026-12-04).
 
 ## 1. Probe M0
 
@@ -549,6 +549,40 @@ leggibile, o se nessun identificativo esiste; *parzialmente* se in qualche conte
 leggono o se il proprietario ha scritto `swirl differs` o `swirl none`; `todo` finché mancano le letture in `solo`,
 `party` o `dungeon`, una lettura in combattimento con uno strumento in cooldown o la nota sulla spirale; *supportato*
 altrimenti.
+
+**Come la legge il probe (M16.2).** `Checks_Spells.lua` ha la sua copia delle righe R1–R13 di SPEC-04 §9.4 (solo
+codici e identificativi, mai un nome). Dal login conta per contesto i sei eventi, con il genere del `spellID` del
+payload (`table id` se è della tabella, `other id`, `nil`, `secret`). `/atwp run P15` legge la classe, poi **tutti** i
+29 identificativi della tabella (esiste? il nome del gioco, ripulito dai caratteri di controllo e tagliato a 48
+caratteri) e, per gli identificativi della classe del personaggio, le chiamate di sopra; da quel momento, nella stessa
+sessione, legge anche a ogni `SPELL_UPDATE_COOLDOWN` (al più una volta al secondo), così una prova di P10 fatta prima
+non si mescola con P15. `/atwp run P15 watch` legge una volta al secondo per 20 s. Un identificativo è *conosciuto*
+quando almeno una delle cinque chiamate dice un `true` leggibile; dentro una riga i rank **dopo** il più alto conosciuto
+contano a parte (*lower ranks of a known one*: quale chiamata dice ancora `true`, la costante di M16.3). Il cooldown
+che conta per il verdetto è quello del rank più alto conosciuto di ogni riga (lo strumento che il libro di M16.3
+mostrerebbe): `ready` o `not ready` dall'oggetto di `GetSpellCooldownDuration` (`HasSecretValues`, poi `IsZero`),
+`secret` se l'oggetto o i suoi valori sono segreti, altrimenti `nil`, `error`, `missing`; l'oggetto non si tiene mai.
+Di `GetSpellCooldown` si registrano i nomi dei campi e il genere di ciascuno (una tabella segreta per `issecrettable` è
+`secret table`), mai un valore. `IsSpellUsable` dello strumento si conta con il numero di `GetShapeshiftForm()` (la
+postura o la forma, letta in sola lettura; il dump la elenca solo fra i globali). **La prova della spirale**
+(`/atwp run P15 draw`) sceglie il rank più alto conosciuto di una riga, preferendo uno strumento non `ready`, crea una
+sola volta un riquadro del probe con un'icona e un widget `Cooldown` (`CooldownFrameTemplate`), gli passa l'oggetto
+così com'è (anche segreto) e registra `ready`/`not ready`/`secret` con `drawn`, `error` o `no method`; dopo 30 s, a
+`/atwp reset` e a una schermata di caricamento il widget si svuota (`Clear`) e il riquadro si nasconde. La nota
+`/atwp note P15 swirl same|differs|none` va nel verdetto. `tools/check_probe.py` fallisce se `Checks_Spells.lua` nomina
+una funzione che lancia, usa, prende un bersaglio, cambia forma o aggancia qualcosa (`CastSpellByID`, `UseAction`,
+`TargetUnit`, `CastShapeshiftForm`, `hooksecurefunc`…) o `rawset`, se nomina `SetCooldownFromDurationObject` fuori
+dalle righe `draw: begin` e `draw: end` o più di una volta, e se un altro file del probe la nomina. **Proposta del
+verdetto**, nell'ordine: *non supportato* se nessun identificativo esiste (con risposte leggibili) o se nessuna
+chiamata del *conosciuto* ha mai detto `true` su un personaggio con righe; `todo` se il personaggio non ha righe (Mage,
+Warlock) o se la classe non si legge; *parzialmente* se in qualche contesto un identificativo ha avuto le cinque
+risposte tutte non leggibili, se il cooldown di uno strumento conosciuto è stato `nil`, `error` o `missing`, se il
+proprietario ha scritto `swirl differs` o `swirl none`, se il widget ha rifiutato un oggetto segreto, o se una riga
+non ha nessun identificativo che esiste; poi `todo` per ciò che manca (letture in `solo`, `party`, `dungeon`; uno
+strumento conosciuto `not ready` o `secret` in un contesto di combattimento; la nota sulla spirale); *supportato*
+altrimenti. Il log `P15` ha il timbro di contesto, una riga per la prima lettura di ogni identificativo in ogni
+contesto e per ogni cambio (al più 80 per contesto) e le righe della prova; `/atwp export` aggiunge gli
+identificativi con *esiste* e nome e i contatori per contesto.
 
 ## 2. Test offline
 

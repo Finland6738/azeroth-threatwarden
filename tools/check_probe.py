@@ -11,6 +11,9 @@
      all of them between the "trial: begin" and "trial: end" lines; never SetParent, ClearAllPoints, SetPoint, Hide,
      Show or another call that moves, re-parents, shows, hides or unregisters a frame, and never rawset. No other file
      of the probe names SetAlpha or HookScript.
+  6. P15 (Checks_Spells.lua, M16.2) never casts a spell, uses an action, changes a form or targets a unit, and hands a
+     cooldown object to a widget only in its swirl trial: SetCooldownFromDurationObject named once, between the
+     "draw: begin" and "draw: end" lines. No other file of the probe names it.
 
 Usage: python -I -X utf8 tools/check_probe.py [--require]
   --require   fail, instead of skipping, when no Lua 5.1 compiler is available.
@@ -36,6 +39,14 @@ P14_NEVER = ("SetParent", "ClearAllPoints", "SetPoint", "SetAllPoints", "Hide", 
 # What the alpha trial writes on a game frame: only between the two markers, and nowhere else in the probe.
 TRIAL_WRITES = ("SetAlpha", "hooksecurefunc", "HookScript")
 TRIAL_BEGIN, TRIAL_END = "-- trial: begin", "-- trial: end"
+# P15 reads the character's spells and never acts with them (SPEC-08 P15): the abilities are used by the owner.
+P15_FILE = "Checks_Spells.lua"
+P15_NEVER = ("CastSpell", "CastSpellByID", "CastSpellByName", "CastShapeshiftForm", "CancelShapeshiftForm",
+             "CancelSpellByID", "SpellStopCasting", "SpellStopTargeting", "UseAction", "PickupSpell", "PickupAction",
+             "PlaceAction", "RunMacro", "RunMacroText", "TargetUnit", "ToggleSpellAutoCast",
+             "SetSpellAutoCastEnabled", "hooksecurefunc", "rawset")
+DRAW_WRITE = "SetCooldownFromDurationObject"
+DRAW_BEGIN, DRAW_END = "-- draw: begin", "-- draw: end"
 
 
 def lupa_compiler():
@@ -107,6 +118,33 @@ def check_p14(problems, source):
         problems.append(f"{name}: HookScript must be named once, on \"OnShow\" (SPEC-10 5.2)")
 
 
+def marked_section(problems, name, source, begin, end):
+    """(inside, outside) of the only begin...end section of a file, or None after a problem."""
+    lines = source.splitlines()
+    begins = [i for i, line in enumerate(lines) if line.strip().startswith(begin)]
+    ends = [i for i, line in enumerate(lines) if line.strip().startswith(end)]
+    if len(begins) != 1 or len(ends) != 1 or begins[0] > ends[0]:
+        problems.append(f"{name}: needs exactly one '{begin}' line before one '{end}' line")
+        return None
+    return "\n".join(lines[begins[0]:ends[0] + 1]), "\n".join(lines[:begins[0]] + lines[ends[0] + 1:])
+
+
+def check_p15(problems, source):
+    name = P15_FILE
+    for used in names_used(source, P15_NEVER):
+        problems.append(f"{name}: names {used}: P15 never casts, uses, targets or hooks anything (SPEC-08 P15)")
+    parts = marked_section(problems, name, source, DRAW_BEGIN, DRAW_END)
+    if parts is None:
+        return
+    inside, outside = parts
+    if names_used(outside, (DRAW_WRITE,)):
+        problems.append(f"{name}: names {DRAW_WRITE} outside the swirl trial section")
+    pattern = r"(?<![\w])" + DRAW_WRITE + r"(?![\w])"
+    uses = [line for line in code_only(inside).splitlines() if re.search(pattern, line)]
+    if len(uses) != 1:
+        problems.append(f"{name}: {DRAW_WRITE} must be named once, in the swirl trial (ADR 0024 point 3)")
+
+
 def check(problems, require=False):
     if not os.path.isdir(PROBE):
         problems.append("tools/probe/AzTw_Probe/ is missing")
@@ -136,7 +174,11 @@ def check(problems, require=False):
         else:
             for used in names_used(source, ("SetAlpha", "HookScript")):
                 problems.append(f"{name}: names {used}: only the alpha trial of P14 ({P14_FILE}) writes a game frame")
-    for needed, check_id in ((P13_FILE, "P13, M13.2"), (P14_FILE, "P14, M14.2")):
+        if name == P15_FILE:
+            check_p15(problems, source)
+        elif names_used(source, (DRAW_WRITE,)):
+            problems.append(f"{name}: names {DRAW_WRITE}: only the swirl trial of P15 ({P15_FILE}) draws a cooldown")
+    for needed, check_id in ((P13_FILE, "P13, M13.2"), (P14_FILE, "P14, M14.2"), (P15_FILE, "P15, M16.2")):
         if needed not in lua_files:
             problems.append(f"tools/probe/AzTw_Probe/{needed} is missing ({check_id})")
 

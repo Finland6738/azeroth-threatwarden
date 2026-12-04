@@ -7,6 +7,18 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.16.0`, behind the `classadvice` switch)
 
+- M16.2: probe check **P15**, known spells and cooldowns (`tools/probe/AzTw_Probe/Checks_Spells.lua`, development
+  only, never distributed; the addon is unchanged). `/atwp run P15` reads the character's class, whether every spell
+  identifier of the ability table exists and the game's name for it, and, for the identifiers of the character's own
+  class, the five calls that may say a spell is known (and which of them still says yes for a lower rank of a known
+  one), the icon, the cooldown's secret predictions, the fields of the cooldown table (their kind, never a value), the
+  cooldown object (ready, not ready or secret), whether the spell is usable in the current stance or form, and whether
+  the target is in range. `/atwp run P15 watch` reads once a second for 20 s while the owner uses a tool in a fight,
+  and after the first run the probe also reads at each cooldown event. The opt-in `/atwp run P15 draw` shows for 30 s an
+  icon of the probe's own with the game's cooldown swirl of a known tool, to compare with the action bar
+  (`/atwp note P15 swirl same|differs|none`). The probe never casts anything; `tools/check_probe.py` now fails if P15
+  names a call that casts, uses an action, targets or changes a form, or draws a cooldown outside its swirl trial.
+  P1's census now has 98 APIs. Nothing verified in game yet.
 - M16.1: specification of **class-aware advice** (SPEC-04 §9; nothing is built yet). In Warning and Danger the Coach
   may add one ability **the character knows** to its advice: for damage and healers one that lowers threat (in Danger
   and Warning) or drops it (only once the mob is on them), for a tank one that takes the mob back or, while the second

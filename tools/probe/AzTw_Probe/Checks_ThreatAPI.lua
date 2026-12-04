@@ -598,7 +598,7 @@ end)
 -- P1: client and interface
 ----------------------------------------------------------------------------------------------------------------------
 
--- What P2-P14 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
+-- What P2-P15 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
 local CENSUS = {
     "UnitDetailedThreatSituation", "UnitThreatSituation", "UnitThreatPercentageOfLead", "UnitThreatLeadSituation",
     "GetThreatStatusColor", "IsThreatWarningEnabled", "issecretvalue", "canaccessvalue", "issecrettable",
@@ -624,6 +624,12 @@ local CENSUS = {
     "UnitHealthMax", "GetRaidTargetIndex", "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration",
     "UnitChannelDuration", "C_Secrets.ShouldUnitHealthMaxBeSecret", "C_Secrets.ShouldUnitSpellCastingBeSecret",
     "C_NamePlate.GetNamePlateForUnit", "C_NamePlate.GetNamePlateSize", "hooksecurefunc",
+    -- P15 (M16.2): the class, the known and cooldown calls of SPEC-04 9.1 and their secret predictions.
+    "UnitClassBase", "C_Spell.DoesSpellExist", "C_Spell.GetSpellName", "C_Spell.GetSpellTexture",
+    "C_SpellBook.IsSpellKnown", "C_SpellBook.IsSpellKnownOrInSpellBook", "IsPlayerSpell", "IsSpellKnown",
+    "IsSpellKnownOrOverridesKnown", "C_Secrets.ShouldCooldownsBeSecret", "C_Secrets.ShouldSpellCooldownBeSecret",
+    "C_Secrets.GetSpellCooldownSecrecy", "C_Spell.GetSpellCooldown", "C_Spell.GetSpellCooldownDuration",
+    "C_Spell.IsSpellUsable", "C_Spell.IsSpellInRange", "GetShapeshiftForm",
 }
 
 local function censusEntry(path)

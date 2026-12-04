@@ -70,7 +70,7 @@ With the game closed, delete `<WoW folder>/_forever_/Interface/AddOns/AzerothThr
 | 2.5 | The oldest copy you have (`v0.1.0`–`v0.4.0`), if any: it updates too. Write down its version | |
 | 2.6 | Restore your own files afterwards | |
 
-## 3. The probe, P1 to P14
+## 3. The probe, P1 to P15
 
 Follow [docs/spike/README.md](../spike/README.md), send back the `/atwp export` of each context, and delete the probe
 when you are done. Then a development session does **M0.7**: it writes `docs/spike/M0-results.md`, the support matrix,
@@ -93,6 +93,7 @@ and changes the specifications and the code where the answers ask for it. If M0.
 | P12 | `/reload` and logout in combat | | |
 | P13 | Enemy nameplates out of combat (for the pre-aggro of [M13](../roadmap/M13-pre-aggro.md); its answer decides when `preaggro` is turned on) | | |
 | P14 | Enemy nameplates, their secrets and the game's plate frames, with the alpha trial and the taint log on (for *Plateswarden* of [M14](../roadmap/M14-nameplates.md); its answer decides when `plates` is turned on) | | |
+| P15 | Known spells and cooldowns, with the swirl drawn on the probe's own icon (for the class-aware advice of [M16](../roadmap/M16-class-advice.md); its answer decides when `classadvice` is turned on) | | |
 | M0.7 | `docs/spike/M0-results.md` written, specifications and code updated | | |
 
 ## 4. The checklists M1 to M8
@@ -218,7 +219,7 @@ Any of these, still open, means **no-go**, also if you accept to release without
 |---|---|
 | Outcome (**go** / **go, not verified** / **release candidate** / **no-go**) | *not run* |
 | Items of section 5 closed (of 12) | |
-| Probe run (P1–P14) | |
+| Probe run (P1–P15) | |
 | Checklists run | |
 | What is still not verified | everything, as of today |
 | Date | |
