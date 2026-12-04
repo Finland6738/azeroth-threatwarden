@@ -28,7 +28,7 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw profile tank` | chooses a profile by hand: `tank`, `healer` or `dps`; in combat it applies after the fight |
 | `/atw profile auto` | the profile follows the role your group gives you again |
 | `/atw view` | from `v0.9.0`: shows every part [zero-clutter](Threat-Monitor#zero-clutter) has hidden, until the end of the fight; with nothing hidden, opens the [Combat view card](Settings#combat-view) |
-| `/atw pw` | switched off in `v0.14.0` (it says so); once Plateswarden is on: turns [Plateswarden](Plateswarden) off, or on again, and says what it is now; says how to enable it when it is unticked |
+| `/atw pw` | from `v0.15.0`: turns [Plateswarden](Plateswarden) off, or on again, and says what it is now; says how to enable it when it is unticked |
 | `/atw pw on`, `/atw pw off` | turns it on or off |
 
 Until its version, `/atw reports`, `/atw replay`, `/atw focus`, `/atw profile`, `/atw view` and `/atw pw`

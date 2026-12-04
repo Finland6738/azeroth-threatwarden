@@ -35,7 +35,7 @@
 --   plates           Plateswarden (SPEC-10): the addon's own enemy nameplates, their card, /atw pw; off, no frame is
 --                    made, no display event is registered and no frame of the game is touched (NP-09). The plate
 --                    registry (Data/Plates.lua) works anyway, only for another consumer (the pre-aggro count of M13)
---   M14, shipped off in v0.14.0 (SPEC-09 Q79): on in a later version, with the answer of P14
+--   M14, shipped off in v0.14.0 (SPEC-09 Q79), on since v0.15.0 (owner's decision of 2026-12-04, SPEC-09 Q89)
 --   preaggro         the pre-aggro count (SPEC-07 §9): the hostile nameplates not in combat (Data/PreAggro.lua, the
 --                    consumer "preaggro" of the plate registry), out of combat in a group or an instance; off, no event
 --                    is registered, nothing is read and no debug section is made (PA-09); the key
@@ -44,7 +44,7 @@
 --   platethreat      the threat on the plates (SPEC-10 §15): the player's threat per enemy plate (Data/PlateThreat.lua),
 --                    the wider tank detection of the scanner (main tank, the game's tank aura, §15.10, Q83); effective
 --                    only with `plates` (Features.PlateThreat); off, the plates are those of v0.14.0, nothing is read
---                    or registered for them and the designated tanks are the assigned roles only (PT-10)   M15.R
+--                    or registered for them and the designated tanks are the assigned roles only (PT-10)   M15.R, on since v0.15.0
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -67,9 +67,9 @@ local Features = {
 	aggrolost = true,
 	timetopull = false,
 	rolesignals = true,
-	plates = false,
+	plates = true,
 	preaggro = false,
-	platethreat = false,
+	platethreat = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 

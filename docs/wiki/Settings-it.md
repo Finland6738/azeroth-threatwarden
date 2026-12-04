@@ -271,7 +271,7 @@ ma non sono ancora stati provati in gioco. Spegnerli vale subito, senza ricarica
 
 ## Plateswarden
 
-> **Spento nella `v0.14.0`: arriva in una versione successiva.** Non verificato in gioco.
+> **Dalla `v0.15.0`.** Non verificato in gioco.
 
 Sotto *Heatmap*. Salvata per tutto l'account, non fa parte dei profili per ruolo. Che cosa mostrano le targhe è
 in [[Plateswarden|Plateswarden-it]]. Ogni cambiamento vale subito.
@@ -284,9 +284,9 @@ in [[Plateswarden|Plateswarden-it]]. Ogni cambiamento vale subito.
 | Barra di cast | la barra di cast delle targhe | acceso / spento | acceso |
 | Grandezza | quanto sono grandi le targhe | Piccola, Media, Grande | Media |
 | Livello | il livello accanto al nome | acceso / spento | acceso |
-| Colora la vita per rischio threat | in combattimento, una targa con il badge ne prende il colore ([[Plateswarden|Plateswarden-it#la-tua-threat-sulle-targhe]]); per ora spenta con l'interruttore | acceso / spento | spento |
-| Badge compatto | solo l'icona del badge, senza la parola; per ora spenta con l'interruttore | acceso / spento | spento |
-| Consiglio sopra il nome | il consiglio breve del Coach su una targa alla volta ([[Plateswarden|Plateswarden-it#la-tua-threat-sulle-targhe]]); richiede il Coach, inattivo quando è spento; per ora spenta con l'interruttore | acceso / spento | acceso |
+| Colora la vita per rischio threat | in combattimento, una targa con il badge ne prende il colore ([[Plateswarden|Plateswarden-it#la-tua-threat-sulle-targhe]]) | acceso / spento | spento |
+| Badge compatto | solo l'icona del badge, senza la parola | acceso / spento | spento |
+| Consiglio sopra il nome | il consiglio breve del Coach su una targa alla volta ([[Plateswarden|Plateswarden-it#la-tua-threat-sulle-targhe]]); richiede il Coach, inattivo quando è spento | acceso / spento | acceso |
 
 La card dice anche che le targhe dei nemici si accendono con il tasto del gioco (in un altro colore quando il gioco dice
 che sono spente), quale altro addon di targhe ferma Plateswarden e i suoi limiti. Quando il modulo non ha la spunta nella

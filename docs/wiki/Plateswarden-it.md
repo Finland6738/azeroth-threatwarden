@@ -2,8 +2,7 @@
 
 *English: [[Plateswarden|Plateswarden]]*
 
-> **Spento nella `v0.14.0`: lo accende una versione successiva.** Il codice è già nella cartella, e nulla è stato provato in
-> gioco.
+> **Acceso dalla `v0.15.0`.** Nulla è ancora stato provato in gioco.
 
 **Plateswarden** disegna le **targhe nemiche** proprie di Azeroth Threatwarden al posto di quelle del gioco. Le unità
 amiche, la tua targa e i giocatori nemici tengono le targhe del gioco.
@@ -29,7 +28,7 @@ cast passano alle barre del gioco senza essere letti.
 
 ## La tua threat sulle targhe
 
-> **Spento: arriva in una versione successiva.** Non verificato in gioco.
+> **Dalla `v0.15.0`.** Non verificato in gioco.
 
 In combattimento ogni targa mostra la tua threat su quel mob: a sinistra il badge di stato della lista della threat,
 a destra chi tiene il mob, la percentuale o il margine del tank e la variazione. Uno stato non noto mostra `?` e un

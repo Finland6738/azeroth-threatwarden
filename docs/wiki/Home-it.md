@@ -7,7 +7,10 @@
 **Conosci la tua threat. Capisci i tuoi errori. Non perdere l'aggro.** Azeroth Threatwarden è un addon di monitoraggio
 della threat, di coaching e di analisi dei combattimenti per World of Warcraft: Forever.
 
-> **Ultima versione: la [`v0.14.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.14.0)** corregge un errore della finestra e contiene **Plateswarden** (targhe nemiche proprie)
+> **Ultima versione: la [`v0.15.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.15.0)** accende **Plateswarden**, le targhe nemiche proprie dell'addon, con la tua
+> threat su ogni targa e il consiglio breve del Coach; non è verificata in gioco.
+>
+> **La [`v0.14.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.14.0)** corregge un errore della finestra e contiene **Plateswarden** (targhe nemiche proprie)
 > e il **conteggio del pre-aggro spenti**, fino alle verifiche in gioco; non è verificata in gioco.
 >
 > **La [`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** aggiunge i segnali di ruolo al Threat Coach; non è
@@ -51,7 +54,7 @@ Che cosa non può fare, che cosa dipende dal gioco e che cosa non è ancora veri
 | Guardare uno scontro passato (dalla `v0.4.0`) | [[Report dei combattimenti|Combat-Reports-it]] |
 | Confrontare gli scontri ed esportarli (dalla `v0.6.0`) | [[Analytics della threat|Threat-Analytics-it]] |
 | Tenere d'occhio gli altri nemici di un pull (dalla `v0.7.0`) | [[Dungeon Focus|Dungeon-Focus-it]] |
-| Usare le targhe nemiche dell'addon (per ora spente) | [[Plateswarden|Plateswarden-it]] |
+| Usare le targhe nemiche dell'addon (dalla `v0.15.0`) | [[Plateswarden|Plateswarden-it]] |
 | Cambiarne aspetto, lingua o finestra | [[Impostazioni|Settings-it]] |
 | Sapere chi l'ha fatto | [[Informazioni e crediti|About-it]] |
 | Sapere cosa posso scrivere e cosa fa la finestra | [[Comandi|Commands-it]] |

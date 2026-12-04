@@ -5,7 +5,7 @@
 > **La `v1.0.0-rc.1` è una release candidate (pre-release) della `v1.0.0`, con le funzioni della `v0.8.0`.** Non è
 > verificata nel client vero ([[che cosa non è verificato|Limits-and-Compatibility-it]]).
 
-L'ultima versione è la [`v0.14.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.14.0): le stesse funzioni più i segnali di ruolo, la finestra dei mob, la finestra delle impostazioni, lo zero-clutter e le card *Aggro perso*, anch'esse non verificate in gioco.
+L'ultima versione è la [`v0.15.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.15.0): le stesse funzioni più i segnali di ruolo, la finestra dei mob, la finestra delle impostazioni, lo zero-clutter e le card *Aggro perso*, anch'esse non verificate in gioco.
 
 ## Da una versione pubblicata
 
@@ -35,8 +35,8 @@ python -I -X utf8 tools/install_addon.py
 `AzerothThreatwarden_Plateswarden` è **Plateswarden**, le targhe nemiche proprie dell'addon: un addon a parte che ha
 bisogno di Azeroth Threatwarden. Nella lista *AddOns* è la riga *Azeroth Threatwarden: Plateswarden*: togli la spunta
 per tenere le targhe del gioco, rimettila (poi `/reload`) per riaverle; le sue impostazioni restano in ogni caso. Quando
-è caricato si può spegnere anche da Threatwarden, senza `/reload`. Nella `v0.14.0` Plateswarden è spento: finché una
-versione successiva non lo accende, la cartella c'è ma non fa nulla. Poi `/atw pw` lo spegne e lo riaccende e, quando non ha la spunta, dice come abilitarlo. Che cosa fa è in [[Plateswarden|Plateswarden-it]].
+è caricato si può spegnere anche da Threatwarden, senza `/reload`. Plateswarden è acceso dalla `v0.15.0`.
+`/atw pw` lo spegne e lo riaccende e, quando non ha la spunta, dice come abilitarlo. Che cosa fa è in [[Plateswarden|Plateswarden-it]].
 
 ## Aggiornare e rimuovere
 

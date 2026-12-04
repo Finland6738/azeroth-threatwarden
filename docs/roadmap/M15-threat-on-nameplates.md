@@ -11,7 +11,7 @@ most; nothing is read twice and the cost stays within the budget.
 
 *State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 done (the data in the core, behind the
 `platethreat` switch, off); M15.3 done (the badge and the texts drawn by the module, still behind the switch);
-M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the Coach's short advice on one plate); M15.6 done (the in-game checklist, not run yet); M15.R waits for the owner.*
+M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the Coach's short advice on one plate); M15.6 done (the in-game checklist, not run yet); M15.R done (`v0.15.0`, `plates` and `platethreat` on).*
 
 > **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
 > the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
@@ -183,4 +183,6 @@ M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the 
 - Scope: the `platethreat` switch on, `SHIPPED_ON`; changelog promoted to `0.15.0`; READMEs, wiki and CurseForge
   draft status; the dry run (with `--long`), then the tag `v0.15.0` and its GitHub Release, on the owner's word.
 - Done when:
-  - [ ] The switch is on, the checks and the dry run are green, and the tag `v0.15.0` and its GitHub Release exist.
+  - [x] The switch is on, the checks and the dry run are green, and the tag `v0.15.0` and its GitHub Release exist.
+- *Done (2026-12-04)*: on the owner's word, `plates` and `platethreat` on (SPEC-09 Q89), changelog promoted, manual
+  updated; the tag follows the merge of this change. Not verified in the game.

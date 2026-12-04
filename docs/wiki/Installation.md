@@ -5,7 +5,7 @@
 > **`v1.0.0-rc.1` is a release candidate (pre-release) of `v1.0.0`, with the features of `v0.8.0`.** It has not been
 > verified in the real client ([[what is not verified|Limits-and-Compatibility]]).
 
-The latest release is [`v0.14.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.14.0): the same features plus the role signals, the mob window, the Settings window, zero-clutter and the *Aggro lost* cards, not verified in game either.
+The latest release is [`v0.15.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.15.0): the same features plus the role signals, the mob window, the Settings window, zero-clutter and the *Aggro lost* cards, not verified in game either.
 
 ## From a release
 
@@ -34,8 +34,8 @@ python -I -X utf8 tools/install_addon.py
 `AzerothThreatwarden_Plateswarden` is **Plateswarden**, the addon's own enemy nameplates: a separate addon that needs
 Azeroth Threatwarden. In the *AddOns* list it is the line *Azeroth Threatwarden: Plateswarden*: untick it to keep the
 game's nameplates, tick it again (then `/reload`) to get them back; its settings are kept either way. While it is
-loaded you can also turn it off from Threatwarden itself, without `/reload`. Plateswarden is switched off in `v0.14.0`: until a
-later version turns it on, the folder is there but does nothing. Then `/atw pw` turns it off and on, and says how to enable it when it is unticked. What it does is on [[Plateswarden|Plateswarden]].
+loaded you can also turn it off from Threatwarden itself, without `/reload`. Plateswarden is on from `v0.15.0`.
+`/atw pw` turns it off and on, and says how to enable it when it is unticked. What it does is on [[Plateswarden|Plateswarden]].
 
 ## Updating and removing
 

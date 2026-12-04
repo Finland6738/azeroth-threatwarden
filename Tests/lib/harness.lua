@@ -15,6 +15,7 @@
 -- What a setup (before_boot, T.boot) can do besides configuring the mock client:
 --   Mock.saved = { AzerothThreatwardenDB = { ... } }   the saved data "on disk" before the first login
 --   Mock.features = { monitor = true }                 feature switches turned on for this test (ADR 0014)
+--   Mock.shipped = true                               `plates` and `platethreat` as shipped (else off, see below)
 --   Mock.OnFilesLoaded(function() ... end)             runs after the addon files, before ADDON_LOADED
 --   Mock.addons = { AzerothThreatwarden_Plateswarden = false }   a module unticked in the AddOns list (ADR 0026)
 -- The modules (cfg.modules) load after the core's ADDON_LOADED, each with its own name and private table.
@@ -241,7 +242,11 @@ function H.boot(opts)
 	-- Feature switches (Core/Features.lua): a setup writes Mock.features = { monitor = true }, and it holds from before
 	-- ADDON_LOADED, through /reload too (Mock.world keeps it).
 	if Mock.features then Mock.world.features = Mock.features end
+	-- `plates` and `platethreat` are on in the shipped code since v0.15.0; the suite starts with them off, so that a test
+	-- of another part does not also run the nameplates. A test of the plates turns them on; Mock.shipped keeps them.
+	if Mock.shipped then Mock.world.shipped = true end
 	if ns.Features then
+		if not Mock.world.shipped then ns.Features.plates, ns.Features.platethreat = false, false end
 		for name, on in pairs(Mock.world.features or {}) do ns.Features[name] = on end
 	end
 

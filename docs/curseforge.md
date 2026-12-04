@@ -28,7 +28,10 @@ GitHub only): the owner creates the project and the secret
 - [ ] Add screenshots only from the real game, with names hidden. The design previews of the repository are not
   screenshots: do not upload them as such.
 
-> **2026-12-03:** the latest release is now `v0.14.0` (a window error fixed; *Plateswarden* and the pre-aggro count
+> **2026-12-04:** the latest release is now `v0.15.0` (*Plateswarden* on, with your threat on each plate and the
+> Coach's short advice).
+
+> **2026-12-03:** the release `v0.14.0` was (a window error fixed; *Plateswarden* and the pre-aggro count
 > included but switched off, so the description below does not list them). There is no `v0.13.0`.
 
 > **2026-12-02:** the latest release is now `v0.12.0` (role signals in the Coach); the final `1.0.0` follows all the

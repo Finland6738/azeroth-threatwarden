@@ -107,3 +107,9 @@ By the owner's decision of 2026-12-03 ([SPEC-09 Q79](../specs/SPEC-09-risks-open
   point 6 and to the table above: a later version turns each switch on, after its probe answer and in-game checklist;
 - the module folder `AzerothThreatwarden_Plateswarden` is in the package, inert (ADR 0026);
 - M15–M17 keep their planned numbers (`v0.15.0`–`v0.17.0`).
+
+## Update 2026-12-04: `v0.15.0` turns `plates` and `platethreat` on
+
+By the owner's decision ([SPEC-09 Q89](../specs/SPEC-09-risks-open-questions.md)) both switches are on from `v0.15.0`,
+before probe P14 and the in-game checklists of M14 and M15: another exception to point 6. Plateswarden is part of the
+addon and needs no third-party addon.

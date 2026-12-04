@@ -40,6 +40,9 @@ time, each behind its own switch in `Core/Features.lua`, **off** on `main`; ever
 and the previous release, and the coordinator skips it meanwhile and goes on with the next milestone. M13 starts with a
 feasibility check and may close there as *not feasible*.
 
+**2026-12-04:** `v0.15.0` turns `plates` and `platethreat` **on**, by the owner's decision, before probe P14 and the
+M14 and M15 checklists ([SPEC-09 Q89](docs/specs/SPEC-09-risks-open-questions.md)).
+
 **2026-12-03:** M13 and M14 came out together as `v0.14.0`, with `preaggro` and `plates` **off**; there is no `v0.13.0`
 ([SPEC-09 Q79](docs/specs/SPEC-09-risks-open-questions.md)).
 

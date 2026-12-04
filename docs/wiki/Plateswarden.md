@@ -2,8 +2,7 @@
 
 *Italiano: [[Plateswarden|Plateswarden-it]]*
 
-> **Switched off in `v0.14.0`: a later version turns it on.** The code is in the folder already, and nothing of it has been
-> tried in the game.
+> **On from `v0.15.0`.** Nothing of it has been tried in the game yet.
 
 **Plateswarden** draws Azeroth Threatwarden's own **enemy nameplates** in place of the game's. Friendly units, your own
 plate and enemy players keep the game's plates.
@@ -29,7 +28,7 @@ game's own bars without being read.
 
 ## Your threat on the plates
 
-> **Switched off: arrives in a later version.** Not verified in the game.
+> **From `v0.15.0`.** Not verified in the game.
 
 In combat each plate shows your threat on that mob: at the left the state badge of the threat list, at the right who
 holds the mob, the percentage or the tank's margin and the change. An unknown shows `?` and a short reason.

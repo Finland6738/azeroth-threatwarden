@@ -15,7 +15,7 @@ local function A() return AzerothThreatwarden end
 -- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13.
 local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "coach", "export", "heatmap", "monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
-local SHIPPED_ON = { accessibility = true, alerts = true, analytics = true, coach = true, export = true,
+local SHIPPED_ON = { plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true }
 
@@ -29,6 +29,8 @@ local function switchNames()
 end
 
 describe("the feature switches in the shipped code", function()
+	before_boot(function(M) M.shipped = true end)
+
 	it("are exactly those of SPEC-01 §3.4", function()
 		deepEq(switchNames(), SWITCHES)
 	end)
@@ -164,6 +166,16 @@ describe("the Aggro lost model in the shipped code (v0.10.0)", function()
 	end)
 end)
 
+describe("Plateswarden in the shipped code (v0.15.0)", function()
+	before_boot(function(M) M.shipped = true end)
+
+	it("is on, with the threat on the plates", function()
+		eq(A().Features.On("plates"), true)
+		truthy(A().Features.PlateThreat())
+		eq(Mock.ns.Plates.Module(), "loaded")
+	end)
+end)
+
 describe("Plateswarden switched off (M14.3, SPEC-10 NP-09)", function()
 	it("makes no frame, registers no event and touches no game frame; the registry waits for a consumer", function()
 		eq(A().Features.On("plates"), false)
@@ -188,7 +200,7 @@ describe("Plateswarden switched off (M14.3, SPEC-10 NP-09)", function()
 end)
 
 describe("the threat on the plates switched off (M15.2, SPEC-10 PT-10)", function()
-	it("ships off, and counts only together with `plates`", function()
+	it("counts only together with `plates`", function()
 		eq(A().Features.On("platethreat"), false)
 		falsy(A().Features.PlateThreat())
 		local F = A().Features

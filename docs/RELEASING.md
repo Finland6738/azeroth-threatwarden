@@ -21,6 +21,7 @@ is asked first, and only the owner adds secrets. Development steps create no tag
 | `v0.11.0` | the mob window and the Settings window (M11), `timetopull` off ([SPEC-09 Q55](specs/SPEC-09-risks-open-questions.md)) |
 | `v0.12.0` | role signals (M12), `rolesignals` on |
 | `v0.14.0` | milestones M13 and M14 in one release, `preaggro` and `plates` off; there is no `v0.13.0` ([SPEC-09 Q79](specs/SPEC-09-risks-open-questions.md)) |
+| `v0.15.0` | the threat on the nameplates (M15); `plates` and `platethreat` on ([SPEC-09 Q89](specs/SPEC-09-risks-open-questions.md)) |
 | `v1.0.0` | when every planned milestone is done (M13 included), after the full release check |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.
@@ -40,7 +41,7 @@ Pushing a tag `vMAJOR.MINOR.PATCH` (optionally with a pre-release suffix) starts
    `LICENSE` kept, development code switched off; two folders at the top of the zip, the addon `AzerothThreatwarden/`
    and its module `AzerothThreatwarden_Plateswarden/` (`move-folders` of `.pkgmeta`,
    [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)), the module in every package, inert
-   while the `plates` switch is off;
+   while the `plates` switch is off (on from `v0.15.0`);
 3. checks the zip itself (`tools/check_package.py --zip`) and keeps it as a workflow artifact for 14 days;
 4. creates the **GitHub Release** with that zip (a pre-release when the tag has a suffix); its body is the section of
    `CHANGELOG.md` for the version (`tools/release_notes.py`: the section of the exact tag, else of the base version,
