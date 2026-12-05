@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.16.0`, behind the `classadvice` switch)
 
+- M16.6: the in-game checklist of M16 ([docs/checklists/M16.md](docs/checklists/M16.md)): probe check P15, the ability
+  book, the tool of each Coach rule per role and class, its cooldown against the action bar and the *Advice* card (not
+  run yet).
 - M16.5: **the *Advice* card** of Settings (still behind `classadvice`, **off**): class-aware advice on or off and one
   switch per kind of tool with the role that sees it, a note that whether an ability worked cannot be known, and what
   the ability book knows now. Every change applies at once, survives `/reload` and belongs to the role profile (new keys

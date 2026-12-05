@@ -12,7 +12,8 @@ no known tool gets the general advice only.
 
 *State (2026-12-04): M16.1 done (the specification, SPEC-04 §9; probe question P15 in SPEC-08 §1); M16.2 done (P15 in
 the probe, not run in the game); M16.3 and M16.4 done offline (the table, the book, the tool in the Coach strip and on
-the plate), behind `classadvice` (off); M16.5 done offline (card, manual, per-class list).*
+the plate), behind `classadvice` (off); M16.5 done offline (card, manual, per-class list); M16.6 done (the checklist, not run);
+M16.R waits for the owner's word and the P15 answer.*
 
 > **Decided by the owner (2026-12-02).** This reverses the rule that the Coach never names an ability (SPEC-09 Q11,
 > Q42; ADR 0003 point 5): it may name an ability **the character knows**. Proposed and accepted: when the cooldown is
@@ -156,8 +157,12 @@ the plate), behind `classadvice` (off); M16.5 done offline (card, manual, per-cl
 - Spec: SPEC-08 §4
 - Scope: `docs/checklists/M16.md` (P15; every *Real client* line of M16.3–M16.5); the checklists index.
 - Done when:
-  - [ ] `M16.md` covers every *Real client* line of M16.3–M16.5.
+  - [x] `M16.md` covers every *Real client* line of M16.3–M16.5.
 - Real client: the checklist is for the owner to run.
+- *Done (2026-12-05)*: [docs/checklists/M16.md](../checklists/M16.md): the switch in the installed copy, P15, the book,
+  each rule with a tool per role and class, the cooldown against the action bar, the card in both languages, Q85–Q88,
+  and a table mapping every *Real client* line; the rows stay in `abilities.md`; added to the checklists index. Not run
+  in the game.
 
 ### M16.R — Release preparation `v0.16.0`
 - Branch: `chore/release-v0.16.0`
