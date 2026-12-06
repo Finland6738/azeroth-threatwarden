@@ -315,11 +315,12 @@ dps), con le loro chiavi e priorità in [§8.5](#85-i-segnali-per-ruolo).
   nessuna per T7, T9, D5 e A1. La forma corta va sopra il nome della targa di quel mob, una sola alla volta; il Coach
   non valuta nulla di più ([SPEC-10 §15.7](SPEC-10-nameplates.md#157-il-consiglio-sopra-il-nome),
   [Q82](SPEC-09-risks-open-questions.md)).
-- *2026-12-06* (decisione del proprietario D61, [Q82](SPEC-09-risks-open-questions.md), costruita da M15.7): oltre
+- *2026-12-06* (decisione del proprietario D61, [Q82](SPEC-09-risks-open-questions.md), **costruita da M15.7**): oltre
   al consiglio della striscia, **ogni targa in WARNING o DANGER** ha il consiglio del suo mob, scelto con le regole di
-  §2.2 per il ruolo del giocatore sul record di quella targa, con priorità e cooldown (COA-03) **per targa**; le targhe
-  SAFE nessuno, salvo la targa del mob della striscia ([Q99](SPEC-09-risks-open-questions.md)). La striscia, il suo
-  consiglio unico e `tip.about` non cambiano; le regole dei segnali (§8.5) restano della sola striscia
+  §2.2 per il ruolo del giocatore sul record di quella targa (`CoachRules.JudgePlate`: le stesse tabelle e lo stesso
+  `test` di ogni regola, un contesto fatto dal record della targa), con priorità e cooldown (COA-03) **per targa**; le
+  targhe SAFE nessuno, salvo la targa del mob della striscia ([Q99](SPEC-09-risks-open-questions.md)). La striscia, il
+  suo consiglio unico e `tip.about` non cambiano; le regole dei segnali (§8.5, `signal`) restano della sola striscia
   ([SPEC-10 §15.7](SPEC-10-nameplates.md#157-il-consiglio-sopra-il-nome)).
 
 ### 2.4 Regole di scrittura
@@ -1095,8 +1096,10 @@ dopo il testo, l'icona dello strumento 10 × 10 con il cooldown del gioco e il n
 resta larga al più 140 e il gioco taglia il nome ([Q85](SPEC-09-risks-open-questions.md)). Le regole di §9.2 con uno
 strumento hanno tutte una forma corta; la forma corta non cambia (al più tre parole **dell'addon**, il nome è del
 gioco). Con *Advice above the name* spento non c'è nulla, come oggi. *Da M15.7* (D61): ogni targa con un consiglio
-ha lo strumento che la **sua** regola ammette, scelto come per la striscia; lo stesso strumento può stare su più targhe,
-con lo stesso cooldown del gioco.
+ha lo strumento che la **sua** regola ammette, scelto come per la striscia (`Coach.PlateTool`, una volta per regola);
+lo stesso strumento può stare su più targhe, con lo stesso cooldown del gioco; un `protect` (T3, T5) non va su una targa
+perché non conosce l'unità (CA-12, [Q104](SPEC-09-risks-open-questions.md)), sulla targa della striscia resta quello
+della striscia.
 
 **Le regole delle parole**, oltre a §2.4 e §8.6 (le prova `test_coach_wording.lua` da M16.4):
 
@@ -1166,7 +1169,9 @@ Dettaglio in [SPEC-02 §3.19](SPEC-02-data-model-storage.md#319-le-chiavi-dei-co
   suo predefinito (acceso). Gli strumenti sono tabelle fatte una volta per classe e riusate (`{ row, kind, id, area,
   target, ready, usable }`, `id` = l'identificativo conosciuto); `AbilityBook.Check(tool)` chiede F5 e F7 (al più 2
   chiamate) e scrive `ready` (`ready`, `not-ready`, `not-readable`) e `usable` (`true`, `false`, `nil`);
-  `AbilityBook.Watch(tool)` tiene uno strumento da ricontrollare agli eventi della prontezza. Un evento che arriva meno
+  `AbilityBook.Watch(tool)` tiene uno strumento da ricontrollare agli eventi della prontezza (da M15.7 anche
+  `AbilityBook.WatchAlso(list, n)`: gli strumenti che i consigli sopra le targhe usano o hanno messo da parte, controllati
+  insieme, al più una volta al secondo). Un evento che arriva meno
   di un secondo dopo l'ultima ricostruzione (o l'ultimo controllo) aspetta la fine del secondo: una sola ricostruzione
   in più. `Compat.Spell.KNOWN` (le chiamate di F3, la prima che esiste risponde) e `AbilityBook.BANK` (`nil`: il libro
   `Player` predefinito, Q88) sono le due costanti che P15 può cambiare. Nessuna allocazione in una ricostruzione o in un

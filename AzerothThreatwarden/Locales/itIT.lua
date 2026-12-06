@@ -1374,7 +1374,7 @@ ns.Locale.Register("itIT", {
 	PLATES_COMPACT = "Badge compatto",
 	PLATES_COMPACT_NOTE = "Solo l'icona, senza la parola.",
 	PLATES_ADVICE = "Consiglio sopra il nome",
-	PLATES_ADVICE_NOTE = "Il consiglio breve del Coach, su una targa alla volta.",
+	PLATES_ADVICE_NOTE = "Il consiglio breve del Coach su ogni targa in Attenzione o Pericolo.",
 	PLATES_NEEDS_COACH = "Richiede il Coach.",
 	PLATES_STOPPED_BY = "Plateswarden è spento: le targhe le disegna %s.",
 	PLATES_KEY_NOTE = "Accendi le targhe dei nemici con il tasto del gioco.",

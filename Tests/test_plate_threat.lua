@@ -513,3 +513,88 @@ describe("with the tracker (SPEC-10 §15.2, source 2)", function()
 		eq(slot("nameplate2").state, "SAFE")
 	end)
 end)
+
+describe("the advice of each plate as data (SPEC-10 §15.7, M15.7)", function()
+	before_boot(function(M)
+		M.features = { plates = true, platethreat = true, multitarget = false, recording = false, coach = true }
+	end)
+
+	-- boss 85 % (the target: the monitor), the first add 95 % (own read), the second 40 %.
+	local function pull()
+		local p = engage()
+		p:threat("boss", "player", { raw = 1100, scaled = 85 }):threat("add1", "player", { raw = 1100, scaled = 95 })
+			:threat("add2", "player", { raw = 400, scaled = 40 })
+		Mock.Advance(3)
+		return p
+	end
+
+	it("gives every WARNING or DANGER plate its own advice and rule in its slot, a SAFE one none", function()
+		pull()
+		eq(slot("nameplate1").state, "WARNING")
+		eq(slot("nameplate1").advice, "COACH_SHORT_WARNING")
+		eq(slot("nameplate1").adviceRule, "D4")
+		eq(slot("nameplate2").state, "DANGER")
+		eq(slot("nameplate2").advice, "COACH_SHORT_DANGER")
+		eq(slot("nameplate2").adviceRule, "D2")
+		eq(slot("nameplate3").state, "SAFE")
+		eq(slot("nameplate3").advice, false)
+		eq(slot("nameplate3").adviceRule, false)
+		eq(PT().AdviceCount(), 2)
+		eq(slot("nameplate2").tool, false, "no tool without class-aware advice")
+	end)
+
+	it("makes no read for the advice: the same reads with the setting on and off", function()
+		local p = pull()
+		local _, on = ownReads(function() Mock.Advance(4) end)
+		Mock.ns.Config:Set("account.settings.plates.advice", false)
+		eq(PT().AdviceCount(), 0)
+		local _, off = ownReads(function() Mock.Advance(4) end)
+		eq(on, off)
+		truthy(on > 0)
+		p:stop()
+	end)
+
+	it("keeps the judgment's inputs of a slot with what it shows: mode, scaled %, holder, no trend for an own read", function()
+		pull()
+		local s = slot("nameplate2")
+		eq(s.mode, "values")
+		eq(s.pct, 95)
+		eq(s.holderKnown, false)
+		eq(s.trend, false)
+		eq(s.ovT, false)
+		eq(s.predIn, false)
+		eq(slot("nameplate1").holderKnown, true, "the monitor knows who holds the mob")
+		eq(slot("nameplate1").holderTank, true)
+	end)
+
+	it("forgets the advice and the cooldowns with the fight and with the plate's mob", function()
+		local p = pull()
+		-- plate 1 leaves WARNING at once (its D4 gets a cooldown on that plate) ...
+		p:threat("boss", "player", { raw = 100, scaled = 7 })
+		Mock.Advance(3)
+		eq(slot("nameplate1").advice, false)
+		p:stop()
+		isNil(PT().Of("nameplate2"))
+		eq(PT().AdviceCount(), 0)
+		-- ... a new fight forgets it
+		p:start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 1100, scaled = 85 })
+		Mock.Advance(3)
+		eq(slot("nameplate1").advice, "COACH_SHORT_WARNING")
+	end)
+
+	it("tells PLATE_THREAT_CHANGED once when a plate's advice changes, and never for an unchanged plate", function()
+		local p = pull()
+		local got = record()
+		Mock.Advance(3)
+		deepEq(got, {}, "nothing changed: nothing said")
+		p:threat("add2", "player", { raw = 1100, scaled = 85 })
+		Mock.Advance(2)
+		local n = 0
+		for _, unit in ipairs(got) do
+			if unit == "nameplate3" then n = n + 1 end
+			truthy(unit == "nameplate3" or unit == "all", unit)
+		end
+		truthy(n >= 1)
+		eq(slot("nameplate3").advice, "COACH_SHORT_WARNING")
+	end)
+end)

@@ -12,7 +12,7 @@ most; nothing is read twice and the cost stays within the budget.
 *State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 done (the data in the core, behind the
 `platethreat` switch, off); M15.3 done (the badge and the texts drawn by the module, still behind the switch);
 M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the Coach's short advice on one plate); M15.6 done (the in-game checklist, not run yet); M15.R done (`v0.15.0`, `plates` and `platethreat` on).
-M15.7 (one advice per plate) added on 2026-12-06 by the owner's decision, not built yet.*
+M15.7 (one advice per plate) added on 2026-12-06 by the owner's decision, done the same day (no switch of its own; it goes out with the next release).*
 
 > **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
 > the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
@@ -222,12 +222,12 @@ owner asks for after it (SPEC-00 D63).
   above the name* off or the demo remove every plate advice as today. The manual (*Plateswarden* and *Threat Coach*,
   both languages) and a preview with several plates advising at once.
 - Done when:
-  - [ ] With mob A in DANGER and mob B in WARNING (as a DPS) A shows *Stop damage* and B *Ease off* at the same time,
+  - [x] With mob A in DANGER and mob B in WARNING (as a DPS) A shows *Stop damage* and B *Ease off* at the same time,
     whatever the strip says; a SAFE plate shows nothing except the strip's mob under Q99; a tank sees *Take it back* on
     each mob a non-tank holds and *Margin shrinking* on each mob with a WARNING margin.
-  - [ ] A rule never fires on a plate whose source lacks its data; cooldowns hold per plate; the strip shows the same
+  - [x] A rule never fires on a plate whose source lacks its data; cooldowns hold per plate; the strip shows the same
     tip as before for the same data; with the Coach off nothing is drawn.
-  - [ ] One second with 40 plates, each with an advice and a tool, stays within the budget of SPEC-10 §15.9 (660 000
+  - [x] One second with 40 plates, each with an advice and a tool, stays within the budget of SPEC-10 §15.9 (660 000
     instructions and 48 bytes in the mock client).
 - Tests: `test_plate_advice.lua` (several plates at once, per role and per source; the cooldown per plate; Q99; the
   tool per plate; the switch and the settings off); additions to `test_coach.lua` (the per-plate judgment against the
@@ -235,3 +235,22 @@ owner asks for after it (SPEC-00 D63).
   and `Tests/long/test_plate_budget.lua` (the cost with an advice on every plate), `test_diagnostics.lua`.
 - Real client: a pull of several mobs as DPS, healer and tank: does each mob in WARNING or DANGER show its own advice,
   and are many advices readable together? (a line for `docs/checklists/M15.md`).
+- *Done (2026-12-06)*: `CoachRules.JudgePlate` (with `NewState`, `NewCandidate`, `PlateIdle`, `SafeAdvice`) asks the
+  strip's own rules, in order of priority, on a context that `Data/PlateThreat.lua` makes from the plate's record (reused
+  tables, nothing allocated); no signal rule (T8, T9, D6, D7) and no A1; a rule whose data the source lacks simply does
+  not hold (D3 and T4 need a trend and a time: the monitor's and the tracker's plates; T1 and T6 need a known holder).
+  COA-03 per plate lives in the slot (`ps.rule`, `ps.left`, `ps.waiting`) and restarts with the mob and the fight. Each
+  slot has `advice`, `tool` (positive: the strip's tool; negative: the tool of the plate's rule) and `adviceRule`; the
+  plate of the strip's mob takes the strip's tip, from SAFE only a prediction or the mark alone (Q99,
+  `CoachRules.SafeAdvice`). `Coach.PlateTool` chooses one tool per rule, shared by its plates; a `protect` (T3, T5) needs
+  the unit and has no tool on a plate ([Q104](../specs/SPEC-09-risks-open-questions.md), proposed answer applied);
+  `AbilityBook.WatchAlso` keeps those tools checked with the readiness events. A plate read by itself is judged again
+  only when what it shows changes or a rule waits for its cooldown. The view draws the line on every plate that has
+  one and hands the game's cooldown to every line with a tool; the *Advice above the name* note says *on each plate in
+  Warning or Danger*. `/atw debug`: *advice: 2 (D2 1, D4 1)*. Cost: one second with 40 plates, each judged, costs the
+  data module 157 000 instructions (of 220 000) and 0 bytes; with an advice and a tool drawn on every plate 463 000 (of
+  660 000) and 0 bytes. Tests: `test_plate_advice.lua` rewritten (several plates at once by role and source, cooldown and
+  priority per plate, Q99, the strip's own judgment equal to the plate's, the tool per plate, switches and settings),
+  additions to `test_coach.lua`, `test_plate_threat.lua`, `test_plate_frame.lua`, `test_ability_book.lua`,
+  `test_diagnostics.lua` and `Tests/long/test_plate_budget.lua`: 2994 tests in 73 files, 3084 in 86 files with `--long`, all passing. Preview `plates-advice` redrawn; manual and
+  checklist updated. Not tried in the game.

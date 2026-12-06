@@ -108,13 +108,26 @@ and it says *Not enough data for advice* (with why) when the game does not give 
 Which threat data WoW Forever gives is still being checked: with *state only* data the messages have no numbers, and
 with unreadable data there is nothing to alert about.
 
+## The Coach on the plates
+
+> **New in the next release.** Not verified in the game.
+
+With [[Plateswarden|Plateswarden#your-threat-on-the-plates]] the Coach also speaks **on the plates**: above the name of
+each mob in Warning or Danger stands a short advice about that mob (*Ease off*, *Stop damage*, *Take it back*, *Margin
+shrinking*…), judged on that mob with the same rules as the strip and in the colour of its badge, at the same time on
+as many mobs as need it. The strip still shows **one** advice, as before, and its mob's plate shows the same one. The
+rules about several mobs or about recorded drops stay in the strip. The *Advice above the name* option turns the plates'
+advice off; with the Coach off there is none.
+
 ## Class-aware advice
 
 > **New in `v0.16.0`.** Not verified in the game; the [[Advice card|Settings#advice]] turns it off.
 
 In Warning and Danger the Coach can add to its advice **one ability your character knows**, for its threat. Its icon,
 with the game's own cooldown drawn on it, and its name (from the game, in the game's language) stand at the right of
-the advice in the strip; on a Plateswarden plate they follow the short words above the name. The general advice stays as
+the advice in the strip; on a Plateswarden plate they follow the short words above the name, on each plate that allows
+one (the same ability may stand on several plates; a tool that needs another player, as *Protects another*, stays in
+the strip). The general advice stays as
 it is, word for word.
 
 | Kind | For | When | The tooltip says |

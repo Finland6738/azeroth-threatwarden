@@ -44,7 +44,7 @@ feasibility check and may close there as *not feasible*.
 **2026-12-06 (plan):** by the owner's decisions after comparing the plates with their mockup, **M15.7** puts its own
 short advice on every plate in WARNING or DANGER (SPEC-00 D61, [SPEC-09 Q82](docs/specs/SPEC-09-risks-open-questions.md)),
 and milestone **M18** adds call icons with a glossary (D62, open questions Q100–Q103). Order of the chain (D63):
-M15.7 next, then M17.2–M17.6, then M18; every release waits for the owner's word; `v1.0.0` follows M18.
+M15.7 (done, 2026-12-06), then M17.2–M17.6, then M18; every release waits for the owner's word; `v1.0.0` follows M18.
 
 **2026-12-06:** `v0.16.0` turns `classadvice` **on**, by the owner's word, before probe P15 and the M16 checklist
 ([SPEC-09 Q90](docs/specs/SPEC-09-risks-open-questions.md)).

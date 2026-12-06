@@ -437,4 +437,79 @@ function CoachRules.For(role)
 	return role == "tank" and CoachRules.TANK or CoachRules.OTHER
 end
 
+---------------------------------------------------------------------------------------------------------------------
+-- One advice per plate (M15.7, SPEC-10 §15.7, SPEC-04 §2.3, D61)
+---------------------------------------------------------------------------------------------------------------------
+-- The judgment of one plate: the same rules as the strip's (the tables above, tested with a context made from the
+-- plate's own record by Data/PlateThreat.lua), asked in order of priority for the Coach role of the plate. No rule of a
+-- `signal` (T8, T9, D6, D7: they speak of recorded drops or of several mobs together, not of one plate's record), no A1
+-- (a plate with nothing to say says nothing). A rule whose data the plate's source lacks does not hold (every rule
+-- already requires what it reads: D3 and T4 a trend and a time, T1 a known holder). COA-03 per plate: `state` is the
+-- plate's own { rule = the id shown or false, left = rule id -> when it left the plate, waiting = a rule held at the last
+-- judgment but waited for its cooldown }; a rule with a cooldown that
+-- leaves the plate does not come back before it, and a rule interrupted by a higher fact without a cooldown keeps none.
+-- Nothing is allocated. Returns the rule shown (its candidate tip is in `out`, as `test` leaves it) or nil.
+CoachRules.PLATE_EPSILON = 1e-9
+
+function CoachRules.NewState()
+	local left = {}
+	for id in pairs(CoachRules.BY_ID) do left[id] = -math.huge end
+	return { rule = false, left = left, waiting = false }
+end
+
+-- A candidate tip table to hand to JudgePlate (reused by the caller).
+function CoachRules.NewCandidate()
+	return { message = false, reason = false, otherKey = false, category = false, confidence = false,
+		args = { 0, 0, 0 }, nargs = 0, reasonArgs = { 0, 0, 0 }, nreason = 0 }
+end
+
+-- The plate has no advice now (not WARNING or DANGER, the Coach off, ...): the rule shown leaves it.
+function CoachRules.PlateIdle(state, now)
+	state.waiting = false
+	local shown = state.rule
+	if shown then
+		state.left[shown] = now
+		state.rule = false
+	end
+end
+
+function CoachRules.JudgePlate(c, state, now, out)
+	local list = CoachRules.For(c.role)
+	local picked = nil
+	local shown, left = state.rule, state.left
+	state.waiting = false
+	for i = 1, #list do
+		local rule = list[i]
+		if not rule.signal and rule.test(c, out) then
+			if rule.id == shown or rule.cooldown <= 0 or now - left[rule.id] >= rule.cooldown - CoachRules.PLATE_EPSILON then
+				picked = rule
+				break
+			end
+			state.waiting = true   -- it holds but waits for its cooldown: judged again at the next pass
+		end
+	end
+	if not picked then
+		if shown then   -- the rule shown leaves the plate (its cooldown starts); `waiting` stays as the loop set it
+			left[shown] = now
+			state.rule = false
+		end
+		return nil
+	end
+	if picked.id ~= shown then
+		-- a rule interrupted by a fact of higher priority without a cooldown did not end: it keeps no cooldown
+		if shown and not (picked.priority > CoachRules.BY_ID[shown].priority and picked.cooldown <= 0) then
+			left[shown] = now
+		end
+		state.rule = picked.id
+	end
+	return picked
+end
+
+-- May the strip's tip (message, rule) stay on the plate of its mob while that plate is SAFE (Q99)? The predictions
+-- D3, T4 and T8 do; the reassurances without a short form (T7, D5, T9: the `coach` mark alone) do; nothing else.
+function CoachRules.SafeAdvice(message)
+	if CoachRules.PREDICTED[message] or CoachRules.SIGNAL_PREDICTED[message] then return true end
+	return CoachRules.SHORT[message] == false and message ~= "COACH_INSUFFICIENT"
+end
+
 if ns.addon then ns.addon.CoachRules = CoachRules end

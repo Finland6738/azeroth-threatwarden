@@ -1641,3 +1641,98 @@ describe("class-aware advice off (CA-10): the Coach of before", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- One advice per plate (M15.7, SPEC-04 §2.3, SPEC-10 §15.7): the per-plate judgment of CoachRules
+---------------------------------------------------------------------------------------------------------------------
+describe("CoachRules.JudgePlate: the rules of the strip on one plate's record (M15.7)", function()
+	local function R() return Mock.ns.CoachRules end
+
+	-- A context of one plate, as Data/PlateThreat.lua makes it.
+	local function plate(over)
+		local me = { present = true, stale = false, state = "WARNING", stateReason = nil, isHolder = false, isTank = false,
+			record = { mode = "values", scaledPercent = 84, role = "DAMAGER", unitKey = false } }
+		local c = { me = me, role = "dps", holder = { present = true, isTank = true, record = { unitKey = false } },
+			second = nil, others = 1, warning = 80, danger = 90 }
+		for k, v in pairs(over or {}) do
+			if k == "me" then for kk, vv in pairs(v) do me[kk] = vv end else c[k] = v end
+		end
+		return c
+	end
+
+	it("asks the rules of the plate's role in order of priority, and none of a signal", function()
+		local state, out = R().NewState(), R().NewCandidate()
+		eq(R().JudgePlate(plate(), state, 0, out).id, "D4")
+		eq(out.message, "COACH_WARNING")
+		local c = plate{ me = { state = "DANGER", record = { mode = "values", scaledPercent = 95 } } }
+		eq(R().JudgePlate(c, state, 0.1, out).id, "D2")
+		c.role = "healer"
+		eq(R().JudgePlate(c, state, 0.2, out).id, "D2")
+		eq(out.message, "COACH_DANGER_HEALER")
+		for _, id in ipairs({ "T8", "T9", "D6", "D7" }) do
+			truthy(R().BY_ID[id].signal, id .. " belongs to the strip")
+		end
+	end)
+
+	it("lets a rule not hold when its data is missing: D3 without a trend, T4 without the second, T1 without a holder", function()
+		local state, out = R().NewState(), R().NewCandidate()
+		-- D3: a WARNING predicted without a trend or a time is no D3 (the plate's own read has none)
+		local c = plate{ me = { stateReason = "predicted", state = "WARNING" } }
+		isNil(R().JudgePlate(c, state, 0, out), "predicted without a time holds nothing")
+		c.me.trend, c.me.trendConfidence, c.me.predictedIn = 4, "high", 3
+		eq(R().JudgePlate(c, state, 1, out).id, "D3")
+		-- T4: the tank holds, WARNING, without the second's time
+		local t = plate{ role = "tank", me = { isHolder = true, isTank = true, state = "WARNING" } }
+		t.holder = t.me
+		local rule = R().JudgePlate(t, R().NewState(), 0, out)
+		eq(rule.id, "T5")
+		t.second = { present = true, stale = false, overtakeIn = 4, trend = 3, trendConfidence = "high",
+			record = { mode = "values", scaledPercent = false } }
+		eq(R().JudgePlate(t, R().NewState(), 0, out).id, "T4")
+		t.second.trendConfidence = "low"
+		eq(R().JudgePlate(t, R().NewState(), 0, out).id, "T5", "a low confidence is no prediction (COA-02)")
+		-- T1: DANGER lost-aggro without the holder known
+		local lost = plate{ role = "tank",
+			me = { isTank = true, state = "DANGER", stateReason = "lost-aggro", record = { mode = "values", role = "TANK" } } }
+		lost.holder = nil
+		isNil(R().JudgePlate(lost, R().NewState(), 0, out))
+		lost.holder = { present = true, isTank = false, record = { unitKey = false } }
+		eq(R().JudgePlate(lost, R().NewState(), 0, out).id, "T1")
+	end)
+
+	it("keeps the cooldown per plate: a rule that left a plate waits there, another plate is free", function()
+		local a, b, out = R().NewState(), R().NewState(), R().NewCandidate()
+		local warn = plate()
+		eq(R().JudgePlate(warn, a, 0, out).id, "D4")
+		R().PlateIdle(a, 2)   -- D4 leaves plate a at t = 2
+		isNil(R().JudgePlate(warn, a, 5, out), "D4 waits 8 s on the plate it left")
+		truthy(a.waiting, "the plate says a rule waits: it is judged again at the next pass")
+		eq(R().JudgePlate(warn, b, 5, out).id, "D4", "another plate has no cooldown")
+		falsy(b.waiting)
+		eq(R().JudgePlate(warn, a, 10, out).id, "D4", "back after its cooldown")
+		falsy(a.waiting)
+	end)
+
+	it("does not give a cooldown to a rule interrupted by a fact without one, and gives it to one interrupted by a rule with one", function()
+		local state, out = R().NewState(), R().NewCandidate()
+		local warn = plate()
+		eq(R().JudgePlate(warn, state, 0, out).id, "D4")
+		local danger = plate{ me = { state = "DANGER", record = { mode = "values", scaledPercent = 95 } } }
+		eq(R().JudgePlate(danger, state, 1, out).id, "D2")
+		eq(R().JudgePlate(warn, state, 2, out).id, "D4", "D4 was interrupted by D2 (no cooldown): back at once")
+		-- D3 (priority 80, cooldown 8) takes the place of D4 (60): D4 then has a cooldown
+		local rising = plate{ me = { trend = 4, trendConfidence = "high", predictedIn = 3, stateReason = "predicted" } }
+		eq(R().JudgePlate(rising, state, 3, out).id, "D3")
+		isNil(R().JudgePlate(warn, state, 4, out), "D4 was ended by a rule with a cooldown: it waits 8 s on this plate")
+		eq(R().JudgePlate(warn, state, 11.5, out).id, "D4")
+	end)
+
+	it("says which messages a SAFE strip's mob may keep (Q99): the predictions and the reassurances, nothing else", function()
+		local yes = { "COACH_RISING", "COACH_RISING_HEALER", "COACH_TANK_OVERTAKE", "COACH_TANK_OVERTAKE_MOB",
+			"COACH_TANK_SAFE", "COACH_SAFE", "COACH_SAFE_STATE", "COACH_TANK_DROP", "COACH_TANK_DROP_RAW" }
+		local no = { "COACH_WARNING", "COACH_DANGER", "COACH_AGGRO", "COACH_TANK_OTHER", "COACH_SPREAD", "COACH_DROP",
+			"COACH_INSUFFICIENT", "COACH_TANK_WARNING" }
+		for _, m in ipairs(yes) do truthy(R().SafeAdvice(m), m) end
+		for _, m in ipairs(no) do falsy(R().SafeAdvice(m), m) end
+	end)
+end)

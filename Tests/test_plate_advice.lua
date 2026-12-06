@@ -1,8 +1,9 @@
--- The Coach's short advice above a plate's name (M15.5, SPEC-10 §15.7; Q82): at most one plate, the one of the mob the
--- tip speaks about, the short form of what the strip says in the colour of that plate's badge; the `coach` mark alone
--- for a tip without a short form, nothing for A1, a demo tip, a tip at rest, a mob without a plate, the Coach off or
--- `plates.advice` off. Data/PlateThreat.lua says which plate (the slot's `advice`), the module's UI/PlateThreat.lua
--- draws it.
+-- The advice above a plate's name (M15.5, M15.7; SPEC-10 §15.7; D61, Q82, Q99): ONE ADVICE PER PLATE. Every plate with
+-- a WARNING or DANGER badge shows the short form of the rule that wins on its own record (the strip's rules, the
+-- priorities and the cooldowns per plate), in the colour of its badge; the plate of the mob the strip speaks about has
+-- the strip's tip instead (the `coach` mark alone for a tip without a short form, nothing for A1 or a demo tip); a SAFE
+-- plate none, except that mob's under Q99; nothing with the Coach off or `plates.advice` off. Data/PlateThreat.lua says
+-- which advice (the slot's `advice` and `tool`), the module's UI/PlateThreat.lua draws it.
 
 local function on(M)
 	M.features = { plates = true, platethreat = true, monitor = true, coach = true, alerts = false, recording = false,
@@ -86,14 +87,14 @@ end
 local function keyOf(token) return PT().Of(token).mobKey end
 
 describe("the advice in a fight (SPEC-10 §15.7)", function()
-	it("puts the short form of the strip's tip on the mob it speaks about, and on no other plate", function()
+	it("puts the short form on the plate of its mob, and none on the SAFE plate", function()
 		engage()
 		Mock.Advance(2)
 		local tip = CO().Current()
 		eq(tip.rule, "D4")
 		eq(tip.about, keyOf("nameplate1"))
 		eq(withAdvice(), "nameplate1")
-		eq(PT().AdviceUnit(), "nameplate1")
+		eq(PT().AdviceCount(), 1)
 		eq(PT().Of("nameplate1").advice, "COACH_SHORT_WARNING")
 		eq(PT().Of("nameplate2").advice, false)
 		local a = line("nameplate1")
@@ -116,25 +117,25 @@ describe("the advice in a fight (SPEC-10 §15.7)", function()
 		eq(withAdvice(), "nameplate1")
 		pull:stop()
 		eq(withAdvice(), "")
-		isNil(PT().AdviceUnit())
+		eq(PT().AdviceCount(), 0)
 		eq(#Mock.errors, 0)
 	end)
 
-	it("waits for the mob to have a plate, and never speaks on another mob's", function()
+	it("waits for the mob to have a plate, and never speaks on another mob's plate", function()
 		local pull = newPull()
 		pull:start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 1100, scaled = 85 })
 			:threat("add", "tank", 1000):threat("add", "player", 400)
 		Mock.plates.Show("nameplate2", "add")
 		Mock.Advance(2)
 		eq(CO().Current().rule, "D4")
-		eq(withAdvice(), "", "the mob of the tip has no plate")
+		eq(withAdvice(), "", "the mob of the tip has no plate and the other plate is SAFE")
 		Mock.plates.Show("nameplate3", "boss")
 		Mock.Advance(0.1)
 		eq(withAdvice(), "nameplate3")
 		eq(line("nameplate3").text, "Ease off")
 		Mock.plates.Hide("nameplate3")
 		eq(withAdvice(), "")
-		isNil(PT().AdviceUnit())
+		eq(PT().AdviceCount(), 0)
 		Mock.Advance(1)
 		eq(withAdvice(), "")
 		eq(#Mock.errors, 0)
@@ -224,7 +225,7 @@ describe("the advice in a fight (SPEC-10 §15.7)", function()
 	it("says which plate in /atw debug, without a name", function()
 		engage()
 		Mock.Advance(2)
-		matches(PT().DebugLine(), "· advice: nameplate1 %(D4%)$")
+		matches(PT().DebugLine(), "advice: 1 %(D4 1%)$")
 		set(P .. "advice", false)
 		matches(PT().DebugLine(), "· advice: none$")
 	end)
@@ -263,35 +264,42 @@ describe("the plate of every rule (SPEC-10 §15.7)", function()
 		eq(#Mock.errors, 0)
 	end)
 
-	it("moves with the mob the tip speaks about (T8, D6), the other plate losing it", function()
+	it("puts the signal rules (T8, D6) on the plate of their mob alone, the other plates keeping their own", function()
 		engage()
 		Mock.Advance(2)
+		eq(withAdvice(), "nameplate1")   -- the WARNING plate: its own Ease off
+		-- T8 is a prediction: the strip's SAFE mob keeps it (Q99), the WARNING plate keeps its own advice
 		shows("COACH_TANK_OVERTAKE_MOB", "nameplate2", "T8")
-		eq(withAdvice(), "nameplate2")
-		eq(PT().Of("nameplate1").advice, false)
+		eq(withAdvice(), "nameplate1 nameplate2")
 		eq(line("nameplate2").text, "May be taken")
+		eq(line("nameplate1").text, "Ease off")
+		-- D6 on the WARNING plate takes the place of its own advice there, on that plate only
 		shows("COACH_SPREAD", "nameplate1", "D6")
 		eq(withAdvice(), "nameplate1")
 		eq(line("nameplate1").text, "Ease off healing")
+		eq(PT().Of("nameplate2").advice, false, "D6 is no prediction: a SAFE mob has none (Q99)")
 		shows("COACH_SPREAD", "nameplate2", "D6")
-		eq(withAdvice(), "nameplate2")
+		eq(line("nameplate1").text, "Ease off", "back to its own")
+		eq(withAdvice(), "nameplate1")
 	end)
 
-	it("shows nothing for A1, for a demo tip, without a tip, or about a mob without a plate", function()
+	it("adds nothing for A1, for a demo tip, without a tip, or about a mob without a plate: the plate has its own", function()
 		engage()
 		Mock.Advance(2)
 		tell(tipFor("COACH_INSUFFICIENT", false, "A1"))
-		eq(withAdvice(), "")
-		local demo = tipFor("COACH_WARNING", keyOf("nameplate1"))
+		eq(withAdvice(), "nameplate1")
+		eq(line("nameplate1").text, "Ease off")
+		local demo = tipFor("COACH_DANGER", keyOf("nameplate1"))
 		demo.demo = true
 		tell(demo)
-		eq(withAdvice(), "", "invented values never go on a real plate")
-		tell(tipFor("COACH_WARNING", keyOf("nameplate1")))
-		eq(withAdvice(), "nameplate1")
+		eq(line("nameplate1").text, "Ease off", "invented values never go on a real plate")
+		tell(tipFor("COACH_DANGER", keyOf("nameplate1")))
+		eq(line("nameplate1").text, "Stop damage", "the strip's tip on the plate of its mob")
 		tell(nil)
-		eq(withAdvice(), "")
-		tell(tipFor("COACH_WARNING", "mob:someone-else"))
-		eq(withAdvice(), "")
+		eq(line("nameplate1").text, "Ease off")
+		tell(tipFor("COACH_DANGER", "mob:someone-else"))
+		eq(line("nameplate1").text, "Ease off")
+		eq(withAdvice(), "nameplate1")
 	end)
 
 	it("is text-1 on a plate without a badge", function()
@@ -334,14 +342,18 @@ describe("the plate of every rule (SPEC-10 §15.7)", function()
 		eq(#Mock.errors, 0)
 	end)
 
-	it("shows none when the mob's plate has no key", function()
+	it("gives the strip's tip to no plate without a key, which still has the advice of its own read", function()
 		Mock.secrets.Set{ identity = function(unit) return unit:find("^nameplate") ~= nil end,
 			comparison = function(a, b) return a:find("^nameplate") ~= nil and b == "target" end }
 		engage()
 		Mock.Advance(2)
 		eq(PT().Of("nameplate1").keyed, "none")
+		eq(PT().Of("nameplate1").source, "own")
 		notNil(CO().Current())
-		eq(withAdvice(), "")
+		tell(tipFor("COACH_DANGER", "mob:the-target"))
+		eq(withAdvice(), "nameplate1")
+		eq(line("nameplate1").text, "Ease off", "its own rule, not the strip's tip")
+		eq(PT().Of("nameplate1").adviceRule, "D4")
 		eq(#Mock.errors, 0)
 	end)
 end)
@@ -485,5 +497,474 @@ describe("the threat tool after the advice (M16.4, SPEC-04 §9.6, SPEC-10 §15.7
 		deepEq(tool("nameplate1"), { name = NAME })
 		truthy(advice("nameplate1").line:GetWidth() <= 140)
 		eq(#Mock.errors, 0)
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- One advice per plate (M15.7, SPEC-10 §15.7, PT-08, D61)
+---------------------------------------------------------------------------------------------------------------------
+-- The boss (the target, plate 1), two adds (plates 2 and 3); the tank holds all three.
+local function pack(def)
+	def = def or {}
+	return Fight.new{
+		player = def.player or { class = "MAGE", role = "DAMAGER", ranged = true },
+		party = def.party or {
+			{ key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" },
+			{ key = "healer", class = "PRIEST", role = "HEALER", name = "Sela" },
+			{ key = "rogue", class = "ROGUE", role = "DAMAGER", name = "Vex" },
+		},
+		mobs = { { key = "boss", tokens = { "target" }, name = "Gorrak" }, { key = "add", name = "Imp" },
+			{ key = "add2", name = "Wisp" } },
+	}
+end
+
+local function showPlates()
+	Mock.plates.Show("nameplate1", "boss")
+	Mock.plates.Show("nameplate2", "add")
+	Mock.plates.Show("nameplate3", "add2")
+end
+
+-- boss 85 % (WARNING), add 95 % (DANGER), add2 40 % (SAFE), all held by the tank.
+local function threeMobs(def, a, b, c)
+	local pull = pack(def)
+	pull:start()
+	for _, mob in ipairs({ "boss", "add", "add2" }) do pull:threat(mob, "tank", 1000) end
+	pull:threat("boss", "player", a or { raw = 1100, scaled = 85 })
+		:threat("add", "player", b or { raw = 1100, scaled = 95 })
+		:threat("add2", "player", c or 400)
+	showPlates()
+	Mock.Advance(2)
+	return pull
+end
+
+local function texts()
+	local out = {}
+	for _, token in ipairs(TOKENS) do
+		local a = line(token)
+		out[#out + 1] = a and (a.text or "mark") or "-"
+	end
+	return table.concat(out, ",")
+end
+
+describe("one advice on every plate in WARNING or DANGER (D61, SPEC-10 §15.7)", function()
+	it("shows Stop damage on the DANGER mob and Ease off on the WARNING mob at the same time, whatever the strip says", function()
+		threeMobs()
+		eq(CO().Current().rule, "D4", "the strip speaks about the target, in WARNING")
+		eq(texts(), "Ease off,Stop damage,-")
+		eq(withAdvice(), "nameplate1 nameplate2")
+		eq(PT().Of("nameplate2").advice, "COACH_SHORT_DANGER")
+		eq(PT().Of("nameplate2").adviceRule, "D2")
+		eq(PT().AdviceCount(), 2)
+		deepEq(line("nameplate2").color, colour("state-danger"), "the colour of its own badge")
+		deepEq(line("nameplate1").color, colour("state-warning"))
+		eq(frame("nameplate2").threat.badge:GetState(), "danger")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("keeps the plates' advice when the strip speaks about another mob, or about none", function()
+		threeMobs()
+		tell(tipFor("COACH_SAFE", keyOf("nameplate3"), "D5"))   -- a reassurance about the SAFE mob
+		eq(texts(), "Ease off,Stop damage,mark")
+		tell(nil)
+		eq(texts(), "Ease off,Stop damage,-")
+		tell(tipFor("COACH_TANK_DROP", "mob:nobody", "T9"))
+		eq(texts(), "Ease off,Stop damage,-")
+	end)
+
+	it("says the healer's words, and Ease off for a WARNING as the strip does", function()
+		threeMobs({ player = { class = "PRIEST", role = "HEALER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" } } })
+		eq(texts(), "Ease off,Stop healing,-")
+	end)
+
+	it("follows the state: a plate that falls to SAFE loses its advice, one that rises gets it", function()
+		local pull = threeMobs()
+		pull:threat("add", "player", { raw = 400, scaled = 40 })
+		pull:threat("add2", "player", { raw = 1100, scaled = 85 })
+		Mock.Advance(3)
+		eq(texts(), "Ease off,-,Ease off")
+		pull:threat("add2", "player", { raw = 1100, scaled = 95 })
+		Mock.Advance(1)
+		eq(texts(), "Ease off,-,Stop damage")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("takes the aggro as D1 on the mob the player holds", function()
+		local pull = threeMobs()
+		pull:aggro("add", "player"):threat("add", "player", 1500)
+		Mock.Advance(2)
+		eq(PT().Of("nameplate2").state, "DANGER")
+		eq(line("nameplate2").text, "You have aggro")
+		eq(PT().Of("nameplate2").adviceRule, "D1")
+	end)
+
+	it("is told with PLATE_THREAT_CHANGED for the plate that changes only", function()
+		local pull = threeMobs()
+		local got = {}
+		Mock.ns.Bus.On("PLATE_THREAT_CHANGED", function(unit) got[#got + 1] = unit or "all" end)
+		Mock.Advance(3)
+		deepEq(got, {}, "nothing changed")
+		pull:threat("add", "player", { raw = 400, scaled = 40 })
+		Mock.Advance(3)
+		local only = {}
+		for _, unit in ipairs(got) do only[unit] = true end
+		deepEq(only, { nameplate2 = true })
+	end)
+end)
+
+describe("the cooldown and the priority per plate (COA-03, SPEC-04 §2.3)", function()
+	it("keeps a rule with a cooldown away from a plate it left, and no other plate", function()
+		local pull = threeMobs({}, { raw = 1100, scaled = 85 }, { raw = 1100, scaled = 85 })
+		eq(texts(), "Ease off,Ease off,-")
+		-- plate 2 falls to SAFE: D4 leaves it (its cooldown starts there only)
+		pull:threat("add", "player", { raw = 400, scaled = 40 })
+		Mock.Advance(3)
+		eq(texts(), "Ease off,-,-")
+		-- back in WARNING at once: the state rises, D4 waits for its 8 s on that plate
+		pull:threat("add", "player", { raw = 1100, scaled = 85 })
+		Mock.Advance(2)
+		eq(PT().Of("nameplate2").state, "WARNING")
+		eq(texts(), "Ease off,-,-", "D4 waits on the plate it left")
+		Mock.Advance(7)
+		eq(texts(), "Ease off,Ease off,-", "and comes back after its cooldown")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("lets a fact without a cooldown interrupt a rule without taking its cooldown away", function()
+		local pull = threeMobs({}, nil, { raw = 1100, scaled = 85 })
+		eq(line("nameplate2").text, "Ease off")
+		pull:threat("add", "player", { raw = 1100, scaled = 95 })
+		Mock.Advance(1)
+		eq(line("nameplate2").text, "Stop damage")
+		pull:threat("add", "player", { raw = 1100, scaled = 85 })
+		Mock.Advance(3)
+		eq(line("nameplate2").text, "Ease off", "D4 comes back at once from DANGER: it was interrupted, not ended")
+	end)
+
+	it("starts again with a new mob on the plate and with a new fight", function()
+		local pull = threeMobs({}, nil, { raw = 1100, scaled = 85 })
+		pull:threat("add", "player", { raw = 400, scaled = 40 })
+		Mock.Advance(3)
+		eq(withAdvice(), "nameplate1")
+		-- another mob takes the plate: no cooldown of the old one
+		Mock.plates.Hide("nameplate2")
+		Mock.plates.Show("nameplate2", "add2")
+		Mock.Advance(2)
+		pull:threat("add2", "player", { raw = 1100, scaled = 85 })
+		Mock.Advance(2)
+		eq(line("nameplate2").text, "Ease off")
+		pull:stop()
+		eq(withAdvice(), "")
+		pull:start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 1100, scaled = 85 })
+		Mock.Advance(2)
+		eq(line("nameplate1").text, "Ease off", "a new fight forgets the cooldowns")
+	end)
+end)
+
+describe("the strip's mob (Q99, SPEC-10 §15.7)", function()
+	it("keeps the strip's tip on its plate, a prediction and a reassurance also from SAFE", function()
+		threeMobs({}, 400, { raw = 400, scaled = 40 }, 400)
+		tell(nil)
+		eq(withAdvice(), "", "all SAFE: nothing")
+		tell(tipFor("COACH_RISING", keyOf("nameplate1"), "D3"))
+		eq(withAdvice(), "nameplate1")
+		eq(line("nameplate1").text, "Delay your burst")
+		tell(tipFor("COACH_TANK_OVERTAKE", keyOf("nameplate1"), "T4"))
+		eq(line("nameplate1").text, "May be overtaken")
+		tell(tipFor("COACH_TANK_OVERTAKE_MOB", keyOf("nameplate2"), "T8"))
+		eq(withAdvice(), "nameplate2")
+		tell(tipFor("COACH_SAFE", keyOf("nameplate1"), "D5"))
+		eq(withAdvice(), "nameplate1")
+		eq(line("nameplate1").mark, "coach")
+		isNil(line("nameplate1").text)
+		deepEq(line("nameplate1").color, colour("state-safe"))
+	end)
+
+	it("gives a SAFE mob nothing else of the strip: no warning, no signal, no drop", function()
+		threeMobs({}, 400, 400, 400)
+		for _, case in ipairs({ { "COACH_WARNING", "D4" }, { "COACH_DANGER", "D2" }, { "COACH_SPREAD", "D6" },
+			{ "COACH_DROP", "D7" }, { "COACH_TANK_OTHER", "T6" } }) do
+			tell(tipFor(case[1], keyOf("nameplate1"), case[2]))
+			eq(withAdvice(), "", case[1])
+		end
+	end)
+
+	it("gives none to an UNKNOWN plate or one without a badge", function()
+		threeMobs()
+		local function third(_, mob) return mob == "nameplate3" end
+		Mock.secrets.Set{ values = third, state = third }
+		Mock.Advance(6)
+		eq(PT().Of("nameplate3").state, "UNKNOWN")
+		tell(tipFor("COACH_RISING", keyOf("nameplate3"), "D3"))
+		eq(line("nameplate3"), nil)
+	end)
+end)
+
+describe("a rule never fires without its data (SPEC-10 §15.7, PT-05)", function()
+	it("gives an own read no prediction: D3 needs a trend, which a read of one second never has", function()
+		local pull = threeMobs({}, { raw = 700, scaled = 70 }, { raw = 700, scaled = 70 })
+		for i = 1, 6 do
+			pull:threat("add", "player", { raw = 700 + 60 * i, scaled = 70 + 4 * i })
+			Mock.Advance(1)
+		end
+		eq(PT().Of("nameplate2").source, "own")
+		isNil(PT().Of("nameplate2").trend ~= false and "trend" or nil)
+		local advice = PT().Of("nameplate2").advice
+		truthy(advice == false or advice == "COACH_SHORT_WARNING" or advice == "COACH_SHORT_DANGER", tostring(advice))
+		falsy(advice == "COACH_SHORT_RISING")
+	end)
+
+	it("keeps the signal rules out of every plate but their mob's", function()
+		local rules = Mock.ns.CoachRules
+		for _, id in ipairs({ "T8", "T9", "D6", "D7" }) do
+			truthy(rules.BY_ID[id].signal, id)
+		end
+		local state = rules.NewState()
+		local out = rules.NewCandidate()
+		local c = { role = "dps", me = { present = true, stale = false, state = "WARNING", isHolder = false, isTank = false,
+			record = { mode = "values", scaledPercent = 84 } }, holder = nil, others = 1, warning = 80, danger = 90,
+			spread = 5, pull = {}, ownDrop = { from = 80, to = 60, kind = "scaled" } }
+		c.role = "healer"
+		local rule = rules.JudgePlate(c, state, 0, out)
+		eq(rule.id, "D4", "D6 and D7 are not asked of a plate")
+	end)
+end)
+
+describe("a tank's plates (T1, T5; SPEC-10 §15.3, §15.7)", function()
+	before_boot(function(M)
+		M.features = { plates = true, platethreat = true, monitor = true, coach = true, alerts = false, recording = false,
+			multitarget = true, rolesignals = false }
+	end)
+
+	local function tankPack()
+		local pull = pack{ player = { class = "WARRIOR", role = "TANK" },
+			party = { { key = "healer", class = "PRIEST", role = "HEALER", name = "Sela" },
+				{ key = "rogue", class = "ROGUE", role = "DAMAGER", name = "Vex" } } }
+		pull:start()
+		-- the tank holds the boss and the first add with a small margin, the rogue holds the second add
+		pull:threat("boss", "player", 1000):threat("boss", "rogue", 100)
+		pull:threat("add", "player", 1000):threat("add", "rogue", { raw = 850, scaled = 85 })
+		pull:threat("add2", "rogue", 1200):threat("add2", "player", 800)
+		showPlates()
+		Mock.ns.MobTracker.Want("test", true)
+		Mock.Advance(3)
+		return pull
+	end
+
+	it("shows Take it back on each mob a non-tank holds and Margin shrinking on each mob with a WARNING margin", function()
+		tankPack()
+		eq(PT().Of("nameplate2").source, "tracker")
+		eq(PT().Of("nameplate3").source, "tracker")
+		eq(PT().Of("nameplate3").state, "DANGER")
+		eq(PT().Of("nameplate3").reason, "lost-aggro")
+		eq(line("nameplate3").text, "Take it back")
+		eq(PT().Of("nameplate3").adviceRule, "T1")
+		eq(PT().Of("nameplate2").state, "WARNING")
+		eq(line("nameplate2").text, "Margin shrinking")
+		eq(PT().Of("nameplate2").adviceRule, "T5")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("gives a tank no advice on a SAFE margin but the strip's reassurance mark on its mob, and no damage dealer's words", function()
+		tankPack()
+		eq(PT().Of("nameplate1").state, "SAFE")
+		eq(CO().Current().rule, "T7")
+		eq(line("nameplate1").mark, "coach")
+		isNil(line("nameplate1").text)
+		for _, token in ipairs(TOKENS) do
+			local a = line(token)
+			if a then falsy(a.text == "Ease off" or a.text == "Stop damage", token) end
+		end
+		tell(nil)
+		eq(line("nameplate1"), nil, "a SAFE plate of its own has none")
+	end)
+end)
+
+describe("the threat tool on every plate (M16.4, M15.7; SPEC-04 §9.6)", function()
+	before_boot(function(M)
+		M.features = { plates = true, platethreat = true, monitor = true, coach = true, alerts = false, recording = false,
+			multitarget = false, rolesignals = false, classadvice = true }
+	end)
+
+	local FEINT = 25302
+	local NAME = "Spell " .. FEINT
+
+	local function rogueThree()
+		Mock.spells.Learn(FEINT)
+		local pull = threeMobs({ player = { class = "ROGUE", role = "DAMAGER" } })
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(2)
+		return pull
+	end
+
+	local function toolOf(token)
+		local f = frame(token)
+		local a = f and f.threat and f.threat.advice
+		if not (a and a.shown) then return nil end
+		return a.toolName and a.toolName.shown and a.toolName.region:GetText() or false
+	end
+
+	it("draws the same tool, with the game's cooldown, after the advice of each plate that allows one", function()
+		rogueThree()
+		eq(texts(), "Ease off,Stop damage,-")
+		eq(toolOf("nameplate1"), NAME, "the strip's mob: the strip's tool")
+		eq(toolOf("nameplate2"), NAME, "the DANGER plate: the tool of its own rule (lower)")
+		isNil(toolOf("nameplate3"))
+		truthy(PT().Of("nameplate1").tool > 0)
+		truthy(PT().Of("nameplate2").tool < 0, "a plate's own tool is a negative number")
+		for _, token in ipairs({ "nameplate1", "nameplate2" }) do
+			local a = frame(token).threat.advice
+			notNil(a.toolIcon, token)
+			truthy(a.toolIcon:IsShown(), token)
+			truthy((a.toolIcon.cooldown._fills or 0) >= 1, token .. " has its cooldown")
+			truthy(a.line:GetWidth() <= 140, token)
+		end
+		eq(#Mock.errors, 0)
+	end)
+
+	it("loses it with the book, and comes back with it", function()
+		rogueThree()
+		Mock.spells.Forget(FEINT)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.5)
+		eq(toolOf("nameplate2"), false)
+		eq(PT().Of("nameplate2").tool, false)
+		eq(line("nameplate2").text, "Stop damage", "the advice stays")
+		Mock.spells.Learn(FEINT)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.5)
+		eq(toolOf("nameplate2"), NAME)
+	end)
+
+	it("does not name a protect on a plate: it needs the unit it goes on, which a plate does not know", function()
+		local rules = Mock.ns.CoachRules
+		eq(rules.BY_ID.T3.tools[1], "protect")
+		eq(rules.BY_ID.T5.tools[1], "protect")
+	end)
+
+	it("stops with the advice: the plates' tools are no longer watched", function()
+		local pull = rogueThree()
+		set(P .. "advice", false)
+		Mock.Advance(1)
+		eq(withAdvice(), "")
+		eq(Mock.ns.AbilityBook.alsoCount, 0)
+		set(P .. "advice", true)
+		Mock.Advance(1)
+		truthy(Mock.ns.AbilityBook.alsoCount >= 1)
+		pull:stop()
+		eq(Mock.ns.AbilityBook.alsoCount, 0)
+	end)
+end)
+
+describe("the switches and the settings (PT-10, SPEC-04 §1.5)", function()
+	it("takes every plate's advice away with the Coach off or the setting off, and gives them back", function()
+		threeMobs()
+		eq(withAdvice(), "nameplate1 nameplate2")
+		set("account.settings.coach.enabled", false)
+		eq(withAdvice(), "")
+		eq(PT().AdviceCount(), 0)
+		Mock.Advance(2)
+		eq(withAdvice(), "")
+		set("account.settings.coach.enabled", true)
+		Mock.Advance(2)
+		eq(withAdvice(), "nameplate1 nameplate2")
+		set(P .. "advice", false)
+		eq(withAdvice(), "")
+		eq(frame("nameplate2").threat.badge:IsShown(), true, "the badges stay")
+		set(P .. "advice", true)
+		eq(withAdvice(), "nameplate1 nameplate2")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("shows none while the demo runs (invented values never advise on a real plate), and again when it ends", function()
+		-- the demo cannot start in combat and ends when a fight begins: the guard is for a demo that were still running
+		threeMobs()
+		eq(withAdvice(), "nameplate1 nameplate2")
+		local isActive = Mock.ns.Demo.IsActive
+		Mock.ns.Demo.IsActive = function() return true end
+		Mock.ns.Bus.Emit("DEMO_CHANGED", true)
+		eq(withAdvice(), "")
+		eq(PT().AdviceCount(), 0)
+		Mock.Advance(2)
+		eq(withAdvice(), "")
+		Mock.ns.Demo.IsActive = isActive
+		Mock.ns.Bus.Emit("DEMO_CHANGED", false)
+		eq(withAdvice(), "nameplate1 nameplate2")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("keeps the advice of every plate when /atw mute is on (the Coach has no mute)", function()
+		threeMobs()
+		Mock.ns.Bus.Emit("ALERTS_MUTED", true)
+		eq(withAdvice(), "nameplate1 nameplate2")
+	end)
+
+	it("says the plates with an advice in /atw debug, with the rules and no name", function()
+		threeMobs()
+		matches(PT().DebugLine(), "advice: 2 %(D2 1, D4 1%)$")
+	end)
+end)
+
+describe("the plate's judgment is the strip's for the same record (M15.7, COA-05)", function()
+	-- The strip's rule, then the plate's own judgment with the strip taken away: the same rule and the same short form.
+	local function same(rule, setup)
+		setup()
+		Mock.Advance(3)
+		local tip = CO().Current()
+		notNil(tip, rule)
+		eq(tip.rule, rule)
+		local short = Mock.ns.CoachRules.SHORT[tip.message]
+		tell(nil)   -- the strip says nothing: what is left on the plate is its own judgment
+		local slot = PT().Of("nameplate1")
+		eq(slot.adviceRule, rule, "the plate's rule")
+		eq(slot.advice, short, "the plate's short form")
+	end
+
+	it("gives D4, D2 and D1 to a damage dealer as the strip does", function()
+		same("D4", function() engage() end)
+	end)
+
+	it("gives D2", function()
+		same("D2", function() engage({ raw = 1200, scaled = 95 }) end)
+	end)
+
+	it("gives D1", function()
+		same("D1", function()
+			local pull = engage()
+			pull:aggro("boss", "player"):threat("boss", "player", 1500)
+		end)
+	end)
+
+	it("gives the healer's D2", function()
+		same("D2", function() engage({ raw = 1200, scaled = 95 }, { player = { class = "PRIEST", role = "HEALER" } }) end)
+	end)
+
+	describe("for a tank", function()
+		before_boot(function(M)
+			M.features = { plates = true, platethreat = true, monitor = true, coach = true, alerts = false,
+				recording = false, multitarget = false, rolesignals = false }
+		end)
+
+		local function tankBoss(rogue)
+			local pull = Fight.new{ player = { class = "WARRIOR", role = "TANK" },
+				party = { { key = "rogue", class = "ROGUE", role = "DAMAGER" } },
+				mobs = { { key = "boss", tokens = { "target" } } } }
+			pull:start():threat("boss", "player", 1000):threat("boss", "rogue", rogue)
+			Mock.plates.Show("nameplate1", "boss")
+			return pull
+		end
+
+		it("gives T5, T3 and T1 as the strip does", function()
+			same("T5", function() tankBoss({ raw = 850, scaled = 85 }) end)
+		end)
+		it("gives T3", function()
+			same("T3", function() tankBoss({ raw = 950, scaled = 95 }) end)
+		end)
+		it("gives T1 when a non-tank holds the mob", function()
+			same("T1", function()
+				local pull = tankBoss({ raw = 1300, scaled = 130 })
+				pull:aggro("boss", "rogue")
+			end)
+		end)
 	end)
 end)

@@ -5,18 +5,37 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **One advice per plate** (M15.7, the owner's decision of 2026-12-06; no switch of its own: it lives under
+  `platethreat` and the *Advice above the name* setting, in the next release). Every enemy plate whose badge is
+  **Warning or Danger** now shows **its own** short advice above its name, judged on that mob with the Coach's rules
+  for your role and in the colour of that plate's badge: for example *Stop damage* on one mob and *Ease off* on another
+  at the same time, whatever the Coach strip says about your target; a tank sees *Take it back* on each mob a non-tank
+  holds and *Margin shrinking* on each mob with a shrinking margin. Safe, unknown and unread mobs show none, except
+  the mob the strip speaks about, which keeps the strip's tip (also while Safe for a prediction, or the Coach mark
+  alone for a reassurance: [SPEC-09 Q99](docs/specs/SPEC-09-risks-open-questions.md), proposed answer applied).
+  Priorities and cooldowns are per plate (an *Ease off* that leaves a plate waits 8 s before it comes back **on that
+  plate**); a rule that needs data a plate's source does not give (a trend, a time to pull, who holds the mob) does
+  not fire there; the rules about several mobs or recorded drops stay in the strip. With *Class-aware advice* each
+  plate that allows one shows the character's threat tool after the words, the same ability on several plates with the
+  game's cooldown. The Coach strip does not change; the Coach off, the setting off or the demo remove every plate
+  advice as before. `/atw debug` (*Nameplates*) counts the plates with an advice and their rules, never a name. One
+  second with 40 plates, each with an advice and a tool, stays in the budget (data 157 000 instructions of 220 000 and
+  0 bytes; with the drawing 463 000 of 660 000 and 0 bytes, mock client). Manual pages *Plateswarden* and *Alerts and
+  Coach* in both languages, preview `plates-advice` redrawn with several plates advising at once, line for the
+  M15 in-game checklist. SPEC-10 §15.7 and PT-08, SPEC-04 §2.3, §9.6, SPEC-09 Q82 and Q99 updated. Not tried in the
+  game.
+
 ### Planned (2026-12-06, nothing is built yet)
 
-- Roadmap: two decisions of the owner after comparing the plates with their original mockup. **One advice per
-  plate** (step M15.7, no switch, in the next release): every mob in WARNING or DANGER will show **its own** short
-  advice above its name, judged on that mob with the Coach's rules for your role (for example *Stop damage* on one
-  mob and *Ease off* on another at the same time); SAFE mobs show none, and the Coach strip does not change. **Call
-  icons** (milestone M18, `v0.18.0`, behind the new `callicons` switch): each engaged mob that a non-tank took from
-  the tank gets an icon of the addon's own, different from the other loose mobs and chosen from the mob itself, so
-  everyone with Threatwarden sees the same icon with no messages between players; it goes away when the tank takes
-  the mob back; a glossary of short names in English and Italian to call the mob in voice chat; never a game icon or
-  raid marker. Order: M15.7, then M17.2–M17.6, then M18. SPEC-00 D61–D63, SPEC-09 Q82 decided, R23 and Q99–Q103,
-  SPEC-10 §15.7 and §16 (planned), SPEC-04 §2.3, §9.6, §10.5, ADR 0014 updated.
+- Roadmap: a decision of the owner after comparing the plates with their original mockup. **Call icons** (milestone
+  M18, `v0.18.0`, behind the new `callicons` switch): each engaged mob that a non-tank took from the tank gets an icon
+  of the addon's own, different from the other loose mobs and chosen from the mob itself, so everyone with
+  Threatwarden sees the same icon with no messages between players; it goes away when the tank takes the mob back; a
+  glossary of short names in English and Italian to call the mob in voice chat; never a game icon or raid marker.
+  Order: M15.7 (done), then M17.2–M17.6, then M18. SPEC-00 D62–D63, R23 and Q100–Q103, SPEC-10 §16 (planned), ADR 0014
+  updated.
 
 ### For a later release (`v0.17.0`, behind the `tactics` switch)
 

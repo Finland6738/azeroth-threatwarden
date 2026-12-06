@@ -44,17 +44,25 @@ Two options of the [[Settings|Settings#plateswarden]] card change how it looks, 
 
 ![Left: health coloured by threat risk; right: the compact badge](../specs/mockups/previews/plates-threat-options-nebula.webp)
 
-Above the name of **one** plate you also find the short form of what the [[Coach|Alerts-and-Coach]] strip says, such as
-*Ease off* or *Take it back*, in the colour of that plate's badge:
+Above the name of **every plate in Warning or Danger** you also find a short advice about **that mob**, such as *Ease off*
+or *Take it back*, in the colour of that plate's badge. It is the short form of what the [[Coach|Alerts-and-Coach]]
+would tell you for that mob, with its rules for your role:
 
-- it goes on the mob the Coach speaks about, usually your target; the other plates show their badge and no advice;
-- when the Coach has no short form (it reassures you, or speaks of someone else's threat) the Coach mark stands alone;
-  when it has too little data, nothing;
-- it goes away with the advice of the strip. With the Coach off there is none; muting the alerts does not change it.
-  While an alert takes the strip for a few seconds, the plate keeps the Coach's advice;
-- the *Advice above the name* option of the [[Settings|Settings#plateswarden]] card turns it off (on at first).
+- each mob has its own, at the same time: one in Danger can say *Stop damage* while another in Warning says *Ease off*,
+  whatever the Coach strip says about your target. As a tank you see *Take it back* on each mob someone else holds and
+  *Margin shrinking* on each mob where your margin is getting small;
+- a Safe mob, a mob with an unknown badge and a mob with no badge show none. The one exception is the mob the Coach
+  strip speaks about: it keeps the strip's advice, also while it is Safe when that advice is a prediction (*Delay your
+  burst*, *May be overtaken*, *May be taken*), and the Coach mark alone when the strip reassures you;
+- every plate has its own timing: an *Ease off* that leaves a plate does not come back on that plate for 8 seconds,
+  and a mob the addon reads only for the plate has no trend, so it never says *Delay your burst*. When the data a
+  rule needs is not there, that rule stays silent: the addon never invents it;
+- it goes away with the mob's state. With the Coach off there is none; muting the alerts does not change it. While an
+  alert takes the strip for a few seconds, the plates keep their advice;
+- the *Advice above the name* option of the [[Settings|Settings#plateswarden]] card turns every one of them off (on at
+  first).
 
-![The Coach's short advice above one name; right, the mark alone](../specs/mockups/previews/plates-advice-nebula.webp)
+![A damage dealer's pull (left) and a tank's (right): each mob in Warning or Danger with its own advice; a Safe mob has none](../specs/mockups/previews/plates-advice-nebula.webp)
 
 ## Turning it on and off
 

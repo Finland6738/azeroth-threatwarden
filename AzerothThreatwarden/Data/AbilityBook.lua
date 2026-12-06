@@ -61,6 +61,8 @@ AbilityBook.class = nil         -- the classFilename read last, nil when unknown
 AbilityBook.classReason = "off" -- why there is no class: "secret", "nil", "missing", "error", "off"; nil with one
 AbilityBook.registered = {}     -- game event -> true while registered
 AbilityBook.watched = nil       -- the tool checked again at the readiness events
+AbilityBook.also = {}           -- the tools the plates' advice uses or sets aside, checked again with it (M15.7)
+AbilityBook.alsoCount = 0
 
 -- The rows of the class with what the last rebuild found: { row = <the table's row>, tool = <its tool>, status =
 -- "known", "not-known" or "not-readable", reason = the first reason of an unreadable answer }.
@@ -221,6 +223,17 @@ function AbilityBook.Check(tool)
 	return state
 end
 
+-- Keeps the tools of `list` (its first `n`) checked again with the watched one (M15.7: the tools of the advice above the
+-- plates' names, which may be several at once). The list is copied into the book's own (nothing allocated).
+function AbilityBook.WatchAlso(list, n)
+	local also = AbilityBook.also
+	n = AbilityBook.active and type(n) == "number" and n or 0
+	for i = 1, n do also[i] = list[i] end
+	for i = #also, n + 1, -1 do also[i] = nil end
+	AbilityBook.alsoCount = n
+	return n
+end
+
 -- Keeps `tool` checked again at the readiness events (nil: none). Checks it now, unless the caller has just done it
 -- (`checked`: the Coach choosing a tool, M16.4).
 function AbilityBook.Watch(tool, checked)
@@ -287,6 +300,7 @@ local function empty()
 	clearKinds()
 	makeRows(nil)
 	AbilityBook.class, AbilityBook.classReason, AbilityBook.watched = nil, "off", nil
+	AbilityBook.WatchAlso(AbilityBook.also, 0)
 	rebuildWaiting, checkWaiting, lastRebuild, lastCheck = false, false, nil, nil
 end
 
@@ -329,18 +343,31 @@ end
 -- The watched tool checked again; ABILITY_BOOK_CHANGED when what it says changed.
 local function recheck()
 	local tool = AbilityBook.watched
-	if not AbilityBook.active or not tool then return end
+	if not AbilityBook.active or not (tool or AbilityBook.alsoCount > 0) then return end
 	lastCheck = Compat.Now()
-	local ready, usable = tool.ready, tool.usable
-	AbilityBook.Check(tool)
-	if tool.ready ~= ready or tool.usable ~= usable then emit() end
+	local changed = false
+	if tool then
+		local ready, usable = tool.ready, tool.usable
+		AbilityBook.Check(tool)
+		changed = tool.ready ~= ready or tool.usable ~= usable
+	end
+	local also = AbilityBook.also
+	for i = 1, AbilityBook.alsoCount do
+		local t = also[i]
+		if t ~= tool and t.id then
+			local ready, usable = t.ready, t.usable
+			AbilityBook.Check(t)
+			if t.ready ~= ready or t.usable ~= usable then changed = true end
+		end
+	end
+	if changed then emit() end
 	-- the game's cooldown may have changed with nothing readable changing (a secret cooldown): whoever draws it hands it
 	-- to its widget again
 	if ns.Bus then ns.Bus.Emit("ABILITY_TOOL_CHECKED") end
 end
 
 local function checkSoon()
-	if not AbilityBook.active or not AbilityBook.watched then return end
+	if not AbilityBook.active or not (AbilityBook.watched or AbilityBook.alsoCount > 0) then return end
 	stats.events = stats.events + 1
 	local now = Compat.Now()
 	if lastCheck == nil or now - lastCheck >= AbilityBook.CHECK_EVERY then

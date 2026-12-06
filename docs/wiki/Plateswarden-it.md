@@ -45,18 +45,26 @@ Due opzioni della card delle [[Impostazioni|Settings-it#plateswarden]] ne cambia
 
 ![A sinistra la vita nel colore del rischio, a destra il badge compatto](../specs/mockups/previews/plates-threat-options-nebula.webp)
 
-Sopra il nome di **una** targa trovi anche la forma breve di quello che dice la striscia del
-[[Coach|Alerts-and-Coach-it]], per esempio *Rallenta* o *Riprendilo*, nel colore del badge di quella targa:
+Sopra il nome di **ogni targa in Attenzione o Pericolo** trovi anche un consiglio breve su **quel mob**, per esempio
+*Rallenta* o *Riprendilo*, nel colore del badge di quella targa. È la forma breve di quello che ti direbbe il
+[[Coach|Alerts-and-Coach-it]] per quel mob, con le sue regole per il tuo ruolo:
 
-- sta sul mob di cui parla il Coach, di solito il tuo bersaglio; le altre targhe mostrano il badge e nessun consiglio;
-- quando il Coach non ha una forma breve (ti rassicura, o parla della threat di un altro) resta il solo segno del
-  Coach; quando ha troppo pochi dati, niente;
-- se ne va con il consiglio della striscia. Con il Coach spento non c'è; silenziare gli avvisi non lo cambia. Mentre un
-  avviso occupa la striscia per qualche secondo, la targa tiene il consiglio del Coach;
-- l'opzione *Consiglio sopra il nome* della card delle [[Impostazioni|Settings-it#plateswarden]] lo spegne (all'inizio
-  è accesa).
+- ogni mob ha il suo, nello stesso momento: uno in Pericolo può dire *Ferma i danni* mentre un altro in Attenzione dice
+  *Rallenta*, qualunque cosa dica la striscia del Coach sul tuo bersaglio. Da tank vedi *Riprendilo* su ogni mob che ha
+  un altro e *Margine in calo* su ogni mob dove il tuo margine si sta riducendo;
+- un mob Sicuro, un mob con il badge sconosciuto e un mob senza badge non ne mostrano. L'unica eccezione è il mob di
+  cui parla la striscia del Coach: tiene il consiglio della striscia, anche da Sicuro quando è una previsione
+  (*Ritarda il burst*, *Potresti essere superato*, *Potrebbero prenderlo*), e il solo segno del Coach quando la
+  striscia ti rassicura;
+- ogni targa ha i suoi tempi: un *Rallenta* che lascia una targa non torna su quella targa per 8 secondi, e un mob che
+  l'addon legge solo per la targa non ha una tendenza, quindi non dice mai *Ritarda il burst*. Quando manca il dato di
+  cui una regola ha bisogno, quella regola tace: l'addon non lo inventa mai;
+- se ne va con lo stato del mob. Con il Coach spento non c'è; silenziare gli avvisi non lo cambia. Mentre un avviso
+  occupa la striscia per qualche secondo, le targhe tengono i loro consigli;
+- l'opzione *Consiglio sopra il nome* della card delle [[Impostazioni|Settings-it#plateswarden]] li spegne tutti
+  (all'inizio è accesa).
 
-![Il consiglio breve del Coach sopra un solo nome; a destra, il solo segno](../specs/mockups/previews/plates-advice-nebula.webp)
+![Il pull di un DPS (a sinistra) e di un tank (a destra): ogni mob in Attenzione o Pericolo ha il suo consiglio; un mob Sicuro nessuno](../specs/mockups/previews/plates-advice-nebula.webp)
 
 ## Accenderlo e spegnerlo
 

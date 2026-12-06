@@ -1782,27 +1782,32 @@ def plates_threat_options(theme):
 
 
 def plates_advice(theme):
-    """M15.5, two moments: left, a damage dealer's pull, the advice only above the mob the Coach speaks about; right, a
-    tank's pull, safe: the coach mark alone marks that mob."""
-    z, ys = 2.0, (140, 310, 480)
-    left = (("Gloomtide Warden", "warning", "86 %", "COACH_SHORT_WARNING"), ("Ashfang Raider", "danger", "95 %", None),
-            ("Silvermane", "safe", "41 %", None))
-    right = (("Dustplain Strider", "safe", "+38", True), ("Ridgeback Prowler", "safe", "+52", None),
-             ("Murkfen Lurker", "safe", "+47", None))
+    """M15.7, two pulls: left, a damage dealer's: every mob in Warning or Danger shows its own short advice above its
+    name, at the same time, and a safe mob none; right, a tank's: *Take it back* on the mob a non-tank holds, *Margin
+    shrinking* and *Margin very small* on the mobs it holds with a small margin, a safe one with none."""
+    z, ys = 2.0, (110, 260, 410, 560)
+    left = (("Gloomtide Warden", "warning", "86 %", "COACH_SHORT_WARNING", False),
+            ("Ashfang Raider", "danger", "95 %", "COACH_SHORT_DANGER", False),
+            ("Silvermane", "safe", "41 %", None, False),
+            ("Murkfen Lurker", "warning", "83 %", "COACH_SHORT_WARNING", False))
+    right = (("Dustplain Strider", "danger", "40 %", "COACH_SHORT_TANK_LOST", False),
+             ("Ridgeback Prowler", "warning", "+12", "COACH_SHORT_TANK_WARNING", True),
+             ("Hollowbark Sentinel", "danger", "+6", "COACH_SHORT_TANK_DANGER", True),
+             ("Vexhollow the Old", "safe", "+47", None, True))
     out = []
-    for x, rows, tank in ((260, left, False), (800, right, True)):
-        for i, (name, state, number, advice) in enumerate(rows):
+    for x, rows in ((260, left), (800, right)):
+        for i, (name, state, number, advice, holds) in enumerate(rows):
             out.append(plate(x, ys[i], z, name, "22", "hostile", health=.8 - .1 * i, target=i == 0,
-                             threat=dict(state=state, number=number, mark=tank, advice=advice)))
+                             threat=dict(state=state, number=number, mark=holds, advice=advice)))
     return "".join(out)
 
 
 PLATE_KINDS = [
     ("plates-advice", plates_advice, THEMES,
-     "Plateswarden (behind a switch): the Coach's short advice above one name at a time; a mark alone when the Coach has "
-     "no short form",
-     "Plateswarden (dietro un interruttore): il consiglio breve del Coach sopra un solo nome alla volta; il solo segno "
-     "quando il Coach non ha una forma breve"),
+     "Plateswarden (behind a switch): one short advice per plate, above each name in Warning or Danger, at the same time: "
+     "left a damage dealer's pull, right a tank's; a safe mob has none",
+     "Plateswarden (dietro un interruttore): un consiglio breve per targa, sopra ogni nome in Attenzione o Pericolo, "
+     "nello stesso momento: a sinistra il pull di un DPS, a destra quello di un tank; un mob sicuro non ne ha"),
     ("plates-threat-options", plates_threat_options, THEMES,
      "Plateswarden (behind a switch): left, health coloured by threat risk; right, the compact badge",
      "Plateswarden (dietro un interruttore): a sinistra la vita nel colore del rischio; a destra il badge compatto"),

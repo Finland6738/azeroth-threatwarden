@@ -11,7 +11,7 @@
 > ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p14--targhe-dei-nemici-unità-segreti-e-riquadri-del-gioco)). Le righe
 > che aspettano il probe sono marcate **[probe P14]**. §15 (la threat sulle targhe) è scritto in **M15.1** (2026-12-03).
 > *2026-12-06*: per la decisione del proprietario D61 ([Q82](SPEC-09-risks-open-questions.md)) il consiglio sopra il
-> nome va su **ogni** targa in WARNING o DANGER (§15.7, PT-08; lo costruisce M15.7); §16 (le icone di chiamata, D62,
+> nome va su **ogni** targa in WARNING o DANGER (§15.7, PT-08; costruito da M15.7); §16 (le icone di chiamata, D62,
 > milestone [M18](../roadmap/M18-call-icons.md)) è pianificato e lo scrive M18.1.
 
 Threatwarden disegna le **sue** targhe per i nemici al posto di quelle del gioco: la barra della vita, il nome, il
@@ -369,7 +369,7 @@ spazio visibile.
 | **Marker** | 12 × 12 subito prima del nome, stessa riga | la texture dei marker del gioco (`Interface\TargetingFrame\UI-RaidTargetingIcons`) con i suoi colori: è l'immagine del gioco, non un colore dell'addon |
 | **Segno del bersaglio** | una linea di 2 pt sotto la barra, `x 0…120`, `y 11…13` | `accent` del tema; nessun bordo, nessun bagliore, la trasparenza delle altre targhe non cambia |
 | **Barra di cast (M14.6)** | `x 0…120`, `y 14…24`; icona 10 × 10 dentro a sinistra; nome centrato; lucchetto 8 × 8 dentro a destra | riempimento `plate-cast`, o `plate-cast-locked` con il lucchetto per *non interrompibile*; nome `PlateLevel` in `text-1` con l'alone |
-| **Consiglio (M15)** | centrato, `y −27…−15`, una riga, largo al più 140 | l'icona `coach` e la forma corta nel token del badge (§15.7); vuoto in M14 |
+| **Consiglio (M15)** | centrato, `y −27…−15`, una riga, largo al più 140 | l'icona `coach` e la forma corta nel token del badge (§15.7), su ogni targa in WARNING o DANGER (M15.7); vuoto in M14 |
 
 - **Grandezza** (`plates.size`, §10): *Small* scala 0,8, *Medium* 1, *Large* 1,25, applicata al nostro frame.
 - **Forma *non nota*** della vita: barra senza riempimento, sfondo con il tratteggio del token `plate-unknown`, `?` in
@@ -751,8 +751,8 @@ il test dei contrasti.
 
 Ogni targa dell'addon mostra **la threat del giocatore su quel mob** con i segni dell'elenco della threat: a sinistra
 il distintivo di stato (la pastiglia dell'elenco), a destra il numero e la sua variazione (una freccia, oppure `~4 s`
-per un superamento previsto), e sopra il nome, su **una** targa sola, la forma corta del consiglio del Coach (*dal 2026-12-06*, D61: su ogni targa in
-WARNING o DANGER il consiglio del suo mob, §15.7). Mai le righe degli altri giocatori (D48).
+per un superamento previsto), e sopra il nome, su **ogni** targa in WARNING o DANGER, la forma corta del consiglio **del suo mob** (D61, §15.7; fino al
+2026-12-06 su una targa sola). Mai le righe degli altri giocatori (D48).
 
 ### 15.1 Regole (PT-xx)
 
@@ -773,12 +773,11 @@ WARNING o DANGER il consiglio del suo mob, §15.7). Mai le righe degli altri gio
   quindi non ha un tooltip, e il motivo breve sta a destra (§15.4).
 - **PT-07** MUST: i **dati nel core**, il **disegno nel modulo** (§15.8). Senza il modulo, con l'interruttore spento,
   con *Plateswarden* spento o fermato da un altro addon (§9) il core **non legge nulla** per la threat delle targhe.
-- **PT-08** MUST: **un consiglio alla volta**, sulla sola targa del mob di cui parla la striscia del Coach, nella forma
-  corta del consiglio della striscia (§15.7). Nessun avviso sulle targhe: gli avvisi restano nella striscia
-  ([SPEC-04 §1.4](SPEC-04-alerts-coach.md#14-canali)). *Sostituita dal 2026-12-06* (D61, [Q82](SPEC-09-risks-open-questions.md),
-  costruita da M15.7): **un consiglio per targa**: ogni targa in WARNING o DANGER ha il consiglio del **suo** mob,
-  giudicato su quel mob; le targhe SAFE nessuno (salvo la targa del mob della striscia, [Q99](SPEC-09-risks-open-questions.md));
-  nessun avviso sulle targhe, come prima.
+- **PT-08** MUST (D61, [Q82](SPEC-09-risks-open-questions.md), costruita da M15.7): **un consiglio per targa**: ogni
+  targa in WARNING o DANGER ha il consiglio del **suo** mob, giudicato su quel mob (§15.7); le targhe SAFE, UNKNOWN o
+  senza badge nessuno, salvo la targa del mob di cui parla la striscia ([Q99](SPEC-09-risks-open-questions.md)); nessun
+  avviso sulle targhe: gli avvisi restano nella striscia ([SPEC-04 §1.4](SPEC-04-alerts-coach.md#14-canali)).
+  *Fino al 2026-12-06* (M15.5) valeva **un consiglio alla volta**, sulla sola targa del mob della striscia.
 - **PT-09** MUST: nessun nome, GUID o valore segreto sul Bus, in `/atw debug` o nei dati salvati (NP-12, MT-05): token,
   stati, motivi e conteggi; la chiave `mob:…` del mob di una targa sta solo in memoria, come quella del tracker. Nulla
   si registra nelle sessioni (la registrazione resta quella del monitor, SPEC-05).
@@ -944,52 +943,82 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
 
 > **Decisione del proprietario (2026-12-06, D61, [Q82](SPEC-09-risks-open-questions.md))**, costruita da
 > [M15.7](../roadmap/M15-threat-on-nameplates.md#m157--one-advice-per-plate): «i consigli vanno messi sopra al nome del
-> mob in questione, non sul nostro target». Questa sezione descrive ciò che M15.5 ha costruito (un consiglio, quello
-> della striscia, su una targa); fino a M15.7 vale così. Da M15.7:
->
-> - **Un giudizio per targa**: ogni targa `enemy` con un badge **WARNING** o **DANGER** (§15.3) ha il consiglio del suo
->   mob, scelto con le regole di SPEC-04 §2.2 per il ruolo del giocatore **sul record di quella targa** (stato, motivo,
->   chi tiene il mob, `s`, trend e tempo dove la fonte li dà, §15.2–§15.4); per esempio il mob A in DANGER *Ferma i
->   danni* e il mob B in WARNING *Rallenta* nello stesso momento. Una regola che chiede un dato che la fonte non ha non
->   vale su quella targa (D3 e T4 solo con un trend o un tempo ammesso da PT-05; T1 solo con chi tiene il mob noto).
->   Le targhe SAFE, UNKNOWN o senza badge non hanno consiglio; nessuna regola nuova, nessuna lettura nuova.
-> - **La targa del mob della striscia** tiene il consiglio della striscia, che per lo stesso record dice lo stesso del
->   giudizio per targa; da SAFE vale [Q99](SPEC-09-risks-open-questions.md) (le previsioni D3, T4, T8 e il segno
->   `coach`). Il segno `coach` resta il segno della targa di cui parla la striscia.
-> - **Priorità e cooldown per targa**: fra le regole vere vale la prima per priorità (SPEC-04 §2.2); una regola con
->   cooldown che lascia una targa non torna **su quella targa** prima del suo cooldown (COA-03 per targa), e intanto
->   vale la successiva vera o nulla; il consiglio cambia solo quando cambia la regola, mai a ogni lettura.
-> - **Le regole dei segnali** (T8, T9, D6, D7, M12) restano della sola striscia, sul mob di cui parla (`tip.about`):
->   parlano dei campioni registrati o di più mob insieme, non di un record di targa.
-> - **Lo strumento di M16 per targa**: dopo la forma corta, lo strumento conosciuto che la regola di quella targa
->   ammette (SPEC-04 §9.2, §9.6), con il cooldown del gioco; lo stesso strumento può stare su più targhe. Con
->   `tactics` (M17.4) le regole X1–X4 vanno sulla targa del loro mob con le priorità di SPEC-04 §10.5, per targa.
-> - **Costo**: il giudizio usa solo il record che la targa ha già, a ogni `PLATE_THREAT_CHANGED` di quella targa e a
->   ogni scadenza di un suo cooldown, senza allocare; il secondo con 40 targhe resta nel budget di §15.9 (il test lungo
->   di M15.2–M15.5 lo misura con un consiglio su ogni targa).
-> - **Non cambia**: la striscia del Coach, gli avvisi (mai sulle targhe), le parole (`COACH_SHORT_*`, WR-01–WR-12),
->   l'aspetto della riga, l'impostazione *Advice above the name*, il Coach spento che toglie tutto, la demo mai su una
->   targa vera.
+> mob in questione, non sul nostro target». Fino a M15.7 (M15.5) il consiglio della striscia stava su **una** targa,
+> quella del mob di cui parlava; da M15.7 vale quanto segue.
 
-- **Che cosa**: la **forma corta** del consiglio che la striscia del Coach mostra ora (`COACH_TIP`, SPEC-04 §2.3), con
-  le stesse regole di scelta, cooldown e priorità; nessuna valutazione nuova del Coach, nessun avviso
-  ([Q82](SPEC-09-risks-open-questions.md)). Spento il Coach (`coach.enabled` o l'interruttore `coach`), o con il
-  consiglio a riposo, nessun consiglio sulle targhe. Il Coach non si silenzia (SPEC-04 §1.5): `/atw mute` non lo
-  cambia.
-- **Su quale targa** (una sola, perché la striscia ha un consiglio alla volta): quella del mob di cui parla il
-  consiglio, che `Data/Coach.lua` scrive nel consiglio (`tip.about`, la chiave del mob, solo in memoria):
+- **Un giudizio per targa** (`CoachRules.JudgePlate`, dati puri, nessun frame, nessuna allocazione): ogni targa
+  `enemy` con un badge **WARNING** o **DANGER** (§15.3) ha il consiglio del suo mob, scelto con le **stesse regole**
+  della striscia (SPEC-04 §2.2, le stesse tabelle `CoachRules.TANK` e `OTHER`, provate con lo stesso `test` di ogni
+  regola) per il ruolo del giocatore **sul record di quella targa**; per esempio il mob A in DANGER *Ferma i danni* e il
+  mob B in WARNING *Rallenta* nello stesso momento, qualunque cosa dica la striscia. Il contesto delle regole lo fa
+  `Data/PlateThreat.lua` da quel che la targa ha già (stato, motivo, se tiene il mob, il ruolo, la percentuale, chi tiene
+  il mob se la fonte lo dice, trend, previsione e tempo solo dove la fonte li dà, PT-05); nessuna lettura nuova.
+  Una regola che chiede un dato che la fonte non ha **non vale** su quella targa: D3 e T4 solo con un trend di fiducia
+  media o alta e un tempo (le fonti `monitor` e `tracker`, mai `own`); T1 solo con chi tiene il mob noto (T1 e T6 sulla
+  fonte `own` non valgono mai: lì chi tiene il mob non è noto, §15.3); T3 e T5 dicono la forma `state` (il secondo non
+  è su una targa). Le targhe SAFE, UNKNOWN o senza badge non hanno un consiglio proprio.
+- **Il ruolo** della targa è quello del giocatore per quel mob (§15.3, SPEC-04 §2.1): `tank` se per quella targa conta
+  da tank (tank designato, o senza tank designati chi tiene il mob), `healer` se il suo ruolo è HEALER, altrimenti `dps`.
+- **La targa del mob della striscia** (`tip.about == mobKey`) ha il consiglio **della striscia**, che per lo stesso
+  record dice lo stesso del giudizio per targa (lo prova `test_plate_advice.lua`): la forma corta, o il solo segno
+  `coach` per T7, D5, T9; nulla per A1 o per un consiglio della demo. Da **SAFE** vale [Q99](SPEC-09-risks-open-questions.md):
+  resta solo una **previsione** (D3, T4, T8: `CoachRules.PREDICTED`, `SIGNAL_PREDICTED`) o il segno per una
+  rassicurazione (`CoachRules.SafeAdvice`); un'UNKNOWN o una targa senza badge nulla. Il segno `coach` resta il segno
+  della targa di cui parla la striscia.
+- **Priorità e cooldown per targa** (COA-03): fra le regole vere vale la prima per priorità; una regola con cooldown
+  che lascia una targa non torna **su quella targa** prima del suo cooldown (8 s; 15 s le rassicurazioni, che non hanno
+  forma corta), e intanto vale la successiva vera o nulla; una regola interrotta da un fatto senza cooldown (aggro,
+  DANGER, tank dietro o che perde il mob) non prende cooldown. Lo stato (la regola mostrata e quando ogni regola ha
+  lasciato la targa, `CoachRules.NewState`) sta nella voce riusata della targa e riparte con il suo `mobKey` e a ogni
+  combattimento. Il consiglio cambia solo quando cambia la regola, mai a ogni lettura.
+- **Le regole dei segnali** (T8, T9, D6, D7, con `signal`, M12) restano della sola striscia, sul mob di cui parla
+  (`tip.about`): parlano dei campioni registrati o di più mob insieme, non di un record di targa; non sono mai chieste a
+  un giudizio per targa.
+- **Lo strumento di M16 per targa**: dopo la forma corta, lo strumento conosciuto che la regola di quella targa
+  ammette (SPEC-04 §9.2, §9.6), scelto una volta per regola (`Coach.PlateTool`) con gli stessi generi, impostazioni e
+  controlli della striscia e **condiviso** dalle targhe di quella regola: lo stesso strumento può stare su più targhe,
+  ognuna con il cooldown del gioco. Un `protect` (T3, T5) ha bisogno dell'unità su cui va e la targa non la conosce:
+  sulle targhe di T3 e T5 nessuno strumento (sulla targa della striscia quello della striscia,
+  [Q104](SPEC-09-risks-open-questions.md)). La scelta si rifà al
+  cambio del libro, della prontezza di uno strumento (anche di quelli che le targhe usano o hanno messo da parte,
+  `AbilityBook.WatchAlso`) o delle impostazioni dei generi, mai a ogni lettura. Con `tactics` (M17.4) le regole X1–X4
+  vanno sulla targa del loro mob con le priorità di SPEC-04 §10.5, per targa.
+- **Campi della targa**: `advice` (`false`, `true` per il solo segno, o la chiave corta), `tool` (`false`, un numero
+  **positivo** = lo strumento della striscia, **negativo** = quello della regola della targa, `PlateThreat.ToolFace`
+  dà nome, icona e incantesimo del cooldown) e `adviceRule` (l'id della regola, per `/atw debug` e i test). Il giudizio
+  gira a ogni passata e a ogni tick **solo per la targa che cambia** (una targa letta da sola solo quando cambia ciò che
+  mostra o mentre una regola aspetta il suo cooldown; il monitor e il tracker a ogni passata, perché il loro trend
+  cambia), e per tutte a un `COACH_TIP`, a un cambio del libro e a un'impostazione; `PLATE_THREAT_CHANGED(unit)` solo
+  quando il consiglio o lo strumento cambiano.
+- **Costo**: il giudizio usa solo il record che la targa ha già, senza allocare; il secondo con 40 targhe, ognuna con un
+  consiglio, costa a `Data/PlateThreat.lua` al più un tick del monitor e 0 byte (`Tests/long/test_plate_budget.lua`:
+  157 000 istruzioni su 220 000), e con il disegno di un consiglio e di uno strumento su ognuna al più tre tick
+  (`Tests/test_plate_frame.lua`: 463 000 su 660 000, 0 byte), §15.9.
+- **Non cambia**: la striscia del Coach (il suo consiglio unico, `tip.about`, gli avvisi, che non vanno mai sulle
+  targhe), le parole (`COACH_SHORT_*`, WR-01–WR-12), l'aspetto della riga, l'impostazione *Advice above the name*, il
+  Coach spento che toglie tutto (l'interruttore, `coach.enabled`), la demo mai su una targa vera, il Coach senza muto
+  (SPEC-04 §1.5).
+
+- **Che cosa**: la **forma corta** del consiglio, con le stesse regole di scelta, cooldown e priorità della striscia;
+  nessun avviso ([Q82](SPEC-09-risks-open-questions.md)). Spento il Coach (`coach.enabled` o l'interruttore `coach`),
+  nessun consiglio sulle targhe. Il Coach non si silenzia (SPEC-04 §1.5): `/atw mute` non lo cambia.
+- **Su quale targa**: ogni targa nemica in WARNING o DANGER, per il suo mob (§15.2: la targa ha la chiave del mob, o è
+  letta da sola); sulla targa del mob della striscia (`tip.about`) il consiglio della striscia. `tip.about` lo scrive
+  `Data/Coach.lua` (la chiave del mob, solo in memoria):
   - T1–T7, T9, D1–D5, D7: il **mob monitorato** (`tip.mobKey`);
   - T8: il mob di `ctx.pull` (SPEC-04 §8.5), un mob del tracker tenuto dal giocatore;
   - D6: fra i mob contati, quello con lo stato del giocatore più alto (DANGER prima di WARNING); a pari stato il mob
     monitorato, poi l'ordine del Dungeon Focus (`MobRisk.Order`).
-  La targa si trova con la chiave (`PlateThreat.UnitOf(mobKey)`); se il mob non ha una targa dell'addon sullo schermo
-  (nessuna targa, targa del gioco, targa senza chiave) **nessuna** targa ha il consiglio: mai su un altro mob.
+  La targa del mob della striscia è quella che ha la sua chiave (`slot.mobKey == tip.about`); se il mob non ha una targa
+  dell'addon sullo schermo (nessuna targa, targa del gioco, targa senza chiave) la striscia non ha una targa: **nessuna**
+  targa prende il suo consiglio, mai su un altro mob (le altre targhe hanno il proprio giudizio).
 - **Aspetto**: una riga centrata a `y −27…−15` (§7.1): l'icona `coach` 10 × 10 (la stessa della striscia: è il
   **segno della targa di cui parla la striscia**) e il testo corto in `PlateName` (10 pt) nel token del badge di quella
   targa (`text-1` senza badge), con le quattro copie dell'alone in `bg`; largo al più 140, tagliato dal gioco. *Words
   only*: la parola del Coach (SPEC-07 §5.3) al posto dell'icona.
 - **Regole senza forma corta** (T7, D5, T9): l'icona `coach` da sola, sulla targa di cui parla la striscia; A1: nulla.
-- **Impostazione** *Advice above the name* (`settings.plates.advice`, accesa): spenta, né testo né icona.
+- **Impostazione** *Advice above the name* (`settings.plates.advice`, accesa): spenta, né testo né icona su nessuna
+  targa.
 - **Parole**: valgono WR-01–WR-12 (SPEC-04 §2.4, §8.6); al più **tre parole**, nessun numero, nessun nome, nessuna
   abilità (le abilità arrivano con M16); *may* / *potrebbe* dove la base è *prevista*, *probably* / *probabilmente*
   dove è *ipotesi* (WR-08). Le chiavi `COACH_SHORT_*` sono in `enUS` e `itIT`; `CoachRules.SHORT` dà per ogni chiave di
@@ -1016,9 +1045,9 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
 | **A1** `insufficient` | `COACH_INSUFFICIENT` | — | — | — | nessuna forma corta né icona: non c'è nulla da fare, e il badge *UNKNOWN* con il motivo dice già che cosa manca |
 
 - La forma corta non ha argomenti: il tempo è già a destra (§15.4), il nome dell'altro non va sulla targa (PT-01).
-- Il consiglio sta sulla targa finché la striscia lo mostra; cambia con la regola, mai più spesso (i numeri della
-  striscia non ci sono).
-- **Realizzato in M15.5** (2026-12-04):
+- Il consiglio sta sulla targa finché vale la sua regola; cambia con la regola, mai più spesso (i numeri della striscia
+  non ci sono).
+- **Realizzato in M15.5** (2026-12-04; la scelta di *una* targa è sostituita da M15.7, sopra):
   - `Data/Coach.lua` scrive `tip.about` (per A1 `false`); un cambio di mob con la stessa regola è un cambio del
     consiglio, detto subito. Quale targa e quale forma li decide `Data/PlateThreat.lua` (§15.8): il campo `advice`
     della targa (`false`, `true` per il solo segno, o la chiave corta), aggiornato a `COACH_TIP`, quando una targa
@@ -1030,8 +1059,8 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
 - *M16.1* (2026-12-04, con l'interruttore `classadvice`): dopo la forma corta la riga può avere lo strumento di threat
   che il personaggio conosce, con la sua icona, il cooldown del gioco e il nome dal gioco, sempre entro 140
   ([SPEC-04 §9.6](SPEC-04-alerts-coach.md#96-dove-si-vede-e-le-parole), [Q85](SPEC-09-risks-open-questions.md)).
-- *M16.4*: il campo `tool` della targa (`false`, o il `seq` dello strumento del consiglio) dice alla vista che cosa
-  disegnare dopo la forma corta: 4 pt, l'icona 10 × 10 con il cooldown del gioco, 2 pt, il nome in `PlateName`
+- *M16.4*: il campo `tool` della targa (`false`, o il numero dello strumento del consiglio, §15.7) dice alla vista che
+  cosa disegnare dopo la forma corta: 4 pt, l'icona 10 × 10 con il cooldown del gioco, 2 pt, il nome in `PlateName`
   `text-1`. La forma corta tiene la sua larghezza e il nome si taglia; *Words only*: il nome senza icona. Con il solo
   segno `coach` (regole senza forma corta) nessuno strumento.
 - *M17.1* (2026-12-06, con l'interruttore `tactics`): le regole tattiche X1–X4 hanno le loro forme corte (*Interrupt*
@@ -1039,6 +1068,12 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
   sulla targa del mob di cui parlano (`tip.about`: il mob che lancia, quello sciolto, quello monitorato), con lo
   strumento dopo come sopra ([SPEC-04 §10.5](SPEC-04-alerts-coach.md#105-le-regole-del-coach)). Nessun numero, nessuna
   distanza, mai su un mob senza la nostra targa.
+- **Realizzato in M15.7** (2026-12-06): `CoachRules.JudgePlate`, `NewState`, `NewCandidate`, `PlateIdle`, `SafeAdvice`
+  (il giudizio per targa); `Coach.PlateTool`, `PlateToolFace`, `PlateToolsChanged`, `PlateToolsStop` (lo strumento per
+  regola); `AbilityBook.WatchAlso` (più strumenti controllati agli stessi eventi); `Data/PlateThreat.lua` con i campi
+  `advice`, `tool`, `adviceRule` per targa e la sua riga in `/atw debug`; la vista (`UI/PlateThreat.lua`) disegna la
+  riga su **ogni** targa che l'ha e consegna il cooldown a ogni riga con uno strumento. Nessuna parola nuova, nessuna
+  impostazione nuova, nessun interruttore (vive sotto `platethreat`, già acceso, D63).
 
 ### 15.8 Dove sta ogni parte: core e modulo
 
@@ -1050,8 +1085,8 @@ può togliere dalla lista AddOns; i dati restano nel core, il disegno va nel mod
 | L'interruttore `platethreat` | core | `Core/Features.lua` |
 | La rilevazione allargata del tank (§15.10) | core | `Core/Compat.lua` (`Unit.MainTank`, `Unit.EffectiveTank`), `Data/ThreatScanner.lua` (il ruolo, un solo posto) |
 | Le regole di stato in una funzione (§15.3) | core | `Data/ThreatState.lua` (`ThreatState.Judge`) |
-| Chiavi, fonti, letture, stati, numero e variazione come dati, il consiglio di quale targa | core | `Data/PlateThreat.lua` (nuovo, **nessun frame**) |
-| Le forme corte e il mob di cui parla il consiglio | core | `Data/CoachRules.lua` (`SHORT`), `Data/Coach.lua` (`tip.about`) |
+| Chiavi, fonti, letture, stati, numero e variazione come dati, il consiglio di ogni targa | core | `Data/PlateThreat.lua` (nuovo, **nessun frame**) |
+| Le forme corte, il mob di cui parla la striscia e il giudizio per targa | core | `Data/CoachRules.lua` (`SHORT`, `JudgePlate`), `Data/Coach.lua` (`tip.about`, `PlateTool`) |
 | Le chiavi `settings.plates.*` nuove, i controlli della card | core | `Core/Config.lua`, `UI/Settings.lua` |
 | Le parole (`STATE_*` già, `PLATE_WHY_*`, `COACH_SHORT_*`, i controlli) | core | `Locales/enUS.lua`, `Locales/itIT.lua` |
 | I token (quelli di stato già ci sono; nessun token nuovo) | core | `UI/Theme.lua` |
@@ -1164,13 +1199,13 @@ al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
   spento vale PT-10.
 - **Bus**: `PLATE_THREAT_CHANGED(unit)` (il token; `nil` per tutte: fine del combattimento, un'impostazione, il tema),
   solo quando cambia qualcosa di **mostrato** (stato, motivo, segno di chi tiene il mob, numero intero, variazione,
-  consiglio); mai `mobKey`, nomi o valori (PT-09). `Data/PlateThreat.lua` ascolta anche `COACH_TIP` (il consiglio e la
-  sua targa, §15.7); la vista `CONFIG_CHANGED` (`plates.*`, la tavolozza, i segni) e `THEME_CHANGED`.
+  consiglio o suo strumento); mai `mobKey`, nomi o valori (PT-09). `Data/PlateThreat.lua` ascolta anche `COACH_TIP` (il
+  consiglio della striscia, §15.7), `ABILITY_BOOK_CHANGED` e `ABILITY_TOOL_CHECKED` (gli strumenti delle targhe); la vista `CONFIG_CHANGED` (`plates.*`, la tavolozza, i segni) e `THEME_CHANGED`.
 - **Eventi del gioco** (solo mentre è attiva): `UNIT_THREAT_LIST_UPDATE(unitTarget)` per segnare un token del registro
   (un token che non c'è si ignora con una ricerca nella tabella); `PLAYER_ROLES_ASSIGNED` dello Scanner (§15.10).
 - **`/atw debug`**, sezione *Nameplates*, una riga in più: *plate threat: on · plates 31 (monitor 1, tracker 6, own 24,
   unmatched 0) · reads 38/s (budget 20 per tick, round 2 ticks) · stale 0 · secret 3 · states: danger 2, warning 5,
-  safe 21, unknown 3 · advice: nameplate7 (D4)*; spenta: *plate threat: off (switch)*, *off (module missing)*, *off
+  safe 21, unknown 3 · advice: 7 (D2 2, D4 5)* (le targhe con un consiglio e le regole, mai un nome; *advice: none*); spenta: *plate threat: off (switch)*, *off (module missing)*, *off
   (plates off)*, *idle (not in combat)*.
 - **Demo**: nessuna (la demo non crea targhe, NP-11). **Anteprime** (M15.3–M15.5, [ADR 0013](../adr/0013-design-previews-original-art-invented-data.md); `plates-threat`
   di M15.3):
@@ -1186,6 +1221,7 @@ al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
 | **M15.4** | `Core/Config.lua` (`riskColour`, `compact`), `UI/Settings.lua` (la card), `AzerothThreatwarden_Plateswarden/UI/PlateParts.lua` (il colore), `AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua` (il badge compatto), `Locales/`, manuale e anteprime | aggiunte a `test_plate_parts.lua` (il colore della vita e dell'icona con l'impostazione, *tapped* leggibile e segreto), `test_plate_badge.lua` (compatto), `test_theme.lua` (i contrasti di §15.6), `test_settings.lua`, `test_config.lua` |
 | **M15.5** | `Data/CoachRules.lua` (`SHORT`), `Data/Coach.lua` (`tip.about`), `Core/Config.lua` (`advice`), `UI/Settings.lua`, `Locales/` (`COACH_SHORT_*`), `AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua` (la riga del consiglio), manuale e anteprime | `test_plate_advice.lua`: al più una targa con il consiglio; la targa di §15.7 per ogni regola (T8 sul suo mob, D6 sul mob più alto); nessuna targa se il mob non ne ha una; l'icona sola per T7, D5, T9 e nulla per A1; Coach spento e impostazione spenta. Aggiunte a `test_coach.lua` (`tip.about`), `test_coach_wording.lua` (le forme corte: tre parole, nessun numero o nome, *may* e *probably* dove serve, WR-03, WR-04, WR-09), `test_locales.lua`, `test_settings.lua`, `test_config.lua` |
 | **M15.6** | `docs/checklists/M15.md` | — |
+| **M15.7** | `Data/CoachRules.lua` (`JudgePlate`, `NewState`, `NewCandidate`, `PlateIdle`, `SafeAdvice`), `Data/Coach.lua` (`PlateTool` e le sue funzioni), `Data/AbilityBook.lua` (`WatchAlso`), `Data/PlateThreat.lua` (il giudizio per targa, i campi `advice`, `tool`, `adviceRule`, la riga di `/atw debug`), `AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua` (la riga su ogni targa, il cooldown di ogni strumento), manuale e anteprime | `test_plate_advice.lua` (più targhe insieme per ruolo e per fonte; il cooldown per targa; Q99; lo strumento per targa; interruttori e impostazioni spenti; il giudizio uguale a quello della striscia per lo stesso record); aggiunte a `test_coach.lua` (`JudgePlate`: regole, dati mancanti, cooldown, priorità, `SafeAdvice`), `test_plate_frame.lua` e `Tests/long/test_plate_budget.lua` (il costo con un consiglio e uno strumento su ogni targa), `test_ability_book.lua`, `test_diagnostics.lua` |
 
 ### 15.14 Cosa aspetta il probe e il gioco
 

@@ -282,13 +282,13 @@ end
 -- The first tool of the rule's kinds that may be shown, or nil; then the first one set aside (checked again with the
 -- shown one, so that it comes back when it is ready or usable again, CA-13). A `protect` needs the unit it goes on (CA-12); a taunt on every mob
 -- around only for a rule with `area`, after the single-mob ones.
-local function candidate(Book, rule)
+local function candidate(Book, rule, unit)
 	local Spell = Compat.Spell
 	local first = nil
 	local wanted = rule.tools
 	for k = 1, #wanted do
 		local kind = wanted[k]
-		if kinds[kind] ~= false and (kind ~= "protect" or tip.otherKey) then
+		if kinds[kind] ~= false and (kind ~= "protect" or unit) then
 			local list = Book.For(kind)
 			for pass = 1, rule.area and 2 or 1 do
 				for i = 1, #list do
@@ -344,7 +344,7 @@ local function chooseTool()
 		end
 		return dropTool()
 	end
-	local t, name, icon, first = candidate(Book, rule)
+	local t, name, icon, first = candidate(Book, rule, tip.otherKey)
 	Book.Watch(t or first, true)   -- the shown one; with none shown, the first set aside
 	if not t then return dropTool() end
 	aside = first
@@ -360,6 +360,87 @@ function Coach.ToolFace()
 	if shown == nil or not tip.tool then return nil end
 	if tool.demo then return ns.L.DEMO_TOOL, nil, true end
 	return toolName, toolIcon, false
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The threat tool of a plate's advice (M15.7, SPEC-04 §9.6, SPEC-10 §15.7)
+---------------------------------------------------------------------------------------------------------------------
+-- Each plate with an advice has the tool its own rule allows, chosen as the strip's (the same candidates, kinds,
+-- settings and checks) but made once per rule and shared by every plate of that rule: the same tool may stand on
+-- several plates, with the game's cooldown drawn by each. A `protect` needs the unit it goes on (CA-12), which a plate
+-- does not know, so the plates of T3 and T5 have none. The choice is made again when the book, a tool's readiness or a
+-- setting of the tools changes (Coach.PlateToolsChanged) and is looked at only when a plate asks. The tools the plates
+-- use, or would use but are set aside, are watched with the book's readiness events (AbilityBook.WatchAlso, CA-13).
+-- A plate's tool is the negative of the entry's `seq`, so that it is never the strip's (positive `tool.seq`).
+local plateTools = {}             -- rule id -> { seq, t, name, icon, epoch, aside }
+local plateSeq, plateEpoch = 0, 0
+local alsoList, alsoCount = {}, 0
+for id, rule in pairs(Rules.BY_ID) do
+	if rule.tools then plateTools[id] = { seq = 0, t = false, name = false, icon = false, epoch = -1, aside = false } end
+end
+
+local function syncAlso(Book)
+	alsoCount = 0
+	for _, e in pairs(plateTools) do
+		local t = e.t or e.aside
+		if t and e.epoch == plateEpoch then
+			local seen = false
+			for i = 1, alsoCount do if alsoList[i] == t then seen = true end end
+			if not seen then
+				alsoCount = alsoCount + 1
+				alsoList[alsoCount] = t
+			end
+		end
+	end
+	for i = alsoCount + 1, #alsoList do alsoList[i] = nil end
+	Book.WatchAlso(alsoList, alsoCount)
+end
+
+-- The tool of a rule's plates: a negative number that changes with the tool, its name or its icon, or false (none:
+-- the book does not read, the rule has no kind, nothing known and ready, no name or icon from the game).
+function Coach.PlateTool(rule)
+	local e = rule and plateTools[rule.id]
+	local Book = ns.AbilityBook
+	if not e or not Book or not Book.active then return false end
+	if e.epoch ~= plateEpoch then
+		e.epoch = plateEpoch
+		local t, name, icon, first = candidate(Book, rule, false)
+		e.aside = first or false
+		if t then
+			if e.t ~= t or e.name ~= name or e.icon ~= icon then
+				plateSeq = plateSeq + 1
+				e.seq = plateSeq
+			end
+			e.t, e.name, e.icon = t, name, icon
+		elseif e.t then
+			plateSeq = plateSeq + 1
+			e.seq = plateSeq
+			e.t, e.name, e.icon = false, false, false
+		end
+		syncAlso(Book)
+	end
+	return e.t and -e.seq or false
+end
+
+-- The name and the icon the game gave for a plate's tool (the negative number of Coach.PlateTool), and the identifier
+-- of its spell for the cooldown; nil when it is no longer the tool of any rule.
+function Coach.PlateToolFace(seq)
+	if type(seq) ~= "number" or seq >= 0 then return nil end
+	for _, e in pairs(plateTools) do
+		if e.t and e.seq == -seq then return e.name, e.icon, false, e.t.id end
+	end
+	return nil
+end
+
+-- The book, a readiness or a setting of the tools changed: the plates' tools are chosen again when asked.
+function Coach.PlateToolsChanged() plateEpoch = plateEpoch + 1 end
+
+-- The plates advise no more: nothing of the plates' tools is watched.
+function Coach.PlateToolsStop()
+	plateEpoch = plateEpoch + 1
+	alsoCount = 0
+	for i = #alsoList, 1, -1 do alsoList[i] = nil end
+	if ns.AbilityBook and ns.AbilityBook.WatchAlso then ns.AbilityBook.WatchAlso(alsoList, 0) end
 end
 
 -- F8, asked only for the tool shown and only when a tooltip says it (CA-11): false when the client says the unit the

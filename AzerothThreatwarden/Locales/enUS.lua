@@ -1376,7 +1376,7 @@ ns.Locale.Register("enUS", {
 	PLATES_COMPACT = "Compact badge",
 	PLATES_COMPACT_NOTE = "The icon alone, without the word.",
 	PLATES_ADVICE = "Advice above the name",
-	PLATES_ADVICE_NOTE = "The Coach's short advice, on one plate at a time.",
+	PLATES_ADVICE_NOTE = "The Coach's short advice on each plate in Warning or Danger.",
 	PLATES_NEEDS_COACH = "Needs the Coach.",
 	PLATES_STOPPED_BY = "Plateswarden is off: %s draws the nameplates.",
 	PLATES_KEY_NOTE = "Turn the enemy nameplates on with the game's key.",

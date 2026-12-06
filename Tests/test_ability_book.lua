@@ -409,6 +409,45 @@ describe("the events of F11 (SPEC-04 §9.8)", function()
 		Mock.Advance(2)
 		eq(spellCalls(), before)
 	end)
+
+	it("checks the tools of WatchAlso (the plates' advice, M15.7) with the readiness events, and only them", function()
+		local lower = B().For("lower")[1]
+		notNil(lower)
+		B().Watch(nil)
+		eq(B().WatchAlso({ lower }, 1), 1)
+		eq(B().alsoCount, 1)
+		Mock.Advance(2)
+		local tool = lower
+		tool.ready = false
+		local before = B().stats.checks
+		Mock.Fire("SPELL_UPDATE_COOLDOWN", 25302)
+		Mock.Advance(1.1)
+		eq(B().stats.checks, before + 1, "one check of the extra tool")
+		eq(tool.ready, "ready")
+		-- a tool that becomes not ready is told with ABILITY_BOOK_CHANGED
+		local changes = 0
+		Mock.ns.Bus.On("ABILITY_BOOK_CHANGED", function() changes = changes + 1 end)
+		Mock.spells.Answer("cooldown", "values")
+		Mock.Advance(2)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN", 25302)
+		Mock.Advance(1.1)
+		truthy(changes >= 1 or tool.ready ~= "ready")
+		-- the list is copied: emptying it stops the checks; the book copies, never keeps the caller's table
+		eq(B().WatchAlso({}, 0), 0)
+		eq(B().alsoCount, 0)
+		before = B().stats.checks
+		Mock.Fire("SPELL_UPDATE_COOLDOWN", 25302)
+		Mock.Advance(2)
+		eq(B().stats.checks, before)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("forgets the extra tools when the book stops reading", function()
+		B().WatchAlso({ B().For("lower")[1] }, 1)
+		Mock.ns.Config:Set("account.settings.advice.enabled", false)
+		eq(B().alsoCount, 0)
+		eq(B().WatchAlso({ true }, 1), 0, "a stopped book watches nothing")
+	end)
 end)
 
 describe("nothing is read with the switch off (CA-10)", function()

@@ -521,6 +521,30 @@ describe("the threat on the plates and the tanks (SPEC-10 §15.10, §15.12, M15.
 		for _, name in ipairs({ "Orc Grunt", "Testchar", "Creature-" }) do falsy(text:find(name, 1, true), name) end
 	end)
 
+	it("counts the plates with an advice and their rules (one advice per plate, M15.7), never a name or a token", function()
+		boot(function(M)
+			M.features = { plates = true, platethreat = true, multitarget = false, recording = false, coach = true }
+		end)
+		local pull = Fight.new{
+			player = { class = "MAGE", role = "DAMAGER", ranged = true },
+			party = { { key = "tank", role = "TANK" } },
+			mobs = { { key = "boss", tokens = { "target" } }, { key = "orc", name = "Orc Grunt" },
+				{ key = "imp", name = "Imp" } },
+		}
+		pull:start()
+		for _, mob in ipairs({ "boss", "orc", "imp" }) do pull:threat(mob, "tank", 1000) end
+		pull:threat("boss", "player", { raw = 1100, scaled = 85 }):threat("orc", "player", { raw = 1100, scaled = 95 })
+			:threat("imp", "player", 300)
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.plates.Show("nameplate2", "orc")
+		Mock.plates.Show("nameplate3", "imp")
+		Mock.Advance(2)
+		local text = D().Report()
+		contains(text, "advice: 2 (D2 1, D4 1)")
+		falsy(text:find("nameplate", 1, true) and text:find("advice: nameplate", 1, true), "no token in the advice")
+		for _, name in ipairs({ "Orc Grunt", "Imp", "Testchar", "Creature-" }) do falsy(text:find(name, 1, true), name) end
+	end)
+
 	it("says the module is missing", function()
 		boot(function(M)
 			M.features = { plates = true, platethreat = true }

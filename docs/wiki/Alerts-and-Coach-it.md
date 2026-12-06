@@ -110,13 +110,26 @@ conosce](#consigli-per-la-tua-classe), con il nome dato dal gioco), e dice *Dati
 Quali dati di threat dia WoW Forever è ancora da verificare: con dati *solo stato* i messaggi non hanno numeri, e con
 dati illeggibili non c'è nulla di cui avvisare.
 
+## Il Coach sulle targhe
+
+> **Novità del prossimo rilascio.** Non verificato in gioco.
+
+Con [[Plateswarden|Plateswarden-it#la-tua-threat-sulle-targhe]] il Coach parla anche **sulle targhe**: sopra il nome di
+ogni mob in Attenzione o Pericolo c'è un consiglio breve su quel mob (*Rallenta*, *Ferma i danni*, *Riprendilo*, *Margine
+in calo*…), giudicato su quel mob con le stesse regole della striscia e nel colore del suo badge, nello stesso momento su
+tutti i mob che ne hanno bisogno. La striscia mostra ancora **un** consiglio, come prima, e la targa del suo mob mostra lo
+stesso. Le regole che parlano di più mob o di cali registrati restano nella striscia. L'opzione *Consiglio sopra il nome*
+spegne i consigli delle targhe; con il Coach spento non ce ne sono.
+
 ## Consigli per la tua classe
 
 > **Novità della `v0.16.0`.** Non verificati in gioco; la [[card Advice|Settings-it#advice]] li spegne.
 
 In Attenzione e Pericolo il Coach può aggiungere al consiglio **un'abilità che il tuo personaggio conosce**, per la sua
 threat. La sua icona, con sopra il cooldown disegnato dal gioco, e il suo nome (dato dal gioco, nella lingua del gioco)
-stanno a destra del consiglio nella striscia; su una targa di Plateswarden seguono le poche parole sopra il nome. Il
+stanno a destra del consiglio nella striscia; su una targa di Plateswarden seguono le poche parole sopra il nome, su
+ogni targa che ne ammette uno (la stessa abilità può stare su più targhe; uno strumento che ha bisogno di un altro
+giocatore, come *Protegge un altro*, resta nella striscia). Il
 consiglio generale resta identico, parola per parola.
 
 | Genere | Per | Quando | Il tooltip dice |

@@ -6,6 +6,10 @@
 -- after the warm-up (48 bytes, the smallest of three measures, as SPEC-10 §11). These are offline numbers on the mock
 -- client: the cost in the game is the probe's P10 (RATE and READ_BUDGET may change, never to read more).
 --
+-- With an advice on every plate (M15.7, D61: one advice per plate) the same second is measured again with every plate in
+-- WARNING and ten of them flipping between WARNING and DANGER, so that each plate is judged by the Coach's rules at each
+-- pass and ten change their advice: the judgment is part of the data's work and stays within the same budget.
+--
 -- The threat functions of the client and the two secrecy predictions are replaced by answers from arrays made once (as
 -- Tests/lib/raid.lua does), so that what is measured is the addon. The handlers of the module are called directly
 -- (PlateThreat.Tick, PlateThreat.Pass, PlateThreat.Handle): the registry's own work is SPEC-10 §11's.
@@ -116,12 +120,13 @@ end)
 
 describe("the limit of the data (SPEC-10 §15.9)", function()
 	local flip = false
+	local LOW = 50   -- the percentage of the ten plates that change when they are not at 95
 
 	-- One second of combat: 10 changes of state, 10 plates removed and added, two ticks, five monitor passes and two
 	-- tracker passes.
 	local function second()
 		flip = not flip
-		for i = 31, 40 do pct["nameplate" .. i] = flip and 95 or 50 end
+		for i = 31, 40 do pct["nameplate" .. i] = flip and 95 or LOW end
 		for i = 21, 30 do PT().Handle("PLATE_REMOVED", "nameplate" .. i) end
 		for i = 21, 30 do PT().Handle("PLATE_ADDED", "nameplate" .. i, "enemy") end
 		for k = 1, 5 do
@@ -160,5 +165,38 @@ describe("the limit of the data (SPEC-10 §15.9)", function()
 			if s and s.state then n = n + 1 end
 		end
 		truthy(n >= 30, "the plates show their state: " .. n)
+	end)
+
+	it("with an advice on every plate (WARNING, ten flipping to DANGER) stays within the same budget", function()
+		forty(false, 0)
+		-- What is measured is Data/PlateThreat.lua's work (SPEC-10 §15.9): the drawing of the advice on 40 plates, with a
+		-- tool each, is measured by Tests/test_plate_frame.lua, so the module's call to draw a plate does nothing here.
+		Mock.ns.PlateBadges.Update = function() end
+		for i = 2, 40 do pct["nameplate" .. i] = 85 end
+		LOW = 85
+		for _ = 1, 10 do second() end
+		local advised = 0
+		for i = 2, 40 do
+			local slot = PT().Of("nameplate" .. i)
+			if slot.advice then advised = advised + 1 end
+		end
+		truthy(advised >= 30, "the plates advise: " .. advised)
+		local work = T.instructions(function() for _ = 1, SECONDS do second() end end) / SECONDS
+		T.log(("one second with 40 plates, each with an advice: %.0f instructions (budget %d)"):format(work, BUDGET.instructions))
+		truthy(work <= BUDGET.instructions, "instructions: " .. work)
+		local grown = math.huge
+		for _ = 1, 3 do
+			collectgarbage("collect")
+			collectgarbage("stop")
+			for _ = 1, 3 do second() end
+			local before = collectgarbage("count")
+			for _ = 1, SECONDS do second() end
+			grown = math.min(grown, collectgarbage("count") - before)
+			collectgarbage("restart")
+		end
+		grown = grown * 1024 / SECONDS
+		T.log(("one second with 40 plates, each with an advice: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
+		truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
+		LOW = 50
 	end)
 end)

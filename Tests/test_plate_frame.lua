@@ -571,8 +571,9 @@ describe("the cost (SPEC-10 §11)", function()
 
 	describe("with the threat on the plates (M15.3, SPEC-10 §15.9)", function()
 		-- 40 badges; each plate's number changes once in the second (at most 40 reads a second, §15.9), 10 states
-		-- change and one plate has the Coach's advice (M15.5), which changes too: three ticks of the monitor in all (Q81).
-		-- The data are measured by Tests/long/test_plate_budget.lua, so the slots are written by hand here.
+		-- change, and EVERY plate has an advice with a threat tool (M15.7, one advice per plate), the 10 whose state
+		-- changes with another advice too: three ticks of the monitor in all (Q81). The data are measured by
+		-- Tests/long/test_plate_budget.lua, so the slots are written by hand here.
 		local THREE_TICKS = 660000
 		before_boot(function(M) M.features = { plates = true, platethreat = true, multitarget = false } end)
 
@@ -585,7 +586,7 @@ describe("the cost (SPEC-10 §11)", function()
 				local s = slots[list[i]]
 				s.number = 60 + (ticks + i) % 2
 				if i <= 10 then s.state = (ticks % 2 == 0) and "SAFE" or "WARNING" end
-				if i == 1 then s.advice = (ticks % 2 == 0) and "COACH_SHORT_WARNING" or true end
+				if i <= 10 then s.advice = (ticks % 2 == 0) and "COACH_SHORT_WARNING" or "COACH_SHORT_DANGER" end
 				Emit("PLATE_THREAT_CHANGED", list[i])
 			end
 		end
@@ -595,9 +596,11 @@ describe("the cost (SPEC-10 §11)", function()
 			for i = 1, 40 do
 				slots[list[i]] = { state = "SAFE", reason = false, holds = i % 4 == 0, number = 60, numberKind = "percent",
 					arrow = "up", low = false, timeIn = false, predict = false,
-					advice = i == 1 and "COACH_SHORT_WARNING" }
+					advice = "COACH_SHORT_WARNING", tool = -1 }
 			end
 			Mock.ns.PlateThreat.Of = function(unit) return slots[unit] end
+			-- the game gives the threat tool's name and icon (the core's Coach.PlateToolFace, tested in test_plate_advice)
+			Mock.ns.PlateThreat.ToolFace = function() return "Feint", 132294, false, 25302 end
 			forty()
 			for i = 1, 40 do Mock.ns.Bus.Emit("PLATE_THREAT_CHANGED", list[i]) end
 			eq(Mock.ns.PlateBadges.stats.built, 40)
@@ -625,6 +628,24 @@ describe("the cost (SPEC-10 §11)", function()
 				end
 				t[1], t[2], t[3], t[4] = a, b, c, d
 			end
+			-- and its SetPoint (a point set again is written into place: the mock's own record is not the addon's)
+			Widget.SetPoint = function(self, point, relativeTo, relativePoint, x, y)
+				if type(relativeTo) == "number" then relativeTo, relativePoint, x, y = nil, nil, relativeTo, relativePoint end
+				local points = self._points
+				local at = #points + 1
+				for i = 1, #points do
+					if points[i][1] == point then at = i break end
+				end
+				local p = points[at]
+				if not p then
+					p = {}
+					points[at] = p
+				end
+				p[1], p[2], p[3], p[4], p[5] = point, relativeTo or self._parent, relativePoint or point, x or 0, y or 0
+			end
+			-- and the duration object the game hands out for a tool's cooldown (a plate that appears with a tool asks it)
+			local duration = C_Spell.GetSpellCooldownDuration(25302, true)
+			C_Spell.GetSpellCooldownDuration = function() return duration end
 			-- and its SetTextColor (the advice takes the badge's colour at each change)
 			Widget.SetTextColor = function(self, r, g, b, a)
 				local c = rawget(self, "_textColor")

@@ -16,12 +16,16 @@
 --   number      a whole number or false, numberKind "percent" (the scaled %) or "margin" (the tank's 100 - s, Q80)
 --   arrow       "up", "down", "flat" or false, low (the trend's confidence is low), timeIn (whole seconds of a
 --               predicted overtake, the `~4 s`) or false, predict (the WARNING is predicted)
---   advice      the Coach's short advice on this plate (M15.5, §15.7): false none, true the `coach` mark alone, or the
---               locale key COACH_SHORT_* of the short form. At most one slot has one: the plate of the mob the Coach's
---               current tip speaks about (tip.about), never another; none for A1, a demo tip, a tip at rest, the Coach
---               off or `plates.advice` off. The Coach evaluates nothing more for it
---   tool        (M16.4, SPEC-04 §9.6) false, or the `seq` of the Coach's threat tool on the plate that has the short
---               form: the view draws its icon and name (Coach.ToolFace) after the words. Never with the mark alone
+--   advice      the advice above the plate's name (M15.5, M15.7, §15.7): false none, true the `coach` mark alone, or the
+--               locale key COACH_SHORT_* of the short form. One advice PER PLATE (D61): every plate with a WARNING or
+--               DANGER badge has the short form of the rule that wins on ITS record (CoachRules.JudgePlate: the rules of
+--               the strip, the priorities and the cooldowns per plate, the plate's own data only); the plate of the mob
+--               the Coach's tip speaks about (tip.about) has the strip's tip instead, also from SAFE for a prediction
+--               and the mark alone for a reassurance (Q99). None for A1, a demo tip, the Coach off or `plates.advice`
+--               off. The signal rules (T8, T9, D6, D7) are the strip's alone
+--   tool        (M16.4, M15.7, SPEC-04 §9.6) false, or the number the view asks ToolFace for: positive the strip's own
+--               threat tool, negative the tool of the plate's rule (Coach.PlateTool, shared by the plates of a rule). Its
+--               icon and name go after the words. Never with the mark alone
 -- The monitor's mob keeps the monitor's shown state (PT-02: no calculation); the tracker's and the own reads go through
 -- ThreatState.Judge with a hysteresis and a dwell of their own per plate (MON-10, MON-12), started again when the mob of
 -- the plate changes or a combat begins.
@@ -40,7 +44,8 @@
 -- MT-03): only a plate without a key (`unmatched`) may be the monitored mob read again, and it is counted.
 --
 -- Bus: PLATE_THREAT_CHANGED(unit) when something shown changes (state, reason, the mark, the whole number, the
--- change, the advice: at COACH_TIP, at a plate keyed or gone, at a new target); PLATE_THREAT_CHANGED(nil) for all of
+-- change, the advice or its tool: judged with the plate at every pass and tick, so a cooldown that ends is seen at
+-- the next one, and for every plate at COACH_TIP and at a setting); PLATE_THREAT_CHANGED(nil) for all of
 -- them (the end of the combat, the threat on the plates stopping). Never a mobKey, a name or a value (PT-09). Nothing is
 -- saved or recorded.
 local ADDON_NAME, ns = ...
@@ -68,7 +73,8 @@ PlateThreat.TICK = "platethreat"
 PlateThreat.SOURCES = { "monitor", "tracker", "own", "none" }
 PlateThreat.STATES = { "DANGER", "WARNING", "SAFE", "UNKNOWN" }
 PlateThreat.BUS_EVENTS = { "COMBAT_STARTED", "COMBAT_ENDED", "PLATE_ADDED", "PLATE_REMOVED", "PLATE_CHANGED",
-	"TARGET_CHANGED", "THREAT_UPDATED", "MOBS_UPDATED", "CONFIG_CHANGED", "COACH_TIP" }
+	"TARGET_CHANGED", "THREAT_UPDATED", "MOBS_UPDATED", "CONFIG_CHANGED", "COACH_TIP", "ABILITY_BOOK_CHANGED",
+	"ABILITY_TOOL_CHECKED", "DEMO_CHANGED" }
 
 PlateThreat.enabled = false   -- the Bus listeners are there (the switches were on at PLAYER_LOGIN)
 PlateThreat.active = false    -- reading (§15.8)
@@ -88,8 +94,9 @@ local cursor = 0              -- the rotation: the last slot read in turn
 local roundTicks = 1          -- ticks one round of the own reads takes
 local readsSecond, readsSecondAt, readsLastSecond = 0, -1, 0
 local anyShown = false        -- some slot shows something (for PLATE_THREAT_CHANGED(nil))
-local adviceUnit = false      -- the token whose slot has the advice, false: none
+local advised = 0             -- how many slots have an advice (the mark alone counts)
 local adviceSetting = true    -- `plates.advice`, on unless saved off
+local OUT                     -- the candidate tip of a plate's judgment (reused, made at PLAYER_LOGIN)
 
 local function emit(event, ...)
 	if ns.Bus then ns.Bus.Emit(event, ...) end
@@ -119,25 +126,45 @@ end
 local function clearShown(slot)
 	slot.state, slot.reason, slot.since, slot.holds, slot.isTank = false, false, 0, false, false
 	slot.number, slot.numberKind, slot.arrow, slot.low, slot.timeIn, slot.predict = false, false, false, false, false, false
+	-- what the advice judges (M15.7): the record's mode and scaled %, who holds the mob, the trend and the times
+	slot.mode, slot.pct, slot.holderKnown, slot.holderTank = "none", false, false, false
+	slot.trend, slot.trendConf, slot.ovT, slot.predIn = false, false, false, false
+end
+
+-- The advice of a slot, and its count (advised): false none.
+local function setAdvice(slot, advice, tool, toolFor)
+	if (slot.advice ~= false) ~= (advice ~= false) then advised = advised + (advice ~= false and 1 or -1) end
+	slot.advice, slot.tool, slot.adviceRule = advice, tool, toolFor
+end
+
+-- The plate's judgment starts again (a new mob, a new fight): no rule shown, no cooldown.
+local function resetJudgment(slot)
+	local ps, left = slot.ps, slot.ps and slot.ps.left
+	if not ps then return end
+	ps.rule = false
+	for id in pairs(left) do left[id] = -math.huge end
 end
 
 -- A slot without a mob: nothing known, nothing read.
 local function clearSlot(slot)
 	slot.live, slot.mobKey, slot.keyed, slot.source = false, false, false, "none"
 	slot.readAt, slot.retryAt, slot.marked, slot.readTick, slot.lead = 0, 0, false, false, false
-	slot.advice, slot.tool = false, false
+	setAdvice(slot, false, false, false)
+	resetJudgment(slot)
 	clearShown(slot)
 end
 
 local function makeSlots()
 	if slots[1] then return end
+	OUT = ns.CoachRules.NewCandidate()
 	local list = ns.Plates.TOKEN_LIST
 	for i = 1, PlateThreat.PLATES do
 		local rec = Threat.NewRecord()
 		-- every field Compat.Threat.Read writes, made once (no new slot of the table in a read)
 		rec.mode, rec.reason, rec.isTanking, rec.situation, rec.scaledPercent = "none", false, false, false, false
 		rec.rawPercent, rec.rawThreat, rec.leadPercent, rec.leadSituation, rec.leadReason = false, false, false, false, false
-		local slot = { unit = list[i], index = i, rec = rec }
+		local slot = { unit = list[i], index = i, rec = rec, advice = false, tool = false, adviceRule = false,
+			ps = ns.CoachRules.NewState() }
 		clearSlot(slot)
 		slots[i] = slot
 		INDEX[list[i]] = i
@@ -179,6 +206,7 @@ local function keyPlate(slot)
 	slot.live = true
 	if slot.mobKey ~= old or slot.mobKey == false then
 		clearShown(slot)
+		resetJudgment(slot)
 		slot.readAt, slot.retryAt, slot.lead = 0, 0, false
 	end
 	slot.marked = true
@@ -188,6 +216,7 @@ end
 -- Who is a tank, the source
 ---------------------------------------------------------------------------------------------------------------------
 local designated, playerTank = 0, false   -- the watched units with the TANK role; the player is one of them
+local playerRole = false                    -- the player's role as the scanner has it (the Coach's role of a plate, M15.7)
 
 local function readTanks()
 	local n = 0
@@ -197,6 +226,7 @@ local function readTanks()
 	designated = n
 	local me = RealScanner.RecordOf("player")
 	playerTank = me ~= nil and me.role == "TANK"
+	playerRole = me ~= nil and me.role or false
 end
 
 -- The player counts as the tank of a mob (SPEC-10 §15.3): a designated tank, or, without designated tanks, the holder.
@@ -273,6 +303,12 @@ end
 
 local function clearChange(slot)
 	slot.arrow, slot.low, slot.timeIn, slot.predict = false, false, false, false
+	slot.trend, slot.trendConf, slot.ovT, slot.predIn = false, false, false, false
+end
+
+local function numberOr(v)
+	if type(v) == "number" and v == v then return v end
+	return false
 end
 
 -- The monitored mob: the monitor's row as the list shows it, no calculation (PT-02).
@@ -292,6 +328,9 @@ local function fromMonitor(slot)
 	slot.state, slot.reason, slot.since = row.state, row.stateReason or false, row.stateSince or 0
 	slot.holds = row.isHolder == true or holdsRec(rec)
 	slot.isTank = row.isTank == true
+	local holder = ns.ThreatState.tank
+	slot.mode, slot.pct = rec.mode, numberOr(rec.scaledPercent)
+	slot.holderKnown, slot.holderTank = holder ~= nil, holder ~= nil and holder.isTank == true
 	if slot.state == "UNKNOWN" then
 		slot.number, slot.numberKind = false, false
 		return
@@ -301,19 +340,24 @@ local function fromMonitor(slot)
 	if row.isHolder then
 		if row.isTank then
 			-- the mob's time: the shortest overtake of the rows not holding it and not designated tanks (SPEC-07 §8.5)
-			local best = false
+			local best, bestRow = false, nil
 			for i = 1, Model.count do
 				local other = Model.rows[i]
 				local t = other.overtakeIn
 				if other ~= row and other.present and not other.isHolder and other.record.role ~= "TANK"
 					and type(t) == "number" and (best == false or t < best) then
-					best = t
+					best, bestRow = t, other
 				end
 			end
 			slot.timeIn = best
+			if bestRow then   -- the time of the mob is that row's: T4 judges it with its trend (M15.7)
+				slot.ovT, slot.trend, slot.trendConf = best, numberOr(bestRow.trend), bestRow.trendConfidence or false
+			end
 		end
 		return
 	end
+	slot.trend, slot.trendConf = numberOr(row.trend), row.trendConfidence or false
+	slot.ovT, slot.predIn = numberOr(row.overtakeIn), numberOr(row.predictedIn)
 	if row.overtakeIn then
 		slot.timeIn = whole(row.overtakeIn)
 	elseif type(row.trend) == "number" then
@@ -360,11 +404,16 @@ local function fromTracker(slot, m, now)
 	judge(slot, rec, now)
 	slot.holds = holdsRec(rec) or isHolder
 	slot.isTank = isTank
+	slot.mode, slot.pct = rec.mode, numberOr(rec.scaledPercent)
+	slot.holderKnown, slot.holderTank = ctx.holderKnown, ctx.holderTank
 	setNumber(slot, rec, margin)
 	if slot.state == "UNKNOWN" or rec.mode ~= "values" then return end
 	-- the change: only with the time to pull (SPEC-07 §8.3)
 	local Risk = ns.MobRisk
 	if not (Risk and Risk.TimeToPullOn()) then return end
+	if (isHolder and isTank) or m.pullUnit == rec then
+		slot.ovT, slot.trend, slot.trendConf = numberOr(m.pullIn), numberOr(m.pullTrend), m.pullConfidence or false
+	end
 	if isHolder and isTank then
 		slot.timeIn = whole(m.pullIn)
 	elseif m.pullUnit == rec then
@@ -397,7 +446,136 @@ local function fromOwn(slot, now)
 	ctx.trend, ctx.trendConfidence = nil, nil
 	judge(slot, rec, now)
 	slot.holds, slot.isTank = isHolder, isTank
+	slot.mode, slot.pct = rec.mode, numberOr(rec.scaledPercent)
+	slot.holderKnown, slot.holderTank = isHolder, isTank
 	setNumber(slot, rec, nil)
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The advice: one per plate (§15.7, M15.7)
+---------------------------------------------------------------------------------------------------------------------
+local function changed(unit)
+	stats.emitted = stats.emitted + 1
+	emit("PLATE_THREAT_CHANGED", unit)
+end
+
+local function readAdviceSetting()
+	local Config = ns.Config
+	local value = nil
+	if Config and Config.db then value = Config:Get("account.settings.plates.advice") end
+	adviceSetting = value ~= false
+end
+
+-- What every plate's advice of one pass shares, read once per pass: may a plate carry an advice (the plates read,
+-- `plates.advice` is on, the Coach is on: the switch and the setting; the Coach has no mute, SPEC-04 §1.5; the demo
+-- is not running), the strip's tip, and the thresholds.
+local adviceNow, stripTip, thrWarning, thrDanger = false, nil, 0, 0
+local function readAdvice()
+	local Coach, Features = ns.Coach, ns.Features
+	local Demo = ns.Demo
+	adviceNow = PlateThreat.active and adviceSetting and Coach ~= nil and Features ~= nil and Features.On("coach")
+		and Coach.Enabled() and not (Demo and Demo.IsActive())   -- invented values never advise on a real plate
+	if adviceNow then
+		stripTip = Coach.Current()
+		thrWarning, thrDanger = ns.ThreatState.Thresholds()
+	else
+		stripTip = nil
+	end
+end
+
+-- The context of CoachRules' rules for one plate, made from the plate's own record (reused tables, nothing allocated):
+-- the rules read it as they read the strip's rows. What the plate's source does not have is absent, so the rule that
+-- needs it does not hold (D3 and T4 without a trend and a time, T1 without a holder, never an invented value).
+local PM = { present = true, stale = false, state = false, stateReason = nil, isHolder = false, isTank = false,
+	margin = nil, trend = nil, trendConfidence = nil, overtakeIn = nil, predictedIn = nil, trendReason = nil,
+	record = { mode = "none", scaledPercent = false, role = false, unitKey = false } }
+local PH = { present = true, stale = false, isTank = false, record = { mode = "none", scaledPercent = false, role = false,
+	unitKey = false } }
+local PS = { present = true, stale = false, overtakeIn = nil, trend = nil, trendConfidence = nil,
+	record = { mode = "values", scaledPercent = false, role = false, unitKey = false } }
+local PC = { me = PM, role = "dps", holder = nil, second = nil, others = 1, warning = 0, danger = 0 }
+
+local function plateContext(slot)
+	PM.state, PM.stateReason = slot.state, slot.reason or nil
+	PM.isHolder, PM.isTank = slot.holds, slot.isTank
+	local record = PM.record
+	record.mode, record.scaledPercent = slot.mode, slot.pct
+	record.role = playerTank and "TANK" or playerRole
+	if slot.isTank then
+		PC.role = "tank"
+		PM.trend, PM.trendConfidence, PM.overtakeIn, PM.predictedIn = nil, nil, nil, nil
+		if slot.ovT then   -- the time of the mob a tank holds is the second's: T4 judges it with its trend
+			PS.overtakeIn, PS.trend, PS.trendConfidence = slot.ovT, slot.trend or nil, slot.trendConf or nil
+			PC.second = PS
+		else
+			PC.second = nil
+		end
+	else
+		PC.role = playerRole == "HEALER" and "healer" or "dps"
+		PM.trend, PM.trendConfidence = slot.trend or nil, slot.trendConf or nil
+		PM.overtakeIn, PM.predictedIn = slot.ovT or nil, slot.predIn or nil
+		PC.second = nil
+	end
+	if slot.holds then
+		PC.holder = PM
+	elseif slot.holderKnown then
+		PH.isTank = slot.holderTank
+		PC.holder = PH
+	else
+		PC.holder = nil
+	end
+	PC.warning, PC.danger = thrWarning, thrDanger
+end
+
+-- The advice a plate has now (§15.7): `advice`, `tool` and the rule's id (or the strip's rule) it comes from. Its own
+-- rule from its own record when its badge is WARNING or DANGER; the strip's tip, instead, on the plate of the mob the
+-- strip speaks about (also from SAFE for a prediction, the mark alone for a reassurance, Q99). Returns whether the
+-- slot's advice or tool changed.
+local function refreshAdvice(slot, now)
+	local advice, tool, from = false, false, false
+	if slot.live and adviceNow then
+		local Coach, Rules = ns.Coach, ns.CoachRules
+		local state = slot.state
+		if state == "WARNING" or state == "DANGER" then
+			plateContext(slot)
+			local rule = Rules.JudgePlate(PC, slot.ps, now, OUT)
+			if rule then
+				local short = Rules.SHORT[OUT.message]
+				if short then
+					advice, tool, from = short, Coach.PlateTool(rule), rule.id
+				end
+			end
+		else
+			Rules.PlateIdle(slot.ps, now)
+		end
+		local tip = stripTip
+		local key = slot.mobKey
+		if tip and key and tip.about == key and not tip.demo and (state == "WARNING" or state == "DANGER"
+			or (state == "SAFE" and Rules.SafeAdvice(tip.message))) then
+			local short = Rules.SHORT[tip.message]
+			if short ~= nil then
+				advice = short or true
+				tool = short and tip.tool and tip.tool.seq or false
+				from = tip.rule or "strip"
+			end
+		end
+	end
+	if slot.advice == advice and slot.tool == tool and slot.adviceRule == from then return false end
+	local was = slot.advice ~= advice or slot.tool ~= tool
+	setAdvice(slot, advice, tool, from)
+	if advice ~= false then anyShown = true end
+	if advised == 0 and ns.Coach and ns.Coach.PlateToolsStop then ns.Coach.PlateToolsStop() end   -- no tool to watch
+	return was
+end
+
+-- Every live plate judged again (the strip's tip, a setting, the book changed), each one that changed told.
+local function adviseAll()
+	readAdvice()
+	local now = Compat.Now()
+	for i = 1, PlateThreat.PLATES do
+		local slot = slots[i]
+		if slot.live and refreshAdvice(slot, now) then changed(slot.unit) end
+	end
 end
 
 -- One plate brought up to date (no read); PLATE_THREAT_CHANGED when something shown changed.
@@ -419,8 +597,14 @@ local function update(slot, now)
 		clearShown(slot)
 	end
 	if slot.state ~= false then anyShown = true end
-	if st ~= slot.state or why ~= slot.reason or holds ~= slot.holds or number ~= slot.number or kind ~= slot.numberKind
-		or arrow ~= slot.arrow or low ~= slot.low or timeIn ~= slot.timeIn or predict ~= slot.predict then
+	local shownChanged = st ~= slot.state or why ~= slot.reason or holds ~= slot.holds or number ~= slot.number
+		or kind ~= slot.numberKind or arrow ~= slot.arrow or low ~= slot.low or timeIn ~= slot.timeIn
+		or predict ~= slot.predict
+	-- its own advice, on its own record (M15.7). A plate read by itself has no trend and no time: its record changes
+	-- only with what it shows, so it is judged again only then, or while a rule waits for its cooldown
+	local adviceChanged = false
+	if source ~= "own" or shownChanged or slot.ps.waiting then adviceChanged = refreshAdvice(slot, now) end
+	if adviceChanged or shownChanged then
 		stats.emitted = stats.emitted + 1
 		emit("PLATE_THREAT_CHANGED", slot.unit)
 	end
@@ -431,59 +615,10 @@ local function pass(only)
 	local now = Compat.Now()
 	stats.passes = stats.passes + 1
 	readTanks()
+	readAdvice()
 	for i = 1, PlateThreat.PLATES do
 		local slot = slots[i]
 		if slot.live and (only == nil or slot.source == only) then update(slot, now) end
-	end
-end
-
----------------------------------------------------------------------------------------------------------------------
--- The advice (§15.7)
----------------------------------------------------------------------------------------------------------------------
-local function changed(unit)
-	stats.emitted = stats.emitted + 1
-	emit("PLATE_THREAT_CHANGED", unit)
-end
-
-local function readAdviceSetting()
-	local Config = ns.Config
-	local value = nil
-	if Config and Config.db then value = Config:Get("account.settings.plates.advice") end
-	adviceSetting = value ~= false
-end
-
--- The token and the advice (true: the mark alone; else the locale key) the plates should show now, or nil.
-local function wantedAdvice()
-	if not PlateThreat.active or not adviceSetting then return nil end
-	local Coach = ns.Coach
-	local tip = Coach and Coach.Current()
-	if not tip or tip.demo or not tip.about then return nil end
-	local short = ns.CoachRules.SHORT[tip.message]
-	if short == nil then return nil end
-	local unit = PlateThreat.UnitOf(tip.about)
-	if not unit then return nil end
-	return unit, short or true, short and tip.tool and tip.tool.seq or false
-end
-
--- Puts the advice where it belongs now, telling the plate that loses it and the one that gets it.
-local function retip()
-	local unit, value, toolSeq = wantedAdvice()
-	local old = adviceUnit
-	adviceUnit = unit or false
-	if old and old ~= unit then
-		local slot = slotOf(old)
-		if slot and slot.advice then
-			slot.advice, slot.tool = false, false
-			changed(old)
-		end
-	end
-	if unit then
-		local slot = slotOf(unit)
-		if slot and (slot.advice ~= value or slot.tool ~= toolSeq) then
-			slot.advice, slot.tool = value, toolSeq or false
-			anyShown = true
-			changed(unit)
-		end
 	end
 end
 
@@ -588,7 +723,8 @@ function PlateThreat.Tick()
 			if going then cursor = i end
 		end
 	end
-	anyShown = adviceUnit ~= false
+	anyShown = advised > 0
+	readAdvice()
 	for k = 1, n do
 		local slot = slots[k]
 		if slot.live then update(slot, now) end
@@ -647,7 +783,6 @@ local function start()
 	RealScanner.Want("plates", true)
 	readAdviceSetting()
 	ns.Plates.Each(keyEntry)
-	retip()   -- a tip may be there already
 	ns.Scheduler.Start(PlateThreat.TICK, PlateThreat.RATE, tick, { combat = true })
 end
 
@@ -659,8 +794,10 @@ local function stop()
 		PlateThreat.registered = false
 	end
 	if RealScanner.consumers.plates then RealScanner.Want("plates", false) end
+	if advised > 0 then anyShown = true end
 	for i = 1, PlateThreat.PLATES do clearSlot(slots[i]) end
-	if adviceUnit then anyShown, adviceUnit = true, false end
+	advised = 0
+	if ns.Coach and ns.Coach.PlateToolsStop then ns.Coach.PlateToolsStop() end
 	if anyShown then
 		anyShown = false
 		stats.emitted = stats.emitted + 1
@@ -701,20 +838,20 @@ local bus = {
 		local slot = slotOf(unit)
 		if slot and kind == "enemy" then
 			keyPlate(slot)
-			retip()
+			readAdvice()
+			update(slot, Compat.Now())   -- the strip's mob has its advice as soon as its plate shows a state
 		end
 	end,
 	PLATE_REMOVED = function(unit)
 		if not PlateThreat.active then return end
 		local slot = slotOf(unit)
 		if slot and slot.live then
-			local shown = slot.state ~= false
+			local shown = slot.state ~= false or slot.advice ~= false
 			clearSlot(slot)
 			if shown then
 				stats.emitted = stats.emitted + 1
 				emit("PLATE_THREAT_CHANGED", unit)
 			end
-			retip()
 		end
 	end,
 	PLATE_CHANGED = function(unit, what)
@@ -732,7 +869,6 @@ local bus = {
 				emit("PLATE_THREAT_CHANGED", unit)
 			end
 		end
-		retip()
 	end,
 	TARGET_CHANGED = function()
 		if not PlateThreat.active then return end
@@ -744,12 +880,12 @@ local bus = {
 				compareMonitored(slot)
 				if slot.mobKey ~= old then
 					clearShown(slot)
+					resetJudgment(slot)
 					slot.readAt, slot.retryAt, slot.lead, slot.marked = 0, 0, false, true
 				end
 			end
 		end
 		pass(nil)
-		retip()
 	end,
 	THREAT_UPDATED = function()
 		if PlateThreat.active then pass("monitor") end
@@ -759,16 +895,37 @@ local bus = {
 	end,
 	CONFIG_CHANGED = function(path)
 		if type(path) ~= "string" then return end
-		if path == "account.settings" or path:find("^account%.settings%.plates") then
+		if path == "account.settings" or path:find("^account%.settings%.plates") or path:find("^account%.settings%.coach")
+			or path:find("^account%.settings%.advice") then
 			PlateThreat.Refresh()
 			readAdviceSetting()
-			if PlateThreat.active then retip() end
+			if PlateThreat.active then
+				if ns.Coach then ns.Coach.PlateToolsChanged() end   -- a kind of tool may be on or off now
+				adviseAll()
+			end
 		end
 	end,
 	-- the Coach's tip changed, or there is none any more (Data/Coach.lua). At the end of a fight (the Coach hears
 	-- COMBAT_ENDED first) everything goes at once with PLATE_THREAT_CHANGED(nil): nothing to say plate by plate
 	COACH_TIP = function()
-		if PlateThreat.active and not (ns.addon and ns.addon.inCombat == false) then retip() end
+		if PlateThreat.active and not (ns.addon and ns.addon.inCombat == false) then adviseAll() end
+	end,
+	-- the threat tools the plates' advice may show: the book, or a tool's readiness (the game's own), changed
+	ABILITY_BOOK_CHANGED = function()
+		if PlateThreat.active and ns.Coach then
+			ns.Coach.PlateToolsChanged()
+			adviseAll()
+		end
+	end,
+	ABILITY_TOOL_CHECKED = function()
+		if PlateThreat.active and ns.Coach then
+			ns.Coach.PlateToolsChanged()
+			adviseAll()
+		end
+	end,
+	-- the demo runs (no advice on a real plate) or has ended
+	DEMO_CHANGED = function()
+		if PlateThreat.active then adviseAll() end
 	end,
 }
 
@@ -803,17 +960,19 @@ function PlateThreat.Of(unit)
 	return nil
 end
 
--- The token of the plate that has the advice now, or nil.
-function PlateThreat.AdviceUnit() return adviceUnit or nil end
+-- How many plates have an advice now (the mark alone counts).
+function PlateThreat.AdviceCount() return advised end
 
--- The token of the plate of a mob (the advice of M15.5, §15.7), nil when no addon plate shows it with a key.
-function PlateThreat.UnitOf(mobKey)
-	if type(mobKey) ~= "string" or not PlateThreat.active then return nil end
-	for i = 1, PlateThreat.PLATES do
-		local slot = slots[i]
-		if slot.live and slot.mobKey == mobKey then return slot.unit end
-	end
-	return nil
+-- The name and the icon of a plate's threat tool, whether it is the demo's, and the spell for its cooldown (the view
+-- draws them after the words): the strip's own tool for a positive `tool`, the tool of the plate's rule for a negative.
+function PlateThreat.ToolFace(slot)
+	local seq = slot and slot.tool
+	local Coach = ns.Coach
+	if not seq or not Coach then return nil end
+	if seq < 0 then return Coach.PlateToolFace(seq) end
+	local name, icon, demo = Coach.ToolFace()
+	local tip = Coach.Current()
+	return name, icon, demo, tip and tip.tool and tip.tool.id or nil
 end
 
 -- The freshness of the own reads now: ticks of one round, and the age past which a read is stale (seconds).
@@ -842,8 +1001,20 @@ function PlateThreat.DebugLine()
 		end
 	end
 	local advice = "none"
-	local tip = adviceUnit and ns.Coach and ns.Coach.Current()
-	if tip then advice = ("%s (%s)"):format(adviceUnit, tip.rule) end
+	if advised > 0 then
+		local counts, ids = {}, {}
+		for i = 1, PlateThreat.PLATES do
+			local slot = slots[i]
+			if slot.live and slot.advice ~= false then
+				local id = slot.adviceRule or "?"
+				if not counts[id] then ids[#ids + 1] = id end
+				counts[id] = (counts[id] or 0) + 1
+			end
+		end
+		table.sort(ids)
+		for i = 1, #ids do ids[i] = ("%s %d"):format(ids[i], counts[ids[i]]) end
+		advice = ("%d (%s)"):format(advised, table.concat(ids, ", "))
+	end
 	return ("plate threat: on · plates %d (monitor %d, tracker %d, own %d, unmatched %d) · reads %d/s (budget %d per tick, "
 		.. "round %d ticks) · stale %d · secret %d · states: danger %d, warning %d, safe %d, unknown %d · "
 		.. "advice: %s"):format(plates,
