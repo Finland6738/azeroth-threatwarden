@@ -6,7 +6,8 @@
 > esiti del probe (§2.5); ciò che il probe può cambiare è marcato **[probe Pn]**, ciò che solo il gioco può dire
 > **[da provare in gioco]**. Piano per step in §6. I segnali di ruolo di M12 (idea B, dietro l'interruttore
 > `rolesignals`) sono in §8, completata in **M12.1** (2026-12-01). I consigli per classe di M16 (gli strumenti di threat che
-> il personaggio conosce, dietro l'interruttore `classadvice`) sono in §9, completata in **M16.1** (2026-12-04).
+> il personaggio conosce, dietro l'interruttore `classadvice`) sono in §9, completata in **M16.1** (2026-12-04). I consigli tattici di M17 (controllo, interruzione, silenzio e debuff con abilità
+> conosciute, dietro l'interruttore `tactics`) sono in §10, completata in **M17.1** (2026-12-06).
 
 Due parti, due interruttori ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)), spenti fino a
 M3.R e accesi dalla `v0.3.0`:
@@ -228,6 +229,8 @@ incantesimi ammesso è il generico *rank più bassi* (decisione del proprietario
 nella lista (il giocatore che tiene il proprio mob, senza famiglio), il Coach tace: non c'è nulla da consigliare.
 *M16.1*: con l'interruttore `classadvice` alcune regole aggiungono al consiglio un'abilità che il personaggio
 **conosce** (§9, [Q11](SPEC-09-risks-open-questions.md)); le parole dell'addon non nominano comunque nessuna abilità.
+*M17.1*: con l'interruttore `tactics` il Coach ha anche le regole tattiche X1–X4 (interrompere, controllare un mob
+sciolto, indebolire, togliere un buff), sempre con un'abilità conosciuta (§10).
 
 ### 2.2 Tabella delle regole (`Data/CoachRules.lua`)
 
@@ -1200,3 +1203,403 @@ Dettaglio in [SPEC-02 §3.19](SPEC-02-data-model-storage.md#319-le-chiavi-dei-co
 - **[da provare in gioco]** (M16.5, M16.6): ogni riga di §9.4 su un personaggio della sua classe; la spirale sull'icona
   contro quella della barra delle azioni; i nomi nelle due lingue del client; se lo strumento aiuta o distrae in un
   gruppo vero.
+
+## 10. Consigli tattici (M17)
+
+Richiesta del proprietario del 2026-12-02 ([SPEC-09 Q60–Q62](SPEC-09-risks-open-questions.md), decisioni
+[SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D52, D56, D57, [M17](../roadmap/M17-tactical-advice.md)):
+oltre alla threat, il Coach dice che cosa **questo personaggio** può fare quando un mob è su chi non è tank o sta
+lanciando un incantesimo: un'abilità di **controllo** che conosce (stordire, immobilizzare, rallentare, neutralizzare),
+un'**interruzione** o un **silenzio** quando un mob che vede lancia, un **debuff** che riduce il danno di un nemico o gli
+toglie un buff. Con M17 l'addon passa da coach della threat a **coach tattico** (SPEC-00 §1). Completata in **M17.1**
+(2026-12-06) **prima** del probe (D7): ogni idea del proprietario ha il suo verdetto con il motivo e la fonte (§10.2),
+e ciò che il probe può cambiare sta nella domanda **P16**
+([SPEC-08 §1](SPEC-08-quality-probe-release.md#p16--lanci-portate-aure-e-tipi-di-creatura)) e in quattro costanti
+(§10.9). Dietro l'interruttore **`tactics`** (nuovo in M17.3, spento fino a M17.R), che vale solo con `classadvice`:
+spento, il Coach è quello della `v0.16.0`. Risposte proposte in [SPEC-09 Q91–Q98](SPEC-09-risks-open-questions.md),
+decisioni D58–D60.
+
+Valgono tutte le regole di §9 (CA-01–CA-13, WR-13–WR-15): un'abilità si mostra solo se il gioco dice che il
+personaggio la conosce, con il nome e l'icona dati dal gioco, il cooldown disegnato dal gioco quando è segreto, e le
+parole dicono *you can*, mai *this will*. §10 aggiunge i generi, le regole e i limiti di ciò che **non** si sa del
+nemico: se è immune, se l'incantesimo che lancia si può interrompere, dove si trova.
+
+### 10.1 Che cosa si legge, e che cosa no
+
+Fatti dal dump di Forever (`../WoW-Addons/docs/api.json`, interfaccia 16001, build 70170, consultato il 2026-12-06;
+mai copiato, [ADR 0002](../adr/0002-wow-forever-target-and-api-dump.md)).
+
+- **Il lancio di un nemico** si legge già: il registro delle targhe (M14.6,
+  [SPEC-10 §2.2](SPEC-10-nameplates.md#22-le-parti-fonte-categoria-forma-non-nota)) segue `UNIT_SPELLCAST_START`,
+  `_STOP`, `_FAILED`, `_INTERRUPTED`, `_DELAYED`, `_CHANNEL_START`, `_CHANNEL_UPDATE`, `_CHANNEL_STOP`,
+  `_INTERRUPTIBLE`, `_NOT_INTERRUPTIBLE` sui token `nameplateN` (payload `unitTarget` di tipo `UnitTokenVariant`,
+  `castGUID`, `spellID`, `castBarID`; `_INTERRUPTED` anche `interruptedBy`) ed emette `PLATE_CAST_STARTED` e
+  `PLATE_CAST_ENDED` senza dati dell'incantesimo. `UnitCastingInfo(unit)` e `UnitChannelInfo(unit)` (argomento
+  `UnitTokenPvPRestrictedForAddOns`) rispondono, fra gli altri, `notInterruptible` (`bool`, **nilable**); le previsioni
+  sono `C_Secrets.ShouldUnitSpellCastingBeSecret(unit)`, `ShouldUnitSpellCastBeSecret(unit, spellIdentifier)` e
+  `GetSpellCastSecrecy(spellIdentifier)` (`SecrecyLevel`, valori non descritti). Oggi `notInterruptible` segreto va al
+  lucchetto della targa senza essere letto (`Compat.Plates.FillLock`, ADR 0024): per il Coach serve il suo valore,
+  quindi *interrompibile* è un dato **solo dove si legge**.
+- **Chi tiene un mob** si sa dalla threat: il mob monitorato (SPEC-03), i mob del tracker (`entry.holder`, SPEC-07 §1)
+  e il *mob sciolto* su un non tank (SPEC-07 §2, motivo `aggro`). Nessuna lettura nuova.
+- **La classificazione** (élite, boss) della targa: `UnitClassification`, `UnitIsBossMob` (SPEC-10 §6), già letti.
+- **Il tipo di creatura**: `UnitCreatureType(unit)` → `name` (`cstring`, nella lingua del client), `id` (`number`);
+  nessuna previsione in `C_Secrets`: `issecretvalue` sulla risposta. I numeri dei tipi non sono nel dump: li dice P16.
+- **Dentro o fuori**: `IsIndoors()`, `IsOutdoors()` → `bool` (sistema `PlayerScript`); alcune abilità valgono solo
+  all'aperto.
+- **Le aure di un nemico**: `C_UnitAuras.GetAuraSlots(unit, filter?, maxSlots?, continuationToken?)`,
+  `GetAuraDataBySlot(unit, slot)`, `GetAuraDataByIndex(unit, index, filter?)`, `GetUnitAuras(unit, filter, …)`,
+  `GetUnitAuraBySpellID(unit, spellID)`, `GetAuraDataByAuraInstanceID(unit, auraInstanceID)`; argomento
+  `UnitTokenRestrictedForAddOns` (non descritto: quali unità sono ristrette lo dice P16); la struttura `AuraData` e
+  `AuraFilters` **non sono descritte** nel dump (i campi li dice P16, come `SpellCooldownInfo` per P15). L'evento
+  `UNIT_AURA(unitTarget, updateInfo)`, e `UNIT_AURA_BLOCKED(unitTarget, auraInstanceID)`,
+  `UNIT_AURA_BLOCK_LIST_CLEARED(unitTarget)`: il gioco può **bloccare** un'aura per gli addon. Le previsioni:
+  `C_Secrets.ShouldAurasBeSecret()`, `ShouldUnitAuraIndexBeSecret`, `ShouldUnitAuraSlotBeSecret`,
+  `ShouldUnitAuraInstanceBeSecret`, `ShouldSpellAuraBeSecret`, `GetSpellAuraSecrecy`. Le aure possono essere segrete:
+  finché P16 non dice che si leggono, l'addon non le legge (TA-08).
+- **La portata di un membro del gruppo**: `UnitInRange(unit)` → `inRange`, `checkedRange` (`bool`, `bool`);
+  `UnitDistanceSquared(unit)` → `distance`, `checkedDistance`; `CheckInteractDistance(unit, distIndex)` → `bool`;
+  nessuna previsione in `C_Secrets`. Valgono per gli alleati; se rispondono in un dungeon e in un raid lo dice P16.
+- **La portata delle proprie abilità**: `C_Spell.IsSpellInRange(id, unit)` → `inRange` *nilable* (F8 di §9.1), solo
+  per il tooltip; `C_Spell.GetSpellInfo(id)` → `SpellInfo` con `minRange`, `maxRange` (non serve: mai mostrato).
+- **Che cosa non c'è**: nessuna funzione dice che un mob è **immune** a un controllo o a un'interruzione, né che un
+  controllo o un'interruzione **ha funzionato** (il combat log manca: F9 di §9.1, R3); nessuna **posizione**, distanza,
+  direzione o percorso di un **nemico** che un addon possa usare (`UnitPosition`, `UnitDistanceSquared`,
+  `ClosestUnitPosition`, `GetUnitSpeed`, `IsNamePlateUnitBehindCamera`: per i nemici non rispondono o non dicono dove,
+  [SPEC-07 §9.1](SPEC-07-multi-target-heatmap-profiles.md#91-che-cosa-si-legge-e-che-cosa-no)); nessun raggio d'aggro,
+  nessuna pattuglia, nessuna area d'effetto a terra.
+
+Quindi l'addon può sapere **che** un mob visibile lancia (e, dove si legge, se il lancio si può interrompere), **chi**
+lo tiene, **che** il personaggio conosce un'abilità adatta e se è pronta; non **dove** sono i nemici, **se** un mob è
+immune, **se** l'abilità avrà effetto.
+
+### 10.2 Fattibilità: un verdetto per ogni idea
+
+Verdetti: ***costruibile*** (con i dati di oggi, nella sua categoria, dietro l'interruttore), ***costruibile come
+ipotesi***, ***aspetta P16*** (si costruisce offline dietro una costante spenta e si accende solo se P16 dice che i
+dati si leggono), ***non fattibile: inventerebbe dati*** (il dato non è leggibile da un addon; mostrarlo vorrebbe dire
+indovinarlo, [ADR 0003](../adr/0003-data-reliability-categories.md)). *Firma*: sistema del dump con argomenti e
+risultati; *globale*: solo nell'elenco dei globali.
+
+| # | Idea del proprietario | Chiamata o evento che serve | Nel dump | Segretezza | Domanda del probe | Categoria | Verdetto e motivo |
+|---|---|---|---|---|---|---|---|
+| TF1 | **Abbassa o ferma i danni** | la threat del giocatore (`UnitDetailedThreatSituation`, SPEC-03) e, per lo strumento, F3–F8 di §9.1 | firma (`Unit`, `SpellBook`, `Spell`) | P3 (threat), P15 (incantesimi) | P3, P15 | rilevata | ***costruibile***, ed è **già costruito**: D2 *Stop damage*, D4 *Ease off* dalla `v0.3.0`, con lo strumento di §9 dalla `v0.16.0`. M17 non aggiunge nulla. Smettere di colpire un mob **controllato** (per non rompere il controllo) chiederebbe di leggere le sue aure: non pianificato |
+| TF2 | **Vai dal tank** | chi tiene il mob (la threat); il tank (`UnitGroupRolesAssigned`, SPEC-10 §15.10); la portata del tank: `UnitInRange(tank)` → `inRange`, `checkedRange`; `UnitDistanceSquared(tank)` → `distance`, `checkedDistance` | firma (`Unit`) | nessuna previsione in `C_Secrets`; `issecretvalue` | **P16** (portate sui membri del gruppo, in un dungeon e in un raid) | rilevata (il mob su di te); la frase è un **consiglio generale** | ***costruibile*** come frase generale nel tooltip di D1 (*Moving towards the tank can help them take it back*, §10.6); la riga *The tank is out of range* (un `false` leggibile di `UnitInRange`, mai un numero) ***aspetta P16***. Mai una distanza, una direzione o un percorso ([Q96](SPEC-09-risks-open-questions.md)) |
+| TF3 | **Allontanati** | la posizione del mob e del giocatore, o l'area di un effetto | per i nemici nessuna risposta utile (§10.1) | — | nessuna | — | ***non fattibile: inventerebbe dati***: *da che cosa* e *dove* non si sanno; una frase generale direbbe il contrario di TF2 e può portare il mob su altri gruppi. Mai mostrato |
+| TF4 | **Attento alla pattuglia** | posizione, direzione e percorso dei mob; una targa ostile che compare | percorsi **assenti**; `NAME_PLATE_UNIT_ADDED` e le domande della targa sì | `issecretvalue` (SPEC-07 §9.1) | P13 | ipotesi | ***costruibile come ipotesi*** solo come il conteggio di M13 **fuori** dal combattimento (SPEC-07 §9, interruttore `preaggro`): M17 non aggiunge nulla. **In** combattimento ***non fattibile: inventerebbe dati***: una targa compare anche quando si gira la telecamera o si cammina, e non dice se il mob arriva ([Q91](SPEC-09-risks-open-questions.md)) |
+| TF5 | **Neutralizza** (*crowd control*: pecora, sonno, incatenare, bandire) | uno strumento `control` forma `incap` conosciuto (F3–F8); chi tiene il mob; la targa visibile; il tipo di creatura `UnitCreatureType` → `id` | firma (`Spell`, `SpellBook`, `Unit`) | F5 segreto in combattimento (P15); il tipo di creatura: `issecretvalue` | P15; **P16** (i numeri dei tipi di creatura) | rilevata (conosciuto, chi tiene il mob); l'effetto è una **possibilità** | ***costruibile*** per le righe senza limite di creatura (§10.4); le righe che valgono solo per certi tipi (pecora: bestie, umanoidi, animali; incatenare: non morti…) ***aspettano P16***: fino ad allora non si mostrano ([Q98](SPEC-09-risks-open-questions.md)). L'immunità non si legge: *Whether this mob can be affected is not known* (TA-04) |
+| TF6 | **Rallenta** | uno strumento `control` forma `slow` (F3–F8); chi tiene il mob | come TF5 | come TF5 | P15 | come TF5 | ***costruibile***, come possibilità, sullo stesso mob di TF5 (§10.5 X2, D1) |
+| TF7 | **Immobilizza** (*root*) | uno strumento `control` forma `root`; per le radici all'aperto `IsOutdoors()` | firma (`PlayerScript`) | `issecretvalue` | P15; **P16** (`IsOutdoors` in un dungeon) | come TF5 | ***costruibile***; una riga *solo all'aperto* (§10.4) si mostra solo con `IsOutdoors()` leggibile vero (TA-10) |
+| TF8 | **Stordisci** | uno strumento `control` forma `stun` | come TF5 | come TF5 | P15 | come TF5 | ***costruibile***; uno stordimento ferma anche un lancio, quindi viene dopo interruzione e silenzio in X1 ([Q93](SPEC-09-risks-open-questions.md)) |
+| TF9 | **Interrompi** | `PLATE_CAST_STARTED`/`_ENDED` del registro (M14.6); `notInterruptible` di `UnitCastingInfo`/`UnitChannelInfo`; `UNIT_SPELLCAST_INTERRUPTIBLE`/`_NOT_INTERRUPTIBLE`; uno strumento `interrupt` (F3–F8) | firma (`Unit`) | `ShouldUnitSpellCastingBeSecret`, `ShouldUnitSpellCastBeSecret`; `notInterruptible` è *nilable* e può essere segreto | P14 (i lanci), **P16** (`notInterruptible` in combattimento, in un dungeon e in un raid) | rilevata (il lancio); *interrompibile* rilevato **solo dove si legge** | ***costruibile*** (la regola X1, §10.5): il lancio si vede anche con risposte segrete (il registro lo sa già); *interrompibile* è *sì* solo con un `false` leggibile di `notInterruptible`, *no* con un `true` leggibile (nessun consiglio), altrimenti *Whether it can be interrupted is not known* (TA-05, D57) |
+| TF10 | **Zittisci** (*silence*) | come TF9, con uno strumento `silence` | come TF9 | come TF9 | come TF9 | come TF9 | ***costruibile***: nella stessa regola X1, dopo l'interruzione |
+| TF11 | **Debuffa: riduci il danno del nemico** (*weaken*, D56) | uno strumento `weaken` (F3–F8); la classificazione della targa; il proprio debuff già sul mob: `C_UnitAuras.GetUnitAuraBySpellID(unit, id)` | firma (`UnitAuras`) | `ShouldAurasBeSecret`, `ShouldUnitAuraSlotBeSecret`, `GetSpellAuraSecrecy`; `AuraData` non descritta | **P16** (le aure di un nemico, le proprie e le sue) | rilevata (conosciuto, élite o boss); l'effetto è una possibilità | ***costruibile*** come possibilità (X3, al più una volta per mob e combattimento, [Q95](SPEC-09-risks-open-questions.md)); sapere che il **proprio** debuff c'è già ***aspetta P16***: fino ad allora il consiglio non lo sa e non lo dice |
+| TF12 | **Debuffa: togli un buff al nemico** (*strip*, D56) | uno strumento `strip`; un'aura **utile** del nemico che lo strumento può togliere (il suo tipo: *magic*, *enrage*): `C_UnitAuras.GetAuraSlots(unit, "HELPFUL")`, `GetAuraDataBySlot` | firma (`UnitAuras`) | come TF11; `UNIT_AURA_BLOCKED` | **P16** | rilevata, **solo** se l'aura si legge | ***aspetta P16***: senza le aure del nemico l'addon non sa se c'è un buff da togliere e **non lo dice mai** (D56); la regola X4 si costruisce offline e resta spenta finché P16 non dice che le aure utili di un nemico e il loro tipo si leggono in un dungeon |
+| TF13 | (implicita in tutte) **Il mob è immune? Ha funzionato?** | combat log (`CombatLogGetCurrentEventInfo` **assente**); nessuna funzione d'immunità | no | — | P7 | — | ***non fattibile: inventerebbe dati***: mai detto; ogni tooltip finisce con *Whether it works cannot be known.* (CA-04, TA-04) |
+| TF14 | (implicita in TF2–TF4) **Una distanza da un nemico, una posizione, un percorso** | `UnitPosition`, `UnitDistanceSquared`, `CheckInteractDistance`, `ClosestUnitPosition`, `GetUnitSpeed` | firma, ma per i nemici senza risposta utile | — | nessuna (non si chiede) | — | ***non fattibile: inventerebbe dati***: nulla di pianificato mostra una posizione, una distanza da un nemico o un percorso (TA-07) |
+
+- Nessuna idea chiede il riconoscimento dei lanci o delle aure **degli altri** (Q42): l'addon guarda solo che **un mob**
+  lancia (senza leggere quale incantesimo: `castingSpellID` e `spellID` del payload non si leggono mai) e, con P16, le
+  aure del mob per **tipo** e i **propri** debuff per identificativo della propria tabella.
+- Un verdetto *aspetta P16* cambia solo la sua costante (§10.9); M17.2–M17.6 costruiscono e provano offline anche le
+  parti spente.
+
+### 10.3 I generi nuovi della tabella
+
+| Genere (codice) | Nome (`enUS` / `itIT`) | Che cosa fa nel gioco | Chi lo vede (ruolo del Coach, §2.1) | Bersaglio |
+|---|---|---|---|---|
+| `control` | *Controls a mob* / *Controlla un mob* | ferma o frena un mob; ha una **forma**: `stun` (*Stun* / *Stordisce*), `incap` (*Incapacitate* / *Neutralizza*), `root` (*Root* / *Immobilizza*), `slow` (*Slow* / *Rallenta*) | `dps`, `healer` (X2, D1); `stun` anche per X1 a tutti i ruoli | il mob |
+| `interrupt` | *Interrupts a cast* / *Interrompe un lancio* | ferma l'incantesimo che il mob sta lanciando | tutti (X1) | il mob |
+| `silence` | *Silences* / *Zittisce* | impedisce al mob di lanciare per qualche secondo | tutti (X1) | il mob |
+| `weaken` | *Weakens the enemy* / *Indebolisce il nemico* | riduce il danno che il mob fa (attacco, forza, velocità d'attacco) | tutti (X3) | il mob o i nemici vicini (`area`) |
+| `strip` | *Removes an enemy buff* / *Toglie un buff al nemico* | toglie al mob un'aura utile (magia, furia) | tutti (X4) | il mob |
+
+**Quale regola può mostrare quale genere** (il primo della cella si prova per primo; nelle forme di `control`
+l'ordine è `stun`, `incap`, `root`, `slow`):
+
+| Regola | Ruolo | Generi | Perché |
+|---|---|---|---|
+| **X1** `interrupt` | tutti | `interrupt`, `silence`, poi `control` forma `stun` ([Q93](SPEC-09-risks-open-questions.md)) | il mob lancia: serve fermare il lancio |
+| **X2** `control` | dps, healer ([Q94](SPEC-09-risks-open-questions.md)) | `control` (`stun`, `incap`, `root`, `slow`) | un mob è su un altro non tank |
+| **X3** `weaken` | tutti | `weaken` | un élite o un boss tenuto da un tank |
+| **X4** `strip` | tutti | `strip` | il mob ha un buff che lo strumento può togliere (solo con P16) |
+| **D1** `aggro` | dps, healer | `drop`, `lower` (§9.2), **poi** `control` | il mob è sul personaggio: dopo gli strumenti di threat, uno che lo ferma (per esempio un mago, che non ne ha di threat) |
+
+- Il tank non riceve mai X2 né `control` in D1: ha la provocazione (T1). Le regole del tank di §9.2 non cambiano.
+- Un genere della regola che il personaggio non conosce si salta; **senza strumento una regola tattica non vale**
+  (TA-01): il Coach non dice mai *Interrupt* senza un'abilità che interrompe.
+
+### 10.4 Il formato e la tabella (`Data/Abilities.lua`, M17.3)
+
+Il formato di §9.3, con i generi di §10.3 e quattro campi facoltativi:
+
+```lua
+-- §10.4 R16
+{ row = "R16", class = "ROGUE", kind = "interrupt", ids = { 1769, 1768, 1767, 1766 } },
+-- §10.4 R25
+{ row = "R25", class = "MAGE", kind = "control", form = "incap", ids = { 12826, 12825, 12824, 118 },
+  creatures = { "beast", "humanoid", "critter" } },
+-- §10.4 R33
+{ row = "R33", class = "DRUID", kind = "control", form = "root", ids = { 9853, 9852, 5196, 5195, 1062, 339 },
+  outdoors = true },
+-- §10.4 R46
+{ row = "R46", class = "SHAMAN", kind = "strip", ids = { 8012, 370 }, removes = "magic" },
+```
+
+- `form` (solo `control`): `stun`, `incap`, `root`, `slow`. `creatures`: i tipi di creatura su cui l'abilità vale,
+  come parole dell'addon (`beast`, `dragonkin`, `demon`, `elemental`, `humanoid`, `undead`, `critter`); il numero di
+  ciascuna (`id` di `UnitCreatureType`) sta in **una** costante, `Abilities.CREATURE`, vuota finché P16 non dà i numeri
+  (TA-09). `outdoors = true`: solo all'aperto (TA-10). `removes` (solo `strip`): il tipo di aura che toglie, `magic` o
+  `enrage`, confrontato con il campo del tipo di `AuraData` che P16 trova (TA-08). `area = true`: l'abilità vale sui
+  nemici vicini al personaggio (solo per il tooltip).
+- Mai un nome scritto a mano, come §9.3; un identificativo sbagliato non è conosciuto e non mostra nulla.
+
+Fonte di ogni identificativo: il database di Wowhead per WoW Classic (Classic Era), dati del tooltip di
+`https://www.wowhead.com/classic/spell=<id>`, consultati il 2026-12-06 (nome, classe, livello richiesto, cooldown e
+testo letti per ogni identificativo; l'ordine dei rank viene dal **livello richiesto**, dal più alto). Come in §9.4,
+Classic Era **non è** Forever: ogni riga si prova con P16 (esiste? con che nome?) e con la lista per classe di M17.5.
+Il nome inglese serve solo a chi legge.
+
+| Riga | Classe | Genere (forma) | Identificativi (rank più alto prima) | Nome di riferimento | Nota (dalla fonte) |
+|---|---|---|---|---|---|
+| R14 | `WARRIOR` | `interrupt` | 6554, 6552 | *Pummel* | livelli 58, 38; cooldown 10 s |
+| R15 | `WARRIOR` | `interrupt` | 1672, 1671, 72 | *Shield Bash* | livelli 52, 32, 12; con lo scudo; cooldown 12 s |
+| R16 | `ROGUE` | `interrupt` | 1769, 1768, 1767, 1766 | *Kick* | livelli 58, 42, 26, 12; cooldown 10 s |
+| R17 | `MAGE` | `interrupt` | 2139 | *Counterspell* | livello 24; cooldown 30 s; la fonte dice che genera molta threat |
+| R18 | `SHAMAN` | `interrupt` | 10414, 10413, 10412, 8046, 8045, 8044, 8042 | *Earth Shock* | livelli 60, 48, 36, 24, 14, 8, 4; cooldown 6 s; fa anche danno |
+| R19 | `DRUID` | `interrupt` | 16979 | *Feral Charge* | talento; forma d'orso; da 8 a 25 m (il personaggio carica) |
+| R20 | `PRIEST` | `silence` | 15487 | *Silence* | talento; cooldown 45 s |
+| R21 | `PALADIN` | `control` (`stun`) | 10308, 5589, 5588, 853 | *Hammer of Justice* | livelli 54, 40, 24, 8; cooldown 1 min |
+| R22 | `ROGUE` | `control` (`stun`) | 8643, 408 | *Kidney Shot* | livelli 50, 30; mossa finale (punti combo); cooldown 20 s |
+| R23 | `DRUID` | `control` (`stun`) | 8983, 6798, 5211 | *Bash* | livelli 46, 30, 14; forma d'orso; cooldown 1 min |
+| R24 | `WARRIOR` | `control` (`stun`) | 12809 | *Concussion Blow* | talento; cooldown 45 s |
+| R25 | `MAGE` | `control` (`incap`) | 12826, 12825, 12824, 118 | *Polymorph* | livelli 60, 40, 20, 8; `creatures` bestie, umanoidi, animali; il danno lo rompe |
+| R26 | `ROGUE` | `control` (`incap`) | 11286, 11285, 8629, 1777, 1776 | *Gouge* | livelli 60, 46, 32, 18, 6; il mob deve essere girato verso il personaggio; cooldown 10 s |
+| R27 | `PRIEST` | `control` (`incap`) | 10955, 9485, 9484 | *Shackle Undead* | livelli 60, 40, 20; `creatures` non morti |
+| R28 | `DRUID` | `control` (`incap`) | 18658, 18657, 2637 | *Hibernate* | livelli 58, 38, 18; `creatures` bestie, draghi |
+| R29 | `PALADIN` | `control` (`incap`) | 20066 | *Repentance* | talento; `creatures` umanoidi; cooldown 1 min |
+| R30 | `HUNTER` | `control` (`incap`) | 19503 | *Scatter Shot* | talento; cooldown 30 s; il danno lo rompe |
+| R31 | `WARLOCK` | `control` (`incap`) | 18647, 710 | *Banish* | livelli 48, 28; `creatures` demoni, elementali; il mob diventa invulnerabile |
+| R32 | `MAGE` | `control` (`root`) | 10230, 6131, 865, 122 | *Frost Nova* | livelli 54, 40, 26, 10; `area` (intorno al personaggio); cooldown 25 s |
+| R33 | `DRUID` | `control` (`root`) | 9853, 9852, 5196, 5195, 1062, 339 | *Entangling Roots* | livelli 58, 48, 38, 28, 18, 8; `outdoors` (la fonte: solo all'aperto) |
+| R34 | `WARRIOR` | `control` (`slow`) | 7373, 7372, 1715 | *Hamstring* | livelli 54, 32, 8 |
+| R35 | `HUNTER` | `control` (`slow`) | 14268, 14267, 2974 | *Wing Clip* | livelli 60, 38, 12; in mischia |
+| R36 | `HUNTER` | `control` (`slow`) | 5116 | *Concussive Shot* | livello 8; cooldown 12 s |
+| R37 | `SHAMAN` | `control` (`slow`) | 10473, 10472, 8058, 8056 | *Frost Shock* | livelli 58, 46, 34, 20; cooldown 6 s (condiviso con R18) |
+| R38 | `MAGE` | `control` (`slow`) | 10161, 10160, 10159, 8492, 120 | *Cone of Cold* | livelli 58, 50, 42, 34, 26; `area` (un cono davanti); cooldown 10 s |
+| R39 | `WARLOCK` | `control` (`slow`) | 18223 | *Curse of Exhaustion* | talento |
+| R40 | `SHAMAN` | `control` (`slow`) | 2484 | *Earthbind Totem* | livello 6; `area` (un totem); cooldown 15 s |
+| R41 | `WARRIOR` | `weaken` | 11556, 11555, 11554, 6190, 1160 | *Demoralizing Shout* | livelli 54, 44, 34, 24, 14; `area` (10 m) |
+| R42 | `WARRIOR` | `weaken` | 11581, 11580, 8205, 8204, 8198, 6343 | *Thunder Clap* | livelli 58, 48, 38, 28, 18, 6; `area`; cooldown 4 s |
+| R43 | `DRUID` | `weaken` | 9898, 9747, 9490, 1735, 99 | *Demoralizing Roar* | livelli 52, 42, 32, 20, 10; forma d'orso; `area` |
+| R44 | `WARLOCK` | `weaken` | 11708, 11707, 7646, 6205, 1108, 702 | *Curse of Weakness* | livelli 52, 42, 32, 22, 12, 4 |
+| R45 | `HUNTER` | `weaken` | 14277, 14276, 14275, 3043 | *Scorpid Sting* | livelli 52, 42, 32, 22 |
+| R46 | `SHAMAN` | `strip` | 8012, 370 | *Purge* | livelli 32, 12; `removes` magia |
+| R47 | `PRIEST` | `strip` | 988, 527 | *Dispel Magic* | livelli 36, 18; `removes` magia (su un nemico toglie un'aura utile) |
+| R48 | `HUNTER` | `strip` | 19801 | *Tranquilizing Shot* | livello 60; `removes` furia (*Frenzy*); cooldown 20 s |
+
+- **Fuori dalla tabella**, per scelta: le **paure** (*Fear*, *Psychic Scream*, *Intimidating Shout*, *Howl of Terror*,
+  *Turn Undead*): il mob scappa e può portare altri gruppi ([Q92](SPEC-09-risks-open-questions.md)); le **trappole** a
+  terra (*Freezing Trap*): vanno messe prima, in un posto; le aperture **dalla furtività** (*Sap*, *Cheap Shot*,
+  *Pounce*): non si usano in combattimento; i danni che rallentano per caso (*Frostbolt*, *Mind Flay*); le abilità dei
+  **famigli** (*Spell Lock*, *Devour Magic*, *Seduction*) e delle **razze** (*War Stomp*): [Q88](SPEC-09-risks-open-questions.md).
+- `PALADIN` non ha un'interruzione in Classic Era: il suo *Hammer of Justice* (R21) serve X1 solo con la risposta di
+  [Q93](SPEC-09-risks-open-questions.md).
+- Una riga si aggiunge, si toglie o si corregge **solo** qui e in `Data/Abilities.lua`, con la fonte (uno step
+  `fix/…`); la lista per classe di M17.5 (`docs/checklists/abilities.md`) ha una voce per riga.
+
+### 10.5 Le regole del Coach
+
+Le regole tattiche sono **regole del Coach** come le altre (§2.2): stessa scelta, stessa durata, stesso cooldown
+(COA-03), stessa striscia, una alla volta. Hanno il prefisso **X** e valgono solo con l'interruttore `tactics`, le
+chiavi di §10.7 e uno strumento conosciuto (TA-01).
+
+| Id | Ruolo | Condizione | Messaggio (chiave, proposta `enUS` / `itIT`) | Motivazione | Base | Prio | Cooldown |
+|---|---|---|---|---|---|---|---|
+| **X1** `interrupt` | tutti | un mob **seguito e visibile** (TA-02, TA-03) lancia o canalizza (`PLATE_CAST_STARTED`, finché non arriva `PLATE_CAST_ENDED`), il lancio **non** è leggibile `notInterruptible = true`, e il personaggio ha uno strumento di X1 non *non pronto* | `COACH_TACTIC_INTERRUPT` *A mob is casting: you can interrupt it* / *Un mob sta lanciando: puoi interromperlo* | `COACH_WHY_CASTING` *Its cast bar is showing.* / *La sua barra di lancio è visibile.*; poi `COACH_TACTIC_INTERRUPTIBLE` *It can be interrupted.* / *Si può interrompere.* (solo con un `false` leggibile) o `COACH_TACTIC_INTERRUPTIBLE_UNKNOWN` *Whether it can be interrupted is not known.* / *Se si può interrompere non si sa.* | rilevata | 75 | 0 (finisce con il lancio) |
+| **X2** `control` | dps, healer | un mob seguito e visibile è tenuto da un **altro** non tank (il *mob sciolto*, SPEC-07 §2: chi lo tiene non è un tank designato), e il personaggio ha uno strumento `control` | `COACH_TACTIC_CONTROL` *A mob is on %s: you can control it* / *Un mob è su %s: puoi controllarlo* | `COACH_WHY_LOOSE` *%s is at the top of its threat list and is not a tank.* / *%s è in cima alla sua lista della threat e non è un tank.* | rilevata | 74 | 8 s |
+| **X3** `weaken` | tutti | in combattimento, il mob monitorato è un **élite o un boss** (classificazione leggibile `elite`, `rareelite`, `worldboss`, o `UnitIsBossMob` vero) tenuto da un tank (il giocatore o un tank designato), e il personaggio ha uno strumento `weaken`; con le aure leggibili (P16) solo se il **proprio** debuff non c'è; senza, al più **una volta per mob** in un combattimento ([Q95](SPEC-09-risks-open-questions.md)) | `COACH_TACTIC_WEAKEN` *You can lower the damage this mob does* / *Puoi ridurre i danni di questo mob* | `COACH_WHY_ELITE` *An elite or a boss, held by a tank.* / *Un élite o un boss, tenuto da un tank.* | rilevata | 15 | 30 s |
+| **X4** `strip` | tutti | solo con `CastWatch.AURAS` (P16): un mob seguito e visibile ha un'aura **utile** leggibile del tipo che uno strumento `strip` conosciuto toglie (`removes`) | `COACH_TACTIC_STRIP` *The mob has a buff you can remove* / *Il mob ha un buff che puoi togliere* | `COACH_WHY_AURA` *The game shows a removable buff on it.* / *Il gioco mostra su di lui un buff che si può togliere.* | rilevata | 25 | 8 s |
+
+- **Priorità** (TA-06, [Q97](SPEC-09-risks-open-questions.md)): un consiglio di threat della stessa urgenza vince
+  sempre. X1 e X2 (75, 74) sono *urgenti* come i fatti di threat, quindi stanno **sotto** D1 (100), D2 (90), D3 (80),
+  T1 (100), T2 (90), T3 (80) e **sopra** T4 (70), D4 e T5 (60): un lancio dura un secondo o due, e *Ease off* torna
+  subito dopo, perché X1 non ha cooldown e una regola interrotta da un fatto senza cooldown non prende cooldown
+  (COA-03). X4 (25) e X3 (15) sono *calmi*: sotto T6 (30), X4 sopra le ipotesi (20), X3 sotto le ipotesi e sopra le
+  rassicurazioni D5 e T7 (10).
+- **D1 con `tactics`** (§10.3): dopo `drop` e `lower`, `control`. Il messaggio, la priorità e il cooldown di D1 non
+  cambiano (CA-05).
+- **Quale mob**, quando più mob lanciano (X1) o sono sciolti (X2): il bersaglio del giocatore, poi il mob monitorato,
+  poi quello con lo stato del giocatore più alto, poi l'ordine dei token del registro. Il consiglio scrive il mob in
+  `tip.about` (la sua chiave, solo in memoria, §2.3), così la forma corta va sulla sua targa (SPEC-10 §15.7).
+- **X1 per ogni lancio**: un lancio nuovo sullo stesso mob (il `castSerial` del registro, SPEC-10 §12) è un cambio del
+  consiglio; un `_NOT_INTERRUPTIBLE` che diventa leggibile vero toglie X1 subito; un `_INTERRUPTIBLE` lo rimette.
+- **Nessun avviso**: le regole X non sono avvisi (nessun tipo nuovo in §1.2, nessun suono, nessun bordo, nessuna chiave
+  `ALERT_*`).
+- **Demo**: nessuna regola X (TA-14).
+
+**Le forme corte** (sopra il nome della targa, SPEC-10 §15.7; al più tre parole, poi lo strumento):
+
+| Regola | Chiave corta | `enUS` | `itIT` |
+|---|---|---|---|
+| X1 | `COACH_SHORT_INTERRUPT` | *Interrupt* | *Interrompi* (Q61, D57) |
+| X2 | `COACH_SHORT_CONTROL` | *Control it* | *Controllalo* |
+| X3 | `COACH_SHORT_WEAKEN` | *Weaken it* | *Indeboliscilo* |
+| X4 | `COACH_SHORT_STRIP` | *Remove its buff* | *Togli il buff* |
+
+### 10.6 Le regole TA, le parole e il tooltip
+
+- **TA-01** MUST (solo con uno strumento): una regola X vale **solo** se il personaggio conosce uno strumento dei suoi
+  generi, usabile (CA-03) e non *non pronto* leggibile (CA-02). Senza strumento la regola non vale e si passa alla
+  successiva: il Coach non consiglia mai un'azione tattica generica.
+- **TA-02** MUST (solo un mob visibile): il mob deve avere una **targa** nel registro (SPEC-10 §4.1: una targa che il
+  gioco mostra, nostra o del gioco), del genere `enemy`, con `combat` vero. Mai un consiglio su un mob conosciuto solo
+  per GUID, dal tracker o dalla registrazione. La forma corta va sulla nostra targa se c'è; altrimenti solo la striscia.
+- **TA-03** MUST (solo un mob seguito): il mob della targa (la chiave di SPEC-10 §15.2) è il mob monitorato o un mob
+  del tracker, oppure la threat delle targhe ha una lettura del giocatore su di lui (il giocatore è nella sua lista).
+  Mai un mob di un altro combattimento.
+- **TA-04** MUST (possibilità, mai effetto): *you can* / *puoi*; mai *will*, *stops*, *is immune*, *funzionerà*,
+  *è immune*. Ogni tooltip di una regola X ha `COACH_TACTIC_IMMUNE_UNKNOWN` *Whether this mob can be affected is not
+  known.* / *Se questo mob ne è colpito non si sa.* e finisce, come CA-04, con `COACH_TOOL_NOT_KNOWN`.
+- **TA-05** MUST (*interrompibile*): `notInterruptible` leggibile `false` → *It can be interrupted*; leggibile `true` →
+  nessun X1 per quel lancio (la targa mostra già il lucchetto); segreto, `nil`, errore o API mancante → X1 con *Whether
+  it can be interrupted is not known*. Mai *sì* da una risposta non nota. Il valore si chiede una volta a
+  `PLATE_CAST_STARTED` e a ogni `PLATE_UPDATE(t, "lock")`, mai a ogni valutazione.
+- **TA-06** MUST (uno alla volta, sotto la threat): al più un consiglio, con al più uno strumento (CA-05); le priorità di
+  §10.5; una regola X non cambia mai priorità, cooldown, base o parole di una regola di threat.
+- **TA-07** MUST (nessuna posizione): nessun testo, numero, freccia o segno dice una posizione, una distanza da un
+  nemico, una direzione o un percorso. `UnitPosition`, `UnitDistanceSquared`, `CheckInteractDistance`,
+  `ClosestUnitPosition`, `GetUnitSpeed`, `IsNamePlateUnitBehindCamera` e `C_Minimap` **non** si chiamano (il test dei
+  confini delle API lo controlla). L'unica portata letta è `UnitInRange` sul **tank**, un booleano, solo con
+  `Tactics.TANK_RANGE` (P16), mai un numero.
+- **TA-08** MUST (aure): si leggono solo con `CastWatch.AURAS` acceso (P16), solo sulle targhe seguite e visibili, e mai
+  con `C_Secrets.ShouldAurasBeSecret()` vero; un'aura segreta, bloccata (`UNIT_AURA_BLOCKED`) o con un campo segreto è
+  *non nota* e non fa nessun consiglio. Del nemico si legge solo il **tipo** delle aure utili (il campo che P16 trova),
+  mai il nome o l'identificativo; del personaggio solo i **propri** debuff per identificativo della propria riga
+  `weaken`. Mai un buff detto presente senza leggerlo (D56).
+- **TA-09** MUST (tipo di creatura): una riga con `creatures` si mostra solo se `UnitCreatureType` del mob dà un `id`
+  leggibile fra quelli di `Abilities.CREATURE` per i suoi tipi; con la costante vuota (prima di P16), un tipo segreto,
+  `nil` o un altro, la riga non si mostra e si prova la successiva ([Q98](SPEC-09-risks-open-questions.md)).
+- **TA-10** MUST (all'aperto): una riga con `outdoors` si mostra solo con `IsOutdoors()` leggibile vero.
+- **TA-11** MUST (ruoli): solo i generi della regola per il ruolo del Coach (§10.3); il tank mai X2; ogni genere ha la
+  sua chiave accesa (§10.7).
+- **TA-12** MUST (nulla di nuovo salvato o mostrato del nemico): nessun nome di mob, identificativo d'incantesimo del mob
+  (`castingSpellID`, `spellID` del payload: mai letti), nome d'aura, tipo di creatura o GUID sul Bus, in `/atw debug` o
+  nei dati salvati; la registrazione tiene la regola X e il **genere** dello strumento (CA-09), nient'altro.
+- **TA-13** MUST (interruttore): con `tactics` spento, `classadvice` spento, `settings.tactics.enabled` spento o il Coach
+  spento nulla si registra e nulla si legge per M17 (nessun consumatore del registro, nessuna chiamata di §10.1); il
+  Coach è quello della `v0.16.0`.
+- **TA-14** MUST (demo): nessuna regola X nella demo, nessuna chiamata.
+- **TA-15** SHOULD (niente rumore): X2 non torna prima di 8 s; X3 al più una volta per mob e combattimento senza aure
+  leggibili; un lancio finito toglie X1 subito; lo stesso strumento non si toglie e rimette più di una volta al secondo
+  (CA-13).
+
+**Vai dal tank** (TF2, [Q96](SPEC-09-risks-open-questions.md)): con `tactics` e `settings.tactics.toTank` accesi il
+tooltip di **D1** di guaritore e DPS ha una riga in più, prima del blocco dello strumento:
+`COACH_TACTIC_TO_TANK` *Moving towards the tank can help them take it back.* / *Avvicinarti al tank può aiutarlo a
+riprenderlo.*; con `Tactics.TANK_RANGE` (P16) e un tank noto, se `UnitInRange(tank)` risponde `inRange` `false` e
+`checkedRange` `true`, leggibili, anche `COACH_TACTIC_TANK_FAR` *The game says the tank is out of range.* / *Il gioco
+dice che il tank è fuori portata.* Mai un numero di metri, mai una direzione, mai sulla targa, mai senza un tank noto.
+
+**Le chiavi degli strumenti** (il primo `%s` è il nome dato dal gioco, come §9.6):
+
+| Chiave | `enUS` | `itIT` |
+|---|---|---|
+| `COACH_TOOL_CONTROL` | *You can use %s on it.* | *Puoi usare %s su di lui.* |
+| `COACH_TOOL_INTERRUPT` | *You can use %s to try to interrupt it.* | *Puoi usare %s per provare a interromperlo.* |
+| `COACH_TOOL_SILENCE` | *You can use %s to try to silence it.* | *Puoi usare %s per provare a zittirlo.* |
+| `COACH_TOOL_WEAKEN` | *You can use %s: it can lower its damage.* | *Puoi usare %s: può ridurre i suoi danni.* |
+| `COACH_TOOL_STRIP` | *You can use %s to try to remove it.* | *Puoi usare %s per provare a toglierlo.* |
+| `COACH_TOOL_KIND_*`, `COACH_TOOL_FORM_*` | i nomi dei generi e delle forme di §10.3 | |
+
+**Le regole delle parole**, oltre a §2.4, §8.6 e §9.6 (le prova `test_coach_wording.lua` da M17.4):
+
+- **WR-16** MUST: nessuna chiave `COACH_TACTIC_*`, `COACH_SHORT_*` di X1–X4 o `COACH_TOOL_*` nuova nomina un'abilità,
+  una classe, un mob o un tipo di creatura (WR-13).
+- **WR-17** MUST: nessuna chiave dice una posizione o una distanza: vietate *yards*, *metres*, *behind*, *in front*,
+  *left*, *right*, *north*, *away from*, *metri*, *dietro*, *davanti*, *sinistra*, *destra*, *lontano da*; l'unica
+  direzione ammessa è *towards the tank* / *al tank* di `COACH_TACTIC_TO_TANK`.
+- **WR-18** MUST: nessuna chiave dice che un mob è immune o non lo è, che un lancio **sarà** interrotto o che un
+  controllo **reggerà**; le parole di WR-14 valgono anche qui.
+
+### 10.7 Impostazioni, profili e card
+
+Una tabella nuova `settings.tactics` (M17.5), **senza schema nuovo**, come §9.7; i predefiniti in un solo posto,
+`Config.TACTICS_DEFAULTS`. Dettaglio in [SPEC-02 §3.20](SPEC-02-data-model-storage.md#320-le-chiavi-dei-consigli-tattici-m17).
+
+| Percorso | Tipo | Predefinito | Uso |
+|---|---|---|---|
+| `settings.tactics.enabled` | booleano | `true` | i consigli tattici (spento: il Coach della `v0.16.0`) |
+| `settings.tactics.interrupt` | booleano | `true` | X1, con interruzione, silenzio e stordimento (l'impostazione propria di Q61) |
+| `settings.tactics.control` | booleano | `true` | X2 e `control` in D1 |
+| `settings.tactics.weaken` | booleano | `true` | X3 |
+| `settings.tactics.strip` | booleano | `true` | X4 (che vale solo con P16) |
+| `settings.tactics.toTank` | booleano | `true` | le righe *Vai dal tank* nel tooltip di D1 |
+
+- **Profili** (SPEC-07 §4): le sei chiavi in `Config.PROFILE_KEYS`, gruppo `tactics`; tutte accese nei tre preset (il
+  ruolo del Coach sceglie già le regole).
+- **Card *Advice*** (M17.5): sotto gli strumenti di threat, il gruppo *Tactical advice* (solo con l'interruttore
+  `tactics`): l'interruttore e le cinque scelte con il ruolo (*Interrupt a casting mob (everyone)*, *Control a mob on
+  another (damage, healer)*, *Weaken an elite (everyone)*, *Remove an enemy buff (everyone)* con *needs the game to
+  show enemy buffs* finché P16 non lo dice, *Suggest moving towards the tank (damage, healer)*); la nota *The Coach
+  suggests only abilities your character knows. Whether a mob can be affected, and whether it worked, cannot be
+  known.* Con i consigli per classe spenti il gruppo è inattivo.
+
+### 10.8 Moduli, eventi, diagnostica, costo
+
+- **`Data/CastWatch.lua`** (M17.3, nessun frame): un consumatore del registro delle targhe (`Plates.Want("tactics",
+  true)` e i cast con `Plates.WantCasts`, anche con *Plateswarden* spento o il modulo tolto: il registro è nel core).
+  Tiene per ogni targa seguita: `casting` (`cast`, `channel`, `false`), `serial` (il `castSerial`), `interruptible`
+  (`yes`, `no`, `unknown`, TA-05); e, solo con `CastWatch.AURAS`, `strippable` (`magic`, `enrage`, `false`,
+  `unknown`) e il proprio debuff `weaken` (`on`, `off`, `unknown`), riletti a `UNIT_AURA` su quel token al più una
+  volta al secondo. Emette `TACTIC_CHANGED(unit)` (nessun nome, nessun incantesimo). Chiede `UnitCreatureType` una
+  volta per targa (solo con `Abilities.CREATURE` non vuota) e `IsOutdoors` a `PLAYER_ENTERING_WORLD` e
+  `ZONE_CHANGED_INDOORS`.
+- **`Data/AbilityBook.lua`** (M17.3): i generi nuovi con le loro forme; `AbilityBook.For(kind, form)`; i campi
+  `creatures`, `outdoors`, `removes` passano nel libro, le regole TA-09 e TA-10 li applicano alla scelta.
+- **`Core/Compat.lua`** (M17.3): `Compat.Plates.Interruptible(t)` (`true`, `false` o `nil` e il motivo: la sola
+  lettura di `notInterruptible`, mai passata altrove), `Compat.Unit.InRange(unit)`, `Compat.Unit.CreatureType(t)` (solo
+  l'`id`), `Compat.Player.Outdoors()`, `Compat.Aura.*` (solo con la costante); le voci di
+  [SPEC-01 §8.2](SPEC-01-platform-architecture.md#82-tabella-delle-api); la capacità **`tactics`** (SPEC-01 §8.4).
+- **`Data/CoachRules.lua`, `Data/Coach.lua`** (M17.4): le regole X1–X4 nelle tabelle dei ruoli con `tools`; X1 e X2
+  valutati anche a `TACTIC_CHANGED`; `tip.about` come §2.3.
+- **Registrazione** (SPEC-05 §1.4): l'`H` tiene la regola X e la lettera del genere (`c`, `i`, `s`, `w`, `x`), come §9.8;
+  nessuno schema nuovo; il formato e la lettura di una versione vecchia li fissa M17.4.
+- **`/atw debug`**, sezione *Tactics* (solo con l'interruttore): interruttore e chiavi; le quattro costanti di §10.9; i
+  lanci seguiti ora, quanti con *interrompibile* `yes`, `no`, `unknown`; per riga della classe *known*, *not known*,
+  *does not exist*; quante volte ogni regola X è stata mostrata. Mai nomi.
+- **Costo**: tutto a eventi, niente al tick: al più **2 chiamate** per lancio (`Casting`, `Interruptible`); le aure al
+  più una lettura al secondo per targa seguita, al più 8 targhe; la scelta dello strumento come §9.8 (al più 8 chiamate
+  per cambio di consiglio); nessuna allocazione dopo il riscaldamento (ARC-06). Misura offline in M17.4 con il test
+  lungo del raid (`Tests/long/test_alerts_raid.lua`, 10 lanci al secondo): il tick del monitor non cresce.
+
+### 10.9 Le costanti che P16 decide
+
+| Costante | Predefinito prima di P16 | Che cosa la accende | Spenta |
+|---|---|---|---|
+| `Tactics.TANK_RANGE` | `false` | `UnitInRange` risponde leggibile sui membri del gruppo in un dungeon e in un raid | solo la frase generale di TF2 |
+| `CastWatch.AURAS` | `false` | le aure utili di un nemico e il loro tipo si leggono in un dungeon, e i propri debuff per identificativo | nessun X4; X3 una volta per mob |
+| `Abilities.CREATURE` | vuota | `UnitCreatureType` dà un `id` leggibile; P16 registra la coppia `id` e nome per ogni tipo visto | le righe con `creatures` non si mostrano |
+| `CastWatch.LOCK_READ` | `true` | — (si spegne se P16 trova `notInterruptible` sempre segreto o in errore: allora X1 dice sempre *not known*, senza chiederlo) | X1 senza la riga *It can be interrupted* |
+
+Un *non supportato* di P16 per i lanci (nessun `PLATE_CAST_STARTED` in un dungeon) lascia `tactics` spento in M17.R:
+la decisione torna al proprietario con una nuova domanda in SPEC-09.
+
+### 10.10 Test per step
+
+| Step | Moduli | Test |
+|---|---|---|
+| **M17.2** | `tools/probe/` (P16, un file nuovo `Checks_Tactics.lua`), il suo stub, `tools/check_probe.py`, la guida e il modello dei risultati in `docs/spike/` | i controlli del probe e il suo giro nel client finto: P16 offline con il timbro di contesto e l'esportazione; nessun nome di giocatore o di mob; nessuna distanza registrata come numero; nessuna chiamata che lancia, prende un bersaglio o scrive |
+| **M17.3** | `Core/Features.lua` (`tactics`), `Data/Abilities.lua` (R14–R48), `Data/AbilityBook.lua`, `Core/Compat.lua`, `Data/CastWatch.lua`, la sezione *Tactics* di `/atw debug`, i lanci, le aure e i tipi di creatura nel client finto | `test_cast_watch.lua` (lancio e canale, finiti nei quattro modi, una targa riusata; `notInterruptible` `false`, `true`, segreto, `nil`, errore → `yes`, `no`, `unknown`; nessun consumatore e nessun evento con l'interruttore spento; aure solo con la costante, segrete e bloccate *unknown*; nessuna allocazione); aggiunte a `test_abilities.lua` (i generi, le forme, i campi nuovi, ogni riga di §10.4), `test_ability_book.lua` (TA-09, TA-10), `test_compat.lua`, `test_api_boundary.lua` (TA-07: nessuna chiamata di posizione o distanza), `test_features.lua`, `test_mock_game.lua` |
+| **M17.4** | `Data/CoachRules.lua`, `Data/Coach.lua`, `UI/CoachStrip.lua`, la riga del consiglio della targa, la registrazione, `Locales/` | aggiunte a `test_coach.lua` (X1–X4 con e senza strumento, le priorità contro ogni regola di threat, COA-03 dopo X1, il mob scelto, D1 con `control`, il tank senza X2, nessuna regola su dati non noti), `test_coach_wording.lua` (WR-16–WR-18), `test_coach_strip.lua`, `test_plate_advice.lua`, `test_recorder.lua`, `test_demo.lua` (TA-14); il test lungo del raid con l'interruttore acceso |
+| **M17.5** | `UI/Settings.lua` (card *Advice*), `Core/Config.lua` (`TACTICS_DEFAULTS`, profili), manuale (*Threat Coach*, *Limits and Compatibility* nelle due lingue, con ciò che non è fattibile e perché), `docs/checklists/abilities.md` | aggiunte a `test_settings.lua`, `test_config.lua`, `test_profiles.lua`, `test_ui_texts.lua`; la lista per classe ha una voce per ogni riga R14–R48 |
+| **M17.6** | `docs/checklists/M17.md` | — |
+
+### 10.11 Cosa aspetta il probe e il gioco
+
+- **[probe P16]** `notInterruptible` e la sua segretezza sui token delle targhe in combattimento, in un dungeon e in un
+  raid; gli eventi dei lanci sulle targhe; `UnitInRange` e `UnitDistanceSquared` sui membri del gruppo (solo il genere
+  delle risposte); se le aure di un nemico e i loro campi si leggono, e i propri debuff; i numeri di `UnitCreatureType`;
+  `IsOutdoors` in un dungeon; quali identificativi di §10.4 esistono su Forever e con che nome.
+- **[da provare in gioco]** (M17.6): ogni regola X in un dungeon per ruolo; se *Interrupt* arriva in tempo per un lancio
+  di un secondo; se X2 aiuta o distrae; le righe di §10.4 per classe; i testi nelle due lingue.

@@ -9,7 +9,8 @@ a **debuff** that lowers an enemy's damage or removes its buffs, and where to st
 shows what is not known (whether the cast can be interrupted, whether the mob is immune) as not known; what cannot be
 read (patrol paths, the distance to an enemy) is documented as *not feasible* and never shown.
 
-*State (2026-12-02): planned. Nothing is built yet.*
+*State (2026-12-06): M17.1 done (the specification, SPEC-04 §10; probe question P16 in SPEC-08 §1). Nothing is
+built yet.*
 
 > **Scope.** With this milestone the addon moves from a threat coach to a **tactical coach**: SPEC-00 says so from
 > M17.1. By the owner's answers of 2026-12-02: the Coach says *Interrupt* on the plate of a mob that is casting when
@@ -53,9 +54,17 @@ read (patrol paths, the distance to an enemy) is documented as *not feasible* an
   auras of an enemy can be read); the update of
   SPEC-00 §1 and §3 (the tactical coach); settings; tests per step.
 - Done when:
-  - [ ] Every idea has a verdict with its reason and its source; nothing planned shows a position, a distance to an
+  - [x] Every idea has a verdict with its reason and its source; nothing planned shows a position, a distance to an
     enemy or a path; P16 is written; `check_docs.py` passes.
 - Real client: none (specification).
+- *Done (2026-12-06)*: SPEC-04 §10 (feasibility TF1–TF14 against the dump: lower or stop the damage already built;
+  interrupt, silence, stun, incapacitate, root, slow and weaken buildable with known abilities; *move to the tank* a
+  general sentence, the tank's range waits for P16; strip waits for P16 (enemy auras); move away and the patrol in
+  combat not feasible; immunity, effect, enemy positions and distances never); kinds `control` (forms `stun`, `incap`,
+  `root`, `slow`), `interrupt`, `silence`, `weaken`, `strip`; rows R14–R48 from Wowhead Classic; rules X1–X4 and
+  TA-01–TA-15, WR-16–WR-18; the four constants P16 decides; settings `settings.tactics.*` without a new schema (SPEC-02
+  §3.20); tests per step. P16 in SPEC-08 §1; SPEC-00 §1, §3, §5 and D58–D60; SPEC-01 (module, Bus event, switch, API
+  rows, capability); SPEC-10 §4.1 and §15.7; Q61, Q62, R21 updated; new Q91–Q98.
 
 ### M17.2 — Probe check P16: casts and ranges
 - Branch: `step/m17-2-probe-p16`
@@ -74,7 +83,7 @@ read (patrol paths, the distance to an enemy) is documented as *not feasible* an
 - Scope: the `tactics` switch (off); the new kinds in `Data/Abilities.lua` and `Data/AbilityBook.lua`;
   `Data/CastWatch.lua` (no frames): from `PLATE_CAST_STARTED` and `PLATE_CAST_ENDED` the mobs that are casting now and
   whether the cast can be interrupted (*yes*, *no*, *not known*); the range to a group member only if SPEC-04 §10 says
-  it is read; the debug section; the mock client's casts.
+  it is read; the enemy auras and creature types behind the constants of SPEC-04 §10.9 (off until P16); the debug section; the mock client's casts.
 - Done when:
   - [ ] A secret or missing answer is *not known*, never *yes*; with the switch off nothing is registered.
 - Tests: `test_cast_watch.lua`; additions to `test_abilities.lua`, `test_ability_book.lua`, `test_compat.lua`,

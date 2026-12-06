@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### For a later release (`v0.17.0`, behind the `tactics` switch)
+
+- M17.1: specification and feasibility of **tactical advice** (SPEC-04 §10; nothing is built yet). With M17 the Coach
+  becomes a tactical coach: with an ability **the character knows**, it may suggest interrupting or silencing a visible
+  mob that is casting (whether the cast can be interrupted is said only when the game lets the addon read it,
+  otherwise *not known*), controlling a mob that is on someone who is not a tank (stun, incapacitate, root, slow),
+  weakening an elite or a boss, and removing an enemy buff only if the game lets the addon read enemy auras. Every
+  idea of the owner has a verdict against the API dump: moving away and watching for patrols in combat are **not
+  feasible** (no enemy position, distance or path is readable), *move to the tank* is a general sentence, and nothing
+  ever says that a mob is immune or that an ability worked. Five new kinds of the ability table and rows R14–R48, each
+  identifier checked on Wowhead Classic; no fears, traps or pet abilities. Rules X1–X4 always lose to a threat advice
+  of the same urgency. New probe question P16 (enemy casts, group ranges, enemy auras, creature types); new settings
+  `settings.tactics.*`, no new schema. Open questions Q91–Q98.
+
 ### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`

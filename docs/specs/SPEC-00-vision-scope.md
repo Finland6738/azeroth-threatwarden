@@ -17,6 +17,14 @@ e raid. Non è un clone di Omen: trasforma i dati di threat in **informazioni op
 
 **Principio guida:** mostrare chiaramente ciò che è noto, distinguendolo da stime, previsioni e ipotesi (§4).
 
+*Aggiornato in M17.1 (2026-12-06)*: con la `v0.17.0` (interruttore `tactics`, decisioni D52, D56–D60) Threatwarden
+diventa un **coach tattico**: oltre alla threat, il Coach suggerisce che cosa **questo personaggio** può fare con le
+abilità che conosce quando un mob lancia un incantesimo (interrompere, zittire, stordire), quando un mob picchia chi non
+è tank (controllarlo: stordire, neutralizzare, immobilizzare, rallentare), su un élite o un boss (indebolirlo) e, se il
+gioco fa leggere le aure dei nemici, quando un mob ha un buff da togliere. Sempre un consiglio alla volta, sotto i
+consigli di threat della stessa urgenza, con le parole *you can* e senza dire mai se il mob è immune o se l'abilità ha
+funzionato ([SPEC-04 §10](SPEC-04-alerts-coach.md#10-consigli-tattici-m17)).
+
 ## 2. Pubblico
 
 | Chi | Cosa cerca |
@@ -45,6 +53,13 @@ un'abilità che riduce la threat per un DPS), con il nome e l'icona dati dal gio
 rotazioni o consigli di classe completi; abilità indovinate dalla classe o che il personaggio non conosce; dire se
 un'abilità **ha funzionato** (resistita, mancata, quanta threat ha tolto: senza combat log non si sa); riconoscere le
 abilità usate dagli altri; le abilità dei famigli, delle razze e degli oggetti (Q88).
+
+*Aggiornato in M17.1 (2026-12-06)*: con la `v0.17.0` il Coach diventa tattico (§1) e può proporre un'abilità di
+controllo, interruzione, silenzio o debuff che il personaggio conosce. Restano **non-obiettivi**: le posizioni, le
+distanze dai nemici, le direzioni e i percorsi (*allontanati*, *attento alla pattuglia* in combattimento: non
+fattibili senza inventare dati); dire che un mob è immune o che un controllo ha retto; riconoscere gli incantesimi che
+un mob lancia (l'addon vede solo **che** lancia); le paure, le trappole e le abilità dei famigli (Q88, Q92); un buff
+del nemico detto presente senza leggerlo (D56).
 
 ## 4. Affidabilità dei dati (vincolante)
 
@@ -93,7 +108,7 @@ milestone ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches
 | `v0.14.0` | M14 Targhe | le **targhe nemiche dell'addon** al posto di quelle del gioco: vita, nome, livello, icona di classificazione (drago, teschio, stella, occhio, corona), marker, bersaglio, barra di cast; rossa per ostile e gialla per neutrale; nessun CVar scritto, valori segreti mai letti (D47–D51) | SPEC-10 (M14.1) |
 | `v0.15.0` | M15 Threat sulle targhe | su ogni targa la threat **del giocatore** con i segni dell'elenco: badge di stato a sinistra, percentuale e variazione a destra, un consiglio corto sopra il nome della targa più urgente; la vita nel colore del rischio come opzione (D48, D49) | SPEC-10 (M15.1) |
 | `v0.16.0` | M16 Consigli per classe | in WARNING e DANGER il Coach mostra uno strumento di threat che **il personaggio conosce**, con il cooldown disegnato dal gioco sull'icona; mai un effetto promesso (D52) | SPEC-04 §9 (M16.1) |
-| `v0.17.0` | M17 Consigli tattici | **prima la fattibilità**: controllo (stun, root, slow, CC), interruzione e silenzio con abilità conosciute; pattuglie e distanze dai nemici restano non fattibili (D52, Q61, Q62) | SPEC-04 §10 (M17.1) |
+| `v0.17.0` | M17 Consigli tattici | **prima la fattibilità** (M17.1, 2026-12-06): il Coach diventa **tattico**: con abilità conosciute, interrompere o zittire un mob visibile che lancia (*interrompibile* solo dove si legge), controllare (stordire, neutralizzare, immobilizzare, rallentare) un mob su chi non è tank, indebolire un élite; togliere un buff solo se P16 fa leggere le aure; *vai dal tank* come frase generale; allontanarsi, pattuglie in combattimento e distanze dai nemici **non fattibili** (D52, D56–D60) | SPEC-04 §10 (M17.1) |
 
 ## 6. Nome, tono e identità
 
@@ -169,3 +184,6 @@ milestone ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches
 | D55 | Le targhe **replicano il funzionamento dell'addon**: stati, colori, icone e regole dell'elenco della threat, anche per l'ignoto (*Unknown* con il motivo, *state only* senza numero); una targa non mostra mai ciò che l'elenco non mostrerebbe per lo stesso dato | 2026-12-02 (proprietario) | [M15](../roadmap/M15-threat-on-nameplates.md), Q65 |
 | D56 | *Debuffare* vuol dire **ridurre il danno** dei nemici o **togliere i loro buff**: due generi della tabella delle abilità (*weaken*, *strip*) in M17, solo con abilità conosciute; che un nemico abbia un buff non si dice se le sue aure non si leggono | 2026-12-02 (proprietario) | [M17](../roadmap/M17-tactical-advice.md), Q62 |
 | D57 | Il Coach consiglia di **interrompere** (*Interrupt*, *Interrompi*) quando un mob visibile lancia un incantesimo e il personaggio conosce un'abilità di interruzione o di silenzio: in M17, con una sua impostazione; *interrompibile* si dice solo se il gioco lo fa leggere | 2026-12-02 (proprietario) | [M17](../roadmap/M17-tactical-advice.md), Q61 |
+| D58 | Fattibilità dei consigli tattici contro il dump e il probe: abbassa o ferma i danni già costruito (D2, D4, M16); interrompere, zittire, stordire, neutralizzare, immobilizzare, rallentare e indebolire **costruibili** con abilità conosciute; *vai dal tank* costruibile come frase generale, la portata del tank aspetta P16; togliere un buff **aspetta P16** (le aure dei nemici); allontanarsi e la pattuglia in combattimento **non fattibili**; immunità, effetto, posizioni e distanze dai nemici **mai** | 2026-12-06 (M17.1, step) | [SPEC-04 §10.2](SPEC-04-alerts-coach.md#102-fattibilità-un-verdetto-per-ogni-idea), [SPEC-08 P16](SPEC-08-quality-probe-release.md#p16--lanci-portate-aure-e-tipi-di-creatura), Q91–Q98 |
+| D59 | Le regole tattiche del Coach X1 *interrupt* (tutti, priorità 75), X2 *control* (DPS e guaritori, 74), X4 *strip* (25, solo con P16), X3 *weaken* (15): un consiglio di threat della stessa urgenza vince sempre (aggro, Pericolo, threat in salita, il tank che perde o rischia il mob); una regola tattica vale solo con un'abilità conosciuta, su un mob con una targa visibile e seguito; D1 aggiunge un controllo dopo gli strumenti di threat; nessun avviso nuovo | 2026-12-06 (M17.1, step) | [SPEC-04 §10.5–§10.6](SPEC-04-alerts-coach.md#105-le-regole-del-coach), Q93, Q94, Q95, Q97 |
+| D60 | La tabella delle abilità ha cinque generi nuovi (`control` con le forme `stun`, `incap`, `root`, `slow`; `interrupt`; `silence`; `weaken`; `strip`) e le righe R14–R48 da Wowhead Classic; nessuna paura, trappola o abilità di famiglio; le righe che valgono solo su certi tipi di creatura aspettano i numeri di P16; nessun numero di distanza mai mostrato, la sola portata letta è `UnitInRange` sul tank, dopo P16 | 2026-12-06 (M17.1, step) | [SPEC-04 §10.3–§10.4, §10.9](SPEC-04-alerts-coach.md#104-il-formato-e-la-tabella-dataabilitieslua-m173), Q92, Q96, Q98 |

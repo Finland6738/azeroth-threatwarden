@@ -587,6 +587,25 @@ Fissate in **M16.1** ([SPEC-04 §9.7](SPEC-04-alerts-coach.md#97-impostazioni-pr
   solo il genere dello strumento mostrato dentro l'evento `H` (SPEC-04 §9.8), senza schema nuovo.
 - *Fatto in M16.5* (2026-12-04) come sopra (`test_config.lua`, `test_profiles.lua`).
 
+### 3.20 Le chiavi dei consigli tattici (M17)
+
+Fissate in **M17.1** ([SPEC-04 §10.7](SPEC-04-alerts-coach.md#107-impostazioni-profili-e-card)), da realizzare in
+**M17.5**, anche con l'interruttore `tactics` spento. Per **account**; i predefiniti in `Config.TACTICS_DEFAULTS`.
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.tactics` | tabella | `{}` | — | |
+| `settings.tactics.enabled` | booleano | `true` | — | i consigli tattici nel Coach |
+| `settings.tactics.interrupt`, `.control`, `.weaken`, `.strip` | booleano | `true` | — | una regola tattica ciascuna (X1–X4, SPEC-04 §10.5; `control` anche in D1) |
+| `settings.tactics.toTank` | booleano | `true` | — | le righe *Vai dal tank* nel tooltip di D1 |
+| `profiles.<id>.tactics.*` | booleano | `true` nei tre preset | la regola della stessa chiave sotto `settings` | le sei chiavi in `Config.PROFILE_KEYS`, gruppo `tactics` |
+
+- **Nessuno schema nuovo**, come §3.19: solo chiavi nuove, aggiunte dai predefiniti in `settings` e in ogni profilo già
+  salvato; nessuna scelta salvata cambia (DAT-20). Un valore sbagliato torna al predefinito; una `tactics` che non è
+  una tabella va in `corrupt` (§3.4).
+- Non si salvano: i lanci, *interrompibile*, le aure, i tipi di creatura, le portate, i nomi. Le sessioni (§4) tengono
+  solo la regola X e il genere dello strumento dentro l'evento `H` (SPEC-04 §10.8), senza schema nuovo.
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione

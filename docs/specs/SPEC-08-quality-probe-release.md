@@ -9,6 +9,8 @@
 > (2026-12-02) e scritta nel probe in **M14.2** (2026-12-02).
 > P15 (incantesimi conosciuti e cooldown, per i consigli per classe di M16) aggiunta in **M16.1** (2026-12-04) e scritta
 > nel probe in **M16.2** (2026-12-04).
+> P16 (lanci dei nemici, portate dei membri, aure e tipi di creatura, per i consigli tattici di M17) aggiunta in
+> **M17.1** (2026-12-06).
 
 ## 1. Probe M0
 
@@ -34,6 +36,7 @@ vengono dal dump di Forever (build 70170, consultato il 2026-11-25); il comporta
 | P13 | Targhe nemiche **fuori dal combattimento**: `NAME_PLATE_UNIT_ADDED` arriva? `UnitCanAttack`, `UnitReaction`, `UnitAffectingCombat` (e le altre domande di SPEC-07 §9.4) rispondono, e sono segrete? `UNIT_FLAGS` all'ingaggio; il CVar delle targhe nemiche si legge? | solo, party, dungeon, raid, fuori dal combattimento (e l'ingaggio) | SPEC-07 §9, M13.R | M13.2 |
 | P14 | Targhe dei **nemici**: le risposte di SPEC-10 §2 (genere, reazione, *tapped*, classificazione e `UnitIsBossMob`, nome, livello, vita, marker, cast, combattimento) e quali sono segrete; `GetNamePlateForUnit`, `IsProtected` e `IsForbidden` del riquadro base e del `UnitFrame`; la prova di `SetAlpha(0)` sul `UnitFrame` (tiene? azioni bloccate? *taint*? il clic seleziona ancora?) | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-10, ADR 0023, 0024, M14.R | M14.2 |
 | P15 | **Incantesimi conosciuti e cooldown**: la classe (`UnitClassBase`); le righe della tabella di SPEC-04 §9.4 esistono su Forever e con che nome; `C_SpellBook.IsSpellKnown`, `IsPlayerSpell`, `IsSpellKnown`, `IsSpellKnownOrOverridesKnown` per ogni rank; il cooldown (`C_Spell.GetSpellCooldown`, `GetSpellCooldownDuration`) e le sue previsioni `C_Secrets`, segreto o no; `IsSpellUsable`, `IsSpellInRange`; gli eventi degli incantesimi | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-04 §9, ADR 0024, M16.R | M16.2 |
+| P16 | **Lanci, portate, aure, tipi di creatura**: `notInterruptible` di `UnitCastingInfo`/`UnitChannelInfo` e gli eventi dei lanci sulle targhe nemiche, con la segretezza; `UnitInRange` e `UnitDistanceSquared` sui membri del gruppo (solo il genere, mai la distanza); le aure di un nemico (`C_UnitAuras`, i campi di `AuraData`, `ShouldAurasBeSecret`) e i propri debuff sul mob; `UnitCreatureType`; `IsOutdoors`; le righe di SPEC-04 §10.4 | solo-combat, party, dungeon, raid, in combattimento | SPEC-04 §10, M17.R | M17.2 |
 
 **Gate di progetto**: niente Threat Replay completo né multi-target promessi finché il probe non dimostra che i dati
 sono ottenibili. M0.7 scrive `docs/spike/M0-results.md`, la matrice delle funzioni supportate e la decisione sul
@@ -583,6 +586,68 @@ strumento conosciuto `not ready` o `secret` in un contesto di combattimento; la 
 altrimenti. Il log `P15` ha il timbro di contesto, una riga per la prima lettura di ogni identificativo in ogni
 contesto e per ogni cambio (al più 80 per contesto) e le righe della prova; `/atwp export` aggiunge gli
 identificativi con *esiste* e nome e i contatori per contesto.
+
+### P16 — Lanci, portate, aure e tipi di creatura
+
+Aggiunta in **M17.1** (2026-12-06) per i consigli tattici ([SPEC-04 §10](SPEC-04-alerts-coach.md#10-consigli-tattici-m17));
+si scrive nel probe in **M17.2** (un file nuovo, `Checks_Tactics.lua`, con la sua copia degli identificativi di
+SPEC-04 §10.4). Le firme vengono dal dump (build 70170, consultato il 2026-12-06). Come P15, il probe **non lancia**
+nulla e non prende bersagli: le abilità le usa il proprietario quando la guida lo chiede. P16 decide le quattro
+costanti di SPEC-04 §10.9.
+
+- **I lanci dei nemici** (parte *casts*): dal login si contano, per contesto, `UNIT_SPELLCAST_START`,
+  `_CHANNEL_START`, `_STOP`, `_CHANNEL_STOP`, `_INTERRUPTED`, `_FAILED`, `_INTERRUPTIBLE`, `_NOT_INTERRUPTIBLE` sui
+  token `nameplateN` (il genere di `unitTarget`; `spellID`, `castGUID` e `interruptedBy` **mai** letti, PRB-03). A ogni
+  inizio e a ogni `_INTERRUPTIBLE`/`_NOT_INTERRUPTIBLE` di una targa nemica: `UnitCastingInfo(t)` o `UnitChannelInfo(t)`
+  con il **genere** del primo ritorno e di `notInterruptible` (`true`, `false`, `nil`, `secret`, `error`, `missing`),
+  `C_Secrets.ShouldUnitSpellCastingBeSecret(t)`; se il giocatore è in combattimento e se c'è un encounter. Il nome
+  dell'incantesimo, l'icona, la durata e l'identificativo **mai** (solo genere).
+- **Le portate dei membri del gruppo** (parte *ranges*): ogni 2 s con `/atwp watch on`, e a `/atwp run P16`, per
+  `party1`–`party4` o `raid1`–`raid40`: `UnitInRange(u)` (genere dei due ritorni e, se leggibili, i due booleani) e
+  `UnitDistanceSquared(u)` (genere dei due ritorni e il booleano `checkedDistance`; la **distanza mai**, nemmeno
+  arrotondata), contati a parte per chi ha il ruolo `TANK`. **Mai** su un nemico, mai `UnitPosition`,
+  `CheckInteractDistance`, `ClosestUnitPosition`, `GetUnitSpeed` (SPEC-04 TA-07).
+- **Le aure dei nemici** (parte *auras*): `C_Secrets.ShouldAurasBeSecret()`; per ogni targa nemica in combattimento, al
+  più una volta al secondo e a `UNIT_AURA` di quel token (contato con il genere del payload `updateInfo`, mai letto
+  oltre): `C_UnitAuras.GetAuraSlots(t, "HELPFUL")` (genere e numero degli slot), per i primi 4 slot
+  `C_Secrets.ShouldUnitAuraSlotBeSecret(t, slot)` e `C_UnitAuras.GetAuraDataBySlot(t, slot)`: se è una tabella, se è
+  segreta (`issecrettable`), i **nomi dei campi** e il genere di ciascuno (la struttura `AuraData` non è nel dump), e il
+  **valore** solo dei campi che dicono il tipo dell'aura (per esempio `dispelName`, `isStealable`, `isHelpful`, se ci
+  sono: sono parole e booleani del gioco, non dati personali); mai il nome, l'icona, l'identificativo dell'aura o chi
+  l'ha messa. Le **proprie** aure sul mob: `C_UnitAuras.GetUnitAuraBySpellID(t, id)` per gli identificativi `weaken`
+  della classe del personaggio (genere della risposta). `UNIT_AURA_BLOCKED` e `UNIT_AURA_BLOCK_LIST_CLEARED` contati.
+- **Tipi di creatura e aperto** (parte *world*): per ogni targa nemica, una volta, `UnitCreatureType(t)`: il **numero**
+  e il **nome** (nella lingua del client: sono parole del gioco, non dati personali), così M17.3 scrive
+  `Abilities.CREATURE`; `IsIndoors()` e `IsOutdoors()` (genere e valore) a ogni lettura del timbro di contesto.
+- **La tabella** (parte *rows*): come P15, per ogni identificativo di SPEC-04 §10.4 `C_Spell.DoesSpellExist(id)` e
+  `C_Spell.GetSpellName(id)`; per quelli della classe del personaggio le chiamate del *conosciuto* di P15 e
+  `C_Spell.IsSpellUsable(id)`.
+- **Contesti**: `solo-combat`, `party`, `dungeon` (trash con lanciatori e un boss), `raid` (facoltativo), con le
+  targhe nemiche accese; per *ranges* con il tank vicino e poi **lontano** (il proprietario si allontana dal tank e
+  lo scrive con `/atwp note P16 tank far`); per *world* un dungeon al chiuso e un posto all'aperto.
+- **Come**: `/atwp watch on`; in un dungeon `/atwp run P16` prima di un pull con mob che lanciano; durante il pull
+  **interrompere** un lancio con un'abilità propria, se il personaggio ne ha una (il probe conta solo l'evento); dopo,
+  `/atwp note P16 lock same` (o `differs`) se il lucchetto della targa ha detto lo stesso della barra di cast del
+  gioco; un mob con un buff visibile (un élite che si protegge, un mob in furia) se capita; `/atwp export`.
+- **Registrato**: per contesto e per parte i conteggi dei generi di ogni risposta; per i lanci quanti con
+  `notInterruptible` leggibile `false`, leggibile `true`, segreto, `nil`; per le portate quante risposte leggibili sul
+  tank e sugli altri, e quante con `checkedRange` falso; per le aure quante leggibili, segrete, bloccate, i nomi dei
+  campi e i valori dei campi del tipo; le coppie (numero, nome) dei tipi di creatura; `IsOutdoors` per contesto; gli
+  identificativi con *esiste* e nome. Mai un nome di giocatore o di mob, un GUID, una distanza o una posizione.
+
+| Verdetto | Quando | Conseguenza |
+|---|---|---|
+| Supportato | in un dungeon i lanci delle targhe arrivano con l'evento e `notInterruptible` si legge almeno qualche volta; `UnitInRange` risponde leggibile sui membri; le aure utili dei nemici e il campo del loro tipo si leggono; `UnitCreatureType` dà numeri leggibili | M17.R accende `tactics`; `Tactics.TANK_RANGE` e `CastWatch.AURAS` accese, `Abilities.CREATURE` scritta (SPEC-04 §10.9) |
+| Parzialmente | i lanci arrivano ma una delle altre parti non si legge, o `notInterruptible` è sempre segreto | ogni parte decide **solo** la sua costante: le parti che non si leggono restano spente (X4 non c'è, nessuna riga *The tank is out of range*, le righe con `creatures` non si mostrano, X1 dice sempre *not known*); il manuale dice che cosa manca; M17.R può accendere `tactics` con le parti che si leggono, sulla parola del proprietario |
+| Non supportato | nessun evento di lancio sulle targhe in un dungeon (o sempre in errore) | X1 non può esistere: M17.R non accende `tactics`, SPEC-04 §10 lo scrive e la decisione torna al proprietario (nuova domanda in SPEC-09) |
+
+**Proposta del verdetto** (M17.2): *non supportato* se in `dungeon` nessun `UNIT_SPELLCAST_START` o
+`_CHANNEL_START` di una targa nemica è arrivato dopo almeno un pull con lanciatori; *parzialmente* se una delle parti
+*ranges*, *auras*, *world* non ha mai una risposta leggibile, o se `notInterruptible` non è mai stato leggibile;
+`todo` finché mancano le letture in `party` o `dungeon`, un lancio in combattimento, la nota `tank far` o la nota sul
+lucchetto; *supportato* altrimenti. `tools/check_probe.py` fallisce se `Checks_Tactics.lua` nomina una funzione che
+lancia, usa, prende un bersaglio o scrive (l'elenco di P15), `UnitPosition`, `CheckInteractDistance`,
+`ClosestUnitPosition` o `GetUnitSpeed`, o se una distanza di `UnitDistanceSquared` finisce in un campo salvato.
 
 ## 2. Test offline
 

@@ -162,6 +162,9 @@ toccato in qualsiasi altro modo.
   e nulla si legge.** Il primo consumatore registra gli eventi di base e fa una **spazzata** di `nameplate1`–`nameplate40`
   con `UnitExists` (gli eventi possono essere arrivati mentre il registro era fermo); l'ultimo che se ne va li cancella
   e svuota il registro.
+  *M17.1*: un terzo consumatore, `tactics` (`Data/CastWatch.lua`, SPEC-04 §10.8), con l'interruttore `tactics` e
+  `settings.tactics.enabled`; chiede anche gli eventi di cast (`Plates.WantCasts`), così il Coach vede i lanci anche con
+  *Plateswarden* spento o il modulo tolto.
 - **Eventi di base** (con un consumatore qualsiasi): `NAME_PLATE_UNIT_ADDED(unitToken)`,
   `NAME_PLATE_UNIT_REMOVED(unitToken)`, `UNIT_FACTION(unitTarget)`, `UNIT_FLAGS(unitTarget)`,
   `UNIT_CLASSIFICATION_CHANGED(unitTarget)`, `PLAYER_ENTERING_WORLD` (rifà la spazzata e rilegge il tipo di istanza
@@ -996,6 +999,11 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
   disegnare dopo la forma corta: 4 pt, l'icona 10 × 10 con il cooldown del gioco, 2 pt, il nome in `PlateName`
   `text-1`. La forma corta tiene la sua larghezza e il nome si taglia; *Words only*: il nome senza icona. Con il solo
   segno `coach` (regole senza forma corta) nessuno strumento.
+- *M17.1* (2026-12-06, con l'interruttore `tactics`): le regole tattiche X1–X4 hanno le loro forme corte (*Interrupt*
+  / *Interrompi*, *Control it* / *Controllalo*, *Weaken it* / *Indeboliscilo*, *Remove its buff* / *Togli il buff*),
+  sulla targa del mob di cui parlano (`tip.about`: il mob che lancia, quello sciolto, quello monitorato), con lo
+  strumento dopo come sopra ([SPEC-04 §10.5](SPEC-04-alerts-coach.md#105-le-regole-del-coach)). Nessun numero, nessuna
+  distanza, mai su un mob senza la nostra targa.
 
 ### 15.8 Dove sta ogni parte: core e modulo
 
