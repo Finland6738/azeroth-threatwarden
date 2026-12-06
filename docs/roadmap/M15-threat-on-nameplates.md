@@ -11,7 +11,8 @@ most; nothing is read twice and the cost stays within the budget.
 
 *State (2026-12-03): M15.1 done (the specification, SPEC-10 §15); M15.2 done (the data in the core, behind the
 `platethreat` switch, off); M15.3 done (the badge and the texts drawn by the module, still behind the switch);
-M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the Coach's short advice on one plate); M15.6 done (the in-game checklist, not run yet); M15.R done (`v0.15.0`, `plates` and `platethreat` on).*
+M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the Coach's short advice on one plate); M15.6 done (the in-game checklist, not run yet); M15.R done (`v0.15.0`, `plates` and `platethreat` on).
+M15.7 (one advice per plate) added on 2026-12-06 by the owner's decision, not built yet.*
 
 > **Decided by the owner (2026-12-02).** The badge is the pill of the threat list (DANGER, WARNING, SAFE, UNKNOWN), at
 > the **left** of the classification icon; no glowing border; only the player's row, not the other players'; the
@@ -19,6 +20,13 @@ M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the 
 > *Colour health by threat risk*; the classification icon follows the colour of the bar. Proposed and accepted: a
 > *compact badge* setting (icon only) for large pulls; the advice in **short forms** of two or three words, on one
 > plate at a time; the full sentence stays in the Coach strip.
+>
+> **Decided by the owner (2026-12-06): one advice per plate** (SPEC-00 D61, [SPEC-09 Q82](../specs/SPEC-09-risks-open-questions.md)).
+> Comparing the built plates with the original mockup the owner said: «i consigli vanno messi sopra al nome del mob in
+> questione, non sul nostro target» (*the advice goes above the name of the mob it is about, not on our target*). Asked
+> with an example, they chose: **every mob in WARNING or DANGER shows its own short advice** above its name (mob A in
+> DANGER *Ferma i danni*, mob B in WARNING *Rallenta* at the same time); SAFE mobs show none. This replaces *one plate
+> at a time* above and the proposed answer of Q82; M15.7 builds it.
 >
 > **The plates replicate the addon** (SPEC-00 D55, [Q65](../specs/SPEC-09-risks-open-questions.md)): the same states,
 > colours, icons and rules as the threat list, for the unknown too. A plate never shows what the threat list would
@@ -33,9 +41,12 @@ M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the 
 | M15.5 The short advice above the name | Sonnet | high |
 | M15.6 In-game checklist M15 | Sonnet | low |
 | M15.R Release preparation `v0.15.0` | Sonnet | medium |
+| M15.7 One advice per plate (added 2026-12-06) | Sonnet | high |
 
 **Switch.** `platethreat` (new in M15.2), only with `plates`; **off** until M15.R. Off, the plates are those of
-`v0.14.0` and nothing more is read.
+`v0.14.0` and nothing more is read. M15.7 has **no switch of its own**: it lands whole in one step, under
+`platethreat` (on since `v0.15.0`) and the setting *Advice above the name*, and goes out with the first release the
+owner asks for after it (SPEC-00 D63).
 
 ### M15.1 — Specification of the threat on the plates
 - Branch: `step/m15-1-spec`
@@ -186,3 +197,41 @@ M15.4 done (the health coloured by risk and the compact badge); M15.5 done (the 
   - [x] The switch is on, the checks and the dry run are green, and the tag `v0.15.0` and its GitHub Release exist.
 - *Done (2026-12-04)*: on the owner's word, `plates` and `platethreat` on (SPEC-09 Q89), changelog promoted, manual
   updated; the tag follows the merge of this change. Not verified in the game.
+
+### M15.7 — One advice per plate
+- Branch: `step/m15-7-advice-per-plate`
+- Depends on: M15.5, M16.4 (the tool on the plate)
+- Spec: SPEC-10 §15.7 (the owner's decision of 2026-12-06) and PT-08; SPEC-04 §2.2–§2.3, §9.6, §10.5; SPEC-03 §2;
+  SPEC-00 D61; SPEC-09 Q82, Q99
+- Scope: replace *one advice on the plate of the mob the strip speaks about* with **one advice per plate**. In the core
+  (`AzerothThreatwarden/`): a pure per-plate judgment (`CoachRules.JudgePlate` or the like, no frames, no allocation)
+  that runs the rules of SPEC-04 §2.2 for the player's role (SPEC-03 §2.1, the designated tanks of SPEC-10 §15.10) on
+  the record `Data/PlateThreat.lua` already holds for each plate (state, reason, holder, `s`, trend and time only where
+  PT-05 allows them), only for plates with a **WARNING or DANGER** badge; a rule that needs data the plate's source
+  lacks does not fire there (D3 and T4 without an admitted trend or time, T1 without a known holder); the **short
+  forms** per rule as today (`CoachRules.SHORT`, `COACH_SHORT_*`, no new words); **priorities and cooldowns per plate**
+  (COA-03 on each plate: a rule with a cooldown that leaves a plate does not come back on that plate before it), kept
+  in the plate's reused slot and reset with its `mobKey` or a new fight; the **plate of the mob the strip speaks
+  about** keeps the strip's tip and the `coach` mark, and from SAFE follows Q99 (the predictions D3, T4, T8); the
+  role-signal rules (T8, T9, D6, D7) stay strip-only; the **class-aware tool of M16 per plate** where that plate's rule
+  allows a kind (SPEC-04 §9.2), the same tool allowed on several plates with the game's cooldown; the `advice` and
+  `tool` fields of each plate filled by the judgment and told with `PLATE_THREAT_CHANGED` only when they change; a
+  line in `/atw debug` (*Nameplates*: plates with an advice). In the module
+  (`AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua`): the advice line drawn on every plate that has one (today it
+  is drawn on one). The **Coach strip is unchanged** (its one tip, `tip.about`, its alerts); the Coach off, *Advice
+  above the name* off or the demo remove every plate advice as today. The manual (*Plateswarden* and *Threat Coach*,
+  both languages) and a preview with several plates advising at once.
+- Done when:
+  - [ ] With mob A in DANGER and mob B in WARNING (as a DPS) A shows *Stop damage* and B *Ease off* at the same time,
+    whatever the strip says; a SAFE plate shows nothing except the strip's mob under Q99; a tank sees *Take it back* on
+    each mob a non-tank holds and *Margin shrinking* on each mob with a WARNING margin.
+  - [ ] A rule never fires on a plate whose source lacks its data; cooldowns hold per plate; the strip shows the same
+    tip as before for the same data; with the Coach off nothing is drawn.
+  - [ ] One second with 40 plates, each with an advice and a tool, stays within the budget of SPEC-10 §15.9 (660 000
+    instructions and 48 bytes in the mock client).
+- Tests: `test_plate_advice.lua` (several plates at once, per role and per source; the cooldown per plate; Q99; the
+  tool per plate; the switch and the settings off); additions to `test_coach.lua` (the per-plate judgment against the
+  strip's for the same record), `test_coach_strip.lua` (unchanged), `test_plate_threat.lua`, `test_plate_frame.lua`
+  and `Tests/long/test_plate_budget.lua` (the cost with an advice on every plate), `test_diagnostics.lua`.
+- Real client: a pull of several mobs as DPS, healer and tank: does each mob in WARNING or DANGER show its own advice,
+  and are many advices readable together? (a line for `docs/checklists/M15.md`).

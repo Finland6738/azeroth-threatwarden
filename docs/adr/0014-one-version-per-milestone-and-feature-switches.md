@@ -119,3 +119,20 @@ addon and needs no third-party addon.
 By the owner's word ([SPEC-09 Q90](../specs/SPEC-09-risks-open-questions.md)) `classadvice` is on from `v0.16.0`, before
 the answer of probe P15 and the M16 checklist: another exception to point 6 and to the rule of the milestone file that
 M16.R waits for P15. The *Advice* card and its keys turn it off; a wrong table row shows nothing, never a wrong advice.
+
+## Update 2026-12-06: M15.7 and M18
+
+By the owner's decisions of 2026-12-06 ([SPEC-00 D61–D63](../specs/SPEC-00-vision-scope.md#7-registro-delle-decisioni)):
+
+- **M15.7** (one advice per plate) changes a feature that is already on (`platethreat`, the setting *Advice above the
+  name*). It lands whole in one step, so it has **no switch of its own**, and it goes out with the first release the
+  owner asks for after it (a patch `v0.16.x` or `v0.17.0`).
+- **M18 — Call icons** is a new milestone after M17, behind a new switch:
+
+| Milestone | Switch | Release |
+|---|---|---|
+| [M18 Call icons](../roadmap/M18-call-icons.md) | `callicons` (needs `plates` and `platethreat`) | `v0.18.0` |
+
+  `callicons` is off until M18.R, which waits for the tag `v0.17.0`, the answer of probe question P17 (or the owner's
+  word to release before it) and the owner's word. `v1.0.0` now follows M18.
+

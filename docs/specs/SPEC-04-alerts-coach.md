@@ -315,6 +315,12 @@ dps), con le loro chiavi e priorità in [§8.5](#85-i-segnali-per-ruolo).
   nessuna per T7, T9, D5 e A1. La forma corta va sopra il nome della targa di quel mob, una sola alla volta; il Coach
   non valuta nulla di più ([SPEC-10 §15.7](SPEC-10-nameplates.md#157-il-consiglio-sopra-il-nome),
   [Q82](SPEC-09-risks-open-questions.md)).
+- *2026-12-06* (decisione del proprietario D61, [Q82](SPEC-09-risks-open-questions.md), costruita da M15.7): oltre
+  al consiglio della striscia, **ogni targa in WARNING o DANGER** ha il consiglio del suo mob, scelto con le regole di
+  §2.2 per il ruolo del giocatore sul record di quella targa, con priorità e cooldown (COA-03) **per targa**; le targhe
+  SAFE nessuno, salvo la targa del mob della striscia ([Q99](SPEC-09-risks-open-questions.md)). La striscia, il suo
+  consiglio unico e `tip.about` non cambiano; le regole dei segnali (§8.5) restano della sola striscia
+  ([SPEC-10 §15.7](SPEC-10-nameplates.md#157-il-consiglio-sopra-il-nome)).
 
 ### 2.4 Regole di scrittura
 
@@ -1088,7 +1094,9 @@ larghezza il nome si accorcia e, sotto 16 pt, resta la sola icona.
 dopo il testo, l'icona dello strumento 10 × 10 con il cooldown del gioco e il nome dal gioco in `PlateName`; la riga
 resta larga al più 140 e il gioco taglia il nome ([Q85](SPEC-09-risks-open-questions.md)). Le regole di §9.2 con uno
 strumento hanno tutte una forma corta; la forma corta non cambia (al più tre parole **dell'addon**, il nome è del
-gioco). Con *Advice above the name* spento non c'è nulla, come oggi.
+gioco). Con *Advice above the name* spento non c'è nulla, come oggi. *Da M15.7* (D61): ogni targa con un consiglio
+ha lo strumento che la **sua** regola ammette, scelto come per la striscia; lo stesso strumento può stare su più targhe,
+con lo stesso cooldown del gioco.
 
 **Le regole delle parole**, oltre a §2.4 e §8.6 (le prova `test_coach_wording.lua` da M16.4):
 
@@ -1431,7 +1439,10 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
   cambiano (CA-05).
 - **Quale mob**, quando più mob lanciano (X1) o sono sciolti (X2): il bersaglio del giocatore, poi il mob monitorato,
   poi quello con lo stato del giocatore più alto, poi l'ordine dei token del registro. Il consiglio scrive il mob in
-  `tip.about` (la sua chiave, solo in memoria, §2.3), così la forma corta va sulla sua targa (SPEC-10 §15.7).
+  `tip.about` (la sua chiave, solo in memoria, §2.3), così la forma corta va sulla sua targa (SPEC-10 §15.7). *Da
+  M15.7* (D61, un consiglio per targa): sulle targhe X1–X4 si giudicano **per targa** (ogni mob che lancia ha il suo
+  *Interrompi* se la sua regola vince sulla sua targa, con le stesse priorità); la scelta di un mob vale solo per la
+  striscia.
 - **X1 per ogni lancio**: un lancio nuovo sullo stesso mob (il `castSerial` del registro, SPEC-10 §12) è un cambio del
   consiglio; un `_NOT_INTERRUPTIBLE` che diventa leggibile vero toglie X1 subito; un `_INTERRUPTIBLE` lo rimette.
 - **Nessun avviso**: le regole X non sono avvisi (nessun tipo nuovo in §1.2, nessun suono, nessun bordo, nessuna chiave

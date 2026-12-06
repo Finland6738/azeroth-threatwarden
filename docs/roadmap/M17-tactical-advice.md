@@ -95,7 +95,9 @@ built yet.*
 - Depends on: M17.3, M16.4
 - Spec: SPEC-04 §10; ADR 0003
 - Scope: the rules of SPEC-04 §10 in `Data/CoachRules.lua`, their short forms for the plate and their sentences for
-  the strip in `enUS` and `itIT`, with the icon and the game's cooldown as in M16.4; the wording test.
+  the strip in `enUS` and `itIT`, with the icon and the game's cooldown as in M16.4; the wording test. On the plates
+  the rules X1–X4 join the **per-plate judgment of M15.7** (SPEC-00 D61): each mob's plate weighs its own tactical rule
+  against its own threat rule with the priorities of SPEC-04 §10.5; the strip keeps one tip.
 - Done when:
   - [ ] No rule fires on data that is not known; a threat advice of the same urgency always wins; no sentence
     promises an effect.

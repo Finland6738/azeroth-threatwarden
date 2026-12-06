@@ -22,9 +22,10 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M12** | [M12-role-signals.md](M12-role-signals.md) | Adaptive role signals; a threat drop seen in the samples as a hypothesis (idea B) | 5 + R | `v0.12.0` |
 | **M13** | [M13-pre-aggro.md](M13-pre-aggro.md) | Pre-aggro, **feasibility first**: at most hostile nameplates not in combat, as a hypothesis (idea C) | 5 + R | in `v0.14.0`, switched off |
 | **M14** | [M14-nameplates.md](M14-nameplates.md) | Threatwarden's own enemy nameplates (*Plateswarden*): health, name, classification icon, marker, target, cast bar | 8 + R | `v0.14.0` (switched off) |
-| **M15** | [M15-threat-on-nameplates.md](M15-threat-on-nameplates.md) | The player's threat on each plate: state badge, percentage and change, a short advice above the name | 6 + R | `v0.15.0` |
+| **M15** | [M15-threat-on-nameplates.md](M15-threat-on-nameplates.md) | The player's threat on each plate: state badge, percentage and change, a short advice above the name (one per plate in WARNING or DANGER from M15.7) | 6 + R + 1 | `v0.15.0`; M15.7 in the next release |
 | **M16** | [M16-class-advice.md](M16-class-advice.md) | Class-aware advice: a threat tool the character knows, with the game's cooldown on its icon | 6 + R | `v0.16.0` |
 | **M17** | [M17-tactical-advice.md](M17-tactical-advice.md) | Tactical advice, **feasibility first**: control, interrupt and silence with known abilities | 6 + R | `v0.17.0` |
+| **M18** | [M18-call-icons.md](M18-call-icons.md) | Call icons, **feasibility first**: an icon of our own on each mob a non-tank took from the tank, the same for everyone with the addon, with a glossary to call it | 7 + R | `v0.18.0` |
 
 ```mermaid
 flowchart LR
@@ -32,6 +33,7 @@ flowchart LR
   M4 --> M5[M5 Timeline and Replay] --> M6[M6 Analytics and export] --> M7[M7 Multi-target] --> M8[M8 Profiles and polish] --> V1[v1.0.0]
   V1 --> M9[M9 Zero-clutter] --> M10[M10 Aggro lost] --> M11[M11 Time-to-Pull] --> M12[M12 Role signals] --> M13[M13 Pre-aggro]
   M13 --> M14[M14 Nameplates] --> M15[M15 Threat on the nameplates] --> M16[M16 Class-aware advice] --> M17[M17 Tactical advice]
+  M17 --> M18[M18 Call icons]
 ```
 
 M0 can change the plan: each probe check names the specs and ADRs it may revise, and M0.7 rewrites the milestones the
@@ -39,6 +41,14 @@ results contradict (above all M2 if threat values are secret, M7 if other mobs c
 the owner runs the probe, because it does not read threat yet. **M2 also starts before M0.7**, by the owner's decision
 of 2026-11-25 ("Parti con M2"): its specification (M2.1) is designed for every probe outcome, and M0.7 revises M2 where
 the results contradict it.
+
+**2026-12-06:** comparing the built plates with their original mockup, the owner decided that **every mob in WARNING or
+DANGER shows its own short advice** above its name, not only the mob the Coach strip speaks about (SPEC-00 D61,
+[SPEC-09 Q82](../specs/SPEC-09-risks-open-questions.md)): step **M15.7**. They also asked for **call icons** with a
+glossary (SPEC-00 D62): milestone **M18**, behind the switch `callicons`, released as `v0.18.0`. The coordinator's
+order (SPEC-00 D63): **M15.7 next** (before M17.2), then M17.2–M17.6, then M18.1–M18.7; M15.7 has no switch and goes
+out with the first release the owner asks for after it; `v0.17.0`, `v0.18.0` and every other release wait for the
+owner's word; `v1.0.0` follows M18.
 
 **2026-12-02:** M14–M17 are the owner's request for Threatwarden's own nameplates and for advice by class and known
 abilities ([SPEC-09 Q60–Q66](../specs/SPEC-09-risks-open-questions.md); ADR 0023–0025; ADR 0003 and 0014, updates of

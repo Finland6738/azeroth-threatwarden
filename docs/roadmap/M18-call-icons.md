@@ -1,0 +1,196 @@
+# M18 — Call icons
+
+**Goal:** on Threatwarden's plates every engaged enemy that **a non-tank has taken from the tank** shows a **call icon**
+of the addon's own, different from the icons of the other loose mobs of the pull, with a **glossary** of short names
+the group can say in voice chat (*kill the Flame*, *uccidete la Fiamma*). The icon comes **from the mob itself**, so
+everyone who has Threatwarden sees the same icon on the same mob with **no messages between players**; it disappears
+when the tank takes the mob back. The owner's request of 2026-12-06 (SPEC-00 D62).
+
+**Exit criterion:** in a pull where two mobs get loose, two players with Threatwarden see the same two icons on the same
+two mobs, different from each other, without any addon message; each icon goes away when a tank holds its mob again; a
+mob whose identity or holder the client cannot read shows **no** icon, never a guessed one; no icon looks like a
+game icon.
+
+*State (2026-12-06): planned, nothing is built yet. The chain runs M15.7, then M17.2–M17.6, then M18 (SPEC-00 D63).*
+
+> **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
+> più facile chiamare il target (le icone non devono essere icone già in uso nel gioco)» (*we could also add icons with
+> a glossary, so calling the target is easier; the icons must not be icons already used in the game*). Their answers:
+> the icon comes **from the mob itself**, so everyone with Threatwarden sees the same icon on the same mob, with no
+> messages between players ([ADR 0001](../adr/0001-local-only-addon-no-network.md): no network, no addon messages); only
+> **engaged enemies whose badge is DANGER because they lost the tank's aggro** (a non-tank has the aggro), each with an
+> icon **different from the other loose mobs** of the pull; the icon **disappears when the tank takes the aggro back**;
+> the icons are **our own art**, never icons already in the game (not the eight raid target markers), with a
+> **glossary** of short names in English and Italian.
+>
+> **Proposed, waiting for the owner** ([SPEC-09 Q100–Q103](../specs/SPEC-09-risks-open-questions.md)): the icon follows
+> the **mob's** fact (*a non-tank holds it*), the same for everyone, not each player's own badge (Q100); two loose mobs
+> that fall on the same icon are told apart by a fixed rule, and a client that does not see one of them may differ
+> (Q101); twelve icons and their names (Q102); no icon when no tank is known (Q103).
+>
+> **What the dump says** (`../WoW-Addons/docs/api.json`, interface 16001, build 70170; consulted on 2026-12-06, never
+> copied, [ADR 0002](../adr/0002-wow-forever-target-and-api-dump.md)). `UnitGUID(unit)` takes a
+> `UnitTokenPvPRestrictedForAddOns` and returns a *nilable* `WOWGUID`; `C_Secrets.ShouldUnitIdentityBeSecret(unit)`
+> says whether identity queries (*name or GUID*) give secret values; `UnitCreatureID` and
+> `C_CreatureInfo.GetCreatureID(guid)` give only the kind of creature, the same for every copy of a mob, so they cannot
+> tell two loose mobs apart; `UnitIsUnit` and `C_Secrets.CanCompareUnitTokens` compare two tokens on one client only.
+> A creature's GUID is assigned by the server and is the same on every client, which is what lets two clients pick the
+> same icon without talking; whether it is readable on nameplate units in combat inside an instance the dump cannot
+> say: that is probe question **P17**. Who holds a mob is known only where the plate's source reads it (the monitor and
+> the tracker, SPEC-10 §15.2–§15.3), or when the player holds it.
+
+| Step | Model | Effort |
+|---|---|---|
+| M18.1 Specification and feasibility of call icons | Opus | high |
+| M18.2 Probe check P17: the mob's identity on the plates | Opus | high |
+| M18.3 The icon set and the glossary | Sonnet | high |
+| M18.4 Loose mobs and the icon choice | Opus | medium |
+| M18.5 The icon on the plate and in the Dungeon Focus | Sonnet | high |
+| M18.6 Settings, the glossary card and the manual | Sonnet | medium |
+| M18.7 In-game checklist M18 | Sonnet | low |
+| M18.R Release preparation `v0.18.0` | Sonnet | medium |
+
+**Switch.** `callicons` (new in M18.4), only with `plates` and `platethreat`; **off** until M18.R. Off, the plates
+are those of the release before and nothing more is read.
+
+### M18.1 — Specification and feasibility of call icons
+- Branch: `step/m18-1-spec`
+- Depends on: M15.7
+- Spec: SPEC-10 §15 (§15.2 the mob's key, §15.3 who holds it, §15.10 the designated tanks), §6 (classification icons);
+  SPEC-07 §1 (the tracker), §1.3; SPEC-03 §1.2, §2.1; SPEC-08 §1; ui-style; ADR 0001, 0003, 0012, 0024; SPEC-00 D62;
+  SPEC-09 Q100–Q103
+- Scope: SPEC-10 §16 *Call icons (M18)*: a **feasibility table** with the call, its dump entry, its secrecy, the probe
+  question, the category and the verdict for each part: the mob's identity on nameplate units (`UnitGUID`,
+  `C_Secrets.ShouldUnitIdentityBeSecret`, `issecretvalue`; why `UnitCreatureID` and `GetCreatureID` cannot be used),
+  who holds the mob and whether that unit is a designated tank, for each plate source (monitor, tracker, own read), and
+  what *lost the tank's aggro* reads (a non-tank holds it; the player's own DANGER `aggro` and `lost-aggro` of SPEC-10
+  §15.3 as special cases; Q100); **the choice of the icon**: a stable value of the mob taken from its GUID (the spawn
+  part, written as a pure function with its test vectors), a fixed glossary order, the **collision rule** among the
+  loose mobs a client knows (Q101) written down with the case of two clients that see different plates, counted in
+  `/atw debug`; the icon kept for a mob while it stays loose, given back when a tank holds it (the dwell, if any,
+  written with its reason), at the end of combat, when the plate goes; the **unknown** cases (identity secret or `nil`,
+  holder not known, no designated tank, Q103) → no icon, with the reason in `/atw debug`; nothing on the Bus, in debug
+  or in saved data but tokens, counts and glossary indexes (PT-09: never a GUID); where the icon shows (the plate: its
+  place in the layout of §7 next to the name or the advice line, its size; the Dungeon Focus row of the mob; the
+  monitor's header for the monitored mob) and where it never shows (the game's plates, other addons' plates, chat);
+  **probe question P17** in SPEC-08 §1 (if the dump cannot settle it); the glossary's requirements for M18.3 (Q102:
+  count, names in both languages, shapes that are not raid markers or classification icons, a colour each from
+  `UI/Theme.lua`, never the only sign); settings; cost (one more field per plate, no read of its own); tests per step;
+  a new ADR (*call icons are chosen from the mob's identity, never sent*), SPEC-00 §1 and §5, SPEC-01 (module, Bus
+  event, switch, Compat rows).
+- Done when:
+  - [ ] Every part has a verdict with its source; the collision rule and the unknown cases are written with an example;
+    two clients with the same visible plates provably pick the same icons (a pure function of the GUIDs and the set
+    of loose mobs); P17 is written or the dump settles it; `check_docs.py` passes.
+- Real client: none (specification).
+
+### M18.2 — Probe check P17: the mob's identity on the plates
+- Branch: `step/m18-2-probe-p17`
+- Depends on: M18.1
+- Spec: SPEC-08 §1 (P17), PRB-01–PRB-06
+- Scope: P17 in the probe addon (read only, nothing sent), its stub, `tools/check_probe.py`, the guide and the results
+  template: on every `nameplateN` in combat, in the open world, a dungeon and a raid, whether `UnitGUID` answers, is
+  `nil` or secret, and what `C_Secrets.ShouldUnitIdentityBeSecret` says; the **icon the rule of M18.1 would pick** for
+  each mob (its glossary name, never the GUID), so two players running P17 in the same pull can compare their exports
+  and say whether they match.
+- Done when:
+  - [ ] The probe offers P17 offline with the context stamp and the export as the other checks; the export holds no
+    GUID.
+- Tests: the probe's own checks and its mock run.
+- Real client: P17 itself, run by the owner with a second player in the same dungeon.
+
+### M18.3 — The icon set and the glossary
+- Branch: `step/m18-3-icon-set`
+- Depends on: M18.1
+- Spec: SPEC-10 §16; ui-style; ADR 0012, 0013, 0015; SPEC-09 Q102
+- Scope: the call icons as **original art** drawn by `tools/make_media.py` (white shapes with alpha, tinted by a theme
+  token, the method of the ecosystem's asset pipeline documented in `../azeroth-unspoken`, read only, ADR 0012: each
+  shape drawn from code, nothing copied from the game or another addon), mirrored in `UI/Assets.lua` and checked by
+  `test_assets.lua` and `tools/check_addon.py`; legible at the plate size and at 16 px in the Dungeon Focus; checked against the eight raid target
+  markers and the classification icons (D50) side by side in a preview; one colour token per icon in `UI/Theme.lua` for
+  each palette (contrast at least 3:1 on `plate-back` and the window background); the **glossary**: the order and the
+  names (`CALL_ICON_*` in `enUS` and `itIT`, one short word each, not sounding like another in either language); the
+  table in the core (`Data/CallIcons.lua` holds the order, never a name written by hand outside the locales).
+- Done when:
+  - [ ] Every icon exists in the media folder and in `UI/Assets.lua`; none matches a raid marker or a classification
+    icon in the preview; every name exists in both languages; the contrast test passes in every palette.
+- Tests: additions to `test_assets.lua`, `test_theme.lua` (the tokens and their contrast), `test_locales.lua`,
+  `test_ui_texts.lua` (the names fit).
+- Real client: the icons at the plate's size in a real pull, in the three palettes.
+
+### M18.4 — Loose mobs and the icon choice
+- Branch: `step/m18-4-call-icons-core`
+- Depends on: M18.1, M18.3 (the glossary order), M15.7
+- Spec: SPEC-10 §16, §15.2–§15.3, §15.10; SPEC-01 §8; ADR 0001, 0003
+- Scope (all in the core, `AzerothThreatwarden/`): the `callicons` switch (off, only with `plates` and
+  `platethreat`); `Data/CallIcons.lua` (no frames): from the plates' records of `Data/PlateThreat.lua` the **loose**
+  mobs (held by a non-tank, by the rule of Q100 and Q103), the stable value from each mob's GUID, the icon by the
+  glossary order and the collision rule of Q101, kept while the mob stays loose and given back when a tank holds it,
+  at `COMBAT_ENDED` and when its plate goes; no read of its own (it uses the keys and holders PlateThreat already has);
+  every unknown case gives no icon and a counted reason; `CALL_ICONS_CHANGED` on the Bus (plate tokens and glossary
+  indexes only, never a GUID); a section in `/atw debug` (loose mobs, icons given, collisions, mobs without identity,
+  without holder, without a known tank); the mock client's GUIDs for nameplate units.
+- Done when:
+  - [ ] The same loose mobs give the same icons in any order of events; two loose mobs never share an icon on one
+    client; a secret or `nil` identity, an unknown holder or no known tank gives no icon; a tank taking the mob back
+    removes its icon at once; with the switch off nothing is registered.
+- Tests: `test_call_icons.lua` (the stable value against fixed GUIDs, the collision rule, two simulated clients with
+  different visible plates, the unknown cases, the release on a tank's take-back, the end of combat, a plate reused);
+  additions to `test_plate_threat.lua`, `test_features.lua`, `test_diagnostics.lua`, `test_compat.lua` (if a new
+  Compat entry is needed).
+- Real client: P17; the icons on real loose mobs.
+
+### M18.5 — The icon on the plate and in the Dungeon Focus
+- Branch: `step/m18-5-call-icons-view`
+- Depends on: M18.4
+- Spec: SPEC-10 §16, §7; SPEC-07 §2 (the Dungeon Focus); SPEC-03 §1.6
+- Scope: in the module (`AzerothThreatwarden_Plateswarden/`): the call icon on the plate in the place SPEC-10 §16
+  gives it, with its colour token and the halo of the plate's texts, shown and hidden at `CALL_ICONS_CHANGED`; in the
+  core's window: the icon before the mob's name in the Dungeon Focus row and in the monitor's header for the monitored
+  mob, where SPEC-10 §16 says it is useful; *Words only* shows the glossary name instead of the icon; previews with
+  three loose mobs.
+- Done when:
+  - [ ] The plate, the Dungeon Focus and the header show the same icon for the same mob; it goes at once when the tank
+    holds the mob; nothing is drawn on the game's plates; the cost of a second with 40 plates stays within the budget
+    of SPEC-10 §15.9.
+- Tests: `test_call_icon_view.lua` (with the module loaded); additions to `test_plate_frame.lua` (the cost),
+  `test_focus_list.lua`, `test_marks.lua` (*Words only*).
+- Real client: a pull with loose mobs as tank and as DPS: is the icon readable among many plates and in the Dungeon
+  Focus?
+
+### M18.6 — Settings, the glossary card and the manual
+- Branch: `step/m18-6-call-icons-card`
+- Depends on: M18.5
+- Spec: SPEC-10 §16; SPEC-03 §5; SPEC-02 (the keys)
+- Scope: the settings (*Call icons* on the plates, in the Dungeon Focus; under `settings.plates.*`, with the role
+  profiles where SPEC-10 §16 says so) in the *Plateswarden* card, with the **glossary** shown in the card (each icon
+  with its name in the client's language) and the reason when there are no icons (*No known tank*, *Mob identity
+  hidden by the game*); the keys with their migration if any; the wiki pages *Plateswarden* (a *Call icons* section
+  with the glossary table and how to call a mob) and *Limits and Compatibility* in both languages, saying that a
+  player without Threatwarden sees no icon and that a client that does not see one of two colliding mobs may show a
+  different icon (Q101).
+- Done when:
+  - [ ] Every setting acts at once and survives `/reload`; the glossary in the card and in the manual match the locale
+    keys in both languages.
+- Tests: additions to `test_settings.lua`, `test_config.lua`, `test_profiles.lua`, `test_ui_texts.lua`.
+- Real client: the card in both languages; the glossary read aloud in a group.
+
+### M18.7 — In-game checklist M18
+- Branch: `step/m18-7-checklist`
+- Depends on: M18.6
+- Spec: SPEC-08 §4
+- Scope: `docs/checklists/M18.md` (P17; every *Real client* line of M18.3–M18.6, with a part for two players in the
+  same pull comparing their icons); the checklists index.
+- Done when:
+  - [ ] `M18.md` covers every *Real client* line of M18.3–M18.6.
+- Real client: the checklist is for the owner to run, with a second player.
+
+### M18.R — Release preparation `v0.18.0`
+- Branch: `chore/release-v0.18.0`
+- Depends on: M18.7, the tag `v0.17.0`, **the answer of P17** (or the owner's word to release before it) and the owner's
+  word
+- Spec: SPEC-08 §6; ADR 0014; `docs/RELEASING.md`
+- Scope: the `callicons` switch on, `SHIPPED_ON`; changelog promoted to `0.18.0`; READMEs, wiki and CurseForge draft
+  status; the dry run (with `--long`), then the tag `v0.18.0` and its GitHub Release, on the owner's word.
+- Done when:
+  - [ ] The switch is on, the checks and the dry run are green, and the tag `v0.18.0` and its GitHub Release exist.

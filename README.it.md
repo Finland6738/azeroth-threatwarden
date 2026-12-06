@@ -99,8 +99,9 @@ in gioco ([tutte le anteprime: inglese e italiano, tre temi](docs/specs/mockups/
 una cartella di addon a parte che si può togliere dalla lista AddOns del gioco,
 [ADR 0026](docs/adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)). Il conteggio del **pre-aggro** (M13) e
 la colonna **Time-to-Pull per mob** (M11) sono costruiti e ancora spenti. La `v0.16.0` aggiunge i **consigli per classe**: il Coach
-può nominare un'abilità che il personaggio conosce (M16; si spegne nella card *Advice*). Poi: i consigli tattici (M17).
-La `v1.0.0` finale arriva dopo tutte.
+può nominare un'abilità che il personaggio conosce (M16; si spegne nella card *Advice*). Poi: un consiglio corto su ogni targa in
+Attenzione o Pericolo (M15.7), i consigli tattici (M17) e le icone di chiamata con un glossario (M18). La `v1.0.0`
+finale arriva dopo tutte.
 
 **Dati onesti.** Ogni numero è letto dal gioco, calcolato, stimato o previsto, e l'addon dice quale; quando il gioco
 non dà un valore, mostra *Unknown* invece di indovinare ([ADR 0003](docs/adr/0003-data-reliability-categories.md)).

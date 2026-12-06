@@ -10,6 +10,9 @@
 > [ADR 0002](../adr/0002-wow-forever-target-and-api-dump.md)) e la nuova domanda del probe **P14**
 > ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p14--targhe-dei-nemici-unità-segreti-e-riquadri-del-gioco)). Le righe
 > che aspettano il probe sono marcate **[probe P14]**. §15 (la threat sulle targhe) è scritto in **M15.1** (2026-12-03).
+> *2026-12-06*: per la decisione del proprietario D61 ([Q82](SPEC-09-risks-open-questions.md)) il consiglio sopra il
+> nome va su **ogni** targa in WARNING o DANGER (§15.7, PT-08; lo costruisce M15.7); §16 (le icone di chiamata, D62,
+> milestone [M18](../roadmap/M18-call-icons.md)) è pianificato e lo scrive M18.1.
 
 Threatwarden disegna le **sue** targhe per i nemici al posto di quelle del gioco: la barra della vita, il nome, il
 livello, l'icona di classificazione su un dischetto a cavallo del bordo sinistro, il marker del raid, il segno del
@@ -748,8 +751,8 @@ il test dei contrasti.
 
 Ogni targa dell'addon mostra **la threat del giocatore su quel mob** con i segni dell'elenco della threat: a sinistra
 il distintivo di stato (la pastiglia dell'elenco), a destra il numero e la sua variazione (una freccia, oppure `~4 s`
-per un superamento previsto), e sopra il nome, su **una** targa sola, la forma corta del consiglio del Coach. Mai le
-righe degli altri giocatori (D48).
+per un superamento previsto), e sopra il nome, su **una** targa sola, la forma corta del consiglio del Coach (*dal 2026-12-06*, D61: su ogni targa in
+WARNING o DANGER il consiglio del suo mob, §15.7). Mai le righe degli altri giocatori (D48).
 
 ### 15.1 Regole (PT-xx)
 
@@ -772,7 +775,10 @@ righe degli altri giocatori (D48).
   con *Plateswarden* spento o fermato da un altro addon (§9) il core **non legge nulla** per la threat delle targhe.
 - **PT-08** MUST: **un consiglio alla volta**, sulla sola targa del mob di cui parla la striscia del Coach, nella forma
   corta del consiglio della striscia (§15.7). Nessun avviso sulle targhe: gli avvisi restano nella striscia
-  ([SPEC-04 §1.4](SPEC-04-alerts-coach.md#14-canali)).
+  ([SPEC-04 §1.4](SPEC-04-alerts-coach.md#14-canali)). *Sostituita dal 2026-12-06* (D61, [Q82](SPEC-09-risks-open-questions.md),
+  costruita da M15.7): **un consiglio per targa**: ogni targa in WARNING o DANGER ha il consiglio del **suo** mob,
+  giudicato su quel mob; le targhe SAFE nessuno (salvo la targa del mob della striscia, [Q99](SPEC-09-risks-open-questions.md));
+  nessun avviso sulle targhe, come prima.
 - **PT-09** MUST: nessun nome, GUID o valore segreto sul Bus, in `/atw debug` o nei dati salvati (NP-12, MT-05): token,
   stati, motivi e conteggi; la chiave `mob:…` del mob di una targa sta solo in memoria, come quella del tracker. Nulla
   si registra nelle sessioni (la registrazione resta quella del monitor, SPEC-05).
@@ -935,6 +941,35 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
 - Il colore cambia con lo stato mostrato (`PLATE_THREAT_CHANGED`), mai a ogni lettura.
 
 ### 15.7 Il consiglio sopra il nome
+
+> **Decisione del proprietario (2026-12-06, D61, [Q82](SPEC-09-risks-open-questions.md))**, costruita da
+> [M15.7](../roadmap/M15-threat-on-nameplates.md#m157--one-advice-per-plate): «i consigli vanno messi sopra al nome del
+> mob in questione, non sul nostro target». Questa sezione descrive ciò che M15.5 ha costruito (un consiglio, quello
+> della striscia, su una targa); fino a M15.7 vale così. Da M15.7:
+>
+> - **Un giudizio per targa**: ogni targa `enemy` con un badge **WARNING** o **DANGER** (§15.3) ha il consiglio del suo
+>   mob, scelto con le regole di SPEC-04 §2.2 per il ruolo del giocatore **sul record di quella targa** (stato, motivo,
+>   chi tiene il mob, `s`, trend e tempo dove la fonte li dà, §15.2–§15.4); per esempio il mob A in DANGER *Ferma i
+>   danni* e il mob B in WARNING *Rallenta* nello stesso momento. Una regola che chiede un dato che la fonte non ha non
+>   vale su quella targa (D3 e T4 solo con un trend o un tempo ammesso da PT-05; T1 solo con chi tiene il mob noto).
+>   Le targhe SAFE, UNKNOWN o senza badge non hanno consiglio; nessuna regola nuova, nessuna lettura nuova.
+> - **La targa del mob della striscia** tiene il consiglio della striscia, che per lo stesso record dice lo stesso del
+>   giudizio per targa; da SAFE vale [Q99](SPEC-09-risks-open-questions.md) (le previsioni D3, T4, T8 e il segno
+>   `coach`). Il segno `coach` resta il segno della targa di cui parla la striscia.
+> - **Priorità e cooldown per targa**: fra le regole vere vale la prima per priorità (SPEC-04 §2.2); una regola con
+>   cooldown che lascia una targa non torna **su quella targa** prima del suo cooldown (COA-03 per targa), e intanto
+>   vale la successiva vera o nulla; il consiglio cambia solo quando cambia la regola, mai a ogni lettura.
+> - **Le regole dei segnali** (T8, T9, D6, D7, M12) restano della sola striscia, sul mob di cui parla (`tip.about`):
+>   parlano dei campioni registrati o di più mob insieme, non di un record di targa.
+> - **Lo strumento di M16 per targa**: dopo la forma corta, lo strumento conosciuto che la regola di quella targa
+>   ammette (SPEC-04 §9.2, §9.6), con il cooldown del gioco; lo stesso strumento può stare su più targhe. Con
+>   `tactics` (M17.4) le regole X1–X4 vanno sulla targa del loro mob con le priorità di SPEC-04 §10.5, per targa.
+> - **Costo**: il giudizio usa solo il record che la targa ha già, a ogni `PLATE_THREAT_CHANGED` di quella targa e a
+>   ogni scadenza di un suo cooldown, senza allocare; il secondo con 40 targhe resta nel budget di §15.9 (il test lungo
+>   di M15.2–M15.5 lo misura con un consiglio su ogni targa).
+> - **Non cambia**: la striscia del Coach, gli avvisi (mai sulle targhe), le parole (`COACH_SHORT_*`, WR-01–WR-12),
+>   l'aspetto della riga, l'impostazione *Advice above the name*, il Coach spento che toglie tutto, la demo mai su una
+>   targa vera.
 
 - **Che cosa**: la **forma corta** del consiglio che la striscia del Coach mostra ora (`COACH_TIP`, SPEC-04 §2.3), con
   le stesse regole di scelta, cooldown e priorità; nessuna valutazione nuova del Coach, nessun avviso
@@ -1160,5 +1195,27 @@ al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
   costo in un raid (`RATE`, `READ_BUDGET`).
 - **[da provare in gioco]** (checklist M15.6): la targa e l'elenco dicono lo stesso stato per il mob bersagliato; i
   badge si leggono fra molte targhe e le parole italiane stanno; il numero del tank (Q80) serve; il consiglio sta sul
-  mob giusto e si legge; la vita nel colore del rischio nelle tre tavolozze; la rilevazione del tank per ogni classe
+  mob giusto e si legge (da M15.7: un consiglio su ogni targa in WARNING o DANGER, leggibili fra molte targhe); la
+  vita nel colore del rischio nelle tre tavolozze; la rilevazione del tank per ogni classe
   (§15.10); il costo con molte targhe in combattimento.
+
+## 16. Le icone di chiamata (M18)
+
+> **Pianificata il 2026-12-06** dalla decisione del proprietario D62 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni));
+> la scrive **M18.1** (fattibilità contro il dump, la domanda del probe P17, le regole), con le risposte proposte
+> [Q100–Q103](SPEC-09-risks-open-questions.md). Milestone [M18](../roadmap/M18-call-icons.md), interruttore
+> `callicons` (spento fino a M18.R). Nulla è costruito.
+
+Le parole del proprietario: «potremmo aggiungere anche delle icone creando un glossario così è più facile chiamare il
+target (le icone non devono essere icone già in uso nel gioco)». Le sue risposte, che M18.1 trasforma in regole:
+
+- l'icona viene **dal mob stesso**: chi ha Threatwarden vede la stessa icona sullo stesso mob, **senza messaggi** fra
+  giocatori ([ADR 0001](../adr/0001-local-only-addon-no-network.md)); il valore del mob che il dump offre per questo è
+  il suo GUID (`UnitGUID`, *nilable*, con `C_Secrets.ShouldUnitIdentityBeSecret`), già letto per la chiave `mob:…` di
+  §15.2; un'identità segreta o `nil` → nessuna icona;
+- solo i **nemici ingaggiati che hanno perso l'aggro del tank** (lo tiene un non tank), ognuno con un'icona **diversa**
+  da quella degli altri mob sciolti del pull (la regola dello scontro, Q101);
+- l'icona **sparisce** quando il tank riprende l'aggro;
+- disegni **nostri**, mai icone già in uso nel gioco (né gli otto marker del raid né le icone di classificazione di
+  §6), con un **glossario** di nomi corti in inglese e in italiano da usare in chat vocale (Q102).
+

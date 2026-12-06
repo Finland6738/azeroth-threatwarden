@@ -5,6 +5,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Planned (2026-12-06, nothing is built yet)
+
+- Roadmap: two decisions of the owner after comparing the plates with their original mockup. **One advice per
+  plate** (step M15.7, no switch, in the next release): every mob in WARNING or DANGER will show **its own** short
+  advice above its name, judged on that mob with the Coach's rules for your role (for example *Stop damage* on one
+  mob and *Ease off* on another at the same time); SAFE mobs show none, and the Coach strip does not change. **Call
+  icons** (milestone M18, `v0.18.0`, behind the new `callicons` switch): each engaged mob that a non-tank took from
+  the tank gets an icon of the addon's own, different from the other loose mobs and chosen from the mob itself, so
+  everyone with Threatwarden sees the same icon with no messages between players; it goes away when the tank takes
+  the mob back; a glossary of short names in English and Italian to call the mob in voice chat; never a game icon or
+  raid marker. Order: M15.7, then M17.2–M17.6, then M18. SPEC-00 D61–D63, SPEC-09 Q82 decided, R23 and Q99–Q103,
+  SPEC-10 §15.7 and §16 (planned), SPEC-04 §2.3, §9.6, §10.5, ADR 0014 updated.
+
 ### For a later release (`v0.17.0`, behind the `tactics` switch)
 
 - M17.1: specification and feasibility of **tactical advice** (SPEC-04 §10; nothing is built yet). With M17 the Coach
