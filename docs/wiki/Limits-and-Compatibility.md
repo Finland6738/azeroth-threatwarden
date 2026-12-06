@@ -141,7 +141,7 @@ Besides every row of the table above:
 
 ## Class-aware advice
 
-*Coming in `v0.16.0`* (switched off until then), not verified in the game
+*New in `v0.16.0`*, not verified in the game
 ([[Alerts and Coach|Alerts-and-Coach#class-aware-advice]]):
 
 - **Known:** which abilities of the addon's table your character knows; whether one is ready, usable or in range, only

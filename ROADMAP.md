@@ -40,6 +40,9 @@ time, each behind its own switch in `Core/Features.lua`, **off** on `main`; ever
 and the previous release, and the coordinator skips it meanwhile and goes on with the next milestone. M13 starts with a
 feasibility check and may close there as *not feasible*.
 
+**2026-12-06:** `v0.16.0` turns `classadvice` **on**, by the owner's word, before probe P15 and the M16 checklist
+([SPEC-09 Q90](docs/specs/SPEC-09-risks-open-questions.md)).
+
 **2026-12-04:** `v0.15.0` turns `plates` and `platethreat` **on**, by the owner's decision, before probe P14 and the
 M14 and M15 checklists ([SPEC-09 Q89](docs/specs/SPEC-09-risks-open-questions.md)).
 

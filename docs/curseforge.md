@@ -28,7 +28,10 @@ GitHub only): the owner creates the project and the secret
 - [ ] Add screenshots only from the real game, with names hidden. The design previews of the repository are not
   screenshots: do not upload them as such.
 
-> **2026-12-04:** the latest release is now `v0.15.0` (*Plateswarden* on, with your threat on each plate and the
+> **2026-12-06:** the latest release is now `v0.16.0` (class-aware advice: the Coach can name a threat ability your
+> character knows).
+
+> **2026-12-04:** the release `v0.15.0` was (*Plateswarden* on, with your threat on each plate and the
 > Coach's short advice).
 
 > **2026-12-03:** the release `v0.14.0` was (a window error fixed; *Plateswarden* and the pre-aggro count

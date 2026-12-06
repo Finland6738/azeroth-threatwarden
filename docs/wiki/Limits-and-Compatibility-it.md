@@ -143,7 +143,7 @@ Oltre a ogni riga della tabella qui sopra:
 
 ## Consigli per la tua classe
 
-*In arrivo nella `v0.16.0`* (spenti fino ad allora), non verificati in gioco
+*Novità della `v0.16.0`*, non verificati in gioco
 ([[Avvisi e Coach|Alerts-and-Coach-it#consigli-per-la-tua-classe]]):
 
 - **Si sa:** quali abilità della tabella dell'addon il tuo personaggio conosce; se una è pronta, usabile o a portata,

@@ -23,6 +23,6 @@ ends with the go / no-go for `v1.0.0`. Results are reported with the *In-game te
 | [M13.md](M13.md) | M13 Pre-aggro | written, **not run yet** (the `preaggro` switch is off, in `v0.14.0` too: on in the installed copy; with checks P10 and P13 of the probe) |
 | [M14.md](M14.md) | M14 Plateswarden: own enemy nameplates | written, **not run yet** (the `plates` switch is on from `v0.15.0`; with checks P10 and P14 of the probe) |
 | [M15.md](M15.md) | M15 Threat on the nameplates | written, **not run yet** (the `platethreat` and `plates` switches are on from `v0.15.0`; with checks P2, P3, P5, P6, P9 and P10 of the probe) |
-| [M16.md](M16.md) | M16 Class-aware advice | written, **not run yet** (the `classadvice` switch is off: on in the installed copy; with check P15 of the probe) |
-| [abilities.md](abilities.md) | M16 The ability table, class by class | written, **not run yet** (the `classadvice` switch is off: on in the installed copy; with check P15 of the probe) |
+| [M16.md](M16.md) | M16 Class-aware advice | written, **not run yet** (the `classadvice` switch is on from `v0.16.0`; with check P15 of the probe) |
+| [abilities.md](abilities.md) | M16 The ability table, class by class | written, **not run yet** (the `classadvice` switch is on from `v0.16.0`; with check P15 of the probe) |
 | [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (needed for the final `v1.0.0`; `v1.0.0-rc.1` is out, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)) |

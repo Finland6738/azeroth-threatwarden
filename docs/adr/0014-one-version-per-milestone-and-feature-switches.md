@@ -113,3 +113,9 @@ By the owner's decision of 2026-12-03 ([SPEC-09 Q79](../specs/SPEC-09-risks-open
 By the owner's decision ([SPEC-09 Q89](../specs/SPEC-09-risks-open-questions.md)) both switches are on from `v0.15.0`,
 before probe P14 and the in-game checklists of M14 and M15: another exception to point 6. Plateswarden is part of the
 addon and needs no third-party addon.
+
+## Update 2026-12-06: `v0.16.0` turns `classadvice` on
+
+By the owner's word ([SPEC-09 Q90](../specs/SPEC-09-risks-open-questions.md)) `classadvice` is on from `v0.16.0`, before
+the answer of probe P15 and the M16 checklist: another exception to point 6 and to the rule of the milestone file that
+M16.R waits for P15. The *Advice* card and its keys turn it off; a wrong table row shows nothing, never a wrong advice.

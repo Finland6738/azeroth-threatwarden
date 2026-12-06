@@ -345,7 +345,7 @@ tutti e tre.
 
 ## Consigli
 
-> **In arrivo nella `v0.16.0`**: nella versione attuale è spenta. Non verificata in gioco. La card c'è solo con la card
+> **Novità della `v0.16.0`.** Non verificata in gioco. La card c'è solo con la card
 > *Avvisi* e il Threat Coach accesi.
 
 Salvata nel [[profilo|Settings-it#profili-per-ruolo]] attivo, dopo *Segnali*. Che cosa mostrano i consigli è in

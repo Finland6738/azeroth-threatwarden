@@ -22,6 +22,7 @@ is asked first, and only the owner adds secrets. Development steps create no tag
 | `v0.12.0` | role signals (M12), `rolesignals` on |
 | `v0.14.0` | milestones M13 and M14 in one release, `preaggro` and `plates` off; there is no `v0.13.0` ([SPEC-09 Q79](specs/SPEC-09-risks-open-questions.md)) |
 | `v0.15.0` | the threat on the nameplates (M15); `plates` and `platethreat` on ([SPEC-09 Q89](specs/SPEC-09-risks-open-questions.md)) |
+| `v0.16.0` | class-aware advice (M16); `classadvice` on ([SPEC-09 Q90](specs/SPEC-09-risks-open-questions.md)) |
 | `v1.0.0` | when every planned milestone is done (M13 included), after the full release check |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.

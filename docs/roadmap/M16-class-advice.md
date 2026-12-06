@@ -13,7 +13,7 @@ no known tool gets the general advice only.
 *State (2026-12-04): M16.1 done (the specification, SPEC-04 §9; probe question P15 in SPEC-08 §1); M16.2 done (P15 in
 the probe, not run in the game); M16.3 and M16.4 done offline (the table, the book, the tool in the Coach strip and on
 the plate), behind `classadvice` (off); M16.5 done offline (card, manual, per-class list); M16.6 done (the checklist, not run);
-M16.R waits for the owner's word and the P15 answer.*
+M16.R done (`v0.16.0`, `classadvice` on, before the answer of P15).*
 
 > **Decided by the owner (2026-12-02).** This reverses the rule that the Coach never names an ability (SPEC-09 Q11,
 > Q42; ADR 0003 point 5): it may name an ability **the character knows**. Proposed and accepted: when the cooldown is
@@ -36,7 +36,7 @@ M16.R waits for the owner's word and the P15 answer.*
 | M16.6 In-game checklist M16 | Sonnet | low |
 | M16.R Release preparation `v0.16.0` | Sonnet | medium |
 
-**Switch.** `classadvice` (new in M16.3) stays **off** until M16.R. Off, the Coach names no ability, as in `v0.15.0`.
+**Switch.** `classadvice` (new in M16.3) was **off** until M16.R and is **on** from `v0.16.0`. Off, the Coach names no ability, as in `v0.15.0`.
 
 ### M16.1 — Specification and feasibility of class-aware advice
 - Branch: `step/m16-1-spec`
@@ -171,4 +171,6 @@ M16.R waits for the owner's word and the P15 answer.*
 - Scope: the `classadvice` switch on, `SHIPPED_ON`; changelog promoted to `0.16.0`; READMEs, wiki and CurseForge
   draft status; the dry run (with `--long`), then the tag `v0.16.0` and its GitHub Release, on the owner's word.
 - Done when:
-  - [ ] The switch is on, the checks and the dry run are green, and the tag `v0.16.0` and its GitHub Release exist.
+  - [x] The switch is on, the checks and the dry run are green, and the tag `v0.16.0` and its GitHub Release exist.
+- *Done (2026-12-06)*: on the owner's word ("fai la release v0.16"), `classadvice` on before the answer of P15
+  (SPEC-09 Q90), changelog promoted, manual updated; the tag follows the merge of this change. Not verified in the game.

@@ -112,7 +112,7 @@ dati illeggibili non c'è nulla di cui avvisare.
 
 ## Consigli per la tua classe
 
-> **In arrivo nella `v0.16.0`**: nella versione attuale è spento. Non verificati in gioco.
+> **Novità della `v0.16.0`.** Non verificati in gioco; la [[card Advice|Settings-it#advice]] li spegne.
 
 In Attenzione e Pericolo il Coach può aggiungere al consiglio **un'abilità che il tuo personaggio conosce**, per la sua
 threat. La sua icona, con sopra il cooldown disegnato dal gioco, e il suo nome (dato dal gioco, nella lingua del gioco)

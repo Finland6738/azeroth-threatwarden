@@ -340,7 +340,7 @@ combat log or name abilities are not available. The profile's *Reset to preset* 
 
 ## Advice
 
-> **Coming in `v0.16.0`**: switched off in the current release. Not verified in the game. The card is there only with the
+> **New in `v0.16.0`.** Not verified in the game. The card is there only with the
 > *Alerts* card and the Threat Coach on.
 
 Saved in the active [[profile|Settings#role-profiles]], after *Signals*. What the advice shows is on

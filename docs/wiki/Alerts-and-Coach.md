@@ -110,7 +110,7 @@ with unreadable data there is nothing to alert about.
 
 ## Class-aware advice
 
-> **Coming in `v0.16.0`**: switched off in the current release. Not verified in the game.
+> **New in `v0.16.0`.** Not verified in the game; the [[Advice card|Settings#advice]] turns it off.
 
 In Warning and Danger the Coach can add to its advice **one ability your character knows**, for its threat. Its icon,
 with the game's own cooldown drawn on it, and its name (from the game, in the game's language) stand at the right of

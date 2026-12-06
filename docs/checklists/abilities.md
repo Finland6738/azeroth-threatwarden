@@ -12,9 +12,9 @@ an ability your character does not know, a name of another ability, a sentence t
 
 1. Run [probe check P15](../spike/README.md#p15-m162) on the same character: it says which identifiers exist and what the
    game calls them.
-2. Install the addon from an up-to-date `main` as in the [M15 checklist](M15.md#install-the-version-under-test). Close the
-   game, and in the **installed** `AzerothThreatwarden/Core/Features.lua` (never the repository's) change
-   `classadvice = false,` to `classadvice = true,`. Installing again turns it off.
+2. Install the addon from an up-to-date `main` as in the [M15 checklist](M15.md#install-the-version-under-test). From `v0.16.0`
+   the switch `classadvice` is on as shipped; to turn it off, change `classadvice = true,` to `false,` in the
+   **installed** `AzerothThreatwarden/Core/Features.lua` (never the repository's).
 3. In game: the Threat Coach on, `/console scriptErrors 1`. The *Advice* card of Settings shows how many tools the book
    knows; `/atw debug`, section *Advice*, has a line per row of your class (*known* with its identifier, *not known*,
    *does not exist*, *not readable*). The report has no names, so it is safe to paste.

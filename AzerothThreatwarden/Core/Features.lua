@@ -48,7 +48,7 @@
 --   classadvice      class-aware advice (SPEC-04 §9): the ability table (Data/Abilities.lua) and the book of the tools
 --                    the character knows (Data/AbilityBook.lua), the *Advice* section of /atw debug; from M16.4 the
 --                    Coach names a known tool; off, no spell call is made, no spell event is registered, no book is
---                    made and the Coach is that of v0.15.0 (CA-10)   M16.R, only with the answer of P15
+--                    made and the Coach is that of v0.15.0 (CA-10)   M16.R, on since v0.16.0 (owner's decision of 2026-12-06, SPEC-09 Q90)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -74,7 +74,7 @@ local Features = {
 	plates = true,
 	preaggro = false,
 	platethreat = true,
-	classadvice = false,
+	classadvice = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 
