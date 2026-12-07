@@ -283,3 +283,89 @@ local x = URL["NOT"] .. XL.NEITHER
 ]]), { "FIVE", "FOUR", "ONE", "THREE", "TWO" })
 	end)
 end)
+
+describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)", function()
+	-- the game's words for its eight raid target markers, and the words of the classification icons of the plates
+	local TAKEN = {
+		enUS = { "star", "circle", "diamond", "triangle", "moon", "square", "cross", "skull", "dragon", "eye", "crown" },
+		itIT = { "stella", "cerchio", "diamante", "rombo", "triangolo", "luna", "quadrato", "croce", "teschio", "drago",
+			"occhio", "corona" },
+	}
+
+	local function order() return AzerothThreatwarden.CallIcons.ORDER end
+	local function word(code, id) return strings(code)["CALL_ICON_" .. id:upper()] end
+
+	-- how many letters must change to turn one word into the other
+	local function distance(a, b)
+		local row = {}
+		for j = 0, #b do row[j] = j end
+		for i = 1, #a do
+			local diagonal = row[0]
+			row[0] = i
+			for j = 1, #b do
+				local keep = row[j]
+				row[j] = math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a:byte(i) == b:byte(j) and 0 or 1))
+				diagonal = keep
+			end
+		end
+		return row[#b]
+	end
+
+	it("has a name for every icon in every language, and no name without an icon", function()
+		for _, code in ipairs(languages()) do
+			local n = 0
+			for key in pairs(strings(code)) do
+				if key:find("^CALL_ICON_") then n = n + 1 end
+			end
+			if COMPLETE[code] or code == "enUS" then
+				eq(n, #order(), code)
+				for _, id in ipairs(order()) do notNil(word(code, id), code .. " " .. id) end
+			end
+		end
+	end)
+
+	it("is one short word each, none like another, none the word of a marker or a classification", function()
+		for code, taken in pairs(TAKEN) do
+			local seen = {}
+			for _, id in ipairs(order()) do
+				local name = word(code, id)
+				truthy(name:match("^%u%l+$"), code .. " " .. name)
+				truthy(#name <= 8, code .. " " .. name)
+				local lower = name:lower()
+				for _, other in ipairs(taken) do ne(lower, other, code) end
+				for other in pairs(seen) do
+					truthy(distance(lower, other) >= 2, code .. ": " .. lower .. " sounds like " .. other)
+				end
+				seen[lower] = true
+			end
+		end
+		eq(distance("rose", "rope"), 1, "the check would find a pair that is too close")
+	end)
+
+	it("is written by hand only in the locales", function()
+		local found = {}
+		for _, file in ipairs(Mock.loadedFiles) do
+			if file:find("^AzerothThreatwarden") and not file:find("/Libs/", 1, true)
+				and not file:find("/Locales/", 1, true) then
+				local source = Mock.ReadSource(file)
+				for _, code in ipairs({ "enUS", "itIT" }) do
+					for _, id in ipairs(order()) do
+						if source and source:find('"' .. word(code, id) .. '"', 1, true) then
+							found[#found + 1] = file .. ": " .. word(code, id)
+						end
+					end
+				end
+			end
+		end
+		deepEq(found, {})
+	end)
+
+	it("keeps the order and the English names of the probe's P17, so that its exports match the addon", function()
+		local list = readFile("tools/probe/AzTw_Probe/Checks_Identity.lua"):match("local ICONS = (%b{})")
+		notNil(list)
+		local probe, names = {}, {}
+		for name in list:gmatch('"(%a+)"') do probe[#probe + 1] = name end
+		for _, id in ipairs(order()) do names[#names + 1] = word("enUS", id) end
+		deepEq(probe, names)
+	end)
+end)

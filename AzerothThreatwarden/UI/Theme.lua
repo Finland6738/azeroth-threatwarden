@@ -134,6 +134,30 @@ Theme.PLATE_PALETTES = {
 		["plate-unknown"] = hex("#828282") }),
 }
 Theme.PLATE = Theme.PLATE_PALETTES.standard
+-- The colours of the call icons (SPEC-10 §16.9, M18.3): outside the themes like the plates, so that "the orange flame"
+-- is the same colour on every player's screen. Each reaches 3:1 on plate-back, on the window background and on the two
+-- surfaces of a row, in every theme, and stays far from the four state fills of its palette (an icon never looks like
+-- DANGER). A palette replaces only the colours that would look like one of ITS states. Shape and name say the icon;
+-- the colour is never the only sign. Tests/test_theme.lua recomputes all of it.
+local CALL_SHARED = {
+	["call-flame"] = hex("#DC5F00"), ["call-wave"] = hex("#0069F5"), ["call-leaf"] = hex("#009B00"),
+	["call-bolt"] = hex("#789100"), ["call-bell"] = hex("#787332"), ["call-key"] = hex("#C837EB"),
+	["call-feather"] = hex("#009696"), ["call-hammer"] = hex("#786E64"), ["call-tower"] = hex("#C37364"),
+	["call-horn"] = hex("#A55582"), ["call-rose"] = hex("#FF009B"), ["call-snow"] = hex("#0091D2"),
+}
+local function calls(own)
+	for token, colour in pairs(CALL_SHARED) do own[token] = own[token] or colour end
+	return own
+end
+Theme.CALL_TOKENS = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call-key", "call-feather",
+	"call-hammer", "call-tower", "call-horn", "call-rose", "call-snow" }
+Theme.CALL_PALETTES = {
+	standard = calls({}),
+	redgreen = calls({ ["call-wave"] = hex("#7850FA"), ["call-hammer"] = hex("#417891"),
+		["call-tower"] = hex("#9B6450") }),
+	blueyellow = calls({ ["call-feather"] = hex("#009B69"), ["call-hammer"] = hex("#417891") }),
+}
+Theme.CALL = Theme.CALL_PALETTES.standard
 -- How each state shows (ST-02: always an icon and a word together). `labelKey` is a key of Locales/.
 Theme.STATE_ORDER = { "safe", "warning", "danger", "unknown" }
 Theme.STATES = {
@@ -156,13 +180,18 @@ local current = Theme.DEFAULT
 function Theme.Current() return current end
 function Theme.IsDark() return Theme.themes[current].dark end
 
--- The colour of a token in the current theme (or of `themeId`): r, g, b, a. A state or a plate token is the same in every
--- theme.
+-- The colour of a token in the current theme (or of `themeId`): r, g, b, a. A state, plate or call icon token is the
+-- same in every theme.
 -- An unknown token is magenta, so a typo shows.
 function Theme.Color(token, themeId)
 	local c = Theme.STATE[token] or Theme.PLATE[token]
 		or (Theme.themes[themeId or current] or Theme.themes[Theme.DEFAULT])[token]
-	if not c then return 1, 0, 1, 1 end
+	if not c then
+		-- the call icons last: a repaint asks mostly for the tokens above, which then cost no instruction more (the
+		-- frame budget of Tests/long/test_frame_budget.lua)
+		c = Theme.CALL[token]
+		if not c then return 1, 0, 1, 1 end
+	end
 	return c[1], c[2], c[3], c[4]
 end
 
@@ -183,6 +212,7 @@ local function usePalette(id)
 	palette = id
 	Theme.STATE = Theme.STATE_PALETTES[id]
 	Theme.PLATE = Theme.PLATE_PALETTES[id]
+	Theme.CALL = Theme.CALL_PALETTES[id]
 end
 
 -- Reads the saved palette and marks (no repaint: the caller applies).
@@ -195,7 +225,7 @@ end
 
 function Theme.Palette() return palette end
 
--- Switches the four state fills (and the plate colours) and recolours every registered region, without /reload. Returns true when the palette
+-- Switches the four state fills (and the plate and call icon colours) and recolours every registered region, without /reload. Returns true when the palette
 -- exists. It saves nothing: the Settings card writes account.settings.palette and the theme follows.
 function Theme.SetPalette(id)
 	if not Theme.STATE_PALETTES[id or ""] then return false end

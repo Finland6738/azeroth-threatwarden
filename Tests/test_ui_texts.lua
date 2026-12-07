@@ -932,3 +932,22 @@ describe("the Advice card in Italian, narrow (M16.5)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("the names of the call icons fit the plate (M18.3, SPEC-10 §16.8, §16.9)", function()
+	-- with *Words only* the plate shows the glossary's word in PlateName, at most 60 points wide
+	local MOST = 60
+
+	for _, code in ipairs({ "enUS", "itIT" }) do
+		it("in " .. code, function()
+			local fs = CreateFrame("Frame"):CreateFontString()
+			fs:SetFontObject(Mock.ns.Theme.Font("PlateName"))
+			local strings = AzerothThreatwarden.Locale.Strings(code)
+			for _, id in ipairs(AzerothThreatwarden.CallIcons.ORDER) do
+				local name = strings["CALL_ICON_" .. id:upper()]
+				notNil(name, id)
+				fs:SetText(name)
+				truthy(fs:GetStringWidth() > 0 and fs:GetStringWidth() <= MOST, code .. " " .. name)
+			end
+		end)
+	end
+end)

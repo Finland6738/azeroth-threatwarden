@@ -12,7 +12,8 @@ mob whose identity or holder the client cannot read shows **no** icon, never a g
 game icon.
 
 *State (2026-12-07): M18.1 done (the specification, SPEC-10 §16; probe question P17 in SPEC-08 §1; ADR 0027); M18.2
-done (P17 in the probe, not run in the game). Nothing of the addon is built yet.*
+done (P17 in the probe, not run in the game); M18.3 done (the icons, their colours and the glossary). The addon shows
+nothing of it yet.*
 
 > **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
 > più facile chiamare il target (le icone non devono essere icone già in uso nel gioco)» (*we could also add icons with
@@ -144,11 +145,19 @@ are those of the release before and nothing more is read.
   names (`CALL_ICON_*` in `enUS` and `itIT`, one short word each, not sounding like another in either language); the
   table in the core (`Data/CallIcons.lua` holds the order, never a name written by hand outside the locales).
 - Done when:
-  - [ ] Every icon exists in the media folder and in `UI/Assets.lua`; none matches a raid marker or a classification
+  - [x] Every icon exists in the media folder and in `UI/Assets.lua`; none matches a raid marker or a classification
     icon in the preview; every name exists in both languages; the contrast test passes in every palette.
 - Tests: additions to `test_assets.lua`, `test_theme.lua` (the tokens and their contrast), `test_locales.lua`,
   `test_ui_texts.lua` (the names fit).
 - Real client: the icons at the plate's size in a real pull, in the three palettes.
+- *Done (2026-12-07)*: twelve original silhouettes drawn by `draw_call_icon` in `tools/make_media.py` into
+  `Media/call_icons.tga` (128 × 128, 32 px cells, a sheet of their own), listed in `UI/Assets.lua`
+  (`Assets.callIcons`, `CallIconCoords`) and in `docs/third-party.md`; `Data/CallIcons.lua` with `ORDER` only; the names
+  `CALL_ICON_*` in `enUS` and `itIT` as Q102 proposes (the probe's list of P17 is unchanged, a test compares them); the
+  tokens `call-<id>` in `UI/Theme.lua`, outside the themes, three palettes, at least 3:1 on `plate-back`, `bg`,
+  `surface-1` and `surface-2` of every theme and at least 20 (CIE76) from the state fills and from each other; the
+  design preview `call-icons` (three themes, two languages) with plain stand-ins of the eight raid markers and the five
+  classification icons. Nothing on screen changes, so the manual and the READMEs are unchanged. Not seen in the game.
 
 ### M18.4 — Loose mobs and the icon choice
 - Branch: `step/m18-4-call-icons-core`

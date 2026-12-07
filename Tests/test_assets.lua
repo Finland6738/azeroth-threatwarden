@@ -39,7 +39,7 @@ describe("the textures and logos", function()
 				n = n + 1
 			end
 		end
-		eq(n, 20)
+		eq(n, 21)
 	end)
 
 	it("a 9-slice margin fits twice in its texture (the pill slices left and right)", function()
@@ -77,8 +77,8 @@ describe("the textures and logos", function()
 			falsy(seen[p], p); seen[p] = true
 			bytes(p)
 		end
-		eq(#A().AllPaths(), 26)
-		eq(#A().TexturePaths(), 20)
+		eq(#A().AllPaths(), 27)
+		eq(#A().TexturePaths(), 21)
 	end)
 end)
 
@@ -164,5 +164,132 @@ describe("the icon sheet", function()
 			end
 			shapes[name] = c
 		end
+	end)
+end)
+
+describe("the call icon sheet (M18.3, SPEC-10 §16.9)", function()
+	local function order() return AzerothThreatwarden.CallIcons.ORDER end
+
+	-- the alpha of one call icon, row by row from the top, as numbers (32 x 32)
+	local function alpha(data, id)
+		local sheet = A().textures.call_icons
+		local l, _, t = A().CallIconCoords(id)
+		local x0, y0 = l * sheet.w, t * sheet.h
+		local _, _, _, _, descriptor = tga(data)
+		local topDown = math.floor(descriptor / 32) % 2 == 1
+		local out = {}
+		for y = y0, y0 + sheet.cell - 1 do
+			local row = topDown and y or (sheet.h - 1 - y)
+			local at = 18 + data:byte(1) + (row * sheet.w + x0) * 4
+			for x = 0, sheet.cell - 1 do out[#out + 1] = data:byte(at + x * 4 + 4) end
+		end
+		return out
+	end
+
+	-- the same icon at 16 x 16, each pixel the mean of four: the size of the Dungeon Focus
+	local function halved(a)
+		local out = {}
+		for y = 0, 15 do
+			for x = 0, 15 do
+				local i = y * 2 * 32 + x * 2 + 1
+				out[#out + 1] = (a[i] + a[i + 1] + a[i + 32] + a[i + 33]) / 4
+			end
+		end
+		return out
+	end
+
+	local function differ(a, b)
+		local n = 0
+		for i = 1, #a do
+			if math.abs(a[i] - b[i]) > 127 then n = n + 1 end
+		end
+		return n
+	end
+
+	it("has the ids of the glossary, in its order, in UI/Assets.lua and tools/make_media.py", function()
+		deepEq(A().callIcons, order())
+		local list = readFile("tools/make_media.py"):match("CALL_ICON_NAMES = (%b[])")
+		notNil(list)
+		local names = {}
+		for name in list:gmatch('"([%w_%-]+)"') do names[#names + 1] = name end
+		deepEq(names, order())
+		eq(#order(), 12, "SPEC-09 Q102")
+		local seen = {}
+		for _, id in ipairs(order()) do
+			falsy(seen[id], id); seen[id] = true
+			truthy(id:match("^%l+$"), id)
+		end
+	end)
+
+	it("gives every icon its own cell inside the sheet, none for an unknown id", function()
+		local sheet = A().textures.call_icons
+		eq(sheet.cell, 32)
+		local seen = {}
+		for _, id in ipairs(order()) do
+			local l, r, t, b = A().CallIconCoords(id)
+			notNil(l, id)
+			truthy(l >= 0 and r <= 1 and t >= 0 and b <= 1, id)
+			eq((r - l) * sheet.w, sheet.cell, id); eq((b - t) * sheet.h, sheet.cell, id)
+			falsy(seen[l .. ":" .. t], id); seen[l .. ":" .. t] = true
+		end
+		isNil(A().CallIconCoords("nope"))
+		isNil(A().CallIconCoords("dragon"), "a classification icon is not a call icon")
+		isNil(A().IconCoords("flame"), "and a call icon is not in the other sheet")
+	end)
+
+	it("draws every icon, with an empty pixel all around its cell", function()
+		local data = bytes(A().textures.call_icons.path)
+		for _, id in ipairs(order()) do
+			local a = alpha(data, id)
+			local solid = 0
+			for y = 0, 31 do
+				for x = 0, 31 do
+					local v = a[y * 32 + x + 1]
+					if v > 127 then solid = solid + 1 end
+					if x == 0 or x == 31 or y == 0 or y == 31 then eq(v, 0, id .. " edge " .. x .. " " .. y) end
+				end
+			end
+			-- a bold silhouette: legible small (a thin line drawing would vanish at 12 points)
+			truthy(solid >= 180 and solid <= 700, id .. " covers " .. solid .. " pixels of 1024")
+		end
+	end)
+
+	it("draws shapes that stay apart at 16 pixels, from each other and from the classification icons", function()
+		local data, icons = bytes(A().textures.call_icons.path), bytes(A().textures.icons.path)
+		local others = {}
+		local sheet = A().textures.icons
+		local _, _, _, _, descriptor = tga(icons)
+		local topDown = math.floor(descriptor / 32) % 2 == 1
+		for _, name in ipairs({ "dragon", "skull", "crown", "star", "eye" }) do   -- SPEC-10 §6, D50
+			local l, _, t = A().IconCoords(name)
+			local x0, y0, out = l * sheet.w, t * sheet.h, {}
+			for y = y0, y0 + 15 do
+				local row = topDown and y or (sheet.h - 1 - y)
+				local at = 18 + icons:byte(1) + (row * sheet.w + x0) * 4
+				for x = 0, 15 do out[#out + 1] = icons:byte(at + x * 4 + 4) end
+			end
+			others[name] = out
+		end
+		local seen = {}
+		for _, id in ipairs(order()) do
+			local shape = halved(alpha(data, id))
+			for other, o in pairs(others) do
+				truthy(differ(shape, o) >= 30, id .. " and " .. other .. ": " .. differ(shape, o))
+			end
+			for other, o in pairs(seen) do
+				truthy(differ(shape, o) >= 30, id .. " and " .. other .. ": " .. differ(shape, o))
+			end
+			seen[id] = shape
+		end
+	end)
+
+	it("is the addon's own art: its own file, drawn from code, with its source written down", function()
+		eq(A().textures.call_icons.path:sub(1, #PREFIX), PREFIX)
+		-- the plates draw the game's raid markers (M14.5) from the game's texture; the call icons never touch it
+		for _, name in ipairs({ "AzerothThreatwarden/Data/CallIcons.lua", "AzerothThreatwarden/UI/Assets.lua" }) do
+			falsy(readFile(name):find("RaidTargeting", 1, true), name)
+		end
+		contains(readFile("docs/third-party.md"), "call_icons.tga")
+		contains(readFile("tools/make_media.py"), "def draw_call_icon")
 	end)
 end)

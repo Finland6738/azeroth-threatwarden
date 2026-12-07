@@ -1462,8 +1462,8 @@ giocatore in un gruppo senza ruoli), così la card lo dice solo quando conta.
 | **L'intestazione del monitor** (core, M18.5) | l'icona 12 × 12 prima del nome del mob monitorato, quando la sua targa ha l'icona |
 | **Mai** | le targhe del gioco (NP-13), le targhe di un altro addon (§9: con un addon di targhe non ci sono le nostre e quindi nessuna icona), la chat, la striscia del Coach e i suoi avvisi, l'elenco della threat (sono giocatori), i riquadri del raid, i report, il replay, la timeline, le sessioni registrate, l'esportazione, la demo (NP-11) |
 
-- La riga dell'icona è tratteggiata nelle anteprime di M18.3 e disegnata in quelle di M18.5 (targhe con tre mob
-  sciolti, nei tre temi e nelle due lingue, con nomi inventati).
+- La riga dell'icona è tratteggiata nell'anteprima `call-icons` di M18.3 e disegnata sulle targhe in quelle di M18.5
+  (targhe con tre mob sciolti, nei tre temi e nelle due lingue, con nomi inventati).
 - Le parti di M14–M17 non cambiano posto: la riga dell'icona è nuova e sta sopra quella del consiglio.
 
 ### 16.9 Il glossario: i requisiti per M18.3 ([Q102](SPEC-09-risks-open-questions.md))
@@ -1482,6 +1482,38 @@ giocatore in un gruppo senza ruoli), così la card lo dice solo quando conta.
 - **I colori**: un token `call-<id>` per icona in `UI/Theme.lua`, in ogni tavolozza (anche quelle per il daltonismo,
   SPEC-07 §5), con contrasto almeno **3:1** su `plate-back` e sullo sfondo della finestra; mai l'unico segno (forma e
   nome dicono già l'icona); nessuno uguale a un token di stato (un'icona rossa non deve sembrare DANGER).
+
+#### Il glossario scritto da M18.3
+
+La risposta proposta di [Q102](SPEC-09-risks-open-questions.md), applicata: 12 icone, in quest'ordine
+(`CallIcons.ORDER`). Le forme sono il foglio `Media/call_icons.tga` (128 × 128, celle di 32 px, un pixel vuoto intorno a
+ognuna), disegnate da `tools/make_media.py` (`draw_call_icon`) e in tabella in `UI/Assets.lua` (`Assets.callIcons`,
+`Assets.CallIconCoords`).
+
+| # | `<id>` | Nome (`enUS` / `itIT`) | Forma | `standard` | `redgreen` | `blueyellow` |
+|---|---|---|---|---|---|---|
+| 1 | `flame` | Flame / Fiamma | una fiamma con la goccia vuota dentro | `#DC5F00` | `#DC5F00` | `#DC5F00` |
+| 2 | `wave` | Wave / Onda | due onde spesse, una sopra l'altra | `#0069F5` | `#7850FA` | `#0069F5` |
+| 3 | `leaf` | Leaf / Foglia | una foglia larga con la punta in alto a sinistra, la nervatura e il picciolo | `#009B00` | `#009B00` | `#009B00` |
+| 4 | `bolt` | Bolt / Fulmine | un fulmine a zigzag | `#789100` | `#789100` | `#789100` |
+| 5 | `bell` | Bell / Campana | una campana con l'occhiello sopra e il battaglio sotto | `#787332` | `#787332` | `#787332` |
+| 6 | `key` | Key / Chiave | una chiave in diagonale, anello e due denti | `#C837EB` | `#C837EB` | `#C837EB` |
+| 7 | `feather` | Feather / Piuma | una piuma lunga con due tacche e il calamo nudo | `#009696` | `#009696` | `#009B69` |
+| 8 | `hammer` | Hammer / Martello | un martello in diagonale con la testa a blocco | `#786E64` | `#417891` | `#417891` |
+| 9 | `tower` | Tower / Torre | una torretta stretta con tre merli e una porta | `#C37364` | `#9B6450` | `#C37364` |
+| 10 | `horn` | Horn / Corno | un corno curvo con il bocchino e la bocca larga aperta | `#A55582` | `#A55582` | `#A55582` |
+| 11 | `rose` | Rose / Rosa | una rosa araldica: cinque petali tondi e il cuore | `#FF009B` | `#FF009B` | `#FF009B` |
+| 12 | `snow` | Snow / Neve | un fiocco di neve a sei bracci | `#0091D2` | `#0091D2` | `#0091D2` |
+
+- I colori stanno **fuori dai temi**, come quelli delle targhe: «la fiamma arancione» è arancione sullo schermo di
+  tutti, qualunque tema usino. Cambia solo la tavolozza, e solo per i colori che somiglierebbero a uno dei **suoi**
+  stati. Tutti hanno quasi la stessa luminanza, perché devono reggere insieme sul fondo scuro della targa e sul fondo
+  chiaro di Aurora: almeno 3:1 su `plate-back` e, in ogni tema, su `bg`, `surface-1` e `surface-2`.
+- Lontani almeno 20 (CIE76) dai quattro riempimenti di stato della loro tavolozza e fra loro (`Tests/test_theme.lua`).
+- L'anteprima `call-icons` ([mockups/previews](mockups/previews/README.md)) li mette accanto agli otto marker del raid
+  (forme semplici di confronto, non l'arte del gioco) e alle cinque icone di classificazione, a 14 punti e a 16 pixel;
+  `Tests/test_assets.lua` controlla che a 16 pixel ognuna sia diversa dalle altre e dalle icone di classificazione.
+  Non provato nel client.
 
 ### 16.10 Impostazioni, card e comando
 

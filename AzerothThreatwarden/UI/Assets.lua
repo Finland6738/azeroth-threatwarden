@@ -29,6 +29,7 @@ Assets.textures = {
 	blob_radial = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\blob_radial.tga", w = 128, h = 128 },
 	dash        = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\dash.tga",        w = 8,   h = 8 },
 	icons       = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\icons.tga",       w = 256, h = 256, cell = 16 },
+	call_icons  = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\call_icons.tga",  w = 128, h = 128, cell = 32 },
 }
 
 -- The addon's logo (the AddOn Compartment icon is the TOC's `## IconTexture`, logo_64) and the logos of the Italian
@@ -50,6 +51,11 @@ Assets.icons = { "chevron", "check", "cross", "dashed", "skull", "shield", "heal
 	"state-safe", "state-warning", "state-danger", "state-unknown", "unlock", "tank", "trend-up", "trend-down",
 	"trend-flat", "predict", "stale", "role-tank", "role-healer", "role-dps", "coach", "mute",
 	"play", "pause", "step-back", "step-forward", "skip-back", "skip-forward", "pull", "pin", "dragon" }
+
+-- Cells of the call icon sheet (SPEC-10 §16.9, M18.3), 4 per row, in the order of tools/make_media.py
+-- (CALL_ICON_NAMES), which is the glossary's order of Data/CallIcons.lua. Their own art, never the game's.
+Assets.callIcons = { "flame", "wave", "leaf", "bolt", "bell", "key", "feather", "hammer", "tower", "horn", "rose",
+	"snow" }
 
 -- Fonts (docs/third-party.md). Orbitron ships whole (it declares a Reserved Font Name): it is used for the title only, in
 -- capitals, and has no middle dot or arrow. `fallback` is the game font used when SetFont fails or the player chose the
@@ -98,15 +104,23 @@ function Assets.IconText(name, size)
 		l * sheet.w, r * sheet.w, t * sheet.h, b * sheet.h)
 end
 
--- Texture coordinates of an icon of the sheet: left, right, top, bottom.
-function Assets.IconCoords(name)
-	for i, n in ipairs(Assets.icons) do
+local function cellCoords(sheet, names, name)
+	for i, n in ipairs(names) do
 		if n == name then
-			local sheet = Assets.textures.icons
 			local per = sheet.w / sheet.cell
 			local col, row = (i - 1) % per, math.floor((i - 1) / per)
 			local s = sheet.cell / sheet.w
 			return col * s, (col + 1) * s, row * s, (row + 1) * s
 		end
 	end
+end
+
+-- Texture coordinates of an icon of the sheet: left, right, top, bottom.
+function Assets.IconCoords(name)
+	return cellCoords(Assets.textures.icons, Assets.icons, name)
+end
+
+-- The same for a call icon, in its own sheet (Assets.textures.call_icons); nil for an unknown id.
+function Assets.CallIconCoords(id)
+	return cellCoords(Assets.textures.call_icons, Assets.callIcons, id)
 end

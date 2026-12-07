@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.18.0`, behind the `callicons` switch)
 
+- M18.3: the **call icons and their glossary** (art, colours and names only: nothing on screen changes yet). Twelve
+  icons of the addon's own, drawn from code by `tools/make_media.py` into `Media/call_icons.tga` (32 px cells): flame,
+  wave, leaf, bolt, bell, key, feather, hammer, tower, horn, rose, snow; none is a game icon, a raid target marker or a
+  classification icon. The glossary's order is `Data/CallIcons.lua` (the same as the probe's P17) and the names are the
+  `CALL_ICON_*` keys: *Flame, Wave, Leaf, Bolt, Bell, Key, Feather, Hammer, Tower, Horn, Rose, Snow* / *Fiamma, Onda,
+  Foglia, Fulmine, Campana, Chiave, Piuma, Martello, Torre, Corno, Rosa, Neve* (the proposed answer to Q102). One colour
+  token `call-<id>` per icon in `UI/Theme.lua`, the same in every theme so that everyone sees the same colour, with
+  variants for the colour-blind palettes; at least 3:1 on the plate's back and on the window, and never close to a
+  state colour. A design preview puts the icons beside the raid markers and the classification icons. Nothing verified
+  in game yet.
 - M18.2: probe check **P17**, the mob's identity on the enemy nameplates (`tools/probe/AzTw_Probe/Checks_Identity.lua`,
   development only, never distributed; the addon is unchanged). With `/atwp watch on` the probe reads, when an enemy
   plate appears and every second in a fight (at most 8 readings a second), whether the game gives the mob's GUID

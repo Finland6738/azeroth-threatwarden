@@ -300,6 +300,17 @@ In breve, per chi disegna:
 Il tema cambia solo i testi, l'anello del dischetto e il segno del bersaglio; i colori della reazione cambiano con la
 tavolozza (§4.4), come gli stati. Anteprime nel gruppo *Plateswarden* di [mockups/previews](mockups/previews/README.md).
 
+### 3.12 Le icone di chiamata (M18)
+
+Il comportamento è in [SPEC-10 §16](SPEC-10-nameplates.md#16-le-icone-di-chiamata-m18); il glossario con forme, nomi e
+colori in [§16.9](SPEC-10-nameplates.md#169-il-glossario-i-requisiti-per-m183-q102). Per chi disegna:
+
+| Elemento | Aspetto |
+|---|---|
+| Foglio | `call_icons` (M18.3): 12 sagome nostre, bianche con alfa, celle di 32 px su un foglio proprio (il foglio di icone di §3.4 ha celle di 16 px, troppo piccole per queste); piene e grosse, si leggono a 14 e a 12 punti |
+| Colore | il token `call-<id>`, fuori dai temi (uguale per tutti i giocatori), con le varianti per tavolozza (§4.4); mai l'unico segno |
+| Parola | il nome del glossario (`CALL_ICON_*`), al posto dell'icona con *Words only* |
+
 ## 4. Il tema Warden e i token di stato
 
 ### 4.1 Token del tema Warden
@@ -492,6 +503,7 @@ Il nome pubblico è solo "Finland": nessun nome reale, e-mail o percorso persona
 | **M9.4** card *Combat view*, anteprime | §3 (card), §8 | §3.9; [SPEC-03 §7.7](SPEC-03-threat-monitor-ui.md#77-card-comando-diagnostica-demo-e-anteprime) |
 | **M14.5** parti della targa, token della reazione, icona `dragon` | §8 (icone) | §3.11, §4.3, §4.4; [SPEC-10 §7–§8](SPEC-10-nameplates.md#7-la-disposizione-in-punti) |
 | **M14.7** card *Plateswarden*, anteprime | §3 (card), §8 | §3.11; [SPEC-10 §10](SPEC-10-nameplates.md#10-impostazioni-card-e-comando) |
+| **M18.3** foglio e colori delle icone di chiamata, glossario, anteprima | §8 (icone) | §3.12, §4.4; [SPEC-10 §16.9](SPEC-10-nameplates.md#169-il-glossario-i-requisiti-per-m183-q102) |
 
 ## 7. Cosa non è verificato nel client
 

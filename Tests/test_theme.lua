@@ -941,3 +941,89 @@ describe("the threat on the plates in the themes and palettes (M15.3)", function
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("the call icon tokens (SPEC-10 §16.9, M18.3)", function()
+	local PALETTES = { "standard", "redgreen", "blueyellow" }
+	before_boot(function(M) M.features = { accessibility = true } end)
+
+	it("has one token per icon of the glossary in every palette, outside the themes", function()
+		local expected = {}
+		for _, id in ipairs(A().CallIcons.ORDER) do expected[#expected + 1] = "call-" .. id end
+		deepEq(Th().CALL_TOKENS, expected)
+		for _, id in ipairs(PALETTES) do
+			local p = Th().CALL_PALETTES[id]
+			notNil(p, id)
+			local n = 0
+			for _ in pairs(p) do n = n + 1 end
+			eq(n, #Th().CALL_TOKENS, id)
+			truthy(Th().SetPalette(id))
+			for _, token in ipairs(Th().CALL_TOKENS) do
+				notNil(p[token], id .. " " .. token)
+				for _, theme in ipairs(THEMES) do
+					isNil(Th().themes[theme][token], theme .. " " .. token)
+					deepEq({ Th().Color(token, theme) }, p[token], token .. " is the same in " .. theme)
+				end
+			end
+		end
+	end)
+
+	it("reaches 3:1 on the back of a plate and on the window, in every theme and palette", function()
+		for _, id in ipairs(PALETTES) do
+			Th().SetPalette(id)
+			for _, token in ipairs(Th().CALL_TOKENS) do
+				local c = contrast(token, "plate-back")
+				truthy(c >= 3, id .. " " .. token .. " on plate-back: " .. c)
+				for _, theme in ipairs(THEMES) do
+					-- the window's background, and the two surfaces of a row of the Dungeon Focus
+					for _, back in ipairs({ "bg", "surface-1", "surface-2" }) do
+						c = contrast(token, back, theme)
+						truthy(c >= 3, id .. " " .. theme .. " " .. token .. " on " .. back .. ": " .. c)
+					end
+				end
+			end
+		end
+	end)
+
+	it("never looks like a state: far from the four fills of its palette, and apart from the other icons", function()
+		for _, id in ipairs(PALETTES) do
+			Th().SetPalette(id)
+			for i, token in ipairs(Th().CALL_TOKENS) do
+				for _, state in ipairs(STATES) do
+					truthy(distance(token, state) >= 20, id .. " " .. token .. " " .. state .. ": " .. distance(token, state))
+				end
+				for j = i + 1, #Th().CALL_TOKENS do
+					local other = Th().CALL_TOKENS[j]
+					truthy(distance(token, other) >= 20, id .. " " .. token .. " " .. other .. ": " .. distance(token, other))
+				end
+			end
+		end
+	end)
+
+	it("has the values of the glossary table of SPEC-10 §16.9", function()
+		local text = readFile("docs/specs/SPEC-10-nameplates.md")
+		for i, id in ipairs(A().CallIcons.ORDER) do
+			local values = {}
+			for _, palette in ipairs(PALETTES) do
+				Th().SetPalette(palette)
+				values[#values + 1] = "`" .. hexOf("call-" .. id) .. "`"
+			end
+			local row = text:match("\n| " .. i .. " | `" .. id .. "` |([^\n]*)")
+			notNil(row, id)
+			contains(row, table.concat(values, " | "), id)
+		end
+	end)
+
+	it("follows the palette at once, without /reload", function()
+		local f = CreateFrame("Frame")
+		local icon = f:CreateTexture()
+		Th().Tint(icon, "call-wave")
+		for _, id in ipairs({ "redgreen", "blueyellow", "standard" }) do
+			truthy(Th().SetPalette(id))
+			near3(icon, "call-wave")
+			local r, g, b = icon:GetVertexColor()
+			near(r, Th().CALL_PALETTES[id]["call-wave"][1], 1e-6, id)
+			near(g, Th().CALL_PALETTES[id]["call-wave"][2], 1e-6, id)
+			near(b, Th().CALL_PALETTES[id]["call-wave"][3], 1e-6, id)
+		end
+	end)
+end)

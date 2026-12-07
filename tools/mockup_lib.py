@@ -9,8 +9,11 @@ Adapted from Azeroth Accord (tools/mockup_lib.py, itself from Finland Dragon Cre
 (ADR 0012). Original art only (ADR 0013): CSS shapes and inline SVG; the pictures are the addon's logo and the NEBULA
 logos of assets/; the fonts are the ones the addon ships (SIL OFL 1.1); nothing is loaded from the network; no game art.
 """
+import base64
 import os
 import re
+import struct
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON = os.path.join(ROOT, "AzerothThreatwarden")
@@ -69,6 +72,50 @@ def plate_colours():
     for name, colour, rgba in re.findall(pattern, shared + standard):
         out[{"cast-locked": "locked"}.get(name, name)] = colour or "rgba(%s)" % rgba.replace(" ", "")
     return out
+
+
+def call_colours(name="standard"):
+    """{glossary id: CSS colour} of the call icons in the palette `name` of UI/Theme.lua."""
+    source = _read("UI", "Theme.lua")
+    shared = source.split("local CALL_SHARED = {", 1)[1].split("local function calls", 1)[0]
+    own = re.search(r"^\t%s = calls\(\{(.*?)\}\)," % name, source.split("Theme.CALL_PALETTES = {", 1)[1], re.M | re.S)
+    pattern = r'\["call-(\w+)"\]\s*=\s*hex\("(#[0-9A-Fa-f]{6})"\)'
+    out = dict(re.findall(pattern, shared))
+    out.update(re.findall(pattern, own.group(1)))
+    return out
+
+
+def sheet_cell(file, cell, index):
+    """The cell `index` (from 0) of an icon sheet of Media/ as a PNG data URI: the very pixels the addon ships.
+    Only the standard library: the sheets are uncompressed 32-bit TGA files (tools/make_media.py)."""
+    key = ("cell", file, index)
+    if key not in _cache:
+        with open(os.path.join(ADDON, "Media", file), "rb") as f:
+            data = f.read()
+        width, height = struct.unpack_from("<HH", data, 12)
+        start, top_down = 18 + data[0], data[17] & 32
+        per = width // cell
+        x0, y0 = (index % per) * cell, (index // per) * cell
+        rows = b""
+        for y in range(y0, y0 + cell):
+            at = start + ((y if top_down else height - 1 - y) * width + x0) * 4
+            line = data[at:at + cell * 4]   # BGRA, white with an alpha
+            rows += b"\0" + b"".join(line[i + 2:i + 3] + line[i + 1:i + 2] + line[i:i + 1] + line[i + 3:i + 4]
+                                     for i in range(0, len(line), 4))
+
+        def chunk(kind, body):
+            return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+        png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", cell, cell, 8, 6, 0, 0, 0))
+               + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+        _cache[key] = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+    return _cache[key]
+
+
+def sheet_names(table):
+    """The names of a list of UI/Assets.lua (`icons` or `callIcons`), in the order of the sheet's cells."""
+    block = re.search(r"^Assets\.%s = \{(.*?)\}" % table, _read("UI", "Assets.lua"), re.M | re.S).group(1)
+    return re.findall(r'"([\w-]+)"', block)
 
 
 def painted(name, html):

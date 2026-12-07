@@ -50,6 +50,7 @@ covered by the GPL-3.0.
 | `shadow.tga`, `glow_s.tga`, `glow_l.tga` | blurred shapes for shadows and glows |
 | `pill.tga`, `circle.tga`, `blob_radial.tga`, `dash.tga` | pill, circle, radial spot, dash for dashed outlines |
 | `icons.tga` | the icon sheet (16 px cells), including the four state icons, lock and unlock, tank, trends, predict and stale, and the classification icons of the plates. The `dragon` (a dragon's head in profile) is ported from Azeroth Accord (`tools/make_icons.py`, its own glyph `dragon`), same owner, GPL-3.0 ([ADR 0012](adr/0012-reuse-accord-and-unspoken-foundations.md)) |
+| `call_icons.tga` | the sheet of the twelve call icons (32 px cells): flame, wave, leaf, bolt, bell, key, feather, hammer, tower, horn, rose, snow. Drawn from code for this addon (`draw_call_icon`): no game icon, raid target marker or other addon's picture is copied or traced |
 
 ## Logos (`AzerothThreatwarden/Media/`)
 

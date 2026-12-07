@@ -1802,7 +1802,113 @@ def plates_advice(theme):
     return "".join(out)
 
 
+# ---- the call icons (M18.3, SPEC-10 §16.9): the glossary beside the raid markers and the classification icons ---------
+# The call icons and the classification icons are the cells of the addon's own sheets (the very pixels it ships). The
+# eight raid target markers are the game's art: here they are only plain shapes drawn for the comparison, in the colours
+# a player knows them by, never a copy of the game's texture.
+
+_RAID_STAND_INS = [
+    ("#F4D63C", '<polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6"/>'),
+    ("#F08A24", '<circle cx="12" cy="12" r="9"/>'),
+    ("#B455E0", '<polygon points="12,2 21,12 12,22 3,12"/>'),
+    ("#43C645", '<polygon points="12,3 22,20 2,20"/>'),
+    ("#C8D6E8", '<path d="M15 2.5a9.8 9.8 0 1 0 6.5 15.7A8.2 8.2 0 0 1 15 2.5z"/>'),
+    ("#2F9BF0", '<rect x="4" y="4" width="16" height="16" rx="1.5"/>'),
+    ("#E5392F", '<path d="M3 6.5 6.5 3 12 8.5 17.5 3 21 6.5 15.5 12l5.5 5.5-3.5 3.5-5.5-5.5L6.5 21 3 17.5 8.5 12z"/>'),
+    ("#F1F1F1", '<path d="M12 2.5a8.5 8.5 0 0 0-8.5 8.5c0 3 1.4 5 3.2 6.1V21h10.6v-3.9c1.8-1.1 3.2-3.1 3.2-6.1A8.5 8.5 0 '
+                '0 0 12 2.5zM8.6 9.2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zm6.8 0a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 '
+                '0-4.4z" fill-rule="evenodd"/>'),
+]
+_CLASSIFICATIONS = ["star", "eye", "crown", "skull", "dragon"]
+
+
+def _masked(uri, size, colour, extra=""):
+    return (f'<i style="display:block;flex:none;width:{size}px;height:{size}px;background:{colour};{extra}'
+            f'-webkit-mask:url({uri}) 0 0/100% 100% no-repeat;mask:url({uri}) 0 0/100% 100% no-repeat"></i>')
+
+
+def _call_icon(index, size, colour, halo=False):
+    uri = lib.sheet_cell("call_icons.tga", 32, index)
+    if not halo:
+        return _masked(uri, size, colour)
+    copies = "".join(f'<span style="position:absolute;left:{dx}px;top:{dy}px">{_masked(uri, size, "var(--bg)")}</span>'
+                     for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+    return (f'<span style="position:relative;display:block;width:{size}px;height:{size}px">{copies}'
+            f'<span style="position:relative;display:block">{_masked(uri, size, colour)}</span></span>')
+
+
+def call_icons(theme):
+    it = _plates_italian()
+    colours = lib.call_colours("standard")
+    ids = lib.sheet_names("callIcons")
+    labels = (("The glossary of the call icons", "At the plate's size, 14 points", "In the Dungeon Focus, 16 pixels",
+               "The other palettes", "Raid target markers of the game (plain stand-ins, not its art)",
+               "Classification icons of the plates") if not it else
+              ("Il glossario delle icone di chiamata", "Alla grandezza della targa, 14 punti",
+               "Nel Dungeon Focus, 16 pixel", "Le altre tavolozze",
+               "Marker del raid del gioco (forme semplici di confronto, non la sua arte)",
+               "Icone di classificazione delle targhe"))
+
+    def label(i, top, ink="var(--text-2)"):
+        return (f'<div style="position:absolute;left:36px;top:{top}px;font:600 13px/1 Outfit,sans-serif;'
+                f'color:{ink}">{esc(labels[i])}</div>')
+
+    def band(top, height, background="var(--bg)"):
+        return (f'<div style="position:absolute;left:24px;top:{top}px;width:1152px;height:{height}px;border-radius:12px;'
+                f'background:{background};border:1px solid var(--border-subtle)"></div>')
+
+    def at(x, top, body, width=90):
+        return (f'<div style="position:absolute;left:{x}px;top:{top}px;width:{width}px;display:flex;'
+                f'justify-content:center;align-items:center;gap:8px">{body}</div>')
+
+    out = [band(18, 176, "var(--surface-1)"), label(0, 32)]
+    for i, name in enumerate(ids):
+        x = 36 + i * 94
+        out.append(at(x, 64, _call_icon(i, 64, colours[name])))
+        out.append(at(x, 140, f'<b style="font:600 14px/1 Outfit,sans-serif">{esc(T("CALL_ICON_" + name.upper()))}</b>'))
+        out.append(at(x, 164, f'<span style="font:400 11px/1 JetBrains Mono,monospace;color:var(--text-3)">{i + 1}</span>'))
+    dark = "#C3C9D1"   # a label on the dark back of a plate, in every theme
+    out += [band(206, 92, PLATE["back"]), label(1, 218, dark)]
+    out += [band(310, 78, "var(--bg)"), label(2, 322)]
+    for i, name in enumerate(ids):
+        x = 36 + i * 94
+        # the plate: the icon on its own, then with its halo in its own row (dashed, SPEC-10 §16.8) above the health bar
+        out.append(at(x, 246, _call_icon(i, 14, colours[name]) + '<span style="outline:1px dashed #C3C9D1;'
+                      'outline-offset:2px">' + _call_icon(i, 14, colours[name], halo=True) + "</span>"))
+        out.append(at(x, 270, f'<span style="display:block;width:60px;height:8px;border-radius:2px;'
+                              f'background:{PLATE["hostile"]}"></span>'))
+        # the row of the Dungeon Focus: the icon before the mob's name
+        out.append(at(x, 354, _call_icon(i, 16, colours[name]) + f'<span style="font:500 11px/1 Outfit,sans-serif">'
+                      f'{esc(T("CALL_ICON_" + name.upper()))}</span>'))
+    out += [band(400, 96), label(3, 412)]
+    for row, palette_name in enumerate(("redgreen", "blueyellow")):
+        other = lib.call_colours(palette_name)
+        out.append(f'<div style="position:absolute;left:36px;top:{440 + row * 28}px;font:400 11px/16px JetBrains Mono,'
+                   f'monospace;color:var(--text-3)">{palette_name}</div>')
+        for i, name in enumerate(ids):
+            out.append(at(130 + i * 86, 440 + row * 28, _call_icon(i, 16, other[name]), 40))
+    out += [band(508, 100, PLATE["back"]), label(4, 520, dark)]   # the markers float over the game world
+    for i, (colour, shape) in enumerate(_RAID_STAND_INS):
+        svg = lambda size: (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="{colour}" '
+                            f'style="display:block">{shape}</svg>')
+        out.append(at(36 + i * 140, 550, svg(40) + svg(16) + svg(14), 120))
+    out += [band(620, 90), label(5, 632)]
+    sheet = lib.sheet_names("icons")
+    for i, name in enumerate(_CLASSIFICATIONS):
+        uri = lib.sheet_cell("icons.tga", 16, sheet.index(name))
+        out.append(at(36 + i * 140, 658, _masked(uri, 32, PLATE["hostile"]) + _masked(uri, 16, PLATE["hostile"])
+                      + _masked(uri, 12, PLATE["hostile"]), 120))
+    return "".join(out)
+
+
 PLATE_KINDS = [
+    ("call-icons", call_icons, THEMES,
+     "The call icons (M18, behind a switch, not built yet): the twelve icons and their names; at the plate's size and in "
+     "the Dungeon Focus; the colour-blind palettes; beside them, for comparison, the eight raid target markers of the "
+     "game and the classification icons of the plates",
+     "Le icone di chiamata (M18, dietro un interruttore, non ancora in funzione): le dodici icone e i loro nomi; alla "
+     "grandezza della targa e nel Dungeon Focus; le tavolozze per il daltonismo; accanto, per confronto, gli otto marker "
+     "del raid del gioco e le icone di classificazione delle targhe"),
     ("plates-advice", plates_advice, THEMES,
      "Plateswarden (behind a switch): one short advice per plate, above each name in Warning or Danger, at the same time: "
      "left a damage dealer's pull, right a tank's; a safe mob has none",

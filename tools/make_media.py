@@ -18,6 +18,9 @@ file belongs to a theme. All files are 32-bit uncompressed TGA with power-of-two
                              shapes, ui-style 3.4 and 4.2), lock and unlock, tank, trends, predict, stale, ...; all drawn here
                              with Pillow shapes (no third-party artwork; docs/third-party.md; the dragon's head
                              is ported from Azeroth Accord, same owner, ADR 0012)
+  call_icons        128x128  32 px cells, 4 per row (CALL_ICON_NAMES): the twelve call icons of the glossary (M18.3,
+                             SPEC-10 §16.9), bold silhouettes drawn from code; flame, wave, leaf, bolt, bell, key,
+                             feather, hammer, tower, horn, rose, snow
   logo_256                   the addon logo from assets/logo-source.webp, the whole picture
   logo_64                    the same, cut to the square around the shield so that it reads at 18-64 px
   nebula_dark_256, nebula_light_256
@@ -360,6 +363,137 @@ def draw_icon(name):
     return img.resize((CELL, CELL), Image.LANCZOS)
 
 
+# --- the call icons of M18 (SPEC-10 §16.9): 32 px cells of their own sheet --------------------------------------------
+# The glossary, in its order: the same ids, in the same order, as CallIcons.ORDER (Data/CallIcons.lua) and
+# Assets.callIcons (UI/Assets.lua); Tests/test_assets.lua compares the three. Original silhouettes drawn here from
+# code, on a grid of 32 units, 4 per row; nothing is copied from the game or from another addon, and none is the shape
+# of a raid target marker or of a classification icon of the plates (the preview `call-icons` shows them side by side).
+# They are bold on purpose: a plate shows them at 14 points and the Dungeon Focus at 12.
+CALL_CELL, CALL_SS, CALL_PER_ROW, CALL_SHEET = 32, 8, 4, 128
+CALL_ICON_NAMES = ["flame", "wave", "leaf", "bolt", "bell", "key", "feather", "hammer", "tower", "horn", "rose", "snow"]
+
+
+def bezier(*points, steps=24):
+    """The points of a Bezier curve of any degree (de Casteljau), the two ends included."""
+    out = []
+    for i in range(steps + 1):
+        t = i / steps
+        level = list(points)
+        while len(level) > 1:
+            level = [((1 - t) * a[0] + t * b[0], (1 - t) * a[1] + t * b[1]) for a, b in zip(level, level[1:])]
+        out.append(level[0])
+    return out
+
+
+def draw_call_icon(name):
+    s = CALL_CELL * CALL_SS
+    img = Image.new("L", (s, s), 0)
+    d = ImageDraw.Draw(img)
+    u = CALL_SS
+
+    def pt(x, y):
+        return (x * u, y * u)
+
+    def shape(points, fill=255):
+        d.polygon([pt(x, y) for x, y in points], fill=fill)
+
+    def disc(x, y, r, fill=255):
+        d.ellipse([pt(x - r, y - r), pt(x + r, y + r)], fill=fill)
+
+    def stroke(points, width, fill=255):   # a line with round joints and ends
+        d.line([pt(x, y) for x, y in points], fill=fill, width=int(width * u), joint="curve")
+        for x, y in (points[0], points[-1]):
+            disc(x, y, width / 2, fill)
+
+    if name == "flame":        # a flame leaning right, with a small second tongue and a drop-shaped hollow
+        shape(bezier((18, 1.5), (19, 9), (28, 12), (27, 20.5)) + bezier((27, 20.5), (26, 27), (21.5, 30.5), (16, 30.5))
+              + bezier((16, 30.5), (10, 30.5), (5, 27), (5, 20.5)) + bezier((5, 20.5), (5, 15), (8, 12.5), (7.5, 7.5))
+              + bezier((7.5, 7.5), (11.5, 9.5), (12.5, 13), (12.5, 15.5)) + bezier((12.5, 15.5), (17, 12), (15, 6), (18, 1.5)))
+        shape(bezier((16.5, 17.5), (18, 21), (21, 22), (20.5, 25)) + bezier((20.5, 25), (20, 29), (12, 29), (11.5, 25))
+              + bezier((11.5, 25), (11.5, 22), (15.5, 21), (16.5, 17.5)), fill=0)
+    elif name == "wave":       # two thick waves, one over the other
+        for top in (9.5, 22.0):
+            stroke(bezier((3.5, top + 2), (8, top - 6), (12, top - 6), (16, top))
+                   + bezier((16, top), (20, top + 6), (24, top + 6), (28.5, top - 2)), 5.4)
+    elif name == "leaf":       # a broad leaf, its point up to the left: a slit midrib, two veins and a curved stalk
+        shape(bezier((2.5, 2.5), (22, 1), (32, 12), (24, 24)) + bezier((24, 24), (12, 32), (1, 22), (2.5, 2.5)))
+        stroke([(8, 8), (23, 23)], 2.2, fill=0)
+        stroke([(15, 15), (15.5, 7.5)], 2.2, fill=0)
+        stroke([(15, 15), (7.5, 15.5)], 2.2, fill=0)
+        stroke(bezier((22.5, 22.5), (25, 25), (26.5, 27), (29, 29)), 3.2)
+    elif name == "bolt":       # a lightning bolt
+        shape([(17.5, 1.5), (29, 1.5), (20.5, 12), (27.5, 12), (7, 30.5), (13, 17.5), (5, 17.5)])
+    elif name == "bell":       # a hanging bell with its loop on top and its clapper under it
+        d.arc([pt(12, 1), pt(20, 9)], start=0, end=360, fill=255, width=int(2.8 * u))
+        shape(bezier((16, 6.5), (27, 7), (22.5, 18), (30, 22.5)) + [(30, 25), (2, 25), (2, 22.5)]
+              + bezier((2, 22.5), (9.5, 18), (5, 7), (16, 6.5)))
+        disc(16, 27.8, 3.3)
+    elif name == "key":        # a ring at the top left, the shaft down to the right and two teeth
+        disc(9.5, 9.5, 8)
+        disc(9.5, 9.5, 3.4, fill=0)
+        stroke([(14, 14), (27.5, 27.5)], 4.6)
+        stroke([(20.5, 20.5), (16, 25)], 4.2)
+        stroke([(26.5, 26.5), (22.5, 29.5)], 4.2)
+    elif name == "feather":    # a long plume up to the right, two notches in its vane and the bare quill below
+        shape(bezier((30.5, 1.5), (18, 1), (5, 11), (7.5, 22)) + bezier((7.5, 22), (9, 24), (10, 24.5), (11, 25))
+              + bezier((11, 25), (23, 27), (31, 14), (30.5, 1.5)))
+        shape([(5.5, 11.5), (17.5, 15.5), (6.5, 17.5)], fill=0)
+        shape([(30, 17.5), (19, 15), (27, 24)], fill=0)
+        stroke([(25, 7), (10, 22)], 1.8, fill=0)
+        stroke([(11, 21), (3, 29.5)], 3.0)
+    elif name == "hammer":     # a heavy head across the top right, the handle down to the left
+        shape([(13.5, 7.5), (20.5, 0.8), (31.2, 11.5), (24.5, 18.5)])
+        stroke([(19, 13), (4.5, 27.5)], 5.0)
+    elif name == "tower":      # a narrow turret: three square merlons, a wider top and a door
+        for x in (6, 13.5, 21):
+            d.rectangle([pt(x, 1.5), pt(x + 5, 8)], fill=255)
+        d.rectangle([pt(6, 7), pt(26, 12)], fill=255)
+        shape([(9, 12), (23, 12), (24.5, 30.5), (7.5, 30.5)])
+        d.rounded_rectangle([pt(13, 20), pt(19, 34)], radius=3 * u, fill=0)
+    elif name == "horn":       # a curved horn: a thin mouthpiece on the left and a wide open mouth up to the right
+        def mouth(across, deep, fill=255):   # an ellipse tilted by 45 degrees, centred on the end of the tube
+            c = math.sqrt(0.5)
+            shape([(23.5 + c * (across * math.cos(t) + deep * math.sin(t)),
+                    12 + c * (across * math.cos(t) - deep * math.sin(t)))
+                   for t in (i * math.pi / 24 for i in range(48))], fill=fill)
+        shape(bezier((2, 8), (0, 26), (18, 37), (30, 18.5)) + bezier((17, 5.5), (16, 17), (8, 18), (7, 7.5)))
+        stroke([(2.5, 7), (7, 6.5)], 3.6)
+        stroke(bezier((6, 22), (9, 20), (11, 18), (12.5, 14)), 2.0, fill=0)
+        mouth(11.2, 6.2, fill=0)
+        mouth(9.6, 4.6)
+        mouth(6.4, 1.9, fill=0)
+    elif name == "rose":       # a heraldic rose: five round petals about a heart
+        petals = [(16 + 8.2 * math.cos(math.radians(a)), 16.8 + 8.2 * math.sin(math.radians(a)))
+                  for a in range(-90, 270, 72)]
+        for x, y in petals:
+            disc(x, y, 6.8)
+        for a in range(-54, 306, 72):
+            stroke([(16 + 5 * math.cos(math.radians(a)), 16.8 + 5 * math.sin(math.radians(a))),
+                    (16 + 15 * math.cos(math.radians(a)), 16.8 + 15 * math.sin(math.radians(a)))], 1.8, fill=0)
+        disc(16, 16.8, 5.6, fill=0)
+        disc(16, 16.8, 2.9)
+    elif name == "snow":       # a flake of six arms, each with two barbs
+        for k in range(6):
+            a = math.radians(-90 + 60 * k)
+            along = lambda r, a=a: (16 + r * math.cos(a), 16 + r * math.sin(a))
+            stroke([(16, 16), along(13.8)], 2.8)
+            for side in (-1, 1):
+                x, y = along(8)
+                b = a + side * math.radians(50)
+                stroke([(x, y), (x + 4.6 * math.cos(b), y + 4.6 * math.sin(b))], 2.4)
+    # one empty pixel all around the cell, so that no neighbour bleeds into a scaled icon
+    cell = Image.new("L", (CALL_CELL, CALL_CELL), 0)
+    cell.paste(img.resize((CALL_CELL - 2, CALL_CELL - 2), Image.LANCZOS), (1, 1))
+    return cell
+
+
+def call_sheet():
+    sheet = Image.new("L", (CALL_SHEET, CALL_SHEET), 0)
+    for i, name in enumerate(CALL_ICON_NAMES):
+        sheet.paste(draw_call_icon(name), ((i % CALL_PER_ROW) * CALL_CELL, (i // CALL_PER_ROW) * CALL_CELL))
+    return sheet
+
+
 def dash(size=8):
     img = Image.new("L", (size, size), 0)
     ImageDraw.Draw(img).rectangle([0, 0, size // 2 - 1, size - 1], fill=255)
@@ -402,6 +536,7 @@ def main():
     for i, name in enumerate(ICON_NAMES):
         sheet.paste(draw_icon(name), ((i % 16) * CELL, (i // 16) * CELL))
     made.append(save(white(sheet), "icons"))
+    made.append(save(white(call_sheet()), "call_icons"))
     logo = Image.open(os.path.join(ROOT, "assets", "logo-source.webp")).convert("RGBA")
     made.append(save(logo.resize((256, 256), Image.LANCZOS), "logo_256"))
     made.append(save(logo.crop(LOGO_CROP).resize((64, 64), Image.LANCZOS), "logo_64"))

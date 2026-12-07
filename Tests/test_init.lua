@@ -41,6 +41,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/Plates.lua",
 			"AzerothThreatwarden/Data/PreAggro.lua",
 			"AzerothThreatwarden/Data/PlateThreat.lua",
+			"AzerothThreatwarden/Data/CallIcons.lua",
 			"AzerothThreatwarden/Data/Abilities.lua", "AzerothThreatwarden/Data/AbilityBook.lua",
 			"AzerothThreatwarden/Data/CastWatch.lua",
 			"AzerothThreatwarden/Data/Alerts.lua", "AzerothThreatwarden/Data/CoachRules.lua",
