@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M17.6: the in-game checklist of M17 ([docs/checklists/M17.md](docs/checklists/M17.md)): probe check P16, the cast
+  watch on real casts, the tactical rules role by role, the card in both languages and the per-class list. Not run yet.
 - **Settings of the tactical advice** (M17.5, behind the `tactics` switch, off until the `v0.17.0` release). The
   *Advice* card gets a *Tactical advice* group: its switch and one per rule (*Interrupt a casting mob*, *Control a mob on
   another*, *Weaken an elite*, *Remove an enemy buff*, *Suggest moving towards the tank*) with the roles that see it, a

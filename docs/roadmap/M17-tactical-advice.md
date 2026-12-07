@@ -169,8 +169,11 @@ in the probe, not run in the game); M17.3 done (tools and cast watch); M17.4 don
 - Spec: SPEC-08 §4
 - Scope: `docs/checklists/M17.md` (P16; every *Real client* line of M17.3–M17.5); the checklists index.
 - Done when:
-  - [ ] `M17.md` covers every *Real client* line of M17.3–M17.5.
+  - [x] `M17.md` covers every *Real client* line of M17.3–M17.5.
 - Real client: the checklist is for the owner to run.
+- *Done (2026-12-07): [M17.md](../checklists/M17.md) (switch off, probe P16, the cast watch, rules X1–X4 per role, icon
+  and cooldown, the card in both languages, the per-class list, the choices Q91–Q98 and Q105) and the checklists index.
+  Not run in the game.*
 
 ### M17.R — Release preparation `v0.17.0`
 - Branch: `chore/release-v0.17.0`
