@@ -1084,3 +1084,78 @@ describe("with the timetopull switch off (as v0.10.0)", function()
 		end
 	end)
 end)
+
+describe("the call icon in the list (M18.5, SPEC-10 §16.8)", function()
+	before_boot(function(M)
+		M.features = { zeroclutter = false, monitor = true, multitarget = true, recording = false, plates = true,
+			platethreat = true, callicons = true }
+	end)
+
+	-- `standard`'s loose mob (the rogue holds it) with a GUID of the example of SPEC-10 §16.5 and its plate on screen.
+	local function withPlate()
+		local pull = newPull{
+			{ key = "boss", tokens = { "target" }, name = "Gorrak" },
+			{ key = "loose", name = "Loose imp", guid = "Creature-0-4372-0-7-1234-0000A1B2C0" },
+			{ key = "calm", name = "Calm rat" },
+		}
+		pull:at(0):start()
+			:threat("boss", "tank", 1000):threat("boss", "player", { raw = 300, scaled = 30 })
+			:threat("loose", "tank", 1000):threat("loose", "rogue", 500):threat("loose", "player", 100)
+			:threat("calm", "tank", 1000):threat("calm", "healer", { raw = 100, scaled = 8 })
+		pull:to(1)   -- the script runs: the plates come with the fight on
+		Mock.plates.Show("nameplate1", "loose")
+		Mock.plates.Show("nameplate3", "calm")
+		pull:to(2)
+		return pull
+	end
+
+	local function at(region) return select(4, region:GetPoint(1)) end
+
+	it("takes its room from the name's cell only: every other column stays", function()
+		local pull = withPlate()
+		open()
+		local w = row("loose")
+		isNil(w.call, "the tank holds it: no icon, nothing made")
+		local nameAt, holderAt, percentAt, nameWidth = at(w.name), at(w.holderIcon), at(w.percent), w.nameWidth
+		pull:aggro("loose", "rogue"):to(4)
+		w = row("loose")
+		eq(w.call.index, Mock.ns.CallIcons.Of("nameplate1"))
+		eq(w.call.index, 2, "the Wave its GUID prefers")
+		truthy(w.call:IsShown())
+		eq(at(w.name), nameAt + 14)
+		truthy(at(w.name) + w.name:GetWidth() <= nameAt + nameWidth + 1, "the name ends where its cell did")
+		eq(at(w.holderIcon), holderAt)
+		eq(at(w.percent), percentAt)
+		isNil(row("calm").call)
+		isNil(F().bar.call, "the pull bar has none")
+		pull:taunt("loose", "tank"):to(6)
+		falsy(row("loose").call:IsShown())
+		eq(at(row("loose").name), nameAt)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("follows its mob when the rows are reused for other mobs", function()
+		local pull = withPlate()
+		pull:aggro("loose", "rogue"):to(4)
+		open()
+		for _, w in ipairs(shownRows()) do
+			local shown = w.call ~= nil and w.call:IsShown()
+			eq(shown, w.key == keyOf("loose"), w.name:GetText())
+		end
+		pull:taunt("loose", "tank"):to(8)
+		for _, w in ipairs(shownRows()) do falsy(w.call and w.call:IsShown()) end
+		eq(#Mock.errors, 0)
+	end)
+
+	it("never shows one in the demo (NP-11)", function()
+		withPlate()
+		Mock.combat.Leave()
+		Mock.Advance(2)
+		Mock.ns.Window:Open()
+		Mock.ns.Demo.Start()
+		Mock.Advance(5)
+		FL().SetOpen(true)
+		for _, w in ipairs(F().rows) do falsy(w.call and w.call:IsShown()) end
+		eq(#Mock.errors, 0)
+	end)
+end)

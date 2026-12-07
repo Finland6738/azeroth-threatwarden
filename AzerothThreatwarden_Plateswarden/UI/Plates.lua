@@ -26,6 +26,8 @@
 --     per unit, NP-13);
 --   * the player's threat on the plate (badge, number, change; M15.3) is UI/PlateThreat.lua's: this file tells it when
 --     our frame is shown or hidden and at PLATE_THREAT_CHANGED (Data/PlateThreat.lua, `nil` for every plate);
+--   * the call icon of a loose mob (M18.5) is UI/CallIcon.lua's: told at the same moments, since the advice line says
+--     where the icon sits, and at CALL_ICONS_CHANGED (Data/CallIcons.lua, `nil` for every plate);
 --   * the parts of the plate (health, name, level, icon, marker, target) are UI/PlateParts.lua's (M14.5): this file
 --     tells it when our frame is shown, hidden or has a part to refill, the cast bar (M14.6) included: the registry's
 --     PLATE_CAST_STARTED and PLATE_CAST_ENDED, and its cast events only while `account.settings.plates.cast` is not
@@ -47,7 +49,7 @@ if not ns then return end   -- the core refused the module: nothing of it runs
 local PlateFrames = {}
 ns.PlateFrames, ns.modules.PlateFrames = PlateFrames, PlateFrames
 
-local Compat, Registry, Parts, Badges = ns.Compat, ns.Plates, ns.PlateParts, ns.PlateBadges
+local Compat, Registry, Parts, Badges, Call = ns.Compat, ns.Plates, ns.PlateParts, ns.PlateBadges, ns.PlateCall
 local CPlates = Compat.Plates
 local type, pairs = type, pairs
 
@@ -85,6 +87,16 @@ local function scale()
 	return Registry.SIZES[type(size) == "string" and size or "medium"] or 1
 end
 local function lockdown() return Compat.InCombatLockdown() end
+
+-- What the threat puts on our frame (the badge and the advice, then the call icon above them), and its removal.
+local function drawThreat(f)
+	Badges.Update(f)
+	Call.Update(f)
+end
+local function clearThreat(f)
+	Badges.Clear(f)
+	Call.Clear(f)
+end
 
 function PlateFrames.Active() return PlateFrames.active end
 -- Our frame of a game plate frame (nil when none was made), and the one bound to a token now.
@@ -134,7 +146,7 @@ local function hide(f)
 		f.pending, f.waiting = false, false
 		f:Show()
 		Parts.Fill(f)
-		Badges.Update(f)
+		drawThreat(f)
 		stats.hides = stats.hides + 1
 		proven()
 		return true
@@ -177,7 +189,7 @@ local function giveBack(f, gone)
 		f.restore = false
 		f:Hide()
 		Parts.Clear(f)
-		Badges.Clear(f)
+		clearThreat(f)
 		stats.given = stats.given + 1
 		return true
 	end
@@ -185,7 +197,7 @@ local function giveBack(f, gone)
 	if gone then
 		f:Hide()
 		Parts.Clear(f)
-		Badges.Clear(f)
+		clearThreat(f)
 	end
 	return false
 end
@@ -291,7 +303,7 @@ local function onThreat(unit)
 			local f = byUnit[TOKENS[i]]
 			if f and f:IsShown() then
 				Parts.Threat(f)
-				Badges.Update(f)
+				drawThreat(f)
 			end
 		end
 		return
@@ -299,8 +311,22 @@ local function onThreat(unit)
 	local f = byUnit[unit]
 	if f and f:IsShown() then
 		Parts.Threat(f)
-		Badges.Update(f)
+		drawThreat(f)
 	end
+end
+
+-- The call icon of a plate changed (Data/CallIcons.lua), or of every plate (unit nil).
+local function onCall(unit)
+	if not PlateFrames.active then return end
+	if unit == nil then
+		for i = 1, #TOKENS do
+			local f = byUnit[TOKENS[i]]
+			if f and f:IsShown() then Call.Update(f) end
+		end
+		return
+	end
+	local f = byUnit[unit]
+	if f and f:IsShown() then Call.Update(f) end
 end
 
 -- Every plate of ours on screen again: a theme, palette or marks change, or a setting of the parts.
@@ -309,7 +335,7 @@ local function repaint()
 		local f = byUnit[TOKENS[i]]
 		if f and f:IsShown() then
 			Parts.Fill(f)
-			Badges.Update(f)
+			drawThreat(f)
 		end
 	end
 end
@@ -323,7 +349,7 @@ local function onGuard(plate, how)
 		stats.lost = stats.lost + 1
 		f:Hide()
 		Parts.Clear(f)
-		Badges.Clear(f)
+		clearThreat(f)
 		f.waiting = true
 		return
 	end
@@ -414,6 +440,7 @@ local function activate()
 	PlateFrames.active = true
 	Parts.ReadSettings()
 	Badges.ReadSettings()
+	Call.ReadSettings()
 	Registry.frameCreated = onCreated
 	PlateFrames:RegisterEvent("PLAYER_LOGOUT", onGameEvent)
 	PlateFrames:RegisterEvent("ADDON_LOADED", onGameEvent)
@@ -511,6 +538,7 @@ if ns.Bus then
 	Bus.On("PLATE_CAST_STARTED", onCast)
 	Bus.On("PLATE_CAST_ENDED", onCast)
 	Bus.On("PLATE_THREAT_CHANGED", onThreat)
+	ns.CallIcons.Listen(onCall)
 	Bus.On("COMBAT_ENDED", afterCombat)
 	Bus.On("THEME_CHANGED", function()
 		Parts.Repaint()
@@ -520,6 +548,7 @@ if ns.Bus then
 		if not PlateFrames.enabled then return end
 		Parts.ReadSettings()
 		Badges.ReadSettings()
+		Call.ReadSettings()
 		rescale()
 		PlateFrames.Refresh()
 		if PlateFrames.active then Registry.WantCasts(castOn()) end
@@ -531,6 +560,7 @@ if ns.Bus then
 		rescale()
 		Parts.ReadSettings()
 		Badges.ReadSettings()
+		Call.ReadSettings()
 		repaint()   -- before Refresh: plates turned on here are filled once, by the sweep (the budget of §11)
 		PlateFrames.Refresh()
 		if PlateFrames.active then

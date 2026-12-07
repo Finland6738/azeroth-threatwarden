@@ -417,6 +417,17 @@ function CallIcons.Handle(event, ...)
 	if fn then fn(...) end
 end
 
+-- The views of M18.5 listen through here, so that with the switch off nothing listens (CI-09): `fn` is added to
+-- CALL_ICONS_CHANGED now when the choice is on, else at Enable, before the first choice (a login in combat).
+local waiting = {}
+function CallIcons.Listen(fn)
+	if CallIcons.on then
+		ns.Bus.On("CALL_ICONS_CHANGED", fn)
+	else
+		waiting[#waiting + 1] = fn
+	end
+end
+
 -- PLAYER_LOGIN (Core/Init.lua), after PlateThreat. Nothing with the switch off (CI-09): no listener, no array.
 function CallIcons.Enable()
 	local Features, PT = ns.Features, ns.PlateThreat
@@ -428,6 +439,10 @@ function CallIcons.Enable()
 	readSettings()
 	CallIcons.on, CallIcons.dirty = true, true
 	for _, event in ipairs(CallIcons.BUS_EVENTS) do ns.Bus.On(event, bus[event]) end
+	for i = 1, #waiting do
+		ns.Bus.On("CALL_ICONS_CHANGED", waiting[i])
+		waiting[i] = nil
+	end
 	CallIcons.Update()   -- a login in combat: PlateThreat already reads
 	return true
 end

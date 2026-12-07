@@ -123,6 +123,90 @@ function Widgets.MarkWidth(...)
 	return widest
 end
 
+-- --- the call icon of a mob in the window (M18.5, SPEC-10 §16.8) -------------------------------------------------------
+
+Widgets.CALL_SIZE, Widgets.CALL_GAP = 12, 2   -- the icon, and the room left before the mob's name
+
+-- The glossary index the window shows for a mob's key, or false: Data/CallIcons.lua's choice, so the icon of that mob's
+-- plate. Nothing with the `callicons` switch off (CI-09), with `plates.callIconsWindow` off (a missing key is on) or
+-- during the demo (NP-11).
+function Widgets.CallOf(mobKey)
+	local Calls = ns.CallIcons
+	if not (Calls and Calls.on and mobKey) then return false end
+	if ns.Demo and ns.Demo.IsActive() then return false end
+	local Config = ns.Config
+	if Config and Config.db and Config:Get("account.settings.plates.callIconsWindow") == false then return false end
+	return Calls.ForKey(mobKey)
+end
+
+-- The glossary's word of an index, in the language on screen.
+function Widgets.CallName(index)
+	return L["CALL_ICON_" .. Assets.callIcons[index]:upper()]
+end
+
+local CallMark = {}
+
+-- Shows the icon of `index` (false: nothing), or in "words only" its glossary word, cut at `most`, both in the icon's
+-- colour token. Returns the room it takes before the mob's name, the gap included: 0 when nothing shows. Written only
+-- when the icon, the marks or the cut change.
+function CallMark:Set(index, most)
+	if not index then
+		if self:IsShown() then self:Hide() end
+		return 0
+	end
+	local mode = Theme.MarksMode()
+	if self.index ~= index or self.mode ~= mode or self.most ~= most then
+		self.index, self.mode, self.most = index, mode, most
+		local token = Theme.CALL_TOKENS[index]
+		local words = mode == "text"
+		local width = Widgets.CALL_SIZE
+		if words then
+			local word = self.word
+			if not word then
+				word = Theme.NewText(self, "Row", token)
+				if word.SetWordWrap then word:SetWordWrap(false) end
+				word:SetJustifyH("LEFT")
+				word:SetPoint("LEFT", self, "LEFT", 0, 0)
+				self.word = word
+			end
+			Theme.Text(word, token)
+			word:SetText(Widgets.CallName(index))
+			word:SetWidth(0)
+			width = word:GetStringWidth() + 1
+			if most then width = min(width, most) end
+			word:SetWidth(width)
+		else
+			local icon = self.icon
+			if not icon then
+				icon = self:CreateTexture(nil, "ARTWORK")
+				icon:SetTexture(Assets.textures.call_icons.path)
+				icon:SetSize(Widgets.CALL_SIZE, Widgets.CALL_SIZE)
+				icon:SetPoint("LEFT", self, "LEFT", 0, 0)
+				self.icon = icon
+			end
+			icon:SetTexCoord(Assets.CallIconCoords(Assets.callIcons[index]))
+			Theme.Tint(icon, token)
+		end
+		if self.icon then self.icon:SetShown(not words) end
+		if self.word then self.word:SetShown(words) end
+		self:SetWidth(width)
+		self.room = width + Widgets.CALL_GAP + (words and 2 or 0)
+	end
+	if not self:IsShown() then self:Show() end
+	return self.room
+end
+
+-- The mark of one place of the window. The caller anchors it and calls :Set; made only where an icon is first shown.
+function Widgets.CallMark(parent)
+	local f = CreateFrame("Frame", nil, parent)
+	f:SetSize(Widgets.CALL_SIZE, Widgets.CALL_SIZE)
+	f:EnableMouse(false)
+	f.index, f.mode, f.most, f.room = false, false, false, 0
+	f:Hide()
+	for name, fn in pairs(CallMark) do f[name] = fn end
+	return f
+end
+
 -- --- StateBadge -------------------------------------------------------------------------------------------------------
 
 Widgets.BADGE_HEIGHT, Widgets.BADGE_HEIGHT_LARGE = 14, 18   -- in a row; in the header of the mob

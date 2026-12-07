@@ -1463,8 +1463,29 @@ giocatore in un gruppo senza ruoli), così la card lo dice solo quando conta.
 | **Mai** | le targhe del gioco (NP-13), le targhe di un altro addon (§9: con un addon di targhe non ci sono le nostre e quindi nessuna icona), la chat, la striscia del Coach e i suoi avvisi, l'elenco della threat (sono giocatori), i riquadri del raid, i report, il replay, la timeline, le sessioni registrate, l'esportazione, la demo (NP-11) |
 
 - La riga dell'icona è tratteggiata nell'anteprima `call-icons` di M18.3 e disegnata sulle targhe in quelle di M18.5
-  (targhe con tre mob sciolti, nei tre temi e nelle due lingue, con nomi inventati).
+  (`call-view`: targhe con tre mob sciolti, nei tre temi e nelle due lingue, con nomi inventati).
 - Le parti di M14–M17 non cambiano posto: la riga dell'icona è nuova e sta sopra quella del consiglio.
+
+*Fatto in M18.5 (2026-12-07)*:
+
+- **La targa**: `AzerothThreatwarden_Plateswarden/UI/CallIcon.lua`. La riga sale sopra il consiglio solo sulle targhe
+  che **in quel momento** ne hanno uno (il campo `advice` della voce di PlateThreat), quindi si ridisegna anche a
+  `PLATE_THREAT_CHANGED`, oltre che a `CALL_ICONS_CHANGED`. `Plates.MODULE_API` resta 2: il modulo controlla da sé che
+  il core abbia le icone.
+- **La finestra** (Dungeon Focus nella scheda Monitor e nella finestra dei mob, intestazione del monitor):
+  `Widgets.CallOf` e `Widgets.CallMark` (`UI/Widgets/Threat.lua`), usati da `UI/FocusList.lua` e `UI/ThreatList.lua`.
+  L'icona prende il posto solo alla cella del nome: le altre colonne non si muovono. A `CALL_ICONS_CHANGED` si
+  riscrivono solo le celle dei nomi e l'intestazione. Il tooltip della riga e dell'intestazione dice *Icona di
+  chiamata: Onda (calcolata)* (`FOCUS_TIP_CALL`, CI-11).
+- **Solo parole** nella finestra: la parola del glossario nello stesso token dell'icona; resta intera e il nome del mob
+  prende quello che resta (sotto 16 punti non si scrive, resta nel tooltip; [Q109](SPEC-09-risks-open-questions.md)).
+- La barra del pull non ha icone. Un mob nella cui lista di threat il giocatore non c'è non ha icona (§16.7, prima
+  riga), né sulla targa né nella finestra.
+- **Chi ascolta**: le tre viste si registrano con `CallIcons.Listen(fn)`, che aggiunge l'ascoltatore a
+  `CALL_ICONS_CHANGED` solo quando la scelta è accesa (a `Enable`, prima della prima scelta): con l'interruttore spento
+  nessuno è in ascolto (CI-09).
+- **Costo**: il secondo con 40 targhe e le icone (§16.12) si misura con il disegno delle icone compreso: circa 190 000
+  istruzioni su 220 000 e nessun byte.
 
 ### 16.9 Il glossario: i requisiti per M18.3 ([Q102](SPEC-09-risks-open-questions.md))
 
@@ -1526,7 +1547,8 @@ ognuna), disegnate da `tools/make_media.py` (`draw_call_icon`) e in tabella in `
   chiavi nuove in `Config.PLATES_DEFAULTS`, **fuori dai profili per ruolo** (sono preferenze di vista: un tank e un DPS
   devono vedere le stesse icone).
 - Tutte e due spente: `Data/CallIcons.lua` non calcola nulla (nessun consumatore). Accesa solo la seconda: le icone si
-  calcolano dalle targhe (servono le loro chiavi e chi tiene i mob) e si mostrano solo nella finestra.
+  calcolano dalle targhe (servono le loro chiavi e chi tiene i mob) e si mostrano solo nella finestra. Le viste leggono
+  già le due chiavi da M18.5 (una chiave assente è accesa); M18.6 aggiunge i valori predefiniti e i controlli.
 - **Card *Plateswarden***: i due controlli dopo *Advice above the name*, solo con l'interruttore `callicons`; sotto, il
   **glossario** (ogni icona con il suo nome nella lingua del client) e la riga del motivo quando nessuna icona è
   possibile (`no-tank`, `no-identity` di §16.7). Chiavi `PLATES_CALL_ICONS`, `PLATES_CALL_ICONS_WINDOW`,
@@ -1572,7 +1594,8 @@ Il secondo di §16.12 con 10 mob sciolti e 10 cambi di chi li tiene, misurato of
   secondo con 40 targhe di §15.9, con 10 mob sciolti e 10 cambi di chi tiene il mob, resta dentro il limite dei dati di
   PlateThreat (**220 000** istruzioni, 0 byte; `Tests/long/test_plate_budget.lua`).
 - **Il disegno**: una texture per targa, cambiata solo a `CALL_ICONS_CHANGED`; il secondo con 40 targhe resta nei tre
-  tick di §15.9 (**660 000**, `Tests/test_plate_frame.lua`).
+  tick di §15.9 (**660 000**, `Tests/test_plate_frame.lua`). *Misurato in M18.5*: un secondo con 40 targhe, tutte con
+  un'icona, 10 icone che cambiano e 10 righe del consiglio che vanno e vengono, circa 477 000 istruzioni.
 
 ### 16.13 Moduli e test per step
 
@@ -1581,7 +1604,7 @@ Il secondo di §16.12 con 10 mob sciolti e 10 cambi di chi li tiene, misurato of
 | **M18.2** | il probe: `tools/probe/` (P17), il suo stub, `tools/check_probe.py`, la guida e il modello dei risultati | i controlli del probe e il suo giro finto; nessun GUID nell'esportazione; fatto in M18.2 (come lo legge il probe: SPEC-08 sotto la tabella di P17) |
 | **M18.3** | `tools/make_media.py` (le forme), `Media/`, `UI/Assets.lua`, `UI/Theme.lua` (`call-<id>`), `Locales/` (`CALL_ICON_*`), `Data/CallIcons.lua` (solo `ORDER`), l'anteprima del glossario | aggiunte a `test_assets.lua`, `test_theme.lua` (i token e il contrasto in ogni tavolozza), `test_locales.lua`, `test_ui_texts.lua` (i nomi nei 60 punti); `tools/check_addon.py` |
 | **M18.4** | `Core/Features.lua` (`callicons`), `Data/CallIcons.lua` (`Value`, `Prefer`, `Assign`, l'insieme, `HOLD`, i motivi, `CALL_ICONS_CHANGED`, la riga di `/atw debug`), `Data/PlateThreat.lua` (i quattro campi, il segnale, `holderPet`), il client finto (GUID delle targhe) | `test_call_icons.lua`: i vettori di §16.3; `Assign` con tutte le permutazioni di cinque mob; due client simulati con targhe uguali e diverse (l'esempio di §16.5); ogni motivo di §16.7; `HOLD` e la resa subito al tank; fine del combattimento; una targa riusata; interruttore spento come la `v0.17.0`. Aggiunte a `test_plate_threat.lua`, `test_features.lua`, `test_diagnostics.lua`, `Tests/long/test_plate_budget.lua` (il costo) |
-| **M18.5** | `AzerothThreatwarden_Plateswarden/UI/CallIcon.lua` (nuovo, o una parte di `UI/PlateThreat.lua`), `UI/FocusList.lua`, l'intestazione del monitor, le anteprime | `test_call_icon_view.lua` (con il modulo: il posto con e senza consiglio, *Words only*, la stessa icona sulla targa e nella finestra, via subito al tank); aggiunte a `test_plate_frame.lua` (il costo), `test_focus_list.lua`, `test_marks.lua` |
+| **M18.5** | `AzerothThreatwarden_Plateswarden/UI/CallIcon.lua` (nuovo), `UI/Plates.lua` e il `.toc` del modulo, `UI/Widgets/Threat.lua` (`CallOf`, `CallMark`), `UI/FocusList.lua`, `UI/ThreatList.lua` (l'intestazione), `Locales/` (`FOCUS_TIP_CALL`), l'anteprima `call-view` | `test_call_icon_view.lua` (con il modulo: il posto con e senza consiglio, *Words only*, la stessa icona sulla targa e nella finestra, via subito al tank); aggiunte a `test_plate_frame.lua` (il costo), `test_focus_list.lua`, `test_marks.lua` |
 | **M18.6** | `Core/Config.lua` (le due chiavi), `UI/Settings.lua` (la card con il glossario e il motivo), `Locales/`, il manuale (*Plateswarden*, *Limits and Compatibility*, *Settings*, nelle due lingue) | aggiunte a `test_settings.lua`, `test_config.lua`, `test_profiles.lua` (fuori dai profili), `test_ui_texts.lua` |
 | **M18.7** | `docs/checklists/M18.md` | — |
 

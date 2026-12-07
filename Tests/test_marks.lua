@@ -552,3 +552,41 @@ describe("on the plates (M15.3, SPEC-10 §15.4)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("the call icon (M18.5, SPEC-10 §16.8, CI-07)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, multitarget = true, recording = false, accessibility = true, zeroclutter = false,
+			plates = true, platethreat = true, callicons = true }
+	end)
+
+	it("is the icon with the default marks and icons only, the glossary's word in words only", function()
+		local p = pull()
+		Mock.plates.Show("nameplate1", "loose")
+		wide()
+		truthy(Mock.ns.FocusList.SetOpen(true))
+		p:to(6)
+		wide()
+		-- the mock's own GUIDs may not have a creature's form: the choice is test_call_icons.lua's, so it is written here
+		Mock.ns.CallIcons.ForKey = function(key) return key == "mob:" .. Mock.units.Get("loose").guid and 1 or false end
+		local function mark()
+			for _, w in ipairs(F().rows) do
+				if w:IsShown() and w.name and w.call then return w.call end
+			end
+		end
+		for _, mode in ipairs({ "both", "text", "icons" }) do
+			marks(mode)
+			Mock.ns.Bus.Emit("CALL_ICONS_CHANGED")
+			local call = mark()
+			truthy(call and call:IsShown(), mode)
+			if mode == "text" then
+				eq(call.word:GetText(), L().CALL_ICON_FLAME)
+				truthy(call.word:IsShown())
+				falsy(call.icon and call.icon:IsShown())
+			else
+				truthy(call.icon:IsShown(), mode)
+				falsy(call.word and call.word:IsShown(), mode)
+			end
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)

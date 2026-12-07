@@ -21,6 +21,9 @@
 -- ("~4 s" with the predict icon, "—" without a time, nothing on an unknown row), its tooltip the time, trend, raw
 -- percentage, net threat and age with their categories, and the pull bar the time of the nearest pull. The fields are
 -- Data/MobRisk.lua's; nothing is computed here. Off, the list and the bar are as without it.
+-- With the `callicons` switch (M18.5, SPEC-10 §16.8) a mob whose plate has a call icon shows it before its name
+-- (Widgets.CallOf: the same index as the plate), in "words only" its glossary word instead, and its tooltip the word;
+-- at CALL_ICONS_CHANGED only those cells are written again.
 -- During the demo the sources are the invented ones (Core/Demo.lua) and a mob cannot be pinned.
 -- With zero-clutter (SPEC-03 §7.4) the bar and the list may be out (FocusList.Placed): the tracker reads as before.
 -- With the mob window on (M11.1b, SPEC-07 §2.10; UI/MobWindow.lua) the Monitor tab keeps the pull bar only: a click on
@@ -43,6 +46,8 @@ FocusList.POOL = 12
 FocusList.RESORT = 1        -- seconds between two automatic orderings (as MON-13)
 FocusList.PULL_WIDTH = 34   -- the *Pull in* column (SPEC-07 §8.8)
 FocusList.PULL_ICON = 8     -- its predict icon, left of it (10 in the pull bar)
+FocusList.NAME_LEAST = 16   -- the narrowest name drawn after a call word (M18.5)
+FocusList.CALL_SETTING = "account.settings.plates.callIconsWindow"
 
 local MOBS_PREFIX = "account.settings.mobs."
 local STATE_ID = { SAFE = "safe", WARNING = "warning", DANGER = "danger", UNKNOWN = "unknown" }
@@ -334,6 +339,8 @@ function FocusList.RowTooltip(entry, now, standalone)
 	local kind = classification and CLASSIFICATION[classification]
 	local lines = { kind and (name .. " · " .. L[kind]) or name }
 	if demoOn() then lines[#lines + 1] = L.MON_DEMO_TIP end
+	local call = Widgets.CallOf(entry.key)
+	if call then lines[#lines + 1] = L.FOCUS_TIP_CALL:format(tagged(Widgets.CallName(call), "calculated")) end
 	local state = entry.state or "UNKNOWN"
 	local unknown = state == "UNKNOWN"
 	local def = Theme.State(STATE_ID[state])
@@ -770,24 +777,8 @@ function Focus:FillRow(w, entry, now)
 	show(w.dashes[1], unknown)
 	show(w.dashes[2], unknown)
 
-	local name, classification = mobName(entry.key)
-	local sub = classification and CLASSIFICATION[classification] and L[CLASSIFICATION[classification]] or nil
-	local age = (entry.observedAt or 0) > 0 and now - entry.observedAt or 0
-	if not unknown and age > 1 then sub = L.FOCUS_SHORT_AGE:format(age) end
 	ink(w.name, unknown and "text-3" or "text-1")
-	setText(self, w.name, name)
-	local withSub = sub ~= nil and not unknown and w.nameWidth >= 80
-	show(w.sub, withSub)
-	if withSub then setText(self, w.sub, sub) end
-	local key = name .. (withSub and sub or "")
-	if w.nameKey ~= key then
-		w.nameKey = key
-		local width = w.nameWidth
-		if withSub then width = max(30, width - (w.sub:GetStringWidth() or 0) - 4) end
-		place(w.name, w, c.nameX, 0)
-		w.name:SetWidth(min((w.name:GetStringWidth() or 0) + 1, width))
-		if withSub then place(w.sub, w, c.nameX + w.name:GetWidth() + 4) end
-	end
+	self:FillName(w, entry, now, unknown)
 
 	show(w.why, unknown)
 	local holder, icon, closest, percent, above = nil, nil, nil, nil, nil
@@ -817,6 +808,64 @@ function Focus:FillRow(w, entry, now)
 	if c.pullX or w.pull then self:FillPull(w, entry, unknown) end
 	if Widgets.Tooltip.Owner() == w then
 		Widgets.Tooltip.Show(w, FocusList.RowTooltip(entry, now, self.standalone), "TOP")
+	end
+end
+
+-- The name cell of a row: the mob's call icon (SPEC-10 §16.8) when its plate has one, the mob's name and, where there
+-- is room, its kind or the age of the read. The call's glossary word ("words only") is what the group says, so it stays
+-- whole where it fits the cell and the name takes what is left: below NAME_LEAST the name is not drawn (the tooltip
+-- keeps it).
+function Focus:FillName(w, entry, now, unknown)
+	local c = self.columns
+	local name, classification = mobName(entry.key)
+	local sub = classification and CLASSIFICATION[classification] and L[CLASSIFICATION[classification]] or nil
+	local age = (entry.observedAt or 0) > 0 and now - entry.observedAt or 0
+	if not unknown and age > 1 then sub = L.FOCUS_SHORT_AGE:format(age) end
+	local index = Widgets.CallOf(entry.key)
+	local room = 0
+	if index and not w.call then
+		w.call = Widgets.CallMark(w)
+		w.callAt = false
+	end
+	if w.call then
+		room = w.call:Set(index, w.nameWidth)
+		if index and w.callAt ~= c.nameX then
+			w.callAt = c.nameX
+			place(w.call, w, c.nameX)
+		end
+	end
+	local free = w.nameWidth - room
+	local drawn = room == 0 or free >= FocusList.NAME_LEAST
+	setText(self, w.name, name)
+	show(w.name, drawn)
+	local withSub = sub ~= nil and not unknown and free >= 80
+	show(w.sub, withSub)
+	if withSub then setText(self, w.sub, sub) end
+	local key = name .. (withSub and sub or "")
+	if w.nameKey ~= key or w.nameRoom ~= room then
+		w.nameKey, w.nameRoom = key, room
+		local width = max(1, free)
+		if withSub then width = max(30, width - (w.sub:GetStringWidth() or 0) - 4) end
+		place(w.name, w, c.nameX + room, 0)
+		w.name:SetWidth(min((w.name:GetStringWidth() or 0) + 1, width))
+		if withSub then place(w.sub, w, c.nameX + room + w.name:GetWidth() + 4) end
+	end
+end
+
+-- The call icons changed (CALL_ICONS_CHANGED): the name cells of the rows on screen, nothing else.
+function Focus:Calls()
+	local MT = tracker()
+	if not MT or not self.columns or not self.open then return end
+	local now = Compat.Now()
+	for i = 1, self.shownRows do
+		local w = self.rows[i]
+		local entry = w and w.key and MT.Get(w.key)
+		if entry then
+			self:FillName(w, entry, now, (entry.state or "UNKNOWN") == "UNKNOWN")
+			if Widgets.Tooltip.Owner() == w then
+				Widgets.Tooltip.Show(w, FocusList.RowTooltip(entry, now, self.standalone), "TOP")
+			end
+		end
 	end
 end
 
@@ -1049,6 +1098,15 @@ if ns.Bus then
 		local v = view()
 		if v and v.focus then v:Redraw() end
 	end)
+	-- the rows of the Monitor tab (UI/ThreatList.lua listens for its header) and of the mob window, while on screen
+	local function callRows()
+		local v = view()
+		if v and v.focus and v:IsVisible() then v.focus:Calls() end
+		for _, f in ipairs(FocusList.standalone) do
+			if f.list:IsVisible() then f:Calls() end
+		end
+	end
+	ns.CallIcons.Listen(callRows)
 	-- another fight (or the demo's): nothing of the order or the list stays
 	local function forget(f)
 		f.open, f.forceSort = f.standalone == true, true
@@ -1064,6 +1122,7 @@ if ns.Bus then
 	Bus.On("DEMO_CHANGED", reset)
 	Bus.On("CONFIG_CHANGED", function(path)
 		if type(path) ~= "string" then return end
+		if path == FocusList.CALL_SETTING then callRows() end
 		local moved = path == "char.ui.mobs.window"
 		if not moved and path:sub(1, #MOBS_PREFIX) ~= MOBS_PREFIX then return end
 		local v = view()

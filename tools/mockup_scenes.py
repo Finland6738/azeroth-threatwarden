@@ -57,8 +57,9 @@ def badge(state, large=False):
             f'{icon("state-" + state)}{esc(T(STATE_KEY[state]))}</span>')
 
 
-def mon_head(title, kind=None, state=None, tank=None, margin=None, holder=True):
-    mob = f'<div class="mob">{esc(title)}' + (f'<small>{esc(kind)}</small>' if kind else "") + "</div>"
+def mon_head(title, kind=None, state=None, tank=None, margin=None, holder=True, call=None):
+    lead = call_mark(call) if call is not None else ""   # the call icon of the monitored mob (M18.5)
+    mob = f'<div class="mob">{lead}{esc(title)}' + (f'<small>{esc(kind)}</small>' if kind else "") + "</div>"
     out = mob + (badge(state, True) if state else "")
     if tank:
         mark = f'<span style="color:var(--text-2);display:grid">{icon("tank")}</span>' if holder else ""
@@ -1133,14 +1134,22 @@ def pull_bar(count, state=None, word="", open_=False, text3=False):
             f'<span class="word" style="color:{ink}">{esc(word)}</span>{icon("arrow_down" if open_ else "chevron")}</div>')
 
 
+# The call icon before a mob's name in the window (M18.5, SPEC-10 §16.8): 12 points, its glossary colour.
+def call_mark(index, size=12):
+    name = lib.sheet_names("callIcons")[index]
+    return (f'<span style="display:inline-block;align-self:center;margin-right:2px;vertical-align:-2px">'
+            f'{_call_icon(index, size, lib.call_colours("standard")[name])}</span>')
+
+
 def focus_row(name, state, holder=None, tank=True, closest=None, percent=None, margin=None, why=None, me=False,
-              kind=None, pull=None):
+              kind=None, pull=None, call=None):
     width = 82 if lib.LANG[0] == "itIT" else 66
     unknown = state == "unknown"
     sub = f' <small>{esc(kind)}</small>' if kind else ""
     out = (f'<span class="stripe" style="background:var(--state-{state})"></span>'
            f'<span class="badgebox" style="width:{width}px;justify-content:flex-start">{badge(state)}</span>'
-           f'<span class="fname"{" style=\'color:var(--text-3)\'" if unknown else ""}>{esc(name)}{sub}</span>')
+           f'<span class="fname"{" style=\'color:var(--text-3)\'" if unknown else ""}>'
+           f'{call_mark(call) if call is not None else ""}{esc(name)}{sub}</span>')
     if unknown:
         out += f'<span class="fwhy">{esc(why)}</span><span class="fpct" style="color:var(--text-3)">{esc(T("FOCUS_UNKNOWN_MARK"))}</span>'
     else:
@@ -1628,8 +1637,9 @@ def plate_icon(name, size, colour):
 
 
 def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, target=False, cast=None,
-          health=0.7, slots=False, dashed=False, threat=None, risk=None):
-    """One plate at SPEC-10 §7.1 sizes times `z`; (x, y) is the top left corner of the health bar."""
+          health=0.7, slots=False, dashed=False, threat=None, risk=None, call=None, words=False):
+    """One plate at SPEC-10 §7.1 sizes times `z`; (x, y) is the top left corner of the health bar. `call` is the glossary
+    index of its call icon (M18.5, §16.8), in the advice's place or above it; `words` writes its name instead."""
     fill, back, disc, unknown = PLATE[colour], PLATE["back"], PLATE["disc"], PLATE["unknown"]
     if risk:   # *Colour health by threat risk*: the badge's state colour, bar and icon alike
         fill = f"var(--state-{risk})"
@@ -1677,7 +1687,21 @@ def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, 
                      f'font:500 {8 * z}px/1 Outfit,sans-serif;{HALO}">{esc(spell)}</div>{lock}</div>')
     if threat:
         parts.append(plate_threat(box, z, **threat))
+    if call is not None:
+        parts.append(plate_call(box, z, call, bool(threat and threat.get("advice")), words))
     return f'<div style="position:absolute;left:{x}px;top:{y}px">{"".join(parts)}</div>'
+
+
+def plate_call(box, z, index, raised, words):
+    name = lib.sheet_names("callIcons")[index]
+    colour = lib.call_colours("standard")[name]
+    top = -43 if raised else -29
+    if words:
+        body = (f'<span style="color:{colour};font:500 {10 * z}px/1 Outfit,sans-serif;white-space:nowrap;{HALO}">'
+                f'{esc(T("CALL_ICON_" + name.upper()))}</span>')
+    else:
+        body = _call_icon(index, round(14 * z), colour, halo=True)
+    return f'<div style="{box(30, top, 60, 14)}display:flex;justify-content:center;align-items:center">{body}</div>'
 
 
 def plate_threat(box, z, state, mark=False, number=None, why=None, arrow=False, predict=False, seconds=None,
@@ -1901,7 +1925,42 @@ def call_icons(theme):
     return "".join(out)
 
 
+def call_view(theme):
+    """M18.5, a damage dealer's pull with three loose mobs: left, the Monitor tab with the Dungeon Focus open, each loose
+    mob with its icon before its name and the monitored one in the header; right, their plates: the same icons, above the
+    advice or in its place, none on the mob the tank holds, and one plate with *Words only*."""
+    ids = lib.sheet_names("callIcons")
+    wave, leaf, tower = ids.index("wave"), ids.index("leaf"), ids.index("tower")
+    names = ("Ashfang Raider", "Dustplain Strider", "Ridgeback Prowler", "Gloomtide Warden")
+    rows = [focus_row(names[0], "danger", T("UNIT_YOU"), False, "Bram", 74, 26, call=wave, me=True),
+            focus_row(names[1], "danger", "Kor", False, "Bram", 81, 19, call=leaf),
+            focus_row(names[2], "danger", "Sela", False, "Bram", 66, 34, call=tower),
+            focus_row(names[3], "safe", "Bram", True, "Kor", 58, 42)]
+    head = mon_head(names[0], None, "danger", T("MON_TANK", T("UNIT_YOU")), call=wave)
+    body = head + pull_bar(4, "danger", T("FOCUS_BADGE_AGGRO", "Kor"), open_=True) + "".join(rows)
+    window = mon_window(theme, "live", body, T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 4, 8, 0.4))
+    z, x = 1.7, 880
+    plates = "".join([
+        plate(x, 130, z, names[0], "22", "hostile", health=.7, target=True, call=wave,
+              threat=dict(state="danger", number="100 %", mark=True, advice="COACH_SHORT_DANGER")),
+        plate(x, 265, z, names[1], "22", "hostile", health=.55, call=leaf,
+              threat=dict(state="safe", number="18 %")),
+        plate(x, 400, z, names[2], "21", "hostile", health=.9, call=tower, words=True,
+              threat=dict(state="safe", number="12 %")),
+        plate(x, 535, z, names[3], "23", "hostile", icon="star", health=.4,
+              threat=dict(state="safe", number="31 %")),
+    ])
+    return window + plates
+
+
 PLATE_KINDS = [
+    ("call-view", call_view, THEMES,
+     "The call icons on screen (M18, behind a switch): three loose mobs: left, the Dungeon Focus and the monitor's header; "
+     "right, the plates with the same icons, above the advice or in its place, one with Words only; the mob the tank holds "
+     "has none",
+     "Le icone di chiamata sullo schermo (M18, dietro un interruttore): tre mob sciolti: a sinistra il Dungeon Focus e "
+     "l'intestazione del monitor; a destra le targhe con le stesse icone, sopra il consiglio o al suo posto, una con "
+     "Solo parole; il mob che il tank tiene non ne ha"),
     ("call-icons", call_icons, THEMES,
      "The call icons (M18, behind a switch, not built yet): the twelve icons and their names; at the plate's size and in "
      "the Dungeon Focus; the colour-blind palettes; beside them, for comparison, the eight raid target markers of the "

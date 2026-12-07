@@ -672,6 +672,71 @@ describe("the cost (SPEC-10 §11)", function()
 		end)
 	end)
 
+	describe("with the threat and the call icons (M18.5, SPEC-10 §16.12)", function()
+		-- The second of §15.9 as above, plus the call icons: all 40 plates have one, 10 of them move to another icon
+		-- (the collision rule) and 10 advice lines come or go, which moves their icons. The three ticks stay (§16.12).
+		local THREE_TICKS = 660000
+		before_boot(function(M)
+			M.features = { plates = true, platethreat = true, callicons = true, multitarget = false }
+		end)
+
+		local slots, icons, ticks = {}, {}, 0
+		local function callSecond()
+			second()
+			ticks = ticks + 1
+			local list, Emit = R().TOKEN_LIST, Mock.ns.Bus.Emit
+			for i = 1, 40 do
+				local s = slots[list[i]]
+				s.number = 60 + (ticks + i) % 2
+				if i <= 10 then
+					s.state = (ticks % 2 == 0) and "SAFE" or "WARNING"
+					s.advice = (ticks % 2 == 0) and "COACH_SHORT_WARNING" or false
+				end
+				Emit("PLATE_THREAT_CHANGED", list[i])
+			end
+			for i = 1, 10 do
+				icons[list[i]] = (ticks + i) % 12 + 1
+				Emit("CALL_ICONS_CHANGED", list[i])
+			end
+		end
+
+		local function setup()
+			local list = R().TOKEN_LIST
+			for i = 1, 40 do
+				slots[list[i]] = { state = "SAFE", reason = false, holds = i % 4 == 0, number = 60, numberKind = "percent",
+					arrow = "up", low = false, timeIn = false, predict = false, advice = "COACH_SHORT_WARNING", tool = -1 }
+				icons[list[i]] = i % 12 + 1
+			end
+			Mock.ns.PlateThreat.Of = function(unit) return slots[unit] end
+			Mock.ns.PlateThreat.ToolFace = function() return "Feint", 132294, false, 25302 end
+			-- the choice itself is measured by Tests/long/test_plate_budget.lua: what each plate shows is written here
+			Mock.ns.CallIcons.Of = function(unit) return icons[unit] or false end
+			forty()
+			for i = 1, 40 do Mock.ns.Bus.Emit("PLATE_THREAT_CHANGED", list[i]) end
+			eq(Mock.ns.PlateCall.stats.built, 40)
+		end
+
+		it("stays within three ticks of the monitor in work for one second of 40 plates", function()
+			setup()
+			callSecond()
+			local work = T.instructions(function() for _ = 1, SECONDS do callSecond() end end) / SECONDS
+			T.log(("one second of 40 plates with call icons: %.0f instructions (budget %d)"):format(work, THREE_TICKS))
+			truthy(work <= THREE_TICKS, "instructions: " .. work)
+			eq(Mock.ns.Bus.errorCount, 0)
+		end)
+
+		it("draws an icon that moves without making anything", function()
+			setup()
+			for _ = 1, 3 do callSecond() end
+			local f = V().ForUnit("nameplate1")
+			local children, regions = select("#", f.call.holder:GetChildren()), select("#", f.call.holder:GetRegions())
+			for _ = 1, 12 do callSecond() end
+			eq(select("#", f.call.holder:GetChildren()), children)
+			eq(select("#", f.call.holder:GetRegions()), regions)
+			eq(Mock.ns.PlateCall.stats.built, 40)
+		end)
+	end)
+
 	it("turns on with 40 plates on screen within two ticks of the monitor", function()
 		setting("enabled", false)
 		for i = 1, 40 do show("nameplate" .. i, "m" .. i) end

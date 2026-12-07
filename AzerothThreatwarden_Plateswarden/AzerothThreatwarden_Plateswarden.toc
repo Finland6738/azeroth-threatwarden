@@ -16,4 +16,5 @@
 Module.lua
 UI\PlateParts.lua
 UI\PlateThreat.lua
+UI\CallIcon.lua
 UI\Plates.lua

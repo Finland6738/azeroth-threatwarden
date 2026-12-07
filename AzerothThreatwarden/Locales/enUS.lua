@@ -1192,6 +1192,7 @@ ns.Locale.Register("enUS", {
 	FOCUS_SHORT_OTHER = "Not available",
 	FOCUS_WHY_NO_TOKEN = "No unit names this mob now",
 	FOCUS_WHY_PENDING = "Waiting for a read",
+	FOCUS_TIP_CALL = "Call icon: %s",
 	FOCUS_TIP_HOLDER = "Held by: %s",
 	FOCUS_TIP_HOLDER_UNWATCHED = "Held by a unit not in the list",
 	FOCUS_TIP_CLOSEST = "Closest: %s",

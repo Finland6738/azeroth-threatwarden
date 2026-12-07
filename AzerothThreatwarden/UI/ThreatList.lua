@@ -855,16 +855,36 @@ local function drawHeader(view, situation)
 	local pinWidth = pinned and view.pinWidth or 0
 	if view.headerPinned ~= pinned then
 		view.headerPinned = pinned
+		view.mobRoom = nil   -- the name moves (below)
+	end
+	-- the call icon of the monitored mob before its name, when its plate has one (M18.5, SPEC-10 §16.8)
+	local call = (situation == "list" or situation == "unavailable") and Widgets.CallOf(ns.TargetTracker.mobKey) or false
+	if call and not view.call then
+		view.call = Widgets.CallMark(view.header)
+		view.callAt = false
+	end
+	local room = 0
+	if view.call then
+		room = view.call:Set(call, view.mobMax - pinWidth)
+		if call and view.callAt ~= pinWidth then
+			view.callAt = pinWidth
+			view.call:ClearAllPoints()
+			view.call:SetPoint("TOPLEFT", view.header, "TOPLEFT", pinWidth, -2)
+		end
+	end
+	view.callIndex = call
+	if view.mobRoom ~= room then
+		view.mobRoom = room
 		view.mobLayout = nil
 		view.mob:ClearAllPoints()
-		view.mob:SetPoint("TOPLEFT", view.header, "TOPLEFT", pinWidth, -1)
+		view.mob:SetPoint("TOPLEFT", view.header, "TOPLEFT", pinWidth + room, -1)
 	end
 	if view.mob.shownText ~= title or view.mobLayout ~= view.layoutVersion then
 		setText(view, view.mob, title)
 		-- as wide as its text (the kind sits right after it), cut when it does not fit
 		view.mobLayout = view.layoutVersion
 		view.mob:SetWidth(0)
-		view.mob:SetWidth(min(view.mob:GetStringWidth() + 1, view.mobMax - pinWidth))
+		view.mob:SetWidth(min(view.mob:GetStringWidth() + 1, max(1, view.mobMax - pinWidth - room)))
 	end
 	show(view.class, class ~= nil)
 	if class then setText(view, view.class, class) end
@@ -910,6 +930,9 @@ function View:HeaderTooltip()
 	local State = ns.ThreatState
 	local lines = { self.title }
 	local own = situation == "list" and State.self or nil
+	if self.callIndex then
+		lines[#lines + 1] = L.FOCUS_TIP_CALL:format(L.TIP_TAGGED:format(Widgets.CallName(self.callIndex), L.CAT_CALCULATED))
+	end
 	if situation == "unavailable" then
 		lines[#lines + 1] = L.TIP_STATE_UNKNOWN:format(L.STATE_UNKNOWN)
 		lines[#lines + 1] = why(State.modeReason)
@@ -1297,10 +1320,19 @@ function View:ApplyMarks()
 	local words = mode == "text"
 	self.pinWidth = words and Widgets.MarkWidth("pin") + 4 or 14
 	self.unpin:SetWidth(self.pinWidth)
-	self.headerPinned, self.mobLayout = nil, nil
+	self.headerPinned, self.mobLayout, self.mobRoom = nil, nil, nil
 	self.tank:ClearAllPoints()
 	self.tank:SetPoint("TOPLEFT", self.header, "TOPLEFT", words and 0 or 14, -20)
 	self.layoutVersion = self.layoutVersion + 1
+end
+
+-- The call icons changed (CALL_ICONS_CHANGED): the header only when the monitored mob's icon did. The rows of the
+-- Dungeon Focus are UI/FocusList.lua's.
+function View:CallsChanged()
+	if not self.columns or not self.situation or not self:IsVisible() then return end
+	local situation = self.situation
+	local call = (situation == "list" or situation == "unavailable") and Widgets.CallOf(ns.TargetTracker.mobKey) or false
+	if call ~= (self.callIndex or false) then drawHeader(self, situation) end
 end
 
 -- Draws the view from the Data modules. A hidden view only notes that it is out of date.
@@ -1529,6 +1561,11 @@ if ns.Bus then
 		if view then view:PreAggroUpdated() end
 	end)
 	Bus.On("THEME_CHANGED", redraw)
+	local function callHeader()
+		local view = ThreatList.view
+		if view then view:CallsChanged() end
+	end
+	ns.CallIcons.Listen(callHeader)
 	Bus.On("DEMO_CHANGED", function()
 		local view = ThreatList.view
 		if view then
@@ -1557,6 +1594,7 @@ if ns.Bus then
 	end)
 	Bus.On("CONFIG_CHANGED", function(path)
 		if path == "account.settings.animations" then readAnimations() end
+		if path == ns.FocusList.CALL_SETTING then callHeader() end
 		if path == HEAT_PATH then
 			readHeat()
 			if not heatOn then Heatmap.Reset() end

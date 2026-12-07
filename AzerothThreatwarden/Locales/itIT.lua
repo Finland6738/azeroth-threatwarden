@@ -1191,6 +1191,7 @@ ns.Locale.Register("itIT", {
 	FOCUS_SHORT_OTHER = "Non disponibile",
 	FOCUS_WHY_NO_TOKEN = "Nessuna unità indica ora questo mob",
 	FOCUS_WHY_PENDING = "In attesa di una lettura",
+	FOCUS_TIP_CALL = "Icona di chiamata: %s",
 	FOCUS_TIP_HOLDER = "Lo tiene: %s",
 	FOCUS_TIP_HOLDER_UNWATCHED = "Lo tiene un'unità non in elenco",
 	FOCUS_TIP_CLOSEST = "Il più vicino: %s",

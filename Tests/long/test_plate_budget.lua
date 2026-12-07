@@ -12,7 +12,8 @@
 --
 -- With the call icons (M18.4, SPEC-10 §16.12) the same second is measured again with ten loose mobs and ten changes of
 -- who holds a mob: the player (not a tank, a tank in the party) holds ten mobs and ten others flip between the player and
--- the tank, so that Data/CallIcons.lua chooses again at each pass; its work is counted with the data's, same budget.
+-- the tank, so that Data/CallIcons.lua chooses again at each pass; its work is counted with the data's, same budget, and
+-- so is the drawing of the icons on the module's plates (M18.5, UI/CallIcon.lua).
 --
 -- The threat functions of the client and the two secrecy predictions are replaced by answers from arrays made once (as
 -- Tests/lib/raid.lua does), so that what is measured is the addon. The handlers of the module are called directly
@@ -229,6 +230,19 @@ describe("the limit of the data with the call icons (SPEC-10 §16.12, M18.4)", f
 		Mock.ns.Scheduler.Stop("threat")
 		-- what is measured is the data's work: the drawing of the badges that flip is Tests/test_plate_frame.lua's
 		Mock.ns.PlateBadges.Update = function() end
+		-- The call icons are drawn (M18.5). Moving the row and writing the image's cell and colour make a table in the mock
+		-- client and none in the game: those writes alone do nothing here, so that what the bytes count is the addon.
+		local Call, quiet = Mock.ns.PlateCall, {}
+		local draw, nothing = Call.Update, function() end
+		Call.Update = function(f)
+			draw(f)
+			local c = f.call
+			if c and c.icon and not quiet[c] then
+				quiet[c] = true
+				c.holder.SetPoint, c.icon.region.SetTexCoord, c.icon.region.SetVertexColor = nothing, nothing, nothing
+				for k = 1, #c.icon.copies do c.icon.copies[k].SetTexCoord = nothing end
+			end
+		end
 		local CI = Mock.ns.CallIcons
 		truthy(CI.on)
 		local flip = false
@@ -248,6 +262,7 @@ describe("the limit of the data with the call icons (SPEC-10 §16.12, M18.4)", f
 		end
 		for _ = 1, 10 do second() end
 		truthy(CI.Count() >= 10, "the loose mobs have their icons: " .. CI.Count())
+		truthy(next(quiet), "and the plates draw them")
 		local updates = CI.stats.updates
 		local work = T.instructions(function() for _ = 1, SECONDS do second() end end) / SECONDS
 		T.log(("one second with 40 plates and the call icons: %.0f instructions (budget %d), %.1f choices"):format(work,

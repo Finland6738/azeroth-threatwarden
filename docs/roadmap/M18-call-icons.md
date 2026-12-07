@@ -13,7 +13,8 @@ game icon.
 
 *State (2026-12-07): M18.1 done (the specification, SPEC-10 §16; probe question P17 in SPEC-08 §1; ADR 0027); M18.2
 done (P17 in the probe, not run in the game); M18.3 done (the icons, their colours and the glossary); M18.4 done (the
-loose mobs and the choice of the icon, behind the `callicons` switch, off). The addon shows nothing of it yet.*
+loose mobs and the choice of the icon, behind the `callicons` switch, off); M18.5 done (the icon on the plates, in
+the Dungeon Focus and in the monitor's header). With the switch off the addon shows nothing of it.*
 
 > **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
 > più facile chiamare il target (le icone non devono essere icone già in uso nel gioco)» (*we could also add icons with
@@ -200,9 +201,20 @@ are those of the release before and nothing more is read.
   mob, where SPEC-10 §16 says it is useful; *Words only* shows the glossary name instead of the icon; previews with
   three loose mobs.
 - Done when:
-  - [ ] The plate, the Dungeon Focus and the header show the same icon for the same mob; it goes at once when the tank
+  - [x] The plate, the Dungeon Focus and the header show the same icon for the same mob; it goes at once when the tank
     holds the mob; nothing is drawn on the game's plates; the cost of a second with 40 plates stays within the budget
     of SPEC-10 §15.9.
+- *Done (2026-12-07)*: the module's `UI/CallIcon.lua` (14 points, centred above the bar, above the advice line or in
+  its place, glossary colour and halo, *Words only* the word at most 60 wide; told by `UI/Plates.lua` at
+  `CALL_ICONS_CHANGED` and `PLATE_THREAT_CHANGED`); in the core `Widgets.CallOf` and `Widgets.CallMark`, used by the
+  Dungeon Focus rows (Monitor tab and mob window) and the monitor's header, with the tooltip line `FOCUS_TIP_CALL`.
+  The views already follow `plates.callIcons` and `plates.callIconsWindow` (M18.6 adds the keys' defaults and the
+  controls). New owner question Q109 (*Words only* in a narrow name column: the word wins over the mob's name).
+  `test_call_icon_view.lua`, additions to `test_plate_frame.lua` (about 477 000 instructions of 660 000),
+  `test_focus_list.lua` and `test_marks.lua`; preview `call-view`. The views listen through `CallIcons.Listen` (new in
+  `Data/CallIcons.lua`), so that with the switch off nothing listens (CI-09), and the long measure of a second with 40
+  plates now counts the drawing of the icons too (about 190 000 instructions of 220 000, no bytes). The manual is
+  M18.6's: with the switch off nothing changes on screen. Nothing verified in game.
 - Tests: `test_call_icon_view.lua` (with the module loaded); additions to `test_plate_frame.lua` (the cost),
   `test_focus_list.lua`, `test_marks.lua` (*Words only*).
 - Real client: a pull with loose mobs as tank and as DPS: is the icon readable among many plates and in the Dungeon

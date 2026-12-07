@@ -68,6 +68,7 @@ describe("loading the addon", function()
 			-- the module of the drawn plates, after the core (ADR 0026)
 			"AzerothThreatwarden_Plateswarden/Module.lua", "AzerothThreatwarden_Plateswarden/UI/PlateParts.lua",
 			"AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua",
+			"AzerothThreatwarden_Plateswarden/UI/CallIcon.lua",
 			"AzerothThreatwarden_Plateswarden/UI/Plates.lua",
 		})
 	end)

@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.18.0`, behind the `callicons` switch)
 
+- M18.5: the **call icon on screen** (still behind the `callicons` switch, off). On a Plateswarden plate the icon of a
+  loose mob sits in a row of its own, centred above the bar: above the advice line when the plate has one, in its place
+  when not; 14 points, in its glossary colour with the same halo as the plate's other icons. The Dungeon Focus (in the
+  Monitor tab and in the mob window) shows the same icon before the mob's name, and the monitor's header before the
+  monitored mob's; their tooltips name it (*Call icon: Wave (calculated)*). With *Words only* the glossary word takes
+  the icon's place; in a narrow name column the word stays whole and the mob's name takes what is left (Q109). An icon
+  goes at once when the tank takes the mob back, when its plate goes and at the end of the fight. Nothing is ever drawn
+  on the game's plates, and the pull bar has no icons. The views follow `plates.callIcons` and `plates.callIconsWindow`
+  (their controls come with M18.6). A second with 40 plates that all show an icon stays within three ticks of the
+  monitor. Design preview `call-view`. Nothing verified in game yet.
 - M18.4: **loose mobs and the choice of the call icon** (core only, behind the new `callicons` switch, off; nothing on
   screen changes yet). A mob is loose when it is engaged, the unit holding it is known and is not a designated tank,
   a designated tank is in the group and it is not the player's pet. Each client gives every loose mob an icon of the
