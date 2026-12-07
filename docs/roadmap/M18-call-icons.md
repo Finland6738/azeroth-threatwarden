@@ -11,7 +11,8 @@ two mobs, different from each other, without any addon message; each icon goes a
 mob whose identity or holder the client cannot read shows **no** icon, never a guessed one; no icon looks like a
 game icon.
 
-*State (2026-12-06): planned, nothing is built yet. The chain runs M15.7, then M17.2–M17.6, then M18 (SPEC-00 D63).*
+*State (2026-12-07): M18.1 done (the specification, SPEC-10 §16; probe question P17 in SPEC-08 §1; ADR 0027). Nothing
+is built yet.*
 
 > **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
 > più facile chiamare il target (le icone non devono essere icone già in uso nel gioco)» (*we could also add icons with
@@ -79,10 +80,24 @@ are those of the release before and nothing more is read.
   a new ADR (*call icons are chosen from the mob's identity, never sent*), SPEC-00 §1 and §5, SPEC-01 (module, Bus
   event, switch, Compat rows).
 - Done when:
-  - [ ] Every part has a verdict with its source; the collision rule and the unknown cases are written with an example;
+  - [x] Every part has a verdict with its source; the collision rule and the unknown cases are written with an example;
     two clients with the same visible plates provably pick the same icons (a pure function of the GUIDs and the set
     of loose mobs); P17 is written or the dump settles it; `check_docs.py` passes.
 - Real client: none (specification).
+- *Done (2026-12-07)*: SPEC-10 §16 (rules CI-01–CI-11; the feasibility table: the GUID readable where the game allows
+  it, P17; `UnitCreatureID` and `GetCreatureID` give only the kind of creature, `UnitIsUnit` only compares on one
+  client; who holds the mob from the monitor and the tracker, from the player's own read only when the player holds
+  it; *loose* is the mob's fact, Q100); the stable value from the GUID's spawn part (`CallIcons.Value`: hexadecimal
+  modulo 65521, mixed by 40503; `Prefer` = value mod n + 1) with 12 test vectors; the two-pass collision rule
+  (`Assign`) with the example of two clients that see different plates; the icon released at once to a tank, after
+  `HOLD` = 2 s when the holder becomes unknown; the reasons for no icon (`no-identity`, `not-creature`, `form`,
+  `holder-unknown`, `no-tank`, `pet`, `full`); the icon in its own 14-point row above the advice, in the Dungeon Focus
+  and the monitor's header, never elsewhere; the glossary's requirements for M18.3; the keys
+  `settings.plates.callIcons` and `callIconsWindow`; the Bus event `CALL_ICONS_CHANGED`; cost (no read of its own) and
+  tests per step. Probe question P17 in SPEC-08 §1 (the dump cannot say when identity is secret on the plates).
+  ADR 0027; SPEC-00 §1, §5 and D64; SPEC-01 (module, Bus event, switch, Compat rows); SPEC-02 §3.18; new owner questions
+  Q107 (an icon may change while its mob stays loose, for the same icons everywhere) and Q108 (no icon on a mob a pet
+  holds); Q100, Q101 and Q103 applied.
 
 ### M18.2 — Probe check P17: the mob's identity on the plates
 - Branch: `step/m18-2-probe-p17`

@@ -12,7 +12,7 @@
 > che aspettano il probe sono marcate **[probe P14]**. §15 (la threat sulle targhe) è scritto in **M15.1** (2026-12-03).
 > *2026-12-06*: per la decisione del proprietario D61 ([Q82](SPEC-09-risks-open-questions.md)) il consiglio sopra il
 > nome va su **ogni** targa in WARNING o DANGER (§15.7, PT-08; costruito da M15.7); §16 (le icone di chiamata, D62,
-> milestone [M18](../roadmap/M18-call-icons.md)) è pianificato e lo scrive M18.1.
+> milestone [M18](../roadmap/M18-call-icons.md)) è scritto in **M18.1** (2026-12-07), con la domanda del probe **P17**.
 
 Threatwarden disegna le **sue** targhe per i nemici al posto di quelle del gioco: la barra della vita, il nome, il
 livello, l'icona di classificazione su un dischetto a cavallo del bordo sinistro, il marker del raid, il segno del
@@ -1241,13 +1241,19 @@ al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
 
 ## 16. Le icone di chiamata (M18)
 
-> **Pianificata il 2026-12-06** dalla decisione del proprietario D62 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni));
-> la scrive **M18.1** (fattibilità contro il dump, la domanda del probe P17, le regole), con le risposte proposte
-> [Q100–Q103](SPEC-09-risks-open-questions.md). Milestone [M18](../roadmap/M18-call-icons.md), interruttore
-> `callicons` (spento fino a M18.R). Nulla è costruito.
+> Scritta in **M18.1** (2026-12-07) **prima** del probe (D7, come §1–§15), contro il dump di Forever
+> (`../WoW-Addons/docs/api.json`, interfaccia 16001, build 70170; consultato il 2026-12-07, mai copiato,
+> [ADR 0002](../adr/0002-wow-forever-target-and-api-dump.md)) e la nuova domanda del probe **P17**
+> ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p17--lidentità-del-mob-sulle-targhe)). Decisione del proprietario D62
+> ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)); risposte proposte
+> [Q100–Q103](SPEC-09-risks-open-questions.md) (Q100, Q101 e Q103 applicate qui, Q102 da M18.3), nuove
+> [Q107–Q108](SPEC-09-risks-open-questions.md); [ADR 0027](../adr/0027-call-icons-are-chosen-from-the-mobs-identity-never-sent.md);
+> milestone [M18](../roadmap/M18-call-icons.md). Dietro l'interruttore **`callicons`** (nuovo in M18.4, spento fino a
+> M18.R), che vale solo con `plates` e `platethreat`. Le righe che aspettano il probe sono marcate **[probe P17]**.
 
 Le parole del proprietario: «potremmo aggiungere anche delle icone creando un glossario così è più facile chiamare il
-target (le icone non devono essere icone già in uso nel gioco)». Le sue risposte, che M18.1 trasforma in regole:
+target (le icone non devono essere icone già in uso nel gioco)». Le sue risposte (D62), che questa sezione trasforma in
+regole:
 
 - l'icona viene **dal mob stesso**: chi ha Threatwarden vede la stessa icona sullo stesso mob, **senza messaggi** fra
   giocatori ([ADR 0001](../adr/0001-local-only-addon-no-network.md)); il valore del mob che il dump offre per questo è
@@ -1259,3 +1265,290 @@ target (le icone non devono essere icone già in uso nel gioco)». Le sue rispos
 - disegni **nostri**, mai icone già in uso nel gioco (né gli otto marker del raid né le icone di classificazione di
   §6), con un **glossario** di nomi corti in inglese e in italiano da usare in chat vocale (Q102).
 
+Un esempio di tutto: in un dungeon il tank tiene sei mob; il mago Marco prende il mob A con un'area e il ladro il mob B.
+Sullo schermo di **ognuno** del gruppo che ha Threatwarden e sa chi tiene A e B, A ha la *Fiamma* e B la *Foglia* sopra
+la targa (le icone vengono dai loro GUID, §16.3–§16.5); il tank dice «prendo la Fiamma», la guaritrice sa quale mob
+guardare. Quando il tank riprende A la *Fiamma* va via subito; B resta *Foglia* finché è sciolto.
+
+### 16.1 Regole (CI-xx)
+
+- **CI-01** MUST: **nessun messaggio** fra giocatori, nessuna rete, nulla in chat
+  ([ADR 0001](../adr/0001-local-only-addon-no-network.md)): ogni client sceglie da solo, con una **funzione pura** dei GUID
+  dei mob sciolti che conosce e dell'ordine del glossario (§16.3–§16.5). Mai `SetRaidTarget` né un'altra azione del
+  gioco che gli altri vedono ([ADR 0027](../adr/0027-call-icons-are-chosen-from-the-mobs-identity-never-sent.md)).
+- **CI-02** MUST: un'icona **solo su un mob sciolto** (§16.2 parte 10): ingaggiato, con chi lo tiene **noto**, che
+  **non** è un tank designato, con almeno un tank designato fra le unità osservate; il **badge del giocatore non conta**
+  ([Q100](SPEC-09-risks-open-questions.md), [Q103](SPEC-09-risks-open-questions.md)).
+- **CI-03** MUST: un'identità segreta, `nil`, non leggibile, non di una creatura o di forma sconosciuta dà **nessuna
+  icona** (§16.7), mai una scelta dal nome, dal tipo di creatura, dal livello, dalla vita o dal numero del token.
+- **CI-04** MUST: due mob sciolti **mai con la stessa icona** sullo stesso client (§16.5); quando i mob sciolti sono più
+  delle icone, quelli in più non ne hanno (motivo `full`).
+- **CI-05** MUST: l'icona va via **subito** quando un tank tiene il mob, alla fine del combattimento, quando la targa
+  se ne va o cambia mob (§16.6); l'unica attesa è quella di §16.6 quando chi tiene il mob diventa non noto.
+- **CI-06** MUST: **mai un GUID** (né la chiave `mob:…`, né il valore stabile di §16.3) sul Bus, in `/atw debug`, nei
+  dati salvati, nelle sessioni registrate o nell'esportazione: solo token (`nameplate7`), indici del glossario,
+  motivi e conteggi (PT-09, NP-12). Il valore stabile sta nella voce riusata della targa, in memoria.
+- **CI-07** MUST: disegni **nostri** (`tools/make_media.py`, [ADR 0013](../adr/0013-design-previews-original-art-invented-data.md));
+  mai la texture dei marker del gioco (`UI-RaidTargetingIcons`), mai una delle icone di classificazione di §6
+  (`dragon`, `skull`, `crown`, `star`, `eye`), mai un'icona del gioco; il colore non è mai l'unico segno (la forma e,
+  con *Words only*, il nome).
+- **CI-08** MUST: **nessuna lettura propria**: `Data/CallIcons.lua` usa soltanto ciò che `Data/PlateThreat.lua` ha già
+  (la chiave del mob, chi lo tiene e se è tank); nessun evento del gioco suo, nessuna allocazione dopo il
+  riscaldamento (ARC-06), nessun `OnUpdate`.
+- **CI-09** MUST: con l'interruttore `callicons` spento, con `plates` o `platethreat` spenti, senza il modulo, con
+  *Plateswarden* fermo (§9) o fuori dal combattimento **nulla** si calcola: nessuna icona, nessun evento del Bus,
+  nessuna sezione in `/atw debug`; le targhe sono quelle della `v0.17.0`.
+- **CI-10** MUST: l'icona si vede **solo** dove dice §16.8: mai sulle targhe del gioco, mai sulle targhe di un altro
+  addon, mai in chat, nella striscia del Coach, negli avvisi, nell'elenco della threat, sui riquadri del raid, nei
+  report, nel replay, nella timeline o nell'esportazione.
+- **CI-11** MUST: la **categoria** dell'icona è *calcolata* ([ADR 0003](../adr/0003-data-reliability-categories.md)):
+  viene da due fatti rilevati (il GUID del mob e chi lo tiene con il suo ruolo) con una regola fissa; non è mai
+  *prevista*: un mob che sta per essere preso non ha icona.
+
+### 16.2 Fattibilità: un verdetto per ogni parte
+
+| # | Parte | Chiamata (dump, build 70170) | Segreto | Probe | Categoria | Verdetto |
+|---|---|---|---|---|---|---|
+| 1 | **L'identità del mob** sulla targa | `UnitGUID(unit)` (sistema `Unit`; argomento `UnitTokenPvPRestrictedForAddOns`; ritorno `WOWGUID`, *nilable*); già chiesto da PlateThreat a `PLATE_ADDED` (§15.2, `Compat.Unit.GUID`) | la risposta passa da `issecretvalue` (ARC-11); `C_Secrets.ShouldUnitIdentityBeSecret(unit)` (sistema `SecretUtil`, `UnitToken` → `bool`: *le domande sull'identità, come nome o GUID, daranno valori segreti*) lo dice prima, ma l'addon decide dalla risposta, non dalla previsione | P9 (in parte), **P17** | rilevata | **fattibile dove si legge**. Il dump dà la firma e la previsione, non *quando* l'identità è segreta: sulle targhe in combattimento in un dungeon e in un raid lo dice **P17**. Il GUID di una creatura (`Creature-0-<server>-<istanza>-<zona>-<npc>-<spawn>`) lo assegna il server, quindi è lo stesso su ogni client dello stesso posto: è il fatto che permette di scegliere la stessa icona senza parlarsi; P17 lo prova con due giocatori |
+| 2 | Il controllo del segreto | `issecretvalue(value)` (sistema `FrameScript`, `LuaValueReference` → `bool`) | — | — | — | **fattibile**: è già `Compat.IsSecret` (ARC-11); un GUID segreto non è mai toccato oltre questo controllo |
+| 3 | Il tipo di creatura | `UnitCreatureID(unit)` (`Unit`, `UnitToken` → `number`, *nilable*); `C_CreatureInfo.GetCreatureID(creatureGUID)` (`WOWGUID` → `number`, *nilable*) | — | — | — | **non usabili**: danno il **genere** della creatura (il numero dell'npc), uguale per ogni copia di quel mob: tre *orchi della rupe* sciolti insieme avrebbero lo stesso numero e nessuna icona diversa. Il secondo vuole un GUID leggibile, quindi non aiuta proprio quando il GUID è segreto; il numero dell'npc lo dà già `Compat.Unit.NpcID` dal GUID, e P17 lo usa solo per confrontare due esportazioni |
+| 4 | Il confronto di due unità | `UnitIsUnit(unit1, unit2)`; `C_Secrets.CanCompareUnitTokens(unit1, unit2)`; `C_Secrets.ShouldUnitComparisonBeSecret(unit1, unit2)` | confronto vietato o segreto | P9 | — | **non usabili per l'icona**: confrontano due token **su un client** e non danno un valore uguale fra i client. Restano la seconda via della chiave del mob monitorato (§15.2 punto 2), che dà una chiave senza GUID: quella targa non ha icona (§16.7) |
+| 5 | Un segno del gioco | `SetRaidTarget`, i marker del raid | — | — | — | **escluso** da D62 (icone del gioco) e da CI-01: è un'azione che tutti vedono, cioè un messaggio |
+| 6 | **Chi tiene il mob**, fonte `monitor` | `ThreatState.tank`, la riga che tiene il mob (`isTanking` o situazione 2–3 di `UnitDetailedThreatSituation` per ogni unità osservata); `row.isTank` (§15.10) | una riga segreta non è *chi lo tiene* | P2–P5 | rilevata | **fattibile**: è già in `slot.holderKnown`, `slot.holderTank`, `slot.holderKey` (§15.2) |
+| 7 | Chi tiene il mob, fonte `tracker` | `entry.holder` del tracker, letto a rotazione con un budget (SPEC-07 §1.3–§1.5), con `rec.role` | come sopra | P5, P6 | rilevata | **fattibile per i mob del tracker** (al più 8 posti, lettura fresca): è già in `slot.holderKnown`, `slot.holderTank` |
+| 8 | Chi tiene il mob, fonte `own` | una lettura di `player` sulla targa (§15.2) | — | P2, P3 | rilevata | **in parte**: si sa solo quando lo tiene **il giocatore**; altrimenti chi lo tiene non è noto e la targa non ha icona sul suo schermo (`holder-unknown`, §16.7) |
+| 9 | Chi è un **tank designato** | il ruolo assegnato `UnitGroupRolesAssigned`, il tank principale del raid `GetPartyAssignment("MAINTANK", unit)`, l'aura da tank `UnitHasEffectivelyTankAura` (§15.10), un solo posto nello Scanner (`rec.role`) | `issecretvalue` su ciascuna | P9, checklist M15.6 | rilevata | **fattibile**; senza alcun tank designato fra le unità osservate, chi tiene il mob conta già come tank (SPEC-03 §2.1) e nessun mob è sciolto: nessuna icona, con il motivo `no-tank` ([Q103](SPEC-09-risks-open-questions.md)) |
+| 10 | **Ha perso l'aggro del tank** (*sciolto*) | nessuna chiamata nuova: `holderKnown` vero, `holderTank` falso, tank designati più di zero, chi lo tiene non è il famiglio (§16.7) | — | — | calcolata | **fattibile**: è il **fatto del mob**, uguale per tutti ([Q100](SPEC-09-risks-open-questions.md)). Le due DANGER del giocatore di §15.3 ne sono due casi: `aggro` (il non tank che lo tiene è il giocatore: sciolto anche con la sola lettura propria) e `lost-aggro` (il giocatore è tank designato e lo tiene un non tank: solo con `monitor` e `tracker`). Il badge non entra: la guaritrice Anna con il mob SAFE vede la stessa icona del tank e del mago che l'ha preso |
+
+- **Che cosa non dice il dump**: nessuna annotazione per contesto; `ShouldUnitIdentityBeSecret` esiste ma la sua
+  risposta su `nameplateN` in combattimento dentro un'istanza la dà solo il gioco. P9 (M0.4) chiede i GUID dei mob in
+  un'istanza ma non è stato eseguito e non confronta due client: per questo la domanda nuova **P17**.
+- **Ingaggiato** vuol dire: il giocatore è in combattimento, la voce del registro è `enemy` con `combat` vero o non noto
+  e la fonte di PlateThreat non è `none` (§15.2). Un mob fuori dal combattimento non è mai sciolto.
+
+### 16.3 Il valore stabile del mob (una funzione pura)
+
+`CallIcons.Value(guid)` → `value` (intero `0…65520`), oppure `nil` e il motivo. Legge **solo la stringa che riceve**
+(come `Compat.Unit.NpcID`), mai il gioco; byte per byte con `string.byte`, **nessuna sottostringa** (nessuna
+allocazione). La chiama `Data/CallIcons.lua` una volta quando la chiave di una targa cambia, solo per una chiave
+`mob:` + GUID leggibile (§15.2 punto 1).
+
+1. `guid` è una stringa semplice, non segreta (`Compat.IsSecret`), altrimenti `nil`, `no-identity`.
+2. Il primo campo (fino al primo `-`) è `Creature` o `Vehicle` e la stringa ha **sette campi** separati da `-`
+   (`<genere>-0-<server>-<istanza>-<zona>-<npc>-<spawn>`); altrimenti `nil`, `not-creature` (un giocatore, un
+   famiglio, un oggetto: non hanno una targa dell'addon, ma la funzione non lo presume).
+3. `spawn`, il **settimo campo**, ha da 1 a 16 cifre esadecimali (`0–9`, `a–f`, `A–F`; maiuscole e minuscole uguali);
+   altrimenti `nil`, `form`.
+4. `h = 0`; per ogni cifra `d` di `spawn` da sinistra: `h = (h · 16 + d) mod 65521` (il resto della divisione del
+   numero `spawn` per il primo 65521, calcolato senza superare 2^21: esatto con i numeri di Lua 5.1).
+5. `value = (h · 40503) mod 65521` (una mescolanza fissa: due spawn vicini non danno icone vicine nel glossario, e un
+   contatore che sale di 4 in 4 non cade sempre sulle stesse tre icone).
+
+L'icona **preferita** con `n` icone nel glossario: `CallIcons.Prefer(value, n) = value mod n + 1`.
+
+Le costanti `CallIcons.PRIME` (**65521**) e `CallIcons.MIX` (**40503**) sono parte del **patto fra i client**: chi le
+cambia cambia l'icona di ogni mob per chi ha la versione nuova (§16.4). **Vettori di prova** (GUID inventati,
+[ADR 0013](../adr/0013-design-previews-original-art-invented-data.md); con le 12 icone della proposta di
+[Q102](SPEC-09-risks-open-questions.md)); `test_call_icons.lua` li controlla:
+
+| GUID | `value` | Preferita (`n = 12`) |
+|---|---|---|
+| `Creature-0-4372-0-7-1234-0000A1B2C3` | 7112 | 9 *Tower* / *Torre* |
+| `Creature-0-4372-0-7-1234-0000a1b2c3` | 7112 | 9 (minuscole uguali) |
+| `Creature-0-4372-0-7-1234-0000A1B2C4` | 47615 | 12 *Snow* / *Neve* |
+| `Creature-0-4372-0-7-1235-0000A1B2C5` | 22597 | 2 *Wave* / *Onda* |
+| `Creature-0-4372-0-7-1234-0000A1B2C0` | 16645 | 2 *Wave* / *Onda* |
+| `Vehicle-0-4372-0-7-2001-00002F00E1` | 58736 | 9 *Tower* / *Torre* |
+| `Creature-0-4372-0-7-1234-1` | 40503 | 4 *Bolt* / *Fulmine* |
+| `Creature-0-4372-0-7-1234-FFFFFFFFFFFFFFFF` | 9698 | 3 *Leaf* / *Foglia* |
+| `Player-4372-0ABC1234` | `nil` | `not-creature` |
+| `Creature-0-4372-0-7-1234-0000A1B2G3` | `nil` | `form` (una `G`) |
+| `Creature-0-4372-0-7-1234-` | `nil` | `form` (vuoto) |
+| un GUID segreto finto del client finto | `nil` | `no-identity` (mai toccato oltre `IsSecret`) |
+
+Solo lo **spawn** entra nel valore: il numero dell'npc no, così tre copie dello stesso mob hanno valori diversi e due
+mob diversi con lo stesso spawn (raro) si separano con la regola dello scontro (§16.5). [probe P17] se gli spawn di un
+pull di Forever sono esadecimali di 10 cifre come nel formato noto, e se le icone preferite si distribuiscono bene
+(l'esportazione di P17 conta le preferite per pull).
+
+### 16.4 L'ordine del glossario
+
+- `Data/CallIcons.lua` ha `CallIcons.ORDER`, l'elenco degli identificativi delle icone **nell'ordine del glossario**
+  (M18.3 lo scrive con [Q102](SPEC-09-risks-open-questions.md): 12 icone proposte, *Flame*, *Wave*, *Leaf*, *Bolt*,
+  *Bell*, *Key*, *Feather*, *Hammer*, *Tower*, *Horn*, *Rose*, *Snow*). L'indice `1…n` è quello che viaggia fra i moduli;
+  il nome sta **solo** nelle chiavi `CALL_ICON_<ID>` di `enUS` e `itIT`, la forma in `UI/Assets.lua`, il colore nel
+  token `call-<id>` di `UI/Theme.lua`.
+- Le regole valgono per ogni `n ≥ 2`; i vettori di §16.3 e gli esempi di §16.5 sono con `n = 12`.
+- **L'ordine è un patto fra i client**: due giocatori con versioni di Threatwarden che hanno un ordine o un numero di
+  icone diverso vedono icone diverse sugli stessi mob. Si cambia solo con una versione nuova, scritto nel changelog e
+  nel manuale (*tutti devono avere la stessa versione per chiamare con le icone*); nessuna impostazione lo cambia.
+
+### 16.5 La regola dello scontro ([Q101](SPEC-09-risks-open-questions.md))
+
+`CallIcons.Assign(set, n)`, pura: dall'insieme dei mob **sciolti che questo client conosce** (per ognuno `value` e la
+chiave del mob, solo in memoria) dà a ognuno un indice o nessuno. Due passate:
+
+1. **Ordine**: i mob per `value` crescente; a pari `value` per la chiave (`mob:` + GUID) in ordine di byte. È un ordine
+   totale: non dipende dall'ordine dei token, degli eventi o delle letture.
+2. **Prima passata**: ogni mob, in quest'ordine, prende la sua **preferita** se è libera. Quindi per ogni icona voluta da
+   più mob la tiene quello con il **numero più basso**.
+3. **Seconda passata**: i mob rimasti senza icona, nello stesso ordine, prendono la **prima libera dopo la loro
+   preferita** nell'ordine del glossario, ricominciando dalla prima dopo l'ultima. Un mob della seconda passata non
+   toglie mai l'icona a uno della prima.
+4. Più mob sciolti che icone: quelli che restano non hanno icona (`full`, contato).
+
+**Esempio** (i GUID inventati di §16.3, `n = 12`): sciolti A (`…A1B2C0`, 16645, preferita 2 *Wave*), B (`…A1B2C5`,
+22597, preferita 2 *Wave*), C (`…A1B2C3`, 7112, preferita 9 *Tower*) e D (`…2F00E1`, 58736, preferita 9 *Tower*).
+Ordine: C, A, B, D. Prima passata: C *Tower*, A *Wave*. Seconda: B → 3 *Leaf*, D → 10 *Horn*.
+
+- **Stesse targhe, stesse icone**: due client che conoscono gli stessi mob sciolti danno le stesse icone, qualunque sia
+  l'ordine in cui li hanno visti: l'esito è funzione **solo** dell'insieme dei GUID, di `n` e dell'ordine del glossario
+  (`test_call_icons.lua` lo prova con tutte le permutazioni di cinque mob e con due client simulati).
+- **Targhe diverse** (il caso di Q101): il giocatore 2 non vede la targa di A (è dietro di lui, fuori dalla distanza
+  delle targhe, o non sa chi tiene A). Per lui l'insieme è {B, C, D}: C *Tower*, B **Wave** (ora vince la prima
+  passata), D *Horn*. Il tank, che vede tutti, chiama «uccidete l'Onda» intendendo A; il giocatore 2 vede l'Onda su B.
+  Lo scontro nasce solo fra mob con la **stessa preferita** (con 12 icone circa una coppia su 12): gli altri mob hanno
+  la stessa icona su tutti i client. Il manuale lo dice (M18.6); `/atw debug` conta `collisions` (i mob della seconda
+  passata in questo momento).
+- **Un'icona può cambiare mentre il mob resta sciolto**: se A diventa sciolto **dopo** B, B passa da *Wave* a *Leaf*,
+  perché la scelta deve restare la stessa per chi ha visto prima A. È il prezzo di avere le stesse icone su tutti i
+  client ([Q107](SPEC-09-risks-open-questions.md)); succede solo in uno scontro, e `/atw debug` lo conta (`moved`).
+
+### 16.6 Quando un'icona si tiene e si rende
+
+`Data/CallIcons.lua` ricalcola l'insieme dei mob sciolti e `Assign` **solo quando qualcosa è cambiato**: PlateThreat
+segna i cambi di chiave, di chi tiene il mob, del suo ruolo o dei tank designati in una targa, e il ricalcolo si fa una
+volta alla fine della sua passata o del suo tick (§16.12).
+
+| Momento | Che cosa succede |
+|---|---|
+| Un mob diventa sciolto | entra nell'insieme e prende l'icona di `Assign` alla passata stessa; `CALL_ICONS_CHANGED(unit)` |
+| Il mob resta sciolto | tiene l'icona; cambia solo per la regola dello scontro (§16.5, contato `moved`) |
+| **Un tank lo tiene** (`holderTank` vero) | l'icona va via **subito**, senza attesa (il criterio d'uscita di M18) |
+| Chi lo tiene diventa **non noto** (la riga del tracker non è più fresca, il mob lascia il tracker, il monitor cambia mob) | l'icona resta per **`CallIcons.HOLD` = 2 s**, poi va via con il motivo `holder-unknown`. Il motivo: il tracker legge ogni mob al più ogni 2 s (§15.9) e un mob che passa da una fonte all'altra non deve far lampeggiare l'icona che il gruppo sta chiamando; più a lungo sarebbe un'icona su un fatto vecchio |
+| Fine del combattimento (`COMBAT_ENDED`) | tutte via, `CALL_ICONS_CHANGED(nil)` |
+| La targa se ne va (`PLATE_REMOVED`), cambia mob o perde la chiave | via subito (il mob, se è ancora sciolto, la riprende quando la sua targa torna) |
+| Il mob esce dal combattimento, muore o diventa amico | via subito (la fonte diventa `none`) |
+| I tank designati diventano zero | via tutte (`no-tank`) |
+| L'interruttore, *Plateswarden* o le impostazioni di §16.10 si spengono | via tutte, nulla più calcolato (CI-09) |
+
+Un mob reso e poi di nuovo sciolto riprende l'icona della regola, di solito la stessa (la regola è pura). Le icone non
+si salvano e non sopravvivono a un `/reload`: alla passata seguente si ricalcolano uguali.
+
+### 16.7 I casi non noti: nessuna icona ([Q103](SPEC-09-risks-open-questions.md))
+
+Ogni targa in combattimento che **non** ha un'icona ha un motivo, contato in `/atw debug` (mai un nome o un GUID); i
+motivi che dipendono dal gruppo li dice anche la card *Plateswarden* (M18.6).
+
+| Motivo | Quando | Esempio | Card |
+|---|---|---|---|
+| — (nessuno) | il mob è tenuto da un tank, o non è nella lista, o non ancora letto | il tank tiene il mob: nessuna icona, nessun motivo | — |
+| `no-identity` | la chiave non è `mob:` + GUID leggibile: GUID segreto o `nil`, una targa riconosciuta solo con `UnitIsUnit` (§15.2 punto 2) o senza chiave | in un raid il gioco nasconde i GUID sulle targhe: nessuna icona su nessun mob, per nessuno | *Mob identity hidden by the game* / *Identità dei mob nascosta dal gioco* |
+| `not-creature`, `form` | il GUID è leggibile ma non è di una creatura o lo spawn non è esadecimale (§16.3) | un formato nuovo del gioco: nessuna icona invece di un'icona a caso | — (solo `/atw debug`) |
+| `holder-unknown` | il mob è ingaggiato ma chi lo tiene non è noto: lettura propria e non lo tiene il giocatore, il tracker senza `holder`, il monitor senza riga che lo tiene, chi lo tiene non è fra le unità osservate (il famiglio di un altro giocatore, una guardia) | Anna, guaritrice, ha il tracker spento: vede l'icona solo sul mob che monitora, non sugli altri sciolti | — (solo `/atw debug`) |
+| `no-tank` | nessun tank designato fra le unità osservate (l'elenco direbbe *Unknown tank*) | un gruppo fatto a mano senza ruoli, il guerriero in postura da battaglia: il ladro prende un mob e nessuno ha l'icona | *No known tank: call icons need a tank* / *Nessun tank noto: le icone di chiamata servono con un tank* |
+| `pet` | chi tiene il mob è il famiglio del giocatore ([Q108](SPEC-09-risks-open-questions.md)) | il famiglio del cacciatore prende un mob: nessuna icona, nemmeno per il cacciatore (gli altri non vedono il famiglio fra le loro unità e non potrebbero darla) | — |
+| `full` | più mob sciolti che icone | 13 mob sciolti con 12 icone: il tredicesimo nell'ordine di §16.5 non ne ha | — |
+
+Il conteggio di `no-tank` si fa solo per le targhe che sarebbero sciolte con un tank (chi le tiene è noto e non è il
+giocatore in un gruppo senza ruoli), così la card lo dice solo quando conta.
+
+### 16.8 Dove si vede, dove mai
+
+| Dove | Come |
+|---|---|
+| **La targa** (modulo, M18.5) | l'icona **14 × 14** (a scala 1, con la grandezza della targa) **centrata sulla barra** (`x 53…67`), in una riga sua **sopra tutto**: `y −43…−29` quando la targa ha la riga del consiglio (§15.7), `y −29…−15` (il posto del consiglio) quando non l'ha; due punti fissi, mai calcolati dalla larghezza di un testo (il nome può essere segreto). Nel suo token `call-<id>` con le quattro copie dell'alone in `bg` come le altre icone (§15.4). È la parte più grande sopra la targa perché è quella che il gruppo cerca da lontano. Non sposta le altre parti. *Words only*: il **nome** del glossario in `PlateName` (10 pt) nello stesso token, al posto dell'icona, largo al più 60 |
+| **Il Dungeon Focus** (core, M18.5) | l'icona **12 × 12** prima del nome del mob nella sua riga, per il mob che ha una targa con l'icona (`CallIcons.ForKey(mobKey)`); *Words only* il nome del glossario prima del nome del mob |
+| **L'intestazione del monitor** (core, M18.5) | l'icona 12 × 12 prima del nome del mob monitorato, quando la sua targa ha l'icona |
+| **Mai** | le targhe del gioco (NP-13), le targhe di un altro addon (§9: con un addon di targhe non ci sono le nostre e quindi nessuna icona), la chat, la striscia del Coach e i suoi avvisi, l'elenco della threat (sono giocatori), i riquadri del raid, i report, il replay, la timeline, le sessioni registrate, l'esportazione, la demo (NP-11) |
+
+- La riga dell'icona è tratteggiata nelle anteprime di M18.3 e disegnata in quelle di M18.5 (targhe con tre mob
+  sciolti, nei tre temi e nelle due lingue, con nomi inventati).
+- Le parti di M14–M17 non cambiano posto: la riga dell'icona è nuova e sta sopra quella del consiglio.
+
+### 16.9 Il glossario: i requisiti per M18.3 ([Q102](SPEC-09-risks-open-questions.md))
+
+- **Quante**: `n` fra 8 e 16; la proposta è **12** (meno scontri di 8, ancora facili da ricordare). Con 12 icone e due
+  mob sciolti lo scontro capita circa una volta su 12, con tre circa una su 4, con quattro circa 4 su 10.
+- **I nomi**: una parola corta per lingua (al più due sillabe in inglese, tre in italiano), facile da dire in chat
+  vocale; nessun nome che suoni come un altro del glossario in **una delle due lingue** (per esempio non *Rose* e
+  *Rope*); nessun nome di un marker del raid (*Star*, *Circle*, *Diamond*, *Triangle*, *Moon*, *Square*, *Cross*,
+  *Skull* e le loro parole italiane del gioco) né di un'icona di classificazione. Chiavi `CALL_ICON_<ID>` in `enUS` e
+  `itIT`; `test_ui_texts.lua` controlla che stiano nei 60 punti di *Words only*.
+- **Le forme**: disegni nostri, sagome bianche con alfa tinte da un token (il metodo della pipeline dell'ecosistema,
+  [ADR 0012](../adr/0012-reuse-accord-and-unspoken-foundations.md)); nessuna forma che si confonda a 14 punti con gli
+  otto marker del raid o con le icone di classificazione (confronto fianco a fianco nell'anteprima di M18.3); leggibili
+  a 14 punti sulla targa e a 12 nel Dungeon Focus.
+- **I colori**: un token `call-<id>` per icona in `UI/Theme.lua`, in ogni tavolozza (anche quelle per il daltonismo,
+  SPEC-07 §5), con contrasto almeno **3:1** su `plate-back` e sullo sfondo della finestra; mai l'unico segno (forma e
+  nome dicono già l'icona); nessuno uguale a un token di stato (un'icona rossa non deve sembrare DANGER).
+
+### 16.10 Impostazioni, card e comando
+
+| Chiave | Tipo | Predefinito | Che cosa fa | Step |
+|---|---|---|---|---|
+| `settings.plates.callIcons` | booleano | acceso | *Call icons on the plates* (§16.8) | M18.6 |
+| `settings.plates.callIconsWindow` | booleano | acceso | *Call icons in the Dungeon Focus* (e nell'intestazione del monitor) | M18.6 |
+
+- **Nessuno schema nuovo**, come §15.11 e [SPEC-02 §3.18](SPEC-02-data-model-storage.md#318-le-chiavi-di-plateswarden-m147):
+  chiavi nuove in `Config.PLATES_DEFAULTS`, **fuori dai profili per ruolo** (sono preferenze di vista: un tank e un DPS
+  devono vedere le stesse icone).
+- Tutte e due spente: `Data/CallIcons.lua` non calcola nulla (nessun consumatore). Accesa solo la seconda: le icone si
+  calcolano dalle targhe (servono le loro chiavi e chi tiene i mob) e si mostrano solo nella finestra.
+- **Card *Plateswarden***: i due controlli dopo *Advice above the name*, solo con l'interruttore `callicons`; sotto, il
+  **glossario** (ogni icona con il suo nome nella lingua del client) e la riga del motivo quando nessuna icona è
+  possibile (`no-tank`, `no-identity` di §16.7). Chiavi `PLATES_CALL_ICONS`, `PLATES_CALL_ICONS_WINDOW`,
+  `PLATES_CALL_GLOSSARY`, `PLATES_CALL_WHY_NO_TANK`, `PLATES_CALL_WHY_IDENTITY` con i loro aiuti (M18.6).
+- **`/atw pw`** non cambia. Nessun messaggio in chat, mai la lista delle icone in chat (CI-10).
+
+### 16.11 Interruttore, Bus, diagnostica, demo
+
+- **Interruttore** `callicons` (`Core/Features.lua`, nuovo in M18.4, spento fino a M18.R): vale solo con `plates` e
+  `platethreat`; spento vale CI-09.
+- **Bus**: `CALL_ICONS_CHANGED(unit)` (il token della targa; `nil` per tutte: fine del combattimento, l'interruttore o
+  un'impostazione), solo quando cambia l'icona di una targa (data, resa, cambiata); mai una chiave, un GUID, un valore
+  stabile o un nome (CI-06). La vista chiede `CallIcons.Of(unit)` → l'indice del glossario o `false`; la finestra
+  chiede `CallIcons.ForKey(mobKey)` (in memoria). `Data/CallIcons.lua` ascolta `COMBAT_ENDED`, `PLATE_REMOVED`,
+  `CONFIG_CHANGED` e il segnale di PlateThreat (una chiamata diretta, non un evento: §16.12).
+- **`/atw debug`**, sezione *Nameplates*, una riga in più: *call icons: on · loose 3 · icons 3 · collisions 1 · moved
+  0 · none: no identity 0, holder unknown 4, no tank 0, pet 0, full 0, form 0* (indici e conteggi, mai un nome o un
+  GUID); spenta: *call icons: off (switch)*, *off (plate threat off)*, *off (settings)*, *idle (not in combat)*.
+- **Demo**: nessuna (la demo non crea targhe, NP-11). **Anteprime** (M18.3, M18.5,
+  [ADR 0013](../adr/0013-design-previews-original-art-invented-data.md)): il glossario accanto ai marker del raid e
+  alle icone di classificazione; tre targhe sciolte con le loro icone, nei tre temi e nelle due lingue, con nomi
+  inventati.
+
+### 16.12 Costo
+
+- **Nessuna lettura** (CI-08): il GUID lo chiede già PlateThreat a `PLATE_ADDED`; chi tiene il mob e il ruolo li ha
+  già la sua voce. Nessun evento del gioco in più.
+- **Per targa** quattro campi nella voce riusata di PlateThreat (`callValue`, `callIcon`, `callWhy`, `callSince` per
+  `HOLD`), scritti una volta: nessuna allocazione dopo il riscaldamento.
+- **Il ricalcolo**: al più una volta per passata o tick di PlateThreat (2 Hz), solo se una targa è cambiata; un elenco
+  di al più 40 posti fatto una volta, ordinato per inserzione (al più 780 confronti), due passate su `n` icone. Il
+  secondo con 40 targhe di §15.9, con 10 mob sciolti e 10 cambi di chi tiene il mob, resta dentro il limite dei dati di
+  PlateThreat (**220 000** istruzioni, 0 byte; `Tests/long/test_plate_budget.lua`).
+- **Il disegno**: una texture per targa, cambiata solo a `CALL_ICONS_CHANGED`; il secondo con 40 targhe resta nei tre
+  tick di §15.9 (**660 000**, `Tests/test_plate_frame.lua`).
+
+### 16.13 Moduli e test per step
+
+| Step | File | Test |
+|---|---|---|
+| **M18.2** | il probe: `tools/probe/` (P17), il suo stub, `tools/check_probe.py`, la guida e il modello dei risultati | i controlli del probe e il suo giro finto; nessun GUID nell'esportazione |
+| **M18.3** | `tools/make_media.py` (le forme), `Media/`, `UI/Assets.lua`, `UI/Theme.lua` (`call-<id>`), `Locales/` (`CALL_ICON_*`), `Data/CallIcons.lua` (solo `ORDER`), l'anteprima del glossario | aggiunte a `test_assets.lua`, `test_theme.lua` (i token e il contrasto in ogni tavolozza), `test_locales.lua`, `test_ui_texts.lua` (i nomi nei 60 punti); `tools/check_addon.py` |
+| **M18.4** | `Core/Features.lua` (`callicons`), `Data/CallIcons.lua` (`Value`, `Prefer`, `Assign`, l'insieme, `HOLD`, i motivi, `CALL_ICONS_CHANGED`, la riga di `/atw debug`), `Data/PlateThreat.lua` (i quattro campi, il segnale, `holderPet`), il client finto (GUID delle targhe) | `test_call_icons.lua`: i vettori di §16.3; `Assign` con tutte le permutazioni di cinque mob; due client simulati con targhe uguali e diverse (l'esempio di §16.5); ogni motivo di §16.7; `HOLD` e la resa subito al tank; fine del combattimento; una targa riusata; interruttore spento come la `v0.17.0`. Aggiunte a `test_plate_threat.lua`, `test_features.lua`, `test_diagnostics.lua`, `Tests/long/test_plate_budget.lua` (il costo) |
+| **M18.5** | `AzerothThreatwarden_Plateswarden/UI/CallIcon.lua` (nuovo, o una parte di `UI/PlateThreat.lua`), `UI/FocusList.lua`, l'intestazione del monitor, le anteprime | `test_call_icon_view.lua` (con il modulo: il posto con e senza consiglio, *Words only*, la stessa icona sulla targa e nella finestra, via subito al tank); aggiunte a `test_plate_frame.lua` (il costo), `test_focus_list.lua`, `test_marks.lua` |
+| **M18.6** | `Core/Config.lua` (le due chiavi), `UI/Settings.lua` (la card con il glossario e il motivo), `Locales/`, il manuale (*Plateswarden*, *Limits and Compatibility*, *Settings*, nelle due lingue) | aggiunte a `test_settings.lua`, `test_config.lua`, `test_profiles.lua` (fuori dai profili), `test_ui_texts.lua` |
+| **M18.7** | `docs/checklists/M18.md` | — |
+
+### 16.14 Cosa aspetta il probe e il gioco
+
+- **[probe P17]** se `UnitGUID` sulle targhe nemiche in combattimento risponde leggibile nel mondo, in un dungeon e in
+  un raid, e se la previsione `ShouldUnitIdentityBeSecret` è d'accordo; se due giocatori nello stesso pull ottengono le
+  stesse icone (le esportazioni confrontate per numero dell'npc e icona, mai il GUID); la forma degli spawn di Forever.
+  Senza GUID leggibili nelle istanze le icone ci sono solo dove si leggono, e M18.R chiede al proprietario.
+- **[da provare in gioco]** (checklist M18.7): due giocatori con Threatwarden nello stesso pull vedono la stessa icona
+  sullo stesso mob sciolto; l'icona va via quando il tank riprende il mob; nessuna icona senza un tank designato;
+  l'icona si legge fra molte targhe e a 12 punti nel Dungeon Focus; nessuna si confonde con un marker del raid; il
+  glossario detto ad alta voce in un gruppo.

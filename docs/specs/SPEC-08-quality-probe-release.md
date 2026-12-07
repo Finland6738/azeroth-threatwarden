@@ -37,6 +37,7 @@ vengono dal dump di Forever (build 70170, consultato il 2026-11-25); il comporta
 | P14 | Targhe dei **nemici**: le risposte di SPEC-10 §2 (genere, reazione, *tapped*, classificazione e `UnitIsBossMob`, nome, livello, vita, marker, cast, combattimento) e quali sono segrete; `GetNamePlateForUnit`, `IsProtected` e `IsForbidden` del riquadro base e del `UnitFrame`; la prova di `SetAlpha(0)` sul `UnitFrame` (tiene? azioni bloccate? *taint*? il clic seleziona ancora?) | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-10, ADR 0023, 0024, M14.R | M14.2 |
 | P15 | **Incantesimi conosciuti e cooldown**: la classe (`UnitClassBase`); le righe della tabella di SPEC-04 §9.4 esistono su Forever e con che nome; `C_SpellBook.IsSpellKnown`, `IsPlayerSpell`, `IsSpellKnown`, `IsSpellKnownOrOverridesKnown` per ogni rank; il cooldown (`C_Spell.GetSpellCooldown`, `GetSpellCooldownDuration`) e le sue previsioni `C_Secrets`, segreto o no; `IsSpellUsable`, `IsSpellInRange`; gli eventi degli incantesimi | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-04 §9, ADR 0024, M16.R | M16.2 |
 | P16 | **Lanci, portate, aure, tipi di creatura**: `notInterruptible` di `UnitCastingInfo`/`UnitChannelInfo` e gli eventi dei lanci sulle targhe nemiche, con la segretezza; `UnitInRange` e `UnitDistanceSquared` sui membri del gruppo (solo il genere, mai la distanza); le aure di un nemico (`C_UnitAuras`, i campi di `AuraData`, `ShouldAurasBeSecret`) e i propri debuff sul mob; `UnitCreatureType`; `IsOutdoors`; le righe di SPEC-04 §10.4 | solo-combat, party, dungeon, raid, in combattimento | SPEC-04 §10, M17.R | M17.2 |
+| P17 | **L'identità del mob sulle targhe**: `UnitGUID` sulle targhe nemiche in combattimento (leggibile, segreto, `nil`) e la previsione `C_Secrets.ShouldUnitIdentityBeSecret`; la forma dei GUID e degli spawn; lo stesso token con lo stesso GUID; due giocatori nello stesso pull con le stesse icone della regola di SPEC-10 §16 (coppie numero dell'npc e icona, mai il GUID) | solo-combat, dungeon (due giocatori), raid | SPEC-10 §16, ADR 0027, M18.R | M18.2 |
 
 **Gate di progetto**: niente Threat Replay completo né multi-target promessi finché il probe non dimostra che i dati
 sono ottenibili. M0.7 scrive `docs/spike/M0-results.md`, la matrice delle funzioni supportate e la decisione sul
@@ -679,6 +680,52 @@ un raid; `AURAS` accesa con il campo del tipo letto in un dungeon e un proprio d
 `CREATURE` con le coppie leggibili; `LOCK_READ` spenta solo se `notInterruptible` letto non è mai stato leggibile). Il
 log `P16` ha il timbro di contesto e una riga per la prima lettura di ogni soggetto (targa, membro, tipo) in ogni
 contesto e per ogni cambio, al più 80 per contesto. Mai un nome di giocatore o di mob, un GUID, una distanza.
+
+### P17 — L'identità del mob sulle targhe
+
+Aggiunta in **M18.1** (2026-12-07) per le icone di chiamata ([SPEC-10 §16](SPEC-10-nameplates.md#16-le-icone-di-chiamata-m18));
+si scrive nel probe in **M18.2**. Il dump (build 70170, consultato il 2026-12-07) dà la firma di `UnitGUID`
+(`UnitTokenPvPRestrictedForAddOns` → `WOWGUID` *nilable*) e la previsione `C_Secrets.ShouldUnitIdentityBeSecret`, ma
+non dice quando l'identità è segreta sulle targhe in combattimento dentro un'istanza; P9 (M0.4) la chiede per il
+bersaglio e le targhe, ma non è stata eseguita e non confronta due client. Come gli altri controlli, il probe **non
+manda nulla** e non prende bersagli.
+
+- **L'identità** (parte *identity*): con `/atwp watch on`, a ogni `NAME_PLATE_UNIT_ADDED` di una targa che non è amica
+  (`UnitCanAttack` `true`, o non leggibile) e ogni secondo per le targhe in combattimento (al più **8 letture al
+  secondo**): `C_Secrets.ShouldUnitIdentityBeSecret(t)` (genere e valore) e `UnitGUID(t)` con il **genere** della
+  risposta (`string`, `nil`, `secret`, `error`, `missing`); se è leggibile, il genere del GUID (`Creature`, `Vehicle`,
+  altro), la **forma** dello spawn (numero di cifre, esadecimale sì o no) e il numero dell'npc (`Compat.Unit.NpcID`);
+  se la previsione era d'accordo con la risposta. Conteggi per contesto, dentro e fuori dal combattimento.
+- **La stabilità** (parte *stable*): per ogni targa il GUID letto resta in **memoria** finché il token non cambia
+  (`NAME_PLATE_UNIT_REMOVED`) e si confronta a ogni lettura: quante volte lo stesso token ha dato un GUID diverso
+  senza essere tolto.
+- **L'icona della regola** (parte *icons*): per ogni targa con un GUID leggibile, la copia del probe di
+  `CallIcons.Value` e `Prefer` di SPEC-10 §16.3 (con le costanti e i 12 identificativi della proposta di Q102, solo
+  codici) dà l'icona **preferita**; a `/atwp run P17`, durante un pull, la regola dello scontro di §16.5 sull'insieme
+  delle targhe nemiche in combattimento (il probe non sa chi tiene i mob: le considera tutte sciolte, per provare la
+  regola, e lo scrive). Si registrano coppie **(numero dell'npc, icona)**, mai il GUID, così due giocatori nello
+  stesso pull confrontano le loro esportazioni: per ogni numero dell'npc le stesse icone.
+- **Contesti**: `solo-combat` (nel mondo), `dungeon` (tre pull di trash e un boss), `raid` (facoltativo), con le
+  targhe nemiche accese; **due giocatori** con il probe nello stesso dungeon, che fanno `/atwp run P17` nello stesso
+  pull (il proprietario lo scrive con `/atwp note P17 pair <lettera>`).
+- **Come**: `/atwp watch on`; in un dungeon, a metà di un pull con più mob, tutti e due `/atwp run P17`; dopo,
+  `/atwp export` e il confronto a mano delle coppie (o con lo strumento di M18.2, se lo scrive).
+- **Registrato**: per contesto i conteggi dei generi di `UnitGUID` e della previsione, quante previsioni sbagliate, i
+  generi dei GUID, le forme degli spawn (lunghezze ed esadecimale), quanti cambi di GUID per lo stesso token, le
+  icone preferite contate per pull, le coppie (npc, icona) dell'ultimo `run`, le note. **Mai un GUID**, mai un nome di
+  giocatore o di mob, mai un valore stabile.
+
+| Verdetto | Quando | Conseguenza |
+|---|---|---|
+| Supportato | in `dungeon` (e in `raid` se provato) `UnitGUID` sulle targhe nemiche in combattimento risponde leggibile, i GUID sono di creatura con lo spawn esadecimale, nessun token cambia GUID, e le coppie (npc, icona) di due giocatori nello stesso pull coincidono | M18.R accende `callicons` sulla parola del proprietario |
+| Parzialmente | leggibile nel mondo o in un dungeon ma segreto in un raid (o in una parte delle letture), o la previsione sbaglia | le icone ci sono solo dove l'identità si legge (§16.7 `no-identity`): il manuale e la card dicono dove mancano; M18.R chiede al proprietario |
+| Non supportato | `UnitGUID` sulle targhe nemiche in combattimento è sempre segreto o `nil` in `dungeon`, o due giocatori ottengono icone diverse con le stesse targhe | nessun valore uguale fra i client: `callicons` resta spento e la decisione torna al proprietario (nuova domanda in SPEC-09) |
+
+**Proposta del verdetto** (M18.2): *non supportato* se in `dungeon`, dopo almeno un pull, nessun `UnitGUID` leggibile su
+una targa nemica in combattimento, o se una nota `pair` dice che le coppie non coincidono; *parzialmente* se in un
+contesto letto le risposte leggibili sono meno di tutte; `todo` finché mancano le letture in `dungeon` in combattimento
+o la nota `pair`; *supportato* altrimenti. `tools/check_probe.py` fallisce se un GUID finisce in un campo salvato o
+nell'esportazione (come P9: la variabile del GUID solo in memoria, fra le righe `guid: begin` e `guid: end`).
 
 ## 2. Test offline
 
