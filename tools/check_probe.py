@@ -14,6 +14,11 @@
   6. P15 (Checks_Spells.lua, M16.2) never casts a spell, uses an action, changes a form or targets a unit, and hands a
      cooldown object to a widget only in its swirl trial: SetCooldownFromDurationObject named once, between the
      "draw: begin" and "draw: end" lines. No other file of the probe names it.
+  7. P16 (Checks_Tactics.lua, M17.2) never casts, uses, targets or writes anything (the list of P15, a frame created,
+     a raid marker set), never asks a position, an interaction distance or a speed (SPEC-04 TA-07), and never keeps a
+     distance: UnitDistanceSquared is named once, between the "distance: begin" and "distance: end" lines, and the
+     variable `distance` appears only there, in its declaration from Call(...), in kindOnly(distance) and in
+     `distance = nil`.
 
 Usage: python -I -X utf8 tools/check_probe.py [--require]
   --require   fail, instead of skipping, when no Lua 5.1 compiler is available.
@@ -47,6 +52,16 @@ P15_NEVER = ("CastSpell", "CastSpellByID", "CastSpellByName", "CastShapeshiftFor
              "SetSpellAutoCastEnabled", "hooksecurefunc", "rawset")
 DRAW_WRITE = "SetCooldownFromDurationObject"
 DRAW_BEGIN, DRAW_END = "-- draw: begin", "-- draw: end"
+# P16 reads casts, ranges, auras and creature types and never acts (SPEC-08 P16, SPEC-04 TA-07).
+P16_FILE = "Checks_Tactics.lua"
+P16_NEVER = P15_NEVER + ("UnitPosition", "CheckInteractDistance", "ClosestUnitPosition", "GetUnitSpeed",
+                         "IsNamePlateUnitBehindCamera", "C_Minimap", "CreateFrame", "SetRaidTarget", "FocusUnit",
+                         "ClearFocus", "AssistUnit", "ClearTarget", "TargetNearestEnemy", "TargetLastTarget")
+DISTANCE_CALL = "UnitDistanceSquared"
+DISTANCE_BEGIN, DISTANCE_END = "-- distance: begin", "-- distance: end"
+# The only lines where the variable `distance` may appear, all inside the distance section.
+DISTANCE_LINES = (r"^\s*local\s+\w+\s*,\s*distance\s*,[\w\s,]*=\s*Call\(", r"kindOnly\(distance\)",
+                  r"^\s*distance\s*=\s*nil\s*$")
 
 
 def lupa_compiler():
@@ -145,6 +160,35 @@ def check_p15(problems, source):
         problems.append(f"{name}: {DRAW_WRITE} must be named once, in the swirl trial (ADR 0024 point 3)")
 
 
+def check_p16(problems, source):
+    name = P16_FILE
+    for used in names_used(source, P16_NEVER):
+        problems.append(f"{name}: names {used}: P16 never casts, targets, writes or asks a position (SPEC-08 P16)")
+    parts = marked_section(problems, name, source, DISTANCE_BEGIN, DISTANCE_END)
+    if parts is None:
+        return
+    inside, outside = parts
+    word = re.compile(r"(?<![\w])distance(?![\w])")
+    if names_used(outside, (DISTANCE_CALL,)) or word.search(code_only(outside)):
+        problems.append(f"{name}: names {DISTANCE_CALL} or the variable distance outside the distance section")
+    calls = [line for line in code_only(inside).splitlines() if re.search(r"(?<![\w])" + DISTANCE_CALL + r"(?![\w])",
+                                                                          line)]
+    if len(calls) != 1:
+        problems.append(f"{name}: {DISTANCE_CALL} must be named once, in the distance section (SPEC-08 P16)")
+    found = [False] * len(DISTANCE_LINES)
+    for line in code_only(inside).splitlines():
+        if not word.search(line):
+            continue
+        matches = [i for i, pattern in enumerate(DISTANCE_LINES) if re.search(pattern, line)]
+        if not matches or len(word.findall(line)) != 1:
+            problems.append(f"{name}: the distance is used beyond its kind: {line.strip()} (SPEC-08 P16)")
+        for i in matches:
+            found[i] = True
+    if not all(found):
+        problems.append(f"{name}: the distance section must read the distance, keep only kindOnly(distance) and "
+                        "drop it (distance = nil)")
+
+
 def check(problems, require=False):
     if not os.path.isdir(PROBE):
         problems.append("tools/probe/AzTw_Probe/ is missing")
@@ -178,7 +222,10 @@ def check(problems, require=False):
             check_p15(problems, source)
         elif names_used(source, (DRAW_WRITE,)):
             problems.append(f"{name}: names {DRAW_WRITE}: only the swirl trial of P15 ({P15_FILE}) draws a cooldown")
-    for needed, check_id in ((P13_FILE, "P13, M13.2"), (P14_FILE, "P14, M14.2"), (P15_FILE, "P15, M16.2")):
+        if name == P16_FILE:
+            check_p16(problems, source)
+    for needed, check_id in ((P13_FILE, "P13, M13.2"), (P14_FILE, "P14, M14.2"), (P15_FILE, "P15, M16.2"),
+                             (P16_FILE, "P16, M17.2")):
         if needed not in lua_files:
             problems.append(f"tools/probe/AzTw_Probe/{needed} is missing ({check_id})")
 

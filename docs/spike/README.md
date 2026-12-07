@@ -8,8 +8,10 @@ P1–P12, with their exact calls, contexts, recorded fields and the consequence 
 of [M13](../roadmap/M13-pre-aggro.md) ([SPEC-08 P13](../specs/SPEC-08-quality-probe-release.md#p13--targhe-nemiche-fuori-dal-combattimento)),
 **P14** (enemy nameplates and the game's plate frames) for *Plateswarden* of [M14](../roadmap/M14-nameplates.md)
 ([SPEC-08 P14](../specs/SPEC-08-quality-probe-release.md#p14--targhe-dei-nemici-unità-segreti-e-riquadri-del-gioco)),
-and **P15** (known spells and cooldowns) for the class-aware advice of [M16](../roadmap/M16-class-advice.md)
-([SPEC-08 P15](../specs/SPEC-08-quality-probe-release.md#p15--incantesimi-conosciuti-e-cooldown)).
+**P15** (known spells and cooldowns) for the class-aware advice of [M16](../roadmap/M16-class-advice.md)
+([SPEC-08 P15](../specs/SPEC-08-quality-probe-release.md#p15--incantesimi-conosciuti-e-cooldown)), and **P16** (enemy
+casts, group ranges, enemy auras and creature types) for the tactical advice of [M17](../roadmap/M17-tactical-advice.md)
+([SPEC-08 P16](../specs/SPEC-08-quality-probe-release.md#p16--lanci-portate-aure-e-tipi-di-creatura)).
 
 > **Status: P1–P12 written (M0.6).** The probe installs and loads, lists P1–P12, stores notes and exports; P1–P4
 > (client, threat functions, secret values, the tank and DPS trial), P5, P6, P9 (units and mobs, threat events, GUIDs
@@ -18,7 +20,9 @@ and **P15** (known spells and cooldowns) for the class-aware advice of [M16](../
 > combat, for the pre-aggro count ([P13](#p13-m132)). **P14 written (M14.2)**: enemy nameplates, their secrets and the
 > game's plate frames, with the only command of the probe that writes to a game frame, the alpha trial
 > ([P14](#p14-m142)). **P15 written (M16.2)**: the spells your character knows and their cooldowns, with the swirl
-> drawn on an icon of the probe's own ([P15](#p15-m162)). Nothing has been verified in the real client yet.
+> drawn on an icon of the probe's own ([P15](#p15-m162)). **P16 written (M17.2)**: enemy casts and whether they can be
+> interrupted, the range of your group members, enemy auras and creature types ([P16](#p16-m172)). Nothing has been
+> verified in the real client yet.
 
 ## What the probe is
 
@@ -33,7 +37,8 @@ and **P15** (known spells and cooldowns) for the class-aware advice of [M16](../
 - It never changes a frame of the game, with one exception you start yourself: the P14 trial
   (`/atwp run P14 hide`) makes the game's enemy nameplates transparent for 60 s and then gives them back
   ([P14](#p14-m142)). P15 never casts a spell or uses an action: you use the abilities yourself when the guide asks;
-  its swirl trial (`/atwp run P15 draw`) draws on an icon that belongs to the probe, not to the game.
+  its swirl trial (`/atwp run P15 draw`) draws on an icon that belongs to the probe, not to the game. P16 only reads:
+  it never asks where an enemy is, and of the distance to a group member it keeps only whether the game answered.
 - Results are saved in `AzTw_ProbeDB` as `{id, verdict, details, build, context, time}` (verdict: `supported`,
   `partial`, `not supported` or `todo`), plus one log per check. `context` is the stamp of SPEC-08 §1.2.
 - Error texts and notes are scrubbed of GUIDs and of the names the probe has seen through a unit token (you, your
@@ -51,7 +56,7 @@ and **P15** (known spells and cooldowns) for the class-aware advice of [M16](../
 
    It copies `tools/probe/AzTw_Probe/` into that folder and nothing else.
 3. In game, `/reload` (restart the client the first time, so that it sees the new folder). The chat shows
-   "AzTw Probe: loaded", and `/atwp` lists P1–P15. If it does not load, enable "Load out of date AddOns" and send the
+   "AzTw Probe: loaded", and `/atwp` lists P1–P16. If it does not load, enable "Load out of date AddOns" and send the
    exact error.
 
 Run the installer again after every update of the probe, then `/reload`. The results in `AzTw_ProbeDB` survive the
@@ -64,14 +69,15 @@ P7, `/atwp note P7 taunt`).
 
 | Command | Step | What it does |
 |---|---|---|
-| `/atwp` or `/atwp list` | M0.2 | Lists P1–P15 with a short description and the last verdict |
+| `/atwp` or `/atwp list` | M0.2 | Lists P1–P16 with a short description and the last verdict |
 | `/atwp run <id>` | M0.2 | Runs one check now, for example `/atwp run P2`; checks that need a fight start their readings by themselves while active |
 | `/atwp export` | M0.2 | Opens a movable frame with all results and logs as plain text, already selected: press Ctrl+C and paste it back |
 | `/atwp note <id> <text>` | M0.2 | Stores a free-text observation, for example `/atwp note P4 melee`; never write player or guild names in it |
 | `/atwp reset` | M0.2 | Clears the stored results and logs and stops a `/atwp perf` run; a running P14 trial is ended first (the plates come back), and so is a P15 swirl trial; an armed P12 buffer is kept (do not reset in the middle of a P12 trial) |
 | `/atwp help` | M0.2 | Prints the commands your version has |
 | `/atwp ctx <label>` | M0.3 | Labels the current context (`solo`, `party`, `dungeon`, `raid`, `bg`…); every reading also carries the context the probe detects by itself. `/atwp ctx` alone prints the current stamp, `/atwp ctx clear` removes the label |
-| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13, and in and out of combat those of P14. It stays on across `/reload` until `/atwp watch off` |
+| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13, in and out of combat those of P14, and the range,
+aura and creature type readings of P16 (auras only in a fight). It stays on across `/reload` until `/atwp watch off` |
 | `/atwp run P14 hide` / `/atwp run P14 stop` | M14.2 | Starts the P14 alpha trial (the game's enemy nameplates transparent for 60 s, then given back by themselves) / ends it earlier ([P14](#p14-m142)) |
 | `/atwp run P15 watch` / `/atwp run P15 draw` | M16.2 | Reads your tools once a second for 20 s (use one of them meanwhile) / shows for 30 s an icon of the probe with the game's cooldown swirl of one tool you know, to compare with your action bar ([P15](#p15-m162)) |
 | `/atwp perf [hz] [units] [mobs]` | M0.6 | P10: times the threat reading at 2, 5 and 10 Hz with 5, 10 and 40 units on 1 mob (or the given rate, units and mobs), 30 seconds each; it stops by itself. `/atwp perf stop` stops it earlier |
@@ -91,6 +97,7 @@ ones your version has.
 | M13.2 | P13 | `Checks_PreAggro.lua` |
 | M14.2 | P14 | `Checks_Plates.lua` |
 | M16.2 | P15 | `Checks_Spells.lua` |
+| M17.2 | P16 | `Checks_Tactics.lua` |
 
 ## P1–P4 (M0.3)
 
@@ -322,6 +329,41 @@ What to expect and what to send back:
   spell id in each context and for every change. Send the whole text, and say which character (class, role, level)
   you played and which tools it knows.
 
+## P16 (M17.2)
+
+P16 answers the questions of the tactical advice of [M17](../roadmap/M17-tactical-advice.md): whether the casts of
+enemy nameplates arrive and say if they **can be interrupted**, whether the game tells an addon that a **group member
+is out of range**, whether the **buffs of an enemy** (and their type, such as *Magic*) and your own weakening debuffs on
+it can be read, and which **creature type** each enemy is. The rules are in
+[SPEC-04 §10](../specs/SPEC-04-alerts-coach.md#10-consigli-tattici-m17) (Italian). The probe **never casts** and never
+asks where an enemy is: it only reads, and the abilities are used by you. Keep the **enemy nameplates shown** and
+`/atwp watch on` all the time. Play it with **a group that has a tank** (a party, then a dungeon; a raid if you can):
+the range part needs other players. For the debuff part, play it at least once with a Warrior, Druid, Warlock or
+Hunter and use a weakening ability on the mob (*Demoralizing Shout*, *Thunder Clap*, *Demoralizing Roar*, *Curse of
+Weakness*, *Scorpid Sting*).
+
+| Check | What you do | What it records |
+|---|---|---|
+| P16 | `/atwp watch on` once. In a **dungeon**: before a pull with mobs that cast (casters, healers), `/atwp run P16`, then pull; during the pull, if your character has an interrupt (*Kick*, *Pummel*, *Earth Shock*…), **interrupt** a cast; look at the enemy cast bar: when the game shows it can be interrupted or not (the shield or lock on the bar), say if the probe should agree: `/atwp note P16 lock same` (or `lock differs` if you saw something odd). Out of combat, **walk away from the tank** until the game shows them out of range (their party frame fades), wait 5 s, `/atwp note P16 tank far`, then go back. If you see a mob with a buff (an elite that shields itself, a mob in a frenzy), keep fighting it a few seconds. Do the same in a **party** in the open world (also **outdoors**), and, if you can, in a **raid** | From the login: per context, the cast events of the enemy nameplates (start, stop, interrupted, failed, channel, interruptible or not); at each start, whether the game says the cast can be interrupted (`true`, `false`, `secret` or no answer), never which spell. With the watch on, every 2 s: for each group member, whether `UnitInRange` answers and what (in range, checked), counted apart for the tank, and of `UnitDistanceSquared` only whether it answers (the distance is never kept). In a fight, at most 8 times a second in all: the helpful auras of the enemy plates (how many slots, the names of the fields and the value of the fields that say the type, such as *Magic* or *stealable*; never the aura's name, icon or who cast it) and whether your own weakening debuff is on the mob. Once per enemy plate: its creature type (the game's number and word, such as *7 Humanoid*). Indoors or outdoors. At each `/atwp run P16`: whether every spell identifier of the table exists, with the game's name, and which of your class you know |
+
+What to expect and what to send back:
+
+- The proposed verdict: `supported` when, in a party and in a dungeon, enemy casts were read in a fight, the range,
+  the auras and the creature types answered at least once, and you wrote both notes. `partial` when one part never
+  answered something readable (for example the range is always secret, or whether a cast can be interrupted is always
+  secret). `not supported` when, in a dungeon, a pull after `/atwp run P16` brought no cast of an enemy plate at all.
+  It stays `todo` until you have read in a party and in a dungeon, a cast was read in a fight, the range, aura and type
+  parts were read, and you wrote `tank far` and the lock note.
+- If your first dungeon pull after `/atwp run P16` had no caster, P16 may say `not supported` for a while: the first
+  enemy cast that arrives in the dungeon takes it back.
+- `tank far` is read at the moment you write it: the probe stores, with the note, what the game said about the tank's
+  range then. Write it only when the game itself shows the tank out of range.
+- `/atwp export` adds the table's spell ids with *exists*, the game's name and how many *known* calls said yes; per
+  context the cast, range, aura and type counters; the creature types seen (number and word); and the **four
+  constants** that M17.3 will set from P16 (`TANK_RANGE`, `AURAS`, `CREATURE`, `LOCK_READ`), as the readings so far
+  would set them. The log `P16` has one line per plate, member and creature type when its reading changes. Send the
+  whole text, and say which characters (class, role) you played.
+
 ## In-game procedure per context
 
 Do the contexts in this order; each one assumes the probe is installed and `/atwp watch on` was run once. At the end of
@@ -340,6 +382,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 7 | Enemy nameplates shown: walk near hostile and neutral mobs (players of the other faction too, if any), stop, `/atwp run P13`; pull one. Then hide the enemy nameplates with the game's key, wait a few seconds, `/atwp run P13`, and show them again | P13 |
 | 8 | Enemy nameplates shown, near hostile, neutral and tapped mobs (an elite or a rare if you find one): `/atwp run P14`, pull one. Then `/console taintLog 1`, `/atwp run P14 hide`, click two or three hidden plates, pull a mob while the trial runs, wait for the end message; `/atwp run P14`. At the end of the session read the taint log and turn it off as [P14](#p14-m142) says | P14 |
 | 9 | With a character that knows a tool of the table: `/atwp run P15`; pull a mob, `/atwp run P15 watch`, use the tool; a warrior or druid also once in the wrong stance or form; then `/atwp run P15 draw` while the tool is on cooldown and `/atwp note P15 swirl same` (or `differs`, `none`) | P15 |
+| 10 | Enemy nameplates shown: `/atwp run P16` near mobs (outdoors), then fight a mob that casts | P16 |
 
 ### Party (open world, 2–5 players)
 
@@ -353,6 +396,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 6 | Out of combat, enemy nameplates shown, near a group of mobs: `/atwp run P13`, then pull them; once with the nameplates hidden | P13 |
 | 7 | Near a group of mobs: `/atwp run P14`; then `/atwp run P14 hide`, click a hidden plate, pull them while the trial runs | P14 |
 | 8 | `/atwp run P15` out of combat; in a fight `/atwp run P15 watch` and use a tool of the table | P15 |
+| 9 | With a tank in the group, outdoors: `/atwp run P16`, pull mobs that cast; out of combat walk away from the tank until the game shows them out of range, then `/atwp note P16 tank far` | P16 |
 
 ### Dungeon (5-player instance)
 
@@ -365,7 +409,8 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 5 | Before a trash pack and before the boss, enemy nameplates shown: stop for a few seconds, `/atwp run P13`, then pull; once with the nameplates hidden | P13 |
 | 6 | Before a trash pack: `/atwp run P14`, then `/atwp run P14 hide`, click a hidden plate and pull while the trial runs; before the boss `/atwp run P14 hide` again and pull it (the trial lasts 60 s: start it just before the pull) | P14 |
 | 7 | Before a pull `/atwp run P15`; on trash and again during the boss `/atwp run P15 watch` and use a tool of the table; once `/atwp run P15 draw` with the tool on cooldown | P15 |
-| 8 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`, `P15`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
+| 8 | Before a pull with casters `/atwp run P16`, then pull; interrupt a cast if you can; after it `/atwp note P16 lock same` (or `differs`); once out of combat walk away from the tank and `/atwp note P16 tank far`; a boss fight too | P16 |
+| 9 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`, `P15`, `P16`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
 
 ### Raid
 
@@ -378,6 +423,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 5 | Optional: before a pull, enemy nameplates shown, `/atwp run P13` | P13 |
 | 6 | Optional, in a raid instance: before a boss `/atwp run P14`, then `/atwp run P14 hide` and pull | P14 |
 | 7 | Optional: during a fight `/atwp run P15 watch` and use a tool of the table | P15 |
+| 8 | Optional: before a pull `/atwp run P16`; once out of combat away from the tank, `/atwp note P16 tank far` (the range answer in a raid decides one constant) | P16 |
 
 ### Battleground (optional)
 
@@ -396,3 +442,7 @@ and if it is `not supported` the plates stay off and the other way of hiding the
 ([M14](../roadmap/M14-nameplates.md), [SPEC-09 Q68](../specs/SPEC-09-risks-open-questions.md)). P15 has its row too;
 its answer decides M16.R: the class-aware advice is turned on only if P15 is `supported` (or, on the owner's choice,
 `partial`), and if it is `not supported` the Coach stays that of `v0.15.0` ([M16](../roadmap/M16-class-advice.md)).
+P16 has its row too; its answer decides M17.R: the tactical advice is turned on only if the casts of enemy plates
+arrive in a dungeon, and each other part (range, auras, creature types, *can be interrupted*) turns on only the
+constant it decides; if it is `not supported` the `tactics` switch stays off and the choice goes back to the owner
+([M17](../roadmap/M17-tactical-advice.md), [SPEC-04 §10.9](../specs/SPEC-04-alerts-coach.md#109-le-costanti-che-p16-decide)).

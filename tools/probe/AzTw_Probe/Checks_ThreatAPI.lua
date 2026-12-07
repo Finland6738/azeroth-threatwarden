@@ -598,7 +598,7 @@ end)
 -- P1: client and interface
 ----------------------------------------------------------------------------------------------------------------------
 
--- What P2-P15 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
+-- What P2-P16 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
 local CENSUS = {
     "UnitDetailedThreatSituation", "UnitThreatSituation", "UnitThreatPercentageOfLead", "UnitThreatLeadSituation",
     "GetThreatStatusColor", "IsThreatWarningEnabled", "issecretvalue", "canaccessvalue", "issecrettable",
@@ -630,6 +630,11 @@ local CENSUS = {
     "IsSpellKnownOrOverridesKnown", "C_Secrets.ShouldCooldownsBeSecret", "C_Secrets.ShouldSpellCooldownBeSecret",
     "C_Secrets.GetSpellCooldownSecrecy", "C_Spell.GetSpellCooldown", "C_Spell.GetSpellCooldownDuration",
     "C_Spell.IsSpellUsable", "C_Spell.IsSpellInRange", "GetShapeshiftForm",
+    -- P16 (M17.2): the ranges of the group members, the auras of an enemy and their predictions, creature types and
+    -- indoors/outdoors of SPEC-04 10.1 (UnitDistanceSquared only looked up here: P16 keeps the kind of its answer).
+    "UnitInRange", "UnitDistanceSquared", "C_UnitAuras.GetAuraSlots", "C_UnitAuras.GetAuraDataBySlot",
+    "C_UnitAuras.GetUnitAuraBySpellID", "C_Secrets.ShouldAurasBeSecret", "C_Secrets.ShouldUnitAuraSlotBeSecret",
+    "UnitCreatureType", "IsIndoors", "IsOutdoors",
 }
 
 local function censusEntry(path)

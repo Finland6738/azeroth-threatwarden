@@ -10,7 +10,7 @@
 > P15 (incantesimi conosciuti e cooldown, per i consigli per classe di M16) aggiunta in **M16.1** (2026-12-04) e scritta
 > nel probe in **M16.2** (2026-12-04).
 > P16 (lanci dei nemici, portate dei membri, aure e tipi di creatura, per i consigli tattici di M17) aggiunta in
-> **M17.1** (2026-12-06).
+> **M17.1** (2026-12-06) e scritta nel probe in **M17.2** (2026-12-07).
 
 ## 1. Probe M0
 
@@ -648,6 +648,37 @@ costanti di SPEC-04 §10.9.
 lucchetto; *supportato* altrimenti. `tools/check_probe.py` fallisce se `Checks_Tactics.lua` nomina una funzione che
 lancia, usa, prende un bersaglio o scrive (l'elenco di P15), `UnitPosition`, `CheckInteractDistance`,
 `ClosestUnitPosition` o `GetUnitSpeed`, o se una distanza di `UnitDistanceSquared` finisce in un campo salvato.
+
+**Come la legge il probe (M17.2).** `Checks_Tactics.lua` ha la sua copia delle righe R14–R48 di SPEC-04 §10.4 (solo
+codici, generi e identificativi, mai un nome: 107 identificativi). **Lanci**: dal login, per contesto, gli otto eventi
+con il genere di `unitTarget` (`nameplate`, `other`, `nil`, `secret`; il resto del payload non si legge); a ogni
+`_START`, `_CHANNEL_START`, `_INTERRUPTIBLE` e `_NOT_INTERRUPTIBLE` di una targa che non è amica (`UnitCanAttack`
+`true`, o non leggibile) legge `UnitCastingInfo` (o `UnitChannelInfo`; per i due eventi dell'interrompibile prima il
+lancio, poi il canale) con il genere della prima risposta e di `notInterruptible` (contato solo se c'è un lancio) e la
+previsione, e conta a parte le letture fatte con il giocatore in combattimento. **Portate**: con `/atwp watch on` un
+suo timer di 1 s (dentro e fuori dal combattimento) legge ogni 2 s, solo in gruppo (`IsInGroup`), i membri di
+`party1–4` o `raid1–40` tranne il giocatore, con il ruolo (`TANK` a parte); la risposta di `UnitDistanceSquared` va
+solo a `kindOnly()` (il genere) e poi a `nil`, fra le righe `distance: begin` e `distance: end`, e
+`tools/check_probe.py` controlla che la variabile `distance` compaia solo lì, nella dichiarazione, in
+`kindOnly(distance)` e in `distance = nil`. La nota `/atwp note P16 tank far` (o `tank near`) legge in quel momento
+`UnitInRange` del tank e lo salva con la nota. **Aure**: con l'osservazione accesa e il giocatore in combattimento, a
+ogni secondo e a `UNIT_AURA` di una targa, al più una lettura al secondo per targa e **8 al secondo in tutto**; e a
+`/atwp run P16` su tutte le targhe nemiche (sempre al più 8 al secondo). Di `GetAuraSlots` si contano il numero e il
+genere degli slot e si usano solo slot leggibili; dei campi di `AuraData` i nomi con il genere (al più 32), e il valore
+solo di `dispelName` (parola del gioco ripulita), `isStealable`, `isHelpful`, `isHarmful`, `isBossAura`; i propri
+debuff con `GetUnitAuraBySpellID` per gli identificativi `weaken` della classe (righe R41–R45), solo il genere della
+risposta. **Mondo**: `UnitCreatureType` di ogni targa nemica una volta per comparsa (con l'osservazione accesa e a
+`/atwp run P16`), la coppia numero e parola del gioco (al più 24 coppie); `IsIndoors` e `IsOutdoors` a ogni nuovo timbro
+di contesto (al più uno al secondo). **Righe**: a `/atwp run P16`, come P15. La **proposta del verdetto** conta un
+*pull* in un dungeon solo dopo un `/atwp run P16` fatto nel dungeon (il probe non sa se il gruppo aveva lanciatori: un
+lancio che arriva dopo toglie il *non supportato*); una parte *mai leggibile* è *parzialmente* solo se è stata letta;
+una parte mai letta è `todo`. L'esportazione aggiunge gli identificativi con *esiste*, nome e quante chiamate del
+*conosciuto* dicono sì, i contatori per contesto e per parte, le coppie dei tipi di creatura, i pull contati, le note
+e **le quattro costanti proposte** di SPEC-04 §10.9 (`TANK_RANGE` accesa con `UnitInRange` leggibile in un dungeon e in
+un raid; `AURAS` accesa con il campo del tipo letto in un dungeon e un proprio debuff trovato almeno una volta;
+`CREATURE` con le coppie leggibili; `LOCK_READ` spenta solo se `notInterruptible` letto non è mai stato leggibile). Il
+log `P16` ha il timbro di contesto e una riga per la prima lettura di ogni soggetto (targa, membro, tipo) in ogni
+contesto e per ogni cambio, al più 80 per contesto. Mai un nome di giocatore o di mob, un GUID, una distanza.
 
 ## 2. Test offline
 

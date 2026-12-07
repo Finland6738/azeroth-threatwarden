@@ -39,6 +39,20 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.17.0`, behind the `tactics` switch)
 
+- M17.2: probe check **P16**, enemy casts, group ranges, enemy auras and creature types
+  (`tools/probe/AzTw_Probe/Checks_Tactics.lua`, development only, never distributed; the addon is unchanged). From the
+  login the probe counts the cast events of the enemy nameplates and reads, at each cast start, whether the game says
+  the cast can be interrupted (readable yes or no, secret, or no answer), never the spell. With `/atwp watch on` it
+  reads every 2 s whether each group member is in range (`UnitInRange`; of `UnitDistanceSquared` only whether it
+  answers: the distance is never kept), counted apart for the tank; in a fight, at most 8 times a second, the helpful
+  auras of the enemy plates (the names of their fields and the value of the fields that say their type, such as
+  *Magic*; never the aura's name or who put it) and the character's own weakening debuffs on them; the creature type of
+  each enemy plate (its number and the game's word) and whether you are indoors. `/atwp run P16` also checks that each
+  spell identifier of rows R14–R48 exists, with the game's name, and which of them the character knows. Notes
+  `/atwp note P16 tank far` and `/atwp note P16 lock same|differs`; the export proposes the four constants P16
+  decides. `tools/check_probe.py` now fails if P16 names a call that casts, targets, writes, creates a frame or asks a
+  position, an interaction distance or a speed, or if the distance goes anywhere but its kind. P1's census now has
+  108 APIs. Nothing verified in game yet.
 - M17.1: specification and feasibility of **tactical advice** (SPEC-04 §10; nothing is built yet). With M17 the Coach
   becomes a tactical coach: with an ability **the character knows**, it may suggest interrupting or silencing a visible
   mob that is casting (whether the cast can be interrupted is said only when the game lets the addon read it,

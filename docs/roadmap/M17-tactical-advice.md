@@ -9,8 +9,8 @@ a **debuff** that lowers an enemy's damage or removes its buffs, and where to st
 shows what is not known (whether the cast can be interrupted, whether the mob is immune) as not known; what cannot be
 read (patrol paths, the distance to an enemy) is documented as *not feasible* and never shown.
 
-*State (2026-12-06): M17.1 done (the specification, SPEC-04 §10; probe question P16 in SPEC-08 §1). Nothing is
-built yet.*
+*State (2026-12-07): M17.1 done (the specification, SPEC-04 §10; probe question P16 in SPEC-08 §1); M17.2 done (P16
+in the probe, not run in the game). Nothing of the addon is built yet.*
 
 > **Scope.** With this milestone the addon moves from a threat coach to a **tactical coach**: SPEC-00 says so from
 > M17.1. By the owner's answers of 2026-12-02: the Coach says *Interrupt* on the plate of a mob that is casting when
@@ -72,9 +72,26 @@ built yet.*
 - Spec: SPEC-08 §1 (P16), PRB-01–PRB-06
 - Scope: P16 in the probe addon, its stub, `tools/check_probe.py`, the guide and the results template.
 - Done when:
-  - [ ] The probe offers P16 offline with the context stamp and the export as the other checks.
+  - [x] The probe offers P16 offline with the context stamp and the export as the other checks.
 - Tests: the probe's own checks and its mock run.
 - Real client: P16 itself, run by the owner in a dungeon.
+- *Done (offline, 2026-12-07): `Checks_Tactics.lua` (in the TOC, probe version 17.2.0) with P16 as SPEC-08 §1 writes
+  it, its own copy of the rows R14–R48 (codes, kinds and 107 identifiers). Read only, in five parts: the eight cast
+  events from the login, with `UnitCastingInfo`/`UnitChannelInfo` (the kind of the answer and of `notInterruptible`)
+  at each start and (not) interruptible event of a plate that is not friendly; with `/atwp watch on`, every 2 s in a
+  group, `UnitInRange` of each member (the tank apart) and of `UnitDistanceSquared` only the kind (the value goes to
+  `kindOnly()` and is dropped); in a fight, at most 8 a second, the helpful auras of the enemy plates (slots, field
+  names and kinds, the values of the type fields) and the own weaken debuffs; `UnitCreatureType` once per plate,
+  `IsIndoors`/`IsOutdoors` with each stamp; at `/atwp run P16` the rows (exists, name, known, usable). Notes `tank far`
+  (with the tank's `UnitInRange` at that moment) and `lock same|differs`. Proposes the verdict of SPEC-08 P16 and, in
+  the export, the four constants of SPEC-04 §10.9. P16 stub in the registry, P1's census at 108 APIs,
+  `tools/check_probe.py` fails on a call that casts, targets, writes, creates a frame or asks a position, an
+  interaction distance or a speed, and on the variable `distance` anywhere but its declaration, `kindOnly(distance)`
+  and `distance = nil` inside the distance section. Guide, P16 rows of the release checklist. Smoke-tested against
+  the throwaway mock client (casts with `notInterruptible` readable, secret everywhere or only in a dungeon; ranges
+  readable and secret, the tank far; auras readable and secret, a warrior's own debuff; creature types and
+  indoors/outdoors secret; missing APIs; 20 plates under the 8-a-second budget; no cast in a dungeon; a mage and a
+  secret class; no distance, aura name, mob or player name saved). Not run in the game.*
 
 ### M17.3 — Control and interrupt tools, and the cast watch
 - Branch: `step/m17-3-tactic-tools`

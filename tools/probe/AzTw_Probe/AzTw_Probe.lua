@@ -1,6 +1,6 @@
 -- AzTw Probe: throwaway spike addon for Azeroth Threatwarden (milestone M0). Never distributed.
 -- Adapted from Azeroth Accord (tools/probe/AzAc_Probe/AzAc_Probe.lua), same owner, GPL-3.0 (ADR 0012).
--- Answers checks P1-P15 (docs/specs/SPEC-08-quality-probe-release.md, section 1) in the real client.
+-- Answers checks P1-P16 (docs/specs/SPEC-08-quality-probe-release.md, section 1) in the real client.
 --
 -- Lua 5.1. Rules (SPEC-08, PRB-01 to PRB-06):
 --   * every game API call goes through pcall (use Probe.Call);
@@ -605,7 +605,7 @@ function Probe:Export()
 end
 
 ----------------------------------------------------------------------------------------------------------------------
--- Checks P1-P15: stubs until the step named here replaces them by calling Probe:Register with the same id.
+-- Checks P1-P16: stubs until the step named here replaces them by calling Probe:Register with the same id.
 ----------------------------------------------------------------------------------------------------------------------
 
 local STUBS = {
@@ -624,6 +624,7 @@ local STUBS = {
     { "P13", "M13.2", "Enemy nameplates out of combat (pre-aggro)" },
     { "P14", "M14.2", "Enemy nameplates: units, secrets and the game's plate frames" },
     { "P15", "M16.2", "Known spells and cooldowns (class-aware advice)" },
+    { "P16", "M17.2", "Enemy casts, group ranges, enemy auras, creature types (tactical advice)" },
 }
 for _, stub in ipairs(STUBS) do
     local step = stub[2]
@@ -655,7 +656,7 @@ end
 Probe.commands.note = function(id, text)
     id = id:upper()
     if not Probe.checks[id] or text == "" then
-        out("usage: /atwp note <id> <text> (id P1-P15; never write player or guild names)")
+        out("usage: /atwp note <id> <text> (id P1-P16; never write player or guild names)")
         return
     end
     Probe.LearnNames()
