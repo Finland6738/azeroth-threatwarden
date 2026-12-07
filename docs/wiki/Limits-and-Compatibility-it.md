@@ -156,7 +156,7 @@ Oltre a ogni riga della tabella qui sopra:
 
 ## Consigli tattici
 
-*Previsti per la `v0.17.0`, spenti fino ad allora, non verificati in gioco*
+*Novità della `v0.17.0`*, non verificati in gioco*
 ([[Avvisi e Coach|Alerts-and-Coach-it#consigli-tattici]]):
 
 - **Si sa:** quali abilità della tabella il tuo personaggio conosce; se un mob che segui sta lanciando; se il lancio si

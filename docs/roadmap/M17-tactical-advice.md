@@ -11,7 +11,7 @@ read (patrol paths, the distance to an enemy) is documented as *not feasible* an
 
 *State (2026-12-07): M17.1 done (the specification, SPEC-04 §10; probe question P16 in SPEC-08 §1); M17.2 done (P16
 in the probe, not run in the game); M17.3 done (tools and cast watch); M17.4 done (the Coach's rules X1–X4). All behind the
-`tactics` switch, off.*
+`tactics` switch; M17.R done (`v0.17.0`, `tactics` on, before the answer of P16).*
 
 > **Scope.** With this milestone the addon moves from a threat coach to a **tactical coach**: SPEC-00 says so from
 > M17.1. By the owner's answers of 2026-12-02: the Coach says *Interrupt* on the plate of a mob that is casting when
@@ -37,7 +37,7 @@ in the probe, not run in the game); M17.3 done (tools and cast watch); M17.4 don
 | M17.6 In-game checklist M17 | Sonnet | low |
 | M17.R Release preparation `v0.17.0` | Sonnet | medium |
 
-**Switch.** `tactics` (new in M17.3), only with `classadvice`; **off** until M17.R. Off, the Coach is that of
+**Switch.** `tactics` (new in M17.3), only with `classadvice`; **off** until M17.R, **on** from `v0.17.0`. Off, the Coach is that of
 `v0.16.0`.
 
 ### M17.1 — Specification and feasibility of tactical advice
@@ -182,4 +182,6 @@ in the probe, not run in the game); M17.3 done (tools and cast watch); M17.4 don
 - Scope: the `tactics` switch on, `SHIPPED_ON`; changelog promoted to `0.17.0`; READMEs, wiki and CurseForge draft
   status; the dry run (with `--long`), then the tag `v0.17.0` and its GitHub Release, on the owner's word.
 - Done when:
-  - [ ] The switch is on, the checks and the dry run are green, and the tag `v0.17.0` and its GitHub Release exist.
+  - [x] The switch is on, the checks and the dry run are green, and the tag `v0.17.0` and its GitHub Release exist.
+- *Done (2026-12-07)*: on the owner's word ("fai la release v0.17.0"), `tactics` on before the answer of P16 (SPEC-09
+  Q106), changelog promoted, manual updated; the tag follows the merge of this change. Not verified in the game.

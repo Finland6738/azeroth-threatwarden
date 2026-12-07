@@ -7,7 +7,11 @@
 **Conosci la tua threat. Capisci i tuoi errori. Non perdere l'aggro.** Azeroth Threatwarden è un addon di monitoraggio
 della threat, di coaching e di analisi dei combattimenti per World of Warcraft: Forever.
 
-> **Ultima versione: la [`v0.16.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.16.0)** aggiunge i **consigli per classe**: in Attenzione e Pericolo il Threat Coach può nominare
+> **Ultima versione: la [`v0.17.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.17.0)** aggiunge i **consigli tattici**: con un'abilità che il tuo personaggio conosce il
+> Coach può dire *Interrompi*, *Controllalo* o *Indeboliscilo*, e ogni targa di Plateswarden ha il suo consiglio; non è
+> verificata in gioco.
+>
+> **La [`v0.16.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.16.0)** aggiunge i **consigli per classe**: in Attenzione e Pericolo il Threat Coach può nominare
 > un'abilità di threat che il tuo personaggio conosce, con il cooldown del gioco sull'icona; non è verificata in gioco.
 >
 > **La [`v0.15.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.15.0)** accende **Plateswarden**, le targhe nemiche proprie dell'addon, con la tua

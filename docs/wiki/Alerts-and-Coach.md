@@ -110,7 +110,7 @@ with unreadable data there is nothing to alert about.
 
 ## The Coach on the plates
 
-> **New in the next release.** Not verified in the game.
+> **New in `v0.17.0`.** Not verified in the game.
 
 With [[Plateswarden|Plateswarden#your-threat-on-the-plates]] the Coach also speaks **on the plates**: above the name of
 each mob in Warning or Danger stands a short advice about that mob (*Ease off*, *Stop damage*, *Take it back*, *Margin
@@ -159,7 +159,7 @@ and Warlock have no tool in it and get the general advice only. Turn the advice,
 
 ## Tactical advice
 
-> **Planned for `v0.17.0`, switched off until then.** Not verified in the game. The [[Advice card|Settings#advice]]
+> **New in `v0.17.0`.** Not verified in the game. The [[Advice card|Settings#advice]]
 > turns each rule off.
 
 Besides threat, the Coach can say one more thing about a mob: **a tool your character knows** that could help. It is

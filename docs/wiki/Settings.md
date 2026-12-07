@@ -364,7 +364,7 @@ inactive.
 
 ### Tactical advice group
 
-> **Planned for `v0.17.0`.** The group is there only while the `tactics` switch is on, which it is not until that release.
+> **New in `v0.17.0`.** Not verified in the game.
 
 Inside the *Advice* card, under the threat tools; saved in the active profile like the rest of the card. What each rule
 does is on [[Alerts and Coach|Alerts-and-Coach#tactical-advice]]. Every change applies at once.

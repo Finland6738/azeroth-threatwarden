@@ -136,3 +136,8 @@ By the owner's decisions of 2026-12-06 ([SPEC-00 D61–D63](../specs/SPEC-00-vis
   `callicons` is off until M18.R, which waits for the tag `v0.17.0`, the answer of probe question P17 (or the owner's
   word to release before it) and the owner's word. `v1.0.0` now follows M18.
 
+## Update 2026-12-07: `v0.17.0` turns `tactics` on
+
+By the owner's word ([SPEC-09 Q106](../specs/SPEC-09-risks-open-questions.md)) `tactics` is on from `v0.17.0`, before
+the answer of probe P16 and the M17 checklist. What waits for P16 (enemy auras, creature types, the tank's range) stays
+off by its constants; the *Advice* card turns the rest off.

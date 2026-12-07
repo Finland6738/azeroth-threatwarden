@@ -89,8 +89,7 @@ and that `/atw debug` says *no row for this class*.
 
 ## Tactical rows (M17.5)
 
-From `v0.17.0` the switch `tactics` is on as shipped; until then change `tactics = false,` to `true,` in the **installed**
-`AzerothThreatwarden/Core/Features.lua` (never the repository's). The tactical rows are in the book only with `classadvice`,
+From `v0.17.0` the switch `tactics` is on as shipped. The tactical rows are in the book only with `classadvice`,
 `tactics` and the *Tactical advice* switch of the *Advice* card. Run [probe check P16](../spike/README.md) first: it says which
 identifiers exist and, for the rows marked *needs P16*, whether the game shows enemy buffs and creature numbers. The same
 steps a to e apply; the situations by kind are:

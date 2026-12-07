@@ -369,7 +369,7 @@ gli interruttori restano visibili ma inattivi.
 
 ### Il gruppo dei consigli tattici
 
-> **Previsto per la `v0.17.0`.** Il gruppo c'è solo con l'interruttore `tactics` acceso, e non lo è fino a quella versione.
+> **Novità della `v0.17.0`.** Non verificato in gioco.
 
 Dentro la card *Consigli*, sotto gli strumenti di threat; salvato nel profilo attivo come il resto della card. Che cosa
 fa ogni regola è in [[Avvisi e Coach|Alerts-and-Coach-it#consigli-tattici]]. Ogni modifica si applica subito.

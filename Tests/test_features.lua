@@ -13,11 +13,12 @@ local function A() return AzerothThreatwarden end
 -- (owner's decision of 2026-11-30, ADR 0014). `timetopull` (M11.2) stays off until M11.R (v1.3.0, after v1.0.0).
 -- `rolesignals` (M12.2) on from v0.12.0 (M12.R). `plates` (M14.3) and `preaggro` (M13.3) ship off in v0.14.0
 -- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13. `classadvice`
--- (M16.3) is on from v0.16.0 (M16.R, owner's decision of 2026-12-06, SPEC-09 Q90), before the answer of P15.
+-- (M16.3) is on from v0.16.0 (M16.R, owner's decision of 2026-12-06, SPEC-09 Q90), before the answer of P15; `tactics`
+-- (M17.3) from v0.17.0 (M17.R, owner's decision of 2026-12-07, SPEC-09 Q106), before the answer of P16.
 local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "classadvice", "coach", "export", "heatmap",
 	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "zeroclutter" }
-local SHIPPED_ON = { classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
+local SHIPPED_ON = { tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true }
 
@@ -291,13 +292,13 @@ end)
 
 describe("tactical advice switched off (M17.3, SPEC-04 TA-13)", function()
 	before_boot(function(M)
-		M.shipped = true
+		M.features = { classadvice = true }
 		M.units.Add("orc", { hostile = true, combat = true })
 		M.player.class = "ROGUE"
 		M.spells.Learn(1769, 8643)
 	end)
 
-	it("ships off: no listener, no consumer, no cast or zone event, no call, no tactical row, no section", function()
+	it("when off: no listener, no consumer, no cast or zone event, no call, no tactical row, no section", function()
 		eq(A().Features.On("tactics"), false)
 		eq(A().Features.Tactics(), false)
 		truthy(A().Features.On("classadvice"), "class-aware advice is on")

@@ -154,7 +154,7 @@ Besides every row of the table above:
 
 ## Tactical advice
 
-*Planned for `v0.17.0`, off until then, not verified in the game*
+*New in `v0.17.0`*, not verified in the game*
 ([[Alerts and Coach|Alerts-and-Coach#tactical-advice]]):
 
 - **Known:** which abilities of the table your character knows; whether a mob you follow is casting; whether the cast

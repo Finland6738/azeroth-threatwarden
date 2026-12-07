@@ -7,7 +7,10 @@ threat coaching and combat analysis addon for **World of Warcraft: Forever**. It
 which mob, warns you before you pull aggro, records your fights and explains what happened, always telling what is
 **known** from what is **estimated**.
 
-> **Latest: [`v0.16.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.16.0)** adds **class-aware advice**: in Warning and Danger the Threat Coach can name one threat ability your character knows,
+> **Latest: [`v0.17.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.17.0)** adds **tactical advice**: with an ability your character knows, the Coach can say
+> *Interrupt*, *Control it* or *Weaken it*, and every Plateswarden plate has its own advice; not verified in the game.
+>
+> **[`v0.16.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.16.0)** adds **class-aware advice**: in Warning and Danger the Threat Coach can name one threat ability your character knows,
 > with the game's own cooldown on its icon; not verified in the game.
 >
 > **[`v0.15.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.15.0)** turns on **Plateswarden**, the addon's own enemy nameplates, with your threat on
@@ -95,8 +98,8 @@ Threatwarden's **own enemy nameplates**, *Plateswarden*, with your threat on eac
 folder you can untick in the game's AddOns list,
 [ADR 0026](docs/adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)). The **pre-aggro** count (M13) and the
 **Time-to-Pull per mob** column (M11) are built and still off. `v0.16.0` adds **advice by class**: the Coach can name an ability the
-character knows (M16, behind a switch you can turn off in the *Advice* card). Built for the next release: its own short advice on every plate in
-Warning or Danger (M15.7). Planned next: tactical advice (M17) and call icons with a glossary (M18). The final `v1.0.0` comes after
+character knows (M16, behind a switch you can turn off in the *Advice* card). `v0.17.0` adds **tactical advice** (M17; same card) and its own short advice on every plate in
+Warning or Danger (M15.7). Planned next: call icons with a glossary (M18). The final `v1.0.0` comes after
 all of them.
 
 **Honest data.** Every number is either read from the game, calculated from it, estimated or predicted, and the

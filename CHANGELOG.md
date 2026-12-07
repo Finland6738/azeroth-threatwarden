@@ -5,41 +5,6 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- M17.6: the in-game checklist of M17 ([docs/checklists/M17.md](docs/checklists/M17.md)): probe check P16, the cast
-  watch on real casts, the tactical rules role by role, the card in both languages and the per-class list. Not run yet.
-- **Settings of the tactical advice** (M17.5, behind the `tactics` switch, off until the `v0.17.0` release). The
-  *Advice* card gets a *Tactical advice* group: its switch and one per rule (*Interrupt a casting mob*, *Control a mob on
-  another*, *Weaken an elite*, *Remove an enemy buff*, *Suggest moving towards the tank*) with the roles that see it, a
-  line saying removing a buff needs the game to show enemy buffs, and the note that the advice works only with the
-  Plateswarden plates that read threat ([SPEC-09 Q105](docs/specs/SPEC-09-risks-open-questions.md)). The six keys
-  `settings.tactics.*` come with `Config.TACTICS_DEFAULTS`, on in the three role profiles, with no new schema and the
-  saved choices kept; every switch acts at once and survives `/reload`. Manual: *Tactical advice* in *Alerts and Coach*,
-  *Limits and Compatibility* and *Settings*, in both languages, with what is not feasible and why. The per-class check
-  list has the new rows R14–R48. Not run in the game.
-  The settings reset sorts the rule paths with each path's depth counted once (it was recounted at every comparison): the
-  click on *Reset settings* costs 991 000 instructions, under the frame budget of 1 000 000, with the six new keys.
-- **One advice per plate** (M15.7, the owner's decision of 2026-12-06; no switch of its own: it lives under
-  `platethreat` and the *Advice above the name* setting, in the next release). Every enemy plate whose badge is
-  **Warning or Danger** now shows **its own** short advice above its name, judged on that mob with the Coach's rules
-  for your role and in the colour of that plate's badge: for example *Stop damage* on one mob and *Ease off* on another
-  at the same time, whatever the Coach strip says about your target; a tank sees *Take it back* on each mob a non-tank
-  holds and *Margin shrinking* on each mob with a shrinking margin. Safe, unknown and unread mobs show none, except
-  the mob the strip speaks about, which keeps the strip's tip (also while Safe for a prediction, or the Coach mark
-  alone for a reassurance: [SPEC-09 Q99](docs/specs/SPEC-09-risks-open-questions.md), proposed answer applied).
-  Priorities and cooldowns are per plate (an *Ease off* that leaves a plate waits 8 s before it comes back **on that
-  plate**); a rule that needs data a plate's source does not give (a trend, a time to pull, who holds the mob) does
-  not fire there; the rules about several mobs or recorded drops stay in the strip. With *Class-aware advice* each
-  plate that allows one shows the character's threat tool after the words, the same ability on several plates with the
-  game's cooldown. The Coach strip does not change; the Coach off, the setting off or the demo remove every plate
-  advice as before. `/atw debug` (*Nameplates*) counts the plates with an advice and their rules, never a name. One
-  second with 40 plates, each with an advice and a tool, stays in the budget (data 157 000 instructions of 220 000 and
-  0 bytes; with the drawing 463 000 of 660 000 and 0 bytes, mock client). Manual pages *Plateswarden* and *Alerts and
-  Coach* in both languages, preview `plates-advice` redrawn with several plates advising at once, line for the
-  M15 in-game checklist. SPEC-10 §15.7 and PT-08, SPEC-04 §2.3, §9.6, SPEC-09 Q82 and Q99 updated. Not tried in the
-  game.
-
 ### Planned (2026-12-06, nothing is built yet)
 
 - M18.1: specification and feasibility of **call icons** (SPEC-10 §16, ADR 0027; nothing is built yet). Each client picks the icon of a loose mob on its own from the mob's GUID, which the server gives the same to everyone: a fixed calculation on the GUID's spawn part gives a preferred icon of the glossary, and a fixed rule settles two loose mobs that want the same icon (the lower number keeps it, the other takes the next free one), so two players who see the same loose mobs see the same icons, with no message between them. A mob is *loose* when the unit holding it is known and is not a designated tank, whatever your own badge says. No icon, never a guessed one, when the game hides the mob's identity, when who holds it is not known, when no tank is known, or when a pet holds it. The icon goes away at once when a tank holds the mob. It sits in its own row above the advice of the plate, and in the Dungeon Focus; never in chat, the Coach strip, reports or exports, and a GUID never leaves memory. New probe question P17 (the mob's identity on the plates, two players in the same pull); planned settings `settings.plates.callIcons` and `callIconsWindow`, no new schema; open questions Q107–Q108.
@@ -48,60 +13,8 @@ All notable changes to this project are documented here. The format follows
   of the addon's own, different from the other loose mobs and chosen from the mob itself, so everyone with
   Threatwarden sees the same icon with no messages between players; it goes away when the tank takes the mob back; a
   glossary of short names in English and Italian to call the mob in voice chat; never a game icon or raid marker.
-  Order: M15.7 (done), then M17.2–M17.6, then M18. SPEC-00 D62–D63, R23 and Q100–Q103, SPEC-10 §16 (planned), ADR 0014
+  Order: M15.7, then M17, then M18. SPEC-00 D62–D63, R23 and Q100–Q103, SPEC-10 §16 (planned), ADR 0014
   updated.
-
-### For a later release (`v0.17.0`, behind the `tactics` switch)
-
-- M17.4: the **Coach's tactical rules**, built behind the `tactics` switch (off; nothing changes in the game yet). With
-  an ability the character knows and a visible, followed mob: **X1** *Interrupt* when a mob casts (the tooltip says *It
-  can be interrupted* only when the game readably says so, otherwise *Whether it can be interrupted is not known*, and a
-  cast the game says cannot be interrupted gets no advice); **X2** *Control it* for a damage dealer or a healer when a mob
-  is on someone who is not a tank (never for a tank); **X3** *Weaken it* once per elite or boss a tank holds; **X4**
-  *Remove its buff* (waits for probe P16). Each shows the ability's icon with the game's own cooldown and says *you can*,
-  never *this will*, and that whether the mob can be affected is not known. They are weighed against the threat rules
-  with the rules' priorities (*You have aggro*, *Stop damage* and the other urgent facts always win; *Ease off* loses to
-  *Interrupt*): on the plates **each mob's** plate weighs its own, the strip keeps one tip. A damage dealer's or
-  healer's *You have aggro* may also offer a control ability after the threat ones, and its tooltip says that moving
-  towards the tank can help. They work only where the plates read the threat
-  ([SPEC-09 Q105](docs/specs/SPEC-09-risks-open-questions.md)). English and Italian texts; wording rules WR-16–WR-18
-  tested. Not tried in the game.
-- M17.3: the **tactical tools** and the **cast watch**, built behind the new `tactics` switch (off, and effective only
-  with *Class-aware advice*; nothing changes in the game yet). The ability table gets its tactical rows R14–R48
-  (interrupt, silence, stun, incapacitate, root, slow, weaken, remove a buff), taken into the book only with the
-  switch; an ability that works only on some creature types stays hidden until probe P16 gives the type numbers, one
-  that works only out of doors needs the game to say you are out of doors. A new part, `Data/CastWatch.lua`, follows
-  the enemy nameplates' casts (also with Plateswarden off, without drawing a cast bar Plateswarden was told not to
-  draw) and says for each whether it can be interrupted: *yes* only when the game readably says so, *no* when it says
-  it cannot, *not known* for a hidden, missing or failing answer. Enemy buffs, your own weakening debuffs, the creature
-  type and the tank being out of range are built but stay off until P16 says the game lets the addon read them; no
-  position, distance or path is ever asked. `/atw debug` gets a *Tactics* section (only with the switch). Not tried in
-  the game.
-- M17.2: probe check **P16**, enemy casts, group ranges, enemy auras and creature types
-  (`tools/probe/AzTw_Probe/Checks_Tactics.lua`, development only, never distributed; the addon is unchanged). From the
-  login the probe counts the cast events of the enemy nameplates and reads, at each cast start, whether the game says
-  the cast can be interrupted (readable yes or no, secret, or no answer), never the spell. With `/atwp watch on` it
-  reads every 2 s whether each group member is in range (`UnitInRange`; of `UnitDistanceSquared` only whether it
-  answers: the distance is never kept), counted apart for the tank; in a fight, at most 8 times a second, the helpful
-  auras of the enemy plates (the names of their fields and the value of the fields that say their type, such as
-  *Magic*; never the aura's name or who put it) and the character's own weakening debuffs on them; the creature type of
-  each enemy plate (its number and the game's word) and whether you are indoors. `/atwp run P16` also checks that each
-  spell identifier of rows R14–R48 exists, with the game's name, and which of them the character knows. Notes
-  `/atwp note P16 tank far` and `/atwp note P16 lock same|differs`; the export proposes the four constants P16
-  decides. `tools/check_probe.py` now fails if P16 names a call that casts, targets, writes, creates a frame or asks a
-  position, an interaction distance or a speed, or if the distance goes anywhere but its kind. P1's census now has
-  108 APIs. Nothing verified in game yet.
-- M17.1: specification and feasibility of **tactical advice** (SPEC-04 §10; nothing is built yet). With M17 the Coach
-  becomes a tactical coach: with an ability **the character knows**, it may suggest interrupting or silencing a visible
-  mob that is casting (whether the cast can be interrupted is said only when the game lets the addon read it,
-  otherwise *not known*), controlling a mob that is on someone who is not a tank (stun, incapacitate, root, slow),
-  weakening an elite or a boss, and removing an enemy buff only if the game lets the addon read enemy auras. Every
-  idea of the owner has a verdict against the API dump: moving away and watching for patrols in combat are **not
-  feasible** (no enemy position, distance or path is readable), *move to the tank* is a general sentence, and nothing
-  ever says that a mob is immune or that an ability worked. Five new kinds of the ability table and rows R14–R48, each
-  identifier checked on Wowhead Classic; no fears, traps or pet abilities. Rules X1–X4 always lose to a threat advice
-  of the same urgency. New probe question P16 (enemy casts, group ranges, enemy auras, creature types); new settings
-  `settings.tactics.*`, no new schema. Open questions Q91–Q98.
 
 ### Built behind switches (not in the next release)
 
@@ -142,6 +55,104 @@ All notable changes to this project are documented here. The format follows
   with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+
+## [0.17.0] - 2026-12-07
+
+### What you get
+
+- **Tactical advice.** With an ability **your character knows**, the Threat Coach can now say *Interrupt* when a mob
+  you are fighting casts, *Control it* when a mob is on someone who is not a tank (damage dealers and healers), and
+  *Weaken it* on an elite or a boss a tank holds. A threat advice of the same urgency always wins.
+- **One advice per plate.** Every Plateswarden plate in Warning or Danger shows its own short advice.
+- A *Tactical advice* group in the *Advice* card of Settings, with one switch per rule.
+- It needs the Plateswarden plates that read threat. Whether a mob can be affected, and whether an ability worked,
+  cannot be known; *Remove its buff* is not active yet.
+- `tactics` is on by the owner's word of 2026-12-07 (SPEC-09 Q106). **Not verified in the game**: probe P16, the M17
+  checklist and the per-class list have not been run, and the ability table comes from Classic Era.
+
+### Added
+
+- M17.6: the in-game checklist of M17 ([docs/checklists/M17.md](docs/checklists/M17.md)): probe check P16, the cast
+  watch on real casts, the tactical rules role by role, the card in both languages and the per-class list. Not run yet.
+- **Settings of the tactical advice** (M17.5). The
+  *Advice* card gets a *Tactical advice* group: its switch and one per rule (*Interrupt a casting mob*, *Control a mob on
+  another*, *Weaken an elite*, *Remove an enemy buff*, *Suggest moving towards the tank*) with the roles that see it, a
+  line saying removing a buff needs the game to show enemy buffs, and the note that the advice works only with the
+  Plateswarden plates that read threat ([SPEC-09 Q105](docs/specs/SPEC-09-risks-open-questions.md)). The six keys
+  `settings.tactics.*` come with `Config.TACTICS_DEFAULTS`, on in the three role profiles, with no new schema and the
+  saved choices kept; every switch acts at once and survives `/reload`. Manual: *Tactical advice* in *Alerts and Coach*,
+  *Limits and Compatibility* and *Settings*, in both languages, with what is not feasible and why. The per-class check
+  list has the new rows R14–R48. Not run in the game.
+  The settings reset sorts the rule paths with each path's depth counted once (it was recounted at every comparison): the
+  click on *Reset settings* costs 991 000 instructions, under the frame budget of 1 000 000, with the six new keys.
+- **One advice per plate** (M15.7, the owner's decision of 2026-12-06; no switch of its own: it lives under
+  `platethreat` and the *Advice above the name* setting). Every enemy plate whose badge is
+  **Warning or Danger** now shows **its own** short advice above its name, judged on that mob with the Coach's rules
+  for your role and in the colour of that plate's badge: for example *Stop damage* on one mob and *Ease off* on another
+  at the same time, whatever the Coach strip says about your target; a tank sees *Take it back* on each mob a non-tank
+  holds and *Margin shrinking* on each mob with a shrinking margin. Safe, unknown and unread mobs show none, except
+  the mob the strip speaks about, which keeps the strip's tip (also while Safe for a prediction, or the Coach mark
+  alone for a reassurance: [SPEC-09 Q99](docs/specs/SPEC-09-risks-open-questions.md), proposed answer applied).
+  Priorities and cooldowns are per plate (an *Ease off* that leaves a plate waits 8 s before it comes back **on that
+  plate**); a rule that needs data a plate's source does not give (a trend, a time to pull, who holds the mob) does
+  not fire there; the rules about several mobs or recorded drops stay in the strip. With *Class-aware advice* each
+  plate that allows one shows the character's threat tool after the words, the same ability on several plates with the
+  game's cooldown. The Coach strip does not change; the Coach off, the setting off or the demo remove every plate
+  advice as before. `/atw debug` (*Nameplates*) counts the plates with an advice and their rules, never a name. One
+  second with 40 plates, each with an advice and a tool, stays in the budget (data 157 000 instructions of 220 000 and
+  0 bytes; with the drawing 463 000 of 660 000 and 0 bytes, mock client). Manual pages *Plateswarden* and *Alerts and
+  Coach* in both languages, preview `plates-advice` redrawn with several plates advising at once, line for the
+  M15 in-game checklist. SPEC-10 §15.7 and PT-08, SPEC-04 §2.3, §9.6, SPEC-09 Q82 and Q99 updated. Not tried in the
+  game.
+- M17.4: the **Coach's tactical rules**, built behind the `tactics` switch (then off). With
+  an ability the character knows and a visible, followed mob: **X1** *Interrupt* when a mob casts (the tooltip says *It
+  can be interrupted* only when the game readably says so, otherwise *Whether it can be interrupted is not known*, and a
+  cast the game says cannot be interrupted gets no advice); **X2** *Control it* for a damage dealer or a healer when a mob
+  is on someone who is not a tank (never for a tank); **X3** *Weaken it* once per elite or boss a tank holds; **X4**
+  *Remove its buff* (waits for probe P16). Each shows the ability's icon with the game's own cooldown and says *you can*,
+  never *this will*, and that whether the mob can be affected is not known. They are weighed against the threat rules
+  with the rules' priorities (*You have aggro*, *Stop damage* and the other urgent facts always win; *Ease off* loses to
+  *Interrupt*): on the plates **each mob's** plate weighs its own, the strip keeps one tip. A damage dealer's or
+  healer's *You have aggro* may also offer a control ability after the threat ones, and its tooltip says that moving
+  towards the tank can help. They work only where the plates read the threat
+  ([SPEC-09 Q105](docs/specs/SPEC-09-risks-open-questions.md)). English and Italian texts; wording rules WR-16–WR-18
+  tested. Not tried in the game.
+- M17.3: the **tactical tools** and the **cast watch**, built behind the new `tactics` switch (off, and effective only
+  with *Class-aware advice*). The ability table gets its tactical rows R14–R48
+  (interrupt, silence, stun, incapacitate, root, slow, weaken, remove a buff), taken into the book only with the
+  switch; an ability that works only on some creature types stays hidden until probe P16 gives the type numbers, one
+  that works only out of doors needs the game to say you are out of doors. A new part, `Data/CastWatch.lua`, follows
+  the enemy nameplates' casts (also with Plateswarden off, without drawing a cast bar Plateswarden was told not to
+  draw) and says for each whether it can be interrupted: *yes* only when the game readably says so, *no* when it says
+  it cannot, *not known* for a hidden, missing or failing answer. Enemy buffs, your own weakening debuffs, the creature
+  type and the tank being out of range are built but stay off until P16 says the game lets the addon read them; no
+  position, distance or path is ever asked. `/atw debug` gets a *Tactics* section (only with the switch). Not tried in
+  the game.
+- M17.2: probe check **P16**, enemy casts, group ranges, enemy auras and creature types
+  (`tools/probe/AzTw_Probe/Checks_Tactics.lua`, development only, never distributed; the addon is unchanged). From the
+  login the probe counts the cast events of the enemy nameplates and reads, at each cast start, whether the game says
+  the cast can be interrupted (readable yes or no, secret, or no answer), never the spell. With `/atwp watch on` it
+  reads every 2 s whether each group member is in range (`UnitInRange`; of `UnitDistanceSquared` only whether it
+  answers: the distance is never kept), counted apart for the tank; in a fight, at most 8 times a second, the helpful
+  auras of the enemy plates (the names of their fields and the value of the fields that say their type, such as
+  *Magic*; never the aura's name or who put it) and the character's own weakening debuffs on them; the creature type of
+  each enemy plate (its number and the game's word) and whether you are indoors. `/atwp run P16` also checks that each
+  spell identifier of rows R14–R48 exists, with the game's name, and which of them the character knows. Notes
+  `/atwp note P16 tank far` and `/atwp note P16 lock same|differs`; the export proposes the four constants P16
+  decides. `tools/check_probe.py` now fails if P16 names a call that casts, targets, writes, creates a frame or asks a
+  position, an interaction distance or a speed, or if the distance goes anywhere but its kind. P1's census now has
+  108 APIs. Nothing verified in game yet.
+- M17.1: specification and feasibility of **tactical advice** (SPEC-04 §10; nothing is built yet). With M17 the Coach
+  becomes a tactical coach: with an ability **the character knows**, it may suggest interrupting or silencing a visible
+  mob that is casting (whether the cast can be interrupted is said only when the game lets the addon read it,
+  otherwise *not known*), controlling a mob that is on someone who is not a tank (stun, incapacitate, root, slow),
+  weakening an elite or a boss, and removing an enemy buff only if the game lets the addon read enemy auras. Every
+  idea of the owner has a verdict against the API dump: moving away and watching for patrols in combat are **not
+  feasible** (no enemy position, distance or path is readable), *move to the tank* is a general sentence, and nothing
+  ever says that a mob is immune or that an ability worked. Five new kinds of the ability table and rows R14–R48, each
+  identifier checked on Wowhead Classic; no fears, traps or pet abilities. Rules X1–X4 always lose to a threat advice
+  of the same urgency. New probe question P16 (enemy casts, group ranges, enemy auras, creature types); new settings
+  `settings.tactics.*`, no new schema. Open questions Q91–Q98.
 
 ## [0.16.0] - 2026-12-06
 

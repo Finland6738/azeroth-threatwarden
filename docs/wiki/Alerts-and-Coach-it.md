@@ -112,7 +112,7 @@ dati illeggibili non c'è nulla di cui avvisare.
 
 ## Il Coach sulle targhe
 
-> **Novità del prossimo rilascio.** Non verificato in gioco.
+> **Novità della `v0.17.0`.** Non verificato in gioco.
 
 Con [[Plateswarden|Plateswarden-it#la-tua-threat-sulle-targhe]] il Coach parla anche **sulle targhe**: sopra il nome di
 ogni mob in Attenzione o Pericolo c'è un consiglio breve su quel mob (*Rallenta*, *Ferma i danni*, *Riprendilo*, *Margine
@@ -161,7 +161,7 @@ strumento, si spengono nella [[card Consigli|Settings-it#consigli]].
 
 ## Consigli tattici
 
-> **Previsti per la `v0.17.0`, spenti fino ad allora.** Non verificati in gioco. La [[card Advice|Settings-it#consigli]]
+> **Novità della `v0.17.0`.** Non verificati in gioco. La [[card Advice|Settings-it#consigli]]
 > spegne ogni regola.
 
 Oltre alla threat, il Coach può dire un'altra cosa su un mob: **uno strumento che il tuo personaggio conosce** e che

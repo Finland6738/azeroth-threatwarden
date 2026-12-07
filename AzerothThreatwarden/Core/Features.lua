@@ -53,7 +53,7 @@
 --                    weaken, strip) in the book, the cast watch (Data/CastWatch.lua, the consumer "tactics" of the
 --                    plate registry), the *Tactics* section of /atw debug; from M17.4 the Coach's rules X1-X4.
 --                    Effective only with `classadvice` (Features.Tactics); off, no consumer of the registry, no call of
---                    SPEC-04 §10.1, no tactical row in the book and the Coach is that of v0.16.0 (TA-13)
+--                    SPEC-04 §10.1, no tactical row in the book and the Coach is that of v0.16.0 (TA-13)   M17.R, on since v0.17.0 (owner's decision of 2026-12-07, SPEC-09 Q106)
 --   M17.R, only with the answer of P16
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -81,7 +81,7 @@ local Features = {
 	preaggro = false,
 	platethreat = true,
 	classadvice = true,
-	tactics = false,
+	tactics = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 
