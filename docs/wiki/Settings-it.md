@@ -367,6 +367,26 @@ La riga in fondo dice *Strumenti conosciuti: 2*, *Nessuno strumento di threat co
 disponibile* (il gioco non lo lascia leggere all'addon); con i consigli spenti non si vede. Con il Threat Coach spento
 gli interruttori restano visibili ma inattivi.
 
+### Il gruppo dei consigli tattici
+
+> **Previsto per la `v0.17.0`.** Il gruppo c'è solo con l'interruttore `tactics` acceso, e non lo è fino a quella versione.
+
+Dentro la card *Consigli*, sotto gli strumenti di threat; salvato nel profilo attivo come il resto della card. Che cosa
+fa ogni regola è in [[Avvisi e Coach|Alerts-and-Coach-it#consigli-tattici]]. Ogni modifica si applica subito.
+
+| Opzione | Cosa fa | Predefinito |
+|---|---|---|
+| Consigli tattici | tutte le regole tattiche; spento, il Coach è quello della `v0.16.0` | sì |
+| Interrompi un mob che lancia (tutti) | *Interrompi*, con un'interruzione, un silenzio o uno stordimento | sì |
+| Controlla un mob su un altro (danni, guaritore) | *Controlla* un mob che colpisce chi non è un tank | sì |
+| Indebolisci un élite (tutti) | *Indebolisci* un élite o un boss tenuto da un tank | sì |
+| Togli un buff al nemico (tutti) | *Togli buff*; una riga dice che serve che il gioco mostri i buff dei nemici | sì |
+| Suggerisci di avvicinarti al tank (danni, guaritore) | la frase nel tooltip del consiglio *aggro* | sì |
+
+Il gruppo è inattivo con il Threat Coach o i consigli per la tua classe spenti. La nota sotto dice che il Coach nomina solo
+abilità che il personaggio conosce, che non si può sapere se un mob può essere colpito, e che i consigli tattici
+funzionano con le targhe di Plateswarden che leggono la threat.
+
 ## Registrazione
 
 > **Nuova nella `v0.4.0`**, non verificata in gioco.

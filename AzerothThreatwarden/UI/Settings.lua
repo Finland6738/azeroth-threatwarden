@@ -1013,6 +1013,9 @@ end
 
 local ADVICE = "account.settings.advice."
 local ADVICE_KINDS = { "drop", "lower", "taunt", "protect" }
+local TACTICS = "account.settings.tactics."
+local TACTICS_KEYS = { "interrupt", "control", "weaken", "strip", "toTank" }   -- the rules of SPEC-04 §10.7, in card order
+local function tacticsOn() return ns.Features ~= nil and ns.Features.Tactics ~= nil and ns.Features.Tactics() end
 
 -- The *Advice* card (M16.5, SPEC-04 §9.7), after *Signals*, only with the `classadvice` and `coach` switches: class-aware
 -- advice on or off, one switch per kind of tool with the role that sees it, the note about what cannot be known and what
@@ -1026,6 +1029,17 @@ local function buildAdvice(view, f, page)
 		f["adv_" .. kind] = switch(view, card, ADVICE .. kind, L["SET_ADVICE_" .. kind:upper()])
 	end
 	View.CardText(card, "Small", "text-3", L["SET_ADVICE_NOTE"], 12)
+	if tacticsOn() then
+		-- tactical advice (M17.5, SPEC-04 §10.7): its switch, one switch per rule with the roles that see it
+		View.CardText(card, "H2", "text-1", L["SET_TACTICS"], 12)
+		f.tacEnabled = switch(view, card, TACTICS .. "enabled", L["SET_TACTICS_ENABLED"])
+		for _, key in ipairs(TACTICS_KEYS) do
+			f["tac_" .. key] = switch(view, card, TACTICS .. key, L["SET_TACTICS_" .. key:upper()])
+		end
+		f.tacNeedsAuras = View.CardText(card, "Small", "text-3", L["SET_TACTICS_NEEDS_AURAS"], 2)
+		View.CardText(card, "Small", "text-3", L["SET_TACTICS_NOTE"], 8)
+		View.CardText(card, "Small", "text-3", L["SET_TACTICS_PLATES"], 2)
+	end
 	f.advStatus = View.CardText(card, "Small", "text-2", "", 8)
 	statusLine(card)
 	return card
@@ -1060,6 +1074,25 @@ local function refreshAdvice(f)
 		local row = f["adv_" .. kind]
 		row.control:SetOn(value(kind), true)
 		row.control:SetEnabled(coach and enabled)
+	end
+	if f.tacEnabled then
+		local td = ns.Config.TACTICS_DEFAULTS
+		local function tvalue(key)
+			local v = get(TACTICS .. key)
+			if v == nil then v = td[key] end
+			return v == true
+		end
+		local tenabled = tvalue("enabled")
+		f.tacEnabled.control:SetOn(tenabled, true)
+		f.tacEnabled.control:SetEnabled(coach and enabled)
+		for _, key in ipairs(TACTICS_KEYS) do
+			local row = f["tac_" .. key]
+			row.control:SetOn(tvalue(key), true)
+			row.control:SetEnabled(coach and enabled and tenabled)
+		end
+		-- X4 works only when the game shows enemy buffs (P16, CastWatch.AURAS)
+		local auras = ns.CastWatch ~= nil and ns.CastWatch.AURAS == true
+		f.tacNeedsAuras:SetShown(not auras)
 	end
 	local status = adviceStatus()
 	f.advStatus:SetText(status or "")

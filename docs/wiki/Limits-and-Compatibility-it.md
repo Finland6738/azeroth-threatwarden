@@ -154,6 +154,21 @@ Oltre a ogni riga della tabella qui sopra:
   mostra nulla. Quali incantesimi conosce, e quali valori tiene segreti, è la verifica aperta P15.
 - Le abilità di famigli, razze e oggetti non ci sono; Mago e Stregone non hanno strumenti.
 
+## Consigli tattici
+
+*Previsti per la `v0.17.0`, spenti fino ad allora, non verificati in gioco*
+([[Avvisi e Coach|Alerts-and-Coach-it#consigli-tattici]]):
+
+- **Si sa:** quali abilità della tabella il tuo personaggio conosce; se un mob che segui sta lanciando; se il lancio si
+  può interrompere, **solo se** il gioco lo lascia leggere a un addon (altrimenti *non noto*, mai *sì*).
+- **Non fattibile, e perché:** la posizione, la distanza o il percorso di un nemico (il gioco non li dà), un
+  *allontanati* o *arriva la pattuglia* in combattimento, se un mob è immune o se un'abilità ha funzionato (il combat
+  log non c'è), le paure (un mob in fuga può correre verso altri).
+- **Aspetta una verifica del probe (P16):** se il tank è a portata, i buff e i debuff dei nemici (quindi *togli un buff*
+  e sapere che il tuo debuff c'è già), il tipo di creatura (quindi le abilità che valgono solo su certi tipi).
+- **Servono le targhe di Plateswarden che leggono la threat:** con le targhe del gioco, o con Plateswarden spento, non
+  c'è consiglio tattico (SPEC-09 Q105).
+
 ## Altri addon
 
 Azeroth Threatwarden è indipendente: non richiede altri addon e non scambia dati con nessuno. Non copia nulla da altri

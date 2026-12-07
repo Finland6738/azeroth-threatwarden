@@ -84,8 +84,107 @@ Write *pass*, *fail* or *not learned* for each row, with the client build, in th
 
 ## Mage and Warlock
 
-No row. Check that the card says *No threat tool known for this character*, that the Coach shows the general advice only,
+No threat row (the Mage and the Warlock have tactical rows, below). Check that the card says *No threat tool known for this character*, that the Coach shows the general advice only,
 and that `/atw debug` says *no row for this class*.
+
+## Tactical rows (M17.5)
+
+From `v0.17.0` the switch `tactics` is on as shipped; until then change `tactics = false,` to `true,` in the **installed**
+`AzerothThreatwarden/Core/Features.lua` (never the repository's). The tactical rows are in the book only with `classadvice`,
+`tactics` and the *Tactical advice* switch of the *Advice* card. Run [probe check P16](../spike/README.md) first: it says which
+identifiers exist and, for the rows marked *needs P16*, whether the game shows enemy buffs and creature numbers. The same
+steps a to e apply; the situations by kind are:
+
+`interrupt` and `silence`: a mob you follow is casting (rule X1; the tip says *Interrupt*; *not known* when the game hides
+whether it can be interrupted); `control`: a mob is on someone who is not the tank (rule X2, never for a tank; also D1);
+`weaken`: an elite or boss held by a tank (rule X3); `strip`: only with P16 (rule X4). No advice may name a position, a
+distance, or promise that a mob is affected.
+
+### Warrior
+
+| Row | Identifiers (highest rank first) | Reference name | Kind | Also check | Result |
+|---|---|---|---|---|---|
+| R14 | 6554, 6552 | *Pummel* | `interrupt` | cooldown 10 s | |
+| R15 | 1672, 1671, 72 | *Shield Bash* | `interrupt` | needs a shield; cooldown 12 s | |
+| R24 | 12809 | *Concussion Blow* | `control` (`stun`) | talent | |
+| R34 | 7373, 7372, 1715 | *Hamstring* | `control` (`slow`) | lower ranks | |
+| R41 | 11556, 11555, 11554, 6190, 1160 | *Demoralizing Shout* | `weaken` | area | |
+| R42 | 11581, 11580, 8205, 8204, 8198, 6343 | *Thunder Clap* | `weaken` | area | |
+
+### Druid
+
+| Row | Identifiers (highest rank first) | Reference name | Kind | Also check | Result |
+|---|---|---|---|---|---|
+| R19 | 16979 | *Feral Charge* | `interrupt` | talent; Bear Form; the character charges (8 to 25 yards): is that a tool or a risk? | |
+| R23 | 8983, 6798, 5211 | *Bash* | `control` (`stun`) | Bear Form | |
+| R28 | 18658, 18657, 2637 | *Hibernate* | `control` (`incap`) | only beasts and dragonkin, once P16 gives the numbers | |
+| R33 | 9853, 9852, 5196, 5195, 1062, 339 | *Entangling Roots* | `control` (`root`) | only outdoors (the tooltip says so; indoors the row must not show) | |
+| R43 | 9898, 9747, 9490, 1735, 99 | *Demoralizing Roar* | `weaken` | Bear Form; area | |
+
+### Rogue
+
+| Row | Identifiers (highest rank first) | Reference name | Kind | Also check | Result |
+|---|---|---|---|---|---|
+| R16 | 1769, 1768, 1767, 1766 | *Kick* | `interrupt` | cooldown 10 s | |
+| R22 | 8643, 408 | *Kidney Shot* | `control` (`stun`) | finishing move (combo points) | |
+| R26 | 11286, 11285, 8629, 1777, 1776 | *Gouge* | `control` (`incap`) | the mob must face you | |
+
+### Priest
+
+| Row | Identifiers (highest rank first) | Reference name | Kind | Also check | Result |
+|---|---|---|---|---|---|
+| R20 | 15487 | *Silence* | `silence` | talent | |
+| R27 | 10955, 9485, 9484 | *Shackle Undead* | `control` (`incap`) | only undead, once P16 gives the numbers | |
+| R47 | 988, 527 | *Dispel Magic* | `strip` | needs P16; on an enemy it removes a helpful aura | |
+
+### Hunter
+
+| Row | Identifiers (highest rank first) | Reference name | Kind | Also check | Result |
+|---|---|---|---|---|---|
+| R30 | 19503 | *Scatter Shot* | `control` (`incap`) | talent; damage breaks it | |
+| R35 | 14268, 14267, 2974 | *Wing Clip* | `control` (`slow`) | melee range | |
+| R36 | 5116 | *Concussive Shot* | `control` (`slow`) | cooldown 12 s | |
+| R45 | 14277, 14276, 14275, 3043 | *Scorpid Sting* | `weaken` | lower ranks | |
+| R48 | 19801 | *Tranquilizing Shot* | `strip` | needs P16; removes enrage (Frenzy) | |
+
+### Paladin
+
+| Row | Identifiers (highest rank first) | Reference name | Kind | Also check | Result |
+|---|---|---|---|---|---|
+| R21 | 10308, 5589, 5588, 853 | *Hammer of Justice* | `control` (`stun`) | cooldown 1 min | |
+| R29 | 20066 | *Repentance* | `control` (`incap`) | talent; only humanoids, once P16 gives the numbers | |
+
+### Shaman
+
+| Row | Identifiers (highest rank first) | Reference name | Kind | Also check | Result |
+|---|---|---|---|---|---|
+| R18 | 10414, 10413, 10412, 8046, 8045, 8044, 8042 | *Earth Shock* | `interrupt` | also does damage; shares its cooldown with R37 | |
+| R37 | 10473, 10472, 8058, 8056 | *Frost Shock* | `control` (`slow`) | shares its cooldown with R18 | |
+| R40 | 2484 | *Earthbind Totem* | `control` (`slow`) | a totem | |
+| R46 | 8012, 370 | *Purge* | `strip` | needs P16 (enemy buffs readable); removes magic | |
+
+### Mage
+
+| Row | Identifiers (highest rank first) | Reference name | Kind | Also check | Result |
+|---|---|---|---|---|---|
+| R17 | 2139 | *Counterspell* | `interrupt` | cooldown 30 s | |
+| R25 | 12826, 12825, 12824, 118 | *Polymorph* | `control` (`incap`) | only beasts, humanoids and critters once P16 gives the creature numbers; damage breaks it | |
+| R32 | 10230, 6131, 865, 122 | *Frost Nova* | `control` (`root`) | area around you | |
+| R38 | 10161, 10160, 10159, 8492, 120 | *Cone of Cold* | `control` (`slow`) | cone in front | |
+
+### Warlock
+
+| Row | Identifiers (highest rank first) | Reference name | Kind | Also check | Result |
+|---|---|---|---|---|---|
+| R31 | 18647, 710 | *Banish* | `control` (`incap`) | only demons and elementals, once P16 gives the numbers; the mob becomes invulnerable | |
+| R39 | 18223 | *Curse of Exhaustion* | `control` (`slow`) | talent | |
+| R44 | 11708, 11707, 7646, 6205, 1108, 702 | *Curse of Weakness* | `weaken` | lower ranks | |
+
+### Checks for every class
+
+- With each switch of the *Tactical advice* group off, its rule disappears at once and stays off after `/reload`.
+- With *Plateswarden* off, or its plates not reading threat, no tactical advice shows on the plates (SPEC-09 Q105).
+- In the Italian client every sentence is the addon's Italian; only the ability name is the game's.
 
 ## Every class
 

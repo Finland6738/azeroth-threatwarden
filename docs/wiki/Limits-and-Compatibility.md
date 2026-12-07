@@ -152,6 +152,21 @@ Besides every row of the table above:
   Which spells it knows, and which values it keeps secret, is the open check P15.
 - Pet, racial and item abilities are not in it; Mage and Warlock have no tool.
 
+## Tactical advice
+
+*Planned for `v0.17.0`, off until then, not verified in the game*
+([[Alerts and Coach|Alerts-and-Coach#tactical-advice]]):
+
+- **Known:** which abilities of the table your character knows; whether a mob you follow is casting; whether the cast
+  can be interrupted, **only if** the game lets an addon read it (otherwise *not known*, never *yes*).
+- **Not feasible, and why:** the position, the distance or the path of an enemy (the game does not give them), a
+  *move away* or *the patrol is coming* in combat, whether a mob is immune or whether an ability worked (no combat
+  log), fears (a feared mob may run into others).
+- **Waits for a probe check (P16):** whether the tank is in range, enemy buffs and debuffs (so *remove a buff*, and
+  knowing that your debuff is already on), the creature type (so abilities that work only on some types).
+- **Needs the Plateswarden plates that read threat:** with the game's nameplates, or Plateswarden off, there is no
+  tactical advice (SPEC-09 Q105).
+
 ## Other addons
 
 Azeroth Threatwarden is independent: it needs no other addon and shares no data with any. It copies nothing from other

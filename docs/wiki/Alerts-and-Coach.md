@@ -157,6 +157,43 @@ The table comes from Classic Era, which is not Forever: it is still to be checke
 and Warlock have no tool in it and get the general advice only. Turn the advice, or one kind of tool, off in the
 [[Advice card|Settings#advice]].
 
+## Tactical advice
+
+> **Planned for `v0.17.0`, switched off until then.** Not verified in the game. The [[Advice card|Settings#advice]]
+> turns each rule off.
+
+Besides threat, the Coach can say one more thing about a mob: **a tool your character knows** that could help. It is
+always worded as a possibility (*you can*), never as a promise.
+
+| Rule | For | When | The plate says |
+|---|---|---|---|
+| Interrupt | everyone | a mob you follow is casting and you know an interrupt, a silence or a stun | *Interrupt* |
+| Control a mob | damage dealer, healer (never the tank) | a mob is on someone who is not a tank and you know a stun, a sheep-like spell, a root or a slow | *Control* |
+| Weaken an elite | everyone | an elite or boss held by a tank, and you know a damage-lowering debuff | *Weaken* |
+| Remove an enemy buff | everyone | only if the game shows enemy buffs (a probe check decides) | *Remove buff* |
+
+A threat advice of the same urgency always wins: tactical advice never hides *Danger*. On a plate each mob gets its own
+advice; the strip keeps one tip. The tooltip of an *aggro* advice for a healer or damage dealer may add *Moving towards
+the tank may help it take the mob back*, with no distance and no direction.
+
+**It needs the Plateswarden plates that read threat.** Tactical advice looks at one mob at a time, and the addon can
+only follow a mob it can see on a plate; with the game's own nameplates, or with Plateswarden off, there is no tactical
+advice ([SPEC-09 Q105](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/SPEC-09-risks-open-questions.md)).
+
+### What it cannot do, and why
+
+- **Where mobs are, where they go, how far they are, or a path.** The game does not tell an addon the position of an
+  enemy, so there is no *move away*, no *the patrol is coming* in combat and no distance in meters.
+- **Whether a mob can be affected** (immune, too high a level, the wrong creature type) or whether the ability worked:
+  not readable, and there is no combat log. The tooltip says so.
+- **Whether a mob can be interrupted** only when the game lets an addon read it; otherwise the tooltip says *Whether it
+  can be interrupted is not known*.
+- **Fears:** left out on purpose, a feared mob can run into other enemies.
+- **Whether your debuff is already on the mob**, until a probe check shows that enemy buffs and debuffs can be read.
+
+The per-class list of abilities is still to be checked in the game
+([per-class list](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/abilities.md)).
+
 ## Role signals
 
 > **New in `v0.12.0`.** Not verified in the game.

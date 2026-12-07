@@ -289,6 +289,10 @@ describe("the per-class check list (M16.5, docs/checklists/abilities.md)", funct
 		for _, row in ipairs(AB().ROWS) do
 			eq(listed[row.row], table.concat(row.ids, ", "), row.row)
 		end
-		eq(n, #AB().ROWS)
+		-- M17.5: the tactical rows R14-R48 are listed too, with the same identifiers
+		for _, row in ipairs(AB().TACTIC_ROWS) do
+			eq(listed[row.row], table.concat(row.ids, ", "), row.row)
+		end
+		eq(n, #AB().ROWS + #AB().TACTIC_ROWS)
 	end)
 end)

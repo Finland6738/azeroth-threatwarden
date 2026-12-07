@@ -900,7 +900,7 @@ end)
 
 describe("the Advice card in Italian, narrow (M16.5)", function()
 	before_boot(function(M)
-		M.features = { classadvice = true, monitor = true, alerts = true, coach = true, multitarget = false,
+		M.features = { classadvice = true, tactics = true, monitor = true, alerts = true, coach = true, multitarget = false,
 			timetopull = false, recording = false, rolesignals = false, profiles = false, heatmap = false, zeroclutter = false }
 		M.player.locale = "itIT"
 		M.player.class = "ROGUE"
@@ -918,12 +918,14 @@ describe("the Advice card in Italian, narrow (M16.5)", function()
 		Mock.RunScript(view, "OnSizeChanged", 300, 400)
 		local f = view.settings
 		notNil(f.adviceCard)
+		notNil(f.tacEnabled)
 		local found = {}
 		for _, text in ipairs(texts({ f.adviceCard })) do
 			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
 		end
 		deepEq(found, {})
-		for _, row in ipairs({ f.advEnabled, f.adv_drop, f.adv_lower, f.adv_taunt, f.adv_protect }) do
+		for _, row in ipairs({ f.advEnabled, f.adv_drop, f.adv_lower, f.adv_taunt, f.adv_protect, f.tacEnabled, f.tac_interrupt,
+			f.tac_control, f.tac_weaken, f.tac_strip, f.tac_toTank }) do
 			local used = row.label:GetStringHeight() + (row.stacked and row.control:GetHeight() or 0)
 			truthy(row:GetHeight() >= used - 0.5, row.label:GetText() .. ": " .. row:GetHeight() .. " < " .. used)
 		end

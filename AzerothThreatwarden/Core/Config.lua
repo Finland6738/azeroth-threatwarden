@@ -172,6 +172,18 @@ Config.ADVICE_DEFAULTS = {
 	protect = true,
 }
 
+-- Tactical advice (M17.5, SPEC-04 §10.7, SPEC-02 §3.20): the tactical rules in the Coach and one key per rule. The one
+-- place of the defaults; written with the `tactics` switch off too, with no new schema; in the profiles, on in all
+-- three presets (the Coach's role picks the rules a player sees).
+Config.TACTICS_DEFAULTS = {
+	enabled = true,
+	interrupt = true,
+	control = true,
+	weaken = true,
+	strip = true,
+	toTank = true,
+}
+
 -- The role profiles (schema 7 of the account, 3 of the character; SPEC-07 §4, SPEC-02 §3.11, ADR 0020, Q28). Three
 -- profiles named after the game's roles; a profile holds a value for each key of PROFILE_KEYS (paths below
 -- `account.settings.`, in the same shape as the settings). PRESETS is the one place of what each holds when new: the
@@ -192,8 +204,9 @@ Config.PROFILE_KEYS = {
 	"view.focus", "view.strip",
 	"signals.otherMob", "signals.spread", "signals.drop",
 	"advice.enabled", "advice.drop", "advice.lower", "advice.taunt", "advice.protect",
+	"tactics.enabled", "tactics.interrupt", "tactics.control", "tactics.weaken", "tactics.strip", "tactics.toTank",
 }
-Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap", "view", "signals", "advice" }   -- the tables of a profile
+Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap", "view", "signals", "advice", "tactics" }   -- the tables of a profile
 -- "monitor.warning" -> { "monitor", "warning" }, split once (the keys are a fixed list).
 Config.PROFILE_KEY_PARTS = {}
 for _, key in ipairs(Config.PROFILE_KEYS) do
@@ -218,6 +231,9 @@ local function preset(pinSelf, onlyTarget)
 		advice = { enabled = Config.ADVICE_DEFAULTS.enabled, drop = Config.ADVICE_DEFAULTS.drop,
 			lower = Config.ADVICE_DEFAULTS.lower, taunt = Config.ADVICE_DEFAULTS.taunt,
 			protect = Config.ADVICE_DEFAULTS.protect },
+		tactics = { enabled = Config.TACTICS_DEFAULTS.enabled, interrupt = Config.TACTICS_DEFAULTS.interrupt,
+			control = Config.TACTICS_DEFAULTS.control, weaken = Config.TACTICS_DEFAULTS.weaken,
+			strip = Config.TACTICS_DEFAULTS.strip, toTank = Config.TACTICS_DEFAULTS.toTank },
 	}
 end
 Config.PRESETS = {
@@ -300,6 +316,7 @@ Config.defaults = {
 			view = {},                -- filled from VIEW_DEFAULTS below (schema 9, M9)
 			signals = {},             -- filled from SIGNALS_DEFAULTS below (M12.2, no new schema)
 			advice = {},              -- filled from ADVICE_DEFAULTS below (M16.5, no new schema)
+			tactics = {},             -- filled from TACTICS_DEFAULTS below (M17.5, no new schema)
 			plates = {},              -- filled from PLATES_DEFAULTS below (M14.7, no new schema)
 		},
 		profiles = {},                -- the three PRESETS below (schema 7, M8.2)
@@ -336,6 +353,7 @@ for key, value in pairs(Config.HEATMAP_DEFAULTS) do Config.defaults.account.sett
 for key, value in pairs(Config.VIEW_DEFAULTS) do Config.defaults.account.settings.view[key] = value end
 for key, value in pairs(Config.SIGNALS_DEFAULTS) do Config.defaults.account.settings.signals[key] = value end
 for key, value in pairs(Config.ADVICE_DEFAULTS) do Config.defaults.account.settings.advice[key] = value end
+for key, value in pairs(Config.TACTICS_DEFAULTS) do Config.defaults.account.settings.tactics[key] = value end
 for key, value in pairs(Config.PLATES_DEFAULTS) do Config.defaults.account.settings.plates[key] = value end
 for key, value in pairs(Config.WINDOW_DEFAULTS) do Config.defaults.char.ui[key] = value end
 for key, value in pairs(Config.MOBWINDOW_DEFAULTS) do Config.defaults.char.ui.mobs[key] = value end
@@ -517,6 +535,13 @@ Config.rules = {
 	["account.settings.advice.lower"] = { type = "boolean" },
 	["account.settings.advice.taunt"] = { type = "boolean" },
 	["account.settings.advice.protect"] = { type = "boolean" },
+	["account.settings.tactics"] = { type = "table", container = true },
+	["account.settings.tactics.enabled"] = { type = "boolean" },
+	["account.settings.tactics.interrupt"] = { type = "boolean" },
+	["account.settings.tactics.control"] = { type = "boolean" },
+	["account.settings.tactics.weaken"] = { type = "boolean" },
+	["account.settings.tactics.strip"] = { type = "boolean" },
+	["account.settings.tactics.toTank"] = { type = "boolean" },
 	["account.settings.plates"] = { type = "table", container = true },
 	["account.settings.plates.enabled"] = { type = "boolean" },
 	["account.settings.plates.cast"] = { type = "boolean" },
@@ -732,7 +757,15 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Sanitize: the rules, parents first
 ---------------------------------------------------------------------------------------------------------------------
-local function depthOf(path) return select(2, path:gsub("%.", "")) end
+local depthMemo = {}   -- the depth of each rule path, counted once (the sort below asks it at every comparison)
+local function depthOf(path)
+	local d = depthMemo[path]
+	if not d then
+		d = select(2, path:gsub("%.", ""))
+		depthMemo[path] = d
+	end
+	return d
+end
 
 local function rulePaths(scope)
 	local paths, prefix = {}, scope .. "."
@@ -829,6 +862,7 @@ end
 -- already there (with the value of its preset, true); no saved choice is touched, and v0.11.0 keeps the keys it does
 -- not know. A step 7 that builds the profiles from older data finds no signals in the settings and takes the presets.
 -- `settings.advice` (M16.5, SPEC-02 §3.19) came with no new account schema either, in the same way as `signals`.
+-- `settings.tactics` (M17.5, SPEC-02 §3.20) came with no new account schema either, in the same way as `advice`.
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.
 -- `ui.mobs` (M11.1b) came with no new schema, as `ui.autoHeight` did (M8.4b): the defaults add only the missing keys,

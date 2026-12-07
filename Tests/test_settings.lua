@@ -1883,3 +1883,67 @@ describe("the Advice card (M16.5, SPEC-04 §9.7)", function()
 		contains(f.adviceCard.status:GetText(), "Not saved")
 	end)
 end)
+
+describe("the tactical group of the Advice card (M17.5, SPEC-04 §10.7)", function()
+	local KEYS = { "interrupt", "control", "weaken", "strip", "toTank" }
+	local function ON(over)
+		local on = { classadvice = true, tactics = true, zeroclutter = false, monitor = true, alerts = true, coach = true,
+			recording = false, multitarget = false, profiles = false, heatmap = false, rolesignals = true }
+		for k, v in pairs(over or {}) do on[k] = v end
+		return on
+	end
+	before_boot(function(M)
+		M.features = ON()
+		M.player.class = "ROGUE"
+		M.spells.Learn(25302, 1857)
+	end)
+	local function tactics() return AzerothThreatwardenDB.settings.tactics end
+
+	it("stands in the Advice card with everything on, the roles and the notes", function()
+		local f = open()
+		truthy(f.tacEnabled.control:IsOn())
+		for _, key in ipairs(KEYS) do truthy(f["tac_" .. key].control:IsOn(), key) end
+		eq(f.tacEnabled.label:GetText(), "Tactical advice")
+		eq(f.tac_interrupt.label:GetText(), "Interrupt a casting mob (everyone)")
+		eq(f.tac_control.label:GetText(), "Control a mob on another (damage, healer)")
+		eq(f.tac_toTank.label:GetText(), "Suggest moving towards the tank (damage, healer)")
+		truthy(f.tacNeedsAuras:IsShown(), "P16 has not said enemy buffs can be read")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("saves every switch at once and keeps it across a reload; off, the rules are inactive", function()
+		local f = open()
+		for _, key in ipairs(KEYS) do
+			f["tac_" .. key].control:Click()
+			eq(tactics()[key], false, key)
+		end
+		f.tacEnabled.control:Click()
+		eq(tactics().enabled, false)
+		for _, key in ipairs(KEYS) do falsy(f["tac_" .. key].control:IsEnabled(), key) end
+		Mock.Reload()
+		f = open()
+		falsy(f.tacEnabled.control:IsOn())
+		falsy(f.tac_weaken.control:IsOn())
+		f.tacEnabled.control:Click()
+		truthy(f.tac_weaken.control:IsEnabled() == true)
+	end)
+
+	it("is inactive with the advice off and absent with the tactics switch off, the keys staying", function()
+		local f = open()
+		f.advEnabled.control:Click()
+		falsy(f.tacEnabled.control:IsEnabled())
+		boot(function(M) M.features = ON{ tactics = false } end)
+		isNil(open().tacEnabled)
+		eq(tactics().interrupt, true)
+	end)
+
+	it("says it in Italian", function()
+		boot(function(M)
+			M.features = ON(); M.player.class = "ROGUE"; M.spells.Learn(25302, 1857); M.player.locale = "itIT"
+		end)
+		local f = open()
+		eq(f.tacEnabled.label:GetText(), "Consigli tattici")
+		eq(f.tac_interrupt.label:GetText(), "Interrompi un mob che lancia (tutti)")
+		eq(#Mock.errors, 0)
+	end)
+end)

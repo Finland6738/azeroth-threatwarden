@@ -151,9 +151,17 @@ in the probe, not run in the game); M17.3 done (tools and cast watch); M17.4 don
   migration; the wiki pages *Threat Coach* and *Limits and Compatibility* in both languages, with what is not feasible
   and why; the new rows of `docs/checklists/abilities.md`.
 - Done when:
-  - [ ] Every setting acts at once and survives `/reload`; the per-class list covers the new kinds.
+  - [x] Every setting acts at once and survives `/reload`; the per-class list covers the new kinds.
 - Tests: additions to `test_settings.lua`, `test_config.lua`, `test_profiles.lua`, `test_ui_texts.lua`.
 - Real client: the card in both languages; the per-class list.
+
+- *Done (offline, 2026-12-07): `Config.TACTICS_DEFAULTS` and the six keys `settings.tactics.*` (also in
+  `PROFILE_KEYS`, group `tactics`, in the three presets and every saved profile), no new schema; the *Tactical advice*
+  group of the *Advice* card (only with the `tactics` switch; its switch and five rules, inactive with the Coach, the
+  advice or the group off; the *needs enemy buffs* line until `CastWatch.AURAS`), locale keys `SET_TACTICS_*` in `enUS`
+  and `itIT`. Manual: *Tactical advice* in *Alerts and Coach*, *Limits and Compatibility* and *Settings*
+  (both languages); `docs/checklists/abilities.md` lists R14–R48 and its test now covers them. No new Q. Not run in the
+  game.*
 
 ### M17.6 — In-game checklist M17
 - Branch: `step/m17-6-checklist`

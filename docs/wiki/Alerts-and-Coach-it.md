@@ -123,7 +123,7 @@ spegne i consigli delle targhe; con il Coach spento non ce ne sono.
 
 ## Consigli per la tua classe
 
-> **Novità della `v0.16.0`.** Non verificati in gioco; la [[card Advice|Settings-it#advice]] li spegne.
+> **Novità della `v0.16.0`.** Non verificati in gioco; la [[card Consigli|Settings-it#consigli]] li spegne.
 
 In Attenzione e Pericolo il Coach può aggiungere al consiglio **un'abilità che il tuo personaggio conosce**, per la sua
 threat. La sua icona, con sopra il cooldown disegnato dal gioco, e il suo nome (dato dal gioco, nella lingua del gioco)
@@ -158,6 +158,43 @@ La tabella viene da Classic Era, che non è Forever: va ancora provata in gioco 
 ([lista per classe](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/abilities.md), in
 inglese). Mago e Stregone non vi hanno strumenti e ricevono solo il consiglio generale. I consigli, o un solo genere di
 strumento, si spengono nella [[card Consigli|Settings-it#consigli]].
+
+## Consigli tattici
+
+> **Previsti per la `v0.17.0`, spenti fino ad allora.** Non verificati in gioco. La [[card Advice|Settings-it#consigli]]
+> spegne ogni regola.
+
+Oltre alla threat, il Coach può dire un'altra cosa su un mob: **uno strumento che il tuo personaggio conosce** e che
+potrebbe aiutare. È sempre scritto come una possibilità (*puoi*), mai come una promessa.
+
+| Regola | Per | Quando | La targa dice |
+|---|---|---|---|
+| Interrompi | tutti | un mob che segui sta lanciando e conosci un'interruzione, un silenzio o uno stordimento | *Interrompi* |
+| Controlla un mob | danni, guaritore (mai il tank) | un mob è su chi non è un tank e conosci uno stordimento, una pecora, un'immobilizzazione o un rallentamento | *Controlla* |
+| Indebolisci un élite | tutti | un élite o un boss tenuto da un tank e conosci un debuff che abbassa il danno | *Indebolisci* |
+| Togli un buff al nemico | tutti | solo se il gioco mostra i buff dei nemici (lo decide una verifica del probe) | *Togli buff* |
+
+Un consiglio di threat della stessa urgenza vince sempre: il consiglio tattico non nasconde mai *Pericolo*. Sulle targhe
+ogni mob ha il suo consiglio; la striscia ne tiene uno. Il tooltip di un consiglio *aggro* per guaritore e danni può
+aggiungere *Avvicinarti al tank può aiutarlo a riprendere il mob*, senza distanza né direzione.
+
+**Servono le targhe di Plateswarden che leggono la threat.** Il consiglio tattico guarda un mob alla volta, e l'addon
+può seguire solo un mob che vede su una targa; con le targhe del gioco, o con Plateswarden spento, non c'è consiglio
+tattico ([SPEC-09 Q105](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/SPEC-09-risks-open-questions.md)).
+
+### Che cosa non può fare, e perché
+
+- **Dove sono i mob, dove vanno, quanto sono lontani, o un percorso.** Il gioco non dà a un addon la posizione di un
+  nemico: non c'è *allontanati*, non c'è *arriva la pattuglia* in combattimento e non c'è una distanza in metri.
+- **Se un mob può essere colpito** (immune, livello troppo alto, tipo di creatura sbagliato) o se l'abilità ha
+  funzionato: non si legge, e il combat log non c'è. Il tooltip lo dice.
+- **Se un mob si può interrompere**, solo quando il gioco lo lascia leggere a un addon; altrimenti il tooltip dice *Se si
+  può interrompere non è noto*.
+- **Le paure:** escluse apposta, un mob che scappa può correre verso altri nemici.
+- **Se il tuo debuff è già sul mob**, finché una verifica del probe non mostra che buff e debuff dei nemici si leggono.
+
+La lista delle abilità per classe è ancora da provare in gioco
+([lista per classe](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/abilities.md)).
 
 ## Segnali di ruolo
 

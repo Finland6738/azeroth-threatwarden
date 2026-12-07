@@ -362,6 +362,26 @@ The line at the foot says *Known tools: 2*, *No threat tool known for this chara
 not let the addon read it); it is hidden while the advice is off. With the Threat Coach off the switches stay visible but
 inactive.
 
+### Tactical advice group
+
+> **Planned for `v0.17.0`.** The group is there only while the `tactics` switch is on, which it is not until that release.
+
+Inside the *Advice* card, under the threat tools; saved in the active profile like the rest of the card. What each rule
+does is on [[Alerts and Coach|Alerts-and-Coach#tactical-advice]]. Every change applies at once.
+
+| Option | What it does | Default |
+|---|---|---|
+| Tactical advice | all the tactical rules; off, the Coach is the one of `v0.16.0` | on |
+| Interrupt a casting mob (everyone) | *Interrupt*, with an interrupt, a silence or a stun | on |
+| Control a mob on another (damage, healer) | *Control* a mob that hits someone who is not a tank | on |
+| Weaken an elite (everyone) | *Weaken* an elite or boss held by a tank | on |
+| Remove an enemy buff (everyone) | *Remove buff*; a line says it needs the game to show enemy buffs | on |
+| Suggest moving towards the tank (damage, healer) | the sentence in the tooltip of the *aggro* advice | on |
+
+The group is inactive while the Threat Coach or the class-aware advice is off. The note under it says the Coach names only abilities
+your character knows and that it cannot know whether a mob can be affected, and that the tactical advice works with
+the Plateswarden plates that read threat.
+
 ## Recording
 
 > **New in `v0.4.0`**, not verified in game.

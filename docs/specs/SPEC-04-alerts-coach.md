@@ -1560,6 +1560,9 @@ Una tabella nuova `settings.tactics` (M17.5), **senza schema nuovo**, come §9.7
   show enemy buffs* finché P16 non lo dice, *Suggest moving towards the tank (damage, healer)*); la nota *The Coach
   suggests only abilities your character knows. Whether a mob can be affected, and whether it worked, cannot be
   known.* Con i consigli per classe spenti il gruppo è inattivo.
+- *Fatto in M17.5* (2026-12-07): `Config.TACTICS_DEFAULTS`, le sei chiavi nei profili, il gruppo nella card (con la riga
+  *needs the game to show enemy buffs* finché `CastWatch.AURAS` è falso e la nota sulle targhe di Plateswarden, Q105);
+  l'interruttore del gruppo e le cinque scelte sono inattivi con il Coach, i consigli per classe o il gruppo spenti.
 
 ### 10.8 Moduli, eventi, diagnostica, costo
 

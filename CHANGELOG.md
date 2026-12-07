@@ -7,6 +7,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Settings of the tactical advice** (M17.5, behind the `tactics` switch, off until the `v0.17.0` release). The
+  *Advice* card gets a *Tactical advice* group: its switch and one per rule (*Interrupt a casting mob*, *Control a mob on
+  another*, *Weaken an elite*, *Remove an enemy buff*, *Suggest moving towards the tank*) with the roles that see it, a
+  line saying removing a buff needs the game to show enemy buffs, and the note that the advice works only with the
+  Plateswarden plates that read threat ([SPEC-09 Q105](docs/specs/SPEC-09-risks-open-questions.md)). The six keys
+  `settings.tactics.*` come with `Config.TACTICS_DEFAULTS`, on in the three role profiles, with no new schema and the
+  saved choices kept; every switch acts at once and survives `/reload`. Manual: *Tactical advice* in *Alerts and Coach*,
+  *Limits and Compatibility* and *Settings*, in both languages, with what is not feasible and why. The per-class check
+  list has the new rows R14–R48. Not run in the game.
+  The settings reset sorts the rule paths with each path's depth counted once (it was recounted at every comparison): the
+  click on *Reset settings* costs 991 000 instructions, under the frame budget of 1 000 000, with the six new keys.
 - **One advice per plate** (M15.7, the owner's decision of 2026-12-06; no switch of its own: it lives under
   `platethreat` and the *Advice above the name* setting, in the next release). Every enemy plate whose badge is
   **Warning or Danger** now shows **its own** short advice above its name, judged on that mob with the Coach's rules
