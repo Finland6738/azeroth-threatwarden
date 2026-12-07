@@ -62,6 +62,16 @@ CoachRules.KEYS = {
 	COACH_TOOL_BASIS = "ss", COACH_TOOL_READY = "", COACH_TOOL_SEE_ICON = "", COACH_TOOL_OUT_OF_RANGE = "",
 	COACH_TOOL_NOT_KNOWN = "", COACH_TOOL_KIND_DROP = "", COACH_TOOL_KIND_LOWER = "", COACH_TOOL_KIND_TAUNT = "",
 	COACH_TOOL_KIND_PROTECT = "",
+	-- the tactical advice of M17 (SPEC-04 §10.5-§10.6, rules X1-X4, only with the `tactics` switch): the messages, their
+	-- reasons, the notes of a tooltip, and the sentences and names of the tactical tools
+	COACH_TACTIC_INTERRUPT = "", COACH_TACTIC_CONTROL = "s", COACH_TACTIC_WEAKEN = "", COACH_TACTIC_STRIP = "",
+	COACH_WHY_CASTING = "", COACH_WHY_LOOSE = "s", COACH_WHY_ELITE = "", COACH_WHY_AURA = "",
+	COACH_TACTIC_IMMUNE_UNKNOWN = "", COACH_TACTIC_INTERRUPTIBLE = "", COACH_TACTIC_INTERRUPTIBLE_UNKNOWN = "",
+	COACH_TACTIC_TO_TANK = "", COACH_TACTIC_TANK_FAR = "",
+	COACH_TOOL_CONTROL = "s", COACH_TOOL_INTERRUPT = "s", COACH_TOOL_SILENCE = "s", COACH_TOOL_WEAKEN = "s",
+	COACH_TOOL_STRIP = "s", COACH_TOOL_KIND_CONTROL = "", COACH_TOOL_KIND_INTERRUPT = "", COACH_TOOL_KIND_SILENCE = "",
+	COACH_TOOL_KIND_WEAKEN = "", COACH_TOOL_KIND_STRIP = "", COACH_TOOL_FORM_STUN = "", COACH_TOOL_FORM_INCAP = "",
+	COACH_TOOL_FORM_ROOT = "", COACH_TOOL_FORM_SLOW = "",
 	-- the reasons of A1 shared with the list (M2.5)
 	WHY_SECRET = "", WHY_MISSING = "", WHY_ERROR = "", WHY_NO_UNIT = "", WHY_STALE_SHORT = "", WHY_INSUFFICIENT = "",
 	WHY_LOW_CONFIDENCE = "", WHY_STATE_ONLY = "", WHY_UNKNOWN = "",
@@ -103,15 +113,37 @@ CoachRules.SHORT = {
 	COACH_SPREAD = "COACH_SHORT_SPREAD", COACH_DROP = "COACH_SHORT_DROP", COACH_DROP_RAW = "COACH_SHORT_DROP_RAW",
 	COACH_INSUFFICIENT = false,
 }
+CoachRules.TACTIC_SHORT = { COACH_TACTIC_INTERRUPT = "COACH_SHORT_INTERRUPT", COACH_TACTIC_CONTROL = "COACH_SHORT_CONTROL",
+	COACH_TACTIC_WEAKEN = "COACH_SHORT_WEAKEN", COACH_TACTIC_STRIP = "COACH_SHORT_STRIP" }
+for message, short in pairs(CoachRules.TACTIC_SHORT) do
+	CoachRules.SHORT[message] = short
+end
 for _, short in pairs(CoachRules.SHORT) do
 	if short then CoachRules.KEYS[short] = "" end   -- a short form has no argument
 end
 
 -- The keys of a threat tool (SPEC-04 §9.6): the sentence and the name of each kind. The one place of these tables.
 CoachRules.TOOL_SENTENCES = { drop = "COACH_TOOL_DROP", lower = "COACH_TOOL_LOWER", taunt = "COACH_TOOL_TAUNT",
-	protect = "COACH_TOOL_PROTECT" }
+	protect = "COACH_TOOL_PROTECT", control = "COACH_TOOL_CONTROL", interrupt = "COACH_TOOL_INTERRUPT",
+	silence = "COACH_TOOL_SILENCE", weaken = "COACH_TOOL_WEAKEN", strip = "COACH_TOOL_STRIP" }
 CoachRules.TOOL_KINDS = { drop = "COACH_TOOL_KIND_DROP", lower = "COACH_TOOL_KIND_LOWER",
-	taunt = "COACH_TOOL_KIND_TAUNT", protect = "COACH_TOOL_KIND_PROTECT" }
+	taunt = "COACH_TOOL_KIND_TAUNT", protect = "COACH_TOOL_KIND_PROTECT", control = "COACH_TOOL_KIND_CONTROL",
+	interrupt = "COACH_TOOL_KIND_INTERRUPT", silence = "COACH_TOOL_KIND_SILENCE", weaken = "COACH_TOOL_KIND_WEAKEN",
+	strip = "COACH_TOOL_KIND_STRIP" }
+-- The name of each form of a `control` tool (SPEC-04 §10.3), for the tooltip.
+CoachRules.TOOL_FORMS = { stun = "COACH_TOOL_FORM_STUN", incap = "COACH_TOOL_FORM_INCAP", root = "COACH_TOOL_FORM_ROOT",
+	slow = "COACH_TOOL_FORM_SLOW" }
+
+-- The tactical rules of M17 (SPEC-04 §10.5): the messages and the reasons (the strip shows them, the wording test reads
+-- them), the notes a tooltip adds, their short forms, and the setting of settings.tactics.* each tool kind answers to
+-- (a rule may name its own).
+CoachRules.TACTIC_MESSAGES = { "COACH_TACTIC_INTERRUPT", "COACH_TACTIC_CONTROL", "COACH_TACTIC_WEAKEN",
+	"COACH_TACTIC_STRIP" }
+CoachRules.TACTIC_REASONS = { "COACH_WHY_CASTING", "COACH_WHY_LOOSE", "COACH_WHY_ELITE", "COACH_WHY_AURA" }
+CoachRules.TACTIC_NOTES = { "COACH_TACTIC_IMMUNE_UNKNOWN", "COACH_TACTIC_INTERRUPTIBLE",
+	"COACH_TACTIC_INTERRUPTIBLE_UNKNOWN", "COACH_TACTIC_TO_TANK", "COACH_TACTIC_TANK_FAR" }
+CoachRules.TACTIC_SETTING = { control = "control", interrupt = "interrupt", silence = "interrupt", weaken = "weaken",
+	strip = "strip" }
 
 -- The reason of an unknown row, a trend or a margin (Data/ThreatModel.lua, Data/ThreatState.lua) as a key of A1.
 CoachRules.WHY = {
@@ -141,6 +173,7 @@ local function set(out, message, reason, otherKey, category, confidence)
 	out.message, out.reason, out.otherKey = message, reason, otherKey or false
 	out.category, out.confidence = category, confidence
 	out.nargs, out.nreason = 0, 0
+	out.interruptible, out.serial = false, 0
 	return true
 end
 
@@ -199,6 +232,71 @@ local function dropTip(out, d, own)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- The tactical rules (X1-X4, SPEC-04 §10.5, M17.4): only with the `tactics` switch. They read `c.tac`, the facts of ONE
+-- visible, followed mob (TA-02, TA-03), which Data/PlateThreat.lua fills from its plate, the cast watch and the monitor:
+--   followed    the mob is the monitored one, a mob of the tracker, or the player is on its threat list
+--   casting     "cast", "channel" or false; serial the number of the cast; interruptible "yes", "no" or "unknown" (TA-05)
+--   loose       the unitKey of the unit that holds the mob when it is another unit that is not a tank, else false (X2)
+--   heldByTank, elite, monitored    X3: a tank holds it, the plate says an elite or a boss, it is the monitored mob
+--   weaken      "on", "off" or "unknown": one of the character's own `weaken` debuffs on it (only with CastWatch.AURAS)
+--   weakenDone, weakenShown         X3 without readable auras: it was shown already on this mob in this fight; it is
+--               shown now
+--   strippable  "magic", "enrage", false or "unknown": a helpful aura a `strip` tool removes (only with CastWatch.AURAS)
+--   creature    the readable creature type id or false (TA-09)
+-- `c.hasTool(rule, tac)` says whether the character knows a tool of the rule's kinds that may be shown for that mob
+-- (TA-01: without one a tactical rule does not hold, the Coach never advises a generic action). `c.strip` is true for
+-- the strip's context (X3 only on the monitored mob). A tactical rule has no signal and no alert (TA-14).
+---------------------------------------------------------------------------------------------------------------------
+local function tactic(c)
+	local t = c.tac
+	if t and t.followed and c.hasTool then return t end
+	return nil
+end
+
+local X1, X2, X3, X4
+
+X1 = { id = "X1", name = "interrupt", priority = 75, cooldown = 0, base = "detected", tactic = true, needsTool = true,
+	tools = { "interrupt", "silence", "control" }, forms = { control = { "stun" } }, setting = "interrupt",
+	test = function(c, out)
+		local t = tactic(c)
+		if not t or not t.casting or t.interruptible == "no" or not c.hasTool(X1, t) then return false end
+		set(out, "COACH_TACTIC_INTERRUPT", "COACH_WHY_CASTING", false, "detected", "high")
+		out.interruptible, out.serial = t.interruptible == "yes" and "yes" or "unknown", t.serial or 0
+		return true
+	end }
+
+X2 = { id = "X2", name = "control", priority = 74, cooldown = 8, base = "detected", tactic = true, needsTool = true,
+	tools = { "control" }, setting = "control",
+	test = function(c, out)
+		local t = tactic(c)
+		if not t or c.role == "tank" or not t.loose or not c.hasTool(X2, t) then return false end
+		return set(out, "COACH_TACTIC_CONTROL", "COACH_WHY_LOOSE", t.loose, "detected", "high")
+	end }
+
+X3 = { id = "X3", name = "weaken", priority = 15, cooldown = 30, base = "detected", tactic = true, needsTool = true,
+	tools = { "weaken" }, setting = "weaken",
+	test = function(c, out)
+		local t = tactic(c)
+		if not t or not t.elite or not t.heldByTank or t.weaken == "on" then return false end
+		if c.strip and not t.monitored then return false end   -- the strip's X3 speaks of the monitored mob
+		-- the own debuff cannot be read: at most once per mob and fight (Q95); it stays while it is shown
+		if t.weaken == "unknown" and t.weakenDone and not t.weakenShown then return false end
+		if not c.hasTool(X3, t) then return false end
+		return set(out, "COACH_TACTIC_WEAKEN", "COACH_WHY_ELITE", false, "detected", "high")
+	end }
+
+X4 = { id = "X4", name = "strip", priority = 25, cooldown = 8, base = "detected", tactic = true, needsTool = true,
+	tools = { "strip" }, setting = "strip", byRemoves = true,
+	test = function(c, out)
+		local t = tactic(c)
+		if not t or (t.strippable ~= "magic" and t.strippable ~= "enrage") or not c.hasTool(X4, t) then return false end
+		return set(out, "COACH_TACTIC_STRIP", "COACH_WHY_AURA", false, "detected", "high")
+	end }
+
+CoachRules.X1, CoachRules.X2, CoachRules.X3, CoachRules.X4 = X1, X2, X3, X4
+CoachRules.TACTIC_IDS = { "X1", "X2", "X3", "X4" }
+
+---------------------------------------------------------------------------------------------------------------------
 -- The tank (T1-T9)
 ---------------------------------------------------------------------------------------------------------------------
 CoachRules.TANK = {
@@ -229,6 +327,7 @@ CoachRules.TANK = {
 			end
 			return set(out, "COACH_TANK_DANGER_STATE", "COACH_WHY_STATE", false, "detected", "high")
 		end },
+	X1,
 	{ id = "T4", name = "tank-overtake", priority = 70, cooldown = 8, base = "predicted",
 		test = function(c, out)
 			local me, second = c.me, c.second
@@ -279,12 +378,14 @@ CoachRules.TANK = {
 			end
 			return set(out, "COACH_TANK_OTHER", "COACH_WHY_HOLDER_TANK", keyOf(holder), "detected", "high")
 		end },
+	X4,
 	{ id = "T9", name = "tank-drop", priority = 20, cooldown = 8, base = "hypothesis", signal = "drop",
 		test = function(c, out)
 			local d = c.otherDrop
 			if not d or not c.me.isHolder then return false end
 			return dropTip(out, d, false)
 		end },
+	X3,
 	{ id = "T7", name = "tank-safe", priority = 10, cooldown = 15, base = "calculated",
 		test = function(c, out)
 			local me = c.me
@@ -306,7 +407,7 @@ CoachRules.TANK = {
 ---------------------------------------------------------------------------------------------------------------------
 CoachRules.OTHER = {
 	{ id = "D1", name = "aggro", priority = 100, cooldown = 0, base = "detected",
-		tools = { "drop", "lower" },
+		tools = { "drop", "lower", "control" },
 		test = function(c, out)
 			local me = c.me
 			if me.state ~= "DANGER" or me.stateReason ~= "aggro" then return false end
@@ -346,6 +447,8 @@ CoachRules.OTHER = {
 			rarg(out, ceil(t - 1e-9))
 			return true
 		end },
+	X1,
+	X2,
 	{ id = "D6", name = "spread", priority = 65, cooldown = 8, base = "calculated", signal = "spread",
 		tools = { "lower" },
 		test = function(c, out)
@@ -373,12 +476,14 @@ CoachRules.OTHER = {
 			rarg(out, c.warning)
 			return true
 		end },
+	X4,
 	{ id = "D7", name = "drop", priority = 20, cooldown = 8, base = "hypothesis", signal = "drop",
 		test = function(c, out)
 			local d = c.ownDrop
 			if not d then return false end
 			return dropTip(out, d, true)
 		end },
+	X3,
 	{ id = "D5", name = "safe", priority = 10, cooldown = 15, base = "estimated",
 		test = function(c, out)
 			local me = c.me
@@ -448,19 +553,21 @@ end
 -- plate's own { rule = the id shown or false, left = rule id -> when it left the plate, waiting = a rule held at the last
 -- judgment but waited for its cooldown }; a rule with a cooldown that
 -- leaves the plate does not come back before it, and a rule interrupted by a higher fact without a cooldown keeps none.
--- Nothing is allocated. Returns the rule shown (its candidate tip is in `out`, as `test` leaves it) or nil.
+-- M17.4 (SPEC-04 §10.5): the tactical rules X1-X4 are asked in the same order with the threat rules, on the plate's own
+-- tactical context (`c.tac`); `c.tacOnly` (a plate that shows no WARNING or DANGER) asks only them; `weakened` says
+-- that X3 was shown on this mob in this fight. Nothing is allocated. Returns the rule shown (its candidate tip is in `out`, as `test` leaves it) or nil.
 CoachRules.PLATE_EPSILON = 1e-9
 
 function CoachRules.NewState()
 	local left = {}
 	for id in pairs(CoachRules.BY_ID) do left[id] = -math.huge end
-	return { rule = false, left = left, waiting = false }
+	return { rule = false, left = left, waiting = false, weakened = false }
 end
 
 -- A candidate tip table to hand to JudgePlate (reused by the caller).
 function CoachRules.NewCandidate()
 	return { message = false, reason = false, otherKey = false, category = false, confidence = false,
-		args = { 0, 0, 0 }, nargs = 0, reasonArgs = { 0, 0, 0 }, nreason = 0 }
+		args = { 0, 0, 0 }, nargs = 0, reasonArgs = { 0, 0, 0 }, nreason = 0, interruptible = false, serial = 0 }
 end
 
 -- The plate has no advice now (not WARNING or DANGER, the Coach off, ...): the rule shown leaves it.
@@ -480,7 +587,7 @@ function CoachRules.JudgePlate(c, state, now, out)
 	state.waiting = false
 	for i = 1, #list do
 		local rule = list[i]
-		if not rule.signal and rule.test(c, out) then
+		if not rule.signal and (rule.tactic or not c.tacOnly) and rule.test(c, out) then
 			if rule.id == shown or rule.cooldown <= 0 or now - left[rule.id] >= rule.cooldown - CoachRules.PLATE_EPSILON then
 				picked = rule
 				break
@@ -502,6 +609,7 @@ function CoachRules.JudgePlate(c, state, now, out)
 		end
 		state.rule = picked.id
 	end
+	if picked.id == "X3" then state.weakened = true end   -- once per mob and fight without readable auras (Q95)
 	return picked
 end
 

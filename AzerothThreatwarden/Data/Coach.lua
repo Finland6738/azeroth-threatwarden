@@ -36,6 +36,15 @@
 -- changes. `seq` grows when the tool changes (the plates redraw). The name and the icon are kept here in memory only
 -- (Coach.ToolFace), never in the tip, on the Bus or saved (CA-08, CA-09). The demo has an invented tool on D4 and
 -- calls nothing (CA-07). Off, tip.tool stays false and the Coach is as in v0.15.0 (CA-10).
+-- Tactical advice (M17.4, SPEC-04 §10, TA-01-TA-15), only with the `tactics` switch (Features.Tactics: with `classadvice`)
+-- and while the cast watch, the book and the threat on the plates read: the rules X1-X4 (Data/CoachRules.lua) are asked in
+-- their place of the order of priority, each on the facts of ONE mob that Data/PlateThreat.lua gives (a visible, followed
+-- enemy plate; the target first, then the monitored mob, then the highest state, then the order of the tokens): the
+-- first mob on which the rule holds is the tip's `about`. A tactical rule needs a known tool (TA-01): `hasTool` asks the
+-- tool of the rule for that mob (Coach.PlateTool, made again at most once a second) and the tip is dropped if its tool is
+-- gone when it is chosen. `tip.interruptible` ("yes", "unknown" or false) and `tip.serial` (the cast) belong to X1. A plate
+-- judges its own tactical rule against its own threat rule (PlateThreat, D61); the strip keeps one tip. Off: nothing is
+-- asked or listened to and the Coach is that of v0.16.0 (TA-13).
 -- Never a name, never a secret value: the rows hold none (SPEC-01 §3.3). Coach.Text formats a tip for the strip
 -- (M3.4). Allocation-free per update after the warm-up (ARC-06).
 --
@@ -59,6 +68,8 @@ local EPSILON = 1e-9
 local ENABLED_PATH = "account.settings.coach.enabled"
 local SIGNALS_PREFIX = "account.settings.signals."
 local ADVICE_PREFIX = "account.settings.advice."
+local TACTICS_PREFIX = "account.settings.tactics."
+Coach.TOOL_EVERY = 1          -- seconds between two choices of the tool of a tactical rule (the game's answers change)
 
 local Rules, Compat, Config = ns.CoachRules, ns.Compat, ns.Config
 
@@ -67,7 +78,7 @@ local enabled = Config.COACH_DEFAULTS.enabled
 local function newTip()
 	return { rule = false, name = false, role = false, message = false, reason = false, args = { 0, 0, 0 }, nargs = 0,
 		reasonArgs = { 0, 0, 0 }, nreason = 0, otherKey = false, category = false, confidence = false, priority = 0,
-		since = 0, mobKey = false, about = false, demo = false, tool = false }
+		since = 0, mobKey = false, about = false, demo = false, tool = false, interruptible = false, serial = 0 }
 end
 
 local tip = newTip()          -- the tip shown (emitted)
@@ -78,7 +89,8 @@ local leftAt = {}             -- rule id -> when it last left the strip
 for id in pairs(Rules.BY_ID) do leftAt[id] = -math.huge end
 
 local ctx = { me = nil, role = "dps", holder = nil, second = nil, others = 0, warning = 0, danger = 0,
-	pull = nil, spread = 0, spreadKey = false, ownDrop = nil, otherDrop = nil }
+	pull = nil, spread = 0, spreadKey = false, ownDrop = nil, otherDrop = nil, tac = nil, tacAbout = false, strip = true,
+	tacOnly = false, hasTool = nil }
 local signals = {}            -- settings.signals: which role signals may show (the keys of Config.SIGNALS_DEFAULTS)
 for key, value in pairs(Config.SIGNALS_DEFAULTS) do signals[key] = value end
 
@@ -86,10 +98,11 @@ Coach.stats = { tips = 0, cleared = 0, evaluations = 0, rules = {} }
 for id in pairs(Rules.BY_ID) do Coach.stats.rules[id] = 0 end
 
 -- The tool of the tip (reused; tip.tool is this table or false), and the name and icon the game gave for it.
-local tool = { kind = false, row = false, id = false, ready = false, inRange = nil, demo = false, seq = 0 }
+local tool = { kind = false, row = false, id = false, ready = false, inRange = nil, demo = false, seq = 0, form = false }
 local toolName, toolIcon = nil, nil
 local aside = nil             -- a tool preferred to the one shown but set aside as not ready or not usable
 local kinds = {}              -- settings.advice.<kind>: false only when saved off (CA-06)
+local tacticKinds = {}        -- settings.tactics.<key>: false only when saved off (SPEC-04 §10.7)
 
 local function on()
 	return ns.Features ~= nil and ns.Features.On("coach")
@@ -111,9 +124,19 @@ local function readSettings()
 	for _, kind in ipairs(ns.Abilities and ns.Abilities.KINDS or {}) do
 		kinds[kind] = not (Config.Get and Config:Get(ADVICE_PREFIX .. kind) == false)
 	end
+	for _, key in ipairs({ "interrupt", "control", "weaken", "strip", "toTank" }) do
+		tacticKinds[key] = not (Config.Get and Config:Get(TACTICS_PREFIX .. key) == false)
+	end
 end
 
 function Coach.Enabled() return enabled end
+
+-- Do the tactical rules read now (SPEC-04 §10, TA-13)? The switch with `classadvice`, the cast watch reading (the Coach,
+-- the advice and the tactics settings), the book with its tactical rows, and the threat on the plates reading.
+function Coach.TacticsOn()
+	local W, Book, PT = ns.CastWatch, ns.AbilityBook, ns.PlateThreat
+	return W ~= nil and W.active == true and Book ~= nil and Book.tactics == true and PT ~= nil and PT.active == true
+end
 
 -- True while the role signals may show: the `rolesignals` switch (SPEC-04 §8.9) and, for a `key` of settings.signals,
 -- its setting.
@@ -222,6 +245,7 @@ local function fillContext(now)
 	if others == 0 then return false end
 	ctx.me, ctx.role, ctx.holder, ctx.second, ctx.others = me, roleOf(me), holder, second, others
 	ctx.warning, ctx.danger = State.Thresholds()
+	ctx.tac, ctx.tacAbout = nil, false
 	fillSignals(now)
 	return true
 end
@@ -236,12 +260,41 @@ end
 
 -- The first rule that holds and is not waiting for its cooldown; A1 only when no rule holds at all (a rule that holds
 -- but waits means the data is there: no tip, SPEC-04 §2.3).
+-- A tactical rule (X1-X4, SPEC-04 §10.5): the first mob, in the order of PlateThreat.TacticOrder (the target, the monitored
+-- mob, the highest state, the order of the tokens), on which it holds. ctx.tacAbout is that mob's key.
+local function testTactic(rule)
+	local PT = ns.PlateThreat
+	local order, n = PT.TacticOrder()
+	for i = 1, n do
+		local slot = order[i]
+		local tac = PT.TacticOf(slot)
+		if tac then
+			-- X3 stays while it is shown, by the strip or by that mob's plate
+			tac.weakenShown = tac.weakenShown or (shown == "X3" and tip.about == slot.mobKey)
+			ctx.tac = tac
+			if rule.test(ctx, cand) then
+				ctx.tacAbout = slot.mobKey
+				ctx.tac = nil
+				return true
+			end
+		end
+	end
+	ctx.tac = nil
+	return false
+end
+
 local function pick(now)
 	local list = Rules.For(ctx.role)
 	local waiting = false
+	local tactics = Coach.TacticsOn()
 	for i = 1, #list do
 		local rule = list[i]
-		if (not rule.signal or Coach.SignalOn(rule.signal)) and rule.test(ctx, cand) then
+		if rule.tactic then
+			if tactics and testTactic(rule) then
+				if eligible(rule, now) then return rule end
+				waiting = true
+			end
+		elseif (not rule.signal or Coach.SignalOn(rule.signal)) and rule.test(ctx, cand) then
 			if eligible(rule, now) then return rule end
 			waiting = true
 		end
@@ -264,6 +317,7 @@ local function copyCandidate()
 	tip.message, tip.reason, tip.otherKey = cand.message, cand.reason, cand.otherKey
 	tip.category, tip.confidence = cand.category, cand.confidence
 	tip.nargs, tip.nreason = cand.nargs, cand.nreason
+	tip.interruptible, tip.serial = cand.interruptible, cand.serial
 	for i = 1, 3 do
 		tip.args[i] = i <= cand.nargs and cand.args[i] or 0
 		tip.reasonArgs[i] = i <= cand.nreason and cand.reasonArgs[i] or 0
@@ -279,41 +333,75 @@ local function available(Book, t)
 	return Book.Check(t) ~= "not-ready" and t.usable ~= false
 end
 
+-- May the tool kind of a rule be shown by the settings (CA-06; for a tactical kind SPEC-04 §10.7: the rule's own key of
+-- settings.tactics, else the kind's)?
+local function kindOn(rule, kind)
+	if ns.Abilities.IsTactic(kind) then
+		return tacticKinds[rule.setting or Rules.TACTIC_SETTING[kind]] ~= false
+	end
+	return kinds[kind] ~= false
+end
+
+-- The first tool of `list` (a pass of the single-mob tools or of the taunts on every mob around) that may be shown, with
+-- the name and the icon the game gives; else the first one set aside. A tactical tool must fit the mob (TA-09 creature,
+-- TA-10 out of doors) and a `strip` tool remove the kind of buff the mob has. Returns tool, name, icon, aside.
+local function scan(Book, list, pass, tactical, creature, removes, outdoors, aside)
+	local Spell = Compat.Spell
+	for i = 1, #list do
+		local t = list[i]
+		if (tactical or t.area == (pass == 2)) and (not tactical or (Book.Fits(t, creature or nil, outdoors)
+			and (not removes or t.removes == removes))) then
+			if available(Book, t) then
+				local name = Spell.Name(t.id)               -- CA-08: without a name or an icon, no tool
+				local icon = name and Spell.Icon(t.id)
+				if icon then return t, name, icon, aside end
+			else
+				aside = aside or t
+			end
+		end
+	end
+	return nil, nil, nil, aside
+end
+
 -- The first tool of the rule's kinds that may be shown, or nil; then the first one set aside (checked again with the
 -- shown one, so that it comes back when it is ready or usable again, CA-13). A `protect` needs the unit it goes on (CA-12); a taunt on every mob
--- around only for a rule with `area`, after the single-mob ones.
-local function candidate(Book, rule, unit)
-	local Spell = Compat.Spell
-	local first = nil
+-- around only for a rule with `area`, after the single-mob ones. M17.4: a tactical kind is on by settings.tactics, a
+-- `control` tool is tried by form (the rule's `forms`, else stun, incap, root, slow), and `creature` (the readable id of
+-- the mob's type, or false) and `removes` (the kind of buff the mob has) say which tools fit it.
+local function candidate(Book, rule, unit, creature, removes)
+	local aside = nil
 	local wanted = rule.tools
+	local outdoors = ns.CastWatch and ns.CastWatch.outdoors
 	for k = 1, #wanted do
 		local kind = wanted[k]
-		if kinds[kind] ~= false and (kind ~= "protect" or unit) then
-			local list = Book.For(kind)
-			for pass = 1, rule.area and 2 or 1 do
-				for i = 1, #list do
-					local t = list[i]
-					if t.area == (pass == 2) then
-						if available(Book, t) then
-							local name = Spell.Name(t.id)               -- CA-08: without a name or an icon, no tool
-							local icon = name and Spell.Icon(t.id)
-							if icon then return t, name, icon, first end
-						else
-							first = first or t
-						end
-					end
+		if kindOn(rule, kind) and (kind ~= "protect" or unit) then
+			local tactical = ns.Abilities.IsTactic(kind)
+			local t, name, icon
+			if kind == "control" then
+				local forms = rule.forms and rule.forms.control or ns.Abilities.FORMS
+				for f = 1, #forms do
+					t, name, icon, aside = scan(Book, Book.For("control", forms[f]), 1, true, creature, nil, outdoors, aside)
+					if t then return t, name, icon, aside end
+				end
+			else
+				local list = Book.For(kind)
+				for pass = 1, rule.area and 2 or 1 do
+					t, name, icon, aside = scan(Book, list, pass, tactical, creature, rule.byRemoves and removes or nil,
+						outdoors, aside)
+					if t then return t, name, icon, aside end
 				end
 			end
 		end
 	end
-	return nil, nil, nil, first
+	return nil, nil, nil, aside
 end
 
-local function setTool(kind, row, id, ready, demo, name, icon)
+local function setTool(kind, row, id, ready, demo, name, icon, form)
 	local changed = not tip.tool or tool.kind ~= kind or tool.row ~= row or tool.id ~= id or tool.ready ~= ready
 		or tool.demo ~= demo or toolName ~= name or toolIcon ~= icon
 	if not changed then return false end
 	tool.kind, tool.row, tool.id, tool.ready, tool.demo, tool.inRange = kind, row, id, ready, demo, nil
+	tool.form = form or false
 	tool.seq = tool.seq + 1
 	toolName, toolIcon = name, icon
 	tip.tool = tool
@@ -344,12 +432,14 @@ local function chooseTool()
 		end
 		return dropTool()
 	end
-	local t, name, icon, first = candidate(Book, rule, tip.otherKey)
+	local creature, removes = false, nil
+	if rule.tactic or rule.tools[#rule.tools] == "control" then creature, removes = Coach.VariantOf(tip.about) end
+	local t, name, icon, first = candidate(Book, rule, tip.otherKey, creature, removes)
 	Book.Watch(t or first, true)   -- the shown one; with none shown, the first set aside
 	if not t then return dropTool() end
 	aside = first
 	local isNew = not tip.tool or tool.row ~= t.row
-	local changed = setTool(t.kind, t.row, t.id, t.ready, false, name, icon)
+	local changed = setTool(t.kind, t.row, t.id, t.ready, false, name, icon, t.form)
 	if isNew and Book.shown[t.kind] then Book.shown[t.kind] = Book.shown[t.kind] + 1 end
 	return changed
 end
@@ -372,16 +462,28 @@ end
 -- setting of the tools changes (Coach.PlateToolsChanged) and is looked at only when a plate asks. The tools the plates
 -- use, or would use but are set aside, are watched with the book's readiness events (AbilityBook.WatchAlso, CA-13).
 -- A plate's tool is the negative of the entry's `seq`, so that it is never the strip's (positive `tool.seq`).
-local plateTools = {}             -- rule id -> { seq, t, name, icon, epoch, aside }
+local plateTools = {}             -- rule id -> variant -> { seq, t, name, icon, epoch, aside, at, outdoors, creature, removes }
+local plateList, plateCount = {}, 0   -- every entry made (they are kept for good: a warm-up allocation)
 local plateSeq, plateEpoch = 0, 0
 local alsoList, alsoCount = {}, 0
 for id, rule in pairs(Rules.BY_ID) do
-	if rule.tools then plateTools[id] = { seq = 0, t = false, name = false, icon = false, epoch = -1, aside = false } end
+	if rule.tools then plateTools[id] = {} end
+end
+
+-- What a mob adds to the choice of its rule's tool: its creature type id (false: unknown) and, for a `strip` tool, the
+-- kind of buff it has (nil: none known). They are the variant of the entry: a plate of another creature may have another tool.
+function Coach.VariantOf(key)
+	local PT = ns.PlateThreat
+	local tac = key and PT and PT.TacticForKey and PT.TacticForKey(key)
+	if not tac then return false, nil end
+	local removes = (tac.strippable == "magic" or tac.strippable == "enrage") and tac.strippable or nil
+	return tac.creature or false, removes
 end
 
 local function syncAlso(Book)
 	alsoCount = 0
-	for _, e in pairs(plateTools) do
+	for n = 1, plateCount do
+		local e = plateList[n]
 		local t = e.t or e.aside
 		if t and e.epoch == plateEpoch then
 			local seen = false
@@ -396,15 +498,34 @@ local function syncAlso(Book)
 	Book.WatchAlso(alsoList, alsoCount)
 end
 
+local function entryOf(rule, creature, removes)
+	local by = plateTools[rule.id]
+	local variant = rule.byRemoves and (removes or 0) or (creature or 0)
+	local e = by[variant]
+	if not e then
+		e = { seq = 0, t = false, name = false, icon = false, epoch = -1, aside = false, at = -math.huge, outdoors = "unset",
+			creature = creature or false, removes = removes }
+		by[variant] = e
+		plateCount = plateCount + 1
+		plateList[plateCount] = e
+	end
+	return e
+end
+
 -- The tool of a rule's plates: a negative number that changes with the tool, its name or its icon, or false (none:
--- the book does not read, the rule has no kind, nothing known and ready, no name or icon from the game).
-function Coach.PlateTool(rule)
-	local e = rule and plateTools[rule.id]
+-- the book does not read, the rule has no kind, nothing known and ready, no name or icon from the game). A tactical
+-- rule asks it also as its test of TA-01 (is there a tool?), so its answer is made again at most once a second, and when
+-- the place the character stands (out of doors) changes; `creature` and `removes` are the mob's (Coach.VariantOf).
+function Coach.PlateTool(rule, creature, removes)
 	local Book = ns.AbilityBook
-	if not e or not Book or not Book.active then return false end
-	if e.epoch ~= plateEpoch then
-		e.epoch = plateEpoch
-		local t, name, icon, first = candidate(Book, rule, false)
+	if not rule or not rule.tools or not Book or not Book.active then return false end
+	local e = entryOf(rule, creature, removes)
+	local tactical = rule.needsTool
+	local outdoors = ns.CastWatch and ns.CastWatch.outdoors
+	local now = tactical and Compat.Now() or 0
+	if e.epoch ~= plateEpoch or (tactical and (now - e.at >= Coach.TOOL_EVERY or e.outdoors ~= outdoors)) then
+		e.epoch, e.at, e.outdoors = plateEpoch, now, outdoors
+		local t, name, icon, first = candidate(Book, rule, false, creature, removes)
 		e.aside = first or false
 		if t then
 			if e.t ~= t or e.name ~= name or e.icon ~= icon then
@@ -422,11 +543,19 @@ function Coach.PlateTool(rule)
 	return e.t and -e.seq or false
 end
 
+-- Does the character know a tool for a tactical rule on this mob (TA-01)? `tac` is the mob's tactical context.
+function Coach.HasTool(rule, tac)
+	local removes = rule.byRemoves and (tac.strippable == "magic" or tac.strippable == "enrage") and tac.strippable or nil
+	return Coach.PlateTool(rule, tac.creature or false, removes) ~= false
+end
+ctx.hasTool = Coach.HasTool
+
 -- The name and the icon the game gave for a plate's tool (the negative number of Coach.PlateTool), and the identifier
 -- of its spell for the cooldown; nil when it is no longer the tool of any rule.
 function Coach.PlateToolFace(seq)
 	if type(seq) ~= "number" or seq >= 0 then return nil end
-	for _, e in pairs(plateTools) do
+	for n = 1, plateCount do
+		local e = plateList[n]
 		if e.t and e.seq == -seq then return e.name, e.icon, false, e.t.id end
 	end
 	return nil
@@ -456,7 +585,11 @@ function Coach.ToolRange()
 		if list[i].row == t.row then entry = list[i] end
 	end
 	local token = nil
-	if entry and entry.target == "mob" and not entry.area then
+	if entry and ns.Abilities.IsTactic(entry.kind) then   -- on the mob of the tip's plate (M17.4); none for an area tool
+		local PT = ns.PlateThreat
+		local slot = PT and tip.about and PT.SlotOfKey and PT.SlotOfKey(tip.about)
+		if slot and not entry.area then token = slot.unit end
+	elseif entry and entry.target == "mob" and not entry.area then
 		token = ns.TargetTracker and ns.TargetTracker.mobToken
 	elseif entry and entry.target == "ally" and tip.otherKey then
 		local Model = ns.ThreatModel
@@ -485,6 +618,7 @@ end
 local function aboutOf(rule, mobKey)
 	local id = rule.id
 	if id == "A1" then return false end
+	if rule.tactic then return ctx.tacAbout or false end
 	if id == "T8" then return ctx.pull and ctx.pull.key or false end
 	if id == "D6" then return ctx.spreadKey end
 	return mobKey or false
@@ -505,13 +639,18 @@ local function show(rule, now)
 		numbersAt = now
 		chooseTool()
 		Coach.stats.rules[rule.id] = Coach.stats.rules[rule.id] + 1
+		if rule.tactic then
+			local shownCount = ns.CastWatch and ns.CastWatch.shown
+			if shownCount then shownCount[rule.id] = (shownCount[rule.id] or 0) + 1 end
+			if rule.id == "X3" and ns.PlateThreat and ns.PlateThreat.MarkWeakened then ns.PlateThreat.MarkWeakened(about) end
+		end
 		if rule.signal and ns.ThreatDrop then
 			local shownCount = ns.ThreatDrop.shown
 			shownCount[rule.id] = (shownCount[rule.id] or 0) + 1
 		end
 	elseif cand.message ~= tip.message or cand.reason ~= tip.reason or ctx.role ~= tip.role or mobKey ~= tip.mobKey
-		or about ~= tip.about then
-		copyCandidate()       -- another form, role or mob of the same rule: at once
+		or about ~= tip.about or cand.interruptible ~= tip.interruptible or cand.serial ~= tip.serial then
+		copyCandidate()       -- another form, role, mob or cast of the same rule: at once
 		tip.role, tip.mobKey, tip.about, tip.demo = ctx.role, mobKey, about, demo
 		numbersAt = now
 		chooseTool()
@@ -522,6 +661,10 @@ local function show(rule, now)
 		copyCandidate()
 		numbersAt = now
 		if tip.otherKey ~= unit and rule.tools then chooseTool() end   -- a `protect` follows the second (CA-12)
+	end
+	if rule.needsTool and not tip.tool then   -- TA-01: a tactical rule without its tool is no tip (it left in the second)
+		clear(now)
+		return
 	end
 	Coach.stats.tips = Coach.stats.tips + 1
 	emit("COACH_TIP", tip)
@@ -595,6 +738,40 @@ function Coach.Text(t, nameOf)
 	return format(L, t.message, t, t.args, t.nargs, name), format(L, t.reason, t, t.reasonArgs, t.nreason, name)
 end
 
+-- The keys of the notes a tooltip adds to the tip (SPEC-04 §10.6): a tactical rule says whether its cast can be
+-- interrupted (X1) and that whether the mob can be affected is not known (TA-04); D1 of a damage dealer or a healer, with
+-- `tactics` and settings.tactics.toTank, says that moving towards the tank can help, and, only with the game's own
+-- answer (CastWatch.TANK_RANGE, a readable out of range), that the tank is out of range (Q96). Never a distance. The
+-- list is reused: read it at once.
+local notes = {}
+function Coach.TacticNotes(t)
+	for i = #notes, 1, -1 do notes[i] = nil end
+	if not t or shown == nil or not t.rule then return notes end
+	local rule = Rules.BY_ID[t.rule]
+	if rule and rule.tactic then
+		if rule.id == "X1" then
+			notes[#notes + 1] = t.interruptible == "yes" and "COACH_TACTIC_INTERRUPTIBLE" or "COACH_TACTIC_INTERRUPTIBLE_UNKNOWN"
+		end
+		notes[#notes + 1] = "COACH_TACTIC_IMMUNE_UNKNOWN"
+	elseif t.rule == "D1" and t.role ~= "tank" and not t.demo and ns.Features ~= nil and ns.Features.Tactics ~= nil
+		and ns.Features.Tactics() and tacticKinds.toTank ~= false and Config.Get and Config:Get("account.settings.tactics.enabled") ~= false then
+		notes[#notes + 1] = "COACH_TACTIC_TO_TANK"
+		-- a known tank: a designated tank other than the player (never a guess)
+		local Model, State = ns.ThreatModel, ns.ThreatState
+		if ns.CastWatch and ns.CastWatch.TANK_RANGE and Model and State then
+			for i = 1, Model.count do
+				local row = Model.rows[i]
+				if row ~= State.self and row.present and row.isTank and row.unitToken
+					and ns.CastWatch.TankFar(row.unitToken) then
+					notes[#notes + 1] = "COACH_TACTIC_TANK_FAR"
+					break
+				end
+			end
+		end
+	end
+	return notes
+end
+
 -- The sentence of the tip's tool in the active language (SPEC-04 §9.6), or nil without a tool. nameOf as in Coach.Text.
 function Coach.ToolText(t, nameOf)
 	if not t or not t.tool then return nil end
@@ -616,9 +793,14 @@ function Coach.DebugLines()
 	local stats = Coach.stats
 	local counts = {}
 	local withSignals = signalsOn()
+	local withTactics = ns.Features ~= nil and ns.Features.Tactics ~= nil and ns.Features.Tactics()
+	local listed = {}
 	for _, list in ipairs({ Rules.TANK, Rules.OTHER, { Rules.A1 } }) do
 		for _, rule in ipairs(list) do
-			if withSignals or not rule.signal then counts[#counts + 1] = rule.id .. " " .. stats.rules[rule.id] end
+			if (withSignals or not rule.signal) and (withTactics or not rule.tactic) and not listed[rule.id] then
+				listed[rule.id] = true
+				counts[#counts + 1] = rule.id .. " " .. stats.rules[rule.id]
+			end
 		end
 	end
 	return {
@@ -645,6 +827,12 @@ if ns.Bus then
 			Coach.RefreshTool()   -- `advice.enabled` is the book's (ABILITY_BOOK_CHANGED); the kinds are ours
 			return
 		end
+		if type(path) == "string" and path:sub(1, #TACTICS_PREFIX) == TACTICS_PREFIX then
+			readSettings()        -- a kind of tactical tool may be on or off now (`enabled` is the book's and the watch's)
+			Coach.RefreshTool()
+			if on() then Coach.Evaluate() end
+			return
+		end
 		if path ~= ENABLED_PATH and not (type(path) == "string" and path:sub(1, #SIGNALS_PREFIX) == SIGNALS_PREFIX) then
 			return
 		end
@@ -657,6 +845,7 @@ end
 -- (RS-08). A drop of the monitor's readings (Data/ThreatDrop.lua): D7 and T9 may hold now.
 -- The book or a setting of the tools changed: the tool of the tip shown is chosen again; COACH_TIP when it changed.
 function Coach.RefreshTool()
+	plateEpoch = plateEpoch + 1   -- the tools of the tactical rules' tests are chosen again too (M17.4)
 	if not on() or shown == nil or not chooseTool() then return false end
 	emit("COACH_TIP", tip)
 	return true
@@ -678,6 +867,19 @@ function Coach.EnableTools()
 	return true
 end
 if ns.OnEnable then ns.OnEnable(Coach.EnableTools) end
+
+-- With the `tactics` switch off the Coach listens to no tactical fact (TA-13).
+function Coach.EnableTactics()
+	if Coach.listeningTactics or not ns.Bus or not (ns.Features and ns.Features.Tactics and ns.Features.Tactics()) then
+		return false
+	end
+	Coach.listeningTactics = true
+	ns.Bus.On("TACTIC_CHANGED", function()   -- a cast began or ended, a lock changed: X1 may hold or not now
+		if on() then Coach.Evaluate() end
+	end)
+	return true
+end
+if ns.OnEnable then ns.OnEnable(Coach.EnableTactics) end
 
 function Coach.Enable()
 	if Coach.listening or not ns.Bus or not signalsOn() then return false end

@@ -1629,6 +1629,49 @@ Una tabella nuova `settings.tactics` (M17.5), **senza schema nuovo**, come §9.7
 - **Costo misurato** (client finto): un lancio, un cambio di lucchetto e la sua fine, 0 byte allocati dopo il
   riscaldamento, 2 letture.
 
+**Fatto in M17.4** (2026-12-07, offline; ciò che il codice ha fissato dove questa specifica lasciava spazio):
+
+- **Le regole** stanno in `Data/CoachRules.lua` (`X1`–`X4`, campo `tactic`; nelle liste dei ruoli al loro posto di priorità:
+  tank `T1 T2 T3 X1 T4 T5 T8 T6 X4 T9 X3 T7`, DPS e guaritore `D1 D2 D3 X1 X2 D6 D4 X4 D7 X3 D5`; X2 mai nella lista del tank,
+  TA-11). Leggono `c.tac`, i fatti di **un** mob (`followed`, `casting`, `serial`, `interruptible`, `loose`, `heldByTank`,
+  `elite`, `monitored`, `weaken`, `strippable`, `creature`), e `c.hasTool(regola, tac)`: senza uno strumento conosciuto la
+  regola non vale (TA-01). `D1` ha `tools = drop, lower, control` (D1 con `tactics`, §10.3). Chiavi, forme corte, frasi degli
+  strumenti, nomi dei generi e delle forme in `enUS` e `itIT` come in §10.5–§10.6; `CoachRules.TACTIC_MESSAGES`,
+  `TACTIC_REASONS`, `TACTIC_NOTES`, `TACTIC_SHORT`, `TOOL_FORMS`.
+- **I fatti del mob** li dà `Data/PlateThreat.lua`: `PlateThreat.TacticOf(slot)` (la voce del registro: nemico in combattimento,
+  TA-02; il fatto di `CastWatch`; il mob è *seguito* se è il monitorato, uno del tracker o se il giocatore è nella sua lista,
+  TA-03; chi lo tiene dal monitor e dal tracker: `slot.holderKey`, solo in memoria), `TacticOrder()` (il bersaglio, il mob
+  monitorato, lo stato più alto, l'ordine dei token), `TacticForKey(key)`, `SlotOfKey`, `MarkWeakened`. Élite o boss =
+  classe della targa `dragon`, `skull`, `star`, `crown` (SPEC-10 §6). **Tenuto da un tank** = il giocatore tank che lo
+  tiene, o il tenitore noto che è un tank.
+- **Sulle targhe** (D61): `refreshAdvice` chiede alla targa la sua regola tattica insieme alla sua regola di threat con
+  `CoachRules.JudgePlate` e le stesse priorità; una targa senza lo stato Warning o Danger chiede **solo** le regole
+  tattiche (`c.tacOnly`). Il consiglio di una targa si riscrive anche a `TACTIC_CHANGED(unit)` (un lancio che inizia o
+  finisce). Il consiglio della striscia su un mob tattico **non** sostituisce quello della sua targa (la targa giudica sé
+  stessa). X3 senza aure leggibili sta sulla targa finché è mostrata e non torna per quel mob nel combattimento
+  (`ps.weakened`, Q95).
+- **La striscia** (`Data/Coach.lua`): le regole X si chiedono su ogni mob dell'ordine di `TacticOrder()` e il primo su cui
+  valgono è `tip.about`; X3 della striscia solo sul mob monitorato. `tip.interruptible` (`yes`, `unknown`) e `tip.serial`
+  (il lancio) fanno cambiare il consiglio; `Coach.TacticNotes(tip)` dà le righe del tooltip (§10.6: *interrompibile*,
+  *se è colpito non si sa*, e per D1 *vai dal tank* e, solo con `CastWatch.TANK_RANGE`, *il tank è fuori portata*). Un
+  consiglio tattico il cui strumento sparisce al momento di sceglierlo non è un consiglio (TA-01). Evaluate anche a
+  `TACTIC_CHANGED`.
+- **Lo strumento**: `Coach.PlateTool(regola, creatura, rimuove)` è insieme il test di TA-01 e lo strumento della targa, una
+  voce per regola e per tipo di creatura (o per tipo di buff, X4), riscelta al più **una volta al secondo** (e a un cambio
+  del libro, di un'impostazione o del posto all'aperto); `candidate` prova le forme di `control` nell'ordine `stun`, `incap`,
+  `root`, `slow` (X1 solo `stun`), applica TA-09 e TA-10 con `AbilityBook.Fits` e per X4 il tipo `removes`; i generi
+  tattici rispondono a `settings.tactics.interrupt|control|weaken|strip` (`toTank` per la riga di D1).
+- **Solo dove le targhe leggono la threat** ([Q105](SPEC-09-risks-open-questions.md), proposta applicata): `Coach.TacticsOn()`
+  è vero con la sorveglianza dei lanci in lettura, il libro con le righe tattiche e `PlateThreat.active`. Senza il modulo
+  *Plateswarden* nessuna regola X.
+- **Costo misurato** (client finto, `Tests/long/test_alerts_raid.lua`, un raid di 40 con quattro nemici e il boss su cinque
+  targhe, dieci lanci al secondo sui nemici e il boss che lancia un secondo ogni secondo, 5 minuti, `tactics` acceso): nessun
+  errore, memoria piatta, un X1 sulla striscia e sulla targa a ogni lancio; circa 13 chiamate di incantesimi al secondo (nome,
+  icona, usabile e ricarica di tre scelte: il tip nuovo, la voce della regola e la voce della targa), entro il limite di 16.
+  Il tick del monitor non cresce.
+- **Contatori**: `CastWatch.shown.X1…X4` a ogni comparsa sulla striscia; `/atw debug` mostra le regole X solo con
+  l'interruttore.
+
 ### 10.9 Le costanti che P16 decide
 
 | Costante | Predefinito prima di P16 | Che cosa la accende | Spenta |

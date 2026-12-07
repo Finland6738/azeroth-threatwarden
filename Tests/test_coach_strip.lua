@@ -903,3 +903,130 @@ describe("the strip with classadvice off (CA-10)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("the tactical advice in the strip (M17.4, SPEC-04 §10.5-§10.6)", function()
+	before_boot(function(M)
+		M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true, classadvice = true, tactics = true,
+			plates = true, platethreat = true, multitarget = false }
+	end)
+
+	local KICK, KIDNEY = 1766, 8643
+
+	-- A rogue in a pull whose boss (the target) casts and holds the tank.
+	local function casting(flag, ...)
+		local pull = Fight.new{
+			player = { class = "ROGUE", role = "DAMAGER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" },
+				{ key = "healer", class = "PRIEST", role = "HEALER", name = "Sela" },
+				{ key = "mage", class = "MAGE", role = "DAMAGER", name = "Ilo" } },
+			mobs = { { key = "boss", tokens = { "target", "boss1" }, classification = "worldboss", name = "Gorrak" } },
+		}
+		Mock.spells.Learn(...)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 200, scaled = 20 })
+		pull:to(7)
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.Advance(2)
+		Mock.tactics.Cast("nameplate1", "boss", "cast", { notInterruptible = flag })
+		Mock.Advance(0.2)
+		return pull
+	end
+
+	local function lastLine(text) return text:match("([^\n]*)$") end
+
+	it("X1: says it, with the icon, the cooldown and the name of the tool, and its tooltip says what is known", function()
+		casting(false, KICK)
+		eq(S().kind, "tip")
+		eq(Mock.ns.Coach.Current().rule, "X1")
+		eq(S().text:GetText(), "A mob is casting: you can interrupt it")
+		truthy(S().toolIcon:IsShown())
+		eq(S().toolIcon.image:GetTexture(), 130000 + KICK % 1000)
+		truthy((S().toolIcon.cooldown._fills or 0) >= 1, "the game's cooldown on the icon")
+		eq(S().toolName:GetText(), "Spell " .. KICK)
+		local tip = hover()
+		contains(tip, "A mob is casting: you can interrupt it")
+		contains(tip, "Its cast bar is showing.")
+		contains(tip, "It can be interrupted.")
+		contains(tip, "Whether this mob can be affected is not known.")
+		contains(tip, "You can use Spell 1766 to try to interrupt it.")
+		contains(tip, "Interrupts a cast: known ability (detected)")
+		eq(lastLine(tip), "Whether it works cannot be known.")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X1 with a hidden answer says that whether it can be interrupted is not known, never yes", function()
+		Mock.plates.Answer("boss", "lock", "secret")
+		casting(nil, KICK)
+		eq(Mock.ns.Coach.Current().rule, "X1")
+		local tip = hover()
+		contains(tip, "Whether it can be interrupted is not known.")
+		falsy(tip:find("It can be interrupted.", 1, true))
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X2 names the form of the control tool and the unit that holds the mob", function()
+		local pull = casting(true, KIDNEY)
+		pull:threat("boss", "mage", 1500):aggro("boss", "mage")
+		Mock.Advance(2)
+		eq(Mock.ns.Coach.Current().rule, "X2")
+		eq(S().text:GetText(), "A mob is on Ilo: you can control it")
+		local tip = hover()
+		contains(tip, "Ilo is at the top of its threat list and is not a tank.")
+		contains(tip, "Stun: known ability (detected)")
+		contains(tip, "You can use Spell 8643 on it.")
+		contains(tip, "Whether this mob can be affected is not known.")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("D1 of a damage dealer says that moving towards the tank can help, and, with the game's answer, that it is out of range", function()
+		local pull = casting(true, KICK)
+		pull:aggro("boss", "player"):threat("boss", "player", 1500)
+		Mock.Advance(7)   -- past the alert, which holds the strip for 4 s
+		eq(Mock.ns.Coach.Current().rule, "D1")
+		local tip = hover()
+		contains(tip, "Moving towards the tank can help them take it back.")
+		falsy(tip:find("out of range", 1, true), "the range is off until probe P16")
+		Mock.ns.CastWatch.TANK_RANGE = true
+		Mock.units.Get("tank").inRange = false
+		contains(hover(), "The game says the tank is out of range.")
+		Mock.ns.CastWatch.TANK_RANGE = false
+		local db = Mock.ns.Config.db.account.settings
+		db.tactics = { toTank = false }
+		Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.tactics.toTank")
+		falsy(hover():find("towards the tank", 1, true), "the setting off")
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the tactical advice in the strip in Italian (M17.4)", function()
+	before_boot(function(M)
+		M.features = { zeroclutter = false, monitor = true, alerts = true, coach = true, classadvice = true, tactics = true,
+			plates = true, platethreat = true, multitarget = false }
+		M.player.locale = "itIT"
+	end)
+
+	it("writes the tip, its reason, the notes and the tool in Italian", function()
+		local pull = Fight.new{
+			player = { class = "ROGUE", role = "DAMAGER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" } },
+			mobs = { { key = "boss", tokens = { "target", "boss1" }, name = "Gorrak" } },
+		}
+		Mock.spells.Learn(1766)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 200, scaled = 20 })
+		pull:to(7)
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.Advance(2)
+		Mock.tactics.Cast("nameplate1", "boss", "cast", { notInterruptible = false })
+		Mock.Advance(0.2)
+		eq(S().text:GetText(), "Un mob sta lanciando: puoi interromperlo")
+		local tip = hover()
+		contains(tip, "La sua barra di lancio è visibile.")
+		contains(tip, "Si può interrompere.")
+		contains(tip, "Se questo mob ne è colpito non si sa.")
+		contains(tip, "Puoi usare Spell 1766 per provare a interromperlo.")
+		eq(#Mock.errors, 0)
+	end)
+end)

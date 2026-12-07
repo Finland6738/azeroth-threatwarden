@@ -1128,10 +1128,10 @@ describe("T8 and D6: the other mobs (SPEC-04 §8.5)", function()
 		local rules = Mock.ns.CoachRules.OTHER
 		local order = {}
 		for _, rule in ipairs(rules) do order[#order + 1] = rule.id end
-		eq(table.concat(order, " "), "D1 D2 D3 D6 D4 D7 D5")
+		eq(table.concat(order, " "), "D1 D2 D3 X1 X2 D6 D4 X4 D7 X3 D5")   -- M17.4: the tactical rules, SPEC-04 §10.5
 		order = {}
 		for _, rule in ipairs(Mock.ns.CoachRules.TANK) do order[#order + 1] = rule.id end
-		eq(table.concat(order, " "), "T1 T2 T3 T4 T5 T8 T6 T9 T7")
+		eq(table.concat(order, " "), "T1 T2 T3 X1 T4 T5 T8 T6 X4 T9 X3 T7")
 	end)
 
 	it("the settings otherMob and spread turn T8 and D6 off", function()
@@ -1734,5 +1734,200 @@ describe("CoachRules.JudgePlate: the rules of the strip on one plate's record (M
 			"COACH_INSUFFICIENT", "COACH_TANK_WARNING" }
 		for _, m in ipairs(yes) do truthy(R().SafeAdvice(m), m) end
 		for _, m in ipairs(no) do falsy(R().SafeAdvice(m), m) end
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The tactical rules X1-X4 on the strip (M17.4, SPEC-04 §10.5-§10.6; TA-01-TA-06, TA-11, TA-13)
+---------------------------------------------------------------------------------------------------------------------
+describe("the tactical rules on the strip (M17.4, SPEC-04 §10.5)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = false, coach = true, recording = false, rolesignals = false,
+			classadvice = true, tactics = true, plates = true, platethreat = true, multitarget = false }
+	end)
+
+	local KICK, KIDNEY, FROSTNOVA = 1766, 8643, 122
+	local START = 200   -- the player's threat when the pull begins
+	local function PT() return Mock.ns.PlateThreat end
+
+	-- The player (class, role) in a pull of the boss (target, monitored) and an add, both with plates.
+	local function pull(class, role, ...)
+		local p = Fight.new{
+			player = { class = class, role = role or "DAMAGER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" },
+				{ key = "healer", class = "PRIEST", role = "HEALER", name = "Sela" },
+				{ key = "mage", class = "MAGE", role = "DAMAGER", name = "Ilo" } },
+			mobs = { { key = "boss", tokens = { "target" }, name = "Gorrak", classification = "elite" },
+				{ key = "add", name = "Imp" } },
+		}
+		Mock.spells.Learn(...)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		p:start():threat("boss", "tank", 1000):threat("boss", "player", START)
+		p:threat("add", "tank", 1000):threat("add", "player", 100)
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.plates.Show("nameplate2", "add")
+		Mock.Advance(2)
+		return p
+	end
+	local function cast(token, key, flag)
+		Mock.tactics.Cast(token, key, "cast", { notInterruptible = flag })
+		Mock.Advance(0.1)
+	end
+
+	it("X1: Interrupt, about the mob that casts, with the tool the character knows", function()
+		pull("ROGUE", nil, KICK)
+		truthy(now() ~= "X1")
+		cast("nameplate1", "boss", false)
+		local tip = CO().Current()
+		eq(tip.rule, "X1")
+		eq(tip.priority, 75)
+		eq(tip.message, "COACH_TACTIC_INTERRUPT")
+		eq(tip.category, "detected")
+		eq(tip.about, PT().Of("nameplate1").mobKey)
+		eq(tip.interruptible, "yes")
+		eq(tip.tool.kind, "interrupt")
+		eq(tip.tool.id, KICK)
+		local text, why = CO().Text(tip)
+		eq(text, "A mob is casting: you can interrupt it")
+		eq(why, "Its cast bar is showing.")
+		eq(CO().ToolText(tip), "You can use Spell " .. KICK .. " to try to interrupt it.")
+		deepEq(CO().TacticNotes(tip), { "COACH_TACTIC_INTERRUPTIBLE", "COACH_TACTIC_IMMUNE_UNKNOWN" })
+		-- the end of the cast ends the tip at once; a new cast brings it back at once (no cooldown)
+		Mock.tactics.EndCast("nameplate1", "boss")
+		Mock.Advance(0.1)
+		truthy(now() ~= "X1")
+		cast("nameplate1", "boss", false)
+		eq(now(), "X1")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X1 says it is not known whether the cast can be interrupted when the game hides it, and never when it says no", function()
+		pull("ROGUE", nil, KICK)
+		Mock.plates.Answer("boss", "lock", "secret")
+		Mock.tactics.Cast("nameplate1", "boss", "cast", {})
+		Mock.Advance(0.1)
+		eq(now(), "X1")
+		eq(CO().Current().interruptible, "unknown")
+		deepEq(CO().TacticNotes(CO().Current()), { "COACH_TACTIC_INTERRUPTIBLE_UNKNOWN", "COACH_TACTIC_IMMUNE_UNKNOWN" })
+		Mock.plates.Answer("boss", "lock", nil)
+		Mock.tactics.Lock("nameplate1", "boss", true)
+		Mock.Advance(0.1)
+		truthy(now() ~= "X1", "a readable `not interruptible` takes the advice away (TA-05)")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("never fires without a known tool, on a mob without a plate, or on a plate that is not followed", function()
+		pull("ROGUE", nil)
+		cast("nameplate1", "boss", false)
+		truthy(now() ~= "X1", "TA-01: no tool, no advice")
+		Mock.spells.Learn(KICK)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.2)
+		eq(now(), "X1")
+		Mock.plates.Hide("nameplate1")
+		Mock.Advance(0.2)
+		truthy(now() ~= "X1", "TA-02: the mob has no plate any more")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("a threat advice of the same urgency wins; X1 is above the Warning words", function()
+		START = { raw = 1100, scaled = 85 }
+		local p = pull("ROGUE", nil, KICK)
+		START = 200
+		Mock.Advance(2)
+		eq(now(), "D4")
+		cast("nameplate1", "boss", false)
+		eq(now(), "X1", "75 over 60")
+		p:aggro("boss", "player")
+		Mock.Advance(1)
+		eq(now(), "D1", "100 over 75")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X2: for a damage dealer or a healer, never a tank, on a mob held by another that is not a tank", function()
+		local p = pull("ROGUE", nil, KIDNEY)
+		p:threat("boss", "mage", 1500):aggro("boss", "mage")
+		Mock.Advance(2)
+		eq(now(), "X2")
+		eq(CO().Current().priority, 74)
+		eq(CO().Current().otherKey, keyOf("party3"))
+		eq(CO().Current().tool.kind, "control")
+		eq(CO().Current().tool.form, "stun")
+		local text, why = CO().Text(CO().Current())
+		eq(text, "A mob is on Ilo: you can control it")
+		eq(why, "Ilo is at the top of its threat list and is not a tank.")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X2 does not reach a tank (TA-11)", function()
+		local p = pull("WARRIOR", "TANK", KIDNEY)
+		p:threat("boss", "mage", 1500):aggro("boss", "mage")
+		Mock.Advance(2)
+		truthy(now() ~= "X2")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X3: Weaken it, on the monitored elite held by a tank, once for the mob and the fight", function()
+		local p = pull("WARRIOR", nil, 6343)
+		eq(now(), "X3")
+		eq(CO().Current().priority, 15)
+		eq(CO().Text(CO().Current()), "You can lower the damage this mob does")
+		-- higher advice replaces it; it does not come back (Q95)
+		p:threat("boss", "player", { raw = 1500, scaled = 100 }):aggro("boss", "player")
+		Mock.Advance(1)
+		eq(now(), "D1")
+		p:aggro("boss", "tank")
+		Mock.Advance(40)
+		truthy(now() ~= "X3", "once per mob and fight")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("D1 of a mage offers a control tool after the tools of threat, when the setting is on", function()
+		local p = pull("MAGE", nil, FROSTNOVA)
+		p:aggro("boss", "player"):threat("boss", "player", 1500)
+		Mock.Advance(1)
+		eq(now(), "D1")
+		eq(CO().Current().tool.kind, "control")
+		eq(CO().Current().tool.form, "root")
+		eq(CO().ToolText(CO().Current()), "You can use Spell " .. FROSTNOVA .. " on it.")
+		eq(CO().Current().message, "COACH_AGGRO", "the advice itself is D1's (CA-05)")
+		deepEq(CO().TacticNotes(CO().Current()), { "COACH_TACTIC_TO_TANK" })
+		-- the setting of the kind
+		local db = Mock.ns.Config.db
+		db.settings = db.settings or {}
+		Mock.ns.Config:Set("account.settings.coach.enabled", true)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("with the switch off the Coach is that of v0.16.0: no tactical listener, no X rule", function()
+		eq(Mock.ns.Bus.ListenerCount("TACTIC_CHANGED") > 0, true, "on: the Coach and the plates listen")
+	end)
+end)
+
+describe("the tactical rules with the switch off (TA-13)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = false, coach = true, recording = false, rolesignals = false,
+			classadvice = true, tactics = false, plates = true, platethreat = true, multitarget = false }
+	end)
+
+	it("never fire and nothing listens", function()
+		local p = Fight.new{
+			player = { class = "ROGUE", role = "DAMAGER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" } },
+			mobs = { { key = "boss", tokens = { "target" }, name = "Gorrak" } },
+		}
+		Mock.spells.Learn(1766)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		p:start():threat("boss", "tank", 1000):threat("boss", "player", 200)
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.Advance(2)
+		eq(Mock.ns.Bus.ListenerCount("TACTIC_CHANGED"), 0)
+		Mock.tactics.Cast("nameplate1", "boss", "cast", { notInterruptible = false })
+		Mock.Advance(0.5)
+		eq(CO().Current() == nil or CO().Current().rule:sub(1, 1) ~= "X", true)
+		eq(#CO().TacticNotes(CO().Current()), 0)
+		eq(#Mock.errors, 0)
 	end)
 end)

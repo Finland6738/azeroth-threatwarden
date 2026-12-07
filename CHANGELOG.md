@@ -39,6 +39,19 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.17.0`, behind the `tactics` switch)
 
+- M17.4: the **Coach's tactical rules**, built behind the `tactics` switch (off; nothing changes in the game yet). With
+  an ability the character knows and a visible, followed mob: **X1** *Interrupt* when a mob casts (the tooltip says *It
+  can be interrupted* only when the game readably says so, otherwise *Whether it can be interrupted is not known*, and a
+  cast the game says cannot be interrupted gets no advice); **X2** *Control it* for a damage dealer or a healer when a mob
+  is on someone who is not a tank (never for a tank); **X3** *Weaken it* once per elite or boss a tank holds; **X4**
+  *Remove its buff* (waits for probe P16). Each shows the ability's icon with the game's own cooldown and says *you can*,
+  never *this will*, and that whether the mob can be affected is not known. They are weighed against the threat rules
+  with the rules' priorities (*You have aggro*, *Stop damage* and the other urgent facts always win; *Ease off* loses to
+  *Interrupt*): on the plates **each mob's** plate weighs its own, the strip keeps one tip. A damage dealer's or
+  healer's *You have aggro* may also offer a control ability after the threat ones, and its tooltip says that moving
+  towards the tank can help. They work only where the plates read the threat
+  ([SPEC-09 Q105](docs/specs/SPEC-09-risks-open-questions.md)). English and Italian texts; wording rules WR-16–WR-18
+  tested. Not tried in the game.
 - M17.3: the **tactical tools** and the **cast watch**, built behind the new `tactics` switch (off, and effective only
   with *Class-aware advice*; nothing changes in the game yet). The ability table gets its tactical rows R14–R48
   (interrupt, silence, stun, incapacitate, root, slow, weaken, remove a buff), taken into the book only with the

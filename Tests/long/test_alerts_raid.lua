@@ -215,3 +215,64 @@ describe("a raid of 40 with class-aware advice on", function()
 		T.log(("%d tips, %d with a tool, %.1f spell calls a second"):format(changes, withTool, used / (10 * MINUTE)))
 	end)
 end)
+
+-- The same raid with the tactical advice on (M17.4, SPEC-04 §10.8): a rogue who knows its interrupt, four adds on their
+-- plates, ten casts a second begun and ended on them for 5 minutes. Throughout: no error, X1 shown, no more than a
+-- few spell calls a second (the tool of a tactical rule is chosen at most once a second), the memory flat.
+describe("a raid of 40 with the tactical advice on", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = false, classadvice = true, tactics = true,
+			plates = true, platethreat = true }
+		M.player.class = "ROGUE"
+	end)
+
+	it("shows Interrupt on the casting mobs without growing and within the calls", function()
+		local ns = Mock.ns
+		truthy(ns.Config:Set("account.settings.monitor.show", "manual"))
+		local raid = Raid.new{ adds = 4 }
+		Mock.player.class = "ROGUE"
+		Mock.spells.Learn(1766)
+		Mock.Fire("SPELLS_CHANGED")
+		raid.wave[40] = { base = 40, amplitude = 5, period = 13 }
+		ns.Window:Close()
+		Mock.plates.Show("nameplate5", "boss")   -- the monitored mob has a plate: the one that is followed
+		local x1, plates = 0, 0
+		ns.Bus.On("COACH_TIP", function(t)
+			if t and t.rule == "X1" then x1 = x1 + 1 end
+		end)
+		raid:advance(2)
+		local calls = ns.Compat.Spell.stats.calls
+		local first = nil
+		local dt, seconds = 1 / RATE, 5 * MINUTE
+		for second = 0, seconds - 1 do
+			for n = 1, 10 do
+				local token = "nameplate" .. (n % 4 + 1)
+				local key = "add" .. (n % 4 + 1)
+				Mock.tactics.Cast(token, key, "cast", { notInterruptible = false })
+				Mock.tactics.EndCast(token, key)
+			end
+			Mock.tactics.Cast("nameplate5", "boss", "cast", { notInterruptible = false })
+			for _ = 1, RATE do raid:advance(dt) end
+			for i = 1, 5 do
+				local slot = ns.PlateThreat.Of("nameplate" .. i)
+				if slot and tostring(slot.adviceRule):find("^X") then plates = plates + 1 end
+			end
+			Mock.tactics.EndCast("nameplate5", "boss")
+			if second % MINUTE == MINUTE - 1 then
+				eq(#Mock.errors, 0)
+				eq(ns.Bus.errorCount, 0, ns.Bus.errors[1] and ns.Bus.errors[1].message)
+			end
+			if second % (2 * MINUTE) == 2 * MINUTE - 1 then
+				local kb = memoryKB()
+				if not first then first = kb else truthy(kb - first < MEMORY_KB, ("memory grew from %.0f to %.0f KB"):format(first, kb)) end
+			end
+		end
+		local used = ns.Compat.Spell.stats.calls - calls
+		truthy(x1 > 0, "X1 was shown: " .. x1)
+		truthy(plates > 0, "a plate had a tactical advice")
+		-- a new tip every second (the tool chosen: at most 8 calls) and the tool of the rule asked again each second (at
+		-- most 8): the bound is 16 a second, the measure about 13 (name, icon, usable, cooldown of three candidates)
+		truthy(used < 16 * seconds, "spell calls a second: " .. used / seconds)
+		T.log(("%d X1 tips, %d plate advices, %.1f spell calls a second"):format(x1, plates, used / seconds))
+	end)
+end)

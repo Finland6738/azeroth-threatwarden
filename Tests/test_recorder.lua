@@ -777,3 +777,69 @@ describe("the threat tool of a tip (M16.4, SPEC-04 §9.8, CA-09)", function()
 		for _, kind in ipairs(Mock.ns.Abilities.KINDS) do notNil(S().TOOL_CODE[kind], kind) end
 	end)
 end)
+
+describe("the tactical rule of a tip (M17.4, SPEC-04 §10.8, TA-12)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, classadvice = true, tactics = true,
+			plates = true, platethreat = true, multitarget = false }
+	end)
+
+	it("has a code for every tactical kind, form and rule, each used once", function()
+		for _, kind in ipairs(Mock.ns.Abilities.TACTIC_KINDS) do notNil(S().TOOL_CODE[kind], kind) end
+		eq(S().TOOL_CODE.control, "c")
+		eq(S().TOOL_CODE.interrupt, "i")
+		eq(S().TOOL_CODE.silence, "s")
+		eq(S().TOOL_CODE.weaken, "w")
+		eq(S().TOOL_CODE.strip, "x")
+		eq(S().RULE_CODE.X1, "I")
+		eq(S().RULE_CODE.X2, "J")
+		eq(S().RULE_CODE.X3, "K")
+		eq(S().RULE_CODE.X4, "L")
+		local seen = {}
+		for _, code in pairs(S().RULE_CODE) do
+			truthy(not seen[code], "a code is used once: " .. code)
+			seen[code] = true
+		end
+	end)
+
+	it("keeps X1 and the kind of its tool, never the ability or the cast", function()
+		local pull = Fight.new{
+			player = { class = "ROGUE", role = "DAMAGER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" } },
+			mobs = { { key = "boss", tokens = { "target", "boss1" }, name = "Gorrak" } },
+		}
+		Mock.spells.Learn(1766)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", value(20))
+		pull:to(3)
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.Advance(1)
+		Mock.tactics.Cast("nameplate1", "boss", "cast", { notInterruptible = false })
+		Mock.Advance(0.5)
+		pull:at(8):stop()
+		pull:finish()
+		Mock.Advance(6)
+		local s = list()[1]
+		local found = nil
+		for _, e in ipairs(eventsOf(s, "H")) do
+			if e.a == S().RULE_CODE.X1 then found = e end
+		end
+		notNil(found, "an X1 event")
+		eq(found.raw, "i-")
+		eq(found.c, "h")
+		local function dump(v, seen)
+			if type(v) ~= "table" then return tostring(v) end
+			seen = seen or {}
+			if seen[v] then return "" end
+			seen[v] = true
+			local out = {}
+			for k, x in pairs(v) do out[#out + 1] = tostring(k) .. "=" .. dump(x, seen) end
+			return table.concat(out, ";")
+		end
+		local saved = dump(AzerothThreatwardenDB)
+		falsy(saved:find("Spell 1766", 1, true), "no name saved")
+		falsy(saved:find("1766", 1, true), "no identifier saved")
+		eq(#Mock.errors, 0)
+	end)
+end)

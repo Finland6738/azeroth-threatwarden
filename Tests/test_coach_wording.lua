@@ -200,7 +200,7 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 	it("give every message of the strip a short form or the reason it has none", function()
 		local R = rules()
 		local expected = 0
-		for _, list in ipairs({ R.MESSAGES, R.SIGNAL_MESSAGES }) do
+		for _, list in ipairs({ R.MESSAGES, R.SIGNAL_MESSAGES, R.TACTIC_MESSAGES }) do
 			for _, key in ipairs(list) do
 				expected = expected + 1
 				if NO_FORM[key] then eq(R.SHORT[key], false, key)
@@ -316,7 +316,7 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 				last = rule.priority
 				truthy(rule.base == "detected" or rule.base == "calculated" or rule.base == "estimated"
 					or rule.base == "predicted" or rule.base == "hypothesis", rule.id)
-				truthy(rule.cooldown == 0 or rule.cooldown == 8 or rule.cooldown == 15, rule.id)
+				truthy(rule.cooldown == 0 or rule.cooldown == 8 or rule.cooldown == 15 or rule.cooldown == 30, rule.id)
 				seen[rule.id] = rule.base
 			end
 		end
@@ -614,7 +614,8 @@ end)
 -- The words of the threat tool (M16.4, SPEC-04 §9.6, WR-13-WR-15)
 ---------------------------------------------------------------------------------------------------------------------
 describe("the words of the threat tool (SPEC-04 §9.6)", function()
-	local SENTENCES = { "COACH_TOOL_DROP", "COACH_TOOL_LOWER", "COACH_TOOL_TAUNT", "COACH_TOOL_PROTECT" }
+	local SENTENCES = { "COACH_TOOL_DROP", "COACH_TOOL_LOWER", "COACH_TOOL_TAUNT", "COACH_TOOL_PROTECT",
+		"COACH_TOOL_CONTROL", "COACH_TOOL_INTERRUPT", "COACH_TOOL_SILENCE", "COACH_TOOL_WEAKEN", "COACH_TOOL_STRIP" }
 
 	local function toolKeys(code)
 		local out = {}
@@ -628,7 +629,7 @@ describe("the words of the threat tool (SPEC-04 §9.6)", function()
 	for _, code in ipairs(LANGUAGES) do
 		it("names no ability or class of its own, no cause, no blame (WR-13, " .. code .. ")", function()
 			local keys = toolKeys(code)
-			eq(#keys, 14, "keys: " .. #keys)
+			eq(#keys, 28, "keys: " .. #keys)   -- 14 of M16.4, and M17.4: five sentences, five kinds, four forms
 			for _, key in ipairs(keys) do
 				for _, list in ipairs({ CAUSE, ABILITY, BLAME, CERTAIN }) do
 					for _, word in ipairs(list) do falsy(has(strings(code)[key], word), code .. " " .. key .. ": " .. word) end
@@ -681,11 +682,14 @@ describe("the words of the threat tool (SPEC-04 §9.6)", function()
 
 	it("gives every kind of the table its sentence and its name, and every rule only kinds of the table", function()
 		local R, kinds = rules(), {}
-		for _, kind in ipairs(Mock.ns.Abilities.KINDS) do
-			kinds[kind] = true
-			notNil(strings("enUS")[R.TOOL_SENTENCES[kind]], kind)
-			notNil(strings("enUS")[R.TOOL_KINDS[kind]], kind)
+		for _, list in ipairs({ Mock.ns.Abilities.KINDS, Mock.ns.Abilities.TACTIC_KINDS }) do
+			for _, kind in ipairs(list) do
+				kinds[kind] = true
+				notNil(strings("enUS")[R.TOOL_SENTENCES[kind]], kind)
+				notNil(strings("enUS")[R.TOOL_KINDS[kind]], kind)
+			end
 		end
+		for _, form in ipairs(Mock.ns.Abilities.FORMS) do notNil(strings("enUS")[R.TOOL_FORMS[form]], form) end
 		local with = {}
 		for id, rule in pairs(R.BY_ID) do
 			if rule.tools then
@@ -695,15 +699,144 @@ describe("the words of the threat tool (SPEC-04 §9.6)", function()
 		end
 		table.sort(with)
 		-- SPEC-04 §9.2, row by row
-		deepEq(with, { "D1 drop+lower", "D2 lower", "D4 lower", "D6 lower", "T1 taunt area", "T2 taunt", "T3 protect",
-			"T5 protect" })
+		deepEq(with, { "D1 drop+lower+control", "D2 lower", "D4 lower", "D6 lower", "T1 taunt area", "T2 taunt", "T3 protect",
+			"T5 protect", "X1 interrupt+silence+control", "X2 control", "X3 weaken", "X4 strip" })   -- + SPEC-04 §10.5
 		for id, rule in pairs(R.BY_ID) do
-			if rule.tools then
+			if rule.tools and not rule.tactic then
 				local tank = id:sub(1, 1) == "T"
 				for _, kind in ipairs(rule.tools) do
-					eq(kind == "taunt" or kind == "protect", tank, "CA-06: " .. id .. " " .. kind)
+					if not Mock.ns.Abilities.IsTactic(kind) then
+						eq(kind == "taunt" or kind == "protect", tank, "CA-06: " .. id .. " " .. kind)
+					end
 				end
 			end
 		end
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The words of the tactical advice (M17.4, SPEC-04 §10.6, WR-16-WR-18)
+---------------------------------------------------------------------------------------------------------------------
+describe("the words of the tactical advice (SPEC-04 §10.6)", function()
+	-- every key M17.4 adds: the messages, the reasons, the notes, the short forms, the tool sentences, kinds and forms
+	local function tacticKeys()
+		local R, keys = rules(), {}
+		for _, list in ipairs({ R.TACTIC_MESSAGES, R.TACTIC_REASONS, R.TACTIC_NOTES }) do
+			for _, key in ipairs(list) do keys[#keys + 1] = key end
+		end
+		for _, short in pairs(R.TACTIC_SHORT) do keys[#keys + 1] = short end
+		for _, kind in ipairs(Mock.ns.Abilities.TACTIC_KINDS) do
+			keys[#keys + 1] = R.TOOL_SENTENCES[kind]
+			keys[#keys + 1] = R.TOOL_KINDS[kind]
+		end
+		for _, form in ipairs(Mock.ns.Abilities.FORMS) do keys[#keys + 1] = R.TOOL_FORMS[form] end
+		return keys
+	end
+
+	-- WR-17: no position and no distance; WR-18: no immunity, no promise.
+	local POSITION = { "yards", "yard", "metres", "meters", "behind", "in front", "left", "right", "north", "south",
+		"away from", "metri", "dietro", "davanti", "sinistra", "destra", "lontano da" }
+	local PROMISE = { "immune", "immuni", "immune to", "is interrupted", "gets interrupted", "stops", "resists",
+		"funzionerà", "sarà interrotto", "verrà interrotto", "è immune", "reggerà", "will" }
+
+	for _, code in ipairs(LANGUAGES) do
+		it("WR-16: names no ability, class, mob or creature type, no cause, no blame (" .. code .. ")", function()
+			local creatures = code == "enUS" and { "beast", "demon", "undead", "humanoid", "dragonkin", "elemental" }
+				or { "bestia", "demone", "non morto", "umanoide", "elementale", "drago" }
+			for _, key in ipairs(tacticKeys()) do
+				local text = strings(code)[key]
+				notNil(text, code .. " " .. key)
+				for _, list in ipairs({ CAUSE, ABILITY, BLAME, creatures }) do
+					for _, word in ipairs(list) do falsy(has(text, word), code .. " " .. key .. ": " .. word) end
+				end
+			end
+		end)
+
+		it("WR-17: says no position, no distance and no direction but towards the tank (" .. code .. ")", function()
+			for _, key in ipairs(tacticKeys()) do
+				for _, word in ipairs(POSITION) do falsy(has(strings(code)[key], word), code .. " " .. key .. ": " .. word) end
+			end
+			local direction = code == "enUS" and "towards the tank" or "al tank"
+			truthy(has(strings(code).COACH_TACTIC_TO_TANK, direction), "the one direction allowed")
+			for _, key in ipairs(tacticKeys()) do
+				if key ~= "COACH_TACTIC_TO_TANK" then
+					falsy(has(strings(code)[key], "towards"), code .. " " .. key)
+				end
+			end
+		end)
+
+		it("WR-18: says a mob is or is not immune, that a cast will be interrupted or a control hold: never (" .. code .. ")", function()
+			for _, key in ipairs(tacticKeys()) do
+				local text = strings(code)[key]
+				for _, word in ipairs(PROMISE) do
+					if not (key == "COACH_TACTIC_IMMUNE_UNKNOWN" and (word == "will")) then
+						falsy(has(text, word), code .. " " .. key .. ": " .. word)
+					end
+				end
+			end
+			-- the note on immunity is always a "not known" (TA-04)
+			local note = strings(code).COACH_TACTIC_IMMUNE_UNKNOWN
+			local unknown = code == "enUS" and "not known" or "non si sa"
+			truthy(note:lower():find(unknown, 1, true), note)
+		end)
+
+		it("offers: every message and tool sentence says you can (TA-04, " .. code .. ")", function()
+			local can = code == "enUS" and { "you can" } or { "puoi" }
+			for _, key in ipairs(rules().TACTIC_MESSAGES) do
+				if key ~= "COACH_TACTIC_STRIP" or true then
+					local text, found = strings(code)[key]:lower(), false
+					for _, word in ipairs(can) do found = found or text:find(word, 1, true) ~= nil end
+					truthy(found, code .. " " .. key)
+				end
+			end
+		end)
+
+		it("keeps the short forms of X1-X4 to three words, no number and no name (" .. code .. ")", function()
+			for message, short in pairs(rules().TACTIC_SHORT) do
+				local text = strings(code)[short]
+				local words = 0
+				for _ in text:gmatch("%S+") do words = words + 1 end
+				truthy(words <= 3, code .. " " .. short)
+				falsy(text:find("%d"), short)
+				falsy(text:find("%%"), short)
+				eq(rules().SHORT[message], short)
+			end
+			eq(strings("enUS").COACH_SHORT_INTERRUPT, "Interrupt")
+			eq(strings("itIT").COACH_SHORT_INTERRUPT, "Interrompi")
+		end)
+
+		it("formats every tactical key with the arguments of CoachRules.KEYS (" .. code .. ")", function()
+			for _, key in ipairs(tacticKeys()) do eq(argsOf(strings(code)[key]), rules().KEYS[key], code .. " " .. key) end
+		end)
+
+		it("keeps the tactical words out of the alerts (WR-15, M17.4, " .. code .. ")", function()
+			for key in pairs(strings(code)) do
+				if key:find("^ALERT_") then falsy(key:find("TACTIC") or key:find("INTERRUPT"), key) end
+			end
+		end)
+	end
+
+	it("keeps every tactical message within 60 characters in English", function()
+		for _, key in ipairs(rules().TACTIC_MESSAGES) do
+			local text = strings("enUS")[key]:format("Longestname")
+			truthy(#text <= 60, key .. " " .. #text)
+		end
+	end)
+
+	it("gives every X rule its message, reason and short form, and a base that is no prediction", function()
+		for _, id in ipairs(rules().TACTIC_IDS) do
+			local rule = rules().BY_ID[id]
+			truthy(rule.tactic and rule.needsTool and rule.tools, id)
+			eq(rule.base, "detected", id)
+			truthy(rule.signal == nil, id)
+		end
+		eq(rules().X1.priority, 75)
+		eq(rules().X2.priority, 74)
+		eq(rules().X4.priority, 25)
+		eq(rules().X3.priority, 15)
+		eq(rules().X1.cooldown, 0)
+		eq(rules().X2.cooldown, 8)
+		eq(rules().X3.cooldown, 30)
+		eq(rules().X4.cooldown, 8)
 	end)
 end)

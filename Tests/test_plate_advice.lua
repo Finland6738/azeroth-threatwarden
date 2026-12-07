@@ -968,3 +968,275 @@ describe("the plate's judgment is the strip's for the same record (M15.7, COA-05
 		end)
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The tactical rules on the plates (M17.4, SPEC-04 §10.5-§10.6, D61, TA-01-TA-06, TA-13)
+---------------------------------------------------------------------------------------------------------------------
+describe("the tactical rules on the plates (M17.4, SPEC-04 §10.5)", function()
+	before_boot(function(M)
+		M.features = { plates = true, platethreat = true, monitor = true, coach = true, alerts = false, recording = false,
+			multitarget = false, rolesignals = false, classadvice = true, tactics = true }
+	end)
+
+	local KICK, KIDNEY, THUNDER, DISPEL = 1766, 8643, 6343, 527
+
+	-- A rogue in a pull of a boss (the target, held by the tank) and an add; both plates shown; the rogue knows `ids`.
+	local function pull(class, ...)
+		local p = Fight.new{
+			player = { class = class or "ROGUE", role = "DAMAGER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" },
+				{ key = "healer", class = "PRIEST", role = "HEALER", name = "Sela" },
+				{ key = "mage", class = "MAGE", role = "DAMAGER", name = "Ilo" } },
+			mobs = { { key = "boss", tokens = { "target" }, name = "Gorrak", classification = "elite" },
+				{ key = "add", name = "Imp" }, { key = "stray", name = "Lost Imp" } },
+		}
+		Mock.spells.Learn(...)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		p:start():threat("boss", "tank", 1000):threat("boss", "player", 200)
+			:threat("add", "tank", 1000):threat("add", "player", 100)
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.plates.Show("nameplate2", "add")
+		Mock.Advance(2)
+		return p
+	end
+
+	local function cast(token, key, flag)
+		Mock.tactics.Cast(token, key, "cast", { notInterruptible = flag })
+		Mock.Advance(0.1)
+	end
+	local function ruleOf(token) return PT().Of(token).adviceRule end
+	-- The plates whose advice is a tactical rule's, as "nameplate1 nameplate2".
+	local function withX()
+		local out = {}
+		for _, token in ipairs(TOKENS) do
+			local slot = PT().Of(token)
+			if slot and slot.advice and tostring(slot.adviceRule):find("^X") then out[#out + 1] = token end
+		end
+		return table.concat(out, " ")
+	end
+
+	it("X1: Interrupt on the plate of the mob that casts, with the tool and its cooldown, and not on the other", function()
+		pull("ROGUE", KICK)
+		eq(withX(), "")
+		cast("nameplate2", "add", false)
+		eq(withX(), "nameplate2")
+		eq(ruleOf("nameplate2"), "X1")
+		eq(line("nameplate2").text, "Interrupt")
+		truthy(PT().Of("nameplate2").tool < 0, "the rule's tool, not the strip's")
+		local name, icon, demo, spell = PT().ToolFace(PT().Of("nameplate2"))
+		eq(spell, KICK)
+		falsy(demo)
+		eq(PT().Of("nameplate1").advice, false)
+		-- the cast ends: the advice goes at once
+		Mock.tactics.EndCast("nameplate2", "add")
+		Mock.Advance(0.1)
+		eq(withX(), "")
+		eq(Mock.ns.CastWatch.shown.X1 >= 1, true)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X1 is per plate: two mobs that cast have two advices, a lock that is read true takes it away", function()
+		pull("ROGUE", KICK)
+		cast("nameplate1", "boss", false)
+		cast("nameplate2", "add", false)
+		eq(withX(), "nameplate1 nameplate2")
+		Mock.tactics.Lock("nameplate2", "add", true)
+		Mock.Advance(0.1)
+		eq(withX(), "nameplate1", "not interruptible, read: no advice (TA-05)")
+		Mock.tactics.Lock("nameplate2", "add", false)
+		Mock.Advance(0.1)
+		eq(withX(), "nameplate1 nameplate2")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X1 with a secret answer still advises (not known whether it can be interrupted), but never says yes", function()
+		pull("ROGUE", KICK)
+		Mock.plates.Answer("add", "lock", "secret")
+		Mock.tactics.Cast("nameplate2", "add", "cast", {})
+		Mock.Advance(0.1)
+		eq(withX(), "nameplate2")
+		eq(Mock.ns.CastWatch.Fact("nameplate2").interruptible, "unknown")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("never fires without a known tool (TA-01), without a followed mob (TA-03) or without a plate (TA-02)", function()
+		pull("ROGUE")                                  -- knows nothing
+		cast("nameplate2", "add", false)
+		eq(withX(), "")
+		Mock.spells.Learn(KICK)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.2)
+		eq(withX(), "nameplate2", "the tool is known now")
+		-- a mob the player is not on the list of is not followed
+		Mock.plates.Show("nameplate3", "stray")
+		cast("nameplate3", "stray", false)
+		eq(PT().Of("nameplate3").advice, false)
+		-- a tool on cooldown (readable) is not shown
+		Mock.spells.Cooldown(KICK, 10)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		Mock.Advance(1.2)
+		eq(withX(), "", "readably not ready")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("a threat advice of a higher urgency wins on its plate (D1 over X1), a lower one loses (D4 under X1)", function()
+		local p = pull("ROGUE", KICK)
+		p:aggro("boss", "player"):threat("boss", "player", 1500)
+		Mock.Advance(1)
+		eq(CO().Current().rule, "D1")
+		cast("nameplate1", "boss", false)
+		eq(ruleOf("nameplate1"), "D1")
+		eq(line("nameplate1").text, "You have aggro")
+		p:threat("boss", "tank", 2000):aggro("boss", "tank")
+		Mock.Advance(2)
+		eq(ruleOf("nameplate1") ~= "D1", true)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X2: Control it on the mob held by another that is not a tank, never for a tank", function()
+		local p = pull("ROGUE", KIDNEY)
+		p:threat("boss", "mage", 1500):aggro("boss", "mage")
+		Mock.Advance(2)
+		eq(ruleOf("nameplate1"), "X2")
+		eq(line("nameplate1").text, "Control it")
+		eq(CO().Current().rule, "X2")
+		eq(CO().Current().about, PT().Of("nameplate1").mobKey)
+		local text, why = CO().Text(CO().Current())
+		eq(text, "A mob is on Ilo: you can control it")
+		eq(why, "Ilo is at the top of its threat list and is not a tank.")
+		eq(CO().ToolText(CO().Current()), "You can use Spell " .. KIDNEY .. " on it.")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X3: Weaken it on an elite held by a tank, once, and the 30 s cooldown", function()
+		pull("WARRIOR", THUNDER)
+		eq(ruleOf("nameplate1"), "X3")
+		eq(line("nameplate1").text, "Weaken it")
+		eq(PT().Of("nameplate2").advice, false, "the add is no elite")
+		eq(Mock.ns.CastWatch.shown.X3, 1)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X4 waits for the constant: no strip advice without readable auras, one with them (TA-08)", function()
+		pull("PRIEST", DISPEL)
+		Mock.units.Get("add").auras = { { dispelName = "Magic" } }
+		eq(withX(), "")
+		local W = Mock.ns.CastWatch
+		W.AURAS = true
+		-- the watch starts again with the constant (as test_cast_watch.lua does): the setting off, then back
+		local st = Mock.ns.Config.db.account.settings
+		st.tactics = { enabled = false }
+		Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.tactics.enabled")
+		st.tactics = nil
+		Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.tactics.enabled")
+		Mock.Fire("UNIT_AURA", "nameplate2", {})
+		Mock.Advance(1.2)
+		eq(ruleOf("nameplate2"), "X4")
+		eq(line("nameplate2").text, "Remove its buff")
+		W.AURAS = false
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("what a tactical rule needs of the mob and the place (TA-09, TA-10, TA-14, M17.4)", function()
+	before_boot(function(M)
+		M.features = { plates = true, platethreat = true, monitor = true, coach = true, alerts = false, recording = false,
+			multitarget = false, rolesignals = false, classadvice = true, tactics = true }
+	end)
+
+	local function loose(class, id, over)
+		local p = Fight.new{
+			player = { class = class, role = "DAMAGER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" },
+				{ key = "mage", class = "MAGE", role = "DAMAGER", name = "Ilo" } },
+			mobs = { { key = "boss", tokens = { "target" }, name = "Gorrak", creature = over and over.creature } },
+		}
+		Mock.spells.Learn(id)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		p:start():threat("boss", "tank", 1000):threat("boss", "player", 200):threat("boss", "mage", 1500):aggro("boss", "mage")
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.Advance(2)
+		return p
+	end
+	local function rule1() return PT().Of("nameplate1").adviceRule end
+
+	it("hides an ability that works on some creature types until the game gives the type numbers (TA-09)", function()
+		loose("MAGE", 118, { creature = { name = "Wolf", id = 99 } })
+		truthy(rule1() ~= "X2", "the table of types is empty before probe P16")
+		eq(Mock.ns.Abilities.CREATURE.beast, nil)
+	end)
+
+	it("shows it for a type the table says it works on, never for another or an unreadable type (TA-09)", function()
+		Mock.ns.Abilities.CREATURE.beast = 99
+		loose("MAGE", 118, { creature = { name = "Wolf", id = 99 } })
+		eq(rule1(), "X2")
+		Mock.ns.Abilities.CREATURE.beast = nil
+	end)
+
+	it("never for a type that is not in the table", function()
+		Mock.ns.Abilities.CREATURE.beast = 99
+		loose("MAGE", 118, { creature = { name = "Elemental", id = 4 } })
+		truthy(rule1() ~= "X2")
+		Mock.ns.Abilities.CREATURE.beast = nil
+	end)
+
+	it("shows an out-of-doors ability only when the game says the character is out of doors (TA-10)", function()
+		loose("DRUID", 339)
+		eq(Mock.ns.CastWatch.outdoors, true)
+		eq(rule1(), "X2")
+		Mock.tactics.outdoors = false
+		Mock.Fire("ZONE_CHANGED_INDOORS")
+		Mock.Advance(1.2)
+		truthy(rule1() ~= "X2", "indoors")
+		Mock.tactics.outdoors = "secret"
+		Mock.Fire("ZONE_CHANGED_INDOORS")
+		Mock.Advance(1.2)
+		truthy(rule1() ~= "X2", "not known is not out of doors")
+		Mock.tactics.outdoors = true
+		Mock.Fire("ZONE_CHANGED_INDOORS")
+		Mock.Advance(9)   -- X2 that left waits 8 s before it comes back (COA-03)
+		eq(rule1(), "X2")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("never advises in the demo (TA-14), and not a tactical tip", function()
+		local p = loose("DRUID", 339)
+		eq(rule1(), "X2")
+		p:stop()
+		Mock.Advance(1)
+		truthy(Mock.ns.Demo.Start())
+		Mock.Advance(1)
+		falsy(tostring(CO().Current() and CO().Current().rule):find("^X"), "no tactical tip in the demo")
+		eq(PT().Of("nameplate1") == nil or PT().Of("nameplate1").advice == false, true, "no advice on a real plate")
+		Mock.ns.Demo.Stop()
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the tactical rules with the switch off (TA-13)", function()
+	before_boot(function(M)
+		M.features = { plates = true, platethreat = true, monitor = true, coach = true, alerts = false, recording = false,
+			multitarget = false, rolesignals = false, classadvice = true, tactics = false }
+	end)
+
+	it("show nothing: no listener, no advice for a casting mob", function()
+		local p = Fight.new{
+			player = { class = "ROGUE", role = "DAMAGER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" } },
+			mobs = { { key = "boss", tokens = { "target" }, name = "Gorrak" } },
+		}
+		Mock.spells.Learn(1766)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+		p:start():threat("boss", "tank", 1000):threat("boss", "player", 200)
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.Advance(2)
+		eq(Mock.ns.Bus.ListenerCount("TACTIC_CHANGED"), 0)
+		Mock.tactics.Cast("nameplate1", "boss", "cast", { notInterruptible = false })
+		Mock.Advance(0.5)
+		truthy(not tostring(PT().Of("nameplate1").adviceRule):find("^X"))
+		eq(#Mock.errors, 0)
+	end)
+end)

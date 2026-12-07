@@ -214,6 +214,16 @@ function Strip:FillTool(again)
 	end
 end
 
+-- The notes of a tactical tip (SPEC-04 §10.6, M17.4): whether the cast can be interrupted, that whether the mob can be
+-- affected is not known, and the general advice of moving towards the tank.
+local function tacticLines(lines)
+	local Coach = ns.Coach
+	local tip = Coach and Coach.TacticNotes and Coach.Current()
+	if not tip then return end
+	local notes = Coach.TacticNotes(tip)
+	for i = 1, #notes do lines[#lines + 1] = L[notes[i]] end
+end
+
 -- The tooltip's lines of the tool, the last of all (SPEC-04 §9.6).
 local function toolLines(lines)
 	local Coach = ns.Coach
@@ -223,7 +233,8 @@ local function toolLines(lines)
 	local tool = tip.tool
 	lines[#lines + 1] = text
 	if not tool.demo then
-		lines[#lines + 1] = L.COACH_TOOL_BASIS:format(L[ns.CoachRules.TOOL_KINDS[tool.kind]], L.CAT_DETECTED)
+		local kindKey = tool.form and ns.CoachRules.TOOL_FORMS[tool.form] or ns.CoachRules.TOOL_KINDS[tool.kind]
+		lines[#lines + 1] = L.COACH_TOOL_BASIS:format(L[kindKey], L.CAT_DETECTED)
 		if tool.ready == "ready" then
 			lines[#lines + 1] = L.COACH_TOOL_READY
 		elseif Theme.MarksMode() ~= "text" then   -- "words only" draws no icon to look at
@@ -371,7 +382,10 @@ function Strip:TooltipLines()
 	if muted() then
 		lines[#lines + 1] = (ns.addon and ns.addon.inCombat) and L.STRIP_TIP_MUTED or L.STRIP_TIP_MUTED_NEXT
 	end
-	if self.kind == "tip" then toolLines(lines) end
+	if self.kind == "tip" then
+		tacticLines(lines)
+		toolLines(lines)
+	end
 	if #lines == 0 then return nil end
 	return lines
 end

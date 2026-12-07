@@ -10,7 +10,8 @@ shows what is not known (whether the cast can be interrupted, whether the mob is
 read (patrol paths, the distance to an enemy) is documented as *not feasible* and never shown.
 
 *State (2026-12-07): M17.1 done (the specification, SPEC-04 §10; probe question P16 in SPEC-08 §1); M17.2 done (P16
-in the probe, not run in the game). Nothing of the addon is built yet.*
+in the probe, not run in the game); M17.3 done (tools and cast watch); M17.4 done (the Coach's rules X1–X4). All behind the
+`tactics` switch, off.*
 
 > **Scope.** With this milestone the addon moves from a threat coach to a **tactical coach**: SPEC-00 says so from
 > M17.1. By the owner's answers of 2026-12-02: the Coach says *Interrupt* on the plate of a mob that is casting when
@@ -126,10 +127,21 @@ in the probe, not run in the game). Nothing of the addon is built yet.*
   the rules X1–X4 join the **per-plate judgment of M15.7** (SPEC-00 D61): each mob's plate weighs its own tactical rule
   against its own threat rule with the priorities of SPEC-04 §10.5; the strip keeps one tip.
 - Done when:
-  - [ ] No rule fires on data that is not known; a threat advice of the same urgency always wins; no sentence
+  - [x] No rule fires on data that is not known; a threat advice of the same urgency always wins; no sentence
     promises an effect.
 - Tests: additions to `test_coach.lua`, `test_coach_wording.lua`, `test_coach_strip.lua`, `test_plate_advice.lua`.
 - Real client: each rule in a dungeon, per role.
+- *Done (offline, 2026-12-07): rules X1–X4 in `Data/CoachRules.lua` in their place of the order of priority (X2 never
+  for a tank), reading the facts of one visible, followed mob (`c.tac`, filled by `PlateThreat.TacticOf`) and asking for a
+  known tool (`Coach.HasTool` = `Coach.PlateTool`, once a second); on the plates each mob's own tactical rule is weighed
+  against its own threat rule (`JudgePlate`, `tacOnly` for a plate without Warning or Danger), also at `TACTIC_CHANGED`;
+  the strip keeps one tip, about the first mob (target, monitored, highest state, token order) on which a rule holds;
+  `tip.interruptible`, `tip.serial`, `Coach.TacticNotes` (tooltip: interruptible or not known, "whether it can be
+  affected is not known", D1's *towards the tank* and, only with `TANK_RANGE`, *out of range*); D1 also tries a
+  `control` tool after the tools of threat; keys, short forms, tool sentences, kind and form names in `enUS` and `itIT`;
+  WR-16–WR-18 in `test_coach_wording.lua`. The rules work only where the plates read the threat
+  ([SPEC-09 Q105](../specs/SPEC-09-risks-open-questions.md), proposed answer applied). All off with the `tactics`
+  switch. Not run in the game.*
 
 ### M17.5 — Settings, the manual and the per-class check list
 - Branch: `step/m17-5-tactics-card`
