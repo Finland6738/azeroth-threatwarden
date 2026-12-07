@@ -274,6 +274,15 @@ local function onCast(unit)
 	if f and f:IsShown() then Parts.Cast(f) end
 end
 
+-- The cast bars again after `plates.cast` changed: the casts may stay registered for another consumer (M17.3, the
+-- cast watch), so no PLATE_CAST_ENDED takes a bar away.
+local function castBars()
+	for i = 1, #TOKENS do
+		local f = byUnit[TOKENS[i]]
+		if f and f:IsShown() then Parts.Cast(f) end
+	end
+end
+
 -- The player's threat on a plate changed (Data/PlateThreat.lua), or on every plate (unit nil).
 local function onThreat(unit)
 	if not PlateFrames.active then return end
@@ -524,7 +533,10 @@ if ns.Bus then
 		Badges.ReadSettings()
 		repaint()   -- before Refresh: plates turned on here are filled once, by the sweep (the budget of §11)
 		PlateFrames.Refresh()
-		if PlateFrames.active then Registry.WantCasts(castOn()) end
+		if PlateFrames.active then
+			Registry.WantCasts(castOn())
+			castBars()
+		end
 	end)
 end
 if ns.OnEnable then ns.OnEnable(PlateFrames.Enable) end

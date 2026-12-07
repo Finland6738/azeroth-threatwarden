@@ -102,10 +102,20 @@ in the probe, not run in the game). Nothing of the addon is built yet.*
   whether the cast can be interrupted (*yes*, *no*, *not known*); the range to a group member only if SPEC-04 §10 says
   it is read; the enemy auras and creature types behind the constants of SPEC-04 §10.9 (off until P16); the debug section; the mock client's casts.
 - Done when:
-  - [ ] A secret or missing answer is *not known*, never *yes*; with the switch off nothing is registered.
+  - [x] A secret or missing answer is *not known*, never *yes*; with the switch off nothing is registered.
 - Tests: `test_cast_watch.lua`; additions to `test_abilities.lua`, `test_ability_book.lua`, `test_compat.lua`,
   `test_features.lua`.
 - Real client: P16; the watch on real casts.
+- *Done (offline, 2026-12-07): the switch `tactics` (off; `Features.Tactics()` only with `classadvice`); rows R14–R48
+  in `Abilities.TACTIC_ROWS` with `form`, `creatures`, `outdoors`, `removes`, `Abilities.CREATURE` empty; the book takes
+  them only with the switch and `settings.tactics.enabled`, `AbilityBook.For(kind, form)` and `AbilityBook.Fits` (TA-09,
+  TA-10). `Data/CastWatch.lua`, a consumer of the plate registry with its own cast events
+  (`Plates.WantCasts(on, "tactics")`; Plateswarden draws a bar only while it wants casts itself): per enemy plate the
+  cast, its serial and *interruptible* yes/no/unknown (2 readings per cast at most, 0 bytes after the warm-up),
+  `TACTIC_CHANGED(unit)`, the capability `tactics`; auras (field `dispelName` assumed until P16), creature type and
+  the tank's range behind `CastWatch.AURAS`, `Abilities.CREATURE` and `CastWatch.TANK_RANGE` (all off), IsOutdoors at
+  the start and at zone changes; the *Tactics* section of /atw debug. Compat: `Plates.Interruptible`, `Unit.InRange`,
+  `Unit.CreatureType`, `Player.Outdoors`, `Aura.*` (97 APIs). Mock `Tests/mock/59_tactics.lua`. Not run in the game.*
 
 ### M17.4 — The Coach's tactical rules
 - Branch: `step/m17-4-coach-tactics`

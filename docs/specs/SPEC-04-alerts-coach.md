@@ -1487,7 +1487,7 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
   nemico, una direzione o un percorso. `UnitPosition`, `UnitDistanceSquared`, `CheckInteractDistance`,
   `ClosestUnitPosition`, `GetUnitSpeed`, `IsNamePlateUnitBehindCamera` e `C_Minimap` **non** si chiamano (il test dei
   confini delle API lo controlla). L'unica portata letta è `UnitInRange` sul **tank**, un booleano, solo con
-  `Tactics.TANK_RANGE` (P16), mai un numero.
+  `CastWatch.TANK_RANGE` (P16), mai un numero.
 - **TA-08** MUST (aure): si leggono solo con `CastWatch.AURAS` acceso (P16), solo sulle targhe seguite e visibili, e mai
   con `C_Secrets.ShouldAurasBeSecret()` vero; un'aura segreta, bloccata (`UNIT_AURA_BLOCKED`) o con un campo segreto è
   *non nota* e non fa nessun consiglio. Del nemico si legge solo il **tipo** delle aure utili (il campo che P16 trova),
@@ -1513,7 +1513,7 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
 **Vai dal tank** (TF2, [Q96](SPEC-09-risks-open-questions.md)): con `tactics` e `settings.tactics.toTank` accesi il
 tooltip di **D1** di guaritore e DPS ha una riga in più, prima del blocco dello strumento:
 `COACH_TACTIC_TO_TANK` *Moving towards the tank can help them take it back.* / *Avvicinarti al tank può aiutarlo a
-riprenderlo.*; con `Tactics.TANK_RANGE` (P16) e un tank noto, se `UnitInRange(tank)` risponde `inRange` `false` e
+riprenderlo.*; con `CastWatch.TANK_RANGE` (P16) e un tank noto, se `UnitInRange(tank)` risponde `inRange` `false` e
 `checkedRange` `true`, leggibili, anche `COACH_TACTIC_TANK_FAR` *The game says the tank is out of range.* / *Il gioco
 dice che il tank è fuori portata.* Mai un numero di metri, mai una direzione, mai sulla targa, mai senza un tank noto.
 
@@ -1589,11 +1589,51 @@ Una tabella nuova `settings.tactics` (M17.5), **senza schema nuovo**, come §9.7
   per cambio di consiglio); nessuna allocazione dopo il riscaldamento (ARC-06). Misura offline in M17.4 con il test
   lungo del raid (`Tests/long/test_alerts_raid.lua`, 10 lanci al secondo): il tick del monitor non cresce.
 
+**Fatto in M17.3** (2026-12-07, offline; ciò che il codice ha fissato dove questa specifica lasciava spazio):
+
+- **L'interruttore**: `tactics` in `Core/Features.lua`, spento; `Features.Tactics()` è vero solo con `tactics` e
+  `classadvice`. Spento (o `classadvice` spento): nessun ascoltatore, nessun consumatore del registro, nessun evento,
+  nessuna chiamata di §10.1, nessuna riga tattica nel libro, nessuna sezione (TA-13).
+- **La tabella**: le righe R14–R48 stanno in `Abilities.TACTIC_ROWS`, a parte da `Abilities.ROWS` (R1–R13);
+  `Abilities.ForClass(class, tactics)` le aggiunge dopo quelle di threat solo con `tactics`. Le parole dei generi, delle
+  forme, dei tipi di creatura e dei buff in `TACTIC_KINDS`, `FORMS`, `CREATURE_WORDS`, `REMOVES`; `Abilities.CREATURE`
+  vuota; `Abilities.FitsCreature(row, id)` per TA-09. Una riga tattica ha bersaglio `mob`.
+- **Il libro**: le righe tattiche entrano con l'interruttore e `settings.tactics.enabled` non `false` (la chiave manca
+  fino a M17.5: accesa); cambiano a `CONFIG_CHANGED` di quella chiave (`ABILITY_BOOK_CHANGED`). Uno strumento tiene
+  `form`, `creatures`, `outdoors`, `removes` della riga; `AbilityBook.For(kind, form)` (liste fatte una volta, per genere
+  e per forma; vuote per un genere tattico finché le righe tattiche non ci sono); `AbilityBook.Fits(tool, creature,
+  outdoors)` applica TA-09 e TA-10. La sezione *Advice* scrive la forma delle righe `control`.
+- **La sorveglianza** (`Data/CastWatch.lua`): legge con l'interruttore, il Coach, `settings.advice.enabled` e
+  `settings.tactics.enabled` accesi (gli ultimi due mancanti: accesi). Tiene un fatto per **ogni targa nemica** del
+  registro: chi è *seguito* (TA-02, TA-03) lo giudica il Coach in M17.4. Il fatto si legge con `CastWatch.Fact(unit)`;
+  `CastWatch.Casting()` conta i lanci in corso e le risposte. *Interrompibile* è `yes` solo con un `false` leggibile, `no`
+  con un `true` leggibile, altrimenti `unknown` con il motivo (`secret`, `nil`, `error`, `missing`, `off` con
+  `LOCK_READ` spenta): una lettura a `PLATE_CAST_STARTED` e una a ogni `PLATE_UPDATE(unit, "lock")`, al più 2 per lancio.
+  `TACTIC_CHANGED(unit)` a ogni inizio e fine, a un cambio di *interrompibile*, a una targa nemica vista o tolta.
+- **Le aure** (solo con `CastWatch.AURAS`): `UNIT_AURA` e `UNIT_AURA_BLOCKED` si registrano solo con la costante; si
+  leggono le targhe nemiche **in combattimento** (`combat` del registro), al più una volta al secondo per targa e al più
+  `AURA_PLATES` (8) targhe al secondo, il resto aspetta il secondo dopo. Il tipo di un'aura utile è il campo
+  `CastWatch.AURA_FIELD` (`dispelName`) con i valori di `CastWatch.AURA_KINDS` (`Magic` → `magic`, `Enrage` →
+  `enrage`): **un'ipotesi** finché P16 non dice il campo e i suoi valori (`AuraData` non ha campi nel dump), cambia in
+  quel solo posto. Il proprio debuff `weaken` è *on* se `GetUnitAuraBySpellID` dà un'aura leggibile per un
+  identificativo conosciuto di una riga `weaken` (chi l'ha messo non si legge: lo stesso debuff di un altro conta).
+- **La portata del tank**: `CastWatch.TANK_RANGE` (la costante sta nel modulo che la legge, non in un modulo
+  `Tactics`) e `CastWatch.TankFar(unit)`: vero solo con la costante e un `false` leggibile di `UnitInRange` con
+  `checkedRange` vero leggibile; altrimenti nil, mai un numero.
+- **Compat**: `Compat.Plates.Interruptible(unit, kind)`, `Compat.Unit.InRange`, `Compat.Unit.CreatureType`, la tabella
+  nuova `Compat.Player` (`Outdoors`), `Compat.Aura` (`Secret`, `HelpfulKind`, `Has`); le voci `cast.Interruptible`,
+  `unit.InRange`, `unit.CreatureType`, `player.Outdoors`, `aura.Read` (97 voci, 95 disponibili nel client finto); la
+  capacità `tactics`.
+- **Il client finto**: `Tests/mock/59_tactics.lua` (`UnitInRange`, `UnitCreatureType`, `IsOutdoors`, `IsIndoors`,
+  `C_UnitAuras`, le previsioni delle aure, `Mock.tactics.Cast`, `EndCast`, `Lock`).
+- **Costo misurato** (client finto): un lancio, un cambio di lucchetto e la sua fine, 0 byte allocati dopo il
+  riscaldamento, 2 letture.
+
 ### 10.9 Le costanti che P16 decide
 
 | Costante | Predefinito prima di P16 | Che cosa la accende | Spenta |
 |---|---|---|---|
-| `Tactics.TANK_RANGE` | `false` | `UnitInRange` risponde leggibile sui membri del gruppo in un dungeon e in un raid | solo la frase generale di TF2 |
+| `CastWatch.TANK_RANGE` | `false` | `UnitInRange` risponde leggibile sui membri del gruppo in un dungeon e in un raid | solo la frase generale di TF2 |
 | `CastWatch.AURAS` | `false` | le aure utili di un nemico e il loro tipo si leggono in un dungeon, e i propri debuff per identificativo | nessun X4; X3 una volta per mob |
 | `Abilities.CREATURE` | vuota | `UnitCreatureType` dà un `id` leggibile; P16 registra la coppia `id` e nome per ogni tipo visto | le righe con `creatures` non si mostrano |
 | `CastWatch.LOCK_READ` | `true` | — (si spegne se P16 trova `notInterruptible` sempre segreto o in errore: allora X1 dice sempre *not known*, senza chiederlo) | X1 senza la riga *It can be interrupted* |

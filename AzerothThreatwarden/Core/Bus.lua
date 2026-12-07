@@ -45,6 +45,8 @@
 --   ABILITY_BOOK_CHANGED()          Data/AbilityBook.lua (M16.3, `classadvice` switch, SPEC-04 §9.8): the class, a known
 --                                   tool or the readiness of the watched tool changed; no argument (never a spell name).
 --   ABILITY_TOOL_CHECKED()          Data/AbilityBook.lua (M16.4): the watched tool was checked again at an event (<= 1/s)
+--   TACTIC_CHANGED(unit)            Data/CastWatch.lua (M17.3, `tactics` switch, SPEC-04 §10.8): a tactical fact of an
+--                                   enemy plate changed (cast, interruptible, buff to remove, own debuff); the token only.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

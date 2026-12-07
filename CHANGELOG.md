@@ -39,6 +39,17 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.17.0`, behind the `tactics` switch)
 
+- M17.3: the **tactical tools** and the **cast watch**, built behind the new `tactics` switch (off, and effective only
+  with *Class-aware advice*; nothing changes in the game yet). The ability table gets its tactical rows R14–R48
+  (interrupt, silence, stun, incapacitate, root, slow, weaken, remove a buff), taken into the book only with the
+  switch; an ability that works only on some creature types stays hidden until probe P16 gives the type numbers, one
+  that works only out of doors needs the game to say you are out of doors. A new part, `Data/CastWatch.lua`, follows
+  the enemy nameplates' casts (also with Plateswarden off, without drawing a cast bar Plateswarden was told not to
+  draw) and says for each whether it can be interrupted: *yes* only when the game readably says so, *no* when it says
+  it cannot, *not known* for a hidden, missing or failing answer. Enemy buffs, your own weakening debuffs, the creature
+  type and the tank being out of range are built but stay off until P16 says the game lets the addon read them; no
+  position, distance or path is ever asked. `/atw debug` gets a *Tactics* section (only with the switch). Not tried in
+  the game.
 - M17.2: probe check **P16**, enemy casts, group ranges, enemy auras and creature types
   (`tools/probe/AzTw_Probe/Checks_Tactics.lua`, development only, never distributed; the addon is unchanged). From the
   login the probe counts the cast events of the enemy nameplates and reads, at each cast start, whether the game says

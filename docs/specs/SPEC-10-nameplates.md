@@ -167,7 +167,11 @@ toccato in qualsiasi altro modo.
   e svuota il registro.
   *M17.1*: un terzo consumatore, `tactics` (`Data/CastWatch.lua`, SPEC-04 §10.8), con l'interruttore `tactics` e
   `settings.tactics.enabled`; chiede anche gli eventi di cast (`Plates.WantCasts`), così il Coach vede i lanci anche con
-  *Plateswarden* spento o il modulo tolto.
+  *Plateswarden* spento o il modulo tolto. *Fatto in M17.3*: `Plates.WantCasts(on, "tactics")` (un consumatore dei
+  cast con il suo nome, `Plates.castUsers`) registra gli eventi di cast finché `tactics` è un consumatore del registro,
+  anche senza gli eventi di visualizzazione; la vista disegna una barra solo finché li chiede lei
+  (`Plates.castsWanted`, l'impostazione `plates.cast`) e, quando l'impostazione cambia, ridisegna o toglie le barre
+  delle targhe mostrate (nessun `PLATE_CAST_ENDED` le toglie, perché i cast restano registrati per la sorveglianza).
 - **Eventi di base** (con un consumatore qualsiasi): `NAME_PLATE_UNIT_ADDED(unitToken)`,
   `NAME_PLATE_UNIT_REMOVED(unitToken)`, `UNIT_FACTION(unitTarget)`, `UNIT_FLAGS(unitTarget)`,
   `UNIT_CLASSIFICATION_CHANGED(unitTarget)`, `PLAYER_ENTERING_WORLD` (rifà la spazzata e rilegge il tipo di istanza

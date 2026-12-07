@@ -297,11 +297,11 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 	end)
 
 	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3, the "
-		.. "tank questions of M15.2 and the spells of M16.3", function()
+		.. "tank questions of M15.2, the spells of M16.3 and the tactical reads of M17.3", function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 92, "90 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
-			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3)")
+		eq(count, 97, "95 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3)")
 	end)
 end)
 
@@ -327,6 +327,33 @@ describe("the pre-aggro count (M13.3, SPEC-07 PA-03, PA-07, PA-08)", function()
 			"GetUnitSpeed", "IsNamePlateUnitBehindCamera", "BEHIND_CAMERA", "C_NamePlate", "GetNamePlate", "C_Minimap",
 			"SetCVar", "C_CVar", "ConsoleExec", "NAME_PLATE_", "UNIT_FLAGS", "UNIT_FACTION" }) do
 			falsy(source:find(name, 1, true), "Data/PreAggro.lua names " .. name)
+		end
+	end)
+end)
+
+describe("tactical advice (M17.3, SPEC-04 TA-07, TA-12)", function()
+	it("Data/CastWatch.lua is loaded, names no game API, makes no frame and reads no spell or name of the mob", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		truthy(files[ADDON .. "Data/CastWatch.lua"])
+		local source = Mock.ReadSource(ADDON .. "Data/CastWatch.lua")
+		deepEq(violations("Data/CastWatch.lua", source, gameNames(), false), {})
+		local code = codeOnly(source)
+		for _, name in ipairs({ "CreateFrame", "OnUpdate", "SetScript", "UnitName", "UnitGUID", "castingSpellID",
+			"spellID", "UnitCastingInfo(", "UnitChannelInfo(", "C_UnitAuras", "SavedVariables" }) do
+			falsy(code:find(name, 1, true), name)
+		end
+	end)
+
+	it("never calls a position, a distance, a speed, the camera's side of a plate or the minimap, anywhere", function()
+		for _, file in ipairs(addonFiles()) do
+			if ownFile(file) then
+				local code = codeOnly(Mock.ReadSource(file))
+				for _, name in ipairs({ "UnitPosition", "UnitDistanceSquared", "CheckInteractDistance",
+					"ClosestUnitPosition", "GetUnitSpeed", "IsNamePlateUnitBehindCamera", "C_Minimap" }) do
+					falsy(code:find(name, 1, true), file .. " names " .. name)
+				end
+			end
 		end
 	end)
 end)

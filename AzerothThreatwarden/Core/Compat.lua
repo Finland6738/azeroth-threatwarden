@@ -295,6 +295,23 @@ Compat.APIS = {
 		probe = "P15" },
 	{ id = "spell.Usable", paths = { "C_Spell.IsSpellUsable" }, check = "exists", since = "M16", probe = "P15" },
 	{ id = "spell.InRange", paths = { "C_Spell.IsSpellInRange" }, check = "exists", since = "M16", probe = "P15" },
+	-- tactical advice (M17.3, SPEC-04 §10.1, §10.8, SPEC-01 §8.2): whether a plate's cast can be interrupted (only
+	-- `notInterruptible` of the info answers, bool nilable); a group member in range (UnitInRange(unit) -> inRange,
+	-- checkedRange, system Unit: only on the tank, only with CastWatch.TANK_RANGE, never a number); the creature type
+	-- (UnitCreatureType(unit) -> name, id: only the id); out of doors (IsOutdoors() -> bool, system PlayerScript); the
+	-- auras of a plate (C_UnitAuras.GetAuraSlots(unit, filter, maxSlots, continuationToken) -> outContinuationToken,
+	-- slots; GetAuraDataBySlot(unit, slot) -> AuraData nilable; GetUnitAuraBySpellID(unit, spellID) -> AuraData
+	-- nilable; AuraData has no fields in the dump) with the predictions C_Secrets.ShouldAurasBeSecret() and
+	-- ShouldUnitAuraSlotBeSecret(unit, slot), only with CastWatch.AURAS. UnitDistanceSquared, UnitPosition,
+	-- CheckInteractDistance, ClosestUnitPosition and GetUnitSpeed are no entries (TA-07) [probe P16]
+	{ id = "cast.Interruptible", paths = { "UnitCastingInfo", "UnitChannelInfo" }, all = true, check = "exists",
+		since = "M17", probe = "P16" },
+	{ id = "unit.InRange", paths = { "UnitInRange" }, check = "exists", since = "M17", probe = "P16" },
+	{ id = "unit.CreatureType", paths = { "UnitCreatureType" }, check = "exists", since = "M17", probe = "P16" },
+	{ id = "player.Outdoors", paths = { "IsOutdoors" }, check = "exists", since = "M17", probe = "P16" },
+	{ id = "aura.Read", paths = { "C_UnitAuras.GetAuraSlots", "C_UnitAuras.GetAuraDataBySlot",
+		"C_UnitAuras.GetUnitAuraBySpellID", "C_Secrets.ShouldAurasBeSecret", "C_Secrets.ShouldUnitAuraSlotBeSecret" },
+		all = true, check = "exists", since = "M17", probe = "P16" },
 }
 
 local apiById = {}
@@ -302,7 +319,7 @@ for _, entry in ipairs(Compat.APIS) do apiById[entry.id] = entry end
 
 -- The capabilities of SPEC-01 §8.4, in report order; restricted.<Type> entries follow, one per restriction type.
 Compat.CAPABILITIES = { "threatValues", "threatState", "threatLead", "threatEvents", "groupThreat", "otherMobs",
-	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames", "plates", "preAggro", "abilities" }
+	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames", "plates", "preAggro", "abilities", "tactics" }
 -- "off": the part is stopped on purpose, not by the client (the plates with another nameplate addon, SPEC-10 §9)
 local CAPABILITY_STATES = { available = true, missing = true, restricted = true, unknown = true, off = true }
 
@@ -1774,6 +1791,19 @@ function Plates.FillLock(lock, fill, unit, kind, locked, normal)
 	return chooseColour(fill, flag, how, locked, normal)
 end
 
+-- Whether the cast of `kind` going on can be interrupted (M17.3, SPEC-04 TA-05): the only reading of
+-- `notInterruptible`, kept nowhere and passed to no one. true for a readable false (it can), false for a readable true
+-- (it cannot); otherwise nil and why: "secret", "nil" (no boolean: no cast, or the client gave none), "error",
+-- "missing", "no-kind", "no-unit". Never true from an answer that is not readable [probe P16].
+function Plates.Interruptible(unit, kind)
+	local cast = CASTS[kind]
+	if not cast then return nil, "no-kind" end
+	if not unitArg(unit) then return nil, "no-unit" end
+	local flag, how = rawFlag(Resolve(cast.info), unit, cast.lock)
+	if how then return nil, how end
+	return flag == false, nil
+end
+
 -- The colour of a mob already taken by others (UnitIsTapDenied): readable, `tapped` or `colour` (the reaction's);
 -- secret, the game picks one of the two (SetVertexColorFromBoolean); nil or an error, `colour`. Returns the readable
 -- flag, or nil and how.
@@ -1782,6 +1812,161 @@ function Plates.FillTapped(fill, unit, tapped, colour)
 	if not unitArg(unit) then return nil, "no-unit" end
 	local flag, how = rawFlag(Resolve("UnitIsTapDenied"), unit)
 	return chooseColour(fill, flag, how, tapped, colour)
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- Tactical advice (M17.3, SPEC-04 §10.1, §10.8). Each answer is readable or nil with why ("secret", "nil", "error",
+-- "missing", "no-unit"); a secret is never kept. No position, no distance, no direction is ever asked (TA-07).
+---------------------------------------------------------------------------------------------------------------------
+-- Whether the client says a group member is in range (UnitInRange): true or false only when both answers are readable
+-- and checkedRange is true; nil and "unchecked" when the client did not check. Only for the tank, only with
+-- CastWatch.TANK_RANGE (P16): the line *The game says the tank is out of range*, never a number [probe P16].
+local function inRangeAnswers(fn, unit)
+	local inRange, checked = fn(unit)
+	if IsSecret(inRange) or IsSecret(checked) then return nil, "secret" end
+	if type(inRange) ~= "boolean" or type(checked) ~= "boolean" then return nil, "nil" end
+	if not checked then return nil, "unchecked" end
+	return inRange, nil
+end
+
+function Unit.InRange(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local fn = Resolve("UnitInRange")
+	if type(fn) ~= "function" then return nil, "missing" end
+	local ok, value, why = pcall(inRangeAnswers, fn, unit)
+	if not ok then return nil, "error" end
+	return value, why
+end
+
+-- The `id` of the creature type of a unit (UnitCreatureType's second answer; the name, in the client's language, is
+-- never looked at): a whole number, or nil and why (TA-09) [probe P16: the numbers of the types].
+function Unit.CreatureType(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local fn = Resolve("UnitCreatureType")
+	if type(fn) ~= "function" then return nil, "missing" end
+	local ok, id = pcall(answerAt, fn, unit, 2)
+	if not ok then return nil, "error" end
+	if IsSecret(id) then return nil, "secret" end
+	id = plainNumber(id)
+	if id == nil or id % 1 ~= 0 then return nil, "nil" end
+	return id, nil
+end
+
+local Player = {}
+Compat.Player = Player
+
+-- Whether the character is out of doors (IsOutdoors): true, false, or nil and why (TA-10) [probe P16: in a dungeon].
+function Player.Outdoors()
+	local value, reason = one("IsOutdoors")
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
+
+-- The auras of a plate (TA-08): only with CastWatch.AURAS (P16), only on the followed plates. Of the enemy only the
+-- kind of its helpful auras (one field of AuraData, which P16 names), never a name or an identifier; of the character
+-- only its own debuffs by the identifiers of its `weaken` rows.
+local Aura = {}
+Compat.Aura = Aura
+Aura.stats = { calls = 0 }
+
+local function auraCall(path, a, b)
+	Aura.stats.calls = Aura.stats.calls + 1
+	return one(path, a, b)
+end
+
+-- Whether the client says aura queries will be secret (C_Secrets.ShouldAurasBeSecret): true, false, or nil and why.
+function Aura.Secret()
+	local value, reason = auraCall("C_Secrets.ShouldAurasBeSecret")
+	if reason then return nil, reason end
+	return value == true, nil
+end
+
+-- One field of an aura table, readable or nil and why (the table and the field may each be secret).
+local function field(aura, name)
+	if IsSecret(aura) then return nil, "secret" end
+	if type(aura) ~= "table" then return nil, "nil" end
+	local ok, value = pcall(index, aura, name)
+	if not ok then return nil, "error" end
+	if IsSecret(value) then return nil, "secret" end
+	return value, nil
+end
+
+-- The slots of the helpful auras, each read once: the first kind found in `kinds` (the value of the field `name` ->
+-- the addon's word), false when every slot was readable and none matched, nil and why when one was not readable.
+local function scanSlots(unit, name, kinds, getData, predict, ...)
+	local unreadable = nil
+	for i = 2, select("#", ...) do   -- the first answer is the continuation token
+		local slot = select(i, ...)
+		if IsSecret(slot) or type(slot) ~= "number" then
+			unreadable = unreadable or "secret"
+		else
+			local secretSlot = false
+			if type(predict) == "function" then
+				local ok, yes = pcall(predict, unit, slot)
+				secretSlot = ok and yes == true
+			end
+			if secretSlot then
+				unreadable = unreadable or "secret"
+			else
+				Aura.stats.calls = Aura.stats.calls + 1
+				local ok, aura = pcall(getData, unit, slot)
+				if not ok then
+					unreadable = unreadable or "error"
+				else
+					local value, why = field(aura, name)
+					if why then
+						unreadable = unreadable or why
+					elseif value ~= nil then
+						local word = kinds[value]
+						if word then return word, nil end
+					end
+				end
+			end
+		end
+	end
+	if unreadable then return nil, unreadable end
+	return false, nil
+end
+
+-- GetAuraSlots asked and its answers scanned, with no closure (nothing allocated).
+local function scanHelpful(slots, unit, name, kinds, getData, predict)
+	return scanSlots(unit, name, kinds, getData, predict, slots(unit, "HELPFUL"))
+end
+
+-- The first helpful aura of the unit whose field `name` has a value of `kinds` (value -> word): the word, false when
+-- the client read every helpful aura and none is such, nil and why otherwise ("secret" also when the client predicts
+-- secret auras).
+function Aura.HelpfulKind(unit, name, kinds)
+	if not unitArg(unit) then return nil, "no-unit" end
+	if type(name) ~= "string" or type(kinds) ~= "table" then return nil, "nil" end
+	if Aura.Secret() == true then return nil, "secret" end
+	local slots, getData = Resolve("C_UnitAuras.GetAuraSlots"), Resolve("C_UnitAuras.GetAuraDataBySlot")
+	if type(slots) ~= "function" or type(getData) ~= "function" then return nil, "missing" end
+	Aura.stats.calls = Aura.stats.calls + 1
+	local ok, word, why = pcall(scanHelpful, slots, unit, name, kinds, getData,
+		Resolve("C_Secrets.ShouldUnitAuraSlotBeSecret"))
+	if not ok then return nil, "error" end
+	return word, why
+end
+
+-- Whether one of the spells `ids` is on the unit as an aura (GetUnitAuraBySpellID): true at the first readable aura,
+-- false when every answer was a readable nil, nil and why otherwise.
+function Aura.Has(unit, ids)
+	if not unitArg(unit) then return nil, "no-unit" end
+	if type(ids) ~= "table" then return nil, "nil" end
+	if Aura.Secret() == true then return nil, "secret" end
+	local unreadable = nil
+	for i = 1, #ids do
+		local aura, reason = auraCall("C_UnitAuras.GetUnitAuraBySpellID", unit, ids[i])
+		if reason then
+			unreadable = unreadable or reason
+		elseif type(aura) == "table" then
+			return true, nil
+		end
+	end
+	if unreadable then return nil, unreadable end
+	return false, nil
 end
 
 ---------------------------------------------------------------------------------------------------------------------

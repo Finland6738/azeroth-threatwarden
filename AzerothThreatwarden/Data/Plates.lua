@@ -31,9 +31,11 @@
 --                   NAME_PLATE_CREATED (counted, and handed to Plates.frameCreated, the view's function from M14.4).
 --                   Never FORBIDDEN_NAME_PLATE_*, never NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED.
 --   Cast events:    UNIT_SPELLCAST_START, _STOP, _FAILED, _INTERRUPTED, _DELAYED, _CHANNEL_START, _CHANNEL_UPDATE,
---                   _CHANNEL_STOP, _INTERRUPTIBLE, _NOT_INTERRUPTIBLE (M14.6): only with the display events and while the
---                   view wants casts (Plates.WantCasts, the setting `plates.cast`). Only the unit token of the payload
---                   is used. A cast already going when a plate appears (or when the casts are turned on) is asked once
+--                   _CHANNEL_STOP, _INTERRUPTIBLE, _NOT_INTERRUPTIBLE (M14.6): with the display events while the view
+--                   wants casts (Plates.WantCasts, the setting `plates.cast`), or while another consumer wants them
+--                   (Plates.WantCasts(on, id): "tactics", the cast watch of M17.3, also without the view; the view
+--                   draws a bar only while it wants casts itself, Plates.castsWanted). Only the unit token of the
+--                   payload is used. A cast already going when a plate appears (or when the casts are turned on) is asked once
 --                   (Compat.Plates.Casting) and begins like any other.
 --   Bus (a token and fixed words, never a name or a value): PLATE_ADDED(unit, kind), PLATE_REMOVED(unit),
 --                   PLATE_CHANGED(unit, what: "kind", "colour", "class", "flags"), PLATE_UPDATE(unit or nil, part:
@@ -95,6 +97,7 @@ Plates.running = false    -- the base events are registered
 Plates.display = false    -- the display events are registered
 Plates.casts = false      -- the cast events are registered (M14.6)
 Plates.castsWanted = false   -- the view wants casts (Plates.WantCasts: the setting `plates.cast`)
+Plates.castUsers = {}        -- id -> true: another consumer wants the casts (M17.3: "tactics")
 Plates.instanceType = nil -- "raid", "party", "none"... (a fixed word of the client), nil when unknown
 Plates.frameCreated = nil -- function(plateFrame) of the view (M14.4), called at NAME_PLATE_CREATED
 Plates.viewLines = nil    -- function() -> lines of the view (UI/Plates.lua, M14.4) for the *Nameplates* section
@@ -621,7 +624,7 @@ end
 function Plates.Refresh()
 	local want = hasConsumer() and not (ns.addon and ns.addon.isForever == false)
 	local display = want and Plates.consumers.plates == true
-	local casts = display and Plates.castsWanted
+	local casts = want and ((display and Plates.castsWanted) or next(Plates.castUsers) ~= nil)
 	if want and not Plates.running then start() end
 	if not casts and Plates.casts then castsOn(false) end
 	if display and not Plates.display and Plates.running then
@@ -631,15 +634,21 @@ function Plates.Refresh()
 		Plates.display = false
 		unregister(Plates.DISPLAY_EVENTS)
 	end
-	if casts and not Plates.casts and Plates.display then castsOn(true) end
+	if casts and not Plates.casts and Plates.running then castsOn(true) end
 	if not want and Plates.running then stop() end
 	return Plates.running
 end
 
--- The view wants the casts of the enemies (the setting `plates.cast`, M14.6) or no longer. The cast events are
--- registered only while the "plates" consumer is there too. Returns whether they are registered.
-function Plates.WantCasts(on)
-	Plates.castsWanted = on and true or false
+-- The view wants the casts of the enemies (the setting `plates.cast`, M14.6) or no longer: registered only while the
+-- "plates" consumer is there too. With `id` another consumer wants them (M17.3: "tactics"), registered while it is a
+-- consumer of the registry (Plates.Want). Returns whether they are registered.
+function Plates.WantCasts(on, id)
+	if id ~= nil then
+		if type(id) ~= "string" or Compat.IsSecret(id) then return Plates.casts end
+		Plates.castUsers[id] = on and true or nil
+	else
+		Plates.castsWanted = on and true or false
+	end
 	Plates.Refresh()
 	return Plates.casts
 end

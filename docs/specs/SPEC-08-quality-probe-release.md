@@ -637,7 +637,7 @@ costanti di SPEC-04 §10.9.
 
 | Verdetto | Quando | Conseguenza |
 |---|---|---|
-| Supportato | in un dungeon i lanci delle targhe arrivano con l'evento e `notInterruptible` si legge almeno qualche volta; `UnitInRange` risponde leggibile sui membri; le aure utili dei nemici e il campo del loro tipo si leggono; `UnitCreatureType` dà numeri leggibili | M17.R accende `tactics`; `Tactics.TANK_RANGE` e `CastWatch.AURAS` accese, `Abilities.CREATURE` scritta (SPEC-04 §10.9) |
+| Supportato | in un dungeon i lanci delle targhe arrivano con l'evento e `notInterruptible` si legge almeno qualche volta; `UnitInRange` risponde leggibile sui membri; le aure utili dei nemici e il campo del loro tipo si leggono; `UnitCreatureType` dà numeri leggibili | M17.R accende `tactics`; `CastWatch.TANK_RANGE` e `CastWatch.AURAS` accese, `Abilities.CREATURE` scritta (SPEC-04 §10.9) |
 | Parzialmente | i lanci arrivano ma una delle altre parti non si legge, o `notInterruptible` è sempre segreto | ogni parte decide **solo** la sua costante: le parti che non si leggono restano spente (X4 non c'è, nessuna riga *The tank is out of range*, le righe con `creatures` non si mostrano, X1 dice sempre *not known*); il manuale dice che cosa manca; M17.R può accendere `tactics` con le parti che si leggono, sulla parola del proprietario |
 | Non supportato | nessun evento di lancio sulle targhe in un dungeon (o sempre in errore) | X1 non può esistere: M17.R non accende `tactics`, SPEC-04 §10 lo scrive e la decisione torna al proprietario (nuova domanda in SPEC-09) |
 

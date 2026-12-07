@@ -16,7 +16,7 @@ local function A() return AzerothThreatwarden end
 -- (M16.3) is on from v0.16.0 (M16.R, owner's decision of 2026-12-06, SPEC-09 Q90), before the answer of P15.
 local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "classadvice", "coach", "export", "heatmap",
 	"monitor", "multitarget",
-	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "timeline", "timetopull", "zeroclutter" }
+	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "zeroclutter" }
 local SHIPPED_ON = { classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true }
@@ -286,5 +286,43 @@ describe("class-aware advice switched off (M16.3, SPEC-04 CA-10)", function()
 		local titles = {}
 		for _, section in ipairs(A().debugSections) do titles[section.title] = true end
 		falsy(titles.Advice, "no debug section")
+	end)
+end)
+
+describe("tactical advice switched off (M17.3, SPEC-04 TA-13)", function()
+	before_boot(function(M)
+		M.shipped = true
+		M.units.Add("orc", { hostile = true, combat = true })
+		M.player.class = "ROGUE"
+		M.spells.Learn(1769, 8643)
+	end)
+
+	it("ships off: no listener, no consumer, no cast or zone event, no call, no tactical row, no section", function()
+		eq(A().Features.On("tactics"), false)
+		eq(A().Features.Tactics(), false)
+		truthy(A().Features.On("classadvice"), "class-aware advice is on")
+		local W = Mock.ns.CastWatch
+		falsy(W.enabled)
+		falsy(W.active)
+		eq(Mock.ns.Bus.ListenerCount("TACTIC_CHANGED"), 0)
+		falsy(Mock.ns.Plates.Wanted("tactics"))
+		Mock.plates.Show("nameplate1", "orc")
+		Mock.tactics.Cast("nameplate1", "orc", "cast", { notInterruptible = false })
+		Mock.Fire("ZONE_CHANGED_INDOORS")
+		eq(Mock.Listeners("ZONE_CHANGED_INDOORS"), 0)
+		eq(Mock.Listeners("UNIT_AURA"), 0)
+		isNil(W.Fact("nameplate1"))
+		eq(W.stats.locks, 0)
+		for _, name in ipairs({ "UnitInRange", "UnitCreatureType", "IsOutdoors", "GetAuraSlots" }) do
+			eq(Mock.tactics.calls[name] or 0, 0, name)
+		end
+		falsy(Mock.ns.AbilityBook.tactics)
+		eq(#Mock.ns.AbilityBook.For("interrupt"), 0)
+		for _, entry in ipairs(Mock.ns.AbilityBook.rows) do
+			falsy(Mock.ns.Abilities.IsTactic(entry.row.kind), entry.row.row)
+		end
+		local titles = {}
+		for _, section in ipairs(A().debugSections) do titles[section.title] = true end
+		falsy(titles.Tactics, "no debug section")
 	end)
 end)

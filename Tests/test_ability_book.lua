@@ -602,3 +602,114 @@ describe("the cost (SPEC-04 §9.8, ARC-06)", function()
 		eq(spellCalls() - before, 2, "UnitClassBase and one known call for R9 (its highest rank is known)")
 	end)
 end)
+
+describe("the tactical tools (M17.3, SPEC-04 §10.3, §10.4, §10.8; TA-09, TA-10, TA-13)", function()
+	local function tactics(class)
+		return function(M)
+			M.features = { classadvice = true, tactics = true }
+			M.player.class = class
+		end
+	end
+
+	local function codes(list)
+		local out = {}
+		for _, tool in ipairs(list) do out[#out + 1] = tool.row .. "=" .. tostring(tool.id) end
+		return out
+	end
+
+	describe("with the switch off", function()
+		before_boot(function(M)
+			as("WARRIOR")(M)
+			M.spells.Learn(6554, 12809, 11556)
+		end)
+
+		it("keeps the book of v0.16.0: no tactical row, no tactical tool, no tactical call", function()
+			falsy(B().tactics)
+			for _, kind in ipairs(Mock.ns.Abilities.TACTIC_KINDS) do deepEq(B().For(kind), {}, kind) end
+			deepEq(B().For("control", "stun"), {})
+			for _, entry in ipairs(B().rows) do
+				falsy(Mock.ns.Abilities.IsTactic(entry.row.kind), entry.row.row)
+			end
+			local text = table.concat(B().DebugLines(), "\n")
+			falsy(text:find("R14", 1, true), "no tactical row in the Advice section")
+			falsy(text:find("interrupt", 1, true))
+		end)
+	end)
+
+	describe("with the switch on", function()
+		before_boot(function(M)
+			tactics("WARRIOR")(M)
+			M.spells.Learn(6554, 1672, 12809, 7372, 11556)
+		end)
+
+		it("adds the class's tactical rows and gives the tools per kind and per form, highest rank known", function()
+			truthy(B().tactics)
+			deepEq(codes(B().For("interrupt")), { "R14=6554", "R15=1672" })
+			deepEq(codes(B().For("control")), { "R24=12809", "R34=7372" })
+			deepEq(codes(B().For("control", "stun")), { "R24=12809" })
+			deepEq(codes(B().For("control", "slow")), { "R34=7372" })
+			deepEq(B().For("control", "incap"), {})
+			deepEq(B().For("interrupt", "stun"), {}, "a form of control only")
+			deepEq(codes(B().For("weaken")), { "R41=11556" })
+			deepEq(B().For("strip"), {})
+			deepEq(codes(B().For("taunt")), {}, "the threat tools stay as they are")
+			local tool = B().For("control", "stun")[1]
+			eq(tool.kind, "control")
+			eq(tool.form, "stun")
+			eq(tool.target, "mob")
+			eq(B().For("weaken")[1].area, true)
+		end)
+
+		it("takes the tactical rows out when settings.tactics.enabled is off, and back", function()
+			local changes = counter("ABILITY_BOOK_CHANGED")
+			local settings = Mock.ns.Config.db.account.settings
+			settings.tactics = { enabled = false }
+			Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.tactics.enabled")
+			falsy(B().tactics)
+			deepEq(B().For("interrupt"), {})
+			eq(changes[1], 1)
+			settings.tactics = nil
+			Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.tactics.enabled")
+			truthy(B().tactics)
+			eq(#B().For("interrupt"), 2)
+			eq(changes[1], 2)
+		end)
+
+		it("lists the tactical rows with their form in the Advice section", function()
+			local text = table.concat(B().DebugLines(), "\n")
+			contains(text, "R24 control stun: known 12809")
+			contains(text, "R14 interrupt: known 6554")
+			contains(text, "interrupt 0/0/0")
+		end)
+	end)
+
+	describe("which tool fits a mob", function()
+		before_boot(function(M)
+			tactics("DRUID")(M)
+			M.spells.Learn(18658, 9853)
+		end)
+
+		it("shows a row with creatures only for a readable number of Abilities.CREATURE (TA-09, Q98)", function()
+			local sleep = B().For("control", "incap")[1]
+			eq(sleep.row, "R28")
+			deepEq(sleep.creatures, { "beast", "dragonkin" })
+			falsy(B().Fits(sleep, 1, true), "the constant is empty before P16")
+			falsy(B().Fits(sleep, nil, true))
+			Mock.ns.Abilities.CREATURE.beast = 1
+			truthy(B().Fits(sleep, 1, true))
+			falsy(B().Fits(sleep, 2, true), "another type")
+			falsy(B().Fits(sleep, nil, true), "unknown type")
+			Mock.ns.Abilities.CREATURE.beast = nil
+		end)
+
+		it("shows a row outdoors only with a readable true of IsOutdoors (TA-10)", function()
+			local roots = B().For("control", "root")[1]
+			eq(roots.row, "R33")
+			truthy(roots.outdoors)
+			truthy(B().Fits(roots, nil, true))
+			falsy(B().Fits(roots, nil, false))
+			falsy(B().Fits(roots, nil, nil), "unknown: not shown")
+			falsy(B().Fits(nil, nil, true))
+		end)
+	end)
+end)

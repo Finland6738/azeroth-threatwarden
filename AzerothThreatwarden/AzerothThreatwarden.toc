@@ -47,6 +47,7 @@ Data\PreAggro.lua
 Data\PlateThreat.lua
 Data\Abilities.lua
 Data\AbilityBook.lua
+Data\CastWatch.lua
 Data\Alerts.lua
 Data\CoachRules.lua
 Data\Coach.lua

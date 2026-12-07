@@ -31,6 +31,8 @@ local SPEC_IDS = {
 	"unit.MainTank", "unit.EffectiveTank",
 	-- class-aware advice (M16.3, SPEC-04 §9.1)
 	"unit.ClassBase", "spell.Exists", "spell.Known", "spell.NameIcon", "spell.Cooldown", "spell.Usable", "spell.InRange",
+	-- tactical advice (M17.3, SPEC-04 §10.1, §10.8)
+	"cast.Interruptible", "unit.InRange", "unit.CreatureType", "player.Outdoors", "aura.Read",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1475,5 +1477,143 @@ describe("the capability `abilities` (SPEC-04 §9.8, SPEC-01 §8.4)", function()
 			M.Remove("IsPlayerSpell")
 		end)
 		deepEq({ C().Capability("abilities") }, { "missing", "spell.Known missing" })
+	end)
+end)
+
+describe("the tactical reads (M17.3, SPEC-04 §10.1, §10.8, TA-05, TA-07-TA-10)", function()
+	before_boot(function(M)
+		M.units.Add("orc", { hostile = true, creature = { name = "Humanoid", id = 7 },
+			auras = { { dispelName = "Curse" }, { dispelName = "Magic" } }, debuffs = { [11556] = true } })
+		M.units.SetToken("nameplate1", "orc")
+		M.group.Set({ members = { { key = "tank", class = "WARRIOR", role = "TANK" } } })
+	end)
+
+	local function cast(fields)
+		local c = { kind = "cast" }
+		for k, v in pairs(fields or {}) do c[k] = v end
+		Mock.units.Get("orc").cast = c
+	end
+
+	it("Plates.Interruptible: true only for a readable false, false for a readable true, else nil and why", function()
+		local P = C().Plates
+		cast({ notInterruptible = false })
+		deepEq({ P.Interruptible("nameplate1", "cast") }, { true, nil })
+		cast({ notInterruptible = true })
+		deepEq({ P.Interruptible("nameplate1", "cast") }, { false, nil })
+		cast({})
+		deepEq({ P.Interruptible("nameplate1", "cast") }, { nil, "nil" })
+		cast({ notInterruptible = false })
+		for _, mode in ipairs({ "secret", "nil", "error" }) do
+			Mock.plates.Answer("orc", "lock", mode)
+			deepEq({ P.Interruptible("nameplate1", "cast") }, { nil, mode }, mode)
+		end
+		Mock.plates.Answer("orc", "lock", nil)
+		deepEq({ P.Interruptible("nameplate1", "spell") }, { nil, "no-kind" })
+		deepEq({ P.Interruptible(Mock.Secret("string"), "cast") }, { nil, "no-unit" })
+		Mock.units.Get("orc").cast = { kind = "channel", notInterruptible = false }
+		deepEq({ P.Interruptible("nameplate1", "channel") }, { true, nil }, "the channel's own position")
+		Mock.Remove("UnitChannelInfo")
+		deepEq({ P.Interruptible("nameplate1", "channel") }, { nil, "missing" })
+	end)
+
+	it("Unit.InRange: a boolean only when both answers are readable and the client checked", function()
+		local U = C().Unit
+		eq(U.InRange("party1"), true)
+		local tank = Mock.units.Get("tank")
+		tank.inRange = false
+		eq(U.InRange("party1"), false)
+		tank.checkedRange = false
+		deepEq({ U.InRange("party1") }, { nil, "unchecked" })
+		tank.checkedRange = true
+		for _, q in ipairs({ "inRange", "checked" }) do
+			Mock.tactics.Answer("tank", q, "secret")
+			deepEq({ U.InRange("party1") }, { nil, "secret" }, q)
+			Mock.tactics.Answer("tank", q, "nil")
+			deepEq({ U.InRange("party1") }, { nil, "nil" }, q)
+			Mock.tactics.Answer("tank", q, "error")
+			deepEq({ U.InRange("party1") }, { nil, "error" }, q)
+			Mock.tactics.Answer("tank", q, nil)
+		end
+		Mock.Remove("UnitInRange")
+		deepEq({ U.InRange("party1") }, { nil, "missing" })
+	end)
+
+	it("Unit.CreatureType: the id alone, never the name; secret, nil, failing and missing are nil and why", function()
+		local U = C().Unit
+		deepEq({ U.CreatureType("nameplate1") }, { 7, nil })
+		Mock.tactics.Answer("orc", "creature", "secret")
+		deepEq({ U.CreatureType("nameplate1") }, { nil, "secret" })
+		Mock.tactics.Answer("orc", "creature", "nil")
+		deepEq({ U.CreatureType("nameplate1") }, { nil, "nil" })
+		Mock.tactics.Answer("orc", "creature", "error")
+		deepEq({ U.CreatureType("nameplate1") }, { nil, "error" })
+		Mock.tactics.Answer("orc", "creature", nil)
+		Mock.Remove("UnitCreatureType")
+		deepEq({ U.CreatureType("nameplate1") }, { nil, "missing" })
+	end)
+
+	it("Player.Outdoors: true, false, or nil and why", function()
+		local P = C().Player
+		deepEq({ P.Outdoors() }, { true, nil })
+		Mock.tactics.outdoors = false
+		deepEq({ P.Outdoors() }, { false, nil })
+		for _, mode in ipairs({ "secret", "nil", "error" }) do
+			Mock.tactics.outdoors = mode
+			deepEq({ P.Outdoors() }, { nil, mode }, mode)
+		end
+		Mock.tactics.outdoors = true
+		Mock.Remove("IsOutdoors")
+		deepEq({ P.Outdoors() }, { nil, "missing" })
+	end)
+
+	it("Aura.HelpfulKind: the first kind asked among the readable slots; unknown for any unreadable one", function()
+		local A = C().Aura
+		local kinds = { Magic = "magic", Enrage = "enrage" }
+		deepEq({ A.HelpfulKind("nameplate1", "dispelName", kinds) }, { "magic", nil })
+		deepEq({ A.HelpfulKind("nameplate1", "dispelName", { Enrage = "enrage" }) }, { false, nil })
+		Mock.tactics.aurasSecret = true
+		deepEq({ A.HelpfulKind("nameplate1", "dispelName", kinds) }, { nil, "secret" }, "predicted secret")
+		Mock.tactics.aurasSecret = false
+		for _, q in ipairs({ "slots", "slot", "field", "slotSecret" }) do
+			Mock.tactics.Answer("orc", q, "secret")
+			deepEq({ A.HelpfulKind("nameplate1", "dispelName", { Enrage = "enrage" }) }, { nil, "secret" }, q)
+			Mock.tactics.Answer("orc", q, nil)
+		end
+		Mock.tactics.Answer("orc", "slot", "error")
+		deepEq({ A.HelpfulKind("nameplate1", "dispelName", kinds) }, { nil, "error" })
+		Mock.tactics.Answer("orc", "slot", nil)
+		Mock.Remove("C_UnitAuras.GetAuraSlots")
+		deepEq({ A.HelpfulKind("nameplate1", "dispelName", kinds) }, { nil, "missing" })
+	end)
+
+	it("Aura.Has: true at a readable aura of one of the ids, false when none, unknown otherwise", function()
+		local A = C().Aura
+		deepEq({ A.Has("nameplate1", { 11555, 11556 }) }, { true, nil })
+		deepEq({ A.Has("nameplate1", { 11555 }) }, { false, nil })
+		Mock.tactics.Answer("orc", "byId", "secret")
+		deepEq({ A.Has("nameplate1", { 11556 }) }, { nil, "secret" })
+		Mock.tactics.Answer("orc", "byId", "error")
+		deepEq({ A.Has("nameplate1", { 11556 }) }, { nil, "error" })
+		Mock.tactics.Answer("orc", "byId", nil)
+		Mock.tactics.aurasSecret = true
+		deepEq({ A.Has("nameplate1", { 11556 }) }, { nil, "secret" })
+		Mock.tactics.aurasSecret = false
+	end)
+
+	it("has no entry and no function for a position, a distance, a speed or the minimap (TA-07)", function()
+		for _, entry in ipairs(C().APIS) do
+			for _, path in ipairs(entry.paths) do
+				for _, name in ipairs({ "UnitPosition", "UnitDistanceSquared", "CheckInteractDistance",
+					"ClosestUnitPosition", "GetUnitSpeed", "IsNamePlateUnitBehindCamera", "C_Minimap" }) do
+					falsy(path:find(name, 1, true), entry.id .. " " .. name)
+				end
+			end
+		end
+	end)
+end)
+
+describe("the capability `tactics` (SPEC-04 §10.8, SPEC-01 §8.4)", function()
+	it("starts unknown", function()
+		eq(C().Capability("tactics"), "unknown")
 	end)
 end)

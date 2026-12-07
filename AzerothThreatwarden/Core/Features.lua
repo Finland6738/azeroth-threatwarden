@@ -49,6 +49,12 @@
 --                    the character knows (Data/AbilityBook.lua), the *Advice* section of /atw debug; from M16.4 the
 --                    Coach names a known tool; off, no spell call is made, no spell event is registered, no book is
 --                    made and the Coach is that of v0.15.0 (CA-10)   M16.R, on since v0.16.0 (owner's decision of 2026-12-06, SPEC-09 Q90)
+--   tactics          tactical advice (SPEC-04 §10): the tactical kinds of the ability table (control, interrupt, silence,
+--                    weaken, strip) in the book, the cast watch (Data/CastWatch.lua, the consumer "tactics" of the
+--                    plate registry), the *Tactics* section of /atw debug; from M17.4 the Coach's rules X1-X4.
+--                    Effective only with `classadvice` (Features.Tactics); off, no consumer of the registry, no call of
+--                    SPEC-04 §10.1, no tactical row in the book and the Coach is that of v0.16.0 (TA-13)
+--   M17.R, only with the answer of P16
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -75,6 +81,7 @@ local Features = {
 	preaggro = false,
 	platethreat = true,
 	classadvice = true,
+	tactics = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
@@ -86,6 +93,11 @@ end
 -- True while the threat on the plates is switched on: `platethreat` together with `plates` (SPEC-10 §15.12).
 function Features.PlateThreat()
 	return Features.platethreat == true and Features.plates == true
+end
+
+-- True while tactical advice is switched on: `tactics` together with `classadvice` (SPEC-04 §10, TA-13).
+function Features.Tactics()
+	return Features.tactics == true and Features.classadvice == true
 end
 
 if ns.addon then ns.addon.Features = Features end

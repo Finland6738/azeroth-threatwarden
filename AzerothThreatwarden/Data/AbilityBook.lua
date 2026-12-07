@@ -31,6 +31,13 @@
 -- Switch off, Coach off (switch or setting) or settings.advice.enabled off (CA-10): no listener of the readiness, no
 -- game event, no call of F1-F8, an empty book. A missing settings.advice.enabled reads as its default, on
 -- (Config.ADVICE_DEFAULTS).
+--
+-- Tactical tools (SPEC-04 §10.3, §10.4, §10.8; M17.3): with the `tactics` switch (Features.Tactics, only with
+-- `classadvice`) and settings.tactics.enabled not false (nil until M17.5: on), the rows of Abilities.TACTIC_ROWS join
+-- the class's rows; a tool keeps the row's `form`, `creatures`, `outdoors` and `removes`. AbilityBook.For(kind, form)
+-- gives the tools of a kind, or of one form of `control`; AbilityBook.Fits(tool, creature, outdoors) applies TA-09
+-- (a row with `creatures` only for a readable creature id of Abilities.CREATURE) and TA-10 (a row `outdoors` only for
+-- a readable true of IsOutdoors). Off: no tactical row, the book of v0.16.0 (TA-13).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -53,6 +60,7 @@ AbilityBook.READY_EVENTS = { "SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "UP
 AbilityBook.READY_STATES = { "ready", "not-ready", "not-readable" }
 AbilityBook.COACH_SETTING = "account.settings.coach.enabled"
 AbilityBook.ADVICE_SETTING = "account.settings.advice.enabled"
+AbilityBook.TACTICS_SETTING = "account.settings.tactics.enabled"
 
 AbilityBook.enabled = false     -- the Bus listeners are there (switch on, PLAYER_LOGIN)
 AbilityBook.active = false      -- the book reads (switch, Coach and setting on)
@@ -63,12 +71,15 @@ AbilityBook.registered = {}     -- game event -> true while registered
 AbilityBook.watched = nil       -- the tool checked again at the readiness events
 AbilityBook.also = {}           -- the tools the plates' advice uses or sets aside, checked again with it (M15.7)
 AbilityBook.alsoCount = 0
+AbilityBook.tactics = false     -- the tactical rows are in the book (switch `tactics` and its setting on)
 
 -- The rows of the class with what the last rebuild found: { row = <the table's row>, tool = <its tool>, status =
 -- "known", "not-known" or "not-readable", reason = the first reason of an unreadable answer }.
 AbilityBook.rows = {}
 -- kind -> the list of known tools, in table order (made once; refilled at each rebuild).
 AbilityBook.byKind = {}
+-- form of `control` -> the list of its known tools, in table order (M17.3; made once, refilled at each rebuild).
+AbilityBook.byForm = {}
 
 -- Counters for /atw debug (numbers only, CA-09).
 AbilityBook.stats = { rebuilds = 0, events = 0, checks = 0, deferred = 0, changes = 0 }
@@ -79,13 +90,19 @@ AbilityBook.shown = {}
 
 local stats, readyStats = AbilityBook.stats, AbilityBook.readyStats
 local KINDS = ns.Abilities and ns.Abilities.KINDS or { "drop", "lower", "taunt", "protect" }
-for _, kind in ipairs(KINDS) do
-	AbilityBook.byKind[kind] = {}
-	readyStats[kind] = { ready = 0, ["not-ready"] = 0, ["not-readable"] = 0 }
-	AbilityBook.shown[kind] = 0
+local TACTIC_KINDS = ns.Abilities and ns.Abilities.TACTIC_KINDS or {}
+local FORMS = ns.Abilities and ns.Abilities.FORMS or {}
+for _, list in ipairs({ KINDS, TACTIC_KINDS }) do
+	for _, kind in ipairs(list) do
+		AbilityBook.byKind[kind] = {}
+		readyStats[kind] = { ready = 0, ["not-ready"] = 0, ["not-readable"] = 0 }
+		AbilityBook.shown[kind] = 0
+	end
 end
+for _, form in ipairs(FORMS) do AbilityBook.byForm[form] = {} end
 
 local rowsClass = false      -- the class whose rows are in AbilityBook.rows (false: none yet)
+local rowsTactics = false    -- whether those rows hold the tactical ones
 local lastRebuild = nil      -- Compat.Now() of the last rebuild
 local rebuildWaiting = false -- a rebuild is due at the end of the second
 local lastCheck = nil        -- Compat.Now() of the last readiness check at an event
@@ -102,25 +119,30 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The book
 ---------------------------------------------------------------------------------------------------------------------
--- The rows of a class and their tools: made once per class (cold: a class changes at login only).
-local function makeRows(class)
+-- The rows of a class and their tools: made once per class (cold: a class changes at login only, the tactical rows
+-- with the switch or its setting). A tactical tool keeps its row's form, creatures, outdoors and removes (M17.3).
+local function makeRows(class, tactics)
 	local rows = AbilityBook.rows
 	for i = #rows, 1, -1 do rows[i] = nil end
 	AbilityBook.watched = nil   -- a tool of the old class is no tool of the book
 	local Abilities = ns.Abilities
 	if class and Abilities then
-		for _, row in ipairs(Abilities.ForClass(class)) do
+		for _, row in ipairs(Abilities.ForClass(class, tactics)) do
 			local tool = { row = row.row, kind = row.kind, id = false, area = row.area == true,
-				target = Abilities.Target(row), ready = false, usable = nil }
+				target = Abilities.Target(row), ready = false, usable = nil, form = row.form or false,
+				creatures = row.creatures or false, outdoors = row.outdoors == true, removes = row.removes or false }
 			rows[#rows + 1] = { row = row, tool = tool, status = "not-known", reason = false }
 		end
 	end
-	rowsClass = class or false
+	rowsClass, rowsTactics = class or false, tactics and true or false
 end
 
--- Empties the lists of the kinds (the tables stay).
+-- Empties the lists of the kinds and forms (the tables stay).
 local function clearKinds()
 	for _, list in pairs(AbilityBook.byKind) do
+		for i = #list, 1, -1 do list[i] = nil end
+	end
+	for _, list in pairs(AbilityBook.byForm) do
 		for i = #list, 1, -1 do list[i] = nil end
 	end
 end
@@ -166,7 +188,11 @@ function AbilityBook.Rebuild()
 	local changed = false
 	if class ~= AbilityBook.class then changed = true end
 	AbilityBook.class, AbilityBook.classReason = class, class and nil or why
-	if (class or false) ~= rowsClass then makeRows(class) end
+	local tactics = AbilityBook.tactics
+	if (class or false) ~= rowsClass or tactics ~= rowsTactics then
+		makeRows(class, tactics)
+		changed = true
+	end
 	local knownReadable, anySecret, anyMissing = false, why == "secret", why == "missing"
 	clearKinds()
 	for _, entry in ipairs(AbilityBook.rows) do
@@ -183,6 +209,8 @@ function AbilityBook.Rebuild()
 		if id then
 			local list = AbilityBook.byKind[tool.kind]
 			if list then list[#list + 1] = tool end
+			local forms = tool.form and AbilityBook.byForm[tool.form]
+			if forms then forms[#forms + 1] = tool end
 		end
 	end
 	if AbilityBook.watched and not AbilityBook.watched.id then AbilityBook.watched = nil end
@@ -193,12 +221,32 @@ function AbilityBook.Rebuild()
 	return changed
 end
 
--- The known tools of a kind, in table order (the book's own list: read it, never keep or change it). An empty list
--- for an unknown kind or while the book does not read.
+-- The known tools of a kind, in table order (the book's own list: read it, never keep or change it); with `form`, the
+-- tools of that form of `control` only. An empty list for an unknown kind or form, while the book does not read, and
+-- for a tactical kind while the tactical rows are not in the book.
 local EMPTY = {}
-function AbilityBook.For(kind)
+function AbilityBook.For(kind, form)
 	if not AbilityBook.active then return EMPTY end
+	if not AbilityBook.tactics and ns.Abilities and ns.Abilities.IsTactic(kind) then return EMPTY end
+	if form ~= nil then
+		if kind ~= "control" then return EMPTY end
+		return AbilityBook.byForm[form] or EMPTY
+	end
 	return AbilityBook.byKind[kind] or EMPTY
+end
+
+-- Whether a tool may be shown for a mob (TA-09, TA-10): `creature` is the readable creature id of the mob (nil when
+-- unknown), `outdoors` the readable answer of IsOutdoors (nil when unknown). A tool with `creatures` fits only a
+-- readable id of Abilities.CREATURE for one of its words (none before P16, SPEC-09 Q98); a tool `outdoors` only a
+-- readable true. Any other tool fits.
+function AbilityBook.Fits(tool, creature, outdoors)
+	if type(tool) ~= "table" then return false end
+	if tool.outdoors and outdoors ~= true then return false end
+	if tool.creatures then
+		local Abilities = ns.Abilities
+		return Abilities ~= nil and Abilities.FitsCreature(tool, creature)
+	end
+	return true
 end
 
 -- How many tools the book knows now (the card's line of M16.5).
@@ -298,11 +346,18 @@ end
 
 local function empty()
 	clearKinds()
-	makeRows(nil)
+	makeRows(nil, false)
 	AbilityBook.class, AbilityBook.classReason, AbilityBook.watched = nil, "off", nil
 	AbilityBook.WatchAlso(AbilityBook.also, 0)
 	rebuildWaiting, checkWaiting, lastRebuild, lastCheck = false, false, nil, nil
 end
+
+-- Whether the tactical rows belong in the book: the `tactics` switch (with `classadvice`) and its setting (TA-13).
+local function tacticsOn()
+	return ns.Features ~= nil and ns.Features.Tactics ~= nil and ns.Features.Tactics()
+		and setting(AbilityBook.TACTICS_SETTING)
+end
+AbilityBook.TacticsOn = tacticsOn
 
 -- Matches the reading with the switch and the settings. Returns whether the book reads.
 function AbilityBook.Refresh()
@@ -311,8 +366,11 @@ function AbilityBook.Refresh()
 	AbilityBook.why = why
 	local was = AbilityBook.active
 	AbilityBook.active = why == nil
+	local tactics = AbilityBook.active and tacticsOn() and true or false
+	local tacticsChanged = tactics ~= AbilityBook.tactics
+	AbilityBook.tactics = tactics
 	setEvents(AbilityBook.active)
-	if AbilityBook.active and not was then
+	if AbilityBook.active and (not was or tacticsChanged) then
 		AbilityBook.Rebuild()
 	elseif not AbilityBook.active and was then
 		local had = AbilityBook.class ~= nil or #AbilityBook.rows > 0
@@ -389,7 +447,10 @@ for _, event in ipairs(AbilityBook.READY_EVENTS) do handlers[event] = checkSoon 
 local bus = {
 	CONFIG_LOADED = function() AbilityBook.Refresh() end,
 	CONFIG_CHANGED = function(path)
-		if path == AbilityBook.COACH_SETTING or path == AbilityBook.ADVICE_SETTING then AbilityBook.Refresh() end
+		if path == AbilityBook.COACH_SETTING or path == AbilityBook.ADVICE_SETTING
+			or path == AbilityBook.TACTICS_SETTING then
+			AbilityBook.Refresh()
+		end
 	end,
 }
 AbilityBook.BUS_EVENTS = { "CONFIG_LOADED", "CONFIG_CHANGED" }
@@ -446,16 +507,18 @@ function AbilityBook.DebugLines()
 		else
 			what = existence(row) == "does not exist" and "does not exist" or "not known"
 		end
-		lines[#lines + 1] = ("%s %s%s: %s"):format(row.row, row.kind, row.area and " (area)" or "", what)
+		lines[#lines + 1] = ("%s %s%s%s: %s"):format(row.row, row.kind, row.form and (" " .. row.form) or "",
+			row.area and " (area)" or "", what)
 	end
-	local ready = {}
-	for _, kind in ipairs(KINDS) do
-		local c = readyStats[kind]
-		ready[#ready + 1] = ("%s %d/%d/%d"):format(kind, c.ready, c["not-ready"], c["not-readable"])
+	local ready, shown = {}, {}
+	for _, list in ipairs({ KINDS, AbilityBook.tactics and TACTIC_KINDS or EMPTY }) do
+		for _, kind in ipairs(list) do
+			local c = readyStats[kind]
+			ready[#ready + 1] = ("%s %d/%d/%d"):format(kind, c.ready, c["not-ready"], c["not-readable"])
+			shown[#shown + 1] = kind .. " " .. AbilityBook.shown[kind]
+		end
 	end
 	lines[#lines + 1] = "ready / not ready / not readable: " .. table.concat(ready, ", ")
-	local shown = {}
-	for _, kind in ipairs(KINDS) do shown[#shown + 1] = kind .. " " .. AbilityBook.shown[kind] end
 	lines[#lines + 1] = "shown: " .. table.concat(shown, ", ")
 	lines[#lines + 1] = ("rebuilds %d · events %d (deferred %d) · checks %d · changes %d · spell calls %d"):format(
 		stats.rebuilds, stats.events, stats.deferred, stats.checks, stats.changes, Compat.Spell.stats.calls)

@@ -453,7 +453,7 @@ end
 -- The bar of the entry's cast: filled once per cast (`force`: again, the plate was drawn anew), hidden without one.
 local function castBar(p, e, force)
 	local kind = e.cast
-	if not kind then
+	if not kind or not Registry.castsWanted then   -- casts registered for another consumer only (M17.3): no bar
 		hideCast(p)
 		return
 	end
