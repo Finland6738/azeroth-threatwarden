@@ -5,6 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### For a later release (`v0.18.0`, behind the `callicons` switch)
+
+- M18.2: probe check **P17**, the mob's identity on the enemy nameplates (`tools/probe/AzTw_Probe/Checks_Identity.lua`,
+  development only, never distributed; the addon is unchanged). With `/atwp watch on` the probe reads, when an enemy
+  plate appears and every second in a fight (at most 8 readings a second), whether the game gives the mob's GUID
+  (readable, `nil` or secret) and what `C_Secrets.ShouldUnitIdentityBeSecret` predicted; for a readable GUID its type,
+  its form (fields, length of the spawn, hexadecimal) and the npc number; whether one plate ever gave another GUID
+  without being removed. With its own copy of the rule of SPEC-10 §16 (the constants and the 12 icons of the Q102
+  proposal) it counts the preferred icon of each mob per pull, and `/atwp run P17` during a pull applies the rule of
+  the clash to the enemy plates in combat and saves the pairs *npc number and icon* (for example `1234 2 Wave`), so two
+  players who run it in the same pull compare their exports line by line; `/atwp note P17 pair A` labels the run and
+  `/atwp note P17 pair A same|differs` writes the comparison. The GUID never leaves memory: never saved, logged,
+  exported or printed, and neither is the stable value. `tools/check_probe.py` now fails if P17 names a call that
+  sends a message, casts, targets, writes or asks a position, if `UnitGUID` or a `guid` name appears outside its guid
+  section, or if that section saves, logs, counts, prints or returns a GUID. Nothing verified in game yet.
+
 ### Planned (2026-12-06, nothing is built yet)
 
 - M18.1: specification and feasibility of **call icons** (SPEC-10 §16, ADR 0027; nothing is built yet). Each client picks the icon of a loose mob on its own from the mob's GUID, which the server gives the same to everyone: a fixed calculation on the GUID's spawn part gives a preferred icon of the glossary, and a fixed rule settles two loose mobs that want the same icon (the lower number keeps it, the other takes the next free one), so two players who see the same loose mobs see the same icons, with no message between them. A mob is *loose* when the unit holding it is known and is not a designated tank, whatever your own badge says. No icon, never a guessed one, when the game hides the mob's identity, when who holds it is not known, when no tank is known, or when a pet holds it. The icon goes away at once when a tank holds the mob. It sits in its own row above the advice of the plate, and in the Dungeon Focus; never in chat, the Coach strip, reports or exports, and a GUID never leaves memory. New probe question P17 (the mob's identity on the plates, two players in the same pull); planned settings `settings.plates.callIcons` and `callIconsWindow`, no new schema; open questions Q107–Q108.

@@ -19,6 +19,11 @@
      distance: UnitDistanceSquared is named once, between the "distance: begin" and "distance: end" lines, and the
      variable `distance` appears only there, in its declaration from Call(...), in kindOnly(distance) and in
      `distance = nil`.
+  8. P17 (Checks_Identity.lua, M18.2) never casts, targets, writes, sends or asks a position (the list of P16, plus the
+     calls that send a message and UnitTokenFromGUID), and keeps the GUID in memory only: UnitGUID is named once,
+     between the "guid: begin" and "guid: end" lines; outside them no name starts with `guid`; inside them nothing
+     saves, logs, counts or prints (no Probe, store, bump, sub, logLine, out, print, AzTw_ProbeDB) and no `return`
+     names a `guid` variable.
 
 Usage: python -I -X utf8 tools/check_probe.py [--require]
   --require   fail, instead of skipping, when no Lua 5.1 compiler is available.
@@ -62,6 +67,15 @@ DISTANCE_BEGIN, DISTANCE_END = "-- distance: begin", "-- distance: end"
 # The only lines where the variable `distance` may appear, all inside the distance section.
 DISTANCE_LINES = (r"^\s*local\s+\w+\s*,\s*distance\s*,[\w\s,]*=\s*Call\(", r"kindOnly\(distance\)",
                   r"^\s*distance\s*=\s*nil\s*$")
+# P17 reads the identity of the enemy plates and never acts or sends (SPEC-08 P17, ADR 0001, ADR 0027).
+P17_FILE = "Checks_Identity.lua"
+P17_NEVER = P16_NEVER + ("UnitTokenFromGUID", "SendAddonMessage", "SendChatMessage", "C_ChatInfo",
+                         "RegisterAddonMessagePrefix", "SendAddonMessageLogged")
+GUID_CALL = "UnitGUID"
+GUID_BEGIN, GUID_END = "-- guid: begin", "-- guid: end"
+GUID_NAME = re.compile(r"(?<![\w])guid\w*")
+# What the guid section never names: everything that saves, logs, counts or prints.
+GUID_SECTION_NEVER = ("Probe", "store", "bump", "bumpCapped", "sub", "logLine", "out", "print", "AzTw_ProbeDB")
 
 
 def lupa_compiler():
@@ -189,6 +203,32 @@ def check_p16(problems, source):
                         "drop it (distance = nil)")
 
 
+def check_p17(problems, source):
+    name = P17_FILE
+    for used in names_used(source, P17_NEVER):
+        problems.append(f"{name}: names {used}: P17 never casts, targets, writes, sends or asks a position "
+                        "(SPEC-08 P17)")
+    parts = marked_section(problems, name, source, GUID_BEGIN, GUID_END)
+    if parts is None:
+        return
+    inside, outside = parts
+    if names_used(outside, (GUID_CALL,)):
+        problems.append(f"{name}: names {GUID_CALL} outside the guid section")
+    found = GUID_NAME.search(code_only(outside))
+    if found:
+        problems.append(f"{name}: names {found.group(0)} outside the guid section: the GUID stays in memory there "
+                        "(SPEC-08 P17)")
+    code = code_only(inside)
+    calls = [line for line in code.splitlines() if re.search(r"(?<![\w])" + GUID_CALL + r"(?![\w])", line)]
+    if len(calls) != 1:
+        problems.append(f"{name}: {GUID_CALL} must be named once, in the guid section (SPEC-08 P17)")
+    for used in names_used(inside, GUID_SECTION_NEVER):
+        problems.append(f"{name}: the guid section names {used}: it never saves, logs, counts or prints (SPEC-08 P17)")
+    for line in code.splitlines():
+        if re.search(r"(?<![\w])return(?![\w])", line) and GUID_NAME.search(line):
+            problems.append(f"{name}: the guid section returns a GUID: {line.strip()} (SPEC-08 P17)")
+
+
 def check(problems, require=False):
     if not os.path.isdir(PROBE):
         problems.append("tools/probe/AzTw_Probe/ is missing")
@@ -224,8 +264,10 @@ def check(problems, require=False):
             problems.append(f"{name}: names {DRAW_WRITE}: only the swirl trial of P15 ({P15_FILE}) draws a cooldown")
         if name == P16_FILE:
             check_p16(problems, source)
+        if name == P17_FILE:
+            check_p17(problems, source)
     for needed, check_id in ((P13_FILE, "P13, M13.2"), (P14_FILE, "P14, M14.2"), (P15_FILE, "P15, M16.2"),
-                             (P16_FILE, "P16, M17.2")):
+                             (P16_FILE, "P16, M17.2"), (P17_FILE, "P17, M18.2")):
         if needed not in lua_files:
             problems.append(f"tools/probe/AzTw_Probe/{needed} is missing ({check_id})")
 

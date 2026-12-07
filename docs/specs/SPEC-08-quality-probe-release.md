@@ -11,6 +11,8 @@
 > nel probe in **M16.2** (2026-12-04).
 > P16 (lanci dei nemici, portate dei membri, aure e tipi di creatura, per i consigli tattici di M17) aggiunta in
 > **M17.1** (2026-12-06) e scritta nel probe in **M17.2** (2026-12-07).
+> P17 (l'identità del mob sulle targhe, per le icone di chiamata di M18) aggiunta in **M18.1** (2026-12-07) e scritta
+> nel probe in **M18.2** (2026-12-07).
 
 ## 1. Probe M0
 
@@ -726,6 +728,42 @@ una targa nemica in combattimento, o se una nota `pair` dice che le coppie non c
 contesto letto le risposte leggibili sono meno di tutte; `todo` finché mancano le letture in `dungeon` in combattimento
 o la nota `pair`; *supportato* altrimenti. `tools/check_probe.py` fallisce se un GUID finisce in un campo salvato o
 nell'esportazione (come P9: la variabile del GUID solo in memoria, fra le righe `guid: begin` e `guid: end`).
+
+**Come la legge il probe (M18.2).** `Checks_Identity.lua` ha la sua copia della regola di SPEC-10 §16: le costanti
+`PRIME` (65521) e `MIX` (40503), le 12 icone della proposta di Q102 nell'ordine del glossario (*Flame*, *Wave*, *Leaf*,
+*Bolt*, *Bell*, *Key*, *Feather*, *Hammer*, *Tower*, *Horn*, *Rose*, *Snow*: nomi solo per l'esportazione, l'indice è
+quello che conta), `Value`, `Prefer` e `Assign` come §16.3 e §16.5 (l'ordine a pari valore è quello dei byte della
+chiave `mob:` + GUID, mai quello della lingua del client). **Il GUID** esiste solo fra le righe `guid: begin` e
+`guid: end`: lì si legge (`UnitGUID`, una sola volta nel file), se ne calcola la forma byte per byte, resta in due
+tabelle in memoria (il GUID di ogni token fino a `NAME_PLATE_UNIT_REMOVED` o a un nuovo `NAME_PLATE_UNIT_ADDED` dello
+stesso token; i mob del pull con la loro preferita fino alla fine del combattimento) e si ordina per la regola dello
+scontro; le funzioni di quella parte restituiscono solo generi, forme, numeri dell'npc e indici di icone.
+`tools/check_probe.py` controlla che fuori da quelle righe non ci siano `UnitGUID` né un nome che comincia con `guid`,
+che dentro non ci siano chiamate che salvano, scrivono nel log, contano o stampano (`Probe`, `store`, `bump`, `sub`,
+`logLine`, `out`, `print`, `AzTw_ProbeDB`) né un `return` con un nome `guid`, e che il file non nomini funzioni che
+mandano messaggi (`SendAddonMessage`, `SendChatMessage`, `C_ChatInfo`…), `UnitTokenFromGUID` o l'elenco di P16.
+**Identità**: con `/atwp watch on`, a `NAME_PLATE_UNIT_ADDED` di una targa che non è amica (`UnitCanAttack` chiesto
+una volta per comparsa) e, con il giocatore in combattimento, ogni secondo per ogni targa nemica (a rotazione, al più
+8 letture al secondo in tutto; fuori dal combattimento solo le targhe non ancora lette); per ogni lettura la previsione,
+il genere della risposta (`string`, `nil`, `secret`, `error`, `missing`, `empty`), il tipo (`Creature`, `Vehicle`,
+`Player`…, al più 12), la forma (`spawn <cifre> hex`, `spawn <cifre> not hex` o `fields <n>`), il motivo senza valore
+(`not-creature`, `form`), quante con il numero dell'npc e l'accordo con la previsione (`agree`, `wrong: said secret,
+readable`, `wrong: said readable, secret`, o `prediction <genere>, GUID <genere>` quando una delle due non parla di
+segretezza: un `nil` con la previsione *leggibile* non è un errore della previsione). **Stabilità**: per token
+`first`, `same`, `changed`, `lost <genere>`. **Icone**: a ogni pull (fra `PLAYER_REGEN_DISABLED` e `_ENABLED`) i mob
+distinti letti con la loro preferita, salvati come riga del pull (al più 20) con il numero di mob e quanti condividono
+una preferita; a `/atwp run P17` il probe legge **tutte** le targhe che non sono amiche (un comando solo, fuori dal
+limite di 8 al secondo) e mette nell'insieme quelle con `UnitAffectingCombat` vero, o non leggibile con il giocatore in
+combattimento; la riga del run (al più 12) ha l'insieme, le icone date, quante nella seconda passata, quante `full`,
+quante senza identità o con un'altra forma, e le coppie ordinate per numero dell'npc e indice
+(`1234 2 Wave, 1234 9 Tower, 1235 3 Leaf, 2001 10 Horn`, al più 40). **Note**: `/atwp note P17 pair <lettera>` mette la
+lettera sull'ultimo run; `/atwp note P17 pair <lettera> same` (o `differs`) scrive il confronto, e un `differs` non si
+cancella con un `same` successivo. La **proposta del verdetto** conta le letture *in un combattimento in un dungeon*
+(le chiavi `dungeon:combat`); *parzialmente* anche se un token ha cambiato GUID senza essere tolto o se un GUID di
+creatura ha un'altra forma (lo spawn non di 1–16 cifre esadecimali), come chiede la riga *Supportato* della tabella.
+L'esportazione ha l'intestazione delle icone (n, PRIME, MIX, l'ordine), i contatori per contesto, le righe dei pull e
+dei run e le note `pair`. Il log `P17` ha il timbro di contesto e una riga per la prima lettura di ogni targa in ogni
+contesto e per ogni cambio, al più 80 per contesto. Mai un GUID, un valore stabile, un nome di giocatore o di mob.
 
 ## 2. Test offline
 

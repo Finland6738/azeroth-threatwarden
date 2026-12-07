@@ -11,8 +11,8 @@ two mobs, different from each other, without any addon message; each icon goes a
 mob whose identity or holder the client cannot read shows **no** icon, never a guessed one; no icon looks like a
 game icon.
 
-*State (2026-12-07): M18.1 done (the specification, SPEC-10 §16; probe question P17 in SPEC-08 §1; ADR 0027). Nothing
-is built yet.*
+*State (2026-12-07): M18.1 done (the specification, SPEC-10 §16; probe question P17 in SPEC-08 §1; ADR 0027); M18.2
+done (P17 in the probe, not run in the game). Nothing of the addon is built yet.*
 
 > **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
 > più facile chiamare il target (le icone non devono essere icone già in uso nel gioco)» (*we could also add icons with
@@ -109,10 +109,27 @@ are those of the release before and nothing more is read.
   each mob (its glossary name, never the GUID), so two players running P17 in the same pull can compare their exports
   and say whether they match.
 - Done when:
-  - [ ] The probe offers P17 offline with the context stamp and the export as the other checks; the export holds no
+  - [x] The probe offers P17 offline with the context stamp and the export as the other checks; the export holds no
     GUID.
 - Tests: the probe's own checks and its mock run.
 - Real client: P17 itself, run by the owner with a second player in the same dungeon.
+- *Done (offline, 2026-12-07): `Checks_Identity.lua` (in the TOC, probe version 18.2.0) with P17 as SPEC-08 §1 writes
+  it. Read only, nothing sent, in three parts: with `/atwp watch on`, at each enemy plate that appears and every second
+  in a fight (at most 8 readings a second), `ShouldUnitIdentityBeSecret` and the kind of the `UnitGUID` answer, with the
+  type, the form (fields, spawn length, hexadecimal) and the npc number of a readable GUID and whether the prediction
+  agreed; the GUID of each token kept in memory and compared until the token goes; the probe's own copy of
+  `CallIcons.Value`, `Prefer` and `Assign` (PRIME 65521, MIX 40503, the 12 icons of the Q102 proposal) giving the
+  preferred icon of each mob, counted per pull, and at `/atwp run P17` the rule of the clash on the enemy plates in
+  combat, saved as sorted pairs *npc number, index and name of the icon*. Notes `pair <letter>` (labels the last run)
+  and `pair <letter> same|differs`. Proposes the verdict of SPEC-08 P17. The GUID lives only between the
+  `guid: begin` and `guid: end` lines, which never save, log, count, print or return it; `tools/check_probe.py`
+  checks that, and that `UnitGUID` and any `guid` name stay inside and nothing sends a message. P17 stub in the
+  registry; P1's census unchanged (108 APIs: P17 uses none that is not listed). Guide and the P17 row of the release
+  checklist. Smoke-tested against the throwaway mock client: the vectors of SPEC-10 §16.3, the example of §16.5 (the
+  same pairs whatever the order of the plates, and the pairs of a client without mob A), the GUID secret in a dungeon
+  or only in a raid, `nil` in a party, the prediction wrong, a token that changes mob, a spawn with a `G`, the pair
+  noted *differs*, 20 plates under the 8-a-second budget with 8 mobs left *full*, missing APIs; no GUID piece, stable
+  value or mob name saved, exported or printed. Not run in the game.*
 
 ### M18.3 — The icon set and the glossary
 - Branch: `step/m18-3-icon-set`

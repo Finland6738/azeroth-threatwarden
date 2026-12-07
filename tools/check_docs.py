@@ -14,7 +14,8 @@
   8. The probe addon (tools/check_probe.py): Lua 5.1 syntax (when lupa or luac exists), TOC, never distributed, no
      CVar written, P13 never asks a position or a distance, P14 writes a game frame only inside its alpha trial, P15
      never casts and draws a cooldown only on its own widget inside its swirl trial, P16 never casts, targets, writes or
-     asks a position and keeps only the kind of a distance.
+     asks a position and keeps only the kind of a distance, P17 never sends and keeps the GUID in memory only, inside
+     its guid section.
 
 Usage: python -I -X utf8 tools/check_docs.py      (exit code 0 = all good, 1 = problems, listed one per line)
 """

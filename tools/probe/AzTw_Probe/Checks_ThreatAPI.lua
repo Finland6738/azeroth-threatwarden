@@ -598,7 +598,7 @@ end)
 -- P1: client and interface
 ----------------------------------------------------------------------------------------------------------------------
 
--- What P2-P16 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
+-- What P2-P17 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
 local CENSUS = {
     "UnitDetailedThreatSituation", "UnitThreatSituation", "UnitThreatPercentageOfLead", "UnitThreatLeadSituation",
     "GetThreatStatusColor", "IsThreatWarningEnabled", "issecretvalue", "canaccessvalue", "issecrettable",
@@ -635,6 +635,8 @@ local CENSUS = {
     "UnitInRange", "UnitDistanceSquared", "C_UnitAuras.GetAuraSlots", "C_UnitAuras.GetAuraDataBySlot",
     "C_UnitAuras.GetUnitAuraBySpellID", "C_Secrets.ShouldAurasBeSecret", "C_Secrets.ShouldUnitAuraSlotBeSecret",
     "UnitCreatureType", "IsIndoors", "IsOutdoors",
+    -- P17 (M18.2) adds no API: UnitGUID, C_Secrets.ShouldUnitIdentityBeSecret, UnitCanAttack, UnitAffectingCombat and
+    -- UnitExists are already listed above.
 }
 
 local function censusEntry(path)

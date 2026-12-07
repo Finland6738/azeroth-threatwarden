@@ -9,9 +9,11 @@ of [M13](../roadmap/M13-pre-aggro.md) ([SPEC-08 P13](../specs/SPEC-08-quality-pr
 **P14** (enemy nameplates and the game's plate frames) for *Plateswarden* of [M14](../roadmap/M14-nameplates.md)
 ([SPEC-08 P14](../specs/SPEC-08-quality-probe-release.md#p14--targhe-dei-nemici-unità-segreti-e-riquadri-del-gioco)),
 **P15** (known spells and cooldowns) for the class-aware advice of [M16](../roadmap/M16-class-advice.md)
-([SPEC-08 P15](../specs/SPEC-08-quality-probe-release.md#p15--incantesimi-conosciuti-e-cooldown)), and **P16** (enemy
+([SPEC-08 P15](../specs/SPEC-08-quality-probe-release.md#p15--incantesimi-conosciuti-e-cooldown)), **P16** (enemy
 casts, group ranges, enemy auras and creature types) for the tactical advice of [M17](../roadmap/M17-tactical-advice.md)
-([SPEC-08 P16](../specs/SPEC-08-quality-probe-release.md#p16--lanci-portate-aure-e-tipi-di-creatura)).
+([SPEC-08 P16](../specs/SPEC-08-quality-probe-release.md#p16--lanci-portate-aure-e-tipi-di-creatura)), and **P17** (the
+mob's identity on the enemy nameplates) for the call icons of [M18](../roadmap/M18-call-icons.md)
+([SPEC-08 P17](../specs/SPEC-08-quality-probe-release.md#p17--lidentità-del-mob-sulle-targhe)).
 
 > **Status: P1–P12 written (M0.6).** The probe installs and loads, lists P1–P12, stores notes and exports; P1–P4
 > (client, threat functions, secret values, the tank and DPS trial), P5, P6, P9 (units and mobs, threat events, GUIDs
@@ -21,8 +23,9 @@ casts, group ranges, enemy auras and creature types) for the tactical advice of 
 > game's plate frames, with the only command of the probe that writes to a game frame, the alpha trial
 > ([P14](#p14-m142)). **P15 written (M16.2)**: the spells your character knows and their cooldowns, with the swirl
 > drawn on an icon of the probe's own ([P15](#p15-m162)). **P16 written (M17.2)**: enemy casts and whether they can be
-> interrupted, the range of your group members, enemy auras and creature types ([P16](#p16-m172)). Nothing has been
-> verified in the real client yet.
+> interrupted, the range of your group members, enemy auras and creature types ([P16](#p16-m172)). **P17 written
+> (M18.2)**: whether the game gives the identity of the enemy plates in a fight, and which call icon each mob would get
+> ([P17](#p17-m182)). Nothing has been verified in the real client yet.
 
 ## What the probe is
 
@@ -39,6 +42,8 @@ casts, group ranges, enemy auras and creature types) for the tactical advice of 
   ([P14](#p14-m142)). P15 never casts a spell or uses an action: you use the abilities yourself when the guide asks;
   its swirl trial (`/atwp run P15 draw`) draws on an icon that belongs to the probe, not to the game. P16 only reads:
   it never asks where an enemy is, and of the distance to a group member it keeps only whether the game answered.
+  P17 only reads too: the identity of a mob (its GUID) stays in the probe's memory and is never saved or shown; what
+  you send back is the npc number and the icon.
 - Results are saved in `AzTw_ProbeDB` as `{id, verdict, details, build, context, time}` (verdict: `supported`,
   `partial`, `not supported` or `todo`), plus one log per check. `context` is the stamp of SPEC-08 §1.2.
 - Error texts and notes are scrubbed of GUIDs and of the names the probe has seen through a unit token (you, your
@@ -56,7 +61,7 @@ casts, group ranges, enemy auras and creature types) for the tactical advice of 
 
    It copies `tools/probe/AzTw_Probe/` into that folder and nothing else.
 3. In game, `/reload` (restart the client the first time, so that it sees the new folder). The chat shows
-   "AzTw Probe: loaded", and `/atwp` lists P1–P16. If it does not load, enable "Load out of date AddOns" and send the
+   "AzTw Probe: loaded", and `/atwp` lists P1–P17. If it does not load, enable "Load out of date AddOns" and send the
    exact error.
 
 Run the installer again after every update of the probe, then `/reload`. The results in `AzTw_ProbeDB` survive the
@@ -69,7 +74,7 @@ P7, `/atwp note P7 taunt`).
 
 | Command | Step | What it does |
 |---|---|---|
-| `/atwp` or `/atwp list` | M0.2 | Lists P1–P16 with a short description and the last verdict |
+| `/atwp` or `/atwp list` | M0.2 | Lists P1–P17 with a short description and the last verdict |
 | `/atwp run <id>` | M0.2 | Runs one check now, for example `/atwp run P2`; checks that need a fight start their readings by themselves while active |
 | `/atwp export` | M0.2 | Opens a movable frame with all results and logs as plain text, already selected: press Ctrl+C and paste it back |
 | `/atwp note <id> <text>` | M0.2 | Stores a free-text observation, for example `/atwp note P4 melee`; never write player or guild names in it |
@@ -77,7 +82,7 @@ P7, `/atwp note P7 taunt`).
 | `/atwp help` | M0.2 | Prints the commands your version has |
 | `/atwp ctx <label>` | M0.3 | Labels the current context (`solo`, `party`, `dungeon`, `raid`, `bg`…); every reading also carries the context the probe detects by itself. `/atwp ctx` alone prints the current stamp, `/atwp ctx clear` removes the label |
 | `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13, in and out of combat those of P14, and the range,
-aura and creature type readings of P16 (auras only in a fight). It stays on across `/reload` until `/atwp watch off` |
+aura and creature type readings of P16 (auras only in a fight) and the identity readings of P17. It stays on across `/reload` until `/atwp watch off` |
 | `/atwp run P14 hide` / `/atwp run P14 stop` | M14.2 | Starts the P14 alpha trial (the game's enemy nameplates transparent for 60 s, then given back by themselves) / ends it earlier ([P14](#p14-m142)) |
 | `/atwp run P15 watch` / `/atwp run P15 draw` | M16.2 | Reads your tools once a second for 20 s (use one of them meanwhile) / shows for 30 s an icon of the probe with the game's cooldown swirl of one tool you know, to compare with your action bar ([P15](#p15-m162)) |
 | `/atwp perf [hz] [units] [mobs]` | M0.6 | P10: times the threat reading at 2, 5 and 10 Hz with 5, 10 and 40 units on 1 mob (or the given rate, units and mobs), 30 seconds each; it stops by itself. `/atwp perf stop` stops it earlier |
@@ -98,6 +103,7 @@ ones your version has.
 | M14.2 | P14 | `Checks_Plates.lua` |
 | M16.2 | P15 | `Checks_Spells.lua` |
 | M17.2 | P16 | `Checks_Tactics.lua` |
+| M18.2 | P17 | `Checks_Identity.lua` |
 
 ## P1–P4 (M0.3)
 
@@ -364,6 +370,37 @@ What to expect and what to send back:
   would set them. The log `P16` has one line per plate, member and creature type when its reading changes. Send the
   whole text, and say which characters (class, role) you played.
 
+## P17 (M18.2)
+
+P17 answers the question of the call icons of [M18](../roadmap/M18-call-icons.md): whether the game gives an addon the
+**identity of the enemy plates** (the mob's GUID) **in a fight**, in the open world, in a dungeon and in a raid, and
+whether two players who run Threatwarden in the same pull would see **the same icon on the same mob**. The rules are in
+[SPEC-10 §16](../specs/SPEC-10-nameplates.md#16-le-icone-di-chiamata-m18) (Italian). The probe sends nothing to the
+other player: each of you runs it alone, and you compare the two exports afterwards. Keep the **enemy nameplates
+shown** and `/atwp watch on` all the time. For the comparison you need **a second player with the probe** in the same
+dungeon.
+
+| Check | What you do | What it records |
+|---|---|---|
+| P17 | `/atwp watch on` once. Fight a few mobs alone in the open world. In a **dungeon**, both players with the probe: in the middle of a pull with three or more mobs, both type `/atwp run P17` (at about the same moment, while all the mobs are still alive); then both type `/atwp note P17 pair A` (B for the next pull, and so on). After the pull, compare the line `run … pair A` of the two exports (the list after the colon): if the two lists are the same, both write `/atwp note P17 pair A same`, otherwise `/atwp note P17 pair A differs`. Do it on three trash pulls and a boss; in a **raid** too, if you can | When an enemy plate appears and every second in a fight (at most 8 readings a second): whether the game gives the mob's identity (readable, nothing, or secret) and whether its own prediction said so; for a readable one its type (*Creature*, *Vehicle*…), its form and the npc number (the same for every copy of a mob: not personal data); whether a plate ever showed another mob without going away. For each pull, how many mobs would prefer each icon. At each `/atwp run P17`: the icon each enemy in the fight would get by the rule of the clash, as pairs *npc number and icon*, such as `1234 2 Wave`. Never the GUID itself |
+
+What to expect and what to send back:
+
+- The proposed verdict: `supported` when the identity was readable on every reading in a dungeon fight (and in the
+  other contexts you played), the prediction never disagreed, no plate changed mob, every creature had the known form,
+  and a `pair … same` note exists. `partial` when some readings were not readable (for example only in a raid), the
+  prediction was wrong, a plate changed mob or a creature had another form. `not supported` when the identity was
+  never readable in a dungeon fight, or a pair note says `differs`. It stays `todo` until you have readings in a dungeon
+  fight and a `pair … same` note.
+- The two lists of a pair can differ for a good reason: if one of you did not see a mob's plate (it was behind you or
+  too far), that player's list misses that mob, and one other mob may then have another icon (the rule of the clash,
+  SPEC-10 §16.5). Write `differs` anyway, and say in a note what you think happened
+  (`/atwp note P17 pair A one plate missing`); M18.R reads the two exports.
+- `/atwp export` adds the order of the 12 icons the probe uses (with the two constants of the rule), per context the
+  answers, predictions, types and forms, the plates that changed mob, the preferred icons per pull, every run with its
+  pairs, and the pair notes. The log `P17` has one line per plate when its reading changes. Send the whole text of
+  **both** players, and say which of you is which.
+
 ## In-game procedure per context
 
 Do the contexts in this order; each one assumes the probe is installed and `/atwp watch on` was run once. At the end of
@@ -383,6 +420,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 8 | Enemy nameplates shown, near hostile, neutral and tapped mobs (an elite or a rare if you find one): `/atwp run P14`, pull one. Then `/console taintLog 1`, `/atwp run P14 hide`, click two or three hidden plates, pull a mob while the trial runs, wait for the end message; `/atwp run P14`. At the end of the session read the taint log and turn it off as [P14](#p14-m142) says | P14 |
 | 9 | With a character that knows a tool of the table: `/atwp run P15`; pull a mob, `/atwp run P15 watch`, use the tool; a warrior or druid also once in the wrong stance or form; then `/atwp run P15 draw` while the tool is on cooldown and `/atwp note P15 swirl same` (or `differs`, `none`) | P15 |
 | 10 | Enemy nameplates shown: `/atwp run P16` near mobs (outdoors), then fight a mob that casts | P16 |
+| 11 | Enemy nameplates shown: fight two or three mobs together; during the fight `/atwp run P17` | P17 |
 
 ### Party (open world, 2–5 players)
 
@@ -410,7 +448,8 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 6 | Before a trash pack: `/atwp run P14`, then `/atwp run P14 hide`, click a hidden plate and pull while the trial runs; before the boss `/atwp run P14 hide` again and pull it (the trial lasts 60 s: start it just before the pull) | P14 |
 | 7 | Before a pull `/atwp run P15`; on trash and again during the boss `/atwp run P15 watch` and use a tool of the table; once `/atwp run P15 draw` with the tool on cooldown | P15 |
 | 8 | Before a pull with casters `/atwp run P16`, then pull; interrupt a cast if you can; after it `/atwp note P16 lock same` (or `differs`); once out of combat walk away from the tank and `/atwp note P16 tank far`; a boss fight too | P16 |
-| 9 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`, `P15`, `P16`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
+| 9 | With a second player who has the probe: in the middle of three trash pulls and of a boss, both `/atwp run P17`, then both `/atwp note P17 pair A` (B, C, D for the next ones); after the pull compare the two `run … pair A` lines and both write `/atwp note P17 pair A same` (or `differs`) | P17 |
+| 10 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`, `P15`, `P16`, `P17`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
 
 ### Raid
 
@@ -424,6 +463,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 6 | Optional, in a raid instance: before a boss `/atwp run P14`, then `/atwp run P14 hide` and pull | P14 |
 | 7 | Optional: during a fight `/atwp run P15 watch` and use a tool of the table | P15 |
 | 8 | Optional: before a pull `/atwp run P16`; once out of combat away from the tank, `/atwp note P16 tank far` (the range answer in a raid decides one constant) | P16 |
+| 9 | Optional: during a fight with several mobs `/atwp run P17` (with a second player and a pair note, as in the dungeon, if you can) | P17 |
 
 ### Battleground (optional)
 
@@ -446,3 +486,6 @@ P16 has its row too; its answer decides M17.R: the tactical advice is turned on 
 arrive in a dungeon, and each other part (range, auras, creature types, *can be interrupted*) turns on only the
 constant it decides; if it is `not supported` the `tactics` switch stays off and the choice goes back to the owner
 ([M17](../roadmap/M17-tactical-advice.md), [SPEC-04 §10.9](../specs/SPEC-04-alerts-coach.md#109-le-costanti-che-p16-decide)).
+P17 has its row too; its answer decides M18.R: the call icons are turned on only where the identity of the enemy plates
+is readable in a fight and two players got the same icons; if it is `not supported` the `callicons` switch stays off
+and the choice goes back to the owner ([M18](../roadmap/M18-call-icons.md)).
