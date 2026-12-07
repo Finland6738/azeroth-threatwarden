@@ -10,6 +10,10 @@
 -- WARNING and ten of them flipping between WARNING and DANGER, so that each plate is judged by the Coach's rules at each
 -- pass and ten change their advice: the judgment is part of the data's work and stays within the same budget.
 --
+-- With the call icons (M18.4, SPEC-10 §16.12) the same second is measured again with ten loose mobs and ten changes of
+-- who holds a mob: the player (not a tank, a tank in the party) holds ten mobs and ten others flip between the player and
+-- the tank, so that Data/CallIcons.lua chooses again at each pass; its work is counted with the data's, same budget.
+--
 -- The threat functions of the client and the two secrecy predictions are replaced by answers from arrays made once (as
 -- Tests/lib/raid.lua does), so that what is measured is the addon. The handlers of the module are called directly
 -- (PlateThreat.Tick, PlateThreat.Pass, PlateThreat.Handle): the registry's own work is SPEC-10 §11's.
@@ -198,5 +202,69 @@ describe("the limit of the data (SPEC-10 §15.9)", function()
 		T.log(("one second with 40 plates, each with an advice: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
 		truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
 		LOW = 50
+	end)
+end)
+
+describe("the limit of the data with the call icons (SPEC-10 §16.12, M18.4)", function()
+	before_boot(function(M) M.features.callicons = true end)
+
+	it("with ten loose mobs and ten changes of holder a second stays within the same budget", function()
+		local pull = Fight.new{
+			player = { class = "MAGE", role = "DAMAGER" },
+			party = { { key = "other", class = "WARRIOR", role = "TANK" } },
+		}
+		Mock.units.SetToken("target", "m1")
+		pull:start()
+		for i = 1, 40 do Mock.plates.Show("nameplate" .. i, "m" .. i) end
+		for i = 2, 40 do
+			local token = "nameplate" .. i
+			held[token] = i <= 11   -- ten loose mobs: the player, not a tank, holds them
+			pct[token] = 50
+		end
+		install()
+		Mock.plates.Quiet(true)
+		Mock.Advance(1)
+		truthy(PT().active)
+		Mock.ns.Scheduler.Stop(PT().TICK)
+		Mock.ns.Scheduler.Stop("threat")
+		-- what is measured is the data's work: the drawing of the badges that flip is Tests/test_plate_frame.lua's
+		Mock.ns.PlateBadges.Update = function() end
+		local CI = Mock.ns.CallIcons
+		truthy(CI.on)
+		local flip = false
+		local function second()
+			flip = not flip
+			for i = 31, 40 do held["nameplate" .. i] = flip end   -- ten changes of who holds the mob (never nil: no rehash)
+			for i = 21, 30 do PT().Handle("PLATE_REMOVED", "nameplate" .. i) CI.Handle("PLATE_REMOVED", "nameplate" .. i) end
+			for i = 21, 30 do PT().Handle("PLATE_ADDED", "nameplate" .. i, "enemy") end
+			for k = 1, 5 do
+				Mock.StepClock(0.2)
+				PT().Pass("monitor")
+				if k == 2 or k == 5 then
+					PT().Tick()
+					PT().Pass("tracker")
+				end
+			end
+		end
+		for _ = 1, 10 do second() end
+		truthy(CI.Count() >= 10, "the loose mobs have their icons: " .. CI.Count())
+		local updates = CI.stats.updates
+		local work = T.instructions(function() for _ = 1, SECONDS do second() end end) / SECONDS
+		T.log(("one second with 40 plates and the call icons: %.0f instructions (budget %d), %.1f choices"):format(work,
+			BUDGET.instructions, (CI.stats.updates - updates) / SECONDS))
+		truthy(work <= BUDGET.instructions, "instructions: " .. work)
+		local grown = math.huge
+		for _ = 1, 3 do
+			collectgarbage("collect")
+			collectgarbage("stop")
+			second()
+			local before = collectgarbage("count")
+			for _ = 1, SECONDS do second() end
+			grown = math.min(grown, collectgarbage("count") - before)
+			collectgarbage("restart")
+		end
+		grown = grown * 1024 / SECONDS
+		T.log(("one second with 40 plates and the call icons: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
+		truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
 	end)
 end)

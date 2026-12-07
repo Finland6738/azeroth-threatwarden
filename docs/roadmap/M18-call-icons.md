@@ -12,8 +12,8 @@ mob whose identity or holder the client cannot read shows **no** icon, never a g
 game icon.
 
 *State (2026-12-07): M18.1 done (the specification, SPEC-10 §16; probe question P17 in SPEC-08 §1; ADR 0027); M18.2
-done (P17 in the probe, not run in the game); M18.3 done (the icons, their colours and the glossary). The addon shows
-nothing of it yet.*
+done (P17 in the probe, not run in the game); M18.3 done (the icons, their colours and the glossary); M18.4 done (the
+loose mobs and the choice of the icon, behind the `callicons` switch, off). The addon shows nothing of it yet.*
 
 > **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
 > più facile chiamare il target (le icone non devono essere icone già in uso nel gioco)» (*we could also add icons with
@@ -172,9 +172,18 @@ are those of the release before and nothing more is read.
   indexes only, never a GUID); a section in `/atw debug` (loose mobs, icons given, collisions, mobs without identity,
   without holder, without a known tank); the mock client's GUIDs for nameplate units.
 - Done when:
-  - [ ] The same loose mobs give the same icons in any order of events; two loose mobs never share an icon on one
+  - [x] The same loose mobs give the same icons in any order of events; two loose mobs never share an icon on one
     client; a secret or `nil` identity, an unknown holder or no known tank gives no icon; a tank taking the mob back
     removes its icon at once; with the switch off nothing is registered.
+- *Done (2026-12-07)*: `Data/CallIcons.lua` has `Value`/`KeyValue` (the spawn's bytes, no substring), `Prefer`,
+  `Assign` (the two passes on reused arrays), the loose set from PlateThreat's slots (`holderKnown`, `holderTank`, the
+  new `holderPet`, `PlateThreat.designated`), `HOLD`, the seven reasons, `CALL_ICONS_CHANGED`, `Of`, `ForKey` and a
+  line in the *Nameplates* section of `/atw debug` (only with the switch). PlateThreat marks the changes and calls
+  `CallIcons.Update` once at the end of each pass and tick; a plate that goes gives its icon back at once
+  (`CallIcons.Release`) without a new choice. Mock: `Mock.plates.Show(..., { guid = ... })`, `guid = false` for none.
+  `test_call_icons.lua` (29 tests), additions to `test_plate_threat.lua`, `test_features.lua`, `test_diagnostics.lua`
+  and `Tests/long/test_plate_budget.lua` (one second with 10 loose mobs and 10 changes of holder: about 180 000
+  instructions of 220 000, 0 bytes). No Compat entry needed. Nothing verified in game.
 - Tests: `test_call_icons.lua` (the stable value against fixed GUIDs, the collision rule, two simulated clients with
   different visible plates, the unknown cases, the release on a tank's take-back, the end of combat, a plate reused);
   additions to `test_plate_threat.lua`, `test_features.lua`, `test_diagnostics.lua`, `test_compat.lua` (if a new

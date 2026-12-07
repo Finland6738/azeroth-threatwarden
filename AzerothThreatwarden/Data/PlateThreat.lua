@@ -28,6 +28,12 @@
 --               icon and name go after the words. Never with the mark alone
 --   holderKey   (M17.4) the unitKey of the unit that holds the mob when it is not the player, else false: only memory, for the
 --               tactical rule X2 (a mob on another unit that is not a tank)
+--   holderPet   (M18.4) the unit that holds the mob is the player's pet (Q108: no call icon on it)
+--   callValue, callIcon, callWhy, callSince   (M18.4) written by Data/CallIcons.lua only (SPEC-10 §16.12): the mob's
+--               stable value, its icon's index in the glossary, why it has none, since when its holder is unknown
+-- The call icons (M18.4, SPEC-10 §16, only with the `callicons` switch): this module marks Data/CallIcons.lua when a key,
+-- a holder, its role, the source or the designated tanks change (CallIcons.dirty), and asks it to choose again once at
+-- the end of each pass and tick (CallIcons.Update). A direct call, not a Bus event; nothing is read for it.
 -- The tactical rules X1-X4 (M17.4, SPEC-04 §10.5, only with the `tactics` switch and while the cast watch reads) join the
 -- same judgment: a plate asks its own tactical rule against its own threat rule with the priorities of SPEC-04 §10.5, on
 -- the facts PlateThreat.TacticOf(slot) gives (the plate's registry entry, the cast watch's fact, the monitor's and the
@@ -105,10 +111,22 @@ local anyShown = false        -- some slot shows something (for PLATE_THREAT_CHA
 local advised = 0             -- how many slots have an advice (the mark alone counts)
 local adviceSetting = true    -- `plates.advice`, on unless saved off
 local OUT                     -- the candidate tip of a plate's judgment (reused, made at PLAYER_LOGIN)
+local calls = nil             -- Data/CallIcons.lua (M18.4), set at PLAYER_LOGIN; it works only while calls.on
 local tacticsNow = false      -- the tactical rules read too (the Coach says so: the switch, the watch, the book; M17.4)
 
 local function emit(event, ...)
 	if ns.Bus then ns.Bus.Emit(event, ...) end
+end
+
+-- The call icons must choose again (M18.4): a key, a holder, its role, a source or the designated tanks changed.
+local function callMark()
+	if calls and calls.on then calls.dirty = true end
+end
+
+-- The call icons choose again if something changed (at most once per pass or tick, SPEC-10 §16.12). A plate that goes
+-- gives its icon back at once (CallIcons.Release); the new plates and the others wait for the next pass or tick.
+local function callUpdate(now)
+	if calls and calls.on then calls.Update(now) end
 end
 
 local function switchOn()
@@ -138,7 +156,7 @@ local function clearShown(slot)
 	-- what the advice judges (M15.7): the record's mode and scaled %, who holds the mob, the trend and the times
 	slot.mode, slot.pct, slot.holderKnown, slot.holderTank = "none", false, false, false
 	slot.trend, slot.trendConf, slot.ovT, slot.predIn = false, false, false, false
-	slot.holderKey = false
+	slot.holderKey, slot.holderPet = false, false
 end
 
 -- The advice of a slot, and its count (advised): false none.
@@ -160,6 +178,7 @@ local function clearSlot(slot)
 	slot.live, slot.mobKey, slot.keyed, slot.source = false, false, false, "none"
 	slot.readAt, slot.retryAt, slot.marked, slot.readTick, slot.lead = 0, 0, false, false, false
 	setAdvice(slot, false, false, false)
+	callMark()
 	resetJudgment(slot)
 	clearShown(slot)
 end
@@ -174,7 +193,8 @@ local function makeSlots()
 		rec.mode, rec.reason, rec.isTanking, rec.situation, rec.scaledPercent = "none", false, false, false, false
 		rec.rawPercent, rec.rawThreat, rec.leadPercent, rec.leadSituation, rec.leadReason = false, false, false, false, false
 		local slot = { unit = list[i], index = i, rec = rec, advice = false, tool = false, adviceRule = false,
-			ps = ns.CoachRules.NewState(), target = false }
+			ps = ns.CoachRules.NewState(), target = false, callValue = false, callIcon = false, callWhy = false,
+			callSince = 0 }
 		clearSlot(slot)
 		slots[i] = slot
 		INDEX[list[i]] = i
@@ -186,6 +206,7 @@ local function slotOf(unit)
 	local i = INDEX[unit]
 	return i and slots[i] or nil
 end
+PlateThreat.SlotOf = slotOf   -- also when the plate is gone (Data/CallIcons.lua gives its icon back, M18.4)
 
 ---------------------------------------------------------------------------------------------------------------------
 -- The mob of a plate (§15.2)
@@ -222,6 +243,7 @@ local function keyPlate(slot)
 	slot.live = true
 	markTarget(slot)
 	if slot.mobKey ~= old or slot.mobKey == false then
+		callMark()
 		clearShown(slot)
 		resetJudgment(slot)
 		slot.readAt, slot.retryAt, slot.lead = 0, 0, false
@@ -233,6 +255,7 @@ end
 -- Who is a tank, the source
 ---------------------------------------------------------------------------------------------------------------------
 local designated, playerTank = 0, false   -- the watched units with the TANK role; the player is one of them
+PlateThreat.designated = 0                  -- the same count, read by Data/CallIcons.lua (M18.4)
 local playerRole = false                    -- the player's role as the scanner has it (the Coach's role of a plate, M15.7)
 
 local function readTanks()
@@ -240,7 +263,9 @@ local function readTanks()
 	for i = 1, RealScanner.count do
 		if RealScanner.records[i].role == "TANK" then n = n + 1 end
 	end
+	if n ~= designated then callMark() end
 	designated = n
+	PlateThreat.designated = n
 	local me = RealScanner.RecordOf("player")
 	playerTank = me ~= nil and me.role == "TANK"
 	playerRole = me ~= nil and me.role or false
@@ -349,6 +374,7 @@ local function fromMonitor(slot)
 	slot.mode, slot.pct = rec.mode, numberOr(rec.scaledPercent)
 	slot.holderKnown, slot.holderTank = holder ~= nil, holder ~= nil and holder.isTank == true
 	slot.holderKey = holder ~= nil and not slot.holds and holder.record and holder.record.unitKey or false
+	slot.holderPet = holder ~= nil and not slot.holds and holder.record ~= nil and holder.record.unitToken == "pet"
 	if slot.state == "UNKNOWN" then
 		slot.number, slot.numberKind = false, false
 		return
@@ -425,6 +451,7 @@ local function fromTracker(slot, m, now)
 	slot.mode, slot.pct = rec.mode, numberOr(rec.scaledPercent)
 	slot.holderKnown, slot.holderTank = ctx.holderKnown, ctx.holderTank
 	slot.holderKey = holder ~= nil and not isHolder and holder.unitKey or false
+	slot.holderPet = holder ~= nil and not isHolder and holder.unitToken == "pet"
 	setNumber(slot, rec, margin)
 	if slot.state == "UNKNOWN" or rec.mode ~= "values" then return end
 	-- the change: only with the time to pull (SPEC-07 §8.3)
@@ -467,7 +494,7 @@ local function fromOwn(slot, now)
 	slot.holds, slot.isTank = isHolder, isTank
 	slot.mode, slot.pct = rec.mode, numberOr(rec.scaledPercent)
 	slot.holderKnown, slot.holderTank = isHolder, isTank
-	slot.holderKey = false   -- another holder is not known from the player's own read
+	slot.holderKey, slot.holderPet = false, false   -- another holder is not known from the player's own read
 	setNumber(slot, rec, nil)
 end
 
@@ -731,12 +758,14 @@ end
 -- One plate brought up to date (no read); PLATE_THREAT_CHANGED when something shown changed.
 local function update(slot, now)
 	local source, m = sourceOf(slot, now)
+	local src = slot.source
 	if source ~= slot.source then
 		if source == "own" then slot.marked = true end   -- the next pass reads it first (§15.2)
 		slot.source = source
 	end
 	local st, why, holds, number, kind = slot.state, slot.reason, slot.holds, slot.number, slot.numberKind
 	local arrow, low, timeIn, predict = slot.arrow, slot.low, slot.timeIn, slot.predict
+	local hk, ht, hp = slot.holderKnown, slot.holderTank, slot.holderPet
 	if source == "monitor" then
 		fromMonitor(slot)
 	elseif source == "tracker" then
@@ -747,6 +776,10 @@ local function update(slot, now)
 		clearShown(slot)
 	end
 	if slot.state ~= false then anyShown = true end
+	if hk ~= slot.holderKnown or ht ~= slot.holderTank or hp ~= slot.holderPet or (st == false) ~= (slot.state == false)
+		or source ~= src then
+		callMark()
+	end
 	local shownChanged = st ~= slot.state or why ~= slot.reason or holds ~= slot.holds or number ~= slot.number
 		or kind ~= slot.numberKind or arrow ~= slot.arrow or low ~= slot.low or timeIn ~= slot.timeIn
 		or predict ~= slot.predict
@@ -770,6 +803,7 @@ local function pass(only)
 		local slot = slots[i]
 		if slot.live and (only == nil or slot.source == only) then update(slot, now) end
 	end
+	callUpdate(now)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -842,6 +876,7 @@ function PlateThreat.Tick()
 			if source ~= slot.source then
 				if source == "own" then slot.marked = true end
 				slot.source = source
+				callMark()
 			end
 			if source == "own" and slot.retryAt <= now then cost = cost + (slot.lead and 2 or 1) end
 		end
@@ -879,6 +914,7 @@ function PlateThreat.Tick()
 		local slot = slots[k]
 		if slot.live then update(slot, now) end
 	end
+	callUpdate(now)
 	return true
 end
 
@@ -949,6 +985,7 @@ local function stop()
 	for i = 1, PlateThreat.PLATES do clearSlot(slots[i]) end
 	advised = 0
 	if ns.Coach and ns.Coach.PlateToolsStop then ns.Coach.PlateToolsStop() end
+	if calls and calls.on then calls.ReleaseAll() end   -- the call icons go with the reading (CI-09)
 	if anyShown then
 		anyShown = false
 		stats.emitted = stats.emitted + 1
@@ -1019,6 +1056,7 @@ local bus = {
 				stats.emitted = stats.emitted + 1
 				emit("PLATE_THREAT_CHANGED", unit)
 			end
+			if calls and calls.on then calls.Release(slot) end   -- no longer an enemy: its call icon back at once
 		end
 	end,
 	TARGET_CHANGED = function()
@@ -1104,6 +1142,7 @@ function PlateThreat.Enable()
 	if PlateThreat.enabled or not switchOn() or not ns.Bus or not ns.Plates then return false end
 	makeSlots()
 	PlateThreat.enabled = true
+	calls = ns.CallIcons   -- Data/CallIcons.lua, loaded after this file; it works only with its switch (M18.4)
 	for _, event in ipairs(PlateThreat.BUS_EVENTS) do ns.Bus.On(event, bus[event]) end
 	if ns.Features.Tactics and ns.Features.Tactics() then ns.Bus.On("TACTIC_CHANGED", bus.TACTIC_CHANGED) end   -- TA-13
 	PlateThreat.inCombat = ns.addon ~= nil and ns.addon.inCombat == true

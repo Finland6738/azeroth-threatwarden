@@ -35,7 +35,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
 			.. "recording, replay, reports, rolesignals, timeline, zeroclutter")
-		contains(text, "off: classadvice, plates, platethreat, preaggro, tactics, timetopull")
+		contains(text, "off: callicons, classadvice, plates, platethreat, preaggro, tactics, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -551,6 +551,46 @@ describe("the threat on the plates and the tanks (SPEC-10 §15.10, §15.12, M15.
 			M.addons = { AzerothThreatwarden_Plateswarden = false }
 		end)
 		contains(D().Report(), "plate threat: off (module missing)")
+	end)
+end)
+
+describe("the call icons (SPEC-10 §16.11, M18.4)", function()
+	it("has no line with the switch off: the Nameplates section of v0.17.0 (CI-09)", function()
+		boot(function(M) M.features = { plates = true, platethreat = true, callicons = false } end)
+		falsy(D().Report():find("call icons", 1, true))
+	end)
+
+	it("says `off (switch)` without the threat on the plates, and `idle` out of combat", function()
+		boot(function(M) M.features = { plates = true, platethreat = false, callicons = true } end)
+		contains(D().Report(), "call icons: off (switch)")
+		boot(function(M) M.features = { plates = true, platethreat = true, callicons = true } end)
+		contains(D().Report(), "plate threat: idle (not in combat)\ncall icons: idle (not in combat)\n")
+	end)
+
+	it("counts the loose mobs, the icons and the reasons, never a GUID, a key or a name", function()
+		boot(function(M)
+			M.features = { plates = true, platethreat = true, callicons = true, multitarget = false, recording = false }
+		end)
+		local pull = Fight.new{
+			player = { class = "MAGE", role = "DAMAGER", ranged = true },
+			party = { { key = "tank", role = "TANK" }, { key = "healer", class = "PRIEST", role = "HEALER" } },
+			mobs = { { key = "boss", tokens = { "target" } }, { key = "orc", name = "Orc Grunt" },
+				{ key = "imp", name = "Imp" } },
+		}
+		pull:start()
+		for _, mob in ipairs({ "boss", "orc", "imp" }) do pull:threat(mob, "tank", 1000):threat(mob, "player", 500) end
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.plates.Show("nameplate2", "orc")
+		Mock.plates.Show("nameplate3", "imp")
+		pull:aggro("orc", "player")
+		pull:threat("imp", "healer", 3000):aggro("imp", "healer")
+		Mock.Advance(2)
+		local text = D().Report()
+		contains(text, "call icons: on · loose 1 · icons 1 · collisions 0 · moved 0 · none: no identity 0, "
+			.. "holder unknown 1, no tank 0, pet 0, full 0, not creature 0, form 0")
+		for _, name in ipairs({ "Orc Grunt", "Imp", "Testchar", "Creature-" }) do
+			falsy(text:find(name, 1, true), name)
+		end
 	end)
 end)
 

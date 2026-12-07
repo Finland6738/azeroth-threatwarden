@@ -781,6 +781,12 @@ function Plates.DebugLines()
 	end
 	local threat = ns.PlateThreat   -- the threat on the plates (M15.2, SPEC-10 §15.12)
 	if threat and threat.DebugLine then lines[#lines + 1] = threat.DebugLine() end
+	-- the call icons (M18.4, SPEC-10 §16.11): only with their switch, so that the section stays that of v0.17.0 (CI-09);
+	-- `off (switch)` then means `plates` or `platethreat` is off
+	local calls = ns.CallIcons
+	if calls and calls.DebugLine and ns.Features and ns.Features.On("callicons") then
+		lines[#lines + 1] = calls.DebugLine()
+	end
 	lines[#lines + 1] = "stopped by: " .. (others or "none")
 	return lines
 end

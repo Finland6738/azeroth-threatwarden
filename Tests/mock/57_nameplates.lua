@@ -26,7 +26,8 @@
 -- the other tests do not pay for them).
 --
 -- The game's plates (UI: a reload forgets them):
---   Mock.plates.Show("nameplate3", "boss", { forbidden, protected, noUnitFrame })
+--   Mock.plates.Show("nameplate3", "boss", { forbidden, protected, noUnitFrame, guid })
+--       (guid, M18.4: the unit's GUID from now on, as the server gives it: "Creature-0-...-<spawn>"; false for none)
 --       takes a free base frame of the pool (or makes one: NAME_PLATE_CREATED(frame), or the FORBIDDEN_ twin), binds
 --       the token and fires NAME_PLATE_UNIT_ADDED (FORBIDDEN_NAME_PLATE_UNIT_ADDED for a forbidden one)
 --   Mock.plates.Hide("nameplate3")   fires the REMOVED event while the token still names the unit, frees the frame
@@ -418,6 +419,7 @@ function plates.FrameOf(token) return byToken[token] end
 
 function plates.Show(token, key, opts)
 	opts = opts or {}
+	if opts.guid ~= nil then units.Get(key).guid = opts.guid end   -- a fixed GUID for the plate's unit (M18.4)
 	if byToken[token] then error("Mock.plates.Show: " .. token .. " already has a plate", 2) end
 	local plate
 	for i, frame in ipairs(free) do

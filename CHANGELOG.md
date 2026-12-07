@@ -7,6 +7,17 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.18.0`, behind the `callicons` switch)
 
+- M18.4: **loose mobs and the choice of the call icon** (core only, behind the new `callicons` switch, off; nothing on
+  screen changes yet). A mob is loose when it is engaged, the unit holding it is known and is not a designated tank,
+  a designated tank is in the group and it is not the player's pet. Each client gives every loose mob an icon of the
+  glossary chosen only from the mob's GUID (its spawn number, a fixed rule) and the other loose mobs it knows: no
+  message is ever sent, and two clients that see the same loose mobs pick the same icons in any order of events. When
+  two loose mobs want the same icon, the one with the lower number keeps it and the other takes the next free one
+  (so an icon may move while its mob stays loose, Q107). The icon goes at once when a tank holds the mob, when its
+  plate goes, at the end of the fight, or two seconds after the holder is no longer known. No icon, with a reason
+  counted in `/atw debug`, for a hidden or missing identity, an unknown holder, no known tank, the player's pet (Q108)
+  or more loose mobs than icons. Nothing is read from the game for it, and no GUID ever leaves memory. Nothing
+  verified in game yet.
 - M18.3: the **call icons and their glossary** (art, colours and names only: nothing on screen changes yet). Twelve
   icons of the addon's own, drawn from code by `tools/make_media.py` into `Media/call_icons.tga` (32 px cells): flame,
   wave, leaf, bolt, bell, key, feather, hammer, tower, horn, rose, snow; none is a game icon, a raid target marker or a

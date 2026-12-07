@@ -47,6 +47,9 @@
 --   ABILITY_TOOL_CHECKED()          Data/AbilityBook.lua (M16.4): the watched tool was checked again at an event (<= 1/s)
 --   TACTIC_CHANGED(unit)            Data/CastWatch.lua (M17.3, `tactics` switch, SPEC-04 §10.8): a tactical fact of an
 --                                   enemy plate changed (cast, interruptible, buff to remove, own debuff); the token only.
+--   CALL_ICONS_CHANGED(unit)        Data/CallIcons.lua (M18.4, `callicons` switch, SPEC-10 §16.11): the call icon of a
+--                                   plate was given, changed or taken back (nil: all of them); the token only, never a
+--                                   GUID, a key or a value (CallIcons.Of(unit) gives the glossary index).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

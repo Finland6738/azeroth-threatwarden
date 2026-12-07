@@ -15,7 +15,7 @@ local function A() return AzerothThreatwarden end
 -- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13. `classadvice`
 -- (M16.3) is on from v0.16.0 (M16.R, owner's decision of 2026-12-06, SPEC-09 Q90), before the answer of P15; `tactics`
 -- (M17.3) from v0.17.0 (M17.R, owner's decision of 2026-12-07, SPEC-09 Q106), before the answer of P16.
-local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "classadvice", "coach", "export", "heatmap",
+local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "callicons", "classadvice", "coach", "export", "heatmap",
 	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "zeroclutter" }
 local SHIPPED_ON = { tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
@@ -224,6 +224,31 @@ describe("the threat on the plates switched off (M15.2, SPEC-10 PT-10)", functio
 		isNil(PT.slots[1], "no slot made")
 		falsy(Mock.ns.ThreatScanner.WiderTanks())
 		eq(PT.DebugLine(), "plate threat: off (switch)")
+	end)
+end)
+
+describe("the call icons switched off (M18.4, SPEC-10 CI-09)", function()
+	it("count only together with `plates` and `platethreat`", function()
+		local F = A().Features
+		eq(F.On("callicons"), false)
+		falsy(F.CallIcons())
+		F.callicons = true
+		falsy(F.CallIcons(), "without `plates` and `platethreat`")
+		F.plates = true
+		falsy(F.CallIcons(), "without `platethreat`")
+		F.platethreat = true
+		truthy(F.CallIcons())
+		F.callicons, F.platethreat, F.plates = false, false, false
+	end)
+
+	it("listen to nothing, compute nothing and send nothing", function()
+		local CI = Mock.ns.CallIcons
+		falsy(CI.on)
+		eq(CI.stats.updates, 0)
+		eq(CI.stats.emitted, 0)
+		eq(Mock.ns.Bus.ListenerCount("CALL_ICONS_CHANGED"), 0)
+		eq(CI.Of("nameplate1"), false)
+		eq(CI.DebugLine(), "call icons: off (switch)")
 	end)
 end)
 

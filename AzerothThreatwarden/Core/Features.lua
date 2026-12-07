@@ -55,6 +55,11 @@
 --                    Effective only with `classadvice` (Features.Tactics); off, no consumer of the registry, no call of
 --                    SPEC-04 §10.1, no tactical row in the book and the Coach is that of v0.16.0 (TA-13)   M17.R, on since v0.17.0 (owner's decision of 2026-12-07, SPEC-09 Q106)
 --   M17.R, only with the answer of P16
+--   callicons        call icons (SPEC-10 §16, ADR 0027): the loose mobs of the plates and the icon of the glossary chosen
+--                    from each mob's GUID (Data/CallIcons.lua, a line of the *Nameplates* section of /atw debug).
+--                    Effective only with `plates` and `platethreat` (Features.CallIcons); off, nothing is computed, no
+--                    Bus listener is added, no CALL_ICONS_CHANGED is sent and the plates are those of v0.17.0 (CI-09)
+--   M18.R, off until then
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -82,6 +87,7 @@ local Features = {
 	platethreat = true,
 	classadvice = true,
 	tactics = true,
+	callicons = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
@@ -98,6 +104,11 @@ end
 -- True while tactical advice is switched on: `tactics` together with `classadvice` (SPEC-04 §10, TA-13).
 function Features.Tactics()
 	return Features.tactics == true and Features.classadvice == true
+end
+
+-- True while call icons are switched on: `callicons` together with `plates` and `platethreat` (SPEC-10 §16.11, CI-09).
+function Features.CallIcons()
+	return Features.callicons == true and Features.PlateThreat()
 end
 
 if ns.addon then ns.addon.Features = Features end

@@ -17,6 +17,7 @@
 --   Mock.units.SetToken("nameplate1", "boss")      -- "target", "focus", "mouseover", "boss1"..., nil to clear
 --   Mock.units.Target("tank", "boss")              -- who a unit targets ("boss" .. "target" resolves through it)
 --   Mock.units.Get("boss")                         -- the entity: change .dead, .name, .guid, .combat directly
+--                                                     (.guid = false: UnitGUID answers nil, M18.4)
 --   Mock.units.Resolve("targettarget") -> entity, Mock.units.TokensOf("boss") -> { "target", "nameplate1" }
 --   Mock.group.Set{ raid = false, members = { "tank", "healer" } }     -- the OTHER members; fires GROUP_ROSTER_UPDATE
 -- The wider tank detection (M15.2, SPEC-10 §15.10): a unit's `mainTank` (GetPartyAssignment("MAINTANK", unit), only in
@@ -210,7 +211,7 @@ end
 
 function UnitGUID(unit)
 	local e = entityOf(unit, "UnitGUID")
-	if e then return identity(unit, e.guid) end
+	if e then return identity(unit, e.guid or nil) end   -- a unit with `guid = false` has none (nil, M18.4)
 end
 
 function UnitTokenFromGUID(guid)

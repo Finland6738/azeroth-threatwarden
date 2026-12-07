@@ -1543,12 +1543,23 @@ ognuna), disegnate da `tools/make_media.py` (`draw_call_icon`) e in tabella in `
   chiede `CallIcons.ForKey(mobKey)` (in memoria). `Data/CallIcons.lua` ascolta `COMBAT_ENDED`, `PLATE_REMOVED`,
   `CONFIG_CHANGED` e il segnale di PlateThreat (una chiamata diretta, non un evento: §16.12).
 - **`/atw debug`**, sezione *Nameplates*, una riga in più: *call icons: on · loose 3 · icons 3 · collisions 1 · moved
-  0 · none: no identity 0, holder unknown 4, no tank 0, pet 0, full 0, form 0* (indici e conteggi, mai un nome o un
-  GUID); spenta: *call icons: off (switch)*, *off (plate threat off)*, *off (settings)*, *idle (not in combat)*.
+  0 · none: no identity 0, holder unknown 4, no tank 0, pet 0, full 0, not creature 0, form 0* (indici e conteggi, mai
+  un nome o un GUID); spenta: *call icons: off (switch)*, *off (plate threat off)*, *off (settings)*, *idle (not in
+  combat)*. La riga c'è **solo con l'interruttore `callicons` acceso** (M18.4): con l'interruttore spento la sezione è
+  quella della `v0.17.0` (CI-09), e *off (switch)* vuol dire che è spento `plates` o `platethreat`.
 - **Demo**: nessuna (la demo non crea targhe, NP-11). **Anteprime** (M18.3, M18.5,
   [ADR 0013](../adr/0013-design-previews-original-art-invented-data.md)): il glossario accanto ai marker del raid e
   alle icone di classificazione; tre targhe sciolte con le loro icone, nei tre temi e nelle due lingue, con nomi
   inventati.
+
+*Fatto in M18.4 (2026-12-07)*: PlateThreat segna i cambi (`CallIcons.dirty`) e chiama `CallIcons.Update` una volta
+alla fine di ogni passata e di ogni tick; una targa che se ne va (`PLATE_REMOVED`) o non è più nemica rende la sua icona
+**subito** (`CallIcons.Release`) senza rifare la scelta, e gli altri mob possono cambiare icona alla passata seguente
+(al più 0,5 s); una targa nuova prende la sua alla passata seguente. Il campo nuovo `holderPet` di PlateThreat dice il
+famiglio del giocatore (Q108), `PlateThreat.designated` i tank designati. Un mob letto **solo dal giocatore** (fonte
+`own`) che il giocatore perde non ha un nuovo *chi lo tiene* noto: la sua icona resta `HOLD` = 2 s e poi va via con
+`holder-unknown` (la regola di §16.6); la resa **subito** al tank c'è dove il tank si legge (`monitor`, `tracker`).
+Il secondo di §16.12 con 10 mob sciolti e 10 cambi di chi li tiene, misurato offline: circa 180 000 istruzioni, 0 byte.
 
 ### 16.12 Costo
 
