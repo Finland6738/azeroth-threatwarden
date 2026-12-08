@@ -376,6 +376,14 @@ local function onCombatStarted()
 		rt.gen = rt.gen + 1                      -- a chained pull: the timer of END_DELAY is cancelled
 		rt.inFight, rt.fightStart, rt.lastTickAt = true, nowT(), nil
 		event("C", 0, 0, 0, "2")
+		-- The TARGET_CHANGED of the pause (and of this dispatch) came while not fighting: write the monitored mob
+		-- now when it changed, so that the report's mob periods follow it (SPEC-05 §1.2 point 3, §3.3; #175).
+		local key = Tracker.mobKey
+		if key ~= nil then
+			if (mobIndex(key) or 0) ~= rt.mob then targetEvent(key) end
+		elseif rt.mob > 0 then
+			targetEvent(nil)
+		end
 		startTick()
 		Scanner.Want(Recorder.CONSUMER, true)
 		return

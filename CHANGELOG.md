@@ -19,6 +19,14 @@ All notable changes to this project are documented here. The format follows
 - A unit's highest percentage at the top of the recorded column (384.3 %) is now *at least* (estimated) in the report,
   the Analytics unit cells, the comparison and its aggregates, the fight CSV and the text export, as it already was in
   the timeline and the replay (#178).
+- A chained pull on another mob now records that mob right after its start, so the report, the timeline and the replay
+  count the second pull's Warning/Danger time, holders and monitored time instead of *no mob* (#175).
+- Opening the timeline or a replay of a recording full of unknown (secret) rows, with many changes of target, no
+  longer goes over the per-frame budget: the end of a row's period is found without scanning every period, and the
+  per-unit unknown time is cut into frames too (#179).
+- After a deletion the comparison no longer says *1 new fight: Refresh* when an older fight moves into the most recent
+  ones: only a fight recorded after the comparison counts as new, and the *older fights not included* count is kept up
+  to date (#180).
 
 ### For a later release (`v0.18.0`, behind the `callicons` switch)
 

@@ -102,14 +102,37 @@ local function overlap(list, a, b, field, value)
 	return total
 end
 
+-- The last of the periods `list` ({ from, to, ... }, in order of time, not overlapping) that starts at or before `t`
+-- (nil for none). `hint` ({ [list] = position }) keeps the last answer: the rows come in order of time, so the answer
+-- is nearly always the same period or the next; else a binary search. A row costs the same however many periods the
+-- session has (#179).
+local function periodAt(list, t, hint)
+	local n = #list
+	local h = hint[list]
+	if h then
+		local p, q = list[h], list[h + 1]
+		if p[1] <= t and (not q or q[1] > t) then return p end
+		if q and q[1] <= t and (h + 2 > n or list[h + 2][1] > t) then
+			hint[list] = h + 1
+			return q
+		end
+	end
+	local lo, hi, found = 1, n, nil
+	while lo <= hi do
+		local mid = floor((lo + hi) / 2)
+		if list[mid][1] <= t then found, lo = mid, mid + 1 else hi = mid - 1 end
+	end
+	hint[list] = found
+	return found and list[found] or nil
+end
+
 -- The end of the watched period of mob `m` (else the combat period) that holds time `t`; `t` itself without one.
-local function periodEnd(model, t, m)
-	for _, p in ipairs(model.mobs) do
-		if p[3] == m and t >= p[1] and t < p[2] then return p[2] end
-	end
-	for _, p in ipairs(model.combat) do
-		if t >= p[1] and t < p[2] then return p[2] end
-	end
+-- The watched periods are one mob at a time (Report.Walk's `watch`), so at most one holds `t`.
+local function periodEnd(model, t, m, hint)
+	local p = periodAt(model.mobs, t, hint)
+	if p and p[3] == m and t < p[2] then return p[2] end
+	p = periodAt(model.combat, t, hint)
+	if p and t < p[2] then return p[2] end
 	return t
 end
 
@@ -333,15 +356,17 @@ local function walkRows(model, d, bt, bk, exits, acc, step)
 	local hasNum, hasState = false, false
 	local dt, dm, dp, du, ds = d.t, d.m, d.p, d.u, d.s
 
+	-- the open gap of a unit, in four arrays (no table per row, #179): from, kind, reason, mob
+	local gapKind, gapReason, gapM, hint = {}, {}, {}, {}
 	local Segment = Timeline.Segment
 	local function closeGap(u, t)
-		local g = openGap[u]
-		if not g then return end
+		local from = openGap[u]
+		if not from then return end
 		openGap[u] = nil
-		local to = min(t, periodEnd(model, g[1], g.m))
-		if to > g[1] then
+		local to = min(t, periodEnd(model, from, gapM[u], hint))
+		if to > from then
 			local list = units[u].unknown
-			list[#list + 1] = { g[1], to, g[3], g[4] }
+			list[#list + 1] = { from, to, gapKind[u], gapReason[u] }
 		end
 	end
 
@@ -350,8 +375,7 @@ local function walkRows(model, d, bt, bk, exits, acc, step)
 		local se = units[u]
 		if se then
 			-- the next row on the same mob ends an open gap; on another mob it ended with its own mob's period
-			local g = openGap[u]
-			if g then closeGap(u, g.m == dm[i] and t or model.dur) end
+			if openGap[u] then closeGap(u, gapM[u] == dm[i] and t or model.dur) end
 			if NUMBERED[code] then
 				hasNum = true
 				local k = se.readings + 1
@@ -374,7 +398,8 @@ local function walkRows(model, d, bt, bk, exits, acc, step)
 					se.stateRows = se.stateRows + 1
 				elseif ROW_REASON[code] then
 					reasons[code] = (reasons[code] or 0) + 1
-					openGap[u] = { t, nil, code == "T" and "stale" or "unknown", ROW_REASON[code], m = dm[i] }
+					openGap[u], gapKind[u], gapReason[u], gapM[u] = t, code == "T" and "stale" or "unknown",
+						ROW_REASON[code], dm[i]
 				end
 			end
 		end
@@ -492,10 +517,15 @@ function Timeline.Compute(s, d, step)
 				present[#present + 1] = { st[1], st[2], st[4] }
 			end
 		end
+		-- one step per gap and per state, so a session full of unknown rows is cut into frames too (#179)
 		local all = {}
-		for _, g in ipairs(se.unknown) do all[#all + 1] = { g[1], g[2] } end
+		for _, g in ipairs(se.unknown) do
+			all[#all + 1] = { g[1], g[2] }
+			step()
+		end
 		for _, st in ipairs(se.states) do
 			if st[3] == "U" then all[#all + 1] = { st[1], st[2] } end
+			step()
 		end
 		local listed = {}
 		for _, p in ipairs(present) do listed[#listed + 1] = { p[1], p[2] } end

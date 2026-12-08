@@ -563,6 +563,40 @@ describe("the queue (§2.4)", function()
 		C().OnChange(nil)
 	end)
 
+	it("counts no new fight when a deletion lets an older one into the set, and keeps the older count (#180)", function()
+		local max = C().MAX_FIGHTS
+		C().MAX_FIGHTS = 2
+		session()
+		session()
+		local newest = session()
+		local result = compare(KEY)
+		eq(#result.rows, 2)
+		eq(result.older, 1)
+		truthy(St().Delete(newest.id))
+		local now = C().Current()
+		eq(now.gone, 1)
+		eq(now.newFights, 0, "no fight was recorded")
+		eq(now.older, 1, "the older fight is still left out until Refresh")
+		falsy(table.concat(C().NoteLines(now), "\n"):find("Refresh", 1, true), "no new fight note")
+		-- a new recording is counted
+		session()
+		eq(C().Current().newFights, 1)
+		C().MAX_FIGHTS = max
+	end)
+
+	it("updates the older count when a fight left out is deleted (#180)", function()
+		local max = C().MAX_FIGHTS
+		C().MAX_FIGHTS = 2
+		local oldest = session()
+		session()
+		session()
+		eq(compare(KEY).older, 1)
+		truthy(St().Delete(oldest.id))
+		eq(C().Current().older, 0)
+		eq(C().Current().newFights, 0)
+		C().MAX_FIGHTS = max
+	end)
+
 	it("writes its lines in /atw debug, with counts only", function()
 		session()
 		session()

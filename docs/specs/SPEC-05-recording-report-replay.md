@@ -60,8 +60,9 @@ spento il recorder non registra ascoltatori né eventi del gioco e non scrive nu
 2. **Fine del combattimento** a `COMBAT_ENDED`: evento `c`, il tick si ferma (si ferma da solo: `combat = true`), il
    consumatore si toglie, parte un timer di `Recorder.END_DELAY` = **5 s**.
 3. **Pull a catena**: un `COMBAT_STARTED` prima della fine del timer **continua** la stessa sessione: evento `C` con
-   `a = 2`, il tick e il consumatore riprendono. La pausa resta visibile come la distanza fra `c` e `C` (non è un buco:
-   fuori dal combattimento non si legge nulla).
+   `a = 2`, il tick e il consumatore riprendono; se il mob monitorato è cambiato durante la pausa (i `TARGET_CHANGED`
+   fuori dal combattimento non si scrivono), subito dopo un evento `T` con il mob di adesso, come all'apertura (#175).
+   La pausa resta visibile come la distanza fra `c` e `C` (non è un buco: fuori dal combattimento non si legge nulla).
 4. **Chiusura** allo scadere del timer: `dur` (dal primo `C` all'ultimo `c`), `fight` (somma dei periodi `C…c`), le
    colonne si uniscono (SPEC-02 §4.4), `state = "complete"`, `ended = "combat"`, il riepilogo `sum` (§3.4); poi la
    sessione si tiene solo se `fight ≥ LIMITS.minFight` (**3 s**) **e** ha almeno una riga di campioni; altrimenti si

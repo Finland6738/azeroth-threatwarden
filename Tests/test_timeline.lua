@@ -216,6 +216,30 @@ describe("gaps (SPEC-05 §4.4)", function()
 		deepEq(gapsOf(m.units[1].unknown), { { 30, 80, "unknown", "missing" } })
 	end)
 
+	it("ends each gap with its own mob's period over many changes of target, units out of step (#179)", function()
+		local events, rows = {}, {}
+		-- mob 1 on [0, 100), mob 2 on [100, 200), mob 1 on [200, 300) ... ten periods
+		for k = 1, 9 do events[#events + 1] = { k * 100, "T", k % 2 + 1 } end
+		for k = 0, 9 do
+			local mob = k % 2 + 1
+			rows[#rows + 1] = { k * 100 + 10, mob, 1, -1, "S" }
+			rows[#rows + 1] = { k * 100 + 20, mob, 2, -1, "E" }
+		end
+		-- unit 3: an unknown row early, its next row much later on the same mob (the gap ends at its period's end)
+		rows[#rows + 1] = { 15, 1, 3, -1, "M" }
+		rows[#rows + 1] = { 815, 1, 3, 300, "0" }
+		table.sort(rows, function(a, b) return a[1] < b[1] end)
+		local m = single(events, rows, { units = { ME, TANK, KOR } })
+		local one, two = gapsOf(m.units[1].unknown), gapsOf(m.units[2].unknown)
+		eq(#one, 10)
+		for k = 0, 8 do
+			deepEq(one[k + 1], { k * 100 + 10, (k + 1) * 100, "unknown", "secret" })
+			deepEq(two[k + 1], { k * 100 + 20, (k + 1) * 100, "unknown", "error" })
+		end
+		deepEq(one[10], { 910, 1000, "unknown", "secret" })
+		deepEq(gapsOf(m.units[3].unknown), { { 15, 100, "unknown", "missing" } })
+	end)
+
 	it("gives the gaps of the whole chart: mode, no mob, tick and limit", function()
 		local m = single({ { 50, "M", 0, 0, 0, "n", "S" }, { 80, "M", 0, 0, 0, "v" }, { 100, "T", 0, 0, 0, "d" },
 			{ 130, "T", 1 }, { 200, "G", 0, 0, 0, "t", "-", "-", 24 }, { 300, "T", 0, 0, 0, "l" }, { 310, "T", 1 },

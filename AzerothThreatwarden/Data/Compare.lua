@@ -127,16 +127,24 @@ end
 
 local function closed(h) return not h.open and h.state ~= "open" end
 
--- The fights of `key`: { key, filters, ref, fights (headers, newest first), excluded { id, reason }, older, total }.
-function Compare.Set(key, filters)
-	filters = filtersOf(filters)
-	local set = { key = key, filters = filters, fights = {}, excluded = {}, older = 0, total = 0, ref = {} }
-	if key == nil then return set end
+-- The closed fights of `key` in the store (headers, newest first).
+local function candidatesOf(key)
 	local candidates = {}
 	for _, h in ipairs(Storage.List()) do
 		if closed(h) and Compare.HeaderKey(h) == key then candidates[#candidates + 1] = h end
 	end
+	return candidates
+end
+
+-- The fights of `key`: { key, filters, ref, fights (headers, newest first), excluded { id, reason }, older, total,
+-- seen (the ids of every fight of the key when the set was made: only another one is a new fight, §2.4) }.
+function Compare.Set(key, filters)
+	filters = filtersOf(filters)
+	local set = { key = key, filters = filters, fights = {}, excluded = {}, older = 0, total = 0, ref = {}, seen = {} }
+	if key == nil then return set end
+	local candidates = candidatesOf(key)
 	set.total = #candidates
+	for _, h in ipairs(candidates) do set.seen[h.id] = true end
 	-- the reference: the most recent fight of the key (its group and role), the most recent known difficulty
 	local first = candidates[1]
 	if first then
@@ -294,7 +302,7 @@ end
 -- before keeps what it took) get the basis and why they are not comparable; then one aggregate per measure.
 function Compare.Assemble(set, rows, gone)
 	local result = { key = set.key, filters = set.filters, ref = set.ref, rows = rows, excluded = set.excluded,
-		older = set.older, gone = gone or 0, damaged = 0, counted = 0, aggregates = {} }
+		older = set.older, seen = set.seen or {}, gone = gone or 0, damaged = 0, counted = 0, aggregates = {} }
 	-- the reference basis: the most recent fight that has one
 	local refBasis
 	for _, row in ipairs(rows) do
@@ -408,24 +416,39 @@ local function onCombatEnded()
 	if job and job.paused then run(job) end
 end
 
+-- SESSIONS_CHANGED (§2.4): a deleted fight leaves the comparison; a fight recorded after the set was made (not in
+-- `seen`) is a new fight, never one that a deletion let into the most recent MAX_FIGHTS (#180); the fights left out
+-- (excluded, older) are counted again among those still stored.
 local function onSessionsChanged()
 	if not last then return end
 	local keep, gone = {}, 0
 	for _, row in ipairs(last.rows) do
 		if row.status ~= "ok" or Storage.Get(row.id) then keep[#keep + 1] = row else gone = gone + 1 end
 	end
-	local known = {}
-	for _, row in ipairs(last.rows) do known[row.id] = true end
-	for _, x in ipairs(last.excluded) do known[x.id] = true end
+	local inRows = {}
+	for _, row in ipairs(last.rows) do inRows[row.id] = true end
+	local seen = last.seen or {}
 	local fresh = 0
 	for _, h in ipairs(Compare.Set(last.key, last.filters).fights) do
-		if not known[h.id] then fresh = fresh + 1 end
+		if not seen[h.id] and not inRows[h.id] then fresh = fresh + 1 end
 	end
-	if gone == 0 and fresh == last.newFights then return end
+	local stored, excluded, older = {}, {}, 0
+	for _, h in ipairs(candidatesOf(last.key)) do stored[h.id] = true end
+	for _, x in ipairs(last.excluded) do
+		if stored[x.id] then excluded[#excluded + 1] = x end
+	end
+	local out = {}
+	for _, x in ipairs(excluded) do out[x.id] = true end
+	for id in pairs(stored) do
+		if seen[id] and not inRows[id] and not out[id] then older = older + 1 end
+	end
+	if gone == 0 and fresh == last.newFights and older == last.older and #excluded == #last.excluded then return end
 	if gone > 0 then
-		local set = { key = last.key, filters = last.filters, ref = last.ref, excluded = last.excluded,
-			older = last.older }
+		local set = { key = last.key, filters = last.filters, ref = last.ref, excluded = excluded, older = older,
+			seen = seen }
 		last = Compare.Assemble(set, keep, last.gone + gone)
+	else
+		last.excluded, last.older = excluded, older
 	end
 	last.newFights = fresh
 	notify()

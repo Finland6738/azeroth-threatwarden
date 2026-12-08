@@ -316,6 +316,43 @@ describe("the life cycle (SPEC-05 §1.2, REC-04)", function()
 		eq(s.dur, 100)
 	end)
 
+	it("writes the new monitored mob after C2 when the target changed in the pause (#175)", function()
+		local pull = newPull()
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", value(40))
+		pull:at(4):die("boss"):stop()
+		pull:at(5):token("target", "add")
+		pull:at(6):start():threat("add", "tank", 1000):threat("add", "player", value(95, 950))
+		pull:at(14):stop()
+		pull:finish()
+		Mock.Advance(6)
+		eq(#list(), 1)
+		local s = list()[1]
+		local ev, afterC2 = decode(s).events, nil
+		for i, e in ipairs(ev) do if e.k == "C" and e.a == "2" then afterC2 = i end end
+		notNil(afterC2, "a chained pull")
+		local t = ev[afterC2 + 1]
+		eq(t.k, "T", "a T right after C2")
+		eq(s.mobs[t.m].name, "Add")
+		local r = Mock.ns.Report.Compute(s, decode(s))
+		local me
+		for _, u in ipairs(r.units) do if u.me then me = u end end
+		truthy(me and (me.cells.dangerTime.value or 0) > 0, "the Danger on the add is counted")
+	end)
+
+	it("writes no extra T after C2 when the mob did not change", function()
+		local pull = newPull()
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", 300)
+		pull:at(4):stop()
+		pull:at(7):start():threat("boss", "tank", 1000):threat("boss", "player", 300)
+		pull:at(10):stop()
+		pull:finish()
+		Mock.Advance(6)
+		local ev = decode(list()[1]).events
+		for i, e in ipairs(ev) do
+			if e.k == "C" and e.a == "2" then ne(ev[i + 1].k, "T") end
+		end
+	end)
+
 	it("opens a new session after more than 5 s", function()
 		local pull = newPull()
 		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", 300)

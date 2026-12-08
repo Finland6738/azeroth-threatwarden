@@ -163,3 +163,69 @@ describe("the cost of a replay at the row limit (SPEC-05 §5.2, ARC-06)", functi
 		truthy(work <= BUDGET.instructions, "instructions to open: " .. work)
 	end)
 end)
+
+-- The build of the model in slices (SPEC-05 §4.2, ADR 0022, ARC-07) over sessions at the row limit whose rows are
+-- unknown (secret), with and without a change of target every second tick (#179): no frame over FRAME, the budget of
+-- Tests/long/test_frame_budget.lua.
+local FRAME = 1000000
+
+describe("the build of the timeline in frames, rows unknown (#179)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true }
+	end)
+
+	local function secretSession(id, changes)
+		local S = Mock.ns.Session
+		local s = S.New{ id = id, started = 5000, group = "raid", rec = { hz = 2, warning = 80, danger = 95,
+			mode = "values" } }
+		for u = 1, UNITS do
+			S.AddUnit(s, { name = "Raider" .. u, token = "raid" .. u, me = u == 1 or nil }, 0)
+		end
+		for m = 1, 5 do S.AddMob(s, { name = "Boss" .. m }, 0) end
+		S.AddEvent(s, 0, "C", 0, 0, 0, "1")
+		S.AddEvent(s, 0, "M", 0, 0, 0, "v")
+		S.AddEvent(s, 0, "T", 1)
+		for u = 1, UNITS do S.AddEvent(s, 0, "S", 1, u, 0, "S", "-") end
+		local mob = 1
+		for tick = 1, TICKS do
+			local t = tick * STEP
+			if changes and tick % 2 == 0 then
+				mob = mob % 5 + 1
+				S.AddEvent(s, t, "T", mob)
+			end
+			for u = 1, UNITS do truthy(S.AddRow(s, t, mob, u, -1, "S")) end
+		end
+		S.AddEvent(s, TICKS * STEP + 5, "c")
+		S.Join(s)
+		s.state, s.ended, s.dur, s.fight = "complete", "combat", TICKS * STEP + 5, TICKS * STEP + 5
+		eq(s.n, Mock.ns.Session.LIMITS.rows)
+		return s
+	end
+
+	for _, case in ipairs({ { "no change of target", false }, { "a change of target every second tick", true } }) do
+		it("keeps every frame of Timeline.Build within the budget: " .. case[1], function()
+			local TL, Storage = Mock.ns.Timeline, Mock.ns.Storage
+			truthy(Mock.ns.Config:Set("account.settings.recording.maxKB", Mock.ns.Config.RECORDING.maxKB.max))
+			local s = secretSession("secret-" .. tostring(case[2]), case[2])
+			truthy(Storage.Add(s))
+			truthy(Storage.Closed(s, true))
+			for _ = 1, 400 do
+				if s.sum then break end
+				Mock.Advance(0.02, 0.02)
+			end
+			local model
+			local worst = T.instructions(function() TL.Build(s.id, function(m) model = m end) end, 1000)
+			local frames = 1
+			while not model do
+				worst = math.max(worst, T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000))
+				frames = frames + 1
+				truthy(frames < 5000, "the build never ends")
+			end
+			T.log(("timeline build, %s: the worst frame %d instructions, %d frames"):format(case[1], worst, frames))
+			truthy(worst <= FRAME, ("worst frame: %d instructions, budget %d"):format(worst, FRAME))
+			local unknown = 0
+			for _, se in ipairs(model.units) do unknown = unknown + #se.unknownAll end
+			truthy(unknown > 0, "the unknown time is in the model")
+		end)
+	end
+end)
