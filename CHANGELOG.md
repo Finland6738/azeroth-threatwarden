@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.18.0`, behind the `callicons` switch)
 
+- M18.6: the **settings and glossary of the call icons** (still behind the `callicons` switch, off). The *Plateswarden*
+  card gets *Call icons on the plates* and *Call icons in the Dungeon Focus* (both on, saved for the account, not part of
+  the role profiles; each acts at once), the **glossary** (every icon with its name in the client's language) and why
+  there is no icon: *No known tank: call icons need a tank* or *Mob identity hidden by the game*, kept after the fight
+  until the next one. The keys are `settings.plates.callIcons` and `callIconsWindow`, with no new saved-data schema.
+  Manual: *Call icons* on the Plateswarden page, with the glossary and how to call a mob, and their limits on *Limits and
+  Compatibility* and *Settings*, in both languages. Nothing verified in game yet.
 - M18.5: the **call icon on screen** (still behind the `callicons` switch, off). On a Plateswarden plate the icon of a
   loose mob sits in a row of its own, centred above the bar: above the advice line when the plate has one, in its place
   when not; 14 points, in its glossary colour with the same halo as the plate's other icons. The Dungeon Focus (in the

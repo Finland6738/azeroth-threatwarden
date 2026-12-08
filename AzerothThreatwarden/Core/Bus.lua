@@ -50,6 +50,8 @@
 --   CALL_ICONS_CHANGED(unit)        Data/CallIcons.lua (M18.4, `callicons` switch, SPEC-10 §16.11): the call icon of a
 --                                   plate was given, changed or taken back (nil: all of them); the token only, never a
 --                                   GUID, a key or a value (CallIcons.Of(unit) gives the glossary index).
+--   CALL_ICONS_WHY_CHANGED()        Data/CallIcons.lua (M18.6, SPEC-10 §16.10): why there is no icon at all changed
+--                                   (CallIcons.Why(): "no-tank", "no-identity" or false), for the *Plateswarden* card.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

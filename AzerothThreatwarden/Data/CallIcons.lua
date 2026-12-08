@@ -53,7 +53,7 @@ local PRIME, MIX = CallIcons.PRIME, CallIcons.MIX
 
 CallIcons.on = false       -- enabled: the switch was on at PLAYER_LOGIN, the listeners are there
 CallIcons.dirty = false    -- PlateThreat marked a change: choose again at its next Update
-CallIcons.showing = true   -- settings.plates.callIcons or settings.plates.callIconsWindow (M18.6) is on
+CallIcons.showing = true   -- settings.plates.callIcons or settings.plates.callIconsWindow is on
 -- Counters for /atw debug (numbers only, CI-06).
 CallIcons.stats = { updates = 0, given = 0, released = 0, moved = 0, emitted = 0 }
 local stats = CallIcons.stats
@@ -202,6 +202,19 @@ local vals, keys, who, out, ord, taken, prev, keyOf, idWhy = {}, {}, {}, {}, {},
 local loose, given, collisions, holding = 0, 0, 0, 0
 local NO_KEY = 0   -- keyOf[i] before any key: never equal to a key, nor to `false` (a plate without one)
 
+-- Why there is no icon at all, for the *Plateswarden* card (§16.10): "no-tank", "no-identity" or false. It is kept
+-- after the fight, so that the card still says it when the player opens it then; the next fight starts again. Memory
+-- only. `past`: the fight it was noted in is over.
+local noted, past = false, false
+
+local function note(why)
+	if why == noted then return end
+	noted = why
+	if ns.Bus then ns.Bus.Emit("CALL_ICONS_WHY_CHANGED") end
+end
+
+function CallIcons.Why() return noted end
+
 local function emit(unit)
 	stats.emitted = stats.emitted + 1
 	if ns.Bus then ns.Bus.Emit("CALL_ICONS_CHANGED", unit) end
@@ -265,6 +278,7 @@ function CallIcons.Update(now)
 	local slots, tanks = PT.slots, PT.designated or 0
 	local c = 0
 	holding = 0
+	local noTank, noIdentity = false, false
 	for i = 1, CallIcons.PLATES do
 		local slot = slots[i]
 		local had = slot.callIcon
@@ -321,11 +335,28 @@ function CallIcons.Update(now)
 			slot.callWhy = false
 		else
 			slot.callIcon, slot.callWhy = false, why
+			if why == "no-tank" then
+				noTank = true
+			elseif why == "no-identity" then
+				noIdentity = true
+			end
 		end
 	end
 	local full
 	collisions, full = assignInto(c, vals, keys, out, ord, taken, #CallIcons.ORDER)
 	loose, given = c, c - full
+	local reason = noted
+	if past then reason, past = false, false end
+	if given > 0 then
+		reason = false
+	elseif noTank then
+		reason = "no-tank"
+	elseif noIdentity then
+		reason = "no-identity"
+	elseif tanks > 0 and reason == "no-tank" then
+		reason = false   -- a tank is known now
+	end
+	note(reason)
 	for j = 1, c do
 		local slot = slots[who[j]]
 		slot.callIcon = out[j]
@@ -375,7 +406,7 @@ function CallIcons.Count() return given end
 ---------------------------------------------------------------------------------------------------------------------
 -- The settings, the Bus, PLAYER_LOGIN
 ---------------------------------------------------------------------------------------------------------------------
--- settings.plates.callIcons and settings.plates.callIconsWindow (§16.10, the keys arrive with M18.6): absent is on.
+-- settings.plates.callIcons and settings.plates.callIconsWindow (§16.10): absent is on.
 local function readSettings()
 	local Config = ns.Config
 	local onPlates, inWindow = nil, nil
@@ -388,6 +419,7 @@ end
 
 local bus = {
 	COMBAT_ENDED = function()
+		past = true
 		CallIcons.ReleaseAll()   -- all at once: CALL_ICONS_CHANGED(nil) when there was one
 	end,
 	PLATE_REMOVED = function(unit)
@@ -404,6 +436,7 @@ local bus = {
 					CallIcons.Update()
 				else
 					CallIcons.ReleaseAll()   -- nothing consumes them: every icon back (§16.10)
+					note(false)
 				end
 			end
 		end

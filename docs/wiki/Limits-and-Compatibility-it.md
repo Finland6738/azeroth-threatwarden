@@ -141,6 +141,22 @@ Oltre a ogni riga della tabella qui sopra:
 - Quali valori il gioco tiene segreti sulle targhe, e se nascondere la sua targa è sicuro in combattimento, è la
   verifica aperta P14.
 
+## Icone di chiamata
+
+*Non ancora in una versione* (prevista per la `v0.18.0`), non verificate in gioco
+([[Plateswarden|Plateswarden-it#icone-di-chiamata]]):
+
+- Un giocatore **senza Threatwarden** non vede nessuna icona: non si invia nulla a nessuno e non si mette alcun marker
+  del raid. Chiamare con i nomi funziona solo fra chi ha l'addon, nella stessa versione.
+- Due mob sciolti possono volere la stessa icona. Una regola fissa ne dà una diversa a ciascuno; un client che **non
+  vede uno dei due** (non ne ha la targa, o non sa chi lo tiene) può quindi mostrare sull'altro **un'icona diversa**.
+  Gli altri mob hanno la stessa icona su tutti i computer.
+- Per lo stesso motivo un'icona può cambiare mentre il suo mob resta sciolto, quando se ne libera un altro che la vuole.
+- L'icona c'è solo dove l'addon sa chi tiene il mob: con la sola lettura tua, solo su un mob che tieni tu.
+  Un mob nella cui lista di threat non sei ancora entrato non ha icona.
+- Se il gioco lasci leggere a un addon l'identità dei mob in dungeon e raid è la verifica aperta P17. Dove non lo fa,
+  non c'è icona.
+
 ## Consigli per la tua classe
 
 *Novità della `v0.16.0`*, non verificati in gioco

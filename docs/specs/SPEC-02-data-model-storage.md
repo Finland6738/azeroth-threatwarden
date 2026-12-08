@@ -567,7 +567,7 @@ settings* le riporta ai predefiniti.
 
 Le ultime tre righe le fissa **M15.1** (2026-12-03, [SPEC-10 §15.11](SPEC-10-nameplates.md#1511-impostazioni-card-e-comando)),
 da realizzare in M15.4 e M15.5 allo stesso modo: chiavi nuove in `Config.PLATES_DEFAULTS`, nessuno schema nuovo,
-fuori dai profili. Non si salvano gli stati delle targhe, le loro chiavi né i conteggi (PT-09). Le due chiavi delle icone di chiamata le fissa **M18.1** (2026-12-07), da realizzare in M18.6 allo stesso modo; le icone, i valori stabili e i GUID non si salvano mai (CI-06).
+fuori dai profili. Non si salvano gli stati delle targhe, le loro chiavi né i conteggi (PT-09). Le due chiavi delle icone di chiamata le fissa **M18.1** (2026-12-07), fatte in M18.6 (2026-12-08) allo stesso modo; le icone, i valori stabili e i GUID non si salvano mai (CI-06).
 
 ### 3.19 Le chiavi dei consigli per classe (M16)
 

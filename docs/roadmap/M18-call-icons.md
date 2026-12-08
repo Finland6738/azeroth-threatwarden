@@ -14,7 +14,8 @@ game icon.
 *State (2026-12-07): M18.1 done (the specification, SPEC-10 §16; probe question P17 in SPEC-08 §1; ADR 0027); M18.2
 done (P17 in the probe, not run in the game); M18.3 done (the icons, their colours and the glossary); M18.4 done (the
 loose mobs and the choice of the icon, behind the `callicons` switch, off); M18.5 done (the icon on the plates, in
-the Dungeon Focus and in the monitor's header). With the switch off the addon shows nothing of it.*
+the Dungeon Focus and in the monitor's header); M18.6 done (the two settings, the glossary card and the manual). With
+the switch off the addon shows nothing of it.*
 
 > **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
 > più facile chiamare il target (le icone non devono essere icone già in uso nel gioco)» (*we could also add icons with
@@ -232,8 +233,14 @@ are those of the release before and nothing more is read.
   player without Threatwarden sees no icon and that a client that does not see one of two colliding mobs may show a
   different icon (Q101).
 - Done when:
-  - [ ] Every setting acts at once and survives `/reload`; the glossary in the card and in the manual match the locale
+  - [x] Every setting acts at once and survives `/reload`; the glossary in the card and in the manual match the locale
     keys in both languages.
+- *Done (2026-12-08)*: `settings.plates.callIcons` and `callIconsWindow` (both on, no new schema, outside the role
+  profiles); in the *Plateswarden* card, with the `callicons` switch, the two switches, the glossary in the order of
+  `CallIcons.ORDER` and the reason when there is no icon (`CallIcons.Why()` and the Bus event `CALL_ICONS_WHY_CHANGED`,
+  kept after the fight until the next one, SPEC-10 §16.10); manual *Plateswarden*, *Limits and Compatibility* and
+  *Settings* in both languages (a test checks the glossary tables against the locales). The switch stays off. No design
+  preview of the new rows of the card. Nothing verified in game.
 - Tests: additions to `test_settings.lua`, `test_config.lua`, `test_profiles.lua`, `test_ui_texts.lua`.
 - Real client: the card in both languages; the glossary read aloud in a group.
 

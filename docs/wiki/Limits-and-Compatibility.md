@@ -139,6 +139,21 @@ Besides every row of the table above:
 - Which values the game keeps secret on the plates, and whether hiding its plate is safe in combat, is the open check
   P14.
 
+## Call icons
+
+*Not in a release yet* (planned for `v0.18.0`), not verified in the game ([[Plateswarden|Plateswarden#call-icons]]):
+
+- A player **without Threatwarden** sees no icon: nothing is sent to anyone and no game raid marker is set. Calling
+  with the names works only among players who have the addon, in the same version.
+- Two loose mobs may want the same icon. A fixed rule gives each a different one; a client that **does not see one of
+  the two** (no plate for it, or it does not know who holds it) may then show a **different icon** on the other. The
+  other mobs have the same icon on every computer.
+- For the same reason an icon may change while its mob stays loose, when another mob that wants it gets loose.
+- A mob is shown only where the addon knows who holds it: with only your own reading, only a mob that you hold.
+  A mob whose threat list you are not on yet has no icon.
+- Whether the game lets an addon read the mobs' identity in dungeons and raids is the open check P17. Where it does
+  not, there is no icon.
+
 ## Class-aware advice
 
 *New in `v0.16.0`*, not verified in the game

@@ -1555,6 +1555,14 @@ ognuna), disegnate da `tools/make_media.py` (`draw_call_icon`) e in tabella in `
   `PLATES_CALL_GLOSSARY`, `PLATES_CALL_WHY_NO_TANK`, `PLATES_CALL_WHY_IDENTITY` con i loro aiuti (M18.6).
 - **`/atw pw`** non cambia. Nessun messaggio in chat, mai la lista delle icone in chat (CI-10).
 
+*Fatto in M18.6* (2026-12-08): le due chiavi e i controlli come sopra; il glossario nell'ordine di `CallIcons.ORDER`,
+icona nel suo token e nome, in quante colonne la card ne contiene. La riga del motivo viene da `CallIcons.Why()`
+(`no-tank`, `no-identity` o nulla): si segna quando a un ricalcolo **nessun** mob ha un'icona e almeno uno ha quel
+motivo (`no-tank` prima), si toglie quando un'icona è data o un tank diventa noto; **resta dopo il combattimento**, così
+il giocatore la legge anche aprendo le impostazioni allora, fino al combattimento seguente. Solo in memoria. Con le due
+impostazioni spente non c'è. Il Bus ha in più `CALL_ICONS_WHY_CHANGED()`, senza argomenti, solo quando il motivo cambia
+(lo ascolta la card, solo con l'interruttore).
+
 ### 16.11 Interruttore, Bus, diagnostica, demo
 
 - **Interruttore** `callicons` (`Core/Features.lua`, nuovo in M18.4, spento fino a M18.R): vale solo con `plates` e

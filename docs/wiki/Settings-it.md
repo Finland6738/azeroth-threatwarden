@@ -287,6 +287,12 @@ in [[Plateswarden|Plateswarden-it]]. Ogni cambiamento vale subito.
 | Colora la vita per rischio threat | in combattimento, una targa con il badge ne prende il colore ([[Plateswarden|Plateswarden-it#la-tua-threat-sulle-targhe]]) | acceso / spento | spento |
 | Badge compatto | solo l'icona del badge, senza la parola | acceso / spento | spento |
 | Consiglio sopra il nome | il consiglio breve del Coach su ogni targa in Attenzione o Pericolo ([[Plateswarden|Plateswarden-it#la-tua-threat-sulle-targhe]]); richiede il Coach, inattivo quando è spento | acceso / spento | acceso |
+| Icone di chiamata sulle targhe | l'[icona di chiamata](Plateswarden-it#icone-di-chiamata) di un mob che un non tank ha preso al tank; non ancora in una versione | acceso / spento | acceso |
+| Icone di chiamata nel Dungeon Focus | la stessa icona davanti al nome del mob, anche in cima al monitor; non ancora in una versione | acceso / spento | acceso |
+
+Sotto questi due (previsti per la `v0.18.0`) la card mostra il **glossario** delle icone di chiamata, ognuna con il suo
+nome, e perché nell'ultimo combattimento non ce n'è stata nessuna: *Nessun tank noto* o *Identità dei mob nascosta dal
+gioco*.
 
 La card dice anche che le targhe dei nemici si accendono con il tasto del gioco (in un altro colore quando il gioco dice
 che sono spente), quale altro addon di targhe ferma Plateswarden e i suoi limiti. Quando il modulo non ha la spunta nella

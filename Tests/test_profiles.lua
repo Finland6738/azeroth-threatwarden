@@ -799,6 +799,24 @@ describe("the keys of class-aware advice in the profiles (M16.5, SPEC-04 §9.7)"
 	end)
 end)
 
+describe("the call icons stay outside the role profiles (M18.6, SPEC-10 §16.10)", function()
+	before_boot(function(M) M.features = ON end)
+
+	it("keep the person's choice through every switch of the role and a reset of the profile", function()
+		for _, path in ipairs({ "account.settings.plates.callIcons", "account.settings.plates.callIconsWindow" }) do
+			isNil(C().PROFILE_PATHS[path], path)
+			role("HEALER")
+			truthy(C():Set(path, false))
+			role("TANK")
+			eq(C():Get(path), false, "a tank and a healer see the same icons")
+			truthy(P().ResetActive())
+			eq(C():Get(path), false, path)
+			for _, id in ipairs(C().PROFILE_IDS) do isNil(profile(id).plates, id) end
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("the keys of tactical advice in the profiles (M17.5, SPEC-04 §10.7)", function()
 	before_boot(function(M) M.features = ON end)
 

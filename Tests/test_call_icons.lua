@@ -494,6 +494,73 @@ describe("the unknown cases: no icon and a counted reason (SPEC-10 §16.7, Q103,
 	end)
 end)
 
+describe("why there is no icon at all, for the card (SPEC-10 §16.10, M18.6)", function()
+	before_boot(on)
+
+	local function noRoles()
+		local pull = newPull{ adds = { "a" }, party = { { key = "tank", role = "NONE" },
+			{ key = "healer", class = "PRIEST", role = "NONE" } } }
+		show({ "a" })
+		pull:threat("boss", "healer", 3000):aggro("boss", "healer")
+		Mock.Advance(1)
+		return pull
+	end
+
+	local function changes()
+		local n = { 0 }
+		Mock.ns.Bus.On("CALL_ICONS_WHY_CHANGED", function() n[1] = n[1] + 1 end)
+		return n
+	end
+
+	it("no-tank is told once and kept after the fight", function()
+		local n = changes()
+		local pull = noRoles()
+		eq(CI().Why(), "no-tank")
+		Mock.Advance(2)
+		eq(n[1], 1)
+		pull:stop()
+		Mock.Advance(1)
+		eq(CI().Why(), "no-tank")
+		eq(n[1], 1)
+	end)
+
+	it("the next fight starts again, without the reason of the one before", function()
+		local pull = noRoles()
+		pull:stop()
+		Mock.Advance(1)
+		eq(CI().Why(), "no-tank")
+		-- in the next fight the player holds both mobs, which without roles is no reason to count
+		pull:start()
+		for _, mob in ipairs({ "boss", "a" }) do pull:threat(mob, "player", 500):aggro(mob, "player") end
+		Mock.Advance(1)
+		falsy(CI().Why())
+	end)
+
+	it("no-identity when the game hides the mobs' GUIDs", function()
+		Mock.secrets.Set{ identity = function(unit) return unit:find("^nameplate") ~= nil end }
+		local pull = newPull{ adds = {} }
+		show({})
+		pull:threat("boss", "healer", 3000):aggro("boss", "healer")
+		Mock.Advance(1)
+		eq(CI().Why(), "no-identity")
+	end)
+
+	it("nothing to say while a tank holds everything", function()
+		newPull{ adds = { "a" } }
+		show({ "a" })
+		Mock.Advance(1)
+		falsy(CI().Why())
+	end)
+
+	it("nothing to say with both settings off", function()
+		noRoles()
+		truthy(Mock.ns.Config:Set("account.settings.plates.callIcons", false))
+		eq(CI().Why(), "no-tank", "the window still wants the icons")
+		truthy(Mock.ns.Config:Set("account.settings.plates.callIconsWindow", false))
+		falsy(CI().Why())
+	end)
+end)
+
 describe("/atw debug (SPEC-10 §16.11)", function()
 	before_boot(on)
 

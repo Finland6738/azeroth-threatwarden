@@ -66,6 +66,55 @@ Sopra il nome di **ogni targa in Attenzione o Pericolo** trovi anche un consigli
 
 ![Il pull di un DPS (a sinistra) e di un tank (a destra): ogni mob in Attenzione o Pericolo ha il suo consiglio; un mob Sicuro nessuno](../specs/mockups/previews/plates-advice-nebula.webp)
 
+## Icone di chiamata
+
+> **Non ancora in una versione** (prevista per la `v0.18.0`, spenta fino ad allora). Non verificato in gioco.
+
+Quando qualcuno che **non è un tank** prende un mob al tank, la sua targa mostra sopra tutto il resto un'**icona di
+chiamata**, così il gruppo può nominare il mob in chat vocale: *uccidete la Fiamma*. La stessa icona sta davanti al nome
+del mob nel [[Dungeon Focus|Dungeon-Focus-it]] e in cima al monitor. Va via appena un tank riprende il mob, alla fine del
+combattimento o quando la targa se ne va.
+
+![Mob sciolti con le loro icone di chiamata sulle targhe e nel Dungeon Focus](../specs/mockups/previews/call-view-nebula.webp)
+
+Chi ha Threatwarden vede la stessa icona sullo stesso mob **senza alcun messaggio fra giocatori**: ogni computer la
+sceglie dal numero che identifica il mob. Sono disegni dell'addon, non i marker del raid del gioco.
+
+### Il glossario
+
+| # | Nome | Icona |
+|---|---|---|
+| 1 | Fiamma | una fiamma, arancione |
+| 2 | Onda | due onde spesse, blu |
+| 3 | Foglia | una foglia larga, verde |
+| 4 | Fulmine | un fulmine a zigzag, oliva |
+| 5 | Campana | una campana, oliva scuro |
+| 6 | Chiave | una chiave, viola |
+| 7 | Piuma | una piuma lunga, ottanio |
+| 8 | Martello | un martello, grigio-bruno |
+| 9 | Torre | una torre con tre merli, terracotta |
+| 10 | Corno | un corno curvo, prugna |
+| 11 | Rosa | una rosa a cinque petali, rosa acceso |
+| 12 | Neve | un fiocco di neve, azzurro |
+
+![Le dodici icone accanto a forme di confronto dei marker del raid e alle icone di classificazione](../specs/mockups/previews/call-icons-nebula.webp)
+
+La card *Plateswarden* delle [[Impostazioni|Settings-it#plateswarden]] mostra lo stesso glossario, nella tua lingua. Una
+tavolozza per il daltonismo può cambiare un colore; la forma e il nome non cambiano mai. Con *Solo parole*
+([[Impostazioni|Settings-it]]) il nome prende il posto dell'icona.
+
+### Come chiamare un mob
+
+1. Di' il nome della sua icona: *la Fiamma è libera*, *prendo l'Onda*.
+2. Chi gioca in italiano sente la stessa parola; un gruppo misto si accorda su una lingua, perché l'icona è la stessa per
+   tutti ma il suo nome segue il client di ognuno.
+3. Controllate di avere tutti la **stessa versione** di Threatwarden: un'altra versione potrebbe usare altre icone.
+
+Un mob non ha icona, mai una indovinata, quando l'addon non sa chi lo tiene, quando nel gruppo non c'è un tank noto,
+quando il gioco nasconde l'identità del mob, quando lo tiene il tuo famiglio o quando i mob sciolti sono più delle
+icone. Con *Nessun tank noto* o *Identità dei mob nascosta dal gioco* la card lo dice. I due interruttori della card sono
+accesi all'inizio: *Icone di chiamata sulle targhe* e *Icone di chiamata nel Dungeon Focus*.
+
 ## Accenderlo e spegnerlo
 
 - Accendi le **targhe dei nemici** con il tasto del gioco: l'addon non cambia mai quell'opzione.

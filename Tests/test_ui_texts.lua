@@ -933,6 +933,48 @@ describe("the Advice card in Italian, narrow (M16.5)", function()
 	end)
 end)
 
+describe("the call icons of the Plateswarden card, in Italian, narrow (M18.6)", function()
+	before_boot(function(M)
+		M.features = { plates = true, platethreat = true, callicons = true }
+		M.player.locale = "itIT"
+	end)
+
+	it("shows the glossary in Italian, inside the card, and both switches fit", function()
+		local ATW = AzerothThreatwarden
+		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
+		local translated = {}
+		for key, text in pairs(en) do
+			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+		end
+		ATW.SettingsWindow.Open("settings")
+		local view = ATW.SettingsWindow.View()
+		Mock.RunScript(view, "OnSizeChanged", 300, 400)
+		local f = view.settings
+		Mock.ns.CallIcons.Why = function() return "no-tank" end
+		view:Refresh()
+		local found = {}
+		for _, text in ipairs(texts({ f.platesCard })) do
+			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
+		end
+		deepEq(found, {})
+		eq(f.platesCallWhy:GetText(), it_.PLATES_CALL_WHY_NO_TANK)
+		local glossary = f.platesGlossary
+		truthy(glossary.columns >= 1)
+		local inner = glossary:GetWidth()
+		for i, entry in ipairs(glossary.entries) do
+			eq(entry.name:GetText(), it_["CALL_ICON_" .. entry.id:upper()])
+			local _, _, _, x, y = entry.icon:GetPoint(1)
+			truthy(x + 14 + 6 + entry.name:GetStringWidth() <= inner + 0.5, "inside the card: " .. entry.id)
+			truthy(-y + 14 <= glossary:GetHeight() + 0.5, "inside the glossary: " .. i)
+		end
+		for _, row in ipairs({ f.platesCallIcons, f.platesCallIconsWindow }) do
+			local used = row.label:GetStringHeight() + (row.stacked and row.control:GetHeight() or 0)
+			truthy(row:GetHeight() >= used - 0.5, row.label:GetText())
+		end
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("the names of the call icons fit the plate (M18.3, SPEC-10 §16.8, §16.9)", function()
 	-- with *Words only* the plate shows the glossary's word in PlateName, at most 60 points wide
 	local MOST = 60

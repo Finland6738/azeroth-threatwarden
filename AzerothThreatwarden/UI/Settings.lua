@@ -30,8 +30,9 @@
 -- THEME_CHANGED, DEMO_CHANGED, ENTERING_WORLD, PROFILE_CHANGED, PROFILE_ROLE_READ, RAID_FRAMES_READ, ABILITY_BOOK_CHANGED and, with the
 -- Recording card, SESSIONS_CHANGED, SESSION_STARTED and
 -- SESSION_ENDED; with the Combat view card, registered when it is first built so that they run after
--- Data/Clutter.lua's, COMBAT_STARTED, COMBAT_ENDED, GROUP_CHANGED, PROFILE_ROLE_READ and CLUTTER_CHANGED; ENTERING_WORLD (the game's own threat warning is read again) to repaint the pages
--- on screen.
+-- Data/Clutter.lua's, COMBAT_STARTED, COMBAT_ENDED, GROUP_CHANGED, PROFILE_ROLE_READ and CLUTTER_CHANGED; with the call
+-- icons of the Plateswarden card, CALL_ICONS_WHY_CHANGED; ENTERING_WORLD (the game's own threat warning is read again)
+-- to repaint the pages on screen.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -910,13 +911,66 @@ local function refreshAlerts(f)
 end
 
 local PLATES = "account.settings.plates."
+local GLOSSARY_ICON, GLOSSARY_GAP, GLOSSARY_COLUMN_GAP, GLOSSARY_ROW = 14, 6, 12, 18
+local CALL_WHY = { ["no-tank"] = "PLATES_CALL_WHY_NO_TANK", ["no-identity"] = "PLATES_CALL_WHY_IDENTITY" }
+
+-- The glossary of the call icons (SPEC-10 §16.9): every icon of Data/CallIcons.lua, in its order, in its colour, with
+-- its name in the language on screen, in as many columns as the card has room for.
+local function glossary(card)
+	local holder = CreateFrame("Frame", nil, card)
+	holder:SetHeight(GLOSSARY_ROW)
+	holder.entries = {}
+	for i, id in ipairs(ns.CallIcons.ORDER) do
+		local icon = holder:CreateTexture(nil, "ARTWORK")
+		icon:SetTexture(ns.Assets.textures.call_icons.path)
+		icon:SetTexCoord(ns.Assets.CallIconCoords(id))
+		icon:SetSize(GLOSSARY_ICON, GLOSSARY_ICON)
+		Theme.Tint(icon, Theme.CALL_TOKENS[i])
+		local name = Widgets.Text(holder, "Small", "text-1", "LEFT")
+		name:SetText(Widgets.CallName(i))
+		name:SetPoint("LEFT", icon, "RIGHT", GLOSSARY_GAP, 0)
+		holder.entries[i] = { id = id, icon = icon, name = name }
+	end
+	function holder:Reflow(inner)
+		local widest = 0
+		for _, entry in ipairs(self.entries) do widest = max(widest, entry.name:GetStringWidth()) end
+		local cell = GLOSSARY_ICON + GLOSSARY_GAP + widest + GLOSSARY_COLUMN_GAP
+		local columns = max(1, floor((inner + GLOSSARY_COLUMN_GAP) / cell))
+		for i, entry in ipairs(self.entries) do
+			entry.icon:ClearAllPoints()
+			entry.icon:SetPoint("TOPLEFT", self, "TOPLEFT", ((i - 1) % columns) * cell,
+				-(floor((i - 1) / columns) * GLOSSARY_ROW + (GLOSSARY_ROW - GLOSSARY_ICON) / 2))
+		end
+		self.columns = columns
+		self:SetHeight(floor((#self.entries + columns - 1) / columns) * GLOSSARY_ROW)
+	end
+	return card:Add(holder, 4, { stretch = true })
+end
+
+-- The *Call icons* of the card: where they show, the glossary and the reason when there is none.
+local function buildCallIcons(view, f, card)
+	f.platesCallIcons = switch(view, card, PLATES .. "callIcons", L["PLATES_CALL_ICONS"])
+	View.CardText(card, "Small", "text-3", L["PLATES_CALL_ICONS_NOTE"], 2)
+	f.platesCallIconsWindow = switch(view, card, PLATES .. "callIconsWindow", L["PLATES_CALL_ICONS_WINDOW"])
+	View.CardText(card, "Small", "text-3", L["PLATES_CALL_ICONS_WINDOW_NOTE"], 2)
+	View.CardText(card, "BodyMedium", "text-1", L["PLATES_CALL_GLOSSARY"], 12)
+	f.platesGlossary = glossary(card)
+	View.CardText(card, "Small", "text-3", L["PLATES_CALL_GLOSSARY_NOTE"], 4)
+	f.platesCallWhy = View.CardText(card, "Small", "warn", "", 4)
+	f.platesCallWhy:Hide()
+	-- the reason changes in a fight (registered once, only with the switch on: CI-09)
+	if ns.Bus and not View.listensCalls then
+		View.listensCalls = true
+		ns.Bus.On("CALL_ICONS_WHY_CHANGED", View.RefreshAll)
+	end
+end
 
 -- The *Plateswarden* card (M14.7, SPEC-10 §10), only with the `plates` switch on: on or off at the top (the owner's
 -- decision of 2026-12-03), *Cast bar*, *Size*, *Level*, with the
 -- `platethreat` switch *Colour health by threat risk* and *Compact badge* (M15.4, SPEC-10 §15.11) and *Advice above the
--- name* (M15.5; with the Coach off it stays on screen, inactive, with *Needs the Coach*), why another nameplate addon
--- stops the plates, the game's key for
--- the enemy nameplates and the limits. Without the module (unticked in the AddOns list, or of another version) the card
+-- name* (M15.5; with the Coach off it stays on screen, inactive, with *Needs the Coach*), with the `callicons` switch the
+-- two *Call icons* switches, the glossary and why there is no icon (M18.6, SPEC-10 §16.10), why another nameplate addon
+-- stops the plates, the game's key for the enemy nameplates and the limits. Without the module (unticked in the AddOns list, or of another version) the card
 -- says only how to enable it; the saved settings stay as they are (ADR 0026).
 local function buildPlates(view, f, page)
 	local card = View.StackCard(page.frame)
@@ -944,6 +998,7 @@ local function buildPlates(view, f, page)
 		View.CardText(card, "Small", "text-3", L["PLATES_ADVICE_NOTE"], 2)
 		f.platesNeedsCoach = View.CardText(card, "Small", "text-3", L["PLATES_NEEDS_COACH"], 2)
 	end
+	if ns.Features.CallIcons() then buildCallIcons(view, f, card) end
 	f.platesKey = View.CardText(card, "Small", "text-2", L["PLATES_KEY_NOTE"], 12)
 	f.platesLimits = View.CardText(card, "Small", "text-3", L["PLATES_LIMITS"], 8)
 	statusLine(card)
@@ -968,6 +1023,14 @@ local function refreshPlates(f)
 		f.platesAdvice.control:SetOn(value("advice") == true, true)
 		f.platesAdvice.control:SetEnabled(coach)
 		f.platesNeedsCoach:SetShown(not coach)
+	end
+	if f.platesCallIcons then
+		local onPlates, inWindow = value("callIcons") == true, value("callIconsWindow") == true
+		f.platesCallIcons.control:SetOn(onPlates, true)
+		f.platesCallIconsWindow.control:SetOn(inWindow, true)
+		local why = (onPlates or inWindow) and CALL_WHY[ns.CallIcons.Why()] or nil
+		f.platesCallWhy:SetText(why and L[why] or "")
+		f.platesCallWhy:SetShown(why ~= nil)
 	end
 	local other = ns.Plates.stoppedBy
 	f.platesStopped:SetText(other and L["PLATES_STOPPED_BY"]:format(other) or "")

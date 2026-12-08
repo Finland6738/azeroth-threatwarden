@@ -293,3 +293,17 @@ describe("the call icon sheet (M18.3, SPEC-10 §16.9)", function()
 		contains(readFile("tools/make_media.py"), "def draw_call_icon")
 	end)
 end)
+
+describe("the glossary of the manual matches the locales (M18.6)", function()
+	-- | <number> | <name> | <shape> | in the page's own language
+	for code, page in pairs({ enUS = "docs/wiki/Plateswarden.md", itIT = "docs/wiki/Plateswarden-it.md" }) do
+		it("in " .. page, function()
+			local strings = AzerothThreatwarden.Locale.Strings(code)
+			local names = {}
+			for number, name in readFile(page):gmatch("\n| (%d+) | ([^|]-) |") do names[tonumber(number)] = name end
+			local order = AzerothThreatwarden.CallIcons.ORDER
+			eq(#names, #order)
+			for i, id in ipairs(order) do eq(names[i], strings["CALL_ICON_" .. id:upper()], id) end
+		end)
+	end
+end)

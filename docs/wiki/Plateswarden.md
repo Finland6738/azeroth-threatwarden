@@ -64,6 +64,55 @@ would tell you for that mob, with its rules for your role:
 
 ![A damage dealer's pull (left) and a tank's (right): each mob in Warning or Danger with its own advice; a Safe mob has none](../specs/mockups/previews/plates-advice-nebula.webp)
 
+## Call icons
+
+> **Not in a release yet** (planned for `v0.18.0`, switched off until then). Not verified in the game.
+
+When someone who is **not a tank** takes a mob from the tank, its plate shows a **call icon** above everything else, so
+the group can name the mob in voice chat: *kill the Flame*. The same icon stands before the mob's name in the
+[[Dungeon Focus|Dungeon-Focus]] and at the top of the monitor. It goes away as soon as a tank holds the mob again, when
+the fight ends or when the plate goes.
+
+![Loose mobs with their call icons on the plates and in the Dungeon Focus](../specs/mockups/previews/call-view-nebula.webp)
+
+Everyone with Threatwarden sees the same icon on the same mob **without any message between players**: each computer
+picks it from the mob's own identity number. The icons are the addon's own art, not the game's raid markers.
+
+### The glossary
+
+| # | Name | Icon |
+|---|---|---|
+| 1 | Flame | a flame, orange |
+| 2 | Wave | two thick waves, blue |
+| 3 | Leaf | a broad leaf, green |
+| 4 | Bolt | a lightning bolt, olive |
+| 5 | Bell | a bell, brown-olive |
+| 6 | Key | a key, purple |
+| 7 | Feather | a long feather, teal |
+| 8 | Hammer | a hammer, grey-brown |
+| 9 | Tower | a tower with three battlements, terracotta |
+| 10 | Horn | a curved horn, plum |
+| 11 | Rose | a five-petal rose, pink |
+| 12 | Snow | a snowflake, light blue |
+
+![The twelve icons next to stand-ins of the raid markers and the classification icons](../specs/mockups/previews/call-icons-nebula.webp)
+
+The *Plateswarden* card of [[Settings|Settings#plateswarden]] shows the same glossary, in your language. A colour-blind
+palette may change a colour; the shape and the name never change. With *Words only* ([[Settings|Settings]]) the name
+takes the icon's place.
+
+### How to call a mob
+
+1. Say the name of its icon: *the Flame is loose*, *I take the Wave*.
+2. Everybody who plays in English hears the same word; a mixed group agrees on one language, because the icon is the
+   same for all but its name follows each player's client.
+3. Check that everyone has the **same version** of Threatwarden: another version may use other icons.
+
+A mob has no icon, never a guessed one, when the addon cannot tell who holds it, when no tank is known in the group,
+when the game hides the mob's identity, when your own pet holds it, or when more mobs are loose than there are icons.
+With *No known tank* or *Mob identity hidden by the game* the card says so. Both switches of the card are on at first:
+*Call icons on the plates* and *Call icons in the Dungeon Focus*.
+
 ## Turning it on and off
 
 - Turn the **enemy nameplates** on with the game's key: the addon never changes that option itself.

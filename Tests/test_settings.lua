@@ -1733,6 +1733,89 @@ describe("the Plateswarden card (SPEC-10 §10, M14.7)", function()
 		eq(#Mock.errors, 0)
 	end)
 
+	local function withIcons(M)
+		M.features.platethreat = true
+		M.features.callicons = true
+	end
+
+	it("offers the call icons and the glossary only with `callicons` (M18.6)", function()
+		boot(function(M) M.features.platethreat = true end)
+		local f = open()
+		isNil(f.platesCallIcons)
+		isNil(f.platesCallIconsWindow)
+		isNil(f.platesGlossary)
+		eq(Mock.ns.Bus.ListenerCount("CALL_ICONS_WHY_CHANGED"), 0)
+		boot(function(M)
+			M.features.platethreat = false
+			M.features.callicons = true
+		end)
+		isNil(open().platesCallIcons)
+		boot(withIcons)
+		f = open()
+		truthy(f.platesCallIcons.control:IsOn())
+		truthy(f.platesCallIconsWindow.control:IsOn())
+		falsy(f.platesCallWhy:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("shows every icon of the glossary, in its order, with its name and colour", function()
+		boot(withIcons)
+		local entries = open().platesGlossary.entries
+		local order = Mock.ns.CallIcons.ORDER
+		eq(#entries, #order)
+		for i, id in ipairs(order) do
+			eq(entries[i].id, id)
+			eq(entries[i].name:GetText(), Mock.ns.L["CALL_ICON_" .. id:upper()], id)
+			truthy(entries[i].icon:IsShown(), id)
+		end
+	end)
+
+	it("switches the call icons at once and keeps the choice through /reload and Reset settings", function()
+		boot(withIcons)
+		local f = open()
+		f.platesCallIcons.control:Click()
+		eq(stored("callIcons"), false)
+		truthy(Mock.ns.CallIcons.showing, "the window still wants them")
+		f.platesCallIconsWindow.control:Click()
+		eq(stored("callIconsWindow"), false)
+		falsy(Mock.ns.CallIcons.showing)
+		Mock.Reload()
+		f = open()
+		falsy(f.platesCallIcons.control:IsOn())
+		falsy(f.platesCallIconsWindow.control:IsOn())
+		falsy(Mock.ns.CallIcons.showing)
+		f.reset:Click()
+		f.reset:Click()
+		eq(stored("callIcons"), true)
+		eq(stored("callIconsWindow"), true)
+		truthy(f.platesCallIcons.control:IsOn())
+		truthy(Mock.ns.CallIcons.showing)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says why there is no call icon, in the fight and after it, until the next one", function()
+		boot(withIcons)
+		local f = open()
+		local why
+		local CI = Mock.ns.CallIcons
+		CI.Why = function() return why end
+		why = "no-tank"
+		Mock.ns.Bus.Emit("CALL_ICONS_WHY_CHANGED")
+		truthy(f.platesCallWhy:IsShown())
+		eq(f.platesCallWhy:GetText(), "No known tank: call icons need a tank.")
+		why = "no-identity"
+		Mock.ns.Bus.Emit("CALL_ICONS_WHY_CHANGED")
+		eq(f.platesCallWhy:GetText(), "Mob identity hidden by the game.")
+		f.platesCallIcons.control:Click()
+		truthy(f.platesCallWhy:IsShown(), "the window still wants the icons")
+		f.platesCallIconsWindow.control:Click()
+		falsy(f.platesCallWhy:IsShown(), "nothing wants them: no reason to give")
+		why = false
+		f.platesCallIcons.control:Click()
+		falsy(f.platesCallWhy:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
 	it("says the enemy nameplates are off when the game says so", function()
 		boot(function(M) M.world.plates.enemyShown = false end)
 		local f = open()

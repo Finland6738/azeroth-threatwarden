@@ -1764,7 +1764,7 @@ end)
 
 describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
 	local ON = { enabled = true, cast = true, size = "medium", level = true, riskColour = false, compact = false,
-		advice = true }
+		advice = true, callIcons = true, callIconsWindow = true }
 	local P = "account.settings.plates."
 	local function C() return AzerothThreatwarden.Config end
 
@@ -1800,6 +1800,29 @@ describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
 		truthy(C():Set(P .. "advice", false))
 		Mock.Reload()
 		eq(C():Get(P .. "advice"), false)
+	end)
+
+	it("keep the two call icons (M18.6), on by default, yes or no only, with no new schema", function()
+		eq(C().SCHEMAS.account, 9)
+		for _, key in ipairs({ "callIcons", "callIconsWindow" }) do
+			eq(C():Get(P .. key), true, key)
+			falsy(C():Set(P .. key, 1), key)
+			truthy(C():Set(P .. key, false), key)
+			Mock.Reload()
+			eq(C():Get(P .. key), false, key)
+		end
+		truthy(C():ResetSettings())
+		eq(C():Get(P .. "callIcons"), true)
+		eq(C():Get(P .. "callIconsWindow"), true)
+	end)
+
+	it("add the call icons to saved data without them, the other choices kept", function()
+		AzerothThreatwardenDB.settings.plates = { size = "large" }
+		Mock.Reload()
+		eq(C():Get(P .. "size"), "large")
+		eq(C():Get(P .. "callIcons"), true)
+		eq(C():Get(P .. "callIconsWindow"), true)
+		eq(#C().issues, 0)
 	end)
 
 	it("refuse a size that does not exist and a switch that is not a yes or no", function()
