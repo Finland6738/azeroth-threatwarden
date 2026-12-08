@@ -46,6 +46,9 @@ short advice on every plate in WARNING or DANGER (SPEC-00 D61, [SPEC-09 Q82](doc
 and milestone **M18** adds call icons with a glossary (D62, open questions Q100–Q103). Order of the chain (D63):
 M15.7 (done, 2026-12-06), then M17.2–M17.6, then M18; every release waits for the owner's word; `v1.0.0` follows M18.
 
+**2026-12-08:** `v0.18.0` turns `callicons` **on**, by the owner's word, before probe P17 and the M18 checklist
+([SPEC-09 Q112](docs/specs/SPEC-09-risks-open-questions.md)).
+
 **2026-12-07:** `v0.17.0` turns `tactics` **on**, by the owner's word, before probe P16 and the M17 checklist
 ([SPEC-09 Q106](docs/specs/SPEC-09-risks-open-questions.md)).
 

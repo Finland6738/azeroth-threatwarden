@@ -141,3 +141,9 @@ By the owner's decisions of 2026-12-06 ([SPEC-00 D61–D63](../specs/SPEC-00-vis
 By the owner's word ([SPEC-09 Q106](../specs/SPEC-09-risks-open-questions.md)) `tactics` is on from `v0.17.0`, before
 the answer of probe P16 and the M17 checklist. What waits for P16 (enemy auras, creature types, the tank's range) stays
 off by its constants; the *Advice* card turns the rest off.
+
+## Update 2026-12-08: `v0.18.0` turns `callicons` on
+
+By the owner's word ([SPEC-09 Q112](../specs/SPEC-09-risks-open-questions.md)) `callicons` is on from `v0.18.0`, before
+the answer of probe P17 and the M18 checklist: another exception to the rule that M18.R waits for P17. Where the game
+hides a mob's identity there is no icon, never a guessed one; the two *Call icons* settings turn them off.

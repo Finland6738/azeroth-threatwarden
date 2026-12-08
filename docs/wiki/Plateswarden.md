@@ -66,7 +66,7 @@ would tell you for that mob, with its rules for your role:
 
 ## Call icons
 
-> **Not in a release yet** (planned for `v0.18.0`, switched off until then). Not verified in the game.
+> **New in `v0.18.0`.** Not verified in the game.
 
 When someone who is **not a tank** takes a mob from the tank, its plate shows a **call icon** above everything else, so
 the group can name the mob in voice chat: *kill the Flame*. The same icon stands before the mob's name in the

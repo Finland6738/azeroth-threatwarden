@@ -283,10 +283,10 @@ Below *Heatmap*. Saved for the whole account, not part of the role profiles. Wha
 | Colour health by threat risk | in combat, a plate with a badge takes its colour ([[Plateswarden|Plateswarden#your-threat-on-the-plates]]) | on / off | off |
 | Compact badge | the badge's icon alone, without the word | on / off | off |
 | Advice above the name | the Coach's short advice on each plate in Warning or Danger ([[Plateswarden|Plateswarden#your-threat-on-the-plates]]); needs the Coach, inactive while it is off | on / off | on |
-| Call icons on the plates | the [call icon](Plateswarden#call-icons) of a mob a non-tank has taken from the tank; not in a release yet | on / off | on |
-| Call icons in the Dungeon Focus | the same icon before the mob's name, also at the top of the monitor; not in a release yet | on / off | on |
+| Call icons on the plates | the [call icon](Plateswarden#call-icons) of a mob a non-tank has taken from the tank; from `v0.18.0` | on / off | on |
+| Call icons in the Dungeon Focus | the same icon before the mob's name, also at the top of the monitor; from `v0.18.0` | on / off | on |
 
-Below these two (planned for `v0.18.0`) the card shows the **glossary** of the call icons, each with its name, and why
+Below these two the card shows the **glossary** of the call icons, each with its name, and why
 there is no icon in the last fight: *No known tank* or *Mob identity hidden by the game*.
 
 The card also says that the enemy nameplates are turned on with the game's key (in another colour when the game says

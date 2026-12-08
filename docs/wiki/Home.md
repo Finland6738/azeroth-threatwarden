@@ -7,7 +7,11 @@
 **Know your threat. Understand your mistakes. Prevent aggro loss.** Azeroth Threatwarden is a threat monitor, threat
 coach and combat analysis addon for World of Warcraft: Forever.
 
-> **Latest: [`v0.17.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.17.0)** adds **tactical advice**: with an ability your character knows, the Coach can say
+> **Latest: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)** adds **call icons**: a mob that a non-tank takes from the tank gets an icon on its plate and in the
+> Dungeon Focus, the same for everyone with Threatwarden and with a name to call it by, with no message between
+> players; not verified in the game.
+>
+> **[`v0.17.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.17.0)** adds **tactical advice**: with an ability your character knows, the Coach can say
 > *Interrupt*, *Control it* or *Weaken it*, and every Plateswarden plate has its own advice; not verified in the game.
 >
 > **[`v0.16.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.16.0)** adds **class-aware advice**: in Warning and Danger the Threat Coach can name one threat ability your character knows,

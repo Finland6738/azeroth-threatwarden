@@ -141,7 +141,7 @@ Besides every row of the table above:
 
 ## Call icons
 
-*Not in a release yet* (planned for `v0.18.0`), not verified in the game ([[Plateswarden|Plateswarden#call-icons]]):
+*New in `v0.18.0`*, not verified in the game ([[Plateswarden|Plateswarden#call-icons]]):
 
 - A player **without Threatwarden** sees no icon: nothing is sent to anyone and no game raid marker is set. Calling
   with the names works only among players who have the addon, in the same version.
@@ -169,7 +169,7 @@ Besides every row of the table above:
 
 ## Tactical advice
 
-*New in `v0.17.0`*, not verified in the game*
+*New in `v0.17.0`, not verified in the game*
 ([[Alerts and Coach|Alerts-and-Coach#tactical-advice]]):
 
 - **Known:** which abilities of the table your character knows; whether a mob you follow is casting; whether the cast

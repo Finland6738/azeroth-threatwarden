@@ -7,7 +7,11 @@ della threat, di coaching e di analisi dei combattimenti per **World of Warcraft
 quale mob, ti avvisa prima che tu prenda l'aggro, registra i combattimenti e spiega cosa è successo, distinguendo sempre
 ciò che è **noto** da ciò che è **stimato**.
 
-> **Ultima versione: la [`v0.17.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.17.0)** aggiunge i **consigli tattici**: con un'abilità che il tuo personaggio conosce il
+> **Ultima versione: la [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)** aggiunge le **icone di chiamata**: un mob che un non tank prende al tank ha un'icona
+> sulla targa e nel Dungeon Focus, la stessa per tutti quelli che hanno Threatwarden e con un nome per chiamarlo,
+> senza messaggi fra giocatori; non è verificata in gioco.
+>
+> **La [`v0.17.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.17.0)** aggiunge i **consigli tattici**: con un'abilità che il tuo personaggio conosce il
 > Coach può dire *Interrompi*, *Controllalo* o *Indeboliscilo*, e ogni targa di Plateswarden ha il suo consiglio; non è
 > verificata in gioco.
 >
@@ -104,8 +108,9 @@ una cartella di addon a parte che si può togliere dalla lista AddOns del gioco,
 [ADR 0026](docs/adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)). Il conteggio del **pre-aggro** (M13) e
 la colonna **Time-to-Pull per mob** (M11) sono costruiti e ancora spenti. La `v0.16.0` aggiunge i **consigli per classe**: il Coach
 può nominare un'abilità che il personaggio conosce (M16; si spegne nella card *Advice*). La `v0.17.0` aggiunge i **consigli tattici** (M17; stessa card) e un consiglio corto su ogni targa in
-Attenzione o Pericolo (M15.7). Poi: le icone di chiamata con un glossario (M18). La `v1.0.0`
-finale arriva dopo tutte.
+Attenzione o Pericolo (M15.7). La `v0.18.0` aggiunge le
+**icone di chiamata** con un glossario per i mob che il tank ha perso (M18; due interruttori nella card *Plateswarden*).
+La `v1.0.0` finale arriva dopo tutte le milestone.
 
 **Dati onesti.** Ogni numero è letto dal gioco, calcolato, stimato o previsto, e l'addon dice quale; quando il gioco
 non dà un valore, mostra *Unknown* invece di indovinare ([ADR 0003](docs/adr/0003-data-reliability-categories.md)).

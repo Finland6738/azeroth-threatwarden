@@ -68,7 +68,7 @@ Sopra il nome di **ogni targa in Attenzione o Pericolo** trovi anche un consigli
 
 ## Icone di chiamata
 
-> **Non ancora in una versione** (prevista per la `v0.18.0`, spenta fino ad allora). Non verificato in gioco.
+> **Novità della `v0.18.0`.** Non verificato in gioco.
 
 Quando qualcuno che **non è un tank** prende un mob al tank, la sua targa mostra sopra tutto il resto un'**icona di
 chiamata**, così il gruppo può nominare il mob in chat vocale: *uccidete la Fiamma*. La stessa icona sta davanti al nome

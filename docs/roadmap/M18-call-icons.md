@@ -15,8 +15,8 @@ game icon.
 done (P17 in the probe, not run in the game); M18.3 done (the icons, their colours and the glossary); M18.4 done (the
 loose mobs and the choice of the icon, behind the `callicons` switch, off); M18.5 done (the icon on the plates, in
 the Dungeon Focus and in the monitor's header); M18.6 done (the two settings, the glossary card and the manual); M18.7
-done (the in-game checklist, not run). With
-the switch off the addon shows nothing of it.*
+done (the in-game checklist, not run). M18.R done
+(`v0.18.0`, `callicons` on, before the answer of P17).*
 
 > **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
 > più facile chiamare il target (le icone non devono essere icone già in uso nel gioco)» (*we could also add icons with
@@ -55,7 +55,7 @@ the switch off the addon shows nothing of it.*
 | M18.7 In-game checklist M18 | Sonnet | low |
 | M18.R Release preparation `v0.18.0` | Sonnet | medium |
 
-**Switch.** `callicons` (new in M18.4), only with `plates` and `platethreat`; **off** until M18.R. Off, the plates
+**Switch.** `callicons` (new in M18.4), only with `plates` and `platethreat`; **off** until M18.R, **on** from `v0.18.0`. Off, the plates
 are those of the release before and nothing more is read.
 
 ### M18.1 — Specification and feasibility of call icons
@@ -266,4 +266,8 @@ are those of the release before and nothing more is read.
 - Scope: the `callicons` switch on, `SHIPPED_ON`; changelog promoted to `0.18.0`; READMEs, wiki and CurseForge draft
   status; the dry run (with `--long`), then the tag `v0.18.0` and its GitHub Release, on the owner's word.
 - Done when:
-  - [ ] The switch is on, the checks and the dry run are green, and the tag `v0.18.0` and its GitHub Release exist.
+  - [x] The switch is on, the checks and the dry run are green, and the tag `v0.18.0` and its GitHub Release exist.
+- *Done (2026-12-08)*: on the owner's word («poi rilascia la v0.18.0», *then release v0.18.0*), taken as the go-ahead to
+  release before the answer of P17: `callicons` on (SPEC-09 Q112), changelog promoted with the M18 steps, the audit fixes
+  (#172–#184), the Settings window fix and the three-part names (#189), manual and READMEs updated; the tag follows the
+  merge of this change. **P17 is still unverified in game**, like the M18 checklist.

@@ -143,7 +143,7 @@ Oltre a ogni riga della tabella qui sopra:
 
 ## Icone di chiamata
 
-*Non ancora in una versione* (prevista per la `v0.18.0`), non verificate in gioco
+*Novità della `v0.18.0`*, non verificate in gioco
 ([[Plateswarden|Plateswarden-it#icone-di-chiamata]]):
 
 - Un giocatore **senza Threatwarden** non vede nessuna icona: non si invia nulla a nessuno e non si mette alcun marker
@@ -172,7 +172,7 @@ Oltre a ogni riga della tabella qui sopra:
 
 ## Consigli tattici
 
-*Novità della `v0.17.0`*, non verificati in gioco*
+*Novità della `v0.17.0`, non verificati in gioco*
 ([[Avvisi e Coach|Alerts-and-Coach-it#consigli-tattici]]):
 
 - **Si sa:** quali abilità della tabella il tuo personaggio conosce; se un mob che segui sta lanciando; se il lancio si

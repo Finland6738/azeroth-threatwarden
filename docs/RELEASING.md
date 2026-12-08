@@ -24,6 +24,7 @@ is asked first, and only the owner adds secrets. Development steps create no tag
 | `v0.15.0` | the threat on the nameplates (M15); `plates` and `platethreat` on ([SPEC-09 Q89](specs/SPEC-09-risks-open-questions.md)) |
 | `v0.16.0` | class-aware advice (M16); `classadvice` on ([SPEC-09 Q90](specs/SPEC-09-risks-open-questions.md)) |
 | `v0.17.0` | tactical advice (M17) and one advice per plate; `tactics` on ([SPEC-09 Q106](specs/SPEC-09-risks-open-questions.md)) |
+| `v0.18.0` | call icons (M18); `callicons` on ([SPEC-09 Q112](specs/SPEC-09-risks-open-questions.md)) |
 | `v1.0.0` | when every planned milestone is done (M13 included), after the full release check |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.

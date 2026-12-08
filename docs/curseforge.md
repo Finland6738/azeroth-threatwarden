@@ -28,7 +28,10 @@ GitHub only): the owner creates the project and the secret
 - [ ] Add screenshots only from the real game, with names hidden. The design previews of the repository are not
   screenshots: do not upload them as such.
 
-> **2026-12-07:** the latest release is now `v0.17.0` (tactical advice: *Interrupt*, *Control it*, *Weaken it*).
+> **2026-12-08:** the latest release is now `v0.18.0` (call icons: a mob a non-tank takes from the tank gets an icon and a
+> name to call it by, the same for everyone with the addon, with no message between players; not verified in the game).
+
+> **2026-12-07:** the release `v0.17.0` was (tactical advice: *Interrupt*, *Control it*, *Weaken it*).
 
 > **2026-12-06:** the release `v0.16.0` was (class-aware advice: the Coach can name a threat ability your
 > character knows).

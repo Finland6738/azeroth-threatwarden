@@ -59,7 +59,7 @@
 --                    from each mob's GUID (Data/CallIcons.lua, a line of the *Nameplates* section of /atw debug).
 --                    Effective only with `plates` and `platethreat` (Features.CallIcons); off, nothing is computed, no
 --                    Bus listener is added, no CALL_ICONS_CHANGED is sent and the plates are those of v0.17.0 (CI-09)
---   M18.R, off until then
+--   M18.R, on since v0.18.0 (owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -87,7 +87,7 @@ local Features = {
 	platethreat = true,
 	classadvice = true,
 	tactics = true,
-	callicons = false,
+	callicons = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 

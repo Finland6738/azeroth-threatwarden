@@ -5,6 +5,127 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Built behind switches (not in the next release)
+
+- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
+  switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
+  (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
+  percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
+  For each mob the two closest units that are not the holder or a designated tank are read on every read of it; a time
+  needs at least 5 readings over 2 s in a 5 s window, so the rotation reads the mobs near the pull on every tick,
+  within half of its budget and without a single extra read. *State only* mobs show their state without a time,
+  unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
+  only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
+  both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
+- M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
+  the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
+  percentage (not the holder, not a designated tank; one since M11.4) and reads them on every read of the mob, each with a ring of 16
+  samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
+  hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
+  medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
+  second comes only from readable raw values. The *hot* mobs (a followed unit near the pull) are read on every tick
+  after the marked and DANGER ones, within half of the read budget, never over it, allocating nothing; the monitored
+  mob takes the monitor's own time and feeds its rings from the monitor at most every 0.5 s. With the switch on the
+  order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
+  *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
+  trace), and the monitor does not change.
+- M11.3: the time to pull on screen, behind the same `timetopull` switch (**off**). In the list of the Dungeon Focus,
+  in the Monitor tab and in the mob window, a ***Pull in* column** left of the percentage: `~4 s` with the predict icon
+  (dimmer with medium confidence), `—` without a time, nothing on an unknown row, never `0`. The room comes from the
+  middle of the row: the name of who holds the mob goes first, then the name of the closest, and the time and the
+  percentage stay at the minimum width in both languages. A row's tooltip gives the time (*may*, *about*, predicted),
+  the trend, the raw percentage, the net threat per second and the age, each with its category, or why one is missing.
+  The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
+  other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
+  number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
+- M11.4: the cost of the time to pull, measured offline in long pulls of 8 and 12 mobs (mixed outcomes, stale mobs,
+  pins, mobs forgotten and coming back, a `/reload` in combat) against the same pulls with the switch off. Each mob now
+  has **one** followed unit instead of two (SPEC-09 Q52): with two the mobs tick cost 8–17 % more than with the switch off, over the 8 % limit;
+  with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
+  time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
+  not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+
+## [0.18.0] - 2026-12-08
+
+### What you get
+
+- **Call icons.** When someone who is **not a tank** takes a mob from the tank, its Plateswarden plate shows an icon of
+  the addon's own, with a different one on each loose mob, so the group can call it in voice chat: *kill the Flame*.
+  The same icon stands in the Dungeon Focus and at the top of the monitor, and goes away when a tank holds the mob again.
+- **The same icon for everyone with Threatwarden**, chosen from the mob itself: nothing is sent between players. A
+  **glossary** of twelve names, in English and Italian, is in the *Plateswarden* card of Settings, with two switches.
+- It needs the Plateswarden plates that read threat and a known tank. When the game hides a mob's identity, or who holds
+  it is not known, there is no icon, never a guessed one.
+- **Names with a surname** (*Name-Surname-Realm*) are now taken out of `/atw debug`, and thirteen bugs found in a review
+  of the whole addon are fixed, with the Settings window one.
+- `callicons` is on by the owner's word of 2026-12-08 (SPEC-09 Q112). **Not verified in the game**: probe P17 and the
+  M18 checklist have not been run, so neither the mob's identity in an instance nor two players seeing the same icons
+  is known.
+
+### Added
+
+- M18.7: the in-game checklist of M18 ([docs/checklists/M18.md](docs/checklists/M18.md)): probe check P17, the choice
+  of the icon on real loose mobs, two players comparing their icons in the same pull, the icons at their size, the
+  plates, the Dungeon Focus, the card and the glossary in both languages, and the choices to confirm. Not run in game.
+- M18.6: the **settings and glossary of the call icons** (behind the `callicons` switch, then off). The *Plateswarden*
+  card gets *Call icons on the plates* and *Call icons in the Dungeon Focus* (both on, saved for the account, not part of
+  the role profiles; each acts at once), the **glossary** (every icon with its name in the client's language) and why
+  there is no icon: *No known tank: call icons need a tank* or *Mob identity hidden by the game*, kept after the fight
+  until the next one. The keys are `settings.plates.callIcons` and `callIconsWindow`, with no new saved-data schema.
+  Manual: *Call icons* on the Plateswarden page, with the glossary and how to call a mob, and their limits on *Limits and
+  Compatibility* and *Settings*, in both languages. Nothing verified in game yet.
+- M18.5: the **call icon on screen** (behind the `callicons` switch, then off). On a Plateswarden plate the icon of a
+  loose mob sits in a row of its own, centred above the bar: above the advice line when the plate has one, in its place
+  when not; 14 points, in its glossary colour with the same halo as the plate's other icons. The Dungeon Focus (in the
+  Monitor tab and in the mob window) shows the same icon before the mob's name, and the monitor's header before the
+  monitored mob's; their tooltips name it (*Call icon: Wave (calculated)*). With *Words only* the glossary word takes
+  the icon's place; in a narrow name column the word stays whole and the mob's name takes what is left (Q109). An icon
+  goes at once when the tank takes the mob back, when its plate goes and at the end of the fight. Nothing is ever drawn
+  on the game's plates, and the pull bar has no icons. The views follow `plates.callIcons` and `plates.callIconsWindow`
+  (their controls come with M18.6). A second with 40 plates that all show an icon stays within three ticks of the
+  monitor. Design preview `call-view`. Nothing verified in game yet.
+- M18.4: **loose mobs and the choice of the call icon** (core only, behind the new `callicons` switch, then off). A mob is loose when it is engaged, the unit holding it is known and is not a designated tank,
+  a designated tank is in the group and it is not the player's pet. Each client gives every loose mob an icon of the
+  glossary chosen only from the mob's GUID (its spawn number, a fixed rule) and the other loose mobs it knows: no
+  message is ever sent, and two clients that see the same loose mobs pick the same icons in any order of events. When
+  two loose mobs want the same icon, the one with the lower number keeps it and the other takes the next free one
+  (so an icon may move while its mob stays loose, Q107). The icon goes at once when a tank holds the mob, when its
+  plate goes, at the end of the fight, or two seconds after the holder is no longer known. No icon, with a reason
+  counted in `/atw debug`, for a hidden or missing identity, an unknown holder, no known tank, the player's pet (Q108)
+  or more loose mobs than icons. Nothing is read from the game for it, and no GUID ever leaves memory. Nothing
+  verified in game yet.
+- M18.3: the **call icons and their glossary** (art, colours and names). Twelve
+  icons of the addon's own, drawn from code by `tools/make_media.py` into `Media/call_icons.tga` (32 px cells): flame,
+  wave, leaf, bolt, bell, key, feather, hammer, tower, horn, rose, snow; none is a game icon, a raid target marker or a
+  classification icon. The glossary's order is `Data/CallIcons.lua` (the same as the probe's P17) and the names are the
+  `CALL_ICON_*` keys: *Flame, Wave, Leaf, Bolt, Bell, Key, Feather, Hammer, Tower, Horn, Rose, Snow* / *Fiamma, Onda,
+  Foglia, Fulmine, Campana, Chiave, Piuma, Martello, Torre, Corno, Rosa, Neve* (the proposed answer to Q102). One colour
+  token `call-<id>` per icon in `UI/Theme.lua`, the same in every theme so that everyone sees the same colour, with
+  variants for the colour-blind palettes; at least 3:1 on the plate's back and on the window, and never close to a
+  state colour. A design preview puts the icons beside the raid markers and the classification icons. Nothing verified
+  in game yet.
+- M18.2: probe check **P17**, the mob's identity on the enemy nameplates (`tools/probe/AzTw_Probe/Checks_Identity.lua`,
+  development only, never distributed; the addon is unchanged). With `/atwp watch on` the probe reads, when an enemy
+  plate appears and every second in a fight (at most 8 readings a second), whether the game gives the mob's GUID
+  (readable, `nil` or secret) and what `C_Secrets.ShouldUnitIdentityBeSecret` predicted; for a readable GUID its type,
+  its form (fields, length of the spawn, hexadecimal) and the npc number; whether one plate ever gave another GUID
+  without being removed. With its own copy of the rule of SPEC-10 §16 (the constants and the 12 icons of the Q102
+  proposal) it counts the preferred icon of each mob per pull, and `/atwp run P17` during a pull applies the rule of
+  the clash to the enemy plates in combat and saves the pairs *npc number and icon* (for example `1234 2 Wave`), so two
+  players who run it in the same pull compare their exports line by line; `/atwp note P17 pair A` labels the run and
+  `/atwp note P17 pair A same|differs` writes the comparison. The GUID never leaves memory: never saved, logged,
+  exported or printed, and neither is the stable value. `tools/check_probe.py` now fails if P17 names a call that
+  sends a message, casts, targets, writes or asks a position, if `UnitGUID` or a `guid` name appears outside its guid
+  section, or if that section saves, logs, counts, prints or returns a GUID. Nothing verified in game yet.
+- M18.1: specification and feasibility of **call icons** (SPEC-10 §16, ADR 0027). Each client picks the icon of a loose mob on its own from the mob's GUID, which the server gives the same to everyone: a fixed calculation on the GUID's spawn part gives a preferred icon of the glossary, and a fixed rule settles two loose mobs that want the same icon (the lower number keeps it, the other takes the next free one), so two players who see the same loose mobs see the same icons, with no message between them. A mob is *loose* when the unit holding it is known and is not a designated tank, whatever your own badge says. No icon, never a guessed one, when the game hides the mob's identity, when who holds it is not known, when no tank is known, or when a pet holds it. The icon goes away at once when a tank holds the mob. It sits in its own row above the advice of the plate, and in the Dungeon Focus; never in chat, the Coach strip, reports or exports, and a GUID never leaves memory. New probe question P17 (the mob's identity on the plates, two players in the same pull); settings `settings.plates.callIcons` and `callIconsWindow`, no new schema; open questions Q107–Q108.
+- Roadmap: a decision of the owner after comparing the plates with their original mockup. **Call icons** (milestone
+  M18, `v0.18.0`, behind the new `callicons` switch): each engaged mob that a non-tank took from the tank gets an icon
+  of the addon's own, different from the other loose mobs and chosen from the mob itself, so everyone with
+  Threatwarden sees the same icon with no messages between players; it goes away when the tank takes the mob back; a
+  glossary of short names in English and Italian to call the mob in voice chat; never a game icon or raid marker.
+  Order: M15.7, then M17, then M18. SPEC-00 D62–D63, R23 and Q100–Q103, SPEC-10 §16, ADR 0014
+  updated.
+
 ### Fixed
 
 - WoW Forever characters are *Name-Surname-Realm*, not *Name-Realm*: `/atw debug` now takes out the name, the surname
@@ -48,114 +169,6 @@ All notable changes to this project are documented here. The format follows
   length limit of an error would have cut in two. The whole report is cleaned, not only the list of last errors (#183).
 - A change that cannot be saved no longer shows the code's own English reason ("read-only") on the settings cards or in
   chat: they say *Not saved*, and that the saved data is read-only when that is why, in the interface language (#184).
-
-### For a later release (`v0.18.0`, behind the `callicons` switch)
-
-- M18.7: the in-game checklist of M18 ([docs/checklists/M18.md](docs/checklists/M18.md)): probe check P17, the choice
-  of the icon on real loose mobs, two players comparing their icons in the same pull, the icons at their size, the
-  plates, the Dungeon Focus, the card and the glossary in both languages, and the choices to confirm. Not run in game.
-- M18.6: the **settings and glossary of the call icons** (still behind the `callicons` switch, off). The *Plateswarden*
-  card gets *Call icons on the plates* and *Call icons in the Dungeon Focus* (both on, saved for the account, not part of
-  the role profiles; each acts at once), the **glossary** (every icon with its name in the client's language) and why
-  there is no icon: *No known tank: call icons need a tank* or *Mob identity hidden by the game*, kept after the fight
-  until the next one. The keys are `settings.plates.callIcons` and `callIconsWindow`, with no new saved-data schema.
-  Manual: *Call icons* on the Plateswarden page, with the glossary and how to call a mob, and their limits on *Limits and
-  Compatibility* and *Settings*, in both languages. Nothing verified in game yet.
-- M18.5: the **call icon on screen** (still behind the `callicons` switch, off). On a Plateswarden plate the icon of a
-  loose mob sits in a row of its own, centred above the bar: above the advice line when the plate has one, in its place
-  when not; 14 points, in its glossary colour with the same halo as the plate's other icons. The Dungeon Focus (in the
-  Monitor tab and in the mob window) shows the same icon before the mob's name, and the monitor's header before the
-  monitored mob's; their tooltips name it (*Call icon: Wave (calculated)*). With *Words only* the glossary word takes
-  the icon's place; in a narrow name column the word stays whole and the mob's name takes what is left (Q109). An icon
-  goes at once when the tank takes the mob back, when its plate goes and at the end of the fight. Nothing is ever drawn
-  on the game's plates, and the pull bar has no icons. The views follow `plates.callIcons` and `plates.callIconsWindow`
-  (their controls come with M18.6). A second with 40 plates that all show an icon stays within three ticks of the
-  monitor. Design preview `call-view`. Nothing verified in game yet.
-- M18.4: **loose mobs and the choice of the call icon** (core only, behind the new `callicons` switch, off; nothing on
-  screen changes yet). A mob is loose when it is engaged, the unit holding it is known and is not a designated tank,
-  a designated tank is in the group and it is not the player's pet. Each client gives every loose mob an icon of the
-  glossary chosen only from the mob's GUID (its spawn number, a fixed rule) and the other loose mobs it knows: no
-  message is ever sent, and two clients that see the same loose mobs pick the same icons in any order of events. When
-  two loose mobs want the same icon, the one with the lower number keeps it and the other takes the next free one
-  (so an icon may move while its mob stays loose, Q107). The icon goes at once when a tank holds the mob, when its
-  plate goes, at the end of the fight, or two seconds after the holder is no longer known. No icon, with a reason
-  counted in `/atw debug`, for a hidden or missing identity, an unknown holder, no known tank, the player's pet (Q108)
-  or more loose mobs than icons. Nothing is read from the game for it, and no GUID ever leaves memory. Nothing
-  verified in game yet.
-- M18.3: the **call icons and their glossary** (art, colours and names only: nothing on screen changes yet). Twelve
-  icons of the addon's own, drawn from code by `tools/make_media.py` into `Media/call_icons.tga` (32 px cells): flame,
-  wave, leaf, bolt, bell, key, feather, hammer, tower, horn, rose, snow; none is a game icon, a raid target marker or a
-  classification icon. The glossary's order is `Data/CallIcons.lua` (the same as the probe's P17) and the names are the
-  `CALL_ICON_*` keys: *Flame, Wave, Leaf, Bolt, Bell, Key, Feather, Hammer, Tower, Horn, Rose, Snow* / *Fiamma, Onda,
-  Foglia, Fulmine, Campana, Chiave, Piuma, Martello, Torre, Corno, Rosa, Neve* (the proposed answer to Q102). One colour
-  token `call-<id>` per icon in `UI/Theme.lua`, the same in every theme so that everyone sees the same colour, with
-  variants for the colour-blind palettes; at least 3:1 on the plate's back and on the window, and never close to a
-  state colour. A design preview puts the icons beside the raid markers and the classification icons. Nothing verified
-  in game yet.
-- M18.2: probe check **P17**, the mob's identity on the enemy nameplates (`tools/probe/AzTw_Probe/Checks_Identity.lua`,
-  development only, never distributed; the addon is unchanged). With `/atwp watch on` the probe reads, when an enemy
-  plate appears and every second in a fight (at most 8 readings a second), whether the game gives the mob's GUID
-  (readable, `nil` or secret) and what `C_Secrets.ShouldUnitIdentityBeSecret` predicted; for a readable GUID its type,
-  its form (fields, length of the spawn, hexadecimal) and the npc number; whether one plate ever gave another GUID
-  without being removed. With its own copy of the rule of SPEC-10 §16 (the constants and the 12 icons of the Q102
-  proposal) it counts the preferred icon of each mob per pull, and `/atwp run P17` during a pull applies the rule of
-  the clash to the enemy plates in combat and saves the pairs *npc number and icon* (for example `1234 2 Wave`), so two
-  players who run it in the same pull compare their exports line by line; `/atwp note P17 pair A` labels the run and
-  `/atwp note P17 pair A same|differs` writes the comparison. The GUID never leaves memory: never saved, logged,
-  exported or printed, and neither is the stable value. `tools/check_probe.py` now fails if P17 names a call that
-  sends a message, casts, targets, writes or asks a position, if `UnitGUID` or a `guid` name appears outside its guid
-  section, or if that section saves, logs, counts, prints or returns a GUID. Nothing verified in game yet.
-
-### Planned (2026-12-06, nothing is built yet)
-
-- M18.1: specification and feasibility of **call icons** (SPEC-10 §16, ADR 0027; nothing is built yet). Each client picks the icon of a loose mob on its own from the mob's GUID, which the server gives the same to everyone: a fixed calculation on the GUID's spawn part gives a preferred icon of the glossary, and a fixed rule settles two loose mobs that want the same icon (the lower number keeps it, the other takes the next free one), so two players who see the same loose mobs see the same icons, with no message between them. A mob is *loose* when the unit holding it is known and is not a designated tank, whatever your own badge says. No icon, never a guessed one, when the game hides the mob's identity, when who holds it is not known, when no tank is known, or when a pet holds it. The icon goes away at once when a tank holds the mob. It sits in its own row above the advice of the plate, and in the Dungeon Focus; never in chat, the Coach strip, reports or exports, and a GUID never leaves memory. New probe question P17 (the mob's identity on the plates, two players in the same pull); planned settings `settings.plates.callIcons` and `callIconsWindow`, no new schema; open questions Q107–Q108.
-- Roadmap: a decision of the owner after comparing the plates with their original mockup. **Call icons** (milestone
-  M18, `v0.18.0`, behind the new `callicons` switch): each engaged mob that a non-tank took from the tank gets an icon
-  of the addon's own, different from the other loose mobs and chosen from the mob itself, so everyone with
-  Threatwarden sees the same icon with no messages between players; it goes away when the tank takes the mob back; a
-  glossary of short names in English and Italian to call the mob in voice chat; never a game icon or raid marker.
-  Order: M15.7, then M17, then M18. SPEC-00 D62–D63, R23 and Q100–Q103, SPEC-10 §16 (planned), ADR 0014
-  updated.
-
-### Built behind switches (not in the next release)
-
-- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
-  switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
-  (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
-  percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
-  For each mob the two closest units that are not the holder or a designated tank are read on every read of it; a time
-  needs at least 5 readings over 2 s in a 5 s window, so the rotation reads the mobs near the pull on every tick,
-  within half of its budget and without a single extra read. *State only* mobs show their state without a time,
-  unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
-  only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
-  both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
-- M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
-  the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
-  percentage (not the holder, not a designated tank; one since M11.4) and reads them on every read of the mob, each with a ring of 16
-  samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
-  hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
-  medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
-  second comes only from readable raw values. The *hot* mobs (a followed unit near the pull) are read on every tick
-  after the marked and DANGER ones, within half of the read budget, never over it, allocating nothing; the monitored
-  mob takes the monitor's own time and feeds its rings from the monitor at most every 0.5 s. With the switch on the
-  order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
-  *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
-  trace), and the monitor does not change.
-- M11.3: the time to pull on screen, behind the same `timetopull` switch (**off**). In the list of the Dungeon Focus,
-  in the Monitor tab and in the mob window, a ***Pull in* column** left of the percentage: `~4 s` with the predict icon
-  (dimmer with medium confidence), `—` without a time, nothing on an unknown row, never `0`. The room comes from the
-  middle of the row: the name of who holds the mob goes first, then the name of the closest, and the time and the
-  percentage stay at the minimum width in both languages. A row's tooltip gives the time (*may*, *about*, predicted),
-  the trend, the raw percentage, the net threat per second and the age, each with its category, or why one is missing.
-  The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
-  other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
-  number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
-- M11.4: the cost of the time to pull, measured offline in long pulls of 8 and 12 mobs (mixed outcomes, stale mobs,
-  pins, mobs forgotten and coming back, a `/reload` in combat) against the same pulls with the switch off. Each mob now
-  has **one** followed unit instead of two (SPEC-09 Q52): with two the mobs tick cost 8–17 % more than with the switch off, over the 8 % limit;
-  with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
-  time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
-  not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 
 ## [0.17.0] - 2026-12-07
 
