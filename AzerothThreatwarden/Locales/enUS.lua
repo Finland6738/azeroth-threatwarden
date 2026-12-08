@@ -465,7 +465,8 @@ ns.Locale.Register("enUS", {
 	SET_RESET_BUTTON = "Reset settings",
 	SET_RESET_CONFIRM = "Click again to reset",
 	SET_RESET_DONE = "Settings reset.",
-	SET_NOT_SAVED = "Not saved: %s.",
+	SET_NOT_SAVED = "Not saved.",
+	SET_NOT_SAVED_READ_ONLY = "Not saved: your saved data is read-only.",
 	SET_READ_ONLY_NEWER = "Saved data comes from a newer version of the addon: changes are not saved.",
 	SET_READ_ONLY_MIGRATION = "Saved data could not be updated: changes are not saved (see /atw debug).",
 

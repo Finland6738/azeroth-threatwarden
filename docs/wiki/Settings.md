@@ -420,4 +420,5 @@ profile in use holds when new, and the other two profiles are not touched.
 ## Read-only data
 
 If your saved data was written by a newer version of the addon (or could not be updated), the page says so: the addon
-works, but changes are not saved ([[Privacy and Data|Privacy-and-Data]]).
+works, but changes are not saved ([[Privacy and Data|Privacy-and-Data]]). A card where you try a change then says
+*Not saved: your saved data is read-only.*

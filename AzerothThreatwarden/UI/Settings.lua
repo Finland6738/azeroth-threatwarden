@@ -259,13 +259,18 @@ local function say(card, text, token)
 	Theme.Text(card.status, token or "text-2")
 end
 
+-- The reason of a refused write is a word of the code, never shown: only read-only has words of its own.
+local function notSaved(why)
+	return L[why == "read-only" and "SET_NOT_SAVED_READ_ONLY" or "SET_NOT_SAVED"]
+end
+
 -- Says how a write went, tells the others and puts the page back to the stored values. Returns ok.
 local function wrote(view, card, key, ok, why)
 	if ok then
 		say(card, "")
 		if ns.Bus then ns.Bus.Emit("SETTINGS_CHANGED", key) end
 	else
-		say(card, L["SET_NOT_SAVED"]:format(tostring(why)), "warn")
+		say(card, notSaved(why), "warn")
 	end
 	view:Refresh()
 	return ok
@@ -419,7 +424,7 @@ local function buildProfile(view, f, page)
 			say(card, done or "")
 			if ns.Bus then ns.Bus.Emit("SETTINGS_CHANGED", "char.profile.active") end
 		else
-			say(card, L["SET_NOT_SAVED"]:format(tostring(why)), "warn")
+			say(card, notSaved(why), "warn")
 		end
 		view:Refresh()
 	end
@@ -436,7 +441,7 @@ local function buildProfile(view, f, page)
 		if view.refreshing then return end
 		local ok, why = P.SetAuto(on)
 		if ok and ns.Bus then ns.Bus.Emit("SETTINGS_CHANGED", "char.profile.auto") end
-		if not ok then say(card, L["SET_NOT_SAVED"]:format(tostring(why)), "warn") else say(card, "") end
+		if not ok then say(card, notSaved(why), "warn") else say(card, "") end
 		view:Refresh()
 	end })
 	f.profileAuto = card:Add(controlRow(card, L["PROFILE_AUTO"], auto), 8, { stretch = true })
@@ -1222,7 +1227,7 @@ local function buildRecording(view, f, page)
 			local ok, why = ns.Storage.DeleteAll()
 			if ok then say(card, L["SET_RECORDING_DELETED"], nil)
 			elseif why == "read-only" then say(card, L["CMD_READ_ONLY"], "warn")
-			else say(card, L["SET_NOT_SAVED"]:format(tostring(why)), "warn") end
+			else say(card, notSaved(why), "warn") end
 			view:Refresh()
 		end })
 	card:Add(f.deleteAll, 12)

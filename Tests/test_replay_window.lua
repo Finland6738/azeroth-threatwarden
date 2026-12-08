@@ -776,6 +776,26 @@ describe("position, size, speed and scale (SPEC-02 §3.9)", function()
 	end)
 end)
 
+describe("a scale change before the replay window is built (#181)", function()
+	it("converts the saved position, so the window opens where it was", function()
+		local s = fight()
+		truthy(Config():Set("char.ui.replay.pos", { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 100, y = 900 }))
+		isNil(frame())
+		truthy(Config():Set("char.ui.scale", 0.5))
+		isNil(frame(), "a scale change builds nothing")
+		deepEq(AzerothThreatwardenCharDB.ui.replay.pos, { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 200, y = 1800 })
+		Mock.Reload()                                     -- the scale in force is read at login
+		isNil(frame())
+		truthy(Config():Set("char.ui.scale", 1))
+		deepEq(AzerothThreatwardenCharDB.ui.replay.pos, { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 100, y = 900 })
+		local f = ready(St().Get(s.id))
+		local p = { f:GetPoint(1) }
+		eq(p[4], 100)
+		eq(p[5], 900)
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("the event list (SPEC-05 §5.4)", function()
 	-- more events than rows
 	local function long(n)

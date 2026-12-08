@@ -56,6 +56,7 @@ Window.SHRINK_DELAY = 2   -- seconds in combat before an auto-height window gets
 local AUTO_PATH, ROWS_PATH = "char.ui.autoHeight", "char.ui.maxRows"
 local SHOW_PATH = "account.settings.monitor.show"
 local DELAY_PATH = "account.settings.monitor.hideDelay"
+local scale = 1   -- the scale the saved position is in
 
 -- The tabs, in order. `feature`: shown only while that switch of Core/Features.lua is on (ADR 0014).
 Window.TABS = {
@@ -953,9 +954,9 @@ end
 
 -- Scale, size and position from `char.ui`.
 local function place(f)
-	f.scale = get("char.ui.scale") or 1
+	scale = get("char.ui.scale") or 1
 	Window.placing = true   -- the rows ask for their height once the window is in its place
-	f:SetScale(f.scale)
+	f:SetScale(scale)
 	applySize(f)
 	anchor(f, get("char.ui.pos"))
 	rememberHome(f)
@@ -1228,6 +1229,20 @@ local function onConfigChanged(path)
 		return
 	end
 	local f = Window.frame
+	if path == "char.ui.scale" then
+		-- the saved offsets are in the units of the window: converted, so that the window stays where it is, also
+		-- while it is not built yet
+		local old, new = scale, get("char.ui.scale") or 1
+		scale = new
+		if Window.saving then return end   -- Reset: the position was put back first, nothing to convert
+		local pos = get("char.ui.pos")
+		if pos then
+			save("char.ui.pos", { point = pos.point, relativePoint = pos.relativePoint, x = pos.x * old / new,
+				y = pos.y * old / new })
+		end
+		if f then place(f) end
+		return
+	end
 	if not f or Window.saving or type(path) ~= "string" then return end
 	if path == "char.ui.locked" then
 		refreshLock(f)
@@ -1238,15 +1253,6 @@ local function onConfigChanged(path)
 	elseif path == ROWS_PATH then
 		forgetHeight(f)    -- the player's choice: at once, in combat too
 		redrawMonitor(f)
-	elseif path == "char.ui.scale" then
-		-- the saved offsets are in the units of the window: converted, so that the window stays where it is
-		local old, new = f.scale or 1, get("char.ui.scale") or 1
-		local pos = get("char.ui.pos")
-		if pos then
-			save("char.ui.pos", { point = pos.point, relativePoint = pos.relativePoint, x = pos.x * old / new,
-				y = pos.y * old / new })
-		end
-		place(f)
 	elseif path == "char.ui.pos" or path:find("^char%.ui%.size%.") then
 		place(f)
 	end
@@ -1282,7 +1288,10 @@ if ns.Bus then
 	ns.Bus.On("CLUTTER_CHANGED", onClutter)
 	-- the *Mobs* button; UI/MobWindow.lua refreshes it at the fights' starts and ends and at the demo's
 	ns.Bus.On("MOBS_UPDATED", function() Window:RefreshMobs() end)
-	ns.Bus.On("CONFIG_LOADED", function() if Window.frame then place(Window.frame) Window:Refresh() end end)
+	ns.Bus.On("CONFIG_LOADED", function()
+		scale = get("char.ui.scale") or 1
+		if Window.frame then place(Window.frame) Window:Refresh() end
+	end)
 	ns.Bus.On("CONFIG_CHANGED", onConfigChanged)
 	ns.Bus.On("ALERT_RAISED", function(alert) Window:AlertEffect(alert) end)
 	-- the Monitor stays while the player changes its settings: a closing pending since the fight is off

@@ -288,6 +288,26 @@ describe("moving and resizing", function()
 		deepEq(ui().pos, { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 100, y = 400 })
 	end)
 
+	it("converts the saved position when the scale changes before the window is built (#181)", function()
+		W():Close()
+		Mock.Reload()
+		isNil(W().frame)
+		truthy(Config():Set("char.ui.pos", { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 200, y = 800 }))
+		truthy(Config():Set("char.ui.scale", 2))
+		isNil(W().frame, "a scale change builds nothing")
+		deepEq(ui().pos, { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 100, y = 400 })
+		truthy(Config():Set("char.ui.scale", 1.25))      -- from the scale in force, not from 1
+		deepEq(ui().pos, { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 160, y = 640 })
+		Mock.Reload()                                     -- the scale in force is read at login
+		isNil(W().frame)
+		truthy(Config():Set("char.ui.scale", 2))
+		deepEq(ui().pos, { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 100, y = 400 })
+		W():Open()
+		eq(F():GetScale(), 2)
+		deepEq(point(), { "TOPLEFT", "BOTTOMLEFT", 100, 400 })
+		eq(#Mock.errors, 0)
+	end)
+
 	-- The client runs OnSizeChanged whenever the size changes; the mock's SetSize does not, so the test runs it.
 	it("lays the open tab out again when the wide window changes size", function()
 		boot(function(M) M.features = { zeroclutter = false, monitor = true, reports = true } end)

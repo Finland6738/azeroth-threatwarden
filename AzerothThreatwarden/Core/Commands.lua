@@ -97,7 +97,7 @@ local function profile(rest)
 	end
 	if word == "auto" then
 		local ok, why = P.SetAuto(true)
-		if not ok then return say(why == "read-only" and L["CMD_READ_ONLY"] or L["SET_NOT_SAVED"]:format(tostring(why))) end
+		if not ok then return say(L[why == "read-only" and "CMD_READ_ONLY" or "SET_NOT_SAVED"]) end
 		return say(L["CMD_PROFILE_AUTO"])
 	end
 	local id = PROFILE_WORDS[word]
@@ -105,8 +105,7 @@ local function profile(rest)
 	local ok, why = P.Switch(id, "manual")
 	if ok then return say(L["CMD_PROFILE_SWITCHED"]:format(profileName(id))) end
 	if why == "combat" or why == "demo" then return say(L["CMD_PROFILE_PENDING"]:format(profileName(id))) end
-	if why == "read-only" then return say(L["CMD_READ_ONLY"]) end
-	say(L["SET_NOT_SAVED"]:format(tostring(why)))
+	say(L[why == "read-only" and "CMD_READ_ONLY" or "SET_NOT_SAVED"])
 end
 
 -- /atw view (SPEC-03 §7.7): as a click on the `eye` button, every part out shown until the end of the fight; with
@@ -132,7 +131,7 @@ local function plateswarden(rest)
 		local on
 		if word == "" then on = ns.Config:Get(PLATES_ENABLED) == false else on = word == "on" end
 		local ok, why = ns.Config:Set(PLATES_ENABLED, on)
-		if not ok then return say(why == "read-only" and L["CMD_READ_ONLY"] or L["SET_NOT_SAVED"]:format(tostring(why))) end
+		if not ok then return say(L[why == "read-only" and "CMD_READ_ONLY" or "SET_NOT_SAVED"]) end
 		if ns.Bus then ns.Bus.Emit("SETTINGS_CHANGED", PLATES_ENABLED) end
 	end
 	if Plates.view.Active() then return say(L["CMD_PW_ON"]) end

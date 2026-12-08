@@ -121,6 +121,27 @@ describe("the pre-aggro line (SPEC-07 §9.6)", function()
 		contains(tooltip(), "aggro radius")
 	end)
 
+	it("chooses the short form again at every draw, not only the first (#182)", function()
+		show("nameplate1", "orc")
+		show("nameplate2", "orc2")
+		open()
+		-- the client bounds GetStringWidth by a width set before; the mock's ignores it
+		line().text.GetStringWidth = function(self)
+			local n = #(self._text or "") * 6
+			if self._width and self._width > 0 then return math.min(n, self._width) end
+			return n
+		end
+		V():Layout(300, 220)
+		eq(text(), "2 hostile · may join a pull")
+		Mock.units.Add("orc3", { name = "Orc Seer", hostile = true })
+		show("nameplate3", "orc3")
+		Mock.Advance(1)
+		eq(text(), "3 hostile · may join a pull")
+		wide()
+		eq(text(), "3 hostile not in combat · may join a pull", "the full sentence comes back with the room")
+		eq(#Mock.errors, 0)
+	end)
+
 	it("goes at COMBAT_STARTED and comes back after the fight", function()
 		show("nameplate1", "orc")
 		open()

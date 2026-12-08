@@ -138,6 +138,71 @@ describe("names stay out of the report (ARC-13)", function()
 	end)
 end)
 
+-- In the client %w matches ASCII only, so a word boundary built on it fails next to an accented letter (#183).
+describe("names with other than ASCII letters stay out of the report (ARC-13, #183)", function()
+	local function report(name, realm, ...)
+		boot(function(M) M.player.name, M.player.realm = name, realm end)
+		for _, line in ipairs({ ... }) do D().Record(line) end
+		return D().Report()
+	end
+
+	local function without(text, ...)
+		for _, name in ipairs({ ... }) do falsy(text:find(name, 1, true), name .. " is in the report") end
+	end
+
+	it("a name or a realm ending or starting with an accented letter", function()
+		local text = report("Zoë", "Éldoria", "Zoë hit Player-1-0000A001 on Éldoria", "Zoë-Éldoria lost aggro",
+			"Zoë-Ørnheim healed", "field 'Zoë' (a nil value)")
+		without(text, "Zoë", "Éldoria", "Ørnheim")
+		contains(text, "<player> hit <guid> on <realm>")
+		contains(text, "<player> lost aggro")
+		contains(text, "<player> healed")
+		contains(text, "field '<player>' (a nil value)")
+		text = report("Élodie", "Ørn", "Élodie pulled on Ørn")
+		contains(text, "<player> pulled on <realm>")
+	end)
+
+	it("a realm ending with a bracket, with and without its spaces", function()
+		local text = report("Zoë", "Aggra (Português)", "boom on Aggra (Português) now", "Zoë-Aggra(Português) died",
+			"seen on Aggra(Português).")
+		without(text, "Zoë", "Português")
+		contains(text, "boom on <realm> now")
+		contains(text, "<player> died")
+		contains(text, "seen on <realm>.")
+	end)
+
+	it("a realm written without its spaces, and a name of two letters", function()
+		local text = report("Bo", "Argent Dawn", "Bo died on ArgentDawn", "Bo-ArgentDawn fled")
+		contains(text, "<player> died on <realm>")
+		contains(text, "<player> fled")
+	end)
+
+	it("a name next to a quote or a dash that is not ASCII", function()
+		local text = report("Uniquehero", "Silvermoon", "«Uniquehero» on Silvermoon… and Uniquehero’s pet")
+		without(text, "Uniquehero", "Silvermoon")
+		contains(text, "«<player>» on <realm>… and <player>’s pet")
+	end)
+
+	it("a name that the length limit would cut in two", function()
+		local text = report("Zoëlinda", "Silvermoon", string.rep("x", 291) .. " Zoëlinda lost aggro")
+		without(text, "Zoë")
+		eq(#D().Errors()[1].text, D().MAX_LENGTH)
+	end)
+
+	it("a name in a text of another section, such as the last error of a module", function()
+		boot(function(M) M.player.name, M.player.realm = "Zoë", "Éldoria" end)
+		Mock.ns.Theme.applyFailures, Mock.ns.Theme.lastFailure = 1, "field 'Zoë-Éldoria' (a nil value)"
+		local text = D().Report()
+		without(text, "Zoë", "Éldoria")
+		contains(text, "(last: field '<player>' (a nil value))")
+	end)
+
+	it("but leaves the longer word that only begins with the name", function()
+		local text = report("Zoë", "Silvermoon", "Zoëtrope spins in aZoë")
+		contains(text, "Zoëtrope spins in aZoë")
+	end)
+end)
+
 describe("the error ring", function()
 	it("keeps the addon's errors from the client's handler, cleaned of the folders", function()
 		local handler = geterrorhandler()

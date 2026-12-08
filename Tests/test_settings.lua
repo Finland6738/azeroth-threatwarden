@@ -290,7 +290,7 @@ describe("saved data of a newer version (read-only)", function()
 		contains(f.readOnly:GetText(), "newer version")
 		f.theme.control.buttons.warden:Click()
 		eq(f.theme.control:Active(), "aurora", "the control goes back")
-		contains(f.cards[2].status:GetText(), "Not saved: read-only")
+		contains(f.cards[2].status:GetText(), "Not saved: your saved data is read-only.")
 		truthy(f.cards[2].status:IsShown())
 		f.reset:Click()
 		f.reset:Click()
@@ -725,6 +725,46 @@ describe("the note of the game's own threat warning (ALR-03)", function()
 	end)
 end)
 
+-- The reason of a refused write is a word of the code, never shown (#184).
+describe("why a change was not saved, in words of the language (#184)", function()
+	before_boot(function(M)
+		M.features = { rolesignals = false, zeroclutter = false, monitor = true, recording = true, reports = true,
+			profiles = true, heatmap = false }
+	end)
+
+	it("says read-only in Italian", function()
+		boot(function(M)
+			M.player.locale = "itIT"
+			M.saved = { AzerothThreatwardenDB = { schema = 99, settings = { theme = "aurora" } } }
+		end)
+		local f = open()
+		f.theme.control.buttons.warden:Click()
+		eq(f.cards[2].status:GetText(), "Non salvato: i dati salvati sono in sola lettura.")
+	end)
+
+	it("says only Not saved for every other reason, on every card that writes", function()
+		local f = open()
+		local refuse = function() return false, "parent missing" end
+		local ns = Mock.ns
+		ns.Config.Set = refuse
+		f.theme.control.buttons.warden:Click()
+		eq(f.cards[2].status:GetText(), "Not saved.")
+		ns.Profiles.Switch = refuse
+		f.profile.buttons.tank:Click()
+		eq(f.profileCard.status:GetText(), "Not saved.")
+		f.profileCard.status:SetText("")
+		ns.Profiles.SetAuto = function() return false, "not loaded" end
+		f.profileAuto.control:Click()
+		eq(f.profileCard.status:GetText(), "Not saved.")
+		ns.Storage.DeleteAll = function() return false, "off" end
+		f.deleteAll:Enable()
+		f.deleteAll:Click()
+		f.deleteAll:Click()
+		eq(f.recordingCard.status:GetText(), "Not saved.")
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("the Alerts card on read-only data", function()
 	before_boot(function(M)
 		M.features = { rolesignals = false, zeroclutter = false, monitor = true, alerts = true, coach = true, multitarget = false, profiles = false,
@@ -736,7 +776,7 @@ describe("the Alerts card on read-only data", function()
 		local f = open()
 		f.alertsSound.control:Click()
 		falsy(f.alertsSound.control:IsOn())
-		contains(f.alertsCard.status:GetText(), "Not saved: read-only")
+		contains(f.alertsCard.status:GetText(), "Not saved: your saved data is read-only.")
 		deepEq(AzerothThreatwardenDB, { schema = 99, settings = {} })
 	end)
 end)

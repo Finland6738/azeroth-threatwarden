@@ -673,7 +673,10 @@ e scrive in questa tabella le conseguenze per contesto.
 
 **ARC-13** MUST: il rapporto si apre in `UI/DiagnosticsBox.lua` già selezionato da copiare; è in inglese (si incolla
 nelle segnalazioni, [ADR 0009](../adr/0009-interface-and-documentation-languages.md) regola 5); non contiene mai nomi di
-giocatori, gilde, reami, GUID di giocatori o percorsi del computer.
+giocatori, gilde, reami, GUID di giocatori o percorsi del computer. Il nome del giocatore e il reame (anche senza spazi,
+come in *Nome-Reame*) si tolgono dall'intero rapporto, e da un testo d'errore lungo prima del taglio, quando ai bordi
+non c'è una lettera ASCII, una cifra o `_`; ogni altro byte vale come confine, così un nome con lettere accentate o
+accanto a virgolette tipografiche non resta.
 
 Sezioni, in ordine: intestazione (addon, versione, build di sviluppo sì/no); client (versione, build, interfaccia,
 Forever sì/no, lingua del client, lingua scelta e attiva); interruttori di `Features`; API di §8.2 con stato e

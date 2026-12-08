@@ -101,6 +101,7 @@ function Line:Draw()
 	else
 		self.tag:Hide()
 	end
+	self.text:SetWidth(0)          -- natural width first: the width of the last draw would bound the measure
 	setText(self, self.text, full)
 	if self.text:GetStringWidth() > room then setText(self, self.text, short) end
 	self.text:SetWidth(max(10, room))

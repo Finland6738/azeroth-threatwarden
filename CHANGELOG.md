@@ -32,6 +32,15 @@ All notable changes to this project are documented here. The format follows
   they come back (#176).
 - When the alpha cannot be set in combat (the fallback of SPEC-10 §5.3), a plate frame the game hands to a new enemy in
   the same fight keeps our plate after the fight instead of being given back to the game (#177).
+- A change of the window scale made before the Monitor or the Replay window was built now converts its saved position
+  too, so the window opens where it was instead of moving (#181).
+- The pre-aggro line of the Monitor chooses its short form at every draw, not only the first, instead of cutting the
+  long sentence with "…" in a narrow window (#182).
+- `/atw debug` no longer keeps the player's or the realm's name when it starts or ends with a letter that is not ASCII
+  or with a bracket; it also removes a realm written without its spaces, a name of two letters and a name that the
+  length limit of an error would have cut in two. The whole report is cleaned, not only the list of last errors (#183).
+- A change that cannot be saved no longer shows the code's own English reason ("read-only") on the settings cards or in
+  chat: they say *Not saved*, and that the saved data is read-only when that is why, in the interface language (#184).
 
 ### For a later release (`v0.18.0`, behind the `callicons` switch)
 

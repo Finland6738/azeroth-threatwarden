@@ -461,7 +461,7 @@ La scheda e la pagina di Settings aperte per ultime si ricordano per personaggio
 | Prima disposizione | la finestra si dispone una sola volta, quando è al suo posto (scala, misura, posizione): il client può chiamare `OnSizeChanged` dentro un `GetWidth` mentre la finestra viene piazzata, e allora non dispone nulla. Finché non riceve il primo stato la pillola dello stato ha la larghezza della sua icona: a `SetWidth` arriva sempre un numero |
 | Posizione | per personaggio (`char.ui.pos`), salvata al rilascio e quando il cambio di disposizione ancora l'angolo in alto a sinistra; `nil` = al centro. Il client non la salva per conto suo (`SetDontSavePosition`) |
 | Schermo più piccolo | la finestra torna dentro senza riscrivere la posizione salvata, che torna valida con lo schermo di prima |
-| Scala | `char.ui.scale` 50–200 % dalla card Finestra; si somma alla scala dell'interfaccia del gioco; al cambio gli scostamenti salvati sono convertiti, così la finestra resta dov'è |
+| Scala | `char.ui.scale` 50–200 % dalla card Finestra; si somma alla scala dell'interfaccia del gioco; al cambio gli scostamenti salvati sono convertiti, così la finestra resta dov'è, anche se la finestra (monitor, mob, replay) non è ancora stata costruita |
 | Blocco | `char.ui.locked`, dal lucchetto, da `/atw lock` e `/atw unlock`, dalla card Finestra |
 | Esc | chiude la finestra (frame in `UISpecialFrames` attraverso Compat), anche in combattimento |
 | Livello | strato `MEDIUM`, sopra le finestre normali quando si clicca (`SetToplevel`) |
@@ -609,7 +609,8 @@ si applica subito, tranne il font (al riavvio del client) e la lingua (dopo `/re
 
 *Reload now* è attivo solo quando la lingua scelta è diversa da quella a schermo. Con dati in sola lettura la pagina
 mostra un avviso (versione più nuova, o migrazione fallita), i controlli tornano al valore salvato e la card dice
-*Not saved*. La stessa pagina compare nel pannello Impostazioni del gioco (*Options → AddOns*), se il client lo
+*Not saved*. Il motivo che il codice restituisce non si mostra mai: solo la sola lettura ha parole sue
+(`SET_NOT_SAVED_READ_ONLY`, in chat `CMD_READ_ONLY`), ogni altro rifiuto è solo *Not saved* (`SET_NOT_SAVED`). La stessa pagina compare nel pannello Impostazioni del gioco (*Options → AddOns*), se il client lo
 permette (M1.8).
 
 La pagina **Info** mostra logo, nome e versione, i crediti *Created and designed by Finland. Made with the Italian guild

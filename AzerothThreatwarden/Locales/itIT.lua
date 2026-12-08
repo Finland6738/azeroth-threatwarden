@@ -464,7 +464,8 @@ ns.Locale.Register("itIT", {
 	SET_RESET_BUTTON = "Ripristina impostazioni",
 	SET_RESET_CONFIRM = "Clicca ancora per ripristinare",
 	SET_RESET_DONE = "Impostazioni ripristinate.",
-	SET_NOT_SAVED = "Non salvato: %s.",
+	SET_NOT_SAVED = "Non salvato.",
+	SET_NOT_SAVED_READ_ONLY = "Non salvato: i dati salvati sono in sola lettura.",
 	SET_READ_ONLY_NEWER = "I dati salvati vengono da una versione più recente dell'addon: le modifiche non vengono salvate.",
 	SET_READ_ONLY_MIGRATION = "I dati salvati non si sono potuti aggiornare: le modifiche non vengono salvate (vedi /atw debug).",
 

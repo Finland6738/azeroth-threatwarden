@@ -459,6 +459,17 @@ describe("/atw profile (SPEC-07 §4.6)", function()
 		contains(run("/atw profile"), "No profile chosen yet.")
 	end)
 
+	it("never shows the word of the code for another refusal (#184)", function()
+		boot()
+		Mock.ns.Profiles.Switch = function() return false, "not loaded" end
+		Mock.ns.Profiles.SetAuto = Mock.ns.Profiles.Switch
+		for _, line in ipairs({ "/atw profile tank", "/atw profile auto" }) do
+			local out = run(line)
+			contains(out, "Not saved.")
+			falsy(out:find("not loaded", 1, true))
+		end
+	end)
+
 	it("arrives in v0.8.0 while the switch is off, and help does not list it", function()
 		boot(function(M) M.features = { profiles = false } end)
 		contains(run("/atw profile tank"), "This arrives in v0.8.0.")

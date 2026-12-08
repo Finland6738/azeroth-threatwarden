@@ -47,6 +47,7 @@ ReplayWindow.WHEEL_ROWS = 3
 ReplayWindow.GRIP = 14
 
 local POS_PATH, SIZE_PATH = "char.ui.replay.pos", "char.ui.replay.size"
+local scale = 1   -- the scale the saved position is in
 
 local MESSAGES = {
 	building = "TIMELINE_BUILDING", damaged = "REPLAY_MSG_DAMAGED", recording = "REPLAY_MSG_RECORDING",
@@ -139,8 +140,8 @@ end
 
 -- Scale, size and position from `char.ui`.
 local function place(f)
-	f.scale = get("char.ui.scale") or 1
-	f:SetScale(f.scale)
+	scale = get("char.ui.scale") or 1
+	f:SetScale(scale)
 	local lim = ns.Config.SIZES.replay
 	if f.SetResizeBounds then f:SetResizeBounds(lim.minW, lim.minH, lim.maxW, lim.maxH) end
 	f:SetSize(savedSize())
@@ -1260,6 +1261,7 @@ local function listen()
 	if listening or not ns.Bus then return end
 	listening = true
 	local Bus = ns.Bus
+	scale = get("char.ui.scale") or 1      -- at login, before the window is built
 	Bus.On("REPLAY_REQUESTED", function(id, t, lossT, lossU) ReplayWindow.Open(id, t, lossT, lossU) end)
 	Bus.On("COMBAT_STARTED", function()
 		local f = ReplayWindow.frame
@@ -1273,20 +1275,25 @@ local function listen()
 		setKeyboard(f, true)
 		paintControls()
 	end)
-	Bus.On("CONFIG_LOADED", function() if ReplayWindow.frame then place(ReplayWindow.frame) end end)
+	Bus.On("CONFIG_LOADED", function()
+		scale = get("char.ui.scale") or 1
+		if ReplayWindow.frame then place(ReplayWindow.frame) end
+	end)
 	Bus.On("CONFIG_CHANGED", function(path)
 		local f = ReplayWindow.frame
-		if not f or ReplayWindow.saving or type(path) ~= "string" then return end
+		if ReplayWindow.saving or type(path) ~= "string" then return end
 		if path == "char.ui.scale" then
-			-- the saved offsets are in the units of the window: converted, so that the window stays where it is
-			local old, new = f.scale or 1, get("char.ui.scale") or 1
+			-- the saved offsets are in the units of the window: converted, so that the window stays where it is, also
+			-- while it is not built yet
+			local old, new = scale, get("char.ui.scale") or 1
+			scale = new
 			local pos = get(POS_PATH)
 			if pos then
 				save(POS_PATH, { point = pos.point, relativePoint = pos.relativePoint, x = pos.x * old / new,
 					y = pos.y * old / new })
 			end
-			place(f)
-		elseif path == POS_PATH or path == SIZE_PATH then
+			if f then place(f) end
+		elseif f and (path == POS_PATH or path == SIZE_PATH) then
 			place(f)
 		end
 	end)

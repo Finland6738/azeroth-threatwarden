@@ -6,8 +6,8 @@
 -- Pure data: Diagnostics.Report() builds the text and touches no frame; Diagnostics.Show() hands it to the copy box
 -- (UI/DiagnosticsBox.lua) when there is one, else prints it. The report is English on purpose (it is pasted into bug
 -- reports, ADR 0009 rule 5) and never holds a player, guild or realm name, a player GUID or a folder of the player's
--- computer: every section is made of fixed words, ids, states and numbers, and the one free text, an error message, is
--- cleaned (CleanError) and scrubbed (Redact).
+-- computer: every section is made of fixed words, ids, states and numbers, the free texts (error messages) are
+-- cleaned (CleanError) and the whole report is scrubbed (Redact).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -21,9 +21,10 @@ local concat = table.concat
 
 Diag.MAX_ERRORS = 10        -- distinct errors kept (the oldest goes first)
 Diag.MAX_LENGTH = 300       -- characters kept of one error
+Diag.SHORT_LENGTH = 120     -- a text this short is never cut (Compat keeps as much of a detail)
 Diag.MAX_COUNT = 9999
 Diag.MAX_CHARS = 30000      -- the report is cut here (the first sections are the ones that matter)
-Diag.MIN_NAME = 3           -- a shorter name would turn ordinary words into placeholders
+Diag.MIN_NAME = 2           -- the shortest name the game gives a character, in bytes
 Diag.TITLE = "Azeroth Threatwarden diagnostics"
 
 local errors = {}           -- { { text, count, at }, ... } oldest first
@@ -47,6 +48,9 @@ function Diag.CleanError(message)
 	text = text:gsub("%a:/[^%s:\"']*", "<path>")                 -- any other drive path
 	text = text:gsub("/[Uu]sers/[^%s:\"']*", "<path>")
 	text = text:gsub("/[Hh]ome/[^%s:\"']*", "<path>")
+	-- A text that may be cut loses the names first, or half a name would stay. A short one is left to Report: this
+	-- runs on ticks too (Compat's capability details), where looking the names up would make garbage.
+	if #text > Diag.SHORT_LENGTH then text = Diag.Redact(text) end
 	if #text > Diag.MAX_LENGTH then text = text:sub(1, Diag.MAX_LENGTH - 3) .. "..." end
 	return text
 end
@@ -91,7 +95,7 @@ function Diag.Install()
 end
 
 ---------------------------------------------------------------------------------------------------------------------
--- Names: scrubbed from the one free text of the report (the error messages)
+-- Names: scrubbed from the report, for the sake of its free texts (the error messages)
 ---------------------------------------------------------------------------------------------------------------------
 local function knownNames()
 	local out = {}
@@ -101,22 +105,62 @@ local function knownNames()
 	if Compat then
 		pcall(function()
 			add(Compat.PlayerName(), "<player>")
-			add(Compat.RealmName(), "<realm>")
+			local realm = Compat.RealmName()
+			add(realm, "<realm>")
+			local joined = type(realm) == "string" and realm:gsub("[%s%-]", "")   -- as in "Name-Realm"
+			if joined ~= realm then add(joined, "<realm>") end
 		end)
 	end
 	table.sort(out, function(a, b) return #a.name > #b.name end)
 	return out
 end
 
--- `text` with the player's name, the realm and anything shaped like a player GUID replaced, whole words only.
+-- The edges of a name. The letters are spelled out because %w follows the C locale. A byte that is not ASCII is not
+-- counted as part of a word: it may be a quote or a dash as well as a letter, and replacing too much is the safe side.
+local WORD = "[A-Za-z0-9_]"
+local REALM_RUN = "^[A-Za-z0-9'\128-\255]+"   -- an unknown realm after "Name-", accented letters included
+
+-- `text` with every `name` that does not continue a word before it replaced; `finish(text, e)` says where the match
+-- that ends at `e` stops, or nothing to leave it.
+local function replaceName(text, name, placeholder, finish)
+	local out, from, search = {}, 1, 1
+	while true do
+		local s, e = text:find(name, search, true)
+		if not s then break end
+		local last = not text:sub(s - 1, s - 1):find(WORD) and finish(text, e)
+		if last then
+			out[#out + 1] = text:sub(from, s - 1) .. placeholder
+			from, search = last + 1, last + 1
+		else
+			search = s + 1
+		end
+	end
+	out[#out + 1] = text:sub(from)
+	return concat(out)
+end
+
+local function wholeWord(text, e)
+	if not text:sub(e + 1, e + 1):find(WORD) then return e end
+end
+
+-- `text` with the player's name (alone or as "Name-Realm"), the realm (with and without its spaces) and anything
+-- shaped like a player GUID replaced, whole words only.
 function Diag.Redact(text)
 	if type(text) ~= "string" or text == "" then return text end
 	text = text:gsub("Player%-%d+%-%x+", "<guid>")
-	for _, n in ipairs(knownNames()) do
-		local word = "%f[%w_]" .. n.name:gsub("%p", "%%%0")
-		text = text:gsub(word .. "%-[%w']+", n.placeholder)   -- "Name-Realm"
-		text = text:gsub(word .. "%f[^%w_]", n.placeholder)
+	local names = knownNames()
+	local function realmEnd(s, e)
+		if s:sub(e + 1, e + 1) ~= "-" then return nil end
+		for _, n in ipairs(names) do                       -- a realm with brackets is taken whole
+			if n.placeholder == "<realm>" and s:sub(e + 2, e + 1 + #n.name) == n.name then return e + 1 + #n.name end
+		end
+		local _, last = s:find(REALM_RUN, e + 2)
+		return last
 	end
+	for _, n in ipairs(names) do
+		if n.placeholder == "<player>" then text = replaceName(text, n.name, n.placeholder, realmEnd) end
+	end
+	for _, n in ipairs(names) do text = replaceName(text, n.name, n.placeholder, wholeWord) end
 	return text
 end
 
@@ -330,7 +374,7 @@ end
 
 local NL = "\n"
 function Diag.Report()
-	local text = Diag.Format(Diag.Collect())
+	local text = Diag.Redact(Diag.Format(Diag.Collect()))   -- the whole text: a module's last error may name someone
 	if #text > Diag.MAX_CHARS then
 		local cut = text:sub(1, Diag.MAX_CHARS):gsub("[^" .. NL .. "]*$", "")
 		text = cut .. (NL .. "... report cut at %d characters"):format(Diag.MAX_CHARS)

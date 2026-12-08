@@ -427,4 +427,5 @@ uso, e gli altri due profili non si toccano.
 ## Dati in sola lettura
 
 Se i dati salvati vengono da una versione più recente dell'addon (o non si sono potuti aggiornare), la pagina lo dice:
-l'addon funziona, ma le modifiche non vengono salvate ([[Privacy e dati|Privacy-and-Data-it]]).
+l'addon funziona, ma le modifiche non vengono salvate ([[Privacy e dati|Privacy-and-Data-it]]). La card in cui provi una modifica dice
+poi *Non salvato: i dati salvati sono in sola lettura.*

@@ -1482,7 +1482,8 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
 - **Finestra stretta** (M13.4, [Q78](SPEC-09-risks-open-questions.md)): quando la frase non ci sta, la riga ne mostra
   la forma breve (*3 hostile · may join a pull*, *At least 3 hostile · may join a pull*, *No hostile seen · not a
   guarantee*, *Enemy nameplates are off*); la parola *hypothesis* sta a destra per conto suo e non si taglia mai; il
-  tooltip comincia sempre con la frase intera. Con una sola targa le frasi sono al singolare; con zero contate e
+  tooltip comincia sempre con la frase intera. La scelta si rifà a ogni disegno, misurando la frase senza la larghezza
+  data al disegno precedente. Con una sola targa le frasi sono al singolare; con zero contate e
   targhe illeggibili: *None counted (2 unreadable) · not a guarantee*. File: `UI/PreAggroLine.lua`.
 - **Tooltip** della riga: che cosa conta (targhe ostili, attaccabili, non in combattimento: un conteggio calcolato,
   la sua lettura un'ipotesi); che cosa **non** si può sapere prima di un pull (distanza, raggio di aggro, pattuglie,
