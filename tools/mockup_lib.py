@@ -152,10 +152,13 @@ def themes():
 
 
 # the drawing behind the window (an original gradient, the game world is not imitated)
+# the glows are the theme's own accent and neon (UI/Theme.lua), mixed into the backdrop
+_GLOWS = ("radial-gradient(ellipse 55% 60% at 88% 92%, color-mix(in srgb, var(--accent) {a}%, transparent), transparent 70%), "
+          "radial-gradient(ellipse 50% 55% at 8% 0%, color-mix(in srgb, var(--neon) {n}%, transparent), transparent 70%), ")
 STAGE = {
-    "nebula": "radial-gradient(circle at 30% 20%, #1A1030, #05030A 70%)",
-    "aurora": "radial-gradient(circle at 30% 20%, #DCE6EE, #B9C6D1)",
-    "warden": "radial-gradient(circle at 30% 20%, #0B3036, #020C0E 70%)",
+    "nebula": _GLOWS.format(a=10, n=14) + "radial-gradient(circle at 30% 20%, #1A1030, #05030A 70%)",
+    "aurora": _GLOWS.format(a=12, n=10) + "radial-gradient(circle at 30% 20%, #E3ECF3, #B9C6D1)",
+    "warden": _GLOWS.format(a=10, n=14) + "radial-gradient(circle at 30% 20%, #0B3036, #020C0E 70%)",
 }
 
 

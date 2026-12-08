@@ -25,8 +25,10 @@ GitHub only): the owner creates the project and the secret
 - [ ] For `v1.0.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): the text below is written for the release candidate
   `1.0.0-rc.1`, which has the features of `0.8.0` and is never uploaded to CurseForge. Change the version for the final
   and drop *Not verified in the game* only for what has been verified.
-- [ ] Add screenshots only from the real game, with names hidden. The design previews of the repository are not
-  screenshots: do not upload them as such.
+- [ ] Upload the [images](#images): the avatar, the header and the gallery of `docs/curseforge/`, each gallery image
+  with its title and its caption as written (every caption ends with *Design preview, not a screenshot.*). They are
+  design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
+  in-game checks have been made.
 
 > **2026-12-08:** the latest release is now `v0.18.0` (call icons: a mob a non-tank takes from the tank gets an icon and a
 > name to call it by, the same for everyone with the addon, with no message between players; not verified in the game).
@@ -50,6 +52,21 @@ GitHub only): the owner creates the project and the secret
 
 > **2026-11-30:** the latest release is `v0.10.0` (zero-clutter and *Aggro lost* added); the description below is updated to it, and the
 > notes about `1.0.0-rc.1` above apply to it too.
+
+## Images
+
+Ready to upload, in [`docs/curseforge/`](curseforge/README.md), made by `python -X utf8 tools/make_curseforge.py` from the
+design previews ([ADR 0013](adr/0013-design-previews-original-art-invented-data.md)). Each image of the interface says
+*Design preview, not a screenshot* in a strip across its bottom; keep that sentence in the captions. CurseForge does not
+take WebP, so these are PNG and JPEG.
+
+| File | Where | Title | Caption |
+|---|---|---|---|
+| [`00-avatar.png`](curseforge/00-avatar.png) | Project avatar (400 × 400) | — | — |
+| [`00-header.jpg`](curseforge/00-header.jpg) | First line of the description, as an image (1600 × 400) | Azeroth Threatwarden | Threat monitor, Coach and combat replay for WoW Forever. Design preview, not a screenshot. |
+| [`01-overview.jpg`](curseforge/01-overview.jpg) … [`08-combat-replay.jpg`](curseforge/08-combat-replay.jpg) | *Images* (gallery), in this order (1920 × 1080) | see [the list](curseforge/README.md) | see [the list](curseforge/README.md) |
+
+The full list with every title and caption, ready to paste, is [`docs/curseforge/README.md`](curseforge/README.md).
 
 ## Project name
 

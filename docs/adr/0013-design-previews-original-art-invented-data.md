@@ -25,3 +25,12 @@ show states that are hard to capture (a near-aggro warning, an unknown state, a 
 
 - Positive: a manual with pictures before the first run in the game; no licensing question about game art.
 - Negative: the previews can differ from the real window and must be regenerated when a view changes.
+
+## Update (2026-12-08)
+
+The CurseForge gallery (`docs/curseforge/`, made by `tools/make_curseforge.py` from the same scenes) is the one place
+with PNG and JPEG instead of WebP, because CurseForge does not take WebP. The rule does not change: every image of the
+interface there carries the *Design preview, not a screenshot* strip and its caption says so; only the avatar, the
+addon's logo, has none. The icons of the game's abilities (class-aware and tactical advice) are plain stand-ins drawn
+by the tool, like the raid markers, never the game's art. The invented players have three-part names, as on WoW
+Forever (*Name-Surname-Realm*), with a realm that does not exist.

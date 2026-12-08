@@ -35,8 +35,8 @@ STRIPS = {
 }
 
 
-def render_scene(scene):
-    """The HTML of one scene, with {ASSETS} and {FONTS} still to be replaced."""
+def scene_parts(scene):
+    """The style of a scene's theme and its block: the stage and the strip, W x (H + STRIP)."""
     import mockup_lib as lib
     name, caption, build, lang, theme = scene
     label, text = STRIPS[lang]
@@ -45,9 +45,25 @@ def render_scene(scene):
         body, style = build(), lib.css(theme)
     finally:
         lib.set_lang("enUS")
-    return (f'<!doctype html><html lang="{lang[:2]}"><head><meta charset="utf-8"><title>{name}</title>'
-            f'<style>{style}</style></head><body><div class="stage">{body}</div>'
-            f'<div class="dp" title="{lib.esc(caption)}"><b>{label}</b><span class="r">{text}</span></div></body></html>')
+    return style, (f'<div class="stage" lang="{lang[:2]}">{body}</div>'
+                   f'<div class="dp" title="{lib.esc(caption)}"><b>{label}</b><span class="r">{text}</span></div>')
+
+
+def render_scene(scene):
+    """The HTML of one scene, with {ASSETS} and {FONTS} still to be replaced."""
+    style, block = scene_parts(scene)
+    return (f'<!doctype html><html lang="{scene[3][:2]}"><head><meta charset="utf-8"><title>{scene[0]}</title>'
+            f'<style>{style}</style></head><body>{block}</body></html>')
+
+
+BATCH = 16   # scenes of one theme drawn by one browser, one under the other (16 x 754 points stay under 16384)
+
+
+def render_batch(scenes):
+    """One page with the blocks of `scenes`, all of the same theme (so of the same style), one under the other."""
+    parts = [scene_parts(scene) for scene in scenes]
+    return (f'<!doctype html><html><head><meta charset="utf-8"><title>batch</title><style>{parts[0][0]}</style></head>'
+            f'<body>{"".join(block for _, block in parts)}</body></html>')
 
 
 def fill(html):
@@ -73,20 +89,22 @@ def find_browser():
     sys.exit("No Chrome or Edge found: set the CHROME environment variable to its path.")
 
 
-def to_webp(png, webp):
-    """The browser's PNG becomes a lossy WebP (quality 80): flat panels and text stay sharp at a few tens of KB."""
+def to_webp(png, webp, index=0):
+    """The browser's PNG (block `index` of a batch) becomes a lossy WebP (quality 80): flat panels and text stay sharp
+    at a few tens of KB."""
     from PIL import Image
-    Image.open(png).convert("RGB").save(webp, "WEBP", quality=80, method=6)
+    top = index * (H + STRIP)
+    Image.open(png).convert("RGB").crop((0, top, W, top + H + STRIP)).save(webp, "WEBP", quality=80, method=6)
 
 
-GROUPS = [("The threat monitor", "monitor-"), ("Dungeon Focus", "focus-"), ("Alerts and Coach", ("coach-", "alert-")),
+GROUPS = [("Overview", "overview-"), ("The threat monitor", "monitor-"), ("Dungeon Focus", "focus-"), ("Alerts and Coach", ("coach-", "alert-")),
           ("Reports", ("reports-", "report-values-", "report-state-", "report-unknown-", "report-aggro-")),
           ("Timeline and replay", ("replay-", "report-timeline-")), ("Analytics and export", ("analytics-", "report-analytics-", "export-")), ("Plateswarden", "plates-"), ("Call icons", "call-"), ("The window", "window-"), ("Settings", "settings-"), ("Info and credits", "about-")]
 
 
 def index_text(scenes):
     lines = ["# Interface previews", "",
-             "The threat monitor, the Dungeon Focus, the alerts and the Coach, the reports, the timeline and the replay, Analytics and the export, the Plateswarden nameplates, the call icons, the window, the Settings page "
+             "An overview, the threat monitor, the Dungeon Focus, the alerts and the Coach (with class-aware and tactical advice), the reports, the timeline and the replay, Analytics and the export, the Plateswarden nameplates, the call icons, the window, the Settings page "
              "and the Info page of Azeroth Threatwarden, in both languages of the interface (players and mobs are invented).", "",
              "> **Design previews, not screenshots.** Drawn from the addon's layout, colours (`UI/Theme.lua`) and texts "
              "(`Locales/`), with original art only (CSS shapes, the addon's logo and icon sheets, the NEBULA logos "
@@ -131,16 +149,24 @@ def check(problems):
         problems.append(f"tools/make_mockups.py: the scenes do not build: {type(e).__name__}: {e}")
 
 
-def screenshot(chrome, html, folder, name):
+def screenshot(chrome, html, folder, name, height=H + STRIP):
     source = os.path.join(folder, name + ".html")
     with open(source, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     png = os.path.join(folder, name + ".png")
-    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-                    "--allow-file-access-from-files", f"--user-data-dir={os.path.join(folder, 'profile')}",
-                    f"--window-size={W},{H + STRIP}", "--virtual-time-budget=3000", f"--screenshot={png}",
-                    pathlib.Path(source).as_uri()],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=120)
+    for attempt in (1, 2, 3):
+        # a busy machine can leave a headless browser hanging: it is stopped and tried again with a fresh profile
+        profile = os.path.join(folder, "profile-%d" % attempt)
+        try:
+            subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                            "--allow-file-access-from-files", f"--user-data-dir={profile}",
+                            f"--window-size={W},{height}", "--virtual-time-budget=3000", f"--screenshot={png}",
+                            pathlib.Path(source).as_uri()],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=180)
+            return png
+        except subprocess.TimeoutExpired:
+            if attempt == 3:
+                raise
     return png
 
 
@@ -159,13 +185,19 @@ def main():
     if "--index" not in args:
         only = args[0] if args else ""
         chrome = find_browser()
+        # starting a browser is the slow part: the scenes of a theme are drawn BATCH at a time and cut apart
+        chosen = [scene for scene in SCENES if only in scene[0]]
+        batches = []
+        for theme in dict.fromkeys(scene[4] for scene in chosen):
+            same = [scene for scene in chosen if scene[4] == theme]
+            batches += [same[i:i + BATCH] for i in range(0, len(same), BATCH)]
         with tempfile.TemporaryDirectory(prefix="aztw-mockups-", ignore_cleanup_errors=True) as tmp:
-            for scene in SCENES:
-                name = scene[0]
-                if only in name:
-                    webp = os.path.join(OUT, name + ".webp")
-                    to_webp(screenshot(chrome, fill(render_scene(scene)), tmp, name), webp)
-                    print(f"{name}.webp  {os.path.getsize(webp) // 1024} KB")
+            for number, batch in enumerate(batches):
+                png = screenshot(chrome, fill(render_batch(batch)), tmp, f"batch-{number}", len(batch) * (H + STRIP))
+                for index, scene in enumerate(batch):
+                    webp = os.path.join(OUT, scene[0] + ".webp")
+                    to_webp(png, webp, index)
+                    print(f"{scene[0]}.webp  {os.path.getsize(webp) // 1024} KB", flush=True)
     with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(index_text(SCENES))
     print(f"{len(SCENES)} scenes, index written to docs/specs/mockups/previews/README.md")

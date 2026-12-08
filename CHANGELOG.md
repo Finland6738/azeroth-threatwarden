@@ -5,6 +5,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- The design previews are redrawn for `v0.18.0` (ADR 0013): the invented group has three-part WoW Forever names
+  (*Name-Surname-Realm*, with a realm that does not exist), the Dungeon Focus shows invented mobs instead of the demo's,
+  the Info page the current version, and the captions no longer call switched-on features (*Aggro lost*,
+  *Plateswarden*, class-aware advice, call icons) "behind a switch". The *Advice* card shows its *Tactical advice*
+  group and the *Plateswarden* card its call icons. New previews: an overview (the hero image), class-aware advice with
+  the ability's icon and cooldown, tactical advice in the Coach and on the plates, and the call icons in Settings with
+  their glossary; the old window of `v0.1.0` is gone. The game's ability icons are plain stand-ins drawn by the tool.
+  The windows are centred on the stage and the backdrop takes the theme's accent glow. `tools/make_mockups.py` draws
+  the scenes of a theme 16 at a time in one browser and cuts them apart, and tries a hung browser again.
+- A CurseForge gallery in `docs/curseforge/`, made by the new `tools/make_curseforge.py` from the same scenes: the
+  avatar, a header for the description and eight 16:9 images, each marked *Design preview, not a screenshot*, with the
+  titles and captions to paste; `docs/curseforge.md` says which file goes where. Nothing is uploaded.
+
 ### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`

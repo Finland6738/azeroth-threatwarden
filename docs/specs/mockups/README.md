@@ -10,13 +10,17 @@ basso.
   fogli di icone dell'addon (`AzerothThreatwarden/Media/`) e i font che l'addon distribuisce (SIL OFL 1.1,
   `AzerothThreatwarden/Media/Fonts/`). Nessun'immagine, icona o texture del gioco (i marker del raid nell'anteprima
   `call-icons` sono solo forme semplici disegnate per il confronto); nulla viene scaricato dalla rete.
-- **Dati inventati**: nessun giocatore, gilda o reame vero. Le anteprime di M1 mostrano solo i valori predefiniti delle
-  impostazioni; quelle del monitor (M2.5) un combattimento inventato (mob e nomi che non esistono).
+- **Dati inventati**: nessun giocatore, gilda o reame vero. Il gruppo inventato ha nomi in tre parti come su WoW Forever
+  (*Nome-Cognome-Reame*, per esempio `Bram-Ironhew-Duskmere`; il reame non esiste), scritti interi come li dà il gioco;
+  il dungeon, i mob e i numeri sono inventati. Le icone delle abilità del gioco (consigli per classe e tattici) sono
+  semplici segnaposto disegnati dallo strumento, mai l'arte del gioco; i nomi delle abilità sono quelli che il gioco
+  scriverebbe.
 - **File leggeri**: WebP, qualità 80.
 
 | Cartella | Contenuto | Prodotta da |
 |---|---|---|
-| [`previews/`](previews/README.md) | il monitor della threat (valori, vista del tank, solo stato, sconosciuto, nessun bersaglio, demo; Nebula e Warden, la prima anche in Aurora), la striscia del Coach e l'effetto di un avviso (M3.4; Nebula e Warden), la card Monitor delle Impostazioni, le targhe *Plateswarden* previste (M14.1: i generi, il bersaglio, il cast, i posti di M15 e le forme non note, nei tre temi), il glossario delle icone di chiamata accanto ai marker del raid e alle icone di classificazione (M18.3), la finestra di M1 (scheda Monitor vuota), le Impostazioni e la pagina Info nei tre temi, in inglese e italiano | `tools/make_mockups.py` |
+| [`previews/`](previews/README.md) | la panoramica (l'immagine principale), il monitor della threat (valori, vista del tank, solo stato, sconosciuto, nessun bersaglio, demo, vista minima, heatmap, tavolozze per il daltonismo), il Dungeon Focus, gli avvisi e il Coach (con i consigli per classe e tattici), i report e le card *Aggro perso*, la timeline e il replay, Analytics e l'esportazione, le targhe *Plateswarden* (generi, threat, consigli, consigli tattici, forme non note), le icone di chiamata, le Impostazioni card per card e la pagina Info, nei temi Nebula, Aurora e Warden, in inglese e italiano | `tools/make_mockups.py` |
+| [`../../curseforge/`](../../curseforge/README.md) | la galleria per CurseForge: l'avatar, l'immagine larga in cima alla descrizione e otto immagini 16:9, in inglese, PNG e JPEG (CurseForge non accetta WebP), ognuna con la striscia *Design preview* e la sua didascalia | `tools/make_curseforge.py` |
 
 ## Rifarle
 
@@ -27,11 +31,13 @@ Servono Chrome o Edge (la variabile d'ambiente `CHROME` sostituisce la ricerca) 
 python -X utf8 tools/make_mockups.py              # tutte le immagini e l'indice
 python -X utf8 tools/make_mockups.py settings     # solo quelle con "settings" nel nome
 python -X utf8 tools/make_mockups.py --index      # solo l'indice, senza browser
+python -X utf8 tools/make_curseforge.py           # la galleria di CurseForge (docs/curseforge/) e il suo indice
 ```
 
 Le scene sono in `tools/mockup_scenes.py`, i pezzi e i token in `tools/mockup_lib.py`. `tools/check_docs.py` costruisce
 ogni scena dai file dell'addon e fallisce se un'immagine o una riga dell'indice manca, o se c'è un file in più. Non sa
-vedere se un'immagine è vecchia: **dopo un cambio dell'interfaccia, dei temi o dei testi si rigenerano**.
+vedere se un'immagine è vecchia: **dopo un cambio dell'interfaccia, dei temi o dei testi si rigenerano**. Lo stesso vale
+per la galleria di CurseForge (`tools/make_curseforge.py`, controllata allo stesso modo), che riusa le scene.
 
 Adattato dagli strumenti dei mockup di Azeroth Accord (stesso proprietario, GPL-3.0,
 [ADR 0012](../../adr/0012-reuse-accord-and-unspoken-foundations.md)); le pagine annotate (`mockup_spec.py`,

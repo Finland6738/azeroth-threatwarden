@@ -1,11 +1,15 @@
-"""The scenes of the design previews (tools/make_mockups.py): the window of M1 (the empty Monitor tab), the Settings
-page and the Info page, each in English and Italian and in the three themes. The layout follows UI/Window.lua,
-UI/Settings.lua and UI/About.lua; every text comes from the addon's locale files.
+"""The scenes of the design previews (tools/make_mockups.py): the overview, the threat monitor, the Dungeon Focus, the
+alerts and the Coach (with class-aware and tactical advice), the reports, the replay, Analytics and the export, the
+Plateswarden plates and the call icons, the Settings cards and the Info page, in English and Italian and in the themes.
+The layout follows the files of UI/ and of the Plateswarden add-on; every text comes from the addon's locale files.
 
 Adapted from Azeroth Accord (tools/mockup_scenes.py), same owner, GPL-3.0 (ADR 0012). The made-up values are the state
-of the controls (the defaults of Core/Config.lua) and, in the monitor scenes, an invented fight: no player, mob or
-number comes from a real game.
+of the controls (the defaults of Core/Config.lua) and an invented group, pull and dungeon: no player, realm, guild, mob or
+number comes from a real game. The icons of the game's abilities are plain stand-ins drawn here, never the game's art.
 """
+import os
+import re
+
 import mockup_lib as lib
 from mockup_lib import T, button, card, esc, note, row, seg, select, switch, window
 
@@ -13,13 +17,19 @@ THEMES = ["nebula", "aurora", "warden"]
 # The default thresholds (Core/Config.lua MONITOR_DEFAULTS, SPEC-09 Q7, decided by the owner on 2026-11-26).
 WARNING, DANGER = 82, 91
 THEME_NAMES = {"nebula": "Nebula", "aurora": "Aurora", "warden": "Warden"}
+# The invented group (ADR 0013): WoW Forever characters are Name-Surname-Realm, shown whole as the game gives them (SPEC-09
+# Q111); the realm does not exist. The player is "You" in the window; ME is the player's own name where it is written out.
+REALM = "Duskmere"
+BRAM, KOR, SELA, LIO = (f"{n}-{REALM}" for n in ("Bram-Ironhew", "Kor-Ashwind", "Sela-Brightwater", "Lio-Fenwick"))
+ME = f"Maelis-Thornfield-{REALM}"
+# The invented mobs of the Dungeon Focus pull (the demo's own names are only in the demo scenes).
+MOB_LOOSE, MOB_CLOSE, MOB_NO_TANK = "Ashfang Raider", "Ridgeback Prowler", "Dustplain Strider"
+MOB_SECRET, MOB_GONE = "Murkfen Lurker", "Hollowbark Sentinel"
+# The version on the Info page: the latest release of CHANGELOG.md.
+VERSION = re.search(r"^## \[(\d+\.\d+\.\d+)\]", open(os.path.join(lib.ROOT, "CHANGELOG.md"), encoding="utf-8").read(),
+                    re.M).group(1)
 # where the two wide windows of a scene stand, and how far the second one is scrolled
 LEFT, RIGHT, TOP = 24, 616, 100
-
-
-def monitor(theme):
-    body = (f'<div class="empty">{lib.logo()}<p>{esc(T("MONITOR_COMING"))}</p></div>')
-    return window(theme, "monitor", body, 300, 140, 2.0)
 
 
 # ---- the threat monitor (UI/ThreatList.lua). Invented data: the mob and the players do not exist. ----------------------
@@ -102,9 +112,32 @@ def mon_list(rows):
     return head + "".join(rows)
 
 
-def tip(lines, top):
-    return (f'<div class="tip" style="left:700px;top:{top}px"><b>{esc(lines[0])}</b>'
+# Where the last monitor window of a scene stands (mon_window, minimal_window): its top and its height on the stage, so a
+# tooltip drawn after it lines up with it. The scenes give a tooltip's top as if the window stood at y = 110.
+PLACED = {"top": 110, "height": 400, "right": 660}
+
+
+def tip(lines, top, left=None):
+    """The addon's tooltip (UI/Widgets/Tooltip.lua: `text-1` surface, `bg` text, the first line medium), beside the
+    window and kept inside the stage."""
+    left = PLACED["right"] + 40 if left is None else left
+    words = sum(max(1, -(-len(line) // 38)) for line in lines)          # about 38 characters a line at 18 px
+    height = 28 + 28 * words
+    top = PLACED["top"] + (top - 110)
+    top = max(24, min(top, 720 - height - 24))
+    return (f'<div class="tip" style="left:{left}px;top:{top}px"><b>{esc(lines[0])}</b>'
             + "".join(f"<div>{esc(line)}</div>" for line in lines[1:]) + "</div>")
+
+
+def place(height, scale=2.0, x=60, alone=False):
+    """The top-left corner of a monitor window `height` points high at `scale`: centred on the stage's height, and on
+    its width when it stands `alone` (no tooltip beside it)."""
+    width = 300 * scale
+    if alone:
+        x = round((1200 - width) / 2)
+    y = max(24, round((720 - height * scale) / 2))
+    PLACED.update(top=y, height=height * scale, right=x + width)
+    return x, y
 
 
 # The footer with *Last fight* at its end (M8.4b, UI/ThreatList.lua View:LayoutLast): the words where both fit, else the
@@ -130,12 +163,14 @@ def mon_height(body):
     return height
 
 
-def mon_window(theme, module, body, footer="", warn=False):
+def mon_window(theme, module, body, footer="", warn=False, alone=False, scale=2.0, x=60):
     # the compact bar gives up its title before the state loses its word (UI/Window.lua)
     hidden = lib.title_hidden(T(lib.MODULE[module][0]))
-    html = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(footer, warn)}</div>', 60, 110, 2.0, module,
+    height = mon_height(body)
+    x, y = place(height, scale, x, alone)
+    html = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(footer, warn)}</div>', x, y, scale, module,
                       hidden)
-    return html.replace("transform-origin:0 0", f"transform-origin:0 0;height:{mon_height(body)}px", 1)
+    return html.replace("transform-origin:0 0", f"transform-origin:0 0;height:{height}px", 1)
 
 
 def quality(valid):
@@ -148,21 +183,52 @@ def category(value, key):
 
 # ---- the Coach strip (UI/CoachStrip.lua, SPEC-04 §3.1) --------------------------------------------------------------
 
-def strip(text, alert=None, pill=None, predicted=False):
+# The ability of a tip (M16.4, M17.4): the game draws the ability's own icon with its cooldown. Its art is the game's, so
+# here it is a plain stand-in: a rounded square in a colour of the kind with a simple original glyph, never a copy.
+TOOL_GLYPHS = {
+    "interrupt": ("#5B3A1E", '<path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="#F4D58A"/>'),
+    "control": ("#2E2A5C", '<circle cx="12" cy="12" r="7.5" fill="none" stroke="#C9B8FF" stroke-width="2.4" '
+                'stroke-dasharray="11 4"/><circle cx="12" cy="12" r="2.6" fill="#C9B8FF"/>'),
+    "weaken": ("#4A2230", '<path d="M12 3 20 6v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V6z" fill="#E7A0A8"/>'
+               '<path d="M12 8v8M8.5 12.5 12 16l3.5-3.5" stroke="#4A2230" stroke-width="2.2" fill="none" '
+               'stroke-linecap="round" stroke-linejoin="round"/>'),
+    "taunt": ("#5C2418", '<path d="M12 2.5 14.2 8l5.8-.8-3.6 4.6L20 16.5l-5.7-1.2L12 21l-2.3-5.7L4 16.5l3.6-4.7L4 7.2 9.8 8z" '
+              'fill="#F7B36B"/><path d="M12 8.5v4.5M12 15.6v.1" stroke="#5C2418" stroke-width="2.4" stroke-linecap="round"/>'),
+}
+
+
+def tool_icon(kind, size, cooldown=0.0):
+    """The stand-in of an ability's icon, `cooldown` the share of the game's cooldown still to run (the swipe)."""
+    back, glyph = TOOL_GLYPHS[kind]
+    swipe = (f'<span style="position:absolute;inset:0;border-radius:inherit;background:conic-gradient(rgba(0,0,0,.62) '
+             f'{cooldown * 360:.0f}deg, transparent 0)"></span>') if cooldown else ""
+    return (f'<span style="position:relative;display:inline-block;flex:none;width:{size}px;height:{size}px;'
+            f'border-radius:{max(2, size // 7)}px;background:radial-gradient(circle at 35% 30%, {back}, #0B0B10 120%);'
+            f'box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 0 0 1px rgba(0,0,0,.6);overflow:hidden">'
+            f'<svg viewBox="0 0 24 24" width="{size}" height="{size}" style="display:block">{glyph}</svg>{swipe}</span>')
+
+
+def strip(text, alert=None, pill=None, predicted=False, tool=None):
+    """The Coach strip; `tool` (kind, name, cooldown): the tip's ability, its 14 pt icon and its name in `text-2` before
+    the pill (UI/CoachStrip.lua PlaceTool)."""
     token = f"var(--state-{alert})" if alert else "var(--accent)"
     lead = badge(alert) if alert else f'<span class="coachicon">{icon("coach", 12)}</span>'
     extra = f'<span class="pred">{icon("predict")}</span>' if predicted else ""
+    if tool:
+        kind, name, cooldown = tool
+        extra += (f'{tool_icon(kind, 14, cooldown)}<span style="color:var(--text-2);white-space:nowrap;max-width:110px;'
+                  f'overflow:hidden;text-overflow:ellipsis">{esc(name)}</span>')
     extra += f'<span class="pill">{esc(T(pill))}</span>' if pill else ""
     return (f'<div class="strip"><span class="stripe" style="background:{token}"></span>{lead}'
             f'<span class="text">{esc(text)}</span>{extra}</div>')
 
 
 def coach_dps(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "danger", 100, holder=True),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "danger", 100, holder=True),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "warning", 84, me=True, eta=4),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 49, trend="up"),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 12, trend="flat")]
-    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", "Bram"), "+16")
+            mon_row(theme, KOR, "rogue", "dps", "safe", 49, trend="up"),
+            mon_row(theme, SELA, "priest", "healer", "safe", 12, trend="flat")]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+16")
             + strip(T("COACH_RISING"), pill="CONF_PILL_MEDIUM", predicted=True) + mon_list(rows))
     lines = [T("COACH_RISING"), T("STRIP_WHY", T("COACH_WHY_TREND", DANGER, 4, T("CONF_MEDIUM"))),
              T("STRIP_BASIS", T("CAT_PREDICTED"), T("CONF_MEDIUM")), T("STRIP_ADVICE"), T("STRIP_SINCE", 1)]
@@ -171,11 +237,11 @@ def coach_dps(theme):
 
 def coach_tank(theme):
     rows = [mon_row(theme, T("UNIT_YOU"), "warrior", "tank", "safe", 100, holder=True, me=True),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 71, eta=6),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 15, trend="flat")]
+            mon_row(theme, KOR, "rogue", "dps", "safe", 71, eta=6),
+            mon_row(theme, SELA, "priest", "healer", "safe", 15, trend="flat")]
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", T("UNIT_YOU")), "+29")
-            + strip(T("COACH_TANK_OVERTAKE", "Kor", 6), pill="CONF_PILL_HIGH", predicted=True) + mon_list(rows))
-    lines = [T("COACH_TANK_OVERTAKE", "Kor", 6), T("STRIP_WHY", T("COACH_WHY_TREND_OTHER", 4.8, T("CONF_HIGH"))),
+            + strip(T("COACH_TANK_OVERTAKE", KOR, 6), pill="CONF_PILL_HIGH", predicted=True) + mon_list(rows))
+    lines = [T("COACH_TANK_OVERTAKE", KOR, 6), T("STRIP_WHY", T("COACH_WHY_TREND_OTHER", 4.8, T("CONF_HIGH"))),
              T("STRIP_BASIS", T("CAT_PREDICTED"), T("CONF_HIGH")), T("STRIP_ADVICE"), T("STRIP_SINCE", 2)]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 190)
 
@@ -191,23 +257,55 @@ def coach_unknown(theme):
 def coach_hypothesis(theme):
     """A role signal of M12 (SPEC-04 §8.5): the player's own drop in the form scaled, a hypothesis: the strip has neither
     the prediction mark nor a confidence pill, and the tooltip says the basis is a hypothesis and the cause is not known."""
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "danger", 100, holder=True),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 52, trend="flat"),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "danger", 100, holder=True),
+            mon_row(theme, KOR, "rogue", "dps", "safe", 52, trend="flat"),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 41, me=True),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 12, trend="flat")]
-    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", "Bram"), "+48")
+            mon_row(theme, SELA, "priest", "healer", "safe", 12, trend="flat")]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", BRAM), "+48")
             + strip(T("COACH_DROP", 90, 41)) + mon_list(rows))
     lines = [T("COACH_DROP", 90, 41), T("STRIP_WHY", T("COACH_WHY_DROP", 49, 0.5)),
              T("STRIP_BASIS_ONLY", T("CAT_HYPOTHESIS")), T("STRIP_ADVICE"), T("STRIP_SINCE", 2)]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 190)
 
 
+def coach_tool(theme):
+    """Class-aware advice (M16.4): a warrior tank has lost the mob to a damage dealer; the strip names the game's ability
+    the character knows, its icon with the cooldown, and the tooltip ends with the tool's lines."""
+    rows = [mon_row(theme, KOR, "rogue", "dps", "danger", 100, holder=True),
+            mon_row(theme, T("UNIT_YOU"), "warrior", "tank", "danger", 96, me=True, trend="flat"),
+            mon_row(theme, LIO, "mage", "dps", "safe", 41, trend="up"),
+            mon_row(theme, SELA, "priest", "healer", "safe", 22, trend="flat")]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "danger", T("MON_TANK", KOR), "-4")
+            + strip(T("COACH_TANK_LOST", KOR), pill="CONF_PILL_HIGH", tool=("taunt", "Taunt", 0)) + mon_list(rows))
+    lines = [T("COACH_TANK_LOST", KOR), T("STRIP_WHY", T("COACH_WHY_HOLDER", KOR)),
+             T("STRIP_BASIS", T("CAT_DETECTED"), T("CONF_HIGH")), T("STRIP_ADVICE"), T("STRIP_SINCE", 0),
+             T("COACH_TOOL_TAUNT", "Taunt"), T("COACH_TOOL_BASIS", T("COACH_TOOL_KIND_TAUNT"), T("CAT_DETECTED")),
+             T("COACH_TOOL_READY"), T("COACH_TOOL_NOT_KNOWN")]
+    return mon_window(theme, "live", body, quality(100)) + tip(lines, 150)
+
+
+def coach_tactic(theme):
+    """Tactical advice (M17.4, rule X1): a mob of the pull is casting and the warrior knows an interrupt; the cooldown of
+    the game sweeps the icon. The tooltip says whether the cast can be interrupted and that immunity is not known."""
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "safe", 100, holder=True),
+            mon_row(theme, T("UNIT_YOU"), "warrior", "dps", "safe", 63, me=True, trend="up"),
+            mon_row(theme, KOR, "rogue", "dps", "safe", 52, trend="flat"),
+            mon_row(theme, SELA, "priest", "healer", "safe", 18, trend="flat")]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", BRAM), "+37")
+            + strip(T("COACH_TACTIC_INTERRUPT"), tool=("interrupt", "Pummel", 0)) + mon_list(rows))
+    lines = [T("COACH_TACTIC_INTERRUPT"), T("STRIP_WHY", T("COACH_WHY_CASTING")), T("STRIP_ADVICE"), T("STRIP_SINCE", 0),
+             T("COACH_TACTIC_INTERRUPTIBLE"), T("COACH_TACTIC_IMMUNE_UNKNOWN"), T("COACH_TOOL_INTERRUPT", "Pummel"),
+             T("COACH_TOOL_BASIS", T("COACH_TOOL_KIND_INTERRUPT"), T("CAT_DETECTED")), T("COACH_TOOL_READY"),
+             T("COACH_TOOL_NOT_KNOWN")]
+    return mon_window(theme, "live", body, quality(100)) + tip(lines, 150)
+
+
 def alert_danger(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "danger", 100, holder=True),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "danger", 100, holder=True),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "danger", 97, me=True, trend="up"),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 49, trend="up"),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 12, trend="flat")]
-    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "danger", T("MON_TANK", "Bram"), "+3")
+            mon_row(theme, KOR, "rogue", "dps", "safe", 49, trend="up"),
+            mon_row(theme, SELA, "priest", "healer", "safe", 12, trend="flat")]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "danger", T("MON_TANK", BRAM), "+3")
             + strip(T("ALERT_DANGER", 97), alert="danger") + mon_list(rows))
     lines = [T("ALERT_DANGER", 97), T("STRIP_WHY", T("ALERT_WHY_P_DANGER", DANGER)),
              T("STRIP_BASIS", T("CAT_DETECTED"), T("CONF_HIGH")), T("STRIP_ALERT"), T("STRIP_SINCE", 0)]
@@ -217,23 +315,23 @@ def alert_danger(theme):
 
 
 def alert_muted(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "danger", 100, holder=True),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "danger", 100, holder=True),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "warning", 84, me=True, trend="up"),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 49, trend="up"),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 12, trend="flat")]
+            mon_row(theme, KOR, "rogue", "dps", "safe", 49, trend="up"),
+            mon_row(theme, SELA, "priest", "healer", "safe", 12, trend="flat")]
     note_strip = (f'<div class="strip"><span class="text" style="color:var(--text-2)">{esc(T("STRIP_MUTED"))}</span>'
                   f'<span class="pred">{icon("mute")}</span></div>')
-    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", "Bram"), "+16")
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+16")
             + note_strip + mon_list(rows))
     return mon_window(theme, "live", body, quality(100)) + tip([T("STRIP_TIP_MUTED")], 190)
 
 
 def monitor_values(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "danger", 100, holder=True),
-            mon_row(theme, "Kor", "rogue", "dps", "danger", 97, trend="up"),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "danger", 100, holder=True),
+            mon_row(theme, KOR, "rogue", "dps", "danger", 97, trend="up"),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "warning", 84, me=True, eta=2),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 12, trend="flat")]
-    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", "Bram"), "+16")
+            mon_row(theme, SELA, "priest", "healer", "safe", 12, trend="flat")]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+16")
             + mon_list(rows))
     lines = [T("UNIT_YOU"), T("TIP_STATE", T("STATE_WARNING"), T("CAT_CALCULATED")),
              T("TIP_SCALED", category("84 %", "CAT_DETECTED")), T("TIP_MARGIN", category("+16", "CAT_CALCULATED")),
@@ -245,20 +343,20 @@ def monitor_values(theme):
 
 def monitor_tank(theme):
     rows = [mon_row(theme, T("UNIT_YOU"), "warrior", "tank", "safe", 100, holder=True, me=True),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 70, trend="up"),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 15, trend="flat")]
+            mon_row(theme, KOR, "rogue", "dps", "safe", 70, trend="up"),
+            mon_row(theme, SELA, "priest", "healer", "safe", 15, trend="flat")]
     body = mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", T("UNIT_YOU")), "+30") + mon_list(rows)
-    return mon_window(theme, "live", body, quality(100))
+    return mon_window(theme, "live", body, quality(100), alone=True)
 
 
 def monitor_state(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", holder=True, state_only=True),
-            mon_row(theme, "Kor", "rogue", "dps", "warning", state_only=True),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "safe", holder=True, state_only=True),
+            mon_row(theme, KOR, "rogue", "dps", "warning", state_only=True),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", me=True, state_only=True),
-            mon_row(theme, "Sela", "priest", "healer", "safe", state_only=True)]
-    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", "Bram"), T("MON_DASH"))
+            mon_row(theme, SELA, "priest", "healer", "safe", state_only=True)]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", BRAM), T("MON_DASH"))
             + mon_list(rows))
-    lines = ["Kor", T("TIP_STATE", T("STATE_WARNING"), T("CAT_DETECTED")), T("TIP_STATE_ONLY"),
+    lines = [KOR, T("TIP_STATE", T("STATE_WARNING"), T("CAT_DETECTED")), T("TIP_STATE_ONLY"),
              T("TIP_GAME_STATE"), T("TIP_SCALED", T("WHY_STATE_ONLY")), T("TIP_MODE", T("MODULE_STATE"))]
     return mon_window(theme, "state", body, T("MON_QUALITY_STATE", 0.2, 100)) + tip(lines, 220)
 
@@ -274,14 +372,14 @@ def monitor_unknown(theme):
 def monitor_no_target(theme):
     body = (mon_head(T("MON_NO_TARGET"))
             + f'<div class="mmsg">{esc(T("MON_NO_TARGET_HINT"))}</div>')
-    return mon_window(theme, "idle", body)
+    return mon_window(theme, "idle", body, alone=True)
 
 
 def monitor_demo(theme):
     rows = [mon_row(theme, "Brannok", "warrior", "tank", "safe", 100, holder=True),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "warning", 78, me=True, eta=4),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 49, trend="up"),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 12, trend="flat")]
+            mon_row(theme, KOR, "rogue", "dps", "safe", 49, trend="up"),
+            mon_row(theme, SELA, "priest", "healer", "safe", 12, trend="flat")]
     body = (mon_head(T("DEMO_MOB"), T("MON_CLASS_ELITE"), "warning", T("MON_TANK", "Brannok"), "+22")
             + mon_list(rows))
     lines = ["Brannok", T("MON_DEMO_TIP"), T("TIP_STATE", T("STATE_SAFE"), T("CAT_CALCULATED")), T("TIP_HOLDS")]
@@ -291,14 +389,14 @@ def monitor_demo(theme):
 # The heat of the monitor rows (M8.3, SPEC-07 §3.2, ui-style §3.8): steps 4 to 1 (.18, .14, .10, .06; nothing on SAFE
 # below 50 % nor on UNKNOWN); the badge keeps its icon and word.
 def monitor_heat(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "danger", 100, holder=True, heat=0.18),
-            mon_row(theme, "Kor", "rogue", "dps", "danger", 97, trend="up", heat=0.18),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "danger", 100, holder=True, heat=0.18),
+            mon_row(theme, KOR, "rogue", "dps", "danger", 97, trend="up", heat=0.18),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "warning", 88, me=True, trend="up", heat=0.14),
-            mon_row(theme, "Lio", "priest", "dps", "warning", 83, trend="flat", heat=0.10),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 61, trend="flat", heat=0.06)]
-    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", "Bram"), "+12")
+            mon_row(theme, LIO, "priest", "dps", "warning", 83, trend="flat", heat=0.10),
+            mon_row(theme, SELA, "priest", "healer", "safe", 61, trend="flat", heat=0.06)]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+12")
             + mon_list(rows))
-    return mon_window(theme, "live", body, quality(100))
+    return mon_window(theme, "live", body, quality(100), alone=True)
 
 
 # The colour-blind palettes (M8.4, ui-style §4.4): the monitor with the values of the preview `monitor-values`.
@@ -319,7 +417,8 @@ def minimal_window(theme, body):
     height += 20 if 'class="pull"' in body else 0
     height = max(140, height)
     hidden = lib.title_hidden(T(lib.MODULE["live"][0]), True)   # with the eye button there is less room
-    html = lib.window(theme, "monitor", f'<div class="mon" style="top:32px">{body}</div>', 60, 110, 2.0, "live",
+    x, y = place(height)
+    html = lib.window(theme, "monitor", f'<div class="mon" style="top:32px">{body}</div>', x, y, 2.0, "live",
                       hidden, eye=icon("eye", 16))
     start = html.index('<div class="tabs">')
     html = html[:start] + html[html.index("</div>", start) + len("</div>"):]
@@ -328,14 +427,14 @@ def minimal_window(theme, body):
 
 
 def monitor_minimal(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", 100, holder=True),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "safe", 100, holder=True),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "warning", 84, me=True, eta=4),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 49, trend="up"),
-            mon_row(theme, "Sela", "priest", "healer", "unknown", state_only=True)]
-    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", "Bram"), "+16")
+            mon_row(theme, KOR, "rogue", "dps", "safe", 49, trend="up"),
+            mon_row(theme, SELA, "priest", "healer", "unknown", state_only=True)]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+16")
             + pull_bar(4, "safe", T("FOCUS_ALL_SAFE")) + strip(T("COACH_RISING"), pill="CONF_PILL_MEDIUM", predicted=True)
             + "".join(rows))
-    lines = ["Sela", T("TIP_STATE_UNKNOWN", T("STATE_UNKNOWN")), T("WHY_SECRET"), T("TIP_MODE", T("MODULE_LIVE"))]
+    lines = [SELA, T("TIP_STATE_UNKNOWN", T("STATE_UNKNOWN")), T("WHY_SECRET"), T("TIP_MODE", T("MODULE_LIVE"))]
     return minimal_window(theme, body) + tip(lines, 190)
 
 
@@ -485,17 +584,26 @@ def settings_signals(theme):
 # The Advice card of Settings (M16.5, with the `classadvice` switch on): class-aware advice, one switch per kind of tool
 # with the role that sees it, the note and what the ability book knows (left: two tools; right: none).
 def advice_card(known):
+    """The Advice card (UI/Settings.lua buildAdvice): with the `tactics` switch on (v0.17.0) the *Tactical advice* group
+    follows, one switch per rule (Core/Config.lua TACTICS_DEFAULTS, all on); the note about enemy buffs shows while the
+    game's answer is not known (P16)."""
     inner = (row(T("SET_ADVICE_ENABLED"), switch(True))
              + "".join(row(T("SET_ADVICE_" + k), switch(True)) for k in ("DROP", "LOWER", "TAUNT", "PROTECT"))
              + note(T("SET_ADVICE_NOTE"), "margin-top:12px")
-             + note(T("SET_ADVICE_KNOWN", 2) if known else T("SET_ADVICE_NONE"), "color:var(--text-2)"))
+             + f'<h2 style="margin-top:12px">{esc(T("SET_TACTICS"))}</h2>'
+             + row(T("SET_TACTICS_ENABLED"), switch(True))
+             + "".join(row(T("SET_TACTICS_" + k), switch(True))
+                       for k in ("INTERRUPT", "CONTROL", "WEAKEN", "STRIP", "TOTANK"))
+             + note(T("SET_TACTICS_NEEDS_AURAS"))
+             + note(T("SET_TACTICS_NOTE"), "margin-top:8px") + note(T("SET_TACTICS_PLATES"))
+             + note(T("SET_ADVICE_KNOWN", 2) if known else T("SET_ADVICE_NONE"), "margin-top:8px;color:var(--text-2)"))
     return card(T("SET_ADVICE"), inner)
 
 
 def settings_advice(theme):
     reset = card(T("SET_RESET"), f'<div class="body">{esc(T("SET_RESET_TEXT_ALERTS"))}</div>'
                  + button(T("SET_RESET_BUTTON"), "wide"))
-    return page(theme, 0, [advice_card(True), reset], LEFT) + page(theme, 0, [advice_card(False), reset], RIGHT)
+    return page(theme, 0, [advice_card(True), reset], LEFT) + page(theme, 0, [advice_card(False), reset], RIGHT, 250)
 
 
 # The Combat view card of Settings (M9.4, with the `zeroclutter` switch on), for a player alone: the top of the card and
@@ -523,13 +631,36 @@ def settings_combat_view(theme):
 
 # The Plateswarden card of Settings (M14.7, behind the `plates` switch). Left: the card with the module loaded and the
 # enemy nameplates of the game off; right: the module unticked in the AddOns list.
-def plates_card():
+def glossary():
+    """The glossary of the call icons in the card (UI/Settings.lua glossary): 14 pt icons in their colours, the names in
+    `Small`, in as many columns of the widest name as the card has room for (480 points here)."""
+    ids = lib.sheet_names("callIcons")
+    colours = lib.call_colours("standard")
+    names = [T("CALL_ICON_" + i.upper()) for i in ids]
+    cell = 14 + 6 + max(len(n) for n in names) * 6.2 + 12
+    columns = max(1, int((480 + 12) // cell))
+    items = "".join(f'<span style="display:flex;align-items:center;gap:6px;height:18px;font:400 11px/1 Outfit,sans-serif">'
+                    f'{_call_icon(i, 14, colours[name])}{esc(names[i])}</span>' for i, name in enumerate(ids))
+    return (f'<div style="display:grid;grid-template-columns:repeat({columns},{cell - 12:.0f}px);column-gap:12px;'
+            f'margin-top:4px">{items}</div>')
+
+
+def plates_card(why=None):
+    """The Plateswarden card (UI/Settings.lua buildPlates) with the defaults of Core/Config.lua PLATES_DEFAULTS and the
+    `platethreat` and `callicons` switches on; the enemy nameplates of the game off, so the key's line is the warning.
+    `why`: the locale key of the reason under the glossary when there is no call icon."""
     inner = (row(T("PLATES_ENABLED"), switch(True)) + row(T("PLATES_CAST"), switch(True))
              + row(T("PLATES_SIZE"), seg([T("PLATES_SIZE_SMALL"), T("PLATES_SIZE_MEDIUM"), T("PLATES_SIZE_LARGE")], 1))
              + row(T("PLATES_LEVEL"), switch(True))
              + row(T("PLATES_RISK_COLOUR"), switch(False)) + note(T("PLATES_RISK_COLOUR_NOTE"))
              + row(T("PLATES_COMPACT"), switch(False)) + note(T("PLATES_COMPACT_NOTE"))
              + row(T("PLATES_ADVICE"), switch(True)) + note(T("PLATES_ADVICE_NOTE"))
+             + row(T("PLATES_CALL_ICONS"), switch(True)) + note(T("PLATES_CALL_ICONS_NOTE"))
+             + row(T("PLATES_CALL_ICONS_WINDOW"), switch(True)) + note(T("PLATES_CALL_ICONS_WINDOW_NOTE"))
+             + f'<div class="body" style="margin-top:12px;color:var(--text-1);font-weight:500">'
+               f'{esc(T("PLATES_CALL_GLOSSARY"))}</div>' + glossary()
+             + note(T("PLATES_CALL_GLOSSARY_NOTE"), "margin-top:4px")
+             + (note(T(why), "margin-top:4px;color:var(--warn)") if why else "")
              + note(T("PLATES_OFF_NOTE"), "margin-top:12px;color:var(--warn)")
              + note(T("PLATES_LIMITS"), "margin-top:8px"))
     return card(T("PLATES_TITLE"), inner)
@@ -539,6 +670,13 @@ def settings_plates(theme):
     missing = card(T("PLATES_TITLE"), '<div class="body" style="margin-top:8px">%s</div>'
                    % esc(T("CMD_PW_MISSING", "Azeroth Threatwarden: Plateswarden")))
     return page(theme, 0, [plates_card()], LEFT) + page(theme, 0, [missing], RIGHT)
+
+
+# The call icons in the Plateswarden card (M18.6): the page scrolled to the two switches and the glossary; right, the
+# reason shown under it while there is no known tank.
+def settings_call_icons(theme):
+    return (page(theme, 0, [plates_card()], LEFT, 250)
+            + page(theme, 0, [plates_card("PLATES_CALL_WHY_NO_TANK")], RIGHT, 250))
 
 
 # ---- the Reports tab (UI/Reports.lua). Invented data: the places, the players and the fights do not exist. -----------
@@ -610,8 +748,8 @@ def report_scene(theme, kind):
                   metric("REPORT_METRIC_QUALITY", "calculated", T("REPORT_QUALITY", *quality)),
                   metric("REPORT_METRIC_DEATHS", "detected", T("REPORT_NO_DEATH"))]
     else:
-        held = T("REPORT_DESIGNATED", T("REPORT_HELD", "Bram", T("REPORT_SECONDS", 84.0)))
-        loss = T("REPORT_AGGRO_FROM", "1:02", "Kor", "Bram")
+        held = T("REPORT_DESIGNATED", T("REPORT_HELD", BRAM, T("REPORT_SECONDS", 84.0)))
+        loss = T("REPORT_AGGRO_FROM", "1:02", KOR, BRAM)
         if kind == "values":
             loss = T("REPORT_WITH_POINTS", loss, T("REPORT_POINTS", 24))
         fight += [metric("REPORT_METRIC_TANKS", "detected", held),
@@ -764,7 +902,7 @@ def clock(seconds, tenths=True):
 
 
 def names():
-    return (T("UNIT_YOU"), "Bram", "Kor")
+    return (T("UNIT_YOU"), BRAM, KOR)
 
 
 def chart(kind, width, height, cursor=None, selection=None, legend=True, lanes=True, view=None, loss=False):
@@ -918,16 +1056,16 @@ def event_rows(kind, focus=None):
                  ("1:12.4", "bell", "state-warning", T("TIMELINE_ALERT", T("REPORT_ALERT_WARNING")), "calculated"),
                  ("2:14.0", "state-danger", "state-danger",
                   T("TIMELINE_STATE", who[0], T("TIMELINE_STATE_DANGER")), "calculated"),
-                 ("2:30.0", "warn", "state-danger", T("TIMELINE_TOOK_FROM", "Kor", "Bram"), "detected"),
-                 ("2:36.0", "tank", "text-2", T("TIMELINE_HOLDS", "Bram"), "detected"),
-                 ("2:58.0", "skull", "text-1", T("TIMELINE_DIED", "Kor"), "detected")]
+                 ("2:30.0", "warn", "state-danger", T("TIMELINE_TOOK_FROM", KOR, BRAM), "detected"),
+                 ("2:36.0", "tank", "text-2", T("TIMELINE_HOLDS", BRAM), "detected"),
+                 ("2:58.0", "skull", "text-1", T("TIMELINE_DIED", KOR), "detected")]
     elif kind == "state":
         rows += [("1:06.0", "state-warning", "state-warning", game, "detected"),
-                 ("2:30.0", "warn", "state-danger", T("TIMELINE_TOOK_FROM", "Kor", "Bram"), "detected"),
-                 ("2:58.0", "skull", "text-1", T("TIMELINE_DIED", "Kor"), "detected")]
+                 ("2:30.0", "warn", "state-danger", T("TIMELINE_TOOK_FROM", KOR, BRAM), "detected"),
+                 ("2:58.0", "skull", "text-1", T("TIMELINE_DIED", KOR), "detected")]
     else:
         rows += [("1:36.0", "warn", "text-2", T("TIMELINE_MODE_NONE", T("TIMELINE_WHY_SECRET")), "unknown"),
-                 ("2:58.0", "skull", "text-1", T("TIMELINE_DIED", "Kor"), "detected")]
+                 ("2:58.0", "skull", "text-1", T("TIMELINE_DIED", KOR), "detected")]
     return "".join(event_row(*r, state=("focus" if focus == i else "")) for i, r in enumerate(rows[:6]))
 
 
@@ -949,15 +1087,15 @@ def moment(kind, time):
     out = [f'<div class="dline head">{esc(T("REPLAY_AT", time))}</div>',
            dline(" · ".join((mob, mode, T("REPLAY_COMBAT"))), "off" if kind == "unknown" else "")]
     if kind != "unknown":
-        out.append(dline(T("REPLAY_HOLDS_TANK", "Bram")))
+        out.append(dline(T("REPLAY_HOLDS_TANK", BRAM)))
     if kind == "values":
         out += [unit_row(who[0], "warning", "84.2 %", "series-1"),
-                unit_row("Bram", "safe", "100.0 %", "series-3"),
-                unit_row("Kor", "safe", T("REPLAY_ESTIMATE", "61.0 %", 1.8), "series-2", "warn")]
+                unit_row(BRAM, "safe", "100.0 %", "series-3"),
+                unit_row(KOR, "safe", T("REPLAY_ESTIMATE", "61.0 %", 1.8), "series-2", "warn")]
     elif kind == "state":
         out += [unit_row(who[0], "warning", T("REPLAY_SITUATION_1")),
-                unit_row("Bram", "safe", T("REPLAY_SITUATION_3")),
-                unit_row("Kor", "safe", T("REPLAY_SITUATION_0"))]
+                unit_row(BRAM, "safe", T("REPLAY_SITUATION_3")),
+                unit_row(KOR, "safe", T("REPLAY_SITUATION_0"))]
     return "".join(out)
 
 
@@ -991,7 +1129,7 @@ def replay_window(theme, kind, focus=False):
                   + dline(T("TIMELINE_STATE", who[0], T("TIMELINE_STATE_DANGER")))
                   + dline(T("REPLAY_EVENT_READINGS", who[0], 14, "76.0 %", "61.0 %", "94.0 %"))
                   + f'<div class="dline head">{esc(T("REPLAY_MISSING_TITLE"))}</div>'
-                  + dline(T("REPLAY_MISSING_UNIT", "Kor", "2:09.0", "2:11.5", T("TIMELINE_WHY_SECRET")), "off")
+                  + dline(T("REPLAY_MISSING_UNIT", KOR, "2:09.0", "2:11.5", T("TIMELINE_WHY_SECRET")), "off")
                   + dline(T("REPLAY_MISSING_TICK", "2:12.0", "2:13.4"), "off") + moment("values", clock(cursor)))
     else:
         detail = moment(kind, clock(cursor))
@@ -1081,7 +1219,7 @@ def about_cards(theme):
         return (f'<div class="head"><img class="{cls}" src="{lib.ASSETS}/{src}" alt=""><div class="texts">'
                 f'<div class="{title_class}">{esc(title)}</div><div class="{line_class}">{esc(line)}</div></div></div>')
 
-    addon = card(None, picture("logo-source.webp", "", T("ADDON_TITLE"), "title", T("TOOLTIP_VERSION", "0.1.0"), "mono")
+    addon = card(None, picture("logo-source.webp", "", T("ADDON_TITLE"), "title", T("TOOLTIP_VERSION", VERSION), "mono")
                  + f'<div class="body" style="margin-top:12px">{esc(T("ABOUT_PURPOSE"))}</div>'
                  + f'<div class="body" style="margin-top:6px">{esc(T("ABOUT_PURPOSE2"))}</div>')
     nebula = "nebula-logo-light.png" if theme == "aurora" else "nebula-logo-dark.png"
@@ -1107,10 +1245,10 @@ def settings(theme):
 
 # The gear of the Monitor window's title bar and, beside it, the Settings window it opened (M11.1c).
 def window_settings_gear(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", 100, holder=True),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 71, trend="up"),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "safe", 100, holder=True),
+            mon_row(theme, KOR, "rogue", "dps", "safe", 71, trend="up"),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 30, me=True, trend="flat")]
-    body = mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", "Bram"), "+29") + mon_list(rows)
+    body = mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", BRAM), "+29") + mon_list(rows)
     monitor_html = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(quality(100), False)}</div>', 24, 110,
                               1.6, "live", lib.title_hidden(T(lib.MODULE["live"][0])))
     monitor_html = monitor_html.replace("transform-origin:0 0", f"transform-origin:0 0;height:{mon_height(body)}px", 1)
@@ -1170,30 +1308,30 @@ def focus_row(name, state, holder=None, tank=True, closest=None, percent=None, m
 
 
 def focus_head():
-    return mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", "Bram"), "+29")
+    return mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", BRAM), "+29")
 
 
 def focus_bar(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", 100, holder=True),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 71, trend="up"),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "safe", 100, holder=True),
+            mon_row(theme, KOR, "rogue", "dps", "safe", 71, trend="up"),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 30, me=True, trend="flat"),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 8, trend="flat")]
-    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", "Kor")) + mon_list(rows)
-    lines = [T("FOCUS_PULL", 6), T("DEMO_MOB_LOOSE"), T("FOCUS_WHY_AGGRO"), T("FOCUS_BAR_OPEN")]
+            mon_row(theme, SELA, "priest", "healer", "safe", 8, trend="flat")]
+    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", KOR)) + mon_list(rows)
+    lines = [T("FOCUS_PULL", 6), MOB_LOOSE, T("FOCUS_WHY_AGGRO"), T("FOCUS_BAR_OPEN")]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 200)
 
 
 def focus_list(theme):
-    rows = [focus_row(T("DEMO_MOB_LOOSE"), "danger", "Kor", False, "Bram", 64, 36),
-            focus_row(T("DEMO_MOB_CLOSE"), "danger", "Bram", True, T("UNIT_YOU"), 94, 6),
-            focus_row(T("DEMO_MOB_NO_TANK"), "warning", None, True, "Sela", 55, 45),
-            focus_row("Gorrak", "safe", "Bram", True, "Kor", 71, 29, me=True),
-            focus_row(T("DEMO_MOB_SECRET"), "unknown", why=T("FOCUS_SHORT_SECRET")),
-            focus_row(T("DEMO_MOB_GONE"), "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
-    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", "Kor"), open_=True) + "".join(rows)
+    rows = [focus_row(MOB_LOOSE, "danger", KOR, False, BRAM, 64, 36),
+            focus_row(MOB_CLOSE, "danger", BRAM, True, T("UNIT_YOU"), 94, 6),
+            focus_row(MOB_NO_TANK, "warning", None, True, SELA, 55, 45),
+            focus_row("Gorrak", "safe", BRAM, True, KOR, 71, 29, me=True),
+            focus_row(MOB_SECRET, "unknown", why=T("FOCUS_SHORT_SECRET")),
+            focus_row(MOB_GONE, "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
+    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", KOR), open_=True) + "".join(rows)
     foot = T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 6, 8, 0.4)
-    lines = [T("DEMO_MOB_CLOSE"), T("TIP_STATE", T("STATE_DANGER"), T("CAT_CALCULATED")), T("FOCUS_WHY_CLOSE"),
-             T("FOCUS_TIP_HOLDER", category("Bram", "CAT_DETECTED")),
+    lines = [MOB_CLOSE, T("TIP_STATE", T("STATE_DANGER"), T("CAT_CALCULATED")), T("FOCUS_WHY_CLOSE"),
+             T("FOCUS_TIP_HOLDER", category(BRAM, "CAT_DETECTED")),
              T("FOCUS_TIP_CLOSEST", category(T("UNIT_YOU") + ", 94 %", "CAT_DETECTED")),
              T("FOCUS_TIP_MARGIN", category("+6", "CAT_CALCULATED")), T("TIP_READ", 0.2),
              T("FOCUS_TIP_SOURCE", T("FOCUS_SOURCE_GROUP")), T("TIP_MODE", T("MODULE_LIVE")), T("FOCUS_CLICK_PIN")]
@@ -1203,15 +1341,15 @@ def focus_list(theme):
 # The same list with the time to pull (behind the `timetopull` switch): the demo's invented times, the tooltip of the
 # mob about to be pulled with its five lines.
 def focus_list_pull(theme):
-    rows = [focus_row(T("DEMO_MOB_LOOSE"), "danger", "Kor", False, "Bram", 64, 36, pull=0),
-            focus_row(T("DEMO_MOB_CLOSE"), "danger", "Bram", True, T("UNIT_YOU"), 94, 6, pull=3),
-            focus_row(T("DEMO_MOB_NO_TANK"), "warning", None, True, "Sela", 55, 45, pull=0),
-            focus_row("Gorrak", "safe", "Bram", True, "Kor", 71, 29, me=True, pull=0),
-            focus_row(T("DEMO_MOB_SECRET"), "unknown", why=T("FOCUS_SHORT_SECRET")),
-            focus_row(T("DEMO_MOB_GONE"), "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
-    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", "Kor"), open_=True) + "".join(rows)
+    rows = [focus_row(MOB_LOOSE, "danger", KOR, False, BRAM, 64, 36, pull=0),
+            focus_row(MOB_CLOSE, "danger", BRAM, True, T("UNIT_YOU"), 94, 6, pull=3),
+            focus_row(MOB_NO_TANK, "warning", None, True, SELA, 55, 45, pull=0),
+            focus_row("Gorrak", "safe", BRAM, True, KOR, 71, 29, me=True, pull=0),
+            focus_row(MOB_SECRET, "unknown", why=T("FOCUS_SHORT_SECRET")),
+            focus_row(MOB_GONE, "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
+    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", KOR), open_=True) + "".join(rows)
     foot = T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 6, 8, 0.4)
-    lines = [T("DEMO_MOB_CLOSE"), T("TIP_STATE", T("STATE_DANGER"), T("CAT_CALCULATED")), T("FOCUS_WHY_CLOSE"),
+    lines = [MOB_CLOSE, T("TIP_STATE", T("STATE_DANGER"), T("CAT_CALCULATED")), T("FOCUS_WHY_CLOSE"),
              T("FOCUS_PULL_TIME", 3, T("CONF_MEDIUM")), T("FOCUS_PULL_MAY_YOU", 3),
              T("FOCUS_PULL_TREND", 2.1, T("CONF_MEDIUM"), 6, 5), T("FOCUS_PULL_RAW", 122),
              T("FOCUS_NET", "+240", T("CONF_MEDIUM")), T("TIP_READ", 0.2), T("FOCUS_CLICK_PIN")]
@@ -1221,20 +1359,20 @@ def focus_list_pull(theme):
 # The Monitor window and the mob window side by side (UI/MobWindow.lua, SPEC-07 §2.10): the players keep their list and
 # the pull bar; the second window has the title bar, the rows of the Dungeon Focus and the footer, 28 + 6 + rows + 16.
 def focus_window(theme):
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", 100, holder=True),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 71, trend="up"),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "safe", 100, holder=True),
+            mon_row(theme, KOR, "rogue", "dps", "safe", 71, trend="up"),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 30, me=True, trend="flat"),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 8, trend="flat")]
-    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", "Kor")) + mon_list(rows)
+            mon_row(theme, SELA, "priest", "healer", "safe", 8, trend="flat")]
+    body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", KOR)) + mon_list(rows)
     main = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(quality(100), False)}</div>', 40, 110, 1.8,
                       "live", lib.title_hidden(T(lib.MODULE["live"][0])), mobs=icon("pull", 14))
     main = main.replace("transform-origin:0 0", f"transform-origin:0 0;height:{mon_height(body)}px", 1)
-    mobs = [focus_row(T("DEMO_MOB_LOOSE"), "danger", "Kor", False, "Bram", 64, 36),
-            focus_row(T("DEMO_MOB_CLOSE"), "danger", "Bram", True, T("UNIT_YOU"), 94, 6),
-            focus_row(T("DEMO_MOB_NO_TANK"), "warning", None, True, "Sela", 55, 45),
-            focus_row("Gorrak", "safe", "Bram", True, "Kor", 71, 29, me=True),
-            focus_row(T("DEMO_MOB_SECRET"), "unknown", why=T("FOCUS_SHORT_SECRET")),
-            focus_row(T("DEMO_MOB_GONE"), "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
+    mobs = [focus_row(MOB_LOOSE, "danger", KOR, False, BRAM, 64, 36),
+            focus_row(MOB_CLOSE, "danger", BRAM, True, T("UNIT_YOU"), 94, 6),
+            focus_row(MOB_NO_TANK, "warning", None, True, SELA, 55, 45),
+            focus_row("Gorrak", "safe", BRAM, True, KOR, 71, 29, me=True),
+            focus_row(MOB_SECRET, "unknown", why=T("FOCUS_SHORT_SECRET")),
+            focus_row(MOB_GONE, "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
     foot = T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 6, 8, 0.4)
     bar = (f'<div class="bar">{lib.logo()}<span class="name">{esc(T("WINDOW_TITLE_MOBS"))}</span>'
            f'<span class="icons" style="margin-left:auto"><span>{lib.icon_gear(12)}</span><span>{lib.icon_unlock(12)}</span>'
@@ -1250,10 +1388,10 @@ def focus_window(theme):
 def focus_preaggro(theme):
     line = (f'<div class="pull"><span class="word" style="color:var(--text-2);margin-left:4px">'
             f'{esc(T("PREAGGRO_SHORT", 3))}</span><span style="margin-right:4px">· {esc(T("CAT_HYPOTHESIS"))}</span></div>')
-    rows = [mon_row(theme, "Bram", "warrior", "tank", "safe", 100, holder=True),
-            mon_row(theme, "Kor", "rogue", "dps", "safe", 71),
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "safe", 100, holder=True),
+            mon_row(theme, KOR, "rogue", "dps", "safe", 71),
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 30, me=True),
-            mon_row(theme, "Sela", "priest", "healer", "safe", 8)]
+            mon_row(theme, SELA, "priest", "healer", "safe", 8)]
     body = focus_head() + line + mon_list(rows)
     lines = [T("PREAGGRO_COUNT", 3) + " · " + T("CAT_HYPOTHESIS"), T("PREAGGRO_TIP_COUNTS"), T("PREAGGRO_TIP_CATEGORY"),
              T("PREAGGRO_TIP_NEVER"), T("PREAGGRO_TIP_ZERO"), T("PREAGGRO_TIP_PLATES"), T("PLATES_KEY_NOTE")]
@@ -1262,16 +1400,16 @@ def focus_preaggro(theme):
 
 FOCUS_KINDS = [
     ("focus-preaggro", focus_preaggro, THEMES,
-     "The line before a pull: how many hostile nameplates are not in combat, a hypothesis (behind a switch)",
-     "La riga prima di un pull: quante targhe ostili non sono in combattimento, un'ipotesi (dietro un interruttore)"),
+     "The line before a pull: how many hostile nameplates are not in combat, a hypothesis (behind a switch that is off)",
+     "La riga prima di un pull: quante targhe ostili non sono in combattimento, un'ipotesi (dietro un interruttore spento)"),
     ("focus-bar", focus_bar, THEMES, "The pull bar of the Dungeon Focus: the count and the mob most at risk",
      "La barra del pull del Dungeon Focus: il numero e il mob più a rischio"),
     ("focus-list", focus_list, THEMES,
      "The list of the Dungeon Focus: by risk, the monitored mob ringed, unknown mobs with their reason",
      "L'elenco del Dungeon Focus: per rischio, il mob monitorato con l'anello, i mob sconosciuti con il motivo"),
     ("focus-list-pull", focus_list_pull, THEMES,
-     "The list of the Dungeon Focus with the Pull in column and the tooltip of a mob about to change hands (behind a switch)",
-     "L'elenco del Dungeon Focus con la colonna Pull tra e il tooltip di un mob che sta per cambiare mani (dietro un interruttore)"),
+     "The list of the Dungeon Focus with the Pull in column and the tooltip of a mob about to change hands (behind a switch that is off)",
+     "L'elenco del Dungeon Focus con la colonna Pull tra e il tooltip di un mob che sta per cambiare mani (dietro un interruttore spento)"),
     ("focus-window", focus_window, THEMES,
      "The mob window beside the Monitor window: the players' threat and the mobs together, the Mobs button lit",
      "La finestra dei mob accanto a quella del Monitor: la threat dei giocatori e i mob insieme, il pulsante Mob acceso"),
@@ -1289,6 +1427,16 @@ COACH_KINDS = [
     ("coach-hypothesis", coach_hypothesis, ["nebula", "warden"],
      "A role signal shown as a hypothesis: the player's drop, no prediction mark, no confidence, \"basis: hypothesis\"",
      "Un segnale di ruolo mostrato come ipotesi: il calo del giocatore, senza segno di previsione né affidabilità, «base: ipotesi»"),
+    ("coach-tool", coach_tool, ["nebula", "warden"],
+     "Class-aware advice: a tank has lost the mob, and the Coach names the ability the character knows, with its cooldown "
+     "(the game's icon drawn as a plain stand-in) (v0.16.0)",
+     "Consigli per classe: un tank ha perso il mob e il Coach nomina l'abilità che il personaggio conosce, con il suo "
+     "cooldown (l'icona del gioco disegnata come semplice segnaposto) (v0.16.0)"),
+    ("coach-tactic", coach_tactic, THEMES,
+     "Tactical advice: a mob is casting and you know an interrupt; the tooltip says it can be interrupted, and that "
+     "immunity is never known (v0.17.0)",
+     "Consigli tattici: un mob sta lanciando e conosci un'interruzione; il tooltip dice che si può interrompere, e che "
+     "l'immunità non è mai nota (v0.17.0)"),
     ("alert-danger", alert_danger, ["nebula", "warden"],
      "An alert in the strip, with the border in the colour of its state",
      "Un avviso nella striscia, con il bordo nel colore del suo stato"),
@@ -1338,11 +1486,14 @@ MONITOR_KINDS = [
      "Settings: the Signals card (role signals), with and without Time-to-Pull",
      "Impostazioni: la card Segnali (segnali di ruolo), con e senza il Time-to-Pull"),
     ("settings-advice", settings_advice, ["nebula", "warden"],
-     "Settings: the Advice card (class-aware advice, behind a switch), with two tools known and with none",
-     "Impostazioni: la card Consigli (consigli per classe, dietro un interruttore), con due strumenti noti e nessuno"),
+     "Settings: the Advice card with Tactical advice: one switch per kind of tool and per rule; two tools known, and none",
+     "Impostazioni: la card Consigli con i Consigli tattici: un interruttore per tipo di strumento e per regola; due strumenti noti, e nessuno"),
     ("settings-plates", settings_plates, ["nebula", "warden"],
-     "Settings: the Plateswarden card (behind a switch), and the same card with the module not enabled",
-     "Impostazioni: la card Plateswarden (dietro un interruttore), e la stessa card con il modulo non abilitato"),
+     "Settings: the Plateswarden card with the call icons and their glossary, and the same card with the module not enabled",
+     "Impostazioni: la card Plateswarden con le icone di chiamata e il loro glossario, e la stessa card con il modulo non abilitato"),
+    ("settings-call-icons", settings_call_icons, ["nebula", "warden"],
+     "Settings: the call icons in the Plateswarden card, with their glossary; right, the reason shown when there is no tank",
+     "Impostazioni: le icone di chiamata nella card Plateswarden, con il glossario; a destra il motivo quando non c'è un tank"),
     ("settings-alerts", settings_alerts, ["nebula", "warden"],
      "Settings: the Alerts card with the note of the game's own threat warning",
      "Impostazioni: la card Avvisi con la nota dell'avviso della threat del gioco"),
@@ -1360,11 +1511,11 @@ REPORT_KINDS = [
     ("report-unknown", report_unknown, ["nebula", "warden"], "A report when nothing was readable, and why",
      "Un report quando nulla era leggibile, e perché"),
     ("report-aggro-lost", report_aggro_lost, THEMES,
-     "The Aggro lost cards of a report: the first open one and, at the end of the page, the closed ones (behind a switch)",
-     "Le card Aggro perso di un report: la prima aperta e, in fondo alla pagina, quelle chiuse (dietro un interruttore)"),
+     "The Aggro lost cards of a report: the first open one and, at the end of the page, the closed ones",
+     "Le card Aggro perso di un report: la prima aperta e, in fondo alla pagina, quelle chiuse"),
     ("report-aggro-lost-state", report_aggro_lost_state, THEMES,
-     "An Aggro lost card when only the state is readable: who and when, no percentages (behind a switch)",
-     "Una card Aggro perso quando si legge solo lo stato: chi e quando, nessuna percentuale (dietro un interruttore)"),
+     "An Aggro lost card when only the state is readable: who and when, no percentages",
+     "Una card Aggro perso quando si legge solo lo stato: chi e quando, nessuna percentuale"),
     ("settings-recording", settings_recording, ["nebula", "warden"],
      "Settings: the Recording card, its top and the page scrolled down",
      "Impostazioni: la card Registrazione, la parte alta e la pagina scorsa in basso"),
@@ -1383,8 +1534,8 @@ REPLAY_KINDS = [
      "A selected event: the window of 5 s around it and its missing data",
      "Un evento selezionato: la finestra di 5 s intorno e i dati mancanti"),
     ("replay-aggro-lost", replay_aggro_lost, THEMES,
-     "The replay opened on an aggro loss: the cursor at the start of the 5 s before and the lines of the loss (behind a switch)",
-     "Il replay aperto su una perdita dell'aggro: il cursore all'inizio dei 5 s prima e le righe della perdita (dietro un interruttore)"),
+     "The replay opened on an aggro loss: the cursor at the start of the 5 s before and the lines of the loss",
+     "Il replay aperto su una perdita dell'aggro: il cursore all'inizio dei 5 s prima e le righe della perdita"),
     ("report-timeline", report_timeline, ["nebula"],
      "The report with the Timeline card and the Replay button",
      "Il report con la card Timeline e il pulsante Replay"),
@@ -1519,7 +1670,7 @@ def report_analytics(theme):
               + intervals + note(T("ANALYTICS_REPLAY_HINT"))
               + line("ANALYTICS_METRIC_RISK", "unknown",
                      T("REPORT_INSUFFICIENT") + " · " + T("ANALYTICS_WHY_SHORT_KNOWN"), True)
-              + line("ANALYTICS_METRIC_CLOSEST", "detected", T("ANALYTICS_CLOSEST", "Kor", T("TIMELINE_PERCENT", 96.4),
+              + line("ANALYTICS_METRIC_CLOSEST", "detected", T("ANALYTICS_CLOSEST", KOR, T("TIMELINE_PERCENT", 96.4),
                                                                "1:12"))
               + f'<div style="color:var(--accent-text);font-size:11px;margin-top:10px">'
                 f'{esc(T("ANALYTICS_COMPARE_WITH", 4, "Gorrak"))}</div>')
@@ -1541,7 +1692,7 @@ def export_box(theme):
     def entry(key, category, value):
         return T("TIP_TAGGED", T(key), cat_word(category)) + ": " + value
 
-    title = T("EXPORT_TITLE_TEXT", "Gorrak", report_date("26", "21:14"), "The Deadmines")
+    title = T("EXPORT_TITLE_TEXT", "Gorrak", report_date("26", "21:14"), "Gloomhold")
     lines = ["```", title,
              entry("REPORT_METRIC_DURATION", "DETECTED", "1:42 · " + T("REPORT_IN_COMBAT", "1:40")),
              entry("REPORT_METRIC_QUALITY", "CALCULATED", T("REPORT_QUALITY", 98, 0, 2)),
@@ -1553,9 +1704,9 @@ def export_box(theme):
     d, c = T("ANALYTICS_MARK_DETECTED"), T("ANALYTICS_MARK_CALCULATED")
     table = [[T("EXPORT_COL_UNIT"), T("EXPORT_COL_WARNING"), T("EXPORT_COL_DANGER"), T("EXPORT_COL_MAX"),
               T("EXPORT_COL_READABLE")],
-             ["Testchar", f"2 {c}", f"1 {c}", T("TIMELINE_PERCENT", 91.0) + f" {d}", T("ANALYTICS_PCT_WHOLE", 98) + f" {c}"],
-             ["Bram", f"0 {c}", f"0 {c}", T("TIMELINE_PERCENT", 100.0) + f" {d}", T("ANALYTICS_PCT_WHOLE", 98) + f" {c}"],
-             ["Kor", f"2 {c}", f"0 {c}", T("TIMELINE_PERCENT", 96.4) + f" {d}", T("ANALYTICS_PCT_WHOLE", 91) + f" {c}"]]
+             [ME, f"2 {c}", f"1 {c}", T("TIMELINE_PERCENT", 91.0) + f" {d}", T("ANALYTICS_PCT_WHOLE", 98) + f" {c}"],
+             [BRAM, f"0 {c}", f"0 {c}", T("TIMELINE_PERCENT", 100.0) + f" {d}", T("ANALYTICS_PCT_WHOLE", 98) + f" {c}"],
+             [KOR, f"2 {c}", f"0 {c}", T("TIMELINE_PERCENT", 96.4) + f" {d}", T("ANALYTICS_PCT_WHOLE", 91) + f" {c}"]]
     widths = [max(len(r[i]) for r in table) for i in range(len(table[0]))]
     lines += ["  ".join(v.ljust(widths[i]) for i, v in enumerate(r)).rstrip() for r in table]
     lines += [T("EXPORT_LEGEND_MARKS"), "```"]
@@ -1729,9 +1880,18 @@ def plate_threat(box, z, state, mark=False, number=None, why=None, arrow=False, 
         out.append(cell(175 if arrow else 164, 8, glyph("predict", 8)))
     if seconds:
         out.append(cell(173, 21, ink(T("MON_TIME", seconds), "--text-2")))
-    if advice:   # the Coach's short form above the name (M15.5): True is the mark alone, else the locale key
+    if advice:   # the Coach's short form above the name (M15.5): True is the mark alone, else the locale key, or
+        # (key, (kind, name, cooldown)): the tool after the words, 4 pt, its 10 pt icon, 2 pt, its name (M16.4, M17.4)
+        tool = None
+        if isinstance(advice, tuple):
+            advice, tool = advice
         words = "" if advice is True else (f'<span style="margin-left:{2 * z}px;color:var(--state-{state});'
                                            f'font:500 {10 * z}px/1 Outfit,sans-serif;{HALO}">{esc(T(advice))}</span>')
+        if tool:
+            kind, name, cooldown = tool
+            words += (f'<span style="margin-left:{4 * z}px;display:inline-flex">{tool_icon(kind, round(10 * z), cooldown)}'
+                      f'</span><span style="margin-left:{2 * z}px;color:var(--text-1);font:500 {9 * z}px/1 Outfit,'
+                      f'sans-serif;{HALO}">{esc(name)}</span>')
         out.append(f'<div style="{box(-10, -27, 140, 12)}display:flex;justify-content:center;align-items:center;'
                    f'white-space:nowrap"><span style="color:var(--state-{state});filter:drop-shadow(0 0 {z}px var(--bg))">'
                    f'{icon("coach", round(10 * z))}</span>{words}</div>')
@@ -1823,6 +1983,28 @@ def plates_advice(theme):
         for i, (name, state, number, advice, holds) in enumerate(rows):
             out.append(plate(x, ys[i], z, name, "22", "hostile", health=.8 - .1 * i, target=i == 0,
                              threat=dict(state=state, number=number, mark=holds, advice=advice)))
+    return "".join(out)
+
+
+def plates_tactics(theme):
+    """M17.4, one advice per plate with the ability that goes with it: left a warrior's pull: *Interrupt* on a mob that is
+    casting, *Control it* on a mob that is on the healer, *Weaken it* on an elite the tank holds, none on a mob with
+    nothing to do; right a rogue's: the same mobs, but a rogue knows no ability that weakens, so the elite gets none."""
+    z, ys = 2.0, (120, 280, 440, 600)
+    ember = "Frusta di brace" if _plates_italian() else "Ember Lash"
+    left = (("Ashfang Raider", "safe", "34 %", ("COACH_SHORT_INTERRUPT", ("interrupt", "Pummel", 0)), (ember, .55, False)),
+            ("Dustplain Strider", "warning", "86 %", ("COACH_SHORT_CONTROL", ("control", "Intimidating Shout", .35)), None),
+            ("Gloomtide Warden", "safe", "41 %", ("COACH_SHORT_WEAKEN", ("weaken", "Demoralizing Shout", 0)), None),
+            ("Ridgeback Prowler", "safe", "22 %", None, None))
+    right = (("Ashfang Raider", "safe", "29 %", ("COACH_SHORT_INTERRUPT", ("interrupt", "Kick", .6)), (ember, .55, False)),
+             ("Dustplain Strider", "warning", "84 %", ("COACH_SHORT_CONTROL", ("control", "Gouge", 0)), None),
+             ("Gloomtide Warden", "safe", "38 %", None, None),
+             ("Ridgeback Prowler", "safe", "19 %", None, None))
+    out = []
+    for x, rows in ((250, left), (790, right)):
+        for i, (name, state, number, advice, cast) in enumerate(rows):
+            out.append(plate(x, ys[i], z, name, "22", "hostile", icon="star" if i == 2 else None, cast=cast,
+                             health=.85 - .12 * i, threat=dict(state=state, number=number, advice=advice)))
     return "".join(out)
 
 
@@ -1932,12 +2114,12 @@ def call_view(theme):
     ids = lib.sheet_names("callIcons")
     wave, leaf, tower = ids.index("wave"), ids.index("leaf"), ids.index("tower")
     names = ("Ashfang Raider", "Dustplain Strider", "Ridgeback Prowler", "Gloomtide Warden")
-    rows = [focus_row(names[0], "danger", T("UNIT_YOU"), False, "Bram", 74, 26, call=wave, me=True),
-            focus_row(names[1], "danger", "Kor", False, "Bram", 81, 19, call=leaf),
-            focus_row(names[2], "danger", "Sela", False, "Bram", 66, 34, call=tower),
-            focus_row(names[3], "safe", "Bram", True, "Kor", 58, 42)]
+    rows = [focus_row(names[0], "danger", T("UNIT_YOU"), False, BRAM, 74, 26, call=wave, me=True),
+            focus_row(names[1], "danger", KOR, False, BRAM, 81, 19, call=leaf),
+            focus_row(names[2], "danger", SELA, False, BRAM, 66, 34, call=tower),
+            focus_row(names[3], "safe", BRAM, True, KOR, 58, 42)]
     head = mon_head(names[0], None, "danger", T("MON_TANK", T("UNIT_YOU")), call=wave)
-    body = head + pull_bar(4, "danger", T("FOCUS_BADGE_AGGRO", "Kor"), open_=True) + "".join(rows)
+    body = head + pull_bar(4, "danger", T("FOCUS_BADGE_AGGRO", KOR), open_=True) + "".join(rows)
     window = mon_window(theme, "live", body, T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 4, 8, 0.4))
     z, x = 1.7, 880
     plates = "".join([
@@ -1953,54 +2135,125 @@ def call_view(theme):
     return window + plates
 
 
+# ---- the overview: the hero of the README and of the CurseForge page ------------------------------------------------------
+
+def hero_monitor(theme, x, y, scale):
+    """The Monitor window of the overview: a damage dealer's pull, the Dungeon Focus bar, the Coach and four rows."""
+    rows = [mon_row(theme, BRAM, "warrior", "tank", "danger", 100, holder=True),
+            mon_row(theme, KOR, "rogue", "dps", "danger", 97, trend="up"),
+            mon_row(theme, T("UNIT_YOU"), "mage", "dps", "warning", 84, me=True, eta=2),
+            mon_row(theme, SELA, "priest", "healer", "safe", 12, trend="flat")]
+    body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+16")
+            + pull_bar(4, "danger", T("FOCUS_BADGE_AGGRO", KOR))
+            + strip(T("COACH_RISING"), pill="CONF_PILL_MEDIUM", predicted=True) + mon_list(rows))
+    height = mon_height(body)
+    html = lib.window(theme, "monitor", f'<div class="mon">{body}{mon_foot(quality(100), False)}</div>', x, y, scale,
+                      "live", lib.title_hidden(T(lib.MODULE["live"][0])))
+    return html.replace("transform-origin:0 0", f"transform-origin:0 0;height:{height}px", 1)
+
+
+def hero_plates(x, ys, z):
+    """Three plates of the same pull: a call icon on the mob a damage dealer took, a predicted rise, and a cast the mage
+    can interrupt."""
+    ids = lib.sheet_names("callIcons")
+    return "".join([
+        plate(x, ys[0], z, "Ashfang Raider", "22", "hostile", health=.62, call=ids.index("wave"),
+              threat=dict(state="danger", number="95 %", arrow=True, advice="COACH_SHORT_DANGER")),
+        plate(x, ys[1], z, "Dustplain Strider", "21", "hostile", health=.8, target=True,
+              threat=dict(state="warning", number="84 %", predict=True, seconds=3, advice="COACH_SHORT_WARNING")),
+        plate(x, ys[2], z, "Ridgeback Prowler", "22", "hostile", icon="star", health=.9,
+              cast=("Frusta di brace" if _plates_italian() else "Ember Lash", .5, False),
+              threat=dict(state="safe", number="41 %",
+                          advice=("COACH_SHORT_INTERRUPT", ("interrupt", "Counterspell", 0)))),
+    ])
+
+
+def hero_title(x, y, size=1.0, chips=True):
+    """The addon's name and purpose (Locales/), with the parts of the addon as chips: the titles of its cards and pages."""
+    parts = [T("SET_MONITOR"), T("SET_ALERTS"), T("SET_ADVICE"), T("SET_FOCUS"), T("PLATES_TITLE"), T("TAB_REPORTS"),
+             T("TIMELINE_TITLE"), T("ANALYTICS_PAGE")]
+    chip = ("display:inline-block;height:{h}px;padding:0 {p}px;border-radius:{h}px;border:1px solid var(--border);"
+            "background:color-mix(in srgb, var(--surface-1) 80%, transparent);color:var(--text-2);"
+            "font:500 {f}px/{h}px Outfit,sans-serif;white-space:nowrap")
+    style = chip.format(h=round(26 * size), p=round(11 * size), f=round(13 * size))
+    row_ = ("" if not chips else
+            f'<div style="display:flex;flex-wrap:wrap;gap:{round(8 * size)}px;margin-top:{round(20 * size)}px">'
+            + "".join(f'<span style="{style}">{esc(t)}</span>' for t in parts) + "</div>")
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{round(500 * size)}px">'
+            f'<div style="display:flex;align-items:center;gap:{round(18 * size)}px">'
+            f'<img src="{lib.ASSETS}/logo-source.webp" alt="" style="width:{round(72 * size)}px;height:{round(72 * size)}px;'
+            f'flex:none;border-radius:50%;box-shadow:0 0 36px color-mix(in srgb, var(--neon) 45%, transparent)">'
+            f'<div style="font:700 {round(30 * size)}px/1.15 Orbitron,sans-serif;color:var(--text-1);'
+            f'text-shadow:0 0 18px color-mix(in srgb, var(--neon) 55%, transparent)">{esc(T("ADDON_TITLE"))}</div></div>'
+            f'<div style="margin-top:{round(18 * size)}px;font:500 {round(19 * size)}px/1.4 Outfit,sans-serif;'
+            f'color:var(--text-1)">{esc(T("ABOUT_PURPOSE"))}</div>'
+            f'<div style="margin-top:{round(6 * size)}px;font:400 {round(15 * size)}px/1.4 Outfit,sans-serif;'
+            f'color:var(--text-2)">{esc(T("ABOUT_PURPOSE2"))}</div>{row_}</div>')
+
+
+def overview(theme):
+    """The hero: the name and purpose of the addon, the Monitor window of a pull and, beside it, three of its plates."""
+    return (hero_title(64, 44) + hero_monitor(theme, 64, 322, 1.3)
+            + hero_plates(800, (140, 320, 500), 1.9))
+
+
 PLATE_KINDS = [
     ("call-view", call_view, THEMES,
-     "The call icons on screen (M18, behind a switch): three loose mobs: left, the Dungeon Focus and the monitor's header; "
+     "The call icons on screen: three loose mobs: left, the Dungeon Focus and the monitor's header; "
      "right, the plates with the same icons, above the advice or in its place, one with Words only; the mob the tank holds "
      "has none",
-     "Le icone di chiamata sullo schermo (M18, dietro un interruttore): tre mob sciolti: a sinistra il Dungeon Focus e "
+     "Le icone di chiamata sullo schermo: tre mob sciolti: a sinistra il Dungeon Focus e "
      "l'intestazione del monitor; a destra le targhe con le stesse icone, sopra il consiglio o al suo posto, una con "
      "Solo parole; il mob che il tank tiene non ne ha"),
     ("call-icons", call_icons, THEMES,
-     "The call icons (M18, behind a switch, not built yet): the twelve icons and their names; at the plate's size and in "
+     "The call icons: the twelve icons and their names; at the plate's size and in "
      "the Dungeon Focus; the colour-blind palettes; beside them, for comparison, the eight raid target markers of the "
      "game and the classification icons of the plates",
-     "Le icone di chiamata (M18, dietro un interruttore, non ancora in funzione): le dodici icone e i loro nomi; alla "
+     "Le icone di chiamata: le dodici icone e i loro nomi; alla "
      "grandezza della targa e nel Dungeon Focus; le tavolozze per il daltonismo; accanto, per confronto, gli otto marker "
      "del raid del gioco e le icone di classificazione delle targhe"),
+    ("plates-tactics", plates_tactics, THEMES,
+     "Plateswarden: tactical advice on each plate with the ability that goes with it (icons drawn as plain stand-ins): "
+     "left a warrior's pull (Interrupt, Control it, Weaken it), right a rogue's, who knows nothing that weakens (v0.17.0)",
+     "Plateswarden: consigli tattici su ogni targa con l'abilità adatta (icone disegnate come semplici segnaposto): a "
+     "sinistra il pull di un guerriero (Interrompi, Controllalo, Indeboliscilo), a destra quello di un ladro, che non "
+     "conosce nulla che indebolisca (v0.17.0)"),
     ("plates-advice", plates_advice, THEMES,
-     "Plateswarden (behind a switch): one short advice per plate, above each name in Warning or Danger, at the same time: "
+     "Plateswarden: one short advice per plate, above each name in Warning or Danger, at the same time: "
      "left a damage dealer's pull, right a tank's; a safe mob has none",
-     "Plateswarden (dietro un interruttore): un consiglio breve per targa, sopra ogni nome in Attenzione o Pericolo, "
+     "Plateswarden: un consiglio breve per targa, sopra ogni nome in Attenzione o Pericolo, "
      "nello stesso momento: a sinistra il pull di un DPS, a destra quello di un tank; un mob sicuro non ne ha"),
     ("plates-threat-options", plates_threat_options, THEMES,
-     "Plateswarden (behind a switch): left, health coloured by threat risk; right, the compact badge",
-     "Plateswarden (dietro un interruttore): a sinistra la vita nel colore del rischio; a destra il badge compatto"),
+     "Plateswarden: left, health coloured by threat risk; right, the compact badge",
+     "Plateswarden: a sinistra la vita nel colore del rischio; a destra il badge compatto"),
     ("plates-threat", plates_threat, THEMES,
-     "Plateswarden (behind a switch): your threat on each plate: the threat list's badge; the holder mark, the percentage "
+     "Plateswarden: your threat on each plate: the threat list's badge; the holder mark, the percentage "
      "or the tank's margin, an arrow or the predicted time; state only; unknown with its reason",
-     "Plateswarden (dietro un interruttore): la tua threat su ogni targa: il badge della lista della threat; il segno di "
+     "Plateswarden: la tua threat su ogni targa: il badge della lista della threat; il segno di "
      "chi tiene il mob, la percentuale o il margine del tank, una freccia o il tempo previsto; solo stato; sconosciuto "
      "con il suo motivo"),
     ("plates-kinds", plates_kinds, THEMES,
-     "Plateswarden (behind a switch): hostile red, neutral yellow, tapped grey; the classification icon on its disc "
+     "Plateswarden: hostile red, neutral yellow, tapped grey; the classification icon on its disc "
      "(star elite, eye rare, crown rare elite, skull boss, dragon raid boss); the target's line; a marker; cast bars, one "
      "that cannot be interrupted",
-     "Plateswarden (dietro un interruttore): ostile rossa, neutrale gialla, già di altri grigia; l'icona di classificazione "
+     "Plateswarden: ostile rossa, neutrale gialla, già di altri grigia; l'icona di classificazione "
      "sul dischetto (stella élite, occhio raro, corona raro élite, teschio boss, drago boss di raid); la linea del "
      "bersaglio; un marker; barre di cast, una non interrompibile"),
     ("plates-unknown", plates_unknown, THEMES,
-     "Plateswarden (behind a switch): the places M15 fills, dashed (state badge, percentage and change, advice); the unknown "
+     "Plateswarden: the places M15 fills, dashed (state badge, percentage and change, advice); the unknown "
      "forms: reaction not known, health with no answer, no icon and no level when secret, a name with no answer",
-     "Plateswarden (behind a switch): i posti che riempie M15, tratteggiati (badge di stato, percentuale e variazione, "
+     "Plateswarden: i posti che riempie M15, tratteggiati (badge di stato, percentuale e variazione, "
      "consiglio); le forme non note: reazione non nota, vita senza risposta, nessuna icona né livello se segreti, un "
      "nome senza risposta"),
 ]
 
 
 KINDS = [
-    ("window", monitor, "The window of v0.1.0: the Monitor tab before threat monitoring arrives",
-     "La finestra della v0.1.0: la scheda Monitor prima che arrivi il monitor della threat"),
+    ("overview", overview,
+     "Azeroth Threatwarden at a glance: the Monitor window of a pull with the Dungeon Focus and the Coach, and three of "
+     "its Plateswarden plates (a call icon, a predicted rise, a cast to interrupt)",
+     "Azeroth Threatwarden in breve: la finestra del Monitor di un pull con il Dungeon Focus e il Coach, e tre delle sue "
+     "targhe Plateswarden (un'icona di chiamata, un aumento previsto, un cast da interrompere)"),
     ("settings", settings, "The Settings window on a common screen: the cards in two columns",
      "La finestra Impostazioni su uno schermo comune: le card in due colonne"),
     ("window-settings-gear", window_settings_gear,
