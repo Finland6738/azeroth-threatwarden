@@ -224,7 +224,13 @@ local function claim(unit)
 	if before and before ~= f then unbind(unit) end                          -- the unit came on another frame
 	byUnit[unit] = f
 	f.unit, f.leaked, f.leakAt, f.leakCount = unit, false, 0, 0
+	f.restore = false   -- a frame not given back in the fight (§5.3) now carries a live enemy: kept, not restored (#177)
 	return hide(f)
+end
+
+-- An entry of the registry already on screen (Registry.Each): its plate becomes ours unless it already is.
+local function claimEntry(e)
+	if e.kind == "enemy" and not byUnit[e.unit] then claim(e.unit) end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -445,12 +451,14 @@ local function activate()
 	PlateFrames:RegisterEvent("PLAYER_LOGOUT", onGameEvent)
 	PlateFrames:RegisterEvent("ADDON_LOADED", onGameEvent)
 	if ns.Diagnostics then ns.Diagnostics.WatchActions(true, "plates") end
+	local running = Registry.running   -- another consumer (the cast watch, the pre-aggro hint): no sweep below
 	Registry.WantCasts(castOn())    -- registered with the display events below
 	Registry.Want("plates", true)   -- the sweep: a PLATE_ADDED for each plate already on screen
 	if not Registry.Wanted("plates") then   -- refused (the switch): nothing is on
 		PlateFrames.active = false
 		return false
 	end
+	if running then Registry.Each(claimEntry) end   -- the plates already on screen, without a sweep (#176)
 	return true
 end
 

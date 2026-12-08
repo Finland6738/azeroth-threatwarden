@@ -224,12 +224,16 @@ toccato in qualsiasi altro modo.
 - **Mouse**: `EnableMouse(false)` sul frame e su ogni parte (NP-06).
 - **Riuso**: a ogni `NAME_PLATE_UNIT_ADDED` il frame si ridipinge tutto per la nuova unità; a `_REMOVED` si nasconde e
   dimentica il token. Un riquadro del gioco che passa a un'altra unità ha il `UnitFrame` **di nuovo nascosto** se la
-  nuova unità è un nemico, restituito altrimenti (M14.4, *Done when*).
+  nuova unità è un nemico, restituito altrimenti (M14.4, *Done when*). Con il ripiego di §5.3, un riquadro che in
+  combattimento non si è potuto restituire e passa a un nuovo nemico nello stesso combattimento resta nostro: a fine
+  combattimento si nasconde di nuovo il `UnitFrame` del gioco, non lo si restituisce (#177).
 
 ### 4.4 Accendere e spegnere
 
 - **Accese** (interruttore, impostazione, nessun addon di §9): `Plates.Want("plates", true)`; la spazzata dà un
-  `PLATE_ADDED` per ogni targa già visibile, quindi le targhe appaiono subito, anche in combattimento (§5.3).
+  `PLATE_ADDED` per ogni targa già visibile, quindi le targhe appaiono subito, anche in combattimento (§5.3). Se il
+  registro gira già per un altro consumatore (`tactics` di M17.3, `preaggro`), la spazzata non c'è: la vista prende
+  allora le targhe nemiche già visibili dalle voci del registro (`Plates.Each`), una volta ciascuna (#176).
 - **Spente** (impostazione, `/atw pw off`, un addon di §9 caricato dopo, l'interruttore): ogni nostro frame nascosto,
   ogni `UnitFrame` restituito **subito**, `Plates.Want("plates", false)`; gli eventi di visualizzazione cancellati. Le
   targhe del gioco tornano senza `/reload`.

@@ -27,6 +27,11 @@ All notable changes to this project are documented here. The format follows
 - After a deletion the comparison no longer says *1 new fight: Refresh* when an older fight moves into the most recent
   ones: only a fight recorded after the comparison counts as new, and the *older fights not included* count is kept up
   to date (#180).
+- Turning Plateswarden on (`/atw pw on`, the card, the setting) while the cast watch or the pre-aggro hint already runs
+  the plate registry now takes the enemy plates already on screen at once, instead of leaving them to the game until
+  they come back (#176).
+- When the alpha cannot be set in combat (the fallback of SPEC-10 §5.3), a plate frame the game hands to a new enemy in
+  the same fight keeps our plate after the fight instead of being given back to the game (#177).
 
 ### For a later release (`v0.18.0`, behind the `callicons` switch)
 
