@@ -5,6 +5,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A predicted WARNING no longer stays WARNING through the hysteresis once the prediction ends (79–82 % with a flat
+  trend showed a WARNING with no reason): the hysteresis holds only a state entered at its threshold (MON-10), and a
+  DANGER for the aggro ends with the aggro, on the monitor and on the plates (#172).
+- A roster change no longer gives a unit the reading and trend samples of the unit its token named before (partyN /
+  raidN shifting, a new pet): the scanner, the model's trend and the Dungeon Focus rows start again when the token names
+  another unit, so no false trend, overtake time or predicted WARNING (#173).
+- A mob that nobody of the group is fighting no longer comes back to the Dungeon Focus every 10 s as *Not available*:
+  after leaving it is not listed again until the fight ends, and while nobody is on its list it is *Waiting*, not
+  *Not available* (SPEC-09 Q110, proposal applied) (#174).
+- A unit's highest percentage at the top of the recorded column (384.3 %) is now *at least* (estimated) in the report,
+  the Analytics unit cells, the comparison and its aggregates, the fight CSV and the text export, as it already was in
+  the timeline and the replay (#178).
+
 ### For a later release (`v0.18.0`, behind the `callicons` switch)
 
 - M18.7: the in-game checklist of M18 ([docs/checklists/M18.md](docs/checklists/M18.md)): probe check P17, the choice

@@ -384,6 +384,34 @@ describe("budget and rotation (SPEC-07 §1.6)", function()
 		eq(MT().Rows(keyOf("boss")), Mock.ns.ThreatScanner.records)
 	end)
 
+	it("gives a place no reading of the unit that held it before a roster change (#173)", function()
+		local members = { { key = "r1", role = "TANK" } }
+		for i = 2, 39 do members[i] = { key = "r" .. i, class = "ROGUE" } end
+		local mobs = { { key = "boss", tokens = { "target" } }, { key = "m1", tokens = { "nameplate1" } } }
+		local pull = newPull{ raid = true, party = members, mobs = mobs }
+		pull:at(0):start():threat("m1", "r1", 1000)
+		for j = 2, 39 do pull:threat("m1", "r" .. j, j) end
+		engage(pull)
+		ticks(30)
+		local e = entryOf("m1")
+		local rows, count = MT().Rows(e.key)
+		local read = 0
+		for i = 1, count do if rows[i].mobKey == e.key then read = read + 1 end end
+		eq(read, 40, "every unit read once")
+		-- r2 leaves: every raidN after it names the next member
+		local left = {}
+		for i = 1, #members do if members[i].key ~= "r2" then left[#left + 1] = members[i].key end end
+		Mock.group.Set{ raid = true, members = left }
+		ticks(1)
+		rows, count = MT().Rows(e.key)
+		local recs = Mock.ns.ThreatScanner.records
+		for i = 1, count do
+			if rows[i].mobKey == e.key then
+				eq(rows[i].unitKey, recs[i].unitKey, "place " .. i .. " reads its own unit")
+			end
+		end
+	end)
+
 	it("reads at least one mob per tick even when one read does not fit in the budget", function()
 		local pull = standard()
 		MT().READ_BUDGET = 1
@@ -467,7 +495,8 @@ describe("the three outcomes per mob (SPEC-07 §1.5)", function()
 		MT().READ_BUDGET = 1   -- one mob per tick
 		engage(pull)
 		local pending = 0
-		for _, e in pairs(listed()) do if e.reason == "pending" then pending = pending + 1 end end
+		-- the rotation's mobs (the monitored boss, with nobody on its list here, is pending too since #174)
+		for _, e in pairs(listed()) do if e.reason == "pending" and not e.monitored then pending = pending + 1 end end
 		eq(pending, 2)
 		ticks(2)
 		Mock.Advance(4)
@@ -527,6 +556,34 @@ describe("the life cycle (SPEC-07 §1.7)", function()
 		Mock.Advance(5.5)
 		ticks(1)
 		isNil(entryOf("stray"))
+	end)
+
+	it("does not list again in the same fight a mob forgotten as not the group's, and never says missing (#174)", function()
+		local pull = newPull{ mobs = { { key = "boss", tokens = { "target" } }, { key = "stray", tokens = { "nameplate1" } } } }
+		pull:at(0):start():threat("boss", "tank", 100)
+		engage(pull)
+		local key = keyOf("stray")
+		local seen = {}
+		Mock.ns.Bus.On("MOB_STATE_CHANGED", function(k, old, new, reason)
+			if k == key then seen[#seen + 1] = tostring(old) .. ">" .. tostring(new) end
+		end)
+		for i = 1, 25 do
+			Mock.Advance(1)
+			ticks(1)
+			local e = MT().Get(key)
+			if e then
+				truthy(i <= MT().FORGET + 1, "listed again at t+" .. i)
+				falsy(e.reason == "missing", "nobody on its list is not a missing API (SPEC-07 §1.5)")
+			end
+		end
+		isNil(MT().Get(key))
+		truthy(#seen <= 2, "entered and left once: " .. table.concat(seen, ", "))
+		-- a new fight starts again from nothing
+		pull:stop()
+		pull:start()
+		engage(pull)
+		ticks(1)
+		notNil(MT().Get(key), "listed again in a new fight")
 	end)
 
 	it("empties at COMBAT_ENDED, keeps the reach as lastReach, and starts again at COMBAT_STARTED", function()

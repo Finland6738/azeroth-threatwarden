@@ -128,7 +128,7 @@ local function summarize(entry, recs, count, now, floor, designated)
 	local best, noneReason = nil, nil
 	local holder, selfRec = nil, nil
 	local top, topPercent, topSituation = nil, nil, nil
-	local tankOnList, anyRow, secretRows = false, false, false
+	local tankOnList, anyRow, secretRows, onList = false, false, false, false
 	for i = 1, count do
 		local rec = recs[i]
 		local counts = rec ~= nil and usable(rec, key, now, floor)
@@ -138,6 +138,7 @@ local function summarize(entry, recs, count, now, floor, designated)
 			local mode, reason = rec.mode, rec.reason
 			local present = not (mode == "none" and reason == "nil")
 			if present then
+				onList = true
 				if reason == "secret" then secretRows = true end
 				if mode == "values" then best = "values"
 				elseif mode == "state" then if best ~= "values" then best = "state" end
@@ -169,7 +170,8 @@ local function summarize(entry, recs, count, now, floor, designated)
 	entry.margin = topPercent and (100 - topPercent) or nil
 	entry.tankOnList, entry.designated, entry.secretRows = tankOnList, designated, secretRows
 	if best then return nil end
-	if not anyRow then return "pending" end
+	-- no fresh row, or read rows with no watched unit on its list yet: a candidate (§1.7), never a missing API (#174)
+	if not anyRow or not onList then return "pending" end
 	return noneReason or "missing"
 end
 

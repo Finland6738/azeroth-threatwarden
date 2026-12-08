@@ -335,6 +335,20 @@ describe("trend and time to overtake on a fight (SPEC-03 §2.5)", function()
 		falsy(row("party3").present)
 		eq(row("party3").samples.count, 0)
 	end)
+	it("starts the samples again when a token names another unit after a roster change (#173)", function()
+		local pull = newPull()
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 300, scaled = 20 })
+			:threat("boss", "healer", { raw = 200, scaled = 15 }):threat("boss", "rogue", { raw = 900, scaled = 75 })
+		pull:to(2.9)
+		Mock.group.Set{ members = { "tank", "rogue" } }   -- the healer leaves: the rogue (flat at 75 %) becomes party2
+		for k = 1, 12 do
+			pull:to(2.9 + k * 0.2)
+			local r = row("party2")
+			eq(r.record.unitKey, "unit:" .. Mock.units.Get("rogue").guid)
+			truthy(r.trend == nil or math.abs(r.trend) < 1, "no trend across two units: " .. tostring(r.trend))
+			truthy(r.overtakeIn == nil or r.overtakeIn > 10, "no overtake from another unit's samples")
+		end
+	end)
 end)
 
 describe("the pool (DAT-11, ARC-06)", function()

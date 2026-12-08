@@ -227,7 +227,7 @@ this mob now*, *Stale: last read 3.2 s ago*, *Waiting for a read*, *Not availabl
 | Che cosa succede | Come si vede | Effetto |
 |---|---|---|
 | Nuovo candidato | evento di scoperta o spazzata | voce `pending`; `MOBS_UPDATED()` |
-| Nessuna unità osservata nella sua lista | tutte le letture `nil` per `FORGET` (**10 s**) | esce: non è il combattimento del gruppo |
+| Nessuna unità osservata nella sua lista | tutte le letture `nil` per `FORGET` (**10 s**) | UNKNOWN `pending` intanto; esce: non è il combattimento del gruppo, e non torna nella lista fino alla fine dello scontro (può ancora essere il mob monitorato; [Q110](SPEC-09-risks-open-questions.md), fix di #174) |
 | Il mob muore | `UnitIsDead` vero a una lettura, alla spazzata o a un evento | esce subito |
 | Nessun token lo nomina | `UnitTokenFromGUID` senza risposta | UNKNOWN `no-token`; esce dopo `FORGET` senza un token |
 | Il token nomina un altro mob | GUID diverso | il token passa al nuovo mob; il vecchio resta con gli altri suoi token, o `no-token` |

@@ -18,7 +18,8 @@
 -- a non tank compares its scaled % p with WARNING W and DANGER D, and is DANGER while it holds the mob; the tank holding
 -- the mob compares the second's s = 100 - margin; in `state` the game's situation (and the holder's lead situation)
 -- decide, without thresholds. Hysteresis HYSTERESIS points: a higher state
--- is entered at its threshold and left only HYSTERESIS points below it (MON-10). Dwell DWELL seconds: a row rises at
+-- is entered at its threshold and left only HYSTERESIS points below it (MON-10); a state entered for another cause (a
+-- predicted WARNING, a DANGER for the aggro) is not held by it and ends with its cause. Dwell DWELL seconds: a row rises at
 -- once, but goes down or to UNKNOWN only when its last change is at least DWELL seconds old (MON-12); a held downgrade
 -- is checked again by one timer, so it happens after the combat too (no scan then). Entering or leaving the threat
 -- list is not a state change of the row and is immediate.
@@ -133,8 +134,12 @@ end
 --         ("alone" when no one else is on the list), holderKnown (some known unit holds the mob) and holderTank (that
 --         one is treated as a tank), trend and trendConfidence (nil: no predicted WARNING)
 --   cur   the state shown now (hysteresis, MON-10), or nil
+--   curReason  the reason of the state shown now (nil or false: reached at its threshold). The hysteresis holds only a
+--         state entered at its threshold (MON-10): a predicted WARNING ends with its prediction, a DANGER for the aggro
+--         (or behind, from the lead, from the game's state) with its cause, whatever the value (#172)
 -- Reads nothing of the game and keeps nothing: the same arguments give the same answer.
-function ThreatState.Judge(rec, ctx, cur)
+function ThreatState.Judge(rec, ctx, cur, curReason)
+	if curReason then cur = nil end
 	if ctx.stale or rec.mode == "none" then return "UNKNOWN", ctx.reason or "missing" end
 	local mode = rec.mode
 	if ctx.isHolder and ctx.isTank then
@@ -184,7 +189,7 @@ local function target(row, holderRow, holderTank)
 	ctx.margin, ctx.marginReason = row.margin, row.marginReason
 	ctx.holderKnown, ctx.holderTank = holderRow ~= nil, holderTank
 	ctx.trend, ctx.trendConfidence = row.trend, row.trendConfidence
-	return Judge(row.record, ctx, row.state)
+	return Judge(row.record, ctx, row.state, row.stateReason)
 end
 
 -- True when going from `old` to `new` is a rise (immediate, MON-12).

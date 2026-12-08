@@ -44,7 +44,9 @@ a boss, a nameplate, a group member's target) and what a click does.
 
 An **unknown** mob never shows a number: its line says why. *Secret value*: the game hides its threat. *No unit*: no
 unit names it any more (its nameplate left the screen and nobody targets it). *Stale*: the last reading is too old.
-*Waiting*: not read yet. The last values, with their age, stay in the tooltip only.
+*Waiting*: not read yet, or nobody of your group is on its threat list yet. The last values, with their age, stay in
+the tooltip only. A mob that nobody of your group is fighting (another player's fight next to yours) leaves the list
+after 10 seconds and does not come back until the end of the fight, unless you target it.
 
 ## Pull in: how soon a mob may change hands
 

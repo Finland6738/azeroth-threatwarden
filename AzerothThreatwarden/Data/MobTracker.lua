@@ -31,7 +31,9 @@
 -- index (DAT-11): a tick allocates nothing after the warm-up (ARC-06); a key is built only when a mob enters.
 --
 -- Life cycle (§1.7): a new candidate is `pending`; no watched unit on its list for FORGET seconds, or no token for FORGET
--- seconds: it leaves; dead: it leaves at once; COMBAT_ENDED: the list empties, the reach is kept as lastReach.
+-- seconds: it leaves; dead: it leaves at once; COMBAT_ENDED: the list empties, the reach is kept as lastReach. A mob
+-- that left with no watched unit on its list is not the group's fight: its GUID is remembered until the fight ends and
+-- the sources do not list it again (it can still be the monitored mob; SPEC-09 Q110).
 -- The reach (§1.4): "unknown", "all", "focus-boss", "target", "none", with reachReason ("no-guid", "no-compare",
 -- "secret", "nameplates-off", "no-answer"); it sets the capability otherMobs. Bus: MOBS_UPDATED() after each tick and at
 -- the end of a combat. Nothing is saved (MT-05); no name or GUID in an event or in /atw debug.
@@ -135,6 +137,7 @@ MobTracker.monitored = nil    -- the entry of the monitored mob
 local mobs, list = MobTracker.mobs, MobTracker.list
 local byKey, byGuid, tokenMob = {}, {}, {}
 local pool = {}               -- free entries (their tables kept)
+local forgotten = {}          -- GUID -> true: left as not the group's fight, not listed again in this fight (#174, Q110)
 local slots = {}              -- slots[s] = { rows = {}, entry, cursor }
 local cand = {}               -- the candidates of a tick (reused)
 local sweepList, sweepCount, sweepCursor = {}, 0, 0
@@ -348,6 +351,7 @@ local function clearAll()
 	for i = #list, 1, -1 do list[i] = nil end
 	goneKey, goneWhy = nil, nil
 	rrSlot, sweepCursor = 0, 0
+	for guid in pairs(forgotten) do forgotten[guid] = nil end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -459,6 +463,9 @@ local function see(token, fresh, now)
 			local mon = MobTracker.monitored
 			if mon and mon.guid == guid then
 				entry = mon
+			elseif forgotten[guid] then   -- not the group's fight (§1.7, Q110): not listed again in this fight
+				if current then detach(current, token) end
+				return
 			else
 				entry = newEntry("mob:" .. guid, guid, now)
 			end
@@ -722,9 +729,6 @@ local tickReads = 0
 local tickDesignated = 0
 
 local function readRow(row, srec, token, key, interval)
-	if row.unitToken ~= srec.unitToken then
-		row.mobKey, row.observedAt = nil, 0
-	end
 	row.unitToken, row.unitKey, row.role, row.always = srec.unitToken, srec.unitKey, srec.role, srec.always
 	row.unitName, row.classFile = srec.unitName, srec.classFile
 	row.mode = Threat.Read(srec.unitToken, token, row)
@@ -872,6 +876,12 @@ local function readMob(entry, now, period)
 		row.scanned = false
 		local srec = recs[i]
 		local unitKey = srec.unitKey
+		if row.unitKey ~= unitKey or row.unitToken ~= srec.unitToken then
+			-- the roster moved this place to another unit, or its token names another one: the reading of the previous
+			-- unit is not this one's, read or not in this tick (#173, SPEC-03 §2.5)
+			row.mobKey, row.observedAt = nil, 0
+			row.unitToken, row.unitKey = srec.unitToken, unitKey
+		end
 		if srec.always or srec.role == "TANK" or (holderKey and unitKey == holderKey) or unitKey == f1 or unitKey == f2 then
 			fixed = fixed + 1
 			readRow(row, srec, token, key, interval)
@@ -1153,6 +1163,12 @@ local function lifecycle(now, designated)
 				removeEntry(entry, "lost")
 				gone = true
 			elseif entry.observedAt > 0 and now - entry.lastOnListAt > forget then
+				-- not listed again in this fight (Q110), but only when a fresh read of it, still named by a token, finds
+				-- nobody on its list: a mob merely not read for FORGET (out of reach, the rotation) may come back
+				if entry.guid and entry.tokenCount > 0 and entry.observedAt > entry.lastOnListAt
+					and unknownOf(entry, now) == nil then
+					forgotten[entry.guid] = true
+				end
 				removeEntry(entry, "lost")   -- no watched unit on its list: not the group's fight
 				gone = true
 			end

@@ -413,7 +413,7 @@ end
 local ctx = {}   -- the context of ThreatState.Judge, reused (nothing allocated per plate)
 
 local function judge(slot, rec, now)
-	local state, why = ns.ThreatState.Judge(rec, ctx, slot.state or nil)
+	local state, why = ns.ThreatState.Judge(rec, ctx, slot.state or nil, slot.reason)
 	settle(slot, state, why, now)
 end
 

@@ -87,6 +87,24 @@ describe("values: a non tank (SPEC-03 §2.2)", function()
 		eq(select(2, state("player")), "aggro")
 	end)
 
+	it("does not keep a DANGER aggro through the hysteresis once the aggro is lost (#172, MON-10)", function()
+		local pull = partyPull(40)
+		pull:at(1):aggro("boss", "player")
+		pull:to(2)
+		eq(state("player"), "DANGER")
+		-- the player at 89 %, still holding the mob; then the tank takes it back: 89 is within D - 3 of DANGER, but the
+		-- DANGER was not entered at its threshold
+		pull:at(2.4):threat("boss", "player", { raw = 500, scaled = 89 })
+		pull:at(2.5):aggro("boss", "tank")
+		pull:to(2.45)
+		eq(state("player"), "DANGER")
+		pull:to(5)
+		eq(row("player").record.scaledPercent, 89)
+		local s, why = state("player")
+		eq(s, "WARNING")
+		isNil(why)
+	end)
+
 	it("leaves a unit that is not on the list without a state (MON-05)", function()
 		local pull = partyPull()
 		pull:to(1)
@@ -523,6 +541,34 @@ describe("the predicted WARNING (SPEC-03 §2.2, §2.5)", function()
 		isNil(me.predictedIn)
 	end)
 
+	it("does not keep a predicted WARNING through the hysteresis once the prediction ends (#172, MON-10)", function()
+		local pull = partyPull(50, 10)
+		for i = 0, 15 do
+			pull:at(0.2 + i * 0.2):threat("boss", "player", { raw = 500 + i, scaled = 50 + i * 2 })   -- +10 %/s
+		end
+		pull:to(2.3)
+		local me = row("player")
+		eq(me.state, "WARNING")
+		eq(me.stateReason, "predicted")
+		-- flat at 80 %: below W = 82 but within W - 3, no prediction; the WARNING was not entered at its threshold
+		for i = 1, 25 do pull:at(3.2 + i * 0.2):threat("boss", "player", { raw = 600 + i, scaled = 80 }) end
+		pull:finish()
+		eq(me.record.scaledPercent, 80)
+		eq(me.state, "SAFE")
+		isNil(me.stateReason)
+	end)
+
+	it("keeps a threshold WARNING through the hysteresis (MON-10)", function()
+		local pull = partyPull(83, 10)
+		pull:to(1)
+		eq(state("player"), "WARNING")
+		for i = 1, 10 do pull:at(1 + i * 0.3):threat("boss", "player", { raw = 500 + i, scaled = 80 }) end
+		pull:finish()
+		local s, why = state("player")
+		eq(s, "WARNING")
+		isNil(why)
+	end)
+
 	it("does not predict with a low confidence", function()
 		local pull = partyPull(50, 10)
 		local values = { 50, 70, 52, 74, 55, 60, 72, 58, 75, 61 }
@@ -688,7 +734,7 @@ describe("ThreatState.Judge: the rules as one pure function (M15.2, SPEC-10 §15
 		local ctx = { stale = r.stale, reason = r.reason, isTank = r.isTank, isHolder = r.isHolder, margin = r.margin,
 			marginReason = r.marginReason, holderKnown = TM().holder ~= nil, holderTank = TM().holder ~= nil
 			and TM().holder.isTank, trend = r.trend, trendConfidence = r.trendConfidence }
-		return ST().Judge(r.record, ctx, r.state)
+		return ST().Judge(r.record, ctx, r.state, r.stateReason)
 	end
 
 	local function sameAsRows()
@@ -727,6 +773,10 @@ describe("ThreatState.Judge: the rules as one pure function (M15.2, SPEC-10 §15
 		eq(ST().Judge(rec, ctx, "DANGER"), "DANGER")
 		eq(ST().Judge({ mode = "values", scaledPercent = 89, situation = 0 }, ctx, "DANGER"), "DANGER", "hysteresis")
 		eq(ST().Judge({ mode = "values", scaledPercent = 87, situation = 0 }, ctx, "DANGER"), "WARNING")
+		-- only a state entered at its threshold is held (#172): not a predicted WARNING, not a DANGER for the aggro
+		eq(ST().Judge({ mode = "values", scaledPercent = 80, situation = 0 }, ctx, "WARNING", false), "WARNING")
+		eq(ST().Judge({ mode = "values", scaledPercent = 80, situation = 0 }, ctx, "WARNING", "predicted"), "SAFE")
+		eq(ST().Judge({ mode = "values", scaledPercent = 89, situation = 0 }, ctx, "DANGER", "aggro"), "WARNING")
 		eq(ST().Judge({ mode = "none", reason = "secret" }, { reason = "secret" }, nil), "UNKNOWN")
 		eq(select(2, ST().Judge({ mode = "none", reason = "secret" }, { reason = "secret" }, nil)), "secret")
 		eq(select(2, ST().Judge(rec, { stale = true, reason = "stale" }, nil)), "stale")

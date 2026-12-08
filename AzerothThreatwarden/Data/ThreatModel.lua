@@ -89,8 +89,8 @@ end
 
 -- The fresh part of a row: present, stale, reason, the record's confidence, and the sample of the trend.
 local function readRow(row, rec, now)
-	if row.unitToken ~= rec.unitToken then   -- the roster moved this place to another unit
-		row.unitToken = rec.unitToken
+	if row.unitToken ~= rec.unitToken or row.unitKey ~= rec.unitKey then   -- the roster moved this place to another
+		row.unitToken, row.unitKey = rec.unitToken, rec.unitKey            -- unit, or its token names another one (#173)
 		Calc.Reset(row.samples)
 	end
 	local mode, reason = rec.mode, rec.reason
@@ -190,7 +190,7 @@ function ThreatModel.Update()
 	for i = count + 1, #rows do
 		local row = rows[i]
 		if row.record then
-			row.record, row.unitToken = nil, nil
+			row.record, row.unitToken, row.unitKey = nil, nil, nil
 			clearDerived(row)
 			Calc.Reset(row.samples)
 		end

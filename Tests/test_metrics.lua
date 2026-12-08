@@ -404,6 +404,24 @@ describe("closest to the tank (§1.4 maxNotHolding)", function()
 		eq(Mx().Text(m, c), "Kor at least 384.3 % at 0:40 (not holding the enemy)")
 	end)
 
+	it("gives a unit's highest percentage at the top of the column as a lower bound (#178, §1.4 maxPct)", function()
+		local m = metrics(fight(nil, { { 400, 1, 3, 3843, "1" } }))
+		local c = unitOf(m, 3).cells.maxPct
+		eq(c.status, "ok")
+		eq(c.value.pct, 384.3)
+		eq(c.category, "estimated")
+		eq(c.lower, true)
+		eq(c.lowerBy.cap, true)
+		local mine = unitOf(m, 1).cells.maxPct
+		eq(mine.category, "detected", "below the top: as read")
+		falsy(mine.lower)
+		local r = report(fight(nil, { { 400, 1, 3, 3843, "1" } }))
+		local kor
+		for _, u in ipairs(r.units) do if u.index == 3 then kor = u end end
+		eq(kor.cells.maxPct.category, "estimated")
+		eq(R().CellText(r, kor.cells.maxPct), "at least 384 % at 0:40")
+	end)
+
 	it("needs 3 rows of units not holding the enemy", function()
 		local s = build{
 			units = { ME, TANK }, mobs = { BOSS }, dur = 1000,

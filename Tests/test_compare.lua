@@ -328,6 +328,22 @@ describe("the aggregates (§2.2)", function()
 		eq(C().AggregateText(agg, "rate"), "0.6 per minute of known combat, over all fights")
 	end)
 
+	it("keep a highest percentage at the top of the column a lower bound (#178)", function()
+		local capped = session{ peak = 3843 }
+		local plain = session{ peak = 500 }
+		local result = compare(KEY)
+		local ms = C().MEASURE.myMaxPct
+		local v = C().Value(rowOf(result, capped), ms)
+		eq(v.status, "ok")
+		eq(v.lower, true)
+		eq(v.category, "estimated")
+		contains(C().CellText(ms, v), "at least")
+		falsy(C().Value(rowOf(result, plain), ms).lower)
+		local agg = result.aggregates.myMaxPct
+		eq(agg.lower, true)
+		eq(agg.max.lower, true)
+	end)
+
 	it("pass a lower bound on to every aggregate it enters", function()
 		session{ warn = { 100 }, cut = true }
 		session{ warn = { 100, 200 } }

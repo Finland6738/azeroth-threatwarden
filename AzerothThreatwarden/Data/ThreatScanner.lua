@@ -221,11 +221,14 @@ local function addUnit(n, token, always)
 		rec = newRecord()
 		records[n] = rec
 	end
-	if rec.unitToken ~= token then clearReading(rec) end
+	local oldToken, oldKey = rec.unitToken, rec.unitKey
 	rec.unitToken, rec.always, rec.inUse = token, always, true
 	units[n] = token
 	byToken[token] = rec
 	readIdentity(rec)
+	-- a new token, or the same token naming another unit (a roster change shifts partyN / raidN, a new pet): the read
+	-- of the previous unit is not this one's (#173, SPEC-03 §2.5, ADR 0003)
+	if oldToken ~= token or oldKey ~= rec.unitKey then clearReading(rec) end
 	return n
 end
 

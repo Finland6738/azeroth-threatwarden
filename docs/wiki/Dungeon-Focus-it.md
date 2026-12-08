@@ -46,8 +46,10 @@ il mob (il tuo focus, un boss, una targa, il bersaglio di un compagno) e che cos
 
 Un mob **sconosciuto** non mostra mai un numero: la riga dice il motivo. *Valore segreto*: il gioco ne nasconde la
 threat. *Senza unità ora*: nessuna unità lo indica più (la sua targa è uscita dallo schermo e nessuno lo ha come
-bersaglio). *Dato vecchio*: l'ultima lettura è troppo vecchia. *In attesa*: non è ancora stato letto. Gli ultimi
-valori, con la loro età, restano solo nel suggerimento.
+bersaglio). *Dato vecchio*: l'ultima lettura è troppo vecchia. *In attesa*: non è ancora stato letto, o nessuno del
+tuo gruppo è ancora nella sua lista della threat. Gli ultimi valori, con la loro età, restano solo nel suggerimento. Un
+mob che nessuno del tuo gruppo sta combattendo (lo scontro di un altro giocatore accanto al tuo) esce dall'elenco dopo
+10 secondi e non torna fino alla fine del combattimento, a meno che tu non lo prenda come bersaglio.
 
 ## Pull tra: quanto manca perché un mob cambi mani
 

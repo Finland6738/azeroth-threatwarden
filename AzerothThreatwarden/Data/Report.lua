@@ -423,8 +423,11 @@ local function unitCells(s, d, acc, unit, readable)
 	elseif #unit.numbered < Report.MIN_ROWS then
 		cells.maxPct = missing("maxPct", "insufficient", "few-values")
 	else
-		cells.maxPct = cell("maxPct", "detected", { pct = unit.max / 10, t = unit.maxAt, mob = unit.maxMob },
-			{ truncated = s.trunc and true or nil })
+		-- the top of the column (3843) is at least 384.3 % (SPEC-06 §1.4, ADR 0003, #178)
+		local cap = unit.max >= Session.MAX_N
+		cells.maxPct = cell("maxPct", cap and "estimated" or "detected",
+			{ pct = unit.max / 10, t = unit.maxAt, mob = unit.maxMob },
+			{ truncated = s.trunc and true or nil, lower = cap or nil, lowerBy = cap and { cap = true } or nil })
 	end
 	cells.aggro = cell("aggro", partial and "estimated" or "detected", unit.aggro, { lower = partial or nil })
 	if s.trunc then cells.quality.truncated = true end
@@ -893,7 +896,7 @@ words.warningCross, words.dangerCross, words.aggro = count, count, count
 words.warningTime, words.dangerTime = duration, duration
 
 function words.maxPct(_, c)
-	return ns.L.REPORT_MAX:format(c.value.pct, Report.Time(c.value.t))
+	return atLeast(ns.L.REPORT_MAX:format(c.value.pct, Report.Time(c.value.t)), c.lower)
 end
 
 -- The text of a cell of `report`: its value, or Not available / Insufficient data / Unknown.
