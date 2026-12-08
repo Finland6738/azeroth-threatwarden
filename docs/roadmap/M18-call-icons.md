@@ -14,7 +14,8 @@ game icon.
 *State (2026-12-07): M18.1 done (the specification, SPEC-10 §16; probe question P17 in SPEC-08 §1; ADR 0027); M18.2
 done (P17 in the probe, not run in the game); M18.3 done (the icons, their colours and the glossary); M18.4 done (the
 loose mobs and the choice of the icon, behind the `callicons` switch, off); M18.5 done (the icon on the plates, in
-the Dungeon Focus and in the monitor's header); M18.6 done (the two settings, the glossary card and the manual). With
+the Dungeon Focus and in the monitor's header); M18.6 done (the two settings, the glossary card and the manual); M18.7
+done (the in-game checklist, not run). With
 the switch off the addon shows nothing of it.*
 
 > **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
@@ -251,8 +252,11 @@ are those of the release before and nothing more is read.
 - Scope: `docs/checklists/M18.md` (P17; every *Real client* line of M18.3–M18.6, with a part for two players in the
   same pull comparing their icons); the checklists index.
 - Done when:
-  - [ ] `M18.md` covers every *Real client* line of M18.3–M18.6.
+  - [x] `M18.md` covers every *Real client* line of M18.3–M18.6.
 - Real client: the checklist is for the owner to run, with a second player.
+- *Done (2026-12-08): [M18.md](../checklists/M18.md) (switch off, probe P17, the choice of the icon, two players in the
+  same pull, the icons at their size in the three palettes, the plates and the Dungeon Focus, the card and glossary,
+  questions Q100–Q103 and Q107–Q109) and the checklists index. Not run in game.*
 
 ### M18.R — Release preparation `v0.18.0`
 - Branch: `chore/release-v0.18.0`

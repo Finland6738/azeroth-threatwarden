@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 
 ### For a later release (`v0.18.0`, behind the `callicons` switch)
 
+- M18.7: the in-game checklist of M18 ([docs/checklists/M18.md](docs/checklists/M18.md)): probe check P17, the choice
+  of the icon on real loose mobs, two players comparing their icons in the same pull, the icons at their size, the
+  plates, the Dungeon Focus, the card and the glossary in both languages, and the choices to confirm. Not run in game.
 - M18.6: the **settings and glossary of the call icons** (still behind the `callicons` switch, off). The *Plateswarden*
   card gets *Call icons on the plates* and *Call icons in the Dungeon Focus* (both on, saved for the account, not part of
   the role profiles; each acts at once), the **glossary** (every icon with its name in the client's language) and why
