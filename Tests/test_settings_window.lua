@@ -356,6 +356,18 @@ describe("the Settings window: the player's place and size", function()
 		deepEq(ui().settings.pos, { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 100, y = 400 })
 	end)
 
+	it("converts its place when the scale changes before it is built", function()
+		boot(function(M)
+			M.saved = { AzerothThreatwardenCharDB = { schema = 3, ui = { shown = true, scale = 2,
+				settings = { pos = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 100, y = 400 } } } } }
+		end)
+		isNil(SF())
+		set("char.ui.scale", 1)   -- what the game's own options panel does
+		deepEq(ui().settings.pos, { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 200, y = 800 })
+		SW().Open()
+		deepEq(point(SF()), { "TOPLEFT", "BOTTOMLEFT", 200, 800 })
+	end)
+
 	it("ends a drag or a resize when it is closed in the middle of it", function()
 		SW().Open()
 		Mock.RunScript(SF().title, "OnDragStart")

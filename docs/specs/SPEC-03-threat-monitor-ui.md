@@ -461,7 +461,7 @@ La scheda e la pagina di Settings aperte per ultime si ricordano per personaggio
 | Prima disposizione | la finestra si dispone una sola volta, quando è al suo posto (scala, misura, posizione): il client può chiamare `OnSizeChanged` dentro un `GetWidth` mentre la finestra viene piazzata, e allora non dispone nulla. Finché non riceve il primo stato la pillola dello stato ha la larghezza della sua icona: a `SetWidth` arriva sempre un numero |
 | Posizione | per personaggio (`char.ui.pos`), salvata al rilascio e quando il cambio di disposizione ancora l'angolo in alto a sinistra; `nil` = al centro. Il client non la salva per conto suo (`SetDontSavePosition`) |
 | Schermo più piccolo | la finestra torna dentro senza riscrivere la posizione salvata, che torna valida con lo schermo di prima |
-| Scala | `char.ui.scale` 50–200 % dalla card Finestra; si somma alla scala dell'interfaccia del gioco; al cambio gli scostamenti salvati sono convertiti, così la finestra resta dov'è, anche se la finestra (monitor, mob, replay) non è ancora stata costruita |
+| Scala | `char.ui.scale` 50–200 % dalla card Finestra; si somma alla scala dell'interfaccia del gioco; al cambio gli scostamenti salvati sono convertiti, così la finestra resta dov'è, anche se la finestra (monitor, mob, replay, impostazioni) non è ancora stata costruita |
 | Blocco | `char.ui.locked`, dal lucchetto, da `/atw lock` e `/atw unlock`, dalla card Finestra |
 | Esc | chiude la finestra (frame in `UISpecialFrames` attraverso Compat), anche in combattimento |
 | Livello | strato `MEDIUM`, sopra le finestre normali quando si clicca (`SetToplevel`) |

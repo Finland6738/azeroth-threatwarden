@@ -34,6 +34,8 @@ All notable changes to this project are documented here. The format follows
   the same fight keeps our plate after the fight instead of being given back to the game (#177).
 - A change of the window scale made before the Monitor or the Replay window was built now converts its saved position
   too, so the window opens where it was instead of moving (#181).
+- The same for the Settings window, when the scale is changed from the game's own options panel before that window
+  was ever opened.
 - The pre-aggro line of the Monitor chooses its short form at every draw, not only the first, instead of cutting the
   long sentence with "…" in a narrow window (#182).
 - `/atw debug` no longer keeps the player's or the realm's name when it starts or ends with a letter that is not ASCII

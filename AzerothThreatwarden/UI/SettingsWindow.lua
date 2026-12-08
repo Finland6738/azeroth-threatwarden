@@ -251,20 +251,24 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 local function onConfigChanged(path)
 	local f = SettingsWindow.frame
-	if not f or SettingsWindow.saving or type(path) ~= "string" then return end
-	if path == "char.ui.locked" then
-		stopMoving(f)
-		stopSizing(f)
-		refreshLock(f)
-	elseif path == "char.ui.scale" then
-		-- the saved offsets are in the units of the window: converted, so that the window stays where it is
+	if SettingsWindow.saving or type(path) ~= "string" then return end
+	if path == "char.ui.scale" then
+		-- built or not (the game's own options panel): the saved offsets are in the units of the window, converted so
+		-- that the window stays where it is
 		local old, new = scale, get("char.ui.scale") or 1
+		scale = new
 		local pos = get(POS_PATH)
 		if pos then
 			save(POS_PATH, { point = pos.point, relativePoint = pos.relativePoint, x = pos.x * old / new,
 				y = pos.y * old / new })
 		end
-		place(f)
+		if f then place(f) end
+	elseif not f then
+		return
+	elseif path == "char.ui.locked" then
+		stopMoving(f)
+		stopSizing(f)
+		refreshLock(f)
 	elseif path == POS_PATH or path == SIZE_PATH then
 		place(f)
 	end
@@ -273,6 +277,7 @@ end
 if ns.Bus then
 	ns.Bus.On("CONFIG_LOADED", function()
 		SettingsWindow.page = nil
+		scale = get("char.ui.scale") or 1
 		local f = SettingsWindow.frame
 		if f then
 			place(f)
