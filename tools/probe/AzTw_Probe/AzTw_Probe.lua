@@ -175,7 +175,19 @@ function Probe.Mob(unit)
     return "<mob " .. mobNumber(guid) .. ">", parts[1], tonumber(parts[6])
 end
 
---- Learns the names behind one unit token (name, realm, guild).
+--- A character's name, whole and part by part: on WoW Forever it has a surname (Name-Surname-Realm, SPEC-09 Q111),
+--- and what the name calls answer for it is not known, so every part is replaced on its own too.
+local function rememberCharacter(name, placeholder)
+    if not name then
+        return
+    end
+    Probe.Remember(name, placeholder)
+    for part in name:gmatch("[^%s%-]+") do
+        Probe.Remember(part, placeholder)
+    end
+end
+
+--- Learns the names behind one unit token (name, surname, realm, guild).
 local function learnUnit(unit)
     if not truthy(Probe.Call(UnitExists, unit)) then
         return
@@ -185,10 +197,19 @@ local function learnUnit(unit)
     if truthy(Probe.Call(UnitIsPlayer, unit)) then
         local guid = readableString(Probe.Call(UnitGUID, unit))
         if readable then
-            local n = playerNumber(guid or readable:lower())
-            Probe.Remember(readable, "<player " .. n .. ">")
+            local placeholder = "<player " .. playerNumber(guid or readable:lower()) .. ">"
+            -- the realm first, so that a second return that is the realm stays <realm>
+            Probe.Remember(readableString(Probe.Call(GetRealmName)), "<realm>")
+            Probe.Remember(readableString(Probe.Call(GetNormalizedRealmName)), "<realm>")
+            Probe.Remember(readableString(ok, realm), "<realm>")
+            rememberCharacter(readable, placeholder)
+            rememberCharacter(readableString(ok, realm), placeholder)
+            for _, fn in ipairs({ "UnitNameUnmodified", "UnitFullName" }) do
+                local okName, name, second = Probe.Call(rawget(_G, fn), unit)
+                rememberCharacter(readableString(okName, name), placeholder)
+                rememberCharacter(readableString(okName, second), placeholder)
+            end
         end
-        Probe.Remember(readableString(ok, realm), "<realm>")
         Probe.Remember(readableString(Probe.Call(GetGuildInfo, unit)), "<guild>")
     elseif readable then
         local placeholder = Probe.Mob(unit)

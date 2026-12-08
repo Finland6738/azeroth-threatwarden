@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- WoW Forever characters are *Name-Surname-Realm*, not *Name-Realm*: `/atw debug` now takes out the name, the surname
+  and the realm whatever the client's name calls answer, in every way of writing them (the realm with or without spaces,
+  brackets and accents included), and the name of another character of the player's realm. How the client writes a name
+  is not verified in the game (SPEC-09 Q111; probe P9 now records its shape, and the probe's own scrubbing takes out
+  the surname too) (#189).
 - A predicted WARNING no longer stays WARNING through the hysteresis once the prediction ends (79–82 % with a flat
   trend showed a WARNING with no reason): the hysteresis holds only a state entered at its threshold (MON-10), and a
   DANGER for the aggro ends with the aggro, on the monitor and on the plates (#172).

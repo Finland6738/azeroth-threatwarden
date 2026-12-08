@@ -1,6 +1,6 @@
 -- Mock client, part 7: units, unit tokens and the party or raid.
 --
--- Imitates: UnitExists, UnitGUID, UnitTokenFromGUID, UnitName, UnitClass, UnitClassification, UnitCanAttack,
+-- Imitates: UnitExists, UnitGUID, UnitTokenFromGUID, UnitName, UnitNameUnmodified, UnitFullName, UnitClass, UnitClassification, UnitCanAttack,
 -- UnitIsDead, UnitIsUnit, UnitIsPlayer, UnitAffectingCombat, UnitGroupRolesAssigned, UnitInRaid, IsInGroup, IsInRaid,
 -- GetNumGroupMembers, GetPartyAssignment("MAINTANK", unit) and UnitHasEffectivelyTankAura (M15.2).
 -- Dump (../WoW-Addons/docs/api.json, build 70170): system Unit (the Unit* functions, UnitGUID with a nilable result
@@ -225,6 +225,21 @@ end
 function UnitName(unit)
 	local e = entityOf(unit, "UnitName")
 	if e then return identity(unit, e.name), identity(unit, e.server) end
+end
+
+-- The same two returns as UnitName unless the unit says otherwise: `unmodified` and `fullName` are { first, second }.
+function UnitNameUnmodified(unit)
+	local e = entityOf(unit, "UnitNameUnmodified")
+	if not e then return end
+	local v = e.unmodified or { e.name, e.server }
+	return identity(unit, v[1]), identity(unit, v[2])
+end
+
+function UnitFullName(unit)
+	local e = entityOf(unit, "UnitFullName")
+	if not e then return end
+	local v = e.fullName or { e.name, e.server }
+	return identity(unit, v[1]), identity(unit, v[2])
 end
 
 -- className (localized: the mock has English only), classFilename, classID

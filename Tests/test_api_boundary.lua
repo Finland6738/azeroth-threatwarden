@@ -300,8 +300,8 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 		.. "tank questions of M15.2, the spells of M16.3 and the tactical reads of M17.3", function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 97, "95 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
-			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3)")
+		eq(count, 101, "99 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3, 97 before the surnames)")
 	end)
 end)
 

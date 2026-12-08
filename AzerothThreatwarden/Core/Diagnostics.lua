@@ -1,13 +1,13 @@
 -- Diagnostics: the report behind `/atw debug` (SPEC-01 §9, ARC-13) and the ring of the addon's own Lua errors. Lua 5.1.
 -- Adapted from Azeroth Accord (Core/Diagnostics.lua), same owner, GPL-3.0 (ADR 0012): CleanError, the error ring, the
 -- handler wrapper, Format, the length cap and Show come from there; the sections are Threatwarden's (SPEC-01 §9) and
--- the name scrubbing is reduced to what this addon can know (the player, the realm, player GUIDs).
+-- the name scrubbing is reduced to what this addon can know (the player's name, surname and realm, player GUIDs).
 --
 -- Pure data: Diagnostics.Report() builds the text and touches no frame; Diagnostics.Show() hands it to the copy box
 -- (UI/DiagnosticsBox.lua) when there is one, else prints it. The report is English on purpose (it is pasted into bug
--- reports, ADR 0009 rule 5) and never holds a player, guild or realm name, a player GUID or a folder of the player's
--- computer: every section is made of fixed words, ids, states and numbers, the free texts (error messages) are
--- cleaned (CleanError) and the whole report is scrubbed (Redact).
+-- reports, ADR 0009 rule 5) and never holds a player, surname, guild or realm name, a player GUID or a folder of the
+-- player's computer: every section is made of fixed words, ids, states and numbers, the free texts (error messages)
+-- are cleaned (CleanError) and the whole report is scrubbed (Redact).
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -97,40 +97,78 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Names: scrubbed from the report, for the sake of its free texts (the error messages)
 ---------------------------------------------------------------------------------------------------------------------
-local function knownNames()
-	local out = {}
-	local function add(name, placeholder)
-		if type(name) == "string" and #name >= Diag.MIN_NAME then out[#out + 1] = { name = name, placeholder = placeholder } end
-	end
-	if Compat then
-		pcall(function()
-			add(Compat.PlayerName(), "<player>")
-			local realm = Compat.RealmName()
-			add(realm, "<realm>")
-			local joined = type(realm) == "string" and realm:gsub("[%s%-]", "")   -- as in "Name-Realm"
-			if joined ~= realm then add(joined, "<realm>") end
-		end)
-	end
-	table.sort(out, function(a, b) return #a.name > #b.name end)
-	return out
-end
-
--- The edges of a name. The letters are spelled out because %w follows the C locale. A byte that is not ASCII is not
+-- On WoW Forever a character is Name-Surname-Realm. What the client answers for the player is not known (SPEC-09 Q111,
+-- probe P9), so no shape is assumed: every answer of Compat.PlayerNames is cut into its parts, and each part, each
+-- answer, the answer without its separators and every form of the realm is taken out. What is written next to them as a
+-- name is written goes with them. The proposed answer of Q111 is applied here (identity and absorb) and nowhere else.
+--
+-- The edges of a name: the letters are spelled out because %w follows the C locale. A byte that is not ASCII is not
 -- counted as part of a word: it may be a quote or a dash as well as a letter, and replacing too much is the safe side.
 local WORD = "[A-Za-z0-9_]"
-local REALM_RUN = "^[A-Za-z0-9'\128-\255]+"   -- an unknown realm after "Name-", accented letters included
+local RUN = "[A-Za-z0-9'\128-\255]+"          -- a part of a name: ASCII letters, digits, apostrophes, any other byte
+local CAPITAL = "[A-Z\195-\197\208\209]"       -- how a surname begins: A-Z, an accented Latin or a Cyrillic letter
+local PLAYER, REALM, OTHER = "\1", "\2", "\3"    -- stand for the placeholders while the text is worked on
+local PLACEHOLDERS = { [PLAYER] = "<player>", [REALM] = "<realm>", [OTHER] = "<player>" }
 
--- `text` with every `name` that does not continue a word before it replaced; `finish(text, e)` says where the match
--- that ends at `e` stops, or nothing to leave it.
-local function replaceName(text, name, placeholder, finish)
+-- The strings to take out, longest first, and whether the client named a surname.
+local function identity()
+	local terms, seen, parts, partCount = {}, {}, {}, 0
+	local function add(text, marker)
+		if #text >= Diag.MIN_NAME and not seen[text] then
+			seen[text] = true
+			terms[#terms + 1] = { text = text, marker = marker }
+		end
+	end
+	if not Compat then return terms, false end
+	pcall(function()
+		for _, realm in ipairs(Compat.RealmNames()) do
+			add(realm, REALM)
+			add((realm:gsub("%s", "")), REALM)
+			add((realm:gsub("[%s%-]", "")), REALM)                -- as in a link
+			add((realm:gsub("%s+", "-")), REALM)
+			local base = realm:match("^(.-)%s*%b()$")             -- without the tag in brackets
+			if base and #base > Diag.MIN_NAME then
+				add(base, REALM)
+				add((base:gsub("[%s%-]", "")), REALM)
+			end
+		end
+		local realms = #terms
+		for _, value in ipairs(Compat.PlayerNames()) do
+			value = value:gsub("\194\160", " ")                    -- a no-break space separates too
+			if not seen[value] then                               -- not the realm itself
+				for i = 1, realms do                              -- "Name-Surname-Realm": the name is before the realm
+					local form = terms[i].text
+					local head = value:sub(1, -#form - 1)
+					if value:sub(-#form) == form and head:find("[%s%p]$") then value = head break end
+				end
+				local list = {}
+				for part in value:gmatch(RUN) do
+					if part:find("%D") then
+						list[#list + 1] = part
+						if not parts[part] then parts[part], partCount = true, partCount + 1 end
+					end
+				end
+				for _, part in ipairs(list) do add(part, PLAYER) end
+				if #list > 1 then
+					add((value:gsub("[%s%p]+$", "")), PLAYER)
+					add(concat(list), PLAYER)
+				end
+			end
+		end
+	end)
+	table.sort(terms, function(a, b) return #a.text > #b.text end)
+	return terms, partCount > 1
+end
+
+-- `text` with every `name` that neither continues a word nor goes on in one replaced by `marker`.
+local function replaceWord(text, name, marker)
 	local out, from, search = {}, 1, 1
 	while true do
 		local s, e = text:find(name, search, true)
 		if not s then break end
-		local last = not text:sub(s - 1, s - 1):find(WORD) and finish(text, e)
-		if last then
-			out[#out + 1] = text:sub(from, s - 1) .. placeholder
-			from, search = last + 1, last + 1
+		if not text:sub(s - 1, s - 1):find(WORD) and not text:sub(e + 1, e + 1):find(WORD) then
+			out[#out + 1] = text:sub(from, s - 1) .. marker
+			from, search = e + 1, e + 1
 		else
 			search = s + 1
 		end
@@ -139,28 +177,34 @@ local function replaceName(text, name, placeholder, finish)
 	return concat(out)
 end
 
-local function wholeWord(text, e)
-	if not text:sub(e + 1, e + 1):find(WORD) then return e end
+-- What is written with a name the client gave, and is a name too: a surname it did not give, the realm after a name,
+-- another character of the player's realm.
+local function absorb(text, surnameKnown)
+	if not surnameKnown then                                      -- "Name Surname"
+		text = text:gsub(PLAYER .. " " .. CAPITAL .. "[A-Za-z0-9'\128-\255]*", PLAYER)
+	end
+	local n
+	repeat text, n = text:gsub(PLAYER .. " " .. PLAYER, PLAYER) until n == 0
+	text = text:gsub(RUN .. "%-" .. REALM, OTHER .. "-" .. REALM)   -- "Someone-Realm" of the player's realm
+	repeat
+		local joined, after, before
+		text, joined = text:gsub("([" .. PLAYER .. OTHER .. "])%-[" .. PLAYER .. REALM .. OTHER .. "]", "%1")
+		text, after = text:gsub("([" .. PLAYER .. OTHER .. "])%-" .. RUN, "%1")
+		text, before = text:gsub(RUN .. "%-" .. OTHER, OTHER)
+	until joined + after + before == 0
+	return text
 end
 
--- `text` with the player's name (alone or as "Name-Realm"), the realm (with and without its spaces) and anything
--- shaped like a player GUID replaced, whole words only.
+-- `text` with the player's name, surname and realm, in any of their shapes, and anything shaped like a player GUID
+-- replaced, whole words only.
 function Diag.Redact(text)
 	if type(text) ~= "string" or text == "" then return text end
 	text = text:gsub("Player%-%d+%-%x+", "<guid>")
-	local names = knownNames()
-	local function realmEnd(s, e)
-		if s:sub(e + 1, e + 1) ~= "-" then return nil end
-		for _, n in ipairs(names) do                       -- a realm with brackets is taken whole
-			if n.placeholder == "<realm>" and s:sub(e + 2, e + 1 + #n.name) == n.name then return e + 1 + #n.name end
-		end
-		local _, last = s:find(REALM_RUN, e + 2)
-		return last
+	local terms, surnameKnown = identity()
+	for _, term in ipairs(terms) do text = replaceWord(text, term.text, term.marker) end
+	if text:find("[" .. PLAYER .. REALM .. "]") then
+		text = absorb(text, surnameKnown):gsub("[" .. PLAYER .. REALM .. OTHER .. "]", PLACEHOLDERS)
 	end
-	for _, n in ipairs(names) do
-		if n.placeholder == "<player>" then text = replaceName(text, n.name, n.placeholder, realmEnd) end
-	end
-	for _, n in ipairs(names) do text = replaceName(text, n.name, n.placeholder, wholeWord) end
 	return text
 end
 

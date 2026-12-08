@@ -1391,8 +1391,107 @@ local function p9Verdict()
     return "supported", "GUIDs readable and stable, roles readable." .. tail
 end
 
+----------------------------------------------------------------------------------------------------------------------
+-- P9: the shape of a character's name (WoW Forever's Name-Surname-Realm, SPEC-09 Q111)
+----------------------------------------------------------------------------------------------------------------------
+
+-- Dump: UnitName, UnitNameUnmodified, UnitFullName (unit) -> unitName, unitServer; GetRealmName,
+-- GetNormalizedRealmName () -> name; C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator(fullName) -> result;
+-- C_PlayerInfo.ShouldDisplaySurname() -> display. Only the shape of an answer is written: how many words it has, what
+-- stands between them (punctuation only) and whether the realm is in it. Never a letter of it (PRB-03).
+local NAME_CALLS = { "UnitName", "UnitNameUnmodified", "UnitFullName" }
+local NAME_UNITS = { "player", "party1" }
+
+local function plainName(ok, v)
+    if ok and not IsSecret(v) and type(v) == "string" and v ~= "" then
+        return v
+    end
+end
+
+--- "nil", "secret", "missing", "error", "empty", the type, or "words N, between: ..., realm: ...".
+local function nameShape(ok, v, realms)
+    if not ok then
+        return v == "API missing" and "missing" or "error"
+    end
+    if IsSecret(v) then
+        return "secret"
+    end
+    if v == nil then
+        return "nil"
+    end
+    if type(v) ~= "string" then
+        return type(v)
+    end
+    if v == "" then
+        return "empty"
+    end
+    local realm = "no"
+    for _, r in ipairs(realms) do
+        if v == r then
+            realm = "is the realm"
+            break
+        elseif v:find(r, 1, true) then
+            realm = v:sub(-#r) == r and "ends with it" or "holds it"
+        end
+    end
+    local text = v:gsub("\194\160", "\1"):gsub("\194\183", "\2")
+    local between, seen, words = {}, {}, 0
+    for run in text:gmatch("[%z\1-\38\40-\47\58-\64\91-\96\123-\127]+") do
+        for i = 1, #run do
+            local c = run:sub(i, i)
+            c = c == " " and "space" or c == "-" and "dash" or c == "\1" and "no-break space" or c == "\2" and "middle dot"
+                or c:match("%p") or "other"
+            if not seen[c] then
+                seen[c] = true
+                between[#between + 1] = c
+            end
+        end
+    end
+    for _ in text:gmatch("[^%z\1-\38\40-\47\58-\64\91-\96\123-\127]+") do
+        words = words + 1
+    end
+    return string.format("words %d, between: %s, realm: %s", words, #between > 0 and table.concat(between, " ") or "none",
+        realm)
+end
+
+local function p9Names()
+    local okRealm, realmName = Call(GetRealmName)
+    local okNormal, normalized = Call(rawget(_G, "GetNormalizedRealmName"))
+    local realms = {}
+    realms[#realms + 1] = plainName(okRealm, realmName)
+    realms[#realms + 1] = plainName(okNormal, normalized)
+    local lines = {}
+    lines[#lines + 1] = "GetRealmName: " .. nameShape(okRealm, realmName, realms)
+    lines[#lines + 1] = "GetNormalizedRealmName: " .. nameShape(okNormal, normalized, realms)
+    local okShow, show = Call(API("C_PlayerInfo", "ShouldDisplaySurname"))
+    lines[#lines + 1] = "ShouldDisplaySurname: " .. (not okShow and "error or missing" or IsSecret(show) and "secret"
+        or tostring(show))
+    local link = API("C_NameUtil", "ReplaceSurnameSeparatorWithLinkSeparator")
+    for _, unit in ipairs(NAME_UNITS) do
+        if unit == "player" or exists(unit) then
+            for _, fn in ipairs(NAME_CALLS) do
+                local ok, name, second = Call(rawget(_G, fn), unit)
+                lines[#lines + 1] = string.format("%s(%s) first: %s; second: %s", fn, unit, nameShape(ok, name, realms),
+                    ok and nameShape(ok, second, realms) or "-")
+                local plain = plainName(ok, name)
+                if plain then
+                    local okLink, linked = Call(link, plain)
+                    lines[#lines + 1] = string.format("%s(%s) first in link form: %s", fn, unit,
+                        okLink and not IsSecret(linked) and linked == plain and "unchanged"
+                        or nameShape(okLink, linked, realms))
+                end
+            end
+        end
+    end
+    for _, line in ipairs(lines) do
+        Probe:Log("P9", "name shape: " .. line)
+        out("P9 name shape: " .. line)
+    end
+end
+
 Probe:Register("P9", "GUIDs and roles in instances", function()
     Probe.LearnNames()
+    p9Names()
     local seen = p9Census("run")
     out("P9 read " .. seen .. " units")
     return p9Verdict()

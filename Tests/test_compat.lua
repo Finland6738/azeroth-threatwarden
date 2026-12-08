@@ -8,12 +8,14 @@ local function api(id) return C().api[id] end
 
 -- The ids of SPEC-01 §8.2, in its order: the table of Compat must be exactly this one.
 local SPEC_IDS = {
-	"client.GetBuildInfo", "client.GetLocale", "client.ProjectID", "client.RealmName", "secret.issecretvalue",
+	"client.GetBuildInfo", "client.GetLocale", "client.ProjectID", "client.RealmName", "client.NormalizedRealmName",
+	"secret.issecretvalue",
 	"secret.issecrettable", "secret.canaccessvalue", "secret.HasSecretRestrictions", "secret.ThreatValues",
 	"secret.ThreatState", "secret.Identity", "secret.Comparison", "secret.CanCompare", "threat.Detailed",
 	"threat.Situation",
 	"threat.PercentageOfLead", "threat.LeadSituation", "threat.StatusColor", "threat.WarningEnabled", "unit.Exists",
-	"unit.GUID", "unit.TokenFromGUID", "unit.Name", "unit.Class", "unit.Classification", "unit.CanAttack",
+	"unit.GUID", "unit.TokenFromGUID", "unit.Name", "unit.NameUnmodified", "unit.FullName",
+	"name.LinkForm", "unit.Class", "unit.Classification", "unit.CanAttack",
 	"unit.IsDead", "unit.IsUnit", "unit.AffectingCombat", "unit.Role", "group.InGroup", "group.InRaid", "group.Size",
 	"group.RaidIndex",
 	"instance.InInstance", "instance.Info", "zone.RealZoneText", "restriction.InCombatLockdown", "restriction.IsActive",
@@ -267,8 +269,8 @@ describe("client and addon facts", function()
 		eq(C().Now(), GetTime())
 		eq(C().ProfileMs(), debugprofilestop())
 		eq(C().InstanceType(), "none")
-		eq(C().PlayerName(), "Testchar")
-		eq(C().RealmName(), "Test Realm")
+		deepEq(C().PlayerNames(), { "Testchar", "Testchar", "Testchar", "Testchar", "Testchar", "Testchar" })
+		deepEq(C().RealmNames(), { "Test Realm", "TestRealm" })
 	end)
 
 	it("answer nil, never an error, when the client cannot say", function()

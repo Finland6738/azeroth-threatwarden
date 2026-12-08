@@ -87,7 +87,7 @@ and changes the specifications and the code where the answers ask for it. If M0.
 | P6 | Threat events | | |
 | P7 | Combat events | | |
 | P8 | The game's damage meter | | |
-| P9 | Identities and group roles | | |
+| P9 | Identities and group roles, and the shape of a character's name (`P9 name shape` lines, [Q111](../specs/SPEC-09-risks-open-questions.md): then check that `/atw debug` holds no name, surname or realm) | | |
 | P10 | Cost of reading | | |
 | P11 | Blocks and restrictions | | |
 | P12 | `/reload` and logout in combat | | |

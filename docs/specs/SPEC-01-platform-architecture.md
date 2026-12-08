@@ -505,6 +505,7 @@ senza firma), **assente** (si cerca a runtime). In grassetto le voci il cui comp
 | `client.GetLocale` | `GetLocale` | chiamata | firma | lingua `auto` (§10) | M1 | P1 |
 | `client.ProjectID` | `WOW_PROJECT_ID`, `WOW_PROJECT_CAMELOT` | lettura | assente | ARC-01 | M1 | **P1** |
 | `client.RealmName` | `GetRealmName` | esistenza | firma | solo per togliere il reame dagli errori del rapporto (§9), mai salvato | M1 | — |
+| `client.NormalizedRealmName` | `GetNormalizedRealmName` | esistenza | firma | il reame come nei link, solo per toglierlo dal rapporto (§9) | M18 | P9 |
 | `secret.issecretvalue` | `issecretvalue` | esistenza | firma | ARC-11 | M1 | P3 |
 | `secret.issecrettable` | `issecrettable` | esistenza | firma | ARC-11 | M1 | P3 |
 | `secret.canaccessvalue` | `canaccessvalue` | esistenza | firma | ARC-11 | M1 | P3 |
@@ -524,6 +525,9 @@ senza firma), **assente** (si cerca a runtime). In grassetto le voci il cui comp
 | `unit.GUID` | `UnitGUID` | chiamata (`"player"`) | firma, nilable, argomento `UnitTokenPvPRestrictedForAddOns` | chiavi di unità e mob; da M18.4 anche il valore stabile delle icone di chiamata, dal GUID che PlateThreat ha già (nessuna chiamata in più, [SPEC-10 §16.3](SPEC-10-nameplates.md#163-il-valore-stabile-del-mob-una-funzione-pura)) | M2 | **P9, P17** |
 | `unit.TokenFromGUID` | `UnitTokenFromGUID` | esistenza | firma, nilable | ritrovare il token di un mob dal suo GUID ([SPEC-07 §1.3](SPEC-07-multi-target-heatmap-profiles.md#13-identità-e-chiavi)) | M7 | **P5, P9** |
 | `unit.Name` | `UnitName` | esistenza | firma | nome mostrato (mai salvato fuori dalle sessioni) | M2 | P9 |
+| `unit.NameUnmodified` | `UnitNameUnmodified` | esistenza | firma | solo `player`, per togliere il nome dal rapporto (§9), mai salvato | M18 | P9 |
+| `unit.FullName` | `UnitFullName` | esistenza | firma | solo `player`, come sopra | M18 | P9 |
+| `name.LinkForm` | `C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator` | esistenza | firma | il nome con il separatore del cognome scritto come nei link (§9) | M18 | P9 |
 | `unit.Class` | `UnitClass` | esistenza | firma | colore di classe | M2 | — |
 | `unit.Classification` | `UnitClassification` | esistenza | firma | élite, boss | M2 | P5 |
 | `unit.CanAttack` | `UnitCanAttack` | esistenza | firma | mob ostile | M2 | P2 |
@@ -673,10 +677,28 @@ e scrive in questa tabella le conseguenze per contesto.
 
 **ARC-13** MUST: il rapporto si apre in `UI/DiagnosticsBox.lua` già selezionato da copiare; è in inglese (si incolla
 nelle segnalazioni, [ADR 0009](../adr/0009-interface-and-documentation-languages.md) regola 5); non contiene mai nomi di
-giocatori, gilde, reami, GUID di giocatori o percorsi del computer. Il nome del giocatore e il reame (anche senza spazi,
-come in *Nome-Reame*) si tolgono dall'intero rapporto, e da un testo d'errore lungo prima del taglio, quando ai bordi
-non c'è una lettera ASCII, una cifra o `_`; ogni altro byte vale come confine, così un nome con lettere accentate o
-accanto a virgolette tipografiche non resta.
+giocatori, gilde, reami, GUID di giocatori o percorsi del computer. Nome, cognome e reame del giocatore si tolgono
+dall'intero rapporto, e da un testo d'errore lungo prima del taglio, quando ai bordi non c'è una lettera ASCII, una cifra
+o `_`; ogni altro byte vale come confine, così un nome con lettere accentate o accanto a virgolette tipografiche non
+resta.
+
+Su WoW Forever un personaggio è *Nome-Cognome-Reame* e non si sa che cosa risponde il client per il suo nome
+([SPEC-09 Q111](SPEC-09-risks-open-questions.md), probe P9): non si suppone nessuna forma. `Compat.PlayerNames` chiede i
+due ritorni di `UnitName`, `UnitNameUnmodified` e `UnitFullName`, e ripassa le risposte in
+`C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator`; `Compat.RealmNames` chiede `GetRealmName` e
+`GetNormalizedRealmName`. Poi `Diagnostics.Redact`:
+
+- toglie ogni risposta, ognuna delle sue parti (la si taglia a ogni spazio o segno ASCII, apostrofo escluso, e allo
+  spazio indivisibile), la risposta con le parti unite e il reame in ogni forma: com'è, senza spazi, senza spazi e
+  trattini, con i trattini al posto degli spazi, senza l'etichetta finale fra parentesi. Il reame in coda a una risposta
+  non è una parte del nome;
+- toglie con loro ciò che è scritto come un nome: quello che segue il nome con un trattino (*Nome-Cognome-Reame* diventa
+  un solo `<player>`), quello che precede con un trattino il reame del giocatore (un altro personaggio dello stesso
+  reame) e, se nessuna chiamata dà un cognome, la parola con l'iniziale maiuscola dopo il nome (*Nome Cognome*).
+
+Resta un limite: se nessuna chiamata dà il cognome, il cognome scritto **da solo** non si può riconoscere. I nomi degli
+altri personaggi (liste, targhe, sessioni, export) restano interi, come li dà il primo ritorno di `UnitName`: l'addon
+non li taglia a un trattino e non riconosce mai il giocatore dal nome, ma dal token.
 
 Sezioni, in ordine: intestazione (addon, versione, build di sviluppo sì/no); client (versione, build, interfaccia,
 Forever sì/no, lingua del client, lingua scelta e attiva); interruttori di `Features`; API di §8.2 con stato e

@@ -286,6 +286,11 @@ senza verdetto e M0.7 lo dice.
   mob si verifica confrontando il suo GUID in memoria all'inizio, a ogni lettura, alla fine e dopo un cambio di target;
   andata e ritorno con `UnitTokenFromGUID`. `UnitGroupRolesAssigned(u)` per ogni membro (`TANK`, `HEALER`, `DAMAGER`,
   `NONE` o segreto). `C_Secrets.ShouldUnitComparisonBeSecret` e `UnitIsUnit("target", "party1target")`.
+- **La forma del nome** (nuova, #189, [SPEC-09 Q111](SPEC-09-risks-open-questions.md)): a `/atwp run P9`, per `player` e
+  `party1`, i due ritorni di `UnitName`, `UnitNameUnmodified` e `UnitFullName`, con
+  `C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator` sul primo; `GetRealmName`, `GetNormalizedRealmName` e
+  `C_PlayerInfo.ShouldDisplaySurname`. Si scrive **solo la forma**: quante parole, che segni ci sono in mezzo, se c'è il
+  reame; mai una lettera del nome (PRB-03). La pulizia del probe impara il nome intero e ogni sua parte.
 - **Contesti**: `dungeon` (gruppo dal cercatore e gruppo fatto a mano, se possibile), `raid`.
 - **Registrato**: per contesto e genere di unità quanti GUID leggibili, segreti, `nil`; tipi di GUID; id delle creature;
   stabilità sì/no per `<mob n>`; ruoli contati per valore e quanti segreti. Mai un GUID di giocatore.

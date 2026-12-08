@@ -157,6 +157,8 @@ Compat.APIS = {
 	{ id = "client.ProjectID", paths = { "WOW_PROJECT_ID", "WOW_PROJECT_CAMELOT" }, all = true, check = "read",
 		since = "M1", probe = "P1" },
 	{ id = "client.RealmName", paths = { "GetRealmName" }, check = "exists", since = "M1", probe = "-" },
+	{ id = "client.NormalizedRealmName", paths = { "GetNormalizedRealmName" }, check = "exists", since = "M18",
+		probe = "P9" },
 	{ id = "secret.issecretvalue", paths = { "issecretvalue" }, check = "exists", since = "M1", probe = "P3" },
 	{ id = "secret.issecrettable", paths = { "issecrettable" }, check = "exists", since = "M1", probe = "P3" },
 	{ id = "secret.canaccessvalue", paths = { "canaccessvalue" }, check = "exists", since = "M1", probe = "P3" },
@@ -185,6 +187,10 @@ Compat.APIS = {
 	{ id = "unit.GUID", paths = { "UnitGUID" }, check = "call", args = { "player" }, since = "M2", probe = "P9" },
 	{ id = "unit.TokenFromGUID", paths = { "UnitTokenFromGUID" }, check = "exists", since = "M7", probe = "P5, P9" },
 	{ id = "unit.Name", paths = { "UnitName" }, check = "exists", since = "M2", probe = "P9" },
+	{ id = "unit.NameUnmodified", paths = { "UnitNameUnmodified" }, check = "exists", since = "M18", probe = "P9" },
+	{ id = "unit.FullName", paths = { "UnitFullName" }, check = "exists", since = "M18", probe = "P9" },
+	{ id = "name.LinkForm", paths = { "C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator" }, check = "exists",
+		since = "M18", probe = "P9" },
 	{ id = "unit.Class", paths = { "UnitClass" }, check = "exists", since = "M2", probe = "-" },
 	{ id = "unit.Classification", paths = { "UnitClassification" }, check = "exists", since = "M2", probe = "P5" },
 	{ id = "unit.CanAttack", paths = { "UnitCanAttack" }, check = "exists", since = "M2", probe = "P2" },
@@ -659,13 +665,42 @@ function Compat.ZoneText()
 	return plainString(zone)
 end
 
--- The player's own name and realm, only to take them out of the report (Core/Diagnostics.lua); never stored.
-function Compat.PlayerName()
-	return plainString((first("UnitName", "player")))
+-- Everything the client calls the player and the player's realm, only to take them out of the report
+-- (Core/Diagnostics.lua); never stored. On WoW Forever a character is Name-Surname-Realm, and what each call answers for
+-- it is not known (SPEC-09 Q111, probe P9): every call is asked, and every readable answer of both its returns counts.
+local NAME_CALLS = { "UnitName", "UnitNameUnmodified", "UnitFullName" }
+
+local function addName(list, value)
+	if not IsSecret(value) and plainString(value) then list[#list + 1] = value end
 end
 
-function Compat.RealmName()
-	return plainString((first("GetRealmName")))
+-- The two returns of path(a), nothing when it is missing or fails. Straight under pcall, not Call: Call cleans the text
+-- of an error, which asks for these names again, once per call that fails.
+local function nameCall(path, a)
+	local fn = Resolve(path)
+	if type(fn) ~= "function" then return nil end
+	local ok, one, two = pcall(fn, a)
+	if ok then return one, two end
+	return nil
+end
+
+function Compat.PlayerNames()
+	local out = {}
+	for _, path in ipairs(NAME_CALLS) do
+		local name, second = nameCall(path, "player")
+		addName(out, name)
+		addName(out, second)
+	end
+	-- the same answers with the surname's separator, whatever it is, written as the one of the links
+	for i = 1, #out do addName(out, (nameCall("C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator", out[i]))) end
+	return out
+end
+
+function Compat.RealmNames()
+	local out = {}
+	addName(out, (nameCall("GetRealmName")))
+	addName(out, (nameCall("GetNormalizedRealmName")))
+	return out
 end
 
 -- The client's error handler, and a way to wrap it (Core/Diagnostics.lua).

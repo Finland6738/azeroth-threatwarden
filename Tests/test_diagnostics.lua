@@ -40,7 +40,7 @@ describe("the report (SPEC-01 §9)", function()
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
 		local text = D().Report()
-		contains(text, "95 available, 2 missing, 0 restricted, 0 error")
+		contains(text, "99 available, 2 missing, 0 restricted, 0 error")
 		contains(text, "threat.Detailed: available")
 		contains(text, "ui.ClassColor: missing")
 		contains(text, "secret.HasSecretRestrictions: available = false")

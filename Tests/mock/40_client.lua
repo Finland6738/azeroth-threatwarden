@@ -2,7 +2,7 @@
 -- Mock client, part 6: the player, the client build and the addon manager.
 --
 -- Imitates: GetBuildInfo, GetLocale, WOW_PROJECT_ID / WOW_PROJECT_CAMELOT, IsLoggedIn, GetRealmName,
--- C_AddOns.GetAddOnMetadata, UpdateAddOnMemoryUsage, GetAddOnMemoryUsage, GetFramerate.
+-- GetNormalizedRealmName, C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator, C_AddOns.GetAddOnMetadata, UpdateAddOnMemoryUsage, GetAddOnMemoryUsage, GetFramerate.
 -- Dump (../WoW-Addons/docs/api.json; meta: version 1.60.1, build 70170, interface 16001): systems Build, Locale,
 -- PlayerScript, ConnectionScript, AddOns, PerformanceScript, Client. WOW_PROJECT_ID and WOW_PROJECT_CAMELOT are not in
 -- the dump and their value is P1 of the probe: the addon uses the constants, never a number.
@@ -30,6 +30,18 @@ WOW_PROJECT_ID = WOW_PROJECT_CAMELOT
 
 function GetLocale() return player.locale end
 function GetRealmName() return player.realm end
+-- The realm without spaces and dashes, as the client writes it after a name.
+function GetNormalizedRealmName() return player.realm and (player.realm:gsub("[%s%-]", "")) end
+-- Surnames (WoW Forever): the surname's separator written as the one of the links. Which character separates a surname is
+-- not known: a test sets Mock.player.surnameSeparator, without it the name comes back as it is.
+C_NameUtil = {}
+function C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator(fullName)
+	local separator = player.surnameSeparator
+	if not separator then return fullName end
+	local from, to = fullName:find(separator, 1, true)
+	if not from then return fullName end
+	return fullName:sub(1, from - 1) .. "-" .. fullName:sub(to + 1)
+end
 -- buildVersion, buildNumber, buildDate, interfaceVersion, localizedVersion, buildInfo
 function GetBuildInfo()
 	local c = Mock.client
