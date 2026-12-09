@@ -21,6 +21,11 @@
 ## Notes-roRO: Plateswarden, barele proprii ale inamicilor din Azeroth Threatwarden. Debifează-l ca să păstrezi barele jocului.
 ## Notes-huHU: Plateswarden, az Azeroth Threatwarden saját ellenséges névtáblái. Vedd ki a pipát, ha a játék névtábláit akarod megtartani.
 ## Notes-trTR: Plateswarden, Azeroth Threatwarden'ın kendi düşman isim çubukları. Oyunun isim çubuklarını korumak için işaretini kaldır.
+## Notes-nlNL: Plateswarden, de eigen naambalken van vijanden van Azeroth Threatwarden. Vink het uit om de naambalken van het spel te houden.
+## Notes-svSE: Plateswarden, Azeroth Threatwardens egna namnplattor för fiender. Avmarkera det för att behålla spelets namnplattor.
+## Notes-daDK: Plateswarden, Azeroth Threatwardens egne navneplader for fjender. Fjern fluebenet for at beholde spillets navneplader.
+## Notes-nbNO: Plateswarden, Azeroth Threatwardens egne navneplater for fiender. Fjern avkrysningen for å beholde spillets navneplater.
+## Notes-fiFI: Plateswarden, Azeroth Threatwardenin omat vihollisten nimikilvet. Poista valinta, jos haluat pitää pelin nimikilvet.
 ## Author: Finland6738
 ## Version: @project-version@
 ## Dependencies: AzerothThreatwarden

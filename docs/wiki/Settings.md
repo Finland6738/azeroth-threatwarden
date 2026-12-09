@@ -111,8 +111,9 @@ saying that the fight is invented.
 Russian, Chinese or Korean in those clients, a Mexican client Spanish and a European Portuguese one Brazilian
 Portuguese, English otherwise), **English**, **Italiano**, **Deutsch**, **Español**, **Français**, **Português**,
 **Русский**, **Українська**, **Ελληνικά**, **Tiếng Việt**, **Bahasa Indonesia**, **简体中文**, **繁體中文**, **한국어**,
-**日本語**, **Polski**, **Čeština**, **Română**, **Magyar** or **Türkçe** (no game client speaks Ukrainian, Greek,
-Vietnamese, Indonesian, Japanese, Polish, Czech, Romanian, Hungarian or Turkish: choose them here; Chinese and
+**日本語**, **Polski**, **Čeština**, **Română**, **Magyar**, **Türkçe**, **Nederlands**, **Svenska**, **Dansk**,
+**Norsk bokmål** or **Suomi** (no game client speaks Ukrainian, Greek, Vietnamese, Indonesian, Japanese, Polish,
+Czech, Romanian, Hungarian, Turkish, Dutch, Swedish, Danish, Norwegian or Finnish: choose them here; Chinese and
 Korean need the game's font for their letters, so another client may not offer them). The card is a list of every language the addon has a file for, each under its own name and in a font that
 has its letters; the mouse wheel scrolls it. A language whose letters need a font of the game that your game does not
 load shows its English name with *No game font* and cannot be chosen; with *Automatic* on such a client the addon

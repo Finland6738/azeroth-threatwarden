@@ -93,8 +93,8 @@ shortcuts, and new translations.
 - **Colour-blind palettes** were checked with a computer simulation, not by colour-blind players. A state
   is always an icon and a word.
 - **Languages**: English and Italian, and German, French, Spanish, Portuguese, Russian, Ukrainian, Greek, Vietnamese,
-  Indonesian, Chinese (simplified and traditional), Korean, Japanese, Polish, Czech, Romanian, Hungarian and Turkish
-  translated by an AI and not yet read by a native speaker. A new language is one file
+  Indonesian, Chinese (simplified and traditional), Korean, Japanese, Polish, Czech, Romanian, Hungarian, Turkish,
+  Dutch, Swedish, Danish, Norwegian and Finnish translated by an AI and not yet read by a native speaker. A new language is one file
   ([[Translating|Translating]]); alphabets other than Latin have not been tried in the game. The fonts for Cyrillic, Greek, Vietnamese, Romanian and Japanese
   ship with the addon and are checked offline; Chinese and Korean use the game's own font, and which fonts a game
   client of another language has is not known yet (a language without one cannot be chosen).

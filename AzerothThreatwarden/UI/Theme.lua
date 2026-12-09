@@ -486,8 +486,9 @@ Theme.SCRIPT_OF = {
 }
 -- The Latin languages whose letters Orbitron lacks: their titles (the display role) are drawn in Outfit SemiBold.
 -- Decided by the offline check (tools/check_fonts.py, LOC-07), which fails while this list and Locales/ disagree.
--- M19.7: Polish, Czech, Hungarian and Turkish (Romanian is drawn with Noto Sans, latin-ro).
-Theme.DISPLAY_FALLBACK = { csCZ = true, huHU = true, plPL = true, trTR = true }
+-- M19.7: Polish, Czech, Hungarian and Turkish (Romanian is drawn with Noto Sans, latin-ro); M19.8: Danish and Norwegian
+-- (Orbitron has no `ø`).
+Theme.DISPLAY_FALLBACK = { csCZ = true, daDK = true, huHU = true, nbNO = true, plPL = true, trTR = true }
 -- The roles of the font objects: the keys of Assets.fonts that Theme.fontSpecs uses.
 Theme.FONT_ROLES = { "text", "textMedium", "textSemiBold", "display", "mono", "monoMedium" }
 -- The alphabet of the game's fonts each script is drawn with when it uses the game's font (Compat.GameFontPath).

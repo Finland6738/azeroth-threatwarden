@@ -25,6 +25,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **The interface in Dutch, Swedish, Danish, Norwegian and Finnish (M19.8).** Five more languages, complete:
+  *Nederlands*, *Svenska*, *Dansk*, *Norsk bokmål* and *Suomi*. No game client speaks them, so they are chosen in
+  **Settings → Language**. They use the addon's usual fonts; the window titles of Danish and Norwegian are drawn in
+  Outfit SemiBold, since the title font has no `ø`. Finnish words run long, so its narrow places use shorter words
+  (*Seuranta*, *Piilotusviive*), and its sentences keep a name the addon fills in without a case ending. Like the
+  languages before them they are **machine-translated** (by an AI), say so on the *Language* card in their own
+  language, and wait for corrections from native speakers ([Translating](docs/wiki/Translating.md)); the game's list of
+  addons describes both folders in these languages too. The fixed words, the call icon names among them, are in the
+  [glossary](docs/translations/glossary.md); every narrow place fits, and the Coach's rules hold in each language.
+  Memory after loading is about 4 385 KB (budget 5 400). **Not verified in the game**: the five languages chosen in the
+  card, the titles in Outfit SemiBold, and whether every text fits on screen.
 - **The interface in Polish, Czech, Romanian, Hungarian and Turkish (M19.7).** Five more languages, complete:
   *Polski*, *Čeština*, *Română*, *Magyar* and *Türkçe*. No game client speaks them, so they are chosen in
   **Settings → Language**. Romanian is drawn with the Noto Sans that ships with the addon and written with `ș ț` (comma

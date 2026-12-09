@@ -264,7 +264,16 @@ never lands partial.
 - Scope: `nlNL.lua`, `svSE.lua`, `daDK.lua`, `nbNO.lua` (bokmål), `fiFI.lua` (long compound words: the narrow places
   first), as M19.4.
 - Done when:
-  - [ ] As M19.4.
+  - [x] As M19.4.
+- *Done* (2026-12-09): `nlNL`, `svSE`, `daDK`, `nbNO` (bokmål) and `fiFI` complete (1382 keys each) and `machine`, in
+  the lazy form; TOC lines and `## Notes-<code>` in both TOCs; their columns of the glossary (a fifth table per
+  section). `Theme.DISPLAY_FALLBACK` adds Danish and Norwegian, as `check_fonts.py` asks (Orbitron has no `ø`).
+  `test_locales.lua`: the five are complete, their intended identical keys, the plain words of the markers' shapes (no
+  client); `test_init.lua`: the five files. No class or ability names to add to `test_coach_wording.lua`: none of the
+  five has a client. Narrow places: the compact tabs (*Rapport*, *Alternativ*, *Opsætning*, *Oppsett*, *Seuranta*),
+  *Ingen enh.* / *Geen eenh.* / *Ei yksikk.* at the right of a plate, the Dutch state *LET OP*, short Finnish words in
+  the Combat view card. With twenty-five languages 4 385 KB after loading (budget 5 400 unchanged). Not verified in the
+  game.
 - Tests: as M19.4.
 - Real client: the five languages chosen in the card on an English client.
 

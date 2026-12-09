@@ -21,6 +21,11 @@
 ## Notes-roRO: Monitor de amenințare, alerte, sfaturi și analiza luptelor pentru WoW Forever. Doar în client, nimic nu îți părăsește calculatorul.
 ## Notes-huHU: Fenyegetésfigyelő, riasztások, tanácsok és harcelemzés a WoW Foreverhez. Csak a kliensben fut, semmi nem hagyja el a számítógépedet.
 ## Notes-trTR: WoW Forever için tehdit izleme, uyarılar, tavsiyeler ve savaş analizi. Yalnızca istemcide çalışır, hiçbir şey bilgisayarından çıkmaz.
+## Notes-nlNL: Dreigingsmonitor, waarschuwingen, advies en gevechtsanalyse voor WoW Forever. Alleen in de client, niets verlaat je computer.
+## Notes-svSE: Hotmonitor, varningar, råd och stridsanalys för WoW Forever. Bara i klienten, inget lämnar din dator.
+## Notes-daDK: Trusselsmonitor, advarsler, råd og kampanalyse til WoW Forever. Kun i klienten, intet forlader din computer.
+## Notes-nbNO: Trusselmonitor, varsler, råd og kampanalyse for WoW Forever. Bare i klienten, ingenting forlater datamaskinen din.
+## Notes-fiFI: Uhkaseuranta, hälytykset, neuvot ja taisteluanalyysi WoW Foreveriin. Vain asiakkaassa, mikään ei lähde tietokoneeltasi.
 ## Author: Finland6738
 ## Version: @project-version@
 ## SavedVariables: AzerothThreatwardenDB
@@ -44,18 +49,23 @@ Core\Locale.lua
 Locales\enUS.lua
 Locales\itIT.lua
 Locales\csCZ.lua
+Locales\daDK.lua
 Locales\deDE.lua
 Locales\elGR.lua
 Locales\esES.lua
+Locales\fiFI.lua
 Locales\frFR.lua
 Locales\huHU.lua
 Locales\idID.lua
 Locales\jaJP.lua
 Locales\koKR.lua
+Locales\nbNO.lua
+Locales\nlNL.lua
 Locales\plPL.lua
 Locales\ptBR.lua
 Locales\roRO.lua
 Locales\ruRU.lua
+Locales\svSE.lua
 Locales\trTR.lua
 Locales\ukUA.lua
 Locales\viVN.lua

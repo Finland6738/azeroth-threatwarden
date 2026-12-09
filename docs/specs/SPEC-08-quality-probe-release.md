@@ -1432,3 +1432,24 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
 - **I posti stretti**: la scheda compatta ungherese dice *Jelentés* (le tre schede stanno nei 220 punti), e la cella
   *Pull in* resta `~%d s` in ungherese e turco (*mp* e *sn* non entrano nei 34 punti). Nessun nome di classe o di
   abilità da aggiungere a `test_coach_wording.lua`: queste lingue non hanno un client.
+
+**Come l'ha fatto M19.8** (2026-12-09, olandese, svedese, danese, norvegese bokmål, finlandese; tradotti da un'IA,
+`machine`):
+
+- **Registro**: *je* in olandese, *du* in svedese, danese e norvegese, *sinä* in finlandese. Nessuna delle cinque ha un
+  client: si scelgono nella card. Il norvegese è il bokmål (`nbNO`, Q115). Mob e pull restano *mob* e *pull* (in
+  finlandese *mobi* e *pulli* nelle frasi; la cella *Pull* e *Pull · %d* restano *Pull*). Il finlandese attacca
+  desinenze alle parole, che un nome riempito dall'addon (`%s`) non può prendere: le frasi tengono il nome come soggetto
+  o dopo i due punti (*%s pitää mobia*, *Mobi kimpussa: %s*).
+- **I font** (LOC-06, LOC-07): Outfit ha tutte le lettere delle cinque; Orbitron non ha `ø`, e `check_fonts.py` ha messo
+  danese e norvegese in `Theme.DISPLAY_FALLBACK` (titoli in Outfit SemiBold). Olandese, svedese e finlandese tengono
+  Orbitron.
+- **Le parole fisse** sono nel [glossario](../translations/glossary.md), in una quinta tabella per sezione. Lo stato
+  *Warning* olandese è *LET OP* (*WAARSCHUWING* non entra nel badge). Le parole delle icone di chiamata evitano i suoni
+  simili: *Lur* e *Flamma* in svedese (*Horn*/*Torn*, *Låga*/*Våg*), *Basun* in danese e norvegese, *Sarvi* e *Kulkunen*
+  in finlandese (*Torvi*/*Torni*, *Kello*/*Kallo*); danese e norvegese dicono *Hammer* e *Rose* come l'inglese.
+- **I posti stretti**: le schede compatte stanno nei 220 punti con *Rapport* (olandese), *Alternativ* (svedese),
+  *Opsætning* (danese), *Oppsett* (norvegese), *Seuranta*/*Raportit*/*Asetukset* (finlandese); il motivo a destra della
+  targa è *Ingen enh.*, *Geen eenh.*, *Ei yksikk.*; le parole lunghe del finlandese sono accorciate dove la card del
+  combattimento è stretta (*Piilotusviive*, *Suppea näkymä*). Nessun nome di classe o di abilità da aggiungere a
+  `test_coach_wording.lua`: queste lingue non hanno un client.

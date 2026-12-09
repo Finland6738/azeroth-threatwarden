@@ -29,8 +29,8 @@ Each of these is **one** word in a language, the same in every key that uses it.
 the players of that language say them (often in English, as in Italian); the roles as the game client of that language
 writes them. German, French, Spanish and Portuguese came with M19.4, Russian, Ukrainian, Greek, Vietnamese and
 Indonesian with M19.5 (in a second table of each section), Simplified Chinese, Traditional Chinese, Korean and Japanese
-with M19.6 (in a third), Polish, Czech, Romanian, Hungarian and Turkish with M19.7 (in a fourth): machine-translated,
-waiting for a native speaker.
+with M19.6 (in a third), Polish, Czech, Romanian, Hungarian and Turkish with M19.7 (in a fourth), Dutch, Swedish,
+Danish, Norwegian (bokmål) and Finnish with M19.8 (in a fifth): machine-translated, waiting for a native speaker.
 
 | Term | Keys | English | Italian | German | French | Spanish | Portuguese |
 |---|---|---|---|---|---|---|---|
@@ -64,6 +64,14 @@ waiting for a native speaker.
 | healer | Healer, Heal | Uzdrowiciel, Heal | Léčitel, Heal | Vindecător, Heal | Gyógyító, Heal | Şifacı, Şifa |
 | damage dealer | Damage, DPS | Obrażenia, DPS | Poškození, DPS | Daune, DPS | Sebzés, DPS | Hasar, DPS |
 
+| Term | English | Dutch | Swedish | Danish | Norwegian | Finnish |
+|---|---|---|---|---|---|---|
+| threat | threat | dreiging | hot | trussel | trussel | uhka |
+| aggro | aggro | aggro | aggro | aggro | aggro | aggro |
+| tank | Tank | Tank | Tank | Tank | Tank | Tankki |
+| healer | Healer, Heal | Genezer, Heal | Helare, Heal | Helbreder, Heal | Helbreder, Heal | Parantaja, Heal |
+| damage dealer | Damage, DPS | Schade, DPS | Skada, DPS | Skade, DPS | Skade, DPS | Vahinko, DPS |
+
 The register: German *du*, French *tu*, Spanish *tú* (one neutral file, also for `esMX`), Brazilian Portuguese *você*
 (also for `ptPT`); Russian *ты*, Ukrainian *ти*, Greek *εσύ*, Vietnamese *bạn*, Indonesian *kamu*. A mob is *моб*
 in Russian and Ukrainian, *mob* in Greek and Indonesian, *quái* in Vietnamese; Vietnamese is written in precomposed
@@ -89,6 +97,17 @@ with the comma below (U+0219, U+021B), never `ş ţ`, and is drawn with Noto San
 with the dotted `İ` (*GÜVENLİ*, *BİLİNMİYOR*). Orbitron lacks letters of Polish, Czech, Hungarian and Turkish, so their
 window titles are drawn in Outfit SemiBold (`Theme.DISPLAY_FALLBACK`). Seconds are *s* everywhere but Turkish
 *sn* in sentences; the *Pull in* cell keeps `~%d s` in Hungarian and Turkish, where *mp* and *sn* do not fit.
+
+M19.8: Dutch *je*, Swedish, Danish and Norwegian *du*, Finnish *sinä*. None of the five has a game client, so they are
+chosen in the *Language* card; Norwegian is bokmål (`nbNO`). A mob is *mob* (Finnish *mobi*) and a pull *pull* (Finnish
+*pulli*, the *Pull* cell and *Pull · %d* stay *Pull*); a pet is *huisdier*, *husdjur*, *kæledyr*, *kjæledyr*,
+*lemmikki*. The Dutch warning state is *LET OP* (*WAARSCHUWING* does not fit the badge), and the threshold *Let op*.
+Finnish adds case endings to a word, which a name filled in by the addon (`%s`) cannot take: its sentences keep the
+name as the subject or after a colon (*%s pitää mobia*, *Mobi kimpussa: %s*). Orbitron lacks `ø`, so the window titles
+of Danish and Norwegian are drawn in Outfit SemiBold (`Theme.DISPLAY_FALLBACK`); Dutch, Swedish and Finnish keep
+Orbitron. The narrow places: the compact tabs are *Rapport* in Dutch, *Alternativ* in Swedish, *Opsætning* in Danish,
+*Oppsett* in Norwegian and *Seuranta*, *Raportit*, *Asetukset* in Finnish, so that the three fit the 220 points; the
+reason at the right of a plate is *Ingen enh.*, *Geen eenh.*, *Ei yksikk.*.
 
 ### The reliability categories ([ADR 0003](../adr/0003-data-reliability-categories.md))
 
@@ -128,6 +147,15 @@ window titles are drawn in Outfit SemiBold (`Theme.DISPLAY_FALLBACK`). Seconds a
 | hypothesis | hypothesis | hipoteza | hypotéza | ipoteză | feltevés | varsayım |
 | unknown | unknown | nieznane | neznámé | necunoscut | ismeretlen | bilinmiyor |
 
+| Category | English | Dutch | Swedish | Danish | Norwegian | Finnish |
+|---|---|---|---|---|---|---|
+| detected | detected | waargenomen | avläst | registreret | registrert | havaittu |
+| calculated | calculated | berekend | beräknad | beregnet | beregnet | laskettu |
+| estimated | estimated | geschat | uppskattad | anslået | anslått | arvioitu |
+| predicted | predicted | voorspeld | förutsagd | forudsagt | forutsagt | ennustettu |
+| hypothesis | hypothesis | hypothese | hypotes | hypotese | hypotese | hypoteesi |
+| unknown | unknown | onbekend | okänd | ukendt | ukjent | tuntematon |
+
 ### The states of the threat
 
 Written in capitals in the file (the addon never changes the case of a translated text, SPEC-08 LOC-09); they must fit
@@ -164,6 +192,13 @@ is in quotes in Russian and Ukrainian (*порог «Опасно»*).
 | danger | DANGER | ZAGROŻENIE | NEBEZPEČÍ | PERICOL | VESZÉLY | TEHLİKE |
 | unknown | UNKNOWN | NIEZNANY | NEZNÁMÝ | NECUNOSCUT | ISMERETLEN | BİLİNMİYOR |
 
+| State | English | Dutch | Swedish | Danish | Norwegian | Finnish |
+|---|---|---|---|---|---|---|
+| safe | SAFE | VEILIG | SÄKER | SIKKER | TRYGG | TURVASSA |
+| warning | WARNING | LET OP | VARNING | ADVARSEL | ADVARSEL | VAROITUS |
+| danger | DANGER | GEVAAR | FARA | FARE | FARE | VAARA |
+| unknown | UNKNOWN | ONBEKEND | OKÄND | UKENDT | UKJENT | TUNTEMATON |
+
 ### The call icons ([SPEC-10 §16.9](../specs/SPEC-10-nameplates.md))
 
 One short word each (at most 60 points on a plate, a Chinese, Japanese or Korean character counting as two Latin
@@ -190,6 +225,11 @@ crown), and *Hópehely* (snowflake) for the snow, since *Hó* sounds like *Hold*
 Turkish snow, since *Kar* is one letter from *Kare* (the square), and *Şimşek* for its bolt, since *Yıldırım* begins
 like *Yıldız* (the star). A word may start with an accented capital (*Śnieg*, *Şimşek*, *Çekiç*): the check knows the
 small letters of Latin-1 and Latin Extended-A.
+M19.8: these five have no client either. *Lur* (the Swedish herald's horn) for the Swedish horn, since *Horn* is one
+letter from *Torn* (the tower), and *Flamma*, since *Låga* is close to *Våg* (the wave); *Basun* (trombone) for the
+Danish and Norwegian horn, for the same reason; Danish and Norwegian say *Hammer* and *Rose* as English does. *Sarvi*
+for the Finnish horn, since *Torvi* is one letter from *Torni* (the tower), and *Kulkunen* (sleigh bell) for its bell,
+since *Kello* sounds like *Kallo* (the skull).
 
 | Icon | Key | English | Italian | German | French | Spanish | Portuguese |
 |---|---|---|---|---|---|---|---|
@@ -250,6 +290,21 @@ small letters of Latin-1 and Latin Extended-A.
 | horn | Horn | Trąbka | Trubka | Goarnă | Kürt | Boynuz |
 | rose | Rose | Róża | Růže | Trandafir | Rózsa | Gül |
 | snow | Snow | Śnieg | Sníh | Zăpadă | Hópehely | Tipi |
+
+| Icon | English | Dutch | Swedish | Danish | Norwegian | Finnish |
+|---|---|---|---|---|---|---|
+| flame | Flame | Vlam | Flamma | Flamme | Flamme | Liekki |
+| wave | Wave | Golf | Våg | Bølge | Bølge | Aalto |
+| leaf | Leaf | Blad | Löv | Blad | Blad | Lehti |
+| bolt | Bolt | Bliksem | Blixt | Lyn | Lyn | Salama |
+| bell | Bell | Bel | Klocka | Klokke | Bjelle | Kulkunen |
+| key | Key | Sleutel | Nyckel | Nøgle | Nøkkel | Avain |
+| feather | Feather | Veer | Fjäder | Fjer | Fjær | Sulka |
+| hammer | Hammer | Hamer | Hammare | Hammer | Hammer | Vasara |
+| tower | Tower | Toren | Torn | Tårn | Tårn | Torni |
+| horn | Horn | Hoorn | Lur | Basun | Basun | Sarvi |
+| rose | Rose | Roos | Ros | Rose | Rose | Ruusu |
+| snow | Snow | Sneeuw | Snö | Sne | Snø | Lumi |
 
 ## The marks of a file
 
