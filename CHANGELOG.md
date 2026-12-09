@@ -25,6 +25,19 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **The interface in Chinese, Korean and Japanese (M19.6).** Four more files, complete: *简体中文* (Simplified
+  Chinese), *繁體中文* (Traditional Chinese, written for Taiwan with its own terms, not converted), *한국어* and *日本語*.
+  A Chinese or Korean game client uses its language by itself; Japanese has no game client and is chosen in
+  **Settings → Language**. Chinese and Korean are drawn with the game's own font, so on a client that does not load it
+  they stay in the list but cannot be chosen; Japanese is drawn with the Noto Sans JP that ships with the addon, now
+  cut to every character of the Japanese file (about 440 KB, budget 800). Like the languages before them they are
+  **machine-translated** (by an AI), say so on the *Language* card in their own language, and wait for corrections
+  from native speakers ([Translating](docs/wiki/Translating.md)); the game's list of addons describes both folders in
+  these languages too. The fixed words, the call icon names among them, are in the
+  [glossary](docs/translations/glossary.md); every narrow place (the state badge, the marks, the plates, the *Pull in*
+  cell) fits with a wide character counted as two Latin ones, and the Coach's rules hold in each language, the class and
+  ability names of the Chinese and Korean clients included. **Not verified in the game**: Chinese and Korean on their
+  own clients and on another one (probe P18), Japanese with the bundled font, and whether every text fits on screen.
 - **The interface in Russian, Ukrainian, Greek, Vietnamese and Indonesian (M19.5).** Five more languages, complete:
   *Русский*, *Українська*, *Ελληνικά*, *Tiếng Việt* and *Bahasa Indonesia*. A Russian game client uses Russian by
   itself; the other four have no game client and are chosen in **Settings → Language**. The first four are drawn with

@@ -107,11 +107,12 @@ saying that the fight is invented.
 
 ## Language
 
-**Automatic** (follows the language of your game: Italian in an Italian client, German, French, Spanish, Portuguese
-or Russian in those clients, a Mexican client Spanish and a European Portuguese one Brazilian Portuguese, English
-otherwise), **English**, **Italiano**, **Deutsch**, **Español**, **Français**, **Português**, **Русский**,
-**Українська**, **Ελληνικά**, **Tiếng Việt** or **Bahasa Indonesia** (no game client speaks Ukrainian, Greek,
-Vietnamese or Indonesian: choose them here). The card is a list of every language the addon has a file for, each under its own name and in a font that
+**Automatic** (follows the language of your game: Italian in an Italian client, German, French, Spanish, Portuguese,
+Russian, Chinese or Korean in those clients, a Mexican client Spanish and a European Portuguese one Brazilian
+Portuguese, English otherwise), **English**, **Italiano**, **Deutsch**, **Español**, **Français**, **Português**,
+**Русский**, **Українська**, **Ελληνικά**, **Tiếng Việt**, **Bahasa Indonesia**, **简体中文**, **繁體中文**, **한국어**
+or **日本語** (no game client speaks Ukrainian, Greek, Vietnamese, Indonesian or Japanese: choose them here; Chinese and
+Korean need the game's font for their letters, so another client may not offer them). The card is a list of every language the addon has a file for, each under its own name and in a font that
 has its letters; the mouse wheel scrolls it. A language whose letters need a font of the game that your game does not
 load shows its English name with *No game font* and cannot be chosen; with *Automatic* on such a client the addon
 speaks English. A language translated by an AI says *Machine-translated, needs review by a native speaker* under the

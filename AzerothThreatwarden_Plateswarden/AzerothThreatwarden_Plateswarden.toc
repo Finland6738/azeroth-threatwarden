@@ -12,6 +12,10 @@
 ## Notes-elGR: Plateswarden, οι δικές πινακίδες εχθρών του Azeroth Threatwarden. Ξετσέκαρέ το για να κρατήσεις αυτές του παιχνιδιού.
 ## Notes-viVN: Plateswarden, thanh tên kẻ địch riêng của Azeroth Threatwarden. Bỏ chọn để giữ thanh tên của trò chơi.
 ## Notes-idID: Plateswarden, papan nama musuh milik Azeroth Threatwarden. Hapus centangnya untuk tetap memakai papan nama dari game.
+## Notes-zhCN: Plateswarden，Azeroth Threatwarden 自己的敌方姓名板。取消勾选即可保留游戏的姓名板。
+## Notes-zhTW: Plateswarden，Azeroth Threatwarden 自己的敵方名條。取消勾選即可保留遊戲的名條。
+## Notes-koKR: Plateswarden, Azeroth Threatwarden 자체의 적 이름표. 체크를 해제하면 게임의 이름표를 그대로 씁니다.
+## Notes-jaJP: Plateswarden、Azeroth Threatwarden 独自の敵のネームプレート。チェックを外すとゲームのネームプレートのままになります。
 ## Author: Finland6738
 ## Version: @project-version@
 ## Dependencies: AzerothThreatwarden

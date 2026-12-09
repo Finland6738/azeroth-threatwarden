@@ -220,8 +220,19 @@ never lands partial.
   as M19.4; the Noto Sans JP cut regenerated from `jaJP.lua` within its budget; the widths of wide characters in every
   narrow place.
 - Done when:
-  - [ ] As M19.4; the Japanese cut covers every character of `jaJP.lua` and stays within 800 KB; every narrow text
+  - [x] As M19.4; the Japanese cut covers every character of `jaJP.lua` and stays within 800 KB; every narrow text
     fits with wide characters counted double.
+- *Done* (2026-12-09): `zhCN`, `zhTW` (traditional characters and the terms of Taiwan: *視窗*, *設定*, *資料*, *名條*,
+  *門檻*, written on their own), `koKR` and `jaJP` complete (1382 keys each) and `machine`, in the form of the fix *Load
+  only the chosen language*; TOC lines and `## Notes-<code>` in both TOCs; their columns of the glossary (a third
+  table per section). Chinese and Korean hold only the characters the game's font is checked for (`check_fonts.py`):
+  the minus of `MARK_DOWN` is `-`, no Han character in Korean. The Noto Sans JP cut regenerated from `jaJP.lua`: 440 KB
+  in two files (budget 800). `test_locales.lua`: the four are complete, their intended identical keys, the marker words
+  of the Chinese and Korean clients and the plain Japanese ones, and a call icon word of Han, kana or hangul is two
+  characters at least, measured in characters; `test_coach_wording.lua`: the class and ability names of the Chinese
+  (both) and Korean clients, found anywhere in a text (no spaces between words); `test_init.lua`: the four files.
+  Every narrow place fits with wide characters counted double. With fifteen languages 4 375 KB after loading (budget
+  5 400 unchanged). Not verified in the game.
 - Tests: as M19.4.
 - Real client: Chinese and Korean on their own clients and on an English one (P18); Japanese on any client.
 

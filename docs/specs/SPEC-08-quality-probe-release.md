@@ -1391,3 +1391,26 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
 - **I posti stretti** che i test hanno trovato: il segno *vecchio* e *fissato* delle righe (*уст.*, *Закреп.*), e la
   cella *Pull in* del Dungeon Focus (in vietnamita e indonesiano `~%d s`, non *giây* né *dtk*). Il separatore delle
   migliaia è un punto anche in russo e ucraino: `check_addon.py` legge uno spazio indivisibile come stringa vuota.
+
+**Come l'ha fatto M19.6** (2026-12-09, cinese semplificato e tradizionale, coreano, giapponese; tradotti da un'IA,
+`machine`):
+
+- **Registro**: *你* nei due file cinesi, la forma cortese *합니다* in coreano (quella dei client coreani), *です・ます* in
+  giapponese. `zhTW.lua` è scritto per Taiwan, non convertito da `zhCN.lua` (Q115): *視窗*, *設定*, *資料*, *名條*,
+  *專注目標*, *門檻*, *可信度*, *重播*. Cinese e coreano hanno un client (`GetLocale()` `zhCN`, `zhTW`, `koKR`): con
+  *Automatic* su quei client l'addon ora parla la loro lingua; il giapponese si sceglie nella card.
+- **I caratteri** (LOC-07): cinese e coreano usano il font del gioco, e il controllo accetta solo han o hangul, la
+  punteggiatura CJK, le forme a larghezza piena, l'ASCII e il Latin-1: il meno di `MARK_DOWN` è `-` (U+2212 è fuori),
+  nessun carattere han nel coreano. Il giapponese ha il suo Noto Sans JP, ritagliato da `make_fonts.py` sui caratteri
+  di `jaJP.lua`: 440 KB nei due file (budget 800, Q116 invariato).
+- **Le parole fisse** sono nel [glossario](../translations/glossary.md), in una terza tabella per sezione. I giocatori
+  cinesi dicono *仇恨* sia per la threat sia per l'aggro (l'aggro preso è *拿到仇恨*); i giapponesi *ヘイト* per la
+  threat e *タゲ* per l'aggro (*タゲ移り* l'aggro perso). Cinese e giapponese hanno la punteggiatura a larghezza piena,
+  il coreano quella ASCII; il separatore delle migliaia resta la virgola.
+- **Le icone di chiamata**: una parola di han, kana o hangul non ha maiuscole; `test_locales.lua` la vuole di almeno
+  due caratteri e la confronta con le altre in caratteri, non in byte (un carattere han è tre byte). *눈송이* per la
+  neve coreana, perché *눈* è anche l'occhio della classificazione; *イナズマ* per il fulmine giapponese, perché *ボルト*
+  è una vite. `test_coach_wording.lua` cerca i nomi delle classi e delle abilità dei client cinesi e coreano ovunque nel
+  testo (fra le parole non ci sono spazi, e il coreano attacca le particelle).
+- **I posti stretti**: ogni testo entra contando doppio un carattere largo; il segno *vecchio* delle righe è un solo
+  carattere in cinese e giapponese (*旧*, *舊*, *古*) e *이전* in coreano, la cella *Pull in* `~%d秒` / `~%d초`.

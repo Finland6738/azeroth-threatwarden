@@ -14,6 +14,24 @@ local function complete(code)
 	return COMPLETE[code] or rawget(AzerothThreatwarden.Locale.Strings(code) or {}, "LANGUAGE_REVIEW") == "machine"
 end
 
+-- M19.6: what Chinese, Korean and Japanese keep as English (names, symbols, numbers, the comma of thousands), with the
+-- keys only some of them keep (DPS; the minus, which Chinese and Korean write as a hyphen the game's font surely has).
+local function eastAsianSame(extra)
+	local same = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+		AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true,
+		ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true,
+		EXPORT_TITLE_TEXT = true, FOCUS_THOUSANDS = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_FLAT = true,
+		MARK_PREDICT = true, MARK_UP = true, MON_DASH = true, PLATES_TITLE = true, PLATE_LEVEL_SKULL = true,
+		PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true, REPLAY_TIME = true, REPLAY_TITLE = true, REPORTS_KB = true,
+		REPORTS_MB = true, REPORTS_MB_WHOLE = true, REPORTS_TIP_LINE = true, REPORT_ALERT_KIND = true,
+		REPORT_TANK_CHANGE = true, REPORT_WITH_POINTS = true, SET_COACH = true, SET_FOCUS = true, SET_HERTZ = true,
+		SET_PERCENT = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true,
+		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, WINDOW_TITLE = true,
+		WINDOW_TITLE_COMPACT = true }
+	for key in pairs(extra) do same[key] = true end
+	return same
+end
+
 -- Strings that are the same as English on purpose (names, loanwords, bare numbers), per language.
 local SAME = {
 	itIT = { ADDON_TITLE = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, TAB_MONITOR = true,
@@ -173,6 +191,10 @@ local SAME = {
 		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_TARGET = true, TIMELINE_WITH = true, TIP_MODE = true,
 		TIP_TAGGED = true, UNIT_OTHER = true, UNIT_PARTY = true, UNIT_PET = true, UNIT_RAID = true,
 		WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
+	zhCN = eastAsianSame({ MARK_DPS = true }),
+	zhTW = eastAsianSame({ MARK_DPS = true }),
+	koKR = eastAsianSame({}),
+	jaJP = eastAsianSame({ MARK_DPS = true, MARK_DOWN = true }),
 }
 
 -- The checks, as functions that return a list of problems: the group at the end proves they find them. -----------
@@ -552,6 +574,12 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 			"đầu lâu", "rồng", "mắt", "vương miện" },
 		idID = { "bintang", "lingkaran", "berlian", "segitiga", "bulan", "persegi", "kotak", "silang", "tengkorak", "naga",
 			"mata", "mahkota" },
+		-- M19.6: as the Chinese and Korean clients write them; Japanese has no client, so the plain words of the shapes
+		zhCN = { "星形", "圆形", "菱形", "三角", "月亮", "方块", "十字", "骷髅", "龙", "眼睛", "王冠" },
+		zhTW = { "星星", "圈圈", "菱形", "三角", "月亮", "方塊", "十字", "骷髏", "龍", "眼睛", "王冠" },
+		koKR = { "별", "동그라미", "다이아몬드", "세모", "달", "네모", "가위표", "해골", "용", "눈", "왕관" },
+		jaJP = { "星", "丸", "円", "ひし形", "ダイヤ", "三角", "月", "四角", "バツ", "十字", "ドクロ", "竜", "ドラゴン", "目",
+			"王冠" },
 	}
 
 	local function order() return AzerothThreatwarden.CallIcons.ORDER end
@@ -580,8 +608,22 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 		return s
 	end
 
+	-- A word of a script without capitals (M19.6): Han, kana or hangul, each character three bytes of UTF-8.
+	local function caseless(s) return s:find("^[\227-\237]") ~= nil end
+	-- What a distance counts: bytes, or whole characters in a caseless word (a Han character is three bytes).
+	local function units(s)
+		local out = {}
+		if caseless(s) then
+			for c in s:gmatch("[\192-\247][\128-\191]*") do out[#out + 1] = c end
+		else
+			for i = 1, #s do out[i] = s:sub(i, i) end
+		end
+		return out
+	end
+
 	-- how many letters must change to turn one word into the other
 	local function distance(a, b)
+		a, b = units(a), units(b)
 		local row = {}
 		for j = 0, #b do row[j] = j end
 		for i = 1, #a do
@@ -589,7 +631,7 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 			row[0] = i
 			for j = 1, #b do
 				local keep = row[j]
-				row[j] = math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a:byte(i) == b:byte(j) and 0 or 1))
+				row[j] = math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i] == b[j] and 0 or 1))
 				diagonal = keep
 			end
 		end
@@ -620,8 +662,14 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 					-- M19.5: a Cyrillic or Greek capital first, "Пламя")
 					local first = name:match("^[\192-\255][\128-\191]*") or name:sub(1, 1)
 					local rest = name:sub(#first + 1)
-					truthy(name:match("^[%a\128-\255]+$") and lowerWord(first) ~= first and #rest > 0
-						and lowerWord(rest) == rest, code .. " " .. name)
+					if caseless(name) then
+						-- M19.6: Han, kana or hangul only, two characters at least, so that two words differ in two
+						truthy(name:gsub("[\227-\237][\128-\191][\128-\191]", "") == "" and #units(name) >= 2,
+							code .. " " .. name)
+					else
+						truthy(name:match("^[%a\128-\255]+$") and lowerWord(first) ~= first and #rest > 0
+							and lowerWord(rest) == rest, code .. " " .. name)
+					end
 					-- short: 60 points on a plate at most (the glossary), 6 a letter in the mock (LOC-10)
 					truthy(Mock.TextWidth(name) <= 60, code .. " " .. name)
 					local lower = lowerWord(name)
@@ -634,6 +682,8 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 			end
 		end
 		eq(distance("rose", "rope"), 1, "the check would find a pair that is too close")
+		eq(distance("火焰", "火花"), 1, "a Han word is measured in characters")
+		eq(distance("ベル", "ホルン"), 2)
 		eq(lowerWord("Пламя Ґ Ώμέγα Ψ"), "пламя ґ ώμέγα ψ", "the small letters of Cyrillic and Greek")
 	end)
 

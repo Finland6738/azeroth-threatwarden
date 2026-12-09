@@ -40,8 +40,11 @@ local function lowerCyrillic(s)
 end
 
 -- A whole word or phrase, case-insensitive, in a text (letters around it end the match). A phrase in another
--- alphabet (M19.5) ends at a byte that is neither a letter nor part of a letter beyond ASCII.
+-- alphabet (M19.5) ends at a byte that is neither a letter nor part of a letter beyond ASCII. A phrase of Han, kana or
+-- hangul (M19.6) has no case and touches the words around it (Chinese and Japanese write no space, Korean adds its
+-- particles), so any occurrence counts.
 local function has(text, phrase)
+	if phrase:find("^[\227-\237]") then return text:find(phrase, 1, true) ~= nil end
 	if phrase:find("^[\128-\255]") then
 		local lower = lowerCyrillic(text)
 		-- only the magic characters are escaped: the host's %p may take a byte of a letter, and "%" before a byte
@@ -86,7 +89,16 @@ local ABILITY = { "Warrior", "Rogue", "Hunter", "Mage", "Priest", "Warlock", "Pa
 	"Воин", "Разбойник", "Охотник", "Маг", "Жрец", "Чернокнижник", "Паладин", "Друид", "Шаман", "Насмешка", "Рык",
 	"Ложный выпад", "Уход в тень", "Попятиться", "Исчезновение", "Притвориться мертвым", "Раскол души",
 	"Благословение спасения", "Дразнящий удар", "Вызывающий крик", "Вызывающий рев", "Раскол брони",
-	"Мощный удар щитом", "Праведное неистовство", "Оборонительная стойка", "Облик медведя" }
+	"Мощный удар щитом", "Праведное неистовство", "Оборонительная стойка", "Облик медведя",
+	-- M19.6: as the Simplified Chinese, Traditional Chinese and Korean clients name them (Japanese has no client)
+	"战士", "潜行者", "盗贼", "猎人", "法师", "牧师", "术士", "圣骑士", "德鲁伊", "萨满祭司", "嘲讽", "低吼", "佯攻",
+	"渐隐术", "畏缩", "消失", "假死", "灵魂碎裂", "拯救祝福", "惩戒痛击", "挑战怒吼", "挑战咆哮", "破甲攻击",
+	"盾牌猛击", "正义之怒", "防御姿态", "熊形态",
+	"戰士", "盜賊", "獵人", "法師", "牧師", "術士", "聖騎士", "德魯伊", "薩滿", "嘲諷", "漸隱術", "畏縮",
+	"靈魂碎裂", "懲戒痛擊", "挑戰怒吼", "挑戰咆哮", "破甲攻擊", "盾牌猛擊", "防禦姿態",
+	"전사", "도적", "사냥꾼", "마법사", "사제", "흑마법사", "성기사", "드루이드", "주술사", "도발", "포효", "교란",
+	"소실", "웅크리기", "소멸", "죽은 척하기", "영혼 분쇄", "구원의 축복", "조롱의 일격", "도전의 외침",
+	"도전의 포효", "방어구 가르기", "방패 밀쳐내기", "정의의 격노", "방어 태세", "곰 변신" }
 -- WR-05: no blame, no call to write or warn.
 local BLAME = { "stole", "steal", "pulled", "fault", "blame", "chat", "tell", "warn them", "rubato", "colpa", "avvisa",
 	"scrivi" }
@@ -470,6 +482,10 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		truthy(has("маг рядом", "Маг"))
 		falsy(has("Магазин", "Маг"))
 		falsy(has("Зарыка", "Рык"))
+		-- M19.6: Han and hangul, with no space around the name
+		truthy(has("你可以使用嘲讽。", "嘲讽"))
+		truthy(has("도발을 쓸 수 있습니다.", "도발"))
+		falsy(has("你可以使用%s。", "嘲讽"))
 		eq(argsOf("%s is at %d %% (%.1f)"), "sdf")
 	end)
 end)

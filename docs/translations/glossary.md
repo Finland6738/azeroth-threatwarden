@@ -28,7 +28,8 @@ screen.
 Each of these is **one** word in a language, the same in every key that uses it. *Threat* and *aggro* are written as
 the players of that language say them (often in English, as in Italian); the roles as the game client of that language
 writes them. German, French, Spanish and Portuguese came with M19.4, Russian, Ukrainian, Greek, Vietnamese and
-Indonesian with M19.5 (in a second table of each section): machine-translated, waiting for a native speaker.
+Indonesian with M19.5 (in a second table of each section), Simplified Chinese, Traditional Chinese, Korean and Japanese
+with M19.6 (in a third): machine-translated, waiting for a native speaker.
 
 | Term | Keys | English | Italian | German | French | Spanish | Portuguese |
 |---|---|---|---|---|---|---|---|
@@ -46,10 +47,29 @@ Indonesian with M19.5 (in a second table of each section): machine-translated, w
 | healer | Healer, Heal | Лекарь, Хил | Цілитель, Хіл | Θεραπευτής, Θερ. | Hồi máu, Hồi | Penyembuh, Heal |
 | damage dealer | Damage, DPS | Урон, DPS | Шкода, DPS | Ζημιά, DPS | Sát thương, DPS | Penyerang, DPS |
 
+| Term | English | Chinese (Simplified) | Chinese (Traditional) | Korean | Japanese |
+|---|---|---|---|---|---|
+| threat | threat | 仇恨 | 仇恨 | 위협 | ヘイト |
+| aggro | aggro | 仇恨 (拿到仇恨) | 仇恨 (拿到仇恨) | 어그로 | タゲ |
+| tank | Tank | 坦克 | 坦克 | 방어 전담, 탱커 | タンク |
+| healer | Healer, Heal | 治疗者, 治疗 | 治療者, 治療 | 치유 전담, 힐러 | ヒーラー |
+| damage dealer | Damage, DPS | 伤害输出, DPS | 傷害輸出, DPS | 공격 전담, 딜러 | アタッカー, DPS |
+
 The register: German *du*, French *tu*, Spanish *tú* (one neutral file, also for `esMX`), Brazilian Portuguese *você*
 (also for `ptPT`); Russian *ты*, Ukrainian *ти*, Greek *εσύ*, Vietnamese *bạn*, Indonesian *kamu*. A mob is *моб*
 in Russian and Ukrainian, *mob* in Greek and Indonesian, *quái* in Vietnamese; Vietnamese is written in precomposed
 letters (Unicode NFC).
+
+M19.6: Chinese says *你* (both files), Korean the polite *합니다* form of its game clients, Japanese *です・ます*.
+Chinese players say *仇恨* for both threat and aggro: aggro is *拿到仇恨* (to take it) and *仇恨丢失* / *仇恨失去* (aggro
+lost); Japanese players say *ヘイト* for threat and *タゲ* (target) for aggro, so *Aggro lost* is *タゲ移り*. The roles
+are the client's words (*방어 전담*, *치유 전담*, *공격 전담* in Korean, *坦克*, *治疗者*, *伤害输出* in Chinese); the
+marks of a row take the short forms players use (*탱커*, *힐러*, *딜러*). A mob is *怪物* in Chinese, *몹* in Korean, *モブ* in
+Japanese; a pull is *拉怪* / *풀링* / *プル*. `zhTW.lua` is written for Taiwan, not converted: *視窗*, *設定*,
+*資料*, *名條* (nameplate), *專注目標* (focus), *門檻* (threshold), *可信度* (confidence), *重播* (replay). Chinese and
+Korean are drawn with the game's font, so they hold only Han or hangul, CJK punctuation, full-width forms, ASCII and
+Latin-1 (`tools/check_fonts.py`): the minus of `MARK_DOWN` is the ASCII hyphen there, and no Korean string has a Han
+character. Chinese and Japanese use full-width punctuation (*，。：（）*), Korean the ASCII one.
 
 ### The reliability categories ([ADR 0003](../adr/0003-data-reliability-categories.md))
 
@@ -70,6 +90,15 @@ letters (Unicode NFC).
 | predicted | predicted | предсказано | передбачено | προβλεπόμενο | dự đoán | diprediksi |
 | hypothesis | hypothesis | гипотеза | гіпотеза | υπόθεση | giả thuyết | hipotesis |
 | unknown | unknown | неизвестно | невідомо | άγνωστο | không rõ | tidak diketahui |
+
+| Category | English | Chinese (Simplified) | Chinese (Traditional) | Korean | Japanese |
+|---|---|---|---|---|---|
+| detected | detected | 检测 | 偵測 | 감지 | 検出 |
+| calculated | calculated | 计算 | 計算 | 계산 | 計算 |
+| estimated | estimated | 估算 | 估計 | 추정 | 推定 |
+| predicted | predicted | 预测 | 預測 | 예측 | 予測 |
+| hypothesis | hypothesis | 假设 | 假設 | 가설 | 仮説 |
+| unknown | unknown | 未知 | 未知 | 알 수 없음 | 不明 |
 
 ### The states of the threat
 
@@ -93,6 +122,13 @@ is in quotes in Russian and Ukrainian (*порог «Опасно»*).
 | danger | DANGER | ОПАСНО | НЕБЕЗПЕКА | ΚΙΝΔΥΝΟΣ | NGUY HIỂM | BAHAYA |
 | unknown | UNKNOWN | НЕИЗВЕСТНО | НЕВІДОМО | ΑΓΝΩΣΤΟ | KHÔNG RÕ | TAK JELAS |
 
+| State | English | Chinese (Simplified) | Chinese (Traditional) | Korean | Japanese |
+|---|---|---|---|---|---|
+| safe | SAFE | 安全 | 安全 | 안전 | 安全 |
+| warning | WARNING | 警告 | 警告 | 경고 | 警告 |
+| danger | DANGER | 危险 | 危險 | 위험 | 危険 |
+| unknown | UNKNOWN | 未知 | 未知 | 알 수 없음 | 不明 |
+
 ### The call icons ([SPEC-10 §16.9](../specs/SPEC-10-nameplates.md))
 
 One short word each (at most 60 points on a plate, a Chinese, Japanese or Korean character counting as two Latin
@@ -106,7 +142,11 @@ Russian hammer, since *Молот* begins like *Молния*; *Горн* (bugle
 flame, since *Φλόγα* sounds like *Φύλλο*, and *Σάλπιγγα* (trumpet) for the horn, since *Κέρατο* begins like
 *Κεραυνός*; *Ρόδο* for the Greek rose (*Τριαντάφυλλο* is too long); *Kèn* for the Vietnamese horn, since *Sừng* sounds
 like *Sóng*; *Martil* for the Indonesian hammer, since *Palu* sounds like *Bulu*. A Cyrillic or Greek word starts
-with its own capital (the check knows their small letters).
+with its own capital (the check knows their small letters). M19.6: a Chinese, Korean or Japanese word has no capital;
+it is two characters at least and differs from every other of the list in two, counted in characters (`test_locales.lua`).
+*高塔* (high tower) for the Chinese tower, *鐵鎚* (iron hammer) in Taiwan; *첨탑* (spire) for the Korean tower and
+*눈송이* (snowflake) for the snow, since *눈* is also the eye of the classification icon; Japanese takes the katakana
+words its players use (*フレイム*, *ベル*…), with *イナズマ* (lightning) for the bolt, since *ボルト* is a screw.
 
 | Icon | Key | English | Italian | German | French | Spanish | Portuguese |
 |---|---|---|---|---|---|---|---|
@@ -137,6 +177,21 @@ with its own capital (the check knows their small letters).
 | horn | Horn | Горн | Сурма | Σάλπιγγα | Kèn | Tanduk |
 | rose | Rose | Роза | Троянда | Ρόδο | Hồng | Mawar |
 | snow | Snow | Снег | Сніг | Χιόνι | Tuyết | Salju |
+
+| Icon | English | Chinese (Simplified) | Chinese (Traditional) | Korean | Japanese |
+|---|---|---|---|---|---|
+| flame | Flame | 火焰 | 火焰 | 불꽃 | フレイム |
+| wave | Wave | 波浪 | 波浪 | 파도 | ウェーブ |
+| leaf | Leaf | 树叶 | 樹葉 | 잎사귀 | リーフ |
+| bolt | Bolt | 闪电 | 閃電 | 번개 | イナズマ |
+| bell | Bell | 铃铛 | 鈴鐺 | 방울 | ベル |
+| key | Key | 钥匙 | 鑰匙 | 열쇠 | キー |
+| feather | Feather | 羽毛 | 羽毛 | 깃털 | フェザー |
+| hammer | Hammer | 锤子 | 鐵鎚 | 망치 | ハンマー |
+| tower | Tower | 高塔 | 高塔 | 첨탑 | タワー |
+| horn | Horn | 号角 | 號角 | 뿔피리 | ホルン |
+| rose | Rose | 玫瑰 | 玫瑰 | 장미 | ローズ |
+| snow | Snow | 雪花 | 雪花 | 눈송이 | スノー |
 
 ## The marks of a file
 

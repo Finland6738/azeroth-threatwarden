@@ -12,6 +12,10 @@
 ## Notes-elGR: Παρακολούθηση απειλής, ειδοποιήσεις, συμβουλές και ανάλυση μαχών για το WoW Forever. Μόνο στον client, τίποτα δεν φεύγει από τον υπολογιστή σου.
 ## Notes-viVN: Theo dõi threat, cảnh báo, lời khuyên và phân tích trận đấu cho WoW Forever. Chỉ chạy trong client, không gì rời khỏi máy tính của bạn.
 ## Notes-idID: Pemantau ancaman, peringatan, saran, dan analisis pertarungan untuk WoW Forever. Hanya di klien, tidak ada yang keluar dari komputermu.
+## Notes-zhCN: 适用于 WoW Forever 的仇恨监视、警报、建议与战斗分析。仅在客户端运行，任何内容都不会离开你的电脑。
+## Notes-zhTW: 適用於 WoW Forever 的仇恨監控、警示、建議與戰鬥分析。只在用戶端執行，任何內容都不會離開你的電腦。
+## Notes-koKR: WoW Forever용 위협 모니터, 경보, 조언, 전투 분석. 클라이언트에서만 작동하며, 아무것도 컴퓨터 밖으로 나가지 않습니다.
+## Notes-jaJP: WoW Forever 用のヘイトモニター、アラート、アドバイス、戦闘分析。クライアントの中だけで動作し、何もパソコンの外に出ません。
 ## Author: Finland6738
 ## Version: @project-version@
 ## SavedVariables: AzerothThreatwardenDB
@@ -39,10 +43,14 @@ Locales\elGR.lua
 Locales\esES.lua
 Locales\frFR.lua
 Locales\idID.lua
+Locales\jaJP.lua
+Locales\koKR.lua
 Locales\ptBR.lua
 Locales\ruRU.lua
 Locales\ukUA.lua
 Locales\viVN.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
 Core\Init.lua
 Core\Features.lua
 Core\Scheduler.lua
