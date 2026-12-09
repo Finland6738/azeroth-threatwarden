@@ -1,8 +1,14 @@
 # Combat Reports
 
-*Italiano: [[Report dei combattimenti|Combat-Reports-it]]*
+> **Not verified in the game yet.** Reports hold only what the monitor could read during the fight.
 
-> **New in `v0.4.0`**, not verified in game.
+## At a glance
+
+| What you see | What it means | What to do |
+|---|---|---|
+| the **Reports** tab: a list of fights | every recorded fight, newest first, with your worst state | click a fight to open its report |
+| a card for each member | how often and how long they were in Warning and Danger | find who came close to pulling, and when |
+| an *Aggro lost* card | a non-tank took the mob at that moment | open the replay at that moment to see how |
 
 The addon records what the monitor read during a fight and shows a short report of it, in the **Reports** tab.
 Everything stays on your computer. The recordings keep the names of your companions
@@ -14,7 +20,7 @@ Everything stays on your computer. The recordings keep the names of your compani
 - **Last fight** at the bottom of the Monitor: the report of the latest finished fight;
 - a right click on the minimap button (or the Addon Compartment entry), **Last report**;
 - *Open report* in the notice that appears for a few seconds in the Monitor after a recorded fight (on by default, in
-  the [Recording card](Settings#recording));
+  the [[Recording card|Settings#recording]]);
 - or the command `/atw reports`.
 
 ![The Reports tab: the list of recordings, and the empty list with its reason](../specs/mockups/previews/reports-list-nebula.webp)
@@ -31,7 +37,7 @@ has not been run in the game yet ([all previews](https://github.com/Finland6738/
 ## What gets recorded
 
 By default a fight is recorded only **in a group or an instance**; you can change this, the rate and the limits in the
-[Recording card](Settings#recording) of Settings. Pulls less than 5 seconds apart are one recording, and a fight
+[[Recording card|Settings#recording]] of Settings. Pulls less than 5 seconds apart are one recording, and a fight
 shorter than 3 seconds is not kept. The recording stores only what the monitor read: nothing is filled in afterwards.
 
 ## The list
@@ -56,8 +62,7 @@ computer), then its timeline and its analytics one after the other. For the same
 a long fight a moment after it ends, and not during the next fight.
 **Close report** goes back to the full list. It has a **Fight** card (duration, main enemy, tanks observed, tank
 changes, aggro losses, data quality, deaths, alerts) and one card for each member observed (rises to and time in
-Warning and Danger, highest percentage recorded, aggro taken, data quality). With the [role
-signals](Alerts-and-Coach#role-signals) on (switched off up to `v0.11.0`), both have one more line, **Percentage drops**.
+Warning and Danger, highest percentage recorded, aggro taken, data quality). With the [[role signals|Alerts-and-Coach#role-signals]] on, both have one more line, **Percentage drops**.
 
 Every metric has a **category marker** (*detected*, *calculated*, *estimated* or *unknown*); hold the mouse over it to
 see what the category means and why a value is missing:
@@ -71,8 +76,6 @@ The report says what happened and when; it never says why.
 
 ### Percentage drops
 
-> **New in `v0.12.0`.** Not verified in the game.
-
 The line counts the times a member's percentage fell by at least 25 points in a second, from at least 50 %, between
 readings with no gap and no change of who held the enemy, and says when, on which enemy and *from 88 % to 40 % in 0.5 s*
 (six lines at most, then *and N more*). It is **calculated** from the recorded rows, at the step of the recording (so a
@@ -84,8 +87,6 @@ available*, and with too few readings *Insufficient data*; with part of the time
 
 ## Timeline and replay
 
-> **New in `v0.5.0`**, not verified in game.
-
 Under the first card of a report a **Timeline** card shows the whole fight: the threat of up to six members, who held the
 enemy and the events. A click on it opens the [[Threat Replay|Threat-Replay]] at that moment; the **Replay** button of
 the first card opens it from the start. Both are off for the fight being recorded.
@@ -94,14 +95,10 @@ the first card opens it from the start. Both are off for the fight being recorde
 
 ## Analytics
 
-> **New in `v0.6.0`**, not verified in game.
-
 A report also has an **Analytics** card, and the tab a page that compares fights against the same enemy:
 [[Threat Analytics|Threat-Analytics]].
 
 ## Why did we lose aggro?
-
-> *From `v0.10.0`.* Not verified in game.
 
 For each time a member the monitor did not treat as a tank took the enemy, the report shows an **Aggro lost** card, in
 time order, after the **Fight** card. The first three are open; *and N more aggro losses* opens the others (at most 20
@@ -142,7 +139,7 @@ The [[export of a fight|Threat-Analytics]] has every loss too, and the compariso
 ## Deleting
 
 **Delete recording** asks for a second click within 8 seconds. Deletion cannot be undone, and it removes the names from
-the saved data. *Delete all recordings* is in the [Recording card](Settings#recording). The recording being made
+the saved data. *Delete all recordings* is in the [[Recording card|Settings#recording]]. The recording being made
 cannot be deleted.
 
 ## Nothing to show

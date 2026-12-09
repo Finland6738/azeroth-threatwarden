@@ -10,8 +10,8 @@ below before you push.
 ## Language
 
 Issues, pull requests, commit messages, code comments and public documentation are in **English**. The internal
-specification in `docs/specs/` is in Italian; the user manual in `docs/wiki/` is in English and Italian
-([ADR 0009](docs/adr/0009-interface-and-documentation-languages.md)).
+specification in `docs/specs/` is in Italian; the user manual in `docs/wiki/` is in English only
+([ADR 0028](docs/adr/0028-the-wiki-is-in-english-only.md), amending ADR 0009).
 
 ## Contents
 
@@ -47,7 +47,7 @@ specification in `docs/specs/` is in Italian; the user manual in `docs/wiki/` is
 - Every visible string goes through the addon's language table (`L["KEY"]`, `Core/Locale.lua`) and exists in `enUS`
   and `itIT`. The architecture is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Translations**: a new language is one file in `Locales/` and one line in the TOC, and may be partial; follow the
-  wiki page [Translating](docs/wiki/Translating.md) ([in italiano](docs/wiki/Translating-it.md)).
+  wiki page [Translating](docs/wiki/Translating.md).
 - Saved data changes need a schema migration ([ADR 0005](docs/adr/0005-embedded-ace3-savedvariables-and-schema-versions.md)).
 - Libraries are never committed: they are pinned in `.pkgmeta`.
 
@@ -61,7 +61,7 @@ python -X utf8 Tests/run_tests.py --long     # the quick tests and the long scen
 python -X utf8 Tests/run_tests.py locale -v  # only the tests whose "file > group > test" name holds the text
 ```
 
-`check_docs.py` checks relative links, the wiki sidebar, links and Italian twins, the ADR index, personal data (emails
+`check_docs.py` checks relative links, the wiki sidebar and wiki links (no `-it` page, no `[[Text|Page]]` inside a table), the ADR index, personal data (emails
 and personal paths), LF line endings, the addon TOC and the package contents. The offline tests run Lua 5.1 through lupa
 on a mock client with scripted fights
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)); they fetch the libraries when they are missing.
@@ -80,7 +80,7 @@ Run them without `-I` when lupa is installed with `--user`: isolated mode hides 
 - One branch per step or fix from an up-to-date `main`: `step/m<N>-<k>-<name>`, `fix/<name>`, `docs/<name>`,
   `chore/<name>`.
 - Every pull request updates **in the same PR**: `CHANGELOG.md` ("Unreleased"), the affected docs (specs, ADRs and the
-  ADR index, both READMEs) and **the wiki pages in `docs/wiki/`, in both languages, for any user-visible change**. The
+  ADR index, both READMEs) and **the wiki pages in `docs/wiki/` (English only) for any user-visible change**. The
   *Docs rule* check enforces it for changes to the addon ([ADR 0008](docs/adr/0008-automatic-rules-ci-docs-rule-wiki-sync.md)).
 - The wiki is **never edited on GitHub**: it is published from `docs/wiki/` after every merge
   ([ADR 0007](docs/adr/0007-github-wiki-generated-from-docs-wiki.md)).

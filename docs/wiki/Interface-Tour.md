@@ -1,14 +1,12 @@
 # Interface tour
 
-*Italiano: [[Giro dell'interfaccia|Interface-Tour-it]]*
-
 What the addon shows today.
 
 ## The window
 
 Open it with `/atw`, the minimap button or the Addon Compartment. The **title bar** has the logo, the state of the
 [[threat monitor|Threat-Monitor]] (*Idle*, *Live*, *State only*, *Unavailable* or *Demo*), the **gear** (the
-[settings](#settings-and-info), from `v0.11.0`), the lock and the close button. Below it are the tabs:
+[settings](#settings-and-info)), the lock and the close button. Below it are the tabs:
 **Monitor** and **Reports**. Move the window by its title bar and resize it from the dashed corner; the
 [[Commands|Commands]] page lists the commands. In a narrow window the name gives way first, then the logo, so that the
 state keeps its word.
@@ -23,8 +21,8 @@ grows downward from where you put it ([[Auto height|Threat-Monitor#the-height-of
 
 ![The Monitor tab with an invented fight, theme Warden](../specs/mockups/previews/monitor-values-warden.webp)
 
-The **Mobs button** in the title bar (from `v0.11.0`) opens the [[Dungeon Focus|Dungeon-Focus]]: in the same
-window, or, with *Mob window* on, in a [second window](Dungeon-Focus#a-window-of-its-own) beside it.
+The **Mobs button** in the title bar opens the [[Dungeon Focus|Dungeon-Focus]]: in the same
+window, or, with *Mob window* on, in a [[second window|Dungeon-Focus#a-window-of-its-own]] beside it.
 
 ![The Monitor window and the mob window side by side](../specs/mockups/previews/focus-window-warden.webp)
 
@@ -32,7 +30,7 @@ In a fight a strip above the list shows [[alerts and advice|Alerts-and-Coach]]:
 
 ![The strip of a damage dealer, theme Nebula](../specs/mockups/previews/coach-dps-nebula.webp)
 
-From `v0.9.0` the window can leave room to the game by itself
+The window can leave room to the game by itself
 ([[Zero-clutter|Threat-Monitor#zero-clutter]]): in combat the tabs, the list header and the footer step aside, and the
 **eye button** in the title bar brings everything back. The choices are on the
 [[Combat view card|Settings#combat-view]] of Settings:
@@ -57,8 +55,8 @@ The entry of the Addon Compartment (if your client has one) opens the same menu 
 |---|---|
 | Monitor | the window on the Monitor tab |
 | Last report | the **Reports** tab on the latest finished fight |
-| Last replay | the [[Threat Replay|Threat-Replay]] of the same fight |
-| Settings | the [[Settings window|Settings#the-settings-window]] |
+| Last replay | the [Threat Replay](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Replay) of the same fight |
+| Settings | the [Settings window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#the-settings-window) |
 
 An entry (or the *Last fight* button) with nothing to open is greyed; hold the mouse over it to read why: no finished
 fight yet, or the fight still being recorded. What gets recorded is on [[Combat Reports|Combat-Reports]].
@@ -76,9 +74,5 @@ The **gear** opens a second window, sized to your screen, beside the Monitor win
 ![The Settings window in two columns, theme Nebula](../specs/mockups/previews/settings-nebula.webp)
 
 ![The Info page, theme Warden: the logo, the credits, the links](../specs/mockups/previews/about-warden.webp)
-
-The interface is in English or Italian:
-
-![The Settings window in Italian, theme Aurora](../specs/mockups/previews/settings-aurora-it.webp)
 
 *Design previews, not screenshots: drawn from the addon's own layout and texts, because the addon has not been run in the game yet ([all previews](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*

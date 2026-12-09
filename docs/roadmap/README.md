@@ -100,7 +100,7 @@ without inventing data.
 - [ ] `python -I -X utf8 tools/check_docs.py` and, from M1.3 on, `python -X utf8 Tests/run_tests.py` pass locally and
       in CI.
 - [ ] `CHANGELOG.md` ("Unreleased"), the affected specs and ADRs (and the ADR index), both READMEs when features or
-      status change, and `docs/wiki/` **in both languages** for anything a user can see are updated in the same PR.
+      status change, and `docs/wiki/` (in English, [ADR 0028](../adr/0028-the-wiki-is-in-english-only.md)) for anything a user can see are updated in the same PR.
 - [ ] The pull request lists what was **not** verified in the real client.
 - [ ] No personal data; every new API is checked against the Forever dump and guarded by Compat.
 - [ ] The step's checkboxes in its milestone file are ticked in the same pull request.

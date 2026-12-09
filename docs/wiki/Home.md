@@ -1,73 +1,62 @@
 # Azeroth Threatwarden
 
-*Italiano: [[Italiano|Home-it]]*
+**Know your threat. Understand your mistakes. Prevent aggro loss.**
 
-![Azeroth Threatwarden logo](../../assets/logo-source.webp)
+Azeroth Threatwarden is a threat addon for **World of Warcraft: Forever**. It shows who holds each mob and how close you
+are to pulling it, warns you once before you do, and suggests what to do about it. It can also suggest an ability your
+character knows. It draws its own enemy nameplates with your threat on them, and it records your fights so you can
+replay them and see why aggro was lost.
 
-**Know your threat. Understand your mistakes. Prevent aggro loss.** Azeroth Threatwarden is a threat monitor, threat
-coach and combat analysis addon for World of Warcraft: Forever.
+It never guesses. Every number says whether it was read from the game, calculated, estimated or predicted. When the game
+gives nothing, you read *Unknown* and the reason. Everything stays on your computer: no network, no addon messages,
+nothing posted in chat.
 
-> **Latest: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)** adds **call icons**: a mob that a non-tank takes from the tank gets an icon on its plate and in the
-> Dungeon Focus, the same for everyone with Threatwarden and with a name to call it by, with no message between
-> players; not verified in the game.
->
-> **[`v0.17.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.17.0)** adds **tactical advice**: with an ability your character knows, the Coach can say
-> *Interrupt*, *Control it* or *Weaken it*, and every Plateswarden plate has its own advice; not verified in the game.
->
-> **[`v0.16.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.16.0)** adds **class-aware advice**: in Warning and Danger the Threat Coach can name one threat ability your character knows,
-> with the game's own cooldown on its icon; not verified in the game.
->
-> **[`v0.15.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.15.0)** turns on **Plateswarden**, the addon's own enemy nameplates, with your threat on
-> each plate and the Coach's short advice; not verified in the game.
->
-> **[`v0.14.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.14.0)** fixes a window error and ships **Plateswarden** (own enemy nameplates) and the **pre-aggro
-> count switched off**, until their in-game checks; not verified in the game.
->
-> **[`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** adds role signals to the Threat Coach; not verified in the
-> game. [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0) added a window of its own for the mobs and the Settings window.
+![The Monitor window beside three Plateswarden nameplates](../curseforge/00-header.jpg)
 
-> **[`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) adds *Why did we lose aggro?*** to zero-clutter (`v0.9.0`) and the features of `v1.0.0-rc.1`: after a fight, a card
-> for each time a non-tank took the enemy, with a link to the replay. It has not been verified in the game.
+*Design preview, not a screenshot: drawn from the addon's own layout, colours and texts, with invented players and mobs.*
 
-> **Status: [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) is a release
-> candidate (pre-release) of `v1.0.0`, with the same features as `v0.8.0`. It has not been verified in the game**
-> ([[what is not verified|Limits-and-Compatibility]]). The final `v1.0.0` comes after the in-game checks. Download it
-> from [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases). It also has its window, its settings and
-> credits, its commands and its minimap button. It is checked by offline tests only: the check of which threat data the
-> game gives an addon and the in-game checks are still open. This manual grows with each version.
-
-What it cannot do, what depends on the game and what is not verified yet:
-[[Limits and Compatibility|Limits-and-Compatibility]].
-
-## What it will do
-
-- **Threat Monitor**: every group member's threat on your target, the tank, how close each one is to pulling aggro,
-  and a state: *Safe*, *Warning*, *Danger* or *Unknown*.
-- **[[Alerts and Coach|Alerts-and-Coach]]**: a warning before you overtake the tank, and short advice with its reason.
-- **[[Combat Reports|Combat-Reports]]**: every fight recorded while it happens, to look at afterwards.
-- **Timeline and [[Replay|Threat-Replay]]**: how threat moved during a recorded fight.
-- **[[Threat Analytics|Threat-Analytics]]**: numbers about your recorded fights, comparisons against the same
-  enemy, and an export you copy yourself.
-- **[[Dungeon Focus|Dungeon-Focus]]**: in a pull with several mobs, the ones your group risks losing, as far as
-  the game lets an addon read them.
-- **Honest data**: the addon always says whether a number is read from the game, calculated, estimated or predicted,
-  and shows *Unknown* instead of guessing.
+> **Current version: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/latest).** Every feature
+> is tested offline on a simulated client. **Nothing has been verified in the real game yet.** See
+> [[Limits and Compatibility|Limits-and-Compatibility]].
 
 ## Start here
 
 | I want to… | Read |
 |---|---|
-| Install it | [[Installation|Installation]] |
-| See what it looks like | [[Interface tour|Interface-Tour]] |
-| Understand the threat list | [[Threat Monitor|Threat-Monitor]] |
-| Understand the warnings and the advice | [[Alerts and Coach|Alerts-and-Coach]] |
-| Look at a past fight (from `v0.4.0`) | [[Combat Reports|Combat-Reports]] |
-| Compare fights and export them (from `v0.6.0`) | [[Threat Analytics|Threat-Analytics]] |
-| Watch the other mobs of a pull (from `v0.7.0`) | [[Dungeon Focus|Dungeon-Focus]] |
-| Use the addon's own enemy nameplates (from `v0.15.0`) | [[Plateswarden|Plateswarden]] |
-| Change its look, language or window | [[Settings|Settings]] |
-| Know who made it | [[About and credits|About]] |
-| See what I can type, and what the window does | [[Commands|Commands]] |
-| Know the limits and what is verified | [[Limits and Compatibility|Limits-and-Compatibility]] |
-| Know what the addon keeps and where | [[Privacy and Data|Privacy-and-Data]] |
-| Report a problem or suggest something | [[Reporting Bugs and Feedback|Reporting-Bugs-and-Feedback]] |
+| Install the addon | [Installation](https://github.com/Finland6738/azeroth-threatwarden/wiki/Installation) |
+| Get through my first fight with it | [First fight](https://github.com/Finland6738/azeroth-threatwarden/wiki/First-Fight) |
+| Understand the threat list | [Threat Monitor](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor) |
+| Know what to do as a **tank** | [Tank quick guide](https://github.com/Finland6738/azeroth-threatwarden/wiki/First-Fight#tank) |
+| Know what to do as a **damage dealer** | [Damage dealer quick guide](https://github.com/Finland6738/azeroth-threatwarden/wiki/First-Fight#damage-dealer) |
+| Know what to do as a **healer** | [Healer quick guide](https://github.com/Finland6738/azeroth-threatwarden/wiki/First-Fight#healer) |
+| Change colours, thresholds, alerts or language | [Settings](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings) |
+| Fix something that does not work | [Troubleshooting](https://github.com/Finland6738/azeroth-threatwarden/wiki/Troubleshooting) |
+
+## What it does
+
+| Feature | In one line | Page |
+|---|---|---|
+| Threat Monitor | everyone's threat on your target, the tank, your margin and a state: *Safe*, *Warning*, *Danger* or *Unknown* | [Threat Monitor](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor) |
+| Alerts and Coach | one warning when a risk begins, one short advice with its reason, abilities your character knows | [Alerts and Coach](https://github.com/Finland6738/azeroth-threatwarden/wiki/Alerts-and-Coach) |
+| Plateswarden | the addon's own enemy nameplates, with your threat, advice and call icons on each mob | [Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden) |
+| Dungeon Focus | the other mobs of a pull, sorted by risk, in the window or in a window of their own | [Dungeon Focus](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus) |
+| Combat Reports | every group fight recorded, with *Why did we lose aggro?* cards | [Combat Reports](https://github.com/Finland6738/azeroth-threatwarden/wiki/Combat-Reports) |
+| Threat Replay | how threat moved during a recorded fight, second by second | [Threat Replay](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Replay) |
+| Threat Analytics | numbers about your fights, comparisons and a text export you copy yourself | [Threat Analytics](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Analytics) |
+
+![An animated tour of the interface: the monitor, an aggro warning, tactical advice, the nameplates, the call icons, the Dungeon Focus, the report, the replay, Analytics and the themes](../curseforge/09-tour.gif)
+
+*Design preview, not a screenshot, with invented players and mobs.*
+
+## Reference and help
+
+- [[Commands|Commands]]: every `/atw` command, the key binding and the minimap button.
+- [[Interface tour|Interface-Tour]]: the window, its tabs and where each button leads.
+- [[Privacy and Data|Privacy-and-Data]]: what the addon keeps, and where.
+- [[Limits and Compatibility|Limits-and-Compatibility]]: what the game lets an addon read, and what is not verified.
+- [[Reporting Bugs and Feedback|Reporting-Bugs-and-Feedback]]: how to report a problem or suggest something.
+- [[Translating|Translating]]: add a language to the interface.
+- [[About and credits|About]].
+
+What changed in each version: the [Releases](https://github.com/Finland6738/azeroth-threatwarden/releases) page and the
+[changelog](https://github.com/Finland6738/azeroth-threatwarden/blob/main/CHANGELOG.md).

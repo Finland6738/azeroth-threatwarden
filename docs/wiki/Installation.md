@@ -1,21 +1,51 @@
 # Installation
 
-*Italiano: [[Installazione|Installation-it]]*
+Azeroth Threatwarden runs on **World of Warcraft: Forever** only (interface `16001`). It comes as two folders: the addon
+itself and **Plateswarden**, its own enemy nameplates, which you can switch off.
 
-> **`v1.0.0-rc.1` is a release candidate (pre-release) of `v1.0.0`, with the features of `v0.8.0`.** It has not been
-> verified in the real client ([[what is not verified|Limits-and-Compatibility]]).
+> **Not verified in the game yet.** The current version, `v0.18.0`, is tested offline on a simulated client only
+> ([[Limits and Compatibility|Limits-and-Compatibility]]).
 
-The latest release is [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0): the same features plus the role signals, the mob window, the Settings window, zero-clutter and the *Aggro lost* cards, not verified in game either.
+## Install from a release
 
-## From a release
+1. Open the [latest release](https://github.com/Finland6738/azeroth-threatwarden/releases/latest) and download the zip
+   `AzerothThreatwarden-….zip`. Do not take the *Source code* archives: they are not the addon.
+2. Extract **both** folders of the zip into `<WoW folder>/_forever_/Interface/AddOns/`:
+   - `AzerothThreatwarden`: the addon;
+   - `AzerothThreatwarden_Plateswarden`: its nameplates ([see below](#the-second-folder-plateswarden)).
+3. Start the game. At the character screen, open **AddOns** and check that *Azeroth Threatwarden* is enabled.
+4. Log in. The window opens by itself the first time; after that, type `/atw` to show or hide it.
 
-1. Download the zip of the latest release (`AzerothThreatwarden-….zip`, not the *Source code* archives) from
-   [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases). A release candidate is not marked
-   as *Latest*: take its zip from the [`v1.0.0-rc.1` pre-release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1).
-2. Extract every folder of the zip into `<WoW folder>/_forever_/Interface/AddOns/`: `AzerothThreatwarden` and, in the
-   releases from `v0.14.0`, also `AzerothThreatwarden_Plateswarden` ([see below](#the-second-folder-plateswarden)).
-3. Start the game; at the character screen, open *AddOns* and check that Azeroth Threatwarden is enabled.
-4. In game, type `/atw`. The window also opens by itself the first time you log in.
+Next: [[your first fight|First-Fight]].
+
+## The second folder: Plateswarden
+
+`AzerothThreatwarden_Plateswarden` is **Plateswarden**, the addon's own enemy nameplates. It is a separate addon that
+needs Azeroth Threatwarden, and it is on by default.
+
+- **Keep the game's nameplates:** untick *Azeroth Threatwarden: Plateswarden* in the **AddOns** list, then `/reload`.
+  Your settings are kept.
+- **Switch it off for now:** type `/atw pw off`, or use the Plateswarden card of [[Settings|Settings#plateswarden]].
+  No `/reload` needed.
+- **Check it:** `/atw pw` says whether it is on, and how to enable it when it is unticked.
+
+What it shows: [[Plateswarden|Plateswarden]].
+
+## Update
+
+Replace both folders with the ones from the new zip. Always take both from the **same** zip: Plateswarden refuses to
+run with another version of the addon, and `/atw pw` says so. Your settings and recordings are kept, and updated to the
+new version when needed ([[Privacy and Data|Privacy-and-Data]]).
+
+## Remove
+
+Delete the `AzerothThreatwarden` and `AzerothThreatwarden_Plateswarden` folders. The saved settings and recordings
+stay in the game's saved variables until you delete them there too.
+
+## Language
+
+The interface is in English, or in Italian in an Italian client. You can choose the language in
+[[Settings|Settings#language]].
 
 ## From the source code (testers)
 
@@ -27,28 +57,4 @@ python -I -X utf8 tools/fetch_libs.py
 python -I -X utf8 tools/install_addon.py
 ```
 
-3. In game, `/reload`. The script installs both folders.
-
-## The second folder: Plateswarden
-
-`AzerothThreatwarden_Plateswarden` is **Plateswarden**, the addon's own enemy nameplates: a separate addon that needs
-Azeroth Threatwarden. In the *AddOns* list it is the line *Azeroth Threatwarden: Plateswarden*: untick it to keep the
-game's nameplates, tick it again (then `/reload`) to get them back; its settings are kept either way. While it is
-loaded you can also turn it off from Threatwarden itself, without `/reload`. Plateswarden is on from `v0.15.0`.
-`/atw pw` turns it off and on, and says how to enable it when it is unticked. What it does is on [[Plateswarden|Plateswarden]].
-
-## Updating and removing
-
-To update, replace the folders with the new ones, both from the same zip: your settings are kept in the game's saved
-variables and are migrated if needed ([[Privacy and Data|Privacy-and-Data]]). To remove the addon, delete the
-`AzerothThreatwarden` and `AzerothThreatwarden_Plateswarden` folders.
-
-## Language
-
-English by default, Italian in an Italian client (`itIT`). You can choose the language in [[Settings|Settings]].
-
-![The threat monitor in English, theme Nebula, invented fight](../specs/mockups/previews/monitor-values-nebula.webp)
-
-![The threat monitor in Italian, theme Warden, invented fight](../specs/mockups/previews/monitor-values-warden-it.webp)
-
-*Design previews, not screenshots: drawn from the addon's own layout and texts, because the addon has not been run in the game yet ([all previews](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*
+3. In the game, type `/reload`. The script installs both folders.

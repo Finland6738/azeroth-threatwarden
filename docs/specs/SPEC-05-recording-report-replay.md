@@ -818,7 +818,7 @@ delle unità coinvolte nella finestra ±5 s (la prima, l'ultima, la più alta, q
 - **Anteprime** (ADR 0013, dati inventati, `tools/make_mockups.py`): `replay-values`, `replay-state`, `replay-unknown`,
   `replay-event` (un evento selezionato con la finestra ±5 s e i dati mancanti) e `report-timeline` (la card del
   report), in inglese e in italiano; `replay-values` anche in Aurora e Warden.
-- **Manuale**: la pagina *Threat Replay* (`docs/wiki/Threat-Replay.md` e `Threat-Replay-it.md`) con le anteprime: come si
+- **Manuale**: la pagina *Threat Replay* (`docs/wiki/Threat-Replay.md`, solo in inglese dall'ADR 0028) con le anteprime: come si
   apre, che cosa vogliono dire linea piena, tratteggiata e banda tratteggiata, i tasti, il combattimento, e i limiti (nulla
   si ricostruisce, nessuna causa, che cosa dipende dal probe); *Combat Reports* rimanda alla card *Timeline*.
 

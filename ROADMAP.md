@@ -54,7 +54,7 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
    (`step/m<N>-<k>-<name>`).
 2. Keep the step small; open an issue for anything outside it.
 3. Update in the same branch: `CHANGELOG.md`, the affected specs and ADRs, `README.md` and `README.it.md` when features
-   or status change, and **`docs/wiki/` in both languages for anything a user can see**; tick the step with a *Done*
+   or status change, and **`docs/wiki/` (English only) for anything a user can see**; tick the step with a *Done*
    note.
 4. Run `python -I -X utf8 tools/check_docs.py` and, from M1.3, `python -X utf8 Tests/run_tests.py`.
 5. Ship: `python -I -X utf8 tools/ship_step.py --title "M<N>: <summary>" --body-file <pr.md> --commit "<message>"`

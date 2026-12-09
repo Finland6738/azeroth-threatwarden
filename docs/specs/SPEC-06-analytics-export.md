@@ -403,7 +403,7 @@ was readable in this fight: only the context can be described.*
 
 - **Anteprime** (ADR 0013, dati inventati, `tools/make_mockups.py`): `analytics-overview`, `analytics-compare`,
   `report-analytics` e (M6.5) `export-box`, in inglese e in italiano; `analytics-compare` anche in Aurora e Warden.
-- **Manuale**: la pagina *Threat Analytics* (`docs/wiki/Threat-Analytics.md` e `Threat-Analytics-it.md`) con le
+- **Manuale**: la pagina *Threat Analytics* (`docs/wiki/Threat-Analytics.md`, solo in inglese dall'ADR 0028) con le
   anteprime: che cosa vuol dire ogni metrica e da dove viene, perché *Insufficient data* sotto il 50 %, che cosa si
   confronta e che cosa no, nessuna classifica; M6.5 aggiunge la sezione *Export* (formati, nomi, limiti, niente rete né
   chat). *Combat Reports* rimanda alla card *Analytics*; *Privacy and Data* dice che cosa può uscire con

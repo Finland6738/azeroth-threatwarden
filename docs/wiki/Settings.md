@@ -1,16 +1,24 @@
 # Settings
 
-*Italiano: [[Impostazioni|Settings-it]]*
-
 Open them with the **gear** in the title bar of the addon's window, with `/atw settings`, or with **Settings** in the
 right-click menu of the minimap button. The same page is in the game's own settings window, under *Options → AddOns →
 Azeroth Threatwarden*, if your client allows it. A change made in one place shows in the other, and every change is
 saved as you make it. It applies **at once**, except the font (complete after you restart the game) and the language
 (after a reload of the interface). The page scrolls with the mouse wheel.
 
-## The Settings window
+> **Not verified in the game yet.** Every card is tested offline on a simulated client only.
 
-> *From `v0.11.0`.* Not verified in game. Until `v0.10.0` Settings was a tab of the addon's window.
+| Card | What it sets |
+|---|---|
+| [Appearance](#appearance), [Accessibility](#accessibility), [Language](#language) | theme, font, colours, marks, language |
+| [Role profiles](#role-profiles) | which profile is in use, and whether it follows your group role |
+| [Window](#window), [Combat view](#combat-view) | the window, its height, and what steps aside in combat |
+| [Monitor](#monitor), [Dungeon Focus](#dungeon-focus), [Heatmap](#heatmap) | thresholds, reading rate, order, other mobs, tints |
+| [Plateswarden](#plateswarden) | the addon's nameplates, threat on them, advice and call icons |
+| [Alerts](#alerts), [Signals](#signals), [Advice](#advice) | warnings, sounds, the Coach and its tips |
+| [Recording](#recording), [Reset](#reset) | what is recorded, limits, and going back to the defaults |
+
+## The Settings window
 
 The settings have a **window of their own**: the Monitor window stays where it is, so you see each change on it.
 
@@ -30,10 +38,6 @@ While it is open, the Monitor window does not close by itself.
 
 ![The Settings window in two columns, theme Nebula](../specs/mockups/previews/settings-nebula.webp)
 
-![The Settings window in Italian, theme Warden](../specs/mockups/previews/settings-warden-it.webp)
-
-![The Monitor card in Italian, theme Warden](../specs/mockups/previews/settings-monitor-warden-it.webp)
-
 *Design previews, not screenshots: drawn from the addon's own layout and texts, because the addon has not been run in the game yet ([all previews](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*
 
 ## Appearance
@@ -46,15 +50,13 @@ Saved for the whole account.
 | Neon effects | on / off: glows and shadows; off gives a flat look | on |
 | Animations | on / off: fades and slides; off makes every change immediate | on |
 | Font | **Addon font** (Orbitron, Outfit, JetBrains Mono) or **Game font** | Addon font |
-| Colours | *from `v0.8.0`*: **Standard**, **Red-green friendly** or **Blue-yellow friendly** ([Accessibility](#accessibility)) | Standard |
-| Marks | *from `v0.8.0`*: **Icons and words**, **Words only** or **Icons only** ([Accessibility](#accessibility)) | Icons and words |
+| Colours | **Standard**, **Red-green friendly** or **Blue-yellow friendly** ([Accessibility](#accessibility)) | Standard |
+| Marks | **Icons and words**, **Words only** or **Icons only** ([Accessibility](#accessibility)) | Icons and words |
 
 A change of **font** is complete only after you **restart the game**: the game reads new font files only when it starts.
 The colours of the threat states do not change with the theme.
 
 ## Accessibility
-
-> **New in `v0.8.0`**, not verified in game.
 
 Two choices in the *Appearance* card, under the theme, saved for the whole account (they are not part of the
 [role profiles](#role-profiles)). They apply at once, without a reload. Under *Colours* the card shows the four state
@@ -83,7 +85,7 @@ checked with a computer simulation, not by colour-blind players.
 
 ![The monitor with the red-green friendly palette, theme Warden](../specs/mockups/previews/monitor-redgreen-warden.webp)
 
-![The monitor in Italian with the blue-yellow friendly palette, theme Nebula](../specs/mockups/previews/monitor-blueyellow-nebula-it.webp)
+![The monitor with the blue-yellow friendly palette, theme Nebula](../specs/mockups/previews/monitor-blueyellow-nebula.webp)
 
 ### Marks
 
@@ -100,20 +102,18 @@ The small marks are the ones besides the state badge.
 | the footer (data quality) | words | words | a warning icon when the data is old or poor, else nothing |
 
 In a narrow window a word that has no room is left out (the role first, then *Aggro*); **the tooltip always says it**.
-With *Icons only* the footer's words are in its tooltip. During the [demo](Threat-Monitor#demo-mode) the footer keeps
+With *Icons only* the footer's words are in its tooltip. During the [[demo|Threat-Monitor#demo-mode]] the footer keeps
 saying that the fight is invented.
 
 ## Language
 
 **Automatic** (follows the language of your game: English, or Italian in an Italian client), **English** or
-**Italiano**. From `v0.8.0` the card lists every language the addon has a file for, each under its own name, on more
+**Italiano**. The card lists every language the addon has a file for, each under its own name, on more
 than one row if needed; a language may be partial, and shows in English what it lacks ([[Translating]] explains how to
 add one). The change takes effect after a reload of the interface: press **Reload now** (it is active only when the
 choice differs from the language on screen) or type `/reload`.
 
 ## Role profiles
-
-> **New in `v0.8.0`**, not verified in game.
 
 Three profiles, one for each role of the game: **Tank**, **Healer** and **Damage**. A profile holds the settings that
 depend on what you do in a group; the *Profile* card, right after *Language*, shows which one is in use and lets you
@@ -123,15 +123,12 @@ change it. The profiles are shared by all your characters; the profile in use is
 |---|---|
 | the Warning and Danger thresholds, the order of the list, *Pin me on top* | language, theme, effects, animations, font |
 | the alerts: on or off, message, visual effect, sound, cooldown, alerts about others, your pet, alerts about other mobs | the window, the minimap button |
-| the Threat Coach, *Track other mobs*, the role signals (from `v0.12.0`) | reads per second, units per read, when the window shows, *Follow the target of a friend* |
-| the heatmap (from `v0.8.0`) | how many mobs are followed, the nameplates, the recording |
+| the Threat Coach, *Track other mobs*, the role signals | reads per second, units per read, when the window shows, *Follow the target of a friend* |
+| the heatmap | how many mobs are followed, the nameplates, the recording |
 
 **What a new profile holds.** The thresholds are 82 % and 91 % for every role. *Pin me on top* is on for Healer and
 Damage (you look for your own row) and off for Tank. *Alerts about other mobs* is on for Tank (a tank wants to know about
 loose mobs) and off for the others. The rest is the same as the defaults of the cards.
-
-**When you update** from `v0.7.0` or earlier, your settings of today are copied into all three profiles: nothing on
-screen changes until you change a profile yourself.
 
 | On the card | What it does |
 |---|---|
@@ -151,7 +148,7 @@ one of your role, or **Damage** without a role. The addon never guesses the role
 
 **Never in combat.** A change asked during a fight (by the role or by you) waits for the end of the fight, and the card
 says *Applies after combat*: the thresholds of a fight stay the ones its recording keeps. During the
-[demo](Threat-Monitor#demo-mode) the role does not change the profile.
+[[demo|Threat-Monitor#demo-mode]] the role does not change the profile.
 
 ## Window
 
@@ -161,37 +158,33 @@ Saved for each character, except the minimap button (whole account).
 |---|---|---|
 | Lock the window | the window cannot be moved or resized (also the lock in the title bar, `/atw lock`) | off |
 | Window scale | 50 % to 200 %, in steps of 5 %; it applies when you release the slider | 100 % |
-| Auto height | the Monitor window is [as high as its rows](Threat-Monitor#the-height-of-the-window); resizing it by the corner turns this off | on |
+| Auto height | the Monitor window is [as high as its rows](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#the-height-of-the-window); resizing it by the corner turns this off | on |
 | Rows at most | with *Auto height*, the most rows it makes room for, from 3 to 25; saved when you release the slider | 10 |
 | Show minimap button | shows or hides the button on the minimap | on |
-| Reset window | position, size and scale back to the defaults, *Auto height* on again, the window in the centre (like `/atw reset`); the [mob window](Dungeon-Focus#a-window-of-its-own) goes back beside it and the [Settings window](#the-settings-window) to its proportional size in the centre | — |
+| Reset window | position, size and scale back to the defaults, *Auto height* on again, the window in the centre (like `/atw reset`); the [mob window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus#a-window-of-its-own) goes back beside it and the [Settings window](#the-settings-window) to its proportional size in the centre | — |
 
 ## Combat view
 
-> **New in `v0.9.0`**, not verified in game.
-
-The *Combat view* card, right after *Window*, sets the [zero-clutter](Threat-Monitor#zero-clutter) of the window: when
+The *Combat view* card, right after *Window*, sets the [[zero-clutter|Threat-Monitor#zero-clutter]] of the window: when
 it shows by itself and which parts step aside. Saved for the whole account; *Pull bar* and *Coach strip* are also kept
 in your [role profile](#role-profiles).
 
 ![The Combat view card, theme Nebula: the top and the page scrolled down](../specs/mockups/previews/settings-combat-view-nebula.webp)
-
-![The Combat view card in Italian, theme Warden](../specs/mockups/previews/settings-combat-view-warden-it.webp)
 
 | Option | What it does | Choices | Default |
 |---|---|---|---|
 | Show the window | when the window opens and closes by itself (it replaces *When the window shows* of the Monitor card) | In group or combat, In combat only, Always, Manually | In group or combat |
 | Hide after combat | seconds between the end of a fight and the closing of the window; 0 closes at once. Dimmed with *Always* and *Manually* | 0 to 60 s | 10 s |
 | Minimal view in combat | tabs, list header and footer step aside during a fight | on / off | on |
-| Pull bar | *Smart* hides the [pull bar](Dungeon-Focus) where it is not useful; *Always* keeps it. Dimmed while *Track other mobs* is off | Smart, Always | Smart |
-| Coach strip | *Smart* gives the [strip](Alerts-and-Coach) no room when you are alone until it has something to say; *Always* keeps it. Dimmed while the Coach and the alert message are off | Smart, Always | Smart |
+| Pull bar | *Smart* hides the [pull bar](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus) where it is not useful; *Always* keeps it. Dimmed while *Track other mobs* is off | Smart, Always | Smart |
+| Coach strip | *Smart* gives the [strip](https://github.com/Finland6738/azeroth-threatwarden/wiki/Alerts-and-Coach) no room when you are alone until it has something to say; *Always* keeps it. Dimmed while the Coach and the alert message are off | Smart, Always | Smart |
 
 - **In combat only**: the window opens when a fight starts, alone or in a group (joining a group does not open it), and
   closes after the delay, in a group too. Only a window it opened itself is closed: one you opened stays. At login it is
   closed.
 - The other three choices are those of [when the window shows](#monitor).
 - The line **Smart, now:** says what the *Smart* rules do in your group and with your role at this moment. Which parts
-  go and why is in [Zero-clutter](Threat-Monitor#zero-clutter).
+  go and why is in [[Zero-clutter|Threat-Monitor#zero-clutter]].
 - Out of combat every choice applies **at once**. During a fight a part can only come back: what a choice takes away
   waits for the next fight, and the card says *Applies at the next fight*.
 - The three [role profiles](#role-profiles) start with *Smart* for both parts.
@@ -199,7 +192,7 @@ in your [role profile](#role-profiles).
 ## Monitor
 
 Saved for the whole account. Every change applies at once, also to a
-[demo](Threat-Monitor#demo-mode) or a fight in progress.
+[[demo|Threat-Monitor#demo-mode]] or a fight in progress.
 
 ![The Monitor card of Settings, theme Nebula: the top and the page scrolled down](../specs/mockups/previews/settings-monitor-nebula.webp)
 
@@ -209,11 +202,11 @@ Saved for the whole account. Every change applies at once, also to a
 | Danger threshold | from this share, **Danger** | 60 % to 100 % | 91 % |
 | Reads per second | how often the threat is read in combat: a higher rate reacts sooner and costs more | 2 to 10 Hz | 5 Hz |
 | Units per read | how many units are read each time; in a larger group the others are read in turn (you, your pet, the tanks and who holds the mob every time) | 5 to 40 | 40 |
-| When the window shows | see below; from `v0.9.0` it moves to the [Combat view card](#combat-view) | In group or combat, Always, Manually | In group or combat |
+| When the window shows | on the [Combat view card](#combat-view) | In group or combat, Always, Manually | In group or combat |
 | Order of the list | *Percentage*, *Absolute threat*, *Risk*, *Recent change* (also the **Sort** button of the list) | | Percentage |
 | Pin me on top | your row comes first (also **Me on top** in the list) | on / off | off |
 | Follow the target of a friend | with a friendly target (the tank), the monitor shows the enemy it targets | on / off | on |
-| Start the demo | plays an invented fight, to try these settings ([demo mode](Threat-Monitor#demo-mode)) | button | |
+| Start the demo | plays an invented fight, to try these settings ([demo mode](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#demo-mode)) | button | |
 
 Danger stays at least 5 points above Warning: moving one slider pushes the other. The thresholds, the rate and the
 number of units are provisional until they are tuned in the game.
@@ -230,30 +223,26 @@ Opening or closing by itself never changes what you chose by hand.
 
 ## Dungeon Focus
 
-> **New in `v0.7.0`**, not verified in game.
-
 Below *Monitor*. What it shows is on [[Dungeon Focus|Dungeon-Focus]]. Saved for the whole account, except the two
-*Mob window* options (from `v0.11.0`), saved for each character.
+*Mob window* options, saved for each character.
 
 | Option | What it does | Choices | Default |
 |---|---|---|---|
 | Track other mobs | the pull bar and the list of the other mobs, in combat; off, nothing of them is read | on / off | on |
 | Mobs followed | how many mobs at once, the monitored one included; saved when you release the slider | 2 to 12 | 8 |
 | Use enemy nameplates | finds mobs through the enemy nameplates; it shows mobs only while the game's enemy nameplates are on | on / off | on |
-| Count hostile nameplates before a pull | the [line before a pull](Dungeon-Focus#before-a-pull); switched off in `v0.14.0` | on / off | off |
-| Mob window | the list of the mobs gets [a window of its own](Dungeon-Focus#a-window-of-its-own), so players and mobs are both on screen; off, the list takes the place of the threat list when you open it | on / off | off |
+| Count hostile nameplates before a pull | the [line before a pull](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus#before-a-pull); switched off for now | on / off | off |
+| Mob window | the list of the mobs gets [a window of its own](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus#a-window-of-its-own), so players and mobs are both on screen; off, the list takes the place of the threat list when you open it | on / off | off |
 | Mob window: auto height | the mob window is as high as its mobs, up to [Rows at most](#window); a resize by hand turns it off. Dimmed while *Mob window* is off | on / off | on |
 
 ## Heatmap
 
-> **New in `v0.8.0`**, not verified in game.
-
 Below *Dungeon Focus*. Both options are part of the [role profiles](#role-profiles). What they show is on
-[Threat Monitor → The heatmap](Threat-Monitor#the-heatmap).
+[[Threat Monitor → The heatmap|Threat-Monitor#the-heatmap]].
 
 | Option | What it does | Default |
 |---|---|---|
-| Colour the monitor rows | each row of the monitor gets a light tint of its state (in the [[Dungeon Focus|Dungeon-Focus]] list only Warning and Danger); the icon and the word stay, an unknown row has none | on |
+| Colour the monitor rows | each row of the monitor gets a light tint of its state (in the [Dungeon Focus](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus) list only Warning and Danger); the icon and the word stay, an unknown row has none | on |
 | Mark the game's raid frames | marks over the game's own party and raid frames for Warning, Danger and aggro on a non-tank, drawn on top of them without changing them | **off** |
 
 Under the second option the card says what it found: *Raid frames found: 25*, *The game's raid frames are not shown*
@@ -267,8 +256,6 @@ the game yet. Turning them off takes effect at once, without a reload; the tint 
 
 ## Plateswarden
 
-> **From `v0.15.0`.** Not verified in the game.
-
 Below *Heatmap*. Saved for the whole account, not part of the role profiles. What the plates show is on
 [[Plateswarden|Plateswarden]]. Every change applies at once.
 
@@ -280,11 +267,11 @@ Below *Heatmap*. Saved for the whole account, not part of the role profiles. Wha
 | Cast bar | the cast bar of the plates | on / off | on |
 | Size | how big the plates are | Small, Medium, Large | Medium |
 | Level | the level beside the name | on / off | on |
-| Colour health by threat risk | in combat, a plate with a badge takes its colour ([[Plateswarden|Plateswarden#your-threat-on-the-plates]]) | on / off | off |
+| Colour health by threat risk | in combat, a plate with a badge takes its colour ([Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#your-threat-on-the-plates)) | on / off | off |
 | Compact badge | the badge's icon alone, without the word | on / off | off |
-| Advice above the name | the Coach's short advice on each plate in Warning or Danger ([[Plateswarden|Plateswarden#your-threat-on-the-plates]]); needs the Coach, inactive while it is off | on / off | on |
-| Call icons on the plates | the [call icon](Plateswarden#call-icons) of a mob a non-tank has taken from the tank; from `v0.18.0` | on / off | on |
-| Call icons in the Dungeon Focus | the same icon before the mob's name, also at the top of the monitor; from `v0.18.0` | on / off | on |
+| Advice above the name | the Coach's short advice on each plate in Warning or Danger ([Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#your-threat-on-the-plates)); needs the Coach, inactive while it is off | on / off | on |
+| Call icons on the plates | the [call icon](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#call-icons) of a mob a non-tank has taken from the tank | on / off | on |
+| Call icons in the Dungeon Focus | the same icon before the mob's name, also at the top of the monitor | on / off | on |
 
 Below these two the card shows the **glossary** of the call icons, each with its name, and why
 there is no icon in the last fight: *No known tank* or *Mob identity hidden by the game*.
@@ -294,8 +281,6 @@ they are off), which other nameplate addon stops Plateswarden, and its limits. W
 *AddOns* list, the card only says how to enable it; your choices stay saved.
 
 ## Alerts
-
-> **New in `v0.3.0`**, not verified in game.
 
 Saved for the whole account, below *Monitor*. What the alerts are is on [[Alerts and Coach|Alerts-and-Coach]]. Every
 change applies at once.
@@ -311,7 +296,7 @@ change applies at once.
 | Cooldown | how long the same alert about the same unit waits before it comes again; saved when you release the slider | 3 to 30 s | 8 s |
 | Alerts about others | alerts about other players | When I tank, Always, Never | When I tank |
 | Your pet takes the mob | the alert when your pet takes the enemy in a group with a tank | on / off | on |
-| Alerts about other mobs | *from `v0.7.0`*: [alerts about the other mobs](Alerts-and-Coach#alerts-about-other-mobs) of a pull, besides the monitored one | on / off | off |
+| Alerts about other mobs | [alerts about the other mobs](https://github.com/Finland6738/azeroth-threatwarden/wiki/Alerts-and-Coach#alerts-about-other-mobs) of a pull, besides the monitored one | on / off | off |
 | Go to the Monitor card | the alerts use the Warning and Danger thresholds of *Monitor*; the card says them | button | |
 | Threat Coach | the advice in the strip | on / off | on |
 
@@ -321,8 +306,7 @@ alerts about one unit, see [[Alerts and Coach|Alerts-and-Coach#muting]].
 
 ## Signals
 
-> **New in `v0.12.0`.** Not verified in the
-> game. The card is there only with the *Alerts* card and the Threat Coach on.
+> The card is there only with the *Alerts* card and the Threat Coach on.
 
 Saved in the active [[profile|Settings#role-profiles]], right after *Alerts*. What the signals are, and what they
 cannot be, is on [[Alerts and Coach|Alerts-and-Coach#role-signals]]. Every change applies at once.
@@ -345,8 +329,7 @@ combat log or name abilities are not available. The profile's *Reset to preset* 
 
 ## Advice
 
-> **New in `v0.16.0`.** Not verified in the game. The card is there only with the
-> *Alerts* card and the Threat Coach on.
+> The card is there only with the *Alerts* card and the Threat Coach on.
 
 Saved in the active [[profile|Settings#role-profiles]], after *Signals*. What the advice shows is on
 [[Alerts and Coach|Alerts-and-Coach#class-aware-advice]]. Every change applies at once.
@@ -369,14 +352,12 @@ inactive.
 
 ### Tactical advice group
 
-> **New in `v0.17.0`.** Not verified in the game.
-
 Inside the *Advice* card, under the threat tools; saved in the active profile like the rest of the card. What each rule
 does is on [[Alerts and Coach|Alerts-and-Coach#tactical-advice]]. Every change applies at once.
 
 | Option | What it does | Default |
 |---|---|---|
-| Tactical advice | all the tactical rules; off, the Coach is the one of `v0.16.0` | on |
+| Tactical advice | all the tactical rules; off, the Coach gives threat advice only | on |
 | Interrupt a casting mob (everyone) | *Interrupt*, with an interrupt, a silence or a stun | on |
 | Control a mob on another (damage, healer) | *Control* a mob that hits someone who is not a tank | on |
 | Weaken an elite (everyone) | *Weaken* an elite or boss held by a tank | on |
@@ -388,8 +369,6 @@ your character knows and that it cannot know whether a mob can be affected, and 
 the Plateswarden plates that read threat.
 
 ## Recording
-
-> **New in `v0.4.0`**, not verified in game.
 
 Saved for the whole account, below *Alerts*. What the recordings are is on [[Combat Reports|Combat-Reports]]. Every
 change applies at once.
@@ -403,7 +382,7 @@ change applies at once.
 | Recording rate | how many times a second the readings are saved; saved when you release the slider | 1 to 5 Hz | 2 Hz |
 | Keep at most | how many recordings are kept | 5 to 100 | 25 |
 | Size limit | the estimated space they may take, in steps of 0.5 MB | 0.5 to 8 MB | 2 MB |
-| Notice after a fight | a line in the window with *Open report*; never in chat, never a sound. On by default (an update from `v0.7.0` turns it on once) | on / off | on |
+| Notice after a fight | a line in the window with *Open report*; never in chat, never a sound. On by default | on / off | on |
 | Delete all recordings | removes every closed recording; asks for a second click within 8 seconds | button | |
 
 Past the number or the size limit the **oldest recordings are removed at once**. The card says how much space the
@@ -414,7 +393,7 @@ recordings take (an estimate) and reminds you that they keep the names of your c
 **Reset settings** puts the appearance, the language, the minimap button, the monitor settings, the alerts and Coach
 and the recording settings back to the defaults, and drops the damaged data the addon had set aside for bug reports. It
 asks for a second click, within a few seconds. Your recordings are not deleted here; the window's place is reset with
-*Reset window*. From `v0.8.0`, with the [role profiles](#role-profiles), the settings of a profile go back to what the
+*Reset window*. With the [role profiles](#role-profiles), the settings of a profile go back to what the
 profile in use holds when new, and the other two profiles are not touched.
 
 ## Read-only data

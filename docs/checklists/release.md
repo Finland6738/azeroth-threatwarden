@@ -185,7 +185,7 @@ Read them against what the probe and the checklists **showed**, not against what
 
 | # | Check | Result |
 |---|---|---|
-| 10.1 | [*Limits and Compatibility*](../wiki/Limits-and-Compatibility.md) in both languages: client and build, what can be read, the probe answers, *What is verified*, the limits of the parts, performance, other addons | |
+| 10.1 | [*Limits and Compatibility*](../wiki/Limits-and-Compatibility.md) (English): client and build, what can be read, the probe answers, *What is verified*, the limits of the parts, performance, other addons | |
 | 10.2 | `README.md` and `README.it.md`: the status and *Limits* say the same | |
 | 10.3 | [`docs/curseforge.md`](../curseforge.md): every box of *Before publishing*; every feature that did not work removed; no *tested* or *works in raids* without a run that shows it; screenshots only from the game, names hidden | |
 | 10.4 | Anything to change goes in a pull request **before** the tag | |

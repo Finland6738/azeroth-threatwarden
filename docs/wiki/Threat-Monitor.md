@@ -1,15 +1,21 @@
 # Threat Monitor
 
-*Italiano: [[Monitor della threat|Threat-Monitor-it]]*
+> **Not verified in the game yet.** Which threat data WoW Forever gives an addon is still to be checked, so the
+> monitor is made for every answer: values, *state only*, or *Unknown* with the reason. The thresholds and the reading
+> rate are provisional.
 
-> **New in `v0.2.0`, not verified in game.** Which threat data WoW Forever really gives an addon is still being
-> checked (the M0 probe and the in-game checks are open), so the monitor is made for every answer: values, *state only*
-> or unknown, with the reason. Thresholds and reading rate are provisional.
+## At a glance
+
+| What you see | What it means | What to do |
+|---|---|---|
+| a row per player, with a bar and a percentage | their threat on the mob; 100 % pulls aggro | watch your own row, the one with a ring |
+| **Safe**, **Warning**, **Danger** or **Unknown** | how close each one is to taking the mob | ease off at Warning, stop for a moment at Danger |
+| `?`, a dashed bar, or `—` | the game gave no number, or only the state | hold the mouse over the row to read why |
 
 The **Monitor** tab shows who threatens the mob you are fighting. It reads the game while you are in combat, a mob is
 monitored and the window is open on this tab. By default the window opens by itself when a fight starts or you join a
-group ([when the window shows](Settings#monitor)); thresholds, rate, order and the rest are in the
-[Monitor card of Settings](Settings#monitor).
+group ([[when the window shows|Settings#monitor]]); thresholds, rate, order and the rest are in the
+[[Monitor card of Settings|Settings#monitor]].
 
 ![The monitor with threat values: one damage dealer in WARNING, one in DANGER](../specs/mockups/previews/monitor-values-nebula.webp)
 
@@ -23,10 +29,8 @@ group ([when the window shows](Settings#monitor)); thresholds, rate, order and t
 - **Margin**: for a damage dealer or healer, how far you are from 100 % (taking aggro); for the tank, how far the
   second one is from 100 %.
 
-Since `v0.3.0` a strip with [[alerts and advice|Alerts-and-Coach]] sits under the header. From `v0.7.0` (not
-verified in game), in a pull with several mobs a bar under the header opens the [[Dungeon Focus|Dungeon-Focus]], and a pin
-next to the mob's name marks a mob you chose to follow from its list. The **Mobs button** in the title bar (from
-`v0.11.0`) opens that list, or [the mob window](Dungeon-Focus#a-window-of-its-own) if you turned it on: then the
+A strip with [[alerts and advice|Alerts-and-Coach]] sits under the header. In a pull with several mobs a bar under the header opens the [[Dungeon Focus|Dungeon-Focus]], and a pin
+next to the mob's name marks a mob you chose to follow from its list. The **Mobs button** in the title bar opens that list, or [[the mob window|Dungeon-Focus#a-window-of-its-own]] if you turned it on: then the
 players and the mobs are on screen together.
 
 ## The list
@@ -55,11 +59,11 @@ at once when someone enters Danger. Both choices are saved. When the list does n
 
 ## The height of the window
 
-**Auto height** (on, in the [Window card](Settings#window)) makes the window as high as what it shows: from 3 rows to
+**Auto height** (on, in the [[Window card|Settings#window]]) makes the window as high as what it shows: from 3 rows to
 **Rows at most** (10, you can choose 3 to 25). With more units than that, the last line says *+N more*. The top edge
 stays where you put the window and it grows downward; near the bottom of the screen it moves up only as much as needed
 and goes back when it gets lower. It grows at once; in a fight it gets lower **2 seconds** later, so a member who leaves
-and comes back does not make it jump, and out of combat at once. With the [Dungeon Focus](Dungeon-Focus) list open it
+and comes back does not make it jump, and out of combat at once. With the [[Dungeon Focus|Dungeon-Focus]] list open it
 follows the mobs of that list. **Resize it by the dashed corner** and *Auto height* turns off, keeping your size; turn it
 on again in Settings or with `/atw reset`. The Reports tab and the Settings window keep their own sizes.
 
@@ -74,12 +78,9 @@ on again in Settings or with `/atw reset`. The Reports tab and the Settings wind
 
 The thresholds come from play: from **82 %** a damage dealer or a healer eases off (fewer casts, less damage or
 healing, or lower spell ranks), from **91 %** they stop damage or healing for a moment; the
-[[alerts and the Coach|Alerts-and-Coach]] say so. You can change them in [Settings](Settings#monitor); if you had never
-changed them, the old 80 % and 95 % became 82 % and 91 % with this version, while thresholds you chose stay yours. A state rises at once and falls only after a second, so it does not flicker.
+[[alerts and the Coach|Alerts-and-Coach]] say so. You can change them in [[Settings|Settings#monitor]]. A state rises at once and falls only after a second, so it does not flicker.
 
 ## The heatmap
-
-> **New in `v0.8.0`**, not verified in game.
 
 ![The heatmap of the rows: a tint of each state, stronger near the next one](../specs/mockups/previews/monitor-heat-nebula.webp)
 
@@ -116,7 +117,7 @@ that replace the game's raid frames get no marks.
 > **The risk, said plainly.** The game's raid frames are protected code. An addon that writes into them can make the
 > game block an action ("*action blocked by an addon*") or break the frames in combat; this one only reads them and
 > should not, but it has **not been tried in the game yet**. If the game ever reports a problem with an addon while the
-> marks are on, **turn them off**: [Settings → Heatmap](Settings#heatmap) → *Mark the game's raid frames*. `/atw debug`
+> marks are on, **turn them off**: [[Settings → Heatmap|Settings#heatmap]] → *Mark the game's raid frames*. `/atw debug`
 > (section *Heatmap*) counts any blocked or forbidden action seen while the marks are on; please include it in a
 > [[bug report|Reporting-Bugs-and-Feedback]]. If the game blames the marks even once, the option will be removed and the
 > tint of the rows stays.
@@ -142,10 +143,8 @@ stay, marked as stale, under *Combat ended*. A dead or vanished enemy shows *Tar
 
 ## Zero-clutter
 
-> **New in `v0.9.0`**, not verified in game.
-
 The window shows what helps now and puts the rest away. Everything is set on the
-[Combat view card](Settings#combat-view).
+[[Combat view card|Settings#combat-view]].
 
 **The minimal view in combat.** From the start of a fight to its end, on the Monitor tab, the tabs, the list header and
 the footer are out. The title bar (move, lock, close), the mob, your state, the rows and the Coach strip stay. The
@@ -173,9 +172,9 @@ fight starts. During the [demo](#demo-mode) only the minimal view applies, so th
   the fight. Its tooltip says what is hidden and why.
 - Type **`/atw view`**: the same. With nothing hidden it opens the Combat view settings.
 - `/atw focus` (and the Mobs button) brings back the pull bar and opens its list, or the
-  [mob window](Dungeon-Focus#a-window-of-its-own), which steps aside with the bar.
+  [[mob window|Dungeon-Focus#a-window-of-its-own]], which steps aside with the bar.
 - To keep them for good: turn *Minimal view in combat* off, or set *Pull bar* or *Coach strip* to *Always* on the
-  [Combat view card](Settings#combat-view).
+  [[Combat view card|Settings#combat-view]].
 
 ![Alone in combat: the Coach strip has no room, and the tooltip of the eye button says why](../specs/mockups/previews/monitor-minimal-solo-warden.webp)
 
@@ -202,18 +201,12 @@ looks like and to try the settings.
 ## The footer and the title bar
 
 The footer says how old the data is and how many reads of the last 10 s were usable
-(*0.2 s ago · 96 % valid (10 s)*). At its right, **Last fight** opens the [report](Combat-Reports) of your latest
+(*0.2 s ago · 96 % valid (10 s)*). At its right, **Last fight** opens the [[report|Combat-Reports]] of your latest
 finished fight; where the words do not fit it is a small clock icon. It is greyed, and its tooltip says why, while
 there is no finished fight. If the footer's text is cut, hold the mouse over it to read it all. The pill in the title bar
 says *Idle*, *Live*, *State only*, *Unavailable* or *Demo*.
 
-From `v0.8.0` you can choose colour-blind friendly state colours and show the small marks as words only or icons only:
-[Settings → Accessibility](Settings#accessibility).
-
-The interface is also in Italian:
-
-![The monitor in Italian, theme Aurora](../specs/mockups/previews/monitor-values-aurora-it.webp)
-
-![Demo mode in Italian, theme Warden](../specs/mockups/previews/monitor-demo-warden-it.webp)
+You can choose colour-blind friendly state colours and show the small marks as words only or icons only:
+[[Settings → Accessibility|Settings#accessibility]].
 
 *Design previews, not screenshots: drawn from the addon's own layout and texts, with an invented fight, because the addon has not been run in the game yet ([all previews](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*

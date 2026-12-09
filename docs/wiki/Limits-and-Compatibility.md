@@ -1,17 +1,13 @@
 # Limits and Compatibility
 
-*Italiano: [[Limiti e compatibilità|Limits-and-Compatibility-it]]*
+> **Nothing in this manual has been verified in the game yet, up to `v0.18.0`.** The addon is checked by offline tests
+> on a simulated client. The probe that asks the game which data it gives an addon has **not been run**, and neither
+> have the in-game checklists (M1 to M18) or the
+> [full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
 
-> **Nothing in this manual has been verified in the game, also in `v1.0.0-rc.1`.** The addon is checked by offline tests with a simulated
-> client. The probe that asks the game which data it gives an addon has **not been run**, and no in-game checklist
-> (M1 to M8) has been run, nor the [full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
-> Parts marked *from `v0.8.0`* arrived with that version and are not verified in the game either.
-
-The *Aggro lost* cards, *from `v0.10.0`*, are not verified in the game either: they rely on the holder changes the monitor
-sees in a group.
-
-Zero-clutter, *from `v0.9.0`*, is not verified in the game either: it relies on the group, the assigned role and the
-enemies the game lets an addon read.
+This page says what the addon can and cannot read, what depends on the game, and what is still to be checked. Every
+part of the addon is covered by it, including the *Aggro lost* cards (they rely on the holder changes the monitor sees
+in a group) and zero-clutter (it relies on the group, the assigned role and the enemies the game lets an addon read).
 
 ## Which game
 
@@ -83,27 +79,27 @@ game behaves as we assumed.
 | Project page that promises nothing unverified | draft written | not published |
 
 This holds for every part: monitor, alerts, coach, recording, report, timeline, replay, analytics, export, Dungeon
-Focus and settings, and, from `v0.8.0`, role profiles, heatmap, accessibility, the self-sizing window with its report
+Focus and settings, and role profiles, heatmap, accessibility, the self-sizing window with its report
 shortcuts, and new translations.
 
 ## Limits of single parts
 
-- **Role profiles** (from `v0.8.0`) follow the role your group assigns. Without a role, or when the game hides it, the
+- **Role profiles** follow the role your group assigns. Without a role, or when the game hides it, the
   profile stays as it is. They never change in combat.
-- **Raid frame marks** (from `v0.8.0`, off by default) draw on top of the game's own party and raid frames after reading
+- **Raid frame marks** (off by default) draw on top of the game's own party and raid frames after reading
   their position. They should not make the game block an action, but this has **not been tried in the game**: turn them
-  off if it ever does ([Threat Monitor](Threat-Monitor#the-heatmap)). They hide until the fight ends if the group
+  off if it ever does ([[Threat Monitor|Threat-Monitor#the-heatmap]]). They hide until the fight ends if the group
   changes during it, and other addons' frames get none.
-- **Colour-blind palettes** (from `v0.8.0`) were checked with a computer simulation, not by colour-blind players. A state
+- **Colour-blind palettes** were checked with a computer simulation, not by colour-blind players. A state
   is always an icon and a word.
-- **Languages**: English and Italian. A new language is one file ([[Translating|Translating]], from `v0.8.0`);
+- **Languages**: English and Italian. A new language is one file ([[Translating|Translating]]);
   alphabets other than Latin have not been tried.
-- **Window and shortcuts** (from `v0.8.0`): the self-sizing Monitor window, the menu on the minimap button, *Last fight*
+- **Window and shortcuts**: the self-sizing Monitor window, the menu on the minimap button, *Last fight*
   and the notice after a fight have not been seen in the game.
 
 ## Before a pull
 
-The [line before a pull](Dungeon-Focus#before-a-pull) is built but switched off until the probe (P13) says the game
+The [[line before a pull|Dungeon-Focus#before-a-pull]] is built but switched off until the probe (P13) says the game
 answers. It only counts hostile enemy nameplates that are not in combat, as a hypothesis. No addon can know before a
 pull a mob's distance or aggro radius, a patrol's path, or which mobs come together; zero counted does not mean safe;
 without the game's enemy nameplates there is nothing to count. Not verified in game: whether the count matches the
@@ -113,10 +109,10 @@ mobs that then join.
 
 Only offline estimates exist: no frame rate, time or memory figure comes from the game. In a 40-player raid at the
 default 5 reads a second the cost may be higher than we aim for; lower *Reads per second* or *Units per read* in
-[Settings](Settings#monitor) if the game feels slower. A very long recording appears after a moment, because the addon
+[[Settings|Settings#monitor]] if the game feels slower. A very long recording appears after a moment, because the addon
 builds it over several frames.
 
-## Not verified in `v1.0.0-rc.1`
+## Not verified yet
 
 Besides every row of the table above:
 
@@ -129,7 +125,7 @@ Besides every row of the table above:
 
 ## Plateswarden
 
-*From `v0.15.0`*, not verified in the game ([[Plateswarden|Plateswarden]]):
+*Not verified in the game* ([[Plateswarden|Plateswarden]]):
 
 - The enemy nameplates must be on, with the game's key: the addon never writes that option.
 - What the game draws inside its own enemy plate (quest marks, for example) is hidden with it.
@@ -141,7 +137,7 @@ Besides every row of the table above:
 
 ## Call icons
 
-*New in `v0.18.0`*, not verified in the game ([[Plateswarden|Plateswarden#call-icons]]):
+*Not verified in the game* ([[Plateswarden|Plateswarden#call-icons]]):
 
 - A player **without Threatwarden** sees no icon: nothing is sent to anyone and no game raid marker is set. Calling
   with the names works only among players who have the addon, in the same version.
@@ -156,7 +152,7 @@ Besides every row of the table above:
 
 ## Class-aware advice
 
-*New in `v0.16.0`*, not verified in the game
+*Not verified in the game*
 ([[Alerts and Coach|Alerts-and-Coach#class-aware-advice]]):
 
 - **Known:** which abilities of the addon's table your character knows; whether one is ready, usable or in range, only
@@ -169,7 +165,7 @@ Besides every row of the table above:
 
 ## Tactical advice
 
-*New in `v0.17.0`, not verified in the game*
+*Not verified in the game*
 ([[Alerts and Coach|Alerts-and-Coach#tactical-advice]]):
 
 - **Known:** which abilities of the table your character knows; whether a mob you follow is casting; whether the cast

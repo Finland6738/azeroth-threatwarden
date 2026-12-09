@@ -10,8 +10,8 @@ machines.
 
 ## Decision
 
-1. **CI** (`ci.yml`, job `Tests`): documentation checks (`tools/check_docs.py`: relative links, wiki sidebar, links and
-   Italian twins, ADR index, privacy scan for emails and personal paths, LF endings, the docs rule's own cases) and,
+1. **CI** (`ci.yml`, job `Tests`): documentation checks (`tools/check_docs.py`: relative links, wiki sidebar, links (Italian
+   twins until [ADR 0028](0028-the-wiki-is-in-english-only.md)), ADR index, privacy scan for emails and personal paths, LF endings, the docs rule's own cases) and,
    from milestone M1, the addon and package checks and the offline tests.
 2. **Long tests** (`long-tests.yml`): the slow scenarios, on changes to the threat pipeline and every Monday.
 3. **Docs rule** (`docs-check.yml`, job `Docs rule`): a pull request that changes `AzerothThreatwarden/` must also

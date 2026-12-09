@@ -21,8 +21,9 @@ owner asked for a real multilingual design, with English as the default and Ital
    being on the short list of intended ones.
 4. **Documentation**: README, ADRs, CONTRIBUTING, CHANGELOG, code, comments, commits, issues and pull requests in
    English; `README.it.md` is the Italian front page; the specification in `docs/specs/` is in **Italian**, with code
-   names, APIs and interface texts in English; **the user manual is bilingual**: every `docs/wiki/<Page>.md` has an
-   Italian twin `<Page>-it.md` with the same images, and `tools/check_docs.py` checks it.
+   names, APIs and interface texts in English; ~~**the user manual is bilingual**: every `docs/wiki/<Page>.md` has an
+   Italian twin `<Page>-it.md` with the same images, and `tools/check_docs.py` checks it.~~ *Amended by
+   [ADR 0028](0028-the-wiki-is-in-english-only.md) (2026-12-08): the user manual is in English only.*
 5. The `/atw debug` report is not translated: it is pasted into English bug reports. Names the game gives (mobs,
    zones, spells) are never translated by the addon.
 
@@ -51,3 +52,9 @@ language other than Italian may be partial (missing keys show in English; `tools
 number); `enUS` stays the base and `itIT` stays complete. Point 3 applies in full to `itIT`; for other languages the
 missing and identical-to-English checks do not apply. The translator guide is the wiki page
 [Translating](../wiki/Translating.md) ([SPEC-08 §7](../specs/SPEC-08-quality-probe-release.md#7-traduzioni-e-controlli-delle-lingue-m85)).
+
+## Update (2026-12-09): the wiki is in English only
+
+Point 4 is amended by [ADR 0028](0028-the-wiki-is-in-english-only.md), owner's decision of 2026-12-08: the user manual
+in `docs/wiki/` is in English only, and `tools/check_docs.py` fails if an Italian page `<Page>-it.md` comes back. The
+interface in English and Italian, `README.it.md` and the Italian specification are unchanged.

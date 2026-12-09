@@ -1,8 +1,8 @@
 # Instructions for development sessions
 
 The owner speaks Italian: talk to them in Italian. Code, comments, commits, pull requests, issues, README and ADRs are
-in English; the wiki is bilingual (every `docs/wiki/<Page>.md` has an Italian twin `<Page>-it.md`, same images, and
-`tools/check_docs.py` checks it); the specification in `docs/specs/` is in Italian; the interface is English by default
+in English; the wiki is in English only (no `docs/wiki/*-it.md` page, `tools/check_docs.py` checks it,
+[ADR 0028](docs/adr/0028-the-wiki-is-in-english-only.md)); the specification in `docs/specs/` is in Italian; the interface is English by default
 with Italian, one locale file each ([ADR 0009](docs/adr/0009-interface-and-documentation-languages.md)).
 
 ## Where things are
@@ -35,7 +35,7 @@ For every milestone step or fix:
 
 1. Branch from an up-to-date `main`: `step/m<N>-<k>-<name>` (or `fix/…`, `docs/…`, `chore/…`). Never commit to `main`.
 2. Do the work. In the same branch update `CHANGELOG.md`, the affected specs/ADRs (and the ADR index), `README.md` +
-   `README.it.md` when features or status change, `docs/wiki/` in both languages for anything user-visible, and the
+   `README.it.md` when features or status change, `docs/wiki/` (English) for anything user-visible, and the
    step's checkbox in its milestone file.
 3. Run `python -I -X utf8 tools/check_docs.py` and the addon tests (`python -X utf8 Tests/run_tests.py`, from M1.3).
 4. Write the pull request body (what and why, what was **not** verified in the real client) and ship **without asking**:

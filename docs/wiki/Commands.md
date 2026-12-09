@@ -1,7 +1,5 @@
 # Commands
 
-*Italiano: [[Comandi|Commands-it]]*
-
 Type a command in the game's chat box. `/atw` and `/threatwarden` are the same command. The answers appear only in your
 own chat window, in the addon's language; nothing is ever posted to other players.
 
@@ -12,27 +10,27 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw hide` | hides the window |
 | `/atw lock` | locks the window: it cannot be moved or resized |
 | `/atw unlock` | unlocks the window |
-| `/atw reset` | puts the window's position, size and scale back to the defaults, turns [Auto height](Threat-Monitor#the-height-of-the-window) on again and shows it in the centre; the [Settings window](Settings#the-settings-window) goes back to its proportional size |
-| `/atw settings` | opens the [Settings window](Settings#the-settings-window) |
-| `/atw about` | opens its [Info](About) page |
-| `/atw debug` | opens the [diagnostic report](Reporting-Bugs-and-Feedback), ready to copy (always in English) |
+| `/atw reset` | puts the window's position, size and scale back to the defaults, turns [Auto height](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#the-height-of-the-window) on again and shows it in the centre; the [Settings window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#the-settings-window) goes back to its proportional size |
+| `/atw settings` | opens the [Settings window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#the-settings-window) |
+| `/atw about` | opens its [Info](https://github.com/Finland6738/azeroth-threatwarden/wiki/About) page |
+| `/atw debug` | opens the [diagnostic report](https://github.com/Finland6738/azeroth-threatwarden/wiki/Reporting-Bugs-and-Feedback), ready to copy (always in English) |
 | `/atw help` | lists the commands |
-| `/atw demo` | starts [demo mode](Threat-Monitor#demo-mode), an invented fight (typed again, stops it) |
+| `/atw demo` | starts [demo mode](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#demo-mode), an invented fight (typed again, stops it) |
 | `/atw demo stop` | ends demo mode (`/atw demo off` too) |
-| `/atw mute` | mutes the [alerts](Alerts-and-Coach#muting) until the end of this fight, or of the next one; typed again, unmutes them |
-| `/atw reports` | opens the [Reports tab](Combat-Reports) |
-| `/atw replay` | opens the [Threat Replay](Threat-Replay) of the latest finished fight |
+| `/atw mute` | mutes the [alerts](https://github.com/Finland6738/azeroth-threatwarden/wiki/Alerts-and-Coach#muting) until the end of this fight, or of the next one; typed again, unmutes them |
+| `/atw reports` | opens the [Reports tab](https://github.com/Finland6738/azeroth-threatwarden/wiki/Combat-Reports) |
+| `/atw replay` | opens the [Threat Replay](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Replay) of the latest finished fight |
 | `/atw replay 2` | the replay of the second fight of the list (1 is the newest) |
-| `/atw focus` | from `v0.7.0`: opens the list of the [Dungeon Focus](Dungeon-Focus) (typed again, closes it); it says so when there is no other mob or the part is off in Settings. With the [mob window](Dungeon-Focus#a-window-of-its-own) on (from `v0.11.0`) it opens that window, or brings it to the front |
-| `/atw profile` | from `v0.8.0`: says which [role profile](Settings#role-profiles) is in use and where it comes from |
+| `/atw focus` | opens the list of the [Dungeon Focus](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus) (typed again, closes it); it says so when there is no other mob or the part is off in Settings. With the [mob window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus#a-window-of-its-own) on it opens that window, or brings it to the front |
+| `/atw profile` | says which [role profile](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#role-profiles) is in use and where it comes from |
 | `/atw profile tank` | chooses a profile by hand: `tank`, `healer` or `dps`; in combat it applies after the fight |
 | `/atw profile auto` | the profile follows the role your group gives you again |
-| `/atw view` | from `v0.9.0`: shows every part [zero-clutter](Threat-Monitor#zero-clutter) has hidden, until the end of the fight; with nothing hidden, opens the [Combat view card](Settings#combat-view) |
-| `/atw pw` | from `v0.15.0`: turns [Plateswarden](Plateswarden) off, or on again, and says what it is now; says how to enable it when it is unticked |
+| `/atw view` | shows every part [zero-clutter](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#zero-clutter) has hidden, until the end of the fight; with nothing hidden, opens the [Combat view card](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#combat-view) |
+| `/atw pw` | turns [Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden) off, or on again, and says what it is now; says how to enable it when it is unticked |
 | `/atw pw on`, `/atw pw off` | turns it on or off |
 
-Until its version, `/atw reports`, `/atw replay`, `/atw focus`, `/atw profile`, `/atw view` and `/atw pw`
-answer with the version that will bring them.
+A command whose part is switched off in your version answers with the version that brings it. An unknown word
+answers *Unknown command* and points to `/atw help`.
 
 ## Key binding
 
@@ -42,20 +40,20 @@ with no key set: it does the same as `/atw mute`. Its name is in the language of
 ## The window
 
 - It opens the first time you log in; afterwards it stays open or closed as you left it, for each character. It
-  can also open and close by itself ([when the window shows](Settings#monitor); from `v0.9.0` on the [Combat view card](Settings#combat-view)).
+  can also open and close by itself ([[when the window shows|Settings#monitor]]; on the [[Combat view card|Settings#combat-view]]).
 - **Move** it by dragging its title bar, **resize** it from the dashed corner at the bottom right. The lock button in
   the title bar stops both.
-- The **Monitor** tab is small, to sit over the game, and by default [as high as its rows](Threat-Monitor#the-height-of-the-window)
+- The **Monitor** tab is small, to sit over the game, and by default [[as high as its rows|Threat-Monitor#the-height-of-the-window]]
   (resizing it by the corner turns that off); **Reports** is larger. Each layout remembers its own size.
-- The **gear** in the title bar (from `v0.11.0`) opens the [Settings window](Settings#the-settings-window),
+- The **gear** in the title bar opens the [[Settings window|Settings#the-settings-window]],
   beside this one.
 - Reports and the replay open **without commands** too: the *Last fight* button of the Monitor, the menu below and the
-  *Reports* tab ([Interface tour](Interface-Tour#reports-replay-and-analytics-with-clicks-only)).
-- The pill in the title bar says what the [threat monitor](Threat-Monitor#the-footer-and-the-title-bar) is doing:
+  *Reports* tab ([[Interface tour|Interface-Tour#reports-replay-and-analytics-with-clicks-only]]).
+- The pill in the title bar says what the [[threat monitor|Threat-Monitor#the-footer-and-the-title-bar]] is doing:
   *Idle*, *Live*, *State only*, *Unavailable* or *Demo*.
 - `Esc` closes it, together with the addon's other windows. It can be shown, hidden, moved and resized in combat too.
-- The **Mobs button** in its title bar (from `v0.11.0`) opens the list of the
-  [Dungeon Focus](Dungeon-Focus), or shows and hides the [mob window](Dungeon-Focus#a-window-of-its-own). `Esc` closes
+- The **Mobs button** in its title bar opens the list of the
+  [[Dungeon Focus|Dungeon-Focus]], or shows and hides the [[mob window|Dungeon-Focus#a-window-of-its-own]]. `Esc` closes
   that window too, and the lock and `/atw reset` apply to both.
 
 ## Minimap button and Addon Compartment

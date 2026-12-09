@@ -1,8 +1,14 @@
 # Threat Analytics
 
-*Italiano: [[Analytics della threat|Threat-Analytics-it]]*
+> **Not verified in the game yet.** Analytics only reads the recordings.
 
-> **New in `v0.6.0`**, not verified in game.
+## At a glance
+
+| What you see | What it means | What to do |
+|---|---|---|
+| the **Analytics** card of a report | the numbers of one fight, each with its category | compare it with other fights against the same enemy |
+| the **Analytics** page | fights grouped by enemy, side by side | see what changed between attempts |
+| the **Export** box | a fight as text, already selected | press Ctrl+C and paste it where you want; replace names if you share it |
 
 Analytics describes your recorded fights with numbers you can check: one card in each [[report|Combat-Reports]], and a
 page that compares fights against the same enemy. It only reads the recordings: nothing is saved and nothing leaves
@@ -112,8 +118,6 @@ names stay**, and so do classes and roles, so the make-up of the group can still
 changed.
 
 ### Aggro losses in the export and the comparison
-
-> *From `v0.10.0`.* Not verified in game.
 
 The export of a fight and the comparison also carry the [[Aggro lost|Combat-Reports]] cards.
 

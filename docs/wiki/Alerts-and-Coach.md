@@ -1,9 +1,15 @@
 # Alerts and Coach
 
-*Italiano: [[Avvisi e Coach|Alerts-and-Coach-it]]*
+> **Not verified in the game yet.** Which threat data WoW Forever gives an addon, and whether the messages help in
+> a real fight, are still to be checked; the cooldown and the wording are provisional.
 
-> **New in `v0.3.0`, not verified in game.** Which threat data WoW Forever really gives an addon, and whether the
-> messages help in a real fight, are still to be checked; the cooldown and the wording are provisional.
+## At a glance
+
+| What you see | What it means | What to do |
+|---|---|---|
+| a coloured strip with a state badge | an **alert**: a risk has just begun | act on it: ease off, stop, or take the mob back |
+| an orange strip with a speech bubble | **advice** from the Coach, with its reason | hold the mouse over it to read why |
+| an ability icon after the advice | an ability your character knows that can help | use it if it is ready: the game's cooldown is on the icon |
 
 A **warning** when a risk begins, and one short **piece of advice** with its reason. Both appear in a strip of the
 [[Threat Monitor|Threat-Monitor]] tab, between the header of the enemy and the list. Nothing is ever written in chat,
@@ -58,9 +64,9 @@ alert says what the game shows, without numbers.
 
 ### Muting
 
-- `/atw mute`, or the [key you bind to it](Commands#key-binding), silences every alert **until the end of the current
+- `/atw mute`, or the [[key you bind to it|Commands#key-binding]], silences every alert **until the end of the current
   fight**; out of combat, until the end of the next one. Again to unmute sooner. A reload also ends it. The Coach is
-  not muted: it is text in the strip (turn it off in [Settings](Settings#alerts)).
+  not muted: it is text in the strip (turn it off in [[Settings|Settings#alerts]]).
 - **One unit**: right-click its row in the list and choose **Mute alerts about this unit** (again to unmute). It lasts
   until a reload, and no name is saved. Your own row has no such menu.
 
@@ -73,10 +79,8 @@ thing: turn off one of them. The addon never changes the game's setting.
 
 ## Alerts about other mobs
 
-> **New in `v0.7.0`**, not verified in game.
-
 By default the alerts speak only about the enemy the monitor follows. Turn on **Alerts about other mobs** in the
-[Alerts card](Settings#alerts) to be told about the other mobs of a pull too (the ones of the
+[[Alerts card|Settings#alerts]] to be told about the other mobs of a pull too (the ones of the
 [[Dungeon Focus|Dungeon-Focus]]), when the game lets an addon read them.
 
 | Alert | When | Who gets it |
@@ -97,7 +101,7 @@ By default the alerts speak only about the enemy the monitor follows. Turn on **
 
 One tip at a time for your role (tank, damage dealer or healer), for example *Threat rising: consider delaying your
 burst*, *Ease off: less damage, fewer casts or lower ranks* (from 82 %), *Very close to taking aggro: stop damage for a
-moment* (from 91 %; a healer reads *healing* instead of *damage*) or, for a tank, *the second may overtake you*. Every tip has its reason. Its own words never name an ability or a class (from `v0.16.0` it can show an
+moment* (from 91 %; a healer reads *healing* instead of *damage*) or, for a tank, *the second may overtake you*. Every tip has its reason. Its own words never name an ability or a class (it can show an
 [ability your character knows](#class-aware-advice), named by the game),
 and it says *Not enough data for advice* (with why) when the game does not give enough.
 
@@ -110,8 +114,6 @@ with unreadable data there is nothing to alert about.
 
 ## The Coach on the plates
 
-> **New in `v0.17.0`.** Not verified in the game.
-
 With [[Plateswarden|Plateswarden#your-threat-on-the-plates]] the Coach also speaks **on the plates**: above the name of
 each mob in Warning or Danger stands a short advice about that mob (*Ease off*, *Stop damage*, *Take it back*, *Margin
 shrinking*…), judged on that mob with the same rules as the strip and in the colour of its badge, at the same time on
@@ -121,7 +123,7 @@ advice off; with the Coach off there is none.
 
 ## Class-aware advice
 
-> **New in `v0.16.0`.** Not verified in the game; the [[Advice card|Settings#advice]] turns it off.
+> The [[Advice card|Settings#advice]] turns it off.
 
 In Warning and Danger the Coach can add to its advice **one ability your character knows**, for its threat. Its icon,
 with the game's own cooldown drawn on it, and its name (from the game, in the game's language) stand at the right of
@@ -159,8 +161,7 @@ and Warlock have no tool in it and get the general advice only. Turn the advice,
 
 ## Tactical advice
 
-> **New in `v0.17.0`.** Not verified in the game. The [[Advice card|Settings#advice]]
-> turns each rule off.
+> The [[Advice card|Settings#advice]] turns each rule off.
 
 Besides threat, the Coach can say one more thing about a mob: **a tool your character knows** that could help. It is
 always worded as a possibility (*you can*), never as a promise.
@@ -196,7 +197,6 @@ The per-class list of abilities is still to be checked in the game
 
 ## Role signals
 
-> **New in `v0.12.0`.** Not verified in the game.
 > Settings has a [[Signals card|Settings#signals]] for it, and the demo shows one of the tips.
 
 Four more tips for your role, from the same data the monitor already reads. They are **hypotheses** where the data

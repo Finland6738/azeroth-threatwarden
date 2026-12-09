@@ -2,8 +2,9 @@
 
   1. Every relative link in a tracked Markdown file points to an existing file (anchors are not checked).
   2. Every page of docs/wiki/ is listed in docs/wiki/_Sidebar.md, and wiki links ([[Text|Page]] or (Page)) resolve.
-     Every wiki page also has an Italian twin <Page>-it.md (ADR 0009) that shows the same images and links only to
-     Italian pages (apart from its language link to the English page); _Sidebar and _Footer hold both languages.
+     The wiki is in English only (ADR 0028): no Italian page <Page>-it.md; no [[Text|Page]] link inside a table row
+     (the | splits the cell); every link to a wiki page and its anchor exists; no relative link to a repository file
+     other than an image (the wiki sync publishes images only).
   3. The ADR index (docs/adr/README.md) lists every ADR file, and every listed ADR exists.
   4. Privacy: no tracked text file contains an email address (except GitHub noreply addresses) or a personal path
      (a drive letter path, /home/<name> or /Users/<name>).
@@ -79,69 +80,96 @@ def check_wiki(problems):
     for page in sorted(pages - {"_Sidebar", "_Footer"}):
         if page not in listed:
             problems.append(f"docs/wiki/{page}.md is not listed in docs/wiki/_Sidebar.md")
-    for page in sorted(pages):
-        text = read(f"docs/wiki/{page}.md").decode("utf-8")
-        refs = WIKI_LINK.findall(text) + re.findall(r"\]\(([A-Za-z0-9-]+)(?:#[^)]*)?\)", text)
-        for ref in refs:
-            if ref.split("#")[0] not in pages:
-                problems.append(f"docs/wiki/{page}.md: link to a missing wiki page -> {ref}")
 
 
-IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
-WIKI_REF = re.compile(r"\[\[(?:[^\]|]*\|)?([^\]]+)\]\]|\]\(([A-Za-z0-9-]+)(?:#[^)]*)?\)")
+WIKI_URL = "https://github.com/Finland6738/azeroth-threatwarden/wiki/"
+WIKI_TAG = re.compile(r"\[\[(?:[^\]|]*\|)?([^\]]+)\]\]")
+TABLE_WIKI_TAG = re.compile(r"\[\[[^\]]*\|[^\]]*\]\]")
+MD_LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
 
 
-def twin_problems(texts):
-    """texts: {page name: Markdown text} of the wiki. Returns the problems with the Italian twins: a page without its
-    -it twin (or a twin without its English page), a different set of images, or an Italian page that links to an
-    English one other than through its language line (the first line after the title that starts with 'English:')."""
+def anchor(heading):
+    """The anchor GitHub gives a heading: lower case, punctuation dropped, spaces to hyphens."""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", lambda m: m.group(1), heading.strip().lower())
+    text = re.sub(r"[`*_]", "", text)
+    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
+
+
+def wiki_problems(texts):
+    """texts: {page name: Markdown text} of docs/wiki. Returns what would break the published wiki (ADR 0028):
+    - an Italian page <Page>-it: the wiki is in English only;
+    - a [[Text|Page]] link inside a table row: the | splits the cell and the link shows as text;
+    - a relative Markdown link to a page, [Text](Page): it breaks where the page is served at /wiki (the Home, and the
+      sidebar shown there); write [[Text|Page]], or the full wiki address inside a table;
+    - a relative link to a repository file other than an image: the wiki sync publishes images only;
+    - a link (wiki tag, full wiki address or #anchor) to a page or an anchor that does not exist."""
     problems = []
+    anchors = {}
+    bodies = {}
+    for page, text in texts.items():
+        body = re.sub(r"```.*?```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+        anchors[page] = {anchor(m.group(1)) for m in re.finditer(r"^#{1,6}\s+(.+?)\s*#*$", body, re.M)}
+        bodies[page] = re.sub(r"`[^`\n]*`", "", body)
     for page in sorted(texts):
-        if page in ("_Sidebar", "_Footer"):
-            continue
+        where = f"docs/wiki/{page}.md"
         if page.endswith("-it"):
-            if page[:-3] not in texts:
-                problems.append(f"docs/wiki/{page}.md has no English page {page[:-3]}.md")
-                continue
-            body = "\n".join(l for l in texts[page].splitlines() if not l.startswith("*English:"))
-            for m in WIKI_REF.finditer(body):
-                ref = (m.group(1) or m.group(2)).split("#")[0]
-                if not ref.endswith("-it"):
-                    problems.append(f"docs/wiki/{page}.md: link to an English page -> {ref}")
-            continue
-        twin = texts.get(page + "-it")
-        if twin is None:
-            problems.append(f"docs/wiki/{page}.md has no Italian twin {page}-it.md")
-            continue
-        if set(IMAGE.findall(texts[page])) != set(IMAGE.findall(twin)):
-            problems.append(f"docs/wiki/{page}.md and {page}-it.md do not show the same images")
-    for page in ("_Sidebar", "_Footer"):
-        if page in texts and "-it" not in texts[page] and page == "_Sidebar":
-            problems.append("docs/wiki/_Sidebar.md does not list the Italian pages")
+            problems.append(f"{where}: the wiki is in English only (ADR 0028), remove the Italian page")
+        body = bodies[page]
+        for number, line in enumerate(body.splitlines(), 1):
+            if line.lstrip().startswith("|") and TABLE_WIKI_TAG.search(line):
+                problems.append(f"{where}:{number}: [[Text|Page]] inside a table breaks the cell, write"
+                                f" [Text]({WIKI_URL}Page)")
+        refs = [(m.start(), m.group(1)) for m in WIKI_TAG.finditer(body)]
+        for m in MD_LINK.finditer(body):     # a link may run over two lines
+            target, number = m.group(1), body.count("\n", 0, m.start()) + 1
+            if target.startswith(WIKI_URL):
+                refs.append((m.start(), target[len(WIKI_URL):]))
+            elif target.startswith("#"):
+                refs.append((m.start(), page + target))
+            elif re.match(r"^[A-Za-z0-9-]+(#.*)?$", target):
+                problems.append(f"{where}:{number}: relative page link ({target}) breaks on the wiki's front page,"
+                                " write [[Text|Page]] (or the full wiki address inside a table)")
+            elif not re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
+                problems.append(f"{where}:{number}: relative link {target} does not work on the published wiki,"
+                                " use the full GitHub address")
+        for start, ref in refs:
+            number = body.count("\n", 0, start) + 1
+            target, _, part = ref.strip().partition("#")
+            target = target.strip() or page
+            if target not in texts:
+                problems.append(f"{where}:{number}: link to a missing wiki page -> {ref}")
+            elif part and part.lower() not in anchors[target]:
+                problems.append(f"{where}:{number}: link to a missing anchor -> {ref}")
     return problems
 
 
-def check_twins(problems):
+def check_wiki_links(problems):
     folder = os.path.join(ROOT, "docs", "wiki")
-    texts = {}
-    for f in os.listdir(folder):
-        if f.endswith(".md"):
-            texts[f[:-3]] = read(f"docs/wiki/{f}").decode("utf-8")
-    problems.extend(twin_problems(texts))
-    # the check's own cases
-    img = "![a](../x.webp)"
+    texts = {f[:-3]: read(f"docs/wiki/{f}").decode("utf-8") for f in os.listdir(folder) if f.endswith(".md")}
+    problems.extend(wiki_problems(texts))
+    # the check's own cases: (pages, expected number of problems)
+    url = WIKI_URL
     cases = [
-        ({"Home": img, "Home-it": img}, 0),
-        ({"Home": img}, 1),
-        ({"Home": img, "Home-it": ""}, 1),
-        ({"Home": "", "Home-it": "[[Home|Home]]"}, 1),
-        ({"Home": "", "Home-it": "*English: [[Home|Home]]*\n[[Altro|Other-it]]", "Other": "", "Other-it": ""}, 0),
-        ({"Home-it": ""}, 1),
+        ({"Home": "[[Settings]] and [[the settings|Settings]]", "Settings": ""}, 0),
+        ({"Home": f"| a | [Settings]({url}Settings) |", "Settings": ""}, 0),
+        ({"Home": "| a | [[Settings|Settings]] |", "Settings": ""}, 1),
+        ({"Home": "| a | [[Settings]] |", "Settings": ""}, 0),
+        ({"Home": "[x](Settings)", "Settings": ""}, 1),
+        ({"Home": "", "Home-it": ""}, 1),
+        ({"Home": "[[Missing]]"}, 1),
+        ({"Home": f"[x]({url}Missing)"}, 1),
+        ({"Home": f"[x]({url}Settings#the-window)", "Settings": "## The window"}, 0),
+        ({"Home": f"[x]({url}Settings#the-door)", "Settings": "## The window"}, 1),
+        ({"Home": "[[Card|Settings#combat-view]]", "Settings": "## Combat view"}, 0),
+        ({"Home": "## Start here\n[x](#start-here) [y](#nowhere)"}, 1),
+        ({"Home": "![logo](../../assets/logo.webp) [x](../adr/0001.md) [y](https://example.com)"}, 1),
+        ({"Home": "`| [[a|b]] |`"}, 0),
+        ({"Home": "## Why did we lose aggro?\n[[x|Home#why-did-we-lose-aggro]]"}, 0),
     ]
     for texts_, expected in cases:
-        got = len([p for p in twin_problems(texts_) if "_Sidebar" not in p])
+        got = len(wiki_problems(texts_))
         if got != expected:
-            problems.append(f"tools/check_docs.py: twin check gave {got} problem(s) for {sorted(texts_)}, expected {expected}")
+            problems.append(f"tools/check_docs.py: wiki check gave {got} problem(s) for {texts_}, expected {expected}")
 
 
 def check_adr_index(problems):
@@ -204,7 +232,7 @@ def main():
     files = tracked_files()
     check_links([f for f in files if f.endswith(".md")], problems)
     check_wiki(problems)
-    check_twins(problems)
+    check_wiki_links(problems)
     check_adr_index(problems)
     check_text_files(files, problems)
     check_rules(problems)

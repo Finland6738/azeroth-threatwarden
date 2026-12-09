@@ -10,7 +10,7 @@ mob inventati ([ADR 0013](docs/adr/0013-design-previews-original-art-invented-da
 [![Release](https://img.shields.io/github/v/release/Finland6738/azeroth-threatwarden?sort=semver)](https://github.com/Finland6738/azeroth-threatwarden/releases)
 [![Licenza: GPL-3.0](https://img.shields.io/github/license/Finland6738/azeroth-threatwarden)](LICENSE)
 ![WoW Forever · Interface 16001](https://img.shields.io/badge/WoW%20Forever-Interface%2016001-8a5cf6)
-![Test offline](https://img.shields.io/badge/offline%20tests-3%2C246%20passing-2ea44f)
+![Test offline](https://img.shields.io/badge/offline%20tests-3%2C245%20passing-2ea44f)
 
 **Conosci la tua threat. Capisci i tuoi errori. Non perdere l'aggro.**
 
@@ -21,7 +21,7 @@ combattimenti di gruppo, così puoi rivederli e capire perché si è perso l'agg
 calcolato, stimato o previsto, e quando il gioco non dà un valore l'addon scrive *Sconosciuto* invece di indovinare.
 Funziona tutto nel tuo client: niente rete, niente messaggi tra addon, nulla scritto in chat.
 
-[English](README.md) · [Manuale](docs/wiki/Home-it.md) · [Installazione](docs/wiki/Installation-it.md) ·
+[English](README.md) · [Manuale (in inglese)](docs/wiki/Home.md) · [Installazione](docs/wiki/Installation.md) ·
 [Architettura (in inglese)](docs/ARCHITECTURE.md) · [Decisioni](docs/adr/README.md) · [Roadmap](ROADMAP.md) ·
 [Changelog](CHANGELOG.md)
 
@@ -57,7 +57,7 @@ nei tre temi, sono nella [galleria completa](docs/specs/mockups/previews/README.
 **Monitor della threat.** La threat di tutti sul tuo bersaglio: il tank, la percentuale scalata (al 100 % prendi
 l'aggro), il margine, la tendenza e uno stato chiaro, **Sicuro**, **Attenzione**, **Pericolo** o **Sconosciuto**, con il
 motivo quando il gioco non dà un numero. `/atw demo` riproduce uno scontro inventato.
-[Di più](docs/wiki/Threat-Monitor-it.md)
+[Di più](docs/wiki/Threat-Monitor.md)
 
 </td>
 <td width="50%" valign="top">
@@ -67,7 +67,7 @@ motivo quando il gioco non dà un numero. `/atw demo` riproduce uno scontro inve
 **Avvisi e Threat Coach.** Un avviso quando un rischio comincia, mai in chat, con cooldown e un tasto per silenziare.
 Il Coach dà un consiglio breve con il motivo e la confidenza, e nomina un'abilità di threat o tattica (*Interrompi*,
 *Controllalo*, *Indeboliscilo*) solo quando il gioco dice che il personaggio la conosce.
-[Di più](docs/wiki/Alerts-and-Coach-it.md)
+[Di più](docs/wiki/Alerts-and-Coach.md)
 
 </td>
 </tr>
@@ -78,7 +78,7 @@ Il Coach dà un consiglio breve con il motivo e la confidenza, e nomina un'abili
 
 **Targhe di Plateswarden.** Le targhe nemiche proprie dell'addon, con vita, barra di lancio, stato e percentuale della
 tua threat su ogni targa, e un consiglio su ogni targa in Attenzione o Pericolo. Una cartella a parte che puoi togliere
-per tenere le targhe del gioco. [Di più](docs/wiki/Plateswarden-it.md)
+per tenere le targhe del gioco. [Di più](docs/wiki/Plateswarden.md)
 
 </td>
 <td width="50%" valign="top">
@@ -87,7 +87,7 @@ per tenere le targhe del gioco. [Di più](docs/wiki/Plateswarden-it.md)
 
 **Icone di chiamata.** Un mob che un non tank prende al tank riceve un'icona e un nome breve per chiamarlo in chat
 vocale. L'icona si sceglie dal mob stesso, quindi chi ha l'addon vede la stessa senza messaggi fra giocatori.
-[Di più](docs/wiki/Plateswarden-it.md)
+[Di più](docs/wiki/Plateswarden.md)
 
 </td>
 </tr>
@@ -98,7 +98,7 @@ vocale. L'icona si sceglie dal mob stesso, quindi chi ha l'addon vede la stessa 
 
 **Dungeon Focus.** In un pull con più mob, quelli che il gruppo è più vicino a perdere, con avvisi facoltativi, nella
 scheda Monitor o in una finestra tutta loro. Quanti mob può seguire dipende da ciò che il client lascia leggere a un
-addon. [Di più](docs/wiki/Dungeon-Focus-it.md)
+addon. [Di più](docs/wiki/Dungeon-Focus.md)
 
 </td>
 <td width="50%" valign="top">
@@ -107,7 +107,7 @@ addon. [Di più](docs/wiki/Dungeon-Focus-it.md)
 
 **Report e *Perché abbiamo perso l'aggro?*** Gli scontri in gruppo e in istanza si registrano sul tuo computer. Ogni
 report mostra i superamenti di soglia, il tempo in pericolo e i cambi di tank, più una card per ogni aggro perso con ciò
-che è stato registrato; la causa resta *non nota* se i dati non la mostrano. [Di più](docs/wiki/Combat-Reports-it.md)
+che è stato registrato; la causa resta *non nota* se i dati non la mostrano. [Di più](docs/wiki/Combat-Reports.md)
 
 </td>
 </tr>
@@ -117,7 +117,7 @@ che è stato registrato; la causa resta *non nota* se i dati non la mostrano. [D
 ![Il replay di uno scontro registrato: il grafico della threat con i suoi eventi, play, pausa e salto (anteprima di progetto)](docs/curseforge/08-combat-replay.jpg)
 
 **Timeline e replay.** Come si è mossa la threat durante uno scontro, con play, pausa, salto e passi fra gli eventi;
-buchi e stime si disegnano diversi dalle letture vere. [Di più](docs/wiki/Threat-Replay-it.md)
+buchi e stime si disegnano diversi dalle letture vere. [Di più](docs/wiki/Threat-Replay.md)
 
 </td>
 <td width="50%" valign="top">
@@ -126,7 +126,7 @@ buchi e stime si disegnano diversi dalle letture vere. [Di più](docs/wiki/Threa
 
 **Analytics della threat ed esportazione.** Numeri descrittivi di uno scontro, confronti fra scontri contro lo stesso
 nemico (mediane e intervalli, nessuna classifica accusatoria) ed esportazione in testo o CSV che copi tu.
-[Di più](docs/wiki/Threat-Analytics-it.md)
+[Di più](docs/wiki/Threat-Analytics.md)
 
 </td>
 </tr>
@@ -135,7 +135,7 @@ nemico (mediane e intervalli, nessuna classifica accusatoria) ed esportazione in
 E inoltre: una vista di combattimento **zero-clutter** che nasconde ciò che al tuo ruolo non serve, i **profili di
 ruolo** per tank, guaritori e danno, la **heatmap** della threat, **tavolozze per il daltonismo**, tre temi (Nebula,
 Aurora e Warden) e un'interfaccia in **inglese e italiano**, dove una nuova lingua è un file e una riga
-([Tradurre](docs/wiki/Translating-it.md)).
+([Tradurre](docs/wiki/Translating.md)).
 
 ## Installazione
 
@@ -148,7 +148,7 @@ Serve **World of Warcraft: Forever** (`## Interface: 16001`); nessun altro clien
 3. Attiva Azeroth Threatwarden nella lista AddOns del gioco. Togli la spunta a *Plateswarden* se preferisci le targhe
    del gioco.
 
-Dettagli, aggiornamenti e installazione dal codice: [Installazione](docs/wiki/Installation-it.md).
+Dettagli, aggiornamenti e installazione dal codice: [Installazione](docs/wiki/Installation.md).
 
 ## Primi passi
 
@@ -165,18 +165,19 @@ Dettagli, aggiornamenti e installazione dal codice: [Installazione](docs/wiki/In
 | `/atw pw` | spegne o riaccende Plateswarden |
 | `/atw debug` | apre un report diagnostico da incollare in una segnalazione |
 
-Il pulsante della minimappa e l'Addon Compartment aprono le stesse cose. Tutti i comandi: [Comandi](docs/wiki/Commands-it.md).
+Il pulsante della minimappa e l'Addon Compartment aprono le stesse cose. Tutti i comandi: [Comandi](docs/wiki/Commands.md).
 
 ## Manuale
 
-Il [wiki](docs/wiki/Home-it.md) è il manuale, in italiano e in [inglese](docs/wiki/Home.md):
-[Giro dell'interfaccia](docs/wiki/Interface-Tour-it.md) · [Monitor della threat](docs/wiki/Threat-Monitor-it.md) ·
-[Avvisi e Coach](docs/wiki/Alerts-and-Coach-it.md) · [Plateswarden](docs/wiki/Plateswarden-it.md) ·
-[Dungeon Focus](docs/wiki/Dungeon-Focus-it.md) · [Report](docs/wiki/Combat-Reports-it.md) ·
-[Replay](docs/wiki/Threat-Replay-it.md) · [Analytics](docs/wiki/Threat-Analytics-it.md) ·
-[Impostazioni](docs/wiki/Settings-it.md) · [Privacy e dati](docs/wiki/Privacy-and-Data-it.md) ·
-[Limiti e compatibilità](docs/wiki/Limits-and-Compatibility-it.md) ·
-[Segnalare un problema](docs/wiki/Reporting-Bugs-and-Feedback-it.md)
+Il [wiki](docs/wiki/Home.md) è il manuale, in inglese:
+[Primo combattimento](docs/wiki/First-Fight.md) · [Risoluzione dei problemi](docs/wiki/Troubleshooting.md) ·
+[Giro dell'interfaccia](docs/wiki/Interface-Tour.md) · [Monitor della threat](docs/wiki/Threat-Monitor.md) ·
+[Avvisi e Coach](docs/wiki/Alerts-and-Coach.md) · [Plateswarden](docs/wiki/Plateswarden.md) ·
+[Dungeon Focus](docs/wiki/Dungeon-Focus.md) · [Report](docs/wiki/Combat-Reports.md) ·
+[Replay](docs/wiki/Threat-Replay.md) · [Analytics](docs/wiki/Threat-Analytics.md) ·
+[Impostazioni](docs/wiki/Settings.md) · [Privacy e dati](docs/wiki/Privacy-and-Data.md) ·
+[Limiti e compatibilità](docs/wiki/Limits-and-Compatibility.md) ·
+[Segnalare un problema](docs/wiki/Reporting-Bugs-and-Feedback.md)
 
 ## Stato
 
@@ -210,7 +211,7 @@ In pratica:
 - Due parti finite restano spente fino alle loro verifiche: il tempo *Pull in* per mob e il conteggio del pre-aggro.
 - I segni della heatmap sui riquadri del raid sono spenti di partenza; spegnili se il gioco segnala un'azione bloccata.
 
-Tutto il resto: [Limiti e compatibilità](docs/wiki/Limits-and-Compatibility-it.md).
+Tutto il resto: [Limiti e compatibilità](docs/wiki/Limits-and-Compatibility.md).
 
 ## Ingegneria
 
@@ -301,7 +302,7 @@ icone di chiamata condivise non hanno bisogno di messaggi: l'addon di ogni gioca
 Il gioco non può girare in CI, quindi l'addon gira su un client simulato
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)):
 
-- **3.246 test offline** nella suite rapida (77 file, tutti superati su `main`), più 13 file di scenari lunghi,
+- **3.245 test offline** nella suite rapida (77 file, tutti superati su `main`), più 13 file di scenari lunghi,
   eseguono il vero codice dell'addon su Lua 5.1 attraverso
   [lupa](https://github.com/scoder/lupa), su un client finto di 16 moduli: frame, timer, unità, threat, valori segreti,
   targhe, incantesimi, combattimento, riquadri del raid e taint.
@@ -339,8 +340,8 @@ La threat si legge solo in combattimento, su tick con nome e limitati fra 1 e 10
   passa ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Release da un tag.** Un tag costruisce il pacchetto con il packager di BigWigs, ne controlla il contenuto e
   pubblica una GitHub Release con le note prese dal changelog ([Releasing](docs/RELEASING.md), in inglese).
-- **Documentazione come codice.** Il wiki è generato da [`docs/wiki/`](docs/wiki/Home-it.md) e un controllo verifica che
-  ogni pagina abbia la sua gemella italiana; le anteprime di progetto sono disegnate dal tema e dai testi dell'addon da
+- **Documentazione come codice.** Il wiki, in inglese, è generato da [`docs/wiki/`](docs/wiki/Home.md) e un controllo verifica che
+  ogni link porti a una pagina che esiste; le anteprime di progetto sono disegnate dal tema e dai testi dell'addon da
   `tools/make_mockups.py`.
 
 ## Sviluppo

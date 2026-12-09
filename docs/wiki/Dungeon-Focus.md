@@ -1,13 +1,19 @@
 # Dungeon Focus
 
-*Italiano: [[Dungeon Focus|Dungeon-Focus-it]]*
+> **Not verified in the game yet.** Whether WoW Forever lets an addon read the threat of mobs other than your
+> target is still to be checked. The view is made for every answer: it shows what can be read and says why when it
+> cannot.
 
-> **New in `v0.7.0`, not verified in game.** Whether WoW Forever lets an addon read the
-> threat of mobs other than your target is still to be checked (the M0 probe). The view is made for every answer: it
-> shows what can be read and says why when it cannot.
+## At a glance
+
+| What you see | What it means | What to do |
+|---|---|---|
+| a bar under the header: a count and a mob | how many other mobs are at risk, and the worst one | click it to open the list |
+| the list of mobs, by risk | who holds each mob, and who is close to taking it | tanks: take back the mob at the top |
+| a call icon before a mob's name | a non-tank took that mob from the tank | call it by the icon's name |
 
 In a dungeon pull the **Dungeon Focus** shows the mobs your group is closest to losing: one on a damage dealer or a
-healer, one about to be pulled, one no tank has picked up. It sits in the [Threat Monitor](Threat-Monitor), and only
+healer, one about to be pulled, one no tank has picked up. It sits in the [[Threat Monitor|Threat-Monitor]], and only
 shows: the monitor keeps following one mob.
 
 ## The pull bar
@@ -21,7 +27,7 @@ is on its threat list) or **Getting close**. When every other mob is safe it say
 it says how many are unknown, and never *All safe* when that cannot be known. A pull with a single mob has no bar.
 
 **Click the bar** (or type `/atw focus`) to see the list; click again to go back to the threat list. The **Mobs
-button** in the title bar of the Monitor window (from `v0.11.0`) does the same; it is dimmed while there is
+button** in the title bar of the Monitor window does the same; it is dimmed while there is
 no list to show. With the [mob window](#a-window-of-its-own) on, the three open that window instead.
 
 ## The list
@@ -36,7 +42,7 @@ monitored mob has a ring. A narrow window shortens or drops names, never the sta
 line says *+N more* (the least risky ones). The footer says the **reach**, the mobs followed out of the limit and how
 old the data is.
 
-With the heatmap (from `v0.8.0`, [Settings → Heatmap](Settings#heatmap) → *Colour the monitor rows*) the line of a mob
+With the heatmap ([[Settings → Heatmap|Settings#heatmap]] → *Colour the monitor rows*) the line of a mob
 in Warning or Danger also gets a light tint of that state.
 
 Hover a line to see every value with its kind (*detected*, *calculated*), the age, where the mob was found (your focus,
@@ -50,7 +56,7 @@ after 10 seconds and does not come back until the end of the fight, unless you t
 
 ## Pull in: how soon a mob may change hands
 
-> **Built, but switched off**, also in `v0.11.0`: it will come in a later release. Not verified in the game.
+> **Built, but switched off** in `v0.18.0`: it will come in a later release, after its checks in the game.
 
 ![The list with the Pull in column and the tooltip of a mob about to change hands](../specs/mockups/previews/focus-list-pull-nebula.webp)
 
@@ -73,7 +79,7 @@ may change hands in about 4 s*; its tooltip names the nearest pull. Between two 
 margin, the one with the shortest time comes first. A mob's time changes no state, alert or recording.
 
 To make room, at the default width the lines drop the name of the closest (the tooltip keeps it); a wider window shows
-it again. The words-only [marks](Settings#marks) leave out the prediction mark, not the number.
+it again. The words-only [[marks|Settings#marks]] leave out the prediction mark, not the number.
 
 **What it needs from the game**: the threat **numbers** of mobs other than your target, readable and not secret, read
 often enough (at least five readings in two seconds). If the game gives only the state, mobs show it with `—`; if it
@@ -88,10 +94,8 @@ found, and at the end of the fight. A mob without a stable identity cannot be fo
 
 ## A window of its own
 
-> *From `v0.11.0`.* Not verified in game.
-
 By default there is one window: the players' threat, with the mobs one click away in its place. Turn on **Mob window**
-in the [Dungeon Focus card](Settings#dungeon-focus) of Settings to have **two**: the Monitor window keeps the players'
+in the [[Dungeon Focus card|Settings#dungeon-focus]] of Settings to have **two**: the Monitor window keeps the players'
 bars and the pull bar, and the mobs get their own small window, so you see both at once.
 
 ![The Monitor window and the mob window side by side](../specs/mockups/previews/focus-window-nebula.webp)
@@ -103,12 +107,12 @@ bars and the pull bar, and the mobs get their own small window, so you see both 
 - The **list is the same**: the same lines, order, tooltips and [pinning click](#following-a-mob). A click leaves the
   window open; a click on the monitored mob does nothing.
 - **Move** it by its title bar and **resize** it from the dashed corner. It keeps its own place, size and *Auto height*
-  (as high as its mobs, from 3 lines to [Rows at most](Settings#window); a resize by hand turns off only its own). The
+  (as high as its mobs, from 3 lines to [[Rows at most|Settings#window]]; a resize by hand turns off only its own). The
   **lock**, the **scale**, the theme, the colours and the marks are those of the Monitor window. `/atw reset` puts both
   windows back.
 - It works **with the Monitor window closed** too, and opens and closes in combat. Out of combat it says that the mobs
   of a fight appear there. The rules of *Show the window* do not open or close it.
-- With [zero-clutter](Threat-Monitor#zero-clutter) it follows the pull bar: when the bar steps aside in a fight (alone,
+- With [[zero-clutter|Threat-Monitor#zero-clutter]] it follows the pull bar: when the bar steps aside in a fight (alone,
   a healer or damage dealer in a raid, nothing to read) **so does the window**, and it comes back with the eye button,
   the Mobs button, `/atw focus`, a group or a danger to you. Set *Pull bar* to *Always* to keep it. In the minimal
   combat view its footer steps aside too, until it has a warning.
@@ -118,10 +122,10 @@ button.
 
 ## Before a pull
 
-> **Switched off in `v0.14.0`**: the code is in the release, and the line comes only if the game lets an addon read the
+> **Switched off** in `v0.18.0`: the code is in the release, and the line comes only if the game lets an addon read the
 > enemy nameplates out of combat (probe P13). Not verified in game.
 
-Turn on **Count hostile nameplates before a pull** in the [Dungeon Focus card](Settings#dungeon-focus) (off by
+Turn on **Count hostile nameplates before a pull** in the [[Dungeon Focus card|Settings#dungeon-focus]] (off by
 default). **Out of combat, in a group or an instance**, a line then stands where the pull bar stands in a fight:
 
 ![The line before a pull: how many hostile nameplates are not in combat, a hypothesis (behind a switch)](../specs/mockups/previews/focus-preaggro-nebula.webp)
@@ -162,15 +166,15 @@ Dungeon Focus is **only shown**: nothing of it is saved or recorded, and at most
 
 ## Alerts
 
-The bar is enough to see the other mobs, so by default the [alerts](Alerts-and-Coach) speak only about the monitored
-one. Turn on **Alerts about other mobs** in the [Alerts card](Settings#alerts) to be warned when another mob goes onto
+The bar is enough to see the other mobs, so by default the [[alerts|Alerts-and-Coach]] speak only about the monitored
+one. Turn on **Alerts about other mobs** in the [[Alerts card|Settings#alerts]] to be warned when another mob goes onto
 someone who is not a tank, when someone is about to pull one, when no tank has picked one up, or when your own threat on
-one is very high: see [Alerts about other mobs](Alerts-and-Coach#alerts-about-other-mobs).
+one is very high: see [[Alerts about other mobs|Alerts-and-Coach#alerts-about-other-mobs]].
 
 ## Settings and demo
 
-The [Dungeon Focus card](Settings#dungeon-focus) of Settings turns it off, sets how many mobs are followed, whether
-nameplates are used and whether the mobs have a window of their own. [Demo mode](Threat-Monitor#demo-mode) (`/atw demo`) adds an invented pull of five mobs beside the
+The [[Dungeon Focus card|Settings#dungeon-focus]] of Settings turns it off, sets how many mobs are followed, whether
+nameplates are used and whether the mobs have a window of their own. [[Demo mode|Threat-Monitor#demo-mode]] (`/atw demo`) adds an invented pull of five mobs beside the
 demo golem, to see the bar and the list without a fight; a mob cannot be pinned there.
 
 *Design previews, not screenshots: drawn from the addon's own layout and texts, with invented mobs, because the addon has not been run in the game yet ([all previews](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*

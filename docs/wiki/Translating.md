@@ -1,13 +1,10 @@
 # Translating
 
-*Italiano: [[Tradurre|Translating-it]]*
-
 Azeroth Threatwarden speaks English and Italian. **A new language is one file and one line**: no code to change. It
-may be **partial**: whatever it lacks shows in English. This page is about the texts of the addon; this manual stays in
-English and Italian.
+may be **partial**: whatever it lacks shows in English. This page is about the texts of the addon; this manual is in English
+only.
 
-> **New in `v0.8.0`**: adding a language this way is checked offline only, not verified in the game. Up to `v0.7.0`
-> a new language also needed a change in the code.
+> **Not verified in the game yet.** Adding a language this way is checked offline only.
 
 ## Where the texts are
 
@@ -65,7 +62,7 @@ person: if your language has its own class and ability names, say so in the pull
 
 Copy the addon folder into `Interface/AddOns` and start the game (a new file needs a restart; later changes need only
 `/reload`). A client in your language uses it by itself; otherwise choose it in **Settings → Language** and press
-**Reload now**. Walk through the window, the settings and a [demo](Threat-Monitor#demo-mode) fight, and look for text
+**Reload now**. Walk through the window, the settings and a [[demo|Threat-Monitor#demo-mode]] fight, and look for text
 that is cut.
 
 **Limit:** the addon has not been tried with alphabets other than Latin. Its own fonts may lack their letters; the

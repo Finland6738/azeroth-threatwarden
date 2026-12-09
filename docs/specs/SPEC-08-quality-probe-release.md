@@ -976,7 +976,7 @@ italiano completo, una lingua per file).
   distintivi di stato, delle schede compatte e dei segni (SPEC-07 §5.3) entrano alla dimensione minima; le regole di
   scrittura del Coach (COA-04: nessun nome di classe o di abilità, solo il generico *rank più bassi*) valgono in ogni
   lingua per le chiavi `COACH_*` e `ALERT_*`.
-- **La guida** `docs/wiki/Translating.md` e `Translating-it.md` (bilingue come ogni pagina): dove sono le stringhe,
+- **La guida** `docs/wiki/Translating.md` (in inglese come tutto il manuale dall'ADR 0028): dove sono le stringhe,
   come si copia `enUS.lua`, i segnaposto, il tono (SPEC-00 §6) e le regole del Coach, le parole del gioco da tenere come
   le scrive il client della lingua (*Threat*, *Aggro* possono restare), come si provano i controlli
   (`python -I -X utf8 tools/check_addon.py`, `python -X utf8 Tests/run_tests.py test_ui_texts`), come si prova nel
@@ -1053,7 +1053,7 @@ effettivamente testata*; *la pagina non promette funzioni non verificate*).
   onesta (oggi: offline sì, nel gioco **not yet** per ogni riga, il probe **not run**); *Privacy*; nessuno screenshot
   che non venga dal gioco (le anteprime del repository non sono screenshot, ADR 0013); le caselle *Before publishing*
   per il proprietario (progetto, `CF_API_KEY`, versione del gioco **WoW Forever** fra le scelte, probe e checklist).
-- **Pagina del manuale *Limits and Compatibility*** (`docs/wiki/Limits-and-Compatibility.md` e `-it.md`, nella barra
+- **Pagina del manuale *Limits and Compatibility*** (`docs/wiki/Limits-and-Compatibility.md`, nella barra
   laterale): il client (WoW Forever, interfaccia 16001, la build del dump; nessun'altra versione dichiarata), che
   cosa l'addon legge e che cosa no (valori segreti, *state only*, il target soltanto), che cosa dipende dal probe
   (P1–P12 in parole semplici), che cosa non è verificato nel gioco (la tabella di §5.1), gli altri addon (autonomo;

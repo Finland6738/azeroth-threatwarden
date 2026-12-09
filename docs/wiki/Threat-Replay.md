@@ -1,8 +1,14 @@
 # Threat Replay
 
-*Italiano: [[Replay della threat|Threat-Replay-it]]*
+> **Not verified in the game yet.** The replay shows only what was recorded.
 
-> **New in `v0.5.0`**, not verified in game.
+## At a glance
+
+| What you see | What it means | What to do |
+|---|---|---|
+| a chart of threat over time | each player's percentage during the fight | drag the cursor, or press play |
+| markers on the chart | events: tank changes, alerts, gaps in the readings | click one to jump to it |
+| dashed or broken lines | gaps and estimates, drawn apart from real readings | trust the solid parts; hover the rest for why |
 
 The replay shows how threat moved during a fight the addon [[recorded|Combat-Reports]]: a chart over time, the events,
 and what was recorded at the moment you choose. It only reads the recording: it never reads the game and changes
@@ -21,7 +27,7 @@ has not been run in the game yet ([all previews](https://github.com/Finland6738/
 
 ## Opening it
 
-- **Replay** in the card at the top of a report, in the [Reports tab](Combat-Reports). It is off, with the reason in its
+- **Replay** in the card at the top of a report, in the [[Reports tab|Combat-Reports]]. It is off, with the reason in its
   tooltip, for the fight being recorded and for a damaged recording.
 - A click on the report's **Timeline** card opens the replay at that moment.
 - **Last replay** in the menu of a right click on the minimap button (or the Addon Compartment entry) opens the latest
@@ -83,8 +89,6 @@ the mouse over a line to see its category. A narrow window shows one of the two 
 selector.
 
 ## Opening on an aggro loss
-
-> *From `v0.10.0`.* Not verified in game.
 
 **Open in replay** on an *Aggro lost* card of a report ([[Why did we lose aggro?|Combat-Reports]]) opens the replay with
 the cursor at the **start of the seconds before**, paused: the loss is the selected event, the 5 seconds before and

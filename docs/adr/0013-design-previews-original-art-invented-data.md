@@ -18,7 +18,7 @@ show states that are hard to capture (a near-aggro warning, an unknown state, a 
    font is copied or loaded from a network.
 3. **Invented data**: characters, guilds, mobs and numbers are made up; no real player appears.
 4. WebP, quality 80, under `docs/specs/mockups/`, linked with relative paths from the wiki and the READMEs; the Italian
-   previews come from the Italian locale.
+   previews come from the Italian locale (the wiki shows the English ones, [ADR 0028](0028-the-wiki-is-in-english-only.md)).
 5. When the owner's in-game checks produce real screenshots, they may replace the previews of a view.
 
 ## Consequences

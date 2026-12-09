@@ -10,7 +10,7 @@ mobs ([ADR 0013](docs/adr/0013-design-previews-original-art-invented-data.md)).*
 [![Release](https://img.shields.io/github/v/release/Finland6738/azeroth-threatwarden?sort=semver)](https://github.com/Finland6738/azeroth-threatwarden/releases)
 [![Licence: GPL-3.0](https://img.shields.io/github/license/Finland6738/azeroth-threatwarden)](LICENSE)
 ![WoW Forever · Interface 16001](https://img.shields.io/badge/WoW%20Forever-Interface%2016001-8a5cf6)
-![Offline tests](https://img.shields.io/badge/offline%20tests-3%2C246%20passing-2ea44f)
+![Offline tests](https://img.shields.io/badge/offline%20tests-3%2C245%20passing-2ea44f)
 
 **Know your threat. Understand your mistakes. Prevent aggro loss.**
 
@@ -166,7 +166,8 @@ The minimap button and the Addon Compartment open the same things. Every command
 
 ## User manual
 
-The [wiki](docs/wiki/Home.md) is the user manual, in English and [Italian](docs/wiki/Home-it.md):
+The [wiki](docs/wiki/Home.md) is the user manual, in English:
+[First fight](docs/wiki/First-Fight.md) · [Troubleshooting](docs/wiki/Troubleshooting.md) ·
 [Interface tour](docs/wiki/Interface-Tour.md) · [Threat Monitor](docs/wiki/Threat-Monitor.md) ·
 [Alerts and Coach](docs/wiki/Alerts-and-Coach.md) · [Plateswarden](docs/wiki/Plateswarden.md) ·
 [Dungeon Focus](docs/wiki/Dungeon-Focus.md) · [Combat Reports](docs/wiki/Combat-Reports.md) ·
@@ -294,7 +295,7 @@ shared call icons need no messages: each player's addon derives the same icon fr
 The game cannot run in CI, so the addon runs on a simulated one
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)):
 
-- **3,246 offline tests** in the quick suite (77 files, all passing on `main`), plus 13 files of long scenarios, run
+- **3,245 offline tests** in the quick suite (77 files, all passing on `main`), plus 13 files of long scenarios, run
   the real addon code on Lua 5.1 through
   [lupa](https://github.com/scoder/lupa), on a mock client of 16 modules: frames, timers, units, threat, secret values,
   nameplates, spells, combat, raid frames and taint.
@@ -333,7 +334,7 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
 - **Releases from a tag.** A tag builds the package with the BigWigs packager, checks its contents, and publishes a
   GitHub Release whose notes come from the changelog ([Releasing](docs/RELEASING.md)).
 - **Documentation as code.** The wiki is generated from [`docs/wiki/`](docs/wiki/Home.md), and a check makes sure every
-  page has its Italian twin; the design previews are rendered from the addon's own theme and texts by
+  link leads to a page that exists; the design previews are rendered from the addon's own theme and texts by
   `tools/make_mockups.py`.
 
 ## Development

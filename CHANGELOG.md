@@ -7,6 +7,24 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- **The wiki is in English only, with no broken links** (owner's decision of 2026-12-08,
+  [ADR 0028](docs/adr/0028-the-wiki-is-in-english-only.md), amending point 4 of ADR 0009). The 17 Italian pages
+  `docs/wiki/*-it.md` are removed, with their links in the sidebar, the footer, the READMEs, `CONTRIBUTING.md`, the
+  specs and the roadmap; the wiki sync removes them from the published wiki. The interface stays in English and
+  Italian, and `README.it.md` and the Italian specification stay.
+- The links of the wiki Home were broken: its *Start here* table used `[[Text|Page]]`, whose `|` splits a table cell, so
+  the link showed as `[[Installation` and led nowhere (also in a few rows of *Interface tour*, *Plateswarden* and
+  *Settings*). Relative page links such as `[Text](Settings)` also break on the wiki's front page (`/wiki`). Every page
+  now links with `[[Text|Page]]`, and with the full wiki address inside tables. `tools/check_docs.py` fails on an
+  Italian page, a `[[Text|Page]]` link in a table row, a relative page link, a relative link to a repository file other
+  than an image, and a link to a missing page or anchor; its own cases test the rule. The twin-page rule is gone.
+- The wiki is rewritten for players: a short Home with a hero image and the animated tour (labelled as design
+  previews), one status line (`v0.18.0`, nothing verified in the game) and a *Start here* table; the release history
+  moves to the Releases page and this changelog. Two new pages, *First fight* (with tank, damage dealer and healer quick
+  guides) and *Troubleshooting*; a new *Installation*; an *At a glance* table (what you see, what it means, what to do)
+  and a *not verified in the game* note on each feature page; the *from `v0.x.0`* notes are gone; the sidebar is
+  grouped into Getting started, Features, Reference and Help.
+
 - A professional README, in English and Italian: the header and the animated tour first, labelled as design previews;
   a short pitch with badges (CI, long tests, release, licence, client, offline tests); the main features in an image
   grid; installation, quick start, the user manual and an honest status (`v0.18.0`, nothing verified in the game yet);
