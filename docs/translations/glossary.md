@@ -29,7 +29,8 @@ Each of these is **one** word in a language, the same in every key that uses it.
 the players of that language say them (often in English, as in Italian); the roles as the game client of that language
 writes them. German, French, Spanish and Portuguese came with M19.4, Russian, Ukrainian, Greek, Vietnamese and
 Indonesian with M19.5 (in a second table of each section), Simplified Chinese, Traditional Chinese, Korean and Japanese
-with M19.6 (in a third): machine-translated, waiting for a native speaker.
+with M19.6 (in a third), Polish, Czech, Romanian, Hungarian and Turkish with M19.7 (in a fourth): machine-translated,
+waiting for a native speaker.
 
 | Term | Keys | English | Italian | German | French | Spanish | Portuguese |
 |---|---|---|---|---|---|---|---|
@@ -55,6 +56,14 @@ with M19.6 (in a third): machine-translated, waiting for a native speaker.
 | healer | Healer, Heal | 治疗者, 治疗 | 治療者, 治療 | 치유 전담, 힐러 | ヒーラー |
 | damage dealer | Damage, DPS | 伤害输出, DPS | 傷害輸出, DPS | 공격 전담, 딜러 | アタッカー, DPS |
 
+| Term | English | Polish | Czech | Romanian | Hungarian | Turkish |
+|---|---|---|---|---|---|---|
+| threat | threat | zagrożenie | hrozba | amenințare | fenyegetés | tehdit |
+| aggro | aggro | aggro | aggro | aggro | aggro | aggro |
+| tank | Tank | Tank | Tank | Tank | Tank | Tank |
+| healer | Healer, Heal | Uzdrowiciel, Heal | Léčitel, Heal | Vindecător, Heal | Gyógyító, Heal | Şifacı, Şifa |
+| damage dealer | Damage, DPS | Obrażenia, DPS | Poškození, DPS | Daune, DPS | Sebzés, DPS | Hasar, DPS |
+
 The register: German *du*, French *tu*, Spanish *tú* (one neutral file, also for `esMX`), Brazilian Portuguese *você*
 (also for `ptPT`); Russian *ты*, Ukrainian *ти*, Greek *εσύ*, Vietnamese *bạn*, Indonesian *kamu*. A mob is *моб*
 in Russian and Ukrainian, *mob* in Greek and Indonesian, *quái* in Vietnamese; Vietnamese is written in precomposed
@@ -70,6 +79,16 @@ Japanese; a pull is *拉怪* / *풀링* / *プル*. `zhTW.lua` is written for Ta
 Korean are drawn with the game's font, so they hold only Han or hangul, CJK punctuation, full-width forms, ASCII and
 Latin-1 (`tools/check_fonts.py`): the minus of `MARK_DOWN` is the ASCII hyphen there, and no Korean string has a Han
 character. Chinese and Japanese use full-width punctuation (*，。：（）*), Korean the ASCII one.
+
+M19.7: Polish *ty*, Czech *ty*, Romanian *tu*, Hungarian *te*, Turkish *sen*. None of the five has a game client, so
+they are chosen in the *Language* card. A mob is *mob* and a pull *pull* in all five, as their players say; a pet is
+*pupil*, *mazlíček*, *animal*, *kisállat*, *evcil*. Hungarian and Turkish add case endings to a word, which a name
+filled in by the addon (`%s`) cannot take: their sentences put the name after a colon or where no ending is needed
+(*A mob nála van: %s*, *Mob onda: %s*). The quotes are the ASCII `"`, since Outfit has no `„`. Romanian writes `ș ț`
+with the comma below (U+0219, U+021B), never `ş ţ`, and is drawn with Noto Sans; Turkish writes its capitals itself,
+with the dotted `İ` (*GÜVENLİ*, *BİLİNMİYOR*). Orbitron lacks letters of Polish, Czech, Hungarian and Turkish, so their
+window titles are drawn in Outfit SemiBold (`Theme.DISPLAY_FALLBACK`). Seconds are *s* everywhere but Turkish
+*sn* in sentences; the *Pull in* cell keeps `~%d s` in Hungarian and Turkish, where *mp* and *sn* do not fit.
 
 ### The reliability categories ([ADR 0003](../adr/0003-data-reliability-categories.md))
 
@@ -100,6 +119,15 @@ character. Chinese and Japanese use full-width punctuation (*，。：（）*), 
 | hypothesis | hypothesis | 假设 | 假設 | 가설 | 仮説 |
 | unknown | unknown | 未知 | 未知 | 알 수 없음 | 不明 |
 
+| Category | English | Polish | Czech | Romanian | Hungarian | Turkish |
+|---|---|---|---|---|---|---|
+| detected | detected | wykryte | zjištěno | detectat | észlelt | algılandı |
+| calculated | calculated | obliczone | vypočteno | calculat | számított | hesaplandı |
+| estimated | estimated | szacowane | odhadnuto | estimat | becsült | tahmini |
+| predicted | predicted | prognozowane | předpovězeno | prezis | előrejelzett | öngörüldü |
+| hypothesis | hypothesis | hipoteza | hypotéza | ipoteză | feltevés | varsayım |
+| unknown | unknown | nieznane | neznámé | necunoscut | ismeretlen | bilinmiyor |
+
 ### The states of the threat
 
 Written in capitals in the file (the addon never changes the case of a translated text, SPEC-08 LOC-09); they must fit
@@ -129,6 +157,13 @@ is in quotes in Russian and Ukrainian (*порог «Опасно»*).
 | danger | DANGER | 危险 | 危險 | 위험 | 危険 |
 | unknown | UNKNOWN | 未知 | 未知 | 알 수 없음 | 不明 |
 
+| State | English | Polish | Czech | Romanian | Hungarian | Turkish |
+|---|---|---|---|---|---|---|
+| safe | SAFE | BEZPIECZNIE | BEZPEČNÉ | SIGUR | BIZTONSÁGOS | GÜVENLİ |
+| warning | WARNING | UWAGA | VAROVÁNÍ | ATENȚIE | FIGYELEM | UYARI |
+| danger | DANGER | ZAGROŻENIE | NEBEZPEČÍ | PERICOL | VESZÉLY | TEHLİKE |
+| unknown | UNKNOWN | NIEZNANY | NEZNÁMÝ | NECUNOSCUT | ISMERETLEN | BİLİNMİYOR |
+
 ### The call icons ([SPEC-10 §16.9](../specs/SPEC-10-nameplates.md))
 
 One short word each (at most 60 points on a plate, a Chinese, Japanese or Korean character counting as two Latin
@@ -147,6 +182,14 @@ it is two characters at least and differs from every other of the list in two, c
 *高塔* (high tower) for the Chinese tower, *鐵鎚* (iron hammer) in Taiwan; *첨탑* (spire) for the Korean tower and
 *눈송이* (snowflake) for the snow, since *눈* is also the eye of the classification icon; Japanese takes the katakana
 words its players use (*フレイム*, *ベル*…), with *イナズマ* (lightning) for the bolt, since *ボルト* is a screw.
+M19.7: these five have no client, so the plain words of the markers' shapes are kept out. *Grom* (thunder) for the
+Polish bolt, since *Piorun* sounds like *Pióro*; *Trąbka*, *Trubka* and *Goarnă* (trumpet, bugle) for the horn, since
+*Róg* sounds like *Róża*, *Roh* like *Růže* and *Corn* rhymes with *Turn*; *Mennykő* (thunderbolt) for the Hungarian
+bolt, since *Villám* rhymes with *Hullám*, *Bástya* (bastion) for its tower, since *Torony* sounds like *Korona* (the
+crown), and *Hópehely* (snowflake) for the snow, since *Hó* sounds like *Hold* (the moon); *Tipi* (blizzard) for the
+Turkish snow, since *Kar* is one letter from *Kare* (the square), and *Şimşek* for its bolt, since *Yıldırım* begins
+like *Yıldız* (the star). A word may start with an accented capital (*Śnieg*, *Şimşek*, *Çekiç*): the check knows the
+small letters of Latin-1 and Latin Extended-A.
 
 | Icon | Key | English | Italian | German | French | Spanish | Portuguese |
 |---|---|---|---|---|---|---|---|
@@ -192,6 +235,21 @@ words its players use (*フレイム*, *ベル*…), with *イナズマ* (lightn
 | horn | Horn | 号角 | 號角 | 뿔피리 | ホルン |
 | rose | Rose | 玫瑰 | 玫瑰 | 장미 | ローズ |
 | snow | Snow | 雪花 | 雪花 | 눈송이 | スノー |
+
+| Icon | English | Polish | Czech | Romanian | Hungarian | Turkish |
+|---|---|---|---|---|---|---|
+| flame | Flame | Płomień | Plamen | Flacără | Láng | Alev |
+| wave | Wave | Fala | Vlna | Val | Hullám | Dalga |
+| leaf | Leaf | Liść | List | Frunză | Levél | Yaprak |
+| bolt | Bolt | Grom | Blesk | Fulger | Mennykő | Şimşek |
+| bell | Bell | Dzwon | Zvon | Clopot | Harang | Zil |
+| key | Key | Klucz | Klíč | Cheie | Kulcs | Anahtar |
+| feather | Feather | Pióro | Pero | Pană | Toll | Tüy |
+| hammer | Hammer | Młot | Kladivo | Ciocan | Kalapács | Çekiç |
+| tower | Tower | Wieża | Věž | Turn | Bástya | Kule |
+| horn | Horn | Trąbka | Trubka | Goarnă | Kürt | Boynuz |
+| rose | Rose | Róża | Růže | Trandafir | Rózsa | Gül |
+| snow | Snow | Śnieg | Sníh | Zăpadă | Hópehely | Tipi |
 
 ## The marks of a file
 

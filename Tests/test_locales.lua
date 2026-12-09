@@ -195,6 +195,87 @@ local SAME = {
 	zhTW = eastAsianSame({ MARK_DPS = true }),
 	koKR = eastAsianSame({}),
 	jaJP = eastAsianSame({ MARK_DPS = true, MARK_DOWN = true }),
+	-- M19.7: names, symbols, numbers and the words these languages share with English (Tank, Trend, Raid, Boss…)
+	plPL = { ADDON_TITLE = true, AGGROLOST_ALERT = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
+		AGGROLOST_ROW_TREND = true, AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true,
+		ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true,
+		ANALYTICS_GROUP_SOLO = true, ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true,
+		EXPORT_TITLE_TEXT = true, FOCUS_PULL = true, FOCUS_PULL_ONLY = true, FOCUS_PULL_TREND_NONE = true,
+		FOCUS_SOURCE_BOSS = true, FOCUS_SOURCE_FOCUS = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true,
+		MARK_DOWN = true, MARK_DPS = true, MARK_FLAT = true, MARK_HEALER = true, MARK_HOLDER = true, MARK_PREDICT = true,
+		MARK_TANK = true, MARK_UP = true, MODULE_DEMO = true, MON_CLASS_BOSS = true, MON_DASH = true, MON_TANK = true,
+		MON_TIME = true, PAGE_ABOUT = true, PLATES_TITLE = true, PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true,
+		REPLAY_SPEED_ITEM = true, REPLAY_TIME = true, REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true,
+		REPORTS_MB_WHOLE = true, REPORTS_TIP_LINE = true, REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true,
+		REPORT_SECONDS = true, REPORT_TANK_CHANGE = true, REPORT_WITH_POINTS = true, ROLE_TANK = true, SET_COACH = true,
+		SET_FOCUS = true, SET_HERTZ = true, SET_MONITOR = true, SET_PERCENT = true, SET_RESET = true, SET_SECONDS = true,
+		STRIP_ALERT = true, TAB_MONITOR = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true,
+		TIMELINE_ALERT = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true,
+		TIMELINE_WITH = true, TIP_TAGGED = true, TIP_TREND = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
+	csCZ = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
+		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true,
+		ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true,
+		ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_BUTTON = true, EXPORT_FORMAT_CSV = true,
+		EXPORT_FORMAT_TEXT = true, EXPORT_TITLE = true, EXPORT_TITLE_TEXT = true, FOCUS_PULL = true,
+		FOCUS_PULL_ONLY = true, FOCUS_PULL_TREND_NONE = true, FOCUS_SOURCE_BOSS = true, FOCUS_SOURCE_FOCUS = true,
+		FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true, MARK_FLAT = true,
+		MARK_HEALER = true, MARK_HOLDER = true, MARK_PREDICT = true, MARK_TANK = true, MARK_UP = true,
+		MON_CLASS_BOSS = true, MON_DASH = true, MON_TANK = true, MON_TIME = true, PLATES_TITLE = true,
+		PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true, REPLAY_TIME = true,
+		REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true, REPORTS_TIP_LINE = true,
+		REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true, REPORT_SECONDS = true, REPORT_TANK_CHANGE = true,
+		REPORT_WITH_POINTS = true, ROLE_TANK = true, SET_COACH = true, SET_FOCUS = true, SET_HERTZ = true,
+		SET_MONITOR = true, SET_PERCENT = true, SET_SECONDS = true, TAB_MONITOR = true, THEME_AURORA = true,
+		THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true,
+		TIMELINE_WITH = true, TIP_ROLE = true, TIP_TAGGED = true, TIP_TREND = true, UNIT_RAID = true, WINDOW_TITLE = true,
+		WINDOW_TITLE_COMPACT = true },
+	roRO = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+		AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
+		ANALYTICS_AGG_TOTAL = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true,
+		ANALYTICS_HEADER = true, ANALYTICS_MARK_CALCULATED = true, ANALYTICS_MARK_DETECTED = true,
+		ANALYTICS_MARK_ESTIMATED = true, ANALYTICS_PCT_WHOLE = true, EXPORT_BUTTON = true, EXPORT_FORMAT_CSV = true,
+		EXPORT_FORMAT_TEXT = true, EXPORT_TITLE = true, EXPORT_TITLE_TEXT = true, FOCUS_PULL = true,
+		FOCUS_PULL_ONLY = true, FOCUS_SOURCE_BOSS = true, FOCUS_SOURCE_FOCUS = true, FOCUS_UNKNOWN_MARK = true,
+		MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true, MARK_FLAT = true, MARK_HEALER = true, MARK_HOLDER = true,
+		MARK_PREDICT = true, MARK_TANK = true, MARK_UP = true, MODULE_DEMO = true, MON_CLASS_BOSS = true, MON_DASH = true,
+		MON_TANK = true, MON_TIME = true, PAGE_ABOUT = true, PALETTE_STANDARD = true, PLATES_TITLE = true,
+		PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, PLATE_WHY_SECRET = true, REPLAY_SPEED_ITEM = true,
+		REPLAY_TIME = true, REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true,
+		REPORTS_TIP_LINE = true, REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true, REPORT_SECONDS = true,
+		REPORT_TANK_CHANGE = true, REPORT_WITH_POINTS = true, ROLE_TANK = true, SET_COACH = true, SET_FOCUS = true,
+		SET_FONT = true, SET_HERTZ = true, SET_MONITOR = true, SET_PERCENT = true, SET_SECONDS = true, TAB_MONITOR = true,
+		THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true,
+		TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, UNIT_RAID = true, WINDOW_TITLE = true,
+		WINDOW_TITLE_COMPACT = true },
+	huHU = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
+		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true,
+		ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true,
+		ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true,
+		FOCUS_PULL = true, FOCUS_PULL_ONLY = true, FOCUS_PULL_TREND_NONE = true, FOCUS_SOURCE_BOSS = true,
+		FOCUS_SOURCE_FOCUS = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true,
+		MARK_FLAT = true, MARK_HEALER = true, MARK_HOLDER = true, MARK_PREDICT = true, MARK_TANK = true, MARK_UP = true,
+		MON_CLASS_BOSS = true, MON_DASH = true, MON_TANK = true, MON_TIME = true, PAGE_ABOUT = true, PLATES_TITLE = true,
+		PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true, REPLAY_TIME = true,
+		REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true, REPORTS_TIP_LINE = true,
+		REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true, REPORT_TANK_CHANGE = true, REPORT_WITH_POINTS = true,
+		ROLE_TANK = true, SET_COACH = true, SET_FOCUS = true, SET_HERTZ = true, SET_MONITOR = true, SET_PERCENT = true,
+		TAB_MONITOR = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true,
+		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, TIP_TREND = true,
+		UNIT_RAID = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
+	trTR = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+		AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
+		ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true, ANALYTICS_HEADER = true,
+		ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true, FOCUS_PULL = true,
+		FOCUS_PULL_ONLY = true, FOCUS_SOURCE_BOSS = true, FOCUS_SOURCE_FOCUS = true, FOCUS_UNKNOWN_MARK = true,
+		MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true, MARK_FLAT = true, MARK_HOLDER = true, MARK_PREDICT = true,
+		MARK_TANK = true, MARK_UP = true, MODULE_DEMO = true, MON_CLASS_BOSS = true, MON_DASH = true, MON_TANK = true,
+		MON_TIME = true, PLATES_TITLE = true, PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true,
+		REPLAY_TIME = true, REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true,
+		REPORTS_TIP_LINE = true, REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true, REPORT_TANK_CHANGE = true,
+		REPORT_WITH_POINTS = true, ROLE_TANK = true, SET_COACH = true, SET_FOCUS = true, SET_HERTZ = true,
+		SET_PERCENT = true, SORT_RISK = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true,
+		TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true,
+		UNIT_RAID = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
 }
 
 -- The checks, as functions that return a list of problems: the group at the end proves they find them. -----------
@@ -580,6 +661,17 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 		koKR = { "별", "동그라미", "다이아몬드", "세모", "달", "네모", "가위표", "해골", "용", "눈", "왕관" },
 		jaJP = { "星", "丸", "円", "ひし形", "ダイヤ", "三角", "月", "四角", "バツ", "十字", "ドクロ", "竜", "ドラゴン", "目",
 			"王冠" },
+		-- M19.7: Polish, Czech, Romanian, Hungarian and Turkish have no client, so the plain words of the same shapes
+		plPL = { "gwiazda", "koło", "romb", "diament", "trójkąt", "księżyc", "kwadrat", "krzyż", "krzyżyk", "czaszka", "smok",
+			"oko", "korona" },
+		csCZ = { "hvězda", "kruh", "kosočtverec", "diamant", "trojúhelník", "měsíc", "čtverec", "kříž", "lebka", "drak",
+			"oko", "koruna" },
+		roRO = { "stea", "cerc", "romb", "diamant", "triunghi", "lună", "pătrat", "cruce", "craniu", "dragon", "ochi",
+			"coroană" },
+		huHU = { "csillag", "kör", "rombusz", "gyémánt", "háromszög", "hold", "négyzet", "kereszt", "koponya", "sárkány",
+			"szem", "korona" },
+		trTR = { "yıldız", "daire", "elmas", "üçgen", "ay", "hilal", "kare", "çarpı", "haç", "kurukafa", "ejderha", "göz",
+			"taç" },
 	}
 
 	local function order() return AzerothThreatwarden.CallIcons.ORDER end
@@ -604,6 +696,21 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 			if b == 140 then return "\207\140" end                                   -- Ό
 			if b == 142 or b == 143 then return "\207" .. string.char(b - 1) end     -- Ύ Ώ
 			return "\206" .. c
+		end)
+		-- M19.7: the Latin capitals with an accent: Latin-1 (Ç, Ö, Ü) and Latin Extended-A (Ś, Ł, Č, Ő, Ş, İ)
+		s = s:gsub("\195([\128-\158])", function(c)
+			local b = c:byte()
+			if b == 151 then return "\195" .. c end                                 -- ×
+			return "\195" .. string.char(b + 32)
+		end)
+		s = s:gsub("([\196\197])([\128-\191])", function(lead, c)
+			local cp = (lead:byte() - 192) * 64 + c:byte() - 128
+			local capital = (cp <= 0x137 and cp % 2 == 0) or (cp >= 0x139 and cp <= 0x148 and cp % 2 == 1)
+				or (cp >= 0x14A and cp <= 0x177 and cp % 2 == 0) or (cp >= 0x179 and cp % 2 == 1)
+			if cp == 0x130 then return "i" end                                       -- İ
+			if not capital then return lead .. c end
+			cp = cp + 1
+			return string.char(192 + math.floor(cp / 64), 128 + cp % 64)
 		end)
 		return s
 	end
@@ -685,6 +792,8 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 		eq(distance("火焰", "火花"), 1, "a Han word is measured in characters")
 		eq(distance("ベル", "ホルン"), 2)
 		eq(lowerWord("Пламя Ґ Ώμέγα Ψ"), "пламя ґ ώμέγα ψ", "the small letters of Cyrillic and Greek")
+		eq(lowerWord("Śnieg Łódź Čáp Őz Şimşek Çekiç İz Ür"), "śnieg łódź čáp őz şimşek çekiç iz ür",
+			"the small letters of the accented Latin capitals (M19.7)")
 	end)
 
 	it("is written by hand only in the locales", function()

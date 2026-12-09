@@ -1414,3 +1414,21 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
   testo (fra le parole non ci sono spazi, e il coreano attacca le particelle).
 - **I posti stretti**: ogni testo entra contando doppio un carattere largo; il segno *vecchio* delle righe è un solo
   carattere in cinese e giapponese (*旧*, *舊*, *古*) e *이전* in coreano, la cella *Pull in* `~%d秒` / `~%d초`.
+
+**Come l'ha fatto M19.7** (2026-12-09, polacco, ceco, rumeno, ungherese, turco; tradotti da un'IA, `machine`):
+
+- **Registro**: *ty* in polacco e ceco, *tu* in rumeno, *te* in ungherese, *sen* in turco. Nessuna delle cinque ha un
+  client (`GetLocale()` non le dà mai): si scelgono nella card. Mob e pull restano *mob* e *pull*, come dicono i
+  giocatori. Ungherese e turco attaccano desinenze alle parole, che un nome riempito dall'addon (`%s`) non può prendere:
+  le frasi mettono il nome dopo i due punti o dove non serve desinenza (*A mob nála van: %s*, *Mob onda: %s*).
+- **I font** (LOC-06, LOC-07): Outfit ha tutte le lettere di polacco, ceco, ungherese e turco, ma non `„` (le
+  virgolette sono `"`); Orbitron non ne ha diverse, e `check_fonts.py` ha messo i quattro in `Theme.DISPLAY_FALLBACK`:
+  i loro titoli sono in Outfit SemiBold. Il rumeno è `latin-ro` e usa Noto Sans per tutto, con `ș ț` (virgola sotto),
+  mai `ş ţ`. Il turco scrive le maiuscole nel file con la `İ` puntata (*GÜVENLİ*, *BİLİNMİYOR*, LOC-09).
+- **Le parole fisse** sono nel [glossario](../translations/glossary.md), in una quarta tabella per sezione. Le parole
+  delle icone di chiamata evitano i suoni simili (*Grom* per il fulmine polacco, *Trąbka*, *Trubka*, *Goarnă* per il
+  corno, *Bástya* e *Hópehely* in ungherese, *Tipi* per la neve turca); una parola può cominciare con una maiuscola
+  accentata (*Śnieg*, *Şimşek*, *Çekiç*), e `test_locales.lua` ora conosce le minuscole di Latin-1 e Latin Extended-A.
+- **I posti stretti**: la scheda compatta ungherese dice *Jelentés* (le tre schede stanno nei 220 punti), e la cella
+  *Pull in* resta `~%d s` in ungherese e turco (*mp* e *sn* non entrano nei 34 punti). Nessun nome di classe o di
+  abilità da aggiungere a `test_coach_wording.lua`: queste lingue non hanno un client.

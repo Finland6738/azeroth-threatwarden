@@ -1097,13 +1097,13 @@ describe("the scripts and their fonts (LOC-05, LOC-06)", function()
 	end)
 
 	it("draw the titles of a Latin language Orbitron cannot write in Outfit SemiBold (DISPLAY_FALLBACK)", function()
-		Th().DISPLAY_FALLBACK.plPL = true
+		-- since M19.7 Polish is in the list itself (tools/check_fonts.py decides it)
+		truthy(Th().DISPLAY_FALLBACK.plPL)
 		use("plPL")
 		eq(file("Display"), "Outfit-SemiBold.ttf"); eq(file("DisplaySmall"), "Outfit-SemiBold.ttf")
 		eq(file("Body"), "Outfit-Regular.ttf")
 		use("enUS")
 		eq(file("Display"), "Orbitron-Bold.ttf")
-		Th().DISPLAY_FALLBACK.plPL = nil
 	end)
 
 	it("fall to the next candidate, then to the game's font, when a file does not load", function()

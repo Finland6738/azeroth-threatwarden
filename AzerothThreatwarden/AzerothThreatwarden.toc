@@ -16,6 +16,11 @@
 ## Notes-zhTW: 適用於 WoW Forever 的仇恨監控、警示、建議與戰鬥分析。只在用戶端執行，任何內容都不會離開你的電腦。
 ## Notes-koKR: WoW Forever용 위협 모니터, 경보, 조언, 전투 분석. 클라이언트에서만 작동하며, 아무것도 컴퓨터 밖으로 나가지 않습니다.
 ## Notes-jaJP: WoW Forever 用のヘイトモニター、アラート、アドバイス、戦闘分析。クライアントの中だけで動作し、何もパソコンの外に出ません。
+## Notes-plPL: Monitor zagrożenia, alerty, porady i analiza walk dla WoW Forever. Tylko w kliencie, nic nie opuszcza twojego komputera.
+## Notes-csCZ: Monitor hrozby, upozornění, rady a analýza soubojů pro WoW Forever. Jen v klientu, nic neopouští tvůj počítač.
+## Notes-roRO: Monitor de amenințare, alerte, sfaturi și analiza luptelor pentru WoW Forever. Doar în client, nimic nu îți părăsește calculatorul.
+## Notes-huHU: Fenyegetésfigyelő, riasztások, tanácsok és harcelemzés a WoW Foreverhez. Csak a kliensben fut, semmi nem hagyja el a számítógépedet.
+## Notes-trTR: WoW Forever için tehdit izleme, uyarılar, tavsiyeler ve savaş analizi. Yalnızca istemcide çalışır, hiçbir şey bilgisayarından çıkmaz.
 ## Author: Finland6738
 ## Version: @project-version@
 ## SavedVariables: AzerothThreatwardenDB
@@ -38,15 +43,20 @@ Core\Compat.lua
 Core\Locale.lua
 Locales\enUS.lua
 Locales\itIT.lua
+Locales\csCZ.lua
 Locales\deDE.lua
 Locales\elGR.lua
 Locales\esES.lua
 Locales\frFR.lua
+Locales\huHU.lua
 Locales\idID.lua
 Locales\jaJP.lua
 Locales\koKR.lua
+Locales\plPL.lua
 Locales\ptBR.lua
+Locales\roRO.lua
 Locales\ruRU.lua
+Locales\trTR.lua
 Locales\ukUA.lua
 Locales\viVN.lua
 Locales\zhCN.lua

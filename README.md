@@ -133,8 +133,9 @@ estimates are drawn differently from real readings. [More](docs/wiki/Threat-Repl
 Also: a **zero-clutter** combat view that hides what your role does not need, **role profiles** for tanks, healers and
 damage dealers, a threat **heatmap**, **colour-blind palettes**, three themes (Nebula, Aurora and Warden), and an
 interface in **English, Italian, German, French, Spanish, Portuguese, Russian, Ukrainian, Greek, Vietnamese,
-Indonesian, Chinese (simplified and traditional), Korean and Japanese** (all but English and Italian
-machine-translated, open to corrections), where a new language is one file and one line ([Translating](docs/wiki/Translating.md)).
+Indonesian, Chinese (simplified and traditional), Korean, Japanese, Polish, Czech, Romanian, Hungarian and Turkish**
+(all but English and Italian machine-translated, open to corrections), where a new language is one file and one line
+([Translating](docs/wiki/Translating.md)).
 
 ## Installation
 
@@ -185,7 +186,8 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 roadmap is [M19](docs/roadmap/M19-translations.md), the interface in every feasible language of a list of 28
 (machine-translated, marked for native review), then `v1.0.0`; its groundwork (a font for each script, the list of
 languages in Settings, the checks) is in place, and German, French, Spanish, Portuguese, Russian, Ukrainian, Greek,
-Vietnamese, Indonesian, Chinese, Korean and Japanese are done; the other languages come next. The full history is in the [changelog](CHANGELOG.md).
+Vietnamese, Indonesian, Chinese, Korean, Japanese, Polish, Czech, Romanian, Hungarian and Turkish are done; Dutch,
+Swedish, Danish, Norwegian and Finnish come next. The full history is in the [changelog](CHANGELOG.md).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The

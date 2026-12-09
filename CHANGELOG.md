@@ -25,6 +25,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **The interface in Polish, Czech, Romanian, Hungarian and Turkish (M19.7).** Five more languages, complete:
+  *Polski*, *Čeština*, *Română*, *Magyar* and *Türkçe*. No game client speaks them, so they are chosen in
+  **Settings → Language**. Romanian is drawn with the Noto Sans that ships with the addon and written with `ș ț` (comma
+  below); the other four use the addon's usual fonts, but their window titles are drawn in Outfit SemiBold, since the
+  title font lacks some of their letters. Turkish writes its capitals with the dotted `İ`. Like the languages before
+  them they are **machine-translated** (by an AI), say so on the *Language* card in their own language, and wait for
+  corrections from native speakers ([Translating](docs/wiki/Translating.md)); the game's list of addons describes both
+  folders in these languages too. The fixed words, the call icon names among them, are in the
+  [glossary](docs/translations/glossary.md); every narrow place fits, and the Coach's rules hold in each language.
+  Memory after loading stays at about 4 382 KB (budget 5 400). **Not verified in the game**: the five languages chosen
+  in the card, the titles in Outfit SemiBold, and whether every text fits on screen.
 - **The interface in Chinese, Korean and Japanese (M19.6).** Four more files, complete: *简体中文* (Simplified
   Chinese), *繁體中文* (Traditional Chinese, written for Taiwan with its own terms, not converted), *한국어* and *日本語*.
   A Chinese or Korean game client uses its language by itself; Japanese has no game client and is chosen in

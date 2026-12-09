@@ -1,15 +1,16 @@
 # Translating
 
 Azeroth Threatwarden speaks English, Italian, German, French, Spanish, Portuguese, Russian, Ukrainian, Greek,
-Vietnamese, Indonesian, Chinese (simplified and traditional), Korean and Japanese. **A new language is one file and one line**: no code to change. It
+Vietnamese, Indonesian, Chinese (simplified and traditional), Korean, Japanese, Polish, Czech, Romanian, Hungarian
+and Turkish. **A new language is one file and one line**: no code to change. It
 may be **partial**: whatever it lacks shows in English. This page is about the texts of the addon; this manual is in English
 only.
 
 > **Not verified in the game yet.** Adding a language this way is checked offline only.
 
 **German, French, Spanish and Portuguese (M19.4), Russian, Ukrainian, Greek, Vietnamese and Indonesian (M19.5),
-Chinese, Korean and Japanese (M19.6) are machine-translated, and more languages are planned (M19).** The interface is
-to come in Polish, Czech, Romanian, Hungarian, Turkish, Dutch, Swedish, Danish, Norwegian and Finnish. These translations are made by an AI: each file and the *Language* card
+Chinese, Korean and Japanese (M19.6), Polish, Czech, Romanian, Hungarian and Turkish (M19.7) are machine-translated,
+and more languages are planned (M19).** The interface is to come in Dutch, Swedish, Danish, Norwegian and Finnish. These translations are made by an AI: each file and the *Language* card
 say *machine-translated, needs review by a native speaker*, and a correction from a native speaker is the most useful
 pull request you can send. Thai, Hebrew, Arabic and Hindi are not planned: the game draws text left to right without
 joining or reordering letters, so they would come out reversed or broken. Words that stay the same in every language
@@ -68,7 +69,10 @@ A Latin language needs nothing more than its file. A language of another script 
 is drawn with that client's script, so those names are readable.
 
 Write Vietnamese in precomposed letters, Romanian with `ș ț` (comma below, never `ş ţ`), and every capital letter in
-the file itself: the addon never changes the case of a translated text (the Turkish `i` would go wrong).
+the file itself: the addon never changes the case of a translated text (the Turkish `i` would go wrong: write
+*GÜVENLİ*, not *GÜVENLI*). Write quotes as `"`: the addon's Latin font has no `„`. Polish, Czech, Hungarian and
+Turkish have letters the title font (Orbitron) lacks, so their window titles are drawn in Outfit SemiBold;
+`tools/check_fonts.py` says when a language needs this (`Theme.DISPLAY_FALLBACK`).
 
 Chinese and Korean are drawn with the game's font, so their files hold only Han characters or hangul, CJK punctuation,
 full-width forms and the Latin letters of English (no `−` minus: write `-`; no Han character in Korean); the offline

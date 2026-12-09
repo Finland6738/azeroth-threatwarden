@@ -244,9 +244,17 @@ never lands partial.
 - Scope: `plPL.lua`, `csCZ.lua`, `roRO.lua` (with `ș ț`, never `ş ţ`, drawn with Noto Sans), `huHU.lua`, `trTR.lua`
   (capitals written in the file: `İ`, `I`), as M19.4.
 - Done when:
-  - [ ] As M19.4; the titles fall back to Outfit SemiBold where Orbitron lacks a letter.
-- Tests: as M19.4.
-- Real client: the five languages chosen in the card on an English client.
+  - [x] As M19.4; the titles fall back to Outfit SemiBold where Orbitron lacks a letter.
+- *Done* (2026-12-09): `plPL`, `csCZ`, `roRO` (`ș ț`, Noto Sans), `huHU` and `trTR` (capitals written, `İ`) complete
+  (1382 keys each) and `machine`, in the lazy form; TOC lines and `## Notes-<code>` in both TOCs; their columns of the
+  glossary (a fourth table per section). `Theme.DISPLAY_FALLBACK` names Polish, Czech, Hungarian and Turkish, as
+  `check_fonts.py` asks (their titles in Outfit SemiBold); quotes are `"`, since Outfit has no `„`. `test_locales.lua`:
+  the five are complete, their intended identical keys, the plain words of the markers' shapes (no client), and the
+  small letters of Latin-1 and Latin Extended-A for a call icon word with an accented capital (*Śnieg*, *Şimşek*);
+  `test_theme.lua`: Polish is now in the fallback list itself; `test_init.lua`: the five files. No class or ability
+  names to add to `test_coach_wording.lua`: none of the five has a client. Narrow places: Hungarian *Jelentés* for the
+  compact tab, `~%d s` for the *Pull in* cell in Hungarian and Turkish. With twenty languages 4 382 KB after loading
+  (budget 5 400 unchanged). Not verified in the game.
 
 ### M19.8 — Translations: Dutch, Swedish, Danish, Norwegian, Finnish
 - Branch: `step/m19-8-translations-north`
