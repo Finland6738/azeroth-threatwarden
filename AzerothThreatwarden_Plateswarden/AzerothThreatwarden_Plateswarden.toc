@@ -7,6 +7,11 @@
 ## Notes-esES: Plateswarden, las placas de nombre enemigas de Azeroth Threatwarden. Desmárcalo para mantener las del juego.
 ## Notes-esMX: Plateswarden, las placas de nombre enemigas de Azeroth Threatwarden. Desmárcalo para mantener las del juego.
 ## Notes-ptBR: Plateswarden, as placas de identificação inimigas do Azeroth Threatwarden. Desmarque para manter as do jogo.
+## Notes-ruRU: Plateswarden, собственные полосы здоровья врагов Azeroth Threatwarden. Сними отметку, чтобы оставить полосы игры.
+## Notes-ukUA: Plateswarden, власні смуги здоров’я ворогів Azeroth Threatwarden. Зніми позначку, щоб залишити смуги гри.
+## Notes-elGR: Plateswarden, οι δικές πινακίδες εχθρών του Azeroth Threatwarden. Ξετσέκαρέ το για να κρατήσεις αυτές του παιχνιδιού.
+## Notes-viVN: Plateswarden, thanh tên kẻ địch riêng của Azeroth Threatwarden. Bỏ chọn để giữ thanh tên của trò chơi.
+## Notes-idID: Plateswarden, papan nama musuh milik Azeroth Threatwarden. Hapus centangnya untuk tetap memakai papan nama dari game.
 ## Author: Finland6738
 ## Version: @project-version@
 ## Dependencies: AzerothThreatwarden

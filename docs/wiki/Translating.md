@@ -1,14 +1,15 @@
 # Translating
 
-Azeroth Threatwarden speaks English, Italian, German, French, Spanish and Portuguese. **A new language is one file and one line**: no code to change. It
+Azeroth Threatwarden speaks English, Italian, German, French, Spanish, Portuguese, Russian, Ukrainian, Greek,
+Vietnamese and Indonesian. **A new language is one file and one line**: no code to change. It
 may be **partial**: whatever it lacks shows in English. This page is about the texts of the addon; this manual is in English
 only.
 
 > **Not verified in the game yet.** Adding a language this way is checked offline only.
 
-**German, French, Spanish and Portuguese are machine-translated (M19.4), and more languages are planned (M19).** The
-interface is to come in Russian, Ukrainian, Chinese, Korean, Japanese, Polish, Czech, Romanian, Hungarian, Turkish,
-Greek, Vietnamese, Indonesian, Dutch, Swedish, Danish, Norwegian and Finnish. These translations are made by an AI: each file and the *Language* card
+**German, French, Spanish and Portuguese (M19.4), Russian, Ukrainian, Greek, Vietnamese and Indonesian (M19.5) are
+machine-translated, and more languages are planned (M19).** The interface is to come in Chinese, Korean, Japanese,
+Polish, Czech, Romanian, Hungarian, Turkish, Dutch, Swedish, Danish, Norwegian and Finnish. These translations are made by an AI: each file and the *Language* card
 say *machine-translated, needs review by a native speaker*, and a correction from a native speaker is the most useful
 pull request you can send. Thai, Hebrew, Arabic and Hindi are not planned: the game draws text left to right without
 joining or reordering letters, so they would come out reversed or broken. Words that stay the same in every language

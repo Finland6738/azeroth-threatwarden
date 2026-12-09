@@ -7,6 +7,11 @@
 ## Notes-esES: Monitor de amenaza, alertas, consejos y análisis de combate para WoW Forever. Solo en el cliente, nada sale de tu ordenador.
 ## Notes-esMX: Monitor de amenaza, alertas, consejos y análisis de combate para WoW Forever. Solo en el cliente, nada sale de tu computadora.
 ## Notes-ptBR: Monitor de ameaça, alertas, conselhos e análise de combate para WoW Forever. Só no cliente, nada sai do seu computador.
+## Notes-ruRU: Монитор угрозы, оповещения, советы и анализ боёв для WoW Forever. Только в клиенте, ничего не покидает твой компьютер.
+## Notes-ukUA: Монітор загрози, сповіщення, поради та аналіз боїв для WoW Forever. Лише в клієнті, нічого не залишає твій комп’ютер.
+## Notes-elGR: Παρακολούθηση απειλής, ειδοποιήσεις, συμβουλές και ανάλυση μαχών για το WoW Forever. Μόνο στον client, τίποτα δεν φεύγει από τον υπολογιστή σου.
+## Notes-viVN: Theo dõi threat, cảnh báo, lời khuyên và phân tích trận đấu cho WoW Forever. Chỉ chạy trong client, không gì rời khỏi máy tính của bạn.
+## Notes-idID: Pemantau ancaman, peringatan, saran, dan analisis pertarungan untuk WoW Forever. Hanya di klien, tidak ada yang keluar dari komputermu.
 ## Author: Finland6738
 ## Version: @project-version@
 ## SavedVariables: AzerothThreatwardenDB
@@ -30,9 +35,14 @@ Core\Locale.lua
 Locales\enUS.lua
 Locales\itIT.lua
 Locales\deDE.lua
+Locales\elGR.lua
 Locales\esES.lua
 Locales\frFR.lua
+Locales\idID.lua
 Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\ukUA.lua
+Locales\viVN.lua
 Core\Init.lua
 Core\Features.lua
 Core\Scheduler.lua

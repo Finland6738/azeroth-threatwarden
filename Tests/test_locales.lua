@@ -103,6 +103,76 @@ local SAME = {
 		SET_SECONDS = true, TAB_MONITOR = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true,
 		TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true,
 		TIP_TAGGED = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
+	-- M19.5: names, symbols and numbers, as in M19.4
+	ruRU = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+		AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true,
+		ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true,
+		EXPORT_TITLE_TEXT = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true,
+		MARK_FLAT = true, MARK_PREDICT = true, MARK_UP = true, MON_DASH = true, PLATES_TITLE = true,
+		PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true, REPLAY_TIME = true,
+		REPLAY_TITLE = true, REPORTS_TIP_LINE = true, REPORT_ALERT_KIND = true, REPORT_TANK_CHANGE = true,
+		REPORT_WITH_POINTS = true, SET_COACH = true, SET_FOCUS = true, SET_PERCENT = true, THEME_AURORA = true,
+		THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true,
+		TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, WINDOW_TITLE = true,
+		WINDOW_TITLE_COMPACT = true },
+	ukUA = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+		AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true,
+		ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true,
+		EXPORT_TITLE_TEXT = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true,
+		MARK_FLAT = true, MARK_PREDICT = true, MARK_UP = true, MON_DASH = true, PLATES_TITLE = true,
+		PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true, REPLAY_TIME = true,
+		REPLAY_TITLE = true, REPORTS_TIP_LINE = true, REPORT_ALERT_KIND = true, REPORT_TANK_CHANGE = true,
+		REPORT_WITH_POINTS = true, SET_COACH = true, SET_FOCUS = true, SET_PERCENT = true, THEME_AURORA = true,
+		THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true,
+		TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, WINDOW_TITLE = true,
+		WINDOW_TITLE_COMPACT = true },
+	elGR = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+		AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
+		ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true, ANALYTICS_HEADER = true,
+		ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true, FOCUS_PULL = true,
+		FOCUS_PULL_ONLY = true, FOCUS_SOURCE_FOCUS = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true,
+		MARK_DOWN = true, MARK_DPS = true, MARK_FLAT = true, MARK_HOLDER = true, MARK_PREDICT = true,
+		MARK_TANK = true, MARK_UP = true, MON_DASH = true, MON_TANK = true, PLATES_TITLE = true,
+		PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true, REPLAY_TIME = true,
+		REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true, REPORTS_TIP_LINE = true,
+		REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true, REPORT_PULLS = true, REPORT_TANK_CHANGE = true,
+		REPORT_WITH_POINTS = true, ROLE_TANK = true, SET_COACH = true, SET_FOCUS = true, SET_HERTZ = true,
+		SET_PERCENT = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true,
+		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, UNIT_RAID = true,
+		WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
+	viVN = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+		AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
+		ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true, ANALYTICS_HEADER = true,
+		ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true, FOCUS_PULL = true,
+		FOCUS_PULL_ONLY = true, FOCUS_SOURCE_FOCUS = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true,
+		MARK_DOWN = true, MARK_DPS = true, MARK_FLAT = true, MARK_HOLDER = true, MARK_PREDICT = true,
+		MARK_TANK = true, MARK_UP = true, MON_DASH = true, MON_TANK = true, MON_TIME = true, PLATES_TITLE = true,
+		PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true, REPLAY_TIME = true,
+		REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true, REPORTS_TIP_LINE = true,
+		REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true, REPORT_TANK_CHANGE = true, REPORT_WITH_POINTS = true,
+		ROLE_TANK = true, SET_COACH = true, SET_FOCUS = true, SET_HERTZ = true, SET_PERCENT = true,
+		THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true,
+		TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, TIP_THREAT = true, UNIT_RAID = true,
+		WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
+	idID = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_PET = true,
+		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true,
+		ANALYTICS_AGG_MEDIAN = true, ANALYTICS_AGG_PART = true, ANALYTICS_AGG_TOTAL = true, ANALYTICS_APPROX = true,
+		ANALYTICS_CONTEXT_MEDIAN = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_PARTY = true,
+		ANALYTICS_GROUP_RAID = true, ANALYTICS_GROUP_SOLO = true, ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true,
+		COACH_TOOL_FORM_STUN = true, EXPORT_COL_UNIT = true, EXPORT_FORMAT_CSV = true, EXPORT_PET_N = true,
+		EXPORT_TITLE_TEXT = true, FOCUS_PULL = true, FOCUS_PULL_ONLY = true, FOCUS_SOURCE_FOCUS = true,
+		FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true, MARK_FLAT = true,
+		MARK_HEALER = true, MARK_HOLDER = true, MARK_PREDICT = true, MARK_TANK = true, MARK_UP = true,
+		MODULE_DEMO = true, MON_DASH = true, MON_TANK = true, MON_TIME = true, PAGE_ABOUT = true, PLATES_LEVEL = true,
+		PLATES_TITLE = true, PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true,
+		REPLAY_TIME = true, REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true,
+		REPORTS_PET = true, REPORTS_TIP_LINE = true, REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true,
+		REPORT_ALERT_PET = true, REPORT_TANK_CHANGE = true, REPORT_WITH_POINTS = true, ROLE_TANK = true,
+		SET_COACH = true, SET_FOCUS = true, SET_FONT = true, SET_HERTZ = true, SET_MONITOR = true, SET_PERCENT = true,
+		TAB_MONITOR = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true,
+		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_TARGET = true, TIMELINE_WITH = true, TIP_MODE = true,
+		TIP_TAGGED = true, UNIT_OTHER = true, UNIT_PARTY = true, UNIT_PET = true, UNIT_RAID = true,
+		WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
 }
 
 -- The checks, as functions that return a list of problems: the group at the end proves they find them. -----------
@@ -471,10 +541,44 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 			"corona" },
 		ptBR = { "estrela", "círculo", "losango", "diamante", "triângulo", "lua", "quadrado", "xis", "cruz", "caveira",
 			"dragão", "olho", "coroa" },
+		-- M19.5: as the Russian client writes them; Ukrainian, Greek, Vietnamese and Indonesian have no client, so the
+		-- plain words of the same shapes
+		ruRU = { "звезда", "круг", "ромб", "треугольник", "полумесяц", "луна", "квадрат", "крест", "череп", "дракон",
+			"глаз", "корона" },
+		ukUA = { "зірка", "коло", "ромб", "трикутник", "місяць", "квадрат", "хрест", "череп", "дракон", "око", "корона" },
+		elGR = { "αστέρι", "κύκλος", "διαμάντι", "ρόμβος", "τρίγωνο", "φεγγάρι", "τετράγωνο", "σταυρός", "κρανίο",
+			"δράκος", "μάτι", "στέμμα" },
+		viVN = { "sao", "ngôi sao", "tròn", "vòng tròn", "kim cương", "tam giác", "trăng", "vuông", "chữ thập",
+			"đầu lâu", "rồng", "mắt", "vương miện" },
+		idID = { "bintang", "lingkaran", "berlian", "segitiga", "bulan", "persegi", "kotak", "silang", "tengkorak", "naga",
+			"mata", "mahkota" },
 	}
 
 	local function order() return AzerothThreatwarden.CallIcons.ORDER end
 	local function word(code, id) return strings(code)["CALL_ICON_" .. id:upper()] end
+
+	-- A word in small letters: ASCII, Cyrillic and Greek capitals (M19.5); string.lower knows none beyond ASCII.
+	local function lowerWord(s)
+		s = s:gsub("[A-Z]", string.lower)
+		s = s:gsub("\208([\128-\175])", function(c)
+			local b = c:byte()
+			if b < 144 then return "\209" .. string.char(b + 16) end   -- Ѐ-Џ
+			if b < 160 then return "\208" .. string.char(b + 32) end   -- А-П
+			return "\209" .. string.char(b - 32)                        -- Р-Я
+		end)
+		s = s:gsub("\210\144", "\210\145")                                -- Ґ
+		s = s:gsub("\206([\134-\171])", function(c)
+			local b = c:byte()
+			if b >= 145 and b <= 159 then return "\206" .. string.char(b + 32) end   -- Α-Ο
+			if b >= 160 then return "\207" .. string.char(b - 32) end                -- Π-Ϋ
+			if b == 134 then return "\206\172" end                                   -- Ά
+			if b >= 136 and b <= 138 then return "\206" .. string.char(b + 37) end   -- Έ Ή Ί
+			if b == 140 then return "\207\140" end                                   -- Ό
+			if b == 142 or b == 143 then return "\207" .. string.char(b - 1) end     -- Ύ Ώ
+			return "\206" .. c
+		end)
+		return s
+	end
 
 	-- how many letters must change to turn one word into the other
 	local function distance(a, b)
@@ -512,11 +616,15 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 				local seen = {}
 				for _, id in ipairs(order()) do
 					local name = word(code, id)
-					-- one word: a capital, then small letters (a letter beyond ASCII is its UTF-8 bytes, M19.4: "Schlüssel")
-					truthy(name:match("^%u[%l\128-\255]+$"), code .. " " .. name)
+					-- one word: a capital, then small letters (a letter beyond ASCII is its UTF-8 bytes, M19.4: "Schlüssel";
+					-- M19.5: a Cyrillic or Greek capital first, "Пламя")
+					local first = name:match("^[\192-\255][\128-\191]*") or name:sub(1, 1)
+					local rest = name:sub(#first + 1)
+					truthy(name:match("^[%a\128-\255]+$") and lowerWord(first) ~= first and #rest > 0
+						and lowerWord(rest) == rest, code .. " " .. name)
 					-- short: 60 points on a plate at most (the glossary), 6 a letter in the mock (LOC-10)
 					truthy(Mock.TextWidth(name) <= 60, code .. " " .. name)
-					local lower = name:lower()
+					local lower = lowerWord(name)
 					for _, other in ipairs(taken) do ne(lower, other, code) end
 					for other in pairs(seen) do
 						truthy(distance(lower, other) >= 2, code .. ": " .. lower .. " sounds like " .. other)
@@ -526,6 +634,7 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 			end
 		end
 		eq(distance("rose", "rope"), 1, "the check would find a pair that is too close")
+		eq(lowerWord("Пламя Ґ Ώμέγα Ψ"), "пламя ґ ώμέγα ψ", "the small letters of Cyrillic and Greek")
 	end)
 
 	it("is written by hand only in the locales", function()

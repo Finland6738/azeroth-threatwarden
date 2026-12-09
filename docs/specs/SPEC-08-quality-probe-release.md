@@ -1374,3 +1374,20 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
 - **I posti stretti** che i test hanno trovato: la scheda *Settings* compatta (*Optionen*, *Réglages*, *Ajustes*), e il
   motivo a destra della targa (*Ohne Einh.*, *Sem unid.*). Nessun titolo ha una lettera che Orbitron non ha: nessuna
   lingua in `DISPLAY_FALLBACK`.
+
+**Come l'ha fatto M19.5** (2026-12-09, russo, ucraino, greco, vietnamita, indonesiano; tradotti da un'IA, `machine`):
+
+- **Registro**: *ты*, *ти*, *εσύ*, *bạn*, *kamu*. Solo il russo ha un client (`GetLocale()` `ruRU`): con *Automatic*
+  su quel client l'addon ora parla russo; le altre quattro si scelgono nella card. Il vietnamita è scritto in lettere
+  precomposte (NFC), il controllo dei font (LOC-07) trova ogni lettera dei primi quattro nel Noto Sans dell'addon.
+- **Le parole fisse** sono nel [glossario](../translations/glossary.md), in una seconda tabella per sezione. In
+  indonesiano lo stato sconosciuto è *TAK JELAS*: *TIDAK DIKETAHUI* non entra nel distintivo (come *INDEFINIDO* in
+  portoghese); la categoria resta *tidak diketahui*.
+- **Le icone di chiamata**: dove la parola diretta suona come un'altra della lista ne prende il posto una vicina
+  (*Кувалда*, *Горн*, *Φωτιά*, *Σάλπιγγα*, *Kèn*, *Martil*). `test_locales.lua` accetta ora una maiuscola cirillica o
+  greca in testa a una parola e confronta le parole in minuscolo anche in quei due alfabeti (`string.lower` conosce
+  solo l'ASCII); `test_coach_wording.lua` cerca le parole cirilliche intere, in minuscolo, con un confine che tiene
+  conto dei byte UTF-8 (COA-04 per il russo).
+- **I posti stretti** che i test hanno trovato: il segno *vecchio* e *fissato* delle righe (*уст.*, *Закреп.*), e la
+  cella *Pull in* del Dungeon Focus (in vietnamita e indonesiano `~%d s`, non *giây* né *dtk*). Il separatore delle
+  migliaia è un punto anche in russo e ucraino: `check_addon.py` legge uno spazio indivisibile come stringa vuota.

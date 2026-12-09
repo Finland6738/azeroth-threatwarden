@@ -1148,7 +1148,11 @@ describe("an English interface on a client of another script (SPEC-09 Q119)", fu
 		zhTW = { "hant", "blei00d.TTF", "bHEI01B.TTF" },
 	}) do
 		it("draws with the fonts of that script on a " .. locale .. " client, so names are never boxes", function()
-			boot(function(M) M.player.locale = locale end)
+			-- English chosen: since M19.5 a Russian client has its own language, which Automatic would pick
+			boot(function(M)
+				M.player.locale = locale
+				M.saved = { AzerothThreatwardenDB = { schema = 1, settings = { language = "enUS" } } }
+			end)
 			eq(Mock.ns.Locale.Active(), "enUS")
 			eq(Th().fontScript, files[1])
 			eq(file("Body"), files[2]); eq(file("Display"), files[3])

@@ -92,9 +92,9 @@ shortcuts, and new translations.
   changes during it, and other addons' frames get none.
 - **Colour-blind palettes** were checked with a computer simulation, not by colour-blind players. A state
   is always an icon and a word.
-- **Languages**: English and Italian, and German, French, Spanish and Portuguese translated by an AI and not yet
-  read by a native speaker. A new language is one file ([[Translating|Translating]]);
-  alphabets other than Latin have not been tried. The fonts for Cyrillic, Greek, Vietnamese, Romanian and Japanese
+- **Languages**: English and Italian, and German, French, Spanish, Portuguese, Russian, Ukrainian, Greek, Vietnamese
+  and Indonesian translated by an AI and not yet read by a native speaker. A new language is one file
+  ([[Translating|Translating]]); alphabets other than Latin have not been tried in the game. The fonts for Cyrillic, Greek, Vietnamese, Romanian and Japanese
   ship with the addon and are checked offline; Chinese and Korean use the game's own font, and which fonts a game
   client of another language has is not known yet (a language without one cannot be chosen).
 - **Window and shortcuts**: the self-sizing Monitor window, the menu on the minimap button, *Last fight*

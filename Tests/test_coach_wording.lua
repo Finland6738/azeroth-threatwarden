@@ -29,8 +29,27 @@ local function wordingKeys(code)
 	return out
 end
 
--- A whole word or phrase, case-insensitive, in a text (letters around it end the match).
+-- Cyrillic capitals in small letters (M19.5): string.lower knows none beyond ASCII.
+local function lowerCyrillic(s)
+	return (s:gsub("\208([\128-\175])", function(c)
+		local b = c:byte()
+		if b < 144 then return "\209" .. string.char(b + 16) end   -- Ѐ-Џ
+		if b < 160 then return "\208" .. string.char(b + 32) end   -- А-П
+		return "\209" .. string.char(b - 32)                        -- Р-Я
+	end))
+end
+
+-- A whole word or phrase, case-insensitive, in a text (letters around it end the match). A phrase in another
+-- alphabet (M19.5) ends at a byte that is neither a letter nor part of a letter beyond ASCII.
 local function has(text, phrase)
+	if phrase:find("^[\128-\255]") then
+		local lower = lowerCyrillic(text)
+		-- only the magic characters are escaped: the host's %p may take a byte of a letter, and "%" before a byte
+		-- the host calls a digit would be a capture
+		local escaped = lowerCyrillic(phrase):gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
+		local pattern = "%f[%w\128-\255]" .. escaped .. "%f[^%w\128-\255]"
+		return lower:find(pattern) ~= nil
+	end
 	local lower = text:lower()
 	local pattern = "%f[%w]" .. phrase:lower():gsub("(%p)", "%%%1") .. "%f[%W]"
 	return lower:find(pattern) ~= nil
@@ -62,7 +81,12 @@ local ABILITY = { "Warrior", "Rogue", "Hunter", "Mage", "Priest", "Warlock", "Pa
 	"Forma de oso",
 	"Guerreiro", "Ladino", "Caçador", "Bruxo", "Xamã", "Rosnado", "Desvanecer", "Encolher", "Sumir", "Fingir de Morto",
 	"Despedaçar Alma", "Bênção da Salvação", "Golpe Zombeteiro", "Brado Desafiador", "Fender Armadura",
-	"Batida com Escudo", "Fúria Justa", "Forma de Urso" }
+	"Batida com Escudo", "Fúria Justa", "Forma de Urso",
+	-- M19.5: as the Russian client names them (Ukrainian, Greek, Vietnamese and Indonesian have no client)
+	"Воин", "Разбойник", "Охотник", "Маг", "Жрец", "Чернокнижник", "Паладин", "Друид", "Шаман", "Насмешка", "Рык",
+	"Ложный выпад", "Уход в тень", "Попятиться", "Исчезновение", "Притвориться мертвым", "Раскол души",
+	"Благословение спасения", "Дразнящий удар", "Вызывающий крик", "Вызывающий рев", "Раскол брони",
+	"Мощный удар щитом", "Праведное неистовство", "Оборонительная стойка", "Облик медведя" }
 -- WR-05: no blame, no call to write or warn.
 local BLAME = { "stole", "steal", "pulled", "fault", "blame", "chat", "tell", "warn them", "rubato", "colpa", "avvisa",
 	"scrivi" }
@@ -441,6 +465,11 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		truthy(has("You will take aggro", "will"))
 		falsy(has("Willing", "will"))
 		falsy(has("Image", "Mage"))
+		-- M19.5: a word of another alphabet, whole and in either case
+		truthy(has("Можно применить Рык.", "Рык"))
+		truthy(has("маг рядом", "Маг"))
+		falsy(has("Магазин", "Маг"))
+		falsy(has("Зарыка", "Рык"))
 		eq(argsOf("%s is at %d %% (%.1f)"), "sdf")
 	end)
 end)

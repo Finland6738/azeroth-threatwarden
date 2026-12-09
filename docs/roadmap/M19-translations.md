@@ -196,7 +196,18 @@ never lands partial.
 - Scope: `ruRU.lua`, `ukUA.lua`, `elGR.lua`, `viVN.lua`, `idID.lua`, as M19.4; the first four use the bundled Noto
   Sans; Vietnamese written in precomposed letters (NFC).
 - Done when:
-  - [ ] As M19.4; the coverage check proves every letter is in Noto Sans.
+  - [x] As M19.4; the coverage check proves every letter is in Noto Sans.
+- *Done* (2026-12-09): `ruRU`, `ukUA`, `elGR`, `viVN` (NFC), `idID` complete (1382 keys each) and `machine`; TOC lines
+  and `## Notes-<code>` in both TOCs; their columns of the glossary (Indonesian *TAK JELAS* for the unknown state;
+  call icon words changed where the plain one sounds like another: *Кувалда*, *Горн*, *Φωτιά*, *Σάλπιγγα*, *Kèn*,
+  *Martil*). `check_fonts.py` finds every letter in Noto Sans (and the Indonesian ones in the Latin fonts).
+  `test_locales.lua`: the five are complete, their intended identical keys, the plain marker words of each language,
+  and a call icon word may begin with a Cyrillic or Greek capital (the check lowers both alphabets);
+  `test_coach_wording.lua`: the Russian client's class and ability names, matched as whole words in Cyrillic too;
+  `test_theme.lua`: the English interface on a Russian client is now chosen, since *Automatic* picks Russian there.
+  The thousands separator is a point (`check_addon.py` reads a no-break space as empty). The five files have the
+  form of the fix *Load only the chosen language* (SPEC-08 LOC-11, SPEC-09 Q124: four marks, then a builder): with
+  eleven languages 4 374 KB after loading (5 949 before that fix), budget 5 400 unchanged. Not verified in the game.
 - Tests: as M19.4.
 - Real client: Russian on a Russian client and on another; Greek and Vietnamese with the bundled font.
 

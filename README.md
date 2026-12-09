@@ -132,8 +132,8 @@ estimates are drawn differently from real readings. [More](docs/wiki/Threat-Repl
 
 Also: a **zero-clutter** combat view that hides what your role does not need, **role profiles** for tanks, healers and
 damage dealers, a threat **heatmap**, **colour-blind palettes**, three themes (Nebula, Aurora and Warden), and an
-interface in **English, Italian, German, French, Spanish and Portuguese** (the last four machine-translated, open
-to corrections), where a new language is one file and one line ([Translating](docs/wiki/Translating.md)).
+interface in **English, Italian, German, French, Spanish, Portuguese, Russian, Ukrainian, Greek, Vietnamese and
+Indonesian** (all but English and Italian machine-translated, open to corrections), where a new language is one file and one line ([Translating](docs/wiki/Translating.md)).
 
 ## Installation
 
@@ -183,8 +183,8 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 (2026-12-08), which adds call icons. Milestones M1 to M18 are built and released, and the M0 probe is written. Next on the
 roadmap is [M19](docs/roadmap/M19-translations.md), the interface in every feasible language of a list of 28
 (machine-translated, marked for native review), then `v1.0.0`; its groundwork (a font for each script, the list of
-languages in Settings, the checks) is in place, and German, French, Spanish and Portuguese are done; the other
-languages come next. The full history is in the [changelog](CHANGELOG.md).
+languages in Settings, the checks) is in place, and German, French, Spanish, Portuguese, Russian, Ukrainian, Greek,
+Vietnamese and Indonesian are done; the other languages come next. The full history is in the [changelog](CHANGELOG.md).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The

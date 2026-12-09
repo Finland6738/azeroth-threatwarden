@@ -18,6 +18,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **The interface in Russian, Ukrainian, Greek, Vietnamese and Indonesian (M19.5).** Five more languages, complete:
+  *Русский*, *Українська*, *Ελληνικά*, *Tiếng Việt* and *Bahasa Indonesia*. A Russian game client uses Russian by
+  itself; the other four have no game client and are chosen in **Settings → Language**. The first four are drawn with
+  the Noto Sans that ships with the addon (the offline check finds every letter in it); Vietnamese is written in
+  precomposed letters. Like the four before them they are **machine-translated** (by an AI), say so on the *Language*
+  card in their own language, and wait for corrections from native speakers ([Translating](docs/wiki/Translating.md));
+  the game's list of addons describes both folders in these languages too. The fixed words (threat, the roles, the
+  reliability categories, the states, the call icon names) are in the [glossary](docs/translations/glossary.md); the
+  Coach's rules hold in each of them, and the tests now know the class and ability names of the Russian client. An
+  English interface on a Russian client is still possible: choose **English**. **Not verified in the game**: Russian
+  on a Russian client and on another, Greek and Vietnamese with the bundled font, and whether every text fits on
+  screen there.
 - **The interface in German, French, Spanish and Portuguese (M19.4).** Four new languages, complete: *Deutsch*,
   *Français*, *Español* (neutral Spanish, also used by a Mexican game client) and *Português* (Brazilian Portuguese,
   also used by a European Portuguese client). A game client in one of these languages uses it by itself; any client can
