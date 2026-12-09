@@ -125,10 +125,10 @@ local function sizes()
 		frames = #Mock.frames, colours = ns.Theme.Count() }
 end
 
+-- The Lua state without the buckets of its string table (T.memoryKB, Tests/lib/harness.lua): those double by up to
+-- 256 KB when the state's strings cross a power of two, which is no growth of the addon (2026-12-09).
 local function memoryKB()
-	collectgarbage("collect")
-	collectgarbage("collect")
-	return collectgarbage("count")
+	return T.memoryKB()
 end
 
 -- Plays `seconds` of the raid at `rate` Hz. `script(second)` runs once at the start of every second. Checks the rows on

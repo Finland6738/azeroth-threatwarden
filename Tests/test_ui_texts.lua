@@ -200,6 +200,7 @@ describe("the screens in Italian", function()
 
 	it("show no English text that has an Italian one", function()
 		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
@@ -350,6 +351,7 @@ describe("the Profile card in Italian", function()
 
 	it("shows no English text that has an Italian one, and its words fit their places", function()
 		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
@@ -450,6 +452,7 @@ describe("the short words fit their places in every language (SPEC-07 §5.3, SPE
 
 	it("state badges, compact tabs and marks", function()
 		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
 		local base, trend, minWidth = ATW.Locale.Strings("enUS"), limits()
 		local seen = 0
 		for _, code in ipairs(ATW.Config.LANGUAGES) do
@@ -538,6 +541,7 @@ describe("the Combat view card in Italian (M9.4)", function()
 
 	it("shows no English text that has an Italian one", function()
 		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
@@ -771,6 +775,7 @@ describe("the Signals card in Italian, narrow (M12.4)", function()
 
 	it("shows no English text that has an Italian one, and every text fits its place at the narrowest size", function()
 		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
@@ -852,6 +857,7 @@ describe("the Plateswarden card in Italian, narrow (M14.7)", function()
 
 	it("shows no English text that has an Italian one, and every row fits at the narrowest size", function()
 		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
@@ -919,6 +925,7 @@ describe("the Advice card in Italian, narrow (M16.5)", function()
 
 	it("shows no English text that has an Italian one, and every text fits its place at the narrowest size", function()
 		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
@@ -952,6 +959,7 @@ describe("the call icons of the Plateswarden card, in Italian, narrow (M18.6)", 
 
 	it("shows the glossary in Italian, inside the card, and both switches fit", function()
 		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
@@ -1041,6 +1049,7 @@ describe("the narrow places of the plates and the Dungeon Focus rows, in every l
 
 	it("fit for every language the TOC loads", function()
 		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
 		local base, seen = ATW.Locale.Strings("enUS"), 0
 		for _, code in ipairs(shippedLanguages()) do
 			seen = seen + 1

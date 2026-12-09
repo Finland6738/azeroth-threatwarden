@@ -295,3 +295,53 @@ describe("the Language card on a client with every font", function()
 		falsy(f.languageNoFont:IsShown())
 	end)
 end)
+
+-- The owner, 2026-12-09 (SPEC-09 Q124): the default is the client's language, English where it has no file; the player
+-- can choose another by hand, the choice is saved and applies after a reload. Only the chosen language is built.
+describe("a language chosen by hand over the client's (SPEC-09 Q124, LOC-11)", function()
+	before_boot(client("itIT"))
+
+	local function card()
+		AzerothThreatwarden.Window:OpenPage("settings")
+		return AzerothThreatwarden.SettingsWindow.View().settings
+	end
+	local function choose(id)
+		local list = card().language
+		list:ScrollTo(id)
+		for _, r in ipairs(list.rows) do
+			if r:IsShown() and r.choice and r.choice.id == id then return r:Click() end
+		end
+		fail("no row " .. id)
+	end
+	local function onlyMarks(code)
+		local n = 0
+		for key in pairs(Locale().Strings(code)) do contains(Locale().HEADER, key, code .. " " .. key); n = n + 1 end
+		return n
+	end
+
+	it("overrides the client's language after a reload, and stays through another", function()
+		eq(Locale().Active(), "itIT", "by default the client's language")
+		choose("deDE")
+		eq(Locale().Active(), "itIT", "nothing changes before the reload")
+		Mock.Reload()
+		eq(Locale().Active(), "deDE")
+		-- the German text, or English where a translator's partial file lacks it (Tests/new_locale.py)
+		eq(L().WINDOW_CLOSE, Locale().Text("deDE", "WINDOW_CLOSE"))
+		eq(Config():Get("account.settings.language"), "deDE")
+		truthy(onlyMarks("itIT") > 0, "the client's language is not built")
+		Mock.Reload()
+		eq(Locale().Active(), "deDE")
+	end)
+
+	it("goes back to the client's language when Automatic is chosen again", function()
+		choose("deDE")
+		Mock.Reload()
+		eq(Locale().Active(), "deDE")
+		choose("auto")
+		Mock.Reload()
+		eq(Locale().Active(), "itIT")
+		eq(L().WINDOW_CLOSE, "Chiudi")
+		eq(Config():Get("account.settings.language"), "auto")
+		onlyMarks("deDE")
+	end)
+end)

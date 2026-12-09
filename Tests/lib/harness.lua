@@ -237,6 +237,31 @@ function H.boot(opts)
 		H.loadedAddons[name] = true
 	end
 
+	-- Runs every file of Locales/ again: after the login only English and the active language are built (SPEC-08
+	-- LOC-11), and a file registered again is built whole at once. The active language does not change.
+	function Mock.ReloadLocales()
+		for _, entry in ipairs(cfg.plan) do
+			if entry.name:find("/Locales/[%a]+%.lua$") then
+				local chunk
+				if entry.code then
+					local err
+					chunk, err = loadstring(entry.code, "@" .. entry.name)
+					if not chunk then error(err, 0) end
+					setfenv(chunk, E)
+				else
+					chunk = loadChunk(entry.path, entry.name)
+				end
+				chunk(cfg.addonName, ns)
+			end
+		end
+	end
+	-- Once per boot: every language whole, for the tests that read them all.
+	function Mock.WholeLocales()
+		if Mock.localesWhole then return end
+		Mock.localesWhole = true
+		Mock.ReloadLocales()
+	end
+
 	H.loadedAddons = {}
 	loadFiles(cfg.plan, cfg.addonName, ns)
 	if not before then snapshot() end

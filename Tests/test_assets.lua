@@ -298,6 +298,7 @@ describe("the glossary of the manual matches the locales (M18.6)", function()
 	-- | <number> | <name> | <shape> | in English
 	for code, page in pairs({ enUS = "docs/wiki/Plateswarden.md" }) do -- the wiki is in English only (ADR 0028)
 		it("in " .. page, function()
+			Mock.WholeLocales()
 			local strings = AzerothThreatwarden.Locale.Strings(code)
 			local names = {}
 			for number, name in readFile(page):gmatch("\n| (%d+) | ([^|]-) |") do names[tonumber(number)] = name end

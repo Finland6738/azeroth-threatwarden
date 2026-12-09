@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Only the chosen language is loaded** ([SPEC-09 Q124](docs/specs/SPEC-09-risks-open-questions.md), the owner's
+  decision of 2026-12-09). The addon used to keep every language's texts in memory, about 110–150 KB each, so every
+  new translation made it heavier for everyone. Now each language file gives its name and marks for the *Language*
+  card, and the rest of its texts is built only for English and the language on screen. Measured offline with six
+  languages: 4 371 KB after loading instead of 5 117, and the same however many languages ship. Choosing another
+  language still takes effect after a reload, as before: the card says so and offers **Reload now**. The test of a
+  40-player raid no longer counts the growth of Lua's own string table as growth of the addon. **Not verified in the
+  game**: the memory that `/atw debug` reports, and a change of language followed by a reload.
+
 ### Added
 
 - **The interface in German, French, Spanish and Portuguese (M19.4).** Four new languages, complete: *Deutsch*,

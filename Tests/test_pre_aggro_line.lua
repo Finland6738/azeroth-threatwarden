@@ -234,6 +234,7 @@ describe("the words of the pre-aggro line (PA-02, PA-03)", function()
 
 	it("says may, at least and not a guarantee; no certainty and no distance", function()
 		for code, never in pairs(NEVER) do
+			Mock.WholeLocales()
 			local strings = ns().Locale.Strings(code)
 			local n = 0
 			for key, value in pairs(strings) do
@@ -250,6 +251,7 @@ describe("the words of the pre-aggro line (PA-02, PA-03)", function()
 		end
 		contains(ns().Locale.Strings("enUS").PREAGGRO_ATLEAST, "At least")
 		contains(ns().Locale.Strings("enUS").PREAGGRO_ZERO, "not a guarantee")
+		Mock.WholeLocales()
 		contains(ns().Locale.Strings("itIT").PREAGGRO_ATLEAST, "Almeno")
 		contains(ns().Locale.Strings("itIT").PREAGGRO_ZERO, "non è una garanzia")
 	end)

@@ -7,7 +7,8 @@ ns.Locale.Register("frFR", {
 	LANGUAGE_NAME = "Français",
 	LANGUAGE_NAME_EN = "French",
 	LANGUAGE_REVIEW = "machine",
-
+	LANGUAGE_MACHINE_NOTE = "Traduction automatique, à faire relire par une personne de langue maternelle.",
+}, function() return {
 	ADDON_TITLE = "Azeroth Threatwarden",
 
 	-- La fenêtre (SPEC-03 §4)
@@ -427,7 +428,6 @@ ns.Locale.Register("frFR", {
 	SET_LANGUAGE = "Langue",
 	LANGUAGE_AUTO = "Automatique",
 	SET_LANGUAGE_NOTE = "Automatique suit la langue de ton jeu. Un changement prend effet après un rechargement de l'interface.",
-	LANGUAGE_MACHINE_NOTE = "Traduction automatique, à faire relire par une personne de langue maternelle.",
 	LANGUAGE_NO_FONT = "Pas de police du jeu",
 	SET_LANGUAGE_NO_FONT_NOTE = "Une langue marquée Pas de police du jeu a besoin de la police du jeu pour ses lettres, et ce jeu ne la charge pas.",
 	SET_RELOAD = "Recharger",
@@ -1452,4 +1452,4 @@ ns.Locale.Register("frFR", {
 	PLATES_LIMITS = "Tu cliques sur la barre du jeu en dessous, donc les parties hors de sa barre peuvent ne pas sélectionner l'ennemi. Ce que le jeu dessine dans sa propre barre, comme les marques de quête, est caché avec elle.",
 	CMD_PW_USAGE = "Tape /atw pw, /atw pw on ou /atw pw off.",
 	ABOUT_TECHNIQUES = "La façon dont Plateswarden crée et remplit ses barres de nom a été apprise de ThreatPlates et Plater. Le code est réécrit : rien du leur n'est copié.",
-})
+} end)

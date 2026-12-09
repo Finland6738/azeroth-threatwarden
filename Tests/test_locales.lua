@@ -10,6 +10,7 @@ local ADDON = "AzerothThreatwarden/"
 -- The translations that must have every key (LOC-02); a file written by an AI (LANGUAGE_REVIEW "machine") too (LOC-08).
 local COMPLETE = { itIT = true }
 local function complete(code)
+	Mock.WholeLocales()
 	return COMPLETE[code] or rawget(AzerothThreatwarden.Locale.Strings(code) or {}, "LANGUAGE_REVIEW") == "machine"
 end
 
@@ -189,7 +190,8 @@ local function usedKeys(source)
 end
 
 -- The tests ------------------------------------------------------------------------------------------------------
-local function strings(code) return AzerothThreatwarden.Locale.Strings(code) end
+-- every language whole: after the login only English and the active one are built (SPEC-08 LOC-11)
+local function strings(code) Mock.WholeLocales() return AzerothThreatwarden.Locale.Strings(code) end
 
 -- The language codes of the files of Locales/ the TOC loads.
 local function languages()
@@ -395,6 +397,62 @@ local tab = { labelKey = "FIVE" }
 -- L["COMMENT"]
 local x = URL["NOT"] .. XL.NEITHER
 ]]), { "FIVE", "FOUR", "ONE", "THREE", "TWO" })
+	end)
+end)
+
+-- Memory (SPEC-08 LOC-11, SPEC-09 Q124): only English and the active language are built; every other file keeps the
+-- marks the Language card reads, so the addon weighs the same however many languages ship.
+describe("only the chosen language is built (LOC-11)", function()
+	local function Locale() return AzerothThreatwarden.Locale end
+	local function onlyMarks(code)
+		local kept = 0
+		for key in pairs(Locale().Strings(code)) do
+			contains(Locale().HEADER, key, code .. " " .. key)
+			kept = kept + 1
+		end
+		return kept
+	end
+
+	it("on an English client: English whole, Italian only its name and marks", function()
+		eq(Locale().Active(), "enUS")
+		notNil(rawget(Locale().Strings("enUS"), "WINDOW_CLOSE"))
+		eq(onlyMarks("itIT"), #Locale().HEADER)
+		eq(Locale().Name("itIT"), "Italiano")
+		eq(Locale().Text("itIT", "LANGUAGE_NAME_EN"), "Italian")
+		eq(Locale().Text("itIT", "WINDOW_CLOSE"), "Close", "a key not built reads as English")
+	end)
+
+	it("reloading the files builds every language and keeps the active one", function()
+		Mock.ReloadLocales()
+		eq(Locale().Active(), "enUS")
+		eq(Locale().Strings("itIT").WINDOW_CLOSE, "Chiudi")
+		eq(Locale().Strings("itIT").LANGUAGE_NAME, "Italiano")
+		eq(Mock.ns.L.WINDOW_CLOSE, "Close")
+	end)
+
+	describe("on an Italian client", function()
+		before_boot(function(M) M.player.locale = "itIT" end)
+		it("builds Italian and English, every other language only its marks", function()
+			eq(Locale().Active(), "itIT")
+			eq(Locale().Strings("itIT").WINDOW_CLOSE, "Chiudi")
+			notNil(rawget(Locale().Strings("enUS"), "WINDOW_CLOSE"))
+			for _, code in ipairs(Locale().Choices()) do
+				if code ~= "auto" and code ~= "enUS" and code ~= "itIT" then onlyMarks(code) end
+			end
+			eq(Mock.ns.L.WINDOW_CLOSE, "Chiudi")
+		end)
+	end)
+
+	describe("on an Italian client with English chosen", function()
+		before_boot(function(M)
+			M.player.locale = "itIT"
+			M.saved = { AzerothThreatwardenDB = { schema = 1, settings = { language = "enUS" } } }
+		end)
+		it("lets go of the Italian built while the files loaded", function()
+			eq(Locale().Active(), "enUS")
+			eq(onlyMarks("itIT"), #Locale().HEADER)
+			eq(Mock.ns.L.WINDOW_CLOSE, "Close")
+		end)
 	end)
 end)
 

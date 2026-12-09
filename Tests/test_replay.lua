@@ -938,6 +938,7 @@ describe("the words of the replay", function()
 		open(fight())
 		local m = Rp().state.model
 		for _, code in ipairs({ "enUS", "itIT" }) do
+			Mock.WholeLocales()
 			Mock.ns.Locale.Apply(code)
 			local snap
 			for t = 0, 600, 7 do

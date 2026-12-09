@@ -9,6 +9,11 @@
 -- this client (Locale.SetUsable): a language that has none is listed but cannot be chosen, and `auto` falls back to
 -- English on such a client (Q117). `auto` follows GetLocale() only, never the system's language (Q120), and picks a
 -- machine translation too (Q113).
+-- Memory (SPEC-08 LOC-11, SPEC-09 Q124, the owner 2026-12-09): a file registers its four marks (HEADER, what the Language
+-- card reads) and a function that builds the rest. Only English and the active language are built, at ADDON_LOADED;
+-- every other builder is dropped, so the garbage collector frees it with its strings, and the addon weighs the same
+-- however many languages ship. Another language is shown after a /reload, which the Language card says and offers. A
+-- file may still register a plain table (a translator's partial file): it is kept as it is.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -20,6 +25,25 @@ local tables = {}          -- [code] = { KEY = "text" }
 local missing = {}         -- keys with no English string, [key] = true (for /atw debug)
 local active = {}          -- the table of the active language
 local activeCode = Locale.BASE
+local builders = {}        -- [code] = function returning the strings of a language not built yet
+local applied = false      -- Locale.Apply has run: a file registered later (a test reloading it) is built at once
+
+-- What every language keeps, built or not: the marks the Language card reads (Locale.Name, Locale.Text, Locale.Review).
+Locale.HEADER = { "LANGUAGE_NAME", "LANGUAGE_NAME_EN", "LANGUAGE_REVIEW", "LANGUAGE_MACHINE_NOTE" }
+
+-- Builds a registered language: its marks and the rest in one table. Returns that table.
+local function build(code)
+	local make = builders[code]
+	if make then
+		builders[code] = nil
+		local strings = make()
+		for key, text in pairs(tables[code]) do
+			if strings[key] == nil then strings[key] = text end
+		end
+		tables[code] = strings
+	end
+	return tables[code]
+end
 
 -- Client languages that share the table of another (SPEC-09 Q115): one neutral Spanish file, one Brazilian Portuguese.
 local ALIASES = { enGB = "enUS", esMX = "esES", ptPT = "ptBR" }
@@ -35,7 +59,7 @@ local usable
 local L = setmetatable({}, {
 	__index = function(_, key)
 		local text = active[key]
-		if text == nil then text = tables[Locale.BASE] and tables[Locale.BASE][key] end
+		if text == nil then text = tables[Locale.BASE] and build(Locale.BASE)[key] end
 		if text == nil then
 			missing[key] = true
 			return key       -- visible on screen, so it gets noticed
@@ -77,17 +101,40 @@ end
 -- Picks the active language of `setting` (see Locale.Resolve). Returns the code applied.
 function Locale.Apply(setting)
 	local code = Locale.Resolve(setting)
-	activeCode, active = code, tables[code] or {}
+	if tables[Locale.BASE] then build(Locale.BASE) end
+	activeCode, active = code, tables[code] and build(code) or {}
+	applied = true
 	return code
 end
 
--- Called once by each file of Locales/.
-function Locale.Register(code, strings)
-	tables[code] = strings
+-- Drops the builders of the languages not on screen (Core/Init.lua, after Apply): they are never built, and the garbage
+-- collector frees their functions and strings. Returns how many were dropped.
+function Locale.Release()
+	local count = 0
+	for code, strings in pairs(tables) do
+		if code ~= Locale.BASE and code ~= activeCode then
+			-- the client's language, built while the files loaded, shrinks back to its marks when another was chosen
+			local marks = {}
+			for _, key in ipairs(Locale.HEADER) do marks[key] = rawget(strings, key) end
+			tables[code], builders[code] = marks, nil
+			count = count + 1
+		end
+	end
+	return count
+end
+
+-- Called once by each file of Locales/: Register(code, marks, builder), or Register(code, strings) for a plain table.
+function Locale.Register(code, strings, builder)
+	tables[code], builders[code] = strings, builder
+	-- After Apply only a test reloads a file: it gets the whole language at once, and the language on screen stays.
+	if applied then
+		build(code)
+		return
+	end
 	-- Follow the client while the files load, so that text asked for before ADDON_LOADED is already translated.
 	local client = clientLocale()
 	if (ALIASES[client] or client) == code then
-		activeCode, active = code, strings
+		activeCode, active = code, build(code)
 	end
 end
 
@@ -125,7 +172,7 @@ end
 function Locale.Text(code, key)
 	local own = tables[code] and tables[code][key]
 	if type(own) == "string" then return own end
-	local base = tables[Locale.BASE] and tables[Locale.BASE][key]
+	local base = tables[Locale.BASE] and build(Locale.BASE)[key]
 	return type(base) == "string" and base or key
 end
 
@@ -135,7 +182,8 @@ function Locale.Client()
 	return ALIASES[code] or code
 end
 
--- The registered table of a language, nil when it has no file.
+-- The registered table of a language, nil when it has no file; only its HEADER marks for a language that was not built
+-- (neither English nor the one on screen, Locale.Release).
 function Locale.Strings(code)
 	return tables[code]
 end

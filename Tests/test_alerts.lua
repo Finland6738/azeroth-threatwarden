@@ -993,6 +993,7 @@ end)
 describe("the messages and /atw debug", function()
 	it("every message key exists in both languages", function()
 		for _, code in ipairs({ "enUS", "itIT" }) do
+			Mock.WholeLocales()
 			local strings = AzerothThreatwarden.Locale.Strings(code)
 			for _, key in ipairs(AL().MESSAGES) do notNil(strings[key], code .. " " .. key) end
 		end

@@ -1,5 +1,7 @@
 -- English strings: the base language and the fallback (ADR 0009). Every visible string is a key of this table.
--- One key per line, KEY = "text", so that tools/check_addon.py reads them.
+-- One key per line, KEY = "text", so that tools/check_addon.py reads them. The four marks of the language come first,
+-- in their own table: the Language card reads them for every language. The rest is a function, which the addon calls only
+-- for English and the language on screen; the other languages are never built (SPEC-08 LOC-11, SPEC-09 Q124).
 local ADDON_NAME, ns = ...
 
 ns.Locale.Register("enUS", {
@@ -9,7 +11,8 @@ ns.Locale.Register("enUS", {
 	LANGUAGE_NAME = "English",
 	LANGUAGE_NAME_EN = "English",
 	LANGUAGE_REVIEW = "source",
-
+	LANGUAGE_MACHINE_NOTE = "Machine-translated, needs review by a native speaker.",
+}, function() return {
 	ADDON_TITLE = "Azeroth Threatwarden",
 
 	-- The window (SPEC-03 §4)
@@ -431,7 +434,6 @@ ns.Locale.Register("enUS", {
 	SET_LANGUAGE = "Language",
 	LANGUAGE_AUTO = "Automatic",
 	SET_LANGUAGE_NOTE = "Automatic follows the language of your game. A change takes effect after a reload of the interface.",
-	LANGUAGE_MACHINE_NOTE = "Machine-translated, needs review by a native speaker.",
 	LANGUAGE_NO_FONT = "No game font",
 	SET_LANGUAGE_NO_FONT_NOTE = "A language marked No game font needs the game's font for its letters, which this game does not load.",
 	SET_RELOAD = "Reload now",
@@ -1457,4 +1459,4 @@ ns.Locale.Register("enUS", {
 	PLATES_LIMITS = "You click the game's plate under it, so parts outside its bar may not select the enemy. What the game draws inside its own plate, such as quest marks, is hidden with it.",
 	CMD_PW_USAGE = "Type /atw pw, /atw pw on or /atw pw off.",
 	ABOUT_TECHNIQUES = "The way Plateswarden creates and fills its nameplates was learned from ThreatPlates and Plater. The code is rewritten: none of theirs is copied.",
-})
+} end)

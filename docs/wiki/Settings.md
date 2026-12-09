@@ -115,7 +115,8 @@ load shows its English name with *No game font* and cannot be chosen; with *Auto
 speaks English. A language translated by an AI says *Machine-translated, needs review by a native speaker* under the
 list, in that language. A language may be partial, and shows in English what it lacks ([[Translating]] explains how to
 add one). The change takes effect after a reload of the interface: press **Reload now** (it is active only when the
-choice differs from the language on screen) or type `/reload`.
+choice differs from the language on screen) or type `/reload`. Only English and the language on screen are loaded, so
+the languages you do not use take no memory.
 
 > **Not verified in the game yet.** The fonts of other scripts and the list are checked offline only.
 

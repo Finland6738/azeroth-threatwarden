@@ -330,11 +330,13 @@ describe("markers (SPEC-05 §4.5)", function()
 	it("has words for every marker and gap in both languages", function()
 		local m = model(build(everything()))
 		for _, code in ipairs({ "enUS", "itIT" }) do
+			Mock.WholeLocales()
 			Mock.ns.Locale.Apply(code)
 			for _, mk in ipairs(m.events) do truthy(#TL().MarkerText(m, mk) > 0, mk.kind) end
 			for _, g in ipairs(m.gaps) do truthy(#TL().GapText(g) > 0, g[3]) end
 			for _, kind in ipairs(TL().GAP_KINDS) do truthy(#TL().GapText({ 0, 10, kind, "secret" }) > 0, kind) end
 		end
+		Mock.WholeLocales()
 		Mock.ns.Locale.Apply("it" .. "IT")
 		eq(TL().MarkerText(m, m.events[1]), "Combattimento iniziato")
 		Mock.ns.Locale.Apply("enUS")

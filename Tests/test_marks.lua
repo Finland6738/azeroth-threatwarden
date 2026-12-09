@@ -97,6 +97,7 @@ describe("Theme.Mark (SPEC-07 §5.3)", function()
 			if id == "pull" then
 				isNil(key)
 			else
+				Mock.WholeLocales()
 				truthy(key and rawget(Mock.ns.Locale.Strings("enUS"), key), id)
 				truthy(rawget(Mock.ns.Locale.Strings("itIT"), key), id)
 			end

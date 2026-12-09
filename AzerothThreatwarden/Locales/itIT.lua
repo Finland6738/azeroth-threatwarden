@@ -6,7 +6,8 @@ ns.Locale.Register("itIT", {
 	LANGUAGE_NAME = "Italiano",
 	LANGUAGE_NAME_EN = "Italian",
 	LANGUAGE_REVIEW = "reviewed",   -- SPEC-09 Q114: read by the owner, a native speaker
-
+	LANGUAGE_MACHINE_NOTE = "Tradotta automaticamente, da rivedere da un madrelingua.",
+}, function() return {
 	ADDON_TITLE = "Azeroth Threatwarden",
 
 	-- La finestra (SPEC-03 §4)
@@ -428,7 +429,6 @@ ns.Locale.Register("itIT", {
 	SET_LANGUAGE = "Lingua",
 	LANGUAGE_AUTO = "Automatica",
 	SET_LANGUAGE_NOTE = "Automatica segue la lingua del tuo gioco. Il cambio vale dopo aver ricaricato l'interfaccia.",
-	LANGUAGE_MACHINE_NOTE = "Tradotta automaticamente, da rivedere da un madrelingua.",
 	LANGUAGE_NO_FONT = "Manca il font",
 	SET_LANGUAGE_NO_FONT_NOTE = "Una lingua segnata Manca il font ha bisogno del font del gioco per le sue lettere, che questo gioco non carica.",
 	SET_RELOAD = "Ricarica ora",
@@ -1453,4 +1453,4 @@ ns.Locale.Register("itIT", {
 	PLATES_LIMITS = "Il clic va alla targa del gioco che sta sotto: le parti fuori dalla sua barra della vita potrebbero non selezionare il nemico. Ciò che il gioco disegna dentro la propria targa, come i segni delle missioni, si nasconde con lei.",
 	CMD_PW_USAGE = "Scrivi /atw pw, /atw pw on o /atw pw off.",
 	ABOUT_TECHNIQUES = "Il modo in cui Plateswarden crea e riempie le targhe è stato appreso da ThreatPlates e Plater. Il codice è riscritto: nulla del loro è copiato.",
-})
+} end)

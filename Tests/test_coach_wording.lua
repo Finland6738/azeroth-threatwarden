@@ -10,7 +10,8 @@ before_boot(function(M) M.features = { monitor = true, alerts = true, coach = tr
 
 local LANGUAGES = { "enUS", "itIT" }
 
-local function strings(code) return AzerothThreatwarden.Locale.Strings(code) end
+-- every language whole: after the login only English and the active one are built (SPEC-08 LOC-11)
+local function strings(code) Mock.WholeLocales() return AzerothThreatwarden.Locale.Strings(code) end
 local function rules() return Mock.ns.CoachRules end
 
 local PREFIXES = { "COACH_", "ALERT_", "REPORT_", "TIMELINE_", "REPLAY_", "ANALYTICS_", "EXPORT_",

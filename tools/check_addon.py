@@ -175,7 +175,9 @@ def check_toc(addon, problems):
 
 # --- locales -------------------------------------------------------------------------------------------------------
 
-REGISTER = re.compile(r'^ns\.Locale\.Register\(\s*"(\w+)"\s*,\s*\{[ \t]*\n(.*?)^\}\)', re.M | re.S)
+# Register("xxXX", { the marks }, function() return { the rest } end) (SPEC-08 LOC-11), or one plain table
+REGISTER = re.compile(r'^ns\.Locale\.Register\(\s*"(\w+)"\s*,\s*\{[ \t]*\n(.*?)^\}'
+                      r'(?:,\s*function\s*\(\)\s*return\s*\{[ \t]*\n(.*?)^\}\s*end)?\)', re.M | re.S)
 LOCALE_LINE = re.compile(r'^\s*([A-Z][A-Z0-9_]*)\s*=\s*"((?:[^"\\]|\\.)*)"\s*,?\s*(?:--.*)?$')
 ESCAPE = re.compile(r"\\(\d{1,3}|.)")
 PLACEHOLDER = re.compile(r"%(?:%|[-+ #0]*\d*(?:\.\d+)?[cdiouxXeEfgGqs])")
@@ -203,7 +205,7 @@ def locale_strings(addon, path, problems):
     if m.group(1) != code:
         problems.append(f"{addon.rel(path)}: registers {m.group(1)!r}, the file name says {code!r}")
     strings = {}
-    for line in m.group(2).splitlines():
+    for line in (m.group(2) + (m.group(3) or "")).splitlines():
         if not line.strip() or line.strip().startswith("--"):
             continue
         entry = LOCALE_LINE.match(line)

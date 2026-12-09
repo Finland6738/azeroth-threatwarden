@@ -7,7 +7,8 @@ ns.Locale.Register("deDE", {
 	LANGUAGE_NAME = "Deutsch",
 	LANGUAGE_NAME_EN = "German",
 	LANGUAGE_REVIEW = "machine",
-
+	LANGUAGE_MACHINE_NOTE = "Maschinell übersetzt, muss von einem Muttersprachler geprüft werden.",
+}, function() return {
 	ADDON_TITLE = "Azeroth Threatwarden",
 
 	-- Das Fenster (SPEC-03 §4)
@@ -427,7 +428,6 @@ ns.Locale.Register("deDE", {
 	SET_LANGUAGE = "Sprache",
 	LANGUAGE_AUTO = "Automatisch",
 	SET_LANGUAGE_NOTE = "Automatisch folgt der Sprache deines Spiels. Eine Änderung wirkt nach einem Neuladen der Oberfläche.",
-	LANGUAGE_MACHINE_NOTE = "Maschinell übersetzt, muss von einem Muttersprachler geprüft werden.",
 	LANGUAGE_NO_FONT = "Keine Spielschrift",
 	SET_LANGUAGE_NO_FONT_NOTE = "Eine Sprache mit Keine Spielschrift braucht für ihre Buchstaben die Schrift des Spiels, die dieses Spiel nicht lädt.",
 	SET_RELOAD = "Jetzt neu laden",
@@ -1452,4 +1452,4 @@ ns.Locale.Register("deDE", {
 	PLATES_LIMITS = "Du klickst die Plakette des Spiels darunter, daher wählen Teile außerhalb ihrer Leiste den Gegner vielleicht nicht aus. Was das Spiel in seine eigene Plakette zeichnet, etwa Questmarken, wird mit ihr verborgen.",
 	CMD_PW_USAGE = "Gib /atw pw, /atw pw on oder /atw pw off ein.",
 	ABOUT_TECHNIQUES = "Wie Plateswarden seine Namensplaketten erstellt und füllt, wurde von ThreatPlates und Plater gelernt. Der Code ist neu geschrieben: Nichts von ihrem ist kopiert.",
-})
+} end)

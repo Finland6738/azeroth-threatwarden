@@ -8,7 +8,8 @@ ns.Locale.Register("esES", {
 	LANGUAGE_NAME = "Español",
 	LANGUAGE_NAME_EN = "Spanish",
 	LANGUAGE_REVIEW = "machine",
-
+	LANGUAGE_MACHINE_NOTE = "Traducción automática, pendiente de revisión por un hablante nativo.",
+}, function() return {
 	ADDON_TITLE = "Azeroth Threatwarden",
 
 	-- La ventana (SPEC-03 §4)
@@ -428,7 +429,6 @@ ns.Locale.Register("esES", {
 	SET_LANGUAGE = "Idioma",
 	LANGUAGE_AUTO = "Automático",
 	SET_LANGUAGE_NOTE = "Automático sigue el idioma de tu juego. Un cambio surte efecto tras recargar la interfaz.",
-	LANGUAGE_MACHINE_NOTE = "Traducción automática, pendiente de revisión por un hablante nativo.",
 	LANGUAGE_NO_FONT = "Sin fuente del juego",
 	SET_LANGUAGE_NO_FONT_NOTE = "Un idioma marcado Sin fuente del juego necesita la fuente del juego para sus letras, y este juego no la carga.",
 	SET_RELOAD = "Recargar ahora",
@@ -1453,4 +1453,4 @@ ns.Locale.Register("esES", {
 	PLATES_LIMITS = "Haces clic en la placa del juego que hay debajo, así que las partes fuera de su barra pueden no seleccionar al enemigo. Lo que el juego dibuja dentro de su propia placa, como las marcas de misión, se oculta con ella.",
 	CMD_PW_USAGE = "Escribe /atw pw, /atw pw on o /atw pw off.",
 	ABOUT_TECHNIQUES = "La forma en que Plateswarden crea y llena sus placas de nombre se aprendió de ThreatPlates y Plater. El código está reescrito: no se copió nada suyo.",
-})
+} end)

@@ -20,10 +20,18 @@ joining or reordering letters, so they would come out reversed or broken. Words 
 In `AzerothThreatwarden/Locales/`: one file for each language, named after the game's language code (`deDE`, `frFR`,
 `esES`, `ptBR`…). `enUS.lua` is the base; every other file translates its keys.
 
+A file has two parts: a small table with the four marks of the language (`LANGUAGE_NAME`, `LANGUAGE_NAME_EN`,
+`LANGUAGE_REVIEW`, `LANGUAGE_MACHINE_NOTE`), then `}, function() return {` and every other text, closed by `} end)`.
+The *Language* card reads the marks of every language; the rest is built only for English and the language on screen,
+so a language nobody chose costs no memory. Changing language therefore takes effect after a reload: the card says so
+and offers **Reload now**. A file of your own may also be one plain table, as in `ns.Locale.Register("deDE", { ... })`:
+the addon reads both forms.
+
 ## Adding a language
 
 1. Copy `enUS.lua` to `<code>.lua`, for example `deDE.lua`.
-2. In the first line of the table, write your code: `ns.Locale.Register("deDE", {`.
+2. In the first line of the table, write your code: `ns.Locale.Register("deDE", {`. Keep the line
+   `}, function() return {` after the four marks, and `} end)` at the end.
 3. Set `LANGUAGE_NAME` to the name of your language **in your language** (`"Deutsch"`): the *Language* card shows it.
    Set `LANGUAGE_NAME_EN` to its name in English (`"German"`): the card shows it where the game has no font for your
    letters. Set `LANGUAGE_REVIEW` to `"reviewed"` (a person who speaks the language wrote or read the file).

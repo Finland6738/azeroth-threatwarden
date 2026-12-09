@@ -1100,7 +1100,7 @@ numeri in SPEC-01 §5.1.
 | Tick dei mob con la lista | almeno il **5 %** in meno di un tick del monitor con 40 unità in media (e non oltre il suo peggiore). Misurato in M8.6 con tutte le parti di M8 accese: **14 %** in meno con la lista e il calore, **21 %** con la sola barra (prima di M8.6 circa il 2–4 %); le costanti di Q26 non cambiano | ADR 0019, M7.4, M8.6 |
 | Lavoro in un solo frame fuori dai tick (clic, apertura di un report o di un replay, chiusura di uno scontro, cambio di un'impostazione, raffica di eventi) | ≤ **1 000 000** istruzioni per frame, coroutine comprese: oltre si spezza su più frame (ARC-07, [ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)). Misurato in M8.6: al più circa **860 000** (prima fino a circa 12 milioni); un tema ridipinto con i due grafici costruiti circa 600 000, *Reset settings* circa 860 000 | M8.1, M8.6 |
 | Tick dei mob con `timetopull` acceso (M11.4) | al più l'**8 %** in più dello stesso tick spento, mai oltre il peggiore del monitor e nel pull semplice almeno il 5 % sotto; misurato +5,7 – 7,6 % ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)) | SPEC-07 §8.10, M11.4 |
-| Memoria | nei test lunghi (raid da 40 per due ore, replay aperto e chiuso, export, Dungeon Focus) la memoria Lua dopo il riscaldamento non cresce (pool, registro dei colori, cache). Dopo il caricamento ≤ 5 400 KB (misurati 4 129 dopo M15.5; in M8.6 erano 3 307 con il budget 4 300), con 25 registrazioni ≤ 1 600 KB in più (1 216), dopo un `/reload` con quelle ≤ 6 900 KB (5 304; in M8.6 4 483 e 5 900), ogni finestra con un report e un replay ≤ 24 600 KB in più (18 912, quasi tutto frame del client finto; in M8.6 17 233 e 22 500). Ribasati il 2026-12-04, vedi sotto | §3, M8.6, fix 2026-12-04 |
+| Memoria | nei test lunghi (raid da 40 per due ore, replay aperto e chiuso, export, Dungeon Focus) la memoria Lua dopo il riscaldamento non cresce (pool, registro dei colori, cache). Dopo il caricamento ≤ 5 400 KB (misurati 4 129 dopo M15.5; in M8.6 erano 3 307 con il budget 4 300), con 25 registrazioni ≤ 1 600 KB in più (1 216), dopo un `/reload` con quelle ≤ 6 900 KB (5 304; in M8.6 4 483 e 5 900), ogni finestra con un report e un replay ≤ 24 600 KB in più (18 912, quasi tutto frame del client finto; in M8.6 17 233 e 22 500). Ribasati il 2026-12-04, vedi sotto. Dal 2026-12-09 si costruiscono solo l'inglese e la lingua attiva (LOC-11, [SPEC-09 Q124](SPEC-09-risks-open-questions.md)): 4 371 KB dopo il caricamento con tutte le lingue caricate come nel gioco (5 117 prima, con sei lingue), budget invariato e piatto qualunque sia il numero di lingue | §3, M8.6, fix 2026-12-04, fix 2026-12-09 |
 | SavedVariables | la stima di `Config.EstimateSize` dei **dati dell'account** resta sotto `maxKB` (2 MB) con 25 registrazioni di un raid da 100 s, profili compresi (1 750 KB di cui 2,2 oltre alle registrazioni; la tabella del personaggio 0,3 KB). Il limite `maxKB` vale sulle **registrazioni** (STO-02): con lo storico potato proprio al limite i dati dell'account lo superano di quanto pesa il resto, al più 32 KB (controllato) | Q8, M8.6 |
 
 - Un numero oltre il budget fa fallire il test; M8.6 non alza un budget senza scriverlo qui e in SPEC-01 §5.1 con il
@@ -1290,6 +1290,20 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
 - **Tono**: quello di SPEC-00 §6 e della guida [Translating](../wiki/Translating.md): corto, chiaro, *può* e *circa* per
   una previsione, mai *sarà*; registro informale dove la lingua lo usa nei giochi (*du*, *tu*), il voi/Lei mai mescolati
   in un file.
+
+- **LOC-11** MUST (memoria, decisione del proprietario 2026-12-09, [SPEC-09 Q124](SPEC-09-risks-open-questions.md)):
+  si carica solo la lingua scelta. Ogni file di `Locales/` registra due parti: i quattro segni che la card *Language*
+  legge (`LANGUAGE_NAME`, `LANGUAGE_NAME_EN`, `LANGUAGE_REVIEW`, `LANGUAGE_MACHINE_NOTE`, `Locale.HEADER`) e una
+  funzione che costruisce il resto (`Register(code, segni, function() return { … } end)`). All'`ADDON_LOADED`
+  `Locale.Apply` costruisce solo l'inglese e la lingua attiva e `Locale.Release` lascia andare le altre funzioni: il
+  garbage collector libera i loro prototipi e le loro stringhe, e la lingua del client costruita durante il
+  caricamento torna ai segni se ne è stata scelta un'altra. La memoria dopo il caricamento non dipende dal numero di
+  lingue (5 117 KB con sei lingue, ora 4 371; budget 5 400 invariato, §8; ogni tabella pesava 110–150 KB, circa 7,5
+  MB tutte insieme a fine M19). Un'altra lingua si vede dopo un `/reload`, come già prima: la card lo dice
+  (`SET_LANGUAGE_NOTE`) e il pulsante *Reload now* passa per `Compat.Reload` (`ui.Reload`, controllato sul dump);
+  nessuna chiave nuova. Una tabella semplice (`Register(code, { … })`, il file parziale di un traduttore) resta
+  valida. `check_addon.py` legge entrambe le forme; i test che leggono ogni lingua ricaricano i file
+  (`Mock.WholeLocales`, `Tests/lib/harness.lua`), e i test di memoria caricano tutte le lingue, come il gioco.
 
 ### 11.4 Controlli, rilascio, passi
 

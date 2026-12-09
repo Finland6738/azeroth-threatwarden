@@ -445,6 +445,9 @@ righe e 6 000 eventi; budget 1 000 000, [SPEC-08 §8](SPEC-08-quality-probe-rele
   registrazioni. Rimisurata il 2026-12-04 dopo M15.5, senza i bucket della tabella delle stringhe di Lua (che
   cambiavano il numero da una macchina all'altra): **4 129 KB**, **+1 216**, **5 304**, **+18 912**; budget 5 400 /
   1 600 / 6 900 / 24 600 ([SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86)).
+  Il 2026-12-09, con sei lingue, 5 117 KB dopo il caricamento; da allora si costruiscono solo l'inglese e la lingua
+  attiva (SPEC-08 LOC-11, [SPEC-09 Q124](SPEC-09-risks-open-questions.md)): **4 371 KB**, **+1 216**, **5 546**,
+  **+19 013**, budget invariati.
 - Nei test lunghi la memoria dopo il riscaldamento non cresce.
 - **Non misurabile offline**: quanti millisecondi vale un frame di queste fette nel gioco, gli FPS e la memoria vera
   (P10, `/atw debug`).

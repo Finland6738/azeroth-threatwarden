@@ -379,6 +379,7 @@ describe("the words (REC-11, ADR 0009)", function()
 	it("writes every cell in both languages", function()
 		local s = build(known())
 		for _, code in ipairs({ "enUS", "itIT" }) do
+			Mock.WholeLocales()
 			Mock.ns.Locale.Apply(code)
 			local r = compute(s)
 			for _, c in ipairs(r.rows) do truthy(#R().CellText(r, c) > 0, c.key) end
@@ -398,6 +399,7 @@ describe("the words (REC-11, ADR 0009)", function()
 
 	it("has a key for every metric, reason and alert kind", function()
 		for _, list in ipairs({ R().METRIC_KEYS, R().REASON_KEYS }) do
+			Mock.WholeLocales()
 			for _, key in pairs(list) do notNil(Mock.ns.Locale.Strings("itIT")[key], key) end
 		end
 		for _, kind in ipairs(R().ALERT_ORDER) do

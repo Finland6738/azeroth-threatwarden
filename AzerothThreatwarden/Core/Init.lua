@@ -73,6 +73,7 @@ end
 function ATW:OnInitialize()   -- ADDON_LOADED: the SavedVariables are available now
 	if ns.Config then ns.Config:Load() end
 	ns.Locale.Apply(ns.Config and ns.Config:Get("account.settings.language") or "auto")
+	ns.Locale.Release()   -- the other languages are never built (SPEC-08 LOC-11)
 	Compat:Probe()
 	self.isForever = self:IsForever()   -- false: diagnostic mode, no numbers (ARC-01)
 	if ns.Commands then ns.Commands.Register() end   -- /threatwarden and /atw
