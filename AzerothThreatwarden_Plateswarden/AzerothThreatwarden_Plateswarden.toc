@@ -2,6 +2,11 @@
 ## Title: Azeroth Threatwarden: Plateswarden
 ## Notes: Plateswarden, the own enemy nameplates of Azeroth Threatwarden. Untick it to keep the game's nameplates.
 ## Notes-itIT: Plateswarden, le barre nemiche di Azeroth Threatwarden. Togli la spunta per tenere quelle del gioco.
+## Notes-deDE: Plateswarden, die eigenen feindlichen Namensplaketten von Azeroth Threatwarden. Entferne den Haken, um die des Spiels zu behalten.
+## Notes-frFR: Plateswarden, les barres de nom ennemies d'Azeroth Threatwarden. Décoche-le pour garder celles du jeu.
+## Notes-esES: Plateswarden, las placas de nombre enemigas de Azeroth Threatwarden. Desmárcalo para mantener las del juego.
+## Notes-esMX: Plateswarden, las placas de nombre enemigas de Azeroth Threatwarden. Desmárcalo para mantener las del juego.
+## Notes-ptBR: Plateswarden, as placas de identificação inimigas do Azeroth Threatwarden. Desmarque para manter as do jogo.
 ## Author: Finland6738
 ## Version: @project-version@
 ## Dependencies: AzerothThreatwarden

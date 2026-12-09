@@ -176,8 +176,15 @@ never lands partial.
   complete and marked `machine`, with their TOC lines and `## Notes-<code>` in both TOCs; their column of the glossary;
   the class and ability names of these clients in `test_coach_wording.lua`.
 - Done when:
-  - [ ] Each file has every key, passes `check_addon.py`, the coverage check and the locale, width and Coach tests; the
+  - [x] Each file has every key, passes `check_addon.py`, the coverage check and the locale, width and Coach tests; the
     card shows each language with its *machine* note.
+- *Done* (2026-12-09): `deDE`, `frFR`, `esES`, `ptBR` complete (1382 keys each) and `machine`; TOC lines and
+  `## Notes-deDE`, `-frFR`, `-esES`, `-esMX`, `-ptBR` in both TOCs; their columns of the glossary (Portuguese
+  *INDEFINIDO* for the unknown state, which *DESCONHECIDO* does not fit; call icon words chosen so that none sounds
+  like another). `test_locales.lua`: the four are complete, their intended identical keys, the game's marker words of
+  each language, and a call icon word may have non-ASCII letters (*Schlüssel*) and is measured against the glossary's
+  60 points instead of 8 bytes; `test_coach_wording.lua`: their class and ability names. No `DISPLAY_FALLBACK` needed
+  (no title has a letter Orbitron lacks). Not verified in the game.
 - Tests: `test_locales.lua`, `test_ui_texts.lua`, `test_coach_wording.lua` (no new test file).
 - Real client: the four languages on their own clients (the client picks them).
 

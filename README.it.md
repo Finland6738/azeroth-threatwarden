@@ -134,7 +134,8 @@ nemico (mediane e intervalli, nessuna classifica accusatoria) ed esportazione in
 
 E inoltre: una vista di combattimento **zero-clutter** che nasconde ciò che al tuo ruolo non serve, i **profili di
 ruolo** per tank, guaritori e danno, la **heatmap** della threat, **tavolozze per il daltonismo**, tre temi (Nebula,
-Aurora e Warden) e un'interfaccia in **inglese e italiano**, dove una nuova lingua è un file e una riga
+Aurora e Warden) e un'interfaccia in **inglese, italiano, tedesco, francese, spagnolo e portoghese** (le ultime
+quattro tradotte da un'IA, aperte alle correzioni), dove una nuova lingua è un file e una riga
 ([Tradurre](docs/wiki/Translating.md)).
 
 ## Installazione
@@ -185,8 +186,8 @@ Il [wiki](docs/wiki/Home.md) è il manuale, in inglese:
 (2026-12-08), che aggiunge le icone di chiamata. Le milestone da M1 a M18 sono costruite e pubblicate, e la sonda M0 è
 scritta. La prossima tappa della roadmap è [M19](docs/roadmap/M19-translations.md) (in inglese), l'interfaccia in tutte
 le lingue possibili di un elenco di 28 (tradotte da un'IA, segnate da rivedere da un madrelingua), poi la `v1.0.0`;
-le sue basi (un font per ogni scrittura, l'elenco delle lingue nelle impostazioni, i controlli) sono pronte, le
-traduzioni vengono dopo. La storia completa è nel [changelog](CHANGELOG.md) (in inglese).
+le sue basi (un font per ogni scrittura, l'elenco delle lingue nelle impostazioni, i controlli) sono pronte, e
+tedesco, francese, spagnolo e portoghese sono fatti; le altre lingue vengono dopo. La storia completa è nel [changelog](CHANGELOG.md) (in inglese).
 
 > [!WARNING]
 > **Nulla è stato ancora verificato nel gioco vero.** L'addon è controllato da test offline su un client simulato. La

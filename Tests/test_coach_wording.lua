@@ -44,7 +44,24 @@ local ABILITY = { "Warrior", "Rogue", "Hunter", "Mage", "Priest", "Warlock", "Pa
 	"Fade", "Cower", "Vanish", "Feign Death", "Soulshatter", "Salvation", "Mocking Blow", "Challenging Shout",
 	"Challenging Roar", "Sunder Armor", "Shield Slam", "Righteous Fury", "Defensive Stance", "Bear Form", "Provocazione",
 	"Ruggito", "Finta", "Svanire", "Sparizione", "Fingersi Morto", "Salvezza", "Postura Difensiva", "Forma d'Orso",
-	"Furia Virtuosa" }
+	"Furia Virtuosa",
+	-- M19.4 (SPEC-08 LOC-10): the classes and the threat abilities as the German, French, Spanish and Brazilian clients
+	-- name them
+	"Krieger", "Schurke", "Jäger", "Magier", "Priester", "Hexenmeister", "Druide", "Schamane", "Spott", "Knurren",
+	"Finte", "Verblassen", "Ducken", "Verschwinden", "Totstellen", "Seelenbruch", "Segen der Rettung",
+	"Spöttischer Schlag", "Herausforderungsruf", "Herausforderndes Gebrüll", "Rüstung zerreißen", "Schildschlag",
+	"Zorn der Gerechtigkeit", "Verteidigungshaltung", "Bärengestalt",
+	"Guerrier", "Voleur", "Chasseur", "Prêtre", "Démoniste", "Chaman", "Provocation", "Grondement", "Feinte", "Oubli",
+	"Dérobade", "Disparition", "Feindre la mort", "Brise-âme", "Bénédiction de salut", "Coup railleur", "Cri de défi",
+	"Rugissement provocateur", "Fracasser armure", "Heurt de bouclier", "Fureur vertueuse", "Posture défensive",
+	"Forme d'ours",
+	"Guerrero", "Pícaro", "Cazador", "Brujo", "Paladín", "Druida", "Chamán", "Provocar", "Gruñido", "Amago",
+	"Desvanecerse", "Esfumarse", "Fingir muerte", "Despedazar alma", "Bendición de salvación", "Golpe burlón",
+	"Grito desafiante", "Rugido desafiante", "Hender armadura", "Embate con escudo", "Furia recta", "Actitud defensiva",
+	"Forma de oso",
+	"Guerreiro", "Ladino", "Caçador", "Bruxo", "Xamã", "Rosnado", "Desvanecer", "Encolher", "Sumir", "Fingir de Morto",
+	"Despedaçar Alma", "Bênção da Salvação", "Golpe Zombeteiro", "Brado Desafiador", "Fender Armadura",
+	"Batida com Escudo", "Fúria Justa", "Forma de Urso" }
 -- WR-05: no blame, no call to write or warn.
 local BLAME = { "stole", "steal", "pulled", "fault", "blame", "chat", "tell", "warn them", "rubato", "colpa", "avvisa",
 	"scrivi" }

@@ -1345,3 +1345,18 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
   Dungeon Focus; i gruppi che misuravano solo inglese e italiano ora misurano ogni lingua del TOC.
 - **La card *Language***: `Widgets.ChoiceList` con un font per riga, righe non sceglibili e una nota a destra; la
   nota di una lingua senza font (`SET_LANGUAGE_NO_FONT_NOTE`) solo quando ce n'è una.
+
+**Come l'ha fatto M19.4** (2026-12-09, tedesco, francese, spagnolo, portoghese; tradotti da un'IA, `machine`):
+
+- **Registro**: *du*, *tu*, *tú* (spagnolo neutro, anche per `esMX`), *você* (portoghese del Brasile, anche per
+  `ptPT`). `## Notes-esMX` è scritto a parte (*computadora*); `ptPT` non ha una riga sua.
+- **Le parole fisse** sono nel [glossario](../translations/glossary.md). Una sola eccezione alla regola «una parola
+  per categoria e stato»: in portoghese lo stato sconosciuto è *INDEFINIDO*, perché *DESCONHECIDO* (12 lettere) non
+  entra nel distintivo; la categoria resta *desconhecido*.
+- **Le icone di chiamata**: dove la parola diretta suona come un'altra della lista (*Llama*/*Llave*, *Chama*/*Chave*,
+  *Blatt*/*Blitz*, *Ola*/*Hoja*) ne prende il posto una vicina (*Fuego*, *Fogo*, *Laub*, *Onda*). `test_locales.lua`
+  accetta ora lettere non ASCII in una parola (*Schlüssel*) e la misura contro i 60 punti del glossario invece di 8
+  byte; le parole dei segni del gioco di ogni lingua sono nella sua lista.
+- **I posti stretti** che i test hanno trovato: la scheda *Settings* compatta (*Optionen*, *Réglages*, *Ajustes*), e il
+  motivo a destra della targa (*Ohne Einh.*, *Sem unid.*). Nessun titolo ha una lettera che Orbitron non ha: nessuna
+  lingua in `DISPLAY_FALLBACK`.

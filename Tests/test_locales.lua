@@ -31,6 +31,77 @@ local SAME = {
 		MARK_UP = true, MARK_DOWN = true, MARK_FLAT = true, MARK_PREDICT = true, MARK_COACH = true,
 		AGGROLOST_TANK = true, AGGROLOST_PAIR = true, AGGROLOST_MARGIN = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true },
+	-- M19.4: names, symbols, numbers and the words these languages share with English (Info, Trend, Rose…)
+	deDE = { ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
+		AGGROLOST_ROW_TREND = true, AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true,
+		ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_MEDIAN = true, ANALYTICS_AGG_PART = true,
+		ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true, ANALYTICS_PAGE = true,
+		ANALYTICS_PCT_WHOLE = true, CALL_ICON_HAMMER = true, CALL_ICON_HORN = true, CALL_ICON_ROSE = true,
+		EXPORT_FORMAT_CSV = true, EXPORT_FORMAT_TEXT = true, EXPORT_TITLE = true, EXPORT_TITLE_TEXT = true,
+		FOCUS_PULL = true, FOCUS_PULL_NONE = true, FOCUS_PULL_ONLY = true, FOCUS_PULL_TREND_NONE = true,
+		FOCUS_SOURCE_BOSS = true, FOCUS_UNKNOWN_MARK = true, HEATMAP_TITLE = true, MARK_COACH = true,
+		MARK_DOWN = true, MARK_DPS = true, MARK_FLAT = true, MARK_HOLDER = true, MARK_PREDICT = true,
+		MARK_TANK = true, MARK_UP = true, MODULE_DEMO = true, MODULE_LIVE = true, MON_CLASS_BOSS = true,
+		MON_CLASS_ELITE = true, MON_DASH = true, MON_TANK = true, MON_TIME = true, PAGE_ABOUT = true,
+		PALETTE_STANDARD = true, PLATES_TITLE = true, PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true,
+		REPLAY_DETAILS = true, REPLAY_SPEED_ITEM = true, REPLAY_TIME = true, REPLAY_TITLE = true,
+		REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true, REPORTS_TIP_LINE = true,
+		REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true, REPORT_SECONDS = true, REPORT_TANK_CHANGE = true,
+		REPORT_WITH_POINTS = true, ROLE_TANK = true, SET_COACH = true, SET_FOCUS = true, SET_HERTZ = true,
+		SET_MONITOR = true, SET_SECONDS = true, TAB_MONITOR = true, THEME_AURORA = true, THEME_NEBULA = true,
+		THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true,
+		TIMELINE_WITH = true, TIP_TAGGED = true, TIP_TREND = true, TOOLTIP_VERSION = true, WINDOW_TITLE = true,
+		WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
+	frFR = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATE_PCT = true,
+		AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_AGG_TOTAL = true,
+		ANALYTICS_APPROX = true, ANALYTICS_COL_DATE = true, ANALYTICS_ENEMY_CLASS = true,
+		ANALYTICS_GROUP_RAID = true, ANALYTICS_HEADER = true, ANALYTICS_MARK_CALCULATED = true,
+		ANALYTICS_MARK_DETECTED = true, ANALYTICS_MARK_ESTIMATED = true, ANALYTICS_PAGE = true,
+		ANALYTICS_PCT_WHOLE = true, CALL_ICON_ROSE = true, EXPORT_COL_DANGER = true, EXPORT_FORMAT_CSV = true,
+		EXPORT_TITLE = true, EXPORT_TITLE_TEXT = true, FOCUS_PULL = true, FOCUS_PULL_ONLY = true,
+		FOCUS_SOURCE_BOSS = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true,
+		MARK_FLAT = true, MARK_HOLDER = true, MARK_PREDICT = true, MARK_TANK = true, MARK_UP = true,
+		MON_CLASS_BOSS = true, MON_CLASS_RARE = true, MON_DASH = true, MON_TIME = true, PALETTE_STANDARD = true,
+		PLATES_TITLE = true, PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, PLATE_WHY_SECRET = true,
+		REPLAY_SPEED_ITEM = true, REPLAY_TIME = true, REPLAY_TITLE = true, REPORT_ALERT_AGGRO = true,
+		REPORT_ALERT_DANGER = true, REPORT_PULLS = true, REPORT_SECONDS = true, REPORT_TANK_CHANGE = true,
+		REPORT_WITH_POINTS = true, ROLE_TANK = true, SET_ANIMATIONS = true, SET_COACH = true, SET_FOCUS = true,
+		SET_HERTZ = true, SET_SECONDS = true, STATE_DANGER = true, THEME_AURORA = true, THEME_NEBULA = true,
+		THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_KIND_INTERRUPTED = true, TIMELINE_PERCENT = true,
+		TIMELINE_STATE_DANGER = true, TIMELINE_WITH = true, TIP_TAGGED = true, TOOLTIP_VERSION = true,
+		UNIT_RAID = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
+	esES = { ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+		AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
+		ANALYTICS_AGG_TOTAL = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true,
+		ANALYTICS_MARK_CALCULATED = true, ANALYTICS_MARK_DETECTED = true, ANALYTICS_MARK_ESTIMATED = true,
+		ANALYTICS_PAGE = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true,
+		FOCUS_PULL = true, FOCUS_PULL_ONLY = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true,
+		MARK_DPS = true, MARK_FLAT = true, MARK_HOLDER = true, MARK_PREDICT = true, MARK_UP = true,
+		MODULE_DEMO = true, MON_DASH = true, MON_TIME = true, PAGE_ABOUT = true, PLATES_TITLE = true,
+		PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, PLATE_WHY_ERROR = true, REPLAY_SPEED_ITEM = true,
+		REPLAY_TIME = true, REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true,
+		REPORTS_TIP_LINE = true, REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true, REPORT_PULLS = true,
+		REPORT_SECONDS = true, REPORT_TANK_CHANGE = true, REPORT_WITH_POINTS = true, SET_COACH = true,
+		SET_FOCUS = true, SET_HERTZ = true, SET_MONITOR = true, SET_SECONDS = true, TAB_MONITOR = true,
+		THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true,
+		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true,
+		WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
+	ptBR = { ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
+		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
+		ANALYTICS_AGG_TOTAL = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true,
+		ANALYTICS_MARK_CALCULATED = true, ANALYTICS_MARK_DETECTED = true, ANALYTICS_MARK_ESTIMATED = true,
+		ANALYTICS_PAGE = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true,
+		FOCUS_PULL = true, FOCUS_PULL_ONLY = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true,
+		MARK_DPS = true, MARK_FLAT = true, MARK_HOLDER = true, MARK_PREDICT = true, MARK_UP = true,
+		MODULE_DEMO = true, MON_CLASS_ELITE = true, MON_DASH = true, MON_TIME = true, PAGE_ABOUT = true,
+		PLATES_TITLE = true, PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, REPLAY_SPEED_ITEM = true,
+		REPLAY_TIME = true, REPLAY_TITLE = true, REPORTS_KB = true, REPORTS_MB = true, REPORTS_MB_WHOLE = true,
+		REPORTS_REPLAY = true, REPORTS_TIP_LINE = true, REPORT_ALERT_AGGRO = true, REPORT_ALERT_KIND = true,
+		REPORT_ENDED_LOGIN = true, REPORT_PULLS = true, REPORT_SECONDS = true, REPORT_TANK_CHANGE = true,
+		REPORT_WITH_POINTS = true, SET_COACH = true, SET_FOCUS = true, SET_HERTZ = true, SET_MONITOR = true,
+		SET_SECONDS = true, TAB_MONITOR = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true,
+		TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true,
+		TIP_TAGGED = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
 }
 
 -- The checks, as functions that return a list of problems: the group at the end proves they find them. -----------
@@ -149,7 +220,9 @@ describe("the language tables (ADR 0009 rule 3)", function()
 	it("have the keys, placeholders and codes of English; the complete ones lack nothing, translated", function()
 		for _, code in ipairs(languages()) do
 			if code ~= "enUS" then
-				deepEq(differences(code, strings("enUS"), strings(code), SAME[code], not complete(code)), {})
+				-- the intended identical list belongs to the complete file (a translator's partial deDE has none)
+				local same = complete(code) and SAME[code] or nil
+				deepEq(differences(code, strings("enUS"), strings(code), same, not complete(code)), {})
 			end
 		end
 	end)
@@ -226,6 +299,12 @@ describe("the language tables (ADR 0009 rule 3)", function()
 
 	it("hold the Notes of the TOC in English and in each complete language", function()
 		notNil(C_AddOns.GetAddOnMetadata("AzerothThreatwarden", "Notes"))
+		-- M19.4: a machine file is complete too, its TOC Notes included (a translator's partial file needs none)
+		for _, code in ipairs(languages()) do
+			if code ~= "enUS" and complete(code) then
+				notNil(C_AddOns.GetAddOnMetadata("AzerothThreatwarden", "Notes-" .. code), code)
+			end
+		end
 		for code in pairs(COMPLETE) do
 			notNil(C_AddOns.GetAddOnMetadata("AzerothThreatwarden", "Notes-" .. code), code)
 		end
@@ -325,6 +404,15 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 		enUS = { "star", "circle", "diamond", "triangle", "moon", "square", "cross", "skull", "dragon", "eye", "crown" },
 		itIT = { "stella", "cerchio", "diamante", "rombo", "triangolo", "luna", "quadrato", "croce", "teschio", "drago",
 			"occhio", "corona" },
+		-- M19.4: the same words as the German, French, Spanish and Brazilian clients write them
+		deDE = { "stern", "kreis", "diamant", "dreieck", "mond", "quadrat", "kreuz", "totenschädel", "schädel", "drache",
+			"auge", "krone" },
+		frFR = { "étoile", "cercle", "losange", "diamant", "triangle", "lune", "carré", "croix", "crâne", "dragon", "œil",
+			"couronne" },
+		esES = { "estrella", "círculo", "diamante", "triángulo", "luna", "cuadrado", "cruz", "calavera", "dragón", "ojo",
+			"corona" },
+		ptBR = { "estrela", "círculo", "losango", "diamante", "triângulo", "lua", "quadrado", "xis", "cruz", "caveira",
+			"dragão", "olho", "coroa" },
 	}
 
 	local function order() return AzerothThreatwarden.CallIcons.ORDER end
@@ -352,7 +440,7 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 			for key in pairs(strings(code)) do
 				if key:find("^CALL_ICON_") then n = n + 1 end
 			end
-			if COMPLETE[code] or code == "enUS" then
+			if complete(code) or code == "enUS" then
 				eq(n, #order(), code)
 				for _, id in ipairs(order()) do notNil(word(code, id), code .. " " .. id) end
 			end
@@ -361,17 +449,22 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 
 	it("is one short word each, none like another, none the word of a marker or a classification", function()
 		for code, taken in pairs(TAKEN) do
-			local seen = {}
-			for _, id in ipairs(order()) do
-				local name = word(code, id)
-				truthy(name:match("^%u%l+$"), code .. " " .. name)
-				truthy(#name <= 8, code .. " " .. name)
-				local lower = name:lower()
-				for _, other in ipairs(taken) do ne(lower, other, code) end
-				for other in pairs(seen) do
-					truthy(distance(lower, other) >= 2, code .. ": " .. lower .. " sounds like " .. other)
+			-- a language of the list that is only a translator's partial file here keeps the English words it lacks
+			if complete(code) or code == "enUS" then
+				local seen = {}
+				for _, id in ipairs(order()) do
+					local name = word(code, id)
+					-- one word: a capital, then small letters (a letter beyond ASCII is its UTF-8 bytes, M19.4: "Schlüssel")
+					truthy(name:match("^%u[%l\128-\255]+$"), code .. " " .. name)
+					-- short: 60 points on a plate at most (the glossary), 6 a letter in the mock (LOC-10)
+					truthy(Mock.TextWidth(name) <= 60, code .. " " .. name)
+					local lower = name:lower()
+					for _, other in ipairs(taken) do ne(lower, other, code) end
+					for other in pairs(seen) do
+						truthy(distance(lower, other) >= 2, code .. ": " .. lower .. " sounds like " .. other)
+					end
+					seen[lower] = true
 				end
-				seen[lower] = true
 			end
 		end
 		eq(distance("rose", "rope"), 1, "the check would find a pair that is too close")

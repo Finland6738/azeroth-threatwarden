@@ -28,7 +28,9 @@ describe("loading the addon", function()
 		deepEq(own, {
 			"AzerothThreatwarden/Core/Bus.lua", "AzerothThreatwarden/Core/Compat.lua",
 			"AzerothThreatwarden/Core/Locale.lua", "AzerothThreatwarden/Locales/enUS.lua",
-			"AzerothThreatwarden/Locales/itIT.lua", "AzerothThreatwarden/Core/Init.lua",
+			"AzerothThreatwarden/Locales/itIT.lua", "AzerothThreatwarden/Locales/deDE.lua",
+			"AzerothThreatwarden/Locales/esES.lua", "AzerothThreatwarden/Locales/frFR.lua",
+			"AzerothThreatwarden/Locales/ptBR.lua", "AzerothThreatwarden/Core/Init.lua",
 			"AzerothThreatwarden/Core/Features.lua", "AzerothThreatwarden/Core/Scheduler.lua",
 			"AzerothThreatwarden/Core/Config.lua", "AzerothThreatwarden/Core/Diagnostics.lua",
 			"AzerothThreatwarden/Core/Commands.lua",

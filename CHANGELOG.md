@@ -7,6 +7,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **The interface in German, French, Spanish and Portuguese (M19.4).** Four new languages, complete: *Deutsch*,
+  *Français*, *Español* (neutral Spanish, also used by a Mexican game client) and *Português* (Brazilian Portuguese,
+  also used by a European Portuguese client). A game client in one of these languages uses it by itself; any client can
+  choose it in **Settings → Language**. They are **machine-translated** (by an AI) and the *Language* card says so in
+  each language: corrections from native speakers are welcome ([Translating](docs/wiki/Translating.md)). The game's
+  list of addons describes both folders in these languages too. The names of the addon and of its features (*Coach*,
+  *Dungeon Focus*, *Threat Timeline*, *Threat Replay*, the themes) stay in English; the words that must be the same in
+  every key (threat, the roles, the reliability categories, the states, the call icon names) are in the
+  [glossary](docs/translations/glossary.md). The Coach's rules hold in every language (no promise, no blame, no class
+  or ability named; the tests now know the class and ability names of these four game clients). **Not verified in the
+  game**: the four languages on their own clients, and whether every text fits on screen there.
 - **The groundwork of the interface translations (M19.2).** No new language yet: English and Italian look as before
   on a Latin client. Each language now has a script, and the addon draws it with a font that has its letters
   ([ADR 0029](docs/adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)): its own fonts for
