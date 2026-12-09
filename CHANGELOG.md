@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- An animated tour of the interface, `docs/specs/mockups/tour.gif` (and `docs/curseforge/09-tour.gif`), made by the new
+  `tools/make_animation.py` from eleven design previews: each view under a title bar with its place in the tour, every
+  frame with its *Design preview, not a screenshot* strip; about 1.5 MB.
 - The design previews are redrawn for `v0.18.0` (ADR 0013): the invented group has three-part WoW Forever names
   (*Name-Surname-Realm*, with a realm that does not exist), the Dungeon Focus shows invented mobs instead of the demo's,
   the Info page the current version, and the captions no longer call switched-on features (*Aggro lost*,

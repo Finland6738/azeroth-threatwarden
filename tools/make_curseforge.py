@@ -55,6 +55,10 @@ GALLERY = [
      "A chart of the recorded fight with its events: play, pause, seek and step; gaps and estimates look different."),
 ]
 HEADER_FILE, AVATAR_FILE = "00-header.jpg", "00-avatar.png"
+# the animated tour, made by tools/make_animation.py from the previews (listed here so that the index and check know it)
+TOUR_FILE, TOUR_TITLE = "09-tour.gif", "A tour of the interface"
+TOUR_CAPTION = ("Eleven views one after the other: the monitor, an aggro warning, tactical advice, the nameplates, the "
+                "call icons, the Dungeon Focus, the report, the replay, Analytics and the themes.")
 
 
 def scenes():
@@ -133,12 +137,14 @@ def index_text():
     for file, _, title, caption in GALLERY:
         lines.append(f"| [{file}]({file}) | Images (gallery) | {FEATURE[0]} × {FEATURE[1]} JPEG | {title} | "
                      f"{caption}{CAPTION_TAIL} |")
+    lines.append(f"| [{TOUR_FILE}]({TOUR_FILE}) | Images (gallery), or in the description | 960 × 643 GIF, animated | "
+                 f"{TOUR_TITLE} | {TOUR_CAPTION}{CAPTION_TAIL} |")
     lines.append("")
     return "\n".join(lines)
 
 
 def files():
-    return [AVATAR_FILE, HEADER_FILE] + [g[0] for g in GALLERY]
+    return [AVATAR_FILE, HEADER_FILE] + [g[0] for g in GALLERY] + [TOUR_FILE]
 
 
 def check(problems):
@@ -204,7 +210,8 @@ def main():
             for file, html, size in jobs:
                 to_jpeg(shoot(chrome, html, tmp, file[:-4], size), os.path.join(OUT, file), size)
         for f in files():
-            print(f"{f}  {os.path.getsize(os.path.join(OUT, f)) // 1024} KB")
+            if os.path.isfile(os.path.join(OUT, f)):
+                print(f"{f}  {os.path.getsize(os.path.join(OUT, f)) // 1024} KB")
     with open(os.path.join(OUT, "README.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(index_text())
     print(f"{len(files())} files, index written to docs/curseforge/README.md")

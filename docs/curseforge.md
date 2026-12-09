@@ -65,6 +65,7 @@ take WebP, so these are PNG and JPEG.
 | [`00-avatar.png`](curseforge/00-avatar.png) | Project avatar (400 × 400) | — | — |
 | [`00-header.jpg`](curseforge/00-header.jpg) | First line of the description, as an image (1600 × 400) | Azeroth Threatwarden | Threat monitor, Coach and combat replay for WoW Forever. Design preview, not a screenshot. |
 | [`01-overview.jpg`](curseforge/01-overview.jpg) … [`08-combat-replay.jpg`](curseforge/08-combat-replay.jpg) | *Images* (gallery), in this order (1920 × 1080) | see [the list](curseforge/README.md) | see [the list](curseforge/README.md) |
+| [`09-tour.gif`](curseforge/09-tour.gif) | *Images* (gallery), last; or under the header in the description (960 × 643, animated) | A tour of the interface | see [the list](curseforge/README.md) |
 
 The full list with every title and caption, ready to paste, is [`docs/curseforge/README.md`](curseforge/README.md).
 

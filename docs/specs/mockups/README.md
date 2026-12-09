@@ -20,6 +20,7 @@ basso.
 | Cartella | Contenuto | Prodotta da |
 |---|---|---|
 | [`previews/`](previews/README.md) | la panoramica (l'immagine principale), il monitor della threat (valori, vista del tank, solo stato, sconosciuto, nessun bersaglio, demo, vista minima, heatmap, tavolozze per il daltonismo), il Dungeon Focus, gli avvisi e il Coach (con i consigli per classe e tattici), i report e le card *Aggro perso*, la timeline e il replay, Analytics e l'esportazione, le targhe *Plateswarden* (generi, threat, consigli, consigli tattici, forme non note), le icone di chiamata, le Impostazioni card per card e la pagina Info, nei temi Nebula, Aurora e Warden, in inglese e italiano | `tools/make_mockups.py` |
+| [`tour.gif`](tour.gif) | il giro animato dell'interfaccia: undici anteprime una dopo l'altra (2,6 s ciascuna), con il titolo della vista e il punto del giro in una barra in alto, in inglese; la striscia *Design preview* resta su ogni fotogramma | `tools/make_animation.py` |
 | [`../../curseforge/`](../../curseforge/README.md) | la galleria per CurseForge: l'avatar, l'immagine larga in cima alla descrizione e otto immagini 16:9, in inglese, PNG e JPEG (CurseForge non accetta WebP), ognuna con la striscia *Design preview* e la sua didascalia | `tools/make_curseforge.py` |
 
 ## Rifarle
@@ -32,6 +33,7 @@ python -X utf8 tools/make_mockups.py              # tutte le immagini e l'indice
 python -X utf8 tools/make_mockups.py settings     # solo quelle con "settings" nel nome
 python -X utf8 tools/make_mockups.py --index      # solo l'indice, senza browser
 python -X utf8 tools/make_curseforge.py           # la galleria di CurseForge (docs/curseforge/) e il suo indice
+python -X utf8 tools/make_animation.py            # il GIF animato (tour.gif, e la sua copia per CurseForge)
 ```
 
 Le scene sono in `tools/mockup_scenes.py`, i pezzi e i token in `tools/mockup_lib.py`. `tools/check_docs.py` costruisce
