@@ -14,7 +14,7 @@
 > P17 (l'identità del mob sulle targhe, per le icone di chiamata di M18) aggiunta in **M18.1** (2026-12-07) e scritta
 > nel probe in **M18.2** (2026-12-07).
 > P18 (lingue e font del client, per le traduzioni di M19) e §11 (le lingue dell'interfaccia) aggiunti in **M19.1**
-> (2026-12-09); P18 si scrive nel probe in **M19.3**.
+> (2026-12-09); P18 scritta nel probe in **M19.3** (2026-12-09).
 
 ## 1. Probe M0
 
@@ -818,6 +818,42 @@ compone le lettere. Come gli altri controlli, il probe **non manda nulla** e non
 | Non supportato | un font dell'addon dà `boxes` o `reversed` in una lingua che §11 spedisce | quella lingua si toglie dalla card e la decisione torna al proprietario |
 
 Le righe thai, ebraico, arabo e hindi non cambiano il verdetto: se fossero `ok`, Q118 riapre la loro esclusione.
+
+**Come la legge il probe (M19.3).** `Checks_Languages.lua`, sola lettura, nulla mandato. A ogni `/atwp run P18` (e a
+ogni `/atwp show P18`) il probe legge tutte le parti e le salva **per lingua del client** (la chiave è il codice di
+`GetLocale`, al più 6 lingue), così le letture di due client restano separate. **Le lingue**: `GetLocale`;
+`GetAvailableLocales(false)` e `(true)` come elenco di codici (`secret <n>` e `other <n>` per ciò che non è un codice);
+`GetOSLocale` e `C_Intl.GetCurrentLocale` solo come **forma** (lettere `l`/`U`, cifre `9`, al più 16 caratteri) e
+codice (`ll-UU itIT`). **I font**: i quattro globali dei font dell'interfaccia (solo il nome del file); i nomi e i
+valori di `Enum.FontAlphabet`; `SetFont` su una font string nascosta del probe per 17 file del gioco (i 15 di sopra più
+le due grafie di `Compat.GAME_FONT_FILES` che differiscono, `blei00d.TTF` e `bHEI01B.TTF`) e per gli 11 font
+dell'addon in `Interface\AddOns\AzerothThreatwarden\Media\Fonts\` (si caricano solo con Threatwarden installato accanto
+al probe); per ogni alfabeto il file di `GameFontNormal:GetFontObjectForAlphabet` letto con `GetFont`; quanti oggetti
+elenca `GetFonts`. **La famiglia**: `CreateFontFamily` una volta per sessione (`AzTw_ProbeMixedFamily`, Outfit Regular
+per *Roman* e Noto Sans Regular per *Russian*, i valori cercati per nome in `Enum.FontAlphabet`, altezza 14) e la riga
+`Threat:Угроза` misurata intera con la famiglia e nelle due parti, ognuna col suo font: la differenza. **I campioni**:
+13 righe (greco, cirillico, vietnamita, rumeno con il Noto Sans dell'addon; giapponese con il Noto Sans JP, **solo kana**
+finché il taglio non ha i kanji di `jaJP.lua`, M19.6; cinese semplificato e tradizionale e coreano col font del gioco di
+quell'alfabeto, `STANDARD_TEXT_FONT` sul client di quell'alfabeto; thai, ebraico, arabo, hindi e una riga mista col
+`STANDARD_TEXT_FONT`, perché §11 non dà loro un font); per ogni riga se il suo font si carica (altrimenti il testo va
+nel `STANDARD_TEXT_FONT`, marcato *fallback*, e una nota su quella riga non conta), il file e la larghezza; il thai
+(parole separate da U+200B) e il giapponese anche in un riquadro largo 90 con l'a capo, e `GetNumLines`. La finestra
+dei campioni è del probe, si crea una volta per sessione e mostra i testi fissi; **le note** `/atwp note P18 <riga>
+ok|boxes|reversed|apart|wrap` (righe: le 13, `family`, `thai-narrow`, `japanese-narrow`; `wrap` per un a capo sbagliato
+o un testo che esce dal riquadro) valgono per la lingua del client di quel momento e l'ultima vince. **Il formato**:
+`string.format("%2$s %1$s", "a", "b")` dà `yes`, `other <testo>` o `error <testo>`. **Proposta del verdetto**: `todo`
+finché nessun font dell'addon si carica; *non supportato* se una riga di un font dell'addon (greco, cirillico,
+vietnamita, rumeno, giapponese) ha `boxes` o `reversed`; *parzialmente* se una di quelle ha `apart` o `wrap`, se cinese o
+coreano non si caricano su un client di un'altra lingua o se una loro riga non è `ok`; `todo` finché manca un `ok` per
+le cinque righe dell'addon e per cinese e coreano sul loro client; *supportato* altrimenti. Una riga thai, ebraico,
+arabo o hindi `ok` si scrive nei dettagli (Q118). L'esportazione ha per ogni lingua del client le lingue, i font, i
+file che si caricano, la famiglia, i campioni con larghezze e righe, il formato e le note; il log `P18` ha il timbro di
+contesto e una riga per lettura. `tools/check_probe.py` fallisce se il file nomina una chiamata che lancia, prende un
+bersaglio, manda un messaggio o dà un nome o un'identità (`UnitName`, `GetRealmName`, `UnitGUID`…), se `SetFont` è
+nominata più di una volta (l'helper usato sulle font string del probe), se `SetFontObject` prende altro che la famiglia
+del probe, se `CreateFontFamily` è chiamata per nome invece che cercata una volta, o se una riga che nomina un oggetto
+font del gioco (`GameFont…`, `ChatFont…`, `SystemFont…`, `NumberFont…`) chiama un metodo `Set…`. Mai un nome di
+giocatore, di mob o di reame.
 
 ## 2. Test offline
 

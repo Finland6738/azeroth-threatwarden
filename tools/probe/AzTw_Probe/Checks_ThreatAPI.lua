@@ -598,7 +598,7 @@ end)
 -- P1: client and interface
 ----------------------------------------------------------------------------------------------------------------------
 
--- What P2-P17 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
+-- What P2-P18 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
 local CENSUS = {
     "UnitDetailedThreatSituation", "UnitThreatSituation", "UnitThreatPercentageOfLead", "UnitThreatLeadSituation",
     "GetThreatStatusColor", "IsThreatWarningEnabled", "issecretvalue", "canaccessvalue", "issecrettable",
@@ -637,6 +637,9 @@ local CENSUS = {
     "UnitCreatureType", "IsIndoors", "IsOutdoors",
     -- P17 (M18.2) adds no API: UnitGUID, C_Secrets.ShouldUnitIdentityBeSecret, UnitCanAttack, UnitAffectingCombat and
     -- UnitExists are already listed above.
+    -- P18 (M19.3): the client's languages and the font calls of SPEC-08 P18 (the font methods are not globals).
+    "GetLocale", "GetAvailableLocales", "GetOSLocale", "C_Intl.GetCurrentLocale", "CreateFontFamily", "GetFonts",
+    "Enum.FontAlphabet",
 }
 
 local function censusEntry(path)

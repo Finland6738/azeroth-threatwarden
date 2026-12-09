@@ -24,6 +24,12 @@
      between the "guid: begin" and "guid: end" lines; outside them no name starts with `guid`; inside them nothing
      saves, logs, counts or prints (no Probe, store, bump, sub, logLine, out, print, AzTw_ProbeDB) and no `return`
      names a `guid` variable.
+  9. P18 (Checks_Languages.lua, M19.3) never casts, targets, sends or reads a name (the list of P15, the calls that
+     send a message, and UnitName, GetRealmName, UnitGUID and the other calls that give a name or an identity), and
+     never writes a font object of the game: SetFont is named once (the helper used on the probe's own font strings),
+     SetFontObject only with the probe's own family, CreateFontFamily looked up once (rawget) and never called by
+     its name, and no line that names a game font object
+     (GameFont..., ChatFont..., SystemFont..., NumberFont...) calls a Set... method.
 
 Usage: python -I -X utf8 tools/check_probe.py [--require]
   --require   fail, instead of skipping, when no Lua 5.1 compiler is available.
@@ -76,6 +82,13 @@ GUID_BEGIN, GUID_END = "-- guid: begin", "-- guid: end"
 GUID_NAME = re.compile(r"(?<![\w])guid\w*")
 # What the guid section never names: everything that saves, logs, counts or prints.
 GUID_SECTION_NEVER = ("Probe", "store", "bump", "bumpCapped", "sub", "logLine", "out", "print", "AzTw_ProbeDB")
+# P18 reads the client's languages and fonts and never acts, sends, reads a name or writes a game font (SPEC-08 P18).
+P18_FILE = "Checks_Languages.lua"
+P18_NEVER = P15_NEVER + ("SendAddonMessage", "SendChatMessage", "C_ChatInfo", "RegisterAddonMessagePrefix",
+                         "SendAddonMessageLogged", "UnitName", "UnitFullName", "UnitNameUnmodified", "GetRealmName",
+                         "GetNormalizedRealmName", "GetGuildInfo", "UnitGUID", "UnitTokenFromGUID", "BNGetInfo",
+                         "GetUnitName", "SetRaidTarget", "CreateFont")
+GAME_FONT_OBJECT = re.compile(r"(?<![\w])(?:GameFont|ChatFont|SystemFont|NumberFont)\w*")
 
 
 def lupa_compiler():
@@ -229,6 +242,29 @@ def check_p17(problems, source):
             problems.append(f"{name}: the guid section returns a GUID: {line.strip()} (SPEC-08 P17)")
 
 
+def check_p18(problems, source):
+    name = P18_FILE
+    for used in names_used(source, P18_NEVER):
+        problems.append(f"{name}: names {used}: P18 never casts, targets, sends or reads a name (SPEC-08 P18)")
+    lines = code_only(source).splitlines()
+
+    def naming(call):
+        return [line for line in lines if re.search(r"(?<![\w])" + call + r"(?![\w])", line)]
+    if len(naming("SetFont")) != 1:
+        problems.append(f"{name}: SetFont must be named once, in the helper used on the probe's own font strings "
+                        "(SPEC-08 P18)")
+    for line in naming("SetFontObject"):
+        if "familyObject" not in line:
+            problems.append(f"{name}: SetFontObject only takes the probe's own family: {line.strip()} (SPEC-08 P18)")
+    lookups = [line for line in lines if 'rawget(_G, "CreateFontFamily")' in line]
+    if len(lookups) != 1 or any(re.search(r"(?<![\w])CreateFontFamily\s*\(", line) for line in lines):
+        problems.append(f"{name}: CreateFontFamily is looked up once and called once, for the probe's own family "
+                        "(SPEC-08 P18)")
+    for line in lines:
+        if GAME_FONT_OBJECT.search(line) and re.search(r"[:.]\s*Set\w*", line):
+            problems.append(f"{name}: writes a font object of the game: {line.strip()} (SPEC-08 P18, PRB-04)")
+
+
 def check(problems, require=False):
     if not os.path.isdir(PROBE):
         problems.append("tools/probe/AzTw_Probe/ is missing")
@@ -266,8 +302,11 @@ def check(problems, require=False):
             check_p16(problems, source)
         if name == P17_FILE:
             check_p17(problems, source)
+        if name == P18_FILE:
+            check_p18(problems, source)
     for needed, check_id in ((P13_FILE, "P13, M13.2"), (P14_FILE, "P14, M14.2"), (P15_FILE, "P15, M16.2"),
-                             (P16_FILE, "P16, M17.2"), (P17_FILE, "P17, M18.2")):
+                             (P16_FILE, "P16, M17.2"), (P17_FILE, "P17, M18.2"),
+                             (P18_FILE, "P18, M19.3")):
         if needed not in lua_files:
             problems.append(f"tools/probe/AzTw_Probe/{needed} is missing ({check_id})")
 

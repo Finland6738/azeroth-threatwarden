@@ -22,6 +22,19 @@ All notable changes to this project are documented here. The format follows
   Focus are measured in every language, Chinese, Japanese and Korean characters counting double. A glossary of the
   words every translation writes the same way. **Not verified in the game**: which fonts a game client has (probe P18).
 
+### Development
+
+- **Probe check P18, the languages and fonts of the game client (M19.3;** `tools/probe/AzTw_Probe/Checks_Languages.lua`,
+  development only, never distributed; the addon is unchanged). `/atwp run P18` reads which languages the client says
+  it has and can install, the system language only as its form and code, the game's font globals (file names only),
+  the alphabets of `Enum.FontAlphabet`, which of 17 game font files and of the addon's 11 fonts load, the file the game
+  uses per alphabet, a font family of the probe with a mixed Latin and Cyrillic line, and whether `string.format`
+  takes positional placeholders. `/atwp show P18` opens a window of fixed test texts, one per script (Greek, Cyrillic,
+  Vietnamese, Romanian, Japanese, Chinese, Korean, Thai, Hebrew, Arabic, Hindi) in the font the addon would use, Thai
+  and Japanese also in a narrow box, and `/atwp note P18 <row> ok|boxes|reversed|apart|wrap` records what you see. It
+  never changes a setting or a game font, reads no name and sends nothing; `tools/check_probe.py` checks that. **Not
+  run in the game yet.**
+
 ### Documentation
 
 - **Plan for the interface translations (M19.1).** By the owner's decision of 2026-12-09 the interface is to come in

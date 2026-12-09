@@ -11,9 +11,11 @@ of [M13](../roadmap/M13-pre-aggro.md) ([SPEC-08 P13](../specs/SPEC-08-quality-pr
 **P15** (known spells and cooldowns) for the class-aware advice of [M16](../roadmap/M16-class-advice.md)
 ([SPEC-08 P15](../specs/SPEC-08-quality-probe-release.md#p15--incantesimi-conosciuti-e-cooldown)), **P16** (enemy
 casts, group ranges, enemy auras and creature types) for the tactical advice of [M17](../roadmap/M17-tactical-advice.md)
-([SPEC-08 P16](../specs/SPEC-08-quality-probe-release.md#p16--lanci-portate-aure-e-tipi-di-creatura)), and **P17** (the
+([SPEC-08 P16](../specs/SPEC-08-quality-probe-release.md#p16--lanci-portate-aure-e-tipi-di-creatura)), **P17** (the
 mob's identity on the enemy nameplates) for the call icons of [M18](../roadmap/M18-call-icons.md)
-([SPEC-08 P17](../specs/SPEC-08-quality-probe-release.md#p17--lidentità-del-mob-sulle-targhe)).
+([SPEC-08 P17](../specs/SPEC-08-quality-probe-release.md#p17--lidentità-del-mob-sulle-targhe)), and **P18** (the
+languages and fonts of the client) for the interface translations of [M19](../roadmap/M19-translations.md)
+([SPEC-08 P18](../specs/SPEC-08-quality-probe-release.md#p18--lingue-e-font-del-client)).
 
 > **Status: P1–P12 written (M0.6).** The probe installs and loads, lists P1–P12, stores notes and exports; P1–P4
 > (client, threat functions, secret values, the tank and DPS trial), P5, P6, P9 (units and mobs, threat events, GUIDs
@@ -25,7 +27,9 @@ mob's identity on the enemy nameplates) for the call icons of [M18](../roadmap/M
 > drawn on an icon of the probe's own ([P15](#p15-m162)). **P16 written (M17.2)**: enemy casts and whether they can be
 > interrupted, the range of your group members, enemy auras and creature types ([P16](#p16-m172)). **P17 written
 > (M18.2)**: whether the game gives the identity of the enemy plates in a fight, and which call icon each mob would get
-> ([P17](#p17-m182)). Nothing has been verified in the real client yet.
+> ([P17](#p17-m182)). **P18 written (M19.3)**: which languages and fonts your client has, and how each script of the
+> translations looks, in a window of test texts you look at ([P18](#p18-m193)). Nothing has been verified in the real
+> client yet.
 
 ## What the probe is
 
@@ -43,7 +47,8 @@ mob's identity on the enemy nameplates) for the call icons of [M18](../roadmap/M
   its swirl trial (`/atwp run P15 draw`) draws on an icon that belongs to the probe, not to the game. P16 only reads:
   it never asks where an enemy is, and of the distance to a group member it keeps only whether the game answered.
   P17 only reads too: the identity of a mob (its GUID) stays in the probe's memory and is never saved or shown; what
-  you send back is the npc number and the icon.
+  you send back is the npc number and the icon. P18 only reads as well: it draws its test texts on font strings and in a
+  window of its own, and never changes the game's fonts or your language.
 - Results are saved in `AzTw_ProbeDB` as `{id, verdict, details, build, context, time}` (verdict: `supported`,
   `partial`, `not supported` or `todo`), plus one log per check. `context` is the stamp of SPEC-08 §1.2.
 - Error texts and notes are scrubbed of GUIDs and of the names the probe has seen through a unit token (you, your
@@ -61,7 +66,7 @@ mob's identity on the enemy nameplates) for the call icons of [M18](../roadmap/M
 
    It copies `tools/probe/AzTw_Probe/` into that folder and nothing else.
 3. In game, `/reload` (restart the client the first time, so that it sees the new folder). The chat shows
-   "AzTw Probe: loaded", and `/atwp` lists P1–P17. If it does not load, enable "Load out of date AddOns" and send the
+   "AzTw Probe: loaded", and `/atwp` lists P1–P18. If it does not load, enable "Load out of date AddOns" and send the
    exact error.
 
 Run the installer again after every update of the probe, then `/reload`. The results in `AzTw_ProbeDB` survive the
@@ -74,7 +79,7 @@ P7, `/atwp note P7 taunt`).
 
 | Command | Step | What it does |
 |---|---|---|
-| `/atwp` or `/atwp list` | M0.2 | Lists P1–P17 with a short description and the last verdict |
+| `/atwp` or `/atwp list` | M0.2 | Lists P1–P18 with a short description and the last verdict |
 | `/atwp run <id>` | M0.2 | Runs one check now, for example `/atwp run P2`; checks that need a fight start their readings by themselves while active |
 | `/atwp export` | M0.2 | Opens a movable frame with all results and logs as plain text, already selected: press Ctrl+C and paste it back |
 | `/atwp note <id> <text>` | M0.2 | Stores a free-text observation, for example `/atwp note P4 melee`; never write player or guild names in it |
@@ -85,6 +90,7 @@ P7, `/atwp note P7 taunt`).
 aura and creature type readings of P16 (auras only in a fight) and the identity readings of P17. It stays on across `/reload` until `/atwp watch off` |
 | `/atwp run P14 hide` / `/atwp run P14 stop` | M14.2 | Starts the P14 alpha trial (the game's enemy nameplates transparent for 60 s, then given back by themselves) / ends it earlier ([P14](#p14-m142)) |
 | `/atwp run P15 watch` / `/atwp run P15 draw` | M16.2 | Reads your tools once a second for 20 s (use one of them meanwhile) / shows for 30 s an icon of the probe with the game's cooldown swirl of one tool you know, to compare with your action bar ([P15](#p15-m162)) |
+| `/atwp show P18` | M19.3 | Opens the P18 window of test texts, one line per script, to look at and note ([P18](#p18-m193)) |
 | `/atwp perf [hz] [units] [mobs]` | M0.6 | P10: times the threat reading at 2, 5 and 10 Hz with 5, 10 and 40 units on 1 mob (or the given rate, units and mobs), 30 seconds each; it stops by itself. `/atwp perf stop` stops it earlier |
 
 Later steps may add commands; the usage line printed by `/atwp help` (and by any unknown command) always lists the
@@ -104,6 +110,7 @@ ones your version has.
 | M16.2 | P15 | `Checks_Spells.lua` |
 | M17.2 | P16 | `Checks_Tactics.lua` |
 | M18.2 | P17 | `Checks_Identity.lua` |
+| M19.3 | P18 | `Checks_Languages.lua` |
 
 ## P1–P4 (M0.3)
 
@@ -401,6 +408,36 @@ What to expect and what to send back:
   pairs, and the pair notes. The log `P17` has one line per plate when its reading changes. Send the whole text of
   **both** players, and say which of you is which.
 
+## P18 (M19.3)
+
+P18 answers the questions of the interface translations of [M19](../roadmap/M19-translations.md): which languages your
+game client has, which of the game's font files load, and whether each script of the translations **reads right** in
+the font the addon would draw it with. The rules are in
+[SPEC-08 §11](../specs/SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19) (Italian). You need **Azeroth
+Threatwarden installed** next to the probe (from `v0.19.0`, or this repository's `AzerothThreatwarden` folder): the
+probe draws the test texts with its fonts. No fight and no group: alone, out of combat. If you can, do it again on a
+client in another language (for example a Russian, Korean or Chinese one, if Forever offers it).
+
+| Check | What you do | What it records |
+|---|---|---|
+| P18 | `/atwp run P18`, then `/atwp show P18`. A window opens with one line per script: `greek`, `cyrillic`, `vietnamese`, `romanian`, `japanese`, `hans` (simplified Chinese), `hant` (traditional Chinese), `korean`, `thai`, `hebrew`, `arabic`, `hindi`, a `game` line in the game's own font, a `family` line (Latin and Cyrillic in one line) and two narrow boxes (`thai-narrow`, `japanese-narrow`). Look at each one and write what you see: `/atwp note P18 greek ok`, or `boxes` (empty squares instead of letters), `reversed` (a right-to-left text in the wrong order), `apart` (letters that should join are separate, or accents sit on top of each other or in the wrong place), `wrap` (a narrow box breaks in a wrong place or the text runs out of it). Then `/atwp run P18` again | The client's language and the ones it can install; your system's language only as its form and code (for example `ll-UU itIT`); the file names of the game's fonts; the alphabets the game knows; which of 17 game font files and of the addon's 11 fonts load; the width of each test line and the lines of the narrow boxes; whether `string.format` takes positional placeholders; your notes, kept per client language. Never a name of a player, a mob or a realm |
+
+What to expect and what to send back:
+
+- Only the first five lines (Greek, Cyrillic, Vietnamese, Romanian, Japanese) and the Chinese and Korean ones decide
+  the verdict. The Japanese line has **kana only** for now: the addon's Japanese font gets its kanji with the Japanese
+  translation (M19.6), and P18 should be run again then. Thai, Hebrew, Arabic and Hindi are excluded languages: no font
+  of the addon or of an English or Italian client has their letters, so **boxes are expected** there; note them
+  anyway. If one of them reads right, say so: the exclusion is reopened (SPEC-09 Q118).
+- Chinese and Korean are drawn with the game's font for that alphabet. On a client in another language the file may
+  not load: the line then shows the client's own font, with *(… fallback)* on its right, and a note on it does not
+  count.
+- The proposed verdict: `todo` until the addon's fonts load; `not supported` when a line in an addon font has `boxes` or
+  `reversed`; `partial` when one has `apart` or `wrap`, or Chinese or Korean do not load on a client of another
+  language; `supported` when the five addon lines are `ok` and Chinese and Korean are `ok` on their own client.
+- `/atwp export` adds, per client language, the languages, the fonts, the files that load, the family line, the test
+  lines with their widths and the notes. Send the whole text, and say which client language you played on.
+
 ## In-game procedure per context
 
 Do the contexts in this order; each one assumes the probe is installed and `/atwp watch on` was run once. At the end of
@@ -421,6 +458,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 9 | With a character that knows a tool of the table: `/atwp run P15`; pull a mob, `/atwp run P15 watch`, use the tool; a warrior or druid also once in the wrong stance or form; then `/atwp run P15 draw` while the tool is on cooldown and `/atwp note P15 swirl same` (or `differs`, `none`) | P15 |
 | 10 | Enemy nameplates shown: `/atwp run P16` near mobs (outdoors), then fight a mob that casts | P16 |
 | 11 | Enemy nameplates shown: fight two or three mobs together; during the fight `/atwp run P17` | P17 |
+| 12 | With Azeroth Threatwarden installed, out of combat: `/atwp run P18`, `/atwp show P18`, a `/atwp note P18 <row> <what you see>` for each line of the window, then `/atwp run P18` again; on a client in another language too, if you can | P18 |
 
 ### Party (open world, 2–5 players)
 
@@ -489,3 +527,7 @@ constant it decides; if it is `not supported` the `tactics` switch stays off and
 P17 has its row too; its answer decides M18.R: the call icons are turned on only where the identity of the enemy plates
 is readable in a fight and two players got the same icons; if it is `not supported` the `callicons` switch stays off
 and the choice goes back to the owner ([M18](../roadmap/M18-call-icons.md)).
+P18 has its row too; its answer decides M19.R: a language whose line has `boxes` or `reversed` in the addon's font is
+taken off the *Language* card, Chinese and Korean are not selectable where the game's font does not load, and an
+`apart` line goes back to the owner ([M19](../roadmap/M19-translations.md),
+[SPEC-08 §11](../specs/SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19)).

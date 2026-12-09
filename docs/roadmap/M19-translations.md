@@ -13,7 +13,8 @@ Arabic and Hindi are documented as excluded with the reason; English stays the d
 language when a translation exists.
 
 *State (2026-12-09): M19.1 done (the specification, SPEC-08 §11; probe question P18 in SPEC-08 §1; ADR 0029; SPEC-09
-Q113–Q123); M19.2 done (the locale infrastructure, the fonts per script, the checks).*
+Q113–Q123); M19.2 done (the locale infrastructure, the fonts per script, the checks); M19.3 done (P18 in the probe, not
+run in the game).*
 
 > **Decided by the owner (2026-12-09).** Translate the interface into "all possible" of the 28 languages above; the
 > wiki stays in English only.
@@ -148,10 +149,23 @@ never lands partial.
   the guide and the results template: the locale part, the game's font files that load and `Enum.FontAlphabet`, the
   font family with a mixed line, the samples window with the owner's notes, positional `string.format`.
 - Done when:
-  - [ ] The probe offers P18 offline with the context stamp and the export as the other checks; the export holds no
+  - [x] The probe offers P18 offline with the context stamp and the export as the other checks; the export holds no
     name of a player, mob or realm.
 - Tests: the probe's own checks and its mock run.
 - Real client: P18 itself, run by the owner (after `v1.0.0`, by the owner's rule for in-game tests).
+- *Done (offline, 2026-12-09)*: `Checks_Languages.lua` (in the TOC, probe version 19.3.0) with P18 as SPEC-08 §1
+  writes it, read only and sending nothing. `/atwp run P18` reads the client's languages (`GetLocale`,
+  `GetAvailableLocales` both ways, `GetOSLocale` and `C_Intl.GetCurrentLocale` only as form and code), the four
+  interface font globals (file names only), `Enum.FontAlphabet`, which of 17 game font files and of the 11 fonts of the
+  installed addon load (`SetFont` on a hidden font string of the probe), the file `GameFontNormal` uses per alphabet,
+  a font family of the probe (Outfit and Noto Sans) with its mixed line measured against its two parts, the 13 sample
+  rows (width; Thai and Japanese also in a 90-pixel box, lines) and positional `string.format`; each client language
+  keeps its own record. `/atwp show P18` opens the samples window and `/atwp note P18 <row>
+  ok|boxes|reversed|apart|wrap` writes the owner's look; the verdict follows the table of SPEC-08 P18 and stays `todo`
+  until the addon's fonts load. `tools/check_probe.py` fails if P18 names a call that casts, targets, sends or gives a
+  name, or writes a font object of the game. P18 stub in the registry; P1's census grows to 115 APIs. Guide and the
+  P18 row of the release checklist. Smoke-tested against a throwaway mock client (English, Korean, no addon, secret
+  answers, a *boxes* note). Not run in the game.
 
 ### M19.4 — Translations: German, French, Spanish, Portuguese
 - Branch: `step/m19-4-translations-western`

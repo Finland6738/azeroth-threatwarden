@@ -17,7 +17,7 @@
      CVar written, P13 never asks a position or a distance, P14 writes a game frame only inside its alpha trial, P15
      never casts and draws a cooldown only on its own widget inside its swirl trial, P16 never casts, targets, writes or
      asks a position and keeps only the kind of a distance, P17 never sends and keeps the GUID in memory only, inside
-     its guid section.
+     its guid section, P18 never sends, reads no name and writes no font object of the game.
 
 Usage: python -I -X utf8 tools/check_docs.py      (exit code 0 = all good, 1 = problems, listed one per line)
 """
