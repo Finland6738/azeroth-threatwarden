@@ -26,6 +26,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M16** | [M16-class-advice.md](M16-class-advice.md) | Class-aware advice: a threat tool the character knows, with the game's cooldown on its icon | 6 + R | `v0.16.0` |
 | **M17** | [M17-tactical-advice.md](M17-tactical-advice.md) | Tactical advice, **feasibility first**: control, interrupt and silence with known abilities | 6 + R | `v0.17.0` |
 | **M18** | [M18-call-icons.md](M18-call-icons.md) | Call icons, **feasibility first**: an icon of our own on each mob a non-tank took from the tank, the same for everyone with the addon, with a glossary to call it | 7 + R | `v0.18.0` |
+| **M19** | [M19-translations.md](M19-translations.md) | Interface translations, **feasibility first**: every feasible language of the owner's 28, machine-translated and marked for native review, a font per script; Thai, Hebrew, Arabic and Hindi excluded | 10 + R | `v0.19.0` |
 
 ```mermaid
 flowchart LR
@@ -33,8 +34,14 @@ flowchart LR
   M4 --> M5[M5 Timeline and Replay] --> M6[M6 Analytics and export] --> M7[M7 Multi-target] --> M8[M8 Profiles and polish] --> V1[v1.0.0]
   V1 --> M9[M9 Zero-clutter] --> M10[M10 Aggro lost] --> M11[M11 Time-to-Pull] --> M12[M12 Role signals] --> M13[M13 Pre-aggro]
   M13 --> M14[M14 Nameplates] --> M15[M15 Threat on the nameplates] --> M16[M16 Class-aware advice] --> M17[M17 Tactical advice]
-  M17 --> M18[M18 Call icons]
+  M17 --> M18[M18 Call icons] --> M19[M19 Translations] --> V1F[v1.0.0]
 ```
+
+**2026-12-09:** the owner asked for the interface in "all possible" of 28 languages (SPEC-00 D65): milestone
+**M19**, specified in M19.1 ([SPEC-08 §11](../specs/SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19),
+[ADR 0029](../adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)). It has no switch (each
+step lands complete languages), is released as `v0.19.0` on the owner's word, and `v1.0.0` follows it
+([SPEC-09 Q123](../specs/SPEC-09-risks-open-questions.md)). The wiki stays in English only.
 
 M0 can change the plan: each probe check names the specs and ADRs it may revise, and M0.7 rewrites the milestones the
 results contradict (above all M2 if threat values are secret, M7 if other mobs cannot be queried). M1 may start while

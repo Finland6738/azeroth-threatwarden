@@ -183,7 +183,8 @@ Il [wiki](docs/wiki/Home.md) è il manuale, in inglese:
 
 **Ultima release: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)**
 (2026-12-08), che aggiunge le icone di chiamata. Le milestone da M1 a M18 sono costruite e pubblicate, e la sonda M0 è
-scritta; la `v1.0.0` è la prossima tappa della roadmap. La storia completa è nel [changelog](CHANGELOG.md) (in inglese).
+scritta. La prossima tappa della roadmap è [M19](docs/roadmap/M19-translations.md) (in inglese), l'interfaccia in tutte
+le lingue possibili di un elenco di 28 (tradotte da un'IA, segnate da rivedere da un madrelingua), poi la `v1.0.0`. La storia completa è nel [changelog](CHANGELOG.md) (in inglese).
 
 > [!WARNING]
 > **Nulla è stato ancora verificato nel gioco vero.** L'addon è controllato da test offline su un client simulato. La
@@ -333,9 +334,9 @@ La threat si legge solo in combattimento, su tick con nome e limitati fra 1 e 10
 - **Prima le specifiche.** Una [specifica originale](docs/specs/source-specification.md) e undici documenti di
   specifica dettagliata (in italiano) dicono che cosa fa l'addon; le domande aperte sono tenute con una risposta
   proposta nella [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md).
-- **Decisioni scritte.** [27 ADR](docs/adr/README.md) (in inglese) spiegano perché è costruito così; una decisione che
+- **Decisioni scritte.** [29 ADR](docs/adr/README.md) (in inglese) spiegano perché è costruito così; una decisione che
   cambia riceve un aggiornamento datato, mai una riscrittura silenziosa.
-- **Milestone a piccoli passi.** La [roadmap](ROADMAP.md) divide diciannove milestone (M0–M18) in passi piccoli, ognuno
+- **Milestone a piccoli passi.** La [roadmap](ROADMAP.md) divide venti milestone (M0–M19) in passi piccoli, ognuno
   un branch e una pull request (più di 170 finora), unito in un solo commit e portato su `main` solo dopo che la CI
   passa ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Release da un tag.** Un tag costruisce il pacchetto con il packager di BigWigs, ne controlla il contenuto e

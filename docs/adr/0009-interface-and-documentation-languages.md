@@ -58,3 +58,13 @@ missing and identical-to-English checks do not apply. The translator guide is th
 Point 4 is amended by [ADR 0028](0028-the-wiki-is-in-english-only.md), owner's decision of 2026-12-08: the user manual
 in `docs/wiki/` is in English only, and `tools/check_docs.py` fails if an Italian page `<Page>-it.md` comes back. The
 interface in English and Italian, `README.it.md` and the Italian specification are unchanged.
+
+## Update (2026-12-09, M19.1): every feasible language, a font per script
+
+The owner asked for the interface in every feasible language of a list of 28 (milestone
+[M19](../roadmap/M19-translations.md)). [ADR 0029](0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)
+amends point 1: a language of a script other than Latin adds one row to the font table of `UI/Theme.lua` besides its
+file and TOC line, and a file written by an AI says so (`LANGUAGE_REVIEW = "machine"`) and is complete. Point 2 is
+unchanged: English by default, `auto` follows `GetLocale()` when a translation exists; a language the game has no
+client for is chosen in the *Language* card. Thai, Hebrew, Arabic and Hindi are not offered (no shaping in the game's
+text engine, probe P18). The wiki stays in English only.

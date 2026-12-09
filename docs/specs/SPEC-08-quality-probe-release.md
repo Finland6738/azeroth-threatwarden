@@ -13,6 +13,8 @@
 > **M17.1** (2026-12-06) e scritta nel probe in **M17.2** (2026-12-07).
 > P17 (l'identità del mob sulle targhe, per le icone di chiamata di M18) aggiunta in **M18.1** (2026-12-07) e scritta
 > nel probe in **M18.2** (2026-12-07).
+> P18 (lingue e font del client, per le traduzioni di M19) e §11 (le lingue dell'interfaccia) aggiunti in **M19.1**
+> (2026-12-09); P18 si scrive nel probe in **M19.3**.
 
 ## 1. Probe M0
 
@@ -40,6 +42,7 @@ vengono dal dump di Forever (build 70170, consultato il 2026-11-25); il comporta
 | P15 | **Incantesimi conosciuti e cooldown**: la classe (`UnitClassBase`); le righe della tabella di SPEC-04 §9.4 esistono su Forever e con che nome; `C_SpellBook.IsSpellKnown`, `IsPlayerSpell`, `IsSpellKnown`, `IsSpellKnownOrOverridesKnown` per ogni rank; il cooldown (`C_Spell.GetSpellCooldown`, `GetSpellCooldownDuration`) e le sue previsioni `C_Secrets`, segreto o no; `IsSpellUsable`, `IsSpellInRange`; gli eventi degli incantesimi | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-04 §9, ADR 0024, M16.R | M16.2 |
 | P16 | **Lanci, portate, aure, tipi di creatura**: `notInterruptible` di `UnitCastingInfo`/`UnitChannelInfo` e gli eventi dei lanci sulle targhe nemiche, con la segretezza; `UnitInRange` e `UnitDistanceSquared` sui membri del gruppo (solo il genere, mai la distanza); le aure di un nemico (`C_UnitAuras`, i campi di `AuraData`, `ShouldAurasBeSecret`) e i propri debuff sul mob; `UnitCreatureType`; `IsOutdoors`; le righe di SPEC-04 §10.4 | solo-combat, party, dungeon, raid, in combattimento | SPEC-04 §10, M17.R | M17.2 |
 | P17 | **L'identità del mob sulle targhe**: `UnitGUID` sulle targhe nemiche in combattimento (leggibile, segreto, `nil`) e la previsione `C_Secrets.ShouldUnitIdentityBeSecret`; la forma dei GUID e degli spawn; lo stesso token con lo stesso GUID; due giocatori nello stesso pull con le stesse icone della regola di SPEC-10 §16 (coppie numero dell'npc e icona, mai il GUID) | solo-combat, dungeon (due giocatori), raid | SPEC-10 §16, ADR 0027, M18.R | M18.2 |
+| P18 | **Lingue e font del client**: `GetLocale`, `GetAvailableLocales`, `GetOSLocale`; i file dei font del gioco che si caricano e `Enum.FontAlphabet`; una famiglia `CreateFontFamily` con una riga mista; campioni di ogni scrittura annotati dal proprietario (quadratini, ordine rovesciato, lettere non unite, a capo); i segnaposti con posizione di `string.format` | solo (un client nella lingua del proprietario e, se si può, uno di un'altra) | SPEC-08 §11, ADR 0029, M19.R | M19.3 |
 
 **Gate di progetto**: niente Threat Replay completo né multi-target promessi finché il probe non dimostra che i dati
 sono ottenibili. M0.7 scrive `docs/spike/M0-results.md`, la matrice delle funzioni supportate e la decisione sul
@@ -770,6 +773,52 @@ L'esportazione ha l'intestazione delle icone (n, PRIME, MIX, l'ordine), i contat
 dei run e le note `pair`. Il log `P17` ha il timbro di contesto e una riga per la prima lettura di ogni targa in ogni
 contesto e per ogni cambio, al più 80 per contesto. Mai un GUID, un valore stabile, un nome di giocatore o di mob.
 
+### P18 — Lingue e font del client
+
+Aggiunta in **M19.1** (2026-12-09) per le traduzioni dell'interfaccia ([§11](#11-lingue-dellinterfaccia-m19),
+[ADR 0029](../adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)); si scrive nel probe in
+**M19.3**. Il dump (build 70170, consultato il 2026-12-09) dà `GetLocale`, `GetAvailableLocales`, `GetOSLocale`
+(sistema *Locale*), la struttura `WowLocale` di `C_LFGList` con le undici lingue dei client (enUS, koKR, frFR, deDE,
+zhCN, zhTW, esES, esMX, ruRU, ptBR, itIT), `CreateFont`, `CreateFontFamily` (membri `CreateFontFamilyMemberInfo`:
+`alphabet` di tipo `FontAlphabet`, `file`, `height`, `flags`), `GetFontObjectForAlphabet`, `GetFonts` e `GetFontInfo`;
+non dà i valori di `Enum.FontAlphabet`, né quali file di font ha un client, né se il motore del testo ordina o
+compone le lettere. Come gli altri controlli, il probe **non manda nulla** e non scrive impostazioni del gioco.
+
+- **Le lingue** (parte *locale*): `GetLocale()`; `GetAvailableLocales(false)` e `GetAvailableLocales(true)` (le lingue
+  in cui il client si può installare: quali delle undici esistono su Forever); `GetOSLocale()` (solo la **forma** e il
+  codice, per Q120); `C_Intl.GetCurrentLocale()` se c'è.
+- **I font del gioco** (parte *fonts*): i valori di `STANDARD_TEXT_FONT`, `UNIT_NAME_FONT`, `DAMAGE_TEXT_FONT`,
+  `NAMEPLATE_FONT` (solo il nome del file); `Enum.FontAlphabet` (nomi e valori); per un elenco fisso di file del
+  gioco (`FRIZQT__.TTF`, `FRIZQT___CYR.TTF`, `ARIALN.TTF`, `MORPHEUS.TTF`, `SKURRI.TTF`, `2002.TTF`, `2002B.TTF`,
+  `K_Pagetext.TTF`, `K_Damage.TTF`, `ARKai_T.ttf`, `ARKai_C.ttf`, `ARHei.ttf`, `bLEI00D.ttf`, `bHEI01B.ttf`,
+  `bKAI00M.ttf`) se `SetFont` su un oggetto del probe risponde vero; `GetFontObjectForAlphabet` di `GameFontNormal` per
+  ogni alfabeto (il file che il gioco usa per ciascuno). Un file che si carica non dice quali lettere ha: lo dice la
+  parte *samples*.
+- **La famiglia** (parte *family*): una famiglia di prova con `CreateFontFamily` (Outfit per il latino, il Noto Sans
+  dell'addon per il cirillico, che arriva con M19.2) e una riga mista latino e cirillico: il proprietario guarda se le due
+  parti si leggono, e il probe confronta `GetStringWidth` della riga con la somma delle due parti (per Q119).
+- **I campioni** (parte *samples*, `/atwp show P18`): una finestra del probe con una riga per lingua (greco, cirillico,
+  vietnamita, rumeno, giapponese, cinese semplificato e tradizionale, coreano, thai, ebraico, arabo, hindi), ognuna nel
+  font che §11 le dà, più una riga col font del gioco; testi fissi di prova, mai dati del gioco. Il proprietario annota
+  per ogni riga `ok`, `boxes` (quadratini), `reversed` (ordine rovesciato), `apart` (lettere non unite o segni
+  sovrapposti) con `/atwp note P18 <lingua> <esito>`; il thai e il giapponese anche in un riquadro stretto, per
+  vedere dove va a capo (thai con spazi di larghezza zero fra le parole); `GetNumLines` dove c'è.
+- **Il formato** (parte *format*): se `string.format("%2$s %1$s", "a", "b")` risponde `b a` (segnaposti con posizione,
+  per l'ordine delle parole, Q121).
+- **Contesti**: `solo` fuori dal combattimento, su un client nella lingua del proprietario e, se possibile, su un client
+  di un'altra lingua (non serve un gruppo).
+- **Registrato**: i codici delle lingue, la forma di `GetOSLocale`, i nomi dei file dei font del gioco, quali file si
+  caricano, i valori di `FontAlphabet`, le larghezze, le note dei campioni. Mai un nome di giocatore, di mob o di
+  reame.
+
+| Verdetto | Quando | Conseguenza |
+|---|---|---|
+| Supportato | le righe greco, cirillico, vietnamita, rumeno e giapponese sono `ok` con i font dell'addon; cinese e coreano `ok` col font del gioco sul loro client | §11 vale com'è; M19.R lo scrive |
+| Parzialmente | cinese o coreano non si caricano su un client di un'altra lingua, o una riga dei font dell'addon ha `apart` | la lingua si mostra ma non si sceglie dove il font manca (Q117); una riga `apart` torna al proprietario |
+| Non supportato | un font dell'addon dà `boxes` o `reversed` in una lingua che §11 spedisce | quella lingua si toglie dalla card e la decisione torna al proprietario |
+
+Le righe thai, ebraico, arabo e hindi non cambiano il verdetto: se fossero `ok`, Q118 riapre la loro esclusione.
+
 ## 2. Test offline
 
 - **QA-01** MUST: `python -I -X utf8 tools/check_docs.py` passa sempre.
@@ -1090,3 +1139,133 @@ Fissato in **M8.1**. Due file, scritti da M8.8 e eseguiti dal proprietario:
   no-go) e un elenco di blocchi che valgono anche per chi accetta di rilasciare senza tutte le prove
   ([Q38](SPEC-09-risks-open-questions.md)). Dalla `v1.0.0-rc.1` (§6.2) si esegue sullo zip della pre-release, o di
   una successiva, e decide la `v1.0.0` finale.
+
+## 11. Lingue dell'interfaccia (M19)
+
+Fissato in **M19.1** (2026-12-09). Decisione del proprietario del 2026-12-09: l'interfaccia in **tutte le lingue
+possibili** di un elenco di 28 (inglese, cinese, spagnolo, portoghese, russo, giapponese, tedesco, francese, italiano,
+coreano, polacco, turco, vietnamita, thai, indonesiano, ucraino, olandese, ceco, rumeno, ungherese, greco, svedese,
+finlandese, norvegese, danese, ebraico, arabo, hindi). Solo i testi dell'interfaccia (`Locales/`, circa 1.380 chiavi):
+il manuale resta in inglese ([ADR 0028](../adr/0028-the-wiki-is-in-english-only.md)), `/atw debug` non si traduce
+(ADR 0009 punto 5). Vale [ADR 0029](../adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md);
+la roadmap è [M19](../roadmap/M19-translations.md). Le traduzioni sono fatte da un'IA e lo dicono (§11.3).
+
+### 11.1 Fattibilità per lingua
+
+Le colonne: il **codice** (del client se `GetLocale()` lo può rispondere, altrimenti un codice dell'addon nella stessa
+forma `llPP`, Q115); se **`GetLocale()`** lo risponde o la lingua si sceglie **solo nella card *Language***; la
+**scrittura**; se i **font dell'addon** la coprono (misurato con fontTools sui file di `Media/Fonts/` il 2026-12-09:
+Outfit e JetBrains Mono, poi Orbitron, il font dei titoli); se i **font del gioco** su quel client la coprono; i bisogni
+di **direzione o composizione** del testo; il **verdetto** (*spedita*, *spedita con un font*, *esclusa*). **[P18]**
+segna ciò che solo il gioco conferma: fino ad allora è un'**ipotesi** (ADR 0003).
+
+| Lingua | Codice | `GetLocale()` | Scrittura | Font dell'addon | Font del gioco su quel client | Direzione, composizione | Verdetto e perché |
+|---|---|---|---|---|---|---|---|
+| Inglese | `enUS` (`enGB` alias) | sì | latino | sì | sì | — | esiste, la base |
+| Italiano | `itIT` | sì | latino | sì | sì | — | esiste (Q114 per il suo segno di revisione) |
+| Tedesco | `deDE` | sì | latino | sì (Orbitron sì) | sì | — | **spedita** |
+| Francese | `frFR` | sì | latino | sì; Orbitron senza `« »` | sì | — | **spedita** (i titoli in Outfit SemiBold, LOC-06) |
+| Spagnolo | `esES` (`esMX` alias, Q115) | sì, tutti e due | latino | sì (Orbitron sì) | sì | — | **spedita**, un file in spagnolo neutro |
+| Portoghese | `ptBR` (`ptPT` alias) | sì (`ptPT` **[P18]**) | latino | sì (Orbitron sì) | sì | — | **spedita**, portoghese del Brasile |
+| Russo | `ruRU` | sì | cirillico | **no** (nessuna delle 66 lettere) | sì sul client russo; su un altro client un file cirillico (`FRIZQT___CYR.TTF`?) **[P18]** | — | **spedita con un font**: Noto Sans dell'addon (LOC-06) |
+| Ucraino | `ukUA` | no, solo la card | cirillico (`ґ є і ї`, apostrofo) | **no** | come il russo **[P18]** | — | **spedita con un font**: Noto Sans dell'addon |
+| Cinese semplificato | `zhCN` | sì (il client su Forever **[P18]**) | han semplificati | **no** | sì sul client cinese (`STANDARD_TEXT_FONT`); su un altro client **[P18]** | nessuno spazio fra le parole: a capo fra i caratteri **[P18]** | **spedita con un font**: quello del gioco; non sceglibile dove non si carica (Q117) |
+| Cinese tradizionale | `zhTW` | sì (**[P18]**) | han tradizionali | **no** | come `zhCN` **[P18]** | come `zhCN` | **spedita con un font**: quello del gioco, un file suo (Q115) |
+| Coreano | `koKR` | sì (**[P18]**) | hangul | **no** | sì sul client coreano; su un altro client **[P18]** | spazi fra le parole | **spedita con un font**: quello del gioco (Q117) |
+| Giapponese | `jaJP` | no, solo la card | kana e kanji | **no** | nessun client giapponese; i font cinesi del gioco hanno i kana ma danno ai kanji la forma cinese **[P18]** | a capo fra i caratteri **[P18]** | **spedita con un font**: Noto Sans JP dell'addon, tagliato sui caratteri del file (LOC-06, Q116) |
+| Polacco | `plPL` | no, solo la card | latino | sì; Orbitron senza `ą ć ę ł ń ś ź ż` | non serve: bastano i font dell'addon | — | **spedita** (titoli in Outfit SemiBold) |
+| Ceco | `csCZ` | no | latino | sì; Orbitron senza `č ď ě ň ř ť ů` | — | — | **spedita** (titoli in Outfit SemiBold) |
+| Rumeno | `roRO` | no | latino | **no**: Outfit e JetBrains Mono senza `ș ț` (U+0219, U+021B) e `ţ` | — | — | **spedita con un font**: Noto Sans dell'addon per tutta la lingua (mai `ş ţ` al posto di `ș ț`) |
+| Ungherese | `huHU` | no | latino | sì; Orbitron senza `ő ű` | — | — | **spedita** (titoli in Outfit SemiBold) |
+| Turco | `trTR` | no | latino | sì; Orbitron senza `ğ ş İ` | — | — | **spedita** (titoli in Outfit SemiBold; maiuscole scritte nel file, LOC-09) |
+| Vietnamita | `viVN` | no | latino con molti segni | **no** (51 delle 71 lettere con segni mancano in Outfit) | — | lettere precomposte (NFC): nessuna composizione serve | **spedita con un font**: Noto Sans dell'addon |
+| Greco | `elGR` | no | greco | **no** | nessun client greco **[P18]** | — | **spedita con un font**: Noto Sans dell'addon |
+| Indonesiano | `idID` | no | latino di base | sì | — | — | **spedita** |
+| Olandese | `nlNL` | no | latino | sì | — | — | **spedita** |
+| Svedese | `svSE` | no | latino | sì | — | — | **spedita** |
+| Danese | `daDK` | no | latino | sì; Orbitron senza `ø` | — | — | **spedita** (titoli in Outfit SemiBold) |
+| Norvegese | `nbNO` (bokmål, Q115) | no | latino | sì; Orbitron senza `ø` | — | — | **spedita** (titoli in Outfit SemiBold) |
+| Finlandese | `fiFI` | no | latino | sì | — | parole lunghe: larghezze (LOC-08) | **spedita** |
+| Thai | (`thTH`) | no | thai | **no** | nessun client thai | segni sopra e sotto da posizionare; nessuno spazio fra le parole, il motore non sa dove andare a capo **[P18]** | **esclusa** (Q118): senza posizionamento dei segni e senza a capo il testo si sovrappone o esce dai riquadri |
+| Ebraico | (`heIL`) | no | ebraico | **no** | nessun client | da destra a sinistra (bidi) **[P18]** | **esclusa** (Q118): il testo uscirebbe rovesciato |
+| Arabo | (`arSA`) | no | arabo | **no** | nessun client | da destra a sinistra e lettere unite (forme contestuali) **[P18]** | **esclusa** (Q118): rovesciato e a lettere staccate |
+| Hindi | (`hiIN`) | no | devanagari | **no** | nessun client | composizione indiana (legature, vocali riordinate) **[P18]** | **esclusa** (Q118): lettere nell'ordine sbagliato e non unite |
+
+In sintesi: **14 lingue spedite** coi font dell'addon (tedesco, francese, spagnolo, portoghese, polacco, ceco,
+ungherese, turco, indonesiano, olandese, svedese, danese, norvegese, finlandese), **8 spedite con un font** (russo,
+ucraino, greco, vietnamita, rumeno con il Noto Sans dell'addon; giapponese con il Noto Sans JP dell'addon; cinese, in
+due file, e coreano con il font del gioco), **4 escluse** (thai, ebraico, arabo, hindi). Con inglese e italiano, 24
+lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraico e arabo sono state scartate (ADR
+0029): il motore va a capo da sé, e le righe di un testo da destra a sinistra uscirebbero nell'ordine sbagliato.
+
+### 11.2 I font
+
+- **LOC-05** MUST: ogni lingua ha una **scrittura** (`latin` se non è scritta; `latin-ro`, `vietnamese`, `greek`,
+  `cyrillic`, `japanese`, `hans`, `hant`, `hangul` in una tabella di `UI/Theme.lua`, l'unico posto dei font);
+  la tabella dà per ogni ruolo di `Theme.fontSpecs` (testo, medio, semibold, display, mono) un elenco ordinato di file
+  candidati; vince il primo che si carica (`SetFont` risponde vero) e che il controllo offline accetta (LOC-07).
+- **LOC-06** MUST: i candidati per scrittura sono quelli di ADR 0029 punto 2: `latin` i font di oggi (il display torna
+  a Outfit SemiBold per una lingua di cui Orbitron non ha tutte le lettere); `latin-ro`, `vietnamese`, `greek`,
+  `cyrillic` un **Noto Sans** dell'addon (Regular, Medium, SemiBold) tagliato da `tools/make_fonts.py` sui blocchi
+  interi latino, latino esteso, vietnamita, greco e cirillico; `japanese` un **Noto Sans JP** dell'addon (Regular,
+  SemiBold) tagliato sui kana, l'ASCII e i caratteri di `Locales/jaJP.lua`; `hans`, `hant`, `hangul` il **font del
+  gioco** per quell'alfabeto (`Compat.GameFontPath` esteso, i file trovati da P18). Budget: Noto Sans al più 600 KB in
+  tutto, Noto Sans JP al più 800 KB (Q116); `docs/third-party.md` e `check_addon.py` li elencano come gli altri font
+  (OFL, nessun nome riservato).
+- La scrittura di un testo è l'**unione** di quella della lingua dell'interfaccia e di quella del client (Q119):
+  un'interfaccia inglese su un client russo usa i candidati `cyrillic`, su un client coreano il font coreano del
+  gioco, così i nomi che dà il gioco non sono mai quadratini. Una lingua i cui candidati non si caricano (cinese o
+  coreano su un client che non ha quei file) resta nell'elenco della card, **non** si può scegliere e dice perché
+  (Q117); con `auto` su quel client vale l'inglese.
+- La card *Language* passa dai bottoni a un **elenco** (24 lingue non stanno in bottoni): ogni lingua scritta nel
+  proprio nome (`LANGUAGE_NAME`) **nel proprio font**, l'inglese accanto quando il font non c'è; *Font: game* resta e
+  vale per tutte le scritture.
+
+### 11.3 Come si traduce
+
+- **LOC-07** MUST (controllo offline, `fonttools` in CI accanto a `lupa`): per ogni file di `Locales/` e per ogni ruolo
+  di font, ogni carattere delle sue stringhe è nella tabella dei caratteri del font che LOC-05 gli dà fra quelli
+  dell'addon; per le scritture col font del gioco il controllo si limita alla scrittura (han, hangul) e lo dice.
+- **LOC-08** MUST: ogni file scritto da un'IA ha in testa un commento *Machine-translated (AI), needs review by a native
+  speaker* e la chiave `LANGUAGE_REVIEW = "machine"` (`enUS` `"source"`; `"reviewed"` dopo la revisione di un
+  madrelingua, in una pull request); la card *Language* mostra `LANGUAGE_MACHINE_NOTE` (*Machine-translated, needs
+  review by a native speaker*, tradotto in quella lingua) per la lingua scelta quando è `machine`. Un file `machine` è
+  **completo**: tutte le chiavi di `enUS`, controllato da `check_addon.py` (un file di un traduttore resta parziale se
+  vuole, LOC-02). Le chiavi che mancano tornano all'inglese, come sempre.
+- **Glossario** (`docs/translations/glossary.md`, in inglese, una colonna per lingua riempita dallo step che la
+  traduce): i nomi propri restano in inglese in ogni lingua: *Azeroth Threatwarden*, *Threatwarden*, *Plateswarden*,
+  i temi *Nebula*, *Aurora*, *Warden*, e i nomi delle funzioni che il manuale usa come titoli: *Coach*, *Dungeon Focus*,
+  *Threat Timeline*, *Threat Replay* (Q122, come già in `itIT`); *threat* e *aggro* si scrivono come li dicono i
+  giocatori di quella lingua (spesso in inglese), *tank*, *healer*, *DPS* e i ruoli come li scrive il client di quella
+  lingua; le **categorie di affidabilità** (*detected*, *calculated*, *estimated*, *predicted*, *hypothesis*,
+  *unknown*) e gli stati (*SAFE*, *WARNING*, *DANGER*, *UNKNOWN*) hanno **una sola** parola per lingua, la stessa in ogni
+  chiave; i nomi del glossario delle icone di chiamata (`CALL_ICON_*`) sono una parola corta che non suona come
+  un'altra della stessa lista.
+- **LOC-09** MUST: i segnaposto restano quelli dell'inglese nello **stesso ordine** (LOC-03); una lingua con un altro
+  ordine delle parole (giapponese, coreano, turco, ungherese, finlandese) **riformula** la frase. I segnaposto con
+  posizione (`%2$s`) non si usano: Lua 5.1 di `lupa` non li conosce e il client non è provato (P18, Q121). Nessun
+  testo tradotto passa per `upper`/`lower` a tempo di esecuzione (non toccano le lettere non ASCII e sbagliano la `i`
+  turca): una forma maiuscola si scrive nel file.
+- **LOC-10** MUST (larghezze): `test_ui_texts.lua` misura ogni lingua nei posti stretti di LOC-04 e in quelli nuovi
+  delle targhe (nome, consiglio, parola dell'icona di chiamata al più 60, badge) e delle righe del Dungeon Focus; il
+  client finto conta un carattere largo (han, kana, hangul, larghezza *Wide* o *Fullwidth* di Unicode) come **due**
+  caratteri latini. Le regole del Coach (COA-04) valgono in ogni lingua: lo step di ogni lingua aggiunge al test i nomi
+  delle classi e delle abilità in quella lingua.
+- **Tono**: quello di SPEC-00 §6 e della guida [Translating](../wiki/Translating.md): corto, chiaro, *può* e *circa* per
+  una previsione, mai *sarà*; registro informale dove la lingua lo usa nei giochi (*du*, *tu*), il voi/Lei mai mescolati
+  in un file.
+
+### 11.4 Controlli, rilascio, passi
+
+- **Test**: `test_locales.lua` (tutte le lingue: chiavi, segnaposto, `LANGUAGE_NAME`, `LANGUAGE_REVIEW` valido, un file
+  `machine` completo); `test_ui_texts.lua` (LOC-10, ogni lingua); `test_coach_wording.lua` (COA-04 per lingua);
+  `test_theme.lua` (la tabella delle scritture: ogni lingua registrata ha una scrittura e ogni scrittura un candidato
+  per ogni ruolo); `test_language.lua` (l'elenco della card, la lingua non sceglibile, il segno *machine*); il controllo
+  dei font di LOC-07; `Tests/new_locale.py` prova anche una lingua di un'altra scrittura.
+- **Nota di rilascio** (CHANGELOG, GitHub Release, pagina CurseForge): l'elenco delle lingue, che sono **tradotte da
+  un'IA e aspettano la revisione di un madrelingua**, come correggerle (pagina *Translating*), le quattro lingue
+  escluse e perché, e che nulla è provato nel gioco (P18).
+- **Interruttore**: nessuno (ADR 0029 punto 6). Ogni step di traduzione porta file completi; i font agiscono solo dove
+  la scrittura lo chiede; inglese e italiano su un client latino non cambiano.
+- **Passi** ([M19](../roadmap/M19-translations.md)): M19.2 l'infrastruttura e i font; M19.3 il probe P18; M19.4–M19.8
+  le traduzioni a gruppi di al più cinque lingue; M19.9 le anteprime per lingua; M19.10 la checklist; M19.R la `v0.19.0`.

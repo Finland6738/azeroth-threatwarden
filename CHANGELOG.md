@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- **Plan for the interface translations (M19.1).** By the owner's decision of 2026-12-09 the interface is to come in
+  every feasible language of a list of 28; the wiki stays in English only. Only the plan in this change, no
+  translation yet: [M19](docs/roadmap/M19-translations.md) (ten steps and the release `v0.19.0`), the feasibility table
+  per language in SPEC-08 §11 (14 languages ship with the addon's fonts; Russian, Ukrainian, Greek, Vietnamese and
+  Romanian with a bundled Noto Sans; Japanese with a cut Noto Sans JP; Chinese and Korean with the game's font; Thai,
+  Hebrew, Arabic and Hindi excluded because the game's text engine does no right-to-left ordering or shaping), the
+  font strategy in [ADR 0029](docs/adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)
+  (amends ADR 0009), the translation workflow (every AI translation marked *machine-translated, needs review by a
+  native speaker*, a glossary, the same placeholder order, width checks), probe question P18 for what only the game
+  can say, and the owner's questions Q113–Q123 in SPEC-09. `v1.0.0` now follows M19.
 - **The wiki is in English only, with no broken links** (owner's decision of 2026-12-08,
   [ADR 0028](docs/adr/0028-the-wiki-is-in-english-only.md), amending point 4 of ADR 0009). The 17 Italian pages
   `docs/wiki/*-it.md` are removed, with their links in the sidebar, the footer, the READMEs, `CONTRIBUTING.md`, the

@@ -6,6 +6,14 @@ only.
 
 > **Not verified in the game yet.** Adding a language this way is checked offline only.
 
+**Planned: many more languages (M19).** The interface is to come in German, French, Spanish, Portuguese, Russian,
+Ukrainian, Chinese, Korean, Japanese, Polish, Czech, Romanian, Hungarian, Turkish, Greek, Vietnamese, Indonesian,
+Dutch, Swedish, Danish, Norwegian and Finnish. These translations are made by an AI: each file and the *Language* card
+will say *machine-translated, needs review by a native speaker*, and a correction from a native speaker is the most
+useful pull request you can send. Languages in other alphabets will get a font that has their letters. Thai, Hebrew,
+Arabic and Hindi are not planned: the game draws text left to right without joining or reordering letters, so they
+would come out reversed or broken.
+
 ## Where the texts are
 
 In `AzerothThreatwarden/Locales/`: one file for each language, named after the game's language code (`deDE`, `frFR`,

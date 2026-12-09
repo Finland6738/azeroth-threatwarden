@@ -722,6 +722,7 @@ errori degli ascoltatori); Scheduler (tick attivi, ms per tick); poi le sezioni 
 - Il cambio di lingua dalle impostazioni vale dopo `/reload`: Settings lo dice e offre *Reload now* (`ui.Reload`). Prima
   dell'`ADDON_LOADED` (nomi dei binding) vale la lingua del client.
 - I test di [ADR 0009](../adr/0009-interface-and-documentation-languages.md) regola 3 leggono le stesse tabelle.
+- *M19.1 (2026-12-09)*: le lingue di M19 ([SPEC-08 §11](SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19)) aggiungono gli alias `esMX` → `esES` e `ptPT` → `ptBR` (Q115), la chiave `LANGUAGE_REVIEW` di ogni file e, in `UI/Theme.lua`, la scrittura di ogni lingua con i suoi font ([ADR 0029](../adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)); le costruisce M19.2.
 
 ## 11. Test per modulo
 

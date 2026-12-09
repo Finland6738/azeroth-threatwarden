@@ -13,7 +13,9 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
 - **Waiting for the real client:** the M0 probe (written, not run), the in-game checklists of M1–M18
   ([docs/checklists/](docs/checklists/README.md)) and the [full release check](docs/checklists/release.md); until then
   every release says what is not verified in the game.
-- **Next:** `v1.0.0`, which follows M18 ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)).
+- **Planned:** M19, the interface translations (2026-12-09): M19.1, the plan, is done; M19.2 is next.
+- **Next:** `v0.19.0`, then `v1.0.0`, which follows M19 ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
+  [SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
 
@@ -40,6 +42,7 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M16 – Class-aware advice](docs/roadmap/M16-class-advice.md)** | `step/m16-…` | In WARNING and DANGER the Coach shows a threat tool **the character knows** (drop or lower threat, take the mob back), with the game's own cooldown on its icon ([ADR 0003](docs/adr/0003-data-reliability-categories.md), update of 2026-12-02) | an ability only if known, never a promised effect | `v0.16.0` |
 | **[M17 – Tactical advice](docs/roadmap/M17-tactical-advice.md)** | `step/m17-…` | **Feasibility first**: control (stun, root, slow, crowd control), interrupt and silence with known abilities; where to stand only as far as the game lets an addon know; patrols and enemy distances stay not feasible | every advice names a known ability and shows what is not known | `v0.17.0` |
 | **[M18 – Call icons](docs/roadmap/M18-call-icons.md)** | `step/m18-…` | **Feasibility first**: on each engaged mob that a non-tank took from the tank, a **call icon** of our own (never a game icon or raid marker), different from the other loose mobs, chosen **from the mob itself** so everyone with Threatwarden sees the same icon with no messages ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)); it goes when the tank takes the mob back; a **glossary** of short names in English and Italian for voice chat | two players see the same icons on the same loose mobs, no icon guessed | `v0.18.0` |
+| **[M19 – Interface translations](docs/roadmap/M19-translations.md)** | `step/m19-…` | **Feasibility first**: the interface in every feasible language of the owner's list of 28 (22 new languages in 23 files), machine-translated and marked *needs review by a native speaker*; a font per script ([ADR 0029](docs/adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)): the addon's fonts for Latin, a bundled Noto Sans for Cyrillic, Greek, Vietnamese and Romanian, a cut Noto Sans JP for Japanese, the game's font for Chinese and Korean; Thai, Hebrew, Arabic and Hindi excluded (no shaping in the game's text engine, probe P18); the wiki stays in English | every shipped language complete, labelled and drawn with a font that covers it; no game name shown as boxes | `v0.19.0` |
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
@@ -66,6 +69,11 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 
 The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
 earlier one.
+
+**2026-12-09:** the owner asked for the interface in "all possible" of 28 languages: milestone **M19**, planned in
+M19.1 (SPEC-00 D65, [SPEC-08 §11](docs/specs/SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19)). 22 new
+languages ship, Thai, Hebrew, Arabic and Hindi are excluded; no switch; released as `v0.19.0`, and `v1.0.0` follows M19
+(proposed, [SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)). The wiki stays in English only.
 
 **2026-12-08:** `v0.18.0` turns `callicons` **on**, by the owner's word, before probe P17 and the M18 checklist
 ([SPEC-09 Q112](docs/specs/SPEC-09-risks-open-questions.md)).

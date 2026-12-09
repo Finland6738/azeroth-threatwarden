@@ -179,8 +179,9 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 ## Status
 
 **Latest release: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)**
-(2026-12-08), which adds call icons. Milestones M1 to M18 are built and released, and the M0 probe is written; `v1.0.0`
-is next on the roadmap. The full history is in the [changelog](CHANGELOG.md).
+(2026-12-08), which adds call icons. Milestones M1 to M18 are built and released, and the M0 probe is written. Next on the
+roadmap is [M19](docs/roadmap/M19-translations.md), the interface in every feasible language of a list of 28
+(machine-translated, marked for native review), then `v1.0.0`. The full history is in the [changelog](CHANGELOG.md).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The
@@ -326,9 +327,9 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
 - **Specification first.** An [original specification](docs/specs/source-specification.md) and eleven detailed
   specification documents (in Italian) define what the addon does; open questions are tracked with a proposed answer
   in [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md).
-- **Decisions on record.** [27 architecture decision records](docs/adr/README.md) say why it is built this way; a
+- **Decisions on record.** [29 architecture decision records](docs/adr/README.md) say why it is built this way; a
   changed decision gets a dated update, never a silent rewrite.
-- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits nineteen milestones (M0–M18) into small steps, each
+- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty milestones (M0–M19) into small steps, each
   one branch and one pull request (more than 170 merged so far), squashed into a single commit and fast-forwarded onto `main`
   only after CI passes ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Releases from a tag.** A tag builds the package with the BigWigs packager, checks its contents, and publishes a
