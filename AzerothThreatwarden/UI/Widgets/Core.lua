@@ -601,9 +601,11 @@ end
 -- --- ChoiceList -------------------------------------------------------------------------------------------------------
 
 -- A list of single-choice rows (a radio list: no UIDropDownMenu, which taints, FDCP) inside a
--- surface-2 field. choices = { { id, text, token? } }; `rows` rows show at once and the mouse wheel scrolls the rest.
--- opts: rows (6), rowHeight (24), width, onSelect(id). :SetChoices(list), :Select(id), :Selected(), :Clear(), :Count(),
--- :Scroll(delta).
+-- surface-2 field. choices = { { id, text, token?, font?, disabled?, note? } }: `font` a font object for the row's text
+-- (the Language card writes each language in its own font, M19.2), `disabled` a row that is shown but cannot be chosen,
+-- `note` a short text at the right of the row (why it cannot be chosen); `rows` rows show at once and the mouse wheel
+-- scrolls the rest. opts: rows (6), rowHeight (24), width, onSelect(id). :SetChoices(list), :Select(id), :Selected(),
+-- :Clear(), :Count(), :Scroll(delta), :ScrollTo(id).
 function Widgets.ChoiceList(parent, opts)
 	opts = opts or {}
 	local rows, rowH = opts.rows or 6, opts.rowHeight or 24
@@ -628,11 +630,16 @@ function Widgets.ChoiceList(parent, opts)
 		Theme.Fill(b.dot, "accent", 0)
 		b.dot:SetSize(6, 6)
 		b.dot:SetPoint("LEFT", b, "LEFT", 8, 0)
+		b.note = Theme.NewText(b, "Small", "text-3")
+		b.note:SetPoint("RIGHT", b, "RIGHT", -6, 0)
+		b.note:SetJustifyH("RIGHT")
 		b.label = Theme.NewText(b, "Body", "text-2")
 		b.label:SetPoint("LEFT", b, "LEFT", 22, 0)
-		b.label:SetPoint("RIGHT", b, "RIGHT", -6, 0)
+		b.label:SetPoint("RIGHT", b.note, "LEFT", -6, 0)
 		b.label:SetJustifyH("LEFT")
-		b:SetScript("OnClick", function(self) if self.choice then f:Select(self.choice.id) end end)
+		b:SetScript("OnClick", function(self)
+			if self.choice and not self.choice.disabled then f:Select(self.choice.id) end
+		end)
 		b:Hide()
 		f.rows[i] = b
 	end
@@ -642,8 +649,10 @@ function Widgets.ChoiceList(parent, opts)
 			b.choice = c
 			if c then
 				local on = f.selected ~= nil and c.id == f.selected
+				b.label:SetFontObject(c.font or Theme.Font("Body"))
 				b.label:SetText(c.text or "")
-				Theme.Text(b.label, on and "text-1" or c.token or "text-2")
+				b.note:SetText(c.note or "")
+				Theme.Text(b.label, on and "text-1" or c.disabled and "text-3" or c.token or "text-2")
 				Theme.Fill(b.mark, "raised", on and 1 or 0)
 				Theme.Fill(b.dot, "accent", on and 1 or 0)
 				b:Show()
@@ -676,6 +685,17 @@ function Widgets.ChoiceList(parent, opts)
 	function f:Scroll(delta)
 		self.offset = min(max(self.offset + delta, 0), max(#self.choices - rows, 0))
 		paint()
+	end
+	-- Scrolls just enough to show the row of `id`.
+	function f:ScrollTo(id)
+		for i, c in ipairs(self.choices) do
+			if c.id == id then
+				if i <= self.offset then self:Scroll(i - 1 - self.offset)
+				elseif i > self.offset + rows then self:Scroll(i - rows - self.offset) end
+				return true
+			end
+		end
+		return false
 	end
 	f:SetScript("OnMouseWheel", function(self, delta) self:Scroll(-delta * 2) end)
 	return f

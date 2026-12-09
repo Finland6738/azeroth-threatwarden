@@ -252,7 +252,38 @@ function Widget:SetText(t)
 	end
 end
 function Widget:GetText() return self._text end
-function Widget:GetStringWidth() return #(self._text or "") * 6 end
+-- The width of a text in the mock (SPEC-08 LOC-10): 6 pt a character, 12 for a wide one (han, kana, hangul and the
+-- other East Asian Wide or Fullwidth characters of Unicode), whatever the font.
+local WIDE = { { 0x1100, 0x115F }, { 0x2E80, 0x303E }, { 0x3041, 0x33FF }, { 0x3400, 0x4DBF }, { 0x4E00, 0x9FFF },
+	{ 0xA000, 0xA4CF }, { 0xA960, 0xA97F }, { 0xAC00, 0xD7A3 }, { 0xF900, 0xFAFF }, { 0xFE30, 0xFE4F },
+	{ 0xFF00, 0xFF60 }, { 0xFFE0, 0xFFE6 }, { 0x20000, 0x3FFFD } }
+local function wide(code)
+	for _, range in ipairs(WIDE) do
+		if code >= range[1] and code <= range[2] then return true end
+	end
+	return false
+end
+function Mock.TextWidth(text)
+	local width = 0
+	for char in text:gmatch("[%z\1-\127\192-\247][\128-\191]*") do
+		local b1, b2, b3, b4 = char:byte(1, 4)
+		local code = b1
+		if b1 >= 240 then
+			code = (b1 - 240) * 262144 + ((b2 or 128) - 128) * 4096 + ((b3 or 128) - 128) * 64 + ((b4 or 128) - 128)
+		elseif b1 >= 224 then
+			code = (b1 - 224) * 4096 + ((b2 or 128) - 128) * 64 + ((b3 or 128) - 128)
+		elseif b1 >= 192 then
+			code = (b1 - 192) * 64 + ((b2 or 128) - 128)
+		end
+		width = width + (wide(code) and 12 or 6)
+	end
+	return width
+end
+function Widget:GetStringWidth()
+	local text = self._text or ""
+	if type(text) ~= "string" or not text:find("[\128-\255]") then return #text * 6 end   -- a secret raises, as before
+	return Mock.TextWidth(text)
+end
 function Widget:GetStringHeight() return 12 end
 function Widget:GetFontString() return self._fontString end
 function Widget:SetNormalFontObject() end
@@ -366,7 +397,21 @@ end
 -- Fonts: CreateFont(name) gives a font object that remembers SetFont; Mock.missingFonts[path] = true makes SetFont fail.
 Mock.missingFonts = {}
 Mock.missingTextures = {}      -- path or fileID -> true: Texture:SetTexture answers false
-STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
+-- STANDARD_TEXT_FONT and UNIT_NAME_FONT (interface globals, not in the dump) are the files of the client's language, as
+-- the live clients' Fonts.xml gives them (M19.2, set again by the harness after the setups); every other file loads
+-- unless a test lists it in Mock.missingFonts (which files a client of another language has is probe P18).
+Mock.CLIENT_FONTS = {
+	ruRU = { "Fonts\\FRIZQT___CYR.TTF", "Fonts\\FRIZQT___CYR.TTF" },
+	koKR = { "Fonts\\2002.TTF", "Fonts\\2002B.TTF" },
+	zhCN = { "Fonts\\ARKai_T.ttf", "Fonts\\ARKai_C.ttf" },
+	zhTW = { "Fonts\\blei00d.TTF", "Fonts\\bHEI01B.TTF" },
+}
+function Mock.ApplyClientFonts()
+	local own = Mock.CLIENT_FONTS[Mock.player and Mock.player.locale or ""]
+	STANDARD_TEXT_FONT = own and own[1] or "Fonts\\FRIZQT__.TTF"
+	UNIT_NAME_FONT = own and own[2] or "Fonts\\FRIZQT__.TTF"
+end
+STANDARD_TEXT_FONT, UNIT_NAME_FONT = "Fonts\\FRIZQT__.TTF", "Fonts\\FRIZQT__.TTF"
 UISpecialFrames = {}
 function CreateFont(name)
 	local font = setmetatable({ _name = name }, { __index = Widget })

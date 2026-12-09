@@ -10,8 +10,9 @@
      (a drive letter path, /home/<name> or /Users/<name>).
   5. Text files use LF line endings.
   6. The rules of tools/check_pr_docs.py behave as documented (a few fixed cases).
-  7. From M1 on: the addon TOC (tools/check_addon.py) and the release package (tools/check_package.py). Each check runs
-     only once its tool exists, so the design-phase repository passes without them.
+  7. From M1 on: the addon TOC (tools/check_addon.py) and the release package (tools/check_package.py); from M19.2 the
+     font coverage of the languages (tools/check_fonts.py, fontTools). Each check runs only once its tool exists, so
+     the design-phase repository passes without them.
   8. The probe addon (tools/check_probe.py): Lua 5.1 syntax (when lupa or luac exists), TOC, never distributed, no
      CVar written, P13 never asks a position or a distance, P14 writes a game frame only inside its alpha trial, P15
      never casts and draws a cooldown only on its own widget inside its swirl trial, P16 never casts, targets, writes or
@@ -238,6 +239,7 @@ def main():
     check_rules(problems)
     check_optional("check_probe", problems)
     check_optional("check_addon", problems)
+    check_optional("check_fonts", problems)
     check_optional("check_package", problems)
     check_optional("release_notes", problems)
     check_optional("make_mockups", problems)

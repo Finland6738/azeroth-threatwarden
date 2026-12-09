@@ -10,11 +10,14 @@ Adapted from Azeroth Accord (tools/check_addon.py), same owner, GPL-3.0 (ADR 001
     per line, with its LANGUAGE_NAME, and loads before Core/Init.lua; itIT has every key of enUS, another language may
     lack some (counted as a warning: they show in English); no translation has an unknown key, other placeholders than
     English (kind and order) or an empty string, and no string holds a colour or texture code; every L["KEY"] or L.KEY
-    used in the code exists in enUS.
+    used in the code exists in enUS. M19.2 (SPEC-08 LOC-08): every file says who wrote it (LANGUAGE_REVIEW: "source" for
+    enUS only, "machine" for a file written by an AI, "reviewed") and its English name (LANGUAGE_NAME_EN, ASCII); a
+    "machine" file has every key of enUS.
   * No colour outside UI/Theme.lua (a line that must write one says `theme-ok`).
   * Media: every media path used exists, every file of Media/ is described in docs/third-party.md and (but the font
     licences) listed in UI/Assets.lua, every font folder has its licence text, and once the logo texture exists the TOC
-    shows it as IconTexture.
+    shows it as IconTexture. The fonts of other scripts stay within their budgets (SPEC-09 Q116, M19.2): Noto Sans and
+    Noto Sans JP, each family in all, the budgets of tools/make_fonts.py.
   * Modules (ADR 0026): each folder of MODULES next to the addon has its TOC (the same Interface, the required fields,
     ## Dependencies on the addon, the addon's logo, no SavedVariables), lists every Lua file it has and only files that
     exist, starts with Module.lua (the join), and has no Libs/, Locales/ or Media/ of its own: its strings, textures and
@@ -30,6 +33,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import fetch_libs  # noqa: E402  (the one parser of the externals block)
+import make_fonts  # noqa: E402  (the budgets of the fonts, SPEC-09 Q116)
 
 NAME = "AzerothThreatwarden"
 INTERFACE = "16001"
@@ -45,7 +49,10 @@ EXACT_TOC = {
 COMPARTMENT_KEYS = ("AddonCompartmentFunc", "AddonCompartmentFuncOnEnter", "AddonCompartmentFuncOnLeave")
 ICON = "Interface\\AddOns\\" + NAME + "\\Media\\logo_64"
 BASE_LOCALE = "enUS"
-COMPLETE_LOCALES = ("itIT",)   # translations that must have every key (SPEC-08 LOC-02)
+COMPLETE_LOCALES = ("itIT",)   # translations that must have every key (SPEC-08 LOC-02); a "machine" file too (LOC-08)
+REVIEWS = ("source", "machine", "reviewed")   # the values of LANGUAGE_REVIEW (SPEC-08 LOC-08)
+# the font families of other scripts and their budget in bytes, all their .ttf files together (SPEC-09 Q116)
+FONT_BUDGETS = {"NotoSans": make_fonts.NOTO_BUDGET, "NotoSansJP": make_fonts.JP_BUDGET}
 MODULES = (NAME + "_Plateswarden",)   # the modules of the addon, folders next to it (ADR 0026)
 MODULE_REQUIRED_TOC_KEYS = ("Title", "Notes", "Notes-itIT", "Author", "Version")
 MODULE_EXACT_TOC = {"Dependencies": NAME, "IconTexture": ICON, "X-License": "GPL-3.0"}
@@ -208,6 +215,17 @@ def locale_strings(addon, path, problems):
             strings[entry.group(1)] = unescape(entry.group(2))
     if "LANGUAGE_NAME" not in strings:
         problems.append(f"{addon.rel(path)}: LANGUAGE_NAME (the language's name in that language) is missing")
+    english_name = strings.get("LANGUAGE_NAME_EN")
+    if english_name is None:
+        problems.append(f"{addon.rel(path)}: LANGUAGE_NAME_EN (the language's name in English) is missing")
+    elif not english_name.isascii():
+        problems.append(f"{addon.rel(path)}: LANGUAGE_NAME_EN must be the English name, in ASCII letters")
+    review = strings.get("LANGUAGE_REVIEW")
+    if review not in REVIEWS:
+        problems.append(f"{addon.rel(path)}: LANGUAGE_REVIEW is {review!r}, expected one of {', '.join(REVIEWS)} "
+                        "(SPEC-08 LOC-08)")
+    elif (review == "source") != (code == BASE_LOCALE):
+        problems.append(f"{addon.rel(path)}: LANGUAGE_REVIEW \"source\" belongs to {BASE_LOCALE} only")
     for key, text in strings.items():
         if not text.strip():
             problems.append(f"{addon.rel(path)}: {key} is an empty string")
@@ -253,7 +271,10 @@ def check_locales(addon, problems, warnings):
                 problems.append(f"Locales/{name}: {key} has other placeholders than English "
                                 f"({' '.join(PLACEHOLDER.findall(base[key])) or 'none'}, in this order)")
         missing = sorted(base.keys() - strings.keys())
-        if os.path.splitext(name)[0] in COMPLETE_LOCALES:
+        if strings.get("LANGUAGE_REVIEW") == "machine":
+            for key in missing:
+                problems.append(f"Locales/{name}: {key} is missing (a machine translation is complete, SPEC-08 LOC-08)")
+        elif os.path.splitext(name)[0] in COMPLETE_LOCALES:
             for key in missing:
                 problems.append(f"Locales/{name}: {key} is missing (ADR 0009)")
         elif missing:
@@ -331,6 +352,11 @@ def check_media(addon, meta, problems):
     for family in sorted(families):
         if f"Fonts/{family}-OFL.txt" not in files:
             problems.append(f"Media/Fonts/{family}-OFL.txt (the licence) is missing")
+    for family, budget in FONT_BUDGETS.items():
+        size = sum(os.path.getsize(os.path.join(media, f)) for f in files
+                   if f.startswith(f"Fonts/{family}-") and f.endswith(".ttf"))
+        if size > budget:
+            problems.append(f"Media/Fonts/{family}-*.ttf: {size} bytes, over the budget of {budget} (SPEC-09 Q116)")
     if "logo_64" in have and meta.get("IconTexture") != ICON:
         problems.append(f"TOC ## IconTexture must be the addon's logo ({ICON}): Media/logo_64 exists")
 
@@ -403,15 +429,16 @@ def _good_files():
         [f"## {k}: {v}" for k, v in EXACT_TOC.items()] +
         ["", "embeds.xml", "Locales\\enUS.lua", "Locales\\itIT.lua", "Core\\Init.lua", ""])
     functions = "".join(f"function {EXACT_TOC[k]}() end\n" for k in COMPARTMENT_KEYS)
-    locale = ('local _, ns = ...\nns.Locale.Register("%s", {\n\tLANGUAGE_NAME = "x",\n'
+    locale = ('local _, ns = ...\nns.Locale.Register("%s", {\n\tLANGUAGE_NAME = "x",\n\tLANGUAGE_NAME_EN = "X",\n'
+              '\tLANGUAGE_REVIEW = "%s",\n'
               '\tHELLO = "%s",   -- a greeting\n\tCOUNT = "%%d of %%s (100%%%%)",\n})\n')
     return {
         ".pkgmeta": f"externals:\n  {NAME}/Libs/Lib:\n    url: https://github.com/a/b\n    tag: v1\n",
         "docs/third-party.md": "# Third party\n",
         f"{NAME}/{NAME}.toc": toc,
         f"{NAME}/embeds.xml": '<Ui><Script file="Libs\\Lib\\Lib.lua"/></Ui>\n',
-        f"{NAME}/Locales/enUS.lua": locale % ("enUS", "Hello"),
-        f"{NAME}/Locales/itIT.lua": locale % ("itIT", "Ciao"),
+        f"{NAME}/Locales/enUS.lua": locale % ("enUS", "source", "Hello"),
+        f"{NAME}/Locales/itIT.lua": locale % ("itIT", "reviewed", "Ciao"),
         f"{NAME}/Core/Init.lua": 'local _, ns = ...\nlocal L = ns.L\nprint(L["HELLO"], L.HELLO)\n' + functions,
         f"{MODULE}/{MODULE}.toc": "\n".join(
             [f"## Interface: {INTERFACE}"] + [f"## {k}: x" for k in MODULE_REQUIRED_TOC_KEYS] +
@@ -455,12 +482,21 @@ def self_test(problems):
     # a new language is one file and one TOC line, and may be partial: accepted, with a warning that counts
     de = f"{NAME}/Locales/deDE.lua"
     partial = {**change(toc, "Locales\\itIT.lua", "Locales\\itIT.lua\nLocales\\deDE.lua"),
-               de: 'local _, ns = ...\nns.Locale.Register("deDE", {\n\tLANGUAGE_NAME = "Deutsch",\n})\n'}
+               de: 'local _, ns = ...\nns.Locale.Register("deDE", {\n\tLANGUAGE_NAME = "Deutsch",\n'
+                   '\tLANGUAGE_NAME_EN = "German",\n\tLANGUAGE_REVIEW = "reviewed",\n})\n'}
     warnings = []
     found = _run_files(partial, warnings)
-    if found or warnings != ["Locales/deDE.lua: 2 of 3 keys missing (they show in English)"]:
+    if found or warnings != ["Locales/deDE.lua: 2 of 5 keys missing (they show in English)"]:
         problems.append(f"tools/check_addon.py: a partial language gave {found} and the warnings {warnings}")
     english = f"{NAME}/Locales/enUS.lua"
+    machine = {**partial, de: partial[de].replace('"reviewed"', '"machine"')}
+    noto = f"{NAME}/Media/Fonts/NotoSans-Regular.ttf"
+    fonts = {**listed, f"{NAME}/UI/Assets.lua": table + "local y = 'Interface' .. " + '"Media\\\\Fonts\\\\NotoSans-Regular.ttf"\n',
+             noto: "x" * (FONT_BUDGETS["NotoSans"] + 1), f"{NAME}/Media/Fonts/NotoSans-OFL.txt": "",
+             "docs/third-party.md": "Foo-Bar.ttf Foo-OFL.txt NotoSans-Regular.ttf NotoSans-OFL.txt"}
+    found = _run_files({**fonts, noto: "x"})
+    if found:
+        problems.append(f"tools/check_addon.py: a font within its budget was refused: {found}")
 
     cases = {
         "a wrong Interface": (change(toc, INTERFACE, "11500"), "Interface"),
@@ -483,7 +519,15 @@ def self_test(problems):
         "a texture code in a string": (change(it, "Ciao", "\\124Tx:0\\124t"), "colour or texture code"),
         "a colour code in English": (change(english, "Hello", "Hello|r"), "colour or texture code"),
         "an empty string": (change(it, "Ciao", " "), "HELLO is an empty string"),
-        "a language without its name": (change(it, "LANGUAGE_NAME", "HELLO_TOO"), "LANGUAGE_NAME"),
+        "a language without its name": (change(it, "LANGUAGE_NAME =", "HELLO_TOO ="), "LANGUAGE_NAME"),
+        "a language without its English name": (change(it, "LANGUAGE_NAME_EN", "HELLO_EN"), "LANGUAGE_NAME_EN"),
+        "an English name in another script": (change(it, '"X"', '"Ξ"'), "ASCII"),
+        "a language without its review mark": (change(it, "LANGUAGE_REVIEW", "HELLO_REVIEW"), "LANGUAGE_REVIEW is None"),
+        "a wrong review mark": (change(it, '"reviewed"', '"done"'), "LANGUAGE_REVIEW is 'done'"),
+        "a translation marked as the source": (change(it, '"reviewed"', '"source"'), "belongs to enUS only"),
+        "English not marked as the source": (change(english, '"source"', '"reviewed"'), "belongs to enUS only"),
+        "an incomplete machine translation": (machine, "a machine translation is complete"),
+        "a font over its budget": (fonts, "over the budget"),
         "a language listed too late": (change(toc, "Locales\\itIT.lua\nCore\\Init.lua",
                                               "Core\\Init.lua\nLocales\\itIT.lua"), "before Core"),
         "an unreadable locale line": (change(it, '\tHELLO = "Ciao",', '\tHELLO = "Ci" .. "ao",'), "not one KEY"),

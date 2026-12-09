@@ -360,16 +360,43 @@ local function buildAppearance(view, f, page)
 	return card
 end
 
+-- The rows of the *Language* list (SPEC-08 §11.2, M19.2): Automatic, then each language in its own name and its own
+-- font; a language whose font does not load on this client (SPEC-09 Q117) shows its English name, cannot be chosen and
+-- says why. Returns the rows and whether one of them cannot be chosen.
+View.LANGUAGE_ROWS = 8
+local function languageChoices()
+	local list, refused = {}, false
+	for i, code in ipairs(ns.Config.LANGUAGES) do
+		local row = { id = code }
+		if code == "auto" then
+			row.text = L["LANGUAGE_AUTO"]
+		elseif ns.Locale.Usable(code) then
+			row.text = ns.Locale.Name(code)
+			row.font = Theme.LanguageFont(code, "Body")
+		else
+			row.text = ns.Locale.Text(code, "LANGUAGE_NAME_EN")
+			row.disabled, row.note, refused = true, L["LANGUAGE_NO_FONT"], true
+		end
+		list[i] = row
+	end
+	return list, refused
+end
+View.LanguageChoices = languageChoices
+
 local function buildLanguage(view, f, page)
 	local card = View.StackCard(page.frame)
 	View.CardText(card, "H2", "text-1", L["SET_LANGUAGE"], 0)
-	local items = {}
-	for i, code in ipairs(ns.Config.LANGUAGES) do
-		items[i] = { id = code, text = code == "auto" and L["LANGUAGE_AUTO"] or ns.Locale.Name(code) }
-	end
-	f.language = pills(card, items, function(id) write(view, card, "account.settings.language", id) end)
-	card:Add(f.language, 12)
+	local choices, refused = languageChoices()
+	f.language = Widgets.ChoiceList(card, { rows = min(#choices, View.LANGUAGE_ROWS), rowHeight = 24,
+		onSelect = function(id) write(view, card, "account.settings.language", id) end })
+	f.language:SetChoices(choices)
+	card:Add(f.language, 12, { stretch = true })
+	-- the chosen language's machine mark, in that language and its font (LOC-08)
+	f.languageMachine = View.CardText(card, "Small", "warn", "", 8)
+	f.languageMachine:Hide()
 	f.languageNote = View.CardText(card, "Small", "text-3", L["SET_LANGUAGE_NOTE"], 8)
+	f.languageNoFont = View.CardText(card, "Small", "text-3", L["SET_LANGUAGE_NO_FONT_NOTE"], 4)
+	f.languageNoFont:SetShown(refused)
 	f.reload = Widgets.Button(card, { text = L["SET_RELOAD"], style = "primary", onClick = function() Compat.Reload() end })
 	card:Add(f.reload, 12)
 	statusLine(card)
@@ -1319,6 +1346,15 @@ local function refreshSettings(view, f)
 	f.font.control:Select(get("account.settings.font") or "addon")
 	local language = get("account.settings.language") or "auto"
 	f.language:Select(language)
+	f.language:ScrollTo(language)
+	-- the machine mark of the language this setting stands for (Automatic: the client's, when it has a file)
+	local shown = ns.Locale.Resolve(language)
+	local machine = ns.Locale.Review(shown) == "machine"
+	if machine then
+		f.languageMachine:SetFontObject(Theme.LanguageFont(shown, "Small"))
+		f.languageMachine:SetText(ns.Locale.Text(shown, "LANGUAGE_MACHINE_NOTE"))
+	end
+	f.languageMachine:SetShown(machine)
 	-- Reload now helps only while the chosen language is not the one on screen
 	f.reload:SetEnabled(ns.Locale.Resolve(language) ~= ns.Locale.Active())
 	f.lock.control:SetOn(get("char.ui.locked") == true, true)

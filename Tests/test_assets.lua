@@ -77,7 +77,7 @@ describe("the textures and logos", function()
 			falsy(seen[p], p); seen[p] = true
 			bytes(p)
 		end
-		eq(#A().AllPaths(), 27)
+		eq(#A().AllPaths(), 32)
 		eq(#A().TexturePaths(), 21)
 	end)
 end)
@@ -95,7 +95,7 @@ describe("the fonts", function()
 			contains(licence:upper(), "SIL OPEN FONT LICENSE", family)
 			n = n + 1
 		end
-		eq(n, 6)
+		eq(n, 11)   -- Outfit 3, JetBrains Mono 2, Orbitron 1, Noto Sans 3 and Noto Sans JP 2 (M19.2)
 	end)
 end)
 

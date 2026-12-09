@@ -184,7 +184,9 @@ Il [wiki](docs/wiki/Home.md) è il manuale, in inglese:
 **Ultima release: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)**
 (2026-12-08), che aggiunge le icone di chiamata. Le milestone da M1 a M18 sono costruite e pubblicate, e la sonda M0 è
 scritta. La prossima tappa della roadmap è [M19](docs/roadmap/M19-translations.md) (in inglese), l'interfaccia in tutte
-le lingue possibili di un elenco di 28 (tradotte da un'IA, segnate da rivedere da un madrelingua), poi la `v1.0.0`. La storia completa è nel [changelog](CHANGELOG.md) (in inglese).
+le lingue possibili di un elenco di 28 (tradotte da un'IA, segnate da rivedere da un madrelingua), poi la `v1.0.0`;
+le sue basi (un font per ogni scrittura, l'elenco delle lingue nelle impostazioni, i controlli) sono pronte, le
+traduzioni vengono dopo. La storia completa è nel [changelog](CHANGELOG.md) (in inglese).
 
 > [!WARNING]
 > **Nulla è stato ancora verificato nel gioco vero.** L'addon è controllato da test offline su un client simulato. La

@@ -1027,3 +1027,153 @@ describe("the call icon tokens (SPEC-10 §16.9, M18.3)", function()
 		end
 	end)
 end)
+
+-- M19.2 (SPEC-08 §11.2 LOC-05, LOC-06, ADR 0029, SPEC-09 Q117, Q119): a font per script.
+describe("the scripts and their fonts (LOC-05, LOC-06)", function()
+	local function Th() return Mock.ns.Theme end
+	local function Lc() return Mock.ns.Locale end
+	-- the file of the font object `id`, without its folder
+	local function file(id) return (Th().fontPaths[id]:match("([^\\]+)$")) end
+	-- applies `code` as the active language (a table of its own) and builds the fonts again
+	local function use(code, source)
+		if not Lc().Strings(code) then Lc().Register(code, { LANGUAGE_NAME = code }) end
+		Lc().Apply(code)
+		Th().SetupFonts(source or "addon")
+	end
+
+	it("give every script a candidate for every role, and every candidate is a font of the addon or the game's", function()
+		local A = Mock.ns.Assets
+		for script, roles in pairs(Th().SCRIPT_FONTS) do
+			for _, role in ipairs(Th().FONT_ROLES) do
+				local list = roles[role]
+				truthy(list and #list >= 1, script .. " " .. role)
+				for _, candidate in ipairs(list) do
+					truthy(candidate == "game" or A.fonts[candidate] ~= nil, script .. " " .. role .. " " .. candidate)
+				end
+			end
+		end
+		for code, script in pairs(Th().SCRIPT_OF) do notNil(Th().SCRIPT_FONTS[script], code .. " " .. script) end
+		for _, spec in pairs(Th().fontSpecs) do contains(Th().FONT_ROLES, spec[1]) end
+	end)
+
+	it("give every registered language a script, Latin unless it is listed", function()
+		for _, code in ipairs(Mock.ns.Config.LANGUAGES) do
+			if code ~= "auto" then notNil(Th().SCRIPT_FONTS[Th().ScriptOf(code)], code) end
+		end
+		eq(Th().ScriptOf("enUS"), "latin"); eq(Th().ScriptOf("itIT"), "latin"); eq(Th().ScriptOf("deDE"), "latin")
+		eq(Th().ScriptOf("ruRU"), "cyrillic"); eq(Th().ScriptOf("koKR"), "hangul"); eq(Th().ScriptOf("jaJP"), "japanese")
+	end)
+
+	it("leave English and Italian on a Latin client with the fonts of before", function()
+		for _, code in ipairs({ "enUS", "itIT" }) do
+			use(code)
+			eq(Th().fontScript, "latin")
+			eq(file("Body"), "Outfit-Regular.ttf"); eq(file("H1"), "Outfit-SemiBold.ttf")
+			eq(file("Display"), "Orbitron-Bold.ttf"); eq(file("Mono"), "JetBrainsMono-Regular.ttf")
+			for id in pairs(Th().fontSpecs) do eq(Th().fontStatus[id], "addon", code .. " " .. id) end
+		end
+	end)
+
+	it("give a test language of each script its fonts", function()
+		local expected = {
+			roRO = { "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Regular.ttf" },
+			viVN = { "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Regular.ttf" },
+			elGR = { "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Regular.ttf" },
+			ukUA = { "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Regular.ttf" },
+			jaJP = { "NotoSansJP-Regular.ttf", "NotoSansJP-SemiBold.ttf", "NotoSansJP-Regular.ttf" },
+			zhCN = { "ARKai_T.ttf", "ARKai_C.ttf", "ARKai_T.ttf" },
+			zhTW = { "blei00d.TTF", "bHEI01B.TTF", "blei00d.TTF" },
+			koKR = { "2002.TTF", "2002B.TTF", "2002.TTF" },
+		}
+		for code, files in pairs(expected) do
+			use(code)
+			eq(Th().fontScript, Th().ScriptOf(code), code)
+			deepEq({ file("Body"), file("Display"), file("Mono") }, files, code)
+			eq(file("RowMono"), (files[1]:gsub("Regular", "Medium"):gsub("JP%-Medium", "JP-Regular")), code)
+		end
+		eq(Th().fontStatus.Body, "game", "the Korean font is the game's")
+		use("jaJP")
+		eq(Th().fontStatus.Body, "addon")
+	end)
+
+	it("draw the titles of a Latin language Orbitron cannot write in Outfit SemiBold (DISPLAY_FALLBACK)", function()
+		Th().DISPLAY_FALLBACK.plPL = true
+		use("plPL")
+		eq(file("Display"), "Outfit-SemiBold.ttf"); eq(file("DisplaySmall"), "Outfit-SemiBold.ttf")
+		eq(file("Body"), "Outfit-Regular.ttf")
+		use("enUS")
+		eq(file("Display"), "Orbitron-Bold.ttf")
+		Th().DISPLAY_FALLBACK.plPL = nil
+	end)
+
+	it("fall to the next candidate, then to the game's font, when a file does not load", function()
+		Mock.missingFonts[Mock.ns.Assets.fonts.noto.path] = true
+		use("ruRU")
+		eq(file("Body"), "FRIZQT___CYR.TTF", "the game's Cyrillic font after Noto Sans [probe P18]")
+		eq(Th().fontStatus.Body, "game")
+		eq(file("H1"), "NotoSans-SemiBold.ttf")
+		Mock.missingFonts["Fonts\\FRIZQT___CYR.TTF"] = true
+		use("ruRU")
+		eq(file("Body"), "FRIZQT__.TTF", "at last the game's own font, as before M19")
+	end)
+
+	it("with Font: game use the game's font of the script's alphabet, and the addon's where the game has none", function()
+		use("ukUA", "game")
+		eq(file("Body"), "FRIZQT___CYR.TTF")
+		use("elGR", "game")
+		eq(file("Body"), "NotoSans-Regular.ttf", "the game has no Greek font")
+		use("enUS", "game")
+		eq(file("Body"), "FRIZQT__.TTF")
+	end)
+
+	it("say which languages can be drawn on this client (Q117), and remember it per script", function()
+		truthy(Th().LanguageUsable("ruRU")); truthy(Th().LanguageUsable("deDE")); truthy(Th().LanguageUsable("koKR"))
+		Mock.missingFonts["Fonts\\2002.TTF"] = true
+		truthy(Th().LanguageUsable("koKR"), "known already")
+		Th().ForgetScripts()
+		local ok, why = Th().LanguageUsable("koKR")
+		falsy(ok); eq(why, "LANGUAGE_NO_FONT")
+		truthy(Th().LanguageUsable("zhCN"))
+	end)
+end)
+
+describe("an English interface on a client of another script (SPEC-09 Q119)", function()
+	local function Th() return Mock.ns.Theme end
+	local function file(id) return (Th().fontPaths[id]:match("([^\\]+)$")) end
+
+	for locale, files in pairs({
+		ruRU = { "cyrillic", "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf" },
+		koKR = { "hangul", "2002.TTF", "2002B.TTF" },
+		zhCN = { "hans", "ARKai_T.ttf", "ARKai_C.ttf" },
+		zhTW = { "hant", "blei00d.TTF", "bHEI01B.TTF" },
+	}) do
+		it("draws with the fonts of that script on a " .. locale .. " client, so names are never boxes", function()
+			boot(function(M) M.player.locale = locale end)
+			eq(Mock.ns.Locale.Active(), "enUS")
+			eq(Th().fontScript, files[1])
+			eq(file("Body"), files[2]); eq(file("Display"), files[3])
+			contains(Mock.ns.Diagnostics.Report(), "script " .. files[1])
+		end)
+	end
+
+	it("on a Korean client the game's font is the client's own (STANDARD_TEXT_FONT)", function()
+		boot(function(M) M.player.locale = "koKR" end)
+		eq(Th().fontPaths.Body, STANDARD_TEXT_FONT)
+		eq(Th().fontStatus.Body, "game")
+	end)
+
+	it("the saved language's script wins over the client's, and the fonts follow it at login", function()
+		boot(function(M)
+			M.player.locale = "ruRU"
+			M.OnFilesLoaded(function()
+				M.ns.Locale.Register("jaJP", { LANGUAGE_NAME = "日本語", LANGUAGE_NAME_EN = "Japanese" })
+				local list = M.ns.Config.LANGUAGES
+				list[#list + 1] = "jaJP"
+			end)
+			M.saved = { AzerothThreatwardenDB = { schema = 1, settings = { language = "jaJP" } } }
+		end)
+		eq(Mock.ns.Locale.Active(), "jaJP")
+		eq(Th().fontScript, "japanese")
+		eq(file("Body"), "NotoSansJP-Regular.ttf")
+	end)
+end)

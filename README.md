@@ -181,7 +181,8 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 **Latest release: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)**
 (2026-12-08), which adds call icons. Milestones M1 to M18 are built and released, and the M0 probe is written. Next on the
 roadmap is [M19](docs/roadmap/M19-translations.md), the interface in every feasible language of a list of 28
-(machine-translated, marked for native review), then `v1.0.0`. The full history is in the [changelog](CHANGELOG.md).
+(machine-translated, marked for native review), then `v1.0.0`; its groundwork (a font for each script, the list of
+languages in Settings, the checks) is in place, the translations come next. The full history is in the [changelog](CHANGELOG.md).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The

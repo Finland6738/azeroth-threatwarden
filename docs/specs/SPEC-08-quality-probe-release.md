@@ -1269,3 +1269,43 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
   la scrittura lo chiede; inglese e italiano su un client latino non cambiano.
 - **Passi** ([M19](../roadmap/M19-translations.md)): M19.2 l'infrastruttura e i font; M19.3 il probe P18; M19.4–M19.8
   le traduzioni a gruppi di al più cinque lingue; M19.9 le anteprime per lingua; M19.10 la checklist; M19.R la `v0.19.0`.
+
+**Come l'ha costruito M19.2** (2026-12-09; dettagli che i requisiti non fissavano; nulla è provato nel gioco, P18):
+
+- **Le scritture** (`UI/Theme.lua`): `Theme.SCRIPT_OF` (una riga per lingua non latina), `Theme.SCRIPT_FONTS` (per
+  scrittura e ruolo i candidati: una chiave di `UI/Assets.lua` o `game`, il font del gioco per l'alfabeto della
+  scrittura), `Theme.DISPLAY_FALLBACK` (le lingue latine i cui titoli vanno in Outfit SemiBold; vuoto finché nessun file
+  ne ha bisogno). Il cirillico prova il Noto Sans e poi il font cirillico del gioco; `hans`, `hant`, `hangul` solo il
+  font del gioco; quando nessun candidato si carica, il font del gioco di quel ruolo, come prima di M19.
+- **L'unione** (Q119): la scrittura del testo è quella della lingua, o quella del client quando la lingua è latina;
+  quando servono tutte e due un font proprio (un'interfaccia russa su un client coreano) vince la lingua. Se i candidati
+  della scrittura del client non si caricano, si provano quelli della lingua.
+- **Font: game** vale per tutte le scritture così: il font del gioco dell'alfabeto della scrittura va per primo
+  (latino, cirillico, cinese, coreano); greco, vietnamita, rumeno e giapponese, che il gioco non ha, tengono i font
+  dell'addon.
+- **I font del gioco per alfabeto** (`Compat.GameFontPath(key, alphabet)`, `Compat.GAME_FONT_FILES`, voce
+  `ui.GameFonts` di SPEC-01 §8.2): sul client di quell'alfabeto `STANDARD_TEXT_FONT` / `UNIT_NAME_FONT`, su un altro
+  i file che il `Fonts.xml` dei client live dà alle famiglie (`FRIZQT___CYR.TTF`, `2002.TTF` e `2002B.TTF`,
+  `ARKai_T.ttf` e `ARKai_C.ttf`, `blei00d.TTF` e `bHEI01B.TTF`): un'**ipotesi** fino a P18. `CreateFontFamily` non è
+  usato (ADR 0029 punto 3).
+- **Una lingua sceglibile** (Q117): ogni ruolo della sua scrittura ha un candidato che si carica (provato una volta per
+  scrittura su un font object nascosto); una lingua latina lo è sempre.
+- **I font dell'addon** (`tools/make_fonts.py`): Noto Sans (400, 500, 600; larghezza 100) e Noto Sans JP (400, 600)
+  tagliati con fontTools dai font variabili di google/fonts a un commit fissato (SHA-256 controllato), senza hinting;
+  Noto Sans non ha frecce e prende le quattro che l'interfaccia usa (U+2190–2193) da Outfit dello stesso peso (OFL,
+  stesse unità per em). Pesi: Noto Sans circa 493 KB in tre file, Noto Sans JP circa 229 KB in due (solo kana, ASCII e
+  punteggiatura finché `jaJP.lua` non c'è); i budget di Q116 li controlla `check_addon.py`.
+- **LOC-07** (`tools/check_fonts.py`, chiamato da `check_docs.py` e da `Tests/new_locale.py`; fontTools fissato in CI):
+  il primo candidato dell'addon di ogni ruolo; il ruolo display è controllato sulle **lettere** di tutto il file e su
+  tutti i caratteri dei titoli (`ADDON_TITLE`, `WINDOW_TITLE`, `WINDOW_TITLE_COMPACT`, `WINDOW_TITLE_MOBS`,
+  `REPLAY_TITLE`): così l'inglese tiene Orbitron (gli mancano solo `± · →`, che nei titoli non ci sono), e una lingua
+  latina che ne ha bisogno deve stare in `DISPLAY_FALLBACK`, e solo lei. Il francese ci finisce solo se un titolo ha
+  `« »`: lo decide il controllo. Ogni file latino è controllato anche con i font del client russo (l'unione).
+- **LOC-08**: ogni file ha anche `LANGUAGE_NAME_EN` (il nome inglese, in ASCII, che la card mostra dove il font non
+  c'è); `check_addon.py` vuole `LANGUAGE_NAME_EN` e `LANGUAGE_REVIEW` in ogni file, `source` solo in `enUS`.
+- **LOC-10**: il client finto misura 6 pt un carattere e 12 uno largo (`Mock.TextWidth`); `test_ui_texts.lua` misura in
+  ogni lingua del TOC il distintivo e il motivo delle targhe, il nome, le parole delle icone di chiamata (60 pt), il
+  consiglio corto `COACH_SHORT_*` (al più 24 caratteri: il gioco taglia il resto) e la cella *Pull in* delle righe del
+  Dungeon Focus; i gruppi che misuravano solo inglese e italiano ora misurano ogni lingua del TOC.
+- **La card *Language***: `Widgets.ChoiceList` con un font per riga, righe non sceglibili e una nota a destra; la
+  nota di una lingua senza font (`SET_LANGUAGE_NO_FONT_NOTE`) solo quando ce n'è una.

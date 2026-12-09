@@ -7,8 +7,11 @@
 
 local ADDON = "AzerothThreatwarden/"
 
--- The translations that must have every key (LOC-02).
+-- The translations that must have every key (LOC-02); a file written by an AI (LANGUAGE_REVIEW "machine") too (LOC-08).
 local COMPLETE = { itIT = true }
+local function complete(code)
+	return COMPLETE[code] or rawget(AzerothThreatwarden.Locale.Strings(code) or {}, "LANGUAGE_REVIEW") == "machine"
+end
 
 -- Strings that are the same as English on purpose (names, loanwords, bare numbers), per language.
 local SAME = {
@@ -146,7 +149,7 @@ describe("the language tables (ADR 0009 rule 3)", function()
 	it("have the keys, placeholders and codes of English; the complete ones lack nothing, translated", function()
 		for _, code in ipairs(languages()) do
 			if code ~= "enUS" then
-				deepEq(differences(code, strings("enUS"), strings(code), SAME[code], not COMPLETE[code]), {})
+				deepEq(differences(code, strings("enUS"), strings(code), SAME[code], not complete(code)), {})
 			end
 		end
 	end)
@@ -185,8 +188,40 @@ describe("the language tables (ADR 0009 rule 3)", function()
 		deepEq(AzerothThreatwarden.Locale.MissingKeys(), {})
 	end)
 
-	it("name themselves in LANGUAGE_NAME (LOC-01)", function()
-		for _, code in ipairs(languages()) do notNil(rawget(strings(code), "LANGUAGE_NAME"), code) end
+	it("name themselves in LANGUAGE_NAME (LOC-01), and in English in LANGUAGE_NAME_EN (M19.2)", function()
+		for _, code in ipairs(languages()) do
+			notNil(rawget(strings(code), "LANGUAGE_NAME"), code)
+			local english = rawget(strings(code), "LANGUAGE_NAME_EN")
+			notNil(english, code)
+			truthy(not english:find("[\128-\255]"), code .. ": the English name is written in ASCII letters")
+		end
+		eq(strings("itIT").LANGUAGE_NAME_EN, "Italian")
+	end)
+
+	it("say who wrote them (LANGUAGE_REVIEW, SPEC-08 LOC-08): English the source, Italian reviewed (SPEC-09 Q114)", function()
+		local L_ = AzerothThreatwarden.Locale
+		for _, code in ipairs(languages()) do
+			local review = rawget(strings(code), "LANGUAGE_REVIEW")
+			truthy(L_.REVIEWS[review or ""], code .. ": " .. tostring(review))
+			eq(review == "source", code == "enUS", code .. ": only English is the source")
+			eq(L_.Review(code), review)
+		end
+		eq(L_.Review("itIT"), "reviewed")
+		L_.Register("xxXX", { LANGUAGE_REVIEW = "done" })
+		eq(L_.Review("xxXX"), nil, "a wrong mark is no mark")
+		eq(L_.Review("yyYY"), nil, "a language without a file has none")
+	end)
+
+	it("hold every key when an AI wrote them (a machine file is complete, LOC-08)", function()
+		for _, code in ipairs(languages()) do
+			if rawget(strings(code), "LANGUAGE_REVIEW") == "machine" then
+				deepEq(differences(code, strings("enUS"), strings(code), SAME[code], false), {})
+			end
+		end
+		-- the rule itself: a machine file that lacks a key is found, a translator's partial file is not
+		local en = { LANGUAGE_REVIEW = "source", HELLO = "Hello", BYE = "Bye" }
+		eq(#differences("xx", en, { LANGUAGE_REVIEW = "machine", HELLO = "Hallo" }, nil, false), 1)
+		eq(#differences("xx", en, { LANGUAGE_REVIEW = "reviewed", HELLO = "Hallo" }, nil, true), 0)
 	end)
 
 	it("hold the Notes of the TOC in English and in each complete language", function()

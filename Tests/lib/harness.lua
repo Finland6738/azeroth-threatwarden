@@ -188,6 +188,8 @@ function H.boot(opts)
 	function Mock.OnFilesLoaded(fn) filesLoaded[#filesLoaded + 1] = fn end
 
 	for _, setup in ipairs(opts.setups or {}) do setup(Mock) end
+	-- the client's own fonts follow its language, which a setup may have changed (Tests/mock/20_frames.lua)
+	if Mock.ApplyClientFonts then Mock.ApplyClientFonts() end
 	-- Mock.world.measureMemory (a setup): the Lua state in KB before the files of the addon and its libraries load, and
 	-- after the login (Mock.memory, through /reload too).
 	if Mock.world.measureMemory then Mock.memory = { before = H.memoryKB() } end

@@ -3,8 +3,12 @@
 local ADDON_NAME, ns = ...
 
 ns.Locale.Register("enUS", {
-	-- The name of this language in this language, shown by the Language card.
+	-- The name of this language in this language, shown by the Language card; its name in English, shown where the
+	-- game has no font for its letters; who wrote it (SPEC-08 LOC-08): "source" here, "machine" for a file written by an
+	-- AI, "reviewed" for one written or reviewed by a native speaker.
 	LANGUAGE_NAME = "English",
+	LANGUAGE_NAME_EN = "English",
+	LANGUAGE_REVIEW = "source",
 
 	ADDON_TITLE = "Azeroth Threatwarden",
 
@@ -427,6 +431,9 @@ ns.Locale.Register("enUS", {
 	SET_LANGUAGE = "Language",
 	LANGUAGE_AUTO = "Automatic",
 	SET_LANGUAGE_NOTE = "Automatic follows the language of your game. A change takes effect after a reload of the interface.",
+	LANGUAGE_MACHINE_NOTE = "Machine-translated, needs review by a native speaker.",
+	LANGUAGE_NO_FONT = "No game font",
+	SET_LANGUAGE_NO_FONT_NOTE = "A language marked No game font needs the game's font for its letters, which this game does not load.",
 	SET_RELOAD = "Reload now",
 	SET_WINDOW = "Window",
 	SET_LOCK = "Lock the window",

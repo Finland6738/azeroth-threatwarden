@@ -30,9 +30,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      # lupa embeds Lua 5.1: the probe syntax check and the addon tests need it.
-      - name: Install lupa
-        run: python -m pip install lupa==2.8
+      # lupa embeds Lua 5.1: the probe syntax check and the addon tests need it. fontTools reads the fonts for the
+      # coverage check of the languages (tools/check_fonts.py, SPEC-08 LOC-07), run by the documentation check.
+      - name: Install lupa and fontTools
+        run: python -m pip install lupa==2.8 fonttools==4.68.0
 
       # Lua syntax, TOC and packaging rule of the probe addon; --require: never skipped in CI.
       - name: Check the probe addon

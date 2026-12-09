@@ -12,6 +12,16 @@ local PLAIN = {
 	["https://ko-fi.com/finland6738"] = true,
 }
 
+-- The languages of the files the TOC loads, read before the tests run so that a group can be made per language: English,
+-- Italian and every translation M19 adds (SPEC-08 LOC-10).
+local function shippedLanguages()
+	local codes = {}
+	for code in (readFile("AzerothThreatwarden/AzerothThreatwarden.toc") or ""):gmatch("Locales\\(%a+)%.lua") do
+		codes[#codes + 1] = code
+	end
+	return codes
+end
+
 -- Replaces each string of `code` by «KEY», followed by its placeholders so that string.format still works.
 local function mark(code)
 	-- the Language card shows each language's own name, read from that language's table
@@ -193,7 +203,7 @@ describe("the screens in Italian", function()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
-			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+			if it_[key] ~= text and not key:find("^LANGUAGE_NAME") then translated[text] = key end
 		end
 		local found = {}
 		for _, text in ipairs(texts(build())) do
@@ -343,7 +353,7 @@ describe("the Profile card in Italian", function()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
-			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+			if it_[key] ~= text and not key:find("^LANGUAGE_NAME") then translated[text] = key end
 		end
 		build()
 		local f = ATW.SettingsWindow.View().settings
@@ -404,13 +414,14 @@ describe("nothing on screen without a locale key, with accessibility (M8.4)", fu
 end)
 
 -- LOC-04 (SPEC-08 §7): in every language present, the words of the state badges, of the compact tabs and of the marks
--- fit at the minimum size. A key a partial language lacks shows in English. The mock's width: 6 pt a glyph.
+-- fit at the minimum size. A key a partial language lacks shows in English. The mock's width: 6 pt a glyph, 12 for a
+-- wide one (LOC-10).
 local BADGE_MAX = 96   -- the state column of a row: the icon, the paddings (25 pt) and the word
 
 local function fitProblems(words, base, trendWidth, minWidth)
 	local problems = {}
 	local function width(key)
-		return select(2, (words[key] or base[key]):gsub("[^\128-\191]", "")) * 6
+		return Mock.TextWidth(words[key] or base[key])
 	end
 	local function limit(keys, extra, most)
 		for _, key in ipairs(keys) do
@@ -530,7 +541,7 @@ describe("the Combat view card in Italian (M9.4)", function()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
-			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+			if it_[key] ~= text and not key:find("^LANGUAGE_NAME") then translated[text] = key end
 		end
 		build()
 		ATW.SettingsWindow.View():Refresh()
@@ -544,7 +555,7 @@ describe("the Combat view card in Italian (M9.4)", function()
 
 	-- At the narrowest column (the window at its minimum width) every label and its control share a row without
 	-- running over each other, in every language.
-	for _, code in ipairs({ "enUS", "itIT" }) do
+	for _, code in ipairs(shippedLanguages()) do
 		it("fits its rows at the minimum size in " .. code, function()
 			boot(function(M)
 				M.features = { monitor = true, alerts = true, coach = true, multitarget = true, profiles = true,
@@ -679,7 +690,7 @@ end
 
 	-- At the minimum size of the window (and of the replay), in both languages: the button and the category marker with
 	-- its label fit the card's width; every longer text wraps.
-	for _, code in ipairs({ "enUS", "itIT" }) do
+	for _, code in ipairs(shippedLanguages()) do
 		it("fit the smallest window in " .. code, function()
 			boot(function(M)
 				M.features = ON()
@@ -763,7 +774,7 @@ describe("the Signals card in Italian, narrow (M12.4)", function()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
-			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+			if it_[key] ~= text and not key:find("^LANGUAGE_NAME") then translated[text] = key end
 		end
 		ATW.SettingsWindow.Open("settings")
 		local view = ATW.SettingsWindow.View()
@@ -844,7 +855,7 @@ describe("the Plateswarden card in Italian, narrow (M14.7)", function()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
-			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+			if it_[key] ~= text and not key:find("^LANGUAGE_NAME") then translated[text] = key end
 		end
 		ATW.SettingsWindow.Open("settings")
 		local view = ATW.SettingsWindow.View()
@@ -864,7 +875,7 @@ describe("the Plateswarden card in Italian, narrow (M14.7)", function()
 end)
 
 describe("the threat on the plates, in English and Italian (M15.3, SPEC-10 §15.4, §15.5)", function()
-	for _, code in ipairs({ "enUS", "itIT" }) do
+	for _, code in ipairs(shippedLanguages()) do
 		describe(code, function()
 			before_boot(function(M)
 				M.features = { plates = true, platethreat = true, multitarget = false }
@@ -911,7 +922,7 @@ describe("the Advice card in Italian, narrow (M16.5)", function()
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
-			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+			if it_[key] ~= text and not key:find("^LANGUAGE_NAME") then translated[text] = key end
 		end
 		ATW.SettingsWindow.Open("settings")
 		local view = ATW.SettingsWindow.View()
@@ -944,7 +955,7 @@ describe("the call icons of the Plateswarden card, in Italian, narrow (M18.6)", 
 		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
 		local translated = {}
 		for key, text in pairs(en) do
-			if it_[key] ~= text and key ~= "LANGUAGE_NAME" then translated[text] = key end
+			if it_[key] ~= text and not key:find("^LANGUAGE_NAME") then translated[text] = key end
 		end
 		ATW.SettingsWindow.Open("settings")
 		local view = ATW.SettingsWindow.View()
@@ -979,17 +990,72 @@ describe("the names of the call icons fit the plate (M18.3, SPEC-10 §16.8, §16
 	-- with *Words only* the plate shows the glossary's word in PlateName, at most 60 points wide
 	local MOST = 60
 
-	for _, code in ipairs({ "enUS", "itIT" }) do
+	for _, code in ipairs(shippedLanguages()) do
 		it("in " .. code, function()
 			local fs = CreateFrame("Frame"):CreateFontString()
 			fs:SetFontObject(Mock.ns.Theme.Font("PlateName"))
-			local strings = AzerothThreatwarden.Locale.Strings(code)
 			for _, id in ipairs(AzerothThreatwarden.CallIcons.ORDER) do
-				local name = strings["CALL_ICON_" .. id:upper()]
-				notNil(name, id)
+				-- a key a partial language lacks shows in English
+				local name = AzerothThreatwarden.Locale.Text(code, "CALL_ICON_" .. id:upper())
+				ne(name, "CALL_ICON_" .. id:upper(), id)
 				fs:SetText(name)
 				truthy(fs:GetStringWidth() > 0 and fs:GetStringWidth() <= MOST, code .. " " .. name)
 			end
 		end)
 	end
+end)
+
+describe("the narrow places of the plates and the Dungeon Focus rows, in every language (SPEC-08 LOC-10, M19.2)", function()
+	-- the mock's width: 6 pt a character, 12 for a wide one (han, kana, hangul, full-width)
+	local NAME_MAX, WORD_MAX = 140, 60   -- Plateswarden: PlateParts.NAME_MAX, CallIcon.WORD_MAX
+	local ADVICE_MAX = 24 * 6             -- a short form of the Coach on a plate: at most 24 characters (the game cuts it)
+
+	local function problems(code, strings, base)
+		local out = {}
+		local ATW = AzerothThreatwarden
+		local PT, Focus = ATW.PlateThreat, ATW.FocusList
+		local function text(key) return strings[key] or base[key] end
+		local function most(key, limit, shown)
+			local width = Mock.TextWidth(shown or text(key))
+			if width > limit then out[#out + 1] = ("%s %s: %d > %d"):format(code, key, width, limit) end
+		end
+		for _, state in ipairs({ "SAFE", "WARNING", "DANGER", "UNKNOWN" }) do
+			most("STATE_" .. state, PT.BADGE_MAX - 25)                       -- the badge of a plate
+		end
+		for _, why in ipairs({ "SECRET", "STALE", "MISSING", "ERROR", "NO_UNIT" }) do
+			most("PLATE_WHY_" .. why, PT.RIGHT_MAX)                         -- the reason at the right of a plate
+		end
+		most("MON_TIME", PT.RIGHT_MAX, text("MON_TIME"):format(99))
+		most("PLATE_NAME_UNKNOWN", NAME_MAX)                               -- the name of a plate
+		most("MON_UNKNOWN_MOB", NAME_MAX)
+		for _, id in ipairs(ATW.CallIcons.ORDER) do most("CALL_ICON_" .. id:upper(), WORD_MAX) end
+		for key in pairs(base) do
+			if key:find("^COACH_SHORT_") then most(key, ADVICE_MAX) end      -- the advice of a plate
+		end
+		most("MON_TIME", Focus.PULL_WIDTH, text("MON_TIME"):format(99))    -- the Pull in cell of a Focus row
+		most("MON_DASH", Focus.PULL_WIDTH)
+		most("FOCUS_PULL_ONLY", Focus.PULL_WIDTH)
+		table.sort(out)
+		return out
+	end
+
+	it("fit for every language the TOC loads", function()
+		local ATW = AzerothThreatwarden
+		local base, seen = ATW.Locale.Strings("enUS"), 0
+		for _, code in ipairs(shippedLanguages()) do
+			seen = seen + 1
+			deepEq(problems(code, ATW.Locale.Strings(code), base), {}, code)
+		end
+		truthy(seen >= 2)
+	end)
+
+	it("count a wide character as two, so the check finds an East Asian text too long", function()
+		eq(Mock.TextWidth("Aé"), 12)
+		eq(Mock.TextWidth("危険"), 24)
+		eq(Mock.TextWidth("위협"), 24)
+		local base = AzerothThreatwarden.Locale.Strings("enUS")
+		local found = problems("xx", { STATE_DANGER = "危険危険危険", CALL_ICON_FLAME = "炎炎炎炎炎炎", MON_DASH = "ーーー" }, base)
+		eq(#found, 3, table.concat(found, "; "))
+		contains(found[1], "CALL_ICON_FLAME"); contains(found[2], "MON_DASH"); contains(found[3], "STATE_DANGER")
+	end)
 end)

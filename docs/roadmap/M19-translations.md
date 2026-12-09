@@ -13,7 +13,7 @@ Arabic and Hindi are documented as excluded with the reason; English stays the d
 language when a translation exists.
 
 *State (2026-12-09): M19.1 done (the specification, SPEC-08 §11; probe question P18 in SPEC-08 §1; ADR 0029; SPEC-09
-Q113–Q123).*
+Q113–Q123); M19.2 done (the locale infrastructure, the fonts per script, the checks).*
 
 > **Decided by the owner (2026-12-09).** Translate the interface into "all possible" of the 28 languages above; the
 > wiki stays in English only.
@@ -124,13 +124,20 @@ never lands partial.
     states, the call icons), and the wiki page *Translating* (the scripts, the *machine* mark, the excluded languages).
   - `Tests/new_locale.py` also tries a language of another script.
 - Done when:
-  - [ ] English and Italian look and behave as before on a Latin client (the existing tests pass unchanged); a test
+  - [x] English and Italian look and behave as before on a Latin client (the existing tests pass unchanged); a test
     language of each script gets its fonts; an English interface on a mock Russian, Korean or Chinese client gets the
     font of that script; a `machine` file with a missing key fails `check_addon.py`; the coverage check fails on a
     letter a font lacks; the card lists, marks and refuses as written.
 - Tests: `test_locales.lua`, `test_language.lua`, `test_theme.lua`, `test_ui_texts.lua`, `test_settings.lua`,
   `test_compat.lua`, the font coverage check.
 - Real client: the fonts per script (P18); the card's list with names in several scripts.
+- *Done (2026-12-09)*: `Core/Locale.lua` (aliases, `Review`, `Text`, `Usable`), the script table of `UI/Theme.lua`
+  with the union of Q119 and `Compat.GameFontPath` per alphabet (row `ui.GameFonts`, P18), Noto Sans (493 KB) and Noto
+  Sans JP (229 KB, kana only until M19.6) cut by `tools/make_fonts.py` (the arrows from Outfit), `check_addon.py`
+  (review mark, complete `machine` files, font budgets), `tools/check_fonts.py` (LOC-07, `fonttools` pinned in CI),
+  the mock's wide characters and LOC-10 in `test_ui_texts.lua`, the *Language* card as a list, the glossary, the wiki
+  page *Translating*, `new_locale.py` with a Cyrillic language. The existing tests changed only where they counted the
+  assets and fonts, listed the API table or clicked the old language pills. Not verified in the game.
 
 ### M19.3 — Probe check P18: languages and fonts of the client
 - Branch: `step/m19-3-probe-p18`

@@ -12,7 +12,7 @@ licence text.
 | Section | What it covers | Shipped in the package |
 |---|---|---|
 | [Libraries](#libraries-azeroththreatwardenlibs-fetched-never-committed) | Ace3, LibDataBroker, LibDBIcon | yes |
-| [Fonts](#fonts-azeroththreatwardenmediafonts) | Outfit, JetBrains Mono, Orbitron | yes |
+| [Fonts](#fonts-azeroththreatwardenmediafonts) | Outfit, JetBrains Mono, Orbitron; Noto Sans and Noto Sans JP for the languages of other scripts | yes |
 | [Textures and icons](#textures-and-icons-azeroththreatwardenmedia) | drawn from code for this addon | yes |
 | [Logos](#logos-azeroththreatwardenmedia) | the addon's logo, the NEBULA logos | yes |
 | [Game art](#game-art) | none copied | — |
@@ -37,16 +37,22 @@ libraries, the copies of LibStub, CallbackHandler and LibDataBroker inside LibDB
 
 ## Fonts (`AzerothThreatwarden/Media/Fonts/`)
 
-All three families are under the **SIL Open Font License, Version 1.1**; each family's licence text ships next to it.
-[`tools/make_fonts.py`](../tools/make_fonts.py) copies the files byte for byte from the sibling repository Finland Dragon
-Credit Points (same owner), or from Azeroth Accord's identical copy when that folder is not there; the files in this
-repository were copied from **Finland Dragon Credit Points** (compared byte for byte with Azeroth Accord's: the same).
+All five families are under the **SIL Open Font License, Version 1.1**; each family's licence text ships next to it.
+For the three Latin families [`tools/make_fonts.py`](../tools/make_fonts.py) copies the files byte for byte from the
+sibling repository Finland Dragon Credit Points (same owner), or from Azeroth Accord's identical copy when that folder is
+not there; the files in this repository were copied from **Finland Dragon Credit Points** (compared byte for byte with
+Azeroth Accord's: the same). The two Noto families (M19.2,
+[ADR 0029](adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)) are cut by the same tool
+with fontTools from the variable fonts of google/fonts at a pinned commit, checked against their SHA-256; their budgets
+(SPEC-09 Q116: 600 KB for Noto Sans, 800 KB for Noto Sans JP) are checked by `tools/check_addon.py`.
 
 | Files | Family and source | Changes | Licence file |
 |---|---|---|---|
 | `Outfit-Regular.ttf`, `Outfit-Medium.ttf`, `Outfit-SemiBold.ttf` | Outfit, <https://github.com/google/fonts> (`ofl/outfit`) | static instances cut from the variable font, reduced to a Latin subset (no Reserved Font Name) | `Outfit-OFL.txt` |
 | `JetBrainsMono-Regular.ttf`, `JetBrainsMono-Medium.ttf` | JetBrains Mono, <https://github.com/google/fonts> (`ofl/jetbrainsmono`) | static instances cut from the variable font, Latin subset (no Reserved Font Name) | `JetBrainsMono-OFL.txt` |
 | `Orbitron-Bold.ttf` | Orbitron, <https://github.com/theleagueof/orbitron> | **whole and unmodified** (Reserved Font Name "Orbitron") | `Orbitron-OFL.txt` |
+| `NotoSans-Regular.ttf`, `NotoSans-Medium.ttf`, `NotoSans-SemiBold.ttf` | Noto Sans, <https://github.com/google/fonts> (`ofl/notosans`, commit `8b0a1d0`), from the Noto Project (notofonts/latin-greek-cyrillic) | static instances (weight 400, 500, 600; width 100) cut from the variable font, reduced to the whole Latin, Latin Extended, Vietnamese, Greek and Cyrillic blocks and the punctuation, currency and arrows; no hinting (no Reserved Font Name) | `NotoSans-OFL.txt` |
+| `NotoSansJP-Regular.ttf`, `NotoSansJP-SemiBold.ttf` | Noto Sans JP, <https://github.com/google/fonts> (`ofl/notosansjp`, commit `66a36c8`) | static instances (400, 600) cut from the variable font to ASCII, Latin-1, the kana, CJK punctuation, full-width forms and the characters of `Locales/jaJP.lua` (none until M19.6); no hinting. Its licence reserves the name "Source" (of Source Han Sans, which it derives from), which the cut never uses | `NotoSansJP-OFL.txt` |
 
 ## Textures and icons (`AzerothThreatwarden/Media/`)
 
@@ -96,4 +102,5 @@ Used to build, test and package the addon; none of them is part of the package, 
 | [lupa](https://github.com/scoder/lupa) (pinned `2.8`) | running the addon's Lua 5.1 code in the offline tests ([ADR 0010](adr/0010-offline-tests-with-lupa-and-a-mock-client.md)) |
 | [BigWigs packager](https://github.com/BigWigsMods/packager) | building the release zip in the *Release* workflow ([Releasing](RELEASING.md)) |
 | [Pillow](https://python-pillow.org/) | the textures of `tools/make_media.py` and the documentation images |
+| [fontTools](https://github.com/fonttools/fonttools) (pinned `4.68.0` in CI) | cutting the Noto fonts (`tools/make_fonts.py`) and the offline check that every letter of a language is in its font (`tools/check_fonts.py`, SPEC-08 LOC-07) |
 | Headless Chrome or Edge | rendering the design previews (`tools/make_mockups.py`) |

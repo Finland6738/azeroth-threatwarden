@@ -232,6 +232,10 @@ Compat.APIS = {
 	{ id = "ui.Reload", paths = { "C_UI.Reload", "ReloadUI" }, check = "exists", since = "M1", probe = "-" },
 	{ id = "ui.CreateFrame", paths = { "CreateFrame" }, check = "exists", since = "M1", probe = "-" },
 	{ id = "ui.CreateFont", paths = { "CreateFont" }, check = "exists", since = "M1", probe = "-" },
+	-- the game's fonts (M19.2, ADR 0029): interface globals the dump does not list; a font object's SetFont answers
+	-- `success` (bool, in the dump), which is how UI/Theme.lua knows that a file loads [probe P18: the files a client has]
+	{ id = "ui.GameFonts", paths = { "STANDARD_TEXT_FONT", "UNIT_NAME_FONT" }, check = "read", since = "M19",
+		probe = "P18" },
 	{ id = "ui.CreateColor", paths = { "CreateColor" }, check = "exists", since = "M1", probe = "-" },
 	{ id = "ui.ScreenSize", paths = { "GetPhysicalScreenSize", "GetScreenWidth", "GetScreenHeight" }, all = true,
 		check = "exists", since = "M1", probe = "-" },
@@ -776,9 +780,31 @@ function Compat.CreateColor(r, g, b, a)
 	return { r = r, g = g, b = b, a = a }
 end
 
+-- The game's font files of the alphabets other than the client's own (M19.2, SPEC-08 §11.2, ADR 0029 point 2): the
+-- files the game's Fonts.xml gives to the members of its font families on the live clients, one for text and one for
+-- the display face. Whether a client of another language has them is [probe P18] (a hypothesis until then); a file
+-- that is not there makes SetFont answer false, and UI/Theme.lua tries the next candidate.
+Compat.GAME_FONT_FILES = {
+	russian = { STANDARD = "Fonts\\FRIZQT___CYR.TTF", FRIZQT = "Fonts\\FRIZQT___CYR.TTF" },
+	korean = { STANDARD = "Fonts\\2002.TTF", FRIZQT = "Fonts\\2002B.TTF" },
+	simplifiedchinese = { STANDARD = "Fonts\\ARKai_T.ttf", FRIZQT = "Fonts\\ARKai_C.ttf" },
+	traditionalchinese = { STANDARD = "Fonts\\blei00d.TTF", FRIZQT = "Fonts\\bHEI01B.TTF" },
+}
+-- The alphabet of the client's own fonts: what its STANDARD_TEXT_FONT draws.
+local CLIENT_ALPHABET = { ruRU = "russian", koKR = "korean", zhCN = "simplifiedchinese", zhTW = "traditionalchinese" }
+function Compat.ClientAlphabet()
+	return CLIENT_ALPHABET[Compat.ClientLocale()] or "roman"
+end
+
 -- The path of a font of the game, the fallback of an addon font: "FRIZQT" for the display face, anything else for text.
--- Interface globals the dump does not list.
-function Compat.GameFontPath(key)
+-- `alphabet` (M19.2): "roman" (or nil), "russian", "korean", "simplifiedchinese" or "traditionalchinese"; the client's
+-- own alphabet is its STANDARD_TEXT_FONT / UNIT_NAME_FONT (interface globals the dump does not list, row ui.GameFonts),
+-- another one the file of GAME_FONT_FILES.
+function Compat.GameFontPath(key, alphabet)
+	if alphabet and alphabet ~= "roman" and alphabet ~= Compat.ClientAlphabet() then
+		local files = Compat.GAME_FONT_FILES[alphabet]
+		if files then return files[key == "FRIZQT" and "FRIZQT" or "STANDARD"] end
+	end
 	local path = Resolve(key == "FRIZQT" and "UNIT_NAME_FONT" or "STANDARD_TEXT_FONT")
 	return type(path) == "string" and path or "Fonts\\FRIZQT__.TTF"
 end

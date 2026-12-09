@@ -137,3 +137,161 @@ describe("the list of languages", function()
 		eq(L_.Name("itIT"), "Italiano")
 	end)
 end)
+
+-- M19.2 (SPEC-08 §11, ADR 0029, SPEC-09 Q113-Q120): aliases, the machine mark, the languages without a font, the list.
+
+-- Registers more languages before Config reads its choices (as files of Locales/ would), and refills Config.LANGUAGES.
+local function extra(languages)
+	return function(M)
+		M.OnFilesLoaded(function()
+			local Lc = M.ns.Locale
+			for code, strings in pairs(languages) do Lc.Register(code, strings) end
+			local list = M.ns.Config.LANGUAGES
+			for i = #list, 1, -1 do list[i] = nil end
+			for i, code in ipairs(Lc.Choices()) do list[i] = code end
+		end)
+	end
+end
+local KOREAN_FONTS = { "Fonts\\2002.TTF", "Fonts\\2002B.TTF" }
+local function noKoreanFont(M)
+	for _, path in ipairs(KOREAN_FONTS) do M.missingFonts[path] = true end
+end
+local MORE = {
+	esES = { LANGUAGE_NAME = "Español", LANGUAGE_NAME_EN = "Spanish", LANGUAGE_REVIEW = "machine",
+		COMING_SOON = "Esta parte llegará pronto.",
+		LANGUAGE_MACHINE_NOTE = "Traducción automática, pendiente de revisión por un hablante nativo." },
+	ptBR = { LANGUAGE_NAME = "Português", LANGUAGE_NAME_EN = "Portuguese", LANGUAGE_REVIEW = "machine" },
+	ruRU = { LANGUAGE_NAME = "Русский", LANGUAGE_NAME_EN = "Russian", LANGUAGE_REVIEW = "machine" },
+	koKR = { LANGUAGE_NAME = "한국어", LANGUAGE_NAME_EN = "Korean", LANGUAGE_REVIEW = "machine" },
+	plPL = { LANGUAGE_NAME = "Polski", LANGUAGE_NAME_EN = "Polish", LANGUAGE_REVIEW = "machine" },
+}
+
+describe("the variants of a language (SPEC-09 Q115)", function()
+	before_boot(extra(MORE))
+
+	it("esMX is Spanish, ptPT is Brazilian Portuguese, and neither is a choice of its own", function()
+		eq(Locale().Resolve("esMX"), "esES")
+		eq(Locale().Resolve("ptPT"), "ptBR")
+		eq(Locale().ALIASES.esMX, "esES")
+		local choices = table.concat(Config().LANGUAGES, " ")
+		falsy(choices:find("esMX")); falsy(choices:find("ptPT"))
+	end)
+
+	it("a Mexican client picks the Spanish file by itself", function()
+		boot(function(M) M.player.locale = "esMX"; extra(MORE)(M) end)
+		eq(Locale().Active(), "esES")
+		eq(L().COMING_SOON, "Esta parte llegará pronto.")
+	end)
+end)
+
+describe("automatic (SPEC-09 Q113, Q117, Q120)", function()
+	it("picks a machine translation of the client's language (Q113)", function()
+		boot(function(M) M.player.locale = "esES"; extra(MORE)(M) end)
+		eq(Locale().Review("esES"), "machine")
+		eq(Locale().Active(), "esES")
+	end)
+
+	it("follows the client's language only, never the system's (Q120)", function()
+		boot(function(M)
+			extra(MORE)(M)
+			GetOSLocale = function() return "plPL" end
+		end)
+		eq(Locale().Active(), "enUS")
+	end)
+
+	it("is English on a client where the language's font does not load (Q117)", function()
+		boot(function(M) M.player.locale = "koKR"; noKoreanFont(M); extra(MORE)(M) end)
+		eq(Locale().Active(), "enUS")
+		local ok, why = Locale().Usable("koKR")
+		falsy(ok); eq(why, "LANGUAGE_NO_FONT")
+	end)
+
+	it("is the language itself where its font loads", function()
+		boot(function(M) M.player.locale = "koKR"; extra(MORE)(M) end)
+		eq(Locale().Active(), "koKR")
+		truthy(Locale().Usable("koKR"))
+		truthy(Locale().Usable("enUS"))
+	end)
+
+	it("a saved language without a font falls back to English too", function()
+		boot(function(M)
+			noKoreanFont(M); extra(MORE)(M)
+			M.saved = { AzerothThreatwardenDB = { schema = 1, settings = { language = "koKR" } } }
+		end)
+		eq(Config():Get("account.settings.language"), "koKR", "the choice is kept for a client that has the font")
+		eq(Locale().Active(), "enUS")
+	end)
+end)
+
+describe("the Language card (SPEC-08 §11.2, LOC-08, SPEC-09 Q117)", function()
+	before_boot(function(M) noKoreanFont(M); extra(MORE)(M) end)
+
+	local function card()
+		AzerothThreatwarden.Window:OpenPage("settings")
+		return AzerothThreatwarden.SettingsWindow.View().settings
+	end
+	local function rowOf(list, id)
+		list:ScrollTo(id)
+		for _, r in ipairs(list.rows) do
+			if r:IsShown() and r.choice and r.choice.id == id then return r end
+		end
+	end
+
+	it("is a list: Automatic, English, then every language by code, each under its own name", function()
+		local f = card()
+		eq(f.language:Count(), #Config().LANGUAGES)
+		eq(#f.language.rows, 8, "eight rows show, the wheel scrolls the rest")
+		eq(rowOf(f.language, "auto").label:GetText(), L().LANGUAGE_AUTO)
+		eq(rowOf(f.language, "enUS").label:GetText(), "English")
+		eq(rowOf(f.language, "esES").label:GetText(), "Español")
+		eq(rowOf(f.language, "ruRU").label:GetText(), "Русский")
+	end)
+
+	it("writes each language in a font of its own script", function()
+		local f = card()
+		local Th = Mock.ns.Theme
+		eq(rowOf(f.language, "esES").choice.font, Th.Font("Body"), "a Latin language: the interface's font")
+		local ru = rowOf(f.language, "ruRU")
+		ne(ru.choice.font, Th.Font("Body"))
+		contains(ru.choice.font:GetFont(), "NotoSans-Regular.ttf")
+		eq(ru.label:GetFontObject(), ru.choice.font)
+	end)
+
+	it("shows a language whose font does not load, in English, and does not let it be chosen", function()
+		local f = card()
+		local ko = rowOf(f.language, "koKR")
+		eq(ko.label:GetText(), "Korean")
+		truthy(ko.choice.disabled)
+		eq(ko.note:GetText(), L().LANGUAGE_NO_FONT)
+		ko:Click()
+		eq(f.language:Selected(), "auto")
+		eq(Config():Get("account.settings.language"), "auto")
+		truthy(f.languageNoFont:IsShown())
+	end)
+
+	it("says Machine-translated in the chosen language, and nothing for English or Italian", function()
+		local f = card()
+		falsy(f.languageMachine:IsShown())
+		rowOf(f.language, "esES"):Click()
+		eq(Config():Get("account.settings.language"), "esES")
+		truthy(f.languageMachine:IsShown())
+		eq(f.languageMachine:GetText(), MORE.esES.LANGUAGE_MACHINE_NOTE)
+		rowOf(f.language, "ruRU"):Click()
+		eq(f.languageMachine:GetText(), "Machine-translated, needs review by a native speaker.",
+			"a file without its own note says it in English")
+		contains(f.languageMachine:GetFontObject():GetFont(), "NotoSans-Regular.ttf")
+		rowOf(f.language, "itIT"):Click()
+		falsy(f.languageMachine:IsShown())
+	end)
+end)
+
+describe("the Language card on a client with every font", function()
+	before_boot(extra(MORE))
+
+	it("lets every language be chosen and says nothing about fonts", function()
+		AzerothThreatwarden.Window:OpenPage("settings")
+		local f = AzerothThreatwarden.SettingsWindow.View().settings
+		for _, choice in ipairs(f.language.choices) do falsy(choice.disabled, choice.id) end
+		falsy(f.languageNoFont:IsShown())
+	end)
+end)

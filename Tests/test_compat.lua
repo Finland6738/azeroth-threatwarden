@@ -21,7 +21,7 @@ local SPEC_IDS = {
 	"instance.InInstance", "instance.Info", "zone.RealZoneText", "restriction.InCombatLockdown", "restriction.IsActive",
 	"restriction.Types", "combatlog.Restricted", "damagemeter.Available", "time.GetTime", "time.ServerTime", "time.Date",
 	"time.After", "time.NewTicker", "time.NewTimer", "time.ProfileStop", "addon.Metadata", "addon.Memory",
-	"addon.Framerate", "addon.ErrorHandler", "ui.Reload", "ui.CreateFrame", "ui.CreateFont", "ui.CreateColor",
+	"addon.Framerate", "addon.ErrorHandler", "ui.Reload", "ui.CreateFrame", "ui.CreateFont", "ui.GameFonts", "ui.CreateColor",
 	"ui.ScreenSize",
 	"ui.SettingsPanel", "ui.SpecialFrames", "ui.SlashCmdList", "ui.ClassColor", "ui.PlaySound", "ui.CursorPosition",
 	"ui.Modifiers", "frames.Raid",
@@ -1617,5 +1617,37 @@ end)
 describe("the capability `tactics` (SPEC-04 §10.8, SPEC-01 §8.4)", function()
 	it("starts unknown", function()
 		eq(C().Capability("tactics"), "unknown")
+	end)
+end)
+
+describe("the game's fonts per alphabet (Compat.GameFontPath, M19.2, ADR 0029) [probe P18]", function()
+	it("give the client's own fonts for its alphabet and for roman", function()
+		eq(C().ClientAlphabet(), "roman")
+		eq(C().GameFontPath("STANDARD"), STANDARD_TEXT_FONT)
+		eq(C().GameFontPath("FRIZQT"), UNIT_NAME_FONT)
+		eq(C().GameFontPath("STANDARD", "roman"), STANDARD_TEXT_FONT)
+		eq(api("ui.GameFonts").state, "available")
+	end)
+
+	it("give the files of another alphabet, for text and for the display face", function()
+		eq(C().GameFontPath("STANDARD", "russian"), "Fonts\\FRIZQT___CYR.TTF")
+		eq(C().GameFontPath("STANDARD", "korean"), "Fonts\\2002.TTF")
+		eq(C().GameFontPath("FRIZQT", "korean"), "Fonts\\2002B.TTF")
+		eq(C().GameFontPath("STANDARD", "simplifiedchinese"), "Fonts\\ARKai_T.ttf")
+		eq(C().GameFontPath("STANDARD", "traditionalchinese"), "Fonts\\blei00d.TTF")
+	end)
+
+	it("give a Korean client its own STANDARD_TEXT_FONT for Korean", function()
+		boot(function(M) M.player.locale = "koKR" end)
+		eq(C().ClientAlphabet(), "korean")
+		STANDARD_TEXT_FONT = "Fonts\\OwnKorean.TTF"
+		eq(C().GameFontPath("STANDARD", "korean"), "Fonts\\OwnKorean.TTF")
+		eq(C().GameFontPath("STANDARD", "russian"), "Fonts\\FRIZQT___CYR.TTF")
+	end)
+
+	it("fall back to the Latin file when the client names no font", function()
+		STANDARD_TEXT_FONT, UNIT_NAME_FONT = nil, nil
+		eq(C().GameFontPath("STANDARD"), "Fonts\\FRIZQT__.TTF")
+		eq(C().GameFontPath("FRIZQT", "roman"), "Fonts\\FRIZQT__.TTF")
 	end)
 end)

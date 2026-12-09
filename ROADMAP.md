@@ -13,7 +13,8 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
 - **Waiting for the real client:** the M0 probe (written, not run), the in-game checklists of M1–M18
   ([docs/checklists/](docs/checklists/README.md)) and the [full release check](docs/checklists/release.md); until then
   every release says what is not verified in the game.
-- **Planned:** M19, the interface translations (2026-12-09): M19.1, the plan, is done; M19.2 is next.
+- **In progress:** M19, the interface translations (2026-12-09): M19.1, the plan, and M19.2, the locale infrastructure
+  and the fonts, are done; M19.3, the probe check P18, is next.
 - **Next:** `v0.19.0`, then `v1.0.0`, which follows M19 ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
   [SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).
 

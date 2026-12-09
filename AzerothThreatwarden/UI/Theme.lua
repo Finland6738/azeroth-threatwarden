@@ -7,6 +7,9 @@
 -- * Every texture is white; a region that shows a token registers itself (Theme.Tint / Theme.Text / Theme.Call) and
 --   Theme.Apply recolours all of them without /reload. The registry has weak keys: a region that is gone costs nothing.
 -- * A font that fails to load falls back to the game's font (SetFont answers false); "Font: game" forces the fallback.
+-- * M19.2 (SPEC-08 §11.2, ADR 0029): a font per script. Each language has a script (SCRIPT_OF) and each script its
+--   candidate files per role (SCRIPT_FONTS); the interface draws with the script of its language, or of the client
+--   when the language is Latin (SPEC-09 Q119), and tells Core/Locale.lua which languages can be drawn (Q117).
 -- * With the `accessibility` switch on (M8.4) the saved palette and marks (account.settings.palette / marks) apply;
 --   off, `standard` and `both`.
 -- * Bus: THEME_CHANGED(themeId) after Apply (also for a new palette or new marks); it listens to CONFIG_LOADED (reads
@@ -471,30 +474,187 @@ Theme.fontSpecs = {
 }
 Theme.fontStatus = {}   -- id -> "addon" | "game"
 Theme.fontObjects = {}  -- id -> font object
+Theme.fontPaths = {}    -- id -> the file the object uses (/atw debug and the tests)
 
--- Builds or refreshes every font object. `source` is "addon" (the files of Media/Fonts) or "game"; a file that does not
--- load falls back to the game font for that object. Returns the number of objects that use the game font.
+-- --- scripts: a font per script (SPEC-08 §11.2, LOC-05, LOC-06, ADR 0029) -----------------------------------------------
+
+-- The script of each language; a language that is not here is `latin` (point 1 of ADR 0009 still holds for it: one file
+-- and one TOC line). A language of another script adds one row here.
+Theme.SCRIPT_OF = {
+	roRO = "latin-ro", viVN = "vietnamese", elGR = "greek", ruRU = "cyrillic", ukUA = "cyrillic", jaJP = "japanese",
+	zhCN = "hans", zhTW = "hant", koKR = "hangul",
+}
+-- The Latin languages whose letters Orbitron lacks: their titles (the display role) are drawn in Outfit SemiBold.
+-- Decided by the offline check (tools/check_fonts.py, LOC-07), which fails while this list and Locales/ disagree.
+Theme.DISPLAY_FALLBACK = {}
+-- The roles of the font objects: the keys of Assets.fonts that Theme.fontSpecs uses.
+Theme.FONT_ROLES = { "text", "textMedium", "textSemiBold", "display", "mono", "monoMedium" }
+-- The alphabet of the game's fonts each script is drawn with when it uses the game's font (Compat.GameFontPath).
+Theme.SCRIPT_ALPHABET = { latin = "roman", cyrillic = "russian", hans = "simplifiedchinese",
+	hant = "traditionalchinese", hangul = "korean" }
+
+-- For each script and role, the candidates in order: a key of Assets.fonts (a file of the addon) or "game" (the game's
+-- font for the script's alphabet, Compat.GameFontPath). The first that loads (SetFont answers true) wins; when none
+-- does, the game's own font for that role (as before M19).
+local function roles(text, medium, semibold, display, mono, monoMedium)
+	return { text = text, textMedium = medium, textSemiBold = semibold, display = display, mono = mono,
+		monoMedium = monoMedium }
+end
+local NOTO = roles({ "noto" }, { "notoMedium" }, { "notoSemiBold" }, { "notoSemiBold" }, { "noto" }, { "notoMedium" })
+local GAME = roles({ "game" }, { "game" }, { "game" }, { "game" }, { "game" }, { "game" })
+Theme.SCRIPT_FONTS = {
+	latin = roles({ "text" }, { "textMedium" }, { "textSemiBold" }, { "display" }, { "mono" }, { "monoMedium" }),
+	["latin-ro"] = NOTO, vietnamese = NOTO, greek = NOTO,
+	-- the game's Cyrillic font after the addon's: a Russian client has it, another one maybe [probe P18]
+	cyrillic = roles({ "noto", "game" }, { "notoMedium", "game" }, { "notoSemiBold", "game" },
+		{ "notoSemiBold", "game" }, { "noto", "game" }, { "notoMedium", "game" }),
+	japanese = roles({ "notoJP" }, { "notoJP" }, { "notoJPSemiBold" }, { "notoJPSemiBold" }, { "notoJP" }, { "notoJP" }),
+	-- no CJK font in the addon (10-20 MB): the game's font for that alphabet, where it loads [probe P18, SPEC-09 Q117]
+	hans = GAME, hant = GAME, hangul = GAME,
+}
+local TITLES_IN_OUTFIT = { "textSemiBold" }   -- the display role of a DISPLAY_FALLBACK language
+
+-- The script of a language code (a client's or the interface's).
+function Theme.ScriptOf(code)
+	return Theme.SCRIPT_OF[code or ""] or "latin"
+end
+
+-- The script the interface is drawn with: the language's, or the client's when the language is plain Latin, so that the
+-- names the game gives in the client's script are not empty boxes (SPEC-09 Q119: "the union" of the two). Where both
+-- need a font of their own (a Russian interface on a Korean client), the interface's wins.
+function Theme.TextScript(language, client)
+	local own = Theme.ScriptOf(language)
+	if own ~= "latin" then return own end
+	return Theme.ScriptOf(client)
+end
+
+-- The candidates of `role` for `language` in `script`, in order.
+local function candidates(script, role, language)
+	if script == "latin" and role == "display" and Theme.DISPLAY_FALLBACK[language or ""] then
+		return TITLES_IN_OUTFIT
+	end
+	local list = Theme.SCRIPT_FONTS[script] or Theme.SCRIPT_FONTS.latin
+	return list[role] or Theme.SCRIPT_FONTS.latin[role]
+end
+
+-- The path of a candidate, nil when it names nothing.
+local function candidatePath(candidate, role, script)
+	if candidate == "game" then
+		return Compat.GameFontPath(Assets.fonts[role].fallback, Theme.SCRIPT_ALPHABET[script])
+	end
+	local asset = Assets.fonts[candidate]
+	return asset and asset.path
+end
+
+-- Sets `obj` to the first candidate that loads: the path and "addon" or "game"; on none, the game's font for the role.
+-- `source` "game" puts the game's font of the script's alphabet first (the setting *Font: game*); a script the game
+-- has no font for (Greek, Vietnamese, Romanian, Japanese) keeps the addon's.
+local function setFirst(obj, role, size, language, scripts, source)
+	for _, script in ipairs(scripts) do
+		if source == "game" and Theme.SCRIPT_ALPHABET[script] then
+			local path = candidatePath("game", role, script)
+			if obj:SetFont(path, size, "") then return path, "game" end
+		end
+		for _, candidate in ipairs(candidates(script, role, language)) do
+			local path = candidatePath(candidate, role, script)
+			if path and obj:SetFont(path, size, "") then
+				return path, candidate == "game" and "game" or "addon"
+			end
+		end
+	end
+	local path = Compat.GameFontPath(Assets.fonts[role].fallback)
+	obj:SetFont(path, size, "")
+	return path, "game"
+end
+
+-- The scripts to try for the interface: the text script (the union), then the language's own when it differs.
+local function interfaceScripts(language, client)
+	local text, own = Theme.TextScript(language, client), Theme.ScriptOf(language)
+	if text == own then return { text } end
+	return { text, own }
+end
+
+-- The language and client the fonts follow: the active language of Core/Locale.lua and the client's.
+local function activeLanguage()
+	local Locale = ns.Locale
+	return Locale and Locale.Active() or "enUS", Locale and Locale.Client() or Compat.ClientLocale()
+end
+
+-- Builds or refreshes every font object. `source` is "addon" (the files of Media/Fonts, by script) or "game"; a file
+-- that does not load falls back to the next candidate and at last to the game font for that object. Returns the number
+-- of objects that use the game font.
 function Theme.SetupFonts(source)
 	source = source or (ns.Config and ns.Config.db and ns.Config:Get("account.settings.font")) or "addon"
+	local language, client = activeLanguage()
+	local scripts = interfaceScripts(language, client)
+	Theme.fontScript = scripts[1]
+	Theme.fontKey = table.concat(scripts, ",") .. (Theme.DISPLAY_FALLBACK[language] and "+titles" or "") .. source
 	local fallbacks = 0
 	for id, spec in pairs(Theme.fontSpecs) do
-		local asset = Assets.fonts[spec[1]]
 		local obj = Theme.fontObjects[id]
 		if not obj then
 			obj = CreateFont(Theme.FontName(id))
 			Theme.fontObjects[id] = obj
 		end
-		local ok = false
-		if source ~= "game" then ok = obj:SetFont(asset.path, spec[2], "") and true or false end
-		if not ok then
-			obj:SetFont(Compat.GameFontPath(asset.fallback), spec[2], "")
-			Theme.fontStatus[id] = "game"
-			fallbacks = fallbacks + 1
-		else
-			Theme.fontStatus[id] = "addon"
-		end
+		local path, status = setFirst(obj, spec[1], spec[2], language, scripts, source)
+		Theme.fontPaths[id], Theme.fontStatus[id] = path, status
+		if status == "game" then fallbacks = fallbacks + 1 end
 	end
 	return fallbacks
+end
+
+-- Whether a language can be drawn on this client (Core/Locale.lua asks, SPEC-09 Q117): every role of its own script
+-- has a candidate that loads. A Latin language always can (its game font is the fallback of today). Returns ok and,
+-- when not, the locale key of the reason. Tried on one hidden font object; the answers are kept per script.
+local usableScripts = {}
+function Theme.ScriptUsable(script)
+	if script == "latin" then return true end
+	local known = usableScripts[script]
+	if known ~= nil then return known end
+	local probe = Theme.scriptProbe
+	if not probe then
+		probe = CreateFont(Theme.FontName("ScriptProbe"))
+		Theme.scriptProbe = probe
+	end
+	local ok = true
+	for _, role in ipairs(Theme.FONT_ROLES) do
+		local found = false
+		for _, candidate in ipairs(candidates(script, role)) do
+			local path = candidatePath(candidate, role, script)
+			if path and probe:SetFont(path, 12, "") then found = true; break end
+		end
+		if not found then ok = false; break end
+	end
+	usableScripts[script] = ok
+	return ok
+end
+function Theme.LanguageUsable(code)
+	if Theme.ScriptUsable(Theme.ScriptOf(code)) then return true end
+	return false, "LANGUAGE_NO_FONT"
+end
+-- Forgets what ScriptUsable found (a test that changes which files load).
+function Theme.ForgetScripts()
+	usableScripts = {}
+end
+if ns.Locale and ns.Locale.SetUsable then ns.Locale.SetUsable(Theme.LanguageUsable) end
+
+-- A font object `id` for writing in `language`'s own script (the Language card writes each language's name in its own
+-- font): the font object of the interface when the scripts are the same, else one of its own, built once per script.
+Theme.languageFonts = {}   -- [script .. id] = font object
+function Theme.LanguageFont(language, id)
+	local script = Theme.ScriptOf(language)
+	local active = Theme.fontScript or interfaceScripts(activeLanguage())[1]
+	local spec = Theme.fontSpecs[id] or Theme.fontSpecs.Body
+	local titles = spec[1] == "display" and Theme.DISPLAY_FALLBACK[language]
+	if script == active and not titles then return Theme.Font(id) end
+	local key = script:gsub("%W", "") .. (titles and "titles" or "") .. id
+	local obj = Theme.languageFonts[key]
+	if not obj then
+		obj = CreateFont(Theme.FontName(id .. "_" .. script:gsub("%W", "")))
+		Theme.languageFonts[key] = obj
+		setFirst(obj, spec[1], spec[2], language, { script }, "addon")
+	end
+	return obj
 end
 
 function Theme.FontName(id) return "AzerothThreatwardenFont" .. id end
@@ -572,6 +732,14 @@ if ns.Bus then
 		Theme.Load()
 		Theme.SetupFonts()
 	end)
+	-- Core/Init.lua applies the saved language after CONFIG_LOADED: the fonts follow it when its script differs.
+	ns.Bus.On("ADDON_READY", function()
+		local language, client = activeLanguage()
+		local key = table.concat(interfaceScripts(language, client), ",")
+			.. (Theme.DISPLAY_FALLBACK[language] and "+titles" or "")
+			.. ((ns.Config and ns.Config.db and ns.Config:Get("account.settings.font")) or "addon")
+		if key ~= Theme.fontKey then Theme.SetupFonts() end
+	end)
 	-- A repaint goes through every region: after a batch of changes (Reset settings) it is made once, at the last one.
 	local repaint = false
 	ns.Bus.On("CONFIG_CHANGED", function(path)
@@ -628,7 +796,7 @@ function Theme.DebugLines()
 		("theme %s, effects %s, animations %s, font source %s"):format(current, Theme.EffectsOn() and "on" or "off",
 			Theme.AnimationsOn() and "on" or "off",
 			(ns.Config and ns.Config.db and ns.Config:Get("account.settings.font")) or "addon"),
-		("font objects: %d, using the game's font: %d"):format(total, fallbacks),
+		("font objects: %d, using the game's font: %d; script %s"):format(total, fallbacks, Theme.fontScript or "latin"),
 		("registered regions: %d, repaint failures: %d%s"):format(Theme.Count(), Theme.applyFailures or 0,
 			Theme.lastFailure and (" (last: " .. Theme.lastFailure .. ")") or ""),
 		("client: 9-slice %s, blend modes %s, line regions %s; one pixel is %.4f UI units at scale %.2f"):format(

@@ -4,6 +4,8 @@ local ADDON_NAME, ns = ...
 ns.Locale.Register("itIT", {
 	-- The name of this language in this language, shown by the Language card.
 	LANGUAGE_NAME = "Italiano",
+	LANGUAGE_NAME_EN = "Italian",
+	LANGUAGE_REVIEW = "reviewed",   -- SPEC-09 Q114: read by the owner, a native speaker
 
 	ADDON_TITLE = "Azeroth Threatwarden",
 
@@ -426,6 +428,9 @@ ns.Locale.Register("itIT", {
 	SET_LANGUAGE = "Lingua",
 	LANGUAGE_AUTO = "Automatica",
 	SET_LANGUAGE_NOTE = "Automatica segue la lingua del tuo gioco. Il cambio vale dopo aver ricaricato l'interfaccia.",
+	LANGUAGE_MACHINE_NOTE = "Tradotta automaticamente, da rivedere da un madrelingua.",
+	LANGUAGE_NO_FONT = "Manca il font",
+	SET_LANGUAGE_NO_FONT_NOTE = "Una lingua segnata Manca il font ha bisogno del font del gioco per le sue lettere, che questo gioco non carica.",
 	SET_RELOAD = "Ricarica ora",
 	SET_WINDOW = "Finestra",
 	SET_LOCK = "Blocca la finestra",

@@ -59,7 +59,8 @@ Assets.callIcons = { "flame", "wave", "leaf", "bolt", "bell", "key", "feather", 
 
 -- Fonts (docs/third-party.md). Orbitron ships whole (it declares a Reserved Font Name): it is used for the title only, in
 -- capitals, and has no middle dot or arrow. `fallback` is the game font used when SetFont fails or the player chose the
--- game's fonts ("FRIZQT" for the display face, "STANDARD" for the others).
+-- game's fonts ("FRIZQT" for the display face, "STANDARD" for the others). Noto Sans and Noto Sans JP (M19.2, ADR 0029)
+-- draw the languages of other scripts: UI/Theme.lua picks the file of each role per script (SCRIPT_FONTS).
 Assets.fonts = {
 	display      = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\Orbitron-Bold.ttf",         fallback = "FRIZQT" },
 	text         = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\Outfit-Regular.ttf",        fallback = "STANDARD" },
@@ -67,6 +68,11 @@ Assets.fonts = {
 	textSemiBold = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\Outfit-SemiBold.ttf",       fallback = "STANDARD" },
 	mono         = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\JetBrainsMono-Regular.ttf", fallback = "STANDARD" },
 	monoMedium   = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\JetBrainsMono-Medium.ttf",  fallback = "STANDARD" },
+	noto           = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSans-Regular.ttf",    fallback = "STANDARD" },
+	notoMedium     = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSans-Medium.ttf",     fallback = "STANDARD" },
+	notoSemiBold   = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSans-SemiBold.ttf",   fallback = "STANDARD" },
+	notoJP         = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSansJP-Regular.ttf",  fallback = "STANDARD" },
+	notoJPSemiBold = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSansJP-SemiBold.ttf", fallback = "STANDARD" },
 }
 
 -- The logo that goes with a theme's credits: the NEBULA logo for a dark or a light surface.

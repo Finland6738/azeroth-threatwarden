@@ -9,10 +9,11 @@ only.
 **Planned: many more languages (M19).** The interface is to come in German, French, Spanish, Portuguese, Russian,
 Ukrainian, Chinese, Korean, Japanese, Polish, Czech, Romanian, Hungarian, Turkish, Greek, Vietnamese, Indonesian,
 Dutch, Swedish, Danish, Norwegian and Finnish. These translations are made by an AI: each file and the *Language* card
-will say *machine-translated, needs review by a native speaker*, and a correction from a native speaker is the most
-useful pull request you can send. Languages in other alphabets will get a font that has their letters. Thai, Hebrew,
-Arabic and Hindi are not planned: the game draws text left to right without joining or reordering letters, so they
-would come out reversed or broken.
+say *machine-translated, needs review by a native speaker*, and a correction from a native speaker is the most useful
+pull request you can send. Thai, Hebrew, Arabic and Hindi are not planned: the game draws text left to right without
+joining or reordering letters, so they would come out reversed or broken. Words that stay the same in every language
+(*Coach*, *Dungeon Focus*, the theme names…) are in the
+[glossary](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/translations/glossary.md).
 
 ## Where the texts are
 
@@ -24,12 +25,41 @@ In `AzerothThreatwarden/Locales/`: one file for each language, named after the g
 1. Copy `enUS.lua` to `<code>.lua`, for example `deDE.lua`.
 2. In the first line of the table, write your code: `ns.Locale.Register("deDE", {`.
 3. Set `LANGUAGE_NAME` to the name of your language **in your language** (`"Deutsch"`): the *Language* card shows it.
+   Set `LANGUAGE_NAME_EN` to its name in English (`"German"`): the card shows it where the game has no font for your
+   letters. Set `LANGUAGE_REVIEW` to `"reviewed"` (a person who speaks the language wrote or read the file).
 4. Translate the texts between the quotes. Keep the keys on the left as they are, one `KEY = "text",` per line.
    **Delete the lines you do not translate**: they show in English and keep following it when it changes.
 5. In `AzerothThreatwarden/AzerothThreatwarden.toc`, add `Locales\deDE.lua` right after the other lines of
    `Locales\`.
 
 Optionally, add `## Notes-deDE: …` to the same file: the description in the game's list of addons.
+
+## Who wrote it: the review mark
+
+`LANGUAGE_REVIEW` says who wrote a file: `"source"` for English only, `"machine"` for a file written by an AI,
+`"reviewed"` for one written or read through by a native speaker. A `"machine"` file must have **every** key (the
+checks refuse a missing one), and the *Language* card shows its *machine-translated* note (`LANGUAGE_MACHINE_NOTE`,
+written in that language). If you have read a machine file through and corrected it, change its mark to `"reviewed"`
+in your pull request. A file of your own may stay partial.
+
+## Alphabets and fonts
+
+Each language has a **script**, and the addon draws it with a font that has its letters:
+
+| Script | Languages | Font |
+|---|---|---|
+| Latin | English, Italian, German, French, Spanish, Portuguese, Polish, Czech, Hungarian, Turkish, Indonesian, Dutch, Swedish, Danish, Norwegian, Finnish | the addon's own fonts; the window titles in Outfit SemiBold where Orbitron lacks a letter |
+| Latin (Romanian), Vietnamese, Greek, Cyrillic | Romanian, Vietnamese, Greek, Russian, Ukrainian | Noto Sans, shipped with the addon |
+| Japanese | Japanese | Noto Sans JP, shipped with the addon and cut to the characters of `jaJP.lua` |
+| Chinese, Korean | Chinese (simplified and traditional), Korean | the game's own font; not selectable where the game does not load it |
+
+A Latin language needs nothing more than its file. A language of another script also has one row in the table of
+`AzerothThreatwarden/UI/Theme.lua` (`Theme.SCRIPT_OF`), already there for the languages above. Names the game gives
+(mobs, players) come in the language of the game client: an English interface on a Russian, Chinese or Korean client
+is drawn with that client's script, so those names are readable.
+
+Write Vietnamese in precomposed letters, Romanian with `ș ț` (comma below, never `ş ţ`), and every capital letter in
+the file itself: the addon never changes the case of a translated text (the Turkish `i` would go wrong).
 
 ## Rules for the texts
 
@@ -45,9 +75,12 @@ Optionally, add `## Notes-deDE: …` to the same file: the description in the ga
   is the generic *lower ranks*, without a number; a tank is never told to stop or ease off. The Coach's messages should
   stay short (about 60 characters).
 - **Words of the game**: write them as the game does in your language. *Threat* and *Aggro* may stay in English if
-  your players say them so.
-- **Short places**: the state words, the three tabs of the small window (*Monitor*, *Reports*, *Settings*) and the
-  small marks (keys starting with `MARK_`) must stay short; the tests say which one does not fit.
+  your players say them so. The names of the addon and of its features stay in English (see the glossary).
+- **Placeholders with a position** (`%2$s`) are not used: rephrase the sentence instead.
+- **Short places**: the state words, the three tabs of the small window (*Monitor*, *Reports*, *Settings*), the
+  small marks (keys starting with `MARK_`), the words of the nameplates (the state badge, the reason, the call icon
+  names, the short advice `COACH_SHORT_*`, at most 24 characters) and the *Pull in* cell of the Dungeon Focus must stay
+  short; the tests say which one does not fit. A Chinese, Japanese or Korean character counts as two Latin ones.
 
 ## Checking your file
 
@@ -55,14 +88,17 @@ With Python, from the folder of the repository:
 
 ```
 python -I -X utf8 tools/check_addon.py
-python -m pip install --user lupa==2.8
+python -m pip install --user lupa==2.8 fonttools==4.68.0
+python -X utf8 tools/check_fonts.py
 python -X utf8 Tests/run_tests.py test_locales
 python -X utf8 Tests/run_tests.py test_ui_texts
 python -X utf8 Tests/run_tests.py test_coach_wording
 ```
 
-`check_addon.py` refuses unknown keys, wrong placeholders, colour codes, empty texts, a missing `LANGUAGE_NAME` and a
-wrong place in the TOC; the missing keys are only counted, as a warning. The tests check that the short words fit and
+`check_addon.py` refuses unknown keys, wrong placeholders, colour codes, empty texts, a missing `LANGUAGE_NAME`,
+`LANGUAGE_NAME_EN` or `LANGUAGE_REVIEW`, a `"machine"` file with a missing key and a wrong place in the TOC; the
+missing keys of a file of your own are only counted, as a warning. `check_fonts.py` refuses a letter the font of your
+script does not have. The tests check that the short words fit and
 the rules of the Coach that a program can check (English class and ability names, numbers). The rest is read by a
 person: if your language has its own class and ability names, say so in the pull request so they join the test's list.
 
@@ -73,8 +109,10 @@ Copy the addon folder into `Interface/AddOns` and start the game (a new file nee
 **Reload now**. Walk through the window, the settings and a [[demo|Threat-Monitor#demo-mode]] fight, and look for text
 that is cut.
 
-**Limit:** the addon has not been tried with alphabets other than Latin. Its own fonts may lack their letters; the
-setting **Font → Game font** may help. Say in the pull request what you saw.
+**Limit:** the addon has not been tried in the game with alphabets other than Latin: the fonts per script are checked
+offline only. With **Font → Game font** a Cyrillic, Chinese or Korean language uses the game's font for its letters,
+and Greek, Vietnamese, Romanian and Japanese keep the addon's (the game has none for them). Say in the pull request
+what you saw.
 
 ## Sending it
 

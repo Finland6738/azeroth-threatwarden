@@ -5,6 +5,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **The groundwork of the interface translations (M19.2).** No new language yet: English and Italian look as before
+  on a Latin client. Each language now has a script, and the addon draws it with a font that has its letters
+  ([ADR 0029](docs/adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)): its own fonts for
+  Latin, a bundled **Noto Sans** for Cyrillic, Greek, Vietnamese and Romanian, a bundled **Noto Sans JP** for Japanese
+  and the game's own font for Chinese and Korean. An English or Italian interface on a Russian, Chinese or Korean game
+  client draws with that client's script, so the names the game gives are readable instead of boxes. The *Language*
+  card becomes a scrolling list, each language under its own name and in its own font; a language whose letters need a
+  font the game does not load is shown in English and cannot be chosen; a translation made by an AI says
+  *Machine-translated, needs review by a native speaker* in its own language. *Automatic* follows the game's language,
+  machine translations included, and Mexican Spanish and European Portuguese use the Spanish and Brazilian files.
+  Offline checks: every letter of every language must be in its font, a machine translation must be complete, the
+  bundled fonts stay within their budgets (600 KB and 800 KB), and the narrow places of the nameplates and the Dungeon
+  Focus are measured in every language, Chinese, Japanese and Korean characters counting double. A glossary of the
+  words every translation writes the same way. **Not verified in the game**: which fonts a game client has (probe P18).
+
 ### Documentation
 
 - **Plan for the interface translations (M19.1).** By the owner's decision of 2026-12-09 the interface is to come in
