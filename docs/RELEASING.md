@@ -117,7 +117,7 @@ The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v
    version is run when the owner can; when it was not run before the tag, the changelog section says so.
 2. In a normal pull request: promote the changelog with `python -I -X utf8 tools/release_notes.py --promote 0.1.0`
    (*Unreleased* becomes `## [0.1.0] - <date>` and a new empty *Unreleased* goes on top), update the status of
-   `README.md`, `README.it.md` and the wiki, and run the dry run above. Check what the release will say:
+   `README.md` and the wiki, and run the dry run above. Check what the release will say:
    `python -I -X utf8 tools/release_notes.py v0.1.0`.
 3. Tag the merge commit and push the tag. **Check the git identity first**: an annotated tag records the tagger's name
    and email, and this repository's rule is the GitHub noreply address ([CLAUDE.md](../CLAUDE.md), Privacy).

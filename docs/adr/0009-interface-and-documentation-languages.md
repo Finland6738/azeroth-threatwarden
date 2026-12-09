@@ -20,7 +20,7 @@ owner asked for a real multilingual design, with English as the default and Ital
    in kind or order, a key used in the code is missing in English, or a string is identical in both languages without
    being on the short list of intended ones.
 4. **Documentation**: README, ADRs, CONTRIBUTING, CHANGELOG, code, comments, commits, issues and pull requests in
-   English; `README.it.md` is the Italian front page; the specification in `docs/specs/` is in **Italian**, with code
+   English; `README.it.md` was the Italian front page (removed: the README is in English only, [ADR 0030](0030-the-readme-is-in-english-only.md)); the specification in `docs/specs/` is in **Italian**, with code
    names, APIs and interface texts in English; ~~**the user manual is bilingual**: every `docs/wiki/<Page>.md` has an
    Italian twin `<Page>-it.md` with the same images, and `tools/check_docs.py` checks it.~~ *Amended by
    [ADR 0028](0028-the-wiki-is-in-english-only.md) (2026-12-08): the user manual is in English only.*

@@ -21,7 +21,7 @@ lost. Every value is labelled as read from the game, calculated, estimated or pr
 a value the addon says *Unknown* instead of guessing. It runs entirely in your client: no network, no addon messages,
 nothing posted in chat.
 
-[Italiano](README.it.md) · [User manual](docs/wiki/Home.md) · [Install](docs/wiki/Installation.md) ·
+[User manual](docs/wiki/Home.md) · [Install](docs/wiki/Installation.md) ·
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/adr/README.md) · [Roadmap](ROADMAP.md) ·
 [Changelog](CHANGELOG.md)
 

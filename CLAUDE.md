@@ -34,8 +34,7 @@ with Italian, one locale file each ([ADR 0009](docs/adr/0009-interface-and-docum
 For every milestone step or fix:
 
 1. Branch from an up-to-date `main`: `step/m<N>-<k>-<name>` (or `fix/…`, `docs/…`, `chore/…`). Never commit to `main`.
-2. Do the work. In the same branch update `CHANGELOG.md`, the affected specs/ADRs (and the ADR index), `README.md` +
-   `README.it.md` when features or status change, `docs/wiki/` (English) for anything user-visible, and the
+2. Do the work. In the same branch update `CHANGELOG.md`, the affected specs/ADRs (and the ADR index), `README.md` when features or status change, `docs/wiki/` (English) for anything user-visible, and the
    step's checkbox in its milestone file.
 3. Run `python -I -X utf8 tools/check_docs.py` and the addon tests (`python -X utf8 Tests/run_tests.py`, from M1.3).
 4. Write the pull request body (what and why, what was **not** verified in the real client) and ship **without asking**:

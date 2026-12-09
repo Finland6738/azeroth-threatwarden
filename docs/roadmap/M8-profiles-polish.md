@@ -257,8 +257,7 @@ every key M8.3 and M8.4 need, even with the switches off.
 - Spec: SPEC-08 §5.1, §9; SPEC-00 §6; SPEC-09 Q6, Q17, Q31
 - Scope: `docs/curseforge.md` for `v0.8.0` and `v1.0.0` (features with profiles, heatmap and accessibility; *Limits*;
   *What is verified* honest, the probe and every checklist *not run* until they are; *Before publishing* for the
-  owner); the wiki page *Limits and Compatibility* (both languages, in the sidebar); the limits in `README.md` and
-  `README.it.md`; the *Home* page links it.
+  owner); the wiki page *Limits and Compatibility* (both languages, in the sidebar); the limits in `README.md`; the *Home* page links it.
 - Done when:
   - [x] The page, the README and the wiki say what is verified offline and what is not verified in the game, line by
     line as SPEC-08 §5.1, and promise nothing that a checklist has not shown; the wiki page exists in both languages.

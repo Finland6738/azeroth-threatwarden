@@ -1144,7 +1144,7 @@ effettivamente testata*; *la pagina non promette funzioni non verificate*).
   (P1–P12 in parole semplici), che cosa non è verificato nel gioco (la tabella di §5.1), gli altri addon (autonomo;
   la sovrapposizione disegna solo sui riquadri di Blizzard, SPEC-07 §3.3), le prestazioni (solo stime offline),
   privacy e dati (rimando a *Privacy and Data*).
-- **README** (`README.md`, `README.it.md`): stato e limiti in breve con il rimando alla pagina.
+- **README** (`README.md`): stato e limiti in breve con il rimando alla pagina.
 - Nessuna frase dice *tested*, *works in raids*, *compatible with* senza una checklist eseguita che lo provi;
   `tools/check_docs.py` non può controllarlo: lo controlla chi rivede la pull request.
 

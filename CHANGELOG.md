@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The README is in English only** ([ADR 0030](docs/adr/0030-the-readme-is-in-english-only.md), the owner's decision
+  of 2026-12-09). `README.it.md` is removed together with the language switcher and every rule that required it
+  (`CLAUDE.md`, the pull request template, the docs check, the release checklist). The Italian specification and the
+  Italian interface stay.
+
 ### Fixed
 
 - **Only the chosen language is loaded** ([SPEC-09 Q124](docs/specs/SPEC-09-risks-open-questions.md), the owner's

@@ -28,7 +28,7 @@ form `[[Text|Page]]` inside table rows: in GitHub Flavored Markdown the `|` spli
    never `[[Text|Page]]`. `tools/check_docs.py` fails on a `[[…|…]]` link in a table row and on a link to a wiki page
    that does not exist.
 4. **Unchanged:** the interface stays in English by default with Italian (points 1–3 and 5 of ADR 0009);
-   `README.it.md` stays the Italian front page; the specification in `docs/specs/` stays in Italian; code, ADRs,
+   `README.it.md` stays the Italian front page (removed later by [ADR 0030](0030-the-readme-is-in-english-only.md)); the specification in `docs/specs/` stays in Italian; code, ADRs,
    CHANGELOG, issues and pull requests stay in English. A future interface language does not add a wiki language.
 
 ## Alternatives considered
