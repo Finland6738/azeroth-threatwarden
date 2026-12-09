@@ -5,7 +5,19 @@ format in English: **context**, **decision**, **alternatives considered**, **con
 
 They record *why* the project is built a certain way. A decision that changes is not rewritten: a new ADR supersedes
 it, and the old one moves to the "superseded" status (a small change may be added as a dated update section). The
-detailed design is in the [specification](../specs/README.md) (Italian).
+detailed design is in the [specification](../specs/README.md) (Italian); how the code is laid out is in
+[ARCHITECTURE.md](../ARCHITECTURE.md).
+
+## By theme
+
+| Theme | Decisions |
+|---|---|
+| **Product principles**: what the addon promises players | [0001](0001-local-only-addon-no-network.md) local only · [0003](0003-data-reliability-categories.md) reliability categories · [0013](0013-design-previews-original-art-invented-data.md) honest design previews · [0027](0027-call-icons-are-chosen-from-the-mobs-identity-never-sent.md) call icons never sent |
+| **The game client**: target, APIs, secret values, protected frames | [0002](0002-wow-forever-target-and-api-dump.md) WoW Forever and the API dump · [0004](0004-threat-from-the-unit-threat-api-sampled-in-combat.md) the threat API · [0019](0019-other-mobs-are-read-by-a-separate-budgeted-rotation-and-only-shown.md) other mobs · [0021](0021-raid-frames-are-only-overlaid-never-touched.md) raid frames · [0024](0024-secret-values-may-be-handed-to-display-widgets-unread.md) secret values on widgets |
+| **Data and features**: recordings, views, profiles | [0005](0005-embedded-ace3-savedvariables-and-schema-versions.md) saved data and schemas · [0016](0016-recordings-are-the-monitors-readings-in-compact-columns.md) recordings · [0017](0017-timeline-and-replay-are-views-over-the-recorded-session.md) timeline and replay · [0018](0018-analytics-and-export-are-computed-in-memory-and-leave-only-through-a-copy-box.md) analytics and export · [0020](0020-role-profiles-are-copies-of-chosen-settings-applied-onto-the-live-settings.md) role profiles · [0022](0022-heavy-work-outside-the-ticks-is-cut-into-frames.md) heavy work in slices |
+| **Nameplates**: Plateswarden | [0023](0023-own-enemy-nameplates-replace-the-games.md) own nameplates · [0025](0025-nameplate-techniques-are-learned-from-other-addons-and-rewritten.md) techniques rewritten · [0026](0026-plateswarden-is-a-module-addon-the-player-can-untick.md) a module addon |
+| **Look and languages** | [0009](0009-interface-and-documentation-languages.md) languages · [0015](0015-interface-follows-the-ecosystem-style.md) ecosystem style |
+| **Process**: tests, git, releases, documentation | [0006](0006-git-flow-and-automated-shipping.md) git flow and shipping · [0007](0007-github-wiki-generated-from-docs-wiki.md) generated wiki · [0008](0008-automatic-rules-ci-docs-rule-wiki-sync.md) CI and docs rule · [0010](0010-offline-tests-with-lupa-and-a-mock-client.md) offline tests · [0012](0012-reuse-accord-and-unspoken-foundations.md) reused foundations · [0014](0014-one-version-per-milestone-and-feature-switches.md) versions and switches · [0011](0011-license-gpl-3.md) licence |
 
 ## Index
 
@@ -24,7 +36,7 @@ detailed design is in the [specification](../specs/README.md) (Italian).
 | [0011](0011-license-gpl-3.md) | Licence: GNU GPL v3.0 for code and documentation | accepted |
 | [0012](0012-reuse-accord-and-unspoken-foundations.md) | Reuse the foundations of Azeroth Accord and Azeroth Unspoken | accepted |
 | [0013](0013-design-previews-original-art-invented-data.md) | Design previews: original art, invented data, drawn from the addon's texts | accepted |
-| [0014](0014-one-version-per-milestone-and-feature-switches.md) | One version per milestone, feature switches for unfinished parts; `v1.0.0` after the last milestone | accepted (updated 2026-11-29: M9–M13 behind switches, released as `v1.N.0` after `v1.0.0`; updated 2026-11-30: M9 released early as `v0.9.0`, M10 as `v0.10.0`; updated 2026-12-01: `v1.0.0` after every milestone, `v0.N.0` until then, `v0.11.0` with `timetopull` off; updated 2026-12-02: M14–M17 as `v0.14.0`–`v0.17.0`, `v1.0.0` after M17; updated 2026-12-03: one release `v0.14.0` for M13 and M14, no `v0.13.0`, both switches off; updated 2026-12-04: `v0.15.0` turns `plates` and `platethreat` on; updated 2026-12-06: `v0.16.0` turns `classadvice` on; updated 2026-12-07: `v0.17.0` turns `tactics` on; updated 2026-12-08: `v0.18.0` turns `callicons` on; M15.7 without a switch, M18 behind `callicons` as `v0.18.0`, `v1.0.0` after M18) |
+| [0014](0014-one-version-per-milestone-and-feature-switches.md) | One version per milestone, feature switches for unfinished parts; `v1.0.0` after the last milestone | accepted (eleven dated updates, 2026-11-29 to 2026-12-08, record the release plan of M9–M18; the latest: `v0.18.0` turns `callicons` on and `v1.0.0` follows M18) |
 | [0015](0015-interface-follows-the-ecosystem-style.md) | The interface follows the ecosystem style of FDCP and Accord, with a Warden theme from the logo | accepted |
 | [0016](0016-recordings-are-the-monitors-readings-in-compact-columns.md) | Recordings are the monitor's own readings, kept as compact columns in the account variable | accepted (to verify in M0: P7, P10, P12) |
 | [0017](0017-timeline-and-replay-are-views-over-the-recorded-session.md) | Timeline and replay are views over the recorded session, drawn from bounded pools in a window of their own | accepted (to verify in the game: line regions, cost, keyboard) |
@@ -38,3 +50,9 @@ detailed design is in the [specification](../specs/README.md) (Italian).
 | [0025](0025-nameplate-techniques-are-learned-from-other-addons-and-rewritten.md) | Nameplate techniques are learned from ThreatPlates and Plater, and the code is rewritten | accepted (owner's decision of 2026-12-02) |
 | [0026](0026-plateswarden-is-a-module-addon-the-player-can-untick.md) | Plateswarden is a module addon that the player can untick | accepted (owner's decision of 2026-12-03; folder name and title to confirm, Q76; to verify in the game: the AddOns list, untick and tick with `/reload`) |
 | [0027](0027-call-icons-are-chosen-from-the-mobs-identity-never-sent.md) | Call icons are chosen from the mob's identity, never sent | accepted (owner's decision of 2026-12-06, written in M18.1; to verify in the game: P17, two players in the same pull) |
+
+## Writing a new ADR
+
+Copy the shape of the latest file: the number is the next free one, the title says the decision in a sentence, and the
+status and date come first. Add it to both tables above in the same pull request; `tools/check_docs.py` fails when a
+file of this folder is missing from the index.

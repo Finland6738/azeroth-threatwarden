@@ -1,6 +1,11 @@
 # Contributing to Azeroth Threatwarden
 
 Thank you for your interest! This guide explains how to report problems, propose ideas and change the project.
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+**In short:** open an issue with the right form, keep a change small, never show a guess as a fact, call the game only
+through `Core/Compat.lua`, add tests, update `CHANGELOG.md` and the docs in the same pull request, and run the checks
+below before you push.
 
 ## Language
 

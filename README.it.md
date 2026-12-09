@@ -1,179 +1,377 @@
 # Azeroth Threatwarden
 
-<img src="assets/logo-source.webp" alt="Logo di Azeroth Threatwarden" width="160" align="right">
+![Azeroth Threatwarden: la finestra del Monitor accanto a tre targhe di Plateswarden (anteprima di progetto)](docs/curseforge/00-header.jpg)
 
-**Conosci la tua threat. Capisci i tuoi errori. Non perdere l'aggro.** Azeroth Threatwarden è un addon di monitoraggio
-della threat, di coaching e di analisi dei combattimenti per **World of Warcraft: Forever**. Mostra chi genera threat su
-quale mob, ti avvisa prima che tu prenda l'aggro, registra i combattimenti e spiega cosa è successo, distinguendo sempre
-ciò che è **noto** da ciò che è **stimato**.
+<sub>*Anteprima di progetto, non uno screenshot: disegnata dal layout, dai colori e dai testi dell'addon, con giocatori e
+mob inventati ([ADR 0013](docs/adr/0013-design-previews-original-art-invented-data.md)).*</sub>
 
-> **Ultima versione: la [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)** aggiunge le **icone di chiamata**: un mob che un non tank prende al tank ha un'icona
-> sulla targa e nel Dungeon Focus, la stessa per tutti quelli che hanno Threatwarden e con un nome per chiamarlo,
-> senza messaggi fra giocatori; non è verificata in gioco.
->
-> **La [`v0.17.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.17.0)** aggiunge i **consigli tattici**: con un'abilità che il tuo personaggio conosce il
-> Coach può dire *Interrompi*, *Controllalo* o *Indeboliscilo*, e ogni targa di Plateswarden ha il suo consiglio; non è
-> verificata in gioco.
->
-> **La [`v0.16.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.16.0)** aggiunge i **consigli per classe**: in Attenzione e Pericolo il Threat Coach può nominare
-> un'abilità di threat che il tuo personaggio conosce, con il cooldown del gioco sull'icona; non è verificata in gioco.
->
-> **La [`v0.15.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.15.0)** accende **Plateswarden**, le targhe nemiche proprie dell'addon, con la tua
-> threat su ogni targa e il consiglio breve del Coach; non è verificata in gioco.
->
-> **La [`v0.14.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.14.0)** corregge un errore della finestra e contiene **Plateswarden** (targhe nemiche proprie)
-> e il **conteggio del pre-aggro spenti**, fino alle verifiche in gioco; non è verificata in gioco.
->
-> **La [`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0)** aggiunge i segnali di ruolo al Threat Coach (consigli per tank, guaritore e danno, con una card *Segnali* nelle Impostazioni e una riga nel report); non è
-> verificata in gioco.
->
-> **La [`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0) aggiunge una finestra per i mob e la finestra delle impostazioni**, anch'essa non verificata in gioco.
->
-> **La [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) aggiunge *Perché abbiamo perso l'aggro?*** allo zero-clutter (`v0.9.0`) e alle funzioni della `v1.0.0-rc.1`: dopo lo scontro,
-> una card per ogni presa del nemico da parte di un non tank, con il collegamento al replay. Non è verificata in gioco.
+[![CI](https://github.com/Finland6738/azeroth-threatwarden/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Finland6738/azeroth-threatwarden/actions/workflows/ci.yml)
+[![Long tests](https://github.com/Finland6738/azeroth-threatwarden/actions/workflows/long-tests.yml/badge.svg?branch=main)](https://github.com/Finland6738/azeroth-threatwarden/actions/workflows/long-tests.yml)
+[![Release](https://img.shields.io/github/v/release/Finland6738/azeroth-threatwarden?sort=semver)](https://github.com/Finland6738/azeroth-threatwarden/releases)
+[![Licenza: GPL-3.0](https://img.shields.io/github/license/Finland6738/azeroth-threatwarden)](LICENSE)
+![WoW Forever · Interface 16001](https://img.shields.io/badge/WoW%20Forever-Interface%2016001-8a5cf6)
+![Test offline](https://img.shields.io/badge/offline%20tests-3%2C246%20passing-2ea44f)
 
-> **Stato: la [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) è una release candidate
-> (pre-release) della `v1.0.0`, con le stesse funzioni della `v0.8.0`. È controllata solo da test offline e non è
-> verificata in gioco**
-> ([che cosa non è verificato](docs/wiki/Limits-and-Compatibility-it.md#non-verificato-nella-v100-rc1)). La `v1.0.0`
-> finale arriva dopo le verifiche in gioco.
-> Si scarica da [GitHub Releases](https://github.com/Finland6738/azeroth-threatwarden/releases)
-> ([come installarla](docs/wiki/Installation-it.md)). La scheda Monitor mostra chi minaccia il nemico che selezioni, il
-> tank, la percentuale, il margine, la tendenza e uno stato, oppure *solo stato* / *sconosciuto* con il motivo quando il
-> client non dà numeri; `/atw demo` riproduce uno scontro inventato. Una striscia in quella scheda ti avvisa una volta
-> quando un rischio comincia e dà un breve consiglio con il suo motivo ([Avvisi e Coach](docs/wiki/Alerts-and-Coach-it.md)),
-> mai in chat; `/atw mute` silenzia gli avvisi. I combattimenti in gruppo o in istanza si registrano sul tuo computer, e
-> la scheda Report (`/atw reports`) ne mostra il [report](docs/wiki/Combat-Reports-it.md), con la timeline della threat; il
-> [replay](docs/wiki/Threat-Replay-it.md) (`/atw replay`) ripercorre uno scontro registrato;
-> [Analytics della threat](docs/wiki/Threat-Analytics-it.md) descrive uno scontro con dei numeri, confronta gli
-> scontri contro lo stesso nemico e li esporta in testo o CSV che copi tu. Soglie (Attenzione 82 %,
-> Pericolo 91 %), cooldown e frequenza di lettura sono provvisori
-> ([Monitor della threat](docs/wiki/Threat-Monitor-it.md)). Ha anche le impostazioni salvate (con versione e
-> migrazioni), l'aspetto dell'ecosistema, una finestra spostabile (un ingranaggio nella barra del titolo apre le
-> Impostazioni, in una finestra loro proporzionata allo schermo, con la pagina Info con i crediti; dalla
-> `v0.11.0`), i
-> [comandi](docs/wiki/Commands-it.md) `/atw` e `/threatwarden`, il pulsante della minimappa e la voce nell'Addon
-> Compartment. La finestra del Monitor cresce con le righe, e l'ultimo report e l'ultimo replay
-> si aprono senza comandi, da un menu (clic destro sul pulsante della minimappa) e dal pulsante *Ultimo scontro*
-> ([Giro dell'interfaccia](docs/wiki/Interface-Tour-it.md)). I [profili di ruolo](docs/wiki/Settings-it.md#profili-per-ruolo)
-> seguono il ruolo del gruppo o la tua scelta, la [heatmap](docs/wiki/Threat-Monitor-it.md#la-heatmap) tinge le righe e
-> l'[Accessibilità](docs/wiki/Settings-it.md#accessibilità) offre colori adatti al daltonismo. In un pull
-> con più nemici, il [Dungeon Focus](docs/wiki/Dungeon-Focus-it.md) elenca quelli a rischio, con avvisi facoltativi su
-> di loro; quanto può mostrare dipende da ciò che il client lascia leggere a un addon. L'addon è controllato solo da test offline: la sonda M0 e le verifiche in gioco della
-> [M1](docs/checklists/M1.md), della [M2](docs/checklists/M2.md), della [M3](docs/checklists/M3.md), della
-> [M4](docs/checklists/M4.md), della [M5](docs/checklists/M5.md), della [M6](docs/checklists/M6.md), della
-> [M7](docs/checklists/M7.md) e della [M8](docs/checklists/M8.md) sono ancora aperte,
-> come il [controllo completo di rilascio](docs/checklists/release.md) (tutte in inglese). La
-> [sonda](docs/spike/README.md) (uno strumento di sviluppo, mai distribuito) verifica nel client vero quali dati di
-> threat WoW Forever dà a un addon, perché in alcune situazioni il client può nascondere i valori agli addon: il client e
-> le funzioni della threat, compreso se i loro valori sono segreti (P1–P4), quali unità e mob rispondono, gli eventi
-> della threat, i GUID e i ruoli (P5, P6, P9), gli eventi di combattimento e il damage meter (P7, P8), il costo del
-> campionamento, le restrizioni e cosa sopravvive a un ricaricamento (P10–P12). Perciò la
-> [verifica dell'MVP](docs/checklists/M4.md#12-mvp-check) non è ancora superata: aspetta quelle prove nel client vero.
+**Conosci la tua threat. Capisci i tuoi errori. Non perdere l'aggro.**
 
-[English](README.md) · [Roadmap](ROADMAP.md) · [Specifiche](docs/specs/README.md) ·
-[Architettura (in inglese)](docs/ARCHITECTURE.md) · [Decisioni](docs/adr/README.md) · [Manuale](docs/wiki/Home-it.md)
-([English](docs/wiki/Home.md))
+Azeroth Threatwarden è un misuratore di threat, un coach e un analizzatore di combattimenti per **World of Warcraft:
+Forever**. Mostra chi tiene ogni mob e con quanto margine, ti avvisa una volta prima che tu prenda l'aggro, suggerisce
+un'abilità che il tuo personaggio conosce davvero, mette la tua threat sulle sue targhe nemiche e registra i
+combattimenti di gruppo, così puoi rivederli e capire perché si è perso l'aggro. Ogni valore dice se è letto dal gioco,
+calcolato, stimato o previsto, e quando il gioco non dà un valore l'addon scrive *Sconosciuto* invece di indovinare.
+Funziona tutto nel tuo client: niente rete, niente messaggi tra addon, nulla scritto in chat.
 
-## Che aspetto ha
+[English](README.md) · [Manuale](docs/wiki/Home-it.md) · [Installazione](docs/wiki/Installation-it.md) ·
+[Architettura (in inglese)](docs/ARCHITECTURE.md) · [Decisioni](docs/adr/README.md) · [Roadmap](ROADMAP.md) ·
+[Changelog](CHANGELOG.md)
 
-Anteprime di progetto, non screenshot: disegnate dal layout e dai testi dell'addon, perché non è ancora stato provato
-in gioco ([tutte le anteprime: inglese e italiano, tre temi](docs/specs/mockups/previews/README.md)).
+> [!IMPORTANT]
+> **`v0.18.0`: costruita e provata offline, non ancora verificata in gioco.** Ogni funzione qui sotto è coperta da test
+> automatici su un client simulato, ma nessuna ha ancora girato nel client vero di WoW Forever. Leggi lo
+> [stato](#stato) prima di farci affidamento.
 
-![La finestra delle impostazioni in due colonne, tema Nebula](docs/specs/mockups/previews/settings-nebula-it.webp)
+## Indice
 
-![La pagina Info con i crediti, tema Warden](docs/specs/mockups/previews/about-warden-it.webp)
+- [Un giro dell'interfaccia](#un-giro-dellinterfaccia)
+- [Funzioni](#funzioni)
+- [Installazione](#installazione) · [Primi passi](#primi-passi) · [Manuale](#manuale)
+- [Stato](#stato)
+- [Ingegneria](#ingegneria)
+- [Contribuire](#contribuire) · [Licenza](#licenza) · [Crediti](#crediti)
 
-![Il monitor della threat con uno scontro inventato, tema Aurora](docs/specs/mockups/previews/monitor-values-aurora-it.webp)
+## Un giro dell'interfaccia
 
-![La striscia del Coach di un DPS, tema Nebula](docs/specs/mockups/previews/coach-dps-nebula-it.webp)
+![Un giro animato di undici viste: il monitor, un avviso di aggro, un consiglio tattico, le targhe, le icone di chiamata, il Dungeon Focus, il report, il replay, Analytics e i temi (anteprima di progetto)](docs/curseforge/09-tour.gif)
 
-## Funzioni previste
+<sub>*Anteprima di progetto, non uno screenshot. Le immagini di questa pagina sono in inglese; le anteprime in italiano,
+nei tre temi, sono nella [galleria completa](docs/specs/mockups/previews/README.md).*</sub>
 
-| Area | Cosa ottieni | Milestone |
-|---|---|---|
-| **Threat Monitor** | La threat di ogni membro del gruppo sul tuo target, il tank, la percentuale scalata (al 100% prendi l'aggro), il margine, il trend e uno stato chiaro: **Safe**, **Warning**, **Danger** o **Unknown** | M2 |
-| **Avvisi e Coach** | Avvisi prima di superare il tank, con cooldown e silenziamento rapido, mai in chat; brevi consigli con il loro motivo e una confidenza | M3 |
-| **Combat Report** | Ogni combattimento registrato mentre accade; alla fine superamenti di soglia, tempo in pericolo, cambi di tank | M4 (MVP) |
-| **Threat Timeline e Replay** | Come si è mossa la threat durante lo scontro, con play, pausa e salto; stime e buchi ben segnati | M5 |
-| **Threat Analytics** | Numeri descrittivi per scontro e tra scontri, ed esportazione da copiare; nessuna classifica accusatoria | M6 |
-| **Multi-target / Dungeon Focus** | I mob su cui il gruppo è più vicino a perdere l'aggro, se il client lo consente; dalla `v0.11.0` anche in una [finestra tutta loro](docs/wiki/Dungeon-Focus-it.md#una-finestra-tutta-loro), spenta di predefinito | M7, M11.1b |
-| **Zero-clutter** | La finestra si apre con il combattimento se vuoi, vista minima in combattimento, le parti che il tuo ruolo o gruppo non usa si fanno da parte e tornano con un clic | M9 (`v0.9.0`) |
-| **Perché abbiamo perso l'aggro?** | Una card per ogni presa del nemico da parte di un non tank, con ciò che è registrato e il collegamento al replay | M10 (`v0.10.0`) |
-| **Profili e Heatmap** | Preset per tank, DPS e healer; stati leggibili anche con il daltonismo | M8 |
+## Funzioni
 
-**In arrivo.** M9, M10, le finestre di M11 e i segnali di ruolo di M12 sono usciti come `v0.9.0`–`v0.12.0`. La
-`v0.15.0` accende le **targhe nemiche proprie** dell'addon, *Plateswarden*, con la tua threat su ogni targa (M14, M15;
-una cartella di addon a parte che si può togliere dalla lista AddOns del gioco,
-[ADR 0026](docs/adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)). Il conteggio del **pre-aggro** (M13) e
-la colonna **Time-to-Pull per mob** (M11) sono costruiti e ancora spenti. La `v0.16.0` aggiunge i **consigli per classe**: il Coach
-può nominare un'abilità che il personaggio conosce (M16; si spegne nella card *Advice*). La `v0.17.0` aggiunge i **consigli tattici** (M17; stessa card) e un consiglio corto su ogni targa in
-Attenzione o Pericolo (M15.7). La `v0.18.0` aggiunge le
-**icone di chiamata** con un glossario per i mob che il tank ha perso (M18; due interruttori nella card *Plateswarden*).
-La `v1.0.0` finale arriva dopo tutte le milestone.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-**Dati onesti.** Ogni numero è letto dal gioco, calcolato, stimato o previsto, e l'addon dice quale; quando il gioco
-non dà un valore, mostra *Unknown* invece di indovinare ([ADR 0003](docs/adr/0003-data-reliability-categories.md)).
+![Il monitor della threat: tank, percentuale, margine, tendenza e stato di ogni membro del gruppo (anteprima di progetto)](docs/curseforge/02-threat-monitor.jpg)
 
-**Privato per scelta.** Niente rete, niente messaggi tra addon, nulla in chat; le registrazioni restano sul tuo computer
-e puoi cancellarle ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
+**Monitor della threat.** La threat di tutti sul tuo bersaglio: il tank, la percentuale scalata (al 100 % prendi
+l'aggro), il margine, la tendenza e uno stato chiaro, **Sicuro**, **Attenzione**, **Pericolo** o **Sconosciuto**, con il
+motivo quando il gioco non dà un numero. `/atw demo` riproduce uno scontro inventato.
+[Di più](docs/wiki/Threat-Monitor-it.md)
 
-## Limiti
+</td>
+<td width="50%" valign="top">
 
-> **Nulla è stato verificato in gioco.** La sonda M0 non è stata eseguita, e nemmeno una checklist in gioco (M1–M8) o
-> il [controllo completo di rilascio](docs/checklists/release.md). Solo WoW Forever
-> (`## Interface: 16001`); nessun'altra versione è dichiarata.
+![Il Coach suggerisce un'interruzione che il personaggio conosce, con il cooldown e il motivo (anteprima di progetto)](docs/curseforge/03-coach-tactics.jpg)
 
-- L'addon mostra solo ciò che il gioco lascia leggere a un addon: percentuali, *solo stato*, o *Sconosciuto* con il
-  motivo.
-- Il monitor segue un solo nemico; quanti altri il Dungeon Focus può mostrare dipende dal client.
-- Sulle prestazioni ci sono solo stime offline. L'uso con altri addon non è stato provato.
-- Non verificati in gioco: le domande P1–P12 della sonda, le soglie predefinite (82 % e 91 %), il costo delle letture e
-  ciò che il client simulato suppone (calcolo della threat, valori segreti, riquadri del raid).
-- I segni della heatmap sui riquadri del raid sono spenti di partenza e non sono stati provati con i riquadri protetti
-  del gioco; spegnili se il gioco segnala un'azione bloccata.
+**Avvisi e Threat Coach.** Un avviso quando un rischio comincia, mai in chat, con cooldown e un tasto per silenziare.
+Il Coach dà un consiglio breve con il motivo e la confidenza, e nomina un'abilità di threat o tattica (*Interrompi*,
+*Controllalo*, *Indeboliscilo*) solo quando il gioco dice che il personaggio la conosce.
+[Di più](docs/wiki/Alerts-and-Coach-it.md)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+![Le targhe di Plateswarden con la threat del giocatore e un consiglio breve su ogni nemico (anteprima di progetto)](docs/curseforge/04-nameplates.jpg)
+
+**Targhe di Plateswarden.** Le targhe nemiche proprie dell'addon, con vita, barra di lancio, stato e percentuale della
+tua threat su ogni targa, e un consiglio su ogni targa in Attenzione o Pericolo. Una cartella a parte che puoi togliere
+per tenere le targhe del gioco. [Di più](docs/wiki/Plateswarden-it.md)
+
+</td>
+<td width="50%" valign="top">
+
+![Le icone di chiamata sui mob presi al tank, ognuna con un nome breve per chiamarla (anteprima di progetto)](docs/curseforge/05-call-icons.jpg)
+
+**Icone di chiamata.** Un mob che un non tank prende al tank riceve un'icona e un nome breve per chiamarlo in chat
+vocale. L'icona si sceglie dal mob stesso, quindi chi ha l'addon vede la stessa senza messaggi fra giocatori.
+[Di più](docs/wiki/Plateswarden-it.md)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+![Il Dungeon Focus elenca i mob del pull che il gruppo rischia di perdere, in una finestra tutta sua (anteprima di progetto)](docs/curseforge/06-dungeon-focus.jpg)
+
+**Dungeon Focus.** In un pull con più mob, quelli che il gruppo è più vicino a perdere, con avvisi facoltativi, nella
+scheda Monitor o in una finestra tutta loro. Quanti mob può seguire dipende da ciò che il client lascia leggere a un
+addon. [Di più](docs/wiki/Dungeon-Focus-it.md)
+
+</td>
+<td width="50%" valign="top">
+
+![Una card Aggro perso dopo lo scontro, con i fatti registrati e il collegamento al replay (anteprima di progetto)](docs/curseforge/07-aggro-lost.jpg)
+
+**Report e *Perché abbiamo perso l'aggro?*** Gli scontri in gruppo e in istanza si registrano sul tuo computer. Ogni
+report mostra i superamenti di soglia, il tempo in pericolo e i cambi di tank, più una card per ogni aggro perso con ciò
+che è stato registrato; la causa resta *non nota* se i dati non la mostrano. [Di più](docs/wiki/Combat-Reports-it.md)
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+![Il replay di uno scontro registrato: il grafico della threat con i suoi eventi, play, pausa e salto (anteprima di progetto)](docs/curseforge/08-combat-replay.jpg)
+
+**Timeline e replay.** Come si è mossa la threat durante uno scontro, con play, pausa, salto e passi fra gli eventi;
+buchi e stime si disegnano diversi dalle letture vere. [Di più](docs/wiki/Threat-Replay-it.md)
+
+</td>
+<td width="50%" valign="top">
+
+![Analytics della threat che confronta scontri contro lo stesso nemico (anteprima di progetto)](docs/specs/mockups/previews/analytics-compare-nebula-it.webp)
+
+**Analytics della threat ed esportazione.** Numeri descrittivi di uno scontro, confronti fra scontri contro lo stesso
+nemico (mediane e intervalli, nessuna classifica accusatoria) ed esportazione in testo o CSV che copi tu.
+[Di più](docs/wiki/Threat-Analytics-it.md)
+
+</td>
+</tr>
+</table>
+
+E inoltre: una vista di combattimento **zero-clutter** che nasconde ciò che al tuo ruolo non serve, i **profili di
+ruolo** per tank, guaritori e danno, la **heatmap** della threat, **tavolozze per il daltonismo**, tre temi (Nebula,
+Aurora e Warden) e un'interfaccia in **inglese e italiano**, dove una nuova lingua è un file e una riga
+([Tradurre](docs/wiki/Translating-it.md)).
+
+## Installazione
+
+Serve **World of Warcraft: Forever** (`## Interface: 16001`); nessun altro client è dichiarato.
+
+1. Scarica lo zip dell'[ultima release](https://github.com/Finland6738/azeroth-threatwarden/releases/latest)
+   (`AzerothThreatwarden-….zip`, non gli archivi *Source code*).
+2. Estrai le due cartelle, `AzerothThreatwarden` e `AzerothThreatwarden_Plateswarden`, in
+   `<WoW folder>/_forever_/Interface/AddOns/`.
+3. Attiva Azeroth Threatwarden nella lista AddOns del gioco. Togli la spunta a *Plateswarden* se preferisci le targhe
+   del gioco.
+
+Dettagli, aggiornamenti e installazione dal codice: [Installazione](docs/wiki/Installation-it.md).
+
+## Primi passi
+
+| Comando | Che cosa fa |
+|---|---|
+| `/atw` | mostra o nasconde la finestra (funziona anche `/threatwarden`) |
+| `/atw demo` | riproduce uno scontro inventato, per vedere il monitor senza gruppo |
+| `/atw settings` | apre la finestra delle Impostazioni |
+| `/atw mute` | silenzia gli avvisi fino alla fine dello scontro |
+| `/atw reports` | apre i report dei combattimenti |
+| `/atw replay` | riproduce l'ultimo scontro registrato |
+| `/atw focus` | apre il Dungeon Focus |
+| `/atw profile tank` | sceglie a mano un profilo di ruolo (`tank`, `healer`, `dps`, `auto`) |
+| `/atw pw` | spegne o riaccende Plateswarden |
+| `/atw debug` | apre un report diagnostico da incollare in una segnalazione |
+
+Il pulsante della minimappa e l'Addon Compartment aprono le stesse cose. Tutti i comandi: [Comandi](docs/wiki/Commands-it.md).
+
+## Manuale
+
+Il [wiki](docs/wiki/Home-it.md) è il manuale, in italiano e in [inglese](docs/wiki/Home.md):
+[Giro dell'interfaccia](docs/wiki/Interface-Tour-it.md) · [Monitor della threat](docs/wiki/Threat-Monitor-it.md) ·
+[Avvisi e Coach](docs/wiki/Alerts-and-Coach-it.md) · [Plateswarden](docs/wiki/Plateswarden-it.md) ·
+[Dungeon Focus](docs/wiki/Dungeon-Focus-it.md) · [Report](docs/wiki/Combat-Reports-it.md) ·
+[Replay](docs/wiki/Threat-Replay-it.md) · [Analytics](docs/wiki/Threat-Analytics-it.md) ·
+[Impostazioni](docs/wiki/Settings-it.md) · [Privacy e dati](docs/wiki/Privacy-and-Data-it.md) ·
+[Limiti e compatibilità](docs/wiki/Limits-and-Compatibility-it.md) ·
+[Segnalare un problema](docs/wiki/Reporting-Bugs-and-Feedback-it.md)
+
+## Stato
+
+**Ultima release: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)**
+(2026-12-08), che aggiunge le icone di chiamata. Le milestone da M1 a M18 sono costruite e pubblicate, e la sonda M0 è
+scritta; la `v1.0.0` è la prossima tappa della roadmap. La storia completa è nel [changelog](CHANGELOG.md) (in inglese).
+
+> [!WARNING]
+> **Nulla è stato ancora verificato nel gioco vero.** L'addon è controllato da test offline su un client simulato. La
+> [sonda M0](docs/spike/README.md), che chiede al client vero quali dati di threat dà a un addon, non è stata eseguita,
+> e nemmeno le checklist in gioco [da M1 a M18](docs/checklists/README.md) o il
+> [controllo completo di rilascio](docs/checklists/release.md) (tutte in inglese).
 
 | Voce | Test offline | Gioco vero |
 |---|---|---|
-| Client di destinazione identificato e documentato | solo dall'elenco delle API | non verificato |
-| Sonda delle API completata | strumento scritto | non eseguita |
-| API usate, verificate sul client | controllate sull'elenco | non verificate |
-| Threat Monitor in condizioni reali | provato | non verificato |
-| Dati sconosciuti e insufficienti gestiti | provato | non verificato |
-| Avvisi configurabili e non invadenti | provato | non verificato |
-| Nessun errore Lua | provato | non verificato |
-| Prestazioni in gruppo e raid | stime | non misurate |
-| Dati salvati con versione e migrazione | provato | non verificato |
-| Impostazioni che sopravvivono a reload e uscita | simulato | non verificato |
-| Limiti e compatibilità documentati | [pagina del manuale](docs/wiki/Limits-and-Compatibility-it.md) | da rileggere dopo le prove |
-| Pagina CurseForge senza promesse non verificate | [bozza](docs/curseforge.md) (in inglese) | non pubblicata |
+| Monitor, avvisi, Coach, registrazione, report, replay, analytics | provati | non verificati |
+| Plateswarden, consigli per classe e tattici, icone di chiamata | provati | non verificati |
+| Dati sconosciuti, segreti e mancanti gestiti | provato | non verificato |
+| Nessun errore Lua, nessun taint né azione bloccata | provato su una simulazione | non verificato |
+| Dati salvati con versione e migrazione; impostazioni che sopravvivono a `/reload` | provato | non verificato |
+| API del gioco usate | controllate sul dump delle API di Forever | non verificate |
+| Prestazioni in gruppo e raid | budget offline | non misurate |
 
-Dettagli: [Limiti e compatibilità](docs/wiki/Limits-and-Compatibility-it.md).
+In pratica:
 
-## Come è fatto
+- L'addon mostra solo ciò che il gioco lascia leggere a un addon: percentuali, *solo stato*, o *Sconosciuto* con il
+  motivo. Se il client nasconde la threat in alcune situazioni, quelle parti lo dicono invece di mostrare un numero.
+- Le soglie predefinite (Attenzione 82 %, Pericolo 91 %) e la frequenza di lettura sono provvisorie finché la sonda
+  non avrà girato.
+- Che due giocatori vedano davvero la stessa icona di chiamata sullo stesso mob non è stato provato.
+- Due parti finite restano spente fino alle loro verifiche: il tempo *Pull in* per mob e il conteggio del pre-aggro.
+- I segni della heatmap sui riquadri del raid sono spenti di partenza; spegnili se il gioco segnala un'azione bloccata.
 
-- Target: WoW Forever, `## Interface: 16001`; Lua 5.1 con Ace3 incorporato.
-- Threat letta solo dall'API della threat del gioco, su eventi e con un campionamento limitato in combattimento.
-- Inglese predefinito, italiano dalla prima versione; un'altra lingua è un file e una riga del TOC, anche parziale
-  ([Tradurre](docs/wiki/Translating-it.md)).
-- Lo stile della famiglia di addon del proprietario (Finland Dragon Credit Points, Azeroth Accord), con un tema
-  **Warden** ricavato dal logo.
-- Test offline con un client finto e combattimenti scriptati.
+Tutto il resto: [Limiti e compatibilità](docs/wiki/Limits-and-Compatibility-it.md).
+
+## Ingegneria
+
+Un addon di WoW gira dentro un client che non si può avviare in CI, su un'API che può nascondere i propri valori. Il
+progetto è costruito attorno a questo limite: una sola porta controllata verso il gioco, valori che portano con sé la
+loro affidabilità e un client simulato che permette di provare ogni funzione prima che arrivi a un giocatore.
+
+### L'architettura in breve
+
+```mermaid
+flowchart LR
+    GAME["Client di WoW Forever<br/>eventi e API"]
+    COMPAT["Core/Compat<br/>l'unica porta verso il gioco,<br/>guardia dei valori segreti"]
+    SCAN["ThreatScanner<br/>eventi + tick limitato"]
+    MOBS["MobTracker<br/>rotazione con budget"]
+    PLATES["Registro delle targhe"]
+    MODEL["ThreatModel + Calc<br/>ogni valore con<br/>la sua categoria"]
+    STATE["ThreatState<br/>Sicuro / Attenzione /<br/>Pericolo / Sconosciuto"]
+    BUS(("Bus"))
+    VIEWS["Viste UI<br/>monitor, focus, report"]
+    COACH["Avvisi + Coach"]
+    REC["Recorder"]
+    PW["Plateswarden<br/>addon modulo"]
+    SV[("SavedVariables<br/>schema con versione")]
+
+    GAME --> COMPAT
+    COMPAT --> SCAN --> MODEL --> STATE --> BUS
+    COMPAT --> MOBS --> BUS
+    COMPAT --> PLATES --> PW
+    BUS --> VIEWS
+    BUS --> COACH
+    BUS --> REC --> SV
+```
+
+- **Strati.** `Core/` è l'infrastruttura (Compat, Bus, Scheduler, Config, Locale, interruttori delle funzioni), `Data/`
+  è la logica senza frame, `UI/` sono le viste senza chiamate al gioco. I moduli parlano attraverso un bus di eventi
+  interno che non alloca nulla a ogni emissione e rifiuta argomenti segreti.
+- **Dimensioni.** Circa 47.000 righe di Lua 5.1 in 74 file fra l'addon e il suo modulo Plateswarden, con Ace3
+  incorporato.
+- **Interruttori.** Le parti non finite stanno dietro `Core/Features.lua`, così una release non porta mai mezza
+  funzione ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)).
+- **I dati salvati** hanno una versione di schema e una migrazione idempotente per ogni cambiamento, ciascuna provata
+  partendo dai dati della versione precedente
+  ([ADR 0005](docs/adr/0005-embedded-ace3-savedvariables-and-schema-versions.md)).
+
+Il progetto completo: [ARCHITECTURE.md](docs/ARCHITECTURE.md) (in inglese).
+
+### Dati onesti
+
+Ogni valore che l'addon mostra, registra o riporta ha una di cinque categorie
+([ADR 0003](docs/adr/0003-data-reliability-categories.md)):
+
+| Categoria | Significato | Esempio |
+|---|---|---|
+| **Rilevato** | letto da un'API o da un evento | la percentuale di threat di un'unità |
+| **Calcolato** | derivato da valori rilevati | il margine sul tank |
+| **Stimato** | da campioni incompleti | la tendenza degli ultimi secondi |
+| **Previsto** | la proiezione di una tendenza | *può prendere l'aggro in circa 2 s* |
+| **Ipotesi** | un'interpretazione che non si può dimostrare | che cosa *probabilmente* significa un calo di threat visto nei campioni |
+
+Un valore che il client nasconde, rifiuta o lascia scadere diventa uno stato esplicito (*Sconosciuto*, *Non
+disponibile*, *Dati insufficienti*) con il suo motivo. Il modello dei dati tiene la categoria accanto a ogni valore,
+così la tengono anche registrazioni e report.
+
+### Una sola porta verso il gioco
+
+- Solo `Core/Compat.lua` nomina un'API del gioco; un test esamina ogni altro file e fallisce se lo fa
+  (`Tests/test_api_boundary.lua`).
+- Ogni API è controllata su un dump delle API del client di WoW Forever
+  ([ADR 0002](docs/adr/0002-wow-forever-target-and-api-dump.md)); il client finto cita le voci del dump che imita e,
+  dove il dump c'è, rifiuta i nomi di eventi che il client non ha.
+- I valori segreti non si leggono mai: ogni risposta passa prima da `issecretvalue`. Un valore segreto può solo essere
+  passato, senza leggerlo, a un widget del gioco che lo mostra, come una barra della vita
+  ([ADR 0024](docs/adr/0024-secret-values-may-be-handed-to-display-widgets-unread.md)).
+- Un'API mancante spegne una funzione, non l'addon.
+
+### Privato per scelta
+
+Niente rete, niente messaggi tra addon, nulla in chat
+([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)). Le registrazioni restano sul tuo computer e puoi
+cancellarle; i dati escono dal gioco solo quando copi tu un'esportazione
+([ADR 0018](docs/adr/0018-analytics-and-export-are-computed-in-memory-and-leave-only-through-a-copy-box.md)). Anche le
+icone di chiamata condivise non hanno bisogno di messaggi: l'addon di ogni giocatore ricava la stessa icona dal mob
+([ADR 0027](docs/adr/0027-call-icons-are-chosen-from-the-mobs-identity-never-sent.md)).
+
+### Test
+
+Il gioco non può girare in CI, quindi l'addon gira su un client simulato
+([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)):
+
+- **3.246 test offline** nella suite rapida (77 file, tutti superati su `main`), più 13 file di scenari lunghi,
+  eseguono il vero codice dell'addon su Lua 5.1 attraverso
+  [lupa](https://github.com/scoder/lupa), su un client finto di 16 moduli: frame, timer, unità, threat, valori segreti,
+  targhe, incantesimi, combattimento, riquadri del raid e taint.
+- **Scontri scriptati** (`Tests/lib/fight.lua`) descrivono chi ha quanta threat e quando, la morte del tank, un mob che
+  sparisce o cambia GUID.
+- **Scenari lunghi** (`Tests/long/`, 13 file) fanno girare ore di tick di combattimento in un raid da 40, la
+  registrazione con l'archivio al limite, replay, esportazione e un `/reload`, e fanno rispettare i budget di
+  prestazioni qui sotto. Girano a ogni modifica della pipeline e ogni lunedì.
+- **Controlli della CI.** Ogni pull request deve superare *Tests* (documentazione, collegamenti e controllo della
+  privacy, l'addon della sonda, il contenuto del pacchetto di rilascio e i test) e la *Docs rule*, che rifiuta una
+  modifica al codice senza changelog e documentazione. Le action di terze parti sono fissate a un commit SHA.
+
+### Budget di prestazioni
+
+Misurati offline sul client finto, dove una regressione fa fallire la build; il costo nel gioco vero aspetta la sonda.
+
+| Che cosa | Budget | Misurato quando è stato fissato |
+|---|---|---|
+| Un tick del monitor in un raid da 40 | 220.000 istruzioni della VM Lua, 48 byte allocati | 156.000–168.000 istruzioni, 14–27 byte |
+| La threat su 40 targhe nemiche per un secondo | entro un tick del monitor, nessuna allocazione dopo il riscaldamento | entro il budget |
+| Lavoro pesante fuori dai tick (report, analytics) | 1.000.000 di istruzioni per frame, a fette ([ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)) | entro il budget |
+| Memoria dopo il caricamento | 5.400 KB, librerie comprese | 4.129 KB (2026-12-04) |
+
+La threat si legge solo in combattimento, su tick con nome e limitati fra 1 e 10 Hz; nulla gira su un `OnUpdate` fisso.
+
+### Come si lavora
+
+- **Prima le specifiche.** Una [specifica originale](docs/specs/source-specification.md) e undici documenti di
+  specifica dettagliata (in italiano) dicono che cosa fa l'addon; le domande aperte sono tenute con una risposta
+  proposta nella [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md).
+- **Decisioni scritte.** [27 ADR](docs/adr/README.md) (in inglese) spiegano perché è costruito così; una decisione che
+  cambia riceve un aggiornamento datato, mai una riscrittura silenziosa.
+- **Milestone a piccoli passi.** La [roadmap](ROADMAP.md) divide diciannove milestone (M0–M18) in passi piccoli, ognuno
+  un branch e una pull request (più di 170 finora), unito in un solo commit e portato su `main` solo dopo che la CI
+  passa ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
+- **Release da un tag.** Un tag costruisce il pacchetto con il packager di BigWigs, ne controlla il contenuto e
+  pubblica una GitHub Release con le note prese dal changelog ([Releasing](docs/RELEASING.md), in inglese).
+- **Documentazione come codice.** Il wiki è generato da [`docs/wiki/`](docs/wiki/Home-it.md) e un controllo verifica che
+  ogni pagina abbia la sua gemella italiana; le anteprime di progetto sono disegnate dal tema e dai testi dell'addon da
+  `tools/make_mockups.py`.
+
+## Sviluppo
+
+```bash
+python -I -X utf8 tools/fetch_libs.py          # le librerie incorporate, fissate in .pkgmeta, mai nel repository
+python -I -X utf8 tools/check_docs.py          # documentazione, collegamenti, privacy, TOC e pacchetto
+python -m pip install --user lupa==2.8         # una volta
+python -X utf8 Tests/run_tests.py              # i test offline (con --long anche gli scenari lunghi)
+```
+
+Vedi [CONTRIBUTING](CONTRIBUTING.md#4-checks-and-tests), [Releasing](docs/RELEASING.md) e il
+[materiale di terze parti](docs/third-party.md) (in inglese).
 
 ## Contribuire
 
-Vedi [CONTRIBUTING.md](CONTRIBUTING.md) (in inglese). Issue, pull request e documentazione pubblica sono in inglese; le
-specifiche sono in italiano.
+Segnalazioni di problemi, resoconti di prove in gioco e idee sono benvenuti: vedi [CONTRIBUTING.md](CONTRIBUTING.md) e
+il [Codice di condotta](CODE_OF_CONDUCT.md) (in inglese). Issue, pull request e documentazione pubblica sono in inglese;
+le specifiche sono in italiano.
 
 ## Licenza
 
-[GNU GPL v3.0](LICENSE), per codice e documentazione. World of Warcraft è un marchio di Blizzard Entertainment, Inc.;
-questo è un progetto indipendente di fan, non affiliato né approvato da Blizzard.
+[GNU GPL v3.0](LICENSE), per codice e documentazione ([ADR 0011](docs/adr/0011-license-gpl-3.md)). World of Warcraft è
+un marchio di Blizzard Entertainment, Inc.; questo è un progetto indipendente di fan, non affiliato né approvato da
+Blizzard.
 
 ## Crediti
 
 - **Creato e disegnato da Finland.**
 - **Fatto con la gilda italiana NEBULA** ([la pagina della gilda](https://nebula-community.github.io/giochi/wow-forever/)).
   Il logo NEBULA è usato con il permesso della gilda.
+- Librerie, font e le loro licenze: [materiale di terze parti](docs/third-party.md).
 - Sostieni il progetto su [Ko-fi](https://ko-fi.com/finland6738); segnala un problema o proponi un'idea nelle
   [issue](https://github.com/Finland6738/azeroth-threatwarden/issues).

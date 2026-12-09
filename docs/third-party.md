@@ -4,9 +4,20 @@
 > ([ADR 0012](adr/0012-reuse-accord-and-unspoken-foundations.md)).
 
 The addon is GPL-3.0 ([LICENSE](../LICENSE), [ADR 0011](adr/0011-license-gpl-3.md)). This page records where every
-library, font and picture that ships in the package comes from and under which licence. It is the single place to update
-when one is added: `tools/check_addon.py` fails when a file of `AzerothThreatwarden/Media/` is not named here or a font
-folder has no licence text.
+library, font and picture that ships in the package comes from and under which licence, and what the documentation
+images and the development tools are made with. It is the single place to update when one is added:
+`tools/check_addon.py` fails when a file of `AzerothThreatwarden/Media/` is not named here or a font folder has no
+licence text.
+
+| Section | What it covers | Shipped in the package |
+|---|---|---|
+| [Libraries](#libraries-azeroththreatwardenlibs-fetched-never-committed) | Ace3, LibDataBroker, LibDBIcon | yes |
+| [Fonts](#fonts-azeroththreatwardenmediafonts) | Outfit, JetBrains Mono, Orbitron | yes |
+| [Textures and icons](#textures-and-icons-azeroththreatwardenmedia) | drawn from code for this addon | yes |
+| [Logos](#logos-azeroththreatwardenmedia) | the addon's logo, the NEBULA logos | yes |
+| [Game art](#game-art) | none copied | — |
+| [Documentation images](#documentation-images) | design previews, CurseForge gallery, animated tour | no |
+| [Development tools](#development-tools) | what builds, tests and packages the addon | no |
 
 ## Libraries (`AzerothThreatwarden/Libs/`, fetched, never committed)
 
@@ -65,3 +76,24 @@ The `assets/` folder holds the source pictures only and is never part of the pac
 
 No Blizzard artwork is copied into the repository. Game textures and fonts are referenced by name at run time only,
 never shipped as files.
+
+## Documentation images
+
+The design previews ([`docs/specs/mockups/`](specs/mockups/README.md)), the CurseForge gallery
+([`docs/curseforge/`](curseforge/README.md)) and the animated tour are made by `tools/make_mockups.py`,
+`tools/make_curseforge.py` and `tools/make_animation.py` from the addon's own layout, theme colours and texts, the fonts
+above, the addon's icon sheets and the logos of [`assets/`](../assets/) (the NEBULA logos with the guild's permission).
+They contain no game artwork, and every player, realm and mob in them is invented
+([ADR 0013](adr/0013-design-previews-original-art-invented-data.md)). They are covered by the GPL-3.0 like the rest of
+the documentation, except the NEBULA logos as said above.
+
+## Development tools
+
+Used to build, test and package the addon; none of them is part of the package, and each keeps its own licence.
+
+| Tool | Used for |
+|---|---|
+| [lupa](https://github.com/scoder/lupa) (pinned `2.8`) | running the addon's Lua 5.1 code in the offline tests ([ADR 0010](adr/0010-offline-tests-with-lupa-and-a-mock-client.md)) |
+| [BigWigs packager](https://github.com/BigWigsMods/packager) | building the release zip in the *Release* workflow ([Releasing](RELEASING.md)) |
+| [Pillow](https://python-pillow.org/) | the textures of `tools/make_media.py` and the documentation images |
+| Headless Chrome or Edge | rendering the design previews (`tools/make_mockups.py`) |

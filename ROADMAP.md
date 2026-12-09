@@ -4,6 +4,19 @@ This page is the short version and the rules every step follows. **The developme
 [docs/roadmap/](docs/roadmap/README.md)**, one file per milestone, with the model and effort of the session that runs
 each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-quality-probe-release.md) (Italian).
 
+## Where things stand (2026-12-09)
+
+- **Built and released:** M1–M18, as `v0.1.0`–`v0.18.0` (M13 and M14 together in `v0.14.0`, so there is no
+  `v0.13.0`); the MVP is `v0.4.0`, the latest release is
+  [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0) (2026-12-08).
+- **Built and switched off:** the time to pull per mob (M11, `timetopull`) and the pre-aggro count (M13, `preaggro`).
+- **Waiting for the real client:** the M0 probe (written, not run), the in-game checklists of M1–M18
+  ([docs/checklists/](docs/checklists/README.md)) and the [full release check](docs/checklists/release.md); until then
+  every release says what is not verified in the game.
+- **Next:** `v1.0.0`, which follows M18 ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)).
+
+The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
+
 ## Milestones
 
 | Milestone | Branch prefix | Content | Exit criterion | Release |
@@ -28,51 +41,6 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
 | **[M17 – Tactical advice](docs/roadmap/M17-tactical-advice.md)** | `step/m17-…` | **Feasibility first**: control (stun, root, slow, crowd control), interrupt and silence with known abilities; where to stand only as far as the game lets an addon know; patrols and enemy distances stay not feasible | every advice names a known ability and shows what is not known | `v0.17.0` |
 | **[M18 – Call icons](docs/roadmap/M18-call-icons.md)** | `step/m18-…` | **Feasibility first**: on each engaged mob that a non-tank took from the tank, a **call icon** of our own (never a game icon or raid marker), different from the other loose mobs, chosen **from the mob itself** so everyone with Threatwarden sees the same icon with no messages ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)); it goes when the tank takes the mob back; a **glossary** of short names in English and Italian for voice chat | two players see the same icons on the same loose mobs, no icon guessed | `v0.18.0` |
 
-**Status (2026-11-29):** M1–M8 are complete in code and released as `v0.1.0`–`v0.8.0` (the MVP is `v0.4.0`). M0 waits
-for the owner's runs in the real client (M0.7), as do the in-game checklists M1–M8 and the
-[full release check](docs/checklists/release.md); their exit criteria and the
-[MVP check](docs/checklists/M4.md#12-mvp-check) are open. The owner answered
-[SPEC-09 Q31](docs/specs/SPEC-09-risks-open-questions.md) with a release candidate: [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1)
-is out as a pre-release, and the final `v1.0.0` waits for those runs (blockers: Q38).
-
-**After `v1.0.0` (owner's decision of 2026-11-29):** the owner's five post-1.0 ideas are milestones **M9–M13**, in the
-order E, D, A, B, C ([SPEC-09 Q39](docs/specs/SPEC-09-risks-open-questions.md)). They are built now, one step at a
-time, each behind its own switch in `Core/Features.lua`, **off** on `main`; every `M<N>.R` waits for the tag `v1.0.0`
-and the previous release, and the coordinator skips it meanwhile and goes on with the next milestone. M13 starts with a
-feasibility check and may close there as *not feasible*.
-
-**2026-12-06 (plan):** by the owner's decisions after comparing the plates with their mockup, **M15.7** puts its own
-short advice on every plate in WARNING or DANGER (SPEC-00 D61, [SPEC-09 Q82](docs/specs/SPEC-09-risks-open-questions.md)),
-and milestone **M18** adds call icons with a glossary (D62, open questions Q100–Q103). Order of the chain (D63):
-M15.7 (done, 2026-12-06), then M17.2–M17.6, then M18; every release waits for the owner's word; `v1.0.0` follows M18.
-
-**2026-12-08:** `v0.18.0` turns `callicons` **on**, by the owner's word, before probe P17 and the M18 checklist
-([SPEC-09 Q112](docs/specs/SPEC-09-risks-open-questions.md)).
-
-**2026-12-07:** `v0.17.0` turns `tactics` **on**, by the owner's word, before probe P16 and the M17 checklist
-([SPEC-09 Q106](docs/specs/SPEC-09-risks-open-questions.md)).
-
-**2026-12-06:** `v0.16.0` turns `classadvice` **on**, by the owner's word, before probe P15 and the M16 checklist
-([SPEC-09 Q90](docs/specs/SPEC-09-risks-open-questions.md)).
-
-**2026-12-04:** `v0.15.0` turns `plates` and `platethreat` **on**, by the owner's decision, before probe P14 and the
-M14 and M15 checklists ([SPEC-09 Q89](docs/specs/SPEC-09-risks-open-questions.md)).
-
-**2026-12-03:** M13 and M14 came out together as `v0.14.0`, with `preaggro` and `plates` **off**; there is no `v0.13.0`
-([SPEC-09 Q79](docs/specs/SPEC-09-risks-open-questions.md)).
-
-**2026-12-02:** the owner asked for Threatwarden's own nameplates and for advice by class and known abilities:
-milestones **M14–M17**, each behind its own switch, released as `v0.14.0`–`v0.17.0`; `v1.0.0` follows M17
-([SPEC-09 Q60–Q66](docs/specs/SPEC-09-risks-open-questions.md)). M13.3 waits for the nameplate layer of M14.3.
-
-**2026-12-01:** `v1.0.0` will follow all the milestones; M11 came out as
-[`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0), with the *Pull in* column off
-([SPEC-09 Q55](docs/specs/SPEC-09-risks-open-questions.md)). This replaces the waits for `v1.0.0` above.
-
-**2026-11-30:** M10 came out early too, as [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) ([SPEC-09 Q49](docs/specs/SPEC-09-risks-open-questions.md)).
-
-**2026-11-30:** M9 came out early as [`v0.9.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0), with its switch on, so `v1.0.0` includes it ([SPEC-09 Q47](docs/specs/SPEC-09-risks-open-questions.md)).
-
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
 Since 2026-12-01 `v1.0.0` follows every milestone, M13 included, and M11–M13 are released as `v0.11.0`–`v0.13.0`
@@ -93,3 +61,53 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
    squashes the step into one noreply commit, pushes, opens the pull request, waits for CI and fast-forwards `main`
    ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)). The wiki is published automatically after the merge.
 6. The pull request says honestly what was **not** verified in the real client.
+
+## Decision log
+
+The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
+earlier one.
+
+**2026-12-08:** `v0.18.0` turns `callicons` **on**, by the owner's word, before probe P17 and the M18 checklist
+([SPEC-09 Q112](docs/specs/SPEC-09-risks-open-questions.md)).
+
+**2026-12-07:** `v0.17.0` turns `tactics` **on**, by the owner's word, before probe P16 and the M17 checklist
+([SPEC-09 Q106](docs/specs/SPEC-09-risks-open-questions.md)).
+
+**2026-12-06:** `v0.16.0` turns `classadvice` **on**, by the owner's word, before probe P15 and the M16 checklist
+([SPEC-09 Q90](docs/specs/SPEC-09-risks-open-questions.md)).
+
+**2026-12-06 (plan):** by the owner's decisions after comparing the plates with their mockup, **M15.7** puts its own
+short advice on every plate in WARNING or DANGER (SPEC-00 D61, [SPEC-09 Q82](docs/specs/SPEC-09-risks-open-questions.md)),
+and milestone **M18** adds call icons with a glossary (D62, open questions Q100–Q103). Order of the chain (D63):
+M15.7 (done, 2026-12-06), then M17.2–M17.6, then M18; every release waits for the owner's word; `v1.0.0` follows M18.
+
+**2026-12-04:** `v0.15.0` turns `plates` and `platethreat` **on**, by the owner's decision, before probe P14 and the
+M14 and M15 checklists ([SPEC-09 Q89](docs/specs/SPEC-09-risks-open-questions.md)).
+
+**2026-12-03:** M13 and M14 came out together as `v0.14.0`, with `preaggro` and `plates` **off**; there is no `v0.13.0`
+([SPEC-09 Q79](docs/specs/SPEC-09-risks-open-questions.md)).
+
+**2026-12-02:** the owner asked for Threatwarden's own nameplates and for advice by class and known abilities:
+milestones **M14–M17**, each behind its own switch, released as `v0.14.0`–`v0.17.0`; `v1.0.0` follows M17
+([SPEC-09 Q60–Q66](docs/specs/SPEC-09-risks-open-questions.md)). M13.3 waits for the nameplate layer of M14.3.
+
+**2026-12-01:** `v1.0.0` will follow all the milestones; M11 came out as
+[`v0.11.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.11.0), with the *Pull in* column off
+([SPEC-09 Q55](docs/specs/SPEC-09-risks-open-questions.md)). This replaces the waits for `v1.0.0` below.
+
+**2026-11-30:** M10 came out early too, as [`v0.10.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.10.0) ([SPEC-09 Q49](docs/specs/SPEC-09-risks-open-questions.md)).
+
+**2026-11-30:** M9 came out early as [`v0.9.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.9.0), with its switch on, so `v1.0.0` includes it ([SPEC-09 Q47](docs/specs/SPEC-09-risks-open-questions.md)).
+
+**2026-11-29 (after `v1.0.0`, owner's decision):** the owner's five post-1.0 ideas are milestones **M9–M13**, in the
+order E, D, A, B, C ([SPEC-09 Q39](docs/specs/SPEC-09-risks-open-questions.md)). They are built now, one step at a
+time, each behind its own switch in `Core/Features.lua`, **off** on `main`; every `M<N>.R` waits for the tag `v1.0.0`
+and the previous release, and the coordinator skips it meanwhile and goes on with the next milestone. M13 starts with a
+feasibility check and may close there as *not feasible*.
+
+**2026-11-29 (status):** M1–M8 are complete in code and released as `v0.1.0`–`v0.8.0` (the MVP is `v0.4.0`). M0 waits
+for the owner's runs in the real client (M0.7), as do the in-game checklists M1–M8 and the
+[full release check](docs/checklists/release.md); their exit criteria and the
+[MVP check](docs/checklists/M4.md#12-mvp-check) are open. The owner answered
+[SPEC-09 Q31](docs/specs/SPEC-09-risks-open-questions.md) with a release candidate: [`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1)
+is out as a pre-release, and the final `v1.0.0` waits for those runs (blockers: Q38).

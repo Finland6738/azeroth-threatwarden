@@ -1,12 +1,11 @@
 # Azeroth Threatwarden Architecture
 
-This document describes how the addon is built and where each later milestone plugs in. It follows the model of
-Azeroth Unspoken's `docs/ARCHITECTURE.md` ([ADR 0012](adr/0012-reuse-accord-and-unspoken-foundations.md)). It was
-written in step **M1.1**; since **M1.2** the addon has its skeleton (TOC, libraries, `Core/Init.lua`,
-`Core/Features.lua`, `Core/Locale.lua`, `Locales/`), since **M1.3** its offline tests on a mock client (`Tests/`), and
-everything else below is the design that M1 builds and later milestones extend. Parts that are not there yet are marked
-*planned*; parts whose behaviour depends on the M0 probe results are marked **[probe Pn]**. The detailed specification
-is in Italian: [SPEC-01](specs/SPEC-01-platform-architecture.md) (modules, Bus events, Compat), [SPEC-02](specs/SPEC-02-data-model-storage.md)
+This document describes how the addon is built: its modules, how a threat reading travels from the client to the
+screen, what it saves, and where a new module plugs in. It follows the model of Azeroth Unspoken's
+`docs/ARCHITECTURE.md` ([ADR 0012](adr/0012-reuse-accord-and-unspoken-foundations.md)). It was first written in step
+**M1.1** as the design of M1 and has grown with every milestone; as of `v0.18.0` every module below is in the code, and
+[§6](#6-how-the-milestones-built-it) says which milestone added what. Parts whose behaviour depends on the M0 probe
+results are marked **[probe Pn]**. The detailed specification is in Italian: [SPEC-01](specs/SPEC-01-platform-architecture.md) (modules, Bus events, Compat), [SPEC-02](specs/SPEC-02-data-model-storage.md)
 (data), [SPEC-03](specs/SPEC-03-threat-monitor-ui.md) (window and commands) and [ui-style](specs/ui-style.md) (look).
 The reasons behind the choices are in the [ADRs](adr/README.md).
 
@@ -17,7 +16,7 @@ The reasons behind the choices are in the [ADRs](adr/README.md).
 3. [Flow of a threat update](#3-flow-of-a-threat-update)
 4. [Data and SavedVariables](#4-data-and-savedvariables)
 5. [Extension points](#5-extension-points)
-6. [What is planned and not there yet](#6-what-is-planned-and-not-there-yet)
+6. [How the milestones built it](#6-how-the-milestones-built-it)
 7. [What waits for the probe](#7-what-waits-for-the-probe)
 
 ## 1. Overview
@@ -25,8 +24,9 @@ The reasons behind the choices are in the [ADRs](adr/README.md).
 The addon is a pipeline: the **client** raises events and answers API calls; **Compat** is the only door to it and
 says what is available, missing or secret; the **Scanner** reads threat on events and on a bounded combat tick; the
 **Model** turns readings into records that carry their reliability category; **ThreatState** decides SAFE, WARNING,
-DANGER or UNKNOWN; the **views**, **Alerts** and the **Recorder** listen on the internal **Bus**. Nothing leaves the
-computer.
+DANGER or UNKNOWN; the **views**, **Alerts** and the **Recorder** listen on the internal **Bus**. Beside them, the
+**plate registry** follows the visible nameplates, and the **Plateswarden** module addon draws its own plates from it.
+Nothing leaves the computer.
 
 ```mermaid
 flowchart LR
@@ -46,13 +46,14 @@ flowchart LR
         DIAG["Diagnostics<br/>/atw debug"]
     end
 
-    subgraph Data["Data/ (planned, M2–M7)"]
+    subgraph Data["Data/"]
         TT["TargetTracker"]
         SCAN["ThreatScanner"]
         MODEL["ThreatModel + ThreatCalc<br/>records, categories"]
         STATE["ThreatState<br/>SAFE/WARNING/DANGER/UNKNOWN"]
         ALR["Alerts + Coach (M3)"]
         REC["Recorder, Session, Storage (M4)"]
+        PLR["Plates + PlateThreat<br/>nameplate registry (M14, M15)"]
     end
 
     subgraph UI["UI/"]
@@ -60,6 +61,10 @@ flowchart LR
         WIN["Window, Launcher"]
         LIST["ThreatList (M2)"]
         SET["Settings, About"]
+    end
+
+    subgraph PWM["AzerothThreatwarden_Plateswarden/ (module addon)"]
+        PWUI["Plates, PlateParts,<br/>PlateThreat, CallIcon"]
     end
 
     SV[("SavedVariables<br/>AzerothThreatwardenDB<br/>AzerothThreatwardenCharDB")]
@@ -71,6 +76,7 @@ flowchart LR
     COMPAT --> SCAN
     SCHED --> SCAN
     TT --> SCAN --> MODEL --> STATE
+    COMPAT --> PLR --> PWUI
     STATE --> BUS
     BUS --> LIST
     BUS --> ALR
@@ -142,7 +148,17 @@ copied from Azeroth Accord and renamed; each copied file says so in its header.
 | `Data/Metrics.lua`, `Data/Compare.lua`, `UI/Analytics.lua`, `Data/Export.lua`, `UI/ExportBox.lua` | read-only analytics computed in memory: the metrics of one fight with the report's own cells and `Report.Walk` (plus time with a unit in Warning or Danger, changes of the enemy's holder, the threat closest to the tank, unstable intervals, risk situations per minute), *Insufficient data* under half the samples readable; comparisons of fights against the same enemy with medians and ranges, paused in combat; the *Analytics* page and card of the Reports tab; the export as text or CSV in a read-only copy box, names replaceable ([SPEC-06](specs/SPEC-06-analytics-export.md), Italian; [ADR 0018](adr/0018-analytics-and-export-are-computed-in-memory-and-leave-only-through-a-copy-box.md)) | the metrics `Data/Metrics.lua` since M6.2 (with a `holder` hook added to `Report.Walk`); the comparison `Data/Compare.lua` since M6.3 (with the main enemy and the player's role in the headers of `Storage.List`); the view `UI/Analytics.lua` since M6.4; the export `Data/Export.lua` and `UI/ExportBox.lua` since M6.5 (their read-only field is `Widgets.CopyArea`, shared with the diagnostic box); switches `analytics`, `export`, on since `v0.6.0` |
 | `Data/MobRisk.lua`, `Data/MobTracker.lua`, `UI/FocusList.lua` | the other mobs of a pull, read on a tick of their own at 2 Hz in a bounded rotation (at most 8 mobs, 40 reads per tick, 10 units per mob), keyed by GUID, with a *reach* that drops to focus and boss, or to the target only, with its reason; the state and reason of each mob; the pull bar and the Dungeon Focus list in the Monitor tab, a click pinning the monitor's mob (`TargetTracker.Pin`); alerts on other mobs with `alerts.onlyTarget` off; nothing recorded ([SPEC-07 §0–§2](specs/SPEC-07-multi-target-heatmap-profiles.md), Italian; [ADR 0019](adr/0019-other-mobs-are-read-by-a-separate-budgeted-rotation-and-only-shown.md)) | the tracker and the risk since M7.2, the view since M7.3, the alerts about other mobs since M7.4 (switch `multitarget`, on since `v0.7.0`; a conditional go before the probe) |
 | `Data/Profiles.lua`, `UI/RaidOverlay.lua` | role profiles (`tank`, `healer`, `damager`) as copies of a fixed list of settings, applied onto the live settings out of combat and chosen from the assigned role; the heat of the monitor rows; marks over the game's raid frames through a detached overlay that only reads their geometry out of combat; the colour-blind palettes and the marks modes ([SPEC-07 §3–§6](specs/SPEC-07-multi-target-heatmap-profiles.md), Italian; [ADR 0020](adr/0020-role-profiles-are-copies-of-chosen-settings-applied-onto-the-live-settings.md), [ADR 0021](adr/0021-raid-frames-are-only-overlaid-never-touched.md)) | the profiles since M8.2 (switch `profiles`, on since `v0.8.0`); the heat of the rows and the overlay since M8.3 (switch `heatmap`, on since `v0.8.0`); the palettes and the marks since M8.4 (switch `accessibility`, on since `v0.8.0`) |
-| `Data/AggroLoss.lua` | the model of the *Aggro lost* cards: one entry per aggro loss of a recorded fight, built with the report from the same decoding and walk, with only recorded and calculated facts, the gaps and their reasons, and the cause always Not available; the monitor's regression (`ThreatCalc.Fit`) and the timeline's segment rule (`Timeline.Segment`) are used, not copied ([SPEC-05 §11](specs/SPEC-05-recording-report-replay.md#11-aggro-lost-m10), Italian) | M10.2, behind the switch `aggrolost` (off until `v1.2.0`); the card in M10.3 |
+| `Data/Clutter.lua` | the rules of zero-clutter: which parts of the compact Monitor view are shown, out or waiting, and why ([SPEC-03 §7](specs/SPEC-03-threat-monitor-ui.md), Italian) | M9.2 (switch `zeroclutter`, on since `v0.9.0`) |
+| `Data/AggroLoss.lua` | the model of the *Aggro lost* cards: one entry per aggro loss of a recorded fight, built with the report from the same decoding and walk, with only recorded and calculated facts, the gaps and their reasons, and the cause always Not available; the monitor's regression (`ThreatCalc.Fit`) and the timeline's segment rule (`Timeline.Segment`) are used, not copied ([SPEC-05 §11](specs/SPEC-05-recording-report-replay.md#11-aggro-lost-m10), Italian) | M10.2, the card in M10.3 (switch `aggrolost`, on since `v0.10.0`) |
+| `UI/MobWindow.lua` | the Dungeon Focus in a window of its own, off by default ([SPEC-07 §2.10](specs/SPEC-07-multi-target-heatmap-profiles.md), Italian) | M11.1b (`v0.11.0`); the time to pull per mob behind `timetopull`, off |
+| `Data/ThreatDrop.lua` | the threat drop seen in the samples: a calculated fact whose meaning is a hypothesis ([SPEC-04 §8](specs/SPEC-04-alerts-coach.md), Italian) | M12 (switch `rolesignals`, on since `v0.12.0`) |
+| `Data/PreAggro.lua`, `UI/PreAggroLine.lua` | the count of hostile nameplates not yet in combat, as a hypothesis, and its line in the Monitor tab ([SPEC-07 §9](specs/SPEC-07-multi-target-heatmap-profiles.md), Italian) | M13.3, M13.4 (switch `preaggro`, off) |
+| `Data/Plates.lua` | the registry of the visible nameplates, in the core so that it works with the module unticked ([SPEC-10](specs/SPEC-10-nameplates.md), Italian; [ADR 0023](adr/0023-own-enemy-nameplates-replace-the-games.md)) | M14.3 (switch `plates`, on since `v0.15.0`) |
+| `Data/PlateThreat.lua` | the player's threat on each enemy plate, as data, read within the monitor's budget | M15.2 (switch `platethreat`, on since `v0.15.0`) |
+| `Data/Abilities.lua`, `Data/AbilityBook.lua` | the table of threat and tactical tools per class, and the ones the character is detected to know ([SPEC-04 §9–§10](specs/SPEC-04-alerts-coach.md), Italian) | M16.3, M17.3 (switch `classadvice`, on since `v0.16.0`) |
+| `Data/CastWatch.lua` | the tactical facts of the enemy plates (casts that can be interrupted or controlled) | M17 (switch `tactics`, on since `v0.17.0`) |
+| `Data/CallIcons.lua` | the call icons of the loose mobs, chosen from the mob's identity, and their glossary ([ADR 0027](adr/0027-call-icons-are-chosen-from-the-mobs-identity-never-sent.md)) | M18.3, M18.4 (switch `callicons`, on since `v0.18.0`) |
+| `AzerothThreatwarden_Plateswarden/` (`Module.lua`, `UI/Plates.lua`, `UI/PlateParts.lua`, `UI/PlateThreat.lua`, `UI/CallIcon.lua`) | the module addon the player can untick ([ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)): its own frame on each enemy plate with the game's unit frame hidden under it, health, name, cast bar, the threat badge and advice, the call icon; it draws from the core's data and reads nothing of the game itself | M14.4–M14.6, M15.3–M15.5, M18.5 |
 
 ### Internal events (Bus)
 
@@ -170,7 +186,7 @@ model.
 
 ## 3. Flow of a threat update
 
-*Planned for M2.* The path from the client to a row of the threat list; the numbered decisions in Compat are the ones
+Built in M2. The path from the client to a row of the threat list; the numbered decisions in Compat are the ones
 the probe answers.
 
 ```mermaid
@@ -300,10 +316,10 @@ a partial `deDE` to a temporary copy to prove nothing else is needed
 ([SPEC-08 §7](specs/SPEC-08-quality-probe-release.md#7-traduzioni-e-controlli-delle-lingue-m85), the wiki page
 [Translating](wiki/Translating.md)).
 
-## 6. What is planned and not there yet
+## 6. How the milestones built it
 
-From the [roadmap](roadmap/README.md). `main` has the specification, the ADRs, the M0 probe, since M1.2 the addon
-skeleton and since M1.3 the offline tests; M1 builds the rest of the `Core/` and `UI/` rows of §2.
+From the [roadmap](roadmap/README.md): each milestone added the parts below behind its switch, and its release turned
+the switch on (except where the table says *off*). The M0 probe is written and waits for the real client.
 
 | Milestone | What it adds | Where it hooks in |
 |---|---|---|
@@ -315,6 +331,16 @@ skeleton and since M1.3 the offline tests; M1 builds the rest of the `Core/` and
 | M6 (`v0.6.0`) | metrics, comparison, analytics view, text and CSV export | read sessions only, nothing saved (ADR 0018); a `holder` hook in `Report.Walk`; switches `analytics`, `export` |
 | M7 (`v0.7.0`) | several mobs and dungeon focus, a **conditional go** before the probe: it reads what the client allows and drops to focus and boss, or to the target only | a separate `MobTracker` beside the Scanner, a pin rule in TargetTracker, account schema 6; capability `otherMobs`; switch `multitarget` (ADR 0019) |
 | M8 (`v0.8.0`) | role profiles, heatmap, accessibility, translations, performance pass, CurseForge page and limits, release checklist; `v0.8.0`, then `v1.0.0` prepared and tagged only on the owner's answer (SPEC-09 Q31) | `Data/Profiles.lua` writing the active profile onto the live settings (ADR 0020); row heat in ThreatList and a detached `UI/RaidOverlay.lua` that never touches the game's raid frames (ADR 0021); palettes of the state tokens in Theme; account schema 7, character schema 3; switches `profiles`, `heatmap`, `accessibility` |
+| M9 (`v0.9.0`) | zero-clutter: the window shows itself in combat, a minimal combat view, parts the role does not need step aside | `Data/Clutter.lua` over the compact view; switch `zeroclutter` |
+| M10 (`v0.10.0`) | the *Aggro lost* cards of a report | `Data/AggroLoss.lua` in the report's slices (ADR 0022); switch `aggrolost` |
+| M11 (`v0.11.0`) | the mob window and the Settings window; the time to pull per mob, built and **off** | `UI/MobWindow.lua`, `UI/SettingsWindow.lua`; switch `timetopull` |
+| M12 (`v0.12.0`) | role signals and the threat drop seen in the samples | `Data/ThreatDrop.lua` and new Coach rules; switch `rolesignals` |
+| M13 (in `v0.14.0`) | the pre-aggro count, built and **off** | `Data/PreAggro.lua` counting from the plate registry; switch `preaggro` |
+| M14 (`v0.14.0`, on from `v0.15.0`) | Threatwarden's own enemy nameplates | `Data/Plates.lua` in the core and the module addon `AzerothThreatwarden_Plateswarden/` (ADR 0023–0026); switch `plates` |
+| M15 (`v0.15.0`) | the player's threat and advice on every plate | `Data/PlateThreat.lua` and the module's `UI/PlateThreat.lua`; switch `platethreat` |
+| M16 (`v0.16.0`) | class-aware advice with the game's own cooldown | `Data/Abilities.lua`, `Data/AbilityBook.lua` read by the Coach; switch `classadvice` |
+| M17 (`v0.17.0`) | tactical advice: interrupt, control, weaken | `Data/CastWatch.lua` over the plate registry; switch `tactics` |
+| M18 (`v0.18.0`) | call icons with a glossary | `Data/CallIcons.lua` and the module's `UI/CallIcon.lua`, shown in the Dungeon Focus too (ADR 0027); switch `callicons` |
 
 ## 7. What waits for the probe
 

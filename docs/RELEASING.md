@@ -7,8 +7,21 @@ How a version of Azeroth Threatwarden is built and published. The workflow is
 [release.yml](../.github/workflows/release.yml); the decisions are in
 [ADR 0014](adr/0014-one-version-per-milestone-and-feature-switches.md) (versions and switches) and
 [ADR 0005](adr/0005-embedded-ace3-savedvariables-and-schema-versions.md) (embedded libraries). The first release
-is `v0.1.0`. The milestone tags `v0.<N>.0` have the owner's standing approval; any other tag (a fix, a pre-release)
-is asked first, and only the owner adds secrets. Development steps create no tags.
+was `v0.1.0`; the latest is `v0.18.0`. The milestone tags `v0.<N>.0` have the owner's standing approval; any other tag
+(a fix, a pre-release) is asked first, and only the owner adds secrets. Development steps create no tags.
+
+**At a glance:** a tag on `main` → the *Release* workflow checks what the package will hold → the BigWigs packager
+builds the zip with the pinned libraries → the zip itself is checked → a GitHub Release is created with the changelog
+section of that version → CurseForge, only once it is set up.
+
+## Contents
+
+- [The versions](#the-versions)
+- [What a tag does](#what-a-tag-does)
+- [Installing a development copy](#installing-a-development-copy)
+- [Try it without publishing anything](#try-it-without-publishing-anything)
+- [Setting up CurseForge (once)](#setting-up-curseforge-once)
+- [Releasing a version](#releasing-a-version)
 
 ## The versions
 

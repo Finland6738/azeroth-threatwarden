@@ -7,6 +7,19 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- A professional README, in English and Italian: the header and the animated tour first, labelled as design previews;
+  a short pitch with badges (CI, long tests, release, licence, client, offline tests); the main features in an image
+  grid; installation, quick start, the user manual and an honest status (`v0.18.0`, nothing verified in the game yet);
+  an *Engineering* section with an architecture diagram, the reliability categories, the Compat layer checked against
+  the API dump, local-only privacy, the offline tests and CI gates, the performance budgets and how the work is run,
+  with numbers taken from the repository. The long list of past releases at its top is gone: it is in this changelog.
+- `docs/ARCHITECTURE.md` describes the addon as it is at `v0.18.0`: the diagram has the plate registry and the
+  Plateswarden module, the module table the files of M9–M18, and §6 says what each milestone added (it was *What is
+  planned and not there yet*); the *Aggro lost* row no longer says its switch is off.
+- `ROADMAP.md` opens with *Where things stand*; its dated notes move, unchanged and newest first, into a decision log.
+- The ADR index groups the decisions by theme and says how to add one; `CONTRIBUTING.md` links the Code of Conduct and
+  sums up the rules; `docs/RELEASING.md` has a summary of a release and a table of contents; `docs/third-party.md`
+  adds the documentation images and the development tools.
 - An animated tour of the interface, `docs/specs/mockups/tour.gif` (and `docs/curseforge/09-tour.gif`), made by the new
   `tools/make_animation.py` from eleven design previews: each view under a title bar with its place in the tour, every
   frame with its *Design preview, not a screenshot* strip; about 1.5 MB.
