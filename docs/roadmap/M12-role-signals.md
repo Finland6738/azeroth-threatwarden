@@ -194,4 +194,6 @@ in `v0.11.0`; no drop is computed and only the keys of SPEC-02 §3.16 exist, wit
     green, and the tag `v0.12.0` and its GitHub Release exist.
 - *Done (2026-12-02)*: `rolesignals` on in `Core/Features.lua` and in `Tests/test_features.lua`; the changelog section
   `0.12.0` (the M11 entries stay in *Unreleased*: `timetopull` is still off); READMEs, wiki, CurseForge draft and the
-  M12 checklist say *on from `v0.12.0`*. The tag `v0.12.0` and its Release follow the merge (owner's order, 2026-12-02).
+  M12 checklist say *on from `v0.12.0`*. The dry run was skipped by the owner's order (2026-12-02);
+  [`v0.12.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.12.0) is published (tag on `f569b79`);
+  CurseForge skipped by the workflow (not set up, Q6). Not verified in the game.
