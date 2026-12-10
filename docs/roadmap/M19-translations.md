@@ -14,7 +14,7 @@ language when a translation exists.
 
 *State (2026-12-09): M19.1 done (the specification, SPEC-08 §11; probe question P18 in SPEC-08 §1; ADR 0029; SPEC-09
 Q113–Q123); M19.2 done (the locale infrastructure, the fonts per script, the checks); M19.3 done (P18 in the probe, not
-run in the game); M19.4–M19.9 done (the translations and a preview sheet per language).*
+run in the game); M19.4–M19.9 done (the translations and a preview sheet per language); M19.10 done (the in-game checklist, not run).*
 
 > **Decided by the owner (2026-12-09).** Translate the interface into "all possible" of the 28 languages above; the
 > wiki stays in English only.
@@ -304,8 +304,11 @@ never lands partial.
   `auto` on each client the owner can install; game names on a Russian, Korean or Chinese client with an English
   interface; questions Q113–Q123) and the checklists index.
 - Done when:
-  - [ ] `M19.md` covers every *Real client* line of M19.2–M19.9.
+  - [x] `M19.md` covers every *Real client* line of M19.2–M19.9.
 - Real client: the checklist is for the owner to run, after `v1.0.0` by the owner's rule.
+- *Done* (2026-12-10): `docs/checklists/M19.md`: P18, the card, the 25 languages in the window, Settings, a plate and the
+  Dungeon Focus, *Automatic* and the game's names per client, the memory of the lazy loading, Q113–Q123 and Q125, and
+  the table of every *Real client* line. Added to the checklists index. Not run.
 
 ### M19.R — Release preparation `v0.19.0`
 - Branch: `chore/release-v0.19.0`

@@ -26,5 +26,6 @@ ends with the go / no-go for `v1.0.0`. Results are reported with the *In-game te
 | [M16.md](M16.md) | M16 Class-aware advice | written, **not run yet** (the `classadvice` switch is on from `v0.16.0`; with check P15 of the probe) |
 | [M17.md](M17.md) | M17 Tactical advice | written, **not run yet** (the `tactics` switch is on from `v0.17.0`; needs the Plateswarden plates; with check P16 of the probe) |
 | [M18.md](M18.md) | M18 Call icons | written, **not run yet** (the `callicons` switch is on from `v0.18.0`; needs a second player and the Plateswarden plates; with check P17 of the probe) |
+| [M19.md](M19.md) | M19 Interface translations | written, **not run yet** (no switch; with check P18 of the probe; after `v1.0.0`) |
 | [abilities.md](abilities.md) | M16 The ability table, class by class | written, **not run yet** (the `classadvice` switch is on from `v0.16.0`; with check P15 of the probe) |
 | [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (needed for the final `v1.0.0`; `v1.0.0-rc.1` is out, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)) |

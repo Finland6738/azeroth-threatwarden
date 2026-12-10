@@ -17,8 +17,8 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
   and the fonts, M19.3, the probe check P18 (written, not run), M19.4, German, French, Spanish and Portuguese, M19.5,
   Russian, Ukrainian, Greek, Vietnamese and Indonesian, M19.6, Chinese, Korean and Japanese, M19.7, Polish, Czech,
   Romanian, Hungarian and Turkish, and M19.8, Dutch, Swedish, Danish, Norwegian and Finnish, and M19.9, the design
-  previews per language and the width review, are done; M19.10, the in-game checklist, is next.
-- **Next:** `v0.19.0`, then `v1.0.0`, which follows M19 ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
+  previews per language and the width review, and M19.10, the in-game checklist (written, not run), are done.
+- **Next:** `v1.0.0` (the owner decided on 2026-12-10 to skip `v0.19.0`), which follows M19 ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
   [SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.

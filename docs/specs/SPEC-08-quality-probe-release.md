@@ -1318,7 +1318,7 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
 - **Interruttore**: nessuno (ADR 0029 punto 6). Ogni step di traduzione porta file completi; i font agiscono solo dove
   la scrittura lo chiede; inglese e italiano su un client latino non cambiano.
 - **Passi** ([M19](../roadmap/M19-translations.md)): M19.2 l'infrastruttura e i font; M19.3 il probe P18; M19.4–M19.8
-  le traduzioni a gruppi di al più cinque lingue; M19.9 le anteprime per lingua; M19.10 la checklist; M19.R la `v0.19.0`.
+  le traduzioni a gruppi di al più cinque lingue; M19.9 le anteprime per lingua; M19.10 la checklist ([M19](../checklists/M19.md)); M19.R il rilascio (`v1.0.0`, [SPEC-09 Q123](SPEC-09-risks-open-questions.md)).
 
 **Le anteprime di M19.9** (2026-12-10): `tools/mockup_languages.py` disegna un foglio per ogni lingua del TOC
 (`docs/specs/mockups/previews/language-<codice>.webp`); `tools/make_mockups.py --cuts` cerca nel browser i testi

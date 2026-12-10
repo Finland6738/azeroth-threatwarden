@@ -25,6 +25,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- M19.10: the in-game checklist of M19 ([docs/checklists/M19.md](docs/checklists/M19.md)): probe check P18, the card,
+  each of the 25 languages once, *Automatic* and the game's names per client, the memory with only the chosen language
+  loaded, and the open questions Q113–Q125. Not run.
 - **A design preview of every interface language (M19.9).** One contact sheet for each of the 25 languages in
   [`docs/specs/mockups/previews/`](docs/specs/mockups/previews/README.md): the Monitor window, the Settings window with
   the *Language* card, the Dungeon Focus rows and two plates, drawn with that language's own font (Chinese and Korean
