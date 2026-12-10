@@ -193,7 +193,8 @@ uscita la cartella resta **fuori** dal pacchetto, così la `v1.0.0` non porta un
   su #216).
 - **Test**: un test cammina su **ogni** controllo che ha una condizione di disattivazione e controlla che abbia la sua
   chiave in ogni lingua spedita; un controllo nuovo senza motivo fa fallire il test.
-- Interruttore **`explain`** (M20.4).
+- Interruttore **`explain`** (M20.4). La card *Features* di M23 ([SPEC-03 §8](SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23)) usa gli stessi
+  motivi per i suoi interruttori disattivati.
 
 ## 4. La tua threat vicino al cursore (#214, M20.5)
 

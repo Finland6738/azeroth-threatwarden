@@ -18,7 +18,8 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
 - **Planned after `v1.0.0`:** M20–M22, the ideas of issues #206–#217 with the new companion module *Vigilwarden*
   ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)); they may be built before it,
   each behind a switch that stays off, and are released as `v1.1.0`–`v1.3.0` on the owner's word
-  ([SPEC-09 Q126](docs/specs/SPEC-09-risks-open-questions.md)).
+  ([SPEC-09 Q126](docs/specs/SPEC-09-risks-open-questions.md)); then M23, a Settings switch for every feature
+  (`v1.4.0`, [SPEC-09 Q144](docs/specs/SPEC-09-risks-open-questions.md)).
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
 
@@ -49,6 +50,7 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M20 – Comfort and Coach](docs/roadmap/M20-comfort-and-coach.md)** | `step/m20-…` | Two Coach signals in the core (a humanoid at low health *may flee*, the pet's lines) and the new companion module **Vigilwarden** ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)): disabled settings say why, your threat near the cursor, the game icon flashing on critical alerts ([#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#210](https://github.com/Finland6738/azeroth-threatwarden/issues/210), [#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211), [#214](https://github.com/Finland6738/azeroth-threatwarden/issues/214), [#216](https://github.com/Finland6738/azeroth-threatwarden/issues/216)) | Vigilwarden can be unticked, and nothing it shows invents data | `v1.1.0` (planned, after `v1.0.0`) |
 | **[M21 – Vigilwarden: proximity](docs/roadmap/M21-vigilwarden-proximity.md)** | `step/m21-…` | A **distance band** to enemies from the game's range answers in the core (detected, never a number or a position; probe P19); in Vigilwarden the hostile mobs near their **estimated** aggro radius (*Careful*, *May pull*), a mark on the worst one's plate, the rest guard, the ghost line, click to target ([#206](https://github.com/Finland6738/azeroth-threatwarden/issues/206)–[#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#212](https://github.com/Finland6738/azeroth-threatwarden/issues/212), [#213](https://github.com/Finland6738/azeroth-threatwarden/issues/213)) | every band from the game's answers, nothing asked in combat that the game blocks, never *safe* | `v1.2.0` (planned, with P19) |
 | **[M22 – Vigilwarden: direction and group](docs/roadmap/M22-vigilwarden-direction-and-group.md)** | `step/m22-…` | **Feasibility first**: from which side mobs *may* come, from where their nameplates sit on screen (a hypothesis), and the band of group members on their frames (probe P20; [#207](https://github.com/Finland6738/azeroth-threatwarden/issues/207), [#217](https://github.com/Finland6738/azeroth-threatwarden/issues/217)) | a hint from the game's answers, or a documented *not feasible* | `v1.3.0` (planned, with P20) |
+| **[M23 – The player chooses the features](docs/roadmap/M23-feature-toggles.md)** | `step/m23-…` | A *Features* card in Settings with one on/off switch per player-facing feature, old and new; separate from the developer switches; off means no events and no cost; per profile, with a migration ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)) | every feature can be turned off and costs nothing while off | `v1.4.0` (planned) |
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
@@ -82,6 +84,8 @@ issues between the core, Vigilwarden and Plateswarden, and closed #215 as not wa
 ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md), SPEC-00 D66). The plan makes them
 milestones **M20–M22** (D67): built behind switches, off; probes P19 and P20 and the in-game checks after `v1.0.0`;
 released as `v1.1.0`–`v1.3.0` on the owner's word (proposed, [SPEC-09 Q126](docs/specs/SPEC-09-risks-open-questions.md)).
+The owner also asked, after the new ideas, for a Settings switch for **every** feature so the player chooses what is
+active: milestone **M23** ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223), SPEC-00 D68, `v1.4.0` proposed in Q144).
 
 **2026-12-10:** by the owner's word `v0.19.0` is released first, with M19; `v1.0.0` comes later
 ([SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).

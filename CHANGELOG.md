@@ -60,6 +60,11 @@ All notable changes to this project are documented here. The format follows
   [M21](docs/roadmap/M21-vigilwarden-proximity.md) *Vigilwarden: proximity* and
   [M22](docs/roadmap/M22-vigilwarden-direction-and-group.md) *Vigilwarden: direction and group* (feasibility first),
   proposed as `v1.1.0`–`v1.3.0` after `v1.0.0`. No addon code changes.
+- Plan of milestone **M23** *The player chooses the features* ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)), the owner's request of 2026-12-10: a
+  *Features* card in Settings with one on/off switch per player-facing feature, old and new, separate from the
+  developer switches of `Core/Features.lua`; a feature turned off registers no events and costs nothing; saved per
+  profile with a migration. [M23](docs/roadmap/M23-feature-toggles.md), SPEC-03 §8, SPEC-00 D68, SPEC-09 Q142–Q144;
+  proposed as `v1.4.0`. No addon code changes.
 
 ## [0.19.0] - 2026-12-10
 

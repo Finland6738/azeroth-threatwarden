@@ -1010,3 +1010,40 @@ portate (`all`, `focus-boss`, `target`, `none`) e sui tre esiti (`Fight.OUTCOMES
   in raid e in un campo di battaglia (il combattimento che va e viene, `IsInRaid` lì); `GROUP_ROSTER_UPDATE` entrando e
   uscendo da un gruppo durante uno scontro; la vista minima leggibile alle scale comuni e in italiano; il pulsante `eye`
   in una barra del titolo stretta; nessuna riga di taint (`/console taintLog 1`) e nessun `ADDON_ACTION_BLOCKED`.
+
+## 8. Le funzioni scelte dal giocatore (M23)
+
+Richiesta del proprietario del 2026-12-10 («aggiungere nei settings la possibilità di disattivare con un bottone switch
+ogni funzionalità in modo che sia il giocatore a decidere cosa avere attivo e cosa no»), issue
+[#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223), [M23](../roadmap/M23-feature-toggles.md), decisione [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)
+D68, risposte proposte [SPEC-09 Q142–Q144](SPEC-09-risks-open-questions.md). Dopo M20–M22, dietro l'interruttore
+**`featuretoggles`** (nuovo in M23.2), spento fino a M23.R. **[da completare in M23.1]**: l'elenco completo, le chiavi,
+la disposizione della card.
+
+### 8.1 Principi
+
+- **FT-01** MUST: la card *Features* ha **un interruttore per ogni funzione che il giocatore vede**, quelle di oggi
+  (finestra del monitor, avvisi, Coach, consigli per classe e tattici, segnali di ruolo, registrazione e report,
+  timeline e replay, analytics ed esportazione, Dungeon Focus e finestra dei mob, card *Aggro lost*, Time-to-Pull,
+  pre-aggro, heatmap, zero-clutter, Plateswarden, la threat e il consiglio sulle targhe, le icone di chiamata) e quelle
+  di M20–M22 (i segnali nuovi del Coach, le parti di Vigilwarden, [SPEC-11 §13.1](SPEC-11-vigilwarden.md#131-interruttori)).
+- **FT-02** MUST: l'interruttore del giocatore è un'**impostazione**, separata dagli interruttori dello sviluppatore di
+  `Core/Features.lua` (ADR 0014): può spegnere solo ciò che lo sviluppatore lascia esistere. Una funzione non
+  disponibile (interruttore dello sviluppatore spento, modulo non caricato, una funzione da cui dipende spenta) ha
+  l'interruttore **disattivato con il motivo** (come #216, [SPEC-11 §3.6](SPEC-11-vigilwarden.md#36-le-impostazioni-disattivate-dicono-perché-216-m204)).
+- **FT-03** MUST: una funzione spenta dal giocatore **non registra eventi**, ferma i suoi timer, non mostra frame, non
+  legge e non scrive: non costa nulla. Un test per interruttore lo controlla.
+- **FT-04** MUST: riaccesa, torna **senza `/reload`** dove il gioco lo permette; dove non lo permette la card lo dice.
+- **FT-05** MUST: le scelte si salvano **per profilo** ([ADR 0020](../adr/0020-role-profiles-are-copies-of-chosen-settings-applied-onto-the-live-settings.md)),
+  con uno **schema nuovo** dell'account e la sua migrazione, che tiene ogni scelta fatta con le chiavi `enabled` di
+  oggi (Q142).
+- **FT-06** MUST: ogni etichetta e descrizione è una chiave di lingua in tutte le 25 lingue; gli interruttori si
+  raggiungono con la tastiera e hanno un'etichetta.
+- **FT-07** MUST: spegnere una funzione non cancella mai i suoi dati salvati (Q143).
+
+### 8.2 L'elenco (bozza)
+
+Una riga per funzione: nome e chiave di lingua, la chiave che la spegne (una chiave `enabled` di oggi dove c'è, come
+`settings.alerts.enabled`, `settings.coach.enabled`, `settings.mobs.enabled`, `settings.advice.enabled`,
+`settings.tactics.enabled`, `settings.plates.enabled`; altrimenti `settings.features.<id>`), l'interruttore dello
+sviluppatore, il modulo, le dipendenze, che cosa ferma *spenta*, se serve `/reload`. La scrive M23.1.
