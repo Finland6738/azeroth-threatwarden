@@ -49,5 +49,6 @@ Common problems and what to do about them. If yours is not here, see
 
 ## The language
 
-The interface follows the language of your game (English, or Italian in an Italian client). To choose another one, open
-[[Settings|Settings#language]] and press **Reload now**.
+The interface follows the language of your game when it has a translation, English otherwise. To choose another one,
+open [[Settings|Settings#language]], pick it and press **Reload now**. All but English and Italian are
+machine-translated: [[corrections are welcome|Translating]].

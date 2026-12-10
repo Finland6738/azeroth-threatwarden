@@ -14,7 +14,7 @@ language when a translation exists.
 
 *State (2026-12-09): M19.1 done (the specification, SPEC-08 §11; probe question P18 in SPEC-08 §1; ADR 0029; SPEC-09
 Q113–Q123); M19.2 done (the locale infrastructure, the fonts per script, the checks); M19.3 done (P18 in the probe, not
-run in the game); M19.4–M19.9 done (the translations and a preview sheet per language); M19.10 done (the in-game checklist, not run).*
+run in the game); M19.4–M19.9 done (the translations and a preview sheet per language); M19.10 done (the in-game checklist, not run); M19.R done (`v0.19.0`).*
 
 > **Decided by the owner (2026-12-09).** Translate the interface into "all possible" of the 28 languages above; the
 > wiki stays in English only.
@@ -320,4 +320,7 @@ never lands partial.
   wiki and the CurseForge draft (its list of languages); the dry run (with `--long`), then the tag `v0.19.0` and its
   GitHub Release, on the owner's word.
 - Done when:
-  - [ ] The checks and the dry run are green, and the tag `v0.19.0` and its GitHub Release exist.
+  - [x] The checks and the dry run are green, and the tag `v0.19.0` and its GitHub Release exist.
+- *Done* (2026-12-10): on the owner's word («not yet release v0.19.0»: `v0.19.0` now, `v1.0.0` not yet), changelog
+  promoted with the release note of §11.4, README, wiki and CurseForge draft updated; no switch changed
+  (`timetopull` and `preaggro` stay off). The tag follows the merge of this change. Nothing is verified in the game.

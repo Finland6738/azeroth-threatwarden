@@ -3,7 +3,7 @@
 Azeroth Threatwarden runs on **World of Warcraft: Forever** only (interface `16001`). It comes as two folders: the addon
 itself and **Plateswarden**, its own enemy nameplates, which you can switch off.
 
-> **Not verified in the game yet.** The current version, `v0.18.0`, is tested offline on a simulated client only
+> **Not verified in the game yet.** The current version, `v0.19.0`, is tested offline on a simulated client only
 > ([[Limits and Compatibility|Limits-and-Compatibility]]).
 
 ## Install from a release
@@ -44,7 +44,8 @@ stay in the game's saved variables until you delete them there too.
 
 ## Language
 
-The interface is in English, or in Italian in an Italian client. You can choose the language in
+The interface speaks 25 languages and follows the language of your game when it has a translation, English otherwise.
+All but English and Italian are machine-translated. You can choose the language in
 [[Settings|Settings#language]].
 
 ## From the source code (testers)

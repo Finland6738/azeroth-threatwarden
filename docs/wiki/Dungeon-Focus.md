@@ -56,7 +56,7 @@ after 10 seconds and does not come back until the end of the fight, unless you t
 
 ## Pull in: how soon a mob may change hands
 
-> **Built, but switched off** in `v0.18.0`: it will come in a later release, after its checks in the game.
+> **Built, but switched off** in `v0.19.0`: it will come in a later release, after its checks in the game.
 
 ![The list with the Pull in column and the tooltip of a mob about to change hands](../specs/mockups/previews/focus-list-pull-nebula.webp)
 
@@ -122,7 +122,7 @@ button.
 
 ## Before a pull
 
-> **Switched off** in `v0.18.0`: the code is in the release, and the line comes only if the game lets an addon read the
+> **Switched off** in `v0.19.0`: the code is in the release, and the line comes only if the game lets an addon read the
 > enemy nameplates out of combat (probe P13). Not verified in game.
 
 Turn on **Count hostile nameplates before a pull** in the [[Dungeon Focus card|Settings#dungeon-focus]] (off by

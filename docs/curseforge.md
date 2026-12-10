@@ -30,7 +30,10 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
-> **2026-12-08:** the latest release is now `v0.18.0` (call icons: a mob a non-tank takes from the tank gets an icon and a
+> **2026-12-10:** the latest release is now `v0.19.0` (the interface in 25 languages; all but English and Italian
+> machine-translated; not verified in the game). The description below is updated to it.
+
+> **2026-12-08:** the release `v0.18.0` was (call icons: a mob a non-tank takes from the tank gets an icon and a
 > name to call it by, the same for everyone with the addon, with no message between players; not verified in the game).
 
 > **2026-12-07:** the release `v0.17.0` was (tactical advice: *Interrupt*, *Control it*, *Weaken it*).
@@ -94,7 +97,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.14.0
+### What is in version 0.19.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|
@@ -114,7 +117,21 @@ that says what it knows and what it does not.
 | **Why did we lose aggro?** | New in 0.10.0: after a fight, a card for each time a non-tank took the enemy, with what was recorded and a link to the replay. It never claims to know the cause | Whether the monitor sees every change of holder; a tank role in the group |
 | **Mob and Settings windows** | New in 0.11.0: the mobs of a pull in a window of their own (off by default); a gear button opens the Settings in their own window | How they look with the real fonts and screens |
 | **Role signals** | New in 0.12.0: tips in the Coach for your role (another mob may change hands, ease off healing, your threat probably dropped), a *Signals* card in Settings and a *Percentage drops* line in the report. Hypotheses are marked as such; never an alert | Whether the game gives threat values in instances; whether the tips help or distract |
-| **Languages** | English and Italian; a [translator guide](https://github.com/Finland6738/azeroth-threatwarden/wiki/Translating): a new, even partial, language is one file | Alphabets other than Latin have not been tried |
+| **Plateswarden** | The addon's own enemy nameplates, with your threat, the holder and a short advice on each; a separate module you can untick | Which mobs and values can be read; stays off with another nameplate addon |
+| **Class and tactical advice** | The Coach can name a threat ability your character knows, or say *Interrupt*, *Control it*, *Weaken it* | Whether the spell book and casts can be read; the ability table has not been checked on WoW Forever |
+| **Call icons** | A mob a non-tank took from the tank gets an icon and a name to call in voice chat, the same for everyone with the addon, with no message between players | Whether a mob's identity can be read; needs a known tank and the Plateswarden plates |
+| **Languages** | 25 languages, listed below | Which fonts the game client has; nothing seen in the game |
+
+### Languages
+
+English, Italiano, Deutsch, Français, Español, Português, Русский, Українська, Ελληνικά, Tiếng Việt,
+Bahasa Indonesia, 简体中文, 繁體中文, 한국어, 日本語, Polski, Čeština, Română, Magyar, Türkçe, Nederlands, Svenska, Dansk,
+Norsk bokmål, Suomi.
+
+**All but English and Italian are machine-translated** (by an AI) and not yet read by a native speaker: **corrections
+are welcome** ([how to correct a language](https://github.com/Finland6738/azeroth-threatwarden/wiki/Translating)). Thai,
+Hebrew, Arabic and Hindi are left out: the game draws text left to right without joining or reordering letters, so
+they would come out reversed or broken. No language has been seen in the game yet.
 
 ### Limits
 
@@ -160,7 +177,9 @@ computation, secret values, raid frames); whether the raid frame marks cause blo
 | Settings survive reload and logout | simulated | **not yet** |
 | Coach, recording, report, timeline, replay, analytics, export | yes | **not yet** |
 | Dungeon Focus, profiles, heatmap, raid frame marks | yes | **not yet** |
-| Accessibility, window comfort, translations | yes | **not yet** |
+| Accessibility, window comfort | yes | **not yet** |
+| Plateswarden, class and tactical advice, call icons | yes | **not yet** |
+| The 25 languages and their fonts | yes | **not yet** |
 
 ### Privacy
 

@@ -15,7 +15,7 @@ nothing posted in chat.
 
 *Design preview, not a screenshot: drawn from the addon's own layout, colours and texts, with invented players and mobs.*
 
-> **Current version: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/latest).** Every feature
+> **Current version: [`v0.19.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/latest).** Every feature
 > is tested offline on a simulated client. **Nothing has been verified in the real game yet.** See
 > [[Limits and Compatibility|Limits-and-Compatibility]].
 

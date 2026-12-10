@@ -147,3 +147,8 @@ off by its constants; the *Advice* card turns the rest off.
 By the owner's word ([SPEC-09 Q112](../specs/SPEC-09-risks-open-questions.md)) `callicons` is on from `v0.18.0`, before
 the answer of probe P17 and the M18 checklist: another exception to the rule that M18.R waits for P17. Where the game
 hides a mob's identity there is no icon, never a guessed one; the two *Call icons* settings turn them off.
+
+## Update 2026-12-10: `v0.19.0` before `v1.0.0`
+
+M19, the interface translations, is released as `v0.19.0` by the owner's word ([SPEC-09 Q123](../specs/SPEC-09-risks-open-questions.md)).
+It has no switch and turns none on: `timetopull` and `preaggro` stay off. `v1.0.0` follows.

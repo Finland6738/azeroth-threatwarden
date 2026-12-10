@@ -10,7 +10,7 @@ mobs ([ADR 0013](docs/adr/0013-design-previews-original-art-invented-data.md)).*
 [![Release](https://img.shields.io/github/v/release/Finland6738/azeroth-threatwarden?sort=semver)](https://github.com/Finland6738/azeroth-threatwarden/releases)
 [![Licence: GPL-3.0](https://img.shields.io/github/license/Finland6738/azeroth-threatwarden)](LICENSE)
 ![WoW Forever · Interface 16001](https://img.shields.io/badge/WoW%20Forever-Interface%2016001-8a5cf6)
-![Offline tests](https://img.shields.io/badge/offline%20tests-3%2C245%20passing-2ea44f)
+![Offline tests](https://img.shields.io/badge/offline%20tests-3%2C377%20passing-2ea44f)
 
 **Know your threat. Understand your mistakes. Prevent aggro loss.**
 
@@ -26,7 +26,7 @@ nothing posted in chat.
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v0.18.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v0.19.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -181,26 +181,24 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0)**
-(2026-12-08), which adds call icons. Milestones M1 to M18 are built and released, and the M0 probe is written. Next on the
-roadmap is [M19](docs/roadmap/M19-translations.md), the interface in every feasible language of a list of 28
-(machine-translated, marked for native review), then `v1.0.0`; its groundwork (a font for each script, the list of
-languages in Settings, the checks) is in place, and German, French, Spanish, Portuguese, Russian, Ukrainian, Greek,
-Vietnamese, Indonesian, Chinese, Korean, Japanese, Polish, Czech, Romanian, Hungarian, Turkish, Dutch, Swedish, Danish,
-Norwegian and Finnish are done, each with a [design preview](docs/specs/mockups/previews/README.md#languages); the
-in-game checklist comes next. The full history is in
-the [changelog](CHANGELOG.md).
+**Latest release: [`v0.19.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.19.0)**
+(2026-12-10), which adds the interface in 25 languages: English and Italian written by hand, 23 more
+machine-translated and waiting for the review of a native speaker, each with a
+[design preview](docs/specs/mockups/previews/README.md#languages). Thai, Hebrew, Arabic and Hindi are left out,
+because the game's text engine cannot draw them correctly. Milestones M1 to M19 are built and released, and the M0
+probe is written. Next on the roadmap is `v1.0.0`. The full history is in the [changelog](CHANGELOG.md).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The
 > [M0 probe](docs/spike/README.md), which asks the real client what threat data it gives an addon, has not been run,
-> and neither have the in-game checklists of [M1 to M18](docs/checklists/README.md) or the
+> and neither have the in-game checklists of [M1 to M19](docs/checklists/README.md) or the
 > [full release check](docs/checklists/release.md).
 
 | Item | Offline tests | Real game |
 |---|---|---|
 | Threat Monitor, alerts, Coach, recording, reports, replay, analytics | tested | not verified |
 | Plateswarden, class-aware and tactical advice, call icons | tested | not verified |
+| Interface in 25 languages and their fonts | tested | not verified |
 | Unknown, secret and missing data handled | tested | not verified |
 | No Lua errors, no taint or blocked action | tested on a simulation | not verified |
 | Saved data versioned and migrated; settings survive `/reload` | tested | not verified |
@@ -304,7 +302,7 @@ shared call icons need no messages: each player's addon derives the same icon fr
 The game cannot run in CI, so the addon runs on a simulated one
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)):
 
-- **3,245 offline tests** in the quick suite (77 files, all passing on `main`), plus 13 files of long scenarios, run
+- **3,377 offline tests** in the quick suite (77 files, all passing on `main`), plus 13 files of long scenarios, run
   the real addon code on Lua 5.1 through
   [lupa](https://github.com/scoder/lupa), on a mock client of 16 modules: frames, timers, units, threat, secret values,
   nameplates, spells, combat, raid frames and taint.

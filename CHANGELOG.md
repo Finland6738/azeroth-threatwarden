@@ -5,6 +5,65 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Built behind switches (not in the next release)
+
+- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
+  switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
+  (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
+  percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
+  For each mob the two closest units that are not the holder or a designated tank are read on every read of it; a time
+  needs at least 5 readings over 2 s in a 5 s window, so the rotation reads the mobs near the pull on every tick,
+  within half of its budget and without a single extra read. *State only* mobs show their state without a time,
+  unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
+  only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
+  both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
+- M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
+  the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
+  percentage (not the holder, not a designated tank; one since M11.4) and reads them on every read of the mob, each with a ring of 16
+  samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
+  hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
+  medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
+  second comes only from readable raw values. The *hot* mobs (a followed unit near the pull) are read on every tick
+  after the marked and DANGER ones, within half of the read budget, never over it, allocating nothing; the monitored
+  mob takes the monitor's own time and feeds its rings from the monitor at most every 0.5 s. With the switch on the
+  order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
+  *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
+  trace), and the monitor does not change.
+- M11.3: the time to pull on screen, behind the same `timetopull` switch (**off**). In the list of the Dungeon Focus,
+  in the Monitor tab and in the mob window, a ***Pull in* column** left of the percentage: `~4 s` with the predict icon
+  (dimmer with medium confidence), `—` without a time, nothing on an unknown row, never `0`. The room comes from the
+  middle of the row: the name of who holds the mob goes first, then the name of the closest, and the time and the
+  percentage stay at the minimum width in both languages. A row's tooltip gives the time (*may*, *about*, predicted),
+  the trend, the raw percentage, the net threat per second and the age, each with its category, or why one is missing.
+  The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
+  other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
+  number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
+- M11.4: the cost of the time to pull, measured offline in long pulls of 8 and 12 mobs (mixed outcomes, stale mobs,
+  pins, mobs forgotten and coming back, a `/reload` in combat) against the same pulls with the switch off. Each mob now
+  has **one** followed unit instead of two (SPEC-09 Q52): with two the mobs tick cost 8–17 % more than with the switch off, over the 8 % limit;
+  with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
+  time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
+  not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+
+## [0.19.0] - 2026-12-10
+
+### What you get
+
+- **The interface in 25 languages.** English and Italian, written by hand, and 23 new files: Deutsch, Français,
+  Español, Português, Русский, Українська, Ελληνικά, Tiếng Việt, Bahasa Indonesia, 简体中文, 繁體中文, 한국어, 日本語,
+  Polski, Čeština, Română, Magyar, Türkçe, Nederlands, Svenska, Dansk, Norsk bokmål and Suomi. A game client in German,
+  French, Spanish, Portuguese, Russian, Chinese or Korean uses its language by itself; any client can choose one in
+  **Settings → Language** (it takes effect after a reload).
+- **All but English and Italian are machine-translated** (by an AI) and wait for the review of a native speaker: the
+  *Language* card says so in each language. **Corrections are welcome**: how to send one is on the
+  [Translating](https://github.com/Finland6738/azeroth-threatwarden/wiki/Translating) page of the manual.
+- **Four languages are left out**: Thai, Hebrew, Arabic and Hindi. The game draws text left to right without joining
+  or reordering letters, so they would come out reversed or broken.
+- **Lighter in memory**: only English and the language on screen are loaded, so the other languages cost nothing.
+- **The README is in English only.** The manual already was; the Italian interface stays.
+- **Not verified in the game**: no language, font or layout has been seen in WoW Forever, and neither probe check P18
+  nor the M19 checklist has been run. The previews per language are drawings, not screenshots.
+
 ### Changed
 
 - **The README is in English only** ([ADR 0030](docs/adr/0030-the-readme-is-in-english-only.md), the owner's decision
@@ -178,46 +237,6 @@ All notable changes to this project are documented here. The format follows
 - A CurseForge gallery in `docs/curseforge/`, made by the new `tools/make_curseforge.py` from the same scenes: the
   avatar, a header for the description and eight 16:9 images, each marked *Design preview, not a screenshot*, with the
   titles and captions to paste; `docs/curseforge.md` says which file goes where. Nothing is uploaded.
-
-### Built behind switches (not in the next release)
-
-- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
-  switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
-  (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
-  percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
-  For each mob the two closest units that are not the holder or a designated tank are read on every read of it; a time
-  needs at least 5 readings over 2 s in a 5 s window, so the rotation reads the mobs near the pull on every tick,
-  within half of its budget and without a single extra read. *State only* mobs show their state without a time,
-  unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
-  only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
-  both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
-- M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
-  the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
-  percentage (not the holder, not a designated tank; one since M11.4) and reads them on every read of the mob, each with a ring of 16
-  samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
-  hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
-  medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
-  second comes only from readable raw values. The *hot* mobs (a followed unit near the pull) are read on every tick
-  after the marked and DANGER ones, within half of the read budget, never over it, allocating nothing; the monitored
-  mob takes the monitor's own time and feeds its rings from the monitor at most every 0.5 s. With the switch on the
-  order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
-  *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
-  trace), and the monitor does not change.
-- M11.3: the time to pull on screen, behind the same `timetopull` switch (**off**). In the list of the Dungeon Focus,
-  in the Monitor tab and in the mob window, a ***Pull in* column** left of the percentage: `~4 s` with the predict icon
-  (dimmer with medium confidence), `—` without a time, nothing on an unknown row, never `0`. The room comes from the
-  middle of the row: the name of who holds the mob goes first, then the name of the closest, and the time and the
-  percentage stay at the minimum width in both languages. A row's tooltip gives the time (*may*, *about*, predicted),
-  the trend, the raw percentage, the net threat per second and the age, each with its category, or why one is missing.
-  The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
-  other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
-  number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
-- M11.4: the cost of the time to pull, measured offline in long pulls of 8 and 12 mobs (mixed outcomes, stale mobs,
-  pins, mobs forgotten and coming back, a `/reload` in combat) against the same pulls with the switch off. Each mob now
-  has **one** followed unit instead of two (SPEC-09 Q52): with two the mobs tick cost 8–17 % more than with the switch off, over the 8 % limit;
-  with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
-  time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
-  not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 
 ## [0.18.0] - 2026-12-08
 

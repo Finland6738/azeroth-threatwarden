@@ -7,7 +7,7 @@ How a version of Azeroth Threatwarden is built and published. The workflow is
 [release.yml](../.github/workflows/release.yml); the decisions are in
 [ADR 0014](adr/0014-one-version-per-milestone-and-feature-switches.md) (versions and switches) and
 [ADR 0005](adr/0005-embedded-ace3-savedvariables-and-schema-versions.md) (embedded libraries). The first release
-was `v0.1.0`; the latest is `v0.18.0`. The milestone tags `v0.<N>.0` have the owner's standing approval; any other tag
+was `v0.1.0`; the latest is `v0.19.0`. The milestone tags `v0.<N>.0` have the owner's standing approval; any other tag
 (a fix, a pre-release) is asked first, and only the owner adds secrets. Development steps create no tags.
 
 **At a glance:** a tag on `main` → the *Release* workflow checks what the package will hold → the BigWigs packager
@@ -38,6 +38,7 @@ section of that version → CurseForge, only once it is set up.
 | `v0.16.0` | class-aware advice (M16); `classadvice` on ([SPEC-09 Q90](specs/SPEC-09-risks-open-questions.md)) |
 | `v0.17.0` | tactical advice (M17) and one advice per plate; `tactics` on ([SPEC-09 Q106](specs/SPEC-09-risks-open-questions.md)) |
 | `v0.18.0` | call icons (M18); `callicons` on ([SPEC-09 Q112](specs/SPEC-09-risks-open-questions.md)) |
+| `v0.19.0` | the interface in 25 languages (M19), no switch ([SPEC-09 Q123](specs/SPEC-09-risks-open-questions.md)) |
 | `v1.0.0` | when every planned milestone is done (M13 included), after the full release check |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.

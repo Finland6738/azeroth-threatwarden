@@ -4,21 +4,16 @@ This page is the short version and the rules every step follows. **The developme
 [docs/roadmap/](docs/roadmap/README.md)**, one file per milestone, with the model and effort of the session that runs
 each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-quality-probe-release.md) (Italian).
 
-## Where things stand (2026-12-09)
+## Where things stand (2026-12-10)
 
-- **Built and released:** M1–M18, as `v0.1.0`–`v0.18.0` (M13 and M14 together in `v0.14.0`, so there is no
+- **Built and released:** M1–M19, as `v0.1.0`–`v0.19.0` (M13 and M14 together in `v0.14.0`, so there is no
   `v0.13.0`); the MVP is `v0.4.0`, the latest release is
-  [`v0.18.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.18.0) (2026-12-08).
+  [`v0.19.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.19.0) (2026-12-10).
 - **Built and switched off:** the time to pull per mob (M11, `timetopull`) and the pre-aggro count (M13, `preaggro`).
-- **Waiting for the real client:** the M0 probe (written, not run), the in-game checklists of M1–M18
+- **Waiting for the real client:** the M0 probe (written, not run), the in-game checklists of M1–M19
   ([docs/checklists/](docs/checklists/README.md)) and the [full release check](docs/checklists/release.md); until then
   every release says what is not verified in the game.
-- **In progress:** M19, the interface translations (2026-12-09): M19.1, the plan, M19.2, the locale infrastructure
-  and the fonts, M19.3, the probe check P18 (written, not run), M19.4, German, French, Spanish and Portuguese, M19.5,
-  Russian, Ukrainian, Greek, Vietnamese and Indonesian, M19.6, Chinese, Korean and Japanese, M19.7, Polish, Czech,
-  Romanian, Hungarian and Turkish, and M19.8, Dutch, Swedish, Danish, Norwegian and Finnish, and M19.9, the design
-  previews per language and the width review, and M19.10, the in-game checklist (written, not run), are done.
-- **Next:** `v1.0.0` (the owner decided on 2026-12-10 to skip `v0.19.0`), which follows M19 ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
+- **Next:** `v1.0.0`, after `v0.19.0` ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
   [SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
@@ -73,6 +68,9 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 
 The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
 earlier one.
+
+**2026-12-10:** by the owner's word `v0.19.0` is released first, with M19; `v1.0.0` comes later
+([SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).
 
 **2026-12-09:** the owner asked for the interface in "all possible" of 28 languages: milestone **M19**, planned in
 M19.1 (SPEC-00 D65, [SPEC-08 §11](docs/specs/SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19)). 22 new
