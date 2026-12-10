@@ -23,6 +23,12 @@ basso.
 | [`tour.gif`](tour.gif) | il giro animato dell'interfaccia: undici anteprime una dopo l'altra (2,6 s ciascuna), con il titolo della vista e il punto del giro in una barra in alto, in inglese; la striscia *Design preview* resta su ogni fotogramma | `tools/make_animation.py` |
 | [`../../curseforge/`](../../curseforge/README.md) | la galleria per CurseForge: l'avatar, l'immagine larga in cima alla descrizione e otto immagini 16:9, in inglese, PNG e JPEG (CurseForge non accetta WebP), ognuna con la striscia *Design preview* e la sua didascalia | `tools/make_curseforge.py` |
 
+**Un foglio per lingua** (M19.9, `language-<codice>.webp`, `tools/mockup_languages.py`): la finestra compatta, le
+Impostazioni con la card *Language*, le righe del Dungeon Focus e due targhe, col font di
+[SPEC-08 §11.2](../SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19) (cinese e coreano con un font di
+sistema al posto di quello del gioco, detto nella striscia). `python -X utf8 tools/make_mockups.py --cuts` elenca nel
+browser i testi che non stanno al loro posto (i nomi inventati, che l'addon taglia in ogni lingua, sono esclusi).
+
 ## Rifarle
 
 Servono Chrome o Edge (la variabile d'ambiente `CHROME` sostituisce la ricerca) e Pillow

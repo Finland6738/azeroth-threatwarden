@@ -17,6 +17,15 @@ joining or reordering letters, so they would come out reversed or broken. Words 
 (*Coach*, *Dungeon Focus*, the theme names…) are in the
 [glossary](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/translations/glossary.md).
 
+## What a language looks like
+
+Every shipped language has a **design preview**: the Monitor window, the *Language* card, the Dungeon Focus and two
+plates, drawn from the addon's layout, texts and fonts with invented data. This one is German; the others are in the
+[previews folder](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md#languages).
+It is not a screenshot: nothing has run in the game yet.
+
+![Design preview of the interface in German: the Monitor window, the Language card, the Dungeon Focus rows and two plates](../specs/mockups/previews/language-deDE.webp)
+
 ## Where the texts are
 
 In `AzerothThreatwarden/Locales/`: one file for each language, named after the game's language code (`deDE`, `frFR`,
@@ -121,6 +130,10 @@ missing keys of a file of your own are only counted, as a warning. `check_fonts.
 script does not have. The tests check that the short words fit and
 the rules of the Coach that a program can check (English class and ability names, numbers). The rest is read by a
 person: if your language has its own class and ability names, say so in the pull request so they join the test's list.
+
+Whoever has the repository can also draw the previews again after a change (headless Chrome or Edge and Pillow):
+`python -X utf8 tools/make_mockups.py language-` writes the sheets and `python -X utf8 tools/make_mockups.py --cuts`
+lists the texts that do not fit. A new language of the TOC gets its sheet by itself.
 
 ## Trying it in the game
 

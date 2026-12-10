@@ -1320,6 +1320,12 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
 - **Passi** ([M19](../roadmap/M19-translations.md)): M19.2 l'infrastruttura e i font; M19.3 il probe P18; M19.4–M19.8
   le traduzioni a gruppi di al più cinque lingue; M19.9 le anteprime per lingua; M19.10 la checklist; M19.R la `v0.19.0`.
 
+**Le anteprime di M19.9** (2026-12-10): `tools/mockup_languages.py` disegna un foglio per ogni lingua del TOC
+(`docs/specs/mockups/previews/language-<codice>.webp`); `tools/make_mockups.py --cuts` cerca nel browser i testi
+tagliati o fuori dal loro posto (richiede Chrome o Edge, non gira in CI). La striscia del Coach non è disegnata: alla
+larghezza di default taglia con «…» le frasi lunghe in quasi ogni lingua, inglese compreso, e il tooltip le dice intere
+(SPEC-09 Q125). Le misure restano quelle di un browser, non del gioco.
+
 **Come l'ha costruito M19.2** (2026-12-09; dettagli che i requisiti non fissavano; nulla è provato nel gioco, P18):
 
 - **Le scritture** (`UI/Theme.lua`): `Theme.SCRIPT_OF` (una riga per lingua non latina), `Theme.SCRIPT_FONTS` (per

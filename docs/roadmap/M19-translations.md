@@ -14,7 +14,7 @@ language when a translation exists.
 
 *State (2026-12-09): M19.1 done (the specification, SPEC-08 §11; probe question P18 in SPEC-08 §1; ADR 0029; SPEC-09
 Q113–Q123); M19.2 done (the locale infrastructure, the fonts per script, the checks); M19.3 done (P18 in the probe, not
-run in the game).*
+run in the game); M19.4–M19.9 done (the translations and a preview sheet per language).*
 
 > **Decided by the owner (2026-12-09).** Translate the interface into "all possible" of the 28 languages above; the
 > wiki stays in English only.
@@ -288,7 +288,10 @@ never lands partial.
   text cut in a preview becomes a shorter string in its file (no layout change without a reason); the wiki page
   *Translating* shows one sheet.
 - Done when:
-  - [ ] Every shipped language has its sheet; no text is cut; the previews say they are previews with invented data.
+  - [x] Every shipped language has its sheet; no text is cut; the previews say they are previews with invented data.
+- *Done* (2026-12-10): 25 sheets (`language-<code>.webp`, `tools/mockup_languages.py`), `make_mockups.py --cuts` finds
+  nothing cut; one string shortened (`idID` `UNIT_YOU`); the Coach strip is not on the sheets (it cuts long lines by
+  design, English too: SPEC-09 Q125).
 - Tests: the mockup tool's own checks; `test_ui_texts.lua` for any shortened string.
 - Real client: none (previews).
 

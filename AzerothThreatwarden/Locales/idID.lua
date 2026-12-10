@@ -141,7 +141,7 @@ ns.Locale.Register("idID", {
 	SHORTCUT_NONE = "Belum ada pertarungan selesai yang terekam.",
 	SHORTCUT_RECORDING = "Pertarungan yang sedang direkam belum selesai.",
 	MON_DEMO_TIP = "Demo: nilai buatan, tidak ada yang dibaca dari game",
-	UNIT_YOU = "Kamu",
+	UNIT_YOU = "Aku",
 	UNIT_PET = "Pet",
 	UNIT_PARTY = "Party %s",
 	UNIT_RAID = "Raid %s",

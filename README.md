@@ -187,7 +187,8 @@ roadmap is [M19](docs/roadmap/M19-translations.md), the interface in every feasi
 (machine-translated, marked for native review), then `v1.0.0`; its groundwork (a font for each script, the list of
 languages in Settings, the checks) is in place, and German, French, Spanish, Portuguese, Russian, Ukrainian, Greek,
 Vietnamese, Indonesian, Chinese, Korean, Japanese, Polish, Czech, Romanian, Hungarian, Turkish, Dutch, Swedish, Danish,
-Norwegian and Finnish are done; the previews per language and the in-game checklist come next. The full history is in
+Norwegian and Finnish are done, each with a [design preview](docs/specs/mockups/previews/README.md#languages); the
+in-game checklist comes next. The full history is in
 the [changelog](CHANGELOG.md).
 
 > [!WARNING]

@@ -2276,3 +2276,7 @@ for _lang in ("enUS", "itIT"):
             _name = f"{_kind}-{_theme}" + ("-it" if _lang == "itIT" else "")
             _caption = f"{_en if _lang == 'enUS' else _it} ({THEME_NAMES[_theme]})"
             SCENES.append((_name, _caption, (lambda f=_fn, t=_theme: f(t)), _lang, _theme))
+
+# the contact sheet of each shipped language (M19.9, tools/mockup_languages.py): last, it builds on the scenes above
+import mockup_languages  # noqa: E402
+SCENES += mockup_languages.entries()

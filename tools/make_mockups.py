@@ -11,12 +11,15 @@ Usage:
     python -X utf8 tools/make_mockups.py settings     only the images whose name contains the text
     python -X utf8 tools/make_mockups.py --index      only rewrite previews/README.md (no browser needed)
     python -X utf8 tools/make_mockups.py --html DIR   write the pages into DIR (to look at them in a browser)
+    python -X utf8 tools/make_mockups.py --cuts       list the texts of the language sheets that do not fit (browser)
 
 Needs headless Chrome or Edge (the CHROME environment variable overrides the search) and Pillow. tools/check_docs.py
 calls check(), which needs neither: every scene builds from the addon's files, has its image and is in the index.
 """
+import html as html_module
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -39,10 +42,15 @@ def scene_parts(scene):
     """The style of a scene's theme and its block: the stage and the strip, W x (H + STRIP)."""
     import mockup_lib as lib
     name, caption, build, lang, theme = scene
-    label, text = STRIPS[lang]
+    sheet = name.startswith("language-")
+    if sheet:
+        import mockup_languages
+        label, text = mockup_languages.strip(lang)
+    else:
+        label, text = STRIPS[lang]
     lib.set_lang(lang)
     try:
-        body, style = build(), lib.css(theme)
+        body, style = build(), lib.css(theme) + (mockup_languages.faces(lang) if sheet else "")
     finally:
         lib.set_lang("enUS")
     return style, (f'<div class="stage" lang="{lang[:2]}">{body}</div>'
@@ -56,11 +64,11 @@ def render_scene(scene):
             f'<style>{style}</style></head><body>{block}</body></html>')
 
 
-BATCH = 16   # scenes of one theme drawn by one browser, one under the other (16 x 754 points stay under 16384)
+BATCH = 16   # scenes of one style drawn by one browser, one under the other (16 x 754 points stay under 16384)
 
 
 def render_batch(scenes):
-    """One page with the blocks of `scenes`, all of the same theme (so of the same style), one under the other."""
+    """One page with the blocks of `scenes`, all of the same style (theme and fonts), one under the other."""
     parts = [scene_parts(scene) for scene in scenes]
     return (f'<!doctype html><html><head><meta charset="utf-8"><title>batch</title><style>{parts[0][0]}</style></head>'
             f'<body>{"".join(block for _, block in parts)}</body></html>')
@@ -99,13 +107,14 @@ def to_webp(png, webp, index=0):
 
 GROUPS = [("Overview", "overview-"), ("The threat monitor", "monitor-"), ("Dungeon Focus", "focus-"), ("Alerts and Coach", ("coach-", "alert-")),
           ("Reports", ("reports-", "report-values-", "report-state-", "report-unknown-", "report-aggro-")),
-          ("Timeline and replay", ("replay-", "report-timeline-")), ("Analytics and export", ("analytics-", "report-analytics-", "export-")), ("Plateswarden", "plates-"), ("Call icons", "call-"), ("The window", "window-"), ("Settings", "settings-"), ("Info and credits", "about-")]
+          ("Timeline and replay", ("replay-", "report-timeline-")), ("Analytics and export", ("analytics-", "report-analytics-", "export-")), ("Plateswarden", "plates-"), ("Call icons", "call-"), ("The window", "window-"), ("Settings", "settings-"), ("Info and credits", "about-"), ("Languages", "language-")]
 
 
 def index_text(scenes):
     lines = ["# Interface previews", "",
              "An overview, the threat monitor, the Dungeon Focus, the alerts and the Coach (with class-aware and tactical advice), the reports, the timeline and the replay, Analytics and the export, the Plateswarden nameplates, the call icons, the window, the Settings page "
-             "and the Info page of Azeroth Threatwarden, in both languages of the interface (players and mobs are invented).", "",
+             "and the Info page of Azeroth Threatwarden, in English and Italian, and one contact sheet for each interface language "
+             "(players and mobs are invented).", "",
              "> **Design previews, not screenshots.** Drawn from the addon's layout, colours (`UI/Theme.lua`) and texts "
              "(`Locales/`), with original art only (CSS shapes, the addon's logo and icon sheets, the NEBULA logos "
              "and the fonts the addon ships). Nothing has been run in WoW Forever yet, so the real window may differ in small details "
@@ -125,6 +134,10 @@ def check(problems):
     try:
         from mockup_scenes import SCENES
         names = [s[0] for s in SCENES]
+        import mockup_languages
+        for code in mockup_languages.shipped():
+            if mockup_languages.PREFIX + code not in names:
+                problems.append(f"tools/make_mockups.py: {code} has no language sheet")
         if len(names) != len(set(names)):
             problems.append("tools/make_mockups.py: two scenes have the same name")
         for scene in SCENES:
@@ -147,6 +160,32 @@ def check(problems):
                             "run python -X utf8 tools/make_mockups.py --index")
     except Exception as e:  # noqa: BLE001 - a broken generator is a problem to report, not a crash
         problems.append(f"tools/make_mockups.py: the scenes do not build: {type(e).__name__}: {e}")
+
+
+def find_cuts(chrome, only):
+    """Lists the texts of the language sheets that do not fit their place (mockup_languages.CUT_SCRIPT, in the browser)."""
+    import json
+    import mockup_languages
+    from mockup_scenes import SCENES
+    found = 0
+    with tempfile.TemporaryDirectory(prefix="aztw-cuts-", ignore_cleanup_errors=True) as tmp:
+        for scene in SCENES:
+            if not (scene[0].startswith(mockup_languages.PREFIX) and only in scene[0]):
+                continue
+            source = os.path.join(tmp, scene[0] + ".html")
+            with open(source, "w", encoding="utf-8", newline="") as f:
+                f.write(fill(render_scene(scene)).replace("</body>", mockup_languages.CUT_SCRIPT + "</body>"))
+            dom = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--allow-file-access-from-files",
+                                  f"--user-data-dir={os.path.join(tmp, 'profile')}", f"--window-size={W},{H + STRIP}",
+                                  "--virtual-time-budget=3000", "--dump-dom", pathlib.Path(source).as_uri()],
+                                 capture_output=True, check=True, timeout=180).stdout.decode("utf-8", "replace")
+            match = re.search(r'data-cuts="([^"]*)"', dom)
+            cuts = json.loads(html_module.unescape(match.group(1))) if match else ["the check did not run"]
+            found += len(cuts)
+            for cut in cuts:
+                print(f"{scene[0]}  {cut}", flush=True)
+    print(f"{found} texts that do not fit")
+    return found
 
 
 def screenshot(chrome, html, folder, name, height=H + STRIP):
@@ -173,6 +212,10 @@ def screenshot(chrome, html, folder, name, height=H + STRIP):
 def main():
     from mockup_scenes import SCENES
     args = sys.argv[1:]
+    if "--cuts" in args:
+        sys.stdout.reconfigure(encoding="utf-8")
+        only = next((a for a in args if a != "--cuts"), "")
+        sys.exit(1 if find_cuts(find_browser(), only) else 0)
     os.makedirs(OUT, exist_ok=True)
     if "--html" in args:
         folder = args[args.index("--html") + 1]
@@ -185,12 +228,12 @@ def main():
     if "--index" not in args:
         only = args[0] if args else ""
         chrome = find_browser()
-        # starting a browser is the slow part: the scenes of a theme are drawn BATCH at a time and cut apart
+        # starting a browser is the slow part: the scenes of a style are drawn BATCH at a time and cut apart
         chosen = [scene for scene in SCENES if only in scene[0]]
-        batches = []
-        for theme in dict.fromkeys(scene[4] for scene in chosen):
-            same = [scene for scene in chosen if scene[4] == theme]
-            batches += [same[i:i + BATCH] for i in range(0, len(same), BATCH)]
+        styles = {}
+        for scene in chosen:
+            styles.setdefault(scene_parts(scene)[0], []).append(scene)
+        batches = [same[i:i + BATCH] for same in styles.values() for i in range(0, len(same), BATCH)]
         with tempfile.TemporaryDirectory(prefix="aztw-mockups-", ignore_cleanup_errors=True) as tmp:
             for number, batch in enumerate(batches):
                 png = screenshot(chrome, fill(render_batch(batch)), tmp, f"batch-{number}", len(batch) * (H + STRIP))

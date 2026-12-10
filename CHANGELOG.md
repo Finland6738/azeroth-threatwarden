@@ -25,6 +25,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **A design preview of every interface language (M19.9).** One contact sheet for each of the 25 languages in
+  [`docs/specs/mockups/previews/`](docs/specs/mockups/previews/README.md): the Monitor window, the Settings window with
+  the *Language* card, the Dungeon Focus rows and two plates, drawn with that language's own font (Chinese and Korean
+  with a stand-in, since the game's font is not in the repository). They are previews with invented data, not
+  screenshots, and a browser check (`tools/make_mockups.py --cuts`) finds no cut text in them. Indonesian now calls the
+  player *Aku* instead of *Kamu*, which did not fit the Dungeon Focus. **Not verified in the game.**
 - **The interface in Dutch, Swedish, Danish, Norwegian and Finnish (M19.8).** Five more languages, complete:
   *Nederlands*, *Svenska*, *Dansk*, *Norsk bokmål* and *Suomi*. No game client speaks them, so they are chosen in
   **Settings → Language**. They use the addon's usual fonts; the window titles of Danish and Norwegian are drawn in
