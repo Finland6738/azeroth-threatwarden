@@ -15,6 +15,10 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
   every release says what is not verified in the game.
 - **Next:** `v1.0.0`, after `v0.19.0` ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
   [SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).
+- **Planned after `v1.0.0`:** M20–M22, the ideas of issues #206–#217 with the new companion module *Vigilwarden*
+  ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)); they may be built before it,
+  each behind a switch that stays off, and are released as `v1.1.0`–`v1.3.0` on the owner's word
+  ([SPEC-09 Q126](docs/specs/SPEC-09-risks-open-questions.md)).
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
 
@@ -42,6 +46,9 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M17 – Tactical advice](docs/roadmap/M17-tactical-advice.md)** | `step/m17-…` | **Feasibility first**: control (stun, root, slow, crowd control), interrupt and silence with known abilities; where to stand only as far as the game lets an addon know; patrols and enemy distances stay not feasible | every advice names a known ability and shows what is not known | `v0.17.0` |
 | **[M18 – Call icons](docs/roadmap/M18-call-icons.md)** | `step/m18-…` | **Feasibility first**: on each engaged mob that a non-tank took from the tank, a **call icon** of our own (never a game icon or raid marker), different from the other loose mobs, chosen **from the mob itself** so everyone with Threatwarden sees the same icon with no messages ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)); it goes when the tank takes the mob back; a **glossary** of short names in English and Italian for voice chat | two players see the same icons on the same loose mobs, no icon guessed | `v0.18.0` |
 | **[M19 – Interface translations](docs/roadmap/M19-translations.md)** | `step/m19-…` | **Feasibility first**: the interface in every feasible language of the owner's list of 28 (22 new languages in 23 files), machine-translated and marked *needs review by a native speaker*; a font per script ([ADR 0029](docs/adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)): the addon's fonts for Latin, a bundled Noto Sans for Cyrillic, Greek, Vietnamese and Romanian, a cut Noto Sans JP for Japanese, the game's font for Chinese and Korean; Thai, Hebrew, Arabic and Hindi excluded (no shaping in the game's text engine, probe P18); the wiki stays in English | every shipped language complete, labelled and drawn with a font that covers it; no game name shown as boxes | `v0.19.0` |
+| **[M20 – Comfort and Coach](docs/roadmap/M20-comfort-and-coach.md)** | `step/m20-…` | Two Coach signals in the core (a humanoid at low health *may flee*, the pet's lines) and the new companion module **Vigilwarden** ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)): disabled settings say why, your threat near the cursor, the game icon flashing on critical alerts ([#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#210](https://github.com/Finland6738/azeroth-threatwarden/issues/210), [#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211), [#214](https://github.com/Finland6738/azeroth-threatwarden/issues/214), [#216](https://github.com/Finland6738/azeroth-threatwarden/issues/216)) | Vigilwarden can be unticked, and nothing it shows invents data | `v1.1.0` (planned, after `v1.0.0`) |
+| **[M21 – Vigilwarden: proximity](docs/roadmap/M21-vigilwarden-proximity.md)** | `step/m21-…` | A **distance band** to enemies from the game's range answers in the core (detected, never a number or a position; probe P19); in Vigilwarden the hostile mobs near their **estimated** aggro radius (*Careful*, *May pull*), a mark on the worst one's plate, the rest guard, the ghost line, click to target ([#206](https://github.com/Finland6738/azeroth-threatwarden/issues/206)–[#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#212](https://github.com/Finland6738/azeroth-threatwarden/issues/212), [#213](https://github.com/Finland6738/azeroth-threatwarden/issues/213)) | every band from the game's answers, nothing asked in combat that the game blocks, never *safe* | `v1.2.0` (planned, with P19) |
+| **[M22 – Vigilwarden: direction and group](docs/roadmap/M22-vigilwarden-direction-and-group.md)** | `step/m22-…` | **Feasibility first**: from which side mobs *may* come, from where their nameplates sit on screen (a hypothesis), and the band of group members on their frames (probe P20; [#207](https://github.com/Finland6738/azeroth-threatwarden/issues/207), [#217](https://github.com/Finland6738/azeroth-threatwarden/issues/217)) | a hint from the game's answers, or a documented *not feasible* | `v1.3.0` (planned, with P20) |
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
@@ -68,6 +75,13 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 
 The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
 earlier one.
+
+**2026-12-10 (ideas #206–#217):** the owner approved a **distance band** to enemies from the game's range answers
+(never an exact distance or a position), created the companion module **Vigilwarden** next to Plateswarden, split the
+issues between the core, Vigilwarden and Plateswarden, and closed #215 as not wanted
+([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md), SPEC-00 D66). The plan makes them
+milestones **M20–M22** (D67): built behind switches, off; probes P19 and P20 and the in-game checks after `v1.0.0`;
+released as `v1.1.0`–`v1.3.0` on the owner's word (proposed, [SPEC-09 Q126](docs/specs/SPEC-09-risks-open-questions.md)).
 
 **2026-12-10:** by the owner's word `v0.19.0` is released first, with M19; `v1.0.0` comes later
 ([SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).

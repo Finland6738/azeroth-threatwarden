@@ -45,6 +45,22 @@ All notable changes to this project are documented here. The format follows
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 
+### Documentation
+
+- Plan of milestones **M20–M22** for the ideas of issues #206–#217 (the review of GoodRange and Reach), after the
+  owner's decisions of 2026-12-10. [ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md):
+  a **distance band** to enemies built only from the game's yes-or-no range answers (`11–20 yd`) may be shown, as
+  detected; never an exact distance or a position; the aggro radius only as an estimate. It amends the notes of
+  ADR 0003 and updates the *no enemy distance* rules (SPEC-07 §9 C1 and PA-03, SPEC-04 §10 TF14 and TA-07, SPEC-00
+  D45 and D58). A new companion module addon, **Vigilwarden**, next to Plateswarden. New
+  [SPEC-11](docs/specs/SPEC-11-vigilwarden.md) (the band in the core, the module and its features), SPEC-04 §11 (the
+  Coach's *may flee* and pet signals), probe questions **P19** (range answers on enemy nameplates) and **P20** (where
+  nameplates sit on screen, ranges on group members) in SPEC-08 §1, decisions D66–D67, risk R25 and questions
+  Q126–Q141 with proposed answers. Milestones [M20](docs/roadmap/M20-comfort-and-coach.md) *Comfort and Coach*,
+  [M21](docs/roadmap/M21-vigilwarden-proximity.md) *Vigilwarden: proximity* and
+  [M22](docs/roadmap/M22-vigilwarden-direction-and-group.md) *Vigilwarden: direction and group* (feasibility first),
+  proposed as `v1.1.0`–`v1.3.0` after `v1.0.0`. No addon code changes.
+
 ## [0.19.0] - 2026-12-10
 
 ### What you get

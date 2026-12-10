@@ -1,0 +1,208 @@
+# M21 — Vigilwarden: proximity to the aggro radius
+
+**Goal:** a **distance band** to enemies in the core, built only from the game's yes-or-no range answers
+(`11–20 yd`, detected), and in Vigilwarden what players ask for before a pull: which hostile mob is close to its
+**estimated** aggro radius, a mark on that mob's nameplate, a stronger guard while resting or AFK, a line for a ghost
+about to resurrect, and a click on a row to target the mob. From the review of GoodRange and Reach of 2026-12-10 and
+the owner's decisions on issues [#206](https://github.com/Finland6738/azeroth-threatwarden/issues/206),
+[#207](https://github.com/Finland6738/azeroth-threatwarden/issues/207),
+[#208](https://github.com/Finland6738/azeroth-threatwarden/issues/208),
+[#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209),
+[#212](https://github.com/Finland6738/azeroth-threatwarden/issues/212) and
+[#213](https://github.com/Finland6738/azeroth-threatwarden/issues/213)
+([ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md); SPEC-00 D66–D67;
+[SPEC-11](../specs/SPEC-11-vigilwarden.md) §2, §6–§10).
+
+**Exit criterion:** out of combat, every hostile mob with a nameplate that is not in combat has a band only from the
+game's answers (*Unknown* when none comes), an estimated radius with its formula in the tooltip and a state worded
+*may*; nothing is asked of an enemy in combat that could raise the blocked-action popup; no exact distance, position
+or *safe* is ever shown; an empty panel says that mobs without a nameplate are not seen.
+
+*State (2026-12-10): planned. Nothing built.*
+
+> **The owner's decision of 2026-12-10 (#206).** A distance band to enemies from the game's range answers may be
+> shown; never an exact distance or a position. The band is the **core's** (`Compat.Range`, `Data/RangeBands.lua`);
+> everything drawn from it is **Vigilwarden's**; #208 is computed by Vigilwarden and drawn by Plateswarden, only with
+> both modules on. This reverses the verdict C1 of M13.1 and the rules PA-03, TF14 and TA-07 as far as bands go (their
+> dated updates point to ADR 0031); the pre-aggro count of M13 and the tactical Coach of M17 do not change.
+>
+> **After `v1.0.0`.** Built now behind switches, **off** on `main`; probe P19 is written offline in M21.2 and run by
+> the owner after `v1.0.0`; M21.R turns `rangebands` and `proximity` on only with the answer of P19 and the owner's
+> word. Proposed version **`v1.2.0`**, after `v1.1.0` ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)).
+
+| Step | Model | Effort |
+|---|---|---|
+| M21.1 Specification of the bands and the proximity | Opus | high |
+| M21.2 Probe check P19: range answers on enemy nameplates | Opus | high |
+| M21.3 The distance band in the core | Opus | high |
+| M21.4 The proximity data | Opus | medium |
+| M21.5 The proximity panel, its settings and the manual | Sonnet | medium |
+| M21.6 The mark on the nameplate | Sonnet | high |
+| M21.7 The rest guard and the ghost line | Sonnet | high |
+| M21.8 Click a row to target the mob | Opus | high |
+| M21.9 In-game checklist M21 | Sonnet | low |
+| M21.R Release preparation `v1.2.0` (waits for `v1.1.0` and P19) | Sonnet | medium |
+
+**Switches** ([SPEC-11 §13.1](../specs/SPEC-11-vigilwarden.md#131-interruttori)): `rangebands` (M21.3), `proximity`
+(M21.4: the panel, the plate mark, the ghost line), `restguard` (M21.7), `clicktarget` (M21.8); all **off** until
+M21.R; the Vigilwarden parts only with `vigilwarden` and `rangebands`. Off, no range question is asked, no event is
+registered and nothing is drawn.
+
+### M21.1 — Specification of the bands and the proximity
+- Branch: `step/m21-1-spec`
+- Session: Opus, high
+- Depends on: M20.1
+- Spec: SPEC-11 §1, §2, §6–§10, §13, §14; SPEC-07 §9; SPEC-04 §10; SPEC-08 P19; SPEC-10 §4, §7, §15; ADR 0003, 0021,
+  0024, 0026, 0031; SPEC-09 Q128–Q132, Q135, Q137, Q138; the API dump (consulted, never copied)
+- Scope: close the sections marked **[da completare in M21.1]**: the table of range items by yard with its source
+  (LibRangeCheck-3.0, MIT: credited in the file header and the licence notes), the interaction distances per race
+  (to confirm by P19), the exact names of `Compat.Range`, the constants of `Data/Proximity.lua` (step, budget, rows,
+  careful margin, radius, steps, rest), the panel's layout in points and its tokens in `UI/Theme.lua` for every
+  palette, the plate mark's slot in SPEC-10, the words in English and Italian, the Bus events, the cost limit against
+  SPEC-01 §5; SPEC-01 (modules, switches, API rows with the probe question), SPEC-02 (the keys); mockups of the panel
+  and the mark in the three themes (ADR 0013).
+- Done when:
+  - [ ] No section of SPEC-11 §2, §6–§10 is marked *to complete*; every value has its category and *unknown* form;
+    nothing planned shows an exact distance, a position or *safe*; `check_docs.py` passes.
+- Real client: none (specification).
+
+### M21.2 — Probe check P19: range answers on enemy nameplates
+- Branch: `step/m21-2-probe-p19`
+- Session: Opus, high
+- Depends on: M21.1
+- Spec: SPEC-08 §1 (P19), PRB-01–PRB-06; `docs/spike/README.md`
+- Scope: P19 in a new `tools/probe/AzTw_Probe/Checks_Ranges.lua`: the parts *ranges*, *combat* (the opt-in trial
+  `/atwp run P19 combat`, the only place where item and interaction questions are asked in combat), *interact* and
+  *ghost*, the notes, the proposed verdict; its stub in the registry; `tools/check_probe.py` (no position, no distance
+  saved, no cast, item use, targeting or write; item and interaction questions only in the trial or behind the combat
+  check); the probe guide and the P19 rows of `docs/checklists/release.md` §3.
+- Done when:
+  - [ ] The probe offers P19 offline with the context stamp and the export as P1–P18, proposes the verdict of SPEC-08
+    P19, never saves a distance, and stays never distributed.
+- Tests: the probe's own checks and its mock run (answers true, false, `nil`, secret, error, missing; the trial with
+  blocked actions; a ghost).
+- Real client: P19 itself, run by the owner after `v1.0.0` (open world, a dungeon, a raid if possible; the combat
+  trial with the popup noted).
+
+### M21.3 — The distance band in the core
+- Branch: `step/m21-3-range-bands`
+- Session: Opus, high
+- Depends on: M21.1
+- Spec: SPEC-11 §1.1 (RB-01–RB-09), §2; SPEC-04 TA-07 (update of 2026-12-10); issue #206
+- Scope: the switch `rangebands` (off); `Compat.Range.Spell`, `Compat.Range.Item`, `Compat.Range.Interact` (each
+  `true`, `false` or `nil`; item and interaction refused in combat for any unit that is not a group member), with their
+  rows in SPEC-01 §8.2; `Data/RangeBands.lua` (pure: the questions from the spell book, rebuilt at `SPELLS_CHANGED`,
+  the item table, the interaction indices; `Band(unit)` and `Text(lo, hi)`); the *Range bands* section of `/atw debug`;
+  the locale key of the unit in every shipped language (Q137); range answers of every kind in the mock client, with a
+  log of item and interaction questions asked in combat; `test_api_boundary.lua` allows the item and interaction
+  functions only in `Core/Compat.lua` for `Data/RangeBands.lua`, and still refuses `UnitPosition`,
+  `UnitDistanceSquared`, `ClosestUnitPosition`, `GetUnitSpeed` for enemies.
+- Done when:
+  - [ ] Recorded answers narrow the band correctly, crossed bounds are swapped, a minimum range bounds only from an
+    *in range*, a secret or missing answer counts as none, no answer gives *Unknown*; no item or interaction question
+    is asked in combat; with the switch off nothing is asked.
+- Tests: `test_range_bands.lua`; additions to `test_compat.lua`, `test_api_boundary.lua`, `test_features.lua`,
+  `test_diagnostics.lua`, `test_mock_game.lua`, `test_locales.lua`.
+- Real client: P19; the bands against what the player sees.
+
+### M21.4 — The proximity data
+- Branch: `step/m21-4-proximity`
+- Session: Opus, medium
+- Depends on: M21.3, M20.3
+- Spec: SPEC-11 §6.1–§6.3, §6.5; SPEC-07 §9.4 (the order of the questions); SPEC-10 §4.1 (the plate registry);
+  SPEC-09 Q128, Q129, Q132; issue #207
+- Scope: the switch `proximity` (off); `Data/Proximity.lua` in the core (pure; consumer `vigil` of the plate
+  registry): which mobs count, the estimated radius (formula, offset, `??`), the margin from the band's floor, the
+  state *Far* / *Careful* / *May pull* / *Unknown* with the difficulty steps, the order, the step every 0.2 s with at
+  most 8 bands, out of combat only, stopped at `COMBAT_STARTED`; `PROXIMITY_UPDATED` on the Bus without names; the
+  section in `/atw debug`.
+- Done when:
+  - [ ] Every row of the tests' table gets its state or its reason; nothing is read in combat; no allocation after the
+    warm-up; the step stays within the cost limit of SPEC-11 §13.3.
+- Tests: `test_proximity.lua`; additions to `test_plates.lua`, `test_features.lua`, `test_diagnostics.lua`.
+- Real client: P19, P10 (the cost with many plates in a city).
+
+### M21.5 — The proximity panel, its settings and the manual
+- Branch: `step/m21-5-vigil-panel`
+- Session: Sonnet, medium
+- Depends on: M21.4
+- Spec: SPEC-11 §6.4, §6.6; ui-style; SPEC-09 Q130, Q131; issue #207
+- Scope: in Vigilwarden `UI/VigilPanel.lua`: at most 5 rows (name in the difficulty colour, band, `~radius`, state by
+  word and shape), the tooltip (band source, formula and offset, categories, only mobs with a nameplate), the empty
+  line, hidden in combat; the optional sound (off, out of combat, 8 s per mob); the settings in the *Vigilwarden* card
+  (on/off, solo too, offset, sound) with their keys; locale keys in every shipped language; the wiki pages
+  *Vigilwarden* and *Limits and Compatibility* (bands now shown, still no exact distance or position); previews.
+- Done when:
+  - [ ] The panel never says *safe*, *will* or *clear*; every value shows its category; nothing shows in combat or
+    with a switch off.
+- Tests: `test_vigil_panel.lua`; additions to `test_coach_wording.lua` (the words), `test_settings.lua`,
+  `test_config.lua`, `test_ui_texts.lua`.
+- Real client: the panel before real pulls in a dungeon; whether the estimated radius matches Forever (the offset).
+
+### M21.6 — The mark on the nameplate
+- Branch: `step/m21-6-plate-mark`
+- Session: Sonnet, high
+- Depends on: M21.4, M14.6b
+- Spec: SPEC-11 §7; SPEC-10 §7 (layout), §15, §16 (the slots it must not cover); ADR 0026; issue #208
+- Scope: `VIGIL_MARK_CHANGED(unit, state)` from the proximity data (at most one mob, worst state, never in combat);
+  in Plateswarden a small mark in its slot, a different shape per state, no number; `Plates.MODULE_API` raised by one;
+  the setting *Mark the nearest aggro risk* in the *Plateswarden* card (off); previews.
+- Done when:
+  - [ ] At most one plate is marked; never in combat; only with both modules loaded and on; the plate stays within
+    its budget.
+- Tests: `test_plate_mark.lua`; additions to `test_plate_parts.lua`, `test_plates_module.lua`, `test_vigil_module.lua`.
+- Real client: the mark on a real plate, next to the threat badge and the call icon.
+
+### M21.7 — The rest guard and the ghost line
+- Branch: `step/m21-7-rest-ghost`
+- Session: Sonnet, high
+- Depends on: M21.5, M20.6
+- Spec: SPEC-11 §8, §9; SPEC-09 Q131, Q138; issues #209 (second part), #212
+- Scope: the switch `restguard` (off); `Compat` for `UnitIsAFK`, `IsPlayerMoving`, `IsResting`, `UnitIsGhost`,
+  `IsStealthed`; the rest guard (AFK or still 10 s, never in a resting place or in combat unless chosen: one state
+  higher, the sound repeated every 5 s, the flash of M20.6); the ghost line under `proximity` (one line, a colour of its
+  own, never fading, *estimated*); the stealth note; settings and locale keys; the wiki.
+- Done when:
+  - [ ] The guard turns on and off with a fake clock as SPEC-11 §8 says; the ghost line never says *safe*.
+- Tests: `test_rest_guard.lua`, `test_ghost_line.lua` with a fake clock.
+- Real client: AFK and standing still near a camp; dying near a camp and walking back as a ghost.
+
+### M21.8 — Click a row to target the mob
+- Branch: `step/m21-8-click-target`
+- Session: Opus, high
+- Depends on: M21.5
+- Spec: SPEC-11 §10 (VW-09); SPEC-09 Q135; issue #213
+- Scope: the switch `clicktarget` (off); in Vigilwarden one `SecureActionButtonTemplate` per panel row
+  (`type = target`, `unit = nameplateN` from the proximity data), attributes written only out of combat through a
+  Compat-guarded setter, hidden at `PLAYER_REGEN_DISABLED` and back at `PLAYER_REGEN_ENABLED`; the tooltip line *Click
+  to target*; the Dungeon Focus and mob window rows unchanged; the mock client's lockdown.
+- Done when:
+  - [ ] No attribute is written and no secure frame is shown or hidden while `InCombatLockdown()` is true; a token that
+    changes unit updates its button at the next step.
+- Tests: `test_click_target.lua` (lockdown faked).
+- Real client: clicking rows before a pull; entering combat with the panel open (no blocked action, no taint in the
+  taint log).
+
+### M21.9 — In-game checklist M21
+- Branch: `step/m21-9-checklist`
+- Session: Sonnet, low
+- Depends on: M21.8
+- Spec: SPEC-08 §4
+- Scope: `docs/checklists/M21.md` (P19; every *Real client* line of M21.3–M21.8; questions Q128–Q132, Q135, Q137,
+  Q138) and the checklists index.
+- Done when:
+  - [ ] `M21.md` covers every *Real client* line of M21.2–M21.8.
+- Real client: the checklist is for the owner to run, after `v1.0.0`.
+
+### M21.R — Release preparation `v1.2.0`
+- Branch: `chore/release-v1.2.0`
+- Session: Sonnet, medium
+- Depends on: M21.9, the tag `v1.1.0`, **the answer of P19** and the owner's word
+- Spec: SPEC-08 §6, P19; ADR 0014; `docs/RELEASING.md`
+- Scope: with P19 *supported* or *partially* (and the owner's word), `rangebands`, `proximity`, `restguard` and
+  `clicktarget` on, `SHIPPED_ON`; with P19 *not supported*, no switch on and SPEC-11 writes why; changelog promoted to
+  `1.2.0`; READMEs, wiki and the CurseForge draft; the dry run (with `--long`), then the tag `v1.2.0` and its GitHub
+  Release, on the owner's word.
+- Done when:
+  - [ ] The switches match the answer of P19, the checks and the dry run are green, and the tag `v1.2.0` and its GitHub
+    Release exist.

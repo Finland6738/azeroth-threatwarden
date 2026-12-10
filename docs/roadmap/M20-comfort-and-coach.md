@@ -1,0 +1,162 @@
+# M20 — Comfort and Coach (Vigilwarden, the module)
+
+**Goal:** two new Coach signals in the core, and the new companion module **Vigilwarden** with its first comforts:
+disabled settings that say why, your threat near the cursor, and the game icon flashing on critical alerts. From the
+review of GoodRange and Reach of 2026-12-10 (ideas only, no code copied) and the owner's decisions on issues
+[#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209),
+[#210](https://github.com/Finland6738/azeroth-threatwarden/issues/210),
+[#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211),
+[#214](https://github.com/Finland6738/azeroth-threatwarden/issues/214) and
+[#216](https://github.com/Finland6738/azeroth-threatwarden/issues/216)
+([ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md); SPEC-00 D66–D67;
+[SPEC-11](../specs/SPEC-11-vigilwarden.md) §3–§5; [SPEC-04 §11](../specs/SPEC-04-alerts-coach.md#11-segnali-nuovi-del-coach-m20)).
+
+**Exit criterion:** Vigilwarden loads as its own addon next to the core and Plateswarden, can be unticked in the AddOns
+list, and while it is loaded every disabled control in Settings says why, the threat label follows the cursor only in
+combat, and the game icon flashes only on the chosen critical alerts; the Coach says *may flee* and the pet's lines only
+from readable data, worded as possibilities where they are hypotheses.
+
+*State (2026-12-10): planned. Nothing built.*
+
+> **After `v1.0.0`** (owner's decision of 2026-12-10). These features come after `v1.0.0`: every step is built behind
+> its switch, **off** on `main`; the in-game checklist and M20.R wait until after `v1.0.0`, and M20.R waits for the
+> owner's word. Proposed version **`v1.1.0`** ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)). The
+> Vigilwarden folder stays out of the release package until `v1.0.0` is out (Q126).
+>
+> **The owner's split** (2026-12-10): #210 and #211 are the core's (the Coach); #209, #214 and #216 are Vigilwarden's,
+> **entirely** (the flash too). With Vigilwarden unticked, no setting of the core or of Plateswarden explains why it is
+> disabled (#216).
+
+| Step | Model | Effort |
+|---|---|---|
+| M20.1 Specification of the module, the comforts and the Coach signals | Opus | high |
+| M20.2 The Coach: *may flee* and the pet's signals | Sonnet | high |
+| M20.3 Vigilwarden as its own addon | Opus | high |
+| M20.4 Disabled settings explain why | Sonnet | medium |
+| M20.5 Your threat near the cursor | Sonnet | medium |
+| M20.6 The game icon flashes on critical alerts | Sonnet | medium |
+| M20.7 In-game checklist M20 | Sonnet | low |
+| M20.R Release preparation `v1.1.0` (after `v1.0.0`) | Sonnet | medium |
+
+**Switches** ([SPEC-11 §13.1](../specs/SPEC-11-vigilwarden.md#131-interruttori)): `coachflee` and `coachpet` (M20.2),
+`vigilwarden` (M20.3), `explain` (M20.4), `cursorthreat` (M20.5), `alertflash` (M20.6); all **off** until M20.R. Off,
+the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing of SPEC-11 §3–§5 exists.
+
+### M20.1 — Specification of the module, the comforts and the Coach signals
+- Branch: `step/m20-1-spec`
+- Session: Opus, high
+- Depends on: the plan of 2026-12-10 (this file, SPEC-11, ADR 0031)
+- Spec: SPEC-11 §0–§5, §13; SPEC-04 §11; SPEC-01 §3, §8; SPEC-02 §3; ADR 0026, 0031; SPEC-09 Q126, Q127, Q136,
+  Q139–Q141; the API dump (consulted, never copied)
+- Scope: close the sections marked **[da completare in M20.1]**: the module's interface version and what the core
+  gives it, the card and `/atw vw`, the settings `settings.vigil.*` with their defaults (no new schema), the Bus events,
+  the exact words of Y1–Y3 and the priorities against every Coach rule, the reason keys `WHY_*` of every control that
+  can be disabled (a list from `UI/Settings.lua`), the cursor label's layout in points; SPEC-01 (modules, switches, API
+  rows: `FlashClientIcon`, `GetCursorPosition`, `UnitCreatureType` by number, `PET_ATTACK_START`); SPEC-02 (the keys);
+  tests per step.
+- Done when:
+  - [ ] No section of SPEC-11 §3–§5 or SPEC-04 §11 is marked *to complete*; every value shown has its category and its
+    *unknown* form; every new API has its dump entry; `check_docs.py` passes.
+- Real client: none (specification).
+
+### M20.2 — The Coach: *may flee* and the pet's signals
+- Branch: `step/m20-2-coach-signals`
+- Session: Sonnet, high
+- Depends on: M20.1
+- Spec: SPEC-04 §11 (Y1–Y3, YC-01–YC-04); SPEC-04 §9–§10 (the control tools); SPEC-10 §15.7 (one advice per plate);
+  SPEC-09 Q139, Q140; issues #210, #211
+- Scope: the switches `coachflee` and `coachpet` (off); Y1 (a humanoid by creature-type **number**, only with
+  `Abilities.CREATURE` from P16, readable health under 25 %, once per mob and fight, with a known control tool when
+  `tactics` is on), Y2 (the pet entered combat with no player action in the 3 s before, a hypothesis), Y3 (a mob holds
+  the pet and no tank holds it, not repeating the `pet` alert); the pet unit and its events in the mock client; locale
+  keys in every shipped language.
+- Done when:
+  - [ ] Each rule fires only from readable data; a secret type, health or comparison gives no line; the wording says
+    *may* where it is a hypothesis and has no number; with the switches off the Coach is unchanged.
+- Tests: additions to `test_coach.lua`, `test_coach_wording.lua`, `test_features.lua`, `test_mock_game.lua`.
+- Real client: a humanoid fleeing in a dungeon; a hunter's or warlock's pet on aggressive mode pulling on its own; a
+  mob on the pet with and without a tank.
+
+### M20.3 — Vigilwarden as its own addon
+- Branch: `step/m20-3-vigil-module`
+- Session: Opus, high
+- Depends on: M20.1
+- Spec: SPEC-11 §3 (VW-01, VW-02, VW-08); ADR 0026, 0031; SPEC-09 Q126, Q127
+- Scope: the switch `vigilwarden` (off); the folder `AzerothThreatwarden_Vigilwarden/` (TOC with the core's Interface
+  and version, `## Dependencies: AzerothThreatwarden`, the logo, no SavedVariables; `Module.lua`), the join through
+  `AzerothThreatwarden:JoinModule` with `Vigil.MODULE_API` and `ns.MODULES`; the card *Vigilwarden* (loaded, not
+  loaded and how to enable it, other version, not available yet) and `/atw vw`; the *Vigilwarden* section of
+  `/atw debug`; `tools/check_package.py`, `tools/install_addon.py`, `tools/check_addon.py`, `.pkgmeta` and the test
+  harness learn the third folder (left out of the release zip until `v1.0.0` is out, Q126); README install steps and
+  the wiki page *Vigilwarden*.
+- Done when:
+  - [ ] The module joins once, refuses another version, does nothing with the switch off, and the core works the same
+    with the module missing; no new global; the package check knows three folders.
+- Tests: `test_vigil_module.lua`; additions to `test_features.lua`, `test_settings.lua`, `test_commands.lua`,
+  `test_diagnostics.lua`, `test_init.lua`; the tools' own checks.
+- Real client: the module's line in the AddOns list, unticking and ticking it with `/reload`.
+
+### M20.4 — Disabled settings explain why
+- Branch: `step/m20-4-settings-why`
+- Session: Sonnet, medium
+- Depends on: M20.3
+- Spec: SPEC-11 §3.6; issue #216 (the owner: with the module unticked, no explanation, for core and Plateswarden
+  settings too)
+- Scope: the switch `explain` (off); the core's hook `Settings.OnDisabledHover`; in Vigilwarden the table *control →
+  reason* and the tooltip line (the reason and what enables it); the keys `WHY_*` in every shipped language.
+- Done when:
+  - [ ] Every control that can be disabled, in every card of the core, Plateswarden and Vigilwarden, has a reason in
+    every language; without the module or with the switch off no line is added.
+- Tests: `test_settings_why.lua` (walks every control with a disabling condition); `test_ui_texts.lua`.
+- Real client: hovering disabled controls in the Settings window, in two languages.
+
+### M20.5 — Your threat near the cursor
+- Branch: `step/m20-5-cursor-threat`
+- Session: Sonnet, medium
+- Depends on: M20.3
+- Spec: SPEC-11 §4; SPEC-03 (the threat list's forms); SPEC-07 §1 (the read budget); SPEC-09 Q136; issue #214
+- Scope: the switch `cursorthreat` (off); `Compat` for `GetCursorPosition`; in Vigilwarden the label that follows the
+  pointer only in combat over a hostile `mouseover` that has the player on its threat list, with the threat list's
+  form and category (percentage, *state only*, *Unknown* with the reason), read at most every 0.2 s within the read
+  budget; settings: on/off, offset X/Y, font size, opacity; the wiki.
+- Done when:
+  - [ ] The label never shows out of combat, never shows a number the threat list would not show, and costs nothing
+    while hidden.
+- Tests: `test_cursor_threat.lua`; additions to `test_settings.lua`, `test_config.lua`.
+- Real client: the label over mobs in a dungeon pull, with UI scale changes.
+
+### M20.6 — The game icon flashes on critical alerts
+- Branch: `step/m20-6-alert-flash`
+- Session: Sonnet, medium
+- Depends on: M20.3
+- Spec: SPEC-11 §5; SPEC-04 §1 (alert types); SPEC-09 Q141; issue #209 (first part)
+- Scope: the switch `alertflash` (off); `Compat` for `FlashClientIcon`; in Vigilwarden the setting *Flash the game
+  icon on critical alerts* (off), listening to `ALERT_RAISED` for `aggro`, `lost` and `danger` on the player, at most
+  one flash every 10 s; the wiki.
+- Done when:
+  - [ ] Only the chosen alerts flash, never more often than the cooldown; nothing flashes on screen.
+- Tests: `test_alert_flash.lua` with a fake clock.
+- Real client: the taskbar icon flashing with the game in the background (Windows).
+
+### M20.7 — In-game checklist M20
+- Branch: `step/m20-7-checklist`
+- Session: Sonnet, low
+- Depends on: M20.6
+- Spec: SPEC-08 §4
+- Scope: `docs/checklists/M20.md` (every *Real client* line of M20.2–M20.6; questions Q126, Q127, Q136, Q139–Q141)
+  and the checklists index.
+- Done when:
+  - [ ] `M20.md` covers every *Real client* line of M20.2–M20.6.
+- Real client: the checklist is for the owner to run, after `v1.0.0`.
+
+### M20.R — Release preparation `v1.1.0`
+- Branch: `chore/release-v1.1.0`
+- Session: Sonnet, medium
+- Depends on: M20.7, the tag `v1.0.0` and the owner's word
+- Spec: SPEC-08 §6; ADR 0014; `docs/RELEASING.md`; SPEC-09 Q126
+- Scope: the M20 switches on (those the owner chooses), `SHIPPED_ON`; the Vigilwarden folder in the release package;
+  changelog promoted to `1.1.0`; READMEs, wiki and the CurseForge draft; the dry run (with `--long`), then the tag
+  `v1.1.0` and its GitHub Release, on the owner's word.
+- Done when:
+  - [ ] The switches are on, the package has three folders, the checks and the dry run are green, and the tag
+    `v1.1.0` and its GitHub Release exist.

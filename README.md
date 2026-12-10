@@ -186,7 +186,10 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 machine-translated and waiting for the review of a native speaker, each with a
 [design preview](docs/specs/mockups/previews/README.md#languages). Thai, Hebrew, Arabic and Hindi are left out,
 because the game's text engine cannot draw them correctly. Milestones M1 to M19 are built and released, and the M0
-probe is written. Next on the roadmap is `v1.0.0`. The full history is in the [changelog](CHANGELOG.md).
+probe is written. Next on the roadmap is `v1.0.0`; after it, the planned milestones M20–M22 add a companion module,
+*Vigilwarden*, with distance bands to enemies built from the game's range answers
+([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). The full history is in the
+[changelog](CHANGELOG.md).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The
@@ -330,12 +333,12 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
 
 ### How the work is run
 
-- **Specification first.** An [original specification](docs/specs/source-specification.md) and eleven detailed
+- **Specification first.** An [original specification](docs/specs/source-specification.md) and twelve detailed
   specification documents (in Italian) define what the addon does; open questions are tracked with a proposed answer
   in [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md).
-- **Decisions on record.** [29 architecture decision records](docs/adr/README.md) say why it is built this way; a
+- **Decisions on record.** [31 architecture decision records](docs/adr/README.md) say why it is built this way; a
   changed decision gets a dated update, never a silent rewrite.
-- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty milestones (M0–M19) into small steps, each
+- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-three milestones (M0–M22, of which M20–M22 are planned) into small steps, each
   one branch and one pull request (more than 170 merged so far), squashed into a single commit and fast-forwarded onto `main`
   only after CI passes ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Releases from a tag.** A tag builds the package with the BigWigs packager, checks its contents, and publishes a

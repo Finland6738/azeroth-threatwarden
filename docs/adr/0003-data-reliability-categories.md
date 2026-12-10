@@ -42,3 +42,11 @@ never knows whether an ability worked. This replaces the answers to SPEC-09 Q11 
 
 Point 3 is unchanged for every value the addon reasons about; what a nameplate may draw of a secret value without
 reading it is in ADR 0024.
+
+## Update 2026-12-10: distance bands to enemies
+
+By the owner's decision of 2026-12-10, a **distance band** to an enemy built from the game's yes-or-no range answers
+(`11–20 yd`) may be shown, as **detected**; an exact distance or a position of an enemy is still never shown, and an
+aggro radius, which cannot be read, is at most **estimated**
+([ADR 0031](0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Points 1–5 are unchanged: the band is one
+more detected value, and a secret or missing answer is *no answer*.

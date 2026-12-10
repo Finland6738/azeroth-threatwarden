@@ -1309,7 +1309,7 @@ risultati; *globale*: solo nell'elenco dei globali.
 | TF11 | **Debuffa: riduci il danno del nemico** (*weaken*, D56) | uno strumento `weaken` (F3–F8); la classificazione della targa; il proprio debuff già sul mob: `C_UnitAuras.GetUnitAuraBySpellID(unit, id)` | firma (`UnitAuras`) | `ShouldAurasBeSecret`, `ShouldUnitAuraSlotBeSecret`, `GetSpellAuraSecrecy`; `AuraData` non descritta | **P16** (le aure di un nemico, le proprie e le sue) | rilevata (conosciuto, élite o boss); l'effetto è una possibilità | ***costruibile*** come possibilità (X3, al più una volta per mob e combattimento, [Q95](SPEC-09-risks-open-questions.md)); sapere che il **proprio** debuff c'è già ***aspetta P16***: fino ad allora il consiglio non lo sa e non lo dice |
 | TF12 | **Debuffa: togli un buff al nemico** (*strip*, D56) | uno strumento `strip`; un'aura **utile** del nemico che lo strumento può togliere (il suo tipo: *magic*, *enrage*): `C_UnitAuras.GetAuraSlots(unit, "HELPFUL")`, `GetAuraDataBySlot` | firma (`UnitAuras`) | come TF11; `UNIT_AURA_BLOCKED` | **P16** | rilevata, **solo** se l'aura si legge | ***aspetta P16***: senza le aure del nemico l'addon non sa se c'è un buff da togliere e **non lo dice mai** (D56); la regola X4 si costruisce offline e resta spenta finché P16 non dice che le aure utili di un nemico e il loro tipo si leggono in un dungeon |
 | TF13 | (implicita in tutte) **Il mob è immune? Ha funzionato?** | combat log (`CombatLogGetCurrentEventInfo` **assente**); nessuna funzione d'immunità | no | — | P7 | — | ***non fattibile: inventerebbe dati***: mai detto; ogni tooltip finisce con *Whether it works cannot be known.* (CA-04, TA-04) |
-| TF14 | (implicita in TF2–TF4) **Una distanza da un nemico, una posizione, un percorso** | `UnitPosition`, `UnitDistanceSquared`, `CheckInteractDistance`, `ClosestUnitPosition`, `GetUnitSpeed` | firma, ma per i nemici senza risposta utile | — | nessuna (non si chiede) | — | ***non fattibile: inventerebbe dati***: nulla di pianificato mostra una posizione, una distanza da un nemico o un percorso (TA-07) |
+| TF14 | (implicita in TF2–TF4) **Una distanza da un nemico, una posizione, un percorso** | `UnitPosition`, `UnitDistanceSquared`, `CheckInteractDistance`, `ClosestUnitPosition`, `GetUnitSpeed` | firma, ma per i nemici senza risposta utile | — | nessuna (non si chiede) | — | ***non fattibile: inventerebbe dati***: nulla di pianificato mostra una posizione, una distanza da un nemico o un percorso (TA-07). ***Aggiornato il 2026-12-10*** ([ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)): una **fascia** di distanza dalle risposte di portata del gioco è **rilevata** e si può mostrare ([SPEC-11 §2](SPEC-11-vigilwarden.md#2-la-fascia-di-distanza-core-206-m21)); posizioni, distanze esatte e percorsi restano non fattibili. I consigli tattici di M17 non cambiano |
 
 - Nessuna idea chiede il riconoscimento dei lanci o delle aure **degli altri** (Q42): l'addon guarda solo che **un mob**
   lancia (senza leggere quale incantesimo: `castingSpellID` e `spellID` del payload non si leggono mai) e, con P16, le
@@ -1487,7 +1487,10 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
   nemico, una direzione o un percorso. `UnitPosition`, `UnitDistanceSquared`, `CheckInteractDistance`,
   `ClosestUnitPosition`, `GetUnitSpeed`, `IsNamePlateUnitBehindCamera` e `C_Minimap` **non** si chiamano (il test dei
   confini delle API lo controlla). L'unica portata letta è `UnitInRange` sul **tank**, un booleano, solo con
-  `CastWatch.TANK_RANGE` (P16), mai un numero.
+  `CastWatch.TANK_RANGE` (P16), mai un numero. *Aggiornato il 2026-12-10* ([ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)):
+  la regola resta per i consigli tattici; `C_Item.IsItemInRange` e `CheckInteractDistance` diventano ammessi **solo** in
+  `Core/Compat.lua` per `Data/RangeBands.lua` ([SPEC-11 §2](SPEC-11-vigilwarden.md#2-la-fascia-di-distanza-core-206-m21), RB-01–RB-09), e il test dei confini
+  delle API lo controlla da M21.3; una fascia si mostra solo nelle viste di Vigilwarden, mai come numero.
 - **TA-08** MUST (aure): si leggono solo con `CastWatch.AURAS` acceso (P16), solo sulle targhe seguite e visibili, e mai
   con `C_Secrets.ShouldAurasBeSecret()` vero; un'aura segreta, bloccata (`UNIT_AURA_BLOCKED`) o con un campo segreto è
   *non nota* e non fa nessun consiglio. Del nemico si legge solo il **tipo** delle aure utili (il campo che P16 trova),
@@ -1705,3 +1708,51 @@ la decisione torna al proprietario con una nuova domanda in SPEC-09.
   `IsOutdoors` in un dungeon; quali identificativi di §10.4 esistono su Forever e con che nome.
 - **[da provare in gioco]** (M17.6): ogni regola X in un dungeon per ruolo; se *Interrupt* arriva in tempo per un lancio
   di un secondo; se X2 aiuta o distrae; le righe di §10.4 per classe; i testi nelle due lingue.
+
+## 11. Segnali nuovi del Coach (M20)
+
+Dalla revisione di GoodRange e Reach del 2026-12-10 (solo idee), issue
+[#210](https://github.com/Finland6738/azeroth-threatwarden/issues/210) e
+[#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211); per decisione del proprietario (2026-12-10)
+stanno nel **core**, nel Coach ([SPEC-11 §0](SPEC-11-vigilwarden.md#0-le-issue-il-modulo-e-lo-step),
+[ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Si costruiscono in
+[M20.2](../roadmap/M20-comfort-and-coach.md) dietro gli interruttori **`coachflee`** e **`coachpet`**, spenti fino a
+M20.R; risposte proposte in [SPEC-09 Q139–Q140](SPEC-09-risks-open-questions.md). **[da completare in M20.1]**: le
+parole esatte nelle lingue, le priorità contro le regole di §2, §8, §9 e §10, la registrazione.
+
+### 11.1 Che cosa si legge (dal dump, build 70170, consultato il 2026-12-10)
+
+- **Il tipo di creatura**: `UnitCreatureType(unit)` → `name`, `id`; solo per **numero** (`id`), mai per nome; i numeri
+  vengono da P16 (`Abilities.CREATURE`, SPEC-04 §10.9): finché P16 non li dà, Y1 non vale.
+- **La vita del mob**: `UnitHealth`, `UnitHealthMax` (già in Compat); la previsione
+  `C_Secrets.ShouldUnitHealthMaxBeSecret`; sulle targhe la vita può essere segreta e allora va solo al widget
+  ([ADR 0024](../adr/0024-secret-values-may-be-handed-to-display-widgets-unread.md)): Y1 vale **solo** con una vita
+  leggibile.
+- **Il famiglio**: il token `pet`, `UNIT_PET`, `UNIT_FLAGS(unitTarget)` con `UnitAffectingCombat("pet")`; gli eventi
+  `PET_ATTACK_START` e `PET_ATTACK_STOP` (sistema `PetInfo`, senza argomenti: non dicono se l'ordine era del
+  giocatore); le azioni del giocatore `UNIT_SPELLCAST_SENT` su `player` e `PLAYER_ENTER_COMBAT` (l'attacco automatico).
+  Un **ordine** dato al famiglio non ha un evento suo.
+- **Chi tiene un mob**: dalla threat, come oggi (`entry.holder`, SPEC-07 §1); il confronto
+  `UnitIsUnit(mob .. "target", "pet")` solo dove `C_Secrets.ShouldUnitComparisonBeSecret` non lo vieta.
+
+### 11.2 Le regole
+
+| # | Quando | Che cosa dice | Categoria | Note |
+|---|---|---|---|---|
+| **Y1** | in combattimento, un mob che il giocatore combatte (lo tiene il giocatore, il suo famiglio o il gruppo) è **umanoide** (tipo per numero) e la sua vita leggibile scende sotto il **25 %** (Q139) | *May flee and bring more enemies*; con `tactics` acceso e uno strumento `control` (forme `stun`, `root`, `slow`) conosciuto, *You can stop it with …* (SPEC-04 §10) | **ipotesi** (*may*) | al più una volta per mob e combattimento; mai un nome di classe o di abilità nelle parole fisse; rispetta un consiglio per targa (D61) e le icone di chiamata (M18) |
+| **Y2** | il famiglio entra in combattimento mentre il giocatore non è in combattimento e nei **3 s** prima non ha mandato un incantesimo né iniziato l'attacco automatico (Q140) | *Your pet may have pulled on its own* | **ipotesi**: un ordine al famiglio non si vede | al più una volta per combattimento; mai da soli senza famiglio |
+| **Y3** | un mob **tiene** il famiglio (il detentore noto è `pet`) e nessun tank designato lo tiene; oppure, dove il confronto si legge, il bersaglio del mob è il famiglio | *A mob is on your pet* | **rilevata** (dalla threat o dal confronto) | in un gruppo con un tank l'avviso `pet` di §1 c'è già: Y3 non si ripete; un confronto segreto è *non noto*, nessuna riga |
+
+- **YC-01** MUST: nessun numero nelle righe; nessun nome di classe o di abilità nelle parole fisse (lo strumento di
+  Y1, se c'è, viene dal libro con il nome dato dal gioco, CA-01).
+- **YC-02** MUST: un dato segreto (tipo, vita, confronto) toglie la regola, mai la indovina.
+- **YC-03** MUST: Y1–Y3 vengono **dopo** ogni regola di threat della stessa urgenza (come TA-06); non cambiano stati,
+  avvisi, registrazione salvo la riga del Coach.
+- **YC-04** MUST: fuori dallo scopo i timer degli stregoni (*Enslave*, *Infernal*) e la felicità del famiglio del
+  cacciatore.
+
+### 11.3 Test (M20.2)
+
+Aggiunte a `test_coach.lua` (la soglia, nessuna riga per i non umanoidi, vita segreta, una volta per mob, Y2 con e
+senza un'azione nei 3 s, Y3 con il tank e senza, confronto segreto), `test_coach_wording.lua` (*may* in ogni lingua
+spedita, nessun numero), `test_features.lua`, il famiglio del client finto.

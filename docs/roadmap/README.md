@@ -27,6 +27,9 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M17** | [M17-tactical-advice.md](M17-tactical-advice.md) | Tactical advice, **feasibility first**: control, interrupt and silence with known abilities | 6 + R | `v0.17.0` |
 | **M18** | [M18-call-icons.md](M18-call-icons.md) | Call icons, **feasibility first**: an icon of our own on each mob a non-tank took from the tank, the same for everyone with the addon, with a glossary to call it | 7 + R | `v0.18.0` |
 | **M19** | [M19-translations.md](M19-translations.md) | Interface translations, **feasibility first**: every feasible language of the owner's 28, machine-translated and marked for native review, a font per script; Thai, Hebrew, Arabic and Hindi excluded | 10 + R | `v0.19.0` |
+| **M20** | [M20-comfort-and-coach.md](M20-comfort-and-coach.md) | Comfort and Coach: *may flee* and the pet's signals in the Coach; the module **Vigilwarden** with disabled settings that say why, your threat near the cursor and the taskbar flash | 7 + R | `v1.1.0` (planned) |
+| **M21** | [M21-vigilwarden-proximity.md](M21-vigilwarden-proximity.md) | Vigilwarden proximity: the distance band in the core (probe P19), the mobs near their estimated aggro radius, the plate mark, the rest guard, the ghost line, click to target | 9 + R | `v1.2.0` (planned) |
+| **M22** | [M22-vigilwarden-direction-and-group.md](M22-vigilwarden-direction-and-group.md) | Vigilwarden direction and group, **feasibility first**: the side mobs may come from (a hypothesis from the nameplates on screen) and the band of group members (probe P20) | 5 + R | `v1.3.0` (planned) |
 
 ```mermaid
 flowchart LR
@@ -35,7 +38,17 @@ flowchart LR
   V1 --> M9[M9 Zero-clutter] --> M10[M10 Aggro lost] --> M11[M11 Time-to-Pull] --> M12[M12 Role signals] --> M13[M13 Pre-aggro]
   M13 --> M14[M14 Nameplates] --> M15[M15 Threat on the nameplates] --> M16[M16 Class-aware advice] --> M17[M17 Tactical advice]
   M17 --> M18[M18 Call icons] --> M19[M19 Translations] --> V1F[v1.0.0]
+  V1F --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group]
 ```
+
+**2026-12-10 (ideas #206–#217):** the owner approved distance bands to enemies from the game's range answers and a
+new companion module, **Vigilwarden**, and split the issues between the core, Vigilwarden and Plateswarden
+([ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md), SPEC-00 D66). The plan (D67): **M20**
+(the module and the comforts that need no distance, the Coach's new signals), **M21** (the band, probe P19 and the
+proximity features), **M22** (feasibility first: direction and group, probe P20), specified in
+[SPEC-11](../specs/SPEC-11-vigilwarden.md) and [SPEC-04 §11](../specs/SPEC-04-alerts-coach.md#11-segnali-nuovi-del-coach-m20).
+They come **after `v1.0.0`**: the steps may be built before it, each behind a switch that stays off; the probes, the
+checklists and every `M<N>.R` wait for `v1.0.0` and the owner's word ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)).
 
 **2026-12-09:** the owner asked for the interface in "all possible" of 28 languages (SPEC-00 D65): milestone
 **M19**, specified in M19.1 ([SPEC-08 §11](../specs/SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19),
