@@ -30,7 +30,10 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
-> **2026-12-10:** the latest release is now `v0.19.0` (the interface in 25 languages; all but English and Italian
+> **2026-12-12:** the latest release is now `v0.20.0`, which changes nothing in the game (M20 is switched off); the
+> description below is the one of `v0.19.0` and stays true.
+
+> **2026-12-10:** the release `v0.19.0` was (the interface in 25 languages; all but English and Italian
 > machine-translated; not verified in the game). The description below is updated to it.
 
 > **2026-12-08:** the release `v0.18.0` was (call icons: a mob a non-tank takes from the tank gets an icon and a
@@ -97,7 +100,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.19.0
+### What is in version 0.20.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|

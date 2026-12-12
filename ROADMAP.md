@@ -4,16 +4,17 @@ This page is the short version and the rules every step follows. **The developme
 [docs/roadmap/](docs/roadmap/README.md)**, one file per milestone, with the model and effort of the session that runs
 each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-quality-probe-release.md) (Italian).
 
-## Where things stand (2026-12-10)
+## Where things stand (2026-12-12)
 
 - **Built and released:** M1–M19, as `v0.1.0`–`v0.19.0` (M13 and M14 together in `v0.14.0`, so there is no
   `v0.13.0`); the MVP is `v0.4.0`, the latest release is
-  [`v0.19.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.19.0) (2026-12-10).
+  [`v0.20.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.20.0) (2026-12-12): no visible change,
+  M20 is in it switched off.
 - **Built and switched off:** the time to pull per mob (M11, `timetopull`) and the pre-aggro count (M13, `preaggro`).
 - **Waiting for the real client:** the M0 probe (written, not run), the in-game checklists of M1–M19
   ([docs/checklists/](docs/checklists/README.md)) and the [full release check](docs/checklists/release.md); until then
   every release says what is not verified in the game.
-- **Next:** `v1.0.0`, after `v0.19.0` ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
+- **Next:** `v1.0.0`, after `v0.20.0` ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
   [SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).
 - **Planned after `v1.0.0`:** M20–M22, the ideas of issues #206–#217 with the new companion module *Vigilwarden*
   ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)); they may be built before it,

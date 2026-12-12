@@ -26,7 +26,7 @@ nothing posted in chat.
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v0.19.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v0.20.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -185,8 +185,9 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v0.19.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.19.0)**
-(2026-12-10), which adds the interface in 25 languages: English and Italian written by hand, 23 more
+**Latest release: [`v0.20.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.20.0)**
+(2026-12-12), which changes nothing in the game: the work of M20 it carries is switched off. The one before it,
+`v0.19.0`, added the interface in 25 languages: English and Italian written by hand, 23 more
 machine-translated and waiting for the review of a native speaker, each with a
 [design preview](docs/specs/mockups/previews/README.md#languages). Thai, Hebrew, Arabic and Hindi are left out,
 because the game's text engine cannot draw them correctly. Milestones M1 to M19 are built and released, and the M0

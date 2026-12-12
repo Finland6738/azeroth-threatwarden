@@ -91,6 +91,17 @@ All notable changes to this project are documented here. The format follows
   copy, the two Coach signals, Vigilwarden in the AddOns list, the explanations, the label near the cursor, the flashing
   icon and the open questions. For the owner, after `v1.0.0`; **not run**.
 
+## [0.20.0] - 2026-12-12
+
+### What you get
+
+- **Nothing changes in the game.** This release has no new feature, no new setting and no fix: it behaves as `v0.19.0`.
+  It was published by the owner's decision to mark the work of milestone M20, which is **switched off**.
+- **Under the hood**, the package carries the code of M20 behind switches that are off (two Coach signals, and the core
+  side of the companion module *Vigilwarden*). The module itself is **not** in the zip. The addon writes the default
+  values of its settings (`settings.vigil.*`) in your saved data, with no new data format.
+- **Not verified in the game**, as every release so far.
+
 ### Documentation
 
 - Plan of milestones **M20–M22** for the ideas of issues #206–#217 (the review of GoodRange and Reach), after the

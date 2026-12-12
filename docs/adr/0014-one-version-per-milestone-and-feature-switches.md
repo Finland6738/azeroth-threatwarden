@@ -152,3 +152,9 @@ hides a mob's identity there is no icon, never a guessed one; the two *Call icon
 
 M19, the interface translations, is released as `v0.19.0` by the owner's word ([SPEC-09 Q123](../specs/SPEC-09-risks-open-questions.md)).
 It has no switch and turns none on: `timetopull` and `preaggro` stay off. `v1.0.0` follows.
+
+## Update 2026-12-12: `v0.20.0` before `v1.0.0`
+
+By the owner's word `v0.20.0` is released with no visible change: the code of M20 it carries stays switched off and the
+Vigilwarden folder stays out of the package. It does not release M20 ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)):
+turning M20 on and shipping the module still wait for `v1.0.0` and the owner's word.
