@@ -17,7 +17,7 @@ combat, and the game icon flashes only on the chosen critical alerts; the Coach 
 from readable data, worded as possibilities where they are hypotheses.
 
 *State (2026-12-12): specified (M20.1); the Coach's signals (M20.2), the module (M20.3) and its three comforts
-(M20.4–M20.6) built, switched off.*
+(M20.4–M20.6) built, switched off; the in-game checklist written (M20.7), not run.*
 
 > **After `v1.0.0`** (owner's decision of 2026-12-10). These features come after `v1.0.0`: every step is built behind
 > its switch, **off** on `main`; the in-game checklist and M20.R wait until after `v1.0.0`, and M20.R waits for the
@@ -193,8 +193,11 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
 - Scope: `docs/checklists/M20.md` (every *Real client* line of M20.2–M20.6; questions Q126, Q127, Q136, Q139–Q141,
   Q145, Q146) and the checklists index.
 - Done when:
-  - [ ] `M20.md` covers every *Real client* line of M20.2–M20.6.
+  - [x] `M20.md` covers every *Real client* line of M20.2–M20.6.
 - Real client: the checklist is for the owner to run, after `v1.0.0`.
+- *Done (2026-12-12)*: [docs/checklists/M20.md](../checklists/M20.md) and its row in the index. Documentation only.
+  Nothing in it has been run. *May flee* needs the creature-type number of *humanoid* from probe check P16, written by
+  hand in the installed `Data/Abilities.lua` for the test.
 
 ### M20.R — Release preparation `v1.1.0`
 - Branch: `chore/release-v1.1.0`

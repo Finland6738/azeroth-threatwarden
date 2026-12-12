@@ -87,6 +87,9 @@ All notable changes to this project are documented here. The format follows
   alerts about you, never in the demo or while alerts are muted, at most once every 10 s. The setting is inactive when the
   client has no such function or the alerts are off, and Vigilwarden says why. New `Compat.FlashClient`, a count in
   `/atw debug`, 2 new texts in the 25 languages. Not verified in game.
+- M20.7: the in-game checklist of M20 ([docs/checklists/M20.md](docs/checklists/M20.md)): the switches in the installed
+  copy, the two Coach signals, Vigilwarden in the AddOns list, the explanations, the label near the cursor, the flashing
+  icon and the open questions. For the owner, after `v1.0.0`; **not run**.
 
 ### Documentation
 
