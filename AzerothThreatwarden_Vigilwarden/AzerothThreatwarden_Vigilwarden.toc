@@ -39,3 +39,4 @@
 
 Module.lua
 UI\Vigil.lua
+UI\SettingsWhy.lua

@@ -15,7 +15,7 @@
 --   Vigil.On()                 the switch, the view and `settings.vigil.enabled`: the module works
 --   Vigil.PARTS                the parts in the order of the card: { id, switch, labelKey }. `id` is the table of the part in
 --                              `settings.vigil` ("explain", "cursor", "flash"), `switch` its own switch, `labelKey` its name
---                              on the card. Each step from M20.4 on adds its own; none in M20.3
+--                              on the card. Each step from M20.4 on adds its own
 --   Vigil.Available()          the parts whose switch is on, in order (a new list)
 --   Vigil.PartWanted(part)     the player's setting of that part
 --   Vigil.PartOn(id)           that part works: Vigil.On(), its switch and its setting (VW-08)
@@ -38,7 +38,9 @@ Vigil.MODULE_API = 1      -- the version of the interface between the core and t
                           -- release that changes what the module uses (M21: 2, M22: 3)
 Vigil.SWITCH = "vigilwarden"
 Vigil.SETTINGS = "account.settings.vigil"
-Vigil.PARTS = {}
+Vigil.PARTS = {
+	{ id = "explain", switch = "explain", labelKey = "VIGIL_EXPLAIN" },   -- M20.4: UI/SettingsWhy.lua of the module
+}
 Vigil.view = nil          -- the module's view once registered
 if ns.MODULES then ns.MODULES[Vigil.MODULE] = Vigil.MODULE_API end
 if ns.MODULE_SWITCH then ns.MODULE_SWITCH[Vigil.MODULE] = Vigil.SWITCH end

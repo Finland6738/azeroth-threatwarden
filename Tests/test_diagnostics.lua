@@ -35,7 +35,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
 			.. "recording, replay, reports, rolesignals, timeline, zeroclutter")
-		contains(text, "off: callicons, classadvice, coachflee, coachpet, plates, platethreat, preaggro, tactics, timetopull, vigilwarden")
+		contains(text, "off: callicons, classadvice, coachflee, coachpet, explain, plates, platethreat, preaggro, tactics, timetopull, vigilwarden")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -589,9 +589,10 @@ describe("the Vigilwarden section (SPEC-11 §3.7, M20.3)", function()
 		Mock.ns.Features.testpart = true
 		Vigil.PARTS[1] = { id = "explain", switch = "testpart", labelKey = "VIGIL_TITLE" }
 		Vigil.PARTS[2] = { id = "flash", switch = "testpart", labelKey = "VIGIL_TITLE" }
-		Vigil.view.AddPart("explain", { Start = function() end, Stop = function() end,
+		Vigil.view.AddPart("flash", { Start = function() end, Stop = function() end,
 			DebugLines = function() return { "reasons: 0" } end })
-		contains(D().Report(), "interface 1\npart explain: on\npart flash: off (setting)\nreasons: 0\n")
+		contains(D().Report(), "interface 1\npart explain: on\npart flash: off (setting)\nexplain: ")
+		contains(D().Report(), "without a reason\nreasons: 0\n")
 		Mock.ns.Config:Set("account.settings.vigil.enabled", false)
 		contains(D().Report(), "part explain: off\npart flash: off (setting)\n")
 	end)

@@ -1,0 +1,105 @@
+-- SettingsWhy (the module's part *explain*): why a disabled control of the Settings window is disabled, and what turns it
+-- back on (M20.4, SPEC-11 §3.6, issue #216). Lua 5.1. Threatwarden's own.
+--
+-- The core registers the controls that can be disabled (UI/Settings.lua, Settings.Disables) and, while the pointer is on
+-- a disabled one, asks Settings.OnDisabledHover(id). This part fills it while it is on (Vigil.PartOn: the switches
+-- `vigilwarden` and `explain`, `settings.vigil.enabled` and `settings.vigil.explain.enabled`); stopped, or without the
+-- module, the field is nil and no line is added anywhere. The table is control -> reasons, tried in order: the first
+-- condition that holds gives its key WHY_OFF_*. A control nothing explains has no line (EX-06), and the tests fail.
+-- M20.5 and M20.6 add the lines of their own controls here.
+local _, mod = ...
+local ns = mod and mod.ns
+if not ns then return end
+
+local View, L = ns.Settings, ns.L   -- the core's Settings window
+local ipairs = ipairs
+
+local function get(path) return ns.Config and ns.Config:Get(path) end
+
+local function readOnly() return ns.Config:IsReadOnly() end
+local function accountReadOnly() return ns.Config:IsReadOnly("account") end
+local function noProfile() return ns.Profiles.Active() == nil end
+local function reloadNotNeeded()
+	return ns.Locale.Resolve(get("account.settings.language") or "auto") == ns.Locale.Active()
+end
+local function fontMissing()
+	local _, refused = View.LanguageChoices()
+	return refused
+end
+local function windowStaysOpen()
+	local show = get("account.settings.monitor.show") or ns.Config.MONITOR_DEFAULTS.show
+	return show ~= "auto" and show ~= "combat"
+end
+local function noOtherMobs() return ns.Features.On("multitarget") and not ns.Clutter.FocusExists() end
+local function noStrip() return not (ns.CoachStrip and ns.CoachStrip.Present()) end
+local function mobWindowOff() return get("char.ui.mobs.window") ~= true end
+local function alertsOff() return get("account.settings.alerts.enabled") == false end
+local function coachOff()
+	return not ns.Features.On("coach") or get("account.settings.coach.enabled") == false
+end
+local function adviceOff() return get("account.settings.advice.enabled") == false end
+local function tacticsOff() return get("account.settings.tactics.enabled") == false end
+
+local Why = {}
+local rules = {}
+
+local function add(ids, list)
+	for _, id in ipairs(ids) do rules[id] = list end
+end
+local READ_ONLY = { "WHY_OFF_READ_ONLY", readOnly }
+local COACH = { "WHY_OFF_COACH", coachOff }
+local ADVICE = { "WHY_OFF_ADVICE", adviceOff }
+
+add({ "language" }, { { "WHY_OFF_FONT", fontMissing } })
+add({ "reload" }, { { "WHY_OFF_RELOAD", reloadNotNeeded } })
+add({ "profile", "profileAuto" }, { READ_ONLY })
+add({ "profileCopy", "profileReset" }, { READ_ONLY, { "WHY_OFF_NO_PROFILE", noProfile } })
+add({ "hideDelay" }, { { "WHY_OFF_SHOW_MODE", windowStaysOpen } })
+add({ "viewFocus" }, { { "WHY_OFF_FOCUS", noOtherMobs } })
+add({ "viewStrip" }, { { "WHY_OFF_STRIP", noStrip } })
+add({ "mobWindowAuto" }, { { "WHY_OFF_MOBWINDOW", mobWindowOff } })
+add({ "platesAdvice" }, { COACH })
+add({ "alertsWindow", "alertsVisual", "alertsSound", "alertsMobs" }, { { "WHY_OFF_ALERTS", alertsOff } })
+add({ "sigOtherMob", "sigSpread", "sigDrop", "advEnabled" }, { COACH })
+add({ "adv_drop", "adv_lower", "adv_taunt", "adv_protect", "tacEnabled" }, { COACH, ADVICE })
+add({ "tac_interrupt", "tac_control", "tac_weaken", "tac_strip", "tac_toTank" },
+	{ COACH, ADVICE, { "WHY_OFF_TACTICS", tacticsOff } })
+add({ "deleteAll" }, { { "WHY_OFF_READ_ONLY", accountReadOnly } })
+
+Why.rules = rules
+
+-- The key of the reason the control `id` is disabled, or nil when no condition of the table holds.
+function Why.Key(id)
+	local list = rules[id]
+	if not list then return nil end
+	for _, rule in ipairs(list) do
+		if rule[2]() then return rule[1] end
+	end
+	return nil
+end
+
+local function text(id)
+	local key = Why.Key(id)
+	return key and L[key] or nil
+end
+
+function Why.Start() View.OnDisabledHover = text end
+function Why.Stop() View.OnDisabledHover = nil end
+
+-- Counts only (SPEC-11 §3.7): the controls registered, disabled now, and disabled with no reason.
+function Why.DebugLines()
+	local seen, off = {}, {}
+	local registered, disabled, without = 0, 0, 0
+	for _, entry in ipairs(View.controls) do
+		local id = entry.id
+		if not seen[id] then seen[id], registered = true, registered + 1 end
+		if not off[id] and View.IsOff(entry.control) then
+			off[id], disabled = true, disabled + 1
+			if not Why.Key(id) then without = without + 1 end
+		end
+	end
+	return { ("explain: %d controls registered, %d disabled now, %d without a reason"):format(registered, disabled, without) }
+end
+
+mod.why = Why
+mod.view.AddPart("explain", Why)

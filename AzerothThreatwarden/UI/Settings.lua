@@ -7,7 +7,8 @@
 -- Monitor card), Monitor while the `monitor` switch is on,
 -- Alerts while the `alerts` switch is on (SPEC-04 §4.2, its Coach switch with `coach`), Signals, Advice while the `classadvice` and `coach` switches are on (SPEC-04 §9.7), Recording while the
 -- `recording` switch is on (SPEC-05 §3.6), Heatmap while the `heatmap` switch is on (SPEC-07 §3.5), Vigilwarden while the
--- `vigilwarden` switch is on (SPEC-11 §3.3), Reset;
+-- `vigilwarden` switch is on (SPEC-11 §3.3), Reset; every control a card can disable is registered with View.Disables
+-- (SPEC-11 §3.6);
 -- Appearance has Colours and Marks while the `accessibility` switch is on (SPEC-07 §5.4)); no model file, because every
 -- value
 -- is a path of Core/Config.lua; the cards follow the width they get, in two columns where both are at least COLUMN_MIN
@@ -253,6 +254,66 @@ local function pills(card, items, onSelect)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- The controls that can be disabled (SPEC-11 §3.6)
+---------------------------------------------------------------------------------------------------------------------
+-- Every card registers here each control it may disable; the core says nothing more about it. While the pointer is on a
+-- disabled one (or its row) the field OnDisabledHover(id) answers the reason to show, or nil: the core leaves it nil,
+-- only Vigilwarden fills it.
+View.OnDisabledHover = nil
+View.controls = {}           -- { id, control, row } in the order they were registered, one per view that was built
+
+-- Whether `control` is disabled now: a switch or a button, a segmented pill, a slider box, or a list with a row that
+-- cannot be chosen.
+function View.IsOff(control)
+	if control.slider then return not control.slider:IsEnabled() end
+	if control.buttons then return control.enabled == false end
+	if control.rows then
+		for _, choice in ipairs(control.choices) do
+			if choice.disabled then return true end
+		end
+		return false
+	end
+	return not control:IsEnabled()
+end
+
+-- `id` names the control for the reasons; `row` (optional) is the line it sits in, `label` (optional) its name when
+-- there is no row and it is not a button.
+function View.Disables(id, control, row, label)
+	View.controls[#View.controls + 1] = { id = id, control = control, row = row }
+	local function tip(frame)
+		local hook = View.OnDisabledHover
+		if not hook then return nil end
+		local name
+		if control.rows then
+			local choice = frame.choice
+			if not (choice and choice.disabled) then return nil end
+			name = choice.text
+		else
+			if not View.IsOff(control) then return nil end
+			name = label or (row and row.label:GetText()) or (control.GetLabel and control:GetLabel())
+		end
+		local why = hook(id)
+		if not why then return nil end
+		return { name, why }
+	end
+	local function listen(frame)
+		if frame.SetMotionScriptsWhileDisabled then frame:SetMotionScriptsWhileDisabled(true) end
+		if frame.EnableMouse then frame:EnableMouse(true) end
+		Widgets.Tooltip.Attach(frame, tip, "TOP")
+	end
+	if control.rows then
+		for _, b in ipairs(control.rows) do listen(b) end
+		return
+	end
+	listen(control)
+	if control.slider then listen(control.slider) end
+	if control.buttons then
+		for _, b in pairs(control.buttons) do listen(b) end
+	end
+	if row then listen(row) end
+end
+
+---------------------------------------------------------------------------------------------------------------------
 -- Writing a setting
 ---------------------------------------------------------------------------------------------------------------------
 -- The line at the foot of a card: what happened, in `token` ("warn" for a refusal, "text-2" for news).
@@ -393,6 +454,7 @@ local function buildLanguage(view, f, page)
 		onSelect = function(id) write(view, card, "account.settings.language", id) end })
 	f.language:SetChoices(choices)
 	card:Add(f.language, 12, { stretch = true })
+	View.Disables("language", f.language)
 	-- the chosen language's machine mark, in that language and its font (LOC-08)
 	f.languageMachine = View.CardText(card, "Small", "warn", "", 8)
 	f.languageMachine:Hide()
@@ -401,6 +463,7 @@ local function buildLanguage(view, f, page)
 	f.languageNoFont:SetShown(refused)
 	f.reload = Widgets.Button(card, { text = L["SET_RELOAD"], style = "primary", onClick = function() Compat.Reload() end })
 	card:Add(f.reload, 12)
+	View.Disables("reload", f.reload)
 	statusLine(card)
 	return card
 end
@@ -465,6 +528,7 @@ local function buildProfile(view, f, page)
 		after(P.Switch(id, "manual"))
 	end)
 	card:Add(f.profile, 12)
+	View.Disables("profile", f.profile, nil, L["PROFILE_TITLE"])
 	f.profileSource = View.CardText(card, "Small", "text-2", "", 8)
 	local auto = Widgets.Switch(card, { onChange = function(on)
 		if view.refreshing then return end
@@ -474,6 +538,7 @@ local function buildProfile(view, f, page)
 		view:Refresh()
 	end })
 	f.profileAuto = card:Add(controlRow(card, L["PROFILE_AUTO"], auto), 8, { stretch = true })
+	View.Disables("profileAuto", auto, f.profileAuto)
 	f.profileRole = View.CardText(card, "Small", "text-2", "", 2)
 
 	-- *Copy from…*: a menu of the other two profiles, then a second click within CONFIRM_SECONDS copies
@@ -505,6 +570,7 @@ local function buildProfile(view, f, page)
 		Widgets.Menu.Show(f.profileCopy, choices)
 	end })
 	card:Add(f.profileCopy, 12)
+	View.Disables("profileCopy", f.profileCopy)
 
 	-- *Reset to preset* asks twice too
 	local resetArmed = 0
@@ -527,6 +593,7 @@ local function buildProfile(view, f, page)
 		after(ok, why, L["PROFILE_RESET_DONE"])
 	end })
 	card:Add(f.profileReset, 8)
+	View.Disables("profileReset", f.profileReset)
 	f.disarmProfile = function() disarmCopy(); disarmReset() end
 
 	View.CardText(card, "Small", "text-3", L["PROFILE_NOTE"], 12)
@@ -647,7 +714,8 @@ local function buildCombatView(view, f, page)
 	f.hideDelay = sliderBox(card, { min = Limits.min, max = Limits.max, step = 1,
 		format = function(v) return L["SET_SECONDS"]:format(v) end,
 		commit = function(v) write(view, card, MONITOR .. "hideDelay", floor(v + 0.5)) end })
-	card:Add(controlRow(card, L["SET_VIEW_DELAY"], f.hideDelay), 12, { stretch = true })
+	local delayRow = card:Add(controlRow(card, L["SET_VIEW_DELAY"], f.hideDelay), 12, { stretch = true })
+	View.Disables("hideDelay", f.hideDelay, delayRow)
 
 	f.viewMinimal = switch(view, card, VIEW .. "minimal", L["SET_VIEW_MINIMAL"])
 	View.CardText(card, "Small", "text-3", L["SET_VIEW_MINIMAL_NOTE"], 2)
@@ -670,6 +738,9 @@ local function buildCombatView(view, f, page)
 	end
 	f.viewFocus = part("focus", L["SET_VIEW_FOCUS"], "CMD_FOCUS_OFF")
 	f.viewStrip = part("strip", L["SET_VIEW_STRIP"], "VIEW_STRIP_OFF")
+	-- after the tooltips of the pills above: with Vigilwarden its line is the only one (SPEC-11 §3.6, EX-05)
+	View.Disables("viewFocus", f.viewFocus, f.viewFocus.row)
+	View.Disables("viewStrip", f.viewStrip, f.viewStrip.row)
 	f.viewNow = View.CardText(card, "Small", "text-2", "", 12)
 	if profilesOn() then f.viewProfile = View.CardText(card, "Small", "text-3", L["SET_VIEW_PROFILE_NOTE"], 8) end
 	f.viewWait = View.CardText(card, "Small", "warn", L["SET_VIEW_COMBAT"], 8)
@@ -814,6 +885,7 @@ local function buildFocus(view, f, page)
 		f.mobWindow = switch(view, card, "char.ui.mobs.window", L["SET_MOBWINDOW"])
 		View.CardText(card, "Small", "text-3", L["SET_MOBWINDOW_NOTE"], 2)
 		f.mobWindowAuto = switch(view, card, "char.ui.mobs.autoHeight", L["SET_MOBWINDOW_AUTO"])
+		View.Disables("mobWindowAuto", f.mobWindowAuto.control, f.mobWindowAuto)
 		View.CardText(card, "Small", "text-3", L["SET_MOBWINDOW_AUTO_NOTE"], 2)
 	end
 	statusLine(card)
@@ -890,6 +962,9 @@ local function buildAlerts(view, f, page)
 	f.alertsWindow = switch(view, card, ALERTS .. "window", L["SET_ALERTS_WINDOW"])
 	f.alertsVisual = switch(view, card, ALERTS .. "visual", L["SET_ALERTS_VISUAL"])
 	f.alertsSound = switch(view, card, ALERTS .. "sound", L["SET_ALERTS_SOUND"])
+	for _, key in ipairs({ "alertsWindow", "alertsVisual", "alertsSound" }) do
+		View.Disables(key, f[key].control, f[key])
+	end
 	View.CardText(card, "Small", "text-3", L["SET_ALERTS_SOUND_NOTE"], 2)
 	f.cooldown = sliderBox(card, { min = Limits.min, max = Limits.max, step = 1,
 		format = function(v) return L["SET_SECONDS"]:format(v) end,
@@ -906,6 +981,7 @@ local function buildAlerts(view, f, page)
 	if focusOn() then
 		-- the setting says the opposite: "only the target" off is "about other mobs" on (SPEC-07 §2.6)
 		f.alertsMobs = switch(view, card, ALERTS .. "onlyTarget", L["SET_ALERTS_MOBS"], true)
+		View.Disables("alertsMobs", f.alertsMobs.control, f.alertsMobs)
 		View.CardText(card, "Small", "text-3", L["SET_ALERTS_MOBS_NOTE"], 2)
 	end
 
@@ -1029,6 +1105,7 @@ local function buildPlates(view, f, page)
 		f.platesCompact = switch(view, card, PLATES .. "compact", L["PLATES_COMPACT"])
 		View.CardText(card, "Small", "text-3", L["PLATES_COMPACT_NOTE"], 2)
 		f.platesAdvice = switch(view, card, PLATES .. "advice", L["PLATES_ADVICE"])
+		View.Disables("platesAdvice", f.platesAdvice.control, f.platesAdvice)
 		View.CardText(card, "Small", "text-3", L["PLATES_ADVICE_NOTE"], 2)
 		f.platesNeedsCoach = View.CardText(card, "Small", "text-3", L["PLATES_NEEDS_COACH"], 2)
 	end
@@ -1091,8 +1168,15 @@ local function buildVigil(view, f, page)
 		return card
 	end
 	f.vigilEnabled = switch(view, card, VIGIL .. "enabled", L["VIGIL_ENABLED"])
-	if #ns.Vigil.Available() == 0 then
+	local parts = ns.Vigil.Available()
+	if #parts == 0 then
 		f.vigilNone = View.CardText(card, "Small", "text-3", L["VIGIL_NONE"], 8)
+	end
+	for _, part in ipairs(parts) do
+		if part.id == "explain" then
+			f.vigilExplain = switch(view, card, VIGIL .. "explain.enabled", L[part.labelKey])
+			View.CardText(card, "Small", "text-3", L["VIGIL_EXPLAIN_NOTE"], 2)
+		end
 	end
 	statusLine(card)
 	return card
@@ -1102,6 +1186,11 @@ local function refreshVigil(f)
 	local on = get(VIGIL .. "enabled")
 	if on == nil then on = ns.Config.VIGIL_DEFAULTS.enabled end
 	f.vigilEnabled.control:SetOn(on == true, true)
+	if f.vigilExplain then
+		local explain = get(VIGIL .. "explain.enabled")
+		if explain == nil then explain = ns.Config.VIGIL_DEFAULTS.explain.enabled end
+		f.vigilExplain.control:SetOn(explain == true, true)
+	end
 end
 
 local SIGNALS = "account.settings.signals."
@@ -1119,6 +1208,7 @@ local function buildSignals(view, f, page)
 	f.sigNeedsFocus = View.CardText(card, "Small", "text-3", L["SET_SIGNALS_NEEDS_FOCUS"], 2)
 	f.sigDrop = switch(view, card, SIGNALS .. "drop", L["SET_SIGNALS_DROP"])
 	View.CardText(card, "Small", "text-3", L["SET_SIGNALS_NOTE"], 12)
+	for _, key in ipairs({ "sigOtherMob", "sigSpread", "sigDrop" }) do View.Disables(key, f[key].control, f[key]) end
 	statusLine(card)
 	return card
 end
@@ -1152,16 +1242,20 @@ local function buildAdvice(view, f, page)
 	local card = View.StackCard(page.frame)
 	View.CardText(card, "H2", "text-1", L["SET_ADVICE"], 0)
 	f.advEnabled = switch(view, card, ADVICE .. "enabled", L["SET_ADVICE_ENABLED"])
+	View.Disables("advEnabled", f.advEnabled.control, f.advEnabled)
 	for _, kind in ipairs(ADVICE_KINDS) do
 		f["adv_" .. kind] = switch(view, card, ADVICE .. kind, L["SET_ADVICE_" .. kind:upper()])
+		View.Disables("adv_" .. kind, f["adv_" .. kind].control, f["adv_" .. kind])
 	end
 	View.CardText(card, "Small", "text-3", L["SET_ADVICE_NOTE"], 12)
 	if tacticsOn() then
 		-- tactical advice (M17.5, SPEC-04 §10.7): its switch, one switch per rule with the roles that see it
 		View.CardText(card, "H2", "text-1", L["SET_TACTICS"], 12)
 		f.tacEnabled = switch(view, card, TACTICS .. "enabled", L["SET_TACTICS_ENABLED"])
+		View.Disables("tacEnabled", f.tacEnabled.control, f.tacEnabled)
 		for _, key in ipairs(TACTICS_KEYS) do
 			f["tac_" .. key] = switch(view, card, TACTICS .. key, L["SET_TACTICS_" .. key:upper()])
+			View.Disables("tac_" .. key, f["tac_" .. key].control, f["tac_" .. key])
 		end
 		f.tacNeedsAuras = View.CardText(card, "Small", "text-3", L["SET_TACTICS_NEEDS_AURAS"], 2)
 		View.CardText(card, "Small", "text-3", L["SET_TACTICS_NOTE"], 8)
@@ -1290,6 +1384,7 @@ local function buildRecording(view, f, page)
 			view:Refresh()
 		end })
 	card:Add(f.deleteAll, 12)
+	View.Disables("deleteAll", f.deleteAll)
 	f.disarmDelete = disarm
 	View.CardText(card, "Small", "text-3", L["SET_RECORDING_NAMES"], 12)
 	statusLine(card)

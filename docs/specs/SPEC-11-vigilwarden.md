@@ -322,7 +322,7 @@ test può toglierlo (`Mock.addons`), come M14.6b.
 | Vigilwarden | i quattro cursori dell'etichetta (`cursorX`, `cursorY`, `cursorSize`, `cursorOpacity`, M20.5) | la parte è spenta | `WHY_OFF_CURSOR` |
 | Vigilwarden | il lampeggio (`flash`, M20.6) | il client non ha la funzione; gli avvisi sono spenti | `WHY_OFF_CLIENT`, `WHY_OFF_ALERTS` |
 
-Sono **29** identificativi nelle card di oggi e 5 nella card di Vigilwarden. Non sono controlli disattivati, e non
+Sono **30** identificativi nelle card di oggi e 5 nella card di Vigilwarden. Non sono controlli disattivati, e non
 hanno un motivo: un controllo che **non c'è** perché la sua parte è spenta in `Core/Features.lua`, la card di un modulo
 non caricato (dice già come abilitarlo) e i pulsanti di *Reports*, del replay e dell'esportazione (fuori da Settings,
 con i loro tooltip).

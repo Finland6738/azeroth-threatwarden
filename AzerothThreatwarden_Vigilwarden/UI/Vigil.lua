@@ -4,7 +4,7 @@
 -- The files after this one add their part at load: mod.view.AddPart(id, { Start(), Stop(), DebugLines() }), with the id of
 -- Data/Vigil.lua's Vigil.PARTS. A part is made working (Start) only while the core says so (Vigil.PartOn: the switch of the
 -- module, its own switch, `settings.vigil.enabled` and its own setting), and Stop undoes it: it unregisters its events, hides
--- its frames and reads nothing (VW-08). Neither is called twice in a row. M20.3 has no part yet.
+-- its frames and reads nothing (VW-08). Neither is called twice in a row. UI/SettingsWhy.lua is the first (M20.4).
 --
 -- Bus: listens CONFIG_LOADED and CONFIG_CHANGED (the paths of `settings.vigil`, and the whole settings), only with the
 -- module joined.

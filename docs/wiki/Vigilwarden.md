@@ -10,9 +10,17 @@ exists.
 
 ## What exists today
 
-Only the empty module, switched off, in the source code of the project. It has no comfort of its own yet. With a copy
-made from the source code you see *Azeroth Threatwarden: Vigilwarden* in the game's *AddOns* list, and it does nothing:
-no card in Settings, no line in `/atw help`, and `/atw vw` answers *This arrives in a later version.*
+The module and its first comfort, both switched off, in the source code of the project. With a copy made from the source
+code you see *Azeroth Threatwarden: Vigilwarden* in the game's *AddOns* list, and it does nothing: no card in Settings,
+no line in `/atw help`, and `/atw vw` answers *This arrives in a later version.*
+
+## Why a setting cannot be changed
+
+The first comfort. In the Settings window some choices are greyed out: the sounds of the alerts while alerts are off, the
+*Reload now* button while the chosen language is already on screen, and so on. With Vigilwarden, pointing at one of them
+says why, and what turns it back on (for example *Alerts are off. Turn them on in the Alerts card.*). When more than one
+thing is in the way, the line names the first to fix. It can be turned off with *Explain disabled settings* on the
+Vigilwarden card. Without the module, or with that switch off, nothing is added; the few hints the addon already gave stay.
 
 ## How it will work
 
@@ -33,6 +41,5 @@ Like the rest of the addon, it stays on your computer: no network, no messages t
 
 ## What is planned for it
 
-These are plans, and they can change: a short reason on each setting you cannot change right now, your threat on the mob
-under the mouse, next to the pointer, and a flash of the game's icon in the taskbar on a critical alert. The plan is in the
+These are plans, and they can change: your threat on the mob under the mouse, next to the pointer, and a flash of the game's icon in the taskbar on a critical alert. The plan is in the
 [roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M20-comfort-and-coach.md).

@@ -67,6 +67,13 @@ All notable changes to this project are documented here. The format follows
   `tools/check_addon.py`, `tools/install_addon.py` and the tests know three folders; `.pkgmeta` ignores the new one and
   `tools/check_package.py` fails if it ships (`HELD`). New wiki page *Vigilwarden*, worded as not released. *Reset settings*
   looks only at the rules of the settings, so the new keys do not take its frame over the budget. Not verified in game.
+- M20.4: **disabled settings explain why** (SPEC-11 §3.6, #216), behind the new switch `explain` (**off**), in Vigilwarden:
+  with the pointer on a setting that cannot be changed, its tooltip says why and what turns it back on, one reason at a
+  time, the first to fix. The core only registers its 30 controls that can be disabled and asks
+  `Settings.OnDisabledHover`; the table of reasons is the module's (`UI/SettingsWhy.lua`), so with the module unticked or
+  a switch off no line is added to the settings of the core or of Plateswarden, and the few tooltips the core already had
+  stay. An *Explain disabled settings* switch on the *Vigilwarden* card (on by default, SPEC-09 Q146), a count in
+  `/atw debug`, 16 new texts in the 25 languages. Not verified in game.
 
 ### Documentation
 

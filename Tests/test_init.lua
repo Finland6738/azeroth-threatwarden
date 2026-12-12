@@ -84,6 +84,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden_Plateswarden/UI/Plates.lua",
 			-- the module of the comforts (ADR 0031), refused while its switch is off
 			"AzerothThreatwarden_Vigilwarden/Module.lua", "AzerothThreatwarden_Vigilwarden/UI/Vigil.lua",
+			"AzerothThreatwarden_Vigilwarden/UI/SettingsWhy.lua",
 		})
 	end)
 

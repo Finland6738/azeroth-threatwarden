@@ -73,6 +73,9 @@
 --                    switch of its own, asked together with this one (Vigil.PartOn, Vigil.Available); off, the core refuses
 --                    the module (ns.MODULE_SWITCH) and nothing of it exists; the keys settings.vigil.* exist anyway
 --                    M20.3, off until M20.R (v1.1.0)
+--   explain          disabled settings explain why (SPEC-11 §3.6): the part *explain* of Vigilwarden gives the reason of a
+--                    disabled control (UI/SettingsWhy.lua). Effective only with `vigilwarden`; off, no line is added
+--                    anywhere and no card has its switch   M20.4, off until M20.R (v1.1.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -104,6 +107,7 @@ local Features = {
 	coachflee = false,
 	coachpet = false,
 	vigilwarden = false,
+	explain = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

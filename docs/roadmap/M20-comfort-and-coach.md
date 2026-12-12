@@ -131,10 +131,16 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
 - Scope: the switch `explain` (off); the core's hook `Settings.OnDisabledHover`; in Vigilwarden the table *control →
   reason* and the tooltip line (the reason and what enables it); the keys `WHY_OFF_*` in every shipped language.
 - Done when:
-  - [ ] Every control that can be disabled, in every card of the core, Plateswarden and Vigilwarden, has a reason in
+  - [x] Every control that can be disabled, in every card of the core, Plateswarden and Vigilwarden, has a reason in
     every language; without the module or with the switch off no line is added.
 - Tests: `test_settings_why.lua` (walks every control with a disabling condition); `test_ui_texts.lua`.
 - Real client: hovering disabled controls in the Settings window, in two languages.
+- *Done (2026-12-12)*: the switch `explain` (off), the part `explain` in `Vigil.PARTS`, `Settings.Disables` /
+  `OnDisabledHover` / `IsOff` in `UI/Settings.lua`, the module's `UI/SettingsWhy.lua` (the table control → reasons), the
+  card's switch and note, `WHY_OFF_*` (with those of M20.5 and M20.6) and `VIGIL_EXPLAIN*` in the 25 languages. The
+  controls are **30**, not the 29 first counted. M20.5 and M20.6 register their controls with `Settings.Disables` and add
+  their lines to the table (`WHY_OFF_CURSOR`, `WHY_OFF_CLIENT` are already translated). Not verified in the game: the
+  tooltips, above all on a disabled slider.
 
 ### M20.5 — Your threat near the cursor
 - Branch: `step/m20-5-cursor-threat`
