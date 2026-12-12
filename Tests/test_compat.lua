@@ -24,6 +24,7 @@ local SPEC_IDS = {
 	"addon.Framerate", "addon.ErrorHandler", "ui.Reload", "ui.CreateFrame", "ui.CreateFont", "ui.GameFonts", "ui.CreateColor",
 	"ui.ScreenSize",
 	"ui.SettingsPanel", "ui.SpecialFrames", "ui.SlashCmdList", "ui.ClassColor", "ui.PlaySound", "ui.CursorPosition",
+	"ui.FlashClientIcon",
 	"ui.Modifiers", "frames.Raid",
 	-- the nameplates (M14.3, SPEC-10 §12)
 	"unit.Reaction", "unit.IsPlayer", "unit.PlayerControlled", "unit.IsTapDenied", "unit.WidgetsOnly",
@@ -326,6 +327,25 @@ describe("the sound of an alert (SPEC-04 §1.4, M3.2)", function()
 		end)
 		deepEq({ C().PlaySound(1) }, { false, "missing" })
 		eq(C().ApiState("ui.PlaySound"), "missing")
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the taskbar flash (SPEC-11 §5, M20.6)", function()
+	it("asks the game to flash until the player comes back", function()
+		deepEq({ C().FlashClient() }, { true })
+		deepEq({ C().FlashClient(false) }, { true })
+		eq(#Mock.flash.calls, 2)
+		eq(Mock.flash.calls[1].briefly, false)
+		eq(api("ui.FlashClientIcon").state, "available")
+	end)
+
+	it("answers false and why, never an error", function()
+		Mock.flash.fail = true
+		deepEq({ C().FlashClient() }, { false, "error" })
+		boot(function(M) M.Remove("FlashClientIcon") end)
+		deepEq({ C().FlashClient() }, { false, "missing" })
+		eq(C().ApiState("ui.FlashClientIcon"), "missing")
 		eq(#Mock.errors, 0)
 	end)
 end)

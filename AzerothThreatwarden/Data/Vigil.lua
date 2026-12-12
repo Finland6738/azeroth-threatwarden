@@ -41,6 +41,7 @@ Vigil.SETTINGS = "account.settings.vigil"
 Vigil.PARTS = {
 	{ id = "explain", switch = "explain", labelKey = "VIGIL_EXPLAIN" },   -- M20.4: UI/SettingsWhy.lua of the module
 	{ id = "cursor", switch = "cursorthreat", labelKey = "VIGIL_CURSOR" },   -- M20.5: UI/CursorThreat.lua
+	{ id = "flash", switch = "alertflash", labelKey = "VIGIL_FLASH" },   -- M20.6: UI/AlertFlash.lua
 }
 Vigil.view = nil          -- the module's view once registered
 if ns.MODULES then ns.MODULES[Vigil.MODULE] = Vigil.MODULE_API end

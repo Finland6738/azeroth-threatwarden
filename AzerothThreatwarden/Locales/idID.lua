@@ -1482,6 +1482,8 @@ ns.Locale.Register("idID", {
 	VIGIL_CURSOR_Y = "Geser vertikal",
 	VIGIL_CURSOR_SIZE = "Ukuran teks",
 	VIGIL_CURSOR_OPACITY = "Kegelapan",
+	VIGIL_FLASH = "Kedipkan ikon game saat peringatan kritis",
+	VIGIL_FLASH_NOTE = "Saat kamu mengambil aggro, kehilangan mob sebagai tank, atau mencapai Bahaya. Paling banyak sekali tiap 10 dtk, di bilah tugas, tidak pernah di layar.",
 	WHY_OFF_FONT = "Game ini tidak memuat font dengan huruf bahasa ini.",
 	WHY_OFF_RELOAD = "Bahasa yang dipilih sudah ada di layar. Pilih bahasa lain dulu.",
 	WHY_OFF_READ_ONLY = "Data tersimpanmu hanya-baca: baris di bagian atas halaman ini menjelaskan alasannya.",

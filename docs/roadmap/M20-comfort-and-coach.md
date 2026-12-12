@@ -16,7 +16,8 @@ list, and while it is loaded every disabled control in Settings says why, the th
 combat, and the game icon flashes only on the chosen critical alerts; the Coach says *may flee* and the pet's lines only
 from readable data, worded as possibilities where they are hypotheses.
 
-*State (2026-12-12): specified (M20.1); the Coach's signals (M20.2) and the empty module (M20.3) built, switched off.*
+*State (2026-12-12): specified (M20.1); the Coach's signals (M20.2), the module (M20.3) and its three comforts
+(M20.4–M20.6) built, switched off.*
 
 > **After `v1.0.0`** (owner's decision of 2026-12-10). These features come after `v1.0.0`: every step is built behind
 > its switch, **off** on `main`; the in-game checklist and M20.R wait until after `v1.0.0`, and M20.R waits for the
@@ -175,9 +176,14 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
   icon on critical alerts* (off), listening to `ALERT_RAISED` for `aggro`, `lost` and `danger` on the player, at most
   one flash every 10 s; the wiki.
 - Done when:
-  - [ ] Only the chosen alerts flash, never more often than the cooldown; nothing flashes on screen.
+  - [x] Only the chosen alerts flash, never more often than the cooldown; nothing flashes on screen.
 - Tests: `test_alert_flash.lua` with a fake clock.
 - Real client: the taskbar icon flashing with the game in the background (Windows).
+- *Done (2026-12-12)*: the switch `alertflash` (off), `Compat.FlashClient` (API `ui.FlashClientIcon`, checked against the
+  dump), the module's `UI/AlertFlash.lua` (listens to `ALERT_RAISED` only while the part is on; `briefly = false`, one
+  flash every 10 s at most), the switch in the *Vigilwarden* card with its reasons (35 controls), 2 texts in the 25
+  languages. A failed or missing call does not start the cooldown. Not verified in the game: whether the icon flashes at
+  all, what `briefly = false` does, and that nothing happens with the game in front.
 
 ### M20.7 — In-game checklist M20
 - Branch: `step/m20-7-checklist`

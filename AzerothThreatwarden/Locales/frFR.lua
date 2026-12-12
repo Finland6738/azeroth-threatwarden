@@ -1482,6 +1482,8 @@ ns.Locale.Register("frFR", {
 	VIGIL_CURSOR_Y = "Décalage vertical",
 	VIGIL_CURSOR_SIZE = "Taille du texte",
 	VIGIL_CURSOR_OPACITY = "Opacité",
+	VIGIL_FLASH = "Faire clignoter l'icône du jeu lors des alertes critiques",
+	VIGIL_FLASH_NOTE = "Quand tu prends l'aggro, perds le mob en tant que tank ou atteins Danger. Au plus une fois toutes les 10 s, dans la barre des tâches, jamais à l'écran.",
 	WHY_OFF_FONT = "Ce jeu ne charge pas de police avec les lettres de cette langue.",
 	WHY_OFF_RELOAD = "La langue choisie est déjà à l'écran. Choisis-en d'abord une autre.",
 	WHY_OFF_READ_ONLY = "Tes données sauvegardées sont en lecture seule : la ligne en haut de cette page dit pourquoi.",

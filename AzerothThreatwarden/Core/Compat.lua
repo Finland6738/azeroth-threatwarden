@@ -246,6 +246,7 @@ Compat.APIS = {
 	{ id = "ui.ClassColor", paths = { "C_ClassColor.GetClassColor" }, check = "exists", since = "M2", probe = "-" },
 	{ id = "ui.PlaySound", paths = { "PlaySound", "C_Sound.PlaySound" }, check = "exists", since = "M3", probe = "-" },
 	{ id = "ui.CursorPosition", paths = { "GetCursorPosition" }, check = "exists", since = "M5", probe = "game" },
+	{ id = "ui.FlashClientIcon", paths = { "FlashClientIcon" }, check = "exists", since = "M20", probe = "game" },
 	{ id = "ui.Modifiers", paths = { "IsShiftKeyDown", "IsControlKeyDown", "IsAltKeyDown" }, all = true,
 		check = "exists", since = "M5", probe = "-" },
 	-- the game's party and raid frames (M8.3, SPEC-07 §3.3): interface code the dump does not list by name, looked up
@@ -766,6 +767,16 @@ function Compat.CursorPosition()
 	local ok, x, y = pcall(fn)
 	if not ok or IsSecret(x) or IsSecret(y) or not plainNumber(x) or not plainNumber(y) then return nil end
 	return x, y
+end
+
+-- Flashes the game's icon in the taskbar (FlashClientIcon, SPEC-11 §5): true when the client took the call, else false
+-- and why ("missing" or "error"). `briefly` defaults to false; that the game then flashes until the player comes back to
+-- it, and does nothing while its window is in front, is [to be tried in game]. Never raises and allocates nothing.
+function Compat.FlashClient(briefly)
+	local fn = Resolve("FlashClientIcon")
+	if type(fn) ~= "function" then return false, "missing" end
+	if not pcall(fn, briefly == true) then return false, "error" end
+	return true, nil
 end
 
 -- Whether a modifier key is held: name "shift", "ctrl" or "alt" (the keys of the replay window, SPEC-05 §5.5): true or

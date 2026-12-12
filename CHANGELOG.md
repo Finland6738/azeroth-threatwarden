@@ -81,6 +81,12 @@ All notable changes to this project are documented here. The format follows
   reads at most once every 0.2 s (plus the lead when you hold the mob as its tank). The label never takes the mouse, costs
   nothing out of combat, and its offset, size and opacity are on the *Vigilwarden* card (on/off off by default, Q136). New
   `Data/MouseThreat.lua`, 7 new texts in the 25 languages. Not verified in game.
+- M20.6: **the game icon flashes on critical alerts** (SPEC-11 §5, #209), behind the new switch `alertflash` (**off**), in
+  Vigilwarden: with *Flash the game icon on critical alerts* on the *Vigilwarden* card (off by default, Q141), taking the
+  aggro, losing the mob as a tank or reaching Danger flashes the game's icon in the taskbar, never the screen. Only for
+  alerts about you, never in the demo or while alerts are muted, at most once every 10 s. The setting is inactive when the
+  client has no such function or the alerts are off, and Vigilwarden says why. New `Compat.FlashClient`, a count in
+  `/atw debug`, 2 new texts in the 25 languages. Not verified in game.
 
 ### Documentation
 

@@ -1485,6 +1485,8 @@ ns.Locale.Register("koKR", {
 	VIGIL_CURSOR_Y = "세로 간격",
 	VIGIL_CURSOR_SIZE = "글자 크기",
 	VIGIL_CURSOR_OPACITY = "불투명도",
+	VIGIL_FLASH = "중요한 경고에서 게임 아이콘 깜박이기",
+	VIGIL_FLASH_NOTE = "어그로를 가져오거나, 탱커로서 몹을 놓치거나, 위험에 도달하면 깜박입니다. 최대 10초에 한 번, 작업 표시줄에서만, 화면에는 표시하지 않습니다.",
 	WHY_OFF_FONT = "이 게임은 이 언어의 글자가 들어 있는 글꼴을 불러오지 못합니다.",
 	WHY_OFF_RELOAD = "선택한 언어가 이미 화면에 표시되어 있습니다. 먼저 다른 언어를 선택하세요.",
 	WHY_OFF_READ_ONLY = "저장된 데이터가 읽기 전용입니다. 이 페이지 맨 위의 줄에 이유가 나와 있습니다.",

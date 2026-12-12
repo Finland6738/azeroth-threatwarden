@@ -1486,6 +1486,8 @@ ns.Locale.Register("zhTW", {
 	VIGIL_CURSOR_Y = "垂直偏移",
 	VIGIL_CURSOR_SIZE = "文字大小",
 	VIGIL_CURSOR_OPACITY = "不透明度",
+	VIGIL_FLASH = "重大警示時讓遊戲圖示閃爍",
+	VIGIL_FLASH_NOTE = "當你拿到仇恨、作為坦克失去怪物或達到危險時閃爍。最多每 10 秒一次，僅在工作列，絕不在畫面上。",
 	WHY_OFF_FONT = "本遊戲無法載入含有該語言文字的字型。",
 	WHY_OFF_RELOAD = "所選語言已顯示在畫面上。請先選擇另一種。",
 	WHY_OFF_READ_ONLY = "儲存資料為唯讀：本頁頂端那一行說明了原因。",

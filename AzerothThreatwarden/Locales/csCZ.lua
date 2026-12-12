@@ -1483,6 +1483,8 @@ ns.Locale.Register("csCZ", {
 	VIGIL_CURSOR_Y = "Svislý posun",
 	VIGIL_CURSOR_SIZE = "Velikost textu",
 	VIGIL_CURSOR_OPACITY = "Krytí",
+	VIGIL_FLASH = "Blikat ikonou hry při kritických upozorněních",
+	VIGIL_FLASH_NOTE = "Když dostaneš aggro, jako tank ztratíš moba nebo dosáhneš Nebezpečí. Nejvýš jednou za 10 s, na hlavním panelu, nikdy na obrazovce.",
 	WHY_OFF_FONT = "Tato hra nenačte písmo se znaky tohoto jazyka.",
 	WHY_OFF_RELOAD = "Zvolený jazyk už je na obrazovce. Nejdřív zvol jiný.",
 	WHY_OFF_READ_ONLY = "Uložená data jsou jen pro čtení: proč, říká řádek nahoře na této stránce.",

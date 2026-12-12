@@ -1486,6 +1486,8 @@ ns.Locale.Register("jaJP", {
 	VIGIL_CURSOR_Y = "上下のずれ",
 	VIGIL_CURSOR_SIZE = "文字の大きさ",
 	VIGIL_CURSOR_OPACITY = "濃さ",
+	VIGIL_FLASH = "危険な警告でゲームのアイコンを光らせる",
+	VIGIL_FLASH_NOTE = "タゲを取ったとき、タンクとしてモブを失ったとき、または危険に達したときに光ります。最大で10秒に1回、タスクバーでのみ光り、ゲーム内には何も表示しません。",
 	WHY_OFF_FONT = "このゲームは、この言語の文字を含むフォントを読み込めません。",
 	WHY_OFF_RELOAD = "選んだ言語はすでに表示されています。先に別の言語を選んでください。",
 	WHY_OFF_READ_ONLY = "保存データは読み取り専用です。理由はこのページの一番上の行に表示されています。",

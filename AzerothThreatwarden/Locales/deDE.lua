@@ -1482,6 +1482,8 @@ ns.Locale.Register("deDE", {
 	VIGIL_CURSOR_Y = "Vertikaler Abstand",
 	VIGIL_CURSOR_SIZE = "Textgröße",
 	VIGIL_CURSOR_OPACITY = "Deckkraft",
+	VIGIL_FLASH = "Spielsymbol bei kritischen Warnungen blinken lassen",
+	VIGIL_FLASH_NOTE = "Wenn du Aggro bekommst, als Tank den Mob verlierst oder Gefahr erreichst. Höchstens einmal alle 10 s, in der Taskleiste, nie auf dem Bildschirm.",
 	WHY_OFF_FONT = "Dieses Spiel lädt keine Schriftart mit den Zeichen dieser Sprache.",
 	WHY_OFF_RELOAD = "Die gewählte Sprache ist bereits auf dem Bildschirm. Wähle zuerst eine andere.",
 	WHY_OFF_READ_ONLY = "Deine gespeicherten Daten sind schreibgeschützt: die Zeile oben auf dieser Seite sagt warum.",

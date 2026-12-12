@@ -1483,6 +1483,8 @@ ns.Locale.Register("plPL", {
 	VIGIL_CURSOR_Y = "Przesunięcie pionowe",
 	VIGIL_CURSOR_SIZE = "Rozmiar tekstu",
 	VIGIL_CURSOR_OPACITY = "Krycie",
+	VIGIL_FLASH = "Migaj ikoną gry przy krytycznych ostrzeżeniach",
+	VIGIL_FLASH_NOTE = "Gdy przejmujesz aggro, tracisz moba jako tank lub osiągasz Zagrożenie. Najwyżej raz na 10 s, na pasku zadań, nigdy na ekranie.",
 	WHY_OFF_FONT = "Ta gra nie wczytuje czcionki z literami tego języka.",
 	WHY_OFF_RELOAD = "Wybrany język jest już na ekranie. Najpierw wybierz inny.",
 	WHY_OFF_READ_ONLY = "Zapisane dane są tylko do odczytu: linia u góry tej strony mówi dlaczego.",

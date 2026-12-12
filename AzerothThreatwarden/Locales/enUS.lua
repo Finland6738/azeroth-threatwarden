@@ -1489,6 +1489,8 @@ ns.Locale.Register("enUS", {
 	VIGIL_CURSOR_Y = "Vertical offset",
 	VIGIL_CURSOR_SIZE = "Text size",
 	VIGIL_CURSOR_OPACITY = "Opacity",
+	VIGIL_FLASH = "Flash the game icon on critical alerts",
+	VIGIL_FLASH_NOTE = "When you take aggro, lose the mob as a tank or reach Danger. At most once every 10 s, in the taskbar, never on the screen.",
 	WHY_OFF_FONT = "This game does not load a font with the letters of this language.",
 	WHY_OFF_RELOAD = "The chosen language is already on screen. Choose another one first.",
 	WHY_OFF_READ_ONLY = "Your saved data is read-only: the line at the top of this page says why.",

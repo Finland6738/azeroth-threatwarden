@@ -1481,6 +1481,8 @@ ns.Locale.Register("daDK", {
 	VIGIL_CURSOR_Y = "Lodret forskydning",
 	VIGIL_CURSOR_SIZE = "Tekststørrelse",
 	VIGIL_CURSOR_OPACITY = "Gennemsigtighed",
+	VIGIL_FLASH = "Få spillets ikon til at blinke ved kritiske advarsler",
+	VIGIL_FLASH_NOTE = "Når du får aggro, mister mobben som tank eller når Fare. Højst én gang hvert 10. s, på proceslinjen, aldrig på skærmen.",
 	WHY_OFF_FONT = "Dette spil indlæser ikke en skrifttype med bogstaverne til dette sprog.",
 	WHY_OFF_RELOAD = "Det valgte sprog vises allerede. Vælg et andet først.",
 	WHY_OFF_READ_ONLY = "Dine gemte data er skrivebeskyttede: linjen øverst på siden forklarer hvorfor.",

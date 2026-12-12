@@ -40,6 +40,7 @@ end
 local function adviceOff() return get("account.settings.advice.enabled") == false end
 local function tacticsOff() return get("account.settings.tactics.enabled") == false end
 local function cursorOff() return get("account.settings.vigil.cursor.enabled") ~= true end
+local function noFlash() return ns.Compat.ApiState("ui.FlashClientIcon") == ns.Compat.MISSING end
 
 local Why = {}
 local rules = {}
@@ -67,6 +68,7 @@ add({ "tac_interrupt", "tac_control", "tac_weaken", "tac_strip", "tac_toTank" },
 	{ COACH, ADVICE, { "WHY_OFF_TACTICS", tacticsOff } })
 add({ "deleteAll" }, { { "WHY_OFF_READ_ONLY", accountReadOnly } })
 add({ "cursorX", "cursorY", "cursorSize", "cursorOpacity" }, { { "WHY_OFF_CURSOR", cursorOff } })
+add({ "flash" }, { { "WHY_OFF_CLIENT", noFlash }, { "WHY_OFF_ALERTS", alertsOff } })
 
 Why.rules = rules
 

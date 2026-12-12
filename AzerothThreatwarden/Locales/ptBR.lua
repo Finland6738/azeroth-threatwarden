@@ -1483,6 +1483,8 @@ ns.Locale.Register("ptBR", {
 	VIGIL_CURSOR_Y = "Deslocamento vertical",
 	VIGIL_CURSOR_SIZE = "Tamanho do texto",
 	VIGIL_CURSOR_OPACITY = "Opacidade",
+	VIGIL_FLASH = "Piscar o ícone do jogo em alertas críticos",
+	VIGIL_FLASH_NOTE = "Quando você pega o aggro, perde o mob como tank ou chega a Perigo. No máximo uma vez a cada 10 s, na barra de tarefas, nunca na tela.",
 	WHY_OFF_FONT = "Este jogo não carrega uma fonte com as letras deste idioma.",
 	WHY_OFF_RELOAD = "O idioma escolhido já está na tela. Escolha outro primeiro.",
 	WHY_OFF_READ_ONLY = "Seus dados salvos são somente leitura: a linha no topo desta página diz por quê.",

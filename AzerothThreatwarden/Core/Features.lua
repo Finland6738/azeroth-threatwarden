@@ -79,6 +79,9 @@
 --   cursorthreat     your threat near the cursor (SPEC-11 §4): the part *cursor* of Vigilwarden draws it from
 --                    Data/MouseThreat.lua. Effective only with `vigilwarden`; off, no label, event, tick or read, and no
 --                    card has its controls   M20.5, off until M20.R (v1.1.0)
+--   alertflash       the game icon flashes on critical alerts (SPEC-11 §5): the part *flash* of Vigilwarden
+--                    (UI/AlertFlash.lua). Effective only with `vigilwarden`; off, no ALERT_RAISED listener, no call and no
+--                    card has its switch   M20.6, off until M20.R (v1.1.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -112,6 +115,7 @@ local Features = {
 	vigilwarden = false,
 	explain = false,
 	cursorthreat = false,
+	alertflash = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

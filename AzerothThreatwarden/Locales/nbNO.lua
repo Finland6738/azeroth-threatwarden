@@ -1481,6 +1481,8 @@ ns.Locale.Register("nbNO", {
 	VIGIL_CURSOR_Y = "Loddrett forskyvning",
 	VIGIL_CURSOR_SIZE = "Tekststørrelse",
 	VIGIL_CURSOR_OPACITY = "Dekkevne",
+	VIGIL_FLASH = "Blink spillikonet ved kritiske varsler",
+	VIGIL_FLASH_NOTE = "Når du får aggro, mister mobben som tank eller når Fare. Høyst én gang hvert 10. s, på oppgavelinjen, aldri på skjermen.",
 	WHY_OFF_FONT = "Dette spillet laster ikke en skrifttype med bokstavene i dette språket.",
 	WHY_OFF_RELOAD = "Det valgte språket vises allerede. Velg et annet først.",
 	WHY_OFF_READ_ONLY = "De lagrede dataene dine er skrivebeskyttet: linjen øverst på siden forklarer hvorfor.",

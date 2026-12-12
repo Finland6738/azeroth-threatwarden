@@ -1483,6 +1483,8 @@ ns.Locale.Register("viVN", {
 	VIGIL_CURSOR_Y = "Lệch dọc",
 	VIGIL_CURSOR_SIZE = "Cỡ chữ",
 	VIGIL_CURSOR_OPACITY = "Độ đậm",
+	VIGIL_FLASH = "Nhấp nháy biểu tượng trò chơi khi có cảnh báo nghiêm trọng",
+	VIGIL_FLASH_NOTE = "Khi bạn giữ aggro, mất quái khi làm tank hoặc đạt mức Nguy hiểm. Tối đa một lần mỗi 10 giây, trên thanh tác vụ, không bao giờ trên màn hình.",
 	WHY_OFF_FONT = "Game này không tải được phông chữ có các chữ cái của ngôn ngữ này.",
 	WHY_OFF_RELOAD = "Ngôn ngữ đã chọn đang hiển thị. Hãy chọn ngôn ngữ khác trước.",
 	WHY_OFF_READ_ONLY = "Dữ liệu đã lưu của bạn chỉ đọc: dòng ở đầu trang này cho biết lý do.",

@@ -1483,6 +1483,8 @@ ns.Locale.Register("fiFI", {
 	VIGIL_CURSOR_Y = "Pystysiirtymä",
 	VIGIL_CURSOR_SIZE = "Tekstin koko",
 	VIGIL_CURSOR_OPACITY = "Peittävyys",
+	VIGIL_FLASH = "Vilkuta pelin kuvaketta kriittisissä varoituksissa",
+	VIGIL_FLASH_NOTE = "Kun saat aggron, menetät mobin tankkina tai saavutat Vaara-tason. Enintään kerran 10 s välein, tehtäväpalkissa, ei koskaan näytöllä.",
 	WHY_OFF_FONT = "Tämä peli ei lataa fonttia, jossa on tämän kielen kirjaimet.",
 	WHY_OFF_RELOAD = "Valittu kieli on jo näytöllä. Valitse ensin toinen.",
 	WHY_OFF_READ_ONLY = "Tallennetut tietosi ovat vain luku -tilassa: syy kerrotaan tämän sivun yläreunan rivillä.",

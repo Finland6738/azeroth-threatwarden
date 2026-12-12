@@ -36,8 +36,8 @@ describe("Vigilwarden joins the core (SPEC-11 §3.2)", function()
 
 	it("loads after Plateswarden, joins the core's namespace once and registers its view", function()
 		eq(#Mock.errors, 0)
-		eq(moduleFiles(), 4, "Module.lua, UI/Vigil.lua, UI/SettingsWhy.lua, UI/CursorThreat.lua")
-		eq(Mock.loadedFiles[#Mock.loadedFiles], MODULE .. "/UI/CursorThreat.lua")
+		eq(moduleFiles(), 5, "Module.lua, UI/Vigil.lua, UI/SettingsWhy.lua, UI/CursorThreat.lua, UI/AlertFlash.lua")
+		eq(Mock.loadedFiles[#Mock.loadedFiles], MODULE .. "/UI/AlertFlash.lua")
 		truthy(Mock.moduleNs[MODULE].ns == Mock.ns, "the core's private namespace, kept in the module's own table")
 		eq(Mock.ns.moduleState[MODULE], "joined")
 		truthy(V().view ~= nil and V().view == Mock.moduleNs[MODULE].view)
@@ -99,13 +99,17 @@ describe("the parts of Vigilwarden (SPEC-11 §3.2, VW-08)", function()
 		log = {}
 		Mock.ns.Features.testpart = true
 		V().PARTS[1] = { id = "flash", switch = "testpart", labelKey = "VIGIL_TITLE" }
-		truthy(V().view.AddPart("flash", part()))
+		-- the view holds the module's own part of that id: the test listens in its place
+		local real, fake = Mock.moduleNs[MODULE].flash, part()
+		real.Start, real.Stop, real.DebugLines = fake.Start, fake.Stop, fake.DebugLines
 	end
 
-	it("has explain (M20.4) and cursor (M20.5), each under its own switch, off as shipped", function()
-		eq(#V().PARTS, 2)
+	it("has explain (M20.4), cursor (M20.5) and flash (M20.6), each under its own switch, off as shipped", function()
+		eq(#V().PARTS, 3)
 		eq(V().PARTS[2].id, "cursor")
 		eq(V().PARTS[2].switch, "cursorthreat")
+		eq(V().PARTS[3].id, "flash")
+		eq(V().PARTS[3].switch, "alertflash")
 		falsy(V().PartOn("cursor"))
 		eq(V().PARTS[1].id, "explain")
 		eq(V().PARTS[1].switch, "explain")
@@ -159,7 +163,7 @@ describe("Vigilwarden with its switch off, as shipped (SPEC-11 §3.4)", function
 	it("is refused: none of its files does anything and the state says `off`", function()
 		eq(Mock.ns.Features.On("vigilwarden"), false)
 		eq(#Mock.errors, 0)
-		eq(moduleFiles(), 4, "loaded by the client")
+		eq(moduleFiles(), 5, "loaded by the client")
 		isNil(Mock.moduleNs[MODULE].ns)
 		isNil(Mock.moduleNs[MODULE].view)
 		eq(Mock.ns.moduleState[MODULE], "off")
@@ -200,7 +204,7 @@ describe("a Vigilwarden of another version (ADR 0026)", function()
 
 	it("is refused: none of its files runs", function()
 		eq(#Mock.errors, 0)
-		eq(moduleFiles(), 4, "loaded by the client")
+		eq(moduleFiles(), 5, "loaded by the client")
 		isNil(Mock.moduleNs[MODULE].ns)
 		eq(Mock.ns.moduleState[MODULE], "version")
 		eq(V().Module(), "version")

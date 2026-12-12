@@ -1191,6 +1191,15 @@ local function refreshCursor(f)
 	end
 end
 
+-- The switch of the part *flash*: inactive when the client cannot flash its icon or the alerts are off (SPEC-11 §5).
+local function refreshFlash(f)
+	local on = get(VIGIL .. "flash.enabled")
+	if on == nil then on = ns.Config.VIGIL_DEFAULTS.flash.enabled end
+	f.vigilFlash.control:SetOn(on == true, true)
+	f.vigilFlash.control:SetEnabled(Compat.ApiState("ui.FlashClientIcon") ~= Compat.MISSING
+		and get("account.settings.alerts.enabled") ~= false)
+end
+
 -- The *Vigilwarden* card (M20.3, SPEC-11 §3.3), after *Plateswarden*, only with the `vigilwarden` switch on: on or off at
 -- the top, then a group per part whose switch is on (M20.4-M20.6 add theirs; a part that is off in Core/Features.lua has no
 -- row, ADR 0014), and while there is none, a line that says so. With the module off the parts stop but their controls can
@@ -1216,6 +1225,10 @@ local function buildVigil(view, f, page)
 			View.CardText(card, "Small", "text-3", L["VIGIL_EXPLAIN_NOTE"], 2)
 		elseif part.id == "cursor" then
 			buildCursor(view, f, card, part)
+		elseif part.id == "flash" then
+			f.vigilFlash = switch(view, card, VIGIL .. "flash.enabled", L[part.labelKey])
+			View.Disables("flash", f.vigilFlash.control, f.vigilFlash)
+			View.CardText(card, "Small", "text-3", L["VIGIL_FLASH_NOTE"], 2)
 		end
 	end
 	statusLine(card)
@@ -1232,6 +1245,7 @@ local function refreshVigil(f)
 		f.vigilExplain.control:SetOn(explain == true, true)
 	end
 	if f.vigilCursor then refreshCursor(f) end
+	if f.vigilFlash then refreshFlash(f) end
 end
 
 local SIGNALS = "account.settings.signals."

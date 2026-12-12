@@ -87,6 +87,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden_Vigilwarden/Module.lua", "AzerothThreatwarden_Vigilwarden/UI/Vigil.lua",
 			"AzerothThreatwarden_Vigilwarden/UI/SettingsWhy.lua",
 			"AzerothThreatwarden_Vigilwarden/UI/CursorThreat.lua",
+			"AzerothThreatwarden_Vigilwarden/UI/AlertFlash.lua",
 		})
 	end)
 

@@ -41,3 +41,4 @@ Module.lua
 UI\Vigil.lua
 UI\SettingsWhy.lua
 UI\CursorThreat.lua
+UI\AlertFlash.lua

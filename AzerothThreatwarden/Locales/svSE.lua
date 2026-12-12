@@ -1481,6 +1481,8 @@ ns.Locale.Register("svSE", {
 	VIGIL_CURSOR_Y = "Lodrät förskjutning",
 	VIGIL_CURSOR_SIZE = "Textstorlek",
 	VIGIL_CURSOR_OPACITY = "Opacitet",
+	VIGIL_FLASH = "Blinka med spelikonen vid kritiska varningar",
+	VIGIL_FLASH_NOTE = "När du får aggro, tappar mobben som tank eller når Fara. Högst en gång var 10:e s, i aktivitetsfältet, aldrig på skärmen.",
 	WHY_OFF_FONT = "Det här spelet läser inte in ett teckensnitt med bokstäverna för det här språket.",
 	WHY_OFF_RELOAD = "Det valda språket visas redan. Välj ett annat först.",
 	WHY_OFF_READ_ONLY = "Dina sparade data är skrivskyddade: raden högst upp på den här sidan säger varför.",

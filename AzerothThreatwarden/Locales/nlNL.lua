@@ -1481,6 +1481,8 @@ ns.Locale.Register("nlNL", {
 	VIGIL_CURSOR_Y = "Verticale verschuiving",
 	VIGIL_CURSOR_SIZE = "Tekstgrootte",
 	VIGIL_CURSOR_OPACITY = "Dekking",
+	VIGIL_FLASH = "Laat het spelpictogram knipperen bij kritieke meldingen",
+	VIGIL_FLASH_NOTE = "Wanneer je aggro krijgt, als tank de mob verliest of Gevaar bereikt. Hoogstens één keer per 10 s, in de taakbalk, nooit op het scherm.",
 	WHY_OFF_FONT = "Dit spel laadt geen lettertype met de letters van deze taal.",
 	WHY_OFF_RELOAD = "De gekozen taal staat al op het scherm. Kies eerst een andere.",
 	WHY_OFF_READ_ONLY = "Je opgeslagen gegevens zijn alleen-lezen: de regel bovenaan deze pagina zegt waarom.",

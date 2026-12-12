@@ -10,7 +10,7 @@ exists.
 
 ## What exists today
 
-The module and its first two comforts, all switched off, in the source code of the project. With a copy made from the source
+The module and its first three comforts, all switched off, in the source code of the project. With a copy made from the source
 code you see *Azeroth Threatwarden: Vigilwarden* in the game's *AddOns* list, and it does nothing: no card in Settings,
 no line in `/atw help`, and `/atw vw` answers *This arrives in a later version.*
 
@@ -38,6 +38,17 @@ A mob that does not have you on its list shows nothing. The label never takes yo
 a reading the addon already has when there is a fresh one, else reads at most five times a second. Four sliders set how
 far it sits from the pointer, its text size and its opacity.
 
+## The game icon flashes on critical alerts
+
+The third comfort, off unless you turn it on with *Flash the game icon on critical alerts* on the Vigilwarden card. It is
+for when another window is in front of the game, or when you do not look at the screen: the game's icon in the taskbar
+flashes when you take aggro, lose the mob as a tank or reach *Danger*. Nothing flashes on the screen.
+
+It follows the alerts of the addon that are about you, so it works with their window, border effect and sound off too,
+but not while alerts are off or muted, and never in the demo. It flashes at most once every 10 seconds; an alert in
+between is skipped. The switch is greyed out when alerts are off or this game client has no such function. Whether the
+icon really flashes on this client has not been tried.
+
 ## How it will work
 
 Once a release turns it on:
@@ -57,5 +68,5 @@ Like the rest of the addon, it stays on your computer: no network, no messages t
 
 ## What is planned for it
 
-These are plans, and they can change: a flash of the game's icon in the taskbar on a critical alert. The plan is in the
-[roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M20-comfort-and-coach.md).
+These are plans, and they can change: distance to enemies and a few more comforts. The plan is in the
+[roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/ROADMAP.md).

@@ -1484,6 +1484,8 @@ ns.Locale.Register("roRO", {
 	VIGIL_CURSOR_Y = "Decalaj vertical",
 	VIGIL_CURSOR_SIZE = "Mărimea textului",
 	VIGIL_CURSOR_OPACITY = "Opacitate",
+	VIGIL_FLASH = "Pictograma jocului clipește la alertele critice",
+	VIGIL_FLASH_NOTE = "Când iei aggro, pierzi mobul ca tank sau ajungi la Pericol. Cel mult o dată la 10 s, în bara de activități, niciodată pe ecran.",
 	WHY_OFF_FONT = "Acest joc nu încarcă un font cu literele acestei limbi.",
 	WHY_OFF_RELOAD = "Limba aleasă este deja pe ecran. Alege mai întâi alta.",
 	WHY_OFF_READ_ONLY = "Datele salvate sunt doar pentru citire: rândul din partea de sus a paginii spune de ce.",

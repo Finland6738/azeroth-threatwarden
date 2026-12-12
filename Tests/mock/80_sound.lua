@@ -25,5 +25,13 @@ end
 
 function PlaySound(...) return play((...)) end
 
+-- The taskbar flash (dump: system Client, FlashClientIcon(briefly), no result). Mock.flash.calls: one { briefly =, at = }
+-- per call; Mock.flash.fail: the call raises.
+Mock.flash = { calls = {}, fail = false }
+function FlashClientIcon(briefly)
+	if Mock.flash.fail then error("mock flash error", 2) end
+	Mock.flash.calls[#Mock.flash.calls + 1] = { briefly = briefly, at = W.clock.now }
+end
+
 C_Sound = {}
 function C_Sound.PlaySound(...) return play((...)) end

@@ -1485,6 +1485,8 @@ ns.Locale.Register("trTR", {
 	VIGIL_CURSOR_Y = "Dikey kaydırma",
 	VIGIL_CURSOR_SIZE = "Yazı boyutu",
 	VIGIL_CURSOR_OPACITY = "Opaklık",
+	VIGIL_FLASH = "Kritik uyarılarda oyun simgesi yanıp sönsün",
+	VIGIL_FLASH_NOTE = "Aggro aldığında, tank olarak mobu kaybettiğinde ya da Tehlike'ye ulaştığında. En fazla 10 sn'de bir, görev çubuğunda, asla ekranda değil.",
 	WHY_OFF_FONT = "Bu oyun, bu dilin harflerini içeren bir yazı tipi yüklemiyor.",
 	WHY_OFF_RELOAD = "Seçilen dil zaten ekranda. Önce başka birini seç.",
 	WHY_OFF_READ_ONLY = "Kayıtlı verilerin salt okunur: nedeni bu sayfanın en üstündeki satırda yazıyor.",

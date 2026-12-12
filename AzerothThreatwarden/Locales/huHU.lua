@@ -1484,6 +1484,8 @@ ns.Locale.Register("huHU", {
 	VIGIL_CURSOR_Y = "Függőleges eltolás",
 	VIGIL_CURSOR_SIZE = "Szövegméret",
 	VIGIL_CURSOR_OPACITY = "Átlátszatlanság",
+	VIGIL_FLASH = "A játék ikonja villogjon kritikus riasztásoknál",
+	VIGIL_FLASH_NOTE = "Amikor megkapod az aggrót, tankként elveszíted a mobot, vagy eléred a Veszélyt. Legfeljebb 10 mp-enként egyszer, a tálcán, soha nem a képernyőn.",
 	WHY_OFF_FONT = "Ez a játék nem tölt be olyan betűtípust, amely tartalmazza ennek a nyelvnek a betűit.",
 	WHY_OFF_RELOAD = "A kiválasztott nyelv már látszik a képernyőn. Előbb válassz másikat.",
 	WHY_OFF_READ_ONLY = "A mentett adatok csak olvashatók: az okot az oldal tetején lévő sor mondja meg.",
