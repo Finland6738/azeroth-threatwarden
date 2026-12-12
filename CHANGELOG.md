@@ -65,6 +65,13 @@ All notable changes to this project are documented here. The format follows
   developer switches of `Core/Features.lua`; a feature turned off registers no events and costs nothing; saved per
   profile with a migration. [M23](docs/roadmap/M23-feature-toggles.md), SPEC-03 §8, SPEC-00 D68, SPEC-09 Q142–Q144;
   proposed as `v1.4.0`. No addon code changes.
+- M20.1: specification of Vigilwarden, its first comforts and the Coach's new signals.
+  [SPEC-11](docs/specs/SPEC-11-vigilwarden.md) §3–§5: how the module joins the core, its card, `/atw vw` and its
+  settings (`settings.vigil.*`, no new schema); the reason shown for each of the 29 settings that can be disabled
+  today; the label with your threat near the cursor (its forms, sources and layout); the flash of the game icon.
+  SPEC-04 §11: *May flee and bring more enemies*, *Your pet may have pulled on its own* and *A mob is on your pet*,
+  with their words, their place among every Coach rule and what keeps them quiet. New SPEC-09 questions Q145 (the pet
+  line only with the pet on aggressive) and Q146 (explanations on by default). No addon code changes.
 
 ## [0.19.0] - 2026-12-10
 

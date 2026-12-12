@@ -1,8 +1,8 @@
 # SPEC-11: Fasce di distanza e *Vigilwarden*
 
-- Stato: **Bozza** (2026-12-10, piano di M20–M22). Le sezioni marcate **[da completare in M20.1]**, **[da completare
-  in M21.1]** o **[da completare in M22.1]** le chiude lo step di specifica della loro milestone; le righe che
-  aspettano il probe sono marcate **[probe P19]** o **[probe P20]**.
+- Stato: **Bozza** (2026-12-10, piano di M20–M22); §3–§5 completate in **M20.1** (2026-12-12). Le sezioni marcate
+  **[da completare in M21.1]** o **[da completare in M22.1]** le chiude lo step di specifica della loro milestone; le
+  righe che aspettano il probe sono marcate **[probe P19]** o **[probe P20]**.
 - Origine: la revisione di due addon MIT, GoodRange (v0.13.0) e Reach (1.0.0), del 2026-12-10 (solo idee, nessun codice
   copiato), diventata le issue [#206](https://github.com/Finland6738/azeroth-threatwarden/issues/206)–[#217](https://github.com/Finland6738/azeroth-threatwarden/issues/217).
 - Decisioni del proprietario (2026-12-10, nei commenti delle issue): la **fascia di distanza** dai nemici è approvata
@@ -142,83 +142,339 @@ la fascia vale per il momento in cui si chiede.
 
 ## 3. Il modulo Vigilwarden (M20.3)
 
-**[da completare in M20.1]**: il nome della cartella e il titolo (Q127), la versione dell'interfaccia del modulo, la
-card, il comando.
+Completata in **M20.1** (2026-12-12) per le parti di M20; le parti di M21 e M22 (§6–§12) aggiungono le loro righe
+alle stesse tabelle. Il nome della cartella e il titolo restano quelli proposti in Q127.
 
 ### 3.1 La cartella
 
 `AzerothThreatwarden_Vigilwarden/` (proposto, Q127), titolo *Azeroth Threatwarden: Vigilwarden*: TOC con la stessa
-Interface e versione del core, `## Dependencies: AzerothThreatwarden`, il logo del core, **nessuna** SavedVariables.
-Il primo file, `Module.lua`, chiama `AzerothThreatwarden:JoinModule("AzerothThreatwarden_Vigilwarden", api)`; il core
-lo conosce in `ns.MODULES` e lo accetta una volta e solo per la versione che offre (`Vigil.MODULE_API`). Un modulo di
-un'altra versione non fa nulla e la card lo dice.
+Interface e versione del core, `## Dependencies: AzerothThreatwarden`, `## Notes` in ogni lingua del client come
+Plateswarden, il logo del core, **nessuna** SavedVariables, nessuna cartella `Libs`, `Locales` o `Media`.
+
+| File (ordine del TOC) | Che cosa fa | Step |
+|---|---|---|
+| `Module.lua` | chiama **una volta** `AzerothThreatwarden:JoinModule("AzerothThreatwarden_Vigilwarden", 1)` e tiene il namespace del core nella tabella privata (`mod.ns`); rifiutato (`nil`), i file dopo non fanno nulla | M20.3 |
+| `UI/Vigil.lua` | la vista: `Vigil.RegisterView(view)`, accesa e spenta con `settings.vigil.enabled`; l'elenco delle parti del modulo | M20.3 |
+| `UI/SettingsWhy.lua` | la tabella *controllo → motivo* (§3.6) | M20.4 |
+| `UI/CursorThreat.lua` | l'etichetta vicino al cursore (§4) | M20.5 |
+| `UI/AlertFlash.lua` | il lampeggio dell'icona (§5) | M20.6 |
+
+Ogni step aggiunge al TOC solo il suo file.
 
 ### 3.2 Che cosa sta nel core e che cosa nel modulo
 
 | Nel core | Nel modulo |
 |---|---|
-| `Compat` (ogni API, anche quelle nuove di §2, §4–§12), `Data/RangeBands.lua`, il registro delle targhe, la threat, il Coach, i dati della vicinanza (`Data/Proximity.lua`, puro: righe, raggio stimato, margine, stato), le impostazioni `settings.vigil.*`, le chiavi di lingua, i token del tema, le immagini | le viste: il pannello delle righe (§6), l'etichetta vicino al cursore (§4), il lampeggio (§5), le spiegazioni delle impostazioni (§3.6), la guardia del riposo e la riga del fantasma (§8, §9), i pulsanti del bersaglio (§10), l'indicatore di direzione (§11), le etichette sui riquadri del gruppo (§12) |
+| `Compat` (ogni API, anche quelle nuove di §2, §4–§12), `Data/RangeBands.lua`, il registro delle targhe, la threat (anche la lettura sul `mouseover`, `Data/MouseThreat.lua`, §4.2), il Coach, i dati della vicinanza (`Data/Proximity.lua`, puro: righe, raggio stimato, margine, stato), le impostazioni `settings.vigil.*`, la card, il comando, le chiavi di lingua, i token del tema, le immagini | le viste: il pannello delle righe (§6), l'etichetta vicino al cursore (§4), il lampeggio (§5), le spiegazioni delle impostazioni (§3.6), la guardia del riposo e la riga del fantasma (§8, §9), i pulsanti del bersaglio (§10), l'indicatore di direzione (§11), le etichette sui riquadri del gruppo (§12) |
 
 Come per Plateswarden, i dati restano nel core perché un altro consumatore (il Coach, Plateswarden per §7) li legga
-uguali; il modulo li **mostra**. *(Da decidere in M20.1: se `Data/Proximity.lua` sta nel core o nel modulo. La
-proposta è il core, perché Plateswarden lo legge per §7 e un modulo non dipende da un altro.)*
+uguali; il modulo li **mostra**. **Deciso in M20.1**: `Data/Proximity.lua` sta nel **core**, perché Plateswarden lo
+legge per §7 e un modulo non dipende da un altro.
+
+**La versione dell'interfaccia** (`Vigil.MODULE_API`, nel core in `Data/Vigil.lua`; `local API` in `Module.lua`) è
+**1** in M20. Cresce di uno a ogni rilascio che aggiunge o cambia qualcosa che il modulo usa (M21: 2, M22: 3), non a
+ogni step: prima del rilascio le due cartelle sono sempre dello stesso commit. La versione 1 è:
+
+| Che cosa il core dà (`ns`) | Uso nel modulo |
+|---|---|
+| `ns.Vigil`: `MODULE`, `MODULE_TITLE`, `MODULE_API`, `RegisterView(view)`, `Module()`, `On()` | l'ingresso; `On()` è vero con l'interruttore `vigilwarden`, la vista registrata e `settings.vigil.enabled` |
+| `ns.Config` (`Get`, `Set`, `VIGIL_DEFAULTS`), `ns.Bus`, `ns.Features`, `ns.OnEnable`, `ns.Scheduler`, `ns.L` | impostazioni, eventi, interruttori, avvio al login, tick, testi |
+| `ns.Theme`, `ns.Widgets`, `ns.Assets` | colori, font, tooltip, icone di stato: gli stessi del core |
+| `ns.Settings.OnDisabledHover` (§3.6) | il modulo scrive qui la sua funzione |
+| `ns.MouseThreat.Read()` (§4.2) | la threat del giocatore sul `mouseover` |
+| `ns.Compat.CursorPosition`, `ns.Compat.UIParent`, `ns.Compat.FlashClient` (§5) | le sole chiamate al gioco, attraverso Compat |
+
+La vista che il modulo registra è una tabella `{ Refresh(), Active(), DebugLines() }`, come quella di Plateswarden:
+`Refresh` rilegge le impostazioni e accende o spegne le parti, `Active` dice se il modulo lavora, `DebugLines` dà le
+righe della diagnostica (§3.7). Si registra una volta sola; una seconda vista è rifiutata.
+
+`Vigil.Module()` risponde una parola: `loaded` (vista registrata), `missing` (tolto dall'elenco degli AddOns, non
+installato o fallito), `version` (scritto per un'altra versione dell'interfaccia), `off` (l'interruttore è spento,
+§3.4).
 
 ### 3.3 Impostazioni, card, comando
 
-- `settings.vigil.*` nella variabile dell'account del core (chiavi nuove, senza schema nuovo, come M12.2): ogni parte
-  ha la sua chiave `enabled` (spenta per default dove Q126–Q141 non dicono altro) e le sue opzioni.
-- La card *Vigilwarden* in Settings: lo stato del modulo (*loaded*, *not loaded*: come abilitarlo, *other version*),
-  un interruttore per parte, le note di VW-04.
-- `/atw vw`: accende o spegne il modulo caricato (come `/atw pw`), `/atw vw status`.
+**Le chiavi** stanno in `settings.vigil.*` nella variabile dell'account del core, **senza schema nuovo** (solo chiavi
+nuove, come M12.2); i predefiniti in un solo posto, `Config.VIGIL_DEFAULTS`; per account e **fuori dai profili** per
+ruolo, come quelle di Plateswarden (sono gusti della vista). Dettaglio in
+[SPEC-02 §3.21](SPEC-02-data-model-storage.md#321-le-chiavi-di-vigilwarden-m20).
+
+| Percorso | Tipo | Predefinito | Intervallo | Uso |
+|---|---|---|---|---|
+| `settings.vigil.enabled` | booleano | `true` | — | il modulo caricato lavora (`/atw vw`) |
+| `settings.vigil.explain.enabled` | booleano | `true` (Q146) | — | i motivi delle impostazioni disattivate (§3.6) |
+| `settings.vigil.cursor.enabled` | booleano | `false` (Q136) | — | la threat vicino al cursore (§4) |
+| `settings.vigil.cursor.x`, `.y` | intero | `16`, `-16` | −100…100 | lo scarto dal puntatore, in punti (x a destra, y in alto) |
+| `settings.vigil.cursor.size` | intero | `12` | 8–24 | il carattere, in punti |
+| `settings.vigil.cursor.opacity` | intero | `90` | 30–100 | l'opacità, in percentuale |
+| `settings.vigil.flash.enabled` | booleano | `false` (Q141) | — | il lampeggio dell'icona (§5) |
+
+Ogni parte ha una tabella con la sua `enabled`: così M23 riusa la chiave (SPEC-03 §8, Q142). M20.3 scrive **tutte** le
+chiavi di questa tabella, anche con gli interruttori delle parti spenti. *Reset settings* le riporta ai predefiniti.
+
+**La card *Vigilwarden*** sta nel core (`UI/Settings.lua`), dopo quella di Plateswarden, solo con l'interruttore
+`vigilwarden` acceso. Tutte le chiavi in ogni lingua spedita:
+
+| Stato | Che cosa si vede (chiave, `enUS` / `itIT`) |
+|---|---|
+| `missing` | `CMD_VW_MISSING` *Vigilwarden is not enabled. Tick "%s" in the game's AddOns list, then type /reload.* / *Vigilwarden non è attivo. Spunta "%s" nella lista AddOns del gioco, poi scrivi /reload.* |
+| `version` | `CMD_VW_VERSION` *"%s" comes from another version of Azeroth Threatwarden. Install the folders of the same version, then type /reload.* / *"%s" viene da un'altra versione di Azeroth Threatwarden. Installa le cartelle della stessa versione, poi scrivi /reload.* |
+| `loaded` | `VIGIL_ENABLED` *Use Vigilwarden* / *Usa Vigilwarden*, poi un gruppo per ogni parte il cui interruttore è acceso; le parti spente da `Core/Features.lua` **non hanno riga** (ADR 0014) |
+| `loaded`, nessuna parte accesa | in più `VIGIL_NONE` *No part of Vigilwarden is available in this version yet.* / *Nessuna parte di Vigilwarden è ancora disponibile in questa versione.* |
+
+| Parte | Controlli (chiave, `enUS` / `itIT`) |
+|---|---|
+| spiegazioni (`explain`) | interruttore `VIGIL_EXPLAIN` *Explain disabled settings* / *Spiega le impostazioni disattivate*; nota `VIGIL_EXPLAIN_NOTE` *Point at a disabled setting to read why, and what turns it back on.* / *Passa il puntatore su un'impostazione disattivata per leggere perché lo è e che cosa la riattiva.* |
+| cursore (`cursorthreat`) | interruttore `VIGIL_CURSOR` *Your threat near the cursor* / *La tua threat vicino al cursore*; nota `VIGIL_CURSOR_NOTE` *Only in combat, over an enemy that has you on its threat list. When the threat cannot be read, the label says why.* / *Solo in combattimento, su un nemico che ti ha nella sua lista della threat. Quando la threat non si legge, l'etichetta dice perché.*; quattro cursori `VIGIL_CURSOR_X` *Horizontal offset* / *Scarto orizzontale*, `VIGIL_CURSOR_Y` *Vertical offset* / *Scarto verticale* (passo 2), `VIGIL_CURSOR_SIZE` *Text size* / *Dimensione del testo* (passo 1), `VIGIL_CURSOR_OPACITY` *Opacity* / *Opacità* (passo 5), inattivi con la parte spenta |
+| lampeggio (`alertflash`) | interruttore `VIGIL_FLASH` *Flash the game icon on critical alerts* / *Fai lampeggiare l'icona del gioco agli avvisi critici*; nota `VIGIL_FLASH_NOTE` *When you take aggro, lose the mob as a tank or reach Danger. At most once every 10 s, in the taskbar, never on the screen.* / *Quando prendi l'aggro, perdi il mob da tank o arrivi a Pericolo. Al più una volta ogni 10 s, nella barra delle applicazioni, mai sullo schermo.* |
+
+La nota di VW-04 (*Only enemies with a nameplate are seen*) arriva con la prima parte che legge le targhe (M21.5):
+nessuna parte di M20 le legge. Spento `settings.vigil.enabled` le parti si fermano ma i loro controlli restano
+modificabili, come nella card *Plateswarden*.
+
+**Il comando** `/atw vw [on|off|status]`, con la riga d'aiuto `HELP_VW` *turn Vigilwarden, the addon's companion
+module, on or off (on, off, status)* / *accende o spegne Vigilwarden, il modulo che accompagna l'addon (on, off,
+status)*:
+
+| Situazione | Risposta, sempre solo nella chat del giocatore |
+|---|---|
+| interruttore `vigilwarden` spento | `CMD_LATER_UNSET` *This arrives in a later version.* (come ogni comando di una parte spenta); `/atw help` non lo elenca |
+| `missing`, `version` | `CMD_VW_MISSING`, `CMD_VW_VERSION`; nulla si scrive |
+| `/atw vw`, `on`, `off` | scrive `settings.vigil.enabled` (senza parola, il contrario di ora) e risponde `CMD_VW_ON` *Vigilwarden is on.* / *Vigilwarden è acceso.* o `CMD_VW_OFF` *Vigilwarden is off.* / *Vigilwarden è spento.*; dati in sola lettura: `CMD_READ_ONLY` |
+| `/atw vw status` | non scrive nulla: `CMD_VW_ON` o `CMD_VW_OFF`, poi una riga per parte disponibile, `CMD_VW_PART` *%s: %s* con il nome della card e `VIGIL_ON` *on* / *acceso* o `VIGIL_OFF` *off* / *spento* |
+| un'altra parola | `CMD_VW_USAGE` *Type /atw vw, /atw vw on, /atw vw off or /atw vw status.* / *Scrivi /atw vw, /atw vw on, /atw vw off o /atw vw status.* |
 
 ### 3.4 L'interruttore del modulo
 
-**`vigilwarden`** (nuovo in M20.3), spento fino a M20.R: spento, il core non accetta il modulo (`JoinModule` rifiuta),
-la card dice *not available yet*, nulla di §3–§12 esiste. Ogni parte ha poi il suo interruttore (§13.1).
+**`vigilwarden`** (nuovo in M20.3), spento fino a M20.R. Spento:
+
+- `JoinModule` **rifiuta** la cartella. `Data/Vigil.lua` scrive `ns.MODULES[Vigil.MODULE] = Vigil.MODULE_API` e
+  `ns.MODULE_SWITCH[Vigil.MODULE] = "vigilwarden"`; `Core/Init.lua` chiede `Features.On` di quell'interruttore quando il
+  modulo entra e, spento, risponde `nil` con `ns.moduleState[cartella] = "off"`. Plateswarden non ha una voce in
+  `MODULE_SWITCH` e non cambia.
+- nessuna card, nessuna riga in `/atw help`, nessuna sezione in `/atw debug`, nulla di §3–§12 esiste. La forma *not
+  available yet* è la risposta di `/atw vw`, non una card: una parte spenta non si vede (ADR 0014).
+- le chiavi di §3.3 esistono comunque, con i predefiniti.
+
+Ogni parte ha poi il suo interruttore (§13.1), che si chiede quando la parte agisce: spento, la parte non registra
+eventi, non fa frame e non legge (VW-08), anche con la sua impostazione salvata accesa.
 
 ### 3.5 Il pacchetto
 
-Da M20.3 lo zip di rilascio ha **tre** cartelle; `tools/check_package.py`, `tools/install_addon.py`,
-`tools/check_addon.py`, `.pkgmeta` e il caricatore dei test le conoscono. Proposta (Q126): finché la `v1.0.0` non è
-uscita la cartella resta **fuori** dal pacchetto, così la `v1.0.0` non porta un modulo vuoto.
+| Strumento | Da M20.3 | Da M20.R |
+|---|---|---|
+| `tools/check_addon.py`, `tools/install_addon.py`, `Tests/run_tests.py` | conoscono **tre** cartelle | uguale |
+| `.pkgmeta` | la cartella sta in `ignore` | esce da `ignore` ed entra in `move-folders` |
+| `tools/check_package.py` | due cartelle attese; un elenco `HELD` di cartelle trattenute: se una è nello zip il controllo **fallisce** | tre cartelle attese, `HELD` vuoto |
+
+Così la `v1.0.0` non porta un modulo vuoto (Q126). Il caricatore dei test carica Vigilwarden dopo Plateswarden e un
+test può toglierlo (`Mock.addons`), come M14.6b.
 
 ### 3.6 Le impostazioni disattivate dicono perché (#216, M20.4)
 
-- Ogni controllo di Settings che può essere disattivato (core, Plateswarden, Vigilwarden) ha un **motivo**: una chiave
-  di lingua `WHY_*` (*Needs the game's enemy nameplates*, *Only with the Compact look*, *Plateswarden is not loaded*,
-  *Turned off in this version*…). Al passaggio del puntatore su un controllo disattivato il tooltip aggiunge una riga
-  con il motivo e con ciò che lo riattiva.
-- **Dove sta**: il core offre un aggancio (`Settings.OnDisabledHover(control)`); la tabella *controllo → motivo* sta
-  in Vigilwarden (un punto solo). Senza il modulo il core non mostra nessuna riga in più (la decisione del proprietario
-  su #216).
-- **Test**: un test cammina su **ogni** controllo che ha una condizione di disattivazione e controlla che abbia la sua
-  chiave in ogni lingua spedita; un controllo nuovo senza motivo fa fallire il test.
-- Interruttore **`explain`** (M20.4). La card *Features* di M23 ([SPEC-03 §8](SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23)) usa gli stessi
-  motivi per i suoi interruttori disattivati.
+- **EX-01** MUST: ogni controllo della finestra Settings che può essere **disattivato** (core, Plateswarden,
+  Vigilwarden) ha un identificativo e un **motivo**: una chiave di lingua `WHY_OFF_*`. Il prefisso è `WHY_OFF_` e non
+  `WHY_` perché `WHY_SECRET`, `WHY_MISSING`, `WHY_ERROR`… esistono già e dicono perché un **dato** non è noto.
+- **EX-02** MUST: un motivo è **una frase sola** con la causa e ciò che lo riattiva; nomina la card e l'etichetta come
+  sono scritte sullo schermo. Se più cause valgono insieme si dice la **prima** nell'ordine della tabella: quella da
+  sistemare prima.
+- **EX-03** MUST: **dove sta**. Il core registra i controlli (`Settings.Disables(id, control, row)`, chiamata da ogni
+  card accanto al suo `SetEnabled`) e, al passaggio del puntatore su uno disattivato, chiede
+  `Settings.OnDisabledHover(id)`: un campo, `nil` nel core, che **solo Vigilwarden** riempie. Risponde il testo della
+  riga o `nil`. La tabella *controllo → motivi* e le condizioni stanno in `UI/SettingsWhy.lua` del modulo. Senza il
+  modulo, con `vigilwarden`, `explain`, `settings.vigil.enabled` o `settings.vigil.explain.enabled` spenti, nessuna
+  riga in più (la decisione del proprietario su #216).
+- **EX-04** MUST: il tooltip è quello dell'addon (`Widgets.Tooltip`): l'etichetta del controllo nella prima riga, il
+  motivo nella seconda. Il puntatore si sente sul controllo e sulla sua riga: un pulsante disattivato riceve
+  `OnEnter` solo con `SetMotionScriptsWhileDisabled(true)` (sistema `SimpleButtonAPI`, già usato); un cursore
+  (`SimpleSliderAPI`) non ha quel metodo, quindi per lui vale la riga, con il mouse attivo.
+- **EX-05** MUST: ciò che il core diceva già **resta** senza il modulo (Q146): i tooltip di *Barra del pull* e
+  *Striscia del Coach* nella card *Combat view* (M9.4), le righe *Needs the Coach*, *Needs the Dungeon Focus*, *Needs
+  Time-to-Pull* delle card, la nota *No game font* della card *Language*. Con il modulo, dove c'era un tooltip ne resta
+  **uno** solo, quello del modulo.
+- **EX-06** MUST: un motivo non inventa nulla: se nessuna condizione della tabella vale, nessuna riga, e il test fallisce
+  (un controllo disattivato senza un motivo è un errore da correggere).
+
+**I controlli**, da `UI/Settings.lua` (`main` del 2026-12-12; ogni chiamata a `SetEnabled` e le righe `disabled` di
+`ChoiceList`), con i motivi nell'ordine in cui si provano:
+
+| Card | Controllo (`id`) | Disattivato quando | Motivi, in ordine |
+|---|---|---|---|
+| Language | una riga dell'elenco (`language`) | il font della lingua non si carica | `WHY_OFF_FONT` |
+| Language | *Reload now* (`reload`) | la lingua scelta è quella sullo schermo | `WHY_OFF_RELOAD` |
+| Profile | il profilo (`profile`), *Follow my group role* (`profileAuto`) | dati in sola lettura | `WHY_OFF_READ_ONLY` |
+| Profile | *Copy from…* (`profileCopy`), *Reset to preset* (`profileReset`) | sola lettura; nessun profilo attivo | `WHY_OFF_READ_ONLY`, `WHY_OFF_NO_PROFILE` |
+| Combat view | l'attesa prima della chiusura (`hideDelay`) | la finestra non si chiude da sola (`show` è `always` o `manual`) | `WHY_OFF_SHOW_MODE` |
+| Combat view | la barra del pull (`viewFocus`) | gli altri mob sono spenti | `WHY_OFF_FOCUS` |
+| Combat view | la striscia (`viewStrip`) | Coach, messaggio degli avvisi e avviso di fine scontro tutti spenti | `WHY_OFF_STRIP` |
+| Dungeon Focus | l'altezza automatica della finestra dei mob (`mobWindowAuto`) | la finestra dei mob è spenta | `WHY_OFF_MOBWINDOW` |
+| Plateswarden | *Advice above the name* (`platesAdvice`) | il Coach è spento | `WHY_OFF_COACH` |
+| Alerts | messaggio, effetto, suono, altri mob (`alertsWindow`, `alertsVisual`, `alertsSound`, `alertsMobs`) | gli avvisi sono spenti | `WHY_OFF_ALERTS` |
+| Signals | i tre segnali (`sigOtherMob`, `sigSpread`, `sigDrop`) | il Coach è spento | `WHY_OFF_COACH` |
+| Advice | *Class-aware advice* (`advEnabled`) | il Coach è spento | `WHY_OFF_COACH` |
+| Advice | i quattro generi (`adv_drop`, `adv_lower`, `adv_taunt`, `adv_protect`) e *Tactical advice* (`tacEnabled`) | Coach spento; consigli per classe spenti | `WHY_OFF_COACH`, `WHY_OFF_ADVICE` |
+| Advice | le cinque regole (`tac_interrupt`, `tac_control`, `tac_weaken`, `tac_strip`, `tac_toTank`) | Coach; consigli per classe; consigli tattici spenti | `WHY_OFF_COACH`, `WHY_OFF_ADVICE`, `WHY_OFF_TACTICS` |
+| Recording | *Delete all recordings* (`deleteAll`) | dati dell'account in sola lettura | `WHY_OFF_READ_ONLY` |
+| Vigilwarden | i quattro cursori dell'etichetta (`cursorX`, `cursorY`, `cursorSize`, `cursorOpacity`, M20.5) | la parte è spenta | `WHY_OFF_CURSOR` |
+| Vigilwarden | il lampeggio (`flash`, M20.6) | il client non ha la funzione; gli avvisi sono spenti | `WHY_OFF_CLIENT`, `WHY_OFF_ALERTS` |
+
+Sono **29** identificativi nelle card di oggi e 5 nella card di Vigilwarden. Non sono controlli disattivati, e non
+hanno un motivo: un controllo che **non c'è** perché la sua parte è spenta in `Core/Features.lua`, la card di un modulo
+non caricato (dice già come abilitarlo) e i pulsanti di *Reports*, del replay e dell'esportazione (fuori da Settings,
+con i loro tooltip).
+
+**Le chiavi** (in ogni lingua spedita):
+
+| Chiave | `enUS` | `itIT` |
+|---|---|---|
+| `WHY_OFF_FONT` | *This game does not load a font with the letters of this language.* | *Questo gioco non carica un font con le lettere di questa lingua.* |
+| `WHY_OFF_RELOAD` | *The chosen language is already on screen. Choose another one first.* | *La lingua scelta è già sullo schermo. Prima scegline un'altra.* |
+| `WHY_OFF_READ_ONLY` | *Your saved data is read-only: the line at the top of this page says why.* | *I tuoi dati salvati sono in sola lettura: la riga in cima a questa pagina dice perché.* |
+| `WHY_OFF_NO_PROFILE` | *No profile is active yet. Choose one above.* | *Nessun profilo è ancora attivo. Scegline uno qui sopra.* |
+| `WHY_OFF_SHOW_MODE` | *The window closes by itself only with "In group or combat" or "In combat only".* | *La finestra si chiude da sola solo con "In gruppo o in lotta" o "Solo in combattimento".* |
+| `WHY_OFF_FOCUS` | *Other mobs are off. Turn them on in the Dungeon Focus card.* | *Gli altri mob sono spenti. Accendili nella card Dungeon Focus.* |
+| `WHY_OFF_STRIP` | *There is no strip now. Turn on the Coach or the alert message in the Alerts card, or the end-of-fight notice in the Recording card.* | *Ora non c'è nessuna striscia. Accendi il Coach o il messaggio degli avvisi nella card Avvisi, o l'avviso di fine scontro nella card Registrazione.* |
+| `WHY_OFF_MOBWINDOW` | *The mob window is off. Turn it on just above.* | *La finestra dei mob è spenta. Accendila qui sopra.* |
+| `WHY_OFF_ALERTS` | *Alerts are off. Turn them on in the Alerts card.* | *Gli avvisi sono spenti. Accendili nella card Avvisi.* |
+| `WHY_OFF_COACH` | *The Threat Coach is off. Turn it on in the Alerts card.* | *Il Threat Coach è spento. Accendilo nella card Avvisi.* |
+| `WHY_OFF_ADVICE` | *Class-aware advice is off. Turn it on at the top of the Advice card.* | *I consigli per classe sono spenti. Accendili in cima alla card Consigli.* |
+| `WHY_OFF_TACTICS` | *Tactical advice is off. Turn it on just above.* | *I consigli tattici sono spenti. Accendili qui sopra.* |
+| `WHY_OFF_CURSOR` | *The threat near the cursor is off. Turn it on just above.* | *La threat vicino al cursore è spenta. Accendila qui sopra.* |
+| `WHY_OFF_CLIENT` | *This game client does not offer it.* | *Questo client del gioco non lo offre.* |
+
+Dove una frase nomina una card o una scelta, M20.4 usa la parola che quella chiave ha già nel file della lingua. I tre
+esempi del piano (*Needs the game's enemy nameplates*, *Only with the Compact look*, *Plateswarden is not loaded*) non
+corrispondono a nessun controllo disattivato di oggi: la chiave delle targhe la aggiunge M21.5 con il suo controllo,
+*Turned off in this version* e quella dei moduli M23 con la card *Features*
+([SPEC-03 §8](SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23)), che usa gli stessi motivi.
+
+**Il test** (`test_settings_why.lua`) cammina su ogni identificativo registrato, lo disattiva in ognuno dei modi della
+tabella e controlla il motivo, la chiave in ogni lingua spedita e che nessun controllo disattivato di una card ne sia
+fuori: un controllo nuovo senza motivo fa fallire il test. Interruttore **`explain`** (M20.4).
+
+### 3.7 Diagnostica
+
+Una sezione *Vigilwarden* di `/atw debug`, solo con l'interruttore `vigilwarden`, in inglese e senza nomi: lo stato del
+modulo (`loaded`, `missing`, `version`), la versione dell'interfaccia offerta, acceso o spento; una riga per parte
+disponibile con il suo stato. Per §3.6: quanti controlli registrati, quanti disattivati ora, quanti senza motivo. Per
+§4: etichetta mostrata sì o no, la fonte dell'ultima lettura, le letture proprie, i conteggi degli *Unknown* per
+motivo. Per §5: `ui.FlashClientIcon` (`available`, `missing`), lampeggi fatti, trattenuti dal cooldown, falliti.
+
+### 3.8 I valori mostrati in M20
+
+| Valore | Dove | Categoria (ADR 0003) | Quando non si conosce |
+|---|---|---|---|
+| la percentuale di threat del giocatore sul mob | etichetta del cursore (§4) | **rilevata** | *Unknown* e il motivo, mai un numero |
+| lo stato del giocatore sul mob | etichetta del cursore (§4) | **calcolata** dalle soglie; con *state only* **rilevata** | il segno di *Unknown* |
+| il motivo di un controllo disattivato | tooltip (§3.6) | nessuna: è un'impostazione del giocatore, non un dato del gioco | nessuna riga (EX-06) |
+| il lampeggio | barra delle applicazioni (§5) | quella dell'avviso che lo causa (rilevata) | un avviso non nasce da dati non noti (SPEC-04 §1.1) |
+| le righe Y1–Y3 del Coach | striscia e targhe | [SPEC-04 §11.2](SPEC-04-alerts-coach.md#112-le-regole) | nessuna riga |
 
 ## 4. La tua threat vicino al cursore (#214, M20.5)
 
-**[da completare in M20.1]**
+Completata in **M20.1** (2026-12-12).
 
-- Un'etichetta piccola accanto al puntatore, **solo in combattimento**, mentre il puntatore è su un nemico
-  (`mouseover`) che ha il giocatore nella sua lista della threat.
-- Mostra la threat del giocatore su quel mob **con la stessa lettura e la stessa forma dell'elenco della threat**
-  (percentuale scalata, *state only* senza numero, *Unknown* con il motivo) e la sua categoria; mai un numero inventato.
-- Letta al più ogni 0,2 s, attraverso la lettura della threat del core (nessuna chiamata nuova se il mob è già
-  seguito; altrimenti una lettura del giocatore sul `mouseover` dentro il budget delle letture, SPEC-07 §1).
-- La posizione del puntatore viene da `GetCursorPosition` attraverso Compat; nessun `OnUpdate` fuori dal combattimento.
-- Impostazioni: acceso/spento (spento), scarto X/Y, dimensione del carattere, opacità (Q136).
-- Interruttore **`cursorthreat`** (M20.5).
+### 4.1 Quando si vede
+
+- **CT-01** MUST: l'etichetta si vede **solo** con tutto questo insieme: gli interruttori `vigilwarden` e
+  `cursorthreat`, `settings.vigil.enabled` e `.cursor.enabled` accesi; il giocatore in combattimento
+  (`COMBAT_STARTED` … `COMBAT_ENDED`); un `mouseover` che esiste, vivo e attaccabile (`UnitExists`, `UnitIsDead`,
+  `UnitCanAttack`, già in Compat); il giocatore **nella sua lista** della threat. Non c'è nella demo: i suoi mob non
+  hanno un `mouseover`.
+- **CT-02** MUST: una lettura che risponde *non è nella lista* (modalità `none`, motivo `nil`) non mostra **nulla**:
+  nessun *0 %*. Una lettura che **non risponde** (segreto, errore, mancante) su un mob che il giocatore combatte (il mob
+  monitorato, un mob del tracker, o `UnitAffectingCombat` vero) mostra *Unknown* con il motivo.
+- **CT-03** MUST: l'etichetta non riceve mai il mouse (`EnableMouse(false)`, nessun figlio interattivo), sta nello
+  strato `TOOLTIP` e resta nello schermo (`SetClampedToScreen`).
+
+### 4.2 La lettura (`Data/MouseThreat.lua`, nel core)
+
+`MouseThreat.Read()` riempie e restituisce **un record riusato**, o `nil` quando non c'è nulla da mostrare: `{ source,
+mode, percent, state, reason }`. Cerca la fonte in quest'ordine e si ferma alla prima:
+
+| Fonte | Quando | Letture in più |
+|---|---|---|
+| `monitor` | il `mouseover` è il mob monitorato: la stessa chiave (`"mob:" .. GUID`) o, con il GUID segreto, `UnitIsUnit` dove `Compat.Unit.CanCompare` lo permette. Si usano la riga e lo stato mostrato dal monitor | 0 |
+| `tracker` | un mob del tracker con la riga del giocatore letta da meno di 1 s | 0 |
+| `plate` | la sua targa ha una lettura propria del giocatore da meno di 1 s (SPEC-10 §15.2) | 0 |
+| `own` | altrimenti, `Compat.Threat.Read("player", "mouseover", record)` | 1 |
+
+- **CT-04** MUST: al più **una lettura ogni 0,2 s** (5 al secondo), solo mentre il puntatore è su un nemico e solo se
+  nessuna fonte è fresca. È fuori dai budget a turno del tracker (40 per tick, SPEC-07 §1) e delle targhe (20 per tick,
+  SPEC-10 §15.9), che non cambiano.
+- **CT-05** MUST: lo stato viene da `ThreatState.Judge` con le soglie del giocatore, l'isteresi e la permanenza di
+  MON-10 e MON-12 (per la fonte `monitor` è quello già mostrato), e ricomincia quando cambia il mob. Nessuna tendenza,
+  nessun tempo, nessuna previsione.
+- **CT-06** MUST: né il GUID, né il nome del mob, né un valore vanno sul Bus, in `/atw debug` o nei dati salvati; il
+  nome del mob non si legge.
+
+### 4.3 Che cosa dice
+
+| Lettura | Prima riga | Seconda riga (piccola) |
+|---|---|---|
+| valori (`values`) | il segno dello stato e la percentuale scalata intera, `SET_PERCENT` (*72%*) | `CAT_DETECTED` *detected* / *rilevato* |
+| solo stato (`state`) | il segno dello stato e la sua parola (`STATE_SAFE`, `STATE_WARNING`, `STATE_DANGER`), **nessun numero** | `VIGIL_CURSOR_STATE` *detected, state only* / *rilevato, solo stato* |
+| non nota | il segno di *Unknown* e `STATE_UNKNOWN` *UNKNOWN* | il motivo dell'elenco: `WHY_SECRET`, `WHY_STALE_SHORT`, `WHY_MISSING`, `WHY_ERROR`, `WHY_NO_UNIT` |
+
+Sono le stesse forme dell'elenco della threat (SPEC-03 §2.6). Chi tiene il mob vede la percentuale che l'elenco gli dà,
+non il margine. Il segno dello stato ha forma e colore (VW-05) e segue *Marks*: con *Words only* al posto del segno c'è
+la parola dello stato, prima della percentuale; con *Icons only* il numero resta, perché è il dato.
+
+### 4.4 La disposizione, in punti
+
+Misure per il carattere 13, quello dei font del tema: l'etichetta intera si scala di `size / 13` (`SetScale`; con il
+predefinito 12, circa 0,92), così non serve nessun oggetto font nuovo.
+
+| Parte | Misura |
+|---|---|
+| margine interno | 6 a sinistra e a destra, 4 in alto e in basso |
+| segno dello stato | 13 × 13, centrato sulla prima riga |
+| spazio fra segno e testo | 4 |
+| prima riga | altezza 16; il numero in `Mono`, colore `text-1`; la parola dello stato in `BodyMedium`, nel colore dello stato |
+| seconda riga | altezza 13, font `Small`, colore `text-2`, 1 sotto la prima, allineata al bordo del testo |
+| altezza | 38 |
+| larghezza | dal testo più largo, fra 52 e 180; oltre, la seconda riga si taglia con *…* |
+| fondo | forma arrotondata da 8, token `bg`, bordo `border`; tutta l'etichetta con l'opacità dell'impostazione |
+| posto | l'angolo **in alto a sinistra** dell'etichetta a (x, y) dal puntatore: di predefinito 16 a destra e 16 sotto |
+
+Il puntatore viene da `Compat.CursorPosition()` in pixel dello schermo: si divide per la scala effettiva di `UIParent`
+prima di aggiungere lo scarto, che quindi **non** cambia con il carattere. Senza una risposta leggibile l'etichetta si
+nasconde.
+
+### 4.5 Il passo e il costo
+
+- Fuori dal combattimento: nessun evento, nessun tick, nessun `OnUpdate`, nessun frame prima del primo uso.
+- A `COMBAT_STARTED` si registra `UPDATE_MOUSEOVER_UNIT` (sistema `Unit`, senza argomenti), che dice solo *il mouseover
+  è cambiato*. Con un nemico sotto il puntatore parte il tick `vigil.cursor` a 5 Hz (`Scheduler.Start`, `combat =
+  true`), che rilegge e si ferma da solo quando il `mouseover` non c'è più: lasciare un mob verso il vuoto può non dare
+  l'evento **[da provare in gioco]**.
+- `OnUpdate` (solo la posizione) vive **solo mentre l'etichetta è mostrata**; nessuna allocazione dopo il
+  riscaldamento, il testo si riscrive solo quando cambia.
+
+Interruttore **`cursorthreat`** (M20.5).
 
 ## 5. Il lampeggio dell'icona del gioco (#209, prima parte, M20.6)
 
-- Impostazione *Flash the game icon on critical alerts* (spenta): all'avviso critico del core (`ALERT_RAISED` del Bus
-  con i tipi di Q141: `aggro`, `lost`, `danger` sul giocatore) il modulo chiama `FlashClientIcon` (sistema `Client`,
-  argomento `briefly`) attraverso Compat. Il gioco lampeggia l'icona nella barra delle applicazioni quando la finestra
-  del gioco non è in primo piano.
-- Al più un lampeggio ogni 10 s; nessun lampeggio sullo schermo (VW-05); funziona in combattimento, perché è lì che gli
-  avvisi critici nascono.
-- Aiuta chi passa ad altre finestre e chi vede poco. Interruttore **`alertflash`** (M20.6).
+Completata in **M20.1** (2026-12-12).
+
+- **FL-01** MUST: con `settings.vigil.flash.enabled` acceso, un `ALERT_RAISED` con `subject = "self"` e `kind`
+  `aggro`, `lost` o `danger` (Q141) fa lampeggiare l'icona del gioco nella barra delle applicazioni. Nessun altro tipo
+  (`warning`, `margin`, `pet`, `other`, `mob`) e nessun avviso su altri.
+- **FL-02** MUST: mai per un avviso della demo (`alert.demo`) né mentre gli avvisi sono silenziati (`alert.muted`): il
+  silenzio vale per ogni canale. I canali della finestra, dell'effetto e del suono non contano: il lampeggio è un canale
+  suo, e vale anche se quelli sono spenti.
+- **FL-03** MUST: al più **un lampeggio ogni 10 s** (`AlertFlash.GAP`), qualunque sia il tipo, misurato con
+  `Compat.Now()`; un avviso in mezzo si perde, non si accoda.
+- **FL-04** MUST: nessun lampeggio **sullo schermo** (VW-05). Funziona in combattimento: gli avvisi critici nascono lì.
+- **La chiamata**: `Compat.FlashClient()` chiama `FlashClientIcon(briefly)` (sistema `Client`; `briefly` `bool`,
+  predefinito `false`; nessun risultato) con `briefly = false`, e risponde `true`, o `false` e il motivo (`missing`,
+  `error`). Non solleva mai errori e non alloca. Che `false` voglia dire *finché non torni al gioco*, e che il gioco non
+  faccia nulla con la finestra in primo piano, è un'ipotesi dal nome **[da provare in gioco]**; il valore sta in un solo
+  posto, `AlertFlash.BRIEFLY`.
+- **Senza la funzione** l'interruttore della card è disattivato con `WHY_OFF_CLIENT`; con gli avvisi spenti con
+  `WHY_OFF_ALERTS` (§3.6).
+- Aiuta chi passa ad altre finestre e chi vede poco. Interruttore **`alertflash`** (M20.6); spento, nessun ascoltatore
+  di `ALERT_RAISED`.
 
 ## 6. La vicinanza al raggio di aggro (#207, M21.4–M21.5)
 
@@ -385,25 +641,32 @@ con `rangebands`.
 
 ### 13.2 Eventi del Bus nuovi
 
-`RANGE_BOOK_CHANGED` (le domande ricostruite), `PROXIMITY_UPDATED` (le righe cambiate, senza nomi), `VIGIL_MARK_CHANGED`
-(§7), `VIGIL_JOINED` (il modulo è entrato). **[da completare in M20.1 e M21.1]**
+- **M20**: Vigilwarden **non ne aggiunge nessuno**. Il modulo entra prima del login, quindi chi deve sapere se c'è lo
+  chiede a `Vigil.Module()` (il `VIGIL_JOINED` del piano non aveva ascoltatori: tolto in M20.1). Le parti ascoltano
+  eventi che ci sono già: `COMBAT_STARTED`, `COMBAT_ENDED`, `CONFIG_LOADED`, `CONFIG_CHANGED`, `THEME_CHANGED`,
+  `ALERT_RAISED` (solo con `alertflash`). L'unico evento nuovo di M20 è del core, `COACH_SIGN_CHANGED`
+  ([SPEC-04 §11.7](SPEC-04-alerts-coach.md#117-il-modulo-gli-eventi-il-costo)).
+- **M21 [da completare in M21.1]**: `RANGE_BOOK_CHANGED` (le domande ricostruite), `PROXIMITY_UPDATED` (le righe
+  cambiate, senza nomi), `VIGIL_MARK_CHANGED` (§7).
 
 ### 13.3 Costo
 
 - Una fascia: al più 12 domande; un passo di §6 al più 8 fasce (circa 100 domande) ogni 0,2 s, **solo fuori dal
   combattimento**; nessuna allocazione dopo il riscaldamento; il limite in millisecondi lo fissa M21.1 contro il budget
   di SPEC-01 §5 e lo misura il test del costo (P10 nel gioco).
-- In combattimento Vigilwarden legge solo per §4 (al più ogni 0,2 s) e §5 (a un evento).
+- In combattimento Vigilwarden legge solo per §4: al più una lettura ogni 0,2 s, con il puntatore su un nemico (CT-04).
+  §5 non legge nulla (un evento del Bus, al più una chiamata ogni 10 s), §3.6 nemmeno (solo impostazioni, al passaggio
+  del puntatore). Con ogni parte di M20 spenta o nascosta il costo è zero.
 
 ### 13.4 Test per step
 
 | Step | Test |
 |---|---|
-| M20.2 | `test_coach.lua`, `test_coach_wording.lua` (SPEC-04 §11) |
-| M20.3 | `test_vigil_module.lua` (entrata, versione, rifiuto, modulo assente), `tools/check_package.py` (tre cartelle), `test_features.lua`, `test_settings.lua` (la card) |
-| M20.4 | `test_settings_why.lua`: ogni controllo disattivabile ha la sua chiave in ogni lingua; senza il modulo nessuna riga |
-| M20.5 | `test_cursor_threat.lua`: forme della threat, solo in combattimento, segreto → *Unknown* |
-| M20.6 | `test_alert_flash.lua` con un orologio finto: un lampeggio per avviso critico, cooldown, nessun lampeggio per gli altri tipi |
+| M20.2 | l'elenco di [SPEC-04 §11.8](SPEC-04-alerts-coach.md#118-test-m202) |
+| M20.3 | `test_vigil_module.lua`: entra una volta sola, una seconda entrata e un'altra versione rifiutate (`version`), interruttore spento → `off` e nulla esiste, modulo assente → `missing` e il core uguale, una seconda vista rifiutata, nessuna globale nuova, Plateswarden entra come prima; aggiunte a `test_init.lua` (`MODULE_SWITCH`), `test_features.lua` (spento: nessuna card, sezione, riga d'aiuto), `test_settings.lua` (la card nei suoi stati, §3.3), `test_commands.lua` (ogni riga della tabella di `/atw vw`), `test_config.lua` (le chiavi di SPEC-02 §3.21 dai dati degli schemi 9 e 8, fuori intervallo, tipi sbagliati, idempotenza), `test_diagnostics.lua`, `test_ui_texts.lua`; i controlli propri di `check_package.py` (una cartella trattenuta nello zip fallisce), `check_addon.py`, `install_addon.py` |
+| M20.4 | `test_settings_why.lua`: ogni controllo di §3.6 disattivato in ogni suo modo dà il motivo giusto e, con più cause insieme, il primo; la chiave c'è in ogni lingua spedita; nessun `SetEnabled(false)` di una card fuori dal registro; un controllo acceso non ha righe; senza il modulo, con `explain` o con l'impostazione spenti nessuna riga e i tooltip di EX-05 uguali a oggi; `test_ui_texts.lua` |
+| M20.5 | `test_cursor_threat.lua`: le tre forme di §4.3 nelle tre modalità di *Marks*; nulla fuori dal combattimento, su un amico, un morto, un mob che non ha il giocatore nella lista, nella demo; segreto, errore, mancante e vecchio → *Unknown* con il motivo; la fonte nell'ordine di §4.2 con il numero di letture (0, 0, 0, 1) e al più una ogni 0,2 s con un orologio finto; GUID segreto; il puntatore che lascia il mob senza evento; posto con due scale di `UIParent` e due caratteri; nessun mouse, nessuna allocazione, nessun evento né tick dopo `COMBAT_ENDED`; aggiunte a `test_settings.lua`, `test_config.lua`, `test_features.lua` |
+| M20.6 | `test_alert_flash.lua` con un orologio finto: un lampeggio per ognuno dei tre tipi sul giocatore; nessuno per gli altri tipi, per un altro soggetto, nella demo, da silenziato; 9,9 s e 10 s; impostazione, modulo e interruttore spenti; funzione mancante o in errore; aggiunte a `test_compat.lua` (`Compat.FlashClient`), `test_settings.lua` (la riga disattivata), `test_settings_why.lua` |
 | M21.2 | `tools/check_probe.py` e la corsa del probe con il client finto (P19) |
 | M21.3 | `test_range_bands.lua`: le risposte registrate restringono la fascia, scambio, minimo, segreto/`nil`/errore → nessuna risposta, *Unknown* senza risposte, nessuna domanda di oggetto o interazione in combattimento (spia su Compat), `SPELLS_CHANGED`; `test_api_boundary.lua` (RB-02) |
 | M21.4 | `test_proximity.lua`: chi conta, formula, scarto, gradini, margine, stato, ordine, 5 righe, nulla in combattimento, budget del passo |
@@ -424,5 +687,10 @@ con `rangebands`.
   accende `rangebands` né `proximity`.
 - **[probe P20]** ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p20--la-posizione-delle-targhe-sullo-schermo-e-le-portate-sugli-amici)):
   la posizione delle targhe sullo schermo, *dietro la telecamera*, e le domande di portata sugli amici; decide M22.
-- **[da provare in gioco]**: la fascia corrisponde a ciò che il giocatore vede? il raggio stimato è vicino al pull vero
-  su Forever (lo scarto serve)? il pannello aiuta o distrae? il segno sulla targa si legge? il lampeggio si nota?
+- **[da provare in gioco, M20]** (checklist M20.7): la riga del modulo nell'elenco degli AddOns, tolta e rimessa con
+  `/reload`; il tooltip sui controlli disattivati, anche sui cursori; l'etichetta su mob, targhe e modelli, con scale
+  diverse dell'interfaccia e con la telecamera tenuta con il mouse; se `UPDATE_MOUSEOVER_UNIT` arriva lasciando un mob;
+  se il lampeggio dura finché si torna al gioco e se tace con la finestra in primo piano.
+- **[da provare in gioco, M21–M22]**: la fascia corrisponde a ciò che il giocatore vede? il raggio stimato è vicino al
+  pull vero su Forever (lo scarto serve)? il pannello aiuta o distrae? il segno sulla targa si legge? il lampeggio si
+  nota?

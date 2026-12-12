@@ -7,7 +7,9 @@
 > **[da provare in gioco]**. Piano per step in §6. I segnali di ruolo di M12 (idea B, dietro l'interruttore
 > `rolesignals`) sono in §8, completata in **M12.1** (2026-12-01). I consigli per classe di M16 (gli strumenti di threat che
 > il personaggio conosce, dietro l'interruttore `classadvice`) sono in §9, completata in **M16.1** (2026-12-04). I consigli tattici di M17 (controllo, interruzione, silenzio e debuff con abilità
-> conosciute, dietro l'interruttore `tactics`) sono in §10, completata in **M17.1** (2026-12-06).
+> conosciute, dietro l'interruttore `tactics`) sono in §10, completata in **M17.1** (2026-12-06). I segnali nuovi di
+> M20 (*potrebbe fuggire*, il famiglio, dietro gli interruttori `coachflee` e `coachpet`) sono in §11, completata in
+> **M20.1** (2026-12-12).
 
 Due parti, due interruttori ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)), spenti fino a
 M3.R e accesi dalla `v0.3.0`:
@@ -231,6 +233,8 @@ nella lista (il giocatore che tiene il proprio mob, senza famiglio), il Coach ta
 **conosce** (§9, [Q11](SPEC-09-risks-open-questions.md)); le parole dell'addon non nominano comunque nessuna abilità.
 *M17.1*: con l'interruttore `tactics` il Coach ha anche le regole tattiche X1–X4 (interrompere, controllare un mob
 sciolto, indebolire, togliere un buff), sempre con un'abilità conosciuta (§10).
+*M20.1*: con gli interruttori `coachflee` e `coachpet` il Coach ha anche le regole Y1–Y3 (un umanoide che *potrebbe*
+fuggire, due righe sul famiglio), le sole che parlano anche da soli o senza un mob monitorato (§11.3).
 
 ### 2.2 Tabella delle regole (`Data/CoachRules.lua`)
 
@@ -334,7 +338,8 @@ le prova il test delle parole di M3.3 (`test_coach_wording.lua`).
 - **WR-02** MUST (ipotesi, categoria *ipotesi*): *probably* / *probabilmente*, mai come causa, mai negli avvisi. In M3
   **nessuna** regola è un'ipotesi: la prima (nel report, M4 e oltre) seguirà questa regola.
   *M12.1*: le prime regole di base *ipotesi* sono le forme `scaled` di D7 e T9, dietro l'interruttore `rolesignals`;
-  le regole in più WR-08–WR-12 sono in [§8.6](#86-le-nuove-regole-delle-parole).
+  le regole in più WR-08–WR-12 sono in [§8.6](#86-le-nuove-regole-delle-parole). *M20.1*: Y1 e Y2 sono ipotesi che
+  dicono *may* / *potrebbe*, con le regole loro (WR-19, WR-20, [§11.5](#115-le-parole)).
 - **WR-03** MUST (**COA-05**, nessuna causa): nessun messaggio dice perché la threat è salita o perché l'aggro è passata:
   vietate *because*, *due to*, *caused by*, *after your*, *since you*, *perché*, *a causa di*, *per colpa di*, *dovuto a*,
   *dopo il tuo*. La **motivazione** spiega su quali dati poggia il consiglio (percentuali, soglie, trend, stato del
@@ -1715,44 +1720,204 @@ Dalla revisione di GoodRange e Reach del 2026-12-10 (solo idee), issue
 [#210](https://github.com/Finland6738/azeroth-threatwarden/issues/210) e
 [#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211); per decisione del proprietario (2026-12-10)
 stanno nel **core**, nel Coach ([SPEC-11 §0](SPEC-11-vigilwarden.md#0-le-issue-il-modulo-e-lo-step),
-[ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Si costruiscono in
-[M20.2](../roadmap/M20-comfort-and-coach.md) dietro gli interruttori **`coachflee`** e **`coachpet`**, spenti fino a
-M20.R; risposte proposte in [SPEC-09 Q139–Q140](SPEC-09-risks-open-questions.md). **[da completare in M20.1]**: le
-parole esatte nelle lingue, le priorità contro le regole di §2, §8, §9 e §10, la registrazione.
+[ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Completata in **M20.1** (2026-12-12).
+Si costruiscono in [M20.2](../roadmap/M20-comfort-and-coach.md) dietro gli interruttori **`coachflee`** (Y1) e
+**`coachpet`** (Y2, Y3), spenti fino a M20.R; risposte proposte in
+[SPEC-09 Q139, Q140, Q145](SPEC-09-risks-open-questions.md).
 
-### 11.1 Che cosa si legge (dal dump, build 70170, consultato il 2026-12-10)
+Che cosa c'è già sul famiglio: il famiglio è una riga dell'elenco come le altre unità; l'avviso `pet` (§1.2) dice *Your
+pet has the mob* per il mob **monitorato** e solo con un tank designato; gli avvisi sugli altri mob (SPEC-07 §2.5) sono
+spenti per default a chi non è tank. Nessuno dice che un mob **non monitorato** è sul famiglio, né che il famiglio ha
+cominciato lui: sono Y3 e Y2.
 
-- **Il tipo di creatura**: `UnitCreatureType(unit)` → `name`, `id`; solo per **numero** (`id`), mai per nome; i numeri
-  vengono da P16 (`Abilities.CREATURE`, SPEC-04 §10.9): finché P16 non li dà, Y1 non vale.
-- **La vita del mob**: `UnitHealth`, `UnitHealthMax` (già in Compat); la previsione
-  `C_Secrets.ShouldUnitHealthMaxBeSecret`; sulle targhe la vita può essere segreta e allora va solo al widget
-  ([ADR 0024](../adr/0024-secret-values-may-be-handed-to-display-widgets-unread.md)): Y1 vale **solo** con una vita
-  leggibile.
-- **Il famiglio**: il token `pet`, `UNIT_PET`, `UNIT_FLAGS(unitTarget)` con `UnitAffectingCombat("pet")`; gli eventi
-  `PET_ATTACK_START` e `PET_ATTACK_STOP` (sistema `PetInfo`, senza argomenti: non dicono se l'ordine era del
-  giocatore); le azioni del giocatore `UNIT_SPELLCAST_SENT` su `player` e `PLAYER_ENTER_COMBAT` (l'attacco automatico).
-  Un **ordine** dato al famiglio non ha un evento suo.
-- **Chi tiene un mob**: dalla threat, come oggi (`entry.holder`, SPEC-07 §1); il confronto
-  `UnitIsUnit(mob .. "target", "pet")` solo dove `C_Secrets.ShouldUnitComparisonBeSecret` non lo vieta.
+### 11.1 Che cosa si legge (dal dump, build 70170, consultato il 2026-12-10 e il 2026-12-12)
+
+| Dato | Da dove | Categoria | Quando non si conosce |
+|---|---|---|---|
+| il tipo di creatura | `UnitCreatureType(unit)` → `name`, `id` (sistema `Unit`), già `Compat.Unit.CreatureType`: solo il **numero**, mai il nome, confrontato con `Abilities.CREATURE.humanoid`, che dà P16 (§10.9) | rilevata | costante vuota (prima di P16), segreto, `nil`, errore: nessuna riga |
+| la poca vita del mob | `UnitHealth`, `UnitHealthMax` (sistema `Unit`, argomento `UnitTokenPvPRestrictedForAddOns`); previsione `C_Secrets.ShouldUnitHealthMaxBeSecret(unit)` (sistema `SecretUtil`; per `UnitHealth` il dump **non** ha una previsione) | rilevata | segreta, massimo 0, errore: nessuna riga |
+| chi tiene il mob | la threat già letta: `entry.holder` (SPEC-07 §1), la riga che tiene il mob monitorato, `slot.holderPet` (SPEC-10 §15) | rilevata | si prova il bersaglio del mob, qui sotto |
+| il bersaglio del mob | `UnitIsUnit(mob .. "target", "pet")`, solo dove `Compat.Unit.CanCompare` (`C_Secrets.CanCompareUnitTokens`) risponde vero | rilevata | segreto o confronto vietato: nessuna riga |
+| il famiglio in combattimento | `UnitAffectingCombat("pet")`, chiesto a `UNIT_FLAGS` di `pet` e a `PET_ATTACK_START` (sistema `PetInfo`, **senza argomenti**: non dice di chi era l'ordine) | rilevata | nessuna riga |
+| il famiglio in modalità *aggressivo* | `GetPetActionInfo(slot)`, globale senza firma nel dump: la parola fissa `PET_MODE_AGGRESSIVE` con il suo *attivo* (Q145) | rilevata | parola assente, segreta, errore: nessuna riga |
+| un'azione del giocatore | `UNIT_SPELLCAST_SENT` con `unitTarget` `player` (gli altri argomenti, fra cui un nome, **non si leggono**), `PLAYER_ENTER_COMBAT` (l'attacco automatico), `START_AUTOREPEAT_SPELL` (sistema `SpellBook`, il tiro automatico) | rilevata | un evento che non arriva si vede solo nel gioco |
+
+Un **ordine** dato al famiglio non ha un evento suo: per questo Y2 resta un'ipotesi e lo dice.
+
+`Compat.Unit.HealthBelow(unit, share)` è l'unica lettura della vita di un nemico che un modulo `Data/` può fare: risponde
+`true`, `false`, o `nil` e il motivo (`secret`, `nil`, `error`, `missing`, `no-unit`), **mai un numero**. Ogni risposta
+passa da `issecretvalue` prima del confronto (ARC-11). Le barre delle targhe non cambiano: ricevono la vita senza
+leggerla ([ADR 0024](../adr/0024-secret-values-may-be-handed-to-display-widgets-unread.md)).
 
 ### 11.2 Le regole
 
-| # | Quando | Che cosa dice | Categoria | Note |
-|---|---|---|---|---|
-| **Y1** | in combattimento, un mob che il giocatore combatte (lo tiene il giocatore, il suo famiglio o il gruppo) è **umanoide** (tipo per numero) e la sua vita leggibile scende sotto il **25 %** (Q139) | *May flee and bring more enemies*; con `tactics` acceso e uno strumento `control` (forme `stun`, `root`, `slow`) conosciuto, *You can stop it with …* (SPEC-04 §10) | **ipotesi** (*may*) | al più una volta per mob e combattimento; mai un nome di classe o di abilità nelle parole fisse; rispetta un consiglio per targa (D61) e le icone di chiamata (M18) |
-| **Y2** | il famiglio entra in combattimento mentre il giocatore non è in combattimento e nei **3 s** prima non ha mandato un incantesimo né iniziato l'attacco automatico (Q140) | *Your pet may have pulled on its own* | **ipotesi**: un ordine al famiglio non si vede | al più una volta per combattimento; mai da soli senza famiglio |
-| **Y3** | un mob **tiene** il famiglio (il detentore noto è `pet`) e nessun tank designato lo tiene; oppure, dove il confronto si legge, il bersaglio del mob è il famiglio | *A mob is on your pet* | **rilevata** (dalla threat o dal confronto) | in un gruppo con un tank l'avviso `pet` di §1 c'è già: Y3 non si ripete; un confronto segreto è *non noto*, nessuna riga |
+| Id | Ruolo | Condizione | Messaggio (chiave, `enUS` / `itIT`) | Motivazione (chiave, `enUS` / `itIT`) | Base | Confidenza | Prio | Cooldown |
+|---|---|---|---|---|---|---|---|---|
+| **Y1** `flee` | tutti | un mob **seguito** (§11.3), **umanoide** per numero, non un giocatore né controllato da un giocatore, non un boss, vivo, con la vita leggibile sotto il **25 %** (Q139) | `COACH_MAY_FLEE` *May flee and bring more enemies* / *Potrebbe fuggire e portare altri nemici* | `COACH_WHY_FLEE` *A humanoid with little health left. Whether it flees is not known.* / *Un umanoide con poca vita rimasta. Se fugge o no non si sa.* | ipotesi | — | 18 | 0, con il limite di YC-05 |
+| **Y2** `pet-pulled` | tutti | il famiglio è entrato in combattimento con il giocatore **fuori** dal combattimento, era in modalità *aggressivo* (Q145), e nei **3 s** prima il giocatore non ha fatto nessuna azione di §11.1 (Q140); il combattimento del giocatore comincia entro 5 s | `COACH_PET_PULLED` *Your pet may have pulled on its own* / *Il tuo famiglio potrebbe aver attaccato da solo* | `COACH_WHY_PET_PULLED` *It entered combat while you were doing nothing. An order to it cannot be seen.* / *È entrato in combattimento mentre tu non facevi nulla. Un ordine dato a lui non si vede.* | ipotesi | — | 17 | 0, una volta per combattimento |
+| **Y3** `pet-held` | tutti | un mob **seguito** è tenuto dal famiglio per la threat o, se chi lo tiene non è noto, ha il famiglio come bersaglio (confronto leggibile); con le esclusioni qui sotto | `COACH_ON_PET` *A mob is on your pet* / *Un mob è sul tuo famiglio* | dalla threat `COACH_WHY_PET_HOLDS` *Your pet is at the top of its threat list.* / *Il tuo famiglio è in cima alla sua lista della threat.*; dal bersaglio `COACH_WHY_PET_TARGET` *The mob's target is your pet.* / *Il bersaglio del mob è il tuo famiglio.* | rilevata | alta | 50 | 0, con il limite di YC-05 |
 
-- **YC-01** MUST: nessun numero nelle righe; nessun nome di classe o di abilità nelle parole fisse (lo strumento di
-  Y1, se c'è, viene dal libro con il nome dato dal gioco, CA-01).
-- **YC-02** MUST: un dato segreto (tipo, vita, confronto) toglie la regola, mai la indovina.
+**Le forme corte** (sopra il nome della targa, SPEC-10 §15.7; al più tre parole): Y1 `COACH_SHORT_FLEE` *May flee* /
+*Potrebbe fuggire*; Y3 `COACH_SHORT_PET` *On your pet* / *Sul tuo famiglio*; Y2 **nessuna** (non si sa quale mob).
+
+**Y3 non vale** quando la riga sarebbe un rumore o una ripetizione:
+
+- da soli (nessun gruppo), sul mob **monitorato**: il famiglio che tiene il bersaglio di chi gioca da solo è la norma;
+- su un mob per cui in questo combattimento è già uscito un avviso con `subject = "pet"` (`pet` di §1.2 o `mob` di
+  SPEC-07 §2.5), anche silenziato;
+- con `settings.alerts.pet` spento: il giocatore ha già detto che non vuole saperlo;
+- se un tank designato tiene il mob, la condizione è già falsa.
+
+**Lo strumento di Y1**: con `tactics` acceso (e `settings.tactics.control`), uno strumento `control` **conosciuto**,
+pronto e usabile delle forme `stun`, `root`, `slow`, in quest'ordine (mai `incap`: il mob ha poca vita e un altro lo
+colpirà). La frase è quella che c'è, `COACH_TOOL_CONTROL` *You can use %s on it.*, e il tooltip finisce come per le
+regole X (TA-04: se il mob ne è colpito non si sa). Vale per ogni ruolo, tank compreso. Senza strumento Y1 vale lo
+stesso, senza frase in più: non è una regola tattica (TA-01 non si applica).
+
+- **YC-01** MUST: nessun numero nelle righe, nemmeno la soglia; nessun nome di classe o di abilità nelle parole fisse
+  (lo strumento di Y1 viene dal libro con il nome dato dal gioco, CA-01).
+- **YC-02** MUST: un dato segreto, mancante o in errore (tipo, vita, chi tiene il mob, confronto, modalità del famiglio)
+  toglie la regola, mai la indovina.
 - **YC-03** MUST: Y1–Y3 vengono **dopo** ogni regola di threat della stessa urgenza (come TA-06); non cambiano stati,
-  avvisi, registrazione salvo la riga del Coach.
+  soglie, avvisi, altre regole, né le icone di chiamata (SPEC-10 §16). Nessuna chiave `ALERT_*`, nessun
+  `ALERT_RAISED`, nessun suono.
 - **YC-04** MUST: fuori dallo scopo i timer degli stregoni (*Enslave*, *Infernal*) e la felicità del famiglio del
   cacciatore.
+- **YC-05** MUST (niente rumore): Y1 e Y3 valgono al più **una volta per mob e combattimento**, per **8 s** dalla prima
+  volta che si vedono, sulla striscia o su una targa; Y2 per 8 s, una volta per combattimento. Interrotte da un'altra
+  regola tornano solo dentro quegli 8 s. Un mob la cui regola vale ma che nessuno ha ancora visto non consuma il suo
+  tempo. Tutto si dimentica a `COMBAT_ENDED`.
+- **YC-06** MUST: Y2 nel dubbio **tace**: se il giocatore risulta già in combattimento quando il famiglio ci entra, anche
+  nello stesso istante, nessuna riga (può essere stato attaccato lui). Se sul client i due eventi arrivano sempre in
+  quest'ordine Y2 non si vede mai: lo dice la checklist M20.
 
-### 11.3 Test (M20.2)
+### 11.3 Quali mob, e quando il Coach parla
 
-Aggiunte a `test_coach.lua` (la soglia, nessuna riga per i non umanoidi, vita segreta, una volta per mob, Y2 con e
-senza un'azione nei 3 s, Y3 con il tank e senza, confronto segreto), `test_coach_wording.lua` (*may* in ogni lingua
-spedita, nessun numero), `test_features.lua`, il famiglio del client finto.
+- **Mob seguito**: il mob monitorato; e, mentre la threat delle targhe legge (`PlateThreat.active`, SPEC-10 §15.8), un mob
+  con una targa `enemy` in combattimento che il monitor, il tracker o la lettura della sua targa dicono nella lista di
+  qualcuno del gruppo (come TA-03). Y3 sulla striscia guarda anche i mob della lista del tracker senza targa.
+- **La striscia**: Y1 solo sul mob **monitorato** (la riga non dice quale mob); Y3 sul mob monitorato, poi sugli altri
+  nell'ordine di `MobTracker.List()`, il primo su cui vale; Y2 senza mob (`tip.about` falso).
+- **Le targhe** (D61, un consiglio per targa): Y1 e Y3 si giudicano **per targa** con `CoachRules.JudgePlate` e le stesse
+  priorità, anche su una targa SAFE o senza stato, come le regole X; Y2 mai su una targa. Il consiglio della striscia
+  non sostituisce quello di una targa quando la regola è una Y (la targa giudica sé stessa, come per le X).
+- **Il Coach da solo o senza bersaglio**: oggi tace da solo con il proprio mob (§2.1) e senza un mob monitorato (§2.3). Le
+  regole Y allargano quel silenzio solo per sé stesse:
+
+| Contesto, in combattimento | Regole chieste |
+|---|---|
+| mob monitorato, il giocatore nella lista e qualcun altro con lui | tutte quelle del ruolo, con le Y |
+| mob monitorato, nessun altro nella lista (da soli) | solo Y1, Y2, Y3 |
+| nessun mob monitorato, o il giocatore non è nella sua lista | solo Y2 e Y3 |
+| fuori dal combattimento | nessuna |
+
+  Nei contesti ridotti A1 non vale: se nessuna Y vale non c'è consiglio, come oggi. Il ruolo del consiglio è quello
+  assegnato al giocatore (`healer`, altrimenti `dps`) e le parole delle Y sono uguali per tutti.
+
+### 11.4 Le priorità contro ogni regola
+
+| Prio | Tank | DPS e guaritore | Urgenza |
+|---|---|---|---|
+| 100 | T1 | D1 | fatto di threat |
+| 90 | T2 | D2 | fatto di threat |
+| 80 | T3 | D3 | fatto, previsione |
+| 75, 74 | X1 | X1, X2 | tattica urgente |
+| 70 | T4 | — | previsione |
+| 65 | — | D6 | segnale |
+| 60 | T5 | D4 | soglia |
+| 55 | T8 | — | previsione su un altro mob |
+| **50** | **Y3** | **Y3** | un fatto su un altro mob o sul famiglio |
+| 30 | T6 | — | calma |
+| 25 | X4 | X4 | calma |
+| 20 | T9 | D7 | ipotesi sulla threat |
+| **18** | **Y1** | **Y1** | ipotesi |
+| **17** | **Y2** | **Y2** | ipotesi |
+| 15 | X3 | X3 | calma |
+| 10 | T7 | D5 | rassicurazione |
+| 0 | A1 | A1 | dati insufficienti |
+
+Le liste di `Data/CoachRules.lua` diventano, per il tank, `T1 T2 T3 X1 T4 T5 T8 Y3 T6 X4 T9 Y1 Y2 X3 T7` e, per DPS e
+guaritore, `D1 D2 D3 X1 X2 D6 D4 Y3 X4 D7 Y1 Y2 X3 D5`. Y1 e Y2 rispettano RS-05: un'ipotesi non prende mai il posto di
+un fatto o di una previsione sulla threat, e stanno anche sotto le ipotesi sulla threat (20). Y3 è un fatto ma sta sotto
+ogni fatto che riguarda il giocatore. Quando X2 vale per un mob tenuto dal famiglio (*A mob is on %s: you can control
+it*) X2 vince: dice di più. Il cooldown è 0 perché il limite di YC-05 fa già quel lavoro, e una regola interrotta da una
+Y (X3, D5, T7) torna subito (COA-03).
+
+### 11.5 Le parole
+
+Si aggiungono a §2.4, §8.6 e §10.6; le prova `test_coach_wording.lua` in **ogni** lingua spedita.
+
+- **WR-19** MUST (possibilità): Y1 e Y2 sono ipotesi **su ciò che un mob o il famiglio fa**, non su una misura: il
+  messaggio e la forma corta dicono una volta *may* / *potrebbe* (nelle altre lingue il verbo che il file usa già per
+  *may*), mai *probably* (una probabilità che non abbiamo) e mai *will*, *is going to*, *always*. È un'eccezione
+  dichiarata a WR-02 e WR-08, che restano per D7 e T9: `CoachRules.SIGN_HYPOTHESIS` elenca le chiavi di Y1 e Y2, e il
+  test le esclude da WR-08 e le prova qui.
+- **WR-20** MUST: la motivazione di Y1 e di Y2 dice che cosa **non** si sa o non si vede (*Whether it flees is not
+  known*, *An order to it cannot be seen*); nessuna dice una causa (WR-03) né dà una colpa al giocatore (WR-05).
+- **WR-21** MUST: Y3 è un fatto: né *may* né *probably*. La parola *umanoide* è ammessa **solo** in `COACH_WHY_FLEE`
+  (WR-16 vieta i tipi di creatura nei messaggi, nelle forme corte e negli strumenti, e lì resta vietata).
+- Al più 60 caratteri per messaggio in `enUS` (WR-06). Le lingue automatiche si traducono come in
+  [SPEC-08 §11.3](SPEC-08-quality-probe-release.md#113-come-si-traduce).
+
+### 11.6 Interruttori, impostazioni, registrazione, demo
+
+- **Interruttori**: `coachflee` e `coachpet`, indipendenti fra loro; ognuno vale solo con `coach`. Spenti: nessun evento
+  registrato, nessuna lettura, nessuna regola valutata, nessuna riga in `/atw debug`; il Coach è quello della `v1.0.0`.
+  Con `coachflee` acceso e `Abilities.CREATURE` vuota Y1 non vale mai e la vita non si legge.
+- **Impostazioni**: **nessuna nuova** in M20.2. Le righe seguono *Threat Coach* (`settings.coach.enabled`); Y3 anche
+  `settings.alerts.pet`; lo strumento di Y1 i consigli tattici. L'interruttore del giocatore per ciascuna arriva con la
+  card *Features* (SPEC-03 §8, FT-01).
+- **Registrazione** (SPEC-05 §1.4, SPEC-02 §4.3): l'evento `H` prende tre codici nuovi, `M` Y1, `N` Y2, `O` Y3
+  (`Session.RULE_CODE`), con la categoria (`h`, `h`, `d`) e il genere dello strumento (`c-` per Y1). Nessuno schema
+  nuovo; una versione precedente legge un codice che non conosce come regola senza nome, come con M12. Mai il mob.
+- **Demo**: nessuna regola Y, nessuna lettura (come TA-14).
+
+### 11.7 Il modulo, gli eventi, il costo
+
+- **`Data/CoachSigns.lua`** (`ns.CoachSigns`, nuovo in M20.2, nel TOC prima di `Data/CoachRules.lua`; nessun frame): i
+  fatti delle regole Y, niente parole. `MayFlee(key, unit, now)`, `OnPet(key, unit, now)` → falso, `"threat"` o
+  `"target"`, `PetPulled(now)`, `Shown(rule, key, now)` (comincia gli 8 s di YC-05), `Reset()`. Le costanti in un posto
+  solo: `FLEE = 0.25`, `ACTION = 3`, `JOIN = 5`, `HOLD = 8`, `EVERY = 0.5`, `READS = 8`,
+  `PET_MODES = { PET_MODE_AGGRESSIVE = true }`, `PET_SLOTS = 10`.
+- **`Data/CoachRules.lua`**: Y1–Y3 con il campo `sign` (l'interruttore) al posto di `tactic` o `signal`; `c.flee`,
+  `c.onPet`, `c.petPulled` nel contesto; `SIGN_MESSAGES`, `SIGN_REASONS`, `SIGN_HYPOTHESIS`, le voci di `KEYS` e `SHORT`.
+  `JudgePlate` chiede una regola `sign` anche con `c.tacOnly`.
+- **`Data/Coach.lua`**: i contesti ridotti di §11.3; `tip.about` per Y1 e Y3; la valutazione anche a
+  `COACH_SIGN_CHANGED`. **`Data/PlateThreat.lua`**: `c.flee` e `c.onPet` di ogni targa.
+- **Bus**: `COACH_SIGN_CHANGED`, senza argomenti, emesso da `CoachSigns` quando nasce o scade un fatto che nessun
+  `THREAT_UPDATED` porterebbe sulla striscia (Y2; la fine degli 8 s; Y3 senza mob monitorato). Mai una chiave, un token o
+  un nome.
+- **Eventi del gioco**, solo con `coachpet` e il Coach accesi, solo con un famiglio e **solo fuori dal
+  combattimento**: `UNIT_FLAGS`, `PET_ATTACK_START`, `UNIT_SPELLCAST_SENT`, `PLAYER_ENTER_COMBAT`,
+  `START_AUTOREPEAT_SPELL`; `UNIT_PET` sempre. A `COMBAT_STARTED` si tolgono, a `COMBAT_ENDED` tornano. Un famiglio
+  che è già in combattimento quando compare non è un famiglio che ha tirato.
+- **`Core/Compat.lua`**: `Compat.Unit.HealthBelow`, `Compat.Pet.Mode()` (la parola fissa della modalità attiva, o
+  `nil` e il motivo); le righe di [SPEC-01 §8.2](SPEC-01-platform-architecture.md#82-tabella-delle-api).
+- **Costo**: il tipo di creatura una volta per mob; la vita al più ogni 0,5 s per mob, **solo** degli umanoidi che non
+  hanno ancora consumato Y1, e al più 8 mob per giro (16 chiamate ogni 0,5 s nel caso peggiore); il confronto di Y3 al
+  più ogni 0,5 s per mob, solo se chi lo tiene non è noto; la modalità del famiglio 10 chiamate, una volta per pull.
+  Nessuna allocazione dopo il riscaldamento (ARC-06). Il tick del monitor non cresce: M20.2 lo misura con il test
+  lungo del raid.
+- **`/atw debug`**, sezione *Alerts and Coach*: le regole Y fra i conteggi; una riga con le letture della vita per
+  esito (*below*, *above*, *secret*, *other*), se il tipo *umanoide* ha un numero, la modalità del famiglio, quanti
+  pull scartati e perché (*action*, *combat*, *mode*, *late*). Mai nomi.
+
+### 11.8 Test (M20.2)
+
+| File | Che cosa prova |
+|---|---|
+| `test_coach_signs.lua` (nuovo) | **Y1**: 25 % no, appena sotto sì; non umanoide, boss, giocatore, morto, costante vuota, vita o tipo segreti, `nil`, errore → no; 8 s e mai più per quel mob, un altro mob sì, di nuovo dopo `COMBAT_ENDED`. **Y2** con un orologio finto: ognuna delle tre azioni a 2,9 s e a 3,1 s; un'altra unità che lancia; giocatore già in combattimento, anche nello stesso istante; modalità passiva, difensiva, illeggibile; il combattimento del giocatore a 4,9 s e a 5,1 s; famiglio assente o già in combattimento quando compare. **Y3**: dalla threat, dal bersaglio, confronto vietato o segreto; ognuna delle quattro esclusioni. Letture al più ogni 0,5 s e 8 mob; nessuna allocazione; nessun evento in combattimento, senza famiglio o con gli interruttori spenti |
+| `test_coach.lua` | le due liste di §11.4 per intero; ogni Y contro la regola subito sopra e subito sotto; i contesti di §11.3 (da soli, senza bersaglio, fuori dal combattimento; A1 mai nei contesti ridotti); interrotta e tornata dentro gli 8 s; lo strumento di Y1 con e senza `tactics`, mai `incap`; con gli interruttori spenti la stessa traccia di oggi |
+| `test_plate_advice.lua` | Y1 e Y3 per targa, anche SAFE; Y2 mai; una regola di threat della targa vince; la striscia non le sostituisce; le icone di chiamata uguali |
+| `test_coach_wording.lua` | WR-19–WR-21 in ogni lingua spedita, WR-06, nessun numero; WR-08 con l'eccezione |
+| `test_coach_strip.lua`, `test_recorder.lua`, `test_timeline.lua`, `test_demo.lua` | la striscia senza mob monitorato e il tooltip con la categoria *hypothesis*; i codici `M`, `N`, `O`; nessuna Y nella demo |
+| `test_compat.lua`, `test_features.lua`, `test_diagnostics.lua`, `test_mock_game.lua` | `HealthBelow` e `Pet.Mode` in ogni esito, mai un numero restituito; gli interruttori; la riga di diagnostica senza nomi; il famiglio del client finto (combattimento, modalità, i suoi eventi) |
+
+### 11.9 Che cosa aspetta il probe e il gioco
+
+- **[probe P16]** il numero di *umanoide* (`Abilities.CREATURE.humanoid`): senza, Y1 non si vede mai. M20.R non accende
+  `coachflee` senza quel numero.
+- **[da provare in gioco]** (checklist M20.7): se la vita dei nemici si legge in un dungeon; se un umanoide sotto il 25 %
+  fugge davvero su Forever e se 8 s bastano; l'ordine di `UNIT_FLAGS` del famiglio e di `PLAYER_REGEN_DISABLED` (YC-06);
+  le parole che `GetPetActionInfo` dà per le modalità; se Y2 tace quando il famiglio riceve un ordine in difensiva; se Y3
+  da un cacciatore o da uno stregone aiuta o distrae.

@@ -91,7 +91,7 @@ and Plateswarden. #215 was closed as not wanted.
 - The API boundary test changes: the item and interaction range functions are allowed in `Core/Compat.lua` for
   `Data/RangeBands.lua` only, and are still refused everywhere else.
 - The release package, `tools/check_package.py`, `tools/install_addon.py`, `tools/check_addon.py`, `.pkgmeta` and the
-  test harness learn a third folder (M20.2), as they learned the second in M14.6b.
+  test harness learn a third folder (M20.3), as they learned the second in M14.6b.
 - One more module to maintain, and a table of range items to keep in step with the game (credited to
   LibRangeCheck-3.0, MIT, in the file and in the licence notes).
 - Not verified in the game yet: whether the range answers come on hostile nameplate units in WoW Forever, in and out

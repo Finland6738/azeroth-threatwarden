@@ -16,7 +16,7 @@ list, and while it is loaded every disabled control in Settings says why, the th
 combat, and the game icon flashes only on the chosen critical alerts; the Coach says *may flee* and the pet's lines only
 from readable data, worded as possibilities where they are hypotheses.
 
-*State (2026-12-10): planned. Nothing built.*
+*State (2026-12-12): specified (M20.1). Nothing built.*
 
 > **After `v1.0.0`** (owner's decision of 2026-12-10). These features come after `v1.0.0`: every step is built behind
 > its switch, **off** on `main`; the in-game checklist and M20.R wait until after `v1.0.0`, and M20.R waits for the
@@ -55,25 +55,34 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
   rows: `FlashClientIcon`, `GetCursorPosition`, `UnitCreatureType` by number, `PET_ATTACK_START`); SPEC-02 (the keys);
   tests per step.
 - Done when:
-  - [ ] No section of SPEC-11 §3–§5 or SPEC-04 §11 is marked *to complete*; every value shown has its category and its
+  - [x] No section of SPEC-11 §3–§5 or SPEC-04 §11 is marked *to complete*; every value shown has its category and its
     *unknown* form; every new API has its dump entry; `check_docs.py` passes.
 - Real client: none (specification).
+- *Done (2026-12-12)*: SPEC-11 §3–§5 (the module's interface version 1, the card, `/atw vw`, the 29 + 5 controls with
+  their `WHY_OFF_*` reasons, the label in points, the flash; rules EX, CT, FL; the table of values shown in §3.8), SPEC-04
+  §11 (Y1–Y3 with their words, priorities 18, 17 and 50 in the full table, when the Coach speaks alone or without a
+  target, wording rules WR-19–WR-21), SPEC-01 (modules, `COACH_SIGN_CHANGED`, the six switches, API rows
+  `ui.FlashClientIcon`, `unit.HealthBelow`, `secret.HealthMax`, `pet.ActionInfo`, the events), SPEC-02 §3.21 (no new
+  schema) and the tests per step. `GetCursorPosition` and `UnitCreatureType` were already in `Compat`. New questions
+  **Q145** (Y2 only with the pet on aggressive: an order to a pet cannot be seen, so the usual pet pull would trigger it
+  every time) and **Q146** (explanations on by default; the lines the core already shows stay). Specification only.
 
 ### M20.2 — The Coach: *may flee* and the pet's signals
 - Branch: `step/m20-2-coach-signals`
 - Session: Sonnet, high
 - Depends on: M20.1
-- Spec: SPEC-04 §11 (Y1–Y3, YC-01–YC-04); SPEC-04 §9–§10 (the control tools); SPEC-10 §15.7 (one advice per plate);
-  SPEC-09 Q139, Q140; issues #210, #211
+- Spec: SPEC-04 §11 (Y1–Y3, YC-01–YC-06, WR-19–WR-21); SPEC-04 §9–§10 (the control tools); SPEC-10 §15.7 (one advice
+  per plate); SPEC-09 Q139, Q140, Q145; issues #210, #211
 - Scope: the switches `coachflee` and `coachpet` (off); Y1 (a humanoid by creature-type **number**, only with
   `Abilities.CREATURE` from P16, readable health under 25 %, once per mob and fight, with a known control tool when
-  `tactics` is on), Y2 (the pet entered combat with no player action in the 3 s before, a hypothesis), Y3 (a mob holds
-  the pet and no tank holds it, not repeating the `pet` alert); the pet unit and its events in the mock client; locale
-  keys in every shipped language.
+  `tactics` is on), Y2 (the pet, on aggressive, entered combat with no player action in the 3 s before, a hypothesis), Y3
+  (the pet holds a mob and no tank does, not repeating the `pet` alert); `Data/CoachSigns.lua`; the pet unit and its
+  events in the mock client; locale keys in every shipped language.
 - Done when:
   - [ ] Each rule fires only from readable data; a secret type, health or comparison gives no line; the wording says
     *may* where it is a hypothesis and has no number; with the switches off the Coach is unchanged.
-- Tests: additions to `test_coach.lua`, `test_coach_wording.lua`, `test_features.lua`, `test_mock_game.lua`.
+- Tests: `test_coach_signs.lua`; additions to `test_coach.lua`, `test_coach_wording.lua`, `test_plate_advice.lua`,
+  `test_features.lua`, `test_mock_game.lua` and the others of SPEC-04 §11.8.
 - Real client: a humanoid fleeing in a dungeon; a hunter's or warlock's pet on aggressive mode pulling on its own; a
   mob on the pet with and without a tank.
 
@@ -85,7 +94,8 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
 - Scope: the switch `vigilwarden` (off); the folder `AzerothThreatwarden_Vigilwarden/` (TOC with the core's Interface
   and version, `## Dependencies: AzerothThreatwarden`, the logo, no SavedVariables; `Module.lua`), the join through
   `AzerothThreatwarden:JoinModule` with `Vigil.MODULE_API` and `ns.MODULES`; the card *Vigilwarden* (loaded, not
-  loaded and how to enable it, other version, not available yet) and `/atw vw`; the *Vigilwarden* section of
+  loaded and how to enable it, other version; none with the switch off) and `/atw vw` (*This arrives in a later
+  version* with the switch off); the *Vigilwarden* section of
   `/atw debug`; `tools/check_package.py`, `tools/install_addon.py`, `tools/check_addon.py`, `.pkgmeta` and the test
   harness learn the third folder (left out of the release zip until `v1.0.0` is out, Q126); README install steps and
   the wiki page *Vigilwarden*.
@@ -103,7 +113,7 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
 - Spec: SPEC-11 §3.6; issue #216 (the owner: with the module unticked, no explanation, for core and Plateswarden
   settings too)
 - Scope: the switch `explain` (off); the core's hook `Settings.OnDisabledHover`; in Vigilwarden the table *control →
-  reason* and the tooltip line (the reason and what enables it); the keys `WHY_*` in every shipped language.
+  reason* and the tooltip line (the reason and what enables it); the keys `WHY_OFF_*` in every shipped language.
 - Done when:
   - [ ] Every control that can be disabled, in every card of the core, Plateswarden and Vigilwarden, has a reason in
     every language; without the module or with the switch off no line is added.
@@ -117,8 +127,9 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
 - Spec: SPEC-11 §4; SPEC-03 (the threat list's forms); SPEC-07 §1 (the read budget); SPEC-09 Q136; issue #214
 - Scope: the switch `cursorthreat` (off); `Compat` for `GetCursorPosition`; in Vigilwarden the label that follows the
   pointer only in combat over a hostile `mouseover` that has the player on its threat list, with the threat list's
-  form and category (percentage, *state only*, *Unknown* with the reason), read at most every 0.2 s within the read
-  budget; settings: on/off, offset X/Y, font size, opacity; the wiki.
+  form and category (percentage, *state only*, *Unknown* with the reason), at most one read of its own every 0.2 s,
+  and none while the monitor, the tracker or the plate has a fresh one (SPEC-11 CT-04); settings: on/off, offset X/Y,
+  font size, opacity; the wiki.
 - Done when:
   - [ ] The label never shows out of combat, never shows a number the threat list would not show, and costs nothing
     while hidden.
@@ -143,8 +154,8 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
 - Session: Sonnet, low
 - Depends on: M20.6
 - Spec: SPEC-08 §4
-- Scope: `docs/checklists/M20.md` (every *Real client* line of M20.2–M20.6; questions Q126, Q127, Q136, Q139–Q141)
-  and the checklists index.
+- Scope: `docs/checklists/M20.md` (every *Real client* line of M20.2–M20.6; questions Q126, Q127, Q136, Q139–Q141,
+  Q145, Q146) and the checklists index.
 - Done when:
   - [ ] `M20.md` covers every *Real client* line of M20.2–M20.6.
 - Real client: the checklist is for the owner to run, after `v1.0.0`.

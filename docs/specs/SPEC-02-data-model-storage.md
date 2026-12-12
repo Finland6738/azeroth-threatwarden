@@ -608,6 +608,37 @@ Fissate in **M17.1** ([SPEC-04 §10.7](SPEC-04-alerts-coach.md#107-impostazioni-
 - Non si salvano: i lanci, *interrompibile*, le aure, i tipi di creatura, le portate, i nomi. Le sessioni (§4) tengono
   solo la regola X e il genere dello strumento dentro l'evento `H` (SPEC-04 §10.8), senza schema nuovo.
 
+### 3.21 Le chiavi di Vigilwarden (M20)
+
+Fissate in **M20.1** ([SPEC-11 §3.3](SPEC-11-vigilwarden.md#33-impostazioni-card-comando)), da realizzare **tutte** in
+**M20.3**, anche con gli interruttori `vigilwarden`, `explain`, `cursorthreat` e `alertflash` spenti. Per **account**,
+fuori dai profili per ruolo; i predefiniti in `Config.VIGIL_DEFAULTS`, gli intervalli in `Config.VIGIL`.
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.vigil` | tabella | `{}` | — | |
+| `settings.vigil.enabled` | booleano | `true` | — | il modulo caricato lavora (`/atw vw`) |
+| `settings.vigil.explain` | tabella | `{}` | — | |
+| `settings.vigil.explain.enabled` | booleano | `true` | — | i motivi delle impostazioni disattivate |
+| `settings.vigil.cursor` | tabella | `{}` | — | |
+| `settings.vigil.cursor.enabled` | booleano | `false` | — | la threat vicino al cursore |
+| `settings.vigil.cursor.x` | intero | `16` | −100…100 | scarto orizzontale, in punti |
+| `settings.vigil.cursor.y` | intero | `-16` | −100…100 | scarto verticale, in punti (negativo: sotto) |
+| `settings.vigil.cursor.size` | intero | `12` | 8–24 | carattere, in punti |
+| `settings.vigil.cursor.opacity` | intero | `90` | 30–100 | opacità, in percentuale |
+| `settings.vigil.flash` | tabella | `{}` | — | |
+| `settings.vigil.flash.enabled` | booleano | `false` | — | il lampeggio dell'icona del gioco |
+
+- **Nessuno schema nuovo**, come §3.14–§3.20: solo chiavi nuove, senza valori nuovi di enumerazioni; una versione
+  precedente le lascia come sono (§3.4, punto 7). I predefiniti le aggiungono ai dati già salvati e nessuna scelta
+  salvata cambia (DAT-20, con il suo test dai dati degli schemi 9 e 8, idempotente).
+- Sono le prime chiavi di `settings` con una tabella per parte: i predefiniti si copiano in profondità (`Config.Copy`),
+  mai la tabella di `VIGIL_DEFAULTS` stessa.
+- Un valore sbagliato o fuori intervallo torna al predefinito; una tabella che non lo è va in `corrupt` (§3.4). *Reset
+  settings* riporta tutto ai predefiniti. Togliere il modulo dalla lista AddOns non tocca le chiavi.
+- Non si salvano: la threat sul mob sotto il cursore, il suo GUID, il tempo dell'ultimo lampeggio. M21 e M22 aggiungono
+  le loro tabelle allo stesso modo.
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione
@@ -720,7 +751,7 @@ come calcolati o stimati (DAT-04). Una riga costa 8 caratteri: 30 000 righe (il 
 | `M` | modalità del monitor | — | — | — | `v` values, `s` state, `n` none | motivo | — | — | `THREAT_MODE_CHANGED` | rilevata |
 | `D` | morte | il mob (se è il mob) | l'unità, `0` se è il mob | — | `g` `UNIT_DIED`, `p` `PLAYER_DEAD`, `t` TargetTracker | — | — | — | **[probe P7]** | rilevata |
 | `L` | avviso | mob | soggetto | altra unità | tipo `w d a m l p o` (`warning`, `danger`, `aggro`, `margin`, `lost`, `pet`, `other`) | gravità `1`–`3` | `1` silenziato, `0` | categoria e confidenza dell'avviso (codici) | `ALERT_RAISED` | quella dell'avviso |
-| `H` | consiglio del Coach | — | giocatore | — | regola: `1`–`7` T1–T7, `8`–`C` D1–D5, `D` A1, `E`–`H` T8, T9, D6, D7 (M12.3) | categoria (codice) | confidenza (codice) | genere dello strumento mostrato, `d-` `l-` `t-` `p-` (`drop`, `lower`, `taunt`, `protect`), vuota senza (M16.4) | `COACH_TIP`, solo quando la regola cambia | quella del consiglio |
+| `H` | consiglio del Coach | — | giocatore | — | regola: `1`–`7` T1–T7, `8`–`C` D1–D5, `D` A1, `E`–`H` T8, T9, D6, D7 (M12.3), `I`–`L` X1–X4 (M17.4), `M`–`O` Y1–Y3 (M20.2) | categoria (codice) | confidenza (codice) | genere dello strumento mostrato, `d-` `l-` `t-` `p-` (`drop`, `lower`, `taunt`, `protect`), vuota senza (M16.4) | `COACH_TIP`, solo quando la regola cambia | quella del consiglio |
 | `N` | incontro | — | — | — | `s` inizio, `e` fine | `1` riuscito, `0` no (fine) | — | `encounterID` se ≤ 3843 | `ENCOUNTER_START`, `ENCOUNTER_END` **[probe P7]** | rilevata |
 | `G` | buco del tick di registrazione | — | — | — | `t` | — | — | durata in decimi (al più 3843) | Recorder | rilevata |
 | `X` | sessione interrotta | — | — | — | `o` `PLAYER_LOGOUT` | — | — | — | Recorder | rilevata |
