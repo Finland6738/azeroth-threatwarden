@@ -17,7 +17,10 @@ Two modes:
 
 The package has two folders since M14.6b (ADR 0026): the addon AzerothThreatwarden/ and its module
 AzerothThreatwarden_Plateswarden/ (the drawn plates, which the player can untick in the AddOns list); the module ships
-in every package, also while the `plates` switch is off (it then does nothing).
+in every package, also while the `plates` switch is off (it then does nothing). The module of HELD,
+AzerothThreatwarden_Vigilwarden/ (M20.3, ADR 0031), is in the repository but must not ship: the check fails if a package
+has it. M20.R moves it from HELD to MODULES (and in .pkgmeta from `ignore` to `move-folders`), once v1.0.0 is out
+(SPEC-09 Q126).
 
 Rules: the GPL-3.0 LICENSE ships; Tests/, docs/, tools/ (with the probe), assets/, .github, Markdown files and other
 development files do not; no packaged Lua file can run as a development build (the `--@debug@` block of
@@ -55,6 +58,7 @@ REQUIRED_MEDIA += ["Media/Fonts/" + n for n in (
 LICENSE_FIRST_LINE = "GNU GENERAL PUBLIC LICENSE"
 ADDON = "AzerothThreatwarden"
 MODULES = ["AzerothThreatwarden_Plateswarden"]   # folders next to the addon in the package (ADR 0026)
+HELD = ["AzerothThreatwarden_Vigilwarden"]   # modules of the repository held back from the package (SPEC-09 Q126)
 
 # Never in a package, whatever .pkgmeta says (matched on the path inside the package, folder by folder).
 FORBIDDEN_DIRS = {"Tests", "docs", "tools", "probe", "assets", ".github", ".git", ".idea", ".vscode", ".claude", "__pycache__"}
@@ -149,6 +153,14 @@ def check_config_block(config_text, problems):
 
 
 # --- the common rules ---------------------------------------------------------------------------------------------
+
+def check_held(folders, problems):
+    """folders: every folder name of the package, at any depth. A module of HELD must not be one of them."""
+    for name in HELD:
+        if name in folders:
+            problems.append(f"{name}/ would ship: it is held back until its release (HELD, SPEC-09 Q126): keep it in "
+                            "`ignore` of .pkgmeta")
+
 
 def forbidden_reason(path):
     """Why a path inside the package (below the addon folder) must not be there, or None."""
@@ -307,6 +319,7 @@ def check_source():
         problems.append(".pkgmeta: no package-as")
         return problems, {}
     package, result = simulate(meta, tracked_files())
+    check_held({part for inside in result for part in inside.split("/")[:-1]}, problems)
     prefix = package + "/"
     files, texts, origin = set(), {}, {}
     modules = {name: (set(), {}) for name in MODULES}
@@ -355,6 +368,7 @@ def read_zip(zf):
     problems = []
     names = [n for n in zf.namelist() if not n.endswith("/")]
     tops = {n.split("/", 1)[0] for n in names}
+    check_held({part for n in names for part in n.split("/")[:-1]}, problems)
     expected = {ADDON, *MODULES}
     if tops != expected:
         problems.append(f"the zip must have the top folders {sorted(expected)} (the addon and its modules), "
@@ -446,6 +460,10 @@ def self_test(problems):
         "no Libs": ({k: v for k, v in GOOD.items() if "/Libs/" not in k}, "Libs"),
         "no module": ({k: v for k, v in GOOD.items() if "_Plateswarden/" not in k}, "top folders"),
         "another top folder": ({**GOOD, "Other/a.lua": ""}, "top folders"),
+        "a module held back": ({**GOOD, f"{HELD[0]}/{HELD[0]}.toc": "## Version: v1.0.0\nModule.lua\n",
+                                f"{HELD[0]}/Module.lua": "-- join\n"}, "held back until its release"),
+        "a module held back, inside the addon": ({**GOOD, f"AzerothThreatwarden/{HELD[0]}/Module.lua": ""},
+                                                 "held back until its release"),
         "a module without its TOC": (without("Plateswarden.toc"), "AzerothThreatwarden_Plateswarden.toc is not"),
         "a module file nothing loads": ({**GOOD, "AzerothThreatwarden_Plateswarden/UI/Extra.lua": ""},
                                         "nothing loads it (not in its TOC)"),
@@ -465,12 +483,21 @@ def self_test(problems):
         meta = parse_pkgmeta(f.read())
     tracked = ["LICENSE", "README.md", ".gitignore", "assets/logo-source.webp", "tools/probe/AzTw_Probe/AzTw_Probe.lua",
                "docs/RELEASING.md", "Tests/run_tests.py", "AzerothThreatwarden/Core/Init.lua",
-               "AzerothThreatwarden_Plateswarden/Module.lua"]
+               "AzerothThreatwarden_Plateswarden/Module.lua", *(f"{name}/Module.lua" for name in HELD)]
     _, shipped = simulate(meta, tracked)
     expected = {"AzerothThreatwarden/LICENSE", "AzerothThreatwarden/Core/Init.lua",
                 "AzerothThreatwarden_Plateswarden/Module.lua"}
     if set(shipped) != expected:
         problems.append(f"tools/check_package.py: .pkgmeta would ship {sorted(shipped)}, expected {sorted(expected)}")
+    # A held module that .pkgmeta no longer ignores is caught, moved to the top or not.
+    for moves in ({}, {f"{meta['package-as']}/{name}": name for name in HELD}):
+        loose = {**meta, "ignore": [p for p in meta["ignore"] if p not in HELD],
+                 "move-folders": {**meta["move-folders"], **moves}}
+        probe = []
+        _, shipped = simulate(loose, tracked)
+        check_held({part for inside in shipped for part in inside.split("/")[:-1]}, probe)
+        if len(probe) != len(HELD):
+            problems.append(f"tools/check_package.py: a held module out of `ignore` was not caught (moves {moves})")
     # The one parser of the externals refuses an entry without a tag (tools/fetch_libs.py).
     try:
         fetch_libs.parse_externals("externals:\n  A/Libs/B:\n    url: https://github.com/a/b\n")

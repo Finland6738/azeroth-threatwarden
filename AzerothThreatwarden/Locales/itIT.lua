@@ -66,6 +66,11 @@ ns.Locale.Register("itIT", {
 	CMD_PW_VERSION = "\"%s\" è di un'altra versione di Azeroth Threatwarden. Installa le due cartelle della stessa versione, poi scrivi /reload.",
 	CMD_PW_ON = "Plateswarden è attivo: le targhe dei nemici sono quelle dell'addon.",
 	CMD_PW_OFF = "Plateswarden è spento: le targhe dei nemici sono quelle del gioco.",
+	CMD_VW_MISSING = "Vigilwarden non è attivo. Spunta \"%s\" nella lista AddOns del gioco, poi scrivi /reload.",
+	CMD_VW_VERSION = "\"%s\" viene da un'altra versione di Azeroth Threatwarden. Installa le cartelle della stessa versione, poi scrivi /reload.",
+	CMD_VW_ON = "Vigilwarden è acceso.",
+	CMD_VW_OFF = "Vigilwarden è spento.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Comandi (/atw o /threatwarden):",
 	HELP_TOGGLE = "mostra o nasconde la finestra",
 	HELP_SHOW = "mostra la finestra",
@@ -1408,6 +1413,7 @@ ns.Locale.Register("itIT", {
 	SET_VIEW_COMBAT = "Vale dal prossimo scontro: in questo una parte può solo tornare.",
 	HELP_VIEW = "mostra le parti nascoste fino alla fine dello scontro; se non ce ne sono, apre le opzioni della vista in combattimento",
 	HELP_PW = "accende o spegne Plateswarden, le targhe dei nemici dell'addon (on, off)",
+	HELP_VW = "accende o spegne Vigilwarden, il modulo che accompagna l'addon (on, off, status)",
 	CMD_VIEW_SHOWN = "Tutto è mostrato fino alla fine di questo scontro.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1462,5 +1468,11 @@ ns.Locale.Register("itIT", {
 	PLATES_OFF_NOTE = "Le targhe dei nemici sono spente: accendile con il tasto del gioco.",
 	PLATES_LIMITS = "Il clic va alla targa del gioco che sta sotto: le parti fuori dalla sua barra della vita potrebbero non selezionare il nemico. Ciò che il gioco disegna dentro la propria targa, come i segni delle missioni, si nasconde con lei.",
 	CMD_PW_USAGE = "Scrivi /atw pw, /atw pw on o /atw pw off.",
+	CMD_VW_USAGE = "Scrivi /atw vw, /atw vw on, /atw vw off o /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Usa Vigilwarden",
+	VIGIL_NONE = "Nessuna parte di Vigilwarden è ancora disponibile in questa versione.",
+	VIGIL_ON = "acceso",
+	VIGIL_OFF = "spento",
 	ABOUT_TECHNIQUES = "Il modo in cui Plateswarden crea e riempie le targhe è stato appreso da ThreatPlates e Plater. Il codice è riscritto: nulla del loro è copiato.",
 } end)

@@ -9,10 +9,16 @@
 -- library, the client's Lua helpers (format, wipe, tinsert...) and the addon's own globals are allowed.
 
 local ADDON = "AzerothThreatwarden/"
--- The module of the drawn plates (ADR 0026): its files are scanned like the core's, its UI/ like the core's UI/.
-local MODULE = "AzerothThreatwarden_Plateswarden/"
-local function ownFile(name) return name:find("^" .. ADDON) ~= nil or name:find("^" .. MODULE) ~= nil end
-local function uiFile(name) return name:find("^" .. ADDON .. "UI/") ~= nil or name:find("^" .. MODULE .. "UI/") ~= nil end
+-- The modules, the drawn plates (ADR 0026) and Vigilwarden (ADR 0031, VW-02): their files are scanned like the core's,
+-- their UI/ like the core's UI/.
+local MODULE, VIGIL = "AzerothThreatwarden_Plateswarden/", "AzerothThreatwarden_Vigilwarden/"
+local FOLDERS = { ADDON, MODULE, VIGIL }
+local function under(name, sub)
+	for _, folder in ipairs(FOLDERS) do if name:find("^" .. folder .. sub) then return true end end
+	return false
+end
+local function ownFile(name) return under(name, "") end
+local function uiFile(name) return under(name, "UI/") end
 
 -- The plain Lua library and the client's Lua helpers (Tests/mock/00_core.lua): not game API.
 local LUA = {}

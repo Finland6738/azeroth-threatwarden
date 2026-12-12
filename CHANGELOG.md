@@ -57,6 +57,16 @@ All notable changes to this project are documented here. The format follows
   reduced contexts (alone with the mob, no monitored mob), each plate judges Y1 and Y3 on its own mob, also while SAFE;
   recorder codes `M`, `N`, `O`. New `Data/CoachSigns.lua`, `Compat.Unit.HealthBelow` (true, false or nil, never a number),
   `Compat.Pet.Mode`, the pet in the mock client, 9 keys in the 25 languages, `COACH_SIGN_CHANGED`. Not verified in game.
+- M20.3: **Vigilwarden** as its own addon, behind the new switch `vigilwarden` (**off**) and **not in the release package**
+  until `v1.1.0` (SPEC-11 §3, SPEC-09 Q126, Q127). The folder `AzerothThreatwarden_Vigilwarden/` joins the core as
+  Plateswarden does, with no saved data of its own; a module can now have a switch (`ns.MODULE_SWITCH`), and while it is off
+  `JoinModule` refuses the folder: no card, no line of `/atw help`, no debug section, and `/atw vw` answers *This arrives in a
+  later version.* With the switch on: the *Vigilwarden* card (on/off, or how to enable the module), `/atw vw`
+  (`on`, `off`, `status`) and the *Vigilwarden* section of `/atw debug`. It has no part yet (M20.4–M20.6 add them). The keys
+  `settings.vigil.*` are written with their defaults, per account, with no new schema; 12 new texts in the 25 languages.
+  `tools/check_addon.py`, `tools/install_addon.py` and the tests know three folders; `.pkgmeta` ignores the new one and
+  `tools/check_package.py` fails if it ships (`HELD`). New wiki page *Vigilwarden*, worded as not released. *Reset settings*
+  looks only at the rules of the settings, so the new keys do not take its frame over the budget. Not verified in game.
 
 ### Documentation
 

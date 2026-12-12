@@ -1897,6 +1897,118 @@ describe("the Plateswarden card (SPEC-10 §10, M14.7)", function()
 	end)
 end)
 
+describe("the Vigilwarden card (SPEC-11 §3.3, M20.3)", function()
+	local MODULE = "AzerothThreatwarden_Vigilwarden"
+	local PATH = "account.settings.vigil.enabled"
+	local function boot(extra)
+		T.boot(function(M)
+			M.features = { vigilwarden = true, zeroclutter = false, profiles = false, heatmap = false, rolesignals = false }
+			if extra then extra(M) end
+		end)
+	end
+	local function texts(card)
+		local out = {}
+		for _, item in ipairs(card.items) do
+			if item.region.GetText then out[#out + 1] = item.region:GetText() end
+		end
+		return table.concat(out, "\n")
+	end
+
+	it("is not there with the `vigilwarden` switch off", function()
+		local f = open()
+		isNil(f.vigilCard)
+		eq(#f.cards, 9)
+	end)
+
+	it("has the switch at the top and says that no part is available yet", function()
+		boot()
+		local f = open()
+		notNil(f.vigilCard)
+		eq(#f.cards, 10)
+		eq(f.vigilCard.items[1].region:GetText(), "Vigilwarden")
+		truthy(f.vigilCard.items[2].region == f.vigilEnabled, "the switch is the first thing under the title")
+		eq(f.vigilEnabled.label:GetText(), "Use Vigilwarden")
+		truthy(f.vigilEnabled.control:IsOn())
+		eq(f.vigilNone:GetText(), "No part of Vigilwarden is available in this version yet.")
+		isNil(f.vigilMissing)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("stands after the Plateswarden card", function()
+		boot(function(M) M.features.plates = true end)
+		local f = open()
+		for i, card in ipairs(f.cards) do
+			if card == f.platesCard then truthy(f.cards[i + 1] == f.vigilCard) return end
+		end
+		error("no Plateswarden card")
+	end)
+
+	it("turns the module on and off at once, keeps it through /reload, and Reset settings turns it on again", function()
+		boot()
+		local f = open()
+		f.vigilEnabled.control:Click()
+		eq(Config():Get(PATH), false)
+		falsy(Mock.ns.Vigil.On())
+		falsy(Mock.ns.Vigil.view.Active())
+		Mock.Reload()
+		f = open()
+		falsy(f.vigilEnabled.control:IsOn())
+		f.reset:Click()
+		f.reset:Click()
+		eq(Config():Get(PATH), true)
+		truthy(f.vigilEnabled.control:IsOn())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("follows /atw vw while it is on screen", function()
+		boot()
+		local f = open()
+		Mock.Slash("/atw vw off")
+		falsy(f.vigilEnabled.control:IsOn())
+		Mock.Slash("/atw vw on")
+		truthy(f.vigilEnabled.control:IsOn())
+	end)
+
+	it("has no line about the missing parts once one is available", function()
+		boot(function(M)
+			M.features.testpart = true
+			M.OnFilesLoaded(function()
+				Mock.ns.Vigil.PARTS[1] = { id = "flash", switch = "testpart", labelKey = "VIGIL_TITLE" }
+			end)
+		end)
+		isNil(open().vigilNone)
+	end)
+
+	it("without the module says only how to enable it, and keeps what was saved", function()
+		boot(function(M) M.addons = { [MODULE] = false } end)
+		Config():Set(PATH, false)
+		local f = open()
+		notNil(f.vigilCard)
+		isNil(f.vigilEnabled)
+		isNil(f.vigilNone)
+		eq(#f.vigilCard.items, 2)
+		eq(f.vigilMissing:GetText(), 'Vigilwarden is not enabled. Tick "Azeroth Threatwarden: Vigilwarden" in the '
+			.. "game's AddOns list, then type /reload.")
+		eq(Config():Get(PATH), false)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says when the module comes from another version", function()
+		boot(function(M) M.OnFilesLoaded(function() Mock.ns.MODULES[MODULE] = 2 end) end)
+		local f = open()
+		isNil(f.vigilEnabled)
+		eq(f.vigilMissing:GetText(), '"Azeroth Threatwarden: Vigilwarden" comes from another version of Azeroth '
+			.. "Threatwarden. Install the folders of the same version, then type /reload.")
+	end)
+
+	it("is in Italian", function()
+		boot(function(M) M.player.locale = "itIT" end)
+		local f = open()
+		eq(f.vigilEnabled.label:GetText(), "Usa Vigilwarden")
+		contains(texts(f.vigilCard), "Nessuna parte di Vigilwarden è ancora disponibile in questa versione.")
+	end)
+end)
+
 describe("the Advice card (M16.5, SPEC-04 §9.7)", function()
 	local KINDS = { "drop", "lower", "taunt", "protect" }
 	local function ON(over)

@@ -58,7 +58,9 @@ Pushing a tag `vMAJOR.MINOR.PATCH` (optionally with a pre-release suffix) starts
    `LICENSE` kept, development code switched off; two folders at the top of the zip, the addon `AzerothThreatwarden/`
    and its module `AzerothThreatwarden_Plateswarden/` (`move-folders` of `.pkgmeta`,
    [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)), the module in every package, inert
-   while the `plates` switch is off (on from `v0.15.0`);
+   while the `plates` switch is off (on from `v0.15.0`). The module `AzerothThreatwarden_Vigilwarden/` is held back until M20.R
+   ([SPEC-09 Q126](specs/SPEC-09-risks-open-questions.md)): `.pkgmeta` ignores it and `tools/check_package.py` (`HELD`) fails
+   if it is in the package;
 3. checks the zip itself (`tools/check_package.py --zip`) and keeps it as a workflow artifact for 14 days;
 4. creates the **GitHub Release** with that zip (a pre-release when the tag has a suffix); its body is the section of
    `CHANGELOG.md` for the version (`tools/release_notes.py`: the section of the exact tag, else of the base version,
@@ -79,8 +81,8 @@ python -I -X utf8 tools/fetch_libs.py
 python -I -X utf8 tools/install_addon.py
 ```
 
-`install_addon.py` replaces `Interface/AddOns/AzerothThreatwarden` and `Interface/AddOns/AzerothThreatwarden_Plateswarden`
-with the two folders of the repository. The AddOns folder
+`install_addon.py` replaces `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden` and `AzerothThreatwarden_Vigilwarden` in
+`Interface/AddOns/` with the three folders of the repository. The AddOns folder
 comes from `tools/local.ini` (git-ignored; copy `tools/local.example.ini`). A development copy shows
 `@project-version@` as its version.
 

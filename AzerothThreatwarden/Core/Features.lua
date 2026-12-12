@@ -68,6 +68,11 @@
 --                    the pet's combat, mode and target (Data/CoachSigns.lua). Effective only with `coach`
 --                    (Features.CoachPet); off, no game event is registered for it and the Coach is that of v1.0.0
 --                    M20.2, off until M20.R (v1.1.0)
+--   vigilwarden      Vigilwarden (SPEC-11 §3, ADR 0031), the module addon AzerothThreatwarden_Vigilwarden: it joins the core
+--                    (Data/Vigil.lua), its card, /atw vw, the *Vigilwarden* section of /atw debug. Each of its parts has a
+--                    switch of its own, asked together with this one (Vigil.PartOn, Vigil.Available); off, the core refuses
+--                    the module (ns.MODULE_SWITCH) and nothing of it exists; the keys settings.vigil.* exist anyway
+--                    M20.3, off until M20.R (v1.1.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -98,6 +103,7 @@ local Features = {
 	callicons = true,
 	coachflee = false,
 	coachpet = false,
+	vigilwarden = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

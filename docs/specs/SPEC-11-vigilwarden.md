@@ -177,7 +177,7 @@ ogni step: prima del rilascio le due cartelle sono sempre dello stesso commit. L
 
 | Che cosa il core dà (`ns`) | Uso nel modulo |
 |---|---|
-| `ns.Vigil`: `MODULE`, `MODULE_TITLE`, `MODULE_API`, `RegisterView(view)`, `Module()`, `On()` | l'ingresso; `On()` è vero con l'interruttore `vigilwarden`, la vista registrata e `settings.vigil.enabled` |
+| `ns.Vigil`: `MODULE`, `MODULE_TITLE`, `MODULE_API`, `RegisterView(view)`, `Module()`, `On()`; `PARTS`, `Available()`, `PartWanted(part)`, `PartOn(id)` | l'ingresso; `On()` è vero con l'interruttore `vigilwarden`, la vista registrata e `settings.vigil.enabled`. `PARTS` è l'elenco delle parti nell'ordine della card, `{ id, switch, labelKey }` (`id`: la tabella della parte in `settings.vigil`), vuoto in M20.3; `PartOn(id)` unisce `On()`, l'interruttore della parte e la sua impostazione |
 | `ns.Config` (`Get`, `Set`, `VIGIL_DEFAULTS`), `ns.Bus`, `ns.Features`, `ns.OnEnable`, `ns.Scheduler`, `ns.L` | impostazioni, eventi, interruttori, avvio al login, tick, testi |
 | `ns.Theme`, `ns.Widgets`, `ns.Assets` | colori, font, tooltip, icone di stato: gli stessi del core |
 | `ns.Settings.OnDisabledHover` (§3.6) | il modulo scrive qui la sua funzione |
@@ -186,7 +186,9 @@ ogni step: prima del rilascio le due cartelle sono sempre dello stesso commit. L
 
 La vista che il modulo registra è una tabella `{ Refresh(), Active(), DebugLines() }`, come quella di Plateswarden:
 `Refresh` rilegge le impostazioni e accende o spegne le parti, `Active` dice se il modulo lavora, `DebugLines` dà le
-righe della diagnostica (§3.7). Si registra una volta sola; una seconda vista è rifiutata.
+righe della diagnostica (§3.7). Si registra una volta sola; una seconda vista è rifiutata. Da M20.3 la vista ha anche `AddPart(id, parte)`: ogni file del
+modulo dopo `UI/Vigil.lua` aggiunge al caricamento la sua parte, `{ Start(), Stop(), DebugLines() }` (`mod.view.AddPart`), e
+`Refresh` la avvia e la ferma una volta sola per cambiamento.
 
 `Vigil.Module()` risponde una parola: `loaded` (vista registrata), `missing` (tolto dall'elenco degli AddOns, non
 installato o fallito), `version` (scritto per un'altra versione dell'interfaccia), `off` (l'interruttore è spento,
@@ -214,6 +216,8 @@ chiavi di questa tabella, anche con gli interruttori delle parti spenti. *Reset 
 
 **La card *Vigilwarden*** sta nel core (`UI/Settings.lua`), dopo quella di Plateswarden, solo con l'interruttore
 `vigilwarden` acceso. Tutte le chiavi in ogni lingua spedita:
+
+Il titolo della card è `VIGIL_TITLE` *Vigilwarden*, uguale in ogni lingua.
 
 | Stato | Che cosa si vede (chiave, `enUS` / `itIT`) |
 |---|---|

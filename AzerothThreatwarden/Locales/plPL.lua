@@ -67,6 +67,11 @@ ns.Locale.Register("plPL", {
 	CMD_PW_VERSION = "\"%s\" pochodzi z innej wersji Azeroth Threatwarden. Zainstaluj oba foldery z tej samej wersji, potem wpisz /reload.",
 	CMD_PW_ON = "Plateswarden włączony: paski wrogów są dodatku.",
 	CMD_PW_OFF = "Plateswarden wyłączony: paski wrogów są gry.",
+	CMD_VW_MISSING = "Vigilwarden nie jest włączony. Zaznacz \"%s\" na liście dodatków gry, potem wpisz /reload.",
+	CMD_VW_VERSION = "\"%s\" pochodzi z innej wersji Azeroth Threatwarden. Zainstaluj foldery z tej samej wersji, potem wpisz /reload.",
+	CMD_VW_ON = "Vigilwarden włączony.",
+	CMD_VW_OFF = "Vigilwarden wyłączony.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Polecenia (/atw lub /threatwarden):",
 	HELP_TOGGLE = "pokaż lub ukryj okno",
 	HELP_SHOW = "pokaż okno",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("plPL", {
 	SET_VIEW_COMBAT = "Zadziała przy następnej walce: w tej część może tylko wrócić.",
 	HELP_VIEW = "pokaż każdą ukrytą część do końca walki; gdy nic nie jest ukryte, otwórz ustawienia Widoku walki",
 	HELP_PW = "włącz lub wyłącz Plateswarden, własne paski wrogów dodatku (on, off)",
+	HELP_VW = "włącz lub wyłącz Vigilwarden, moduł towarzyszący dodatku (on, off, status)",
 	CMD_VIEW_SHOWN = "Wszystko jest pokazane do końca tej walki.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1462,5 +1468,11 @@ ns.Locale.Register("plPL", {
 	PLATES_OFF_NOTE = "Paski wrogów są wyłączone: włącz je klawiszem gry.",
 	PLATES_LIMITS = "Klikasz pasek gry pod spodem, więc części poza jego paskiem mogą nie zaznaczać wroga. To, co gra rysuje wewnątrz swojego paska, na przykład znaczniki zadań, jest ukryte razem z nim.",
 	CMD_PW_USAGE = "Wpisz /atw pw, /atw pw on lub /atw pw off.",
+	CMD_VW_USAGE = "Wpisz /atw vw, /atw vw on, /atw vw off lub /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Używaj Vigilwarden",
+	VIGIL_NONE = "Żadna część Vigilwarden nie jest jeszcze dostępna w tej wersji.",
+	VIGIL_ON = "włączone",
+	VIGIL_OFF = "wyłączone",
 	ABOUT_TECHNIQUES = "Sposób, w jaki Plateswarden tworzy i wypełnia swoje paski, został podpatrzony u ThreatPlates i Plater. Kod jest napisany od nowa: nic z ich kodu nie zostało skopiowane.",
 } end)

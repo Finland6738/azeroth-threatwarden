@@ -68,6 +68,11 @@ ns.Locale.Register("huHU", {
 	CMD_PW_VERSION = "\"%s\" az Azeroth Threatwarden egy másik verziójából származik. Telepítsd mindkét mappát ugyanabból a verzióból, majd írd be: /reload.",
 	CMD_PW_ON = "A Plateswarden be van kapcsolva: az ellenséges névtáblák a kiegészítőéi.",
 	CMD_PW_OFF = "A Plateswarden ki van kapcsolva: az ellenséges névtáblák a játékéi.",
+	CMD_VW_MISSING = "A Vigilwarden nincs bekapcsolva. Pipáld be ezt a játék kiegészítőlistájában: \"%s\", majd írd be: /reload.",
+	CMD_VW_VERSION = "\"%s\" az Azeroth Threatwarden egy másik verziójából származik. Telepítsd a mappákat ugyanabból a verzióból, majd írd be: /reload.",
+	CMD_VW_ON = "A Vigilwarden be van kapcsolva.",
+	CMD_VW_OFF = "A Vigilwarden ki van kapcsolva.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Parancsok (/atw vagy /threatwarden):",
 	HELP_TOGGLE = "az ablak megjelenítése vagy elrejtése",
 	HELP_SHOW = "az ablak megjelenítése",
@@ -1408,6 +1413,7 @@ ns.Locale.Register("huHU", {
 	SET_VIEW_COMBAT = "A következő harctól érvényes: ebben egy rész csak visszatérhet.",
 	HELP_VIEW = "minden elrejtett rész megjelenítése a harc végéig; ha semmi sincs elrejtve, a Harci nézet beállításai",
 	HELP_PW = "a Plateswarden, a kiegészítő saját ellenséges névtábláinak be- vagy kikapcsolása (on, off)",
+	HELP_VW = "a Vigilwarden, a kiegészítő kísérőmoduljának be- vagy kikapcsolása (on, off, status)",
 	CMD_VIEW_SHOWN = "Minden látszik a harc végéig.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1463,5 +1469,11 @@ ns.Locale.Register("huHU", {
 	PLATES_OFF_NOTE = "Az ellenséges névtáblák ki vannak kapcsolva: kapcsold be őket a játék billentyűjével.",
 	PLATES_LIMITS = "A játék alatta lévő névtáblájára kattintasz, így a sávján kívüli részek talán nem jelölik ki az ellenséget. Amit a játék a saját névtábláján belül rajzol, például a küldetésjeleket, az vele együtt rejtve van.",
 	CMD_PW_USAGE = "Írd be: /atw pw, /atw pw on vagy /atw pw off.",
+	CMD_VW_USAGE = "Írd be: /atw vw, /atw vw on, /atw vw off vagy /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "A Vigilwarden használata",
+	VIGIL_NONE = "Ebben a verzióban a Vigilwarden egyik része sem érhető el még.",
+	VIGIL_ON = "bekapcsolva",
+	VIGIL_OFF = "kikapcsolva",
 	ABOUT_TECHNIQUES = "Ahogyan a Plateswarden létrehozza és kitölti a névtábláit, azt a ThreatPlates és a Plater mintájára tanulta. A kód újraírt: semmi nincs átmásolva az övékéből.",
 } end)

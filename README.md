@@ -148,6 +148,10 @@ Requires **World of Warcraft: Forever** (`## Interface: 16001`); no other client
 3. Enable Azeroth Threatwarden in the game's AddOns list. Untick *Plateswarden* there if you prefer the game's
    nameplates.
 
+The repository has a third folder, `AzerothThreatwarden_Vigilwarden`. It is **not in any release yet**: the zip does not have
+it, and there is nothing to install. Only a copy installed from source gets it, switched off
+([Vigilwarden](docs/wiki/Vigilwarden.md)).
+
 Details, updating and installing from source: [Installation](docs/wiki/Installation.md).
 
 ## Quick start
@@ -186,8 +190,8 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 machine-translated and waiting for the review of a native speaker, each with a
 [design preview](docs/specs/mockups/previews/README.md#languages). Thai, Hebrew, Arabic and Hindi are left out,
 because the game's text engine cannot draw them correctly. Milestones M1 to M19 are built and released, and the M0
-probe is written. Next on the roadmap is `v1.0.0`; after it, the planned milestones M20–M22 add a companion module,
-*Vigilwarden*, with distance bands to enemies built from the game's range answers
+probe is written. Next on the roadmap is `v1.0.0`; after it, the milestones M20–M22 add a companion module,
+[*Vigilwarden*](docs/wiki/Vigilwarden.md) (not released yet: so far an empty, switched-off folder), with distance bands to enemies built from the game's range answers
 ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), and M23 a Settings switch for every
 feature. The full history is in the
 [changelog](CHANGELOG.md).
@@ -216,6 +220,7 @@ What that means in practice:
 - The default thresholds (Warning 82 %, Danger 91 %) and the reading rate are provisional until the probe has run.
 - Whether two players really see the same call icon on the same mob has not been tried.
 - Two finished parts stay switched off until their checks: the *Pull in* time per mob and the pre-aggro count.
+- The parts of M20 built so far (two Coach signals and the Vigilwarden module) are switched off until `v1.1.0`.
 - The raid frame marks of the heatmap are off by default; turn them off if the game reports a blocked action.
 
 Everything else: [Limits and Compatibility](docs/wiki/Limits-and-Compatibility.md).

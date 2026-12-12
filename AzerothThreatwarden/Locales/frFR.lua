@@ -67,6 +67,11 @@ ns.Locale.Register("frFR", {
 	CMD_PW_VERSION = "\"%s\" vient d'une autre version d'Azeroth Threatwarden. Installe les deux dossiers de la même version, puis tape /reload.",
 	CMD_PW_ON = "Plateswarden est activé : les barres de nom ennemies sont celles de l'addon.",
 	CMD_PW_OFF = "Plateswarden est désactivé : les barres de nom ennemies sont celles du jeu.",
+	CMD_VW_MISSING = "Vigilwarden n'est pas activé. Coche \"%s\" dans la liste des AddOns du jeu, puis tape /reload.",
+	CMD_VW_VERSION = "\"%s\" vient d'une autre version d'Azeroth Threatwarden. Installe les dossiers de la même version, puis tape /reload.",
+	CMD_VW_ON = "Vigilwarden est activé.",
+	CMD_VW_OFF = "Vigilwarden est désactivé.",
+	CMD_VW_PART = "%s : %s",
 	HELP_HEADER = "Commandes (/atw ou /threatwarden) :",
 	HELP_TOGGLE = "afficher ou masquer la fenêtre",
 	HELP_SHOW = "afficher la fenêtre",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("frFR", {
 	SET_VIEW_COMBAT = "S'applique au prochain combat : pendant celui-ci, une partie peut seulement revenir.",
 	HELP_VIEW = "afficher chaque partie cachée jusqu'à la fin du combat ; si rien n'est caché, ouvrir les réglages de la Vue de combat",
 	HELP_PW = "activer ou désactiver Plateswarden, les barres de nom ennemies propres à l'addon (on, off)",
+	HELP_VW = "activer ou désactiver Vigilwarden, le module compagnon de l'addon (on, off, status)",
 	CMD_VIEW_SHOWN = "Tout est affiché jusqu'à la fin de ce combat.",
 
 	-- Barres de Plateswarden (M14.5, SPEC-10 §2.2, §7.1)
@@ -1461,5 +1467,11 @@ ns.Locale.Register("frFR", {
 	PLATES_OFF_NOTE = "Les barres de nom ennemies sont désactivées : active-les avec la touche du jeu.",
 	PLATES_LIMITS = "Tu cliques sur la barre du jeu en dessous, donc les parties hors de sa barre peuvent ne pas sélectionner l'ennemi. Ce que le jeu dessine dans sa propre barre, comme les marques de quête, est caché avec elle.",
 	CMD_PW_USAGE = "Tape /atw pw, /atw pw on ou /atw pw off.",
+	CMD_VW_USAGE = "Tape /atw vw, /atw vw on, /atw vw off ou /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Utiliser Vigilwarden",
+	VIGIL_NONE = "Aucune partie de Vigilwarden n'est encore disponible dans cette version.",
+	VIGIL_ON = "activé",
+	VIGIL_OFF = "désactivé",
 	ABOUT_TECHNIQUES = "La façon dont Plateswarden crée et remplit ses barres de nom a été apprise de ThreatPlates et Plater. Le code est réécrit : rien du leur n'est copié.",
 } end)

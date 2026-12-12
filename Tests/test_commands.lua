@@ -531,3 +531,102 @@ describe("/atw view (SPEC-03 §7.7)", function()
 		contains(run("/atw view"), "Tutto è mostrato fino alla fine di questo scontro.")
 	end)
 end)
+
+describe("/atw vw (SPEC-11 §3.3)", function()
+	local MODULE = "AzerothThreatwarden_Vigilwarden"
+	local PATH = "account.settings.vigil.enabled"
+	local function enabled() return Mock.ns.Config:Get(PATH) end
+	local function on(M) M.features = { vigilwarden = true } end
+	before_boot(on)
+
+	it("says it arrives in a later version with the switch off, writes nothing and is not in help", function()
+		boot(function(M) M.features = { vigilwarden = false } end)
+		for _, line in ipairs({ "/atw vw", "/atw vw off", "/atw vw status", "/atw vw dance" }) do
+			contains(run(line), "This arrives in a later version.", line)
+			eq(enabled(), true, line)
+		end
+		falsy(run("/atw help"):find("/atw vw", 1, true))
+	end)
+
+	it("is listed by help", function()
+		contains(run("/atw help"),
+			"/atw vw - turn Vigilwarden, the addon's companion module, on or off (on, off, status)")
+	end)
+
+	it("turns the module off and on, with or without a word, and says what it is now", function()
+		contains(run("/atw vw"), "Vigilwarden is off.")
+		eq(enabled(), false)
+		falsy(Mock.ns.Vigil.On())
+		contains(run("/atw vw"), "Vigilwarden is on.")
+		eq(enabled(), true)
+		contains(run("/atw vw OFF"), "Vigilwarden is off.")
+		contains(run("/atw vw off"), "Vigilwarden is off.")
+		eq(enabled(), false)
+		contains(run("/atw vw on"), "Vigilwarden is on.")
+		eq(enabled(), true)
+	end)
+
+	it("status says what it is and writes nothing; no line of a part while none is available", function()
+		local _, lines = run("/atw vw status"):gsub("Vigilwarden", "")
+		eq(lines, 1)
+		eq(enabled(), true)
+		run("/atw vw off")
+		contains(run("/atw vw status"), "Vigilwarden is off.")
+		eq(enabled(), false)
+	end)
+
+	it("status adds a line per available part, on or off as the player chose", function()
+		local F, Vigil = Mock.ns.Features, Mock.ns.Vigil
+		F.testpart = true
+		Vigil.PARTS[1] = { id = "explain", switch = "testpart", labelKey = "VIGIL_ENABLED" }
+		Vigil.PARTS[2] = { id = "cursor", switch = "testpart", labelKey = "VIGIL_TITLE" }
+		Vigil.PARTS[3] = { id = "flash", switch = "anotherpart", labelKey = "VIGIL_NONE" }
+		local text = run("/atw vw status")
+		contains(text, "Vigilwarden is on.")
+		contains(text, "Use Vigilwarden: on")
+		contains(text, "Vigilwarden: off")
+		falsy(text:find("No part of", 1, true), "its switch is off")
+		falsy(run("/atw vw on"):find("Use Vigilwarden", 1, true), "only with status")
+	end)
+
+	it("explains itself on another word, and writes nothing", function()
+		contains(run("/atw vw dance"), "Type /atw vw, /atw vw on, /atw vw off or /atw vw status.")
+		eq(enabled(), true)
+	end)
+
+	it("without the module, or with one of another version, says why and writes nothing", function()
+		boot(function(M)
+			on(M)
+			M.addons = { [MODULE] = false }
+		end)
+		contains(run("/atw vw off"), 'Vigilwarden is not enabled. Tick "Azeroth Threatwarden: Vigilwarden" in the game\'s '
+			.. "AddOns list, then type /reload.")
+		eq(enabled(), true)
+		boot(function(M)
+			on(M)
+			M.OnFilesLoaded(function() Mock.ns.MODULES[MODULE] = 2 end)
+		end)
+		contains(run("/atw vw status"), '"Azeroth Threatwarden: Vigilwarden" comes from another version of Azeroth Threatwarden.')
+		run("/atw vw off")
+		eq(enabled(), true)
+	end)
+
+	it("says that nothing changed when the saved data is read-only", function()
+		boot(function(M)
+			on(M)
+			M.saved = { AzerothThreatwardenDB = { schema = 99 } }
+		end)
+		contains(run("/atw vw off"), TEXT.enUS.readOnly)
+		contains(run("/atw vw status"), "Vigilwarden is on.")
+	end)
+
+	it("answers in Italian", function()
+		boot(function(M)
+			on(M)
+			M.player.locale = "itIT"
+		end)
+		contains(run("/atw vw"), "Vigilwarden è spento.")
+		contains(run("/atw vw"), "Vigilwarden è acceso.")
+		contains(run("/atw vw x"), "Scrivi /atw vw, /atw vw on, /atw vw off o /atw vw status.")
+	end)
+end)

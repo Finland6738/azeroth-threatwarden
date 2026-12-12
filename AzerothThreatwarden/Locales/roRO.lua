@@ -68,6 +68,11 @@ ns.Locale.Register("roRO", {
 	CMD_PW_VERSION = "\"%s\" vine dintr-o altă versiune de Azeroth Threatwarden. Instalează ambele foldere din aceeași versiune, apoi scrie /reload.",
 	CMD_PW_ON = "Plateswarden este pornit: barele inamicilor sunt ale addon-ului.",
 	CMD_PW_OFF = "Plateswarden este oprit: barele inamicilor sunt ale jocului.",
+	CMD_VW_MISSING = "Vigilwarden nu este activat. Bifează \"%s\" în lista de addon-uri a jocului, apoi scrie /reload.",
+	CMD_VW_VERSION = "\"%s\" vine dintr-o altă versiune de Azeroth Threatwarden. Instalează folderele din aceeași versiune, apoi scrie /reload.",
+	CMD_VW_ON = "Vigilwarden este pornit.",
+	CMD_VW_OFF = "Vigilwarden este oprit.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Comenzi (/atw sau /threatwarden):",
 	HELP_TOGGLE = "arată sau ascunde fereastra",
 	HELP_SHOW = "arată fereastra",
@@ -1408,6 +1413,7 @@ ns.Locale.Register("roRO", {
 	SET_VIEW_COMBAT = "Se aplică la lupta următoare: în aceasta o parte poate doar să revină.",
 	HELP_VIEW = "arată fiecare parte ascunsă până la sfârșitul luptei; fără nimic ascuns, deschide setările Vederii de luptă",
 	HELP_PW = "pornește sau oprește Plateswarden, barele proprii ale inamicilor din addon (on, off)",
+	HELP_VW = "pornește sau oprește Vigilwarden, modulul însoțitor al addon-ului (on, off, status)",
 	CMD_VIEW_SHOWN = "Totul e arătat până la sfârșitul acestei lupte.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1463,5 +1469,11 @@ ns.Locale.Register("roRO", {
 	PLATES_OFF_NOTE = "Barele inamicilor sunt oprite: pornește-le cu tasta jocului.",
 	PLATES_LIMITS = "Dai clic pe bara jocului de sub ea, așa că părțile din afara barei ei s-ar putea să nu selecteze inamicul. Ce desenează jocul în interiorul barei lui, cum ar fi semnele de misiune, e ascuns odată cu ea.",
 	CMD_PW_USAGE = "Scrie /atw pw, /atw pw on sau /atw pw off.",
+	CMD_VW_USAGE = "Scrie /atw vw, /atw vw on, /atw vw off sau /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Folosește Vigilwarden",
+	VIGIL_NONE = "Nicio parte din Vigilwarden nu este încă disponibilă în această versiune.",
+	VIGIL_ON = "pornit",
+	VIGIL_OFF = "oprit",
 	ABOUT_TECHNIQUES = "Felul în care Plateswarden își creează și umple barele a fost învățat de la ThreatPlates și Plater. Codul e rescris: nimic din codul lor nu e copiat.",
 } end)

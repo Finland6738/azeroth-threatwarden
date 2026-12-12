@@ -67,6 +67,11 @@ ns.Locale.Register("ruRU", {
 	CMD_PW_VERSION = "«%s» из другой версии Azeroth Threatwarden. Установи обе папки одной версии, затем введи /reload.",
 	CMD_PW_ON = "Plateswarden включён: полосы здоровья врагов рисует аддон.",
 	CMD_PW_OFF = "Plateswarden выключен: полосы здоровья врагов рисует игра.",
+	CMD_VW_MISSING = "Vigilwarden не включён. Отметь «%s» в списке модификаций игры, затем введи /reload.",
+	CMD_VW_VERSION = "«%s» из другой версии Azeroth Threatwarden. Установи папки одной версии, затем введи /reload.",
+	CMD_VW_ON = "Vigilwarden включён.",
+	CMD_VW_OFF = "Vigilwarden выключен.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Команды (/atw или /threatwarden):",
 	HELP_TOGGLE = "показать или скрыть окно",
 	HELP_SHOW = "показать окно",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("ruRU", {
 	SET_VIEW_COMBAT = "Применится в следующем бою: в этом часть может только вернуться.",
 	HELP_VIEW = "показать все скрытые части до конца боя; если ничего не скрыто, открыть настройки вида в бою",
 	HELP_PW = "включить или выключить Plateswarden, собственные полосы здоровья врагов аддона (on, off)",
+	HELP_VW = "включить или выключить Vigilwarden, дополнительный модуль аддона (on, off, status)",
 	CMD_VIEW_SHOWN = "Всё показано до конца этого боя.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1461,5 +1467,11 @@ ns.Locale.Register("ruRU", {
 	PLATES_OFF_NOTE = "Полосы здоровья врагов выключены: включи их клавишей игры.",
 	PLATES_LIMITS = "Ты нажимаешь на полосу игры под ней, поэтому части вне её полосы могут не выбирать врага. То, что игра рисует внутри своей полосы, например значки заданий, скрыто вместе с ней.",
 	CMD_PW_USAGE = "Введи /atw pw, /atw pw on или /atw pw off.",
+	CMD_VW_USAGE = "Введи /atw vw, /atw vw on, /atw vw off или /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Использовать Vigilwarden",
+	VIGIL_NONE = "В этой версии ещё нет доступных частей Vigilwarden.",
+	VIGIL_ON = "включено",
+	VIGIL_OFF = "выключено",
 	ABOUT_TECHNIQUES = "Способ, которым Plateswarden создаёт и заполняет свои полосы здоровья, взят у ThreatPlates и Plater. Код переписан: ничего из их кода не скопировано.",
 } end)

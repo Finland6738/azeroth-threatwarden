@@ -1,0 +1,41 @@
+## Interface: 16001
+## Title: Azeroth Threatwarden: Vigilwarden
+## Notes: Vigilwarden, the companion module of Azeroth Threatwarden with its comforts. Untick it to leave them all out.
+## Notes-itIT: Vigilwarden, il modulo che accompagna Azeroth Threatwarden con le sue comodità. Togli la spunta per farne a meno.
+## Notes-deDE: Vigilwarden, das Begleitmodul von Azeroth Threatwarden mit seinen kleinen Hilfen. Entferne den Haken, um darauf zu verzichten.
+## Notes-frFR: Vigilwarden, le module compagnon d'Azeroth Threatwarden avec ses petits conforts. Décoche-le pour t'en passer.
+## Notes-esES: Vigilwarden, el módulo que acompaña a Azeroth Threatwarden con sus comodidades. Desmárcalo para prescindir de ellas.
+## Notes-esMX: Vigilwarden, el módulo que acompaña a Azeroth Threatwarden con sus comodidades. Desmárcalo para prescindir de ellas.
+## Notes-ptBR: Vigilwarden, o módulo que acompanha o Azeroth Threatwarden com suas comodidades. Desmarque para ficar sem elas.
+## Notes-ruRU: Vigilwarden, дополнительный модуль Azeroth Threatwarden с его удобствами. Сними отметку, чтобы обойтись без них.
+## Notes-ukUA: Vigilwarden, додатковий модуль Azeroth Threatwarden з його зручностями. Зніми позначку, щоб обійтися без них.
+## Notes-elGR: Vigilwarden, το συνοδευτικό module του Azeroth Threatwarden με τις μικρές του ευκολίες. Ξετσέκαρέ το για να μην τις έχεις.
+## Notes-viVN: Vigilwarden, mô-đun đi kèm của Azeroth Threatwarden với các tiện ích nhỏ. Bỏ chọn nếu bạn không cần chúng.
+## Notes-idID: Vigilwarden, modul pendamping Azeroth Threatwarden dengan kenyamanan kecilnya. Hapus centangnya untuk tidak memakainya.
+## Notes-zhCN: Vigilwarden，Azeroth Threatwarden 的配套模块，提供便利功能。取消勾选即可全部不用。
+## Notes-zhTW: Vigilwarden，Azeroth Threatwarden 的配套模組，提供便利功能。取消勾選即可全部不用。
+## Notes-koKR: Vigilwarden, Azeroth Threatwarden의 편의 기능을 담은 동반 모듈. 체크를 해제하면 모두 쓰지 않습니다.
+## Notes-jaJP: Vigilwarden、Azeroth Threatwarden の便利な機能をまとめた追加モジュール。チェックを外すとすべて使われません。
+## Notes-plPL: Vigilwarden, moduł towarzyszący Azeroth Threatwarden z jego udogodnieniami. Odznacz go, aby z nich zrezygnować.
+## Notes-csCZ: Vigilwarden, doprovodný modul Azeroth Threatwarden s jeho vychytávkami. Odškrtni ho, pokud je nechceš.
+## Notes-roRO: Vigilwarden, modulul însoțitor al Azeroth Threatwarden, cu micile lui facilități. Debifează-l ca să renunți la ele.
+## Notes-huHU: Vigilwarden, az Azeroth Threatwarden kísérőmodulja a kényelmi funkcióival. Vedd ki a pipát, ha nem kéred őket.
+## Notes-trTR: Vigilwarden, Azeroth Threatwarden'ın küçük kolaylıklar sunan yardımcı modülü. İstemiyorsan işaretini kaldır.
+## Notes-nlNL: Vigilwarden, de begeleidende module van Azeroth Threatwarden met kleine gemakken. Vink het uit om ze weg te laten.
+## Notes-svSE: Vigilwarden, följemodulen till Azeroth Threatwarden med små bekvämligheter. Avmarkera den för att slippa dem.
+## Notes-daDK: Vigilwarden, ledsagemodulet til Azeroth Threatwarden med dets små hjælpemidler. Fjern fluebenet for at undvære dem.
+## Notes-nbNO: Vigilwarden, følgemodulen til Azeroth Threatwarden med de små hjelpemidlene. Fjern avkrysningen for å slippe dem.
+## Notes-fiFI: Vigilwarden, Azeroth Threatwardenin kumppanimoduuli ja sen pienet apuvälineet. Poista valinta, jos et halua niitä.
+## Author: Finland6738
+## Version: @project-version@
+## Dependencies: AzerothThreatwarden
+## IconTexture: Interface\AddOns\AzerothThreatwarden\Media\logo_64
+## X-Website: https://github.com/Finland6738/azeroth-threatwarden
+## X-Credits: Created and designed by Finland. Made with the Italian guild NEBULA.
+## X-License: GPL-3.0
+# A module of Azeroth Threatwarden (ADR 0031, ADR 0026): it loads after the core, joins the core's private namespace
+# in Module.lua and keeps no SavedVariables of its own (the settings are the core's `settings.vigil.*`). The textures,
+# fonts, colours and strings are the core's.
+
+Module.lua
+UI\Vigil.lua

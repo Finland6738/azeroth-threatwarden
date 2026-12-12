@@ -17,6 +17,7 @@ screen.
 |---|---|
 | *Azeroth Threatwarden*, *Threatwarden* | the addon (`ADDON_TITLE`, `WINDOW_TITLE`, `WINDOW_TITLE_COMPACT`) |
 | *Plateswarden* | its nameplates module |
+| *Vigilwarden* | its module of comforts (`VIGIL_TITLE`, M20.3; not released yet) |
 | *Nebula*, *Aurora*, *Warden* | the three themes (`THEME_*`) |
 | *Coach* | the advice of the addon |
 | *Dungeon Focus* | the list of the mobs of a pull |

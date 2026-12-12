@@ -67,6 +67,11 @@ ns.Locale.Register("daDK", {
 	CMD_PW_VERSION = "\"%s\" kommer fra en anden version af Azeroth Threatwarden. Installer begge mapper fra samme version, og skriv derefter /reload.",
 	CMD_PW_ON = "Plateswarden er slået til: fjendernes navneplader er tilføjelsens.",
 	CMD_PW_OFF = "Plateswarden er slået fra: fjendernes navneplader er spillets.",
+	CMD_VW_MISSING = "Vigilwarden er ikke aktiveret. Sæt flueben ved \"%s\" i spillets AddOns-liste, og skriv derefter /reload.",
+	CMD_VW_VERSION = "\"%s\" kommer fra en anden version af Azeroth Threatwarden. Installer mapperne fra samme version, og skriv derefter /reload.",
+	CMD_VW_ON = "Vigilwarden er slået til.",
+	CMD_VW_OFF = "Vigilwarden er slået fra.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Kommandoer (/atw eller /threatwarden):",
 	HELP_TOGGLE = "vis eller skjul vinduet",
 	HELP_SHOW = "vis vinduet",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("daDK", {
 	SET_VIEW_COMBAT = "Gælder fra næste kamp: under denne kan en del kun komme tilbage.",
 	HELP_VIEW = "vis hver skjult del indtil slutningen af kampen; hvis ingen er skjult, åbn indstillingerne for kampvisningen",
 	HELP_PW = "slå Plateswarden, tilføjelsens egne navneplader for fjender, til eller fra (on, off)",
+	HELP_VW = "slå Vigilwarden, tilføjelsens ledsagemodul, til eller fra (on, off, status)",
 	CMD_VIEW_SHOWN = "Alt vises indtil slutningen af denne kamp.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1460,5 +1466,11 @@ ns.Locale.Register("daDK", {
 	PLATES_OFF_NOTE = "Fjendernes navneplader er slået fra: slå dem til med spillets tast.",
 	PLATES_LIMITS = "Du klikker på spillets plade nedenunder, så dele uden for dens bjælke vælger måske ikke fjenden. Det, spillet tegner i sin egen plade, som questmærker, skjules sammen med den.",
 	CMD_PW_USAGE = "Skriv /atw pw, /atw pw on eller /atw pw off.",
+	CMD_VW_USAGE = "Skriv /atw vw, /atw vw on, /atw vw off eller /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Brug Vigilwarden",
+	VIGIL_NONE = "Ingen del af Vigilwarden er tilgængelig i denne version endnu.",
+	VIGIL_ON = "til",
+	VIGIL_OFF = "fra",
 	ABOUT_TECHNIQUES = "Måden, Plateswarden skaber og fylder sine navneplader på, er lært fra ThreatPlates og Plater. Koden er skrevet forfra: intet af deres er kopieret.",
 } end)

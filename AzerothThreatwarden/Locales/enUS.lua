@@ -71,6 +71,11 @@ ns.Locale.Register("enUS", {
 	CMD_PW_VERSION = "\"%s\" comes from another version of Azeroth Threatwarden. Install both folders of the same version, then type /reload.",
 	CMD_PW_ON = "Plateswarden is on: the enemy nameplates are the addon's.",
 	CMD_PW_OFF = "Plateswarden is off: the enemy nameplates are the game's.",
+	CMD_VW_MISSING = "Vigilwarden is not enabled. Tick \"%s\" in the game's AddOns list, then type /reload.",
+	CMD_VW_VERSION = "\"%s\" comes from another version of Azeroth Threatwarden. Install the folders of the same version, then type /reload.",
+	CMD_VW_ON = "Vigilwarden is on.",
+	CMD_VW_OFF = "Vigilwarden is off.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Commands (/atw or /threatwarden):",
 	HELP_TOGGLE = "show or hide the window",
 	HELP_SHOW = "show the window",
@@ -1413,6 +1418,7 @@ ns.Locale.Register("enUS", {
 	SET_VIEW_COMBAT = "Applies at the next fight: during this one a part can only come back.",
 	HELP_VIEW = "show every hidden part until the end of the fight; with none hidden, open the Combat view settings",
 	HELP_PW = "turn Plateswarden, the addon's own enemy nameplates, on or off (on, off)",
+	HELP_VW = "turn Vigilwarden, the addon's companion module, on or off (on, off, status)",
 	CMD_VIEW_SHOWN = "Everything is shown until the end of this fight.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1468,5 +1474,11 @@ ns.Locale.Register("enUS", {
 	PLATES_OFF_NOTE = "Enemy nameplates are off: turn them on with the game's key.",
 	PLATES_LIMITS = "You click the game's plate under it, so parts outside its bar may not select the enemy. What the game draws inside its own plate, such as quest marks, is hidden with it.",
 	CMD_PW_USAGE = "Type /atw pw, /atw pw on or /atw pw off.",
+	CMD_VW_USAGE = "Type /atw vw, /atw vw on, /atw vw off or /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Use Vigilwarden",
+	VIGIL_NONE = "No part of Vigilwarden is available in this version yet.",
+	VIGIL_ON = "on",
+	VIGIL_OFF = "off",
 	ABOUT_TECHNIQUES = "The way Plateswarden creates and fills its nameplates was learned from ThreatPlates and Plater. The code is rewritten: none of theirs is copied.",
 } end)

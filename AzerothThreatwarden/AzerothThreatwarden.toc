@@ -93,6 +93,7 @@ Data\Plates.lua
 Data\PreAggro.lua
 Data\PlateThreat.lua
 Data\CallIcons.lua
+Data\Vigil.lua
 Data\Abilities.lua
 Data\AbilityBook.lua
 Data\CastWatch.lua

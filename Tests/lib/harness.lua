@@ -17,7 +17,8 @@
 --   Mock.features = { monitor = true }                 feature switches turned on for this test (ADR 0014)
 --   Mock.shipped = true                               `plates`, `platethreat`, `classadvice`, `tactics` and `callicons` as shipped (else off, see below)
 --   Mock.OnFilesLoaded(function() ... end)             runs after the addon files, before ADDON_LOADED
---   Mock.addons = { AzerothThreatwarden_Plateswarden = false }   a module unticked in the AddOns list (ADR 0026)
+--   Mock.addons = { AzerothThreatwarden_Plateswarden = false }   a module unticked in the AddOns list (ADR 0026); the same
+--                                                                for AzerothThreatwarden_Vigilwarden (ADR 0031)
 -- The modules (cfg.modules) load after the core's ADDON_LOADED, each with its own name and private table.
 local cfg = ...
 

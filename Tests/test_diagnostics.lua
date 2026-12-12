@@ -35,7 +35,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
 			.. "recording, replay, reports, rolesignals, timeline, zeroclutter")
-		contains(text, "off: callicons, classadvice, coachflee, coachpet, plates, platethreat, preaggro, tactics, timetopull")
+		contains(text, "off: callicons, classadvice, coachflee, coachpet, plates, platethreat, preaggro, tactics, timetopull, vigilwarden")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -553,6 +553,47 @@ describe("the Nameplates section (SPEC-10 §12, M14.3)", function()
 		falsy(A.watching)
 		eq(Mock.Listeners("ADDON_ACTION_BLOCKED"), 0)
 		contains(D().Report(), "(not counting now): blocked 1 (this addon 1)")
+	end)
+end)
+
+describe("the Vigilwarden section (SPEC-11 §3.7, M20.3)", function()
+	local MODULE = "AzerothThreatwarden_Vigilwarden"
+	local function report(setup)
+		boot(function(M)
+			M.features = { vigilwarden = true }
+			if setup then setup(M) end
+		end)
+		return D().Report()
+	end
+
+	it("is not there with the switch off", function()
+		falsy(D().Report():find("== Vigilwarden ==", 1, true))
+	end)
+
+	it("says the state of the module, the version of the interface, on or off and that there is no part", function()
+		contains(report(), "== Vigilwarden ==\nVigilwarden: on · module loaded · interface 1\nparts: none in this version\n")
+		Mock.ns.Config:Set("account.settings.vigil.enabled", false)
+		contains(D().Report(), "Vigilwarden: off (setting) · module loaded · interface 1")
+	end)
+
+	it("says why when the module is missing or of another version", function()
+		contains(report(function(M) M.addons = { [MODULE] = false } end),
+			"Vigilwarden: off (module missing) · module missing · interface 1")
+		contains(report(function(M) M.OnFilesLoaded(function() Mock.ns.MODULES[MODULE] = 2 end) end),
+			"Vigilwarden: off (module version) · module version · interface 1")
+	end)
+
+	it("has a line per available part and the lines the parts give", function()
+		report()
+		local Vigil = Mock.ns.Vigil
+		Mock.ns.Features.testpart = true
+		Vigil.PARTS[1] = { id = "explain", switch = "testpart", labelKey = "VIGIL_TITLE" }
+		Vigil.PARTS[2] = { id = "flash", switch = "testpart", labelKey = "VIGIL_TITLE" }
+		Vigil.view.AddPart("explain", { Start = function() end, Stop = function() end,
+			DebugLines = function() return { "reasons: 0" } end })
+		contains(D().Report(), "interface 1\npart explain: on\npart flash: off (setting)\nreasons: 0\n")
+		Mock.ns.Config:Set("account.settings.vigil.enabled", false)
+		contains(D().Report(), "part explain: off\npart flash: off (setting)\n")
 	end)
 end)
 

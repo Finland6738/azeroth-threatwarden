@@ -69,6 +69,11 @@ ns.Locale.Register("trTR", {
 	CMD_PW_VERSION = "\"%s\" Azeroth Threatwarden'ın başka bir sürümünden geliyor. Aynı sürümün iki klasörünü de kur, sonra /reload yaz.",
 	CMD_PW_ON = "Plateswarden açık: düşman isim çubukları eklentinin.",
 	CMD_PW_OFF = "Plateswarden kapalı: düşman isim çubukları oyunun.",
+	CMD_VW_MISSING = "Vigilwarden etkin değil. Oyunun eklenti listesinde şunu işaretle: \"%s\", sonra /reload yaz.",
+	CMD_VW_VERSION = "\"%s\" Azeroth Threatwarden'ın başka bir sürümünden geliyor. Aynı sürümün klasörlerini kur, sonra /reload yaz.",
+	CMD_VW_ON = "Vigilwarden açık.",
+	CMD_VW_OFF = "Vigilwarden kapalı.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Komutlar (/atw veya /threatwarden):",
 	HELP_TOGGLE = "pencereyi göster veya gizle",
 	HELP_SHOW = "pencereyi göster",
@@ -1409,6 +1414,7 @@ ns.Locale.Register("trTR", {
 	SET_VIEW_COMBAT = "Sonraki savaşta uygulanır: bu savaşta bir bölüm yalnızca geri gelebilir.",
 	HELP_VIEW = "gizli her bölümü savaşın sonuna kadar göster; gizli bir şey yoksa Savaş görünümü ayarlarını aç",
 	HELP_PW = "eklentinin kendi düşman isim çubukları olan Plateswarden'ı aç veya kapat (on, off)",
+	HELP_VW = "eklentinin yardımcı modülü olan Vigilwarden'ı aç veya kapat (on, off, status)",
 	CMD_VIEW_SHOWN = "Bu savaşın sonuna kadar her şey gösteriliyor.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1464,5 +1470,11 @@ ns.Locale.Register("trTR", {
 	PLATES_OFF_NOTE = "Düşman isim çubukları kapalı: onları oyunun tuşuyla aç.",
 	PLATES_LIMITS = "Altındaki oyun çubuğuna tıklıyorsun, bu yüzden onun çubuğunun dışındaki parçalar düşmanı seçmeyebilir. Oyunun kendi çubuğunun içine çizdikleri, görev işaretleri gibi, onunla birlikte gizlenir.",
 	CMD_PW_USAGE = "/atw pw, /atw pw on veya /atw pw off yaz.",
+	CMD_VW_USAGE = "/atw vw, /atw vw on, /atw vw off veya /atw vw status yaz.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Vigilwarden'ı kullan",
+	VIGIL_NONE = "Bu sürümde Vigilwarden'ın hiçbir bölümü henüz yok.",
+	VIGIL_ON = "açık",
+	VIGIL_OFF = "kapalı",
 	ABOUT_TECHNIQUES = "Plateswarden'ın isim çubuklarını oluşturma ve doldurma yolu ThreatPlates ve Plater'dan öğrenildi. Kod yeniden yazıldı: onlarınkinden hiçbir şey kopyalanmadı.",
 } end)

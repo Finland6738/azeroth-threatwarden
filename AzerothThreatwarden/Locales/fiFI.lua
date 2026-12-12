@@ -69,6 +69,11 @@ ns.Locale.Register("fiFI", {
 	CMD_PW_VERSION = "\"%s\" on eri Azeroth Threatwarden -versiosta. Asenna molemmat kansiot samasta versiosta ja kirjoita sitten /reload.",
 	CMD_PW_ON = "Plateswarden on päällä: vihollisten nimikilvet ovat lisäosan.",
 	CMD_PW_OFF = "Plateswarden on pois: vihollisten nimikilvet ovat pelin.",
+	CMD_VW_MISSING = "Vigilwarden ei ole käytössä. Valitse \"%s\" pelin AddOns-luettelosta ja kirjoita sitten /reload.",
+	CMD_VW_VERSION = "\"%s\" on eri Azeroth Threatwarden -versiosta. Asenna kansiot samasta versiosta ja kirjoita sitten /reload.",
+	CMD_VW_ON = "Vigilwarden on päällä.",
+	CMD_VW_OFF = "Vigilwarden on pois.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Komennot (/atw tai /threatwarden):",
 	HELP_TOGGLE = "näytä tai piilota ikkuna",
 	HELP_SHOW = "näytä ikkuna",
@@ -1409,6 +1414,7 @@ ns.Locale.Register("fiFI", {
 	SET_VIEW_COMBAT = "Tulee voimaan seuraavassa taistelussa: tämän aikana osa voi vain palata.",
 	HELP_VIEW = "näytä jokainen piilotettu osa taistelun loppuun; jos mitään ei ole piilotettu, avaa taistelunäkymän asetukset",
 	HELP_PW = "kytke Plateswarden, lisäosan omat vihollisnimikilvet, päälle tai pois (on, off)",
+	HELP_VW = "kytke Vigilwarden, lisäosan kumppanimoduuli, päälle tai pois (on, off, status)",
 	CMD_VIEW_SHOWN = "Kaikki näytetään tämän taistelun loppuun.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1462,5 +1468,11 @@ ns.Locale.Register("fiFI", {
 	PLATES_OFF_NOTE = "Vihollisten nimikilvet ovat pois päältä: kytke ne päälle pelin näppäimellä.",
 	PLATES_LIMITS = "Napsautat alla olevaa pelin nimikilpeä, joten sen palkin ulkopuoliset osat eivät ehkä valitse vihollista. Mitä peli piirtää omaan nimikilpeensä, kuten tehtävämerkit, piilotetaan sen mukana.",
 	CMD_PW_USAGE = "Kirjoita /atw pw, /atw pw on tai /atw pw off.",
+	CMD_VW_USAGE = "Kirjoita /atw vw, /atw vw on, /atw vw off tai /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Käytä Vigilwardenia",
+	VIGIL_NONE = "Mikään Vigilwardenin osa ei ole vielä saatavilla tässä versiossa.",
+	VIGIL_ON = "päällä",
+	VIGIL_OFF = "pois",
 	ABOUT_TECHNIQUES = "Tapa, jolla Plateswarden luo ja täyttää nimikilpensä, on opittu ThreatPlatesista ja Platerista. Koodi on kirjoitettu uudelleen: mitään heidän koodistaan ei ole kopioitu.",
 } end)

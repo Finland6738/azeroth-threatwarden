@@ -67,6 +67,11 @@ ns.Locale.Register("svSE", {
 	CMD_PW_VERSION = "\"%s\" kommer från en annan version av Azeroth Threatwarden. Installera båda mapparna från samma version och skriv sedan /reload.",
 	CMD_PW_ON = "Plateswarden är på: fiendernas namnplattor är tilläggets.",
 	CMD_PW_OFF = "Plateswarden är av: fiendernas namnplattor är spelets.",
+	CMD_VW_MISSING = "Vigilwarden är inte aktiverat. Kryssa i \"%s\" i spelets AddOns-lista och skriv sedan /reload.",
+	CMD_VW_VERSION = "\"%s\" kommer från en annan version av Azeroth Threatwarden. Installera mapparna från samma version och skriv sedan /reload.",
+	CMD_VW_ON = "Vigilwarden är på.",
+	CMD_VW_OFF = "Vigilwarden är av.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Kommandon (/atw eller /threatwarden):",
 	HELP_TOGGLE = "visa eller dölj fönstret",
 	HELP_SHOW = "visa fönstret",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("svSE", {
 	SET_VIEW_COMBAT = "Gäller från nästa strid: under den här kan en del bara komma tillbaka.",
 	HELP_VIEW = "visa varje dold del till slutet av striden; om ingen är dold, öppna inställningarna för stridsvyn",
 	HELP_PW = "slå på eller av Plateswarden, tilläggets egna namnplattor för fiender (on, off)",
+	HELP_VW = "slå på eller av Vigilwarden, tilläggets följemodul (on, off, status)",
 	CMD_VIEW_SHOWN = "Allt visas till slutet av den här striden.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1460,5 +1466,11 @@ ns.Locale.Register("svSE", {
 	PLATES_OFF_NOTE = "Fiendernas namnplattor är avstängda: slå på dem med spelets tangent.",
 	PLATES_LIMITS = "Du klickar på spelets platta under den, så delar utanför dess mätare kanske inte väljer fienden. Det spelet ritar i sin egen platta, som uppdragsmarkeringar, döljs tillsammans med den.",
 	CMD_PW_USAGE = "Skriv /atw pw, /atw pw on eller /atw pw off.",
+	CMD_VW_USAGE = "Skriv /atw vw, /atw vw on, /atw vw off eller /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Använd Vigilwarden",
+	VIGIL_NONE = "Ingen del av Vigilwarden är tillgänglig i den här versionen än.",
+	VIGIL_ON = "på",
+	VIGIL_OFF = "av",
 	ABOUT_TECHNIQUES = "Sättet Plateswarden skapar och fyller sina namnplattor på lärdes från ThreatPlates och Plater. Koden är omskriven: inget av deras är kopierat.",
 } end)

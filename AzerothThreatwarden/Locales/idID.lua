@@ -67,6 +67,11 @@ ns.Locale.Register("idID", {
 	CMD_PW_VERSION = "\"%s\" berasal dari versi lain Azeroth Threatwarden. Pasang kedua folder dari versi yang sama, lalu ketik /reload.",
 	CMD_PW_ON = "Plateswarden aktif: papan nama musuh milik addon.",
 	CMD_PW_OFF = "Plateswarden mati: papan nama musuh milik game.",
+	CMD_VW_MISSING = "Vigilwarden belum aktif. Centang \"%s\" di daftar AddOns game, lalu ketik /reload.",
+	CMD_VW_VERSION = "\"%s\" berasal dari versi lain Azeroth Threatwarden. Pasang folder-folder dari versi yang sama, lalu ketik /reload.",
+	CMD_VW_ON = "Vigilwarden aktif.",
+	CMD_VW_OFF = "Vigilwarden mati.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Perintah (/atw atau /threatwarden):",
 	HELP_TOGGLE = "tampilkan atau sembunyikan jendela",
 	HELP_SHOW = "tampilkan jendela",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("idID", {
 	SET_VIEW_COMBAT = "Berlaku di pertarungan berikutnya: di pertarungan ini sebuah bagian hanya bisa kembali.",
 	HELP_VIEW = "tampilkan semua bagian tersembunyi sampai akhir pertarungan; jika tidak ada yang tersembunyi, buka setelan Tampilan pertarungan",
 	HELP_PW = "nyalakan atau matikan Plateswarden, papan nama musuh milik addon (on, off)",
+	HELP_VW = "nyalakan atau matikan Vigilwarden, modul pendamping addon (on, off, status)",
 	CMD_VIEW_SHOWN = "Semuanya ditampilkan sampai akhir pertarungan ini.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1461,5 +1467,11 @@ ns.Locale.Register("idID", {
 	PLATES_OFF_NOTE = "Papan nama musuh mati: nyalakan dengan tombol game.",
 	PLATES_LIMITS = "Kamu mengklik papan nama game di bawahnya, jadi bagian di luar bar-nya mungkin tidak memilih musuh. Yang digambar game di dalam papan namanya sendiri, seperti tanda quest, ikut tersembunyi.",
 	CMD_PW_USAGE = "Ketik /atw pw, /atw pw on, atau /atw pw off.",
+	CMD_VW_USAGE = "Ketik /atw vw, /atw vw on, /atw vw off, atau /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Gunakan Vigilwarden",
+	VIGIL_NONE = "Belum ada bagian Vigilwarden yang tersedia di versi ini.",
+	VIGIL_ON = "aktif",
+	VIGIL_OFF = "mati",
 	ABOUT_TECHNIQUES = "Cara Plateswarden membuat dan mengisi papan namanya dipelajari dari ThreatPlates dan Plater. Kodenya ditulis ulang: tidak ada kode mereka yang disalin.",
 } end)

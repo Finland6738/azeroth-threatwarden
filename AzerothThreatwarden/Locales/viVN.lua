@@ -68,6 +68,11 @@ ns.Locale.Register("viVN", {
 	CMD_PW_VERSION = "\"%s\" thuộc phiên bản khác của Azeroth Threatwarden. Cài cả hai thư mục cùng một phiên bản, rồi gõ /reload.",
 	CMD_PW_ON = "Plateswarden đang bật: thanh tên kẻ địch là của addon.",
 	CMD_PW_OFF = "Plateswarden đang tắt: thanh tên kẻ địch là của trò chơi.",
+	CMD_VW_MISSING = "Vigilwarden chưa bật. Đánh dấu \"%s\" trong danh sách AddOns của trò chơi, rồi gõ /reload.",
+	CMD_VW_VERSION = "\"%s\" thuộc phiên bản khác của Azeroth Threatwarden. Cài các thư mục cùng một phiên bản, rồi gõ /reload.",
+	CMD_VW_ON = "Vigilwarden đang bật.",
+	CMD_VW_OFF = "Vigilwarden đang tắt.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Lệnh (/atw hoặc /threatwarden):",
 	HELP_TOGGLE = "hiện hoặc ẩn cửa sổ",
 	HELP_SHOW = "hiện cửa sổ",
@@ -1408,6 +1413,7 @@ ns.Locale.Register("viVN", {
 	SET_VIEW_COMBAT = "Áp dụng ở trận sau: trong trận này một phần chỉ có thể quay lại.",
 	HELP_VIEW = "hiện mọi phần bị ẩn đến hết trận; nếu không có gì bị ẩn, mở cài đặt Chế độ trận đánh",
 	HELP_PW = "bật hoặc tắt Plateswarden, thanh tên kẻ địch riêng của addon (on, off)",
+	HELP_VW = "bật hoặc tắt Vigilwarden, mô-đun đi kèm của addon (on, off, status)",
 	CMD_VIEW_SHOWN = "Mọi thứ được hiện đến hết trận này.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1462,5 +1468,11 @@ ns.Locale.Register("viVN", {
 	PLATES_OFF_NOTE = "Thanh tên kẻ địch đang tắt: bật chúng bằng phím của trò chơi.",
 	PLATES_LIMITS = "Bạn nhấp vào thanh tên của trò chơi bên dưới, nên những phần ngoài thanh của nó có thể không chọn được kẻ địch. Những gì trò chơi vẽ bên trong thanh tên của nó, như dấu nhiệm vụ, bị ẩn cùng với nó.",
 	CMD_PW_USAGE = "Gõ /atw pw, /atw pw on hoặc /atw pw off.",
+	CMD_VW_USAGE = "Gõ /atw vw, /atw vw on, /atw vw off hoặc /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Dùng Vigilwarden",
+	VIGIL_NONE = "Phiên bản này chưa có phần nào của Vigilwarden.",
+	VIGIL_ON = "bật",
+	VIGIL_OFF = "tắt",
 	ABOUT_TECHNIQUES = "Cách Plateswarden tạo và điền các thanh tên của nó được học từ ThreatPlates và Plater. Mã được viết lại: không chép gì của họ.",
 } end)

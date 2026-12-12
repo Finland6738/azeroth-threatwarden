@@ -67,6 +67,11 @@ ns.Locale.Register("nlNL", {
 	CMD_PW_VERSION = "\"%s\" komt van een andere versie van Azeroth Threatwarden. Installeer beide mappen van dezelfde versie en typ dan /reload.",
 	CMD_PW_ON = "Plateswarden staat aan: de naambalken van vijanden zijn die van de addon.",
 	CMD_PW_OFF = "Plateswarden staat uit: de naambalken van vijanden zijn die van het spel.",
+	CMD_VW_MISSING = "Vigilwarden is niet ingeschakeld. Vink \"%s\" aan in de AddOns-lijst van het spel en typ dan /reload.",
+	CMD_VW_VERSION = "\"%s\" komt van een andere versie van Azeroth Threatwarden. Installeer de mappen van dezelfde versie en typ dan /reload.",
+	CMD_VW_ON = "Vigilwarden staat aan.",
+	CMD_VW_OFF = "Vigilwarden staat uit.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Opdrachten (/atw of /threatwarden):",
 	HELP_TOGGLE = "het venster tonen of verbergen",
 	HELP_SHOW = "het venster tonen",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("nlNL", {
 	SET_VIEW_COMBAT = "Geldt vanaf het volgende gevecht: tijdens dit gevecht kan een deel alleen terugkomen.",
 	HELP_VIEW = "elk verborgen deel tonen tot het einde van het gevecht; als er niets verborgen is, de instellingen van de gevechtsweergave openen",
 	HELP_PW = "Plateswarden, de eigen naambalken van vijanden van de addon, aan- of uitzetten (on, off)",
+	HELP_VW = "Vigilwarden, de begeleidende module van de addon, aan- of uitzetten (on, off, status)",
 	CMD_VIEW_SHOWN = "Alles wordt getoond tot het einde van dit gevecht.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1460,5 +1466,11 @@ ns.Locale.Register("nlNL", {
 	PLATES_OFF_NOTE = "De naambalken van vijanden staan uit: zet ze aan met de toets van het spel.",
 	PLATES_LIMITS = "Je klikt op de naambalk van het spel eronder, dus delen buiten zijn balk selecteren de vijand misschien niet. Wat het spel in zijn eigen naambalk tekent, zoals questmarkeringen, wordt mee verborgen.",
 	CMD_PW_USAGE = "Typ /atw pw, /atw pw on of /atw pw off.",
+	CMD_VW_USAGE = "Typ /atw vw, /atw vw on, /atw vw off of /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Vigilwarden gebruiken",
+	VIGIL_NONE = "In deze versie is nog geen onderdeel van Vigilwarden beschikbaar.",
+	VIGIL_ON = "aan",
+	VIGIL_OFF = "uit",
 	ABOUT_TECHNIQUES = "De manier waarop Plateswarden zijn naambalken maakt en vult, is afgekeken van ThreatPlates en Plater. De code is opnieuw geschreven: niets van hun code is gekopieerd.",
 } end)

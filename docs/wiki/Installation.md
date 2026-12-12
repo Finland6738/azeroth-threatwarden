@@ -58,4 +58,5 @@ python -I -X utf8 tools/fetch_libs.py
 python -I -X utf8 tools/install_addon.py
 ```
 
-3. In the game, type `/reload`. The script installs both folders.
+3. In the game, type `/reload`. The script installs the two folders above and a third, `AzerothThreatwarden_Vigilwarden`:
+   [[Vigilwarden|Vigilwarden]], a module that is not released yet and does nothing.

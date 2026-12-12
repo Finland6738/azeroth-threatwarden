@@ -67,6 +67,11 @@ ns.Locale.Register("ukUA", {
 	CMD_PW_VERSION = "«%s» з іншої версії Azeroth Threatwarden. Встанови обидві теки однієї версії, потім введи /reload.",
 	CMD_PW_ON = "Plateswarden увімкнено: смуги здоров’я ворогів малює аддон.",
 	CMD_PW_OFF = "Plateswarden вимкнено: смуги здоров’я ворогів малює гра.",
+	CMD_VW_MISSING = "Vigilwarden не ввімкнено. Познач «%s» у списку модифікацій гри, потім введи /reload.",
+	CMD_VW_VERSION = "«%s» з іншої версії Azeroth Threatwarden. Встанови теки однієї версії, потім введи /reload.",
+	CMD_VW_ON = "Vigilwarden увімкнено.",
+	CMD_VW_OFF = "Vigilwarden вимкнено.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Команди (/atw або /threatwarden):",
 	HELP_TOGGLE = "показати або сховати вікно",
 	HELP_SHOW = "показати вікно",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("ukUA", {
 	SET_VIEW_COMBAT = "Застосується в наступному бою: у цьому частина може лише повернутися.",
 	HELP_VIEW = "показати всі сховані частини до кінця бою; якщо нічого не сховано, відкрити налаштування вигляду в бою",
 	HELP_PW = "увімкнути або вимкнути Plateswarden, власні смуги здоров’я ворогів аддона (on, off)",
+	HELP_VW = "увімкнути або вимкнути Vigilwarden, додатковий модуль аддона (on, off, status)",
 	CMD_VIEW_SHOWN = "Усе показано до кінця цього бою.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1461,5 +1467,11 @@ ns.Locale.Register("ukUA", {
 	PLATES_OFF_NOTE = "Смуги здоров’я ворогів вимкнено: увімкни їх клавішею гри.",
 	PLATES_LIMITS = "Ти натискаєш на смугу гри під нею, тож частини поза її смугою можуть не вибирати ворога. Те, що гра малює всередині своєї смуги, наприклад значки завдань, сховано разом із нею.",
 	CMD_PW_USAGE = "Введи /atw pw, /atw pw on або /atw pw off.",
+	CMD_VW_USAGE = "Введи /atw vw, /atw vw on, /atw vw off або /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Використовувати Vigilwarden",
+	VIGIL_NONE = "У цій версії ще немає доступних частин Vigilwarden.",
+	VIGIL_ON = "увімкнено",
+	VIGIL_OFF = "вимкнено",
 	ABOUT_TECHNIQUES = "Спосіб, яким Plateswarden створює і заповнює свої смуги здоров’я, узято з ThreatPlates і Plater. Код переписано: нічого з їхнього коду не скопійовано.",
 } end)

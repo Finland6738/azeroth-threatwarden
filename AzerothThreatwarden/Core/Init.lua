@@ -44,12 +44,20 @@ end
 -- its private namespace, with no global of their own. The core module that owns one writes ns.MODULES[folder] = the
 -- version of the interface it offers (Data/Plates.lua for Plateswarden). The module's first file asks once:
 -- AzerothThreatwarden:JoinModule(folder, api) gives `ns`, or nil for a folder the core does not know, a second join, or
--- another version (ns.moduleState[folder] = "version": the module does nothing and the core says why).
+-- another version (ns.moduleState[folder] = "version": the module does nothing and the core says why). A module with a
+-- switch of its own (Core/Features.lua) has it in ns.MODULE_SWITCH[folder] (M20.3, Vigilwarden; Plateswarden has none): while
+-- that switch is off the module is refused, whatever its version (ns.moduleState[folder] = "off").
 ns.MODULES = ns.MODULES or {}
+ns.MODULE_SWITCH = ns.MODULE_SWITCH or {}
 ns.moduleState = ns.moduleState or {}
 function ATW:JoinModule(folder, api)
 	local offered = type(folder) == "string" and ns.MODULES[folder] or nil
 	if offered == nil or ns.moduleState[folder] == "joined" then return nil end
+	local switch = ns.MODULE_SWITCH[folder]
+	if switch ~= nil and not (ns.Features and ns.Features.On(switch)) then
+		ns.moduleState[folder] = "off"
+		return nil
+	end
 	if api ~= offered then
 		ns.moduleState[folder] = "version"
 		return nil

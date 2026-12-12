@@ -67,6 +67,11 @@ ns.Locale.Register("nbNO", {
 	CMD_PW_VERSION = "\"%s\" kommer fra en annen versjon av Azeroth Threatwarden. Installer begge mappene fra samme versjon, og skriv så /reload.",
 	CMD_PW_ON = "Plateswarden er på: fiendenes navneplater er tilleggets.",
 	CMD_PW_OFF = "Plateswarden er av: fiendenes navneplater er spillets.",
+	CMD_VW_MISSING = "Vigilwarden er ikke aktivert. Kryss av for \"%s\" i spillets AddOns-liste, og skriv så /reload.",
+	CMD_VW_VERSION = "\"%s\" kommer fra en annen versjon av Azeroth Threatwarden. Installer mappene fra samme versjon, og skriv så /reload.",
+	CMD_VW_ON = "Vigilwarden er på.",
+	CMD_VW_OFF = "Vigilwarden er av.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Kommandoer (/atw eller /threatwarden):",
 	HELP_TOGGLE = "vis eller skjul vinduet",
 	HELP_SHOW = "vis vinduet",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("nbNO", {
 	SET_VIEW_COMBAT = "Gjelder fra neste kamp: under denne kan en del bare komme tilbake.",
 	HELP_VIEW = "vis hver skjult del til slutten av kampen; hvis ingen er skjult, åpne innstillingene for kampvisningen",
 	HELP_PW = "slå Plateswarden, tilleggets egne navneplater for fiender, på eller av (on, off)",
+	HELP_VW = "slå Vigilwarden, tilleggets følgemodul, på eller av (on, off, status)",
 	CMD_VIEW_SHOWN = "Alt vises til slutten av denne kampen.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1460,5 +1466,11 @@ ns.Locale.Register("nbNO", {
 	PLATES_OFF_NOTE = "Fiendenes navneplater er slått av: slå dem på med spillets tast.",
 	PLATES_LIMITS = "Du klikker på spillets plate under den, så deler utenfor linjen dens velger kanskje ikke fienden. Det spillet tegner i sin egen plate, som oppdragsmerker, skjules sammen med den.",
 	CMD_PW_USAGE = "Skriv /atw pw, /atw pw on eller /atw pw off.",
+	CMD_VW_USAGE = "Skriv /atw vw, /atw vw on, /atw vw off eller /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Bruk Vigilwarden",
+	VIGIL_NONE = "Ingen del av Vigilwarden er tilgjengelig i denne versjonen ennå.",
+	VIGIL_ON = "på",
+	VIGIL_OFF = "av",
 	ABOUT_TECHNIQUES = "Måten Plateswarden lager og fyller navneplatene sine på, er lært fra ThreatPlates og Plater. Koden er skrevet på nytt: ingenting av deres er kopiert.",
 } end)

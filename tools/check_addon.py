@@ -53,7 +53,7 @@ COMPLETE_LOCALES = ("itIT",)   # translations that must have every key (SPEC-08 
 REVIEWS = ("source", "machine", "reviewed")   # the values of LANGUAGE_REVIEW (SPEC-08 LOC-08)
 # the font families of other scripts and their budget in bytes, all their .ttf files together (SPEC-09 Q116)
 FONT_BUDGETS = {"NotoSans": make_fonts.NOTO_BUDGET, "NotoSansJP": make_fonts.JP_BUDGET}
-MODULES = (NAME + "_Plateswarden",)   # the modules of the addon, folders next to it (ADR 0026)
+MODULES = (NAME + "_Plateswarden", NAME + "_Vigilwarden")   # the modules, folders next to the addon (ADR 0026, 0031)
 MODULE_REQUIRED_TOC_KEYS = ("Title", "Notes", "Notes-itIT", "Author", "Version")
 MODULE_EXACT_TOC = {"Dependencies": NAME, "IconTexture": ICON, "X-License": "GPL-3.0"}
 MODULE_FORBIDDEN_TOC = ("SavedVariables", "SavedVariablesPerCharacter")
@@ -442,11 +442,12 @@ def _good_files():
         f"{NAME}/Locales/enUS.lua": locale % ("enUS", "source", "Hello"),
         f"{NAME}/Locales/itIT.lua": locale % ("itIT", "reviewed", "Ciao"),
         f"{NAME}/Core/Init.lua": 'local _, ns = ...\nlocal L = ns.L\nprint(L["HELLO"], L.HELLO)\n' + functions,
-        f"{MODULE}/{MODULE}.toc": "\n".join(
-            [f"## Interface: {INTERFACE}"] + [f"## {k}: x" for k in MODULE_REQUIRED_TOC_KEYS] +
-            [f"## {k}: {v}" for k, v in MODULE_EXACT_TOC.items()] + ["", "Module.lua", "UI\\View.lua", ""]),
-        f"{MODULE}/Module.lua": "local _, mod = ...\nmod.ns = AzerothThreatwarden:JoinModule('x', 1)\n",
-        f"{MODULE}/UI/View.lua": 'local _, mod = ...\nlocal L = mod.ns.L\nprint(L["HELLO"])\n',
+        **{f"{name}/{rel}": text for name in MODULES for rel, text in {
+            f"{name}.toc": "\n".join(
+                [f"## Interface: {INTERFACE}"] + [f"## {k}: x" for k in MODULE_REQUIRED_TOC_KEYS] +
+                [f"## {k}: {v}" for k, v in MODULE_EXACT_TOC.items()] + ["", "Module.lua", "UI\\View.lua", ""]),
+            "Module.lua": "local _, mod = ...\nmod.ns = AzerothThreatwarden:JoinModule('x', 1)\n",
+            "UI/View.lua": 'local _, mod = ...\nlocal L = mod.ns.L\nprint(L["HELLO"])\n'}.items()},
     }
 
 
@@ -543,6 +544,8 @@ def self_test(problems):
                                        "Foo-OFL.txt"),
         "a module without its TOC": ({k: v for k, v in good.items() if not k.endswith(MODULE + ".toc")},
                                      "is missing (the module"),
+        "the last module without its folder": ({k: v for k, v in good.items() if not k.startswith(MODULES[-1] + "/")},
+                                               MODULES[-1] + ".toc is missing"),
         "a module without the dependency": (change(mtoc, "## Dependencies: " + NAME, "## Dependencies: Other"),
                                             "Dependencies"),
         "a module with saved data": (change(mtoc, "## Interface", "## SavedVariables: X\n## Interface"),

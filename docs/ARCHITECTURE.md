@@ -67,6 +67,10 @@ flowchart LR
         PWUI["Plates, PlateParts,<br/>PlateThreat, CallIcon"]
     end
 
+    subgraph VWM["AzerothThreatwarden_Vigilwarden/ (module addon, off)"]
+        VWUI["Vigil (its parts<br/>from M20.4)"]
+    end
+
     SV[("SavedVariables<br/>AzerothThreatwardenDB<br/>AzerothThreatwardenCharDB")]
 
     EV --> INIT
@@ -160,6 +164,7 @@ copied from Azeroth Accord and renamed; each copied file says so in its header.
 | `Data/CoachSigns.lua` | the facts of the Coach's rules Y1–Y3: a humanoid with little readable health *may flee*, the pet *may have pulled* on its own, *a mob is on your pet* ([SPEC-04 §11](specs/SPEC-04-alerts-coach.md), Italian); no frame, no number, no name | M20.2 (switches `coachflee` and `coachpet`, off until `v1.1.0`) |
 | `Data/CallIcons.lua` | the call icons of the loose mobs, chosen from the mob's identity, and their glossary ([ADR 0027](adr/0027-call-icons-are-chosen-from-the-mobs-identity-never-sent.md)) | M18.3, M18.4 (switch `callicons`, on since `v0.18.0`) |
 | `AzerothThreatwarden_Plateswarden/` (`Module.lua`, `UI/Plates.lua`, `UI/PlateParts.lua`, `UI/PlateThreat.lua`, `UI/CallIcon.lua`) | the module addon the player can untick ([ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)): its own frame on each enemy plate with the game's unit frame hidden under it, health, name, cast bar, the threat badge and advice, the call icon; it draws from the core's data and reads nothing of the game itself | M14.4–M14.6, M15.3–M15.5, M18.5 |
+| `Data/Vigil.lua`, `AzerothThreatwarden_Vigilwarden/` (`Module.lua`, `UI/Vigil.lua`) | the module addon of the comforts ([ADR 0031](adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md), [SPEC-11 §3](specs/SPEC-11-vigilwarden.md), Italian): in the core its version, its state, the list of its parts and its section of `/atw debug`; in the module the view that starts and stops the parts (none yet). `JoinModule` refuses it while its switch is off (`ns.MODULE_SWITCH`) | M20.3 (switch `vigilwarden`, off until `v1.1.0`; not in the release zip) |
 
 ### Internal events (Bus)
 

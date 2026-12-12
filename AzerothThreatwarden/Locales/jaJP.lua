@@ -70,6 +70,11 @@ ns.Locale.Register("jaJP", {
 	CMD_PW_VERSION = "「%s」は別のバージョンの Azeroth Threatwarden です。同じバージョンの２つのフォルダーを入れて、/reload と入力してください。",
 	CMD_PW_ON = "Plateswarden オン：敵のネームプレートはアドオンが描きます。",
 	CMD_PW_OFF = "Plateswarden オフ：敵のネームプレートはゲームが描きます。",
+	CMD_VW_MISSING = "Vigilwarden が有効になっていません。ゲームのアドオン一覧で「%s」にチェックを入れ、/reload と入力してください。",
+	CMD_VW_VERSION = "「%s」は別のバージョンの Azeroth Threatwarden です。同じバージョンのフォルダーを入れて、/reload と入力してください。",
+	CMD_VW_ON = "Vigilwarden はオンです。",
+	CMD_VW_OFF = "Vigilwarden はオフです。",
+	CMD_VW_PART = "%s：%s",
 	HELP_HEADER = "コマンド（/atw または /threatwarden）：",
 	HELP_TOGGLE = "ウィンドウの表示／非表示",
 	HELP_SHOW = "ウィンドウを表示",
@@ -1410,6 +1415,7 @@ ns.Locale.Register("jaJP", {
 	SET_VIEW_COMBAT = "次の戦闘から反映：この戦闘中は、隠した部分が戻ることしかできません。",
 	HELP_VIEW = "戦闘の終わりまで隠れた部分をすべて表示。隠れたものがなければ、戦闘表示の設定を開く",
 	HELP_PW = "アドオン独自の敵のネームプレート、Plateswarden のオン／オフ（on、off）",
+	HELP_VW = "アドオンの追加モジュール、Vigilwarden のオン／オフ（on、off、status）",
 	CMD_VIEW_SHOWN = "この戦闘の終わりまで、すべて表示します。",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1465,5 +1471,11 @@ ns.Locale.Register("jaJP", {
 	PLATES_OFF_NOTE = "敵のネームプレートがオフです：ゲームのキーでオンにしてください。",
 	PLATES_LIMITS = "クリックしているのは下にあるゲームのネームプレートなので、そのバーの外側の部分では敵を選べないことがあります。ゲームが自分のネームプレート内に描くもの（クエストの印など）は一緒に隠れます。",
 	CMD_PW_USAGE = "/atw pw、/atw pw on、/atw pw off のどれかを入力してください。",
+	CMD_VW_USAGE = "/atw vw、/atw vw on、/atw vw off、/atw vw status のどれかを入力してください。",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Vigilwarden を使う",
+	VIGIL_NONE = "このバージョンでは Vigilwarden の機能はまだありません。",
+	VIGIL_ON = "オン",
+	VIGIL_OFF = "オフ",
 	ABOUT_TECHNIQUES = "Plateswarden がネームプレートを作って中身を入れる方法は、ThreatPlates と Plater から学びました。コードは書き直したもので、どちらのコードもコピーしていません。",
 } end)

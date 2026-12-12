@@ -1,7 +1,8 @@
 """Adapted from Azeroth Accord (tools/install_addon.py), same owner, GPL-3.0 (ADR 0012).
 
-Copies the addon (AzerothThreatwarden/, including the fetched Libs) and its module (AzerothThreatwarden_Plateswarden/,
-the drawn plates, ADR 0026) into the WoW AddOns folder, as two folders next to each other like the release zip.
+Copies the addon (AzerothThreatwarden/, including the fetched Libs) and its modules (AzerothThreatwarden_Plateswarden/,
+the drawn plates, ADR 0026, and AzerothThreatwarden_Vigilwarden/, the comforts, ADR 0031) into the WoW AddOns folder, as
+folders next to each other like the release zip (which has no Vigilwarden until M20.R, SPEC-09 Q126).
 
 The folder is read from tools/local.ini (git-ignored); see tools/local.example.ini.
 Run tools/fetch_libs.py first. Usage: python -I -X utf8 tools/install_addon.py
@@ -16,7 +17,7 @@ ROOT = os.path.dirname(TOOLS)
 SOURCE = os.path.join(ROOT, "AzerothThreatwarden")
 INI = os.path.join(TOOLS, "local.ini")
 NAME = "AzerothThreatwarden"
-FOLDERS = [NAME, NAME + "_Plateswarden"]   # the addon, then its module (ADR 0026)
+FOLDERS = [NAME, NAME + "_Plateswarden", NAME + "_Vigilwarden"]   # the addon, then its modules (ADR 0026, 0031)
 
 
 def main():
@@ -43,7 +44,7 @@ def main():
         shutil.copytree(os.path.join(ROOT, name), target,
                         ignore=shutil.ignore_patterns(".fetched", "*.md", "tests", ".git*"))
         print(f"Installed {name} into {target}.")
-    print("In game: /reload, then check the AddOns list (the module can be unticked there; the game remembers it).")
+    print("In game: /reload, then check the AddOns list (the modules can be unticked there; the game remembers it).")
     return 0
 
 

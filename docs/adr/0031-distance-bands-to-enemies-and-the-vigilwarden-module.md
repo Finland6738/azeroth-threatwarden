@@ -94,5 +94,9 @@ and Plateswarden. #215 was closed as not wanted.
   test harness learn a third folder (M20.3), as they learned the second in M14.6b.
 - One more module to maintain, and a table of range items to keep in step with the game (credited to
   LibRangeCheck-3.0, MIT, in the file and in the licence notes).
+- Update 2026-12-12 (M20.3): the module exists, with its own switch. `ns.MODULE_SWITCH[folder]` names the switch of a
+  module and `JoinModule` refuses it while that is off (`ns.moduleState[folder]` is `off`); Plateswarden has none. The
+  folder is in the repository and not in the release package (`ignore` in `.pkgmeta`, `HELD` in `tools/check_package.py`)
+  until M20.R.
 - Not verified in the game yet: whether the range answers come on hostile nameplate units in WoW Forever, in and out
   of combat, whether they are secret, and whether the blocked-action popup appears (P19).

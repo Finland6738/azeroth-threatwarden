@@ -17,7 +17,8 @@
 --                                               heatmap = { rows, raidFrames }, palette, marks,
 --                                               view = { minimal, focus, strip },
 --                                               signals = { otherMob, spread, drop },
---                                               advice = { enabled, drop, lower, taunt, protect } },
+--                                               advice = { enabled, drop, lower, taunt, protect },
+--                                               vigil = { enabled, explain, cursor, flash } },
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
 --   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
@@ -264,6 +265,14 @@ Config.WINDOW_DEFAULTS = { autoHeight = true, maxRows = 10 }
 Config.PLATE_SIZES = { "small", "medium", "large" }
 Config.PLATES_DEFAULTS = { enabled = true, cast = true, size = "medium", level = true,
 	riskColour = false, compact = false, advice = true, callIcons = true, callIconsWindow = true }
+-- Vigilwarden (M20.3, SPEC-11 §3.3, SPEC-02 §3.21): the module on or off and one table per part, the reasons of the disabled
+-- settings (M20.4), the threat near the cursor (M20.5), the flash of the game's icon (M20.6), all written with their switches
+-- off too. Preferences of view, per account and not in the role profiles, with no new schema (only new keys). The first
+-- settings with a table inside a table: the defaults are copied in depth, never handed out (Config.Copy).
+Config.VIGIL = { x = { min = -100, max = 100 }, y = { min = -100, max = 100 }, size = { min = 8, max = 24 },
+	opacity = { min = 30, max = 100 } }
+Config.VIGIL_DEFAULTS = { enabled = true, explain = { enabled = true },
+	cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false } }
 -- The mob window (M11.1b, SPEC-07 §2.10, SPEC-09 Q50), per character: whether the Dungeon Focus list has a window of its
 -- own (off: the list takes the place of the threat list, as before), whether the player left that window open, and its
 -- own *Auto height* (a resize by hand turns off only its own). Its position and size are nil until moved or resized; the
@@ -319,6 +328,7 @@ Config.defaults = {
 			advice = {},              -- filled from ADVICE_DEFAULTS below (M16.5, no new schema)
 			tactics = {},             -- filled from TACTICS_DEFAULTS below (M17.5, no new schema)
 			plates = {},              -- filled from PLATES_DEFAULTS below (M14.7, no new schema)
+			vigil = {},               -- a copy of VIGIL_DEFAULTS below (M20.3, no new schema)
 		},
 		profiles = {},                -- the three PRESETS below (schema 7, M8.2)
 		sessions = {},                -- the recorded sessions, the oldest first (SPEC-02 §4; their content is Storage's)
@@ -379,6 +389,7 @@ end
 Config.Copy = copy
 
 for _, id in ipairs(Config.PROFILE_IDS) do Config.defaults.account.profiles[id] = copy(Config.PRESETS[id]) end
+Config.defaults.account.settings.vigil = copy(Config.VIGIL_DEFAULTS)
 
 -- true when a and b hold the same plain content (CONFIG_CHANGED is emitted only on a change).
 local function same(a, b)
@@ -553,6 +564,22 @@ Config.rules = {
 	["account.settings.plates.advice"] = { type = "boolean" },
 	["account.settings.plates.callIcons"] = { type = "boolean" },
 	["account.settings.plates.callIconsWindow"] = { type = "boolean" },
+	["account.settings.vigil"] = { type = "table", container = true },
+	["account.settings.vigil.enabled"] = { type = "boolean" },
+	["account.settings.vigil.explain"] = { type = "table", container = true },
+	["account.settings.vigil.explain.enabled"] = { type = "boolean" },
+	["account.settings.vigil.cursor"] = { type = "table", container = true },
+	["account.settings.vigil.cursor.enabled"] = { type = "boolean" },
+	["account.settings.vigil.cursor.x"] = { type = "number", integer = true, min = Config.VIGIL.x.min,
+		max = Config.VIGIL.x.max },
+	["account.settings.vigil.cursor.y"] = { type = "number", integer = true, min = Config.VIGIL.y.min,
+		max = Config.VIGIL.y.max },
+	["account.settings.vigil.cursor.size"] = { type = "number", integer = true, min = Config.VIGIL.size.min,
+		max = Config.VIGIL.size.max },
+	["account.settings.vigil.cursor.opacity"] = { type = "number", integer = true, min = Config.VIGIL.opacity.min,
+		max = Config.VIGIL.opacity.max },
+	["account.settings.vigil.flash"] = { type = "table", container = true },
+	["account.settings.vigil.flash.enabled"] = { type = "boolean" },
 	-- Config checks only that `sessions` is a table (anything else: its type in `corrupt`, a new table); every session
 	-- is checked by Data/Storage.lua (M4.3, SPEC-02 §3.7).
 	["account.sessions"] = { type = "table", container = true },
@@ -770,8 +797,10 @@ local function depthOf(path)
 	return d
 end
 
-local function rulePaths(scope)
-	local paths, prefix = {}, scope .. "."
+-- The paths with a rule of `scope`, parents first. `prefix`: only those under it (a reset need not sort the rest).
+local function rulePaths(scope, prefix)
+	local paths = {}
+	prefix = prefix or scope .. "."
 	for path in pairs(Config.rules) do
 		if path:sub(1, #prefix) == prefix then paths[#paths + 1] = path end
 	end
@@ -866,6 +895,7 @@ end
 -- not know. A step 7 that builds the profiles from older data finds no signals in the settings and takes the presets.
 -- `settings.advice` (M16.5, SPEC-02 §3.19) came with no new account schema either, in the same way as `signals`.
 -- `settings.tactics` (M17.5, SPEC-02 §3.20) came with no new account schema either, in the same way as `advice`.
+-- `settings.vigil` (M20.3, SPEC-02 §3.21) came with no new account schema either; it is not in the profiles.
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.
 -- `ui.mobs` (M11.1b) came with no new schema, as `ui.autoHeight` did (M8.4b): the defaults add only the missing keys,
@@ -1104,9 +1134,9 @@ end
 -- `keep`: paths left as they are (path -> true).
 local function resetUnder(scope, prefix, keep)
 	local changed = {}
-	for _, path in ipairs(rulePaths(scope)) do
+	for _, path in ipairs(rulePaths(scope, prefix)) do
 		local rule = Config.rules[path]
-		if not rule.container and path:sub(1, #prefix) == prefix and not (keep and keep[path]) then
+		if not rule.container and not (keep and keep[path]) then
 			local parts = split(path)
 			local parent, key = locate(Config.db[scope], parts, 2)
 			local default = defaultAt(scope, parts, 2)

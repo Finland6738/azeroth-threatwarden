@@ -69,6 +69,11 @@ ns.Locale.Register("zhCN", {
 	CMD_PW_VERSION = "“%s”来自另一个版本的 Azeroth Threatwarden。请安装同一版本的两个文件夹，然后输入 /reload。",
 	CMD_PW_ON = "Plateswarden 已开启：敌方姓名板由插件绘制。",
 	CMD_PW_OFF = "Plateswarden 已关闭：敌方姓名板由游戏绘制。",
+	CMD_VW_MISSING = "Vigilwarden 未启用。在游戏的插件列表中勾选“%s”，然后输入 /reload。",
+	CMD_VW_VERSION = "“%s”来自另一个版本的 Azeroth Threatwarden。请安装同一版本的文件夹，然后输入 /reload。",
+	CMD_VW_ON = "Vigilwarden 已开启。",
+	CMD_VW_OFF = "Vigilwarden 已关闭。",
+	CMD_VW_PART = "%s：%s",
 	HELP_HEADER = "命令（/atw 或 /threatwarden）：",
 	HELP_TOGGLE = "显示或隐藏窗口",
 	HELP_SHOW = "显示窗口",
@@ -1409,6 +1414,7 @@ ns.Locale.Register("zhCN", {
 	SET_VIEW_COMBAT = "下一场战斗生效：本场战斗中某个部分只能回来。",
 	HELP_VIEW = "显示所有隐藏的部分直到战斗结束；没有隐藏的部分时，打开战斗视图设置",
 	HELP_PW = "开启或关闭 Plateswarden，即插件自己的敌方姓名板（on、off）",
+	HELP_VW = "开启或关闭 Vigilwarden，即插件的配套模块（on、off、status）",
 	CMD_VIEW_SHOWN = "所有内容显示至本场战斗结束。",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1464,5 +1470,11 @@ ns.Locale.Register("zhCN", {
 	PLATES_OFF_NOTE = "敌方姓名板已关闭：用游戏的按键开启它们。",
 	PLATES_LIMITS = "你点击的是下方游戏的姓名板，所以其血条之外的部分可能无法选中敌人。游戏在自己姓名板内绘制的内容（例如任务标记）会随之隐藏。",
 	CMD_PW_USAGE = "输入 /atw pw、/atw pw on 或 /atw pw off。",
+	CMD_VW_USAGE = "输入 /atw vw、/atw vw on、/atw vw off 或 /atw vw status。",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "使用 Vigilwarden",
+	VIGIL_NONE = "此版本还没有可用的 Vigilwarden 功能。",
+	VIGIL_ON = "开启",
+	VIGIL_OFF = "关闭",
 	ABOUT_TECHNIQUES = "Plateswarden 创建和填充姓名板的方法学习自 ThreatPlates 和 Plater。代码是重新编写的：没有复制它们的任何代码。",
 } end)

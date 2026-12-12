@@ -16,7 +16,7 @@ list, and while it is loaded every disabled control in Settings says why, the th
 combat, and the game icon flashes only on the chosen critical alerts; the Coach says *may flee* and the pet's lines only
 from readable data, worded as possibilities where they are hypotheses.
 
-*State (2026-12-12): specified (M20.1). Nothing built.*
+*State (2026-12-12): specified (M20.1); the Coach's signals (M20.2) and the empty module (M20.3) built, switched off.*
 
 > **After `v1.0.0`** (owner's decision of 2026-12-10). These features come after `v1.0.0`: every step is built behind
 > its switch, **off** on `main`; the in-game checklist and M20.R wait until after `v1.0.0`, and M20.R waits for the
@@ -109,11 +109,18 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
   harness learn the third folder (left out of the release zip until `v1.0.0` is out, Q126); README install steps and
   the wiki page *Vigilwarden*.
 - Done when:
-  - [ ] The module joins once, refuses another version, does nothing with the switch off, and the core works the same
+  - [x] The module joins once, refuses another version, does nothing with the switch off, and the core works the same
     with the module missing; no new global; the package check knows three folders.
 - Tests: `test_vigil_module.lua`; additions to `test_features.lua`, `test_settings.lua`, `test_commands.lua`,
   `test_diagnostics.lua`, `test_init.lua`; the tools' own checks.
 - Real client: the module's line in the AddOns list, unticking and ticking it with `/reload`.
+- *Done (2026-12-12)*: the folder `AzerothThreatwarden_Vigilwarden/` (TOC, `Module.lua`, `UI/Vigil.lua`, the view that starts
+  and stops the parts), `Data/Vigil.lua` in the core (version 1, `Module()`, `On()`, the list `PARTS`, the debug section),
+  `ns.MODULE_SWITCH` in `JoinModule`, the switch `vigilwarden` (off), the card, `/atw vw`, every key of `settings.vigil`
+  (no new schema), 12 locale keys in the 25 languages, three folders in the tools and the test harness, `HELD` in
+  `tools/check_package.py`. No part of the module yet: the card says so, and `/atw vw status` has no line of a part.
+  Small additions to the specification: `Vigil.PARTS`, `Available()`, `PartWanted()`, `PartOn()` and the view's `AddPart`,
+  which M20.4–M20.6 use; the key `VIGIL_TITLE`. Not verified in the game: the module's line in the AddOns list.
 
 ### M20.4 — Disabled settings explain why
 - Branch: `step/m20-4-settings-why`

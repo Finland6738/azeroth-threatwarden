@@ -29,7 +29,8 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
 			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
-			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS })
+			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS,
+			vigil = Mock.ns.Config.VIGIL_DEFAULTS })
 		deepEq(AzerothThreatwardenDB.corrupt, {})
 		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
 			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 },
@@ -111,7 +112,8 @@ describe("wrong values (DAT-22)", function()
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
 			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
-			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS })
+			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS,
+			vigil = Mock.ns.Config.VIGIL_DEFAULTS })
 		local ui = AzerothThreatwardenCharDB.ui
 		eq(ui.shown, true)
 		eq(ui.locked, false)
@@ -1962,5 +1964,96 @@ describe("the keys of tactical advice (M17.5, SPEC-02 §3.20, SPEC-04 §10.7)", 
 		eq(C():Get(P .. "toTank"), false)
 		truthy(C():ResetSettings())
 		eq(C():Get(P .. "toTank"), true)
+	end)
+end)
+
+describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21)", function()
+	local ALL = "account.settings.vigil"
+	local P = ALL .. "."
+	local ON = { enabled = true, explain = { enabled = true },
+		cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false } }
+	local function saved(account) boot(function(M) M.saved = { AzerothThreatwardenDB = account } end) end
+
+	it("give a new installation every key, with its switch off, outside the role profiles, with no new schema", function()
+		eq(Mock.ns.Features.On("vigilwarden"), false)
+		eq(C().SCHEMAS.account, 9)
+		deepEq(C().VIGIL_DEFAULTS, ON)
+		deepEq(C():Get(ALL), ON)
+		for _, key in ipairs(C().PROFILE_KEYS) do falsy(key:find("^vigil"), key) end
+		eq(#C().issues, 0)
+	end)
+
+	it("are copies: a change touches neither VIGIL_DEFAULTS nor the defaults, at any depth", function()
+		truthy(C():Set(P .. "cursor.x", 40))
+		truthy(C():Set(P .. "flash.enabled", true))
+		deepEq(C().VIGIL_DEFAULTS, ON)
+		deepEq(C().defaults.account.settings.vigil, ON)
+		falsy(C().defaults.account.settings.vigil.cursor == C().VIGIL_DEFAULTS.cursor)
+		falsy(AzerothThreatwardenDB.settings.vigil.cursor == C().defaults.account.settings.vigil.cursor)
+		truthy(C():ResetSettings())
+		deepEq(C():Get(ALL), ON)
+	end)
+
+	it("are added to data of schemas 9 and 8 without them, every saved choice kept, once", function()
+		for _, schema in ipairs({ 9, 8 }) do
+			saved({ schema = schema, settings = { theme = "warden", plates = { size = "large" }, coach = { enabled = false } } })
+			deepEq(C():Get(ALL), ON, "schema " .. schema)
+			eq(C():Get("account.settings.theme"), "warden")
+			eq(C():Get("account.settings.plates.size"), "large")
+			eq(C():Get("account.settings.coach.enabled"), false)
+			eq(#C().issues, 0)
+			local first = C().Copy(AzerothThreatwardenDB)
+			Mock.Reload()
+			deepEq(AzerothThreatwardenDB, first)
+		end
+	end)
+
+	it("complete a part saved without some of its keys, and keep the keys they do not know", function()
+		saved({ schema = 9, settings = { vigil = { cursor = { enabled = true, y = 30 }, later = { enabled = true } } } })
+		deepEq(C():Get(P .. "cursor"), { enabled = true, x = 16, y = 30, size = 12, opacity = 90 })
+		deepEq(AzerothThreatwardenDB.settings.vigil.later, { enabled = true })
+		eq(#C().issues, 0)
+	end)
+
+	it("go back to the default when out of range or of another type, one by one", function()
+		saved({ schema = 9, settings = { vigil = { enabled = "yes", explain = { enabled = 1 },
+			cursor = { enabled = true, x = 101, y = -100.5, size = 7, opacity = "90" }, flash = { enabled = true } } } })
+		deepEq(C():Get(ALL), { enabled = true, explain = { enabled = true },
+			cursor = { enabled = true, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = true } })
+		eq(#C().issues, 6)
+	end)
+
+	it("set aside a table that is none, a part alone or all of them", function()
+		saved({ schema = 9, settings = { vigil = { enabled = false, cursor = "x" } } })
+		eq(C():Get(P .. "enabled"), false)
+		deepEq(C():Get(P .. "cursor"), ON.cursor)
+		eq(C().db.account.corrupt[1].path, P .. "cursor")
+		saved({ schema = 9, settings = { vigil = 5 } })
+		deepEq(C():Get(ALL), ON)
+		eq(C().db.account.corrupt[1].path, ALL)
+	end)
+
+	it("accept the ends of their ranges and refuse what is outside, a fraction and a container", function()
+		for key, range in pairs({ x = { -100, 100 }, y = { -100, 100 }, size = { 8, 24 }, opacity = { 30, 100 } }) do
+			local path = P .. "cursor." .. key
+			truthy(C():Set(path, range[1]), key)
+			truthy(C():Set(path, range[2]), key)
+			falsy(C():Set(path, range[1] - 1), key)
+			falsy(C():Set(path, range[2] + 1), key)
+			falsy(C():Set(path, range[1] + 0.5), key)
+			eq(C():Get(path), range[2], key)
+		end
+		falsy(C():Set(P .. "enabled", 1))
+		falsy(C():Set(ALL, {}), "a container")
+		falsy(C():Set(P .. "cursor", {}), "a container")
+	end)
+
+	it("survive a reload and the module unticked in the AddOns list", function()
+		truthy(C():Set(P .. "explain.enabled", false))
+		truthy(C():Set(P .. "cursor.size", 20))
+		Mock.addons = { AzerothThreatwarden_Vigilwarden = false }
+		Mock.Reload()
+		eq(C():Get(P .. "explain.enabled"), false)
+		eq(C():Get(P .. "cursor.size"), 20)
 	end)
 end)

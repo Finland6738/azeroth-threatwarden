@@ -64,5 +64,8 @@ must survive the module being unticked and ticked again.
 - A player who unticks the module and keeps the switch on sees the game's plates and `/atw pw` says how to get them
   back; the pre-aggro count keeps working.
 - The two folders must be installed from the same version; a mismatch is detected at the join (not only by the TOC).
+- Update 2026-12-12 (M20.3): a second module follows this decision, Vigilwarden
+  ([ADR 0031](0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)); the tools and the test harness know three
+  folders, the release package still two.
 - Not verified in the game yet: the module's line in the AddOns list, its dependency on the core, unticking and
   ticking it with `/reload` (checklist M14).

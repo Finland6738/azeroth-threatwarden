@@ -53,7 +53,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/Plates.lua",
 			"AzerothThreatwarden/Data/PreAggro.lua",
 			"AzerothThreatwarden/Data/PlateThreat.lua",
-			"AzerothThreatwarden/Data/CallIcons.lua",
+			"AzerothThreatwarden/Data/CallIcons.lua", "AzerothThreatwarden/Data/Vigil.lua",
 			"AzerothThreatwarden/Data/Abilities.lua", "AzerothThreatwarden/Data/AbilityBook.lua",
 			"AzerothThreatwarden/Data/CastWatch.lua",
 			"AzerothThreatwarden/Data/Alerts.lua", "AzerothThreatwarden/Data/CoachSigns.lua", "AzerothThreatwarden/Data/CoachRules.lua",
@@ -82,6 +82,8 @@ describe("loading the addon", function()
 			"AzerothThreatwarden_Plateswarden/UI/PlateThreat.lua",
 			"AzerothThreatwarden_Plateswarden/UI/CallIcon.lua",
 			"AzerothThreatwarden_Plateswarden/UI/Plates.lua",
+			-- the module of the comforts (ADR 0031), refused while its switch is off
+			"AzerothThreatwarden_Vigilwarden/Module.lua", "AzerothThreatwarden_Vigilwarden/UI/Vigil.lua",
 		})
 	end)
 
@@ -193,6 +195,44 @@ describe("the lifecycle and combat (SPEC-01 §3.3)", function()
 		eq(#Mock.errors, 1)
 		contains(Mock.errors[1].message, "boom in OnEnable")
 		Mock.ClearErrors()
+	end)
+end)
+
+describe("JoinModule and the switch of a module (ADR 0026, SPEC-11 §3.4)", function()
+	local FOLDER = "AzerothThreatwarden_Testmodule"
+	before_boot(function(M)
+		M.OnFilesLoaded(function()
+			Mock.ns.MODULES[FOLDER] = 3
+			Mock.ns.MODULE_SWITCH[FOLDER] = "testswitch"
+		end)
+	end)
+	local function join(api) return A():JoinModule(FOLDER, api) end
+	local function state() return Mock.ns.moduleState[FOLDER] end
+
+	it("refuses it while the switch is off, whatever its version, then joins it once with the switch on", function()
+		isNil(join(3))
+		eq(state(), "off")
+		isNil(join(2))
+		eq(state(), "off")
+		Mock.ns.Features.testswitch = true
+		isNil(join(2))
+		eq(state(), "version")
+		truthy(join(3) == Mock.ns)
+		eq(state(), "joined")
+		isNil(join(3))
+		Mock.ns.Features.testswitch = false
+		isNil(join(3))
+		eq(state(), "joined", "a module that joined stays joined")
+	end)
+
+	it("asks no switch for a module that has none", function()
+		Mock.ns.MODULE_SWITCH[FOLDER] = nil
+		truthy(join(3) == Mock.ns)
+	end)
+
+	it("knows one module with a switch, Vigilwarden", function()
+		Mock.ns.MODULE_SWITCH[FOLDER] = nil
+		deepEq(Mock.ns.MODULE_SWITCH, { AzerothThreatwarden_Vigilwarden = "vigilwarden" })
 	end)
 end)
 

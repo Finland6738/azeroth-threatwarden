@@ -849,6 +849,38 @@ describe("nothing on screen without a locale key, on the Plateswarden card (M14.
 	end)
 end)
 
+describe("nothing on screen without a locale key, on the Vigilwarden card (M20.3)", function()
+	local MODULE = "AzerothThreatwarden_Vigilwarden"
+	local function card(setup, keys)
+		boot(function(M)
+			M.features = { vigilwarden = true }
+			if setup then setup(M) end
+		end)
+		mark("enUS")
+		AzerothThreatwarden.SettingsWindow.Open("settings")
+		local f = AzerothThreatwarden.SettingsWindow.View().settings
+		local bad, seen = {}, {}
+		for _, text in ipairs(texts({ f.vigilCard })) do
+			seen[text] = true
+			if leftover(text) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		for _, key in ipairs(keys) do
+			local found = false
+			for text in pairs(seen) do found = found or text:find(MARK .. key, 1, true) == 1 end
+			truthy(found, key)
+		end
+		eq(#Mock.errors, 0)
+	end
+
+	it("loaded, missing and of another version", function()
+		card(nil, { "VIGIL_TITLE", "VIGIL_ENABLED", "VIGIL_NONE" })
+		card(function(M) M.addons = { [MODULE] = false } end, { "VIGIL_TITLE", "CMD_VW_MISSING" })
+		card(function(M) M.OnFilesLoaded(function() Mock.ns.MODULES[MODULE] = 2 end) end,
+			{ "VIGIL_TITLE", "CMD_VW_VERSION" })
+	end)
+end)
+
 describe("the Plateswarden card in Italian, narrow (M14.7)", function()
 	before_boot(function(M)
 		M.features = { plates = true }

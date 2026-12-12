@@ -68,6 +68,11 @@ ns.Locale.Register("ptBR", {
 	CMD_PW_VERSION = "\"%s\" vem de outra versão do Azeroth Threatwarden. Instale as duas pastas da mesma versão e digite /reload.",
 	CMD_PW_ON = "Plateswarden está ligado: as placas de identificação inimigas são as do addon.",
 	CMD_PW_OFF = "Plateswarden está desligado: as placas de identificação inimigas são as do jogo.",
+	CMD_VW_MISSING = "Vigilwarden não está ativado. Marque \"%s\" na lista de AddOns do jogo e digite /reload.",
+	CMD_VW_VERSION = "\"%s\" vem de outra versão do Azeroth Threatwarden. Instale as pastas da mesma versão e digite /reload.",
+	CMD_VW_ON = "Vigilwarden está ligado.",
+	CMD_VW_OFF = "Vigilwarden está desligado.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Comandos (/atw ou /threatwarden):",
 	HELP_TOGGLE = "mostrar ou ocultar a janela",
 	HELP_SHOW = "mostrar a janela",
@@ -1408,6 +1413,7 @@ ns.Locale.Register("ptBR", {
 	SET_VIEW_COMBAT = "Vale a partir do próximo combate: durante este, uma parte só pode voltar.",
 	HELP_VIEW = "mostrar cada parte oculta até o fim do combate; sem nenhuma oculta, abrir os ajustes da Visão de combate",
 	HELP_PW = "ligar ou desligar o Plateswarden, as placas de identificação inimigas do próprio addon (on, off)",
+	HELP_VW = "ligar ou desligar o Vigilwarden, o módulo que acompanha o addon (on, off, status)",
 	CMD_VIEW_SHOWN = "Tudo aparece até o fim deste combate.",
 
 	-- Placas do Plateswarden (M14.5, SPEC-10 §2.2, §7.1)
@@ -1462,5 +1468,11 @@ ns.Locale.Register("ptBR", {
 	PLATES_OFF_NOTE = "As placas de identificação inimigas estão desligadas: ligue-as com a tecla do jogo.",
 	PLATES_LIMITS = "Você clica na placa do jogo que está embaixo, então as partes fora da barra dela podem não selecionar o inimigo. O que o jogo desenha dentro da própria placa, como as marcas de missão, fica oculto junto.",
 	CMD_PW_USAGE = "Digite /atw pw, /atw pw on ou /atw pw off.",
+	CMD_VW_USAGE = "Digite /atw vw, /atw vw on, /atw vw off ou /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Usar o Vigilwarden",
+	VIGIL_NONE = "Nenhuma parte do Vigilwarden está disponível nesta versão ainda.",
+	VIGIL_ON = "ligado",
+	VIGIL_OFF = "desligado",
 	ABOUT_TECHNIQUES = "O jeito como o Plateswarden cria e preenche as placas de identificação foi aprendido com o ThreatPlates e o Plater. O código foi reescrito: nada deles foi copiado.",
 } end)

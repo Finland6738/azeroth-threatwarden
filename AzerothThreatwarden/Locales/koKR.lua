@@ -69,6 +69,11 @@ ns.Locale.Register("koKR", {
 	CMD_PW_VERSION = "\"%s\"은(는) 다른 버전의 Azeroth Threatwarden입니다. 같은 버전의 두 폴더를 설치한 뒤 /reload를 입력하세요.",
 	CMD_PW_ON = "Plateswarden 켜짐: 적 이름표를 애드온이 그립니다.",
 	CMD_PW_OFF = "Plateswarden 꺼짐: 적 이름표를 게임이 그립니다.",
+	CMD_VW_MISSING = "Vigilwarden이 활성화되지 않았습니다. 게임의 애드온 목록에서 \"%s\"을(를) 체크한 뒤 /reload를 입력하세요.",
+	CMD_VW_VERSION = "\"%s\"은(는) 다른 버전의 Azeroth Threatwarden입니다. 같은 버전의 폴더를 설치한 뒤 /reload를 입력하세요.",
+	CMD_VW_ON = "Vigilwarden이 켜져 있습니다.",
+	CMD_VW_OFF = "Vigilwarden이 꺼져 있습니다.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "명령어(/atw 또는 /threatwarden):",
 	HELP_TOGGLE = "창 표시 또는 숨기기",
 	HELP_SHOW = "창 표시",
@@ -1409,6 +1414,7 @@ ns.Locale.Register("koKR", {
 	SET_VIEW_COMBAT = "다음 전투부터 적용됩니다: 이번 전투에서는 숨긴 부분이 돌아올 수만 있습니다.",
 	HELP_VIEW = "전투가 끝날 때까지 숨긴 부분을 모두 표시. 숨긴 것이 없으면 전투 보기 설정 열기",
 	HELP_PW = "애드온 자체의 적 이름표인 Plateswarden 켜기 또는 끄기(on, off)",
+	HELP_VW = "애드온의 동반 모듈인 Vigilwarden 켜기 또는 끄기(on, off, status)",
 	CMD_VIEW_SHOWN = "이번 전투가 끝날 때까지 모두 표시합니다.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1464,5 +1470,11 @@ ns.Locale.Register("koKR", {
 	PLATES_OFF_NOTE = "적 이름표가 꺼져 있습니다: 게임의 키로 켜세요.",
 	PLATES_LIMITS = "클릭하는 것은 그 아래에 있는 게임의 이름표이므로, 그 바 밖의 부분으로는 적이 선택되지 않을 수 있습니다. 게임이 자기 이름표 안에 그리는 것(퀘스트 표시 등)은 함께 숨겨집니다.",
 	CMD_PW_USAGE = "/atw pw, /atw pw on 또는 /atw pw off를 입력하세요.",
+	CMD_VW_USAGE = "/atw vw, /atw vw on, /atw vw off 또는 /atw vw status를 입력하세요.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Vigilwarden 사용",
+	VIGIL_NONE = "이 버전에서는 아직 사용할 수 있는 Vigilwarden 기능이 없습니다.",
+	VIGIL_ON = "켜짐",
+	VIGIL_OFF = "꺼짐",
 	ABOUT_TECHNIQUES = "Plateswarden이 이름표를 만들고 채우는 방식은 ThreatPlates와 Plater에서 배웠습니다. 코드는 새로 작성했으며, 그들의 코드는 복사하지 않았습니다.",
 } end)

@@ -67,6 +67,11 @@ ns.Locale.Register("deDE", {
 	CMD_PW_VERSION = "\"%s\" stammt aus einer anderen Version von Azeroth Threatwarden. Installiere beide Ordner derselben Version und gib dann /reload ein.",
 	CMD_PW_ON = "Plateswarden ist an: Die feindlichen Namensplaketten sind die des Addons.",
 	CMD_PW_OFF = "Plateswarden ist aus: Die feindlichen Namensplaketten sind die des Spiels.",
+	CMD_VW_MISSING = "Vigilwarden ist nicht aktiviert. Setze in der AddOn-Liste des Spiels den Haken bei \"%s\" und gib dann /reload ein.",
+	CMD_VW_VERSION = "\"%s\" stammt aus einer anderen Version von Azeroth Threatwarden. Installiere die Ordner derselben Version und gib dann /reload ein.",
+	CMD_VW_ON = "Vigilwarden ist an.",
+	CMD_VW_OFF = "Vigilwarden ist aus.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Befehle (/atw oder /threatwarden):",
 	HELP_TOGGLE = "das Fenster zeigen oder verbergen",
 	HELP_SHOW = "das Fenster zeigen",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("deDE", {
 	SET_VIEW_COMBAT = "Gilt ab dem nächsten Kampf: In diesem kann ein Teil nur zurückkommen.",
 	HELP_VIEW = "jeden verborgenen Teil bis zum Ende des Kampfes zeigen; ist keiner verborgen, die Optionen der Kampfansicht öffnen",
 	HELP_PW = "Plateswarden, die eigenen feindlichen Namensplaketten des Addons, an- oder ausschalten (on, off)",
+	HELP_VW = "Vigilwarden, das Begleitmodul des Addons, an- oder ausschalten (on, off, status)",
 	CMD_VIEW_SHOWN = "Alles wird bis zum Ende dieses Kampfes gezeigt.",
 
 	-- Plateswarden-Plaketten (M14.5, SPEC-10 §2.2, §7.1)
@@ -1461,5 +1467,11 @@ ns.Locale.Register("deDE", {
 	PLATES_OFF_NOTE = "Feindliche Namensplaketten sind aus: Schalte sie mit der Taste des Spiels ein.",
 	PLATES_LIMITS = "Du klickst die Plakette des Spiels darunter, daher wählen Teile außerhalb ihrer Leiste den Gegner vielleicht nicht aus. Was das Spiel in seine eigene Plakette zeichnet, etwa Questmarken, wird mit ihr verborgen.",
 	CMD_PW_USAGE = "Gib /atw pw, /atw pw on oder /atw pw off ein.",
+	CMD_VW_USAGE = "Gib /atw vw, /atw vw on, /atw vw off oder /atw vw status ein.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Vigilwarden benutzen",
+	VIGIL_NONE = "In dieser Version ist noch kein Teil von Vigilwarden verfügbar.",
+	VIGIL_ON = "an",
+	VIGIL_OFF = "aus",
 	ABOUT_TECHNIQUES = "Wie Plateswarden seine Namensplaketten erstellt und füllt, wurde von ThreatPlates und Plater gelernt. Der Code ist neu geschrieben: Nichts von ihrem ist kopiert.",
 } end)

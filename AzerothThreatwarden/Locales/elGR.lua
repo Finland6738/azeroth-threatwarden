@@ -67,6 +67,11 @@ ns.Locale.Register("elGR", {
 	CMD_PW_VERSION = "Το «%s» είναι από άλλη έκδοση του Azeroth Threatwarden. Εγκατάστησε και τους δύο φακέλους της ίδιας έκδοσης και γράψε /reload.",
 	CMD_PW_ON = "Το Plateswarden είναι ενεργό: τις πινακίδες των εχθρών τις ζωγραφίζει το addon.",
 	CMD_PW_OFF = "Το Plateswarden είναι ανενεργό: τις πινακίδες των εχθρών τις ζωγραφίζει το παιχνίδι.",
+	CMD_VW_MISSING = "Το Vigilwarden δεν είναι ενεργό. Τσέκαρε «%s» στη λίστα AddOns του παιχνιδιού και γράψε /reload.",
+	CMD_VW_VERSION = "Το «%s» είναι από άλλη έκδοση του Azeroth Threatwarden. Εγκατάστησε τους φακέλους της ίδιας έκδοσης και γράψε /reload.",
+	CMD_VW_ON = "Το Vigilwarden είναι ενεργό.",
+	CMD_VW_OFF = "Το Vigilwarden είναι ανενεργό.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Εντολές (/atw ή /threatwarden):",
 	HELP_TOGGLE = "εμφάνιση ή απόκρυψη του παραθύρου",
 	HELP_SHOW = "εμφάνιση του παραθύρου",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("elGR", {
 	SET_VIEW_COMBAT = "Ισχύει στην επόμενη μάχη: σε αυτή ένα μέρος μπορεί μόνο να επιστρέψει.",
 	HELP_VIEW = "δείξε κάθε κρυμμένο μέρος ως το τέλος της μάχης· αν δεν υπάρχει κανένα, άνοιξε τις ρυθμίσεις Όψη μάχης",
 	HELP_PW = "ενεργοποίηση ή απενεργοποίηση του Plateswarden, των δικών πινακίδων εχθρών του addon (on, off)",
+	HELP_VW = "ενεργοποίηση ή απενεργοποίηση του Vigilwarden, του συνοδευτικού module του addon (on, off, status)",
 	CMD_VIEW_SHOWN = "Όλα φαίνονται ως το τέλος αυτής της μάχης.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1461,5 +1467,11 @@ ns.Locale.Register("elGR", {
 	PLATES_OFF_NOTE = "Οι πινακίδες εχθρών είναι ανενεργές: ενεργοποίησέ τες με το πλήκτρο του παιχνιδιού.",
 	PLATES_LIMITS = "Κάνεις κλικ στην πινακίδα του παιχνιδιού από κάτω, οπότε μέρη έξω από την μπάρα της μπορεί να μην επιλέγουν τον εχθρό. Ό,τι σχεδιάζει το παιχνίδι μέσα στη δική του πινακίδα, όπως τα σημάδια αποστολών, κρύβεται μαζί της.",
 	CMD_PW_USAGE = "Γράψε /atw pw, /atw pw on ή /atw pw off.",
+	CMD_VW_USAGE = "Γράψε /atw vw, /atw vw on, /atw vw off ή /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Χρήση του Vigilwarden",
+	VIGIL_NONE = "Κανένα μέρος του Vigilwarden δεν είναι ακόμη διαθέσιμο σε αυτή την έκδοση.",
+	VIGIL_ON = "ενεργό",
+	VIGIL_OFF = "ανενεργό",
 	ABOUT_TECHNIQUES = "Ο τρόπος που το Plateswarden δημιουργεί και γεμίζει τις πινακίδες του μαθεύτηκε από τα ThreatPlates και Plater. Ο κώδικας είναι ξαναγραμμένος: τίποτα δικό τους δεν αντιγράφηκε.",
 } end)

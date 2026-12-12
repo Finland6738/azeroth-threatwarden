@@ -67,6 +67,11 @@ ns.Locale.Register("csCZ", {
 	CMD_PW_VERSION = "\"%s\" pochází z jiné verze Azeroth Threatwarden. Nainstaluj obě složky ze stejné verze, pak napiš /reload.",
 	CMD_PW_ON = "Plateswarden je zapnutý: ukazatele nepřátel jsou doplňku.",
 	CMD_PW_OFF = "Plateswarden je vypnutý: ukazatele nepřátel jsou hry.",
+	CMD_VW_MISSING = "Vigilwarden není zapnutý. Zaškrtni \"%s\" v seznamu doplňků hry, pak napiš /reload.",
+	CMD_VW_VERSION = "\"%s\" pochází z jiné verze Azeroth Threatwarden. Nainstaluj složky ze stejné verze, pak napiš /reload.",
+	CMD_VW_ON = "Vigilwarden je zapnutý.",
+	CMD_VW_OFF = "Vigilwarden je vypnutý.",
+	CMD_VW_PART = "%s: %s",
 	HELP_HEADER = "Příkazy (/atw nebo /threatwarden):",
 	HELP_TOGGLE = "zobrazit nebo skrýt okno",
 	HELP_SHOW = "zobrazit okno",
@@ -1407,6 +1412,7 @@ ns.Locale.Register("csCZ", {
 	SET_VIEW_COMBAT = "Platí od dalšího souboje: během tohoto se část může jen vrátit.",
 	HELP_VIEW = "ukázat každou skrytou část do konce souboje; když nic skryté není, otevřít nastavení Pohledu v souboji",
 	HELP_PW = "zapnout nebo vypnout Plateswarden, vlastní ukazatele nepřátel doplňku (on, off)",
+	HELP_VW = "zapnout nebo vypnout Vigilwarden, doprovodný modul doplňku (on, off, status)",
 	CMD_VIEW_SHOWN = "Vše je zobrazeno do konce tohoto souboje.",
 
 	-- Plateswarden plates (M14.5, SPEC-10 §2.2, §7.1)
@@ -1462,5 +1468,11 @@ ns.Locale.Register("csCZ", {
 	PLATES_OFF_NOTE = "Ukazatele nepřátel jsou vypnuté: zapni je klávesou hry.",
 	PLATES_LIMITS = "Klikáš na ukazatel hry pod ním, takže části mimo jeho lištu nemusí nepřítele vybrat. Co hra kreslí uvnitř svého ukazatele, třeba značky úkolů, je skryté spolu s ním.",
 	CMD_PW_USAGE = "Napiš /atw pw, /atw pw on nebo /atw pw off.",
+	CMD_VW_USAGE = "Napiš /atw vw, /atw vw on, /atw vw off nebo /atw vw status.",
+	VIGIL_TITLE = "Vigilwarden",
+	VIGIL_ENABLED = "Používat Vigilwarden",
+	VIGIL_NONE = "V této verzi ještě není dostupná žádná část Vigilwarden.",
+	VIGIL_ON = "zapnuto",
+	VIGIL_OFF = "vypnuto",
 	ABOUT_TECHNIQUES = "Způsob, jakým Plateswarden vytváří a plní své ukazatele, byl odkoukán od ThreatPlates a Plater. Kód je napsán znovu: nic z jejich kódu není zkopírováno.",
 } end)

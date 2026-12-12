@@ -1,0 +1,38 @@
+# Vigilwarden
+
+> **Not released yet.** Vigilwarden is in no version you can download: the zip of the latest release does not have it, and
+> there is nothing to install or turn on. This page describes what is being built. Nothing of it has been tried in the
+> game.
+
+**Vigilwarden** will be a companion of Azeroth Threatwarden for small comforts, in a folder of its own like
+[[Plateswarden|Plateswarden]]: whoever does not want them unticks one line in the game's *AddOns* list, and none of them
+exists.
+
+## What exists today
+
+Only the empty module, switched off, in the source code of the project. It has no comfort of its own yet. With a copy
+made from the source code you see *Azeroth Threatwarden: Vigilwarden* in the game's *AddOns* list, and it does nothing:
+no card in Settings, no line in `/atw help`, and `/atw vw` answers *This arrives in a later version.*
+
+## How it will work
+
+Once a release turns it on:
+
+| Where | What you do there |
+|---|---|
+| the game's *AddOns* list | untick *Azeroth Threatwarden: Vigilwarden* and type `/reload` to be without it; your choices stay saved |
+| the *Vigilwarden* card of [Settings](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings) | turn it on or off at once, without a `/reload`; when the module is unticked, the card says how to enable it |
+| `/atw vw`, `/atw vw on`, `/atw vw off` | the same from the chat box; the answer is only in your own chat |
+| `/atw vw status` | says whether it is on, and which of its parts are |
+
+It needs Azeroth Threatwarden of the **same version**: a Vigilwarden of another version does nothing, and both the card
+and `/atw vw` say so. Azeroth Threatwarden works the same without it.
+
+Like the rest of the addon, it stays on your computer: no network, no messages to other players, nothing posted in chat
+([[Privacy and Data|Privacy-and-Data]]).
+
+## What is planned for it
+
+These are plans, and they can change: a short reason on each setting you cannot change right now, your threat on the mob
+under the mouse, next to the pointer, and a flash of the game's icon in the taskbar on a critical alert. The plan is in the
+[roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M20-comfort-and-coach.md).

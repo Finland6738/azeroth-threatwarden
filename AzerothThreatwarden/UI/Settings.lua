@@ -6,7 +6,8 @@
 -- §4.6), Window, Combat view while zero-clutter is on (SPEC-03 §7.7: it takes over *When the window shows* from the
 -- Monitor card), Monitor while the `monitor` switch is on,
 -- Alerts while the `alerts` switch is on (SPEC-04 §4.2, its Coach switch with `coach`), Signals, Advice while the `classadvice` and `coach` switches are on (SPEC-04 §9.7), Recording while the
--- `recording` switch is on (SPEC-05 §3.6), Heatmap while the `heatmap` switch is on (SPEC-07 §3.5), Reset;
+-- `recording` switch is on (SPEC-05 §3.6), Heatmap while the `heatmap` switch is on (SPEC-07 §3.5), Vigilwarden while the
+-- `vigilwarden` switch is on (SPEC-11 §3.3), Reset;
 -- Appearance has Colours and Marks while the `accessibility` switch is on (SPEC-07 §5.4)); no model file, because every
 -- value
 -- is a path of Core/Config.lua; the cards follow the width they get, in two columns where both are at least COLUMN_MIN
@@ -62,6 +63,7 @@ local function adviceOn() return ns.Features ~= nil and ns.Features.On("classadv
 local function signalsOn() return ns.Features ~= nil and ns.Features.On("rolesignals") end
 local function pullOn() return ns.Features ~= nil and ns.Features.On("timetopull") end
 local function platesOn() return ns.Features ~= nil and ns.Features.On("plates") and ns.Plates ~= nil end
+local function vigilOn() return ns.Features ~= nil and ns.Features.On("vigilwarden") and ns.Vigil ~= nil end
 local function recordingOn() return ns.Features ~= nil and ns.Features.On("recording") end
 local function focusOn() return ns.Features ~= nil and ns.Features.On("multitarget") end
 local function heatmapOn() return ns.Features ~= nil and ns.Features.On("heatmap") end
@@ -1072,6 +1074,36 @@ local function refreshPlates(f)
 	Theme.Text(f.platesKey, off and "warn" or "text-2")
 end
 
+local VIGIL = "account.settings.vigil."
+
+-- The *Vigilwarden* card (M20.3, SPEC-11 §3.3), after *Plateswarden*, only with the `vigilwarden` switch on: on or off at
+-- the top, then a group per part whose switch is on (M20.4-M20.6 add theirs; a part that is off in Core/Features.lua has no
+-- row, ADR 0014), and while there is none, a line that says so. With the module off the parts stop but their controls can
+-- still be changed. Without the module (unticked in the AddOns list, or of another version) the card says only how to
+-- enable it; the saved settings stay as they are.
+local function buildVigil(view, f, page)
+	local card = View.StackCard(page.frame)
+	View.CardText(card, "H2", "text-1", L["VIGIL_TITLE"], 0)
+	local module = ns.Vigil.Module()
+	if module ~= "loaded" then
+		local key = module == "version" and "CMD_VW_VERSION" or "CMD_VW_MISSING"
+		f.vigilMissing = View.CardText(card, "Body", "text-2", L[key]:format(ns.Vigil.MODULE_TITLE), 8)
+		return card
+	end
+	f.vigilEnabled = switch(view, card, VIGIL .. "enabled", L["VIGIL_ENABLED"])
+	if #ns.Vigil.Available() == 0 then
+		f.vigilNone = View.CardText(card, "Small", "text-3", L["VIGIL_NONE"], 8)
+	end
+	statusLine(card)
+	return card
+end
+
+local function refreshVigil(f)
+	local on = get(VIGIL .. "enabled")
+	if on == nil then on = ns.Config.VIGIL_DEFAULTS.enabled end
+	f.vigilEnabled.control:SetOn(on == true, true)
+end
+
 local SIGNALS = "account.settings.signals."
 
 -- The *Signals* card (M12.4, SPEC-04 §8.8), after *Alerts*, only with the `rolesignals` and `coach` switches: the three
@@ -1370,6 +1402,7 @@ local function refreshSettings(view, f)
 	if f.mobsMax then refreshFocus(f) end
 	if f.heatRows then refreshHeatmap(f) end
 	if f.platesEnabled then refreshPlates(f) end
+	if f.vigilEnabled then refreshVigil(f) end
 	if f.cooldown then refreshAlerts(f) end
 	if f.sigDrop then refreshSignals(f) end
 	if f.advEnabled then refreshAdvice(f) end
@@ -1414,6 +1447,10 @@ local function buildSettingsPage(holder, view)
 	if platesOn() then
 		f.platesCard = buildPlates(view, f, page)
 		page.cards[#page.cards + 1] = f.platesCard
+	end
+	if vigilOn() then
+		f.vigilCard = buildVigil(view, f, page)
+		page.cards[#page.cards + 1] = f.vigilCard
 	end
 	if alertsOn() then
 		f.alertsCard = buildAlerts(view, f, page)

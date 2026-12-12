@@ -139,6 +139,31 @@ local function plateswarden(rest)
 	say(L["CMD_PW_OFF"])
 end
 
+-- /atw vw [on|off|status] (SPEC-11 §3.3): turns Vigilwarden on or off (without a word: the other of the two) and says what
+-- it is now; `status` writes nothing and adds a line per part of it available in this version. It is the module
+-- AzerothThreatwarden_Vigilwarden (ADR 0031): without it the answer says how to enable it and nothing is written.
+local function vigilwarden(rest)
+	local Vigil = ns.Vigil
+	local path = Vigil.SETTINGS .. ".enabled"
+	local module = Vigil.Module()
+	if module == "missing" then return say(L["CMD_VW_MISSING"]:format(Vigil.MODULE_TITLE)) end
+	if module == "version" then return say(L["CMD_VW_VERSION"]:format(Vigil.MODULE_TITLE)) end
+	local word = type(rest) == "string" and rest:lower() or ""
+	if word ~= "" and word ~= "on" and word ~= "off" and word ~= "status" then return say(L["CMD_VW_USAGE"]) end
+	if word ~= "status" then
+		local on
+		if word == "" then on = not Vigil.On() else on = word == "on" end
+		local ok, why = ns.Config:Set(path, on)
+		if not ok then return say(L[why == "read-only" and "CMD_READ_ONLY" or "SET_NOT_SAVED"]) end
+		if ns.Bus then ns.Bus.Emit("SETTINGS_CHANGED", path) end
+	end
+	say(L[Vigil.On() and "CMD_VW_ON" or "CMD_VW_OFF"])
+	if word ~= "status" then return end
+	for _, part in ipairs(Vigil.Available()) do
+		say(L["CMD_VW_PART"]:format(L[part.labelKey], L[Vigil.PartWanted(part) and "VIGIL_ON" or "VIGIL_OFF"]))
+	end
+end
+
 -- In the order of `help`. `help`: the key of its line (`helpNow`: another one while it answers a key). `feature` and
 -- `version`: a part of a later milestone; without it, the release that turns it on is not decided.
 Commands.LIST = {
@@ -167,6 +192,7 @@ Commands.LIST = {
 	{ name = "view", help = "HELP_VIEW", feature = "zeroclutter", also = "monitor", version = "v0.9.0",
 		run = combatView },
 	{ name = "pw", help = "HELP_PW", feature = "plates", run = plateswarden },
+	{ name = "vw", help = "HELP_VW", feature = "vigilwarden", run = vigilwarden },
 }
 
 local function featureOn(name) return name == nil or (ns.Features ~= nil and ns.Features.On(name)) end
