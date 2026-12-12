@@ -10,7 +10,7 @@ exists.
 
 ## What exists today
 
-The module and its first comfort, both switched off, in the source code of the project. With a copy made from the source
+The module and its first two comforts, all switched off, in the source code of the project. With a copy made from the source
 code you see *Azeroth Threatwarden: Vigilwarden* in the game's *AddOns* list, and it does nothing: no card in Settings,
 no line in `/atw help`, and `/atw vw` answers *This arrives in a later version.*
 
@@ -21,6 +21,22 @@ The first comfort. In the Settings window some choices are greyed out: the sound
 says why, and what turns it back on (for example *Alerts are off. Turn them on in the Alerts card.*). When more than one
 thing is in the way, the line names the first to fix. It can be turned off with *Explain disabled settings* on the
 Vigilwarden card. Without the module, or with that switch off, nothing is added; the few hints the addon already gave stay.
+
+## Your threat next to the pointer
+
+The second comfort, off unless you turn it on with *Your threat near the cursor* on the Vigilwarden card. In combat, when
+you point at an enemy that has you on its threat list, a small label next to the pointer says where you stand, in the same
+words as the threat list:
+
+| What the game lets the addon read | The label |
+|---|---|
+| the values | the state mark and your percentage (for example *72%*), *detected* |
+| only the state | the state mark and its word (*SAFE*, *WARNING*, *DANGER*), with no number, *detected, state only* |
+| nothing | *UNKNOWN* and why (secret value, out of date, not available) |
+
+A mob that does not have you on its list shows nothing. The label never takes your clicks, shows only in combat, and uses
+a reading the addon already has when there is a fresh one, else reads at most five times a second. Four sliders set how
+far it sits from the pointer, its text size and its opacity.
 
 ## How it will work
 
@@ -41,5 +57,5 @@ Like the rest of the addon, it stays on your computer: no network, no messages t
 
 ## What is planned for it
 
-These are plans, and they can change: your threat on the mob under the mouse, next to the pointer, and a flash of the game's icon in the taskbar on a critical alert. The plan is in the
+These are plans, and they can change: a flash of the game's icon in the taskbar on a critical alert. The plan is in the
 [roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M20-comfort-and-coach.md).

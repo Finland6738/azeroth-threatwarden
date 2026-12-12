@@ -74,6 +74,13 @@ All notable changes to this project are documented here. The format follows
   a switch off no line is added to the settings of the core or of Plateswarden, and the few tooltips the core already had
   stay. An *Explain disabled settings* switch on the *Vigilwarden* card (on by default, SPEC-09 Q146), a count in
   `/atw debug`, 16 new texts in the 25 languages. Not verified in game.
+- M20.5: **your threat near the cursor** (SPEC-11 §4, #214), behind the new switch `cursorthreat` (**off**), in
+  Vigilwarden: in combat only, over an enemy that has you on its threat list, a small label next to the pointer with the
+  whole percentage (*detected*), the state alone (*detected, state only*) or *Unknown* with the reason; nothing for a mob
+  that does not list you. It takes the reading the monitor, the tracker or a plate already has when it is fresh, else
+  reads at most once every 0.2 s (plus the lead when you hold the mob as its tank). The label never takes the mouse, costs
+  nothing out of combat, and its offset, size and opacity are on the *Vigilwarden* card (on/off off by default, Q136). New
+  `Data/MouseThreat.lua`, 7 new texts in the 25 languages. Not verified in game.
 
 ### Documentation
 

@@ -1153,6 +1153,44 @@ end
 
 local VIGIL = "account.settings.vigil."
 
+-- The sliders of the label near the cursor (M20.5, SPEC-11 §3.3): key of `settings.vigil.cursor`, control id, label,
+-- step and how the value reads.
+local CURSOR_SLIDERS = {
+	{ key = "x", id = "cursorX", label = "VIGIL_CURSOR_X", step = 2 },
+	{ key = "y", id = "cursorY", label = "VIGIL_CURSOR_Y", step = 2 },
+	{ key = "size", id = "cursorSize", label = "VIGIL_CURSOR_SIZE", step = 1 },
+	{ key = "opacity", id = "cursorOpacity", label = "VIGIL_CURSOR_OPACITY", step = 5, percent = true },
+}
+
+-- The group of the part *cursor* of the card: on or off, what it shows, and where and how (inactive with the part off).
+local function buildCursor(view, f, card, part)
+	f.vigilCursor = switch(view, card, VIGIL .. "cursor.enabled", L[part.labelKey])
+	View.CardText(card, "Small", "text-3", L["VIGIL_CURSOR_NOTE"], 2)
+	f.vigilSliders = {}
+	for i, def in ipairs(CURSOR_SLIDERS) do
+		local limits = ns.Config.VIGIL[def.key]
+		local box = sliderBox(card, { min = limits.min, max = limits.max, step = def.step,
+			format = def.percent and function(v) return L["SET_PERCENT"]:format(v) end or tostring,
+			commit = function(v) write(view, card, VIGIL .. "cursor." .. def.key, floor(v + 0.5)) end })
+		local row = card:Add(controlRow(card, L[def.label], box), i == 1 and 8 or 4, { stretch = true })
+		View.Disables(def.id, box, row)
+		f.vigilSliders[i] = box
+	end
+end
+
+local function refreshCursor(f)
+	local defaults = ns.Config.VIGIL_DEFAULTS.cursor
+	local on = get(VIGIL .. "cursor.enabled")
+	if on == nil then on = defaults.enabled end
+	f.vigilCursor.control:SetOn(on == true, true)
+	for i, def in ipairs(CURSOR_SLIDERS) do
+		local box = f.vigilSliders[i]
+		box:Update(get(VIGIL .. "cursor." .. def.key) or defaults[def.key])
+		box.slider:SetEnabled(on == true)
+		box:SetAlpha(on == true and 1 or 0.45)
+	end
+end
+
 -- The *Vigilwarden* card (M20.3, SPEC-11 §3.3), after *Plateswarden*, only with the `vigilwarden` switch on: on or off at
 -- the top, then a group per part whose switch is on (M20.4-M20.6 add theirs; a part that is off in Core/Features.lua has no
 -- row, ADR 0014), and while there is none, a line that says so. With the module off the parts stop but their controls can
@@ -1176,6 +1214,8 @@ local function buildVigil(view, f, page)
 		if part.id == "explain" then
 			f.vigilExplain = switch(view, card, VIGIL .. "explain.enabled", L[part.labelKey])
 			View.CardText(card, "Small", "text-3", L["VIGIL_EXPLAIN_NOTE"], 2)
+		elseif part.id == "cursor" then
+			buildCursor(view, f, card, part)
 		end
 	end
 	statusLine(card)
@@ -1191,6 +1231,7 @@ local function refreshVigil(f)
 		if explain == nil then explain = ns.Config.VIGIL_DEFAULTS.explain.enabled end
 		f.vigilExplain.control:SetOn(explain == true, true)
 	end
+	if f.vigilCursor then refreshCursor(f) end
 end
 
 local SIGNALS = "account.settings.signals."

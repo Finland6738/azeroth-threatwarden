@@ -153,10 +153,18 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
   and none while the monitor, the tracker or the plate has a fresh one (SPEC-11 CT-04); settings: on/off, offset X/Y,
   font size, opacity; the wiki.
 - Done when:
-  - [ ] The label never shows out of combat, never shows a number the threat list would not show, and costs nothing
+  - [x] The label never shows out of combat, never shows a number the threat list would not show, and costs nothing
     while hidden.
 - Tests: `test_cursor_threat.lua`; additions to `test_settings.lua`, `test_config.lua`.
 - Real client: the label over mobs in a dungeon pull, with UI scale changes.
+- *Done (2026-12-12)*: the switch `cursorthreat` (off), `Data/MouseThreat.lua` (the four sources, at most one own read
+  every 0.2 s, `Listen` for `UPDATE_MOUSEOVER_UNIT`), the module's `UI/CursorThreat.lua` (the label, the tick
+  `vigil.cursor` only with an enemy under the pointer), the group in the *Vigilwarden* card (on/off and four sliders,
+  their reasons in `SettingsWhy.lua`, 34 controls), 7 texts in the 25 languages. Two choices beyond the specification:
+  a tank that holds the mob costs a second call (the lead, as the plates do) inside the same 0.2 s, since without it the
+  label would say *Unknown*; and the game event is registered by the core module, not by the view (a `UI/` file calls
+  no game API). `test_settings.lua` and `test_config.lua` needed no change: the keys and ranges came with M20.3. Not
+  verified in the game: the event when the pointer leaves a mob, the label over a real pull and with another UI scale.
 
 ### M20.6 — The game icon flashes on critical alerts
 - Branch: `step/m20-6-alert-flash`

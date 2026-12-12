@@ -181,7 +181,7 @@ ogni step: prima del rilascio le due cartelle sono sempre dello stesso commit. L
 | `ns.Config` (`Get`, `Set`, `VIGIL_DEFAULTS`), `ns.Bus`, `ns.Features`, `ns.OnEnable`, `ns.Scheduler`, `ns.L` | impostazioni, eventi, interruttori, avvio al login, tick, testi |
 | `ns.Theme`, `ns.Widgets`, `ns.Assets` | colori, font, tooltip, icone di stato: gli stessi del core |
 | `ns.Settings.OnDisabledHover` (§3.6) | il modulo scrive qui la sua funzione |
-| `ns.MouseThreat.Read()` (§4.2) | la threat del giocatore sul `mouseover` |
+| `ns.MouseThreat.Read()`, `Enemy()`, `Listen(fn)`, `Changed()`, `Reset()` (§4.2) | la threat del giocatore sul `mouseover`, l'evento `UPDATE_MOUSEOVER_UNIT` |
 | `ns.Compat.CursorPosition`, `ns.Compat.UIParent`, `ns.Compat.FlashClient` (§5) | le sole chiamate al gioco, attraverso Compat |
 
 La vista che il modulo registra è una tabella `{ Refresh(), Active(), DebugLines() }`, come quella di Plateswarden:
@@ -401,7 +401,7 @@ mode, percent, state, reason }`. Cerca la fonte in quest'ordine e si ferma alla 
 | `monitor` | il `mouseover` è il mob monitorato: la stessa chiave (`"mob:" .. GUID`) o, con il GUID segreto, `UnitIsUnit` dove `Compat.Unit.CanCompare` lo permette. Si usano la riga e lo stato mostrato dal monitor | 0 |
 | `tracker` | un mob del tracker con la riga del giocatore letta da meno di 1 s | 0 |
 | `plate` | la sua targa ha una lettura propria del giocatore da meno di 1 s (SPEC-10 §15.2) | 0 |
-| `own` | altrimenti, `Compat.Threat.Read("player", "mouseover", record)` | 1 |
+| `own` | altrimenti, `Compat.Threat.Read("player", "mouseover", record)`; se il giocatore tiene il mob da tank, anche `ReadLead`, come le targhe (M20.5: senza, il margine non si conosce e l'etichetta direbbe sempre *Unknown*) | 1 (2 per il tank che tiene) |
 
 - **CT-04** MUST: al più **una lettura ogni 0,2 s** (5 al secondo), solo mentre il puntatore è su un nemico e solo se
   nessuna fonte è fresca. È fuori dai budget a turno del tracker (40 per tick, SPEC-07 §1) e delle targhe (20 per tick,
@@ -448,7 +448,7 @@ nasconde.
 ### 4.5 Il passo e il costo
 
 - Fuori dal combattimento: nessun evento, nessun tick, nessun `OnUpdate`, nessun frame prima del primo uso.
-- A `COMBAT_STARTED` si registra `UPDATE_MOUSEOVER_UNIT` (sistema `Unit`, senza argomenti), che dice solo *il mouseover
+- A `COMBAT_STARTED` la vista chiede a `MouseThreat.Listen` di registrare `UPDATE_MOUSEOVER_UNIT` (sistema `Unit`, senza argomenti), che dice solo *il mouseover
   è cambiato*. Con un nemico sotto il puntatore parte il tick `vigil.cursor` a 5 Hz (`Scheduler.Start`, `combat =
   true`), che rilegge e si ferma da solo quando il `mouseover` non c'è più: lasciare un mob verso il vuoto può non dare
   l'evento **[da provare in gioco]**.

@@ -4,12 +4,12 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 30
+local CONTROLS = 34
 
 -- every part with a card of its own on, so that every control exists
 local function on(M)
 	M.features = { vigilwarden = true, explain = true, plates = true, platethreat = true, callicons = true,
-		classadvice = true, tactics = true }
+		classadvice = true, tactics = true, cursorthreat = true }
 end
 
 local function ATW() return AzerothThreatwarden end
@@ -175,6 +175,16 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		says(TACTIC_IDS, "WHY_OFF_COACH")
 	end)
 
+	it("says the threat near the cursor is off, on its four sliders, and nothing with it on", function()
+		local ids = { "cursorX", "cursorY", "cursorSize", "cursorOpacity" }
+		local _, view = open()
+		says(ids, "WHY_OFF_CURSOR")
+		nothingLeftOut(view)
+		set("account.settings.vigil.cursor.enabled", true)
+		view:Refresh()
+		for _, id in ipairs(ids) do falsy(Settings().IsOff(entry(id).control), id) end
+	end)
+
 	it("says there is no profile to copy into or reset", function()
 		ATW().Profiles.Active = function() return nil end
 		local _, view = open()
@@ -186,11 +196,11 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		open()
 		local lines = Why().DebugLines()
 		eq(#lines, 1)
-		contains(lines[1], "explain: 30 controls registered,")
+		contains(lines[1], "explain: 34 controls registered,")
 		contains(lines[1], "0 without a reason")
 		local all = table.concat(ATW().Vigil.DebugLines(), "\n")
 		contains(all, "part explain: on")
-		contains(all, "explain: 30 controls registered")
+		contains(all, "explain: 34 controls registered")
 	end)
 
 	it("has its switch on the Vigilwarden card, and stops with it", function()

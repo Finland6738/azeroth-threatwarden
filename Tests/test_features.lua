@@ -18,7 +18,7 @@ local function A() return AzerothThreatwarden end
 -- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17. `coachflee` and
 -- `coachpet` (M20.2) stay off until M20.R (v1.1.0), and `coachflee` only with the number of *humanoid* of P16; so does
 -- `vigilwarden` (M20.3).
-local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "callicons", "classadvice", "coach", "coachflee", "coachpet", "explain", "export", "heatmap",
+local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "callicons", "classadvice", "coach", "coachflee", "coachpet", "cursorthreat", "explain", "export", "heatmap",
 	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,

@@ -54,6 +54,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/PreAggro.lua",
 			"AzerothThreatwarden/Data/PlateThreat.lua",
 			"AzerothThreatwarden/Data/CallIcons.lua", "AzerothThreatwarden/Data/Vigil.lua",
+			"AzerothThreatwarden/Data/MouseThreat.lua",
 			"AzerothThreatwarden/Data/Abilities.lua", "AzerothThreatwarden/Data/AbilityBook.lua",
 			"AzerothThreatwarden/Data/CastWatch.lua",
 			"AzerothThreatwarden/Data/Alerts.lua", "AzerothThreatwarden/Data/CoachSigns.lua", "AzerothThreatwarden/Data/CoachRules.lua",
@@ -85,6 +86,7 @@ describe("loading the addon", function()
 			-- the module of the comforts (ADR 0031), refused while its switch is off
 			"AzerothThreatwarden_Vigilwarden/Module.lua", "AzerothThreatwarden_Vigilwarden/UI/Vigil.lua",
 			"AzerothThreatwarden_Vigilwarden/UI/SettingsWhy.lua",
+			"AzerothThreatwarden_Vigilwarden/UI/CursorThreat.lua",
 		})
 	end)
 

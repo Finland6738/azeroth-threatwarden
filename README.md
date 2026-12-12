@@ -191,7 +191,7 @@ machine-translated and waiting for the review of a native speaker, each with a
 [design preview](docs/specs/mockups/previews/README.md#languages). Thai, Hebrew, Arabic and Hindi are left out,
 because the game's text engine cannot draw them correctly. Milestones M1 to M19 are built and released, and the M0
 probe is written. Next on the roadmap is `v1.0.0`; after it, the milestones M20–M22 add a companion module,
-[*Vigilwarden*](docs/wiki/Vigilwarden.md) (not released yet: so far one switched-off comfort, the reasons of the settings you cannot change), with distance bands to enemies built from the game's range answers
+[*Vigilwarden*](docs/wiki/Vigilwarden.md) (not released yet: so far two switched-off comforts, the reasons of the settings you cannot change and your threat next to the pointer), with distance bands to enemies built from the game's range answers
 ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), and M23 a Settings switch for every
 feature. The full history is in the
 [changelog](CHANGELOG.md).
@@ -220,7 +220,7 @@ What that means in practice:
 - The default thresholds (Warning 82 %, Danger 91 %) and the reading rate are provisional until the probe has run.
 - Whether two players really see the same call icon on the same mob has not been tried.
 - Two finished parts stay switched off until their checks: the *Pull in* time per mob and the pre-aggro count.
-- The parts of M20 built so far (two Coach signals, the Vigilwarden module and its explanations of disabled settings) are switched off until `v1.1.0`.
+- The parts of M20 built so far (two Coach signals, the Vigilwarden module, its explanations of disabled settings and your threat near the cursor) are switched off until `v1.1.0`.
 - The raid frame marks of the heatmap are off by default; turn them off if the game reports a blocked action.
 
 Everything else: [Limits and Compatibility](docs/wiki/Limits-and-Compatibility.md).

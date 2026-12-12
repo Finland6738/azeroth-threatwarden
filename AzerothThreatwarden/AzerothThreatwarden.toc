@@ -94,6 +94,7 @@ Data\PreAggro.lua
 Data\PlateThreat.lua
 Data\CallIcons.lua
 Data\Vigil.lua
+Data\MouseThreat.lua
 Data\Abilities.lua
 Data\AbilityBook.lua
 Data\CastWatch.lua

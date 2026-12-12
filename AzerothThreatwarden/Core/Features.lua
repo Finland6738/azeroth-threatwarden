@@ -76,6 +76,9 @@
 --   explain          disabled settings explain why (SPEC-11 §3.6): the part *explain* of Vigilwarden gives the reason of a
 --                    disabled control (UI/SettingsWhy.lua). Effective only with `vigilwarden`; off, no line is added
 --                    anywhere and no card has its switch   M20.4, off until M20.R (v1.1.0)
+--   cursorthreat     your threat near the cursor (SPEC-11 §4): the part *cursor* of Vigilwarden draws it from
+--                    Data/MouseThreat.lua. Effective only with `vigilwarden`; off, no label, event, tick or read, and no
+--                    card has its controls   M20.5, off until M20.R (v1.1.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -108,6 +111,7 @@ local Features = {
 	coachpet = false,
 	vigilwarden = false,
 	explain = false,
+	cursorthreat = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
