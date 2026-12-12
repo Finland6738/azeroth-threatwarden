@@ -206,7 +206,8 @@ moderno, non una prova per Forever. Perciò:
   combattimento per **ogni** unità, anche un membro del gruppo. Nulla di M21 ne ha bisogno (il pannello è solo fuori
   dal combattimento);
 - **P19** prova gli ostili e **P20** gli amici; l'ipotesi di §12, *per un amico valgono anche in combattimento*, è la
-  più debole. Un'apertura passa da [Q148](SPEC-09-risks-open-questions.md).
+  più debole. La regola è **decisa dal proprietario** il 2026-12-12
+  ([Q148](SPEC-09-risks-open-questions.md)).
 
 ### 2.6 Interruttore, Compat, diagnostica, costo
 
@@ -775,7 +776,7 @@ in `redgreen` chiaro arancio e rosso si confondono per un deuteranope, e il live
 
 | Percorso | Tipo | Predefinito | Intervallo | Controllo (chiave, `enUS` / `itIT`) | Step |
 |---|---|---|---|---|---|
-| `settings.vigil.proximity.enabled` | booleano | `false` (Q147) | — | `VIGIL_NEAR` *Enemies near their aggro radius* / *Nemici vicini al raggio di aggro* | M21.5 |
+| `settings.vigil.proximity.enabled` | booleano | `false` (deciso, Q147) | — | `VIGIL_NEAR` *Enemies near their aggro radius* / *Nemici vicini al raggio di aggro* | M21.5 |
 | `settings.vigil.proximity.solo` | booleano | `false` | — | `VIGIL_NEAR_SOLO` *Also when alone* / *Anche da soli* | M21.5 |
 | `settings.vigil.proximity.offset` | intero | `0` | −10…10, passo 1 | `VIGIL_NEAR_OFFSET` *Correct the estimated radius* / *Correggi il raggio stimato* | M21.5 |
 | `settings.vigil.proximity.sound` | booleano | `false` | — | `VIGIL_NEAR_SOUND` *Sound when an enemy may pull* / *Suono quando un nemico potrebbe attaccare* | M21.5 |

@@ -101,7 +101,7 @@ All notable changes to this project are documented here. The format follows
   of a ghost and the click on a row to target the mob, with the rules of the addon's first protected frames; the settings
   (SPEC-02 §3.22, no new schema), the Bus events, the cost limits measured against today's budgets and the tests of each
   step. Design previews `vigil-panel` and `vigil-mark` in the three themes. New SPEC-09 questions Q147 (what is on by
-  default) and Q148 (no item or interaction question in combat about any unit). No addon code changes.
+  default) and Q148 (no item or interaction question in combat about any unit), both accepted by the owner on 2026-12-12. No addon code changes.
 
 ## [0.20.0] - 2026-12-12
 

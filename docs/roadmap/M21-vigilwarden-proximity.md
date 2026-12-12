@@ -74,7 +74,7 @@ registered and nothing is drawn.
   no source and is not used. New questions **Q147** (what is on by default) and **Q148** (no item or interaction question
   in combat about **any** unit: the library refuses them for friends, not for enemies, the opposite of what we expected).
   *Reset settings* measured: 982 000 of 1 000 000 instructions, about 2 000 for each setting that changes; the plan to
-  stay inside is in SPEC-11 §13.3. Specification only.
+  stay inside is in SPEC-11 §13.3. Specification only. The owner accepted Q147 and Q148 as proposed on 2026-12-12.
 
 ### M21.2 — Probe check P19: range answers on enemy nameplates
 - Branch: `step/m21-2-probe-p19`
@@ -210,7 +210,7 @@ registered and nothing is drawn.
 - Depends on: M21.8
 - Spec: SPEC-08 §4
 - Scope: `docs/checklists/M21.md` (P19; every *Real client* line of M21.3–M21.8; questions Q128–Q132, Q135, Q137,
-  Q138, Q147, Q148) and the checklists index.
+  Q138) and the checklists index.
 - Done when:
   - [ ] `M21.md` covers every *Real client* line of M21.2–M21.8.
 - Real client: the checklist is for the owner to run, after `v1.0.0`.
