@@ -91,6 +91,18 @@ All notable changes to this project are documented here. The format follows
   copy, the two Coach signals, Vigilwarden in the AddOns list, the explanations, the label near the cursor, the flashing
   icon and the open questions. For the owner, after `v1.0.0`; **not run**.
 
+### Documentation
+
+- M21.1: specification of the **distance bands** and of Vigilwarden's **proximity to the aggro radius** (SPEC-11 §2,
+  §6–§10): the range questions (abilities, a table of items from 5 to 45 yd and two interactions per race, numbers taken
+  from LibRangeCheck-3.0, MIT, credited in `docs/third-party.md`), never an exact distance or a position; which mobs count;
+  the **estimated** aggro radius with its formula; *Far*, *Careful*, *May pull* and *Unknown*; the panel in points with its
+  words and colours for every palette; the mark on one nameplate, out of combat only (SPEC-10 §17); the rest guard, the line
+  of a ghost and the click on a row to target the mob, with the rules of the addon's first protected frames; the settings
+  (SPEC-02 §3.22, no new schema), the Bus events, the cost limits measured against today's budgets and the tests of each
+  step. Design previews `vigil-panel` and `vigil-mark` in the three themes. New SPEC-09 questions Q147 (what is on by
+  default) and Q148 (no item or interaction question in combat about any unit). No addon code changes.
+
 ## [0.20.0] - 2026-12-12
 
 ### What you get

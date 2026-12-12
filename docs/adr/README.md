@@ -54,7 +54,7 @@ detailed design is in the [specification](../specs/README.md) (Italian); how the
 | [0028](0028-the-wiki-is-in-english-only.md) | The wiki is in English only (amends ADR 0009, point 4) | accepted (owner's decision of 2026-12-08) |
 | [0029](0029-each-interface-language-draws-with-a-font-that-covers-its-script.md) | Each interface language draws with a font that covers its script (amends ADR 0009, points 1 and 2) | accepted (owner's decision of 2026-12-09, written in M19.1; to verify in the game: P18) |
 | [0030](0030-the-readme-is-in-english-only.md) | The README is in English only (amends ADR 0009, point 4, and ADR 0028) | accepted (owner's decision of 2026-12-09) |
-| [0031](0031-distance-bands-to-enemies-and-the-vigilwarden-module.md) | Distance bands to enemies from the game's range answers, and the Vigilwarden module (amends ADR 0003's notes; supersedes the *no enemy distance* rules as far as bands go) | accepted (owner's decision of 2026-12-10, written in the plan of M20–M22; folder name and title to confirm, Q127; to verify in the game: P19, P20) |
+| [0031](0031-distance-bands-to-enemies-and-the-vigilwarden-module.md) | Distance bands to enemies from the game's range answers, and the Vigilwarden module (amends ADR 0003's notes; supersedes the *no enemy distance* rules as far as bands go) | accepted (owner's decision of 2026-12-10, written in the plan of M20–M22; folder name and title to confirm, Q127; updated 2026-12-12, M21.1: no item or interaction question in combat about any unit, Q148; to verify in the game: P19, P20) |
 
 ## Writing a new ADR
 

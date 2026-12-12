@@ -13,6 +13,8 @@
 > *2026-12-06*: per la decisione del proprietario D61 ([Q82](SPEC-09-risks-open-questions.md)) il consiglio sopra il
 > nome va su **ogni** targa in WARNING o DANGER (§15.7, PT-08; costruito da M15.7); §16 (le icone di chiamata, D62,
 > milestone [M18](../roadmap/M18-call-icons.md)) è scritto in **M18.1** (2026-12-07), con la domanda del probe **P17**.
+> §17 (il segno della vicinanza, milestone [M21](../roadmap/M21-vigilwarden-proximity.md)) è scritto in **M21.1**
+> (2026-12-12).
 
 Threatwarden disegna le **sue** targhe per i nemici al posto di quelle del gioco: la barra della vita, il nome, il
 livello, l'icona di classificazione su un dischetto a cavallo del bordo sinistro, il marker del raid, il segno del
@@ -172,6 +174,9 @@ toccato in qualsiasi altro modo.
   anche senza gli eventi di visualizzazione; la vista disegna una barra solo finché li chiede lei
   (`Plates.castsWanted`, l'impostazione `plates.cast`) e, quando l'impostazione cambia, ridisegna o toglie le barre
   delle targhe mostrate (nessun `PLATE_CAST_ENDED` le toglie, perché i cast restano registrati per la sorveglianza).
+  *M21.1*: un quarto consumatore, `vigil` (`Data/Proximity.lua`, [SPEC-11 §6.4](SPEC-11-vigilwarden.md#64-i-dati-dataproximitylua-nel-core-m214)),
+  solo fuori dal combattimento e mentre la vicinanza si legge; usa `PLATE_ADDED`, `PLATE_REMOVED` e `PLATE_CHANGED`,
+  senza eventi di visualizzazione e anche con *Plateswarden* spento o tolto.
 - **Eventi di base** (con un consumatore qualsiasi): `NAME_PLATE_UNIT_ADDED(unitToken)`,
   `NAME_PLATE_UNIT_REMOVED(unitToken)`, `UNIT_FACTION(unitTarget)`, `UNIT_FLAGS(unitTarget)`,
   `UNIT_CLASSIFICATION_CHANGED(unitTarget)`, `PLAYER_ENTERING_WORLD` (rifà la spazzata e rilegge il tipo di istanza
@@ -378,6 +383,7 @@ spazio visibile.
 | **Segno del bersaglio** | una linea di 2 pt sotto la barra, `x 0…120`, `y 11…13` | `accent` del tema; nessun bordo, nessun bagliore, la trasparenza delle altre targhe non cambia |
 | **Barra di cast (M14.6)** | `x 0…120`, `y 14…24`; icona 10 × 10 dentro a sinistra; nome centrato; lucchetto 8 × 8 dentro a destra | riempimento `plate-cast`, o `plate-cast-locked` con il lucchetto per *non interrompibile*; nome `PlateLevel` in `text-1` con l'alone |
 | **Consiglio (M15)** | centrato, `y −27…−15`, una riga, largo al più 140 | l'icona `coach` e la forma corta nel token del badge (§15.7), su ogni targa in WARNING o DANGER (M15.7); vuoto in M14 |
+| **Segno della vicinanza (M21)** | dischetto Ø 16 con il centro a `x 132`, `y 5`, segno 12 × 12 | `near-careful` o `near-may` (valori scuri) su `plate-disc`; solo fuori dal combattimento, al più su una targa (§17) |
 
 - **Grandezza** (`plates.size`, §10): *Small* scala 0,8, *Medium* 1, *Large* 1,25, applicata al nostro frame.
 - **Forma *non nota*** della vita: barra senza riempimento, sfondo con il tratteggio del token `plate-unknown`, `?` in
@@ -1193,6 +1199,7 @@ al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
 | `settings.plates.riskColour` | booleano | spento | *Colour health by threat risk* (§15.6) | M15.4 |
 | `settings.plates.compact` | booleano | spento | *Compact badge*: solo l'icona (§15.5) | M15.4 |
 | `settings.plates.advice` | booleano | acceso | *Advice above the name* (§15.7) | M15.5 |
+| `settings.plates.vigilMark` | booleano | spento | *Mark the nearest aggro risk* (§17) | M21.6 |
 
 - **Nessuno schema nuovo**, come §10 e [SPEC-02 §3.18](SPEC-02-data-model-storage.md#318-le-chiavi-di-plateswarden-m147):
   chiavi nuove in `Config.PLATES_DEFAULTS`, fuori dai profili per ruolo (sono preferenze di vista).
@@ -1630,3 +1637,42 @@ Il secondo di §16.12 con 10 mob sciolti e 10 cambi di chi li tiene, misurato of
   sullo stesso mob sciolto; l'icona va via quando il tank riprende il mob; nessuna icona senza un tank designato;
   l'icona si legge fra molte targhe e a 12 punti nel Dungeon Focus; nessuna si confonde con un marker del raid; il
   glossario detto ad alta voce in un gruppo.
+
+## 17. Il segno della vicinanza (M21.6)
+
+Scritto in **M21.1** (2026-12-12, issue [#208](https://github.com/Finland6738/azeroth-threatwarden/issues/208)). Che cosa
+vuol dire, chi lo sceglie e quando sono in [SPEC-11 §7](SPEC-11-vigilwarden.md#7-il-segno-sulla-targa-208-m216):
+**Vigilwarden calcola** (i dati sono nel core), **Plateswarden disegna**.
+
+### 17.1 Lo spazio e l'aspetto
+
+| Parte | Misura, dall'angolo in alto a sinistra della barra (§7.1) |
+|---|---|
+| dischetto | Ø **16**, centro a `x 132`, `y 5`, token `plate-disc`, senza anello |
+| segno | **12 × 12** al centro: `near-careful` (anello pieno a metà) o `near-may` (disco con la punta ritagliata), nei token con lo stesso nome, sempre nei valori **scuri** della tavolozza: una targa sta sul mondo, non su una finestra (§7.2); il colore è `Theme.Color(token, "nebula")`, riletto a `THEME_CHANGED` per la tavolozza |
+| *Words only* | al posto del segno la parola (`VIGIL_STATE_CAREFUL`, `VIGIL_STATE_MAY`) in `PlateLevel`, da `x 126`, larga al più 92, con l'alone in `bg` come gli altri testi; senza dischetto |
+
+- Nessun numero, nessuna distanza, nessun suono, nessuna animazione. La grandezza segue `plates.size`.
+- **Perché lì**: è il posto del testo della threat (§15.4, `x 122…194`), che c'è **solo in combattimento**; il segno
+  c'è **solo fuori**. Non copre il badge (a sinistra del dischetto), il consiglio né l'icona di chiamata (sopra il nome),
+  il segno del bersaglio e la barra di cast (sotto). L'anteprima `vigil-mark` lo mostra fra quei posti, tratteggiati
+  ([mockups/previews](mockups/previews/README.md#vigilwarden-planned)).
+- **NM-01** MUST: a `COMBAT_STARTED` il segno si toglie **prima** che le parti della threat si disegnino, qualunque sia
+  l'ordine degli ascoltatori: la vista lo nasconde anche da sé, senza aspettare `VIGIL_MARK_CHANGED`.
+- **NM-02** MUST: al più **una** targa segnata; un `VIGIL_MARK_CHANGED` toglie il segno dalla targa di prima, e
+  `PLATE_REMOVED` dalla targa che se ne va. Un token senza una targa dell'addon (targa del gioco, riquadro non trovato)
+  non ha segno: non si sceglie un altro mob.
+
+### 17.2 Modulo, impostazione, costo, test
+
+- File nuovo `AzerothThreatwarden_Plateswarden/UI/NearMark.lua`, dopo `UI/CallIcon.lua` nel TOC; il frame del segno nasce
+  alla prima targa segnata. **`Plates.MODULE_API` passa da 2 a 3** in M21.6: il modulo ascolta un evento che un core più
+  vecchio non manda.
+- Il core dice se c'è: `ns.Proximity.Marked()` alla prima accensione, poi `VIGIL_MARK_CHANGED`.
+- Impostazione `settings.plates.vigilMark` (spenta) nella card, dopo le icone di chiamata, solo con Vigilwarden caricato e
+  gli interruttori `rangebands` e `proximity`; i motivi quando è disattivata sono in
+  [SPEC-11 §6.7](SPEC-11-vigilwarden.md#67-comportamento-impostazioni-suono).
+- **Costo**: un cambio di segno al più 2 000 istruzioni e 0 byte dopo il riscaldamento; il secondo di §11 non cambia
+  (è in combattimento).
+- Test: `test_plate_mark.lua` e le aggiunte di [SPEC-11 §13.4](SPEC-11-vigilwarden.md#134-test-per-step).
+- **[da provare in gioco]**: il segno si legge fra molte targhe; non si confonde con un marker del raid; è la targa giusta.

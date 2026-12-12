@@ -15,6 +15,7 @@ licence text.
 | [Fonts](#fonts-azeroththreatwardenmediafonts) | Outfit, JetBrains Mono, Orbitron; Noto Sans and Noto Sans JP for the languages of other scripts | yes |
 | [Textures and icons](#textures-and-icons-azeroththreatwardenmedia) | drawn from code for this addon | yes |
 | [Logos](#logos-azeroththreatwardenmedia) | the addon's logo, the NEBULA logos | yes |
+| [Facts taken from other projects](#facts-taken-from-other-projects) | the range of some items and of the interactions (from M21.3) | as numbers, with their source |
 | [Game art](#game-art) | none copied | — |
 | [Documentation images](#documentation-images) | design previews, CurseForge gallery, animated tour | no |
 | [Development tools](#development-tools) | what builds, tests and packages the addon | no |
@@ -77,6 +78,15 @@ covered by the GPL-3.0.
 | `nebula_dark_256.tga`, `nebula_light_256.tga` | `assets/nebula-logo-dark.png`, `assets/nebula-logo-light.png`, the logos of the Italian guild NEBULA | **used with the guild's permission** for the credits; not covered by the GPL-3.0 grant for any other use |
 
 The `assets/` folder holds the source pictures only and is never part of the package.
+
+## Facts taken from other projects
+
+| What | Source | Licence, as the source states it | Where |
+|---|---|---|---|
+| the range in yards of the items and interactions that the distance bands ask about ([SPEC-11 §2.3](specs/SPEC-11-vigilwarden.md#23-la-tabella-degli-oggetti-e-delle-interazioni)) | LibRangeCheck-3.0, <https://github.com/WeakAuras/LibRangeCheck-3.0> (minor version 39, read on 2026-12-12) | MIT License, Copyright (c) 2023 The WoWUIDev Community (its `LICENSE` file) | planned: `AzerothThreatwarden/Data/RangeBands.lua` (M21.3) |
+
+Only numbers are taken (item identifiers, ranges, interaction indices); no code of the library is copied and the library
+is not embedded. The file that holds the table names the source and the licence in its header.
 
 ## Game art
 

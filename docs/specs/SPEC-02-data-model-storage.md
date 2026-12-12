@@ -113,7 +113,7 @@ lo **schema 1** qui sotto è quello che M1.5 realizza; nessuna chiave dipende da
 | `db.sessions` | registrazioni (§4), la più vecchia prima; il contenuto lo controlla `Data/Storage.lua` | M4 (schema 4, §3.7) |
 | `db.profiles` | i tre profili per ruolo (`tank`, `healer`, `damager`), §3.11 | M8 (schema 7) |
 | `db.corrupt` | tabelle danneggiate messe da parte (§3.4) | M1 |
-| `char.schema`, `char.ui` | finestra: aperta, blocco, scala, posizione, dimensioni, ultima scheda; finestra del replay (M5, §3.9); finestra dei mob (M11.1b, §3.14) | M1 (schema 1), M5 (schema 2, §3.9) |
+| `char.schema`, `char.ui` | finestra: aperta, blocco, scala, posizione, dimensioni, ultima scheda; finestra del replay (M5, §3.9); finestra dei mob (M11.1b, §3.14); pannello di Vigilwarden (M21.5, §3.22) | M1 (schema 1), M5 (schema 2, §3.9) |
 | `char.profile` | profilo attivo, scelta dal ruolo, ultimo ruolo (§3.11) | M8 (schema 3) |
 
 Ogni milestone che cambia la forma dei dati alza lo schema di uno con una migrazione (DAT-20); il numero esatto lo
@@ -564,6 +564,7 @@ settings* le riporta ai predefiniti.
 | `settings.plates.advice` | booleano | `true` | — (M15.5, SPEC-10 §15.7) |
 | `settings.plates.callIcons` | booleano | `true` | — (M18.6, [SPEC-10 §16.10](SPEC-10-nameplates.md#1610-impostazioni-card-e-comando)) |
 | `settings.plates.callIconsWindow` | booleano | `true` | — (M18.6, SPEC-10 §16.10) |
+| `settings.plates.vigilMark` | booleano | `false` | — (M21.6, [SPEC-10 §17](SPEC-10-nameplates.md#17-il-segno-della-vicinanza-m216)) |
 
 Le ultime tre righe le fissa **M15.1** (2026-12-03, [SPEC-10 §15.11](SPEC-10-nameplates.md#1511-impostazioni-card-e-comando)),
 da realizzare in M15.4 e M15.5 allo stesso modo: chiavi nuove in `Config.PLATES_DEFAULTS`, nessuno schema nuovo,
@@ -638,6 +639,33 @@ fuori dai profili per ruolo; i predefiniti in `Config.VIGIL_DEFAULTS`, gli inter
   settings* riporta tutto ai predefiniti. Togliere il modulo dalla lista AddOns non tocca le chiavi.
 - Non si salvano: la threat sul mob sotto il cursore, il suo GUID, il tempo dell'ultimo lampeggio. M21 e M22 aggiungono
   le loro tabelle allo stesso modo.
+
+### 3.22 Le chiavi della vicinanza (M21)
+
+Fissate in **M21.1** ([SPEC-11 §6.7](SPEC-11-vigilwarden.md#67-comportamento-impostazioni-suono)). Quelle di
+`settings.vigil` si scrivono **tutte** in **M21.4**, anche con gli interruttori `proximity`, `restguard` e `clicktarget`
+spenti, in `Config.VIGIL_DEFAULTS` (che oggi ha solo `enabled`, `explain`, `cursor` e `flash`) e, per l'intervallo, in
+`Config.VIGIL.offset`. Per **account**, fuori dai profili; la posizione per **personaggio**.
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.vigil.proximity` | tabella | `{}` | — | |
+| `settings.vigil.proximity.enabled` | booleano | `false` | — | la vicinanza al raggio di aggro stimato |
+| `settings.vigil.proximity.solo` | booleano | `false` | — | anche da soli, fuori dalle istanze |
+| `settings.vigil.proximity.offset` | intero | `0` | −10…10 | lo scarto del raggio stimato, in iarde |
+| `settings.vigil.proximity.sound` | booleano | `false` | — | il suono di *May pull* |
+| `settings.vigil.proximity.ghost` | booleano | `true` | — | la riga del fantasma (usata da M21.7) |
+| `settings.vigil.rest` | tabella | `{}` | — | |
+| `settings.vigil.rest.enabled` | booleano | `true` | — | la guardia del riposo (usata da M21.7) |
+| `settings.vigil.rest.inns` | booleano | `false` | — | anche nei luoghi di riposo |
+| `settings.vigil.click` | tabella | `{}` | — | |
+| `settings.vigil.click.enabled` | booleano | `true` | — | il clic per il bersaglio (usata da M21.8) |
+| `settings.plates.vigilMark` | booleano | `false` | — | il segno sulla targa (M21.6, §3.18) |
+| `char.ui.vigil` | tabella | `{}` | — | (M21.5) |
+| `char.ui.vigil.pos` | posizione | nessuno | come `char.ui.mobs.pos` (§3.14) | dove il giocatore ha messo il pannello; `/atw reset` la toglie |
+
+- **Nessuno schema nuovo**, come §3.21, con la stessa copia in profondità e le stesse regole sui valori sbagliati.
+- Non si salvano: fasce, raggi, stati, righe, token, il tempo da cui il giocatore è fermo, l'ultimo suono, il mob segnato.
 
 ## 4. Sessioni registrate (schema 4, M4)
 

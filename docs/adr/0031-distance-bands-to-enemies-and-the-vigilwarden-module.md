@@ -98,5 +98,12 @@ and Plateswarden. #215 was closed as not wanted.
   module and `JoinModule` refuses it while that is off (`ns.moduleState[folder]` is `off`); Plateswarden has none. The
   folder is in the repository and not in the release package (`ignore` in `.pkgmeta`, `HELD` in `tools/check_package.py`)
   until M20.R.
+- Update 2026-12-12 (M21.1): the specification is complete (SPEC-11 §2, §6–§10). LibRangeCheck-3.0 is MIT (checked in
+  its repository) and has a branch for WoW Forever; its range table is the source of ours, numbers only. Two corrections:
+  the global `IsItemInRange` is not in the dump, only `C_Item.IsItemInRange`; and that library refuses the item and
+  interaction questions in combat for units the player can **not** attack and allows them for the others, the opposite of
+  the expectation in *Context*. Point 3 is kept and made wider: in combat `Compat` asks them about **no** unit at all, a
+  group member included, until P19 and P20 answer (SPEC-09 Q148). The click to target brings the addon's first protected
+  frames: the panel that holds them is never anchored to another window of the addon, which would become protected too.
 - Not verified in the game yet: whether the range answers come on hostile nameplate units in WoW Forever, in and out
   of combat, whether they are secret, and whether the blocked-action popup appears (P19).

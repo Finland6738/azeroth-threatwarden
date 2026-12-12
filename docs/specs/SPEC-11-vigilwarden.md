@@ -1,15 +1,15 @@
 # SPEC-11: Fasce di distanza e *Vigilwarden*
 
-- Stato: **Bozza** (2026-12-10, piano di M20–M22); §3–§5 completate in **M20.1** (2026-12-12). Le sezioni marcate
-  **[da completare in M21.1]** o **[da completare in M22.1]** le chiude lo step di specifica della loro milestone; le
-  righe che aspettano il probe sono marcate **[probe P19]** o **[probe P20]**.
+- Stato: **Bozza** (2026-12-10, piano di M20–M22); §3–§5 completate in **M20.1**, §2 e
+  §6–§10 in **M21.1** (2026-12-12). Le sezioni marcate **[da completare in M22.1]** le chiude lo step di specifica della
+  sua milestone; le righe che aspettano il probe sono marcate **[probe P19]** o **[probe P20]**.
 - Origine: la revisione di due addon MIT, GoodRange (v0.13.0) e Reach (1.0.0), del 2026-12-10 (solo idee, nessun codice
   copiato), diventata le issue [#206](https://github.com/Finland6738/azeroth-threatwarden/issues/206)–[#217](https://github.com/Finland6738/azeroth-threatwarden/issues/217).
 - Decisioni del proprietario (2026-12-10, nei commenti delle issue): la **fascia di distanza** dai nemici è approvata
   (#206); un nuovo modulo addon, **Vigilwarden**, accanto a Plateswarden; la divisione delle issue fra core, Vigilwarden
   e Plateswarden (§0); #215 non è voluta. ADR [0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md);
   decisioni [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D66–D67; domande con risposta proposta
-  [SPEC-09 Q126–Q141](SPEC-09-risks-open-questions.md); rischio R25.
+  [SPEC-09 Q126–Q141, Q145–Q148](SPEC-09-risks-open-questions.md); rischio R25.
 - Milestone: [M20](../roadmap/M20-comfort-and-coach.md) (il modulo e i comfort; i segnali nuovi del Coach sono in
   [SPEC-04 §11](SPEC-04-alerts-coach.md#11-segnali-nuovi-del-coach-m20)), [M21](../roadmap/M21-vigilwarden-proximity.md)
   (fasce, vicinanza, riposo, fantasma, clic), [M22](../roadmap/M22-vigilwarden-direction-and-group.md) (direzione e
@@ -41,8 +41,8 @@
 ### 1.1 La fascia (RB-xx, core)
 
 - **RB-01** MUST: una fascia si costruisce **solo** dalle risposte sì/no del gioco a domande di portata:
-  `C_Spell.IsSpellInRange`, `C_Item.IsItemInRange` (e il globale `IsItemInRange`), `CheckInteractDistance`, ciascuna
-  attraverso `Core/Compat.lua` (`Compat.Range`) e controllata contro il dump. La sua categoria è **rilevata**
+  `C_Spell.IsSpellInRange`, `C_Item.IsItemInRange`, `CheckInteractDistance`, ciascuna attraverso `Core/Compat.lua`
+  (`Compat.Range`) e controllata contro il dump. La sua categoria è **rilevata**
   ([ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)).
 - **RB-02** MUST: mai una distanza esatta né una posizione di un nemico. `UnitPosition`, `UnitDistanceSquared`,
   `ClosestUnitPosition`, `GetUnitSpeed` e `C_Minimap` non si chiedono per un nemico (il test dei confini delle API lo
@@ -53,13 +53,14 @@
   risposta**; la fascia si fa con le altre; senza nessuna risposta la fascia è *Unknown* (`DAT-02`, `DAT-03`).
 - **RB-05** MUST: **in combattimento** (il giocatore in combattimento o `InCombatLockdown()`) le domande degli oggetti
   e dell'interazione **non** si fanno a un'unità che non è un membro del gruppo: solo le portate degli incantesimi.
-  Così il popup dell'azione bloccata non può mai venire da noi **[probe P19]**.
+  Così il popup dell'azione bloccata non può mai venire da noi **[probe P19]**. *Precisato in M21.1*: finché P19 e P20 non
+  dicono altro Compat le rifiuta in combattimento per **ogni** unità, anche del gruppo (§2.5).
 - **RB-06** MUST: un incantesimo con una portata minima (per esempio 8–35) limita la fascia solo quando risponde *in
   portata* (allora la distanza è fra il minimo e il massimo); un suo *fuori portata* non dice nulla e non si usa.
 - **RB-07** MUST: se il pavimento supera il soffitto (le portate si misurano da bordo a bordo e la mole del mob le
   sposta) i due si scambiano; mai una fascia vuota.
 - **RB-08** MUST: il modulo della fascia è puro (`Data/RangeBands.lua`, nessun frame), non registra eventi propri oltre
-  a quelli del libro degli incantesimi, non salva nulla e non mette nomi né GUID sul Bus o in `/atw debug`.
+  a quelli che fanno ricostruire le domande (§2.2), non salva nulla e non mette nomi né GUID sul Bus o in `/atw debug`.
 - **RB-09** MUST: con l'interruttore `rangebands` spento nessuna domanda di portata, nessun evento, nessuna sezione in
   `/atw debug`.
 
@@ -91,54 +92,146 @@
 
 ## 2. La fascia di distanza (core, #206, M21)
 
-**[da completare in M21.1]**: la tabella degli oggetti con le loro portate, le distanze dell'interazione per razza,
-i nomi esatti delle funzioni di Compat, le costanti.
+Completata in **M21.1** (2026-12-12); le righe **[probe P19]** aspettano il gioco.
 
-### 2.1 Che cosa si legge (dal dump, build 70170, consultato il 2026-12-10)
+### 2.1 Che cosa si legge (dal dump, build 70170, consultato il 2026-12-12)
 
 | Domanda | Funzione | Firma nel dump | Note |
 |---|---|---|---|
 | un incantesimo del personaggio | `C_Spell.IsSpellInRange(spellIdentifier, targetUnit)` | sistema `Spell` → `inRange` `bool` *nilable* (*nil se la domanda non vale*) | risponde anche in combattimento (attesa: P19); già in Compat per il tooltip degli strumenti (SPEC-04 §9, F8) |
-| un oggetto di portata nota | `C_Item.IsItemInRange(itemInfo, targetToken)`; il globale `IsItemInRange` | sistema `Item` → `result` `bool` *nilable* | il personaggio non deve avere l'oggetto (GoodRange); su un ostile in combattimento atteso il popup dell'azione bloccata (RB-05) |
-| una distanza d'interazione | `CheckInteractDistance(unit, distIndex)` | sistema `PlayerScript` → `result` `bool` non *nilable* | indici 2, 3, 4 (circa 11, 10, 28 yd; correzioni per razza); su un ostile in combattimento come sopra |
-| le portate degli incantesimi | `C_Spell.GetSpellInfo(id)` → `minRange`, `maxRange` | sistema `Spell` | per costruire l'elenco delle domande; ricostruito a `SPELLS_CHANGED` |
+| un oggetto di portata nota | `C_Item.IsItemInRange(itemInfo, targetToken)` | sistema `Item` → `result` `bool` *nilable* | il personaggio non deve avere l'oggetto; serve che il client ne abbia i **dati** (RB-10). Il **globale** `IsItemInRange` **non** è nel dump: non si cerca (corretto in M21.1) |
+| i dati di un oggetto | `C_Item.DoesItemExistByID`, `IsItemDataCachedByID`, `RequestLoadItemDataByID` (tutte `itemInfo`) | sistema `Item` → `bool`, `bool`, nessun risultato | quale oggetto della tabella usa questo client |
+| una distanza d'interazione | `CheckInteractDistance(unit, distIndex)` | sistema `PlayerScript` → `result` `bool` non *nilable* | indici **3** e **4** (§2.3) |
+| le portate degli incantesimi | `C_Spell.GetSpellInfo(id)` → `SpellInfo` con `minRange`, `maxRange`, `spellID` | sistema `Spell`, struttura con i campi nel dump | per costruire le domande |
+| il libro del personaggio | `C_SpellBook.GetNumSpellBookSkillLines`, `GetSpellBookSkillLineInfo` (`itemIndexOffset`, `numSpellBookItems`), `GetSpellBookItemType` (`itemType`, `actionID`, `spellID`); `C_Spell.IsSpellHarmful`, `IsSpellHelpful` | sistemi `SpellBook`, `Spell` | gli incantesimi dannosi (§2.2); `Enum.SpellBookSpellBank.Player` è codice dell'interfaccia: assente, si passa `0` **[probe P19]** |
+| la razza | `UnitRace("player")` → `englishRaceName` | sistema `Unit` | la distanza d'interazione (§2.3) |
 | il combattimento | `InCombatLockdown()`, `UnitAffectingCombat("player")` | `RestrictedActions`, `Unit` | per RB-05 |
 
 `C_Secrets` non ha una previsione per le portate: l'unico controllo è `issecretvalue` su ogni risposta (RB-04).
 
 ### 2.2 Le domande (`Data/RangeBands.lua`)
 
-- **Incantesimi**: gli incantesimi **dannosi** del libro del personaggio con `maxRange > 0`, uno per ogni portata
-  massima diversa (il primo trovato), più quelli con una portata minima (RB-06); ricostruiti a `SPELLS_CHANGED` (come
-  il libro di M16, SPEC-04 §9.8). Per gli amici (§12) gli incantesimi **utili**, allo stesso modo.
-- **Oggetti**: una tabella di identificativi di oggetti per portata in iarde, scritta in M21.3 con la fonte
-  (LibRangeCheck-3.0, MIT: citata nell'intestazione del file e nelle note di licenza); sono fatti del gioco, non codice.
-- **Interazione**: gli indici 2, 3, 4 con le distanze per razza della tabella di M21.1 **[probe P19]**.
-- **L'ordine**: dalla portata più piccola alla più grande; ci si ferma quando il soffitto e il pavimento sono vicini
-  (due domande vicine hanno risposto in modo diverso).
+- **RB-10** MUST: la risposta di un oggetto i cui dati il client non ha ancora è *nessuna risposta*, non *fuori
+  portata*. Quando si costruiscono le domande si chiedono i dati **una volta** per l'oggetto scelto
+  (`RequestLoadItemDataByID`, la stessa richiesta che fa un collegamento in chat); finché non ci sono, quella domanda
+  si salta e la fascia è più larga.
+- **RB-11** MUST: si conta solo un booleano. `true` è *in portata*, `false` *fuori portata*, `nil` e ogni altro
+  valore *nessuna risposta*. (LibRangeCheck tratta `nil` come *fuori portata*; noi no: un *fuori portata* inventato
+  alzerebbe il pavimento e farebbe sembrare un mob più lontano di quanto si sa.)
+- **Una domanda per portata**, dalla più piccola alla più grande, in un elenco riusato `{ range, min, source, id }` con
+  `source` = `spell`, `item` o `interact`. Due fonti a **meno di 2 yd** l'una dall'altra (`RangeBands.MIN_GAP`) sono la
+  stessa domanda: si tiene l'incantesimo, poi l'oggetto, poi l'interazione, e l'altra resta di **riserva**: si chiede
+  solo se la prima non risponde. Oltre **12** domande (`RangeBands.ASK`) si tolgono prima le interazioni, poi gli
+  oggetti con il vicino più prossimo.
+- **Incantesimi**: i **dannosi** del libro del personaggio con `maxRange > 0`, il primo per ogni portata massima; con
+  una portata minima solo se nessun altro ha quella massima (RB-06). Gli **utili** allo stesso modo per gli amici
+  (§12, da M22.4: M21.3 costruisce solo i dannosi).
+- **Oggetti**: la tabella di §2.3; per ogni portata il primo identificativo che `DoesItemExistByID` dice esistere.
+- **Interazione**: gli indici di §2.3 per la razza del personaggio.
+- **Quando**: le domande si ricostruiscono a `PLAYER_ENTERING_WORLD`, `SPELLS_CHANGED` e `PLAYER_TALENT_UPDATE`. Un
+  evento **segna** soltanto; si ricostruisce alla prima fascia chiesta **fuori dal combattimento**, una volta, e
+  `RANGE_BOOK_CHANGED` lo dice. In combattimento si tengono le domande di prima.
 
-### 2.3 Il calcolo
+### 2.3 La tabella degli oggetti e delle interazioni
 
-`RangeBands.Band(unit)` → `lo, hi, why`:
+**Fonte**: LibRangeCheck-3.0 (<https://github.com/WeakAuras/LibRangeCheck-3.0>, versione minore 39, ramo `isEra or
+isForever` di `HarmItems`, che la libreria usa proprio per l'interfaccia 16000–19999), letta il 2026-12-12. **Licenza
+verificata**: *MIT License, Copyright (c) 2023 The WoWUIDev Community* (file `LICENSE` del deposito; l'intestazione del
+file dice lo stesso). Si prendono **i numeri** (fatti del gioco: identificativo e portata), nessuna riga di codice; M21.3
+scrive la fonte e la licenza nell'intestazione di `Data/RangeBands.lua` e nella riga già pronta di
+[docs/third-party.md](../third-party.md#facts-taken-from-other-projects). Nessun valore è stato provato su Forever
+**[probe P19]**.
 
-1. `lo = 0`, `hi = ∞`, `answered = false`.
-2. Per ogni domanda ammessa (RB-05): *in portata* con portata `r` (e minimo `m`, 0 se non c'è) → `hi = min(hi, r)` e
-   `lo = max(lo, m)`; *fuori portata* senza minimo → `lo = max(lo, r)`; nessuna risposta (RB-04) → nulla.
-3. `lo > hi` → scambio (RB-07).
-4. Nessuna risposta → `nil, nil, why` (`secret`, `no-answer`, `missing`, `combat-only-spells`); altrimenti la fascia.
+| Yd | Identificativi, nell'ordine in cui si provano (`RangeBands.ITEMS`) | Note |
+|---|---|---|
+| 5 | 8149 *Voodoo Charm*, 15826 *Curative Animal Salve*, 17117 *Rat Catcher's Flute* | |
+| 10 | 17626 *Frostwolf Muzzle*, 17689 *Stormpike Training Collar*, 9606 *Treant Muisek Vessel* | |
+| 15 | 4559 (un oggetto di prova del gioco, *CHU's QUEST ITEM*) | l'unico della libreria: può non esistere; senza, nessuna domanda a 15 |
+| 20 | 10645 *Gnomish Death Ray*, 4388 *Discombobulator Ray*, 1191 *Bag of Marbles* | |
+| 25 | 13289 *Egan's Blaster* | l'unico |
+| 30 | 835 *Large Rope Net*, 1434 *Glowing Wax Stick*, 7734 *Six Demon Bag* | |
+| 35 | 18904 *Zorbin's Ultra-Shrinker* | l'unico fra quelli del gioco classico |
+| 40 | 4945 *Faintly Glowing Skull* | |
+| 45 | 221316 *Premo's Poise-Demanding Uniform* | l'unico, di una stagione del gioco classico: può non esistere |
 
-`RangeBands.Text(lo, hi)` scrive la forma di RB-03 (`< hi`, `> lo`, `lo–hi`). Nessuna cache oltre al passo in corso:
-la fascia vale per il momento in cui si chiede.
+La riga da 100 yd della libreria non si prende: oltre 45 non cambia nessuno stato (il raggio massimo stimato è 45).
 
-### 2.4 Interruttore, Compat, diagnostica
+| Indice di `CheckInteractDistance` | Ogni altra razza | `Tauren` | `Scourge` (non morti) |
+|---|---|---|---|
+| **3** (duello) | 8 | 6 | 7 |
+| **4** (segui) | 28 | 25 | 27 |
+
+`RangeBands.INTERACT`, per `englishRaceName`; una razza sconosciuta o illeggibile usa la prima colonna. La libreria le
+ha **misurate**, non lette; gli indici 1, 2 e 5 vi sono **commentati** (non usati: 28, 9 e 7 yd), quindi non li usiamo
+nemmeno noi. Il *circa 11, 10, 28* scritto nel piano per 2, 3, 4 non ha una fonte ed è tolto **[probe P19]**.
+
+### 2.4 Il calcolo
+
+`RangeBands.Band(unit)` → `lo, hi, why` (e in `RangeBands.last` i conteggi `spell`, `item`, `interact` delle risposte,
+per il tooltip):
+
+1. `lo = 0`, `hi = ∞`, `answered = 0`.
+2. Dalla domanda più piccola: *in portata* con portata `r` (e minimo `m`) → `hi = min(hi, r)`, `lo = max(lo, m)` e **ci
+   si ferma**; *fuori portata* senza minimo → `lo = max(lo, r)`; con un minimo o senza risposta → nulla (RB-04, RB-06).
+3. `lo > hi` → scambio (RB-07). Con l'ordine del punto 2 non succede; resta a guardia di
+   `RangeBands.Narrow(lo, hi, range, min, answer)`, la funzione pura che unisce una risposta e si prova in ogni ordine.
+4. Nessuna risposta che limiti la fascia → `nil, nil, why`: `combat` (restavano solo domande vietate da RB-05),
+   `secret` (almeno una segreta), `missing` (nessuna funzione), altrimenti `no-answer`.
+
+`lo` è il limite **inferiore escluso** (il mob è oltre `lo`), `hi` quello **superiore compreso**. `RangeBands.Text(lo, hi)`
+scrive RB-03 con le chiavi di lingua:
+
+| Caso | Chiave, `enUS` e `itIT` | Esempio |
+|---|---|---|
+| `lo = 0` | `RANGE_BELOW` *< %d %s* | *< 5 yd* |
+| `hi = ∞` | `RANGE_ABOVE` *> %d %s* | *> 45 yd* |
+| altrimenti | `RANGE_BETWEEN` *%d–%d %s* con `lo + 1` e `hi` (fuori dalle 10 e nelle 20 si scrive *11–20*); se `lo + 1 = hi`, con `lo` e `hi` | *11–20 yd* |
+| nessuna fascia | `VIGIL_BAND_UNKNOWN` (§6.6), mai un numero | *distance unknown* |
+
+L'unità è la chiave **`UNIT_DISTANCE`** (Q137), senza convertire i numeri: *yd* in inglese; *m* in italiano, tedesco,
+francese, spagnolo, portoghese; *м* in russo; *미터* in coreano; *码* e *碼* in cinese semplificato e tradizionale; *yd*
+nelle altre lingue, i cui giocatori usano il client inglese e vedono *yd* nei tooltip del gioco. La parola esatta dei
+tooltip di ogni client è **[da provare in gioco]**.
+
+Nessuna cache oltre al passo in corso: la fascia vale per il momento in cui si chiede.
+
+### 2.5 In combattimento: che cosa dice la fonte
+
+La nostra ipotesi (ADR 0031) era che le domande di oggetti e interazione facciano uscire il popup dell'azione bloccata
+su un **ostile**. LibRangeCheck fa il **contrario**: in combattimento rifiuta quelle domande per le unità che il
+giocatore **non** può attaccare (amici e neutrali) e le lascia per quelle attaccabili. È un indizio sul client
+moderno, non una prova per Forever. Perciò:
+
+- RB-05 **resta**, ed è più larga: `Compat.Range.Item` e `Compat.Range.Interact` rispondono `nil, "combat"` in
+  combattimento per **ogni** unità, anche un membro del gruppo. Nulla di M21 ne ha bisogno (il pannello è solo fuori
+  dal combattimento);
+- **P19** prova gli ostili e **P20** gli amici; l'ipotesi di §12, *per un amico valgono anche in combattimento*, è la
+  più debole. Un'apertura passa da [Q148](SPEC-09-risks-open-questions.md).
+
+### 2.6 Interruttore, Compat, diagnostica, costo
 
 - Interruttore **`rangebands`** (nuovo in M21.3), spento fino a M21.R.
-- `Compat.Range.Spell(id, unit)`, `Compat.Range.Item(id, unit)`, `Compat.Range.Interact(unit, index)`: ciascuna
-  `true`, `false` o `nil` (segreto, errore, mancante, o domanda vietata da RB-05), con le righe in SPEC-01 §8.2.
-- La sezione *Range bands* di `/atw debug`: le domande costruite, la fascia del bersaglio e il suo motivo, i conteggi
-  delle risposte per genere; mai un nome.
-- Il client finto risponde alle domande di portata per ogni genere (sì, no, `nil`, segreto, errore, mancante) e
-  registra ogni domanda di oggetto o interazione fatta in combattimento (un test la vieta).
+- **Compat** (righe in [SPEC-01 §8.2](SPEC-01-platform-architecture.md#82-tabella-delle-api)), tutte senza allocazioni e
+  con `pcall`:
+
+| Funzione | Risposta |
+|---|---|
+| `Compat.Range.Spell(id, unit)` | `true`, `false`, o `nil` e il motivo (`secret`, `nil`, `error`, `missing`, `no-unit`); è la `Compat.Spell.InRange` di M16 |
+| `Compat.Range.Item(id, unit)` | come sopra, più `combat` (RB-05, con `InCombatLockdown` **o** il giocatore in combattimento, o una delle due illeggibile) e `no-data` (RB-10) |
+| `Compat.Range.Interact(unit, index)` | come sopra, senza `no-data` |
+| `Compat.Range.UseItem(id)` | `true` se l'oggetto esiste (e ne chiede i dati se mancano), `false`, o `nil` e il motivo |
+| `Compat.Range.Spells(fn)` | `fn(id, harmful, helpful, min, max)` per ogni incantesimo del libro del personaggio; risponde quanti, o `nil` e il motivo |
+| `Compat.Unit.Race(unit)` | `englishRaceName`, o `nil` e il motivo |
+
+- **Capacità** `ranges` (SPEC-01 §8.4): `missing` senza nessuna delle tre funzioni, `unknown` all'avvio, `available`
+  dopo una fascia letta su un ostile, `restricted` quando ogni risposta è segreta.
+- La sezione *Range bands* di `/atw debug`: le domande costruite per genere (*spell 4, item 8, interact 2*), le portate, la
+  fascia del bersaglio e il suo motivo, i conteggi delle risposte per genere (`yes`, `no`, `nil`, `secret`, `error`,
+  `missing`, `combat`, `no-data`); mai un nome.
+- Il client finto risponde alle domande di portata per ogni genere e registra ogni domanda di oggetto o interazione
+  arrivata al gioco in combattimento (un test la vieta).
+- **Costo**: una fascia fa al più **12** chiamate al gioco, riserve comprese (a 12 ci si ferma e vale ciò che ha
+  risposto); la ricostruzione delle domande al più 300 000 istruzioni offline in un frame, fuori dal combattimento.
 
 ## 3. Il modulo Vigilwarden (M20.3)
 
@@ -158,6 +251,9 @@ Plateswarden, il logo del core, **nessuna** SavedVariables, nessuna cartella `Li
 | `UI/SettingsWhy.lua` | la tabella *controllo → motivo* (§3.6) | M20.4 |
 | `UI/CursorThreat.lua` | l'etichetta vicino al cursore (§4) | M20.5 |
 | `UI/AlertFlash.lua` | il lampeggio dell'icona (§5) | M20.6 |
+| `UI/VigilPanel.lua` | il pannello della vicinanza (§6.5–§6.7) e, da M21.7, la riga del fantasma e quella della furtività (§9, §6.2) | M21.5 |
+| `UI/RestGuard.lua` | il suono ripetuto e il lampeggio della guardia (§8) | M21.7 |
+| `UI/VigilTarget.lua` | i pulsanti del bersaglio (§10) | M21.8 |
 
 Ogni step aggiunge al TOC solo il suo file.
 
@@ -183,6 +279,15 @@ ogni step: prima del rilascio le due cartelle sono sempre dello stesso commit. L
 | `ns.Settings.OnDisabledHover` (§3.6) | il modulo scrive qui la sua funzione |
 | `ns.MouseThreat.Read()`, `Enemy()`, `Listen(fn)`, `Changed()`, `Reset()` (§4.2) | la threat del giocatore sul `mouseover`, l'evento `UPDATE_MOUSEOVER_UNIT` |
 | `ns.Compat.CursorPosition`, `ns.Compat.UIParent`, `ns.Compat.FlashClient` (§5) | le sole chiamate al gioco, attraverso Compat |
+
+La versione **2** (M21.R) aggiunge:
+
+| Che cosa il core dà (`ns`) | Uso nel modulo | Step |
+|---|---|---|
+| `ns.Proximity` (§6.4) e `ns.RangeBands.Text` | le righe, il motivo, la guardia, la riga del fantasma | M21.4 |
+| `ns.Window.Rect`, `Clamp`; `ns.Alerts.SOUND_KIT`, `IsMuted` | il posto del pannello; il suono | M21.5 |
+| `ns.Compat.Unit.Name`, `Player.*`, `PlaySound`, `Now`, `Secure.*` | le sole chiamate al gioco, attraverso Compat | M21.5–M21.8 |
+| il campo `needs` e `after` delle voci di `Vigil.PARTS` (§6.7) | quali parti ci sono e lavorano | M21.5 |
 
 La vista che il modulo registra è una tabella `{ Refresh(), Active(), DebugLines() }`, come quella di Plateswarden:
 `Refresh` rilegge le impostazioni e accende o spegne le parti, `Active` dice se il modulo lavora, `DebugLines` dà le
@@ -348,8 +453,9 @@ con i loro tooltip).
 
 Dove una frase nomina una card o una scelta, M20.4 usa la parola che quella chiave ha già nel file della lingua. I tre
 esempi del piano (*Needs the game's enemy nameplates*, *Only with the Compact look*, *Plateswarden is not loaded*) non
-corrispondono a nessun controllo disattivato di oggi: la chiave delle targhe la aggiunge M21.5 con il suo controllo,
-*Turned off in this version* e quella dei moduli M23 con la card *Features*
+corrispondono a nessun controllo disattivato di oggi. *M21.1*: nessun controllo di M21 dipende dalle targhe del gioco
+accese (lo dice il pannello, §6.7), quindi quella chiave non serve; i motivi nuovi di M21 sono in §6.7. *Turned off in
+this version* e quella dei moduli M23 con la card *Features*
 ([SPEC-03 §8](SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23)), che usa gli stessi motivi.
 
 **Il test** (`test_settings_why.lua`) cammina su ogni identificativo registrato, lo disattiva in ognuno dei modi della
@@ -364,7 +470,7 @@ disponibile con il suo stato. Per §3.6: quanti controlli registrati, quanti dis
 §4: etichetta mostrata sì o no, la fonte dell'ultima lettura, le letture proprie, i conteggi degli *Unknown* per
 motivo. Per §5: `ui.FlashClientIcon` (`available`, `missing`), lampeggi fatti, trattenuti dal cooldown, falliti.
 
-### 3.8 I valori mostrati in M20
+### 3.8 I valori mostrati
 
 | Valore | Dove | Categoria (ADR 0003) | Quando non si conosce |
 |---|---|---|---|
@@ -373,6 +479,12 @@ motivo. Per §5: `ui.FlashClientIcon` (`available`, `missing`), lampeggi fatti, 
 | il motivo di un controllo disattivato | tooltip (§3.6) | nessuna: è un'impostazione del giocatore, non un dato del gioco | nessuna riga (EX-06) |
 | il lampeggio | barra delle applicazioni (§5) | quella dell'avviso che lo causa (rilevata) | un avviso non nasce da dati non noti (SPEC-04 §1.1) |
 | le righe Y1–Y3 del Coach | striscia e targhe | [SPEC-04 §11.2](SPEC-04-alerts-coach.md#112-le-regole) | nessuna riga |
+| la fascia di distanza (M21) | pannello e tooltip (§6) | **rilevata** | *distance unknown*, il motivo nel tooltip |
+| il raggio di aggro (M21) | pannello e tooltip (§6) | **stimata**, con la formula e lo scarto | *aggro radius unknown* |
+| il margine e lo stato (M21) | pannello, tooltip, segno sulla targa (§6, §7) | **stimata** (dice *may*) | *Unknown*; nessun segno sulla targa |
+| la difficoltà, il colore del nome (M21) | pannello (§6.3) | **calcolata** dai livelli | `text-1` |
+| la riga del fantasma (M21) | pannello (§9) | **stimata** | *Unknown: the distance of some enemies cannot be read.* |
+| la nota della furtività (M21) | pannello (§6.2) | **ipotesi** | nessuna nota |
 
 ## 4. La tua threat vicino al cursore (#214, M20.5)
 
@@ -482,104 +594,327 @@ Completata in **M20.1** (2026-12-12).
 
 ## 6. La vicinanza al raggio di aggro (#207, M21.4–M21.5)
 
-**[da completare in M21.1]**: le parole esatte, la disposizione in punti, le anteprime.
+Completata in **M21.1** (2026-12-12). I dati sono del core (`Data/Proximity.lua`, M21.4), il pannello del modulo
+(`UI/VigilPanel.lua`, M21.5). È la parte `proximity` di Vigilwarden: senza di lei non lavorano il segno (§7), la guardia
+(§8), la riga del fantasma (§9) né il clic (§10).
 
 ### 6.1 Chi conta (Q129)
 
-Le voci del registro delle targhe (`Data/Plates.lua`, consumatore nuovo `vigil`) che sono, nell'ordine delle domande
-di SPEC-07 §9.4: vive, non giocatori, non controllate da un giocatore, **ostili** (`UnitReaction` fino a 3) e
-attaccabili, **non in combattimento** (`UnitAffectingCombat` falso: né con il giocatore né con altri), non *tapped* da
-altri (`UnitIsTapDenied` falso). I neutrali (gialli) non contano: non attaccano a vista. Una risposta segreta esclude
-la targa con il motivo (contata come *unknown*).
+Le voci del registro delle targhe (`Data/Plates.lua`, consumatore nuovo `vigil`) che passano le **sette domande** di
+[SPEC-07 §9.4](SPEC-07-multi-target-heatmap-profiles.md#94-il-conteggio-datapreaggrolua), nello stesso ordine e con le
+stesse funzioni rigide (`Compat.CountUnit`): vive, non giocatori né controllate da un giocatore, attaccabili, **ostili**
+(`UnitReaction` fino a 3), non *tapped* da altri, **non in combattimento** né con il giocatore né con altri. I neutrali
+(gialli) non contano. Una risposta necessaria segreta, `nil`, in errore o mancante esclude la targa e la conta fra le
+*illeggibili* con il motivo: nessuna riga, perché non si sa se è un nemico.
+
+- **PX-01** MUST: si legge solo **fuori dal combattimento**, con la parte accesa, e solo in un gruppo (`IsInGroup`) o in
+  un'istanza (come PA-04), oppure ovunque con *Also when alone*. A `COMBAT_STARTED` ci si ferma e ogni riga si cancella;
+  si riparte a `COMBAT_ENDED`.
 
 ### 6.2 Il raggio di aggro stimato
 
 - **Formula** (classica, pubblicata, usata da Reach): `raggio = clamp(20 + (livelloMob − livelloGiocatore), 5, 45)`
-  iarde; livello `-1` (*??*) → 45; più lo **scarto** del giocatore (impostazione da −10 a +10, 0). Categoria
-  **stimata**; il tooltip dice la formula, i due livelli e lo scarto (Q132).
-- I livelli da `UnitLevel` (già in Compat); un livello segreto → raggio *Unknown*.
-- **Furtività**: con `IsStealthed()` vero la riga dice che i mob scoprono chi è furtivo più da vicino (ipotesi); il
-  raggio non cambia.
+  iarde; livello `-1` (*??*) → 45; poi si somma lo **scarto** del giocatore (da −10 a +10) e il risultato non scende
+  sotto 1. Categoria **stimata**; il tooltip dice la formula, i due livelli e lo scarto (Q132).
+- I livelli da `Compat.Unit.Level`; un livello segreto o illeggibile → raggio *Unknown* con il motivo.
+- **Furtività** (M21.7): con `IsStealthed()` vero una riga del pannello dice che i mob *potrebbero* scoprire chi è
+  furtivo da più vicino (ipotesi); il raggio non cambia.
 
 ### 6.3 Il margine e lo stato
 
 - **Margine** = `lo − raggio` (il caso peggiore nella fascia: il mob potrebbe essere al pavimento). Categoria
   **stimata** (un dato rilevato e uno stimato).
-- **Stato** (Q130): *May pull* se `lo ≤ raggio`; *Careful* se il margine è sotto 5 yd; *Far* altrimenti. Con la fascia
-  o il raggio *Unknown*: *Unknown*, con il motivo. Mai *Safe*.
-- **Gradini della difficoltà** (Q132): un mob grigio o verde scende di uno stato (*May pull* → *Careful* → *Far*); un
-  élite, un raro élite o un boss sale di uno (*Far* → *Careful* → *May pull*).
-- Lo stato si mostra con **parola e forma** (VW-05), il colore dal tema.
+- **Stato di base** (Q130): *May pull* se `lo ≤ raggio`; *Careful* se il margine è sotto 5 yd; *Far* altrimenti. Con la
+  fascia o il raggio *Unknown*: *Unknown*, con il motivo, senza gradini. Mai *Safe*.
+- **Gradini** (Q132), in quest'ordine, poi ci si ferma ai due estremi: **−1** per un mob di livello basso per il
+  giocatore (verde o grigio: differenza di livello ≤ −3); **+1** per `elite`, `rareelite` o `worldboss`, o con
+  `UnitIsBossMob` vero; i due si annullano. Una classificazione illeggibile non fa un gradino. `rare` da solo nemmeno.
+- **Ultimo**, la guardia del riposo (§8): *Careful* diventa *May pull*; *Far* e *Unknown* restano.
 
-### 6.4 Che cosa si vede
+| Differenza di livello (mob − giocatore) | Difficoltà | Token del nome (§6.5) |
+|---|---|---|
+| `??`, o da +5 in su | impossibile | `diff-red` |
+| +3, +4 | alta | `diff-orange` |
+| da −2 a +2 | pari | `diff-yellow` |
+| da −3 in giù, fino al limite del gioco | bassa | `diff-green` |
+| oltre il limite, `UnitQuestTrivialLevelRange("player")` (sistema `Unit` → `levelRange`) | nessuna ricompensa | `diff-grey` |
 
-- Un **pannello** di Vigilwarden (Q130): fuori dal combattimento, in un gruppo o in un'istanza (come PA-04) e, con la
-  sua impostazione, anche da soli; al più **5 righe**, ordinate dallo stato peggiore e poi dal margine più piccolo.
-- Ogni riga: il **nome** del mob (`UnitName`, identità segreta → *Unknown mob*) nel colore della sua difficoltà
-  (calcolato dai livelli con le soglie classiche, token del tema), la **fascia** (rilevata), il **raggio stimato**
-  (`~20 yd`), lo **stato**.
-- Il tooltip: la fonte della fascia (quante domande, di che genere), la formula del raggio e lo scarto, la categoria di
-  ogni valore, VW-04.
-- Una riga in fondo quando il pannello è vuoto: *No enemy with a nameplate seems near (estimated). Enemies without a
-  nameplate are not seen.* Mai *safe*.
-- A `COMBAT_STARTED` il pannello sparisce e nulla si legge (come PA-05); torna a `COMBAT_ENDED`.
+Le soglie sono quelle classiche, pubblicate (**calcolata**). Il limite fra verde e grigio lo dice il gioco; illeggibile,
+il nome resta verde: il gradino è lo stesso per i due. Con un livello non noto il nome è in `text-1`.
 
-### 6.5 Il passo
+### 6.4 I dati (`Data/Proximity.lua`, nel core, M21.4)
 
-- Ogni **0,2 s** fuori dal combattimento, al più **8 fasce** per passo, a turno sulle targhe che contano (Q128); una
-  targa nuova ha la sua fascia al passo seguente.
-- Nessun `OnUpdate` per la lettura: un timer del core che si ferma quando il pannello non serve.
+| Funzione | Che cosa dà |
+|---|---|
+| `Proximity.Want(id, on)` | un consumatore si accende o si spegne (`panel` in M21.5); senza consumatori nessun evento, timer o lettura |
+| `Proximity.Rows()` | l'elenco **ordinato** e riusato delle righe e quante sono (fino a 40) |
+| `Proximity.Reason()` | perché non si legge: `off`, `combat`, `solo`, `plates-off` (`Compat.EnemyPlatesShown` risponde *no*), `missing` (manca una delle funzioni necessarie); `nil` quando si legge |
+| `Proximity.Marked()` | il token e lo stato del segno (§7), o `nil` |
+| `Proximity.Guard()`, `Proximity.Ghost()` | la guardia è accesa (§8); lo stato della riga del fantasma (§9), o `nil` |
 
-### 6.6 Il suono
+Una riga: `{ unit, state, base, lo, hi, why, spells, items, interacts, radius, radiusWhy, margin, level, own, diff,
+classification, at }`. Nessun nome, nessun GUID: il nome lo chiede la vista con `Compat.Unit.Name(unit)` quando disegna.
+I campi di chi non c'è valgono `false`, mai `nil` (SPEC-10 §11).
 
-Spento per default (VW-06, Q131): acceso, un suono del gioco (`PlaySound` attraverso Compat, il canale del suono degli
-avvisi) quando un mob **entra** in *May pull*, al più uno ogni 8 s per mob, mai in combattimento.
+- **Ordine**: *May pull*, *Careful*, *Far*, *Unknown*; nello stesso stato il margine più piccolo; poi il numero della
+  targa. Un inserimento in un elenco già fatto, senza `table.sort`.
+- **Passo** (`Proximity.RATE`, 5 al secondo, tick `proximity` dello Scheduler): le targhe nuove, poi a turno; per
+  **ognuna** le sette domande, poi la fascia, i livelli e lo stato; al più **8** targhe. Con 40 targhe un giro dura 1 s;
+  una riga più vecchia di `STALE` (1,5 s) diventa *Unknown* con il motivo `stale`.
+- Un evento del registro (`PLATE_ADDED`, `PLATE_CHANGED`) **segna** la targa; `PLATE_REMOVED` ne toglie subito la riga.
+- **Costanti, un solo punto ciascuna**: `RATE` 5, `BANDS` 8, `ROWS` 5 (le righe mostrate), `CAREFUL` 5, `STALE` 1,5,
+  `RADIUS = { base = 20, min = 5, max = 45, unknown = 45 }`, `STEPS = { low = -1, elite = 1 }`, `DIFFICULTY = { red = 5,
+  orange = 3, low = -3 }`, `HOLD` 1 (§7), `REST` (§8), `GHOST` 5 (§9), `SOUND = { mob = 8, any = 3 }` (§6.7).
+- **`/atw debug`**, sezione *Proximity*: *on · reading* (o il motivo); *plates 12 · rows 5 (may 2, careful 1, far 1,
+  unknown 1) · unreadable 0*; i conteggi delle esclusioni come il pre-aggro; *steps 42 · bands 310 · guard off · ghost
+  no*. Mai un nome.
+
+### 6.5 Il pannello: disposizione in punti e token
+
+Finestra `AzerothThreatwardenVigil`, dal kit del core. Anteprime: `vigil-panel` in
+[mockups/previews](mockups/previews/README.md#vigilwarden-planned), nei tre temi e nelle due lingue (parole, colori e
+forme della specifica, scritti in `tools/mockup_vigil.py` finché non sono nei file dell'addon).
+
+| Parte | Misura e posto | Aspetto |
+|---|---|---|
+| pannello | largo **300**, margine 8 ai lati e sotto, nessuna altezza fissa | `bg`, bordo `border`, raggio 8; scala e blocco della finestra del monitor |
+| intestazione | alta **22**; è la maniglia per spostarlo | a sinistra `VIGIL_PANEL_TITLE`, carattere `Row`, `text-2`; a destra `CAT_ESTIMATED` in `Small`, `text-3`, preceduta da `VIGIL_GUARD` in `accent-text` quando la guardia è accesa |
+| riga | alta **32**, 2 fra una e l'altra, al più **5** | `surface-1`, `surface-2` sotto il puntatore, raggio 4 |
+| segno dello stato | 12 × 12 a `x 8`, `y 4` della riga | `near-far`, `near-careful`, `near-may`, `near-unknown` nel token dello stato |
+| nome e livello | da `x 26`, prima linea (16 di altezza) | `Row`, il nome nel token della difficoltà; 4 punti dopo, il livello in `Small` `text-2` (`23`, `23+` per un élite, `??`): così la difficoltà non è detta dal solo colore |
+| parola dello stato | allineata a destra, `x 276`, prima linea; mai tagliata | `Row`, nel token dello stato; il nome cede lo spazio, con almeno 8 punti in mezzo |
+| dati | da `x 26`, `y 16`, seconda linea (15 di altezza) | `Small`: la fascia in `text-1` (*Unknown* in `text-3`), ` · `, il raggio in `text-3` con la sua categoria scritta |
+| altri | 15 di altezza, 3 sotto l'ultima riga | `VIGIL_MORE` in `Small`, `text-3`, quando le righe sono più di 5 |
+| note | a capo nei 284 punti, 2 sopra | `Small`, `text-2`: pannello vuoto, targhe spente, furtività |
+
+Con *Words only* (SPEC-07 §5.3) i segni spariscono e nome e dati cominciano a `x 8`; con *Icons only* la parola resta,
+perché è lo stato (AC-01).
+
+**Segni nuovi** (M21.5, `tools/make_media.py`, disegnati da noi, nel foglio `icons` da 16 px): `near-far` un anello con un
+punto, `near-careful` un anello pieno a metà, `near-may` un disco pieno con una punta ritagliata, `near-unknown` un anello
+tratteggiato con *?*. Forme diverse fra loro e dalle quattro icone di stato della threat.
+
+**Token nuovi** (`UI/Theme.lua`, `Theme.NEAR_PALETTES[tavolozza][dark o light]`, accanto alle icone di chiamata: si
+cercano **per ultimi** in `Theme.Color`, così un ridisegno degli altri token non costa un'istruzione in più). `dark` vale
+per Nebula e Warden, `light` per Aurora. I colori sono lontani dai token di stato della threat apposta: una stima non
+deve sembrare un DANGER.
+
+| Token | `standard` (scuro / chiaro) | `redgreen` | `blueyellow` | Uso |
+|---|---|---|---|---|
+| `near-careful` | `#C7A6FF` / `#6B35C9` | `#9FB4FF` / `#3D4FD0` | `#D9A0FF` / `#7A2BC0` | *Careful* |
+| `near-may` | `#FF7CC4` / `#B0106F` | `#FFC2F0` / `#8A0A5C` | `#FF6FA0` / `#B01250` | *May pull* |
+| `near-ghost` | `#8FD3FF` / `#0B6290` | `#8FD3FF` / `#0B6290` | `#7FDCD6` / `#00696A` | la riga del fantasma |
+| `diff-grey` | `#A3A3A3` / `#5C6670` | uguale | uguale | difficoltà |
+| `diff-green` | `#55C96B` / `#1B7537` | `#5AA9FF` / `#0A5FB4` | `#3CC7C0` / `#00716D` | difficoltà |
+| `diff-yellow` | `#F2D64B` / `#766000` | `#F5E36B` / `#6B5A00` | `#F7C6E4` / `#8A3A70` | difficoltà |
+| `diff-orange` | `#FF9340` / `#A04400` | `#F0A03C` / `#8F4A00` | `#FF9A6B` / `#A34016` | difficoltà |
+| `diff-red` | `#FF7068` / `#B9222A` | `#FF7A5C` / `#A82A10` | `#FF6B5E` / `#B81E1E` | difficoltà |
+
+*Far* usa `text-2` e *Unknown* `text-3`, che ci sono già. Sono testi: almeno **4,5:1** su `bg`, `surface-1` e `surface-2`
+di ogni tema (il minimo calcolato in M21.1 è 5,01, `diff-green` `standard` in Aurora); `near-careful` e `near-may` distano almeno 15 (ΔE CIE76) nella
+visione di ogni tavolozza (minimo 20,0, `redgreen` scuro in protanopia). Fra i colori della difficoltà il minimo non c'è:
+in `redgreen` chiaro arancio e rosso si confondono per un deuteranope, e il livello scritto accanto al nome fa da segno.
+`test_theme.lua` ricalcola tutto in M21.5.
+
+### 6.6 Le parole
+
+| Chiave | `enUS` | `itIT` |
+|---|---|---|
+| `VIGIL_PANEL_TITLE` | *Aggro proximity* | *Vicinanza all'aggro* |
+| `VIGIL_STATE_FAR` | *Far* | *Lontano* |
+| `VIGIL_STATE_CAREFUL` | *Careful* | *Prudenza* |
+| `VIGIL_STATE_MAY` | *May pull* | *Potrebbe attaccare* |
+| *Unknown* | `REPORT_UNKNOWN`, che c'è già | *Sconosciuto* |
+| `VIGIL_ROW_RADIUS` | *aggro ~%s, estimated* | *aggro ~%s, stimato* |
+| `VIGIL_RADIUS_UNKNOWN` | *aggro radius unknown* | *raggio di aggro sconosciuto* |
+| `VIGIL_BAND_UNKNOWN` | *distance unknown* | *distanza sconosciuta* |
+| `VIGIL_MORE` | *+%d more* | *+%d altri* |
+| `VIGIL_EMPTY` | *No enemy with a nameplate seems near (estimated). Enemies without a nameplate are not seen.* | *Nessun nemico con una targa sembra vicino (stimato). I nemici senza targa non si vedono.* |
+| targhe del gioco spente | `PLATES_OFF_NOTE`, che c'è già | |
+| `VIGIL_UNREADABLE` | *%d nameplates could not be read.* | *%d targhe non si sono potute leggere.* |
+| `VIGIL_STEALTH` | *In stealth, enemies may notice you only from closer (hypothesis).* | *Da furtivo, i nemici potrebbero notarti solo da più vicino (ipotesi).* |
+| `VIGIL_TIP_BAND` | *Distance: %s (detected)* | *Distanza: %s (rilevata)* |
+| `VIGIL_TIP_SOURCE` | *From %d answers of the game: abilities %d, items %d, interactions %d* | *Da %d risposte del gioco: abilità %d, oggetti %d, interazioni %d* |
+| `VIGIL_TIP_BAND_WHY` | *Distance: unknown (%s)* | *Distanza: sconosciuta (%s)* |
+| `VIGIL_TIP_RADIUS` | *Aggro radius: ~%s (estimated)* | *Raggio di aggro: ~%s (stimato)* |
+| `VIGIL_TIP_FORMULA` | *20 + enemy level %d - your level %d, from 5 to 45; your correction %s* | *20 + livello del nemico %d - il tuo %d, da 5 a 45; la tua correzione %s* |
+| `VIGIL_TIP_FORMULA_BOSS` | *45 for an enemy whose level is not shown; your correction %s* | *45 per un nemico di cui non si vede il livello; la tua correzione %s* |
+| `VIGIL_TIP_MARGIN` | *At least ~%s outside the radius (estimated)* | *Almeno ~%s fuori dal raggio (stimato)* |
+| `VIGIL_TIP_INSIDE` | *The band reaches into the estimated radius.* | *La fascia arriva dentro il raggio stimato.* |
+| `VIGIL_TIP_STEP_UP` | *Elite or boss: one step higher.* | *Élite o boss: un gradino più alto.* |
+| `VIGIL_TIP_STEP_DOWN` | *Low level for you: one step lower.* | *Di livello basso per te: un gradino più basso.* |
+| `VIGIL_TIP_LIMIT` | *Only enemies with a nameplate are seen. This is not a guarantee.* | *Si vedono solo i nemici con una targa. Non è una garanzia.* |
+
+- Il nome illeggibile è `MON_UNKNOWN_MOB` (c'è già). Il motivo di `VIGIL_TIP_BAND_WHY` è uno di quelli del monitor
+  (`WHY_SECRET`, `WHY_MISSING`, `WHY_ERROR`, `WHY_STALE_SHORT`) o `VIGIL_WHY_NO_ANSWER` *no answer* / *nessuna
+  risposta*.
+- **L'ordine del tooltip**: nome e livello; fascia; da quante risposte; raggio; formula; margine o *dentro*; gradino;
+  guardia; il limite; per ultimo *Click to target* (§10). Un margine si dice solo quando è positivo, come *almeno*: è il
+  minimo della fascia meno una stima, mai la distanza del mob.
+- `VIGIL_EMPTY` si scrive solo con **zero righe e nessuna targa illeggibile**; con targhe illeggibili e nessuna riga si
+  scrive `VIGIL_UNREADABLE`: un pannello che non sa non può sembrare un pannello vuoto (VW-04).
+
+### 6.7 Comportamento, impostazioni, suono
+
+- **PX-02** MUST: il pannello si vede mentre i dati si leggono (PX-01) o c'è la riga del fantasma (§9); con
+  `plates-off` mostra solo `PLATES_OFF_NOTE`; in un luogo di riposo (`Compat.Player.Resting`, `IsResting`) senza righe si
+  nasconde. A `COMBAT_STARTED` sparisce subito, senza dissolvenza.
+- **PX-03** MUST: sta **sotto la finestra del monitor**, allineato a sinistra, a 8 punti; sopra se sotto non c'è posto;
+  da quando il giocatore lo sposta, nel suo posto (`char.ui.vigil.pos`, per personaggio; `/atw reset` lo toglie). È
+  ancorato **solo a `UIParent`**, con coordinate calcolate (`Window.Rect`, `Window.Clamp`, come la finestra dei mob),
+  **mai** a un'altra finestra dell'addon: con i pulsanti di §10 un ancoraggio renderebbe protetta anche quella.
+- **PX-04** MUST: ogni `Show`, `Hide`, `SetPoint`, `SetSize` e `SetScale` del pannello passa da una sola funzione che con
+  `InCombatLockdown()` vero non fa nulla e riprova a `COMBAT_ENDED`. Se il pannello non si è potuto nascondere prende
+  trasparenza 0 e si conta in `/atw debug`.
+- **PX-05** MUST: mentre il puntatore è sul pannello le righe **non cambiano posto** (si aggiornano dove sono; una targa
+  sparita lascia la riga spenta): un clic o un tooltip non passa da un mob a un altro.
+- Un disegno scrive solo ciò che è cambiato; nessun `OnUpdate`.
+- **Suono** (VW-06, Q131), spento per default: quando un mob **entra** in *May pull* (non alla sua prima lettura dopo
+  l'accensione o la fine di un combattimento), `Compat.PlaySound(Alerts.SOUND_KIT)`, lo stesso suono degli avvisi
+  (nessun altro numero è verificato); al più uno ogni 8 s per targa e uno ogni 3 s in tutto. Tace con `/atw mute`.
+
+| Percorso | Tipo | Predefinito | Intervallo | Controllo (chiave, `enUS` / `itIT`) | Step |
+|---|---|---|---|---|---|
+| `settings.vigil.proximity.enabled` | booleano | `false` (Q147) | — | `VIGIL_NEAR` *Enemies near their aggro radius* / *Nemici vicini al raggio di aggro* | M21.5 |
+| `settings.vigil.proximity.solo` | booleano | `false` | — | `VIGIL_NEAR_SOLO` *Also when alone* / *Anche da soli* | M21.5 |
+| `settings.vigil.proximity.offset` | intero | `0` | −10…10, passo 1 | `VIGIL_NEAR_OFFSET` *Correct the estimated radius* / *Correggi il raggio stimato* | M21.5 |
+| `settings.vigil.proximity.sound` | booleano | `false` | — | `VIGIL_NEAR_SOUND` *Sound when an enemy may pull* / *Suono quando un nemico potrebbe attaccare* | M21.5 |
+| `settings.vigil.proximity.ghost` | booleano | `true` | — | `VIGIL_NEAR_GHOST` *Check the spot as a ghost* / *Controlla il punto da fantasma* | M21.7 |
+| `settings.vigil.rest.enabled` | booleano | `true` | — | `VIGIL_REST` *Rest guard* / *Guardia del riposo* | M21.7 |
+| `settings.vigil.rest.inns` | booleano | `false` | — | `VIGIL_REST_INNS` *Also in cities and inns* / *Anche in città e nelle locande* | M21.7 |
+| `settings.vigil.click.enabled` | booleano | `true` | — | `VIGIL_CLICK` *Click a row to target the enemy* / *Clicca una riga per prendere il nemico come bersaglio* | M21.8 |
+| `settings.plates.vigilMark` | booleano | `false` | — | `PLATES_VIGIL_MARK` (§7) | M21.6 |
+| `char.ui.vigil.pos` | posizione | nessuno | come `char.ui.mobs.pos` | — | M21.5 |
+
+Sono **tutte chiavi nuove**: in `Config.VIGIL_DEFAULTS` oggi ci sono solo `enabled`, `explain`, `cursor` e `flash`, e
+`Config.VIGIL` ha gli intervalli del cursore. M21.4 scrive **tutte** quelle di `settings.vigil`, con i predefiniti (come
+M20.3; `Config.VIGIL` prende `offset`); M21.5 quella di `char`, M21.6 quella delle targhe. Nessuno schema nuovo
+([SPEC-02 §3.22](SPEC-02-data-model-storage.md#322-le-chiavi-della-vicinanza-m21)).
+
+**Note della card**: `VIGIL_NEAR_NOTE` *Out of combat: how far each hostile enemy is, as a band, and an estimate of how close
+it lets you come. Enemies without a nameplate are not seen. This is not a guarantee.* / *Fuori dal combattimento: quanto è
+lontano ogni nemico ostile, come fascia, e una stima di quanto ti lascia avvicinare. I nemici senza targa non si vedono.
+Non è una garanzia.*; `VIGIL_REST_NOTE` *While you are away or still for 10 s, Careful counts as May pull, and the sound
+repeats.* / *Mentre sei assente o fermo da 10 s, Prudenza vale come Potrebbe attaccare e il suono si ripete.*;
+`VIGIL_CLICK_NOTE` *Only out of combat.* / *Solo fuori dal combattimento.*
+
+**Controlli disattivati** (`View.Disables`, `UI/SettingsWhy.lua`; §3.6), con i motivi in ordine:
+
+| Controllo (`id`) | Disattivato quando | Motivi | Step |
+|---|---|---|---|
+| `near` | il client non ha nessuna funzione di portata | `WHY_OFF_CLIENT` (c'è già) | M21.5 |
+| `nearSolo`, `nearOffset`, `nearSound`, `nearGhost` (M21.7) | la parte è spenta | `WHY_OFF_PROXIMITY` *Enemy proximity is off. Turn it on just above.* / *La vicinanza dei nemici è spenta. Accendila qui sopra.* | M21.5, M21.7 |
+| `rest`, `click` | la parte `proximity` è spenta | `WHY_OFF_PROXIMITY` | M21.7, M21.8 |
+| `restInns` | la vicinanza spenta; la guardia spenta | `WHY_OFF_PROXIMITY`, `WHY_OFF_REST` *The rest guard is off. Turn it on just above.* / *La guardia del riposo è spenta. Accendila qui sopra.* | M21.7 |
+| `platesVigilMark` | Vigilwarden spento; la vicinanza spenta | `WHY_OFF_VIGIL` *Vigilwarden is off. Turn it on in the Vigilwarden card.* / *Vigilwarden è spento. Accendilo nella card Vigilwarden.*; `WHY_OFF_NEAR_CARD` *Enemy proximity is off. Turn it on in the Vigilwarden card.* / *La vicinanza dei nemici è spenta. Accendila nella card Vigilwarden.* | M21.6 |
+
+Le targhe del gioco spente **non** disattivano nessun controllo (si accendono con un tasto): lo dice il pannello.
+
+**Le parti nel modulo**: `Vigil.PARTS` prende `{ id = "proximity", switch = "proximity" }` (M21.5), `{ id = "rest", switch =
+"restguard" }` (M21.7) e `{ id = "click", switch = "clicktarget" }` (M21.8), dopo `flash`, con un campo nuovo `needs`, gli
+interruttori senza i quali la parte non c'è (`{ "rangebands" }` per la prima, `{ "rangebands", "proximity" }` per le altre)
+e, per le ultime due, `after = "proximity"`: la parte lavora solo se lavora quella. `Vigil.Available` e `Vigil.PartOn` li
+controllano; la riga del fantasma non è una parte, è un'impostazione della prima.
 
 Interruttore **`proximity`** (M21.4).
 
 ## 7. Il segno sulla targa (#208, M21.6)
 
-- Vigilwarden (i dati di §6) sceglie **al più un** mob: quello con lo stato peggiore fra *May pull* e *Careful* (a
-  parità, il margine più piccolo), e lo dice sul Bus (`VIGIL_MARK_CHANGED(unit, state)`, senza nome né GUID).
-- **Plateswarden** lo disegna sulla sua targa: un segno piccolo (forma diversa per i due stati, nessun numero) in uno
-  spazio della targa che non copre il badge della threat né l'icona di chiamata; **mai in combattimento**.
-- Si vede solo con **entrambi** i moduli caricati e accesi e con l'interruttore `proximity`; la versione
-  dell'interfaccia di Plateswarden (`Plates.MODULE_API`) cresce di uno.
-- Impostazione nella card *Plateswarden* (*Mark the nearest aggro risk*), spenta per default.
+Completata in **M21.1** (2026-12-12). Il disegno, lo spazio e la versione dell'interfaccia sono in
+[SPEC-10 §17](SPEC-10-nameplates.md#17-il-segno-della-vicinanza-m216).
+
+- **Chi** (nel core, `Data/Proximity.lua`): **al più un** mob, quello della prima riga in *May pull* o, senza, in
+  *Careful* (a parità, il margine più piccolo). Per non farlo saltare da una targa all'altra, fra due mob nello **stesso**
+  stato il segno passa di mano solo dopo `Proximity.HOLD` (1 s) dall'ultimo cambio; uno stato peggiore lo prende
+  subito. Nessun segno per *Far* e *Unknown*.
+- **Bus**: `VIGIL_MARK_CHANGED(unit, state)`, `state` = `careful` o `may`; `nil, nil` quando non c'è. Lo emette il core,
+  solo quando cambia; mai un nome né un GUID.
+- **Quando**: la parte `proximity` lavora (Vigilwarden caricato e acceso, §6.7), *Plateswarden* lavora e
+  `settings.plates.vigilMark` è acceso. Mai in combattimento, mai da fantasma.
+- **Impostazione** nella card *Plateswarden*, solo con gli interruttori `rangebands` e `proximity` e con Vigilwarden
+  **caricato**: `PLATES_VIGIL_MARK` *Mark the nearest aggro risk* / *Segna il rischio di aggro più vicino*, spenta;
+  nota `PLATES_VIGIL_MARK_NOTE` *Out of combat, on one nameplate at most: the enemy that seems closest to attacking (estimated,
+  from Vigilwarden).* / *Fuori dal combattimento, al più su una targa: il nemico che sembra più vicino ad attaccare
+  (stimato, da Vigilwarden).*
 
 ## 8. La guardia del riposo e dell'AFK (#209, seconda parte, M21.7)
 
-**[da completare in M21.1]**
+Completata in **M21.1** (2026-12-12).
 
-- **Quando**: il giocatore è AFK (`UnitIsAFK("player")`), oppure fermo da 10 s fuori dal combattimento
-  (`IsPlayerMoving()` falso). *Seduto*, *mangia*, *beve* non si leggono (nessuna funzione nel dump; le aure del cibo
-  hanno nomi nella lingua del client): restano fuori (Q138).
-- **Mai** in un luogo di riposo (`IsResting()` vero: città e locande) e mai in combattimento, a meno che il giocatore
-  lo scelga.
-- **Che cosa fa**: lo stato del pannello di §6 sale di un gradino (*Careful* conta come *May pull*); con il suono
-  acceso il suono si ripete ogni 5 s finché un mob è in *May pull*; l'icona del gioco lampeggia (§5).
+- **RG-01** MUST: la guardia è accesa quando, mentre i dati si leggono, il giocatore è **AFK** (`UnitIsAFK("player")`) **o**
+  è **fermo da 10 s** (`IsPlayerMoving()` falso a ogni passo, misurato con `Compat.Now`; un solo *vero* ricomincia da
+  capo). *Seduto*, *mangia*, *beve* non si leggono e restano fuori (Q138). Una risposta segreta, mancante o in errore
+  non accende nulla: se `IsPlayerMoving` non si legge vale solo l'AFK.
+- **RG-02** MUST: **mai** in un luogo di riposo (`IsResting()` vero: città e locande), a meno che il giocatore scelga
+  *Also in cities and inns*; **mai** in combattimento, senza un'impostazione per cambiarlo: lì non si legge nulla
+  (PX-01).
+- **RG-03** MUST: con la guardia *Careful* diventa *May pull* (§6.3) per il pannello e per il segno. *Far* resta *Far*:
+  alzare ogni mob lontano farebbe suonare tutto il tempo. Il tooltip della riga lo dice: `VIGIL_TIP_GUARD` *Rest guard:
+  Careful counts as May pull.* / *Guardia del riposo: Prudenza vale come Potrebbe attaccare.*; l'intestazione mostra
+  `VIGIL_GUARD` *Rest guard* / *Guardia del riposo*.
+- **RG-04** MUST: il **suono**, solo con `proximity.sound` acceso, si ripete ogni **5 s** finché almeno un mob è in *May
+  pull* (al posto del limite di 8 s per mob, §6.7) e si ferma appena la guardia si spegne.
+- **RG-05** MUST: l'icona del gioco **lampeggia** solo se il giocatore ha acceso il lampeggio (parte `flash`, §5), **una
+  volta** quando la guardia è accesa e un mob entra in *May pull*, o quando la guardia si accende con un mob già lì. Passa
+  da `Flash.Try()`, estratta in M21.7 da `onAlert` di `UI/AlertFlash.lua`: il cooldown di 10 s è **uno solo** per gli
+  avvisi e per la guardia.
+- La decisione (chi è fermo, da quanto) sta nel **core**, `Data/Proximity.lua`, perché cambia lo stato che leggono
+  pannello e targhe: `Proximity.REST = { still = 10, sound = 5 }`, `Proximity.SetGuard(on)` chiamata dalla parte. Suono e
+  lampeggio stanno nel modulo, `UI/RestGuard.lua`, sul tick di §6.4 (a `PROXIMITY_UPDATED` e, per la ripetizione, con un
+  tick `vigil.rest` a 1 Hz che vive solo con la guardia accesa e un mob in *May pull*).
+- **Compat** nuove: `Compat.Player.AFK`, `Moving`, `Ghost`, `Stealthed` (`true`, `false` o `nil` e il motivo);
+  `Compat.Player.Resting` arriva in M21.5 (PX-02).
 - Interruttore **`restguard`** (M21.7).
 
 ## 9. Da fantasma (#212, M21.7)
 
-- Con `UnitIsGhost("player")` vero e le targhe nemiche visibili: una riga sola, in un colore suo che non sbiadisce,
-  etichettata **estimated**: *An enemy may reach this spot* se almeno un mob ha `lo ≤ raggio + 5`; altrimenti *No
-  enemy with a nameplate seems near this spot (estimated)*. Mai *safe*.
-- Le stesse regole di §6.1–§6.3 (le risposte di portata da fantasma: **[probe P19]**).
-- Sotto l'interruttore **`proximity`** con la sua impostazione (*Ghost check*, accesa quando il pannello è acceso).
+Completata in **M21.1** (2026-12-12).
+
+- **GH-01** MUST: con `UnitIsGhost("player")` vero e *Check the spot as a ghost* acceso il pannello mostra **una riga sola**
+  al posto di tutte le altre, anche da soli nel mondo aperto; nessuna riga per mob, segno, suono, guardia o clic.
+- **GH-02** MUST: le regole di §6.1–§6.2, **senza** la domanda *attaccabile* (`UnitCanAttack`): un fantasma può non
+  poter attaccare nessuno, e quel *no* toglierebbe ogni mob e farebbe dire che non c'è nessuno. Basta la reazione
+  ostile **[probe P19]**.
+- Il testo, in `Row`, nel token `near-ghost`, che non sbiadisce, con il segno dello stato:
+
+| Quando | Chiave | `enUS` | `itIT` |
+|---|---|---|---|
+| almeno un mob ha `lo ≤ raggio + 5` (`Proximity.GHOST`) | `VIGIL_GHOST_MAY` | *An enemy may reach this spot (estimated).* | *Un nemico potrebbe raggiungere questo punto (stimato).* |
+| nessuno così, ma almeno un mob ostile senza una fascia o un raggio, o una targa illeggibile | `VIGIL_GHOST_UNKNOWN` | *Unknown: the distance of some enemies cannot be read.* | *Sconosciuto: la distanza di alcuni nemici non si legge.* |
+| nessuno | `VIGIL_GHOST_NONE` | *No enemy with a nameplate seems near this spot (estimated).* | *Nessun nemico con una targa sembra vicino a questo punto (stimato).* |
+| targhe del gioco spente | `PLATES_OFF_NOTE` | | |
+
+- **GH-03** MUST: *questo punto* è dove **sta il fantasma**, non il corpo; il tooltip lo dice con VW-04:
+  `VIGIL_GHOST_TIP` *Where your ghost stands now. Only enemies with a nameplate are seen. This is not a guarantee.* / *Dove
+  sta ora il tuo fantasma. Si vedono solo i nemici con una targa. Non è una garanzia.* Mai *safe*.
+- Si ricontrolla a `PLAYER_DEAD`, `PLAYER_ALIVE`, `PLAYER_UNGHOST` (nel dump, senza payload) e a ogni passo.
+- Sotto l'interruttore **`proximity`**, con la sua impostazione.
 
 ## 10. Clic sulla riga per prendere il bersaglio (#213, M21.8)
 
-**[da completare in M21.1]**
+Completata in **M21.1** (2026-12-12). È il **primo frame protetto** dell'addon.
 
-- Sulle **righe del pannello di §6** (che esistono solo fuori dal combattimento) un clic prende il mob come bersaglio:
-  un `SecureActionButtonTemplate` di Vigilwarden per riga con `type = target` e `unit = nameplateN`.
-- Gli attributi si scrivono **solo fuori dal combattimento** (`InCombatLockdown()` falso, attraverso Compat); i
-  pulsanti si nascondono a `PLAYER_REGEN_DISABLED` (prima del blocco) e tornano a `PLAYER_REGEN_ENABLED`.
-- I pulsanti sono **del modulo** e stanno sopra le sue righe: le righe del Dungeon Focus e della finestra dei mob, che
-  in combattimento fissano il mob del monitor con un clic (SPEC-07 §2), non cambiano (Q135).
-- Il token viene dai dati (`Data/Proximity.lua`), mai da una chiamata della vista; un token che passa a un'altra unità
-  aggiorna l'attributo al passo seguente (fuori dal combattimento).
+- **CK-01** MUST: un `SecureActionButtonTemplate` per riga (5, di Vigilwarden, in `UI/VigilTarget.lua`), figlio della riga
+  e grande quanto lei, con `type1 = "target"` e `unit = nameplateN`. Solo il tasto sinistro (`RegisterForClicks`
+  `LeftButtonUp`, attributo `useOnKeyDown` falso, perché il clic non dipenda dall'opzione del gioco **[da provare in
+  gioco]**).
+- **CK-02** MUST: i pulsanti li fa e li scrive **solo Compat** (il template è codice dell'interfaccia, non è nel dump):
+  `Compat.Secure.TargetButton(parent)`, `Compat.Secure.SetUnit(button, unit)`, `Compat.Secure.Show(button, shown)`.
+  Ciascuna con `InCombatLockdown()` vero, o illeggibile, non fa nulla e risponde `false, "combat"`; con il template
+  mancante `false, "missing"`, e il pannello resta com'è senza pulsanti.
+- **CK-03** MUST: un pulsante protetto rende protetti i frame di cui è figlio o a cui è ancorato: il pannello è quindi
+  **protetto** in combattimento, e valgono PX-03 (mai ancorato ad altre finestre) e PX-04 (nessuna misura in
+  combattimento).
+- **CK-04** MUST: a `PLAYER_REGEN_DISABLED`, che il gioco manda **prima** del blocco **[da provare in gioco]**, il
+  pannello si nasconde con i suoi pulsanti; tornano a `PLAYER_REGEN_ENABLED`.
+- **CK-05** MUST: il token viene dalla riga dei dati; quando la riga passa a un'altra targa l'attributo si riscrive al
+  passo seguente, e a `PLATE_REMOVED` **subito** diventa `nil`: un clic su una riga spenta non prende nessuno. Con
+  PX-05 la riga sotto il puntatore non cambia mob.
+- Il pulsante copre la riga e riceve lui il mouse: passa al pannello `OnEnter` e `OnLeave` per il tooltip, la cui ultima
+  linea è `VIGIL_TIP_CLICK` *Click to target* / *Clicca per prenderlo come bersaglio*.
+- Le righe del Dungeon Focus e della finestra dei mob, che in combattimento fissano il mob del monitor con un clic
+  (SPEC-07 §2), non cambiano (Q135).
+- Spento l'interruttore o l'impostazione, i pulsanti si nascondono (fuori dal combattimento) e non se ne creano.
 - Interruttore **`clicktarget`** (M21.8).
 
 ## 11. L'indicatore di direzione (#207, commento del proprietario, M22)
@@ -613,7 +948,8 @@ per lato, che indicano da dove *potrebbero* arrivare i mob; le sue immagini rest
 
 - Proposta (Q134): una **fascia**, come per i nemici, mai il numero di `UnitPosition` (nemmeno per gli amici nel mondo
   aperto); dalle domande di portata sugli amici (incantesimi utili, oggetti, interazione, `UnitInRange` dove si legge,
-  SPEC-04 TF2), che per un amico valgono anche in combattimento **[probe P20]**.
+  SPEC-04 TF2). Che per un amico valgano anche in combattimento è un'ipotesi **debole**: LibRangeCheck le rifiuta proprio
+  lì (§2.5) **[probe P20]**.
 - Un'etichetta piccola **sovrapposta** ai riquadri del gruppo e del raid del gioco, mai toccati
   ([ADR 0021](../adr/0021-raid-frames-are-only-overlaid-never-touched.md)), solo per chi guarisce o fa il tank per
   default, spenta per default.
@@ -650,14 +986,51 @@ con `rangebands`.
   eventi che ci sono già: `COMBAT_STARTED`, `COMBAT_ENDED`, `CONFIG_LOADED`, `CONFIG_CHANGED`, `THEME_CHANGED`,
   `ALERT_RAISED` (solo con `alertflash`). L'unico evento nuovo di M20 è del core, `COACH_SIGN_CHANGED`
   ([SPEC-04 §11.7](SPEC-04-alerts-coach.md#117-il-modulo-gli-eventi-il-costo)).
-- **M21 [da completare in M21.1]**: `RANGE_BOOK_CHANGED` (le domande ricostruite), `PROXIMITY_UPDATED` (le righe
-  cambiate, senza nomi), `VIGIL_MARK_CHANGED` (§7).
+- **M21** (fissati in M21.1): tre eventi del core, nessuno del modulo, mai con un nome o un GUID. Nessuno si emette con
+  gli interruttori spenti.
+
+| Evento | Argomenti | Chi lo emette, quando | Chi lo ascolta | Da |
+|---|---|---|---|---|
+| `RANGE_BOOK_CHANGED` | nessuno | `Data/RangeBands.lua`, quando le domande ricostruite sono diverse da prima | `Data/Proximity.lua` (rilegge ogni targa al giro seguente) | M21.3 |
+| `PROXIMITY_UPDATED` | `count` (quante righe, 0–40), `worst` (`may`, `careful`, `far`, `unknown` o `nil`), `reason` (§6.4, `nil` quando si legge) | `Data/Proximity.lua`, al più una volta per passo, solo se una riga, la guardia, la riga del fantasma o il motivo è cambiato | il pannello, la guardia e i pulsanti del modulo | M21.4 |
+| `VIGIL_MARK_CHANGED` | `unit` (il token), `state` (`careful`, `may`); `nil, nil` per nessun segno | `Data/Proximity.lua` (§7) | *Plateswarden* (M21.6) | M21.6 |
 
 ### 13.3 Costo
 
-- Una fascia: al più 12 domande; un passo di §6 al più 8 fasce (circa 100 domande) ogni 0,2 s, **solo fuori dal
-  combattimento**; nessuna allocazione dopo il riscaldamento; il limite in millisecondi lo fissa M21.1 contro il budget
-  di SPEC-01 §5 e lo misura il test del costo (P10 nel gioco).
+- **Una fascia**: al più 12 chiamate al gioco (§2.6). **Un passo** di §6.4: al più 8 targhe, ognuna con al più 8 domande
+  (chi conta), 12 (la fascia) e 3 (livello, classificazione, boss), più 5 per il giocatore: **189** chiamate nel caso
+  peggiore, ogni 0,2 s, **solo fuori dal combattimento**.
+- **Il limite** (misura offline nel client finto, come [SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)):
+  un passo con 40 targhe ostili costa al più **110 000** istruzioni, **metà di un tick del monitor**, e **0 byte** dopo il
+  riscaldamento (budget 48, il minimo di tre misure). In proporzione alla misura di M2.7 (156 000–168 000 istruzioni,
+  circa 2 ms) sono al più **1,4 ms** per passo e 7 ms al secondo sul PC di sviluppo, meno del monitor a 5 Hz (circa 10
+  ms): un ordine di grandezza, non una misura del gioco (P10). Il pre-aggro conta nello stesso secondo (429 300
+  istruzioni con le targhe, SPEC-07 §9.7), in tick diversi: nessun passo li somma. Se M21.4 supera il limite abbassa
+  `BANDS` a 4, non alza il limite.
+- **Il disegno** del pannello, 5 righe cambiate: al più 60 000 istruzioni per passo (M21.5).
+- **Il frame fuori dai tick** (ARC-07, 1 000 000 di istruzioni): è quasi pieno e **non si alza**. Misurato in M21.1 sul
+  ramo, con `Tests/run_tests.py --long "one frame outside the ticks"`:
+
+| *Reset settings*, con il replay aperto (il caso peggiore) | Istruzioni |
+|---|---|
+| `main` (`ca7fcfc`) | 982 000 |
+| con tutte le chiavi di §6.7 aggiunte a Config, ferme al predefinito | 983 000 |
+| con Vigilwarden e le sue tre parti accesi, 6 delle 8 chiavi di M20 cambiate | 994 000 |
+
+  Una chiave **ferma** costa quasi nulla; una chiave **cambiata** circa 2 000 (un `CONFIG_CHANGED` e i suoi ascoltatori).
+  Con le 8 chiavi di M21 cambiate insieme a quelle di M20 il frame arriverebbe a circa 1 010 000. Il piano:
+
+  1. **M21.5, prima di aggiungere la card**: ciò che Vigilwarden fa a un `CONFIG_CHANGED` (`View.Refresh` del modulo,
+     `refreshVigil` della card) aspetta l'ultimo della serie con `Config.more`, come già fanno `UI/Theme.lua` e
+     `UI/Reports.lua`: un solo aggiornamento per *Reset settings*, quante che siano le chiavi.
+  2. Il pannello, i pulsanti e la prima lettura non nascono mai dentro quel frame: si creano al primo disegno, nel passo
+     seguente; l'accensione di una parte **segna** e basta.
+  3. Il test lungo cresce in M21.5: gli interruttori di Vigilwarden accesi, **ogni** chiave di `settings.vigil` cambiata
+     prima di *Reset settings*, e la finestra Settings aperta con la card intera (oggi 511 000, 562 000 con la card di
+     M20). M21.6–M21.8 aggiungono le loro chiavi a quella prova.
+  4. Se non basta, il ridisegno della pagina Settings dopo *Reset settings* passa al frame seguente con
+     `Scheduler.Frame`. `FRAME` resta 1 000 000.
+  5. Ogni step da M21.4 a M21.8 lancia quella prova prima di spedire: `ship_step.py` non esegue i test lunghi.
 - In combattimento Vigilwarden legge solo per §4: al più una lettura ogni 0,2 s, con il puntatore su un nemico (CT-04).
   §5 non legge nulla (un evento del Bus, al più una chiamata ogni 10 s), §3.6 nemmeno (solo impostazioni, al passaggio
   del puntatore). Con ogni parte di M20 spenta o nascosta il costo è zero.
@@ -672,12 +1045,12 @@ con `rangebands`.
 | M20.5 | `test_cursor_threat.lua`: le tre forme di §4.3 nelle tre modalità di *Marks*; nulla fuori dal combattimento, su un amico, un morto, un mob che non ha il giocatore nella lista, nella demo; segreto, errore, mancante e vecchio → *Unknown* con il motivo; la fonte nell'ordine di §4.2 con il numero di letture (0, 0, 0, 1) e al più una ogni 0,2 s con un orologio finto; GUID segreto; il puntatore che lascia il mob senza evento; posto con due scale di `UIParent` e due caratteri; nessun mouse, nessuna allocazione, nessun evento né tick dopo `COMBAT_ENDED`; aggiunte a `test_settings.lua`, `test_config.lua`, `test_features.lua` |
 | M20.6 | `test_alert_flash.lua` con un orologio finto: un lampeggio per ognuno dei tre tipi sul giocatore; nessuno per gli altri tipi, per un altro soggetto, nella demo, da silenziato; 9,9 s e 10 s; impostazione, modulo e interruttore spenti; funzione mancante o in errore; aggiunte a `test_compat.lua` (`Compat.FlashClient`), `test_settings.lua` (la riga disattivata), `test_settings_why.lua` |
 | M21.2 | `tools/check_probe.py` e la corsa del probe con il client finto (P19) |
-| M21.3 | `test_range_bands.lua`: le risposte registrate restringono la fascia, scambio, minimo, segreto/`nil`/errore → nessuna risposta, *Unknown* senza risposte, nessuna domanda di oggetto o interazione in combattimento (spia su Compat), `SPELLS_CHANGED`; `test_api_boundary.lua` (RB-02) |
-| M21.4 | `test_proximity.lua`: chi conta, formula, scarto, gradini, margine, stato, ordine, 5 righe, nulla in combattimento, budget del passo |
-| M21.5 | `test_vigil_panel.lua`, `test_coach_wording.lua` (*may*, *estimated*; mai *will*, *safe*, *clear*) |
-| M21.6 | `test_plate_mark.lua`: al più una targa, mai in combattimento, solo con i due moduli |
-| M21.7 | `test_rest_guard.lua` (orologio finto: AFK, fermo, riposo, ripetizione), `test_ghost_line.lua` |
-| M21.8 | `test_click_target.lua`: attributi mai scritti con `InCombatLockdown` vero, pulsanti nascosti all'ingresso in combattimento |
+| M21.3 | `test_range_bands.lua`: `Narrow` con le risposte in ogni ordine (scambio, minimo, *fuori portata* con un minimo); `Band` con l'arresto al primo *sì*, la riserva chiesta solo senza risposta, il tetto di 12 chiamate, ogni `why`; due fonti a meno di 2 yd; un oggetto che non esiste, senza dati, con i dati arrivati dopo; le tre colonne delle razze e una razza ignota; `Text` in ogni caso della tabella di §2.4; `SPELLS_CHANGED` che segna e ricostruisce una volta sola, mai in combattimento; nessuna domanda di oggetto o interazione arrivata al gioco in combattimento, nemmeno per un membro del gruppo; nessuna allocazione; interruttore spento → nulla chiesto. `test_compat.lua` (le funzioni di §2.6, ogni genere di risposta), `test_api_boundary.lua` (`CheckInteractDistance` e `IsItemInRange` solo in `Core/Compat.lua`, `Compat.Range` solo in `Data/RangeBands.lua`; RB-02), `test_features.lua`, `test_diagnostics.lua`, `test_mock_game.lua`, `test_locales.lua` (`UNIT_DISTANCE`, `RANGE_*`), `tools/check_fonts.py` |
+| M21.4 | `test_proximity.lua`: una riga per ogni esclusione di §6.1 e per ogni illeggibile; la formula ai bordi (5, 45, `??`, scarto ±10, mai sotto 1); la tabella degli stati con ogni gradino, i due che si annullano, *Unknown* senza gradini; l'ordine; 40 targhe in 1 s, 8 per passo, `STALE`; ogni motivo di `Reason()`; nulla letto in combattimento, da soli, senza consumatori; `PROXIMITY_UPDATED` solo ai cambi e senza nomi. `Tests/long/test_proximity_budget.lua`: il limite di §13.3. Aggiunte a `test_plates.lua` (il consumatore `vigil`), `test_config.lua` (le chiavi di §6.7 dai dati degli schemi 9 e 8), `test_features.lua`, `test_diagnostics.lua` |
+| M21.5 | `test_vigil_panel.lua`: ogni forma di una riga, nei tre modi di *Marks*; il tooltip in ogni caso; vuoto, illeggibile, targhe spente, luogo di riposo; il posto sotto e sopra il monitor, spostato, `/atw reset`; mai ancorato ad altro che `UIParent`; nessuna misura con il blocco; le righe ferme sotto il puntatore; il suono con un orologio finto (8 s, 3 s, la prima lettura, muto). `test_coach_wording.lua` (le parole di §6.6: *may*, *estimated*; mai *will*, *safe*, *clear*, *sicuro*; nessuna chiave con una distanza senza la sua categoria). `test_theme.lua` (contrasti e distanze di §6.5), `test_settings.lua`, `test_settings_why.lua`, `test_vigil_module.lua` (`needs`, `after`), `test_ui_texts.lua` (la parola dello stato al più 140 punti in ogni lingua), `test_assets.lua`, `Tests/long/test_frame_budget.lua` (§13.3) |
+| M21.6 | `test_plate_mark.lua`: al più una targa; la mano che passa solo dopo 1 s o per uno stato peggiore; mai in combattimento né da fantasma; solo con i due moduli; lo spazio e *Words only*; via a `PLATE_REMOVED`. Aggiunte a `test_plate_parts.lua`, `test_plates_module.lua` (`MODULE_API` 3), `test_vigil_module.lua`, `test_plate_frame.lua` (il costo), `test_settings_why.lua` |
+| M21.7 | `test_rest_guard.lua` con un orologio finto: 9,9 s e 10 s, un passo che ricomincia, AFK, il riposo e la sua impostazione, *Far* che resta, risposte illeggibili; il suono ogni 5 s e il suo arresto; un solo cooldown con gli avvisi; nessun lampeggio con la parte `flash` spenta. `test_ghost_line.lua`: le quattro righe, il *no* di `UnitCanAttack` che non toglie nessuno, da soli, l'impostazione spenta. Aggiunte a `test_alert_flash.lua`, `test_compat.lua`, `test_coach_wording.lua` |
+| M21.8 | `test_click_target.lua`: nessun attributo, `Show` o `Hide` con `InCombatLockdown` vero o illeggibile; pannello e pulsanti nascosti a `PLAYER_REGEN_DISABLED` prima del blocco; il token che cambia; `nil` a `PLATE_REMOVED`; il template mancante; la finestra del monitor mai protetta (il client finto propaga la protezione ai genitori e agli ancoraggi); interruttore spento → nessun pulsante |
 | M22.2 | `tools/check_probe.py` e la corsa del probe con il client finto (P20) |
 | M22.3 | `test_direction.lua`: settori dalla posizione finta delle targhe, dietro solo con la risposta leggibile, nessun arco = nessuna promessa |
 | M22.4 | `test_group_distance.lua` |
@@ -686,8 +1059,9 @@ con `rangebands`.
 
 - **[probe P19]** ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p19--domande-di-portata-sulle-targhe-nemiche)): se
   le tre domande di portata rispondono sulle targhe nemiche fuori e dentro il combattimento, nel mondo aperto, in un
-  dungeon e in un raid; se le risposte sono segrete; se il popup dell'azione bloccata appare in combattimento; le
-  distanze d'interazione per razza; le risposte da fantasma. Senza risposte leggibili fuori dal combattimento M21.R non
+  dungeon e in un raid; se le risposte sono segrete; se il popup dell'azione bloccata appare in combattimento, e
+  per quali unità (§2.5); quali oggetti di §2.3 esistono e rispondono; le distanze d'interazione per razza; le risposte da
+  fantasma, anche quella di `UnitCanAttack`. Senza risposte leggibili fuori dal combattimento M21.R non
   accende `rangebands` né `proximity`.
 - **[probe P20]** ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p20--la-posizione-delle-targhe-sullo-schermo-e-le-portate-sugli-amici)):
   la posizione delle targhe sullo schermo, *dietro la telecamera*, e le domande di portata sugli amici; decide M22.
@@ -697,4 +1071,5 @@ con `rangebands`.
   se il lampeggio dura finché si torna al gioco e se tace con la finestra in primo piano.
 - **[da provare in gioco, M21–M22]**: la fascia corrisponde a ciò che il giocatore vede? il raggio stimato è vicino al
   pull vero su Forever (lo scarto serve)? il pannello aiuta o distrae? il segno sulla targa si legge? il lampeggio si
-  nota?
+  nota? Le parole delle distanze nei tooltip del gioco per lingua; se `PLAYER_REGEN_DISABLED` arriva prima del blocco; se
+  il clic funziona con entrambe le opzioni del tasto; nessun *taint* nel registro del gioco.

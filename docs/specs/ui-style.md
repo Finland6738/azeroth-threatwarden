@@ -311,6 +311,18 @@ colori in [§16.9](SPEC-10-nameplates.md#169-il-glossario-i-requisiti-per-m183-q
 | Colore | il token `call-<id>`, fuori dai temi (uguale per tutti i giocatori), con le varianti per tavolozza (§4.4); mai l'unico segno |
 | Parola | il nome del glossario (`CALL_ICON_*`), al posto dell'icona con *Words only* |
 
+### 3.13 La vicinanza di Vigilwarden (M21)
+
+Il comportamento, le misure in punti, i token con i valori e i contrasti sono in
+[SPEC-11 §6.5](SPEC-11-vigilwarden.md#65-il-pannello-disposizione-in-punti-e-token); il segno sulla targa in
+[SPEC-10 §17](SPEC-10-nameplates.md#17-il-segno-della-vicinanza-m216). Per chi disegna:
+
+| Elemento | Aspetto |
+|---|---|
+| Pannello | 300 pt, `bg` con bordo `border` e raggio 8; intestazione di 22 pt con la categoria *estimated* a destra; al più 5 righe di 32 pt su `surface-1`, con due linee: segno, nome, livello e stato; fascia e raggio |
+| Segni | `near-far`, `near-careful`, `near-may`, `near-unknown`: una famiglia di cerchi, diversa dalle quattro icone di stato della threat |
+| Colori | `near-careful` (viola) e `near-may` (rosa), lontani da WARNING e DANGER apposta: è una stima, non la threat; `near-ghost` per il fantasma; cinque `diff-*` per la difficoltà del nome. Ogni token ha un valore per i temi scuri e uno per Aurora, per ogni tavolozza; sono testi: almeno 4,5:1 |
+
 ## 4. Il tema Warden e i token di stato
 
 ### 4.1 Token del tema Warden
@@ -504,6 +516,7 @@ Il nome pubblico è solo "Finland": nessun nome reale, e-mail o percorso persona
 | **M14.5** parti della targa, token della reazione, icona `dragon` | §8 (icone) | §3.11, §4.3, §4.4; [SPEC-10 §7–§8](SPEC-10-nameplates.md#7-la-disposizione-in-punti) |
 | **M14.7** card *Plateswarden*, anteprime | §3 (card), §8 | §3.11; [SPEC-10 §10](SPEC-10-nameplates.md#10-impostazioni-card-e-comando) |
 | **M18.3** foglio e colori delle icone di chiamata, glossario, anteprima | §8 (icone) | §3.12, §4.4; [SPEC-10 §16.9](SPEC-10-nameplates.md#169-il-glossario-i-requisiti-per-m183-q102) |
+| **M21.5** pannello della vicinanza, segni, token, anteprime | §3 (righe da pool), §8 (icone) | §3.13, §4.4; [SPEC-11 §6.5](SPEC-11-vigilwarden.md#65-il-pannello-disposizione-in-punti-e-token) |
 
 ## 7. Cosa non è verificato nel client
 

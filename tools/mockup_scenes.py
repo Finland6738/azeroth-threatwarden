@@ -2264,6 +2264,7 @@ KINDS = [
 ]
 
 # (name, caption, function building the stage, language, theme)
+import mockup_vigil  # noqa: E402 - Vigilwarden's planned parts (M21.1); it draws plates of this file
 SCENES = []
 for _lang in ("enUS", "itIT"):
     for _kind, _fn, _en, _it in KINDS:
@@ -2271,7 +2272,7 @@ for _lang in ("enUS", "itIT"):
             _name = f"{_kind}-{_theme}" + ("-it" if _lang == "itIT" else "")
             _caption = f"{_en if _lang == 'enUS' else _it} ({THEME_NAMES[_theme]})"
             SCENES.append((_name, _caption, (lambda f=_fn, t=_theme: f(t)), _lang, _theme))
-    for _kind, _fn, _themes, _en, _it in MONITOR_KINDS + FOCUS_KINDS + COACH_KINDS + REPORT_KINDS + REPLAY_KINDS + ANALYTICS_KINDS + PLATE_KINDS:
+    for _kind, _fn, _themes, _en, _it in MONITOR_KINDS + FOCUS_KINDS + COACH_KINDS + REPORT_KINDS + REPLAY_KINDS + ANALYTICS_KINDS + PLATE_KINDS + mockup_vigil.VIGIL_KINDS:
         for _theme in _themes:
             _name = f"{_kind}-{_theme}" + ("-it" if _lang == "itIT" else "")
             _caption = f"{_en if _lang == 'enUS' else _it} ({THEME_NAMES[_theme]})"
