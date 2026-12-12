@@ -35,6 +35,8 @@ local SPEC_IDS = {
 	"unit.ClassBase", "spell.Exists", "spell.Known", "spell.NameIcon", "spell.Cooldown", "spell.Usable", "spell.InRange",
 	-- tactical advice (M17.3, SPEC-04 §10.1, §10.8)
 	"cast.Interruptible", "unit.InRange", "unit.CreatureType", "player.Outdoors", "aura.Read",
+	-- the Coach's signs (M20.2, SPEC-04 §11.1)
+	"unit.HealthBelow", "secret.HealthMax", "pet.ActionInfo",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1649,5 +1651,121 @@ describe("the game's fonts per alphabet (Compat.GameFontPath, M19.2, ADR 0029) [
 		STANDARD_TEXT_FONT, UNIT_NAME_FONT = nil, nil
 		eq(C().GameFontPath("STANDARD"), "Fonts\\FRIZQT__.TTF")
 		eq(C().GameFontPath("FRIZQT", "roman"), "Fonts\\FRIZQT__.TTF")
+	end)
+end)
+
+-- The reads of the Coach's signs (M20.2, SPEC-04 §11.1): the health of a mob under a share, and the pet's mode. Neither
+-- hands a number or a name to a caller; a secret, missing or wrong answer is nil and why.
+describe("Compat.Unit.HealthBelow (M20.2, SPEC-04 §11.1)", function()
+	local function mob(def)
+		local d = { hostile = true, health = 20, maxHealth = 100 }
+		for k, v in pairs(def or {}) do d[k] = v end
+		if not Mock.units.Get("orc") then Mock.units.Add("orc", d) else for k, v in pairs(d) do Mock.units.Get("orc")[k] = v end end
+		Mock.units.SetToken("target", "orc")
+	end
+	local function below(share) return C().Unit.HealthBelow("target", share or 0.25) end
+
+	it("answers true or false, never a number, strictly under the share", function()
+		mob({ health = 24 })
+		local a, why = below()
+		eq(a, true)
+		isNil(why)
+		mob({ health = 25 })
+		eq(below(), false)
+		mob({ health = 100 })
+		eq(below(), false)
+		mob({ health = 0 })
+		eq(below(), true)
+		eq(select("#", below()), 2)
+		mob({ health = 50 })
+		eq(below(0.6), true)
+		eq(below(0.5), false)
+	end)
+
+	it("is nil and why for no unit, a secret, an error, no number, a maximum of 0 and a secret maximum", function()
+		mob()
+		deepEq({ C().Unit.HealthBelow(nil, 0.25) }, { nil, "no-unit" })
+		deepEq({ C().Unit.HealthBelow(Mock.Secret("string"), 0.25) }, { nil, "no-unit" })
+		deepEq({ C().Unit.HealthBelow("target", nil) }, { nil, "nil" })
+		Mock.plates.Answer("orc", "health", "secret")
+		deepEq({ below() }, { nil, "secret" })
+		Mock.plates.Answer("orc", "health", "error")
+		deepEq({ below() }, { nil, "error" })
+		Mock.plates.Answer("orc", "health", "nil")
+		deepEq({ below() }, { nil, "nil" })
+		Mock.plates.Answer("orc", "health", nil)
+		Mock.plates.Answer("orc", "maxHealth", "secret")
+		deepEq({ below() }, { nil, "secret" })
+		Mock.plates.Answer("orc", "maxHealth", nil)
+		mob({ maxHealth = 0 })
+		deepEq({ below() }, { nil, "nil" })
+		eq(#Mock.errors, 0, "a secret was never compared")
+	end)
+
+	it("never compares a maximum the client predicts as secret", function()
+		mob()
+		local plain = UnitHealth
+		local reads = 0
+		UnitHealth = function(...) reads = reads + 1 return plain(...) end
+		Mock.plates.Answer("orc", "maxHealth", "secret")
+		deepEq({ below() }, { nil, "secret" })
+		eq(reads, 0, "the prediction came first")
+		UnitHealth = plain
+	end)
+end)
+
+describe("Compat.Unit.HealthBelow with no API (M20.2)", function()
+	before_boot(function(M) M.Remove("UnitHealthMax") end)
+
+	it("is nil and missing", function()
+		Mock.units.Add("orc", { hostile = true })
+		Mock.units.SetToken("target", "orc")
+		deepEq({ C().Unit.HealthBelow("target", 0.25) }, { nil, "missing" })
+	end)
+end)
+
+describe("Compat.Pet.Mode (M20.2, SPEC-04 §11.1, SPEC-09 Q145)", function()
+	it("gives the fixed word of the active mode and nothing else", function()
+		Mock.pet.Summon{ key = "wolf" }
+		deepEq({ C().Pet.Mode() }, { "PET_MODE_AGGRESSIVE" })
+		Mock.pet.SetMode("PET_MODE_PASSIVE")
+		deepEq({ C().Pet.Mode() }, { "PET_MODE_PASSIVE" })
+		Mock.pet.SetMode(nil)
+		deepEq({ C().Pet.Mode() }, { nil, "nil" })
+		Mock.pet.SetMode("PET_MODE_DEFENSIVE")
+		eq(select(1, C().Pet.Mode()), "PET_MODE_DEFENSIVE")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("asks at most the slots it is told, and nothing without a pet", function()
+		Mock.pet.Summon{ key = "wolf" }
+		local calls = Mock.pet.calls
+		C().Pet.Mode(3)
+		eq(Mock.pet.calls - calls, 3)
+		calls = Mock.pet.calls
+		C().Pet.Mode()
+		eq(Mock.pet.calls - calls, 10)
+		Mock.pet.Dismiss()
+		deepEq({ C().Pet.Mode() }, { nil, "nil" })
+	end)
+
+	it("is nil and why for a secret, an error and no result", function()
+		Mock.pet.Summon{ key = "wolf" }
+		Mock.pet.Answer("mode", "secret")
+		deepEq({ C().Pet.Mode() }, { nil, "secret" })
+		Mock.pet.Answer("mode", "error")
+		deepEq({ C().Pet.Mode() }, { nil, "error" })
+		Mock.pet.Answer("mode", "nil")
+		deepEq({ C().Pet.Mode() }, { nil, "nil" })
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("Compat.Pet.Mode with no API (M20.2)", function()
+	before_boot(function(M) M.Remove("GetPetActionInfo") end)
+
+	it("is nil and missing, and the entry of the table says missing", function()
+		deepEq({ C().Pet.Mode() }, { nil, "missing" })
+		eq(api("pet.ActionInfo").state, "missing")
 	end)
 end)

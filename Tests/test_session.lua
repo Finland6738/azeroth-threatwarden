@@ -74,6 +74,11 @@ describe("the alphabet and the widths (SPEC-02 §4.2)", function()
 		eq(S().RULE_CODE.T9, "F")
 		eq(S().RULE_CODE.D6, "G")
 		eq(S().RULE_CODE.D7, "H")
+		eq(S().RULE_CODE.X1, "I")   -- M17.4: the tactical rules
+		eq(S().RULE_CODE.X4, "L")
+		eq(S().RULE_CODE.Y1, "M")   -- M20.2: the signs of the Coach
+		eq(S().RULE_CODE.Y2, "N")
+		eq(S().RULE_CODE.Y3, "O")
 		eq(S().ALERT_CODE.margin, "m")
 		eq(S().CATEGORY_CODE.calculated, "c")
 		eq(S().CONFIDENCE_CODE.medium, "m")

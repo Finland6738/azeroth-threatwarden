@@ -11,6 +11,12 @@
 --   out.otherKey              the unitKey of the `%s` name of the keys, or false
 --   out.args, out.nargs       the numbers of the message; out.reasonArgs, out.nreason those of the reason
 --   out.category, out.confidence   ADR 0003: detected, calculated, estimated, predicted; high, medium (false for A1)
+-- The signs of M20 (SPEC-04 §11, only with the switches `coachflee` and `coachpet`): the rules Y1-Y3 carry `sign` (the
+-- name of the switch) instead of `tactic` or `signal`, and read c.flee (Y1: a followed humanoid may flee), c.petPulled (Y2:
+-- the pet may have pulled on its own) and c.onPet (Y3: false, "threat" or "target"), which Data/Coach.lua and
+-- Data/PlateThreat.lua fill from Data/CoachSigns.lua; a sign that is not readable is false, never guessed (YC-02).
+-- Y1 and Y2 are hypotheses about what a mob or the pet does (CoachRules.SIGN_HYPOTHESIS): they say *may* (WR-19), have
+-- the priorities 18 and 17 and no confidence. Y3 is a fact on another mob or the pet (priority 50).
 -- The context `c`: c.me (the player's row, on the list), c.role ("tank", "healer", "dps"), c.holder (the row holding
 -- the mob, nil: Unknown tank), c.second (the fresh `values` row with the highest scaled % after the holder, or nil),
 -- c.others (other rows on the list), c.warning, c.danger (the thresholds in use).
@@ -72,6 +78,9 @@ CoachRules.KEYS = {
 	COACH_TOOL_STRIP = "s", COACH_TOOL_KIND_CONTROL = "", COACH_TOOL_KIND_INTERRUPT = "", COACH_TOOL_KIND_SILENCE = "",
 	COACH_TOOL_KIND_WEAKEN = "", COACH_TOOL_KIND_STRIP = "", COACH_TOOL_FORM_STUN = "", COACH_TOOL_FORM_INCAP = "",
 	COACH_TOOL_FORM_ROOT = "", COACH_TOOL_FORM_SLOW = "",
+	-- the signs of M20 (SPEC-04 §11.2, rules Y1-Y3, only with the switches `coachflee` and `coachpet`)
+	COACH_MAY_FLEE = "", COACH_PET_PULLED = "", COACH_ON_PET = "", COACH_WHY_FLEE = "", COACH_WHY_PET_PULLED = "",
+	COACH_WHY_PET_HOLDS = "", COACH_WHY_PET_TARGET = "", COACH_SHORT_FLEE = "", COACH_SHORT_PET = "",
 	-- the reasons of A1 shared with the list (M2.5)
 	WHY_SECRET = "", WHY_MISSING = "", WHY_ERROR = "", WHY_NO_UNIT = "", WHY_STALE_SHORT = "", WHY_INSUFFICIENT = "",
 	WHY_LOW_CONFIDENCE = "", WHY_STATE_ONLY = "", WHY_UNKNOWN = "",
@@ -96,6 +105,13 @@ CoachRules.SIGNAL_HYPOTHESIS = { COACH_TANK_DROP = true, COACH_WHY_DROP_OTHER = 
 	COACH_WHY_DROP = true, COACH_SHORT_DROP = true }
 CoachRules.SIGNAL_WITHIN = 10   -- seconds: T8 holds for a mob whose time to pull is at most this (as T4)
 
+-- The keys of the signs of M20 (SPEC-04 §11.2, §11.5): the messages and the reasons, and which are hypotheses (Y1 and Y2:
+-- they say *may*, WR-19, WR-20, an exception to WR-02 and WR-08); the strip and the wording test read them. Y3 is a fact.
+CoachRules.SIGN_MESSAGES = { "COACH_MAY_FLEE", "COACH_PET_PULLED", "COACH_ON_PET" }
+CoachRules.SIGN_REASONS = { "COACH_WHY_FLEE", "COACH_WHY_PET_PULLED", "COACH_WHY_PET_HOLDS", "COACH_WHY_PET_TARGET" }
+CoachRules.SIGN_HYPOTHESIS = { COACH_MAY_FLEE = true, COACH_WHY_FLEE = true, COACH_SHORT_FLEE = true,
+	COACH_PET_PULLED = true, COACH_WHY_PET_PULLED = true }
+
 -- The short form of each message for the advice above a plate's name (M15.5, SPEC-10 §15.7): at most three words, no
 -- number, no name, no ability; false: no short form (the reassurances T7 and D5, T9 which speaks of another unit's
 -- threat, and A1). The one place of this table; every message of MESSAGES and SIGNAL_MESSAGES has an entry.
@@ -112,6 +128,8 @@ CoachRules.SHORT = {
 	COACH_WARNING_STATE = "COACH_SHORT_WARNING_STATE", COACH_SAFE = false, COACH_SAFE_STATE = false,
 	COACH_SPREAD = "COACH_SHORT_SPREAD", COACH_DROP = "COACH_SHORT_DROP", COACH_DROP_RAW = "COACH_SHORT_DROP_RAW",
 	COACH_INSUFFICIENT = false,
+	-- M20 (SPEC-04 §11.2): Y1 and Y3 have one; Y2 has none (it does not say which mob)
+	COACH_MAY_FLEE = "COACH_SHORT_FLEE", COACH_ON_PET = "COACH_SHORT_PET", COACH_PET_PULLED = false,
 }
 CoachRules.TACTIC_SHORT = { COACH_TACTIC_INTERRUPT = "COACH_SHORT_INTERRUPT", COACH_TACTIC_CONTROL = "COACH_SHORT_CONTROL",
 	COACH_TACTIC_WEAKEN = "COACH_SHORT_WEAKEN", COACH_TACTIC_STRIP = "COACH_SHORT_STRIP" }
@@ -297,6 +315,37 @@ CoachRules.X1, CoachRules.X2, CoachRules.X3, CoachRules.X4 = X1, X2, X3, X4
 CoachRules.TACTIC_IDS = { "X1", "X2", "X3", "X4" }
 
 ---------------------------------------------------------------------------------------------------------------------
+-- The signs (Y1-Y3, SPEC-04 §11.2, M20.2): hypotheses and a fact about a humanoid, the pet and what it holds. They read
+-- only c.flee, c.petPulled and c.onPet, so they are also asked in the reduced contexts of §11.3 (no A1 there) and, per
+-- plate, with c.tacOnly. No number in their lines (YC-01), no alert, no sound, no state (YC-03).
+---------------------------------------------------------------------------------------------------------------------
+local Y1, Y2, Y3
+
+Y1 = { id = "Y1", name = "flee", priority = 18, cooldown = 0, base = "hypothesis", sign = "coachflee",
+	tools = { "control" }, forms = { control = { "stun", "root", "slow" } }, setting = "control",
+	test = function(c, out)
+		if c.flee ~= true then return false end
+		return set(out, "COACH_MAY_FLEE", "COACH_WHY_FLEE", false, "hypothesis", false)
+	end }
+
+Y2 = { id = "Y2", name = "pet-pulled", priority = 17, cooldown = 0, base = "hypothesis", sign = "coachpet",
+	test = function(c, out)
+		if c.petPulled ~= true then return false end
+		return set(out, "COACH_PET_PULLED", "COACH_WHY_PET_PULLED", false, "hypothesis", false)
+	end }
+
+Y3 = { id = "Y3", name = "pet-held", priority = 50, cooldown = 0, base = "detected", sign = "coachpet",
+	test = function(c, out)
+		local how = c.onPet
+		if how ~= "threat" and how ~= "target" then return false end
+		return set(out, "COACH_ON_PET", how == "threat" and "COACH_WHY_PET_HOLDS" or "COACH_WHY_PET_TARGET", false,
+			"detected", "high")
+	end }
+
+CoachRules.Y1, CoachRules.Y2, CoachRules.Y3 = Y1, Y2, Y3
+CoachRules.SIGN_IDS = { "Y1", "Y2", "Y3" }
+
+---------------------------------------------------------------------------------------------------------------------
 -- The tank (T1-T9)
 ---------------------------------------------------------------------------------------------------------------------
 CoachRules.TANK = {
@@ -370,6 +419,7 @@ CoachRules.TANK = {
 			rarg(out, floor(trend * 10 + 0.5) / 10)
 			return true
 		end },
+	Y3,
 	{ id = "T6", name = "tank-other", priority = 30, cooldown = 8, base = "detected",
 		test = function(c, out)
 			local me, holder = c.me, c.holder
@@ -385,6 +435,8 @@ CoachRules.TANK = {
 			if not d or not c.me.isHolder then return false end
 			return dropTip(out, d, false)
 		end },
+	Y1,
+	Y2,
 	X3,
 	{ id = "T7", name = "tank-safe", priority = 10, cooldown = 15, base = "calculated",
 		test = function(c, out)
@@ -476,6 +528,7 @@ CoachRules.OTHER = {
 			rarg(out, c.warning)
 			return true
 		end },
+	Y3,
 	X4,
 	{ id = "D7", name = "drop", priority = 20, cooldown = 8, base = "hypothesis", signal = "drop",
 		test = function(c, out)
@@ -483,6 +536,8 @@ CoachRules.OTHER = {
 			if not d then return false end
 			return dropTip(out, d, true)
 		end },
+	Y1,
+	Y2,
 	X3,
 	{ id = "D5", name = "safe", priority = 10, cooldown = 15, base = "estimated",
 		test = function(c, out)
@@ -587,7 +642,7 @@ function CoachRules.JudgePlate(c, state, now, out)
 	state.waiting = false
 	for i = 1, #list do
 		local rule = list[i]
-		if not rule.signal and (rule.tactic or not c.tacOnly) and rule.test(c, out) then
+		if not rule.signal and (rule.tactic or rule.sign or not c.tacOnly) and rule.test(c, out) then
 			if rule.id == shown or rule.cooldown <= 0 or now - left[rule.id] >= rule.cooldown - CoachRules.PLATE_EPSILON then
 				picked = rule
 				break

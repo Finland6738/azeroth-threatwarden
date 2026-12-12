@@ -647,3 +647,70 @@ describe("the tactical part of the mock client (59_tactics.lua, M17.3)", functio
 		eq(Mock.tactics.calls.UnitCreatureType, 2)
 	end)
 end)
+
+describe("the pet and the health of the mock client (61_pet.lua, M20.2)", function()
+	before_boot(function(M)
+		M.units.Add("orc", { hostile = true, health = 40, maxHealth = 200, creature = { name = "Humanoid", id = 7 } })
+		M.units.SetToken("target", "orc")
+	end)
+
+	it("summons a pet with the token pet, fires UNIT_PET and tells its combat with UNIT_FLAGS and PET_ATTACK_START", function()
+		local got = record({ "UNIT_PET", "UNIT_FLAGS", "PET_ATTACK_START", "UNIT_SPELLCAST_SENT", "PLAYER_ENTER_COMBAT",
+			"START_AUTOREPEAT_SPELL" })
+		isNil(UnitGUID("pet"), "no pet before")
+		falsy(UnitExists("pet"))
+		Mock.pet.Summon{ key = "wolf" }
+		truthy(UnitExists("pet"))
+		truthy(UnitIsUnit("pet", "pet"))
+		eq(UnitAffectingCombat("pet"), false)
+		Mock.pet.EnterCombat()
+		eq(UnitAffectingCombat("pet"), true)
+		Mock.pet.Attack()
+		Mock.pet.PlayerActs("cast")
+		Mock.pet.PlayerActs("melee")
+		Mock.pet.PlayerActs("auto")
+		Mock.pet.LeaveCombat()
+		raises(function() Mock.pet.PlayerActs("dance") end, "unknown kind")
+		deepEq(got, { "UNIT_PET player", "UNIT_FLAGS pet", "PET_ATTACK_START", "UNIT_SPELLCAST_SENT player",
+			"PLAYER_ENTER_COMBAT", "START_AUTOREPEAT_SPELL", "UNIT_FLAGS pet" })
+		Mock.pet.Dismiss()
+		falsy(UnitExists("pet"))
+		eq(got[#got], "UNIT_PET player")
+	end)
+
+	it("answers GetPetActionInfo with the commands and the one active mode, nothing without a pet", function()
+		isNil(GetPetActionInfo(8))
+		Mock.pet.Summon{ key = "wolf" }
+		deepEq({ GetPetActionInfo(1) }, { "PET_ACTION_ATTACK", 132160, true, false, false, false })
+		local active = {}
+		for slot = 1, 10 do
+			local name, _, isToken, isActive = GetPetActionInfo(slot)
+			if isActive then active[#active + 1] = name end
+			if name then eq(isToken, true) end
+		end
+		deepEq(active, { "PET_MODE_AGGRESSIVE" })
+		Mock.pet.SetMode("PET_MODE_PASSIVE")
+		eq(select(4, GetPetActionInfo(10)), true)
+		eq(select(4, GetPetActionInfo(8)), false)
+		Mock.pet.Answer("mode", "secret")
+		truthy(issecretvalue(select(4, GetPetActionInfo(9))))
+		Mock.pet.Answer("mode", "error")
+		raises(function() GetPetActionInfo(9) end, "fails")
+		Mock.pet.Answer("mode", "nil")
+		isNil(GetPetActionInfo(9))
+		raises(function() Mock.pet.Answer("mode", "bad") end, "unknown mode")
+		eq(Mock.pet.calls >= 7, true)
+	end)
+
+	it("answers the health of an enemy and the prediction of its maximum, with secret and error answers", function()
+		eq(UnitHealth("target"), 40)
+		eq(UnitHealthMax("target"), 200)
+		eq(C_Secrets.ShouldUnitHealthMaxBeSecret("target"), false)
+		Mock.plates.Answer("orc", "maxHealth", "secret")
+		eq(C_Secrets.ShouldUnitHealthMaxBeSecret("target"), true)
+		truthy(issecretvalue(UnitHealthMax("target")))
+		Mock.plates.Answer("orc", "health", "error")
+		raises(function() UnitHealth("target") end)
+		eq(C_Secrets.ShouldUnitHealthMaxBeSecret("player"), false)
+	end)
+end)

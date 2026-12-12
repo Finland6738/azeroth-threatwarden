@@ -439,3 +439,27 @@ describe("the invented drop of the demo (M12.4, SPEC-04 §8.9)", function()
 		deepEq(AzerothThreatwardenDB.settings, before.settings)
 	end)
 end)
+
+-- The signs of M20.2 (SPEC-04 §11.6, TA-14): no rule Y in the demo and no reading of the game for it, with the switches on.
+describe("the demo with the signs on (M20.2)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, multitarget = false, profiles = false, coach = true, coachflee = true,
+			coachpet = true }
+	end)
+
+	it("shows no Y1, Y2 or Y3 and reads neither a health nor the pet's bar", function()
+		Mock.ns.Abilities.CREATURE.humanoid = 11
+		Mock.pet.Summon{ key = "wolf" }
+		truthy(Mock.ns.Demo.Start())
+		falsy(Mock.ns.CoachSigns.On(), "a switch counts only while no demo runs")
+		for _ = 1, 40 * 5 do
+			Mock.Advance(0.2)
+			local tip = Mock.ns.Coach.Current()
+			truthy(not tip or (tip.rule ~= "Y1" and tip.rule ~= "Y2" and tip.rule ~= "Y3"), tip and tip.rule)
+		end
+		eq(Mock.pet.calls, 0)
+		local stats = Mock.ns.CoachSigns.stats
+		eq(stats.below + stats.above + stats.secret + stats.other, 0)
+		eq(#Mock.errors, 0)
+	end)
+end)

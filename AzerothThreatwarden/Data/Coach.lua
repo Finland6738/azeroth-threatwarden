@@ -45,6 +45,14 @@
 -- gone when it is chosen. `tip.interruptible` ("yes", "unknown" or false) and `tip.serial` (the cast) belong to X1. A plate
 -- judges its own tactical rule against its own threat rule (PlateThreat, D61); the strip keeps one tip. Off: nothing is
 -- asked or listened to and the Coach is that of v0.16.0 (TA-13).
+-- The signs of M20 (M20.2, SPEC-04 §11, YC-01-YC-06), only with the switches `coachflee` (Y1) and `coachpet` (Y2, Y3):
+-- the rules Y1-Y3 (a `sign` each, the name of its switch) read c.flee, c.petPulled and c.onPet, which Evaluate fills from
+-- Data/CoachSigns.lua once per evaluation. Their contexts are wider than the other rules' (§11.3): the player alone with
+-- the monitored mob asks Y1-Y3, no monitored mob (or the player not on its list) asks Y2 and Y3, both without A1 and with
+-- the role the player is assigned (`healer`, else `dps`: the words of the signs are the same for every role); out of
+-- combat nothing. A sign's text says nothing of a number (YC-01); its `about` is the mob of Y1 (the monitored one) or of
+-- Y3 (the first mob it holds on), none for Y2; the rule shown starts its HOLD seconds in CoachSigns (Shown, YC-05), and
+-- COACH_SIGN_CHANGED evaluates again. Off, the Coach is that of v1.0.0 (nothing is asked, read or listened to).
 -- Never a name, never a secret value: the rows hold none (SPEC-01 §3.3). Coach.Text formats a tip for the strip
 -- (M3.4). Allocation-free per update after the warm-up (ARC-06).
 --
@@ -90,7 +98,8 @@ for id in pairs(Rules.BY_ID) do leftAt[id] = -math.huge end
 
 local ctx = { me = nil, role = "dps", holder = nil, second = nil, others = 0, warning = 0, danger = 0,
 	pull = nil, spread = 0, spreadKey = false, ownDrop = nil, otherDrop = nil, tac = nil, tacAbout = false, strip = true,
-	tacOnly = false, hasTool = nil }
+	tacOnly = false, hasTool = nil, flee = false, onPet = false, petPulled = false, fleeAbout = false, petAbout = false,
+	reduced = false }
 local signals = {}            -- settings.signals: which role signals may show (the keys of Config.SIGNALS_DEFAULTS)
 for key, value in pairs(Config.SIGNALS_DEFAULTS) do signals[key] = value end
 
@@ -226,11 +235,73 @@ local function fillSignals(now)
 	end
 end
 
--- Fills ctx; false when there is nothing to advise (no player row, no one else on the list).
+-- The role of the player's assigned row for the reduced contexts of SPEC-04 §11.3: `healer`, else `dps`.
+local function assignedRole()
+	local Scanner = ns.ThreatScanner
+	local rec = Scanner and Scanner.RecordOf and Scanner.RecordOf("player")
+	if rec and rec.role == "HEALER" then return "healer" end
+	return "dps"
+end
+
+-- What Y1-Y3 read (SPEC-04 §11.3), once per evaluation: Y1 on the monitored mob, Y2, Y3 on the monitored mob and then on
+-- the mobs of the tracker and of the plates, the first on which it holds. `monitored`: the monitored mob counts (the
+-- player is on its list); false: Y2 and Y3 on the other mobs alone. Returns whether any sign holds now.
+local function fillSigns(now, monitored)
+	ctx.flee, ctx.onPet, ctx.petPulled, ctx.fleeAbout, ctx.petAbout = false, false, false, false, false
+	local Signs = ns.CoachSigns
+	if not (Signs and Signs.On()) then return false end
+	local monKey = monitored and ns.ThreatModel.mobKey or nil
+	local Target = ns.TargetTracker
+	local token = Target and Target.mobToken
+	if monKey and token and Signs.FleeOn() and Signs.MayFlee(monKey, token, now) then
+		ctx.flee, ctx.fleeAbout = true, monKey
+	end
+	if Signs.PetOn() then
+		ctx.petPulled = Signs.PetPulled(now)
+		local how, key = false, false
+		if monKey and token then
+			how = Signs.OnPet(monKey, token, now)
+			if how then key = monKey end
+		end
+		local Tracker = ns.MobTracker
+		if not how and Tracker and ns.Features.On("multitarget") and Tracker.Enabled() then
+			local list, n = Tracker.List()
+			for i = 1, n do
+				local entry = list[i]
+				if not entry.monitored then
+					how = Signs.OnPet(entry.key, nil, now)
+					if how then
+						key = entry.key
+						break
+					end
+				end
+			end
+		end
+		local PT = ns.PlateThreat
+		if not how and PT and PT.active then
+			for i = 1, PT.PLATES do
+				local slot = PT.slots[i]
+				if PT.Followed(slot) then
+					how = Signs.OnPet(slot.mobKey, slot.unit, now, slot)
+					if how then
+						key = slot.mobKey
+						break
+					end
+				end
+			end
+		end
+		ctx.onPet, ctx.petAbout = how, key
+	end
+	return ctx.flee or ctx.petPulled or ctx.onPet ~= false
+end
+
+-- Fills ctx for the rules of the player's role (T1-T9 or D1-D7, with X, Y). Returns "full", "alone" (the player is on the
+-- monitored mob's list, nobody else is: only the signs are asked, §11.3), or nil (nobody to advise: no monitored mob, or
+-- the player not on its list).
 local function fillContext(now)
 	local Model, State = ns.ThreatModel, ns.ThreatState
 	local me = State.self
-	if not me or not me.present or not me.record then return false end
+	if Model.mobKey == nil or not me or not me.present or not me.record then return nil end
 	local holder = State.tank
 	local first = holder or me
 	local others, second, best = 0, nil, nil
@@ -242,12 +313,12 @@ local function fillContext(now)
 			if type(p) == "number" and (best == nil or p > best) then second, best = row, p end
 		end
 	end
-	if others == 0 then return false end
+	if others == 0 then return "alone" end
 	ctx.me, ctx.role, ctx.holder, ctx.second, ctx.others = me, roleOf(me), holder, second, others
 	ctx.warning, ctx.danger = State.Thresholds()
 	ctx.tac, ctx.tacAbout = nil, false
 	fillSignals(now)
-	return true
+	return "full"
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -289,7 +360,14 @@ local function pick(now)
 	local tactics = Coach.TacticsOn()
 	for i = 1, #list do
 		local rule = list[i]
-		if rule.tactic then
+		if rule.sign then
+			if rule.test(ctx, cand) then
+				if eligible(rule, now) then return rule end
+				waiting = true
+			end
+		elseif ctx.reduced then
+			-- the reduced contexts of SPEC-04 §11.3 ask only the signs
+		elseif rule.tactic then
 			if tactics and testTactic(rule) then
 				if eligible(rule, now) then return rule end
 				waiting = true
@@ -299,7 +377,7 @@ local function pick(now)
 			waiting = true
 		end
 	end
-	if not waiting and Rules.A1.test(ctx, cand) then return Rules.A1 end
+	if not waiting and not ctx.reduced and Rules.A1.test(ctx, cand) then return Rules.A1 end
 	return nil
 end
 
@@ -619,14 +697,20 @@ local function aboutOf(rule, mobKey)
 	local id = rule.id
 	if id == "A1" then return false end
 	if rule.tactic then return ctx.tacAbout or false end
+	if id == "Y1" then return ctx.fleeAbout end
+	if id == "Y2" then return false end
+	if id == "Y3" then return ctx.petAbout end
 	if id == "T8" then return ctx.pull and ctx.pull.key or false end
 	if id == "D6" then return ctx.spreadKey end
 	return mobKey or false
 end
 
 local function show(rule, now)
-	local mobKey = ns.ThreatModel.mobKey
+	local mobKey = ns.ThreatModel.mobKey or false
 	local about = aboutOf(rule, mobKey)
+	if rule.sign then   -- the HOLD seconds of a sign start when it is first shown (YC-05)
+		ns.CoachSigns.Shown(rule.id, about, now)
+	end
 	local demo = ns.Demo ~= nil and ns.Demo.IsActive() or false
 	if rule.id ~= shown then
 		-- a rule interrupted by a fact of higher priority without a cooldown (aggro, Danger, a tank behind or lost) did
@@ -685,10 +769,20 @@ function Coach.Evaluate()
 		restart()
 		return nil
 	end
-	if not (Scanner and Scanner.inCombat == true) or not Model or Model.mobKey == nil
-		or not ns.ThreatState or not fillContext(now) then
+	if not (Scanner and Scanner.inCombat == true) or not Model or not ns.ThreatState then
 		clear(now)
 		return nil
+	end
+	local mode = fillContext(now)
+	ctx.reduced = mode ~= "full"
+	if ctx.reduced then   -- SPEC-04 §11.3: only the signs, with the assigned role and no A1
+		ctx.role = assignedRole()
+		if not fillSigns(now, mode == "alone") then
+			clear(now)
+			return nil
+		end
+	else
+		fillSigns(now, true)
 	end
 	Coach.stats.evaluations = Coach.stats.evaluations + 1
 	local rule = pick(now)
@@ -753,6 +847,8 @@ function Coach.TacticNotes(t)
 			notes[#notes + 1] = t.interruptible == "yes" and "COACH_TACTIC_INTERRUPTIBLE" or "COACH_TACTIC_INTERRUPTIBLE_UNKNOWN"
 		end
 		notes[#notes + 1] = "COACH_TACTIC_IMMUNE_UNKNOWN"
+	elseif t.rule == "Y1" then   -- the control tool of Y1 (SPEC-04 §11.2, TA-04): whether the mob is affected is not known
+		if t.tool then notes[#notes + 1] = "COACH_TACTIC_IMMUNE_UNKNOWN" end
 	elseif t.rule == "D1" and t.role ~= "tank" and not t.demo and ns.Features ~= nil and ns.Features.Tactics ~= nil
 		and ns.Features.Tactics() and tacticKinds.toTank ~= false and Config.Get and Config:Get("account.settings.tactics.enabled") ~= false then
 		notes[#notes + 1] = "COACH_TACTIC_TO_TANK"
@@ -797,18 +893,22 @@ function Coach.DebugLines()
 	local listed = {}
 	for _, list in ipairs({ Rules.TANK, Rules.OTHER, { Rules.A1 } }) do
 		for _, rule in ipairs(list) do
-			if (withSignals or not rule.signal) and (withTactics or not rule.tactic) and not listed[rule.id] then
+			if (withSignals or not rule.signal) and (withTactics or not rule.tactic) and not listed[rule.id]
+				and (not rule.sign or (ns.Features ~= nil and ns.Features.On(rule.sign))) then
 				listed[rule.id] = true
 				counts[#counts + 1] = rule.id .. " " .. stats.rules[rule.id]
 			end
 		end
 	end
-	return {
+	local lines = {
 		("coach: enabled %s, tip %s, %d tip(s), %d cleared, %d evaluation(s)"):format(enabled and "yes" or "no",
 			shown and (shown .. " " .. tip.name .. " (" .. tostring(tip.role) .. ")") or "none", stats.tips,
 			stats.cleared, stats.evaluations),
 		"coach rules shown: " .. table.concat(counts, ", "),
 	}
+	local Signs = ns.CoachSigns
+	if Signs and Signs.On() then lines[#lines + 1] = Signs.DebugLine() end
+	return lines
 end
 
 if ns.Bus then
@@ -820,6 +920,8 @@ if ns.Bus then
 	Bus.On("DEMO_CHANGED", function()
 		if on() then restart() end
 	end)
+	-- a sign was born or ended that no THREAT_UPDATED brings (the pet's pull, the end of a rule's HOLD seconds, SPEC-04 §11.7)
+	Bus.On("COACH_SIGN_CHANGED", function() Coach.Evaluate() end)
 	Bus.On("CONFIG_LOADED", readSettings)
 	Bus.On("CONFIG_CHANGED", function(path)
 		if type(path) == "string" and path:sub(1, #ADVICE_PREFIX) == ADVICE_PREFIX then

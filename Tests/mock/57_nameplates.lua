@@ -182,6 +182,16 @@ function C_Secrets.ShouldUnitSpellCastingBeSecret(unit)
 	return e.castSecret == true or (a ~= nil and (a.castInfo == "secret" or a.channelInfo == "secret"))
 end
 
+-- Whether the maximum health of a unit answers secret (M20.2, SPEC-04 §11.1: the prediction before the health of an enemy
+-- is read; the dump has none for UnitHealth): true while Mock.plates.Answer(key, "maxHealth", "secret") or the field
+-- maxHealthSecret says so, or the unit's health itself is made secret.
+function C_Secrets.ShouldUnitHealthMaxBeSecret(unit)
+	local e = entity(unit, "ShouldUnitHealthMaxBeSecret")
+	if not e then return false end
+	local a = answers[e.key]
+	return e.maxHealthSecret == true or (a ~= nil and a.maxHealth == "secret")
+end
+
 -- Answers that differ (secret, nil, error) ------------------------------------------------------------------------
 -- global, question, which argument is the unit, which answer becomes secret (nil: every non-nil one), its type
 local WRAPPED = {

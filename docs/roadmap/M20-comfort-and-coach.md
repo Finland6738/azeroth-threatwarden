@@ -79,12 +79,21 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
   (the pet holds a mob and no tank does, not repeating the `pet` alert); `Data/CoachSigns.lua`; the pet unit and its
   events in the mock client; locale keys in every shipped language.
 - Done when:
-  - [ ] Each rule fires only from readable data; a secret type, health or comparison gives no line; the wording says
+  - [x] Each rule fires only from readable data; a secret type, health or comparison gives no line; the wording says
     *may* where it is a hypothesis and has no number; with the switches off the Coach is unchanged.
 - Tests: `test_coach_signs.lua`; additions to `test_coach.lua`, `test_coach_wording.lua`, `test_plate_advice.lua`,
   `test_features.lua`, `test_mock_game.lua` and the others of SPEC-04 §11.8.
 - Real client: a humanoid fleeing in a dungeon; a hunter's or warlock's pet on aggressive mode pulling on its own; a
   mob on the pet with and without a tank.
+- *Done (2026-12-12)*: `Data/CoachSigns.lua` (the facts of Y1–Y3, the 8 s of YC-05, the pet's pull of YC-06, the events only
+  out of combat), the rules Y1–Y3 and the lists of §11.4 in `Data/CoachRules.lua`, the reduced contexts of §11.3 in
+  `Data/Coach.lua`, Y1 and Y3 per plate (also SAFE) in `Data/PlateThreat.lua`, `Compat.Unit.HealthBelow` and
+  `Compat.Pet.Mode`, the switches `coachflee` and `coachpet`, the codes `M`, `N`, `O`, nine keys in the 25 languages, the
+  pet and the health in the mock client. Two small choices the specification leaves open: a mob is read every
+  0.5 s × (the mobs remembered ÷ 8, rounded up) so that none waits for the first eight, and Y2's `COACH_SIGN_CHANGED`
+  comes on the next frame so that the recorder has opened its session; with no monitored mob the tracker's tick
+  (`MOBS_UPDATED`) has the Coach look again. Not verified in the game: the words of `GetPetActionInfo`, the order of
+  `UNIT_FLAGS` and the player's combat, the health of enemies in a dungeon.
 
 ### M20.3 — Vigilwarden as its own addon
 - Branch: `step/m20-3-vigil-module`

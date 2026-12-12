@@ -322,6 +322,15 @@ Compat.APIS = {
 	{ id = "aura.Read", paths = { "C_UnitAuras.GetAuraSlots", "C_UnitAuras.GetAuraDataBySlot",
 		"C_UnitAuras.GetUnitAuraBySpellID", "C_Secrets.ShouldAurasBeSecret", "C_Secrets.ShouldUnitAuraSlotBeSecret" },
 		all = true, check = "exists", since = "M17", probe = "P16" },
+	-- the Coach's signs (M20.2, SPEC-04 §11.1, SPEC-01 §8.2): whether a mob's health is under a share (UnitHealth and
+	-- UnitHealthMax, argument UnitTokenPvPRestrictedForAddOns; never a number comes out), with the prediction
+	-- C_Secrets.ShouldUnitHealthMaxBeSecret(unit) (the dump has none for UnitHealth); the pet's mode (GetPetActionInfo,
+	-- a global without a signature: the words of its results are an assumption, SPEC-09 Q145) [to be tried in game]
+	{ id = "unit.HealthBelow", paths = { "UnitHealth", "UnitHealthMax" }, all = true, check = "exists", since = "M20",
+		probe = "-" },
+	{ id = "secret.HealthMax", paths = { "C_Secrets.ShouldUnitHealthMaxBeSecret" }, check = "exists", since = "M20",
+		probe = "-" },
+	{ id = "pet.ActionInfo", paths = { "GetPetActionInfo" }, check = "exists", since = "M20", probe = "-" },
 }
 
 local apiById = {}
@@ -1911,6 +1920,63 @@ function Unit.CreatureType(unit)
 	id = plainNumber(id)
 	if id == nil or id % 1 ~= 0 then return nil, "nil" end
 	return id, nil
+end
+
+-- Whether the health of `unit` is under the share `share` (0 to 1) of its maximum (Y1, SPEC-04 §11.1): true or false, or
+-- nil and why ("no-unit", "missing", "secret", "error", "nil": no readable number, or a maximum of 0). NEVER a number
+-- comes out: the two values are read, compared and dropped here, and a secret one (or a maximum the client predicts as
+-- secret) is never compared (ARC-11). The only read of an enemy's health outside the plates' bars [to be tried in game].
+function Unit.HealthBelow(unit, share)
+	if not unitArg(unit) then return nil, "no-unit" end
+	if type(share) ~= "number" or share ~= share then return nil, "nil" end
+	local health, healthMax = Resolve("UnitHealth"), Resolve("UnitHealthMax")
+	if type(health) ~= "function" or type(healthMax) ~= "function" then return nil, "missing" end
+	local predict = Resolve("C_Secrets.ShouldUnitHealthMaxBeSecret")
+	if type(predict) == "function" then
+		local ok, secret = pcall(predict, unit)
+		if ok and (IsSecret(secret) or secret == true) then return nil, "secret" end
+	end
+	local okMax, max = pcall(healthMax, unit)
+	local ok, current = pcall(health, unit)
+	if not (ok and okMax) then return nil, "error" end
+	if IsSecret(current) or IsSecret(max) then return nil, "secret" end
+	current, max = plainNumber(current), plainNumber(max)
+	if current == nil or max == nil or max <= 0 then return nil, "nil" end
+	return current / max < share, nil
+end
+
+-- The pet (M20.2, SPEC-04 §11.1, SPEC-09 Q145).
+local Pet = {}
+Compat.Pet = Pet
+Pet.SLOTS = 10   -- the action bar of the pet has 10 slots
+
+-- The fixed word of the pet's active mode (`PET_MODE_AGGRESSIVE`, `PET_MODE_DEFENSIVE`, `PET_MODE_PASSIVE`...), from
+-- GetPetActionInfo(slot): its first result is the name, its third says whether that name is a fixed word, its fourth
+-- whether it is active; none of these is in the dump (no signature), so the answer is an assumption: any doubt (a
+-- secret result, a second active mode, a name that is not a word of the game) is nil and why ("missing", "error",
+-- "secret", "nil") and means silence [to be tried in game]. At most `slots` calls (default Pet.SLOTS).
+local function modeOfSlot(fn, slot)
+	local name, _, isToken, active = fn(slot)
+	if IsSecret(name) or IsSecret(isToken) or IsSecret(active) then return nil, "secret" end
+	if type(name) ~= "string" or isToken ~= true or active ~= true or name:sub(1, 9) ~= "PET_MODE_" then return nil, nil end
+	return name, nil
+end
+
+function Pet.Mode(slots)
+	local fn = Resolve("GetPetActionInfo")
+	if type(fn) ~= "function" then return nil, "missing" end
+	local found = nil
+	for slot = 1, plainNumber(slots) or Pet.SLOTS do
+		local ok, word, why = pcall(modeOfSlot, fn, slot)
+		if not ok then return nil, "error" end
+		if why then return nil, why end
+		if word then
+			if found and found ~= word then return nil, "nil" end   -- two modes active: a doubt
+			found = word
+		end
+	end
+	if not found then return nil, "nil" end
+	return found, nil
 end
 
 local Player = {}

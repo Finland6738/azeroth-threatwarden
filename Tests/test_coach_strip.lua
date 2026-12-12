@@ -1030,3 +1030,72 @@ describe("the tactical advice in the strip in Italian (M17.4)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+-- The signs of M20.2 in the strip (SPEC-04 §11.3, §11.5): a hypothesis of Y1 or Y2 has no pill and no predict icon and
+-- its tooltip says "hypothesis"; Y2 speaks with no monitored mob at all; Y3 is a fact with its confidence.
+describe("the strip with the signs (M20.2)", function()
+	before_boot(function(M)
+		-- no alerts: the alert about the pet (ALERT_PET) already says it for the monitored mob, and Y3 keeps quiet then
+		M.features = { zeroclutter = false, monitor = true, alerts = false, coach = true, coachflee = true, coachpet = true }
+	end)
+
+	it("shows Y2 with no monitored mob, a hypothesis without a pill, and its tooltip says hypothesis and may", function()
+		local pull = Fight.new{ player = { class = "HUNTER", role = "NONE", ranged = true } }
+		Mock.pet.Summon{ key = "wolf" }
+		Mock.Advance(20)
+		Mock.pet.EnterCombat()
+		Mock.Advance(1)
+		Mock.units.Add("rat", { hostile = true })
+		Mock.combat.Enter("player", "rat")
+		Mock.Advance(1)
+		eq(Mock.ns.Coach.Current().rule, "Y2")
+		eq(S().kind, "tip")
+		eq(S().tip.category, "hypothesis")
+		eq(S().text:GetText(), "Your pet may have pulled on its own")
+		falsy(S().pill:IsShown())
+		falsy(S().predictIcon:IsShown())
+		truthy(S().coachIcon:IsShown())
+		local tip = hover()
+		contains(tip, "Why: It entered combat while you were doing nothing. An order to it cannot be seen.")
+		contains(tip, "Basis: hypothesis")
+		falsy(tip:find("confidence", 1, true), "a hypothesis has no confidence")
+		falsy(tip:find("probably", 1, true))
+		Mock.combat.Leave()
+		eq(S().kind, "idle", "out of combat the strip is idle again")
+		eq(#Mock.errors, 0)
+	end)
+
+	-- A pet that holds a mob of a group with a tank: Y3, the pet's entity "wolf".
+	local function petHolds()
+		local pull = Fight.new{
+			player = { class = "HUNTER", role = "DAMAGER", ranged = true },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" } },
+			mobs = { { key = "boss", tokens = { "target" }, classification = "worldboss", name = "Gorrak" } },
+		}
+		Mock.pet.Summon{ key = "wolf" }
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 300, scaled = 30 })
+			:threat("boss", "wolf", 1500):aggro("boss", "wolf")
+		pull:to(3)
+		eq(Mock.ns.Coach.Current().rule, "Y3")
+	end
+
+	it("shows Y3 as a detected fact with its confidence", function()
+		petHolds()
+		eq(S().tip.category, "detected")
+		eq(S().text:GetText(), "A mob is on your pet")
+		contains(hover(), "Basis: detected, high confidence")
+		contains(hover(), "Why: Your pet is at the top of its threat list.")
+		eq(#Mock.errors, 0)
+	end)
+
+	describe("in Italian", function()
+		before_boot(function(M) M.player.locale = "itIT" end)
+
+		it("says it with the words of the language", function()
+			petHolds()
+			eq(S().text:GetText(), "Un mob è sul tuo famiglio")
+			contains(hover(), "Il tuo famiglio è in cima alla sua lista della threat.")
+			eq(#Mock.errors, 0)
+		end)
+	end)
+end)

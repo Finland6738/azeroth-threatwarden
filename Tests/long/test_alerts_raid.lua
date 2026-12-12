@@ -276,3 +276,69 @@ describe("a raid of 40 with the tactical advice on", function()
 		T.log(("%d X1 tips, %d plate advices, %.1f spell calls a second"):format(x1, plates, used / seconds))
 	end)
 end)
+
+-- The same raid with the Coach's signs on (M20.2, SPEC-04 §11.7): five humanoids whose health swings from 5 % to 100 %,
+-- a pet, a mob that has the pet as its target. 5 minutes, a new fight every 30 s (the signs forget what they showed).
+-- Throughout: no error, the reads of the health at most 8 mobs every half second, the comparisons of Y3 within the same
+-- bound, Y1 shown again in each fight, only as a hypothesis of its own priority, and the memory flat. The tick of the monitor reads no more than without the signs: the signs read
+-- on the Coach's evaluation, never in the scanner.
+describe("a raid of 40 with the Coach's signs on", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = false, plates = true, platethreat = true,
+			coachflee = true, coachpet = true }
+	end)
+
+	it("reads within its bounds, shows Y1 in every fight and does not grow", function()
+		local ns = Mock.ns
+		ns.Abilities.CREATURE.humanoid = 11
+		truthy(ns.Config:Set("account.settings.monitor.show", "manual"))
+		local raid = Raid.new{ adds = 4 }
+		Mock.pet.Summon{ key = "wolf" }
+		local keys = { "boss", "add1", "add2", "add3", "add4" }
+		for _, key in ipairs(keys) do
+			local e = Mock.units.Get(key)
+			e.creature, e.maxHealth, e.health, e.classification = { name = "Humanoid", id = 11 }, 100, 100, "elite"
+		end
+		Mock.units.Target("add1", "wolf")
+		Mock.plates.Show("nameplate5", "boss")
+		ns.Window:Close()
+		local reads, plain = 0, ns.Compat.Unit.HealthBelow
+		ns.Compat.Unit.HealthBelow = function(...) reads = reads + 1 return plain(...) end
+		local rules, hypotheses = {}, 0
+		ns.Bus.On("COACH_TIP", function(t)
+			if not t then return end
+			rules[t.rule] = (rules[t.rule] or 0) + 1
+			if t.category == "hypothesis" and (t.rule == "Y1" or t.rule == "Y2") then
+				hypotheses = hypotheses + 1
+				eq(t.confidence, false)
+			end
+			if t.rule == "Y1" then eq(t.priority, 18) end
+			if t.rule == "Y3" then eq(t.priority, 50) end
+		end)
+		raid:advance(2)
+		local first = nil
+		local dt, seconds = 1 / RATE, 5 * MINUTE
+		for second = 0, seconds - 1 do
+			if second % 12 == 0 then   -- the health swings, and the fight starts again every 2 minutes (the signs forget)
+				for i, key in ipairs(keys) do Mock.units.Get(key).health = 5 + (second * 13 + i * 29) % 95 end
+			end
+			for _ = 1, RATE do raid:advance(dt) end
+			if second % 30 == 29 then ns.CoachSigns.Reset() end   -- a new fight: Y1 and Y3 stand again for each mob
+			if second % MINUTE == MINUTE - 1 then
+				eq(#Mock.errors, 0)
+				eq(ns.Bus.errorCount, 0, ns.Bus.errors[1] and ns.Bus.errors[1].message)
+			end
+			if second % (2 * MINUTE) == 2 * MINUTE - 1 then
+				local kb = memoryKB()
+				if not first then first = kb else truthy(kb - first < MEMORY_KB, ("memory grew from %.0f to %.0f KB"):format(first, kb)) end
+			end
+		end
+		ns.Compat.Unit.HealthBelow = plain
+		-- 8 mobs read in each half second at most: 16 a second; the mobs here are 5, each once per half second at most
+		truthy(reads <= 16 * seconds, "health reads a second: " .. reads / seconds)
+		truthy(ns.CoachSigns.stats.compares <= 16 * seconds, "comparisons a second: " .. ns.CoachSigns.stats.compares / seconds)
+		truthy((rules.Y1 or 0) >= 5, "Y1 was shown in the fights: " .. (rules.Y1 or 0))
+		T.log(("%d health reads (%.1f a second), %d comparisons, Y1 %d, Y2 %d, Y3 %d"):format(reads, reads / seconds,
+			ns.CoachSigns.stats.compares, rules.Y1 or 0, rules.Y2 or 0, rules.Y3 or 0))
+	end)
+end)

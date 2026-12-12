@@ -60,6 +60,14 @@
 --                    Effective only with `plates` and `platethreat` (Features.CallIcons); off, nothing is computed, no
 --                    Bus listener is added, no CALL_ICONS_CHANGED is sent and the plates are those of v0.17.0 (CI-09)
 --   M18.R, on since v0.18.0 (owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17
+--   coachflee        the Coach's rule Y1 *may flee* (SPEC-04 §11): a followed humanoid with little readable health
+--                    (Data/CoachSigns.lua; the health of an enemy is read only for it). Effective only with `coach`
+--                    (Features.CoachFlee) and, before P16 gives the number of *humanoid*, never shown; off, nothing is
+--                    read or registered for it and the Coach is that of v1.0.0   M20.2, off until M20.R (v1.1.0)
+--   coachpet         the Coach's rules Y2 *your pet may have pulled* and Y3 *a mob is on your pet* (SPEC-04 §11):
+--                    the pet's combat, mode and target (Data/CoachSigns.lua). Effective only with `coach`
+--                    (Features.CoachPet); off, no game event is registered for it and the Coach is that of v1.0.0
+--                    M20.2, off until M20.R (v1.1.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -88,6 +96,8 @@ local Features = {
 	classadvice = true,
 	tactics = true,
 	callicons = true,
+	coachflee = false,
+	coachpet = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
@@ -104,6 +114,16 @@ end
 -- True while tactical advice is switched on: `tactics` together with `classadvice` (SPEC-04 §10, TA-13).
 function Features.Tactics()
 	return Features.tactics == true and Features.classadvice == true
+end
+
+-- True while the Coach's rule Y1 is switched on: `coachflee` together with `coach` (SPEC-04 §11.6).
+function Features.CoachFlee()
+	return Features.coachflee == true and Features.coach == true
+end
+
+-- True while the Coach's rules Y2 and Y3 are switched on: `coachpet` together with `coach` (SPEC-04 §11.6).
+function Features.CoachPet()
+	return Features.coachpet == true and Features.coach == true
 end
 
 -- True while call icons are switched on: `callicons` together with `plates` and `platethreat` (SPEC-10 §16.11, CI-09).

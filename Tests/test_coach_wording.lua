@@ -123,7 +123,12 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 			for _, key in ipairs(keys) do
 				local text = strings(code)[key]
 				for _, list in ipairs({ CAUSE, ABILITY, BLAME }) do
-					for _, word in ipairs(list) do falsy(has(text, word), code .. " " .. key .. ": " .. word) end
+					for _, word in ipairs(list) do
+						-- Y2 says the pet may have *pulled*: of the pet, with no blame for the player (WR-20)
+						if not (word == "pulled" and key == "COACH_PET_PULLED") then
+							falsy(has(text, word), code .. " " .. key .. ": " .. word)
+						end
+					end
 				end
 			end
 		end)
@@ -249,12 +254,12 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		return n
 	end
 	local NO_FORM = { COACH_TANK_SAFE = true, COACH_SAFE = true, COACH_SAFE_STATE = true, COACH_TANK_DROP = true,
-		COACH_TANK_DROP_RAW = true, COACH_INSUFFICIENT = true }
+		COACH_TANK_DROP_RAW = true, COACH_INSUFFICIENT = true, COACH_PET_PULLED = true }   -- Y2 does not say which mob
 
 	it("give every message of the strip a short form or the reason it has none", function()
 		local R = rules()
 		local expected = 0
-		for _, list in ipairs({ R.MESSAGES, R.SIGNAL_MESSAGES, R.TACTIC_MESSAGES }) do
+		for _, list in ipairs({ R.MESSAGES, R.SIGNAL_MESSAGES, R.TACTIC_MESSAGES, R.SIGN_MESSAGES }) do
 			for _, key in ipairs(list) do
 				expected = expected + 1
 				if NO_FORM[key] then eq(R.SHORT[key], false, key)
@@ -314,6 +319,7 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		for _, key in ipairs(rules().MESSAGES) do keys[#keys + 1] = key end
 		for _, key in ipairs(Mock.ns.Alerts.MESSAGES) do keys[#keys + 1] = key end
 		for _, key in ipairs(rules().SIGNAL_MESSAGES) do keys[#keys + 1] = key end   -- M12.3, WR-06
+		for _, key in ipairs(rules().SIGN_MESSAGES) do keys[#keys + 1] = key end     -- M20.2, WR-06
 		for _, key in ipairs(keys) do
 			local text = L[key]:gsub("%%s", "Abcdefghijkl"):gsub("%%d", "100"):gsub("%%%%", "%%")
 			truthy(#text <= 60, key .. " is " .. #text .. " characters: " .. text)
@@ -379,9 +385,12 @@ describe("the words of the Coach and of the alerts (SPEC-04 §2.4)", function()
 		eq(seen.T8, "predicted")      -- M12.3, WR-11: a prediction about another mob
 		eq(seen.T9, "hypothesis")
 		eq(seen.D7, "hypothesis")
+		eq(seen.Y1, "hypothesis")     -- M20.2, WR-19: a hypothesis about what a humanoid or the pet does
+		eq(seen.Y2, "hypothesis")
+		eq(seen.Y3, "detected")
 		for id, base in pairs(seen) do
 			if id ~= "T4" and id ~= "D3" and id ~= "T8" then truthy(base ~= "predicted", id) end
-			if id ~= "T9" and id ~= "D7" then truthy(base ~= "hypothesis", id) end
+			if id ~= "T9" and id ~= "D7" and id ~= "Y1" and id ~= "Y2" then truthy(base ~= "hypothesis", id) end
 		end
 		eq(rules().A1.base, false)
 		for _, code in ipairs(LANGUAGES) do
@@ -763,7 +772,8 @@ describe("the words of the threat tool (SPEC-04 §9.6)", function()
 		table.sort(with)
 		-- SPEC-04 §9.2, row by row
 		deepEq(with, { "D1 drop+lower+control", "D2 lower", "D4 lower", "D6 lower", "T1 taunt area", "T2 taunt", "T3 protect",
-			"T5 protect", "X1 interrupt+silence+control", "X2 control", "X3 weaken", "X4 strip" })   -- + SPEC-04 §10.5
+			"T5 protect", "X1 interrupt+silence+control", "X2 control", "X3 weaken", "X4 strip",   -- + SPEC-04 §10.5
+			"Y1 control" })   -- + SPEC-04 §11.2: the control tool of Y1, forms stun, root and slow
 		for id, rule in pairs(R.BY_ID) do
 			if rule.tools and not rule.tactic then
 				local tank = id:sub(1, 1) == "T"
@@ -901,5 +911,193 @@ describe("the words of the tactical advice (SPEC-04 §10.6)", function()
 		eq(rules().X2.cooldown, 8)
 		eq(rules().X3.cooldown, 30)
 		eq(rules().X4.cooldown, 8)
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The words of the signs (M20.2, SPEC-04 §11.5, WR-19-WR-21), in every language the addon ships
+---------------------------------------------------------------------------------------------------------------------
+describe("the words of the signs (SPEC-04 §11.5, WR-19-WR-21)", function()
+	-- The word each file already uses for *may* (the verb of COACH_TANK_OVERTAKE), also with its capital: a plain
+	-- substring (huHU and trTR write it as an ending, jaJP, koKR and zh as a phrase).
+	local MAY = {
+		enUS = { "may", "May" }, itIT = { "potrebbe", "Potrebbe" }, csCZ = { "může", "Může", "mohl" }, daDK = { "kan", "Kan" },
+		deDE = { "könnte", "Könnte", "kann", "Kann" }, elGR = { "μπορεί", "Μπορεί" }, esES = { "puede", "Puede" },
+		fiFI = { "voi", "Voi" }, frFR = { "peut", "Peut" }, huHU = { "hat", "het" }, idID = { "bisa", "Bisa" },
+		jaJP = { "可能性" }, koKR = { "수 있" }, nbNO = { "kan", "Kan" }, nlNL = { "kan", "Kan" },
+		plPL = { "może", "Może", "mógł" }, ptBR = { "pode", "Pode" }, roRO = { "poate", "Poate" },
+		ruRU = { "может", "Может", "мог" }, svSE = { "kan", "Kan" }, trTR = { "abilir", "olabilir" },
+		ukUA = { "може", "Може", "міг" }, viVN = { "có thể", "Có thể" }, zhCN = { "可能" }, zhTW = { "可能" },
+	}
+	local PROBABLY = { enUS = { "probably", "likely", "maybe", "perhaps", "possibly", "seems" },
+		itIT = { "probabilmente", "forse", "possibilmente", "sembra" } }
+	local NOT_SEEN = { enUS = { "not known", "cannot be seen" }, itIT = { "non si sa", "non si vede" } }
+	local HUMANOID = { enUS = "humanoid", itIT = "umanoide" }
+	-- Every language that has these keys: a partial file of the test of a new language (Tests/new_locale.py) has not.
+	local partial = 0
+	local function languages()
+		local out = {}
+		partial = 0
+		for _, code in ipairs(Mock.ns.Config.LANGUAGES) do
+			if code ~= "auto" then
+				if strings(code).COACH_MAY_FLEE ~= nil then out[#out + 1] = code else partial = partial + 1 end
+			end
+		end
+		return out
+	end
+	local function says(text, list)
+		for _, word in ipairs(list) do
+			if text:find(word, 1, true) then return true end
+		end
+		return false
+	end
+	local function lowerAscii(x) return (x:gsub("[A-Z]", string.lower)) end
+
+	it("is written in every language: 25 of them, with the verb for may known to this test", function()
+		local seen = 0
+		for _, code in ipairs(languages()) do
+			seen = seen + 1
+			notNil(MAY[code], code)
+		end
+		eq(seen + partial, 25)
+	end)
+
+	it("WR-19: Y1 and Y2 say it may be, in their message and in the short form of Y1, in every language", function()
+		local R = rules()
+		for _, code in ipairs(languages()) do
+			local L = strings(code)
+			for _, key in ipairs({ "COACH_MAY_FLEE", "COACH_SHORT_FLEE", "COACH_PET_PULLED" }) do
+				truthy(says(L[key], MAY[code]), code .. " " .. key .. ": " .. L[key])
+				truthy(R.SIGN_HYPOTHESIS[key], key)
+			end
+			-- a certainty or a probability is not what Y1 and Y2 have (WR-19): not *will*, *probably*, *always*
+			for _, key in ipairs({ "COACH_MAY_FLEE", "COACH_SHORT_FLEE", "COACH_PET_PULLED", "COACH_WHY_FLEE",
+				"COACH_WHY_PET_PULLED" }) do
+				for _, word in ipairs(CERTAIN) do falsy(has(L[key], word), code .. " " .. key .. ": " .. word) end
+				for _, word in ipairs(PROBABLY[code] or {}) do
+					falsy(lowerAscii(L[key]):find(word, 1, true), code .. " " .. key .. ": " .. word)
+				end
+				falsy(has(L[key], "always") or has(L[key], "sempre"), code .. " " .. key)
+			end
+		end
+		local keys = {}
+		for key in pairs(R.SIGN_HYPOTHESIS) do keys[#keys + 1] = key end
+		table.sort(keys)
+		deepEq(keys, { "COACH_MAY_FLEE", "COACH_PET_PULLED", "COACH_SHORT_FLEE", "COACH_WHY_FLEE", "COACH_WHY_PET_PULLED" })
+		-- the exception to WR-02 and WR-08 is for these keys alone: none of them is a role signal, and no drop key is one
+		for key in pairs(R.SIGN_HYPOTHESIS) do falsy(R.SIGNAL_HYPOTHESIS[key], key) end
+	end)
+
+	it("WR-19: a short form says may only where it predicts or where it is a hypothesis of a sign (enUS, itIT)", function()
+		local R = rules()
+		for _, code in ipairs({ "enUS", "itIT" }) do
+			local L = strings(code)
+			for message, key in pairs(R.SHORT) do
+				if key and says(L[key], MAY[code]) then
+					truthy(R.PREDICTED[message] or R.SIGNAL_PREDICTED[message] or R.SIGN_HYPOTHESIS[message],
+						code .. " " .. message .. " says may: " .. L[key])
+				end
+			end
+		end
+	end)
+
+	it("WR-20: the reasons of Y1 and Y2 say what is not known or not seen, never a cause or a blame (enUS, itIT)", function()
+		for _, code in ipairs({ "enUS", "itIT" }) do
+			local L = strings(code)
+			truthy(says(lowerAscii(L.COACH_WHY_FLEE), NOT_SEEN[code]), code .. " COACH_WHY_FLEE")
+			truthy(says(lowerAscii(L.COACH_WHY_PET_PULLED), NOT_SEEN[code]), code .. " COACH_WHY_PET_PULLED")
+			for _, key in ipairs(rules().SIGN_REASONS) do
+				for _, list in ipairs({ CAUSE, BLAME }) do
+					for _, word in ipairs(list) do falsy(has(L[key], word), code .. " " .. key .. ": " .. word) end
+				end
+			end
+		end
+		for _, code in ipairs(languages()) do
+			for _, key in ipairs(rules().SIGN_REASONS) do
+				for _, word in ipairs(CAUSE) do falsy(has(strings(code)[key], word), code .. " " .. key .. ": " .. word) end
+			end
+		end
+	end)
+
+	it("WR-21: Y3 is a fact: it says nothing of may in any language, and *humanoid* is only in the reason of Y1", function()
+		local R = rules()
+		for _, code in ipairs(languages()) do
+			local L = strings(code)
+			for _, key in ipairs({ "COACH_ON_PET", "COACH_SHORT_PET", "COACH_WHY_PET_HOLDS", "COACH_WHY_PET_TARGET" }) do
+				falsy(says(L[key], MAY[code]), code .. " " .. key .. ": " .. L[key])
+				falsy(R.SIGN_HYPOTHESIS[key], key)
+				for _, word in ipairs(PROBABLY[code] or {}) do
+					falsy(lowerAscii(L[key]):find(word, 1, true), code .. " " .. key .. ": " .. word)
+				end
+			end
+		end
+		for _, code in ipairs({ "enUS", "itIT" }) do
+			local L = strings(code)
+			for key, text in pairs(L) do
+				if key:find("^COACH_") and key ~= "COACH_WHY_FLEE" then
+					falsy(has(text, HUMANOID[code]), code .. " " .. key .. ": a creature type")
+				end
+			end
+			truthy(has(L.COACH_WHY_FLEE, HUMANOID[code]), code)
+		end
+	end)
+
+	it("says no number, no name and no ability, within 60 characters and three words for the short forms (WR-06)", function()
+		local R = rules()
+		for _, code in ipairs(languages()) do
+			local L = strings(code)
+			for _, key in ipairs({ unpack(R.SIGN_MESSAGES) }) do
+				eq(argsOf(L[key]), "", code .. " " .. key)
+				falsy(L[key]:find("[0-9]"), code .. " " .. key)
+			end
+			for _, key in ipairs(R.SIGN_REASONS) do
+				eq(argsOf(L[key]), "", code .. " " .. key)
+				falsy(L[key]:find("[0-9]"), code .. " " .. key)
+			end
+			for _, key in ipairs({ "COACH_SHORT_FLEE", "COACH_SHORT_PET" }) do
+				local n = 0
+				for _ in L[key]:gmatch("%S+") do n = n + 1 end
+				truthy(n <= 3, code .. " " .. key .. ": " .. L[key])
+				falsy(L[key]:find("[0-9]"), code .. " " .. key)
+			end
+		end
+		for _, key in ipairs(R.SIGN_MESSAGES) do
+			truthy(#strings("enUS")[key] <= 60, key)
+		end
+		for _, key in ipairs({ "COACH_MAY_FLEE", "COACH_PET_PULLED", "COACH_ON_PET", "COACH_WHY_FLEE", "COACH_WHY_PET_PULLED",
+			"COACH_WHY_PET_HOLDS", "COACH_WHY_PET_TARGET", "COACH_SHORT_FLEE", "COACH_SHORT_PET" }) do
+			eq(R.KEYS[key], "", key)
+		end
+	end)
+
+	it("keeps the signs out of the alerts: no ALERT_ key, no sound (YC-03)", function()
+		for _, list in ipairs({ rules().SIGN_MESSAGES, rules().SIGN_REASONS }) do
+			for _, key in ipairs(list) do falsy(key:find("^ALERT_"), key) end
+		end
+		for key in pairs(strings("enUS")) do
+			if key:find("^ALERT_") then
+				falsy(key:find("FLEE") or key:find("PET_PULLED") or key:find("ON_PET"), key)
+			end
+		end
+	end)
+
+	it("gives every sign its rule: a `sign` switch instead of a tactic or a signal, no cooldown, the priorities of §11.4",
+		function()
+		local R = rules()
+		local want = { Y1 = { 18, "coachflee", "hypothesis" }, Y2 = { 17, "coachpet", "hypothesis" },
+			Y3 = { 50, "coachpet", "detected" } }
+		for id, expected in pairs(want) do
+			local rule = R.BY_ID[id]
+			eq(rule.priority, expected[1], id)
+			eq(rule.sign, expected[2], id)
+			eq(rule.base, expected[3], id)
+			eq(rule.cooldown, 0, id)
+			isNil(rule.tactic, id)
+			isNil(rule.signal, id)
+		end
+		deepEq(R.SIGN_IDS, { "Y1", "Y2", "Y3" })
+		eq(R.SHORT.COACH_MAY_FLEE, "COACH_SHORT_FLEE")
+		eq(R.SHORT.COACH_ON_PET, "COACH_SHORT_PET")
+		eq(R.SHORT.COACH_PET_PULLED, false, "Y2 does not say which mob")
 	end)
 end)

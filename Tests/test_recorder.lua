@@ -880,3 +880,62 @@ describe("the tactical rule of a tip (M17.4, SPEC-04 §10.8, TA-12)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+-- The Coach's signs of M20.2 (SPEC-04 §11.6): an `H` event with the codes M, N and O, the category of the rule (h, h, d)
+-- and the confidence of Y3 only; never the mob.
+describe("the tips of the signs (M20.2, SPEC-04 §11.6)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = false, coach = true, recording = true, coachflee = true, coachpet = true }
+	end)
+
+	local function hEvents(s, code)
+		local out = {}
+		for _, e in ipairs(eventsOf(s, "H")) do if e.a == code then out[#out + 1] = e end end
+		return out
+	end
+
+	it("records Y1 as M, a hypothesis with no confidence", function()
+		Mock.ns.Abilities.CREATURE.humanoid = 11
+		local pull = newPull{ mobs = { { key = "boss", tokens = { "target" }, classification = "elite", health = 10,
+			maxHealth = 100, creature = { name = "Humanoid", id = 11 }, npcID = 448 } } }
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", value(40))
+			:threat("boss", "rogue", value(20, 300))
+		pull:at(12):stop()
+		pull:finish()
+		Mock.Advance(6)
+		local s = list()[1]
+		local found = hEvents(s, "M")
+		eq(#found, 1)
+		eq(found[1].u, unitOf(s, "player"))
+		eq(found[1].b, "h")
+		eq(found[1].c, "-", "no confidence")
+		eq(S().RULE_CODE.Y1, "M")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("records Y3 as O, a detected fact with high confidence, and Y2 as N, a hypothesis", function()
+		local pull = newPull()
+		Mock.pet.Summon{ key = "wolf" }
+		Mock.Advance(20)
+		Mock.pet.EnterCombat()
+		Mock.Advance(1)
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", value(40))
+			:threat("boss", "wolf", 1500):aggro("boss", "wolf")
+		pull:at(12):stop()
+		pull:finish()
+		Mock.Advance(6)
+		local s = list()[1]
+		local y3, y2 = hEvents(s, "O"), hEvents(s, "N")
+		eq(#y3, 1)
+		eq(y3[1].b, "d")
+		eq(y3[1].c, "h")
+		eq(#y2, 1)
+		eq(y2[1].b, "h")
+		eq(y2[1].c, "-")
+		eq(S().RULE_CODE.Y2, "N")
+		eq(S().RULE_CODE.Y3, "O")
+		-- the recording keeps no word, no key of the mob: a name never reaches it
+		for _, e in ipairs(eventsOf(s, "H")) do falsy(tostring(e.raw):find("Gorrak"), e.raw) end
+		eq(#Mock.errors, 0)
+	end)
+end)

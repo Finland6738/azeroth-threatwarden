@@ -15,8 +15,9 @@ local function A() return AzerothThreatwarden end
 -- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13. `classadvice`
 -- (M16.3) is on from v0.16.0 (M16.R, owner's decision of 2026-12-06, SPEC-09 Q90), before the answer of P15; `tactics`
 -- (M17.3) from v0.17.0 (M17.R, owner's decision of 2026-12-07, SPEC-09 Q106), before the answer of P16; `callicons`
--- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17.
-local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "callicons", "classadvice", "coach", "export", "heatmap",
+-- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17. `coachflee` and
+-- `coachpet` (M20.2) stay off until M20.R (v1.1.0), and `coachflee` only with the number of *humanoid* of P16.
+local SWITCHES = { "accessibility", "aggrolost", "alerts", "analytics", "callicons", "classadvice", "coach", "coachflee", "coachpet", "export", "heatmap",
 	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
@@ -250,6 +251,38 @@ describe("the call icons switched off (M18.4, SPEC-10 CI-09)", function()
 		eq(Mock.ns.Bus.ListenerCount("CALL_ICONS_CHANGED"), 0)
 		eq(CI.Of("nameplate1"), false)
 		eq(CI.DebugLine(), "call icons: off (switch)")
+	end)
+end)
+
+describe("the Coach's signs switched off (M20.2, SPEC-04 §11.6)", function()
+	it("count only together with the Coach, and are off in the shipped code", function()
+		local F = A().Features
+		eq(F.coachflee, false)
+		eq(F.coachpet, false)
+		eq(F.On("coachflee"), false)
+		falsy(F.CoachFlee())
+		falsy(F.CoachPet())
+		F.coachflee, F.coachpet = true, true
+		truthy(F.CoachFlee() and F.CoachPet())
+		F.coach = false
+		falsy(F.CoachFlee() or F.CoachPet(), "without the Coach")
+		F.coach, F.coachflee, F.coachpet = true, false, false
+	end)
+
+	it("register no game event, add no Bus listener of their own, read nothing and show no rule Y", function()
+		local S = Mock.ns.CoachSigns
+		falsy(S.enabled)
+		falsy(S.On())
+		isNil(next(S.registered))
+		for _, event in ipairs({ "UNIT_FLAGS", "PET_ATTACK_START", "PLAYER_ENTER_COMBAT", "START_AUTOREPEAT_SPELL" }) do
+			eq(Mock.Listeners(event), 0, event)
+		end
+		falsy(S.MayFlee("mob:x", "target", 0))
+		falsy(S.OnPet("mob:x", "target", 0))
+		falsy(S.PetPulled(0))
+		eq(S.stats.below + S.stats.above + S.stats.types + S.stats.modes + S.stats.compares, 0)
+		local text = Mock.ns.Coach.DebugLines()
+		eq(#text, 2, "no line of the signs in /atw debug")
 	end)
 end)
 

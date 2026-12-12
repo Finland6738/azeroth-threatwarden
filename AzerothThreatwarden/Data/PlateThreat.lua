@@ -44,6 +44,10 @@
 -- ThreatState.Judge with a hysteresis and a dwell of their own per plate (MON-10, MON-12), started again when the mob of
 -- the plate changes or a combat begins.
 --
+-- The signs of M20 (M20.2, SPEC-04 §11, only with the switches `coachflee` and `coachpet`): a followed plate also asks the
+-- rules Y1 (a humanoid that may flee) and Y3 (a mob on the pet) on its own mob, also while it is SAFE or has no state
+-- (like the tactical rules): `c.flee` and `c.onPet` come from Data/CoachSigns.lua for the plate's key and token; Y2 never
+-- (it does not say which mob). The strip's tip does not replace the plate's own sign (the plate judges itself).
 -- Active (SPEC-10 §15.8) only while the switches `platethreat` and `plates` are on, the module is loaded
 -- (Plates.Module() == "loaded"), Plateswarden works (the registry's consumer "plates") and the player is in combat.
 -- Only then are GUIDs asked, the scanner wanted (ThreatScanner.Want("plates", true): the monitored mob is read with the
@@ -88,7 +92,7 @@ PlateThreat.SOURCES = { "monitor", "tracker", "own", "none" }
 PlateThreat.STATES = { "DANGER", "WARNING", "SAFE", "UNKNOWN" }
 PlateThreat.BUS_EVENTS = { "COMBAT_STARTED", "COMBAT_ENDED", "PLATE_ADDED", "PLATE_REMOVED", "PLATE_CHANGED",
 	"TARGET_CHANGED", "THREAT_UPDATED", "MOBS_UPDATED", "CONFIG_CHANGED", "COACH_TIP", "ABILITY_BOOK_CHANGED",
-	"ABILITY_TOOL_CHECKED", "DEMO_CHANGED" }
+	"ABILITY_TOOL_CHECKED", "DEMO_CHANGED", "COACH_SIGN_CHANGED" }
 
 PlateThreat.enabled = false   -- the Bus listeners are there (the switches were on at PLAYER_LOGIN)
 PlateThreat.active = false    -- reading (§15.8)
@@ -517,6 +521,7 @@ end
 -- `plates.advice` is on, the Coach is on: the switch and the setting; the Coach has no mute, SPEC-04 §1.5; the demo
 -- is not running), the strip's tip, and the thresholds.
 local adviceNow, stripTip, thrWarning, thrDanger = false, nil, 0, 0
+local signsNow = false   -- the signs Y1 and Y3 are judged on the plates too (a switch of M20 is on, CoachSigns.On)
 local function readAdvice()
 	local Coach, Features = ns.Coach, ns.Features
 	local Demo = ns.Demo
@@ -526,9 +531,11 @@ local function readAdvice()
 		stripTip = Coach.Current()
 		thrWarning, thrDanger = ns.ThreatState.Thresholds()
 		tacticsNow = Coach.TacticsOn ~= nil and Coach.TacticsOn()
+		signsNow = ns.CoachSigns ~= nil and ns.CoachSigns.On()
 	else
 		stripTip = nil
 		tacticsNow = false
+		signsNow = false
 	end
 end
 
@@ -543,7 +550,7 @@ local PH = { present = true, stale = false, isTank = false, record = { mode = "n
 local PS = { present = true, stale = false, overtakeIn = nil, trend = nil, trendConfidence = nil,
 	record = { mode = "values", scaledPercent = false, role = false, unitKey = false } }
 local PC = { me = PM, role = "dps", holder = nil, second = nil, others = 1, warning = 0, danger = 0, tac = nil,
-	tacOnly = false, strip = false, hasTool = nil }
+	tacOnly = false, strip = false, hasTool = nil, flee = false, onPet = false, petPulled = false }
 
 local function plateContext(slot)
 	PM.state, PM.stateReason = slot.state, slot.reason or nil
@@ -590,6 +597,12 @@ local ELITE = { dragon = true, skull = true, star = true, crown = true }   -- th
 local function followed(slot)
 	local source = slot.source
 	return source == "monitor" or source == "tracker" or (source == "own" and slot.state ~= false)
+end
+
+-- Does the Coach follow the mob of this plate (a live plate with a key and a source, SPEC-04 §11.3)? Read by the strip's
+-- Coach for the mobs on which Y3 may hold.
+function PlateThreat.Followed(slot)
+	return slot ~= nil and slot.live and slot.mobKey ~= false and followed(slot)
 end
 
 -- The facts of the plate's mob, or nil: no live slot, no tactical reading (the watch off, TA-13), a plate that is not an
@@ -706,11 +719,19 @@ local function refreshAdvice(slot, now)
 		local threat = state == "WARNING" or state == "DANGER"
 		local tac = tacticContext(slot)
 		local own = nil   -- the rule that wins on the plate's own record
-		if threat or tac then
+		local signs = signsNow and PlateThreat.Followed(slot)
+		if threat or tac or signs then
 			plateContext(slot)
 			PC.tacOnly = not threat
+			PC.flee, PC.onPet, PC.petPulled = false, false, false
+			if signs then   -- Y1 and Y3 on the plate's own mob (never Y2): readable facts only
+				local Signs = ns.CoachSigns
+				PC.flee = Signs.FleeOn() and Signs.MayFlee(slot.mobKey, slot.unit, now) or false
+				PC.onPet = Signs.PetOn() and Signs.OnPet(slot.mobKey, slot.unit, now, slot) or false
+			end
 			local rule = Rules.JudgePlate(PC, slot.ps, now, OUT)
 			own = rule
+			if rule and rule.sign then ns.CoachSigns.Shown(rule.id, slot.mobKey, now) end
 			if rule then
 				local short = Rules.SHORT[OUT.message]
 				if short then
@@ -726,7 +747,7 @@ local function refreshAdvice(slot, now)
 		local key = slot.mobKey
 		local tipRule = tip and Rules.BY_ID[tip.rule]
 		-- the strip's tip replaces the plate's own advice, except that a tactical rule of the plate that is above it stays
-		if tip and key and tip.about == key and not tip.demo and not (tipRule and tipRule.tactic)
+		if tip and key and tip.about == key and not tip.demo and not (tipRule and (tipRule.tactic or tipRule.sign))
 			and not (own and own.tactic and own.priority > (tipRule and tipRule.priority or 0))
 			and (state == "WARNING" or state == "DANGER" or (state == "SAFE" and Rules.SafeAdvice(tip.message))) then
 			local short = Rules.SHORT[tip.message]
@@ -786,7 +807,7 @@ local function update(slot, now)
 	-- its own advice, on its own record (M15.7). A plate read by itself has no trend and no time: its record changes
 	-- only with what it shows, so it is judged again only then, or while a rule waits for its cooldown
 	local adviceChanged = false
-	if source ~= "own" or shownChanged or slot.ps.waiting then adviceChanged = refreshAdvice(slot, now) end
+	if source ~= "own" or shownChanged or slot.ps.waiting or signsNow then adviceChanged = refreshAdvice(slot, now) end
 	if adviceChanged or shownChanged then
 		stats.emitted = stats.emitted + 1
 		emit("PLATE_THREAT_CHANGED", slot.unit)
@@ -1113,6 +1134,10 @@ local bus = {
 			ns.Coach.PlateToolsChanged()
 			adviseAll()
 		end
+	end,
+	-- a sign of M20 was born or ended (the end of a rule's HOLD seconds, Data/CoachSigns.lua): every plate is judged again
+	COACH_SIGN_CHANGED = function()
+		if PlateThreat.active and not (ns.addon and ns.addon.inCombat == false) then adviseAll() end
 	end,
 	-- the demo runs (no advice on a real plate) or has ended
 	DEMO_CHANGED = function()

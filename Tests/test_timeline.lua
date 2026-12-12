@@ -776,3 +776,17 @@ describe("recordings of the real recorder", function()
 		end)
 	end
 end)
+
+describe("the markers of the Coach's signs (M20.2, SPEC-05 §4.5)", function()
+	it("names the rules Y1, Y2 and Y3 of the codes M, N and O with their category", function()
+		local m = model(build{ units = { ME, TANK }, mobs = { BOSS }, dur = 30, events = {
+			{ 0, "C", 0, 0, 0, "1" }, { 5, "H", 0, 1, 0, "M", "h", "-" }, { 10, "H", 0, 1, 0, "N", "h", "-" },
+			{ 15, "H", 0, 1, 0, "O", "d", "h" } } })
+		local got = {}
+		for _, mk in ipairs(m.events) do
+			if mk.rule then got[#got + 1] = mk.rule .. "|" .. mk.category end
+		end
+		deepEq(got, { "Y1|hypothesis", "Y2|hypothesis", "Y3|detected" })
+		eq(#Mock.errors, 0)
+	end)
+end)

@@ -1721,7 +1721,7 @@ Dalla revisione di GoodRange e Reach del 2026-12-10 (solo idee), issue
 [#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211); per decisione del proprietario (2026-12-10)
 stanno nel **core**, nel Coach ([SPEC-11 §0](SPEC-11-vigilwarden.md#0-le-issue-il-modulo-e-lo-step),
 [ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Completata in **M20.1** (2026-12-12).
-Si costruiscono in [M20.2](../roadmap/M20-comfort-and-coach.md) dietro gli interruttori **`coachflee`** (Y1) e
+Costruite in [M20.2](../roadmap/M20-comfort-and-coach.md) (2026-12-12) dietro gli interruttori **`coachflee`** (Y1) e
 **`coachpet`** (Y2, Y3), spenti fino a M20.R; risposte proposte in
 [SPEC-09 Q139, Q140, Q145](SPEC-09-risks-open-questions.md).
 
@@ -1879,6 +1879,12 @@ Si aggiungono a §2.4, §8.6 e §10.6; le prova `test_coach_wording.lua` in **og
   `"target"`, `PetPulled(now)`, `Shown(rule, key, now)` (comincia gli 8 s di YC-05), `Reset()`. Le costanti in un posto
   solo: `FLEE = 0.25`, `ACTION = 3`, `JOIN = 5`, `HOLD = 8`, `EVERY = 0.5`, `READS = 8`,
   `PET_MODES = { PET_MODE_AGGRESSIVE = true }`, `PET_SLOTS = 10`.
+- **Costo e scelte di M20.2** (il codice, dove la specifica lascia aperto): `CoachSigns.OnPet(key, unit, now, slot)` prende
+  la targa come quarto argomento, facoltativo; un mob si rilegge ogni `EVERY × ceil(mob ricordati / READS)` secondi (0,5 s
+  fino a 8 mob), così nessun mob aspetta in eterno che gli altri otto lascino il posto, e al più `READS` letture per
+  giro; `Compat.Pet.Mode(slots)` chiede al più `slots` posti (10 per `PET_SLOTS`); `COACH_SIGN_CHANGED` di Y2 esce
+  **al fotogramma dopo** `COMBAT_STARTED`, perché il registratore abbia già aperto la sessione e registri `N`; senza mob
+  monitorato il tick del tracker (`MOBS_UPDATED`, al più due volte al secondo) fa guardare di nuovo al Coach per Y3.
 - **`Data/CoachRules.lua`**: Y1–Y3 con il campo `sign` (l'interruttore) al posto di `tactic` o `signal`; `c.flee`,
   `c.onPet`, `c.petPulled` nel contesto; `SIGN_MESSAGES`, `SIGN_REASONS`, `SIGN_HYPOTHESIS`, le voci di `KEYS` e `SHORT`.
   `JudgePlate` chiede una regola `sign` anche con `c.tacOnly`.
@@ -1906,7 +1912,7 @@ Si aggiungono a §2.4, §8.6 e §10.6; le prova `test_coach_wording.lua` in **og
 
 | File | Che cosa prova |
 |---|---|
-| `test_coach_signs.lua` (nuovo) | **Y1**: 25 % no, appena sotto sì; non umanoide, boss, giocatore, morto, costante vuota, vita o tipo segreti, `nil`, errore → no; 8 s e mai più per quel mob, un altro mob sì, di nuovo dopo `COMBAT_ENDED`. **Y2** con un orologio finto: ognuna delle tre azioni a 2,9 s e a 3,1 s; un'altra unità che lancia; giocatore già in combattimento, anche nello stesso istante; modalità passiva, difensiva, illeggibile; il combattimento del giocatore a 4,9 s e a 5,1 s; famiglio assente o già in combattimento quando compare. **Y3**: dalla threat, dal bersaglio, confronto vietato o segreto; ognuna delle quattro esclusioni. Letture al più ogni 0,5 s e 8 mob; nessuna allocazione; nessun evento in combattimento, senza famiglio o con gli interruttori spenti |
+| `test_coach_signs.lua` (nuovo, M20.2) | **Y1**: 25 % no, appena sotto sì; non umanoide, boss, giocatore, morto, costante vuota, vita o tipo segreti, `nil`, errore → no; 8 s e mai più per quel mob, un altro mob sì, di nuovo dopo `COMBAT_ENDED`. **Y2** con un orologio finto: ognuna delle tre azioni a 2,9 s e a 3,1 s; un'altra unità che lancia; giocatore già in combattimento, anche nello stesso istante; modalità passiva, difensiva, illeggibile; il combattimento del giocatore a 4,9 s e a 5,1 s; famiglio assente o già in combattimento quando compare. **Y3**: dalla threat, dal bersaglio, confronto vietato o segreto; ognuna delle quattro esclusioni. Letture al più ogni 0,5 s e 8 mob; nessuna allocazione; nessun evento in combattimento, senza famiglio o con gli interruttori spenti |
 | `test_coach.lua` | le due liste di §11.4 per intero; ogni Y contro la regola subito sopra e subito sotto; i contesti di §11.3 (da soli, senza bersaglio, fuori dal combattimento; A1 mai nei contesti ridotti); interrotta e tornata dentro gli 8 s; lo strumento di Y1 con e senza `tactics`, mai `incap`; con gli interruttori spenti la stessa traccia di oggi |
 | `test_plate_advice.lua` | Y1 e Y3 per targa, anche SAFE; Y2 mai; una regola di threat della targa vince; la striscia non le sostituisce; le icone di chiamata uguali |
 | `test_coach_wording.lua` | WR-19–WR-21 in ogni lingua spedita, WR-06, nessun numero; WR-08 con l'eccezione |

@@ -45,6 +45,19 @@ All notable changes to this project are documented here. The format follows
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 
+- M20.2: the Coach's signs **Y1–Y3** (SPEC-04 §11), behind the new switches `coachflee` and `coachpet` (both **off**; the
+  Coach is that of `v1.0.0` until `v1.1.0`). **Y1** *May flee and bring more enemies*: a followed mob that is a humanoid
+  by its creature-type **number** (empty until probe P16, so Y1 never shows before it), not a player, not a boss, alive,
+  with readable health under a quarter; a hypothesis with no number and no confidence, once per mob and fight, for 8 s,
+  with a known stun, root or slow when `tactics` is on (never an incapacitate). **Y2** *Your pet may have pulled on its
+  own*: the pet, on aggressive, entered combat with none of your actions in the 3 s before and your combat followed
+  within 5 s; any doubt (you in combat already, also in the same instant, the pet's mode not readable) is silence.
+  **Y3** *A mob is on your pet*: a fact, from the threat list or, when the holder is not known, from the mob's target;
+  not alone with your own mob, not after the pet's alert, not with `alerts.pet` off. The Coach also asks them in the
+  reduced contexts (alone with the mob, no monitored mob), each plate judges Y1 and Y3 on its own mob, also while SAFE;
+  recorder codes `M`, `N`, `O`. New `Data/CoachSigns.lua`, `Compat.Unit.HealthBelow` (true, false or nil, never a number),
+  `Compat.Pet.Mode`, the pet in the mock client, 9 keys in the 25 languages, `COACH_SIGN_CHANGED`. Not verified in game.
+
 ### Documentation
 
 - Plan of milestones **M20–M22** for the ideas of issues #206–#217 (the review of GoodRange and Reach), after the

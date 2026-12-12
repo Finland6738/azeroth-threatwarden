@@ -97,6 +97,7 @@ Data\Abilities.lua
 Data\AbilityBook.lua
 Data\CastWatch.lua
 Data\Alerts.lua
+Data\CoachSigns.lua
 Data\CoachRules.lua
 Data\Coach.lua
 Data\Session.lua

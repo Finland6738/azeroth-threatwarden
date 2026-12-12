@@ -1128,10 +1128,11 @@ describe("T8 and D6: the other mobs (SPEC-04 §8.5)", function()
 		local rules = Mock.ns.CoachRules.OTHER
 		local order = {}
 		for _, rule in ipairs(rules) do order[#order + 1] = rule.id end
-		eq(table.concat(order, " "), "D1 D2 D3 X1 X2 D6 D4 X4 D7 X3 D5")   -- M17.4: the tactical rules, SPEC-04 §10.5
+		-- M17.4: the tactical rules, SPEC-04 §10.5; M20.2: the signs Y1-Y3, SPEC-04 §11.4
+		eq(table.concat(order, " "), "D1 D2 D3 X1 X2 D6 D4 Y3 X4 D7 Y1 Y2 X3 D5")
 		order = {}
 		for _, rule in ipairs(Mock.ns.CoachRules.TANK) do order[#order + 1] = rule.id end
-		eq(table.concat(order, " "), "T1 T2 T3 X1 T4 T5 T8 T6 X4 T9 X3 T7")
+		eq(table.concat(order, " "), "T1 T2 T3 X1 T4 T5 T8 Y3 T6 X4 T9 Y1 Y2 X3 T7")
 	end)
 
 	it("the settings otherMob and spread turn T8 and D6 off", function()
@@ -1928,6 +1929,331 @@ describe("the tactical rules with the switch off (TA-13)", function()
 		Mock.Advance(0.5)
 		eq(CO().Current() == nil or CO().Current().rule:sub(1, 1) ~= "X", true)
 		eq(#CO().TacticNotes(CO().Current()), 0)
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The signs Y1-Y3 on the strip (M20.2, SPEC-04 §11.2-§11.4, YC-01-YC-06)
+---------------------------------------------------------------------------------------------------------------------
+describe("the signs Y1-Y3 on the strip (M20.2, SPEC-04 §11)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = false, coach = true, recording = false, rolesignals = false,
+			coachflee = true, coachpet = true }
+	end)
+
+	local function CS() return Mock.ns.CoachSigns end
+	local KIDNEY, FROSTNOVA, POLYMORPH = 8643, 122, 118
+
+	-- A group with a tank, the player a damage dealer (a hunter, with a pet) or the given class, and a boss that is a
+	-- humanoid with `health` % of its health left: the monitored mob. Y1 needs the number of *humanoid* (P16).
+	local function pull(health, def)
+		def = def or {}
+		Mock.ns.Abilities.CREATURE.humanoid = 11
+		local p = Fight.new{
+			player = { class = def.class or "HUNTER", role = def.role or "DAMAGER", ranged = true },
+			party = def.alone and nil or { { key = "tank", class = "WARRIOR", role = "TANK" },
+				{ key = "healer", class = "PRIEST", role = "HEALER" } },
+			mobs = { { key = "boss", tokens = { "target" }, classification = "elite",
+				creature = { name = "Humanoid", id = 11 }, health = health, maxHealth = 100 } },
+		}
+		return p
+	end
+
+	local function summon(p)
+		Mock.pet.Summon{ key = "wolf" }
+		return p
+	end
+
+	-- The tank holds the boss; the player at `me` scaled %.
+	local function steady(p, me, pet)
+		p:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", value(me or 40))
+		if pet then p:threat("boss", "wolf", 1500):aggro("boss", "wolf") end
+		return p
+	end
+
+	it("Y3: A mob is on your pet, a fact with its reason, above the reassurance D5 and below the Warning D4", function()
+		local seen = record()
+		local p = steady(summon(pull(100)), 40, true)
+		p:to(3)
+		local t = CO().Current()
+		eq(t.rule, "Y3")
+		eq(t.name, "pet-held")
+		eq(t.message, "COACH_ON_PET")
+		eq(t.reason, "COACH_WHY_PET_HOLDS")
+		eq(t.category, "detected")
+		eq(t.confidence, "high")
+		eq(t.priority, 50)
+		eq(t.about, Mock.ns.ThreatModel.mobKey)
+		eq(t.tool, false, "no tool for Y3")
+		local text, why = CO().Text(t)
+		eq(text, "A mob is on your pet")
+		eq(why, "Your pet is at the top of its threat list.")
+		-- what the player's own threat says (D3 or D4, 80 and 60) stands above it, and Y3 comes back under it
+		p:at(3.5):threat("boss", "player", value(85))
+		p:to(5)
+		truthy(now() == "D3" or now() == "D4", now())
+		p:at(5.5):threat("boss", "player", value(40))
+		p:to(7)
+		eq(now(), "Y3", "back, inside its 8 s from the first time it was shown")
+		p:to(14)
+		truthy(now() ~= "Y3", "the 8 s are over: once per mob and fight (YC-05)")
+		eq(#Mock.errors, 0)
+		truthy(rules(seen):find("Y3"), rules(seen))
+	end)
+
+	it("Y3 says the mob's target when the holder is not known, and nothing when the client forbids the comparison", function()
+		local p = pull(100)
+		summon(p):outcome("none")
+		steady(p, 40, false)
+		p:to(2)
+		Mock.units.Target("boss", "wolf")
+		p:to(4)
+		local t = CO().Current()
+		truthy(t and t.rule == "Y3", "target path")
+		eq(t.reason, "COACH_WHY_PET_TARGET")
+		eq((CO().Text(t)), "A mob is on your pet")
+		eq(select(2, CO().Text(t)), "The mob's target is your pet.")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Y1: May flee, a hypothesis with no confidence, above D5 and below D4, for 8 s and once for the mob", function()
+		local seen = record()
+		local p = steady(pull(20), 40, false)
+		p:to(3)
+		local t = CO().Current()
+		eq(t.rule, "Y1")
+		eq(t.name, "flee")
+		eq(t.message, "COACH_MAY_FLEE")
+		eq(t.reason, "COACH_WHY_FLEE")
+		eq(t.category, "hypothesis")
+		eq(t.confidence, false)
+		eq(t.priority, 18)
+		eq(t.about, Mock.ns.ThreatModel.mobKey)
+		eq(t.otherKey, false)
+		eq(t.nargs + t.nreason, 0, "no number, not even the threshold (YC-01)")
+		local text, why = CO().Text(t)
+		eq(text, "May flee and bring more enemies")
+		eq(why, "A humanoid with little health left. Whether it flees is not known.")
+		-- the player's own threat (D3 or D4) is above it; Y1 comes back within its 8 s
+		p:at(3.5):threat("boss", "player", value(85))
+		p:to(5)
+		truthy(now() == "D3" or now() == "D4", now())
+		p:at(5.5):threat("boss", "player", value(40))
+		p:to(7)
+		eq(now(), "Y1", "inside its 8 s")
+		p:to(12)
+		truthy(now() ~= "Y1", "over: once per mob and fight")
+		eq(now(), "D5")
+		truthy(CS().stats.below >= 1)
+		eq(#Mock.errors, 0)
+		truthy(rules(seen):find("Y1"), rules(seen))
+	end)
+
+	it("Y1 does not hold at a quarter of the health, for a boss or without the number of humanoid", function()
+		local p = steady(pull(25), 40, false)
+		p:to(3)
+		eq(now(), "D5")
+		Mock.units.Get("boss").health = 24
+		p:to(5)
+		eq(now(), "Y1")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Y1 never holds without the number of humanoid, and never for a world boss", function()
+		local p = pull(10)
+		Mock.ns.Abilities.CREATURE.humanoid = nil
+		steady(p, 40, false)
+		p:to(3)
+		eq(now(), "D5", "the number of probe P16 is empty")
+		eq(CS().stats.below + CS().stats.above, 0, "and the health was not read")
+		Mock.ns.Abilities.CREATURE.humanoid = 11
+		Mock.units.Get("boss").classification = "worldboss"
+		p:to(6)
+		eq(now(), "D5", "a world boss")
+	end)
+
+	it("Y2 gives way to Y1 when both hold, keeps its own 8 s, and does not come back after them", function()
+		local p = pull(20)
+		summon(p)
+		Mock.Advance(20)
+		Mock.pet.EnterCombat()
+		Mock.Advance(1)
+		local seen = record()
+		steady(p, 40, false)
+		-- the player's combat starts before the mob is the monitored one: Y2 is the first to speak (no A1), then Y1 (18
+		-- over 17) takes the place; both have 8 s from the first time they were shown
+		p:to(0.15)
+		local first = seen[1]
+		eq(first.rule, "Y2")
+		eq(first.about, false, "Y2 speaks about no mob")
+		eq(first.category, "hypothesis")
+		eq(first.confidence, false)
+		local text, why = CO().Text(first)
+		eq(text, "Your pet may have pulled on its own")
+		eq(why, "It entered combat while you were doing nothing. An order to it cannot be seen.")
+		p:to(2)
+		eq(now(), "Y1")
+		p:to(11)
+		eq(now(), "D5", "Y2 does not come back after its 8 s: once per fight")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says Y1 to a player alone with the monitored mob (no A1, no other rule), and nothing else", function()
+		local p = pull(100, { alone = true, role = "NONE" })
+		p:at(0):start():threat("boss", "player", 1000)
+		p:to(3)
+		eq(now(), "-", "alone with your own mob there is no advice (SPEC-04 §2.1)")
+		eq(CO().stats.evaluations, 0)
+		Mock.units.Get("boss").health = 20
+		p:to(6)
+		local t = CO().Current()
+		eq(t.rule, "Y1")
+		eq(t.role, "dps", "the assigned role: damage dealer")
+		p:to(20)
+		eq(now(), "-", "its 8 s are over: no A1 in a reduced context")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says Y2 with no monitored mob and the player in combat, with the healer's role for a healer, and no A1", function()
+		local p = Fight.new{ player = { class = "HUNTER", role = "NONE", ranged = true } }
+		summon(p)
+		Mock.Advance(20)
+		Mock.pet.EnterCombat()
+		Mock.Advance(1)
+		Mock.units.Add("rat", { hostile = true })
+		Mock.combat.Enter("player", "rat")
+		Mock.Advance(1)
+		local t = CO().Current()
+		truthy(t and t.rule == "Y2", "no monitored mob")
+		eq(t.mobKey, false)
+		eq(t.about, false)
+		eq(t.role, "dps")
+		Mock.Advance(10)
+		eq(now(), "-", "no A1, no other rule: after its 8 s nothing")
+		Mock.combat.Leave()
+		eq(now(), "-", "out of combat nothing")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says Y3 about a mob of the tracker with no monitored mob, when the tracker's tick asks again", function()
+		local Fresh = Fight.new{ player = { class = "HUNTER", role = "NONE", ranged = true } }
+		summon(Fresh)
+		Mock.units.Add("imp", { hostile = true })
+		local wolfRec = { unitToken = "pet", unitKey = "wolf-key" }
+		local entry = { key = "mob:imp", monitored = false, holder = wolfRec, state = "SAFE", mode = "values" }
+		local MT = Mock.ns.MobTracker
+		MT.List = function() return { entry }, 1 end
+		MT.Get = function(key) return key == "mob:imp" and entry or nil end
+		MT.Enabled = function() return true end
+		Mock.combat.Enter("player", "imp")
+		Mock.Advance(1)
+		truthy(now() == "Y3" or now() == "-", "the tick has not run yet")
+		Mock.ns.Bus.Emit("MOBS_UPDATED")
+		local t = CO().Current()
+		truthy(t and t.rule == "Y3", "the mob of the tracker, no monitored mob")
+		eq(t.about, "mob:imp")
+		eq(t.role, "dps")
+		eq((CO().Text(t)), "A mob is on your pet")
+		-- its 8 s
+		Mock.Advance(9)
+		Mock.ns.Bus.Emit("MOBS_UPDATED")
+		eq(now(), "-", "once per mob and fight, and no A1 in a reduced context")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says nothing out of combat", function()
+		local p = steady(summon(pull(20)), 40, true)
+		p:to(3)
+		truthy(now() ~= "-")
+		p:stop()
+		p:to(5)
+		eq(now(), "-")
+	end)
+
+	it("keeps Y3 to a mob the pet holds: not with a tank holding it, not alone with it", function()
+		local p = steady(summon(pull(100)), 40, true)
+		p:at(1):threat("boss", "tank", 3000):aggro("boss", "tank")
+		p:to(4)
+		truthy(now() ~= "Y3", "a tank holds it")
+		eq(#Mock.errors, 0)
+	end)
+
+	-- The threat tool of Y1 (SPEC-04 §11.2): a known control tool, stun first, then root, then slow, never incap.
+	describe("the control tool of Y1", function()
+		before_boot(function(M)
+			M.features = { monitor = true, alerts = false, coach = true, recording = false, rolesignals = false,
+				classadvice = true, tactics = true, plates = true, platethreat = true, multitarget = false,
+				coachflee = true, coachpet = true }
+		end)
+
+		local function toolPull(class, ...)
+			local p = pull(20, { class = class, role = "DAMAGER" })
+			Mock.spells.Learn(...)
+			Mock.Fire("SPELLS_CHANGED")
+			Mock.Advance(1.1)
+			steady(p, 40, false)
+			p:to(2)
+			Mock.plates.Show("nameplate1", "boss")
+			Mock.Advance(2)
+			return p
+		end
+
+		it("offers the stun the character knows, and the sentence of every control tool", function()
+			toolPull("ROGUE", KIDNEY)
+			local t = CO().Current()
+			eq(t.rule, "Y1")
+			eq(t.tool.kind, "control")
+			eq(t.tool.form, "stun")
+			eq(t.tool.id, KIDNEY)
+			eq(CO().ToolText(t), "You can use Spell " .. KIDNEY .. " on it.")
+			eq(t.message, "COACH_MAY_FLEE", "the advice is Y1's, the tool only follows (CA-05)")
+			eq(t.category, "hypothesis")
+			deepEq(CO().TacticNotes(t), { "COACH_TACTIC_IMMUNE_UNKNOWN" })
+			eq(#Mock.errors, 0)
+		end)
+
+		it("tries a stun, then a root, then a slow, and never an incapacitate", function()
+			toolPull("MAGE", POLYMORPH)
+			eq(now(), "Y1")
+			eq(CO().Current().tool, false, "Polymorph is an incapacitate: not offered, the mob has little health")
+			deepEq(CO().TacticNotes(CO().Current()), {})
+			Mock.spells.Learn(FROSTNOVA)
+			Mock.Fire("SPELLS_CHANGED")
+			Mock.Advance(1.2)
+			eq(now(), "Y1")
+			eq(CO().Current().tool.form, "root")
+			eq(#Mock.errors, 0)
+		end)
+	end)
+end)
+
+describe("the signs with the switches off: the Coach of v1.0.0 (SPEC-04 §11.6)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = false, coach = true, recording = false, rolesignals = false,
+			coachflee = false, coachpet = false }
+	end)
+
+	it("shows the reassurance, as before, whatever a humanoid and a pet do, and reads and listens to nothing", function()
+		Mock.ns.Abilities.CREATURE.humanoid = 11
+		local p = Fight.new{
+			player = { class = "HUNTER", role = "DAMAGER", ranged = true },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK" } },
+			mobs = { { key = "boss", tokens = { "target" }, classification = "elite", health = 5, maxHealth = 100,
+				creature = { name = "Humanoid", id = 11 } } },
+		}
+		Mock.pet.Summon{ key = "wolf" }
+		local seen = record()
+		p:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", value(40)):threat("boss", "wolf", 1500)
+		p:at(0):aggro("boss", "wolf")
+		Mock.pet.EnterCombat()
+		p:to(12)
+		eq(now(), "D5")
+		for _, tip in ipairs(seen) do
+			if tip then truthy(tip.rule == "A1" or tip.rule == "D5", tip.rule) end
+		end
+		eq(Mock.ns.CoachSigns.stats.below + Mock.ns.CoachSigns.stats.above, 0)
+		eq(Mock.pet.calls, 0)
 		eq(#Mock.errors, 0)
 	end)
 end)

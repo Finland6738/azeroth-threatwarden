@@ -1240,3 +1240,152 @@ describe("the tactical rules with the switch off (TA-13)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The signs on the plates (M20.2, SPEC-04 §11.3, SPEC-10 §15.7): Y1 and Y3 are judged per plate, also while it is SAFE
+---------------------------------------------------------------------------------------------------------------------
+describe("the signs Y1 and Y3 on the plates (M20.2)", function()
+	before_boot(function(M)
+		on(M)
+		M.features.coachflee, M.features.coachpet = true, true
+	end)
+
+	local function humanoids(boss, add)
+		Mock.ns.Abilities.CREATURE.humanoid = 11
+		local pull = Fight.new{
+			player = { class = "HUNTER", role = "DAMAGER", ranged = true },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK", name = "Bram" } },
+			mobs = {
+				{ key = "boss", tokens = { "target" }, name = "Gorrak", classification = "elite", health = boss or 100,
+					maxHealth = 100, creature = { name = "Humanoid", id = 11 } },
+				{ key = "add", name = "Imp", health = add or 100, maxHealth = 100, creature = { name = "Humanoid", id = 11 } },
+			},
+		}
+		return pull
+	end
+	local function engageSigns(pull, me)
+		pull:start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = me or 40 })
+			:threat("add", "tank", 1000):threat("add", "player", { raw = 300, scaled = 30 })
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.plates.Show("nameplate2", "add")
+	end
+
+	it("Y1: a humanoid with little health says May flee on its own plate, also while the plate is SAFE", function()
+		local pull = humanoids(20, 100)
+		engageSigns(pull)
+		Mock.Advance(2)
+		eq(PT().Of("nameplate1").state, "SAFE")
+		eq(PT().Of("nameplate1").advice, "COACH_SHORT_FLEE")
+		eq(PT().Of("nameplate1").adviceRule, "Y1")
+		eq(PT().Of("nameplate2").advice, false, "the add has all its health")
+		eq(line("nameplate1").text, "May flee")
+		Mock.units.Get("add").health = 10
+		Mock.Advance(2)
+		eq(PT().Of("nameplate2").advice, "COACH_SHORT_FLEE", "each plate judges its own mob")
+		eq(withAdvice(), "nameplate1 nameplate2")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Y1 holds its 8 s from the first time the plate shows it, once per mob, and goes with the end of them", function()
+		local pull = humanoids(20, 100)
+		engageSigns(pull)
+		Mock.Advance(2)
+		eq(PT().Of("nameplate1").advice, "COACH_SHORT_FLEE")
+		Mock.Advance(9)
+		ne(PT().Of("nameplate1").advice, "COACH_SHORT_FLEE", "the 8 s are over (the mark of the strip's reassurance stays)")
+		Mock.Advance(10)
+		ne(PT().Of("nameplate1").advice, "COACH_SHORT_FLEE", "never again for that mob in this fight")
+		ne(PT().Of("nameplate1").adviceRule, "Y1")
+	end)
+
+	it("a threat rule of the plate wins over Y1, and Y1 is for a mob the Coach follows", function()
+		local pull = humanoids(20, 20)
+		engageSigns(pull, 85)
+		Mock.Advance(2)
+		eq(PT().Of("nameplate1").state, "WARNING")
+		truthy(PT().Of("nameplate1").adviceRule ~= "Y1", "D3 or D4 of the plate")
+		eq(PT().Of("nameplate2").advice, "COACH_SHORT_FLEE", "the SAFE plate of the add")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Y3: A mob is on your pet on the plate of the mob the pet holds, from the mob's target", function()
+		local pull = humanoids(100, 100)
+		Mock.pet.Summon{ key = "wolf" }
+		engageSigns(pull)
+		pull:threat("add", "wolf", 1500):aggro("add", "wolf")
+		Mock.units.Target("add", "wolf")
+		Mock.Advance(3)
+		eq(PT().Of("nameplate2").advice, "COACH_SHORT_PET")
+		eq(PT().Of("nameplate2").adviceRule, "Y3")
+		eq(line("nameplate2").text, "On your pet")
+		eq(PT().Of("nameplate1").advice, false, "the tank holds the boss")
+		Mock.secrets.Set{ comparison = true }
+		Mock.Advance(1)
+		Mock.secrets.Set{ comparison = false }
+		eq(#Mock.errors, 0)
+	end)
+
+	it("Y2 is never on a plate: it does not say which mob", function()
+		local pull = humanoids(100, 100)
+		Mock.pet.Summon{ key = "wolf" }
+		Mock.Advance(20)
+		Mock.pet.EnterCombat()
+		Mock.Advance(1)
+		engageSigns(pull)
+		Mock.Advance(2)
+		eq(CO().Current() and CO().Current().rule, "Y2")
+		eq(withAdvice(), "", "no plate has an advice or the mark of the strip's Y2")
+		eq(PT().AdviceCount(), 0)
+	end)
+
+	it("the strip does not replace the advice of a plate when its rule is a sign (the plate judges itself)", function()
+		local pull = humanoids(20, 100)
+		engageSigns(pull)
+		Mock.Advance(2)
+		eq(CO().Current().rule, "Y1")
+		eq(CO().Current().about, keyOf("nameplate1"))
+		eq(PT().Of("nameplate1").adviceRule, "Y1", "its own judgment, with the plate's own tool")
+		eq(PT().Of("nameplate1").advice, "COACH_SHORT_FLEE")
+	end)
+
+	it("asks the signs only with the switches on, and a plate's rules of the strip's alone stay as they were", function()
+		local R = Mock.ns.CoachRules
+		local state, out = R.NewState(), R.NewCandidate()
+		-- a SAFE plate of the reduced contexts: only the signs, and never Y2 (no petPulled on a plate)
+		local c = { me = { present = true, stale = false, state = "SAFE", isHolder = false, isTank = false,
+			record = { mode = "values", scaledPercent = 30, role = "DAMAGER", unitKey = false } }, role = "dps",
+			others = 1, warning = 80, danger = 90, tacOnly = true, flee = false, onPet = false, petPulled = true }
+		eq(R.JudgePlate(c, state, 0, out).id, "Y2", "the context decides: a plate never fills petPulled")
+		c.flee = true
+		eq(R.JudgePlate(c, state, 0.5, out).id, "Y1", "18 over 17")
+		c.petPulled = false
+		eq(R.JudgePlate(c, state, 1, out).id, "Y1")
+		c.flee, c.onPet = false, "threat"
+		eq(R.JudgePlate(c, state, 2, out).id, "Y3")
+		eq(out.reason, "COACH_WHY_PET_HOLDS")
+		c.onPet = "target"
+		R.JudgePlate(c, state, 3, out)
+		eq(out.reason, "COACH_WHY_PET_TARGET")
+		c.onPet = false
+		isNil(R.JudgePlate(c, state, 4, out), "SAFE and tacOnly: no reassurance of the threat rules")
+	end)
+end)
+
+describe("the signs on the plates with the switches off", function()
+	it("judge nothing on a SAFE plate and read nothing", function()
+		Mock.ns.Abilities.CREATURE.humanoid = 11
+		local pull = Fight.new{
+			player = { class = "HUNTER", role = "DAMAGER", ranged = true },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK" } },
+			mobs = { { key = "boss", tokens = { "target" }, health = 5, maxHealth = 100,
+				creature = { name = "Humanoid", id = 11 } } },
+		}
+		pull:start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = 40 })
+		Mock.plates.Show("nameplate1", "boss")
+		Mock.Advance(3)
+		ne(PT().Of("nameplate1").advice, "COACH_SHORT_FLEE")
+		ne(PT().Of("nameplate1").adviceRule, "Y1")
+		eq(Mock.ns.CoachSigns.stats.below + Mock.ns.CoachSigns.stats.above, 0)
+		eq(#Mock.errors, 0)
+	end)
+end)
