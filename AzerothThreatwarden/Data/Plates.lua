@@ -20,7 +20,8 @@
 -- a collection found nil, takes a new slot, and the reused table is rehashed, which allocates (SPEC-10 §11).
 --
 -- Consumers (Plates.Want(id, on), like ThreatScanner.Want): "plates" (the plates, M14.4: refused while the `plates`
--- switch is off, NP-09) and "preaggro" (M13.3, SPEC-07 §9.8). Without a consumer no game event is registered and
+-- switch is off, NP-09), "preaggro" (M13.3, SPEC-07 §9.8), "tactics" (M17.3) and "vigil" (Data/Proximity.lua, M21.4, SPEC-11
+-- §6.4, only out of combat). Without a consumer no game event is registered and
 -- nothing is read. The first consumer registers the base events, reads the instance type and sweeps nameplate1-40 with
 -- UnitExists (events may have come while the registry was stopped); the last one unregisters them and empties the
 -- registry (PLATE_REMOVED for each entry). The display events are registered only while "plates" is a consumer.
@@ -653,8 +654,8 @@ function Plates.WantCasts(on, id)
 	return Plates.casts
 end
 
--- A consumer wants the registry (on) or no longer (off): "plates" (refused while the `plates` switch is off) or
--- "preaggro". Returns whether the registry runs.
+-- A consumer wants the registry (on) or no longer (off): "plates" (refused while the `plates` switch is off),
+-- "preaggro", "tactics" or "vigil". Returns whether the registry runs.
 function Plates.Want(id, on)
 	if type(id) ~= "string" or Compat.IsSecret(id) then return false end
 	if on and id == "plates" and not (ns.Features and ns.Features.On("plates") and Plates.view) then

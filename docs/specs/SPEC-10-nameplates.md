@@ -176,7 +176,7 @@ toccato in qualsiasi altro modo.
   delle targhe mostrate (nessun `PLATE_CAST_ENDED` le toglie, perché i cast restano registrati per la sorveglianza).
   *M21.1*: un quarto consumatore, `vigil` (`Data/Proximity.lua`, [SPEC-11 §6.4](SPEC-11-vigilwarden.md#64-i-dati-dataproximitylua-nel-core-m214)),
   solo fuori dal combattimento e mentre la vicinanza si legge; usa `PLATE_ADDED`, `PLATE_REMOVED` e `PLATE_CHANGED`,
-  senza eventi di visualizzazione e anche con *Plateswarden* spento o tolto.
+  senza eventi di visualizzazione e anche con *Plateswarden* spento o tolto. *Fatto in M21.4*.
 - **Eventi di base** (con un consumatore qualsiasi): `NAME_PLATE_UNIT_ADDED(unitToken)`,
   `NAME_PLATE_UNIT_REMOVED(unitToken)`, `UNIT_FACTION(unitTarget)`, `UNIT_FLAGS(unitTarget)`,
   `UNIT_CLASSIFICATION_CHANGED(unitTarget)`, `PLAYER_ENTERING_WORLD` (rifà la spazzata e rilegge il tipo di istanza

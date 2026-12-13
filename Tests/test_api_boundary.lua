@@ -305,12 +305,12 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 
 	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3, the "
 		.. "tank questions of M15.2, the spells of M16.3, the tactical reads of M17.3, the game's fonts of M19.2, the signs of M20.2, the icon flash of M20.6 and the range questions "
-		.. "of M21.3", function()
+		.. "of M21.3 and the level range of M21.4", function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 111, "109 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+		eq(count, 112, "110 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
 			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3, 97 before the surnames, "
-			.. "101 before M19.2, 102 before M20.2, 105 before M20.6, 106 before M21.3)")
+			.. "101 before M19.2, 102 before M20.2, 105 before M20.6, 106 before M21.3, 111 before M21.4)")
 	end)
 end)
 
@@ -509,5 +509,28 @@ describe("the distance bands (M21.3, SPEC-11 RB-01, RB-02, RB-08; ADR 0031)", fu
 			falsy(code:find(name, 1, true), name)
 		end
 		truthy(source:find("LibRangeCheck-3.0", 1, true) and source:find("MIT", 1, true), "the source of the numbers")
+	end)
+end)
+
+describe("the proximity (M21.4, SPEC-11 PX-01, RB-02, VW-04; ADR 0031)", function()
+	it("Data/Proximity.lua is loaded, names no game API, makes no frame, saves nothing and reads no name", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		truthy(files[ADDON .. "Data/Proximity.lua"])
+		local source = Mock.ReadSource(ADDON .. "Data/Proximity.lua")
+		deepEq(violations("Data/Proximity.lua", source, gameNames(), false), {})
+		local code = codeOnly(source, true)
+		for _, name in ipairs({ "CreateFrame", "OnUpdate\"", "SetScript", "Unit.Name", "Unit.GUID", "SavedVariables", "Config:Set",
+			"Compat.Range", "SetCVar", "NAME_PLATE_", "table.sort(rows", "ns.L" }) do
+			falsy(code:find(name, 1, true), name)
+		end
+		for _, word in ipairs({ '"safe"', '"clear"', '"danger"' }) do falsy(code:lower():find(word, 1, true), word) end
+	end)
+
+	it("the strict questions of the registry's tokens are asked only by the two counts", function()
+		local users = { ["Core/Compat.lua"] = true, ["Data/PreAggro.lua"] = true, ["Data/Proximity.lua"] = true }
+		for _, file in ipairs(addonFiles()) do
+			if not users[file:sub(#ADDON + 1)] then falsy(codeOnly(Mock.ReadSource(file)):find("CountUnit", 1, true), file) end
+		end
 	end)
 end)

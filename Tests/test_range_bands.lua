@@ -428,6 +428,21 @@ describe("in combat (RB-05, SPEC-09 Q148)", function()
 		deepEq(R().inCombat, {})
 	end)
 
+	it("asks whether the player is in combat once for each band, again for the next (M21.4)", function()
+		band()
+		local Range, calls = Mock.ns.Compat.Range, 0
+		local plain = Range.InCombat
+		Range.InCombat = function() calls = calls + 1 return plain() end
+		band()
+		eq(calls, 1)
+		Mock.combat.Enter("orc")
+		R().ClearLog()
+		band()
+		truthy(calls > 1, "refused: each question looks by itself")
+		deepEq(R().inCombat, {})
+		Range.InCombat = plain
+	end)
+
 	it("refuses them too when only one of the two says combat, or cannot say", function()
 		band()
 		R().ClearLog()

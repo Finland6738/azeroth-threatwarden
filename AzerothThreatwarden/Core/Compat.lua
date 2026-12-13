@@ -346,6 +346,8 @@ Compat.APIS = {
 		"C_SpellBook.GetSpellBookItemType", "C_Spell.GetSpellInfo", "C_Spell.IsSpellHarmful", "C_Spell.IsSpellHelpful" },
 		all = true, check = "exists", since = "M21", probe = "P19" },
 	{ id = "unit.Race", paths = { "UnitRace" }, check = "exists", since = "M21", probe = "P19" },
+	-- the proximity (M21.4, SPEC-11 §6.3): UnitQuestTrivialLevelRange(unit) -> levelRange (system Unit), only for the player
+	{ id = "player.TrivialRange", paths = { "UnitQuestTrivialLevelRange" }, check = "exists", since = "M21", probe = "game" },
 }
 
 local apiById = {}
@@ -1074,7 +1076,8 @@ function OwnUnit.Reaction(unit, other) return whole("UnitReaction", unit, other,
 -- asks them only about the strings of Plates.TOKEN_LIST and "player", as Data/Plates.lua does (the secrecy check of the
 -- token is not made again: about 320 checks a second with 40 plates). Stricter than Compat.Unit: the dump gives
 -- non-nilable booleans, so an answer that is not a boolean (nil included) is no answer ("nil"), never `false`, as probe
--- P13 counts it; a secret answer is nil and "secret". Nothing else may call these.
+-- P13 counts it; a secret answer is nil and "secret". Data/Proximity.lua (M21.4, SPEC-11 §6.1) asks the same seven, about
+-- the same strings. Nothing else may call these.
 local function flag(path, a, b)
 	local value, reason = one(path, a, b)
 	if reason then return nil, reason end
@@ -2037,6 +2040,10 @@ function Player.Outdoors()
 	return value, nil
 end
 
+-- How many levels below the player's a mob still gives a reward (UnitQuestTrivialLevelRange): a whole number, or nil and
+-- why (M21.4, SPEC-11 §6.3: green or grey) [to be tried in game].
+function Player.TrivialRange() return whole("UnitQuestTrivialLevelRange", "player", nil, 0, 1000, true) end
+
 -- The auras of a plate (TA-08): only with CastWatch.AURAS (P16), only on the followed plates. Of the enemy only the
 -- kind of its helpful auras (one field of AuraData, which P16 names), never a name or an identifier; of the character
 -- only its own debuffs by the identifiers of its `weaken` rows.
@@ -2185,11 +2192,14 @@ Range.Spell = Spell.InRange
 -- Range.Item(id, unit): whether `unit` is in range of the item, which the character need not have. Besides the reasons
 -- above ("no-item" for a bad identifier): "combat" (refused for EVERY unit, group members too, SPEC-09 Q148) and
 -- "no-data" (the client does not say it has the item's data: its answer would mean nothing, RB-10).
-function Range.Item(id, unit)
+-- `checked` (here and in Interact) is true only from RangeBands.Band, which in the same call, before its questions, asked
+-- Range.InCombat() (false: nothing can change it before the call ends) and found a plain token: a band asks up to eleven
+-- of these, and one check for all costs half (M21.4, SPEC-11 §13.3). Anything else, and the check is made here.
+function Range.Item(id, unit, checked)
 	if not idArg(id) then return nil, "no-item" end
-	if not unitArg(unit) then return nil, "no-unit" end
+	if checked ~= true and not unitArg(unit) then return nil, "no-unit" end
 	if type(Resolve("C_Item.IsItemInRange")) ~= "function" then return nil, "missing" end
-	if Range.InCombat() then return nil, "combat" end
+	if checked ~= true and Range.InCombat() then return nil, "combat" end
 	if not itemCached[id] then
 		if one("C_Item.IsItemDataCachedByID", id) ~= true then return nil, "no-data" end
 		itemCached[id] = true
@@ -2199,11 +2209,11 @@ end
 
 -- Range.Interact(unit, index): whether `unit` is within the interaction distance 3 or 4. "combat" as above (the game
 -- may answer an addon with its blocked action popup, RB-05), "no-index" for any other distance.
-function Range.Interact(unit, index)
+function Range.Interact(unit, index, checked)
 	if IsSecret(index) or not Range.INTERACT_INDEX[index] then return nil, "no-index" end
-	if not unitArg(unit) then return nil, "no-unit" end
+	if checked ~= true and not unitArg(unit) then return nil, "no-unit" end
 	if type(Resolve("CheckInteractDistance")) ~= "function" then return nil, "missing" end
-	if Range.InCombat() then return nil, "combat" end
+	if checked ~= true and Range.InCombat() then return nil, "combat" end
 	return rangeFlag("CheckInteractDistance", unit, index)
 end
 

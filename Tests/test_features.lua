@@ -17,10 +17,11 @@ local function A() return AzerothThreatwarden end
 -- (M17.3) from v0.17.0 (M17.R, owner's decision of 2026-12-07, SPEC-09 Q106), before the answer of P16; `callicons`
 -- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17. `coachflee` and
 -- `coachpet` (M20.2) stay off until M20.R (v1.1.0), and `coachflee` only with the number of *humanoid* of P16; so does
--- `vigilwarden` (M20.3). `rangebands` (M21.3) stays off until M21.R (v1.2.0), with the answer of P19.
+-- `vigilwarden` (M20.3). `rangebands` (M21.3) and `proximity` (M21.4) stay off until M21.R (v1.2.0), with the
+-- answer of P19.
 local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "classadvice", "coach", "coachflee", "coachpet", "cursorthreat", "explain", "export", "heatmap",
 	"monitor", "multitarget",
-	"plates", "platethreat", "preaggro", "profiles", "rangebands", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
+	"plates", "platethreat", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true }
@@ -329,6 +330,55 @@ describe("the distance bands switched off (M21.3, SPEC-11 RB-09)", function()
 		eq(#RB.questions, 0)
 		eq(#Mock.errors, 0)
 	end)
+end)
+
+describe("the proximity switched off (M21.4, SPEC-11 §13.1, VW-08)", function()
+	local function world(M)
+		M.units.Add("orc", { hostile = true, distance = 1 })
+		M.instance.Set({ type = "party" })
+	end
+
+	it("ships off, and works only with `vigilwarden` and `rangebands`", function()
+		boot(world)
+		local F = A().Features
+		eq(F.On("proximity"), false)
+		for n = 0, 7 do
+			F.proximity, F.vigilwarden, F.rangebands = n % 2 == 1, math.floor(n / 2) % 2 == 1, n >= 4
+			eq(F.Proximity(), n == 7, n)
+		end
+		F.proximity, F.vigilwarden, F.rangebands = false, false, false
+	end)
+
+	for _, off in ipairs({ "proximity", "vigilwarden", "rangebands" }) do
+		it("without `" .. off .. "`: a consumer reads nothing, no event, no registry, no tick, no section", function()
+			boot(function(M)
+				world(M)
+				M.features = { proximity = true, vigilwarden = true, rangebands = true }
+				M.features[off] = false
+			end)
+			local PX, updates = Mock.ns.Proximity, 0
+			Mock.ns.Bus.On("PROXIMITY_UPDATED", function() updates = updates + 1 end)
+			Mock.plates.Show("nameplate1", "orc")
+			falsy(PX.Want("panel", true))
+			Mock.Fire("GROUP_ROSTER_UPDATE")
+			Mock.Fire("PLAYER_ENTERING_WORLD", false, false)
+			Mock.combat.Enter()
+			Mock.combat.Leave()
+			Mock.Advance(2)
+			falsy(PX.enabled)
+			falsy(PX.active)
+			eq(PX.Reason(), "off")
+			eq(select(2, PX.Rows()), 0)
+			isNil(next(PX.registered))
+			falsy(Mock.ns.Plates.Wanted("vigil"))
+			falsy(Mock.ns.Scheduler.IsRunning(PX.TICK))
+			eq(updates, 0)
+			eq(#Mock.ranges.log, 0)
+			falsy(Mock.ns.Diagnostics.Report():find("== Proximity ==", 1, true))
+			deepEq(AzerothThreatwardenDB.settings.vigil, Mock.ns.Config.VIGIL_DEFAULTS, "the keys are there anyway")
+			eq(#Mock.errors, 0)
+		end)
+	end
 end)
 
 describe("the pre-aggro count switched off (M13.3, SPEC-07 PA-09)", function()

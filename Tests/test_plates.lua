@@ -124,6 +124,20 @@ describe("the consumers and the sweep (SPEC-10 §4.1)", function()
 		end
 	end)
 
+	it("registers the base events for `vigil` (M21.4) without display or cast events, also with Plateswarden switched off", function()
+		alone()
+		Mock.ns.Features.plates = false
+		truthy(P().Want("vigil", true))
+		truthy(P().Wanted("vigil"))
+		for _, event in ipairs(P().BASE_EVENTS) do truthy(P().registered[event], event) end
+		for _, event in ipairs(P().DISPLAY_EVENTS) do falsy(P().registered[event], event) end
+		for _, event in ipairs(P().CAST_EVENTS) do falsy(P().registered[event], event) end
+		contains(table.concat(P().DebugLines(), "\n"), "consumers vigil")
+		falsy(P().Want("vigil", false))
+		for _, event in ipairs(P().BASE_EVENTS) do falsy(P().registered[event], event) end
+		Mock.ns.Features.plates = true
+	end)
+
 	it("adds the plates the events bring once running, and ignores a token that is not a nameplate1-40", function()
 		local got = record()
 		P().Want("preaggro", true)

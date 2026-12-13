@@ -96,6 +96,7 @@ Data\CallIcons.lua
 Data\Vigil.lua
 Data\MouseThreat.lua
 Data\RangeBands.lua
+Data\Proximity.lua
 Data\Abilities.lua
 Data\AbilityBook.lua
 Data\CastWatch.lua

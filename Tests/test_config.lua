@@ -1967,11 +1967,13 @@ describe("the keys of tactical advice (M17.5, SPEC-02 §3.20, SPEC-04 §10.7)", 
 	end)
 end)
 
-describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21)", function()
+describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", function()
 	local ALL = "account.settings.vigil"
 	local P = ALL .. "."
 	local ON = { enabled = true, explain = { enabled = true },
-		cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false } }
+		cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false },
+		proximity = { enabled = false, solo = false, offset = 0, sound = false, ghost = true },
+		rest = { enabled = true, inns = false }, click = { enabled = true } }
 	local function saved(account) boot(function(M) M.saved = { AzerothThreatwardenDB = account } end) end
 
 	it("give a new installation every key, with its switch off, outside the role profiles, with no new schema", function()
@@ -2017,10 +2019,14 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21)", function()
 
 	it("go back to the default when out of range or of another type, one by one", function()
 		saved({ schema = 9, settings = { vigil = { enabled = "yes", explain = { enabled = 1 },
-			cursor = { enabled = true, x = 101, y = -100.5, size = 7, opacity = "90" }, flash = { enabled = true } } } })
+			cursor = { enabled = true, x = 101, y = -100.5, size = 7, opacity = "90" }, flash = { enabled = true },
+			proximity = { enabled = true, solo = 1, offset = 11, sound = "on", ghost = false }, rest = { enabled = 0, inns = true },
+			click = { enabled = "no" } } } })
 		deepEq(C():Get(ALL), { enabled = true, explain = { enabled = true },
-			cursor = { enabled = true, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = true } })
-		eq(#C().issues, 6)
+			cursor = { enabled = true, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = true },
+			proximity = { enabled = true, solo = false, offset = 0, sound = false, ghost = false },
+			rest = { enabled = true, inns = true }, click = { enabled = true } })
+		eq(#C().issues, 11)
 	end)
 
 	it("set aside a table that is none, a part alone or all of them", function()
@@ -2046,6 +2052,31 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21)", function()
 		falsy(C():Set(P .. "enabled", 1))
 		falsy(C():Set(ALL, {}), "a container")
 		falsy(C():Set(P .. "cursor", {}), "a container")
+		truthy(C():Set(P .. "proximity.offset", -10))
+		truthy(C():Set(P .. "proximity.offset", 10))
+		for _, bad in ipairs({ -11, 11, 0.5, "1" }) do falsy(C():Set(P .. "proximity.offset", bad), tostring(bad)) end
+		eq(C():Get(P .. "proximity.offset"), 10)
+		for _, key in ipairs({ "proximity.enabled", "proximity.solo", "proximity.sound", "proximity.ghost", "rest.enabled", "rest.inns",
+			"click.enabled" }) do
+			local was = C():Get(P .. key)
+			truthy(C():Set(P .. key, not was), key)
+			eq(C():Get(P .. key), not was, key)
+			falsy(C():Set(P .. key, 1), key)
+		end
+		for _, key in ipairs({ "proximity", "rest", "click" }) do falsy(C():Set(P .. key, {}), key .. ": a container") end
+		truthy(C():ResetSettings())
+		deepEq(C():Get(ALL), ON)
+	end)
+
+	it("are added to the data of v0.20.0, which have only the keys of M20", function()
+		for _, schema in ipairs({ 9, 8 }) do
+			saved({ schema = schema, settings = { vigil = { enabled = false, explain = { enabled = false },
+				cursor = { enabled = true, x = 2, y = 4, size = 10, opacity = 50 }, flash = { enabled = true } } } })
+			deepEq(C():Get(ALL), { enabled = false, explain = { enabled = false },
+				cursor = { enabled = true, x = 2, y = 4, size = 10, opacity = 50 }, flash = { enabled = true },
+				proximity = ON.proximity, rest = ON.rest, click = ON.click }, "schema " .. schema)
+			eq(#C().issues, 0)
+		end
 	end)
 
 	it("survive a reload and the module unticked in the AddOns list", function()

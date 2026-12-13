@@ -643,8 +643,8 @@ fuori dai profili per ruolo; i predefiniti in `Config.VIGIL_DEFAULTS`, gli inter
 ### 3.22 Le chiavi della vicinanza (M21)
 
 Fissate in **M21.1** ([SPEC-11 §6.7](SPEC-11-vigilwarden.md#67-comportamento-impostazioni-suono)). Quelle di
-`settings.vigil` si scrivono **tutte** in **M21.4**, anche con gli interruttori `proximity`, `restguard` e `clicktarget`
-spenti, in `Config.VIGIL_DEFAULTS` (che oggi ha solo `enabled`, `explain`, `cursor` e `flash`) e, per l'intervallo, in
+`settings.vigil` sono scritte **tutte** da **M21.4** (2026-12-13), anche con gli interruttori `proximity`, `restguard` e `clicktarget`
+spenti, in `Config.VIGIL_DEFAULTS` (che prima aveva solo `enabled`, `explain`, `cursor` e `flash`) e, per l'intervallo, in
 `Config.VIGIL.offset`. Per **account**, fuori dai profili; la posizione per **personaggio**.
 
 | Percorso | Tipo | Predefinito | Regola | Uso |

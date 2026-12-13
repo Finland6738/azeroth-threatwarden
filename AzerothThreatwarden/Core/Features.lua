@@ -86,6 +86,11 @@
 --                    game's yes-or-no range answers, and the *Range bands* section of /atw debug. Nothing is shown: the
 --                    panel is Vigilwarden's (`proximity`, M21.4-M21.5); off, no range question is asked, no event is
 --                    registered and no debug section is made (RB-09)   M21.3, off until M21.R (v1.2.0, with P19)
+--   proximity        the mobs near their estimated aggro radius, out of combat (SPEC-11 §6): the rows of Data/Proximity.lua
+--                    (the consumer "vigil" of the plate registry), the *Proximity* section of /atw debug; from M21.5
+--                    Vigilwarden's panel, from M21.6 the mark on a plate, from M21.7 the line of a ghost. Effective only
+--                    with `vigilwarden` and `rangebands` (Features.Proximity); off, no event, no tick, nothing is read and
+--                    no section is made; the keys settings.vigil.* exist anyway   M21.4, off until M21.R (v1.2.0, with P19)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -121,6 +126,7 @@ local Features = {
 	cursorthreat = false,
 	alertflash = false,
 	rangebands = false,
+	proximity = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
@@ -147,6 +153,11 @@ end
 -- True while the Coach's rules Y2 and Y3 are switched on: `coachpet` together with `coach` (SPEC-04 §11.6).
 function Features.CoachPet()
 	return Features.coachpet == true and Features.coach == true
+end
+
+-- True while the proximity is switched on: `proximity` together with `vigilwarden` and `rangebands` (SPEC-11 §13.1).
+function Features.Proximity()
+	return Features.proximity == true and Features.vigilwarden == true and Features.rangebands == true
 end
 
 -- True while call icons are switched on: `callicons` together with `plates` and `platethreat` (SPEC-10 §16.11, CI-09).

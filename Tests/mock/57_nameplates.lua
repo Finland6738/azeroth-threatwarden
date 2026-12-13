@@ -2,7 +2,7 @@
 -- the game's plates. Threatwarden's own.
 --
 -- Imitates: the unit questions of the plates (UnitReaction, UnitIsTapDenied, UnitNameplateShowsWidgetsOnly,
--- UnitIsGameObject, UnitPlayerControlled, UnitIsBossMob, UnitLevel, GetRaidTargetIndex), the parts (UnitHealth,
+-- UnitIsGameObject, UnitPlayerControlled, UnitIsBossMob, UnitLevel, UnitQuestTrivialLevelRange (M21.4), GetRaidTargetIndex), the parts (UnitHealth,
 -- UnitHealthMax, UnitCastingInfo, UnitChannelInfo, UnitCastingDuration, UnitChannelDuration,
 -- C_Secrets.ShouldUnitSpellCastingBeSecret), C_NamePlate
 -- .GetNamePlateForUnit and .GetNamePlates, C_AddOns.IsAddOnLoaded, the events NAME_PLATE_CREATED,
@@ -15,12 +15,12 @@
 -- the dump does not list: their names here are an assumption [to be tried in game].
 --
 -- A unit (50_units.lua) gets these fields: reaction (1-8; default 2 for a hostile unit, 5 otherwise), tapDenied,
--- widgetsOnly, gameObject, playerControlled (default: isPlayer), bossMob, marker (1-8), health, maxHealth (100, 100),
+-- widgetsOnly, gameObject, playerControlled (default: isPlayer), bossMob, trivialRange (the player's, default 8), marker (1-8), health, maxHealth (100, 100),
 -- cast = { kind = "cast" | "channel", name, texture, notInterruptible }, castSecret (C_Secrets
 -- .ShouldUnitSpellCastingBeSecret, M14.6). A question may answer otherwise:
 --   Mock.plates.Answer("boss", "reaction", "secret")   -- "secret", "nil", "error"; nil goes back to the plain answer
 -- Questions: exists, isUnit, widgetsOnly, gameObject, isPlayer, playerControlled, canAttack (the unit is the second
--- argument), reaction, dead (M13.3), tapDenied, classification, bossMob, combat, level, marker, health, maxHealth,
+-- argument), reaction, dead (M13.3), tapDenied, classification, bossMob, combat, level, trivial, marker, health, maxHealth,
 -- name, castInfo, channelInfo, lock (only notInterruptible), duration. A missing API: Mock.Remove("UnitReaction") before the boot.
 -- The answers are kept across Mock.Reload; the wrappers are installed only once a test asks for one (the budgets of
 -- the other tests do not pay for them).
@@ -112,6 +112,11 @@ function UnitLevel(unit)
 	local e = entity(unit, "UnitLevel")
 	if e then return e.level or 60 end
 	return 0
+end
+
+function UnitQuestTrivialLevelRange(unit)
+	local e = entity(unit, "UnitQuestTrivialLevelRange")
+	return e and e.trivialRange or 8
 end
 
 function GetRaidTargetIndex(unit)
@@ -209,6 +214,7 @@ local WRAPPED = {
 	{ "UnitIsDead", "dead", 1, 1, "boolean" },
 	{ "UnitAffectingCombat", "combat", 1, 1, "boolean" },
 	{ "UnitLevel", "level", 1, 1, "number" },
+	{ "UnitQuestTrivialLevelRange", "trivial", 1, 1, "number" },
 	{ "GetRaidTargetIndex", "marker", 1, 1, "number" },
 	{ "UnitHealth", "health", 1, 1, "number" },
 	{ "UnitHealthMax", "maxHealth", 1, 1, "number" },

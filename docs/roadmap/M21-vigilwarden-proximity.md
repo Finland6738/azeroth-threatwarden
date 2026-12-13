@@ -18,8 +18,8 @@ game's answers (*Unknown* when none comes), an estimated radius with its formula
 *may*; nothing is asked of an enemy in combat that could raise the blocked-action popup; no exact distance, position
 or *safe* is ever shown; an empty panel says that mobs without a nameplate are not seen.
 
-*State (2026-12-13): specified (M21.1); P19 written in the probe (M21.2), not run in the game; the distance band is in
-the core (M21.3), behind `rangebands`, off.*
+*State (2026-12-13): specified (M21.1); P19 written in the probe (M21.2), not run in the game; the distance band (M21.3,
+`rangebands`) and the proximity data (M21.4, `proximity`) are in the core, both off.*
 
 > **The owner's decision of 2026-12-10 (#206).** A distance band to enemies from the game's range answers may be
 > shown; never an exact distance or a position. The band is the **core's** (`Compat.Range`, `Data/RangeBands.lua`);
@@ -147,11 +147,20 @@ registered and nothing is drawn.
   most 8 bands, out of combat only, stopped at `COMBAT_STARTED`; `PROXIMITY_UPDATED` on the Bus without names; the
   section in `/atw debug`; **every** key `settings.vigil.proximity.*`, `.rest.*` and `.click.*` with its default.
 - Done when:
-  - [ ] Every row of the tests' table gets its state or its reason; nothing is read in combat; no allocation after the
+  - [x] Every row of the tests' table gets its state or its reason; nothing is read in combat; no allocation after the
     warm-up; the step stays within the cost limit of SPEC-11 §13.3.
 - Tests: `test_proximity.lua`, `Tests/long/test_proximity_budget.lua`; additions to `test_plates.lua`,
   `test_config.lua`, `test_features.lua`, `test_diagnostics.lua`.
 - Real client: P19, P10 (the cost with many plates in a city).
+- *Done (2026-12-13)*: `Data/Proximity.lua` (`Want`, `Rows`, `Reason`, `Unreadable`, `Complete`; the pure `Radius`,
+  `Difficulty`, `Judge`), `Features.Proximity` (only with `vigilwarden` and `rangebands`), `Compat.Player.TrivialRange`, all
+  the `settings.vigil` keys of M21, the debug section. Made precise while building (SPEC-11 §6.4, §13.2): which plates a
+  step reads first, so that a storm of events makes no row stale; the first step only opens the registry;
+  `Unreadable()` and `Complete()`, so that the panel never takes *not read yet* for *nobody near*. A step costs 84 600
+  instructions (90 400 with every row changing) of 110 000 and 0 bytes with 8 bands: the first measure was 127 500, so a
+  band now asks once, not at each question, whether the player is in combat (`Compat.Range.Item`, `Interact`).
+  *Reset settings* is at 984 000 of 1 000 000. `Marked`, `Guard` and `Ghost` come with M21.6 and M21.7. Not verified in
+  game (P19, P10).
 
 ### M21.5 — The proximity panel, its settings and the manual
 - Branch: `step/m21-5-vigil-panel`

@@ -39,7 +39,7 @@ local SPEC_IDS = {
 	-- the Coach's signs (M20.2, SPEC-04 §11.1)
 	"unit.HealthBelow", "secret.HealthMax", "pet.ActionInfo",
 	-- the distance bands (M21.3, SPEC-11 §2.6)
-	"range.Item", "range.ItemData", "range.Interact", "spell.Book", "unit.Race",
+	"range.Item", "range.ItemData", "range.Interact", "spell.Book", "unit.Race", "player.TrivialRange",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1864,6 +1864,21 @@ describe("the range questions (M21.3, SPEC-11 §2.6; RB-04, RB-05, RB-10, RB-11)
 		eq(G().Item(8149, "party1"), true)
 	end)
 
+	it("asks once for a whole band: `checked` skips the combat and token checks, never the others (M21.4)", function()
+		eq(G().Item(8149, "nameplate1", true), G().Item(8149, "nameplate1"))
+		eq(G().Interact("nameplate1", 3, true), G().Interact("nameplate1", 3))
+		deepEq({ G().Item("x", "nameplate1", true) }, { nil, "no-item" })
+		deepEq({ G().Interact("nameplate1", 2, true) }, { nil, "no-index" })
+		Mock.combat.Enter("orc")
+		Mock.ranges.ClearLog()
+		for _, value in ipairs({ false, 1, "true" }) do
+			deepEq({ G().Item(8149, "nameplate1", value) }, { nil, "combat" }, "only `true` is checked")
+			deepEq({ G().Interact("nameplate1", 3, value) }, { nil, "combat" })
+		end
+		eq(#Mock.ranges.log, 0)
+		Mock.combat.Leave()
+	end)
+
 	it("InCombat says yes whenever the client does not say a readable no", function()
 		eq(G().InCombat(), false)
 		local plain = UnitAffectingCombat
@@ -1937,6 +1952,21 @@ describe("the range questions (M21.3, SPEC-11 §2.6; RB-04, RB-05, RB-10, RB-11)
 		deepEq(got, { { 101, true }, { 102, false }, { 103, false } })
 		Mock.Remove("C_SpellBook.IsSpellKnown")
 		G().Spells(function(_, _, _, _, _, known) eq(known, false) end)
+	end)
+
+	it("Player.TrivialRange: the levels below the player's that still give a reward, or nil and why (M21.4)", function()
+		deepEq({ C().Player.TrivialRange() }, { 8, nil })
+		for _, how in ipairs({ "secret", "nil", "error" }) do
+			Mock.plates.Answer("player", "trivial", how)
+			deepEq({ C().Player.TrivialRange() }, { nil, how })
+		end
+		Mock.plates.ResetAnswers()
+		for _, value in ipairs({ -1, 2.5, "8" }) do
+			UnitQuestTrivialLevelRange = function() return value end
+			deepEq({ C().Player.TrivialRange() }, { nil, "nil" }, tostring(value))
+		end
+		Mock.Remove("UnitQuestTrivialLevelRange")
+		deepEq({ C().Player.TrivialRange() }, { nil, "missing" })
 	end)
 
 	it("Unit.Race: the fixed English name, or nil and why", function()

@@ -100,6 +100,17 @@ All notable changes to this project are documented here. The format follows
   capability `ranges`, `RANGE_BOOK_CHANGED` on the Bus, a *Range bands* section in `/atw debug` without names, 5 texts in
   the 25 languages (the unit is the word of the game's tooltips, never converted) and the range answers in the mock
   client. The ranges come from LibRangeCheck-3.0 (MIT, numbers only). Not verified in game (probe P19).
+- M21.4: the **data of the proximity to the aggro radius** (SPEC-11 §6, #207), behind the new switch `proximity` (**off**,
+  only with `vigilwarden` and `rangebands`; nothing is shown yet, the panel is M21.5). `Data/Proximity.lua` gives a row to
+  each hostile mob with a nameplate that is not in combat: its distance band (detected), its **estimated** aggro radius (20
+  yd plus the difference of the levels, from 5 to 45, plus the player's correction), the margin from the near end of the
+  band, the difficulty and the state *far*, *careful*, *may pull* or *unknown*, one step lower for a low-level mob and one
+  higher for an elite or a boss. A plate whose answers cannot be read has no row and is counted; a row not read for 1.5 s is
+  *unknown*; until every plate was read once the data say so. Out of combat only, in a group or an instance (or also alone,
+  a setting), 5 steps a second with at most 8 plates each: 40 plates take one second. No name or GUID in the rows or in
+  `PROXIMITY_UPDATED`. All the settings of M21 exist with their defaults (`settings.vigil.proximity`, `rest`, `click`; no new
+  schema). New `Compat.Player.TrivialRange`, a *Proximity* section in `/atw debug`. A band now asks once, not at each
+  question, whether the player is in combat. Not verified in game (P19, P10).
 
 ### Documentation
 

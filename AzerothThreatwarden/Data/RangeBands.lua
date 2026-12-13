@@ -216,10 +216,10 @@ function RangeBands.Narrow(lo, hi, range, min, answer)
 end
 local Narrow = RangeBands.Narrow
 
-local function ask(q, unit)
+local function ask(q, unit, checked)
 	if q.source == "spell" then return Range.Spell(q.id, unit) end
-	if q.source == "item" then return Range.Item(q.id, unit) end
-	return Range.Interact(unit, q.id)
+	if q.source == "item" then return Range.Item(q.id, unit, checked) end
+	return Range.Interact(unit, q.id, checked)
 end
 
 -- The capability `ranges` (SPEC-01 §8.4): a band read on a hostile proves it, only secret answers restrict it (only
@@ -240,17 +240,19 @@ function RangeBands.Band(unit)
 	if not on() then return nil, nil, "off" end
 	if dirty then RangeBands.Rebuild() end
 	stats.bands = stats.bands + 1
-	if Compat.Unit.Exists(unit) == false then   -- the interaction answers `false` about nobody too: that is no band
+	local exists, whyNot = Compat.Unit.Exists(unit)
+	if exists == false or whyNot == "no-unit" then   -- the interaction answers `false` about nobody too: that is no band
 		stats.unknown = stats.unknown + 1
 		return nil, nil, "no-answer"
 	end
 	local lo, hi = 0, huge
 	local calls, bounded, inRange = 0, 0, false
 	local secret, refused, missing, other = 0, 0, 0, 0
+	local checked = not Range.InCombat()   -- once for the whole band: nothing changes it before this call ends (RB-05)
 	for i = 1, #questions do
 		local q = questions[i]
 		while q and calls < RangeBands.ASK do
-			local answer, why = ask(q, unit)
+			local answer, why = ask(q, unit, checked)
 			local kind = why or (answer and "yes" or "no")
 			local counts = stats.answers[q.source]
 			if counts[kind] then counts[kind] = counts[kind] + 1 end

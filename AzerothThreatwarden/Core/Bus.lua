@@ -57,7 +57,12 @@
 --   CALL_ICONS_WHY_CHANGED()        Data/CallIcons.lua (M18.6, SPEC-10 §16.10): why there is no icon at all changed
 --                                   (CallIcons.Why(): "no-tank", "no-identity" or false), for the *Plateswarden* card.
 --   RANGE_BOOK_CHANGED()            Data/RangeBands.lua (M21.3, `rangebands` switch, SPEC-11 §2.2): the range questions
---                                   rebuilt differ from the ones before; no argument.
+--                                   rebuilt differ from the ones before; no argument. It may come from inside a band: a
+--                                   listener only marks.
+--   PROXIMITY_UPDATED(count, worst, reason)   Data/Proximity.lua (M21.4, `proximity` switch, SPEC-11 §6.4, §13.2): the rows
+--                                   changed (at most once a step), or why nothing is read; how many rows, the first row's
+--                                   state ("may", "careful", "far", "unknown", nil without a row) and Proximity.Reason():
+--                                   never a name, a GUID or a token.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

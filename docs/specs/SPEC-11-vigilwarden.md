@@ -237,8 +237,8 @@ moderno, non una prova per Forever. Perciò:
 | Funzione | Risposta |
 |---|---|
 | `Compat.Range.Spell(id, unit)` | `true`, `false`, o `nil` e il motivo (`secret`, `nil`, `error`, `missing`, `no-unit`); è la `Compat.Spell.InRange` di M16 |
-| `Compat.Range.Item(id, unit)` | come sopra, più `combat` (RB-05, con `InCombatLockdown` **o** il giocatore in combattimento, o una delle due illeggibile) e `no-data` (RB-10) |
-| `Compat.Range.Interact(unit, index)` | come sopra, senza `no-data` |
+| `Compat.Range.Item(id, unit, checked)` | come sopra, più `combat` (RB-05, con `InCombatLockdown` **o** il giocatore in combattimento, o una delle due illeggibile) e `no-data` (RB-10) |
+| `Compat.Range.Interact(unit, index, checked)` | come sopra, senza `no-data` |
 | `Compat.Range.UseItem(id)` | `true` se l'oggetto esiste (e ne chiede i dati se mancano), `false`, o `nil` e il motivo |
 | `Compat.Range.Spells(fn)` | `fn(id, harmful, helpful, min, max, known)` per ogni incantesimo del libro del personaggio con una portata leggibile maggiore di zero (`known`: imparato, §2.2); risponde quanti, o `nil` e il motivo |
 | `Compat.Range.InCombat()` (M21.3) | `true` quando le domande di oggetti e interazione sono rifiutate: in combattimento, o quando il client non dice di no in modo leggibile |
@@ -252,7 +252,9 @@ moderno, non una prova per Forever. Perciò:
 - Il client finto risponde alle domande di portata per ogni genere e registra ogni domanda di oggetto o interazione
   arrivata al gioco in combattimento (un test la vieta).
 - **Costo**: una fascia fa al più **12** domande di portata al gioco, riserve comprese (a 12 ci si ferma e vale ciò che ha
-  risposto), più *esiste?* una volta e, per ogni oggetto o interazione, il controllo del combattimento; i dati di un
+  risposto), più *esiste?* una volta e il controllo del combattimento **una volta per fascia** (M21.4: dentro una sola
+  chiamata non può cambiare; la fascia lo dice a Compat con l'argomento `checked`, e senza quello Compat controlla a ogni
+  domanda, come prima); i dati di un
   oggetto si controllano finché non ci sono; la ricostruzione delle domande al più 300 000 istruzioni offline in un frame, fuori dal combattimento.
 
 ## 3. Il modulo Vigilwarden (M20.3)
@@ -627,7 +629,8 @@ Completata in **M20.1** (2026-12-12).
 
 ## 6. La vicinanza al raggio di aggro (#207, M21.4–M21.5)
 
-Completata in **M21.1** (2026-12-12). I dati sono del core (`Data/Proximity.lua`, M21.4), il pannello del modulo
+Completata in **M21.1** (2026-12-12); i dati costruiti in **M21.4** (2026-12-13), dietro `proximity`: le precisazioni di
+quello step sono segnate come tali. I dati sono del core (`Data/Proximity.lua`, M21.4), il pannello del modulo
 (`UI/VigilPanel.lua`, M21.5). È la parte `proximity` di Vigilwarden: senza di lei non lavorano il segno (§7), la guardia
 (§8), la riga del fantasma (§9) né il clic (§10).
 
@@ -680,21 +683,35 @@ il nome resta verde: il gradino è lo stesso per i due. Con un livello non noto 
 | Funzione | Che cosa dà |
 |---|---|
 | `Proximity.Want(id, on)` | un consumatore si accende o si spegne (`panel` in M21.5); senza consumatori nessun evento, timer o lettura |
-| `Proximity.Rows()` | l'elenco **ordinato** e riusato delle righe e quante sono (fino a 40) |
+| `Proximity.Rows()` | l'elenco **ordinato** e riusato delle righe e quante sono (fino a 40); dopo l'ultima i posti valgono `false`: si usa il conteggio |
 | `Proximity.Reason()` | perché non si legge: `off`, `combat`, `solo`, `plates-off` (`Compat.EnemyPlatesShown` risponde *no*), `missing` (manca una delle funzioni necessarie); `nil` quando si legge |
+| `Proximity.Unreadable()` (M21.4) | quante targhe non si sono potute leggere (§6.1): per `VIGIL_UNREADABLE` |
+| `Proximity.Complete()` (M21.4) | ogni targa vista è stata letta almeno una volta. Finché è falso un elenco vuoto non dice nulla: `VIGIL_EMPTY` non si scrive (VW-04) |
 | `Proximity.Marked()` | il token e lo stato del segno (§7), o `nil` |
 | `Proximity.Guard()`, `Proximity.Ghost()` | la guardia è accesa (§8); lo stato della riga del fantasma (§9), o `nil` |
 
+`Marked` arriva in M21.6, `Guard` e `Ghost` in M21.7, con le loro costanti (`HOLD`, `REST`, `GHOST`); `ROWS` e `SOUND` in
+M21.5, con il pannello che le usa.
+
 Una riga: `{ unit, state, base, lo, hi, why, spells, items, interacts, radius, radiusWhy, margin, level, own, diff,
-classification, at }`. Nessun nome, nessun GUID: il nome lo chiede la vista con `Compat.Unit.Name(unit)` quando disegna.
-I campi di chi non c'è valgono `false`, mai `nil` (SPEC-10 §11).
+classification, boss, at }`. Nessun nome, nessun GUID: il nome lo chiede la vista con `Compat.Unit.Name(unit)` quando disegna.
+I campi di chi non c'è valgono `false`, mai `nil` (SPEC-10 §11). *Precisato in M21.4*: `hi` è `math.huge` senza un limite
+superiore; `why` e `radiusWhy` sono `secret`, `missing` o `no-answer` (un errore è *nessuna risposta*, come per la fascia) e
+`why` anche `stale`; `level` è `-1` per *??*; `diff` è `red`, `orange`, `yellow`, `green`, `grey`; `boss` è vero con
+`UnitIsBossMob` vero, così il tooltip sa perché c'è il gradino (*basso* si legge da `diff`). Un livello 0 è la risposta su
+nessuno: *Unknown*. Un mob *??* ha il raggio di 45 anche quando il livello del giocatore non si legge.
 
 - **Ordine**: *May pull*, *Careful*, *Far*, *Unknown*; nello stesso stato il margine più piccolo; poi il numero della
   targa. Un inserimento in un elenco già fatto, senza `table.sort`.
 - **Passo** (`Proximity.RATE`, 5 al secondo, tick `proximity` dello Scheduler): le targhe nuove, poi a turno; per
   **ognuna** le sette domande, poi la fascia, i livelli e lo stato; al più **8** targhe. Con 40 targhe un giro dura 1 s;
-  una riga più vecchia di `STALE` (1,5 s) diventa *Unknown* con il motivo `stale`.
-- Un evento del registro (`PLATE_ADDED`, `PLATE_CHANGED`) **segna** la targa; `PLATE_REMOVED` ne toglie subito la riga.
+  una riga più vecchia di `STALE` (1,5 s) diventa *Unknown* con il motivo `stale`. *Precisato in M21.4*, l'ordine di chi si
+  legge: le targhe nuove; quelle non lette da un giro intero (così una tempesta di eventi non fa invecchiare nessuna riga);
+  quelle segnate da un evento; poi a turno. Il **primo** passo apre solo il registro (la sua spazzata) e non legge nulla,
+  così accendere la parte non pesa sul frame dell'impostazione (§13.3). Se il giocatore risulta già in combattimento prima
+  di `COMBAT_STARTED` il passo non legge nulla. *Targhe spente* si chiede a ogni passo.
+- Un evento del registro (`PLATE_ADDED`, `PLATE_CHANGED`) **segna** la targa; `PLATE_REMOVED` ne toglie subito la riga
+  (`PROXIMITY_UPDATED` lo dice al passo seguente).
 - **Costanti, un solo punto ciascuna**: `RATE` 5, `BANDS` 8, `ROWS` 5 (le righe mostrate), `CAREFUL` 5, `STALE` 1,5,
   `RADIUS = { base = 20, min = 5, max = 45, unknown = 45 }`, `STEPS = { low = -1, elite = 1 }`, `DIFFICULTY = { red = 5,
   orange = 3, low = -3 }`, `HOLD` 1 (§7), `REST` (§8), `GHOST` 5 (§9), `SOUND = { mob = 8, any = 3 }` (§6.7).
@@ -1224,7 +1241,7 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
 | Evento | Argomenti | Chi lo emette, quando | Chi lo ascolta | Da |
 |---|---|---|---|---|
 | `RANGE_BOOK_CHANGED` | nessuno | `Data/RangeBands.lua`, quando le domande ricostruite sono diverse da prima | `Data/Proximity.lua` (rilegge ogni targa al giro seguente) | M21.3 |
-| `PROXIMITY_UPDATED` | `count` (quante righe, 0–40), `worst` (`may`, `careful`, `far`, `unknown` o `nil`), `reason` (§6.4, `nil` quando si legge) | `Data/Proximity.lua`, al più una volta per passo, solo se una riga, la guardia, la riga del fantasma o il motivo è cambiato | il pannello, la guardia e i pulsanti del modulo | M21.4 |
+| `PROXIMITY_UPDATED` | `count` (quante righe, 0–40), `worst` (`may`, `careful`, `far`, `unknown` o `nil`), `reason` (§6.4, `nil` quando si legge) | `Data/Proximity.lua`, al più una volta per passo, solo se una riga, la guardia, la riga del fantasma o il motivo è cambiato; *M21.4*: anche se cambiano `Unreadable()` o `Complete()`, e subito quando la lettura si ferma | il pannello, la guardia e i pulsanti del modulo | M21.4 |
 | `VIGIL_MARK_CHANGED` | `unit` (il token), `state` (`careful`, `may`); `nil, nil` per nessun segno | `Data/Proximity.lua` (§7) | *Plateswarden* (M21.6) | M21.6 |
 
 - **M22** (fissati in M22.1): due eventi del core, nessuno del modulo, mai con un nome, un GUID o un token.
@@ -1245,7 +1262,11 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   circa 2 ms) sono al più **1,4 ms** per passo e 7 ms al secondo sul PC di sviluppo, meno del monitor a 5 Hz (circa 10
   ms): un ordine di grandezza, non una misura del gioco (P10). Il pre-aggro conta nello stesso secondo (429 300
   istruzioni con le targhe, SPEC-07 §9.7), in tick diversi: nessun passo li somma. Se M21.4 supera il limite abbassa
-  `BANDS` a 4, non alza il limite.
+  `BANDS` a 4, non alza il limite. **Misurato in M21.4** (40 targhe ostili, 12 domande per fascia, funzioni del gioco a
+  risposta costante come per il monitor): la prima misura era **127 500**, perché ogni domanda di oggetto o interazione
+  richiedeva se si è in combattimento; chiesto **una volta per fascia** (§2.6) il passo costa **84 600** istruzioni, **90 400**
+  con ogni riga che cambia stato e posto, e **0 byte**: `BANDS` resta **8**. I due passi d'avvio, a parte: la spazzata del
+  registro **173 000**, le prime fasce con la ricostruzione di 200 incantesimi **379 400**.
 - **Il disegno** del pannello, 5 righe cambiate: al più 60 000 istruzioni per passo (M21.5).
 - **Il frame fuori dai tick** (ARC-07, 1 000 000 di istruzioni): è quasi pieno e **non si alza**. Misurato in M21.1 sul
   ramo, con `Tests/run_tests.py --long "one frame outside the ticks"`:
@@ -1255,6 +1276,7 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
 | `main` (`ca7fcfc`) | 982 000 |
 | con tutte le chiavi di §6.7 aggiunte a Config, ferme al predefinito | 983 000 |
 | con Vigilwarden e le sue tre parti accesi, 6 delle 8 chiavi di M20 cambiate | 994 000 |
+| **M21.4**, con le chiavi di §6.7 scritte davvero | **984 000** |
 
   Una chiave **ferma** costa quasi nulla; una chiave **cambiata** circa 2 000 (un `CONFIG_CHANGED` e i suoi ascoltatori).
   Con le 8 chiavi di M21 cambiate insieme a quelle di M20 il frame arriverebbe a circa 1 010 000. Il piano:

@@ -1,0 +1,616 @@
+-- Proximity: the hostile mobs near their ESTIMATED aggro radius, out of combat (SPEC-11 §6.1-§6.4, M21.4, issue #207; ADR
+-- 0003, 0031). Threatwarden's own. Lua 5.1, no frame, no OnUpdate, nothing saved. Behind the `proximity` switch, which
+-- works only with `rangebands` and `vigilwarden` (Features.Proximity). What is shown is Vigilwarden's: the panel (M21.5).
+--
+-- For each enemy nameplate that counts: its distance BAND (detected, Data/RangeBands.lua: never an exact distance or a
+-- position), the radius within which it may attack on sight (ESTIMATED: the classic formula on the two levels, plus the
+-- player's correction) and how the two compare (ESTIMATED, so the views say *may*). Only mobs with a nameplate are seen:
+-- an empty list is never a promise (VW-04), and no state says that a mob will not pull.
+--
+--   Which mobs   the plates of the registry (Data/Plates.lua, the consumer "vigil") through the seven questions of the
+--                pre-aggro (SPEC-07 §9.4) in the same order, with Compat.CountUnit: existing, not a player's, attackable,
+--                hostile (reaction up to 3), alive, not tapped by others, not in combat. An exclusion gives no row; an
+--                answer that is secret, nil, failing or missing gives no row either and counts the plate as unreadable.
+--   The radius   clamp(20 + mob level - player level, 5, 45) yards, 45 for a level the game does not show (-1), plus
+--                `settings.vigil.proximity.offset`, never under 1. A level that cannot be read: unknown, with the reason.
+--   The margin   the band's lower bound minus the radius: the worst case of the band.
+--   The state    "may" (margin up to 0), "careful" (under CAREFUL), "far"; one step lower for a mob of low level for the
+--                player (green or grey), one higher for an elite or a boss (both: none). "unknown" without a band or a
+--                radius, with no step.
+--
+--   Proximity.Want(id, on)   a consumer turns the reading on or off; with none there is no game event, tick or reading
+--   Proximity.Rows()         the rows in order (one list, reused: use the count, the places after it are false), count
+--   Proximity.Reason()       why nothing is read: "off", "combat", "solo", "plates-off", "missing"; nil while it reads
+--   Proximity.Unreadable()   plates whose questions could not be answered: they may be enemies, and they have no row
+--   Proximity.Complete()     every plate seen was read once: before that an empty list says nothing at all
+--
+-- A row (one per token, reused): { unit, state, base, lo, hi, why, spells, items, interacts, radius, radiusWhy, margin,
+-- level, own, diff, classification, boss, at }. A field without a value is false, never nil. `why` is the reason of the
+-- band ("secret", "missing", "no-answer", "combat", "off", and "stale" for a row not read again in STALE seconds), `level` is
+-- -1 for "??", `diff` the difficulty ("red", "orange", "yellow", "green", "grey"). Never a name or a GUID: the view asks
+-- the name with the token when it draws.
+--
+-- Order: "may", "careful", "far", "unknown"; then the smallest margin; then the plate's number.
+--
+-- The step (RATE a second) reads at most BANDS plates: the new ones, those not read for a whole turn (a turn of 40 plates
+-- lasts 1 s, so no storm of events makes a row stale), those an event marked, then in turn. The events of the registry only
+-- mark; PLATE_REMOVED takes the row away at once. The first step only opens the registry (its sweep is the cost of that
+-- step). Out of combat only: COMBAT_STARTED stops everything and empties the list (PX-01).
+--
+-- Bus: PROXIMITY_UPDATED(count, worst, reason), at most once a step and only when something a view shows has changed; a
+-- stop says so at once. Game events, only with a consumer: GROUP_ROSTER_UPDATE, PLAYER_ENTERING_WORLD.
+-- What the client answers is [probe P19]; the cost with many plates is [probe P10].
+local ADDON_NAME, ns = ...
+ns = ns or {}
+ns.modules = ns.modules or {}
+
+local Proximity = {}
+ns.Proximity, ns.modules.Proximity = Proximity, Proximity
+
+local Compat = ns.Compat
+local Unit, Ask = Compat.Unit, Compat.CountUnit
+local type, ipairs, pairs, pcall, tostring = type, ipairs, pairs, pcall, tostring
+
+-- The constants of SPEC-11 §6.4, one place each (SPEC-09 Q128, Q129, Q132).
+Proximity.RATE = 5        -- steps a second
+Proximity.BANDS = 8       -- plates read, and bands asked, in one step
+Proximity.PLATES = 40     -- nameplate1 .. nameplate40
+Proximity.HOSTILE = 3     -- the highest reaction that counts (4 is neutral: it does not attack on sight)
+Proximity.CAREFUL = 5     -- yards: a smaller margin is "careful"
+Proximity.STALE = 1.5     -- seconds: an older row is unknown
+Proximity.RADIUS = { base = 20, min = 5, max = 45, unknown = 45, least = 1 }
+Proximity.STEPS = { low = -1, elite = 1 }
+Proximity.DIFFICULTY = { red = 5, orange = 3, low = -3 }   -- mob level - player level
+
+Proximity.STATES = { "may", "careful", "far", "unknown" }
+Proximity.EXCLUDED = { "player", "friendly", "neutral", "dead", "tapped", "combat" }
+Proximity.UNREADABLE = { "secret", "no-answer", "missing" }
+Proximity.EVENTS = { "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD" }
+Proximity.SETTINGS = "account.settings.vigil.proximity"
+Proximity.TICK = "proximity"     -- the name of its tick in Core/Scheduler.lua
+Proximity.CONSUMER = "vigil"     -- its name in the plate registry
+
+Proximity.enabled = false      -- the Bus listeners are there (switches on, PLAYER_LOGIN)
+Proximity.active = false       -- the tick runs
+Proximity.inCombat = false
+Proximity.solo = false         -- settings.vigil.proximity.solo
+Proximity.offset = 0           -- settings.vigil.proximity.offset
+Proximity.consumers = {}       -- id -> true
+Proximity.registered = {}      -- game event -> true while registered
+Proximity.stats = { steps = 0, reads = 0, bands = 0, marked = 0, stale = 0, emitted = 0 }
+local stats = Proximity.stats
+
+local RANK = { may = 1, careful = 2, far = 3, unknown = 4 }
+local LADDER = { "far", "careful", "may" }
+local ELITE = { elite = true, rareelite = true, worldboss = true }
+local UNREADABLE_WORD = { secret = true, ["no-answer"] = true, missing = true }
+
+-- One place per token, made once; false for nothing, never nil: a reused table is not rehashed (see Data/Plates.lua).
+local TOKENS, INDEX = {}, {}
+local rowOf = {}               -- index -> its row
+local seen = {}                -- index -> the registry has the plate
+local outcome = {}             -- index -> "counted", an exclusion, an unreadable reason; false: not read yet, or gone
+local unread = {}              -- index -> seen and never read
+local marked = {}              -- index -> something of it changed since the last read
+local readAt = {}              -- index -> Compat.Now() of the last read
+local readIn = {}              -- index -> the step that read it
+local rows, count = {}, 0      -- the rows in order; after `count` only false
+for i = 1, Proximity.PLATES do
+	seen[i], outcome[i], unread[i], marked[i], rows[i] = false, false, false, false, false
+	readAt[i], readIn[i] = 0, 0
+end
+
+local reason = "off"           -- why nothing is read
+local opened = false           -- the registry was asked for, its plates are known
+local registryDown = false     -- the registry could not run
+local changed = false          -- something a view shows changed since the last PROXIMITY_UPDATED
+local unreadable, complete = 0, false
+local cursor = 0               -- the last plate read in turn
+local own, trivial = false, false     -- the player's level; how many levels below it a mob still gives a reward
+
+local function switchOn() return ns.Features ~= nil and ns.Features.Proximity() end
+Proximity.On = switchOn
+
+local function newRow(unit)
+	return { unit = unit, state = "unknown", base = "unknown", lo = false, hi = false, why = false, spells = 0, items = 0,
+		interacts = 0, radius = false, radiusWhy = false, margin = false, level = false, own = false, diff = false,
+		classification = false, boss = false, at = 0 }
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The estimate: pure (SPEC-11 §6.2, §6.3)
+---------------------------------------------------------------------------------------------------------------------
+-- The estimated aggro radius in yards. `level` -1: the game does not show it.
+function Proximity.Radius(level, playerLevel, offset)
+	local R = Proximity.RADIUS
+	local yards = R.unknown
+	if level ~= -1 then
+		yards = R.base + level - playerLevel
+		if yards < R.min then yards = R.min elseif yards > R.max then yards = R.max end
+	end
+	yards = yards + offset
+	return yards < R.least and R.least or yards
+end
+
+-- The difficulty of a level for the player. `range`: the levels below the player's that still give a reward, false when
+-- the game did not say (then a low mob is green).
+function Proximity.Difficulty(level, playerLevel, range)
+	local D = Proximity.DIFFICULTY
+	if level == -1 then return "red" end
+	local d = level - playerLevel
+	if d >= D.red then return "red" end
+	if d >= D.orange then return "orange" end
+	if d > D.low then return "yellow" end
+	if range and -d > range then return "grey" end
+	return "green"
+end
+
+-- The state before the steps, and after them.
+function Proximity.Judge(margin, low, elite)
+	local at = margin <= 0 and 3 or (margin < Proximity.CAREFUL and 2 or 1)
+	local stepped = at + (low and Proximity.STEPS.low or 0) + (elite and Proximity.STEPS.elite or 0)
+	if stepped < 1 then stepped = 1 elseif stepped > 3 then stepped = 3 end
+	return LADDER[at], LADDER[stepped]
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- One plate
+---------------------------------------------------------------------------------------------------------------------
+-- Compat's reasons as the band names them: nil, an error or no unit are no answer.
+local function reasonOf(why)
+	if why == "secret" or why == "missing" then return why end
+	return "no-answer"
+end
+
+-- The seven questions (SPEC-07 §9.4): "counted", an exclusion, an unreadable reason, or false for a unit that is gone.
+-- The first exclusion, or the first answer that is not there, decides; a player by either answer of question 2 wins.
+local function decide(unit)
+	local v, why = Ask.Exists(unit)
+	if why then return reasonOf(why) end
+	if not v then return false end
+	local other
+	v, why = Ask.IsPlayer(unit)
+	if v then return "player" end
+	v, other = Ask.PlayerControlled(unit)
+	if v then return "player" end
+	if why or other then return reasonOf(why or other) end
+	v, why = Ask.CanAttack("player", unit)
+	if why then return reasonOf(why) end
+	if not v then return "friendly" end
+	v, why = Ask.Reaction(unit, "player")
+	if why then return reasonOf(why) end
+	if v > Proximity.HOSTILE then return "neutral" end
+	v, why = Ask.IsDead(unit)
+	if why then return reasonOf(why) end
+	if v then return "dead" end
+	v, why = Ask.IsTapDenied(unit)
+	if why then return reasonOf(why) end
+	if v then return "tapped" end
+	v, why = Ask.AffectingCombat(unit)
+	if why then return reasonOf(why) end
+	if v then return "combat" end
+	return "counted"
+end
+
+local function put(row, key, value)
+	if row[key] ~= value then
+		row[key] = value
+		changed = true
+	end
+end
+
+-- A level: 1 or more, or -1 for "??"; false and the reason otherwise (0 is the answer about nobody).
+local function levelOf(unit)
+	local level, why = Unit.Level(unit)
+	if why then return false, reasonOf(why) end
+	if level == 0 then return false, "no-answer" end
+	return level, false
+end
+
+local ownWhy = false
+local function readPlayer()
+	own, ownWhy = levelOf("player")
+	if own == -1 then own, ownWhy = false, "no-answer" end
+	trivial = Compat.Player.TrivialRange() or false
+end
+
+local function fill(row, now)
+	local unit = row.unit
+	local lo, hi, why = ns.RangeBands.Band(unit)
+	local used = ns.RangeBands.last
+	stats.bands = stats.bands + 1
+	put(row, "spells", used.spell)
+	put(row, "items", used.item)
+	put(row, "interacts", used.interact)
+	put(row, "lo", lo or false)
+	put(row, "hi", hi or false)
+	put(row, "why", why or false)
+	local level, levelWhy = levelOf(unit)
+	if level and level ~= -1 and not own then levelWhy = ownWhy end
+	local radius, diff = false, false
+	if not levelWhy then
+		radius = Proximity.Radius(level, own, Proximity.offset)
+		diff = Proximity.Difficulty(level, own, trivial)
+	end
+	local classification = Unit.Classification(unit) or false
+	local boss = Unit.IsBossMob(unit) == true
+	put(row, "level", level)
+	put(row, "own", own)
+	put(row, "radius", radius)
+	put(row, "radiusWhy", levelWhy)
+	put(row, "diff", diff)
+	put(row, "classification", classification)
+	put(row, "boss", boss)
+	local margin, base, state = false, "unknown", "unknown"
+	if lo and radius then
+		margin = lo - radius
+		base, state = Proximity.Judge(margin, diff == "green" or diff == "grey", boss or ELITE[classification])
+	end
+	put(row, "margin", margin)
+	put(row, "base", base)
+	put(row, "state", state)
+	row.at = now
+end
+
+-- Takes the row of a plate out of the list, the others keep their order.
+local function unlist(i)
+	local row = rowOf[i]
+	for k = 1, count do
+		if rows[k] == row then
+			for j = k, count - 1 do rows[j] = rows[j + 1] end
+			rows[count] = false
+			count = count - 1
+			changed = true
+			return
+		end
+	end
+end
+
+local function read(i, now)
+	local before = outcome[i]
+	unread[i], marked[i] = false, false   -- before the band: RANGE_BOOK_CHANGED, from inside it, marks again
+	readAt[i], readIn[i] = now, stats.steps
+	stats.reads = stats.reads + 1
+	local word = decide(TOKENS[i])
+	outcome[i] = word
+	if word == "counted" then
+		fill(rowOf[i], now)
+		if before ~= "counted" then
+			count = count + 1
+			rows[count] = rowOf[i]
+			changed = true
+		end
+	elseif before == "counted" then
+		unlist(i)
+	end
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The list
+---------------------------------------------------------------------------------------------------------------------
+local function before(a, b)
+	local ra, rb = RANK[a.state], RANK[b.state]
+	if ra ~= rb then return ra < rb end
+	if a.margin and b.margin and a.margin ~= b.margin then return a.margin < b.margin end
+	return INDEX[a.unit] < INDEX[b.unit]
+end
+
+-- An insertion sort: the list is almost in order, so it costs about one comparison a row.
+local function sort()
+	for k = 2, count do
+		local row, j = rows[k], k - 1
+		while j >= 1 and before(row, rows[j]) do
+			rows[j + 1] = rows[j]
+			j = j - 1
+		end
+		rows[j + 1] = row
+	end
+end
+
+-- A row not read again in time is unknown: its band is of another moment.
+local function expire(now)
+	for k = 1, count do
+		local row = rows[k]
+		if now - row.at > Proximity.STALE and row.why ~= "stale" then
+			stats.stale = stats.stale + 1
+			put(row, "why", "stale")
+			put(row, "lo", false)
+			put(row, "hi", false)
+			put(row, "spells", 0)
+			put(row, "items", 0)
+			put(row, "interacts", 0)
+			put(row, "margin", false)
+			put(row, "base", "unknown")
+			put(row, "state", "unknown")
+		end
+	end
+end
+
+local function publish()
+	local n, all = 0, opened
+	for i = 1, Proximity.PLATES do
+		if UNREADABLE_WORD[outcome[i]] then n = n + 1 end
+		if unread[i] then all = false end
+	end
+	if n ~= unreadable or all ~= complete then
+		unreadable, complete, changed = n, all, true
+	end
+	if not changed then return false end
+	changed = false
+	sort()
+	stats.emitted = stats.emitted + 1
+	if ns.Bus then ns.Bus.Emit("PROXIMITY_UPDATED", count, count > 0 and rows[1].state or nil, reason) end
+	return true
+end
+
+local function setReason(why)
+	if reason ~= why then reason, changed = why, true end
+end
+
+local function emptyList()
+	for k = 1, count do rows[k] = false end
+	if count > 0 then changed = true end
+	count = 0
+	for i = 1, Proximity.PLATES do
+		outcome[i], marked[i] = false, false
+		unread[i] = seen[i]
+	end
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The step
+---------------------------------------------------------------------------------------------------------------------
+local function see(i)
+	seen[i], unread[i] = true, true
+end
+
+local function seeEntry(entry)   -- Plates.Each's function, made once
+	local i = INDEX[entry.unit]
+	if i then see(i) end
+end
+
+-- The first step: the registry (its sweep reads every plate on screen) and nothing else.
+local function open()
+	local P = ns.Plates
+	if not (P and P.Want(Proximity.CONSUMER, true)) then
+		registryDown = true
+		Proximity.Refresh()
+		return
+	end
+	P.Each(seeEntry)   -- also the plates another consumer already had, for which no PLATE_ADDED comes
+	opened = true
+end
+
+-- Reads the plates with `flag` (nil: those not read for a turn), from the one after the cursor, up to the step's limit.
+local function readThose(flag, left, now, age)
+	local step, n = stats.steps, Proximity.PLATES
+	local i = cursor
+	for _ = 1, n do
+		if left <= 0 then return 0 end
+		i = i % n + 1
+		if seen[i] and readIn[i] ~= step and ((flag and flag[i]) or (not flag and now - readAt[i] >= age)) then
+			read(i, now)
+			left = left - 1
+			if age == 0 then cursor = i end
+		end
+	end
+	return left
+end
+
+function Proximity.Step()
+	if not Proximity.active then return false end
+	local now = Compat.Now() or 0
+	stats.steps = stats.steps + 1
+	if not opened then
+		open()
+		if Proximity.active then publish() end
+		return true
+	end
+	-- the player's own flag may come before COMBAT_STARTED: nothing is read, and what is there grows old
+	if Unit.AffectingCombat("player") ~= true then
+		if Compat.EnemyPlatesShown() == false then
+			if reason == nil then emptyList() end
+			setReason("plates-off")
+		else
+			setReason(nil)
+			readPlayer()
+			local left = readThose(unread, Proximity.BANDS, now)
+			left = readThose(nil, left, now, Proximity.PLATES / Proximity.BANDS / Proximity.RATE - 0.01)
+			left = readThose(marked, left, now)
+			readThose(nil, left, now, 0)
+		end
+	end
+	expire(now)
+	publish()
+	return true
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- When it reads (PX-01)
+---------------------------------------------------------------------------------------------------------------------
+local function readSettings()
+	local Config = ns.Config
+	local defaults = Config.VIGIL_DEFAULTS.proximity
+	local solo, offset = Config:Get(Proximity.SETTINGS .. ".solo"), Config:Get(Proximity.SETTINGS .. ".offset")
+	Proximity.solo = solo == true
+	Proximity.offset = type(offset) == "number" and offset or defaults.offset
+end
+
+-- Why it does not read now, or nil. "plates-off" is the step's: the game's setting may change at any time.
+local function gate()
+	if not switchOn() or next(Proximity.consumers) == nil then return "off" end
+	if Proximity.inCombat then return "combat" end
+	if not Proximity.solo and Compat.Group.InGroup() ~= true then
+		local kind = Compat.InstanceType()
+		if kind == nil or kind == "none" then return "solo" end
+	end
+	if registryDown or Compat.Capability("preAggro") == "missing" or Compat.Capability("ranges") == "missing" then
+		return "missing"   -- an API of question 3, 4 or 7, every range question, or the registry itself
+	end
+	return nil
+end
+
+local function onEvent() Proximity.Refresh() end
+Proximity.OnEvent = onEvent
+
+local function setEvents(on)
+	if on and not Proximity.RegisterEvent then
+		local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
+		if not AceEvent then return end
+		AceEvent:Embed(Proximity)
+	end
+	for _, event in ipairs(Proximity.EVENTS) do
+		if on and not Proximity.registered[event] then
+			if pcall(Proximity.RegisterEvent, Proximity, event, onEvent) then Proximity.registered[event] = true end
+		elseif not on and Proximity.registered[event] then
+			pcall(Proximity.UnregisterEvent, Proximity, event)
+			Proximity.registered[event] = nil
+		end
+	end
+end
+
+-- Matches the reading with the switches, the consumers, the combat and the place; it reads no unit (the steps do).
+-- Returns whether it reads.
+function Proximity.Refresh()
+	if not Proximity.enabled then return false end
+	local why = gate()
+	setEvents(why ~= "off")
+	if why == nil then
+		if not Proximity.active then
+			Proximity.active, opened, cursor = true, false, 0
+			setReason(nil)   -- said by the first step
+			ns.Scheduler.Start(Proximity.TICK, Proximity.RATE, Proximity.Step)
+		end
+		return true
+	end
+	if Proximity.active then
+		Proximity.active, opened = false, false
+		ns.Scheduler.Stop(Proximity.TICK)
+		if ns.Plates and ns.Plates.Wanted(Proximity.CONSUMER) then ns.Plates.Want(Proximity.CONSUMER, false) end
+		for i = 1, Proximity.PLATES do seen[i] = false end
+		emptyList()
+	end
+	setReason(why)
+	publish()
+	return false
+end
+
+function Proximity.Want(id, on)
+	if type(id) ~= "string" or Compat.IsSecret(id) then return false end
+	Proximity.consumers[id] = on and true or nil
+	registryDown = false
+	return Proximity.Refresh()
+end
+
+function Proximity.Rows() return rows, count end
+function Proximity.Reason() return reason end
+function Proximity.Unreadable() return unreadable end
+function Proximity.Complete() return complete end
+
+local function mark(i)
+	if seen[i] and not marked[i] then
+		marked[i] = true
+		stats.marked = stats.marked + 1
+	end
+end
+
+local bus = {
+	COMBAT_STARTED = function()
+		Proximity.inCombat = true
+		Proximity.Refresh()
+	end,
+	COMBAT_ENDED = function()
+		Proximity.inCombat = false
+		Proximity.Refresh()
+	end,
+	PLATE_ADDED = function(unit)
+		local i = opened and INDEX[unit]
+		if i then see(i) end
+	end,
+	PLATE_REMOVED = function(unit)
+		local i = opened and INDEX[unit]
+		if not i then return end
+		seen[i], unread[i], marked[i] = false, false, false
+		if outcome[i] == "counted" then unlist(i) end
+		outcome[i] = false
+	end,
+	PLATE_CHANGED = function(unit)
+		local i = opened and INDEX[unit]
+		if i then mark(i) end
+	end,
+	RANGE_BOOK_CHANGED = function()   -- it may come from inside a band: only mark
+		if not opened then return end
+		for i = 1, Proximity.PLATES do mark(i) end
+	end,
+	CONFIG_LOADED = function()
+		readSettings()
+		Proximity.Refresh()
+	end,
+	CONFIG_CHANGED = function(path)
+		if path == Proximity.SETTINGS .. ".solo" then
+			readSettings()
+			Proximity.Refresh()
+		elseif path == Proximity.SETTINGS .. ".offset" then
+			readSettings()   -- each row takes it at its next read, within a turn
+		end
+	end,
+}
+Proximity.BUS_EVENTS = { "COMBAT_STARTED", "COMBAT_ENDED", "PLATE_ADDED", "PLATE_REMOVED", "PLATE_CHANGED",
+	"RANGE_BOOK_CHANGED", "CONFIG_LOADED", "CONFIG_CHANGED" }
+
+-- PLAYER_LOGIN (Core/Init.lua). Nothing with a switch off: no listener, no event, no section.
+function Proximity.Enable()
+	if Proximity.enabled or not switchOn() or not (ns.Bus and ns.Plates and ns.RangeBands) then return false end
+	for i = 1, Proximity.PLATES do
+		TOKENS[i] = ns.Plates.TOKEN_LIST[i]
+		INDEX[TOKENS[i]] = i
+		rowOf[i] = newRow(TOKENS[i])
+	end
+	Proximity.enabled = true
+	for _, event in ipairs(Proximity.BUS_EVENTS) do ns.Bus.On(event, bus[event]) end
+	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Proximity", Proximity.DebugLines) end
+	Proximity.inCombat = (ns.addon and ns.addon.inCombat == true) or Unit.AffectingCombat("player") == true
+	readSettings()
+	Proximity.Refresh()
+	return true
+end
+if ns.OnEnable then ns.OnEnable(Proximity.Enable) end
+
+---------------------------------------------------------------------------------------------------------------------
+-- /atw debug, section *Proximity*: numbers and fixed words, never a name or a token
+---------------------------------------------------------------------------------------------------------------------
+local function tally(words)
+	local parts = {}
+	for k, word in ipairs(words) do
+		local n = 0
+		for i = 1, Proximity.PLATES do
+			if outcome[i] == word then n = n + 1 end
+		end
+		parts[k] = word .. " " .. n
+	end
+	return table.concat(parts, ", ")
+end
+
+function Proximity.DebugLines()
+	local plates, ids, states, n = 0, {}, {}, { may = 0, careful = 0, far = 0, unknown = 0 }
+	for i = 1, Proximity.PLATES do
+		if seen[i] then plates = plates + 1 end
+	end
+	for id in pairs(Proximity.consumers) do ids[#ids + 1] = id end
+	table.sort(ids)
+	for k = 1, count do n[rows[k].state] = n[rows[k].state] + 1 end
+	for k, word in ipairs(Proximity.STATES) do states[k] = word .. " " .. n[word] end
+	return {
+		("Proximity: %s · consumers %s"):format(reason and "stopped (" .. reason .. ")" or "on · reading",
+			#ids > 0 and table.concat(ids, ", ") or "none"),
+		("plates %d · rows %d (%s) · unreadable %d (%s)%s"):format(plates, count, table.concat(states, ", "), unreadable,
+			tally(Proximity.UNREADABLE), complete and "" or " · not every plate read yet"),
+		"excluded: " .. tally(Proximity.EXCLUDED),
+		("level %s · reward range %s · radius correction %+d yd · also alone %s"):format(tostring(own or "unknown"),
+			tostring(trivial or "unknown"), Proximity.offset, Proximity.solo and "yes" or "no"),
+		("steps %d · reads %d · bands %d · marked %d · stale %d · updates %d"):format(stats.steps, stats.reads, stats.bands,
+			stats.marked, stats.stale, stats.emitted),
+	}
+end
+
+if ns.addon then ns.addon.Proximity = Proximity end

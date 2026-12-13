@@ -479,7 +479,8 @@ righe e 6 000 eventi; budget 1 000 000, [SPEC-08 §8](SPEC-08-quality-probe-rele
   combattimento, al più circa **278 000** istruzioni su 300 000.
 - **Vigilwarden, M21** (limiti fissati in M21.1, [SPEC-11 §13.3](SPEC-11-vigilwarden.md#133-costo); li misurano M21.4 e
   M21.5): un passo della vicinanza con 40 targhe ostili, fuori dal combattimento, al più **110 000** istruzioni (metà di
-  un tick del monitor) e 0 byte; *Reset settings*, oggi a **982 000** su 1 000 000, resta sotto lo stesso limite anche con
+  un tick del monitor) e 0 byte (M21.4: **84 600**, **90 400** con ogni riga che cambia, 0 byte); *Reset settings*, a
+  **984 000** su 1 000 000 con le chiavi di M21.4, resta sotto lo stesso limite anche con
   ogni chiave di Vigilwarden cambiata.
 - **Non misurabile offline**: quanti millisecondi vale un frame di queste fette nel gioco, gli FPS e la memoria vera
   (P10, `/atw debug`).
@@ -642,7 +643,7 @@ senza firma), **assente** (si cerca a runtime). In grassetto le voci il cui comp
 | `range.Interact` | `CheckInteractDistance` | esistenza | firma `(unit, distIndex)` → `result` `bool` (sistema `PlayerScript`) | una domanda di portata (`Compat.Range.Interact`, indici 3 e 4; **mai in combattimento**) | M21 | **P19** |
 | `spell.Book` | `C_SpellBook.GetNumSpellBookSkillLines`, `GetSpellBookSkillLineInfo`, `GetSpellBookItemType`; `C_Spell.GetSpellInfo`, `IsSpellHarmful`, `IsSpellHelpful` | esistenza | firma, con i campi di `SpellBookSkillLineInfo` e `SpellInfo` (sistemi `SpellBook`, `Spell`) | gli incantesimi con una portata (`Compat.Range.Spells`); la domanda la fa `spell.InRange`, che c'è già (`Compat.Range.Spell`) | M21 | **P19** |
 | `unit.Race` | `UnitRace` | esistenza | firma `(unit)` → `localizedRaceName`, `englishRaceName`, `raceID` (sistema `Unit`) | solo `player`, solo il nome inglese: le distanze d'interazione (`Compat.Unit.Race`) | M21 | **P19** |
-| `player.TrivialRange` | `UnitQuestTrivialLevelRange` | esistenza | firma `(unit)` → `levelRange` (sistema `Unit`) | il limite fra verde e grigio nel colore del nome ([SPEC-11 §6.3](SPEC-11-vigilwarden.md#63-il-margine-e-lo-stato)) | M21 | da provare in gioco |
+| `player.TrivialRange` | `UnitQuestTrivialLevelRange` | esistenza | firma `(unit)` → `levelRange` (sistema `Unit`) | il limite fra verde e grigio nel colore del nome (`Compat.Player.TrivialRange`, solo `player`; [SPEC-11 §6.3](SPEC-11-vigilwarden.md#63-il-margine-e-lo-stato)) | M21 | da provare in gioco |
 | `player.Resting` | `IsResting` | esistenza | firma `()` → `bool` (sistema `PlayerScript`) | il pannello vuoto nascosto in città (M21.5), la guardia del riposo (M21.7) | M21 | da provare in gioco |
 | `player.Rest` | `UnitIsAFK`, `IsPlayerMoving` | esistenza | firma `(unit)` e `()` → `bool` (sistemi `Unit`, `PlayerScript`) | la guardia del riposo (`Compat.Player.AFK`, `Moving`; [SPEC-11 §8](SPEC-11-vigilwarden.md#8-la-guardia-del-riposo-e-dellafk-209-seconda-parte-m217)) | M21 | da provare in gioco |
 | `player.Ghost` | `UnitIsGhost` | esistenza | firma `(unit)` → `bool` (sistema `Unit`) | la riga del fantasma (`Compat.Player.Ghost`) | M21 | **P19** |
