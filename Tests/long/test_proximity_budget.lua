@@ -120,6 +120,33 @@ describe("one step with 40 hostile plates (SPEC-11 §13.3)", function()
 	end)
 end)
 
+-- The rest guard (M21.7): armed, standing still for 10 s, so that the turns change every row between Far and May pull.
+describe("one step with the rest guard on (SPEC-11 §8, §13.3)", function()
+	it("costs no more than the step's limit and allocates nothing", function()
+		forty()
+		step()
+		constant()
+		IsPlayerMoving = function() return false end
+		UnitIsAFK = function() return false end
+		IsStealthed = function() return false end
+		PX().SetGuard(true)
+		local n = 0
+		local function storm()
+			high = math.floor(n / 5) % 2 == 0
+			n = n + 1
+			step()
+		end
+		for _ = 1, 70 do storm() end
+		eq(PX().Guard(), true)
+		local work = T.instructions(function() for _ = 1, STEPS do storm() end end) / STEPS
+		T.log(("a step with the guard on, every row changing: %.0f instructions (budget %d)"):format(work, BUDGET.instructions))
+		truthy(work <= BUDGET.instructions, "instructions: " .. work)
+		local grown = grownBy(storm)
+		T.log(("a step with the guard on: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
+		truthy(grown <= BUDGET.bytes, "bytes: " .. grown)
+	end)
+end)
+
 -- The panel's draw (M21.5): five rows changed, at most 60 000 instructions a step (SPEC-11 §13.3). Measured with the
 -- module's part on: the panel draws on each PROXIMITY_UPDATED, inside the step.
 describe("the draw of the panel with every row changing (SPEC-11 §13.3)", function()

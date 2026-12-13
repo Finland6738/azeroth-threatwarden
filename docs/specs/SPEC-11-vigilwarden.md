@@ -686,14 +686,14 @@ il nome resta verde: il gradino è lo stesso per i due. Con un livello non noto 
 |---|---|
 | `Proximity.Want(id, on)` | un consumatore si accende o si spegne (`panel` in M21.5); senza consumatori nessun evento, timer o lettura |
 | `Proximity.Rows()` | l'elenco **ordinato** e riusato delle righe e quante sono (fino a 40); dopo l'ultima i posti valgono `false`: si usa il conteggio |
-| `Proximity.Reason()` | perché non si legge: `off`, `combat`, `solo`, `plates-off` (`Compat.EnemyPlatesShown` risponde *no*), `missing` (manca una delle funzioni necessarie); `nil` quando si legge |
+| `Proximity.Reason()` | perché non si legge: `off`, `combat`, `ghost` (M21.7: un fantasma con la riga del fantasma spenta, §9), `solo`, `plates-off` (`Compat.EnemyPlatesShown` risponde *no*), `missing` (manca una delle funzioni necessarie); `nil` quando si legge |
 | `Proximity.Unreadable()` (M21.4) | quante targhe non si sono potute leggere (§6.1): per `VIGIL_UNREADABLE` |
 | `Proximity.Complete()` (M21.4) | ogni targa vista è stata letta almeno una volta. Finché è falso un elenco vuoto non dice nulla: `VIGIL_EMPTY` non si scrive (VW-04) |
 | `Proximity.Resting()` (M21.5) | il personaggio è in un luogo di riposo (`Compat.Player.Resting`), letto a ogni passo; un cambio è un `PROXIMITY_UPDATED`, così il pannello si nasconde senza leggere il gioco |
 | `Proximity.Marked()` | il token e lo stato del segno (§7), o `nil` |
 | `Proximity.Guard()`, `Proximity.Ghost()` | la guardia è accesa (§8); lo stato della riga del fantasma (§9), o `nil` |
 
-`Marked` arriva in M21.6 (con `HOLD`), `Guard` e `Ghost` in M21.7, con le loro costanti (`REST`, `GHOST`); `ROWS` e `SOUND`
+`Marked` arriva in M21.6 (con `HOLD`), `Guard`, `SetGuard`, `Ghost`, `AsGhost` e `Stealthed` in M21.7, con le loro costanti (`REST`, `GHOST`); `ROWS` e `SOUND`
 in M21.5, con il pannello che le usa.
 
 Una riga: `{ unit, state, base, lo, hi, why, spells, items, interacts, radius, radiusWhy, margin, level, own, diff,
@@ -940,6 +940,21 @@ Completata in **M21.1** (2026-12-12).
   `Compat.Player.Resting` arriva in M21.5 (PX-02).
 - Interruttore **`restguard`** (M21.7).
 
+*Precisato in M21.7* (2026-12-13):
+
+- Il fermo si conta dal primo passo, con la guardia armata, in cui `IsPlayerMoving` è *falso*; un passo *vero*, o una
+  risposta che non è un booleano, lo fa ripartire, e così il combattimento, l'arresto della lettura e l'essere fantasma.
+  Stare in un luogo di riposo **non** lo fa ripartire: uscendone da fermo la guardia è già pronta.
+- La guardia è spenta anche con le targhe del gioco spente e da fantasma. `UnitIsAFK` e `IsPlayerMoving` si chiedono
+  solo con la parte `rest` accesa.
+- Ogni riga ricorda lo stato giudicato (`judged`): quando la guardia cambia, **tutte** le righe si rimettono a posto nello
+  stesso passo, anche quelle non lette.
+- La riga `VIGIL_TIP_GUARD` è nel tooltip di ogni riga mentre la guardia è accesa, prima del limite.
+- Il suono passa da `Panel.Chime` (lo stesso limite di 3 s in tutto) e il pannello, con la guardia accesa, non suona per
+  chi entra in *May pull*. Il lampeggio passa da `Flash.Try()`, che non fa nulla se la parte `flash` è ferma.
+- `/atw debug`, sezione *Proximity*: *rest guard on|off · ghost no|reading|may|unknown|none|plates-off*; nella sezione
+  *Vigilwarden* i suoni e i lampeggi della guardia.
+
 ## 9. Da fantasma (#212, M21.7)
 
 Completata in **M21.1** (2026-12-12).
@@ -963,6 +978,19 @@ Completata in **M21.1** (2026-12-12).
   sta ora il tuo fantasma. Si vedono solo i nemici con una targa. Non è una garanzia.* Mai *safe*.
 - Si ricontrolla a `PLAYER_DEAD`, `PLAYER_ALIVE`, `PLAYER_UNGHOST` (nel dump, senza payload) e a ogni passo.
 - Sotto l'interruttore **`proximity`**, con la sua impostazione.
+
+*Precisato in M21.7* (2026-12-13):
+
+- Per un fantasma non si chiedono nemmeno *già in combattimento* e *preso da un altro*
+  ([Q152](SPEC-09-risks-open-questions.md)): restano *esiste*, *non è un giocatore*, *ostile*, *vivo*.
+- `Proximity.Rows()` per un fantasma è **vuoto** (così nessuna riga, suono o clic), `Proximity.Ghost()` dà la riga e
+  `Proximity.AsGhost()` dice che si legge per un fantasma. Il segno sulla targa resta assente.
+- Con *Check the spot as a ghost* spento, da fantasma non si legge nulla (`Reason()` = `ghost`) e il pannello è nascosto:
+  le righe normali chiederebbero *attaccabile*.
+- La riga compare dopo la prima lettura completa (subito se un mob è *may*); dopo, con targhe nuove non ancora lette,
+  dice *Unknown*. Con le targhe del gioco spente resta `PLATES_OFF_NOTE`. Il pannello non scrive `VIGIL_EMPTY` né
+  `VIGIL_UNREADABLE` da fantasma.
+- La nota della furtività (§6.2) è una riga sotto le righe e le note, mai da fantasma.
 
 ## 10. Clic sulla riga per prendere il bersaglio (#213, M21.8)
 
@@ -1330,6 +1358,10 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   di 1 000 000 con le chiavi ferme e **900 000** con ogni chiave di `settings.vigil`, il segno e l'aspetto cambiati e la
   card aperta. La stessa prova su `main` con *Plateswarden* acceso dà 985 000 e 893 000: la chiave nuova aggiunge circa
   1 000 istruzioni ferma e 7 000 cambiata. L'accensione delle targhe con 40 mob passa da 437 400 a **438 300** di 440 000.
+- **Misurato in M21.7** (2026-12-13). Un passo con la guardia accesa e ogni riga che cambia costa **92 048** istruzioni
+  di 110 000 e 0 byte (85 524 senza cambi, 91 606 con ogni riga che cambia a guardia spenta). *Reset settings* con il replay aperto
+  resta a **986 000** di 1 000 000 con le chiavi ferme e **911 000** con ogni chiave di `settings.vigil`, il segno e
+  l'aspetto cambiati e la card aperta, con la parte `rest` accesa nella prova.
 - **M22**: il passo della direzione al più 12 chiamate e 10 000 istruzioni (§11.3), fuori dal combattimento; quello del
   gruppo al più 104 chiamate e 70 000 istruzioni (§12.3), due volte al secondo. Le quattro chiavi nuove entrano nella
   prova del punto 3, che M22.3 e M22.4 lanciano prima di spedire.

@@ -135,6 +135,19 @@ All notable changes to this project are documented here. The format follows
   be of the same version). Plateswarden now redraws once for a batch of settings, at its last change. Not verified in
   game.
 
+- M21.7: the **rest guard** and the **line of a ghost** (SPEC-11 §8, §9, #209, #212), behind the new switch `restguard`
+  (**off**) and `proximity` (**off**). With the guard, while you are away from the keyboard or have stood still for 10 s,
+  out of combat and, unless you choose it, not in a city or an inn, *Careful* counts as *May pull* (*Far* and *Unknown*
+  stay): the panel says *Rest guard*, the mark on a plate follows, the sound (if on) repeats every 5 s, and the game icon
+  flashes once if you turned the flash on, with the same 10 s cooldown as the alerts. As a ghost, with *Check the spot as
+  a ghost* on (default), the panel is one line, even alone: an enemy may reach this spot, the distance of some cannot be
+  read, or no enemy with a nameplate seems near, all *estimated*; the game is not asked whether a mob can be attacked,
+  and mobs already fighting or tapped count too (SPEC-09 Q152). Stealthed, one more line says enemies may notice you only
+  from closer (*hypothesis*). New: `Proximity.SetGuard`, `Guard`, `Ghost`, `AsGhost`, `Stealthed`, `Flash.Try`,
+  `Compat.Player.AFK`, `Moving` and `Stealthed`, the Vigilwarden card's *Rest guard*, *Also in cities and inns* and
+  *Check the spot as a ghost* with their reasons, texts in the 25 languages, wiki and previews. Offline: a data step with
+  the guard on costs 92 000 of 110 000 instructions and allocates nothing. Not verified in game.
+
 ### Documentation
 
 - The version order of 2026-12-13: M20 and M21 come out together as `v0.21.0`, M22 as `v0.22.0`, M23 as `v0.23.0`, each

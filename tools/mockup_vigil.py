@@ -2,10 +2,10 @@
 aggro radius and the mark on a nameplate, planned in M21.1 (docs/specs/SPEC-11-vigilwarden.md §6-§10, SPEC-10 §17); the
 arc of an enemy behind the camera and the bands on the group frames, planned in M22.1 (§11, §12).
 
-The panel (M21.5) and the plate mark (M21.6, with the panel's shapes and colours) are built: their words come from
-Locales/, their colours from UI/Theme.lua and their shapes from the icon sheet of Media/ (tools/make_media.py), so the
-scenes never disagree with the addon. What is still only planned keeps the specification's words and shapes in WORDS and
-BEHIND below: the rest guard and the line of a ghost (M21.7), the click (M21.8), M22. Invented mobs and numbers, original
+The panel (M21.5), the plate mark (M21.6, with the panel's shapes and colours), the rest guard and the line of a ghost
+(M21.7) are built: their words come from Locales/, their colours from UI/Theme.lua and their shapes from the icon sheet of
+Media/ (tools/make_media.py), so the scenes never disagree with the addon. What is still only planned keeps the
+specification's words and shapes in WORDS and BEHIND below: the click (M21.8), M22. Invented mobs and numbers, original
 shapes (ADR 0013).
 """
 import re
@@ -15,9 +15,6 @@ from mockup_lib import T, esc
 
 # SPEC-11 §7-§12, the parts not built yet: key -> (enUS, itIT). Everything else is read from Locales/.
 WORDS = {
-    "VIGIL_GUARD": ("Rest guard", "Guardia del riposo"),
-    "VIGIL_GHOST_MAY": ("An enemy may reach this spot (estimated).",
-                        "Un nemico potrebbe raggiungere questo punto (stimato)."),
     "VIGIL_TIP_CLICK": ("Click to target", "Clicca per prenderlo come bersaglio"),
     # SPEC-11 §11.4, §12.4
     "VIGIL_BEHIND": ("Behind the camera", "Dietro la telecamera"),
@@ -92,8 +89,7 @@ def row(theme, name, level, difficulty, state, band, radius, hover=False):
 
 
 def panel(theme, x, y, scale, body, guard=False):
-    right = (f'<span style="color:var(--accent-text)">{esc(W("VIGIL_GUARD"))}</span><span style="color:var(--text-3)"> · '
-             f'</span>') if guard else ""
+    right = (f'<span style="color:var(--accent-text);margin-right:8px">{esc(W("VIGIL_GUARD"))}</span>') if guard else ""
     return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{WIDTH}px;transform:scale({scale});'
             f'transform-origin:0 0;box-sizing:border-box;padding:0 {PAD}px {PAD}px;background:var(--bg);'
             f'border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.35)">'
@@ -104,7 +100,7 @@ def panel(theme, x, y, scale, body, guard=False):
 
 def vigil_panel(theme):
     """Left: the panel with its five rows and the mobs left out. Right: the tooltip of the row under the pointer, the rest
-    guard, the line of a ghost and the empty panel."""
+    guard, the line of a ghost with the stealth note under an empty panel."""
     rows = "".join([
         row(theme, "Ashfang Raider", "22", "diff-yellow", "may", "11–20", "20", hover=True),
         row(theme, "Gloomtide Warden", "23+", "diff-yellow", "may", "21–25", "21"),
@@ -125,7 +121,7 @@ def vigil_panel(theme):
     return (panel(theme, 50, 110, 2.0, rows + more) + tip
             + panel(theme, 700, 404, 1.3, row(theme, "Ridgeback Prowler", "20", "diff-yellow", "may", "21–25", "18"), guard=True)
             + panel(theme, 700, 498, 1.3, ghost)
-            + panel(theme, 700, 594, 1.3, note(W("VIGIL_EMPTY"))))
+            + panel(theme, 700, 594, 1.3, note(W("VIGIL_EMPTY")) + note(W("VIGIL_STEALTH"))))
 
 
 def plate_mark(theme, x, y, z, state, words=False):
@@ -233,11 +229,11 @@ def vigil_group(theme):
 VIGIL_KINDS = [
     ("vigil-panel", vigil_panel, ["nebula", "aurora", "warden"],
      "Vigilwarden, the panel of the enemies near their estimated aggro radius (built, switched off) out of combat, each with "
-     "the distance band, the estimate and the state; right, the tooltip of a row, the empty panel, and the planned rest guard "
-     "and line of a ghost",
+     "the distance band, the estimate and the state; right, the tooltip of a row, the rest guard, the line of a ghost and the "
+     "empty panel with the stealth note",
      "Vigilwarden, il pannello dei nemici vicini al loro raggio di aggro stimato (costruito, spento) fuori dal combattimento, "
-     "ognuno con la fascia di distanza, la stima e lo stato; a destra il tooltip di una riga, il pannello vuoto e, "
-     "progettate, la guardia del riposo e la riga del fantasma"),
+     "ognuno con la fascia di distanza, la stima e lo stato; a destra il tooltip di una riga, la guardia del riposo, la riga "
+     "del fantasma e il pannello vuoto con la nota della furtività"),
     ("vigil-mark", vigil_mark, ["nebula", "aurora", "warden"],
      "The mark of the nearest aggro risk on a nameplate (built, switched off): out of combat, on one plate only, the mob "
      "with the worst state; right, the two shapes, Words only, and the mark's slot among the dashed places of the threat "

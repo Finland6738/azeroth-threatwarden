@@ -20,7 +20,13 @@
 -- keep their places (PX-05): a plate gone leaves its row dimmed.
 --
 -- The sound (off by default): a mob that *enters* May pull, never at its first reading, at most one every 8 s for a plate
--- and one every 3 s in all, silent with /atw mute. Out of combat by construction.
+-- and one every 3 s in all, silent with /atw mute. Out of combat by construction. While the rest guard is on the panel does
+-- not ring: the guard's part repeats the sound (Panel.Chime).
+--
+-- The rest guard (M21.7, SPEC-11 §8): the header says *Rest guard* left of *estimated* and the tooltip says what it does.
+-- As a ghost (§9) the panel is one line only, in its own colour, never dimmed: what may be near the spot where the ghost
+-- stands, with its own tooltip. Stealthed, one more line under the rows says that mobs may notice only from closer (a
+-- hypothesis; the radius does not change).
 --
 -- Bus: listens PROXIMITY_UPDATED, COMBAT_STARTED, COMBAT_ENDED, PLATE_REMOVED, THEME_CHANGED, DISPLAY_CHANGED,
 -- CONFIG_CHANGED; only while the part works.
@@ -45,6 +51,9 @@ local WHY = { secret = "WHY_SECRET", missing = "WHY_MISSING", stale = "WHY_STALE
 local WORD = { far = "VIGIL_STATE_FAR", careful = "VIGIL_STATE_CAREFUL", may = "VIGIL_STATE_MAY" }
 local TOKEN = { far = "text-2", careful = "near-careful", may = "near-may", unknown = "text-3" }
 local ELITE = { elite = true, rareelite = true, worldboss = true }
+local GHOST_WORD = { may = "VIGIL_GHOST_MAY", unknown = "VIGIL_GHOST_UNKNOWN", none = "VIGIL_GHOST_NONE" }
+local GHOST_ICON = { may = "near-may", unknown = "near-unknown", none = "near-far" }
+local GUARD_GAP = 8          -- between *Rest guard* and *estimated* in the header
 
 Panel.stats = { draws = 0, sounds = 0, held = 0, locked = 0 }
 local stats = Panel.stats
@@ -110,6 +119,7 @@ local function wanted()
 	local reason = Proximity.Reason()
 	if reason == "plates-off" then return true end
 	if reason ~= nil then return false end
+	if Proximity.AsGhost() then return Proximity.Ghost() ~= nil end   -- the line of a ghost, once there is one
 	local _, count = Proximity.Rows()
 	return count > 0 or not Proximity.Resting()
 end
@@ -235,6 +245,7 @@ function Panel.TipLines(unit)
 		local down = row.diff == "green" or row.diff == "grey"
 		if up and not down then line(L.VIGIL_TIP_STEP_UP) elseif down and not up then line(L.VIGIL_TIP_STEP_DOWN) end
 	end
+	if Proximity.Guard() then line(L.VIGIL_TIP_GUARD) end
 	line(L.VIGIL_TIP_LIMIT)
 	return lines
 end
@@ -321,6 +332,55 @@ local function buildRow(f, i)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- The line of a ghost (SPEC-11 §9): one line, its own colour, never dimmed; a region of its own, made at the first time
+---------------------------------------------------------------------------------------------------------------------
+local function buildGhost(f)
+	local line = CreateFrame("Frame", nil, f)
+	line:SetWidth(INNER)
+	line:EnableMouse(true)
+	line.icon = line:CreateTexture(nil, "ARTWORK")
+	line.icon:SetTexture(Assets.textures.icons.path)
+	line.icon:SetSize(ICON, ICON)
+	line.icon:SetPoint("TOPLEFT", line, "TOPLEFT", 8, -2)
+	line.text = newText(line, "Row", "near-ghost")
+	if line.text.SetWordWrap then line.text:SetWordWrap(true) end
+	line:SetScript("OnEnter", function(self) Widgets.Tooltip.Show(self, { L.VIGIL_GHOST_TIP }, "LEFT") end)
+	line:SetScript("OnLeave", function(self) if Widgets.Tooltip.Owner() == self then Widgets.Tooltip.Hide() end end)
+	line:SetScript("OnHide", function(self) if Widgets.Tooltip.Owner() == self then Widgets.Tooltip.Hide() end end)
+	f.ghost = line
+	return line
+end
+
+-- Draws the line at `y`; returns the height it takes.
+local function drawGhost(f, state, y)
+	local line = f.ghost or buildGhost(f)
+	local icon = Theme.MarksMode() ~= "text"
+	local x = icon and TEXT_X or 8
+	show(line.icon, icon)
+	if icon and line.iconState ~= state then
+		line.iconState = state
+		line.icon:SetTexCoord(Assets.IconCoords(GHOST_ICON[state]))
+		Theme.Tint(line.icon, "near-ghost")
+	end
+	if line.x ~= x then
+		line.x = x
+		line.text:ClearAllPoints()
+		line.text:SetPoint("TOPLEFT", line, "TOPLEFT", x, 0)
+		line.text:SetWidth(INNER - x - 8)
+	end
+	setText(line.text, L[GHOST_WORD[state]])
+	local height = max(16, line.text:GetStringHeight() or 16)
+	if line.y ~= y or line.height ~= height then
+		line.y, line.height = y, height
+		line:ClearAllPoints()
+		line:SetPoint("TOPLEFT", f, "TOPLEFT", Panel.PAD, -(y + NOTE_GAP))
+		line:SetHeight(height)
+	end
+	show(line, true)
+	return NOTE_GAP + height
+end
+
+---------------------------------------------------------------------------------------------------------------------
 -- The frame
 ---------------------------------------------------------------------------------------------------------------------
 local function savePlace()
@@ -370,12 +430,19 @@ local function build()
 	f.category:SetPoint("RIGHT", header, "RIGHT", -Panel.PAD, 0)
 	setText(f.title, L.VIGIL_PANEL_TITLE)
 	setText(f.category, L.CAT_ESTIMATED)
+	f.guard = newText(header, "Small", "accent-text")
+	f.guard:SetPoint("RIGHT", f.category, "LEFT", -GUARD_GAP, 0)
+	f.guard:Hide()
 
 	f.rows = {}
 	f.more = newText(f, "Small", "text-3")
 	f.note = newText(f, "Small", "text-2")
 	if f.note.SetWordWrap then f.note:SetWordWrap(true) end
 	f.note:SetWidth(INNER)
+	f.stealth = newText(f, "Small", "text-2")
+	if f.stealth.SetWordWrap then f.stealth:SetWordWrap(true) end
+	f.stealth:SetWidth(INNER)
+	f.stealth:Hide()
 	f:SetScript("OnLeave", function() Panel.Redraw() end)
 	-- hidden while dragged (a fight starts): the drag ends there, else the panel would never be placed again
 	f:SetScript("OnHide", function(self)
@@ -401,6 +468,23 @@ local function noteFor(count)
 	return nil
 end
 
+-- *Rest guard* in the header; the title gives way to it, so the two never overlap in a longer language.
+local function drawGuard(f, on)
+	show(f.guard, on)
+	if on then setText(f.guard, L.VIGIL_GUARD) end
+	-- the title's own width, measured before any width is set on it; 0 lets it be as wide as its text
+	f.titleNatural = f.titleNatural or f.title:GetStringWidth()
+	local width = 0
+	if on then
+		local room = INNER - f.category:GetStringWidth() - f.guard:GetStringWidth() - 2 * GUARD_GAP
+		width = max(20, min(f.titleNatural, room))
+	end
+	if f.titleWidth ~= width then
+		f.titleWidth = width
+		f.title:SetWidth(width)
+	end
+end
+
 -- Draws the panel from the data, or hides it.
 function Panel.Redraw()
 	if not wanted() then hide() return end
@@ -409,8 +493,9 @@ function Panel.Redraw()
 	stats.draws = stats.draws + 1
 	local rows, count = Proximity.Rows()
 	local off = Proximity.Reason() == "plates-off"
+	local asGhost = Proximity.AsGhost()
 	if off then count = 0 end
-	local still = f:IsShown() and f:IsMouseOver() and slots > 0 and not off
+	local still = f:IsShown() and f:IsMouseOver() and slots > 0 and not off and not asGhost
 	if not still then
 		slots = min(count, Proximity.ROWS)
 		for i = 1, slots do shownUnits[i] = rows[i].unit end
@@ -451,7 +536,8 @@ function Panel.Redraw()
 		end
 		y = y + MORE_GAP + MORE
 	end
-	local note = slots == 0 and noteFor(count) or nil
+	-- a ghost has no empty or unreadable note: its own line says what it knows
+	local note = slots == 0 and (off or not asGhost) and noteFor(count) or nil
 	show(f.note, note ~= nil)
 	if note then
 		setText(f.note, note)
@@ -462,6 +548,24 @@ function Panel.Redraw()
 		end
 		y = y + NOTE_GAP + (f.note:GetStringHeight() or 15)
 	end
+	local word = asGhost and not off and Proximity.Ghost() or nil
+	if word and GHOST_WORD[word] then
+		y = y + drawGhost(f, word, y)
+	elseif f.ghost then
+		show(f.ghost, false)
+	end
+	local stealth = not asGhost and not off and Proximity.Stealthed()
+	show(f.stealth, stealth)
+	if stealth then
+		setText(f.stealth, L.VIGIL_STEALTH)
+		if f.stealthY ~= y then
+			f.stealthY = y
+			f.stealth:ClearAllPoints()
+			f.stealth:SetPoint("TOPLEFT", f, "TOPLEFT", Panel.PAD, -(y + NOTE_GAP))
+		end
+		y = y + NOTE_GAP + (f.stealth:GetStringHeight() or 15)
+	end
+	drawGuard(f, Proximity.Guard())
 	local height = y + Panel.PAD
 	local scale = get("char.ui.scale") or 1
 	if f.atScale ~= scale then
@@ -492,27 +596,35 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The sound (VW-06, SPEC-09 Q131)
 ---------------------------------------------------------------------------------------------------------------------
+-- One sound of the proximity, unless the last one was under SOUND.any seconds ago; true when it played. The rest guard
+-- rings through it too, so the two never sound together.
+function Panel.Chime()
+	local now = Compat.Now()
+	if now - lastAny < Proximity.SOUND.any - 1e-9 then return false end
+	if not Compat.PlaySound(Alerts.SOUND_KIT) then return false end
+	lastAny = now
+	stats.sounds = stats.sounds + 1
+	return true
+end
+
 local function ring(unit)
 	local now = Compat.Now()
-	local limits = Proximity.SOUND
-	if now - (lastSound[unit] or -math.huge) < limits.mob - 1e-9 or now - lastAny < limits.any - 1e-9 then
+	if now - (lastSound[unit] or -math.huge) < Proximity.SOUND.mob - 1e-9 then
 		stats.held = stats.held + 1
 		return
 	end
-	if Compat.PlaySound(Alerts.SOUND_KIT) then
-		lastSound[unit], lastAny = now, now
-		stats.sounds = stats.sounds + 1
-	end
+	if Panel.Chime() then lastSound[unit] = now else stats.held = stats.held + 1 end
 end
 
 -- What entered May pull since the last update. A mob's first known state is never a sound.
 local function listen()
-	if Proximity.Reason() ~= nil then
+	if Proximity.Reason() ~= nil or Proximity.AsGhost() then
 		for unit in pairs(memory) do memory[unit] = nil end
 		return
 	end
 	local rows, count = Proximity.Rows()
-	local audible = setting("sound") == true and not Alerts.IsMuted()
+	-- with the rest guard on its part rings instead (RG-04)
+	local audible = setting("sound") == true and not Alerts.IsMuted() and not Proximity.Guard()
 	for k = 1, count do
 		local row = rows[k]
 		local state = row.state

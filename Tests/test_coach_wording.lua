@@ -507,7 +507,10 @@ describe("the words of Vigilwarden's proximity (SPEC-11 §6.6, VW-03, M21.5)", f
 		"VIGIL_RADIUS_UNKNOWN", "VIGIL_MORE", "VIGIL_EMPTY", "VIGIL_UNREADABLE", "VIGIL_TIP_BAND", "VIGIL_TIP_SOURCE",
 		"VIGIL_TIP_BAND_WHY", "VIGIL_TIP_RADIUS", "VIGIL_TIP_FORMULA", "VIGIL_TIP_FORMULA_BOSS", "VIGIL_TIP_MARGIN",
 		"VIGIL_TIP_INSIDE", "VIGIL_TIP_STEP_UP", "VIGIL_TIP_STEP_DOWN", "VIGIL_TIP_LIMIT", "VIGIL_WHY_NO_ANSWER",
-		"VIGIL_NEAR", "VIGIL_NEAR_SOLO", "VIGIL_NEAR_OFFSET", "VIGIL_NEAR_SOUND", "VIGIL_NEAR_NOTE" }
+		"VIGIL_NEAR", "VIGIL_NEAR_SOLO", "VIGIL_NEAR_OFFSET", "VIGIL_NEAR_SOUND", "VIGIL_NEAR_NOTE",
+		-- the rest guard, the ghost line and the stealth note (M21.7)
+		"VIGIL_GUARD", "VIGIL_TIP_GUARD", "VIGIL_GHOST_MAY", "VIGIL_GHOST_UNKNOWN", "VIGIL_GHOST_NONE", "VIGIL_GHOST_TIP",
+		"VIGIL_STEALTH", "VIGIL_NEAR_GHOST", "VIGIL_REST", "VIGIL_REST_NOTE", "VIGIL_REST_INNS", "WHY_OFF_REST" }
 	local NEVER = { enUS = { "will", "safe", "clear", "certain" }, itIT = { "sicuro", "sicura", "libero", "certamente" } }
 
 	it("never say will, safe or clear, in either language", function()
@@ -529,6 +532,18 @@ describe("the words of Vigilwarden's proximity (SPEC-11 §6.6, VW-03, M21.5)", f
 			contains(it[key], "stimat", key)
 		end
 		contains(en.VIGIL_TIP_LIMIT, "not a guarantee")
+	end)
+
+	it("say *may* and *estimated* for a ghost, and *hypothesis* for stealth (M21.7)", function()
+		local en, it = strings("enUS"), strings("itIT")
+		contains(en.VIGIL_GHOST_MAY:lower(), "may")
+		for _, key in ipairs({ "VIGIL_GHOST_MAY", "VIGIL_GHOST_NONE" }) do
+			contains(en[key], "estimated", key)
+			contains(it[key], "stimat", key)
+		end
+		contains(en.VIGIL_GHOST_TIP, "not a guarantee")
+		contains(en.VIGIL_STEALTH, "hypothesis")
+		contains(it.VIGIL_STEALTH, "ipotesi")
 	end)
 end)
 

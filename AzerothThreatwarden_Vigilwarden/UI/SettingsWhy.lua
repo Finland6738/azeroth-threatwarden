@@ -43,6 +43,7 @@ local function cursorOff() return get("account.settings.vigil.cursor.enabled") ~
 local function noRanges() return ns.Compat.Capability("ranges") == "missing" end
 local function proximityOff() return get("account.settings.vigil.proximity.enabled") ~= true end
 local function vigilOff() return get("account.settings.vigil.enabled") == false end
+local function restOff() return get("account.settings.vigil.rest.enabled") == false end
 local function noFlash() return ns.Compat.ApiState("ui.FlashClientIcon") == ns.Compat.MISSING end
 
 local Why = {}
@@ -72,8 +73,10 @@ add({ "tac_interrupt", "tac_control", "tac_weaken", "tac_strip", "tac_toTank" },
 add({ "deleteAll" }, { { "WHY_OFF_READ_ONLY", accountReadOnly } })
 add({ "cursorX", "cursorY", "cursorSize", "cursorOpacity" }, { { "WHY_OFF_CURSOR", cursorOff } })
 add({ "near" }, { { "WHY_OFF_CLIENT", noRanges } })
-add({ "nearSolo", "nearOffset", "nearSound" },
+add({ "nearSolo", "nearOffset", "nearSound", "nearGhost", "rest" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_PROXIMITY", proximityOff } })
+add({ "restInns" },
+	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_PROXIMITY", proximityOff }, { "WHY_OFF_REST", restOff } })
 add({ "flash" }, { { "WHY_OFF_CLIENT", noFlash }, { "WHY_OFF_ALERTS", alertsOff } })
 add({ "platesVigilMark" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_VIGIL", vigilOff }, { "WHY_OFF_NEAR_CARD", proximityOff } })

@@ -10,7 +10,7 @@ exists.
 
 ## What exists today
 
-The module and its first four comforts, all switched off, in the source code of the project. With a copy made from the source
+The module and its first five comforts, all switched off, in the source code of the project. With a copy made from the source
 code you see *Azeroth Threatwarden: Vigilwarden* in the game's *AddOns* list, and it does nothing: no card in Settings,
 no line in `/atw help`, and `/atw vw` answers *This arrives in a later version.*
 
@@ -75,6 +75,35 @@ pull* (at most one every 8 seconds for an enemy, one every 3 seconds in all, sil
 combat, and in a city or an inn while it has no row. Drag its title to move it (not while the window is locked);
 `/atw reset` puts it back under the Monitor window.
 
+With stealth on, one more line under the rows says that enemies may notice you only from closer. It is a *hypothesis*:
+the estimated radius does not change.
+
+### The rest guard
+
+The fifth comfort, on with the panel unless you turn off *Rest guard* on the Vigilwarden card. It is for the moments when
+you are not looking. **Out of combat**, when you are away from the keyboard, or have stood still for 10 seconds, *Careful*
+counts as *May pull*: the panel says *Rest guard* in its title bar, the rows and the mark on the nameplate follow, the
+sound (if you turned it on) repeats every 5 seconds while an enemy is in *May pull*, and the game icon flashes once if
+you turned the [flash](#the-game-icon-flashes-on-critical-alerts) on (at most one flash every 10 seconds in all). *Far*
+and *Unknown* stay as they are. It never works in combat, and not in a city or an inn unless you choose *Also in cities
+and inns*. Sitting, eating and drinking are not read. Moving, or coming back to the keyboard, turns it off.
+
+### As a ghost
+
+With *Check the spot as a ghost* on (it is, with the panel), a ghost sees **one line** instead of the rows, also alone in
+the open world, about the spot where the ghost stands now:
+
+| The line | When |
+|---|---|
+| *An enemy may reach this spot (estimated).* | an enemy's distance band is within 5 yards of its estimated radius, or inside it |
+| *Unknown: the distance of some enemies cannot be read.* | none of those, but some enemy could not be read |
+| *No enemy with a nameplate seems near this spot (estimated).* | every enemy with a nameplate was read and none is near |
+
+It is never a promise about resurrecting there: enemies without a nameplate are not seen. Because a ghost may be told it
+can attack nobody, that question is not asked; enemies already fighting, or tapped by others, count too, since they may be
+free by the time you stand up. Whether the game answers these questions for a ghost, and whether it shows enemy
+nameplates to one, has not been tried. With the setting off, the panel shows nothing while you are a ghost.
+
 ### A mark on the nameplate
 
 With [[Plateswarden|Plateswarden#the-mark-of-the-nearest-aggro-risk]] installed too, *Mark the nearest aggro risk* on the
@@ -100,6 +129,6 @@ Like the rest of the addon, it stays on your computer: no network, no messages t
 
 ## What is planned for it
 
-These are plans, and they can change: a guard while you rest, a line for a ghost, a click to target and a few more
+These are plans, and they can change: a click to target and a few more
 comforts. The plan is in the
 [roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/ROADMAP.md).

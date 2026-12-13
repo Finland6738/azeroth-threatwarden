@@ -18,16 +18,28 @@
 --                player (green or grey), one higher for an elite or a boss (both: none). "unknown" without a band or a
 --                radius, with no step.
 --
+--   The rest guard  (SPEC-11 §8, RG, M21.7) while the player is away from the keyboard, or has stood still for REST.still
+--                    seconds, *careful* counts as *may* (*far* and *unknown* stay); never in combat, as a ghost, or in a
+--                    resting place unless the player chose it. Armed by the module's part (SetGuard)
+--   The ghost        (SPEC-11 §9, GH, M21.7) as a ghost the reading works alone too and asks no *attackable*, *tapped* or
+--                    *in combat* question (a ghost may be told *no* to the first; a fighting mob may be free when the
+--                    player is back): the rows are not shown (Rows() is empty), only Ghost() says what may be near
+--
 --   Proximity.Want(id, on)   a consumer turns the reading on or off; with none there is no game event, tick or reading
+--   Proximity.SetGuard(on)   arms the rest guard; Proximity.Guard() says whether it is on now
+--   Proximity.Ghost()        the line of a ghost: "may", "unknown", "none", "plates-off", or nil (not a ghost, or nothing
+--                            to say yet). Proximity.AsGhost() says whether the data read as for a ghost
+--   Proximity.Stealthed()    the character is stealthed, as of the last step
 --   Proximity.Rows()         the rows in order (one list, reused: use the count, the places after it are false), count
---   Proximity.Reason()       why nothing is read: "off", "combat", "solo", "plates-off", "missing"; nil while it reads
+--   Proximity.Reason()       why nothing is read: "off", "combat", "ghost" (a ghost with the ghost line off), "solo",
+--                            "plates-off", "missing"; nil while it reads
 --   Proximity.Unreadable()   plates whose questions could not be answered: they may be enemies, and they have no row
 --   Proximity.Complete()     every plate seen was read once: before that an empty list says nothing at all
 --   Proximity.Resting()      in a city or an inn, as of the last step (a change is said by PROXIMITY_UPDATED)
 --
--- A row (one per token, reused): { unit, state, base, lo, hi, why, spells, items, interacts, radius, radiusWhy, margin,
--- level, own, diff, classification, boss, at }. A field without a value is false, never nil. `why` is the reason of the
--- band ("secret", "missing", "no-answer", "combat", "off", and "stale" for a row not read again in STALE seconds), `level` is
+-- A row (one per token, reused): { unit, state, judged (before the guard), base, lo, hi, why, spells, items, interacts,
+-- radius, radiusWhy, margin, level, own, diff, classification, boss, at }. A field without a value is false, never nil. `why`
+-- is the reason of the band ("secret", "missing", "no-answer", "combat", "off", and "stale" for a row not read again in STALE seconds), `level` is
 -- -1 for "??", `diff` the difficulty ("red", "orange", "yellow", "green", "grey"). Never a name or a GUID: the view asks
 -- the name with the token when it draws.
 --
@@ -69,13 +81,17 @@ Proximity.RADIUS = { base = 20, min = 5, max = 45, unknown = 45, least = 1 }
 Proximity.STEPS = { low = -1, elite = 1 }
 Proximity.DIFFICULTY = { red = 5, orange = 3, low = -3 }   -- mob level - player level
 Proximity.ROWS = 5        -- rows of the panel (SPEC-11 §6.5)
+Proximity.REST = { still = 10, sound = 5 }   -- seconds (SPEC-11 §8, SPEC-09 Q138, Q131)
+Proximity.GHOST = 5       -- yards: the line of a ghost says "may" up to this margin (SPEC-11 §9)
 Proximity.SOUND = { mob = 8, any = 3 }   -- seconds between two sounds, of one plate and in all (§6.7)
 
 Proximity.STATES = { "may", "careful", "far", "unknown" }
 Proximity.EXCLUDED = { "player", "friendly", "neutral", "dead", "tapped", "combat" }
 Proximity.UNREADABLE = { "secret", "no-answer", "missing" }
-Proximity.EVENTS = { "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD" }
+Proximity.EVENTS = { "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_DEAD", "PLAYER_ALIVE",
+	"PLAYER_UNGHOST" }
 Proximity.SETTINGS = "account.settings.vigil.proximity"
+Proximity.REST_SETTINGS = "account.settings.vigil.rest"
 Proximity.TICK = "proximity"     -- the name of its tick in Core/Scheduler.lua
 Proximity.CONSUMER = "vigil"     -- its name in the plate registry
 
@@ -84,6 +100,8 @@ Proximity.active = false       -- the tick runs
 Proximity.inCombat = false
 Proximity.solo = false         -- settings.vigil.proximity.solo
 Proximity.offset = 0           -- settings.vigil.proximity.offset
+Proximity.ghostLine = true     -- settings.vigil.proximity.ghost
+Proximity.inns = false         -- settings.vigil.rest.inns
 Proximity.consumers = {}       -- id -> true
 Proximity.registered = {}      -- game event -> true while registered
 Proximity.stats = { steps = 0, reads = 0, bands = 0, marked = 0, stale = 0, emitted = 0 }
@@ -121,13 +139,23 @@ local resting = false          -- in a city or an inn (the panel hides there whi
 local fighting = false         -- the player's own combat flag, as of the last step (it may come before COMBAT_STARTED)
 local markUnit, markState = nil, nil   -- the mark: its token and state
 local markAt = 0               -- when it last changed hands
+local armed = false            -- the module's part *rest* asked for the guard
+local guard = false            -- the guard is on
+local stillSince = false       -- Compat.Now() since the player has not moved
+local asGhost = false          -- the player is a ghost: the plates are read for the ghost line only
+local ghost = nil              -- what Ghost() says
+local everComplete = false     -- the reading for a ghost has been complete once
+local stealthed = false        -- as of the last step
+local NONE = {}                -- the rows of a ghost: none
+for i = 1, Proximity.PLATES do NONE[i] = false end
 
 local function switchOn() return ns.Features ~= nil and ns.Features.Proximity() end
 Proximity.On = switchOn
 
 local function newRow(unit)
-	return { unit = unit, state = "unknown", base = "unknown", lo = false, hi = false, why = false, spells = 0, items = 0,
-		interacts = 0, radius = false, radiusWhy = false, margin = false, level = false, own = false, diff = false,
+	return { unit = unit, state = "unknown", judged = "unknown", base = "unknown", lo = false, hi = false, why = false,
+		spells = 0, items = 0, interacts = 0, radius = false, radiusWhy = false, margin = false, level = false, own = false,
+		diff = false,
 		classification = false, boss = false, at = 0 }
 end
 
@@ -177,8 +205,10 @@ local function reasonOf(why)
 end
 
 -- The seven questions (SPEC-07 §9.4): "counted", an exclusion, an unreadable reason, or false for a unit that is gone.
--- The first exclusion, or the first answer that is not there, decides; a player by either answer of question 2 wins.
-local function decide(unit)
+-- The first exclusion, or the first answer that is not there, decides; a player by either answer of question 2 wins. For a
+-- ghost (GH-02) *attackable*, *tapped* and *in combat* are not asked: a *no* to the first would empty the list and the
+-- line would say nobody is near.
+local function decide(unit, forGhost)
 	local v, why = Ask.Exists(unit)
 	if why then return reasonOf(why) end
 	if not v then return false end
@@ -188,15 +218,18 @@ local function decide(unit)
 	v, other = Ask.PlayerControlled(unit)
 	if v then return "player" end
 	if why or other then return reasonOf(why or other) end
-	v, why = Ask.CanAttack("player", unit)
-	if why then return reasonOf(why) end
-	if not v then return "friendly" end
+	if not forGhost then
+		v, why = Ask.CanAttack("player", unit)
+		if why then return reasonOf(why) end
+		if not v then return "friendly" end
+	end
 	v, why = Ask.Reaction(unit, "player")
 	if why then return reasonOf(why) end
 	if v > Proximity.HOSTILE then return "neutral" end
 	v, why = Ask.IsDead(unit)
 	if why then return reasonOf(why) end
 	if v then return "dead" end
+	if forGhost then return "counted" end
 	v, why = Ask.IsTapDenied(unit)
 	if why then return reasonOf(why) end
 	if v then return "tapped" end
@@ -226,6 +259,12 @@ local function readPlayer()
 	own, ownWhy = levelOf("player")
 	if own == -1 then own, ownWhy = false, "no-answer" end
 	trivial = Compat.Player.TrivialRange() or false
+end
+
+-- The state the guard makes of a judged one (RG-03): only *careful* changes.
+local function guarded(state)
+	if guard and state == "careful" then return "may" end
+	return state
 end
 
 local function fill(row, now)
@@ -262,7 +301,8 @@ local function fill(row, now)
 	end
 	put(row, "margin", margin)
 	put(row, "base", base)
-	put(row, "state", state)
+	put(row, "judged", state)
+	put(row, "state", guarded(state))
 	row.at = now
 end
 
@@ -285,7 +325,7 @@ local function read(i, now)
 	unread[i], marked[i] = false, false   -- before the band: RANGE_BOOK_CHANGED, from inside it, marks again
 	readAt[i], readIn[i] = now, stats.steps
 	stats.reads = stats.reads + 1
-	local word = decide(TOKENS[i])
+	local word = decide(TOKENS[i], asGhost)
 	outcome[i] = word
 	if word == "counted" then
 		fill(rowOf[i], now)
@@ -335,6 +375,7 @@ local function expire(now)
 			put(row, "interacts", 0)
 			put(row, "margin", false)
 			put(row, "base", "unknown")
+			put(row, "judged", "unknown")
 			put(row, "state", "unknown")
 		end
 	end
@@ -350,7 +391,8 @@ end
 -- The mark of the rows as they are: the first of them is the worst (they are sorted). `now` is read only with a row.
 local function remark(now)
 	local top = count > 0 and rows[1] or nil
-	if not top or not MARKED[top.state] or fighting or Compat.Player.Ghost() == true then return say(nil, nil) end
+	local none = not top or not MARKED[top.state] or fighting or asGhost
+	if none or Compat.Player.Ghost() == true then return say(nil, nil) end
 	local unit, state = top.unit, top.state
 	if markUnit and markUnit ~= unit then
 		local i = INDEX[markUnit]
@@ -363,6 +405,26 @@ local function remark(now)
 	say(unit, state)
 end
 
+-- What the line of a ghost says (GH-01), from the rows as they are. "may" as soon as one mob may reach the spot; "none"
+-- only with every plate read, none unreadable and every mob's distance and radius known.
+local function ghostWord()
+	if not asGhost then return nil end
+	if reason == "plates-off" then return "plates-off" end
+	if reason ~= nil or not opened then return nil end
+	local missing = unreadable > 0
+	for k = 1, count do
+		local margin = rows[k].margin
+		if margin then
+			if margin <= Proximity.GHOST then return "may" end
+		else
+			missing = true
+		end
+	end
+	if not complete then return everComplete and "unknown" or nil end
+	everComplete = true
+	return missing and "unknown" or "none"
+end
+
 local function publish(now)
 	local n, all = 0, opened
 	for i = 1, Proximity.PLATES do
@@ -372,12 +434,17 @@ local function publish(now)
 	if n ~= unreadable or all ~= complete then
 		unreadable, complete, changed = n, all, true
 	end
+	local word = ghostWord()
+	if word ~= ghost then ghost, changed = word, true end
 	local said = changed
 	if said then
 		changed = false
 		sort()
 		stats.emitted = stats.emitted + 1
-		if ns.Bus then ns.Bus.Emit("PROXIMITY_UPDATED", count, count > 0 and rows[1].state or nil, reason) end
+		if ns.Bus then
+			local shown = asGhost and 0 or count
+			ns.Bus.Emit("PROXIMITY_UPDATED", shown, shown > 0 and rows[1].state or nil, reason)
+		end
 	end
 	remark(now)   -- at every step: a held mark passes on when its time is up, without a change of the rows
 	return said
@@ -395,6 +462,29 @@ local function emptyList()
 		outcome[i], marked[i] = false, false
 		unread[i] = seen[i]
 	end
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The rest guard (SPEC-11 §8, RG-01, RG-02)
+---------------------------------------------------------------------------------------------------------------------
+-- Away from the keyboard, or not moving for REST.still seconds at every step; an answer that is not there turns nothing
+-- on. Never in a resting place unless chosen (the player's standing there counts, so leaving one needs no new wait).
+local function guardNow(now)
+	if not armed or fighting or asGhost then
+		stillSince = false
+		return false
+	end
+	if Compat.Player.Moving() == false then stillSince = stillSince or now else stillSince = false end
+	if resting and not Proximity.inns then return false end
+	if Compat.Player.AFK() == true then return true end
+	return stillSince ~= false and now - stillSince >= Proximity.REST.still - 1e-9
+end
+
+-- Turns the guard on or off and puts the rows right, those not read this step too.
+local function setGuard(on)
+	if on == guard then return end
+	guard, changed = on, true
+	for k = 1, count do put(rows[k], "state", guarded(rows[k].judged)) end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -447,12 +537,20 @@ function Proximity.Step()
 		if Proximity.active then publish(now) end
 		return true
 	end
+	if (Compat.Player.Ghost() == true) ~= asGhost then
+		Proximity.Refresh()   -- it dies or comes back: the gate and the questions change
+		if not Proximity.active then return true end
+	end
 	local rest = Compat.Player.Resting() == true
 	if rest ~= resting then resting, changed = rest, true end
+	local hidden = Compat.Player.Stealthed() == true
+	if hidden ~= stealthed then stealthed, changed = hidden, true end
 	-- the player's own flag may come before COMBAT_STARTED: nothing is read, and what is there grows old
 	fighting = Unit.AffectingCombat("player") == true
+	local platesOff = not fighting and Compat.EnemyPlatesShown() == false
+	setGuard(not platesOff and guardNow(now))
 	if not fighting then
-		if Compat.EnemyPlatesShown() == false then
+		if platesOff then
 			if reason == nil then emptyList() end
 			setReason("plates-off")
 		else
@@ -476,15 +574,21 @@ local function readSettings()
 	local Config = ns.Config
 	local defaults = Config.VIGIL_DEFAULTS.proximity
 	local solo, offset = Config:Get(Proximity.SETTINGS .. ".solo"), Config:Get(Proximity.SETTINGS .. ".offset")
+	local line = Config:Get(Proximity.SETTINGS .. ".ghost")
+	if line == nil then line = defaults.ghost end
 	Proximity.solo = solo == true
 	Proximity.offset = type(offset) == "number" and offset or defaults.offset
+	Proximity.ghostLine = line == true
+	Proximity.inns = Config:Get(Proximity.REST_SETTINGS .. ".inns") == true
 end
 
 -- Why it does not read now, or nil. "plates-off" is the step's: the game's setting may change at any time.
 local function gate()
 	if not switchOn() or next(Proximity.consumers) == nil then return "off" end
 	if Proximity.inCombat then return "combat" end
-	if not Proximity.solo and Compat.Group.InGroup() ~= true then
+	if asGhost and not Proximity.ghostLine then return "ghost" end
+	-- the line of a ghost works alone too (GH-01)
+	if not asGhost and not Proximity.solo and Compat.Group.InGroup() ~= true then
 		local kind = Compat.InstanceType()
 		if kind == nil or kind == "none" then return "solo" end
 	end
@@ -517,6 +621,13 @@ end
 -- Returns whether it reads.
 function Proximity.Refresh()
 	if not Proximity.enabled then return false end
+	local dead = switchOn() and next(Proximity.consumers) ~= nil and Compat.Player.Ghost() == true
+	if dead ~= asGhost then
+		-- every plate is judged again: the questions of a ghost are not those of a living player
+		asGhost, everComplete, changed = dead, false, true
+		setGuard(false)
+		if Proximity.active then emptyList() end
+	end
 	local why = gate()
 	setEvents(why ~= "off")
 	if why == nil then
@@ -533,8 +644,9 @@ function Proximity.Refresh()
 		if ns.Plates and ns.Plates.Wanted(Proximity.CONSUMER) then ns.Plates.Want(Proximity.CONSUMER, false) end
 		for i = 1, Proximity.PLATES do seen[i] = false end
 		emptyList()
-		fighting = false
+		fighting, stillSince, everComplete = false, false, false
 	end
+	setGuard(false)
 	setReason(why)
 	publish()
 	return false
@@ -547,7 +659,19 @@ function Proximity.Want(id, on)
 	return Proximity.Refresh()
 end
 
-function Proximity.Rows() return rows, count end
+function Proximity.Rows()
+	if asGhost then return NONE, 0 end   -- GH-01: no row, sound, mark or click for a ghost
+	return rows, count
+end
+function Proximity.Ghost() return ghost end
+function Proximity.AsGhost() return asGhost end
+function Proximity.Stealthed() return stealthed end
+function Proximity.Guard() return guard end
+-- The next step turns it on or off (nothing is drawn inside the change of a setting, SPEC-11 §13.3).
+function Proximity.SetGuard(on)
+	armed = on == true
+	if not armed then stillSince = false end
+end
 function Proximity.Reason() return reason end
 function Proximity.Unreadable() return unreadable end
 function Proximity.Complete() return complete end
@@ -596,11 +720,11 @@ local bus = {
 		Proximity.Refresh()
 	end,
 	CONFIG_CHANGED = function(path)
-		if path == Proximity.SETTINGS .. ".solo" then
+		if path == Proximity.SETTINGS .. ".solo" or path == Proximity.SETTINGS .. ".ghost" then
 			readSettings()
 			Proximity.Refresh()
-		elseif path == Proximity.SETTINGS .. ".offset" then
-			readSettings()   -- each row takes it at its next read, within a turn
+		elseif path == Proximity.SETTINGS .. ".offset" or path == Proximity.REST_SETTINGS .. ".inns" then
+			readSettings()   -- taken at the next step or read
 		end
 	end,
 }
@@ -659,6 +783,8 @@ function Proximity.DebugLines()
 			tostring(trivial or "unknown"), Proximity.offset, Proximity.solo and "yes" or "no"),
 		("steps %d · reads %d · bands %d · marked %d · stale %d · updates %d · plate mark %s"):format(stats.steps,
 			stats.reads, stats.bands, stats.marked, stats.stale, stats.emitted, markState or "none"),
+		("rest guard %s · ghost %s"):format(guard and "on" or "off",
+			asGhost and (ghost or "reading") or "no"),
 	}
 end
 

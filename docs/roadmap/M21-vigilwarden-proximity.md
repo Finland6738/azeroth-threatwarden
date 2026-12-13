@@ -19,7 +19,7 @@ game's answers (*Unknown* when none comes), an estimated radius with its formula
 or *safe* is ever shown; an empty panel says that mobs without a nameplate are not seen.
 
 *State (2026-12-13): specified (M21.1); P19 written in the probe (M21.2), not run in the game; the distance band (M21.3,
-`rangebands`) and the proximity data (M21.4, `proximity`) are in the core, both off; the panel (M21.5) and the mark on the nameplate (M21.6) are built.*
+`rangebands`) and the proximity data (M21.4, `proximity`) are in the core, both off; the panel (M21.5), the mark on the nameplate (M21.6), the rest guard and the ghost line (M21.7) are built.*
 
 > **The owner's decision of 2026-12-10 (#206).** A distance band to enemies from the game's range answers may be
 > shown; never an exact distance or a position. The band is the **core's** (`Compat.Range`, `Data/RangeBands.lua`);
@@ -224,9 +224,15 @@ registered and nothing is drawn.
   has it on, through one shared cooldown, `Flash.Try`); the ghost line under `proximity` (one line, a colour of its
   own, never fading, *estimated*); the stealth note; settings and locale keys; the wiki.
 - Done when:
-  - [ ] The guard turns on and off with a fake clock as SPEC-11 §8 says; the ghost line never says *safe*.
+  - [x] The guard turns on and off with a fake clock as SPEC-11 §8 says; the ghost line never says *safe*.
 - Tests: `test_rest_guard.lua`, `test_ghost_line.lua` with a fake clock.
 - Real client: AFK and standing still near a camp; dying near a camp and walking back as a ghost.
+- *Done (2026-12-13)*: `Proximity.SetGuard`, `Guard`, `Ghost`, `AsGhost`, `Stealthed` in `Data/Proximity.lua`,
+  `UI/RestGuard.lua` (part `rest`, after `proximity`), `Flash.Try`, the ghost line and the stealth note in the panel,
+  `Compat.Player.AFK`, `Moving`, `Stealthed`, the settings and 12 texts in the 25 languages, `test_rest_guard.lua`,
+  `test_ghost_line.lua`, wiki and previews. Precisions in SPEC-11 §8, §9; one new question (Q152: what counts for a
+  ghost). A step with the guard on and every row changing costs 92 048 instructions of 110 000 and 0 bytes; *Reset
+  settings* with the replay open stays at 986 000 of 1 000 000. Not verified in game (P19 for the ghost).
 
 ### M21.8 — Click a row to target the mob
 - Branch: `step/m21-8-click-target`

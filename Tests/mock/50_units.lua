@@ -265,6 +265,17 @@ function UnitIsGhost(unit)
 	return e ~= nil and e.ghost == true
 end
 
+-- UnitIsAFK(unit) -> bool (system Unit). `entity.afk`: true or false, or "secret", "nil", "number", "error".
+function UnitIsAFK(unit)
+	local e = entityOf(unit, "UnitIsAFK")
+	local v = e and e.afk
+	if v == "secret" then return Mock.Secret("boolean") end
+	if v == "nil" then return nil end
+	if v == "number" then return 1 end
+	if v == "error" then error("UnitIsAFK: mock error", 2) end
+	return v == true
+end
+
 function UnitIsDead(unit)
 	local e = entityOf(unit, "UnitIsDead")
 	return e ~= nil and e.dead == true

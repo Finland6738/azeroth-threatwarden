@@ -51,6 +51,18 @@ end
 
 function InCombatLockdown() return state.inCombat end
 
+-- Whether the character moves or is stealthed (system PlayerScript: IsPlayerMoving() -> bool, IsStealthed() -> bool): a
+-- test writes Mock.moving and Mock.stealthed (true or false, or "secret", "nil", "error").
+Mock.moving, Mock.stealthed = false, false
+local function scripted(value, name)
+	if value == "secret" then return Mock.Secret("boolean") end
+	if value == "nil" then return nil end
+	if value == "error" then error(name .. ": mock error", 3) end
+	return value == true
+end
+function IsPlayerMoving() return scripted(Mock.moving, "IsPlayerMoving") end
+function IsStealthed() return scripted(Mock.stealthed, "IsStealthed") end
+
 -- Whether the character rests (system PlayerInfo: IsResting() -> bool): a test writes Mock.resting.
 Mock.resting = false
 function IsResting() return Mock.resting == true end

@@ -207,7 +207,7 @@ describe("a row (SPEC-11 §6.2-§6.4)", function()
 		local r = row(3)
 		local at = r.at
 		r.at = nil
-		deepEq(r, { unit = "nameplate3", state = "careful", base = "careful", lo = 25, hi = 28, why = false, spells = 0, items = 5,
+		deepEq(r, { unit = "nameplate3", state = "careful", judged = "careful", base = "careful", lo = 25, hi = 28, why = false, spells = 0, items = 5,
 			interacts = 2, radius = 22, radiusWhy = false, margin = 3, level = 62, own = 60, diff = "yellow", classification = "normal",
 			boss = false })
 		r.at = at

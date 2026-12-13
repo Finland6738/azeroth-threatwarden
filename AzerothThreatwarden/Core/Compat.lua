@@ -352,6 +352,11 @@ Compat.APIS = {
 	{ id = "player.Resting", paths = { "IsResting" }, check = "exists", since = "M21", probe = "game" },
 	-- the plate mark (M21.6, SPEC-11 §7) and the ghost line (M21.7, §9): UnitIsGhost(unit) -> bool (system Unit)
 	{ id = "player.Ghost", paths = { "UnitIsGhost" }, check = "exists", since = "M21", probe = "P19" },
+	-- the rest guard and the stealth note (M21.7, SPEC-11 §8, §6.2): UnitIsAFK(unit) -> bool (system Unit),
+	-- IsPlayerMoving() -> bool and IsStealthed() -> bool (system PlayerScript)
+	{ id = "player.AFK", paths = { "UnitIsAFK" }, check = "exists", since = "M21", probe = "game" },
+	{ id = "player.Moving", paths = { "IsPlayerMoving" }, check = "exists", since = "M21", probe = "game" },
+	{ id = "player.Stealthed", paths = { "IsStealthed" }, check = "exists", since = "M21", probe = "game" },
 }
 
 local apiById = {}
@@ -2043,6 +2048,21 @@ function Player.Outdoors()
 	if type(value) ~= "boolean" then return nil, "nil" end
 	return value, nil
 end
+
+-- A yes-or-no answer about the player: true, false, or nil and why ("missing", "error", "secret", "nil"). Never a guess:
+-- anything that is not a boolean is no answer.
+local function yesNo(path, a)
+	local value, reason = one(path, a)
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
+
+-- Whether the character is away from the keyboard (UnitIsAFK), moving (IsPlayerMoving) or stealthed (IsStealthed)
+-- (M21.7, SPEC-11 §8, §6.2): true, false, or nil and why [to be tried in game].
+function Player.AFK() return yesNo("UnitIsAFK", "player") end
+function Player.Moving() return yesNo("IsPlayerMoving") end
+function Player.Stealthed() return yesNo("IsStealthed") end
 
 -- Whether the character is a ghost (UnitIsGhost): true, false, or nil and why (M21.6: no plate mark as a ghost).
 function Player.Ghost()

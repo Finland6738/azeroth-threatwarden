@@ -91,6 +91,10 @@
 --                    Vigilwarden's panel, from M21.6 the mark on a plate, from M21.7 the line of a ghost. Effective only
 --                    with `vigilwarden` and `rangebands` (Features.Proximity); off, no event, no tick, nothing is read and
 --                    no section is made; the keys settings.vigil.* exist anyway   M21.4, off until M21.R (v0.21.0)
+--   restguard        the rest guard (SPEC-11 §8, issue #209): the part *rest* of Vigilwarden (UI/RestGuard.lua); while
+--                    the player is away from the keyboard or stands still, *Careful* counts as *May pull*. Effective only
+--                    with `vigilwarden`, `rangebands` and `proximity`; off, no AFK or movement question is asked, no card
+--                    has its switches and the panel is that of M21.5   M21.7, off until M21.R (v0.21.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -127,6 +131,7 @@ local Features = {
 	alertflash = false,
 	rangebands = false,
 	proximity = false,
+	restguard = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

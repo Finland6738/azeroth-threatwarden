@@ -14,7 +14,7 @@
 --   Vigil.Module()             "loaded", "missing", "version" or "off"
 --   Vigil.On()                 the switch, the view and `settings.vigil.enabled`: the module works
 --   Vigil.PARTS                the parts in the order of the card: { id, switch, labelKey, needs, after }. `id` is the
---                              table of the part in `settings.vigil` ("explain", "cursor", "flash", "proximity"), `switch`
+--                              table of the part in `settings.vigil` ("explain", "cursor", "flash", "proximity", "rest"), `switch`
 --                              its own switch, `labelKey` its name on the card, `needs` the switches without which it is
 --                              not there, `after` the part without which it does not work. Each step from M20.4 on adds
 --                              its own
@@ -46,6 +46,8 @@ Vigil.PARTS = {
 	{ id = "flash", switch = "alertflash", labelKey = "VIGIL_FLASH" },   -- M20.6: UI/AlertFlash.lua
 	{ id = "proximity", switch = "proximity", labelKey = "VIGIL_NEAR",   -- M21.5: UI/VigilPanel.lua
 		needs = { "rangebands" } },
+	{ id = "rest", switch = "restguard", labelKey = "VIGIL_REST",   -- M21.7: UI/RestGuard.lua
+		needs = { "rangebands", "proximity" }, after = "proximity" },
 }
 Vigil.view = nil          -- the module's view once registered
 if ns.MODULES then ns.MODULES[Vigil.MODULE] = Vigil.MODULE_API end

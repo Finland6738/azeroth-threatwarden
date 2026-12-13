@@ -44,6 +44,8 @@ local SPEC_IDS = {
 	"player.Resting",
 	-- the plate mark (M21.6)
 	"player.Ghost",
+	-- the rest guard and the stealth note (M21.7)
+	"player.AFK", "player.Moving", "player.Stealthed",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.

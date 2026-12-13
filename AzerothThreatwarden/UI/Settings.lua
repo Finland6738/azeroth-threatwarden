@@ -1243,6 +1243,8 @@ local function buildNear(view, f, card, part)
 	f.vigilNearOffset = box
 	f.vigilNearSound = switch(view, card, PROXIMITY .. "sound", L["VIGIL_NEAR_SOUND"])
 	View.Disables("nearSound", f.vigilNearSound.control, f.vigilNearSound)
+	f.vigilNearGhost = switch(view, card, PROXIMITY .. "ghost", L["VIGIL_NEAR_GHOST"])
+	View.Disables("nearGhost", f.vigilNearGhost.control, f.vigilNearGhost)
 end
 
 local function refreshNear(f)
@@ -1260,10 +1262,40 @@ local function refreshNear(f)
 	f.vigilNearSolo.control:SetEnabled(possible and on)
 	f.vigilNearSound.control:SetOn(value("sound") == true, true)
 	f.vigilNearSound.control:SetEnabled(possible and on)
+	f.vigilNearGhost.control:SetOn(value("ghost") == true, true)
+	f.vigilNearGhost.control:SetEnabled(possible and on)
 	local box = f.vigilNearOffset
 	box:Update(value("offset"))
 	box.slider:SetEnabled(possible and on)
 	box:SetAlpha(possible and on and 1 or 0.45)
+end
+
+-- The group of the part *rest* (M21.7, SPEC-11 §8): the rest guard on or off, what it does, and whether it works in cities
+-- and inns too.
+local function buildRest(view, f, card, part)
+	local REST = VIGIL .. "rest."
+	f.vigilRest = switch(view, card, REST .. "enabled", L[part.labelKey])
+	View.Disables("rest", f.vigilRest.control, f.vigilRest)
+	View.CardText(card, "Small", "text-3", L["VIGIL_REST_NOTE"]:format(ns.Proximity.REST.still), 2)
+	f.vigilRestInns = switch(view, card, REST .. "inns", L["VIGIL_REST_INNS"])
+	View.Disables("restInns", f.vigilRestInns.control, f.vigilRestInns)
+end
+
+local function refreshRest(f)
+	local defaults = ns.Config.VIGIL_DEFAULTS.rest
+	local function value(key)
+		local v = get(VIGIL .. "rest." .. key)
+		if v == nil then v = defaults[key] end
+		return v
+	end
+	-- the guard is part of the proximity: without the range questions or with the proximity off it changes nothing
+	local near = get(VIGIL .. "proximity.enabled")
+	local possible = Compat.Capability("ranges") ~= "missing" and near == true
+	local on = value("enabled") == true
+	f.vigilRest.control:SetOn(on, true)
+	f.vigilRest.control:SetEnabled(possible)
+	f.vigilRestInns.control:SetOn(value("inns") == true, true)
+	f.vigilRestInns.control:SetEnabled(possible and on)
 end
 
 -- The *Vigilwarden* card (M20.3, SPEC-11 §3.3), after *Plateswarden*, only with the `vigilwarden` switch on: on or off at
@@ -1297,6 +1329,8 @@ local function buildVigil(view, f, page)
 			View.CardText(card, "Small", "text-3", L["VIGIL_FLASH_NOTE"], 2)
 		elseif part.id == "proximity" then
 			buildNear(view, f, card, part)
+		elseif part.id == "rest" then
+			buildRest(view, f, card, part)
 		end
 	end
 	statusLine(card)
@@ -1315,6 +1349,7 @@ local function refreshVigil(f)
 	if f.vigilCursor then refreshCursor(f) end
 	if f.vigilFlash then refreshFlash(f) end
 	if f.vigilNear then refreshNear(f) end
+	if f.vigilRest then refreshRest(f) end
 end
 
 local SIGNALS = "account.settings.signals."

@@ -4,12 +4,13 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 40
+local CONTROLS = 43
 
 -- every part with a card of its own on, so that every control exists
 local function on(M)
 	M.features = { vigilwarden = true, explain = true, plates = true, platethreat = true, callicons = true,
-		classadvice = true, tactics = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true }
+		classadvice = true, tactics = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
+		restguard = true }
 end
 
 local function ATW() return AzerothThreatwarden end
@@ -205,7 +206,7 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 	end)
 
 	it("says enemy proximity is off on its own controls, and why the client offers no range", function()
-		local ids = { "nearSolo", "nearOffset", "nearSound" }
+		local ids = { "nearSolo", "nearOffset", "nearSound", "nearGhost", "rest" }
 		local _, view = open()
 		says(ids, "WHY_OFF_PROXIMITY")
 		falsy(Settings().IsOff(entry("near").control))
@@ -215,7 +216,20 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		for _, id in ipairs(ids) do falsy(Settings().IsOff(entry(id).control), id) end
 		ATW().Compat.capabilities.ranges = { state = "missing" }
 		view:Refresh()
-		says({ "near", "nearSolo", "nearOffset", "nearSound" }, "WHY_OFF_CLIENT")
+		says({ "near", "nearSolo", "nearOffset", "nearSound", "nearGhost", "rest", "restInns" }, "WHY_OFF_CLIENT")
+		nothingLeftOut(view)
+	end)
+
+	it("says why the inns choice of the rest guard is off: the proximity, then the guard (M21.7)", function()
+		local _, view = open()
+		says({ "restInns" }, "WHY_OFF_PROXIMITY")
+		set("account.settings.vigil.proximity.enabled", true)
+		view:Refresh()
+		falsy(Settings().IsOff(entry("restInns").control))
+		set("account.settings.vigil.rest.enabled", false)
+		view:Refresh()
+		says({ "restInns" }, "WHY_OFF_REST")
+		falsy(Settings().IsOff(entry("rest").control))
 		nothingLeftOut(view)
 	end)
 
@@ -244,11 +258,11 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		open()
 		local lines = Why().DebugLines()
 		eq(#lines, 1)
-		contains(lines[1], "explain: 40 controls registered,")
+		contains(lines[1], "explain: 43 controls registered,")
 		contains(lines[1], "0 without a reason")
 		local all = table.concat(ATW().Vigil.DebugLines(), "\n")
 		contains(all, "part explain: on")
-		contains(all, "explain: 40 controls registered")
+		contains(all, "explain: 43 controls registered")
 	end)
 
 	it("has its switch on the Vigilwarden card, and stops with it", function()
