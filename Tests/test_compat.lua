@@ -45,7 +45,7 @@ local SPEC_IDS = {
 	-- the plate mark (M21.6)
 	"player.Ghost",
 	-- the rest guard and the stealth note (M21.7)
-	"player.AFK", "player.Moving", "player.Stealthed",
+	"player.AFK", "player.Moving", "player.Stealthed", "secure.TargetButton",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -2023,5 +2023,58 @@ describe("the range questions (M21.3, SPEC-11 §2.6; RB-04, RB-05, RB-10, RB-11)
 			M.Remove("C_Spell.IsSpellInRange")
 		end)
 		deepEq({ C().Capability("ranges") }, { "missing", "no range question" })
+	end)
+end)
+
+-- The macro of a name and the buttons over the rows are in test_click_target.lua; here, what each setter writes.
+describe("the buttons that target a mob (M21.8, SPEC-11 §10)", function()
+	local function S() return C().Secure end
+
+	it("are made hidden, with no target, for the left button only", function()
+		local b, why = S().TargetButton()
+		isNil(why)
+		falsy(b:IsShown())
+		truthy(b:GetParent() == UIParent)
+		deepEq(b._clicks, { "LeftButtonUp" })
+		eq(b:GetAttribute("type"), "macro")
+		eq(b:GetAttribute("macrotext"), "")
+		eq(b:GetAttribute("useOnKeyDown"), false)
+	end)
+
+	it("SetTarget writes the macro of a name, and empties it for nobody or a refused name", function()
+		local b = S().TargetButton()
+		deepEq({ S().SetTarget(b, "Grey Wolf") }, { true, nil })
+		eq(b:GetAttribute("macrotext"), "/targetexact Grey Wolf")
+		deepEq({ S().SetTarget(b, "Grey\nWolf") }, { false, "unsafe" })
+		eq(b:GetAttribute("macrotext"), "")
+		S().SetTarget(b, "Grey Wolf")
+		deepEq({ S().SetTarget(b, Mock.Secret("string")) }, { false, "secret" })
+		eq(b:GetAttribute("macrotext"), "")
+		S().SetTarget(b, "Grey Wolf")
+		deepEq({ S().SetTarget(b, nil) }, { true, nil })
+		eq(b:GetAttribute("macrotext"), "")
+	end)
+
+	it("Show gives the button to the game's driver, and takes it back before hiding it", function()
+		local b = S().TargetButton()
+		deepEq({ S().Show(b, true) }, { true, nil })
+		truthy(b:IsShown())
+		S().Show(b, false)
+		Mock.Advance(1)
+		falsy(b:IsShown())
+	end)
+
+	it("refuse everything in combat and answer error for a call that fails, without raising", function()
+		local b = S().TargetButton()
+		Mock.combat.Enter()
+		deepEq({ S().TargetButton() }, { nil, "combat" })
+		deepEq({ S().SetTarget(b, "Grey Wolf") }, { false, "combat" })
+		deepEq({ S().Place(b, 1, 2, 3, 4, 1, 5) }, { false, "combat" })
+		deepEq({ S().Show(b, true) }, { false, "combat" })
+		deepEq(Mock.secure.blocked, {})
+		Mock.combat.Leave()
+		deepEq({ S().Place({}, 1, 2, 3, 4, 1, 5) }, { false, "error" })
+		RegisterStateDriver = function() error("no") end
+		deepEq({ S().Show(b, true) }, { false, "error" })
 	end)
 end)

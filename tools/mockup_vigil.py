@@ -3,10 +3,9 @@ aggro radius and the mark on a nameplate, planned in M21.1 (docs/specs/SPEC-11-v
 arc of an enemy behind the camera and the bands on the group frames, planned in M22.1 (§11, §12).
 
 The panel (M21.5), the plate mark (M21.6, with the panel's shapes and colours), the rest guard and the line of a ghost
-(M21.7) are built: their words come from Locales/, their colours from UI/Theme.lua and their shapes from the icon sheet of
+(M21.7) and the click on a row (M21.8) are built: their words come from Locales/, their colours from UI/Theme.lua and their shapes from the icon sheet of
 Media/ (tools/make_media.py), so the scenes never disagree with the addon. What is still only planned keeps the
-specification's words and shapes in WORDS and BEHIND below: the click (M21.8), M22. Invented mobs and numbers, original
-shapes (ADR 0013).
+specification's words and shapes in WORDS and BEHIND below: M22. Invented mobs and numbers, original shapes (ADR 0013).
 """
 import re
 
@@ -15,7 +14,6 @@ from mockup_lib import T, esc
 
 # SPEC-11 §7-§12, the parts not built yet: key -> (enUS, itIT). Everything else is read from Locales/.
 WORDS = {
-    "VIGIL_TIP_CLICK": ("Click to target", "Clicca per prenderlo come bersaglio"),
     # SPEC-11 §11.4, §12.4
     "VIGIL_BEHIND": ("Behind the camera", "Dietro la telecamera"),
     "VIGIL_BEHIND_STATE": ("%s, hypothesis", "%s, ipotesi"),

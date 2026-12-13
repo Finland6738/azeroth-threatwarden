@@ -357,6 +357,10 @@ Compat.APIS = {
 	{ id = "player.AFK", paths = { "UnitIsAFK" }, check = "exists", since = "M21", probe = "game" },
 	{ id = "player.Moving", paths = { "IsPlayerMoving" }, check = "exists", since = "M21", probe = "game" },
 	{ id = "player.Stealthed", paths = { "IsStealthed" }, check = "exists", since = "M21", probe = "game" },
+	-- the click on a row of the proximity panel (M21.8, SPEC-11 §10): the two drivers are globals of the dump without a
+	-- signature; the template of the button is interface code, not in the dump, and is tried at the first use
+	{ id = "secure.TargetButton", paths = { "RegisterStateDriver", "UnregisterStateDriver" }, all = true, check = "exists",
+		since = "M21", probe = "game" },
 }
 
 local apiById = {}
@@ -2472,6 +2476,121 @@ end
 function Threat.NewRecord()
 	return { observedAt = 0, source = "unknown", confidence = "unknown" }
 end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The buttons that target a mob (M21.8, SPEC-11 §10, CK-01 to CK-08): the addon's only protected frames, used by the
+-- module's UI/VigilTarget.lua only
+---------------------------------------------------------------------------------------------------------------------
+-- A click of the player on such a button runs the game's own macro "/targetexact <name>"; the addon targets nobody by
+-- itself. By name and not by nameplate token, because the authors of another addon (Reach, MIT, read on 2026-12-13, no code
+-- copied) found that Forever ignores a nameplate targeted from an addon [to be tried in game]. With several mobs of one
+-- name the game chooses.
+--
+-- A protected frame may not change in combat, and it makes protected what it is a child of or anchored to: the buttons are
+-- children of UIParent and anchored to it alone, never to a frame of the addon (CK-03). In combat the game hides them
+-- (VISIBILITY); the addon does nothing: every function below that writes asks for the lockdown first, and under it, or when
+-- the client cannot say, answers false, "combat".
+local Secure = {}
+Compat.Secure = Secure
+
+Secure.TEMPLATE = "SecureActionButtonTemplate"
+Secure.VISIBILITY = "[combat] hide; show"
+Secure.COMMAND = "/targetexact "
+Secure.NAME_BYTES = 200     -- a macro text has a limit of its own, 255 characters: a longer name is refused, never cut
+
+-- What the target command reads as a unit and not as a name, digits and dashes left out ("party1", "boss2", "raid3-target").
+local UNIT_WORDS = {}
+for word in ("player pet vehicle target focus mouseover cursor none npc questnpc softenemy softfriend softinteract "
+	.. "anyenemy anyfriend anyinteract party partypet raid raidpet boss arena arenapet nameplate"):gmatch("%a+") do
+	UNIT_WORDS[word] = true
+end
+
+local function isUnitWord(name)
+	local word = name:lower():gsub("[%d%-]", "")
+	while not UNIT_WORDS[word] do
+		local shorter = word:match("^(%a+)target$")
+		if not shorter then return false end
+		word = shorter
+	end
+	return true
+end
+
+-- The macro that targets the mob called `name`, or nil and why: "secret", "nil" (no text), "unsafe" (a name that could end
+-- the line, add an option or a condition, or be read as a unit: CK-06). One line, one command, always.
+function Secure.TargetMacro(name)
+	if IsSecret(name) then return nil, "secret" end
+	if plainString(name) == nil then return nil, "nil" end
+	if #name > Secure.NAME_BYTES or name:find("[%z\1-\31\127;%[%]|]") or name:find("^%s") or name:find("%s$")
+		or isUnitWord(name) then
+		return nil, "unsafe"
+	end
+	return Secure.COMMAND .. name, nil
+end
+
+local function secureChange(change, ...)
+	if lockdown() ~= false then return false, "combat" end
+	if not pcall(change, ...) then return false, "error" end
+	return true, nil
+end
+
+local function newButton()
+	local button = Resolve("CreateFrame")("Button", nil, Compat.UIParent(), Secure.TEMPLATE)
+	button:Hide()
+	button:RegisterForClicks("LeftButtonUp")
+	button:SetAttribute("useOnKeyDown", false)    -- the click does not wait for the player's key setting
+	button:SetAttribute("type", "macro")
+	button:SetAttribute("macrotext", "")
+	return button
+end
+
+-- A hidden button with no target, or nil and why: "combat", "missing" (no template, no drivers).
+function Secure.TargetButton()
+	if lockdown() ~= false then return nil, "combat" end
+	if type(Resolve("RegisterStateDriver")) ~= "function" or type(Resolve("UnregisterStateDriver")) ~= "function"
+		or type(Resolve("CreateFrame")) ~= "function" then
+		return nil, "missing"
+	end
+	local ok, button = pcall(newButton)
+	if not ok or type(button) ~= "table" then return nil, "missing" end
+	return button, nil
+end
+
+local function writeMacro(button, macro) button:SetAttribute("macrotext", macro) end
+
+-- The mob the button targets, by name; nil for nobody (an empty macro does nothing). A name that is refused (TargetMacro)
+-- empties it too and answers false and why.
+function Secure.SetTarget(button, name)
+	local macro, reason = nil, nil
+	if name ~= nil then macro, reason = Secure.TargetMacro(name) end
+	local done, why = secureChange(writeMacro, button, macro or "")
+	if not done then return false, why end
+	return reason == nil, reason
+end
+
+local function place(button, left, top, width, height, scale, level)
+	button:SetFrameStrata("MEDIUM")
+	button:SetFrameLevel(level)
+	button:SetScale(scale)
+	button:SetSize(width, height)
+	button:SetPoint("TOPLEFT", Compat.UIParent(), "BOTTOMLEFT", left, top)    -- replaces the one before it
+end
+
+-- Its place: the top left corner from the bottom left one of UIParent, in the units of `scale` (CK-03).
+function Secure.Place(button, left, top, width, height, scale, level)
+	return secureChange(place, button, left, top, width, height, scale, level)
+end
+
+-- A shown button is driven by the game, which hides it in combat and shows it after; one that is not wanted loses the
+-- driver first, or the game would show it again (CK-04).
+local function setShown(button, shown)
+	if shown then
+		Resolve("RegisterStateDriver")(button, "visibility", Secure.VISIBILITY)
+	else
+		Resolve("UnregisterStateDriver")(button, "visibility")
+		button:Hide()
+	end
+end
+function Secure.Show(button, shown) return secureChange(setShown, button, shown == true) end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- /atw debug lines

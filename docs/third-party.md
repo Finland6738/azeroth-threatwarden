@@ -15,7 +15,7 @@ licence text.
 | [Fonts](#fonts-azeroththreatwardenmediafonts) | Outfit, JetBrains Mono, Orbitron; Noto Sans and Noto Sans JP for the languages of other scripts | yes |
 | [Textures and icons](#textures-and-icons-azeroththreatwardenmedia) | drawn from code for this addon | yes |
 | [Logos](#logos-azeroththreatwardenmedia) | the addon's logo, the NEBULA logos | yes |
-| [Facts taken from other projects](#facts-taken-from-other-projects) | the range of some items and of the interactions (from M21.2) | as numbers, with their source |
+| [Facts taken from other projects](#facts-taken-from-other-projects) | the range of some items and of the interactions (from M21.2), how a nameplate can be targeted (M21.8) | as numbers and a finding, with their source |
 | [Game art](#game-art) | none copied | — |
 | [Documentation images](#documentation-images) | design previews, CurseForge gallery, animated tour | no |
 | [Development tools](#development-tools) | what builds, tests and packages the addon | no |
@@ -85,8 +85,10 @@ The `assets/` folder holds the source pictures only and is never part of the pac
 |---|---|---|---|
 | the range in yards of the items and interactions that the distance bands ask about ([SPEC-11 §2.3](specs/SPEC-11-vigilwarden.md#23-la-tabella-degli-oggetti-e-delle-interazioni)) | LibRangeCheck-3.0, <https://github.com/WeakAuras/LibRangeCheck-3.0> (minor version 39, read on 2026-12-12) | MIT License, Copyright (c) 2023 The WoWUIDev Community (its `LICENSE` file) | `tools/probe/AzTw_Probe/Checks_Ranges.lua` (M21.2; the probe, never distributed); `AzerothThreatwarden/Data/RangeBands.lua` (M21.3) |
 
-Only numbers are taken (item identifiers, ranges, interaction indices); no code of the library is copied and the library
-is not embedded. Each file that holds the table names the source and the licence in its header.
+| that WoW Forever ignores a nameplate targeted from an addon, so that a click has to target by name ([SPEC-11 §10](specs/SPEC-11-vigilwarden.md#10-clic-sulla-riga-per-prendere-il-bersaglio-213-m218)); not checked by us in the game | Reach 1.0.0, a comment of its code (read on 2026-12-13) | MIT License | `AzerothThreatwarden/Core/Compat.lua` (`Compat.Secure`, M21.8) |
+
+From LibRangeCheck only numbers are taken (item identifiers, ranges, interaction indices); no code of the library is copied and the library
+is not embedded; from Reach only the finding, its code is not copied. Each file that holds the table names the source and the licence in its header.
 
 ## Game art
 

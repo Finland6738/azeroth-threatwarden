@@ -510,7 +510,9 @@ describe("the words of Vigilwarden's proximity (SPEC-11 §6.6, VW-03, M21.5)", f
 		"VIGIL_NEAR", "VIGIL_NEAR_SOLO", "VIGIL_NEAR_OFFSET", "VIGIL_NEAR_SOUND", "VIGIL_NEAR_NOTE",
 		-- the rest guard, the ghost line and the stealth note (M21.7)
 		"VIGIL_GUARD", "VIGIL_TIP_GUARD", "VIGIL_GHOST_MAY", "VIGIL_GHOST_UNKNOWN", "VIGIL_GHOST_NONE", "VIGIL_GHOST_TIP",
-		"VIGIL_STEALTH", "VIGIL_NEAR_GHOST", "VIGIL_REST", "VIGIL_REST_NOTE", "VIGIL_REST_INNS", "WHY_OFF_REST" }
+		"VIGIL_STEALTH", "VIGIL_NEAR_GHOST", "VIGIL_REST", "VIGIL_REST_NOTE", "VIGIL_REST_INNS", "WHY_OFF_REST",
+		-- the click on a row (M21.8)
+		"VIGIL_TIP_CLICK", "VIGIL_TIP_NO_CLICK", "VIGIL_CLICK", "VIGIL_CLICK_NOTE" }
 	local NEVER = { enUS = { "will", "safe", "clear", "certain" }, itIT = { "sicuro", "sicura", "libero", "certamente" } }
 
 	it("never say will, safe or clear, in either language", function()
@@ -544,6 +546,14 @@ describe("the words of Vigilwarden's proximity (SPEC-11 §6.6, VW-03, M21.5)", f
 		contains(en.VIGIL_GHOST_TIP, "not a guarantee")
 		contains(en.VIGIL_STEALTH, "hypothesis")
 		contains(it.VIGIL_STEALTH, "ipotesi")
+	end)
+
+	it("say that a click may pick another enemy of the same name (M21.8, CK-07)", function()
+		local en, it = strings("enUS"), strings("itIT")
+		for _, key in ipairs({ "VIGIL_TIP_CLICK", "VIGIL_CLICK_NOTE" }) do
+			contains(en[key], "may pick another one", key)
+			contains(it[key], "può sceglierne un altro", key)
+		end
 	end)
 end)
 

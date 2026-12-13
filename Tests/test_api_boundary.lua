@@ -306,13 +306,13 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3, the "
 		.. "tank questions of M15.2, the spells of M16.3, the tactical reads of M17.3, the game's fonts of M19.2, the signs of M20.2, the icon flash of M20.6 and the range questions "
 		.. "of M21.3 and the level range of M21.4, the resting place of M21.5, the ghost of M21.6 and the absence, movement and "
-		.. "stealth of M21.7", function()
+		.. "stealth of M21.7 and the drivers of the target buttons of M21.8", function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 117, "115 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+		eq(count, 118, "116 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
 			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3, 97 before the surnames, "
 			.. "101 before M19.2, 102 before M20.2, 105 before M20.6, 106 before M21.3, 111 before M21.4, 112 before M21.5, "
-			.. "113 before M21.6, 114 before M21.7)")
+			.. "113 before M21.6, 114 before M21.7, 117 before M21.8)")
 	end)
 end)
 
@@ -511,6 +511,28 @@ describe("the distance bands (M21.3, SPEC-11 RB-01, RB-02, RB-08; ADR 0031)", fu
 			falsy(code:find(name, 1, true), name)
 		end
 		truthy(source:find("LibRangeCheck-3.0", 1, true) and source:find("MIT", 1, true), "the source of the numbers")
+	end)
+end)
+
+describe("the click on a row (M21.8, SPEC-11 CK-02, CK-03, CK-08)", function()
+	it("protected frames are named only by Core/Compat.lua, used only by UI/VigilTarget.lua, and nothing targets by itself",
+		function()
+		for _, file in ipairs(addonFiles()) do
+			local code = codeOnly(Mock.ReadSource(file), true)
+			if file ~= ADDON .. "Core/Compat.lua" then
+				for _, name in ipairs({ "SecureActionButton", "StateDriver", "SetAttribute", "macrotext", "/target" }) do
+					falsy(code:find(name, 1, true), file .. " names " .. name)
+				end
+				if file ~= VIGIL .. "UI/VigilTarget.lua" then falsy(code:find("Compat.Secure", 1, true), file) end
+			end
+			for _, name in ipairs({ "TargetUnit", "RunMacroText", "SecureActionButton_OnClick", "ClearTarget", "AssistUnit" }) do
+				falsy(code:find(name, 1, true), file .. " names " .. name)
+			end
+		end
+		local view = codeOnly(Mock.ReadSource(VIGIL .. "UI/VigilTarget.lua"))
+		for _, name in ipairs({ "SetPoint", "SetParent", "CreateFrame", ":Show()", ":Hide()", "SetSize", "Click" }) do
+			falsy(view:find(name, 1, true), "UI/VigilTarget.lua calls " .. name)
+		end
 	end)
 end)
 

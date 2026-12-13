@@ -15,7 +15,7 @@ before_boot(function(M)
 		-- Vigilwarden with every part it has, so that Reset settings counts its card and its parts (SPEC-11 §13.3), and
 		-- Plateswarden, so that it counts its card with the plate mark of the proximity and its redraw (M21.6)
 		plates = true, vigilwarden = true, explain = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
-		restguard = true }
+		restguard = true, clicktarget = true }
 	local units = {}
 	for i = 1, 40 do units[i] = "raid" .. i end
 	M.raidFrames.Raid(units, true)

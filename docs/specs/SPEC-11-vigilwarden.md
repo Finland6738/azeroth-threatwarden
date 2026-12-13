@@ -9,7 +9,7 @@
   (#206); un nuovo modulo addon, **Vigilwarden**, accanto a Plateswarden; la divisione delle issue fra core, Vigilwarden
   e Plateswarden (§0); #215 non è voluta. ADR [0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md);
   decisioni [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D66–D67; domande con risposta proposta
-  [SPEC-09 Q126–Q141, Q145–Q151](SPEC-09-risks-open-questions.md); rischio R25.
+  [SPEC-09 Q126–Q141, Q145–Q153](SPEC-09-risks-open-questions.md); rischio R25.
 - Milestone: [M20](../roadmap/M20-comfort-and-coach.md) (il modulo e i comfort; i segnali nuovi del Coach sono in
   [SPEC-04 §11](SPEC-04-alerts-coach.md#11-segnali-nuovi-del-coach-m20)), [M21](../roadmap/M21-vigilwarden-proximity.md)
   (fasce, vicinanza, riposo, fantasma, clic), [M22](../roadmap/M22-vigilwarden-direction-and-group.md) (direzione e
@@ -802,7 +802,7 @@ in `redgreen` chiaro arancio e rosso si confondono per un deuteranope, e il live
   (`WHY_SECRET`, `WHY_MISSING`, `WHY_ERROR`, `WHY_STALE_SHORT`) o `VIGIL_WHY_NO_ANSWER` *no answer* / *nessuna
   risposta*.
 - **L'ordine del tooltip**: nome e livello; fascia; da quante risposte; raggio; formula; margine o *dentro*; gradino;
-  guardia; il limite; per ultimo *Click to target* (§10). Un margine si dice solo quando è positivo, come *almeno*: è il
+  guardia; il limite; per ultimo il clic (`VIGIL_TIP_CLICK` o `VIGIL_TIP_NO_CLICK`, §10). Un margine si dice solo quando è positivo, come *almeno*: è il
   minimo della fascia meno una stima, mai la distanza del mob.
 - `VIGIL_EMPTY` si scrive solo con **zero righe e nessuna targa illeggibile**; con targhe illeggibili e nessuna riga si
   scrive `VIGIL_UNREADABLE`: un pannello che non sa non può sembrare un pannello vuoto (VW-04).
@@ -815,7 +815,8 @@ in `redgreen` chiaro arancio e rosso si confondono per un deuteranope, e il live
 - **PX-03** MUST: sta **sotto la finestra del monitor**, allineato a sinistra, a 8 punti; sopra se sotto non c'è posto;
   da quando il giocatore lo sposta, nel suo posto (`char.ui.vigil.pos`, per personaggio; `/atw reset` lo toglie). È
   ancorato **solo a `UIParent`**, con coordinate calcolate (`Window.Rect`, `Window.Clamp`, come la finestra dei mob),
-  **mai** a un'altra finestra dell'addon: con i pulsanti di §10 un ancoraggio renderebbe protetta anche quella.
+  **mai** a un'altra finestra dell'addon: se un giorno fosse protetto, un ancoraggio renderebbe protetta anche quella
+  (i pulsanti di §10 non lo proteggono, CK-03).
 - **PX-04** MUST: ogni `Show`, `Hide`, `SetPoint`, `SetSize` e `SetScale` del pannello passa da una sola funzione che con
   `InCombatLockdown()` vero non fa nulla e riprova a `COMBAT_ENDED`. Se il pannello non si è potuto nascondere prende
   trasparenza 0 e si conta in `/atw debug`.
@@ -849,7 +850,8 @@ it lets you come. Enemies without a nameplate are not seen. This is not a guaran
 lontano ogni nemico ostile, come fascia, e una stima di quanto ti lascia avvicinare. I nemici senza targa non si vedono.
 Non è una garanzia.*; `VIGIL_REST_NOTE` *While you are away or still for 10 s, Careful counts as May pull, and the sound
 repeats.* / *Mentre sei assente o fermo da 10 s, Prudenza vale come Potrebbe attaccare e il suono si ripete.*;
-`VIGIL_CLICK_NOTE` *Only out of combat.* / *Solo fuori dal combattimento.*
+`VIGIL_CLICK_NOTE` *Only out of combat. The game looks for the name: if several enemies share it, it may pick another one.* /
+*Solo fuori dal combattimento. Il gioco cerca il nome: se più nemici lo hanno uguale, può sceglierne un altro.* (M21.8)
 
 **Controlli disattivati** (`View.Disables`, `UI/SettingsWhy.lua`; §3.6), con i motivi in ordine:
 
@@ -994,26 +996,52 @@ Completata in **M21.1** (2026-12-12).
 
 ## 10. Clic sulla riga per prendere il bersaglio (#213, M21.8)
 
-Completata in **M21.1** (2026-12-12). È il **primo frame protetto** dell'addon.
+Completata in **M21.1** (2026-12-12), **corretta in M21.8** (2026-12-13). Sono i **primi frame protetti** dell'addon.
 
-- **CK-01** MUST: un `SecureActionButtonTemplate` per riga (5, di Vigilwarden, in `UI/VigilTarget.lua`), figlio della riga
-  e grande quanto lei, con `type1 = "target"` e `unit = nameplateN`. Solo il tasto sinistro (`RegisterForClicks`
-  `LeftButtonUp`, attributo `useOnKeyDown` falso, perché il clic non dipenda dall'opzione del gioco **[da provare in
-  gioco]**).
-- **CK-02** MUST: i pulsanti li fa e li scrive **solo Compat** (il template è codice dell'interfaccia, non è nel dump):
-  `Compat.Secure.TargetButton(parent)`, `Compat.Secure.SetUnit(button, unit)`, `Compat.Secure.Show(button, shown)`.
-  Ciascuna con `InCombatLockdown()` vero, o illeggibile, non fa nulla e risponde `false, "combat"`; con il template
-  mancante `false, "missing"`, e il pannello resta com'è senza pulsanti.
-- **CK-03** MUST: un pulsante protetto rende protetti i frame di cui è figlio o a cui è ancorato: il pannello è quindi
-  **protetto** in combattimento, e valgono PX-03 (mai ancorato ad altre finestre) e PX-04 (nessuna misura in
-  combattimento).
-- **CK-04** MUST: a `PLAYER_REGEN_DISABLED`, che il gioco manda **prima** del blocco **[da provare in gioco]**, il
-  pannello si nasconde con i suoi pulsanti; tornano a `PLAYER_REGEN_ENABLED`.
-- **CK-05** MUST: il token viene dalla riga dei dati; quando la riga passa a un'altra targa l'attributo si riscrive al
-  passo seguente, e a `PLATE_REMOVED` **subito** diventa `nil`: un clic su una riga spenta non prende nessuno. Con
-  PX-05 la riga sotto il puntatore non cambia mob.
-- Il pulsante copre la riga e riceve lui il mouse: passa al pannello `OnEnter` e `OnLeave` per il tooltip, la cui ultima
-  linea è `VIGIL_TIP_CLICK` *Click to target* / *Clicca per prenderlo come bersaglio*.
+**Perché è cambiata.** M21.1 voleva un pulsante con `type1 = "target"` e `unit = nameplateN`. Il codice di Reach (MIT, letto il
+2026-12-13) dice che Forever **ignora** il bersaglio preso da un addon su una targa, sia con quell'azione sia con `/target
+nameplateN`, e usa una macro con il nome. È la parola dell'autore, **non una prova nostra** (§14); ma se è vera il primo disegno
+non farebbe nulla, mentre la macro con il nome funziona in ogni caso. Nessun codice copiato.
+
+- **CK-01** MUST: un `SecureActionButtonTemplate` per riga (al più 5, di Vigilwarden, in `UI/VigilTarget.lua`), con `type =
+  "macro"` e `macrotext = "/targetexact <nome>"`. Solo il tasto sinistro (`RegisterForClicks("LeftButtonUp")`, attributo
+  `useOnKeyDown` falso, perché il clic non dipenda dall'opzione del gioco **[da provare in gioco]**). Gli attributi sono
+  scritti **senza suffisso**: valgono anche con Maiusc, Ctrl o Alt premuti.
+- **CK-02** MUST: i pulsanti li fa e li scrive **solo Compat** (il template è codice dell'interfaccia, non è nel dump;
+  `RegisterStateDriver`, `UnregisterStateDriver` e `InCombatLockdown` sono fra i globali del dump):
+  `Compat.Secure.TargetButton()`, `SetTarget(button, name)`, `Place(button, left, top, width, height, scale, level)`,
+  `Show(button, shown)`. Ciascuna con `InCombatLockdown()` vero, **o illeggibile**, non fa nulla e risponde `false, "combat"`
+  (`nil` per la prima); senza il template o il driver `"missing"`, e il pannello resta com'è, senza pulsanti e senza la riga nel
+  tooltip.
+- **CK-03** MUST: un frame protetto rende protetti quello di cui è **figlio** e quello a cui è **ancorato**. Il pannello deve
+  restare **non protetto**: i pulsanti sono figli di `UIParent` **e ancorati a `UIParent`**, mai al pannello né a una riga, con
+  le stesse coordinate calcolate del pannello (PX-03), la sua scala, il suo strato e un livello più alto della riga.
+  Il pannello tiene comunque PX-03 e PX-04.
+- **CK-04** MUST: in combattimento i pulsanti li nasconde **il gioco**: `RegisterStateDriver(button, "visibility", "[combat]
+  hide; show")`. L'addon non scrive attributi, posto, misura o visibilità con il blocco attivo; ciò che è cambiato si applica a
+  `COMBAT_ENDED`. Un pulsante che non serve perde il driver e si nasconde: con il driver il gioco lo rimostrerebbe.
+- **CK-05** MUST: il pulsante prende **il mob scritto nella sua riga**: quando la riga cambia nome la macro si riscrive nello
+  stesso disegno. A `PLATE_REMOVED` la riga perde **subito** la sua targa, anche se il token passa a un altro mob: il
+  pulsante si svuota e si nasconde, e la riga resta spenta finché il puntatore è sul pannello (PX-05). Nessun pulsante
+  resta mostrato senza la sua riga: pannello nascosto, trasparente o trascinato, targhe spente, fantasma (§9), parte spenta.
+- **CK-06** MUST: **un nome non può aggiungere nulla alla macro**. `Compat.Secure.TargetMacro(name)` risponde `nil` e il motivo
+  per un nome segreto, vuoto o illeggibile (`nil`) e per uno che la macro leggerebbe come altro (`unsafe`): un carattere di
+  controllo (un'altra riga, un altro comando), `;`, `[`, `]` (un'altra opzione, una condizione), `|`, spazi ai bordi, più di 200
+  byte, o una parola che il gioco legge come un'unità (`target`, `player`, `party1`, `nameplate3`…). Quella riga non ha pulsante.
+- **CK-07** MUST: **si dice che cosa il clic non sa fare**. Il gioco cerca **il nome**: con più mob dello stesso nome può
+  prenderne un altro, e l'addon non lo può sapere né correggere. Lo dicono il tooltip di ogni riga e la nota della card; una riga
+  senza pulsante lo dice nel tooltip ([Q153](SPEC-09-risks-open-questions.md)).
+- **CK-08** MUST: l'addon non prende mai un bersaglio da solo: un clic del giocatore, un comando, un bersaglio.
+- Il pulsante copre la riga e riceve lui il mouse: passa al pannello l'entrata e l'uscita del puntatore, quindi tooltip e righe
+  ferme restano uguali. L'intestazione, la maniglia per spostare il pannello, non è mai coperta.
+
+| Chiave | `enUS` | `itIT` |
+|---|---|---|
+| `VIGIL_TIP_CLICK` | *Click to target. If several enemies have this name, the game may pick another one.* | *Clicca per prenderlo come bersaglio. Se più nemici hanno questo nome, il gioco può sceglierne un altro.* |
+| `VIGIL_TIP_NO_CLICK` | *This row cannot be clicked: the name cannot be read or used.* | *Questa riga non si può cliccare: il nome non si può leggere o usare.* |
+
+Una delle due è l'ultima linea del tooltip, solo con la parte accesa e i pulsanti possibili.
+
 - Le righe del Dungeon Focus e della finestra dei mob, che in combattimento fissano il mob del monitor con un clic
   (SPEC-07 §2), non cambiano (Q135).
 - Spento l'interruttore o l'impostazione, i pulsanti si nascondono (fuori dal combattimento) e non se ne creano.
@@ -1362,6 +1390,11 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   di 110 000 e 0 byte (85 524 senza cambi, 91 606 con ogni riga che cambia a guardia spenta). *Reset settings* con il replay aperto
   resta a **986 000** di 1 000 000 con le chiavi ferme e **911 000** con ogni chiave di `settings.vigil`, il segno e
   l'aspetto cambiati e la card aperta, con la parte `rest` accesa nella prova.
+- **Misurato in M21.8** (2026-12-13). Il passo dei dati non cambia: i pulsanti li tocca solo il disegno del pannello. Un disegno
+  con cinque pulsanti costa **6 300** istruzioni se i nomi non cambiano e **9 300** con cinque macro riscritte (limite
+  60 000). *Reset settings* con il replay aperto resta a **986 000** di 1 000 000 con le chiavi ferme e arriva a **914 000** con ogni
+  chiave di `settings.vigil`, il segno e l'aspetto cambiati e la card aperta. I pulsanti nascono al primo disegno, mai nel
+  frame che cambia un'impostazione.
 - **M22**: il passo della direzione al più 12 chiamate e 10 000 istruzioni (§11.3), fuori dal combattimento; quello del
   gruppo al più 104 chiamate e 70 000 istruzioni (§12.3), due volte al secondo. Le quattro chiavi nuove entrano nella
   prova del punto 3, che M22.3 e M22.4 lanciano prima di spedire.
@@ -1385,7 +1418,7 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
 | M21.5 | `test_vigil_panel.lua`: ogni forma di una riga, nei tre modi di *Marks*; il tooltip in ogni caso; vuoto, illeggibile, targhe spente, luogo di riposo; il posto sotto e sopra il monitor, spostato, `/atw reset`; mai ancorato ad altro che `UIParent`; nessuna misura con il blocco; le righe ferme sotto il puntatore; il suono con un orologio finto (8 s, 3 s, la prima lettura, muto). `test_coach_wording.lua` (le parole di §6.6: *may*, *estimated*; mai *will*, *safe*, *clear*, *sicuro*; nessuna chiave con una distanza senza la sua categoria). `test_theme.lua` (contrasti e distanze di §6.5), `test_settings.lua`, `test_settings_why.lua`, `test_vigil_module.lua` (`needs`, `after`), `test_ui_texts.lua` (la parola dello stato al più 140 punti in ogni lingua), `test_assets.lua`, `Tests/long/test_frame_budget.lua` (§13.3) |
 | M21.6 | `test_plate_mark.lua`: al più una targa; la mano che passa solo dopo 1 s o per uno stato peggiore; mai in combattimento né da fantasma; solo con i due moduli; lo spazio e *Words only*; via a `PLATE_REMOVED`. Aggiunte a `test_plate_parts.lua`, `test_plates_module.lua` (`MODULE_API` 3), `test_vigil_module.lua`, `test_plate_frame.lua` (il costo), `test_settings_why.lua` |
 | M21.7 | `test_rest_guard.lua` con un orologio finto: 9,9 s e 10 s, un passo che ricomincia, AFK, il riposo e la sua impostazione, *Far* che resta, risposte illeggibili; il suono ogni 5 s e il suo arresto; un solo cooldown con gli avvisi; nessun lampeggio con la parte `flash` spenta. `test_ghost_line.lua`: le quattro righe, il *no* di `UnitCanAttack` che non toglie nessuno, da soli, l'impostazione spenta. Aggiunte a `test_alert_flash.lua`, `test_compat.lua`, `test_coach_wording.lua` |
-| M21.8 | `test_click_target.lua`: nessun attributo, `Show` o `Hide` con `InCombatLockdown` vero o illeggibile; pannello e pulsanti nascosti a `PLAYER_REGEN_DISABLED` prima del blocco; il token che cambia; `nil` a `PLATE_REMOVED`; il template mancante; la finestra del monitor mai protetta (il client finto propaga la protezione ai genitori e agli ancoraggi); interruttore spento → nessun pulsante |
+| M21.8 | `test_click_target.lua`: la macro e ogni nome rifiutato (CK-06); un clic, un bersaglio; nessun attributo, posto, misura, `Show` o `Hide` con `InCombatLockdown` vero o illeggibile; i pulsanti nascosti dal gioco in combattimento, con il blocco prima o dopo l'evento, e rimessi dopo; la riga che cambia mob; vuoto a `PLATE_REMOVED`; nessun pulsante senza riga (fantasma, targhe spente, trascinamento, parte spenta anche in combattimento); il template o il driver mancante; tooltip e spostamento del pannello; pannello e finestre mai protetti. Il client finto (`mock/76_secure.lua`) propaga la protezione ai genitori e agli ancoraggi, e una chiamata bloccata fa fallire il test; `test_mock.lua` prova il modello. Aggiunte a `test_compat.lua`, `test_settings.lua`, `test_settings_why.lua`, `test_vigil_module.lua`, `test_coach_wording.lua`, `Tests/long/test_frame_budget.lua` |
 | M22.2 | `tools/check_probe.py` e la corsa del probe con il client finto (P20): ogni genere di risposta, la prova in combattimento, nessuna misura di una targa |
 | M22.3 | `test_direction.lua`: lo stato peggiore fra i mob dietro; al più 12 domande e l'arresto al primo *vero*; ogni risposta illeggibile → nessun arco e il motivo nel tooltip; la tenuta di due passi, il peggioramento subito; nulla in combattimento, da fantasma, nella demo, senza righe in *Careful* o *May pull* (nessun tick); le tre modalità di *Marks*; nessun mouse, nessun `SetCVar`, 0 byte. Aggiunte a `test_api_boundary.lua` (DR-01: la funzione solo in `Core/Compat.lua`; nessuna misura né `Intersects` sui riquadri delle targhe), `test_compat.lua`, `test_assets.lua` (il foglio), `test_config.lua`, `test_settings.lua`, `test_settings_why.lua`, `test_features.lua`, `test_diagnostics.lua`, `test_vigil_module.lua`, `test_vigil_panel.lua` (le righe del tooltip), `test_coach_wording.lua` (DR-02–DR-04), `test_ui_texts.lua`, `Tests/long/test_frame_budget.lua` |
 | M22.4 | `test_group_distance.lua`: ogni membro una fascia o *?*, mai un numero; solo incantesimi in combattimento, nessuna domanda di oggetto o interazione arrivata al gioco; `no-spells`; i ruoli di §12.5, anche non noto; scollegato, morto, il giocatore; 40 membri in 2,5 s, `STALE`; il cambio del roster in combattimento; l'angolo e le misure minime; i riquadri classici; nessuna scrittura sui riquadri del gioco. Aggiunte a `test_range_bands.lua` (l'elenco degli amici; `Band(unit)` identica a prima), `test_heatmap.lua` (`Collect` senza il secondo argomento non cambia; le due sovrapposizioni insieme), e gli stessi file di M22.3 per impostazioni, interruttori, diagnostica e testi |
@@ -1411,5 +1444,9 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   al loro posto sui riquadri compatti e classici, in gruppo e in raid, e sono utili a un guaritore.
 - **[da provare in gioco, M21–M22]**: la fascia corrisponde a ciò che il giocatore vede? il raggio stimato è vicino al
   pull vero su Forever (lo scarto serve)? il pannello aiuta o distrae? il segno sulla targa si legge? il lampeggio si
-  nota? Le parole delle distanze nei tooltip del gioco per lingua; se `PLAYER_REGEN_DISABLED` arriva prima del blocco; se
-  il clic funziona con entrambe le opzioni del tasto; nessun *taint* nel registro del gioco.
+  nota? Le parole delle distanze nei tooltip del gioco per lingua.
+- **[da provare in gioco, M21.8]**: un clic su una riga prende quel mob, con entrambe le opzioni del tasto (azione alla
+  pressione o al rilascio) e con Maiusc, Ctrl e Alt; `/targetexact` in un client non inglese; con due mob
+  dello stesso nome quale prende il gioco; se l'azione `target` su una targa è davvero ignorata (allora si può
+  tornare al disegno di M21.1, che non sbaglia mob); se `PLAYER_REGEN_DISABLED` arriva prima del blocco; entrare in combattimento con il
+  pannello aperto e il puntatore su una riga: nessuna azione bloccata e nessun *taint* nel registro del gioco.

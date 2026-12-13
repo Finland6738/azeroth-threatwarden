@@ -117,6 +117,10 @@ can mark the worst one's plate, and a ghost gets one line about the spot where i
 distance or a position, enemies without a nameplate are not seen, and no state says a mob will not pull. Not verified in game: whether the game answers
 the range questions on enemy nameplates, and whether the classic radius matches this server.
 
+A [[click on a row|Vigilwarden#click-a-row-to-target-the-enemy]] targets by **name**, out of combat only: with several
+enemies of the same name the game may pick another one, and the addon cannot tell. An enemy whose name cannot be read
+cannot be clicked. Not verified in game.
+
 ## Performance
 
 Only offline estimates exist: no frame rate, time or memory figure comes from the game. In a 40-player raid at the

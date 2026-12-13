@@ -147,6 +147,16 @@ All notable changes to this project are documented here. The format follows
   `Compat.Player.AFK`, `Moving` and `Stealthed`, the Vigilwarden card's *Rest guard*, *Also in cities and inns* and
   *Check the spot as a ghost* with their reasons, texts in the 25 languages, wiki and previews. Offline: a data step with
   the guard on costs 92 000 of 110 000 instructions and allocates nothing. Not verified in game.
+- M21.8: **click a row to target the enemy** (SPEC-11 §10, #213), behind the new switch `clicktarget` (**off**): out of
+  combat, a left click on a row of Vigilwarden's proximity panel targets that enemy, one click one target, never by itself.
+  It goes by the enemy's **name** (`/targetexact`), because the authors of another addon found that this game ignores a
+  nameplate targeted from an addon; with several enemies of the same name the game may pick another one, and the tooltip and
+  the card say so (SPEC-09 Q153). A name that cannot be read, or that could add a line, an option or a condition to the
+  macro, gives a row that cannot be clicked. These are the addon's first protected frames: apart from the panel, which stays
+  unprotected, hidden by the game in combat, and never written then. A row whose nameplate goes loses its target at once,
+  also when another enemy takes that nameplate. New: `Compat.Secure`, `UI/VigilTarget.lua`, *Click a row to target the enemy*
+  on the Vigilwarden card, texts in the 25 languages, wiki and previews; the mock client models protected frames. Not
+  verified in game.
 
 ### Documentation
 

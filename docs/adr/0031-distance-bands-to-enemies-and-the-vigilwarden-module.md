@@ -114,6 +114,13 @@ and Plateswarden. #215 was closed as not wanted.
   SPEC-09 Q149). For group members (#217) the bands come from helpful spells, items and interactions, and in combat from
   spells only; `UnitInRange` is out, because the client marks its answers as always secret (SPEC-11 §12, Q150). Both
   parts wait for P20.
+- Update 2026-12-13 (M21.8): the click to target goes by the mob's **name**, not by its nameplate. The authors of Reach
+  (MIT, code read, none copied) found that Forever ignores a nameplate targeted from an addon; a secure macro button that
+  runs `/targetexact <name>` works with a readable name. With several mobs of one name the game may pick another one, which
+  the tooltip and the card say (SPEC-09 Q153); a name that is secret, or that could add anything to the macro, gives no
+  button. The *first protected frames* of the M21.1 update do **not** make the panel protected: they are children of
+  `UIParent`, anchored to it alone and laid over the rows, and the game's own visibility driver hides them in combat
+  (SPEC-11 §10). Not tried in the game.
 - Not verified in the game yet: whether the range answers come on hostile nameplate units in WoW Forever, in and out
   of combat, whether they are secret, and whether the blocked-action popup appears (P19).
 

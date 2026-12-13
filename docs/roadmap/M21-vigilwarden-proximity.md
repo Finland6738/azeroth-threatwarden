@@ -19,7 +19,7 @@ game's answers (*Unknown* when none comes), an estimated radius with its formula
 or *safe* is ever shown; an empty panel says that mobs without a nameplate are not seen.
 
 *State (2026-12-13): specified (M21.1); P19 written in the probe (M21.2), not run in the game; the distance band (M21.3,
-`rangebands`) and the proximity data (M21.4, `proximity`) are in the core, both off; the panel (M21.5), the mark on the nameplate (M21.6), the rest guard and the ghost line (M21.7) are built.*
+`rangebands`) and the proximity data (M21.4, `proximity`) are in the core, both off; the panel (M21.5), the mark on the nameplate (M21.6), the rest guard and the ghost line (M21.7) and the click on a row (M21.8) are built.*
 
 > **The owner's decision of 2026-12-10 (#206).** A distance band to enemies from the game's range answers may be
 > shown; never an exact distance or a position. The band is the **core's** (`Compat.Range`, `Data/RangeBands.lua`);
@@ -240,15 +240,27 @@ registered and nothing is drawn.
 - Depends on: M21.5
 - Spec: SPEC-11 §10 (CK-01–CK-05), PX-03–PX-05, VW-09; SPEC-09 Q135; issue #213
 - Scope: the switch `clicktarget` (off); in Vigilwarden `UI/VigilTarget.lua`, one `SecureActionButtonTemplate` per
-  panel row (`type = target`, `unit = nameplateN` from the proximity data), attributes written only out of combat
-  through a Compat-guarded setter, hidden at `PLAYER_REGEN_DISABLED` and back at `PLAYER_REGEN_ENABLED`; the tooltip
+  panel row (planned with `type = target` and `unit = nameplateN`; built with a macro on the mob's **name**, see *Done*),
+  attributes written only out of combat through a Compat-guarded setter, hidden in combat and back after it; the tooltip
   line *Click to target*; the Dungeon Focus and mob window rows unchanged; the mock client's lockdown.
 - Done when:
-  - [ ] No attribute is written and no secure frame is shown or hidden while `InCombatLockdown()` is true; a token that
+  - [x] No attribute is written and no secure frame is shown or hidden while `InCombatLockdown()` is true; a token that
     changes unit updates its button at the next step.
 - Tests: `test_click_target.lua` (lockdown faked).
-- Real client: clicking rows before a pull; entering combat with the panel open (no blocked action, no taint in the
-  taint log).
+- Real client: clicking rows before a pull targets that mob, with the game's key option on press and on release and with
+  Shift, Ctrl and Alt held; `/targetexact` in a client that is not in English; with two mobs of the same name, which one
+  the game picks (Q153); whether `/target nameplate1` and the `target` action are really ignored (Reach's word);
+  entering combat with the panel open and the pointer on a row (no blocked action, no taint in the taint log, the
+  buttons gone, then back); the tooltip over a button and dragging the panel by its title; as a ghost and with the
+  nameplates off, nothing invisible takes the clicks where the rows were.
+- *Done (2026-12-13)*: the design of M21.1 was corrected first (SPEC-11 §10, CK-01–CK-08): the code of Reach (MIT, read, not
+  copied) says that Forever ignores a nameplate targeted from an addon, so a button runs the macro `/targetexact <name>`.
+  `Compat.Secure` (`TargetMacro`, `TargetButton`, `SetTarget`, `Place`, `Show`), `UI/VigilTarget.lua` (part `click`, after
+  `proximity`), the card's switch and 4 texts in the 25 languages. The buttons are children of `UIParent`, anchored to it
+  alone, so the panel stays unprotected; the game's visibility driver hides them in combat. A name that is secret or could
+  add anything to the macro has no button, and the tooltip says it. `mock/76_secure.lua` spreads the protection to parents and
+  anchors, and a blocked call fails the test; `test_click_target.lua`. One new question (Q153: several mobs of one name).
+  Costs in SPEC-11 §13.3, no budget raised. Not verified in game.
 
 ### M21.9 — In-game checklist M21
 - Branch: `step/m21-9-checklist`

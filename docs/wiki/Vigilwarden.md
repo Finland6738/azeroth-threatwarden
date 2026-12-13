@@ -10,7 +10,7 @@ exists.
 
 ## What exists today
 
-The module and its first five comforts, all switched off, in the source code of the project. With a copy made from the source
+The module and its first six comforts, all switched off, in the source code of the project. With a copy made from the source
 code you see *Azeroth Threatwarden: Vigilwarden* in the game's *AddOns* list, and it does nothing: no card in Settings,
 no line in `/atw help`, and `/atw vw` answers *This arrives in a later version.*
 
@@ -88,6 +88,20 @@ you turned the [flash](#the-game-icon-flashes-on-critical-alerts) on (at most on
 and *Unknown* stay as they are. It never works in combat, and not in a city or an inn unless you choose *Also in cities
 and inns*. Sitting, eating and drinking are not read. Moving, or coming back to the keyboard, turns it off.
 
+### Click a row to target the enemy
+
+The sixth comfort, on with the panel unless you turn off *Click a row to target the enemy* on the Vigilwarden card. **Out
+of combat**, a left click on a row makes that enemy your target. One click, one target: the addon never targets anybody by
+itself, and in combat the game hides the buttons together with the panel.
+
+**It may pick another enemy of the same name.** As far as is known this game does not let an addon target one given
+nameplate, so the click asks the game for the enemy's *name*, like typing `/targetexact` yourself. With two enemies called
+the same the game chooses, and the addon cannot tell which. The tooltip of every row says so: look at your target before you
+act. A row whose name cannot be read, or that the game would not take as a plain name, cannot be clicked, and its
+tooltip says that too. Drag the panel by its title, as before.
+
+None of this has been tried in the game.
+
 ### As a ghost
 
 With *Check the spot as a ghost* on (it is, with the panel), a ghost sees **one line** instead of the rows, also alone in
@@ -129,6 +143,5 @@ Like the rest of the addon, it stays on your computer: no network, no messages t
 
 ## What is planned for it
 
-These are plans, and they can change: a click to target and a few more
-comforts. The plan is in the
+These are plans, and they can change: a few more comforts. The plan is in the
 [roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/ROADMAP.md).

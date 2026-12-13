@@ -73,7 +73,7 @@ add({ "tac_interrupt", "tac_control", "tac_weaken", "tac_strip", "tac_toTank" },
 add({ "deleteAll" }, { { "WHY_OFF_READ_ONLY", accountReadOnly } })
 add({ "cursorX", "cursorY", "cursorSize", "cursorOpacity" }, { { "WHY_OFF_CURSOR", cursorOff } })
 add({ "near" }, { { "WHY_OFF_CLIENT", noRanges } })
-add({ "nearSolo", "nearOffset", "nearSound", "nearGhost", "rest" },
+add({ "nearSolo", "nearOffset", "nearSound", "nearGhost", "rest", "click" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_PROXIMITY", proximityOff } })
 add({ "restInns" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_PROXIMITY", proximityOff }, { "WHY_OFF_REST", restOff } })

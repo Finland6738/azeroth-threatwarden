@@ -191,7 +191,7 @@ machine-translated and waiting for the review of a native speaker, each with a
 because the game's text engine cannot draw them correctly. Milestones M1 to M19 are built and released, and the M0
 probe is written. Next on the roadmap are `v0.21.0` (M20 and M21), `v0.22.0` (M22) and `v0.23.0` (M23); the in-game
 checks run on `v0.23.0`, and `v1.0.0` is planned after them. M20–M22 add a companion module,
-[*Vigilwarden*](docs/wiki/Vigilwarden.md) (not released yet: so far five switched-off comforts: the reasons of the settings you cannot change, your threat next to the pointer, a taskbar flash on critical alerts, a panel of the enemies near their estimated aggro radius, with a mark on the worst one's nameplate and one line for a ghost, and a stricter guard while you are away or standing still), with distance bands to enemies built from the game's range answers
+[*Vigilwarden*](docs/wiki/Vigilwarden.md) (not released yet: so far six switched-off comforts: the reasons of the settings you cannot change, your threat next to the pointer, a taskbar flash on critical alerts, a panel of the enemies near their estimated aggro radius, with a mark on the worst one's nameplate and one line for a ghost, a stricter guard while you are away or standing still, and a click on a row to target that enemy by name), with distance bands to enemies built from the game's range answers
 ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), and M23 adds a Settings switch for
 every feature. The full history is in the
 [changelog](CHANGELOG.md).

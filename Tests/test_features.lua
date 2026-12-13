@@ -16,9 +16,9 @@ local function A() return AzerothThreatwarden end
 -- (M16.3) is on from v0.16.0 (M16.R, owner's decision of 2026-12-06, SPEC-09 Q90), before the answer of P15; `tactics`
 -- (M17.3) from v0.17.0 (M17.R, owner's decision of 2026-12-07, SPEC-09 Q106), before the answer of P16; `callicons`
 -- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17. `coachflee` and
--- `coachpet` (M20.2), `vigilwarden` (M20.3), `rangebands` (M21.3), `proximity` (M21.4) and `restguard` (M21.7) stay off until M21.R
+-- `coachpet` (M20.2), `vigilwarden` (M20.3), `rangebands` (M21.3), `proximity` (M21.4), `restguard` (M21.7) and `clicktarget` (M21.8) stay off until M21.R
 -- (v0.21.0), and `coachflee` until P16 gives the number of *humanoid* (SPEC-09 Q151).
-local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "classadvice", "coach", "coachflee", "coachpet", "cursorthreat", "explain", "export", "heatmap",
+local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "classadvice", "clicktarget", "coach", "coachflee", "coachpet", "cursorthreat", "explain", "export", "heatmap",
 	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "restguard", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,

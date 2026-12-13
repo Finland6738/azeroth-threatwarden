@@ -1298,6 +1298,20 @@ local function refreshRest(f)
 	f.vigilRestInns.control:SetEnabled(possible and on)
 end
 
+-- The group of the part *click* (M21.8, SPEC-11 §10): a click on a row targets the mob, and what it cannot do.
+local function buildClick(view, f, card, part)
+	f.vigilClick = switch(view, card, VIGIL .. "click.enabled", L[part.labelKey])
+	View.Disables("click", f.vigilClick.control, f.vigilClick)
+	View.CardText(card, "Small", "text-3", L["VIGIL_CLICK_NOTE"], 2)
+end
+
+local function refreshClick(f)
+	local on = get(VIGIL .. "click.enabled")
+	if on == nil then on = ns.Config.VIGIL_DEFAULTS.click.enabled end
+	f.vigilClick.control:SetOn(on == true, true)
+	f.vigilClick.control:SetEnabled(Compat.Capability("ranges") ~= "missing" and get(VIGIL .. "proximity.enabled") == true)
+end
+
 -- The *Vigilwarden* card (M20.3, SPEC-11 §3.3), after *Plateswarden*, only with the `vigilwarden` switch on: on or off at
 -- the top, then a group per part whose switch is on (M20.4-M20.6 add theirs; a part that is off in Core/Features.lua has no
 -- row, ADR 0014), and while there is none, a line that says so. With the module off the parts stop but their controls can
@@ -1331,6 +1345,8 @@ local function buildVigil(view, f, page)
 			buildNear(view, f, card, part)
 		elseif part.id == "rest" then
 			buildRest(view, f, card, part)
+		elseif part.id == "click" then
+			buildClick(view, f, card, part)
 		end
 	end
 	statusLine(card)
@@ -1350,6 +1366,7 @@ local function refreshVigil(f)
 	if f.vigilFlash then refreshFlash(f) end
 	if f.vigilNear then refreshNear(f) end
 	if f.vigilRest then refreshRest(f) end
+	if f.vigilClick then refreshClick(f) end
 end
 
 local SIGNALS = "account.settings.signals."

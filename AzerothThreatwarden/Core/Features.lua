@@ -95,6 +95,10 @@
 --                    the player is away from the keyboard or stands still, *Careful* counts as *May pull*. Effective only
 --                    with `vigilwarden`, `rangebands` and `proximity`; off, no AFK or movement question is asked, no card
 --                    has its switches and the panel is that of M21.5   M21.7, off until M21.R (v0.21.0)
+--   clicktarget      a click on a row of the panel targets the mob (SPEC-11 §10, issue #213): the part *click* of
+--                    Vigilwarden (UI/VigilTarget.lua), the addon's only protected frames (Compat.Secure). Effective only
+--                    with `vigilwarden`, `rangebands` and `proximity`; off, no such frame is made, no card has its
+--                    switch and the panel is that of M21.7   M21.8, off until M21.R (v0.21.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -132,6 +136,7 @@ local Features = {
 	rangebands = false,
 	proximity = false,
 	restguard = false,
+	clicktarget = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

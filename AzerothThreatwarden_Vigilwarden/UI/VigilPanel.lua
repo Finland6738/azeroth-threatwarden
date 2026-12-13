@@ -13,8 +13,9 @@
 -- with a row). No frame before the first draw.
 --
 -- The place (PX-03): under the Monitor window, or above it where there is no room, until the player moves it
--- (char.ui.vigil.pos, per character, removed by /atw reset). Anchored to UIParent only, with computed numbers: M21.8 will
--- put protected buttons on it, and an anchor on another window would make that one protected too. Every Show, Hide,
+-- (char.ui.vigil.pos, per character, removed by /atw reset). Anchored to UIParent only, with computed numbers. The panel
+-- is not protected, and the protected buttons that lie over its rows (UI/VigilTarget.lua, M21.8) are neither its children
+-- nor anchored to it, so they do not make it so: they follow what Panel.Rows and Panel.RowPlace say. Every Show, Hide,
 -- SetPoint, SetSize and SetScale of the panel goes through `apply` (PX-04): under lockdown nothing is done and it is made
 -- again at the end of the fight; a panel that could not be hidden turns transparent. While the pointer is on it the rows
 -- keep their places (PX-05): a plate gone leaves its row dimmed.
@@ -27,6 +28,9 @@
 -- As a ghost (§9) the panel is one line only, in its own colour, never dimmed: what may be near the spot where the ghost
 -- stands, with its own tooltip. Stealthed, one more line under the rows says that mobs may notice only from closer (a
 -- hypothesis; the radius does not change).
+--
+-- A plate that goes leaves its row at once (PLATE_REMOVED), even when its token then names another mob: a click or a tooltip
+-- never passes from one mob to the other (PX-05, CK-05).
 --
 -- Bus: listens PROXIMITY_UPDATED, COMBAT_STARTED, COMBAT_ENDED, PLATE_REMOVED, THEME_CHANGED, DISPLAY_CHANGED,
 -- CONFIG_CHANGED; only while the part works.
@@ -91,10 +95,11 @@ local function levelText(row)
 	return ELITE[row.classification] and (level .. "+") or tostring(level)
 end
 
+-- The name to show, and the game's own one (nil when it cannot be read).
 local function nameOf(unit)
 	local name = Compat.Unit.Name(unit)
-	if type(name) ~= "string" or name == "" or Compat.IsSecret(name) then return L.MON_UNKNOWN_MOB end
-	return name
+	if type(name) ~= "string" or name == "" or Compat.IsSecret(name) then return L.MON_UNKNOWN_MOB, nil end
+	return name, name
 end
 
 -- The band as a text, and whether it says anything.
@@ -137,12 +142,18 @@ local function apply(change)
 	return true
 end
 
+-- The buttons over the rows follow every change of the panel: no button without its row (CK-05).
+local function syncButtons()
+	if mod.target then mod.target.Sync() end
+end
+
 local function hide()
-	if not frame or not frame:IsShown() then return end
-	if not apply(function() frame:Hide() end) then
+	if not frame then return end
+	if frame:IsShown() and not apply(function() frame:Hide() end) then
 		frame:SetAlpha(0)
 		frame.alphaShown = 0
 	end
+	syncButtons()
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -174,11 +185,10 @@ local function place(width, height)
 	end
 	left, top = Window.Clamp(left, top, width, height, sw, sh)
 	if frame.atLeft == left and frame.atTop == top then return end
-	frame.atLeft, frame.atTop = left, top
-	apply(function()
+	if apply(function()
 		frame:ClearAllPoints()
 		frame:SetPoint("TOPLEFT", Compat.UIParent(), "BOTTOMLEFT", left, top)
-	end)
+	end) then frame.atLeft, frame.atTop = left, top end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -220,7 +230,8 @@ function Panel.TipLines(unit)
 	local lines = {}
 	local function line(text) lines[#lines + 1] = text end
 	local level = levelText(row)
-	line(level == "" and nameOf(unit) or (nameOf(unit) .. ", " .. level))
+	local name, readable = nameOf(unit)
+	line(level == "" and name or (name .. ", " .. level))
 	local band, known = bandText(row)
 	if known then
 		line(L.VIGIL_TIP_BAND:format(band))
@@ -247,6 +258,8 @@ function Panel.TipLines(unit)
 	end
 	if Proximity.Guard() then line(L.VIGIL_TIP_GUARD) end
 	line(L.VIGIL_TIP_LIMIT)
+	local click = mod.target and mod.target.TipLine(readable)
+	if click then line(click) end
 	return lines
 end
 
@@ -266,7 +279,8 @@ local function drawRow(line, row)
 	end
 	setText(line.word, state == "unknown" and L.REPORT_UNKNOWN or L[WORD[state]])
 	ink(line.word, TOKEN[state])
-	local name = nameOf(row.unit)
+	local name
+	name, line.who = nameOf(row.unit)
 	local level = levelText(row)
 	if setText(line.level, level) or line.levelWidth == nil then line.levelWidth = line.level:GetStringWidth() end
 	ink(line.name, row.diff and ("diff-" .. row.diff) or "text-1")
@@ -296,6 +310,44 @@ local function drawRow(line, row)
 	setText(line.radius, " · " .. radius)
 end
 
+-- The pointer enters and leaves a row: said by the row, or by the button that covers it (UI/VigilTarget.lua).
+function Panel.EnterRow(i)
+	local line = frame and frame.rows[i]
+	if not line then return end
+	Theme.Tint(line.fill, "surface-2")
+	local content = Panel.TipLines(shownUnits[i])
+	if content then Widgets.Tooltip.Show(line, content, "LEFT") end
+end
+
+function Panel.LeaveRow(i)
+	local line = frame and frame.rows[i]
+	if not line then return end
+	Theme.Tint(line.fill, "surface-1")
+	if Widgets.Tooltip.Owner() == line then Widgets.Tooltip.Hide() end
+	Panel.Redraw()
+end
+
+-- How many rows can be seen now: none while the panel is hidden, transparent (a hide the lockdown refused), dragged or not
+-- placed yet.
+function Panel.Rows()
+	if not frame or not frame:IsShown() or frame.alphaShown ~= 1 or frame.moving or not frame.atLeft then return 0 end
+	return slots
+end
+
+-- The readable name written in row `i`, nil for a row dimmed, or whose mob has none.
+function Panel.RowName(i)
+	local line = frame and frame.rows[i]
+	return line and line.who or nil
+end
+
+-- Where row `i` is: left and top from the bottom left corner of UIParent, width, height, scale (the panel's own units),
+-- and its frame level.
+function Panel.RowPlace(i)
+	return frame.atLeft + Panel.PAD,
+		frame.atTop - (Panel.HEADER + Panel.ROW_GAP + (i - 1) * (Panel.ROW + Panel.ROW_GAP)),
+		INNER, Panel.ROW, frame.atScale, frame.rows[i]:GetFrameLevel()
+end
+
 local function buildRow(f, i)
 	local line = CreateFrame("Frame", nil, f)
 	line:SetSize(INNER, Panel.ROW)
@@ -315,16 +367,8 @@ local function buildRow(f, i)
 	line.band = newText(line, "Small", "text-1")
 	line.radius = newText(line, "Small", "text-3")
 	line.radius:SetPoint("LEFT", line.band, "RIGHT", 0, 0)
-	line:SetScript("OnEnter", function(self)
-		Theme.Tint(self.fill, "surface-2")
-		local content = Panel.TipLines(shownUnits[i])
-		if content then Widgets.Tooltip.Show(self, content, "LEFT") end
-	end)
-	line:SetScript("OnLeave", function(self)
-		Theme.Tint(self.fill, "surface-1")
-		if Widgets.Tooltip.Owner() == self then Widgets.Tooltip.Hide() end
-		Panel.Redraw()
-	end)
+	line:SetScript("OnEnter", function() Panel.EnterRow(i) end)
+	line:SetScript("OnLeave", function() Panel.LeaveRow(i) end)
 	line:SetScript("OnHide", function(self)
 		if Widgets.Tooltip.Owner() == self then Widgets.Tooltip.Hide() end
 	end)
@@ -413,6 +457,7 @@ local function build()
 	header:SetScript("OnDragStart", function()
 		if Window:IsLocked() then return end
 		f.moving = true
+		syncButtons()
 		f:StartMoving()
 	end)
 	header:SetScript("OnDragStop", function()
@@ -513,6 +558,8 @@ function Panel.Redraw()
 			if row then
 				here = here + 1
 				drawRow(line, row)
+			else
+				line.who = nil
 			end
 			local alpha = row and 1 or Panel.DIM
 			if line.alpha ~= alpha then
@@ -521,6 +568,7 @@ function Panel.Redraw()
 			end
 			show(line, true)
 		elseif line then
+			line.who = nil
 			show(line, false)
 		end
 	end
@@ -580,6 +628,7 @@ function Panel.Redraw()
 		f:SetAlpha(1)
 	end
 	if not f:IsShown() then apply(function() f:Show() end) end
+	syncButtons()
 	-- the tooltip under the pointer says what the row says now
 	local owner = Widgets.Tooltip.Owner()
 	if owner then
@@ -657,6 +706,13 @@ end
 
 local function plateRemoved(unit)
 	memory[unit] = nil
+	for i = 1, slots do
+		if shownUnits[i] == unit then
+			shownUnits[i] = false
+			frame.rows[i].who = nil
+			syncButtons()
+		end
+	end
 end
 
 local function configChanged(path)

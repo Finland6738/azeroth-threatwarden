@@ -177,3 +177,39 @@ describe("the draw of the panel with every row changing (SPEC-11 §13.3)", funct
 		truthy(work <= 60000, "instructions: " .. work)
 	end)
 end)
+
+-- The buttons over the rows (M21.8, SPEC-11 §10): the same draw with five of them, with nothing of theirs to write (what
+-- every draw pays) and with every row naming another mob (five macros written again).
+describe("the draw of the panel with the buttons of the click (SPEC-11 §13.3)", function()
+	before_boot(function(M) M.features.clicktarget = true end)
+
+	it("stays inside the same 60 000 instructions, also with every macro written again", function()
+		forty()
+		step()
+		constant()
+		truthy(Mock.ns.Config:Set("account.settings.vigil.proximity.enabled", true))
+		Mock.ns.Scheduler.Stop(PX().TICK)
+		for _ = 1, 20 do step() end
+		local module = Mock.moduleNs["AzerothThreatwarden_Vigilwarden"]
+		local panel, target = module.panel, module.target
+		truthy(panel.frame:IsShown())
+		target.Sync()
+		eq(target.stats.made, 5)
+		local round = 0
+		UnitName = function(unit) return "Mob " .. unit .. " " .. round end
+		panel.Redraw()
+		local idle = T.instructions(function() for _ = 1, STEPS do panel.Redraw() end end) / STEPS
+		local written = target.stats.written
+		local work = T.instructions(function()
+			for _ = 1, STEPS do
+				round = round + 1
+				panel.Redraw()
+			end
+		end) / STEPS
+		eq(target.stats.written, written + 5 * STEPS)
+		T.log(("the panel with five buttons: %.0f instructions a draw, %.0f with every name changing (budget 60000)"):format(
+			idle, work))
+		truthy(work <= 60000, "instructions: " .. work)
+		eq(#Mock.errors, 0)
+	end)
+end)
