@@ -16,8 +16,8 @@ externals:
 
 # The addon lives in a subfolder of the repository: the packager moves it to the top level of the package. Its module
 # Plateswarden (the drawn plates, ADR 0026) is a second folder next to it in the same zip. The module Vigilwarden (ADR 0031)
-# is held back until its release (M20.R, SPEC-09 Q126): it is in `ignore` below, and tools/check_package.py (HELD) fails if
-# it ships. M20.R moves it here.
+# is held back until its release (M21.R, v0.21.0, SPEC-09 Q126): it is in `ignore` below, and tools/check_package.py (HELD) fails if
+# it ships. M21.R moves it here.
 move-folders:
   AzerothThreatwarden/AzerothThreatwarden: AzerothThreatwarden
   AzerothThreatwarden/AzerothThreatwarden_Plateswarden: AzerothThreatwarden_Plateswarden

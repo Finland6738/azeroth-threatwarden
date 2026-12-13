@@ -22,8 +22,10 @@ switch disabled with the reason; the choices are saved per profile and survive `
 > in the saved settings, it is part of a role profile, and it can only turn off what the developer switch lets exist.
 >
 > **After M20–M22.** The owner asked for it *after* the new ideas, so the card covers them too. Built behind its own
-> switch `featuretoggles`, off until M23.R; proposed version **`v1.4.0`**, after `v1.3.0`, on the owner's word
-> ([SPEC-09 Q144](../specs/SPEC-09-risks-open-questions.md)). If M22 closes early, M23 follows M21.
+> switch `featuretoggles`, off until M23.R. By the owner's decision of 2026-12-13
+> ([SPEC-09 Q144](../specs/SPEC-09-risks-open-questions.md)) it comes out as **`v0.23.0`**, after `v0.22.0`, with the
+> go-ahead already given; the in-game checks and probes of every milestone run on it, and `v1.0.0` is planned after
+> them.
 
 | Step | Model | Effort |
 |---|---|---|
@@ -33,10 +35,10 @@ switch disabled with the reason; the choices are saved per profile and survive `
 | M23.4 Off means off: the core's features | Sonnet | high |
 | M23.5 Off means off: Plateswarden and Vigilwarden | Sonnet | high |
 | M23.6 In-game checklist M23 | Sonnet | low |
-| M23.R Release preparation `v1.4.0` | Sonnet | medium |
+| M23.R Release preparation `v0.23.0` | Sonnet | medium |
 
 **Switch.** `featuretoggles` (new in M23.2), **off** until M23.R. Off, the settings and the cards are those of
-`v1.3.0`; the existing `enabled` keys keep working where they are today.
+`v0.22.0`; the existing `enabled` keys keep working where they are today.
 
 ### M23.1 — Specification: the list of features, their keys and what *off* stops
 - Branch: `step/m23-1-spec`
@@ -127,14 +129,17 @@ switch disabled with the reason; the choices are saved per profile and survive `
   index.
 - Done when:
   - [ ] `M23.md` covers every *Real client* line of M23.2–M23.5.
-- Real client: the checklist is for the owner to run, after `v1.0.0`.
+- Real client: the checklist is for the owner to run, on `v0.23.0`.
 
-### M23.R — Release preparation `v1.4.0`
-- Branch: `chore/release-v1.4.0`
+### M23.R — Release preparation `v0.23.0`
+- Branch: `chore/release-v0.23.0`
 - Session: Sonnet, medium
-- Depends on: M23.6, the tag `v1.3.0` (or `v1.2.0` if M22 closed without a release) and the owner's word
-- Spec: SPEC-08 §6; ADR 0014; `docs/RELEASING.md`
-- Scope: the `featuretoggles` switch on, `SHIPPED_ON`; changelog promoted to `1.4.0`; READMEs, wiki and the
-  CurseForge draft; the dry run (with `--long`), then the tag `v1.4.0` and its GitHub Release, on the owner's word.
+- Depends on: M23.6 and the tag `v0.22.0`. No other word: the owner gave the go-ahead on 2026-12-13
+- Spec: SPEC-08 §6; ADR 0014; `docs/RELEASING.md`; SPEC-09 Q144, Q151
+- Scope: the switches as [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md) says (its proposed answer until the owner decides otherwise: `featuretoggles`
+  on), with `SHIPPED_ON`; changelog promoted to `0.23.0`, saying what is not verified in the game; READMEs, wiki and the
+  CurseForge draft; the dry run (with `--long`), then the tag `v0.23.0` and its GitHub Release. This is the version the
+  owner runs the in-game checks and probes on.
 - Done when:
-  - [ ] The switch is on, the checks and the dry run are green, and the tag `v1.4.0` and its GitHub Release exist.
+  - [ ] The switches match Q151, the release notes say what is not verified in the game, the checks and the dry run are
+    green, and the tag `v0.23.0` and its GitHub Release exist.

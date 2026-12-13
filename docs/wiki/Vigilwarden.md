@@ -1,8 +1,8 @@
 # Vigilwarden
 
 > **Not released yet.** Vigilwarden is in no version you can download: the zip of the latest release does not have it, and
-> there is nothing to install or turn on. This page describes what is being built. Nothing of it has been tried in the
-> game.
+> there is nothing to install or turn on. This page describes what is being built; it is planned for `v0.21.0`. Nothing of
+> it has been tried in the game.
 
 **Vigilwarden** will be a companion of Azeroth Threatwarden for small comforts, in a folder of its own like
 [[Plateswarden|Plateswarden]]: whoever does not want them unticks one line in the game's *AddOns* list, and none of them

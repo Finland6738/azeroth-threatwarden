@@ -21,6 +21,8 @@ then as the release candidate `v1.0.0-rc.1`. The exit criterion needs the game a
 > checklists have not been run, M8.R tags `v0.8.0`, prepares `v1.0.0` and **stops before its tag**, waiting for the
 > owner's answer to [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md) (D29). *Answered on 2026-11-29: a release
 > candidate, `v1.0.0-rc.1`; the final `v1.0.0` waits for the probe and the checklists.*
+> *2026-12-13 (owner's decision): the probe and the checklists run on `v0.23.0`, and `v1.0.0` is planned with the owner
+> after them.*
 
 | Step | Model | Effort |
 |---|---|---|

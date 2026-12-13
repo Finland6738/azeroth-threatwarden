@@ -152,7 +152,7 @@ never lands partial.
   - [x] The probe offers P18 offline with the context stamp and the export as the other checks; the export holds no
     name of a player, mob or realm.
 - Tests: the probe's own checks and its mock run.
-- Real client: P18 itself, run by the owner (after `v1.0.0`, by the owner's rule for in-game tests).
+- Real client: P18 itself, run by the owner (on `v0.23.0`, by the owner's decision of 2026-12-13).
 - *Done (offline, 2026-12-09)*: `Checks_Languages.lua` (in the TOC, probe version 19.3.0) with P18 as SPEC-08 §1
   writes it, read only and sending nothing. `/atwp run P18` reads the client's languages (`GetLocale`,
   `GetAvailableLocales` both ways, `GetOSLocale` and `C_Intl.GetCurrentLocale` only as form and code), the four
@@ -305,7 +305,7 @@ never lands partial.
   interface; questions Q113–Q123) and the checklists index.
 - Done when:
   - [x] `M19.md` covers every *Real client* line of M19.2–M19.9.
-- Real client: the checklist is for the owner to run, after `v1.0.0` by the owner's rule.
+- Real client: the checklist is for the owner to run, on `v0.23.0` (owner's decision of 2026-12-13).
 - *Done* (2026-12-10): `docs/checklists/M19.md`: P18, the card, the 25 languages in the window, Settings, a plate and the
   Dungeon Focus, *Automatic* and the game's names per client, the memory of the lazy loading, Q113–Q123 and Q125, and
   the table of every *Real client* line. Added to the checklists index. Not run.

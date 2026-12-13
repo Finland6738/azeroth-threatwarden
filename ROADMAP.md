@@ -4,23 +4,24 @@ This page is the short version and the rules every step follows. **The developme
 [docs/roadmap/](docs/roadmap/README.md)**, one file per milestone, with the model and effort of the session that runs
 each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-quality-probe-release.md) (Italian).
 
-## Where things stand (2026-12-12)
+## Where things stand (2026-12-13)
 
 - **Built and released:** M1–M19, as `v0.1.0`–`v0.19.0` (M13 and M14 together in `v0.14.0`, so there is no
   `v0.13.0`); the MVP is `v0.4.0`, the latest release is
   [`v0.20.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.20.0) (2026-12-12): no visible change,
   M20 is in it switched off.
-- **Built and switched off:** the time to pull per mob (M11, `timetopull`) and the pre-aggro count (M13, `preaggro`).
-- **Waiting for the real client:** the M0 probe (written, not run), the in-game checklists of M1–M19
-  ([docs/checklists/](docs/checklists/README.md)) and the [full release check](docs/checklists/release.md); until then
-  every release says what is not verified in the game.
-- **Next:** `v1.0.0`, after `v0.20.0` ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md),
-  [SPEC-09 Q123](docs/specs/SPEC-09-risks-open-questions.md)).
-- **Planned after `v1.0.0`:** M20–M22, the ideas of issues #206–#217 with the new companion module *Vigilwarden*
-  ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)); they may be built before it,
-  each behind a switch that stays off, and are released as `v1.1.0`–`v1.3.0` on the owner's word
-  ([SPEC-09 Q126](docs/specs/SPEC-09-risks-open-questions.md)); then M23, a Settings switch for every feature
-  (`v1.4.0`, [SPEC-09 Q144](docs/specs/SPEC-09-risks-open-questions.md)).
+- **Built and switched off:** the time to pull per mob (M11, `timetopull`), the pre-aggro count (M13, `preaggro`), and
+  what is built so far of M20 and M21.
+- **Next:** `v0.21.0` (M20 and M21 together, prepared in M21.R), then `v0.22.0` (M22) and `v0.23.0` (M23): M20–M22 are
+  the ideas of issues #206–#217 with the new companion module *Vigilwarden*
+  ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M23 a Settings switch for every
+  feature. The three releases have the owner's go-ahead: each `M<N>.R` runs when its milestone's steps are done
+  ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md), update of 2026-12-13). Which of the new
+  functions come out switched on is [SPEC-09 Q151](docs/specs/SPEC-09-risks-open-questions.md).
+- **Waiting for the real client:** the in-game checklists and the probe checks P1–P20
+  ([docs/checklists/](docs/checklists/README.md), [full release check](docs/checklists/release.md)). They run on
+  `v0.23.0`; no release up to it waits for them, and every release says what is not verified in the game.
+- **After those checks:** `v1.0.0`, planned with the owner; it turns on `timetopull` and `preaggro`.
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
 
@@ -36,7 +37,7 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M5 – Timeline and Replay](docs/roadmap/M5-timeline-replay.md)** | `step/m5-…` | Threat over time, play, pause, seek, events | a fight replays with estimates and gaps visible | `v0.5.0` |
 | **[M6 – Analytics and export](docs/roadmap/M6-analytics-export.md)** | `step/m6-…` | Descriptive metrics, comparison, text and CSV export | every metric traceable to samples | `v0.6.0` |
 | **[M7 – Multi-target](docs/roadmap/M7-multi-target.md)** | `step/m7-…` | Several mobs, dungeon focus — a **conditional go** before M0 (reads what the client allows, D21) | clean degradation on unreachable mobs | `v0.7.0` |
-| **[M8 – Profiles and polish](docs/roadmap/M8-profiles-polish.md)** | `step/m8-…` | Role profiles, heatmap, accessibility, translator guide, CurseForge page | full release checklist | `v0.8.0`, `v1.0.0` |
+| **[M8 – Profiles and polish](docs/roadmap/M8-profiles-polish.md)** | `step/m8-…` | Role profiles, heatmap, accessibility, translator guide, CurseForge page | full release checklist | `v0.8.0` (`v1.0.0` after the in-game checks) |
 | **[M9 – Zero-clutter](docs/roadmap/M9-zero-clutter.md)** | `step/m9-…` | Smart defaults: the window shows itself in combat, parts the role or group does not need hide or collapse, a minimal combat view (idea E, [issue 84](https://github.com/Finland6738/azeroth-threatwarden/issues/84)) | nothing unneeded takes room, every hidden part comes back with one click | `v0.9.0` |
 | **[M10 – "Why did we lose aggro?"](docs/roadmap/M10-aggro-lost.md)** | `step/m10-…` | An *Aggro lost* card from the recorded samples: who peaked, the margin closing, a link to the replay; the cause stays *not known* (idea D, [issue 85](https://github.com/Finland6738/azeroth-threatwarden/issues/85)) | every loss has a card with recorded facts only | `v0.10.0` |
 | **[M11 – Time-to-Pull per mob](docs/roadmap/M11-time-to-pull.md)** | `step/m11-…` | Seconds until a mob may change holder, with net threat per second, in the Dungeon Focus; for every probe outcome (idea A, [issue 86](https://github.com/Finland6738/azeroth-threatwarden/issues/86)) | a time only with enough samples, *Unknown* with the reason otherwise | `v0.11.0` (column off) |
@@ -48,15 +49,17 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M17 – Tactical advice](docs/roadmap/M17-tactical-advice.md)** | `step/m17-…` | **Feasibility first**: control (stun, root, slow, crowd control), interrupt and silence with known abilities; where to stand only as far as the game lets an addon know; patrols and enemy distances stay not feasible | every advice names a known ability and shows what is not known | `v0.17.0` |
 | **[M18 – Call icons](docs/roadmap/M18-call-icons.md)** | `step/m18-…` | **Feasibility first**: on each engaged mob that a non-tank took from the tank, a **call icon** of our own (never a game icon or raid marker), different from the other loose mobs, chosen **from the mob itself** so everyone with Threatwarden sees the same icon with no messages ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)); it goes when the tank takes the mob back; a **glossary** of short names in English and Italian for voice chat | two players see the same icons on the same loose mobs, no icon guessed | `v0.18.0` |
 | **[M19 – Interface translations](docs/roadmap/M19-translations.md)** | `step/m19-…` | **Feasibility first**: the interface in every feasible language of the owner's list of 28 (22 new languages in 23 files), machine-translated and marked *needs review by a native speaker*; a font per script ([ADR 0029](docs/adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)): the addon's fonts for Latin, a bundled Noto Sans for Cyrillic, Greek, Vietnamese and Romanian, a cut Noto Sans JP for Japanese, the game's font for Chinese and Korean; Thai, Hebrew, Arabic and Hindi excluded (no shaping in the game's text engine, probe P18); the wiki stays in English | every shipped language complete, labelled and drawn with a font that covers it; no game name shown as boxes | `v0.19.0` |
-| **[M20 – Comfort and Coach](docs/roadmap/M20-comfort-and-coach.md)** | `step/m20-…` | Two Coach signals in the core (a humanoid at low health *may flee*, the pet's lines) and the new companion module **Vigilwarden** ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)): disabled settings say why, your threat near the cursor, the game icon flashing on critical alerts ([#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#210](https://github.com/Finland6738/azeroth-threatwarden/issues/210), [#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211), [#214](https://github.com/Finland6738/azeroth-threatwarden/issues/214), [#216](https://github.com/Finland6738/azeroth-threatwarden/issues/216)) | Vigilwarden can be unticked, and nothing it shows invents data | `v1.1.0` (planned, after `v1.0.0`) |
-| **[M21 – Vigilwarden: proximity](docs/roadmap/M21-vigilwarden-proximity.md)** | `step/m21-…` | A **distance band** to enemies from the game's range answers in the core (detected, never a number or a position; probe P19); in Vigilwarden the hostile mobs near their **estimated** aggro radius (*Careful*, *May pull*), a mark on the worst one's plate, the rest guard, the ghost line, click to target ([#206](https://github.com/Finland6738/azeroth-threatwarden/issues/206)–[#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#212](https://github.com/Finland6738/azeroth-threatwarden/issues/212), [#213](https://github.com/Finland6738/azeroth-threatwarden/issues/213)) | every band from the game's answers, nothing asked in combat that the game blocks, never *safe* | `v1.2.0` (planned, with P19) |
-| **[M22 – Vigilwarden: direction and group](docs/roadmap/M22-vigilwarden-direction-and-group.md)** | `step/m22-…` | **Feasibility first** (done, M22.1): a hint when a mob near its aggro radius is *behind the camera* (a hypothesis; left, right and ahead are **not feasible**), and the band of group members on their frames (probe P20; [#207](https://github.com/Finland6738/azeroth-threatwarden/issues/207), [#217](https://github.com/Finland6738/azeroth-threatwarden/issues/217)) | a hint from the game's answers, or a documented *not feasible* | `v1.3.0` (planned, with P20) |
-| **[M23 – The player chooses the features](docs/roadmap/M23-feature-toggles.md)** | `step/m23-…` | A *Features* card in Settings with one on/off switch per player-facing feature, old and new; separate from the developer switches; off means no events and no cost; per profile, with a migration ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)) | every feature can be turned off and costs nothing while off | `v1.4.0` (planned) |
+| **[M20 – Comfort and Coach](docs/roadmap/M20-comfort-and-coach.md)** | `step/m20-…` | Two Coach signals in the core (a humanoid at low health *may flee*, the pet's lines) and the new companion module **Vigilwarden** ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)): disabled settings say why, your threat near the cursor, the game icon flashing on critical alerts ([#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#210](https://github.com/Finland6738/azeroth-threatwarden/issues/210), [#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211), [#214](https://github.com/Finland6738/azeroth-threatwarden/issues/214), [#216](https://github.com/Finland6738/azeroth-threatwarden/issues/216)) | Vigilwarden can be unticked, and nothing it shows invents data | `v0.21.0` (planned, with M21) |
+| **[M21 – Vigilwarden: proximity](docs/roadmap/M21-vigilwarden-proximity.md)** | `step/m21-…` | A **distance band** to enemies from the game's range answers in the core (detected, never a number or a position; probe P19); in Vigilwarden the hostile mobs near their **estimated** aggro radius (*Careful*, *May pull*), a mark on the worst one's plate, the rest guard, the ghost line, click to target ([#206](https://github.com/Finland6738/azeroth-threatwarden/issues/206)–[#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#212](https://github.com/Finland6738/azeroth-threatwarden/issues/212), [#213](https://github.com/Finland6738/azeroth-threatwarden/issues/213)) | every band from the game's answers, nothing asked in combat that the game blocks, never *safe* | `v0.21.0` (planned) |
+| **[M22 – Vigilwarden: direction and group](docs/roadmap/M22-vigilwarden-direction-and-group.md)** | `step/m22-…` | **Feasibility first** (done, M22.1): a hint when a mob near its aggro radius is *behind the camera* (a hypothesis; left, right and ahead are **not feasible**), and the band of group members on their frames (probe P20; [#207](https://github.com/Finland6738/azeroth-threatwarden/issues/207), [#217](https://github.com/Finland6738/azeroth-threatwarden/issues/217)) | a hint from the game's answers, or a documented *not feasible* | `v0.22.0` (planned) |
+| **[M23 – The player chooses the features](docs/roadmap/M23-feature-toggles.md)** | `step/m23-…` | A *Features* card in Settings with one on/off switch per player-facing feature, old and new; separate from the developer switches; off means no events and no cost; per profile, with a migration ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)) | every feature can be turned off and costs nothing while off | `v0.23.0` (planned) |
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
 Since 2026-12-01 `v1.0.0` follows every milestone, M13 included, and M11–M13 are released as `v0.11.0`–`v0.13.0`
-([SPEC-09 Q55](docs/specs/SPEC-09-risks-open-questions.md)).
+([SPEC-09 Q55](docs/specs/SPEC-09-risks-open-questions.md)). Since 2026-12-13 M20 and M21 come out together as
+`v0.21.0`, M22 as `v0.22.0` and M23 as `v0.23.0`, and `v1.0.0` is planned with the owner after the in-game checks on
+`v0.23.0` ([SPEC-09 Q126](docs/specs/SPEC-09-risks-open-questions.md)).
 
 Unfinished parts of later milestones are switched off in `Core/Features.lua`: a release never carries half a feature.
 
@@ -78,6 +81,12 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 
 The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
 earlier one.
+
+**2026-12-13 (versions):** by the owner's decision `v0.21.0` follows M21.R (M20 and M21 together; M20 has no release of
+its own), `v0.22.0` follows M22.R and `v0.23.0` follows M23.R; the three have the go-ahead already. The in-game checks
+and probes (P1–P20) run on `v0.23.0`, no release up to it waits for them, and `v1.0.0` is planned with the owner after
+them. Whether the new functions come out switched on is open ([SPEC-09 Q151](docs/specs/SPEC-09-risks-open-questions.md), with the proposed answer the `.R` steps
+apply). This replaces the numbers `v1.1.0`–`v1.4.0` and the order *M20 after `v1.0.0`* of the entries below.
 
 **2026-12-10 (ideas #206–#217):** the owner approved a **distance band** to enemies from the game's range answers
 (never an exact distance or a position), created the companion module **Vigilwarden** next to Plateswarden, split the

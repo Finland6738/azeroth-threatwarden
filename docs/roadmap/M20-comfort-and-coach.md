@@ -19,10 +19,11 @@ from readable data, worded as possibilities where they are hypotheses.
 *State (2026-12-12): specified (M20.1); the Coach's signals (M20.2), the module (M20.3) and its three comforts
 (M20.4–M20.6) built, switched off; the in-game checklist written (M20.7), not run.*
 
-> **After `v1.0.0`** (owner's decision of 2026-12-10). These features come after `v1.0.0`: every step is built behind
-> its switch, **off** on `main`; the in-game checklist and M20.R wait until after `v1.0.0`, and M20.R waits for the
-> owner's word. Proposed version **`v1.1.0`** ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)). The
-> Vigilwarden folder stays out of the release package until `v1.0.0` is out (Q126).
+> **Version (owner's decision of 2026-12-13,** [SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)**).** M20 has
+> no release of its own: it comes out with M21 as **`v0.21.0`**, prepared in M21.R. Every step is built behind its
+> switch, **off** on `main` until then; which switches M21.R turns on is [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md). The Vigilwarden folder stays
+> out of the release package until M21.R. The in-game checklist runs on `v0.23.0` and no release waits for it. This
+> replaces the decision of 2026-12-10 (*after `v1.0.0`*, `v1.1.0`).
 >
 > **The owner's split** (2026-12-10): #210 and #211 are the core's (the Coach); #209, #214 and #216 are Vigilwarden's,
 > **entirely** (the flash too). With Vigilwarden unticked, no setting of the core or of Plateswarden explains why it is
@@ -37,11 +38,11 @@ from readable data, worded as possibilities where they are hypotheses.
 | M20.5 Your threat near the cursor | Sonnet | medium |
 | M20.6 The game icon flashes on critical alerts | Sonnet | medium |
 | M20.7 In-game checklist M20 | Sonnet | low |
-| M20.R Release preparation `v1.1.0` (after `v1.0.0`) | Sonnet | medium |
+| M20.R Release preparation: closed, M21.R does its work | — | — |
 
 **Switches** ([SPEC-11 §13.1](../specs/SPEC-11-vigilwarden.md#131-interruttori)): `coachflee` and `coachpet` (M20.2),
-`vigilwarden` (M20.3), `explain` (M20.4), `cursorthreat` (M20.5), `alertflash` (M20.6); all **off** until M20.R. Off,
-the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing of SPEC-11 §3–§5 exists.
+`vigilwarden` (M20.3), `explain` (M20.4), `cursorthreat` (M20.5), `alertflash` (M20.6); all **off** until M21.R. Off,
+the Coach is that of `v0.19.0`, the core refuses the module's join, and nothing of SPEC-11 §3–§5 exists.
 
 ### M20.1 — Specification of the module, the comforts and the Coach signals
 - Branch: `step/m20-1-spec`
@@ -194,19 +195,14 @@ the Coach is that of `v1.0.0`, the core refuses the module's join, and nothing o
   Q145, Q146) and the checklists index.
 - Done when:
   - [x] `M20.md` covers every *Real client* line of M20.2–M20.6.
-- Real client: the checklist is for the owner to run, after `v1.0.0`.
+- Real client: the checklist is for the owner to run, on `v0.23.0` (owner's decision of 2026-12-13).
 - *Done (2026-12-12)*: [docs/checklists/M20.md](../checklists/M20.md) and its row in the index. Documentation only.
   Nothing in it has been run. *May flee* needs the creature-type number of *humanoid* from probe check P16, written by
   hand in the installed `Data/Abilities.lua` for the test.
 
-### M20.R — Release preparation `v1.1.0`
-- Branch: `chore/release-v1.1.0`
-- Session: Sonnet, medium
-- Depends on: M20.7, the tag `v1.0.0` and the owner's word
-- Spec: SPEC-08 §6; ADR 0014; `docs/RELEASING.md`; SPEC-09 Q126
-- Scope: the M20 switches on (those the owner chooses), `SHIPPED_ON`; the Vigilwarden folder in the release package;
-  changelog promoted to `1.1.0`; READMEs, wiki and the CurseForge draft; the dry run (with `--long`), then the tag
-  `v1.1.0` and its GitHub Release, on the owner's word.
-- Done when:
-  - [ ] The switches are on, the package has three folders, the checks and the dry run are green, and the tag
-    `v1.1.0` and its GitHub Release exist.
+### M20.R — Release preparation (closed: M21.R does its work)
+
+- [x] *Closed on 2026-12-13, not run.* By the owner's decision of that day
+  ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)) M20 has no release of its own: it comes out with M21 as
+  `v0.21.0`. M21.R does what this step planned: the Vigilwarden folder in the release package, the M20 switches, the
+  wiki and the CurseForge draft. No branch, no tag.

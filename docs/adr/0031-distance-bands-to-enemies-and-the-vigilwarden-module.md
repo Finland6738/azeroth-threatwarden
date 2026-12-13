@@ -62,7 +62,7 @@ and Plateswarden. #215 was closed as not wanted.
    Vigilwarden computes and Plateswarden draws #208; #215 is not wanted.
 8. **After `v1.0.0`.** The features of this ADR are built behind switches that stay off until their release; the
    probe questions P19 and P20 and the in-game checks wait until after `v1.0.0`, and every release waits for the
-   owner's word (SPEC-09 Q126).
+   owner's word (SPEC-09 Q126). *Replaced on 2026-12-13: see the update at the end.*
 
 ## Alternatives considered
 
@@ -116,3 +116,11 @@ and Plateswarden. #215 was closed as not wanted.
   parts wait for P20.
 - Not verified in the game yet: whether the range answers come on hostile nameplate units in WoW Forever, in and out
   of combat, whether they are secret, and whether the blocked-action popup appears (P19).
+
+## Update 2026-12-13: point 8 replaced
+
+By the owner's decision ([ADR 0014](0014-one-version-per-milestone-and-feature-switches.md), update of 2026-12-13) the
+features of this ADR come out **before** `v1.0.0`: `v0.21.0` (M20 and M21) and `v0.22.0` (M22), with the go-ahead already
+given. P19, P20 and the in-game checks run on `v0.23.0`, and no release waits for them; which switches are on before
+them is [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md). The Vigilwarden folder enters the release package in
+M21.R, not in M20.R.

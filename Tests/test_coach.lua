@@ -2228,7 +2228,7 @@ describe("the signs Y1-Y3 on the strip (M20.2, SPEC-04 §11)", function()
 	end)
 end)
 
-describe("the signs with the switches off: the Coach of v1.0.0 (SPEC-04 §11.6)", function()
+describe("the signs with the switches off: the Coach of v0.19.0 (SPEC-04 §11.6)", function()
 	before_boot(function(M)
 		M.features = { monitor = true, alerts = false, coach = true, recording = false, rolesignals = false,
 			coachflee = false, coachpet = false }

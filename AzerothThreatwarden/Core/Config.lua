@@ -144,7 +144,7 @@ Config.HEATMAP_DEFAULTS = {
 Config.PALETTES = { "standard", "redgreen", "blueyellow" }
 Config.MARKS = { "both", "text", "icons" }
 -- Zero-clutter (schema 9, SPEC-03 §7.3-§7.6, SPEC-02 §3.13): the minimal combat view and the two parts that follow the
--- role and the group, `auto` (*Smart*: Data/Clutter.lua's rules) or `always` (as in v1.0.0). The one place of the
+-- role and the group, `auto` (*Smart*: Data/Clutter.lua's rules) or `always` (as before M9). The one place of the
 -- defaults, the proposed answer of Q43; `focus` and `strip` are in the profiles, `minimal` is not.
 Config.VIEW_PARTS = { "auto", "always" }
 Config.VIEW_DEFAULTS = {
@@ -902,7 +902,7 @@ end
 -- Account step 9 (M9.2, SPEC-02 §3.13, SPEC-03 ZC-06): zero-clutter. `monitor.hideDelay` and `settings.view` are new,
 -- and `view.focus` and `view.strip` join the profiles: the defaults add them, in the settings and in every profile
 -- already there (with the value of its preset). No saved value changes, `monitor.show` least of all (the lesson of
--- Q32): nothing to do. A new schema only because v1.0.0 (schema 8) would find `show = "combat"` outside its enum and
+-- Q32): nothing to do. A new schema only because v0.8.0 (schema 8) would find `show = "combat"` outside its enum and
 -- write `auto` over it; with schema 9 it works read-only instead (SPEC-02 §3.4, point 4).
 -- `settings.signals` (M12.2, SPEC-02 §3.16, SPEC-09 Q54) came with no new account schema, as `ui.mobs` did for the
 -- character: only new keys, no new enumeration value. The defaults add them, in the settings and in every profile

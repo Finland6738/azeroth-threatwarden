@@ -158,3 +158,22 @@ It has no switch and turns none on: `timetopull` and `preaggro` stay off. `v1.0.
 By the owner's word `v0.20.0` is released with no visible change: the code of M20 it carries stays switched off and the
 Vigilwarden folder stays out of the package. It does not release M20 ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)):
 turning M20 on and shipping the module still wait for `v1.0.0` and the owner's word.
+
+## Update 2026-12-13: `v0.21.0`–`v0.23.0` before the in-game checks, then `v1.0.0`
+
+By the owner's decision of 2026-12-13 ([SPEC-09 Q126 and Q144](../specs/SPEC-09-risks-open-questions.md)):
+
+- **`v0.21.0` carries M20 and M21 together**, prepared in M21.R once M21.9 is done; M20 has no release of its own (M20.R
+  is closed and M21.R does its work);
+- **`v0.22.0` carries M22** (M22.R) and **`v0.23.0` carries M23** (M23.R). This is an exception to point 1: from here the
+  minor number is no longer the milestone's;
+- the three releases have the owner's go-ahead: each `.R` step runs when its milestone's steps are done, without waiting
+  for another word;
+- the in-game checks and probes (every checklist, P1–P20) run on `v0.23.0`; no release up to it waits for them, and each
+  one says what is not verified in the game;
+- **`v1.0.0` is planned with the owner only after those checks** (point 3 stands: after the full release check). It turns
+  on `timetopull` and `preaggro`;
+- which new switches are on before the checks is open: [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md).
+
+This replaces what the update of 2026-12-12 says about M20 waiting for `v1.0.0`, and the plan of `v1.1.0`–`v1.4.0` for
+M20–M23 ([SPEC-09 Q126 and Q144](../specs/SPEC-09-risks-open-questions.md), as first proposed).

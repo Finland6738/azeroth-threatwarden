@@ -9,13 +9,15 @@
   (#206); un nuovo modulo addon, **Vigilwarden**, accanto a Plateswarden; la divisione delle issue fra core, Vigilwarden
   e Plateswarden (§0); #215 non è voluta. ADR [0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md);
   decisioni [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D66–D67; domande con risposta proposta
-  [SPEC-09 Q126–Q141, Q145–Q150](SPEC-09-risks-open-questions.md); rischio R25.
+  [SPEC-09 Q126–Q141, Q145–Q151](SPEC-09-risks-open-questions.md); rischio R25.
 - Milestone: [M20](../roadmap/M20-comfort-and-coach.md) (il modulo e i comfort; i segnali nuovi del Coach sono in
   [SPEC-04 §11](SPEC-04-alerts-coach.md#11-segnali-nuovi-del-coach-m20)), [M21](../roadmap/M21-vigilwarden-proximity.md)
   (fasce, vicinanza, riposo, fantasma, clic), [M22](../roadmap/M22-vigilwarden-direction-and-group.md) (direzione e
   gruppo, **prima la fattibilità**).
-- Tutto dopo la **`v1.0.0`**: ogni parte dietro il suo interruttore, spento fino al rilascio della sua milestone; le
-  prove nel gioco e il probe dopo la `v1.0.0`; ogni rilascio sulla parola del proprietario (Q126).
+- **Versioni** (decisione del proprietario del 2026-12-13, D70, Q126): M20 e M21 escono insieme come **`v0.21.0`**
+  (M21.R), M22 come **`v0.22.0`** (M22.R), già approvate. Ogni parte sta dietro il suo interruttore, spento su `main`
+  fino a quel rilascio; quali si accendono è [Q151](SPEC-09-risks-open-questions.md). Le prove nel gioco e il probe si eseguono sulla `v0.23.0`, e la
+  `v1.0.0` si pianifica dopo.
 
 ## 0. Le issue, il modulo e lo step
 
@@ -388,7 +390,7 @@ status)*:
 
 ### 3.4 L'interruttore del modulo
 
-**`vigilwarden`** (nuovo in M20.3), spento fino a M20.R. Spento:
+**`vigilwarden`** (nuovo in M20.3), spento fino a M21.R. Spento:
 
 - `JoinModule` **rifiuta** la cartella. `Data/Vigil.lua` scrive `ns.MODULES[Vigil.MODULE] = Vigil.MODULE_API` e
   `ns.MODULE_SWITCH[Vigil.MODULE] = "vigilwarden"`; `Core/Init.lua` chiede `Features.On` di quell'interruttore quando il
@@ -403,13 +405,13 @@ eventi, non fa frame e non legge (VW-08), anche con la sua impostazione salvata 
 
 ### 3.5 Il pacchetto
 
-| Strumento | Da M20.3 | Da M20.R |
+| Strumento | Da M20.3 | Da M21.R |
 |---|---|---|
 | `tools/check_addon.py`, `tools/install_addon.py`, `Tests/run_tests.py` | conoscono **tre** cartelle | uguale |
 | `.pkgmeta` | la cartella sta in `ignore` | esce da `ignore` ed entra in `move-folders` |
 | `tools/check_package.py` | due cartelle attese; un elenco `HELD` di cartelle trattenute: se una è nello zip il controllo **fallisce** | tre cartelle attese, `HELD` vuoto |
 
-Così la `v1.0.0` non porta un modulo vuoto (Q126). Il caricatore dei test carica Vigilwarden dopo Plateswarden e un
+Così nessun rilascio prima della `v0.21.0` porta un modulo vuoto (Q126). Il caricatore dei test carica Vigilwarden dopo Plateswarden e un
 test può toglierlo (`Mock.addons`), come M14.6b.
 
 ### 3.6 Le impostazioni disattivate dicono perché (#216, M20.4)
@@ -972,7 +974,7 @@ Completata in **M21.1** (2026-12-12). È il **primo frame protetto** dell'addon.
 Completata in **M22.1** (2026-12-13). L'idea del proprietario: archi dorati con un punto centrale, uno per lato, che
 indicano da dove *potrebbero* arrivare i mob; le sue immagini restano in locale, non nel repository. **Verdetto**:
 *sinistra, destra e davanti* **non sono fattibili**; resta **un solo lato, dietro la telecamera**, costruibile come
-**ipotesi**, che si accende solo dopo **P20** ([Q149](SPEC-09-risks-open-questions.md)).
+**ipotesi** ([Q149](SPEC-09-risks-open-questions.md)), che **P20** conferma sulla `v0.23.0` (accesa o no prima: [Q151](SPEC-09-risks-open-questions.md)).
 
 ### 11.1 Fattibilità: un verdetto per ogni parte
 
@@ -990,7 +992,7 @@ gioco.
 | 3 | misurare un riquadro **nostro** ancorato alla targa | le stesse sette | la restrizione passa a chi vi è ancorato | — | — | ***non fattibile***, per lo stesso motivo |
 | 4 | vie traverse: `Intersects` e `IsMouseOver` a griglia, il puntatore, l'area cliccabile, staccare e rimisurare un riquadro | `SimpleScriptRegionAPI`, `FrameAPINamePlate` | è il divieto della riga 2, aggirato | — | — | ***rifiutate***: una restrizione del gioco non si aggira (come i segreti, SPEC-01 §6), anche se una funzionasse |
 | 5 | i settori *sinistra*, *destra*, *davanti* | la riga 2 | — | — | — | ***non fattibile***: nessun'altra fonte. `GetPlayerFacing` dice dove guarda il **personaggio**; l'angolo della telecamera non si legge e la posizione di un nemico nemmeno |
-| 6 | **dietro la telecamera** | `C_NamePlateManager.IsNamePlateUnitBehindCamera(unitToken)` → `isBehindCamera` `bool`; evento `NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED(unitTarget, isBehindCamera)` (sistema `NamePlateManager`) | né protetta, né ristretta, né segreta nel sorgente di Forever. Le targhe **del gioco** la usano già: accendono un'icona (`behindCameraIcon`) | **P20** | il fatto è **rilevato**; *potrebbe arrivare da lì* è un'**ipotesi** | ***costruibile come ipotesi***; l'interruttore aspetta P20 |
+| 6 | **dietro la telecamera** | `C_NamePlateManager.IsNamePlateUnitBehindCamera(unitToken)` → `isBehindCamera` `bool`; evento `NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED(unitTarget, isBehindCamera)` (sistema `NamePlateManager`) | né protetta, né ristretta, né segreta nel sorgente di Forever. Le targhe **del gioco** la usano già: accendono un'icona (`behindCameraIcon`) | **P20** | il fatto è **rilevato**; *potrebbe arrivare da lì* è un'**ipotesi** | ***costruibile come ipotesi***; P20 la conferma (Q151) |
 | 7 | le targhe dei mob fuori dallo schermo | il CVar `nameplateShowOffscreen`, un'opzione del gioco (`C_CVar.GetCVarBool`, sistema `CVarScripts`; il nome viene dal sorgente di Forever) | si **legge** soltanto, mai `SetCVar` (VW-04) | **P20** | rilevata | ***costruibile***: con l'opzione spenta un mob dietro può non avere una targa, e la card lo dice |
 | 8 | chi conta e quanto è grave | `Proximity.Rows()` (§6.4) | — | P19 | stimata | ***costruibile***, con la vicinanza accesa |
 
@@ -1088,7 +1090,7 @@ Chiavi nuove in `Config.VIGIL_DEFAULTS`, senza schema nuovo ([SPEC-02 §3.23](SP
 
 - Interruttore **`direction`** (M22.3), spento fino a M22.R.
 - Se **P20** dice che la funzione non risponde leggibile sulle targhe nemiche, o che nessuna targa nemica è mai *dietro*
-  anche con l'opzione accesa, la parte è ***non fattibile*** e M22.R non la accende.
+  anche con l'opzione accesa, la parte è ***non fattibile*** e una correzione la spegne prima della `v1.0.0` (Q151).
 - Se P20 trova `IsAnchoringRestricted()` **falso** sulle targhe nemiche, la riga 2 si riapre con uno step di specifica
   nuovo e una domanda al proprietario: M22.3 **non** prepara nulla per quel caso.
 
@@ -1204,7 +1206,7 @@ mouse, con un pool di 40 etichette fatte quando servono. Anteprima `vigil-group`
 - **Il Coach non cambia**: SPEC-04 §10.9 ammette per *The tank is out of range* solo `UnitInRange`, quindi la fascia non
   vi entra. Con la riga 4 quella frase probabilmente non uscirà mai su Forever: lo dice P16.
 - Interruttore **`groupdistance`** (M22.4), spento fino a M22.R. Se P20 dice che in un'istanza nessuna domanda risponde
-  sugli amici, M22.R decide con il proprietario fra il solo mondo aperto e chiudere la parte.
+  sugli amici, si decide con il proprietario, prima della `v1.0.0`, fra il solo mondo aperto e chiudere la parte.
 
 ## 13. Interruttori, moduli, eventi, costo, test per step
 
@@ -1212,18 +1214,21 @@ mouse, con un pool di 40 etichette fatte quando servono. Anteprima `vigil-group`
 
 | Interruttore | Che cosa | Nuovo in | Acceso in |
 |---|---|---|---|
-| `coachflee` | la riga del Coach *may flee* (SPEC-04 §11) | M20.2 | M20.R |
-| `coachpet` | le righe del Coach sul famiglio (SPEC-04 §11) | M20.2 | M20.R |
-| `vigilwarden` | il modulo entra (`JoinModule`), la card, `/atw vw` | M20.3 | M20.R |
-| `explain` | i motivi delle impostazioni disattivate (§3.6) | M20.4 | M20.R |
-| `cursorthreat` | la threat vicino al cursore (§4) | M20.5 | M20.R |
-| `alertflash` | il lampeggio dell'icona (§5) | M20.6 | M20.R |
-| `rangebands` | la fascia nel core (§2) | M21.3 | M21.R, con P19 |
-| `proximity` | il pannello, il segno sulla targa, la riga del fantasma (§6, §7, §9) | M21.4 | M21.R, con P19 |
+| `coachflee` | la riga del Coach *may flee* (SPEC-04 §11) | M20.2 | con il numero di P16 |
+| `coachpet` | le righe del Coach sul famiglio (SPEC-04 §11) | M20.2 | M21.R |
+| `vigilwarden` | il modulo entra (`JoinModule`), la card, `/atw vw` | M20.3 | M21.R |
+| `explain` | i motivi delle impostazioni disattivate (§3.6) | M20.4 | M21.R |
+| `cursorthreat` | la threat vicino al cursore (§4) | M20.5 | M21.R |
+| `alertflash` | il lampeggio dell'icona (§5) | M20.6 | M21.R |
+| `rangebands` | la fascia nel core (§2) | M21.3 | M21.R |
+| `proximity` | il pannello, il segno sulla targa, la riga del fantasma (§6, §7, §9) | M21.4 | M21.R |
 | `restguard` | la guardia del riposo (§8) | M21.7 | M21.R |
 | `clicktarget` | clic per il bersaglio (§10) | M21.8 | M21.R |
-| `direction` | l'arco *dietro la telecamera* (§11) | M22.3 | M22.R, con P20 |
-| `groupdistance` | la distanza dei membri (§12) | M22.4 | M22.R, con P20 |
+| `direction` | l'arco *dietro la telecamera* (§11) | M22.3 | M22.R |
+| `groupdistance` | la distanza dei membri (§12) | M22.4 | M22.R |
+
+La colonna *Acceso in* segue la proposta di [Q151](SPEC-09-risks-open-questions.md), finché il proprietario non decide; P19 e P20 vengono dopo, sulla
+`v0.23.0`.
 
 Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`, `clicktarget`, `direction` e
 `groupdistance` solo con `rangebands`; `direction` anche solo con `proximity`.
@@ -1326,12 +1331,12 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   le tre domande di portata rispondono sulle targhe nemiche fuori e dentro il combattimento, nel mondo aperto, in un
   dungeon e in un raid; se le risposte sono segrete; se il popup dell'azione bloccata appare in combattimento, e
   per quali unità (§2.5); quali oggetti di §2.3 esistono e rispondono; le distanze d'interazione per razza; le risposte da
-  fantasma, anche quella di `UnitCanAttack`. Senza risposte leggibili fuori dal combattimento M21.R non
-  accende `rangebands` né `proximity`.
+  fantasma, anche quella di `UnitCanAttack`. Senza risposte leggibili fuori dal combattimento, `rangebands` e
+  `proximity` si spengono in una correzione prima della `v1.0.0` (Q151).
 - **[probe P20]** ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p20--la-posizione-delle-targhe-sullo-schermo-e-le-portate-sugli-amici)):
   se *dietro la telecamera* risponde sulle targhe nemiche e con quale opzione del gioco; se le targhe sono davvero
   riquadri ristretti; quali domande di portata rispondono sugli amici, fuori e dentro il combattimento; quali riquadri del
-  gruppo si leggono. Decide M22.R.
+  gruppo si leggono. Decide se le due parti di M22 restano accese (Q151).
 - **[da provare in gioco, M20]** (checklist M20.7): la riga del modulo nell'elenco degli AddOns, tolta e rimessa con
   `/reload`; il tooltip sui controlli disattivati, anche sui cursori; l'etichetta su mob, targhe e modelli, con scale
   diverse dell'interfaccia e con la telecamera tenuta con il mouse; se `UPDATE_MOUSEOVER_UNIT` arriva lasciando un mob;

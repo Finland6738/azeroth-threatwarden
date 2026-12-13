@@ -13,6 +13,9 @@ it ends with the [go / no-go](#11-go--no-go-for-v100) of the final `v1.0.0`. The
 > (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames), not
 > the taint of the raid frame marks. `v1.0.0-rc.1` is out as a pre-release; `v1.0.0` is **not tagged**.
 
+> **2026-12-13:** run this check, the probe (P1–P20) and every checklist on **`v0.23.0`** or a later fix of it; `v1.0.0`
+> is planned with the owner after them ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)).
+
 > **2026-12-01:** `v1.0.0` comes after all the milestones ([SPEC-09 Q55](../specs/SPEC-09-risks-open-questions.md)):
 > test the latest `v0.N.0` and run every checklist, [M11](M11.md) and later included.
 
@@ -97,7 +100,7 @@ and changes the specifications and the code where the answers ask for it. If M0.
 | P16 | Enemy casts and whether they can be interrupted, group ranges with the tank far, enemy auras, creature types (for the tactical advice of [M17](../roadmap/M17-tactical-advice.md); its answer decides when `tactics` is turned on and the four constants of SPEC-04 §10.9) | | |
 | P17 | The mob's identity on the enemy nameplates in a fight, with a second player in the same dungeon pull and the pair notes (for the call icons of [M18](../roadmap/M18-call-icons.md); its answer decides when `callicons` is turned on) | | |
 | P18 | The languages and fonts of the client, with Azeroth Threatwarden installed: the window of test texts and a note for each line, on your client and, if you can, on one in another language (for the translations of [M19](../roadmap/M19-translations.md); its answer decides which languages the *Language* card offers) | | |
-| P19, open world and dungeon | Range answers on enemy nameplates, out of combat, alone in the open world and in a dungeon, with a character that has a harmful ranged spell (for the distance bands of [M21](../roadmap/M21-vigilwarden-proximity.md); its answer decides when `rangebands` and `proximity` are turned on). After `v1.0.0`: it does not block it | | |
+| P19, open world and dungeon | Range answers on enemy nameplates, out of combat, alone in the open world and in a dungeon, with a character that has a harmful ranged spell (for the distance bands of [M21](../roadmap/M21-vigilwarden-proximity.md); its answer decides whether `rangebands` and `proximity` stay on, [Q151](../specs/SPEC-09-risks-open-questions.md)) | | |
 | P19, combat trial | `/atwp run P19 combat` during a pull with a hostile and a neutral mob, and the note `popup seen` or `popup none` ([Q148](../specs/SPEC-09-risks-open-questions.md)) | | |
 | P19, interactions and ghost | `/atwp run P19 interact` with the yards noted for indices 3 and 4 and your race; the readings as a ghost | | |
 | M0.7 | `docs/spike/M0-results.md` written, specifications and code updated | | |
@@ -225,7 +228,7 @@ Any of these, still open, means **no-go**, also if you accept to release without
 |---|---|
 | Outcome (**go** / **go, not verified** / **release candidate** / **no-go**) | *not run* |
 | Items of section 5 closed (of 12) | |
-| Probe run (P1–P18; P19 after `v1.0.0`) | |
+| Probe run (P1–P20) | |
 | Checklists run | |
 | What is still not verified | everything, as of today |
 | Date | |

@@ -17,9 +17,9 @@ the group distance as a band, never a number from `UnitPosition`.
 | Part | Verdict of M22.1 |
 |---|---|
 | Direction: left, right, ahead | **not feasible**: the game does not let addons measure where a nameplate sits on the screen |
-| Direction: behind the camera | buildable as a **hypothesis** (M22.3), switched on only with P20 |
-| Group distance, out of combat | buildable as a band (M22.4), waits for P20 |
-| Group distance, in combat | helpful spells only: a wide band for healers, nothing for characters without one; waits for P20 |
+| Direction: behind the camera | buildable as a **hypothesis** (M22.3); P20 confirms it on `v0.23.0` |
+| Group distance, out of combat | buildable as a band (M22.4); P20 confirms it on `v0.23.0` |
+| Group distance, in combat | helpful spells only: a wide band for healers, nothing for characters without one; P20 confirms it |
 
 > **Feasibility first.** The addon cannot read enemy positions. The only candidate source for a side was the screen
 > position of a mob's **nameplate**, and the game has refused that measure to addons since 2019 (SPEC-11 §11.1). What is
@@ -29,8 +29,10 @@ the group distance as a band, never a number from `UnitPosition`.
 > proposals (gold arcs, red and green) are kept locally, not in the repository; the review notes are in
 > [SPEC-09 Q133](../specs/SPEC-09-risks-open-questions.md).
 >
-> **After `v1.0.0`.** Built behind switches, **off** on `main`; P20 written offline in M22.2 and run after `v1.0.0`;
-> M22.R only with the answer of P20 and the owner's word. Proposed version **`v1.3.0`**, after `v1.2.0` (Q126).
+> **Version (owner's decision of 2026-12-13,** [SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)**).** Built
+> behind switches, **off** on `main`; M22 comes out as **`v0.22.0`**, prepared in M22.R with the owner's go-ahead. P20 is
+> written offline in M22.2 and run on `v0.23.0`, so the release does not wait for it; which switches M22.R turns on is
+> [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md). This replaces *after `v1.0.0`*, `v1.3.0`.
 
 | Step | Model | Effort |
 |---|---|---|
@@ -39,11 +41,12 @@ the group distance as a band, never a number from `UnitPosition`.
 | M22.3 The direction indicator | Sonnet | high |
 | M22.4 The distance of group members (low priority) | Sonnet | high |
 | M22.5 In-game checklist M22 | Sonnet | low |
-| M22.R Release preparation `v1.3.0` (waits for `v1.2.0` and P20) | Sonnet | medium |
+| M22.R Release preparation `v0.22.0` | Sonnet | medium |
 
 **Switches** ([SPEC-11 §13.1](../specs/SPEC-11-vigilwarden.md#131-interruttori)): `direction` (M22.3) and
-`groupdistance` (M22.4), **off** until M22.R. If M22.1 or P20 ends a part with *not feasible*, its steps get a *Not
-done: not feasible* note and its switch is never created.
+`groupdistance` (M22.4), **off** until M22.R. If M22.1 ends a part with *not feasible*, its steps get a *Not done:
+not feasible* note and its switch is never created. If P20 later does (on `v0.23.0`), a fix switches the part off before
+`v1.0.0`.
 
 ### M22.1 — Feasibility of the direction indicator and the group distance
 - Branch: `step/m22-1-feasibility`
@@ -80,12 +83,12 @@ done: not feasible* note and its switch is never created.
 - Tests: the probe's own checks and its mock run (plate frames restricted, not restricted, forbidden and erroring;
   behind the camera readable, secret and missing, with the off-screen option on and off; friends' answers in and out of
   combat; the group frames, compact and classic).
-- Real client: P20 itself, run by the owner after `v1.0.0`.
+- Real client: P20 itself, run by the owner on `v0.23.0`.
 
 ### M22.3 — The direction indicator
 - Branch: `step/m22-3-direction`
 - Session: Sonnet, high
-- Depends on: M22.1, M21.4 (and P20's verdict for the release)
+- Depends on: M22.1, M21.4
 - Spec: SPEC-11 §11, §13; SPEC-02 §3.23; SPEC-09 Q133, Q149
 - ***Not done: not feasible*** (M22.1, 2026-12-13): the arcs *left*, *right* and *ahead*. The game refuses addons the
   screen position of a nameplate, and no other source says the side (SPEC-11 §11.1). They close here with no code; only
@@ -105,13 +108,14 @@ done: not feasible* note and its switch is never created.
 ### M22.4 — The distance of group members (low priority)
 - Branch: `step/m22-4-group-distance`
 - Session: Sonnet, high
-- Depends on: M22.1, M21.3 (and P20's verdict for the release)
+- Depends on: M22.1, M21.3
 - Spec: SPEC-11 §12, §13; SPEC-02 §3.23; ADR 0021; SPEC-09 Q134, Q150
 - Scope: the switch `groupdistance` (off); the friendly questions of `Data/RangeBands.lua` (helpful spells, items,
   interaction; in combat the spells only, never `UnitInRange`, whose answer is secret); `Data/GroupRange.lua` (pure, 2 Hz);
   `Compat.RaidFrames.Collect` with the classic party frames on request; in Vigilwarden `UI/GroupRange.lua`, a small label
   overlaid on the game's party and raid frames (never touched), for healers and tanks, off by default; two settings and
-  locale keys; the wiki. If P20 says *not feasible* in instances, M22.R stops it at the open world or closes it.
+  locale keys; the wiki. If P20 (run on `v0.23.0`) says *not feasible* in instances, the owner chooses before `v1.0.0`
+  between the open world only and closing the part.
 - Done when:
   - [ ] Each member's label is a band or *?*, never a number from `UnitPosition`; in combat no item or interaction
     question reaches the game; the game's frames are only overlaid; the heatmap does not change.
@@ -127,17 +131,16 @@ done: not feasible* note and its switch is never created.
   checklists index.
 - Done when:
   - [ ] `M22.md` covers every *Real client* line of M22.2–M22.4.
-- Real client: the checklist is for the owner to run, after `v1.0.0`.
+- Real client: the checklist is for the owner to run, on `v0.23.0`.
 
-### M22.R — Release preparation `v1.3.0`
-- Branch: `chore/release-v1.3.0`
+### M22.R — Release preparation `v0.22.0`
+- Branch: `chore/release-v0.22.0`
 - Session: Sonnet, medium
-- Depends on: M22.5, the tag `v1.2.0`, **the answer of P20** and the owner's word
-- Spec: SPEC-08 §6, P20; ADR 0014; `docs/RELEASING.md`
-- Scope: each part's switch on only with its P20 verdict *supported* (or *partially* for that part) and the owner's
-  word; changelog promoted to `1.3.0`; READMEs, wiki and the CurseForge draft; the dry run (with `--long`), then the tag
-  `v1.3.0` and its GitHub Release. With both parts *not feasible*, no release: the milestone closes and the issues are
-  closed as *not planned*.
+- Depends on: M22.5 and the tag `v0.21.0`. No other word: the owner gave the go-ahead on 2026-12-13
+- Spec: SPEC-08 §6; SPEC-11 §13.1; ADR 0014; `docs/RELEASING.md`; SPEC-09 Q126, Q151
+- Scope: the switches as [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md) says (its proposed answer until the owner decides otherwise: `direction` and
+  `groupdistance` on), with `SHIPPED_ON`; changelog promoted to `0.22.0`, saying what is not verified in the game;
+  READMEs, wiki and the CurseForge draft; the dry run (with `--long`), then the tag `v0.22.0` and its GitHub Release.
 - Done when:
-  - [ ] The switches match the answers of P20, and either the tag `v1.3.0` and its GitHub Release exist or the
-    milestone is closed as not feasible.
+  - [ ] The switches match Q151, the release notes say what is not verified in the game, the checks and the dry run are
+    green, and the tag `v0.22.0` and its GitHub Release exist.

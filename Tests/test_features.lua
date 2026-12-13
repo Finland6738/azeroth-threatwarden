@@ -10,15 +10,14 @@ local function A() return AzerothThreatwarden end
 -- and Coach; M4.R: recording and report; M5.R: timeline and replay;
 -- M6.R: analytics and export; M7.R: multi-target; M8.R: profiles, heatmap and accessibility). `zeroclutter` (M9.2) stays
 -- on from v0.9.0 (owner's decision of 2026-11-30, ADR 0014). `aggrolost` (M10.2) on from v0.10.0
--- (owner's decision of 2026-11-30, ADR 0014). `timetopull` (M11.2) stays off until M11.R (v1.3.0, after v1.0.0).
+-- (owner's decision of 2026-11-30, ADR 0014). `timetopull` (M11.2) stays off until v1.0.0.
 -- `rolesignals` (M12.2) on from v0.12.0 (M12.R). `plates` (M14.3) and `preaggro` (M13.3) ship off in v0.14.0
 -- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13. `classadvice`
 -- (M16.3) is on from v0.16.0 (M16.R, owner's decision of 2026-12-06, SPEC-09 Q90), before the answer of P15; `tactics`
 -- (M17.3) from v0.17.0 (M17.R, owner's decision of 2026-12-07, SPEC-09 Q106), before the answer of P16; `callicons`
 -- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17. `coachflee` and
--- `coachpet` (M20.2) stay off until M20.R (v1.1.0), and `coachflee` only with the number of *humanoid* of P16; so does
--- `vigilwarden` (M20.3). `rangebands` (M21.3) and `proximity` (M21.4) stay off until M21.R (v1.2.0), with the
--- answer of P19.
+-- `coachpet` (M20.2), `vigilwarden` (M20.3), `rangebands` (M21.3) and `proximity` (M21.4) stay off until M21.R
+-- (v0.21.0), and `coachflee` until P16 gives the number of *humanoid* (SPEC-09 Q151).
 local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "classadvice", "coach", "coachflee", "coachpet", "cursorthreat", "explain", "export", "heatmap",
 	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }

@@ -7,8 +7,8 @@ How a version of Azeroth Threatwarden is built and published. The workflow is
 [release.yml](../.github/workflows/release.yml); the decisions are in
 [ADR 0014](adr/0014-one-version-per-milestone-and-feature-switches.md) (versions and switches) and
 [ADR 0005](adr/0005-embedded-ace3-savedvariables-and-schema-versions.md) (embedded libraries). The first release
-was `v0.1.0`; the latest is `v0.20.0`. The milestone tags `v0.<N>.0` have the owner's standing approval; any other tag
-(a fix, a pre-release) is asked first, and only the owner adds secrets. Development steps create no tags.
+was `v0.1.0`; the latest is `v0.20.0`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
+`v0.22.0` and `v0.23.0`, have the owner's standing approval; any other tag (a fix, a pre-release) is asked first, and only the owner adds secrets. Development steps create no tags.
 
 **At a glance:** a tag on `main` → the *Release* workflow checks what the package will hold → the BigWigs packager
 builds the zip with the pinned libraries → the zip itself is checked → a GitHub Release is created with the changelog
@@ -40,7 +40,10 @@ section of that version → CurseForge, only once it is set up.
 | `v0.18.0` | call icons (M18); `callicons` on ([SPEC-09 Q112](specs/SPEC-09-risks-open-questions.md)) |
 | `v0.19.0` | the interface in 25 languages (M19), no switch ([SPEC-09 Q123](specs/SPEC-09-risks-open-questions.md)) |
 | `v0.20.0` | no visible change: M20 built and switched off, the Vigilwarden module not in the package (owner's word of 2026-12-12) |
-| `v1.0.0` | when every planned milestone is done (M13 included), after the full release check |
+| `v0.21.0` | M20 and M21 in one release: the Vigilwarden module enters the package (M21.R; switches: [SPEC-09 Q151](specs/SPEC-09-risks-open-questions.md)) |
+| `v0.22.0` | M22, direction and group (M22.R) |
+| `v0.23.0` | M23, a Settings switch for every feature (M23.R); the in-game checks and probes run on it |
+| `v1.0.0` | planned with the owner after the in-game checks on `v0.23.0`, after the full release check |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.
 
@@ -59,7 +62,7 @@ Pushing a tag `vMAJOR.MINOR.PATCH` (optionally with a pre-release suffix) starts
    `LICENSE` kept, development code switched off; two folders at the top of the zip, the addon `AzerothThreatwarden/`
    and its module `AzerothThreatwarden_Plateswarden/` (`move-folders` of `.pkgmeta`,
    [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)), the module in every package, inert
-   while the `plates` switch is off (on from `v0.15.0`). The module `AzerothThreatwarden_Vigilwarden/` is held back until M20.R
+   while the `plates` switch is off (on from `v0.15.0`). The module `AzerothThreatwarden_Vigilwarden/` is held back until M21.R
    ([SPEC-09 Q126](specs/SPEC-09-risks-open-questions.md)): `.pkgmeta` ignores it and `tools/check_package.py` (`HELD`) fails
    if it is in the package;
 3. checks the zip itself (`tools/check_package.py --zip`) and keeps it as a workflow artifact for 14 days;

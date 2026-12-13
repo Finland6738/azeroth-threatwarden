@@ -1728,7 +1728,7 @@ Dalla revisione di GoodRange e Reach del 2026-12-10 (solo idee), issue
 stanno nel **core**, nel Coach ([SPEC-11 §0](SPEC-11-vigilwarden.md#0-le-issue-il-modulo-e-lo-step),
 [ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Completata in **M20.1** (2026-12-12).
 Costruite in [M20.2](../roadmap/M20-comfort-and-coach.md) (2026-12-12) dietro gli interruttori **`coachflee`** (Y1) e
-**`coachpet`** (Y2, Y3), spenti fino a M20.R; risposte proposte in
+**`coachpet`** (Y2, Y3), spenti fino a M21.R (`v0.21.0`; `coachflee` anche dopo, finché manca il numero di P16, [Q151](SPEC-09-risks-open-questions.md)); risposte proposte in
 [SPEC-09 Q139, Q140, Q145](SPEC-09-risks-open-questions.md).
 
 Che cosa c'è già sul famiglio: il famiglio è una riga dell'elenco come le altre unità; l'avviso `pet` (§1.2) dice *Your
@@ -1927,7 +1927,7 @@ Si aggiungono a §2.4, §8.6 e §10.6; le prova `test_coach_wording.lua` in **og
 
 ### 11.9 Che cosa aspetta il probe e il gioco
 
-- **[probe P16]** il numero di *umanoide* (`Abilities.CREATURE.humanoid`): senza, Y1 non si vede mai. M20.R non accende
+- **[probe P16]** il numero di *umanoide* (`Abilities.CREATURE.humanoid`): senza, Y1 non si vede mai. M21.R non accende
   `coachflee` senza quel numero.
 - **[da provare in gioco]** (checklist M20.7): se la vita dei nemici si legge in un dungeon; se un umanoide sotto il 25 %
   fugge davvero su Forever e se 8 s bastano; l'ordine di `UNIT_FLAGS` del famiglio e di `PLAYER_REGEN_DISABLED` (YC-06);

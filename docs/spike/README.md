@@ -32,7 +32,7 @@ answers on the enemy nameplates) for the distance bands of [M21](../roadmap/M21-
 > ([P17](#p17-m182)). **P18 written (M19.3)**: which languages and fonts your client has, and how each script of the
 > translations looks, in a window of test texts you look at ([P18](#p18-m193)). **P19 written (M21.2)**: whether the
 > game says *in range* or *out of range* about an enemy plate, with a trial in combat that you start yourself
-> ([P19](#p19-m212)); to run after `v1.0.0`. Nothing has been verified in the real client yet.
+> ([P19](#p19-m212)); to run on `v0.23.0`. Nothing has been verified in the real client yet.
 
 ## What the probe is
 
@@ -500,7 +500,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 10 | Enemy nameplates shown: `/atwp run P16` near mobs (outdoors), then fight a mob that casts | P16 |
 | 11 | Enemy nameplates shown: fight two or three mobs together; during the fight `/atwp run P17` | P17 |
 | 12 | With Azeroth Threatwarden installed, out of combat: `/atwp run P18`, `/atwp show P18`, a `/atwp note P18 <row> <what you see>` for each line of the window, then `/atwp run P18` again; on a client in another language too, if you can | P18 |
-| 13 | After `v1.0.0`. Enemy nameplates shown, out of combat, near hostile and neutral mobs: `/atwp run P19`; `/atwp run P19 interact`, walk up to a neutral mob and note the yards; pull a hostile and a neutral mob, `/atwp run P19 combat` during the fight, then `/atwp note P19 popup none` (or `seen`). If you die near mobs, `/atwp run P19` as a ghost next to them | P19 |
+| 13 | Enemy nameplates shown, out of combat, near hostile and neutral mobs: `/atwp run P19`; `/atwp run P19 interact`, walk up to a neutral mob and note the yards; pull a hostile and a neutral mob, `/atwp run P19 combat` during the fight, then `/atwp note P19 popup none` (or `seen`). If you die near mobs, `/atwp run P19` as a ghost next to them | P19 |
 
 ### Party (open world, 2–5 players)
 
@@ -515,7 +515,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 7 | Near a group of mobs: `/atwp run P14`; then `/atwp run P14 hide`, click a hidden plate, pull them while the trial runs | P14 |
 | 8 | `/atwp run P15` out of combat; in a fight `/atwp run P15 watch` and use a tool of the table | P15 |
 | 9 | With a tank in the group, outdoors: `/atwp run P16`, pull mobs that cast; out of combat walk away from the tank until the game shows them out of range, then `/atwp note P16 tank far` | P16 |
-| 10 | After `v1.0.0`, optional: out of combat near a group of mobs `/atwp run P19` | P19 |
+| 10 | Optional: out of combat near a group of mobs `/atwp run P19` | P19 |
 
 ### Dungeon (5-player instance)
 
@@ -530,7 +530,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 7 | Before a pull `/atwp run P15`; on trash and again during the boss `/atwp run P15 watch` and use a tool of the table; once `/atwp run P15 draw` with the tool on cooldown | P15 |
 | 8 | Before a pull with casters `/atwp run P16`, then pull; interrupt a cast if you can; after it `/atwp note P16 lock same` (or `differs`); once out of combat walk away from the tank and `/atwp note P16 tank far`; a boss fight too | P16 |
 | 9 | With a second player who has the probe: in the middle of three trash pulls and of a boss, both `/atwp run P17`, then both `/atwp note P17 pair A` (B, C, D for the next ones); after the pull compare the two `run … pair A` lines and both write `/atwp note P17 pair A same` (or `differs`) | P17 |
-| 10 | After `v1.0.0`: before two or three pulls, out of combat, stop a few seconds near the mobs and `/atwp run P19`; in one pull `/atwp run P19 combat` during the fight, then `/atwp note P19 popup none` (or `seen`) | P19 |
+| 10 | Before two or three pulls, out of combat, stop a few seconds near the mobs and `/atwp run P19`; in one pull `/atwp run P19 combat` during the fight, then `/atwp note P19 popup none` (or `seen`) | P19 |
 | 11 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`, `P15`, `P16`, `P17`, `P19`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
 
 ### Raid
@@ -546,7 +546,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 7 | Optional: during a fight `/atwp run P15 watch` and use a tool of the table | P15 |
 | 8 | Optional: before a pull `/atwp run P16`; once out of combat away from the tank, `/atwp note P16 tank far` (the range answer in a raid decides one constant) | P16 |
 | 9 | Optional: during a fight with several mobs `/atwp run P17` (with a second player and a pair note, as in the dungeon, if you can) | P17 |
-| 10 | Optional, after `v1.0.0`: before a pull `/atwp run P19`; during a fight `/atwp run P19 combat` and the popup note | P19 |
+| 10 | Optional: before a pull `/atwp run P19`; during a fight `/atwp run P19 combat` and the popup note | P19 |
 
 ### Battleground (optional)
 
@@ -576,7 +576,8 @@ P18 has its row too; its answer decides M19.R: a language whose line has `boxes`
 taken off the *Language* card, Chinese and Korean are not selectable where the game's font does not load, and an
 `apart` line goes back to the owner ([M19](../roadmap/M19-translations.md),
 [SPEC-08 §11](../specs/SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19)).
-P19 has its row too; its answer decides M21.R: the distance bands and the proximity panel are turned on only if P19 is
-`supported` (or, on the owner's choice, `partial`, with what answers); if it is `not supported`, no switch of M21 is
-turned on and SPEC-11 says why ([M21](../roadmap/M21-vigilwarden-proximity.md),
+P19 has its row too. It runs on `v0.23.0`, after the distance bands and the proximity panel came out with `v0.21.0`
+([SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md)): they stay on if P19 is `supported` (or, on the owner's
+choice, `partial`, with what answers); if it is `not supported`, a fix turns the switches of M21 off before `v1.0.0` and
+SPEC-11 says why ([M21](../roadmap/M21-vigilwarden-proximity.md),
 [SPEC-11 §14](../specs/SPEC-11-vigilwarden.md#14-che-cosa-aspetta-il-probe-e-il-gioco)).

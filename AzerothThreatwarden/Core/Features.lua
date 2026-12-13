@@ -63,34 +63,34 @@
 --   coachflee        the Coach's rule Y1 *may flee* (SPEC-04 §11): a followed humanoid with little readable health
 --                    (Data/CoachSigns.lua; the health of an enemy is read only for it). Effective only with `coach`
 --                    (Features.CoachFlee) and, before P16 gives the number of *humanoid*, never shown; off, nothing is
---                    read or registered for it and the Coach is that of v1.0.0   M20.2, off until M20.R (v1.1.0)
+--                    read or registered for it and the Coach is that of v0.19.0   M20.2, off until P16 gives that number (SPEC-09 Q151)
 --   coachpet         the Coach's rules Y2 *your pet may have pulled* and Y3 *a mob is on your pet* (SPEC-04 §11):
 --                    the pet's combat, mode and target (Data/CoachSigns.lua). Effective only with `coach`
---                    (Features.CoachPet); off, no game event is registered for it and the Coach is that of v1.0.0
---                    M20.2, off until M20.R (v1.1.0)
+--                    (Features.CoachPet); off, no game event is registered for it and the Coach is that of v0.19.0
+--                    M20.2, off until M21.R (v0.21.0)
 --   vigilwarden      Vigilwarden (SPEC-11 §3, ADR 0031), the module addon AzerothThreatwarden_Vigilwarden: it joins the core
 --                    (Data/Vigil.lua), its card, /atw vw, the *Vigilwarden* section of /atw debug. Each of its parts has a
 --                    switch of its own, asked together with this one (Vigil.PartOn, Vigil.Available); off, the core refuses
 --                    the module (ns.MODULE_SWITCH) and nothing of it exists; the keys settings.vigil.* exist anyway
---                    M20.3, off until M20.R (v1.1.0)
+--                    M20.3, off until M21.R (v0.21.0)
 --   explain          disabled settings explain why (SPEC-11 §3.6): the part *explain* of Vigilwarden gives the reason of a
 --                    disabled control (UI/SettingsWhy.lua). Effective only with `vigilwarden`; off, no line is added
---                    anywhere and no card has its switch   M20.4, off until M20.R (v1.1.0)
+--                    anywhere and no card has its switch   M20.4, off until M21.R (v0.21.0)
 --   cursorthreat     your threat near the cursor (SPEC-11 §4): the part *cursor* of Vigilwarden draws it from
 --                    Data/MouseThreat.lua. Effective only with `vigilwarden`; off, no label, event, tick or read, and no
---                    card has its controls   M20.5, off until M20.R (v1.1.0)
+--                    card has its controls   M20.5, off until M21.R (v0.21.0)
 --   alertflash       the game icon flashes on critical alerts (SPEC-11 §5): the part *flash* of Vigilwarden
 --                    (UI/AlertFlash.lua). Effective only with `vigilwarden`; off, no ALERT_RAISED listener, no call and no
---                    card has its switch   M20.6, off until M20.R (v1.1.0)
+--                    card has its switch   M20.6, off until M21.R (v0.21.0)
 --   rangebands       the distance bands to enemies (SPEC-11 §2, ADR 0031): Data/RangeBands.lua, built only from the
 --                    game's yes-or-no range answers, and the *Range bands* section of /atw debug. Nothing is shown: the
 --                    panel is Vigilwarden's (`proximity`, M21.4-M21.5); off, no range question is asked, no event is
---                    registered and no debug section is made (RB-09)   M21.3, off until M21.R (v1.2.0, with P19)
+--                    registered and no debug section is made (RB-09)   M21.3, off until M21.R (v0.21.0)
 --   proximity        the mobs near their estimated aggro radius, out of combat (SPEC-11 §6): the rows of Data/Proximity.lua
 --                    (the consumer "vigil" of the plate registry), the *Proximity* section of /atw debug; from M21.5
 --                    Vigilwarden's panel, from M21.6 the mark on a plate, from M21.7 the line of a ghost. Effective only
 --                    with `vigilwarden` and `rangebands` (Features.Proximity); off, no event, no tick, nothing is read and
---                    no section is made; the keys settings.vigil.* exist anyway   M21.4, off until M21.R (v1.2.0, with P19)
+--                    no section is made; the keys settings.vigil.* exist anyway   M21.4, off until M21.R (v0.21.0)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

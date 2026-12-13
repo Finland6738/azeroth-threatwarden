@@ -15,7 +15,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M5** | [M5-timeline-replay.md](M5-timeline-replay.md) | Threat Timeline and Threat Replay | 6 + R | `v0.5.0` |
 | **M6** | [M6-analytics-export.md](M6-analytics-export.md) | Descriptive metrics, comparison, export | 6 + R | `v0.6.0` |
 | **M7** | [M7-multi-target.md](M7-multi-target.md) | Several mobs and the dungeon focus, a **conditional go** before M0 (reads what the client allows, D21) | 5 + R | `v0.7.0` |
-| **M8** | [M8-profiles-polish.md](M8-profiles-polish.md) | Role profiles, heatmap, accessibility, translations, CurseForge page | 8 + R | `v0.8.0`, then `v1.0.0` |
+| **M8** | [M8-profiles-polish.md](M8-profiles-polish.md) | Role profiles, heatmap, accessibility, translations, CurseForge page | 8 + R | `v0.8.0` (`v1.0.0` after the in-game checks) |
 | **M9** | [M9-zero-clutter.md](M9-zero-clutter.md) | Zero-clutter: show in combat, hide what the role or group does not need, minimal combat view (idea E) | 5 + R | `v0.9.0` |
 | **M10** | [M10-aggro-lost.md](M10-aggro-lost.md) | "Why did we lose aggro?": the *Aggro lost* card from the recorded samples (idea D) | 5 + R | `v0.10.0` |
 | **M11** | [M11-time-to-pull.md](M11-time-to-pull.md) | Time-to-Pull per mob in the Dungeon Focus, for every probe outcome (idea A) | 5 + R | `v0.11.0` |
@@ -27,20 +27,29 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M17** | [M17-tactical-advice.md](M17-tactical-advice.md) | Tactical advice, **feasibility first**: control, interrupt and silence with known abilities | 6 + R | `v0.17.0` |
 | **M18** | [M18-call-icons.md](M18-call-icons.md) | Call icons, **feasibility first**: an icon of our own on each mob a non-tank took from the tank, the same for everyone with the addon, with a glossary to call it | 7 + R | `v0.18.0` |
 | **M19** | [M19-translations.md](M19-translations.md) | Interface translations, **feasibility first**: every feasible language of the owner's 28, machine-translated and marked for native review, a font per script; Thai, Hebrew, Arabic and Hindi excluded | 10 + R | `v0.19.0` |
-| **M20** | [M20-comfort-and-coach.md](M20-comfort-and-coach.md) | Comfort and Coach: *may flee* and the pet's signals in the Coach; the module **Vigilwarden** with disabled settings that say why, your threat near the cursor and the taskbar flash | 7 + R | `v1.1.0` (planned) |
-| **M21** | [M21-vigilwarden-proximity.md](M21-vigilwarden-proximity.md) | Vigilwarden proximity: the distance band in the core (probe P19), the mobs near their estimated aggro radius, the plate mark, the rest guard, the ghost line, click to target | 9 + R | `v1.2.0` (planned) |
-| **M22** | [M22-vigilwarden-direction-and-group.md](M22-vigilwarden-direction-and-group.md) | Vigilwarden direction and group, **feasibility first** (done, M22.1): a hint when a mob near its aggro radius is behind the camera (a hypothesis; left, right and ahead are not feasible) and the band of group members (probe P20) | 5 + R | `v1.3.0` (planned) |
-| **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: one on/off switch per player-facing feature in Settings, off means no events and no cost, per profile | 6 + R | `v1.4.0` (planned) |
+| **M20** | [M20-comfort-and-coach.md](M20-comfort-and-coach.md) | Comfort and Coach: *may flee* and the pet's signals in the Coach; the module **Vigilwarden** with disabled settings that say why, your threat near the cursor and the taskbar flash | 7 + R | `v0.21.0` (planned, with M21) |
+| **M21** | [M21-vigilwarden-proximity.md](M21-vigilwarden-proximity.md) | Vigilwarden proximity: the distance band in the core (probe P19), the mobs near their estimated aggro radius, the plate mark, the rest guard, the ghost line, click to target | 9 + R | `v0.21.0` (planned) |
+| **M22** | [M22-vigilwarden-direction-and-group.md](M22-vigilwarden-direction-and-group.md) | Vigilwarden direction and group, **feasibility first** (done, M22.1): a hint when a mob near its aggro radius is behind the camera (a hypothesis; left, right and ahead are not feasible) and the band of group members (probe P20) | 5 + R | `v0.22.0` (planned) |
+| **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: one on/off switch per player-facing feature in Settings, off means no events and no cost, per profile | 6 + R | `v0.23.0` (planned) |
 
 ```mermaid
 flowchart LR
   M0[M0 Probe] --> M1[M1 Foundations] --> M2[M2 Threat Monitor] --> M3[M3 Alerts and Coach] --> M4[M4 Recording and report = MVP]
-  M4 --> M5[M5 Timeline and Replay] --> M6[M6 Analytics and export] --> M7[M7 Multi-target] --> M8[M8 Profiles and polish] --> V1[v1.0.0]
-  V1 --> M9[M9 Zero-clutter] --> M10[M10 Aggro lost] --> M11[M11 Time-to-Pull] --> M12[M12 Role signals] --> M13[M13 Pre-aggro]
+  M4 --> M5[M5 Timeline and Replay] --> M6[M6 Analytics and export] --> M7[M7 Multi-target] --> M8[M8 Profiles and polish]
+  M8 --> M9[M9 Zero-clutter] --> M10[M10 Aggro lost] --> M11[M11 Time-to-Pull] --> M12[M12 Role signals] --> M13[M13 Pre-aggro]
   M13 --> M14[M14 Nameplates] --> M15[M15 Threat on the nameplates] --> M16[M16 Class-aware advice] --> M17[M17 Tactical advice]
-  M17 --> M18[M18 Call icons] --> M19[M19 Translations] --> V1F[v1.0.0]
-  V1F --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M23[M23 Feature switches]
+  M17 --> M18[M18 Call icons] --> M19[M19 Translations]
+  V1F[v1.0.0]
+  M19 --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M23[M23 Feature switches]
+  M23 --> CHECKS[In-game checks on v0.23.0] --> V1F
 ```
+
+**2026-12-13 (versions):** by the owner's decision M20 and M21 come out together as `v0.21.0` (prepared in M21.R; M20
+has no release of its own), M22 as `v0.22.0` and M23 as `v0.23.0`. The three releases have the go-ahead: each `.R` step
+runs when its milestone's steps are done, without waiting for another word. The in-game checks and probes (P1–P20) run
+on `v0.23.0`, and `v1.0.0` is planned with the owner after them
+([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md), update of 2026-12-13). Which switches are on
+is [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md). This replaces the order and the numbers of the entry of 2026-12-10 below.
 
 **2026-12-10 (ideas #206–#217):** the owner approved distance bands to enemies from the game's range answers and a
 new companion module, **Vigilwarden**, and split the issues between the core, Vigilwarden and Plateswarden

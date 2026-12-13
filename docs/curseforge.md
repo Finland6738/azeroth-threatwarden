@@ -30,6 +30,9 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
+> **2026-12-13:** next come `v0.21.0`, `v0.22.0` and `v0.23.0`; the in-game checks run on `v0.23.0`, and the final
+> `1.0.0` is planned after them.
+
 > **2026-12-12:** the latest release is now `v0.20.0`, which changes nothing in the game (M20 is switched off); the
 > description below is the one of `v0.19.0` and stays true.
 

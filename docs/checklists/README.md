@@ -4,7 +4,8 @@ The offline tests prove that the code agrees with our assumptions about the clie
 client agrees with the code. Each milestone ends with one, `M<N>.md`, written in its last step and run by the owner in
 WoW Forever ([SPEC-08 §4](../specs/SPEC-08-quality-probe-release.md#4-prove-nel-client)); `release.md` is the full check
 before `v1.0.0`: it gathers the package, the saved data, the probe, every checklist and the Definition of Done, and
-ends with the go / no-go for `v1.0.0`. Results are reported with the *In-game test report* issue form.
+ends with the go / no-go for `v1.0.0`. By the owner's decision of 2026-12-13 they are all run on `v0.23.0`. Results are
+reported with the *In-game test report* issue form.
 
 | Checklist | Milestone | State |
 |---|---|---|
@@ -26,7 +27,7 @@ ends with the go / no-go for `v1.0.0`. Results are reported with the *In-game te
 | [M16.md](M16.md) | M16 Class-aware advice | written, **not run yet** (the `classadvice` switch is on from `v0.16.0`; with check P15 of the probe) |
 | [M17.md](M17.md) | M17 Tactical advice | written, **not run yet** (the `tactics` switch is on from `v0.17.0`; needs the Plateswarden plates; with check P16 of the probe) |
 | [M18.md](M18.md) | M18 Call icons | written, **not run yet** (the `callicons` switch is on from `v0.18.0`; needs a second player and the Plateswarden plates; with check P17 of the probe) |
-| [M19.md](M19.md) | M19 Interface translations | written, **not run yet** (no switch; with check P18 of the probe; after `v1.0.0`) |
-| [M20.md](M20.md) | M20 Coach signals and Vigilwarden | written, **not run yet** (six switches, all off: on in the installed copy; *may flee* needs check P16 of the probe; after `v1.0.0`) |
+| [M19.md](M19.md) | M19 Interface translations | written, **not run yet** (no switch; with check P18 of the probe; on `v0.23.0`) |
+| [M20.md](M20.md) | M20 Coach signals and Vigilwarden | written, **not run yet** (six switches, off until `v0.21.0`; *may flee* needs check P16 of the probe; on `v0.23.0`) |
 | [abilities.md](abilities.md) | M16 The ability table, class by class | written, **not run yet** (the `classadvice` switch is on from `v0.16.0`; with check P15 of the probe) |
 | [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (needed for the final `v1.0.0`; `v1.0.0-rc.1` is out, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)) |

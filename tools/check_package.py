@@ -19,7 +19,7 @@ The package has two folders since M14.6b (ADR 0026): the addon AzerothThreatward
 AzerothThreatwarden_Plateswarden/ (the drawn plates, which the player can untick in the AddOns list); the module ships
 in every package, also while the `plates` switch is off (it then does nothing). The module of HELD,
 AzerothThreatwarden_Vigilwarden/ (M20.3, ADR 0031), is in the repository but must not ship: the check fails if a package
-has it. M20.R moves it from HELD to MODULES (and in .pkgmeta from `ignore` to `move-folders`), once v1.0.0 is out
+has it. M21.R moves it from HELD to MODULES (and in .pkgmeta from `ignore` to `move-folders`), for v0.21.0
 (SPEC-09 Q126).
 
 Rules: the GPL-3.0 LICENSE ships; Tests/, docs/, tools/ (with the probe), assets/, .github, Markdown files and other

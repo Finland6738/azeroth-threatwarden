@@ -27,9 +27,10 @@ or *safe* is ever shown; an empty panel says that mobs without a nameplate are n
 > both modules on. This reverses the verdict C1 of M13.1 and the rules PA-03, TF14 and TA-07 as far as bands go (their
 > dated updates point to ADR 0031); the pre-aggro count of M13 and the tactical Coach of M17 do not change.
 >
-> **After `v1.0.0`.** Built now behind switches, **off** on `main`; probe P19 is written offline in M21.2 and run by
-> the owner after `v1.0.0`; M21.R turns `rangebands` and `proximity` on only with the answer of P19 and the owner's
-> word. Proposed version **`v1.2.0`**, after `v1.1.0` ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)).
+> **Version (owner's decision of 2026-12-13,** [SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)**).** Built now
+> behind switches, **off** on `main`; **`v0.21.0`** carries M20 and M21 together and is prepared in M21.R once M21.9 is
+> done, with the owner's go-ahead. Probe P19 is written offline in M21.2 and run by the owner on `v0.23.0`, so no
+> release waits for it; which switches M21.R turns on is [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md). This replaces *after `v1.0.0`*, `v1.2.0`.
 
 | Step | Model | Effort |
 |---|---|---|
@@ -42,7 +43,7 @@ or *safe* is ever shown; an empty panel says that mobs without a nameplate are n
 | M21.7 The rest guard and the ghost line | Sonnet | high |
 | M21.8 Click a row to target the mob | Opus | high |
 | M21.9 In-game checklist M21 | Sonnet | low |
-| M21.R Release preparation `v1.2.0` (waits for `v1.1.0` and P19) | Sonnet | medium |
+| M21.R Release preparation `v0.21.0` (M20 and M21) | Sonnet | medium |
 
 **Switches** ([SPEC-11 §13.1](../specs/SPEC-11-vigilwarden.md#131-interruttori)): `rangebands` (M21.3), `proximity`
 (M21.4: the panel, the plate mark, the ghost line), `restguard` (M21.7), `clicktarget` (M21.8); all **off** until
@@ -92,7 +93,7 @@ registered and nothing is drawn.
     P19, never saves a distance, and stays never distributed.
 - Tests: the probe's own checks and its mock run (answers true, false, `nil`, secret, error, missing; the trial with
   blocked actions; a ghost).
-- Real client: P19 itself, run by the owner after `v1.0.0` (open world, a dungeon, a raid if possible; the combat
+- Real client: P19 itself, run by the owner on `v0.23.0` (open world, a dungeon, a raid if possible; the combat
   trial with the popup noted).
 - *Done (offline, 2026-12-12)*: `Checks_Ranges.lua` (in the TOC, probe version 21.2.0) with the four parts as SPEC-08
   P19 writes them, its stub, P1's census at 129 APIs, `/atwp run P19 [combat|interact]`, the notes `popup` and
@@ -239,17 +240,19 @@ registered and nothing is drawn.
   Q138) and the checklists index.
 - Done when:
   - [ ] `M21.md` covers every *Real client* line of M21.2–M21.8.
-- Real client: the checklist is for the owner to run, after `v1.0.0`.
+- Real client: the checklist is for the owner to run, on `v0.23.0`.
 
-### M21.R — Release preparation `v1.2.0`
-- Branch: `chore/release-v1.2.0`
+### M21.R — Release preparation `v0.21.0`
+- Branch: `chore/release-v0.21.0`
 - Session: Sonnet, medium
-- Depends on: M21.9, the tag `v1.1.0`, **the answer of P19** and the owner's word
-- Spec: SPEC-08 §6, P19; ADR 0014; `docs/RELEASING.md`
-- Scope: with P19 *supported* or *partially* (and the owner's word), `rangebands`, `proximity`, `restguard` and
-  `clicktarget` on, `SHIPPED_ON`; with P19 *not supported*, no switch on and SPEC-11 writes why; changelog promoted to
-  `1.2.0`; READMEs, wiki and the CurseForge draft; the dry run (with `--long`), then the tag `v1.2.0` and its GitHub
-  Release, on the owner's word.
+- Depends on: M21.9 (M20.7 is done). No tag to wait for and no other word: the owner gave the go-ahead on 2026-12-13
+- Spec: SPEC-08 §6; SPEC-11 §3.5, §13.1; ADR 0014; `docs/RELEASING.md`; SPEC-09 Q126, Q151
+- Scope: this step also does what M20.R planned. The switches as [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md) says (its proposed answer until the
+  owner decides otherwise: `coachpet`, `vigilwarden`, `explain`, `cursorthreat`, `alertflash`, `rangebands`,
+  `proximity`, `restguard`, `clicktarget` on; `coachflee` off), with `SHIPPED_ON`; the Vigilwarden folder in the release
+  package (`.pkgmeta` from `ignore` to `move-folders`, `tools/check_package.py` from `HELD` to `MODULES`); changelog
+  promoted to `0.21.0`, saying what is not verified in the game; READMEs, wiki and the CurseForge draft; the dry run
+  (with `--long`), then the tag `v0.21.0` and its GitHub Release.
 - Done when:
-  - [ ] The switches match the answer of P19, the checks and the dry run are green, and the tag `v1.2.0` and its GitHub
-    Release exist.
+  - [ ] The switches match Q151, the package has three folders, the release notes say what is not verified in the game,
+    the checks and the dry run are green, and the tag `v0.21.0` and its GitHub Release exist.

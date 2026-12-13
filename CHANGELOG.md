@@ -5,9 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Built behind switches (not in the next release)
+### Built behind switches
 
-- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, for `v1.3.0` after `v1.0.0`, behind the `timetopull`
+- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
   percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
@@ -46,7 +46,7 @@ All notable changes to this project are documented here. The format follows
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 
 - M20.2: the Coach's signs **Y1–Y3** (SPEC-04 §11), behind the new switches `coachflee` and `coachpet` (both **off**; the
-  Coach is that of `v1.0.0` until `v1.1.0`). **Y1** *May flee and bring more enemies*: a followed mob that is a humanoid
+  Coach is unchanged while they are off). **Y1** *May flee and bring more enemies*: a followed mob that is a humanoid
   by its creature-type **number** (empty until probe P16, so Y1 never shows before it), not a player, not a boss, alive,
   with readable health under a quarter; a hypothesis with no number and no confidence, once per mob and fight, for 8 s,
   with a known stun, root or slow when `tactics` is on (never an incapacitate). **Y2** *Your pet may have pulled on its
@@ -58,7 +58,7 @@ All notable changes to this project are documented here. The format follows
   recorder codes `M`, `N`, `O`. New `Data/CoachSigns.lua`, `Compat.Unit.HealthBelow` (true, false or nil, never a number),
   `Compat.Pet.Mode`, the pet in the mock client, 9 keys in the 25 languages, `COACH_SIGN_CHANGED`. Not verified in game.
 - M20.3: **Vigilwarden** as its own addon, behind the new switch `vigilwarden` (**off**) and **not in the release package**
-  until `v1.1.0` (SPEC-11 §3, SPEC-09 Q126, Q127). The folder `AzerothThreatwarden_Vigilwarden/` joins the core as
+  until `v0.21.0` (SPEC-11 §3, SPEC-09 Q126, Q127). The folder `AzerothThreatwarden_Vigilwarden/` joins the core as
   Plateswarden does, with no saved data of its own; a module can now have a switch (`ns.MODULE_SWITCH`), and while it is off
   `JoinModule` refuses the folder: no card, no line of `/atw help`, no debug section, and `/atw vw` answers *This arrives in a
   later version.* With the switch on: the *Vigilwarden* card (on/off, or how to enable the module), `/atw vw`
@@ -89,7 +89,7 @@ All notable changes to this project are documented here. The format follows
   `/atw debug`, 2 new texts in the 25 languages. Not verified in game.
 - M20.7: the in-game checklist of M20 ([docs/checklists/M20.md](docs/checklists/M20.md)): the switches in the installed
   copy, the two Coach signals, Vigilwarden in the AddOns list, the explanations, the label near the cursor, the flashing
-  icon and the open questions. For the owner, after `v1.0.0`; **not run**.
+  icon and the open questions. For the owner, on `v0.23.0`; **not run**.
 - M21.3: the **distance band** in the core (SPEC-11 §2, #206, ADR 0031), behind the new switch `rangebands` (**off**;
   nothing is shown yet). `Data/RangeBands.lua` makes a band (*beyond 10, within 20 yd*, detected) only from the game's
   yes-or-no range answers: the harmful spells of the character's book, a table of items from 5 to 45 yd and the two known
@@ -114,6 +114,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- The version order of 2026-12-13: M20 and M21 come out together as `v0.21.0`, M22 as `v0.22.0`, M23 as `v0.23.0`, each
+  with the owner's go-ahead already given; the in-game checks and probes run on `v0.23.0`, and `v1.0.0` is planned after
+  them. Whether the new functions come out switched on before those checks is the new SPEC-09 Q151, with a proposed
+  answer. Roadmap, milestone files, specifications, ADR 0014 and 0031, checklists and guides are updated; no switch,
+  release or behaviour changes.
 - M21.1: specification of the **distance bands** and of Vigilwarden's **proximity to the aggro radius** (SPEC-11 §2,
   §6–§10): the range questions (abilities, a table of items from 5 to 45 yd and two interactions per race, numbers taken
   from LibRangeCheck-3.0, MIT, credited in `docs/third-party.md`), never an exact distance or a position; which mobs count;
@@ -146,7 +151,7 @@ All notable changes to this project are documented here. The format follows
   the yards; as a ghost the readings are kept apart, with what `UnitCanAttack` and `UnitReaction` answer. It never learns
   or saves how far a mob is, casts, uses an item or takes a target: `tools/check_probe.py` checks it, and now tests those
   rules by breaking them one by one. The probe guide, the release checklist, and SPEC-08 P19 corrected (indices 3 and 4,
-  the proposed verdict as its own table). **Not run in the game**: the owner runs P19 after `v1.0.0`.
+  the proposed verdict as its own table). **Not run in the game**: the owner runs P19 on `v0.23.0`.
 
 ## [0.20.0] - 2026-12-12
 

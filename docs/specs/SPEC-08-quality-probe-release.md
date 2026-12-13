@@ -864,7 +864,7 @@ giocatore, di mob o di reame.
 
 Aggiunta nel piano di **M20–M22** (2026-12-10) per le fasce di distanza ([SPEC-11 §2](SPEC-11-vigilwarden.md#2-la-fascia-di-distanza-core-206-m21),
 [ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)); si scrive nel probe in **M21.2**, e
-si **esegue dopo la `v1.0.0`** (decisione del proprietario). Il dump (build 70170, consultato il 2026-12-10) dà
+si **esegue sulla `v0.23.0`** (decisione del proprietario del 2026-12-13). Il dump (build 70170, consultato il 2026-12-10) dà
 `C_Spell.IsSpellInRange(spellIdentifier, targetUnit)` → `inRange` *nilable* (*nil se la domanda non vale*),
 `C_Item.IsItemInRange(itemInfo, targetToken)` → `result` *nilable*,
 `CheckInteractDistance(unit, distIndex)` → `result` e nessuna previsione in `C_Secrets` per le portate; non dice se le
@@ -902,9 +902,9 @@ bersagli e **non salva mai una distanza**: registra solo il **genere** delle ris
 
 | Verdetto | Quando | Conseguenza |
 |---|---|---|
-| Supportato | fuori dal combattimento almeno incantesimi **e** oggetti rispondono leggibili sulle targhe ostili in un dungeon; nessun popup se le domande di oggetti e interazione si evitano in combattimento | M21.R accende `rangebands` e `proximity` sulla parola del proprietario |
-| Parzialmente | rispondono solo gli incantesimi, o solo nel mondo aperto, o le risposte sono a volte segrete | la fascia si costruisce con ciò che risponde (più larga); il manuale dice che cosa manca; M21.R decide con il proprietario |
-| Non supportato | nessuna domanda risponde leggibile sulle targhe ostili fuori dal combattimento | niente fasce: M21.R non accende `rangebands`, SPEC-11 lo scrive e §6–§10 restano spenti |
+| Supportato | fuori dal combattimento almeno incantesimi **e** oggetti rispondono leggibili sulle targhe ostili in un dungeon; nessun popup se le domande di oggetti e interazione si evitano in combattimento | `rangebands` e `proximity` restano accesi (M21.R li ha rilasciati prima del probe, [Q151](SPEC-09-risks-open-questions.md)) |
+| Parzialmente | rispondono solo gli incantesimi, o solo nel mondo aperto, o le risposte sono a volte segrete | la fascia si costruisce con ciò che risponde (più larga); il manuale dice che cosa manca; si decide con il proprietario prima della `v1.0.0` |
+| Non supportato | nessuna domanda risponde leggibile sulle targhe ostili fuori dal combattimento | niente fasce: una correzione spegne `rangebands` prima della `v1.0.0`, SPEC-11 lo scrive e §6–§10 restano spenti |
 
 **Proposta del verdetto** (*corretta il 2026-12-12, M21.2*), contando solo le targhe **ostili** fuori dal
 combattimento e non da fantasma: `todo` finché mancano `solo` o `dungeon`; *non supportato* se nessuna risposta, da
@@ -950,7 +950,7 @@ chiama `unitGUID` ma è un `UnitToken`: il probe passa il token.
 
 Aggiunta nel piano di **M20–M22** (2026-12-10), **riscritta in M22.1** (2026-12-13) con i verdetti di
 [SPEC-11 §11.1 e §12.1](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22); si scrive nel
-probe in **M22.2** e si esegue dopo la `v1.0.0`. La posizione di una targa **non si chiede più**: Blizzard ne vieta la
+probe in **M22.2** e si esegue sulla `v0.23.0`. La posizione di una targa **non si chiede più**: Blizzard ne vieta la
 misura agli addon dal 2019, e il probe non prova ad aggirarlo. Restano *dietro la telecamera*, la conferma del divieto, le
 domande di portata sugli amici e i riquadri del gruppo. Il probe **non muove**, non nasconde e non scrive nessun riquadro
 del gioco, non lancia, non usa oggetti, non prende bersagli, non scrive nessun CVar.
@@ -988,10 +988,11 @@ Il verdetto è **per parte**:
 | Verdetto | *behind* → `direction` | *group* e *frames* → `groupdistance` |
 |---|---|---|
 | Supportato | leggibile sulle targhe nemiche in un dungeon, con almeno un *vero* e un *falso*, e la nota dice `ok` | in un dungeon rispondono leggibili gli incantesimi utili **e** almeno un'altra domanda fuori dal combattimento, gli incantesimi anche dentro, e almeno un riquadro si legge |
-| Parzialmente | leggibile solo nel mondo aperto, o a volte segreta: M22.R decide con il proprietario | risponde solo una delle due famiglie, o solo nel mondo aperto, o solo fuori dal combattimento: la parte si ferma lì, sulla parola del proprietario |
+| Parzialmente | leggibile solo nel mondo aperto, o a volte segreta: si decide con il proprietario prima della `v1.0.0` | risponde solo una delle due famiglie, o solo nel mondo aperto, o solo fuori dal combattimento: la parte si ferma lì, sulla parola del proprietario |
 | Non supportato | mai leggibile, mai un *vero* anche con l'opzione accesa, o la nota dice `wrong`: ***non fattibile***, la parte si chiude | nessuna risposta leggibile sugli amici, o nessun riquadro: ***non fattibile***, la parte si chiude |
 
-Con tutte e due le parti *non supportate* M22 si chiude senza rilascio.
+M22 esce come `v0.22.0` prima di P20 ([Q151](SPEC-09-risks-open-questions.md)): una parte *non supportata* si spegne in una correzione prima della
+`v1.0.0`.
 
 **Proposta del verdetto** (M22.2): per parte, `todo` finché manca `dungeon` o, per *behind*, la nota; poi la tabella, dal
 basso in alto. `tools/check_probe.py` fallisce se il file di P20 nomina una misura o una via traversa su un riquadro
