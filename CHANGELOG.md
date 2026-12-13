@@ -112,6 +112,15 @@ All notable changes to this project are documented here. The format follows
   (SPEC-02 §3.22, no new schema), the Bus events, the cost limits measured against today's budgets and the tests of each
   step. Design previews `vigil-panel` and `vigil-mark` in the three themes. New SPEC-09 questions Q147 (what is on by
   default) and Q148 (no item or interaction question in combat about any unit), both accepted by the owner on 2026-12-12. No addon code changes.
+- M22.1: **feasibility of the direction indicator and of the group distance** (SPEC-11 §11–§12, one table of verdicts each).
+  Arcs for *left*, *right* and *ahead* are **not feasible**: since 2019 the game refuses to let addons measure where a
+  nameplate sits on the screen, and the addon does not work around a restriction. What is left of the idea is one yes or no
+  of the game, *behind the camera*: a **hypothesis**, out of combat, off by default, with two shapes and no promise when
+  there is no arc. The distance of group members is a band only, from helpful abilities, items and interactions, and in
+  combat from helpful abilities alone; `UnitInRange` is out, because the client marks its answer as secret. Both wait for
+  probe question P20, rewritten with its exact questions and a verdict per part (SPEC-08). Settings (SPEC-02 §3.23, no new
+  schema), Bus events, cost limits and tests for M22.2–M22.5; previews `vigil-behind` and `vigil-group`; new SPEC-09
+  questions Q149 and Q150. No addon code changes.
 
 ### Development
 

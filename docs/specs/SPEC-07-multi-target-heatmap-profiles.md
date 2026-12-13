@@ -694,6 +694,9 @@ segrete o in errore, `unknown` prima della prima raccolta (ARC-12).
   (nessun movimento sopra i riquadri del gioco; la dissolvenza dei segni allocava a ogni comparsa). Il riquadro del
   giocatore in un raid (`raidN` di `Compat.Group.RaidIndex`) è la riga `player`. Un segno si sceglie solo mentre il mob
   del modello è quello del bersaglio (`ThreatModel.mobKey == TargetTracker.mobKey`).
+- *M22.1*: la fascia dei membri del gruppo di Vigilwarden
+  ([SPEC-11 §12.4](SPEC-11-vigilwarden.md#124-le-etichette)) userà la stessa raccolta da M22.4, con un secondo argomento
+  per i riquadri classici del gruppo; la heatmap non lo passa e non cambia.
 - Oltre al cambio del roster, **anche** `COMPACT_UNIT_FRAME_PROFILES_LOADED` e `DISPLAY_CHANGED` in combattimento
   nascondono tutti i segni fino alla fine del combattimento (i riquadri possono essersi spostati e non si possono
   rileggere); fuori dal combattimento ricopiano le posizioni. La copia ogni 2 s è un tick di `Core/Scheduler.lua` a
@@ -1406,7 +1409,8 @@ e mostrarlo vorrebbe dire indovinarlo, [ADR 0003](../adr/0003-data-reliability-c
   *Aggiornato il 2026-12-10* ([ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)): la regola vale per il conteggio di M13;
   per il resto dell'addon la sostituisce RB-02 di [SPEC-11 §1.1](SPEC-11-vigilwarden.md#11-la-fascia-rb-xx-core): una **fascia** dalle
   risposte di portata si può mostrare (rilevata), una distanza esatta, una posizione, una direzione letta e una velocità
-  di un nemico mai (la direzione di SPEC-11 §11 è al più un'ipotesi dalla posizione delle targhe sullo schermo).
+  di un nemico mai (di SPEC-11 §11 resta solo *dietro la telecamera*, un'ipotesi dalla
+  risposta del gioco; la posizione delle targhe sullo schermo non si legge, M22.1).
 - **PA-04** MUST: si legge solo **fuori dal combattimento** e solo **in un gruppo** (`IsInGroup`) **o in un'istanza**
   (`IsInInstance`); da soli nel mondo aperto nulla ([Q57](SPEC-09-risks-open-questions.md)).
 - **PA-05** MUST: nulla in combattimento: a `COMBAT_STARTED` il conteggio si ferma, la riga sparisce e nulla si legge

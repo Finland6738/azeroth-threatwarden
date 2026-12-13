@@ -38,5 +38,9 @@ frame by name; the probe does not test them; the Blizzard frames already highlig
 - M8.3 built it as decided, behind the `heatmap` switch: `Compat.RaidFrames.Collect` is the only code that touches the
   frames (rawget and three reads, out of combat lockdown), the mock client logs every other touch and the tests fail on
   any; a change of the frames' layout or of the screen in combat hides the marks too. Not yet checked in the game.
+- Update 2026-12-13 (M22.1): the distance bands of group members in Vigilwarden (M22.4, SPEC-11 §12.4) will be a second
+  detached overlay under the same rules. `Compat.RaidFrames.Collect` stays the only code that touches the frames and
+  learns, on request only, the four classic party frames (`PartyFrame.MemberFrame1`–`4`, found with `rawget`; their unit is
+  in the field `unitToken`). Not verified in the game: P20.
 - See [SPEC-07 §3.3](../specs/SPEC-07-multi-target-heatmap-profiles.md#33-i-riquadri-del-raid-di-blizzard-uiraidoverlaylua)
   (Italian) and SPEC-09 R14.

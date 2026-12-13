@@ -638,7 +638,7 @@ fuori dai profili per ruolo; i predefiniti in `Config.VIGIL_DEFAULTS`, gli inter
 - Un valore sbagliato o fuori intervallo torna al predefinito; una tabella che non lo è va in `corrupt` (§3.4). *Reset
   settings* riporta tutto ai predefiniti. Togliere il modulo dalla lista AddOns non tocca le chiavi.
 - Non si salvano: la threat sul mob sotto il cursore, il suo GUID, il tempo dell'ultimo lampeggio. M21 e M22 aggiungono
-  le loro tabelle allo stesso modo.
+  le loro tabelle allo stesso modo (§3.22, §3.23).
 
 ### 3.22 Le chiavi della vicinanza (M21)
 
@@ -666,6 +666,23 @@ spenti, in `Config.VIGIL_DEFAULTS` (che oggi ha solo `enabled`, `explain`, `curs
 
 - **Nessuno schema nuovo**, come §3.21, con la stessa copia in profondità e le stesse regole sui valori sbagliati.
 - Non si salvano: fasce, raggi, stati, righe, token, il tempo da cui il giocatore è fermo, l'ultimo suono, il mob segnato.
+
+### 3.23 Le chiavi di direzione e gruppo (M22)
+
+Fissate in **M22.1** ([SPEC-11 §11.5 e §12.5](SPEC-11-vigilwarden.md#115-impostazioni-e-parte-del-modulo)), con le regole di
+§3.21 e §3.22: per **account**, fuori dai profili, in `Config.VIGIL_DEFAULTS`, **nessuno schema nuovo**. Ogni step scrive
+le sue, anche con l'interruttore spento.
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.vigil.direction` | tabella | `{}` | — | (M22.3) |
+| `settings.vigil.direction.enabled` | booleano | `false` | — | l'arco di un nemico dietro la telecamera |
+| `settings.vigil.direction.y` | intero | `-180` | −320…−80 | l'altezza dell'arco dal centro dello schermo, in punti |
+| `settings.vigil.group` | tabella | `{}` | — | (M22.4) |
+| `settings.vigil.group.enabled` | booleano | `false` | — | le fasce sui riquadri del gruppo |
+| `settings.vigil.group.dps` | booleano | `false` | — | anche con il ruolo di DPS |
+
+- Non si salvano: chi è dietro la telecamera, le fasce dei membri, i token, le posizioni copiate dei riquadri.
 
 ## 4. Sessioni registrate (schema 4, M4)
 

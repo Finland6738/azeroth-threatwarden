@@ -105,5 +105,14 @@ and Plateswarden. #215 was closed as not wanted.
   the expectation in *Context*. Point 3 is kept and made wider: in combat `Compat` asks them about **no** unit at all, a
   group member included, until P19 and P20 answer (SPEC-09 Q148). The click to target brings the addon's first protected
   frames: the panel that holds them is never anchored to another window of the addon, which would become protected too.
+- Update 2026-12-13 (M22.1): the direction of point 4 cannot be drawn from where a nameplate sits on the screen. Since
+  2019 nameplates are *restricted* frames: the client refuses to let addons measure them
+  ([Blizzard's announcement](https://eu.forums.blizzard.com/en/wow/t/56696/1)), and a frame anchored to one inherits the
+  limit. A restriction of the game is not worked around, so left, right and ahead are **not feasible**. What is left is one
+  yes-or-no answer of the game, `C_NamePlateManager.IsNamePlateUnitBehindCamera`, which the game's own plates use: a hint
+  that a mob near its estimated aggro radius is *behind the camera*, a **hypothesis**, never *behind you* (SPEC-11 §11,
+  SPEC-09 Q149). For group members (#217) the bands come from helpful spells, items and interactions, and in combat from
+  spells only; `UnitInRange` is out, because the client marks its answers as always secret (SPEC-11 §12, Q150). Both
+  parts wait for P20.
 - Not verified in the game yet: whether the range answers come on hostile nameplate units in WoW Forever, in and out
   of combat, whether they are secret, and whether the blocked-action popup appears (P19).

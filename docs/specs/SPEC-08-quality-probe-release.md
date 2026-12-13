@@ -16,7 +16,8 @@
 > P18 (lingue e font del client, per le traduzioni di M19) e §11 (le lingue dell'interfaccia) aggiunti in **M19.1**
 > (2026-12-09); P18 scritta nel probe in **M19.3** (2026-12-09).
 > P19 (domande di portata sulle targhe nemiche, per le fasce di distanza di M21) e P20 (posizione delle targhe sullo
-> schermo, per M22) aggiunte nel piano di **M20–M22** (2026-12-10); P19 scritta nel probe in **M21.2** (2026-12-12).
+> schermo, per M22) aggiunte nel piano di **M20–M22** (2026-12-10); P19 scritta nel probe in **M21.2** (2026-12-12); P20
+> riscritta in **M22.1** (2026-12-13): la posizione di una targa non si chiede più.
 
 ## 1. Probe M0
 
@@ -46,7 +47,7 @@ vengono dal dump di Forever (build 70170, consultato il 2026-11-25); il comporta
 | P17 | **L'identità del mob sulle targhe**: `UnitGUID` sulle targhe nemiche in combattimento (leggibile, segreto, `nil`) e la previsione `C_Secrets.ShouldUnitIdentityBeSecret`; la forma dei GUID e degli spawn; lo stesso token con lo stesso GUID; due giocatori nello stesso pull con le stesse icone della regola di SPEC-10 §16 (coppie numero dell'npc e icona, mai il GUID) | solo-combat, dungeon (due giocatori), raid | SPEC-10 §16, ADR 0027, M18.R | M18.2 |
 | P18 | **Lingue e font del client**: `GetLocale`, `GetAvailableLocales`, `GetOSLocale`; i file dei font del gioco che si caricano e `Enum.FontAlphabet`; una famiglia `CreateFontFamily` con una riga mista; campioni di ogni scrittura annotati dal proprietario (quadratini, ordine rovesciato, lettere non unite, a capo); i segnaposti con posizione di `string.format` | solo (un client nella lingua del proprietario e, se si può, uno di un'altra) | SPEC-08 §11, ADR 0029, M19.R | M19.3 |
 | P19 | **Domande di portata sulle targhe nemiche**: `C_Spell.IsSpellInRange`, `C_Item.IsItemInRange` e `CheckInteractDistance` sui token `nameplateN` ostili e neutrali; il genere di ogni risposta (vero, falso, `nil`, segreto, errore); il popup dell'azione bloccata o `ADDON_ACTION_BLOCKED` in combattimento; le distanze d'interazione per razza; le risposte da fantasma | solo, party, dungeon, raid, fuori e dentro il combattimento, da fantasma | SPEC-11 §2, §6, §9, ADR 0031, M21.R | M21.2 |
-| P20 | **La posizione delle targhe sullo schermo e le portate sugli amici**: `GetNamePlateForUnit` e `GetCenter` del riquadro base (leggibile, proibito, errore), `IsNamePlateUnitBehindCamera` sulle targhe nemiche; le domande di portata e `UnitInRange` sui membri del gruppo in un'istanza, in combattimento | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-11 §11, §12, M22.R | M22.2 |
+| P20 | **La posizione delle targhe sullo schermo e le portate sugli amici** (riscritta in M22.1): `IsNamePlateUnitBehindCamera` sulle targhe nemiche, con e senza le targhe fuori dallo schermo; il divieto di misurarle (`IsAnchoringRestricted`, nessuna misura); gli incantesimi utili, gli oggetti, l'interazione e `UnitInRange` sui membri del gruppo in un'istanza, in combattimento; i riquadri del gruppo che si leggono | solo, party, dungeon, raid, fuori e dentro il combattimento | SPEC-11 §11, §12, M22.R | M22.2 |
 
 **Gate di progetto**: niente Threat Replay completo né multi-target promessi finché il probe non dimostra che i dati
 sono ottenibili. M0.7 scrive `docs/spike/M0-results.md`, la matrice delle funzioni supportate e la decisione sul
@@ -947,36 +948,58 @@ chiama `unitGUID` ma è un `UnitToken`: il probe passa il token.
 
 ### P20 — La posizione delle targhe sullo schermo e le portate sugli amici
 
-Aggiunta nel piano di **M20–M22** (2026-12-10) per l'indicatore di direzione e la distanza dei membri del gruppo
-([SPEC-11 §11–§12](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22)); si scrive nel
-probe in **M22.2** e si esegue dopo la `v1.0.0`. Il dump (build 70170) dà `C_NamePlate.GetNamePlateForUnit(unitToken,
-includeForbidden)` → `NamePlateFrame`, `GetCenter` del sistema `SimpleScriptRegionAPI` → `x`, `y`,
-`C_NamePlateManager.IsNamePlateUnitBehindCamera(unitToken)` → `isBehindCamera`, `UnitInRange(unit)` e le domande di
-P19; non dice se leggere la posizione di un riquadro di una targa nemica è permesso, né se *dietro la telecamera*
-risponde per un nemico. Il probe **non muove**, non nasconde e non scrive nessun riquadro del gioco.
+Aggiunta nel piano di **M20–M22** (2026-12-10), **riscritta in M22.1** (2026-12-13) con i verdetti di
+[SPEC-11 §11.1 e §12.1](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22); si scrive nel
+probe in **M22.2** e si esegue dopo la `v1.0.0`. La posizione di una targa **non si chiede più**: Blizzard ne vieta la
+misura agli addon dal 2019, e il probe non prova ad aggirarlo. Restano *dietro la telecamera*, la conferma del divieto, le
+domande di portata sugli amici e i riquadri del gruppo. Il probe **non muove**, non nasconde e non scrive nessun riquadro
+del gioco, non lancia, non usa oggetti, non prende bersagli, non scrive nessun CVar.
 
-- **Lo schermo** (parte *screen*): per ogni targa nemica, al più 8 al secondo: il riquadro base (esiste, proibito,
-  errore), `GetCenter` (il **genere** e, se leggibile, solo il **settore** rispetto al centro dello schermo: sinistra,
-  destra, alto, basso, centro; mai le coordinate), `IsNamePlateUnitBehindCamera` (genere e valore); in e fuori dal
-  combattimento. Il proprietario gira la telecamera con un mob a sinistra e scrive `/atwp note P20 sector ok` o
-  `wrong`.
-- **Gli amici** (parte *group*): ogni 2 s in un gruppo, per ogni membro, le domande di P19 con gli incantesimi **utili**
-  e `UnitInRange`: il genere delle risposte, in e fuori dal combattimento. *M21.1*: in combattimento le domande di oggetti
-  e interazione sugli amici sono le più sospette (SPEC-11 §2.5): si fanno solo in una prova voluta, come la parte
-  *combat* di P19, con i blocchi contati.
-- **Registrato**: per contesto i conteggi dei generi, i settori contati, le note. Mai una coordinata, una distanza, un
-  nome.
+**Le domande esatte**:
 
-| Verdetto | Quando | Conseguenza |
+| # | Domanda | Come si risponde | Cambia |
+|---|---|---|---|
+| a | `C_NamePlateManager.IsNamePlateUnitBehindCamera(token)` risponde leggibile sulle targhe **nemiche**? | genere e valore, per contesto, fuori e dentro il combattimento | `direction` |
+| b | Esiste mai una targa nemica con risposta *vero*? Solo con l'opzione delle targhe fuori dallo schermo? | quanti *vero* con `C_CVar.GetCVarBool("nameplateShowOffscreen")` vero, falso, illeggibile | la nota `VIGIL_DIRECTION_OFFSCREEN` |
+| c | La risposta è giusta? | il proprietario gira la telecamera con un mob alle spalle della telecamera e scrive `/atwp note P20 behind ok` o `wrong` | `direction` |
+| d | `IsAnchoringRestricted()` sul riquadro base di una targa nemica è *vero*? E `IsAnchoringSecret()`, `IsForbidden()`? | genere e valore; **nessuna misura**, qualunque sia la risposta | se *falso*, uno step di specifica nuovo |
+| e | Sui membri del gruppo rispondono gli incantesimi utili, gli oggetti, l'interazione? | genere per domanda e per portata, per contesto | `groupdistance` |
+| f | In combattimento oggetti e interazione sugli amici sono bloccati? | solo nella prova voluta, con i blocchi contati | RB-05, Q148 |
+| g | `UnitInRange` è sempre segreta? | genere dei due risultati e `C_Secrets.HasSecretRestrictions()` | SPEC-11 §12.1 riga 4; `CastWatch.TANK_RANGE` (P16) |
+| h | Quali riquadri del gruppo esistono e si leggono? | per nome: esiste, `IsVisible`, il campo dell'unità, `GetRect` (solo il genere) | la sovrapposizione di SPEC-11 §12.4 |
+
+- **La telecamera** (parte *behind*, domande a–d): con `/atwp watch on`, al più 8 targhe nemiche al secondo. Si conta anche
+  l'evento `NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED`: quante volte arriva, il genere dei due argomenti e se la funzione,
+  chiesta subito dopo, dice lo stesso.
+- **Gli amici** (parte *group*, e–g): con `/atwp watch on`, ogni 2 s in un gruppo, al più 10 membri a turno. Fuori dal
+  combattimento gli incantesimi utili, gli oggetti della tabella di [SPEC-11 §12.3](SPEC-11-vigilwarden.md#123-i-dati)
+  (**tutti**, con e senza dati come in P19) e le interazioni 3 e 4; in combattimento **solo** gli incantesimi e
+  `UnitInRange`. `/atwp run P20 combat` è la prova di 10 s di P19 fatta sui membri del gruppo: una domanda ogni 0,2 s,
+  `ADDON_ACTION_BLOCKED` e `_FORBIDDEN` contati per genere, la nota `/atwp note P20 popup seen` o `none`. Il proprietario
+  dice se le fasce sono credibili con `/atwp note P20 group ok` o `wrong`.
+- **I riquadri** (parte *frames*, h): `/atwp run P20 frames`, solo fuori dal combattimento, una volta in un gruppo e una in
+  un raid: gli 85 nomi di SPEC-07 §3.3, più `PartyFrame` e i suoi campi `MemberFrame1`–`MemberFrame4`, tutti con `rawget`.
+- **Contesti**: `solo`, `party`, `dungeon`, `raid` (facoltativo), fuori e dentro il combattimento.
+- **Registrato**: per contesto i conteggi dei generi, le coppie (portata della domanda, genere) come P19, i blocchi, le
+  note. Mai una coordinata, una misura, una distanza, un nome, un GUID.
+
+Il verdetto è **per parte**:
+
+| Verdetto | *behind* → `direction` | *group* e *frames* → `groupdistance` |
 |---|---|---|
-| Supportato | il settore si legge sulle targhe nemiche in un dungeon e la nota dice `ok`; le domande sugli amici rispondono in un'istanza | M22.R accende `direction` e `groupdistance` sulla parola del proprietario |
-| Parzialmente | una delle due parti non risponde | solo la parte che risponde; l'altra si chiude come *non fattibile* |
-| Non supportato | nessuna delle due risponde | M22 si chiude senza rilascio |
+| Supportato | leggibile sulle targhe nemiche in un dungeon, con almeno un *vero* e un *falso*, e la nota dice `ok` | in un dungeon rispondono leggibili gli incantesimi utili **e** almeno un'altra domanda fuori dal combattimento, gli incantesimi anche dentro, e almeno un riquadro si legge |
+| Parzialmente | leggibile solo nel mondo aperto, o a volte segreta: M22.R decide con il proprietario | risponde solo una delle due famiglie, o solo nel mondo aperto, o solo fuori dal combattimento: la parte si ferma lì, sulla parola del proprietario |
+| Non supportato | mai leggibile, mai un *vero* anche con l'opzione accesa, o la nota dice `wrong`: ***non fattibile***, la parte si chiude | nessuna risposta leggibile sugli amici, o nessun riquadro: ***non fattibile***, la parte si chiude |
 
-**Proposta del verdetto** (M22.2): per parte, `todo` finché manca `dungeon`; *non supportato* senza nessuna risposta
-leggibile; *supportato* con le risposte e la nota. `tools/check_probe.py` fallisce se il file nomina un metodo che
-scrive un riquadro (`SetPoint`, `ClearAllPoints`, `SetAlpha`, `Hide`, `Show`, `SetParent`) o se una coordinata finisce
-in un campo salvato.
+Con tutte e due le parti *non supportate* M22 si chiude senza rilascio.
+
+**Proposta del verdetto** (M22.2): per parte, `todo` finché manca `dungeon` o, per *behind*, la nota; poi la tabella, dal
+basso in alto. `tools/check_probe.py` fallisce se il file di P20 nomina una misura o una via traversa su un riquadro
+(`GetCenter`, `GetLeft`, `GetRight`, `GetTop`, `GetBottom`, `GetScaledRect`, `GetBoundsRect`, `GetPoint`, `Intersects`,
+`IsMouseOver`), se `GetRect` sta fuori dalla sezione *frames*, se nomina un metodo che scrive un riquadro (`SetPoint`,
+`ClearAllPoints`, `SetAlpha`, `Hide`, `Show`, `SetParent`), `SetCVar`, `UnitPosition` o `UnitDistanceSquared`, se una
+domanda di oggetto o interazione sta fuori dalla funzione protetta di P19 (`askGuarded`) o se una misura finisce in un
+campo salvato.
 
 ## 2. Test offline
 

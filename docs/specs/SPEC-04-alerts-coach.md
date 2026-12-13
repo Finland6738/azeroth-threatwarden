@@ -1496,6 +1496,8 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
   la regola resta per i consigli tattici; `C_Item.IsItemInRange` e `CheckInteractDistance` diventano ammessi **solo** in
   `Core/Compat.lua` per `Data/RangeBands.lua` ([SPEC-11 §2](SPEC-11-vigilwarden.md#2-la-fascia-di-distanza-core-206-m21), RB-01–RB-09), e il test dei confini
   delle API lo controlla da M21.3; una fascia si mostra solo nelle viste di Vigilwarden, mai come numero.
+  *Aggiornato il 2026-12-13* (M22.1): `IsNamePlateUnitBehindCamera` sarà ammessa **solo** in `Core/Compat.lua` per
+  `Data/Direction.lua` da M22.3 ([SPEC-11 §11](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22), DR-01); i consigli tattici restano senza.
 - **TA-08** MUST (aure): si leggono solo con `CastWatch.AURAS` acceso (P16), solo sulle targhe seguite e visibili, e mai
   con `C_Secrets.ShouldAurasBeSecret()` vero; un'aura segreta, bloccata (`UNIT_AURA_BLOCKED`) o con un campo segreto è
   *non nota* e non fa nessun consiglio. Del nemico si legge solo il **tipo** delle aure utili (il campo che P16 trova),
@@ -1691,6 +1693,10 @@ Una tabella nuova `settings.tactics` (M17.5), **senza schema nuovo**, come §9.7
 | `CastWatch.AURAS` | `false` | le aure utili di un nemico e il loro tipo si leggono in un dungeon, e i propri debuff per identificativo | nessun X4; X3 una volta per mob |
 | `Abilities.CREATURE` | vuota | `UnitCreatureType` dà un `id` leggibile; P16 registra la coppia `id` e nome per ogni tipo visto | le righe con `creatures` non si mostrano |
 | `CastWatch.LOCK_READ` | `true` | — (si spegne se P16 trova `notInterruptible` sempre segreto o in errore: allora X1 dice sempre *not known*, senza chiederlo) | X1 senza la riga *It can be interrupted* |
+
+*Nota del 2026-12-13* (M22.1): nella documentazione che il client di Forever porta con sé (build 71346) `UnitInRange` è
+marcata come risposta **sempre segreta** dove la build ha i segreti. `TANK_RANGE` quindi resterà probabilmente spenta:
+decide P16, e P20 lo riconta.
 
 Un *non supportato* di P16 per i lanci (nessun `PLATE_CAST_STARTED` in un dungeon) lascia `tactics` spento in M17.R:
 la decisione torna al proprietario con una nuova domanda in SPEC-09.

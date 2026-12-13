@@ -323,6 +323,16 @@ Il comportamento, le misure in punti, i token con i valori e i contrasti sono in
 | Segni | `near-far`, `near-careful`, `near-may`, `near-unknown`: una famiglia di cerchi, diversa dalle quattro icone di stato della threat |
 | Colori | `near-careful` (viola) e `near-may` (rosa), lontani da WARNING e DANGER apposta: è una stima, non la threat; `near-ghost` per il fantasma; cinque `diff-*` per la difficoltà del nome. Ogni token ha un valore per i temi scuri e uno per Aurora, per ogni tavolozza; sono testi: almeno 4,5:1 |
 
+### 3.14 Direzione e gruppo di Vigilwarden (M22)
+
+Misure, parole e regole sono in [SPEC-11 §11.4](SPEC-11-vigilwarden.md#114-larco-disposizione-disegno-e-parole) e
+[§12.4](SPEC-11-vigilwarden.md#124-le-etichette). Nessun token nuovo.
+
+| Elemento | Aspetto |
+|---|---|
+| Arco | 160 × 40 pt sotto il centro dello schermo, senza fondo; sottile per *Careful*, spesso con un punto per *May pull*; `near-careful` e `near-may` nei valori scuri; sotto, sempre, due righe con l'alone: *Behind the camera* e lo stato con *hypothesis* |
+| Etichetta del gruppo | alta 14 pt, in basso a destra del riquadro del gioco, `bg` al 85 % con raggio 4; la fascia in `text-1`, *?* in `text-3`; nessun colore giudica la distanza |
+
 ## 4. Il tema Warden e i token di stato
 
 ### 4.1 Token del tema Warden

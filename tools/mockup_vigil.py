@@ -1,8 +1,9 @@
 """The scenes of Vigilwarden's proximity (tools/mockup_scenes.py adds them): the panel of the mobs near their estimated
-aggro radius and the mark on a nameplate, planned in M21.1 (docs/specs/SPEC-11-vigilwarden.md §6-§10, SPEC-10 §17).
+aggro radius and the mark on a nameplate, planned in M21.1 (docs/specs/SPEC-11-vigilwarden.md §6-§10, SPEC-10 §17); the
+arc of an enemy behind the camera and the bands on the group frames, planned in M22.1 (§11, §12).
 
 Nothing of it is built yet, so the words, the colours and the shapes below are the specification's, not the addon's
-files. M21.4-M21.7 move them to Locales/, UI/Theme.lua and tools/make_media.py; the scenes then read them from there and
+files. M21.4-M21.7, M22.3 and M22.4 move them to Locales/, UI/Theme.lua and tools/make_media.py; the scenes then read them from there and
 the tables WORDS, NEAR and SHAPES go away. Invented mobs and numbers, original shapes (ADR 0013).
 """
 import mockup_lib as lib
@@ -33,6 +34,10 @@ WORDS = {
                         "Si vedono solo i nemici con una targa. Non è una garanzia."),
     "VIGIL_TIP_CLICK": ("Click to target", "Clicca per prenderlo come bersaglio"),
     "UNIT_DISTANCE": ("yd", "m"),
+    # SPEC-11 §11.4, §12.4
+    "VIGIL_BEHIND": ("Behind the camera", "Dietro la telecamera"),
+    "VIGIL_BEHIND_STATE": ("%s, hypothesis", "%s, ipotesi"),
+    "VIGIL_GROUP_UNKNOWN": ("?", "?"),
 }
 # SPEC-11 §6.5: the tokens of the `standard` palette, (dark themes, Aurora)
 NEAR = {
@@ -170,6 +175,75 @@ def vigil_mark(theme):
     return "".join(out)
 
 
+BEHIND = {   # 128 x 40, SPEC-11 §11.4: a thin open arc; a thick one with a full dot under it
+    "careful": '<path d="M6 6Q64 44 122 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    "may": '<path d="M6 5Q64 39 122 5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>'
+           '<circle cx="64" cy="34" r="4.5" fill="currentColor"/>',
+}
+HALO = "text-shadow:0 0 2px #0A0F14,0 0 2px #0A0F14,0 0 4px #0A0F14"
+
+
+def behind_hint(cx, y, z, state, words=False):
+    """The hint at SPEC-11 §11.4 sizes times `z`: the arc of 160 x 40 centred on `cx`, its top at `y`, and its two lines.
+    It stands on the game world: the dark values in every theme."""
+    _, word, token = STATES[state]
+    ink = NEAR[token][0]
+    arc = "" if words else (f'<svg width="{160 * z}" height="{40 * z}" viewBox="0 0 128 40" preserveAspectRatio="none" '
+                            f'style="display:block;color:{ink}">{BEHIND[state]}</svg>')
+    return (f'<div style="position:absolute;left:{cx - 160 * z}px;top:{y}px;width:{320 * z}px;display:flex;'
+            f'flex-direction:column;align-items:center;text-align:center;white-space:nowrap">{arc}'
+            f'<div style="margin-top:{2 * z}px;font:500 {12 * z}px/{16 * z}px Outfit,sans-serif;color:#E6EDF3;{HALO}">'
+            f'{esc(W("VIGIL_BEHIND"))}</div>'
+            f'<div style="font:400 {11 * z}px/{14 * z}px Outfit,sans-serif;color:{ink};{HALO}">'
+            f'{esc(W("VIGIL_BEHIND_STATE", W(word)))}</div></div>')
+
+
+def vigil_behind(theme):
+    """Left, an invented view: two camps ahead, the player in the middle and the arc below. Right, the two shapes and *Words
+    only*. The game world is a plain dark field in every theme (no game art)."""
+    import mockup_scenes as scenes
+    z = 1.5
+    box = "position:absolute;background:linear-gradient(#1B2530,#10161D);border:1px solid var(--border);border-radius:12px;"
+    out = [f'<div style="{box}left:40px;top:40px;width:700px;height:640px"></div>']
+    out += [scenes.plate(120, 130, z, "Ashfang Raider", "22", "hostile", health=1.0),
+            scenes.plate(470, 170, z, "Ridgeback Prowler", "25", "hostile", health=1.0)]
+    out.append('<div style="position:absolute;left:374px;top:300px;width:32px;height:32px;border-radius:50%;'
+               'background:#8FA3B5"></div><div style="position:absolute;left:362px;top:336px;width:56px;height:76px;'
+               'border-radius:20px 20px 8px 8px;background:#8FA3B5"></div>')
+    out.append(behind_hint(390, 470, 1.6, "may"))
+    out.append(f'<div style="{box}left:780px;top:40px;width:380px;height:640px"></div>')
+    out += [behind_hint(970, 80, 1.6, "careful"), behind_hint(970, 300, 1.6, "may"),
+            behind_hint(970, 550, 1.6, "may", words=True)]
+    return "".join(out)
+
+
+def group_frame(x, y, w, h, name, health, band, z=2.0):
+    """A plain stand-in for a group frame of the game (a shape of ours, no game art) with the label of SPEC-11 §12.4: 14
+    high, 2 inside the bottom right corner."""
+    text, ink = (yards(band), "var(--text-1)") if band else (W("VIGIL_GROUP_UNKNOWN"), "var(--text-3)")
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w * z}px;height:{h * z}px;background:#20262D;'
+            f'border:1px solid #3B4650;box-sizing:border-box">'
+            f'<div style="position:absolute;inset:2px auto 2px 2px;width:{(w * z - 6) * health:.0f}px;background:#4B6B58"></div>'
+            f'<div style="position:absolute;left:{5 * z}px;top:{3 * z}px;right:{4 * z}px;color:#F2F5F7;overflow:hidden;'
+            f'text-overflow:ellipsis;white-space:nowrap;font:500 {10 * z}px/{13 * z}px Outfit,sans-serif">{esc(name)}</div>'
+            f'<div style="position:absolute;right:{2 * z}px;bottom:{2 * z}px;height:{14 * z}px;padding:0 {4 * z}px;'
+            f'box-sizing:border-box;border-radius:{4 * z}px;background:color-mix(in srgb,var(--bg) 85%,transparent);'
+            f'color:{ink};white-space:nowrap;font:400 {11 * z}px/{14 * z}px Outfit,sans-serif">{esc(text)}</div></div>')
+
+
+def vigil_group(theme):
+    """Left, a healer out of combat: fine bands on the party frames. Right, the same group in combat: only the helpful
+    spells answer."""
+    names = [("Bram-Ironhew-Duskmere", 0.9), ("Sela-Brightwater-Duskmere", 1.0), ("Corin-Ashdown-Duskmere", 0.75),
+             ("Mirel-Thornfield-Duskmere", 1.0)]
+    calm, fight = ["6–10", "16–20", "31–35", None], ["< 40", "< 40", "> 40", None]
+    out = []
+    for x, bands in ((150, calm), (680, fight)):
+        for i, ((name, health), band) in enumerate(zip(names, bands)):
+            out.append(group_frame(x, 70 + i * 146, 180, 58, name, health, band))
+    return "".join(out)
+
+
 VIGIL_KINDS = [
     ("vigil-panel", vigil_panel, ["nebula", "aurora", "warden"],
      "Vigilwarden, planned and not built (words and colours of the specification): the hostile mobs near their estimated "
@@ -184,4 +258,18 @@ VIGIL_KINDS = [
      "Il segno sulla targa, progettato e non costruito: fuori dal combattimento, solo sul mob con lo stato peggiore; a "
      "destra le due forme, Solo parole, e lo spazio del segno fra i posti tratteggiati delle parti della threat, che "
      "compaiono solo in combattimento"),
+    ("vigil-behind", vigil_behind, ["nebula", "aurora", "warden"],
+     "The hint of an enemy behind the camera, planned and not built: out of combat, when a mob near its estimated aggro "
+     "radius is behind the camera (a hypothesis); right, the thin arc of Careful, the thick arc with a dot of May pull, and "
+     "Words only",
+     "L'avviso di un nemico dietro la telecamera, progettato e non costruito: fuori dal combattimento, quando un mob vicino "
+     "al suo raggio di aggro stimato è dietro la telecamera (un'ipotesi); a destra l'arco sottile di Prudenza, l'arco spesso "
+     "con il punto di Potrebbe attaccare, e Solo parole"),
+    ("vigil-group", vigil_group, ["nebula", "aurora", "warden"],
+     "The distance band of group members, planned and not built, on plain stand-ins for the game's group frames: left, a "
+     "healer out of combat; right, in combat, where only helpful spells can be asked, so the bands are wider; ? when the "
+     "game gives no answer",
+     "La fascia di distanza dei membri del gruppo, progettata e non costruita, su semplici segnaposto dei riquadri del "
+     "gioco: a sinistra un guaritore fuori dal combattimento; a destra in combattimento, dove si possono chiedere solo gli "
+     "incantesimi utili e le fasce sono più larghe; ? quando il gioco non risponde"),
 ]
