@@ -83,7 +83,7 @@ The `assets/` folder holds the source pictures only and is never part of the pac
 
 | What | Source | Licence, as the source states it | Where |
 |---|---|---|---|
-| the range in yards of the items and interactions that the distance bands ask about ([SPEC-11 §2.3](specs/SPEC-11-vigilwarden.md#23-la-tabella-degli-oggetti-e-delle-interazioni)) | LibRangeCheck-3.0, <https://github.com/WeakAuras/LibRangeCheck-3.0> (minor version 39, read on 2026-12-12) | MIT License, Copyright (c) 2023 The WoWUIDev Community (its `LICENSE` file) | `tools/probe/AzTw_Probe/Checks_Ranges.lua` (M21.2; the probe, never distributed); planned: `AzerothThreatwarden/Data/RangeBands.lua` (M21.3) |
+| the range in yards of the items and interactions that the distance bands ask about ([SPEC-11 §2.3](specs/SPEC-11-vigilwarden.md#23-la-tabella-degli-oggetti-e-delle-interazioni)) | LibRangeCheck-3.0, <https://github.com/WeakAuras/LibRangeCheck-3.0> (minor version 39, read on 2026-12-12) | MIT License, Copyright (c) 2023 The WoWUIDev Community (its `LICENSE` file) | `tools/probe/AzTw_Probe/Checks_Ranges.lua` (M21.2; the probe, never distributed); `AzerothThreatwarden/Data/RangeBands.lua` (M21.3) |
 
 Only numbers are taken (item identifiers, ranges, interaction indices); no code of the library is copied and the library
 is not embedded. Each file that holds the table names the source and the licence in its header.

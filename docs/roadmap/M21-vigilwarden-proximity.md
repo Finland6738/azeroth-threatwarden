@@ -18,8 +18,8 @@ game's answers (*Unknown* when none comes), an estimated radius with its formula
 *may*; nothing is asked of an enemy in combat that could raise the blocked-action popup; no exact distance, position
 or *safe* is ever shown; an empty panel says that mobs without a nameplate are not seen.
 
-*State (2026-12-12): specified (M21.1); P19 written in the probe (M21.2), not run in the game. Nothing of the addon
-built.*
+*State (2026-12-13): specified (M21.1); P19 written in the probe (M21.2), not run in the game; the distance band is in
+the core (M21.3), behind `rangebands`, off.*
 
 > **The owner's decision of 2026-12-10 (#206).** A distance band to enemies from the game's range answers may be
 > shown; never an exact distance or a position. The band is the **core's** (`Compat.Range`, `Data/RangeBands.lua`);
@@ -121,12 +121,19 @@ registered and nothing is drawn.
   `Core/Compat.lua` for `Data/RangeBands.lua`, and still refuses `UnitPosition`, `UnitDistanceSquared`,
   `ClosestUnitPosition`, `GetUnitSpeed` for enemies.
 - Done when:
-  - [ ] Recorded answers narrow the band correctly, crossed bounds are swapped, a minimum range bounds only from an
+  - [x] Recorded answers narrow the band correctly, crossed bounds are swapped, a minimum range bounds only from an
     *in range*, a secret or missing answer counts as none, no answer gives *Unknown*; no item or interaction question
     is asked in combat; with the switch off nothing is asked.
 - Tests: `test_range_bands.lua`; additions to `test_compat.lua`, `test_api_boundary.lua`, `test_features.lua`,
   `test_diagnostics.lua`, `test_mock_game.lua`, `test_locales.lua` (the cases in SPEC-11 §13.4).
 - Real client: P19; the bands against what the player sees.
+- *Done (2026-12-12)*: `Data/RangeBands.lua` (`Band`, `Text`, `Narrow`, `Rebuild`, `questions`, `last`), `Compat.Range`
+  (`Spell`, `Item`, `Interact`, `UseItem`, `Spells`, `InCombat`), `Compat.Unit.Race`, five API rows, the capability
+  `ranges`, the switch, the debug section, `Tests/mock/62_ranges.lua`. Made precise while building (SPEC-11 §2.2, §2.4,
+  §2.6): a reserve is also asked after an *out of range* that says nothing (a shortest range, RB-06); a unit that does not
+  exist has no band, because the interaction answers `false` about nobody too; only learned spells count, by the rule and
+  the order of P19 (M21.2); `VIGIL_BAND_UNKNOWN` comes here, because `Text` needs it. A rebuild with 200 spells costs
+  about 273 000 instructions offline, 278 000 without the types of the slots (limit 300 000), a band allocates nothing. Not verified in game (P19).
 
 ### M21.4 — The proximity data
 - Branch: `step/m21-4-proximity`

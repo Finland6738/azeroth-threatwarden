@@ -90,6 +90,16 @@ All notable changes to this project are documented here. The format follows
 - M20.7: the in-game checklist of M20 ([docs/checklists/M20.md](docs/checklists/M20.md)): the switches in the installed
   copy, the two Coach signals, Vigilwarden in the AddOns list, the explanations, the label near the cursor, the flashing
   icon and the open questions. For the owner, after `v1.0.0`; **not run**.
+- M21.3: the **distance band** in the core (SPEC-11 §2, #206, ADR 0031), behind the new switch `rangebands` (**off**;
+  nothing is shown yet). `Data/RangeBands.lua` makes a band (*beyond 10, within 20 yd*, detected) only from the game's
+  yes-or-no range answers: the harmful spells of the character's book, a table of items from 5 to 45 yd and the two known
+  interaction distances of the race, one question per range and at most 12 calls. Only a readable yes or no counts: a
+  missing, secret or failing answer is no answer, never *out of range*, and without any the band is *unknown*. Never an
+  exact distance, a midpoint or a position. In combat no item or interaction question reaches the game about any unit
+  (Q148), and the data of an item are asked for once. New `Compat.Range`, `Compat.Unit.Race`, five API rows, the
+  capability `ranges`, `RANGE_BOOK_CHANGED` on the Bus, a *Range bands* section in `/atw debug` without names, 5 texts in
+  the 25 languages (the unit is the word of the game's tooltips, never converted) and the range answers in the mock
+  client. The ranges come from LibRangeCheck-3.0 (MIT, numbers only). Not verified in game (probe P19).
 
 ### Documentation
 

@@ -40,8 +40,9 @@ local KEYWORDS = {}
 for word in ([[and break do else elseif end false for function if in local nil not or repeat return then true until
 	while]]):gmatch("%S+") do KEYWORDS[word] = true end
 
--- The source with comments and strings blanked out (new lines kept, so line numbers stay right).
-local function codeOnly(source)
+-- The source with comments and strings blanked out (new lines kept, so line numbers stay right). `strings`: the strings
+-- stay, for what Core/Compat.lua names as text (Resolve("...")).
+local function codeOnly(source, strings)
 	local out, i, n = {}, 1, #source
 	local function blank(s) return (s:gsub("[^\n]", " ")) end
 	while i <= n do
@@ -61,7 +62,7 @@ local function codeOnly(source)
 			local close = "]" .. longOpen .. "]"
 			local _, e = source:find(close, i + 2 + #longOpen, true)
 			e = e or n
-			out[#out + 1] = " " .. blank(source:sub(i + 1, e - 1)) .. " "
+			out[#out + 1] = strings and source:sub(i, e) or " " .. blank(source:sub(i + 1, e - 1)) .. " "
 			i = e + 1
 		elseif c == '"' or c == "'" then
 			local j = i + 1
@@ -71,7 +72,7 @@ local function codeOnly(source)
 				elseif d == c or d == "\n" then break
 				else j = j + 1 end
 			end
-			out[#out + 1] = c .. blank(source:sub(i + 1, j - 1)) .. c
+			out[#out + 1] = strings and source:sub(i, j) or c .. blank(source:sub(i + 1, j - 1)) .. c
 			i = j + 1
 		else
 			out[#out + 1] = c
@@ -303,12 +304,13 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 	end)
 
 	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3, the "
-		.. "tank questions of M15.2, the spells of M16.3, the tactical reads of M17.3, the game's fonts of M19.2 the signs of M20.2 and the icon flash of M20.6", function()
+		.. "tank questions of M15.2, the spells of M16.3, the tactical reads of M17.3, the game's fonts of M19.2, the signs of M20.2, the icon flash of M20.6 and the range questions "
+		.. "of M21.3", function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 106, "104 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+		eq(count, 111, "109 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
 			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3, 97 before the surnames, "
-			.. "101 before M19.2, 102 before M20.2, 105 before M20.6)")
+			.. "101 before M19.2, 102 before M20.2, 105 before M20.6, 106 before M21.3)")
 	end)
 end)
 
@@ -355,8 +357,8 @@ describe("tactical advice (M17.3, SPEC-04 TA-07, TA-12)", function()
 	it("never calls a position, a distance, a speed, the camera's side of a plate or the minimap, anywhere", function()
 		for _, file in ipairs(addonFiles()) do
 			if ownFile(file) then
-				local code = codeOnly(Mock.ReadSource(file))
-				for _, name in ipairs({ "UnitPosition", "UnitDistanceSquared", "CheckInteractDistance",
+				local code = codeOnly(Mock.ReadSource(file), true)   -- the strings too: Compat looks names up as text
+				for _, name in ipairs({ "UnitPosition", "UnitDistanceSquared",
 					"ClosestUnitPosition", "GetUnitSpeed", "IsNamePlateUnitBehindCamera", "C_Minimap" }) do
 					falsy(code:find(name, 1, true), file .. " names " .. name)
 				end
@@ -466,5 +468,46 @@ describe("class-aware advice (M16.3, SPEC-04 §9.8, CA-08, CA-09; ADR 0024 point
 			"RunMacro", "TargetUnit", "SpellStop" }) do
 			falsy(compat:find(name, 1, true), "Compat names " .. name)
 		end
+	end)
+end)
+
+describe("the distance bands (M21.3, SPEC-11 RB-01, RB-02, RB-08; ADR 0031)", function()
+	it("the item and interaction questions are named only by Core/Compat.lua, Compat.Range only by Data/RangeBands.lua",
+		function()
+		for _, file in ipairs(addonFiles()) do
+			local code = codeOnly(Mock.ReadSource(file), true)
+			if file ~= ADDON .. "Core/Compat.lua" then
+				for _, name in ipairs({ "CheckInteractDistance", "IsItemInRange", "IsSpellInRange", "C_Item", "UnitRace" }) do
+					falsy(code:find(name, 1, true), file .. " names " .. name)
+				end
+				if file ~= ADDON .. "Data/RangeBands.lua" then falsy(code:find("Compat.Range", 1, true), file) end
+			end
+		end
+		local compat = codeOnly(Mock.ReadSource(ADDON .. "Core/Compat.lua"), true)
+		falsy(compat:find('"IsItemInRange"', 1, true), "the global is not in the dump")
+		falsy(compat:find("_G.IsItemInRange", 1, true))
+		local _, calls = compat:gsub('rangeFlag%("CheckInteractDistance"', "")
+		eq(calls, 1, "one place asks it, behind the combat check")
+	end)
+
+	it("the check reads strings but not comments", function()
+		eq(codeOnly('a("UnitPosition") -- GetUnitSpeed', true):find("GetUnitSpeed", 1, true), nil)
+		truthy(codeOnly('a("UnitPosition")', true):find("UnitPosition", 1, true))
+		truthy(codeOnly("a([[UnitPosition]])", true):find("UnitPosition", 1, true))
+		falsy(codeOnly('a("UnitPosition")'):find("UnitPosition", 1, true))
+	end)
+
+	it("Data/RangeBands.lua is loaded, names no game API, makes no frame, saves nothing and reads no name", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		truthy(files[ADDON .. "Data/RangeBands.lua"])
+		local source = Mock.ReadSource(ADDON .. "Data/RangeBands.lua")
+		deepEq(violations("Data/RangeBands.lua", source, gameNames(), false), {})
+		local code = codeOnly(source, true)
+		for _, name in ipairs({ "CreateFrame", "OnUpdate", "SetScript", "Unit.Name", "Unit.GUID", "Spell.Name", "Config",
+			"SavedVariables", "Scheduler" }) do
+			falsy(code:find(name, 1, true), name)
+		end
+		truthy(source:find("LibRangeCheck-3.0", 1, true) and source:find("MIT", 1, true), "the source of the numbers")
 	end)
 end)

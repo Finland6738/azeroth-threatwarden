@@ -314,7 +314,7 @@ Compat.APIS = {
 	-- slots; GetAuraDataBySlot(unit, slot) -> AuraData nilable; GetUnitAuraBySpellID(unit, spellID) -> AuraData
 	-- nilable; AuraData has no fields in the dump) with the predictions C_Secrets.ShouldAurasBeSecret() and
 	-- ShouldUnitAuraSlotBeSecret(unit, slot), only with CastWatch.AURAS. UnitDistanceSquared, UnitPosition,
-	-- CheckInteractDistance, ClosestUnitPosition and GetUnitSpeed are no entries (TA-07) [probe P16]
+	-- ClosestUnitPosition and GetUnitSpeed are no entries (TA-07, RB-02) [probe P16]
 	{ id = "cast.Interruptible", paths = { "UnitCastingInfo", "UnitChannelInfo" }, all = true, check = "exists",
 		since = "M17", probe = "P16" },
 	{ id = "unit.InRange", paths = { "UnitInRange" }, check = "exists", since = "M17", probe = "P16" },
@@ -332,6 +332,20 @@ Compat.APIS = {
 	{ id = "secret.HealthMax", paths = { "C_Secrets.ShouldUnitHealthMaxBeSecret" }, check = "exists", since = "M20",
 		probe = "-" },
 	{ id = "pet.ActionInfo", paths = { "GetPetActionInfo" }, check = "exists", since = "M20", probe = "-" },
+	-- the distance bands (M21.3, SPEC-11 §2.1, §2.6): yes-or-no range questions, asked by Data/RangeBands.lua only, with
+	-- spell.InRange above. C_Item.IsItemInRange(itemInfo, targetToken) -> result nilable, DoesItemExistByID and
+	-- IsItemDataCachedByID(itemInfo) -> bool, RequestLoadItemDataByID(itemInfo) (system Item; the global IsItemInRange is
+	-- not in the dump and is not looked for); CheckInteractDistance(unit, distIndex) -> bool (system PlayerScript), never
+	-- in combat (RB-05); the character's book (system SpellBook) with SpellInfo's minRange and maxRange (system Spell);
+	-- UnitRace(unit) -> localizedRaceName, englishRaceName, raceID (system Unit), only for the player [probe P19]
+	{ id = "range.Item", paths = { "C_Item.IsItemInRange" }, check = "exists", since = "M21", probe = "P19" },
+	{ id = "range.ItemData", paths = { "C_Item.DoesItemExistByID", "C_Item.IsItemDataCachedByID",
+		"C_Item.RequestLoadItemDataByID" }, all = true, check = "exists", since = "M21", probe = "P19" },
+	{ id = "range.Interact", paths = { "CheckInteractDistance" }, check = "exists", since = "M21", probe = "P19" },
+	{ id = "spell.Book", paths = { "C_SpellBook.GetNumSpellBookSkillLines", "C_SpellBook.GetSpellBookSkillLineInfo",
+		"C_SpellBook.GetSpellBookItemType", "C_Spell.GetSpellInfo", "C_Spell.IsSpellHarmful", "C_Spell.IsSpellHelpful" },
+		all = true, check = "exists", since = "M21", probe = "P19" },
+	{ id = "unit.Race", paths = { "UnitRace" }, check = "exists", since = "M21", probe = "P19" },
 }
 
 local apiById = {}
@@ -339,7 +353,8 @@ for _, entry in ipairs(Compat.APIS) do apiById[entry.id] = entry end
 
 -- The capabilities of SPEC-01 §8.4, in report order; restricted.<Type> entries follow, one per restriction type.
 Compat.CAPABILITIES = { "threatValues", "threatState", "threatLead", "threatEvents", "groupThreat", "otherMobs",
-	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames", "plates", "preAggro", "abilities", "tactics" }
+	"mobIdentity", "roles", "combatLog", "damageMeter", "raidFrames", "plates", "preAggro", "abilities", "tactics",
+	"ranges" }
 -- "off": the part is stopped on purpose, not by the client (the plates with another nameplate addon, SPEC-10 §9)
 local CAPABILITY_STATES = { available = true, missing = true, restricted = true, unknown = true, off = true }
 
@@ -478,6 +493,13 @@ local function initialCapabilities()
 	else
 		setCapability("abilities", UNKNOWN, nil)
 	end
+	-- the distance bands (SPEC-11 §2.6): missing without any of the three range questions; Data/RangeBands.lua proves
+	-- `available` or `restricted` [probe P19]
+	local askable = false
+	for _, apiId in ipairs({ "spell.InRange", "range.Item", "range.Interact" }) do
+		if Compat.api[apiId] and Compat.api[apiId].state ~= MISSING then askable = true end
+	end
+	setCapability("ranges", askable and UNKNOWN or MISSING, not askable and "no range question" or nil)
 end
 
 -- ADDON_LOADED (Core/Init.lua): fills the API table and the capabilities. Never raises; may run again.
@@ -1082,6 +1104,20 @@ function Unit.Class(unit)
 	classFile = plainString(classFile)
 	if classFile == nil then return nil, "nil" end
 	return classFile, nil
+end
+
+-- The fixed English name of the race ("Human", "Tauren", "Scourge"...), the second value of UnitRace, or nil and why
+-- (M21.3, SPEC-11 §2.3: the interaction distances differ per race; asked for "player" only) [probe P19].
+function Unit.Race(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local fn = Resolve("UnitRace")
+	if type(fn) ~= "function" then return nil, "missing" end
+	local ok, _, race = pcall(fn, unit)
+	if not ok then return nil, "error" end
+	if IsSecret(race) then return nil, "secret" end
+	race = plainString(race)
+	if race == nil then return nil, "nil" end
+	return race, nil
 end
 
 -- The character's class for the ability table (M16.3, SPEC-04 §9.1 F1): the classFilename, the first value of
@@ -2105,6 +2141,156 @@ function Aura.Has(unit, ids)
 	end
 	if unreadable then return nil, unreadable end
 	return false, nil
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The range questions (M21.3, SPEC-11 §2.1, §2.6; RB-01, RB-04, RB-05, RB-10, RB-11; ADR 0031). Used by
+-- Data/RangeBands.lua only, and only while the `rangebands` switch is on (RB-09).
+---------------------------------------------------------------------------------------------------------------------
+-- Each question answers true (in range), false (out of range), or nil and why: only a readable boolean is an answer
+-- (RB-11). nil is "no answer", never "out of range": a made-up *out of range* would show a mob farther than known.
+-- Nothing here answers a distance or a position (RB-02). Allocation-free, except Range.Spells (cold).
+local Range = {}
+Compat.Range = Range
+
+-- The interaction distances asked (3 the duel, 4 the follow): the others have no known distance (SPEC-11 §2.3).
+Range.INTERACT_INDEX = { [3] = true, [4] = true }
+
+local itemCached = {}      -- item id -> true once the client said it has the item's data (kept for the session)
+local itemRequested = {}   -- item id -> true once its data were asked for (RB-10: once)
+
+-- A whole positive number that is not secret, as spell and item identifiers are.
+local idArg = spellArg
+
+-- Whether item and interaction questions are refused now: true unless the client says, readably, that there is neither
+-- a combat lockdown nor a player in combat (RB-05; in doubt they are refused).
+function Range.InCombat()
+	if lockdown() ~= false then return true end
+	local fighting, reason = one("UnitAffectingCombat", "player")
+	return reason ~= nil or fighting ~= false
+end
+
+-- A range answer of path(a, b): true, false, or nil and why.
+local function rangeFlag(path, a, b)
+	local value, reason = one(path, a, b)
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
+
+-- Range.Spell(id, unit): whether `unit` is in range of the spell, in combat too ("no-spell", "no-unit", "missing",
+-- "error", "secret", "nil"). The same question as the Out of range of M16 (F8).
+Range.Spell = Spell.InRange
+
+-- Range.Item(id, unit): whether `unit` is in range of the item, which the character need not have. Besides the reasons
+-- above ("no-item" for a bad identifier): "combat" (refused for EVERY unit, group members too, SPEC-09 Q148) and
+-- "no-data" (the client does not say it has the item's data: its answer would mean nothing, RB-10).
+function Range.Item(id, unit)
+	if not idArg(id) then return nil, "no-item" end
+	if not unitArg(unit) then return nil, "no-unit" end
+	if type(Resolve("C_Item.IsItemInRange")) ~= "function" then return nil, "missing" end
+	if Range.InCombat() then return nil, "combat" end
+	if not itemCached[id] then
+		if one("C_Item.IsItemDataCachedByID", id) ~= true then return nil, "no-data" end
+		itemCached[id] = true
+	end
+	return rangeFlag("C_Item.IsItemInRange", id, unit)
+end
+
+-- Range.Interact(unit, index): whether `unit` is within the interaction distance 3 or 4. "combat" as above (the game
+-- may answer an addon with its blocked action popup, RB-05), "no-index" for any other distance.
+function Range.Interact(unit, index)
+	if IsSecret(index) or not Range.INTERACT_INDEX[index] then return nil, "no-index" end
+	if not unitArg(unit) then return nil, "no-unit" end
+	if type(Resolve("CheckInteractDistance")) ~= "function" then return nil, "missing" end
+	if Range.InCombat() then return nil, "combat" end
+	return rangeFlag("CheckInteractDistance", unit, index)
+end
+
+-- Range.UseItem(id): true when the item exists on this client (its data are asked for, once, when the client does not
+-- have them yet), false when it does not, nil and why when the client cannot say.
+function Range.UseItem(id)
+	if not idArg(id) then return nil, "no-item" end
+	local exists, reason = rangeFlag("C_Item.DoesItemExistByID", id)
+	if exists ~= true then return exists, reason end
+	if not itemCached[id] and not itemRequested[id] then
+		if one("C_Item.IsItemDataCachedByID", id) == true then
+			itemCached[id] = true
+		else
+			itemRequested[id] = true
+			one("C_Item.RequestLoadItemDataByID", id)
+		end
+	end
+	return true, nil
+end
+
+-- The player's own spell bank: Enum.SpellBookSpellBank.Player is interface code the dump does not list [probe P19].
+local PLAYER_BANK = 0
+local MAX_LINES, MAX_SLOTS = 50, 1000   -- no real book is longer: a wrong number never makes a long loop
+
+-- The third answer of C_SpellBook.GetSpellBookItemType (the spell's identifier), nil for a slot that is no spell of the
+-- character: the book also lists spells not learned yet and other things. `wanted`: the client's word for a learned
+-- spell, where it names one; then only a slot that readably is one counts (SPEC-11 §2.2, M21.2).
+local function slotSpell(slotType, slot, wanted)
+	local ok, kind, _, id = pcall(slotType, slot, PLAYER_BANK)
+	if not ok or not idArg(id) then return nil end
+	if wanted ~= nil and (IsSecret(kind) or kind ~= wanted) then return nil end
+	return id
+end
+
+-- fn(id) under pcall when it answers a readable value, else nil: the functions of a long loop are looked up once.
+local function readableOf(fn, id)
+	if type(fn) ~= "function" then return nil end
+	local ok, value = pcall(fn, id)
+	if ok and not IsSecret(value) then return value end
+	return nil
+end
+
+-- true, false, or nil for an answer that is not a readable boolean.
+local function booleanOf(fn, id)
+	local value = readableOf(fn, id)
+	if type(value) == "boolean" then return value end
+	return nil
+end
+
+-- Range.Spells(fn): fn(id, harmful, helpful, min, max, known) for every spell of the character's book with a readable
+-- range (harmful, helpful: true, false or nil; min, max in yards, max over 0; known: true when the character has
+-- learned it, false when the client does not say so). Returns how many, or nil and why.
+function Range.Spells(fn)
+	local lineInfo, slotType = Resolve("C_SpellBook.GetSpellBookSkillLineInfo"), Resolve("C_SpellBook.GetSpellBookItemType")
+	local spellInfo = Resolve("C_Spell.GetSpellInfo")
+	local harmful, helpful = Resolve("C_Spell.IsSpellHarmful"), Resolve("C_Spell.IsSpellHelpful")
+	if type(lineInfo) ~= "function" or type(slotType) ~= "function" or type(spellInfo) ~= "function" then
+		return nil, "missing"
+	end
+	local lines, reason = whole("C_SpellBook.GetNumSpellBookSkillLines", nil, nil, 0, MAX_LINES, true)
+	if reason then return nil, reason end
+	-- interface code the dump does not list [probe P19]: without it the game is asked about each spell
+	local wanted = Compat.Readable(Resolve("Enum.SpellBookItemType.Spell"))
+	local isKnown = Resolve("C_SpellBook.IsSpellKnown")
+	local count = 0
+	for line = 1, lines do
+		local info = readableOf(lineInfo, line)
+		local isTable = type(info) == "table"
+		local offset = isTable and plainNumber((field(info, "itemIndexOffset")))
+		local slots = isTable and plainNumber((field(info, "numSpellBookItems")))
+		if offset and slots and slots <= MAX_SLOTS then
+			for slot = offset + 1, offset + slots do
+				local id = slotSpell(slotType, slot, wanted)
+				local spell = id and readableOf(spellInfo, id)
+				local max = type(spell) == "table" and plainNumber((field(spell, "maxRange")))
+				if max and max > 0 then
+					local min = plainNumber((field(spell, "minRange")))
+					if min then
+						count = count + 1
+						fn(id, booleanOf(harmful, id), booleanOf(helpful, id), min, max,
+							wanted ~= nil or booleanOf(isKnown, id) == true)
+					end
+				end
+			end
+		end
+	end
+	return count, nil
 end
 
 ---------------------------------------------------------------------------------------------------------------------

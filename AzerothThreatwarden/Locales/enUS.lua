@@ -1491,6 +1491,13 @@ ns.Locale.Register("enUS", {
 	VIGIL_CURSOR_OPACITY = "Opacity",
 	VIGIL_FLASH = "Flash the game icon on critical alerts",
 	VIGIL_FLASH_NOTE = "When you take aggro, lose the mob as a tank or reach Danger. At most once every 10 s, in the taskbar, never on the screen.",
+	-- a distance band (SPEC-11 §2.4): %s is UNIT_DISTANCE, the word of the game's own spell tooltips in this language;
+	-- the numbers are never converted
+	UNIT_DISTANCE = "yd",
+	RANGE_BELOW = "< %d %s",
+	RANGE_ABOVE = "> %d %s",
+	RANGE_BETWEEN = "%d–%d %s",
+	VIGIL_BAND_UNKNOWN = "distance unknown",
 	WHY_OFF_FONT = "This game does not load a font with the letters of this language.",
 	WHY_OFF_RELOAD = "The chosen language is already on screen. Choose another one first.",
 	WHY_OFF_READ_ONLY = "Your saved data is read-only: the line at the top of this page says why.",

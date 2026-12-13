@@ -82,6 +82,10 @@
 --   alertflash       the game icon flashes on critical alerts (SPEC-11 §5): the part *flash* of Vigilwarden
 --                    (UI/AlertFlash.lua). Effective only with `vigilwarden`; off, no ALERT_RAISED listener, no call and no
 --                    card has its switch   M20.6, off until M20.R (v1.1.0)
+--   rangebands       the distance bands to enemies (SPEC-11 §2, ADR 0031): Data/RangeBands.lua, built only from the
+--                    game's yes-or-no range answers, and the *Range bands* section of /atw debug. Nothing is shown: the
+--                    panel is Vigilwarden's (`proximity`, M21.4-M21.5); off, no range question is asked, no event is
+--                    registered and no debug section is made (RB-09)   M21.3, off until M21.R (v1.2.0, with P19)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -116,6 +120,7 @@ local Features = {
 	explain = false,
 	cursorthreat = false,
 	alertflash = false,
+	rangebands = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

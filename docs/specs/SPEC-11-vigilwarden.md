@@ -92,7 +92,8 @@
 
 ## 2. La fascia di distanza (core, #206, M21)
 
-Completata in **M21.1** (2026-12-12); le righe **[probe P19]** aspettano il gioco.
+Completata in **M21.1** e costruita in **M21.3** (2026-12-12), dietro `rangebands`; le righe **[probe P19]** aspettano
+il gioco. Le precisazioni di M21.3 sono segnate come tali.
 
 ### 2.1 Che cosa si legge (dal dump, build 70170, consultato il 2026-12-12)
 
@@ -122,11 +123,16 @@ Completata in **M21.1** (2026-12-12); le righe **[probe P19]** aspettano il gioc
   `source` = `spell`, `item` o `interact`. Due fonti a **meno di 2 yd** l'una dall'altra (`RangeBands.MIN_GAP`) sono la
   stessa domanda: si tiene l'incantesimo, poi l'oggetto, poi l'interazione, e l'altra resta di **riserva**: si chiede
   solo se la prima non risponde. Oltre **12** domande (`RangeBands.ASK`) si tolgono prima le interazioni, poi gli
-  oggetti con il vicino più prossimo.
+  oggetti con il vicino più prossimo. *Precisato in M21.3*: la riserva è il campo `reserve` della domanda (una catena) e
+  si chiede anche quando la prima risponde *fuori portata* con una portata minima, che non dice nulla (RB-06); fra le
+  interazioni cade prima quella con il vicino più prossimo; se non basta togliere anche tutti gli oggetti, lo stesso
+  vale per gli incantesimi.
 - *Precisato il 2026-12-12 (M21.2)*: il libro può elencare anche incantesimi **non ancora imparati** e altre caselle che
   non sono incantesimi. Si guarda `itemType`: se `Enum.SpellBookItemType.Spell` esiste (codice dell'interfaccia, non nel
   dump) contano solo le caselle di quel tipo; se manca, a parità di portata vince un incantesimo che
-  `C_SpellBook.IsSpellKnown` dice conosciuto. P19 conta i tipi delle caselle **[probe P19]**.
+  `C_SpellBook.IsSpellKnown` dice conosciuto. P19 conta i tipi delle caselle **[probe P19]**. *In M21.3*: con il tipo, una
+  casella di tipo illeggibile non conta; senza, l'ordine è quello di P19 (conosciuto, poi senza portata minima, poi il
+  primo del libro).
 - **Incantesimi**: i **dannosi** del libro del personaggio con `maxRange > 0`, il primo per ogni portata massima; con
   una portata minima solo se nessun altro ha quella massima (RB-06). Gli **utili** allo stesso modo per gli amici
   (§12, da M22.4: M21.3 costruisce solo i dannosi).
@@ -180,7 +186,13 @@ per il tooltip):
 3. `lo > hi` → scambio (RB-07). Con l'ordine del punto 2 non succede; resta a guardia di
    `RangeBands.Narrow(lo, hi, range, min, answer)`, la funzione pura che unisce una risposta e si prova in ogni ordine.
 4. Nessuna risposta che limiti la fascia → `nil, nil, why`: `combat` (restavano solo domande vietate da RB-05),
-   `secret` (almeno una segreta), `missing` (nessuna funzione), altrimenti `no-answer`.
+   `secret` (almeno una segreta), `missing` (nessuna funzione), altrimenti `no-answer`; `off` con l'interruttore
+   spento.
+5. *Precisato in M21.3*: di un'unità che non esiste non si chiede nulla (`no-answer`): `CheckInteractDistance` non è
+   *nilable* e risponde `false` anche di nessuno, e sarebbe un pavimento inventato. Se risponda `false` anche di
+   un'unità vera che non sa misurare è **[probe P19]**. In `RangeBands.last` si contano le risposte che hanno
+   limitato la fascia. Una risposta che lascerebbe una fascia vuota (la stessa portata detta *dentro* e *fuori*) non si
+   usa.
 
 `lo` è il limite **inferiore escluso** (il mob è oltre `lo`), `hi` quello **superiore compreso**. `RangeBands.Text(lo, hi)`
 scrive RB-03 con le chiavi di lingua:
@@ -190,7 +202,10 @@ scrive RB-03 con le chiavi di lingua:
 | `lo = 0` | `RANGE_BELOW` *< %d %s* | *< 5 yd* |
 | `hi = ∞` | `RANGE_ABOVE` *> %d %s* | *> 45 yd* |
 | altrimenti | `RANGE_BETWEEN` *%d–%d %s* con `lo + 1` e `hi` (fuori dalle 10 e nelle 20 si scrive *11–20*); se `lo + 1 = hi`, con `lo` e `hi` | *11–20 yd* |
-| nessuna fascia | `VIGIL_BAND_UNKNOWN` (§6.6), mai un numero | *distance unknown* |
+| nessuna fascia | `VIGIL_BAND_UNKNOWN` (§6.6, già scritta in M21.3), mai un numero | *distance unknown* |
+
+Un limite che non è un numero intero si arrotonda **fuori** dalla fascia. In coreano e in cinese l'unità segue il numero
+senza spazio.
 
 L'unità è la chiave **`UNIT_DISTANCE`** (Q137), senza convertire i numeri: *yd* in inglese; *m* in italiano, tedesco,
 francese, spagnolo, portoghese; *м* in russo; *미터* in coreano; *码* e *碼* in cinese semplificato e tradizionale; *yd*
@@ -225,7 +240,8 @@ moderno, non una prova per Forever. Perciò:
 | `Compat.Range.Item(id, unit)` | come sopra, più `combat` (RB-05, con `InCombatLockdown` **o** il giocatore in combattimento, o una delle due illeggibile) e `no-data` (RB-10) |
 | `Compat.Range.Interact(unit, index)` | come sopra, senza `no-data` |
 | `Compat.Range.UseItem(id)` | `true` se l'oggetto esiste (e ne chiede i dati se mancano), `false`, o `nil` e il motivo |
-| `Compat.Range.Spells(fn)` | `fn(id, harmful, helpful, min, max)` per ogni incantesimo del libro del personaggio; risponde quanti, o `nil` e il motivo |
+| `Compat.Range.Spells(fn)` | `fn(id, harmful, helpful, min, max, known)` per ogni incantesimo del libro del personaggio con una portata leggibile maggiore di zero (`known`: imparato, §2.2); risponde quanti, o `nil` e il motivo |
+| `Compat.Range.InCombat()` (M21.3) | `true` quando le domande di oggetti e interazione sono rifiutate: in combattimento, o quando il client non dice di no in modo leggibile |
 | `Compat.Unit.Race(unit)` | `englishRaceName`, o `nil` e il motivo |
 
 - **Capacità** `ranges` (SPEC-01 §8.4): `missing` senza nessuna delle tre funzioni, `unknown` all'avvio, `available`
@@ -235,8 +251,9 @@ moderno, non una prova per Forever. Perciò:
   `missing`, `combat`, `no-data`); mai un nome.
 - Il client finto risponde alle domande di portata per ogni genere e registra ogni domanda di oggetto o interazione
   arrivata al gioco in combattimento (un test la vieta).
-- **Costo**: una fascia fa al più **12** chiamate al gioco, riserve comprese (a 12 ci si ferma e vale ciò che ha
-  risposto); la ricostruzione delle domande al più 300 000 istruzioni offline in un frame, fuori dal combattimento.
+- **Costo**: una fascia fa al più **12** domande di portata al gioco, riserve comprese (a 12 ci si ferma e vale ciò che ha
+  risposto), più *esiste?* una volta e, per ogni oggetto o interazione, il controllo del combattimento; i dati di un
+  oggetto si controllano finché non ci sono; la ricostruzione delle domande al più 300 000 istruzioni offline in un frame, fuori dal combattimento.
 
 ## 3. Il modulo Vigilwarden (M20.3)
 

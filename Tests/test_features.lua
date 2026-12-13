@@ -17,10 +17,10 @@ local function A() return AzerothThreatwarden end
 -- (M17.3) from v0.17.0 (M17.R, owner's decision of 2026-12-07, SPEC-09 Q106), before the answer of P16; `callicons`
 -- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17. `coachflee` and
 -- `coachpet` (M20.2) stay off until M20.R (v1.1.0), and `coachflee` only with the number of *humanoid* of P16; so does
--- `vigilwarden` (M20.3).
+-- `vigilwarden` (M20.3). `rangebands` (M21.3) stays off until M21.R (v1.2.0), with the answer of P19.
 local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "classadvice", "coach", "coachflee", "coachpet", "cursorthreat", "explain", "export", "heatmap",
 	"monitor", "multitarget",
-	"plates", "platethreat", "preaggro", "profiles", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
+	"plates", "platethreat", "preaggro", "profiles", "rangebands", "recording", "replay", "reports", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true }
@@ -300,6 +300,33 @@ describe("Vigilwarden switched off (M20.3, SPEC-11 §3.4)", function()
 		truthy(Mock.Slash("/atw help"))
 		falsy(Mock.PlainOutput():find("/atw vw", 1, true))
 		deepEq(Mock.ns.Config:Get("account.settings.vigil"), Mock.ns.Config.VIGIL_DEFAULTS)
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the distance bands switched off (M21.3, SPEC-11 RB-09)", function()
+	before_boot(function(M)
+		M.units.Add("orc", { hostile = true, distance = 12 })
+		M.units.SetToken("target", "orc")
+		M.ranges.Learn(101, { max = 20 })
+		M.ranges.Item(8149, 5, false)
+	end)
+
+	it("register no event, ask nothing, request no item data and make no section", function()
+		eq(A().Features.On("rangebands"), false)
+		local RB = Mock.ns.RangeBands
+		falsy(RB.enabled)
+		isNil(next(RB.registered))
+		isNil(RB.RegisterEvent, "AceEvent is not embedded")
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Fire("PLAYER_TALENT_UPDATE")
+		eq(RB.stats.events, 0)
+		deepEq({ RB.Band("target") }, { nil, nil, "off" })
+		falsy(RB.Rebuild())
+		falsy(Mock.ns.Diagnostics.Report():find("== Range bands ==", 1, true))
+		isNil(next(Mock.ranges.calls), "no range, item, book or race call reached the client")
+		eq(#Mock.ranges.log, 0)
+		eq(#RB.questions, 0)
 		eq(#Mock.errors, 0)
 	end)
 end)

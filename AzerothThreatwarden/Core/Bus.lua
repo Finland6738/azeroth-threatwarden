@@ -56,6 +56,8 @@
 --                                   GUID, a key or a value (CallIcons.Of(unit) gives the glossary index).
 --   CALL_ICONS_WHY_CHANGED()        Data/CallIcons.lua (M18.6, SPEC-10 §16.10): why there is no icon at all changed
 --                                   (CallIcons.Why(): "no-tank", "no-identity" or false), for the *Plateswarden* card.
+--   RANGE_BOOK_CHANGED()            Data/RangeBands.lua (M21.3, `rangebands` switch, SPEC-11 §2.2): the range questions
+--                                   rebuilt differ from the ones before; no argument.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

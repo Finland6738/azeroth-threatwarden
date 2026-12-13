@@ -34,7 +34,8 @@ end
 
 -- Strings that are the same as English on purpose (names, loanwords, bare numbers), per language.
 local SAME = {
-	itIT = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, TAB_MONITOR = true,
+	itIT = { RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, TAB_MONITOR = true,
 		PAGE_ABOUT = true, THEME_NEBULA = true, THEME_AURORA = true, THEME_WARDEN = true, SET_PERCENT = true, MON_CLASS_BOSS = true,
 		FOCUS_PULL = true, FOCUS_PULL_ONLY = true, FOCUS_SOURCE_BOSS = true, FOCUS_SOURCE_FOCUS = true,
 		FOCUS_UNKNOWN_MARK = true, PLATES_TITLE = true, PLATE_LEVEL_SKULL = true, PLATE_UNKNOWN_MARK = true, SET_FOCUS = true, MON_DASH = true, MON_TANK = true,
@@ -51,7 +52,8 @@ local SAME = {
 		AGGROLOST_TANK = true, AGGROLOST_PAIR = true, AGGROLOST_MARGIN = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true },
 	-- M19.4: names, symbols, numbers and the words these languages share with English (Info, Trend, Rose…)
-	deDE = { VIGIL_TITLE = true, CMD_VW_PART = true, ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
+	deDE = { RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
 		AGGROLOST_ROW_TREND = true, AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true,
 		ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_MEDIAN = true, ANALYTICS_AGG_PART = true,
 		ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true, ANALYTICS_PAGE = true,
@@ -71,7 +73,8 @@ local SAME = {
 		THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true,
 		TIMELINE_WITH = true, TIP_TAGGED = true, TIP_TREND = true, TOOLTIP_VERSION = true, WINDOW_TITLE = true,
 		WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
-	frFR = { VIGIL_TITLE = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATE_PCT = true,
+	frFR = { RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATE_PCT = true,
 		AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_AGG_TOTAL = true,
 		ANALYTICS_APPROX = true, ANALYTICS_COL_DATE = true, ANALYTICS_ENEMY_CLASS = true,
 		ANALYTICS_GROUP_RAID = true, ANALYTICS_HEADER = true, ANALYTICS_MARK_CALCULATED = true,
@@ -89,7 +92,8 @@ local SAME = {
 		THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_KIND_INTERRUPTED = true, TIMELINE_PERCENT = true,
 		TIMELINE_STATE_DANGER = true, TIMELINE_WITH = true, TIP_TAGGED = true, TOOLTIP_VERSION = true,
 		UNIT_RAID = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
-	esES = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+	esES = { RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
 		ANALYTICS_AGG_TOTAL = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true,
 		ANALYTICS_MARK_CALCULATED = true, ANALYTICS_MARK_DETECTED = true, ANALYTICS_MARK_ESTIMATED = true,
@@ -105,7 +109,8 @@ local SAME = {
 		THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true,
 		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true,
 		WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
-	ptBR = { VIGIL_TITLE = true, CMD_VW_PART = true, ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
+	ptBR = { RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
 		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
 		ANALYTICS_AGG_TOTAL = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true,
 		ANALYTICS_MARK_CALCULATED = true, ANALYTICS_MARK_DETECTED = true, ANALYTICS_MARK_ESTIMATED = true,
@@ -122,7 +127,8 @@ local SAME = {
 		TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true,
 		TIP_TAGGED = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
 	-- M19.5: names, symbols and numbers, as in M19.4
-	ruRU = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+	ruRU = { RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true,
 		ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true,
 		EXPORT_TITLE_TEXT = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true,
@@ -133,7 +139,8 @@ local SAME = {
 		THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true,
 		TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, WINDOW_TITLE = true,
 		WINDOW_TITLE_COMPACT = true },
-	ukUA = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+	ukUA = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true,
 		ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true,
 		EXPORT_TITLE_TEXT = true, FOCUS_UNKNOWN_MARK = true, MARK_COACH = true, MARK_DOWN = true, MARK_DPS = true,
@@ -144,7 +151,8 @@ local SAME = {
 		THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true,
 		TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, WINDOW_TITLE = true,
 		WINDOW_TITLE_COMPACT = true },
-	elGR = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+	elGR = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
 		ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true, ANALYTICS_HEADER = true,
 		ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true, FOCUS_PULL = true,
@@ -158,7 +166,8 @@ local SAME = {
 		SET_PERCENT = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true,
 		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, UNIT_RAID = true,
 		WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
-	viVN = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+	viVN = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
 		ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true, ANALYTICS_HEADER = true,
 		ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true, FOCUS_PULL = true,
@@ -172,7 +181,8 @@ local SAME = {
 		THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true,
 		TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, TIP_THREAT = true, UNIT_RAID = true,
 		WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
-	idID = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_PET = true,
+	idID = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_PET = true,
 		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true,
 		ANALYTICS_AGG_MEDIAN = true, ANALYTICS_AGG_PART = true, ANALYTICS_AGG_TOTAL = true, ANALYTICS_APPROX = true,
 		ANALYTICS_CONTEXT_MEDIAN = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_PARTY = true,
@@ -194,9 +204,11 @@ local SAME = {
 	zhCN = eastAsianSame({ MARK_DPS = true }),
 	zhTW = eastAsianSame({ MARK_DPS = true }),
 	koKR = eastAsianSame({ CMD_VW_PART = true }),
-	jaJP = eastAsianSame({ MARK_DPS = true, MARK_DOWN = true }),
+	jaJP = eastAsianSame({ MARK_DPS = true, MARK_DOWN = true, UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true,
+		RANGE_BETWEEN = true }),
 	-- M19.7: names, symbols, numbers and the words these languages share with English (Tank, Trend, Raid, Boss…)
-	plPL = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_ALERT = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
+	plPL = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_ALERT = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
 		AGGROLOST_ROW_TREND = true, AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true,
 		ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true,
 		ANALYTICS_GROUP_SOLO = true, ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true,
@@ -212,7 +224,8 @@ local SAME = {
 		STRIP_ALERT = true, TAB_MONITOR = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true,
 		TIMELINE_ALERT = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true,
 		TIMELINE_WITH = true, TIP_TAGGED = true, TIP_TREND = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
-	csCZ = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
+	csCZ = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
 		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true,
 		ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true,
 		ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_BUTTON = true, EXPORT_FORMAT_CSV = true,
@@ -229,7 +242,8 @@ local SAME = {
 		THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true,
 		TIMELINE_WITH = true, TIP_ROLE = true, TIP_TAGGED = true, TIP_TREND = true, UNIT_RAID = true, WINDOW_TITLE = true,
 		WINDOW_TITLE_COMPACT = true },
-	roRO = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+	roRO = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
 		ANALYTICS_AGG_TOTAL = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true,
 		ANALYTICS_HEADER = true, ANALYTICS_MARK_CALCULATED = true, ANALYTICS_MARK_DETECTED = true,
@@ -247,7 +261,8 @@ local SAME = {
 		THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true,
 		TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, UNIT_RAID = true, WINDOW_TITLE = true,
 		WINDOW_TITLE_COMPACT = true },
-	huHU = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
+	huHU = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
 		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true,
 		ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true,
 		ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true,
@@ -262,7 +277,8 @@ local SAME = {
 		TAB_MONITOR = true, THEME_AURORA = true, THEME_NEBULA = true, THEME_WARDEN = true, TIMELINE_GROUP = true,
 		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true, TIP_TREND = true,
 		UNIT_RAID = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
-	trTR = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+	trTR = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true,
 		ANALYTICS_APPROX = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true, ANALYTICS_HEADER = true,
 		ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true, EXPORT_TITLE_TEXT = true, FOCUS_PULL = true,
@@ -278,7 +294,8 @@ local SAME = {
 		UNIT_RAID = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
 	-- M19.8: names, symbols, numbers and the words these languages share with English (Tank, Trend, Boss, Median…);
 	-- Danish and Norwegian say Hammer and Rose too
-	nlNL = { VIGIL_TITLE = true, CMD_VW_PART = true, ABOUT_CREDITS = true, ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true,
+	nlNL = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ABOUT_CREDITS = true, ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true,
 		AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true, AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true,
 		AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true,
 		ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true, ANALYTICS_HEADER = true, ANALYTICS_PAGE = true,
@@ -298,7 +315,8 @@ local SAME = {
 		THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true,
 		TIMELINE_WITH = true, TIP_TAGGED = true, TIP_TREND = true, UNIT_RAID = true, WINDOW_TITLE = true,
 		WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
-	svSE = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
+	svSE = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
 		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true,
 		ANALYTICS_AGG_MEDIAN = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true, ANALYTICS_COL_RISK = true,
 		ANALYTICS_CONTEXT_MEDIAN = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true,
@@ -317,7 +335,8 @@ local SAME = {
 		THEME_WARDEN = true, TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true,
 		TIMELINE_WITH = true, TIP_TAGGED = true, TIP_TREND = true, TOOLTIP_VERSION = true, UNIT_RAID = true,
 		VIEW_PART_AUTO = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
-	daDK = { VIGIL_TITLE = true, CMD_VW_PART = true, ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
+	daDK = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ABOUT_LINKS = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true,
 		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true,
 		ANALYTICS_AGG_MEDIAN = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true,
 		ANALYTICS_CONTEXT_MEDIAN = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true,
@@ -337,7 +356,8 @@ local SAME = {
 		TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_MARGIN = true, TIP_TAGGED = true,
 		TOOLTIP_VERSION = true, UNIT_RAID = true, VIEW_PART_AUTO = true, WINDOW_TITLE = true,
 		WINDOW_TITLE_COMPACT = true, WINDOW_TITLE_MOBS = true },
-	nbNO = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
+	nbNO = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_ROW_TREND = true,
 		AGGROLOST_STATES = true, AGGROLOST_STATE_PCT = true, AGGROLOST_TANK = true, ANALYTICS_AGG_DATED = true,
 		ANALYTICS_AGG_MEDIAN = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true,
 		ANALYTICS_CONTEXT_MEDIAN = true, ANALYTICS_ENEMY_CLASS = true, ANALYTICS_GROUP_RAID = true,
@@ -357,7 +377,8 @@ local SAME = {
 		TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_MARGIN = true, TIP_TAGGED = true, TIP_TREND = true,
 		UNIT_RAID = true, VIEW_PART_AUTO = true, WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true,
 		WINDOW_TITLE_MOBS = true },
-	fiFI = { VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
+	fiFI = { UNIT_DISTANCE = true, RANGE_BELOW = true, RANGE_ABOVE = true, RANGE_BETWEEN = true, 
+		VIGIL_TITLE = true, CMD_VW_PART = true, ADDON_TITLE = true, AGGROLOST_MARGIN = true, AGGROLOST_PAIR = true, AGGROLOST_STATES = true,
 		AGGROLOST_STATE_PCT = true, ANALYTICS_AGG_DATED = true, ANALYTICS_AGG_PART = true, ANALYTICS_APPROX = true,
 		ANALYTICS_ENEMY_CLASS = true, ANALYTICS_HEADER = true, ANALYTICS_PCT_WHOLE = true, EXPORT_FORMAT_CSV = true,
 		EXPORT_TITLE_TEXT = true, FOCUS_PULL = true, FOCUS_PULL_ONLY = true, FOCUS_UNKNOWN_MARK = true,
@@ -925,5 +946,32 @@ describe("the glossary of the call icons (M18.3, SPEC-10 §16.9, SPEC-09 Q102)",
 		for name in list:gmatch('"(%a+)"') do probe[#probe + 1] = name end
 		for _, id in ipairs(order()) do names[#names + 1] = word("enUS", id) end
 		deepEq(probe, names)
+	end)
+end)
+
+describe("the unit of the distances (M21.3, SPEC-11 §2.4, SPEC-09 Q137)", function()
+	it("is the word of the game's tooltips per language, yd where the game has no client", function()
+		Mock.WholeLocales()
+		local own = { itIT = "m", deDE = "m", frFR = "m", esES = "m", ptBR = "m", ruRU = "м", koKR = "미터", zhCN = "码",
+			zhTW = "碼" }
+		local seen = 0
+		for _, file in ipairs(Mock.loadedFiles) do
+			local code = file:match("^" .. ADDON .. "Locales/(%a+)%.lua$")
+			if code then
+				local strings = AzerothThreatwarden.Locale.Strings(code)
+				seen = seen + 1
+				-- a translator's partial file may lack the words (M19.4); the ones it has follow the same rule
+				local whole = complete(code)
+				if whole or rawget(strings, "UNIT_DISTANCE") then eq(strings.UNIT_DISTANCE, own[code] or "yd", code) end
+				-- the number comes before its unit, and no band is worded as a single distance
+				for _, key in ipairs({ "RANGE_BELOW", "RANGE_ABOVE", "RANGE_BETWEEN" }) do
+					if whole or rawget(strings, key) then
+						matches(strings[key], "%%d ?%%s$", code .. " " .. key)
+						falsy(strings[key]:find("~", 1, true), code .. " " .. key)
+					end
+				end
+			end
+		end
+		eq(seen, 25)
 	end)
 end)

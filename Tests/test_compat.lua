@@ -38,6 +38,8 @@ local SPEC_IDS = {
 	"cast.Interruptible", "unit.InRange", "unit.CreatureType", "player.Outdoors", "aura.Read",
 	-- the Coach's signs (M20.2, SPEC-04 §11.1)
 	"unit.HealthBelow", "secret.HealthMax", "pet.ActionInfo",
+	-- the distance bands (M21.3, SPEC-11 §2.6)
+	"range.Item", "range.ItemData", "range.Interact", "spell.Book", "unit.Race",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1627,10 +1629,12 @@ describe("the tactical reads (M17.3, SPEC-04 §10.1, §10.8, TA-05, TA-07-TA-10)
 	it("has no entry and no function for a position, a distance, a speed or the minimap (TA-07)", function()
 		for _, entry in ipairs(C().APIS) do
 			for _, path in ipairs(entry.paths) do
-				for _, name in ipairs({ "UnitPosition", "UnitDistanceSquared", "CheckInteractDistance",
+				for _, name in ipairs({ "UnitPosition", "UnitDistanceSquared",
 					"ClosestUnitPosition", "GetUnitSpeed", "IsNamePlateUnitBehindCamera", "C_Minimap" }) do
 					falsy(path:find(name, 1, true), entry.id .. " " .. name)
 				end
+				-- a yes-or-no question of the distance bands only (ADR 0031)
+				eq(path:find("CheckInteractDistance", 1, true) ~= nil, entry.id == "range.Interact", entry.id)
 			end
 		end
 	end)
@@ -1787,5 +1791,175 @@ describe("Compat.Pet.Mode with no API (M20.2)", function()
 	it("is nil and missing, and the entry of the table says missing", function()
 		deepEq({ C().Pet.Mode() }, { nil, "missing" })
 		eq(api("pet.ActionInfo").state, "missing")
+	end)
+end)
+
+describe("the range questions (M21.3, SPEC-11 §2.6; RB-04, RB-05, RB-10, RB-11)", function()
+	before_boot(function(M)
+		M.units.Add("orc", { hostile = true, distance = 12 })
+		M.units.SetToken("nameplate1", "orc")
+		M.group.Set({ members = { { key = "mate", class = "PRIEST" } } })
+		M.ranges.Learn(101, { max = 20 })
+		M.ranges.Item(8149, 5)
+		M.ranges.Item(10645, 20)
+	end)
+	local function G() return C().Range end
+
+	it("answer true and false only for a readable boolean, else nil and why", function()
+		deepEq({ G().Spell(101, "nameplate1") }, { true, nil })
+		deepEq({ G().Item(10645, "nameplate1") }, { true, nil })
+		deepEq({ G().Item(8149, "nameplate1") }, { false, nil })
+		deepEq({ G().Interact("nameplate1", 4) }, { true, nil })
+		deepEq({ G().Interact("nameplate1", 3) }, { false, nil })
+		for _, how in ipairs({ "secret", "nil", "error" }) do
+			for _, question in ipairs({ "spell", "item", "interact" }) do Mock.ranges.Answer(question, how) end
+			deepEq({ G().Spell(101, "nameplate1") }, { nil, how })
+			deepEq({ G().Item(8149, "nameplate1") }, { nil, how })
+			deepEq({ G().Interact("nameplate1", 3) }, { nil, how })
+		end
+		for _, question in ipairs({ "spell", "item", "interact" }) do Mock.ranges.Answer(question, nil) end
+		CheckInteractDistance = function() return 1 end
+		deepEq({ G().Interact("nameplate1", 3) }, { nil, "nil" }, "1 is not true")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("ask nothing with a bad argument, and no interaction but 3 and 4", function()
+		Mock.ranges.ClearLog()
+		deepEq({ G().Spell("x", "nameplate1") }, { nil, "no-spell" })
+		deepEq({ G().Spell(101, nil) }, { nil, "no-unit" })
+		deepEq({ G().Item(Mock.Secret("number"), "nameplate1") }, { nil, "no-item" })
+		deepEq({ G().Item(8149, Mock.Secret("string")) }, { nil, "no-unit" })
+		deepEq({ G().Interact(nil, 3) }, { nil, "no-unit" })
+		for _, index in ipairs({ 0, 1, 2, 5, "3", Mock.Secret("number") }) do
+			deepEq({ G().Interact("nameplate1", index) }, { nil, "no-index" })
+		end
+		eq(#Mock.ranges.log, 0)
+	end)
+
+	it("say missing without the function, never false", function()
+		Mock.Remove("C_Spell.IsSpellInRange")
+		Mock.Remove("C_Item.IsItemInRange")
+		Mock.Remove("CheckInteractDistance")
+		deepEq({ G().Spell(101, "nameplate1") }, { nil, "missing" })
+		deepEq({ G().Item(8149, "nameplate1") }, { nil, "missing" })
+		deepEq({ G().Interact("nameplate1", 3) }, { nil, "missing" })
+		Mock.Remove("UnitRace")
+		deepEq({ C().Unit.Race("player") }, { nil, "missing" })
+		Mock.Remove("C_SpellBook.GetNumSpellBookSkillLines")
+		deepEq({ G().Spells(function() end) }, { nil, "missing" })
+	end)
+
+	it("items and interactions are refused in combat for every unit, before the game is asked; spells are not", function()
+		Mock.units.Get("mate").distance = 3
+		Mock.combat.Enter("orc")
+		Mock.ranges.ClearLog()
+		for _, unit in ipairs({ "nameplate1", "party1", "player" }) do
+			deepEq({ G().Item(8149, unit) }, { nil, "combat" }, unit)
+			deepEq({ G().Interact(unit, 3) }, { nil, "combat" }, unit)
+		end
+		deepEq(Mock.ranges.inCombat, {})
+		eq(#Mock.ranges.log, 0)
+		eq(G().Spell(101, "party1"), true)
+		Mock.combat.Leave()
+		eq(G().Item(8149, "party1"), true)
+	end)
+
+	it("InCombat says yes whenever the client does not say a readable no", function()
+		eq(G().InCombat(), false)
+		local plain = UnitAffectingCombat
+		for _, value in ipairs({ true, 1, Mock.Secret("boolean") }) do
+			UnitAffectingCombat = function() return value end
+			eq(G().InCombat(), true)
+		end
+		UnitAffectingCombat = function() return nil end
+		eq(G().InCombat(), true)
+		UnitAffectingCombat = function() error("boom") end
+		eq(G().InCombat(), true)
+		UnitAffectingCombat = plain
+		eq(G().InCombat(), false)
+		Mock.Remove("UnitAffectingCombat")
+		eq(G().InCombat(), true)
+	end)
+
+	it("UseItem: whether the item exists; its data are asked for once, and no answer is taken without them", function()
+		Mock.ranges.Item(4945, 40, false)
+		deepEq({ G().UseItem(8149) }, { true, nil })
+		deepEq({ G().UseItem(18904) }, { false, nil })
+		deepEq({ G().UseItem(4945) }, { true, nil })
+		G().UseItem(4945)
+		eq(Mock.ranges.calls.RequestLoadItemDataByID, 1)
+		Mock.ranges.ClearLog()
+		deepEq({ G().Item(4945, "nameplate1") }, { nil, "no-data" })
+		eq(#Mock.ranges.log, 0)
+		Mock.ranges.Deliver()
+		deepEq({ G().Item(4945, "nameplate1") }, { true, nil })
+		for _, how in ipairs({ "secret", "nil", "error" }) do
+			Mock.ranges.Answer("exists", how)
+			deepEq({ G().UseItem(8149) }, { nil, how })
+		end
+		deepEq({ G().UseItem("8149") }, { nil, "no-item" })
+	end)
+
+	it("Spells walks the book: the spells with a readable range, not the ones still to learn", function()
+		Mock.ranges.Learn(102, { min = 8, max = 35, line = 2 })
+		Mock.ranges.Learn(103, { max = 40, harmful = false, helpful = true, line = 3 })
+		Mock.ranges.Learn(104, { max = 0 })
+		Mock.ranges.Learn(105, { max = 25, future = true })
+		Mock.ranges.Learn(106, { max = 50 })
+		Mock.ranges.Answer("info", "secret", 106)
+		local got = {}
+		eq(G().Spells(function(...) got[#got + 1] = { ... } end), 3)
+		deepEq(got, { { 101, true, false, 0, 20, true }, { 102, true, false, 8, 35, true },
+			{ 103, false, true, 0, 40, true } })
+		for _, how in ipairs({ "secret", "nil", "error" }) do
+			Mock.ranges.Answer("book", how)
+			deepEq({ G().Spells(function() error("no spell") end) }, { nil, how })
+		end
+	end)
+
+	it("Spells counts only the slots that readably are learned spells, where the client names the type", function()
+		Mock.ranges.Learn(102, { max = 25, future = true })
+		Mock.ranges.Learn(103, { max = 30, kind = 4 })
+		Mock.ranges.Learn(104, { max = 35, kind = Mock.Secret("number") })
+		local got = {}
+		eq(G().Spells(function(id) got[#got + 1] = id end), 1)
+		deepEq(got, { 101 })
+	end)
+
+	it("Spells asks the game which spells are known, where the client names no type", function()
+		Mock.Remove("Enum.SpellBookItemType")
+		Mock.ranges.Learn(102, { max = 25, future = true })
+		Mock.ranges.Learn(103, { max = 30 })
+		Mock.spells.Learn(101, 103)
+		Mock.spells.Answer("known", "secret", 103)
+		local got = {}
+		eq(G().Spells(function(id, _, _, _, _, known) got[#got + 1] = { id, known } end), 3)
+		deepEq(got, { { 101, true }, { 102, false }, { 103, false } })
+		Mock.Remove("C_SpellBook.IsSpellKnown")
+		G().Spells(function(_, _, _, _, _, known) eq(known, false) end)
+	end)
+
+	it("Unit.Race: the fixed English name, or nil and why", function()
+		deepEq({ C().Unit.Race("player") }, { "Human", nil })
+		for _, how in ipairs({ "secret", "nil", "error" }) do
+			Mock.ranges.Answer("race", how)
+			deepEq({ C().Unit.Race("player") }, { nil, how })
+		end
+		deepEq({ C().Unit.Race(nil) }, { nil, "no-unit" })
+	end)
+
+	it("the capability `ranges` starts unknown, missing only without all three questions", function()
+		eq(C().Capability("ranges"), "unknown")
+		boot(function(M)
+			M.Remove("C_Item.IsItemInRange")
+			M.Remove("CheckInteractDistance")
+		end)
+		eq(C().Capability("ranges"), "unknown", "the spells are enough")
+		boot(function(M)
+			M.Remove("C_Item.IsItemInRange")
+			M.Remove("CheckInteractDistance")
+			M.Remove("C_Spell.IsSpellInRange")
+		end)
+		deepEq({ C().Capability("ranges") }, { "missing", "no range question" })
 	end)
 end)

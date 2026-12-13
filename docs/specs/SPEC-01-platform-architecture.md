@@ -469,6 +469,9 @@ righe e 6 000 eventi; budget 1 000 000, [SPEC-08 §8](SPEC-08-quality-probe-rele
   attiva (SPEC-08 LOC-11, [SPEC-09 Q124](SPEC-09-risks-open-questions.md)): **4 371 KB**, **+1 216**, **5 546**,
   **+19 013**, budget invariati.
 - Nei test lunghi la memoria dopo il riscaldamento non cresce.
+- **La fascia di distanza, M21.3** ([SPEC-11 §2.6](SPEC-11-vigilwarden.md#26-interruttore-compat-diagnostica-costo)),
+  solo con l'interruttore: una fascia non alloca nulla; la ricostruzione delle domande con 200 incantesimi, fuori dal
+  combattimento, al più circa **278 000** istruzioni su 300 000.
 - **Vigilwarden, M21** (limiti fissati in M21.1, [SPEC-11 §13.3](SPEC-11-vigilwarden.md#133-costo); li misurano M21.4 e
   M21.5): un passo della vicinanza con 40 targhe ostili, fuori dal combattimento, al più **110 000** istruzioni (metà di
   un tick del monitor) e 0 byte; *Reset settings*, oggi a **982 000** su 1 000 000, resta sotto lo stesso limite anche con
@@ -624,7 +627,7 @@ senza firma), **assente** (si cerca a runtime). In grassetto le voci il cui comp
 | `spell.Usable` | `C_Spell.IsSpellUsable` | esistenza | firma → `isUsable`, `insufficientPower` | un `false` leggibile scarta lo strumento (`Compat.Spell.Usable`, F7) | M16 | **P15** |
 | `spell.InRange` | `C_Spell.IsSpellInRange` | esistenza | firma `(spellIdentifier, targetUnit?)` → `inRange` *nilable* | solo *Out of range now* nel tooltip dello strumento (`Compat.Spell.InRange`, F8) | M16 | **P15** |
 | `cast.Interruptible` | `notInterruptible` di `UnitCastingInfo`, `UnitChannelInfo` | esistenza | firma → `notInterruptible` *nilable* (sistema `Unit`) | se il lancio di una targa si può interrompere (`Compat.Plates.Interruptible`, `true`, `false` o `nil` e il motivo; letto, mai passato altrove; [SPEC-04 §10.6](SPEC-04-alerts-coach.md#106-le-regole-ta-le-parole-e-il-tooltip) TA-05) | M17 | **P16** |
-| `unit.InRange` | `UnitInRange` | esistenza | firma `(unit)` → `inRange`, `checkedRange` (sistema `Unit`) | solo sul tank, solo con `CastWatch.TANK_RANGE` (P16): la riga *The tank is out of range*, mai un numero (`Compat.Unit.InRange`, TA-07). `UnitDistanceSquared`, `UnitPosition`, `CheckInteractDistance`, `ClosestUnitPosition`, `GetUnitSpeed` **non** sono voci di Compat | M17 | **P16** |
+| `unit.InRange` | `UnitInRange` | esistenza | firma `(unit)` → `inRange`, `checkedRange` (sistema `Unit`) | solo sul tank, solo con `CastWatch.TANK_RANGE` (P16): la riga *The tank is out of range*, mai un numero (`Compat.Unit.InRange`, TA-07). `UnitDistanceSquared`, `UnitPosition`, `ClosestUnitPosition`, `GetUnitSpeed` **non** sono voci di Compat (`CheckInteractDistance` lo è da M21.3, solo per le fasce: `range.Interact`) | M17 | **P16** |
 | `unit.CreatureType` | `UnitCreatureType` | esistenza | firma `(unit)` → `name`, `id` | solo l'`id`, confrontato con `Abilities.CREATURE` (TA-09); il nome mai; da M20.2 anche la regola Y1 del Coach, per il numero di *umanoide* ([SPEC-04 §11](SPEC-04-alerts-coach.md#11-segnali-nuovi-del-coach-m20)) | M17 | **P16** |
 | `unit.HealthBelow` | `UnitHealth`, `UnitHealthMax` | esistenza | firma `(unit, usePredicted)` e `(unit)`, argomento `UnitTokenPvPRestrictedForAddOns` (sistema `Unit`) | se la vita di un mob è sotto una quota (`Compat.Unit.HealthBelow`: `true`, `false` o `nil` e il motivo, **mai un numero**; un valore segreto non si confronta): solo la regola Y1 | M20 | da provare in gioco |
 | `secret.HealthMax` | `C_Secrets.ShouldUnitHealthMaxBeSecret` | esistenza | firma `(unit)` → `bool` (sistema `SecretUtil`); per `UnitHealth` nessuna previsione nel dump | previsione prima di leggere la vita per Y1 | M20 | da provare in gioco |
