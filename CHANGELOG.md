@@ -176,6 +176,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Development
 
+- **The check workflows on GitHub are suspended** by the owner (2026-12-13): *CI*, *Long tests*, *Docs rule* and *DCO*
+  are disabled, *Wiki sync* and *Release* stay on. `tools/ship_step.py` sees it and does not wait for them; it now also
+  runs the probe, font and package checks and the docs rule on the PC. Enabling the workflows brings the wait back
+  (ADR 0006 and ADR 0008, dated updates).
 - **Probe check P19, range answers on enemy nameplates (M21.2;** `tools/probe/AzTw_Probe/Checks_Ranges.lua`,
   development only, never distributed; the addon is unchanged). With the watch on and at `/atwp run P19` it asks the
   game, about every nameplate that is not friendly, the range of the character's harmful spells, of the 17 items of

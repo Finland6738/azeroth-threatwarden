@@ -5,8 +5,6 @@
 <sub>*Design preview, not a screenshot: drawn from the addon's own layout, colours and texts, with invented players and
 mobs ([ADR 0013](docs/adr/0013-design-previews-original-art-invented-data.md)).*</sub>
 
-[![CI](https://github.com/Finland6738/azeroth-threatwarden/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Finland6738/azeroth-threatwarden/actions/workflows/ci.yml)
-[![Long tests](https://github.com/Finland6738/azeroth-threatwarden/actions/workflows/long-tests.yml/badge.svg?branch=main)](https://github.com/Finland6738/azeroth-threatwarden/actions/workflows/long-tests.yml)
 [![Release](https://img.shields.io/github/v/release/Finland6738/azeroth-threatwarden?sort=semver)](https://github.com/Finland6738/azeroth-threatwarden/releases)
 [![Licence: GPL-3.0](https://img.shields.io/github/license/Finland6738/azeroth-threatwarden)](LICENSE)
 ![WoW Forever · Interface 16001](https://img.shields.io/badge/WoW%20Forever-Interface%2016001-8a5cf6)
@@ -320,11 +318,12 @@ The game cannot run in CI, so the addon runs on a simulated one
 - **Scripted fights** (`Tests/lib/fight.lua`) describe who has how much threat and when, the tank's death, a mob that
   vanishes or changes GUID.
 - **Long scenarios** (`Tests/long/`, 13 files) run hours of combat ticks in a 40-player raid, recording with the store at
-  its limits, replay, export and a `/reload`, and enforce the performance budgets below. They run on every change to
-  the pipeline and every Monday.
-- **CI gates.** Every pull request must pass *Tests* (documentation, links and privacy scan, the probe addon, the
+  its limits, replay, export and a `/reload`, and enforce the performance budgets below. On GitHub they ran on
+  every change to the pipeline and every Monday (suspended for now).
+- **Checks before merging.** Every pull request must pass the *Tests* checks (documentation, links and privacy scan, the probe addon, the
   release package contents, and the test suite) and the *Docs rule*, which refuses a code change without a changelog
-  entry and documentation. Third-party actions are pinned to commit SHAs.
+  entry and documentation. Third-party actions are pinned to commit SHAs. Since 2026-12-13 the check workflows on
+  GitHub are suspended and these checks run on the maintainer's PC before every merge.
 
 ### Performance budgets
 
@@ -348,7 +347,7 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
   changed decision gets a dated update, never a silent rewrite.
 - **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-four milestones (M0–M23, of which M20–M23 are planned) into small steps, each
   one branch and one pull request (more than 170 merged so far), squashed into a single commit and fast-forwarded onto `main`
-  only after CI passes ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
+  only after the checks pass ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Releases from a tag.** A tag builds the package with the BigWigs packager, checks its contents, and publishes a
   GitHub Release whose notes come from the changelog ([Releasing](docs/RELEASING.md)).
 - **Documentation as code.** The wiki is generated from [`docs/wiki/`](docs/wiki/Home.md), and a check makes sure every

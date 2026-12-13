@@ -27,3 +27,8 @@ machines.
 
 - Positive: no merge with failing checks; docs and wiki travel with the code.
 - Negative: a pull request that touches the addon needs a changelog entry and a doc (or the label).
+
+## Update (2026-12-13)
+
+Points 1, 2, 3 and 5 are suspended by the owner: those workflows are disabled on GitHub. What replaces them and how to
+resume is in [ADR 0006](0006-git-flow-and-automated-shipping.md).

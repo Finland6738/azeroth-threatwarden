@@ -4,6 +4,9 @@ The owner authorised this automation: a milestone step (or a fix) reaches main w
 but ONLY when the local checks and the required CI checks are green. On any failure the script stops and leaves the
 pull request open, with the reason printed.
 
+While the owner keeps the check workflows disabled on GitHub (ADR 0006, update of 2026-12-13) there is nothing to wait
+for: the script sees it by itself, and the local checks are the only gate. `gh workflow enable` brings the wait back.
+
 Why a fast-forward and not GitHub's squash merge: GitHub writes the squash commit itself and authors it with the
 account's primary email, which is personal, and it refuses the noreply address as --author-email ("Invalid email
 address"). So the script squashes the step locally into ONE commit authored and committed by the noreply identity,
@@ -18,19 +21,23 @@ Usage, from the repository root, on the step branch (never on main):
 
 Steps:
   1. refuses to run on main or with a dirty tree (unless --commit);
-  2. runs the local checks: tools/check_docs.py and, when it exists, Tests/run_tests.py;
+  2. runs the local checks: tools/check_docs.py, check_probe.py, check_fonts.py, check_package.py and
+     Tests/run_tests.py;
   3. merges origin/main into the branch if main moved (a conflict stops the script);
-  4. squashes the branch into one commit on top of origin/main, message = --title, noreply author and committer;
+  4. squashes the branch into one commit on top of origin/main, message = --title, noreply author and committer,
+     and applies the docs rule (tools/check_pr_docs.py) to the files it changes;
   5. pushes the branch (--force-with-lease: the squash rewrites it) and opens the pull request (or reuses it);
-  6. waits for the CI checks of the pull request (gh pr checks --watch);
+  6. waits for the CI checks of the pull request (gh pr checks --watch), unless the check workflows are disabled;
   7. fast-forwards main to the checked commit (git push origin <sha>:main), stopping if main moved meanwhile,
      deletes the branch, updates the local main and stops if the new main commit is not fully noreply.
 The wiki is published by the "Wiki sync" workflow after the push to main, not by this script.
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -40,6 +47,8 @@ CO_AUTHOR = os.environ.get("AZTW_CO_AUTHOR", "Co-Authored-By: Claude Opus 5.5 <n
 NAME = "Finland6738"
 EMAIL = "200480737+Finland6738@users.noreply.github.com"
 IDENTITY = ["-c", f"user.name={NAME}", "-c", f"user.email={EMAIL}"]
+# The workflows whose jobs gate a pull request (ADR 0008).
+GATES = ("CI", "Docs rule")
 
 
 def run(cmd, check=True, capture=True, dry=False):
@@ -58,10 +67,14 @@ def out(cmd):
 
 def local_checks(dry):
     run([sys.executable, "-I", "-X", "utf8", "tools/check_docs.py"], capture=False, dry=dry)
+    # No -I for the probe check and the tests: lupa may live in the user's site-packages, which isolated mode ignores.
+    run([sys.executable, "-X", "utf8", "tools/check_probe.py", "--require"], capture=False, dry=dry)
+    # check_docs.py runs isolated and does not see a fontTools in the user site: so they are checked on their own.
+    run([sys.executable, "-X", "utf8", "tools/check_fonts.py"], capture=False, dry=dry)
+    run([sys.executable, "-I", "-X", "utf8", "tools/check_package.py"], capture=False, dry=dry)
     tests = os.path.join(ROOT, "Tests", "run_tests.py")
     if os.path.isfile(tests):
-        # No -I here: lupa may live in the user's site-packages, which isolated mode ignores (CI installs it system-wide
-        # and does use -I). The tests fetch the libraries themselves when they are missing.
+        # The tests fetch the libraries themselves when they are missing.
         run([sys.executable, "-X", "utf8", tests], capture=False, dry=dry)
 
 
@@ -71,6 +84,18 @@ def squash(title, dry):
         sys.exit("Stopped: the branch has no change compared with origin/main.")
     run(["git", "reset", "--soft", "origin/main"], dry=dry)
     run(["git", *IDENTITY, "commit", "--author", f"{NAME} <{EMAIL}>", "-m", title + "\n\n" + CO_AUTHOR], dry=dry)
+
+
+def docs_rule(dry):
+    """The docs rule of the pull request, on the files of the squashed commit."""
+    if dry:
+        print("(dry run) would apply the docs rule")
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        changed = os.path.join(folder, "changed.txt")
+        with open(changed, "w", encoding="utf-8") as f:
+            f.write(out(["git", "-c", "core.quotepath=off", "diff", "--name-only", "origin/main..HEAD"]) + "\n")
+        run([sys.executable, "-I", "-X", "utf8", "tools/check_pr_docs.py", "--files", changed])
 
 
 def open_pr(branch, title, body_file, dry):
@@ -83,6 +108,16 @@ def open_pr(branch, title, body_file, dry):
         return "0"
     run(["gh", "pr", "create", "--base", "main", "--head", branch, "--title", title, "--body-file", body_file])
     return out(["gh", "pr", "view", branch, "--json", "number", "--jq", ".number"])
+
+
+def ci_suspended():
+    """True only when GitHub says that every gate is disabled; any doubt means waiting as usual."""
+    try:
+        listed = json.loads(out(["gh", "workflow", "list", "--all", "--json", "name,state"]))
+        states = {w["name"]: w["state"] for w in listed}
+    except (ValueError, KeyError, TypeError):
+        return False
+    return all(states.get(name, "").startswith("disabled") for name in GATES)
 
 
 def wait_for_checks(number):
@@ -149,6 +184,7 @@ def main(argv):
             sys.exit("Stopped: merging origin/main gives conflicts. Resolve them by hand, run the checks, ship again.")
         local_checks(dry)
     squash(a.title, dry)
+    docs_rule(dry)
 
     run(["git", "push", "--force-with-lease", "-u", "origin", branch], dry=dry)
     number = open_pr(branch, a.title, a.body_file, dry)
@@ -156,9 +192,14 @@ def main(argv):
         print("(dry run) would wait for CI and fast-forward main")
         return 0
     sha = out(["git", "rev-parse", "HEAD"])
-    wait_for_checks(number)
+    if ci_suspended():
+        gate = "The check workflows are disabled on GitHub: not waiting, the local checks passed."
+    else:
+        wait_for_checks(number)
+        gate = "CI is green."
+    print(gate)
     if a.no_merge:
-        print(f"CI is green. Pull request #{number} left open (--no-merge).")
+        print(f"Pull request #{number} left open (--no-merge).")
         return 0
     fast_forward_main(branch, number, sha)
     print(f"Shipped pull request #{number}: main is now {sha[:7]}. The wiki is published by the 'Wiki sync' workflow.")

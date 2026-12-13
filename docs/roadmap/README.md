@@ -130,8 +130,8 @@ without inventing data.
 ## Definition of done (every step)
 
 - [ ] The acceptance criteria of the step are met.
-- [ ] `python -I -X utf8 tools/check_docs.py` and, from M1.3 on, `python -X utf8 Tests/run_tests.py` pass locally and
-      in CI.
+- [ ] `python -I -X utf8 tools/check_docs.py` and, from M1.3 on, `python -X utf8 Tests/run_tests.py` pass locally
+      (and in CI, when its workflows are not suspended, ADR 0006).
 - [ ] `CHANGELOG.md` ("Unreleased"), the affected specs and ADRs (and the ADR index), both READMEs when features or
       status change, and `docs/wiki/` (in English, [ADR 0028](../adr/0028-the-wiki-is-in-english-only.md)) for anything a user can see are updated in the same PR.
 - [ ] The pull request lists what was **not** verified in the real client.

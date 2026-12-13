@@ -31,3 +31,17 @@ often away. The owner asked that every finished step is committed, pushed, opene
 
 - Positive: one readable commit per step on `main`, no manual merge work, CI as the gate.
 - Negative: no human review before merge; the checks must be good enough to be trusted.
+
+## Update (2026-12-13): the check workflows are suspended
+
+The owner suspended the checks on GitHub for now, because every code step waited about 20 minutes for them. The
+workflows *CI*, *Long tests*, *Docs rule* and *DCO* are **disabled** on GitHub (their files stay); *Wiki sync* and
+*Release* publish and stay on.
+
+- `tools/ship_step.py` asks GitHub for the state of *CI* and *Docs rule*. When both are disabled it does not wait; in
+  any other case, or when it cannot tell, it waits as in point 4.
+- The local checks are then the only gate. The script now also runs the probe check, the font check, the package check and
+  the docs rule.
+- Not covered meanwhile: a clean Linux machine, and the long scenarios with the frame budgets, unless somebody runs
+  `python -X utf8 Tests/run_tests.py --long`.
+- To resume: `gh workflow enable` for the four workflows; nothing else changes.

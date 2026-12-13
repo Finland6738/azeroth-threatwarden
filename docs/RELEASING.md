@@ -120,7 +120,7 @@ commented out and the repository has no `CF_API_KEY` secret, so a tag publishes 
 
 The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v0.N.0`) does this:
 
-1. Everything merged on `main`, CI green, the unfinished parts of later milestones hidden. The in-game checklist of the
+1. Everything merged on `main`, CI green (while its workflows are suspended: the local checks green), the unfinished parts of later milestones hidden. The in-game checklist of the
    version is run when the owner can; when it was not run before the tag, the changelog section says so.
 2. In a normal pull request: promote the changelog with `python -I -X utf8 tools/release_notes.py --promote 0.1.0`
    (*Unreleased* becomes `## [0.1.0] - <date>` and a new empty *Unreleased* goes on top), update the status of

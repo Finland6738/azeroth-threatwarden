@@ -84,7 +84,8 @@ Run them without `-I` when lupa is installed with `--user`: isolated mode hides 
   *Docs rule* check enforces it for changes to the addon ([ADR 0008](docs/adr/0008-automatic-rules-ci-docs-rule-wiki-sync.md)).
 - The wiki is **never edited on GitHub**: it is published from `docs/wiki/` after every merge
   ([ADR 0007](docs/adr/0007-github-wiki-generated-from-docs-wiki.md)).
-- A pull request reaches `main` as one squashed commit when `Tests` and `Docs rule` are green; the maintainer's steps
+- A pull request reaches `main` as one squashed commit when `Tests` and `Docs rule` are green (both are suspended since
+  2026-12-13, so the maintainer runs the same checks locally); the maintainer's steps
   are shipped with `tools/ship_step.py` ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - A pull request that fixes an issue says `Closes #N`.
 
