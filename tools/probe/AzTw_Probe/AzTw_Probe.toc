@@ -2,7 +2,7 @@
 ## Title: AzTw Probe (development only)
 ## Notes: Throwaway spike addon for Azeroth Threatwarden (M0). Never distributed.
 ## Author: Finland6738
-## Version: 19.3.0
+## Version: 21.2.0
 ## SavedVariables: AzTw_ProbeDB
 # Adapted from Azeroth Accord (tools/probe/AzAc_Probe/AzAc_Probe.toc), same owner, GPL-3.0 (ADR 0012).
 
@@ -17,3 +17,4 @@ Checks_Spells.lua
 Checks_Tactics.lua
 Checks_Identity.lua
 Checks_Languages.lua
+Checks_Ranges.lua

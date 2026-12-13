@@ -15,6 +15,8 @@
 > nel probe in **M18.2** (2026-12-07).
 > P18 (lingue e font del client, per le traduzioni di M19) e §11 (le lingue dell'interfaccia) aggiunti in **M19.1**
 > (2026-12-09); P18 scritta nel probe in **M19.3** (2026-12-09).
+> P19 (domande di portata sulle targhe nemiche, per le fasce di distanza di M21) e P20 (posizione delle targhe sullo
+> schermo, per M22) aggiunte nel piano di **M20–M22** (2026-12-10); P19 scritta nel probe in **M21.2** (2026-12-12).
 
 ## 1. Probe M0
 
@@ -872,7 +874,8 @@ bersagli e **non salva mai una distanza**: registra solo il **genere** delle ris
 - **Le domande** (parte *ranges*): con `/atwp watch on`, al più una volta al secondo per targa e **8 targhe al secondo
   in tutto**, per ogni targa che non è amica: gli incantesimi dannosi del personaggio con una portata massima, uno per
   portata (`C_Spell.IsSpellInRange`); gli oggetti della tabella di [SPEC-11 §2.3](SPEC-11-vigilwarden.md#23-la-tabella-degli-oggetti-e-delle-interazioni) (**tutti**, per sapere quali esistono e rispondono; `C_Item.IsItemInRange`);
-  `CheckInteractDistance` con gli indici 1–5. Il genere di ogni risposta e `issecretvalue`; se il giocatore è in
+  `CheckInteractDistance` con gli indici **3 e 4** (*corretto il 2026-12-12, M21.2*: qui diceva 1–5, ma M21.1 ha tolto
+  1, 2 e 5, che non hanno una fonte, SPEC-11 §2.3). Il genere di ogni risposta e `issecretvalue`; se il giocatore è in
   combattimento, se il mob lo è; il contesto.
 - **Il combattimento** (parte *combat*): le domande di oggetti e interazione in combattimento si fanno **solo** con
   `/atwp run P19 combat` (una prova di 10 s, una domanda per targa e per genere, poi ferma): si contano i
@@ -902,12 +905,45 @@ bersagli e **non salva mai una distanza**: registra solo il **genere** delle ris
 | Parzialmente | rispondono solo gli incantesimi, o solo nel mondo aperto, o le risposte sono a volte segrete | la fascia si costruisce con ciò che risponde (più larga); il manuale dice che cosa manca; M21.R decide con il proprietario |
 | Non supportato | nessuna domanda risponde leggibile sulle targhe ostili fuori dal combattimento | niente fasce: M21.R non accende `rangebands`, SPEC-11 lo scrive e §6–§10 restano spenti |
 
-**Proposta del verdetto** (M21.2): `todo` finché mancano `solo` o `dungeon`; *non supportato* se in `dungeon`, fuori
-dal combattimento, nessuna risposta è stata vera o falsa leggibile; *parzialmente* se gli oggetti non rispondono mai o
-se almeno un terzo delle risposte è segreto; *supportato* altrimenti. `tools/check_probe.py` fallisce se il file nomina
+**Proposta del verdetto** (*corretta il 2026-12-12, M21.2*), contando solo le targhe **ostili** fuori dal
+combattimento e non da fantasma: `todo` finché mancano `solo` o `dungeon`; *non supportato* se nessuna risposta, da
+nessuna parte, è stata vera o falsa leggibile; *parzialmente* se in `dungeon` nessuna risposta è leggibile (risponde
+solo il mondo aperto), se lì gli oggetti o gli incantesimi non rispondono mai, se almeno un terzo delle risposte è
+segreto, o se una domanda di portata è stata bloccata **fuori** dalla prova; *supportato* altrimenti. La versione
+di prima diceva *non supportato* quando rispondeva solo il mondo aperto, il contrario della tabella qui sopra
+(*Parzialmente*: «o solo nel mondo aperto»), e non diceva nulla se gli incantesimi tacevano: vale la tabella. `tools/check_probe.py` fallisce se il file nomina
 `UnitPosition`, `UnitDistanceSquared`, `ClosestUnitPosition`, `GetUnitSpeed`, una funzione che lancia, usa un oggetto,
 prende un bersaglio o scrive, o se una domanda di oggetto o interazione sta fuori dalla sezione della prova *combat* e
 non è protetta dal controllo del combattimento.
+
+**Come la legge il probe (M21.2).** `Checks_Ranges.lua` ha la sua copia dei 17 oggetti di SPEC-11 §2.3 (i numeri di
+LibRangeCheck-3.0, con la fonte e la licenza nell'intestazione). **Il genere di unità** viene da `UnitReaction` (fino a
+3 *hostile*, 4 *neutral*, sopra *friendly* e non si chiede nulla) e da `UnitIsPlayer` e `UnitPlayerControlled`
+(*player*); una reazione illeggibile è *unknown*; `UnitCanAttack` non decide mai (GH-02). **Le domande**: gli incantesimi
+si costruiscono come in SPEC-11 §2.2, ricostruiti fuori dal combattimento a `SPELLS_CHANGED`, `PLAYER_TALENT_UPDATE` e
+`PLAYER_ENTERING_WORLD`, con il banco `0` (e quello di `Enum.SpellBookSpellBank.Player` solo se lo `0` non dà
+nulla); il probe conta i **tipi delle caselle** del libro, perché una casella può essere un incantesimo non ancora
+imparato. Gli oggetti: *esiste* e *dati* letti a ogni giro, la richiesta dei dati **una volta** per oggetto e sessione,
+fuori dal combattimento e **dopo** la prima lettura, così si vedono anche le risposte senza dati; i conteggi sono
+`item data`, `item no data`, `item data unknown`. **Fuori dal combattimento** vuol dire `InCombatLockdown()` **e**
+`UnitAffectingCombat("player")` leggibili e falsi: lo si controlla prima di **ogni** domanda di oggetto o interazione,
+in una sola funzione (`askGuarded`, fra le righe `asks: begin` e `asks: end`). **La prova** (`/atwp run P19 combat`)
+si accetta solo a combattimento iniziato; ogni 0,2 s fa una domanda, così un blocco ha una sola causa, e per ogni
+targa ostile o neutrale una di incantesimo, una di oggetto (a turno fra quelli con i dati) e una d'interazione (a turno 3 e
+4); intanto il giro normale di P19 tace; finisce dopo 10 s, alla fine del combattimento o a una schermata di caricamento.
+Un `ADDON_ACTION_BLOCKED` o `_FORBIDDEN` che nomina il probe entro 1 s dall'ultima domanda va al genere della funzione
+nominata (o, se il nome non si legge, a quello della domanda) e al genere dell'unità; fuori dalla prova si contano solo i
+blocchi che nominano una domanda di portata. **L'interazione** (`/atwp run P19 interact`): per 2 minuti, fuori dal
+combattimento, le due risposte sul **bersaglio** del proprietario ogni 0,25 s, con una riga in chat a ogni cambio; le
+iarde della nota vengono solo dal testo del proprietario, fra le righe `note: begin` e `note: end`, che non chiedono
+nulla al gioco. **Il fantasma**: le letture vanno in un contesto a parte (`+ghost`) e non entrano nel verdetto;
+`UnitCanAttack` e `UnitReaction` si contano su **ogni** targa, anche amica. **Salvato**: conteggi per contesto, genere di
+unità e domanda, per ogni oggetto *esiste*, dati e risposte, le portate degli incantesimi (del gioco, non del mob); il
+log dice solo quali generi di risposta ha dato una targa, mai quale portata ha dato quale: da una riga non si ricava
+quanto fosse vicino un mob. `tools/check_probe.py` controlla tutto questo e prova le sue regole rompendole una per una
+(`self_test`): un nome con `distance`, `band`, `lo` o `hi`, `yards` fuori dalla nota, una domanda fuori dalla funzione
+protetta, la prova avviata da altro che dal suo comando. Nel dump il primo argomento di `CheckInteractDistance` si
+chiama `unitGUID` ma è un `UnitToken`: il probe passa il token.
 
 ### P20 — La posizione delle targhe sullo schermo e le portate sugli amici
 

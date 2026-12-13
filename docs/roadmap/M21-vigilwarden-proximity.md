@@ -18,7 +18,8 @@ game's answers (*Unknown* when none comes), an estimated radius with its formula
 *may*; nothing is asked of an enemy in combat that could raise the blocked-action popup; no exact distance, position
 or *safe* is ever shown; an empty panel says that mobs without a nameplate are not seen.
 
-*State (2026-12-12): specified (M21.1). Nothing built.*
+*State (2026-12-12): specified (M21.1); P19 written in the probe (M21.2), not run in the game. Nothing of the addon
+built.*
 
 > **The owner's decision of 2026-12-10 (#206).** A distance band to enemies from the game's range answers may be
 > shown; never an exact distance or a position. The band is the **core's** (`Compat.Range`, `Data/RangeBands.lua`);
@@ -87,12 +88,21 @@ registered and nothing is drawn.
   saved, no cast, item use, targeting or write; item and interaction questions only in the trial or behind the combat
   check); the probe guide and the P19 rows of `docs/checklists/release.md` §3.
 - Done when:
-  - [ ] The probe offers P19 offline with the context stamp and the export as P1–P18, proposes the verdict of SPEC-08
+  - [x] The probe offers P19 offline with the context stamp and the export as P1–P18, proposes the verdict of SPEC-08
     P19, never saves a distance, and stays never distributed.
 - Tests: the probe's own checks and its mock run (answers true, false, `nil`, secret, error, missing; the trial with
   blocked actions; a ghost).
 - Real client: P19 itself, run by the owner after `v1.0.0` (open world, a dungeon, a raid if possible; the combat
   trial with the popup noted).
+- *Done (offline, 2026-12-12)*: `Checks_Ranges.lua` (in the TOC, probe version 21.2.0) with the four parts as SPEC-08
+  P19 writes them, its stub, P1's census at 129 APIs, `/atwp run P19 [combat|interact]`, the notes `popup` and
+  `interact`, the proposed verdict. Every item and interaction question goes through one function that checks the combat
+  first; the trial passes it once per plate and kind. `tools/check_probe.py` enforces it (no position, no cast, item use,
+  target or write, nothing that names a distance or a band, the yards only from the owner's note) and proves its rules
+  with 22 broken copies of the file. Guide, release checklist §3. Corrections of SPEC-08 P19: indices 3 and 4, not 1–5;
+  *partially*, as in its table and not *not supported*, when only the open world answers, and when the spells never
+  answer in a dungeon. SPEC-11 §2.2: the spell book also lists spells not learned yet. Run against a throwaway mock
+  client (every kind of answer, no item data, the trial with blocked actions, a ghost). Not run in the game.
 
 ### M21.3 — The distance band in the core
 - Branch: `step/m21-3-range-bands`

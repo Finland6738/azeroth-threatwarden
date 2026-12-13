@@ -13,9 +13,11 @@ of [M13](../roadmap/M13-pre-aggro.md) ([SPEC-08 P13](../specs/SPEC-08-quality-pr
 casts, group ranges, enemy auras and creature types) for the tactical advice of [M17](../roadmap/M17-tactical-advice.md)
 ([SPEC-08 P16](../specs/SPEC-08-quality-probe-release.md#p16--lanci-portate-aure-e-tipi-di-creatura)), **P17** (the
 mob's identity on the enemy nameplates) for the call icons of [M18](../roadmap/M18-call-icons.md)
-([SPEC-08 P17](../specs/SPEC-08-quality-probe-release.md#p17--lidentità-del-mob-sulle-targhe)), and **P18** (the
+([SPEC-08 P17](../specs/SPEC-08-quality-probe-release.md#p17--lidentità-del-mob-sulle-targhe)), **P18** (the
 languages and fonts of the client) for the interface translations of [M19](../roadmap/M19-translations.md)
-([SPEC-08 P18](../specs/SPEC-08-quality-probe-release.md#p18--lingue-e-font-del-client)).
+([SPEC-08 P18](../specs/SPEC-08-quality-probe-release.md#p18--lingue-e-font-del-client)), and **P19** (the game's range
+answers on the enemy nameplates) for the distance bands of [M21](../roadmap/M21-vigilwarden-proximity.md)
+([SPEC-08 P19](../specs/SPEC-08-quality-probe-release.md#p19--domande-di-portata-sulle-targhe-nemiche)).
 
 > **Status: P1–P12 written (M0.6).** The probe installs and loads, lists P1–P12, stores notes and exports; P1–P4
 > (client, threat functions, secret values, the tank and DPS trial), P5, P6, P9 (units and mobs, threat events, GUIDs
@@ -28,8 +30,9 @@ languages and fonts of the client) for the interface translations of [M19](../ro
 > interrupted, the range of your group members, enemy auras and creature types ([P16](#p16-m172)). **P17 written
 > (M18.2)**: whether the game gives the identity of the enemy plates in a fight, and which call icon each mob would get
 > ([P17](#p17-m182)). **P18 written (M19.3)**: which languages and fonts your client has, and how each script of the
-> translations looks, in a window of test texts you look at ([P18](#p18-m193)). Nothing has been verified in the real
-> client yet.
+> translations looks, in a window of test texts you look at ([P18](#p18-m193)). **P19 written (M21.2)**: whether the
+> game says *in range* or *out of range* about an enemy plate, with a trial in combat that you start yourself
+> ([P19](#p19-m212)); to run after `v1.0.0`. Nothing has been verified in the real client yet.
 
 ## What the probe is
 
@@ -48,7 +51,10 @@ languages and fonts of the client) for the interface translations of [M19](../ro
   it never asks where an enemy is, and of the distance to a group member it keeps only whether the game answered.
   P17 only reads too: the identity of a mob (its GUID) stays in the probe's memory and is never saved or shown; what
   you send back is the npc number and the icon. P18 only reads as well: it draws its test texts on font strings and in a
-  window of its own, and never changes the game's fonts or your language.
+  window of its own, and never changes the game's fonts or your language. P19 only asks questions the game answers
+  with yes or no: it never learns or saves how far a mob is, never uses an item or a spell and never takes a target. The
+  questions that could raise a *blocked action* window are asked out of combat only, or in the 10-second trial you
+  start (`/atwp run P19 combat`).
 - Results are saved in `AzTw_ProbeDB` as `{id, verdict, details, build, context, time}` (verdict: `supported`,
   `partial`, `not supported` or `todo`), plus one log per check. `context` is the stamp of SPEC-08 §1.2.
 - Error texts and notes are scrubbed of GUIDs and of the names the probe has seen through a unit token (you, your
@@ -66,7 +72,7 @@ languages and fonts of the client) for the interface translations of [M19](../ro
 
    It copies `tools/probe/AzTw_Probe/` into that folder and nothing else.
 3. In game, `/reload` (restart the client the first time, so that it sees the new folder). The chat shows
-   "AzTw Probe: loaded", and `/atwp` lists P1–P18. If it does not load, enable "Load out of date AddOns" and send the
+   "AzTw Probe: loaded", and `/atwp` lists P1–P19. If it does not load, enable "Load out of date AddOns" and send the
    exact error.
 
 Run the installer again after every update of the probe, then `/reload`. The results in `AzTw_ProbeDB` survive the
@@ -79,18 +85,18 @@ P7, `/atwp note P7 taunt`).
 
 | Command | Step | What it does |
 |---|---|---|
-| `/atwp` or `/atwp list` | M0.2 | Lists P1–P18 with a short description and the last verdict |
+| `/atwp` or `/atwp list` | M0.2 | Lists P1–P19 with a short description and the last verdict |
 | `/atwp run <id>` | M0.2 | Runs one check now, for example `/atwp run P2`; checks that need a fight start their readings by themselves while active |
 | `/atwp export` | M0.2 | Opens a movable frame with all results and logs as plain text, already selected: press Ctrl+C and paste it back |
 | `/atwp note <id> <text>` | M0.2 | Stores a free-text observation, for example `/atwp note P4 melee`; never write player or guild names in it |
 | `/atwp reset` | M0.2 | Clears the stored results and logs and stops a `/atwp perf` run; a running P14 trial is ended first (the plates come back), and so is a P15 swirl trial; an armed P12 buffer is kept (do not reset in the middle of a P12 trial) |
 | `/atwp help` | M0.2 | Prints the commands your version has |
 | `/atwp ctx <label>` | M0.3 | Labels the current context (`solo`, `party`, `dungeon`, `raid`, `bg`…); every reading also carries the context the probe detects by itself. `/atwp ctx` alone prints the current stamp, `/atwp ctx clear` removes the label |
-| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13, in and out of combat those of P14, and the range,
-aura and creature type readings of P16 (auras only in a fight) and the identity readings of P17. It stays on across `/reload` until `/atwp watch off` |
+| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13, in and out of combat those of P14, and the range, aura and creature type readings of P16 (auras only in a fight), the identity readings of P17 and the range readings of P19. It stays on across `/reload` until `/atwp watch off` |
 | `/atwp run P14 hide` / `/atwp run P14 stop` | M14.2 | Starts the P14 alpha trial (the game's enemy nameplates transparent for 60 s, then given back by themselves) / ends it earlier ([P14](#p14-m142)) |
 | `/atwp run P15 watch` / `/atwp run P15 draw` | M16.2 | Reads your tools once a second for 20 s (use one of them meanwhile) / shows for 30 s an icon of the probe with the game's cooldown swirl of one tool you know, to compare with your action bar ([P15](#p15-m162)) |
 | `/atwp show P18` | M19.3 | Opens the P18 window of test texts, one line per script, to look at and note ([P18](#p18-m193)) |
+| `/atwp run P19 combat` / `/atwp run P19 interact` | M21.2 | In a fight: asks for 10 s one spell, one item and one interaction question per enemy plate and counts the blocked actions / out of combat: for 2 minutes says in chat when an interaction answer about your target changes ([P19](#p19-m212)) |
 | `/atwp perf [hz] [units] [mobs]` | M0.6 | P10: times the threat reading at 2, 5 and 10 Hz with 5, 10 and 40 units on 1 mob (or the given rate, units and mobs), 30 seconds each; it stops by itself. `/atwp perf stop` stops it earlier |
 
 Later steps may add commands; the usage line printed by `/atwp help` (and by any unknown command) always lists the
@@ -111,6 +117,7 @@ ones your version has.
 | M17.2 | P16 | `Checks_Tactics.lua` |
 | M18.2 | P17 | `Checks_Identity.lua` |
 | M19.3 | P18 | `Checks_Languages.lua` |
+| M21.2 | P19 | `Checks_Ranges.lua` |
 
 ## P1–P4 (M0.3)
 
@@ -438,6 +445,40 @@ What to expect and what to send back:
 - `/atwp export` adds, per client language, the languages, the fonts, the files that load, the family line, the test
   lines with their widths and the notes. Send the whole text, and say which client language you played on.
 
+## P19 (M21.2)
+
+P19 answers the question of the distance bands of [M21](../roadmap/M21-vigilwarden-proximity.md): whether the game
+says *in range* or *out of range* about an **enemy nameplate**, and with which questions: the range of your spells, of
+17 known items (you do not need to have them) and two interaction distances. The rules are in
+[SPEC-11 §2](../specs/SPEC-11-vigilwarden.md#2-la-fascia-di-distanza-core-206-m21) (Italian). Run it **after
+`v1.0.0`**, with the **enemy nameplates shown** and `/atwp watch on`, on a character with a **harmful spell that has a
+range** (a Mage, Priest, Warlock, Hunter, Shaman or Druid, for example). The probe never learns how far a mob is: the
+game answers only yes or no, and only the kinds of the answers are counted.
+
+| Part | What you do | What it records |
+|---|---|---|
+| *ranges* | `/atwp watch on` once. **Alone in the open world**, out of combat, near a few hostile mobs and a neutral one: stand still a few seconds, walk around them without pulling, `/atwp run P19`. The same in a **dungeon** before two or three pulls, and in a **raid** if you can. Change a talent or learn a spell in between, if it happens | At most once a second for each plate and for 8 plates a second in all: the kind of each answer (`true`, `false`, `nil`, `secret`, `error`, `missing`), apart for hostile mobs, neutral mobs and enemy players, and by the range of the question. For the items, apart when the client already had the item's data and when it had not; which items exist. How your spell book reads, and whether a spell's range changed. In a fight only the spells are asked |
+| *combat* | A trial you choose to do, once alone and once in a dungeon. **Pull first**: a hostile mob, and a neutral one if you can; during the fight type `/atwp run P19 combat` (put it in a macro: it is quicker), and keep fighting for 10 s. It stops by itself. The game **may** open a window that says the probe was blocked from an action and offers to disable it: choose **Ignore**. Then write `/atwp note P19 popup seen` if such a window (or a red *action blocked* line) appeared, or `/atwp note P19 popup none` | One spell, one item and one interaction question per enemy plate, one every 0.2 s: the answers, and the blocked actions that name the probe, apart for hostile and neutral mobs and for each kind of question |
+| *interact* | Out of combat: target a **neutral** mob (it does not attack) from about 40 yards away, `/atwp run P19 interact`, and **walk**, do not run, towards it. When the chat says `index 4 false -> true`, stop and judge by eye how many yards away it is: `/atwp note P19 interact 4 28`. Go on until `index 3` changes: `/atwp note P19 interact 3 8`. Repeat twice; with a Tauren or an Undead too, if you have one | The answers about your target, your race (the game's English word for it), and the yards **you** wrote: the probe reads none |
+| *ghost* | When you happen to die near mobs (no need to do it on purpose): release the spirit, come back to the place as a ghost, stay a few seconds near the mobs, `/atwp run P19` before taking your body back | The same questions, kept apart, whether any plate is seen, and what the game says a ghost can attack and how the mobs feel about it |
+
+What to expect and what to send back:
+
+- The proposed verdict: it stays `todo` until a hostile plate was read out of combat **alone in the open world** and in a
+  **dungeon**. Then `supported` when spells **and** items answered *true* or *false* in the dungeon; `partial` when only
+  one of them did, when only the open world answered, when a third of the answers or more were secret, or when a range
+  question was blocked outside the trial; `not supported` when nothing ever answered *true* or *false*. Neutral mobs,
+  players, fights and the ghost are in the details and do not change the verdict.
+- `nil` means *no answer*, never *out of range*. On the first reading every item may say `nil`: the client does not have
+  its data yet, and the probe asks for them once. Two items of the table may not exist on Forever.
+- `the trial works only in a fight` means you typed the command before pulling, or after the fight.
+- The combat trial does not change the verdict either: it says whether the addon must keep avoiding those questions in
+  a fight ([SPEC-09 Q148](../specs/SPEC-09-risks-open-questions.md)). If a window appears **without** the trial, write it
+  in a note: it should never happen.
+- `/atwp export` adds one line per item (exists, data, answers), how the spell book reads, the counters per context
+  and per kind of unit, the trials with their blocks, the interaction changes, the ghost answers and your notes. Send
+  the whole text, and say your class, level and race.
+
 ## In-game procedure per context
 
 Do the contexts in this order; each one assumes the probe is installed and `/atwp watch on` was run once. At the end of
@@ -459,6 +500,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 10 | Enemy nameplates shown: `/atwp run P16` near mobs (outdoors), then fight a mob that casts | P16 |
 | 11 | Enemy nameplates shown: fight two or three mobs together; during the fight `/atwp run P17` | P17 |
 | 12 | With Azeroth Threatwarden installed, out of combat: `/atwp run P18`, `/atwp show P18`, a `/atwp note P18 <row> <what you see>` for each line of the window, then `/atwp run P18` again; on a client in another language too, if you can | P18 |
+| 13 | After `v1.0.0`. Enemy nameplates shown, out of combat, near hostile and neutral mobs: `/atwp run P19`; `/atwp run P19 interact`, walk up to a neutral mob and note the yards; pull a hostile and a neutral mob, `/atwp run P19 combat` during the fight, then `/atwp note P19 popup none` (or `seen`). If you die near mobs, `/atwp run P19` as a ghost next to them | P19 |
 
 ### Party (open world, 2–5 players)
 
@@ -473,6 +515,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 7 | Near a group of mobs: `/atwp run P14`; then `/atwp run P14 hide`, click a hidden plate, pull them while the trial runs | P14 |
 | 8 | `/atwp run P15` out of combat; in a fight `/atwp run P15 watch` and use a tool of the table | P15 |
 | 9 | With a tank in the group, outdoors: `/atwp run P16`, pull mobs that cast; out of combat walk away from the tank until the game shows them out of range, then `/atwp note P16 tank far` | P16 |
+| 10 | After `v1.0.0`, optional: out of combat near a group of mobs `/atwp run P19` | P19 |
 
 ### Dungeon (5-player instance)
 
@@ -487,7 +530,8 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 7 | Before a pull `/atwp run P15`; on trash and again during the boss `/atwp run P15 watch` and use a tool of the table; once `/atwp run P15 draw` with the tool on cooldown | P15 |
 | 8 | Before a pull with casters `/atwp run P16`, then pull; interrupt a cast if you can; after it `/atwp note P16 lock same` (or `differs`); once out of combat walk away from the tank and `/atwp note P16 tank far`; a boss fight too | P16 |
 | 9 | With a second player who has the probe: in the middle of three trash pulls and of a boss, both `/atwp run P17`, then both `/atwp note P17 pair A` (B, C, D for the next ones); after the pull compare the two `run … pair A` lines and both write `/atwp note P17 pair A same` (or `differs`) | P17 |
-| 10 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`, `P15`, `P16`, `P17`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
+| 10 | After `v1.0.0`: before two or three pulls, out of combat, stop a few seconds near the mobs and `/atwp run P19`; in one pull `/atwp run P19 combat` during the fight, then `/atwp note P19 popup none` (or `seen`) | P19 |
+| 11 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`, `P15`, `P16`, `P17`, `P19`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
 
 ### Raid
 
@@ -502,6 +546,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 7 | Optional: during a fight `/atwp run P15 watch` and use a tool of the table | P15 |
 | 8 | Optional: before a pull `/atwp run P16`; once out of combat away from the tank, `/atwp note P16 tank far` (the range answer in a raid decides one constant) | P16 |
 | 9 | Optional: during a fight with several mobs `/atwp run P17` (with a second player and a pair note, as in the dungeon, if you can) | P17 |
+| 10 | Optional, after `v1.0.0`: before a pull `/atwp run P19`; during a fight `/atwp run P19 combat` and the popup note | P19 |
 
 ### Battleground (optional)
 
@@ -531,3 +576,7 @@ P18 has its row too; its answer decides M19.R: a language whose line has `boxes`
 taken off the *Language* card, Chinese and Korean are not selectable where the game's font does not load, and an
 `apart` line goes back to the owner ([M19](../roadmap/M19-translations.md),
 [SPEC-08 §11](../specs/SPEC-08-quality-probe-release.md#11-lingue-dellinterfaccia-m19)).
+P19 has its row too; its answer decides M21.R: the distance bands and the proximity panel are turned on only if P19 is
+`supported` (or, on the owner's choice, `partial`, with what answers); if it is `not supported`, no switch of M21 is
+turned on and SPEC-11 says why ([M21](../roadmap/M21-vigilwarden-proximity.md),
+[SPEC-11 §14](../specs/SPEC-11-vigilwarden.md#14-che-cosa-aspetta-il-probe-e-il-gioco)).

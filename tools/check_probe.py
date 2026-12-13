@@ -30,6 +30,16 @@
      SetFontObject only with the probe's own family, CreateFontFamily looked up once (rawget) and never called by
      its name, and no line that names a game font object
      (GameFont..., ChatFont..., SystemFont..., NumberFont...) calls a Set... method.
+ 10. P19 (Checks_Ranges.lua, M21.2) never casts, uses an item, targets, writes, reads a name or asks a position or a
+     speed, and keeps no distance (no name with "distance", "band", "lo" or "hi"; `yards` only between the
+     "note: begin" and "note: end" lines, which read the owner's text and ask the game nothing). The item and the
+     interaction question are named once each, between the "asks: begin" and "asks: end" lines, in one function that
+     starts with the combat check (calm(): InCombatLockdown and UnitAffectingCombat both readable and false); only the
+     combat trial passes it, with `true` as the last argument, between the "combat: begin" and "combat: end" lines, and
+     only `/atwp run P19 combat` starts the trial. No other file of the probe names those two questions, except the
+     census of P1.
+
+self_test() breaks the rules of P19 one by one on a copy of its file in memory: each must be refused.
 
 Usage: python -I -X utf8 tools/check_probe.py [--require]
   --require   fail, instead of skipping, when no Lua 5.1 compiler is available.
@@ -88,6 +98,24 @@ P18_NEVER = P15_NEVER + ("SendAddonMessage", "SendChatMessage", "C_ChatInfo", "R
                          "SendAddonMessageLogged", "UnitName", "UnitFullName", "UnitNameUnmodified", "GetRealmName",
                          "GetNormalizedRealmName", "GetGuildInfo", "UnitGUID", "UnitTokenFromGUID", "BNGetInfo",
                          "GetUnitName", "SetRaidTarget", "CreateFont")
+# P19 asks the range questions of the enemy plates and never acts or learns how far a mob is (SPEC-08 P19, ADR 0031).
+P19_FILE = "Checks_Ranges.lua"
+P19_NEVER = tuple(n for n in P16_NEVER if n != "CheckInteractDistance") + (
+    "UnitDistanceSquared", "UnitInRange", "UseItemByName", "UseContainerItem", "UseInventoryItem", "EquipItemByName",
+    "C_Container", "PickupItem", "PickupInventoryItem", "CastSpellOnUnit", "StartAttack", "InteractUnit",
+    "FollowUnit", "StartDuel", "SendAddonMessage", "SendAddonMessageLogged", "SendChatMessage", "C_ChatInfo",
+    "RegisterAddonMessagePrefix", "UnitName", "UnitFullName", "UnitNameUnmodified", "GetUnitName", "UnitGUID",
+    "UnitTokenFromGUID")
+RANGE_CALLS = ("IsItemInRange", "CheckInteractDistance")  # what combat may block: asked in one guarded function
+ASKS_BEGIN, ASKS_END = "-- asks: begin", "-- asks: end"
+COMBAT_BEGIN, COMBAT_END = "-- combat: begin", "-- combat: end"
+NOTE_BEGIN, NOTE_END = "-- note: begin", "-- note: end"
+ASKS_GUARD = re.compile(r'^\s*local function askGuarded\(kind, id, unit, inTrial\)\n'
+                        r'\s*if not calm\(\) and not \(inTrial and trialMay\(unit, kind\)\) then\n'
+                        r'\s*return "combat"\n\s*end\n')
+CALM = re.compile(r'local function calm\(\)\n'
+                  r'\s*return answer\(Call\(rawget\(_G, "InCombatLockdown"\)\)\) == "false"\n'
+                  r'\s*and answer\(Call\(rawget\(_G, "UnitAffectingCombat"\), "player"\)\) == "false"\nend\n')
 GAME_FONT_OBJECT = re.compile(r"(?<![\w])(?:GameFont|ChatFont|SystemFont|NumberFont)\w*")
 
 
@@ -265,6 +293,117 @@ def check_p18(problems, source):
             problems.append(f"{name}: writes a font object of the game: {line.strip()} (SPEC-08 P18, PRB-04)")
 
 
+def check_p19(problems, source):
+    name = P19_FILE
+    for used in names_used(source, P19_NEVER):
+        problems.append(f"{name}: names {used}: P19 never casts, uses, targets, writes, reads a name or asks a "
+                        "position (SPEC-08 P19)")
+    code = code_only(source)
+    for used in sorted(set(re.findall(r"\w*[Dd]istance\w*", code)) - {"CheckInteractDistance"}) + \
+            names_used(source, ("band", "lo", "hi")):
+        problems.append(f"{name}: names {used}: P19 keeps the kinds of the answers, never how far a mob is "
+                        "(SPEC-08 P19, ADR 0031)")
+    asks = marked_section(problems, name, source, ASKS_BEGIN, ASKS_END)
+    combat = marked_section(problems, name, source, COMBAT_BEGIN, COMBAT_END)
+    note = marked_section(problems, name, source, NOTE_BEGIN, NOTE_END)
+    if asks is None or combat is None or note is None:
+        return
+
+    inside = code_only(asks[0])
+    for call in RANGE_CALLS:
+        if names_used(asks[1], (call,)):
+            problems.append(f"{name}: names {call} outside the guarded question (askGuarded, SPEC-08 P19)")
+        if len(re.findall(r"(?<![\w])" + call + r"(?![\w])", inside)) != 1:
+            problems.append(f"{name}: {call} must be named once, in the guarded question (SPEC-08 P19)")
+    if not ASKS_GUARD.match(inside.lstrip("\n")) or len(re.findall(r"(?<![\w])function(?![\w])", inside)) != 1:
+        problems.append(f"{name}: the guarded question must be one function that starts with the combat check "
+                        "(SPEC-11 RB-05)")
+    if not CALM.search(code) or len(re.findall(r"(?<![\w])calm\s*=|function calm(?![\w])", code)) != 1:
+        problems.append(f"{name}: calm() must be InCombatLockdown and UnitAffectingCombat, both readable and false "
+                        "(SPEC-11 RB-05)")
+
+    outside = code_only(combat[1])
+    for args in re.findall(r"(?<!function )(?<![\w])askGuarded\(([^()]*)\)", outside):
+        if args.count(",") != 2:
+            problems.append(f"{name}: askGuarded({args}) passes the combat check outside the trial (SPEC-08 P19)")
+    if len(re.findall(r"(?<![\w])askGuarded(?![\w])", outside)) != \
+            len(re.findall(r"(?<![\w])askGuarded\([^()]*\)", outside)):
+        problems.append(f"{name}: askGuarded is only called, with plain arguments, outside the trial (SPEC-08 P19)")
+    if re.search(r"(?<![\w.])trial\s*=\s*\{", outside) or \
+            len(re.findall(r"(?<![\w.])trial\s*=\s*\{", code_only(combat[0]))) != 1:
+        problems.append(f"{name}: the trial is started once, in its own section (SPEC-08 P19)")
+    if not re.search(r'if what == "combat" then\n\s*startTrial\(\)\n', outside) or \
+            len(re.findall(r"(?<![\w])startTrial(?![\w])", code)) != 2:
+        problems.append(f"{name}: only /atwp run P19 combat starts the trial (SPEC-08 P19)")
+
+    if names_used(note[1], ("yards",)):
+        problems.append(f"{name}: names yards outside the owner's note: the probe reads no distance (SPEC-08 P19)")
+    for used in names_used(note[0], ("Call", "API", "rawget", "pcall", "askGuarded", "askSpell")):
+        problems.append(f"{name}: the owner's note names {used}: it reads the owner's text only (SPEC-08 P19)")
+
+
+def without_census(source):
+    """Checks_ThreatAPI.lua without the table of P1 that only looks the functions up."""
+    return re.sub(r"^local CENSUS = \{\n.*?^\}\n", "", source, flags=re.S | re.M)
+
+
+def self_test(problems):
+    """The rules of P19 accept its file and refuse each way of breaking them (on a copy in memory)."""
+    path = os.path.join(PROBE, P19_FILE)
+    if not os.path.isfile(path):
+        return  # check() reports it
+    good = read(path)
+
+    def run(source):
+        found = []
+        check_p19(found, source)
+        return found
+
+    if run(good):
+        return  # check() reports them: the cases below would only repeat it
+    end = "-- note: end"
+    cases = {
+        "a position": (good + '\nCall(rawget(_G, "UnitPosition"), "target")\n', "names UnitPosition"),
+        "a squared range": (good + '\nCall(rawget(_G, "UnitDistanceSquared"), "target")\n',
+                            "names UnitDistanceSquared"),
+        "a speed": (good + '\nCall(rawget(_G, "GetUnitSpeed"), "target")\n', "names GetUnitSpeed"),
+        "a cast": (good + '\nCall(rawget(_G, "CastSpellByID"), 100)\n', "names CastSpellByID"),
+        "the use of an item": (good + '\nCall(rawget(_G, "UseItemByName"), 835)\n', "names UseItemByName"),
+        "a target": (good + '\nCall(rawget(_G, "TargetUnit"), "nameplate1")\n', "names TargetUnit"),
+        "a raid marker": (good + '\nCall(rawget(_G, "SetRaidTarget"), "target", 1)\n', "names SetRaidTarget"),
+        "a name": (good + '\nCall(rawget(_G, "UnitName"), "target")\n', "names UnitName"),
+        "a saved distance": (good + '\nstore("p19").distance = 8\n', "names distance"),
+        "a saved band": (good + '\nlocal lo, hi = 10, 20\n', "names lo"),
+        "yards outside the note": (good + '\nstore("p19").yards = 8\n', "names yards outside"),
+        "yards from the game": (good.replace(end, "Call(rawget(_G, 'X'))\n" + end), "the owner's note names Call"),
+        "an unguarded item question": (good + '\nCall(API("C_Item", "IsItemInRange"), 835, "target")\n',
+                                       "IsItemInRange outside the guarded question"),
+        "an unguarded interaction": (good + '\nCall(rawget(_G, "CheckInteractDistance"), "target", 3)\n',
+                                     "CheckInteractDistance outside the guarded question"),
+        "a second question inside": (good.replace(ASKS_END, '-- x\nCall(API("C_Item", "IsItemInRange"), 1)\n' +
+                                                  ASKS_END),
+                                     "IsItemInRange must be named once"),
+        "no combat check": (good.replace("if not calm() and not (inTrial and", "if not (inTrial and"),
+                            "must be one function that starts with the combat check"),
+        "a combat check that always passes": (good.replace('"InCombatLockdown"))) == "false"',
+                                                           '"InCombatLockdown"))) ~= "true"'), "calm() must be"),
+        "the trial's pass outside it": (good + '\naskGuarded("item", 835, "target", true)\n',
+                                        "passes the combat check outside the trial"),
+        "the trial's pass under another name": (good + "\nlocal ask = askGuarded\n", "askGuarded is only called"),
+        "a trial started elsewhere": (good + "\ntrial = { ends = 1 }\n", "started once, in its own section"),
+        "a trial the owner did not ask for": (good + "\nstartTrial()\n", "only /atwp run P19 combat"),
+        "a lost section line": (good.replace(COMBAT_END, "-- the end"), "needs exactly one '-- combat: begin'"),
+    }
+    for what, (source, expected) in cases.items():
+        found = run(source)
+        if source == good or not any(expected in p for p in found):
+            problems.append(f"tools/check_probe.py: self-test: {what} in {P19_FILE} was not refused as expected: "
+                            f"{found}")
+    if names_used(without_census('local CENSUS = {\n    "CheckInteractDistance",\n}\nlocal x\n'), RANGE_CALLS) or \
+            not names_used(without_census('local CENSUS = {\n}\nf("CheckInteractDistance")\n'), RANGE_CALLS):
+        problems.append("tools/check_probe.py: self-test: the census of P1 is not left out as expected")
+
+
 def check(problems, require=False):
     if not os.path.isdir(PROBE):
         problems.append("tools/probe/AzTw_Probe/ is missing")
@@ -304,9 +443,15 @@ def check(problems, require=False):
             check_p17(problems, source)
         if name == P18_FILE:
             check_p18(problems, source)
+        if name == P19_FILE:
+            check_p19(problems, source)
+        else:
+            for used in names_used(without_census(source), RANGE_CALLS):
+                problems.append(f"{name}: names {used}: only P19 ({P19_FILE}) asks the items and the interactions")
+    self_test(problems)
     for needed, check_id in ((P13_FILE, "P13, M13.2"), (P14_FILE, "P14, M14.2"), (P15_FILE, "P15, M16.2"),
                              (P16_FILE, "P16, M17.2"), (P17_FILE, "P17, M18.2"),
-                             (P18_FILE, "P18, M19.3")):
+                             (P18_FILE, "P18, M19.3"), (P19_FILE, "P19, M21.2")):
         if needed not in lua_files:
             problems.append(f"tools/probe/AzTw_Probe/{needed} is missing ({check_id})")
 

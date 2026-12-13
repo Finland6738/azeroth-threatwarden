@@ -103,6 +103,21 @@ All notable changes to this project are documented here. The format follows
   step. Design previews `vigil-panel` and `vigil-mark` in the three themes. New SPEC-09 questions Q147 (what is on by
   default) and Q148 (no item or interaction question in combat about any unit), both accepted by the owner on 2026-12-12. No addon code changes.
 
+### Development
+
+- **Probe check P19, range answers on enemy nameplates (M21.2;** `tools/probe/AzTw_Probe/Checks_Ranges.lua`,
+  development only, never distributed; the addon is unchanged). With the watch on and at `/atwp run P19` it asks the
+  game, about every nameplate that is not friendly, the range of the character's harmful spells, of the 17 items of
+  SPEC-11 §2.3 and of the interactions 3 and 4, and counts only the **kinds** of the answers: true, false, `nil` (no
+  answer, never *out of range*), secret, error, missing; hostile, neutral and players apart, items with and without the
+  client's data apart. Item and interaction questions are asked out of combat only, except in the 10-second trial the
+  owner starts during a fight (`/atwp run P19 combat`: one question per plate and kind, blocked actions counted per kind
+  of unit). `/atwp run P19 interact` says when an interaction answer about the target changes, for the owner's note of
+  the yards; as a ghost the readings are kept apart, with what `UnitCanAttack` and `UnitReaction` answer. It never learns
+  or saves how far a mob is, casts, uses an item or takes a target: `tools/check_probe.py` checks it, and now tests those
+  rules by breaking them one by one. The probe guide, the release checklist, and SPEC-08 P19 corrected (indices 3 and 4,
+  the proposed verdict as its own table). **Not run in the game**: the owner runs P19 after `v1.0.0`.
+
 ## [0.20.0] - 2026-12-12
 
 ### What you get

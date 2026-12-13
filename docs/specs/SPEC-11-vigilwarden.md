@@ -101,7 +101,7 @@ Completata in **M21.1** (2026-12-12); le righe **[probe P19]** aspettano il gioc
 | un incantesimo del personaggio | `C_Spell.IsSpellInRange(spellIdentifier, targetUnit)` | sistema `Spell` → `inRange` `bool` *nilable* (*nil se la domanda non vale*) | risponde anche in combattimento (attesa: P19); già in Compat per il tooltip degli strumenti (SPEC-04 §9, F8) |
 | un oggetto di portata nota | `C_Item.IsItemInRange(itemInfo, targetToken)` | sistema `Item` → `result` `bool` *nilable* | il personaggio non deve avere l'oggetto; serve che il client ne abbia i **dati** (RB-10). Il **globale** `IsItemInRange` **non** è nel dump: non si cerca (corretto in M21.1) |
 | i dati di un oggetto | `C_Item.DoesItemExistByID`, `IsItemDataCachedByID`, `RequestLoadItemDataByID` (tutte `itemInfo`) | sistema `Item` → `bool`, `bool`, nessun risultato | quale oggetto della tabella usa questo client |
-| una distanza d'interazione | `CheckInteractDistance(unit, distIndex)` | sistema `PlayerScript` → `result` `bool` non *nilable* | indici **3** e **4** (§2.3) |
+| una distanza d'interazione | `CheckInteractDistance(unit, distIndex)` | sistema `PlayerScript` → `result` `bool` non *nilable* | indici **3** e **4** (§2.3); nel dump il primo argomento si chiama `unitGUID` ma il tipo è `UnitToken` (M21.2) |
 | le portate degli incantesimi | `C_Spell.GetSpellInfo(id)` → `SpellInfo` con `minRange`, `maxRange`, `spellID` | sistema `Spell`, struttura con i campi nel dump | per costruire le domande |
 | il libro del personaggio | `C_SpellBook.GetNumSpellBookSkillLines`, `GetSpellBookSkillLineInfo` (`itemIndexOffset`, `numSpellBookItems`), `GetSpellBookItemType` (`itemType`, `actionID`, `spellID`); `C_Spell.IsSpellHarmful`, `IsSpellHelpful` | sistemi `SpellBook`, `Spell` | gli incantesimi dannosi (§2.2); `Enum.SpellBookSpellBank.Player` è codice dell'interfaccia: assente, si passa `0` **[probe P19]** |
 | la razza | `UnitRace("player")` → `englishRaceName` | sistema `Unit` | la distanza d'interazione (§2.3) |
@@ -123,6 +123,10 @@ Completata in **M21.1** (2026-12-12); le righe **[probe P19]** aspettano il gioc
   stessa domanda: si tiene l'incantesimo, poi l'oggetto, poi l'interazione, e l'altra resta di **riserva**: si chiede
   solo se la prima non risponde. Oltre **12** domande (`RangeBands.ASK`) si tolgono prima le interazioni, poi gli
   oggetti con il vicino più prossimo.
+- *Precisato il 2026-12-12 (M21.2)*: il libro può elencare anche incantesimi **non ancora imparati** e altre caselle che
+  non sono incantesimi. Si guarda `itemType`: se `Enum.SpellBookItemType.Spell` esiste (codice dell'interfaccia, non nel
+  dump) contano solo le caselle di quel tipo; se manca, a parità di portata vince un incantesimo che
+  `C_SpellBook.IsSpellKnown` dice conosciuto. P19 conta i tipi delle caselle **[probe P19]**.
 - **Incantesimi**: i **dannosi** del libro del personaggio con `maxRange > 0`, il primo per ogni portata massima; con
   una portata minima solo se nessun altro ha quella massima (RB-06). Gli **utili** allo stesso modo per gli amici
   (§12, da M22.4: M21.3 costruisce solo i dannosi).

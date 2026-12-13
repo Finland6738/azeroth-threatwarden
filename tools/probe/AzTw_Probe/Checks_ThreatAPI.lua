@@ -598,7 +598,7 @@ end)
 -- P1: client and interface
 ----------------------------------------------------------------------------------------------------------------------
 
--- What P2-P18 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
+-- What P2-P19 call. "C_X.Name" is looked up in the namespace, anything else as a global. Enum tables are tables.
 local CENSUS = {
     "UnitDetailedThreatSituation", "UnitThreatSituation", "UnitThreatPercentageOfLead", "UnitThreatLeadSituation",
     "GetThreatStatusColor", "IsThreatWarningEnabled", "issecretvalue", "canaccessvalue", "issecrettable",
@@ -640,6 +640,13 @@ local CENSUS = {
     -- P18 (M19.3): the client's languages and the font calls of SPEC-08 P18 (the font methods are not globals).
     "GetLocale", "GetAvailableLocales", "GetOSLocale", "C_Intl.GetCurrentLocale", "CreateFontFamily", "GetFonts",
     "Enum.FontAlphabet",
+    -- P19 (M21.2): the range questions, the item data, the spell book, the race and the ghost of SPEC-11 2 and 9
+    -- (only looked up here: P19 alone asks them, tools/check_probe.py).
+    "C_Item.IsItemInRange", "C_Item.DoesItemExistByID", "C_Item.IsItemDataCachedByID",
+    "C_Item.RequestLoadItemDataByID", "CheckInteractDistance", "C_Spell.GetSpellInfo", "C_Spell.IsSpellHarmful",
+    "C_SpellBook.GetNumSpellBookSkillLines", "C_SpellBook.GetSpellBookSkillLineInfo",
+    "C_SpellBook.GetSpellBookItemType", "Enum.SpellBookSpellBank", "Enum.SpellBookItemType", "UnitRace",
+    "UnitIsGhost",
 }
 
 local function censusEntry(path)

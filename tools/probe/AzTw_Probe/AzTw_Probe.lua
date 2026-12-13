@@ -1,6 +1,6 @@
 -- AzTw Probe: throwaway spike addon for Azeroth Threatwarden (milestone M0). Never distributed.
 -- Adapted from Azeroth Accord (tools/probe/AzAc_Probe/AzAc_Probe.lua), same owner, GPL-3.0 (ADR 0012).
--- Answers checks P1-P18 (docs/specs/SPEC-08-quality-probe-release.md, section 1) in the real client.
+-- Answers checks P1-P19 (docs/specs/SPEC-08-quality-probe-release.md, section 1) in the real client.
 --
 -- Lua 5.1. Rules (SPEC-08, PRB-01 to PRB-06):
 --   * every game API call goes through pcall (use Probe.Call);
@@ -482,7 +482,7 @@ function Probe:Log(name, line)
 end
 
 --- Runs one check inside pcall and stores its result. `rest` is the text after the id (`/atwp run P14 hide`,
---- `/atwp run P15 draw`).
+--- `/atwp run P15 draw`, `/atwp run P19 combat`).
 function Probe:Run(id, rest)
     local check = self.checks[id]
     if not check then
@@ -626,7 +626,7 @@ function Probe:Export()
 end
 
 ----------------------------------------------------------------------------------------------------------------------
--- Checks P1-P18: stubs until the step named here replaces them by calling Probe:Register with the same id.
+-- Checks P1-P19: stubs until the step named here replaces them by calling Probe:Register with the same id.
 ----------------------------------------------------------------------------------------------------------------------
 
 local STUBS = {
@@ -648,6 +648,7 @@ local STUBS = {
     { "P16", "M17.2", "Enemy casts, group ranges, enemy auras, creature types (tactical advice)" },
     { "P17", "M18.2", "Mob identity on the enemy nameplates (call icons)" },
     { "P18", "M19.3", "Languages and fonts of the client (interface translations)" },
+    { "P19", "M21.2", "Range answers on enemy nameplates (range bands)" },
 }
 for _, stub in ipairs(STUBS) do
     local step = stub[2]
@@ -660,7 +661,7 @@ end
 -- Slash command
 ----------------------------------------------------------------------------------------------------------------------
 
-local USAGE = "/atwp [list] | run <id> [hide|stop|watch|draw] | export | note <id> <text> | reset | help"
+local USAGE = "/atwp [list] | run <id> [hide|stop|watch|draw|combat|interact] | export | note <id> <text> | reset | help"
 local BUILT_IN = { note = true }
 
 --- The usage line, with the commands added by the Checks files.
@@ -679,7 +680,7 @@ end
 Probe.commands.note = function(id, text)
     id = id:upper()
     if not Probe.checks[id] or text == "" then
-        out("usage: /atwp note <id> <text> (id P1-P18; never write player or guild names)")
+        out("usage: /atwp note <id> <text> (id P1-P19; never write player or guild names)")
         return
     end
     Probe.LearnNames()
