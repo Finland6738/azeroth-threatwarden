@@ -693,8 +693,8 @@ il nome resta verde: il gradino è lo stesso per i due. Con un livello non noto 
 | `Proximity.Marked()` | il token e lo stato del segno (§7), o `nil` |
 | `Proximity.Guard()`, `Proximity.Ghost()` | la guardia è accesa (§8); lo stato della riga del fantasma (§9), o `nil` |
 
-`Marked` arriva in M21.6, `Guard` e `Ghost` in M21.7, con le loro costanti (`HOLD`, `REST`, `GHOST`); `ROWS` e `SOUND` in
-M21.5, con il pannello che le usa.
+`Marked` arriva in M21.6 (con `HOLD`), `Guard` e `Ghost` in M21.7, con le loro costanti (`REST`, `GHOST`); `ROWS` e `SOUND`
+in M21.5, con il pannello che le usa.
 
 Una riga: `{ unit, state, base, lo, hi, why, spells, items, interacts, radius, radiusWhy, margin, level, own, diff,
 classification, boss, at }`. Nessun nome, nessun GUID: il nome lo chiede la vista con `Compat.Unit.Name(unit)` quando disegna.
@@ -859,7 +859,7 @@ repeats.* / *Mentre sei assente o fermo da 10 s, Prudenza vale come Potrebbe att
 | `nearSolo`, `nearOffset`, `nearSound`, `nearGhost` (M21.7) | la parte è spenta | `WHY_OFF_PROXIMITY` *Enemy proximity is off. Turn it on just above.* / *La vicinanza dei nemici è spenta. Accendila qui sopra.* | M21.5, M21.7 |
 | `rest`, `click` | la parte `proximity` è spenta | `WHY_OFF_PROXIMITY` | M21.7, M21.8 |
 | `restInns` | la vicinanza spenta; la guardia spenta | `WHY_OFF_PROXIMITY`, `WHY_OFF_REST` *The rest guard is off. Turn it on just above.* / *La guardia del riposo è spenta. Accendila qui sopra.* | M21.7 |
-| `platesVigilMark` | Vigilwarden spento; la vicinanza spenta | `WHY_OFF_VIGIL` *Vigilwarden is off. Turn it on in the Vigilwarden card.* / *Vigilwarden è spento. Accendilo nella card Vigilwarden.*; `WHY_OFF_NEAR_CARD` *Enemy proximity is off. Turn it on in the Vigilwarden card.* / *La vicinanza dei nemici è spenta. Accendila nella card Vigilwarden.* | M21.6 |
+| `platesVigilMark` | il client senza domande di portata (M21.6, come `near`); Vigilwarden spento; la vicinanza spenta | `WHY_OFF_VIGIL` *Vigilwarden is off. Turn it on in the Vigilwarden card.* / *Vigilwarden è spento. Accendilo nella card Vigilwarden.*; `WHY_OFF_NEAR_CARD` *Enemy proximity is off. Turn it on in the Vigilwarden card.* / *La vicinanza dei nemici è spenta. Accendila nella card Vigilwarden.* | M21.6 |
 
 Le targhe del gioco spente **non** disattivano nessun controllo (si accendono con un tasto): lo dice il pannello.
 
@@ -896,6 +896,20 @@ Completata in **M21.1** (2026-12-12). Il disegno, lo spazio e la versione dell'i
   nota `PLATES_VIGIL_MARK_NOTE` *Out of combat, on one nameplate at most: the enemy that seems closest to attacking (estimated,
   from Vigilwarden).* / *Fuori dal combattimento, al più su una targa: il nemico che sembra più vicino ad attaccare
   (stimato, da Vigilwarden).*
+
+*Precisato in M21.6* (2026-12-13):
+
+- Il segno si sceglie a **ogni passo**, non solo quando le righe cambiano: un mob tenuto fermo da `HOLD` passa di mano
+  quando il suo secondo è finito anche se nulla è cambiato. `HOLD` si conta dall'ultimo **cambio di mano** (un mob che
+  cambia stato senza perdere il segno non lo fa ripartire).
+- `PLATE_REMOVED` della targa segnata dice **subito** `nil, nil`, senza aspettare il passo: il token può servire un
+  altro mob prima.
+- *Mai in combattimento*: il segno va via anche quando il personaggio risulta già in combattimento prima di
+  `COMBAT_STARTED`. *Mai da fantasma*: `Compat.Player.Ghost` (`UnitIsGhost`), chiesto solo quando c'è un mob da segnare;
+  una risposta non leggibile non toglie il segno.
+- Il core sceglie il segno ogni volta che i dati si leggono; `settings.plates.vigilMark` e *Plateswarden* decidono solo
+  se si **disegna**. La scelta non si sposta su un altro mob quando il peggiore non ha una targa dell'addon.
+- `/atw debug`, sezione *Proximity*: *plate mark may|careful|none*, mai il token.
 
 ## 8. La guardia del riposo e dell'AFK (#209, seconda parte, M21.7)
 
@@ -1310,6 +1324,12 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   accese: **985 000** (le chiavi ferme) e **884 000** con ogni chiave di `settings.vigil` e l'aspetto cambiati e la card
   aperta. Senza la serie unica la stessa prova arrivava a 1 042 000: la pagina Settings, la card e le parti si aggiornano
   una volta sola (`Config.more`), senza `Scheduler.Frame` (punto 4 non servito).
+- **Misurato in M21.6** (2026-12-13). Il passo dei dati costa **84 850** istruzioni (**90 900** con ogni riga che cambia)
+  di 110 000 e 0 byte: il segno aggiunge circa 300 istruzioni, e a M21.7 ne restano circa **19 000**. Un cambio di segno
+  sulla targa **560** (limite 2 000). *Reset settings* con il replay aperto, con *Plateswarden* acceso nella prova: **986 000**
+  di 1 000 000 con le chiavi ferme e **900 000** con ogni chiave di `settings.vigil`, il segno e l'aspetto cambiati e la
+  card aperta. La stessa prova su `main` con *Plateswarden* acceso dà 985 000 e 893 000: la chiave nuova aggiunge circa
+  1 000 istruzioni ferma e 7 000 cambiata. L'accensione delle targhe con 40 mob passa da 437 400 a **438 300** di 440 000.
 - **M22**: il passo della direzione al più 12 chiamate e 10 000 istruzioni (§11.3), fuori dal combattimento; quello del
   gruppo al più 104 chiamate e 70 000 istruzioni (§12.3), due volte al secondo. Le quattro chiavi nuove entrano nella
   prova del punto 3, che M22.3 e M22.4 lanciano prima di spedire.

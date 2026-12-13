@@ -1463,6 +1463,8 @@ ns.Locale.Register("esES", {
 	PLATES_CALL_GLOSSARY_NOTE = "Di el nombre para marcar el mob. Todos necesitan la misma versión del addon.",
 	PLATES_CALL_WHY_NO_TANK = "Ningún tanque conocido: los iconos de llamada necesitan un tanque.",
 	PLATES_CALL_WHY_IDENTITY = "Identidad de los mobs oculta por el juego.",
+	PLATES_VIGIL_MARK = "Marcar el riesgo de aggro más cercano",
+	PLATES_VIGIL_MARK_NOTE = "Fuera de combate, en una placa de nombre como mucho: el enemigo que parece más cerca de atacar (estimado, de Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden está desactivado: %s dibuja las placas de nombre.",
 	PLATES_KEY_NOTE = "Activa las placas de nombre enemigas con la tecla del juego.",
 	PLATES_OFF_NOTE = "Las placas de nombre enemigas están desactivadas: actívalas con la tecla del juego.",
@@ -1531,6 +1533,8 @@ ns.Locale.Register("esES", {
 	WHY_OFF_TACTICS = "Los consejos tácticos están desactivados. Actívalos justo encima.",
 	WHY_OFF_CURSOR = "La threat junto al cursor está desactivada. Actívala justo encima.",
 	WHY_OFF_PROXIMITY = "La cercanía de enemigos está desactivada. Actívala justo encima.",
+	WHY_OFF_VIGIL = "Vigilwarden está desactivado. Actívalo en la tarjeta Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "La cercanía de enemigos está desactivada. Actívala en la tarjeta Vigilwarden.",
 	WHY_OFF_CLIENT = "Este cliente del juego no lo ofrece.",
 	ABOUT_TECHNIQUES = "La forma en que Plateswarden crea y llena sus placas de nombre se aprendió de ThreatPlates y Plater. El código está reescrito: no se copió nada suyo.",
 } end)

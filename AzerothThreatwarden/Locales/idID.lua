@@ -1462,6 +1462,8 @@ ns.Locale.Register("idID", {
 	PLATES_CALL_GLOSSARY_NOTE = "Sebut namanya untuk memanggil mob. Semua orang butuh versi addon yang sama.",
 	PLATES_CALL_WHY_NO_TANK = "Tank tidak diketahui: ikon panggilan butuh tank.",
 	PLATES_CALL_WHY_IDENTITY = "Identitas mob disembunyikan game.",
+	PLATES_VIGIL_MARK = "Tandai risiko aggro terdekat",
+	PLATES_VIGIL_MARK_NOTE = "Di luar pertarungan, paling banyak pada satu papan nama: musuh yang tampaknya paling dekat untuk menyerang (perkiraan dari Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden mati: %s menggambar papan nama.",
 	PLATES_KEY_NOTE = "Nyalakan papan nama musuh dengan tombol game.",
 	PLATES_OFF_NOTE = "Papan nama musuh mati: nyalakan dengan tombol game.",
@@ -1530,6 +1532,8 @@ ns.Locale.Register("idID", {
 	WHY_OFF_TACTICS = "Saran taktis dimatikan. Nyalakan tepat di atas.",
 	WHY_OFF_CURSOR = "Threat di dekat kursor dimatikan. Nyalakan tepat di atas.",
 	WHY_OFF_PROXIMITY = "Kedekatan musuh dimatikan. Nyalakan tepat di atas.",
+	WHY_OFF_VIGIL = "Vigilwarden dimatikan. Nyalakan di kartu Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "Kedekatan musuh dimatikan. Nyalakan di kartu Vigilwarden.",
 	WHY_OFF_CLIENT = "Klien game ini tidak menyediakannya.",
 	ABOUT_TECHNIQUES = "Cara Plateswarden membuat dan mengisi papan namanya dipelajari dari ThreatPlates dan Plater. Kodenya ditulis ulang: tidak ada kode mereka yang disalin.",
 } end)

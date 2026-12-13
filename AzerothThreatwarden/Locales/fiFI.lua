@@ -1463,6 +1463,8 @@ ns.Locale.Register("fiFI", {
 	PLATES_CALL_GLOSSARY_NOTE = "Sano nimi osoittaaksesi mobin. Kaikilla pitää olla sama lisäosan versio.",
 	PLATES_CALL_WHY_NO_TANK = "Ei tunnettua tankkia: kutsukuvakkeet vaativat tankin.",
 	PLATES_CALL_WHY_IDENTITY = "Peli piilottaa mobin identiteetin.",
+	PLATES_VIGIL_MARK = "Merkitse lähin aggroriski",
+	PLATES_VIGIL_MARK_NOTE = "Taistelun ulkopuolella, enintään yhdessä nimikilvessä: vihollinen, joka näyttää olevan lähimpänä hyökkäystä (Vigilwardenin arvio).",
 	PLATES_STOPPED_BY = "Plateswarden on pois: nimikilvet piirtää %s.",
 	PLATES_KEY_NOTE = "Kytke vihollisten nimikilvet päälle pelin näppäimellä.",
 	PLATES_OFF_NOTE = "Vihollisten nimikilvet ovat pois päältä: kytke ne päälle pelin näppäimellä.",
@@ -1531,6 +1533,8 @@ ns.Locale.Register("fiFI", {
 	WHY_OFF_TACTICS = "Taktiset neuvot ovat pois päältä. Kytke ne päälle aivan yllä.",
 	WHY_OFF_CURSOR = "Kohdistimen vieressä näytettävä threat on pois päältä. Kytke se päälle aivan yllä.",
 	WHY_OFF_PROXIMITY = "Vihollisten läheisyys on pois päältä. Kytke se päälle aivan yllä.",
+	WHY_OFF_VIGIL = "Vigilwarden on pois päältä. Kytke se päälle Vigilwarden-kortista.",
+	WHY_OFF_NEAR_CARD = "Vihollisten läheisyys on pois päältä. Kytke se päälle Vigilwarden-kortista.",
 	WHY_OFF_CLIENT = "Tämä peliohjelma ei tarjoa sitä.",
 	ABOUT_TECHNIQUES = "Tapa, jolla Plateswarden luo ja täyttää nimikilpensä, on opittu ThreatPlatesista ja Platerista. Koodi on kirjoitettu uudelleen: mitään heidän koodistaan ei ole kopioitu.",
 } end)

@@ -4,7 +4,7 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 39
+local CONTROLS = 40
 
 -- every part with a card of its own on, so that every control exists
 local function on(M)
@@ -185,6 +185,25 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		for _, id in ipairs(ids) do falsy(Settings().IsOff(entry(id).control), id) end
 	end)
 
+	it("says why the plate mark is off: the client, Vigilwarden, then its proximity (M21.6)", function()
+		local _, view = open()
+		says({ "platesVigilMark" }, "WHY_OFF_NEAR_CARD")
+		set("account.settings.vigil.proximity.enabled", true)
+		view:Refresh()
+		falsy(Settings().IsOff(entry("platesVigilMark").control))
+		set("account.settings.vigil.enabled", false)
+		view:Refresh()
+		truthy(Settings().IsOff(entry("platesVigilMark").control))
+		eq(Why().Key("platesVigilMark"), "WHY_OFF_VIGIL")
+		nothingLeftOut(view)
+		set("account.settings.vigil.enabled", true)
+		view:Refresh()
+		ATW().Compat.capabilities.ranges = { state = "missing" }
+		view:Refresh()
+		says({ "platesVigilMark" }, "WHY_OFF_CLIENT")
+		nothingLeftOut(view)
+	end)
+
 	it("says enemy proximity is off on its own controls, and why the client offers no range", function()
 		local ids = { "nearSolo", "nearOffset", "nearSound" }
 		local _, view = open()
@@ -225,11 +244,11 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		open()
 		local lines = Why().DebugLines()
 		eq(#lines, 1)
-		contains(lines[1], "explain: 39 controls registered,")
+		contains(lines[1], "explain: 40 controls registered,")
 		contains(lines[1], "0 without a reason")
 		local all = table.concat(ATW().Vigil.DebugLines(), "\n")
 		contains(all, "part explain: on")
-		contains(all, "explain: 39 controls registered")
+		contains(all, "explain: 40 controls registered")
 	end)
 
 	it("has its switch on the Vigilwarden card, and stops with it", function()

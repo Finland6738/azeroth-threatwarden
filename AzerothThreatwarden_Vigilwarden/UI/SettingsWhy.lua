@@ -42,6 +42,7 @@ local function tacticsOff() return get("account.settings.tactics.enabled") == fa
 local function cursorOff() return get("account.settings.vigil.cursor.enabled") ~= true end
 local function noRanges() return ns.Compat.Capability("ranges") == "missing" end
 local function proximityOff() return get("account.settings.vigil.proximity.enabled") ~= true end
+local function vigilOff() return get("account.settings.vigil.enabled") == false end
 local function noFlash() return ns.Compat.ApiState("ui.FlashClientIcon") == ns.Compat.MISSING end
 
 local Why = {}
@@ -74,6 +75,8 @@ add({ "near" }, { { "WHY_OFF_CLIENT", noRanges } })
 add({ "nearSolo", "nearOffset", "nearSound" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_PROXIMITY", proximityOff } })
 add({ "flash" }, { { "WHY_OFF_CLIENT", noFlash }, { "WHY_OFF_ALERTS", alertsOff } })
+add({ "platesVigilMark" },
+	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_VIGIL", vigilOff }, { "WHY_OFF_NEAR_CARD", proximityOff } })
 
 Why.rules = rules
 

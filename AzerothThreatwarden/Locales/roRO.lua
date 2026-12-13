@@ -1464,6 +1464,8 @@ ns.Locale.Register("roRO", {
 	PLATES_CALL_GLOSSARY_NOTE = "Spune numele ca să indici mobul. Toți au nevoie de aceeași versiune a addon-ului.",
 	PLATES_CALL_WHY_NO_TANK = "Niciun tank cunoscut: iconițele de apel au nevoie de un tank.",
 	PLATES_CALL_WHY_IDENTITY = "Identitatea mobului ascunsă de joc.",
+	PLATES_VIGIL_MARK = "Marchează cel mai apropiat risc de aggro",
+	PLATES_VIGIL_MARK_NOTE = "În afara luptei, pe cel mult o bară: inamicul care pare cel mai aproape de atac (estimat, de Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden e oprit: %s desenează barele.",
 	PLATES_KEY_NOTE = "Pornește barele inamicilor cu tasta jocului.",
 	PLATES_OFF_NOTE = "Barele inamicilor sunt oprite: pornește-le cu tasta jocului.",
@@ -1532,6 +1534,8 @@ ns.Locale.Register("roRO", {
 	WHY_OFF_TACTICS = "Sfaturile tactice sunt oprite. Pornește-le chiar deasupra.",
 	WHY_OFF_CURSOR = "Threat-ul de lângă cursor este oprit. Pornește-l chiar deasupra.",
 	WHY_OFF_PROXIMITY = "Proximitatea inamicilor e oprită. Pornește-o chiar deasupra.",
+	WHY_OFF_VIGIL = "Vigilwarden este oprit. Pornește-l în cardul Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "Proximitatea inamicilor e oprită. Pornește-o în cardul Vigilwarden.",
 	WHY_OFF_CLIENT = "Acest client de joc nu oferă asta.",
 	ABOUT_TECHNIQUES = "Felul în care Plateswarden își creează și umple barele a fost învățat de la ThreatPlates și Plater. Codul e rescris: nimic din codul lor nu e copiat.",
 } end)

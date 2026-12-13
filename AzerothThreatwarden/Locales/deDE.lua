@@ -1462,6 +1462,8 @@ ns.Locale.Register("deDE", {
 	PLATES_CALL_GLOSSARY_NOTE = "Sag den Namen, um den Mob anzusagen. Alle brauchen dieselbe Version des Addons.",
 	PLATES_CALL_WHY_NO_TANK = "Kein bekannter Tank: Rufsymbole brauchen einen Tank.",
 	PLATES_CALL_WHY_IDENTITY = "Identität der Mobs vom Spiel verborgen.",
+	PLATES_VIGIL_MARK = "Nächstes Aggro-Risiko markieren",
+	PLATES_VIGIL_MARK_NOTE = "Außerhalb des Kampfes, höchstens auf einer Namensplakette: der Gegner, der am ehesten angreifen könnte (geschätzt, von Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden ist aus: %s zeichnet die Namensplaketten.",
 	PLATES_KEY_NOTE = "Schalte die feindlichen Namensplaketten mit der Taste des Spiels ein.",
 	PLATES_OFF_NOTE = "Feindliche Namensplaketten sind aus: Schalte sie mit der Taste des Spiels ein.",
@@ -1530,6 +1532,8 @@ ns.Locale.Register("deDE", {
 	WHY_OFF_TACTICS = "Taktische Ratschläge sind aus. Schalte sie gleich darüber ein.",
 	WHY_OFF_CURSOR = "Die Threat am Mauszeiger ist aus. Schalte sie gleich darüber ein.",
 	WHY_OFF_PROXIMITY = "Die Gegnernähe ist aus. Schalte sie gleich darüber ein.",
+	WHY_OFF_VIGIL = "Vigilwarden ist aus. Schalte es in der Karte Vigilwarden ein.",
+	WHY_OFF_NEAR_CARD = "Die Gegnernähe ist aus. Schalte sie in der Karte Vigilwarden ein.",
 	WHY_OFF_CLIENT = "Dieser Spielclient bietet das nicht an.",
 	ABOUT_TECHNIQUES = "Wie Plateswarden seine Namensplaketten erstellt und füllt, wurde von ThreatPlates und Plater gelernt. Der Code ist neu geschrieben: Nichts von ihrem ist kopiert.",
 } end)

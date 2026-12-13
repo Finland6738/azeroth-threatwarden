@@ -1466,6 +1466,8 @@ ns.Locale.Register("jaJP", {
 	PLATES_CALL_GLOSSARY_NOTE = "名前を言ってモブを呼びます。全員が同じバージョンのアドオンを使う必要があります。",
 	PLATES_CALL_WHY_NO_TANK = "タンクが分かりません：コールアイコンにはタンクが必要です。",
 	PLATES_CALL_WHY_IDENTITY = "ゲームがモブの識別情報を隠しています。",
+	PLATES_VIGIL_MARK = "最も近いアグロの危険をマーク",
+	PLATES_VIGIL_MARK_NOTE = "非戦闘時、ネームプレート1つまで：攻撃してきそうな敵（Vigilwarden による推定）。",
 	PLATES_STOPPED_BY = "Plateswarden はオフです：%s がネームプレートを描いています。",
 	PLATES_KEY_NOTE = "ゲームのキーで敵のネームプレートをオンにしてください。",
 	PLATES_OFF_NOTE = "敵のネームプレートがオフです：ゲームのキーでオンにしてください。",
@@ -1534,6 +1536,8 @@ ns.Locale.Register("jaJP", {
 	WHY_OFF_TACTICS = "戦術アドバイスはオフです。すぐ上でオンにしてください。",
 	WHY_OFF_CURSOR = "カーソル横の threat はオフです。すぐ上でオンにしてください。",
 	WHY_OFF_PROXIMITY = "敵の接近表示はオフです。すぐ上でオンにしてください。",
+	WHY_OFF_VIGIL = "Vigilwarden はオフです。「Vigilwarden」カードでオンにしてください。",
+	WHY_OFF_NEAR_CARD = "敵の接近表示はオフです。「Vigilwarden」カードでオンにしてください。",
 	WHY_OFF_CLIENT = "このゲームクライアントでは利用できません。",
 	ABOUT_TECHNIQUES = "Plateswarden がネームプレートを作って中身を入れる方法は、ThreatPlates と Plater から学びました。コードは書き直したもので、どちらのコードもコピーしていません。",
 } end)

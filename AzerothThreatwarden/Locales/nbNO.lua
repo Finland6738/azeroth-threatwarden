@@ -1461,6 +1461,8 @@ ns.Locale.Register("nbNO", {
 	PLATES_CALL_GLOSSARY_NOTE = "Si navnet for å peke ut mobben. Alle trenger samme versjon av tillegget.",
 	PLATES_CALL_WHY_NO_TANK = "Ingen kjent tank: ropeikoner krever en tank.",
 	PLATES_CALL_WHY_IDENTITY = "Mobbens identitet skjult av spillet.",
+	PLATES_VIGIL_MARK = "Merk den nærmeste aggrorisikoen",
+	PLATES_VIGIL_MARK_NOTE = "Utenfor kamp, høyst på én navneplate: fienden som ser ut til å være nærmest ved å angripe (anslag fra Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden er av: %s tegner navneplatene.",
 	PLATES_KEY_NOTE = "Slå på fiendenes navneplater med spillets tast.",
 	PLATES_OFF_NOTE = "Fiendenes navneplater er slått av: slå dem på med spillets tast.",
@@ -1529,6 +1531,8 @@ ns.Locale.Register("nbNO", {
 	WHY_OFF_TACTICS = "Taktiske råd er slått av. Slå dem på rett ovenfor.",
 	WHY_OFF_CURSOR = "Threat ved pekeren er slått av. Slå den på rett ovenfor.",
 	WHY_OFF_PROXIMITY = "Fiendenærhet er slått av. Slå den på rett ovenfor.",
+	WHY_OFF_VIGIL = "Vigilwarden er slått av. Slå det på i kortet Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "Fiendenærhet er slått av. Slå den på i kortet Vigilwarden.",
 	WHY_OFF_CLIENT = "Denne spillklienten tilbyr det ikke.",
 	ABOUT_TECHNIQUES = "Måten Plateswarden lager og fyller navneplatene sine på, er lært fra ThreatPlates og Plater. Koden er skrevet på nytt: ingenting av deres er kopiert.",
 } end)

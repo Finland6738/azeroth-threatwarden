@@ -260,6 +260,11 @@ function UnitCanAttack(unit, target)
 	return a ~= nil and b ~= nil and (a.hostile == true) ~= (b.hostile == true)
 end
 
+function UnitIsGhost(unit)
+	local e = entityOf(unit, "UnitIsGhost")
+	return e ~= nil and e.ghost == true
+end
+
 function UnitIsDead(unit)
 	local e = entityOf(unit, "UnitIsDead")
 	return e ~= nil and e.dead == true

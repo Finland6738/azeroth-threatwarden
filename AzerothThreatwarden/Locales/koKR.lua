@@ -1465,6 +1465,8 @@ ns.Locale.Register("koKR", {
 	PLATES_CALL_GLOSSARY_NOTE = "이름을 말해서 몹을 부르세요. 모두 같은 버전의 애드온이 필요합니다.",
 	PLATES_CALL_WHY_NO_TANK = "알려진 탱커 없음: 호출 아이콘에는 탱커가 필요합니다.",
 	PLATES_CALL_WHY_IDENTITY = "게임이 몹의 신원을 숨깁니다.",
+	PLATES_VIGIL_MARK = "가장 가까운 어그로 위험 표시",
+	PLATES_VIGIL_MARK_NOTE = "비전투 중, 이름표 하나에만: 공격하기에 가장 가까워 보이는 적 (Vigilwarden의 추정).",
 	PLATES_STOPPED_BY = "Plateswarden 꺼짐: %s이(가) 이름표를 그립니다.",
 	PLATES_KEY_NOTE = "게임의 키로 적 이름표를 켜세요.",
 	PLATES_OFF_NOTE = "적 이름표가 꺼져 있습니다: 게임의 키로 켜세요.",
@@ -1533,6 +1535,8 @@ ns.Locale.Register("koKR", {
 	WHY_OFF_TACTICS = "전술 조언이 꺼져 있습니다. 바로 위에서 켜세요.",
 	WHY_OFF_CURSOR = "커서 옆 threat가 꺼져 있습니다. 바로 위에서 켜세요.",
 	WHY_OFF_PROXIMITY = "적 근접 표시가 꺼져 있습니다. 바로 위에서 켜세요.",
+	WHY_OFF_VIGIL = "Vigilwarden이 꺼져 있습니다. Vigilwarden 카드에서 켜세요.",
+	WHY_OFF_NEAR_CARD = "적 근접 표시가 꺼져 있습니다. Vigilwarden 카드에서 켜세요.",
 	WHY_OFF_CLIENT = "이 게임 클라이언트는 지원하지 않습니다.",
 	ABOUT_TECHNIQUES = "Plateswarden이 이름표를 만들고 채우는 방식은 ThreatPlates와 Plater에서 배웠습니다. 코드는 새로 작성했으며, 그들의 코드는 복사하지 않았습니다.",
 } end)

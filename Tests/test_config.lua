@@ -1766,7 +1766,7 @@ end)
 
 describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
 	local ON = { enabled = true, cast = true, size = "medium", level = true, riskColour = false, compact = false,
-		advice = true, callIcons = true, callIconsWindow = true }
+		advice = true, callIcons = true, callIconsWindow = true, vigilMark = false }
 	local P = "account.settings.plates."
 	local function C() return AzerothThreatwarden.Config end
 
@@ -1794,6 +1794,15 @@ describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
 			Mock.Reload()
 			eq(C():Get(P .. key), true, key)
 		end
+	end)
+
+	it("keep the mark of the nearest aggro risk (M21.6), off by default, yes or no only", function()
+		eq(C().SCHEMAS.account, 9, "no new schema")
+		eq(C():Get(P .. "vigilMark"), false)
+		falsy(C():Set(P .. "vigilMark", 1))
+		truthy(C():Set(P .. "vigilMark", true))
+		Mock.Reload()
+		eq(C():Get(P .. "vigilMark"), true)
 	end)
 
 	it("keep the advice above the name (M15.5), on by default, yes or no only", function()

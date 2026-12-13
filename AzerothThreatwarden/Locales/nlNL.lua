@@ -1461,6 +1461,8 @@ ns.Locale.Register("nlNL", {
 	PLATES_CALL_GLOSSARY_NOTE = "Zeg de naam om de mob aan te wijzen. Iedereen heeft dezelfde versie van de addon nodig.",
 	PLATES_CALL_WHY_NO_TANK = "Geen bekende tank: roepiconen hebben een tank nodig.",
 	PLATES_CALL_WHY_IDENTITY = "Identiteit van de mob verborgen door het spel.",
+	PLATES_VIGIL_MARK = "Markeer het dichtstbijzijnde aggrorisico",
+	PLATES_VIGIL_MARK_NOTE = "Buiten gevecht, op hooguit één naambalk: de vijand die het dichtst bij aanvallen lijkt (geschat, door Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden staat uit: %s tekent de naambalken.",
 	PLATES_KEY_NOTE = "Zet de naambalken van vijanden aan met de toets van het spel.",
 	PLATES_OFF_NOTE = "De naambalken van vijanden staan uit: zet ze aan met de toets van het spel.",
@@ -1529,6 +1531,8 @@ ns.Locale.Register("nlNL", {
 	WHY_OFF_TACTICS = "Tactisch advies staat uit. Zet het hierboven aan.",
 	WHY_OFF_CURSOR = "De threat bij de cursor staat uit. Zet hem hierboven aan.",
 	WHY_OFF_PROXIMITY = "De vijandennabijheid staat uit. Zet hem hierboven aan.",
+	WHY_OFF_VIGIL = "Vigilwarden staat uit. Zet het aan in de kaart Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "De vijandennabijheid staat uit. Zet hem aan in de kaart Vigilwarden.",
 	WHY_OFF_CLIENT = "Deze spelclient biedt dit niet.",
 	ABOUT_TECHNIQUES = "De manier waarop Plateswarden zijn naambalken maakt en vult, is afgekeken van ThreatPlates en Plater. De code is opnieuw geschreven: niets van hun code is gekopieerd.",
 } end)

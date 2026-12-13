@@ -28,6 +28,8 @@
 --     our frame is shown or hidden and at PLATE_THREAT_CHANGED (Data/PlateThreat.lua, `nil` for every plate);
 --   * the call icon of a loose mob (M18.5) is UI/CallIcon.lua's: told at the same moments, since the advice line says
 --     where the icon sits, and at CALL_ICONS_CHANGED (Data/CallIcons.lua, `nil` for every plate);
+--   * the mark of the nearest aggro risk (M21.6, SPEC-10 §17) is UI/NearMark.lua's: told when our frame is shown or
+--     hidden and, with the proximity switches, at VIGIL_MARK_CHANGED (Data/Proximity.lua);
 --   * the parts of the plate (health, name, level, icon, marker, target) are UI/PlateParts.lua's (M14.5): this file
 --     tells it when our frame is shown, hidden or has a part to refill, the cast bar (M14.6) included: the registry's
 --     PLATE_CAST_STARTED and PLATE_CAST_ENDED, and its cast events only while `account.settings.plates.cast` is not
@@ -50,6 +52,7 @@ local PlateFrames = {}
 ns.PlateFrames, ns.modules.PlateFrames = PlateFrames, PlateFrames
 
 local Compat, Registry, Parts, Badges, Call = ns.Compat, ns.Plates, ns.PlateParts, ns.PlateBadges, ns.PlateCall
+local Near = ns.NearMark
 local CPlates = Compat.Plates
 local type, pairs = type, pairs
 
@@ -88,14 +91,17 @@ local function scale()
 end
 local function lockdown() return Compat.InCombatLockdown() end
 
--- What the threat puts on our frame (the badge and the advice, then the call icon above them), and its removal.
+-- What the threat puts on our frame (the badge and the advice, then the call icon above them), with the mark of the
+-- proximity, which takes the threat text's place out of combat; and their removal.
 local function drawThreat(f)
 	Badges.Update(f)
 	Call.Update(f)
+	Near.Update(f)
 end
 local function clearThreat(f)
 	Badges.Clear(f)
 	Call.Clear(f)
+	Near.Clear(f)
 end
 
 function PlateFrames.Active() return PlateFrames.active end
@@ -335,6 +341,16 @@ local function onCall(unit)
 	if f and f:IsShown() then Call.Update(f) end
 end
 
+-- The mark of the nearest aggro risk moved (Data/Proximity.lua, through NearMark.Listen): off the frame that had it, on
+-- the one of its token. A token with no frame of ours on screen has no mark.
+local function onMark(unit)
+	if not PlateFrames.active then return end
+	local old = Near.Owner()
+	if old then Near.Clear(old) end
+	local f = unit and byUnit[unit]
+	if f and f:IsShown() then Near.Update(f) end
+end
+
 -- Every plate of ours on screen again: a theme, palette or marks change, or a setting of the parts.
 local function repaint()
 	for i = 1, #TOKENS do
@@ -447,6 +463,7 @@ local function activate()
 	Parts.ReadSettings()
 	Badges.ReadSettings()
 	Call.ReadSettings()
+	Near.ReadSettings()
 	Registry.frameCreated = onCreated
 	PlateFrames:RegisterEvent("PLAYER_LOGOUT", onGameEvent)
 	PlateFrames:RegisterEvent("ADDON_LOADED", onGameEvent)
@@ -499,6 +516,7 @@ end
 function PlateFrames.Enable()
 	if PlateFrames.enabled or not switchOn() then return false end
 	PlateFrames.enabled = true
+	if ns.Features.Proximity() then Near.Listen(onMark) end
 	PlateFrames.Refresh()
 	return true
 end
@@ -557,18 +575,24 @@ if ns.Bus then
 		Parts.ReadSettings()
 		Badges.ReadSettings()
 		Call.ReadSettings()
+		Near.ReadSettings()
 		rescale()
 		PlateFrames.Refresh()
 		if PlateFrames.active then Registry.WantCasts(castOn()) end
 		repaint()
 	end)
+	-- a batch of changes (Reset settings) is taken once, at its last one, whichever key that is (SPEC-11 §13.3)
+	local stale = false
 	Bus.On("CONFIG_CHANGED", function(path)
 		if not PlateFrames.enabled or type(path) ~= "string" then return end
-		if path ~= "account.settings" and path:sub(1, #SETTINGS) ~= SETTINGS then return end   -- a reset, or ours
+		if path == "account.settings" or path:sub(1, #SETTINGS) == SETTINGS then stale = true end   -- a reset, or ours
+		if not stale or (ns.Config and ns.Config.more) then return end
+		stale = false
 		rescale()
 		Parts.ReadSettings()
 		Badges.ReadSettings()
 		Call.ReadSettings()
+		Near.ReadSettings()
 		repaint()   -- before Refresh: plates turned on here are filled once, by the sweep (the budget of §11)
 		PlateFrames.Refresh()
 		if PlateFrames.active then

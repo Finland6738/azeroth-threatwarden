@@ -1463,6 +1463,8 @@ ns.Locale.Register("viVN", {
 	PLATES_CALL_GLOSSARY_NOTE = "Nói tên để gọi quái. Mọi người cần cùng một phiên bản addon.",
 	PLATES_CALL_WHY_NO_TANK = "Không biết tank: biểu tượng gọi cần một tank.",
 	PLATES_CALL_WHY_IDENTITY = "Trò chơi ẩn danh tính của quái.",
+	PLATES_VIGIL_MARK = "Đánh dấu nguy cơ aggro gần nhất",
+	PLATES_VIGIL_MARK_NOTE = "Ngoài chiến đấu, nhiều nhất trên một thanh tên: kẻ địch có vẻ sắp tấn công nhất (ước tính, từ Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden đang tắt: %s vẽ thanh tên.",
 	PLATES_KEY_NOTE = "Bật thanh tên kẻ địch bằng phím của trò chơi.",
 	PLATES_OFF_NOTE = "Thanh tên kẻ địch đang tắt: bật chúng bằng phím của trò chơi.",
@@ -1531,6 +1533,8 @@ ns.Locale.Register("viVN", {
 	WHY_OFF_TACTICS = "Lời khuyên chiến thuật đang tắt. Hãy bật ngay phía trên.",
 	WHY_OFF_CURSOR = "Threat cạnh con trỏ đang tắt. Hãy bật ngay phía trên.",
 	WHY_OFF_PROXIMITY = "Khoảng cách kẻ địch đang tắt. Hãy bật ngay phía trên.",
+	WHY_OFF_VIGIL = "Vigilwarden đang tắt. Hãy bật trong thẻ Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "Khoảng cách kẻ địch đang tắt. Hãy bật trong thẻ Vigilwarden.",
 	WHY_OFF_CLIENT = "Phiên bản game này không hỗ trợ.",
 	ABOUT_TECHNIQUES = "Cách Plateswarden tạo và điền các thanh tên của nó được học từ ThreatPlates và Plater. Mã được viết lại: không chép gì của họ.",
 } end)

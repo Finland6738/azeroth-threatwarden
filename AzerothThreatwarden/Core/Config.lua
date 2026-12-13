@@ -264,7 +264,7 @@ Config.WINDOW_DEFAULTS = { autoHeight = true, maxRows = 10 }
 -- and a damage dealer must see the same icons), and no new schema (only new keys with defaults).
 Config.PLATE_SIZES = { "small", "medium", "large" }
 Config.PLATES_DEFAULTS = { enabled = true, cast = true, size = "medium", level = true,
-	riskColour = false, compact = false, advice = true, callIcons = true, callIconsWindow = true }
+	riskColour = false, compact = false, advice = true, callIcons = true, callIconsWindow = true, vigilMark = false }
 -- Vigilwarden (M20.3, SPEC-11 §3.3, SPEC-02 §3.21): the module on or off and one table per part, the reasons of the disabled
 -- settings (M20.4), the threat near the cursor (M20.5), the flash of the game's icon (M20.6), and of M21 (SPEC-02 §3.22, SPEC-09
 -- Q147) the proximity to the aggro radius with its correction in yards, the rest guard and the click on a row, all written
@@ -568,6 +568,7 @@ Config.rules = {
 	["account.settings.plates.advice"] = { type = "boolean" },
 	["account.settings.plates.callIcons"] = { type = "boolean" },
 	["account.settings.plates.callIconsWindow"] = { type = "boolean" },
+	["account.settings.plates.vigilMark"] = { type = "boolean" },
 	["account.settings.vigil"] = { type = "table", container = true },
 	["account.settings.vigil.enabled"] = { type = "boolean" },
 	["account.settings.vigil.explain"] = { type = "table", container = true },

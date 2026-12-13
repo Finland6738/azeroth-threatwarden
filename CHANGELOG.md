@@ -124,6 +124,16 @@ All notable changes to this project are documented here. The format follows
   palette, `char.ui.vigil.pos` (removed by `/atw reset`), `Compat.Player.Resting`, texts in the 25 languages, interface 2
   between the core and the module. *Reset settings* now refreshes the Settings page and Vigilwarden once, at the last of
   its changes. Not verified in game (P19).
+- M21.6: the **mark of the nearest aggro risk** on a Plateswarden plate (SPEC-10 §17, SPEC-11 §7, #208), behind the same
+  switch `proximity` (**off**) and off by default in the settings (*Mark the nearest aggro risk*, on the *Plateswarden*
+  card, only with Vigilwarden loaded). Out of combat, on one plate at most: the hostile mob with the worst state (*May
+  pull*, else *Careful*; the smallest margin among equals), in the place of the threat text, as a shape for each state in
+  its dark colours, or its word with *Words only*; no number, no distance, no sound. Between two mobs of the same state
+  it passes only after 1 s. It goes at once in combat, for a ghost, with its plate, and when Vigilwarden, its proximity
+  or Plateswarden is turned off. New: the Bus message `VIGIL_MARK_CHANGED`, `Proximity.Marked()`,
+  `Compat.Player.Ghost`, texts in the 25 languages, interface 3 between the core and Plateswarden (the two folders must
+  be of the same version). Plateswarden now redraws once for a batch of settings, at its last change. Not verified in
+  game.
 
 ### Documentation
 

@@ -647,7 +647,7 @@ def glossary():
 
 def plates_card(why=None):
     """The Plateswarden card (UI/Settings.lua buildPlates) with the defaults of Core/Config.lua PLATES_DEFAULTS and the
-    `platethreat` and `callicons` switches on; the enemy nameplates of the game off, so the key's line is the warning.
+    `platethreat`, `callicons` and proximity switches on, Vigilwarden loaded; the enemy nameplates of the game off, so the key's line is the warning.
     `why`: the locale key of the reason under the glossary when there is no call icon."""
     inner = (row(T("PLATES_ENABLED"), switch(True)) + row(T("PLATES_CAST"), switch(True))
              + row(T("PLATES_SIZE"), seg([T("PLATES_SIZE_SMALL"), T("PLATES_SIZE_MEDIUM"), T("PLATES_SIZE_LARGE")], 1))
@@ -661,6 +661,7 @@ def plates_card(why=None):
                f'{esc(T("PLATES_CALL_GLOSSARY"))}</div>' + glossary()
              + note(T("PLATES_CALL_GLOSSARY_NOTE"), "margin-top:4px")
              + (note(T(why), "margin-top:4px;color:var(--warn)") if why else "")
+             + row(T("PLATES_VIGIL_MARK"), switch(False)) + note(T("PLATES_VIGIL_MARK_NOTE"))
              + note(T("PLATES_OFF_NOTE"), "margin-top:12px;color:var(--warn)")
              + note(T("PLATES_LIMITS"), "margin-top:8px"))
     return card(T("PLATES_TITLE"), inner)

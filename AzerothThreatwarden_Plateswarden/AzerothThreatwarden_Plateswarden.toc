@@ -41,4 +41,5 @@ Module.lua
 UI\PlateParts.lua
 UI\PlateThreat.lua
 UI\CallIcon.lua
+UI\NearMark.lua
 UI\Plates.lua

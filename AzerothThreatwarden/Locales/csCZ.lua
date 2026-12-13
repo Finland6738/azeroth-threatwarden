@@ -1463,6 +1463,8 @@ ns.Locale.Register("csCZ", {
 	PLATES_CALL_GLOSSARY_NOTE = "Řekni název, abys moba označil. Všichni potřebují stejnou verzi doplňku.",
 	PLATES_CALL_WHY_NO_TANK = "Žádný známý tank: ikony volání potřebují tanka.",
 	PLATES_CALL_WHY_IDENTITY = "Identita moba skrytá hrou.",
+	PLATES_VIGIL_MARK = "Označit nejbližší riziko aggra",
+	PLATES_VIGIL_MARK_NOTE = "Mimo boj, nejvýše na jednom ukazateli: nepřítel, který vypadá nejblíž útoku (odhad z Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden je vypnutý: ukazatele kreslí %s.",
 	PLATES_KEY_NOTE = "Zapni ukazatele nepřátel klávesou hry.",
 	PLATES_OFF_NOTE = "Ukazatele nepřátel jsou vypnuté: zapni je klávesou hry.",
@@ -1531,6 +1533,8 @@ ns.Locale.Register("csCZ", {
 	WHY_OFF_TACTICS = "Taktické rady jsou vypnuté. Zapni je hned nahoře.",
 	WHY_OFF_CURSOR = "Threat u kurzoru je vypnutá. Zapni ji hned nahoře.",
 	WHY_OFF_PROXIMITY = "Blízkost nepřátel je vypnutá. Zapni ji hned nahoře.",
+	WHY_OFF_VIGIL = "Vigilwarden je vypnutý. Zapni ho na kartě Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "Blízkost nepřátel je vypnutá. Zapni ji na kartě Vigilwarden.",
 	WHY_OFF_CLIENT = "Tento herní klient to nenabízí.",
 	ABOUT_TECHNIQUES = "Způsob, jakým Plateswarden vytváří a plní své ukazatele, byl odkoukán od ThreatPlates a Plater. Kód je napsán znovu: nic z jejich kódu není zkopírováno.",
 } end)

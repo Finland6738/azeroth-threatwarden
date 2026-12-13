@@ -1466,6 +1466,8 @@ ns.Locale.Register("zhTW", {
 	PLATES_CALL_GLOSSARY_NOTE = "說出名字來呼叫這隻怪物。所有人都需要同一版本的插件。",
 	PLATES_CALL_WHY_NO_TANK = "沒有已知的坦克：呼叫圖示需要坦克。",
 	PLATES_CALL_WHY_IDENTITY = "怪物身分被遊戲隱藏。",
+	PLATES_VIGIL_MARK = "標記最近的仇恨風險",
+	PLATES_VIGIL_MARK_NOTE = "非戰鬥時，最多標記一個名條：看起來最可能攻擊的敵人（估計，來自 Vigilwarden）。",
 	PLATES_STOPPED_BY = "Plateswarden 已關閉：%s 在繪製名條。",
 	PLATES_KEY_NOTE = "用遊戲的按鍵開啟敵方名條。",
 	PLATES_OFF_NOTE = "敵方名條已關閉：用遊戲的按鍵開啟它們。",
@@ -1534,6 +1536,8 @@ ns.Locale.Register("zhTW", {
 	WHY_OFF_TACTICS = "戰術建議已關閉。請在上方開啟。",
 	WHY_OFF_CURSOR = "滑鼠旁的 threat 已關閉。請在上方開啟。",
 	WHY_OFF_PROXIMITY = "敵人接近提示已關閉。請在上方開啟。",
+	WHY_OFF_VIGIL = "Vigilwarden 已關閉。請在「Vigilwarden」卡片中開啟。",
+	WHY_OFF_NEAR_CARD = "敵人接近提示已關閉。請在「Vigilwarden」卡片中開啟。",
 	WHY_OFF_CLIENT = "此遊戲用戶端不支援。",
 	ABOUT_TECHNIQUES = "Plateswarden 建立和填入名條的方法是向 ThreatPlates 和 Plater 學來的。程式碼是重新撰寫的：沒有複製它們的任何程式碼。",
 } end)

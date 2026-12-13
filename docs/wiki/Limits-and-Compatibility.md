@@ -112,7 +112,8 @@ mobs that then join.
 ## Enemies near their aggro radius (Vigilwarden, not released yet)
 
 Out of combat the panel of [[Vigilwarden|Vigilwarden#enemies-near-their-aggro-radius]] shows a **distance band** to each
-hostile enemy with a nameplate and an **estimated** aggro radius. There is never an exact distance or a position, enemies
+hostile enemy with a nameplate and an **estimated** aggro radius; [[Plateswarden|Plateswarden#the-mark-of-the-nearest-aggro-risk]]
+can mark the worst one's plate. There is never an exact distance or a position, enemies
 without a nameplate are not seen, and no state says a mob will not pull. Not verified in game: whether the game answers
 the range questions on enemy nameplates, and whether the classic radius matches this server.
 

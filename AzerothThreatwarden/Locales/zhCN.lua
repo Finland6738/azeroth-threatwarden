@@ -1465,6 +1465,8 @@ ns.Locale.Register("zhCN", {
 	PLATES_CALL_GLOSSARY_NOTE = "说出名字来呼叫这个怪物。所有人都需要同一版本的插件。",
 	PLATES_CALL_WHY_NO_TANK = "没有已知的坦克：呼叫图标需要坦克。",
 	PLATES_CALL_WHY_IDENTITY = "怪物身份被游戏隐藏。",
+	PLATES_VIGIL_MARK = "标记最近的仇恨风险",
+	PLATES_VIGIL_MARK_NOTE = "脱战时，最多标记一个姓名板：看起来最可能攻击的敌人（估算，来自 Vigilwarden）。",
 	PLATES_STOPPED_BY = "Plateswarden 已关闭：%s 在绘制姓名板。",
 	PLATES_KEY_NOTE = "用游戏的按键开启敌方姓名板。",
 	PLATES_OFF_NOTE = "敌方姓名板已关闭：用游戏的按键开启它们。",
@@ -1533,6 +1535,8 @@ ns.Locale.Register("zhCN", {
 	WHY_OFF_TACTICS = "战术建议已关闭。请在上方开启。",
 	WHY_OFF_CURSOR = "鼠标旁的 threat 已关闭。请在上方开启。",
 	WHY_OFF_PROXIMITY = "敌人接近提示已关闭。请在上方开启。",
+	WHY_OFF_VIGIL = "Vigilwarden 已关闭。请在“Vigilwarden”卡片中开启。",
+	WHY_OFF_NEAR_CARD = "敌人接近提示已关闭。请在“Vigilwarden”卡片中开启。",
 	WHY_OFF_CLIENT = "此游戏客户端不支持。",
 	ABOUT_TECHNIQUES = "Plateswarden 创建和填充姓名板的方法学习自 ThreatPlates 和 Plater。代码是重新编写的：没有复制它们的任何代码。",
 } end)

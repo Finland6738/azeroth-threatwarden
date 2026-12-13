@@ -262,7 +262,7 @@ attiva, le impostazioni hanno comunque un tasto per spegnerla (la card di M14.7)
 - **L'aggancio** (nessuna nuova globale, ARC-04): il primo file del modulo, `Module.lua`, chiede una volta il namespace
   privato del core a `AzerothThreatwarden:JoinModule(cartella, api)` e lo tiene nella tabella privata del modulo
   (`mod.ns`) per i file dopo di lui. Il core lo dà solo a una cartella che conosce (`ns.MODULES`, scritto da
-  `Data/Plates.lua`), una volta sola, e solo per la versione dell'interfaccia che offre (`Plates.MODULE_API`, ora 2: M15.3, §15.8): un
+  `Data/Plates.lua`), una volta sola, e solo per la versione dell'interfaccia che offre (`Plates.MODULE_API`, ora 3: M21.6, §17.2): un
   modulo di un'altra versione è rifiutato (`ns.moduleState[cartella] = "version"`), i suoi file non fanno nulla e
   `/atw pw` lo dice. Poi `UI/Plates.lua` dà la sua vista al registro, `Plates.RegisterView(view)` (una volta; la vista ha
   `Refresh`, `Active`, `DebugLines`): `Plates.Module()` risponde `loaded`, `missing` (tolto dalla lista, non installato
@@ -1676,3 +1676,17 @@ vuol dire, chi lo sceglie e quando sono in [SPEC-11 §7](SPEC-11-vigilwarden.md#
   (è in combattimento).
 - Test: `test_plate_mark.lua` e le aggiunte di [SPEC-11 §13.4](SPEC-11-vigilwarden.md#134-test-per-step).
 - **[da provare in gioco]**: il segno si legge fra molte targhe; non si confonde con un marker del raid; è la targa giusta.
+
+*Fatto in M21.6* (2026-12-13):
+
+- `UI/NearMark.lua` come scritto sopra. Ascolta `VIGIL_MARK_CHANGED`, `COMBAT_STARTED` e `COMBAT_ENDED` **solo con gli
+  interruttori della vicinanza** (`Features.Proximity`): senza, nessun ascoltatore e nessun frame. I colori sono
+  `Theme.Color(token, "nebula")`, riletti dal registro del tema (`Theme.Call`) a un cambio di tavolozza.
+- **Impostazione**: il controllo è disattivato se il client non ha le domande di portata (`WHY_OFF_CLIENT`, il primo
+  motivo, come *near*), con Vigilwarden spento (`WHY_OFF_VIGIL`) o con la sua vicinanza spenta
+  (`WHY_OFF_NEAR_CARD`). Con Vigilwarden spento la sua parte *explain* non lavora e nessun tooltip lo direbbe: la card
+  scrive `WHY_OFF_VIGIL` sotto il controllo, come *Needs the Coach*.
+- **Serie di modifiche**: la vista delle targhe aspetta l'ultimo `CONFIG_CHANGED` di una serie (`Config.more`) e
+  ridisegna una volta sola.
+- **Misurato offline**: un cambio di segno, da una targa all'altra, **560** istruzioni (limite 2 000) e 0 byte dopo il
+  riscaldamento (`Tests/test_plate_mark.lua`).

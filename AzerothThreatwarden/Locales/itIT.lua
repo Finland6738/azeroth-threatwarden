@@ -1463,6 +1463,8 @@ ns.Locale.Register("itIT", {
 	PLATES_CALL_GLOSSARY_NOTE = "Di' il nome per chiamare il mob. Serve a tutti la stessa versione dell'addon.",
 	PLATES_CALL_WHY_NO_TANK = "Nessun tank noto: le icone di chiamata servono con un tank.",
 	PLATES_CALL_WHY_IDENTITY = "Identità dei mob nascosta dal gioco.",
+	PLATES_VIGIL_MARK = "Segna il rischio di aggro più vicino",
+	PLATES_VIGIL_MARK_NOTE = "Fuori dal combattimento, al più su una targa: il nemico che sembra più vicino ad attaccare (stimato, da Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden è spento: le targhe le disegna %s.",
 	PLATES_KEY_NOTE = "Accendi le targhe dei nemici con il tasto del gioco.",
 	PLATES_OFF_NOTE = "Le targhe dei nemici sono spente: accendile con il tasto del gioco.",
@@ -1531,6 +1533,8 @@ ns.Locale.Register("itIT", {
 	WHY_OFF_TACTICS = "I consigli tattici sono spenti. Accendili qui sopra.",
 	WHY_OFF_CURSOR = "La threat vicino al cursore è spenta. Accendila qui sopra.",
 	WHY_OFF_PROXIMITY = "La vicinanza dei nemici è spenta. Accendila qui sopra.",
+	WHY_OFF_VIGIL = "Vigilwarden è spento. Accendilo nella card Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "La vicinanza dei nemici è spenta. Accendila nella card Vigilwarden.",
 	WHY_OFF_CLIENT = "Questo client del gioco non lo offre.",
 	ABOUT_TECHNIQUES = "Il modo in cui Plateswarden crea e riempie le targhe è stato appreso da ThreatPlates e Plater. Il codice è riscritto: nulla del loro è copiato.",
 } end)

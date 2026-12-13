@@ -1462,6 +1462,8 @@ ns.Locale.Register("ukUA", {
 	PLATES_CALL_GLOSSARY_NOTE = "Назви слово, щоб указати на моба. Усім потрібна та сама версія аддона.",
 	PLATES_CALL_WHY_NO_TANK = "Танк невідомий: значкам виклику потрібен танк.",
 	PLATES_CALL_WHY_IDENTITY = "Ідентичність моба прихована грою.",
+	PLATES_VIGIL_MARK = "Позначати найближчий ризик агро",
+	PLATES_VIGIL_MARK_NOTE = "Поза боєм, не більш ніж на одній смузі здоров’я: ворог, який, схоже, найближче до нападу (оцінка Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden вимкнено: смуги здоров’я малює %s.",
 	PLATES_KEY_NOTE = "Увімкни смуги здоров’я ворогів клавішею гри.",
 	PLATES_OFF_NOTE = "Смуги здоров’я ворогів вимкнено: увімкни їх клавішею гри.",
@@ -1530,6 +1532,8 @@ ns.Locale.Register("ukUA", {
 	WHY_OFF_TACTICS = "Тактичні поради вимкнено. Увімкни їх трохи вище.",
 	WHY_OFF_CURSOR = "Threat біля курсора вимкнено. Увімкни її трохи вище.",
 	WHY_OFF_PROXIMITY = "Близькість ворогів вимкнено. Увімкни її трохи вище.",
+	WHY_OFF_VIGIL = "Vigilwarden вимкнено. Увімкни його в картці «Vigilwarden».",
+	WHY_OFF_NEAR_CARD = "Близькість ворогів вимкнено. Увімкни її в картці «Vigilwarden».",
 	WHY_OFF_CLIENT = "Цей клієнт гри такого не підтримує.",
 	ABOUT_TECHNIQUES = "Спосіб, яким Plateswarden створює і заповнює свої смуги здоров’я, узято з ThreatPlates і Plater. Код переписано: нічого з їхнього коду не скопійовано.",
 } end)

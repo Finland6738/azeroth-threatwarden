@@ -1462,6 +1462,8 @@ ns.Locale.Register("ruRU", {
 	PLATES_CALL_GLOSSARY_NOTE = "Назови слово, чтобы указать на моба. Всем нужна одна и та же версия аддона.",
 	PLATES_CALL_WHY_NO_TANK = "Танк неизвестен: значкам вызова нужен танк.",
 	PLATES_CALL_WHY_IDENTITY = "Идентичность моба скрыта игрой.",
+	PLATES_VIGIL_MARK = "Отмечать ближайший риск агро",
+	PLATES_VIGIL_MARK_NOTE = "Вне боя, не более чем на одной полосе здоровья: враг, который, похоже, ближе всего к нападению (оценка Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden выключен: полосы здоровья рисует %s.",
 	PLATES_KEY_NOTE = "Включи полосы здоровья врагов клавишей игры.",
 	PLATES_OFF_NOTE = "Полосы здоровья врагов выключены: включи их клавишей игры.",
@@ -1530,6 +1532,8 @@ ns.Locale.Register("ruRU", {
 	WHY_OFF_TACTICS = "Тактические советы выключены. Включи их чуть выше.",
 	WHY_OFF_CURSOR = "Threat у курсора выключена. Включи её чуть выше.",
 	WHY_OFF_PROXIMITY = "Близость врагов выключена. Включи её чуть выше.",
+	WHY_OFF_VIGIL = "Vigilwarden выключен. Включи его в карточке «Vigilwarden».",
+	WHY_OFF_NEAR_CARD = "Близость врагов выключена. Включи её в карточке «Vigilwarden».",
 	WHY_OFF_CLIENT = "Этот клиент игры такого не поддерживает.",
 	ABOUT_TECHNIQUES = "Способ, которым Plateswarden создаёт и заполняет свои полосы здоровья, взят у ThreatPlates и Plater. Код переписан: ничего из их кода не скопировано.",
 } end)

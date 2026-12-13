@@ -1461,6 +1461,8 @@ ns.Locale.Register("svSE", {
 	PLATES_CALL_GLOSSARY_NOTE = "Säg namnet för att peka ut mobben. Alla behöver samma version av tillägget.",
 	PLATES_CALL_WHY_NO_TANK = "Ingen känd tank: anropsikoner kräver en tank.",
 	PLATES_CALL_WHY_IDENTITY = "Mobbens identitet dold av spelet.",
+	PLATES_VIGIL_MARK = "Markera den närmaste aggrorisken",
+	PLATES_VIGIL_MARK_NOTE = "Utanför strid, på högst en namnplatta: fienden som verkar närmast att anfalla (uppskattat, från Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden är av: %s ritar namnplattorna.",
 	PLATES_KEY_NOTE = "Slå på fiendernas namnplattor med spelets tangent.",
 	PLATES_OFF_NOTE = "Fiendernas namnplattor är avstängda: slå på dem med spelets tangent.",
@@ -1529,6 +1531,8 @@ ns.Locale.Register("svSE", {
 	WHY_OFF_TACTICS = "Taktiska råd är avstängda. Slå på dem precis ovanför.",
 	WHY_OFF_CURSOR = "Threat vid markören är avstängd. Slå på den precis ovanför.",
 	WHY_OFF_PROXIMITY = "Fiendenärheten är avstängd. Slå på den precis ovanför.",
+	WHY_OFF_VIGIL = "Vigilwarden är avstängt. Slå på det i kortet Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "Fiendenärheten är avstängd. Slå på den i kortet Vigilwarden.",
 	WHY_OFF_CLIENT = "Den här spelklienten erbjuder det inte.",
 	ABOUT_TECHNIQUES = "Sättet Plateswarden skapar och fyller sina namnplattor på lärdes från ThreatPlates och Plater. Koden är omskriven: inget av deras är kopierat.",
 } end)

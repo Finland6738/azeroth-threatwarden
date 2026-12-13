@@ -38,8 +38,13 @@
 -- mark; PLATE_REMOVED takes the row away at once. The first step only opens the registry (its sweep is the cost of that
 -- step). Out of combat only: COMBAT_STARTED stops everything and empties the list (PX-01).
 --
+-- The mark of a nameplate (SPEC-11 §7, M21.6, issue #208): at most ONE mob, the one of the first row when it says "may" or
+-- "careful"; between two mobs of the same state the mark changes hands only HOLD seconds after its last change of hands, a
+-- worse state takes it at once. Never in combat, never as a ghost. Proximity.Marked() -> its token and state, or nil.
+--
 -- Bus: PROXIMITY_UPDATED(count, worst, reason), at most once a step and only when something a view shows has changed; a
--- stop says so at once. Game events, only with a consumer: GROUP_ROSTER_UPDATE, PLAYER_ENTERING_WORLD.
+-- stop says so at once. VIGIL_MARK_CHANGED(unit, state), "careful" or "may" (nil, nil: no mark), only when it changes.
+-- Game events, only with a consumer: GROUP_ROSTER_UPDATE, PLAYER_ENTERING_WORLD.
 -- What the client answers is [probe P19]; the cost with many plates is [probe P10].
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -58,6 +63,7 @@ Proximity.BANDS = 8       -- plates read, and bands asked, in one step
 Proximity.PLATES = 40     -- nameplate1 .. nameplate40
 Proximity.HOSTILE = 3     -- the highest reaction that counts (4 is neutral: it does not attack on sight)
 Proximity.CAREFUL = 5     -- yards: a smaller margin is "careful"
+Proximity.HOLD = 1        -- seconds the mark keeps its mob before another of the same state takes it
 Proximity.STALE = 1.5     -- seconds: an older row is unknown
 Proximity.RADIUS = { base = 20, min = 5, max = 45, unknown = 45, least = 1 }
 Proximity.STEPS = { low = -1, elite = 1 }
@@ -84,6 +90,7 @@ Proximity.stats = { steps = 0, reads = 0, bands = 0, marked = 0, stale = 0, emit
 local stats = Proximity.stats
 
 local RANK = { may = 1, careful = 2, far = 3, unknown = 4 }
+local MARKED = { may = true, careful = true }   -- the states a mob can be marked with
 local LADDER = { "far", "careful", "may" }
 local ELITE = { elite = true, rareelite = true, worldboss = true }
 local UNREADABLE_WORD = { secret = true, ["no-answer"] = true, missing = true }
@@ -111,6 +118,9 @@ local unreadable, complete = 0, false
 local cursor = 0               -- the last plate read in turn
 local own, trivial = false, false     -- the player's level; how many levels below it a mob still gives a reward
 local resting = false          -- in a city or an inn (the panel hides there while it has no row)
+local fighting = false         -- the player's own combat flag, as of the last step (it may come before COMBAT_STARTED)
+local markUnit, markState = nil, nil   -- the mark: its token and state
+local markAt = 0               -- when it last changed hands
 
 local function switchOn() return ns.Features ~= nil and ns.Features.Proximity() end
 Proximity.On = switchOn
@@ -330,7 +340,30 @@ local function expire(now)
 	end
 end
 
-local function publish()
+-- Says the mark, only when it changes.
+local function say(unit, state)
+	if unit == markUnit and state == markState then return end
+	markUnit, markState = unit, state
+	if ns.Bus then ns.Bus.Emit("VIGIL_MARK_CHANGED", unit, state) end
+end
+
+-- The mark of the rows as they are: the first of them is the worst (they are sorted). `now` is read only with a row.
+local function remark(now)
+	local top = count > 0 and rows[1] or nil
+	if not top or not MARKED[top.state] or fighting or Compat.Player.Ghost() == true then return say(nil, nil) end
+	local unit, state = top.unit, top.state
+	if markUnit and markUnit ~= unit then
+		local i = INDEX[markUnit]
+		-- the marked mob is still there and as bad as the new one: it keeps the mark for HOLD seconds
+		if outcome[i] == "counted" and rowOf[i].state == state and now - markAt < Proximity.HOLD then
+			return say(markUnit, state)
+		end
+	end
+	if unit ~= markUnit then markAt = now end
+	say(unit, state)
+end
+
+local function publish(now)
 	local n, all = 0, opened
 	for i = 1, Proximity.PLATES do
 		if UNREADABLE_WORD[outcome[i]] then n = n + 1 end
@@ -339,12 +372,15 @@ local function publish()
 	if n ~= unreadable or all ~= complete then
 		unreadable, complete, changed = n, all, true
 	end
-	if not changed then return false end
-	changed = false
-	sort()
-	stats.emitted = stats.emitted + 1
-	if ns.Bus then ns.Bus.Emit("PROXIMITY_UPDATED", count, count > 0 and rows[1].state or nil, reason) end
-	return true
+	local said = changed
+	if said then
+		changed = false
+		sort()
+		stats.emitted = stats.emitted + 1
+		if ns.Bus then ns.Bus.Emit("PROXIMITY_UPDATED", count, count > 0 and rows[1].state or nil, reason) end
+	end
+	remark(now)   -- at every step: a held mark passes on when its time is up, without a change of the rows
+	return said
 end
 
 local function setReason(why)
@@ -408,13 +444,14 @@ function Proximity.Step()
 	if not opened then
 		resting = Compat.Player.Resting() == true
 		open()
-		if Proximity.active then publish() end
+		if Proximity.active then publish(now) end
 		return true
 	end
 	local rest = Compat.Player.Resting() == true
 	if rest ~= resting then resting, changed = rest, true end
 	-- the player's own flag may come before COMBAT_STARTED: nothing is read, and what is there grows old
-	if Unit.AffectingCombat("player") ~= true then
+	fighting = Unit.AffectingCombat("player") == true
+	if not fighting then
 		if Compat.EnemyPlatesShown() == false then
 			if reason == nil then emptyList() end
 			setReason("plates-off")
@@ -428,7 +465,7 @@ function Proximity.Step()
 		end
 	end
 	expire(now)
-	publish()
+	publish(now)
 	return true
 end
 
@@ -496,6 +533,7 @@ function Proximity.Refresh()
 		if ns.Plates and ns.Plates.Wanted(Proximity.CONSUMER) then ns.Plates.Want(Proximity.CONSUMER, false) end
 		for i = 1, Proximity.PLATES do seen[i] = false end
 		emptyList()
+		fighting = false
 	end
 	setReason(why)
 	publish()
@@ -514,6 +552,7 @@ function Proximity.Reason() return reason end
 function Proximity.Unreadable() return unreadable end
 function Proximity.Complete() return complete end
 function Proximity.Resting() return resting end
+function Proximity.Marked() return markUnit, markState end
 
 local function mark(i)
 	if seen[i] and not marked[i] then
@@ -541,6 +580,8 @@ local bus = {
 		seen[i], unread[i], marked[i] = false, false, false
 		if outcome[i] == "counted" then unlist(i) end
 		outcome[i] = false
+		-- at once, not at the next step: the token may serve another mob before it
+		if markUnit == unit then say(nil, nil) end
 	end,
 	PLATE_CHANGED = function(unit)
 		local i = opened and INDEX[unit]
@@ -616,8 +657,8 @@ function Proximity.DebugLines()
 		"excluded: " .. tally(Proximity.EXCLUDED),
 		("level %s · reward range %s · radius correction %+d yd · also alone %s"):format(tostring(own or "unknown"),
 			tostring(trivial or "unknown"), Proximity.offset, Proximity.solo and "yes" or "no"),
-		("steps %d · reads %d · bands %d · marked %d · stale %d · updates %d"):format(stats.steps, stats.reads, stats.bands,
-			stats.marked, stats.stale, stats.emitted),
+		("steps %d · reads %d · bands %d · marked %d · stale %d · updates %d · plate mark %s"):format(stats.steps,
+			stats.reads, stats.bands, stats.marked, stats.stale, stats.emitted, markState or "none"),
 	}
 end
 

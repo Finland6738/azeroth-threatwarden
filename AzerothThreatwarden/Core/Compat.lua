@@ -350,6 +350,8 @@ Compat.APIS = {
 	{ id = "player.TrivialRange", paths = { "UnitQuestTrivialLevelRange" }, check = "exists", since = "M21", probe = "game" },
 	-- the proximity panel (M21.5, SPEC-11 §6.7): IsResting() -> bool (system PlayerInfo), a city or an inn
 	{ id = "player.Resting", paths = { "IsResting" }, check = "exists", since = "M21", probe = "game" },
+	-- the plate mark (M21.6, SPEC-11 §7) and the ghost line (M21.7, §9): UnitIsGhost(unit) -> bool (system Unit)
+	{ id = "player.Ghost", paths = { "UnitIsGhost" }, check = "exists", since = "M21", probe = "P19" },
 }
 
 local apiById = {}
@@ -2037,6 +2039,14 @@ Compat.Player = Player
 -- Whether the character is out of doors (IsOutdoors): true, false, or nil and why (TA-10) [probe P16: in a dungeon].
 function Player.Outdoors()
 	local value, reason = one("IsOutdoors")
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
+
+-- Whether the character is a ghost (UnitIsGhost): true, false, or nil and why (M21.6: no plate mark as a ghost).
+function Player.Ghost()
+	local value, reason = one("UnitIsGhost", "player")
 	if reason then return nil, reason end
 	if type(value) ~= "boolean" then return nil, "nil" end
 	return value, nil

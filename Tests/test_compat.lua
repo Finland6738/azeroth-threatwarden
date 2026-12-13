@@ -42,6 +42,8 @@ local SPEC_IDS = {
 	"range.Item", "range.ItemData", "range.Interact", "spell.Book", "unit.Race", "player.TrivialRange",
 	-- the proximity panel (M21.5)
 	"player.Resting",
+	-- the plate mark (M21.6)
+	"player.Ghost",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1981,6 +1983,20 @@ describe("the range questions (M21.3, SPEC-11 §2.6; RB-04, RB-05, RB-10, RB-11)
 		deepEq({ C().Player.Resting() }, { nil, "error" })
 		Mock.Remove("IsResting")
 		deepEq({ C().Player.Resting() }, { nil, "missing" })
+	end)
+
+	it("Player.Ghost: a ghost or not, or nil and why (M21.6)", function()
+		deepEq({ C().Player.Ghost() }, { false, nil })
+		Mock.units.Get("player").ghost = true
+		deepEq({ C().Player.Ghost() }, { true, nil })
+		UnitIsGhost = function() return Mock.Secret("boolean") end
+		deepEq({ C().Player.Ghost() }, { nil, "secret" })
+		UnitIsGhost = function() return 1 end
+		deepEq({ C().Player.Ghost() }, { nil, "nil" })
+		UnitIsGhost = function() error("no") end
+		deepEq({ C().Player.Ghost() }, { nil, "error" })
+		Mock.Remove("UnitIsGhost")
+		deepEq({ C().Player.Ghost() }, { nil, "missing" })
 	end)
 
 	it("Unit.Race: the fixed English name, or nil and why", function()

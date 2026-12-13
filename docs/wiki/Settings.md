@@ -284,8 +284,9 @@ Below *Heatmap*. Saved for the whole account, not part of the role profiles. Wha
 | Advice above the name | the Coach's short advice on each plate in Warning or Danger ([Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#your-threat-on-the-plates)); needs the Coach, inactive while it is off | on / off | on |
 | Call icons on the plates | the [call icon](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#call-icons) of a mob a non-tank has taken from the tank | on / off | on |
 | Call icons in the Dungeon Focus | the same icon before the mob's name, also at the top of the monitor | on / off | on |
+| Mark the nearest aggro risk (not released yet) | out of combat, a [mark](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#the-mark-of-the-nearest-aggro-risk) on one plate; needs Vigilwarden and its proximity | on / off | off |
 
-Below these two the card shows the **glossary** of the call icons, each with its name, and why
+Below the two call icon switches the card shows the **glossary** of the call icons, each with its name, and why
 there is no icon in the last fight: *No known tank* or *Mob identity hidden by the game*.
 
 The card also says that the enemy nameplates are turned on with the game's key (in another colour when the game says

@@ -1463,6 +1463,8 @@ ns.Locale.Register("ptBR", {
 	PLATES_CALL_GLOSSARY_NOTE = "Diga o nome para chamar o mob. Todos precisam da mesma versão do addon.",
 	PLATES_CALL_WHY_NO_TANK = "Nenhum tanque conhecido: os ícones de chamada precisam de um tanque.",
 	PLATES_CALL_WHY_IDENTITY = "Identidade dos mobs escondida pelo jogo.",
+	PLATES_VIGIL_MARK = "Marcar o risco de aggro mais próximo",
+	PLATES_VIGIL_MARK_NOTE = "Fora de combate, em no máximo uma placa: o inimigo que parece mais perto de atacar (estimado, pelo Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden está desligado: %s desenha as placas de identificação.",
 	PLATES_KEY_NOTE = "Ligue as placas de identificação inimigas com a tecla do jogo.",
 	PLATES_OFF_NOTE = "As placas de identificação inimigas estão desligadas: ligue-as com a tecla do jogo.",
@@ -1531,6 +1533,8 @@ ns.Locale.Register("ptBR", {
 	WHY_OFF_TACTICS = "Os conselhos táticos estão desligados. Ligue-os logo acima.",
 	WHY_OFF_CURSOR = "A threat perto do cursor está desligada. Ligue-a logo acima.",
 	WHY_OFF_PROXIMITY = "A proximidade de inimigos está desligada. Ligue-a logo acima.",
+	WHY_OFF_VIGIL = "O Vigilwarden está desligado. Ligue-o no cartão Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "A proximidade de inimigos está desligada. Ligue-a no cartão Vigilwarden.",
 	WHY_OFF_CLIENT = "Este cliente do jogo não oferece isso.",
 	ABOUT_TECHNIQUES = "O jeito como o Plateswarden cria e preenche as placas de identificação foi aprendido com o ThreatPlates e o Plater. O código foi reescrito: nada deles foi copiado.",
 } end)

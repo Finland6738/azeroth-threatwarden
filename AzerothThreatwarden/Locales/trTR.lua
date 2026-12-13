@@ -1465,6 +1465,8 @@ ns.Locale.Register("trTR", {
 	PLATES_CALL_GLOSSARY_NOTE = "Mobu göstermek için adı söyle. Herkesin eklentinin aynı sürümüne ihtiyacı var.",
 	PLATES_CALL_WHY_NO_TANK = "Bilinen tank yok: çağrı simgeleri bir tank gerektirir.",
 	PLATES_CALL_WHY_IDENTITY = "Mobun kimliği oyun tarafından gizli.",
+	PLATES_VIGIL_MARK = "En yakın aggro riskini işaretle",
+	PLATES_VIGIL_MARK_NOTE = "Savaş dışında, en fazla bir isim çubuğunda: saldırmaya en yakın görünen düşman (Vigilwarden'dan tahmin).",
 	PLATES_STOPPED_BY = "Plateswarden kapalı: isim çubuklarını çizen: %s.",
 	PLATES_KEY_NOTE = "Düşman isim çubuklarını oyunun tuşuyla aç.",
 	PLATES_OFF_NOTE = "Düşman isim çubukları kapalı: onları oyunun tuşuyla aç.",
@@ -1533,6 +1535,8 @@ ns.Locale.Register("trTR", {
 	WHY_OFF_TACTICS = "Taktik tavsiye kapalı. Hemen yukarıdan aç.",
 	WHY_OFF_CURSOR = "İmlecin yanındaki threat kapalı. Hemen yukarıdan aç.",
 	WHY_OFF_PROXIMITY = "Düşman yakınlığı kapalı. Hemen yukarıdan aç.",
+	WHY_OFF_VIGIL = "Vigilwarden kapalı. Vigilwarden kartından aç.",
+	WHY_OFF_NEAR_CARD = "Düşman yakınlığı kapalı. Vigilwarden kartından aç.",
 	WHY_OFF_CLIENT = "Bu oyun istemcisi bunu sunmuyor.",
 	ABOUT_TECHNIQUES = "Plateswarden'ın isim çubuklarını oluşturma ve doldurma yolu ThreatPlates ve Plater'dan öğrenildi. Kod yeniden yazıldı: onlarınkinden hiçbir şey kopyalanmadı.",
 } end)

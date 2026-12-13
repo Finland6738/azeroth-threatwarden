@@ -1461,6 +1461,8 @@ ns.Locale.Register("daDK", {
 	PLATES_CALL_GLOSSARY_NOTE = "Sig navnet for at udpege mobben. Alle skal have samme version af tilføjelsen.",
 	PLATES_CALL_WHY_NO_TANK = "Ingen kendt tank: kaldeikoner kræver en tank.",
 	PLATES_CALL_WHY_IDENTITY = "Mobbens identitet skjult af spillet.",
+	PLATES_VIGIL_MARK = "Markér den nærmeste aggrorisiko",
+	PLATES_VIGIL_MARK_NOTE = "Uden for kamp, højst på én navneplade: den fjende, der ser ud til at være tættest på at angribe (skøn fra Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden er slået fra: %s tegner navnepladerne.",
 	PLATES_KEY_NOTE = "Slå fjendernes navneplader til med spillets tast.",
 	PLATES_OFF_NOTE = "Fjendernes navneplader er slået fra: slå dem til med spillets tast.",
@@ -1529,6 +1531,8 @@ ns.Locale.Register("daDK", {
 	WHY_OFF_TACTICS = "Taktiske råd er slået fra. Slå dem til lige ovenfor.",
 	WHY_OFF_CURSOR = "Threat ved markøren er slået fra. Slå den til lige ovenfor.",
 	WHY_OFF_PROXIMITY = "Fjendenærhed er slået fra. Slå den til lige ovenfor.",
+	WHY_OFF_VIGIL = "Vigilwarden er slået fra. Slå det til i kortet Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "Fjendenærhed er slået fra. Slå den til i kortet Vigilwarden.",
 	WHY_OFF_CLIENT = "Denne spilklient tilbyder det ikke.",
 	ABOUT_TECHNIQUES = "Måden, Plateswarden skaber og fylder sine navneplader på, er lært fra ThreatPlates og Plater. Koden er skrevet forfra: intet af deres er kopieret.",
 } end)

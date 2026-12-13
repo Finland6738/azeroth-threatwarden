@@ -1786,6 +1786,51 @@ describe("the Plateswarden card (SPEC-10 §10, M14.7)", function()
 		M.features.callicons = true
 	end
 
+	local function withMark(M)
+		M.features.vigilwarden = true
+		M.features.rangebands = true
+		M.features.proximity = true
+	end
+
+	it("offers the mark of the nearest aggro risk only with the proximity switches and Vigilwarden loaded (M21.6)",
+		function()
+			boot()
+			isNil(open().platesVigilMark)
+			for _, switch in ipairs({ "vigilwarden", "rangebands", "proximity" }) do
+				boot(function(M)
+					withMark(M)
+					M.features[switch] = false
+				end)
+				isNil(open().platesVigilMark, switch)
+			end
+			boot(function(M)
+				withMark(M)
+				M.addons = { AzerothThreatwarden_Vigilwarden = false }
+			end)
+			isNil(open().platesVigilMark, "Vigilwarden is not loaded")
+			boot(withMark)
+			local f = open()
+			notNil(f.platesVigilMark)
+			falsy(f.platesVigilMark.control:IsOn())
+			falsy(f.platesVigilMark.control:IsEnabled(), "Vigilwarden's proximity is off")
+			falsy(f.platesVigilOff:IsShown(), "the card says why only for Vigilwarden off")
+			truthy(Config():Set("account.settings.vigil.proximity.enabled", true))
+			truthy(f.platesVigilMark.control:IsEnabled())
+			f.platesVigilMark.control:Click()
+			eq(stored("vigilMark"), true)
+			truthy(f.platesVigilMark.control:IsOn())
+			truthy(Config():Set("account.settings.vigil.enabled", false))
+			falsy(f.platesVigilMark.control:IsEnabled())
+			truthy(f.platesVigilOff:IsShown())
+			eq(f.platesVigilOff:GetText(), "Vigilwarden is off. Turn it on in the Vigilwarden card.")
+			truthy(Config():Set("account.settings.vigil.enabled", true))
+			f.reset:Click()
+			f.reset:Click()
+			eq(stored("vigilMark"), false)
+			falsy(f.platesVigilMark.control:IsOn())
+			eq(#Mock.errors, 0)
+		end)
+
 	it("offers the call icons and the glossary only with `callicons` (M18.6)", function()
 		boot(function(M) M.features.platethreat = true end)
 		local f = open()

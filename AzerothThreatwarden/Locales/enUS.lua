@@ -1469,6 +1469,8 @@ ns.Locale.Register("enUS", {
 	PLATES_CALL_GLOSSARY_NOTE = "Say the name to call the mob. Everyone needs the same version of the addon.",
 	PLATES_CALL_WHY_NO_TANK = "No known tank: call icons need a tank.",
 	PLATES_CALL_WHY_IDENTITY = "Mob identity hidden by the game.",
+	PLATES_VIGIL_MARK = "Mark the nearest aggro risk",
+	PLATES_VIGIL_MARK_NOTE = "Out of combat, on one nameplate at most: the enemy that seems closest to attacking (estimated, from Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden is off: %s draws the nameplates.",
 	PLATES_KEY_NOTE = "Turn the enemy nameplates on with the game's key.",
 	PLATES_OFF_NOTE = "Enemy nameplates are off: turn them on with the game's key.",
@@ -1539,6 +1541,8 @@ ns.Locale.Register("enUS", {
 	WHY_OFF_TACTICS = "Tactical advice is off. Turn it on just above.",
 	WHY_OFF_CURSOR = "The threat near the cursor is off. Turn it on just above.",
 	WHY_OFF_PROXIMITY = "Enemy proximity is off. Turn it on just above.",
+	WHY_OFF_VIGIL = "Vigilwarden is off. Turn it on in the Vigilwarden card.",
+	WHY_OFF_NEAR_CARD = "Enemy proximity is off. Turn it on in the Vigilwarden card.",
 	WHY_OFF_CLIENT = "This game client does not offer it.",
 	ABOUT_TECHNIQUES = "The way Plateswarden creates and fills its nameplates was learned from ThreatPlates and Plater. The code is rewritten: none of theirs is copied.",
 } end)

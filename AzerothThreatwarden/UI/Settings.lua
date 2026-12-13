@@ -1075,11 +1075,32 @@ local function buildCallIcons(view, f, card)
 	end
 end
 
+-- *Mark the nearest aggro risk* (M21.6, SPEC-10 §17.2) is in the card only with the proximity switches and Vigilwarden
+-- loaded; it works only with Vigilwarden and its proximity on, which the data it draws need.
+local function vigilMarkOffered()
+	return ns.Features.Proximity() and ns.Vigil ~= nil and ns.Vigil.Module() == "loaded"
+end
+
+local function buildVigilMark(view, f, card)
+	f.platesVigilMark = switch(view, card, PLATES .. "vigilMark", L["PLATES_VIGIL_MARK"])
+	View.Disables("platesVigilMark", f.platesVigilMark.control, f.platesVigilMark)
+	View.CardText(card, "Small", "text-3", L["PLATES_VIGIL_MARK_NOTE"], 2)
+	-- with Vigilwarden off its *explain* part is off too and no tooltip says why: the card does
+	f.platesVigilOff = View.CardText(card, "Small", "text-3", L["WHY_OFF_VIGIL"], 2)
+end
+
+local function refreshVigilMark(f, value)
+	f.platesVigilMark.control:SetOn(value("vigilMark") == true, true)
+	f.platesVigilMark.control:SetEnabled(ns.Vigil.PartOn("proximity") and Compat.Capability("ranges") ~= "missing")
+	f.platesVigilOff:SetShown(not ns.Vigil.On())
+end
+
 -- The *Plateswarden* card (M14.7, SPEC-10 §10), only with the `plates` switch on: on or off at the top (the owner's
 -- decision of 2026-12-03), *Cast bar*, *Size*, *Level*, with the
 -- `platethreat` switch *Colour health by threat risk* and *Compact badge* (M15.4, SPEC-10 §15.11) and *Advice above the
 -- name* (M15.5; with the Coach off it stays on screen, inactive, with *Needs the Coach*), with the `callicons` switch the
--- two *Call icons* switches, the glossary and why there is no icon (M18.6, SPEC-10 §16.10), why another nameplate addon
+-- two *Call icons* switches, the glossary and why there is no icon (M18.6, SPEC-10 §16.10), the plate mark of the
+-- proximity (M21.6), why another nameplate addon
 -- stops the plates, the game's key for the enemy nameplates and the limits. Without the module (unticked in the AddOns list, or of another version) the card
 -- says only how to enable it; the saved settings stay as they are (ADR 0026).
 local function buildPlates(view, f, page)
@@ -1110,6 +1131,7 @@ local function buildPlates(view, f, page)
 		f.platesNeedsCoach = View.CardText(card, "Small", "text-3", L["PLATES_NEEDS_COACH"], 2)
 	end
 	if ns.Features.CallIcons() then buildCallIcons(view, f, card) end
+	if vigilMarkOffered() then buildVigilMark(view, f, card) end
 	f.platesKey = View.CardText(card, "Small", "text-2", L["PLATES_KEY_NOTE"], 12)
 	f.platesLimits = View.CardText(card, "Small", "text-3", L["PLATES_LIMITS"], 8)
 	statusLine(card)
@@ -1143,6 +1165,7 @@ local function refreshPlates(f)
 		f.platesCallWhy:SetText(why and L[why] or "")
 		f.platesCallWhy:SetShown(why ~= nil)
 	end
+	if f.platesVigilMark then refreshVigilMark(f, value) end
 	local other = ns.Plates.stoppedBy
 	f.platesStopped:SetText(other and L["PLATES_STOPPED_BY"]:format(other) or "")
 	f.platesStopped:SetShown(other ~= nil)

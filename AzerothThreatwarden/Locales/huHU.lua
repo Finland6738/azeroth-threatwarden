@@ -1464,6 +1464,8 @@ ns.Locale.Register("huHU", {
 	PLATES_CALL_GLOSSARY_NOTE = "Mondd ki a nevet, hogy megjelöld a mobot. Mindenkinek a kiegészítő ugyanazon verziója kell.",
 	PLATES_CALL_WHY_NO_TANK = "Nincs ismert tank: a hívóikonokhoz tank kell.",
 	PLATES_CALL_WHY_IDENTITY = "A mob azonosságát a játék elrejti.",
+	PLATES_VIGIL_MARK = "A legközelebbi aggro-veszély megjelölése",
+	PLATES_VIGIL_MARK_NOTE = "Harcon kívül, legfeljebb egy névtáblán: az az ellenség, amelyik a legközelebb látszik a támadáshoz (becslés a Vigilwardentől).",
 	PLATES_STOPPED_BY = "A Plateswarden ki van kapcsolva: a névtáblákat ez rajzolja: %s.",
 	PLATES_KEY_NOTE = "Kapcsold be az ellenséges névtáblákat a játék billentyűjével.",
 	PLATES_OFF_NOTE = "Az ellenséges névtáblák ki vannak kapcsolva: kapcsold be őket a játék billentyűjével.",
@@ -1532,6 +1534,8 @@ ns.Locale.Register("huHU", {
 	WHY_OFF_TACTICS = "A taktikai tanácsok ki vannak kapcsolva. Kapcsold be őket közvetlenül fent.",
 	WHY_OFF_CURSOR = "A kurzor melletti threat ki van kapcsolva. Kapcsold be közvetlenül fent.",
 	WHY_OFF_PROXIMITY = "Az ellenségek közelsége ki van kapcsolva. Kapcsold be közvetlenül fent.",
+	WHY_OFF_VIGIL = "A Vigilwarden ki van kapcsolva. Kapcsold be a Vigilwarden kártyán.",
+	WHY_OFF_NEAR_CARD = "Az ellenségek közelsége ki van kapcsolva. Kapcsold be a Vigilwarden kártyán.",
 	WHY_OFF_CLIENT = "Ez a játékkliens nem kínálja.",
 	ABOUT_TECHNIQUES = "Ahogyan a Plateswarden létrehozza és kitölti a névtábláit, azt a ThreatPlates és a Plater mintájára tanulta. A kód újraírt: semmi nincs átmásolva az övékéből.",
 } end)

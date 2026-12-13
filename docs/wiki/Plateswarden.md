@@ -115,6 +115,28 @@ when the game hides the mob's identity, when your own pet holds it, or when more
 With *No known tank* or *Mob identity hidden by the game* the card says so. Both switches of the card are on at first:
 *Call icons on the plates* and *Call icons in the Dungeon Focus*.
 
+## The mark of the nearest aggro risk
+
+> **Not released yet.** It comes with [[Vigilwarden|Vigilwarden]], planned for `v0.21.0`, and has not been tried in the
+> game.
+
+*Mark the nearest aggro risk* on the *Plateswarden* card, off unless you turn it on, shows on **one** plate at most the
+enemy that seems closest to attacking, from
+[[Vigilwarden's proximity|Vigilwarden#enemies-near-their-aggro-radius]] (*estimated*). It is there only **out of
+combat**, where the threat number would be in a fight:
+
+| The mark | What it means |
+|---|---|
+| a disc with a point cut out, pink | *May pull*: its distance band reaches into the estimated radius |
+| a ring half filled, violet | *Careful*: less than 5 yards to spare |
+| no mark | no enemy with a nameplate is in either state, or the addon cannot tell; never that you are safe |
+
+With *Words only* the words *May pull* or *Careful* take the shape's place. A colour-blind palette may change the colour;
+the shape and the word never change. Between two enemies in the same state the mark moves only after a second. It needs
+Vigilwarden and its proximity on; the card says which one is off.
+
+![The mark on the nameplate](../specs/mockups/previews/vigil-mark-nebula.webp)
+
 ## Turning it on and off
 
 - Turn the **enemy nameplates** on with the game's key: the addon never changes that option itself.

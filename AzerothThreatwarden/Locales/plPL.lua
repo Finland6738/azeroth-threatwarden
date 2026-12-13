@@ -1463,6 +1463,8 @@ ns.Locale.Register("plPL", {
 	PLATES_CALL_GLOSSARY_NOTE = "Powiedz nazwę, aby wskazać moba. Wszyscy potrzebują tej samej wersji dodatku.",
 	PLATES_CALL_WHY_NO_TANK = "Brak znanego tanka: ikony wezwania wymagają tanka.",
 	PLATES_CALL_WHY_IDENTITY = "Tożsamość moba ukryta przez grę.",
+	PLATES_VIGIL_MARK = "Oznaczaj najbliższe ryzyko aggro",
+	PLATES_VIGIL_MARK_NOTE = "Poza walką, na najwyżej jednym pasku: wróg, który wydaje się najbliższy ataku (szacunek Vigilwardena).",
 	PLATES_STOPPED_BY = "Plateswarden wyłączony: paski rysuje %s.",
 	PLATES_KEY_NOTE = "Włącz paski wrogów klawiszem gry.",
 	PLATES_OFF_NOTE = "Paski wrogów są wyłączone: włącz je klawiszem gry.",
@@ -1531,6 +1533,8 @@ ns.Locale.Register("plPL", {
 	WHY_OFF_TACTICS = "Porady taktyczne są wyłączone. Włącz je tuż powyżej.",
 	WHY_OFF_CURSOR = "Threat przy kursorze jest wyłączona. Włącz ją tuż powyżej.",
 	WHY_OFF_PROXIMITY = "Bliskość wrogów jest wyłączona. Włącz ją tuż powyżej.",
+	WHY_OFF_VIGIL = "Vigilwarden jest wyłączony. Włącz go na karcie Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "Bliskość wrogów jest wyłączona. Włącz ją na karcie Vigilwarden.",
 	WHY_OFF_CLIENT = "Ten klient gry tego nie oferuje.",
 	ABOUT_TECHNIQUES = "Sposób, w jaki Plateswarden tworzy i wypełnia swoje paski, został podpatrzony u ThreatPlates i Plater. Kod jest napisany od nowa: nic z ich kodu nie zostało skopiowane.",
 } end)

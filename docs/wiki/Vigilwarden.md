@@ -75,6 +75,12 @@ pull* (at most one every 8 seconds for an enemy, one every 3 seconds in all, sil
 combat, and in a city or an inn while it has no row. Drag its title to move it (not while the window is locked);
 `/atw reset` puts it back under the Monitor window.
 
+### A mark on the nameplate
+
+With [[Plateswarden|Plateswarden#the-mark-of-the-nearest-aggro-risk]] installed too, *Mark the nearest aggro risk* on the
+*Plateswarden* card (off unless you turn it on) puts a small mark on **one** nameplate, the enemy in the panel's worst
+state. It needs the proximity of this module to be on.
+
 ## How it will work
 
 Once a release turns it on:
@@ -94,6 +100,6 @@ Like the rest of the addon, it stays on your computer: no network, no messages t
 
 ## What is planned for it
 
-These are plans, and they can change: a mark on the nameplate, a guard while you rest, a line for a ghost, a click to target
-and a few more comforts. The plan is in the
+These are plans, and they can change: a guard while you rest, a line for a ghost, a click to target and a few more
+comforts. The plan is in the
 [roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/ROADMAP.md).

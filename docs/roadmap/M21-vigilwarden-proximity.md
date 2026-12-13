@@ -19,7 +19,7 @@ game's answers (*Unknown* when none comes), an estimated radius with its formula
 or *safe* is ever shown; an empty panel says that mobs without a nameplate are not seen.
 
 *State (2026-12-13): specified (M21.1); P19 written in the probe (M21.2), not run in the game; the distance band (M21.3,
-`rangebands`) and the proximity data (M21.4, `proximity`) are in the core, both off.*
+`rangebands`) and the proximity data (M21.4, `proximity`) are in the core, both off; the panel (M21.5) and the mark on the nameplate (M21.6) are built.*
 
 > **The owner's decision of 2026-12-10 (#206).** A distance band to enemies from the game's range answers may be
 > shown; never an exact distance or a position. The band is the **core's** (`Compat.Range`, `Data/RangeBands.lua`);
@@ -201,10 +201,17 @@ registered and nothing is drawn.
   `Plates.MODULE_API` from 2 to 3; the setting *Mark the nearest aggro risk* in the *Plateswarden* card (off);
   previews.
 - Done when:
-  - [ ] At most one plate is marked; never in combat; only with both modules loaded and on; the plate stays within
+  - [x] At most one plate is marked; never in combat; only with both modules loaded and on; the plate stays within
     its budget.
 - Tests: `test_plate_mark.lua`; additions to `test_plate_parts.lua`, `test_plates_module.lua`, `test_vigil_module.lua`.
 - Real client: the mark on a real plate, next to the threat badge and the call icon.
+- *Done (2026-12-13)*: `VIGIL_MARK_CHANGED` and `Proximity.Marked()` (`HOLD` 1 s) in `Data/Proximity.lua`,
+  `Compat.Player.Ghost` (brought here from M21.7: the mark is never there for a ghost), Plateswarden's
+  `UI/NearMark.lua`, `Plates.MODULE_API` 3, `plates.vigilMark` (off) with its reasons, texts in the 25 languages, wiki and
+  previews. The cost tests are in `test_plate_mark.lua` (a change of mark 560 instructions of 2 000) instead of
+  `test_plate_parts.lua`. A data step costs 84 850
+  instructions (90 900 with every row changing) of 110 000: about 19 000 are left for M21.7. *Reset settings* with the
+  replay open is at 986 000 of 1 000 000. Not verified in game.
 
 ### M21.7 — The rest guard and the ghost line
 - Branch: `step/m21-7-rest-ghost`

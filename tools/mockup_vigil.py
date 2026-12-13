@@ -2,10 +2,10 @@
 aggro radius and the mark on a nameplate, planned in M21.1 (docs/specs/SPEC-11-vigilwarden.md §6-§10, SPEC-10 §17); the
 arc of an enemy behind the camera and the bands on the group frames, planned in M22.1 (§11, §12).
 
-The panel is built (M21.5): its words come from Locales/, its colours from UI/Theme.lua and its shapes from the icon sheet
-of Media/ (tools/make_media.py), so the scene never disagrees with the addon. What is still only planned keeps the
-specification's words and shapes in WORDS and BEHIND below: the rest guard and the line of a ghost (M21.7), the click
-(M21.8), the plate mark (M21.6, which draws the panel's shapes and colours), M22. Invented mobs and numbers, original
+The panel (M21.5) and the plate mark (M21.6, with the panel's shapes and colours) are built: their words come from
+Locales/, their colours from UI/Theme.lua and their shapes from the icon sheet of Media/ (tools/make_media.py), so the
+scenes never disagree with the addon. What is still only planned keeps the specification's words and shapes in WORDS and
+BEHIND below: the rest guard and the line of a ghost (M21.7), the click (M21.8), M22. Invented mobs and numbers, original
 shapes (ADR 0013).
 """
 import re
@@ -129,8 +129,8 @@ def vigil_panel(theme):
 
 
 def plate_mark(theme, x, y, z, state, words=False):
-    """The mark in its slot (SPEC-10 §17): 12 x 12 at x 126, y -1 from the top left corner of the health bar, on a disc of
-    16; *Words only*, the state's word."""
+    """The mark in its slot (SPEC-10 §17, UI/NearMark.lua): a disc of 16 with its centre at x 132, y 5 from the top left
+    corner of the health bar and the shape, 12 x 12, in it; *Words only*, the state's word from x 126."""
     icon, word, token = STATES[state]
     ink = near_colours()[token][0]              # a plate stands on the game world: the dark values in every theme
     if words:
@@ -239,11 +239,12 @@ VIGIL_KINDS = [
      "ognuno con la fascia di distanza, la stima e lo stato; a destra il tooltip di una riga, il pannello vuoto e, "
      "progettate, la guardia del riposo e la riga del fantasma"),
     ("vigil-mark", vigil_mark, ["nebula", "aurora", "warden"],
-     "The mark on a nameplate, planned and not built: out of combat, only on the mob with the worst state; right, the two "
-     "shapes, Words only, and the mark's slot among the dashed places of the threat parts, which appear only in combat",
-     "Il segno sulla targa, progettato e non costruito: fuori dal combattimento, solo sul mob con lo stato peggiore; a "
-     "destra le due forme, Solo parole, e lo spazio del segno fra i posti tratteggiati delle parti della threat, che "
-     "compaiono solo in combattimento"),
+     "The mark of the nearest aggro risk on a nameplate (built, switched off): out of combat, on one plate only, the mob "
+     "with the worst state; right, the two shapes, Words only, and the mark's slot among the dashed places of the threat "
+     "parts, which appear only in combat",
+     "Il segno del rischio di aggro più vicino su una targa (costruito, spento): fuori dal combattimento, su una sola targa, "
+     "il mob con lo stato peggiore; a destra le due forme, Solo parole, e lo spazio del segno fra i posti tratteggiati "
+     "delle parti della threat, che compaiono solo in combattimento"),
     ("vigil-behind", vigil_behind, ["nebula", "aurora", "warden"],
      "The hint of an enemy behind the camera, planned and not built: out of combat, when a mob near its estimated aggro "
      "radius is behind the camera (a hypothesis); right, the thin arc of Careful, the thick arc with a dot of May pull, and "

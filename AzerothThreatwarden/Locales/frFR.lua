@@ -1462,6 +1462,8 @@ ns.Locale.Register("frFR", {
 	PLATES_CALL_GLOSSARY_NOTE = "Dis le nom pour appeler le mob. Tout le monde a besoin de la même version de l'addon.",
 	PLATES_CALL_WHY_NO_TANK = "Aucun tank connu : les icônes d'appel demandent un tank.",
 	PLATES_CALL_WHY_IDENTITY = "Identité des mobs cachée par le jeu.",
+	PLATES_VIGIL_MARK = "Marquer le risque d'aggro le plus proche",
+	PLATES_VIGIL_MARK_NOTE = "Hors combat, sur une seule barre de nom au plus : l'ennemi qui semble le plus près d'attaquer (estimé, par Vigilwarden).",
 	PLATES_STOPPED_BY = "Plateswarden est désactivé : %s dessine les barres de nom.",
 	PLATES_KEY_NOTE = "Active les barres de nom ennemies avec la touche du jeu.",
 	PLATES_OFF_NOTE = "Les barres de nom ennemies sont désactivées : active-les avec la touche du jeu.",
@@ -1530,6 +1532,8 @@ ns.Locale.Register("frFR", {
 	WHY_OFF_TACTICS = "Les conseils tactiques sont désactivés. Active-les juste au-dessus.",
 	WHY_OFF_CURSOR = "La threat près du curseur est désactivée. Active-la juste au-dessus.",
 	WHY_OFF_PROXIMITY = "La proximité des ennemis est désactivée. Active-la juste au-dessus.",
+	WHY_OFF_VIGIL = "Vigilwarden est désactivé. Active-le dans la carte Vigilwarden.",
+	WHY_OFF_NEAR_CARD = "La proximité des ennemis est désactivée. Active-la dans la carte Vigilwarden.",
 	WHY_OFF_CLIENT = "Ce client du jeu ne le propose pas.",
 	ABOUT_TECHNIQUES = "La façon dont Plateswarden crée et remplit ses barres de nom a été apprise de ThreatPlates et Plater. Le code est réécrit : rien du leur n'est copié.",
 } end)
