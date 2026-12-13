@@ -157,6 +157,9 @@ All notable changes to this project are documented here. The format follows
   also when another enemy takes that nameplate. New: `Compat.Secure`, `UI/VigilTarget.lua`, *Click a row to target the enemy*
   on the Vigilwarden card, texts in the 25 languages, wiki and previews; the mock client models protected frames. Not
   verified in game.
+- M21.9: the in-game checklist of M21 ([docs/checklists/M21.md](docs/checklists/M21.md)): targeting by name by hand,
+  probe check P19, the estimated radius against the real pull, the bands, the panel, combat and the taint log, the mark,
+  the ghost, the rest guard and the open questions. For the owner, on `v0.23.0`; **not run**.
 
 ### Documentation
 

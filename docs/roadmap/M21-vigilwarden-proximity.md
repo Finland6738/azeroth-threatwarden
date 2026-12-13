@@ -270,8 +270,10 @@ registered and nothing is drawn.
 - Scope: `docs/checklists/M21.md` (P19; every *Real client* line of M21.3–M21.8; questions Q128–Q132, Q135, Q137,
   Q138) and the checklists index.
 - Done when:
-  - [ ] `M21.md` covers every *Real client* line of M21.2–M21.8.
+  - [x] `M21.md` covers every *Real client* line of M21.2–M21.8.
 - Real client: the checklist is for the owner to run, on `v0.23.0`.
+- *Done (2026-12-13)*: [docs/checklists/M21.md](../checklists/M21.md) and its row in the index. Documentation only.
+  Nothing in it has been run. Targeting by name, P19 and the estimated radius come first.
 
 ### M21.R — Release preparation `v0.21.0`
 - Branch: `chore/release-v0.21.0`
