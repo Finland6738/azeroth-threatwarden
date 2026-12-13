@@ -7,7 +7,7 @@ How a version of Azeroth Threatwarden is built and published. The workflow is
 [release.yml](../.github/workflows/release.yml); the decisions are in
 [ADR 0014](adr/0014-one-version-per-milestone-and-feature-switches.md) (versions and switches) and
 [ADR 0005](adr/0005-embedded-ace3-savedvariables-and-schema-versions.md) (embedded libraries). The first release
-was `v0.1.0`; the latest is `v0.20.0`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
+was `v0.1.0`; the latest is `v0.21.0`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
 `v0.22.0` and `v0.23.0`, have the owner's standing approval; any other tag (a fix, a pre-release) is asked first, and only the owner adds secrets. Development steps create no tags.
 
 **At a glance:** a tag on `main` → the *Release* workflow checks what the package will hold → the BigWigs packager
@@ -59,12 +59,12 @@ Pushing a tag `vMAJOR.MINOR.PATCH` (optionally with a pre-release suffix) starts
 1. checks what the package will contain (`tools/check_package.py`);
 2. builds the zip with the [BigWigs packager](https://github.com/BigWigsMods/packager): libraries from `.pkgmeta`,
    `## Version` filled in with the tag, `Tests/`, `docs/`, `tools/` (with the probe), `assets/` and Markdown left out,
-   `LICENSE` kept, development code switched off; two folders at the top of the zip, the addon `AzerothThreatwarden/`
-   and its module `AzerothThreatwarden_Plateswarden/` (`move-folders` of `.pkgmeta`,
-   [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md)), the module in every package, inert
-   while the `plates` switch is off (on from `v0.15.0`). The module `AzerothThreatwarden_Vigilwarden/` is held back until M21.R
-   ([SPEC-09 Q126](specs/SPEC-09-risks-open-questions.md)): `.pkgmeta` ignores it and `tools/check_package.py` (`HELD`) fails
-   if it is in the package;
+   `LICENSE` kept, development code switched off; three folders at the top of the zip, the addon `AzerothThreatwarden/`
+   and its modules `AzerothThreatwarden_Plateswarden/` and, from `v0.21.0`, `AzerothThreatwarden_Vigilwarden/`
+   (`move-folders` of `.pkgmeta`, [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md),
+   [ADR 0031](adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), the modules in every package, inert
+   while their switches are off. A module that must not ship yet goes in `ignore` and in `HELD` of
+   `tools/check_package.py`, which then fails if it is in the package (none today);
 3. checks the zip itself (`tools/check_package.py --zip`) and keeps it as a workflow artifact for 14 days;
 4. creates the **GitHub Release** with that zip (a pre-release when the tag has a suffix); its body is the section of
    `CHANGELOG.md` for the version (`tools/release_notes.py`: the section of the exact tag, else of the base version,
@@ -136,6 +136,7 @@ The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v
    ```
 
 4. Watch the run in the Actions tab, then open the GitHub Release (and CurseForge) and download the zip once: the folder
-   must have `AzerothThreatwarden/` and `AzerothThreatwarden_Plateswarden/`, each with its TOC inside.
+   must have `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/` and `AzerothThreatwarden_Vigilwarden/`, each
+   with its TOC inside.
 5. Wrong release? Delete the GitHub Release and the tag (`gh release delete vX --cleanup-tag --yes`), remove the file on
    CurseForge, fix, and tag again with a new patch number; do not reuse a tag that was public.

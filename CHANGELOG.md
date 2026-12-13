@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Built behind switches
+### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
@@ -45,8 +45,34 @@ All notable changes to this project are documented here. The format follows
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 
-- M20.2: the Coach's signs **Y1–Y3** (SPEC-04 §11), behind the new switches `coachflee` and `coachpet` (both **off**; the
-  Coach is unchanged while they are off). **Y1** *May flee and bring more enemies*: a followed mob that is a humanoid
+## [0.21.0] - 2026-12-13
+
+### What you get
+
+- **A third folder, Vigilwarden.** The zip now has `AzerothThreatwarden_Vigilwarden` next to the addon and
+  Plateswarden. Extract **all three**; untick *Vigilwarden* in the game's AddOns list, or type `/atw vw off`, if you do
+  not want it.
+- **Two new Coach tips about your pet:** *A mob is on your pet* and, as a hypothesis, *Your pet may have pulled on its
+  own*.
+- **A greyed-out setting says why** and what turns it back on (on at first, with Vigilwarden).
+- **Off until you turn them on**, on the *Vigilwarden* card of Settings:
+  - your threat next to the mouse pointer, over an enemy, in combat;
+  - a flash of the game's taskbar icon on critical alerts;
+  - **enemies near their aggro radius**, out of combat: a small panel with a **distance band** (such as *21–25 yd*, from
+    the game's yes-or-no range answers) and an **estimated** aggro radius for hostile enemies with a nameplate. With it
+    come a rest guard while you are away or standing still, one line for a ghost, and a **click on a row to target** that
+    enemy by name; a mark on one nameplate has its own switch on the *Plateswarden* card.
+- The panel never gives an exact distance or a position, does not see enemies without a nameplate, and never says an
+  enemy will not attack. A click goes by name: with several enemies of the same name the game may pick another one.
+- **Not verified in the game.** Nothing of this version's new work has been tried in the real WoW Forever client: not the
+  click on a row, not whether the game answers range questions on enemy nameplates (probe check P19), not whether the
+  estimated radius matches the server. The in-game checks run on `v0.23.0`.
+- Still switched off: the Coach's *may flee* tip, the *Pull in* time per mob and the pre-aggro count.
+
+### Added
+
+- M20.2: the Coach's signs **Y1–Y3** (SPEC-04 §11), behind the new switches `coachpet`
+  (on from this version) and `coachflee` (**off**: it waits for probe check P16). **Y1** *May flee and bring more enemies*: a followed mob that is a humanoid
   by its creature-type **number** (empty until probe P16, so Y1 never shows before it), not a player, not a boss, alive,
   with readable health under a quarter; a hypothesis with no number and no confidence, once per mob and fight, for 8 s,
   with a known stun, root or slow when `tactics` is on (never an incapacitate). **Y2** *Your pet may have pulled on its
@@ -57,31 +83,31 @@ All notable changes to this project are documented here. The format follows
   reduced contexts (alone with the mob, no monitored mob), each plate judges Y1 and Y3 on its own mob, also while SAFE;
   recorder codes `M`, `N`, `O`. New `Data/CoachSigns.lua`, `Compat.Unit.HealthBelow` (true, false or nil, never a number),
   `Compat.Pet.Mode`, the pet in the mock client, 9 keys in the 25 languages, `COACH_SIGN_CHANGED`. Not verified in game.
-- M20.3: **Vigilwarden** as its own addon, behind the new switch `vigilwarden` (**off**) and **not in the release package**
-  until `v0.21.0` (SPEC-11 §3, SPEC-09 Q126, Q127). The folder `AzerothThreatwarden_Vigilwarden/` joins the core as
+- M20.3: **Vigilwarden** as its own addon, behind the new switch `vigilwarden`
+  (on from this version, the first whose zip has its folder) (SPEC-11 §3, SPEC-09 Q126, Q127). The folder `AzerothThreatwarden_Vigilwarden/` joins the core as
   Plateswarden does, with no saved data of its own; a module can now have a switch (`ns.MODULE_SWITCH`), and while it is off
   `JoinModule` refuses the folder: no card, no line of `/atw help`, no debug section, and `/atw vw` answers *This arrives in a
   later version.* With the switch on: the *Vigilwarden* card (on/off, or how to enable the module), `/atw vw`
   (`on`, `off`, `status`) and the *Vigilwarden* section of `/atw debug`. It has no part yet (M20.4–M20.6 add them). The keys
   `settings.vigil.*` are written with their defaults, per account, with no new schema; 12 new texts in the 25 languages.
-  `tools/check_addon.py`, `tools/install_addon.py` and the tests know three folders; `.pkgmeta` ignores the new one and
-  `tools/check_package.py` fails if it ships (`HELD`). New wiki page *Vigilwarden*, worded as not released. *Reset settings*
+  `tools/check_addon.py`, `tools/install_addon.py` and the tests know three folders; the package left the new folder out
+  until this release. New wiki page *Vigilwarden*. *Reset settings*
   looks only at the rules of the settings, so the new keys do not take its frame over the budget. Not verified in game.
-- M20.4: **disabled settings explain why** (SPEC-11 §3.6, #216), behind the new switch `explain` (**off**), in Vigilwarden:
+- M20.4: **disabled settings explain why** (SPEC-11 §3.6, #216), behind the new switch `explain`, in Vigilwarden:
   with the pointer on a setting that cannot be changed, its tooltip says why and what turns it back on, one reason at a
   time, the first to fix. The core only registers its 30 controls that can be disabled and asks
   `Settings.OnDisabledHover`; the table of reasons is the module's (`UI/SettingsWhy.lua`), so with the module unticked or
   a switch off no line is added to the settings of the core or of Plateswarden, and the few tooltips the core already had
   stay. An *Explain disabled settings* switch on the *Vigilwarden* card (on by default, SPEC-09 Q146), a count in
   `/atw debug`, 16 new texts in the 25 languages. Not verified in game.
-- M20.5: **your threat near the cursor** (SPEC-11 §4, #214), behind the new switch `cursorthreat` (**off**), in
+- M20.5: **your threat near the cursor** (SPEC-11 §4, #214), behind the new switch `cursorthreat`, in
   Vigilwarden: in combat only, over an enemy that has you on its threat list, a small label next to the pointer with the
   whole percentage (*detected*), the state alone (*detected, state only*) or *Unknown* with the reason; nothing for a mob
   that does not list you. It takes the reading the monitor, the tracker or a plate already has when it is fresh, else
   reads at most once every 0.2 s (plus the lead when you hold the mob as its tank). The label never takes the mouse, costs
   nothing out of combat, and its offset, size and opacity are on the *Vigilwarden* card (on/off off by default, Q136). New
   `Data/MouseThreat.lua`, 7 new texts in the 25 languages. Not verified in game.
-- M20.6: **the game icon flashes on critical alerts** (SPEC-11 §5, #209), behind the new switch `alertflash` (**off**), in
+- M20.6: **the game icon flashes on critical alerts** (SPEC-11 §5, #209), behind the new switch `alertflash`, in
   Vigilwarden: with *Flash the game icon on critical alerts* on the *Vigilwarden* card (off by default, Q141), taking the
   aggro, losing the mob as a tank or reaching Danger flashes the game's icon in the taskbar, never the screen. Only for
   alerts about you, never in the demo or while alerts are muted, at most once every 10 s. The setting is inactive when the
@@ -90,8 +116,7 @@ All notable changes to this project are documented here. The format follows
 - M20.7: the in-game checklist of M20 ([docs/checklists/M20.md](docs/checklists/M20.md)): the switches in the installed
   copy, the two Coach signals, Vigilwarden in the AddOns list, the explanations, the label near the cursor, the flashing
   icon and the open questions. For the owner, on `v0.23.0`; **not run**.
-- M21.3: the **distance band** in the core (SPEC-11 §2, #206, ADR 0031), behind the new switch `rangebands` (**off**;
-  nothing is shown yet). `Data/RangeBands.lua` makes a band (*beyond 10, within 20 yd*, detected) only from the game's
+- M21.3: the **distance band** in the core (SPEC-11 §2, #206, ADR 0031), behind the new switch `rangebands`. `Data/RangeBands.lua` makes a band (*beyond 10, within 20 yd*, detected) only from the game's
   yes-or-no range answers: the harmful spells of the character's book, a table of items from 5 to 45 yd and the two known
   interaction distances of the race, one question per range and at most 12 calls. Only a readable yes or no counts: a
   missing, secret or failing answer is no answer, never *out of range*, and without any the band is *unknown*. Never an
@@ -100,8 +125,8 @@ All notable changes to this project are documented here. The format follows
   capability `ranges`, `RANGE_BOOK_CHANGED` on the Bus, a *Range bands* section in `/atw debug` without names, 5 texts in
   the 25 languages (the unit is the word of the game's tooltips, never converted) and the range answers in the mock
   client. The ranges come from LibRangeCheck-3.0 (MIT, numbers only). Not verified in game (probe P19).
-- M21.4: the **data of the proximity to the aggro radius** (SPEC-11 §6, #207), behind the new switch `proximity` (**off**,
-  only with `vigilwarden` and `rangebands`; nothing is shown yet, the panel is M21.5). `Data/Proximity.lua` gives a row to
+- M21.4: the **data of the proximity to the aggro radius** (SPEC-11 §6, #207), behind the new switch `proximity` (only with `vigilwarden` and
+  `rangebands`). `Data/Proximity.lua` gives a row to
   each hostile mob with a nameplate that is not in combat: its distance band (detected), its **estimated** aggro radius (20
   yd plus the difference of the levels, from 5 to 45, plus the player's correction), the margin from the near end of the
   band, the difficulty and the state *far*, *careful*, *may pull* or *unknown*, one step lower for a low-level mob and one
@@ -111,8 +136,8 @@ All notable changes to this project are documented here. The format follows
   `PROXIMITY_UPDATED`. All the settings of M21 exist with their defaults (`settings.vigil.proximity`, `rest`, `click`; no new
   schema). New `Compat.Player.TrivialRange`, a *Proximity* section in `/atw debug`. A band now asks once, not at each
   question, whether the player is in combat. Not verified in game (P19, P10).
-- M21.5: the **proximity panel** of Vigilwarden (SPEC-11 §6.5-§6.7, #207), behind the same switch `proximity` (**off**), and
-  off by default in the settings (Q147). At most five hostile mobs, each with its name in the difficulty colour and level,
+- M21.5: the **proximity panel** of Vigilwarden (SPEC-11 §6.5-§6.7, #207), behind the same switch `proximity`, and off by default in
+  the settings (Q147). At most five hostile mobs, each with its name in the difficulty colour and level,
   the state as a word and a shape (*Far*, *Careful*, *May pull*, *Unknown*, never *safe*), its distance band (detected, or
   *distance unknown*) and its **estimated** aggro radius; a tooltip with where each value comes from, the formula and the
   offset; *+N more*; an empty line that says mobs without a nameplate are not seen, an *unreadable* line, the note when
@@ -125,7 +150,7 @@ All notable changes to this project are documented here. The format follows
   between the core and the module. *Reset settings* now refreshes the Settings page and Vigilwarden once, at the last of
   its changes. Not verified in game (P19).
 - M21.6: the **mark of the nearest aggro risk** on a Plateswarden plate (SPEC-10 §17, SPEC-11 §7, #208), behind the same
-  switch `proximity` (**off**) and off by default in the settings (*Mark the nearest aggro risk*, on the *Plateswarden*
+  switch `proximity`, off by default in the settings (*Mark the nearest aggro risk*, on the *Plateswarden*
   card, only with Vigilwarden loaded). Out of combat, on one plate at most: the hostile mob with the worst state (*May
   pull*, else *Careful*; the smallest margin among equals), in the place of the threat text, as a shape for each state in
   its dark colours, or its word with *Words only*; no number, no distance, no sound. Between two mobs of the same state
@@ -134,9 +159,8 @@ All notable changes to this project are documented here. The format follows
   `Compat.Player.Ghost`, texts in the 25 languages, interface 3 between the core and Plateswarden (the two folders must
   be of the same version). Plateswarden now redraws once for a batch of settings, at its last change. Not verified in
   game.
-
-- M21.7: the **rest guard** and the **line of a ghost** (SPEC-11 §8, §9, #209, #212), behind the new switch `restguard`
-  (**off**) and `proximity` (**off**). With the guard, while you are away from the keyboard or have stood still for 10 s,
+- M21.7: the **rest guard** and the **line of a ghost** (SPEC-11 §8, §9, #209, #212), behind the new switches `restguard`
+  and `proximity`. With the guard, while you are away from the keyboard or have stood still for 10 s,
   out of combat and, unless you choose it, not in a city or an inn, *Careful* counts as *May pull* (*Far* and *Unknown*
   stay): the panel says *Rest guard*, the mark on a plate follows, the sound (if on) repeats every 5 s, and the game icon
   flashes once if you turned the flash on, with the same 10 s cooldown as the alerts. As a ghost, with *Check the spot as
@@ -147,7 +171,7 @@ All notable changes to this project are documented here. The format follows
   `Compat.Player.AFK`, `Moving` and `Stealthed`, the Vigilwarden card's *Rest guard*, *Also in cities and inns* and
   *Check the spot as a ghost* with their reasons, texts in the 25 languages, wiki and previews. Offline: a data step with
   the guard on costs 92 000 of 110 000 instructions and allocates nothing. Not verified in game.
-- M21.8: **click a row to target the enemy** (SPEC-11 §10, #213), behind the new switch `clicktarget` (**off**): out of
+- M21.8: **click a row to target the enemy** (SPEC-11 §10, #213), behind the new switch `clicktarget`: out of
   combat, a left click on a row of Vigilwarden's proximity panel targets that enemy, one click one target, never by itself.
   It goes by the enemy's **name** (`/targetexact`), because the authors of another addon found that this game ignores a
   nameplate targeted from an addon; with several enemies of the same name the game may pick another one, and the tooltip and
@@ -193,6 +217,9 @@ All notable changes to this project are documented here. The format follows
   are disabled, *Wiki sync* and *Release* stay on. `tools/ship_step.py` sees it and does not wait for them; it now also
   runs the probe, font and package checks and the docs rule on the PC. Enabling the workflows brings the wait back
   (ADR 0006 and ADR 0008, dated updates).
+- **The cost of the pet's tips on the plates** (M21.R): with `coachpet` on, one second with 40 plates went over its
+  budget of 220,000 instructions on the simulated client. The plates now ask about the pet's mobs only while the player
+  has a pet, and judge a plate's pet tip only when it holds; what is shown does not change. No budget was raised.
 - **Probe check P19, range answers on enemy nameplates (M21.2;** `tools/probe/AzTw_Probe/Checks_Ranges.lua`,
   development only, never distributed; the addon is unchanged). With the watch on and at `/atwp run P19` it asks the
   game, about every nameplate that is not friendly, the range of the character's harmful spells, of the 17 items of

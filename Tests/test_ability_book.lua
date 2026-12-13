@@ -451,7 +451,8 @@ describe("the events of F11 (SPEC-04 §9.8)", function()
 end)
 
 describe("nothing is read with the switch off (CA-10)", function()
-	before_boot(function(M) M.player.class = "ROGUE"; M.spells.Learn(25302, 1857) end)
+	-- `rangebands` off too: it listens to SPELLS_CHANGED for itself (M21.3)
+	before_boot(function(M) M.features = { rangebands = false }; M.player.class = "ROGUE"; M.spells.Learn(25302, 1857) end)
 
 	it("no listener, no event, no call, no book and no debug section", function()
 		eq(Mock.ns.Features.On("classadvice"), false)

@@ -177,3 +177,10 @@ By the owner's decision of 2026-12-13 ([SPEC-09 Q126 and Q144](../specs/SPEC-09-
 
 This replaces what the update of 2026-12-12 says about M20 waiting for `v1.0.0`, and the plan of `v1.1.0`–`v1.4.0` for
 M20–M23 ([SPEC-09 Q126 and Q144](../specs/SPEC-09-risks-open-questions.md), as first proposed).
+
+## Update 2026-12-13: `v0.21.0` released
+
+M21.R released `v0.21.0` with M20 and M21. On: `coachpet`, `vigilwarden`, `explain`, `cursorthreat`, `alertflash`,
+`rangebands`, `proximity`, `restguard`, `clicktarget` (the proposed answer of [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md),
+not yet confirmed). Off: `coachflee` (until P16), `timetopull` and `preaggro` (until `v1.0.0`). The Vigilwarden folder is
+in the release package, so it has three folders. Nothing of M20 and M21 has been tried in the game.

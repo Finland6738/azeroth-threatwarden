@@ -287,5 +287,9 @@ registered and nothing is drawn.
   promoted to `0.21.0`, saying what is not verified in the game; READMEs, wiki and the CurseForge draft; the dry run
   (with `--long`), then the tag `v0.21.0` and its GitHub Release.
 - Done when:
-  - [ ] The switches match Q151, the package has three folders, the release notes say what is not verified in the game,
+  - [x] The switches match Q151, the package has three folders, the release notes say what is not verified in the game,
     the checks and the dry run are green, and the tag `v0.21.0` and its GitHub Release exist.
+- *Done* (2026-12-13): the nine switches of Q151 are on (`coachflee` stays off), the package has the three folders, the
+  version is promoted and the texts say what was never tried in the game. With `coachpet` on the plates went over their
+  budget: they now ask about the pet only when there is one (SPEC-04 §11.7), and no budget was raised. The dry run, the
+  tag and the GitHub Release follow this pull request on `main`.

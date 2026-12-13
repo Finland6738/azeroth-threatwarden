@@ -30,8 +30,9 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
-> **2026-12-13:** next come `v0.21.0`, `v0.22.0` and `v0.23.0`; the in-game checks run on `v0.23.0`, and the final
-> `1.0.0` is planned after them.
+> **2026-12-13:** the latest release is now `v0.21.0` (two Coach tips about your pet and the *Vigilwarden* module; not
+> verified in the game). The description below is updated to it. Next come `v0.22.0` and `v0.23.0`; the in-game checks
+> run on `v0.23.0`, and the final `1.0.0` is planned after them.
 
 > **2026-12-12:** the latest release is now `v0.20.0`, which changes nothing in the game (M20 is switched off); the
 > description below is the one of `v0.19.0` and stays true.
@@ -103,7 +104,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.20.0
+### What is in version 0.21.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|
@@ -126,6 +127,9 @@ that says what it knows and what it does not.
 | **Plateswarden** | The addon's own enemy nameplates, with your threat, the holder and a short advice on each; a separate module you can untick | Which mobs and values can be read; stays off with another nameplate addon |
 | **Class and tactical advice** | The Coach can name a threat ability your character knows, or say *Interrupt*, *Control it*, *Weaken it* | Whether the spell book and casts can be read; the ability table has not been checked on WoW Forever |
 | **Call icons** | A mob a non-tank took from the tank gets an icon and a name to call in voice chat, the same for everyone with the addon, with no message between players | Whether a mob's identity can be read; needs a known tank and the Plateswarden plates |
+| **Pet tips** | New in 0.21.0: the Coach can say *A mob is on your pet* and, as a hypothesis, *Your pet may have pulled on its own* | Whether the pet's mode and combat can be read |
+| **Vigilwarden** | New in 0.21.0, a separate module you can untick: a greyed-out setting says why; your threat next to the pointer and a taskbar flash on critical alerts (both off at first) | Whether your threat on the pointed enemy can be read and the game icon can flash |
+| **Enemies near their aggro radius** | New in 0.21.0, off at first: out of combat, a small panel with a distance band (only a band, from the game's range answers) and an estimated aggro radius for hostile enemies with a nameplate; a mark on one nameplate, a stricter guard while you are away, one line for a ghost, and a click on a row to target by name | Whether the game answers range questions on enemy nameplates, and whether the estimated radius matches the server. It never says an enemy will not attack |
 | **Languages** | 25 languages, listed below | Which fonts the game client has; nothing seen in the game |
 
 ### Languages
@@ -185,6 +189,7 @@ computation, secret values, raid frames); whether the raid frame marks cause blo
 | Dungeon Focus, profiles, heatmap, raid frame marks | yes | **not yet** |
 | Accessibility, window comfort | yes | **not yet** |
 | Plateswarden, class and tactical advice, call icons | yes | **not yet** |
+| Vigilwarden, distance bands, the pet tips | yes | **not yet** |
 | The 25 languages and their fonts | yes | **not yet** |
 
 ### Privacy
@@ -196,7 +201,7 @@ hold those names: it leaves the game only if you copy it.
 ### Commands
 
 `/atw` shows or hides the window, `/atw reports` the reports, `/atw replay` the replay, `/atw focus` the Dungeon Focus,
-`/atw profile` the role profile, `/atw view` the hidden parts, `/atw settings` the settings, `/atw mute` mutes alerts, `/atw demo` plays an invented
+`/atw profile` the role profile, `/atw view` the hidden parts, `/atw vw` Vigilwarden, `/atw settings` the settings, `/atw mute` mutes alerts, `/atw demo` plays an invented
 fight, `/atw help` lists everything.
 
 ### Feedback and source

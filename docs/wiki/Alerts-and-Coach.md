@@ -112,6 +112,19 @@ and it says *Not enough data for advice* (with why) when the game does not give 
 Which threat data WoW Forever gives is still being checked: with *state only* data the messages have no numbers, and
 with unreadable data there is nothing to alert about.
 
+## The pet
+
+> New in `v0.21.0`; not tried in the game yet.
+
+Two more tips of the Coach are about your pet, for any role:
+
+| Tip | When | What it is |
+|---|---|---|
+| *Your pet may have pulled on its own* | a pet set to aggressive entered combat while you had done nothing for 3 seconds | a **hypothesis**: an order to the pet cannot be seen; once per fight |
+| *A mob is on your pet* | a mob is held by your pet, from its threat list or its target | read from the game; not for your own mob when you are alone, nor after the pet's alert, nor with the pet alerts off |
+
+A third tip, *May flee and bring more enemies*, is built but **switched off**: it waits for a check in the game.
+
 ## The Coach on the plates
 
 With [[Plateswarden|Plateswarden#your-threat-on-the-plates]] the Coach also speaks **on the plates**: above the name of

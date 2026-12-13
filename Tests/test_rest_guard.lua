@@ -14,6 +14,7 @@ local function frame() return panel().frame end
 local function set(key, value) truthy(Mock.ns.Config:Set("account.settings.vigil." .. key, value), key) end
 
 local function setup(M)
+	M.before21 = true
 	M.features = { proximity = true, rangebands = true, vigilwarden = true, restguard = true, alertflash = true,
 		accessibility = true }
 	for _, row in ipairs(ITEMS) do M.ranges.Item(row[1], row[2]) end

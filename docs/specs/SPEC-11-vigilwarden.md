@@ -232,7 +232,7 @@ moderno, non una prova per Forever. Perciò:
 
 ### 2.6 Interruttore, Compat, diagnostica, costo
 
-- Interruttore **`rangebands`** (nuovo in M21.3), spento fino a M21.R.
+- Interruttore **`rangebands`** (nuovo in M21.3), spento fino a M21.R (acceso dalla `v0.21.0`).
 - **Compat** (righe in [SPEC-01 §8.2](SPEC-01-platform-architecture.md#82-tabella-delle-api)), tutte senza allocazioni e
   con `pcall`:
 
@@ -390,7 +390,7 @@ status)*:
 
 ### 3.4 L'interruttore del modulo
 
-**`vigilwarden`** (nuovo in M20.3), spento fino a M21.R. Spento:
+**`vigilwarden`** (nuovo in M20.3), spento fino a M21.R (acceso dalla `v0.21.0`). Spento:
 
 - `JoinModule` **rifiuta** la cartella. `Data/Vigil.lua` scrive `ns.MODULES[Vigil.MODULE] = Vigil.MODULE_API` e
   `ns.MODULE_SWITCH[Vigil.MODULE] = "vigilwarden"`; `Core/Init.lua` chiede `Features.On` di quell'interruttore quando il

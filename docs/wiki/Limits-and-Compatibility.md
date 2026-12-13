@@ -109,7 +109,7 @@ pull a mob's exact distance or aggro radius, a patrol's path, or which mobs come
 without the game's enemy nameplates there is nothing to count. Not verified in game: whether the count matches the
 mobs that then join.
 
-## Enemies near their aggro radius (Vigilwarden, not released yet)
+## Enemies near their aggro radius (Vigilwarden)
 
 Out of combat the panel of [[Vigilwarden|Vigilwarden#enemies-near-their-aggro-radius]] shows a **distance band** to each
 hostile enemy with a nameplate and an **estimated** aggro radius; [[Plateswarden|Plateswarden#the-mark-of-the-nearest-aggro-risk]]

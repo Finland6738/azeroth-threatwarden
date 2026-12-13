@@ -117,8 +117,7 @@ With *No known tank* or *Mob identity hidden by the game* the card says so. Both
 
 ## The mark of the nearest aggro risk
 
-> **Not released yet.** It comes with [[Vigilwarden|Vigilwarden]], planned for `v0.21.0`, and has not been tried in the
-> game.
+> New in `v0.21.0`, with [[Vigilwarden|Vigilwarden]]; not tried in the game yet.
 
 *Mark the nearest aggro risk* on the *Plateswarden* card, off unless you turn it on, shows on **one** plate at most the
 enemy that seems closest to attacking, from

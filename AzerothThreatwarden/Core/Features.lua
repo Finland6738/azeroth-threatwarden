@@ -5,7 +5,7 @@
 -- Each switch is turned on by the release step of its milestone: `monitor` is on since v0.2.0, `alerts` and `coach`
 -- since v0.3.0, `recording` and `reports` since v0.4.0, `timeline` and `replay` since v0.5.0,
 -- `analytics` and `export` since v0.6.0, `multitarget` since v0.7.0, `profiles`, `heatmap` and
--- `accessibility` since v0.8.0.
+-- `accessibility` since v0.8.0. M20 and M21 came on together in v0.21.0, before any check in the game (SPEC-09 Q151).
 --
 --   monitor          threat reading, threat list, states, demo      M2.R
 --   alerts, coach    alerts; Threat Coach                            M3.R
@@ -67,38 +67,38 @@
 --   coachpet         the Coach's rules Y2 *your pet may have pulled* and Y3 *a mob is on your pet* (SPEC-04 §11):
 --                    the pet's combat, mode and target (Data/CoachSigns.lua). Effective only with `coach`
 --                    (Features.CoachPet); off, no game event is registered for it and the Coach is that of v0.19.0
---                    M20.2, off until M21.R (v0.21.0)
+--                    M20.2; M21.R, on since v0.21.0 (SPEC-09 Q151)
 --   vigilwarden      Vigilwarden (SPEC-11 §3, ADR 0031), the module addon AzerothThreatwarden_Vigilwarden: it joins the core
 --                    (Data/Vigil.lua), its card, /atw vw, the *Vigilwarden* section of /atw debug. Each of its parts has a
 --                    switch of its own, asked together with this one (Vigil.PartOn, Vigil.Available); off, the core refuses
 --                    the module (ns.MODULE_SWITCH) and nothing of it exists; the keys settings.vigil.* exist anyway
---                    M20.3, off until M21.R (v0.21.0)
+--                    M20.3; M21.R, on since v0.21.0 (SPEC-09 Q151)
 --   explain          disabled settings explain why (SPEC-11 §3.6): the part *explain* of Vigilwarden gives the reason of a
 --                    disabled control (UI/SettingsWhy.lua). Effective only with `vigilwarden`; off, no line is added
---                    anywhere and no card has its switch   M20.4, off until M21.R (v0.21.0)
+--                    anywhere and no card has its switch   M20.4; M21.R, on since v0.21.0 (SPEC-09 Q151)
 --   cursorthreat     your threat near the cursor (SPEC-11 §4): the part *cursor* of Vigilwarden draws it from
 --                    Data/MouseThreat.lua. Effective only with `vigilwarden`; off, no label, event, tick or read, and no
---                    card has its controls   M20.5, off until M21.R (v0.21.0)
+--                    card has its controls   M20.5; M21.R, on since v0.21.0 (SPEC-09 Q151)
 --   alertflash       the game icon flashes on critical alerts (SPEC-11 §5): the part *flash* of Vigilwarden
 --                    (UI/AlertFlash.lua). Effective only with `vigilwarden`; off, no ALERT_RAISED listener, no call and no
---                    card has its switch   M20.6, off until M21.R (v0.21.0)
+--                    card has its switch   M20.6; M21.R, on since v0.21.0 (SPEC-09 Q151)
 --   rangebands       the distance bands to enemies (SPEC-11 §2, ADR 0031): Data/RangeBands.lua, built only from the
 --                    game's yes-or-no range answers, and the *Range bands* section of /atw debug. Nothing is shown: the
 --                    panel is Vigilwarden's (`proximity`, M21.4-M21.5); off, no range question is asked, no event is
---                    registered and no debug section is made (RB-09)   M21.3, off until M21.R (v0.21.0)
+--                    registered and no debug section is made (RB-09)   M21.3; M21.R, on since v0.21.0 (SPEC-09 Q151)
 --   proximity        the mobs near their estimated aggro radius, out of combat (SPEC-11 §6): the rows of Data/Proximity.lua
 --                    (the consumer "vigil" of the plate registry), the *Proximity* section of /atw debug; from M21.5
 --                    Vigilwarden's panel, from M21.6 the mark on a plate, from M21.7 the line of a ghost. Effective only
 --                    with `vigilwarden` and `rangebands` (Features.Proximity); off, no event, no tick, nothing is read and
---                    no section is made; the keys settings.vigil.* exist anyway   M21.4, off until M21.R (v0.21.0)
+--                    no section is made; the keys settings.vigil.* exist anyway   M21.4; M21.R, on since v0.21.0 (SPEC-09 Q151)
 --   restguard        the rest guard (SPEC-11 §8, issue #209): the part *rest* of Vigilwarden (UI/RestGuard.lua); while
 --                    the player is away from the keyboard or stands still, *Careful* counts as *May pull*. Effective only
 --                    with `vigilwarden`, `rangebands` and `proximity`; off, no AFK or movement question is asked, no card
---                    has its switches and the panel is that of M21.5   M21.7, off until M21.R (v0.21.0)
+--                    has its switches and the panel is that of M21.5   M21.7; M21.R, on since v0.21.0 (SPEC-09 Q151)
 --   clicktarget      a click on a row of the panel targets the mob (SPEC-11 §10, issue #213): the part *click* of
 --                    Vigilwarden (UI/VigilTarget.lua), the addon's only protected frames (Compat.Secure). Effective only
 --                    with `vigilwarden`, `rangebands` and `proximity`; off, no such frame is made, no card has its
---                    switch and the panel is that of M21.7   M21.8, off until M21.R (v0.21.0)
+--                    switch and the panel is that of M21.7   M21.8; M21.R, on since v0.21.0 (SPEC-09 Q151)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -128,15 +128,15 @@ local Features = {
 	tactics = true,
 	callicons = true,
 	coachflee = false,
-	coachpet = false,
-	vigilwarden = false,
-	explain = false,
-	cursorthreat = false,
-	alertflash = false,
-	rangebands = false,
-	proximity = false,
-	restguard = false,
-	clicktarget = false,
+	coachpet = true,
+	vigilwarden = true,
+	explain = true,
+	cursorthreat = true,
+	alertflash = true,
+	rangebands = true,
+	proximity = true,
+	restguard = true,
+	clicktarget = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 

@@ -6,6 +6,8 @@
 local MARK = "\194\171"   -- « opens a marker, » closes it
 local END = "\194\187"
 
+before_boot(function(M) M.before21 = true end)
+
 -- Texts that are not language: addresses and what the theme or the client gives.
 local PLAIN = {
 	["https://github.com/Finland6738/azeroth-threatwarden"] = true,

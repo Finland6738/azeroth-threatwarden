@@ -88,7 +88,11 @@ describe("Vigilwarden joins the core (SPEC-11 §3.2)", function()
 end)
 
 describe("the parts of Vigilwarden (SPEC-11 §3.2, VW-08)", function()
-	before_boot(on)
+	-- the parts' own switches off, so that only the part a test makes is there
+	before_boot(function(M)
+		M.features = { vigilwarden = true, explain = false, cursorthreat = false, alertflash = false, proximity = false,
+			restguard = false, clicktarget = false }
+	end)
 
 	local log
 	local function part()
@@ -105,7 +109,7 @@ describe("the parts of Vigilwarden (SPEC-11 §3.2, VW-08)", function()
 		real.Start, real.Stop, real.DebugLines = fake.Start, fake.Stop, fake.DebugLines
 	end
 
-	it("has explain, cursor, flash (M20), proximity (M21.5), rest (M21.7) and click (M21.8), each under its own switch, off as shipped",
+	it("has explain, cursor, flash (M20), proximity (M21.5), rest (M21.7) and click (M21.8), each under its own switch",
 		function()
 		eq(#V().PARTS, 6)
 		eq(V().PARTS[6].id, "click")
@@ -171,7 +175,9 @@ describe("the parts of Vigilwarden (SPEC-11 §3.2, VW-08)", function()
 	end)
 end)
 
-describe("Vigilwarden with its switch off, as shipped (SPEC-11 §3.4)", function()
+describe("Vigilwarden with its switch off (SPEC-11 §3.4)", function()
+	before_boot(function(M) M.features = { vigilwarden = false } end)
+
 	it("is refused: none of its files does anything and the state says `off`", function()
 		eq(Mock.ns.Features.On("vigilwarden"), false)
 		eq(#Mock.errors, 0)

@@ -284,7 +284,7 @@ Below *Heatmap*. Saved for the whole account, not part of the role profiles. Wha
 | Advice above the name | the Coach's short advice on each plate in Warning or Danger ([Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#your-threat-on-the-plates)); needs the Coach, inactive while it is off | on / off | on |
 | Call icons on the plates | the [call icon](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#call-icons) of a mob a non-tank has taken from the tank | on / off | on |
 | Call icons in the Dungeon Focus | the same icon before the mob's name, also at the top of the monitor | on / off | on |
-| Mark the nearest aggro risk (not released yet) | out of combat, a [mark](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#the-mark-of-the-nearest-aggro-risk) on one plate; needs Vigilwarden and its proximity | on / off | off |
+| Mark the nearest aggro risk | out of combat, a [mark](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#the-mark-of-the-nearest-aggro-risk) on one plate; needs Vigilwarden and its proximity | on / off | off |
 
 Below the two call icon switches the card shows the **glossary** of the call icons, each with its name, and why
 there is no icon in the last fight: *No known tank* or *Mob identity hidden by the game*.
@@ -292,6 +292,28 @@ there is no icon in the last fight: *No known tank* or *Mob identity hidden by t
 The card also says that the enemy nameplates are turned on with the game's key (in another colour when the game says
 they are off), which other nameplate addon stops Plateswarden, and its limits. When the module is unticked in the game's
 *AddOns* list, the card only says how to enable it; your choices stay saved.
+
+## Vigilwarden
+
+The card of the companion module [[Vigilwarden|Vigilwarden]], saved for the whole account. Every change applies at once;
+a choice that cannot be changed is greyed out, and, with *Explain disabled settings* on, says why when you point at it.
+When the module is unticked in the game's *AddOns* list, the card only says how to enable it; your choices stay saved.
+
+| Option | What it does | Choices | Default |
+|---|---|---|---|
+| Use Vigilwarden | turns the whole module on or off; the same as `/atw vw on` and `/atw vw off` | on / off | on |
+| Explain disabled settings | [says why](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#why-a-setting-cannot-be-changed) a setting cannot be changed | on / off | on |
+| Your threat near the cursor | a [label next to the pointer](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#your-threat-next-to-the-pointer), in combat | on / off | off |
+| Horizontal offset, Vertical offset, Text size, Opacity | where that label stands and how it looks | sliders | 16, -16, 12, 90 % |
+| Flash the game icon on critical alerts | the game's [icon in the taskbar flashes](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-game-icon-flashes-on-critical-alerts) | on / off | off |
+| Enemies near their aggro radius | the [panel](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#enemies-near-their-aggro-radius), out of combat | on / off | off |
+| Also when alone | the panel also outside a group and an instance | on / off | off |
+| Correct the estimated radius | yards added to the estimate | -10 to +10 | 0 |
+| Sound when an enemy may pull | a sound when an enemy enters *May pull* | on / off | off |
+| Check the spot as a ghost | [one line](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#as-a-ghost) instead of the rows while you are a ghost | on / off | on |
+| Rest guard | the [stricter guard](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-rest-guard) while you are away or standing still | on / off | on |
+| Also in cities and inns | the rest guard there too | on / off | off |
+| Click a row to target the enemy | [left click a row](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#click-a-row-to-target-the-enemy), out of combat | on / off | on |
 
 ## Alerts
 

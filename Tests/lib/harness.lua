@@ -15,6 +15,7 @@
 -- What a setup (before_boot, T.boot) can do besides configuring the mock client:
 --   Mock.saved = { AzerothThreatwardenDB = { ... } }   the saved data "on disk" before the first login
 --   Mock.features = { monitor = true }                 feature switches turned on for this test (ADR 0014)
+--   Mock.before21 = true                              the switches of M20 and M21 off unless a setup turns one on
 --   Mock.shipped = true                               `plates`, `platethreat`, `classadvice`, `tactics` and `callicons` as shipped (else off, see below)
 --   Mock.OnFilesLoaded(function() ... end)             runs after the addon files, before ADDON_LOADED
 --   Mock.addons = { AzerothThreatwarden_Plateswarden = false }   a module unticked in the AddOns list (ADR 0026); the same
@@ -158,6 +159,10 @@ end
 --   opts.setups    functions called with Mock after the mock client is built, before the addon loads
 --   opts.saved     { VariableName = "table literal" } restored before ADDON_LOADED
 --   opts.isReload  second argument of PLAYER_ENTERING_WORLD
+-- The switches turned on in v0.21.0 (SPEC-09 Q151), for Mock.before21.
+local BEFORE_021 = { "coachpet", "vigilwarden", "explain", "cursorthreat", "alertflash", "rangebands", "proximity",
+	"restguard", "clicktarget" }
+
 function H.boot(opts)
 	opts = opts or {}
 	local world = opts.carry and Mock.world or {}
@@ -274,9 +279,17 @@ function H.boot(opts)
 	-- with them off, so that a test of another part does not also run the nameplates or the spell book. A test of those
 	-- turns them on; Mock.shipped keeps them.
 	if Mock.shipped then Mock.world.shipped = true end
+	-- A test file written while the parts of M20 and M21 were off (they are on since v0.21.0) sets Mock.before21: they
+	-- are off there unless a setup asks for one.
+	if Mock.before21 then Mock.world.before21 = true end
 	if ns.Features then
 		if not Mock.world.shipped then ns.Features.plates, ns.Features.platethreat, ns.Features.classadvice, ns.Features.tactics, ns.Features.callicons = false, false, false, false, false end
 		for name, on in pairs(Mock.world.features or {}) do ns.Features[name] = on end
+		if Mock.world.before21 and not Mock.world.shipped then
+			for _, name in ipairs(BEFORE_021) do
+				if (Mock.world.features or {})[name] == nil then ns.Features[name] = false end
+			end
+		end
 	end
 
 	for _, fn in ipairs(filesLoaded) do fn() end

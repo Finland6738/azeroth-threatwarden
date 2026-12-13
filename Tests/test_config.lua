@@ -2006,6 +2006,7 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 	local function saved(account) boot(function(M) M.saved = { AzerothThreatwardenDB = account } end) end
 
 	it("give a new installation every key, with its switch off, outside the role profiles, with no new schema", function()
+		boot(function(M) M.features = { vigilwarden = false } end)
 		eq(Mock.ns.Features.On("vigilwarden"), false)
 		eq(C().SCHEMAS.account, 9)
 		deepEq(C().VIGIL_DEFAULTS, ON)

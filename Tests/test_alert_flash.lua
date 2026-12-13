@@ -133,7 +133,7 @@ describe("off, nothing listens (VW-08)", function()
 	end)
 
 	it("never listens with the switch off, even with its setting on", function()
-		T.boot(function(M) M.features = { vigilwarden = true } end)
+		T.boot(function(M) M.features = { vigilwarden = true, alertflash = false } end)
 		local before = listeners()
 		enable()
 		eq(listeners(), before)

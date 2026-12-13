@@ -6,6 +6,8 @@
 local MODULE = "AzerothThreatwarden_Vigilwarden"
 local CONTROLS = 44
 
+before_boot(function(M) M.before21 = true end)
+
 -- every part with a card of its own on, so that every control exists
 local function on(M)
 	M.features = { vigilwarden = true, explain = true, plates = true, platethreat = true, callicons = true,

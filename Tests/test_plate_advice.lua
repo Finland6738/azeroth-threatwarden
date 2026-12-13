@@ -1325,6 +1325,21 @@ describe("the signs Y1 and Y3 on the plates (M20.2)", function()
 		eq(#Mock.errors, 0)
 	end)
 
+	it("Y3: without a pet no plate asks about one (the plates' budget, SPEC-10 §15.9)", function()
+		local pull = humanoids(100, 100)
+		engageSigns(pull)
+		Mock.ns.CoachSigns.OnPet = function() return "threat" end   -- would say yes for every mob
+		Mock.Advance(3)
+		eq(PT().Of("nameplate2").adviceRule, false, "no pet: the plate is not asked")
+		Mock.pet.Summon{ key = "wolf" }
+		Mock.Advance(3)
+		eq(PT().Of("nameplate2").adviceRule, "Y3")
+		Mock.pet.Dismiss()
+		Mock.Advance(3)
+		eq(PT().Of("nameplate2").adviceRule, false, "the pet is gone: the advice leaves the plate")
+		eq(#Mock.errors, 0)
+	end)
+
 	it("Y2 is never on a plate: it does not say which mob", function()
 		local pull = humanoids(100, 100)
 		Mock.pet.Summon{ key = "wolf" }

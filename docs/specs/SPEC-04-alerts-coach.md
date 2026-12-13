@@ -1896,6 +1896,9 @@ Si aggiungono a §2.4, §8.6 e §10.6; le prova `test_coach_wording.lua` in **og
   `JudgePlate` chiede una regola `sign` anche con `c.tacOnly`.
 - **`Data/Coach.lua`**: i contesti ridotti di §11.3; `tip.about` per Y1 e Y3; la valutazione anche a
   `COACH_SIGN_CHANGED`. **`Data/PlateThreat.lua`**: `c.flee` e `c.onPet` di ogni targa.
+- **Il costo sulle targhe** (M21.R, con `coachpet` acceso; SPEC-10 §15.9): Y3 si chiede alle targhe **solo se il
+  giocatore ha un pet**, e il contesto e le regole di una targa senza minaccia né tattica si costruiscono solo quando
+  `c.flee` o `c.onPet` è vero.
 - **Bus**: `COACH_SIGN_CHANGED`, senza argomenti, emesso da `CoachSigns` quando nasce o scade un fatto che nessun
   `THREAT_UPDATED` porterebbe sulla striscia (Y2; la fine degli 8 s; Y3 senza mob monitorato). Mai una chiave, un token o
   un nome.

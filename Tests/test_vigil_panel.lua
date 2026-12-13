@@ -15,6 +15,7 @@ local function set(key, value) truthy(config():Set("account.settings.vigil." .. 
 local function PX() return Mock.ns.Proximity end
 
 local function setup(M)
+	M.before21 = true
 	M.features = { proximity = true, rangebands = true, vigilwarden = true, accessibility = true }
 	for _, row in ipairs(ITEMS) do M.ranges.Item(row[1], row[2]) end
 	M.instance.Set({ type = "party" })

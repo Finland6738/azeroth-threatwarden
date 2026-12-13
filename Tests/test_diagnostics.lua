@@ -13,7 +13,7 @@ end
 
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
 	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings", "Settings window",
-	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Nameplates", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
+	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Nameplates", "Vigilwarden", "Range bands", "Proximity", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
 	"Mob window", "Last errors" }
 
 describe("the report (SPEC-01 §9)", function()
@@ -33,9 +33,10 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "language: setting auto, active enUS")
 		contains(text, "missing language keys: 0")
 		contains(text, "instance: none")
-		contains(text, "on: accessibility, aggrolost, alerts, analytics, coach, export, heatmap, monitor, multitarget, profiles, "
-			.. "recording, replay, reports, rolesignals, timeline, zeroclutter")
-		contains(text, "off: alertflash, callicons, classadvice, clicktarget, coachflee, coachpet, cursorthreat, explain, plates, platethreat, preaggro, proximity, rangebands, restguard, tactics, timetopull, vigilwarden")
+		contains(text, "on: accessibility, aggrolost, alertflash, alerts, analytics, clicktarget, coach, coachpet, cursorthreat, "
+			.. "explain, export, heatmap, monitor, multitarget, profiles, proximity, rangebands, recording, replay, reports, "
+			.. "restguard, rolesignals, timeline, vigilwarden, zeroclutter")
+		contains(text, "off: callicons, classadvice, coachflee, plates, platethreat, preaggro, tactics, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -58,7 +59,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "problems corrected at load: none")
 		contains(text, "addon memory: 2048.2 KB")
 		contains(text, "framerate: 60 fps")
-		contains(text, "COMBAT_ENDED: 18 listener(s)")
+		contains(text, "COMBAT_ENDED: 20 listener(s)")
 		contains(text, "no tick running")
 		contains(text, "no addon errors recorded this session")
 	end)
@@ -560,13 +561,16 @@ describe("the Vigilwarden section (SPEC-11 §3.7, M20.3)", function()
 	local MODULE = "AzerothThreatwarden_Vigilwarden"
 	local function report(setup)
 		boot(function(M)
-			M.features = { vigilwarden = true }
+			-- the parts' own switches off: the section as with the module alone
+			M.features = { vigilwarden = true, explain = false, cursorthreat = false, alertflash = false, proximity = false,
+				restguard = false, clicktarget = false }
 			if setup then setup(M) end
 		end)
 		return D().Report()
 	end
 
 	it("is not there with the switch off", function()
+		boot(function(M) M.features = { vigilwarden = false } end)
 		falsy(D().Report():find("== Vigilwarden ==", 1, true))
 	end)
 

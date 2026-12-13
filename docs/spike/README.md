@@ -450,8 +450,8 @@ What to expect and what to send back:
 P19 answers the question of the distance bands of [M21](../roadmap/M21-vigilwarden-proximity.md): whether the game
 says *in range* or *out of range* about an **enemy nameplate**, and with which questions: the range of your spells, of
 17 known items (you do not need to have them) and two interaction distances. The rules are in
-[SPEC-11 §2](../specs/SPEC-11-vigilwarden.md#2-la-fascia-di-distanza-core-206-m21) (Italian). Run it **after
-`v1.0.0`**, with the **enemy nameplates shown** and `/atwp watch on`, on a character with a **harmful spell that has a
+[SPEC-11 §2](../specs/SPEC-11-vigilwarden.md#2-la-fascia-di-distanza-core-206-m21) (Italian). Run it on
+**`v0.23.0`**, with the **enemy nameplates shown** and `/atwp watch on`, on a character with a **harmful spell that has a
 range** (a Mage, Priest, Warlock, Hunter, Shaman or Druid, for example). The probe never learns how far a mob is: the
 game answers only yes or no, and only the kinds of the answers are counted.
 

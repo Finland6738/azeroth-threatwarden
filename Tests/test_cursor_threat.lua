@@ -396,7 +396,7 @@ describe("nothing of the mob leaves (CT-06)", function()
 end)
 
 describe("without the switch (SPEC-11 §3.4)", function()
-	before_boot(function(M) M.features = { vigilwarden = true } end)
+	before_boot(function(M) M.features = { vigilwarden = true, cursorthreat = false } end)
 
 	it("has no label, whatever the saved setting", function()
 		set("enabled", true)

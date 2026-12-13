@@ -15,15 +15,17 @@ local function A() return AzerothThreatwarden end
 -- (owner's decision of 2026-12-03): a later version turns them on, with the answers of P14 and P13. `classadvice`
 -- (M16.3) is on from v0.16.0 (M16.R, owner's decision of 2026-12-06, SPEC-09 Q90), before the answer of P15; `tactics`
 -- (M17.3) from v0.17.0 (M17.R, owner's decision of 2026-12-07, SPEC-09 Q106), before the answer of P16; `callicons`
--- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17. `coachflee` and
--- `coachpet` (M20.2), `vigilwarden` (M20.3), `rangebands` (M21.3), `proximity` (M21.4), `restguard` (M21.7) and `clicktarget` (M21.8) stay off until M21.R
--- (v0.21.0), and `coachflee` until P16 gives the number of *humanoid* (SPEC-09 Q151).
+-- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17. `coachpet` (M20.2),
+-- `vigilwarden`, `explain`, `cursorthreat`, `alertflash` (M20), `rangebands`, `proximity`, `restguard` and `clicktarget`
+-- (M21) are on from v0.21.0 (M21.R, SPEC-09 Q151), before the answer of P19. `coachflee` stays off until P16 gives the
+-- number of *humanoid*.
 local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "classadvice", "clicktarget", "coach", "coachflee", "coachpet", "cursorthreat", "explain", "export", "heatmap",
 	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "restguard", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
-	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true }
+	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true, coachpet = true, vigilwarden = true, explain = true,
+	cursorthreat = true, alertflash = true, rangebands = true, proximity = true, restguard = true, clicktarget = true }
 
 local function switchNames()
 	local names = {}
@@ -80,7 +82,9 @@ describe("a part that is switched off", function()
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
 			timeline = false, replay = false, analytics = false, export = false, multitarget = false, profiles = false,
 			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false, timetopull = false,
-			rolesignals = false, plates = false, preaggro = false, platethreat = false, classadvice = false }
+			rolesignals = false, plates = false, preaggro = false, platethreat = false, classadvice = false, coachpet = false,
+			vigilwarden = false, explain = false, cursorthreat = false, alertflash = false, rangebands = false,
+			proximity = false, restguard = false, clicktarget = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()
@@ -256,7 +260,9 @@ describe("the call icons switched off (M18.4, SPEC-10 CI-09)", function()
 end)
 
 describe("the Coach's signs switched off (M20.2, SPEC-04 §11.6)", function()
-	it("count only together with the Coach, and are off in the shipped code", function()
+	before_boot(function(M) M.features = { coachflee = false, coachpet = false } end)
+
+	it("count only together with the Coach", function()
 		local F = A().Features
 		eq(F.coachflee, false)
 		eq(F.coachpet, false)
@@ -288,6 +294,8 @@ describe("the Coach's signs switched off (M20.2, SPEC-04 §11.6)", function()
 end)
 
 describe("Vigilwarden switched off (M20.3, SPEC-11 §3.4)", function()
+	before_boot(function(M) M.features = { vigilwarden = false } end)
+
 	it("has no card, no section of /atw debug and no line of /atw help; only its saved keys exist", function()
 		eq(A().Features.On("vigilwarden"), false)
 		eq(Mock.ns.Vigil.Module(), "off")
@@ -306,6 +314,7 @@ end)
 
 describe("the distance bands switched off (M21.3, SPEC-11 RB-09)", function()
 	before_boot(function(M)
+		M.features = { rangebands = false }
 		M.units.Add("orc", { hostile = true, distance = 12 })
 		M.units.SetToken("target", "orc")
 		M.ranges.Learn(101, { max = 20 })
@@ -337,15 +346,14 @@ describe("the proximity switched off (M21.4, SPEC-11 §13.1, VW-08)", function()
 		M.instance.Set({ type = "party" })
 	end
 
-	it("ships off, and works only with `vigilwarden` and `rangebands`", function()
+	it("works only with `vigilwarden` and `rangebands`", function()
 		boot(world)
 		local F = A().Features
-		eq(F.On("proximity"), false)
 		for n = 0, 7 do
 			F.proximity, F.vigilwarden, F.rangebands = n % 2 == 1, math.floor(n / 2) % 2 == 1, n >= 4
 			eq(F.Proximity(), n == 7, n)
 		end
-		F.proximity, F.vigilwarden, F.rangebands = false, false, false
+		F.proximity, F.vigilwarden, F.rangebands = true, true, true
 	end)
 
 	for _, off in ipairs({ "proximity", "vigilwarden", "rangebands" }) do
@@ -411,6 +419,7 @@ end)
 
 describe("class-aware advice switched off (M16.3, SPEC-04 CA-10)", function()
 	before_boot(function(M)
+		M.features = { rangebands = false }   -- it listens to SPELLS_CHANGED for itself (M21.3)
 		M.player.class = "ROGUE"
 		M.spells.Learn(25302, 1857)
 	end)

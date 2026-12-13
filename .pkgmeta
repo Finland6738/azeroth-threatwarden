@@ -15,12 +15,12 @@ externals:
     tag: v8.0.4
 
 # The addon lives in a subfolder of the repository: the packager moves it to the top level of the package. Its module
-# Plateswarden (the drawn plates, ADR 0026) is a second folder next to it in the same zip. The module Vigilwarden (ADR 0031)
-# is held back until its release (M21.R, v0.21.0, SPEC-09 Q126): it is in `ignore` below, and tools/check_package.py (HELD) fails if
-# it ships. M21.R moves it here.
+# Plateswarden (the drawn plates, ADR 0026) and, from v0.21.0, Vigilwarden (ADR 0031) are two more folders next to it in
+# the same zip.
 move-folders:
   AzerothThreatwarden/AzerothThreatwarden: AzerothThreatwarden
   AzerothThreatwarden/AzerothThreatwarden_Plateswarden: AzerothThreatwarden_Plateswarden
+  AzerothThreatwarden/AzerothThreatwarden_Vigilwarden: AzerothThreatwarden_Vigilwarden
 
 # What stays out of the package. The packager skips every dotfile and dot-folder and every file git does not track.
 # LICENSE (the GPL-3.0 text) is not listed on purpose: it must ship. tools/check_package.py (from M1.2) reads this file
@@ -30,7 +30,6 @@ ignore:
   - docs
   - tools
   - assets
-  - AzerothThreatwarden_Vigilwarden
   - .github
   - .gitignore
   - .luarc.json

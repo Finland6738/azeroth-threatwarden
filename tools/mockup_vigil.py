@@ -226,17 +226,17 @@ def vigil_group(theme):
 
 VIGIL_KINDS = [
     ("vigil-panel", vigil_panel, ["nebula", "aurora", "warden"],
-     "Vigilwarden, the panel of the enemies near their estimated aggro radius (built, switched off) out of combat, each with "
+     "Vigilwarden, the panel of the enemies near their estimated aggro radius (off until you turn it on) out of combat, each with "
      "the distance band, the estimate and the state; right, the tooltip of a row, the rest guard, the line of a ghost and the "
      "empty panel with the stealth note",
-     "Vigilwarden, il pannello dei nemici vicini al loro raggio di aggro stimato (costruito, spento) fuori dal combattimento, "
+     "Vigilwarden, il pannello dei nemici vicini al loro raggio di aggro stimato (spento finché non lo accendi) fuori dal combattimento, "
      "ognuno con la fascia di distanza, la stima e lo stato; a destra il tooltip di una riga, la guardia del riposo, la riga "
      "del fantasma e il pannello vuoto con la nota della furtività"),
     ("vigil-mark", vigil_mark, ["nebula", "aurora", "warden"],
-     "The mark of the nearest aggro risk on a nameplate (built, switched off): out of combat, on one plate only, the mob "
+     "The mark of the nearest aggro risk on a nameplate (off until you turn it on): out of combat, on one plate only, the mob "
      "with the worst state; right, the two shapes, Words only, and the mark's slot among the dashed places of the threat "
      "parts, which appear only in combat",
-     "Il segno del rischio di aggro più vicino su una targa (costruito, spento): fuori dal combattimento, su una sola targa, "
+     "Il segno del rischio di aggro più vicino su una targa (spento finché non lo accendi): fuori dal combattimento, su una sola targa, "
      "il mob con lo stato peggiore; a destra le due forme, Solo parole, e lo spazio del segno fra i posti tratteggiati "
      "delle parti della threat, che compaiono solo in combattimento"),
     ("vigil-behind", vigil_behind, ["nebula", "aurora", "warden"],

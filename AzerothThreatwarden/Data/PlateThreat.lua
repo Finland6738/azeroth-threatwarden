@@ -522,6 +522,9 @@ end
 -- is not running), the strip's tip, and the thresholds.
 local adviceNow, stripTip, thrWarning, thrDanger = false, nil, 0, 0
 local signsNow = false   -- the signs Y1 and Y3 are judged on the plates too (a switch of M20 is on, CoachSigns.On)
+-- Which of the two is asked: Y1 with `coachflee`; Y3 with `coachpet` and only with a pet (without one no mob is on it,
+-- so no plate is asked).
+local fleeNow, petNow = false, false
 local function readAdvice()
 	local Coach, Features = ns.Coach, ns.Features
 	local Demo = ns.Demo
@@ -531,11 +534,14 @@ local function readAdvice()
 		stripTip = Coach.Current()
 		thrWarning, thrDanger = ns.ThreatState.Thresholds()
 		tacticsNow = Coach.TacticsOn ~= nil and Coach.TacticsOn()
-		signsNow = ns.CoachSigns ~= nil and ns.CoachSigns.On()
+		local Signs = ns.CoachSigns
+		signsNow = Signs ~= nil and Signs.On()
+		fleeNow = signsNow and Signs.FleeOn()
+		petNow = signsNow and Signs.PetOn() and ns.Compat.Unit.Exists("pet") == true
 	else
 		stripTip = nil
 		tacticsNow = false
-		signsNow = false
+		signsNow, fleeNow, petNow = false, false, false
 	end
 end
 
@@ -719,16 +725,18 @@ local function refreshAdvice(slot, now)
 		local threat = state == "WARNING" or state == "DANGER"
 		local tac = tacticContext(slot)
 		local own = nil   -- the rule that wins on the plate's own record
-		local signs = signsNow and PlateThreat.Followed(slot)
-		if threat or tac or signs then
+		-- Y1 and Y3 on the plate's own mob (never Y2): readable facts only. Read first: a plate with no threat, no tactic
+		-- and no fact that holds has nothing to judge (most plates, at every pass).
+		local flee, onPet = false, false
+		if (fleeNow or petNow) and PlateThreat.Followed(slot) then
+			local Signs = ns.CoachSigns
+			flee = fleeNow and Signs.MayFlee(slot.mobKey, slot.unit, now) or false
+			onPet = petNow and Signs.OnPet(slot.mobKey, slot.unit, now, slot) or false
+		end
+		if threat or tac or flee or onPet then
 			plateContext(slot)
 			PC.tacOnly = not threat
-			PC.flee, PC.onPet, PC.petPulled = false, false, false
-			if signs then   -- Y1 and Y3 on the plate's own mob (never Y2): readable facts only
-				local Signs = ns.CoachSigns
-				PC.flee = Signs.FleeOn() and Signs.MayFlee(slot.mobKey, slot.unit, now) or false
-				PC.onPet = Signs.PetOn() and Signs.OnPet(slot.mobKey, slot.unit, now, slot) or false
-			end
+			PC.flee, PC.onPet, PC.petPulled = flee, onPet, false
 			local rule = Rules.JudgePlate(PC, slot.ps, now, OUT)
 			own = rule
 			if rule and rule.sign then ns.CoachSigns.Shown(rule.id, slot.mobKey, now) end

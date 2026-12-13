@@ -1,18 +1,24 @@
 # Vigilwarden
 
-> **Not released yet.** Vigilwarden is in no version you can download: the zip of the latest release does not have it, and
-> there is nothing to install or turn on. This page describes what is being built; it is planned for `v0.21.0`. Nothing of
-> it has been tried in the game.
+> **New in `v0.21.0`, not verified in the game.** Every comfort on this page is tested offline on a simulated client only;
+> none has been tried in the real game yet.
 
-**Vigilwarden** will be a companion of Azeroth Threatwarden for small comforts, in a folder of its own like
+**Vigilwarden** is a companion of Azeroth Threatwarden for small comforts, in a folder of its own like
 [[Plateswarden|Plateswarden]]: whoever does not want them unticks one line in the game's *AddOns* list, and none of them
 exists.
 
-## What exists today
+## What it gives you
 
-The module and its first six comforts, all switched off, in the source code of the project. With a copy made from the source
-code you see *Azeroth Threatwarden: Vigilwarden* in the game's *AddOns* list, and it does nothing: no card in Settings,
-no line in `/atw help`, and `/atw vw` answers *This arrives in a later version.*
+Six comforts, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:
+
+| Comfort | On at first |
+|---|---|
+| [why a setting cannot be changed](#why-a-setting-cannot-be-changed) | yes |
+| [your threat next to the pointer](#your-threat-next-to-the-pointer) | no |
+| [the game icon flashes on critical alerts](#the-game-icon-flashes-on-critical-alerts) | no |
+| [enemies near their aggro radius](#enemies-near-their-aggro-radius), with the [mark on the nameplate](#a-mark-on-the-nameplate) and the [line for a ghost](#as-a-ghost) | no (the mark is off too) |
+| [the rest guard](#the-rest-guard) | yes, with the enemies panel |
+| [click a row to target the enemy](#click-a-row-to-target-the-enemy) | yes, with the enemies panel |
 
 ## Why a setting cannot be changed
 
@@ -124,9 +130,7 @@ With [[Plateswarden|Plateswarden#the-mark-of-the-nearest-aggro-risk]] installed 
 *Plateswarden* card (off unless you turn it on) puts a small mark on **one** nameplate, the enemy in the panel's worst
 state. It needs the proximity of this module to be on.
 
-## How it will work
-
-Once a release turns it on:
+## Turning it on and off
 
 | Where | What you do there |
 |---|---|
@@ -143,5 +147,5 @@ Like the rest of the addon, it stays on your computer: no network, no messages t
 
 ## What is planned for it
 
-These are plans, and they can change: a few more comforts. The plan is in the
+These are plans, and they can change: a few more comforts, in a later version. The plan is in the
 [roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/ROADMAP.md).

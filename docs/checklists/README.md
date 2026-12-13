@@ -28,7 +28,7 @@ reported with the *In-game test report* issue form.
 | [M17.md](M17.md) | M17 Tactical advice | written, **not run yet** (the `tactics` switch is on from `v0.17.0`; needs the Plateswarden plates; with check P16 of the probe) |
 | [M18.md](M18.md) | M18 Call icons | written, **not run yet** (the `callicons` switch is on from `v0.18.0`; needs a second player and the Plateswarden plates; with check P17 of the probe) |
 | [M19.md](M19.md) | M19 Interface translations | written, **not run yet** (no switch; with check P18 of the probe; on `v0.23.0`) |
-| [M20.md](M20.md) | M20 Coach signals and Vigilwarden | written, **not run yet** (six switches, off until `v0.21.0`; *may flee* needs check P16 of the probe; on `v0.23.0`) |
+| [M20.md](M20.md) | M20 Coach signals and Vigilwarden | written, **not run yet** (six switches, five on from `v0.21.0`, *may flee* off; *may flee* needs check P16 of the probe; on `v0.23.0`) |
 | [M21.md](M21.md) | M21 Distance bands and aggro proximity | written, **not run yet** (four switches, on from `v0.21.0`; with check P19 of the probe; on `v0.23.0`) |
 | [abilities.md](abilities.md) | M16 The ability table, class by class | written, **not run yet** (the `classadvice` switch is on from `v0.16.0`; with check P15 of the probe) |
 | [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (needed for the final `v1.0.0`; `v1.0.0-rc.1` is out, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)) |

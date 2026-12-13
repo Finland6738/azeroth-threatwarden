@@ -17,7 +17,8 @@ combat, and the game icon flashes only on the chosen critical alerts; the Coach 
 from readable data, worded as possibilities where they are hypotheses.
 
 *State (2026-12-12): specified (M20.1); the Coach's signals (M20.2), the module (M20.3) and its three comforts
-(M20.4–M20.6) built, switched off; the in-game checklist written (M20.7), not run.*
+(M20.4–M20.6) built; the in-game checklist written (M20.7), not run. Released with M21 as `v0.21.0` (M21.R,
+2026-12-13), all on but *may flee*.*
 
 > **Version (owner's decision of 2026-12-13,** [SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)**).** M20 has
 > no release of its own: it comes out with M21 as **`v0.21.0`**, prepared in M21.R. Every step is built behind its

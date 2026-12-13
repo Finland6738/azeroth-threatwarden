@@ -28,6 +28,9 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw view` | shows every part [zero-clutter](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#zero-clutter) has hidden, until the end of the fight; with nothing hidden, opens the [Combat view card](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#combat-view) |
 | `/atw pw` | turns [Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden) off, or on again, and says what it is now; says how to enable it when it is unticked |
 | `/atw pw on`, `/atw pw off` | turns it on or off |
+| `/atw vw` | turns [Vigilwarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden) off, or on again, and says what it is now; says how to enable it when it is unticked |
+| `/atw vw on`, `/atw vw off` | turns it on or off |
+| `/atw vw status` | says whether it is on, and which of its parts are |
 
 A command whose part is switched off in your version answers with the version that brings it. An unknown word
 answers *Unknown command* and points to `/atw help`.
