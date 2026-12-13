@@ -51,6 +51,10 @@ end
 
 function InCombatLockdown() return state.inCombat end
 
+-- Whether the character rests (system PlayerInfo: IsResting() -> bool): a test writes Mock.resting.
+Mock.resting = false
+function IsResting() return Mock.resting == true end
+
 C_RestrictedActions = {}
 function C_RestrictedActions.InCombatLockdown() return state.inCombat end
 function C_RestrictedActions.IsAddOnRestrictionActive(kind)

@@ -351,6 +351,7 @@ Config.defaults = {
 			-- the replay window (schema 2, SPEC-02 §3.9): pos and size nil until moved or resized
 			replay = { speed = 1 },
 			mobs = {},                -- filled from MOBWINDOW_DEFAULTS below (M11.1b); pos and size nil until moved
+			vigil = {},               -- Vigilwarden's proximity panel (M21.5, SPEC-02 §3.22): pos nil until moved
 			settings = {},            -- the Settings window (M11.1c): pos and size nil until moved or resized
 		},
 		-- the profile of this character (schema 3, M8.2): active nil until the first choice, role nil until a role chose
@@ -631,6 +632,8 @@ Config.rules = {
 	["char.ui.mobs.autoHeight"] = { type = "boolean" },
 	["char.ui.mobs.pos"] = { type = "table", optional = true, validate = Config.IsPos },
 	["char.ui.mobs.size"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("mobs") },
+	["char.ui.vigil"] = { type = "table", container = true },
+	["char.ui.vigil.pos"] = { type = "table", optional = true, validate = Config.IsPos },
 	["char.ui.settings"] = { type = "table", container = true },
 	["char.ui.settings.pos"] = { type = "table", optional = true, validate = Config.IsPos },
 	["char.ui.settings.size"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("settings") },
@@ -1224,6 +1227,7 @@ function Config:ResetWindow()
 	resetUnder("char", "char.ui.mobs.pos")       -- before the scale: no place left to convert
 	resetUnder("char", "char.ui.mobs.size")
 	resetUnder("char", "char.ui.mobs.autoHeight")
+	resetUnder("char", "char.ui.vigil.pos")      -- under the Monitor window again (M21.5)
 	resetUnder("char", "char.ui.settings.pos")    -- the proportional size, in the centre (M11.1c)
 	resetUnder("char", "char.ui.settings.size")
 	resetUnder("char", "char.ui.scale")

@@ -296,7 +296,7 @@ uguali; il modulo li **mostra**. **Deciso in M20.1**: `Data/Proximity.lua` sta n
 legge per §7 e un modulo non dipende da un altro.
 
 **La versione dell'interfaccia** (`Vigil.MODULE_API`, nel core in `Data/Vigil.lua`; `local API` in `Module.lua`) è
-**1** in M20. Cresce di uno a ogni rilascio che aggiunge o cambia qualcosa che il modulo usa (M21: 2, M22: 3), non a
+**1** in M20 e **2** da M21.5 (il pannello usa `Data/Proximity.lua`, i token `near-*` e la card nuova). Cresce di uno a ogni rilascio che aggiunge o cambia qualcosa che il modulo usa (M21: 2, M22: 3), non a
 ogni step: prima del rilascio le due cartelle sono sempre dello stesso commit. La versione 1 è:
 
 | Che cosa il core dà (`ns`) | Uso nel modulo |
@@ -689,6 +689,7 @@ il nome resta verde: il gradino è lo stesso per i due. Con un livello non noto 
 | `Proximity.Reason()` | perché non si legge: `off`, `combat`, `solo`, `plates-off` (`Compat.EnemyPlatesShown` risponde *no*), `missing` (manca una delle funzioni necessarie); `nil` quando si legge |
 | `Proximity.Unreadable()` (M21.4) | quante targhe non si sono potute leggere (§6.1): per `VIGIL_UNREADABLE` |
 | `Proximity.Complete()` (M21.4) | ogni targa vista è stata letta almeno una volta. Finché è falso un elenco vuoto non dice nulla: `VIGIL_EMPTY` non si scrive (VW-04) |
+| `Proximity.Resting()` (M21.5) | il personaggio è in un luogo di riposo (`Compat.Player.Resting`), letto a ogni passo; un cambio è un `PROXIMITY_UPDATED`, così il pannello si nasconde senza leggere il gioco |
 | `Proximity.Marked()` | il token e lo stato del segno (§7), o `nil` |
 | `Proximity.Guard()`, `Proximity.Ghost()` | la guardia è accesa (§8); lo stato della riga del fantasma (§9), o `nil` |
 
@@ -869,6 +870,13 @@ e, per le ultime due, `after = "proximity"`: la parte lavora solo se lavora quel
 controllano; la riga del fantasma non è una parte, è un'impostazione della prima.
 
 Interruttore **`proximity`** (M21.4).
+
+*Precisato in M21.5.* Il pannello tiene ferme le righe quando il puntatore è sul **pannello intero** (`IsMouseOver`), non
+solo su una riga; al rilascio si aggiorna subito. Il suono non parte mai per il **primo stato noto** di una targa dopo
+l'accensione, la fine di un combattimento o `PLATE_REMOVED`; uno stato *Unknown* non cambia il ricordo. Le voci di
+`Vigil.PARTS` hanno `needs` e `after`; una serie di `CONFIG_CHANGED` (*Reset settings*) aggiorna la card e le parti del
+modulo **una volta**, all'ultimo (§13.3). La card *Vigilwarden* mostra il gruppo della vicinanza solo con `proximity` e
+`rangebands`.
 
 ## 7. Il segno sulla targa (#208, M21.6)
 
@@ -1297,6 +1305,11 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   4. Se non basta, il ridisegno della pagina Settings dopo *Reset settings* passa al frame seguente con
      `Scheduler.Frame`. `FRAME` resta 1 000 000.
   5. Ogni step da M21.4 a M21.8 lancia quella prova prima di spedire: `ship_step.py` non esegue i test lunghi.
+- **Misurato in M21.5.** Il disegno di 5 righe cambiate costa **8 100** istruzioni (limite 60 000); il passo dei dati
+  resta a 84 800 (90 600 con ogni riga che cambia). *Reset settings* con il replay aperto e le funzioni di Vigilwarden
+  accese: **985 000** (le chiavi ferme) e **884 000** con ogni chiave di `settings.vigil` e l'aspetto cambiati e la card
+  aperta. Senza la serie unica la stessa prova arrivava a 1 042 000: la pagina Settings, la card e le parti si aggiornano
+  una volta sola (`Config.more`), senza `Scheduler.Frame` (punto 4 non servito).
 - **M22**: il passo della direzione al più 12 chiamate e 10 000 istruzioni (§11.3), fuori dal combattimento; quello del
   gruppo al più 104 chiamate e 70 000 istruzioni (§12.3), due volte al secondo. Le quattro chiavi nuove entrano nella
   prova del punto 3, che M22.3 e M22.4 lanciano prima di spedire.

@@ -502,6 +502,36 @@ end)
 -- The wording rules of the role signals (SPEC-04 §8.6, M12.3): WR-08 (a hypothesis says probably, a fact never does, the
 -- cause not known), WR-09 (the drops name no cause, no ability), WR-10 (never an alert), WR-11 (T8 is a prediction, only
 -- D7 and T9 a hypothesis), WR-12 (the report's drop lines are facts).
+describe("the words of Vigilwarden's proximity (SPEC-11 §6.6, VW-03, M21.5)", function()
+	local KEYS = { "VIGIL_PANEL_TITLE", "VIGIL_STATE_FAR", "VIGIL_STATE_CAREFUL", "VIGIL_STATE_MAY", "VIGIL_ROW_RADIUS",
+		"VIGIL_RADIUS_UNKNOWN", "VIGIL_MORE", "VIGIL_EMPTY", "VIGIL_UNREADABLE", "VIGIL_TIP_BAND", "VIGIL_TIP_SOURCE",
+		"VIGIL_TIP_BAND_WHY", "VIGIL_TIP_RADIUS", "VIGIL_TIP_FORMULA", "VIGIL_TIP_FORMULA_BOSS", "VIGIL_TIP_MARGIN",
+		"VIGIL_TIP_INSIDE", "VIGIL_TIP_STEP_UP", "VIGIL_TIP_STEP_DOWN", "VIGIL_TIP_LIMIT", "VIGIL_WHY_NO_ANSWER",
+		"VIGIL_NEAR", "VIGIL_NEAR_SOLO", "VIGIL_NEAR_OFFSET", "VIGIL_NEAR_SOUND", "VIGIL_NEAR_NOTE" }
+	local NEVER = { enUS = { "will", "safe", "clear", "certain" }, itIT = { "sicuro", "sicura", "libero", "certamente" } }
+
+	it("never say will, safe or clear, in either language", function()
+		for code, words in pairs(NEVER) do
+			local all = strings(code)
+			for _, key in ipairs(KEYS) do
+				local text = " " .. all[key]:lower() .. " "
+				for _, word in ipairs(words) do falsy(text:find("%f[%a]" .. word .. "%f[%A]"), code .. " " .. key) end
+			end
+		end
+	end)
+
+	it("say *may* where they speak of an attack and *estimated* wherever a distance is inferred", function()
+		local en, it = strings("enUS"), strings("itIT")
+		contains(en.VIGIL_STATE_MAY:lower(), "may")
+		contains(en.VIGIL_NEAR_SOUND, "may")
+		for _, key in ipairs({ "VIGIL_ROW_RADIUS", "VIGIL_EMPTY", "VIGIL_TIP_RADIUS", "VIGIL_TIP_MARGIN" }) do
+			contains(en[key], "estimated", key)
+			contains(it[key], "stimat", key)
+		end
+		contains(en.VIGIL_TIP_LIMIT, "not a guarantee")
+	end)
+end)
+
 describe("the words of the role signals (SPEC-04 §8.6, WR-08-WR-12)", function()
 	local HYP = { enUS = { "probably", "likely", "maybe", "perhaps", "possibly", "seems" },
 		itIT = { "probabilmente", "forse", "possibilmente", "sembra" } }

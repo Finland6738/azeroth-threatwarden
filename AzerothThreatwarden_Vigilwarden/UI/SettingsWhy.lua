@@ -40,6 +40,8 @@ end
 local function adviceOff() return get("account.settings.advice.enabled") == false end
 local function tacticsOff() return get("account.settings.tactics.enabled") == false end
 local function cursorOff() return get("account.settings.vigil.cursor.enabled") ~= true end
+local function noRanges() return ns.Compat.Capability("ranges") == "missing" end
+local function proximityOff() return get("account.settings.vigil.proximity.enabled") ~= true end
 local function noFlash() return ns.Compat.ApiState("ui.FlashClientIcon") == ns.Compat.MISSING end
 
 local Why = {}
@@ -68,6 +70,9 @@ add({ "tac_interrupt", "tac_control", "tac_weaken", "tac_strip", "tac_toTank" },
 	{ COACH, ADVICE, { "WHY_OFF_TACTICS", tacticsOff } })
 add({ "deleteAll" }, { { "WHY_OFF_READ_ONLY", accountReadOnly } })
 add({ "cursorX", "cursorY", "cursorSize", "cursorOpacity" }, { { "WHY_OFF_CURSOR", cursorOff } })
+add({ "near" }, { { "WHY_OFF_CLIENT", noRanges } })
+add({ "nearSolo", "nearOffset", "nearSound" },
+	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_PROXIMITY", proximityOff } })
 add({ "flash" }, { { "WHY_OFF_CLIENT", noFlash }, { "WHY_OFF_ALERTS", alertsOff } })
 
 Why.rules = rules

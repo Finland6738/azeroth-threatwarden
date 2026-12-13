@@ -178,12 +178,18 @@ registered and nothing is drawn.
   wiki pages *Vigilwarden* and *Limits and Compatibility* (bands now shown, still no exact distance or position);
   previews.
 - Done when:
-  - [ ] The panel never says *safe*, *will* or *clear*; every value shows its category; nothing shows in combat or
+  - [x] The panel never says *safe*, *will* or *clear*; every value shows its category; nothing shows in combat or
     with a switch off.
 - Tests: `test_vigil_panel.lua`; additions to `test_coach_wording.lua` (the words), `test_theme.lua`,
   `test_settings.lua`, `test_settings_why.lua`, `test_config.lua`, `test_ui_texts.lua`,
   `Tests/long/test_frame_budget.lua`.
 - Real client: the panel before real pulls in a dungeon; whether the estimated radius matches Forever (the offset).
+- *Done (2026-12-13)*: `UI/VigilPanel.lua` in Vigilwarden (part `proximity`, `needs` `rangebands`; interface 2), the card
+  group with its reasons, the four icons, the `near-*` and `diff-*` tokens, `char.ui.vigil.pos`,
+  `Compat.Player.Resting`, `Proximity.ROWS`, `SOUND` and `Resting()`, 27 texts in the 25 languages, wiki and previews.
+  The frame budget first: the Settings page and Vigilwarden refresh once per batch; *Reset settings* with the replay open
+  is at 985 000 of 1 000 000 (884 000 with every Vigilwarden key changed). A draw of five changed rows costs 8 100
+  instructions (limit 60 000). Not verified in game.
 
 ### M21.6 — The mark on the nameplate
 - Branch: `step/m21-6-plate-mark`

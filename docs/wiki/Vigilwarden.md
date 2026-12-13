@@ -10,7 +10,7 @@ exists.
 
 ## What exists today
 
-The module and its first three comforts, all switched off, in the source code of the project. With a copy made from the source
+The module and its first four comforts, all switched off, in the source code of the project. With a copy made from the source
 code you see *Azeroth Threatwarden: Vigilwarden* in the game's *AddOns* list, and it does nothing: no card in Settings,
 no line in `/atw help`, and `/atw vw` answers *This arrives in a later version.*
 
@@ -49,6 +49,32 @@ but not while alerts are off or muted, and never in the demo. It flashes at most
 between is skipped. The switch is greyed out when alerts are off or this game client has no such function. Whether the
 icon really flashes on this client has not been tried.
 
+## Enemies near their aggro radius
+
+The fourth comfort, off unless you turn it on with *Enemies near their aggro radius* on the Vigilwarden card. **Out of
+combat**, in a group or an instance (or also alone, with *Also when alone*), a small panel under the Monitor window lists
+up to five hostile enemies, the closest to pulling first:
+
+| In a row | What it is |
+|---|---|
+| the name and level | the name in the difficulty colour (red, orange, yellow, green, grey), `+` for an elite, `??` when the game hides the level |
+| the state, a word and a shape | *Far*, *Careful* (less than 5 yards to spare), *May pull* (the distance band reaches into the estimated radius) or *Unknown* |
+| the distance | a **band** such as *21–25 yd*, from the game's yes-or-no range answers (*detected*), or *distance unknown* |
+| the radius | *aggro ~21 yd, estimated*: the classic formula on the two levels, 20 yards plus the difference, from 5 to 45, plus your correction |
+
+Point at a row to read the band, how many answers of the game it rests on, the formula with its numbers, the margin and
+the limits. There is never an exact distance, a position or a direction, and nothing here ever says *safe*.
+
+**What it cannot see.** Only enemies with a nameplate are seen: with the game's enemy nameplates off the panel says so, and
+an empty panel means *none of the enemies with a nameplate seems near*, not that there are none. Neutral (yellow) enemies,
+enemies already in combat and those tapped by others are left out. It is all an estimate: whether the radius matches this
+server has not been tried.
+
+The card also has a correction of the radius (-10 to +10 yards) and a sound, off by default, when an enemy enters *May
+pull* (at most one every 8 seconds for an enemy, one every 3 seconds in all, silent with `/atw mute`). The panel hides in
+combat, and in a city or an inn while it has no row. Drag its title to move it (not while the window is locked);
+`/atw reset` puts it back under the Monitor window.
+
 ## How it will work
 
 Once a release turns it on:
@@ -68,5 +94,6 @@ Like the rest of the addon, it stays on your computer: no network, no messages t
 
 ## What is planned for it
 
-These are plans, and they can change: distance to enemies and a few more comforts. The plan is in the
+These are plans, and they can change: a mark on the nameplate, a guard while you rest, a line for a ghost, a click to target
+and a few more comforts. The plan is in the
 [roadmap](https://github.com/Finland6738/azeroth-threatwarden/blob/main/ROADMAP.md).

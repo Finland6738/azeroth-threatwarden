@@ -40,6 +40,8 @@ local SPEC_IDS = {
 	"unit.HealthBelow", "secret.HealthMax", "pet.ActionInfo",
 	-- the distance bands (M21.3, SPEC-11 §2.6)
 	"range.Item", "range.ItemData", "range.Interact", "spell.Book", "unit.Race", "player.TrivialRange",
+	-- the proximity panel (M21.5)
+	"player.Resting",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1967,6 +1969,18 @@ describe("the range questions (M21.3, SPEC-11 §2.6; RB-04, RB-05, RB-10, RB-11)
 		end
 		Mock.Remove("UnitQuestTrivialLevelRange")
 		deepEq({ C().Player.TrivialRange() }, { nil, "missing" })
+	end)
+
+	it("Player.Resting: in a city or an inn, or nil and why (M21.5)", function()
+		deepEq({ C().Player.Resting() }, { false, nil })
+		Mock.resting = true
+		deepEq({ C().Player.Resting() }, { true, nil })
+		IsResting = function() return 1 end
+		deepEq({ C().Player.Resting() }, { nil, "nil" })
+		IsResting = function() error("no") end
+		deepEq({ C().Player.Resting() }, { nil, "error" })
+		Mock.Remove("IsResting")
+		deepEq({ C().Player.Resting() }, { nil, "missing" })
 	end)
 
 	it("Unit.Race: the fixed English name, or nil and why", function()

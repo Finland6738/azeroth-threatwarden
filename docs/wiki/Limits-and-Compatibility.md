@@ -105,9 +105,16 @@ shortcuts, and new translations.
 
 The [[line before a pull|Dungeon-Focus#before-a-pull]] is built but switched off until the probe (P13) says the game
 answers. It only counts hostile enemy nameplates that are not in combat, as a hypothesis. No addon can know before a
-pull a mob's distance or aggro radius, a patrol's path, or which mobs come together; zero counted does not mean safe;
+pull a mob's exact distance or aggro radius, a patrol's path, or which mobs come together; zero counted does not mean safe;
 without the game's enemy nameplates there is nothing to count. Not verified in game: whether the count matches the
 mobs that then join.
+
+## Enemies near their aggro radius (Vigilwarden, not released yet)
+
+Out of combat the panel of [[Vigilwarden|Vigilwarden#enemies-near-their-aggro-radius]] shows a **distance band** to each
+hostile enemy with a nameplate and an **estimated** aggro radius. There is never an exact distance or a position, enemies
+without a nameplate are not seen, and no state says a mob will not pull. Not verified in game: whether the game answers
+the range questions on enemy nameplates, and whether the classic radius matches this server.
 
 ## Performance
 

@@ -2,77 +2,63 @@
 aggro radius and the mark on a nameplate, planned in M21.1 (docs/specs/SPEC-11-vigilwarden.md §6-§10, SPEC-10 §17); the
 arc of an enemy behind the camera and the bands on the group frames, planned in M22.1 (§11, §12).
 
-Nothing of it is built yet, so the words, the colours and the shapes below are the specification's, not the addon's
-files. M21.4-M21.7, M22.3 and M22.4 move them to Locales/, UI/Theme.lua and tools/make_media.py; the scenes then read them from there and
-the tables WORDS, NEAR and SHAPES go away. Invented mobs and numbers, original shapes (ADR 0013).
+The panel is built (M21.5): its words come from Locales/, its colours from UI/Theme.lua and its shapes from the icon sheet
+of Media/ (tools/make_media.py), so the scene never disagrees with the addon. What is still only planned keeps the
+specification's words and shapes in WORDS and BEHIND below: the rest guard and the line of a ghost (M21.7), the click
+(M21.8), the plate mark (M21.6, which draws the panel's shapes and colours), M22. Invented mobs and numbers, original
+shapes (ADR 0013).
 """
+import re
+
 import mockup_lib as lib
 from mockup_lib import T, esc
 
-# SPEC-11 §6.6, §7-§10: key -> (enUS, itIT)
+# SPEC-11 §7-§12, the parts not built yet: key -> (enUS, itIT). Everything else is read from Locales/.
 WORDS = {
-    "VIGIL_PANEL_TITLE": ("Aggro proximity", "Vicinanza all'aggro"),
-    "VIGIL_STATE_FAR": ("Far", "Lontano"),
-    "VIGIL_STATE_CAREFUL": ("Careful", "Prudenza"),
-    "VIGIL_STATE_MAY": ("May pull", "Potrebbe attaccare"),
-    "VIGIL_ROW_RADIUS": ("aggro ~%s, estimated", "aggro ~%s, stimato"),
-    "VIGIL_BAND_UNKNOWN": ("distance unknown", "distanza sconosciuta"),
-    "VIGIL_MORE": ("+%d more", "+%d altri"),
-    "VIGIL_EMPTY": ("No enemy with a nameplate seems near (estimated). Enemies without a nameplate are not seen.",
-                    "Nessun nemico con una targa sembra vicino (stimato). I nemici senza targa non si vedono."),
     "VIGIL_GUARD": ("Rest guard", "Guardia del riposo"),
     "VIGIL_GHOST_MAY": ("An enemy may reach this spot (estimated).",
                         "Un nemico potrebbe raggiungere questo punto (stimato)."),
-    "VIGIL_TIP_BAND": ("Distance: %s (detected)", "Distanza: %s (rilevata)"),
-    "VIGIL_TIP_SOURCE": ("From %d answers of the game: abilities %d, items %d, interactions %d",
-                         "Da %d risposte del gioco: abilità %d, oggetti %d, interazioni %d"),
-    "VIGIL_TIP_RADIUS": ("Aggro radius: ~%s (estimated)", "Raggio di aggro: ~%s (stimato)"),
-    "VIGIL_TIP_FORMULA": ("20 + enemy level %d - your level %d, from 5 to 45; your correction %s",
-                          "20 + livello del nemico %d - il tuo %d, da 5 a 45; la tua correzione %s"),
-    "VIGIL_TIP_INSIDE": ("The band reaches into the estimated radius.", "La fascia arriva dentro il raggio stimato."),
-    "VIGIL_TIP_LIMIT": ("Only enemies with a nameplate are seen. This is not a guarantee.",
-                        "Si vedono solo i nemici con una targa. Non è una garanzia."),
     "VIGIL_TIP_CLICK": ("Click to target", "Clicca per prenderlo come bersaglio"),
-    "UNIT_DISTANCE": ("yd", "m"),
     # SPEC-11 §11.4, §12.4
     "VIGIL_BEHIND": ("Behind the camera", "Dietro la telecamera"),
     "VIGIL_BEHIND_STATE": ("%s, hypothesis", "%s, ipotesi"),
     "VIGIL_GROUP_UNKNOWN": ("?", "?"),
 }
-# SPEC-11 §6.5: the tokens of the `standard` palette, (dark themes, Aurora)
-NEAR = {
-    "near-careful": ("#C7A6FF", "#6B35C9"), "near-may": ("#FF7CC4", "#B0106F"), "near-ghost": ("#8FD3FF", "#0B6290"),
-    "diff-grey": ("#A3A3A3", "#5C6670"), "diff-green": ("#55C96B", "#1B7537"), "diff-yellow": ("#F2D64B", "#766000"),
-    "diff-orange": ("#FF9340", "#A04400"), "diff-red": ("#FF7068", "#B9222A"),
-}
-SHAPES = {   # 24 x 24: a ring with a small dot; a ring half full; a full disc with a chevron cut out
-    "near-far": '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/>'
-                '<circle cx="12" cy="12" r="2.6" fill="currentColor"/>',
-    "near-careful": '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.8"/>'
-                    '<path d="M3 12a9 9 0 0 0 18 0z" fill="currentColor"/>',
-    "near-may": '<path fill-rule="evenodd" d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21zM6.2 9.4v4.4L12 19.2l5.8-5.4'
-                'V9.4L12 14.8z" fill="currentColor"/>',
-    "near-unknown": '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>'
-                    '<path d="M9.4 9.6a2.6 2.6 0 1 1 3.6 2.5c-.8.4-1 .9-1 1.7M12 16.6v.02" fill="none" '
-                    'stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-}
+
+
+def near_colours():
+    """{token: (dark, light)} of Theme.NEAR_PALETTES.standard of UI/Theme.lua, in the order of Theme.NEAR_TOKENS."""
+    source = lib._read("UI", "Theme.lua")
+    tokens = re.findall(r'"([\w-]+)"', re.search(r"^Theme\.NEAR_TOKENS = \{(.*?)\}", source, re.M | re.S).group(1))
+    block = source.split("Theme.NEAR_PALETTES = {", 1)[1].split("standard = {", 1)[1].split("redgreen = {", 1)[0]
+    rows = {kind: re.findall(r'"(#[0-9A-Fa-f]{6})"', values)
+            for kind, values in re.findall(r"(dark|light) = near\(\{(.*?)\}\)", block, re.S)}
+    return {token: (rows["dark"][i], rows["light"][i]) for i, token in enumerate(tokens)}
+
+
 WIDTH, HEADER, ROW, GAP, PAD = 300, 22, 32, 2, 8       # SPEC-11 §6.5, points
 
 
 def W(key, *args):
+    if key not in WORDS:
+        return T(key, *args)
     text = WORDS[key][1 if lib.LANG[0] == "itIT" else 0]
     return text % args if args else text
 
 
 def colour(token, theme):
-    if token in NEAR:
-        return NEAR[token][1 if theme == "aurora" else 0]
+    near = near_colours()
+    if token in near:
+        return near[token][1 if theme == "aurora" else 0]
     return f"var(--{token})"
 
 
 def near_icon(name, size, ink, extra=""):
-    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" style="display:block;flex:none;color:{ink};{extra}">'
-            f'{SHAPES[name]}</svg>')
+    """A state shape: the very pixels of the icon sheet, tinted."""
+    cell = lib.sheet_cell("icons.tga", 16, lib.sheet_names("icons").index(name))
+    mask = f"url({cell}) center/contain no-repeat"
+    return (f'<div style="width:{size}px;height:{size}px;flex:none;background:{ink};-webkit-mask:{mask};mask:{mask};'
+            f'{extra}"></div>')
 
 
 STATES = {"far": ("near-far", "VIGIL_STATE_FAR", "text-2"), "careful": ("near-careful", "VIGIL_STATE_CAREFUL", "near-careful"),
@@ -146,7 +132,7 @@ def plate_mark(theme, x, y, z, state, words=False):
     """The mark in its slot (SPEC-10 §17): 12 x 12 at x 126, y -1 from the top left corner of the health bar, on a disc of
     16; *Words only*, the state's word."""
     icon, word, token = STATES[state]
-    ink = NEAR[token][0]                        # a plate stands on the game world: the dark values in every theme
+    ink = near_colours()[token][0]              # a plate stands on the game world: the dark values in every theme
     if words:
         return (f'<div style="position:absolute;left:{x + 126 * z}px;top:{y - 1 * z}px;color:{ink};white-space:nowrap;'
                 f'font:500 {9 * z}px/{12 * z}px Outfit,sans-serif;text-shadow:0 0 {2 * z}px #0A0F14,0 0 {2 * z}px #0A0F14,'
@@ -187,7 +173,7 @@ def behind_hint(cx, y, z, state, words=False):
     """The hint at SPEC-11 §11.4 sizes times `z`: the arc of 160 x 40 centred on `cx`, its top at `y`, and its two lines.
     It stands on the game world: the dark values in every theme."""
     _, word, token = STATES[state]
-    ink = NEAR[token][0]
+    ink = near_colours()[token][0]
     arc = "" if words else (f'<svg width="{160 * z}" height="{40 * z}" viewBox="0 0 128 40" preserveAspectRatio="none" '
                             f'style="display:block;color:{ink}">{BEHIND[state]}</svg>')
     return (f'<div style="position:absolute;left:{cx - 160 * z}px;top:{y}px;width:{320 * z}px;display:flex;'
@@ -246,12 +232,12 @@ def vigil_group(theme):
 
 VIGIL_KINDS = [
     ("vigil-panel", vigil_panel, ["nebula", "aurora", "warden"],
-     "Vigilwarden, planned and not built (words and colours of the specification): the hostile mobs near their estimated "
-     "aggro radius out of combat, each with the distance band, the estimate and the state; right, the tooltip of a row, "
-     "the rest guard, the line of a ghost and the empty panel",
-     "Vigilwarden, progettato e non costruito (parole e colori della specifica): i mob ostili vicini al loro raggio di "
-     "aggro stimato fuori dal combattimento, ognuno con la fascia di distanza, la stima e lo stato; a destra il tooltip "
-     "di una riga, la guardia del riposo, la riga del fantasma e il pannello vuoto"),
+     "Vigilwarden, the panel of the enemies near their estimated aggro radius (built, switched off) out of combat, each with "
+     "the distance band, the estimate and the state; right, the tooltip of a row, the empty panel, and the planned rest guard "
+     "and line of a ghost",
+     "Vigilwarden, il pannello dei nemici vicini al loro raggio di aggro stimato (costruito, spento) fuori dal combattimento, "
+     "ognuno con la fascia di distanza, la stima e lo stato; a destra il tooltip di una riga, il pannello vuoto e, "
+     "progettate, la guardia del riposo e la riga del fantasma"),
     ("vigil-mark", vigil_mark, ["nebula", "aurora", "warden"],
      "The mark on a nameplate, planned and not built: out of combat, only on the mob with the worst state; right, the two "
      "shapes, Words only, and the mark's slot among the dashed places of the threat parts, which appear only in combat",

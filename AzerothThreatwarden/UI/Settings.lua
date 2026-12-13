@@ -1200,6 +1200,49 @@ local function refreshFlash(f)
 		and get("account.settings.alerts.enabled") ~= false)
 end
 
+-- The group of the part *proximity* (M21.5, SPEC-11 §6.7): on or off, what it says, also alone, the correction of the
+-- estimated radius and the sound.
+local function buildNear(view, f, card, part)
+	local PROXIMITY = VIGIL .. "proximity."
+	f.vigilNear = switch(view, card, PROXIMITY .. "enabled", L[part.labelKey])
+	View.Disables("near", f.vigilNear.control, f.vigilNear)
+	View.CardText(card, "Small", "text-3", L["VIGIL_NEAR_NOTE"], 2)
+	f.vigilNearSolo = switch(view, card, PROXIMITY .. "solo", L["VIGIL_NEAR_SOLO"])
+	View.Disables("nearSolo", f.vigilNearSolo.control, f.vigilNearSolo)
+	local limits = ns.Config.VIGIL.offset
+	local box = sliderBox(card, { min = limits.min, max = limits.max, step = 1,
+		format = function(v)
+			return ("%s %s"):format(v == 0 and "0" or ("%+d"):format(v), L["UNIT_DISTANCE"])
+		end,
+		commit = function(v) write(view, card, PROXIMITY .. "offset", floor(v + 0.5)) end })
+	local row = card:Add(controlRow(card, L["VIGIL_NEAR_OFFSET"], box), 4, { stretch = true })
+	View.Disables("nearOffset", box, row)
+	f.vigilNearOffset = box
+	f.vigilNearSound = switch(view, card, PROXIMITY .. "sound", L["VIGIL_NEAR_SOUND"])
+	View.Disables("nearSound", f.vigilNearSound.control, f.vigilNearSound)
+end
+
+local function refreshNear(f)
+	local defaults = ns.Config.VIGIL_DEFAULTS.proximity
+	local function value(key)
+		local v = get(VIGIL .. "proximity." .. key)
+		if v == nil then v = defaults[key] end
+		return v
+	end
+	local possible = Compat.Capability("ranges") ~= "missing"
+	local on = value("enabled") == true
+	f.vigilNear.control:SetOn(on, true)
+	f.vigilNear.control:SetEnabled(possible)
+	f.vigilNearSolo.control:SetOn(value("solo") == true, true)
+	f.vigilNearSolo.control:SetEnabled(possible and on)
+	f.vigilNearSound.control:SetOn(value("sound") == true, true)
+	f.vigilNearSound.control:SetEnabled(possible and on)
+	local box = f.vigilNearOffset
+	box:Update(value("offset"))
+	box.slider:SetEnabled(possible and on)
+	box:SetAlpha(possible and on and 1 or 0.45)
+end
+
 -- The *Vigilwarden* card (M20.3, SPEC-11 §3.3), after *Plateswarden*, only with the `vigilwarden` switch on: on or off at
 -- the top, then a group per part whose switch is on (M20.4-M20.6 add theirs; a part that is off in Core/Features.lua has no
 -- row, ADR 0014), and while there is none, a line that says so. With the module off the parts stop but their controls can
@@ -1229,6 +1272,8 @@ local function buildVigil(view, f, page)
 			f.vigilFlash = switch(view, card, VIGIL .. "flash.enabled", L[part.labelKey])
 			View.Disables("flash", f.vigilFlash.control, f.vigilFlash)
 			View.CardText(card, "Small", "text-3", L["VIGIL_FLASH_NOTE"], 2)
+		elseif part.id == "proximity" then
+			buildNear(view, f, card, part)
 		end
 	end
 	statusLine(card)
@@ -1246,6 +1291,7 @@ local function refreshVigil(f)
 	end
 	if f.vigilCursor then refreshCursor(f) end
 	if f.vigilFlash then refreshFlash(f) end
+	if f.vigilNear then refreshNear(f) end
 end
 
 local SIGNALS = "account.settings.signals."
@@ -1785,7 +1831,10 @@ end
 
 if ns.Bus then
 	ns.Bus.On("CONFIG_LOADED", View.RefreshAll)
-	ns.Bus.On("CONFIG_CHANGED", View.RefreshAll)
+	-- a batch of changes (Reset settings) redraws the page once, at its last one (SPEC-11 §13.3)
+	ns.Bus.On("CONFIG_CHANGED", function()
+		if not (ns.Config and ns.Config.more) then View.RefreshAll() end
+	end)
 	ns.Bus.On("THEME_CHANGED", View.RefreshAll)
 	ns.Bus.On("DEMO_CHANGED", View.RefreshAll)
 	ns.Bus.On("ENTERING_WORLD", View.RefreshAll)

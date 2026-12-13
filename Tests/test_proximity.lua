@@ -86,6 +86,33 @@ describe("the estimate, pure (SPEC-11 §6.2, §6.3; SPEC-09 Q132)", function()
 	end)
 end)
 
+describe("what the panel asks of the data (M21.5)", function()
+	before_boot(setup)
+
+	it("has five rows and the sound's two waits, one place each", function()
+		eq(PX().ROWS, 5)
+		deepEq(PX().SOUND, { mob = 8, any = 3 })
+	end)
+
+	it("says whether the character rests, and a change is a PROXIMITY_UPDATED", function()
+		local got = record()
+		start()
+		Mock.Advance(1)
+		eq(PX().Resting(), false)
+		clear(got)
+		Mock.resting = true
+		Mock.Advance(0.4)
+		eq(PX().Resting(), true)
+		eq(#got, 1)
+		Mock.Advance(1)
+		eq(#got, 1, "no change, no message")
+		Mock.resting = false
+		Mock.Advance(0.4)
+		eq(PX().Resting(), false)
+		eq(#got, 2)
+	end)
+end)
+
 describe("which plates have a row (SPEC-11 §6.1, SPEC-09 Q129)", function()
 	before_boot(setup)
 

@@ -348,6 +348,8 @@ Compat.APIS = {
 	{ id = "unit.Race", paths = { "UnitRace" }, check = "exists", since = "M21", probe = "P19" },
 	-- the proximity (M21.4, SPEC-11 §6.3): UnitQuestTrivialLevelRange(unit) -> levelRange (system Unit), only for the player
 	{ id = "player.TrivialRange", paths = { "UnitQuestTrivialLevelRange" }, check = "exists", since = "M21", probe = "game" },
+	-- the proximity panel (M21.5, SPEC-11 §6.7): IsResting() -> bool (system PlayerInfo), a city or an inn
+	{ id = "player.Resting", paths = { "IsResting" }, check = "exists", since = "M21", probe = "game" },
 }
 
 local apiById = {}
@@ -2043,6 +2045,14 @@ end
 -- How many levels below the player's a mob still gives a reward (UnitQuestTrivialLevelRange): a whole number, or nil and
 -- why (M21.4, SPEC-11 §6.3: green or grey) [to be tried in game].
 function Player.TrivialRange() return whole("UnitQuestTrivialLevelRange", "player", nil, 0, 1000, true) end
+
+-- Whether the character is in a resting place (IsResting): true, false, or nil and why (M21.5) [to be tried in game].
+function Player.Resting()
+	local value, reason = one("IsResting")
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
 
 -- The auras of a plate (TA-08): only with CastWatch.AURAS (P16), only on the followed plates. Of the enemy only the
 -- kind of its helpful auras (one field of AuraData, which P16 names), never a name or an identifier; of the character

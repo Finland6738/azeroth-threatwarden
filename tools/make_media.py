@@ -108,7 +108,10 @@ ICON_NAMES = ["chevron", "check", "cross", "dashed", "skull", "shield", "heal", 
               # Threatwarden (M7.3, SPEC-07 §2.3-§2.4): the pull bar of the Dungeon Focus and the pinned mob
               "pull", "pin",
               # Threatwarden (M14.5, SPEC-10 §6): the raid boss of a Plateswarden plate
-              "dragon"]
+              "dragon",
+              # Threatwarden (M21.5, SPEC-11 §6.5): the state of a row of Vigilwarden's proximity panel, a family of circles
+              # unlike the four state icons of the threat
+              "near-far", "near-careful", "near-may", "near-unknown"]
 
 # The dragon's head in profile, facing right, on a grid of 24: ported from Azeroth Accord (tools/make_icons.py, the own
 # glyph "dragon" of OWN_GLYPHS, "it stands for raids", owner, 2026-11-30), same owner, GPL-3.0 (ADR 0012). "shape" is
@@ -356,6 +359,21 @@ def draw_icon(name):
         d.polygon([pt(x * 16 / 24, y * 16 / 24) for x, y in DRAGON_SHAPE], fill=255)
         for hole in DRAGON_HOLES:
             d.polygon([pt(x * 16 / 24, y * 16 / 24) for x, y in hole], fill=0)
+    elif name == "near-far":       # a ring with a small dot
+        d.ellipse([pt(2, 2), pt(14, 14)], outline=255, width=int(1.7 * u))
+        d.ellipse([pt(6.2, 6.2), pt(9.8, 9.8)], fill=255)
+    elif name == "near-careful":   # a ring half full
+        d.ellipse([pt(2, 2), pt(14, 14)], outline=255, width=int(1.9 * u))
+        d.pieslice([pt(2, 2), pt(14, 14)], start=0, end=180, fill=255)
+    elif name == "near-may":       # a full disc with a chevron cut out
+        d.ellipse([pt(1, 1), pt(15, 15)], fill=255)
+        d.polygon([pt(4.1, 6.3), pt(4.1, 9.2), pt(8, 12.8), pt(11.9, 9.2), pt(11.9, 6.3), pt(8, 9.9)], fill=0)
+    elif name == "near-unknown":   # a dashed ring with a question mark
+        for k in range(8):
+            d.arc([pt(1.2, 1.2), pt(14.8, 14.8)], start=k * 45 + 4, end=k * 45 + 33, fill=255, width=int(1.4 * u))
+        d.arc([pt(5.6, 4.2), pt(10.4, 8.8)], start=180, end=60, fill=255, width=int(1.6 * u))
+        d.line([pt(9.2, 8.2), pt(8, 9.1), pt(8, 10)], fill=255, width=int(1.6 * u), joint="curve")
+        d.ellipse([pt(7.1, 10.8), pt(8.9, 12.6)], fill=255)
     elif name == "role-dps":       # a sword, point up to the right
         d.line([pt(4.2, 11.8), pt(13.4, 2.6)], fill=255, width=int(2.2 * u))
         d.line([pt(3, 7.8), pt(8.2, 13)], fill=255, width=w)

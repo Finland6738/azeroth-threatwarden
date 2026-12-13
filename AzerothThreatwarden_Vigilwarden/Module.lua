@@ -14,7 +14,7 @@
 -- nothing at all. Once joined, UI/Vigil.lua hands its view to the core (Vigil.RegisterView): that is how the core knows the
 -- module is loaded.
 local MODULE_NAME, mod = ...
-local API = 1   -- the version of the interface with the core this module is written for (Vigil.MODULE_API)
+local API = 2   -- the version of the interface with the core this module is written for (Vigil.MODULE_API)
 
 local core = _G.AzerothThreatwarden
 mod.ns = type(core) == "table" and type(core.JoinModule) == "function" and core:JoinModule(MODULE_NAME, API) or nil

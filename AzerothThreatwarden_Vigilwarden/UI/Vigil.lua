@@ -60,7 +60,14 @@ ns.OnEnable(function()
 	View.Refresh()
 end)
 ns.Bus.On("CONFIG_LOADED", View.Refresh)
+-- A batch of changes (Reset settings) starts and stops the parts once, at its last one (SPEC-11 §13.3).
+local stale = false
 ns.Bus.On("CONFIG_CHANGED", function(path)
-	if type(path) ~= "string" then return end
-	if path == "account.settings" or path:sub(1, #Vigil.SETTINGS) == Vigil.SETTINGS then View.Refresh() end
+	if type(path) == "string" and (path == "account.settings" or path:sub(1, #Vigil.SETTINGS) == Vigil.SETTINGS) then
+		stale = true
+	end
+	if stale and not (ns.Config and ns.Config.more) then
+		stale = false
+		View.Refresh()
+	end
 end)

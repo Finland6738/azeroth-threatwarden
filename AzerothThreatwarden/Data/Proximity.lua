@@ -23,6 +23,7 @@
 --   Proximity.Reason()       why nothing is read: "off", "combat", "solo", "plates-off", "missing"; nil while it reads
 --   Proximity.Unreadable()   plates whose questions could not be answered: they may be enemies, and they have no row
 --   Proximity.Complete()     every plate seen was read once: before that an empty list says nothing at all
+--   Proximity.Resting()      in a city or an inn, as of the last step (a change is said by PROXIMITY_UPDATED)
 --
 -- A row (one per token, reused): { unit, state, base, lo, hi, why, spells, items, interacts, radius, radiusWhy, margin,
 -- level, own, diff, classification, boss, at }. A field without a value is false, never nil. `why` is the reason of the
@@ -61,6 +62,8 @@ Proximity.STALE = 1.5     -- seconds: an older row is unknown
 Proximity.RADIUS = { base = 20, min = 5, max = 45, unknown = 45, least = 1 }
 Proximity.STEPS = { low = -1, elite = 1 }
 Proximity.DIFFICULTY = { red = 5, orange = 3, low = -3 }   -- mob level - player level
+Proximity.ROWS = 5        -- rows of the panel (SPEC-11 §6.5)
+Proximity.SOUND = { mob = 8, any = 3 }   -- seconds between two sounds, of one plate and in all (§6.7)
 
 Proximity.STATES = { "may", "careful", "far", "unknown" }
 Proximity.EXCLUDED = { "player", "friendly", "neutral", "dead", "tapped", "combat" }
@@ -107,6 +110,7 @@ local changed = false          -- something a view shows changed since the last 
 local unreadable, complete = 0, false
 local cursor = 0               -- the last plate read in turn
 local own, trivial = false, false     -- the player's level; how many levels below it a mob still gives a reward
+local resting = false          -- in a city or an inn (the panel hides there while it has no row)
 
 local function switchOn() return ns.Features ~= nil and ns.Features.Proximity() end
 Proximity.On = switchOn
@@ -402,10 +406,13 @@ function Proximity.Step()
 	local now = Compat.Now() or 0
 	stats.steps = stats.steps + 1
 	if not opened then
+		resting = Compat.Player.Resting() == true
 		open()
 		if Proximity.active then publish() end
 		return true
 	end
+	local rest = Compat.Player.Resting() == true
+	if rest ~= resting then resting, changed = rest, true end
 	-- the player's own flag may come before COMBAT_STARTED: nothing is read, and what is there grows old
 	if Unit.AffectingCombat("player") ~= true then
 		if Compat.EnemyPlatesShown() == false then
@@ -506,6 +513,7 @@ function Proximity.Rows() return rows, count end
 function Proximity.Reason() return reason end
 function Proximity.Unreadable() return unreadable end
 function Proximity.Complete() return complete end
+function Proximity.Resting() return resting end
 
 local function mark(i)
 	if seen[i] and not marked[i] then

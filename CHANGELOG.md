@@ -111,6 +111,19 @@ All notable changes to this project are documented here. The format follows
   `PROXIMITY_UPDATED`. All the settings of M21 exist with their defaults (`settings.vigil.proximity`, `rest`, `click`; no new
   schema). New `Compat.Player.TrivialRange`, a *Proximity* section in `/atw debug`. A band now asks once, not at each
   question, whether the player is in combat. Not verified in game (P19, P10).
+- M21.5: the **proximity panel** of Vigilwarden (SPEC-11 §6.5-§6.7, #207), behind the same switch `proximity` (**off**), and
+  off by default in the settings (Q147). At most five hostile mobs, each with its name in the difficulty colour and level,
+  the state as a word and a shape (*Far*, *Careful*, *May pull*, *Unknown*, never *safe*), its distance band (detected, or
+  *distance unknown*) and its **estimated** aggro radius; a tooltip with where each value comes from, the formula and the
+  offset; *+N more*; an empty line that says mobs without a nameplate are not seen, an *unreadable* line, the note when
+  the game's enemy nameplates are off; hidden in combat and, with no row, in a city or an inn. It stands under the Monitor
+  window until moved, keeps its rows still under the pointer and stays anchored to the screen only. An optional sound (off)
+  when a mob enters *May pull*, at most once every 8 s per mob and 3 s in all, never in `/atw mute`. New on the
+  *Vigilwarden* card: *Enemies near their aggro radius*, *Also when alone*, a correction of the estimated radius (-10 to
+  +10) and the sound, each greyed out with its reason. New: four state marks, the `near-*` and `diff-*` colours in every
+  palette, `char.ui.vigil.pos` (removed by `/atw reset`), `Compat.Player.Resting`, texts in the 25 languages, interface 2
+  between the core and the module. *Reset settings* now refreshes the Settings page and Vigilwarden once, at the last of
+  its changes. Not verified in game (P19).
 
 ### Documentation
 

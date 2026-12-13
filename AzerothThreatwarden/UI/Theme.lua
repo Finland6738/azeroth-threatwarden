@@ -161,6 +161,32 @@ Theme.CALL_PALETTES = {
 	blueyellow = calls({ ["call-feather"] = hex("#009B69"), ["call-hammer"] = hex("#417891") }),
 }
 Theme.CALL = Theme.CALL_PALETTES.standard
+-- The colours of Vigilwarden's proximity (SPEC-11 §6.5, M21.5): a state of an estimate and the difficulty of a name.
+-- One table per palette and per kind of theme: `dark` for Nebula and Warden, `light` for Aurora. Far from the state
+-- fills on purpose (an estimate must not look like DANGER); they are texts, at least 4.5:1 on bg and the two rows'
+-- surfaces. `near-ghost` is for the line of a ghost (M21.7). *Far* and *Unknown* use text-2 and text-3.
+Theme.NEAR_TOKENS = { "near-careful", "near-may", "near-ghost", "diff-grey", "diff-green", "diff-yellow", "diff-orange",
+	"diff-red" }
+local function near(values)
+	local out = {}
+	for i, token in ipairs(Theme.NEAR_TOKENS) do out[token] = hex(values[i]) end
+	return out
+end
+Theme.NEAR_PALETTES = {
+	standard = {
+		dark = near({ "#C7A6FF", "#FF7CC4", "#8FD3FF", "#A3A3A3", "#55C96B", "#F2D64B", "#FF9340", "#FF7068" }),
+		light = near({ "#6B35C9", "#B0106F", "#0B6290", "#5C6670", "#1B7537", "#766000", "#A04400", "#B9222A" }),
+	},
+	redgreen = {
+		dark = near({ "#9FB4FF", "#FFC2F0", "#8FD3FF", "#A3A3A3", "#5AA9FF", "#F5E36B", "#F0A03C", "#FF7A5C" }),
+		light = near({ "#3D4FD0", "#8A0A5C", "#0B6290", "#5C6670", "#0A5FB4", "#6B5A00", "#8F4A00", "#A82A10" }),
+	},
+	blueyellow = {
+		dark = near({ "#D9A0FF", "#FF6FA0", "#7FDCD6", "#A3A3A3", "#3CC7C0", "#F7C6E4", "#FF9A6B", "#FF6B5E" }),
+		light = near({ "#7A2BC0", "#B01250", "#00696A", "#5C6670", "#00716D", "#8A3A70", "#A34016", "#B81E1E" }),
+	},
+}
+Theme.NEAR = Theme.NEAR_PALETTES.standard
 -- How each state shows (ST-02: always an icon and a word together). `labelKey` is a key of Locales/.
 Theme.STATE_ORDER = { "safe", "warning", "danger", "unknown" }
 Theme.STATES = {
@@ -193,7 +219,11 @@ function Theme.Color(token, themeId)
 		-- the call icons last: a repaint asks mostly for the tokens above, which then cost no instruction more (the
 		-- frame budget of Tests/long/test_frame_budget.lua)
 		c = Theme.CALL[token]
-		if not c then return 1, 0, 1, 1 end
+		if not c then
+			-- Vigilwarden's colours last of all, by the theme's kind
+			c = Theme.NEAR[Theme.themes[themeId or current].dark and "dark" or "light"][token]
+			if not c then return 1, 0, 1, 1 end
+		end
 	end
 	return c[1], c[2], c[3], c[4]
 end
@@ -216,6 +246,7 @@ local function usePalette(id)
 	Theme.STATE = Theme.STATE_PALETTES[id]
 	Theme.PLATE = Theme.PLATE_PALETTES[id]
 	Theme.CALL = Theme.CALL_PALETTES[id]
+	Theme.NEAR = Theme.NEAR_PALETTES[id]
 end
 
 -- Reads the saved palette and marks (no repaint: the caller applies).

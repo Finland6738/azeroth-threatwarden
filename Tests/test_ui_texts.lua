@@ -876,8 +876,56 @@ describe("nothing on screen without a locale key, on the Vigilwarden card (M20.3
 	it("loaded, missing and of another version", function()
 		card(nil, { "VIGIL_TITLE", "VIGIL_ENABLED", "VIGIL_NONE" })
 		card(function(M) M.addons = { [MODULE] = false } end, { "VIGIL_TITLE", "CMD_VW_MISSING" })
-		card(function(M) M.OnFilesLoaded(function() Mock.ns.MODULES[MODULE] = 2 end) end,
+		card(function(M) M.OnFilesLoaded(function() Mock.ns.MODULES[MODULE] = 9 end) end,
 			{ "VIGIL_TITLE", "CMD_VW_VERSION" })
+	end)
+end)
+
+describe("nothing on screen without a locale key, on Vigilwarden's proximity (M21.5)", function()
+	local MODULE = "AzerothThreatwarden_Vigilwarden"
+	local function setup(M)
+		M.features = { vigilwarden = true, proximity = true, rangebands = true }
+		M.instance.Set({ type = "party" })
+		M.ranges.Item(8149, 5)
+		M.ranges.Item(13289, 25)
+	end
+
+	it("the panel, its tooltip and its group of the card", function()
+		boot(setup)
+		mark("enUS")
+		truthy(Mock.ns.Config:Set("account.settings.vigil.proximity.enabled", true))
+		for n = 1, 7 do
+			Mock.units.Add("m" .. n, { hostile = true, distance = 12, name = "Grim", reaction = 2 })
+			Mock.plates.Show("nameplate" .. n, "m" .. n)
+		end
+		Mock.Advance(1)
+		local panel = Mock.moduleNs[MODULE].panel
+		local all = texts({ panel.frame })
+		for _, line in ipairs(panel.TipLines("nameplate1")) do all[#all + 1] = line end
+		AzerothThreatwarden.SettingsWindow.Open("settings")
+		for _, text in ipairs(texts({ AzerothThreatwarden.SettingsWindow.View().settings.vigilCard })) do all[#all + 1] = text end
+		local bad = {}
+		for _, text in ipairs(all) do
+			-- names are the game's, the units' word and the yards are part of a marked text or a number
+			if leftover((text:gsub("Grim", ""):gsub("\194\183", ""))) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		eq(#Mock.errors, 0)
+	end)
+
+	it("keeps the state's word within 140 points in every shipped language", function()
+		boot(setup)
+		Mock.WholeLocales()
+		local fs = CreateFrame("Frame"):CreateFontString()
+		for _, code in ipairs(AzerothThreatwarden.Config.LANGUAGES) do
+			local strings = AzerothThreatwarden.Locale.Strings(code)
+			if strings then
+				for _, key in ipairs({ "VIGIL_STATE_FAR", "VIGIL_STATE_CAREFUL", "VIGIL_STATE_MAY", "REPORT_UNKNOWN" }) do
+					fs:SetText(strings[key])
+					truthy(fs:GetStringWidth() <= 140, code .. " " .. key .. ": " .. fs:GetStringWidth())
+				end
+			end
+		end
 	end)
 end)
 

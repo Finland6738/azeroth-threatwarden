@@ -205,6 +205,38 @@ local function distance(a, b, theme)
 	return math.sqrt((l1 - l2) ^ 2 + (a1 - a2) ^ 2 + (b1 - b2) ^ 2)
 end
 
+describe("the colours of Vigilwarden's proximity (SPEC-11 §6.5, M21.5)", function()
+	local NEAR = { "near-careful", "near-may", "near-ghost", "diff-grey", "diff-green", "diff-yellow", "diff-orange",
+		"diff-red" }
+
+	it("are one set per palette, one for the dark themes and one for Aurora", function()
+		deepEq(Th().NEAR_TOKENS, NEAR)
+		for _, id in ipairs(Th().PALETTE_ORDER) do
+			truthy(Th().SetPalette(id))
+			for _, token in ipairs(NEAR) do
+				deepEq({ Th().Color(token, "nebula") }, { Th().Color(token, "warden") }, id .. " " .. token)
+				notNil(Th().NEAR_PALETTES[id].light[token])
+				for _, theme in ipairs(THEMES) do isNil(Th().themes[theme][token], theme .. " " .. token) end
+			end
+		end
+	end)
+
+	it("are texts: at least 4.5:1 on bg and the two surfaces of a row, in every theme and palette", function()
+		for _, id in ipairs(Th().PALETTE_ORDER) do
+			Th().SetPalette(id)
+			for _, theme in ipairs(THEMES) do
+				for _, token in ipairs(NEAR) do
+					for _, back in ipairs({ "bg", "surface-1", "surface-2" }) do
+						local c = contrast(token, back, theme)
+						truthy(c >= 4.5, id .. " " .. theme .. " " .. token .. " on " .. back .. ": " .. c)
+					end
+				end
+				truthy(distance("near-careful", "near-may", theme) >= 15, id .. " " .. theme)
+			end
+		end
+	end)
+end)
+
 describe("the series tokens of the timeline (ui-style 3.5, SR-01..SR-03)", function()
 	local SERIES = { "series-1", "series-2", "series-3", "series-4", "series-5", "series-6" }
 

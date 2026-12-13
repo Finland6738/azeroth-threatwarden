@@ -119,3 +119,34 @@ describe("one step with 40 hostile plates (SPEC-11 §13.3)", function()
 		truthy(grown <= BUDGET.bytes, "bytes: " .. grown)
 	end)
 end)
+
+-- The panel's draw (M21.5): five rows changed, at most 60 000 instructions a step (SPEC-11 §13.3). Measured with the
+-- module's part on: the panel draws on each PROXIMITY_UPDATED, inside the step.
+describe("the draw of the panel with every row changing (SPEC-11 §13.3)", function()
+	it("costs at most 60 000 instructions a draw", function()
+		truthy(Mock.ns.Config:Set("account.settings.vigil.proximity.enabled", true))
+		for i = 1, 40 do Mock.plates.Show("nameplate" .. i, "m" .. i) end
+		Mock.ns.Scheduler.Stop(PX().TICK)
+		step()
+		constant()
+		for _ = 1, 12 do step() end
+		local panel = Mock.moduleNs["AzerothThreatwarden_Vigilwarden"].panel
+		truthy(panel.frame:IsShown())
+		local rows = PX().Rows()
+		local n = 0
+		local function change()
+			n = n + 1
+			for k = 1, 5 do
+				local row = rows[k]
+				row.state = n % 2 == 0 and "far" or "careful"
+				row.lo, row.hi, row.radius = 20 + n % 7, 25 + n % 7, 20 + n % 5
+				row.level = 60 + n % 3
+			end
+			panel.Redraw()
+		end
+		for _ = 1, 4 do change() end
+		local work = T.instructions(function() for _ = 1, STEPS do change() end end) / STEPS
+		T.log(("the panel, five rows changed: %.0f instructions a draw (budget 60000)"):format(work))
+		truthy(work <= 60000, "instructions: " .. work)
+	end)
+end)

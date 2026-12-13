@@ -11,7 +11,9 @@ local FRAME = 1000000
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true, multitarget = true, profiles = true, heatmap = true,
-		accessibility = true, aggrolost = true }
+		accessibility = true, aggrolost = true,
+		-- Vigilwarden with every part it has, so that Reset settings counts its card and its parts (SPEC-11 §13.3)
+		vigilwarden = true, explain = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true }
 	local units = {}
 	for i = 1, 40 do units[i] = "raid" .. i end
 	M.raidFrames.Raid(units, true)
@@ -260,6 +262,26 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 			act("Reset settings", function() ns.Config:ResetSettings() end)
 			eq(ns.Theme.Current and ns.Theme.Current() or ns.Config:Get("account.settings.theme"),
 				ns.Theme.DEFAULT)
+			-- every key of settings.vigil changed, with the Settings window open on the whole card (SPEC-11 §13.3): the
+			-- parts run, then stop together; then with the module itself off
+			truthy(ns.SettingsWindow.Open("settings"))
+			local changes = { { "explain.enabled", false }, { "cursor.enabled", true }, { "cursor.x", 20 }, { "cursor.y", 20 },
+				{ "cursor.size", 16 }, { "cursor.opacity", 50 }, { "flash.enabled", true }, { "proximity.enabled", true },
+				{ "proximity.solo", true }, { "proximity.offset", 3 }, { "proximity.sound", true }, { "proximity.ghost", false },
+				{ "rest.enabled", false }, { "rest.inns", true }, { "click.enabled", false } }
+			for _, moduleOff in ipairs({ false, true }) do
+				for _, change in ipairs(changes) do
+					truthy(ns.Config:Set("account.settings.vigil." .. change[1], change[2]), change[1])
+				end
+				if moduleOff then truthy(ns.Config:Set("account.settings.vigil.enabled", false)) end
+				-- the look too, so that the repaint of every chart is in the same frame: the worst case
+				for _, look in ipairs({ { "theme", "aurora" }, { "palette", "redgreen" }, { "marks", "text" } }) do
+					truthy(ns.Config:Set("account.settings." .. look[1], look[2]))
+				end
+				for _ = 1, 20 do nextFrame() end
+				act("Reset settings, Vigilwarden" .. (moduleOff and " off" or " on"), function() ns.Config:ResetSettings() end)
+				eq(ns.Config:Get("account.settings.vigil.proximity.enabled"), false)
+			end
 		end)
 	end
 end)

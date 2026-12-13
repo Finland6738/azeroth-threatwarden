@@ -107,12 +107,12 @@ def to_webp(png, webp, index=0):
 
 GROUPS = [("Overview", "overview-"), ("The threat monitor", "monitor-"), ("Dungeon Focus", "focus-"), ("Alerts and Coach", ("coach-", "alert-")),
           ("Reports", ("reports-", "report-values-", "report-state-", "report-unknown-", "report-aggro-")),
-          ("Timeline and replay", ("replay-", "report-timeline-")), ("Analytics and export", ("analytics-", "report-analytics-", "export-")), ("Plateswarden", "plates-"), ("Call icons", "call-"), ("Vigilwarden (planned)", "vigil-"), ("The window", "window-"), ("Settings", "settings-"), ("Info and credits", "about-"), ("Languages", "language-")]
+          ("Timeline and replay", ("replay-", "report-timeline-")), ("Analytics and export", ("analytics-", "report-analytics-", "export-")), ("Plateswarden", "plates-"), ("Call icons", "call-"), ("Vigilwarden", "vigil-"), ("The window", "window-"), ("Settings", "settings-"), ("Info and credits", "about-"), ("Languages", "language-")]
 
 
 def index_text(scenes):
     lines = ["# Interface previews", "",
-             "An overview, the threat monitor, the Dungeon Focus, the alerts and the Coach (with class-aware and tactical advice), the reports, the timeline and the replay, Analytics and the export, the Plateswarden nameplates, the call icons, the planned parts of Vigilwarden (not built yet), the window, the Settings page "
+             "An overview, the threat monitor, the Dungeon Focus, the alerts and the Coach (with class-aware and tactical advice), the reports, the timeline and the replay, Analytics and the export, the Plateswarden nameplates, the call icons, the parts of Vigilwarden (built or planned, all switched off), the window, the Settings page "
              "and the Info page of Azeroth Threatwarden, in English and Italian, and one contact sheet for each interface language "
              "(players and mobs are invented).", "",
              "> **Design previews, not screenshots.** Drawn from the addon's layout, colours (`UI/Theme.lua`) and texts "

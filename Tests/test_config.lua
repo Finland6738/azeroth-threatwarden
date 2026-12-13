@@ -34,7 +34,7 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 		deepEq(AzerothThreatwardenDB.corrupt, {})
 		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
 			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 },
-			mobs = { window = false, shown = false, autoHeight = true }, settings = {} })
+			mobs = { window = false, shown = false, autoHeight = true }, settings = {}, vigil = {} })
 		isNil(C():Get("char.ui.pos"), "the window starts at the centre")
 		eq(#C().issues, 0)
 		falsy(C():IsReadOnly())
@@ -1964,6 +1964,26 @@ describe("the keys of tactical advice (M17.5, SPEC-02 §3.20, SPEC-04 §10.7)", 
 		eq(C():Get(P .. "toTank"), false)
 		truthy(C():ResetSettings())
 		eq(C():Get(P .. "toTank"), true)
+	end)
+end)
+
+describe("the place of Vigilwarden's panel (M21.5, SPEC-02 §3.22)", function()
+	local PATH = "char.ui.vigil.pos"
+	local POS = { point = "TOPLEFT", relativePoint = "BOTTOMLEFT", x = 10, y = 500 }
+
+	it("is nil until moved, kept when valid, dropped when not, and /atw reset takes it away", function()
+		isNil(C():Get(PATH))
+		truthy(C():Set(PATH, POS))
+		Mock.Reload()
+		deepEq(C():Get(PATH), POS)
+		falsy(C():Set(PATH, { point = "NOWHERE" }))
+		boot(function(M)
+			M.saved = { AzerothThreatwardenCharDB = { schema = 3, ui = { vigil = { pos = "left" } } } }
+		end)
+		isNil(C():Get(PATH))
+		truthy(C():Set(PATH, POS))
+		truthy(C():ResetWindow())
+		isNil(C():Get(PATH))
 	end)
 end)
 

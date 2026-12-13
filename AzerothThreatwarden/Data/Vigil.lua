@@ -13,9 +13,11 @@
 --   Vigil.RegisterView(view)   the module's view (UI/Vigil.lua), once: { Refresh(), Active(), DebugLines() }
 --   Vigil.Module()             "loaded", "missing", "version" or "off"
 --   Vigil.On()                 the switch, the view and `settings.vigil.enabled`: the module works
---   Vigil.PARTS                the parts in the order of the card: { id, switch, labelKey }. `id` is the table of the part in
---                              `settings.vigil` ("explain", "cursor", "flash"), `switch` its own switch, `labelKey` its name
---                              on the card. Each step from M20.4 on adds its own
+--   Vigil.PARTS                the parts in the order of the card: { id, switch, labelKey, needs, after }. `id` is the
+--                              table of the part in `settings.vigil` ("explain", "cursor", "flash", "proximity"), `switch`
+--                              its own switch, `labelKey` its name on the card, `needs` the switches without which it is
+--                              not there, `after` the part without which it does not work. Each step from M20.4 on adds
+--                              its own
 --   Vigil.Available()          the parts whose switch is on, in order (a new list)
 --   Vigil.PartWanted(part)     the player's setting of that part
 --   Vigil.PartOn(id)           that part works: Vigil.On(), its switch and its setting (VW-08)
@@ -34,7 +36,7 @@ local type, ipairs, pcall = type, ipairs, pcall
 -- folder and .toc, and nowhere else in the code.
 Vigil.MODULE = "AzerothThreatwarden_Vigilwarden"
 Vigil.MODULE_TITLE = "Azeroth Threatwarden: Vigilwarden"
-Vigil.MODULE_API = 1      -- the version of the interface between the core and the module (Module.lua's API), one more at each
+Vigil.MODULE_API = 2      -- the version of the interface between the core and the module (Module.lua's API), one more at each
                           -- release that changes what the module uses (M21: 2, M22: 3)
 Vigil.SWITCH = "vigilwarden"
 Vigil.SETTINGS = "account.settings.vigil"
@@ -42,12 +44,23 @@ Vigil.PARTS = {
 	{ id = "explain", switch = "explain", labelKey = "VIGIL_EXPLAIN" },   -- M20.4: UI/SettingsWhy.lua of the module
 	{ id = "cursor", switch = "cursorthreat", labelKey = "VIGIL_CURSOR" },   -- M20.5: UI/CursorThreat.lua
 	{ id = "flash", switch = "alertflash", labelKey = "VIGIL_FLASH" },   -- M20.6: UI/AlertFlash.lua
+	{ id = "proximity", switch = "proximity", labelKey = "VIGIL_NEAR",   -- M21.5: UI/VigilPanel.lua
+		needs = { "rangebands" } },
 }
 Vigil.view = nil          -- the module's view once registered
 if ns.MODULES then ns.MODULES[Vigil.MODULE] = Vigil.MODULE_API end
 if ns.MODULE_SWITCH then ns.MODULE_SWITCH[Vigil.MODULE] = Vigil.SWITCH end
 
 local function switchOn(name) return ns.Features ~= nil and ns.Features.On(name) end
+
+-- A part is there only with its own switch and the switches it `needs`.
+local function partThere(part)
+	if not switchOn(part.switch) then return false end
+	for _, name in ipairs(part.needs or {}) do
+		if not switchOn(name) then return false end
+	end
+	return true
+end
 
 -- A setting of `settings.vigil`, its default when there is none.
 local function wanted(path, default)
@@ -81,7 +94,7 @@ function Vigil.Available()
 	local list = {}
 	if not switchOn(Vigil.SWITCH) then return list end
 	for _, part in ipairs(Vigil.PARTS) do
-		if switchOn(part.switch) then list[#list + 1] = part end
+		if partThere(part) then list[#list + 1] = part end
 	end
 	return list
 end
@@ -93,7 +106,11 @@ end
 
 function Vigil.PartOn(id)
 	for _, part in ipairs(Vigil.PARTS) do
-		if part.id == id then return Vigil.On() and switchOn(part.switch) and Vigil.PartWanted(part) end
+		if part.id == id then
+			-- `after`: a part that works only while another one does (M21.7, M21.8)
+			return Vigil.On() and partThere(part) and Vigil.PartWanted(part)
+				and (part.after == nil or Vigil.PartOn(part.after))
+		end
 	end
 	return false
 end
