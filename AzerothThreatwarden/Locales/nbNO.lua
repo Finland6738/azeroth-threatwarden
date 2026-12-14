@@ -381,6 +381,20 @@ ns.Locale.Register("nbNO", {
 	SET_SIGNALS_NOTE = "Signaler som ville kreve kamploggen eller nevne evner, er ikke tilgjengelige. Se håndboken.",
 	SET_SIGNALS_NEEDS_FOCUS = "Krever Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Krever Time-to-Pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "CC-melding",
+	SET_ANNOUNCE_ENABLED = "Si fra til gruppen når jeg rammes av CC",
+	SET_ANNOUNCE_NOTE = "Én chatmelding for hver CC du rammes av. Det er det eneste utvidelsen noen gang skriver der andre kan lese det.",
+	SET_ANNOUNCE_CHANNEL = "Kanal",
+	SET_ANNOUNCE_GROUP = "Gruppe eller raid",
+	SET_ANNOUNCE_SAY = "Si",
+	SET_ANNOUNCE_SAY_NOTE = "Si virker bare i instanser. Ellers går meldingen til gruppen eller raidet ditt.",
+	SET_ANNOUNCE_PLAIN = "Meldingen: «%s»",
+	SET_ANNOUNCE_FULL = "Når spillet lar utvidelsen lese mer: «%s»",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever skjuler vanligvis type, tid og helsen din for utvidelser.",
+	SET_ANNOUNCE_SILENT = "Stille når du er alene eller død, på slagmarker og når spillet stenger chatten for utvidelser, som ved bosser. Ingenting sendes etterpå.",
+	SET_ANNOUNCE_BLOCKED = "Spillet blokkerte meldingen: den er av til du skriver /reload.",
 	-- The Advice card (M16.5)
 	SET_ADVICE = "Råd",
 	SET_ADVICE_ENABLED = "Råd etter klasse",
@@ -494,7 +508,7 @@ ns.Locale.Register("nbNO", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Trusselmonitor, varsler, coaching og kampanalyse for WoW Forever.",
-	ABOUT_PURPOSE2 = "Det kjører bare i klienten din: ingenting forlater datamaskinen din.",
+	ABOUT_PURPOSE2 = "Det kjører bare i klienten din: ingen utvidelsesmeldinger, ingen telemetri, og opptakene dine blir på datamaskinen din.",
 	ABOUT_CREDITS = "Medvirkende",
 	ABOUT_CREDITS_LINE = "Skapt og designet av %s. Laget med det italienske gildet %s.",
 	ABOUT_PERMISSION = "Logoen til %s brukes med gildets tillatelse.",
@@ -1578,6 +1592,7 @@ ns.Locale.Register("nbNO", {
 	WHY_OFF_ADVICE = "Råd etter klasse er slått av. Slå dem på øverst i kortet Råd.",
 	WHY_OFF_TACTICS = "Taktiske råd er slått av. Slå dem på rett ovenfor.",
 	WHY_OFF_CURSOR = "Threat ved pekeren er slått av. Slå den på rett ovenfor.",
+	WHY_OFF_ANNOUNCE = "Meldingen er av. Slå den på rett ovenfor.",
 	WHY_OFF_PROXIMITY = "Fiendenærhet er slått av. Slå den på rett ovenfor.",
 	WHY_OFF_REST = "Hvilevakten er slått av. Slå den på rett ovenfor.",
 	WHY_OFF_DIRECTION = "Tipset er av. Slå det på rett ovenfor.",

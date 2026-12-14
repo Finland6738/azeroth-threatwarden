@@ -383,6 +383,20 @@ ns.Locale.Register("fiFI", {
 	SET_SIGNALS_NOTE = "Signaalit, jotka vaatisivat taistelulokin tai nimeäisivät kykyjä, eivät ole saatavilla. Katso käyttöohje.",
 	SET_SIGNALS_NEEDS_FOCUS = "Vaatii Dungeon Focusin",
 	SET_SIGNALS_NEEDS_PULL = "Vaatii Time-to-Pullin",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "CC-ilmoitus",
+	SET_ANNOUNCE_ENABLED = "Kerro ryhmälle, kun joudun CC:n alle",
+	SET_ANNOUNCE_NOTE = "Yksi chat-viesti jokaisesta sinuun osuvasta CC:stä. Vain tämän lisäosa kirjoittaa sinne, missä muut voivat lukea sen.",
+	SET_ANNOUNCE_CHANNEL = "Kanava",
+	SET_ANNOUNCE_GROUP = "Ryhmä tai raidi",
+	SET_ANNOUNCE_SAY = "Sano",
+	SET_ANNOUNCE_SAY_NOTE = "Sano toimii vain instansseissa. Muualla viesti menee ryhmälle tai raidille.",
+	SET_ANNOUNCE_PLAIN = "Viesti: ”%s”",
+	SET_ANNOUNCE_FULL = "Kun peli antaa lisäosan lukea enemmän: ”%s”",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever yleensä piilottaa lisäosilta tyypin, ajan ja terveytesi.",
+	SET_ANNOUNCE_SILENT = "Vaiti, kun olet yksin tai kuollut, taistelukentillä ja kun peli sulkee chatin lisäosilta, kuten pomotaisteluissa. Mitään ei lähetetä jälkikäteen.",
+	SET_ANNOUNCE_BLOCKED = "Peli esti viestin: ilmoitus on pois päältä, kunnes kirjoitat /reload.",
 	-- The Advice card (M16.5)
 	SET_ADVICE = "Neuvot",
 	SET_ADVICE_ENABLED = "Luokan mukaiset neuvot",
@@ -496,7 +510,7 @@ ns.Locale.Register("fiFI", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Uhkaseuranta, hälytykset, valmennus ja taisteluanalyysi WoW Foreveriin.",
-	ABOUT_PURPOSE2 = "Se toimii vain asiakkaassasi: mikään ei lähde tietokoneeltasi.",
+	ABOUT_PURPOSE2 = "Se toimii vain asiakkaassasi: ei lisäosaviestejä, ei telemetriaa, ja tallenteesi pysyvät tietokoneellasi.",
 	ABOUT_CREDITS = "Tekijät",
 	ABOUT_CREDITS_LINE = "Luonut ja suunnitellut %s. Tehty yhdessä italialaisen killan %s kanssa.",
 	ABOUT_PERMISSION = "Logoa (%s) käytetään killan luvalla.",
@@ -1580,6 +1594,7 @@ ns.Locale.Register("fiFI", {
 	WHY_OFF_ADVICE = "Luokan mukaiset neuvot ovat pois päältä. Kytke ne päälle Neuvot-kortin yläosasta.",
 	WHY_OFF_TACTICS = "Taktiset neuvot ovat pois päältä. Kytke ne päälle aivan yllä.",
 	WHY_OFF_CURSOR = "Kohdistimen vieressä näytettävä threat on pois päältä. Kytke se päälle aivan yllä.",
+	WHY_OFF_ANNOUNCE = "Ilmoitus on pois päältä. Kytke se päälle aivan yllä.",
 	WHY_OFF_PROXIMITY = "Vihollisten läheisyys on pois päältä. Kytke se päälle aivan yllä.",
 	WHY_OFF_REST = "Lepovahti on pois päältä. Kytke se päälle aivan yllä.",
 	WHY_OFF_DIRECTION = "Vihje on pois päältä. Kytke se päälle aivan yllä.",

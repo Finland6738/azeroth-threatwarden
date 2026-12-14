@@ -382,6 +382,20 @@ ns.Locale.Register("viVN", {
 	SET_SIGNALS_NOTE = "Các tín hiệu cần nhật ký chiến đấu hoặc tên kỹ năng không có. Xem hướng dẫn.",
 	SET_SIGNALS_NEEDS_FOCUS = "Cần Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Cần thời gian đến pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Thông báo CC",
+	SET_ANNOUNCE_ENABLED = "Báo cho nhóm khi tôi bị khống chế (CC)",
+	SET_ANNOUNCE_NOTE = "Mỗi lần bạn bị CC, một tin nhắn chat. Đây là thứ duy nhất addon viết ở nơi người khác đọc được.",
+	SET_ANNOUNCE_CHANNEL = "Kênh",
+	SET_ANNOUNCE_GROUP = "Tổ đội hoặc raid",
+	SET_ANNOUNCE_SAY = "Nói",
+	SET_ANNOUNCE_SAY_NOTE = "“Nói” chỉ dùng được trong phó bản. Ở nơi khác tin nhắn gửi cho tổ đội hoặc raid.",
+	SET_ANNOUNCE_PLAIN = "Tin nhắn: “%s”",
+	SET_ANNOUNCE_FULL = "Khi trò chơi cho addon đọc thêm: “%s”",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever thường ẩn loại, thời gian và máu của bạn khỏi addon.",
+	SET_ANNOUNCE_SILENT = "Im lặng khi bạn một mình hoặc đã chết, ở chiến trường và khi trò chơi khóa chat với addon, như khi đánh boss. Không gửi gì sau đó.",
+	SET_ANNOUNCE_BLOCKED = "Trò chơi đã chặn tin nhắn: thông báo tắt cho đến khi bạn gõ /reload.",
 	-- The Advice card (M16.5, SPEC-04 §9.7)
 	SET_ADVICE = "Lời khuyên",
 	SET_ADVICE_ENABLED = "Lời khuyên theo lớp nhân vật",
@@ -495,7 +509,7 @@ ns.Locale.Register("viVN", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Theo dõi threat, cảnh báo, lời khuyên và phân tích trận đánh cho WoW Forever.",
-	ABOUT_PURPOSE2 = "Chỉ chạy trong client của bạn: không gì rời khỏi máy tính của bạn.",
+	ABOUT_PURPOSE2 = "Chỉ chạy trong client của bạn: không tin nhắn addon, không đo đạc từ xa, và bản ghi ở lại trên máy tính của bạn.",
 	ABOUT_CREDITS = "Ghi công",
 	ABOUT_CREDITS_LINE = "Tạo và thiết kế bởi %s. Làm cùng guild Ý %s.",
 	ABOUT_PERMISSION = "Logo %s được dùng với sự cho phép của guild.",
@@ -1580,6 +1594,7 @@ ns.Locale.Register("viVN", {
 	WHY_OFF_ADVICE = "Lời khuyên theo lớp nhân vật đang tắt. Hãy bật ở đầu thẻ Lời khuyên.",
 	WHY_OFF_TACTICS = "Lời khuyên chiến thuật đang tắt. Hãy bật ngay phía trên.",
 	WHY_OFF_CURSOR = "Threat cạnh con trỏ đang tắt. Hãy bật ngay phía trên.",
+	WHY_OFF_ANNOUNCE = "Thông báo đang tắt. Hãy bật ngay phía trên.",
 	WHY_OFF_PROXIMITY = "Khoảng cách kẻ địch đang tắt. Hãy bật ngay phía trên.",
 	WHY_OFF_REST = "Canh gác khi nghỉ đang tắt. Hãy bật ngay phía trên.",
 	WHY_OFF_DIRECTION = "Gợi ý đang tắt. Hãy bật ngay phía trên.",

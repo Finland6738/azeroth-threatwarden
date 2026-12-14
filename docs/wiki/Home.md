@@ -8,8 +8,9 @@ character knows. It draws its own enemy nameplates with your threat on them, and
 replay them and see why aggro was lost.
 
 It never guesses. Every number says whether it was read from the game, calculated, estimated or predicted. When the game
-gives nothing, you read *Unknown* and the reason. Everything stays on your computer: no network, no addon messages,
-nothing posted in chat.
+gives nothing, you read *Unknown* and the reason. It works on your computer: no network, no addon messages, and nothing
+posted in chat. The one exception is an option you have to turn on yourself, the
+[[crowd control announcement|Settings#crowd-control-announcement]] (not available yet: it arrives with `v0.23.0`).
 
 ![The Monitor window beside three Plateswarden nameplates](../curseforge/00-header.jpg)
 

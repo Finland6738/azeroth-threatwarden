@@ -381,6 +381,20 @@ ns.Locale.Register("frFR", {
 	SET_SIGNALS_NOTE = "Les signaux qui demanderaient le journal de combat ou nommeraient des capacités ne sont pas disponibles. Voir le manuel.",
 	SET_SIGNALS_NEEDS_FOCUS = "Demande le Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Demande le temps avant pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Annonce des CC",
+	SET_ANNOUNCE_ENABLED = "Prévenir mon groupe quand je subis un CC",
+	SET_ANNOUNCE_NOTE = "Un message de discussion pour chaque CC que tu subis. C'est la seule chose que l'addon écrit là où d'autres peuvent la lire.",
+	SET_ANNOUNCE_CHANNEL = "Canal",
+	SET_ANNOUNCE_GROUP = "Groupe ou raid",
+	SET_ANNOUNCE_SAY = "Dire",
+	SET_ANNOUNCE_SAY_NOTE = "Dire ne marche que dans les instances. Ailleurs, le message va à ton groupe ou ton raid.",
+	SET_ANNOUNCE_PLAIN = "Le message : « %s »",
+	SET_ANNOUNCE_FULL = "Quand le jeu laisse l'addon en lire plus : « %s »",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever cache d'habitude aux addons le type, la durée et ta vie.",
+	SET_ANNOUNCE_SILENT = "Muet quand tu es seul ou mort, en champ de bataille et quand le jeu ferme la discussion aux addons, comme face aux boss. Rien n'est envoyé plus tard.",
+	SET_ANNOUNCE_BLOCKED = "Le jeu a bloqué le message : l'annonce est désactivée jusqu'à ce que tu tapes /reload.",
 	-- La carte Conseils (M16.5)
 	SET_ADVICE = "Conseils",
 	SET_ADVICE_ENABLED = "Conseils selon la classe",
@@ -494,7 +508,7 @@ ns.Locale.Register("frFR", {
 
 	-- La page Infos (UI/About.lua)
 	ABOUT_PURPOSE = "Moniteur de menace, alertes, conseils et analyse des combats pour WoW Forever.",
-	ABOUT_PURPOSE2 = "Il fonctionne seulement dans ton client : rien ne quitte ton ordinateur.",
+	ABOUT_PURPOSE2 = "Il fonctionne seulement dans ton client : aucun message d'addon, aucune télémétrie, et tes enregistrements restent sur ton ordinateur.",
 	ABOUT_CREDITS = "Crédits",
 	ABOUT_CREDITS_LINE = "Créé et conçu par %s. Réalisé avec la guilde italienne %s.",
 	ABOUT_PERMISSION = "Le logo de %s est utilisé avec la permission de la guilde.",
@@ -1579,6 +1593,7 @@ ns.Locale.Register("frFR", {
 	WHY_OFF_ADVICE = "Les conseils selon la classe sont désactivés. Active-les en haut de la carte Conseils.",
 	WHY_OFF_TACTICS = "Les conseils tactiques sont désactivés. Active-les juste au-dessus.",
 	WHY_OFF_CURSOR = "La threat près du curseur est désactivée. Active-la juste au-dessus.",
+	WHY_OFF_ANNOUNCE = "L'annonce est désactivée. Active-la juste au-dessus.",
 	WHY_OFF_PROXIMITY = "La proximité des ennemis est désactivée. Active-la juste au-dessus.",
 	WHY_OFF_REST = "La garde du repos est désactivée. Active-la juste au-dessus.",
 	WHY_OFF_DIRECTION = "Le repère est désactivé. Active-le juste au-dessus.",

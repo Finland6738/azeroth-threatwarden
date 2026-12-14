@@ -381,6 +381,20 @@ ns.Locale.Register("daDK", {
 	SET_SIGNALS_NOTE = "Signaler, der ville kræve kamploggen eller nævne evner, er ikke tilgængelige. Se manualen.",
 	SET_SIGNALS_NEEDS_FOCUS = "Kræver Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Kræver Time-to-Pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "CC-besked",
+	SET_ANNOUNCE_ENABLED = "Fortæl min gruppe, når jeg rammes af CC",
+	SET_ANNOUNCE_NOTE = "Én chatbesked for hver CC, du rammes af. Det er det eneste, addonen skriver, hvor andre kan læse det.",
+	SET_ANNOUNCE_CHANNEL = "Kanal",
+	SET_ANNOUNCE_GROUP = "Gruppe eller raid",
+	SET_ANNOUNCE_SAY = "Sig",
+	SET_ANNOUNCE_SAY_NOTE = "Sig virker kun i instanser. Andre steder går beskeden til din gruppe eller raid.",
+	SET_ANNOUNCE_PLAIN = "Beskeden: ”%s”",
+	SET_ANNOUNCE_FULL = "Når spillet lader addonen læse mere: ”%s”",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever skjuler normalt type, tid og dit helbred for addons.",
+	SET_ANNOUNCE_SILENT = "Tavs, når du er alene eller død, på slagmarker, og når spillet lukker chatten for addons, som ved bosser. Intet sendes bagefter.",
+	SET_ANNOUNCE_BLOCKED = "Spillet blokerede beskeden: den er slået fra, indtil du skriver /reload.",
 	-- The Advice card (M16.5)
 	SET_ADVICE = "Råd",
 	SET_ADVICE_ENABLED = "Råd efter klasse",
@@ -494,7 +508,7 @@ ns.Locale.Register("daDK", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Trusselsmonitor, advarsler, coaching og kampanalyse til WoW Forever.",
-	ABOUT_PURPOSE2 = "Den kører kun i din klient: intet forlader din computer.",
+	ABOUT_PURPOSE2 = "Den kører kun i din klient: ingen addonbeskeder, ingen telemetri, og dine optagelser bliver på din computer.",
 	ABOUT_CREDITS = "Medvirkende",
 	ABOUT_CREDITS_LINE = "Skabt og designet af %s. Lavet med det italienske guild %s.",
 	ABOUT_PERMISSION = "Logoet for %s bruges med guildets tilladelse.",
@@ -1578,6 +1592,7 @@ ns.Locale.Register("daDK", {
 	WHY_OFF_ADVICE = "Råd efter klasse er slået fra. Slå dem til øverst i kortet Råd.",
 	WHY_OFF_TACTICS = "Taktiske råd er slået fra. Slå dem til lige ovenfor.",
 	WHY_OFF_CURSOR = "Threat ved markøren er slået fra. Slå den til lige ovenfor.",
+	WHY_OFF_ANNOUNCE = "Beskeden er slået fra. Slå den til lige ovenfor.",
 	WHY_OFF_PROXIMITY = "Fjendenærhed er slået fra. Slå den til lige ovenfor.",
 	WHY_OFF_REST = "Hvilevagten er slået fra. Slå den til lige ovenfor.",
 	WHY_OFF_DIRECTION = "Tippet er slået fra. Slå det til lige ovenfor.",

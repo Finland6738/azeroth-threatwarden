@@ -381,6 +381,20 @@ ns.Locale.Register("elGR", {
 	SET_SIGNALS_NOTE = "Σήματα που θα χρειάζονταν το αρχείο μάχης ή ονόματα ικανοτήτων δεν είναι διαθέσιμα. Δες το εγχειρίδιο.",
 	SET_SIGNALS_NEEDS_FOCUS = "Χρειάζεται το Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Χρειάζεται τον χρόνο ως το pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Ανακοίνωση CC",
+	SET_ANNOUNCE_ENABLED = "Να ενημερώνεται η ομάδα μου όταν είμαι υπό CC",
+	SET_ANNOUNCE_NOTE = "Ένα μήνυμα στο chat για κάθε CC που δέχεσαι. Είναι το μόνο πράγμα που γράφει το addon εκεί όπου το διαβάζουν άλλοι.",
+	SET_ANNOUNCE_CHANNEL = "Κανάλι",
+	SET_ANNOUNCE_GROUP = "Ομάδα ή raid",
+	SET_ANNOUNCE_SAY = "Πες",
+	SET_ANNOUNCE_SAY_NOTE = "Το «Πες» δουλεύει μόνο μέσα σε instance. Αλλού το μήνυμα πάει στην ομάδα ή στο raid σου.",
+	SET_ANNOUNCE_PLAIN = "Το μήνυμα: «%s»",
+	SET_ANNOUNCE_FULL = "Όταν το παιχνίδι αφήνει το addon να διαβάσει περισσότερα: «%s»",
+	SET_ANNOUNCE_HIDDEN = "Το WoW Forever συνήθως κρύβει από τα addon τον τύπο, τον χρόνο και τη ζωή σου.",
+	SET_ANNOUNCE_SILENT = "Σιωπά όταν είσαι μόνος ή νεκρός, στα πεδία μάχης και όταν το παιχνίδι κλείνει το chat στα addon, όπως στα boss. Τίποτα δεν στέλνεται αργότερα.",
+	SET_ANNOUNCE_BLOCKED = "Το παιχνίδι μπλόκαρε το μήνυμα: η ανακοίνωση μένει ανενεργή ώσπου να γράψεις /reload.",
 	-- The Advice card (M16.5, SPEC-04 §9.7)
 	SET_ADVICE = "Συμβουλές",
 	SET_ADVICE_ENABLED = "Συμβουλές ανά κλάση",
@@ -494,7 +508,7 @@ ns.Locale.Register("elGR", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Επόπτης απειλής, ειδοποιήσεις, συμβουλές και ανάλυση μαχών για το WoW Forever.",
-	ABOUT_PURPOSE2 = "Τρέχει μόνο στο client σου: τίποτα δεν φεύγει από τον υπολογιστή σου.",
+	ABOUT_PURPOSE2 = "Τρέχει μόνο στο client σου: χωρίς μηνύματα addon, χωρίς τηλεμετρία, και οι εγγραφές σου μένουν στον υπολογιστή σου.",
 	ABOUT_CREDITS = "Συντελεστές",
 	ABOUT_CREDITS_LINE = "Δημιουργία και σχεδιασμός: %s. Φτιαγμένο με την ιταλική guild %s.",
 	ABOUT_PERMISSION = "Το λογότυπο %s χρησιμοποιείται με την άδεια της guild.",
@@ -1579,6 +1593,7 @@ ns.Locale.Register("elGR", {
 	WHY_OFF_ADVICE = "Οι συμβουλές ανά κλάση είναι ανενεργές. Ενεργοποίησέ τες στην κορυφή της κάρτας Συμβουλές.",
 	WHY_OFF_TACTICS = "Οι τακτικές συμβουλές είναι ανενεργές. Ενεργοποίησέ τες ακριβώς πιο πάνω.",
 	WHY_OFF_CURSOR = "Η threat κοντά στον δείκτη είναι ανενεργή. Ενεργοποίησέ την ακριβώς πιο πάνω.",
+	WHY_OFF_ANNOUNCE = "Η ανακοίνωση είναι ανενεργή. Ενεργοποίησέ την ακριβώς πιο πάνω.",
 	WHY_OFF_PROXIMITY = "Η εγγύτητα εχθρών είναι ανενεργή. Ενεργοποίησέ την ακριβώς πιο πάνω.",
 	WHY_OFF_REST = "Ο φρουρός ανάπαυσης είναι ανενεργός. Ενεργοποίησέ τον ακριβώς πιο πάνω.",
 	WHY_OFF_DIRECTION = "Η ένδειξη είναι ανενεργή. Ενεργοποίησέ την ακριβώς πιο πάνω.",

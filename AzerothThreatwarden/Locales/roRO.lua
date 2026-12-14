@@ -382,6 +382,20 @@ ns.Locale.Register("roRO", {
 	SET_SIGNALS_NOTE = "Semnalele care ar avea nevoie de jurnalul de luptă sau de numele abilităților nu sunt disponibile. Vezi manualul.",
 	SET_SIGNALS_NEEDS_FOCUS = "Necesită Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Necesită timpul până la preluare",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Anunț CC",
+	SET_ANNOUNCE_ENABLED = "Anunță grupul când primesc un CC",
+	SET_ANNOUNCE_NOTE = "Un mesaj în chat pentru fiecare CC pe care îl primești. E singurul lucru pe care addonul îl scrie unde îl pot citi alții.",
+	SET_ANNOUNCE_CHANNEL = "Canal",
+	SET_ANNOUNCE_GROUP = "Grup sau raid",
+	SET_ANNOUNCE_SAY = "Spune",
+	SET_ANNOUNCE_SAY_NOTE = "\"Spune\" merge doar în instanțe. În rest mesajul merge la grup sau raid.",
+	SET_ANNOUNCE_PLAIN = "Mesajul: \"%s\"",
+	SET_ANNOUNCE_FULL = "Când jocul lasă addonul să citească mai mult: \"%s\"",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever ascunde de obicei de addonuri tipul, timpul și viața ta.",
+	SET_ANNOUNCE_SILENT = "Tace când ești singur sau mort, pe câmpurile de luptă și când jocul închide chatul addonurilor, ca la boși. Nimic nu se trimite mai târziu.",
+	SET_ANNOUNCE_BLOCKED = "Jocul a blocat mesajul: anunțul e oprit până scrii /reload.",
 	-- The Advice card (M16.5, SPEC-04 §9.7, switch `classadvice`)
 	SET_ADVICE = "Sfaturi",
 	SET_ADVICE_ENABLED = "Sfaturi după clasă",
@@ -495,7 +509,7 @@ ns.Locale.Register("roRO", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Monitor de amenințare, alerte, sfaturi și analiza luptelor pentru WoW Forever.",
-	ABOUT_PURPOSE2 = "Rulează doar în clientul tău: nimic nu îți părăsește calculatorul.",
+	ABOUT_PURPOSE2 = "Rulează doar în clientul tău: fără mesaje între addonuri, fără telemetrie, iar înregistrările rămân pe calculatorul tău.",
 	ABOUT_CREDITS = "Credite",
 	ABOUT_CREDITS_LINE = "Creat și conceput de %s. Făcut împreună cu ghilda italiană %s.",
 	ABOUT_PERMISSION = "Logoul %s este folosit cu permisiunea ghildei.",
@@ -1581,6 +1595,7 @@ ns.Locale.Register("roRO", {
 	WHY_OFF_ADVICE = "Sfaturile după clasă sunt oprite. Pornește-le în partea de sus a cardului Sfaturi.",
 	WHY_OFF_TACTICS = "Sfaturile tactice sunt oprite. Pornește-le chiar deasupra.",
 	WHY_OFF_CURSOR = "Threat-ul de lângă cursor este oprit. Pornește-l chiar deasupra.",
+	WHY_OFF_ANNOUNCE = "Anunțul e oprit. Pornește-l chiar deasupra.",
 	WHY_OFF_PROXIMITY = "Proximitatea inamicilor e oprită. Pornește-o chiar deasupra.",
 	WHY_OFF_REST = "Garda de odihnă e oprită. Pornește-o chiar deasupra.",
 	WHY_OFF_DIRECTION = "Indiciul e oprit. Pornește-l chiar deasupra.",

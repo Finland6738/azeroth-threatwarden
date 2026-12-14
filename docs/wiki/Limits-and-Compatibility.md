@@ -212,5 +212,5 @@ own frames. The game's own threat warning, if on, may warn you a second time.
 
 ## Privacy and data
 
-Nothing leaves your computer: [[Privacy and Data|Privacy-and-Data]]. Found a difference between this page and the game?
+Your data stays on your computer: [[Privacy and Data|Privacy-and-Data]]. Found a difference between this page and the game?
 [[Tell us|Reporting-Bugs-and-Feedback]].

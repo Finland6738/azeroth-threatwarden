@@ -382,6 +382,20 @@ ns.Locale.Register("esES", {
 	SET_SIGNALS_NOTE = "Las señales que necesitarían el registro de combate o nombrarían habilidades no están disponibles. Mira el manual.",
 	SET_SIGNALS_NEEDS_FOCUS = "Necesita el Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Necesita el tiempo para pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Anuncio de CC",
+	SET_ANNOUNCE_ENABLED = "Avisar a mi grupo cuando me afecte un CC",
+	SET_ANNOUNCE_NOTE = "Un mensaje de chat por cada CC que sufras. Es lo único que el addon escribe donde otros pueden leerlo.",
+	SET_ANNOUNCE_CHANNEL = "Canal",
+	SET_ANNOUNCE_GROUP = "Grupo o banda",
+	SET_ANNOUNCE_SAY = "Decir",
+	SET_ANNOUNCE_SAY_NOTE = "Decir solo funciona dentro de instancias. Fuera, el mensaje va a tu grupo o banda.",
+	SET_ANNOUNCE_PLAIN = "El mensaje: «%s»",
+	SET_ANNOUNCE_FULL = "Cuando el juego deja al addon leer más: «%s»",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever suele ocultar a los addons el tipo, el tiempo y tu salud.",
+	SET_ANNOUNCE_SILENT = "Calla si estás solo o muerto, en campos de batalla y cuando el juego cierra el chat a los addons, como con los jefes. No se envía nada después.",
+	SET_ANNOUNCE_BLOCKED = "El juego bloqueó el mensaje: el anuncio está desactivado hasta que escribas /reload.",
 	-- La tarjeta Consejos (M16.5)
 	SET_ADVICE = "Consejos",
 	SET_ADVICE_ENABLED = "Consejos según la clase",
@@ -495,7 +509,7 @@ ns.Locale.Register("esES", {
 
 	-- La página Info (UI/About.lua)
 	ABOUT_PURPOSE = "Monitor de amenaza, alertas, consejos y análisis de combate para WoW Forever.",
-	ABOUT_PURPOSE2 = "Funciona solo en tu cliente: nada sale de tu ordenador.",
+	ABOUT_PURPOSE2 = "Funciona solo en tu cliente: sin mensajes de addon, sin telemetría, y tus grabaciones se quedan en tu ordenador.",
 	ABOUT_CREDITS = "Créditos",
 	ABOUT_CREDITS_LINE = "Creado y diseñado por %s. Hecho con la hermandad italiana %s.",
 	ABOUT_PERMISSION = "El logo de %s se usa con permiso de la hermandad.",
@@ -1580,6 +1594,7 @@ ns.Locale.Register("esES", {
 	WHY_OFF_ADVICE = "Los consejos según la clase están desactivados. Actívalos en la parte superior de la tarjeta Consejos.",
 	WHY_OFF_TACTICS = "Los consejos tácticos están desactivados. Actívalos justo encima.",
 	WHY_OFF_CURSOR = "La threat junto al cursor está desactivada. Actívala justo encima.",
+	WHY_OFF_ANNOUNCE = "El anuncio está desactivado. Actívalo justo encima.",
 	WHY_OFF_PROXIMITY = "La cercanía de enemigos está desactivada. Actívala justo encima.",
 	WHY_OFF_REST = "La guardia de descanso está desactivada. Actívala justo encima.",
 	WHY_OFF_DIRECTION = "El aviso está desactivado. Actívalo justo encima.",

@@ -387,6 +387,20 @@ ns.Locale.Register("enUS", {
 	SET_SIGNALS_NOTE = "Signals that would need the combat log or name abilities are not available. See the manual.",
 	SET_SIGNALS_NEEDS_FOCUS = "Needs the Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Needs Time-to-Pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Crowd control announcement",
+	SET_ANNOUNCE_ENABLED = "Tell my group when I am crowd controlled",
+	SET_ANNOUNCE_NOTE = "One chat message for each crowd control you suffer. It is the only thing the addon ever writes where others can read it.",
+	SET_ANNOUNCE_CHANNEL = "Channel",
+	SET_ANNOUNCE_GROUP = "Party or raid",
+	SET_ANNOUNCE_SAY = "Say",
+	SET_ANNOUNCE_SAY_NOTE = "Say works only inside instances. Elsewhere the message goes to your party or raid.",
+	SET_ANNOUNCE_PLAIN = "The message: \"%s\"",
+	SET_ANNOUNCE_FULL = "When the game lets the addon read more: \"%s\"",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever normally hides the type, the time and your health from addons.",
+	SET_ANNOUNCE_SILENT = "Silent when you are alone or dead, in battlegrounds and while the game closes the chat to addons, as in boss fights. Nothing is sent later.",
+	SET_ANNOUNCE_BLOCKED = "The game blocked the message: the announcement is off until you type /reload.",
 	-- The Advice card (M16.5, SPEC-04 §9.7, switch `classadvice`)
 	SET_ADVICE = "Advice",
 	SET_ADVICE_ENABLED = "Class-aware advice",
@@ -500,7 +514,7 @@ ns.Locale.Register("enUS", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Threat monitor, alerts, coaching and combat analysis for WoW Forever.",
-	ABOUT_PURPOSE2 = "It runs only in your client: nothing leaves your computer.",
+	ABOUT_PURPOSE2 = "It runs only in your client: no addon messages, no telemetry, and your recordings stay on your computer.",
 	ABOUT_CREDITS = "Credits",
 	ABOUT_CREDITS_LINE = "Created and designed by %s. Made with the Italian guild %s.",
 	ABOUT_PERMISSION = "The %s logo is used with the guild's permission.",
@@ -1588,6 +1602,7 @@ ns.Locale.Register("enUS", {
 	WHY_OFF_ADVICE = "Class-aware advice is off. Turn it on at the top of the Advice card.",
 	WHY_OFF_TACTICS = "Tactical advice is off. Turn it on just above.",
 	WHY_OFF_CURSOR = "The threat near the cursor is off. Turn it on just above.",
+	WHY_OFF_ANNOUNCE = "The announcement is off. Turn it on just above.",
 	WHY_OFF_PROXIMITY = "Enemy proximity is off. Turn it on just above.",
 	WHY_OFF_REST = "The rest guard is off. Turn it on just above.",
 	WHY_OFF_DIRECTION = "The hint is off. Turn it on just above.",

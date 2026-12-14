@@ -3,7 +3,8 @@
 ![Azeroth Threatwarden logo](../../assets/logo-source.webp)
 
 **Azeroth Threatwarden** is a threat monitor, alerts, coaching and combat analysis addon for World of Warcraft:
-Forever. It runs only in your client: nothing leaves your computer ([[Privacy and Data|Privacy-and-Data]]).
+Forever. It runs only in your client: no addon messages, no telemetry, and your recordings stay on your computer
+([[Privacy and Data|Privacy-and-Data]]).
 
 ## Credits
 

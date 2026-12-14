@@ -381,6 +381,20 @@ ns.Locale.Register("idID", {
 	SET_SIGNALS_NOTE = "Sinyal yang butuh log pertarungan atau nama kemampuan tidak tersedia. Lihat manual.",
 	SET_SIGNALS_NEEDS_FOCUS = "Butuh Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Butuh waktu-ke-pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Pengumuman CC",
+	SET_ANNOUNCE_ENABLED = "Beri tahu grupku saat aku kena CC",
+	SET_ANNOUNCE_NOTE = "Satu pesan chat untuk tiap CC yang kamu kena. Hanya ini yang ditulis addon di tempat yang bisa dibaca orang lain.",
+	SET_ANNOUNCE_CHANNEL = "Saluran",
+	SET_ANNOUNCE_GROUP = "Party atau raid",
+	SET_ANNOUNCE_SAY = "Bicara",
+	SET_ANNOUNCE_SAY_NOTE = "Bicara hanya berfungsi di dalam instance. Di tempat lain pesan dikirim ke party atau raid.",
+	SET_ANNOUNCE_PLAIN = "Pesannya: “%s”",
+	SET_ANNOUNCE_FULL = "Saat game mengizinkan addon membaca lebih banyak: “%s”",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever biasanya menyembunyikan jenis, waktu, dan nyawamu dari addon.",
+	SET_ANNOUNCE_SILENT = "Diam saat kamu sendirian atau mati, di medan perang, dan saat game menutup chat untuk addon, seperti saat melawan boss. Tidak ada yang dikirim belakangan.",
+	SET_ANNOUNCE_BLOCKED = "Game memblokir pesan: pengumuman mati sampai kamu mengetik /reload.",
 	-- The Advice card (M16.5, SPEC-04 §9.7)
 	SET_ADVICE = "Saran",
 	SET_ADVICE_ENABLED = "Saran sesuai kelas",
@@ -494,7 +508,7 @@ ns.Locale.Register("idID", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Monitor ancaman, peringatan, saran, dan analisis pertarungan untuk WoW Forever.",
-	ABOUT_PURPOSE2 = "Hanya berjalan di klienmu: tidak ada yang keluar dari komputermu.",
+	ABOUT_PURPOSE2 = "Hanya berjalan di klienmu: tanpa pesan addon, tanpa telemetri, dan rekamanmu tetap di komputermu.",
 	ABOUT_CREDITS = "Kredit",
 	ABOUT_CREDITS_LINE = "Dibuat dan dirancang oleh %s. Dibuat bersama guild Italia %s.",
 	ABOUT_PERMISSION = "Logo %s dipakai dengan izin guild.",
@@ -1579,6 +1593,7 @@ ns.Locale.Register("idID", {
 	WHY_OFF_ADVICE = "Saran sesuai kelas dimatikan. Nyalakan di bagian atas kartu Saran.",
 	WHY_OFF_TACTICS = "Saran taktis dimatikan. Nyalakan tepat di atas.",
 	WHY_OFF_CURSOR = "Threat di dekat kursor dimatikan. Nyalakan tepat di atas.",
+	WHY_OFF_ANNOUNCE = "Pengumuman mati. Nyalakan tepat di atas.",
 	WHY_OFF_PROXIMITY = "Kedekatan musuh dimatikan. Nyalakan tepat di atas.",
 	WHY_OFF_REST = "Penjaga istirahat dimatikan. Nyalakan tepat di atas.",
 	WHY_OFF_DIRECTION = "Petunjuk dimatikan. Nyalakan tepat di atas.",

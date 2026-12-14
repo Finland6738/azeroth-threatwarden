@@ -384,6 +384,20 @@ ns.Locale.Register("zhTW", {
 	SET_SIGNALS_NOTE = "需要戰鬥紀錄或需要說出技能名稱的訊號無法使用。請參閱手冊。",
 	SET_SIGNALS_NEEDS_FOCUS = "需要 Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "需要易手時間",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "控場通報",
+	SET_ANNOUNCE_ENABLED = "被控場時告訴我的隊伍",
+	SET_ANNOUNCE_NOTE = "每次你受到控場，發一則聊天訊息。這是插件唯一會寫在他人看得到之處的內容。",
+	SET_ANNOUNCE_CHANNEL = "頻道",
+	SET_ANNOUNCE_GROUP = "隊伍或團隊",
+	SET_ANNOUNCE_SAY = "說",
+	SET_ANNOUNCE_SAY_NOTE = "「說」只在副本內有效。其他地方訊息會發給隊伍或團隊。",
+	SET_ANNOUNCE_PLAIN = "訊息：「%s」",
+	SET_ANNOUNCE_FULL = "當遊戲允許插件讀取更多時：「%s」",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever 通常不讓插件讀取控場類型、剩餘時間和你的生命值。",
+	SET_ANNOUNCE_SILENT = "你獨自一人或已死亡時、在戰場中、以及遊戲對插件關閉聊天時（例如首領戰）保持沉默。之後不會補發。",
+	SET_ANNOUNCE_BLOCKED = "遊戲封鎖了訊息：通報已關閉，直到你輸入 /reload。",
 	-- The Advice card (M16.5, SPEC-04 §9.7)
 	SET_ADVICE = "建議",
 	SET_ADVICE_ENABLED = "依職業給建議",
@@ -497,7 +511,7 @@ ns.Locale.Register("zhTW", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "適用於 WoW Forever 的仇恨監控、警示、建議與戰鬥分析。",
-	ABOUT_PURPOSE2 = "它只在你的用戶端中執行：任何內容都不會離開你的電腦。",
+	ABOUT_PURPOSE2 = "它只在你的用戶端中執行：沒有插件訊息，沒有遙測，你的紀錄留在你的電腦上。",
 	ABOUT_CREDITS = "製作群",
 	ABOUT_CREDITS_LINE = "由 %s 創作與設計。與義大利公會 %s 一起打造。",
 	ABOUT_PERMISSION = "%s 的標誌經公會許可使用。",
@@ -1583,6 +1597,7 @@ ns.Locale.Register("zhTW", {
 	WHY_OFF_ADVICE = "依職業給建議已關閉。請在「建議」卡片頂端開啟。",
 	WHY_OFF_TACTICS = "戰術建議已關閉。請在上方開啟。",
 	WHY_OFF_CURSOR = "滑鼠旁的 threat 已關閉。請在上方開啟。",
+	WHY_OFF_ANNOUNCE = "通報已關閉。請在上方開啟。",
 	WHY_OFF_PROXIMITY = "敵人接近提示已關閉。請在上方開啟。",
 	WHY_OFF_REST = "休息警戒已關閉。請在上方開啟。",
 	WHY_OFF_DIRECTION = "此提示已關閉。請在上方開啟。",

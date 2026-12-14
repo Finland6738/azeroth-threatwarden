@@ -1,31 +1,31 @@
 ## Interface: 16001
 ## Title: Azeroth Threatwarden
-## Notes: Threat monitor, alerts, coaching and combat analysis for WoW Forever. Client-only, nothing leaves your computer.
-## Notes-itIT: Monitor della threat, avvisi, consigli e analisi dei combattimenti per WoW Forever. Solo client, nulla esce dal tuo computer.
-## Notes-deDE: Bedrohungsmonitor, Warnungen, Ratschläge und Kampfanalyse für WoW Forever. Nur im Client, nichts verlässt deinen Computer.
-## Notes-frFR: Moniteur de menace, alertes, conseils et analyse des combats pour WoW Forever. Seulement dans le client, rien ne quitte ton ordinateur.
-## Notes-esES: Monitor de amenaza, alertas, consejos y análisis de combate para WoW Forever. Solo en el cliente, nada sale de tu ordenador.
-## Notes-esMX: Monitor de amenaza, alertas, consejos y análisis de combate para WoW Forever. Solo en el cliente, nada sale de tu computadora.
-## Notes-ptBR: Monitor de ameaça, alertas, conselhos e análise de combate para WoW Forever. Só no cliente, nada sai do seu computador.
-## Notes-ruRU: Монитор угрозы, оповещения, советы и анализ боёв для WoW Forever. Только в клиенте, ничего не покидает твой компьютер.
-## Notes-ukUA: Монітор загрози, сповіщення, поради та аналіз боїв для WoW Forever. Лише в клієнті, нічого не залишає твій комп’ютер.
-## Notes-elGR: Παρακολούθηση απειλής, ειδοποιήσεις, συμβουλές και ανάλυση μαχών για το WoW Forever. Μόνο στον client, τίποτα δεν φεύγει από τον υπολογιστή σου.
-## Notes-viVN: Theo dõi threat, cảnh báo, lời khuyên và phân tích trận đấu cho WoW Forever. Chỉ chạy trong client, không gì rời khỏi máy tính của bạn.
-## Notes-idID: Pemantau ancaman, peringatan, saran, dan analisis pertarungan untuk WoW Forever. Hanya di klien, tidak ada yang keluar dari komputermu.
-## Notes-zhCN: 适用于 WoW Forever 的仇恨监视、警报、建议与战斗分析。仅在客户端运行，任何内容都不会离开你的电脑。
-## Notes-zhTW: 適用於 WoW Forever 的仇恨監控、警示、建議與戰鬥分析。只在用戶端執行，任何內容都不會離開你的電腦。
-## Notes-koKR: WoW Forever용 위협 모니터, 경보, 조언, 전투 분석. 클라이언트에서만 작동하며, 아무것도 컴퓨터 밖으로 나가지 않습니다.
-## Notes-jaJP: WoW Forever 用のヘイトモニター、アラート、アドバイス、戦闘分析。クライアントの中だけで動作し、何もパソコンの外に出ません。
-## Notes-plPL: Monitor zagrożenia, alerty, porady i analiza walk dla WoW Forever. Tylko w kliencie, nic nie opuszcza twojego komputera.
-## Notes-csCZ: Monitor hrozby, upozornění, rady a analýza soubojů pro WoW Forever. Jen v klientu, nic neopouští tvůj počítač.
-## Notes-roRO: Monitor de amenințare, alerte, sfaturi și analiza luptelor pentru WoW Forever. Doar în client, nimic nu îți părăsește calculatorul.
-## Notes-huHU: Fenyegetésfigyelő, riasztások, tanácsok és harcelemzés a WoW Foreverhez. Csak a kliensben fut, semmi nem hagyja el a számítógépedet.
-## Notes-trTR: WoW Forever için tehdit izleme, uyarılar, tavsiyeler ve savaş analizi. Yalnızca istemcide çalışır, hiçbir şey bilgisayarından çıkmaz.
-## Notes-nlNL: Dreigingsmonitor, waarschuwingen, advies en gevechtsanalyse voor WoW Forever. Alleen in de client, niets verlaat je computer.
-## Notes-svSE: Hotmonitor, varningar, råd och stridsanalys för WoW Forever. Bara i klienten, inget lämnar din dator.
-## Notes-daDK: Trusselsmonitor, advarsler, råd og kampanalyse til WoW Forever. Kun i klienten, intet forlader din computer.
-## Notes-nbNO: Trusselmonitor, varsler, råd og kampanalyse for WoW Forever. Bare i klienten, ingenting forlater datamaskinen din.
-## Notes-fiFI: Uhkaseuranta, hälytykset, neuvot ja taisteluanalyysi WoW Foreveriin. Vain asiakkaassa, mikään ei lähde tietokoneeltasi.
+## Notes: Threat monitor, alerts, coaching and combat analysis for WoW Forever. Client-only, your recordings stay on your computer.
+## Notes-itIT: Monitor della threat, avvisi, consigli e analisi dei combattimenti per WoW Forever. Solo client, le registrazioni restano sul tuo computer.
+## Notes-deDE: Bedrohungsmonitor, Warnungen, Ratschläge und Kampfanalyse für WoW Forever. Nur im Client, deine Aufzeichnungen bleiben auf deinem Computer.
+## Notes-frFR: Moniteur de menace, alertes, conseils et analyse des combats pour WoW Forever. Seulement dans le client, tes enregistrements restent sur ton ordinateur.
+## Notes-esES: Monitor de amenaza, alertas, consejos y análisis de combate para WoW Forever. Solo en el cliente, tus grabaciones se quedan en tu ordenador.
+## Notes-esMX: Monitor de amenaza, alertas, consejos y análisis de combate para WoW Forever. Solo en el cliente, tus grabaciones se quedan en tu computadora.
+## Notes-ptBR: Monitor de ameaça, alertas, conselhos e análise de combate para WoW Forever. Só no cliente, suas gravações ficam no seu computador.
+## Notes-ruRU: Монитор угрозы, оповещения, советы и анализ боёв для WoW Forever. Только в клиенте, записи остаются на твоём компьютере.
+## Notes-ukUA: Монітор загрози, сповіщення, поради та аналіз боїв для WoW Forever. Лише в клієнті, записи лишаються на твоєму комп’ютері.
+## Notes-elGR: Παρακολούθηση απειλής, ειδοποιήσεις, συμβουλές και ανάλυση μαχών για το WoW Forever. Μόνο στον client, οι εγγραφές σου μένουν στον υπολογιστή σου.
+## Notes-viVN: Theo dõi threat, cảnh báo, lời khuyên và phân tích trận đấu cho WoW Forever. Chỉ chạy trong client, bản ghi ở lại trên máy tính của bạn.
+## Notes-idID: Pemantau ancaman, peringatan, saran, dan analisis pertarungan untuk WoW Forever. Hanya di klien, rekamanmu tetap di komputermu.
+## Notes-zhCN: 适用于 WoW Forever 的仇恨监视、警报、建议与战斗分析。仅在客户端运行，你的记录留在你的电脑上。
+## Notes-zhTW: 適用於 WoW Forever 的仇恨監控、警示、建議與戰鬥分析。只在用戶端執行，你的紀錄留在你的電腦上。
+## Notes-koKR: WoW Forever용 위협 모니터, 경보, 조언, 전투 분석. 클라이언트에서만 작동하며, 기록은 컴퓨터에 남습니다.
+## Notes-jaJP: WoW Forever 用のヘイトモニター、アラート、アドバイス、戦闘分析。クライアントの中だけで動作し、記録はパソコンに残ります。
+## Notes-plPL: Monitor zagrożenia, alerty, porady i analiza walk dla WoW Forever. Tylko w kliencie, nagrania zostają na twoim komputerze.
+## Notes-csCZ: Monitor hrozby, upozornění, rady a analýza soubojů pro WoW Forever. Jen v klientu, tvé záznamy zůstávají v tvém počítači.
+## Notes-roRO: Monitor de amenințare, alerte, sfaturi și analiza luptelor pentru WoW Forever. Doar în client, înregistrările rămân pe calculatorul tău.
+## Notes-huHU: Fenyegetésfigyelő, riasztások, tanácsok és harcelemzés a WoW Foreverhez. Csak a kliensben fut, a felvételeid a számítógépeden maradnak.
+## Notes-trTR: WoW Forever için tehdit izleme, uyarılar, tavsiyeler ve savaş analizi. Yalnızca istemcide çalışır, kayıtların bilgisayarında kalır.
+## Notes-nlNL: Dreigingsmonitor, waarschuwingen, advies en gevechtsanalyse voor WoW Forever. Alleen in de client, je opnames blijven op je computer.
+## Notes-svSE: Hotmonitor, varningar, råd och stridsanalys för WoW Forever. Bara i klienten, dina inspelningar stannar på din dator.
+## Notes-daDK: Trusselsmonitor, advarsler, råd og kampanalyse til WoW Forever. Kun i klienten, dine optagelser bliver på din computer.
+## Notes-nbNO: Trusselmonitor, varsler, råd og kampanalyse for WoW Forever. Bare i klienten, opptakene dine blir på datamaskinen din.
+## Notes-fiFI: Uhkaseuranta, hälytykset, neuvot ja taisteluanalyysi WoW Foreveriin. Vain asiakkaassa, tallenteesi pysyvät tietokoneellasi.
 ## Author: Finland6738
 ## Version: @project-version@
 ## SavedVariables: AzerothThreatwardenDB

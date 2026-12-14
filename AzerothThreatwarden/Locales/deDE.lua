@@ -381,6 +381,20 @@ ns.Locale.Register("deDE", {
 	SET_SIGNALS_NOTE = "Signale, die das Kampflog bräuchten oder Fähigkeiten nennen würden, sind nicht verfügbar. Siehe das Handbuch.",
 	SET_SIGNALS_NEEDS_FOCUS = "Braucht den Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Braucht die Pull-Zeit",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "CC-Ansage",
+	SET_ANNOUNCE_ENABLED = "Meiner Gruppe sagen, wenn ich unter CC stehe",
+	SET_ANNOUNCE_NOTE = "Eine Chatnachricht für jeden CC, den du abbekommst. Es ist das Einzige, was das Addon je dorthin schreibt, wo andere es lesen.",
+	SET_ANNOUNCE_CHANNEL = "Kanal",
+	SET_ANNOUNCE_GROUP = "Gruppe oder Raid",
+	SET_ANNOUNCE_SAY = "Sagen",
+	SET_ANNOUNCE_SAY_NOTE = "Sagen geht nur in Instanzen. Sonst geht die Nachricht an deine Gruppe oder deinen Raid.",
+	SET_ANNOUNCE_PLAIN = "Die Nachricht: \"%s\"",
+	SET_ANNOUNCE_FULL = "Wenn das Spiel das Addon mehr lesen lässt: \"%s\"",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever verbirgt Art, Dauer und deine Gesundheit normalerweise vor Addons.",
+	SET_ANNOUNCE_SILENT = "Stumm, wenn du allein oder tot bist, in Schlachtfeldern und wenn das Spiel Addons den Chat sperrt, etwa bei Bossen. Nichts wird nachgesendet.",
+	SET_ANNOUNCE_BLOCKED = "Das Spiel hat die Nachricht blockiert: Die Ansage ist aus, bis du /reload eingibst.",
 	-- Die Karte Ratschläge (M16.5)
 	SET_ADVICE = "Ratschläge",
 	SET_ADVICE_ENABLED = "Klassenbezogene Ratschläge",
@@ -494,7 +508,7 @@ ns.Locale.Register("deDE", {
 
 	-- Die Info-Seite (UI/About.lua)
 	ABOUT_PURPOSE = "Bedrohungsmonitor, Warnungen, Ratschläge und Kampfanalyse für WoW Forever.",
-	ABOUT_PURPOSE2 = "Es läuft nur in deinem Client: Nichts verlässt deinen Computer.",
+	ABOUT_PURPOSE2 = "Es läuft nur in deinem Client: keine Addon-Nachrichten, keine Telemetrie, und deine Aufzeichnungen bleiben auf deinem Computer.",
 	ABOUT_CREDITS = "Mitwirkende",
 	ABOUT_CREDITS_LINE = "Erstellt und gestaltet von %s. Entstanden mit der italienischen Gilde %s.",
 	ABOUT_PERMISSION = "Das Logo von %s wird mit Erlaubnis der Gilde verwendet.",
@@ -1579,6 +1593,7 @@ ns.Locale.Register("deDE", {
 	WHY_OFF_ADVICE = "Klassenbezogene Ratschläge sind aus. Schalte sie oben in der Karte Ratschläge ein.",
 	WHY_OFF_TACTICS = "Taktische Ratschläge sind aus. Schalte sie gleich darüber ein.",
 	WHY_OFF_CURSOR = "Die Threat am Mauszeiger ist aus. Schalte sie gleich darüber ein.",
+	WHY_OFF_ANNOUNCE = "Die Ansage ist aus. Schalte sie gleich darüber ein.",
 	WHY_OFF_PROXIMITY = "Die Gegnernähe ist aus. Schalte sie gleich darüber ein.",
 	WHY_OFF_REST = "Die Rastwache ist aus. Schalte sie gleich darüber ein.",
 	WHY_OFF_DIRECTION = "Der Hinweis ist aus. Schalte ihn gleich darüber ein.",

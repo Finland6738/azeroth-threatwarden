@@ -2,38 +2,16 @@
 and its group in the Vigilwarden card, and the card of the crowd control announcement
 (docs/specs/SPEC-12-cc-announcement-and-pool-alert.md).
 
-Planned, not built: the new words are in WORDS below, as the specification writes them, until M24.3-M24.6 put them in
-Locales/; the colours come from UI/Theme.lua already. Original shapes, invented data (ADR 0013).
+The announcement is built (M24.3, M24.4): its card is drawn with the texts of Locales/ and the message is put together
+from the same keys as Data/ControlNotice.lua. The pool alert is planned: its words are in WORDS below, as the
+specification writes them, until M24.5-M24.6 put them in Locales/. Colours from UI/Theme.lua. Original shapes, invented
+data (ADR 0013).
 """
 import mockup_lib as lib
 from mockup_lib import T, button, card, esc, note, row, seg, switch
 
 # key: (enUS, itIT), from SPEC-12 §1.4, §1.8, §2.4, §2.6
 WORDS = {
-    "SET_ANNOUNCE": ("Crowd control announcement", "Annuncio dei CC"),
-    "SET_ANNOUNCE_ENABLED": ("Tell my group when I am crowd controlled", "Avvisa il gruppo quando subisco un CC"),
-    "SET_ANNOUNCE_NOTE": ("One chat message for each crowd control you suffer. It is the only thing the addon ever writes "
-                          "where others can read it.",
-                          "Un messaggio in chat per ogni CC che subisci: stordimento, paura, radice e simili. È l'unica "
-                          "cosa che l'addon scrive dove altri possono leggerla."),
-    "SET_ANNOUNCE_CHANNEL": ("Channel", "Canale"),
-    "SET_ANNOUNCE_GROUP": ("Party or raid", "Gruppo o raid"),
-    "SET_ANNOUNCE_SAY": ("Say", "Dire"),
-    "SET_ANNOUNCE_SAY_NOTE": ("Say works only inside instances. Elsewhere the message goes to your party or raid.",
-                              "Dire funziona solo nelle istanze. Altrove il messaggio va al gruppo o al raid."),
-    "SET_ANNOUNCE_PLAIN": ('The message: "%s"', 'Il messaggio: "%s"'),
-    "SET_ANNOUNCE_FULL": ('When the game lets the addon read more: "%s"', 'Quando il gioco lascia leggere di più: "%s"'),
-    "SET_ANNOUNCE_HIDDEN": ("WoW Forever normally hides the type, the time and your health from addons.",
-                            "Di solito WoW Forever nasconde agli addon il tipo, il tempo e la tua vita."),
-    "SET_ANNOUNCE_SILENT": ("Silent when you are alone or dead, in battlegrounds and while the game closes the chat to "
-                            "addons, as in boss fights. Nothing is sent later.",
-                            "Tace da soli, da morti, nei campi di battaglia e quando il gioco chiude la chat agli addon, "
-                            "come con i boss. Nulla parte dopo."),
-    "SET_ANNOUNCE_BLOCKED": ("The game blocked the message: the announcement is off until you type /reload.",
-                             "Il gioco ha bloccato il messaggio: l'annuncio è spento finché non scrivi /reload."),
-    "CC_PLAIN": ("I am crowd controlled", "Sono sotto CC"),
-    "CC_FULL": ("I am crowd controlled: stunned, health 62%, 4 s left",
-                "Sono sotto CC: stordito, vita 62%, ancora 4 s"),
     "VIGIL_POOL": ("Alert: damage under your feet", "Avviso: danni sotto i piedi"),
     "VIGIL_POOL_NOTE": ("When hits of the same magic school follow one another closely. It is a guess: the game does not "
                         "say where a hit comes from, so a poison or a mob's spells can raise it too. No alert is not a "
@@ -67,18 +45,28 @@ def W(key, *args):
 
 # ---- the settings cards --------------------------------------------------------------------------------------------------
 
+def message(kind=None, health=None, left=None):
+    """ControlNotice.Compose with the keys of the language of the scene."""
+    text = T("CC_SAY_KIND", T("CC_KIND_" + kind)) if kind else T("CC_SAY")
+    if health:
+        text = T("CC_SAY_SEP", text, T("CC_SAY_HEALTH", health))
+    if left:
+        text = T("CC_SAY_SEP", text, T("CC_SAY_TIME", left))
+    return text
+
+
 def announce_card(say=False, blocked=False):
     warn = ("margin-top:8px;color:var(--warn);display:flex;gap:6px;align-items:flex-start")
-    inner = (row(W("SET_ANNOUNCE_ENABLED"), switch(True)) + note(W("SET_ANNOUNCE_NOTE"))
-             + row(W("SET_ANNOUNCE_CHANNEL"), seg([W("SET_ANNOUNCE_GROUP"), W("SET_ANNOUNCE_SAY")], 1 if say else 0))
-             + note(W("SET_ANNOUNCE_SAY_NOTE"))
+    inner = (row(T("SET_ANNOUNCE_ENABLED"), switch(True)) + note(T("SET_ANNOUNCE_NOTE"))
+             + row(T("SET_ANNOUNCE_CHANNEL"), seg([T("SET_ANNOUNCE_GROUP"), T("SET_ANNOUNCE_SAY")], 1 if say else 0))
+             + note(T("SET_ANNOUNCE_SAY_NOTE"))
              + f'<div class="body" style="margin-top:12px;color:var(--text-1)">'
-               f'{esc(W("SET_ANNOUNCE_PLAIN", W("CC_PLAIN")))}</div>'
-             + note(W("SET_ANNOUNCE_FULL", W("CC_FULL"))) + note(W("SET_ANNOUNCE_HIDDEN"))
-             + note(W("SET_ANNOUNCE_SILENT"), "margin-top:12px"))
+               f'{esc(T("SET_ANNOUNCE_PLAIN", message()))}</div>'
+             + note(T("SET_ANNOUNCE_FULL", message("STUN", 62, 4))) + note(T("SET_ANNOUNCE_HIDDEN"))
+             + note(T("SET_ANNOUNCE_SILENT"), "margin-top:12px"))
     if blocked:
-        inner += f'<div class="note" style="{warn}">{sheet_icon("stale", 12)}<span>{esc(W("SET_ANNOUNCE_BLOCKED"))}</span></div>'
-    return card(W("SET_ANNOUNCE"), inner)
+        inner += f'<div class="note" style="{warn}">{sheet_icon("stale", 12)}<span>{esc(T("SET_ANNOUNCE_BLOCKED"))}</span></div>'
+    return card(T("SET_ANNOUNCE"), inner)
 
 
 def settings_announce(theme):
@@ -199,10 +187,10 @@ def vigil_pool(theme):
 THEMES = ["nebula", "aurora", "warden"]
 NOTICE_KINDS = [
     ("settings-announce", settings_announce, THEMES,
-     "The card of the crowd control announcement (planned, M24; off until you turn it on): one chat message for each crowd "
+     "The card of the crowd control announcement (M24.4, switched off until M23; off until you turn it on): one chat message for each crowd "
      "control the player suffers, the message as others will read it and when it is silent; right, with Say chosen and the "
      "line of a message the game blocked",
-     "La card dell'annuncio del controllo (progettata, M24; spento finché non lo accendi): un messaggio in chat per ogni "
+     "La card dell'annuncio del controllo (M24.4, dietro un interruttore spento fino a M23; spento finché non lo accendi): un messaggio in chat per ogni "
      "controllo subìto, il messaggio come lo leggeranno gli altri e quando tace; a destra con Dire scelto e la riga di un "
      "messaggio bloccato dal gioco"),
     ("settings-pool", settings_pool, THEMES,

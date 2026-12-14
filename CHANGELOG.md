@@ -17,7 +17,7 @@ All notable changes to this project are documented here. The format follows
 ### Built behind switches (not in the next release)
 
 - M24.3: **the crowd control announcement, its data and its chat message**, behind the new `ccannounce` switch (**off**;
-  its card is M24.4, so nobody can turn it on yet). With it on and the player's own option on, each crowd control the player
+  its card is M24.4). With it on and the player's own option on, each crowd control the player
   suffers gives **one** message in the party or raid chat (*I am crowd controlled*), or in *say* inside instances; an update
   repeats nothing, and what cannot go out at once is dropped. The type, the health and the time left are added only where the
   game lets them be read, which its documentation says is never today. Silent when alone, dead or a ghost, in battlegrounds
@@ -26,6 +26,13 @@ All notable changes to this project are documented here. The format follows
   the text. Two settings, off by default and never in the role profiles (no new schema), twelve keys in the 25 languages
   (machine-translated). One door and one caller, checked by the tests (ADR 0033); the whole suite now fails on any chat call
   a test did not expect. A *CC announcement* section in `/atw debug`, counts and fixed words only. Not verified in game.
+- M24.4: **the announcement's card**, *Crowd control announcement*, after *Signals* and only with `ccannounce` (still
+  **off**): the switch and the channel, a plain note that others read it, the message as they will read it (the fixed
+  sentence, and the full form presented as what the game normally hides), when it is silent, a line when the game blocked
+  a message or has no chat for addons, and the reasons of its disabled controls (with Vigilwarden). Thirteen new keys in the
+  25 languages (machine-translated). The texts that said *nothing is posted in chat* or *nothing leaves your computer*
+  (About page, TOC notes, README, manual, CurseForge page, architecture) now name the one exception. Not verified in
+  game.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

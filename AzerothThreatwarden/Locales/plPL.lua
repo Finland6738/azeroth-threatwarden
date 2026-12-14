@@ -381,6 +381,20 @@ ns.Locale.Register("plPL", {
 	SET_SIGNALS_NOTE = "Sygnały, które wymagałyby dziennika walki lub nazw umiejętności, nie są dostępne. Zobacz podręcznik.",
 	SET_SIGNALS_NEEDS_FOCUS = "Wymaga Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Wymaga czasu do przejęcia",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Ogłoszenie CC",
+	SET_ANNOUNCE_ENABLED = "Powiadom grupę, gdy dostanę CC",
+	SET_ANNOUNCE_NOTE = "Jedna wiadomość na czacie za każde CC, które dostajesz. To jedyne, co addon pisze tam, gdzie czytają inni.",
+	SET_ANNOUNCE_CHANNEL = "Kanał",
+	SET_ANNOUNCE_GROUP = "Drużyna lub rajd",
+	SET_ANNOUNCE_SAY = "Powiedz",
+	SET_ANNOUNCE_SAY_NOTE = "\"Powiedz\" działa tylko w instancjach. Gdzie indziej wiadomość idzie do drużyny lub rajdu.",
+	SET_ANNOUNCE_PLAIN = "Wiadomość: \"%s\"",
+	SET_ANNOUNCE_FULL = "Gdy gra pozwala addonowi czytać więcej: \"%s\"",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever zwykle ukrywa przed addonami typ, czas i twoje zdrowie.",
+	SET_ANNOUNCE_SILENT = "Milczy, gdy grasz sam lub nie żyjesz, na polach bitwy i gdy gra zamyka czat addonom, jak przy bossach. Nic nie jest wysyłane później.",
+	SET_ANNOUNCE_BLOCKED = "Gra zablokowała wiadomość: ogłoszenie jest wyłączone, aż wpiszesz /reload.",
 	-- The Advice card (M16.5, SPEC-04 §9.7, switch `classadvice`)
 	SET_ADVICE = "Porady",
 	SET_ADVICE_ENABLED = "Porady według klasy",
@@ -494,7 +508,7 @@ ns.Locale.Register("plPL", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Monitor zagrożenia, alerty, porady i analiza walk dla WoW Forever.",
-	ABOUT_PURPOSE2 = "Działa tylko w twoim kliencie: nic nie opuszcza twojego komputera.",
+	ABOUT_PURPOSE2 = "Działa tylko w twoim kliencie: bez wiadomości addonów i telemetrii, a nagrania zostają na twoim komputerze.",
 	ABOUT_CREDITS = "Autorzy",
 	ABOUT_CREDITS_LINE = "Stworzył i zaprojektował %s. Powstał z włoską gildią %s.",
 	ABOUT_PERMISSION = "Logo %s jest używane za zgodą gildii.",
@@ -1580,6 +1594,7 @@ ns.Locale.Register("plPL", {
 	WHY_OFF_ADVICE = "Porady według klasy są wyłączone. Włącz je u góry karty Porady.",
 	WHY_OFF_TACTICS = "Porady taktyczne są wyłączone. Włącz je tuż powyżej.",
 	WHY_OFF_CURSOR = "Threat przy kursorze jest wyłączona. Włącz ją tuż powyżej.",
+	WHY_OFF_ANNOUNCE = "Ogłoszenie jest wyłączone. Włącz je tuż powyżej.",
 	WHY_OFF_PROXIMITY = "Bliskość wrogów jest wyłączona. Włącz ją tuż powyżej.",
 	WHY_OFF_REST = "Straż odpoczynku jest wyłączona. Włącz ją tuż powyżej.",
 	WHY_OFF_DIRECTION = "Wskazówka jest wyłączona. Włącz ją tuż powyżej.",

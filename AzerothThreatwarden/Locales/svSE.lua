@@ -381,6 +381,20 @@ ns.Locale.Register("svSE", {
 	SET_SIGNALS_NOTE = "Signaler som skulle kräva stridsloggen eller nämna förmågor är inte tillgängliga. Se handboken.",
 	SET_SIGNALS_NEEDS_FOCUS = "Kräver Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Kräver Time-to-Pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "CC-meddelande",
+	SET_ANNOUNCE_ENABLED = "Meddela gruppen när jag får CC",
+	SET_ANNOUNCE_NOTE = "Ett chattmeddelande för varje CC du får. Det är det enda tillägget någonsin skriver där andra kan läsa det.",
+	SET_ANNOUNCE_CHANNEL = "Kanal",
+	SET_ANNOUNCE_GROUP = "Grupp eller raid",
+	SET_ANNOUNCE_SAY = "Säg",
+	SET_ANNOUNCE_SAY_NOTE = "Säg fungerar bara i instanser. Annars går meddelandet till din grupp eller raid.",
+	SET_ANNOUNCE_PLAIN = "Meddelandet: ”%s”",
+	SET_ANNOUNCE_FULL = "När spelet låter tillägget läsa mer: ”%s”",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever döljer normalt typ, tid och din hälsa för tillägg.",
+	SET_ANNOUNCE_SILENT = "Tyst när du är ensam eller död, på slagfält och när spelet stänger chatten för tillägg, som vid bossar. Inget skickas i efterhand.",
+	SET_ANNOUNCE_BLOCKED = "Spelet blockerade meddelandet: det är avstängt tills du skriver /reload.",
 	-- The Advice card (M16.5)
 	SET_ADVICE = "Råd",
 	SET_ADVICE_ENABLED = "Råd efter klass",
@@ -494,7 +508,7 @@ ns.Locale.Register("svSE", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Hotmonitor, varningar, coachning och stridsanalys för WoW Forever.",
-	ABOUT_PURPOSE2 = "Det körs bara i din klient: inget lämnar din dator.",
+	ABOUT_PURPOSE2 = "Det körs bara i din klient: inga tilläggsmeddelanden, ingen telemetri, och dina inspelningar stannar på din dator.",
 	ABOUT_CREDITS = "Medverkande",
 	ABOUT_CREDITS_LINE = "Skapat och designat av %s. Gjort med det italienska gillet %s.",
 	ABOUT_PERMISSION = "Logotypen för %s används med gillets tillstånd.",
@@ -1578,6 +1592,7 @@ ns.Locale.Register("svSE", {
 	WHY_OFF_ADVICE = "Råd efter klass är avstängda. Slå på dem högst upp i kortet Råd.",
 	WHY_OFF_TACTICS = "Taktiska råd är avstängda. Slå på dem precis ovanför.",
 	WHY_OFF_CURSOR = "Threat vid markören är avstängd. Slå på den precis ovanför.",
+	WHY_OFF_ANNOUNCE = "Meddelandet är avstängt. Slå på det precis ovanför.",
 	WHY_OFF_PROXIMITY = "Fiendenärheten är avstängd. Slå på den precis ovanför.",
 	WHY_OFF_REST = "Vilovakten är av. Slå på den precis ovanför.",
 	WHY_OFF_DIRECTION = "Tipset är av. Slå på det precis ovanför.",

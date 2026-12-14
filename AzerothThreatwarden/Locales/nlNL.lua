@@ -381,6 +381,20 @@ ns.Locale.Register("nlNL", {
 	SET_SIGNALS_NOTE = "Signalen die het gevechtslog nodig hebben of vaardigheden noemen, zijn niet beschikbaar. Zie de handleiding.",
 	SET_SIGNALS_NEEDS_FOCUS = "Vereist de Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Vereist Time-to-Pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "CC-melding",
+	SET_ANNOUNCE_ENABLED = "Mijn groep waarschuwen als ik onder CC sta",
+	SET_ANNOUNCE_NOTE = "Eén chatbericht voor elke CC die je krijgt. Het is het enige wat de addon ooit schrijft waar anderen het lezen.",
+	SET_ANNOUNCE_CHANNEL = "Kanaal",
+	SET_ANNOUNCE_GROUP = "Groep of raid",
+	SET_ANNOUNCE_SAY = "Zeg",
+	SET_ANNOUNCE_SAY_NOTE = "Zeg werkt alleen in instances. Elders gaat het bericht naar je groep of raid.",
+	SET_ANNOUNCE_PLAIN = "Het bericht: “%s”",
+	SET_ANNOUNCE_FULL = "Als het spel de addon meer laat lezen: “%s”",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever verbergt type, tijd en je gezondheid normaal voor addons.",
+	SET_ANNOUNCE_SILENT = "Stil als je alleen of dood bent, op slagvelden en als het spel de chat voor addons sluit, zoals bij bazen. Er wordt later niets verstuurd.",
+	SET_ANNOUNCE_BLOCKED = "Het spel heeft het bericht geblokkeerd: de melding is uit tot je /reload typt.",
 	-- The Advice card (M16.5)
 	SET_ADVICE = "Advies",
 	SET_ADVICE_ENABLED = "Advies per klasse",
@@ -494,7 +508,7 @@ ns.Locale.Register("nlNL", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Dreigingsmonitor, waarschuwingen, coaching en gevechtsanalyse voor WoW Forever.",
-	ABOUT_PURPOSE2 = "Het draait alleen in je client: niets verlaat je computer.",
+	ABOUT_PURPOSE2 = "Het draait alleen in je client: geen addonberichten, geen telemetrie, en je opnames blijven op je computer.",
 	ABOUT_CREDITS = "Credits",
 	ABOUT_CREDITS_LINE = "Gemaakt en ontworpen door %s. Gemaakt met het Italiaanse gilde %s.",
 	ABOUT_PERMISSION = "Het logo van %s wordt gebruikt met toestemming van het gilde.",
@@ -1578,6 +1592,7 @@ ns.Locale.Register("nlNL", {
 	WHY_OFF_ADVICE = "Advies per klasse staat uit. Zet het bovenaan in de kaart Advies aan.",
 	WHY_OFF_TACTICS = "Tactisch advies staat uit. Zet het hierboven aan.",
 	WHY_OFF_CURSOR = "De threat bij de cursor staat uit. Zet hem hierboven aan.",
+	WHY_OFF_ANNOUNCE = "De melding staat uit. Zet haar hierboven aan.",
 	WHY_OFF_PROXIMITY = "De vijandennabijheid staat uit. Zet hem hierboven aan.",
 	WHY_OFF_REST = "De rustwacht staat uit. Zet hem hierboven aan.",
 	WHY_OFF_DIRECTION = "De hint staat uit. Zet hem hierboven aan.",

@@ -381,6 +381,20 @@ ns.Locale.Register("csCZ", {
 	SET_SIGNALS_NOTE = "Signály, které by potřebovaly bojový log nebo jména schopností, nejsou k dispozici. Viz příručka.",
 	SET_SIGNALS_NEEDS_FOCUS = "Potřebuje Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Potřebuje čas do převzetí",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Oznámení CC",
+	SET_ANNOUNCE_ENABLED = "Dát skupině vědět, když na mě zapůsobí CC",
+	SET_ANNOUNCE_NOTE = "Jedna zpráva v chatu za každé CC na tobě. Je to jediné, co addon píše tam, kde to čtou ostatní.",
+	SET_ANNOUNCE_CHANNEL = "Kanál",
+	SET_ANNOUNCE_GROUP = "Skupina nebo raid",
+	SET_ANNOUNCE_SAY = "Říct",
+	SET_ANNOUNCE_SAY_NOTE = "\"Říct\" funguje jen v instancích. Jinde jde zpráva do skupiny nebo raidu.",
+	SET_ANNOUNCE_PLAIN = "Zpráva: \"%s\"",
+	SET_ANNOUNCE_FULL = "Když hra dovolí addonu číst víc: \"%s\"",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever obvykle před addony skrývá typ, čas a tvé zdraví.",
+	SET_ANNOUNCE_SILENT = "Mlčí, když hraješ sám nebo jsi mrtvý, na bojištích a když hra zavře chat addonům, třeba u bossů. Nic se neposílá dodatečně.",
+	SET_ANNOUNCE_BLOCKED = "Hra zprávu zablokovala: oznámení je vypnuté, dokud nenapíšeš /reload.",
 	-- The Advice card (M16.5, SPEC-04 §9.7, switch `classadvice`)
 	SET_ADVICE = "Rady",
 	SET_ADVICE_ENABLED = "Rady podle povolání",
@@ -494,7 +508,7 @@ ns.Locale.Register("csCZ", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Monitor hrozby, upozornění, rady a analýza soubojů pro WoW Forever.",
-	ABOUT_PURPOSE2 = "Běží jen ve tvém klientu: nic neopouští tvůj počítač.",
+	ABOUT_PURPOSE2 = "Běží jen ve tvém klientu: žádné zprávy mezi addony ani telemetrie a tvé záznamy zůstávají v tvém počítači.",
 	ABOUT_CREDITS = "Autoři",
 	ABOUT_CREDITS_LINE = "Vytvořil a navrhl %s. Vzniklo s italskou guildou %s.",
 	ABOUT_PERMISSION = "Logo %s je použito se svolením guildy.",
@@ -1580,6 +1594,7 @@ ns.Locale.Register("csCZ", {
 	WHY_OFF_ADVICE = "Rady podle povolání jsou vypnuté. Zapni je nahoře na kartě Rady.",
 	WHY_OFF_TACTICS = "Taktické rady jsou vypnuté. Zapni je hned nahoře.",
 	WHY_OFF_CURSOR = "Threat u kurzoru je vypnutá. Zapni ji hned nahoře.",
+	WHY_OFF_ANNOUNCE = "Oznámení je vypnuté. Zapni ho hned nahoře.",
 	WHY_OFF_PROXIMITY = "Blízkost nepřátel je vypnutá. Zapni ji hned nahoře.",
 	WHY_OFF_REST = "Hlídka odpočinku je vypnutá. Zapni ji hned nahoře.",
 	WHY_OFF_DIRECTION = "Nápověda je vypnutá. Zapni ji hned nahoře.",

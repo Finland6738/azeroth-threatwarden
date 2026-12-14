@@ -1,7 +1,7 @@
 # SPEC-12: L'annuncio del controllo e l'allarme pozza
 
-- Stato: **Bozza** (2026-12-14), completata in **M24.1**. Costruiti i **dati e la chat dell'annuncio** (§1, **M24.3**),
-  dietro l'interruttore spento `ccannounce`; la sua card è di M24.4, l'allarme pozza di M24.5 e M24.6. Nulla è provato nel
+- Stato: **Bozza** (2026-12-14), completata in **M24.1**. Costruito l'**annuncio** (§1): i dati e la chat in **M24.3**, la
+  card in **M24.4**, dietro l'interruttore spento `ccannounce`; l'allarme pozza è di M24.5 e M24.6. Nulla è provato nel
   gioco.
 - Origine: due funzioni approvate dal proprietario il 2026-12-14 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)
   D71). Le sue decisioni sono in §0 e non si riaprono; ciò che resta da chiedergli è in
@@ -209,6 +209,15 @@ resta vero.
 Per **account**, fuori dai profili per ruolo, nessuno schema nuovo ([SPEC-02 §3.25](SPEC-02-data-model-storage.md#325-le-chiavi-dellannuncio-e-della-pozza-m24)).
 La card *Crowd control announcement* sta dopo *Signals*, solo con l'interruttore `ccannounce` acceso. Anteprima
 [`settings-announce`](mockups/previews/README.md#settings).
+
+*Costruita in M24.4* (`UI/Settings.lua`). I due messaggi mostrati escono da `ControlNotice.Compose()` e da
+`Compose("STUN", 62, 4)`: nessuna seconda copia delle parole. La forma completa è detta per quello che è (*quando il gioco
+lascia leggere di più*), con sotto `SET_ANNOUNCE_HIDDEN`. In fondo alla card, con l'icona `stale` in `warn`, una riga sola:
+`SET_ANNOUNCE_BLOCKED` se `Reason()` è `blocked`, `WHY_OFF_CLIENT` se è `client`; non c'è un evento che lo dica, quindi si
+legge quando la pagina si ridisegna. Il canale è disattivato anche quando l'annuncio è spento o il client non ha la chat; i
+motivi, per chi ha Vigilwarden, sono in [SPEC-11 §3.6](SPEC-11-vigilwarden.md#36-le-impostazioni-disattivate-dicono-perché-216-m204).
+Con questa card i testi dell'addon che dicevano *nulla esce dal computer* (`ABOUT_PURPOSE2`, le note dei TOC) dicono ora
+*nessun messaggio fra addon, nessuna telemetria, le registrazioni restano sul computer*.
 
 | Chiave | `enUS` | `itIT` |
 |---|---|---|

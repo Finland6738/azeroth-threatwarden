@@ -198,7 +198,8 @@ computation, secret values, raid frames); whether the raid frame marks cause blo
 
 ### Privacy
 
-No network, no messages to other players, no telemetry, nothing posted in chat. Recordings keep the names of your
+No network, no addon messages, no telemetry, and nothing posted in chat. One exception is planned for `v0.23.0`, **off
+until you turn it on**: a single chat message to your group each time you are crowd controlled. Recordings keep the names of your
 group members so the report can show them; they stay in your saved variables and you can delete them. An export can
 hold those names: it leaves the game only if you copy it.
 

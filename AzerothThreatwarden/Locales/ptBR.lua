@@ -382,6 +382,20 @@ ns.Locale.Register("ptBR", {
 	SET_SIGNALS_NOTE = "Sinais que precisariam do registro de combate ou nomeariam habilidades não estão disponíveis. Veja o manual.",
 	SET_SIGNALS_NEEDS_FOCUS = "Precisa do Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Precisa do tempo até o pull",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Aviso de CC",
+	SET_ANNOUNCE_ENABLED = "Avisar meu grupo quando eu sofrer um CC",
+	SET_ANNOUNCE_NOTE = "Uma mensagem no chat para cada CC que você sofre. É a única coisa que o addon escreve onde outros podem ler.",
+	SET_ANNOUNCE_CHANNEL = "Canal",
+	SET_ANNOUNCE_GROUP = "Grupo ou raide",
+	SET_ANNOUNCE_SAY = "Dizer",
+	SET_ANNOUNCE_SAY_NOTE = "Dizer só funciona dentro de instâncias. Fora delas, a mensagem vai para o grupo ou a raide.",
+	SET_ANNOUNCE_PLAIN = "A mensagem: “%s”",
+	SET_ANNOUNCE_FULL = "Quando o jogo deixa o addon ler mais: “%s”",
+	SET_ANNOUNCE_HIDDEN = "O WoW Forever costuma esconder dos addons o tipo, o tempo e a sua vida.",
+	SET_ANNOUNCE_SILENT = "Fica quieto se você estiver só ou morto, em campos de batalha e quando o jogo fecha o chat para addons, como nos chefes. Nada é enviado depois.",
+	SET_ANNOUNCE_BLOCKED = "O jogo bloqueou a mensagem: o aviso fica desligado até você digitar /reload.",
 	-- O cartão Conselhos (M16.5)
 	SET_ADVICE = "Conselhos",
 	SET_ADVICE_ENABLED = "Conselhos conforme a classe",
@@ -495,7 +509,7 @@ ns.Locale.Register("ptBR", {
 
 	-- A página Info (UI/About.lua)
 	ABOUT_PURPOSE = "Monitor de ameaça, alertas, conselhos e análise de combate para WoW Forever.",
-	ABOUT_PURPOSE2 = "Roda só no seu cliente: nada sai do seu computador.",
+	ABOUT_PURPOSE2 = "Roda só no seu cliente: sem mensagens de addon, sem telemetria, e suas gravações ficam no seu computador.",
 	ABOUT_CREDITS = "Créditos",
 	ABOUT_CREDITS_LINE = "Criado e desenhado por %s. Feito com a guilda italiana %s.",
 	ABOUT_PERMISSION = "O logo de %s é usado com a permissão da guilda.",
@@ -1580,6 +1594,7 @@ ns.Locale.Register("ptBR", {
 	WHY_OFF_ADVICE = "Os conselhos conforme a classe estão desligados. Ligue-os no topo do cartão Conselhos.",
 	WHY_OFF_TACTICS = "Os conselhos táticos estão desligados. Ligue-os logo acima.",
 	WHY_OFF_CURSOR = "A threat perto do cursor está desligada. Ligue-a logo acima.",
+	WHY_OFF_ANNOUNCE = "O aviso está desligado. Ligue-o logo acima.",
 	WHY_OFF_PROXIMITY = "A proximidade de inimigos está desligada. Ligue-a logo acima.",
 	WHY_OFF_REST = "A guarda de descanso está desligada. Ligue-a logo acima.",
 	WHY_OFF_DIRECTION = "O aviso está desligado. Ligue-o logo acima.",

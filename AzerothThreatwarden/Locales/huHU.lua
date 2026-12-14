@@ -382,6 +382,20 @@ ns.Locale.Register("huHU", {
 	SET_SIGNALS_NOTE = "A harcnaplót vagy képességneveket igénylő jelzések nem érhetők el. Lásd a kézikönyvet.",
 	SET_SIGNALS_NEEDS_FOCUS = "A Dungeon Focus kell hozzá",
 	SET_SIGNALS_NEEDS_PULL = "Az átvételig hátralévő idő kell hozzá",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "CC bejelentése",
+	SET_ANNOUNCE_ENABLED = "Szóljon a csoportomnak, ha CC ér",
+	SET_ANNOUNCE_NOTE = "Egy csevegőüzenet minden téged érő CC-ről. Ez az egyetlen, amit az addon olyan helyre ír, ahol mások is olvassák.",
+	SET_ANNOUNCE_CHANNEL = "Csatorna",
+	SET_ANNOUNCE_GROUP = "Csoport vagy raid",
+	SET_ANNOUNCE_SAY = "Mondás",
+	SET_ANNOUNCE_SAY_NOTE = "A \"Mondás\" csak instance-ben működik. Máshol az üzenet a csoportnak vagy raidnek megy.",
+	SET_ANNOUNCE_PLAIN = "Az üzenet: \"%s\"",
+	SET_ANNOUNCE_FULL = "Ha a játék engedi, hogy az addon többet olvasson: \"%s\"",
+	SET_ANNOUNCE_HIDDEN = "A WoW Forever általában elrejti az addonok elől a típust, az időt és az életerődet.",
+	SET_ANNOUNCE_SILENT = "Néma, ha egyedül vagy vagy meghaltál, a csatamezőkön, és amikor a játék lezárja a csevegést az addonok előtt, például bossoknál. Utólag semmi nem megy ki.",
+	SET_ANNOUNCE_BLOCKED = "A játék letiltotta az üzenetet: a bejelentés ki van kapcsolva, amíg be nem írod: /reload.",
 	-- The Advice card (M16.5, SPEC-04 §9.7, switch `classadvice`)
 	SET_ADVICE = "Tanácsok",
 	SET_ADVICE_ENABLED = "Kasztra szabott tanácsok",
@@ -495,7 +509,7 @@ ns.Locale.Register("huHU", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "Fenyegetésfigyelő, riasztások, tanácsok és harcelemzés a WoW Foreverhez.",
-	ABOUT_PURPOSE2 = "Csak a kliensedben fut: semmi nem hagyja el a számítógépedet.",
+	ABOUT_PURPOSE2 = "Csak a kliensedben fut: nincs addonüzenet, nincs telemetria, a felvételeid a számítógépeden maradnak.",
 	ABOUT_CREDITS = "Közreműködők",
 	ABOUT_CREDITS_LINE = "Készítette és tervezte: %s. Az olasz céhhel közösen készült: %s.",
 	ABOUT_PERMISSION = "A(z) %s logó a céh engedélyével szerepel.",
@@ -1581,6 +1595,7 @@ ns.Locale.Register("huHU", {
 	WHY_OFF_ADVICE = "A kasztra szabott tanácsok ki vannak kapcsolva. Kapcsold be őket a Tanácsok kártya tetején.",
 	WHY_OFF_TACTICS = "A taktikai tanácsok ki vannak kapcsolva. Kapcsold be őket közvetlenül fent.",
 	WHY_OFF_CURSOR = "A kurzor melletti threat ki van kapcsolva. Kapcsold be közvetlenül fent.",
+	WHY_OFF_ANNOUNCE = "A bejelentés ki van kapcsolva. Kapcsold be közvetlenül fent.",
 	WHY_OFF_PROXIMITY = "Az ellenségek közelsége ki van kapcsolva. Kapcsold be közvetlenül fent.",
 	WHY_OFF_REST = "A pihenőőr ki van kapcsolva. Kapcsold be közvetlenül fent.",
 	WHY_OFF_DIRECTION = "A jelzés ki van kapcsolva. Kapcsold be közvetlenül fent.",

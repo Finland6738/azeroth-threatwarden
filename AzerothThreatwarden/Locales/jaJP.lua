@@ -384,6 +384,20 @@ ns.Locale.Register("jaJP", {
 	SET_SIGNALS_NOTE = "戦闘ログが必要なシグナルや、技の名前を出すシグナルは使えません。マニュアルを参照してください。",
 	SET_SIGNALS_NEEDS_FOCUS = "Dungeon Focus が必要",
 	SET_SIGNALS_NEEDS_PULL = "保持者が変わるまでの時間が必要",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "CC のお知らせ",
+	SET_ANNOUNCE_ENABLED = "CC にかかったらパーティーに知らせる",
+	SET_ANNOUNCE_NOTE = "CC にかかるたびにチャットメッセージを1つ送ります。アドオンが他の人の読めるところに書くのはこれだけです。",
+	SET_ANNOUNCE_CHANNEL = "チャンネル",
+	SET_ANNOUNCE_GROUP = "パーティーまたはレイド",
+	SET_ANNOUNCE_SAY = "発言",
+	SET_ANNOUNCE_SAY_NOTE = "発言はインスタンス内でのみ使えます。それ以外ではパーティーかレイドに送ります。",
+	SET_ANNOUNCE_PLAIN = "メッセージ：「%s」",
+	SET_ANNOUNCE_FULL = "ゲームがアドオンにもっと読ませる場合：「%s」",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever はふつう、タイプと残り時間と体力をアドオンから隠します。",
+	SET_ANNOUNCE_SILENT = "ひとりのときや死亡中、戦場、そしてボス戦のようにゲームがアドオンのチャットを閉じている間は黙ります。後から送ることはありません。",
+	SET_ANNOUNCE_BLOCKED = "ゲームがメッセージをブロックしました：/reload と入力するまでお知らせはオフです。",
 	-- The Advice card (M16.5, SPEC-04 §9.7)
 	SET_ADVICE = "アドバイス",
 	SET_ADVICE_ENABLED = "クラスに合わせたアドバイス",
@@ -497,7 +511,7 @@ ns.Locale.Register("jaJP", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "WoW Forever 用のヘイトモニター、アラート、アドバイス、戦闘分析。",
-	ABOUT_PURPOSE2 = "あなたのクライアントの中だけで動作します：何もパソコンの外に出ません。",
+	ABOUT_PURPOSE2 = "あなたのクライアントの中だけで動作します：アドオンメッセージもテレメトリもなく、記録はパソコンに残ります。",
 	ABOUT_CREDITS = "クレジット",
 	ABOUT_CREDITS_LINE = "制作・デザイン：%s。イタリアのギルド %s と共に制作。",
 	ABOUT_PERMISSION = "%s のロゴはギルドの許可を得て使用しています。",
@@ -1583,6 +1597,7 @@ ns.Locale.Register("jaJP", {
 	WHY_OFF_ADVICE = "クラスに合わせたアドバイスはオフです。「アドバイス」カードの一番上でオンにしてください。",
 	WHY_OFF_TACTICS = "戦術アドバイスはオフです。すぐ上でオンにしてください。",
 	WHY_OFF_CURSOR = "カーソル横の threat はオフです。すぐ上でオンにしてください。",
+	WHY_OFF_ANNOUNCE = "お知らせはオフです。すぐ上でオンにしてください。",
 	WHY_OFF_PROXIMITY = "敵の接近表示はオフです。すぐ上でオンにしてください。",
 	WHY_OFF_REST = "やすみガードはオフです。すぐ上でオンにしてください。",
 	WHY_OFF_DIRECTION = "このお知らせはオフです。すぐ上でオンにしてください。",

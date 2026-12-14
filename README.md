@@ -17,7 +17,8 @@ each mob and by how much, warns you once before you pull aggro, suggests an abil
 your threat on its own enemy nameplates, and records your group fights so you can replay them and see why aggro was
 lost. Every value is labelled as read from the game, calculated, estimated or predicted, and when the game does not give
 a value the addon says *Unknown* instead of guessing. It runs entirely in your client: no network, no addon messages,
-nothing posted in chat.
+nothing posted in chat (one exception, off until you turn it on and coming in `v0.23.0`: a message to your group when
+you are crowd controlled).
 
 [User manual](docs/wiki/Home.md) · [Install](docs/wiki/Installation.md) ·
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/adr/README.md) · [Roadmap](ROADMAP.md) ·
@@ -195,7 +196,7 @@ the choice of the colour of what is on. The one before it, `v0.21.0`, brought Vi
 to enemies built from the game's range answers
 ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Milestones M1 to M22 are built
 and released, and the M0 probe is written. Next on the roadmap is `v0.23.0`: a chat message to your
-group when you are crowd controlled and an alert for damaging ground pools (M24, specified, both off by default), then a
+group when you are crowd controlled and an alert for damaging ground pools (M24, both off by default; the announcement is built, the alert is specified), then a
 Settings switch for every feature (M23); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
 [changelog](CHANGELOG.md).
 
@@ -308,8 +309,10 @@ data*) with its reason. The data model keeps the category next to each value, so
 ### Private by design
 
 No network, no addon messages, nothing posted in chat
-([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)). Recordings stay on your computer and you can delete them;
-data leaves the game only when you copy an export yourself
+([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)). The one exception is an option you turn on yourself, coming in
+`v0.23.0`: one chat message to your group for each crowd control you suffer
+([ADR 0033](docs/adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)). Recordings stay on your computer and you can delete them;
+they leave the game only when you copy an export yourself
 ([ADR 0018](docs/adr/0018-analytics-and-export-are-computed-in-memory-and-leave-only-through-a-copy-box.md)). Even the
 shared call icons need no messages: each player's addon derives the same icon from the mob
 ([ADR 0027](docs/adr/0027-call-icons-are-chosen-from-the-mobs-identity-never-sent.md)).

@@ -92,7 +92,8 @@ Run them without `-I` when lupa is installed with `--user`: isolated mode hides 
 ## 6. What is not accepted
 
 - Code that sends anything outside the game, posts in chat automatically, telemetry or external services
-  ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)).
+  ([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)). The only chat message is the crowd control announcement the
+  player turns on ([ADR 0033](docs/adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)).
 - Values presented as certain when they are estimated, predicted or unknown.
 - Attempts to read secret values or work around the client's restrictions.
 - Files copied from the game client, from Omen or from other addons.

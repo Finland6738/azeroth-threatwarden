@@ -4,7 +4,7 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 48
+local CONTROLS = 50
 
 before_boot(function(M) M.before21 = true end)
 
@@ -12,7 +12,7 @@ before_boot(function(M) M.before21 = true end)
 local function on(M)
 	M.features = { vigilwarden = true, explain = true, plates = true, platethreat = true, callicons = true,
 		classadvice = true, tactics = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
-		restguard = true, clicktarget = true, direction = true, groupdistance = true }
+		restguard = true, clicktarget = true, direction = true, groupdistance = true, ccannounce = true }
 end
 
 local function ATW() return AzerothThreatwarden end
@@ -266,6 +266,20 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		nothingLeftOut(view)
 	end)
 
+	it("says why the announcement's channel and switch are off: the client, then the switch (M24.4)", function()
+		local f, view = open()
+		says({ "announceChannel" }, "WHY_OFF_ANNOUNCE")
+		falsy(Settings().IsOff(entry("announceEnabled").control))
+		set("account.settings.announce.enabled", true)
+		view:Refresh()
+		falsy(Settings().IsOff(entry("announceChannel").control))
+		ATW().Compat.api["chat.Send"] = { state = "missing" }
+		view:Refresh()
+		says({ "announceEnabled", "announceChannel" }, "WHY_OFF_CLIENT")
+		truthy(f.announceWarn:IsShown())
+		nothingLeftOut(view)
+	end)
+
 	it("says why the icon cannot flash: the client, then the alerts", function()
 		set("account.settings.alerts.enabled", false)
 		local _, view = open()
@@ -291,11 +305,11 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		open()
 		local lines = Why().DebugLines()
 		eq(#lines, 1)
-		contains(lines[1], "explain: 48 controls registered,")
+		contains(lines[1], "explain: 50 controls registered,")
 		contains(lines[1], "0 without a reason")
 		local all = table.concat(ATW().Vigil.DebugLines(), "\n")
 		contains(all, "part explain: on")
-		contains(all, "explain: 48 controls registered")
+		contains(all, "explain: 50 controls registered")
 	end)
 
 	it("has its switch on the Vigilwarden card, and stops with it", function()

@@ -12,7 +12,7 @@ and none where the chat is closed, and one alert for each run of hits; no secret
 else ever reaches the chat; with the options or the switches off neither costs anything. No budget is raised.
 
 *State (2026-12-14): specified (M24.1); *Reset settings* cheaper (M24.2); the announcement's data and chat built behind
-`ccannounce`, off, without its card (M24.3). The pool alert is not built.*
+`ccannounce`, off (M24.3), and its card (M24.4). The pool alert is not built.*
 
 | Part | Verdict of M24.1 |
 |---|---|
@@ -116,10 +116,14 @@ before), and every step that adds a setting keeps it. Turning the plates on with
   25 languages; the texts that say *nothing is posted in chat* (README, wiki *Privacy and Data*, *Home*, *Alerts and Coach*,
   CurseForge, `docs/ARCHITECTURE.md`), the wiki page *Settings*; the preview from the real files.
 - Done when:
-  - [ ] The card says that others will read the message and shows it in the chosen language; every text of the repository
+  - [x] The card says that others will read the message and shows it in the chosen language; every text of the repository
     about the chat is true with the option on and off; *Reset settings* stays under the limit of M24.2.
 - Tests: the additions of SPEC-12 §3.3.
 - Real client: the card in two languages, with the keyboard; the message in a language with another script.
+- *Done (2026-12-14):* the card after *Signals*, only with `ccannounce` (still off), with both messages taken from
+  `ControlNotice.Compose`, the line of `Reason()` and the two disabled controls explained by Vigilwarden; thirteen new keys
+  in the 25 languages and `ABOUT_PURPOSE2` and the TOC notes reworded; README, manual, CurseForge page, architecture and
+  contributing guide name the one exception. Nothing verified in the game.
 
 ### M24.5 — The pool alert: data
 - Branch: `step/m24-5-pool-watch`

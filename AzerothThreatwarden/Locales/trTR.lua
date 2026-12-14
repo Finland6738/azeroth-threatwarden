@@ -383,6 +383,20 @@ ns.Locale.Register("trTR", {
 	SET_SIGNALS_NOTE = "Savaş günlüğü veya yetenek adları gerektiren sinyaller kullanılamaz. Kılavuza bak.",
 	SET_SIGNALS_NEEDS_FOCUS = "Dungeon Focus gerekir",
 	SET_SIGNALS_NEEDS_PULL = "Devralma süresi gerekir",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "CC duyurusu",
+	SET_ANNOUNCE_ENABLED = "CC yediğimde grubuma haber ver",
+	SET_ANNOUNCE_NOTE = "Yediğin her CC için bir sohbet mesajı. Eklentinin başkalarının okuyabileceği yere yazdığı tek şey budur.",
+	SET_ANNOUNCE_CHANNEL = "Kanal",
+	SET_ANNOUNCE_GROUP = "Grup veya raid",
+	SET_ANNOUNCE_SAY = "Söyle",
+	SET_ANNOUNCE_SAY_NOTE = "Söyle yalnızca zindan ve raid içinde çalışır. Başka yerde mesaj grubuna veya raidine gider.",
+	SET_ANNOUNCE_PLAIN = "Mesaj: “%s”",
+	SET_ANNOUNCE_FULL = "Oyun eklentinin daha fazlasını okumasına izin verdiğinde: “%s”",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever genelde türü, süreyi ve canını eklentilerden gizler.",
+	SET_ANNOUNCE_SILENT = "Yalnızken ya da ölüyken, savaş alanlarında ve oyun sohbeti eklentilere kapattığında (boss dövüşleri gibi) susar. Sonradan hiçbir şey gönderilmez.",
+	SET_ANNOUNCE_BLOCKED = "Oyun mesajı engelledi: sen /reload yazana kadar duyuru kapalı.",
 	-- The Advice card (M16.5, SPEC-04 §9.7, switch `classadvice`)
 	SET_ADVICE = "Tavsiye",
 	SET_ADVICE_ENABLED = "Sınıfa göre tavsiye",
@@ -496,7 +510,7 @@ ns.Locale.Register("trTR", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "WoW Forever için tehdit izleme, uyarılar, tavsiyeler ve savaş analizi.",
-	ABOUT_PURPOSE2 = "Yalnızca istemcinde çalışır: hiçbir şey bilgisayarından çıkmaz.",
+	ABOUT_PURPOSE2 = "Yalnızca istemcinde çalışır: eklenti mesajı yok, telemetri yok, kayıtların bilgisayarında kalır.",
 	ABOUT_CREDITS = "Emeği geçenler",
 	ABOUT_CREDITS_LINE = "Yaratan ve tasarlayan: %s. İtalyan loncası ile birlikte yapıldı: %s.",
 	ABOUT_PERMISSION = "%s logosu loncanın izniyle kullanılıyor.",
@@ -1582,6 +1596,7 @@ ns.Locale.Register("trTR", {
 	WHY_OFF_ADVICE = "Sınıfa göre tavsiye kapalı. Tavsiye kartının en üstünden aç.",
 	WHY_OFF_TACTICS = "Taktik tavsiye kapalı. Hemen yukarıdan aç.",
 	WHY_OFF_CURSOR = "İmlecin yanındaki threat kapalı. Hemen yukarıdan aç.",
+	WHY_OFF_ANNOUNCE = "Duyuru kapalı. Hemen yukarıdan aç.",
 	WHY_OFF_PROXIMITY = "Düşman yakınlığı kapalı. Hemen yukarıdan aç.",
 	WHY_OFF_REST = "Dinlenme nöbeti kapalı. Hemen yukarıdan aç.",
 	WHY_OFF_DIRECTION = "İpucu kapalı. Hemen yukarıdan aç.",

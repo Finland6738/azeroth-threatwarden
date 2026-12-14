@@ -12,8 +12,10 @@
 | an ability icon after the advice | an ability your character knows that can help | use it if it is ready: the game's cooldown is on the icon |
 
 A **warning** when a risk begins, and one short **piece of advice** with its reason. Both appear in a strip of the
-[[Threat Monitor|Threat-Monitor]] tab, between the header of the enemy and the list. Nothing is ever written in chat,
-yours included, and the addon never opens its window to show you an alert.
+[[Threat Monitor|Threat-Monitor]] tab, between the header of the enemy and the list. Alerts and advice are never written
+in chat, yours included, and the addon never opens its window to show you an alert. (The only chat message of the addon
+is a separate option, off by default and not available yet: the
+[[crowd control announcement|Settings#crowd-control-announcement]].)
 
 ## The strip
 
@@ -95,7 +97,7 @@ By default the alerts speak only about the enemy the monitor follows. Turn on **
 - The same mob waits the cooldown; the alerts about others come at most one every 3 seconds, the most serious first.
   The mute and the muted units apply, and a tank is never told about being close to pulling.
 - With the window closed they reach you only while the **sound** is on.
-- Nothing is written in chat and nothing of them is recorded: reports and replay hold the monitored enemy only.
+- These alerts are not written in chat and nothing of them is recorded: reports and replay hold the monitored enemy only.
 
 ## The Coach
 

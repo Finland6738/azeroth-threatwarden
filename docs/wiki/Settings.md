@@ -16,6 +16,7 @@ saved as you make it. It applies **at once**, except the font (complete after yo
 | [Monitor](#monitor), [Dungeon Focus](#dungeon-focus), [Heatmap](#heatmap) | thresholds, reading rate, order, other mobs, tints |
 | [Plateswarden](#plateswarden) | the addon's nameplates, threat on them, advice and call icons |
 | [Alerts](#alerts), [Signals](#signals), [Advice](#advice) | warnings, sounds, the Coach and its tips |
+| [Crowd control announcement](#crowd-control-announcement) | a chat message to your group (not available yet) |
 | [Recording](#recording), [Reset](#reset) | what is recorded, limits, and going back to the defaults |
 
 ## The Settings window
@@ -369,6 +370,33 @@ role does not use keeps its value for when your role changes. *Needs Time-to-Pul
 switch says why a tip cannot show (the first two need the Dungeon Focus; the first also needs Time-to-Pull). With the
 Threat Coach off the switches stay visible but inactive. The note under them says that signals that would need the
 combat log or name abilities are not available. The profile's *Reset to preset* puts all three back on.
+
+## Crowd control announcement
+
+> **Not available yet.** The card is switched off in the released versions, so you do not see it. It arrives with
+> `v0.23.0`, and the announcement stays off until you turn it on.
+
+This is the one option of the addon that writes where **other players read**. With it on, each crowd control (stun,
+fear, root and the like) you suffer gives one chat message, under your name. The setting is for the whole account, not
+part of the role profiles, and *Reset settings* turns it off again.
+
+![The card of the crowd control announcement, theme Nebula](../specs/mockups/previews/settings-announce-nebula.webp)
+
+*Design preview, not a screenshot.*
+
+| Option | What it does | Default |
+|---|---|---|
+| Tell my group when I am crowd controlled | turns the announcement on | off |
+| Channel | *Party or raid*, or *Say*. *Say* works only inside instances; elsewhere the message goes to your party or raid | Party or raid |
+
+The card shows the message as others will read it: *I am crowd controlled*. A longer form with the type, your health
+and the time left (*…: stunned, health 62%, 4 s left*) is used only when the game lets an addon read them; WoW Forever
+normally hides all three, so expect the short sentence. It is written in the language of the addon.
+
+**It says nothing** when you are alone or dead, in battlegrounds and arenas, during the demo, and while the game closes
+the chat to addons, as in boss fights. What could not be said at once is never sent later. If the game blocks a
+message, the card says so and the announcement stays off until you type `/reload`. Where the game has no chat for
+addons, the card says *This game client does not offer it*.
 
 ## Advice
 

@@ -382,6 +382,20 @@ ns.Locale.Register("itIT", {
 	SET_SIGNALS_NOTE = "I segnali che richiederebbero il combat log o nominerebbero le abilità non ci sono. Vedi il manuale.",
 	SET_SIGNALS_NEEDS_FOCUS = "Serve il Dungeon Focus",
 	SET_SIGNALS_NEEDS_PULL = "Serve il Time-to-Pull",
+
+	-- La card dell'annuncio dei CC (SPEC-12 §1.8)
+	SET_ANNOUNCE = "Annuncio dei CC",
+	SET_ANNOUNCE_ENABLED = "Avvisa il gruppo quando subisco un CC",
+	SET_ANNOUNCE_NOTE = "Un messaggio in chat per ogni CC che subisci: stordimento, paura, radice e simili. È l'unica cosa che l'addon scrive dove altri possono leggerla.",
+	SET_ANNOUNCE_CHANNEL = "Canale",
+	SET_ANNOUNCE_GROUP = "Gruppo o raid",
+	SET_ANNOUNCE_SAY = "Dire",
+	SET_ANNOUNCE_SAY_NOTE = "Dire funziona solo nelle istanze. Altrove il messaggio va al gruppo o al raid.",
+	SET_ANNOUNCE_PLAIN = "Il messaggio: \"%s\"",
+	SET_ANNOUNCE_FULL = "Quando il gioco lascia leggere di più: \"%s\"",
+	SET_ANNOUNCE_HIDDEN = "Di solito WoW Forever nasconde agli addon il tipo, il tempo e la tua vita.",
+	SET_ANNOUNCE_SILENT = "Tace da soli, da morti, nei campi di battaglia e quando il gioco chiude la chat agli addon, come con i boss. Nulla parte dopo.",
+	SET_ANNOUNCE_BLOCKED = "Il gioco ha bloccato il messaggio: l'annuncio è spento finché non scrivi /reload.",
 	-- The Advice card (M16.5, SPEC-04 §9.7, switch `classadvice`)
 	SET_ADVICE = "Consigli",
 	SET_ADVICE_ENABLED = "Consigli per la tua classe",
@@ -495,7 +509,7 @@ ns.Locale.Register("itIT", {
 
 	-- La pagina Info (UI/About.lua)
 	ABOUT_PURPOSE = "Monitor della threat, avvisi, consigli e analisi dei combattimenti per WoW Forever.",
-	ABOUT_PURPOSE2 = "Funziona solo nel tuo client: nulla esce dal tuo computer.",
+	ABOUT_PURPOSE2 = "Funziona solo nel tuo client: nessun messaggio fra addon, nessuna telemetria e le registrazioni restano sul tuo computer.",
 	ABOUT_CREDITS = "Crediti",
 	ABOUT_CREDITS_LINE = "Creato e progettato da %s. Realizzato con la gilda italiana %s.",
 	ABOUT_PERMISSION = "Il logo di %s è usato con il permesso della gilda.",
@@ -1580,6 +1594,7 @@ ns.Locale.Register("itIT", {
 	WHY_OFF_ADVICE = "I consigli per classe sono spenti. Accendili in cima alla card Consigli.",
 	WHY_OFF_TACTICS = "I consigli tattici sono spenti. Accendili qui sopra.",
 	WHY_OFF_CURSOR = "La threat vicino al cursore è spenta. Accendila qui sopra.",
+	WHY_OFF_ANNOUNCE = "L'annuncio è spento. Accendilo qui sopra.",
 	WHY_OFF_PROXIMITY = "La vicinanza dei nemici è spenta. Accendila qui sopra.",
 	WHY_OFF_REST = "La guardia del riposo è spenta. Accendila qui sopra.",
 	WHY_OFF_DIRECTION = "L'avviso è spento. Accendilo qui sopra.",

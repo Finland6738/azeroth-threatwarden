@@ -5,7 +5,8 @@
 -- Changes: the cards are Threatwarden's own (Appearance, Language, Profile while the `profiles` switch is on (SPEC-07
 -- §4.6), Window, Combat view while zero-clutter is on (SPEC-03 §7.7: it takes over *When the window shows* from the
 -- Monitor card), Monitor while the `monitor` switch is on,
--- Alerts while the `alerts` switch is on (SPEC-04 §4.2, its Coach switch with `coach`), Signals, Advice while the `classadvice` and `coach` switches are on (SPEC-04 §9.7), Recording while the
+-- Alerts while the `alerts` switch is on (SPEC-04 §4.2, its Coach switch with `coach`), Signals, Crowd control
+-- announcement while the `ccannounce` switch is on (SPEC-12 §1.8), Advice while the `classadvice` and `coach` switches are on (SPEC-04 §9.7), Recording while the
 -- `recording` switch is on (SPEC-05 §3.6), Heatmap while the `heatmap` switch is on (SPEC-07 §3.5), Vigilwarden while the
 -- `vigilwarden` switch is on (SPEC-11 §3.3), Reset; every control a card can disable is registered with View.Disables
 -- (SPEC-11 §3.6);
@@ -68,6 +69,7 @@ local function vigilOn() return ns.Features ~= nil and ns.Features.On("vigilward
 local function recordingOn() return ns.Features ~= nil and ns.Features.On("recording") end
 local function focusOn() return ns.Features ~= nil and ns.Features.On("multitarget") end
 local function heatmapOn() return ns.Features ~= nil and ns.Features.On("heatmap") end
+local function announceOn() return ns.Features ~= nil and ns.Features.On("ccannounce") and ns.ControlNotice ~= nil end
 local function accessibilityOn() return ns.Features ~= nil and ns.Features.On("accessibility") end
 -- the Profile card: the `profiles` switch was on at login (Data/Profiles.lua registered its events)
 local function profilesOn() return ns.Profiles ~= nil and ns.Profiles.Enabled() end
@@ -1495,6 +1497,67 @@ local function refreshSignals(f)
 	f.sigNeedsFocus:SetShown(not focusOn())
 end
 
+local ANNOUNCE = "account.settings.announce."
+
+-- A line in `warn` with the icon of old data (ST-02: never colour alone): the game blocked the message, or has no chat
+-- for addons. A frame, so that the card stacks it like its other items.
+local function warnLine(card)
+	local line = CreateFrame("Frame", nil, card)
+	line.icon = line:CreateTexture(nil, "ARTWORK")
+	line.icon:SetTexture(Assets.textures.icons.path)
+	line.icon:SetTexCoord(Assets.IconCoords("stale"))
+	line.icon:SetSize(12, 12)
+	line.icon:SetPoint("TOPLEFT", line, "TOPLEFT", 0, -1)
+	Theme.Tint(line.icon, "warn")
+	line.text = Widgets.Text(line, "Small", "warn", "LEFT")
+	line.text:SetWordWrap(true)
+	line.text:SetPoint("TOPLEFT", line, "TOPLEFT", 18, 0)
+	function line:Reflow(inner)
+		self.text:SetWidth(inner - 18)
+		self:SetHeight(max(14, self.text:GetStringHeight()))
+	end
+	return card:Add(line, 8, { stretch = true })
+end
+
+-- The *Crowd control announcement* card (M24.4, SPEC-12 §1.8; ADR 0033), after *Signals*, only with the `ccannounce`
+-- switch: the one setting of the addon that writes where other players read. It says so, shows the message as they will
+-- read it (both forms from Data/ControlNotice.lua, the only place of those words) and when nothing is sent. Per account,
+-- not in the role profiles.
+local function buildAnnounce(view, f, page)
+	local CN = ns.ControlNotice
+	local card = View.StackCard(page.frame)
+	View.CardText(card, "H2", "text-1", L["SET_ANNOUNCE"], 0)
+	f.announceEnabled = switch(view, card, ANNOUNCE .. "enabled", L["SET_ANNOUNCE_ENABLED"])
+	View.CardText(card, "Small", "text-3", L["SET_ANNOUNCE_NOTE"], 2)
+	f.announceChannel = segment(view, card, ANNOUNCE .. "channel", L["SET_ANNOUNCE_CHANNEL"],
+		{ { id = "group", text = L["SET_ANNOUNCE_GROUP"] }, { id = "say", text = L["SET_ANNOUNCE_SAY"] } })
+	View.CardText(card, "Small", "text-3", L["SET_ANNOUNCE_SAY_NOTE"], 2)
+	f.announcePlain = View.CardText(card, "Body", "text-1", L["SET_ANNOUNCE_PLAIN"]:format(CN.Compose()), 12)
+	-- the full form is an example of what the game normally hides (the next line says so), never what to expect
+	f.announceFull = View.CardText(card, "Small", "text-3", L["SET_ANNOUNCE_FULL"]:format(CN.Compose("STUN", 62, 4)), 4)
+	View.CardText(card, "Small", "text-3", L["SET_ANNOUNCE_HIDDEN"], 2)
+	View.CardText(card, "Small", "text-3", L["SET_ANNOUNCE_SILENT"], 12)
+	f.announceWarn = warnLine(card)
+	View.Disables("announceEnabled", f.announceEnabled.control, f.announceEnabled)
+	View.Disables("announceChannel", f.announceChannel.control, f.announceChannel)
+	statusLine(card)
+	return card
+end
+
+-- ControlNotice.Reason() has no event of its own (SPEC-12 §1.7): read each time the page is drawn.
+local function refreshAnnounce(f)
+	local defaults = ns.Config.ANNOUNCE_DEFAULTS
+	local enabled = get(ANNOUNCE .. "enabled") == true
+	local why = ns.ControlNotice.Reason()
+	f.announceEnabled.control:SetOn(enabled, true)
+	f.announceEnabled.control:SetEnabled(why ~= "client")
+	f.announceChannel.control:Select(get(ANNOUNCE .. "channel") or defaults.channel)
+	f.announceChannel.control:SetEnabled(why ~= "client" and enabled)
+	local line = why == "blocked" and "SET_ANNOUNCE_BLOCKED" or why == "client" and "WHY_OFF_CLIENT" or nil
+	f.announceWarn.text:SetText(line and L[line] or "")
+	f.announceWarn:SetShown(line ~= nil)
+end
+
 local ADVICE = "account.settings.advice."
 local ADVICE_KINDS = { "drop", "lower", "taunt", "protect" }
 local TACTICS = "account.settings.tactics."
@@ -1775,6 +1838,7 @@ local function refreshSettings(view, f)
 	if f.vigilEnabled then refreshVigil(f) end
 	if f.cooldown then refreshAlerts(f) end
 	if f.sigDrop then refreshSignals(f) end
+	if f.announceEnabled then refreshAnnounce(f) end
 	if f.advEnabled then refreshAdvice(f) end
 	if f.when then refreshRecording(f) end
 
@@ -1829,6 +1893,10 @@ local function buildSettingsPage(holder, view)
 	if alertsOn() and coachOn() and signalsOn() then
 		f.signalsCard = buildSignals(view, f, page)
 		page.cards[#page.cards + 1] = f.signalsCard
+	end
+	if announceOn() then
+		f.announceCard = buildAnnounce(view, f, page)
+		page.cards[#page.cards + 1] = f.announceCard
 	end
 	if alertsOn() and coachOn() and adviceOn() then
 		f.adviceCard = buildAdvice(view, f, page)

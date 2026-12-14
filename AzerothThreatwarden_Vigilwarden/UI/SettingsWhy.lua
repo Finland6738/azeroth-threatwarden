@@ -49,6 +49,8 @@ local function groupOff() return get("account.settings.vigil.group.enabled") ~= 
 local function noCamera()
 	return noRanges() or ns.Compat.ApiState("plates.BehindCamera") == ns.Compat.MISSING
 end
+local function noAnnounce() return ns.ControlNotice.Reason() == "client" end
+local function announceOff() return get("account.settings.announce.enabled") ~= true end
 local function noFlash() return ns.Compat.ApiState("ui.FlashClientIcon") == ns.Compat.MISSING end
 
 local Why = {}
@@ -77,6 +79,8 @@ add({ "tac_interrupt", "tac_control", "tac_weaken", "tac_strip", "tac_toTank" },
 	{ COACH, ADVICE, { "WHY_OFF_TACTICS", tacticsOff } })
 add({ "deleteAll" }, { { "WHY_OFF_READ_ONLY", accountReadOnly } })
 add({ "cursorX", "cursorY", "cursorSize", "cursorOpacity" }, { { "WHY_OFF_CURSOR", cursorOff } })
+add({ "announceEnabled" }, { { "WHY_OFF_CLIENT", noAnnounce } })
+add({ "announceChannel" }, { { "WHY_OFF_CLIENT", noAnnounce }, { "WHY_OFF_ANNOUNCE", announceOff } })
 add({ "near" }, { { "WHY_OFF_CLIENT", noRanges } })
 add({ "nearSolo", "nearOffset", "nearSound", "nearGhost", "rest", "click" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_PROXIMITY", proximityOff } })

@@ -144,7 +144,7 @@ state. It needs the proximity of this module to be on.
 It needs Azeroth Threatwarden of the **same version**: a Vigilwarden of another version does nothing, and both the card
 and `/atw vw` say so. Azeroth Threatwarden works the same without it.
 
-Like the rest of the addon, it stays on your computer: no network, no messages to other players, nothing posted in chat
+Vigilwarden stays on your computer: no network, no messages to other players, and it posts nothing in chat
 ([[Privacy and Data|Privacy-and-Data]]).
 
 ## Enemy behind the camera

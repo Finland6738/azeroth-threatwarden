@@ -383,6 +383,20 @@ ns.Locale.Register("koKR", {
 	SET_SIGNALS_NOTE = "전투 기록이 필요하거나 기술 이름을 말해야 하는 신호는 사용할 수 없습니다. 설명서를 참고하세요.",
 	SET_SIGNALS_NEEDS_FOCUS = "Dungeon Focus 필요",
 	SET_SIGNALS_NEEDS_PULL = "가져가기까지 시간 필요",
+
+	-- The card of the crowd control announcement (SPEC-12 §1.8)
+	SET_ANNOUNCE = "군중 제어(CC) 알림",
+	SET_ANNOUNCE_ENABLED = "CC에 걸리면 파티에 알리기",
+	SET_ANNOUNCE_NOTE = "CC에 걸릴 때마다 채팅 메시지 하나를 보냅니다. 애드온이 다른 사람이 읽을 수 있는 곳에 쓰는 것은 이것뿐입니다.",
+	SET_ANNOUNCE_CHANNEL = "채널",
+	SET_ANNOUNCE_GROUP = "파티 또는 공격대",
+	SET_ANNOUNCE_SAY = "일반 대화",
+	SET_ANNOUNCE_SAY_NOTE = "일반 대화는 인스턴스 안에서만 작동합니다. 그 밖의 곳에서는 파티나 공격대로 보냅니다.",
+	SET_ANNOUNCE_PLAIN = "메시지: \"%s\"",
+	SET_ANNOUNCE_FULL = "게임이 애드온에게 더 읽게 해 줄 때: \"%s\"",
+	SET_ANNOUNCE_HIDDEN = "WoW Forever는 보통 종류, 남은 시간, 생명력을 애드온에게 숨깁니다.",
+	SET_ANNOUNCE_SILENT = "혼자이거나 죽었을 때, 전장에서, 그리고 보스전처럼 게임이 애드온 채팅을 막을 때는 조용합니다. 나중에 보내지 않습니다.",
+	SET_ANNOUNCE_BLOCKED = "게임이 메시지를 차단했습니다: /reload를 입력할 때까지 알림이 꺼집니다.",
 	-- The Advice card (M16.5, SPEC-04 §9.7)
 	SET_ADVICE = "조언",
 	SET_ADVICE_ENABLED = "직업별 조언",
@@ -496,7 +510,7 @@ ns.Locale.Register("koKR", {
 
 	-- The Info page (UI/About.lua)
 	ABOUT_PURPOSE = "WoW Forever용 위협 모니터, 경보, 조언, 전투 분석.",
-	ABOUT_PURPOSE2 = "클라이언트 안에서만 작동합니다: 아무것도 컴퓨터 밖으로 나가지 않습니다.",
+	ABOUT_PURPOSE2 = "클라이언트 안에서만 작동합니다: 애드온 메시지도 원격 측정도 없고, 기록은 컴퓨터에 남습니다.",
 	ABOUT_CREDITS = "제작진",
 	ABOUT_CREDITS_LINE = "제작 및 디자인: %s. 이탈리아 길드 %s와(과) 함께 만들었습니다.",
 	ABOUT_PERMISSION = "%s 로고는 길드의 허락을 받아 사용합니다.",
@@ -1582,6 +1596,7 @@ ns.Locale.Register("koKR", {
 	WHY_OFF_ADVICE = "직업별 조언이 꺼져 있습니다. 조언 카드 맨 위에서 켜세요.",
 	WHY_OFF_TACTICS = "전술 조언이 꺼져 있습니다. 바로 위에서 켜세요.",
 	WHY_OFF_CURSOR = "커서 옆 threat가 꺼져 있습니다. 바로 위에서 켜세요.",
+	WHY_OFF_ANNOUNCE = "알림이 꺼져 있습니다. 바로 위에서 켜세요.",
 	WHY_OFF_PROXIMITY = "적 근접 표시가 꺼져 있습니다. 바로 위에서 켜세요.",
 	WHY_OFF_REST = "휴식 경계가 꺼져 있습니다. 바로 위에서 켜세요.",
 	WHY_OFF_DIRECTION = "알림이 꺼져 있습니다. 바로 위에서 켜세요.",

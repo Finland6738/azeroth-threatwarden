@@ -26,7 +26,7 @@ says what is available, missing or secret; the **Scanner** reads threat on event
 **Model** turns readings into records that carry their reliability category; **ThreatState** decides SAFE, WARNING,
 DANGER or UNKNOWN; the **views**, **Alerts** and the **Recorder** listen on the internal **Bus**. Beside them, the
 **plate registry** follows the visible nameplates, and the **Plateswarden** module addon draws its own plates from it.
-Nothing leaves the computer.
+Nothing leaves the computer, except the one chat message below, if the player asks for it.
 
 ```mermaid
 flowchart LR
@@ -108,7 +108,8 @@ Principles everything else rests on:
 - **One door to the game** (ARC-02): only `Core/Compat.lua` calls the client; no `UI/` file does (a test checks it).
 - **A missing API switches a function off, not the addon** (ARC-10).
 - **Local only** ([ADR 0001](adr/0001-local-only-addon-no-network.md)): no network, no addon messages, nothing posted
-  in chat.
+  in chat. One exception ([ADR 0033](adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)): the crowd
+  control announcement of `Data/ControlNotice.lua`, off until the player turns it on.
 - **A release never carries half a feature** ([ADR 0014](adr/0014-one-version-per-milestone-and-feature-switches.md)):
   later parts stay behind `Core/Features.lua`.
 
