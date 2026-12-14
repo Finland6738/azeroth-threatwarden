@@ -307,14 +307,14 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 		.. "tank questions of M15.2, the spells of M16.3, the tactical reads of M17.3, the game's fonts of M19.2, the signs of M20.2, the icon flash of M20.6 and the range questions "
 		.. "of M21.3 and the level range of M21.4, the resting place of M21.5, the ghost of M21.6 and the absence, movement and "
 		.. "stealth of M21.7, the drivers of the target buttons of M21.8 and the two questions of the hint behind the camera of M22.3 and the position and the connection of a group member "
-		.. "of M22.4",
+		.. "of M22.4 and the crowd control announcement of M24.3",
 		function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 122, "120 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+		eq(count, 129, "127 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
 			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3, 97 before the surnames, "
 			.. "101 before M19.2, 102 before M20.2, 105 before M20.6, 106 before M21.3, 111 before M21.4, 112 before M21.5, "
-			.. "113 before M21.6, 114 before M21.7, 117 before M21.8, 118 before M22.3, 120 before M22.4)")
+			.. "113 before M21.6, 114 before M21.7, 117 before M21.8, 118 before M22.3, 120 before M22.4, 122 before M24.3)")
 	end)
 end)
 
@@ -426,7 +426,12 @@ describe("the nameplates (M14.3, SPEC-10 NP-02, NP-04; ADR 0023)", function()
 		local _, scripts = compat:gsub("HookScript", "")
 		eq(scripts, 1, "one HookScript in Compat")
 		truthy(raw:find('pcall(unitFrame.HookScript, unitFrame, "OnShow", guard)', 1, true))
-		for _, name in ipairs({ "SetParent", "ClearAllPoints", "UnregisterAllEvents", "SetScript" }) do
+		-- the one SetScript of Compat is on its own frame of the unit events (Compat.UnitEvent, M24.3)
+		local _, own = raw:gsub('\n\t\tframe:SetScript%("OnEvent", onUnitEvent%)\n', "")
+		local _, all = compat:gsub("SetScript", "")
+		eq(own, 1)
+		eq(all, 1, "one SetScript in Compat")
+		for _, name in ipairs({ "SetParent", "ClearAllPoints", "UnregisterAllEvents" }) do
 			falsy(compat:find(":" .. name, 1, true) or compat:find("." .. name .. ",", 1, true), "Compat calls " .. name)
 		end
 		-- the view names no game frame method but on its own frames, and never the unit frame
@@ -561,6 +566,135 @@ end
 			local found = table.concat(positionProblems(case[3] or COMPAT, case[2]), "; ")
 			truthy(found:find(case[1], 1, true), ("case %d: %s, got: %s"):format(i, case[1], found))
 		end
+	end)
+end)
+
+-- The chat other players read (ADR 0001, ADR 0033 point 7, SPEC-12 §1.7): one door, one caller. `SendChatMessage` is named
+-- only by Core/Compat.lua, in the entry chat.Send of Compat.APIS, in Chat.Send and in Chat.IsSend (which only compares a
+-- name); Chat.Send refuses every channel but the three before anything else; Compat.Chat is used only by
+-- Data/ControlNotice.lua, which calls Chat.Send once, with a text made of its own locale keys. No other way to reach
+-- another player (addon messages, whispers, mail, the chat box) is named anywhere. Returns what breaks this in a source.
+local CHAT_NAMES = { "SendAddonMessage", "RegisterAddonMessagePrefix", "BNSend", "SendMail", "SendText", "C_Club", "C_GuildInfo",
+	"ChatFrame_", "ChatEdit_", "ChatFrameUtil", "ChatThrottleLib", "AceComm", "JoinChannelByName", "JoinTemporaryChannel", "InviteUnit",
+	"DoEmote", "PerformEmote", "SendSystemMessage" }
+local SEND_GUARD = '^function Chat%.Send%(text, channel%)%s*if IsSecret%(channel%) or type%(channel%) ~= "string" or not '
+	.. 'Chat%.CHANNELS%[channel%] then return nil, "channel" end\n'
+local function chatProblems(file, source)
+	local code, found = codeOnly(source, true), {}
+	local function count(text, pattern) return select(2, text:gsub(pattern, "")) end
+	for _, name in ipairs(CHAT_NAMES) do
+		if code:find(name, 1, true) then found[#found + 1] = "names " .. name end
+	end
+	if file == ADDON .. "Core/Compat.lua" then
+		local named = count(code, "SendChatMessage")
+		if named == 0 then return found end
+		local lines = "\n" .. code
+		local send = lines:match("\n(function Chat%.Send%(.-\nend)\n") or ""
+		local is = lines:match("\n(function Chat%.IsSend%(.-\nend)\n") or ""
+		local entries = count(code, '{ id = "chat%.Send", paths = { "C_ChatInfo%.SendChatMessage" }')
+		if entries + count(send, "SendChatMessage") + count(is, "SendChatMessage") ~= named then
+			found[#found + 1] = "SendChatMessage named outside Chat.Send"
+		end
+		if count(code, "function Chat%.Send%(") ~= 1 or not send:find(SEND_GUARD) then
+			found[#found + 1] = "Chat.Send does not start by refusing every other channel"
+		end
+		if count(send, "pcall%(fn, text, channel%)") ~= 1 or count(send, "[^%w_]fn%(") ~= 0 or count(is, "pcall") ~= 0 then
+			found[#found + 1] = "the call is not the one of Chat.Send"
+		end
+		if count(code, "CHANNELS") ~= 2
+			or not code:find("\nChat.CHANNELS = { PARTY = true, RAID = true, SAY = true }", 1, true) then
+			found[#found + 1] = "the channels are not the three"
+		end
+		if not code:find("if text:find(\"[%z\\1-\\31\\127|]\") then return nil, \"unsafe\" end", 1, true) then
+			found[#found + 1] = "links and control characters are not refused"
+		end
+		return found
+	end
+	if code:find("SendChatMessage", 1, true) then found[#found + 1] = "SendChatMessage named outside Core/Compat.lua" end
+	if code:find("C_ChatInfo", 1, true) then found[#found + 1] = "C_ChatInfo named outside Core/Compat.lua" end
+	local uses = code:find("[%.:]Chat%f[^%w_]") or code:find("[\"']Chat[\"']")
+	if file ~= ADDON .. "Data/ControlNotice.lua" then
+		if uses then found[#found + 1] = "Compat.Chat used outside Data/ControlNotice.lua" end
+		return found
+	end
+	if count(code, "Chat%.Send%f[^%w_]") ~= 1 or count(code, "Chat%.Send%(text, channel%)") ~= 1 then
+		found[#found + 1] = "not one call of Chat.Send(text, channel)"
+	end
+	if count(code, "local text = write%(best%.word, best%.health, best%.left%)") ~= 1 then
+		found[#found + 1] = "the text is not the one of the specification"
+	end
+	for key in code:gmatch("[^%w_]L%.([%w_]+)") do
+		if not key:find("^CC_SAY") then found[#found + 1] = "the text uses " .. key end
+	end
+	return found
+end
+
+describe("the chat others read (M24.3, SPEC-12 CN-01, ADR 0033)", function()
+	local COMPAT, NOTICE = ADDON .. "Core/Compat.lua", ADDON .. "Data/ControlNotice.lua"
+
+	it("has one door, Compat.Chat.Send, and one caller, Data/ControlNotice.lua, in the whole addon and its modules", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do
+			files[file] = true
+			deepEq(chatProblems(file, Mock.ReadSource(file)), {}, file)
+		end
+		truthy(files[COMPAT] and files[NOTICE])
+		truthy(codeOnly(Mock.ReadSource(COMPAT), true):find('Resolve("C_ChatInfo.SendChatMessage")', 1, true))
+		deepEq(violations("Data/ControlNotice.lua", Mock.ReadSource(NOTICE), gameNames(), false), {})
+		local code = codeOnly(Mock.ReadSource(NOTICE), true)
+		for _, name in ipairs({ "CreateFrame", "Config:Set", "Bus.Emit", "Scheduler.Start", "print", "LOSS_OF_CONTROL_UPDATE" }) do
+			falsy(code:find(name, 1, true), name)
+		end
+	end)
+
+	it("Compat.Control and the player's health are read by Data/ControlNotice.lua only", function()
+		for _, file in ipairs(addonFiles()) do
+			if file ~= COMPAT and file ~= NOTICE then
+				local code = codeOnly(Mock.ReadSource(file), true)
+				for _, name in ipairs({ "Control.Read", "HealthPercent", "C_LossOfControl" }) do
+					falsy(code:find(name, 1, true), file .. " names " .. name)
+				end
+			end
+		end
+	end)
+
+	it("the check finds every other way to reach the chat", function()
+		local compat, notice = Mock.ReadSource(COMPAT), Mock.ReadSource(NOTICE)
+		local function swap(source, from, to)
+			local at, till = source:find(from, 1, true)
+			truthy(at, "the source has " .. from)
+			return source:sub(1, at - 1) .. to .. source:sub(till + 1)
+		end
+		local GUARD = '\tif IsSecret(channel) or type(channel) ~= "string" or not Chat.CHANNELS[channel] then return nil, "channel" end\n'
+		local VIEW, ALERTS = ADDON .. "UI/Window.lua", ADDON .. "Data/Alerts.lua"
+		local cases = {
+			{ ALERTS, 'SendChatMessage("x")', "outside Core/Compat.lua" },
+			{ VIEW, 'C_ChatInfo.SendChatMessage("x", "SAY")', "outside Core/Compat.lua" },
+			{ ALERTS, 'Compat.Resolve("C_ChatInfo.SendChatMessage")("x")', "outside Core/Compat.lua" },
+			{ ALERTS, 'Compat.Call("C_ChatInfo." .. name, "x")', "C_ChatInfo named" },
+			{ ALERTS, 'ns.Compat.Chat.Send("x", "PARTY")', "outside Data/ControlNotice.lua" },
+			{ VIGIL .. "UI/Vigil.lua", "local Chat = ns.Compat.Chat", "outside Data/ControlNotice.lua" },
+			{ ALERTS, 'ns.Compat["Chat"].Send("x", "PARTY")', "outside Data/ControlNotice.lua" },
+			{ ALERTS, 'C_ChatInfo.SendAddonMessage("a", "b")', "names SendAddonMessage" },
+			{ COMPAT, compat .. '\nfunction Compat.Say(t) return Call("C_ChatInfo.SendAddonMessage", t) end\n', "names SendAddonMessage" },
+			{ COMPAT, compat .. '\nfunction Compat.Say(t) return Call("C_ChatInfo.SendChatMessage", t) end\n', "outside Chat.Send" },
+			{ COMPAT, compat .. "\nfunction Chat.Send(text, channel) return true end\n", "does not start by" },
+			{ COMPAT, swap(compat, GUARD, ""), "does not start by" },
+			{ COMPAT, swap(compat, "not Chat.CHANNELS[channel] then", "channel == nil then"), "does not start by" },
+			{ COMPAT, swap(compat, "SAY = true }", "SAY = true, YELL = true }"), "not the three" },
+			{ COMPAT, compat .. "\nChat.CHANNELS.GUILD = true\n", "not the three" },
+			{ COMPAT, swap(compat, "pcall(fn, text, channel)", 'pcall(fn, text, "YELL")'), "the call is not" },
+			{ COMPAT, swap(compat, '\tif text:find("[%z\\1-\\31\\127|]") then return nil, "unsafe" end\n', ""), "links and control" },
+			{ NOTICE, notice .. '\nChat.Send("x", "PARTY")\n', "not one call" },
+			{ NOTICE, notice .. "\nlocal send = Chat.Send\n", "not one call" },
+			{ NOTICE, swap(notice, "local text = write(best.word, best.health, best.left)", "local text = ns.L.ALERT"), "the text is not" },
+			{ NOTICE, notice .. "\nlocal x = L.ALERT_AGGRO\n", "the text uses ALERT_AGGRO" },
+		}
+		for i, case in ipairs(cases) do
+			local problems = table.concat(chatProblems(case[1], case[2]), "; ")
+			truthy(problems:find(case[3], 1, true), ("case %d: %s, got: %s"):format(i, case[3], problems))
+		end
+		deepEq(chatProblems(ALERTS, "-- SendChatMessage and Compat.Chat.Send in a comment\nlocal t = ns.ChatLog"), {})
 	end)
 end)
 

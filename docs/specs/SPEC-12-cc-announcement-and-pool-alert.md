@@ -1,6 +1,8 @@
 # SPEC-12: L'annuncio del controllo e l'allarme pozza
 
-- Stato: **Bozza** (2026-12-14), completata in **M24.1**. Solo specifica: nulla è costruito, nulla è provato nel gioco.
+- Stato: **Bozza** (2026-12-14), completata in **M24.1**. Costruiti i **dati e la chat dell'annuncio** (§1, **M24.3**),
+  dietro l'interruttore spento `ccannounce`; la sua card è di M24.4, l'allarme pozza di M24.5 e M24.6. Nulla è provato nel
+  gioco.
 - Origine: due funzioni approvate dal proprietario il 2026-12-14 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)
   D71). Le sue decisioni sono in §0 e non si riaprono; ciò che resta da chiedergli è in
   [SPEC-09 Q154–Q156](SPEC-09-risks-open-questions.md), rischio R26.
@@ -56,22 +58,28 @@ lo permette* e la regola è cambiata fra una build e l'altra, ma oggi ci si aspe
 - **CN-02** MUST: **un messaggio per controllo**. Nasce con `LOSS_OF_CONTROL_ADDED` sul `player`; gli altri effetti arrivati
   entro **0,5 s** (`ControlNotice.JOIN`) sono lo stesso incantesimo. Un controllo nuovo dopo quel tempo dà un messaggio
   nuovo, anche se il primo dura ancora. Due controlli diversi nello stesso mezzo secondo ne danno uno: è il prezzo per non
-  poter leggere quale incantesimo è.
+  poter leggere quale incantesimo è. *Precisato in M24.3*: il mezzo secondo si conta dal **primo** effetto (una catena di
+  effetti non fa tacere quello nuovo) e lo apre solo un effetto **che si annuncia**: un rallentamento o un avviso breve
+  arrivato un istante prima non nasconde lo stordimento.
 - **CN-03** MUST: ogni valore si controlla con `Compat.IsSecret` **prima** di ogni altra cosa; un valore segreto, `nil`, in
   errore o assurdo **non compare** nel messaggio. Mai un *?*, mai una stima.
 - **CN-04** MUST: nel messaggio nessun nome: né chi ha lanciato il controllo, né l'incantesimo, né il giocatore. Nessun
   collegamento, colore o carattere di comando del gioco.
 - **CN-05** MUST: si scrive solo quando `InChatMessagingLockdown()` risponde proprio `false`. Con `true`, segreto, `nil` o un
   errore si tace.
-- **CN-06** MUST: **niente coda**. Un messaggio che non può partire subito è perso: detto dopo sarebbe falso.
+- **CN-06** MUST: **niente coda**. Un messaggio che non può partire subito è perso: detto dopo sarebbe falso. Vale anche per
+  il fotogramma del messaggio (§1.7): se arriva più di **0,5 s** (`JOIN`) dopo il controllo, il messaggio è perso (M24.3).
 - **CN-07** MUST: al più **4** messaggi in **10 s** (`ControlNotice.MAX`, `ControlNotice.SPAN`), per non farsi fermare dal
   limite del server. È una sicura, non un'attesa fra un controllo e l'altro: in un combattimento normale non si raggiunge.
   Quelli in più si contano.
 - **CN-08** MUST: silenzio da soli, da morti o fantasmi, nei campi di battaglia e nelle arene (anche prima che comincino),
-  nella demo, e con la parte spenta.
+  nella demo, e con la parte spenta. Nel dubbio si tace: anche quando il gioco non dice se il giocatore è vivo o in quale
+  posto è (M24.3, §1.5).
 - **CN-09** MUST: se il gioco blocca la chiamata (`ADDON_ACTION_BLOCKED` o `ADDON_ACTION_FORBIDDEN` con il nome dell'addon e
   della funzione, oppure un errore), l'annuncio **si ferma fino al `/reload`**, senza ripetere il popup del gioco, e la card
-  lo dice.
+  lo dice. *Precisato in M24.3*: si ferma anche quando il gioco nasconde i nomi durante la chiamata, o ne blocca una
+  dell'addon senza dire quale (`UNKNOWN()`) dopo un messaggio. Il blocco del messaggio **non** conta come un blocco delle
+  targhe: non accende il loro ripiego ([SPEC-10 §5.3](SPEC-10-nameplates.md#53-in-combattimento-e-quando-qualcosa-non-va)).
 - **CN-10** MUST: nulla si salva; nelle registrazioni, sul Bus e in `/atw debug` entrano al più conteggi e parole fisse.
 
 ### 1.3 Quali controlli, e che cosa dice la parola
@@ -90,7 +98,7 @@ le scrive come **ipotesi da controllare**; una parola che non c'è nella tabella
 | `SILENCE`, `PACIFYSILENCE` | *silenced* / *silenziato* | sì |
 | `PACIFY` | *pacified* / *pacificato* | sì |
 | `SCHOOL_INTERRUPT` | — | **no**: un'interruzione non è un controllo |
-| `DISARM`, i rallentamenti | — | **no** |
+| `DISARM`, i rallentamenti (`SNARE`) | — | **no** |
 | un'altra parola, o segreta | — | come sotto |
 
 **Quando il tipo non si legge** (il caso atteso) decide `displayType`: **2**, cioè il gioco lo mostra per tutta la durata,
@@ -109,7 +117,7 @@ per l'addon ([Q154](SPEC-09-risks-open-questions.md)).
 | `CC_SAY_KIND` (`%s`: la parola di §1.3) | *I am crowd controlled: %s* | *Sono sotto CC: %s* |
 | `CC_SAY_HEALTH` | *health %d%%* | *vita %d%%* |
 | `CC_SAY_TIME` | *%d s left* | *ancora %d s* |
-| `CC_SAY_SEP` | una virgola e uno spazio | una virgola e uno spazio |
+| `CC_SAY_SEP` (i due pezzi da unire) | *%s, %s* | *%s, %s* |
 | `CC_KIND_STUN`, `_FEAR`, `_CONFUSE`, `_CHARM`, `_ROOT`, `_SILENCE`, `_PACIFY` | le parole di §1.3 | le parole di §1.3 |
 
 | Tipo | Vita | Tempo | Messaggio italiano | Byte |
@@ -127,7 +135,9 @@ per l'addon ([Q154](SPEC-09-risks-open-questions.md)).
   senza durata.
 - **Lunghezza**: al più **160 byte** in ognuna delle 25 lingue, con ogni pezzo e i numeri più lunghi (un test). Il gioco
   taglia a 255, e un testo tagliato a metà di una lettera non deve mai partire; se una traduzione sforasse, cadono prima il
-  tempo, poi la vita.
+  tempo, poi la vita. Misurato in M24.3: il più lungo è di **95 byte**, in russo.
+- *Cambiato in M24.3*: `CC_SAY_SEP` è un modello con due segnaposti, non *una virgola e uno spazio*: una chiave di lingua non
+  può finire con uno spazio (SPEC-08 §7), e così il cinese e il giapponese usano la loro virgola.
 
 ### 1.5 Il canale
 
@@ -140,9 +150,12 @@ per l'addon ([Q154](SPEC-09-risks-open-questions.md)).
 | in un'istanza, in raid | `RAID` | `SAY` |
 | campo di battaglia o arena | silenzio | silenzio |
 | chat chiusa agli addon (CN-05) | silenzio | silenzio |
+| il gioco non dice dove | silenzio | silenzio |
 
-*In istanza* viene da `IsInInstance` (il tipo `party`, `raid` o `scenario`; `pvp` e `arena` sono silenzio); una risposta che
-non si legge vale *fuori*, quindi mai `SAY` nel dubbio. `INSTANCE_CHAT`, `YELL`, `RAID_WARNING`, `GUILD`, `WHISPER`, `EMOTE`
+*In istanza* viene da `IsInInstance` (il tipo `party`, `raid` o `scenario`; `pvp` e `arena` sono silenzio); una parola che non
+conosciamo vale *fuori*, quindi mai `SAY` nel dubbio. *Cambiato in M24.3*: una risposta che **non si legge** (segreta, in
+errore o mancante) è **silenzio**, non *fuori*; potrebbe essere un campo di battaglia, dove CN-08 vuole il silenzio. Nella
+documentazione del gioco la risposta non è mai segreta, quindi non ci si aspetta di vederlo. `INSTANCE_CHAT`, `YELL`, `RAID_WARNING`, `GUILD`, `WHISPER`, `EMOTE`
 e i canali **non esistono** in `Compat.Chat`: una parola diversa da `PARTY`, `RAID` e `SAY` è rifiutata lì.
 
 ### 1.6 Un esempio
@@ -163,20 +176,28 @@ resta vero.
 
 | Pezzo | Che cosa fa |
 |---|---|
-| `Compat.UnitEvent(event, unit, fn)` → `true`, o `nil` e il motivo; `fn` `nil` lo toglie | un evento del gioco per **una sola unità** (`RegisterUnitEvent`, sistema `SimpleFrameAPI`): `LOSS_OF_CONTROL_ADDED` e, da M24.5, `UNIT_COMBAT` arrivano per ogni unità, e qui serve solo il giocatore. Gli argomenti passano com'erano; chi ascolta li controlla |
+| `Compat.UnitEvent(event, unit, fn)` → `true`, o `nil` e il motivo; `fn` `nil` lo toglie | un evento del gioco per **una sola unità** (`RegisterUnitEvent`, sistema `SimpleFrameAPI`), su un frame solo di Compat e con un ascoltatore per evento: `LOSS_OF_CONTROL_ADDED` e, da M24.5, `UNIT_COMBAT` arrivano per ogni unità, e qui serve solo il giocatore. Gli argomenti passano com'erano; chi ascolta li controlla |
 | `Compat.Control.Read(index, record)` | riempie una tabella riusata: `display`, `priority`, `kind` (la stringa di `locType`), `left`; ognuno `nil` con il suo motivo (`secret`, `nil`, `error`, `missing`) se non si legge. `displayText`, `spellID` e il resto non si toccano |
 | `Compat.Player.HealthPercent()` | un intero da 1 a 100, o `nil` e il motivo; i due numeri muoiono lì |
+| `Compat.Player.DeadOrGhost()` (M24.3) | `true`, `false`, o `nil` e il motivo: una domanda sola (`UnitIsDeadOrGhost`) per CN-08 |
 | `Compat.Chat.Locked()`, `Compat.Chat.Restricted()` | `true`, `false`, o `nil` e il motivo; la seconda solo per la diagnostica |
-| `Compat.Chat.Send(text, channel)` | `true` quando il gioco ha ricevuto la chiamata, o `nil` e il motivo (`channel`, `secret`, `long`, `missing`, `error`). **L'unica** chiamata di `SendChatMessage` dell'addon |
-| `Data/ControlNotice.lua` | nessun frame. Pure: `KINDS`, `JOIN`, `MAX`, `SPAN`, `Compose(kind, health, left)` → il testo, `Channel(inGroup, inRaid, instance, choice)` → il canale, o `nil` e il motivo. Poi l'ascolto, acceso solo con l'interruttore e l'impostazione; `Reason()` (il blocco, per la card); `DebugLines()` |
+| `Compat.Chat.Send(text, channel)` | `true` quando il gioco ha ricevuto la chiamata, o `nil` e il motivo (`channel`, `secret`, `nil`, `long`, `unsafe` per un carattere di comando o un `\|`, `missing`, `error`). **L'unica** chiamata di `SendChatMessage` dell'addon |
+| `Compat.Chat.IsSend(name)` (M24.3) | se la funzione di un'azione bloccata è quella della chat |
+| `Diagnostics.ClaimActions(fn)` (M24.3) | chiede a `fn` se un'azione bloccata è sua; se sì, le targhe non la sentono (CN-09) |
+| `Data/ControlNotice.lua` | nessun frame. Pure: `KINDS`, `JOIN`, `MAX`, `SPAN`, `Compose(kind, health, left)` → il testo, `Channel(inGroup, inRaid, instance, choice)` → il canale, o `nil` e il motivo. Poi l'ascolto, acceso solo con l'interruttore e l'impostazione; `Reason()` per la card (`client`: il gioco non ha la chat o l'evento; `blocked`: fermo fino al `/reload`; `nil`); `Listening()`; `DebugLines()` |
 
 - **Il passo**: all'evento si leggono subito il record e la vita, perché il momento conta; il messaggio parte al fotogramma
   seguente (`Scheduler.Frame`), con il migliore dei record arrivati fin lì: uno di tipo noto prima di uno ignoto, poi il
   primo arrivato. Gli altri fino a `JOIN` si scartano.
-- **`/atw debug`**, sezione *CC announcement*: *on · group · seen 12 · joined 3 · sent 7 · not shown 1 · locked 1 · over the
-  limit 0 · type secret 12 · time secret 12 · health secret 12 · display 2: 11, 1: 1 · priority 3: 8, 5: 4 · outgoing flag true*.
-  Mai un testo, un incantesimo o un nome.
+- **`/atw debug`**, sezione *CC announcement*, quattro righe: *on · group · seen 12 · joined 3 · sent 7 · not shown 1 · not
+  readable 0*; i silenzi (*alone, dead, battleground or arena, place unknown, demo, locked, lock unknown, over the limit, late,
+  refused, blocked*); *type secret 12 · time secret 12 · health secret 12 · display 1: 1, 2: 11 · priority 3: 8, 5: 4 · types not
+  in the table none*; *chat locked false · outgoing flag true*. Mai un testo, un incantesimo o un nome. Le parole di `locType` che
+  non sono in §1.3 si vedono lì (solo maiuscole, al più otto): servono a correggere la tabella dopo le prove nel gioco.
 - **Nessun evento del Bus**, nessun tick. Da acceso e fermo il costo è zero; un controllo costa al più **5 000** istruzioni.
+  Misurato in M24.3: **4 700** nel caso peggiore, evento e messaggio insieme, comprese le funzioni del client finto.
+- **Nessun altro scrive** (M24.3): oltre al test dei confini, la suite intera fallisce se un test qualunque lascia una chiamata a
+  `SendChatMessage` senza averla annunciata (`Tests/lib/harness.lua`, `Mock.chat.expected`).
 
 ### 1.8 Impostazioni e card
 
@@ -375,7 +396,7 @@ esistono comunque. L'annuncio non dipende né dagli avvisi né dal Coach.
 
 | Budget | Oggi | Che cosa aggiunge M24 |
 |---|---|---|
-| *Reset settings* con il replay aperto (ARC-07) | **700 000** di **880 000**, il suo limite (M24.2; prima 977 000, e 1 191 000 dal pulsante) | quattro chiavi nuove, e poi quelle di M23; il limite non si alza |
+| *Reset settings* con il replay aperto (ARC-07) | **704 000** di **880 000**, il suo limite (M24.3, con le due chiavi dell'annuncio cambiate; 700 000 in M24.2, prima 977 000, e 1 191 000 dal pulsante) | quattro chiavi nuove, due già in M24.3, e poi quelle di M23; il limite non si alza |
 | le targhe accese con 40 mob | 439 000 di 440 000 | **nulla**: nessun pezzo di M24 ascolta le targhe, e nessuno step di M24 tocca il loro codice |
 | un tick del monitor ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)) | — | nulla |
 

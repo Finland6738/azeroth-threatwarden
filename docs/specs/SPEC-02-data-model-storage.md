@@ -702,7 +702,7 @@ le sue, anche con l'interruttore spento, e solo dopo che M24.2 ha abbassato il c
 
 | Percorso | Tipo | Predefinito | Regola | Uso |
 |---|---|---|---|---|
-| `settings.announce` | tabella | `{}` | — | (M24.3) |
+| `settings.announce` | tabella | `{}` | — | scritta da M24.3 (`Config.ANNOUNCE_DEFAULTS`); mai nei profili per ruolo |
 | `settings.announce.enabled` | booleano | `false` | — | il messaggio in chat quando il giocatore subisce un CC |
 | `settings.announce.channel` | stringa | `"group"` | enum `Config.ANNOUNCE_CHANNELS` = `group`, `say` | dove va il messaggio |
 | `settings.vigil.pool` | tabella | `{}` | — | (M24.5) |

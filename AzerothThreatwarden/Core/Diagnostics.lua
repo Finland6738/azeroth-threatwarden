@@ -296,11 +296,13 @@ end
 -- (RestrictedActions in the dump: the addon's name and the function) are counted: all of them, and those that name this
 -- addon. The function is kept as a fixed word of the client (a secret or anything that is not a short plain name is
 -- "?"). Nothing is registered while no part watches; the counts last for the session, from the first time one did.
--- Diag.OnAction(fn) calls fn(kind, ours) for each one counted (the plates' fallback of SPEC-10 §5.3). The game's taint
--- log stays the owner's check (Q29).
+-- Diag.OnAction(fn) calls fn(kind, ours) for each one counted (the plates' fallback of SPEC-10 §5.3), but for the ones
+-- that Diag.ClaimActions' function says are its own (the chat message of Data/ControlNotice.lua, M24.3: the game blocking it
+-- says nothing about the plates). The game's taint log stays the owner's check (Q29).
 Diag.actions = { watching = false, since = nil, blocked = 0, forbidden = 0, blockedOurs = 0, forbiddenOurs = 0,
 	last = nil, by = {} }
 local actionListeners = {}
+local claim = nil
 
 local function plainWord(v)
 	if Compat and Compat.IsSecret(v) then return nil end
@@ -316,8 +318,22 @@ function Diag.ActionSeen(kind, addonName, fn)
 	local ours = plainWord(addonName) == ADDON_NAME
 	if ours then a[kind .. "Ours"] = a[kind .. "Ours"] + 1 end
 	a.last = ("%s %s%s"):format(kind, plainWord(fn) or "?", ours and " (this addon)" or "")
+	if claim then
+		local whose = ours
+		if Compat.IsSecret(addonName) then whose = nil end
+		if Compat.IsSecret(fn) or type(fn) ~= "string" then fn = nil end
+		local ok, its = pcall(claim, whose, fn)
+		if ok and its == true then return ours end
+	end
 	for i = 1, #actionListeners do pcall(actionListeners[i], kind, ours) end
 	return ours
+end
+
+-- fn(ours, name) is asked about each action counted, before the listeners: true when the action is its own, and then no
+-- listener hears of it. ours: true, false, or nil when the client hides the addon's name; name: the function as the game
+-- wrote it, nil when it hides it. One at a time; nil removes it.
+function Diag.ClaimActions(fn)
+	claim = type(fn) == "function" and fn or nil
 end
 
 -- fn(kind, ours) after each action counted.

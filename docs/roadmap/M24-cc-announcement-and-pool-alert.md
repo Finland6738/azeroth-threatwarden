@@ -11,7 +11,8 @@ do: always a **hypothesis**, in a window the player places anywhere
 and none where the chat is closed, and one alert for each run of hits; no secret value is read, nothing is invented, nothing
 else ever reaches the chat; with the options or the switches off neither costs anything. No budget is raised.
 
-*State (2026-12-14): specified (M24.1); *Reset settings* cheaper (M24.2). Neither function is built.*
+*State (2026-12-14): specified (M24.1); *Reset settings* cheaper (M24.2); the announcement's data and chat built behind
+`ccannounce`, off, without its card (M24.3). The pool alert is not built.*
 
 | Part | Verdict of M24.1 |
 |---|---|
@@ -93,12 +94,17 @@ before), and every step that adds a setting keeps it. Turning the plates on with
   of `settings.announce`; the message's locale keys in the 25 languages; the debug section; the mock client's loss of
   control, chat and lockdown; the API boundary test.
 - Done when:
-  - [ ] One message for each new crowd control and none for an update; the eight forms of the text; silent alone, dead, in
+  - [x] One message for each new crowd control and none for an update; the eight forms of the text; silent alone, dead, in
     battlegrounds and while the chat is closed, with no error and nothing sent later; no secret value reaches the text;
     nothing else of the addon can reach the chat.
 - Tests: `test_control_notice.lua` and the additions of SPEC-12 §3.3.
 - Real client: a stun, a fear, a root and a silence in a party: one message each, seen by another player; a renewed crowd
   control; two at once; *say* in a dungeon; the silence during a boss; the counters of `/atw debug`.
+- *Done (2026-12-14):* `Data/ControlNotice.lua`, the Compat functions of SPEC-12 §1.7 (plus `Player.DeadOrGhost` and
+  `Chat.IsSend`), `Diagnostics.ClaimActions`, two settings, twelve keys in the 25 languages. One crowd control costs at most
+  4 700 instructions, *Reset settings* 704 000 of 880 000; the longest message is 95 bytes. Three rules made more precise, always towards silence: an unreadable
+  place is silence, a late frame drops the message, only an announced effect opens the half second. In every test of the
+  suite a chat call that the test did not expect is a failure. Nothing verified in the game.
 
 ### M24.4 — The announcement's card
 - Branch: `step/m24-4-cc-card`

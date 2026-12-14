@@ -110,6 +110,12 @@ Orbitron. The narrow places: the compact tabs are *Rapport* in Dutch, *Alternati
 *Oppsett* in Norwegian and *Seuranta*, *Raportit*, *Asetukset* in Finnish, so that the three fit the 220 points; the
 reason at the right of a plate is *Ingen enh.*, *Geen eenh.*, *Ei yksikk.*.
 
+M24.3, the chat message of the crowd control announcement (`CC_*`): the short *CC* stays *CC* in every language but English,
+which writes it out, because players of every language read it; it is never only *under control*, which would say the
+opposite. The types are adjectives where the language has one form for the player (*stordito*, *betäubt*, as the other texts),
+nouns in Russian, Ukrainian, Greek, Polish, Czech, Hungarian and Turkish (*оглушение*, *ogłuszenie*). The Japanese words keep to
+the characters the addon's font has (*フィアー*, *コンフューズ*).
+
 ### The reliability categories ([ADR 0003](../adr/0003-data-reliability-categories.md))
 
 | Category | Key | English | Italian | German | French | Spanish | Portuguese |

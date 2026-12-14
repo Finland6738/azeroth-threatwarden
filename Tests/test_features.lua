@@ -19,7 +19,8 @@ local function A() return AzerothThreatwarden end
 -- `vigilwarden`, `explain`, `cursorthreat`, `alertflash` (M20), `rangebands`, `proximity`, `restguard` and `clicktarget`
 -- (M21) are on from v0.21.0 (M21.R, SPEC-09 Q151), before the answer of P19. `coachflee` stays off until P16 gives the
 -- number of *humanoid*. `direction` (M22.3) and `groupdistance` (M22.4) are on from v0.22.0 (M22.R, SPEC-09 Q151), before the answer of P20.
-local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "classadvice", "clicktarget", "coach", "coachflee", "coachpet", "cursorthreat", "direction", "explain", "export", "groupdistance", "heatmap",
+-- `ccannounce` (M24.3) stays off until M23.R.
+local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "ccannounce", "classadvice", "clicktarget", "coach", "coachflee", "coachpet", "cursorthreat", "direction", "explain", "export", "groupdistance", "heatmap",
 	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "restguard", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
@@ -86,7 +87,8 @@ describe("a part that is switched off", function()
 		"UNIT_TARGET", "GROUP_ROSTER_UPDATE", "ENCOUNTER_START", "ENCOUNTER_END", "NAME_PLATE_UNIT_ADDED",
 		"NAME_PLATE_UNIT_REMOVED", "NAME_PLATE_CREATED", "UNIT_FACTION", "UNIT_CLASSIFICATION_CHANGED", "UNIT_HEALTH",
 		"RAID_TARGET_UPDATE", "SPELLS_CHANGED", "LEARNED_SPELL_IN_SKILL_LINE", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE",
-		"SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "UPDATE_SHAPESHIFT_FORM" }
+		"SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "UPDATE_SHAPESHIFT_FORM", "LOSS_OF_CONTROL_ADDED",
+		"LOSS_OF_CONTROL_UPDATE" }
 
 	before_boot(function(M)
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
@@ -94,7 +96,7 @@ describe("a part that is switched off", function()
 			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false, timetopull = false,
 			rolesignals = false, plates = false, preaggro = false, platethreat = false, classadvice = false, coachpet = false,
 			vigilwarden = false, explain = false, cursorthreat = false, alertflash = false, rangebands = false,
-			proximity = false, restguard = false, clicktarget = false, direction = false, groupdistance = false }
+			proximity = false, restguard = false, clicktarget = false, direction = false, groupdistance = false, ccannounce = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()

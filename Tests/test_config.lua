@@ -30,7 +30,7 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
 			marks = "both", activeColour = "theme", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
 			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS,
-			vigil = Mock.ns.Config.VIGIL_DEFAULTS })
+			vigil = Mock.ns.Config.VIGIL_DEFAULTS, announce = Mock.ns.Config.ANNOUNCE_DEFAULTS })
 		deepEq(AzerothThreatwardenDB.corrupt, {})
 		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
 			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 },
@@ -113,7 +113,7 @@ describe("wrong values (DAT-22)", function()
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
 			marks = "both", activeColour = "theme", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
 			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS,
-			vigil = Mock.ns.Config.VIGIL_DEFAULTS })
+			vigil = Mock.ns.Config.VIGIL_DEFAULTS, announce = Mock.ns.Config.ANNOUNCE_DEFAULTS })
 		local ui = AzerothThreatwardenCharDB.ui
 		eq(ui.shown, true)
 		eq(ui.locked, false)
@@ -2151,5 +2151,61 @@ describe("the colour of what is on (SPEC-02 §3.24, ADR 0032)", function()
 		eq(#C().issues, 0)
 		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { activeColour = 3 } } } end)
 		eq(key(), "theme")
+	end)
+end)
+
+describe("the keys of the crowd control announcement (M24.3, SPEC-02 §3.25)", function()
+	local ALL = "account.settings.announce"
+	local ON = { enabled = false, channel = "group" }
+	local function saved(account) boot(function(M) M.saved = { AzerothThreatwardenDB = account } end) end
+
+	it("give a new installation both keys, off, with the switch off too, with no new schema", function()
+		eq(Mock.ns.Features.On("ccannounce"), false)
+		eq(C().SCHEMAS.account, 9)
+		deepEq(C().ANNOUNCE_DEFAULTS, ON)
+		deepEq(C():Get(ALL), ON)
+		eq(#C().issues, 0)
+	end)
+
+	it("are in no role profile: a change of role never starts writing to others", function()
+		for _, key in ipairs(C().PROFILE_KEYS) do falsy(key:find("^announce"), key) end
+		for _, id in ipairs(C().PROFILE_IDS) do isNil(C().PRESETS[id].announce, id) end
+	end)
+
+	it("are added, off, to data of schemas 9 and 8 without them, every saved choice kept, once", function()
+		for _, schema in ipairs({ 9, 8 }) do
+			saved({ schema = schema, settings = { theme = "warden", vigil = { enabled = false } } })
+			deepEq(C():Get(ALL), ON, "schema " .. schema)
+			eq(C():Get("account.settings.theme"), "warden")
+			eq(C():Get("account.settings.vigil.enabled"), false)
+			eq(#C().issues, 0)
+			local first = C().Copy(AzerothThreatwardenDB)
+			Mock.Reload()
+			deepEq(AzerothThreatwardenDB, first)
+		end
+	end)
+
+	it("go back to off and to the group when damaged: never on by mistake", function()
+		for _, bad in ipairs({ "true", 1, "yes" }) do
+			saved({ schema = 9, settings = { announce = { enabled = bad, channel = "yell" } } })
+			deepEq(C():Get(ALL), ON, tostring(bad))
+			eq(#C().issues, 2)
+		end
+		saved({ schema = 9, settings = { announce = true } })
+		deepEq(C():Get(ALL), ON)
+		eq(C().db.account.corrupt[1].path, ALL)
+	end)
+
+	it("take only their own values, survive a reload and go back with Reset settings", function()
+		for _, bad in ipairs({ 1, "true" }) do falsy(C():Set(ALL .. ".enabled", bad)) end
+		for _, bad in ipairs({ "party", "yell", "SAY", true, 1 }) do falsy(C():Set(ALL .. ".channel", bad), tostring(bad)) end
+		falsy(C():Set(ALL, {}), "a container")
+		truthy(C():Set(ALL .. ".enabled", true))
+		truthy(C():Set(ALL .. ".channel", "say"))
+		Mock.Reload()
+		deepEq(C():Get(ALL), { enabled = true, channel = "say" })
+		truthy(C():ResetSettings())
+		deepEq(C():Get(ALL), ON)
+		deepEq(C().ANNOUNCE_DEFAULTS, ON)
 	end)
 end)

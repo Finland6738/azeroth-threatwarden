@@ -48,6 +48,8 @@ local SPEC_IDS = {
 	"player.AFK", "player.Moving", "player.Stealthed", "secure.TargetButton",
 	-- the hint behind the camera (M22.3, SPEC-11 §11.3)
 	"plates.BehindCamera", "plates.Offscreen", "range.Member", "unit.Connected",
+	-- the crowd control announcement (M24.3, SPEC-12 §1.7)
+	"event.Unit", "control.Data", "player.Health", "player.DeadOrGhost", "chat.Locked", "chat.Restricted", "chat.Send",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -2156,5 +2158,217 @@ describe("the buttons that target a mob (M21.8, SPEC-11 §10)", function()
 		deepEq({ S().Place({}, 1, 2, 3, 4, 1, 5) }, { false, "error" })
 		RegisterStateDriver = function() error("no") end
 		deepEq({ S().Show(b, true) }, { false, "error" })
+	end)
+end)
+
+describe("an event for one unit (Compat.UnitEvent, M24.3, SPEC-12 §1.7)", function()
+	local EVENT = "LOSS_OF_CONTROL_ADDED"
+
+	it("delivers the event of that unit alone, with its arguments as they were, secrets too", function()
+		local seen = {}
+		deepEq({ C().UnitEvent(EVENT, "player", function(...) seen[#seen + 1] = { n = select("#", ...), ... } end) }, { true })
+		eq(Mock.Listeners(EVENT), 1)
+		local secret = Mock.Secret("number")
+		Mock.Fire(EVENT, "party1", 1)
+		Mock.Fire(EVENT, "player", 2)
+		Mock.Fire(EVENT, "player", secret)
+		Mock.Fire(EVENT, "player", nil)
+		eq(#seen, 3)
+		eq(seen[1][1], "player")
+		eq(seen[1][2], 2)
+		truthy(rawequal(seen[2][2], secret))
+		eq(seen[3].n, 2)
+	end)
+
+	it("has one listener per event, and lets go of it", function()
+		local a, b, other = 0, 0, 0
+		C().UnitEvent(EVENT, "player", function() a = a + 1 end)
+		C().UnitEvent(EVENT, "player", function() b = b + 1 end)
+		C().UnitEvent("UNIT_HEALTH", "player", function() other = other + 1 end)
+		Mock.Fire(EVENT, "player", 1)
+		Mock.Fire("UNIT_HEALTH", "player")
+		eq(a, 0) eq(b, 1) eq(other, 1)
+		deepEq({ C().UnitEvent(EVENT, "player", nil) }, { true })
+		eq(Mock.Listeners(EVENT), 0)
+		Mock.Fire(EVENT, "player", 1)
+		Mock.Fire("UNIT_HEALTH", "player")
+		eq(b, 1) eq(other, 2)
+		deepEq({ C().UnitEvent(EVENT, "player", nil) }, { true }, "nothing to remove is no error")
+	end)
+
+	it("says why when it cannot, and keeps nothing registered", function()
+		local fn = function() end
+		deepEq({ C().UnitEvent(nil, "player", fn) }, { nil, "nil" })
+		deepEq({ C().UnitEvent(Mock.Secret("string"), "player", fn) }, { nil, "nil" })
+		deepEq({ C().UnitEvent(EVENT, "player", 5) }, { nil, "nil" })
+		deepEq({ C().UnitEvent(EVENT, nil, fn) }, { nil, "no-unit" })
+		deepEq({ C().UnitEvent(EVENT, Mock.Secret("string"), fn) }, { nil, "no-unit" })
+		if Mock.validEvents then deepEq({ C().UnitEvent("NOT_AN_EVENT", "player", fn) }, { nil, "error" }) end
+		boot(function(M)
+			M.OnFilesLoaded(function()
+				local make = CreateFrame
+				CreateFrame = function(...)
+					local f = make(...)
+					f.RegisterUnitEvent = function() return false end
+					return f
+				end
+			end)
+		end)
+		deepEq({ C().UnitEvent(EVENT, "player", fn) }, { nil, "refused" })
+		eq(Mock.Listeners(EVENT), 0)
+		boot()
+		CreateFrame = nil
+		deepEq({ C().UnitEvent(EVENT, "player", fn) }, { nil, "missing" })
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("a loss of control of the player (Compat.Control.Read, M24.3)", function()
+	local function read(def, index)
+		Mock.control.answer = nil
+		def.quiet = true
+		local at = Mock.control.Add(def)
+		return C().Control.Read(index or at, {})
+	end
+
+	it("gives what the documented client lets an addon read: how it is shown and its order", function()
+		deepEq(read({ displayType = 2, priority = 5 }), { display = 2, priority = 5, kindWhy = "secret", leftWhy = "secret" })
+	end)
+
+	it("gives the four fields when the client lets them be read, and clears the record it fills", function()
+		local record = read({ readable = true, locType = "STUN_MECHANIC", timeRemaining = 3.25, displayType = 1, priority = 2 })
+		deepEq(record, { display = 1, priority = 2, kind = "STUN_MECHANIC", left = 3.25 })
+		Mock.control.answer = "nil"
+		C().Control.Read(1, record)
+		deepEq(record, { displayWhy = "nil", priorityWhy = "nil", kindWhy = "nil", leftWhy = "nil" })
+	end)
+
+	it("takes each field on its own, with its own reason", function()
+		deepEq(read({ readable = true, locType = "nil", timeRemaining = "secret", displayType = "secret", priority = "nil" }),
+			{ kindWhy = "nil", leftWhy = "secret", displayWhy = "secret", priorityWhy = "nil" })
+		deepEq(read({ readable = true, locType = "Stun |cff", timeRemaining = -1, displayType = 1.5, priority = "x" }),
+			{ kindWhy = "nil", leftWhy = "nil", displayWhy = "nil", priorityWhy = "nil" })
+		deepEq(read({ readable = true, locType = 5, timeRemaining = 1 / 0, displayType = 0 / 0, priority = -1 }),
+			{ kindWhy = "nil", leftWhy = "nil", displayWhy = "nil", priorityWhy = "nil" })
+	end)
+
+	it("gives nothing and the reason for a hidden record, an error, no API or no index", function()
+		local function all(why) return { displayWhy = why, priorityWhy = why, kindWhy = why, leftWhy = why } end
+		local at = Mock.control.Add({ readable = true, locType = "STUN", timeRemaining = 2, quiet = true })
+		for answer, why in pairs({ secret = "secret", error = "error", ["nil"] = "nil" }) do
+			Mock.control.answer = answer
+			deepEq(C().Control.Read(at, {}), all(why), answer)
+		end
+		Mock.control.answer = setmetatable({}, { __index = function() error("no access") end })
+		deepEq(C().Control.Read(at, {}), all("error"))
+		Mock.control.answer = nil
+		local before = Mock.control.read.record
+		deepEq(C().Control.Read(Mock.Secret("number"), {}), all("secret"))
+		for _, index in ipairs({ 0, -1, 1.5, "1", false }) do deepEq(C().Control.Read(index, {}), all("nil"), tostring(index)) end
+		eq(Mock.control.read.record, before, "the client is not asked about what is no index")
+		C_LossOfControl = nil
+		deepEq(C().Control.Read(at, {}), all("missing"))
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the player's own answers for the announcement (M24.3)", function()
+	it("gives the health in whole points, 1 to 100, or why not", function()
+		local P, percent = Mock.units.Get("player"), C().Player.HealthPercent
+		for _, case in ipairs({ { 62, 100, 62 }, { 1, 100000, 1 }, { 100, 100, 100 }, { 1245, 2000, 62 }, { 1250, 2000, 63 } }) do
+			P.health, P.maxHealth = case[1], case[2]
+			deepEq({ percent() }, { case[3] }, case[1] .. "/" .. case[2])
+		end
+		for _, case in ipairs({ { 0, 100 }, { -1, 100 }, { 101, 100 }, { 50, 0 }, { 50, 1 / 0 }, { 0 / 0, 100 } }) do
+			P.health, P.maxHealth = case[1], case[2]
+			deepEq({ percent() }, { nil, "nil" }, tostring(case[1]))
+		end
+		P.health, P.maxHealth = 50, 100
+		for _, question in ipairs({ "health", "maxHealth" }) do
+			for answer, why in pairs({ secret = "secret", error = "error", ["nil"] = "nil" }) do
+				Mock.plates.Answer("player", question, answer)
+				deepEq({ percent() }, { nil, why }, question .. " " .. answer)
+			end
+			Mock.plates.Answer("player", question, nil)
+		end
+		UnitHealthMax = nil
+		deepEq({ percent() }, { nil, "missing" })
+	end)
+
+	it("says dead or a ghost only with a readable yes or no", function()
+		local P, ask = Mock.units.Get("player"), C().Player.DeadOrGhost
+		deepEq({ ask() }, { false })
+		P.dead = true
+		deepEq({ ask() }, { true })
+		P.dead, P.ghost = false, true
+		deepEq({ ask() }, { true })
+		for _, case in ipairs({ { function() return Mock.Secret("boolean") end, "secret" }, { function() return 1 end, "nil" },
+			{ function() end, "nil" }, { function() error("no") end, "error" }, { nil, "missing" } }) do
+			UnitIsDeadOrGhost = case[1]
+			deepEq({ ask() }, { nil, case[2] })
+		end
+	end)
+end)
+
+describe("the chat others read (Compat.Chat, M24.3, ADR 0033)", function()
+	before_boot(function(M) M.chat.expected = true end)
+
+	it("sends in the three channels, with no language and no target", function()
+		for _, channel in ipairs({ "PARTY", "RAID", "SAY" }) do deepEq({ C().Chat.Send("x " .. channel, channel) }, { true }) end
+		deepEq(Mock.chat.sent, { { text = "x PARTY", channel = "PARTY" }, { text = "x RAID", channel = "RAID" },
+			{ text = "x SAY", channel = "SAY" } })
+	end)
+
+	it("refuses every other channel, in any case and form, before the client hears of it", function()
+		for _, channel in ipairs({ "YELL", "EMOTE", "GUILD", "OFFICER", "WHISPER", "RAID_WARNING", "INSTANCE_CHAT", "CHANNEL",
+			"party", "Say", "SAY ", "", 1, true, {} }) do
+			deepEq({ C().Chat.Send("x", channel) }, { nil, "channel" }, tostring(channel))
+		end
+		deepEq({ C().Chat.Send("x") }, { nil, "channel" })
+		deepEq({ C().Chat.Send("x", Mock.Secret("string")) }, { nil, "channel" })
+		eq(Mock.chat.calls, 0)
+	end)
+
+	it("refuses a secret, no text, a text too long, a link, a colour and a control character", function()
+		local Send = C().Chat.Send
+		deepEq({ Send(Mock.Secret("string"), "SAY") }, { nil, "secret" })
+		for _, text in ipairs({ "", 5, true, {} }) do deepEq({ Send(text, "SAY") }, { nil, "nil" }, tostring(text)) end
+		deepEq({ Send(nil, "SAY") }, { nil, "nil" })
+		deepEq({ Send(("x"):rep(161), "SAY") }, { nil, "long" })
+		for _, text in ipairs({ "|Hspell:853|h[x]|h", "|cffff0000x", "a||b", "a\nb", "a\rb", "a\tb", "a\0b", "a\127b" }) do
+			deepEq({ Send(text, "SAY") }, { nil, "unsafe" }, text)
+		end
+		eq(Mock.chat.calls, 0)
+		deepEq({ Send(("x"):rep(160), "SAY") }, { true })
+		deepEq({ Send("çà 控制", "SAY") }, { true })
+	end)
+
+	it("says missing and error, and raises nothing", function()
+		Mock.chat.refuse = "error"
+		deepEq({ C().Chat.Send("x", "SAY") }, { nil, "error" })
+		C_ChatInfo.SendChatMessage = nil
+		deepEq({ C().Chat.Send("x", "SAY") }, { nil, "missing" }, "the old global is not a second door")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says whether the chat is closed, and the other flag, only with a readable yes or no", function()
+		for field, ask in pairs({ locked = C().Chat.Locked, outgoing = C().Chat.Restricted }) do
+			for answer, want in pairs({ [true] = { true }, [false] = { false }, secret = { nil, "secret" }, ["nil"] = { nil, "nil" },
+				number = { nil, "nil" }, error = { nil, "error" } }) do
+				Mock.chat[field] = answer
+				deepEq({ ask() }, want, field .. " " .. tostring(answer))
+			end
+		end
+		C_ChatInfo = nil
+		deepEq({ C().Chat.Locked() }, { nil, "missing" })
+		deepEq({ C().Chat.Restricted() }, { nil, "missing" })
+	end)
+
+	it("knows its own name in a blocked action", function()
+		local IsSend = C().Chat.IsSend
+		for _, name in ipairs({ "SendChatMessage()", "C_ChatInfo.SendChatMessage()", "SendChatMessage" }) do truthy(IsSend(name), name) end
+		for _, name in ipairs({ "UNKNOWN()", "", 5, false }) do falsy(IsSend(name), tostring(name)) end
+		falsy(IsSend(nil))
+		falsy(IsSend(Mock.Secret("string")))
 	end)
 end)

@@ -17,7 +17,9 @@ before_boot(function(M)
 		-- Vigilwarden with every part it has, so that Reset settings counts its card and its parts (SPEC-11 §13.3), and
 		-- Plateswarden, so that it counts its card with the plate mark of the proximity and its redraw (M21.6)
 		plates = true, vigilwarden = true, explain = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
-		restguard = true, clicktarget = true, direction = true, groupdistance = true }
+		restguard = true, clicktarget = true, direction = true, groupdistance = true,
+		-- the crowd control announcement (M24.3): its keys are reset with the others
+		ccannounce = true }
 	local units = {}
 	for i = 1, 40 do units[i] = "raid" .. i end
 	M.raidFrames.Raid(units, true)
@@ -286,6 +288,9 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 					truthy(ns.Config:Set("account.settings.vigil." .. change[1], change[2]), change[1])
 				end
 				truthy(ns.Config:Set("account.settings.plates.vigilMark", true))
+				truthy(ns.Config:Set("account.settings.announce.enabled", true))
+				truthy(ns.Config:Set("account.settings.announce.channel", "say"))
+				truthy(ns.ControlNotice.Listening())
 				if moduleOff then truthy(ns.Config:Set("account.settings.vigil.enabled", false)) end
 				-- the look too, so that the repaint of every chart is in the same frame: the worst case
 				for _, look in ipairs({ { "theme", "aurora" }, { "palette", "redgreen" }, { "marks", "text" },
@@ -302,6 +307,7 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 				act(("Reset settings, Vigilwarden %s%s"):format(moduleOff and "off" or "on", button and ", button" or ""),
 					click, nil, RESET)
 				eq(ns.Config:Get("account.settings.vigil.proximity.enabled"), false)
+				falsy(ns.ControlNotice.Listening(), "the reset turns the announcement off")
 			end
 		end)
 	end

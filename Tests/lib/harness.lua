@@ -426,12 +426,23 @@ local function checkErrors()
 	end
 end
 
+-- Nothing of the addon may write where other players read (ADR 0001) but the announcement of ADR 0033, whose tests say so
+-- with Mock.chat.expected: any other test that leaves a call of SendChatMessage behind fails (Tests/mock/63_chat.lua).
+local function checkChat()
+	local chat = Mock.chat
+	if chat and chat.calls > 0 and not chat.expected then
+		error("the addon wrote in chat " .. chat.calls .. " time(s): "
+			.. (chat.sent[1] and (chat.sent[1].channel .. " " .. chat.sent[1].text) or "refused by the client"), 0)
+	end
+end
+
 -- The settled size of the Lua state (KB).
 T.memoryKB = H.memoryKB
 
 -- Boots a fresh client again inside a test (new world), keeping the setups of the enclosing groups.
 T.boot = function(extraSetup)
 	checkErrors()   -- the new world would forget them
+	checkChat()
 	local setups = { unpack(currentSetups) }
 	if extraSetup then setups[#setups + 1] = extraSetup end
 	H.boot({ setups = setups })
@@ -456,6 +467,7 @@ local function runTest(fullName, setups, fn, totals)
 		H.boot({ setups = setups })
 		fn()
 		checkErrors()
+		checkChat()
 	end, handler)
 	if ok then
 		totals.passed = totals.passed + 1

@@ -14,7 +14,8 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
 - **Built and switched off:** the time to pull per mob (M11, `timetopull`), the pre-aggro count (M13, `preaggro`) and
   the Coach's *may flee* tip (M20, `coachflee`, until probe check P16).
 - **Next:** M24, then M23, both in `v0.23.0`. **M24** (the crowd control announcement and the ground pool alert, approved on
-  2026-12-14) is specified and is built **before** M23, whose card lists every function. M20–M22 were
+  2026-12-14) is being built **before** M23, whose card lists every function: the announcement's data and chat are done,
+  switched off (M24.3). M20–M22 were
   the ideas of issues #206–#217 with the new companion module *Vigilwarden*
   ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M23 a Settings switch for every
   feature. The three releases have the owner's go-ahead: each `M<N>.R` runs when its milestone's steps are done

@@ -1,7 +1,7 @@
 -- Mock client, part 7: units, unit tokens and the party or raid.
 --
 -- Imitates: UnitExists, UnitGUID, UnitTokenFromGUID, UnitName, UnitNameUnmodified, UnitFullName, UnitClass, UnitClassification, UnitCanAttack,
--- UnitIsDead, UnitIsUnit, UnitIsPlayer, UnitAffectingCombat, UnitGroupRolesAssigned, UnitInRaid, IsInGroup, IsInRaid,
+-- UnitIsDead, UnitIsDeadOrGhost, UnitIsUnit, UnitIsPlayer, UnitAffectingCombat, UnitGroupRolesAssigned, UnitInRaid, IsInGroup, IsInRaid,
 -- GetNumGroupMembers, GetPartyAssignment("MAINTANK", unit) and UnitHasEffectivelyTankAura (M15.2).
 -- Dump (../WoW-Addons/docs/api.json, build 70170): system Unit (the Unit* functions, UnitGUID with a nilable result
 -- and the argument type UnitTokenPvPRestrictedForAddOns); IsInGroup, IsInRaid and GetNumGroupMembers are in `globals`
@@ -279,6 +279,11 @@ end
 function UnitIsDead(unit)
 	local e = entityOf(unit, "UnitIsDead")
 	return e ~= nil and e.dead == true
+end
+
+function UnitIsDeadOrGhost(unit)
+	local e = entityOf(unit, "UnitIsDeadOrGhost")
+	return e ~= nil and (e.dead == true or e.ghost == true)
 end
 
 function UnitIsPlayer(unit)

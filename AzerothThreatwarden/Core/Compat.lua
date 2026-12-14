@@ -370,6 +370,23 @@ Compat.APIS = {
 	-- (system Unit), asked about group members only, by Range.Member alone (GD-01); UnitIsConnected(unit) -> bool
 	{ id = "range.Member", paths = { "UnitPosition" }, check = "exists", since = "M22", probe = "P20" },
 	{ id = "unit.Connected", paths = { "UnitIsConnected" }, check = "exists", since = "M22", probe = "game" },
+	-- the crowd control announcement (M24.3, SPEC-12 §1; ADR 0033): an event for the player alone (Frame:RegisterUnitEvent,
+	-- system SimpleFrameAPI: a method of the frame CreateFrame makes); the record of a loss of control (system LossOfControl:
+	-- in the client's own documentation every field is always secret but priority and displayType); the player's health
+	-- (always secret there) and whether the player is dead or a ghost; whether the chat is closed to addons and whether outgoing messages are called restricted
+	-- (system ChatInfo); SendChatMessage(message, chatType, languageID, target), the one text of the addon others can read.
+	-- Only looked up here: nothing is asked before the player turns the announcement on
+	{ id = "event.Unit", paths = { "CreateFrame" }, check = "exists", since = "M24", probe = "game" },
+	{ id = "control.Data", paths = { "C_LossOfControl.GetActiveLossOfControlData" }, check = "exists", since = "M24",
+		probe = "game" },
+	{ id = "player.Health", paths = { "UnitHealth", "UnitHealthMax" }, all = true, check = "exists", since = "M24",
+		probe = "game" },
+	{ id = "player.DeadOrGhost", paths = { "UnitIsDeadOrGhost" }, check = "exists", since = "M24", probe = "game" },
+	{ id = "chat.Locked", paths = { "C_ChatInfo.InChatMessagingLockdown" }, check = "exists", since = "M24",
+		probe = "game" },
+	{ id = "chat.Restricted", paths = { "C_ChatInfo.AreOutgoingAddonChatMessagesRestricted" }, check = "exists",
+		since = "M24", probe = "game" },
+	{ id = "chat.Send", paths = { "C_ChatInfo.SendChatMessage" }, check = "exists", since = "M24", probe = "game" },
 }
 
 local apiById = {}
@@ -695,10 +712,13 @@ function Compat.InCombatLockdown()
 	return v == true
 end
 
--- "none", "party", "raid"... (a fixed word of the client, never the name of the instance), nil when unknown.
+-- "none", "party", "raid"... (a fixed word of the client, never the name of the instance), nil when unknown: no function,
+-- an error, or either answer hidden. Allocation-free.
 function Compat.InstanceType()
-	local state, _, kind = Call("IsInInstance")
-	if state ~= AVAILABLE then return nil end
+	local fn = Resolve("IsInInstance")
+	if type(fn) ~= "function" then return nil end
+	local ok, inside, kind = pcall(fn)
+	if not ok or IsSecret(kind) or IsSecret(inside) then return nil end
 	return showable(kind)
 end
 
@@ -2162,6 +2182,25 @@ function Player.Resting()
 	return value, nil
 end
 
+-- Whether the character is dead or a ghost (UnitIsDeadOrGhost, system Unit): true, false, or nil and why; one question
+-- for both, and only a readable false lets the announcement speak (M24.3, CN-08).
+function Player.DeadOrGhost() return yesNo("UnitIsDeadOrGhost", "player") end
+
+-- The player's health in whole points of the maximum, 1 to 100 (M24.3, SPEC-12 §1.1): nil and why ("missing", "error",
+-- "secret", "nil": no readable number, a maximum of 0, no health left or more than the maximum). The two numbers are read,
+-- checked and dropped here; nothing is estimated when one of them is hidden. Only for the message of
+-- Data/ControlNotice.lua [to be tried in game: the client's documentation says the health is always secret].
+function Player.HealthPercent()
+	local current, why = one("UnitHealth", "player", false)   -- false: what the game knows, not its prediction
+	if why then return nil, why end
+	local max, whyMax = one("UnitHealthMax", "player")
+	if whyMax then return nil, whyMax end
+	current, max = plainNumber(current), plainNumber(max)
+	if current == nil or max == nil or max <= 0 or max == math.huge or current <= 0 or current > max then return nil, "nil" end
+	local percent = math.floor(current * 100 / max + 0.5)
+	return percent < 1 and 1 or percent, nil
+end
+
 -- The auras of a plate (TA-08): only with CastWatch.AURAS (P16), only on the followed plates. Of the enemy only the
 -- kind of its helpful auras (one field of AuraData, which P16 names), never a name or an identifier; of the character
 -- only its own debuffs by the identifiers of its `weaken` rows.
@@ -2266,6 +2305,145 @@ function Aura.Has(unit, ids)
 	end
 	if unreadable then return nil, unreadable end
 	return false, nil
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- An event of one unit, the player's loss of control and the chat (M24.3, SPEC-12 §1.7; ADR 0033)
+---------------------------------------------------------------------------------------------------------------------
+-- AceEvent delivers an event for every unit; these are wanted for one (the player in a raid of 40). One frame of Compat's
+-- own, made at the first use, never shown; one listener per event.
+local unitEvents = {}      -- event -> fn
+local unitFrame = nil
+
+local function onUnitEvent(_, event, ...)
+	local fn = unitEvents[event]
+	if fn then fn(...) end
+end
+
+local function registerUnitEvent(event, unit)
+	if not unitFrame then
+		local frame = Resolve("CreateFrame")("Frame")
+		frame:SetScript("OnEvent", onUnitEvent)
+		unitFrame = frame
+	end
+	return unitFrame:RegisterUnitEvent(event, unit)
+end
+
+-- fn(...) with the arguments of `event` as the game gives them, for `unit` alone: whoever listens checks each of them
+-- (ARC-11). A second fn replaces the first; nil removes it and the event. True, or nil and why: "nil" (no event name),
+-- "no-unit", "missing" (no frames), "error" (the client does not know the event), "refused" (it answers that it did not
+-- register it) [to be tried in game].
+function Compat.UnitEvent(event, unit, fn)
+	if IsSecret(event) or plainString(event) == nil then return nil, "nil" end
+	if fn == nil then
+		if unitEvents[event] then
+			unitEvents[event] = nil
+			pcall(unitFrame.UnregisterEvent, unitFrame, event)
+		end
+		return true, nil
+	end
+	if type(fn) ~= "function" then return nil, "nil" end
+	if not unitArg(unit) then return nil, "no-unit" end
+	if type(Resolve("CreateFrame")) ~= "function" then return nil, "missing" end
+	local ok, registered = pcall(registerUnitEvent, event, unit)
+	if not ok or (not IsSecret(registered) and registered == false) then
+		unitEvents[event] = nil
+		if unitFrame then pcall(unitFrame.UnregisterEvent, unitFrame, event) end
+		return nil, ok and "refused" or "error"
+	end
+	unitEvents[event] = fn
+	return true, nil
+end
+
+-- A loss of control of the player. Used by Data/ControlNotice.lua only.
+local Control = {}
+Compat.Control = Control
+
+local function controlFields(data) return data.displayType, data.priority, data.locType, data.timeRemaining end
+
+-- `value` into record[key], or nil there and why into record[whyKey]: `why` when the whole record is missing, else "secret"
+-- or "nil" (`check` says that it makes no sense).
+local function controlField(record, key, whyKey, value, check, why)
+	if why == nil then
+		if IsSecret(value) then why = "secret" elseif not check(value) then why = "nil" end
+	end
+	if why ~= nil then value = nil end
+	record[key], record[whyKey] = value, why
+end
+
+local function isWhole(v) return plainNumber(v) ~= nil and v >= 0 and v < 1e6 and v % 1 == 0 end
+local function isTime(v) return plainNumber(v) ~= nil and v >= 0 and v < math.huge end
+-- locType is a fixed word of the game in capitals ("STUN"); anything else is no word of it.
+local function isWord(v) return type(v) == "string" and #v <= 40 and v:find("^%u[%u%d_]*$") ~= nil end
+
+-- Fills `record` from the loss of control `index` of the player (C_LossOfControl.GetActiveLossOfControlData, nilable):
+--   display   how the game shows it: 0 not, 1 a short alert, 2 for the whole time (`displayType`)
+--   priority  the game's own order, whose meaning is not documented: only counted
+--   kind      the word of the game for its type (`locType`)
+--   left      the seconds left (`timeRemaining`, nilable: no duration)
+-- Each is nil when it cannot be read, with the reason in displayWhy, priorityWhy, kindWhy, leftWhy: "missing", "error",
+-- "secret", "nil" (none, or a value that makes no sense). The other fields (the text shown, the spell, the school) are
+-- never looked at. Returns the record. In the client's documentation only display and priority are ever readable
+-- [to be tried in game].
+function Control.Read(index, record)
+	local data, why, ok = nil, nil, nil
+	local display, priority, kind, left = nil, nil, nil, nil
+	if IsSecret(index) then
+		why = "secret"
+	elseif not isWhole(index) or index < 1 then
+		why = "nil"
+	else
+		data, why = one("C_LossOfControl.GetActiveLossOfControlData", index)
+		if why == nil then
+			if type(data) ~= "table" then
+				why = "nil"
+			else
+				ok, display, priority, kind, left = pcall(controlFields, data)
+				if not ok then why = "error" end
+			end
+		end
+	end
+	controlField(record, "display", "displayWhy", display, isWhole, why)
+	controlField(record, "priority", "priorityWhy", priority, isWhole, why)
+	controlField(record, "kind", "kindWhy", kind, isWord, why)
+	controlField(record, "left", "leftWhy", left, isTime, why)
+	return record
+end
+
+-- The chat others can read (ADR 0033). SendChatMessage is called here and nowhere else in the addon, and Chat.Send is
+-- asked by Data/ControlNotice.lua alone (Tests/test_api_boundary.lua checks both).
+local Chat = {}
+Compat.Chat = Chat
+Chat.CHANNELS = { PARTY = true, RAID = true, SAY = true }   -- every other channel is refused
+Chat.MAX_BYTES = 160   -- the game cuts a message at 255: a cut text must never go out
+
+-- Whether the chat is closed to addons now (C_ChatInfo.InChatMessagingLockdown): true, false, or nil and why. Only a
+-- readable false lets a message go out (CN-05).
+function Chat.Locked() return yesNo("C_ChatInfo.InChatMessagingLockdown") end
+
+-- The client's other answer (AreOutgoingAddonChatMessagesRestricted): only for /atw debug, it decides nothing. On Forever
+-- it says true also where the messages go through (SPEC-12 §1.1, row 11).
+function Chat.Restricted() return yesNo("C_ChatInfo.AreOutgoingAddonChatMessagesRestricted") end
+
+-- Whether `name`, the function of an ADDON_ACTION_BLOCKED as the game wrote it ("SendChatMessage()"), is the chat's.
+function Chat.IsSend(name)
+	return not IsSecret(name) and type(name) == "string" and name:find("SendChatMessage", 1, true) ~= nil
+end
+
+-- Writes `text` in `channel` for the others to read: true when the client took the call, or nil and why: "channel" (not
+-- PARTY, RAID or SAY), "secret", "nil" (no text), "long", "unsafe" (a control character or the `|` of the game's links,
+-- colours and textures), "missing", "error". A refused text never reaches the client. That the group reads it is
+-- [to be tried in game]; a call the game blocks may raise nothing and fire ADDON_ACTION_BLOCKED instead.
+function Chat.Send(text, channel)
+	if IsSecret(channel) or type(channel) ~= "string" or not Chat.CHANNELS[channel] then return nil, "channel" end
+	if IsSecret(text) then return nil, "secret" end
+	if plainString(text) == nil then return nil, "nil" end
+	if #text > Chat.MAX_BYTES then return nil, "long" end
+	if text:find("[%z\1-\31\127|]") then return nil, "unsafe" end
+	local fn = Resolve("C_ChatInfo.SendChatMessage")
+	if type(fn) ~= "function" then return nil, "missing" end
+	if not pcall(fn, text, channel) then return nil, "error" end
+	return true, nil
 end
 
 ---------------------------------------------------------------------------------------------------------------------

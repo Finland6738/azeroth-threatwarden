@@ -110,6 +110,11 @@
 --                    (UI/GroupRange.lua). Effective only with `vigilwarden` and `rangebands` (Features.GroupDistance); off,
 --                    nothing is asked, registered or allocated and no card has its switches   M22.4; M22.R, on since v0.22.0
 --                    (SPEC-09 Q151)
+--   ccannounce       the crowd control announcement (SPEC-12 §1, ADR 0033): Data/ControlNotice.lua, one message in the party
+--                    or raid chat for each crowd control the player suffers, the only text of the addon others can read. It
+--                    also needs the player's own setting (settings.announce.enabled, off); off, no game event, no read, no
+--                    message and no section of /atw debug; the keys settings.announce.* exist anyway
+--                    M24.3 (its card M24.4), off until M23.R
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -150,6 +155,7 @@ local Features = {
 	clicktarget = true,
 	direction = true,
 	groupdistance = true,
+	ccannounce = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

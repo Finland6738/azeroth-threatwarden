@@ -18,7 +18,8 @@
 --                                               view = { minimal, focus, strip },
 --                                               signals = { otherMob, spread, drop },
 --                                               advice = { enabled, drop, lower, taunt, protect },
---                                               vigil = { enabled, explain, cursor, flash, proximity, rest, click, direction, group } },
+--                                               vigil = { enabled, explain, cursor, flash, proximity, rest, click, direction, group },
+--                                               announce = { enabled, channel } },
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
 --   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
@@ -281,6 +282,12 @@ Config.VIGIL_DEFAULTS = { enabled = true, explain = { enabled = true },
 	proximity = { enabled = false, solo = false, offset = 0, sound = false, ghost = true },
 	rest = { enabled = true, inns = false }, click = { enabled = true },
 	direction = { enabled = false, y = -180 }, group = { enabled = false, dps = false } }
+-- The crowd control announcement (M24.3, SPEC-12 §1.8, SPEC-02 §3.25; ADR 0033): whether the addon writes one chat message
+-- for each crowd control the player suffers, off until the player asks, and where ("say" only inside instances,
+-- Data/ControlNotice.lua). Per account and never in the role profiles: a change of role must not start writing to others.
+-- No new schema (only new keys); written with the `ccannounce` switch off too.
+Config.ANNOUNCE_CHANNELS = { "group", "say" }
+Config.ANNOUNCE_DEFAULTS = { enabled = false, channel = "group" }
 -- The mob window (M11.1b, SPEC-07 §2.10, SPEC-09 Q50), per character: whether the Dungeon Focus list has a window of its
 -- own (off: the list takes the place of the threat list, as before), whether the player left that window open, and its
 -- own *Auto height* (a resize by hand turns off only its own). Its position and size are nil until moved or resized; the
@@ -338,6 +345,7 @@ Config.defaults = {
 			tactics = {},             -- filled from TACTICS_DEFAULTS below (M17.5, no new schema)
 			plates = {},              -- filled from PLATES_DEFAULTS below (M14.7, no new schema)
 			vigil = {},               -- a copy of VIGIL_DEFAULTS below (M20.3, no new schema)
+			announce = {},            -- filled from ANNOUNCE_DEFAULTS below (M24.3, no new schema)
 		},
 		profiles = {},                -- the three PRESETS below (schema 7, M8.2)
 		sessions = {},                -- the recorded sessions, the oldest first (SPEC-02 §4; their content is Storage's)
@@ -376,6 +384,7 @@ for key, value in pairs(Config.SIGNALS_DEFAULTS) do Config.defaults.account.sett
 for key, value in pairs(Config.ADVICE_DEFAULTS) do Config.defaults.account.settings.advice[key] = value end
 for key, value in pairs(Config.TACTICS_DEFAULTS) do Config.defaults.account.settings.tactics[key] = value end
 for key, value in pairs(Config.PLATES_DEFAULTS) do Config.defaults.account.settings.plates[key] = value end
+for key, value in pairs(Config.ANNOUNCE_DEFAULTS) do Config.defaults.account.settings.announce[key] = value end
 for key, value in pairs(Config.WINDOW_DEFAULTS) do Config.defaults.char.ui[key] = value end
 for key, value in pairs(Config.MOBWINDOW_DEFAULTS) do Config.defaults.char.ui.mobs[key] = value end
 
@@ -611,6 +620,9 @@ Config.rules = {
 	["account.settings.vigil.group"] = { type = "table", container = true },
 	["account.settings.vigil.group.enabled"] = { type = "boolean" },
 	["account.settings.vigil.group.dps"] = { type = "boolean" },
+	["account.settings.announce"] = { type = "table", container = true },
+	["account.settings.announce.enabled"] = { type = "boolean" },
+	["account.settings.announce.channel"] = { type = "string", enum = Config.ANNOUNCE_CHANNELS },
 	-- Config checks only that `sessions` is a table (anything else: its type in `corrupt`, a new table); every session
 	-- is checked by Data/Storage.lua (M4.3, SPEC-02 §3.7).
 	["account.sessions"] = { type = "table", container = true },
@@ -943,6 +955,7 @@ end
 -- `settings.advice` (M16.5, SPEC-02 §3.19) came with no new account schema either, in the same way as `signals`.
 -- `settings.tactics` (M17.5, SPEC-02 §3.20) came with no new account schema either, in the same way as `advice`.
 -- `settings.vigil` (M20.3, SPEC-02 §3.21) came with no new account schema either; it is not in the profiles.
+-- `settings.announce` (M24.3, SPEC-02 §3.25) neither.
 -- `settings.activeColour` (ADR 0032, SPEC-02 §3.24) came with no new account schema either; it is not in the profiles.
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.

@@ -594,7 +594,8 @@ il test dei contrasti.
   `Plates.stoppedBy` e nella capacità `off`. La capacità `available` si scrive una volta, alla prima targa nascosta,
   solo da `unknown`.
 - **Le azioni bloccate**: `Diag.WatchActions(on, who)` (`overlay` o `plates`): gli eventi registrati finché una parte
-  guarda; le righe dicono *since first counted* invece di *since the overlay was first on*.
+  guarda; le righe dicono *since first counted* invece di *since the overlay was first on*. Da M24.3 il blocco del messaggio
+  in chat dell'annuncio dei CC si conta ma non arriva a `OnAction` (`Diag.ClaimActions`): non accende il ripiego delle targhe.
 - **`/atw debug`**, sezione *Nameplates*, le righe della vista (`Plates.viewLines`): *plates: on · frames N (made N) ·
   shown N · size medium*; *game frames hidden N (hides N, given back N), re-hidden N, leaks N, lost N, no-frame N,
   forbidden N, error N, waiting N, retries N*; *guard: hooked N, failed N · blocked N · alpha in combat: yes* (o
