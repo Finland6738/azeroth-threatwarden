@@ -146,7 +146,10 @@ def mon_foot(footer, warn):
     words = T("LAST_FIGHT")
     room = 284 - 12 - (len(words) * 6 + 8) - 6
     last = esc(words) if len(footer) * 6 <= room else icon("clock")
-    return (f'<div class="mfoot{" warn" if warn else ""}"><span class="mtext">{esc(footer)}</span>'
+    # a footer that warns has the icon `stale` before its words (ui-style 4.4); the demo's words need none
+    stale = _masked(lib.sheet_cell("icons.tga", 16, lib.sheet_names("icons").index("stale")), 10, "var(--warn)")
+    mark = f'<span class="mwarn">{stale}</span>' if warn and footer != T("MON_DEMO") else ""
+    return (f'<div class="mfoot{" warn" if warn else ""}">{mark}<span class="mtext">{esc(footer)}</span>'
             f'<span class="mlast">{last}</span></div>')
 
 
@@ -401,11 +404,11 @@ def monitor_heat(theme):
 
 # The colour-blind palettes (M8.4, ui-style §4.4): the monitor with the values of the preview `monitor-values`.
 def monitor_redgreen(theme):
-    return lib.painted("redgreen", monitor_values(theme))
+    return lib.painted("redgreen", monitor_values(theme), theme)
 
 
 def monitor_blueyellow(theme):
-    return lib.painted("blueyellow", monitor_values(theme))
+    return lib.painted("blueyellow", monitor_values(theme), theme)
 
 
 # Zero-clutter (M9.3, SPEC-03 §7.3-§7.5): the minimal combat view has no tabs, no list header and no footer, and the eye
@@ -466,8 +469,7 @@ def columns_window(theme, left, right, x, y, scale):
 
 def settings_cards(theme, narrow=False):
     appearance = card(T("SET_APPEARANCE"),
-                      row(T("SET_THEME"), seg([T("THEME_NEBULA"), T("THEME_AURORA"), T("THEME_WARDEN")],
-                                              THEMES.index(theme)))
+                      theme_rows(theme, 0)
                       + row(T("SET_EFFECTS"), switch(True)) + note(T("SET_EFFECTS_NOTE"))
                       + row(T("SET_ANIMATIONS"), switch(True))
                       + row(T("SET_FONT"), seg([T("SET_FONT_ADDON"), T("SET_FONT_GAME")], 0))
@@ -486,14 +488,19 @@ def settings_cards(theme, narrow=False):
     return [appearance, language, window_card, reset]
 
 
+def theme_rows(theme, active):
+    """Theme and *Active controls* (`active`: 0 the theme's colour, 1 teal)."""
+    return (row(T("SET_THEME"), seg([T("THEME_NEBULA"), T("THEME_AURORA"), T("THEME_WARDEN")], THEMES.index(theme)))
+            + row(T("SET_ACTIVE"), seg([T("ACTIVE_THEME"), T("ACTIVE_TEAL")], active)) + note(T("SET_ACTIVE_NOTE")))
+
+
 # The Appearance card with the accessibility switch on (UI/Settings.lua, M8.4): Colours with the preview of the four
 # badges and Marks, under the theme. `chosen` is the palette in use (0 standard, 1 red-green).
 def appearance_card(theme, chosen):
     badges = "".join(f'<span style="display:inline-flex">{badge(state, True)}</span>'.replace("badge large", "badge")
                      for state in ("safe", "warning", "danger", "unknown"))
     return card(T("SET_APPEARANCE"),
-                row(T("SET_THEME"), seg([T("THEME_NEBULA"), T("THEME_AURORA"), T("THEME_WARDEN")],
-                                        THEMES.index(theme)))
+                theme_rows(theme, 0)
                 + f'<div class="label">{esc(T("SET_COLOURS"))}</div>'
                 + seg([T("PALETTE_STANDARD"), T("PALETTE_REDGREEN"), T("PALETTE_BLUEYELLOW")], chosen,
                       "margin-top:8px")
@@ -509,7 +516,20 @@ def appearance_card(theme, chosen):
 def settings_appearance(theme):
     left = page(theme, 0, [appearance_card(theme, 0)], LEFT)
     right = page(theme, 0, [appearance_card(theme, 1)], RIGHT)
-    return left + lib.painted("redgreen", right)
+    return left + lib.painted("redgreen", right, theme)
+
+
+# The colour of what is on (ADR 0032): the same two cards with *Theme colour*, the default, and with *Teal*. Every kind of
+# control that shows it: a switch, the chosen segment and a slider.
+def settings_active_colour(theme):
+    def cards(chosen):
+        return [card(T("SET_APPEARANCE"), theme_rows(theme, chosen) + row(T("SET_EFFECTS"), switch(True))
+                     + note(T("SET_EFFECTS_NOTE")) + row(T("SET_ANIMATIONS"), switch(False))),
+                card(T("SET_MONITOR"), row(T("SET_WARNING"), lib.slider((WARNING - 50) / 45, T("SET_PERCENT", WARNING)))
+                     + row(T("SET_SORT"), select(T("SORT_RELATIVE"))) + row(T("SET_PIN_SELF"), switch(False))
+                     + row(T("SET_FOLLOW"), switch(True)) + button(T("SET_DEMO_START"), "mid"))]
+    return (page(theme, 0, cards(0), LEFT)
+            + f'<div style="{lib.active("teal")}">{page(theme, 0, cards(1), RIGHT)}</div>')
 
 
 # The Monitor card of Settings (M2.6, with the `monitor` switch on) and the Reset card below it.
@@ -1477,6 +1497,9 @@ MONITOR_KINDS = [
     ("settings-appearance", settings_appearance, THEMES,
      "The Appearance card with Colours and Marks: the standard palette and the red-green friendly one (v0.8.0)",
      "La card Aspetto con Colori e Segni: la tavolozza standard e quella per rosso-verde (v0.8.0)"),
+    ("settings-active-colour", settings_active_colour, THEMES,
+     "The colour of what is on: the theme's (the default) and teal (v0.22.0)",
+     "Il colore di ciò che è acceso: quello del tema (predefinito) e verde acqua (v0.22.0)"),
     ("settings-monitor", settings_monitor, ["nebula", "warden"],
      "Settings: the Monitor card, its top and the page scrolled down",
      "Impostazioni: la card Monitor, la parte alta e la pagina scorsa in basso"),
@@ -1504,7 +1527,7 @@ REPORT_KINDS = [
     ("reports-list", reports_list, ["nebula", "warden"],
      "The Reports tab: the list of recordings, and the empty list with its reason",
      "La scheda Report: l'elenco delle registrazioni, e l'elenco vuoto con il motivo"),
-    ("report-values", report_values, ["nebula", "warden"],
+    ("report-values", report_values, THEMES,
      "A report with threat values, each metric with its category",
      "Un report con i valori di threat, ogni metrica con la sua categoria"),
     ("report-state", report_state, ["nebula", "warden"],
@@ -1560,7 +1583,7 @@ MONO = "font:500 11px/13px 'JetBrains Mono',monospace"
 
 
 def enemy_row(name, group, numbers, on=False):
-    back = "background:var(--surface-2);box-shadow:inset 2px 0 0 var(--accent);" if on else ""
+    back = "background:var(--secondary-container);box-shadow:inset 2px 0 0 var(--accent);" if on else ""
     right = f'<span style="color:var(--text-2);font-size:11px">{esc(group)}</span>' if group else ""
     low = f'<div style="{MONO};color:var(--text-2);white-space:nowrap;overflow:hidden">{esc(numbers)}</div>'
     return (f'<div style="height:32px;padding:1px 8px;{back}"><div style="display:flex;justify-content:space-between">'
@@ -1727,7 +1750,7 @@ def export_box(theme):
            f'<div style="{at.format(20, 116)}display:flex;gap:6px;align-items:center;font-size:11px;color:var(--text-2)">'
            f'{warn}{esc(T("EXPORT_WARNING"))}</div>'
            f'<div style="position:absolute;left:16px;right:16px;top:138px;bottom:78px;padding:8px;border-radius:8px;'
-           f'background:var(--surface-2);border:1px solid var(--border);overflow:hidden;{MONO}">{text}</div>'
+           f'background:var(--surface-2);border:1px solid var(--outline);overflow:hidden;{MONO}">{text}</div>'
            f'<div style="position:absolute;left:20px;bottom:56px;{MONO};color:var(--text-3)">'
            f'{esc(T("EXPORT_SIZE", T("REPORTS_KB", 3)))}</div>'
            f'<div style="position:absolute;left:20px;bottom:22px;right:150px;font-size:11px;color:var(--text-2)">'

@@ -209,7 +209,8 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Small widgets
 ---------------------------------------------------------------------------------------------------------------------
--- A small pill with a word in `token`. :Set(text, token)
+-- A small pill with a word in `token`. :Set(text, token), :SetChosen(chosen): on a chosen row the word takes the row's
+-- own ink (the token at 16 % over `secondary-container` leaves less than 4.5:1).
 local function pill(parent)
 	local f = CreateFrame("Frame", nil, parent)
 	f:SetHeight(Reports.BADGE_HEIGHT)
@@ -219,10 +220,15 @@ local function pill(parent)
 	f.label:SetPoint("CENTER", f, "CENTER", 0, 0)
 	function f:Set(text, token)
 		Theme.Tint(self.fill, token, 0.16)
-		Theme.Text(self.label, token)
+		Theme.Text(self.label, self.chosen and "on-secondary-container" or token)
 		self.label:SetText(text)
 		self.token = token
 		self:SetWidth(max(24, self.label:GetStringWidth() + 12))
+	end
+	function f:SetChosen(chosen)
+		if self.chosen == chosen then return end
+		self.chosen = chosen
+		Theme.Text(self.label, chosen and "on-secondary-container" or self.token or "text-2")
 	end
 	return f
 end
@@ -259,8 +265,14 @@ local function listRow(view)
 	local row = CreateFrame("Button", nil, view.list.child)
 	row:SetHeight(Reports.ROW_HEIGHT)
 	row.selected = row:CreateTexture(nil, "BACKGROUND")
-	Theme.Fill(row.selected, "raised", 0)
+	Theme.Fill(row.selected, "secondary-container", 0)
 	row.selected:SetAllPoints(row)
+	-- the second sign of the chosen row, which does not depend on two fills being told apart
+	row.accent = row:CreateTexture(nil, "ARTWORK")
+	Theme.Fill(row.accent, "accent", 0)
+	row.accent:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
+	row.accent:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
+	row.accent:SetWidth(2)
 	Widgets.RowHover(row)
 	row.title = Widgets.Text(row, "BodyMedium", "text-1", "LEFT")
 	row.title:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -5)
@@ -285,11 +297,13 @@ local function paintRow(view, row, h)
 	row.title:SetText(dateText(h.started) .. " · " .. zoneText(h.zone))
 	row.duration:SetText(values.duration.text)
 	row.badge:SetState(values.worst.state)
+	local chosen = view.selected == h.id
 	local right = row.badge
 	local badges = badgesOf(h)
 	for i, b in ipairs(badges) do
 		local p = row.pills[i]
 		if not p then p = pill(row) row.pills[i] = p end
+		p:SetChosen(chosen)
 		p:Set(L[b.key], b.token)
 		p:ClearAllPoints()
 		p:SetPoint("RIGHT", right, "LEFT", -4, 0)
@@ -299,7 +313,8 @@ local function paintRow(view, row, h)
 	for i = #badges + 1, #row.pills do row.pills[i]:Hide() end
 	row.mob:SetPoint("RIGHT", right, "LEFT", -8, 0)
 	row.mob:SetText(values.mob.text)
-	Theme.Fill(row.selected, "raised", view.selected == h.id and 1 or 0)
+	Theme.Fill(row.selected, "secondary-container", chosen and 1 or 0)
+	Theme.Fill(row.accent, "accent", chosen and 1 or 0)
 end
 
 ---------------------------------------------------------------------------------------------------------------------

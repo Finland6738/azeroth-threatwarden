@@ -10,7 +10,7 @@ local max, min, floor = math.max, math.min, math.floor
 
 -- --- Switch -----------------------------------------------------------------------------------------------------------
 
--- A 44 x 26 pill: the track is surface-3 (accent when on), the thumb a circle that slides in 200 ms. opts: on (bool),
+-- A 44 x 26 pill: the track is surface-3 with an `outline` edge (`active` when on), the thumb a circle that slides in 200 ms. opts: on (bool),
 -- onChange(on) after a click or :SetOn(v) without `silent`. :IsOn(), :SetOn(v, silent), :SetEnabled(bool).
 function Widgets.Switch(parent, opts)
 	opts = opts or {}
@@ -20,7 +20,7 @@ function Widgets.Switch(parent, opts)
 	local thumbOff, thumbOn = small and 3 or 4, small and 17 or 22
 	b.track = Theme.Slice(b, "rr_fill_12", "surface-3", "BACKGROUND")
 	b.track:SetAllPoints(b)
-	b.ring = Theme.Slice(b, "rr_ring_12", "border", "BORDER")
+	b.ring = Theme.Slice(b, "rr_ring_12", "outline", "BORDER")
 	b.ring:SetAllPoints(b)
 	b.thumb = b:CreateTexture(nil, "ARTWORK")
 	b.thumb:SetTexture(Assets.textures.circle.path)
@@ -34,9 +34,9 @@ function Widgets.Switch(parent, opts)
 	thumbAt(thumbOff)
 	local function paint()
 		if b.on then
-			Theme.Tint(b.track, "accent"); Theme.Tint(b.ring, "accent"); Theme.Tint(b.thumb, "on-accent")
+			Theme.Tint(b.track, "active"); Theme.Tint(b.ring, "active"); Theme.Tint(b.thumb, "on-active")
 		else
-			Theme.Tint(b.track, "surface-3"); Theme.Tint(b.ring, "border"); Theme.Tint(b.thumb, "text-2")
+			Theme.Tint(b.track, "surface-3"); Theme.Tint(b.ring, "outline"); Theme.Tint(b.thumb, "text-2")
 		end
 	end
 	function b:IsOn() return self.on end
@@ -63,7 +63,8 @@ end
 
 -- --- Slider -----------------------------------------------------------------------------------------------------------
 
--- A horizontal slider on a 4 pt track with the theme gradient and a round thumb. opts: min, max, step, value, width,
+-- A horizontal slider on a 4 pt track in `outline`, filled from `active` to `active-end` (the theme's gradient, or the
+-- teal), with a round thumb. opts: min, max, step, value, width,
 -- onChange(value, user). :Set(v) (silent), :GetValue(). The value is rounded to the step.
 function Widgets.Slider(parent, opts)
 	opts = opts or {}
@@ -75,16 +76,16 @@ function Widgets.Slider(parent, opts)
 	s:SetValueStep(step)
 	s:SetObeyStepOnDrag(true)
 	s.track = s:CreateTexture(nil, "BACKGROUND")
-	Theme.Fill(s.track, "border")
+	Theme.Fill(s.track, "outline")
 	s.track:SetPoint("LEFT", s, "LEFT", 0, 0)
 	s.track:SetPoint("RIGHT", s, "RIGHT", 0, 0)
 	s.track:SetHeight(4)
 	s.fill = s:CreateTexture(nil, "ARTWORK")
-	Theme.Fill(s.fill, "accent")
+	Theme.Fill(s.fill, "active")
 	Theme.Call(s.fill, function(region)
 		if region.SetGradient then
-			local r1, g1, b1 = Theme.Color("accent")
-			local r2, g2, b2 = Theme.Color("accent-2")
+			local r1, g1, b1 = Theme.Color("active")
+			local r2, g2, b2 = Theme.Color("active-end")
 			region:SetGradient("HORIZONTAL", Compat.CreateColor(r1, g1, b1, 1), Compat.CreateColor(r2, g2, b2, 1))
 		end
 	end)
@@ -129,7 +130,7 @@ function Widgets.Select(parent, opts)
 	sel:SetSize(width, 28)
 	sel.fill = Theme.Slice(sel, "rr_fill_8", "surface-2", "BACKGROUND")
 	sel.fill:SetAllPoints(sel)
-	sel.ring = Theme.Slice(sel, "rr_ring_8", "border", "BORDER")
+	sel.ring = Theme.Slice(sel, "rr_ring_8", "outline", "BORDER")
 	sel.ring:SetAllPoints(sel)
 	sel.label = Theme.NewText(sel, "Body", "text-1")
 	sel.label:SetPoint("LEFT", sel, "LEFT", 10, 0)
@@ -158,7 +159,6 @@ function Widgets.Select(parent, opts)
 	sel.list = Widgets.ChoiceList(sel.popup, { rows = rows, rowHeight = 24, width = width, onSelect = function(id) sel:Select(id) end })
 	sel.list:SetPoint("TOPLEFT", sel.popup, "TOPLEFT", 0, 0)
 	sel.popup:SetSize(width, rows * 24 + 8)
-	Theme.Tint(sel.list.ring, "border-strong")
 
 	local function textOf(id)
 		for _, c in ipairs(sel.choices) do if c.id == id then return c.text end end
@@ -192,13 +192,13 @@ function Widgets.Select(parent, opts)
 		self.popup:Show()
 		Motion.FadeIn(self.popup, Motion.BASE)
 		Motion.Rotate(self.arrow, math.pi / 2, Motion.BASE)   -- up while open
-		Theme.Tint(self.ring, "accent")
+		Theme.Tint(self.ring, "active")
 	end
 	function sel:Close()
 		if not self.popup:IsShown() then return end
 		self.popup:Hide()
 		Motion.Rotate(self.arrow, -math.pi / 2, Motion.BASE)
-		Theme.Tint(self.ring, "border")
+		Theme.Tint(self.ring, "outline")
 	end
 	sel:SetScript("OnClick", function(self) if self:IsOpen() then self:Close() else self:Open() end end)
 	sel:SetScript("OnHide", function(self) self:Close() end)

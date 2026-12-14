@@ -1297,6 +1297,34 @@ describe("the Appearance card with the accessibility switch (SPEC-07 §5.4, M8.4
 	end)
 end)
 
+describe("the colour of what is on, in the Appearance card (ADR 0032)", function()
+	it("is under the theme, with or without the accessibility switch, saved and applied at once", function()
+		for _, accessibility in ipairs({ true, false }) do
+			boot(function(M) M.features = { rolesignals = false, zeroclutter = false, accessibility = accessibility, profiles = false,
+				heatmap = false } end)
+			local f = open()
+			local choice = f.activeColour.control
+			eq(choice:Active(), "theme")
+			eq(choice.buttons.theme.label:GetText(), "Theme colour")
+			eq(choice.buttons.teal.label:GetText(), "Teal")
+			local function y(region) local _, _, _, _, at = region:GetPoint(1) return -at end
+			truthy(y(f.theme) < y(f.activeColour) and y(f.activeColour) < y(f.effects))
+			choice.buttons.teal:Click()
+			eq(account().activeColour, "teal")
+			eq(Theme().ActiveColour(), "teal")
+			deepEq({ choice.thumb:GetVertexColor() }, { Theme().Color("control-active") })
+			Config():Set("account.settings.activeColour", "theme")
+			eq(choice:Active(), "theme")
+			choice.buttons.teal:Click()
+			f.reset:Click()
+			f.reset:Click()
+			eq(choice:Active(), "theme")
+			eq(Theme().ActiveColour(), "theme")
+			eq(#Mock.errors, 0)
+		end
+	end)
+end)
+
 describe("the Appearance card with the accessibility switch off", function()
 	before_boot(function(M) M.features = { rolesignals = false, zeroclutter = false, accessibility = false, profiles = false, heatmap = false } end)
 

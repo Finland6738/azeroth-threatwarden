@@ -36,7 +36,7 @@ end
 -- Button styles: fill token, text token, and what else the style adds.
 local BUTTON_STYLES = {
 	primary   = { fill = "accent",    ink = "on-accent", gradient = true, glow = "accent", glowAlpha = 0.3 },
-	secondary = { fill = "surface-3", ink = "text-1",    ring = "border" },
+	secondary = { fill = "surface-3", ink = "text-1",    ring = "outline" },
 	ghost     = { fill = nil,         ink = "text-2",    ring = nil },
 	neon      = { fill = "surface-1", ink = "text-1",    ring = "neon", glow = "neon", glowAlpha = 0.5 },
 }
@@ -130,12 +130,15 @@ end
 local BADGE_TONES = { accent = "accent-text", ok = "ok", warn = "warn", err = "err", neutral = "text-2" }
 Widgets.BADGE_TONES = BADGE_TONES
 
--- A pill (24 high, the module state of the title bar and counts) whose width follows its text; the fill is the tone's colour at low alpha, the text the tone's.
--- :SetBadge(text, tone).
+-- A pill (24 high, the module state of the title bar and counts) whose width follows its text; the fill is the tone's
+-- colour at low alpha over a solid surface-1, so that its text reads the same wherever the badge lies (4.5:1, from
+-- Accord, be42a07a); the text is the tone's. :SetBadge(text, tone).
 function Widgets.Badge(parent, text, tone)
 	local token = BADGE_TONES[tone or "neutral"] or BADGE_TONES.neutral
 	local f = CreateFrame("Frame", nil, parent)
-	f.fill = Theme.Slice(f, "rr_fill_12", token, "BACKGROUND", 0.16)
+	f.base = Theme.Slice(f, "rr_fill_12", "surface-1", "BACKGROUND")
+	f.base:SetAllPoints(f)
+	f.fill = Theme.Slice(f, "rr_fill_12", token, "BORDER", 0.16)
 	f.fill:SetAllPoints(f)
 	f.label = Theme.NewText(f, "Th", token)
 	f.label:SetPoint("CENTER", f, "CENTER", 0, 0)
@@ -274,7 +277,8 @@ end
 
 -- --- Segmented (pill selector) ----------------------------------------------------------------------------------------
 
--- items: { { id, text } }. A surface-2 pill with the selected segment raised. :Select(id), :Active(), :Clear(),
+-- items: { { id, text } }. A surface-2 pill with the selected segment raised, or in the teal of what is on when the
+-- player chose it (the roles `segment` and `on-segment`, Theme.ACTIVE_COLOURS). :Select(id), :Active(), :Clear(),
 -- :SetEnabled(bool), :SetItemText(id, text). onSelect(id) runs after a change. opts.wrap: the pill takes a :Reflow(width)
 -- that puts the segments on more rows when they do not fit in that width (a list that grows, like the languages).
 function Widgets.Segmented(parent, items, onSelect, opts)
@@ -282,9 +286,9 @@ function Widgets.Segmented(parent, items, onSelect, opts)
 	seg:SetHeight(32)
 	seg.fill = Theme.Slice(seg, "rr_fill_12", "surface-2", "BACKGROUND")
 	seg.fill:SetAllPoints(seg)
-	seg.ring = Theme.Slice(seg, "rr_ring_12", "border", "BORDER")
+	seg.ring = Theme.Slice(seg, "rr_ring_12", "outline", "BORDER")
 	seg.ring:SetAllPoints(seg)
-	seg.thumb = Theme.Slice(seg, "rr_fill_12", "raised", "ARTWORK")
+	seg.thumb = Theme.Slice(seg, "rr_fill_12", "segment", "ARTWORK")
 	seg.thumb:Hide()
 	seg.buttons, seg.order = {}, {}
 
@@ -297,7 +301,7 @@ function Widgets.Segmented(parent, items, onSelect, opts)
 		self.thumb:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
 		self.thumb:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
 		self.thumb:Show()
-		for other, ob in pairs(self.buttons) do Theme.Text(ob.label, other == id and "text-1" or "text-3") end
+		for other, ob in pairs(self.buttons) do Theme.Text(ob.label, other == id and "on-segment" or "text-3") end
 		if changed and onSelect then onSelect(id) end
 		return true
 	end
@@ -482,8 +486,8 @@ end
 
 -- --- EditBox ----------------------------------------------------------------------------------------------------------
 
--- A one-line field: surface-2 fill, 1 pt ring (accent while it has the keyboard). opts: width, height, maxLetters,
--- placeholder (text-3, shown while the field is empty and not focused), onChange(text, user) after every edit,
+-- A one-line field: surface-2 fill, 1 pt ring in `outline` (`active`, the colour of what is on, while it has the
+-- keyboard). opts: width, height, maxLetters, placeholder (text-3, shown while the field is empty and not focused), onChange(text, user) after every edit,
 -- onEnter(text). :GetText(), :SetText(text), :Clear(), :SetPlaceholder(text), :SetFocus(), :ClearFocus(). The edit box
 -- itself is `.edit`.
 function Widgets.EditBox(parent, opts)
@@ -492,7 +496,7 @@ function Widgets.EditBox(parent, opts)
 	f:SetSize(opts.width or 120, opts.height or 28)
 	f.fill = Theme.Slice(f, "rr_fill_8", "surface-2", "BACKGROUND")
 	f.fill:SetAllPoints(f)
-	f.ring = Theme.Slice(f, "rr_ring_8", "border", "BORDER")
+	f.ring = Theme.Slice(f, "rr_ring_8", "outline", "BORDER")
 	f.ring:SetAllPoints(f)
 	local e = CreateFrame("EditBox", nil, f)
 	e:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -2)
@@ -515,8 +519,8 @@ function Widgets.EditBox(parent, opts)
 		self:ClearFocus()
 		if opts.onEnter then opts.onEnter(self:GetText()) end
 	end)
-	e:SetScript("OnEditFocusGained", function() f.focused = true; Theme.Tint(f.ring, "accent"); hint() end)
-	e:SetScript("OnEditFocusLost", function() f.focused = false; Theme.Tint(f.ring, "border"); hint() end)
+	e:SetScript("OnEditFocusGained", function() f.focused = true; Theme.Tint(f.ring, "active"); hint() end)
+	e:SetScript("OnEditFocusLost", function() f.focused = false; Theme.Tint(f.ring, "outline"); hint() end)
 	e:SetScript("OnTextChanged", function(self, user)
 		hint()
 		if opts.onChange then opts.onChange(self:GetText(), user) end
@@ -547,7 +551,7 @@ Widgets.COPY_WHEEL_STEP = 40
 function Widgets.CopyArea(parent, opts)
 	opts = opts or {}
 	local f = CreateFrame("Frame", nil, parent)
-	f.parts = Theme.Panel(f, { radius = 8, fill = "surface-2", border = "border" })
+	f.parts = Theme.Panel(f, { radius = 8, fill = "surface-2", border = "outline" })
 	local scroll = CreateFrame("ScrollFrame", nil, f)
 	scroll:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -8)
 	scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -8, 8)
@@ -613,7 +617,7 @@ function Widgets.ChoiceList(parent, opts)
 	f:SetSize(opts.width or 240, rows * rowH + 8)
 	f.fill = Theme.Slice(f, "rr_fill_8", "surface-2", "BACKGROUND")
 	f.fill:SetAllPoints(f)
-	f.ring = Theme.Slice(f, "rr_ring_8", "border", "BORDER")
+	f.ring = Theme.Slice(f, "rr_ring_8", "outline", "BORDER")
 	f.ring:SetAllPoints(f)
 	f.choices, f.offset, f.rowH, f.rowsShown = {}, 0, rowH, rows
 	f:EnableMouseWheel(true)
@@ -624,7 +628,7 @@ function Widgets.ChoiceList(parent, opts)
 		b:SetPoint("TOPLEFT", f, "TOPLEFT", 4, -4 - (i - 1) * rowH)
 		b:SetPoint("TOPRIGHT", f, "TOPRIGHT", -4, -4 - (i - 1) * rowH)
 		b.mark = b:CreateTexture(nil, "BACKGROUND")
-		Theme.Fill(b.mark, "raised", 0)
+		Theme.Fill(b.mark, "secondary-container", 0)
 		b.mark:SetAllPoints(b)
 		b.dot = b:CreateTexture(nil, "ARTWORK")
 		Theme.Fill(b.dot, "accent", 0)
@@ -652,8 +656,9 @@ function Widgets.ChoiceList(parent, opts)
 				b.label:SetFontObject(c.font or Theme.Font("Body"))
 				b.label:SetText(c.text or "")
 				b.note:SetText(c.note or "")
-				Theme.Text(b.label, on and "text-1" or c.disabled and "text-3" or c.token or "text-2")
-				Theme.Fill(b.mark, "raised", on and 1 or 0)
+				Theme.Text(b.label, on and "on-secondary-container" or c.disabled and "text-3" or c.token or "text-2")
+				Theme.Text(b.note, Theme.OnSelection("text-3", on))
+				Theme.Fill(b.mark, "secondary-container", on and 1 or 0)
 				Theme.Fill(b.dot, "accent", on and 1 or 0)
 				b:Show()
 			else

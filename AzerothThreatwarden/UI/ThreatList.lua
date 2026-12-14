@@ -52,6 +52,7 @@ ThreatList.PAD_X, ThreatList.PAD_TOP, ThreatList.PAD_BOTTOM = 8, 4, 2
 ThreatList.LAST_INSET = 12           -- the *Last fight* button keeps clear of the window's resize grip
 ThreatList.LAST_ICON_WIDTH = 16      -- the button as an icon, where its words do not fit
 ThreatList.LAST_SPARE = 12           -- the words come back only with that much room to spare (no flapping)
+ThreatList.WARN_INSET = 13           -- the words of a footer that warns leave room for its icon (10 pt)
 ThreatList.RESORT = 1                -- seconds between two automatic orderings (MON-13)
 ThreatList.TREND_WIDTH = 28          -- the trend cell: an arrow, or "~4 s" for a predicted overtake
 ThreatList.NAME_MIN = 36             -- "words only": a mark word gives up its column before the name gets narrower
@@ -537,7 +538,10 @@ local function newRowWidget(view, i)
 	w.classMark:Hide()
 	local function paintMark(region)
 		local c = w.classColor
-		if c then region:SetColorTexture(c[1], c[2], c[3], 1) end   -- theme-ok: the class colour of the game
+		if c then
+			local r, g, b = Theme.Readable(c[1], c[2], c[3], nil, Theme.MARK_CONTRAST)   -- a white priest shows too
+			region:SetColorTexture(r, g, b, 1)   -- theme-ok: the class colour of the game
+		end
 		region:SetShown(c ~= nil and not Theme.IsDark())
 	end
 	w.paintMark = paintMark
@@ -993,18 +997,24 @@ end
 local function drawFooter(view, situation)
 	local text, token, valid = footerState(view, situation)
 	view.valid = valid
+	-- a footer that warns says it with a second mark, never with its colour alone (ui-style 4.4): the icon `stale` before
+	-- the words, or "!" in "words only". "icons only": the words go to the tooltip and the icon stays. The demo keeps
+	-- its words and needs no mark: they say that nothing on screen is real
+	local demo = ns.Demo and ns.Demo.IsActive()
+	local iconsOnly = view.marks == "icons" and not demo
+	local warning = token == "warn" and not demo
+	local warn = warning and view.marks ~= "text"
+	if warning and not warn then text = "! " .. text end
 	setText(view, view.quality, text)
 	ink(view.quality, token)
-	-- "icons only": the words go to the tooltip and a warning icon says that the data is old or poor. The demo keeps its
-	-- words: they are no mark, they say that nothing on screen is real
-	local iconsOnly = view.marks == "icons" and not (ns.Demo and ns.Demo.IsActive())
 	show(view.quality, not iconsOnly)
-	local warn = iconsOnly and token == "warn"
-	if warn and not view.staleIcon then
-		view.staleIcon = iconTexture(view.footer, "stale", 10, "warn")
-		view.staleIcon:SetPoint("LEFT", view.footer, "LEFT", 0, 0)
+	show(view.staleIcon, warn)
+	local inset = warn and not iconsOnly and ThreatList.WARN_INSET or 0
+	if view.footerInset ~= inset then
+		view.footerInset, view.footerLength = inset, false
+		view.quality:ClearAllPoints()
+		view.quality:SetPoint("LEFT", view.footer, "LEFT", inset, 0)
 	end
-	if view.staleIcon then show(view.staleIcon, warn) end
 	-- the footer's font is monospaced: its room changes with the length of the text, not with every digit
 	if view.footerLength ~= #(view.quality.shownText or "") or view.footerMarks ~= view.marks then view:LayoutLast() end
 end
@@ -1021,7 +1031,7 @@ function View:LayoutLast()
 		needed = quality:GetStringWidth()
 	end
 	local words = last.label:GetStringWidth() + 8
-	local room = width - ThreatList.LAST_INSET - words - 6
+	local room = width - ThreatList.LAST_INSET - words - 6 - (self.footerInset or 0)
 	local asWords = last.asWords
 	if self.marks == "text" then asWords = true
 	elseif self.marks == "icons" or needed > room then asWords = false
@@ -1031,7 +1041,7 @@ function View:LayoutLast()
 	show(last.icon, not asWords)
 	local buttonWidth = asWords and words or ThreatList.LAST_ICON_WIDTH
 	last:SetWidth(buttonWidth)
-	local free = max(20, width - ThreatList.LAST_INSET - buttonWidth - 6)
+	local free = max(20, width - ThreatList.LAST_INSET - buttonWidth - 6 - (self.footerInset or 0))
 	quality:SetWidth(free)
 	self.footerCut = needed > free
 end
@@ -1502,6 +1512,9 @@ function ThreatList.Build(page)
 	view.footer = footer
 	view.quality = line(footer, "RowMono", "text-3")
 	view.quality:SetPoint("LEFT", footer, "LEFT", 0, 0)
+	view.staleIcon = iconTexture(footer, "stale", 10, "warn")   -- made with the view: nothing is made in a fight
+	view.staleIcon:SetPoint("LEFT", footer, "LEFT", 0, 0)
+	view.staleIcon:Hide()
 	local last = CreateFrame("Button", nil, footer)
 	last:SetHeight(ThreatList.FOOTER_HEIGHT - 2)
 	last:SetPoint("RIGHT", footer, "RIGHT", -ThreatList.LAST_INSET, 0)

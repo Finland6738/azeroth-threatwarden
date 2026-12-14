@@ -52,8 +52,9 @@ Come Accord §2: per **account**, perché sono gusti della persona. Chiavi, tipi
 | `account.settings.effects` | booleano: bagliori e testo neon | `true` |
 | `account.settings.animations` | booleano: tutto il movimento di `Motion` | `true` |
 | `account.settings.font` | `addon` (Orbitron, Outfit, JetBrains Mono) o `game` | `addon` |
+| `account.settings.activeColour` | `theme` (l'accento del tema) o `teal`: il colore di ciò che è acceso (§4.6, 2026-12-14) | `theme` |
 
-Differenza da Accord: le quattro chiavi sono già nello **schema 1** (Accord le aggiunse con una migrazione 1 → 2), e
+Differenza da Accord: le prime quattro chiavi sono già nello **schema 1** (Accord le aggiunse con una migrazione 1 → 2), e
 accanto c'è `account.settings.language`. Il cambio si vede subito tranne il font (al riavvio del client) e la lingua
 (dopo `/reload`). `Config:Set` emette `CONFIG_CHANGED`, `Theme` ridipinge ed emette `THEME_CHANGED(themeId)`.
 
@@ -138,7 +139,7 @@ La timeline e la finestra del replay seguono la disposizione **ampia** (Accord �
 | Cursore, selezione | 1 px `accent`; `accent` al 15 % |
 | Testi | legenda `Small` `text-1`, numeri e tempi `MonoSmall`, etichette degli assi `text-3` |
 | Marcatori | icone da 10 px del foglio (`flag`, `tank`, `warn`, `skull`, `bell`, `mute`, `coach`, `star`, `cross`, le quattro di stato); il raggruppamento con il numero in `Badge` |
-| Comandi del replay | pulsanti quadrati da 28 pt con le icone `play`, `pause`, `step-back` e `step-forward` (punte aperte; due affiancate per l'evento precedente o seguente), `skip-back`, `skip-forward` (barra e triangolo) (M5.5); la velocità con `Widgets.Segmented`; senza posto per i testi, *Zoom to selection* e *Whole fight* sono le icone `search` e `refresh` |
+| Comandi del replay | pulsanti quadrati da 28 pt con il bordo `outline` (`text-3` al passaggio del mouse) e le icone `play`, `pause`, `step-back` e `step-forward` (punte aperte; due affiancate per l'evento precedente o seguente), `skip-back`, `skip-forward` (barra e triangolo) (M5.5); la velocità con `Widgets.Segmented`; senza posto per i testi, *Zoom to selection* e *Whole fight* sono le icone `search` e `refresh` |
 
 **Token delle serie.** `series-1`…`series-6` sono token **dei temi** (come `accent`, non come gli stati): ogni tema li
 definisce, più chiari in Nebula e Warden, più scuri in Aurora. Regole (le controlla `Tests/test_theme.lua`, M5.3):
@@ -174,12 +175,12 @@ Nessun token nuovo: la pagina Analytics e la card *Analytics* sono card della di
 | Elemento | Aspetto |
 |---|---|
 | Selettore *Recordings · Analytics* | `Widgets.Segmented` in testa alla scheda Reports, a sinistra della riga d'uso |
-| Righe della panoramica | 32 pt da pool, il nome del nemico in `Body` `text-1`, il resto in `Small` `text-2`, i numeri in `MonoSmall`; la riga scelta con lo sfondo `surface-2` e il bordo sinistro `accent` da 2 pt |
+| Righe della panoramica | 32 pt da pool, il nome del nemico in `Body` `text-1`, il resto in `Small` `text-2`, i numeri in `MonoSmall`; la riga scelta con lo sfondo `secondary-container` (§4.5; `surface-2` prima del 2026-12-14) e il bordo sinistro `accent` da 2 pt |
 | Tabella del confronto | righe da 22 pt, intestazione in `Th` `text-3`, numeri in `MonoSmall` allineati a destra; la riga *All fights* su `surface-2`; le colonne meno importanti spariscono da destra sotto la larghezza (mai testo tagliato a metà) |
 | Categorie | nella card come la scheda Reports (la pillola); nella tabella una lettera accanto al valore (*D / C / E*, *R / C / S*) con la legenda sotto; *stimata* nel colore `warn` con *at least* o `~`; *Insufficient data*, *Not available* e *Not comparable* in `text-3`, con il motivo nel tooltip |
 | Filtri | `Widgets.Switch` piccoli in una riga, con l'etichetta in `Small` `text-2` |
 | Intervalli instabili nella card | righe cliccabili `accent-text` quando il replay è acceso, `text-2` altrimenti |
-| Casella dell'esportazione | 640 × 460 pt; il campo `surface-2` con il bordo `border`, testo `MonoSmall` `text-1`; l'avviso dei nomi con l'icona `warn` in `state-warning` e il testo `Small` `text-2`; la riga di stato `MonoSmall` `text-3`, `warn` quando qualcosa è rimasto fuori |
+| Casella dell'esportazione | 640 × 460 pt; il campo `surface-2` con il bordo `outline`, testo `MonoSmall` `text-1`; l'avviso dei nomi con l'icona `warn` in `state-warning` e il testo `Small` `text-2`; la riga di stato `MonoSmall` `text-3`, `warn` quando qualcosa è rimasto fuori |
 
 Un valore non si riconosce mai dal solo colore (ST-02, SR-03): la categoria ha sempre la parola nel tooltip e il prefisso
 nel testo.
@@ -238,7 +239,7 @@ La regola del contrasto con il calore (testo sul fondo mescolato al passo 4) è 
 |---|---|---|---|---|
 | Nebula | 13,38 | 8,08 | 5,01 | 6,53 |
 | Aurora | 12,09 | 5,95 | 4,24 | 4,95 |
-| Warden | 10,19 | 7,26 | 4,41 | 6,42 |
+| Warden | 10,19 | 7,26 | 4,83 | 6,42 |
 
 Le altre due tavolozze (**M8.4**, §4.4), stesso calcolo:
 
@@ -246,10 +247,10 @@ Le altre due tavolozze (**M8.4**, §4.4), stesso calcolo:
 |---|---|---|---|---|
 | `redgreen` · Nebula | 13,32 | 8,04 | 4,99 | 6,51 |
 | `redgreen` · Aurora | 12,28 | 6,04 | 4,30 | 5,03 |
-| `redgreen` · Warden | 10,25 | 7,30 | 4,43 | 6,46 |
+| `redgreen` · Warden | 10,25 | 7,30 | 4,85 | 6,46 |
 | `blueyellow` · Nebula | 13,30 | 8,03 | 4,99 | 6,50 |
 | `blueyellow` · Aurora | 11,86 | 5,84 | 4,15 | 4,86 |
-| `blueyellow` · Warden | 10,19 | 7,26 | 4,41 | 6,42 |
+| `blueyellow` · Warden | 10,19 | 7,26 | 4,83 | 6,42 |
 
 La barra della riga non si mescola col calore: il riempimento di stato sta sul suo binario `surface-3` opaco, disegnato
 sopra il calore (e nascosto con il binario nelle righe strette), quindi vale ST-03 com'è (§4.3). Sul fondo mescolato
@@ -264,7 +265,7 @@ font o icona nuovi: la vista minima è la compatta di §3.1 con meno parti.
 |---|---|
 | Vista minima | barra del titolo da 28 pt, intestazione del mob, barra del pull e striscia del Coach se ci sono, righe da 20 pt; nessuna scheda, nessuna intestazione dell'elenco, nessun piede (che torna, uguale, quando avverte) |
 | Pulsante `eye` | icona `eye` da 16 pt in `text-2`, `text-1` al passaggio del mouse, a sinistra del lucchetto, nello stesso passo dei pulsanti della barra; c'è solo con una parte fuori; senza posto cede prima il nome, mai la pastiglia |
-| Tooltip di `eye` | il tooltip di sempre dell'addon, con i suoi colori (fondo `text-1`, testo `bg`): il titolo, una riga per parte fuori (quella del ruolo con la sua categoria), le righe del clic e di Settings |
+| Tooltip di `eye` | il tooltip di sempre dell'addon, con i suoi colori (fondo `inverse-surface`, testo `inverse-on-surface`, §4.5): il titolo, una riga per parte fuori (quella del ruolo con la sua categoria), le righe del clic e di Settings |
 | Maniglia | con il piede fuori l'icona `dashed` è trasparente e compare sotto il puntatore; resta cliccabile |
 | Card *Combat view* | le card di Settings di sempre: menu a tendina, cursore, interruttore, due segmentati *Smart · Always*, la riga *Smart, now:* in `text-2` |
 
@@ -337,7 +338,7 @@ Misure, parole e regole sono in [SPEC-11 §11.4](SPEC-11-vigilwarden.md#114-larc
 
 ### 4.1 Token del tema Warden
 
-- **Nebula** (predefinito, scuro) e **Aurora** (chiaro): i token di FDCP §2.1, invariati (come in Accord).
+- **Nebula** (predefinito, scuro) e **Aurora** (chiaro): i token di FDCP §2.1 con i valori di Accord (§4.5).
 - **Warden** (scuro), dalla palette del logo (`assets/logo-source.webp`): fondo verde-petrolio profondo (dominante
   `#071419`), cornice di **bronzo invecchiato** (`#AD8E5D` nelle luci, `#6F5534` nei mezzi toni), testo d'oro antico e
   il bagliore **verde menta** al centro dello scudo (`#ACEDBA` nel nucleo, `#88CDA3` e `#549073` intorno). Prende il
@@ -350,21 +351,26 @@ Misure, parole e regole sono in [SPEC-11 §11.4](SPEC-11-vigilwarden.md#114-larc
 | `surface-1` | `#0B1D22` | card, barra del titolo, schede, righe del monitor |
 | `surface-2` | `#11272B` | intestazioni di tabella, campi, riga al passaggio del mouse |
 | `surface-3` | `#173135` | chip, binario della barra, pulsante secondario |
-| `raised` | `#1E3B3E` | segmento selezionato, toast |
+| `raised` | `#1E3B3E` | segmento selezionato (con il colore del tema, §4.6), menu |
 | `border-subtle` | `rgba(239,232,216,.08)` | divisori di riga, bordo card |
-| `border` | `rgba(239,232,216,.14)` | bordo finestra, campi |
+| `border` | `rgba(239,232,216,.14)` | bordo finestra |
 | `border-strong` | `rgba(239,232,216,.26)` | card aperta, tacche di soglia |
-| `text-1` / `text-2` / `text-3` | `#EFE8D8` / `#CFC5AE` / `#9F9A86` | testo principale (pergamena), secondario, attenuato |
+| `outline` | `#86806C` | bordo dei controlli: campi, interruttori, selettori, menu a tendina, pulsanti secondari, binario del cursore |
+| `text-1` / `text-2` / `text-3` | `#EFE8D8` / `#CFC5AE` / `#A8A18D` | testo principale (pergamena), secondario, attenuato |
 | `on-accent` | `#221605` | testo sul pulsante principale |
 | `accent` | `#C89B58` | il bronzo della cornice: selezione, indicatore della scheda, pulsante principale |
 | `accent-hover` | `#DDB676` | passaggio del mouse sull'accento |
 | `accent-text` | `#D9B57A` | l'oro delle rune: numeri, sopratitoli, colonna ordinata |
 | `accent-2` | `#5FAE86` | secondo colore del gradiente del pulsante (menta) |
 | `neon` / `neon-core` | `#9BEBC0` / `#4FA37C` | un solo elemento neon per vista (solo nella disposizione ampia): il bagliore dello scudo |
-| `ok` / `warn` / `err` | `#5CCB8D` / `#F2B33D` / `#FF6B5E` | esiti dell'interfaccia (salvato, attenzione, errore), **non** gli stati della threat |
+| `ok` / `warn` / `err` | `#5CCB8D` / `#F2B33D` / `#FC7C6B` | esiti dell'interfaccia (salvato, attenzione, errore), **non** gli stati della threat |
 | `highlight` | `rgba(255,255,255,.06)` | riga di luce di 1 px in cima alla card |
 | `scrim` | `rgba(2,9,12,.72)` | velo dei dialog |
 | `grad-1` … `grad-4` | `#D9B57A → #A8D9A0 → #5FAE86 → #1F6B5C` | barre sottili, timer (oro → menta → verde profondo) |
+| `secondary-container` / `on-secondary-container` | `#4A3D24` / `#F3E4C3` | la riga scelta di un elenco e ciò che vi è scritto (bronzo scurito, oro chiaro) |
+| `inverse-surface` / `inverse-on-surface` | `#EAE2D0` / `#12282C` | il tooltip (pergamena e fondo) |
+| `on-error` | `#3D0702` | inchiostro su un riempimento `err` (nessuno oggi, §4.5) |
+| `control-active` | `#39B8AA` | ciò che è acceso, con *Teal* (§4.6) |
 
 Il bronzo dell'accento è più chiaro del bronzo medio del logo per reggere il testo scuro sopra; il fondo è più scuro di
 quello del logo per lasciare ai gradini di superficie lo spazio che hanno in Nebula. Effetti neon, bagliori `ADD` e
@@ -410,12 +416,41 @@ devono dire la stessa cosa.
 | Regola | Minimo | Peggiore caso (Warden) |
 |---|---|---|
 | `text-1` e `text-2` su ogni superficie (`bg`, `surface-1/2/3`, `raised`) | 4,5:1 | `text-2` su `raised`: **7,00** (`text-1`: 9,83) |
-| `text-3` su `bg`, `surface-1`, `surface-2` | 3:1 | **5,52** |
+| `text-3` su `bg`, `surface-1`, `surface-2` | 4,5:1 | **6,04** |
+| `text-3` su `surface-3` e `raised` | 4,5:1 | **4,65** |
 | `accent-text` su `bg`, `surface-1`, `surface-2` | 4,5:1 | **8,04** |
 | `on-accent` su `accent` | 4,5:1 | **6,99** (su `accent-hover` 9,31) |
-| `ok`, `warn`, `err` su `surface-1` | 4,5:1 | `err`: **6,20** (`ok` 8,56, `warn` 9,31) |
-| `ok`, `warn`, `err` su `surface-3` e `raised` | 3:1 | `err` su `raised`: **4,29** (`ok` 5,93, `warn` 6,45) |
+| `ok`, `warn`, `err` su `surface-1` | 4,5:1 | `err`: **6,79** (`ok` 8,56, `warn` 9,31) |
+| `ok`, `warn`, `err` su `surface-3` e `raised` | 4,5:1 | `err` su `raised`: **4,70** (`ok` 5,93, `warn` 6,45) |
 | `accent` su `bg` (elementi non testuali) | 3:1 | **7,38** |
+
+**I tre temi e le tre tavolozze** (2026-12-14; superfici `bg`, `surface-1/2/3`, `raised` dove non è detto altro). Prima
+Aurora aveva `ok` a 4,33 e il distintivo fino a 3,76, Warden `text-3` a 4,25 ed `err` a 4,29, e il bordo dei controlli
+era `border`, fra 1,30 e 1,41.
+
+| Regola | Minimo | Nebula | Aurora | Warden |
+|---|---|---|---|---|
+| `text-3` | 4,5:1 | 5,15 | 4,97 | 4,65 |
+| `ok`, `warn`, `err`, tavolozza `standard` | 4,5:1 | 5,41 | 5,34 | 4,70 |
+| `ok`, `warn`, `err`, `redgreen` | 4,5:1 | 4,51 | 5,28 | 4,63 |
+| `ok`, `warn`, `err`, `blueyellow` | 4,5:1 | 4,51 | 5,49 | 4,51 |
+| distintivo (il tono al 16 % sotto il suo testo) su `surface-1`, la tavolozza peggiore | 4,5:1 | 4,68 | 5,13 | 5,19 |
+| `outline` su `bg` e `surface-1/2/3` | 3:1 | 3,13 | 3,13 | 3,48 |
+| `control-active` | 3:1 | 6,39 | 5,37 | 4,92 |
+| `surface-1` su `control-active` | 4,5:1 | 7,89 | 6,59 | 7,10 |
+| `on-secondary-container` su `secondary-container` | 4,5:1 | 9,90 | 10,12 | 8,41 |
+| `inverse-on-surface` su `inverse-surface` | 4,5:1 | 12,99 | 12,01 | 11,93 |
+| `on-error` su `err`, la tavolozza peggiore | 4,5:1 | 4,93 | 6,48 | 6,43 |
+
+- **Il distintivo** (`Widgets.Badge`) ha sotto il tono una base piena `surface-1`, come in Accord: si legge uguale
+  dovunque stia. Le pillole dei report e dello stato del modulo stanno già su `surface-1`; sotto il mouse (`surface-2`)
+  il loro `warn` resta a 4,5:1.
+- **`outline` non va su `raised`** (in Nebula 2,79): nessun controllo sta su `raised`, che è il segmento scelto e il menu
+  a comparsa, senza bordi propri da riconoscere. Un controllo nuovo lì vorrebbe un altro valore.
+- **La riga scelta** (§4.5): `ok`, `warn`, `err` e `text-3` vi scendono sotto 4,5:1, quindi `Theme.OnSelection(token,
+  scelta)` dà al loro posto `on-secondary-container`; la parola di una pillola pure (`:SetChosen`).
+- **I colori del gioco in Aurora**: la barretta del colore di classe passa per `Theme.Readable`, che la scurisce fino a
+  3:1 (il bianco del sacerdote non si vedeva). Nessun testo oggi usa un colore del gioco in Aurora: i nomi sono `text-1`.
 
 **Token di stato** (uguali nei tre temi; superfici `bg`, `surface-1`, `surface-2`, `surface-3`, `raised`)
 
@@ -433,9 +468,10 @@ scuri e chiari), quindi un valore non si cambia senza ricalcolare la tabella; le
 ### 4.4 Tavolozze per il daltonismo e segni (M8)
 
 Fissato in M8.1, valori e misure in **M8.4**; il comportamento è in
-[SPEC-07 §5](SPEC-07-multi-target-heatmap-profiles.md#5-accessibilità-m84). Una **tavolozza** sostituisce soltanto i
-quattro riempimenti di §4.2 (`Theme.STATE_PALETTES[palette]`, con `Theme.STATE` che punta a quella attiva); `on-state`
-resta `#0A0F14`, i temi non cambiano (ST-01) e le regole ST-02, ST-03 e §4.3 valgono per ogni tavolozza.
+[SPEC-07 §5](SPEC-07-multi-target-heatmap-profiles.md#5-accessibilità-m84). Una **tavolozza** sostituisce i colori che
+portano un significato: i quattro riempimenti di §4.2 (`Theme.STATE_PALETTES[palette]`, con `Theme.STATE` che punta a
+quella attiva), `ok`, `warn`, `err` (più sotto), targhe, icone di chiamata e vicinanza. `on-state` resta `#0A0F14`, il
+resto dei temi non cambia (ST-01) e le regole ST-02, ST-03 e §4.3 valgono per ogni tavolozza.
 
 | Tavolozza | Per | `state-safe` | `state-warning` | `state-danger` | `state-unknown` |
 |---|---|---|---|---|---|
@@ -490,10 +526,91 @@ minimo.
   è controllata su `standard`; nelle altre due tavolozze il minimo scende a 24,3 (`redgreen`, SAFE blu) e a 15,0
   (`blueyellow`, WARNING rosa). Sono linee contro strisce di stato, di forma diversa; da guardare in gioco (checklist
   M8, [Q30](SPEC-09-risks-open-questions.md)).
+- **Il piede che avverte** (dati vecchi o scarsi, portata ridotta) si leggeva solo dal colore `warn`: ora ha un secondo
+  segno, l'icona `stale` davanti alle parole, o `!` con *Words only* (SPEC-07 §5.3).
 - **Segni** (`settings.marks`): `both`, `text`, `icons` cambiano solo i segni secondari (ruolo, tank, trend,
   previsione, dato vecchio, pull, pin, Coach, silenzio, piede); il distintivo di stato è lo stesso in tutte e tre.
   Le parole brevi di `text` stanno in `Row`, `text-2`, nello spazio dell'icona che sostituiscono
   ([SPEC-07 §5.3](SPEC-07-multi-target-heatmap-profiles.md#53-segni-icone-e-parole-settingsmarks)).
+
+**Gli esiti dell'interfaccia** (2026-12-14): `ok`, `warn`, `err` per tema (`Theme.OUTCOME_PALETTES`); `standard` è il tema.
+Nebula e Aurora hanno i valori di Accord, Warden i suoi.
+
+| Tavolozza | Nebula | Aurora | Warden |
+|---|---|---|---|
+| `redgreen` | `#268AF5` / `#FBC837` / `#CA765F` | `#065BB5` / `#7D4D05` / `#845144` | `#6DABDF` / `#FFD404` / `#DC8C81` |
+| `blueyellow` | `#19EBBF` / `#FAA7DE` / `#FE431E` | `#146350` / `#9F0F80` / `#B12307` | `#31E1C7` / `#F3BEE6` / `#F87962` |
+
+**Distanze minime per gruppo** (ΔE CIEDE2000, con visione normale e con ogni visione a cui la tavolozza è destinata;
+`tools/check_colour_vision.py`, chiamato da `tools/check_docs.py`). La regola è 10, «chiaramente diversi»; 7 solo dove il
+colore ha sempre accanto un'icona o una parola.
+
+| Gruppo | Minimo | Perché | `standard` | `redgreen` | `blueyellow` |
+|---|---|---|---|---|---|
+| `ok`, `warn`, `err` (il tema peggiore) | 10 | colorano frasi, e possono avere luminosità diverse | 26,9 | 10,9 | 15,0 |
+| SAFE, WARNING, DANGER | 7 | la stessa luminanza per costruzione (ST-04); sempre icona e parola (ST-02) | 27,7 | 7,5 | 14,8 |
+| salute delle targhe per reazione | 7 | «di altri» e «sconosciuto» sono due grigi, e il secondo è anche tratteggiato | 15,5 | 9,5 | 9,5 |
+| `near-*` | 7 | sempre segno e parola (SPEC-11 §6.5) | 19,3 | 7,7 | 20,9 |
+| `diff-*` | 7 | cinque testi a 4,5:1 sul chiaro stanno in una fascia stretta; il livello è sempre scritto accanto | 16,4 | 7,8 | 7,0 |
+| icone di chiamata, **solo visione normale** | 10 | dodici tinte non restano distinte per un dicromate: le dicono la forma e il nome (SPEC-10 §16.9) | 13,4 | 12,5 | 12,5 |
+
+Con `standard` la simulazione non è un vincolo (in Aurora `warn` ed `err` distano 3,6 in deuteranopia): chi ne ha bisogno
+sceglie la sua tavolozza. Sono misure di una simulazione: nessuna tavolozza è stata guardata da chi è daltonico.
+
+### 4.5 Che cosa viene da Accord
+
+Allineamento del 2026-12-14 ad Accord `be42a07a` (`AzerothAccord/UI/Theme.lua`; contrasti dai suoi `64323913` ed
+`e391fcc0`). Per il prossimo allineamento si confronta da lì.
+
+| Cosa | Da Accord | Diverso qui, e perché |
+|---|---|---|
+| Nebula e Aurora, i token di FDCP §2.1 | tutti uguali; Aurora ha ripreso `ok` `#176A46`, `warn` `#835300`, `err` `#B02329` | — |
+| `outline`, `secondary-container`, `on-secondary-container`, `inverse-surface`, `inverse-on-surface`, `on-error` in Nebula e Aurora | valori uguali | in Warden valori suoi, con le stesse regole (§4.1) |
+| `control-active` | Aurora `#00695F` | Nebula `#36B7AE` (Accord `#2EC4A6`): quello di Accord dista 6,3 da `ok`; Warden `#39B8AA`, suo. Qui è una scelta, non la regola (§4.6) |
+| `ok`, `warn`, `err` nelle tavolozze | Nebula e Aurora | Warden i suoi |
+| `diff-*` in `redgreen` | la scala delle missioni di Nebula e Aurora | il grigio resta il nostro |
+| `Theme.OnSelection`, `Theme.Readable`, base piena del distintivo, `tools/check_colour_vision.py` | l'idea e il codice | `OnSelection` risponde il token (nessun costo nel registro); nel tool l'ultima riga della matrice della tritanopia è `0.004733, 0.691367, 0.303900` (in Accord è sbagliata) |
+| **Non presi** | `quest-*`, `prof-*`, `toast-*`, `graph-*` | sono per funzioni che qui non ci sono |
+| **Non preso** | controlli piatti e rettangolari (ADR 0042 di Accord) | è una scelta di forma del proprietario, separata |
+
+Uso dei token nuovi: `outline` è il bordo di ogni controllo; `secondary-container` il fondo della **riga scelta** (Reports,
+replay, Analytics, elenchi a scelta), sempre con un **secondo segno** (la barra `accent` da 2 pt o il punto), perché due
+fondi vicini non bastano: in Aurora la riga scelta di Reports era bianca su bianco; `inverse-*` il tooltip; `on-error` non
+ha ancora un uso: è qui, controllato, perché il primo riempimento `err` (un conteggio, un pulsante che elimina) non prenda
+`on-accent`, che non è fatto per quello.
+
+### 4.6 Il colore di ciò che è acceso
+
+Decisione del proprietario del 2026-12-14, [ADR 0032](../adr/0032-the-colour-of-what-is-on-is-the-players-choice.md):
+`settings.activeColour`, card *Appearance*, riga *Active controls* sotto il tema. I controlli chiedono un **ruolo**, mai
+`accent` né `control-active`:
+
+| Ruolo | Dove | *Theme colour* (predefinito) | *Teal* |
+|---|---|---|---|
+| `active` | binario e bordo dell'interruttore acceso, bordo del campo attivo e del menu a tendina aperto, inizio del cursore | `accent` | `control-active` |
+| `active-end` | fine del riempimento del cursore | `accent-2` | `control-active` |
+| `on-active` | pomello dell'interruttore acceso | `on-accent` | `surface-1` |
+| `segment` / `on-segment` | segmento scelto e la sua parola | `raised` / `text-1` | `control-active` / `surface-1` |
+
+Costo: i ruoli sono scritti nelle tabelle dei temi quando la scelta o la tavolozza cambiano, quindi `Theme.Color` non costa
+un'istruzione in più. Accendere 40 targhe resta a 439 000 istruzioni (limite 440 000); *Reset settings* con il replay
+aperto passa da 986 000 a 988 000 di 1 000 000, con la scelta cambiata anche lei nella prova.
+
+Schede, pulsanti pieni, barre, anello della propria riga e segni della riga scelta restano `accent` in tutti e due i casi.
+
+`control-active` deve essere lontano dallo stato SAFE e da `ok` (almeno 10, ΔE CIEDE2000, in ogni tavolozza, con visione
+normale e in quella della tavolozza) e dai colori di classe (almeno 15, dove i nomi ne hanno il colore):
+
+| Tema | Valore | da SAFE: `standard` / `redgreen` / `blueyellow` | da `ok` |
+|---|---|---|---|
+| Nebula | `#36B7AE` | 19,9 / 24,1 / 11,8 | 13,0 / 22,4 / 12,1 |
+| Aurora | `#00695F` | 19,2 / 26,7 / 14,4 | **9,6** / 21,2 / **2,6** |
+| Warden | `#39B8AA` | 18,7 / 25,7 / 11,9 | 14,3 / 14,8 / 10,1 |
+
+**Eccezione con nome: Aurora da `ok`.** Sul chiaro i soli verdi-acqua che arrivano a 10 sono quasi neri. Il proprietario ha
+scelto `#00695F` sui mockup: il colore lo chiede il giocatore, e un controllo dice il suo stato anche con il posto del
+pomello o con il riempimento del segmento. L'eccezione è scritta, con il valore da non perdere, in
+`tools/check_colour_vision.py` (`ACTIVE_OK_EXCEPTIONS`) e in `Tests/test_theme.lua`.
 
 ## 5. Logo e crediti
 
@@ -549,5 +666,7 @@ elencano (TGA e font su Forever, 9-slice a scala frazionaria, fusione `ADD`, col
 - da M8: il calore delle righe in combattimento (si legge ancora il testo? distrae?); i segni sui riquadri del raid alle
   scale comuni e dopo un cambio del roster; le tavolozze `redgreen` e `blueyellow` guardate da chi è daltonico; le parole
   brevi dei segni in italiano alla dimensione minima.
+- dal 2026-12-14: i bordi dei controlli, la riga scelta, il verde-acqua e le tavolozze di `ok`, `warn`, `err` su uno
+  schermo vero; nessuna tavolozza è stata guardata da chi è daltonico.
 - da M9: la vista minima in combattimento alle scale comuni e in italiano; il pulsante `eye` in una barra del titolo
   stretta, accanto alla parola della pastiglia.

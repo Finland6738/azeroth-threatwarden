@@ -261,6 +261,9 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 			act("a marks change with the charts", function()
 				truthy(ns.Config:Set("account.settings.marks", "text"))
 			end)
+			act("the colour of what is on, with the charts", function()
+				truthy(ns.Config:Set("account.settings.activeColour", "teal"))
+			end)
 			act("Reset settings", function() ns.Config:ResetSettings() end)
 			eq(ns.Theme.Current and ns.Theme.Current() or ns.Config:Get("account.settings.theme"),
 				ns.Theme.DEFAULT)
@@ -278,7 +281,8 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 				truthy(ns.Config:Set("account.settings.plates.vigilMark", true))
 				if moduleOff then truthy(ns.Config:Set("account.settings.vigil.enabled", false)) end
 				-- the look too, so that the repaint of every chart is in the same frame: the worst case
-				for _, look in ipairs({ { "theme", "aurora" }, { "palette", "redgreen" }, { "marks", "text" } }) do
+				for _, look in ipairs({ { "theme", "aurora" }, { "palette", "redgreen" }, { "marks", "text" },
+					{ "activeColour", "teal" } }) do
 					truthy(ns.Config:Set("account.settings." .. look[1], look[2]))
 				end
 				for _ = 1, 20 do nextFrame() end
@@ -405,7 +409,7 @@ describe("one frame outside the ticks, the window and the settings", function()
 			act("the tab " .. tab, function() truthy(W:SelectTab(tab)) end)
 		end
 		for _, set in ipairs({ { "theme", "aurora" }, { "theme", "warden" }, { "palette", "redgreen" }, { "marks", "text" },
-			{ "effects", false }, { "heatmap.rows", true }, { "heatmap.raidFrames", true } }) do
+			{ "activeColour", "teal" }, { "effects", false }, { "heatmap.rows", true }, { "heatmap.raidFrames", true } }) do
 			act("the setting " .. set[1], function() truthy(Config:Set("account.settings." .. set[1], set[2])) end)
 		end
 		act("the window scaled", function() truthy(Config:Set("char.ui.scale", 1.2)) end)

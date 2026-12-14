@@ -134,7 +134,8 @@ as distance bands, with a mark on one nameplate and a click on a row to target b
 [More](docs/wiki/Vigilwarden.md)
 
 Also: a **zero-clutter** combat view that hides what your role does not need, **role profiles** for tanks, healers and
-damage dealers, a threat **heatmap**, **colour-blind palettes**, three themes (Nebula, Aurora and Warden), and an
+damage dealers, a threat **heatmap**, **colour-blind palettes**, three themes (Nebula, Aurora and Warden, with
+the controls in the theme's colour or in teal), and an
 interface in **English, Italian, German, French, Spanish, Portuguese, Russian, Ukrainian, Greek, Vietnamese,
 Indonesian, Chinese (simplified and traditional), Korean, Japanese, Polish, Czech, Romanian, Hungarian, Turkish,
 Dutch, Swedish, Danish, Norwegian and Finnish** (all but English and Italian machine-translated, open to corrections),

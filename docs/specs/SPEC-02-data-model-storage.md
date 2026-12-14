@@ -684,6 +684,16 @@ le sue, anche con l'interruttore spento.
 
 - Non si salvano: chi è dietro la telecamera, le fasce dei membri, i token, le posizioni copiate dei riquadri.
 
+### 3.24 La chiave del colore dei controlli attivi (2026-12-14)
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.activeColour` | stringa | `"theme"` | enum `Config.ACTIVE_COLOURS` = `theme`, `teal` | il colore di ciò che è acceso ([ADR 0032](../adr/0032-the-colour-of-what-is-on-is-the-players-choice.md), [ui-style §4.6](ui-style.md#46-il-colore-di-ciò-che-è-acceso)) |
+
+Per **account** come il tema, fuori dai profili, **nessuno schema nuovo** (come §3.21): il predefinito aggiunge la chiave
+ai dati già salvati, una versione precedente la lascia com'è, un valore sbagliato torna al predefinito e *Reset settings*
+la riporta a `theme`.
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione

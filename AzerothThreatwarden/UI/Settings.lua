@@ -412,6 +412,10 @@ local function buildAppearance(view, f, page)
 	local themes = {}
 	for i, id in ipairs(Theme.List()) do themes[i] = { id = id, text = L["THEME_" .. id:upper()] } end
 	f.theme = segment(view, card, "account.settings.theme", L["SET_THEME"], themes)
+	-- the colour of what is on (ADR 0032)
+	f.activeColour = segment(view, card, "account.settings.activeColour", L["SET_ACTIVE"],
+		{ { id = "theme", text = L["ACTIVE_THEME"] }, { id = "teal", text = L["ACTIVE_TEAL"] } })
+	View.CardText(card, "Small", "text-3", L["SET_ACTIVE_NOTE"], 2)
 	if accessibilityOn() then buildAccessibility(view, f, card) end
 	f.effects = switch(view, card, "account.settings.effects", L["SET_EFFECTS"])
 	View.CardText(card, "Small", "text-3", L["SET_EFFECTS_NOTE"], 2)
@@ -1640,6 +1644,7 @@ end
 local function refreshSettings(view, f)
 	local theme = get("account.settings.theme")
 	f.theme.control:Select(theme or Theme.DEFAULT)
+	f.activeColour.control:Select(get("account.settings.activeColour") or "theme")
 	if f.palette then
 		f.palette:Select(get("account.settings.palette") or "standard")
 		f.marks:Select(get("account.settings.marks") or "both")

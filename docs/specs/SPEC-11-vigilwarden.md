@@ -754,20 +754,24 @@ deve sembrare un DANGER.
 
 | Token | `standard` (scuro / chiaro) | `redgreen` | `blueyellow` | Uso |
 |---|---|---|---|---|
-| `near-careful` | `#C7A6FF` / `#6B35C9` | `#9FB4FF` / `#3D4FD0` | `#D9A0FF` / `#7A2BC0` | *Careful* |
-| `near-may` | `#FF7CC4` / `#B0106F` | `#FFC2F0` / `#8A0A5C` | `#FF6FA0` / `#B01250` | *May pull* |
+| `near-careful` | `#C7A6FF` / `#6B35C9` | `#95A4F6` / `#3D4FD0` | `#D9A0FF` / `#7A2BC0` | *Careful* |
+| `near-may` | `#FF7CC4` / `#B0106F` | `#F5B5CE` / `#8A0A5C` | `#FF6FA0` / `#B01250` | *May pull* |
 | `near-ghost` | `#8FD3FF` / `#0B6290` | `#8FD3FF` / `#0B6290` | `#7FDCD6` / `#00696A` | la riga del fantasma |
 | `diff-grey` | `#A3A3A3` / `#5C6670` | uguale | uguale | difficoltà |
-| `diff-green` | `#55C96B` / `#1B7537` | `#5AA9FF` / `#0A5FB4` | `#3CC7C0` / `#00716D` | difficoltà |
-| `diff-yellow` | `#F2D64B` / `#766000` | `#F5E36B` / `#6B5A00` | `#F7C6E4` / `#8A3A70` | difficoltà |
-| `diff-orange` | `#FF9340` / `#A04400` | `#F0A03C` / `#8F4A00` | `#FF9A6B` / `#A34016` | difficoltà |
-| `diff-red` | `#FF7068` / `#B9222A` | `#FF7A5C` / `#A82A10` | `#FF6B5E` / `#B81E1E` | difficoltà |
+| `diff-green` | `#55C96B` / `#1B7537` | `#5E99FD` / `#044CB6` | `#3CC7C0` / `#00716D` | difficoltà |
+| `diff-yellow` | `#F2D64B` / `#766000` | `#FBF51B` / `#676004` | `#F7C6E4` / `#8A3A70` | difficoltà |
+| `diff-orange` | `#FF9340` / `#A04400` | `#FEBB71` / `#5F4307` | `#FF9A6B` / `#A34016` | difficoltà |
+| `diff-red` | `#FF7068` / `#B9222A` | `#F67621` / `#804839` | `#FF6B5E` / `#B81E1E` | difficoltà |
 
 *Far* usa `text-2` e *Unknown* `text-3`, che ci sono già. Sono testi: almeno **4,5:1** su `bg`, `surface-1` e `surface-2`
 di ogni tema (il minimo calcolato in M21.1 è 5,01, `diff-green` `standard` in Aurora); `near-careful` e `near-may` distano almeno 15 (ΔE CIE76) nella
-visione di ogni tavolozza (minimo 20,0, `redgreen` scuro in protanopia). Fra i colori della difficoltà il minimo non c'è:
-in `redgreen` chiaro arancio e rosso si confondono per un deuteranope, e il livello scritto accanto al nome fa da segno.
-`test_theme.lua` ricalcola tutto in M21.5.
+visione di ogni tavolozza. `test_theme.lua` ricalcola tutto in M21.5.
+
+*Aggiornato il 2026-12-14*: i tre `near-*` distano fra loro almeno 7 (CIEDE2000) con visione normale e nella visione della
+tavolozza, e così i cinque `diff-*`; il segno e la parola, o il livello accanto al nome, sono sempre lì (ui-style §4.4,
+`tools/check_colour_vision.py`). Per questo in `redgreen` sono cambiati `near-careful` e `near-may` scuri (prima *May
+pull* e fantasma distavano 3,0 in protanopia) e i quattro colori della difficoltà, presi dalla scala delle missioni di
+Accord (prima 0,4 in Aurora e 6,0 nei temi scuri, in deuteranopia).
 
 ### 6.6 Le parole
 

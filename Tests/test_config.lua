@@ -28,7 +28,7 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 			monitor = Mock.ns.Config.MONITOR_DEFAULTS, alerts = Mock.ns.Config.ALERTS_DEFAULTS,
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
-			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
+			marks = "both", activeColour = "theme", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
 			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS,
 			vigil = Mock.ns.Config.VIGIL_DEFAULTS })
 		deepEq(AzerothThreatwardenDB.corrupt, {})
@@ -111,7 +111,7 @@ describe("wrong values (DAT-22)", function()
 			monitor = Mock.ns.Config.MONITOR_DEFAULTS, alerts = Mock.ns.Config.ALERTS_DEFAULTS,
 			coach = Mock.ns.Config.COACH_DEFAULTS, recording = Mock.ns.Config.RECORDING_DEFAULTS,
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
-			marks = "both", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
+			marks = "both", activeColour = "theme", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
 			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS,
 			vigil = Mock.ns.Config.VIGIL_DEFAULTS })
 		local ui = AzerothThreatwardenCharDB.ui
@@ -1289,7 +1289,7 @@ describe("account schema 7 and character schema 3: profiles, heatmap, palette, m
 
 	it("the profiles keep no key outside PROFILE_KEYS, and none of the person's or the computer's", function()
 		local P = C().PRESETS.tank
-		for _, key in ipairs({ "language", "theme", "effects", "animations", "font", "palette", "marks", "minimap",
+		for _, key in ipairs({ "language", "theme", "effects", "animations", "font", "palette", "marks", "activeColour", "minimap",
 			"recording" }) do
 			isNil(P[key], key)
 		end
@@ -2116,5 +2116,30 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 		Mock.Reload()
 		eq(C():Get(P .. "explain.enabled"), false)
 		eq(C():Get(P .. "cursor.size"), 20)
+	end)
+end)
+
+describe("the colour of what is on (SPEC-02 §3.24, ADR 0032)", function()
+	local function key() return C():Get("account.settings.activeColour") end
+
+	it("is one of two, the theme's by default, and goes back with Reset settings", function()
+		deepEq(C().ACTIVE_COLOURS, { "theme", "teal" })
+		eq(key(), "theme")
+		falsy(C():Set("account.settings.activeColour", "orange"))
+		truthy(C():Set("account.settings.activeColour", "teal"))
+		Mock.Reload()
+		eq(key(), "teal")
+		C():ResetSettings()
+		eq(key(), "theme")
+	end)
+
+	it("comes with no new schema: added to saved data without it, put back when it is wrong", function()
+		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { theme = "aurora" } } } end)
+		eq(key(), "theme")
+		eq(C():Get("account.settings.theme"), "aurora")
+		eq(AzerothThreatwardenDB.schema, 9)
+		eq(#C().issues, 0)
+		boot(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { activeColour = 3 } } } end)
+		eq(key(), "theme")
 	end)
 end)

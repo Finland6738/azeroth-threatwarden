@@ -12,6 +12,8 @@
 --   when the language is Latin (SPEC-09 Q119), and tells Core/Locale.lua which languages can be drawn (Q117).
 -- * With the `accessibility` switch on (M8.4) the saved palette and marks (account.settings.palette / marks) apply;
 --   off, `standard` and `both`.
+-- * The colour of what is on (a switch, the chosen segment, a slider, the focused field) is the player's choice
+--   (account.settings.activeColour, the owner 2026-12-14, ADR 0032): the theme's accent or a teal, `control-active`.
 -- * Bus: THEME_CHANGED(themeId) after Apply (also for a new palette or new marks); it listens to CONFIG_LOADED (reads
 --   the saved look) and CONFIG_CHANGED.
 local ADDON_NAME, ns = ...
@@ -33,20 +35,29 @@ local function rgba(r, g, b, a) return { r / 255, g / 255, b / 255, a } end
 
 -- Token names, in the order of the spec's table. Every theme defines every one of them (tests check the parity).
 Theme.TOKENS = { "bg", "surface-1", "surface-2", "surface-3", "raised", "border-subtle", "border", "border-strong",
+	"outline",              -- the edge of a control (a field, a switch, a selector, a secondary button): 3:1, WCAG 1.4.11
 	"text-1", "text-2", "text-3", "on-accent", "accent", "accent-hover", "accent-text", "accent-2", "neon", "neon-core",
 	"ok", "warn", "err", "highlight", "scrim", "grad-1", "grad-2", "grad-3", "grad-4",
+	"secondary-container", "on-secondary-container",   -- the chosen row of a list and what is written on it
+	"inverse-surface", "inverse-on-surface",           -- the tooltip
+	-- the ink of a fill in `err`. Nothing has such a fill today; it is here, checked, so that the first one (a count, a
+	-- button that deletes) does not take `on-accent`, which is not made for it
+	"on-error",
+	"control-active",       -- the teal of what is on, when the player chooses it (Theme.ACTIVE_COLOURS below)
 	"series-1", "series-2", "series-3", "series-4", "series-5", "series-6" }
 -- The lines of the Threat Timeline (ui-style 3.5, SR-01..SR-03): at least 3:1 on bg and surface-1, far from the state
 -- hues and from each other. The player is always series-1.
 Theme.SERIES = { "series-1", "series-2", "series-3", "series-4", "series-5", "series-6" }
 
+-- The values of Nebula and Aurora and the seven tokens from `outline` to `control-active` are Azeroth Accord's
+-- (be42a07a); which ones differ, and why, is in docs/specs/ui-style.md 4.5.
 local function lightBorders(r, g, b) return rgba(r, g, b, .07), rgba(r, g, b, .13), rgba(r, g, b, .24) end
 
 Theme.themes = {
 	nebula = {
 		name = "Nebula", dark = true,
 		bg = hex("#0B0612"), ["surface-1"] = hex("#110A1A"), ["surface-2"] = hex("#170F22"), ["surface-3"] = hex("#1E142C"),
-		raised = hex("#2A1D3B"),
+		raised = hex("#2A1D3B"), outline = hex("#6D637D"),
 		["border-subtle"] = rgba(243, 238, 247, .08), border = rgba(243, 238, 247, .14), ["border-strong"] = rgba(243, 238, 247, .26),
 		["text-1"] = hex("#F3EEF7"), ["text-2"] = hex("#C3B8D1"), ["text-3"] = hex("#9A8FAB"),
 		["on-accent"] = hex("#1A0710"), accent = hex("#FC7E46"), ["accent-hover"] = hex("#FDA877"), ["accent-text"] = hex("#FC8C46"),
@@ -54,33 +65,42 @@ Theme.themes = {
 		ok = hex("#46C28F"), warn = hex("#F2B33D"), err = hex("#FF6369"),
 		highlight = rgba(255, 255, 255, .06), scrim = rgba(5, 2, 10, .72),
 		["grad-1"] = hex("#FC8C46"), ["grad-2"] = hex("#EE4662"), ["grad-3"] = hex("#9A2A9A"), ["grad-4"] = hex("#702AA8"),
+		["secondary-container"] = hex("#3B2A52"), ["on-secondary-container"] = hex("#EBDDF8"),
+		["inverse-surface"] = hex("#E9E2F0"), ["inverse-on-surface"] = hex("#251B30"), ["on-error"] = hex("#3D0509"),
+		["control-active"] = hex("#36B7AE"),
 		["series-1"] = hex("#4CD7F6"), ["series-2"] = hex("#B79CFF"), ["series-3"] = hex("#FF79C6"),
 		["series-4"] = hex("#D4E157"), ["series-5"] = hex("#4A6CFF"), ["series-6"] = hex("#F1F1F1"),
 	},
 	aurora = {
 		name = "Aurora", dark = false,
 		bg = hex("#F5F8FA"), ["surface-1"] = hex("#FFFFFF"), ["surface-2"] = hex("#EAF0F4"), ["surface-3"] = hex("#E1E9EF"),
-		raised = hex("#FFFFFF"),
+		raised = hex("#FFFFFF"), outline = hex("#748493"),
 		["text-1"] = hex("#0B1B2B"), ["text-2"] = hex("#3C4E60"), ["text-3"] = hex("#526476"),
 		["on-accent"] = hex("#FFFFFF"), accent = hex("#0054B6"), ["accent-hover"] = hex("#003F8A"), ["accent-text"] = hex("#0054B6"),
 		["accent-2"] = hex("#00766C"), neon = hex("#008F84"), ["neon-core"] = hex("#009A9A"),   -- the site's #00A89A darkened to 3:1 on the light surface
-		ok = hex("#1B7A50"), warn = hex("#8F5B00"), err = hex("#C0262D"),
+		ok = hex("#176A46"), warn = hex("#835300"), err = hex("#B02329"),
 		highlight = rgba(255, 255, 255, .6), scrim = rgba(11, 27, 43, .45),
 		["grad-1"] = hex("#0054B6"), ["grad-2"] = hex("#007EA8"), ["grad-3"] = hex("#00A89A"), ["grad-4"] = hex("#70C446"),
+		["secondary-container"] = hex("#C8DAF0"), ["on-secondary-container"] = hex("#0A2A4F"),
+		["inverse-surface"] = hex("#24303D"), ["inverse-on-surface"] = hex("#EEF3F7"), ["on-error"] = hex("#FFFFFF"),
+		["control-active"] = hex("#00695F"),
 		["series-1"] = hex("#007EC7"), ["series-2"] = hex("#7C2BD9"), ["series-3"] = hex("#B5127B"),
 		["series-4"] = hex("#5C6B00"), ["series-5"] = hex("#1A2F8F"), ["series-6"] = hex("#0F1720"),
 	},
 	warden = {   -- from the palette of the logo (assets/logo-source.webp), docs/specs/ui-style.md 4.1
 		name = "Warden", dark = true,
 		bg = hex("#06141A"), ["surface-1"] = hex("#0B1D22"), ["surface-2"] = hex("#11272B"), ["surface-3"] = hex("#173135"),
-		raised = hex("#1E3B3E"),
+		raised = hex("#1E3B3E"), outline = hex("#86806C"),
 		["border-subtle"] = rgba(239, 232, 216, .08), border = rgba(239, 232, 216, .14), ["border-strong"] = rgba(239, 232, 216, .26),
-		["text-1"] = hex("#EFE8D8"), ["text-2"] = hex("#CFC5AE"), ["text-3"] = hex("#9F9A86"),
+		["text-1"] = hex("#EFE8D8"), ["text-2"] = hex("#CFC5AE"), ["text-3"] = hex("#A8A18D"),
 		["on-accent"] = hex("#221605"), accent = hex("#C89B58"), ["accent-hover"] = hex("#DDB676"), ["accent-text"] = hex("#D9B57A"),
 		["accent-2"] = hex("#5FAE86"), neon = hex("#9BEBC0"), ["neon-core"] = hex("#4FA37C"),
-		ok = hex("#5CCB8D"), warn = hex("#F2B33D"), err = hex("#FF6B5E"),
+		ok = hex("#5CCB8D"), warn = hex("#F2B33D"), err = hex("#FC7C6B"),
 		highlight = rgba(255, 255, 255, .06), scrim = rgba(2, 9, 12, .72),
 		["grad-1"] = hex("#D9B57A"), ["grad-2"] = hex("#A8D9A0"), ["grad-3"] = hex("#5FAE86"), ["grad-4"] = hex("#1F6B5C"),
+		["secondary-container"] = hex("#4A3D24"), ["on-secondary-container"] = hex("#F3E4C3"),
+		["inverse-surface"] = hex("#EAE2D0"), ["inverse-on-surface"] = hex("#12282C"), ["on-error"] = hex("#3D0702"),
+		["control-active"] = hex("#39B8AA"),
 		["series-1"] = hex("#4CD7F6"), ["series-2"] = hex("#B79CFF"), ["series-3"] = hex("#FF79C6"),
 		["series-4"] = hex("#D4E157"), ["series-5"] = hex("#4A6CFF"), ["series-6"] = hex("#F1F1F1"),
 	},
@@ -92,6 +112,41 @@ end
 
 Theme.ORDER = { "nebula", "aurora", "warden" }
 Theme.DEFAULT = "nebula"
+
+-- `ok`, `warn` and `err` of each theme in the palettes for colour vision (ui-style 4.4): blue, yellow and brick where red
+-- and green look alike; teal, pink and red where blue and yellow do. Nebula and Aurora have Accord's (be42a07a), Warden
+-- its own. `standard` is the theme as written above.
+local function outcomes(ok, warn, err) return { ok = hex(ok), warn = hex(warn), err = hex(err) } end
+Theme.OUTCOME_TOKENS = { "ok", "warn", "err" }
+Theme.OUTCOME_PALETTES = {
+	standard = {},   -- filled below from the themes
+	redgreen = {
+		nebula = outcomes("#268AF5", "#FBC837", "#CA765F"),
+		aurora = outcomes("#065BB5", "#7D4D05", "#845144"),
+		warden = outcomes("#6DABDF", "#FFD404", "#DC8C81"),
+	},
+	blueyellow = {
+		nebula = outcomes("#19EBBF", "#FAA7DE", "#FE431E"),
+		aurora = outcomes("#146350", "#9F0F80", "#B12307"),
+		warden = outcomes("#31E1C7", "#F3BEE6", "#F87962"),
+	},
+}
+for id, theme in pairs(Theme.themes) do
+	Theme.OUTCOME_PALETTES.standard[id] = { ok = theme.ok, warn = theme.warn, err = theme.err }
+end
+
+-- The colour of what is on (ADR 0032): five roles, each the token it shows in either choice. `active` is the track of a
+-- switch that is on, the ring of the field with the keyboard and the fill of a slider, `active-end` the end of that fill,
+-- `on-active` the thumb of the switch; `segment` and `on-segment` the chosen segment and its word. What lies on the teal
+-- is surface-1.
+Theme.ACTIVE_ORDER = { "theme", "teal" }
+Theme.ACTIVE_TOKENS = { "active", "active-end", "on-active", "segment", "on-segment" }
+Theme.ACTIVE_COLOURS = {
+	theme = { active = "accent", ["active-end"] = "accent-2", ["on-active"] = "on-accent", segment = "raised",
+		["on-segment"] = "text-1" },
+	teal = { active = "control-active", ["active-end"] = "control-active", ["on-active"] = "surface-1",
+		segment = "control-active", ["on-segment"] = "surface-1" },
+}
 
 -- The four state colours of the threat (ui-style 4.2, ADR 0015 rule 4): outside the themes, so that no theme can change
 -- them (ST-01), plus `on-state`, the ink of the word and the icon inside a state badge. A palette (ui-style 4.4, SPEC-07
@@ -164,7 +219,7 @@ Theme.CALL = Theme.CALL_PALETTES.standard
 -- The colours of Vigilwarden's proximity (SPEC-11 §6.5, M21.5): a state of an estimate and the difficulty of a name.
 -- One table per palette and per kind of theme: `dark` for Nebula and Warden, `light` for Aurora. Far from the state
 -- fills on purpose (an estimate must not look like DANGER); they are texts, at least 4.5:1 on bg and the two rows'
--- surfaces. `near-ghost` is for the line of a ghost (M21.7). *Far* and *Unknown* use text-2 and text-3.
+-- surfaces. The difficulty in `redgreen` is Accord's quest scale (be42a07a). `near-ghost` is for the line of a ghost (M21.7). *Far* and *Unknown* use text-2 and text-3.
 Theme.NEAR_TOKENS = { "near-careful", "near-may", "near-ghost", "diff-grey", "diff-green", "diff-yellow", "diff-orange",
 	"diff-red" }
 local function near(values)
@@ -178,8 +233,8 @@ Theme.NEAR_PALETTES = {
 		light = near({ "#6B35C9", "#B0106F", "#0B6290", "#5C6670", "#1B7537", "#766000", "#A04400", "#B9222A" }),
 	},
 	redgreen = {
-		dark = near({ "#9FB4FF", "#FFC2F0", "#8FD3FF", "#A3A3A3", "#5AA9FF", "#F5E36B", "#F0A03C", "#FF7A5C" }),
-		light = near({ "#3D4FD0", "#8A0A5C", "#0B6290", "#5C6670", "#0A5FB4", "#6B5A00", "#8F4A00", "#A82A10" }),
+		dark = near({ "#95A4F6", "#F5B5CE", "#8FD3FF", "#A3A3A3", "#5E99FD", "#FBF51B", "#FEBB71", "#F67621" }),
+		light = near({ "#3D4FD0", "#8A0A5C", "#0B6290", "#5C6670", "#044CB6", "#676004", "#5F4307", "#804839" }),
 	},
 	blueyellow = {
 		dark = near({ "#D9A0FF", "#FF6FA0", "#7FDCD6", "#A3A3A3", "#3CC7C0", "#F7C6E4", "#FF9A6B", "#FF6B5E" }),
@@ -230,7 +285,7 @@ end
 
 -- --- palettes and secondary marks (SPEC-07 §5, M8.4) ------------------------------------------------------------------
 
-local palette, marks = "standard", "both"
+local palette, marks, active = "standard", "both", "theme"
 local MARK_MODES = { both = true, text = true, icons = true }
 
 -- The saved account.settings.<name> while the `accessibility` switch is on; else nil (the default applies).
@@ -241,16 +296,34 @@ local function saved(name)
 	return nil
 end
 
+-- The three outcomes and the five active roles are written into the themes' own tables: Theme.Color, which every repaint
+-- asks, finds them as it finds any token and costs nothing more.
+local function useActive(id)
+	active = id
+	local roles = Theme.ACTIVE_COLOURS[id]
+	for _, theme in pairs(Theme.themes) do
+		for role, token in pairs(roles) do theme[role] = theme[token] end
+	end
+end
+
 local function usePalette(id)
 	palette = id
+	for themeId, colours in pairs(Theme.OUTCOME_PALETTES[id]) do
+		local theme = Theme.themes[themeId]
+		for token, colour in pairs(colours) do theme[token] = colour end
+	end
 	Theme.STATE = Theme.STATE_PALETTES[id]
 	Theme.PLATE = Theme.PLATE_PALETTES[id]
 	Theme.CALL = Theme.CALL_PALETTES[id]
 	Theme.NEAR = Theme.NEAR_PALETTES[id]
 end
+useActive(active)
 
--- Reads the saved palette and marks (no repaint: the caller applies).
-local function readAccessibility()
+-- Reads the saved colour of what is on, palette and marks (no repaint: the caller applies).
+local function readChoices()
+	local cfg = ns.Config
+	local choice = cfg and cfg.db and cfg:Get("account.settings.activeColour")
+	useActive(Theme.ACTIVE_COLOURS[choice or ""] and choice or "theme")
 	local id = saved("palette")
 	usePalette(Theme.STATE_PALETTES[id or ""] and id or "standard")
 	local mode = saved("marks")
@@ -259,8 +332,18 @@ end
 
 function Theme.Palette() return palette end
 
--- Switches the four state fills (and the plate and call icon colours) and recolours every registered region, without /reload. Returns true when the palette
--- exists. It saves nothing: the Settings card writes account.settings.palette and the theme follows.
+-- "theme" or "teal": the colour of what is on.
+function Theme.ActiveColour() return active end
+
+-- Switches that colour in every theme and recolours every registered region. It saves nothing, like SetPalette.
+function Theme.SetActiveColour(id)
+	if not Theme.ACTIVE_COLOURS[id or ""] then return false end
+	useActive(id)
+	return Theme.Apply()
+end
+
+-- Switches the four state fills, `ok`, `warn` and `err` (and the plate, call icon and proximity colours) and recolours
+-- every registered region, without /reload. Returns true when the palette exists. It saves nothing: the Settings card writes account.settings.palette and the theme follows.
 function Theme.SetPalette(id)
 	if not Theme.STATE_PALETTES[id or ""] then return false end
 	usePalette(id)
@@ -288,6 +371,40 @@ function Theme.Mark(id)
 	return true, nil
 end
 
+-- --- the chosen row, and the game's colours on a light surface ---------------------------------------------------------
+
+-- On a chosen row (`secondary-container`) the outcomes and the muted text are under 4.5:1: what is written there in one
+-- of these tokens takes the row's own ink. From Accord (Theme.OnSelection, be42a07a); here it answers the token to use,
+-- so that the registry and Theme.Color cost nothing more.
+Theme.SELECTION_SWAP = { ok = true, warn = true, err = true, ["text-3"] = true }
+function Theme.OnSelection(token, chosen)
+	if chosen and Theme.SELECTION_SWAP[token] then return "on-secondary-container" end
+	return token
+end
+
+local function linear(c)
+	if c <= 0.04045 then return c / 12.92 end
+	return ((c + 0.055) / 1.055) ^ 2.4
+end
+local function luminance(r, g, b) return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b) end
+
+Theme.TEXT_CONTRAST, Theme.MARK_CONTRAST = 4.5, 3
+
+-- A colour of the game (a class) as it can be seen in the current theme, or in `themeId`: as it is on a dark theme;
+-- darkened on a light one, its hue kept, until it has `minimum` contrast (TEXT_CONTRAST) on the darkest surface a row can
+-- have. The game's colours are made for its dark frames: a priest's white does not show on a white card. From Accord
+-- (be42a07a). Returns r, g, b.
+function Theme.Readable(r, g, b, themeId, minimum)
+	local theme = Theme.themes[themeId or current] or Theme.themes[Theme.DEFAULT]
+	if theme.dark then return r, g, b end
+	local s = theme["secondary-container"]
+	local limit = (luminance(s[1], s[2], s[3]) + 0.05) / (minimum or Theme.TEXT_CONTRAST) - 0.05
+	local k = 1
+	while k > 0 and luminance(r * k, g * k, b * k) > limit do k = k - 0.02 end
+	if k < 0 then k = 0 end
+	return r * k, g * k, b * k
+end
+
 -- --- the registry of tinted regions -----------------------------------------------------------------------------------
 
 -- region -> list of { kind, token, extra }. Weak keys: a destroyed or collected region drops out by itself.
@@ -305,7 +422,8 @@ local function applyOne(region, entry)
 		local r, g, b, a = Theme.Color(entry.token)
 		region:SetTextColor(r, g, b, a or 1)
 	elseif kind == "rgb" then
-		region:SetTextColor(entry.r, entry.g, entry.b, 1)   -- a colour of the game, not of a theme
+		local r, g, b = Theme.Readable(entry.r, entry.g, entry.b)   -- a colour of the game, not of a theme
+		region:SetTextColor(r, g, b, 1)
 	elseif kind == "class" then
 		if Theme.IsDark() then
 			region:SetTextColor(entry.r, entry.g, entry.b, 1)   -- the class colour on a dark surface
@@ -761,7 +879,7 @@ end
 -- once, the effects (glows, shadows, text glow) at once, the fonts (a new font file is only read when the client starts).
 if ns.Bus then
 	ns.Bus.On("CONFIG_LOADED", function()
-		readAccessibility()
+		readChoices()
 		Theme.Load()
 		Theme.SetupFonts()
 	end)
@@ -777,14 +895,15 @@ if ns.Bus then
 	local repaint = false
 	ns.Bus.On("CONFIG_CHANGED", function(path)
 		if path == "account.settings.theme" or path == "account.settings.effects"
-			or path == "account.settings.palette" or path == "account.settings.marks" then
+			or path == "account.settings.palette" or path == "account.settings.marks"
+				or path == "account.settings.activeColour" then
 			repaint = true
 		elseif path == "account.settings.font" then
 			Theme.SetupFonts()
 		end
 		if repaint and not (ns.Config and ns.Config.more) then
 			repaint = false
-			readAccessibility()
+			readChoices()
 			Theme.Load()
 		end
 	end)

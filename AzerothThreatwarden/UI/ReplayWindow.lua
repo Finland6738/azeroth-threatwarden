@@ -204,7 +204,7 @@ local function iconButton(parent, icons, tip, onClick)
 	b:SetSize(ReplayWindow.BUTTON, ReplayWindow.BUTTON)
 	b.fill = Theme.Slice(b, "rr_fill_8", "surface-3", "BACKGROUND")
 	b.fill:SetAllPoints(b)
-	b.ring = Theme.Slice(b, "rr_ring_8", "border", "BORDER")
+	b.ring = Theme.Slice(b, "rr_ring_8", "outline", "BORDER")
 	b.ring:SetAllPoints(b)
 	b.icons = {}
 	local size = #icons > 1 and 10 or 14
@@ -227,8 +227,8 @@ local function iconButton(parent, icons, tip, onClick)
 		self:SetAlpha(usable and 1 or 0.45)
 	end
 	if b.SetMotionScriptsWhileDisabled then b:SetMotionScriptsWhileDisabled(true) end
-	b:SetScript("OnEnter", function(self) Theme.Tint(self.ring, "border-strong") end)
-	b:SetScript("OnLeave", function(self) Theme.Tint(self.ring, "border") end)
+	b:SetScript("OnEnter", function(self) Theme.Tint(self.ring, "text-3") end)
+	b:SetScript("OnLeave", function(self) Theme.Tint(self.ring, "outline") end)
 	if onClick then b:SetScript("OnClick", onClick) end
 	Widgets.Tooltip.Attach(b, tip, "TOP")
 	return b
@@ -406,7 +406,7 @@ local function eventRow(f, i)
 	local row = CreateFrame("Button", nil, f.events.area)
 	row:SetHeight(ReplayWindow.ROW)
 	row.back = row:CreateTexture(nil, "BACKGROUND")
-	Theme.Fill(row.back, "raised", 0)
+	Theme.Fill(row.back, "secondary-container", 0)
 	row.back:SetAllPoints(row)
 	row.mark = row:CreateTexture(nil, "ARTWORK")
 	Theme.Fill(row.mark, "accent", 0)
@@ -459,14 +459,16 @@ local function fillRow(row, model, index)
 		end
 	end
 	row.icon:SetTexCoord(Assets.IconCoords(name))
-	Theme.Tint(row.icon, token)
+	row.iconToken = token
+	Theme.Tint(row.icon, row.focused and "on-secondary-container" or token)
 	row.text:SetText(ns.Timeline.MarkerText(model, mk))
 	local info = ns.Reports.CATEGORY[mk.category] or ns.Reports.CATEGORY.unknown
 	row.pill:Set(L[info.key], info.token)
 	row.tip = rowTip(model, mk)
 end
 
--- The highlight of the rows: the focused event raised with the accent bar, the last one passed a shade lighter.
+-- The highlight of the rows: the focused event on `secondary-container` with the accent bar, its muted time, its icon and
+-- its marker in the ink of that fill; the last one passed a shade lighter.
 local function paintHighlight(f)
 	local st = replay().state
 	if not st then return end
@@ -477,8 +479,13 @@ local function paintHighlight(f)
 		if row and row:IsShown() then
 			local at = f.offset + i
 			local focused = st.focus ~= nil and list[at] == st.focus
+			if focused ~= (row.focused == true) then
+				Theme.Text(row.time, Theme.OnSelection("text-3", focused))
+				Theme.Tint(row.icon, focused and "on-secondary-container" or row.iconToken)
+				row.pill:SetChosen(focused)
+			end
 			row.focused, row.last = focused, at == last
-			Theme.Fill(row.back, focused and "raised" or "surface-2", (focused or row.last) and 1 or 0)
+			Theme.Fill(row.back, focused and "secondary-container" or "surface-2", (focused or row.last) and 1 or 0)
 			Theme.Fill(row.mark, "accent", focused and 1 or 0)
 		end
 	end

@@ -118,10 +118,26 @@ def sheet_names(table):
     return re.findall(r'"([\w-]+)"', block)
 
 
-def painted(name, html):
-    """`html` with the state colours of the palette `name`."""
-    style = "".join(f"--{token}:{colour};" for token, colour in palette(name).items())
+def outcomes(name, theme):
+    """{"ok", "warn", "err": CSS colour} of `theme` in the palette `name` (Theme.OUTCOME_PALETTES of UI/Theme.lua)."""
+    source = _read("UI", "Theme.lua").split("Theme.OUTCOME_PALETTES = {", 1)[1]
+    block = re.search(r"^\t%s = \{\n(.*?)^\t\}," % name, source, re.M | re.S).group(1)
+    values = re.search(r"%s = outcomes\((.*?)\)" % theme, block).group(1)
+    return dict(zip(("ok", "warn", "err"), re.findall(r"#[0-9A-Fa-f]{6}", values)))
+
+
+def painted(name, html, theme):
+    """`html` with the colours of the palette `name`: the states, and `ok`, `warn`, `err` of `theme`."""
+    style = "".join(f"--{token}:{colour};" for token, colour in {**palette(name), **outcomes(name, theme)}.items())
     return f'<div style="{style}">{html}</div>'
+
+
+def active(choice):
+    """The CSS of the roles of what is on (Theme.ACTIVE_COLOURS of UI/Theme.lua) for `choice`: theme or teal."""
+    source = _read("UI", "Theme.lua").split("Theme.ACTIVE_COLOURS = {", 1)[1]
+    block = re.search(r"^\t%s = \{(.*?)\}," % choice, source, re.M | re.S).group(1)
+    return "".join(f"--{quoted or bare}:var(--{token});"
+                   for quoted, bare, token in re.findall(r'(?:\["([\w-]+)"\]|\b(\w+))\s*=\s*"([\w-]+)"', block))
 
 
 def themes():
@@ -170,7 +186,7 @@ def css(theme):
             ("Outfit", 600, "Outfit-SemiBold.ttf"), ("JetBrains Mono", 400, "JetBrainsMono-Regular.ttf"),
             ("JetBrains Mono", 500, "JetBrainsMono-Medium.ttf"), ("Orbitron", 700, "Orbitron-Bold.ttf")])
     tokens = "".join(f"--{name}: {value}; " for name, value in themes()[theme].items())
-    return faces + ":root { " + tokens + f"--stage: {STAGE[theme]}; }}\n" + RULES
+    return faces + ":root { " + tokens + active("theme") + f"--stage: {STAGE[theme]}; }}\n" + RULES
 
 
 RULES = """
@@ -226,24 +242,24 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .row b { font-weight: 500; }
 .note { font: 400 11px/14px 'Outfit', sans-serif; color: var(--text-3); margin-top: 2px; }
 .body { color: var(--text-2); margin-top: 8px; }
-.sw { width: 44px; height: 26px; border-radius: 13px; background: var(--surface-3); border: 1px solid var(--border); position: relative; flex: none; }
+.sw { width: 44px; height: 26px; border-radius: 13px; background: var(--surface-3); border: 1px solid var(--outline); position: relative; flex: none; }
 .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-2); }
-.sw.on { background: var(--accent); border-color: var(--accent); }
-.sw.on::after { left: 21px; background: var(--on-accent); }
-.seg { display: inline-flex; align-self: flex-start; gap: 2px; height: 32px; padding: 3px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); flex: none; }
+.sw.on { background: var(--active); border-color: var(--active); }
+.sw.on::after { left: 21px; background: var(--on-active); }
+.seg { display: inline-flex; align-self: flex-start; gap: 2px; height: 32px; padding: 3px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--outline); flex: none; }
 .seg span { display: grid; place-items: center; height: 24px; padding: 0 12px; border-radius: 10px; font: 500 13px/1 'Outfit', sans-serif; color: var(--text-3); white-space: nowrap; }
-.seg span.on { background: var(--raised); color: var(--text-1); box-shadow: inset 0 1px 0 var(--highlight), 0 1px 2px rgba(0,0,0,.3); }
+.seg span.on { background: var(--segment); color: var(--on-segment); box-shadow: inset 0 1px 0 var(--highlight), 0 1px 2px rgba(0,0,0,.3); }
 .slider { display: flex; align-items: center; gap: 8px; }
-.track { position: relative; width: 180px; height: 4px; border-radius: 2px; background: var(--border); }
-.track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.track { position: relative; width: 180px; height: 4px; border-radius: 2px; background: var(--outline); }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: linear-gradient(90deg, var(--active), var(--active-end)); }
 .track u { position: absolute; top: -6px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--text-1); box-shadow: 0 1px 3px rgba(0,0,0,.5); }
 .slider em { width: 48px; text-align: right; font: normal 400 13px/1 'JetBrains Mono', monospace; }
-.btn { display: inline-grid; place-items: center; align-self: flex-start; height: 32px; padding: 0 16px; margin-top: 12px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--border); font: 500 13px/1 'Outfit', sans-serif; }
+.btn { display: inline-grid; place-items: center; align-self: flex-start; height: 32px; padding: 0 16px; margin-top: 12px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--outline); font: 500 13px/1 'Outfit', sans-serif; }
 .btn.primary { border: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: var(--on-accent); }
 .btn.off { opacity: .45; }
 .btn.wide { width: 240px; }
 .btn.mid { width: 200px; }
-.select { display: inline-flex; justify-content: space-between; align-items: center; width: 200px; height: 28px; padding: 0 8px 0 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font: 400 13px/1 'Outfit', sans-serif; flex: none; }
+.select { display: inline-flex; justify-content: space-between; align-items: center; width: 200px; height: 28px; padding: 0 8px 0 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--outline); font: 400 13px/1 'Outfit', sans-serif; flex: none; }
 .select svg { color: var(--text-3); }
 .head { display: flex; gap: 16px; align-items: flex-start; }
 .head img { width: 64px; height: 64px; border-radius: 50%; flex: none; }
@@ -251,7 +267,7 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .head .texts { padding-top: 4px; display: flex; flex-direction: column; gap: 6px; }
 .title { font: 700 12px/15px 'Orbitron', sans-serif; color: var(--accent-text); }
 .mono { font: 400 11px/14px 'JetBrains Mono', monospace; color: var(--text-3); }
-.url { height: 28px; margin-top: 4px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
+.url { height: 28px; margin-top: 4px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--outline); white-space: nowrap; overflow: hidden; }
 .label { font: 400 11px/14px 'Outfit', sans-serif; color: var(--text-2); margin-top: 12px; }
 .mon { position: absolute; left: 8px; right: 8px; top: 56px; bottom: 2px; font: 500 11px/14px 'Outfit', sans-serif; }
 .mhead { position: relative; height: 34px; }
@@ -292,6 +308,7 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .mfoot .mtext { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .mlast { flex: none; display: flex; align-items: center; justify-content: center; height: 14px; margin-top: 1px; min-width: 16px; padding: 0 4px; color: var(--accent-text); font: 600 10px/14px 'Outfit', sans-serif; }
 .mfoot.warn { color: var(--warn); }
+.mfoot .mwarn { display: grid; place-items: center; margin-right: -3px; }
 .pull { display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 4px; background: var(--surface-2); border-radius: 4px; color: var(--text-2); font: 400 11px/14px 'Outfit', sans-serif; white-space: nowrap; }
 .pull .word { flex: 1; min-width: 0; margin-left: 2px; overflow: hidden; text-overflow: ellipsis; }
 .frow { position: relative; display: flex; align-items: center; gap: 4px; height: 20px; padding-left: 6px; white-space: nowrap; }
@@ -316,7 +333,8 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .cat.unknown { color: var(--text-3); background: color-mix(in srgb, var(--text-3) 16%, transparent); }
 .cat.live { color: var(--accent-text); background: color-mix(in srgb, var(--accent-text) 16%, transparent); }
 .rrow { position: relative; height: 44px; margin-bottom: 2px; padding: 5px 8px 0; }
-.rrow.on { background: var(--raised); }
+.rrow.on { background: var(--secondary-container); box-shadow: inset 2px 0 0 var(--accent); }
+.rrow.on .cat { color: var(--on-secondary-container); }
 .rrow .line { display: flex; justify-content: space-between; align-items: center; gap: 8px; height: 18px; }
 .rrow .line b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rrow .line em { font: normal 400 13px/1 'JetBrains Mono', monospace; }
@@ -339,7 +357,7 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .tl text.gap { font: 400 11px 'Outfit', sans-serif; fill: var(--text-2); }
 .onote { font: 400 11px/15px 'Outfit', sans-serif; color: var(--text-2); text-align: center; }
 .controls { display: flex; align-items: center; gap: 4px; height: 28px; flex: none; }
-.controls .ctl { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--border); flex: none; }
+.controls .ctl { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--outline); flex: none; }
 .controls .ctl > span + span { margin-left: -2px; }
 .controls .seg { margin-left: 8px; align-self: center; }
 .controls .seg span { padding: 0 10px; min-width: 40px; }
@@ -356,7 +374,8 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .erow { display: flex; align-items: center; gap: 6px; height: 20px; padding: 0 4px 0 6px; font-size: 11px; }
 .erow em { width: 40px; font: normal 400 11px/1 'JetBrains Mono', monospace; color: var(--text-3); flex: none; }
 .erow > span:not(.cat):not([style]) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.erow.focus { background: var(--raised); box-shadow: inset 2px 0 0 var(--accent); }
+.erow.focus { background: var(--secondary-container); box-shadow: inset 2px 0 0 var(--accent); }
+.erow.focus em, .erow.focus .cat, .erow.focus > [style] { color: var(--on-secondary-container) !important; }
 .dline { font-size: 11px; line-height: 14px; color: var(--text-2); margin-top: 3px; }
 .dline.head { font-weight: 500; font-size: 13px; line-height: 16px; color: var(--text-1); margin-top: 6px; }
 .dline.head:first-child { margin-top: 0; }
@@ -367,7 +386,7 @@ body { font: 400 13px/1.35 'Outfit', 'Segoe UI', sans-serif; color: var(--text-1
 .unit .top b { flex: 1; font-weight: 500; font-size: 12px; }
 .unit .reading { margin-left: 18px; font: 400 11px/14px 'JetBrains Mono', monospace; color: var(--text-1); }
 .unit .reading.warn { color: var(--warn); }
-.tip { position: absolute; width: 440px; padding: 14px 18px; border-radius: 14px; background: var(--text-1); color: var(--bg); font: 400 18px/1.55 'Outfit', sans-serif; box-shadow: 0 20px 40px -16px rgba(0,0,0,.6); }
+.tip { position: absolute; width: 440px; padding: 14px 18px; border-radius: 14px; background: var(--inverse-surface); color: var(--inverse-on-surface); font: 400 18px/1.55 'Outfit', sans-serif; box-shadow: 0 20px 40px -16px rgba(0,0,0,.6); }
 .tip b { display: block; font-weight: 500; font-size: 20px; }
 """
 

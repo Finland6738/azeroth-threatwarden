@@ -14,7 +14,7 @@
 --                                               onlyTarget }, coach = { enabled },
 --                                               mobs = { enabled, max, nameplates },
 --                                               recording = { enabled, when, rate, maxSessions, maxKB, notice },
---                                               heatmap = { rows, raidFrames }, palette, marks,
+--                                               heatmap = { rows, raidFrames }, palette, marks, activeColour,
 --                                               view = { minimal, focus, strip },
 --                                               signals = { otherMob, spread, drop },
 --                                               advice = { enabled, drop, lower, taunt, protect },
@@ -143,6 +143,9 @@ Config.HEATMAP_DEFAULTS = {
 -- The state palettes and the secondary marks (schema 7, SPEC-07 §5.2-§5.4, Q30): per account, not in the profiles.
 Config.PALETTES = { "standard", "redgreen", "blueyellow" }
 Config.MARKS = { "both", "text", "icons" }
+-- The colour of what is on in the interface (the owner 2026-12-14, ADR 0032): the theme's, or a teal. Per account, not
+-- in the profiles, like the theme.
+Config.ACTIVE_COLOURS = { "theme", "teal" }
 -- Zero-clutter (schema 9, SPEC-03 §7.3-§7.6, SPEC-02 §3.13): the minimal combat view and the two parts that follow the
 -- role and the group, `auto` (*Smart*: Data/Clutter.lua's rules) or `always` (as before M9). The one place of the
 -- defaults, the proposed answer of Q43; `focus` and `strip` are in the profiles, `minimal` is not.
@@ -326,6 +329,7 @@ Config.defaults = {
 			heatmap = {},             -- filled from HEATMAP_DEFAULTS below (schema 7, M8)
 			palette = "standard",     -- schema 7 (M8.4 uses it)
 			marks = "both",           -- schema 7 (M8.4 uses it)
+			activeColour = "theme",   -- ADR 0032, no new schema
 			view = {},                -- filled from VIEW_DEFAULTS below (schema 9, M9)
 			signals = {},             -- filled from SIGNALS_DEFAULTS below (M12.2, no new schema)
 			advice = {},              -- filled from ADVICE_DEFAULTS below (M16.5, no new schema)
@@ -537,6 +541,7 @@ Config.rules = {
 	["account.settings.heatmap.raidFrames"] = { type = "boolean" },
 	["account.settings.palette"] = { type = "string", enum = Config.PALETTES },
 	["account.settings.marks"] = { type = "string", enum = Config.MARKS },
+	["account.settings.activeColour"] = { type = "string", enum = Config.ACTIVE_COLOURS },
 	["account.settings.view"] = { type = "table", container = true },
 	["account.settings.view.minimal"] = { type = "boolean" },
 	["account.settings.view.focus"] = { type = "string", enum = Config.VIEW_PARTS },
@@ -915,6 +920,7 @@ end
 -- `settings.advice` (M16.5, SPEC-02 §3.19) came with no new account schema either, in the same way as `signals`.
 -- `settings.tactics` (M17.5, SPEC-02 §3.20) came with no new account schema either, in the same way as `advice`.
 -- `settings.vigil` (M20.3, SPEC-02 §3.21) came with no new account schema either; it is not in the profiles.
+-- `settings.activeColour` (ADR 0032, SPEC-02 §3.24) came with no new account schema either; it is not in the profiles.
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.
 -- `ui.mobs` (M11.1b) came with no new schema, as `ui.autoHeight` did (M8.4b): the defaults add only the missing keys,

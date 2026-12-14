@@ -47,6 +47,7 @@ Saved for the whole account.
 | Option | Choices | Default |
 |---|---|---|
 | Theme | **Nebula** (dark, violet and orange), **Aurora** (light, blue and teal), **Warden** (dark, from the colours of the logo) | Nebula |
+| Active controls | the colour of what is on (switches, the chosen segment, sliders, the field you are typing in): **Theme colour** or **Teal** | Theme colour |
 | Neon effects | on / off: glows and shadows; off gives a flat look | on |
 | Animations | on / off: fades and slides; off makes every change immediate | on |
 | Font | **Addon font** (Orbitron, Outfit, JetBrains Mono) or **Game font** | Addon font |
@@ -54,7 +55,9 @@ Saved for the whole account.
 | Marks | **Icons and words**, **Words only** or **Icons only** ([Accessibility](#accessibility)) | Icons and words |
 
 A change of **font** is complete only after you **restart the game**: the game reads new font files only when it starts.
-The colours of the threat states do not change with the theme.
+The colours of the threat states do not change with the theme. Everything else in this card applies at once.
+
+![Active controls: the theme's colour on the left, teal on the right, theme Nebula](../specs/mockups/previews/settings-active-colour-nebula.webp)
 
 ## Accessibility
 
@@ -69,8 +72,9 @@ only way to read it, and nothing flashes or has to move to be understood.
 
 ### Colours
 
-Only the four state colours change; the theme, the class colours and the lines of the timeline stay as they are. You
-cannot pick a colour of your own: a free colour could not guarantee that the words stay readable.
+Only the colours that carry a meaning change: the four states, the colours of messages (done, warning, error), the
+nameplates, the call icons and [[Vigilwarden]]'s estimates and difficulty colours. The rest of the theme, the class
+colours and the lines of the timeline stay as they are. You cannot pick a colour of your own: a free colour could not guarantee that the words stay readable.
 
 | Palette | For | Safe · Warning · Danger · Unknown |
 |---|---|---|
@@ -99,7 +103,7 @@ The small marks are the ones besides the state badge.
 | old data | icon | *old* | icon |
 | the pull bar | icon and *Pull · 5* | *Pull · 5* | icon and `5` |
 | pinned mob, Coach, muted alerts | icon | *Pinned*, *Coach*, *Muted* | icon |
-| the footer (data quality) | words | words | a warning icon when the data is old or poor, else nothing |
+| the footer (data quality) | words, with a warning icon before them when the data is old or poor | words, with `!` before them when the data is old or poor | a warning icon when the data is old or poor, else nothing |
 
 In a narrow window a word that has no room is left out (the role first, then *Aggro*); **the tooltip always says it**.
 With *Icons only* the footer's words are in its tooltip. During the [[demo|Threat-Monitor#demo-mode]] the footer keeps

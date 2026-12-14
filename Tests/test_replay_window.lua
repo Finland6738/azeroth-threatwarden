@@ -844,6 +844,19 @@ describe("the event list (SPEC-05 §5.4)", function()
 		eq(Rp().state.focus, target.index)
 		eq(Rp().state.cursor, Rp().state.model.events[target.index].t)
 		truthy(target.focused or shownRows(f)[1].focused ~= nil)
+		-- the focused row has its own fill, the bar, and its muted parts in the ink of that fill; the others do not
+		local Theme, focusedRows = Mock.ns.Theme, 0
+		for _, row in ipairs(shownRows(f)) do
+			local ink = row.focused and "on-secondary-container" or "text-3"
+			near((row.time:GetTextColor()), (Theme.Color(ink)), 1e-6)
+			near((row.icon:GetVertexColor()), (Theme.Color(row.focused and ink or row.iconToken)), 1e-6)
+			eq(row.mark._texture[4], row.focused and 1 or 0)
+			if row.focused then
+				focusedRows = focusedRows + 1
+				deepEq(row.back._texture, { Theme.Color("secondary-container") })
+			end
+		end
+		eq(focusedRows, 1)
 		local text = detailText(f)
 		contains(text, L().REPLAY_SELECTED_EVENT)
 		contains(text, L().REPLAY_MISSING_TITLE)

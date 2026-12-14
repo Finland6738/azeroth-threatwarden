@@ -161,7 +161,8 @@ registrati gli eventi della threat (ARC-05, M2.2 *Done when*):
   numero è il tempo dall'ultima scansione completa; `valid` = letture in
   `values` o `state` diviso tutte le letture delle unità osservate negli ultimi 10 s (le `nil` non contano: non essere
   nella lista non è un errore), in un anello di dieci secchielli da 1 s (nessuna allocazione). Il testo passa al token
-  `warn` quando le valide sono meno del 50 % o l'ultimo aggiornamento è più vecchio di `2 · I`. In modalità `state` il
+  `warn` quando le valide sono meno del 50 % o l'ultimo aggiornamento è più vecchio di `2 · I`, con un secondo segno
+  accanto (l'icona `stale`, o `!` con *Words only*, SPEC-07 §5.3). In modalità `state` il
   piede comincia con *State only ·*; fuori dal combattimento dice *Not in combat*. Le letture valide le conta lo
   Scanner (`ThreatScanner.Quality`, M2.5).
 

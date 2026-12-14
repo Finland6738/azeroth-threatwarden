@@ -882,9 +882,10 @@ risposte proposte in [Q30](SPEC-09-risks-open-questions.md).
 
 - **AC-01** MUST: in ogni tavolozza e in ogni modalità uno stato si mostra **sempre con icona e parola** insieme
   (ST-02); il distintivo di stato non cambia con le modalità di §5.3.
-- **AC-02** MUST: una tavolozza cambia **solo** le quattro tinte di stato (`state-safe`, `state-warning`,
-  `state-danger`, `state-unknown`); temi, `on-state`, colori delle serie della timeline e colori di classe non
-  cambiano. I token di stato restano fuori dai temi (ST-01).
+- **AC-02** MUST: una tavolozza cambia **solo** i colori che portano un significato: le quattro tinte di stato
+  (`state-safe`, `state-warning`, `state-danger`, `state-unknown`), gli esiti dell'interfaccia `ok`, `warn`, `err` (dal
+  2026-12-14, per tema), e i colori di targhe, icone di chiamata e vicinanza con le loro regole. Fondi, testi, accento,
+  `on-state`, serie della timeline e colori di classe non cambiano. I token di stato restano fuori dai temi (ST-01).
 - **AC-03** MUST: ogni tavolozza rispetta ST-02 e ST-03 con gli stessi minimi (`on-state` sul riempimento ≥ 4,5:1, il
   riempimento ≥ 3:1 su ogni superficie di ogni tema) e la regola del calore di §3.2: `Tests/test_theme.lua` ricalcola
   tutto per ogni tavolozza.
@@ -892,6 +893,10 @@ risposte proposte in [Q30](SPEC-09-risks-open-questions.md).
   di SAFE, WARNING e DANGER di una tavolozza distano almeno **ΔE 15** (CIE76, in CIELAB) l'una dall'altra (Q30); il
   test misura e scrive le distanze di ogni tavolozza in ogni simulazione, e il valore raggiunto finisce in ui-style
   §4.4. UNKNOWN si distingue per l'icona vuota e il tratteggio, non per il colore.
+- **AC-07** MUST: i colori di un gruppo che porta un significato restano distinguibili con visione normale e nella visione
+  a cui la tavolozza è destinata: le distanze minime per gruppo, con il motivo di ognuna, sono in ui-style §4.4 e le
+  misura `tools/check_colour_vision.py`. Dove il significato si leggeva solo dal colore c'è un secondo segno (il piede
+  che avverte, §5.3).
 - **AC-05** MUST: nessun colore libero scelto dal giocatore: un selettore di colori non garantirebbe AC-03 (Q30).
 - **AC-06** MUST: nessun lampeggio né movimento necessario per capire uno stato (già ui-style §3.2); con le animazioni
   spente nulla si muove.
@@ -925,7 +930,7 @@ Riguarda i **segni secondari** della disposizione compatta, non il distintivo di
 | dato vecchio (`stale`) | icona | *old* | icona |
 | barra del pull (`pull`) | icona e *Pull · 5* | *Pull · 5* | icona e `5` |
 | mob fissato (`pin`), Coach (`coach`), silenzio (`mute`) | icona | parola breve | icona |
-| piede (qualità dei dati) | parole | parole | icona `stale` o niente, e il testo nel tooltip |
+| piede (qualità dei dati) | parole; quando avverte, l'icona `stale` davanti | parole; quando avverte, `!` davanti | icona `stale` quando avverte, altrimenti niente, e il testo nel tooltip |
 
 - Le parole brevi sono chiavi di lingua (`MARK_*`) nelle due lingue; `test_ui_texts.lua` controlla che stiano nella
   loro cella alla larghezza minima (220 pt) in inglese e in italiano; dove non stanno, la cella si nasconde come le

@@ -141,6 +141,30 @@ describe("the list", function()
 end)
 
 describe("the report", function()
+	it("shows which row is chosen in every theme: its own fill and a bar, with the words in the ink of that fill", function()
+		local first, second = add{}, add{ state = "interrupted" }
+		local view = openTab()
+		local function rowOf(id) for _, row in ipairs(shownRows(view)) do if row.id == id then return row end end end
+		view:Select(second.id)
+		local Theme = Mock.ns.Theme
+		for _, theme in ipairs({ "nebula", "aurora", "warden" }) do
+			Theme.Apply(theme)
+			local row, other = rowOf(second.id), rowOf(first.id)
+			deepEq(row.selected._texture, { Theme.Color("secondary-container") }, theme)
+			deepEq(row.accent._texture, { Theme.Color("accent") }, theme)
+			eq(other.selected._texture[4], 0); eq(other.accent._texture[4], 0)
+			for _, p in ipairs(row.pills) do
+				deepEq({ p.label:GetTextColor() }, { Theme.Color("on-secondary-container") }, theme)
+			end
+		end
+		view:Select(first.id)
+		local row = rowOf(second.id)
+		eq(row.selected._texture[4], 0); eq(row.accent._texture[4], 0)
+		for _, p in ipairs(row.pills) do
+			near((p.label:GetTextColor()), (Theme.Color(p.token)), 1e-6)
+		end
+	end)
+
 	it("opens under the list with every metric, its category marker and its tooltip", function()
 		local s = add{ zone = "Gloomhold" }
 		local view = openTab()

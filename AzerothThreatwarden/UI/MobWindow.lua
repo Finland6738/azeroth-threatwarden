@@ -167,24 +167,24 @@ end
 
 local function drawFooter(view, text, token, width)
 	local quality = view.quality
+	-- the second mark of a footer that warns, and "icons only": as the footer of the monitor (UI/ThreatList.lua)
+	local mode, demo = Theme.MarksMode(), demoOn()
+	local iconsOnly = mode == "icons" and not demo
+	local warning = token == "warn" and not demo
+	local warn = warning and mode ~= "text"
+	if warning and not warn then text = "! " .. text end
 	local changed = setText(quality, text)
 	ink(quality, token)
-	-- "icons only": as the footer of the monitor (UI/ThreatList.lua)
-	local iconsOnly = Theme.MarksMode() == "icons" and not demoOn()
 	show(quality, not iconsOnly)
-	local warn = iconsOnly and token == "warn"
-	if warn and not view.staleIcon then
-		local tex = view.footer:CreateTexture(nil, "ARTWORK")
-		tex:SetTexture(Assets.textures.icons.path)
-		tex:SetTexCoord(Assets.IconCoords("stale"))
-		tex:SetSize(10, 10)
-		Theme.Tint(tex, "warn")
-		tex:SetPoint("LEFT", view.footer, "LEFT", 0, 0)
-		view.staleIcon = tex
-	end
-	if view.staleIcon then show(view.staleIcon, warn) end
+	show(view.staleIcon, warn)
 	-- the grip keeps the corner; the footer's font is monospaced, so its room changes with the length of the text
-	local room = max(20, width - Window.GRIP)
+	local inset = warn and not iconsOnly and ThreatList.WARN_INSET or 0
+	if view.footerInset ~= inset then
+		view.footerInset = inset
+		quality:ClearAllPoints()
+		quality:SetPoint("LEFT", view.footer, "LEFT", inset, 0)
+	end
+	local room = max(20, width - Window.GRIP - inset)
 	if changed and (view.footerLength ~= #text or view.footerRoom ~= room) then
 		view.footerLength, view.footerRoom = #text, room
 		quality:SetWidth(0)
@@ -358,6 +358,14 @@ local function buildView(f)
 	view.quality:SetJustifyH("LEFT")
 	if view.quality.SetWordWrap then view.quality:SetWordWrap(false) end
 	view.quality:SetPoint("LEFT", footer, "LEFT", 0, 0)
+	local stale = footer:CreateTexture(nil, "ARTWORK")   -- made with the view: nothing is made in a fight
+	stale:SetTexture(Assets.textures.icons.path)
+	stale:SetTexCoord(Assets.IconCoords("stale"))
+	stale:SetSize(10, 10)
+	Theme.Tint(stale, "warn")
+	stale:SetPoint("LEFT", footer, "LEFT", 0, 0)
+	stale:Hide()
+	view.staleIcon = stale
 	Widgets.Tooltip.Attach(footer, function() return footerTip(view) end, "TOP")
 	return view
 end

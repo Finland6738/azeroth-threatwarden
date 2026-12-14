@@ -168,13 +168,86 @@ describe("dialog", function()
 	end)
 end)
 
+describe("the edges of the controls and the colour of what is on (ui-style 4.3, 4.6, ADR 0032)", function()
+	-- every control of the kit with an edge, and the region that draws it
+	local function edges()
+		return {
+			switch = W().Switch(parent(), {}).ring, small = W().Switch(parent(), { small = true }).ring,
+			select = W().Select(parent(), {}).ring, list = W().ChoiceList(parent(), {}).ring,
+			field = W().EditBox(parent(), {}).ring, copy = W().CopyArea(parent(), {}).parts.ring,
+			segmented = W().Segmented(parent(), { { id = "a", text = "A" } }).ring,
+			button = W().Button(parent(), { style = "secondary" }).ring,
+		}
+	end
+
+	it("draws every edge in outline, in the three themes", function()
+		still()
+		local all = edges()
+		for _, theme in ipairs({ "nebula", "aurora", "warden" }) do
+			Th().Apply(theme)
+			for _, edge in pairs(all) do tinted(edge, "outline") end
+		end
+		near(W().Slider(parent(), {}).track._texture[1], (Th().Color("outline")), 1e-6)
+	end)
+
+	it("keeps the decorative borders of cards and dialogs", function()
+		tinted(W().Card(parent(), {}).parts.ring, "border-subtle")
+		tinted(W().Dialog(parent(), "AZTWTestEdge", {}).card.parts.ring, "border")
+	end)
+
+	it("shows what is on in the theme's colour by default and in teal when asked, at once, in every theme", function()
+		still()
+		local s = W().Switch(parent(), { on = true })
+		local off = W().Switch(parent(), {})
+		local field = W().EditBox(parent(), {})
+		field:SetFocus()
+		local seg = W().Segmented(parent(), { { id = "a", text = "A" }, { id = "b", text = "B" } })
+		seg:Select("a")
+		local sel = W().Select(parent(), { choices = { { id = "a", text = "One" } } })
+		sel:Open()
+		local primary = W().Button(parent(), { style = "primary" })
+		local tabs = W().Tabs(parent(), { { id = "a", text = "A" } })
+		for _, case in ipairs({ { "teal", "control-active", "surface-1", "control-active", "surface-1" },
+			{ "theme", "accent", "on-accent", "raised", "text-1" } }) do
+			truthy(C():Set("account.settings.activeColour", case[1]) or case[1] == "theme")
+			eq(Th().ActiveColour(), case[1])
+			for _, theme in ipairs({ "aurora", "warden", "nebula" }) do
+				Th().Apply(theme)
+				tinted(s.track, case[2]); tinted(s.ring, case[2]); tinted(s.thumb, case[3])
+				tinted(field.ring, case[2]); tinted(sel.ring, case[2])
+				tinted(seg.thumb, case[4]); inked(seg.buttons.a.label, case[5])
+				inked(seg.buttons.b.label, "text-3")
+				tinted(off.track, "surface-3"); tinted(off.ring, "outline")
+				tinted(primary.fill, "accent")
+				near(tabs.indicator._texture[1], (Th().Color("accent")), 1e-6, "the tabs keep the accent")
+			end
+		end
+	end)
+
+	it("a badge lies on a surface of its own, so that its word reads the same anywhere", function()
+		local badge = W().Badge(parent(), "Live", "ok")
+		tinted(badge.base, "surface-1")
+		tinted(badge.fill, "ok")
+		near(select(4, badge.fill:GetVertexColor()), 0.16, 1e-6)
+	end)
+
+	it("the chosen row of a list is secondary-container, with its dot", function()
+		local list = W().ChoiceList(parent(), { rows = 2 })
+		list:SetChoices({ { id = "a", text = "A", note = "n" }, { id = "b", text = "B", note = "n" } })
+		list:Select("a")
+		inked(list.rows[1].label, "on-secondary-container"); inked(list.rows[1].note, "on-secondary-container")
+		inked(list.rows[2].label, "text-2"); inked(list.rows[2].note, "text-3")
+	end)
+end)
+
 describe("fields and controls", function()
 	it("a switch flips on click and reports it", function()
 		still()
 		local seen = {}
 		local s = W().Switch(parent(), { onChange = function(on) seen[#seen + 1] = on end })
 		falsy(s:IsOn())
-		s:Click(); truthy(s:IsOn()); tinted(s.track, "accent")
+		tinted(s.ring, "outline")
+		s:Click(); truthy(s:IsOn()); tinted(s.track, "accent"); tinted(s.ring, "accent"); tinted(s.thumb, "on-accent")
 		s:Click(); falsy(s:IsOn())
 		s:SetOn(true, true)
 		deepEq(seen, { true, false })
@@ -219,7 +292,7 @@ describe("fields and controls", function()
 		truthy(e.placeholder:IsShown())
 		e:SetText("mob"); eq(got, "mob"); falsy(e.placeholder:IsShown())
 		e:SetFocus(); tinted(e.ring, "accent")
-		e:ClearFocus(); tinted(e.ring, "border")
+		e:ClearFocus(); tinted(e.ring, "outline")
 		e:Clear(); truthy(e.placeholder:IsShown())
 	end)
 
@@ -247,7 +320,7 @@ describe("tooltip", function()
 		local f = W().Tooltip.Show(owner, { "Title", { text = "ok", token = "ok" } })
 		eq(f:GetName(), "AzerothThreatwardenTooltip")
 		deepEq(W().Tooltip.Lines(), { "Title", "ok" })
-		tinted(f.parts.fill, "text-1"); inked(f.lines[1], "bg")
+		tinted(f.parts.fill, "inverse-surface"); inked(f.lines[1], "inverse-on-surface")
 		W().Tooltip.Hide(); falsy(W().Tooltip.IsShown())
 		isNil(W().Tooltip.Show(owner, nil))
 	end)

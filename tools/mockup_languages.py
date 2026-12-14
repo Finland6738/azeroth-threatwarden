@@ -119,11 +119,11 @@ def language_card(lang):
     for code in codes[first:first + LIST_ROWS]:
         name = T("LANGUAGE_AUTO") if code == "auto" else lib.strings(code)["LANGUAGE_NAME"]
         font = "" if code == "auto" else f"font-family:'AZ-{family(script_of(code))}';"
-        on = "background:var(--raised);color:var(--text-1)" if code == lang else "color:var(--text-2)"
+        on = "background:var(--secondary-container);color:var(--on-secondary-container)" if code == lang else "color:var(--text-2)"
         rows.append(f'<div style="height:24px;display:flex;align-items:center;padding:0 8px;border-radius:6px;{on};{font}">'
                     f'{esc(name)}</div>')
     listing = (f'<div style="margin-top:12px;padding:4px;border-radius:8px;background:var(--surface-2);'
-               f'border:1px solid var(--border)">{"".join(rows)}</div>')
+               f'border:1px solid var(--outline)">{"".join(rows)}</div>')
     machine = ""
     if lib.strings(lang).get("LANGUAGE_REVIEW") == "machine":
         machine = lib.note(T("LANGUAGE_MACHINE_NOTE"), "margin-top:8px;color:var(--warn)")

@@ -7,6 +7,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **The colour of what is on is your choice.** In Settings, *Appearance*, *Active controls*: the switches, the chosen
+  segment, the sliders and the field you are typing in take the **theme's colour** (the default, as before) or a
+  **teal**. It applies at once and is saved for the account. In all the 25 languages.
 - **Probe check P20, the camera and the group (M22.2;** `tools/probe/AzTw_Probe/Checks_Group.lua`, development only, never
   distributed; the addon is unchanged). With the watch on and at `/atwp run P20` it asks the game whether each enemy
   nameplate is **behind the camera**, apart with the game's option for nameplates outside the screen on and off, and
@@ -19,8 +22,23 @@ All notable changes to this project are documented here. The format follows
   them by breaking them one by one; P19 and P20 stay silent during each other's trial. Guide, release checklist, SPEC-08
   P20. **Not run in the game**: the owner runs P20 on `v0.23.0`.
 
+### Changed
+
+- **Colour-blind palettes reach further.** *Red-green friendly* and *Blue-yellow friendly* now also change the colours
+  of messages (done, warning, error) in every theme, and in *Red-green friendly* the difficulty colours of names and
+  Vigilwarden's *Careful* and *May pull* are further apart: some could not be told from one another. Checked with a
+  computer simulation, not by colour-blind players.
+- The footer of the Monitor and of the Mobs window no longer warns with its colour alone: old or poor data has an icon
+  before the words, or `!` with *Words only*.
+
 ### Fixed
 
+- **Contrast.** Fields, switches, menus, selectors and buttons have an edge you can see (it was nearly invisible in every
+  theme). In Aurora the messages and their badges are darker, and in Warden the muted text and the error colour are
+  lighter: every text reaches 4.5:1 on every surface. The colours and rules shared with Azeroth Accord are up to date.
+- The chosen recording in Reports could not be seen in the theme Aurora (white on white). A chosen row now has its own
+  colour and a bar at its side, in Reports, in the replay and in Analytics.
+- In the theme Aurora the class mark beside a name shows for light classes too (a priest's was white on white).
 - **The plates' cost with a pet out.** With the Coach's pet tips, one second with 40 plates and a pet still went over its
   budget of 220,000 instructions on the simulated client (about 232,000). A plate is now judged again only when what it
   shows or a sign of the Coach changes, and asks about the pet at most every half second: 195,800 with a pet, 175,480

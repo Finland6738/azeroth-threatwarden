@@ -434,7 +434,7 @@ local function enemyRow(page)
 	row:SetHeight(Analytics.ENEMY_HEIGHT)
 	Widgets.RowHover(row)
 	row.selected = row:CreateTexture(nil, "BACKGROUND")
-	Theme.Fill(row.selected, "surface-2", 0)
+	Theme.Fill(row.selected, "secondary-container", 0)
 	row.selected:SetAllPoints(row)
 	row.accent = row:CreateTexture(nil, "ARTWORK")
 	Theme.Fill(row.accent, "accent", 0)
@@ -485,7 +485,7 @@ local function paintEnemy(row, data)
 	row.numbers:SetText(concat(parts, " · "))
 	row.tip = tip
 	local chosen = Analytics.key == key
-	Theme.Fill(row.selected, "surface-2", chosen and 1 or 0)
+	Theme.Fill(row.selected, "secondary-container", chosen and 1 or 0)
 	Theme.Fill(row.accent, "accent", chosen and 1 or 0)
 	row.chosen = chosen
 	row:Show()
