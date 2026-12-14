@@ -40,6 +40,10 @@ All notable changes to this project are documented here. The format follows
   them by breaking them one by one; P19 and P20 stay silent during each other's trial. Guide, release checklist, SPEC-08
   P20. **Not run in the game**: the owner runs P20 on `v0.23.0`.
 
+- M22.5: the in-game checklist of M22 ([docs/checklists/M22.md](docs/checklists/M22.md)): probe check P20 part by part,
+  the arc behind the camera, the group labels in and out of combat, taint, the open questions, and the themes and colour
+  vision change. For the owner, on `v0.23.0`; **not run**.
+
 ### Changed
 
 - **Colour-blind palettes reach further.** *Red-green friendly* and *Blue-yellow friendly* now also change the colours

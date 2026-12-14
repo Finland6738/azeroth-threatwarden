@@ -14,7 +14,8 @@ the group distance as a band, never a number: in the open world the positions of
 choose the band (owner's decision of 2026-12-13, [SPEC-09 Q134](../specs/SPEC-09-risks-open-questions.md)); the position of an enemy is never asked.
 
 *State (2026-12-14): feasibility (M22.1), the probe check P20 (M22.2), the hint behind the camera (M22.3) and the group
-distance (M22.4) done; the last two are switched off until M22.R.*
+distance (M22.4) done; the last two are switched off until M22.R. The checklist is
+written (M22.5).*
 
 | Part | Verdict of M22.1 |
 |---|---|
@@ -156,8 +157,11 @@ not feasible* note and its switch is never created. If P20 later does (on `v0.23
 - Scope: `docs/checklists/M22.md` (P20; every *Real client* line of M22.3–M22.4; questions Q133, Q134, Q149, Q150) and the
   checklists index.
 - Done when:
-  - [ ] `M22.md` covers every *Real client* line of M22.2–M22.4.
+  - [x] `M22.md` covers every *Real client* line of M22.2–M22.4.
 - Real client: the checklist is for the owner to run, on `v0.23.0`.
+- *Done (2026-12-14)*: [docs/checklists/M22.md](../checklists/M22.md) and its row in the index; it also covers the themes
+  and colour vision change (ADR 0032), which had no checklist. Documentation only. Nothing in it has been run. P20 comes
+  first.
 
 ### M22.R — Release preparation `v0.22.0`
 - Branch: `chore/release-v0.22.0`
