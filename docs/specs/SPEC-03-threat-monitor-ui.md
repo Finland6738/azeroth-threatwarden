@@ -1027,7 +1027,8 @@ la disposizione della card.
   (finestra del monitor, avvisi, Coach, consigli per classe e tattici, segnali di ruolo, registrazione e report,
   timeline e replay, analytics ed esportazione, Dungeon Focus e finestra dei mob, card *Aggro lost*, Time-to-Pull,
   pre-aggro, heatmap, zero-clutter, Plateswarden, la threat e il consiglio sulle targhe, le icone di chiamata) e quelle
-  di M20–M22 (i segnali nuovi del Coach, le parti di Vigilwarden, [SPEC-11 §13.1](SPEC-11-vigilwarden.md#131-interruttori)).
+  di M20–M22 (i segnali nuovi del Coach, le parti di Vigilwarden, [SPEC-11 §13.1](SPEC-11-vigilwarden.md#131-interruttori)) e di
+  M24, costruita prima di M23 (l'annuncio dei CC e l'allarme pozza, [SPEC-12 §3.1](SPEC-12-cc-announcement-and-pool-alert.md#31-interruttori)).
 - **FT-02** MUST: l'interruttore del giocatore è un'**impostazione**, separata dagli interruttori dello sviluppatore di
   `Core/Features.lua` (ADR 0014): può spegnere solo ciò che lo sviluppatore lascia esistere. Una funzione non
   disponibile (interruttore dello sviluppatore spento, modulo non caricato, una funzione da cui dipende spenta) ha
@@ -1046,5 +1047,6 @@ la disposizione della card.
 
 Una riga per funzione: nome e chiave di lingua, la chiave che la spegne (una chiave `enabled` di oggi dove c'è, come
 `settings.alerts.enabled`, `settings.coach.enabled`, `settings.mobs.enabled`, `settings.advice.enabled`,
-`settings.tactics.enabled`, `settings.plates.enabled`; altrimenti `settings.features.<id>`), l'interruttore dello
+`settings.tactics.enabled`, `settings.plates.enabled`, `settings.announce.enabled`, `settings.vigil.pool.enabled`; altrimenti
+`settings.features.<id>`), l'interruttore dello
 sviluppatore, il modulo, le dipendenze, che cosa ferma *spenta*, se serve `/reload`. La scrive M23.1.

@@ -158,6 +158,8 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | nel modulo `AzerothThreatwarden_Vigilwarden`: `UI/VigilPanel.lua`, `UI/RestGuard.lua`, `UI/VigilTarget.lua`; nel modulo `AzerothThreatwarden_Plateswarden`: `UI/NearMark.lua` | il pannello della vicinanza, il suono e il lampeggio della guardia, i pulsanti protetti del bersaglio, gli unici frame protetti dell'addon, figli e ancorati solo a `UIParent` ([SPEC-11 §6.5–§10](SPEC-11-vigilwarden.md#65-il-pannello-disposizione-in-punti-e-token)); il segno sulla targa ([SPEC-10 §17](SPEC-10-nameplates.md#17-il-segno-della-vicinanza-m216)) | nessun evento nuovo; il pannello ascolta `PROXIMITY_UPDATED`, `COMBAT_*`, `CONFIG_*`, `THEME_CHANGED`, `DISPLAY_CHANGED`; il segno `VIGIL_MARK_CHANGED` | M21.5–M21.8 (interruttori `proximity`, `restguard`, `clicktarget`) |
 | `Data/Direction.lua`; nel modulo `AzerothThreatwarden_Vigilwarden`: `UI/BehindHint.lua` | lo stato peggiore fra i mob della vicinanza che il gioco dice *dietro la telecamera*, un tick a 5 Hz con al più 12 domande, nessun frame, nessuna posizione; nel modulo l'arco ([SPEC-11 §11](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22)) | emette `VIGIL_BEHIND_CHANGED`; ascolta `PROXIMITY_UPDATED`, `COMBAT_*`, `CONFIG_*` | M22.3 (interruttore `direction`) |
 | `Data/GroupRange.lua`; nel modulo: `UI/GroupRange.lua` | le fasce dei membri del gruppo da `RangeBands.Band(unit, true)`, un tick a 2 Hz con al più 8 membri, nessun frame, nessun nome; nel modulo le etichette sovrapposte ai riquadri del gioco ([SPEC-11 §12](SPEC-11-vigilwarden.md#12-la-distanza-dei-membri-del-gruppo-217-m224), [ADR 0021](../adr/0021-raid-frames-are-only-overlaid-never-touched.md)) | emette `GROUP_RANGE_UPDATED`; ascolta `GROUP_CHANGED`, `COMBAT_*`, `RANGE_BOOK_CHANGED`, `CONFIG_*`; la vista ascolta `DISPLAY_CHANGED` e gli eventi dei riquadri di SPEC-07 §3.3 | M22.4 (interruttore `groupdistance`) |
+| `Data/ControlNotice.lua`, la sua card in `UI/Settings.lua` | l'annuncio dei CC ([SPEC-12 §1](SPEC-12-cc-announcement-and-pool-alert.md#1-lannuncio-del-controllo), [ADR 0033](../adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)): quali controlli, il testo, il canale, uno per controllo, il limite, il silenzio dopo un blocco; l'unico che chiede `Compat.Chat.Send`; nessun frame | nessun evento del Bus; dal gioco (solo con l'impostazione accesa) `LOSS_OF_CONTROL_ADDED` per il `player` | M24.3, card M24.4 (interruttore `ccannounce`) |
+| `Data/PoolWatch.lua`; nel modulo `AzerothThreatwarden_Vigilwarden`: `UI/PoolAlert.lua` | i colpi della stessa scuola uno vicino all'altro, come **ipotesi** di una pozza: sette serie fisse, la quantità mai toccata, un tick solo con l'allarme su, nessun frame; nel modulo la finestra *SPOSTATI!* ([SPEC-12 §2](SPEC-12-cc-announcement-and-pool-alert.md#2-lallarme-pozza)) | emette `POOL_ALERT_CHANGED`; ascolta `COMBAT_STARTED` (la finestra), `ENTERING_WORLD`, `CONFIG_*`; dal gioco (solo con la parte accesa) `UNIT_COMBAT` per il `player`, `PLAYER_DEAD` | M24.5, finestra M24.6 (interruttore `poolalert`) |
 
 Ogni M<N>.1 completa la riga dei propri moduli (eventi esatti e test) come questa sezione fa per M1: le righe di M2
 le ha completate M2.1, con i test per step in [SPEC-03 §6](SPEC-03-threat-monitor-ui.md#6-piano-di-m2-moduli-eventi-e-test-per-step).
@@ -209,6 +211,7 @@ Accord.
 | `VIGIL_MARK_CHANGED` | `unit` (il token della targa segnata), `state` (`careful`, `may`); `nil, nil` per nessun segno | `Data/Proximity.lua` ([SPEC-11 §7](SPEC-11-vigilwarden.md#7-il-segno-sulla-targa-208-m216)) | *Plateswarden* (`UI/NearMark.lua`) | M21.6 |
 | `VIGIL_BEHIND_CHANGED` | `state` (`may`, `careful`, o `nil` per nessun arco); mai un token, un nome o un GUID | `Data/Direction.lua` (interruttore `direction`, [SPEC-11 §11.3](SPEC-11-vigilwarden.md#113-i-dati-datadirectionlua-nel-core-m223)) | l'arco di Vigilwarden | M22.3 |
 | `GROUP_RANGE_UPDATED` | `reason` (`off`, `solo`, `role`, `no-spells`; `nil` quando si legge): al più una volta per passo, solo a un cambio; mai un token, un nome o un GUID | `Data/GroupRange.lua` (interruttore `groupdistance`, [SPEC-11 §12.3](SPEC-11-vigilwarden.md#123-i-dati)) | le etichette di Vigilwarden | M22.4 |
+| `POOL_ALERT_CHANGED` | `state` (`up`, `calm`, o `nil` per nessun allarme), `school` (`holy`, `fire`, `nature`, `frost`, `shadow`, `arcane`, `mixed`), `hits` (3–6): a ogni cambio di stato e a ogni colpo che conta con l'allarme su; mai una quantità né un nome | `Data/PoolWatch.lua` (interruttore `poolalert`, [SPEC-12 §2.3](SPEC-12-cc-announcement-and-pool-alert.md#23-i-dati-datapoolwatchlua-nel-core-m245)) | la finestra di Vigilwarden | M24.5 |
 
 `/atw debug` mostra per ogni evento il numero di ascoltatori e gli ultimi errori degli ascoltatori.
 
@@ -244,6 +247,7 @@ scritto; un comando di quella parte risponde che arriva in una versione successi
 | `proximity` | la vicinanza al raggio di aggro stimato: i dati (M21.4), il pannello e la card (M21.5), il segno sulla targa (M21.6), la riga del fantasma (M21.7) ([SPEC-11 §6, §7, §9](SPEC-11-vigilwarden.md)); vale solo con `vigilwarden` e `rangebands` | M21.R (`v0.21.0`, [Q151](SPEC-09-risks-open-questions.md)) |
 | `restguard`, `clicktarget` | la guardia del riposo (M21.7); il clic sulla riga per il bersaglio (M21.8) ([SPEC-11 §8, §10](SPEC-11-vigilwarden.md)); valgono solo con `vigilwarden`, `rangebands` e `proximity` | M21.R (`v0.21.0`, [Q151](SPEC-09-risks-open-questions.md)) |
 | `direction`, `groupdistance` | le parti di M22 di Vigilwarden: l'arco *dietro la telecamera* (M22.3; vale solo con `proximity`), la fascia dei membri del gruppo sui riquadri del gioco (M22.4) ([SPEC-11 §11, §12](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22)); valgono solo con `vigilwarden` e `rangebands` | M22.R (`v0.22.0`, [Q151](SPEC-09-risks-open-questions.md)) |
+| `ccannounce`, `poolalert` | l'annuncio dei CC nel core e la sua card (M24.3, M24.4); l'allarme pozza, dati nel core (M24.5) e finestra in Vigilwarden (M24.6), che vale solo con `vigilwarden` ([SPEC-12](SPEC-12-cc-announcement-and-pool-alert.md)); spenti: nessun evento, nessuna lettura, nessun messaggio, nessuna card | M23.R (`v0.23.0`, [Q151](SPEC-09-risks-open-questions.md)) |
 
 ## 4. Librerie
 
@@ -488,7 +492,8 @@ righe e 6 000 eventi; budget 1 000 000, [SPEC-08 §8](SPEC-08-quality-probe-rele
 ## 6. Sicurezza, privacy, conformità (fonte §10)
 
 Nessuna comunicazione di rete; nessuna credenziale o dato personale raccolto; dati solo nelle SavedVariables; funzione
-per cancellare le registrazioni; nessun messaggio automatico in chat; solo API consentite; nessun tentativo di aggirare
+per cancellare le registrazioni; nessun messaggio automatico in chat, tranne, da M24 e
+solo se il giocatore lo accende, l'annuncio dei CC ([ADR 0033](../adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)); solo API consentite; nessun tentativo di aggirare
 le restrizioni (i valori segreti restano segreti); nessuna lettura della memoria del processo o strumento esterno.
 
 ## 7. Compatibilità e dipendenze (fonte §11)
@@ -654,6 +659,11 @@ senza firma), **assente** (si cerca a runtime). In grassetto le voci il cui comp
 | `plates.Offscreen` | `GetCVarBool` (alias di `C_CVar.GetCVarBool`) | esistenza | firma `(name)` → `value` *nilable* (sistema `CVarScripts`); il nome `nameplateShowOffscreen` non è nel dump (sorgente di Forever) | se il gioco mostra le targhe fuori dallo schermo, solo per la nota della card (`Compat.Plates.Offscreen`); mai scritto | M22 | **P20** |
 | `range.Member` | `UnitPosition` | esistenza | firma `(unit)` → `positionX`, `positionY`, `positionZ`, `mapID` (sistema `Unit`) | la fascia di un **membro del gruppo** nel mondo aperto (`Compat.Range.Member(unit, steps)`: i due gradini che lo contengono, o `nil, nil` e il motivo), solo per `Data/RangeBands.lua`; mai un'altra unità, mai una coordinata o una distanza fuori da Compat ([SPEC-11 §12.3](SPEC-11-vigilwarden.md#123-i-dati), GD-01) | M22 | **P20** |
 | `unit.Connected` | `UnitIsConnected` | esistenza | firma `(unit)` → `isConnected` `bool` (sistema `Unit`) | un membro del gruppo scollegato non ha etichetta (`Compat.Unit.Connected`: `true`, `false` o `nil` e il motivo; [SPEC-11 §12.3](SPEC-11-vigilwarden.md#123-i-dati)) | M22 | da provare in gioco |
+| `event.Unit` | `CreateFrame`, `RegisterUnitEvent` | esistenza | firma `(eventName, units)` → `registered` (sistema `SimpleFrameAPI`) | un evento per il solo `player` (`Compat.UnitEvent`): `LOSS_OF_CONTROL_ADDED`, `UNIT_COMBAT` ([SPEC-12 §1.7](SPEC-12-cc-announcement-and-pool-alert.md#17-dove-sta-e-come-è-fatto)) | M24 | da provare in gioco |
+| `control.Data` | `C_LossOfControl.GetActiveLossOfControlData` | esistenza | firma `(index)` → `LossOfControlData` o `nil` (sistema `LossOfControl`); nel sorgente di Forever sempre segreto tranne `priority` e `displayType` | il record di un controllo sul giocatore (`Compat.Control.Read`), campo per campo; solo per `Data/ControlNotice.lua` | M24 | da provare in gioco |
+| `player.Health` | `UnitHealth`, `UnitHealthMax` | esistenza | firma `(unit, usePredicted)` e `(unit)`; nel sorgente di Forever la vita è sempre segreta | la vita del giocatore in percentuale (`Compat.Player.HealthPercent`), solo per il messaggio | M24 | da provare in gioco |
+| `chat.Locked`, `chat.Restricted` | `C_ChatInfo.InChatMessagingLockdown`, `C_ChatInfo.AreOutgoingAddonChatMessagesRestricted` | esistenza | firma `()` → `isRestricted` `bool` (sistema `ChatInfo`) | la prima decide se tacere (solo un `false` lascia scrivere); la seconda solo per `/atw debug`: su Forever risponde `true` anche dove i messaggi passano | M24 | da provare in gioco |
+| `chat.Send` | `C_ChatInfo.SendChatMessage` | esistenza | firma `(message, chatType, languageID, target)` (sistema `ChatInfo`, `HasRestrictions`) | **l'unico** testo dell'addon che altri leggono ([ADR 0033](../adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)): solo `PARTY`, `RAID` e `SAY`, solo per `Data/ControlNotice.lua` | M24 | da provare in gioco |
 | `player.Outdoors` | `IsOutdoors` | esistenza | firma `()` → `bool` (sistema `PlayerScript`) | le righe *solo all'aperto* (TA-10) | M17 | **P16** |
 | `aura.Read` | `C_UnitAuras.GetAuraSlots`, `GetAuraDataBySlot`, `GetUnitAuraBySpellID`; previsioni `C_Secrets.ShouldAurasBeSecret`, `ShouldUnitAuraSlotBeSecret` | esistenza | firma (sistemi `UnitAuras`, `SecretUtil`; argomento `UnitTokenRestrictedForAddOns`); `AuraData` senza campi nel dump | solo con `CastWatch.AURAS` (P16): il **tipo** delle aure utili di un nemico e i **propri** debuff per identificativo (`Compat.Aura.*`, TA-08) | M17 | **P16** |
 
@@ -681,7 +691,10 @@ con l'interruttore `heatmap` e l'impostazione `heatmap.raidFrames` accesi: `GROU
 `MouseThreat.Listen`): `UPDATE_MOUSEOVER_UNIT` (sistema `Unit`, senza payload). Da M21.3, con l'interruttore
 `rangebands`, da `Data/RangeBands.lua`: `PLAYER_ENTERING_WORLD`, `SPELLS_CHANGED`, `PLAYER_TALENT_UPDATE`. Da M21.4, con
 `proximity` e un consumatore, da `Data/Proximity.lua`: `GROUP_ROSTER_UPDATE`, `PLAYER_ENTERING_WORLD` e, da M21.7,
-`PLAYER_DEAD`, `PLAYER_ALIVE`, `PLAYER_UNGHOST` (sistema `DeathInfo`, senza payload).
+`PLAYER_DEAD`, `PLAYER_ALIVE`, `PLAYER_UNGHOST` (sistema `DeathInfo`, senza payload). Da M24, per il solo `player` e
+attraverso `Compat.UnitEvent`: con `ccannounce`, `LOSS_OF_CONTROL_ADDED` (`unitTarget`, `effectIndex`) da
+`Data/ControlNotice.lua`; con `poolalert`, `UNIT_COMBAT` (`unitTarget`, `event`, `flagText`, `amount`, `schoolMask`; la quantità è
+segreta e non si tocca) da `Data/PoolWatch.lua`.
 
 ### 8.3 Lettura normalizzata della threat (M1.4, usata da M2)
 

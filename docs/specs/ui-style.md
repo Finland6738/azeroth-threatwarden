@@ -334,6 +334,19 @@ Misure, parole e regole sono in [SPEC-11 §11.4](SPEC-11-vigilwarden.md#114-larc
 | Arco | 160 × 40 pt sotto il centro dello schermo, senza fondo; sottile per *Careful*, spesso con un punto per *May pull*; `near-careful` e `near-may` nei valori scuri; sotto, sempre, due righe con l'alone: *Behind the camera* e lo stato con *hypothesis* |
 | Etichetta del gruppo | alta 14 pt, in basso a destra del riquadro del gioco, `bg` al 85 % con raggio 4; la fascia in `text-1`, *?* in `text-3`; nessun colore giudica la distanza |
 
+### 3.15 L'allarme pozza di Vigilwarden (M24)
+
+Misure, parole e regole sono in [SPEC-12 §2.4](SPEC-12-cc-announcement-and-pool-alert.md#24-la-finestra-uipoolalertlua-in-vigilwarden-m246);
+il modello l'ha approvato il proprietario il 2026-12-14. Nessun token nuovo.
+
+| Elemento | Aspetto |
+|---|---|
+| Finestra | 320 pt, `bg` pieno con un bordo di 2 pt in `warn`, raggio 12; tre grandezze; da sbloccata un bordo tratteggiato in `accent` e la maniglia |
+| Parola | 34 pt in `warn` fra tre `chevron` per lato che puntano fuori: nessuna direzione è nota. È un'ipotesi, quindi **mai** il rosso di DANGER né un token `state-*` |
+| Segmenti | sei: pieni in `warn`, vuoti con un bordo di 1 pt in `outline`; il numero è sempre scritto |
+| Fine | bordo, segmenti e parola in `text-3` e `text-2`: si spegne, non diventa verde, perché finiti i colpi non vuol dire al sicuro |
+| Scuole | sette icone nostre di 16 px in `text-2`: la forma e il nome, non il colore |
+
 ## 4. Il tema Warden e i token di stato
 
 ### 4.1 Token del tema Warden
@@ -644,6 +657,7 @@ Il nome pubblico è solo "Finland": nessun nome reale, e-mail o percorso persona
 | **M14.7** card *Plateswarden*, anteprime | §3 (card), §8 | §3.11; [SPEC-10 §10](SPEC-10-nameplates.md#10-impostazioni-card-e-comando) |
 | **M18.3** foglio e colori delle icone di chiamata, glossario, anteprima | §8 (icone) | §3.12, §4.4; [SPEC-10 §16.9](SPEC-10-nameplates.md#169-il-glossario-i-requisiti-per-m183-q102) |
 | **M21.5** pannello della vicinanza, segni, token, anteprime | §3 (righe da pool), §8 (icone) | §3.13, §4.4; [SPEC-11 §6.5](SPEC-11-vigilwarden.md#65-il-pannello-disposizione-in-punti-e-token) |
+| **M24.6** finestra dell'allarme pozza, icone delle scuole, anteprime | §3 (card), §8 (icone) | §3.15, §4.3, §4.4; [SPEC-12 §2.4](SPEC-12-cc-announcement-and-pool-alert.md#24-la-finestra-uipoolalertlua-in-vigilwarden-m246) |
 
 ## 7. Cosa non è verificato nel client
 

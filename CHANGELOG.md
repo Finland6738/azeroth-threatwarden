@@ -45,6 +45,19 @@ All notable changes to this project are documented here. The format follows
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 
+### Documentation
+
+- M24.1: **specification of the crowd control announcement and of the ground pool alert** (SPEC-12, milestone M24, built
+  before M23 and released with it). The announcement is one chat message to the party or raid for each crowd control the
+  player suffers, off by default, the only text the addon may ever write where others read it (ADR 0033, which amends
+  ADR 0001). The type, the time left and the health are in it only where the game lets them be read: the client's own
+  documentation marks all three as always secret, so the fixed sentence is what to expect today. The pool alert is a movable
+  *MOVE!* window of Vigilwarden, raised by three hits of the same magic school close together and always worded as a
+  hypothesis, because the game does not say where a hit comes from. Settings (SPEC-02 §3.25, no new schema), two switches,
+  costs and tests for M24.2–M24.7, the first of which makes *Reset settings* cheaper before any setting is added; previews
+  `vigil-pool`, `settings-announce` and `settings-pool`; new SPEC-09 questions Q154–Q156. M23's list now covers both, and
+  M23.R turns their switches on. No addon code changes.
+
 ## [0.22.0] - 2026-12-14
 
 ### What you get

@@ -85,6 +85,7 @@
   parola, mai per il solo colore (SPEC-07 §5).
 - **VW-06** MUST: nessun suono per default; un suono acceso suona fuori dal combattimento, con un cooldown (Q131).
 - **VW-07** MUST: nessuna rete, nessun messaggio fra addon, nulla in chat ([ADR 0001](../adr/0001-local-only-addon-no-network.md)).
+  Vale anche dopo M24: l'annuncio dei CC sta nel core ([SPEC-12 §1.7](SPEC-12-cc-announcement-and-pool-alert.md#17-dove-sta-e-come-è-fatto)).
 - **VW-08** MUST: ogni parte ha il suo interruttore in `Core/Features.lua`, spento fino al rilascio della sua milestone
   (§13); spento, la parte non registra eventi, non legge e non disegna.
 - **VW-09** MUST: i frame protetti (§10) si toccano solo fuori dal combattimento; nessuna funzione protetta chiamata
@@ -282,6 +283,7 @@ Plateswarden, il logo del core, **nessuna** SavedVariables, nessuna cartella `Li
 | `UI/VigilTarget.lua` | i pulsanti del bersaglio (§10) | M21.8 |
 | `UI/BehindHint.lua` | l'arco *dietro la telecamera* (§11.4) | M22.3 |
 | `UI/GroupRange.lua` | le etichette sui riquadri del gruppo (§12.4) | M22.4 |
+| `UI/PoolAlert.lua` | la finestra dell'allarme pozza ([SPEC-12 §2.4](SPEC-12-cc-announcement-and-pool-alert.md#24-la-finestra-uipoolalertlua-in-vigilwarden-m246)) | M24.6 |
 
 Ogni step aggiunge al TOC solo il suo file.
 
@@ -323,6 +325,9 @@ La versione **3** (M22.R) aggiunge:
 |---|---|---|
 | `ns.Direction` (§11.3), `ns.Compat.Plates.Offscreen`, il foglio `direction` di `ns.Assets` | l'arco e la sua nota | M22.3 |
 | `ns.GroupRange` (§12.3), `ns.Compat.RaidFrames.Collect` con i riquadri classici | le etichette sui riquadri del gruppo | M22.4 |
+
+La versione **4** (M24.6) aggiunge `ns.PoolWatch`, l'evento `POOL_ALERT_CHANGED` e le icone delle scuole, per la finestra
+dell'allarme pozza ([SPEC-12 §2](SPEC-12-cc-announcement-and-pool-alert.md#2-lallarme-pozza)).
 
 La vista che il modulo registra è una tabella `{ Refresh(), Active(), DebugLines() }`, come quella di Plateswarden:
 `Refresh` rilegge le impostazioni e accende o spegne le parti, `Active` dice se il modulo lavora, `DebugLines` dà le
@@ -1349,6 +1354,7 @@ mouse, con un pool di 40 etichette fatte quando servono. Anteprima `vigil-group`
 | `clicktarget` | clic per il bersaglio (§10) | M21.8 | M21.R |
 | `direction` | l'arco *dietro la telecamera* (§11) | M22.3 | M22.R |
 | `groupdistance` | la distanza dei membri (§12) | M22.4 | M22.R |
+| `poolalert` | l'allarme pozza ([SPEC-12 §2](SPEC-12-cc-announcement-and-pool-alert.md#2-lallarme-pozza)) | M24.5 | M23.R |
 
 La colonna *Acceso in* segue la proposta di [Q151](SPEC-09-risks-open-questions.md), finché il proprietario non decide; P19 e P20 vengono dopo, sulla
 `v0.23.0`.

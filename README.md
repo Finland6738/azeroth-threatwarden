@@ -194,8 +194,9 @@ behind the camera and the distance band of group members, both off until you tur
 the choice of the colour of what is on. The one before it, `v0.21.0`, brought Vigilwarden itself, with distance bands
 to enemies built from the game's range answers
 ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Milestones M1 to M22 are built
-and released, and the M0 probe is written. Next on the roadmap is `v0.23.0` (M23, a Settings switch for every
-feature); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
+and released, and the M0 probe is written. Next on the roadmap is `v0.23.0`: a chat message to your
+group when you are crowd controlled and an alert for damaging ground pools (M24, specified, both off by default), then a
+Settings switch for every feature (M23); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
 [changelog](CHANGELOG.md).
 
 > [!WARNING]
@@ -347,12 +348,12 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
 
 ### How the work is run
 
-- **Specification first.** An [original specification](docs/specs/source-specification.md) and twelve detailed
+- **Specification first.** An [original specification](docs/specs/source-specification.md) and thirteen detailed
   specification documents (in Italian) define what the addon does; open questions are tracked with a proposed answer
   in [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md).
-- **Decisions on record.** [32 architecture decision records](docs/adr/README.md) say why it is built this way; a
+- **Decisions on record.** [33 architecture decision records](docs/adr/README.md) say why it is built this way; a
   changed decision gets a dated update, never a silent rewrite.
-- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-four milestones (M0–M23, of which M23 is planned) into small steps, each
+- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-five milestones (M0–M24, of which M23 and M24 are planned) into small steps, each
   one branch and one pull request (more than 170 merged so far), squashed into a single commit and fast-forwarded onto `main`
   only after the checks pass ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Releases from a tag.** A tag builds the package with the BigWigs packager, checks its contents, and publishes a

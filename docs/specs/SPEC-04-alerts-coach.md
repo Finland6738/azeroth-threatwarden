@@ -137,7 +137,9 @@ tank designati, chi tiene il mob. La **gravità** ordina gli avvisi: 1 WARNING, 
 - **ALR-02** MUST: niente messaggi vocali, nessun annuncio in chat, in **nessun** canale e nemmeno nella finestra di chat
   del giocatore; nessuna chiamata di `SendChatMessage` o simili; nulla in party o raid
   ([ADR 0001](../adr/0001-local-only-addon-no-network.md)). L'unica riga in chat legata agli avvisi è la risposta di
-  `/atw mute`, che il giocatore ha chiesto (§1.5).
+  `/atw mute`, che il giocatore ha chiesto (§1.5). *Aggiornato in M24.1* (2026-12-14): la regola resta intera per gli avvisi
+  e il Coach; l'unico testo che l'addon può scrivere in chat, se il giocatore lo accende, è l'annuncio dei CC, che non è un
+  avviso e non passa da qui ([SPEC-12 §1](SPEC-12-cc-announcement-and-pool-alert.md#1-lannuncio-del-controllo), [ADR 0033](../adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)).
 - **ALR-04** MUST: un avviso non apre la finestra, non cambia scheda e non sposta nulla (non invasivo, Q12). Se la
   finestra è chiusa o su un'altra scheda, messaggio ed effetto non si vedono (il bordo si vede su ogni scheda con la
   finestra aperta) e l'avviso non si conserva per dopo: un avviso vecchio non serve.

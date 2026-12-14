@@ -30,7 +30,8 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M20** | [M20-comfort-and-coach.md](M20-comfort-and-coach.md) | Comfort and Coach: *may flee* and the pet's signals in the Coach; the module **Vigilwarden** with disabled settings that say why, your threat near the cursor and the taskbar flash | 7 + R | `v0.21.0` (with M21) |
 | **M21** | [M21-vigilwarden-proximity.md](M21-vigilwarden-proximity.md) | Vigilwarden proximity: the distance band in the core (probe P19), the mobs near their estimated aggro radius, the plate mark, the rest guard, the ghost line, click to target | 9 + R | `v0.21.0` |
 | **M22** | [M22-vigilwarden-direction-and-group.md](M22-vigilwarden-direction-and-group.md) | Vigilwarden direction and group, **feasibility first** (done, M22.1): a hint when a mob near its aggro radius is behind the camera (a hypothesis; left, right and ahead are not feasible) and the band of group members (probe P20) | 5 + R | `v0.22.0` |
-| **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: one on/off switch per player-facing feature in Settings, off means no events and no cost, per profile | 6 + R | `v0.23.0` (planned) |
+| **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: one on/off switch per player-facing feature in Settings, off means no events and no cost, per profile | 6 + R | `v0.23.0` (planned, after M24) |
+| **M24** | [M24-cc-announcement-and-pool-alert.md](M24-cc-announcement-and-pool-alert.md) | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers (off by default), and Vigilwarden's alert of a ground pool, a hypothesis in a window the player places | 7, no R | with M23 in `v0.23.0` |
 
 ```mermaid
 flowchart LR
@@ -40,9 +41,14 @@ flowchart LR
   M13 --> M14[M14 Nameplates] --> M15[M15 Threat on the nameplates] --> M16[M16 Class-aware advice] --> M17[M17 Tactical advice]
   M17 --> M18[M18 Call icons] --> M19[M19 Translations]
   V1F[v1.0.0]
-  M19 --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M23[M23 Feature switches]
+  M19 --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M24[M24 CC announcement and pool alert] --> M23[M23 Feature switches]
   M23 --> CHECKS[In-game checks on v0.23.0] --> V1F
 ```
+
+**2026-12-14 (M24 before M23):** the owner approved the crowd control announcement and the ground pool alert (SPEC-00 D71,
+[SPEC-12](../specs/SPEC-12-cc-announcement-and-pool-alert.md)). They are **M24**, the next free number, but the
+coordinator runs M24.2–M24.7 **before** M23.1, because M23's card lists every function. M24 has no `.R` step: its switches
+`ccannounce` and `poolalert` are turned on by M23.R, with `v0.23.0`.
 
 **2026-12-13 (versions):** by the owner's decision M20 and M21 come out together as `v0.21.0` (prepared in M21.R; M20
 has no release of its own), M22 as `v0.22.0` and M23 as `v0.23.0`. The three releases have the go-ahead: each `.R` step
@@ -109,7 +115,7 @@ without inventing data.
 1. **Take the first unticked step** of the current milestone and tick it in the same pull request, with a short
    *Done* note.
 2. Every milestone opens with a **specification step** (`M<N>.1`) and closes with its **in-game checklist**
-   (`docs/checklists/M<N>.md`), followed by the **release preparation** `M<N>.R` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md)).
+   (`docs/checklists/M<N>.md`), followed by the **release preparation** `M<N>.R` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md); M24 comes out with M23 and has none).
 3. Parts of later milestones stay switched off in `Core/Features.lua`; a release never carries half a feature.
 4. **No change without tests**; `python -I -X utf8 tools/check_docs.py` always passes.
 

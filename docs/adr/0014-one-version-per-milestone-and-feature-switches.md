@@ -191,3 +191,17 @@ M22.R released `v0.22.0` with M22. On, with those of `v0.21.0`: `direction` and 
 [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md), not yet confirmed); both options are off in the player's
 settings. Off: `coachflee` (until P16), `timetopull` and `preaggro` (until `v1.0.0`). Nothing of M20–M22 has been tried
 in the game; probe check P20 runs on `v0.23.0`.
+
+## Update 2026-12-14: M24 is built before M23 and comes out with it
+
+The owner approved two more functions, the crowd control announcement and the ground pool alert: milestone
+[M24](../roadmap/M24-cc-announcement-and-pool-alert.md). It has the next free number but is built **before** M23, whose
+*Features* card must list its two functions too. It has no version and no release step of its own:
+
+| Milestone | Switch | Release |
+|---|---|---|
+| [M24 Crowd control announcement and ground pool alert](../roadmap/M24-cc-announcement-and-pool-alert.md) | `ccannounce`, `poolalert` (needs `vigilwarden`) | `v0.23.0`, with M23 |
+
+Both switches are off on `main` until **M23.R** turns them on together with `featuretoggles`
+([SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md)); both options stay off in the player's settings. The in-game
+checks still run on `v0.23.0`.

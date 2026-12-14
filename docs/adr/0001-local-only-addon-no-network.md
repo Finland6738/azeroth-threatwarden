@@ -17,7 +17,8 @@ services, accounts, backends and sending player data anywhere.
 2. Recordings and settings live only in the SavedVariables of the player's computer and can be deleted from the
    interface.
 3. Nothing is ever posted in party, raid or public chat automatically. A future "announce" feature, if the owner
-   wants one, needs its own ADR and is off by default.
+   wants one, needs its own ADR and is off by default. *Since 2026-12-14 there is one exception, the crowd control
+   announcement ([ADR 0033](0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)): see the update below.*
 
 ## Alternatives considered
 
@@ -29,3 +30,11 @@ services, accounts, backends and sending player data anywhere.
 - Positive: no protocol, no trust rules, no privacy risk outside the computer; the addon works alone.
 - Negative: the addon sees only what the local client exposes; mobs no group member can query stay unknown
   ([SPEC-07](../specs/SPEC-07-multi-target-heatmap-profiles.md)).
+
+## Update 2026-12-14: the crowd control announcement
+
+By the owner's decision the addon may tell the player's group, in party or raid chat (say only inside instances), that the
+player is crowd controlled: one message for each crowd control, **off by default**
+([ADR 0033](0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md), built in
+[M24](../roadmap/M24-cc-announcement-and-pool-alert.md)). It is the only exception to point 3. Points 1 and 2 do not change:
+no addon messages, no web requests, no telemetry, and nothing else is ever posted.

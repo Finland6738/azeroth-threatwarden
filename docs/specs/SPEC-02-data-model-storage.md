@@ -694,6 +694,25 @@ Per **account** come il tema, fuori dai profili, **nessuno schema nuovo** (come 
 ai dati già salvati, una versione precedente la lascia com'è, un valore sbagliato torna al predefinito e *Reset settings*
 la riporta a `theme`.
 
+### 3.25 Le chiavi dell'annuncio e della pozza (M24)
+
+Fissate in **M24.1** ([SPEC-12 §1.8 e §2.6](SPEC-12-cc-announcement-and-pool-alert.md#18-impostazioni-e-card)), con le regole di
+§3.21 e §3.22: per **account** e fuori dai profili, la posizione per **personaggio**, **nessuno schema nuovo**. Ogni step scrive
+le sue, anche con l'interruttore spento, e solo dopo che M24.2 ha abbassato il costo di *Reset settings*.
+
+| Percorso | Tipo | Predefinito | Regola | Uso |
+|---|---|---|---|---|
+| `settings.announce` | tabella | `{}` | — | (M24.3) |
+| `settings.announce.enabled` | booleano | `false` | — | il messaggio in chat quando il giocatore subisce un CC |
+| `settings.announce.channel` | stringa | `"group"` | enum `Config.ANNOUNCE_CHANNELS` = `group`, `say` | dove va il messaggio |
+| `settings.vigil.pool` | tabella | `{}` | — | (M24.5) |
+| `settings.vigil.pool.enabled` | booleano | `false` | — | l'allarme pozza |
+| `settings.vigil.pool.size` | stringa | `"medium"` | enum `small`, `medium`, `large` | la grandezza della finestra |
+| `char.ui.vigil.pool` | tabella | `{}` | — | (M24.5) |
+| `char.ui.vigil.pool.pos` | posizione | nessuno | come `char.ui.vigil.pos` (§3.22) | il centro della finestra; `/atw reset` e *Posizione iniziale* la tolgono |
+
+- Non si salvano: i controlli subìti, i messaggi mandati, i colpi, le scuole, lo sblocco della finestra.
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione
