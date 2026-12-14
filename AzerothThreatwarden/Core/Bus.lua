@@ -176,6 +176,10 @@ function Bus.Emit(event, ...)
 	return ok
 end
 
+-- True while `event` is being delivered: a listener of another event that the same delivery raised can leave its work to
+-- a later listener of `event` (UI/Settings.lua: one redraw of the page for a change of the look, M24.2).
+function Bus.Emitting(event) return emitting[event] ~= nil end
+
 function Bus.ListenerCount(event)
 	local list = listeners[event]
 	if not list then return 0 end

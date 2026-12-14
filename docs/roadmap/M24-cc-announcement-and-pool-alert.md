@@ -11,7 +11,7 @@ do: always a **hypothesis**, in a window the player places anywhere
 and none where the chat is closed, and one alert for each run of hits; no secret value is read, nothing is invented, nothing
 else ever reaches the chat; with the options or the switches off neither costs anything. No budget is raised.
 
-*State (2026-12-14): specified (M24.1). Nothing built.*
+*State (2026-12-14): specified (M24.1); *Reset settings* cheaper (M24.2). Neither function is built.*
 
 | Part | Verdict of M24.1 |
 |---|---|
@@ -42,8 +42,8 @@ else ever reaches the chat; with the options or the switches off neither costs a
 **Switches** ([SPEC-12 §3.1](../specs/SPEC-12-cc-announcement-and-pool-alert.md#31-interruttori)): `ccannounce` (M24.3) and
 `poolalert` (M24.5), **off** until M23.R. Both options are also off in the player's settings.
 
-**Budgets.** *Reset settings* with the replay open costs 977 000 instructions of 1 000 000, so M24.2 comes before any new
-setting. Turning the plates on with 40 mobs costs 439 000 of 440 000: no step of M24 touches the plates' code.
+**Budgets.** *Reset settings* has its own limit, **880 000** instructions (M24.2; at most 700 000 measured, 977 000
+before), and every step that adds a setting keeps it. Turning the plates on with 40 mobs costs 439 000 of 440 000: no step of M24 touches the plates' code.
 
 ### M24.1 — Specification of both functions
 - Branch: `step/m24-1-spec`
@@ -72,11 +72,15 @@ setting. Turning the plates on with 40 mobs costs 439 000 of 440 000: no step of
   wait over the next frames (`Scheduler.Frame`) or do it once, and find out why deferring the Settings page breaks two
   checks of the suite. No setting, text or behaviour changes; nothing half painted for longer than a frame or two.
 - Done when:
-  - [ ] Every *Reset settings* measure of `Tests/long/test_frame_budget.lua` is at most **880 000** instructions, with a
+  - [x] Every *Reset settings* measure of `Tests/long/test_frame_budget.lua` is at most **880 000** instructions, with a
     limit of its own in the test; no other frame goes over 1 000 000; the rest of the long suite is green.
 - Tests: SPEC-12 §3.3; the whole long suite (`--long`).
 - Real client: *Reset settings* with the Reports page, the replay and the Settings window open: everything repainted, no
   visible flash of the old look.
+- *Done (2026-12-14):* at most 700 000 instructions (977 000 before), and 700 000 also from the button, which was at
+  1 191 000 and that the test now measures. Nothing is left for a later frame: each token looked up once per repaint, the
+  Settings page drawn once, the Reports page redrawing only the use of the store. Deferring the Settings page broke two
+  checks because it took a turn of the `Scheduler.Frame` queue from the unit cards made ahead. Not verified in the game.
 
 ### M24.3 — The crowd control announcement: data and chat
 - Branch: `step/m24-3-cc-announce`

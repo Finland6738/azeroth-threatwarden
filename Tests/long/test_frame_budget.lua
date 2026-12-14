@@ -3,10 +3,12 @@
 -- recording, a change of theme with the charts built, a burst of events of the game. No frame may cost more than FRAME
 -- Lua VM instructions (T.instructions, the same on every machine, coroutines counted): what is heavier is cut over
 -- frames. Every switch of M8 is on, and `aggrolost` of M10 (the model built with every report), with the raid frames
--- of the game for the overlay. Offline numbers on the mock client, whose own functions cost instructions too and
+-- of the game for the overlay. *Reset settings* has a tighter limit of its own, RESET, for the frame of the click (M24.2,
+-- SPEC-12 §3.2): it grows with every setting added. Offline numbers on the mock client, whose own functions cost instructions too and
 -- nothing like the game's: they compare versions, and what a frame costs in the game is the probe's P10.
 
 local FRAME = 1000000
+local RESET = 880000      -- the frame of *Reset settings* (M24.2): room left for the settings of M24 and M23
 
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
@@ -87,8 +89,8 @@ local function nextFrame() Mock.Advance(0.02, 0.02) end
 local worstOfAll = {}       -- name -> the worst frame, for the log
 
 -- Does `click` in one frame and then the frames after it, until `done()` says the work is over (and ten frames more
--- for what was left for later). Every frame is measured against FRAME.
-local function act(name, click, done)
+-- for what was left for later). Every frame is measured against FRAME, and the one of `click` against `limit` too.
+local function act(name, click, done, limit)
 	local worst, frames = frame(click), 1
 	local first = worst
 	if done then
@@ -102,6 +104,8 @@ local function act(name, click, done)
 	worstOfAll[#worstOfAll + 1] = { name, worst }
 	T.log(("%-34s the click %8d, the worst frame %8d, %d frames of work"):format(name, first, worst, frames))
 	truthy(worst <= FRAME, ("%s: %d instructions in one frame, budget %d"):format(name, worst, FRAME))
+	truthy(not limit or first <= limit, ("%s: %d instructions in the click's frame, budget %d"):format(name, first,
+		limit or 0))
 	eq(#Mock.errors, 0, Mock.errors[1] and Mock.errors[1].message)
 	eq(Mock.ns.Bus.errorCount, 0, Mock.ns.Bus.errors[1] and Mock.ns.Bus.errors[1].message)
 end
@@ -264,7 +268,7 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 			act("the colour of what is on, with the charts", function()
 				truthy(ns.Config:Set("account.settings.activeColour", "teal"))
 			end)
-			act("Reset settings", function() ns.Config:ResetSettings() end)
+			act("Reset settings", function() ns.Config:ResetSettings() end, nil, RESET)
 			eq(ns.Theme.Current and ns.Theme.Current() or ns.Config:Get("account.settings.theme"),
 				ns.Theme.DEFAULT)
 			-- every key of settings.vigil changed, with the Settings window open on the whole card (SPEC-11 §13.3): the
@@ -275,7 +279,9 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 				{ "proximity.solo", true }, { "proximity.offset", 3 }, { "proximity.sound", true }, { "proximity.ghost", false },
 				{ "rest.enabled", false }, { "rest.inns", true }, { "click.enabled", false }, { "direction.enabled", true },
 				{ "direction.y", -250 }, { "group.enabled", true }, { "group.dps", true } }
-			for _, moduleOff in ipairs({ false, true }) do
+			-- and once more from the button itself, which saves through the profiles and draws the page again
+			for _, case in ipairs({ { false }, { true }, { false, true }, { true, true } }) do
+				local moduleOff, button = case[1], case[2]
 				for _, change in ipairs(changes) do
 					truthy(ns.Config:Set("account.settings.vigil." .. change[1], change[2]), change[1])
 				end
@@ -287,7 +293,14 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 					truthy(ns.Config:Set("account.settings." .. look[1], look[2]))
 				end
 				for _ = 1, 20 do nextFrame() end
-				act("Reset settings, Vigilwarden" .. (moduleOff and " off" or " on"), function() ns.Config:ResetSettings() end)
+				local click = function() ns.Config:ResetSettings() end
+				if button then
+					local reset = ns.SettingsWindow.View().settings.reset
+					reset:Click()                                   -- the first click only arms it
+					click = function() reset:Click() end
+				end
+				act(("Reset settings, Vigilwarden %s%s"):format(moduleOff and "off" or "on", button and ", button" or ""),
+					click, nil, RESET)
 				eq(ns.Config:Get("account.settings.vigil.proximity.enabled"), false)
 			end
 		end)
@@ -416,7 +429,7 @@ describe("one frame outside the ticks, the window and the settings", function()
 		act("the window scaled", function() truthy(Config:Set("char.ui.scale", 1.2)) end)
 		act("a profile switched", function() ns.Profiles.Switch("tank") end)
 		act("another profile", function() ns.Profiles.Switch("healer") end)
-		act("Reset settings", function() ns.Config:ResetSettings() end)
+		act("Reset settings", function() ns.Config:ResetSettings() end, nil, RESET)
 		act("the demo", function() ns.Demo.Start() end)
 		act("the demo on the monitor", function() truthy(W:SelectTab("monitor")) end)
 		act("the demo stopped", function() ns.Demo.Stop() end)

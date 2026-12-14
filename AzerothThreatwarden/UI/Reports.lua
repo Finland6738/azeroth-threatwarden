@@ -854,6 +854,27 @@ function Reports.Build(parent)
 		if self.segmented:Active() == page then self:Refresh() else self.segmented:Select(page) end
 	end
 
+	-- True when the use of the store does not fit beside the selector of a view `w` wide.
+	function view:UsageBelow(w)
+		if not self.segmented then return false end
+		local need = (self.usage:GetStringWidth() or 0) + 8 + (self.usageMarker:GetWidth() or 0)
+		return self.segmented:GetWidth() + 12 + need > w
+	end
+
+	-- What a change of the recording settings shows here (M24.2): the use of the store beside the list, or why the list
+	-- is empty. The list and the open report do not read them, so they are not drawn again: a recording that the new
+	-- limits put out arrives as SESSIONS_CHANGED, which draws everything.
+	function view:RefreshSettings()
+		if self.holding then return end
+		local usage = storage().Usage()
+		if usage.count == 0 then return self:Refresh() end
+		if self:Page() == "analytics" then return end      -- its line counts the recordings and the enemies
+		self.usage:SetText(Reports.UsageText(usage))
+		local w = self.width
+		if not w or w <= 0 then w = self:GetWidth() end
+		if w and w > 0 and self:UsageBelow(w) ~= (self.usageBelow == true) then self:Layout() end
+	end
+
 	-- Places the parts for `width` x `height` (kept from the last call when not given).
 	function view:Layout(width, height)
 		self.width, self.height_ = width or self.width, height or self.height_
@@ -867,10 +888,10 @@ function Reports.Build(parent)
 		if self.segmented then
 			-- the selector, with the use of the store beside it, or under it in a narrow window
 			local left = self.segmented:GetWidth() + 12
-			local need = (self.usage:GetStringWidth() or 0) + 8 + (self.usageMarker:GetWidth() or 0)
 			local x, top = left, 6
 			y = max(32, Reports.HEADER_HEIGHT) + 6
-			if left + need > w then
+			self.usageBelow = self:UsageBelow(w)
+			if self.usageBelow then
 				x, top = 0, 36
 				y = top + Reports.HEADER_HEIGHT + 6
 			end
@@ -1091,13 +1112,13 @@ function Reports.Build(parent)
 		Bus.On("SESSION_STARTED", changed)
 		Bus.On("SESSION_ENDED", changed)
 		-- Only the recording settings show here (the use of the store, why the list is empty). *Reset settings* changes
-		-- several of them at once: the view is drawn once, at the last change of the batch (M8.6).
+		-- several of them at once: that part is drawn once, at the last change of the batch (M8.6).
 		local stale = false
 		Bus.On("CONFIG_CHANGED", function(path)
 			if type(path) == "string" and path:find("^account%.settings%.recording%.") then stale = true end
 			if stale and not (ns.Config and ns.Config.more) then
 				stale = false
-				changed()
+				if view:IsVisible() then view:RefreshSettings() end
 			end
 		end)
 		-- the summaries are computed at the end of a fight, after the listeners of this one

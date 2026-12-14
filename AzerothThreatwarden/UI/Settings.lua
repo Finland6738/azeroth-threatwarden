@@ -1683,7 +1683,7 @@ local function refreshRecording(f)
 end
 
 -- "Reset settings" asks twice: the first click arms the button, a second one within CONFIRM_SECONDS resets.
-local function buildReset(view, f, page)
+local function buildReset(_, f, page)
 	local card = View.StackCard(page.frame)
 	View.CardText(card, "H2", "text-1", L["SET_RESET"], 0)
 	local text = monitorOn() and "SET_RESET_TEXT_MONITOR" or "SET_RESET_TEXT"
@@ -1707,12 +1707,19 @@ local function buildReset(view, f, page)
 			return
 		end
 		disarm()
+		-- A reset writes many settings, and the preset of the profile after them: every change of them would draw the
+		-- page again, so the views wait and are drawn once, at the end (M24.2, ARC-07).
+		View.holding = true
 		-- with the profiles: the active profile goes back to its preset, the other two stay (SPEC-07 §4.4)
-		local ok
-		if profilesOn() then ok = ns.Profiles.ResetSettings() else ok = config():ResetSettings() end
+		local ran, ok = pcall(function()
+			if profilesOn() then return ns.Profiles.ResetSettings() end
+			return config():ResetSettings()
+		end)
+		View.holding = false
+		if not ran then error(ok, 0) end
 		say(card, L[ok and "SET_RESET_DONE" or "CMD_READ_ONLY"], not ok and "warn" or nil)
 		if ok and ns.Bus then ns.Bus.Emit("SETTINGS_CHANGED", "account.settings") end
-		view:Refresh()
+		View.RefreshAll()
 	end })
 	card:Add(f.reset, 12)
 	statusLine(card)
@@ -1946,7 +1953,9 @@ function View.ShowCombatView()
 end
 
 -- Repaints the views on screen (a change made in one shows in the other); a hidden one repaints when it is shown.
+-- Nothing while View.holding (*Reset settings*): the one who holds draws them after.
 function View.RefreshAll()
+	if View.holding then return end
 	for _, view in ipairs(View.instances) do
 		if view:IsVisible() then view:Refresh() end
 	end
@@ -2002,7 +2011,10 @@ if ns.Bus then
 	ns.Bus.On("CONFIG_CHANGED", function()
 		if not (ns.Config and ns.Config.more) then View.RefreshAll() end
 	end)
-	ns.Bus.On("THEME_CHANGED", View.RefreshAll)
+	-- a change of the look comes with a CONFIG_CHANGED, whose listener above draws the page: once, not twice (M24.2)
+	ns.Bus.On("THEME_CHANGED", function()
+		if not ns.Bus.Emitting("CONFIG_CHANGED") then View.RefreshAll() end
+	end)
 	ns.Bus.On("DEMO_CHANGED", View.RefreshAll)
 	ns.Bus.On("ENTERING_WORLD", View.RefreshAll)
 	ns.Bus.On("PROFILE_CHANGED", View.RefreshAll)

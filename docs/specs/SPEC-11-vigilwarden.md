@@ -1455,6 +1455,10 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   (le funzioni del gioco a risposta costante, come per il monitor): `MEMBERS` resta **8**. Il disegno di 40 etichette
   costa 6 100 senza cambi e **12 400** quando 8 bande cambiano (limite 20 000). *Reset settings* con il replay aperto
   va da 976 000 a **977 000** di 1 000 000 con le due chiavi nuove (932 000 con ogni chiave di `settings.vigil` cambiata).
+- **Misurato in M24.2** (2026-12-14). *Reset settings* ha un limite suo, **880 000** per il fotogramma del clic
+  (`RESET`), e scende a **521 000** con il replay aperto (**689 000** con ogni chiave di `settings.vigil` cambiata,
+  **700 000** dal pulsante, che prima era a 1 191 000): [SPEC-12 §3.2](SPEC-12-cc-announcement-and-pool-alert.md#32-i-budget-nessuno-alzato).
+  I punti 1–4 di M21 restano veri; in più la pagina Settings si disegna una volta sola.
 - **M22**: il passo della direzione al più 12 chiamate e 10 000 istruzioni (§11.3), fuori dal combattimento; quello del
   gruppo al più 104 chiamate e 70 000 istruzioni (§12.3), due volte al secondo. Le quattro chiavi nuove entrano nella
   prova del punto 3, che M22.3 e M22.4 lanciano prima di spedire.

@@ -436,6 +436,25 @@ local function applyOne(region, entry)
 	end
 end
 
+-- applyOne for Theme.Apply. A repaint asks for a few dozen tokens about ten thousand times, mostly for the lines of a
+-- chart: `colours` (token -> { r, g, b, a }, one table per repaint) keeps each answer (M24.2). applyOne stays as it is for
+-- the registrations, which make nothing (ARC-06).
+local function repaint(region, entry, colours)
+	local kind = entry.kind
+	if kind ~= "color" and kind ~= "vertex" then return applyOne(region, entry) end
+	local token = entry.token
+	local c = colours[token]
+	if not c then
+		c = { Theme.Color(token) }
+		if token ~= nil then colours[token] = c end     -- no token is magenta, like an unknown one
+	end
+	if kind == "color" then
+		region:SetColorTexture(c[1], c[2], c[3], (c[4] or 1) * (entry.alpha or 1))
+	else
+		region:SetVertexColor(c[1], c[2], c[3], (c[4] or 1) * (entry.alpha or 1))
+	end
+end
+
 -- The colour of a text is one thing: a token ("text"), a class colour ("class") or a game colour ("rgb"); setting one
 -- replaces the others, so a pooled row that is filled again never keeps the colour of its previous data.
 local TEXT_COLOUR = { text = true, class = true, rgb = true }
@@ -554,9 +573,10 @@ function Theme.Apply(id)
 		if not Theme.themes[id] then return false end
 		current = id
 	end
+	local colours = {}
 	for region, list in pairs(registry) do
-		for _, entry in ipairs(list) do
-			local ok, err = pcall(applyOne, region, entry)
+		for i = 1, #list do
+			local ok, err = pcall(repaint, region, list[i], colours)
 			if not ok then   -- a region that fails to repaint never stops the others; /atw debug counts it
 				Theme.applyFailures = (Theme.applyFailures or 0) + 1
 				Theme.lastFailure = Compat.CleanText(err)

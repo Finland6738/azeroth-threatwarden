@@ -375,11 +375,11 @@ esistono comunque. L'annuncio non dipende né dagli avvisi né dal Coach.
 
 | Budget | Oggi | Che cosa aggiunge M24 |
 |---|---|---|
-| *Reset settings* con il replay aperto (ARC-07) | 977 000 di 1 000 000 | quattro chiavi nuove, e poi quelle di M23. **M24.2 lo abbassa prima** che una chiave si aggiunga |
+| *Reset settings* con il replay aperto (ARC-07) | **700 000** di **880 000**, il suo limite (M24.2; prima 977 000, e 1 191 000 dal pulsante) | quattro chiavi nuove, e poi quelle di M23; il limite non si alza |
 | le targhe accese con 40 mob | 439 000 di 440 000 | **nulla**: nessun pezzo di M24 ascolta le targhe, e nessuno step di M24 tocca il loro codice |
 | un tick del monitor ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)) | — | nulla |
 
-**Come si abbassa il primo** (misurato in M24.1 su una modifica di prova, poi buttata). Nello stesso fotogramma oggi ci sono
+**La prova di M24.1** (su una modifica poi buttata, che rimandava il lavoro). Nello stesso fotogramma c'erano
 più ridisegni: il tema ricolora ogni regione registrata (circa metà del costo), la pagina *Reports* si ridisegna (circa un
 terzo), la pagina *Settings* si aggiorna due volte (per `CONFIG_CHANGED` e per `THEME_CHANGED`).
 
@@ -389,15 +389,38 @@ terzo), la pagina *Settings* si aggiorna due volte (per `CONFIG_CHANGED` e per `
 | *Reports* ridisegnata al fotogramma seguente (`Scheduler.Frame`) | 675 000 | **932 000**, 918 000 |
 | in più *Settings* aggiornata al fotogramma seguente | 675 000 | **850 000**, 835 000 |
 
-L'ultima prova fa fallire due controlli della stessa suite (*recordings of every size*), da capire prima di tenerla: il
-lavoro rimandato può finire nel fotogramma di un altro. M24.2 arriva **sotto 880 000** in ogni misura di *Reset settings*, con
-questi passi o con altri, e senza spostare il peso in un altro fotogramma.
+L'ultima prova faceva fallire due controlli della stessa suite (*recordings of every size*, 200 e 360 righe). **La causa**
+(M24.2): `Scheduler.Frame` è una coda, una funzione per fotogramma; il ridisegno rimandato di *Settings* prende un posto e
+spinge più avanti la preparazione delle card di *Reports*, che al clic successivo vanno allora create tutte insieme (+410 000
+istruzioni in quel fotogramma, fino a 1 389 000).
+
+**Fatto in M24.2**, senza rimandare nulla al fotogramma seguente (quindi nessun ridisegno a metà):
+
+1. `Theme.Apply` cerca ogni token **una volta per ridisegno**, non una per regione (circa 11 000 regioni e 37 token).
+2. La pagina *Settings* si disegna **una volta**: per un cambio d'aspetto basta `CONFIG_CHANGED` (`THEME_CHANGED` non la
+   ridisegna mentre `CONFIG_CHANGED` è in consegna), e il pulsante *Reset settings* la disegna alla fine, non quattro volte.
+3. La pagina *Reports*, per le impostazioni di registrazione, aggiorna solo la riga sull'uso dello spazio (o il motivo per cui
+   l'elenco è vuoto), non l'elenco e il report, che non le leggono.
+
+| *Reset settings* (due registrazioni: letta al passo, ogni segmento stimato) | Prima | Dopo |
+|---|---|---|
+| chiamata diretta | 901 000, 977 000 | **473 000, 521 000** |
+| con Vigilwarden acceso | 857 000, 932 000 | **641 000, 689 000** |
+| con Vigilwarden spento | 842 000, 918 000 | **626 000, 675 000** |
+| dal pulsante, Vigilwarden acceso | 1 115 000, 1 191 000 | **652 000, 700 000** |
+| dal pulsante, Vigilwarden spento | 1 016 000, 1 092 000 | **635 000, 683 000** |
+| finestra, pagina e impostazioni, senza registrazioni | 374 000 | **283 000** |
+
+Il clic sul pulsante **superava il tetto di 1 000 000** e nessun test lo misurava: ora la prova lo fa. Limite di *Reset
+settings*, per il fotogramma del clic: **880 000** (`RESET` in `Tests/long/test_frame_budget.lua`); gli altri fotogrammi
+restano a `FRAME`. Restano **180 000** istruzioni di margine nel caso peggiore per le chiavi di M24 e M23 (una chiave ferma
+costa circa 1 000, una cambiata 2 000–7 000).
 
 ### 3.3 Test per step
 
 | Step | Test |
 |---|---|
-| M24.2 | `Tests/long/test_frame_budget.lua`: ogni *Reset settings* al più 880 000 (un limite suo, `RESET`, accanto a `FRAME`) e i fotogrammi seguenti al più `FRAME`; la pagina Reports e le card giuste dopo il reset; nessun lavoro rimandato su una vista chiusa |
+| M24.2 | `Tests/long/test_frame_budget.lua`: ogni *Reset settings* al più 880 000, anche dal pulsante (un limite suo, `RESET`, accanto a `FRAME`) e i fotogrammi seguenti al più `FRAME`; `test_reset_cost.lua`: il ridisegno colora ogni regione come una nuova, nei tre temi e nelle tavolozze; dopo il reset i colori sono quelli di prima, da ogni tema; la pagina Settings disegnata una volta; la pagina Reports giusta dopo il reset; nessuna vista chiusa ridisegnata; due reset di fila |
 | M24.3 | `test_control_notice.lua`: gli otto testi di §1.4 in inglese e italiano; ogni lingua al più 160 byte e senza caratteri di comando; ogni riga di §1.3; `displayType` 0, 1, 2 e illeggibile; due effetti a 0,1, 0,49 e 0,51 s; un aggiornamento che non fa nulla; ogni riga di §1.5; il blocco `true`, segreto, in errore, mancante; niente coda dopo il blocco; il quinto messaggio in 10 s; da morto, da fantasma, nella demo; una chiamata bloccata che ferma fino al `/reload`; un valore segreto mai nel testo; spento, nessun evento. `test_compat.lua` (le funzioni di §1.7), `test_api_boundary.lua` (`SendChatMessage` solo in `Core/Compat.lua`, `Compat.Chat.Send` solo in `Data/ControlNotice.lua`, con esempi rotti), `test_features.lua`, `test_diagnostics.lua`, `test_config.lua`. I controlli di `test_alerts.lua`, `test_about.lua`, `test_bindings.lua` e `test_commands.lua` che *nulla va in chat* restano uguali |
 | M24.4 | `test_settings.lua` (la card, i due controlli, la frase nella lingua scelta, la riga del blocco), `test_settings_why.lua`, `test_ui_texts.lua`, `test_locales.lua`, il test lungo dei fotogrammi con le due chiavi cambiate |
 | M24.5 | `test_pool_watch.lua` con un orologio finto: ogni riga della tabella di §2.2; 2,3 e 2,31 s; due colpi a 0,24 e 0,26 s; due scuole intrecciate; la maschera con e senza il fisico; ogni genere che non conta; un assorbito che conta; ogni argomento segreto, `nil`, di un altro tipo; la quantità mai toccata (un valore finto che fa fallire ogni uso); i 20 non letti; morte, cambio di mondo, parte spenta; l'evento del Bus solo quando serve; nessun tick senza allarme; il costo di §2.3. `test_compat.lua`, `test_features.lua`, `test_diagnostics.lua`, `test_config.lua` |

@@ -272,7 +272,9 @@ aggiornamento di M1.1; §10).
   ([ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): al più 1 000 000 di istruzioni offline
   in un frame fuori dai tick, e le fette di ogni lavoro lungo passano da `Scheduler.Frame(fn)`, una funzione in attesa
   per frame, nell'ordine in cui è stata chiesta (`Scheduler.Waiting()` dice quante aspettano; senza timer del client
-  `Frame` risponde `false` e il lavoro prosegue subito).
+  `Frame` risponde `false` e il lavoro prosegue subito). Il fotogramma di *Reset settings*, che cresce con ogni
+  impostazione aggiunta, ha un limite più stretto, **880 000** (M24.2,
+  [SPEC-12 §3.2](SPEC-12-cc-announcement-and-pool-alert.md#32-i-budget-nessuno-alzato)).
 - **ARC-08** SHOULD: la frequenza predefinita la decide la misura del probe (P10), non una scelta arbitraria
   ([Q14](SPEC-09-risks-open-questions.md)).
 - **ARC-09** MUST: ogni lavoro periodico passa da `Core/Scheduler.lua`: tick con nome (`Scheduler.Start(name, hz, fn)`,

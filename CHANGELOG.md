@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- M24.2: ***Reset settings* costs less in one frame**, with no change to what it does or shows. In the heaviest case of
+  the offline measure (the replay open) it goes from 977 000 to 521 000 Lua instructions, and a click on the button in
+  the Settings window, which no test measured, from 1 191 000 (over the 1 000 000 limit) to 700 000. A repaint of the
+  theme now looks each colour up once, the *Settings* page is drawn once instead of up to four times, and the *Reports*
+  page redraws only the use of the store (or why the list is empty), not the whole report. *Reset settings* has its own
+  limit in the tests, 880 000, so that the settings still to come keep room.
+
 ### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`

@@ -60,3 +60,13 @@ The *Aggro lost* model runs inside the report's own slices (`Report.Slicer`): on
 loss and per row or state it looks at, with binary searches instead of passes over the whole session for each loss.
 `Tests/long/test_frame_budget.lua` builds every report with it on, and a recording at the limit of 30 000 rows with an
 aggro loss every 2 s (188 losses): the worst frame is about 870 000 instructions, inside the budget.
+
+## Update (2026-12-14, M24.2)
+
+*Reset settings* grows with every setting added, so its frame has a limit of its own, **880 000** instructions
+(`RESET` in `Tests/long/test_frame_budget.lua`, the click of the button included), below the 1 000 000 of every other
+frame. It was met without cutting the work into frames: a repaint of the theme looks each colour up once, the Settings
+page is drawn once, and the Reports page, for the recording settings, redraws only the use of the store (decision 4 above
+said *the theme and the report once*). Deferring the Settings page had broken two checks: a function waiting in
+`Scheduler.Frame` takes a turn and delays the one behind it, here the unit cards made ahead for the next report, which
+the click then had to make itself.
