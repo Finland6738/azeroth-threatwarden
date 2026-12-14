@@ -1175,8 +1175,11 @@ Chiavi nuove in `Config.VIGIL_DEFAULTS`, senza schema nuovo ([SPEC-02 §3.23](SP
 ## 12. La distanza dei membri del gruppo (#217, M22.4)
 
 Completata in **M22.1** (2026-12-13). **Priorità bassa.** Il proprietario l'ha **tenuta**, in Vigilwarden. **Verdetto**:
-**costruibile**, solo a fasce, e aspetta **P20**. È più povera di quanto sembrava: in combattimento restano solo gli
-incantesimi utili, quindi nulla per chi non ne ha (§12.1, [Q150](SPEC-09-risks-open-questions.md)).
+**costruibile**, solo a fasce, e aspetta **P20**. È più povera di quanto sembrava: in combattimento, **dentro
+un'istanza**, restano solo gli incantesimi utili, quindi nulla per chi non ne ha (§12.1, [Q150](SPEC-09-risks-open-questions.md)).
+***Aggiornata il 2026-12-13*** (M22.2) con la decisione del proprietario, «Sì, usale» ([Q134](SPEC-09-risks-open-questions.md)): nel mondo
+aperto la prima fonte è la **posizione dei membri del gruppo**; ciò che si mostra resta una **fascia**, e la posizione di
+un nemico resta esclusa (RB-02).
 
 ### 12.1 Fattibilità: un verdetto per ogni parte
 
@@ -1189,24 +1192,40 @@ Le stesse fonti di §11.1, più LibRangeCheck-3.0 (§2.3) e Warcraft Wiki per
 | 2 | gli oggetti | `C_Item.IsItemInRange(item, unit)` → `bool` *nilable* (sistema `Item`) | non segreta; **sugli amici in combattimento** la libreria non la fa | **P20** | rilevata | ***aspetta P20***, solo **fuori** dal combattimento (RB-05) |
 | 3 | le interazioni 3 e 4 | `CheckInteractDistance(unit, index)` → `bool` (sistema `PlayerScript`) | Warcraft Wiki: dal 2023 vietata agli addon in combattimento, poi riaperta **solo per i nemici** | **P20** | rilevata | ***aspetta P20***, solo **fuori** dal combattimento. È la conferma che RB-05 e Q148 sono giusti per gli amici |
 | 4 | `UnitInRange` | `UnitInRange(unit)` → `inRange`, `checkedRange` (sistema `Unit`) | nel sorgente di Forever è marcata `SecretReturns`, **senza condizioni**: dove la build ha i segreti (`C_Secrets.HasSecretRestrictions()`) la risposta è sempre segreta | P20 ne conta il genere (come P16) | — | ***non fattibile*** per la fascia: **tolta**. Passarla non letta a un widget (ADR 0024) ripeterebbe la dissolvenza che i riquadri del gioco fanno già |
-| 5 | la distanza esatta | `UnitPosition`, `UnitDistanceSquared` (sistema `Unit`) | — | — | — | ***esclusa*** (Q134): solo fasce, anche per gli amici |
+| 5 | la posizione di un **membro del gruppo**, per scegliere la fascia (*riscritta il 2026-12-13*, Q134) | `UnitPosition(unit)` → `positionX`, `positionY`, `positionZ`, `mapID` (sistema `Unit`) | nel sorgente di Forever (build 71346) nessun segno di segretezza; nelle istanze il gioco di solito non la dà. Mai per un nemico | **P20** (domande i–k) | **calcolata** (la fascia viene da due posizioni lette) | ***aspetta P20***: la **prima** fonte, solo nel mondo aperto, nella stessa istanza del giocatore e con ogni valore controllato; altrimenti le righe 1–3. Il numero **non si mostra mai** e non esce da Compat. `UnitDistanceSquared` resta ***esclusa***: la stessa notizia, senza l'istanza |
 | 6 | i riquadri compatti | i nomi di SPEC-07 §3.3, letti da `Compat.RaidFrames.Collect` | solo letture, fuori dal combattimento (ADR 0021) | **P20** | — | ***costruibile***: la stessa sovrapposizione staccata |
 | 7 | i riquadri del gruppo **classici** (non *in stile raid*) | `PartyFrame`, campi `MemberFrame1`–`MemberFrame4`, unità in `unitToken` (sorgente di Forever; assenti dal dump) | come la riga 6 | **P20** | — | ***costruibile***: `Collect` impara quattro riquadri, cercati con `rawget` |
 
 ### 12.2 Regole
 
-- **GD-01** MUST: solo fasce (RB-03) o *non nota*, con le regole RB-01…RB-11 di §1.1; mai un numero da `UnitPosition` o
-  `UnitDistanceSquared`, mai un *circa*.
-- **GD-02** MUST: **in combattimento** solo la riga 1. Compat rifiuta già le altre (Q148); se P20 dirà che sugli amici
-  si può, la regola la cambia il proprietario, non lo step.
-- **GD-03** MUST: un personaggio **senza** un incantesimo utile con una portata non ha etichette in combattimento: si
-  nascondono a `COMBAT_STARTED` (motivo `no-spells`) e la card lo dice. Mai la fascia di prima del combattimento.
+- **GD-01** MUST: solo fasce (RB-03) o *non nota*, con le regole RB-01…RB-11 di §1.1; mai un numero, mai un *circa*.
+  *Aggiornata il 2026-12-13* (Q134): la posizione di un membro del gruppo può **scegliere** la fascia, ma né una
+  coordinata né una distanza esce da `Compat.Range.Member` (§12.3), si salva, va sul Bus o in `/atw debug`. La funzione
+  accetta solo `party1–4` e `raid1–40` (e legge `player` per confronto): **mai** un nemico, un bersaglio o una targa,
+  nemmeno se il loro token indicasse un membro. Il test dei confini delle API lo controlla.
+- **GD-02** MUST: **in combattimento** solo la riga 1 e, nel mondo aperto, la riga 5. Compat rifiuta già le righe 2 e 3
+  (Q148); se P20 dirà che sugli amici si può, la regola la cambia il proprietario, non lo step. *Aggiornata il
+  2026-12-13*: la riga 5 non è una domanda di portata e Q148 non la riguarda; se P20 la trova bloccata o illeggibile in
+  combattimento, lì resta la sola riga 1.
+- **GD-03** MUST: un personaggio **senza** un incantesimo utile con una portata non ha etichette in combattimento **dove la
+  posizione non risponde** (in un'istanza): si nascondono (motivo `no-spells`) e la card lo dice. Mai la fascia di prima
+  del combattimento.
 - **GD-04** MUST: i riquadri del gioco non si toccano (ADR 0021): le posizioni si copiano fuori dal combattimento; un
   cambio del roster o dello schermo in combattimento nasconde ogni etichetta fino alla fine.
 - **GD-05** MUST: nessun colore o simbolo dice *vicino* o *lontano*: l'etichetta è la fascia e basta, e non giudica.
 
 ### 12.3 I dati
 
+- **La prima fonte: la posizione** (decisione del 2026-12-13, M22.4). `Compat.Range.Member(unit, steps)` → `lo, hi`, o
+  `nil, nil` e il motivo. È la **sola** funzione dell'addon che nomina `UnitPosition`, e comincia rifiutando ogni token
+  che non è di un membro (`no-member`). Poi, nell'ordine: in un'istanza, o se non si sa, `instance` e nulla si chiede;
+  una risposta segreta `secret`, vuota `nil`, in errore `error`, funzione assente `missing`; un `mapID` diverso da quello
+  del giocatore `elsewhere`. La distanza (solo `positionX` e `positionY`: il piano, non l'altezza) si confronta con i
+  gradini `steps` e muore lì: escono solo i **due gradini** che la contengono (`0` sotto il primo, `math.huge` oltre
+  l'ultimo). I gradini sono le portate della tabella qui sotto, 5–45 yd, quindi le fasce hanno la stessa forma con ogni
+  fonte. `RangeBands.Band(unit, true)` la chiede per prima; con un motivo qualsiasi passa alle domande di portata, e le
+  due fonti **non si mescolano** in una fascia. La categoria è *calcolata* dalla posizione, *rilevata* dalle risposte: la
+  nota della card le dice entrambe. Nessun valore provato nel gioco **[probe P20]**.
 - **Le domande per gli amici** (`Data/RangeBands.lua`, M22.4): `RangeBands.Band(unit, true)` usa un secondo elenco,
   costruito e aggiornato come il primo (§2.2) con gli incantesimi **utili** (`helpful` di `Compat.Range.Spells`), gli
   oggetti di `RangeBands.FRIEND_ITEMS` e le stesse interazioni. Senza il secondo argomento nulla cambia. Il tetto di 12
@@ -1237,11 +1256,12 @@ Le righe da 50 e 100 yd della libreria non si prendono: oltre i 45 non cambia ci
   per passo (`GroupRange.MEMBERS`): un raid di 40 in 2,5 s. Una fascia più vecchia di **4 s** (`GroupRange.STALE`) è
   *non nota*, motivo `stale`. A `COMBAT_STARTED` e `COMBAT_ENDED` ogni fascia si cancella e si rilegge.
 - **Bus**: `GROUP_RANGE_UPDATED(reason)`, al più una volta per passo, solo se una fascia o il motivo è cambiato.
-- **Costo**: un passo al più 96 domande (8 × 12) più 8 `UnitIsConnected`, **70 000** istruzioni e 0 byte dopo il
+- **Costo**: un passo al più 96 domande (8 × 12) più 8 `UnitIsConnected` (nel mondo aperto, con la posizione che risponde,
+  2 `UnitPosition` per membro al posto delle 12 domande), **70 000** istruzioni e 0 byte dopo il
   riscaldamento; un disegno di 8 etichette cambiate al più 20 000. In combattimento le domande per membro sono solo gli
   incantesimi utili (una per portata). Se la misura supera il limite si scende a 4 membri per passo, non si alza il limite.
 - **`/atw debug`**, sezione *Group range*: *on · reading · members 4 · bands 3 · unknown 1 (no-answer 1) · questions spell
-  1, item 8, interact 2 · frames party 4, raid 0, member 0*.
+  1, item 8, interact 2 · position 3, refused 1 (secret 1) · frames party 4, raid 0, member 0*: conteggi, mai una coordinata.
 
 ### 12.4 Le etichette
 
@@ -1273,9 +1293,9 @@ mouse, con un pool di 40 etichette fatte quando servono. Anteprima `vigil-group`
 
 | Chiave | `enUS` | `itIT` |
 |---|---|---|
-| `VIGIL_GROUP_NOTE` | *A band on the game's party and raid frames, detected from the game's range answers; "?" when there is none. For healers and tanks.* | *Una fascia sui riquadri del gruppo e del raid del gioco, rilevata dalle sue risposte di portata; "?" quando non ce ne sono. Per guaritori e tank.* |
-| `VIGIL_GROUP_COMBAT` | *In combat only helpful abilities can be asked, so the band is wider.* | *In combattimento si possono chiedere solo le abilità utili, quindi la fascia è più larga.* |
-| `VIGIL_GROUP_NO_SPELLS` (al posto della precedente) | *Your character has no helpful ability with a range: nothing is shown in combat.* | *Il tuo personaggio non ha abilità utili con una portata: in combattimento non si vede nulla.* |
+| `VIGIL_GROUP_NOTE` | *A band on the game's party and raid frames: calculated from the members' positions in the open world, detected from the game's range answers elsewhere; "?" when there is none. For healers and tanks.* | *Una fascia sui riquadri del gruppo e del raid del gioco: calcolata dalle posizioni dei membri nel mondo aperto, rilevata dalle risposte di portata del gioco altrove; "?" quando non ce ne sono. Per guaritori e tank.* |
+| `VIGIL_GROUP_COMBAT` | *In combat inside an instance only helpful abilities can be asked, so the band is wider.* | *In combattimento, in un'istanza, si possono chiedere solo le abilità utili, quindi la fascia è più larga.* |
+| `VIGIL_GROUP_NO_SPELLS` (al posto della precedente) | *Your character has no helpful ability with a range: in combat inside an instance nothing is shown.* | *Il tuo personaggio non ha abilità utili con una portata: in combattimento, in un'istanza, non si vede nulla.* |
 | `VIGIL_GROUP_NO_FRAMES` | *The game's group frames cannot be read here.* | *Qui i riquadri del gruppo del gioco non si possono leggere.* |
 | `VIGIL_GROUP_UNKNOWN` | *?* | *?* |
 
@@ -1421,7 +1441,7 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
 | M21.8 | `test_click_target.lua`: la macro e ogni nome rifiutato (CK-06); un clic, un bersaglio; nessun attributo, posto, misura, `Show` o `Hide` con `InCombatLockdown` vero o illeggibile; i pulsanti nascosti dal gioco in combattimento, con il blocco prima o dopo l'evento, e rimessi dopo; la riga che cambia mob; vuoto a `PLATE_REMOVED`; nessun pulsante senza riga (fantasma, targhe spente, trascinamento, parte spenta anche in combattimento); il template o il driver mancante; tooltip e spostamento del pannello; pannello e finestre mai protetti. Il client finto (`mock/76_secure.lua`) propaga la protezione ai genitori e agli ancoraggi, e una chiamata bloccata fa fallire il test; `test_mock.lua` prova il modello. Aggiunte a `test_compat.lua`, `test_settings.lua`, `test_settings_why.lua`, `test_vigil_module.lua`, `test_coach_wording.lua`, `Tests/long/test_frame_budget.lua` |
 | M22.2 | `tools/check_probe.py` e la corsa del probe con il client finto (P20): ogni genere di risposta, la prova in combattimento, nessuna misura di una targa |
 | M22.3 | `test_direction.lua`: lo stato peggiore fra i mob dietro; al più 12 domande e l'arresto al primo *vero*; ogni risposta illeggibile → nessun arco e il motivo nel tooltip; la tenuta di due passi, il peggioramento subito; nulla in combattimento, da fantasma, nella demo, senza righe in *Careful* o *May pull* (nessun tick); le tre modalità di *Marks*; nessun mouse, nessun `SetCVar`, 0 byte. Aggiunte a `test_api_boundary.lua` (DR-01: la funzione solo in `Core/Compat.lua`; nessuna misura né `Intersects` sui riquadri delle targhe), `test_compat.lua`, `test_assets.lua` (il foglio), `test_config.lua`, `test_settings.lua`, `test_settings_why.lua`, `test_features.lua`, `test_diagnostics.lua`, `test_vigil_module.lua`, `test_vigil_panel.lua` (le righe del tooltip), `test_coach_wording.lua` (DR-02–DR-04), `test_ui_texts.lua`, `Tests/long/test_frame_budget.lua` |
-| M22.4 | `test_group_distance.lua`: ogni membro una fascia o *?*, mai un numero; solo incantesimi in combattimento, nessuna domanda di oggetto o interazione arrivata al gioco; `no-spells`; i ruoli di §12.5, anche non noto; scollegato, morto, il giocatore; 40 membri in 2,5 s, `STALE`; il cambio del roster in combattimento; l'angolo e le misure minime; i riquadri classici; nessuna scrittura sui riquadri del gioco. Aggiunte a `test_range_bands.lua` (l'elenco degli amici; `Band(unit)` identica a prima), `test_heatmap.lua` (`Collect` senza il secondo argomento non cambia; le due sovrapposizioni insieme), e gli stessi file di M22.3 per impostazioni, interruttori, diagnostica e testi |
+| M22.4 | `test_group_distance.lua`: ogni membro una fascia o *?*, mai un numero; nel mondo aperto la posizione per prima, con i gradini ai bordi e ogni motivo di `Compat.Range.Member` (`no-member`, `instance`, `elsewhere`, `secret`, `nil`, `error`, `missing`) che passa alle domande di portata; `UnitPosition` mai arrivata al gioco per un nemico, un bersaglio, una targa o in un'istanza, e nessuna coordinata o distanza nei risultati, sul Bus o in `/atw debug`; in combattimento, oltre alla posizione, solo incantesimi, nessuna domanda di oggetto o interazione arrivata al gioco; `no-spells`; i ruoli di §12.5, anche non noto; scollegato, morto, il giocatore; 40 membri in 2,5 s, `STALE`; il cambio del roster in combattimento; l'angolo e le misure minime; i riquadri classici; nessuna scrittura sui riquadri del gioco. Aggiunte a `test_range_bands.lua` (l'elenco degli amici; `Band(unit)` identica a prima), `test_heatmap.lua` (`Collect` senza il secondo argomento non cambia; le due sovrapposizioni insieme), e gli stessi file di M22.3 per impostazioni, interruttori, diagnostica e testi |
 
 ## 14. Che cosa aspetta il probe e il gioco
 
@@ -1433,7 +1453,8 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   `proximity` si spengono in una correzione prima della `v1.0.0` (Q151).
 - **[probe P20]** ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p20--la-posizione-delle-targhe-sullo-schermo-e-le-portate-sugli-amici)):
   se *dietro la telecamera* risponde sulle targhe nemiche e con quale opzione del gioco; se le targhe sono davvero
-  riquadri ristretti; quali domande di portata rispondono sugli amici, fuori e dentro il combattimento; quali riquadri del
+  riquadri ristretti; quali domande di portata rispondono sugli amici, fuori e dentro il combattimento; se la posizione dei
+  membri del gruppo risponde nel mondo aperto, in un'istanza e in combattimento, e se è segreta; quali riquadri del
   gruppo si leggono. Decide se le due parti di M22 restano accese (Q151).
 - **[da provare in gioco, M20]** (checklist M20.7): la riga del modulo nell'elenco degli AddOns, tolta e rimessa con
   `/reload`; il tooltip sui controlli disattivati, anche sui cursori; l'etichetta su mob, targhe e modelli, con scale

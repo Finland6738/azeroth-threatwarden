@@ -121,6 +121,16 @@ and Plateswarden. #215 was closed as not wanted.
   button. The *first protected frames* of the M21.1 update do **not** make the panel protected: they are children of
   `UIParent`, anchored to it alone and laid over the rows, and the game's own visibility driver hides them in combat
   (SPEC-11 §10). Not tried in the game.
+- Update 2026-12-13 (owner's decision, written in M22.2; SPEC-09 Q134): the band of a **group member** may come first from
+  its **position**. `UnitPosition` is asked only about `party1–4` and `raid1–40` (and the player, to compare), in the open
+  world, in the same instance as the player, and every value is tested for secrecy before it is used; anywhere else, or
+  without a readable answer, the band comes from the range answers as before. What is shown is always a **band**, never
+  the number: one function of `Core/Compat.lua` compares the two positions with the steps of the band and gives back the
+  two steps, so no coordinate and no distance leaves it. Such a band is *calculated*; one built from range answers stays
+  *detected*. Point 2 does not change: a position of an **enemy** is never asked, and `UnitDistanceSquared`,
+  `ClosestUnitPosition`, `GetUnitSpeed` and the minimap are asked about nobody. This replaces the alternative *Exact
+  distances to group members* above only as far as the **source** goes. The API boundary test enforces it, and P20 asks
+  whether the positions answer in the open world, in an instance and in combat, and whether they are secret.
 - Not verified in the game yet: whether the range answers come on hostile nameplate units in WoW Forever, in and out
   of combat, whether they are secret, and whether the blocked-action popup appears (P19).
 

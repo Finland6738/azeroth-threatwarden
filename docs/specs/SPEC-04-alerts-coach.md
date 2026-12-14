@@ -1495,7 +1495,9 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
   `CastWatch.TANK_RANGE` (P16), mai un numero. *Aggiornato il 2026-12-10* ([ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)):
   la regola resta per i consigli tattici; `C_Item.IsItemInRange` e `CheckInteractDistance` diventano ammessi **solo** in
   `Core/Compat.lua` per `Data/RangeBands.lua` ([SPEC-11 §2](SPEC-11-vigilwarden.md#2-la-fascia-di-distanza-core-206-m21), RB-01–RB-09), e il test dei confini
-  delle API lo controlla da M21.3; una fascia si mostra solo nelle viste di Vigilwarden, mai come numero.
+  delle API lo controlla da M21.3; una fascia si mostra solo nelle viste di Vigilwarden, mai come numero. *Aggiornato il
+  2026-12-13* (decisione del proprietario, [Q134](SPEC-09-risks-open-questions.md)): da M22.4 anche `UnitPosition` è ammessa, **solo** in
+  `Compat.Range.Member` e **solo** per un membro del gruppo ([SPEC-11 §12.3](SPEC-11-vigilwarden.md#123-i-dati)); il Coach non la usa.
   *Aggiornato il 2026-12-13* (M22.1): `IsNamePlateUnitBehindCamera` sarà ammessa **solo** in `Core/Compat.lua` per
   `Data/Direction.lua` da M22.3 ([SPEC-11 §11](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22), DR-01); i consigli tattici restano senza.
 - **TA-08** MUST (aure): si leggono solo con `CastWatch.AURAS` acceso (P16), solo sulle targhe seguite e visibili, e mai

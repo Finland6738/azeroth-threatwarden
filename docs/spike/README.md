@@ -15,9 +15,12 @@ casts, group ranges, enemy auras and creature types) for the tactical advice of 
 mob's identity on the enemy nameplates) for the call icons of [M18](../roadmap/M18-call-icons.md)
 ([SPEC-08 P17](../specs/SPEC-08-quality-probe-release.md#p17--lidentità-del-mob-sulle-targhe)), **P18** (the
 languages and fonts of the client) for the interface translations of [M19](../roadmap/M19-translations.md)
-([SPEC-08 P18](../specs/SPEC-08-quality-probe-release.md#p18--lingue-e-font-del-client)), and **P19** (the game's range
+([SPEC-08 P18](../specs/SPEC-08-quality-probe-release.md#p18--lingue-e-font-del-client)), **P19** (the game's range
 answers on the enemy nameplates) for the distance bands of [M21](../roadmap/M21-vigilwarden-proximity.md)
-([SPEC-08 P19](../specs/SPEC-08-quality-probe-release.md#p19--domande-di-portata-sulle-targhe-nemiche)).
+([SPEC-08 P19](../specs/SPEC-08-quality-probe-release.md#p19--domande-di-portata-sulle-targhe-nemiche)), and **P20** (the
+enemy plates behind the camera, the range answers and positions of group members, the group frames) for the hint and the
+group bands of [M22](../roadmap/M22-vigilwarden-direction-and-group.md)
+([SPEC-08 P20](../specs/SPEC-08-quality-probe-release.md#p20--la-posizione-delle-targhe-sullo-schermo-e-le-portate-sugli-amici)).
 
 > **Status: P1–P12 written (M0.6).** The probe installs and loads, lists P1–P12, stores notes and exports; P1–P4
 > (client, threat functions, secret values, the tank and DPS trial), P5, P6, P9 (units and mobs, threat events, GUIDs
@@ -32,7 +35,9 @@ answers on the enemy nameplates) for the distance bands of [M21](../roadmap/M21-
 > ([P17](#p17-m182)). **P18 written (M19.3)**: which languages and fonts your client has, and how each script of the
 > translations looks, in a window of test texts you look at ([P18](#p18-m193)). **P19 written (M21.2)**: whether the
 > game says *in range* or *out of range* about an enemy plate, with a trial in combat that you start yourself
-> ([P19](#p19-m212)); to run on `v0.23.0`. Nothing has been verified in the real client yet.
+> ([P19](#p19-m212)); to run on `v0.23.0`. **P20 written (M22.2)**: whether the game says that an enemy plate is behind
+> the camera, what it answers about the range and the position of your group members, and which group frames can be read
+> ([P20](#p20-m222)); to run on `v0.23.0`. Nothing has been verified in the real client yet.
 
 ## What the probe is
 
@@ -54,7 +59,9 @@ answers on the enemy nameplates) for the distance bands of [M21](../roadmap/M21-
   window of its own, and never changes the game's fonts or your language. P19 only asks questions the game answers
   with yes or no: it never learns or saves how far a mob is, never uses an item or a spell and never takes a target. The
   questions that could raise a *blocked action* window are asked out of combat only, or in the 10-second trial you
-  start (`/atwp run P19 combat`).
+  start (`/atwp run P19 combat`). P20 only asks as well: it never asks where a nameplate is on the screen, and where a
+  player is only for the members of your group; of that it keeps whether the game answered, never the place or a
+  distance. Its questions that could raise a *blocked action* window follow the same rule (`/atwp run P20 combat`).
 - Results are saved in `AzTw_ProbeDB` as `{id, verdict, details, build, context, time}` (verdict: `supported`,
   `partial`, `not supported` or `todo`), plus one log per check. `context` is the stamp of SPEC-08 §1.2.
 - Error texts and notes are scrubbed of GUIDs and of the names the probe has seen through a unit token (you, your
@@ -72,7 +79,7 @@ answers on the enemy nameplates) for the distance bands of [M21](../roadmap/M21-
 
    It copies `tools/probe/AzTw_Probe/` into that folder and nothing else.
 3. In game, `/reload` (restart the client the first time, so that it sees the new folder). The chat shows
-   "AzTw Probe: loaded", and `/atwp` lists P1–P19. If it does not load, enable "Load out of date AddOns" and send the
+   "AzTw Probe: loaded", and `/atwp` lists P1–P20. If it does not load, enable "Load out of date AddOns" and send the
    exact error.
 
 Run the installer again after every update of the probe, then `/reload`. The results in `AzTw_ProbeDB` survive the
@@ -85,18 +92,19 @@ P7, `/atwp note P7 taunt`).
 
 | Command | Step | What it does |
 |---|---|---|
-| `/atwp` or `/atwp list` | M0.2 | Lists P1–P19 with a short description and the last verdict |
+| `/atwp` or `/atwp list` | M0.2 | Lists P1–P20 with a short description and the last verdict |
 | `/atwp run <id>` | M0.2 | Runs one check now, for example `/atwp run P2`; checks that need a fight start their readings by themselves while active |
 | `/atwp export` | M0.2 | Opens a movable frame with all results and logs as plain text, already selected: press Ctrl+C and paste it back |
 | `/atwp note <id> <text>` | M0.2 | Stores a free-text observation, for example `/atwp note P4 melee`; never write player or guild names in it |
 | `/atwp reset` | M0.2 | Clears the stored results and logs and stops a `/atwp perf` run; a running P14 trial is ended first (the plates come back), and so is a P15 swirl trial; an armed P12 buffer is kept (do not reset in the middle of a P12 trial) |
 | `/atwp help` | M0.2 | Prints the commands your version has |
 | `/atwp ctx <label>` | M0.3 | Labels the current context (`solo`, `party`, `dungeon`, `raid`, `bg`…); every reading also carries the context the probe detects by itself. `/atwp ctx` alone prints the current stamp, `/atwp ctx clear` removes the label |
-| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13, in and out of combat those of P14, and the range, aura and creature type readings of P16 (auras only in a fight), the identity readings of P17 and the range readings of P19. It stays on across `/reload` until `/atwp watch off` |
+| `/atwp watch on\|off` | M0.3 | Automatic readings in combat (at combat start, every second, at encounter start, at combat end and 2 s later): used by P3–P7 and P9; out of combat it also turns on the nameplate readings of P13, in and out of combat those of P14, and the range, aura and creature type readings of P16 (auras only in a fight), the identity readings of P17, the range readings of P19 and the camera and group readings of P20. It stays on across `/reload` until `/atwp watch off` |
 | `/atwp run P14 hide` / `/atwp run P14 stop` | M14.2 | Starts the P14 alpha trial (the game's enemy nameplates transparent for 60 s, then given back by themselves) / ends it earlier ([P14](#p14-m142)) |
 | `/atwp run P15 watch` / `/atwp run P15 draw` | M16.2 | Reads your tools once a second for 20 s (use one of them meanwhile) / shows for 30 s an icon of the probe with the game's cooldown swirl of one tool you know, to compare with your action bar ([P15](#p15-m162)) |
 | `/atwp show P18` | M19.3 | Opens the P18 window of test texts, one line per script, to look at and note ([P18](#p18-m193)) |
 | `/atwp run P19 combat` / `/atwp run P19 interact` | M21.2 | In a fight: asks for 10 s one spell, one item and one interaction question per enemy plate and counts the blocked actions / out of combat: for 2 minutes says in chat when an interaction answer about your target changes ([P19](#p19-m212)) |
+| `/atwp run P20 behind` / `target` / `frames` / `combat` | M22.2 | For 2 minutes, how many enemy plates are behind the camera, at every change / for 2 minutes, out of combat, what the range answers say about the group member you target / once, out of combat, which group frames can be read / in a fight, the 10-second trial of P19 on your group members ([P20](#p20-m222)) |
 | `/atwp perf [hz] [units] [mobs]` | M0.6 | P10: times the threat reading at 2, 5 and 10 Hz with 5, 10 and 40 units on 1 mob (or the given rate, units and mobs), 30 seconds each; it stops by itself. `/atwp perf stop` stops it earlier |
 
 Later steps may add commands; the usage line printed by `/atwp help` (and by any unknown command) always lists the
@@ -118,6 +126,7 @@ ones your version has.
 | M18.2 | P17 | `Checks_Identity.lua` |
 | M19.3 | P18 | `Checks_Languages.lua` |
 | M21.2 | P19 | `Checks_Ranges.lua` |
+| M22.2 | P20 | `Checks_Group.lua` |
 
 ## P1–P4 (M0.3)
 
@@ -479,6 +488,38 @@ What to expect and what to send back:
   and per kind of unit, the trials with their blocks, the interaction changes, the ghost answers and your notes. Send
   the whole text, and say your class, level and race.
 
+## P20 (M22.2)
+
+P20 answers the questions of [M22](../roadmap/M22-vigilwarden-direction-and-group.md): can the addon hint that a mob is
+**behind the camera**, and can it show a **distance band** for the members of your group on their frames? The rules are in
+[SPEC-11 §11 and §12](../specs/SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22) (Italian).
+Run it on **`v0.23.0`**, with the **enemy nameplates shown** and `/atwp watch on`, on a character with a **helpful spell that
+has a range** (a Priest, Paladin, Druid, Shaman or Mage), in a group with at least one other player. The probe never asks
+where a nameplate is on the screen. It asks where a player is only about the members of your group, and keeps only whether
+the game answered.
+
+| Part | What you do | What it records |
+|---|---|---|
+| *behind* | First turn on the game's option that keeps the nameplates of enemies outside the screen, if your client has one; tell us its name in a note. **Alone in the open world** and in a **dungeon**, out of combat, near two or three mobs: `/atwp run P20 behind`, then turn the camera slowly until a mob is behind it, and back. The chat says how many enemy plates are behind the camera at every change. When you are sure, `/atwp note P20 behind ok`, or `behind wrong` if the number does not follow what you see. Once with the option off too | At most once a second for each enemy plate and for 8 plates a second in all: whether the plate is behind the camera (`true`, `false`, `nil`, `secret`, `error`, `missing`), apart with the option on, off or unreadable; whether the game says the plate's frame is restricted, secret or forbidden; the game's own event, and whether the question agrees with it |
+| *group* | With the watch on, in a group: **in the open world** stay out of combat for a minute with the others at different distances, then fight a mob together; the same in a **dungeon**, and in a **raid** if you can. Once, out of combat, target a member, `/atwp run P20 target`, and walk away and back: the chat says which ranges hold (*in range of 30 yd, not of 25 yd*). `/atwp note P20 group ok`, or `group wrong` if it does not match what you see | Every 2 s, for at most 10 members in turn: the kinds of the answers about your helpful spells, the game's own *in range* answer (`UnitInRange`), and whether the game says where the member and you are (readable, secret, nothing; the same map or not), apart in the open world and in an instance. Out of combat also 21 known items and two interactions. Never the place, never a distance |
+| *combat* | A trial you choose to do, once in a dungeon: during a fight type `/atwp run P20 combat` (a macro helps) and keep fighting for 10 s. If the game opens a window that offers to disable the probe, choose **Ignore**. Then `/atwp note P20 popup seen`, or `popup none` | One spell, one item and one interaction question per group member, one every 0.2 s: the answers and the blocked actions that name the probe |
+| *frames* | Out of combat, `/atwp run P20 frames`: once in a group with the game's normal party frames, once with the *raid-style* ones, and once in a raid if you can | For each family of the game's group frames: how many exist, are visible, belong to a group member and give a rectangle (only that it answered) |
+
+What to expect and what to send back:
+
+- The details start with **three verdicts**, *behind*, *group* and *position*; the verdict of the check is `todo` while one of
+  them is, the common one when they agree, and `partial` otherwise.
+- *behind* stays `todo` until an enemy plate was read out of combat in a **dungeon** and you wrote the note; with no plate ever
+  behind the camera it asks for the game's option first. *group* stays `todo` until a member was read in a dungeon, out of
+  combat and in a fight, and `frames` was run. *position* needs the **open world**, out of combat and in a fight.
+- `UnitInRange secret` is expected: the client marks that answer as secret. *position* with `nil` in an instance is expected
+  too: the game usually does not give positions there.
+- A character with no helpful spell (a Warrior, for example) says so in the details: play P20 with another one too.
+- `plates restricted true` is expected, and means that the game does not let addons measure a nameplate. If it ever says
+  `false`, tell us.
+- `/atwp export` adds one line per item, the counters per context, the trials with their blocks, the frames and your notes.
+  Send the whole text, and say your class, and which group frames you use.
+
 ## In-game procedure per context
 
 Do the contexts in this order; each one assumes the probe is installed and `/atwp watch on` was run once. At the end of
@@ -501,6 +542,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 11 | Enemy nameplates shown: fight two or three mobs together; during the fight `/atwp run P17` | P17 |
 | 12 | With Azeroth Threatwarden installed, out of combat: `/atwp run P18`, `/atwp show P18`, a `/atwp note P18 <row> <what you see>` for each line of the window, then `/atwp run P18` again; on a client in another language too, if you can | P18 |
 | 13 | Enemy nameplates shown, out of combat, near hostile and neutral mobs: `/atwp run P19`; `/atwp run P19 interact`, walk up to a neutral mob and note the yards; pull a hostile and a neutral mob, `/atwp run P19 combat` during the fight, then `/atwp note P19 popup none` (or `seen`). If you die near mobs, `/atwp run P19` as a ghost next to them | P19 |
+| 14 | Out of combat near two or three mobs, with the game's option for nameplates outside the screen on: `/atwp run P20 behind`, turn the camera until a mob is behind it and back, `/atwp note P20 behind ok` (or `wrong`); once with the option off | P20 |
 
 ### Party (open world, 2–5 players)
 
@@ -516,6 +558,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 8 | `/atwp run P15` out of combat; in a fight `/atwp run P15 watch` and use a tool of the table | P15 |
 | 9 | With a tank in the group, outdoors: `/atwp run P16`, pull mobs that cast; out of combat walk away from the tank until the game shows them out of range, then `/atwp note P16 tank far` | P16 |
 | 10 | Optional: out of combat near a group of mobs `/atwp run P19` | P19 |
+| 11 | Out of combat, the others at different distances: wait a minute with the watch on, `/atwp run P20`, `/atwp run P20 frames` (with the normal and with the raid-style party frames); target a member, `/atwp run P20 target`, walk away and back, `/atwp note P20 group ok` (or `wrong`); then fight a mob together | P20 |
 
 ### Dungeon (5-player instance)
 
@@ -531,7 +574,8 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 8 | Before a pull with casters `/atwp run P16`, then pull; interrupt a cast if you can; after it `/atwp note P16 lock same` (or `differs`); once out of combat walk away from the tank and `/atwp note P16 tank far`; a boss fight too | P16 |
 | 9 | With a second player who has the probe: in the middle of three trash pulls and of a boss, both `/atwp run P17`, then both `/atwp note P17 pair A` (B, C, D for the next ones); after the pull compare the two `run … pair A` lines and both write `/atwp note P17 pair A same` (or `differs`) | P17 |
 | 10 | Before two or three pulls, out of combat, stop a few seconds near the mobs and `/atwp run P19`; in one pull `/atwp run P19 combat` during the fight, then `/atwp note P19 popup none` (or `seen`) | P19 |
-| 11 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`, `P15`, `P16`, `P17`, `P19`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
+| 11 | Out of combat near a trash pack: `/atwp run P20`, `/atwp run P20 frames`, then `/atwp run P20 behind` with a mob behind the camera and back; in one pull `/atwp run P20 combat` during the fight, then `/atwp note P20 popup none` (or `seen`) | P20 |
+| 12 | At the end: `/atwp run P3`, `P5`, `P6`, `P7`, `P8`, `P13`, `P14`, `P15`, `P16`, `P17`, `P19`, `P20`; then `/reload`, `/console taintLog 0`, read `taint.log` and write `/atwp note P14 taint none` (or `taint seen`) | all of them |
 
 ### Raid
 
@@ -547,6 +591,7 @@ each session in game, `/atwp export` and send the text back. Do not run `/atwp r
 | 8 | Optional: before a pull `/atwp run P16`; once out of combat away from the tank, `/atwp note P16 tank far` (the range answer in a raid decides one constant) | P16 |
 | 9 | Optional: during a fight with several mobs `/atwp run P17` (with a second player and a pair note, as in the dungeon, if you can) | P17 |
 | 10 | Optional: before a pull `/atwp run P19`; during a fight `/atwp run P19 combat` and the popup note | P19 |
+| 11 | Optional: out of combat `/atwp run P20` and `/atwp run P20 frames`; stay in the raid for a few minutes with the watch on, in and out of combat | P20 |
 
 ### Battleground (optional)
 
@@ -581,3 +626,8 @@ P19 has its row too. It runs on `v0.23.0`, after the distance bands and the prox
 choice, `partial`, with what answers); if it is `not supported`, a fix turns the switches of M21 off before `v1.0.0` and
 SPEC-11 says why ([M21](../roadmap/M21-vigilwarden-proximity.md),
 [SPEC-11 §14](../specs/SPEC-11-vigilwarden.md#14-che-cosa-aspetta-il-probe-e-il-gioco)).
+P20 has its row too, with three answers. It runs on `v0.23.0` as well, after `v0.22.0`: *behind* decides whether the hint
+*behind the camera* stays on (`direction`), *group* whether the bands of the group members do (`groupdistance`), and
+*position* whether those bands may come first from the members' positions in the open world; a part that is
+`not supported` is turned off by a fix before `v1.0.0`
+([M22](../roadmap/M22-vigilwarden-direction-and-group.md), [SPEC-09 Q134](../specs/SPEC-09-risks-open-questions.md)).

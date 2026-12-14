@@ -1632,13 +1632,16 @@ describe("the tactical reads (M17.3, SPEC-04 §10.1, §10.8, TA-05, TA-07-TA-10)
 		Mock.tactics.aurasSecret = false
 	end)
 
-	it("has no entry and no function for a position, a distance, a speed or the minimap (TA-07)", function()
+	it("has no entry for a distance, a speed or the minimap, and none for a position but range.Member (TA-07, GD-01)",
+		function()
 		for _, entry in ipairs(C().APIS) do
 			for _, path in ipairs(entry.paths) do
-				for _, name in ipairs({ "UnitPosition", "UnitDistanceSquared",
+				for _, name in ipairs({ "UnitDistanceSquared",
 					"ClosestUnitPosition", "GetUnitSpeed", "IsNamePlateUnitBehindCamera", "C_Minimap" }) do
 					falsy(path:find(name, 1, true), entry.id .. " " .. name)
 				end
+				-- group members only (SPEC-09 Q134); test_api_boundary.lua checks how it is asked
+				if path:find("UnitPosition", 1, true) then eq(entry.id, "range.Member") end
 				-- a yes-or-no question of the distance bands only (ADR 0031)
 				eq(path:find("CheckInteractDistance", 1, true) ~= nil, entry.id == "range.Interact", entry.id)
 			end

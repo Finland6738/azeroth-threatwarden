@@ -647,6 +647,9 @@ local CENSUS = {
     "C_SpellBook.GetNumSpellBookSkillLines", "C_SpellBook.GetSpellBookSkillLineInfo",
     "C_SpellBook.GetSpellBookItemType", "Enum.SpellBookSpellBank", "Enum.SpellBookItemType", "UnitRace",
     "UnitIsGhost",
+    -- P20 (M22.2): the camera's side of a plate, the positions of the group members and the helpful spells (only looked
+    -- up here: P20 alone asks them, tools/check_probe.py).
+    "C_NamePlateManager.IsNamePlateUnitBehindCamera", "UnitPosition", "C_Spell.IsSpellHelpful", "UnitIsConnected",
 }
 
 local function censusEntry(path)

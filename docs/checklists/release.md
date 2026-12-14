@@ -73,7 +73,7 @@ With the game closed, delete `<WoW folder>/_forever_/Interface/AddOns/AzerothThr
 | 2.5 | The oldest copy you have (`v0.1.0`–`v0.4.0`), if any: it updates too. Write down its version | |
 | 2.6 | Restore your own files afterwards | |
 
-## 3. The probe, P1 to P19
+## 3. The probe, P1 to P20
 
 Follow [docs/spike/README.md](../spike/README.md), send back the `/atwp export` of each context, and delete the probe
 when you are done. Then a development session does **M0.7**: it writes `docs/spike/M0-results.md`, the support matrix,
@@ -103,6 +103,10 @@ and changes the specifications and the code where the answers ask for it. If M0.
 | P19, open world and dungeon | Range answers on enemy nameplates, out of combat, alone in the open world and in a dungeon, with a character that has a harmful ranged spell (for the distance bands of [M21](../roadmap/M21-vigilwarden-proximity.md); its answer decides whether `rangebands` and `proximity` stay on, [Q151](../specs/SPEC-09-risks-open-questions.md)) | | |
 | P19, combat trial | `/atwp run P19 combat` during a pull with a hostile and a neutral mob, and the note `popup seen` or `popup none` ([Q148](../specs/SPEC-09-risks-open-questions.md)) | | |
 | P19, interactions and ghost | `/atwp run P19 interact` with the yards noted for indices 3 and 4 and your race; the readings as a ghost | | |
+| P20, behind the camera | Enemy nameplates behind the camera, alone in the open world and in a dungeon, with the game's option for nameplates outside the screen on and off, and the note `behind ok` or `behind wrong` (for the hint of [M22](../roadmap/M22-vigilwarden-direction-and-group.md); its answer decides whether `direction` stays on, [Q149](../specs/SPEC-09-risks-open-questions.md), [Q151](../specs/SPEC-09-risks-open-questions.md)) | | |
+| P20, group | Range answers about the group members, in and out of combat, in the open world and in a dungeon, with a character that has a helpful ranged spell; the note `group ok` or `group wrong`; `/atwp run P20 frames` with the normal and the raid-style party frames, and in a raid if you can (its answer decides whether `groupdistance` stays on, [Q150](../specs/SPEC-09-risks-open-questions.md)) | | |
+| P20, positions | Whether the game says where the group members are: in the open world out of combat and in a fight, and in a dungeon (only whether it answers; [Q134](../specs/SPEC-09-risks-open-questions.md)) | | |
+| P20, combat trial | `/atwp run P20 combat` during a fight in a dungeon, and the note `popup seen` or `popup none` ([Q148](../specs/SPEC-09-risks-open-questions.md)) | | |
 | M0.7 | `docs/spike/M0-results.md` written, specifications and code updated | | |
 
 ## 4. The checklists M1 to M8

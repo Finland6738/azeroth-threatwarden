@@ -209,6 +209,7 @@ end
 ----------------------------------------------------------------------------------------------------------------------
 
 local function askSpell(id, unit)
+    Probe.rangeAsk = "P19" -- P20 asks the same functions: a block outside a trial belongs to the last one who asked
     return answer(Call(API("C_Spell", "IsSpellInRange"), id, unit))
 end
 
@@ -230,6 +231,7 @@ local function askGuarded(kind, id, unit, inTrial)
     if not calm() and not (inTrial and trialMay(unit, kind)) then
         return "combat"
     end
+    Probe.rangeAsk = "P19"
     if kind == "item" then
         return answer(Call(API("C_Item", "IsItemInRange"), id, unit))
     end
@@ -532,7 +534,7 @@ local function tick()
         ticking = false
         return
     end
-    if not trial then -- while the trial runs only its own questions are asked: a block has one cause
+    if not Probe.rangeTrial then -- while a trial runs (P20's too) only its own questions are asked: one cause a block
         readPlates("tick")
     end
 end
@@ -710,7 +712,7 @@ local function endTrial(reason)
         return
     end
     local done, st = trial, trial.st
-    trial = nil
+    trial, Probe.rangeTrial = nil, nil
     Probe.Cancel("P19-trial")
     local t = sub(st, "trial")
     Probe:Log("P19", string.format("trial ended (%s): %d questions; asked %s; blocks %s", reason, done.count,
@@ -779,8 +781,8 @@ local function trialStep()
 end
 
 local function startTrial()
-    if trial then
-        out("P19: the trial is already running")
+    if Probe.rangeTrial then
+        out("P19: a trial is already running")
         return
     end
     if not inCombat() then
@@ -799,6 +801,7 @@ local function startTrial()
         out("P19: no timer, the trial cannot run")
         return
     end
+    Probe.rangeTrial = "P19"
     out("P19 trial: one spell, item and interaction question per enemy plate for 10 s. If the game opens a window " ..
         "that offers to disable the probe, choose Ignore")
 end
@@ -832,11 +835,11 @@ local function onAction(short, isTainted, fnName)
         text = (kind or not named) and string.format("%s %s %s", short, kind or lastAsk.kind, lastAsk.group) or
             (short .. " another function")
         bumpCapped(sub(lastAsk.trial, "blocks"), text, MAX_KEYS)
-    elseif kind then
+    elseif kind and Probe.rangeAsk ~= "P20" then
         text = short .. " " .. kind
         bumpCapped(sub(current(), "blocks"), text, MAX_KEYS)
     else
-        return -- another check of the probe: P7, P11 and P14 count those
+        return -- another check of the probe: P7, P11, P14 and P20 count those
     end
     Probe:Log("P19", string.format("t=%.1f %s (%s)", elapsed("P19"), text, trial and "trial" or "no trial"))
 end
@@ -1001,7 +1004,7 @@ Probe:Register("P19", "Range answers on enemy nameplates (range bands)", functio
     refreshSpells()
     readItems()
     scanPlates()
-    local read = trial and 0 or readPlates("run")
+    local read = Probe.rangeTrial and 0 or readPlates("run")
     requestItems()
     startTicks()
     local st, key = current()
@@ -1083,7 +1086,15 @@ table.insert(Probe.exportHooks, function()
     return lines
 end)
 
+-- Helpers shared with Checks_Group.lua (P20, M22.2).
+for name, fn in pairs({ answer = answer, numberField = numberField, unitGroup = unitGroup, eachSlot = eachSlot }) do
+    H[name] = fn
+end
+
 table.insert(Probe.resetHooks, function()
+    if trial then
+        Probe.rangeTrial = nil
+    end
     trial, follow, lastAsk = nil, nil, nil
     Probe.Cancel("P19-trial")
     Probe.Cancel("P19-interact")

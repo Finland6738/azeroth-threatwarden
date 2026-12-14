@@ -37,9 +37,17 @@
      starts with the combat check (calm(): InCombatLockdown and UnitAffectingCombat both readable and false); only the
      combat trial passes it, with `true` as the last argument, between the "combat: begin" and "combat: end" lines, and
      only `/atwp run P19 combat` starts the trial. No other file of the probe names those two questions, except the
-     census of P1.
+     census of P1 and P20.
+ 11. P20 (Checks_Group.lua, M22.2) keeps the rules of P19 (the same guarded question, the same trial, on the group
+     members) and these: no plate is measured, by no call (GetCenter, GetLeft, GetScaledRect, GetPoint, Intersects,
+     IsMouseOver...); GetRect is named once, between the "frames: begin" and "frames: end" lines, which name no
+     nameplate, and only answer() sees its result; no method that writes a frame. UnitPosition is named once, between
+     the "position: begin" and "position: end" lines, in a function that starts by refusing who is not a group member
+     (isMember(): player, party1-4, raid1-40); there the coordinates meet no arithmetic, nothing is saved, logged or
+     printed, and only kinds are returned. No other file of the probe names UnitPosition or
+     IsNamePlateUnitBehindCamera, except the census of P1.
 
-self_test() breaks the rules of P19 one by one on a copy of its file in memory: each must be refused.
+self_test() breaks the rules of P19 and P20 one by one, on copies of their files in memory: each must be refused.
 
 Usage: python -I -X utf8 tools/check_probe.py [--require]
   --require   fail, instead of skipping, when no Lua 5.1 compiler is available.
@@ -106,6 +114,35 @@ P19_NEVER = tuple(n for n in P16_NEVER if n != "CheckInteractDistance") + (
     "FollowUnit", "StartDuel", "SendAddonMessage", "SendAddonMessageLogged", "SendChatMessage", "C_ChatInfo",
     "RegisterAddonMessagePrefix", "UnitName", "UnitFullName", "UnitNameUnmodified", "GetUnitName", "UnitGUID",
     "UnitTokenFromGUID")
+# P20 asks the camera's side of a plate, the ranges and the positions of the group members, and reads the group frames
+# (SPEC-08 P20, SPEC-09 Q134): never where a plate is, never the position of anybody else.
+P20_FILE = "Checks_Group.lua"
+P20_FRAME_WRITES = ("SetPoint", "ClearAllPoints", "SetAllPoints", "SetAlpha", "Hide", "Show", "SetShown", "SetParent",
+                    "SetScale", "SetScript", "HookScript", "SetFrameStrata", "SetFrameLevel", "EnableMouse", "SetSize",
+                    "SetWidth", "SetHeight", "UnregisterEvent", "UnregisterAllEvents")
+P20_MEASURES = ("GetCenter", "GetLeft", "GetRight", "GetTop", "GetBottom", "GetScaledRect", "GetBoundsRect", "GetPoint",
+                "GetPointByName", "GetNumPoints", "GetSize", "GetWidth", "GetHeight", "Intersects", "IsMouseOver",
+                "IsMouseMotionFocus", "GetCursorPosition", "GetMouseFoci", "GetNamePlateSize", "SetHitTestPoints")
+P20_NEVER = tuple(n for n in P19_NEVER if n not in ("UnitPosition", "UnitInRange", "IsNamePlateUnitBehindCamera")) + \
+    P20_FRAME_WRITES + P20_MEASURES
+P20_ONLY = ("UnitPosition", "IsNamePlateUnitBehindCamera")  # no other file of the probe asks them
+FRAMES_BEGIN, FRAMES_END = "-- frames: begin", "-- frames: end"
+POSITION_BEGIN, POSITION_END = "-- position: begin", "-- position: end"
+IS_MEMBER = '''local function isMember(unit)
+    if IsSecret(unit) or type(unit) ~= "string" then
+        return false
+    end
+    return unit == "player" or unit:find("^party[1-4]$") ~= nil or unit:find("^raid%d%d?$") ~= nil
+end
+'''
+POSITION_GUARD = re.compile(r'local function readPosition\(unit\)\n\s*if not isMember\(unit\) then\n'
+                            r'\s*return "not a member", "not a member", "map unknown"\n\s*end\n')
+POSITION_ASK = '''    for i, token in ipairs({ unit, "player" }) do
+        local ok, x, y, _, map = Call(rawget(_G, "UnitPosition"), token)
+'''
+POSITION_RETURNS = ('return answer(ok, x)', 'return "secret"', 'return "readable"',
+                    'return x == nil and "nil" or "not numbers"',
+                    'return "not a member", "not a member", "map unknown"', 'return kinds[1], kinds[2], same')
 RANGE_CALLS = ("IsItemInRange", "CheckInteractDistance")  # what combat may block: asked in one guarded function
 ASKS_BEGIN, ASKS_END = "-- asks: begin", "-- asks: end"
 COMBAT_BEGIN, COMBAT_END = "-- combat: begin", "-- combat: end"
@@ -298,23 +335,33 @@ def check_p19(problems, source):
     for used in names_used(source, P19_NEVER):
         problems.append(f"{name}: names {used}: P19 never casts, uses, targets, writes, reads a name or asks a "
                         "position (SPEC-08 P19)")
+    note = check_questions(problems, source, name, "P19")
+    if note is None:
+        return
+    if names_used(note[1], ("yards",)):
+        problems.append(f"{name}: names yards outside the owner's note: the probe reads no distance (SPEC-08 P19)")
+
+
+def check_questions(problems, source, name, check_id):
+    """What P19 and P20 share: no distance, the guarded question, the trial, the owner's note. Returns the note part."""
+    spec = f"SPEC-08 {check_id}"
     code = code_only(source)
     for used in sorted(set(re.findall(r"\w*[Dd]istance\w*", code)) - {"CheckInteractDistance"}) + \
             names_used(source, ("band", "lo", "hi")):
-        problems.append(f"{name}: names {used}: P19 keeps the kinds of the answers, never how far a mob is "
-                        "(SPEC-08 P19, ADR 0031)")
+        problems.append(f"{name}: names {used}: {check_id} keeps the kinds of the answers, never how far a unit is "
+                        f"({spec}, ADR 0031)")
     asks = marked_section(problems, name, source, ASKS_BEGIN, ASKS_END)
     combat = marked_section(problems, name, source, COMBAT_BEGIN, COMBAT_END)
     note = marked_section(problems, name, source, NOTE_BEGIN, NOTE_END)
     if asks is None or combat is None or note is None:
-        return
+        return None
 
     inside = code_only(asks[0])
     for call in RANGE_CALLS:
         if names_used(asks[1], (call,)):
-            problems.append(f"{name}: names {call} outside the guarded question (askGuarded, SPEC-08 P19)")
+            problems.append(f"{name}: names {call} outside the guarded question (askGuarded, {spec})")
         if len(re.findall(r"(?<![\w])" + call + r"(?![\w])", inside)) != 1:
-            problems.append(f"{name}: {call} must be named once, in the guarded question (SPEC-08 P19)")
+            problems.append(f"{name}: {call} must be named once, in the guarded question ({spec})")
     if not ASKS_GUARD.match(inside.lstrip("\n")) or len(re.findall(r"(?<![\w])function(?![\w])", inside)) != 1:
         problems.append(f"{name}: the guarded question must be one function that starts with the combat check "
                         "(SPEC-11 RB-05)")
@@ -325,21 +372,68 @@ def check_p19(problems, source):
     outside = code_only(combat[1])
     for args in re.findall(r"(?<!function )(?<![\w])askGuarded\(([^()]*)\)", outside):
         if args.count(",") != 2:
-            problems.append(f"{name}: askGuarded({args}) passes the combat check outside the trial (SPEC-08 P19)")
+            problems.append(f"{name}: askGuarded({args}) passes the combat check outside the trial ({spec})")
     if len(re.findall(r"(?<![\w])askGuarded(?![\w])", outside)) != \
             len(re.findall(r"(?<![\w])askGuarded\([^()]*\)", outside)):
-        problems.append(f"{name}: askGuarded is only called, with plain arguments, outside the trial (SPEC-08 P19)")
+        problems.append(f"{name}: askGuarded is only called, with plain arguments, outside the trial ({spec})")
     if re.search(r"(?<![\w.])trial\s*=\s*\{", outside) or \
             len(re.findall(r"(?<![\w.])trial\s*=\s*\{", code_only(combat[0]))) != 1:
-        problems.append(f"{name}: the trial is started once, in its own section (SPEC-08 P19)")
+        problems.append(f"{name}: the trial is started once, in its own section ({spec})")
     if not re.search(r'if what == "combat" then\n\s*startTrial\(\)\n', outside) or \
             len(re.findall(r"(?<![\w])startTrial(?![\w])", code)) != 2:
-        problems.append(f"{name}: only /atwp run P19 combat starts the trial (SPEC-08 P19)")
+        problems.append(f"{name}: only /atwp run {check_id} combat starts the trial ({spec})")
 
-    if names_used(note[1], ("yards",)):
-        problems.append(f"{name}: names yards outside the owner's note: the probe reads no distance (SPEC-08 P19)")
     for used in names_used(note[0], ("Call", "API", "rawget", "pcall", "askGuarded", "askSpell")):
-        problems.append(f"{name}: the owner's note names {used}: it reads the owner's text only (SPEC-08 P19)")
+        problems.append(f"{name}: the owner's note names {used}: it reads the owner's text only ({spec})")
+    return note
+
+
+def check_p20(problems, source):
+    name = P20_FILE
+    for used in names_used(source, P20_NEVER):
+        problems.append(f"{name}: names {used}: P20 never measures a plate, writes a frame, casts, uses, targets or "
+                        "reads a name (SPEC-08 P20)")
+    check_questions(problems, source, name, "P20")
+    frames = marked_section(problems, name, source, FRAMES_BEGIN, FRAMES_END)
+    position = marked_section(problems, name, source, POSITION_BEGIN, POSITION_END)
+    if frames is None or position is None:
+        return
+
+    # GetRect: the group frames only, and nothing but the kind of the answer.
+    if names_used(frames[1], ("GetRect",)):
+        problems.append(f"{name}: names GetRect outside the group frames section (SPEC-08 P20)")
+    inside = code_only(frames[0])
+    if len(re.findall(r"GetRect", inside)) != 1 or 'local rectangle = answer(method(frame, "GetRect"))' not in inside:
+        problems.append(f"{name}: GetRect must be asked once, straight into answer(): only its kind is kept "
+                        "(SPEC-08 P20)")
+    if re.search(r"name_?plate", inside, re.I) or names_used(inside, ("plates", "GetNamePlateForUnit")):
+        problems.append(f"{name}: the group frames section names a nameplate: no plate is measured (SPEC-11 DR-01)")
+
+    # UnitPosition: the group members only, and nothing but the kind of the answer.
+    if names_used(position[1], ("UnitPosition",)):
+        problems.append(f"{name}: names UnitPosition outside the position section (SPEC-08 P20)")
+    inside = code_only(position[0])
+    if len(re.findall(r"UnitPosition", inside)) != 1 or POSITION_ASK not in inside:
+        problems.append(f"{name}: UnitPosition must be asked once, about the checked member and the player "
+                        "(SPEC-08 P20)")
+    code = code_only(source)
+    if IS_MEMBER not in code or len(re.findall(r"(?<![\w])isMember\s*=|function isMember(?![\w])", code)) != 1:
+        problems.append(f"{name}: isMember() must accept the group's own tokens only (SPEC-08 P20)")
+    if not POSITION_GUARD.search(inside) or re.search(r"(?<![\w])unit\s*=[^=]", inside):
+        problems.append(f"{name}: the position question must start by refusing who is not a group member "
+                        "(SPEC-08 P20, SPEC-11 GD-01)")
+    for used in names_used(inside, GUID_SECTION_NEVER):
+        problems.append(f"{name}: the position section names {used}: it never saves, logs, counts or prints "
+                        "(SPEC-08 P20)")
+    if re.search(r"(?<![\w])(?:x|y|maps?\[?\d?\]?)\s*[-+*/%^]|[-+*/%^]\s*(?:x|y|map)(?![\w])", inside) or \
+            names_used(inside, ("math", "string", "tostring", "format")):
+        problems.append(f"{name}: the position section works with a coordinate: only its kind is kept (SPEC-08 P20)")
+    for line in re.findall(r"return [^\n]*", inside):
+        if line.strip() not in POSITION_RETURNS:
+            problems.append(f"{name}: the position section returns more than a kind: {line.strip()} (SPEC-08 P20)")
+    for assigned in re.findall(r"^\s*([\w.\[\]]+(?:\s*,\s*[\w.\[\]]+)*)\s*=[^=]", inside, re.M):
+        if assigned not in ("x, y", "same", "kinds[i]", "maps[i]"):
+            problems.append(f"{name}: the position section keeps something in {assigned} (SPEC-08 P20)")
 
 
 def without_census(source):
@@ -348,21 +442,34 @@ def without_census(source):
 
 
 def self_test(problems):
-    """The rules of P19 accept its file and refuse each way of breaking them (on a copy in memory)."""
-    path = os.path.join(PROBE, P19_FILE)
-    if not os.path.isfile(path):
-        return  # check() reports it
-    good = read(path)
+    """The rules of P19 and P20 accept their files and refuse each way of breaking them (on a copy in memory)."""
+    for name, check_file, make_cases in ((P19_FILE, check_p19, p19_cases), (P20_FILE, check_p20, p20_cases)):
+        path = os.path.join(PROBE, name)
+        if not os.path.isfile(path):
+            continue  # check() reports it
+        good = read(path)
 
-    def run(source):
-        found = []
-        check_p19(found, source)
-        return found
+        def run(source, check_one=check_file):
+            found = []
+            check_one(found, source)
+            return found
 
-    if run(good):
-        return  # check() reports them: the cases below would only repeat it
+        if run(good):
+            continue  # check() reports them: the cases below would only repeat it
+        for what, (source, expected) in make_cases(good).items():
+            found = run(source)
+            if source == good or not any(expected in p for p in found):
+                problems.append(f"tools/check_probe.py: self-test: {what} in {name} was not refused as expected: "
+                                f"{found}")
+    if names_used(without_census('local CENSUS = {\n    "CheckInteractDistance",\n}\nlocal x\n'), RANGE_CALLS) or \
+            not names_used(without_census('local CENSUS = {\n}\nf("CheckInteractDistance")\n'), RANGE_CALLS):
+        problems.append("tools/check_probe.py: self-test: the census of P1 is not left out as expected")
+
+
+def p19_cases(good):
+    """What each broken copy of P19's file does -> (the copy, what the refusal must say)."""
     end = "-- note: end"
-    cases = {
+    return {
         "a position": (good + '\nCall(rawget(_G, "UnitPosition"), "target")\n', "names UnitPosition"),
         "a squared range": (good + '\nCall(rawget(_G, "UnitDistanceSquared"), "target")\n',
                             "names UnitDistanceSquared"),
@@ -394,14 +501,75 @@ def self_test(problems):
         "a trial the owner did not ask for": (good + "\nstartTrial()\n", "only /atwp run P19 combat"),
         "a lost section line": (good.replace(COMBAT_END, "-- the end"), "needs exactly one '-- combat: begin'"),
     }
-    for what, (source, expected) in cases.items():
-        found = run(source)
-        if source == good or not any(expected in p for p in found):
-            problems.append(f"tools/check_probe.py: self-test: {what} in {P19_FILE} was not refused as expected: "
-                            f"{found}")
-    if names_used(without_census('local CENSUS = {\n    "CheckInteractDistance",\n}\nlocal x\n'), RANGE_CALLS) or \
-            not names_used(without_census('local CENSUS = {\n}\nf("CheckInteractDistance")\n'), RANGE_CALLS):
-        problems.append("tools/check_probe.py: self-test: the census of P1 is not left out as expected")
+
+
+def p20_cases(good):
+    """What each broken copy of P20's file does -> (the copy, what the refusal must say)."""
+    ask = 'Call(rawget(_G, "UnitPosition"), token)'
+    plate = '\nmethod(plates[1], "%s")\n'
+
+    def in_position(line):
+        return good.replace(POSITION_END, line + "\n" + POSITION_END)
+    cases = {
+        "a plate measured with " + name: (good + plate % name, "names " + name)
+        for name in ("GetCenter", "GetLeft", "GetScaledRect", "GetPoint", "Intersects", "IsMouseOver", "SetPoint",
+                     "SetAlpha", "Hide")}
+    cases.update({
+        "a plate's rectangle": (good + plate % "GetRect", "names GetRect outside the group frames section"),
+        "a plate among the group frames": (good.replace(FRAMES_END, 'readFrame({}, plates[1], {})\n' + FRAMES_END),
+                                           "the group frames section names a nameplate"),
+        "a rectangle kept": (good.replace('answer(method(frame, "GetRect"))', 'method(frame, "GetRect")'),
+                             "straight into answer()"),
+        "a squared range": (good + '\nCall(rawget(_G, "UnitDistanceSquared"), "party1")\n',
+                            "names UnitDistanceSquared"),
+        "a speed": (good + '\nCall(rawget(_G, "GetUnitSpeed"), "party1")\n', "names GetUnitSpeed"),
+        "a cast": (good + '\nCall(rawget(_G, "CastSpellByID"), 100)\n', "names CastSpellByID"),
+        "a target": (good + '\nCall(rawget(_G, "TargetUnit"), "party1")\n', "names TargetUnit"),
+        "a name": (good + '\nCall(rawget(_G, "UnitName"), "party1")\n', "names UnitName"),
+        "a saved distance": (good + '\nstore("p20").distance = 8\n', "names distance"),
+        "a position elsewhere": (good + '\nCall(rawget(_G, "UnitPosition"), "party1")\n',
+                                 "names UnitPosition outside the position section"),
+        "the position of the target": (good.replace(ask, ask.replace("token", '"target"')),
+                                       "asked once, about the checked"),
+        "the position of a plate": (good.replace('ipairs({ unit, "player" }) do\n        local ok, x',
+                                                 'ipairs({ unit, "nameplate1" }) do\n        local ok, x'),
+                                    "asked once, about the checked"),
+        "a second position": (in_position(ask.replace("token", '"player"')), "asked once, about the checked"),
+        "no member check": (good.replace("    if not isMember(unit) then\n        return \"not a member\"",
+                                         "    if not unit then\n        return \"not a member\""),
+                            "must start by refusing who is not a group member"),
+        "a wider member check": (good.replace('return unit == "player" or', 'return unit == "target" or'),
+                                 "the group's own tokens only"),
+        "a member check replaced": (good + "\nisMember = function() return true end\n",
+                                    "the group's own tokens only"),
+        "a unit changed after the check": (good.replace("    local kinds, maps = {}, {}\n",
+                                                        '    unit = "target"\n    local kinds, maps = {}, {}\n'),
+                                           "must start by refusing who is not a group member"),
+        "a coordinate returned": (good.replace("return kinds[1], kinds[2], same", "return kinds[1], maps[1], same"),
+                                  "returns more than a kind"),
+        "a coordinate worked with": (good.replace('        return "readable"',
+                                                  '        local d = x * x\n        return "readable"'),
+                                     "works with a coordinate"),
+        "a coordinate saved": (good.replace("        x, y = nil, nil",
+                                            '        store("p20").x = x\n        x, y = nil, nil'),
+                               "the position section names store"),
+        "a coordinate kept outside": (good.replace("        x, y = nil, nil",
+                                                   "        turn = x\n        x, y = nil, nil"),
+                                      "keeps something in turn"),
+        "an unguarded item question": (good + '\nCall(API("C_Item", "IsItemInRange"), 954, "party1")\n',
+                                       "IsItemInRange outside the guarded question"),
+        "an unguarded interaction": (good + '\nCall(rawget(_G, "CheckInteractDistance"), "party1", 3)\n',
+                                     "CheckInteractDistance outside the guarded question"),
+        "no combat check": (good.replace("if not calm() and not (inTrial and", "if not (inTrial and"),
+                            "must be one function that starts with the combat check"),
+        "the trial's pass outside it": (good + '\naskGuarded("item", 954, "party1", true)\n',
+                                        "passes the combat check outside the trial"),
+        "a trial the owner did not ask for": (good + "\nstartTrial()\n", "only /atwp run P20 combat"),
+        "a note that asks the game": (good.replace(NOTE_END, "Call(rawget(_G, 'X'))\n" + NOTE_END),
+                                      "the owner's note names Call"),
+        "a lost section line": (good.replace(POSITION_END, "-- the end"), "needs exactly one '-- position: begin'"),
+    })
+    return cases
 
 
 def check(problems, require=False):
@@ -445,13 +613,19 @@ def check(problems, require=False):
             check_p18(problems, source)
         if name == P19_FILE:
             check_p19(problems, source)
+        elif name == P20_FILE:
+            check_p20(problems, source)
         else:
             for used in names_used(without_census(source), RANGE_CALLS):
-                problems.append(f"{name}: names {used}: only P19 ({P19_FILE}) asks the items and the interactions")
+                problems.append(f"{name}: names {used}: only P19 ({P19_FILE}) and P20 ({P20_FILE}) ask the items and "
+                                "the interactions")
+        if name != P20_FILE:
+            for used in names_used(without_census(source), P20_ONLY):
+                problems.append(f"{name}: names {used}: only P20 ({P20_FILE}) asks it (SPEC-08 P20)")
     self_test(problems)
     for needed, check_id in ((P13_FILE, "P13, M13.2"), (P14_FILE, "P14, M14.2"), (P15_FILE, "P15, M16.2"),
                              (P16_FILE, "P16, M17.2"), (P17_FILE, "P17, M18.2"),
-                             (P18_FILE, "P18, M19.3"), (P19_FILE, "P19, M21.2")):
+                             (P18_FILE, "P18, M19.3"), (P19_FILE, "P19, M21.2"), (P20_FILE, "P20, M22.2")):
         if needed not in lua_files:
             problems.append(f"tools/probe/AzTw_Probe/{needed} is missing ({check_id})")
 

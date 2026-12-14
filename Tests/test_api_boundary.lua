@@ -356,11 +356,12 @@ describe("tactical advice (M17.3, SPEC-04 TA-07, TA-12)", function()
 		end
 	end)
 
-	it("never calls a position, a distance, a speed, the camera's side of a plate or the minimap, anywhere", function()
+	-- UnitPosition has its own rule below (the distance bands): group members only, never an enemy.
+	it("never calls a distance, a speed, the camera's side of a plate or the minimap, anywhere", function()
 		for _, file in ipairs(addonFiles()) do
 			if ownFile(file) then
 				local code = codeOnly(Mock.ReadSource(file), true)   -- the strings too: Compat looks names up as text
-				for _, name in ipairs({ "UnitPosition", "UnitDistanceSquared",
+				for _, name in ipairs({ "UnitDistanceSquared",
 					"ClosestUnitPosition", "GetUnitSpeed", "IsNamePlateUnitBehindCamera", "C_Minimap" }) do
 					falsy(code:find(name, 1, true), file .. " names " .. name)
 				end
@@ -469,6 +470,93 @@ describe("class-aware advice (M16.3, SPEC-04 §9.8, CA-08, CA-09; ADR 0024 point
 		for _, name in ipairs({ "CastSpell", "CastShapeshiftForm", "CancelShapeshiftForm", "UseAction", "PickupSpell",
 			"RunMacro", "TargetUnit", "SpellStop" }) do
 			falsy(compat:find(name, 1, true), "Compat names " .. name)
+		end
+	end)
+end)
+
+-- The positions (owner's decision of 2026-12-13, SPEC-09 Q134, SPEC-11 GD-01, §12.3; ADR 0031): group members only,
+-- never an enemy. `UnitPosition` may be named only in Core/Compat.lua, as the entry `range.Member` of Compat.APIS and in
+-- one function, Range.Member(unit, ...), which starts by refusing every unit that is not party1-4 or raid1-40 and asks
+-- only about `unit` and "player". Returns what breaks this in a source, {} when nothing does.
+local MEMBER_TOKENS = [[
+local function isMember(unit)
+	if IsSecret(unit) or type(unit) ~= "string" then return false end
+	return unit:find("^party[1-4]$") ~= nil or unit:find("^raid[1-3]?%d$") ~= nil or unit == "raid40"
+end
+]]
+local MEMBER_GUARD = "^function Range%.Member%(unit[^)]*%)%s*if not isMember%(unit%) then return nil, nil, \"no%-member\" end\n"
+local function positionProblems(file, source)
+	local code, found = codeOnly(source, true), {}
+	local function count(text, pattern) return select(2, text:gsub(pattern, "")) end
+	local named = count(code, "UnitPosition") - count(code, "ClosestUnitPosition")   -- that one is refused above
+	if named == 0 then return found end
+	if file ~= ADDON .. "Core/Compat.lua" then return { "named outside Core/Compat.lua" } end
+	local entries = count(code, '{ id = "range%.Member", paths = { "UnitPosition" }')
+	local body = ("\n" .. code):match("\n(function Range%.Member%(.-\nend)\n") or ""
+	if entries + count(body, "UnitPosition") ~= named then found[#found + 1] = "named outside Range.Member" end
+	if count(code, "function Range%.Member%(") ~= 1 or not body:find(MEMBER_GUARD) then
+		found[#found + 1] = "Range.Member does not start by refusing who is not a group member"
+	end
+	if not code:find(MEMBER_TOKENS, 1, true) or count(code, "isMember%s*=") + count(code, "function isMember%(") ~= 1 then
+		found[#found + 1] = "isMember is not the group's own tokens only"
+	end
+	if count(body, "[^%w_]unit%s*=[^=]") > 0 then found[#found + 1] = "the unit is changed after the check" end
+	-- every mention is a question with its unit written next to it: path("UnitPosition", unit) or (..., "player")
+	local asked = count(body, '"UnitPosition", unit%)') + count(body, '"UnitPosition", "player"%)')
+	if asked ~= count(body, "UnitPosition") then found[#found + 1] = "asked about another unit" end
+	return found
+end
+
+describe("the positions of group members (M22.2, SPEC-11 GD-01; ADR 0031, SPEC-09 Q134)", function()
+	local COMPAT = ADDON .. "Core/Compat.lua"
+	local GOOD = "local APIS = {\n\t{ id = \"range.Member\", paths = { \"UnitPosition\" }, check = \"exists\" },\n}\n" ..
+		MEMBER_TOKENS .. [[
+function Range.Member(unit, steps)
+	if not isMember(unit) then return nil, nil, "no-member" end
+	local ok, x, y, _, map = Call("UnitPosition", unit)
+	local okP, px, py, _, pmap = Call("UnitPosition", "player")
+	return between(steps, ok, x, y, map, okP, px, py, pmap)
+end
+]]
+	local function swap(from, to)
+		local at, till = GOOD:find(from, 1, true)
+		truthy(at, "the sample has " .. from)
+		return GOOD:sub(1, at - 1) .. to .. GOOD:sub(till + 1)
+	end
+
+	it("no file of the addon asks one, except Compat.Range.Member about a group member", function()
+		for _, file in ipairs(addonFiles()) do
+			if ownFile(file) then deepEq(positionProblems(file, Mock.ReadSource(file)), {}, file) end
+		end
+	end)
+
+	it("the check accepts the planned function and nothing said in a comment", function()
+		deepEq(positionProblems(COMPAT, GOOD), {})
+		deepEq(positionProblems(COMPAT, "-- UnitPosition is asked of nobody\n"), {})
+	end)
+
+	it("the check refuses an enemy, an unchecked unit and any other place", function()
+		local ASK = 'Call("UnitPosition", unit)'
+		local cases = {
+			{ "named outside Core/Compat.lua", GOOD, ADDON .. "Data/RangeBands.lua" },
+			{ "named outside Core/Compat.lua", 'f("UnitPosition")', VIGIL .. "UI/GroupRange.lua" },
+			{ "named outside Range.Member", GOOD .. 'local p = Resolve("UnitPosition")\n' },
+			{ "named outside Range.Member", GOOD .. 'function Unit.Where(unit) return Call("UnitPosition", unit) end\n' },
+			{ "Range.Member does not start by", swap('\tif not isMember(unit) then return nil, nil, "no-member" end\n', "") },
+			{ "Range.Member does not start by", swap("if not isMember(unit)", "if enemy and not isMember(unit)") },
+			{ "Range.Member does not start by", GOOD .. "function Range.Member(unit) return 1 end\n" },
+			{ "isMember is not the group's own", swap("^party[1-4]$", "^party") },
+			{ "isMember is not the group's own", swap('unit == "raid40"', 'unit == "raid40" or unit == "target"') },
+			{ "isMember is not the group's own", GOOD .. "isMember = function() return true end\n" },
+			{ "asked about another unit", swap(ASK, 'Call("UnitPosition", "target")') },
+			{ "asked about another unit", swap(ASK, 'Call("UnitPosition", "nameplate1")') },
+			{ "asked about another unit", swap(ASK, 'Call("UnitPosition", unit .. "target")') },
+			{ "asked about another unit", swap(ASK, 'Resolve("UnitPosition")(unit)') },
+			{ "the unit is changed", swap("\tlocal ok, x", '\tunit = "target"\n\tlocal ok, x') },
+		}
+		for i, case in ipairs(cases) do
+			local found = table.concat(positionProblems(case[3] or COMPAT, case[2]), "; ")
+			truthy(found:find(case[1], 1, true), ("case %d: %s, got: %s"):format(i, case[1], found))
 		end
 	end)
 end)

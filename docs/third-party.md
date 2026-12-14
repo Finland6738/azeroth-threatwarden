@@ -83,7 +83,7 @@ The `assets/` folder holds the source pictures only and is never part of the pac
 
 | What | Source | Licence, as the source states it | Where |
 |---|---|---|---|
-| the range in yards of the items and interactions that the distance bands ask about ([SPEC-11 §2.3](specs/SPEC-11-vigilwarden.md#23-la-tabella-degli-oggetti-e-delle-interazioni)) | LibRangeCheck-3.0, <https://github.com/WeakAuras/LibRangeCheck-3.0> (minor version 39, read on 2026-12-12) | MIT License, Copyright (c) 2023 The WoWUIDev Community (its `LICENSE` file) | `tools/probe/AzTw_Probe/Checks_Ranges.lua` (M21.2; the probe, never distributed); `AzerothThreatwarden/Data/RangeBands.lua` (M21.3) |
+| the range in yards of the items and interactions that the distance bands ask about ([SPEC-11 §2.3](specs/SPEC-11-vigilwarden.md#23-la-tabella-degli-oggetti-e-delle-interazioni); for group members [§12.3](specs/SPEC-11-vigilwarden.md#123-i-dati)) | LibRangeCheck-3.0, <https://github.com/WeakAuras/LibRangeCheck-3.0> (minor version 39, read on 2026-12-12) | MIT License, Copyright (c) 2023 The WoWUIDev Community (its `LICENSE` file) | `tools/probe/AzTw_Probe/Checks_Ranges.lua` (M21.2) and `Checks_Group.lua` (M22.2; the probe, never distributed); `AzerothThreatwarden/Data/RangeBands.lua` (M21.3) |
 
 | that WoW Forever ignores a nameplate targeted from an addon, so that a click has to target by name ([SPEC-11 §10](specs/SPEC-11-vigilwarden.md#10-clic-sulla-riga-per-prendere-il-bersaglio-213-m218)); not checked by us in the game | Reach 1.0.0, a comment of its code (read on 2026-12-13) | MIT License | `AzerothThreatwarden/Core/Compat.lua` (`Compat.Secure`, M21.8) |
 

@@ -18,7 +18,8 @@
      never casts and draws a cooldown only on its own widget inside its swirl trial, P16 never casts, targets, writes or
      asks a position and keeps only the kind of a distance, P17 never sends and keeps the GUID in memory only, inside
      its guid section, P18 never sends, reads no name and writes no font object of the game, P19 never acts, keeps no
-     distance and asks the item and interaction questions only out of combat or in the trial the owner starts.
+     distance and asks the item and interaction questions only out of combat or in the trial the owner starts, P20 does
+     the same with the group, measures no plate and asks no position but a group member's.
 
 Usage: python -I -X utf8 tools/check_docs.py      (exit code 0 = all good, 1 = problems, listed one per line)
 """

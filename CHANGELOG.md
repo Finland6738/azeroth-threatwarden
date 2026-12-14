@@ -5,12 +5,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Probe check P20, the camera and the group (M22.2;** `tools/probe/AzTw_Probe/Checks_Group.lua`, development only, never
+  distributed; the addon is unchanged). With the watch on and at `/atwp run P20` it asks the game whether each enemy
+  nameplate is **behind the camera**, apart with the game's option for nameplates outside the screen on and off, and
+  whether the plate is a frame addons may not measure (it never measures one); about the members of the group, the range
+  of the character's helpful spells, of the 21 items of SPEC-11 §12.3 and of two interactions, `UnitInRange`, and whether
+  `UnitPosition` **answers** in the open world, in an instance and in combat. Only kinds, counts and yes or no are kept:
+  no coordinate, distance, name or GUID. `/atwp run P20 frames` says which of the game's group frames can be read,
+  `/atwp run P20 combat` is the 10-second trial of P19 on the group, `behind` and `target` help the owner's notes. Three
+  proposed verdicts: the hint, the group bands, their first source. `tools/check_probe.py` checks these rules and tests
+  them by breaking them one by one; P19 and P20 stay silent during each other's trial. Guide, release checklist, SPEC-08
+  P20. **Not run in the game**: the owner runs P20 on `v0.23.0`.
+
 ### Fixed
 
 - **The plates' cost with a pet out.** With the Coach's pet tips, one second with 40 plates and a pet still went over its
   budget of 220,000 instructions on the simulated client (about 232,000). A plate is now judged again only when what it
   shows or a sign of the Coach changes, and asks about the pet at most every half second: 195,800 with a pet, 175,480
   without. What is shown does not change, except that a new *On your pet* can take up to half a second longer to appear.
+
+### Documentation
+
+- **The distance band of a group member may come from its position (owner's decision of 2026-12-13, M22.2).** M22.4 may
+  ask `UnitPosition` about **group members only**, in the open world and in the same instance, and use the range answers
+  otherwise. What is shown is always a band, never a number, and the position of an enemy is still never asked. Written
+  into SPEC-09 Q134 and Q150, SPEC-11 §12, ADR 0031 and M22; the API boundary test now enforces it for the code M22.4
+  will write. No addon code changes.
 
 ### Built behind switches (not in the next release)
 

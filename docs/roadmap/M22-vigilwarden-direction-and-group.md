@@ -10,16 +10,17 @@ the side** from which hostile mobs *may* come (a **hypothesis**; after M22.1 onl
 
 **Exit criterion:** either a documented **not feasible** for a part (it closes with no code), or a hint that uses only
 what the game answers: the direction labelled *hypothesis*, relative to the camera, where no arc never means *safe*;
-the group distance as a band, never a number from `UnitPosition`.
+the group distance as a band, never a number: in the open world the positions of **group members** (`UnitPosition`) may
+choose the band (owner's decision of 2026-12-13, [SPEC-09 Q134](../specs/SPEC-09-risks-open-questions.md)); the position of an enemy is never asked.
 
-*State (2026-12-13): feasibility done (M22.1). Nothing built.*
+*State (2026-12-14): feasibility (M22.1) and the probe check P20 (M22.2) done. No addon function built.*
 
 | Part | Verdict of M22.1 |
 |---|---|
 | Direction: left, right, ahead | **not feasible**: the game does not let addons measure where a nameplate sits on the screen |
 | Direction: behind the camera | buildable as a **hypothesis** (M22.3); P20 confirms it on `v0.23.0` |
 | Group distance, out of combat | buildable as a band (M22.4); P20 confirms it on `v0.23.0` |
-| Group distance, in combat | helpful spells only: a wide band for healers, nothing for characters without one; P20 confirms it |
+| Group distance, in combat | inside an instance helpful spells only: a wide band for healers, nothing for characters without one; in the open world also the members' positions (owner, 2026-12-13); P20 confirms it |
 
 > **Feasibility first.** The addon cannot read enemy positions. The only candidate source for a side was the screen
 > position of a mob's **nameplate**, and the game has refused that measure to addons since 2019 (SPEC-11 §11.1). What is
@@ -74,16 +75,26 @@ not feasible* note and its switch is never created. If P20 later does (on `v0.23
 - Session: Opus, high
 - Depends on: M22.1, M21.2
 - Spec: SPEC-08 §1 (P20), PRB-01–PRB-06
-- Scope: P20 in the probe addon (the parts *behind*, *group* and *frames*, questions a–h of SPEC-08 P20, the combat trial
+- Scope: the owner's decision of 2026-12-13 on the positions of group members in the specification and the API boundary
+  test (added to the step that day); P20 in the probe addon (the parts *behind*, *group* and *frames*, questions a–h of
+  SPEC-08 P20, plus i–k on `UnitPosition` for group members, the combat trial
   on friends copied from P19, the notes, the proposed verdict per part), its stub, `tools/check_probe.py` (no frame
   written, **no plate measured**), the guide and the P20 rows of the release checklist.
 - Done when:
-  - [ ] The probe offers P20 offline with the context stamp and the export, keeps only kinds, counts and yes or no, and
+  - [x] The probe offers P20 offline with the context stamp and the export, keeps only kinds, counts and yes or no, and
     stays never distributed.
 - Tests: the probe's own checks and its mock run (plate frames restricted, not restricted, forbidden and erroring;
   behind the camera readable, secret and missing, with the off-screen option on and off; friends' answers in and out of
   combat; the group frames, compact and classic).
 - Real client: P20 itself, run by the owner on `v0.23.0`.
+- *Done (offline, 2026-12-14)*: the owner's decision is in Q134, Q150, SPEC-11 §12 (row 5, GD-01–GD-03, §12.3 with
+  `Compat.Range.Member`), ADR 0031 and the API boundary test, which refuses `UnitPosition` for anybody but a group member
+  and proves it with 15 broken samples. `Checks_Group.lua` (in the TOC, probe version 22.2.0) with the parts as SPEC-08 P20
+  writes them, questions i–k, three verdicts (*behind*, *group*, *position*), `/atwp run P20 [behind|target|frames|combat]`
+  (the first two are new: chat lines that help the owner's notes), the notes `behind`, `group` and `popup`.
+  `tools/check_probe.py` refuses any measure of a plate, a position of somebody else and a coordinate kept, with 37 broken
+  copies of the file; P19 and P20 no longer ask during each other's trial. Guide and release checklist §3. Run against a
+  throwaway mock client (every case listed above). Not run in the game.
 
 ### M22.3 — The direction indicator
 - Branch: `step/m22-3-direction`
@@ -110,15 +121,17 @@ not feasible* note and its switch is never created. If P20 later does (on `v0.23
 - Session: Sonnet, high
 - Depends on: M22.1, M21.3
 - Spec: SPEC-11 §12, §13; SPEC-02 §3.23; ADR 0021; SPEC-09 Q134, Q150
-- Scope: the switch `groupdistance` (off); the friendly questions of `Data/RangeBands.lua` (helpful spells, items,
+- Scope: the switch `groupdistance` (off); `Compat.Range.Member`, the only function that names `UnitPosition`: the band of a
+  **group member** in the open world, in the same instance, every value tested for secrecy, never any other unit (owner's
+  decision of 2026-12-13, SPEC-11 §12.3), asked first; the friendly questions of `Data/RangeBands.lua` (helpful spells, items,
   interaction; in combat the spells only, never `UnitInRange`, whose answer is secret); `Data/GroupRange.lua` (pure, 2 Hz);
   `Compat.RaidFrames.Collect` with the classic party frames on request; in Vigilwarden `UI/GroupRange.lua`, a small label
   overlaid on the game's party and raid frames (never touched), for healers and tanks, off by default; two settings and
   locale keys; the wiki. If P20 (run on `v0.23.0`) says *not feasible* in instances, the owner chooses before `v1.0.0`
   between the open world only and closing the part.
 - Done when:
-  - [ ] Each member's label is a band or *?*, never a number from `UnitPosition`; in combat no item or interaction
-    question reaches the game; the game's frames are only overlaid; the heatmap does not change.
+  - [ ] Each member's label is a band or *?*, never a number; `UnitPosition` reaches the game only for group members in the
+    open world and no coordinate or distance leaves `Compat`; in combat no item or interaction question reaches the game; the game's frames are only overlaid; the heatmap does not change.
 - Tests: `test_group_distance.lua` and the additions of SPEC-11 §13.4 (`test_range_bands.lua`, `test_heatmap.lua`).
 - Real client: P20; the labels in a dungeon and a raid, as a healer.
 
