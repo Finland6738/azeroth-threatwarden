@@ -196,7 +196,7 @@ the choice of the colour of what is on. The one before it, `v0.21.0`, brought Vi
 to enemies built from the game's range answers
 ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Milestones M1 to M22 are built
 and released, and the M0 probe is written. Next on the roadmap is `v0.23.0`: a chat message to your
-group when you are crowd controlled and an alert for damaging ground pools (M24, both off by default; the announcement is built, the alert is specified), then a
+group when you are crowd controlled and an alert for damaging ground pools (M24, both off by default; the announcement is built, and of the alert only the data so far), then a
 Settings switch for every feature (M23); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
 [changelog](CHANGELOG.md).
 

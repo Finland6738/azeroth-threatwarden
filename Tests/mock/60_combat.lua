@@ -3,7 +3,7 @@
 -- Imitates: InCombatLockdown, C_RestrictedActions.InCombatLockdown and IsAddOnRestrictionActive,
 -- Enum.AddOnRestrictionType, C_CombatLog.IsCombatLogRestricted, C_DamageMeter.IsDamageMeterAvailable, IsInInstance,
 -- GetInstanceInfo, GetRealZoneText, and the events PLAYER_REGEN_DISABLED, PLAYER_REGEN_ENABLED, ADDON_RESTRICTION_STATE_CHANGED,
--- ENCOUNTER_START, ENCOUNTER_END.
+-- ENCOUNTER_START, ENCOUNTER_END, UNIT_COMBAT.
 -- Dump (../WoW-Addons/docs/api.json, build 70170): systems RestrictedActions, CombatLog, DamageMeter, Instance, Unit,
 -- EncounterInfo, ZoneScript (GetRealZoneText); InCombatLockdown is in `globals`. The values of Enum.AddOnRestrictionType and
 -- Enum.AddOnRestrictionState are not in the dump (P11): the ones below are the retail names and are **invented** for
@@ -15,6 +15,9 @@
 --   Mock.combat.SetRestriction("Encounter", true)
 --   Mock.combat.StartEncounter(101, "Test Boss", 1, 5) / Mock.combat.EndEncounter(true)
 --   Mock.instance.Set{ type = "party", difficultyID = 1, maxPlayers = 5, id = 36 }   -- nil leaves the instance
+--   Mock.combat.Hit{ school = 4 }          -- UNIT_COMBAT(unit, event, flagText, amount, schoolMask) of a hit on the
+--       player: unit ("player"), event ("WOUND"), flag (""), school (the mask, 4 is fire), amount. Each may be "secret"
+--       or "nil" or any value; the amount is secret unless given, as in the client's documentation: any use of it raises
 --   Mock.instance.SetZone("Elwynn Forest")   -- the zone's name (GetRealZoneText); nil gives "" as the client does
 local Mock = ...
 local W = Mock.world
@@ -28,6 +31,20 @@ Enum.AddOnRestrictionType = { Combat = 0, Encounter = 1, ChallengeMode = 2, PvPM
 Enum.AddOnRestrictionState = { Inactive = 0, Activating = 1, Active = 2 }
 
 function combat.InCombat() return state.inCombat end
+
+local HIT = { unit = "player", event = "WOUND", flag = "", school = 4, amount = "secret" }
+local HIT_KIND = { unit = "string", event = "string", flag = "string", school = "number", amount = "number" }
+
+function combat.Hit(def)
+	local args = {}
+	for name, default in pairs(HIT) do
+		local v = def and def[name]
+		if v == nil then v = default end
+		if v == "secret" then v = Mock.Secret(HIT_KIND[name]) elseif v == "nil" then v = nil end
+		args[name] = v
+	end
+	Mock.Fire("UNIT_COMBAT", args.unit, args.event, args.flag, args.amount, args.school)
+end
 
 function combat.Enter(...)
 	for _, key in ipairs({ "player", ... }) do

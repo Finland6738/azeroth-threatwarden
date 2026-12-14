@@ -36,7 +36,7 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "on: accessibility, aggrolost, alertflash, alerts, analytics, clicktarget, coach, coachpet, cursorthreat, "
 			.. "direction, explain, export, groupdistance, heatmap, monitor, multitarget, profiles, proximity, rangebands, recording, "
 			.. "replay, reports, restguard, rolesignals, timeline, vigilwarden, zeroclutter")
-		contains(text, "off: callicons, ccannounce, classadvice, coachflee, plates, platethreat, preaggro, tactics, timetopull")
+		contains(text, "off: callicons, ccannounce, classadvice, coachflee, plates, platethreat, poolalert, preaggro, tactics, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()

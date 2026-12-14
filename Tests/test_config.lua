@@ -34,7 +34,7 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 		deepEq(AzerothThreatwardenDB.corrupt, {})
 		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
 			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 },
-			mobs = { window = false, shown = false, autoHeight = true }, settings = {}, vigil = {} })
+			mobs = { window = false, shown = false, autoHeight = true }, settings = {}, vigil = { pool = {} } })
 		isNil(C():Get("char.ui.pos"), "the window starts at the centre")
 		eq(#C().issues, 0)
 		falsy(C():IsReadOnly())
@@ -2003,7 +2003,7 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 		cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false },
 		proximity = { enabled = false, solo = false, offset = 0, sound = false, ghost = true },
 		rest = { enabled = true, inns = false }, click = { enabled = true }, direction = { enabled = false, y = -180 },
-		group = { enabled = false, dps = false } }
+		group = { enabled = false, dps = false }, pool = { enabled = false, size = "medium" } }
 	local function saved(account) boot(function(M) M.saved = { AzerothThreatwardenDB = account } end) end
 
 	it("give a new installation every key, with its switch off, outside the role profiles, with no new schema", function()
@@ -2057,7 +2057,7 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 			cursor = { enabled = true, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = true },
 			proximity = { enabled = true, solo = false, offset = 0, sound = false, ghost = false },
 			rest = { enabled = true, inns = true }, click = { enabled = true }, direction = { enabled = false, y = -180 },
-			group = { enabled = false, dps = false } })
+			group = { enabled = false, dps = false }, pool = ON.pool })
 		eq(#C().issues, 15)
 	end)
 
@@ -2113,8 +2113,8 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 				cursor = { enabled = true, x = 2, y = 4, size = 10, opacity = 50 }, flash = { enabled = true } } } })
 			deepEq(C():Get(ALL), { enabled = false, explain = { enabled = false },
 				cursor = { enabled = true, x = 2, y = 4, size = 10, opacity = 50 }, flash = { enabled = true },
-				proximity = ON.proximity, rest = ON.rest, click = ON.click, direction = ON.direction, group = ON.group },
-				"schema " .. schema)
+				proximity = ON.proximity, rest = ON.rest, click = ON.click, direction = ON.direction, group = ON.group,
+				pool = ON.pool }, "schema " .. schema)
 			eq(#C().issues, 0)
 		end
 	end)
@@ -2207,5 +2207,63 @@ describe("the keys of the crowd control announcement (M24.3, SPEC-02 §3.25)", f
 		truthy(C():ResetSettings())
 		deepEq(C():Get(ALL), ON)
 		deepEq(C().ANNOUNCE_DEFAULTS, ON)
+	end)
+end)
+
+describe("the keys of the pool alert (M24.5, SPEC-02 §3.25)", function()
+	local ALL = "account.settings.vigil.pool"
+	local POS_PATH = "char.ui.vigil.pool.pos"
+	local OFF = { enabled = false, size = "medium" }
+	local POS = { point = "CENTER", relativePoint = "CENTER", x = -40, y = 200 }
+	local function saved(account, char)
+		boot(function(M) M.saved = { AzerothThreatwardenDB = account, AzerothThreatwardenCharDB = char } end)
+	end
+
+	it("give a new installation the alert off at the medium size and no place, with the switch off, no new schema", function()
+		eq(Mock.ns.Features.On("poolalert"), false)
+		eq(C().SCHEMAS.account, 9)
+		deepEq(C():Get(ALL), OFF)
+		deepEq(C().VIGIL_DEFAULTS.pool, OFF)
+		isNil(C():Get(POS_PATH))
+		eq(#C().issues, 0)
+		for _, key in ipairs(C().PROFILE_KEYS) do falsy(key:find("^vigil"), key) end
+	end)
+
+	it("are added to data without them, every saved choice kept", function()
+		saved({ schema = 9, settings = { vigil = { enabled = false, cursor = { size = 20 } } } },
+			{ schema = 3, ui = { vigil = { pos = POS } } })
+		deepEq(C():Get(ALL), OFF)
+		eq(C():Get("account.settings.vigil.enabled"), false)
+		eq(C():Get("account.settings.vigil.cursor.size"), 20)
+		deepEq(C():Get("char.ui.vigil.pos"), POS)
+		isNil(C():Get(POS_PATH))
+		eq(#C().issues, 0)
+	end)
+
+	it("go back to off and medium when damaged, and a damaged place is dropped", function()
+		saved({ schema = 9, settings = { vigil = { pool = { enabled = "yes", size = "huge" } } } },
+			{ schema = 3, ui = { vigil = { pool = { pos = "left" } } } })
+		deepEq(C():Get(ALL), OFF)
+		isNil(C():Get(POS_PATH))
+		eq(#C().issues, 3)
+		saved({ schema = 9, settings = { vigil = { pool = true } } }, { schema = 3, ui = { vigil = { pool = 5 } } })
+		deepEq(C():Get(ALL), OFF)
+		isNil(C():Get(POS_PATH))
+	end)
+
+	it("take only their own values, survive a reload and go back with Reset settings, the place staying", function()
+		for _, bad in ipairs({ 1, "true" }) do falsy(C():Set(ALL .. ".enabled", bad)) end
+		for _, bad in ipairs({ "huge", "Medium", 1, true }) do falsy(C():Set(ALL .. ".size", bad), tostring(bad)) end
+		falsy(C():Set(ALL, {}), "a container")
+		falsy(C():Set(POS_PATH, { point = "NOWHERE" }))
+		truthy(C():Set(ALL .. ".enabled", true))
+		truthy(C():Set(ALL .. ".size", "large"))
+		truthy(C():Set(POS_PATH, POS))
+		Mock.Reload()
+		deepEq(C():Get(ALL), { enabled = true, size = "large" })
+		deepEq(C():Get(POS_PATH), POS)
+		truthy(C():ResetSettings())
+		deepEq(C():Get(ALL), OFF)
+		deepEq(C():Get(POS_PATH), POS, "a place is per character: Reset settings does not move windows")
 	end)
 end)

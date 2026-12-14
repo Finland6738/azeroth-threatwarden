@@ -19,10 +19,10 @@ local function A() return AzerothThreatwarden end
 -- `vigilwarden`, `explain`, `cursorthreat`, `alertflash` (M20), `rangebands`, `proximity`, `restguard` and `clicktarget`
 -- (M21) are on from v0.21.0 (M21.R, SPEC-09 Q151), before the answer of P19. `coachflee` stays off until P16 gives the
 -- number of *humanoid*. `direction` (M22.3) and `groupdistance` (M22.4) are on from v0.22.0 (M22.R, SPEC-09 Q151), before the answer of P20.
--- `ccannounce` (M24.3) stays off until M23.R.
+-- `ccannounce` (M24.3) and `poolalert` (M24.5) stay off until M23.R.
 local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "ccannounce", "classadvice", "clicktarget", "coach", "coachflee", "coachpet", "cursorthreat", "direction", "explain", "export", "groupdistance", "heatmap",
 	"monitor", "multitarget",
-	"plates", "platethreat", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "restguard", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
+	"plates", "platethreat", "poolalert", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "restguard", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true, coachpet = true, vigilwarden = true, explain = true,
@@ -75,6 +75,15 @@ describe("the feature switches in the shipped code", function()
 		Features.groupdistance, Features.vigilwarden, Features.rangebands = true, true, true
 	end)
 
+	it("let the pool alert work only with Vigilwarden (SPEC-12 §3.1)", function()
+		local Features = A().Features
+		for n = 0, 3 do
+			Features.poolalert, Features.vigilwarden = n % 2 == 1, n >= 2
+			eq(Features.PoolAlert(), n == 3, n)
+		end
+		Features.poolalert, Features.vigilwarden = false, true
+	end)
+
 	it("answer false for a name without a switch", function()
 		eq(A().Features.On("unknown"), false)
 		eq(A().Features.On(nil), false)
@@ -88,7 +97,7 @@ describe("a part that is switched off", function()
 		"NAME_PLATE_UNIT_REMOVED", "NAME_PLATE_CREATED", "UNIT_FACTION", "UNIT_CLASSIFICATION_CHANGED", "UNIT_HEALTH",
 		"RAID_TARGET_UPDATE", "SPELLS_CHANGED", "LEARNED_SPELL_IN_SKILL_LINE", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE",
 		"SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE", "UPDATE_SHAPESHIFT_FORM", "LOSS_OF_CONTROL_ADDED",
-		"LOSS_OF_CONTROL_UPDATE" }
+		"LOSS_OF_CONTROL_UPDATE", "UNIT_COMBAT" }
 
 	before_boot(function(M)
 		M.features = { monitor = false, alerts = false, coach = false, recording = false, reports = false,
@@ -96,7 +105,7 @@ describe("a part that is switched off", function()
 			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false, timetopull = false,
 			rolesignals = false, plates = false, preaggro = false, platethreat = false, classadvice = false, coachpet = false,
 			vigilwarden = false, explain = false, cursorthreat = false, alertflash = false, rangebands = false,
-			proximity = false, restguard = false, clicktarget = false, direction = false, groupdistance = false, ccannounce = false }
+			proximity = false, restguard = false, clicktarget = false, direction = false, groupdistance = false, ccannounce = false, poolalert = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()

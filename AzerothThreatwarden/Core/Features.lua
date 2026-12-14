@@ -115,6 +115,11 @@
 --                    also needs the player's own setting (settings.announce.enabled, off); off, no game event, no read, no
 --                    message and no section of /atw debug; the keys settings.announce.* exist anyway
 --                    M24.3 (its card M24.4), off until M23.R
+--   poolalert        the ground pool alert (SPEC-12 §2, ADR 0003): Data/PoolWatch.lua, hits of one magic school that follow
+--                    one another closely, as a hypothesis; from M24.6 the window of Vigilwarden. Effective only with
+--                    `vigilwarden` (Features.PoolAlert), and it also needs the player's own setting
+--                    (settings.vigil.pool.enabled, off); off, no game event, no read and no section of /atw debug; the keys
+--                    exist anyway   M24.5 (its window M24.6), off until M23.R
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -156,6 +161,7 @@ local Features = {
 	direction = true,
 	groupdistance = true,
 	ccannounce = false,
+	poolalert = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
@@ -198,6 +204,11 @@ end
 -- `rangebands` (SPEC-11 §13.1).
 function Features.GroupDistance()
 	return Features.groupdistance == true and Features.vigilwarden == true and Features.rangebands == true
+end
+
+-- True while the pool alert is switched on: `poolalert` together with `vigilwarden` (SPEC-12 §3.1).
+function Features.PoolAlert()
+	return Features.poolalert == true and Features.vigilwarden == true
 end
 
 -- True while call icons are switched on: `callicons` together with `plates` and `platethreat` (SPEC-10 §16.11, CI-09).

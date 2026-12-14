@@ -18,7 +18,7 @@
 --                                               view = { minimal, focus, strip },
 --                                               signals = { otherMob, spread, drop },
 --                                               advice = { enabled, drop, lower, taunt, protect },
---                                               vigil = { enabled, explain, cursor, flash, proximity, rest, click, direction, group },
+--                                               vigil = { enabled, explain, cursor, flash, proximity, rest, click, direction, group, pool },
 --                                               announce = { enabled, channel } },
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
@@ -277,11 +277,15 @@ Config.PLATES_DEFAULTS = { enabled = true, cast = true, size = "medium", level =
 -- settings with a table inside a table: the defaults are copied in depth, never handed out (Config.Copy).
 Config.VIGIL = { x = { min = -100, max = 100 }, y = { min = -100, max = 100 }, size = { min = 8, max = 24 },
 	opacity = { min = 30, max = 100 }, offset = { min = -10, max = 10 }, height = { min = -320, max = -80 } }
+-- The pool alert (M24.5, SPEC-12 §2.6, SPEC-02 §3.25): on or off and the size of its window (M24.6); its place is per
+-- character (char.ui.vigil.pool.pos). Written with the `poolalert` switch off too.
+Config.POOL_SIZES = { "small", "medium", "large" }
 Config.VIGIL_DEFAULTS = { enabled = true, explain = { enabled = true },
 	cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false },
 	proximity = { enabled = false, solo = false, offset = 0, sound = false, ghost = true },
 	rest = { enabled = true, inns = false }, click = { enabled = true },
-	direction = { enabled = false, y = -180 }, group = { enabled = false, dps = false } }
+	direction = { enabled = false, y = -180 }, group = { enabled = false, dps = false },
+	pool = { enabled = false, size = "medium" } }
 -- The crowd control announcement (M24.3, SPEC-12 §1.8, SPEC-02 §3.25; ADR 0033): whether the addon writes one chat message
 -- for each crowd control the player suffers, off until the player asks, and where ("say" only inside instances,
 -- Data/ControlNotice.lua). Per account and never in the role profiles: a change of role must not start writing to others.
@@ -365,7 +369,7 @@ Config.defaults = {
 			-- the replay window (schema 2, SPEC-02 §3.9): pos and size nil until moved or resized
 			replay = { speed = 1 },
 			mobs = {},                -- filled from MOBWINDOW_DEFAULTS below (M11.1b); pos and size nil until moved
-			vigil = {},               -- Vigilwarden's proximity panel (M21.5, SPEC-02 §3.22): pos nil until moved
+			vigil = { pool = {} },    -- Vigilwarden's panel (M21.5, SPEC-02 §3.22) and pool window (§3.25): pos nil until moved
 			settings = {},            -- the Settings window (M11.1c): pos and size nil until moved or resized
 		},
 		-- the profile of this character (schema 3, M8.2): active nil until the first choice, role nil until a role chose
@@ -620,6 +624,9 @@ Config.rules = {
 	["account.settings.vigil.group"] = { type = "table", container = true },
 	["account.settings.vigil.group.enabled"] = { type = "boolean" },
 	["account.settings.vigil.group.dps"] = { type = "boolean" },
+	["account.settings.vigil.pool"] = { type = "table", container = true },
+	["account.settings.vigil.pool.enabled"] = { type = "boolean" },
+	["account.settings.vigil.pool.size"] = { type = "string", enum = Config.POOL_SIZES },
 	["account.settings.announce"] = { type = "table", container = true },
 	["account.settings.announce.enabled"] = { type = "boolean" },
 	["account.settings.announce.channel"] = { type = "string", enum = Config.ANNOUNCE_CHANNELS },
@@ -661,6 +668,8 @@ Config.rules = {
 	["char.ui.mobs.size"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("mobs") },
 	["char.ui.vigil"] = { type = "table", container = true },
 	["char.ui.vigil.pos"] = { type = "table", optional = true, validate = Config.IsPos },
+	["char.ui.vigil.pool"] = { type = "table", container = true },
+	["char.ui.vigil.pool.pos"] = { type = "table", optional = true, validate = Config.IsPos },
 	["char.ui.settings"] = { type = "table", container = true },
 	["char.ui.settings.pos"] = { type = "table", optional = true, validate = Config.IsPos },
 	["char.ui.settings.size"] = { type = "table", optional = true, validate = Config.IsSize, fix = sizeFixer("settings") },

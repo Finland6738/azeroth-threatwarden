@@ -18,8 +18,8 @@ before_boot(function(M)
 		-- Plateswarden, so that it counts its card with the plate mark of the proximity and its redraw (M21.6)
 		plates = true, vigilwarden = true, explain = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
 		restguard = true, clicktarget = true, direction = true, groupdistance = true,
-		-- the crowd control announcement (M24.3): its keys are reset with the others
-		ccannounce = true }
+		-- the crowd control announcement (M24.3) and the pool alert (M24.5): their keys are reset with the others
+		ccannounce = true, poolalert = true }
 	local units = {}
 	for i = 1, 40 do units[i] = "raid" .. i end
 	M.raidFrames.Raid(units, true)
@@ -280,7 +280,8 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 				{ "cursor.size", 16 }, { "cursor.opacity", 50 }, { "flash.enabled", true }, { "proximity.enabled", true },
 				{ "proximity.solo", true }, { "proximity.offset", 3 }, { "proximity.sound", true }, { "proximity.ghost", false },
 				{ "rest.enabled", false }, { "rest.inns", true }, { "click.enabled", false }, { "direction.enabled", true },
-				{ "direction.y", -250 }, { "group.enabled", true }, { "group.dps", true } }
+				{ "direction.y", -250 }, { "group.enabled", true }, { "group.dps", true }, { "pool.enabled", true },
+				{ "pool.size", "large" } }
 			-- and once more from the button itself, which saves through the profiles and draws the page again
 			for _, case in ipairs({ { false }, { true }, { false, true }, { true, true } }) do
 				local moduleOff, button = case[1], case[2]

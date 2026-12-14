@@ -709,7 +709,7 @@ le sue, anche con l'interruttore spento, e solo dopo che M24.2 ha abbassato il c
 | `settings.vigil.pool.enabled` | booleano | `false` | — | l'allarme pozza |
 | `settings.vigil.pool.size` | stringa | `"medium"` | enum `small`, `medium`, `large` | la grandezza della finestra |
 | `char.ui.vigil.pool` | tabella | `{}` | — | (M24.5) |
-| `char.ui.vigil.pool.pos` | posizione | nessuno | come `char.ui.vigil.pos` (§3.22) | il centro della finestra; `/atw reset` e *Posizione iniziale* la tolgono |
+| `char.ui.vigil.pool.pos` | posizione | nessuno | come `char.ui.vigil.pos` (§3.22) | il centro della finestra; `/atw reset` e *Posizione iniziale* la tolgono (M24.6; la chiave è di M24.5) |
 
 - Non si salvano: i controlli subìti, i messaggi mandati, i colpi, le scuole, lo sblocco della finestra.
 

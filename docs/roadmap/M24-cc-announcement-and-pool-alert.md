@@ -12,7 +12,8 @@ and none where the chat is closed, and one alert for each run of hits; no secret
 else ever reaches the chat; with the options or the switches off neither costs anything. No budget is raised.
 
 *State (2026-12-14): specified (M24.1); *Reset settings* cheaper (M24.2); the announcement's data and chat built behind
-`ccannounce`, off (M24.3), and its card (M24.4). The pool alert is not built.*
+`ccannounce`, off (M24.3), and its card (M24.4); the pool alert's data built behind `poolalert`, off (M24.5). The alert's
+window and card are not built.*
 
 | Part | Verdict of M24.1 |
 |---|---|
@@ -134,10 +135,16 @@ before), and every step that adds a setting keeps it. Turning the plates on with
   end, the unread hits; the event `POOL_ALERT_CHANGED`; the keys `settings.vigil.pool.*` and `char.ui.vigil.pool`; the debug
   section; the mock client's `UNIT_COMBAT`.
 - Done when:
-  - [ ] Every row of the table of SPEC-12 §2.2 gives its answer; physical hits never count; the amount is never touched; a
+  - [x] Every row of the table of SPEC-12 §2.2 gives its answer; physical hits never count; the amount is never touched; a
     secret argument is no hit; nothing is registered with the part off; an event costs at most 400 instructions and 0 bytes.
 - Tests: `test_pool_watch.lua` and the additions of SPEC-12 §3.3.
-- Real client: the counters of `/atw debug` in a pool, under a poison, against a caster and against melee mobs.
+- Real client: the counters of `/atw debug` in a pool, under a poison, against a caster and against melee mobs; how a hit
+  fully absorbed by a shield and a fully resisted one arrive.
+- *Done (2026-12-14):* `Data/PoolWatch.lua`, the switch and `Features.PoolAlert`, three keys, the *Pool alert* debug
+  section, `Mock.combat.Hit`. An event costs at most 398 instructions and 0 bytes (measured without the cost of the
+  client's own functions), a step 276, *Reset settings* 712 000 of 880 000. What is visible (the Bus event, the tick)
+  comes on the next frame, never inside the combat event; SPEC-12 §2.2 made more precise towards saying less (*Hits
+  stopped* goes at a new hit and is skipped when another run is still alive). Not verified in the game.
 
 ### M24.6 — The pool alert: window and card
 - Branch: `step/m24-6-pool-alert`

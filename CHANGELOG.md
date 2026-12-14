@@ -33,6 +33,14 @@ All notable changes to this project are documented here. The format follows
   25 languages (machine-translated). The texts that said *nothing is posted in chat* or *nothing leaves your computer*
   (About page, TOC notes, README, manual, CurseForge page, architecture) now name the one exception. Not verified in
   game.
+- M24.5: **the ground pool alert, its data only** (no window and no setting on screen yet: M24.6), behind the new
+  `poolalert` switch (**off**) and, later, the player's own option (off). Hits of the same magic school that follow one
+  another closely (the third, each at most 2.3 s after the one before) raise an alert that ends about 2 s after the last
+  one. It is a **hypothesis**: the game gives neither what hit the player nor where a pool is, and the amount of a hit is
+  secret and is never looked at. Physical hits, heals, dodges, misses, resists and immunities never count; a secret or
+  strange value is no hit. Nothing is listened to unless the switch, the option and Vigilwarden are all on, nor in the
+  demo; an event costs at most 398 Lua instructions and 0 bytes, and nothing runs without an alert. A *Pool alert*
+  section in `/atw debug`, three saved keys (no new schema). No sound, no chat. Not verified in game.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw

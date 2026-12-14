@@ -841,3 +841,38 @@ describe("the proximity (M21.4, SPEC-11 PX-01, RB-02, VW-04; ADR 0031)", functio
 		end
 	end)
 end)
+
+-- The pool alert (M24.5, SPEC-12 §2; ADR 0003): a hypothesis from the kind and the school of a hit. The amount is secret
+-- and is never named; the only game event of hits is heard by Data/PoolWatch.lua, through Compat.UnitEvent.
+describe("the pool alert (M24.5, SPEC-12 §2.3)", function()
+	local POOL = ADDON .. "Data/PoolWatch.lua"
+
+	it("Data/PoolWatch.lua is loaded, names no game API, makes no frame and reads no name", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		truthy(files[POOL])
+		local source = Mock.ReadSource(POOL)
+		deepEq(violations("Data/PoolWatch.lua", source, gameNames(), false), {})
+		local code = codeOnly(source)
+		for _, name in ipairs({ "CreateFrame", "OnUpdate", "SetScript", "UnitName", "UnitGUID", "COMBAT_LOG", "C_UnitAuras",
+			"C_Spell", "spellID", "SavedVariables", "Config:Set", "ALERT_RAISED", "STATE_CHANGED", "PlaySound", "Compat.Chat",
+			"FlashClientIcon", "DANGER" }) do
+			falsy(code:find(name, 1, true), name)
+		end
+	end)
+
+	it("never names the amount: it comes into the listener and goes nowhere", function()
+		local code = codeOnly(Mock.ReadSource(POOL), true)
+		falsy(code:lower():find("amount", 1, true))
+		truthy(code:find("local function onCombat(unit, kind, _, _, schoolMask)", 1, true))
+		truthy(code:find("PoolWatch.Hit(kind, schoolMask, Compat.Now())", 1, true), "only the kind and the school go on")
+	end)
+
+	it("is the only one that hears the hits of the player", function()
+		for _, file in ipairs(addonFiles()) do
+			if file ~= POOL then
+				falsy(codeOnly(Mock.ReadSource(file), true):find("UNIT_COMBAT", 1, true), file .. " names UNIT_COMBAT")
+			end
+		end
+	end)
+end)

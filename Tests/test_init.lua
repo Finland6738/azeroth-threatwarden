@@ -58,6 +58,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/RangeBands.lua",
 			"AzerothThreatwarden/Data/Proximity.lua", "AzerothThreatwarden/Data/Direction.lua",
 			"AzerothThreatwarden/Data/GroupRange.lua", "AzerothThreatwarden/Data/ControlNotice.lua",
+			"AzerothThreatwarden/Data/PoolWatch.lua",
 			"AzerothThreatwarden/Data/Abilities.lua", "AzerothThreatwarden/Data/AbilityBook.lua",
 			"AzerothThreatwarden/Data/CastWatch.lua",
 			"AzerothThreatwarden/Data/Alerts.lua", "AzerothThreatwarden/Data/CoachSigns.lua", "AzerothThreatwarden/Data/CoachRules.lua",

@@ -2180,6 +2180,21 @@ describe("an event for one unit (Compat.UnitEvent, M24.3, SPEC-12 §1.7)", funct
 		eq(seen[3].n, 2)
 	end)
 
+	it("delivers UNIT_COMBAT of the player alone, the five arguments as the game gives them (M24.5)", function()
+		local seen = {}
+		deepEq({ C().UnitEvent("UNIT_COMBAT", "player", function(...) seen[#seen + 1] = { n = select("#", ...), ... } end) },
+			{ true })
+		Mock.combat.Hit({ unit = "target" })
+		Mock.combat.Hit()
+		eq(#seen, 1)
+		local args = seen[1]
+		eq(args.n, 5)
+		deepEq({ args[1], args[2], args[3], args[5] }, { "player", "WOUND", "", 4 })
+		truthy(issecretvalue(args[4]), "the amount is a secret, handed on as it was")
+		deepEq({ C().UnitEvent("UNIT_COMBAT", "player", nil) }, { true })
+		eq(Mock.Listeners("UNIT_COMBAT"), 0)
+	end)
+
 	it("has one listener per event, and lets go of it", function()
 		local a, b, other = 0, 0, 0
 		C().UnitEvent(EVENT, "player", function() a = a + 1 end)

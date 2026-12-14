@@ -1,8 +1,8 @@
 # SPEC-12: L'annuncio del controllo e l'allarme pozza
 
 - Stato: **Bozza** (2026-12-14), completata in **M24.1**. Costruito l'**annuncio** (§1): i dati e la chat in **M24.3**, la
-  card in **M24.4**, dietro l'interruttore spento `ccannounce`; l'allarme pozza è di M24.5 e M24.6. Nulla è provato nel
-  gioco.
+  card in **M24.4**, dietro l'interruttore spento `ccannounce`. Dell'**allarme pozza** (§2) sono costruiti i dati
+  (**M24.5**, dietro l'interruttore spento `poolalert`); la finestra e la card sono di M24.6. Nulla è provato nel gioco.
 - Origine: due funzioni approvate dal proprietario il 2026-12-14 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)
   D71). Le sue decisioni sono in §0 e non si riaprono; ciò che resta da chiedergli è in
   [SPEC-09 Q154–Q156](SPEC-09-risks-open-questions.md), rischio R26.
@@ -255,15 +255,23 @@ Con questa card i testi dell'addon che dicevano *nulla esce dal computer* (`ABOU
 - **PW-02** MUST: mai il rosso di DANGER, né un token `state-*`: il colore è `warn`.
 - **PW-03** MUST: **conta** un colpo con `event` uguale a `WOUND`, sul `player`, con la scuola leggibile e senza il fisico.
   Non contano: il fisico (il corpo a corpo, le frecce, le cadute) anche mescolato, le cure, gli schivati, i mancati, i
-  resistiti e gli immuni. Un colpo **assorbito** conta: lo scudo non toglie la pozza.
+  resistiti e gli immuni. Un colpo **assorbito** conta: lo scudo non toglie la pozza. *Precisato in M24.5*: conta il genere
+  `WOUND` **qualunque sia `flagText`**, che non si guarda: così conta un colpo assorbito, ma anche uno resistito che il
+  gioco mandasse come `WOUND` (una resistenza parziale è un colpo, e senza la quantità non si distingue dalla totale). I
+  generi `ABSORB` e `RESIST` non contano. Quale dei due il gioco usi per un assorbimento totale si vede solo lì (§4).
 - **PW-04** MUST: un argomento segreto, `nil` o strano vale *nessun colpo* e si conta come non letto. Se il gioco li
   nascondesse tutti l'allarme non comparirebbe mai, e la card lo dice dopo **20** colpi non letti di fila
   (`VIGIL_POOL_UNREAD`).
 - **PW-05** MUST: l'allarme sale al **terzo** colpo della **stessa scuola**, ognuno a non più di **2,3 s** dal precedente
   (`PoolWatch.HITS`, `PoolWatch.GAP`). Due colpi entro **0,25 s** (`PoolWatch.SAME`) sono uno solo. È la domanda
-  [Q156](SPEC-09-risks-open-questions.md).
+  [Q156](SPEC-09-risks-open-questions.md). *Precisato in M24.5*: l'ora del colpo doppio è quella del **primo**, così una
+  cadenza molto fitta (ogni 0,2 s) non resta un colpo solo per sempre. Senza l'orologio del gioco non si somma nulla.
 - **PW-06** MUST: finisce dopo `GAP` senza colpi di quella scuola: *Colpi finiti* per **1,5 s** (`PoolWatch.CALM`), poi
-  svanisce. Non dice mai *sicuro*, *salvo* o *fuori dalla pozza*.
+  svanisce. Non dice mai *sicuro*, *salvo* o *fuori dalla pozza*. *Precisato in M24.5*, sempre per non dire il falso: se
+  alla fine c'è un'altra serie ancora viva, la finestra passa a quella **senza** *Colpi finiti*; un colpo che conta, di
+  qualunque scuola, **toglie subito** *Colpi finiti* (*nessun nuovo colpo* non sarebbe più vero) senza bisogno di arrivare a
+  tre; per la stessa ragione *Colpi finiti* non compare se un colpo che conta è arrivato negli ultimi `GAP`, o se è il colpo
+  stesso a trovare la serie già finita: la finestra va via. Un colpo fisico, una cura o un colpo non letto non lo tolgono.
 - **PW-07** MUST: nessun suono, nulla in chat, nessun lampeggio dell'icona, nulla nelle registrazioni, nessun rapporto con
   `/atw mute`, che è degli avvisi della threat.
 - **PW-08** MUST: bloccata, la finestra **non prende il mouse**; non è protetta, non è ancorata ad altro che `UIParent`, non
@@ -289,24 +297,44 @@ Nessun frame; l'evento arriva da `Compat.UnitEvent("UNIT_COMBAT", "player", …)
 
 | Funzione | Che cosa dà |
 |---|---|
-| `PoolWatch.Want(id, on)` | accende e spegne l'ascolto (`alert`, la parte del modulo); rifiutato con l'interruttore spento |
-| `PoolWatch.Hit(kind, schoolMask, now)` | il calcolo, provabile da solo; la quantità e `flagText` non entrano |
-| `PoolWatch.State()` | `up`, `calm` o `nil`; la scuola; i colpi di fila |
-| `PoolWatch.Unread()` | quanti colpi di fila non si sono potuti leggere |
+| `PoolWatch.Want(id, on)` | il consumatore (`alert`, la parte del modulo) chiede l'allarme o lo lascia; rifiutato con l'interruttore spento |
+| `PoolWatch.Listening()` | se ora gli eventi del gioco sono registrati |
+| `PoolWatch.Reason()` | `client` (il gioco non registra l'evento) o `nil`, per la card |
+| `PoolWatch.Hit(kind, schoolMask, now)` | il calcolo, provabile da solo; la quantità e `flagText` non entrano; `true` quando ha contato un colpo nuovo |
+| `PoolWatch.State()` | `up`, `calm` o `nil`; la scuola (`nil` senza allarme); i colpi di fila, quelli veri (anche oltre 6) |
+| `PoolWatch.Unread()` | quanti colpi di fila non si sono potuti leggere; la card lo dice da `PoolWatch.UNREAD` (20) |
+| `PoolWatch.Step()` | il passo del tick (per i test) |
 
 - **Sette serie** fisse, una per scuola più `mixed` (una maschera con più scuole, senza il fisico): ognuna un contatore e
   l'ora dell'ultimo colpo; nessuna allocazione. L'allarme mostra la prima che sale e la tiene finché non finisce; poi la
   successiva, se è ancora viva.
-- **La fine** la trova un tick `pool` dello Scheduler a **5** al secondo, che vive solo con l'allarme su: senza pozze non
-  c'è nessun tick.
-- **Si azzera** quando il giocatore muore o è un fantasma, a un cambio di mondo, quando la parte si spegne. Lavora in
-  combattimento e **fuori**: una pozza resta anche dopo il mob. Nella demo non ascolta.
-- **Bus**: `POOL_ALERT_CHANGED(state, school, hits)`, a ogni cambio di stato e a ogni colpo che conta con l'allarme su; `state`
-  è `up`, `calm` o `nil`, `school` una parola fissa, `hits` al più 6.
+- **La fine** la trova un tick `pool` dello Scheduler a **5** al secondo, che vive solo con la finestra da mostrare (`up` o
+  `calm`): senza pozze non c'è nessun tick.
+- **Quando ascolta** (M24.5): solo con un consumatore, l'interruttore (`Features.PoolAlert()`), `settings.vigil.pool.enabled`,
+  Vigilwarden che lavora (`Vigil.On()`), l'evento nel client e **fuori dalla demo**. Allora registra `UNIT_COMBAT` per il
+  `player` e `PLAYER_DEAD`; altrimenti nessuno dei due. Se il gioco rifiuta l'evento non riprova fino al `/reload`.
+- **Si azzera** quando il giocatore muore o è un fantasma, a un cambio di mondo, quando la parte si spegne: le serie e il
+  conto dei non letti. Lavora in combattimento e **fuori**: una pozza resta anche dopo il mob. La morte la dicono
+  `PLAYER_DEAD`, il passo del tick e la pubblicazione di un allarme appena salito (`UnitIsDeadOrGhost`); se il gioco non
+  risponde, l'allarme resta.
+- **I non letti** (PW-04): contano i colpi il cui genere non si legge e i `WOUND` la cui scuola non si legge. Li riporta a
+  zero un `WOUND` letto per intero; una cura o uno schivato non li toccano.
+- **Niente di visibile dentro l'evento** (M24.5): nell'evento di combattimento cambiano solo numeri; l'evento del Bus e il
+  tick partono **al fotogramma seguente** (un timer proprio, non `Scheduler.Frame`: un avviso non deve aspettare un report
+  in costruzione). `State()` cambia subito. Così M24.6 non disegna mai dentro l'evento. Un reset è detto subito, e ciò che
+  non è mai stato detto (salito e tolto nello stesso fotogramma) non viene ritirato.
+- **Bus**: `POOL_ALERT_CHANGED(state, school, hits)`, a ogni cambio di stato e a ogni colpo che conta **della scuola
+  mostrata** con l'allarme su; `state` è `up`, `calm` o `nil`, `school` una parola fissa, `hits` al più 6; senza allarme
+  `(nil, nil, 0)`. Per scrivere *6+* la finestra chiede `State()`, che dà il numero vero.
 - **`/atw debug`**, sezione *Pool alert*: *on · hits 340 (physical 300, other kind 12, unread 0) · alerts 4 · school fire ·
-  longest run 9*.
+  longest run 9*. Al posto di *on*: *off (client)*, *off (setting)*, *off (vigilwarden)*, *off (demo)*, *off (no consumer)*.
+  `hits` sono tutti i colpi arrivati, `school` l'ultima scuola che ha fatto salire un allarme (*none* prima).
 - **Costo**: un evento al più **400** istruzioni e **0 byte**; un tick al più 300; un disegno al più **6 000**. Sono gli eventi
   del solo giocatore: anche in un raid da 40 qualche decina al secondo nel caso peggiore, meno di 20 000 istruzioni.
+  Misurato in M24.5: **398** il colpo che fa salire l'allarme (il peggiore), 333 un colpo con l'allarme su, 269 uno fisico,
+  **276** il passo più pesante, 0 byte. Si misura il lavoro dell'addon: le funzioni del client (`GetTime`, `issecretvalue`, `type`…),
+  che nel gioco non costano istruzioni Lua, sono sostituite da quelle più corte possibili; con quelle del client finto,
+  scritte in Lua, lo stesso colpo costa circa il doppio.
 
 ### 2.4 La finestra (`UI/PoolAlert.lua`, in Vigilwarden, M24.6)
 
@@ -405,7 +433,7 @@ esistono comunque. L'annuncio non dipende né dagli avvisi né dal Coach.
 
 | Budget | Oggi | Che cosa aggiunge M24 |
 |---|---|---|
-| *Reset settings* con il replay aperto (ARC-07) | **704 000** di **880 000**, il suo limite (M24.3, con le due chiavi dell'annuncio cambiate; 700 000 in M24.2, prima 977 000, e 1 191 000 dal pulsante) | quattro chiavi nuove, due già in M24.3, e poi quelle di M23; il limite non si alza |
+| *Reset settings* con il replay aperto (ARC-07) | **712 000** di **880 000**, il suo limite (M24.5, con le quattro chiavi di M24 cambiate; 704 000 in M24.3, 700 000 in M24.2, prima 977 000, e 1 191 000 dal pulsante) | quattro chiavi nuove, due in M24.3 e due in M24.5, e poi quelle di M23; il limite non si alza |
 | le targhe accese con 40 mob | 439 000 di 440 000 | **nulla**: nessun pezzo di M24 ascolta le targhe, e nessuno step di M24 tocca il loro codice |
 | un tick del monitor ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)) | — | nulla |
 
@@ -463,6 +491,8 @@ costa circa 1 000, una cambiata 2 000–7 000).
 - Se il tipo, il tempo e la vita sono davvero sempre nascosti: lo dicono i conteggi di `/atw debug`.
 - Se il gruppo riceve il messaggio, se *dire* passa nelle istanze, e se la chat è chiusa solo con i boss o in ogni dungeon.
 - Se `event` e `schoolMask` di `UNIT_COMBAT` si leggono ovunque, e quali colpi arrivano: i danni periodici, la lava, le cadute.
+- Come arriva un colpo tutto assorbito da uno scudo (`WOUND` o `ABSORB`) e uno tutto resistito (`RESIST` o `WOUND`): con
+  `ABSORB` l'allarme non salirebbe sotto uno scudo; con `WOUND` salirebbe anche per colpi resistiti (PW-03).
 - Quante volte l'allarme sbaglia in un dungeon vero.
 
 Le righe vanno nella checklist di M24 (M24.7), che si esegue sulla `v0.23.0`. Per l'annuncio **nessuna domanda del probe**,
