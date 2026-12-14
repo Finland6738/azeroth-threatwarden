@@ -1334,6 +1334,12 @@ describe("the signs Y1 and Y3 on the plates (M20.2)", function()
 		Mock.pet.Summon{ key = "wolf" }
 		Mock.Advance(3)
 		eq(PT().Of("nameplate2").adviceRule, "Y3")
+		Mock.ns.CoachSigns.OnPet = function() return false end   -- another one holds the mob now
+		Mock.Advance(1)
+		eq(PT().Of("nameplate2").adviceRule, false, "the advice leaves the plate, though nothing else of it changed")
+		Mock.ns.CoachSigns.OnPet = function() return "threat" end
+		Mock.Advance(1)
+		eq(PT().Of("nameplate2").adviceRule, "Y3")
 		Mock.pet.Dismiss()
 		Mock.Advance(3)
 		eq(PT().Of("nameplate2").adviceRule, false, "the pet is gone: the advice leaves the plate")

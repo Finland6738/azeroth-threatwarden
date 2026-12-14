@@ -197,6 +197,7 @@ local function makeSlots()
 		rec.mode, rec.reason, rec.isTanking, rec.situation, rec.scaledPercent = "none", false, false, false, false
 		rec.rawPercent, rec.rawThreat, rec.leadPercent, rec.leadSituation, rec.leadReason = false, false, false, false, false
 		local slot = { unit = list[i], index = i, rec = rec, advice = false, tool = false, adviceRule = false,
+			petKey = false, petAt = 0, petHow = false, signFlee = false, signPet = false,
 			ps = ns.CoachRules.NewState(), target = false, callValue = false, callIcon = false, callWhy = false,
 			callSince = 0 }
 		clearSlot(slot)
@@ -521,7 +522,6 @@ end
 -- `plates.advice` is on, the Coach is on: the switch and the setting; the Coach has no mute, SPEC-04 §1.5; the demo
 -- is not running), the strip's tip, and the thresholds.
 local adviceNow, stripTip, thrWarning, thrDanger = false, nil, 0, 0
-local signsNow = false   -- the signs Y1 and Y3 are judged on the plates too (a switch of M20 is on, CoachSigns.On)
 -- Which of the two is asked: Y1 with `coachflee`; Y3 with `coachpet` and only with a pet (without one no mob is on it,
 -- so no plate is asked).
 local fleeNow, petNow = false, false
@@ -535,13 +535,12 @@ local function readAdvice()
 		thrWarning, thrDanger = ns.ThreatState.Thresholds()
 		tacticsNow = Coach.TacticsOn ~= nil and Coach.TacticsOn()
 		local Signs = ns.CoachSigns
-		signsNow = Signs ~= nil and Signs.On()
-		fleeNow = signsNow and Signs.FleeOn()
-		petNow = signsNow and Signs.PetOn() and ns.Compat.Unit.Exists("pet") == true
+		fleeNow = Signs ~= nil and Signs.FleeOn()
+		petNow = Signs ~= nil and Signs.PetOn() and ns.Compat.Unit.Exists("pet") == true
 	else
 		stripTip = nil
 		tacticsNow = false
-		signsNow, fleeNow, petNow = false, false, false
+		fleeNow, petNow = false, false
 	end
 end
 
@@ -712,6 +711,34 @@ local function tacticContext(slot)
 	return PC.tac
 end
 
+-- Is the mob of the plate on the pet (Y3, CoachSigns.OnPet)? Asked again every CoachSigns.EVERY seconds and, while the
+-- plate shows Y3, at every pass, so that its end is seen at once; between two, the plate keeps the answer (a pass asks
+-- 40 plates five to seven times a second: the plates' budget, SPEC-10 §15.9).
+local function onPetOf(slot, now)
+	local Signs = ns.CoachSigns
+	if slot.petKey ~= slot.mobKey or now - slot.petAt >= Signs.EVERY or now < slot.petAt or slot.ps.rule == "Y3" then
+		slot.petKey, slot.petAt = slot.mobKey, now
+		slot.petHow = Signs.OnPet(slot.mobKey, slot.unit, now, slot)
+	end
+	return slot.petHow
+end
+
+-- Y1 and Y3 on the plate's own mob (never Y2), readable facts only: may it flee, how is it on the pet (false: neither).
+local function signsOf(slot, now)
+	local flee, onPet = false, false
+	if (fleeNow or petNow) and PlateThreat.Followed(slot) then
+		flee = fleeNow and ns.CoachSigns.MayFlee(slot.mobKey, slot.unit, now) or false
+		onPet = petNow and onPetOf(slot, now) or false
+	end
+	return flee, onPet
+end
+
+-- Did they change since the plate was judged? A sign is the one thing a plate's advice takes from outside its record.
+local function signsChanged(slot, now)
+	local flee, onPet = signsOf(slot, now)
+	return flee ~= slot.signFlee or onPet ~= slot.signPet
+end
+
 -- The advice a plate has now (§15.7): `advice`, `tool` and the rule's id (or the strip's rule) it comes from. Its own
 -- rule from its own record when its badge is WARNING or DANGER, and (M17.4) its own tactical rule weighed against it
 -- with the priorities of SPEC-04 §10.5 (a plate with no such badge asks the tactical rules alone); the strip's tip,
@@ -719,20 +746,17 @@ end
 -- reassurance, Q99; a tactical tip never replaces a plate's own judgment). Returns whether the slot's advice or tool changed.
 local function refreshAdvice(slot, now)
 	local advice, tool, from = false, false, false
+	slot.signFlee, slot.signPet = false, false
 	if slot.live and adviceNow then
 		local Coach, Rules = ns.Coach, ns.CoachRules
 		local state = slot.state
 		local threat = state == "WARNING" or state == "DANGER"
 		local tac = tacticContext(slot)
 		local own = nil   -- the rule that wins on the plate's own record
-		-- Y1 and Y3 on the plate's own mob (never Y2): readable facts only. Read first: a plate with no threat, no tactic
-		-- and no fact that holds has nothing to judge (most plates, at every pass).
-		local flee, onPet = false, false
-		if (fleeNow or petNow) and PlateThreat.Followed(slot) then
-			local Signs = ns.CoachSigns
-			flee = fleeNow and Signs.MayFlee(slot.mobKey, slot.unit, now) or false
-			onPet = petNow and Signs.OnPet(slot.mobKey, slot.unit, now, slot) or false
-		end
+		-- The signs are read first: a plate with no threat, no tactic and no sign that holds has nothing to judge (most
+		-- plates).
+		local flee, onPet = signsOf(slot, now)
+		slot.signFlee, slot.signPet = flee, onPet
 		if threat or tac or flee or onPet then
 			plateContext(slot)
 			PC.tacOnly = not threat
@@ -813,9 +837,10 @@ local function update(slot, now)
 		or kind ~= slot.numberKind or arrow ~= slot.arrow or low ~= slot.low or timeIn ~= slot.timeIn
 		or predict ~= slot.predict
 	-- its own advice, on its own record (M15.7). A plate read by itself has no trend and no time: its record changes
-	-- only with what it shows, so it is judged again only then, or while a rule waits for its cooldown
+	-- only with what it shows, so it is judged again only then, while a rule waits for its cooldown, or when a sign of
+	-- M20 changes (Y1, Y3)
 	local adviceChanged = false
-	if source ~= "own" or shownChanged or slot.ps.waiting or signsNow then adviceChanged = refreshAdvice(slot, now) end
+	if source ~= "own" or shownChanged or slot.ps.waiting or signsChanged(slot, now) then adviceChanged = refreshAdvice(slot, now) end
 	if adviceChanged or shownChanged then
 		stats.emitted = stats.emitted + 1
 		emit("PLATE_THREAT_CHANGED", slot.unit)

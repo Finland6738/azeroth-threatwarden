@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **The plates' cost with a pet out.** With the Coach's pet tips, one second with 40 plates and a pet still went over its
+  budget of 220,000 instructions on the simulated client (about 232,000). A plate is now judged again only when what it
+  shows or a sign of the Coach changes, and asks about the pet at most every half second: 195,800 with a pet, 175,480
+  without. What is shown does not change, except that a new *On your pet* can take up to half a second longer to appear.
+
 ### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`

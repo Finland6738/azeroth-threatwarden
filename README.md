@@ -8,7 +8,7 @@ mobs ([ADR 0013](docs/adr/0013-design-previews-original-art-invented-data.md)).*
 [![Release](https://img.shields.io/github/v/release/Finland6738/azeroth-threatwarden?sort=semver)](https://github.com/Finland6738/azeroth-threatwarden/releases)
 [![Licence: GPL-3.0](https://img.shields.io/github/license/Finland6738/azeroth-threatwarden)](LICENSE)
 ![WoW Forever · Interface 16001](https://img.shields.io/badge/WoW%20Forever-Interface%2016001-8a5cf6)
-![Offline tests](https://img.shields.io/badge/offline%20tests-3%2C796%20passing-2ea44f)
+![Offline tests](https://img.shields.io/badge/offline%20tests-3%2C797%20passing-2ea44f)
 
 **Know your threat. Understand your mistakes. Prevent aggro loss.**
 
@@ -312,7 +312,7 @@ shared call icons need no messages: each player's addon derives the same icon fr
 The game cannot run in CI, so the addon runs on a simulated one
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)):
 
-- **3,796 offline tests** in the quick suite (88 files, all passing on `main`), plus 14 files of long scenarios, run
+- **3,797 offline tests** in the quick suite (88 files, all passing on `main`), plus 14 files of long scenarios, run
   the real addon code on Lua 5.1 through
   [lupa](https://github.com/scoder/lupa), on a mock client of 19 modules: frames, timers, units, threat, secret values,
   nameplates, spells, combat, raid frames and taint.

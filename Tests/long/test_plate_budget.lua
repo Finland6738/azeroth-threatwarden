@@ -204,6 +204,33 @@ describe("the limit of the data (SPEC-10 §15.9)", function()
 		truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
 		LOW = 50
 	end)
+
+	-- With a pet every plate is also asked whether its mob is on it (Y3 of the Coach, SPEC-04 §11.3): the same second,
+	-- same budget.
+	it("with an advice on every plate and a pet out stays within the same budget", function()
+		forty(false, 0)
+		Mock.pet.Summon{ key = "wolf" }
+		Mock.ns.PlateBadges.Update = function() end
+		for i = 2, 40 do pct["nameplate" .. i] = 85 end
+		LOW = 85
+		for _ = 1, 10 do second() end
+		local work = T.instructions(function() for _ = 1, SECONDS do second() end end) / SECONDS
+		T.log(("one second with 40 plates, each with an advice, and a pet: %.0f instructions (budget %d)"):format(work, BUDGET.instructions))
+		truthy(work <= BUDGET.instructions, "instructions: " .. work)
+		local grown = math.huge
+		for _ = 1, 3 do
+			collectgarbage("collect")
+			collectgarbage("stop")
+			for _ = 1, 3 do second() end
+			local before = collectgarbage("count")
+			for _ = 1, SECONDS do second() end
+			grown = math.min(grown, collectgarbage("count") - before)
+			collectgarbage("restart")
+		end
+		grown = grown * 1024 / SECONDS
+		T.log(("one second with 40 plates and a pet: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
+		truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
+	end)
 end)
 
 describe("the limit of the data with the call icons (SPEC-10 §16.12, M18.4)", function()
