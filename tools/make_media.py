@@ -21,6 +21,9 @@ file belongs to a theme. All files are 32-bit uncompressed TGA with power-of-two
   call_icons        128x128  32 px cells, 4 per row (CALL_ICON_NAMES): the twelve call icons of the glossary (M18.3,
                              SPEC-10 §16.9), bold silhouettes drawn from code; flame, wave, leaf, bolt, bell, key,
                              feather, hammer, tower, horn, rose, snow
+  direction         256x64   the two arcs of an enemy behind the camera (M22.3, SPEC-11 §11.4), one per 128x64 cell:
+                             behind-careful a thin open arc, behind-may a thick one with a full dot under it; each arc
+                             fills the top 40 rows of its cell (the frame shows it 160x40). Our own drawing
   logo_256                   the addon logo from assets/logo-source.webp, the whole picture
   logo_64                    the same, cut to the square around the shield so that it reads at 18-64 px
   nebula_dark_256, nebula_light_256
@@ -512,6 +515,38 @@ def call_sheet():
     return sheet
 
 
+# --- the arcs behind the camera (M22.3, SPEC-11 §11.4): two 128x64 cells, the arc in the top 40 rows of each --------------
+# The geometry of the approved preview (tools/mockup_vigil.py before M22.3): a quadratic Bezier from (6, y0) to (122, y0)
+# pulled down to (64, pull), stroked with round ends; *may* also has a dot under its middle. The two states differ by
+# shape, never only by colour. Our own drawing from code: nothing copied from the game, another addon or a picture.
+BEHIND_NAMES = ["behind-careful", "behind-may"]
+BEHIND_CELL_W, BEHIND_CELL_H, BEHIND_ARC_H, BEHIND_SS = 128, 64, 40, 8
+BEHIND = {"behind-careful": {"ends": 6, "pull": 44, "width": 2, "dot": None},
+          "behind-may": {"ends": 5, "pull": 39, "width": 6, "dot": (64, 34, 4.5)}}
+
+
+def draw_behind(name):
+    spec, s = BEHIND[name], BEHIND_SS
+    img = Image.new("L", (BEHIND_CELL_W * s, BEHIND_CELL_H * s), 0)
+    d = ImageDraw.Draw(img)
+    points = [(x * s, y * s) for x, y in bezier((6, spec["ends"]), (64, spec["pull"]), (122, spec["ends"]), steps=96)]
+    half = spec["width"] * s / 2
+    for x, y in points:         # round ends and no notches between the segments
+        d.ellipse([x - half, y - half, x + half, y + half], fill=255)
+    d.line(points, fill=255, width=int(spec["width"] * s), joint="curve")
+    if spec["dot"]:
+        x, y, r = spec["dot"]
+        d.ellipse([(x - r) * s, (y - r) * s, (x + r) * s, (y + r) * s], fill=255)
+    return img.resize((BEHIND_CELL_W, BEHIND_CELL_H), Image.LANCZOS)
+
+
+def behind_sheet():
+    sheet = Image.new("L", (BEHIND_CELL_W * len(BEHIND_NAMES), BEHIND_CELL_H), 0)
+    for i, name in enumerate(BEHIND_NAMES):
+        sheet.paste(draw_behind(name), (i * BEHIND_CELL_W, 0))
+    return sheet
+
+
 def dash(size=8):
     img = Image.new("L", (size, size), 0)
     ImageDraw.Draw(img).rectangle([0, 0, size // 2 - 1, size - 1], fill=255)
@@ -555,6 +590,7 @@ def main():
         sheet.paste(draw_icon(name), ((i % 16) * CELL, (i // 16) * CELL))
     made.append(save(white(sheet), "icons"))
     made.append(save(white(call_sheet()), "call_icons"))
+    made.append(save(white(behind_sheet()), "direction"))
     logo = Image.open(os.path.join(ROOT, "assets", "logo-source.webp")).convert("RGBA")
     made.append(save(logo.resize((256, 256), Image.LANCZOS), "logo_256"))
     made.append(save(logo.crop(LOGO_CROP).resize((64, 64), Image.LANCZOS), "logo_64"))

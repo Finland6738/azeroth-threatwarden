@@ -46,6 +46,8 @@ local SPEC_IDS = {
 	"player.Ghost",
 	-- the rest guard and the stealth note (M21.7)
 	"player.AFK", "player.Moving", "player.Stealthed", "secure.TargetButton",
+	-- the hint behind the camera (M22.3, SPEC-11 §11.3)
+	"plates.BehindCamera", "plates.Offscreen",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1339,6 +1341,43 @@ describe("the questions of the pre-aggro count (M13.3, SPEC-07 §9.4, §9.8)", f
 	end)
 end)
 
+describe("behind the camera (M22.3, SPEC-11 §11.3)", function()
+	local function behind(unit) return { C().Plates.BehindCamera(unit) } end
+
+	it("answers true or false for a plate, or nil and why, and never raises", function()
+		Mock.units.Add("orc", { hostile = true })
+		Mock.plates.Show("nameplate1", "orc")
+		deepEq(behind("nameplate1"), { false })
+		Mock.units.Get("orc").behind = true
+		deepEq(behind("nameplate1"), { true })
+		for mode, why in pairs({ secret = "secret", ["nil"] = "nil", error = "error" }) do
+			Mock.plates.Answer("orc", "behind", mode)
+			deepEq(behind("nameplate1"), { nil, why }, mode)
+		end
+		deepEq(behind(nil), { nil, "no-unit" })
+		deepEq(behind(Mock.Secret("string")), { nil, "no-unit" })
+		C_NamePlateManager.IsNamePlateUnitBehindCamera = function() return 1 end
+		deepEq(behind("nameplate1"), { nil, "nil" })
+		C_NamePlateManager = nil
+		deepEq(behind("nameplate1"), { nil, "missing" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("reads the game's option for plates outside the screen: unreadable is unknown, never off", function()
+		local function option() return { C().Plates.Offscreen() } end
+		deepEq(option(), { true })
+		Mock.world.plates.offscreen = false
+		deepEq(option(), { false })
+		for mode, why in pairs({ secret = "secret", error = "error", none = "nil" }) do
+			Mock.world.plates.offscreen = mode
+			deepEq(option(), { nil, why }, mode)
+		end
+		GetCVarBool = nil
+		deepEq(option(), { nil, "missing" })
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("the capability `preAggro` (SPEC-07 §9.8, SPEC-01 §8.4)", function()
 	it("is unknown at the start: nothing proved yet", function()
 		deepEq({ C().Capability("preAggro") }, { "unknown", nil })
@@ -1637,9 +1676,11 @@ describe("the tactical reads (M17.3, SPEC-04 §10.1, §10.8, TA-05, TA-07-TA-10)
 		for _, entry in ipairs(C().APIS) do
 			for _, path in ipairs(entry.paths) do
 				for _, name in ipairs({ "UnitDistanceSquared",
-					"ClosestUnitPosition", "GetUnitSpeed", "IsNamePlateUnitBehindCamera", "C_Minimap" }) do
+					"ClosestUnitPosition", "GetUnitSpeed", "C_Minimap" }) do
 					falsy(path:find(name, 1, true), entry.id .. " " .. name)
 				end
+				-- the camera's side of a plate: one entry, for the hint behind the camera (SPEC-11 DR-01)
+				if path:find("IsNamePlateUnitBehindCamera", 1, true) then eq(entry.id, "plates.BehindCamera") end
 				-- group members only (SPEC-09 Q134); test_api_boundary.lua checks how it is asked
 				if path:find("UnitPosition", 1, true) then eq(entry.id, "range.Member") end
 				-- a yes-or-no question of the distance bands only (ADR 0031)

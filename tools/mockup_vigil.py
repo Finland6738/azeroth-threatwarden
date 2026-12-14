@@ -3,9 +3,10 @@ aggro radius and the mark on a nameplate, planned in M21.1 (docs/specs/SPEC-11-v
 arc of an enemy behind the camera and the bands on the group frames, planned in M22.1 (§11, §12).
 
 The panel (M21.5), the plate mark (M21.6, with the panel's shapes and colours), the rest guard and the line of a ghost
-(M21.7) and the click on a row (M21.8) are built: their words come from Locales/, their colours from UI/Theme.lua and their shapes from the icon sheet of
-Media/ (tools/make_media.py), so the scenes never disagree with the addon. What is still only planned keeps the
-specification's words and shapes in WORDS and BEHIND below: M22. Invented mobs and numbers, original shapes (ADR 0013).
+(M21.7), the click on a row (M21.8) and the arc behind the camera (M22.3) are built: their words come from Locales/, their
+colours from UI/Theme.lua and their shapes from the sheets of Media/ (tools/make_media.py), so the scenes never disagree
+with the addon. What is still only planned keeps the specification's words in WORDS below: the group frames (M22.4).
+Invented mobs and numbers, original shapes (ADR 0013).
 """
 import re
 
@@ -14,9 +15,7 @@ from mockup_lib import T, esc
 
 # SPEC-11 §7-§12, the parts not built yet: key -> (enUS, itIT). Everything else is read from Locales/.
 WORDS = {
-    # SPEC-11 §11.4, §12.4
-    "VIGIL_BEHIND": ("Behind the camera", "Dietro la telecamera"),
-    "VIGIL_BEHIND_STATE": ("%s, hypothesis", "%s, ipotesi"),
+    # SPEC-11 §12.4
     "VIGIL_GROUP_UNKNOWN": ("?", "?"),
 }
 
@@ -155,26 +154,32 @@ def vigil_mark(theme):
     return "".join(out)
 
 
-BEHIND = {   # 128 x 40, SPEC-11 §11.4: a thin open arc; a thick one with a full dot under it
-    "careful": '<path d="M6 6Q64 44 122 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-    "may": '<path d="M6 5Q64 39 122 5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>'
-           '<circle cx="64" cy="34" r="4.5" fill="currentColor"/>',
-}
-HALO = "text-shadow:0 0 2px #0A0F14,0 0 2px #0A0F14,0 0 4px #0A0F14"
+def halo(z, ink):
+    """The four copies in `bg` one point around the text, as on the nameplates."""
+    return "text-shadow:" + ",".join(f"{x * z}px {y * z}px 0 {ink}" for x, y in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+
+
+def behind_arc(state, z, ink):
+    """The very pixels of the addon's sheet (Media/direction.tga), 128 x 40 texels shown 160 x 40 points, tinted."""
+    cell = lib.sheet_cell("direction.tga", 128, lib.sheet_names("behind").index(state), tall=40)
+    mask = f"url({cell}) 0 0/100% 100% no-repeat"
+    return (f'<div style="width:{160 * z}px;height:{40 * z}px;flex:none;background:{ink};-webkit-mask:{mask};'
+            f'mask:{mask}"></div>')
 
 
 def behind_hint(cx, y, z, state, words=False):
-    """The hint at SPEC-11 §11.4 sizes times `z`: the arc of 160 x 40 centred on `cx`, its top at `y`, and its two lines.
-    It stands on the game world: the dark values in every theme."""
+    """The hint of UI/BehindHint.lua of Vigilwarden at its sizes times `z`: the arc of 160 x 40 centred on `cx`, its top
+    at `y`, and its two lines, 2 under it. It stands on the game world: the dark values in every theme."""
     _, word, token = STATES[state]
     ink = near_colours()[token][0]
-    arc = "" if words else (f'<svg width="{160 * z}" height="{40 * z}" viewBox="0 0 128 40" preserveAspectRatio="none" '
-                            f'style="display:block;color:{ink}">{BEHIND[state]}</svg>')
-    return (f'<div style="position:absolute;left:{cx - 160 * z}px;top:{y}px;width:{320 * z}px;display:flex;'
-            f'flex-direction:column;align-items:center;text-align:center;white-space:nowrap">{arc}'
-            f'<div style="margin-top:{2 * z}px;font:500 {12 * z}px/{16 * z}px Outfit,sans-serif;color:#E6EDF3;{HALO}">'
-            f'{esc(W("VIGIL_BEHIND"))}</div>'
-            f'<div style="font:400 {11 * z}px/{14 * z}px Outfit,sans-serif;color:{ink};{HALO}">'
+    dark = lib.themes()["nebula"]
+    arc = "" if words else behind_arc(state, z, ink)
+    shadow = halo(z, dark["bg"])
+    return (f'<div style="position:absolute;left:{cx - 160 * z}px;top:{y}px;width:{320 * z}px;'
+            f'display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap">{arc}'
+            f'<div style="margin-top:{0 if words else 2 * z}px;font:500 {11 * z}px/{16 * z}px Outfit,sans-serif;'
+            f'color:{dark["text-1"]};{shadow}">{esc(W("VIGIL_BEHIND"))}</div>'
+            f'<div style="font:400 {11 * z}px/{14 * z}px Outfit,sans-serif;color:{ink};{shadow}">'
             f'{esc(W("VIGIL_BEHIND_STATE", W(word)))}</div></div>')
 
 
@@ -240,12 +245,12 @@ VIGIL_KINDS = [
      "il mob con lo stato peggiore; a destra le due forme, Solo parole, e lo spazio del segno fra i posti tratteggiati "
      "delle parti della threat, che compaiono solo in combattimento"),
     ("vigil-behind", vigil_behind, ["nebula", "aurora", "warden"],
-     "The hint of an enemy behind the camera, planned and not built: out of combat, when a mob near its estimated aggro "
-     "radius is behind the camera (a hypothesis); right, the thin arc of Careful, the thick arc with a dot of May pull, and "
-     "Words only",
-     "L'avviso di un nemico dietro la telecamera, progettato e non costruito: fuori dal combattimento, quando un mob vicino "
-     "al suo raggio di aggro stimato è dietro la telecamera (un'ipotesi); a destra l'arco sottile di Prudenza, l'arco spesso "
-     "con il punto di Potrebbe attaccare, e Solo parole"),
+     "The hint of an enemy behind the camera (off until you turn it on; not released yet): out of combat, when a mob near "
+     "its estimated aggro radius is behind the camera (a hypothesis); right, the thin arc of Careful, the thick arc with a "
+     "dot of May pull, and Words only",
+     "L'avviso di un nemico dietro la telecamera (spento finché non lo accendi; non ancora rilasciato): fuori dal "
+     "combattimento, quando un mob vicino al suo raggio di aggro stimato è dietro la telecamera (un'ipotesi); a destra "
+     "l'arco sottile di Prudenza, l'arco spesso con il punto di Potrebbe attaccare, e Solo parole"),
     ("vigil-group", vigil_group, ["nebula", "aurora", "warden"],
      "The distance band of group members, planned and not built, on plain stand-ins for the game's group frames: left, a "
      "healer out of combat; right, in combat, where only helpful spells can be asked, so the bands are wider; ? when the "

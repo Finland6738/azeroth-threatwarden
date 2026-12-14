@@ -1498,8 +1498,8 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
   delle API lo controlla da M21.3; una fascia si mostra solo nelle viste di Vigilwarden, mai come numero. *Aggiornato il
   2026-12-13* (decisione del proprietario, [Q134](SPEC-09-risks-open-questions.md)): da M22.4 anche `UnitPosition` è ammessa, **solo** in
   `Compat.Range.Member` e **solo** per un membro del gruppo ([SPEC-11 §12.3](SPEC-11-vigilwarden.md#123-i-dati)); il Coach non la usa.
-  *Aggiornato il 2026-12-13* (M22.1): `IsNamePlateUnitBehindCamera` sarà ammessa **solo** in `Core/Compat.lua` per
-  `Data/Direction.lua` da M22.3 ([SPEC-11 §11](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22), DR-01); i consigli tattici restano senza.
+  *Aggiornato il 2026-12-13* (M22.1): `IsNamePlateUnitBehindCamera` è ammessa, da M22.3, **solo** in `Core/Compat.lua` per
+  `Data/Direction.lua` ([SPEC-11 §11](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22), DR-01); i consigli tattici restano senza.
 - **TA-08** MUST (aure): si leggono solo con `CastWatch.AURAS` acceso (P16), solo sulle targhe seguite e visibili, e mai
   con `C_Secrets.ShouldAurasBeSecret()` vero; un'aura segreta, bloccata (`UNIT_AURA_BLOCKED`) o con un campo segreto è
   *non nota* e non fa nessun consiglio. Del nemico si legge solo il **tipo** delle aure utili (il campo che P16 trova),

@@ -18,7 +18,7 @@
 --                                               view = { minimal, focus, strip },
 --                                               signals = { otherMob, spread, drop },
 --                                               advice = { enabled, drop, lower, taunt, protect },
---                                               vigil = { enabled, explain, cursor, flash, proximity, rest, click } },
+--                                               vigil = { enabled, explain, cursor, flash, proximity, rest, click, direction } },
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
 --   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
@@ -270,15 +270,16 @@ Config.PLATES_DEFAULTS = { enabled = true, cast = true, size = "medium", level =
 	riskColour = false, compact = false, advice = true, callIcons = true, callIconsWindow = true, vigilMark = false }
 -- Vigilwarden (M20.3, SPEC-11 §3.3, SPEC-02 §3.21): the module on or off and one table per part, the reasons of the disabled
 -- settings (M20.4), the threat near the cursor (M20.5), the flash of the game's icon (M20.6), and of M21 (SPEC-02 §3.22, SPEC-09
--- Q147) the proximity to the aggro radius with its correction in yards, the rest guard and the click on a row, all written
--- with their switches off too. Preferences of view, per account and not in the role profiles, with no new schema (only new keys). The first
+-- Q147) the proximity to the aggro radius with its correction in yards, the rest guard and the click on a row, and of M22
+-- (SPEC-02 §3.23) the hint behind the camera with its height on the screen, all written with their switches off too. Preferences of view, per account and not in the role profiles, with no new schema (only new keys). The first
 -- settings with a table inside a table: the defaults are copied in depth, never handed out (Config.Copy).
 Config.VIGIL = { x = { min = -100, max = 100 }, y = { min = -100, max = 100 }, size = { min = 8, max = 24 },
-	opacity = { min = 30, max = 100 }, offset = { min = -10, max = 10 } }
+	opacity = { min = 30, max = 100 }, offset = { min = -10, max = 10 }, height = { min = -320, max = -80 } }
 Config.VIGIL_DEFAULTS = { enabled = true, explain = { enabled = true },
 	cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false },
 	proximity = { enabled = false, solo = false, offset = 0, sound = false, ghost = true },
-	rest = { enabled = true, inns = false }, click = { enabled = true } }
+	rest = { enabled = true, inns = false }, click = { enabled = true },
+	direction = { enabled = false, y = -180 } }
 -- The mob window (M11.1b, SPEC-07 §2.10, SPEC-09 Q50), per character: whether the Dungeon Focus list has a window of its
 -- own (off: the list takes the place of the threat list, as before), whether the player left that window open, and its
 -- own *Auto height* (a resize by hand turns off only its own). Its position and size are nil until moved or resized; the
@@ -602,6 +603,10 @@ Config.rules = {
 	["account.settings.vigil.rest.inns"] = { type = "boolean" },
 	["account.settings.vigil.click"] = { type = "table", container = true },
 	["account.settings.vigil.click.enabled"] = { type = "boolean" },
+	["account.settings.vigil.direction"] = { type = "table", container = true },
+	["account.settings.vigil.direction.enabled"] = { type = "boolean" },
+	["account.settings.vigil.direction.y"] = { type = "number", integer = true, min = Config.VIGIL.height.min,
+		max = Config.VIGIL.height.max },
 	-- Config checks only that `sessions` is a table (anything else: its type in `corrupt`, a new table); every session
 	-- is checked by Data/Storage.lua (M4.3, SPEC-02 §3.7).
 	["account.sessions"] = { type = "table", container = true },
@@ -822,17 +827,31 @@ local function depthOf(path)
 end
 
 -- The paths with a rule of `scope`, parents first. `prefix`: only those under it (a reset need not sort the rest).
+local function parentsFirst(a, b)   -- so that a reset parent is checked again below
+	local da, db = depthOf(a), depthOf(b)
+	if da ~= db then return da < db end
+	return a < b
+end
+-- scope -> every path with a rule, parents first: sorted once (the rules are those of this file), at the load of the
+-- saved data, so that *Reset settings*, the heaviest frame of the addon, only has to pick its own (ARC-07).
+local sortedPaths = {}
 local function rulePaths(scope, prefix)
+	local all = sortedPaths[scope]
+	if not all then
+		all = {}
+		local head = scope .. "."
+		for path in pairs(Config.rules) do
+			if path:sub(1, #head) == head then all[#all + 1] = path end
+		end
+		sort(all, parentsFirst)
+		sortedPaths[scope] = all
+	end
+	if not prefix then return all end
 	local paths = {}
-	prefix = prefix or scope .. "."
-	for path in pairs(Config.rules) do
+	for i = 1, #all do
+		local path = all[i]
 		if path:sub(1, #prefix) == prefix then paths[#paths + 1] = path end
 	end
-	sort(paths, function(a, b)   -- parents first, so a reset parent is checked again below
-		local da, db = depthOf(a), depthOf(b)
-		if da ~= db then return da < db end
-		return a < b
-	end)
 	return paths
 end
 

@@ -145,6 +145,27 @@ and `/atw vw` say so. Azeroth Threatwarden works the same without it.
 Like the rest of the addon, it stays on your computer: no network, no messages to other players, nothing posted in chat
 ([[Privacy and Data|Privacy-and-Data]]).
 
+## Coming: enemy behind the camera
+
+> **Not released yet.** It is built but switched off: it comes in a later version, and nothing of it has been tried in the
+> real game.
+
+An option of the card, **off unless you turn it on**, that works only with the enemies panel on. Out of combat, when an
+enemy that is *Careful* or *May pull* has its nameplate **behind the camera**, an arc appears below the middle of the screen:
+
+| What you see | What it means |
+|---|---|
+| a thin open arc | such an enemy behind the camera is *Careful* |
+| a thick arc with a dot | it *May pull* |
+| under it, *Behind the camera* and the state with *hypothesis* | the game says where the plate is relative to the camera; that the enemy may come from there is our guess |
+
+It follows the **camera**, not your character: turn the camera and the answer changes. It cannot say left, right or ahead,
+because the game does not let an addon see where a nameplate is on the screen. **No arc is not a guarantee**: an enemy
+without a nameplate is not seen at all. The game has an option that keeps nameplates outside the screen; with it off,
+enemies behind the camera may have none, and the card says so (or says *unknown* when the option cannot be read). The
+tooltip of a row in the panel also says whether that enemy is behind the camera now. *Height on the screen* moves the arc up
+or down. It asks the game nothing in combat.
+
 ## What is planned for it
 
 These are plans, and they can change: a few more comforts, in a later version. The plan is in the

@@ -1316,6 +1316,53 @@ local function refreshClick(f)
 	f.vigilClick.control:SetEnabled(Compat.Capability("ranges") ~= "missing" and get(VIGIL .. "proximity.enabled") == true)
 end
 
+-- The group of the part *direction* (M22.3, SPEC-11 §11.4): the hint of an enemy behind the camera on or off, what it
+-- says and what it does not, the game's option for plates outside the screen when it is off or cannot be read, and how
+-- high the arc is.
+local function buildDirection(view, f, card, part)
+	local DIRECTION = VIGIL .. "direction."
+	f.vigilDirection = switch(view, card, DIRECTION .. "enabled", L[part.labelKey])
+	View.Disables("direction", f.vigilDirection.control, f.vigilDirection)
+	View.CardText(card, "Small", "text-3", L["VIGIL_DIRECTION_NOTE"], 2)
+	f.vigilOffscreen = View.CardText(card, "Small", "text-3", "", 2)
+	local limits = ns.Config.VIGIL.height
+	local box = sliderBox(card, { min = limits.min, max = limits.max, step = 10, format = tostring,
+		commit = function(v) write(view, card, DIRECTION .. "y", floor(v + 0.5)) end })
+	local row = card:Add(controlRow(card, L["VIGIL_DIRECTION_Y"], box), 4, { stretch = true })
+	View.Disables("directionY", box, row)
+	f.vigilDirectionY = box
+end
+
+local function refreshDirection(f)
+	local defaults = ns.Config.VIGIL_DEFAULTS.direction
+	local function value(key)
+		local v = get(VIGIL .. "direction." .. key)
+		if v == nil then v = defaults[key] end
+		return v
+	end
+	-- the arc is part of the proximity: without the answer about the camera or with the proximity off it shows nothing
+	local possible = Compat.Capability("ranges") ~= "missing" and Compat.ApiState("plates.BehindCamera") ~= Compat.MISSING
+	local near = get(VIGIL .. "proximity.enabled") == true
+	local on = value("enabled") == true
+	f.vigilDirection.control:SetOn(on, true)
+	f.vigilDirection.control:SetEnabled(possible and near)
+	-- with the game's option off enemies behind the camera may have no plate; unreadable is *unknown*, never *off*
+	local offscreen, why = Compat.Plates.Offscreen()
+	local note = nil
+	if offscreen == false then
+		note = L["VIGIL_DIRECTION_OFFSCREEN"]
+	elseif offscreen == nil then
+		note = L["VIGIL_DIRECTION_OFFSCREEN_UNKNOWN"]:format(
+			L[why == "secret" and "WHY_SECRET" or (why == "missing" and "WHY_MISSING" or "VIGIL_WHY_NO_ANSWER")])
+	end
+	f.vigilOffscreen:SetText(note or "")
+	f.vigilOffscreen:SetShown(note ~= nil)
+	local box = f.vigilDirectionY
+	box:Update(value("y"))
+	box.slider:SetEnabled(near and on)
+	box:SetAlpha(near and on and 1 or 0.45)
+end
+
 -- The *Vigilwarden* card (M20.3, SPEC-11 §3.3), after *Plateswarden*, only with the `vigilwarden` switch on: on or off at
 -- the top, then a group per part whose switch is on (M20.4-M20.6 add theirs; a part that is off in Core/Features.lua has no
 -- row, ADR 0014), and while there is none, a line that says so. With the module off the parts stop but their controls can
@@ -1351,6 +1398,8 @@ local function buildVigil(view, f, page)
 			buildRest(view, f, card, part)
 		elseif part.id == "click" then
 			buildClick(view, f, card, part)
+		elseif part.id == "direction" then
+			buildDirection(view, f, card, part)
 		end
 	end
 	statusLine(card)
@@ -1371,6 +1420,7 @@ local function refreshVigil(f)
 	if f.vigilNear then refreshNear(f) end
 	if f.vigilRest then refreshRest(f) end
 	if f.vigilClick then refreshClick(f) end
+	if f.vigilDirection then refreshDirection(f) end
 end
 
 local SIGNALS = "account.settings.signals."

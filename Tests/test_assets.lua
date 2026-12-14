@@ -39,7 +39,7 @@ describe("the textures and logos", function()
 				n = n + 1
 			end
 		end
-		eq(n, 21)
+		eq(n, 22)
 	end)
 
 	it("a 9-slice margin fits twice in its texture (the pill slices left and right)", function()
@@ -77,8 +77,8 @@ describe("the textures and logos", function()
 			falsy(seen[p], p); seen[p] = true
 			bytes(p)
 		end
-		eq(#A().AllPaths(), 32)
-		eq(#A().TexturePaths(), 21)
+		eq(#A().AllPaths(), 33)
+		eq(#A().TexturePaths(), 22)
 	end)
 end)
 
@@ -164,6 +164,45 @@ describe("the icon sheet", function()
 			end
 			shapes[name] = c
 		end
+	end)
+end)
+
+describe("the arcs behind the camera (M22.3, SPEC-11 §11.4)", function()
+	it("are two cells, drawn in their top rows only, of two different shapes, with their origin written", function()
+		local sheet = A().textures.direction
+		local data = bytes(sheet.path)
+		local _, _, _, _, descriptor = tga(data)
+		local topDown = math.floor(descriptor / 32) % 2 == 1
+		local function alpha(x, y)
+			local row = topDown and y or (sheet.h - 1 - y)
+			return data:byte(18 + data:byte(1) + (row * sheet.w + x) * 4 + 4)
+		end
+		local list = readFile("tools/make_media.py"):match("BEHIND_NAMES = (%b[])")
+		local names = {}
+		for name in list:gmatch('"behind%-(%a+)"') do names[#names + 1] = name end
+		deepEq(A().behind, names)
+		local count = {}
+		for i, state in ipairs(names) do
+			local l, r, t, b = A().BehindCoords(state)
+			eq(l, (i - 1) / 2); eq(r, i / 2); eq(t, 0); eq(b, 40 / 64)
+			local inside, outside = 0, 0
+			for y = 0, sheet.h - 1 do
+				for x = (i - 1) * sheet.cell, i * sheet.cell - 1 do
+					if alpha(x, y) > 127 then
+						if y < sheet.arc then inside = inside + 1 else outside = outside + 1 end
+					end
+				end
+			end
+			truthy(inside > 100, state)
+			eq(outside, 0, state)
+			count[state] = inside
+		end
+		truthy(count.may > 2 * count.careful, "the thick arc of May pull against the thin one of Careful")
+		isNil(A().BehindCoords("far"))
+		-- only *May pull* has the dot under the middle of its arc
+		truthy(alpha(128 + 64, 34) > 200)
+		truthy(alpha(64, 34) < 50)
+		contains(readFile("docs/third-party.md"), "direction.tga")
 	end)
 end)
 

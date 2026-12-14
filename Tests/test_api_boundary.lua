@@ -306,13 +306,14 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3, the "
 		.. "tank questions of M15.2, the spells of M16.3, the tactical reads of M17.3, the game's fonts of M19.2, the signs of M20.2, the icon flash of M20.6 and the range questions "
 		.. "of M21.3 and the level range of M21.4, the resting place of M21.5, the ghost of M21.6 and the absence, movement and "
-		.. "stealth of M21.7 and the drivers of the target buttons of M21.8", function()
+		.. "stealth of M21.7, the drivers of the target buttons of M21.8 and the two questions of the hint behind the camera of M22.3",
+		function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 118, "116 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+		eq(count, 120, "118 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
 			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3, 97 before the surnames, "
 			.. "101 before M19.2, 102 before M20.2, 105 before M20.6, 106 before M21.3, 111 before M21.4, 112 before M21.5, "
-			.. "113 before M21.6, 114 before M21.7, 117 before M21.8)")
+			.. "113 before M21.6, 114 before M21.7, 117 before M21.8, 118 before M22.3)")
 	end)
 end)
 
@@ -357,12 +358,13 @@ describe("tactical advice (M17.3, SPEC-04 TA-07, TA-12)", function()
 	end)
 
 	-- UnitPosition has its own rule below (the distance bands): group members only, never an enemy.
-	it("never calls a distance, a speed, the camera's side of a plate or the minimap, anywhere", function()
+	-- The camera's side of a plate has its own rule below (the hint behind the camera): Core/Compat.lua only.
+	it("never calls a distance, a speed or the minimap, anywhere", function()
 		for _, file in ipairs(addonFiles()) do
 			if ownFile(file) then
 				local code = codeOnly(Mock.ReadSource(file), true)   -- the strings too: Compat looks names up as text
 				for _, name in ipairs({ "UnitDistanceSquared",
-					"ClosestUnitPosition", "GetUnitSpeed", "IsNamePlateUnitBehindCamera", "C_Minimap" }) do
+					"ClosestUnitPosition", "GetUnitSpeed", "C_Minimap" }) do
 					falsy(code:find(name, 1, true), file .. " names " .. name)
 				end
 			end
@@ -621,6 +623,64 @@ describe("the click on a row (M21.8, SPEC-11 CK-02, CK-03, CK-08)", function()
 		for _, name in ipairs({ "SetPoint", "SetParent", "CreateFrame", ":Show()", ":Hide()", "SetSize", "Click" }) do
 			falsy(view:find(name, 1, true), "UI/VigilTarget.lua calls " .. name)
 		end
+	end)
+end)
+
+describe("the hint behind the camera (M22.3, SPEC-11 DR-01)", function()
+	local COMPAT = ADDON .. "Core/Compat.lua"
+
+	-- The rule: the question about the camera, its interface and its event are named by Core/Compat.lua only.
+	local function camera(file, source)
+		if file == COMPAT then return nil end
+		local code = codeOnly(source, true)
+		for _, name in ipairs({ "IsNamePlateUnitBehindCamera", "C_NamePlateManager", "BEHIND_CAMERA" }) do
+			if code:find(name, 1, true) then return name end
+		end
+		return nil
+	end
+
+	it("only Core/Compat.lua asks whether a plate is behind the camera, and no file listens for its event", function()
+		for _, file in ipairs(addonFiles()) do isNil(camera(file, Mock.ReadSource(file)), file) end
+		local compat = codeOnly(Mock.ReadSource(COMPAT), true)
+		truthy(compat:find("C_NamePlateManager.IsNamePlateUnitBehindCamera", 1, true))
+		falsy(compat:find("BEHIND_CAMERA", 1, true))
+	end)
+
+	it("the rule refuses a broken sample anywhere else", function()
+		for _, sample in ipairs({ "local b = C_NamePlateManager.IsNamePlateUnitBehindCamera(unit)",
+			'local fn = Resolve("C_NamePlateManager.IsNamePlateUnitBehindCamera")',
+			'self:RegisterEvent("NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED", fn)',
+			"local ask = _G.C_NamePlateManager" }) do
+			for _, file in ipairs({ ADDON .. "Data/Direction.lua", ADDON .. "Data/PreAggro.lua",
+				ADDON .. "Data/CastWatch.lua", VIGIL .. "UI/BehindHint.lua", MODULE .. "UI/Plates.lua" }) do
+				truthy(camera(file, sample), file .. ": " .. sample)
+			end
+		end
+		isNil(camera(ADDON .. "Data/Direction.lua", "-- C_NamePlateManager.IsNamePlateUnitBehindCamera in a comment"))
+	end)
+
+	it("Compat's question is asked by Data/Direction.lua only; the hint measures nothing and asks no position",
+		function()
+		for _, file in ipairs(addonFiles()) do
+			if file ~= COMPAT and file ~= ADDON .. "Data/Direction.lua" then
+				falsy(codeOnly(Mock.ReadSource(file), true):find("BehindCamera(", 1, true), file)
+			end
+		end
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		local data, view = ADDON .. "Data/Direction.lua", VIGIL .. "UI/BehindHint.lua"
+		truthy(files[data] and files[view])
+		deepEq(violations("Data/Direction.lua", Mock.ReadSource(data), gameNames(), false), {})
+		for _, file in ipairs({ data, view }) do
+			local code = codeOnly(Mock.ReadSource(file), true)
+			for _, name in ipairs({ "GetCenter", "GetLeft", "GetRight", "GetTop", "GetBottom", "GetRect", "GetScaledRect",
+				"Intersects", "IsMouseOver", "IsAnchoringRestricted", "SetRotation", "GetPlayerFacing", "GetNamePlate",
+				"FrameFor", "Compat.Range", "SetCVar", "NAME_PLATE_", "Unit.Name", "Unit.GUID", "OnUpdate",
+				"CreateAnimationGroup", "SavedVariables" }) do
+				falsy(code:find(name, 1, true), file .. " names " .. name)
+			end
+		end
+		falsy(codeOnly(Mock.ReadSource(data)):find("CreateFrame", 1, true))
 	end)
 end)
 

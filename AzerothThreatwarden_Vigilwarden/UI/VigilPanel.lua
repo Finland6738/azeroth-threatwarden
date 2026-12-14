@@ -87,6 +87,7 @@ local function yards(n) return ("%d %s"):format(n, L.UNIT_DISTANCE) end
 local function offsetText(n) return n == 0 and "0" or ("%+d"):format(n) end
 
 local function whyWord(why) return L[WHY[why] or "VIGIL_WHY_NO_ANSWER"] end
+Panel.WhyWord = whyWord   -- the same words for the line UI/BehindHint.lua adds to a row's tooltip
 
 local function levelText(row)
 	local level = row.level
@@ -256,6 +257,9 @@ function Panel.TipLines(unit)
 		local down = row.diff == "green" or row.diff == "grey"
 		if up and not down then line(L.VIGIL_TIP_STEP_UP) elseif down and not up then line(L.VIGIL_TIP_STEP_DOWN) end
 	end
+	-- after the margin: whether it is behind the camera now (UI/BehindHint.lua, only while that part works)
+	local behind = mod.behind and mod.behind.TipLine(unit)
+	if behind then line(behind) end
 	if Proximity.Guard() then line(L.VIGIL_TIP_GUARD) end
 	line(L.VIGIL_TIP_LIMIT)
 	local click = mod.target and mod.target.TipLine(readable)

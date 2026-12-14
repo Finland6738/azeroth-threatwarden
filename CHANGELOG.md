@@ -7,6 +7,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **A hint for enemies behind the camera (M22.3, Vigilwarden; switched off, coming in a later version).** Out of combat,
+  when an enemy the proximity panel marks *Careful* or *May pull* has its nameplate behind the camera, one arc appears
+  below the middle of the screen: thin and open for *Careful*, thick with a dot for *May pull*, with *Behind the camera*
+  and the state as a **hypothesis**. The tooltip of a row says whether that mob is behind the camera now, and the card says
+  that no arc is not a guarantee, with the game's option for nameplates outside the screen when it is off or unknown. It
+  works only with the proximity panel on, is off by default, asks nothing in combat and measures no nameplate. A new sheet of
+  two arcs (`direction.tga`, our own drawing), two settings, 25 languages. Vigilwarden's interface with the core is now
+  version 3. *Reset settings* costs less than before. **Not run in the game**: whether the camera's side answers on enemy
+  nameplates is probe question P20.
 - **The colour of what is on is your choice.** In Settings, *Appearance*, *Active controls*: the switches, the chosen
   segment, the sliders and the field you are typing in take the **theme's colour** (the default, as before) or a
   **teal**. It applies at once and is saved for the account. In all the 25 languages.

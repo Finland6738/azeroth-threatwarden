@@ -1075,7 +1075,7 @@ gioco.
 | 4 | vie traverse: `Intersects` e `IsMouseOver` a griglia, il puntatore, l'area cliccabile, staccare e rimisurare un riquadro | `SimpleScriptRegionAPI`, `FrameAPINamePlate` | è il divieto della riga 2, aggirato | — | — | ***rifiutate***: una restrizione del gioco non si aggira (come i segreti, SPEC-01 §6), anche se una funzionasse |
 | 5 | i settori *sinistra*, *destra*, *davanti* | la riga 2 | — | — | — | ***non fattibile***: nessun'altra fonte. `GetPlayerFacing` dice dove guarda il **personaggio**; l'angolo della telecamera non si legge e la posizione di un nemico nemmeno |
 | 6 | **dietro la telecamera** | `C_NamePlateManager.IsNamePlateUnitBehindCamera(unitToken)` → `isBehindCamera` `bool`; evento `NAME_PLATE_UNIT_BEHIND_CAMERA_CHANGED(unitTarget, isBehindCamera)` (sistema `NamePlateManager`) | né protetta, né ristretta, né segreta nel sorgente di Forever. Le targhe **del gioco** la usano già: accendono un'icona (`behindCameraIcon`) | **P20** | il fatto è **rilevato**; *potrebbe arrivare da lì* è un'**ipotesi** | ***costruibile come ipotesi***; P20 la conferma (Q151) |
-| 7 | le targhe dei mob fuori dallo schermo | il CVar `nameplateShowOffscreen`, un'opzione del gioco (`C_CVar.GetCVarBool`, sistema `CVarScripts`; il nome viene dal sorgente di Forever) | si **legge** soltanto, mai `SetCVar` (VW-04) | **P20** | rilevata | ***costruibile***: con l'opzione spenta un mob dietro può non avere una targa, e la card lo dice |
+| 7 | le targhe dei mob fuori dallo schermo | il CVar `nameplateShowOffscreen`, un'opzione del gioco (`C_CVar.GetCVarBool`, sistema `CVarScripts`, chiamata con l'alias globale `GetCVarBool` come `plates.EnemyShown`; il nome viene dal sorgente di Forever) | si **legge** soltanto, mai `SetCVar` (VW-04) | **P20** | rilevata | ***costruibile***: con l'opzione spenta un mob dietro può non avere una targa, e la card lo dice |
 | 8 | chi conta e quanto è grave | `Proximity.Rows()` (§6.4) | — | P19 | stimata | ***costruibile***, con la vicinanza accesa |
 
 ### 11.2 Regole
@@ -1154,6 +1154,7 @@ File `UI/BehindHint.lua` del modulo, frame `AzerothThreatwardenBehind` creato al
 | `VIGIL_DIRECTION` | *Hint: enemy behind the camera* | *Avviso: nemico dietro la telecamera* |
 | `VIGIL_DIRECTION_NOTE` | *Out of combat, when an enemy near its aggro radius is behind the camera. It follows the camera, not your character. Enemies without a nameplate are not seen: no arc is not a guarantee.* | *Fuori dal combattimento, quando un nemico vicino al suo raggio di aggro è dietro la telecamera. Segue la telecamera, non il tuo personaggio. I nemici senza targa non si vedono: nessun arco non è una garanzia.* |
 | `VIGIL_DIRECTION_OFFSCREEN` (con la riga 7 spenta) | *The game's option for nameplates outside the screen is off: enemies behind the camera may have none.* | *L'opzione del gioco per le targhe fuori dallo schermo è spenta: i nemici dietro la telecamera potrebbero non averne.* |
+| `VIGIL_DIRECTION_OFFSCREEN_UNKNOWN` (`%s` = il motivo; l'opzione non si legge: mai *spenta*) | *Unknown (%s): whether the game shows nameplates outside the screen. Enemies behind the camera may have none.* | *Sconosciuto (%s): se il gioco mostra le targhe fuori dallo schermo. I nemici dietro la telecamera potrebbero non averne.* |
 | `VIGIL_DIRECTION_Y` | *Height on the screen* | *Altezza sullo schermo* |
 | `WHY_OFF_DIRECTION` | *The hint is off. Turn it on just above.* | *L'avviso è spento. Accendilo qui sopra.* |
 
@@ -1171,6 +1172,11 @@ Chiavi nuove in `Config.VIGIL_DEFAULTS`, senza schema nuovo ([SPEC-02 §3.23](SP
 = "proximity" }`.
 
 - Interruttore **`direction`** (M22.3), spento fino a M22.R.
+- *Precisato in M22.3*: `Direction.Want` rifiuta un consumatore con l'interruttore spento; il flag di combattimento
+  del giocatore già alzato spegne l'arco senza fermare il passo (può andarsene senza eventi); il tooltip fa una sua domanda (`Direction.Of`) solo con la parte al
+  lavoro; la card ha il suo interruttore disattivato con la vicinanza spenta o senza la funzione, l'altezza anche con
+  l'avviso spento. Il foglio `direction.tga` ha due celle da 128 × 64 con l'arco nelle prime 40 righe.
+  L'interfaccia di Vigilwarden con il core passa a **3**.
 - Se **P20** dice che la funzione non risponde leggibile sulle targhe nemiche, o che nessuna targa nemica è mai *dietro*
   anche con l'opzione accesa, la parte è ***non fattibile*** e una correzione la spegne prima della `v1.0.0` (Q151).
 - Se P20 trova `IsAnchoringRestricted()` **falso** sulle targhe nemiche, la riga 2 si riapre con uno step di specifica
@@ -1419,6 +1425,10 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   60 000). *Reset settings* con il replay aperto resta a **986 000** di 1 000 000 con le chiavi ferme e arriva a **914 000** con ogni
   chiave di `settings.vigil`, il segno e l'aspetto cambiati e la card aperta. I pulsanti nascono al primo disegno, mai nel
   frame che cambia un'impostazione.
+- **Misurato in M22.3** (2026-12-14). Un passo della direzione con 12 domande costa **4 800** istruzioni (limite 10 000)
+  e 0 byte. *Reset settings* con il replay aperto era a 988 000; le due chiavi nuove l'avrebbero portato a 989 000 (933 000
+  con ogni chiave di `settings.vigil` cambiata, 922 000 prima). Da M22.3 i percorsi delle regole di Config si ordinano una
+  volta sola, al caricamento dei dati salvati: **976 000** e **921 000**, di 1 000 000.
 - **M22**: il passo della direzione al più 12 chiamate e 10 000 istruzioni (§11.3), fuori dal combattimento; quello del
   gruppo al più 104 chiamate e 70 000 istruzioni (§12.3), due volte al secondo. Le quattro chiavi nuove entrano nella
   prova del punto 3, che M22.3 e M22.4 lanciano prima di spedire.

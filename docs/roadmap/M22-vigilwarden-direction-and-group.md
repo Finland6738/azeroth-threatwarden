@@ -13,7 +13,8 @@ what the game answers: the direction labelled *hypothesis*, relative to the came
 the group distance as a band, never a number: in the open world the positions of **group members** (`UnitPosition`) may
 choose the band (owner's decision of 2026-12-13, [SPEC-09 Q134](../specs/SPEC-09-risks-open-questions.md)); the position of an enemy is never asked.
 
-*State (2026-12-14): feasibility (M22.1) and the probe check P20 (M22.2) done. No addon function built.*
+*State (2026-12-14): feasibility (M22.1), the probe check P20 (M22.2) and the hint behind the camera (M22.3, switched
+off) done. The group distance (M22.4) is not built.*
 
 | Part | Verdict of M22.1 |
 |---|---|
@@ -111,10 +112,17 @@ not feasible* note and its switch is never created. If P20 later does (on `v0.23
   `direction.tga` made by `tools/make_media.py` with its origin; two settings (off) and locale keys; the wiki; the
   previews from the real files.
 - Done when:
-  - [ ] The arc shows the worst state among the mobs the fake client says are behind; none is drawn in combat, for a mob
+  - [x] The arc shows the worst state among the mobs the fake client says are behind; none is drawn in combat, for a mob
     without a band or without a readable answer; nothing measures a plate; nothing says *behind you* or *safe*.
 - Tests: `test_direction.lua` and the additions of SPEC-11 §13.4.
 - Real client: P20; the arc while turning the camera near a camp, with the game's off-screen nameplates on and off.
+- *Done (offline, 2026-12-14)*: the switch `direction` (off), `Compat.Plates.BehindCamera` and `Offscreen`,
+  `Data/Direction.lua` (5 steps a second, at most 12 questions, two equal steps before the arc goes or gets milder),
+  `UI/BehindHint.lua` with `Media/direction.tga`, the two tooltip lines, the card's switch, note and height, ten keys in
+  the 25 languages, the previews from the real files. Vigilwarden's interface is 3. One key beyond SPEC-11 §11.4
+  (`VIGIL_DIRECTION_OFFSCREEN_UNKNOWN`, the option that cannot be read). One step with 12 questions costs 4 800
+  instructions of 10 000. *Reset settings* was made cheaper (the rules' paths are sorted once, at load): 988 000 before,
+  976 000 with the two new settings, of 1 000 000. Not run in the game.
 
 ### M22.4 — The distance of group members (low priority)
 - Branch: `step/m22-4-group-distance`

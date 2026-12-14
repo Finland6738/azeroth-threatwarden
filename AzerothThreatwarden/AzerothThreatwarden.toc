@@ -97,6 +97,7 @@ Data\Vigil.lua
 Data\MouseThreat.lua
 Data\RangeBands.lua
 Data\Proximity.lua
+Data\Direction.lua
 Data\Abilities.lua
 Data\AbilityBook.lua
 Data\CastWatch.lua

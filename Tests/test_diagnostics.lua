@@ -36,12 +36,12 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "on: accessibility, aggrolost, alertflash, alerts, analytics, clicktarget, coach, coachpet, cursorthreat, "
 			.. "explain, export, heatmap, monitor, multitarget, profiles, proximity, rangebands, recording, replay, reports, "
 			.. "restguard, rolesignals, timeline, vigilwarden, zeroclutter")
-		contains(text, "off: callicons, classadvice, coachflee, plates, platethreat, preaggro, tactics, timetopull")
+		contains(text, "off: callicons, classadvice, coachflee, direction, plates, platethreat, preaggro, tactics, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
 		local text = D().Report()
-		contains(text, "116 available, 2 missing, 0 restricted, 0 error")
+		contains(text, "118 available, 2 missing, 0 restricted, 0 error")
 		contains(text, "threat.Detailed: available")
 		contains(text, "ui.ClassColor: missing")
 		contains(text, "secret.HasSecretRestrictions: available = false")
@@ -575,16 +575,16 @@ describe("the Vigilwarden section (SPEC-11 §3.7, M20.3)", function()
 	end)
 
 	it("says the state of the module, the version of the interface, on or off and that there is no part", function()
-		contains(report(), "== Vigilwarden ==\nVigilwarden: on · module loaded · interface 2\nparts: none in this version\n")
+		contains(report(), "== Vigilwarden ==\nVigilwarden: on · module loaded · interface 3\nparts: none in this version\n")
 		Mock.ns.Config:Set("account.settings.vigil.enabled", false)
-		contains(D().Report(), "Vigilwarden: off (setting) · module loaded · interface 2")
+		contains(D().Report(), "Vigilwarden: off (setting) · module loaded · interface 3")
 	end)
 
 	it("says why when the module is missing or of another version", function()
 		contains(report(function(M) M.addons = { [MODULE] = false } end),
-			"Vigilwarden: off (module missing) · module missing · interface 2")
+			"Vigilwarden: off (module missing) · module missing · interface 3")
 		contains(report(function(M) M.OnFilesLoaded(function() Mock.ns.MODULES[MODULE] = 9 end) end),
-			"Vigilwarden: off (module version) · module version · interface 2")
+			"Vigilwarden: off (module version) · module version · interface 3")
 	end)
 
 	it("has a line per available part and the lines the parts give", function()
@@ -595,7 +595,7 @@ describe("the Vigilwarden section (SPEC-11 §3.7, M20.3)", function()
 		Vigil.PARTS[2] = { id = "flash", switch = "testpart", labelKey = "VIGIL_TITLE" }
 		Vigil.PARTS[3] = nil
 		Mock.moduleNs[MODULE].flash.DebugLines = function() return { "reasons: 0" } end
-		contains(D().Report(), "interface 2\npart explain: on\npart flash: off (setting)\nexplain: ")
+		contains(D().Report(), "interface 3\npart explain: on\npart flash: off (setting)\nexplain: ")
 		contains(D().Report(), "without a reason\ncursor: label hidden, ")
 		contains(D().Report(), "reasons: 0\n")
 		Mock.ns.Config:Set("account.settings.vigil.enabled", false)

@@ -30,6 +30,8 @@ Assets.textures = {
 	dash        = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\dash.tga",        w = 8,   h = 8 },
 	icons       = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\icons.tga",       w = 256, h = 256, cell = 16 },
 	call_icons  = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\call_icons.tga",  w = 128, h = 128, cell = 32 },
+	-- the two arcs of an enemy behind the camera (M22.3): 128x64 cells, the arc in the top `arc` rows (tools/make_media.py)
+	direction   = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\direction.tga",   w = 256, h = 64, cell = 128, arc = 40 },
 }
 
 -- The addon's logo (the AddOn Compartment icon is the TOC's `## IconTexture`, logo_64) and the logos of the Italian
@@ -57,6 +59,10 @@ Assets.icons = { "chevron", "check", "cross", "dashed", "skull", "shield", "heal
 -- (CALL_ICON_NAMES), which is the glossary's order of Data/CallIcons.lua. Their own art, never the game's.
 Assets.callIcons = { "flame", "wave", "leaf", "bolt", "bell", "key", "feather", "hammer", "tower", "horn", "rose",
 	"snow" }
+
+-- The two arcs of an enemy behind the camera, in the order of the cells of direction.tga (BEHIND_NAMES of
+-- tools/make_media.py): the thin open arc of *Careful*, the thick one with a dot of *May pull*.
+Assets.behind = { "careful", "may" }
 
 -- Fonts (docs/third-party.md). Orbitron ships whole (it declares a Reserved Font Name): it is used for the title only, in
 -- capitals, and has no middle dot or arrow. `fallback` is the game font used when SetFont fails or the player chose the
@@ -125,6 +131,17 @@ end
 -- Texture coordinates of an icon of the sheet: left, right, top, bottom.
 function Assets.IconCoords(name)
 	return cellCoords(Assets.textures.icons, Assets.icons, name)
+end
+
+-- Texture coordinates of the arc of a state ("careful" or "may") in direction.tga: left, right, top, bottom; nil else.
+function Assets.BehindCoords(state)
+	local sheet = Assets.textures.direction
+	for i, name in ipairs(Assets.behind) do
+		if name == state then
+			local s = sheet.cell / sheet.w
+			return (i - 1) * s, i * s, 0, sheet.arc / sheet.h
+		end
+	end
 end
 
 -- The same for a call icon, in its own sheet (Assets.textures.call_icons); nil for an unknown id.

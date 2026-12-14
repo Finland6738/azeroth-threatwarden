@@ -14,7 +14,7 @@
 --   Vigil.Module()             "loaded", "missing", "version" or "off"
 --   Vigil.On()                 the switch, the view and `settings.vigil.enabled`: the module works
 --   Vigil.PARTS                the parts in the order of the card: { id, switch, labelKey, needs, after }. `id` is the
---                              table of the part in `settings.vigil` ("explain", "cursor", "flash", "proximity", "rest", "click"), `switch`
+--                              table of the part in `settings.vigil` ("explain", "cursor", "flash", "proximity", "rest", "click", "direction"), `switch`
 --                              its own switch, `labelKey` its name on the card, `needs` the switches without which it is
 --                              not there, `after` the part without which it does not work. Each step from M20.4 on adds
 --                              its own
@@ -36,7 +36,7 @@ local type, ipairs, pcall = type, ipairs, pcall
 -- folder and .toc, and nowhere else in the code.
 Vigil.MODULE = "AzerothThreatwarden_Vigilwarden"
 Vigil.MODULE_TITLE = "Azeroth Threatwarden: Vigilwarden"
-Vigil.MODULE_API = 2      -- the version of the interface between the core and the module (Module.lua's API), one more at each
+Vigil.MODULE_API = 3      -- the version of the interface between the core and the module (Module.lua's API), one more at each
                           -- release that changes what the module uses (M21: 2, M22: 3)
 Vigil.SWITCH = "vigilwarden"
 Vigil.SETTINGS = "account.settings.vigil"
@@ -49,6 +49,8 @@ Vigil.PARTS = {
 	{ id = "rest", switch = "restguard", labelKey = "VIGIL_REST",   -- M21.7: UI/RestGuard.lua
 		needs = { "rangebands", "proximity" }, after = "proximity" },
 	{ id = "click", switch = "clicktarget", labelKey = "VIGIL_CLICK",   -- M21.8: UI/VigilTarget.lua
+		needs = { "rangebands", "proximity" }, after = "proximity" },
+	{ id = "direction", switch = "direction", labelKey = "VIGIL_DIRECTION",   -- M22.3: UI/BehindHint.lua
 		needs = { "rangebands", "proximity" }, after = "proximity" },
 }
 Vigil.view = nil          -- the module's view once registered

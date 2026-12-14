@@ -85,10 +85,12 @@ def call_colours(name="standard"):
     return out
 
 
-def sheet_cell(file, cell, index):
-    """The cell `index` (from 0) of an icon sheet of Media/ as a PNG data URI: the very pixels the addon ships.
+def sheet_cell(file, cell, index, tall=None):
+    """The cell `index` (from 0) of an icon sheet of Media/ as a PNG data URI: the very pixels the addon ships. `tall`:
+    the rows of the cell to take, for a sheet whose cells are not square (default: as many as `cell`).
     Only the standard library: the sheets are uncompressed 32-bit TGA files (tools/make_media.py)."""
-    key = ("cell", file, index)
+    tall = tall or cell
+    key = ("cell", file, index, tall)
     if key not in _cache:
         with open(os.path.join(ADDON, "Media", file), "rb") as f:
             data = f.read()
@@ -97,7 +99,7 @@ def sheet_cell(file, cell, index):
         per = width // cell
         x0, y0 = (index % per) * cell, (index // per) * cell
         rows = b""
-        for y in range(y0, y0 + cell):
+        for y in range(y0, y0 + tall):
             at = start + ((y if top_down else height - 1 - y) * width + x0) * 4
             line = data[at:at + cell * 4]   # BGRA, white with an alpha
             rows += b"\0" + b"".join(line[i + 2:i + 3] + line[i + 1:i + 2] + line[i:i + 1] + line[i + 3:i + 4]
@@ -106,7 +108,7 @@ def sheet_cell(file, cell, index):
         def chunk(kind, body):
             return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
 
-        png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", cell, cell, 8, 6, 0, 0, 0))
+        png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", cell, tall, 8, 6, 0, 0, 0))
                + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
         _cache[key] = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
     return _cache[key]

@@ -277,15 +277,39 @@ if next(answers) then install() end
 -- Mock.plates.LoadAddon("Plater") before the boot (kept across Mock.Reload): IsAddOnLoaded answers true for it.
 function plates.LoadAddon(name) W.plates.addons[name] = true end
 
--- GetCVarBool: only the enemy nameplates (M14.7): W.plates.enemyShown = false turns them off, nil answers nil (the
--- pre-aggro count reads it too, M13.3: "secret" answers a secret boolean, "error" fails).
+-- GetCVarBool: the enemy nameplates (M14.7): W.plates.enemyShown = false turns them off, nil answers nil (the
+-- pre-aggro count reads it too, M13.3: "secret" answers a secret boolean, "error" fails). And the plates outside the
+-- screen (M22.3): W.plates.offscreen, the same values; `false` for W.plates.offscreen = "none" is a client without the
+-- option, which answers nil.
 if W.plates.enemyShown == nil then W.plates.enemyShown = true end
+if W.plates.offscreen == nil then W.plates.offscreen = true end
 function GetCVarBool(name)
-	if name ~= "nameplateShowEnemies" then return nil end
-	local shown = W.plates.enemyShown
+	local shown
+	if name == "nameplateShowEnemies" then
+		shown = W.plates.enemyShown
+	elseif name == "nameplateShowOffscreen" then
+		shown = W.plates.offscreen
+		if shown == "none" then return nil end
+	else
+		return nil
+	end
 	if shown == "secret" then return Mock.Secret("boolean") end
 	if shown == "error" then error("GetCVarBool: the mock client fails", 2) end
 	return shown
+end
+
+-- Behind the camera (M22.3, SPEC-11 §11): entity.behind = true puts a unit's plate behind it; Mock.plates.Answer(key,
+-- "behind", "secret" | "nil" | "error") changes the answer. plates.behindAsked counts the questions.
+plates.behindAsked = 0
+C_NamePlateManager = C_NamePlateManager or {}
+function C_NamePlateManager.IsNamePlateUnitBehindCamera(unit)
+	plates.behindAsked = plates.behindAsked + 1
+	local e = entity(unit, "IsNamePlateUnitBehindCamera")
+	local mode = e and answers[e.key] and answers[e.key].behind
+	if mode == "error" then error("IsNamePlateUnitBehindCamera: the mock client fails", 2) end
+	if mode == "nil" then return nil end
+	if mode == "secret" then return Mock.Secret("boolean") end
+	return e ~= nil and e.behind == true
 end
 
 C_AddOns = C_AddOns or {}

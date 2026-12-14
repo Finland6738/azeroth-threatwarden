@@ -99,6 +99,11 @@
 --                    Vigilwarden (UI/VigilTarget.lua), the addon's only protected frames (Compat.Secure). Effective only
 --                    with `vigilwarden`, `rangebands` and `proximity`; off, no such frame is made, no card has its
 --                    switch and the panel is that of M21.7   M21.8; M21.R, on since v0.21.0 (SPEC-09 Q151)
+--   direction        the hint of an enemy behind the camera (SPEC-11 §11, issue #207): Data/Direction.lua and the part
+--                    *direction* of Vigilwarden (UI/BehindHint.lua), a hypothesis from the one yes-or-no answer the game gives
+--                    about a plate. Effective only with `vigilwarden`, `rangebands` and `proximity` (Features.Direction);
+--                    off, the game is asked nothing about the camera, no listener, tick or frame exists and no card has its
+--                    switch   M22.3, off until M22.R (SPEC-09 Q151)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -137,6 +142,7 @@ local Features = {
 	proximity = true,
 	restguard = true,
 	clicktarget = true,
+	direction = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
@@ -168,6 +174,11 @@ end
 -- True while the proximity is switched on: `proximity` together with `vigilwarden` and `rangebands` (SPEC-11 §13.1).
 function Features.Proximity()
 	return Features.proximity == true and Features.vigilwarden == true and Features.rangebands == true
+end
+
+-- True while the hint behind the camera is switched on: `direction` together with the proximity (SPEC-11 §13.1).
+function Features.Direction()
+	return Features.direction == true and Features.Proximity()
 end
 
 -- True while call icons are switched on: `callicons` together with `plates` and `platethreat` (SPEC-10 §16.11, CI-09).

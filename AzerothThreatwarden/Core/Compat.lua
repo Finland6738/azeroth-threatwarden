@@ -361,6 +361,11 @@ Compat.APIS = {
 	-- signature; the template of the button is interface code, not in the dump, and is tried at the first use
 	{ id = "secure.TargetButton", paths = { "RegisterStateDriver", "UnregisterStateDriver" }, all = true, check = "exists",
 		since = "M21", probe = "game" },
+	-- the hint of an enemy behind the camera (M22.3, SPEC-11 §11): the one yes-or-no the game gives about where a plate
+	-- is, and the game's own option that keeps plates outside the screen (read only; its name is not in the dump)
+	{ id = "plates.BehindCamera", paths = { "C_NamePlateManager.IsNamePlateUnitBehindCamera" }, check = "exists",
+		since = "M22", probe = "P20" },
+	{ id = "plates.Offscreen", paths = { "GetCVarBool" }, check = "exists", since = "M22", probe = "P20" },
 }
 
 local apiById = {}
@@ -1551,6 +1556,27 @@ end
 -- The nameplate frame of the player's target (SPEC-10 §2.2 *Target*): compared by the plates with their own frames,
 -- never with UnitIsUnit. nil and why as FrameFor.
 function Plates.TargetFrame() return Plates.FrameFor("target") end
+
+-- Whether the plate of `unit` is behind the player's camera (SPEC-11 §11, M22.3): true or false, or nil and why
+-- ("no-unit", "missing", "error", "secret", "nil"). Only for Data/Direction.lua; nothing is measured and no position is
+-- asked (SPEC-11 DR-01). Allocation-free: up to a dozen of these a step.
+function Plates.BehindCamera(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local value, why = one("C_NamePlateManager.IsNamePlateUnitBehindCamera", unit)
+	if why then return nil, why end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
+
+-- The game's option for nameplates outside the screen (the note of the *Vigilwarden* card, SPEC-11 §11.1): true or
+-- false, or nil and why ("missing", "error", "secret", "nil"). A client without the option answers nil, which is never
+-- taken for *off*. Read only; the name is not in the dump [probe P20].
+function Plates.Offscreen()
+	local value, why = one("GetCVarBool", "nameplateShowOffscreen")
+	if why then return nil, why end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
 
 -- The game's unit frame inside a nameplate frame (its `UnitFrame` field, read with rawget), or nil and why: "no-frame"
 -- (not there yet: the game's handler has not run), "forbidden", "error". Read only (§5.1).

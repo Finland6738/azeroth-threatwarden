@@ -44,6 +44,10 @@ local function noRanges() return ns.Compat.Capability("ranges") == "missing" end
 local function proximityOff() return get("account.settings.vigil.proximity.enabled") ~= true end
 local function vigilOff() return get("account.settings.vigil.enabled") == false end
 local function restOff() return get("account.settings.vigil.rest.enabled") == false end
+local function directionOff() return get("account.settings.vigil.direction.enabled") ~= true end
+local function noCamera()
+	return noRanges() or ns.Compat.ApiState("plates.BehindCamera") == ns.Compat.MISSING
+end
 local function noFlash() return ns.Compat.ApiState("ui.FlashClientIcon") == ns.Compat.MISSING end
 
 local Why = {}
@@ -77,6 +81,8 @@ add({ "nearSolo", "nearOffset", "nearSound", "nearGhost", "rest", "click" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_PROXIMITY", proximityOff } })
 add({ "restInns" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_PROXIMITY", proximityOff }, { "WHY_OFF_REST", restOff } })
+add({ "direction" }, { { "WHY_OFF_CLIENT", noCamera }, { "WHY_OFF_PROXIMITY", proximityOff } })
+add({ "directionY" }, { { "WHY_OFF_PROXIMITY", proximityOff }, { "WHY_OFF_DIRECTION", directionOff } })
 add({ "flash" }, { { "WHY_OFF_CLIENT", noFlash }, { "WHY_OFF_ALERTS", alertsOff } })
 add({ "platesVigilMark" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_VIGIL", vigilOff }, { "WHY_OFF_NEAR_CARD", proximityOff } })

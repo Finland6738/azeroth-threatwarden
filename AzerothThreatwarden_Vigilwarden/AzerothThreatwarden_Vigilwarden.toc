@@ -45,3 +45,4 @@ UI\AlertFlash.lua
 UI\VigilPanel.lua
 UI\RestGuard.lua
 UI\VigilTarget.lua
+UI\BehindHint.lua

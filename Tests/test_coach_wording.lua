@@ -557,6 +557,42 @@ describe("the words of Vigilwarden's proximity (SPEC-11 §6.6, VW-03, M21.5)", f
 	end)
 end)
 
+describe("the words of the hint behind the camera (SPEC-11 §11.2, DR-02-DR-04, M22.3)", function()
+	local KEYS = { "VIGIL_BEHIND", "VIGIL_BEHIND_STATE", "VIGIL_TIP_BEHIND", "VIGIL_TIP_BEHIND_UNKNOWN", "VIGIL_DIRECTION",
+		"VIGIL_DIRECTION_NOTE", "VIGIL_DIRECTION_OFFSCREEN", "VIGIL_DIRECTION_OFFSCREEN_UNKNOWN", "VIGIL_DIRECTION_Y",
+		"WHY_OFF_DIRECTION" }
+	local NEVER = {
+		enUS = { "behind you", "left", "right", "ahead", "will", "safe", "clear", "certain" },
+		itIT = { "dietro di te", "alle tue spalle", "sinistra", "destra", "davanti", "sicuro", "sicura", "libero", "certamente" },
+	}
+
+	it("say the camera, never behind you nor a side, and never safe", function()
+		for code, words in pairs(NEVER) do
+			local all = strings(code)
+			for _, key in ipairs(KEYS) do
+				local text = " " .. all[key]:lower() .. " "
+				for _, word in ipairs(words) do falsy(text:find("%f[%a]" .. word .. "%f[%A]"), code .. " " .. key .. ": " .. word) end
+			end
+		end
+		local en, it = strings("enUS"), strings("itIT")
+		contains(en.VIGIL_BEHIND, "camera")
+		contains(it.VIGIL_BEHIND, "telecamera")
+	end)
+
+	it("say *hypothesis* under the arc, *may* in the tooltip and that no arc is not a guarantee", function()
+		local en, it = strings("enUS"), strings("itIT")
+		contains(en.VIGIL_BEHIND_STATE, "hypothesis")
+		contains(it.VIGIL_BEHIND_STATE, "ipotesi")
+		contains(en.VIGIL_TIP_BEHIND, "may")
+		contains(en.VIGIL_TIP_BEHIND, "detected")
+		contains(en.VIGIL_TIP_BEHIND, "hypothesis")
+		contains(it.VIGIL_TIP_BEHIND, "rilevato")
+		contains(it.VIGIL_TIP_BEHIND, "ipotesi")
+		contains(en.VIGIL_DIRECTION_NOTE, "not a guarantee")
+		contains(it.VIGIL_DIRECTION_NOTE, "non è una garanzia")
+	end)
+end)
+
 describe("the words of the role signals (SPEC-04 §8.6, WR-08-WR-12)", function()
 	local HYP = { enUS = { "probably", "likely", "maybe", "perhaps", "possibly", "seems" },
 		itIT = { "probabilmente", "forse", "possibilmente", "sembra" } }
