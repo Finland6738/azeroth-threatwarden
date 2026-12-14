@@ -1363,6 +1363,40 @@ local function refreshDirection(f)
 	box:SetAlpha(near and on and 1 or 0.45)
 end
 
+-- The group of the part *group* (M22.4, SPEC-11 §12.5): the distance band on the game's group frames on or off, where it
+-- comes from, what combat leaves of it (a character without a helpful spell is told so), whether the game's frames could
+-- be read, and the choice for a damage dealer.
+local function buildGroup(view, f, card, part)
+	local GROUP = VIGIL .. "group."
+	f.vigilGroup = switch(view, card, GROUP .. "enabled", L[part.labelKey])
+	View.Disables("group", f.vigilGroup.control, f.vigilGroup)
+	View.CardText(card, "Small", "text-3", L["VIGIL_GROUP_NOTE"], 2)
+	f.vigilGroupCombat = View.CardText(card, "Small", "text-3", L["VIGIL_GROUP_COMBAT"], 2)
+	f.vigilGroupFrames = View.CardText(card, "Small", "text-3", L["VIGIL_GROUP_NO_FRAMES"], 2)
+	f.vigilGroupDps = switch(view, card, GROUP .. "dps", L["VIGIL_GROUP_DPS"])
+	View.Disables("groupDps", f.vigilGroupDps.control, f.vigilGroupDps)
+end
+
+local function refreshGroup(f)
+	local defaults = ns.Config.VIGIL_DEFAULTS.group
+	local function value(key)
+		local v = get(VIGIL .. "group." .. key)
+		if v == nil then v = defaults[key] end
+		return v == true
+	end
+	local possible = Compat.Capability("ranges") ~= "missing"
+	local on = value("enabled")
+	f.vigilGroup.control:SetOn(on, true)
+	f.vigilGroup.control:SetEnabled(possible)
+	f.vigilGroupDps.control:SetOn(value("dps"), true)
+	f.vigilGroupDps.control:SetEnabled(possible and on)
+	-- a character with no helpful spell reads nothing in combat where the position does not answer
+	local none = ns.RangeBands.FriendSpells() == false
+	f.vigilGroupCombat:SetText(L[none and "VIGIL_GROUP_NO_SPELLS" or "VIGIL_GROUP_COMBAT"])
+	local state = ns.GroupRange.Frames()
+	f.vigilGroupFrames:SetShown(state == "missing" or state == "restricted")
+end
+
 -- The *Vigilwarden* card (M20.3, SPEC-11 §3.3), after *Plateswarden*, only with the `vigilwarden` switch on: on or off at
 -- the top, then a group per part whose switch is on (M20.4-M20.6 add theirs; a part that is off in Core/Features.lua has no
 -- row, ADR 0014), and while there is none, a line that says so. With the module off the parts stop but their controls can
@@ -1400,6 +1434,8 @@ local function buildVigil(view, f, page)
 			buildClick(view, f, card, part)
 		elseif part.id == "direction" then
 			buildDirection(view, f, card, part)
+		elseif part.id == "group" then
+			buildGroup(view, f, card, part)
 		end
 	end
 	statusLine(card)
@@ -1421,6 +1457,7 @@ local function refreshVigil(f)
 	if f.vigilRest then refreshRest(f) end
 	if f.vigilClick then refreshClick(f) end
 	if f.vigilDirection then refreshDirection(f) end
+	if f.vigilGroup then refreshGroup(f) end
 end
 
 local SIGNALS = "account.settings.signals."

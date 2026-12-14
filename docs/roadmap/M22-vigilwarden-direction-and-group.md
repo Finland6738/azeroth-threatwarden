@@ -13,8 +13,8 @@ what the game answers: the direction labelled *hypothesis*, relative to the came
 the group distance as a band, never a number: in the open world the positions of **group members** (`UnitPosition`) may
 choose the band (owner's decision of 2026-12-13, [SPEC-09 Q134](../specs/SPEC-09-risks-open-questions.md)); the position of an enemy is never asked.
 
-*State (2026-12-14): feasibility (M22.1), the probe check P20 (M22.2) and the hint behind the camera (M22.3, switched
-off) done. The group distance (M22.4) is not built.*
+*State (2026-12-14): feasibility (M22.1), the probe check P20 (M22.2), the hint behind the camera (M22.3) and the group
+distance (M22.4) done; the last two are switched off until M22.R.*
 
 | Part | Verdict of M22.1 |
 |---|---|
@@ -138,10 +138,15 @@ not feasible* note and its switch is never created. If P20 later does (on `v0.23
   locale keys; the wiki. If P20 (run on `v0.23.0`) says *not feasible* in instances, the owner chooses before `v1.0.0`
   between the open world only and closing the part.
 - Done when:
-  - [ ] Each member's label is a band or *?*, never a number; `UnitPosition` reaches the game only for group members in the
+  - [x] Each member's label is a band or *?*, never a number; `UnitPosition` reaches the game only for group members in the
     open world and no coordinate or distance leaves `Compat`; in combat no item or interaction question reaches the game; the game's frames are only overlaid; the heatmap does not change.
 - Tests: `test_group_distance.lua` and the additions of SPEC-11 §13.4 (`test_range_bands.lua`, `test_heatmap.lua`).
 - Real client: P20; the labels in a dungeon and a raid, as a healer.
+- *Done (offline, 2026-12-14)*: the switch `groupdistance` (off), `Compat.Range.Member` (group members only, open world,
+  every value tested), `Compat.Unit.Connected`, `RaidFrames.Collect(out, members)` with the classic party frames, the
+  friendly questions of `Data/RangeBands.lua`, `Data/GroupRange.lua` (2 steps a second, 8 members a step),
+  `UI/GroupRange.lua` with the labels, the card's switches, two settings and eight keys in the 25 languages, the previews
+  from the real files. Nothing raised; measured in SPEC-11 §13.3. Not run in the game.
 
 ### M22.5 — In-game checklist M22
 - Branch: `step/m22-5-checklist`

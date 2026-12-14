@@ -3,22 +3,15 @@ aggro radius and the mark on a nameplate, planned in M21.1 (docs/specs/SPEC-11-v
 arc of an enemy behind the camera and the bands on the group frames, planned in M22.1 (§11, §12).
 
 The panel (M21.5), the plate mark (M21.6, with the panel's shapes and colours), the rest guard and the line of a ghost
-(M21.7), the click on a row (M21.8) and the arc behind the camera (M22.3) are built: their words come from Locales/, their
-colours from UI/Theme.lua and their shapes from the sheets of Media/ (tools/make_media.py), so the scenes never disagree
-with the addon. What is still only planned keeps the specification's words in WORDS below: the group frames (M22.4).
-Invented mobs and numbers, original shapes (ADR 0013).
+(M21.7), the click on a row (M21.8), the arc behind the camera (M22.3) and the labels of the group frames (M22.4) are
+built: their words come from Locales/, their colours from UI/Theme.lua, their shapes from the sheets of Media/
+(tools/make_media.py) and the label's sizes from the module's UI/GroupRange.lua, so the scenes never disagree with the
+addon. Invented mobs and numbers, original shapes (ADR 0013).
 """
 import re
 
 import mockup_lib as lib
 from mockup_lib import T, esc
-
-# SPEC-11 §7-§12, the parts not built yet: key -> (enUS, itIT). Everything else is read from Locales/.
-WORDS = {
-    # SPEC-11 §12.4
-    "VIGIL_GROUP_UNKNOWN": ("?", "?"),
-}
-
 
 def near_colours():
     """{token: (dark, light)} of Theme.NEAR_PALETTES.standard of UI/Theme.lua, in the order of Theme.NEAR_TOKENS."""
@@ -31,13 +24,6 @@ def near_colours():
 
 
 WIDTH, HEADER, ROW, GAP, PAD = 300, 22, 32, 2, 8       # SPEC-11 §6.5, points
-
-
-def W(key, *args):
-    if key not in WORDS:
-        return T(key, *args)
-    text = WORDS[key][1 if lib.LANG[0] == "itIT" else 0]
-    return text % args if args else text
 
 
 def colour(token, theme):
@@ -60,7 +46,7 @@ STATES = {"far": ("near-far", "VIGIL_STATE_FAR", "text-2"), "careful": ("near-ca
 
 
 def yards(text):
-    return f'{text} {W("UNIT_DISTANCE")}'
+    return f'{text} {T("UNIT_DISTANCE")}'
 
 
 def line(text, style):
@@ -70,10 +56,10 @@ def line(text, style):
 def row(theme, name, level, difficulty, state, band, radius, hover=False):
     icon, word, token = STATES[state]
     ink = colour(token, theme)
-    word = W(word) if word else T("REPORT_UNKNOWN")
+    word = T(word) if word else T("REPORT_UNKNOWN")
     second = (f'<span style="color:var(--text-1)">{esc(yards(band))}</span>' if band
-              else f'<span style="color:var(--text-3)">{esc(W("VIGIL_BAND_UNKNOWN"))}</span>')
-    second += f'<span style="color:var(--text-3)"> · {esc(W("VIGIL_ROW_RADIUS", yards(radius)))}</span>'
+              else f'<span style="color:var(--text-3)">{esc(T("VIGIL_BAND_UNKNOWN"))}</span>')
+    second += f'<span style="color:var(--text-3)"> · {esc(T("VIGIL_ROW_RADIUS", yards(radius)))}</span>'
     return (f'<div style="position:relative;height:{ROW}px;margin-top:{GAP}px;border-radius:4px;'
             f'background:var(--surface-{2 if hover else 1})">'
             f'<div style="position:absolute;left:8px;top:4px">{near_icon(icon, 12, ink)}</div>'
@@ -86,12 +72,12 @@ def row(theme, name, level, difficulty, state, band, radius, hover=False):
 
 
 def panel(theme, x, y, scale, body, guard=False):
-    right = (f'<span style="color:var(--accent-text);margin-right:8px">{esc(W("VIGIL_GUARD"))}</span>') if guard else ""
+    right = (f'<span style="color:var(--accent-text);margin-right:8px">{esc(T("VIGIL_GUARD"))}</span>') if guard else ""
     return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{WIDTH}px;transform:scale({scale});'
             f'transform-origin:0 0;box-sizing:border-box;padding:0 {PAD}px {PAD}px;background:var(--bg);'
             f'border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.35)">'
             f'<div style="height:{HEADER}px;display:flex;align-items:center;font:500 11px/1 Outfit,sans-serif;'
-            f'color:var(--text-2)">{esc(W("VIGIL_PANEL_TITLE"))}<span style="margin-left:auto;font-weight:400">{right}'
+            f'color:var(--text-2)">{esc(T("VIGIL_PANEL_TITLE"))}<span style="margin-left:auto;font-weight:400">{right}'
             f'<span style="color:var(--text-3)">{esc(T("CAT_ESTIMATED"))}</span></span></div>{body}</div>')
 
 
@@ -105,20 +91,20 @@ def vigil_panel(theme):
         row(theme, "Dustplain Strider", "17", "diff-green", "far", "21–25", "15"),
         row(theme, "Murkfen Lurker", "22", "diff-yellow", "unknown", None, "20"),
     ])
-    more = line(esc(W("VIGIL_MORE", 2)), "color:var(--text-3);margin-top:3px")
+    more = line(esc(T("VIGIL_MORE", 2)), "color:var(--text-3);margin-top:3px")
     note = lambda text, ink="var(--text-2)": line(esc(text), f"color:{ink};margin-top:2px")
     ghost = (f'<div style="display:flex;gap:6px;align-items:center;margin-top:2px">'
              f'{near_icon("near-may", 12, colour("near-ghost", theme))}'
-             f'{line(esc(W("VIGIL_GHOST_MAY")), "font-weight:500;color:" + colour("near-ghost", theme))}</div>')
-    lines = ["Ashfang Raider, 22", W("VIGIL_TIP_BAND", yards("11–20")), W("VIGIL_TIP_SOURCE", 4, 1, 2, 1),
-             W("VIGIL_TIP_RADIUS", yards("20")), W("VIGIL_TIP_FORMULA", 22, 22, "0"), W("VIGIL_TIP_INSIDE"),
-             W("VIGIL_TIP_LIMIT"), W("VIGIL_TIP_CLICK")]
+             f'{line(esc(T("VIGIL_GHOST_MAY")), "font-weight:500;color:" + colour("near-ghost", theme))}</div>')
+    lines = ["Ashfang Raider, 22", T("VIGIL_TIP_BAND", yards("11–20")), T("VIGIL_TIP_SOURCE", 4, 1, 2, 1),
+             T("VIGIL_TIP_RADIUS", yards("20")), T("VIGIL_TIP_FORMULA", 22, 22, "0"), T("VIGIL_TIP_INSIDE"),
+             T("VIGIL_TIP_LIMIT"), T("VIGIL_TIP_CLICK")]
     tip = (f'<div class="tip" style="left:700px;top:24px;width:460px;max-width:none"><b>{esc(lines[0])}</b>'
            + "".join(f"<div>{esc(text)}</div>" for text in lines[1:]) + "</div>")
     return (panel(theme, 50, 110, 2.0, rows + more) + tip
             + panel(theme, 700, 404, 1.3, row(theme, "Ridgeback Prowler", "20", "diff-yellow", "may", "21–25", "18"), guard=True)
             + panel(theme, 700, 498, 1.3, ghost)
-            + panel(theme, 700, 594, 1.3, note(W("VIGIL_EMPTY")) + note(W("VIGIL_STEALTH"))))
+            + panel(theme, 700, 594, 1.3, note(T("VIGIL_EMPTY")) + note(T("VIGIL_STEALTH"))))
 
 
 def plate_mark(theme, x, y, z, state, words=False):
@@ -129,7 +115,7 @@ def plate_mark(theme, x, y, z, state, words=False):
     if words:
         return (f'<div style="position:absolute;left:{x + 126 * z}px;top:{y - 1 * z}px;color:{ink};white-space:nowrap;'
                 f'font:500 {9 * z}px/{12 * z}px Outfit,sans-serif;text-shadow:0 0 {2 * z}px #0A0F14,0 0 {2 * z}px #0A0F14,'
-                f'0 0 {2 * z}px #0A0F14">{esc(W(word))}</div>')
+                f'0 0 {2 * z}px #0A0F14">{esc(T(word))}</div>')
     return (f'<div style="position:absolute;left:{x + 124 * z}px;top:{y - 3 * z}px;width:{16 * z}px;height:{16 * z}px;'
             f'border-radius:50%;background:rgba(10,15,20,.92);display:grid;place-items:center">'
             f'{near_icon(icon, round(12 * z), ink)}</div>')
@@ -178,9 +164,9 @@ def behind_hint(cx, y, z, state, words=False):
     return (f'<div style="position:absolute;left:{cx - 160 * z}px;top:{y}px;width:{320 * z}px;'
             f'display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap">{arc}'
             f'<div style="margin-top:{0 if words else 2 * z}px;font:500 {11 * z}px/{16 * z}px Outfit,sans-serif;'
-            f'color:{dark["text-1"]};{shadow}">{esc(W("VIGIL_BEHIND"))}</div>'
+            f'color:{dark["text-1"]};{shadow}">{esc(T("VIGIL_BEHIND"))}</div>'
             f'<div style="font:400 {11 * z}px/{14 * z}px Outfit,sans-serif;color:{ink};{shadow}">'
-            f'{esc(W("VIGIL_BEHIND_STATE", W(word)))}</div></div>')
+            f'{esc(T("VIGIL_BEHIND_STATE", T(word)))}</div></div>')
 
 
 def vigil_behind(theme):
@@ -202,26 +188,49 @@ def vigil_behind(theme):
     return "".join(out)
 
 
+def label_sizes():
+    """The sizes and the alpha of UI/GroupRange.lua of the module: {name: number}."""
+    source = lib._read("..", "AzerothThreatwarden_Vigilwarden", "UI", "GroupRange.lua")
+    heights = re.search(r"^Labels\.HEIGHT, Labels\.PAD, Labels\.INSET = (\d+), (\d+), (\d+)", source, re.M).groups()
+    sizes = dict(zip(("height", "pad", "inset"), map(int, heights)))
+    sizes["alpha"] = float(re.search(r"^Labels\.ALPHA = ([\d.]+)", source, re.M).group(1))
+    return sizes
+
+
+def band_text(band):
+    """The words of RangeBands.Text for a band (lo, hi): lo == 0 is below, hi None is above."""
+    lo, hi = band
+    unit = T("UNIT_DISTANCE")
+    if hi is None:
+        return T("RANGE_ABOVE", lo, unit)
+    if lo == 0:
+        return T("RANGE_BELOW", hi, unit)
+    return T("RANGE_BETWEEN", lo + 1 if lo + 1 < hi else lo, hi, unit)
+
+
 def group_frame(x, y, w, h, name, health, band, z=2.0):
-    """A plain stand-in for a group frame of the game (a shape of ours, no game art) with the label of SPEC-11 §12.4: 14
-    high, 2 inside the bottom right corner."""
-    text, ink = (yards(band), "var(--text-1)") if band else (W("VIGIL_GROUP_UNKNOWN"), "var(--text-3)")
+    """A plain stand-in for a group frame of the game (a shape of ours, no game art) with the label of SPEC-11 §12.4,
+    inside the bottom right corner."""
+    s = label_sizes()
+    text, ink = (band_text(band), "var(--text-1)") if band else (T("VIGIL_GROUP_UNKNOWN"), "var(--text-3)")
     return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w * z}px;height:{h * z}px;background:#20262D;'
             f'border:1px solid #3B4650;box-sizing:border-box">'
             f'<div style="position:absolute;inset:2px auto 2px 2px;width:{(w * z - 6) * health:.0f}px;background:#4B6B58"></div>'
             f'<div style="position:absolute;left:{5 * z}px;top:{3 * z}px;right:{4 * z}px;color:#F2F5F7;overflow:hidden;'
             f'text-overflow:ellipsis;white-space:nowrap;font:500 {10 * z}px/{13 * z}px Outfit,sans-serif">{esc(name)}</div>'
-            f'<div style="position:absolute;right:{2 * z}px;bottom:{2 * z}px;height:{14 * z}px;padding:0 {4 * z}px;'
-            f'box-sizing:border-box;border-radius:{4 * z}px;background:color-mix(in srgb,var(--bg) 85%,transparent);'
-            f'color:{ink};white-space:nowrap;font:400 {11 * z}px/{14 * z}px Outfit,sans-serif">{esc(text)}</div></div>')
+            f'<div style="position:absolute;right:{s["inset"] * z}px;bottom:{s["inset"] * z}px;height:{s["height"] * z}px;'
+            f'padding:0 {s["pad"] * z}px;box-sizing:border-box;border-radius:{4 * z}px;'
+            f'background:color-mix(in srgb,var(--bg) {round(s["alpha"] * 100)}%,transparent);'
+            f'color:{ink};white-space:nowrap;font:400 {11 * z}px/{s["height"] * z}px Outfit,sans-serif">{esc(text)}</div></div>')
 
 
 def vigil_group(theme):
-    """Left, a healer out of combat: fine bands on the party frames. Right, the same group in combat: only the helpful
-    spells answer."""
+    """Left, a healer out of combat in the open world: fine bands on the party frames. Right, the same group in combat
+    inside an instance: only the helpful spells answer."""
     names = [("Bram-Ironhew-Duskmere", 0.9), ("Sela-Brightwater-Duskmere", 1.0), ("Corin-Ashdown-Duskmere", 0.75),
              ("Mirel-Thornfield-Duskmere", 1.0)]
-    calm, fight = ["6–10", "16–20", "31–35", None], ["< 40", "< 40", "> 40", None]
+    calm = [(5, 10), (15, 20), (30, 35), None]
+    fight = [(0, 40), (0, 40), (40, None), None]
     out = []
     for x, bands in ((150, calm), (680, fight)):
         for i, ((name, health), band) in enumerate(zip(names, bands)):
@@ -252,10 +261,11 @@ VIGIL_KINDS = [
      "combattimento, quando un mob vicino al suo raggio di aggro stimato è dietro la telecamera (un'ipotesi); a destra "
      "l'arco sottile di Prudenza, l'arco spesso con il punto di Potrebbe attaccare, e Solo parole"),
     ("vigil-group", vigil_group, ["nebula", "aurora", "warden"],
-     "The distance band of group members, planned and not built, on plain stand-ins for the game's group frames: left, a "
-     "healer out of combat; right, in combat, where only helpful spells can be asked, so the bands are wider; ? when the "
-     "game gives no answer",
-     "La fascia di distanza dei membri del gruppo, progettata e non costruita, su semplici segnaposto dei riquadri del "
-     "gioco: a sinistra un guaritore fuori dal combattimento; a destra in combattimento, dove si possono chiedere solo gli "
-     "incantesimi utili e le fasce sono più larghe; ? quando il gioco non risponde"),
+     "The distance band of group members (off until you turn it on; not released yet), on plain stand-ins for the "
+     "game's group frames: left, a healer out of combat in the open world; right, in combat inside an instance, where only "
+     "helpful spells can be asked, so the bands are wider; ? when the game gives no answer",
+     "La fascia di distanza dei membri del gruppo (spenta finché non la accendi; non ancora rilasciata), su semplici "
+     "segnaposto dei riquadri del gioco: a sinistra un guaritore fuori dal combattimento nel mondo aperto; a destra in "
+     "combattimento in un'istanza, dove si possono chiedere solo gli incantesimi utili e le fasce sono più larghe; ? "
+     "quando il gioco non risponde"),
 ]

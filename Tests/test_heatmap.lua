@@ -535,6 +535,46 @@ describe("the overlay without readable frames", function()
 	end)
 end)
 
+describe("the classic party frames of the group distance (M22.4, SPEC-11 §12.4)", function()
+	before_boot(function(M) M.features = ON end)
+
+	it("are not looked for by the heatmap, whose numbers and capability stay its own", function()
+		Mock.raidFrames.Party({ "player", "party1" })
+		Mock.raidFrames.Classic({ "party1", "party2" })
+		local RF = Mock.ns.Compat.RaidFrames
+		local out = {}
+		local count = RF.Collect(out)
+		eq(count, 2)
+		eq(RF.stats.party, 2)
+		isNil(RF.stats.member)
+		eq(Mock.ns.Compat.Capability("raidFrames"), "available")
+
+		local both = {}
+		local n, state = RF.Collect(both, true)
+		eq(n, 4)
+		eq(state, "available")
+		eq(both[3].kind, "member")
+		eq(both[3].unit, "party1")
+		eq(both[4].unit, "party2")
+		eq(RF.memberStats.member, 2)
+		eq(RF.stats.collects, 1, "the heatmap's numbers are untouched")
+		deepEq(Mock.raidFrames.log, {}, "no forbidden touch")
+	end)
+
+	it("say the compact frames are missing to the capability, whoever asks, but not to the one who reads them", function()
+		Mock.raidFrames.Classic({ "party1" })
+		local RF = Mock.ns.Compat.RaidFrames
+		local n, state = RF.Collect({}, true)
+		eq(n, 1)
+		eq(state, "available")
+		eq(Mock.ns.Compat.Capability("raidFrames"), "missing")
+		local count, plain = RF.Collect({})
+		eq(count, 0)
+		eq(plain, "missing")
+		eq(Mock.ns.Compat.Capability("raidFrames"), "missing")
+	end)
+end)
+
 describe("the mock's log of forbidden touches", function()
 	it("catches every kind of touch, so an empty log means something", function()
 		Mock.raidFrames.Add("CompactRaidFrame1", { unit = "raid1" })

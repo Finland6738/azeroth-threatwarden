@@ -306,14 +306,15 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 	it("adds no API to Core/Compat.lua: the list of APIs is the one of v0.11.0 plus the nameplates of M14.3, the "
 		.. "tank questions of M15.2, the spells of M16.3, the tactical reads of M17.3, the game's fonts of M19.2, the signs of M20.2, the icon flash of M20.6 and the range questions "
 		.. "of M21.3 and the level range of M21.4, the resting place of M21.5, the ghost of M21.6 and the absence, movement and "
-		.. "stealth of M21.7, the drivers of the target buttons of M21.8 and the two questions of the hint behind the camera of M22.3",
+		.. "stealth of M21.7, the drivers of the target buttons of M21.8 and the two questions of the hint behind the camera of M22.3 and the position and the connection of a group member "
+		.. "of M22.4",
 		function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 120, "118 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+		eq(count, 122, "120 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
 			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3, 97 before the surnames, "
 			.. "101 before M19.2, 102 before M20.2, 105 before M20.6, 106 before M21.3, 111 before M21.4, 112 before M21.5, "
-			.. "113 before M21.6, 114 before M21.7, 117 before M21.8, 118 before M22.3)")
+			.. "113 before M21.6, 114 before M21.7, 117 before M21.8, 118 before M22.3, 120 before M22.4)")
 	end)
 end)
 

@@ -323,6 +323,16 @@ function UnitHasEffectivelyTankAura(unit)
 	return tankAnswer(e.tankAura, "UnitHasEffectivelyTankAura")
 end
 
+-- Whether the player behind a unit is connected (M22.4): `connected = false` on the entity, or "secret", "nil", "error".
+function UnitIsConnected(unit)
+	local e = unit and entityOf(unit, "UnitIsConnected")
+	if not e then return false end
+	if e.connected == "secret" then return Mock.Secret("boolean") end
+	if e.connected == "nil" then return nil end
+	if e.connected == "error" then error("UnitIsConnected: mock error", 2) end
+	return e.connected ~= false
+end
+
 function UnitGroupRolesAssigned(unit)
 	local e = unit and entityOf(unit, "UnitGroupRolesAssigned")
 	return e and e.role or "NONE"

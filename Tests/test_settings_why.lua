@@ -4,7 +4,7 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 46
+local CONTROLS = 48
 
 before_boot(function(M) M.before21 = true end)
 
@@ -12,7 +12,7 @@ before_boot(function(M) M.before21 = true end)
 local function on(M)
 	M.features = { vigilwarden = true, explain = true, plates = true, platethreat = true, callicons = true,
 		classadvice = true, tactics = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
-		restguard = true, clicktarget = true, direction = true }
+		restguard = true, clicktarget = true, direction = true, groupdistance = true }
 end
 
 local function ATW() return AzerothThreatwarden end
@@ -239,6 +239,20 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		nothingLeftOut(view)
 	end)
 
+	it("says why the group distance and its choice for a damage dealer are off (M22.4)", function()
+		local _, view = open()
+		falsy(Settings().IsOff(entry("group").control))
+		says({ "groupDps" }, "WHY_OFF_GROUP")
+		set("account.settings.vigil.group.enabled", true)
+		view:Refresh()
+		falsy(Settings().IsOff(entry("groupDps").control))
+		nothingLeftOut(view)
+		ATW().Compat.capabilities.ranges = { state = "missing" }
+		view:Refresh()
+		says({ "group", "groupDps" }, "WHY_OFF_CLIENT")
+		nothingLeftOut(view)
+	end)
+
 	it("says why the inns choice of the rest guard is off: the proximity, then the guard (M21.7)", function()
 		local _, view = open()
 		says({ "restInns" }, "WHY_OFF_PROXIMITY")
@@ -277,11 +291,11 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		open()
 		local lines = Why().DebugLines()
 		eq(#lines, 1)
-		contains(lines[1], "explain: 46 controls registered,")
+		contains(lines[1], "explain: 48 controls registered,")
 		contains(lines[1], "0 without a reason")
 		local all = table.concat(ATW().Vigil.DebugLines(), "\n")
 		contains(all, "part explain: on")
-		contains(all, "explain: 46 controls registered")
+		contains(all, "explain: 48 controls registered")
 	end)
 
 	it("has its switch on the Vigilwarden card, and stops with it", function()

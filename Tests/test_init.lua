@@ -57,6 +57,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/MouseThreat.lua",
 			"AzerothThreatwarden/Data/RangeBands.lua",
 			"AzerothThreatwarden/Data/Proximity.lua", "AzerothThreatwarden/Data/Direction.lua",
+			"AzerothThreatwarden/Data/GroupRange.lua",
 			"AzerothThreatwarden/Data/Abilities.lua", "AzerothThreatwarden/Data/AbilityBook.lua",
 			"AzerothThreatwarden/Data/CastWatch.lua",
 			"AzerothThreatwarden/Data/Alerts.lua", "AzerothThreatwarden/Data/CoachSigns.lua", "AzerothThreatwarden/Data/CoachRules.lua",
@@ -94,6 +95,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden_Vigilwarden/UI/RestGuard.lua",
 			"AzerothThreatwarden_Vigilwarden/UI/VigilTarget.lua",
 			"AzerothThreatwarden_Vigilwarden/UI/BehindHint.lua",
+			"AzerothThreatwarden_Vigilwarden/UI/GroupRange.lua",
 		})
 	end)
 

@@ -2002,7 +2002,8 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 	local ON = { enabled = true, explain = { enabled = true },
 		cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false },
 		proximity = { enabled = false, solo = false, offset = 0, sound = false, ghost = true },
-		rest = { enabled = true, inns = false }, click = { enabled = true }, direction = { enabled = false, y = -180 } }
+		rest = { enabled = true, inns = false }, click = { enabled = true }, direction = { enabled = false, y = -180 },
+		group = { enabled = false, dps = false } }
 	local function saved(account) boot(function(M) M.saved = { AzerothThreatwardenDB = account } end) end
 
 	it("give a new installation every key, with its switch off, outside the role profiles, with no new schema", function()
@@ -2051,12 +2052,13 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 		saved({ schema = 9, settings = { vigil = { enabled = "yes", explain = { enabled = 1 },
 			cursor = { enabled = true, x = 101, y = -100.5, size = 7, opacity = "90" }, flash = { enabled = true },
 			proximity = { enabled = true, solo = 1, offset = 11, sound = "on", ghost = false }, rest = { enabled = 0, inns = true },
-			click = { enabled = "no" }, direction = { enabled = 1, y = -330 } } } })
+			click = { enabled = "no" }, direction = { enabled = 1, y = -330 }, group = { enabled = "yes", dps = 1 } } } })
 		deepEq(C():Get(ALL), { enabled = true, explain = { enabled = true },
 			cursor = { enabled = true, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = true },
 			proximity = { enabled = true, solo = false, offset = 0, sound = false, ghost = false },
-			rest = { enabled = true, inns = true }, click = { enabled = true }, direction = { enabled = false, y = -180 } })
-		eq(#C().issues, 13)
+			rest = { enabled = true, inns = true }, click = { enabled = true }, direction = { enabled = false, y = -180 },
+			group = { enabled = false, dps = false } })
+		eq(#C().issues, 15)
 	end)
 
 	it("set aside a table that is none, a part alone or all of them", function()
@@ -2111,7 +2113,8 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 				cursor = { enabled = true, x = 2, y = 4, size = 10, opacity = 50 }, flash = { enabled = true } } } })
 			deepEq(C():Get(ALL), { enabled = false, explain = { enabled = false },
 				cursor = { enabled = true, x = 2, y = 4, size = 10, opacity = 50 }, flash = { enabled = true },
-				proximity = ON.proximity, rest = ON.rest, click = ON.click, direction = ON.direction }, "schema " .. schema)
+				proximity = ON.proximity, rest = ON.rest, click = ON.click, direction = ON.direction, group = ON.group },
+				"schema " .. schema)
 			eq(#C().issues, 0)
 		end
 	end)

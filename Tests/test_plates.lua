@@ -583,12 +583,19 @@ describe("the cost (SPEC-10 §11)", function()
 		end
 		round()
 		round()
-		collectgarbage("collect")
-		collectgarbage("stop")
-		local m0 = collectgarbage("count")
-		for _ = 1, 20 do round() end
-		local grown = collectgarbage("count") - m0
-		collectgarbage("restart")
+		-- A full collection may halve the interpreter's own arrays (its stack), and their growing back inside one measure
+		-- is the interpreter's, not the plates': one round after each collection, and the least of three measures, as
+		-- test_plate_frame.lua does. An allocation of the registry is in every measure, so the least of them shows it.
+		local grown = math.huge
+		for _ = 1, 3 do
+			collectgarbage("collect")
+			collectgarbage("stop")
+			round()
+			local m0 = collectgarbage("count")
+			for _ = 1, 20 do round() end
+			grown = math.min(grown, collectgarbage("count") - m0)
+			collectgarbage("restart")
+		end
 		eq(grown, 0, "KB grown by 20 rounds of 40 plates")
 		eq(Mock.ns.Bus.errorCount, 0)
 	end)

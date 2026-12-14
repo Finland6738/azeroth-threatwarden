@@ -104,6 +104,11 @@
 --                    about a plate. Effective only with `vigilwarden`, `rangebands` and `proximity` (Features.Direction);
 --                    off, the game is asked nothing about the camera, no listener, tick or frame exists and no card has its
 --                    switch   M22.3, off until M22.R (SPEC-09 Q151)
+--   groupdistance    the distance band of group members on the game's party and raid frames (SPEC-11 §12, issue #217):
+--                    Data/GroupRange.lua, the friendly questions of Data/RangeBands.lua and the part *group* of Vigilwarden
+--                    (UI/GroupRange.lua). Effective only with `vigilwarden` and `rangebands` (Features.GroupDistance); off,
+--                    nothing is asked, registered or allocated and no card has its switches   M22.4, off until M22.R
+--                    (SPEC-09 Q151)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -143,6 +148,7 @@ local Features = {
 	restguard = true,
 	clicktarget = true,
 	direction = false,
+	groupdistance = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 
@@ -179,6 +185,12 @@ end
 -- True while the hint behind the camera is switched on: `direction` together with the proximity (SPEC-11 §13.1).
 function Features.Direction()
 	return Features.direction == true and Features.Proximity()
+end
+
+-- True while the distance of group members is switched on: `groupdistance` together with `vigilwarden` and
+-- `rangebands` (SPEC-11 §13.1).
+function Features.GroupDistance()
+	return Features.groupdistance == true and Features.vigilwarden == true and Features.rangebands == true
 end
 
 -- True while call icons are switched on: `callicons` together with `plates` and `platethreat` (SPEC-10 §16.11, CI-09).

@@ -47,7 +47,7 @@ local SPEC_IDS = {
 	-- the rest guard and the stealth note (M21.7)
 	"player.AFK", "player.Moving", "player.Stealthed", "secure.TargetButton",
 	-- the hint behind the camera (M22.3, SPEC-11 §11.3)
-	"plates.BehindCamera", "plates.Offscreen",
+	"plates.BehindCamera", "plates.Offscreen", "range.Member", "unit.Connected",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -1374,6 +1374,42 @@ describe("behind the camera (M22.3, SPEC-11 §11.3)", function()
 		end
 		GetCVarBool = nil
 		deepEq(option(), { nil, "missing" })
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the distance of group members (M22.4, SPEC-11 §12.3)", function()
+	it("says a member is connected only with a readable yes or no", function()
+		local function connected() return { C().Unit.Connected("party1") } end
+		Mock.units.Add("friend", {})
+		Mock.group.Set({ members = { "friend" } })
+		deepEq(connected(), { true })
+		Mock.units.Get("friend").connected = false
+		deepEq(connected(), { false })
+		for mode, why in pairs({ secret = "secret", error = "error", ["nil"] = "nil" }) do
+			Mock.units.Get("friend").connected = mode
+			deepEq(connected(), { nil, why }, mode)
+		end
+		deepEq({ C().Unit.Connected(Mock.Secret("string")) }, { nil, "no-unit" })
+		UnitIsConnected = nil
+		deepEq(connected(), { nil, "missing" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("turns two positions into the two steps around their distance, or a reason", function()
+		local Range = C().Range
+		local steps = { 10, 20 }
+		Mock.units.Add("friend", { position = { 15, 0, 1 } })
+		Mock.units.Get("player").position = { 0, 0, 1 }
+		Mock.group.Set({ members = { "friend" } })
+		deepEq({ Range.Member("party1", steps) }, { 10, 20 })
+		Mock.units.Get("friend").position = { 10, 0, 1 }
+		deepEq({ Range.Member("party1", steps) }, { 0, 10 })
+		Mock.units.Get("friend").position = { 0 / 0, 0, 1 }
+		deepEq({ Range.Member("party1", steps) }, { nil, nil, "nil" })
+		Mock.units.Get("friend").position = { 0, 0 }
+		Mock.units.Get("player").position = nil
+		deepEq({ Range.Member("party1", steps) }, { nil, nil, "nil" })
 		eq(#Mock.errors, 0)
 	end)
 end)

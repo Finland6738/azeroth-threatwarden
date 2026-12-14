@@ -684,6 +684,11 @@ segrete o in errore, `unknown` prima della prima raccolta (ARC-12).
 
 *M8.3*, com'è fatto:
 
+- *M22.4*: `Collect(out, members)`. Con il secondo argomento vero (le etichette di distanza del gruppo,
+  [SPEC-11 §12.4](SPEC-11-vigilwarden.md#124-le-etichette)) cerca anche i quattro riquadri del gruppo classici (campi
+  `MemberFrame1–4` di `PartyFrame` con `rawget`, unità in `unitToken`, genere `member`), tiene i suoi numeri a parte
+  (`memberStats`) e il suo stato conta anche quelli; la capacità `raidFrames` dice sempre dei riquadri compatti, chiunque
+  chieda. Senza il secondo argomento nulla cambia.
 - `Compat.RaidFrames.Collect(out)` cerca gli 85 nomi in quell'ordine (`NAMES`, `KINDS`), legge un riquadro sotto
   `pcall` e con `rawget` per i campi, converte con `GetEffectiveScale` del riquadro diviso quello di `UIParent`, dà al
   più 40 rettangoli (`MAX`) in una tabella riusata e rifiuta (`"combat"`, nulla letto, capacità invariata) se

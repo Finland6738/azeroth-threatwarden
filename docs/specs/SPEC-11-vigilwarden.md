@@ -1311,6 +1311,21 @@ mouse, con un pool di 40 etichette fatte quando servono. Anteprima `vigil-group`
 
 - `Vigil.PARTS` prende per ultima `{ id = "group", switch = "groupdistance", needs = { "rangebands" } }`: **non** dipende
   dalla vicinanza.
+- *Precisato in M22.4*:
+  - Il motivo `no-spells` vale in combattimento, senza incantesimi utili, **dove il client non dice `none`**
+    (`Compat.InstanceType()`); nel mondo aperto, un membro la cui posizione non risponde non ha etichetta
+    (`GroupRange.Of` → `no-spells`), gli altri sì.
+  - `GroupRange.Of(unit)` dà anche `none` (non è un membro letto: il giocatore, un altro), `offline`, `combat`,
+    `pending` (non ancora letto) e `stale`; senza etichetta `none`, `offline`, `pending`, `no-spells`, `combat` e i
+    motivi di `Reason()`, con gli altri *?*.
+  - Le due domande di posizione contano fra le 12 di una banda (10 restano alle domande di portata); la banda di un
+    amico non tocca la capacità `ranges`, che provano gli ostili; l'elenco degli amici non emette `RANGE_BOOK_CHANGED`.
+  - `Compat.Range.Member` controlla la segretezza di tutti i valori, `positionZ` compreso, anche se non lo usa.
+  - La parte non legge i riquadri nel frame dell'impostazione: accesa, segna e avvia il tick. Dopo un cambio del gruppo
+    fuori dal combattimento e alla fine di un combattimento la copia è subito; un cambio del roster in combattimento
+    nasconde ogni etichetta fino alla copia seguente.
+  - La card dice se i riquadri non si leggono con lo stato della copia (`GroupRange.SetFrames`), che conta anche i
+    riquadri classici.
 - **Il Coach non cambia**: SPEC-04 §10.9 ammette per *The tank is out of range* solo `UnitInRange`, quindi la fascia non
   vi entra. Con la riga 4 quella frase probabilmente non uscirà mai su Forever: lo dice P16.
 - Interruttore **`groupdistance`** (M22.4), spento fino a M22.R. Se P20 dice che in un'istanza nessuna domanda risponde
@@ -1429,6 +1444,11 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
   e 0 byte. *Reset settings* con il replay aperto era a 988 000; le due chiavi nuove l'avrebbero portato a 989 000 (933 000
   con ogni chiave di `settings.vigil` cambiata, 922 000 prima). Da M22.3 i percorsi delle regole di Config si ordinano una
   volta sola, al caricamento dei dati salvati: **976 000** e **921 000**, di 1 000 000.
+- **Misurato in M22.4** (2026-12-14). Un passo del gruppo da 8 membri costa **63 800** istruzioni nel caso peggiore (la
+  posizione dà un'altra mappa e seguono tutte le domande), **18 800** quando la posizione risponde, e 0 byte, di 70 000
+  (le funzioni del gioco a risposta costante, come per il monitor): `MEMBERS` resta **8**. Il disegno di 40 etichette
+  costa 6 100 senza cambi e **12 400** quando 8 bande cambiano (limite 20 000). *Reset settings* con il replay aperto
+  va da 976 000 a **977 000** di 1 000 000 con le due chiavi nuove (932 000 con ogni chiave di `settings.vigil` cambiata).
 - **M22**: il passo della direzione al più 12 chiamate e 10 000 istruzioni (§11.3), fuori dal combattimento; quello del
   gruppo al più 104 chiamate e 70 000 istruzioni (§12.3), due volte al secondo. Le quattro chiavi nuove entrano nella
   prova del punto 3, che M22.3 e M22.4 lanciano prima di spedire.

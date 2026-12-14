@@ -98,6 +98,7 @@ Data\MouseThreat.lua
 Data\RangeBands.lua
 Data\Proximity.lua
 Data\Direction.lua
+Data\GroupRange.lua
 Data\Abilities.lua
 Data\AbilityBook.lua
 Data\CastWatch.lua

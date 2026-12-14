@@ -366,6 +366,10 @@ Compat.APIS = {
 	{ id = "plates.BehindCamera", paths = { "C_NamePlateManager.IsNamePlateUnitBehindCamera" }, check = "exists",
 		since = "M22", probe = "P20" },
 	{ id = "plates.Offscreen", paths = { "GetCVarBool" }, check = "exists", since = "M22", probe = "P20" },
+	-- the distance of group members (M22.4, SPEC-11 §12): UnitPosition(unit) -> positionX, positionY, positionZ, mapID
+	-- (system Unit), asked about group members only, by Range.Member alone (GD-01); UnitIsConnected(unit) -> bool
+	{ id = "range.Member", paths = { "UnitPosition" }, check = "exists", since = "M22", probe = "P20" },
+	{ id = "unit.Connected", paths = { "UnitIsConnected" }, check = "exists", since = "M22", probe = "game" },
 }
 
 local apiById = {}
@@ -989,6 +993,14 @@ function Unit.IsDead(unit) return ask("UnitIsDead", unit) end
 function Unit.CanAttack(unit, other) return ask("UnitCanAttack", unit, other) end
 function Unit.IsUnit(unit, other) return ask("UnitIsUnit", unit, other) end
 function Unit.AffectingCombat(unit) return ask("UnitAffectingCombat", unit) end
+-- Whether the player behind a group member is connected (M22.4): true, false, or nil and why (only a readable boolean).
+function Unit.Connected(unit)
+	if not unitArg(unit) then return nil, "no-unit" end
+	local value, reason = one("UnitIsConnected", unit)
+	if reason then return nil, reason end
+	if type(value) ~= "boolean" then return nil, "nil" end
+	return value, nil
+end
 
 -- A non-empty string answer (GUID, name, role), or nil and the reason ("nil" when the client gave none).
 local function text(path, unit, own)
@@ -1387,8 +1399,15 @@ do
 end
 RaidFrames.MAX = 40   -- frames handed out by one Collect (the pool of marks)
 
+-- The classic party frames (not *raid style*; M22.4, SPEC-11 §12.1 row 7): the fields MemberFrame1-4 of the game's
+-- PartyFrame, found with rawget, their unit in `unitToken`. Looked for only when Collect is asked for them.
+RaidFrames.MEMBERS = { "MemberFrame1", "MemberFrame2", "MemberFrame3", "MemberFrame4" }
+
 -- What the last Collect found (numbers only, for /atw debug and the card).
 RaidFrames.stats = { party = 0, raid = 0, group = 0, visible = 0, failed = 0, collects = 0, refused = 0 }
+-- The same for the Collects with the classic party frames (the group bands): the heatmap's numbers stay its own.
+RaidFrames.memberStats = { party = 0, raid = 0, group = 0, member = 0, visible = 0, failed = 0, collects = 0,
+	refused = 0 }
 
 -- InCombatLockdown without allocating: true, false, or nil when the client cannot say.
 local function lockdown()
@@ -1398,13 +1417,18 @@ local function lockdown()
 	return v
 end
 
-local function readUnit(frame)
-	local unit = rawget(frame, "unit")
-	if IsSecret(unit) or type(unit) ~= "string" or unit == "" then
-		unit = rawget(frame, "displayedUnit")
-		if IsSecret(unit) or type(unit) ~= "string" or unit == "" then return nil end
-	end
+local function unitField(frame, name)
+	local unit = rawget(frame, name)
+	if IsSecret(unit) or type(unit) ~= "string" or unit == "" then return nil end
 	return unit
+end
+
+local function readUnit(frame, classic)
+	if classic then
+		local unit = unitField(frame, "unitToken")
+		if unit then return unit end
+	end
+	return unitField(frame, "unit") or unitField(frame, "displayedUnit")
 end
 
 local function method(frame, name)
@@ -1419,14 +1443,14 @@ local function number(v)
 end
 
 -- One frame: "hidden", "read" (with unit, left, bottom, width, height in UIParent's coordinates) or "failed".
-local function readFrame(frame, parentScale)
+local function readFrame(frame, parentScale, classic)
 	local isVisible, getRect, getScale = method(frame, "IsVisible"), method(frame, "GetRect"),
 		method(frame, "GetEffectiveScale")
 	if not (isVisible and getRect and getScale) then return "failed" end
 	local ok, visible = pcall(isVisible, frame)
 	if not ok or IsSecret(visible) or type(visible) ~= "boolean" then return "failed" end
 	if not visible then return "hidden" end
-	local unit = readUnit(frame)
+	local unit = readUnit(frame, classic)
 	local okRect, left, bottom, width, height = pcall(getRect, frame)
 	local okScale, scale = pcall(getScale, frame)
 	if not okRect or not okScale then return "failed" end
@@ -1439,6 +1463,32 @@ local function readFrame(frame, parentScale)
 	return "read", unit, left * k, bottom * k, width * k, height * k
 end
 
+-- The counts and the output of the Collect under way (one at a time): no closure per call.
+local walk = {}
+
+-- One frame by name (or by field) into walk.out.
+local function take(frame, kind, classic)
+	if frame == nil or IsSecret(frame) or type(frame) ~= "table" then return end
+	walk.existing = walk.existing + 1
+	local stats = walk.stats
+	local okCall, what, unit, left, bottom, width, height = pcall(readFrame, frame, walk.scale, classic)
+	if not okCall or what == "failed" then
+		stats.failed = stats.failed + 1
+		return
+	end
+	walk.read = walk.read + 1
+	stats[kind] = stats[kind] + 1
+	local count = walk.count
+	if what == "read" and count < RaidFrames.MAX then
+		count = count + 1
+		walk.count = count
+		local slot = walk.out[count]
+		if not slot then slot = {}; walk.out[count] = slot end
+		slot.unit, slot.left, slot.bottom, slot.width, slot.height, slot.kind =
+			unit, left, bottom, width, height, kind
+	end
+end
+
 -- RaidFrames.Collect(out) -> count, state. Fills out[1..count] with { unit, left, bottom, width, height } (tables of
 -- `out` are reused; out.count = count) for the visible frames, in UIParent's coordinates. state:
 --   "available"   at least one frame was read (visible or not)
@@ -1447,14 +1497,19 @@ end
 --   "combat"      in combat lockdown (or the client cannot say): nothing is read, `out` is left as it was
 -- Out of combat only; it sets the capability `raidFrames` (CAPABILITY_CHANGED) except for "combat". About 85 rawget
 -- and, per frame that exists, three method calls; it allocates only the first time a place of `out` is used.
-function RaidFrames.Collect(out)
-	local stats = RaidFrames.stats
+--
+-- With `members` true (the group bands, M22.4) the classic party frames are looked for too (kind "member"), the numbers
+-- go to RaidFrames.memberStats and the state counts them; the capability still says what the compact frames answer, so
+-- it is the same whoever asks.
+function RaidFrames.Collect(out, members)
+	local stats = members and RaidFrames.memberStats or RaidFrames.stats
 	if lockdown() ~= false then
 		stats.refused = stats.refused + 1
 		return 0, "combat"
 	end
 	stats.collects = stats.collects + 1
 	stats.party, stats.raid, stats.group, stats.visible, stats.failed = 0, 0, 0, 0, 0
+	if members then stats.member = 0 end
 	local parent = Compat.UIParent()
 	local parentScale
 	if parent then
@@ -1465,35 +1520,28 @@ function RaidFrames.Collect(out)
 	end
 	if not parentScale or parentScale <= 0 then parentScale = 1 end
 	local names, kinds = RaidFrames.NAMES, RaidFrames.KINDS
-	local count, existing, read = 0, 0, 0
-	for i = 1, #names do
-		local frame = rawget(_G, names[i])
-		if frame ~= nil and not IsSecret(frame) and type(frame) == "table" then
-			existing = existing + 1
-			local kind = kinds[i]
-			local okCall, what, unit, left, bottom, width, height = pcall(readFrame, frame, parentScale)
-			if not okCall or what == "failed" then
-				stats.failed = stats.failed + 1
-			else
-				read = read + 1
-				stats[kind] = stats[kind] + 1
-				if what == "read" and count < RaidFrames.MAX then
-					count = count + 1
-					local slot = out[count]
-					if not slot then slot = {}; out[count] = slot end
-					slot.unit, slot.left, slot.bottom, slot.width, slot.height, slot.kind =
-						unit, left, bottom, width, height, kind
-				end
-			end
+	walk.out, walk.stats, walk.scale, walk.count, walk.existing, walk.read = out, stats, parentScale, 0, 0, 0
+	for i = 1, #names do take(rawget(_G, names[i]), kinds[i], false) end
+	local compactExisting, compactRead = walk.existing, walk.read
+	if members then
+		local party = rawget(_G, "PartyFrame")
+		if party ~= nil and not IsSecret(party) and type(party) == "table" then
+			for i = 1, #RaidFrames.MEMBERS do take(rawget(party, RaidFrames.MEMBERS[i]), "member", true) end
 		end
 	end
+	local count, existing, read = walk.count, walk.existing, walk.read
+	walk.out, walk.stats = nil, nil
 	stats.visible = count
 	for i = count + 1, #out do out[i].unit = nil end
 	out.count = count
 	local state = AVAILABLE
-	if existing == 0 then state = MISSING elseif read == 0 then state = RESTRICTED end
+	if compactExisting == 0 then state = MISSING elseif compactRead == 0 then state = RESTRICTED end
 	Compat:SetCapability("raidFrames", state, state == MISSING and "no frame by name" or
 		(state == RESTRICTED and "reads secret or failed" or nil))
+	if members then
+		state = AVAILABLE
+		if existing == 0 then state = MISSING elseif read == 0 then state = RESTRICTED end
+	end
 	return count, state
 end
 
@@ -2245,6 +2293,61 @@ function Range.InCombat()
 	if lockdown() ~= false then return true end
 	local fighting, reason = one("UnitAffectingCombat", "player")
 	return reason ~= nil or fighting ~= false
+end
+
+-- The positions of group members (M22.4, SPEC-11 §12.3, GD-01; owner's decision of 2026-12-13, SPEC-09 Q134): the only
+-- function of the addon that names UnitPosition. It chooses a band, and nothing of a position leaves it: no coordinate
+-- and no distance is returned, kept, put on the Bus or written in /atw debug.
+
+-- Only a plain token of a group member: party1-4 or raid1-40. Never an enemy, a target, a nameplate or "player" (the
+-- player's own position is read for the comparison only).
+local function isMember(unit)
+	if IsSecret(unit) or type(unit) ~= "string" then return false end
+	return unit:find("^party[1-4]$") ~= nil or unit:find("^raid[1-3]?%d$") ~= nil or unit == "raid40"
+end
+
+-- path(unit) -> x, y, mapID, or nil, nil, nil and why; every value is checked for secrecy before anything else (ARC-11).
+local function position(path, unit)
+	local fn = Resolve(path)
+	if type(fn) ~= "function" then return nil, nil, nil, "missing" end
+	local ok, x, y, z, map = pcall(fn, unit)
+	if not ok then return nil, nil, nil, "error" end
+	if IsSecret(x) or IsSecret(y) or IsSecret(z) or IsSecret(map) then return nil, nil, nil, "secret" end
+	x, y, map = plainNumber(x), plainNumber(y), plainNumber(map)
+	if not (x and y and map) then return nil, nil, nil, "nil" end
+	return x, y, map, nil
+end
+
+-- The two steps (in yards, ascending) around the squared distance d2: lo the last step under it (0: none), hi the first
+-- one at or beyond it (math.huge: none). The distance itself is never returned.
+local function between(steps, d2)
+	local lo = 0
+	for i = 1, #steps do
+		local step = steps[i]
+		if d2 <= step * step then return lo, step end
+		lo = step
+	end
+	return lo, math.huge
+end
+
+-- Range.Member(unit, steps) -> lo, hi, or nil, nil and why: "no-member" (not a group member: nothing is asked),
+-- "instance" (in an instance, or the client cannot say: nothing is asked), "missing", "error", "secret", "nil" (no
+-- readable position), "elsewhere" (another map than the player's). The flat distance (positionX and positionY, not the
+-- height) between the two positions is compared with `steps` and dies here: only the two steps around it come out.
+-- Allocation-free.
+function Range.Member(unit, steps)
+	if not isMember(unit) then return nil, nil, "no-member" end
+	local inside = one("IsInInstance")
+	if inside ~= false then return nil, nil, "instance" end
+	local x, y, map, why = position("UnitPosition", unit)
+	if why then return nil, nil, why end
+	local px, py, pmap, pwhy = position("UnitPosition", "player")
+	if pwhy then return nil, nil, pwhy end
+	if map ~= pmap then return nil, nil, "elsewhere" end
+	local dx, dy = x - px, y - py
+	local d2 = dx * dx + dy * dy
+	if d2 ~= d2 then return nil, nil, "nil" end
+	return between(steps, d2)
 end
 
 -- A range answer of path(a, b): true, false, or nil and why.

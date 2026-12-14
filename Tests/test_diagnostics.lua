@@ -36,12 +36,12 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "on: accessibility, aggrolost, alertflash, alerts, analytics, clicktarget, coach, coachpet, cursorthreat, "
 			.. "explain, export, heatmap, monitor, multitarget, profiles, proximity, rangebands, recording, replay, reports, "
 			.. "restguard, rolesignals, timeline, vigilwarden, zeroclutter")
-		contains(text, "off: callicons, classadvice, coachflee, direction, plates, platethreat, preaggro, tactics, timetopull")
+		contains(text, "off: callicons, classadvice, coachflee, direction, groupdistance, plates, platethreat, preaggro, tactics, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
 		local text = D().Report()
-		contains(text, "118 available, 2 missing, 0 restricted, 0 error")
+		contains(text, "120 available, 2 missing, 0 restricted, 0 error")
 		contains(text, "threat.Detailed: available")
 		contains(text, "ui.ClassColor: missing")
 		contains(text, "secret.HasSecretRestrictions: available = false")

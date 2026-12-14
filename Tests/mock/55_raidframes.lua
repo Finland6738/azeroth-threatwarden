@@ -14,12 +14,14 @@
 --   * hooksecurefunc on a frame, or on a CompactUnitFrame_* function;
 --   * calling a CompactUnitFrame_* function;
 --   * SetPoint / SetAllPoints of any widget relative to a frame, and SetParent to a frame.
+-- The classic party frames (M22.4) are the fields MemberFrame1-4 of the global PartyFrame, their unit in `unitToken`.
 -- The fields `unit` and `displayedUnit` are plain fields of the frame, read with rawget by Core/Compat.lua.
 --
 --   Mock.raidFrames.Add(name, def)   def = { unit, displayedUnit, visible (true), left, bottom, width, height,
 --                                    scale (1), mode = "ok" | "secret" | "error" }: makes (or replaces) one frame
 --   Mock.raidFrames.Party(units)     CompactPartyFrameMember1..n, stacked 72 x 36 from (20, 600)
 --   Mock.raidFrames.Raid(units, grouped)  CompactRaidFrame1..n, or CompactRaidGroupGMemberM (5 per group)
+--   Mock.raidFrames.Classic(units)   PartyFrame.MemberFrame1..n with `unitToken`, stacked 120 x 53 from (20, 500)
 --   Mock.raidFrames.Get(name)        the definition of a frame, to change (move it, hide it, make it secret)
 --   Mock.raidFrames.Clear()          removes every frame; Mock.raidFrames.ClearLog()
 local Mock = ...
@@ -95,6 +97,18 @@ function raidFrames.Clear()
 	for name in pairs(raidFrames.frames) do
 		_G[name] = nil
 		raidFrames.frames[name] = nil
+	end
+	_G.PartyFrame = nil
+end
+
+function raidFrames.Classic(units)
+	local party = {}
+	_G.PartyFrame = party
+	for i, unit in ipairs(units) do
+		local frame = raidFrames.Add("PartyFrame.MemberFrame" .. i,
+			{ left = 20, bottom = 500 - (i - 1) * 60, width = 120, height = 53 })
+		rawset(frame, "unitToken", unit)
+		rawset(party, "MemberFrame" .. i, frame)
 	end
 end
 

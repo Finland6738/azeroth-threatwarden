@@ -2,7 +2,7 @@
 -- own.
 --
 -- Imitates: C_Item.IsItemInRange, .DoesItemExistByID, .IsItemDataCachedByID, .RequestLoadItemDataByID,
--- CheckInteractDistance, C_SpellBook.GetNumSpellBookSkillLines, .GetSpellBookSkillLineInfo, .GetSpellBookItemType,
+-- CheckInteractDistance, UnitPosition (M22.4), C_SpellBook.GetNumSpellBookSkillLines, .GetSpellBookSkillLineInfo, .GetSpellBookItemType,
 -- C_Spell.GetSpellInfo, .IsSpellHarmful, .IsSpellHelpful, UnitRace; C_Spell.IsSpellInRange (58_spells.lua) also answers
 -- for a spell of this book.
 -- Dump (../WoW-Addons/docs/api.json, build 70170): system Item (IsItemInRange(itemInfo, targetToken) -> result nilable;
@@ -10,7 +10,8 @@
 -- PlayerScript (CheckInteractDistance(unit, distIndex) -> bool), SpellBook (GetNumSpellBookSkillLines() -> number;
 -- GetSpellBookSkillLineInfo(index) -> { itemIndexOffset, numSpellBookItems, ... }; GetSpellBookItemType(slot, bank) ->
 -- itemType, actionID, spellID nilable), Spell (GetSpellInfo(id) -> { minRange, maxRange, spellID, ... }), Unit
--- (UnitRace(unit) -> localizedRaceName, englishRaceName, raceID). The global IsItemInRange is NOT in the dump and not
+-- (UnitRace(unit) -> localizedRaceName, englishRaceName, raceID; UnitPosition(unit) -> positionX, positionY, positionZ,
+-- mapID, none of them marked secret in Forever's own API documentation). The global IsItemInRange is NOT in the dump and not
 -- here. What the questions answer in combat on Forever is [probe P19]: here they answer, and the log keeps them.
 --
 -- A unit (50_units.lua) gets `distance` (yards, default none: every question about it answers nil, the interaction
@@ -21,6 +22,8 @@
 --   Mock.ranges.Item(id, range [, cached = true])   the item exists; cached false: its data arrive with Mock.ranges.Deliver()
 --   Mock.ranges.Deliver()                           the data asked for with RequestLoadItemDataByID arrive
 --   Mock.ranges.race                                "Human" (the fixed English name)
+--   Mock.units.Get(key).position = { x, y, map }    where UnitPosition says the unit is (none: nil); Mock.ranges.positions
+--       lists the units asked; Mock.ranges.Answer("position", mode, unit) with "secret", "nil" or "error"
 --   Mock.ranges.interact = { [3] = 8, [4] = 28 }
 --   Mock.ranges.Answer(question, mode [, id])       "secret", "nil", "error", "yes", "no" (or nil: plain) for every id or
 --       one; questions: spell, item, interact, exists, cached, race, book (the number of lines), info (GetSpellInfo)
@@ -31,7 +34,7 @@ local Mock = ...
 local W = Mock.world
 
 W.ranges = W.ranges or { spells = {}, order = {}, items = {}, requested = {}, answers = {}, calls = {}, log = {},
-	inCombat = {}, race = "Human", interact = { [3] = 8, [4] = 28 } }
+	inCombat = {}, race = "Human", interact = { [3] = 8, [4] = 28 }, positions = {} }
 local state = W.ranges
 local ranges = setmetatable({}, {
 	__index = function(_, k) return state[k] end,
@@ -69,6 +72,7 @@ function ranges.Answer(question, how, id)
 end
 function ranges.ClearLog()
 	for i = #state.log, 1, -1 do state.log[i] = nil end
+	for i = #state.positions, 1, -1 do state.positions[i] = nil end
 	for k in pairs(state.calls) do state.calls[k] = nil end
 end
 
@@ -221,6 +225,22 @@ function C_Spell.IsSpellInRange(id, unit)
 	count("IsSpellInRange")
 	asked("spell", id)
 	return answer("spell", id, within(distanceOf(unit, "IsSpellInRange"), s.min, s.max))
+end
+
+-- The position of a unit: no flag of the dump says it is ever secret, the addon tests it anyway.
+function UnitPosition(unit)
+	count("UnitPosition")
+	if type(unit) ~= "string" or issecretvalue(unit) then error("Usage: UnitPosition(unit)", 2) end
+	if not state.quiet then state.positions[#state.positions + 1] = unit end
+	local a = state.answers.position
+	local mode = a and (a[unit] or a.all)
+	if mode == "secret" then return Mock.Secret("number"), Mock.Secret("number"), Mock.Secret("number"), Mock.Secret("number") end
+	if mode == "nil" then return nil end
+	if mode == "error" then error("mock: UnitPosition failed", 0) end
+	local e = units.Resolve(unit)
+	local p = e and e.position
+	if not p then return nil end
+	return p[1], p[2], 0, p[3] or 0
 end
 
 function UnitRace(unit)

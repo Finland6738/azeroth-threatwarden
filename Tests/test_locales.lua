@@ -391,6 +391,8 @@ local SAME = {
 		TIMELINE_GROUP = true, TIMELINE_PERCENT = true, TIMELINE_STATE = true, TIMELINE_WITH = true, TIP_TAGGED = true,
 		WINDOW_TITLE = true, WINDOW_TITLE_COMPACT = true },
 }
+-- M22.4: the unknown distance of a group member is the mark *?* in every language.
+for _, same in pairs(SAME) do same.VIGIL_GROUP_UNKNOWN = true end
 
 -- The checks, as functions that return a list of problems: the group at the end proves they find them. -----------
 local function sortedKeys(t)

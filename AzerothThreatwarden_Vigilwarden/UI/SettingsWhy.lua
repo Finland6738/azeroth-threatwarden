@@ -45,6 +45,7 @@ local function proximityOff() return get("account.settings.vigil.proximity.enabl
 local function vigilOff() return get("account.settings.vigil.enabled") == false end
 local function restOff() return get("account.settings.vigil.rest.enabled") == false end
 local function directionOff() return get("account.settings.vigil.direction.enabled") ~= true end
+local function groupOff() return get("account.settings.vigil.group.enabled") ~= true end
 local function noCamera()
 	return noRanges() or ns.Compat.ApiState("plates.BehindCamera") == ns.Compat.MISSING
 end
@@ -84,6 +85,8 @@ add({ "restInns" },
 add({ "direction" }, { { "WHY_OFF_CLIENT", noCamera }, { "WHY_OFF_PROXIMITY", proximityOff } })
 add({ "directionY" }, { { "WHY_OFF_PROXIMITY", proximityOff }, { "WHY_OFF_DIRECTION", directionOff } })
 add({ "flash" }, { { "WHY_OFF_CLIENT", noFlash }, { "WHY_OFF_ALERTS", alertsOff } })
+add({ "group" }, { { "WHY_OFF_CLIENT", noRanges } })
+add({ "groupDps" }, { { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_GROUP", groupOff } })
 add({ "platesVigilMark" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_VIGIL", vigilOff }, { "WHY_OFF_NEAR_CARD", proximityOff } })
 

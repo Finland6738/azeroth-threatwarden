@@ -46,3 +46,4 @@ UI\VigilPanel.lua
 UI\RestGuard.lua
 UI\VigilTarget.lua
 UI\BehindHint.lua
+UI\GroupRange.lua

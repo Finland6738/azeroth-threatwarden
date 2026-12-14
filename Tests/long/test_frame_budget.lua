@@ -15,7 +15,7 @@ before_boot(function(M)
 		-- Vigilwarden with every part it has, so that Reset settings counts its card and its parts (SPEC-11 §13.3), and
 		-- Plateswarden, so that it counts its card with the plate mark of the proximity and its redraw (M21.6)
 		plates = true, vigilwarden = true, explain = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
-		restguard = true, clicktarget = true, direction = true }
+		restguard = true, clicktarget = true, direction = true, groupdistance = true }
 	local units = {}
 	for i = 1, 40 do units[i] = "raid" .. i end
 	M.raidFrames.Raid(units, true)
@@ -274,7 +274,7 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 				{ "cursor.size", 16 }, { "cursor.opacity", 50 }, { "flash.enabled", true }, { "proximity.enabled", true },
 				{ "proximity.solo", true }, { "proximity.offset", 3 }, { "proximity.sound", true }, { "proximity.ghost", false },
 				{ "rest.enabled", false }, { "rest.inns", true }, { "click.enabled", false }, { "direction.enabled", true },
-				{ "direction.y", -250 } }
+				{ "direction.y", -250 }, { "group.enabled", true }, { "group.dps", true } }
 			for _, moduleOff in ipairs({ false, true }) do
 				for _, change in ipairs(changes) do
 					truthy(ns.Config:Set("account.settings.vigil." .. change[1], change[2]), change[1])

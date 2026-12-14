@@ -6,11 +6,17 @@
 -- midpoint, no *about*. Only `true` and `false` are answers; nil, a secret, an error or a missing function is no answer,
 -- never *out of range* (RB-04, RB-11). Without a single answer that bounds it the band is unknown.
 --
---   RangeBands.Band(unit) -> lo, hi, why
+--   RangeBands.Band(unit [, friend]) -> lo, hi, why
 --       lo, hi   numbers: the unit is beyond `lo` yards (0: no lower bound) and not beyond `hi` (math.huge: no upper
 --                bound); or nil, nil and why: "off" (switch), "combat" (only questions refused in combat were left),
 --                "secret", "missing" (the client has none of the questions), "no-answer"
 --       RangeBands.last = { spell, item, interact }: how many answers of each kind bounded this band (one table, reused)
+--       friend   the unit is a group member (M22.4, SPEC-11 §12.3): the position first (Compat.Range.Member, which chooses
+--                between RangeBands.STEPS in the open world: that band is CALCULATED and counted in stats.position, not in
+--                `last`), else the friendly questions (helpful spells, FRIEND_ITEMS, the same interactions). The two sources
+--                never mix in one band
+--   RangeBands.FriendSpells()  whether the character has a helpful spell with a range (nil while it cannot be known)
+--   RangeBands.FriendCounts() -> spell, item, interact   the friendly questions kept
 --   RangeBands.Text(lo, hi)  the band as a text in the player's language ("11–20 yd", "> 45 yd", "< 5 yd", or
 --                *distance unknown* for nil). It allocates: for a view, never in a loop.
 --   RangeBands.Narrow(lo, hi, range, min, answer) -> lo, hi   one more answer, pure
@@ -27,7 +33,7 @@
 -- Facts taken from another project: the range in yards of the items of ITEMS and of the interactions of INTERACT comes
 -- from LibRangeCheck-3.0 (https://github.com/WeakAuras/LibRangeCheck-3.0, minor version 39, read on 2026-12-12), MIT
 -- License, Copyright (c) 2023 The WoWUIDev Community. Only these numbers are used, none of its code
--- (docs/third-party.md). None was tried on WoW Forever yet [probe P19].
+-- (docs/third-party.md). None was tried on WoW Forever yet [probe P19, P20].
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -42,6 +48,9 @@ local floor, ceil, abs, huge = math.floor, math.ceil, math.abs, math.huge
 
 RangeBands.MIN_GAP = 2   -- yards: two sources closer than this are the same question
 RangeBands.ASK = 12      -- questions kept, and calls to the game one band may make (reserves included)
+-- The steps of a band from the positions of a group member (yards): the ranges of FRIEND_ITEMS, so a band has the same
+-- shape whatever its source.
+RangeBands.STEPS = { 5, 10, 15, 20, 25, 30, 35, 40, 45 }
 RangeBands.EVENTS = { "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "PLAYER_TALENT_UPDATE" }
 
 -- { yards, item ids in the order they are tried }: the first that exists on this client is asked (§2.3).
@@ -57,6 +66,19 @@ RangeBands.ITEMS = {
 	{ 45, 221316 },
 }
 
+-- The same for a friend (SPEC-11 §12.3): the same source, licence and cautions (`FriendItems`, read on 2026-12-13).
+RangeBands.FRIEND_ITEMS = {
+	{ 5, 8149, 15826, 17117 },
+	{ 10, 17626, 17689, 21267 },
+	{ 15, 1251, 2581, 3530 },
+	{ 20, 17757, 21519, 12450 },
+	{ 25, 13289 },
+	{ 30, 954, 955, 1180 },
+	{ 35, 18904 },
+	{ 40, 1713, 5205, 18640 },
+	{ 45, 221316 },
+}
+
 -- Race (the fixed English name) -> interaction index -> yards; any other race, or an unreadable one, uses `other`.
 RangeBands.INTERACT = {
 	other = { [3] = 8, [4] = 28 },
@@ -66,14 +88,17 @@ RangeBands.INTERACT = {
 
 -- The questions, from the nearest: { range, min, source = "spell"|"item"|"interact", id, reserve = question or false }.
 RangeBands.questions = {}
+RangeBands.friendly = {}   -- the questions about a friend, built only when a friend's band is asked (M22.4)
 RangeBands.last = { spell = 0, item = 0, interact = 0 }
 RangeBands.enabled = false
 RangeBands.registered = {}   -- game event -> true while registered
 
 local SOURCES = { "spell", "item", "interact" }
 local KINDS = { "yes", "no", "nil", "secret", "error", "missing", "combat", "no-data" }
--- Counts for /atw debug (numbers only): the answers per source, the bands, the rebuilds.
-RangeBands.stats = { bands = 0, unknown = 0, events = 0, rebuilds = 0, changes = 0, answers = {} }
+-- Counts for /atw debug (numbers only): the answers per source, the bands, the rebuilds, and of the positions of group
+-- members the ones read and the ones refused with their reason.
+RangeBands.stats = { bands = 0, unknown = 0, events = 0, rebuilds = 0, changes = 0, answers = {},
+	position = { read = 0, instance = 0, elsewhere = 0, secret = 0, ["nil"] = 0, error = 0, missing = 0 } }
 local stats, last, questions = RangeBands.stats, RangeBands.last, RangeBands.questions
 for _, source in ipairs(SOURCES) do
 	stats.answers[source] = {}
@@ -81,6 +106,7 @@ for _, source in ipairs(SOURCES) do
 end
 
 local dirty = true           -- the questions are to be built again
+local friendlyDirty = true   -- the friendly ones too
 local bookReason = nil       -- why the spell book could not be read at the last rebuild
 
 local function on() return ns.Features ~= nil and ns.Features.On("rangebands") end
@@ -94,10 +120,13 @@ local function question(range, min, source, id)
 end
 
 -- The spells by longest range, one for each: a spell the character knows first, then one without a shortest range
--- (RB-06), then the first of the book. The probe's P19 chooses the same way.
+-- (RB-06), then the first of the book. The probe's P19 chooses the same way. `helping`: the helpful ones, for friends.
 local byMax, worthOf = {}, {}
-local function takeSpell(id, harmful, _, min, max, known)
-	if harmful ~= true or max <= 0 or max == huge or min < 0 or min >= max then return end
+local helping = false
+local function takeSpell(id, harmful, helpful, min, max, known)
+	local suits = harmful
+	if helping then suits = helpful end
+	if suits ~= true or max <= 0 or max == huge or min < 0 or min >= max then return end
 	local found, worth = byMax[max], (known and 2 or 0) + (min == 0 and 1 or 0)
 	if found == nil then
 		byMax[max], worthOf[max] = question(max, min, "spell", id), worth
@@ -139,15 +168,17 @@ local function dropCrowded(list, source)
 	return true
 end
 
-local function collect()
+local function collect(friend)
 	local list, spells = {}, {}
 	for max in pairs(byMax) do byMax[max] = nil end
+	helping = friend
 	local _, why = Range.Spells(takeSpell)
-	bookReason = why
+	helping = false
+	if not friend then bookReason = why end
 	for _, q in pairs(byMax) do spells[#spells + 1] = q end
 	table.sort(spells, byRange)
 	for _, q in ipairs(spells) do add(list, q) end
-	for _, row in ipairs(RangeBands.ITEMS) do
+	for _, row in ipairs(friend and RangeBands.FRIEND_ITEMS or RangeBands.ITEMS) do
 		for i = 2, #row do
 			if Range.UseItem(row[i]) == true then
 				add(list, question(row[1], 0, "item", row[i]))
@@ -175,25 +206,66 @@ local function same(a, b)
 	return not a and not b
 end
 
+local function store(kept, list)
+	for i = 1, #list do kept[i] = list[i] end
+	for i = #kept, #list + 1, -1 do kept[i] = nil end
+end
+
 -- Builds the questions again (cold: it allocates). Never in combat, when the ones before stay. Returns whether they
 -- changed, and then says so on the Bus.
 function RangeBands.Rebuild()
 	if not on() or Range.InCombat() then return false end
 	dirty = false
 	stats.rebuilds = stats.rebuilds + 1
-	local list = collect()
+	local list = collect(false)
 	local changed = #list ~= #questions
 	for i = 1, #list do
 		if changed then break end
 		changed = not same(list[i], questions[i])
 	end
 	if not changed then return false end
-	for i = 1, #list do questions[i] = list[i] end
-	for i = #questions, #list + 1, -1 do questions[i] = nil end
+	store(questions, list)
 	stats.changes = stats.changes + 1
 	if ns.Bus then ns.Bus.Emit("RANGE_BOOK_CHANGED") end
 	return true
 end
+
+-- The friendly questions, the same way. Nobody but the group bands reads them, so nothing is said on the Bus.
+local function rebuildFriendly()
+	if not on() or Range.InCombat() then return end
+	friendlyDirty = false
+	stats.rebuilds = stats.rebuilds + 1
+	store(RangeBands.friendly, collect(true))
+end
+
+local function friendlyQuestions()
+	if friendlyDirty then rebuildFriendly() end
+	return RangeBands.friendly
+end
+
+function RangeBands.FriendSpells()
+	for _, q in ipairs(friendlyQuestions()) do
+		while q do
+			if q.source == "spell" then return true end
+			q = q.reserve
+		end
+	end
+	if friendlyDirty then return nil end   -- never built: the fight came before the first band
+	return false
+end
+
+function RangeBands.FriendCounts()
+	local spell, item, interact = 0, 0, 0
+	for _, q in ipairs(RangeBands.friendly) do
+		if q.source == "spell" then spell = spell + 1
+		elseif q.source == "item" then item = item + 1
+		else interact = interact + 1 end
+	end
+	return spell, item, interact
+end
+
+-- Whether the player is in combat for the questions (RB-05): in doubt, yes.
+RangeBands.Fighting = Range.InCombat
 
 ---------------------------------------------------------------------------------------------------------------------
 -- The band (§2.4)
@@ -235,23 +307,40 @@ local function capability(read, secret, unit)
 	end
 end
 
-function RangeBands.Band(unit)
+function RangeBands.Band(unit, friend)
 	last.spell, last.item, last.interact = 0, 0, 0
 	if not on() then return nil, nil, "off" end
-	if dirty then RangeBands.Rebuild() end
+	local list = questions
+	if friend then
+		list = friendlyQuestions()
+	elseif dirty then
+		RangeBands.Rebuild()
+	end
 	stats.bands = stats.bands + 1
 	local exists, whyNot = Compat.Unit.Exists(unit)
 	if exists == false or whyNot == "no-unit" then   -- the interaction answers `false` about nobody too: that is no band
 		stats.unknown = stats.unknown + 1
 		return nil, nil, "no-answer"
 	end
+	local limit = RangeBands.ASK
+	if friend then
+		local lo, hi, why = Range.Member(unit, RangeBands.STEPS)
+		local position = stats.position
+		if lo then
+			position.read = position.read + 1
+			return lo, hi, nil
+		end
+		if position[why] then position[why] = position[why] + 1 end
+		-- the two position questions count towards the calls of one band
+		if why ~= "instance" and why ~= "no-member" and why ~= "missing" then limit = limit - 2 end
+	end
 	local lo, hi = 0, huge
 	local calls, bounded, inRange = 0, 0, false
 	local secret, refused, missing, other = 0, 0, 0, 0
 	local checked = not Range.InCombat()   -- once for the whole band: nothing changes it before this call ends (RB-05)
-	for i = 1, #questions do
-		local q = questions[i]
-		while q and calls < RangeBands.ASK do
+	for i = 1, #list do
+		local q = list[i]
+		while q and calls < limit do
 			local answer, why = ask(q, unit, checked)
 			local kind = why or (answer and "yes" or "no")
 			local counts = stats.answers[q.source]
@@ -272,13 +361,14 @@ function RangeBands.Band(unit)
 			end
 			q = q.reserve
 		end
-		if inRange or calls >= RangeBands.ASK then break end
+		if inRange or calls >= limit then break end
 	end
-	capability(bounded > 0, secret > 0 and calls == secret, unit)
+	-- the capability `ranges` is proved and restricted by the answers about hostile units only
+	if not friend then capability(bounded > 0, secret > 0 and calls == secret, unit) end
 	if bounded > 0 then return lo, hi, nil end
 	stats.unknown = stats.unknown + 1
 	if secret > 0 then return nil, nil, "secret" end
-	if other == 0 and (refused > 0 or (#questions == 0 and Range.InCombat())) then return nil, nil, "combat" end
+	if other == 0 and (refused > 0 or (#list == 0 and Range.InCombat())) then return nil, nil, "combat" end
 	if other == 0 and missing > 0 then return nil, nil, "missing" end
 	return nil, nil, "no-answer"
 end
@@ -302,7 +392,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 local function onEvent()
 	stats.events = stats.events + 1
-	dirty = true
+	dirty, friendlyDirty = true, true
 end
 RangeBands.OnEvent = onEvent
 

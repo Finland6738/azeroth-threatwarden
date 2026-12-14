@@ -7,6 +7,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **The distance band of group members (M22.4, Vigilwarden; switched off, coming in a later version).** A small label in
+  the bottom right corner of each frame of the game's party and raid (the classic party frames too) says how far that
+  member is, as a **band** such as *11–15 yd*, or *?*. It is never a number of yards as an exact distance, and no colour
+  judges it. In the open world the band comes from the positions of the group members, and of nobody else; elsewhere from
+  the game's own range answers about helpful spells, items and interactions; in combat only the helpful spells are asked,
+  so a character without one has no label inside an instance. For healers and tanks, with a switch for damage dealers,
+  off by default. The game's frames are only read, out of combat, never touched; a roster change in combat hides every
+  label until the fight ends. Two settings, 25 languages. **Not run in the game**: whether the positions and the range
+  questions answer about group members is probe question P20.
 - **A hint for enemies behind the camera (M22.3, Vigilwarden; switched off, coming in a later version).** Out of combat,
   when an enemy the proximity panel marks *Careful* or *May pull* has its nameplate behind the camera, one arc appears
   below the middle of the screen: thin and open for *Careful*, thick with a dot for *May pull*, with *Behind the camera*

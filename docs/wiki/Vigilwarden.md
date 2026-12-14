@@ -166,6 +166,32 @@ enemies behind the camera may have none, and the card says so (or says *unknown*
 tooltip of a row in the panel also says whether that enemy is behind the camera now. *Height on the screen* moves the arc up
 or down. It asks the game nothing in combat.
 
+## Coming: the distance of group members
+
+> **Not released yet.** It is built but switched off: it comes in a later version, and nothing of it has been tried in the
+> real game.
+
+An option of the card, **off unless you turn it on**, for healers and tanks (turn on *Also as damage dealer* to have it
+with that role). In the bottom right corner of each frame of the game's party or raid, the classic party frames too, a
+small label says how far that member is:
+
+| The label | What it means |
+|---|---|
+| a band such as *11–15 yd* | the member is farther than the first number and no farther than the second |
+| *?* | the game gave no answer: the distance is unknown, not far |
+| no label | your own frame, a disconnected member, or nothing to ask (see below) |
+
+It is always a band, never an exact distance, and no colour says whether it is near or far. In the open world the band is
+*calculated* from the positions of the members of your group (and of nobody else: never of an enemy). Where the game
+does not give positions, as in an instance, it is *detected* from the game's range answers about your helpful spells,
+items and interactions. In combat only the spells can be asked, so there the band is wider, usually *< 40 yd* or
+*> 40 yd* for a healer; a character with no helpful ability with a range (warriors, rogues, hunters) sees no label in
+combat inside an instance.
+
+The game's frames are only read, out of combat, and never changed. After a change of the group in combat every label
+hides until the fight ends. A label covers a small corner of the frame: turn the option off if it is in the way, or if the
+game reports a problem with an addon.
+
 ## What is planned for it
 
 These are plans, and they can change: a few more comforts, in a later version. The plan is in the
