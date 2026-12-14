@@ -30,9 +30,11 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
-> **2026-12-13:** the latest release is now `v0.21.0` (two Coach tips about your pet and the *Vigilwarden* module; not
-> verified in the game). The description below is updated to it. Next come `v0.22.0` and `v0.23.0`; the in-game checks
-> run on `v0.23.0`, and the final `1.0.0` is planned after them.
+> **2026-12-14:** the latest release is now `v0.22.0` (a hint for an enemy behind the camera, the distance band of
+> group members, easier-to-read colours; not verified in the game). The description below is updated to it. Next comes
+> `v0.23.0`; the in-game checks run on it, and the final `1.0.0` is planned after them.
+
+> **2026-12-13:** the release `v0.21.0` was (two Coach tips about your pet and the *Vigilwarden* module).
 
 > **2026-12-12:** the latest release is now `v0.20.0`, which changes nothing in the game (M20 is switched off); the
 > description below is the one of `v0.19.0` and stays true.
@@ -104,7 +106,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.21.0
+### What is in version 0.22.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|
@@ -130,6 +132,8 @@ that says what it knows and what it does not.
 | **Pet tips** | New in 0.21.0: the Coach can say *A mob is on your pet* and, as a hypothesis, *Your pet may have pulled on its own* | Whether the pet's mode and combat can be read |
 | **Vigilwarden** | New in 0.21.0, a separate module you can untick: a greyed-out setting says why; your threat next to the pointer and a taskbar flash on critical alerts (both off at first) | Whether your threat on the pointed enemy can be read and the game icon can flash |
 | **Enemies near their aggro radius** | New in 0.21.0, off at first: out of combat, a small panel with a distance band (only a band, from the game's range answers) and an estimated aggro radius for hostile enemies with a nameplate; a mark on one nameplate, a stricter guard while you are away, one line for a ghost, and a click on a row to target by name | Whether the game answers range questions on enemy nameplates, and whether the estimated radius matches the server. It never says an enemy will not attack |
+| **Enemy behind the camera** | New in 0.22.0, off at first: out of combat, an arc when an enemy near its estimated aggro radius is behind the camera, as a hypothesis; it needs the panel above | Whether the game says that a nameplate is behind the camera. No arc is not a guarantee |
+| **Distance of group members** | New in 0.22.0, off at first: a distance band or *?* on the game's party and raid frames, for healers and tanks | Whether the game answers about group members' range or position, and whether it objects to a label on its frames. **Not tried in the game** |
 | **Languages** | 25 languages, listed below | Which fonts the game client has; nothing seen in the game |
 
 ### Languages
@@ -189,7 +193,7 @@ computation, secret values, raid frames); whether the raid frame marks cause blo
 | Dungeon Focus, profiles, heatmap, raid frame marks | yes | **not yet** |
 | Accessibility, window comfort | yes | **not yet** |
 | Plateswarden, class and tactical advice, call icons | yes | **not yet** |
-| Vigilwarden, distance bands, the pet tips | yes | **not yet** |
+| Vigilwarden, distance bands, behind the camera, group distance, the pet tips | yes | **not yet** |
 | The 25 languages and their fonts | yes | **not yet** |
 
 ### Privacy

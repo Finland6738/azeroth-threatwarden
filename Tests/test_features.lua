@@ -18,14 +18,15 @@ local function A() return AzerothThreatwarden end
 -- (M18.4) from v0.18.0 (M18.R, owner's word of 2026-12-08, SPEC-09 Q112), before the answer of P17. `coachpet` (M20.2),
 -- `vigilwarden`, `explain`, `cursorthreat`, `alertflash` (M20), `rangebands`, `proximity`, `restguard` and `clicktarget`
 -- (M21) are on from v0.21.0 (M21.R, SPEC-09 Q151), before the answer of P19. `coachflee` stays off until P16 gives the
--- number of *humanoid*. `direction` (M22.3) and `groupdistance` (M22.4) stay off until M22.R (SPEC-09 Q151).
+-- number of *humanoid*. `direction` (M22.3) and `groupdistance` (M22.4) are on from v0.22.0 (M22.R, SPEC-09 Q151), before the answer of P20.
 local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "classadvice", "clicktarget", "coach", "coachflee", "coachpet", "cursorthreat", "direction", "explain", "export", "groupdistance", "heatmap",
 	"monitor", "multitarget",
 	"plates", "platethreat", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "restguard", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
 	timeline = true, zeroclutter = true, aggrolost = true, rolesignals = true, coachpet = true, vigilwarden = true, explain = true,
-	cursorthreat = true, alertflash = true, rangebands = true, proximity = true, restguard = true, clicktarget = true }
+	cursorthreat = true, alertflash = true, rangebands = true, proximity = true, restguard = true, clicktarget = true,
+	direction = true, groupdistance = true }
 
 local function switchNames()
 	local names = {}
@@ -66,14 +67,11 @@ describe("the feature switches in the shipped code", function()
 
 	it("let the distance of group members work only with Vigilwarden and the range bands (SPEC-11 §13.1)", function()
 		local Features = A().Features
-		falsy(Features.GroupDistance())
-		Features.groupdistance = true
-		truthy(Features.GroupDistance())
-		Features.rangebands = false
-		falsy(Features.GroupDistance())
-		Features.rangebands, Features.vigilwarden = true, false
-		falsy(Features.GroupDistance())
-		Features.vigilwarden, Features.groupdistance = true, false
+		for n = 0, 7 do
+			Features.groupdistance, Features.vigilwarden, Features.rangebands = n % 2 == 1, math.floor(n / 2) % 2 == 1, n >= 4
+			eq(Features.GroupDistance(), n == 7, n)
+		end
+		Features.groupdistance, Features.vigilwarden, Features.rangebands = true, true, true
 	end)
 
 	it("answer false for a name without a switch", function()

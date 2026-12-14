@@ -318,6 +318,10 @@ When the module is unticked in the game's *AddOns* list, the card only says how 
 | Rest guard | the [stricter guard](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-rest-guard) while you are away or standing still | on / off | on |
 | Also in cities and inns | the rest guard there too | on / off | off |
 | Click a row to target the enemy | [left click a row](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#click-a-row-to-target-the-enemy), out of combat | on / off | on |
+| Hint: enemy behind the camera | an [arc below the middle of the screen](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#enemy-behind-the-camera), out of combat; needs the enemies panel | on / off | off |
+| Height on the screen | how far below the middle that arc stands | -320 to -80 | -180 |
+| Distance band of group members | a [label on the game's group frames](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-distance-of-group-members) | on / off | off |
+| Also as damage dealer | the labels for that role too; without it, healers and tanks only | on / off | off |
 
 ## Alerts
 

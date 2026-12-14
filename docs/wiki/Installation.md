@@ -3,7 +3,7 @@
 Azeroth Threatwarden runs on **World of Warcraft: Forever** only (interface `16001`). It comes as three folders: the addon
 itself, **Plateswarden**, its own enemy nameplates, and **Vigilwarden**, a few comforts; you can switch off the last two.
 
-> **Not verified in the game yet.** The current version, `v0.21.0`, is tested offline on a simulated client only
+> **Not verified in the game yet.** The current version, `v0.22.0`, is tested offline on a simulated client only
 > ([[Limits and Compatibility|Limits-and-Compatibility]]).
 
 ## Install from a release

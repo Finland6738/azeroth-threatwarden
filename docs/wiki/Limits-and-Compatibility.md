@@ -1,8 +1,8 @@
 # Limits and Compatibility
 
-> **Nothing in this manual has been verified in the game yet, up to `v0.20.0`.** The addon is checked by offline tests
+> **Nothing in this manual has been verified in the game yet, up to `v0.22.0`.** The addon is checked by offline tests
 > on a simulated client. The probe that asks the game which data it gives an addon has **not been run**, and neither
-> have the in-game checklists (M1 to M19) or the
+> have the in-game checklists (M1 to M22) or the
 > [full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
 
 This page says what the addon can and cannot read, what depends on the game, and what is still to be checked. Every
@@ -120,6 +120,16 @@ the range questions on enemy nameplates, and whether the classic radius matches 
 A [[click on a row|Vigilwarden#click-a-row-to-target-the-enemy]] targets by **name**, out of combat only: with several
 enemies of the same name the game may pick another one, and the addon cannot tell. An enemy whose name cannot be read
 cannot be clicked. Not verified in game.
+
+## Behind the camera and the distance of group members (Vigilwarden)
+
+Both are **off** until you turn them on, and **not verified in the game** (probe check P20).
+
+- The [[arc for an enemy behind the camera|Vigilwarden#enemy-behind-the-camera]] is a hypothesis, out of combat only,
+  and follows the camera. It cannot say left, right or ahead, and **no arc is not a guarantee**.
+- The [[labels of group members|Vigilwarden#the-distance-of-group-members]] show a band or *?*, never a number.
+  Whether the game answers the range questions about them, or gives their positions, is not known. A label covers a
+  corner of the game's frame: turn the option off if the game reports a blocked action.
 
 ## Performance
 

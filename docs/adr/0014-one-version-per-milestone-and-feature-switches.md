@@ -184,3 +184,10 @@ M21.R released `v0.21.0` with M20 and M21. On: `coachpet`, `vigilwarden`, `expla
 `rangebands`, `proximity`, `restguard`, `clicktarget` (the proposed answer of [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md),
 not yet confirmed). Off: `coachflee` (until P16), `timetopull` and `preaggro` (until `v1.0.0`). The Vigilwarden folder is
 in the release package, so it has three folders. Nothing of M20 and M21 has been tried in the game.
+
+## Update 2026-12-14: `v0.22.0` released
+
+M22.R released `v0.22.0` with M22. On, with those of `v0.21.0`: `direction` and `groupdistance` (the proposed answer of
+[SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md), not yet confirmed); both options are off in the player's
+settings. Off: `coachflee` (until P16), `timetopull` and `preaggro` (until `v1.0.0`). Nothing of M20–M22 has been tried
+in the game; probe check P20 runs on `v0.23.0`.

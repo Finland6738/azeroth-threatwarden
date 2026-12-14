@@ -5,18 +5,69 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Built behind switches (not in the next release)
+
+- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`
+  switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
+  (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
+  percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
+  For each mob the two closest units that are not the holder or a designated tank are read on every read of it; a time
+  needs at least 5 readings over 2 s in a 5 s window, so the rotation reads the mobs near the pull on every tick,
+  within half of its budget and without a single extra read. *State only* mobs show their state without a time,
+  unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
+  only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
+  both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
+- M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
+  the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
+  percentage (not the holder, not a designated tank; one since M11.4) and reads them on every read of the mob, each with a ring of 16
+  samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
+  hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
+  medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
+  second comes only from readable raw values. The *hot* mobs (a followed unit near the pull) are read on every tick
+  after the marked and DANGER ones, within half of the read budget, never over it, allocating nothing; the monitored
+  mob takes the monitor's own time and feeds its rings from the monitor at most every 0.5 s. With the switch on the
+  order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
+  *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
+  trace), and the monitor does not change.
+- M11.3: the time to pull on screen, behind the same `timetopull` switch (**off**). In the list of the Dungeon Focus,
+  in the Monitor tab and in the mob window, a ***Pull in* column** left of the percentage: `~4 s` with the predict icon
+  (dimmer with medium confidence), `—` without a time, nothing on an unknown row, never `0`. The room comes from the
+  middle of the row: the name of who holds the mob goes first, then the name of the closest, and the time and the
+  percentage stay at the minimum width in both languages. A row's tooltip gives the time (*may*, *about*, predicted),
+  the trend, the raw percentage, the net threat per second and the age, each with its category, or why one is missing.
+  The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
+  other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
+  number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
+- M11.4: the cost of the time to pull, measured offline in long pulls of 8 and 12 mobs (mixed outcomes, stale mobs,
+  pins, mobs forgotten and coming back, a `/reload` in combat) against the same pulls with the switch off. Each mob now
+  has **one** followed unit instead of two (SPEC-09 Q52): with two the mobs tick cost 8–17 % more than with the switch off, over the 8 % limit;
+  with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
+  time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
+  not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+
+## [0.22.0] - 2026-12-14
+
+### What you get
+
+- **Two new Vigilwarden options, off until you turn them on**, on the *Vigilwarden* card of Settings:
+  - **a hint for an enemy behind the camera**, out of combat: an arc below the middle of the screen when an enemy near its
+    estimated aggro radius has its nameplate behind the camera. It is a **hypothesis**, it needs the enemies panel on, and
+    no arc is not a guarantee;
+  - **the distance of group members**: a small label on the game's party and raid frames with a **distance band** (such as
+    *11–15 yd*) or *?*, never an exact distance, for healers and tanks (and damage dealers if you wish).
+- **You choose the colour of what is on** (*Appearance*, *Active controls*): the theme's colour, as before, or teal.
+- **Easier to read:** visible edges on fields, switches and buttons, stronger contrast in Aurora and Warden, and
+  colour-blind palettes that also change the colours of messages.
+- **Less work for the plates when your pet is out.**
+- **Not verified in the game.** Nothing of this version, nor of `v0.20.0` and `v0.21.0` (the Coach's pet tips and all of
+  Vigilwarden), has been tried in the real WoW Forever client: not whether the game answers that a nameplate is behind
+  the camera, nor the positions and range questions about group members (probe check P20), nor the labels on the game's
+  group frames. The in-game checks run on `v0.23.0`.
+- Still switched off: the Coach's *may flee* tip, the *Pull in* time per mob and the pre-aggro count.
+
 ### Added
 
-- **The distance band of group members (M22.4, Vigilwarden; switched off, coming in a later version).** A small label in
-  the bottom right corner of each frame of the game's party and raid (the classic party frames too) says how far that
-  member is, as a **band** such as *11–15 yd*, or *?*. It is never a number of yards as an exact distance, and no colour
-  judges it. In the open world the band comes from the positions of the group members, and of nobody else; elsewhere from
-  the game's own range answers about helpful spells, items and interactions; in combat only the helpful spells are asked,
-  so a character without one has no label inside an instance. For healers and tanks, with a switch for damage dealers,
-  off by default. The game's frames are only read, out of combat, never touched; a roster change in combat hides every
-  label until the fight ends. Two settings, 25 languages. **Not run in the game**: whether the positions and the range
-  questions answer about group members is probe question P20.
-- **A hint for enemies behind the camera (M22.3, Vigilwarden; switched off, coming in a later version).** Out of combat,
+- **A hint for enemies behind the camera (M22.3, Vigilwarden; behind the `direction` switch, on from this version).** Out of combat,
   when an enemy the proximity panel marks *Careful* or *May pull* has its nameplate behind the camera, one arc appears
   below the middle of the screen: thin and open for *Careful*, thick with a dot for *May pull*, with *Behind the camera*
   and the state as a **hypothesis**. The tooltip of a row says whether that mob is behind the camera now, and the card says
@@ -25,6 +76,15 @@ All notable changes to this project are documented here. The format follows
   two arcs (`direction.tga`, our own drawing), two settings, 25 languages. Vigilwarden's interface with the core is now
   version 3. *Reset settings* costs less than before. **Not run in the game**: whether the camera's side answers on enemy
   nameplates is probe question P20.
+- **The distance band of group members (M22.4, Vigilwarden; behind the `groupdistance` switch, on from this version).** A small label in
+  the bottom right corner of each frame of the game's party and raid (the classic party frames too) says how far that
+  member is, as a **band** such as *11–15 yd*, or *?*. It is never a number of yards as an exact distance, and no colour
+  judges it. In the open world the band comes from the positions of the group members, and of nobody else; elsewhere from
+  the game's own range answers about helpful spells, items and interactions; in combat only the helpful spells are asked,
+  so a character without one has no label inside an instance. For healers and tanks, with a switch for damage dealers,
+  off by default. The game's frames are only read, out of combat, never touched; a roster change in combat hides every
+  label until the fight ends. Two settings, 25 languages. **Not run in the game**: whether the positions and the range
+  questions answer about group members is probe question P20.
 - **The colour of what is on is your choice.** In Settings, *Appearance*, *Active controls*: the switches, the chosen
   segment, the sliders and the field you are typing in take the **theme's colour** (the default, as before) or a
   **teal**. It applies at once and is saved for the account. In all the 25 languages.
@@ -71,48 +131,8 @@ All notable changes to this project are documented here. The format follows
 - **The distance band of a group member may come from its position (owner's decision of 2026-12-13, M22.2).** M22.4 may
   ask `UnitPosition` about **group members only**, in the open world and in the same instance, and use the range answers
   otherwise. What is shown is always a band, never a number, and the position of an enemy is still never asked. Written
-  into SPEC-09 Q134 and Q150, SPEC-11 §12, ADR 0031 and M22; the API boundary test now enforces it for the code M22.4
-  will write. No addon code changes.
-
-### Built behind switches (not in the next release)
-
-- M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`
-  switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
-  (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
-  percentage and the net threat per second, estimated only from raw threat values that are readable and not secret.
-  For each mob the two closest units that are not the holder or a designated tank are read on every read of it; a time
-  needs at least 5 readings over 2 s in a 5 s window, so the rotation reads the mobs near the pull on every tick,
-  within half of its budget and without a single extra read. *State only* mobs show their state without a time,
-  unreadable ones stay *Unknown* with the reason; the time changes no state, alert, recording or saved data, and is
-  only a tie-break in the order. The rule that other mobs have no trend (MT-07, ADR 0019) holds with the switch off;
-  both have a dated update. Proposed answer in SPEC-09 Q41; decisions SPEC-00 D39–D41.
-- M11.2: the data side of *Time-to-Pull per mob*, behind the new `timetopull` switch (**off**; nothing is shown yet,
-  the *Pull in* column is M11.3). For each mob the tracker follows the two candidates with the highest scaled
-  percentage (not the holder, not a designated tank; one since M11.4) and reads them on every read of the mob, each with a ring of 16
-  samples made with its slot; a ring restarts on a gap, a new holder, the unit leaving the pair, the slot changing
-  hands, the roster and the start or end of a fight. A mob gets a time only with at least 5 readings over 2 s and
-  medium or high confidence; a secret, *state only*, stale or holder-less mob never has one, and the net threat per
-  second comes only from readable raw values. The *hot* mobs (a followed unit near the pull) are read on every tick
-  after the marked and DANGER ones, within half of the read budget, never over it, allocating nothing; the monitored
-  mob takes the monitor's own time and feeds its rings from the monitor at most every 0.5 s. With the switch on the
-  order compares the margin in whole points and puts a mob with a time first on a tie, and `/atw debug` has a
-  *Time-to-pull* line. With the switch off the tracker reads exactly as in v0.10.0, tick for tick (a test compares the
-  trace), and the monitor does not change.
-- M11.3: the time to pull on screen, behind the same `timetopull` switch (**off**). In the list of the Dungeon Focus,
-  in the Monitor tab and in the mob window, a ***Pull in* column** left of the percentage: `~4 s` with the predict icon
-  (dimmer with medium confidence), `—` without a time, nothing on an unknown row, never `0`. The room comes from the
-  middle of the row: the name of who holds the mob goes first, then the name of the closest, and the time and the
-  percentage stay at the minimum width in both languages. A row's tooltip gives the time (*may*, *about*, predicted),
-  the trend, the raw percentage, the net threat per second and the age, each with its category, or why one is missing.
-  The pull bar adds the time to the riskiest mob (*Close · ~4 s*), says *A mob may change hands in about 4 s* when no
-  other mob is in Warning or Danger, and its tooltip the nearest pull. The words-only marks drop the icon, not the
-  number; the demo gives invented times. With the switch off the list and the bar are as before. Not verified in game.
-- M11.4: the cost of the time to pull, measured offline in long pulls of 8 and 12 mobs (mixed outcomes, stale mobs,
-  pins, mobs forgotten and coming back, a `/reload` in combat) against the same pulls with the switch off. Each mob now
-  has **one** followed unit instead of two (SPEC-09 Q52): with two the mobs tick cost 8–17 % more than with the switch off, over the 8 % limit;
-  with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
-  time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
-  not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+  into SPEC-09 Q134 and Q150, SPEC-11 §12, ADR 0031 and M22; the API boundary test enforces it. That step changed no
+  addon code.
 
 ## [0.21.0] - 2026-12-13
 

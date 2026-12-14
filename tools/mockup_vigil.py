@@ -254,17 +254,17 @@ VIGIL_KINDS = [
      "il mob con lo stato peggiore; a destra le due forme, Solo parole, e lo spazio del segno fra i posti tratteggiati "
      "delle parti della threat, che compaiono solo in combattimento"),
     ("vigil-behind", vigil_behind, ["nebula", "aurora", "warden"],
-     "The hint of an enemy behind the camera (off until you turn it on; not released yet): out of combat, when a mob near "
+     "The hint of an enemy behind the camera (off until you turn it on): out of combat, when a mob near "
      "its estimated aggro radius is behind the camera (a hypothesis); right, the thin arc of Careful, the thick arc with a "
      "dot of May pull, and Words only",
-     "L'avviso di un nemico dietro la telecamera (spento finché non lo accendi; non ancora rilasciato): fuori dal "
+     "L'avviso di un nemico dietro la telecamera (spento finché non lo accendi): fuori dal "
      "combattimento, quando un mob vicino al suo raggio di aggro stimato è dietro la telecamera (un'ipotesi); a destra "
      "l'arco sottile di Prudenza, l'arco spesso con il punto di Potrebbe attaccare, e Solo parole"),
     ("vigil-group", vigil_group, ["nebula", "aurora", "warden"],
-     "The distance band of group members (off until you turn it on; not released yet), on plain stand-ins for the "
+     "The distance band of group members (off until you turn it on), on plain stand-ins for the "
      "game's group frames: left, a healer out of combat in the open world; right, in combat inside an instance, where only "
      "helpful spells can be asked, so the bands are wider; ? when the game gives no answer",
-     "La fascia di distanza dei membri del gruppo (spenta finché non la accendi; non ancora rilasciata), su semplici "
+     "La fascia di distanza dei membri del gruppo (spenta finché non la accendi), su semplici "
      "segnaposto dei riquadri del gioco: a sinistra un guaritore fuori dal combattimento nel mondo aperto; a destra in "
      "combattimento in un'istanza, dove si possono chiedere solo gli incantesimi utili e le fasce sono più larghe; ? "
      "quando il gioco non risponde"),

@@ -112,7 +112,7 @@ GROUPS = [("Overview", "overview-"), ("The threat monitor", "monitor-"), ("Dunge
 
 def index_text(scenes):
     lines = ["# Interface previews", "",
-             "An overview, the threat monitor, the Dungeon Focus, the alerts and the Coach (with class-aware and tactical advice), the reports, the timeline and the replay, Analytics and the export, the Plateswarden nameplates, the call icons, the parts of Vigilwarden (the last two only planned), the window, the Settings page "
+             "An overview, the threat monitor, the Dungeon Focus, the alerts and the Coach (with class-aware and tactical advice), the reports, the timeline and the replay, Analytics and the export, the Plateswarden nameplates, the call icons, the parts of Vigilwarden, the window, the Settings page "
              "and the Info page of Azeroth Threatwarden, in English and Italian, and one contact sheet for each interface language "
              "(players and mobs are invented).", "",
              "> **Design previews, not screenshots.** Drawn from the addon's layout, colours (`UI/Theme.lua`) and texts "

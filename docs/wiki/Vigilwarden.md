@@ -1,6 +1,6 @@
 # Vigilwarden
 
-> **New in `v0.21.0`, not verified in the game.** Every comfort on this page is tested offline on a simulated client only;
+> **Not verified in the game.** New in `v0.21.0`, with two more comforts in `v0.22.0`. Every comfort on this page is tested offline on a simulated client only;
 > none has been tried in the real game yet.
 
 **Vigilwarden** is a companion of Azeroth Threatwarden for small comforts, in a folder of its own like
@@ -9,7 +9,7 @@ exists.
 
 ## What it gives you
 
-Six comforts, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:
+Eight comforts, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:
 
 | Comfort | On at first |
 |---|---|
@@ -19,6 +19,8 @@ Six comforts, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:
 | [enemies near their aggro radius](#enemies-near-their-aggro-radius), with the [mark on the nameplate](#a-mark-on-the-nameplate) and the [line for a ghost](#as-a-ghost) | no (the mark is off too) |
 | [the rest guard](#the-rest-guard) | yes, with the enemies panel |
 | [click a row to target the enemy](#click-a-row-to-target-the-enemy) | yes, with the enemies panel |
+| [enemy behind the camera](#enemy-behind-the-camera) | no |
+| [the distance of group members](#the-distance-of-group-members) | no |
 
 ## Why a setting cannot be changed
 
@@ -145,12 +147,9 @@ and `/atw vw` say so. Azeroth Threatwarden works the same without it.
 Like the rest of the addon, it stays on your computer: no network, no messages to other players, nothing posted in chat
 ([[Privacy and Data|Privacy-and-Data]]).
 
-## Coming: enemy behind the camera
+## Enemy behind the camera
 
-> **Not released yet.** It is built but switched off: it comes in a later version, and nothing of it has been tried in the
-> real game.
-
-An option of the card, **off unless you turn it on**, that works only with the enemies panel on. Out of combat, when an
+The seventh comfort, new in `v0.22.0`, **off unless you turn it on**. It is an option of the card that works only with the enemies panel on. Out of combat, when an
 enemy that is *Careful* or *May pull* has its nameplate **behind the camera**, an arc appears below the middle of the screen:
 
 | What you see | What it means |
@@ -166,12 +165,9 @@ enemies behind the camera may have none, and the card says so (or says *unknown*
 tooltip of a row in the panel also says whether that enemy is behind the camera now. *Height on the screen* moves the arc up
 or down. It asks the game nothing in combat.
 
-## Coming: the distance of group members
+## The distance of group members
 
-> **Not released yet.** It is built but switched off: it comes in a later version, and nothing of it has been tried in the
-> real game.
-
-An option of the card, **off unless you turn it on**, for healers and tanks (turn on *Also as damage dealer* to have it
+The eighth comfort, new in `v0.22.0`, **off unless you turn it on**. It is for healers and tanks (turn on *Also as damage dealer* to have it
 with that role). In the bottom right corner of each frame of the game's party or raid, the classic party frames too, a
 small label says how far that member is:
 

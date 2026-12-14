@@ -8,7 +8,7 @@ mobs ([ADR 0013](docs/adr/0013-design-previews-original-art-invented-data.md)).*
 [![Release](https://img.shields.io/github/v/release/Finland6738/azeroth-threatwarden?sort=semver)](https://github.com/Finland6738/azeroth-threatwarden/releases)
 [![Licence: GPL-3.0](https://img.shields.io/github/license/Finland6738/azeroth-threatwarden)](LICENSE)
 ![WoW Forever · Interface 16001](https://img.shields.io/badge/WoW%20Forever-Interface%2016001-8a5cf6)
-![Offline tests](https://img.shields.io/badge/offline%20tests-3%2C797%20passing-2ea44f)
+![Offline tests](https://img.shields.io/badge/offline%20tests-3%2C908%20passing-2ea44f)
 
 **Know your threat. Understand your mistakes. Prevent aggro loss.**
 
@@ -24,7 +24,7 @@ nothing posted in chat.
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v0.21.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v0.22.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -130,7 +130,8 @@ estimates are drawn differently from real readings. [More](docs/wiki/Threat-Repl
 
 **Vigilwarden**, a companion module you can untick, adds small comforts: why a setting is greyed out, your threat next
 to the pointer, a taskbar flash on critical alerts, and, out of combat, the enemies near their **estimated** aggro radius
-as distance bands, with a mark on one nameplate and a click on a row to target by name. Only the first is on at first.
+as distance bands, with a mark on one nameplate and a click on a row to target by name. It can also hint that such an
+enemy is behind the camera, and label your group's frames with a distance band. Only the first is on at first.
 [More](docs/wiki/Vigilwarden.md)
 
 Also: a **zero-clutter** combat view that hides what your role does not need, **role profiles** for tanks, healers and
@@ -187,25 +188,27 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v0.21.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.21.0)**
-(2026-12-13): two new Coach tips about your pet and the companion module [*Vigilwarden*](docs/wiki/Vigilwarden.md), with
-distance bands to enemies built from the game's range answers
-([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Its comforts that draw something
-new are off until you turn them on. Milestones M1 to M21 are built and released, and the M0 probe is written. Next on the
-roadmap are `v0.22.0` (M22) and `v0.23.0` (M23, a Settings switch for every feature); the in-game checks run on
-`v0.23.0`, and `v1.0.0` is planned after them. The full history is in the [changelog](CHANGELOG.md).
+**Latest release: [`v0.22.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.22.0)**
+(2026-12-14): two new options of the companion module [*Vigilwarden*](docs/wiki/Vigilwarden.md), a hint for an enemy
+behind the camera and the distance band of group members, both off until you turn them on; easier-to-read colours and
+the choice of the colour of what is on. The one before it, `v0.21.0`, brought Vigilwarden itself, with distance bands
+to enemies built from the game's range answers
+([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Milestones M1 to M22 are built
+and released, and the M0 probe is written. Next on the roadmap is `v0.23.0` (M23, a Settings switch for every
+feature); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
+[changelog](CHANGELOG.md).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The
 > [M0 probe](docs/spike/README.md), which asks the real client what threat data it gives an addon, has not been run,
-> and neither have the in-game checklists of [M1 to M21](docs/checklists/README.md) or the
+> and neither have the in-game checklists of [M1 to M22](docs/checklists/README.md) or the
 > [full release check](docs/checklists/release.md).
 
 | Item | Offline tests | Real game |
 |---|---|---|
 | Threat Monitor, alerts, Coach, recording, reports, replay, analytics | tested | not verified |
 | Plateswarden, class-aware and tactical advice, call icons | tested | not verified |
-| Vigilwarden: its comforts, distance bands, click to target | tested | not verified |
+| Vigilwarden: its comforts, distance bands, click to target, behind the camera, group distance | tested | not verified |
 | Interface in 25 languages and their fonts | tested | not verified |
 | Unknown, secret and missing data handled | tested | not verified |
 | No Lua errors, no taint or blocked action | tested on a simulation | not verified |
@@ -222,6 +225,8 @@ What that means in practice:
 - Two finished parts stay switched off until their checks: the *Pull in* time per mob and the pre-aggro count.
 - Vigilwarden's aggro radius is an estimate from the classic formula, not tried on this server; its distance bands depend
   on what the game answers on enemy nameplates, which is not known yet; a click on a row goes by name.
+- Whether the game says that a nameplate is behind the camera, and answers range questions about group members, is not
+  known; both options are off until you turn them on.
 - The Coach's *may flee* tip stays switched off until its check.
 - The raid frame marks of the heatmap are off by default; turn them off if the game reports a blocked action.
 
@@ -263,7 +268,7 @@ flowchart LR
 - **Layers.** `Core/` is infrastructure (Compat, Bus, Scheduler, Config, Locale, feature switches), `Data/` is logic
   with no frames, `UI/` is views with no game calls. Modules talk through an internal event bus that allocates nothing
   on emit and refuses secret arguments.
-- **Size.** About 49,000 lines of Lua 5.1 in 86 files (translations aside) across the addon and its two modules, with embedded Ace3.
+- **Size.** About 51,000 lines of Lua 5.1 in 90 files (translations aside) across the addon and its two modules, with embedded Ace3.
 - **Feature switches.** Unfinished parts live behind `Core/Features.lua`, so a release never carries half a feature
   ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)).
 - **Saved data** has a schema version and an idempotent migration for every change, each tested from the previous
@@ -313,7 +318,7 @@ shared call icons need no messages: each player's addon derives the same icon fr
 The game cannot run in CI, so the addon runs on a simulated one
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)):
 
-- **3,797 offline tests** in the quick suite (88 files, all passing on `main`), plus 14 files of long scenarios, run
+- **3,908 offline tests** in the quick suite (91 files, all passing on `main`), plus 14 files of long scenarios, run
   the real addon code on Lua 5.1 through
   [lupa](https://github.com/scoder/lupa), on a mock client of 19 modules: frames, timers, units, threat, secret values,
   nameplates, spells, combat, raid frames and taint.
@@ -345,9 +350,9 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
 - **Specification first.** An [original specification](docs/specs/source-specification.md) and twelve detailed
   specification documents (in Italian) define what the addon does; open questions are tracked with a proposed answer
   in [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md).
-- **Decisions on record.** [31 architecture decision records](docs/adr/README.md) say why it is built this way; a
+- **Decisions on record.** [32 architecture decision records](docs/adr/README.md) say why it is built this way; a
   changed decision gets a dated update, never a silent rewrite.
-- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-four milestones (M0–M23, of which M22 and M23 are planned) into small steps, each
+- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-four milestones (M0–M23, of which M23 is planned) into small steps, each
   one branch and one pull request (more than 170 merged so far), squashed into a single commit and fast-forwarded onto `main`
   only after the checks pass ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Releases from a tag.** A tag builds the package with the BigWigs packager, checks its contents, and publishes a

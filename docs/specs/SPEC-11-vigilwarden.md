@@ -1171,7 +1171,7 @@ Chiavi nuove in `Config.VIGIL_DEFAULTS`, senza schema nuovo ([SPEC-02 §3.23](SP
 `Vigil.PARTS` prende, dopo `click`, `{ id = "direction", switch = "direction", needs = { "rangebands", "proximity" }, after
 = "proximity" }`.
 
-- Interruttore **`direction`** (M22.3), spento fino a M22.R.
+- Interruttore **`direction`** (M22.3), spento fino a M22.R (acceso dalla `v0.22.0`).
 - *Precisato in M22.3*: `Direction.Want` rifiuta un consumatore con l'interruttore spento; il flag di combattimento
   del giocatore già alzato spegne l'arco senza fermare il passo (può andarsene senza eventi); il tooltip fa una sua domanda (`Direction.Of`) solo con la parte al
   lavoro; la card ha il suo interruttore disattivato con la vicinanza spenta o senza la funzione, l'altezza anche con
@@ -1328,7 +1328,7 @@ mouse, con un pool di 40 etichette fatte quando servono. Anteprima `vigil-group`
     riquadri classici.
 - **Il Coach non cambia**: SPEC-04 §10.9 ammette per *The tank is out of range* solo `UnitInRange`, quindi la fascia non
   vi entra. Con la riga 4 quella frase probabilmente non uscirà mai su Forever: lo dice P16.
-- Interruttore **`groupdistance`** (M22.4), spento fino a M22.R. Se P20 dice che in un'istanza nessuna domanda risponde
+- Interruttore **`groupdistance`** (M22.4), spento fino a M22.R (acceso dalla `v0.22.0`). Se P20 dice che in un'istanza nessuna domanda risponde
   sugli amici, si decide con il proprietario, prima della `v1.0.0`, fra il solo mondo aperto e chiudere la parte.
 
 ## 13. Interruttori, moduli, eventi, costo, test per step

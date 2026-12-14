@@ -15,7 +15,7 @@ nothing posted in chat.
 
 *Design preview, not a screenshot: drawn from the addon's own layout, colours and texts, with invented players and mobs.*
 
-> **Current version: [`v0.21.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/latest).** Every feature
+> **Current version: [`v0.22.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/latest).** Every feature
 > is tested offline on a simulated client. **Nothing has been verified in the real game yet.** See
 > [[Limits and Compatibility|Limits-and-Compatibility]].
 
@@ -39,7 +39,7 @@ nothing posted in chat.
 | Threat Monitor | everyone's threat on your target, the tank, your margin and a state: *Safe*, *Warning*, *Danger* or *Unknown* | [Threat Monitor](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor) |
 | Alerts and Coach | one warning when a risk begins, one short advice with its reason, abilities your character knows | [Alerts and Coach](https://github.com/Finland6738/azeroth-threatwarden/wiki/Alerts-and-Coach) |
 | Plateswarden | the addon's own enemy nameplates, with your threat, advice and call icons on each mob | [Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden) |
-| Vigilwarden | small comforts: why a setting is greyed out, your threat by the pointer, the enemies near their aggro radius (estimated) | [Vigilwarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden) |
+| Vigilwarden | small comforts: why a setting is greyed out, your threat by the pointer, the enemies near their aggro radius (estimated), a hint for an enemy behind the camera, the distance band of group members | [Vigilwarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden) |
 | Dungeon Focus | the other mobs of a pull, sorted by risk, in the window or in a window of their own | [Dungeon Focus](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus) |
 | Combat Reports | every group fight recorded, with *Why did we lose aggro?* cards | [Combat Reports](https://github.com/Finland6738/azeroth-threatwarden/wiki/Combat-Reports) |
 | Threat Replay | how threat moved during a recorded fight, second by second | [Threat Replay](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Replay) |

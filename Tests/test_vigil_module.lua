@@ -92,7 +92,7 @@ describe("the parts of Vigilwarden (SPEC-11 §3.2, VW-08)", function()
 	-- the parts' own switches off, so that only the part a test makes is there
 	before_boot(function(M)
 		M.features = { vigilwarden = true, explain = false, cursorthreat = false, alertflash = false, proximity = false,
-			restguard = false, clicktarget = false }
+			restguard = false, clicktarget = false, direction = false, groupdistance = false }
 	end)
 
 	local log

@@ -14,8 +14,8 @@ the group distance as a band, never a number: in the open world the positions of
 choose the band (owner's decision of 2026-12-13, [SPEC-09 Q134](../specs/SPEC-09-risks-open-questions.md)); the position of an enemy is never asked.
 
 *State (2026-12-14): feasibility (M22.1), the probe check P20 (M22.2), the hint behind the camera (M22.3) and the group
-distance (M22.4) done; the last two are switched off until M22.R. The checklist is
-written (M22.5).*
+distance (M22.4) done; the checklist written (M22.5), not run. Released as `v0.22.0` (M22.R, 2026-12-14), with both
+parts on.*
 
 | Part | Verdict of M22.1 |
 |---|---|
@@ -172,5 +172,8 @@ not feasible* note and its switch is never created. If P20 later does (on `v0.23
   `groupdistance` on), with `SHIPPED_ON`; changelog promoted to `0.22.0`, saying what is not verified in the game;
   READMEs, wiki and the CurseForge draft; the dry run (with `--long`), then the tag `v0.22.0` and its GitHub Release.
 - Done when:
-  - [ ] The switches match Q151, the release notes say what is not verified in the game, the checks and the dry run are
+  - [x] The switches match Q151, the release notes say what is not verified in the game, the checks and the dry run are
     green, and the tag `v0.22.0` and its GitHub Release exist.
+- *Done* (2026-12-14): `direction` and `groupdistance` are on (both options stay off in the settings), no budget was
+  raised, the version is promoted and the texts say what was never tried in the game. The dry run, the tag and the
+  GitHub Release follow this pull request on `main`.

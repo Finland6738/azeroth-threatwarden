@@ -5,7 +5,8 @@
 -- Each switch is turned on by the release step of its milestone: `monitor` is on since v0.2.0, `alerts` and `coach`
 -- since v0.3.0, `recording` and `reports` since v0.4.0, `timeline` and `replay` since v0.5.0,
 -- `analytics` and `export` since v0.6.0, `multitarget` since v0.7.0, `profiles`, `heatmap` and
--- `accessibility` since v0.8.0. M20 and M21 came on together in v0.21.0, before any check in the game (SPEC-09 Q151).
+-- `accessibility` since v0.8.0. M20 and M21 came on together in v0.21.0 and M22 in v0.22.0, before any check in the
+-- game (SPEC-09 Q151).
 --
 --   monitor          threat reading, threat list, states, demo      M2.R
 --   alerts, coach    alerts; Threat Coach                            M3.R
@@ -103,11 +104,11 @@
 --                    *direction* of Vigilwarden (UI/BehindHint.lua), a hypothesis from the one yes-or-no answer the game gives
 --                    about a plate. Effective only with `vigilwarden`, `rangebands` and `proximity` (Features.Direction);
 --                    off, the game is asked nothing about the camera, no listener, tick or frame exists and no card has its
---                    switch   M22.3, off until M22.R (SPEC-09 Q151)
+--                    switch   M22.3; M22.R, on since v0.22.0 (SPEC-09 Q151)
 --   groupdistance    the distance band of group members on the game's party and raid frames (SPEC-11 §12, issue #217):
 --                    Data/GroupRange.lua, the friendly questions of Data/RangeBands.lua and the part *group* of Vigilwarden
 --                    (UI/GroupRange.lua). Effective only with `vigilwarden` and `rangebands` (Features.GroupDistance); off,
---                    nothing is asked, registered or allocated and no card has its switches   M22.4, off until M22.R
+--                    nothing is asked, registered or allocated and no card has its switches   M22.4; M22.R, on since v0.22.0
 --                    (SPEC-09 Q151)
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -147,8 +148,8 @@ local Features = {
 	proximity = true,
 	restguard = true,
 	clicktarget = true,
-	direction = false,
-	groupdistance = false,
+	direction = true,
+	groupdistance = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 

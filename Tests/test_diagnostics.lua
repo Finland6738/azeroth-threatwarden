@@ -13,7 +13,7 @@ end
 
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
 	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings", "Settings window",
-	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Nameplates", "Vigilwarden", "Range bands", "Proximity", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
+	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Nameplates", "Vigilwarden", "Range bands", "Proximity", "Direction", "Group range", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
 	"Mob window", "Last errors" }
 
 describe("the report (SPEC-01 §9)", function()
@@ -34,9 +34,9 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "missing language keys: 0")
 		contains(text, "instance: none")
 		contains(text, "on: accessibility, aggrolost, alertflash, alerts, analytics, clicktarget, coach, coachpet, cursorthreat, "
-			.. "explain, export, heatmap, monitor, multitarget, profiles, proximity, rangebands, recording, replay, reports, "
-			.. "restguard, rolesignals, timeline, vigilwarden, zeroclutter")
-		contains(text, "off: callicons, classadvice, coachflee, direction, groupdistance, plates, platethreat, preaggro, tactics, timetopull")
+			.. "direction, explain, export, groupdistance, heatmap, monitor, multitarget, profiles, proximity, rangebands, recording, "
+			.. "replay, reports, restguard, rolesignals, timeline, vigilwarden, zeroclutter")
+		contains(text, "off: callicons, classadvice, coachflee, plates, platethreat, preaggro, tactics, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -563,7 +563,7 @@ describe("the Vigilwarden section (SPEC-11 §3.7, M20.3)", function()
 		boot(function(M)
 			-- the parts' own switches off: the section as with the module alone
 			M.features = { vigilwarden = true, explain = false, cursorthreat = false, alertflash = false, proximity = false,
-				restguard = false, clicktarget = false }
+				restguard = false, clicktarget = false, direction = false, groupdistance = false }
 			if setup then setup(M) end
 		end)
 		return D().Report()
