@@ -18,8 +18,8 @@ choice is saved where that feature's settings already are (the role profile, the
 `/reload`; nothing optional is ever turned on but by its own switch.
 
 *State (2026-12-15): specified (M23.1), after [M24](M24-cc-announcement-and-pool-alert.md), which is complete. The data and the
-keys (M23.2) and the *Features* page (M23.3) are built, switched off; the page has no keyboard yet (M23.3b) and no switch
-stops anything (M23.4–M23.5).*
+keys (M23.2) and the *Features* page (M23.3) are built, switched off; the page answers the keyboard (M23.3b); no switch
+stops anything yet (M23.4–M23.5).*
 
 > **Not the developer switches.** `Core/Features.lua` stays the developer's gate for unfinished work (ADR 0014): a
 > feature switched off there is **not available**, and its switch on the page is disabled with the reason (*Not
@@ -138,8 +138,13 @@ has 1 100 instructions left: no step adds work to it. Before shipping, every ste
   uses the control, a ring shows where it is and the page scrolls to it; heard only out of combat and with the pointer
   over the window, every other key left to the game.
 - Done when:
-  - [ ] Every switch and the button are reached and used with the keyboard alone, disabled rows included (to read why);
+  - [x] Every switch and the button are reached and used with the keyboard alone, disabled rows included (to read why);
     no key is taken in combat, without the pointer or on a client without `SetPropagateKeyboardInput`.
+- *Done (2026-12-15):* in `UI/FeaturesPage.lua`: a frame that listens only while the page is shown, out of combat and
+  where the client can propagate (the replay's rule), Tab / Shift+Tab / Space / Enter, a ring of four `text-1` edges, and
+  `page:Reveal` in `UI/Settings.lua` (scrolls just enough). A click, the pointer leaving or another page takes the focus
+  away, and with it the button's first click. No new text, no new budget, no listener but `COMBAT_STARTED` / `COMBAT_ENDED`.
+  Nothing tried in the game.
 - Tests: `test_features_keys.lua`.
 - Real client: the page with the keyboard only; the movement keys still work while the window is open.
 

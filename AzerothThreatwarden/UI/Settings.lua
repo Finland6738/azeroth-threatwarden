@@ -207,6 +207,17 @@ function View.Column(holder, opts)
 	function page:ScrollTo(card)
 		self.scroll:SetVerticalScroll(min(range(), card.y or 0))
 	end
+	-- Scrolls only as far as needed to show `region` (a row placed inside `card`) with `margin` points around it (the
+	-- keyboard of the Features page, M23.3b).
+	function page:Reveal(card, region, margin)
+		margin = margin or 0
+		local down = select(5, region:GetPoint(1)) or 0
+		local top = (card.y or 0) - down - margin
+		local bottom = top + (region:GetHeight() or 0) + 2 * margin
+		local seen, now = self.scroll:GetHeight() or 0, self.scroll:GetVerticalScroll() or 0
+		if top < now then now = top elseif bottom > now + seen then now = bottom - seen end
+		self.scroll:SetVerticalScroll(min(range(), max(0, now)))
+	end
 	return page
 end
 

@@ -17,7 +17,13 @@
 --   FeaturesPage.Reason(id)   the sentence of why `id` cannot be used, or nil (also read by Vigilwarden's tooltips)
 --   FeaturesPage.Build(holder, view)   the page; view.features = { page, entries, all, disarm }
 --
--- Bus: none of its own. The page is drawn by Settings.RefreshAll.
+-- The keyboard (M23.3b, SPEC-03 §8.7): Tab and Shift+Tab move from the button through the rows (the left column, then the
+-- right), Space or Enter uses the one chosen, a ring of `text-1` shows it and the page scrolls to it. Heard only out of
+-- combat, with the pointer over the window and with the page shown; every other key, Esc and the movement keys included,
+-- goes on to the game; on a client without SetPropagateKeyboardInput nothing is heard. A fight that starts releases it
+-- at once. A disabled row is reached too (to read why) and Space there does nothing.
+--
+-- Bus: listens COMBAT_STARTED and COMBAT_ENDED (the keyboard only). The page is drawn by Settings.RefreshAll.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -84,6 +90,8 @@ local function buildRow(view, f, card, row)
 	View.Disables("feat_" .. row.id, entry.switch, entry.line)
 	f.entries[#f.entries + 1] = entry
 	f.byId[row.id] = entry
+	card.rows = card.rows or {}
+	card.rows[#card.rows + 1] = entry
 	return entry
 end
 
@@ -195,6 +203,196 @@ local function refresh(f)
 	end
 end
 
+---------------------------------------------------------------------------------------------------------------------
+-- The keyboard
+---------------------------------------------------------------------------------------------------------------------
+local RING_GAP, RING_WIDTH, REVEAL = 2, 2, 8
+local instances = {}
+
+local function inCombat()
+	if ns.addon and ns.addon.inCombat then return true end
+	if Compat.InCombatLockdown() then return true end
+	return Compat.Unit.AffectingCombat("player") == true
+end
+
+-- Listens (and lets every key through that it does not take) only out of combat, and only where the client can propagate.
+local function listening(k, want)
+	k.on = false
+	if want and k.SetPropagateKeyboardInput and not inCombat() then
+		if pcall(k.SetPropagateKeyboardInput, k, true) then k.on = true end
+	end
+	k:EnableKeyboard(k.on)
+end
+
+-- The ring: four edges of `text-1`, 2 points wide and 2 off the row, in the page, so that it scrolls with it.
+local function buildRing(page)
+	local ring = CreateFrame("Frame", nil, page.frame)
+	ring:Hide()
+	ring.edges = {}
+	for i = 1, 4 do
+		local t = ring:CreateTexture(nil, "OVERLAY")
+		Theme.Fill(t, "text-1")
+		Theme.Crisp(t)
+		ring.edges[i] = t
+	end
+	function ring:Surround(frame)
+		local d, w = RING_GAP + RING_WIDTH, Theme.Px(RING_WIDTH, self)
+		self:SetFrameLevel((frame:GetFrameLevel() or 1) + 4)
+		local top, bottom, left, right = self.edges[1], self.edges[2], self.edges[3], self.edges[4]
+		for _, t in ipairs(self.edges) do t:ClearAllPoints() end
+		top:SetPoint("TOPLEFT", frame, "TOPLEFT", -d, d)
+		top:SetPoint("TOPRIGHT", frame, "TOPRIGHT", d, d)
+		top:SetHeight(w)
+		bottom:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", -d, -d)
+		bottom:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", d, -d)
+		bottom:SetHeight(w)
+		left:SetPoint("TOPLEFT", frame, "TOPLEFT", -d, d)
+		left:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", -d, -d)
+		left:SetWidth(w)
+		right:SetPoint("TOPRIGHT", frame, "TOPRIGHT", d, d)
+		right:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", d, -d)
+		right:SetWidth(w)
+		self:Show()
+	end
+	return ring
+end
+
+-- The controls in the order of Tab: the button, then the left column from the top, then the right (one column: the
+-- cards in order). { frame = what the ring goes round, card, entry }.
+local function order(f)
+	local list = { { frame = f.all, card = f.intro } }
+	local cards = {}
+	for _, card in ipairs(f.page.cards) do
+		if card.rows and card:IsShown() then cards[#cards + 1] = card end
+	end
+	table.sort(cards, function(a, b)
+		local ax, bx = a.x or 0, b.x or 0
+		if ax ~= bx then return ax < bx end
+		return (a.y or 0) < (b.y or 0)
+	end)
+	for _, card in ipairs(cards) do
+		for _, entry in ipairs(card.rows) do
+			if entry.line:IsShown() then list[#list + 1] = { frame = entry.line, card = card, entry = entry } end
+		end
+	end
+	return list
+end
+
+-- The ring goes away and the first click of the button, if it was given, is taken back.
+local function release(f)
+	local k = f.keys
+	if f.all.armed then f.disarm() end
+	k.at = nil
+	f.ring:Hide()
+end
+
+local function focusOn(f, item)
+	local k = f.keys
+	if f.all.armed and item.frame ~= f.all then f.disarm() end   -- the focus moved away: the first click is cancelled
+	k.at = item.frame
+	f.ring:Surround(item.frame)
+	local page = f.page
+	if item.frame == f.all and (-select(5, f.all:GetPoint(1)) or 0) + f.all:GetHeight() + REVEAL <= (page.scroll:GetHeight() or 0) then
+		page.scroll:SetVerticalScroll(0)   -- the button is under the title: the top of the page, if it all fits
+	else
+		page:Reveal(item.card, item.frame, REVEAL)
+	end
+end
+
+local function move(f, step)
+	local list = order(f)
+	local at
+	for i, item in ipairs(list) do
+		if item.frame == f.keys.at then at = i break end
+	end
+	local nextAt = at and ((at - 1 + step) % #list) + 1 or (step > 0 and 1 or #list)
+	focusOn(f, list[nextAt])
+end
+
+-- Space or Enter on the chosen control: a switch that can be used turns over, the button asks and then goes; on a row that
+-- cannot be used nothing happens.
+local function use(f)
+	local k = f.keys
+	for _, item in ipairs(order(f)) do
+		if item.frame == k.at then
+			local control = item.entry and item.entry.switch or f.all
+			if control:IsEnabled() then control:Click() end
+			return
+		end
+	end
+end
+
+local function windowOf(k)
+	local ui, top, parent = Compat.UIParent(), k, k:GetParent()
+	while parent and parent ~= ui do top, parent = parent, parent:GetParent() end
+	return top
+end
+
+local function onKeyDown(f, key)
+	local k = f.keys
+	if not k.on then return end
+	if inCombat() then
+		listening(k, false)
+		release(f)
+		return
+	end
+	local mine = false
+	if windowOf(k):IsMouseOver() then
+		local ctrl, alt = Compat.ModifierDown("ctrl") == true, Compat.ModifierDown("alt") == true
+		local shift = Compat.ModifierDown("shift") == true
+		if ctrl or alt then
+			mine = false
+		elseif key == "TAB" then
+			move(f, shift and -1 or 1)
+			mine = true
+		elseif (key == "SPACE" or key == "ENTER") and k.at and not shift then
+			use(f)
+			mine = true
+		end
+	elseif k.at then
+		release(f)   -- the pointer is away: the ring goes
+	end
+	pcall(k.SetPropagateKeyboardInput, k, not mine)
+end
+
+local function buildKeys(f, holder)
+	local k = CreateFrame("Frame", nil, holder)
+	k:SetAllPoints(holder)
+	f.keys = k
+	f.ring = buildRing(f.page)
+	k:SetScript("OnKeyDown", function(_, key) onKeyDown(f, key) end)
+	k:SetScript("OnShow", function(self) listening(self, true) end)
+	k:SetScript("OnHide", function(self)
+		listening(self, false)
+		release(f)
+	end)
+	-- a click takes the focus away from the keys; so does the pointer leaving the page
+	local function away() release(f) end
+	for _, e in ipairs(f.entries) do e.switch:HookScript("OnMouseDown", away) end
+	f.all:HookScript("OnMouseDown", away)
+	f.page.scroll:HookScript("OnMouseDown", away)
+	f.page.scroll:HookScript("OnLeave", function(self) if not self:IsMouseOver() then release(f) end end)
+	instances[#instances + 1] = f
+	if k:IsVisible() then listening(k, true) end
+end
+
+local function onCombat(started)
+	for _, f in ipairs(instances) do
+		local k = f.keys
+		if started then
+			listening(k, false)
+			release(f)
+		elseif k:IsVisible() then
+			listening(k, true)
+		end
+	end
+end
+
+if ns.Bus then
+	ns.Bus.On("COMBAT_STARTED", function() onCombat(true) end)
+	ns.Bus.On("COMBAT_ENDED", function() onCombat(false) end)
+end
+
 function FeaturesPage.Build(holder, view)
 	local page = View.Column(holder, { columns = true })
 	local f = { page = page, entries = {}, byId = {} }
@@ -206,6 +404,8 @@ function FeaturesPage.Build(holder, view)
 		f.cards[group] = card
 		page.cards[#page.cards + 1] = card
 	end
+	f.intro = page.cards[1]
+	buildKeys(f, holder)
 	function page:Refresh() refresh(f) end
 	return page
 end

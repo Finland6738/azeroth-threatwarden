@@ -1312,6 +1312,21 @@ Si passa anche sulle righe disattivate, perché il motivo si possa leggere; Spaz
 **anello** `text-1` di 2 punti staccato di 2 (mai solo un colore) e la pagina scorre per mostrarlo. L'anello compare al primo
 Tab e sparisce con un clic o quando il puntatore esce.
 
+**Com'è stata costruita (M23.3b, 2026-12-15).** In `UI/FeaturesPage.lua`: un riquadro figlio della pagina, che esiste solo
+mentre la pagina è mostrata, ascolta i tasti con la regola del replay (`SetPropagateKeyboardInput` con `pcall`, mai senza,
+mai in combattimento). `COMBAT_STARTED` lo rilascia subito e toglie l'anello; `COMBAT_ENDED` lo riprende se la pagina è
+visibile. A ogni tasto: in combattimento (la guardia, se l'evento non è ancora arrivato) rilascia senza chiamare nulla; con il
+puntatore fuori dalla finestra (la finestra in cima alla catena dei genitori, quindi anche il pannello delle opzioni del
+gioco) lascia passare e toglie l'anello; con Ctrl o Alt lascia passare; Tab e Maiusc+Tab si prendono; Spazio e Invio si
+prendono **solo** se un controllo è già scelto (prima del primo Tab sono del gioco) e, senza Maiusc, usano il controllo con
+`Click()`, quindi nulla di diverso dal mouse: una riga disattivata non fa nulla e il pulsante si disattiva da solo mentre
+lavora. Esc e ogni altro tasto sono sempre del gioco. L'ordine si calcola a ogni Tab dalle posizioni delle card
+(`x`, poi `y`; il pulsante primo), a una e a due colonne. L'anello sono quattro lati di `text-1` larghi 2 punti, staccati di
+2, nella pagina (scorre con lei); la pagina scorre quanto basta (`page:Reveal`, nuovo in `UI/Settings.lua`), e al pulsante
+sale in cima se ci sta. Un clic del mouse, il puntatore che esce dalla pagina o un'altra pagina tolgono la scelta, e con
+lei il primo clic del pulsante. Nessun testo nuovo, nessun `OnUpdate`, nessun budget cambiato: il tasto costa solo quando si
+preme.
+
 **Le anteprime** (M23.1, tre temi, inglese e italiano, da guardare prima di costruire):
 [`settings-features`](mockups/previews/README.md#settings) (prima e dopo), `settings-features-top`, `-middle`, `-end` (tutta la
 pagina in due colonne, in tre pezzi) e `settings-features-off` (gli interruttori che non si possono usare).

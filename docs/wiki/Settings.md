@@ -477,6 +477,12 @@ optional***. It asks twice (a second click within 8 seconds), turns the function
 second), and leaves the eleven optional ones as you left them, on or off. It **never** turns on the crowd control
 announcement. *Reset settings* puts every switch back to its default.
 
+**With the keyboard.** With the pointer over the window and out of combat, **Tab** and **Shift+Tab** go from the button
+through the rows (the left column first, then the right) and round again, **Space** or **Enter** uses the one with the ring
+round it, and the page scrolls to it. A row that cannot be used is reached too, so that you can read why; Space does
+nothing there. Every other key, **Esc** and the movement keys included, still goes to the game, and nothing is heard in a
+fight.
+
 ![The Features page in two columns, theme Nebula](../specs/mockups/previews/settings-features-top-nebula.webp)
 
 *Design preview, not a screenshot.*

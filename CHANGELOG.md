@@ -25,6 +25,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- M23.3b: **the keyboard on the *Features* page** (still behind `featuretoggles`, off). With the pointer over the window and
+  out of combat, Tab and Shift+Tab go from the button through the rows (the left column, then the right), Space or Enter
+  uses the one chosen, a 2-point ring of the text colour shows it and the page scrolls to it. Rows that cannot be used are
+  reached too, to read why; Space does nothing there. The two-click button works from the keyboard, and its first click is
+  taken back when the focus moves away. Every other key, Esc and the movement keys included, goes to the game; nothing is
+  heard in a fight (it lets go the moment one starts), with the pointer away, with another page shown or on a client
+  without `SetPropagateKeyboardInput`. The keys never turn on the crowd control announcement but on its own row. Idle
+  costs nothing; no budget changes. Not verified in game.
 - M23.3: **the *Features* page of the Settings window**, behind the `featuretoggles` switch (**off**): one on/off switch
   for each of the 39 functions in seven cards, between *Settings* and *Info*, built the first time it is opened. A
   function with a card of its own is moved by both, since they write the same setting. A switch that cannot be used is
