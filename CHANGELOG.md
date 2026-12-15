@@ -14,8 +14,25 @@ All notable changes to this project are documented here. The format follows
   page redraws only the use of the store (or why the list is empty), not the whole report. *Reset settings* has its own
   limit in the tests, 880 000, so that the settings still to come keep room.
 
+### Fixed
+
+- M23.2: **a change of role profile with the Settings window open no longer does too much work in one frame** (a short
+  stutter). Every setting of the profile drew the page again: up to 6 561 000 Lua instructions in the heaviest offline
+  measure of `v0.22.0`, where the limit is 1 000 000. All the settings are now written together and the page is drawn
+  once: 783 000. A profile that was waiting for the end of a fight is applied in the frame after it, not in the same one
+  (9 118 000 before, 630 000 now). What a profile holds and what it changes are the same: a test applies thirty profiles
+  in both ways and compares the addon after each one, at rest and in a fight. Not verified in game.
+
 ### Built behind switches (not in the next release)
 
+- M23.2: **the player's feature switches, their data only** (the page is M23.3, what each switch stops M23.4–M23.5), behind
+  the new `featuretoggles` switch (**off**). The 39 functions of SPEC-03 §8.2 as a list (`Data/FeatureToggles.lua`): the key
+  that turns each one off, whether it works now, and the first reason when it cannot be used (not in this version, module
+  not loaded, not offered by the client, another function to turn on first). Twelve new saved keys, all on, for the
+  functions that had none; four of them follow the role profile. No new schema: every choice saved by schemas 7, 8 and 9 is
+  the same after two loads. *Turn on all but the optional* turns on one function a frame, never one of the eleven
+  optional ones and in no case the crowd control announcement, which has a test of its own. A *Features (player)* section
+  in `/atw debug`. With the switch off the new keys do not count and the addon is the one of before. Not verified in game.
 - M24.7: the in-game checklist of M24 ([docs/checklists/M24.md](docs/checklists/M24.md)), for the owner to run on
   `v0.23.0`: first whether the game tells the addon about a crowd control and lets the group read the message, and whether
   it lets it read the kind and school of a hit; then *Reset settings*, the announcement, the pool alert's data, window
@@ -98,7 +115,7 @@ All notable changes to this project are documented here. The format follows
   [ADR 0034](docs/adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)): a *Features* page in Settings with one
   switch for each of 39 functions, what each one stops when it is off, why a switch cannot be used, and a button that turns
   on everything but the optional ones, never the message other players read. Found on the way, to be fixed by M23.2–M23.5:
-  a switch of role profile with Settings open can do more work in one frame than the limit allows, and a few game events
+  a switch of role profile with Settings open can do more work in one frame than the limit allows (fixed, M23.2), and a few game events
   stay registered with the recording or the Coach off. Thirty design previews with a before and an after; questions
   Q157–Q159. The plan of M23 has two more steps. No code of the addon changed.
 - M24.1: **specification of the crowd control announcement and of the ground pool alert** (SPEC-12, milestone M24, built

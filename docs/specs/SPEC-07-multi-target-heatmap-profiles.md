@@ -761,7 +761,7 @@ risposte proposte in [Q28](SPEC-09-risks-open-questions.md).
 - **PR-03** MUST: i profili sono per **account** (uno stesso tank su due personaggi usa le stesse soglie); il profilo
   attivo e la scelta automatica sono per **personaggio**.
 - **PR-04** MUST: un profilo non cambia mai in combattimento: un cambio chiesto in combattimento (dal ruolo o dal
-  giocatore) aspetta `COMBAT_ENDED`, e la card lo dice (*Applies after combat*). Così le soglie di uno scontro restano
+  giocatore) aspetta `COMBAT_ENDED` e il fotogramma dopo (§4.4), e la card lo dice (*Applies after combat*). Così le soglie di uno scontro restano
   quelle registrate nella sua sessione (SPEC-05 §2, SPEC-06 §2).
 - **PR-05** MUST: il ruolo letto è un dato **rilevato** (ADR 0003): la card dice da dove viene il profilo attivo
   (*from your group role*, *chosen by you*) e, quando il ruolo non si legge, perché.
@@ -791,6 +791,7 @@ quelle del proprietario per tutti i ruoli (D12): il tank le usa sul secondo, com
 | `mobs.enabled` | `true` | `true` | `true` | |
 | `heatmap.rows`, `heatmap.raidFrames` | `true`, `false` | `true`, `false` | `true`, `false` | Q29 |
 | `signals.otherMob`, `signals.spread`, `signals.drop` (M12, solo chiavi: nessuno schema nuovo) | `true`, `true`, `true` | `true`, `true`, `true` | `true`, `true`, `true` | il ruolo del Coach decide già chi vede che cosa; una chiave che il ruolo non usa tiene il suo valore (Q54; card *Signals* in M12.4, SPEC-04 §8.8) |
+| `features.signals`, `features.coachPet`, `features.coachFlee`, `features.timeToPull` (M23.2, solo chiavi: nessuno schema nuovo) | `true` | `true` | `true` | gli interruttori delle funzioni del Coach e degli altri mob che non avevano una chiave loro ([SPEC-03 §8.3](SPEC-03-threat-monitor-ui.md#83-dove-si-salva-ogni-scelta), Q159); non contano con `featuretoggles` spento |
 
 - **Non** stanno nei profili (sono della persona o del computer, non del ruolo): lingua, tema, effetti, animazioni,
   font, tavolozza e segni (§5), minimappa, finestra, `monitor.rate`, `monitor.maxUnits`, `monitor.show`,
@@ -835,6 +836,13 @@ Con `char.profile.auto` acceso (predefinito), il profilo segue il ruolo **assegn
   `Config:SetThresholds`), con un indicatore *applying* che impedisce la copia all'indietro, salva
   `char.profile.active`, emette **una** volta `PROFILE_CHANGED(id, old, why)` dopo i `CONFIG_CHANGED` delle chiavi
   cambiate. Un valore del profilo che non passa la regola della sua chiave torna al preset e va in `Config.issues`.
+- **Un lotto solo** (M23.2, ARC-07, [SPEC-03 §8.8](SPEC-03-threat-monitor-ui.md#88-i-budget-nessuno-alzato)): `char.profile.active`
+  e tutte le chiavi si scrivono dentro `Config:Batch`, quindi al primo `CONFIG_CHANGED` ogni valore è già scritto e
+  `Config.more` è vero fino all'ultimo. La pagina Impostazioni non si ridisegna finché c'è *applying*: lo fa una volta, a
+  `PROFILE_CHANGED`. Prima si ridisegnava a ogni chiave, fino a 6 561 000 istruzioni in un fotogramma nella `v0.22.0`. Un
+  cambio in attesa si applica nel **fotogramma dopo** la fine dello scontro (o della demo), in coda con
+  `Scheduler.Frame`: insieme alla fine dello scontro supererebbe il limite; se intanto ne comincia un altro, aspetta
+  ancora. Un test applica gli stessi profili una chiave alla volta e in un lotto e confronta l'addon dopo ogni cambio.
 - **Copia all'indietro**: a `CONFIG_CHANGED(path)` di una chiave di `PROFILE_KEYS`, fuori da *applying*, il valore si
   scrive in `account.profiles.<attivo>.<chiave>`. Così ciò che il giocatore cambia nelle card resta nel profilo attivo.
 - **Copia** (*Copy from…*): i valori di un altro profilo diventano quelli dell'attivo (e si applicano); chiede conferma.

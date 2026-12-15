@@ -19,7 +19,8 @@ before_boot(function(M)
 		plates = true, vigilwarden = true, explain = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
 		restguard = true, clicktarget = true, direction = true, groupdistance = true,
 		-- the crowd control announcement (M24.3) and the pool alert (M24.5): their keys are reset with the others
-		ccannounce = true, poolalert = true }
+		ccannounce = true, poolalert = true,
+		featuretoggles = true }      -- the player's switches (M23.2): their keys too
 	local units = {}
 	for i = 1, 40 do units[i] = "raid" .. i end
 	M.raidFrames.Raid(units, true)
@@ -292,6 +293,10 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 				truthy(ns.Config:Set("account.settings.announce.enabled", true))
 				truthy(ns.Config:Set("account.settings.announce.channel", "say"))
 				truthy(ns.ControlNotice.Listening())
+				-- the twelve keys of the functions (M23.2): 745 000 is the aim of that step (SPEC-03 §8.8)
+				for id in pairs(ns.Config.FEATURE_DEFAULTS) do
+					truthy(ns.Config:Set("account.settings.features." .. id, false), id)
+				end
 				if moduleOff then truthy(ns.Config:Set("account.settings.vigil.enabled", false)) end
 				-- the look too, so that the repaint of every chart is in the same frame: the worst case
 				for _, look in ipairs({ { "theme", "aurora" }, { "palette", "redgreen" }, { "marks", "text" },
@@ -309,6 +314,7 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 					click, nil, RESET)
 				eq(ns.Config:Get("account.settings.vigil.proximity.enabled"), false)
 				falsy(ns.ControlNotice.Listening(), "the reset turns the announcement off")
+				for id in pairs(ns.Config.FEATURE_DEFAULTS) do truthy(ns.Config:Get("account.settings.features." .. id), id) end
 			end
 		end)
 	end
@@ -481,5 +487,77 @@ describe("one frame outside the ticks, bursts of events in a raid", function()
 		act("the end of the fight", function() raid.pull:stop() end)
 		act("the next fight", function() raid.pull:start() end)
 		raid.pull:stop()
+	end)
+end)
+
+-- A profile whose every setting differs from the live one, with the Settings window open and 40 plates (M23.2, SPEC-03 §8.8).
+-- Until v0.22.0 each setting drew the page again: 1 499 200 instructions with ten of them changed.
+describe("one frame outside the ticks, a change of profile", function()
+	before_boot(function(M)
+		for name, on in pairs({ zeroclutter = true, rolesignals = true, coachpet = true, coachflee = true, timetopull = true,
+			preaggro = true, classadvice = true, tactics = true, platethreat = true, callicons = true }) do
+			M.features[name] = on
+		end
+		M.player.class = "ROGUE"
+		M.spells.Learn(1769, 8643, 1966, 1856)
+	end)
+
+	-- Every setting of profile `id` becomes another one than the live setting.
+	local function opposite(id)
+		local Config = Mock.ns.Config
+		local values = {}
+		for _, key in ipairs(Config.PROFILE_KEYS) do
+			local path = "account.settings." .. key
+			local rule, was = Config.rules[path], Config:Get(path)
+			if rule.type == "boolean" then values[key] = not was
+			elseif rule.enum then values[key] = rule.enum[1] == was and rule.enum[2] or rule.enum[1]
+			else values[key] = was == rule.min and was + 1 or was - 1 end
+		end
+		truthy(Config:SetProfileValues(id, values))
+	end
+
+	it("keeps it inside the budget, at rest and when it waited for the end of a fight", function()
+		local ns = Mock.ns
+		local raid = Raid.new{ adds = 4 }
+		for i = 5, 40 do
+			Mock.units.Add("x" .. i, { hostile = true })
+			Mock.plates.Show("nameplate" .. i, "x" .. i)
+		end
+		Mock.plates.Quiet(true)
+		ns.Window:Open()
+		truthy(ns.SettingsWindow.Open("settings"))
+		truthy(ns.Config:Set("char.ui.mobs.window", true))
+		raid:advance(1)
+		Mock.combat.Leave()
+		for _ = 1, 60 do nextFrame() end
+		for round, id in ipairs({ "tank", "healer", "tank", "healer" }) do
+			opposite(id)
+			act(("a profile with everything else, %s"):format(round % 2 == 1 and "off" or "on"),
+				function() truthy(ns.Profiles.Switch(id)) end)
+			eq(ns.Profiles.Active(), id)
+		end
+		for _, id in ipairs({ "tank", "healer" }) do
+			opposite(id)
+			Mock.combat.Enter()
+			for _ = 1, 4 do raid:advance(0.5) end
+			falsy(ns.Profiles.Switch(id))     -- applied in the frame after the end (both together: 1 279 000)
+			act("the end of a fight, a profile waiting", function() Mock.combat.Leave() end)
+			eq(ns.Profiles.Active(), id)
+		end
+		opposite("tank")
+		act("a copy of a profile", function() truthy(ns.Profiles.CopyFrom("tank")) end)
+
+		-- all the functions off, then the button of the *Features* page in a fight: one function a frame (all together it was
+		-- 2 390 000, SPEC-03 §8.8)
+		local FT = ns.FeatureToggles
+		for _, row in ipairs(FT.LIST) do truthy(ns.Config:Set(row.path, false), row.id) end
+		for _ = 1, 60 do nextFrame() end
+		Mock.combat.Enter()
+		raid:advance(0.5)
+		local count
+		act("all but the optional turned on", function()
+			truthy(FT.TurnOnStandard(function(n) count = n end))
+		end, function() return not FT.Running() end)
+		eq(count, 28)
 	end)
 end)

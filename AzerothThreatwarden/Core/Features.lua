@@ -120,6 +120,11 @@
 --                    `vigilwarden` (Features.PoolAlert), and it also needs the player's own setting
 --                    (settings.vigil.pool.enabled, off); off, no game event, no read and no section of /atw debug; the keys
 --                    exist anyway   M24.5 (its window M24.6), off until M23.R
+--   featuretoggles   the player's own switches (SPEC-03 §8, ADR 0034): Data/FeatureToggles.lua, one row per function the
+--                    player sees, and from M23.3 the *Features* page. Not to be confused with the switches of this file,
+--                    which the player's never write: a function off here is *not available in this version* there. Off,
+--                    the keys settings.features.* exist and do not count, no section of /atw debug is made and everything
+--                    is as in v0.22.0   M23.2 (its page M23.3), off until M23.R
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -162,6 +167,7 @@ local Features = {
 	groupdistance = true,
 	ccannounce = false,
 	poolalert = false,
+	featuretoggles = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

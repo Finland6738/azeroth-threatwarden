@@ -2111,9 +2111,10 @@ function View.ShowCombatView()
 end
 
 -- Repaints the views on screen (a change made in one shows in the other); a hidden one repaints when it is shown.
--- Nothing while View.holding (*Reset settings*): the one who holds draws them after.
+-- Nothing while View.holding (*Reset settings*): the one who holds draws them after. Nothing while a profile is being
+-- applied: its PROFILE_CHANGED comes last and draws the page once (M23.2).
 function View.RefreshAll()
-	if View.holding then return end
+	if View.holding or (ns.Profiles and ns.Profiles.applying) then return end
 	for _, view in ipairs(View.instances) do
 		if view:IsVisible() then view:Refresh() end
 	end

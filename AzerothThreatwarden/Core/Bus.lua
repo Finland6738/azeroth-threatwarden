@@ -12,6 +12,8 @@
 --   ADDON_READY()                   Core/Init.lua, after Config, Locale and Compat at ADDON_LOADED.
 --   CONFIG_LOADED()                 Core/Config.lua (M1.5); the saved data are loaded, migrated and cleaned.
 --   CONFIG_CHANGED(path)            Core/Config.lua (M1.5); Config:Set stored a value ("account.settings.theme").
+--                                   One per value; in a batch (a reset, a role profile) all the values are stored before
+--                                   the first one, and Config.more is true until the last: what draws waits for it.
 --   SETTINGS_CHANGED(key)           UI/Settings.lua (M1.8); the player changed an option.
 --   THEME_CHANGED(themeId)          UI/Theme.lua (M1.6); the theme was applied.
 --   CAPABILITY_CHANGED(id, state)   Core/Compat.lua; Compat:SetCapability or a client restriction changed a capability.

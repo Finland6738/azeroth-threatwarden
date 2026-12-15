@@ -3,8 +3,8 @@
 --
 -- A profile is a copy of a fixed list of settings (Config.PROFILE_KEYS) kept in `account.profiles.<id>`, one for each
 -- role of the game: `tank`, `healer`, `damager`. Every module goes on reading `account.settings` with Config:Get:
--- switching profile WRITES the profile's values into the live settings (the thresholds with Config:SetThresholds) while
--- the *applying* flag is up, and a change the player makes in a card is COPIED into the active profile when its
+-- switching profile WRITES the profile's values into the live settings (the thresholds with Config:SetThresholds) in one
+-- batch (Config:Batch, M23.2) while the *applying* flag is up, and a change the player makes in a card is COPIED into the active profile when its
 -- CONFIG_CHANGED arrives (outside *applying*). No other module knows that profiles exist.
 --
 -- The active profile and the automatic choice are the character's (`char.profile = { active, auto, role }`). With
@@ -18,8 +18,8 @@
 -- The first choice of a character (no `active` yet) is the role read, else `damager`. A choice made by hand records the
 -- role read at that moment as `char.profile.role`, so the role it overrode does not take it back after a fight.
 --
--- A switch never happens in combat: asked in combat (by the role or by the player) it waits for COMBAT_ENDED; a switch
--- asked by the role waits for the end of the demo too (the demo never changes the profile). On read-only data nothing
+-- A switch never happens in combat: asked in combat (by the role or by the player) it waits for COMBAT_ENDED and the frame
+-- after it; a switch asked by the role waits for the end of the demo too (the demo never changes the profile). On read-only data nothing
 -- changes (SPEC-02 §3.4). PROFILE_CHANGED(id, old, why) is emitted once per switch, after the CONFIG_CHANGED of the
 -- settings that changed; `why` is "role", "manual", "copy" or "reset". PROFILE_ROLE_READ(role, reason) is emitted when
 -- the role read (or why it cannot be read) differs from the last one, for the card.
@@ -128,12 +128,18 @@ local function valuesOf(id)
 	return values
 end
 
--- Writes profile `id` into the live settings and makes it the active one. Out of combat, on writable data only.
+-- Writes profile `id` into the live settings and makes it the active one, in one batch: every value is stored before the
+-- first CONFIG_CHANGED, and a page is drawn once, at PROFILE_CHANGED (UI/Settings.lua looks at *applying*), not once per
+-- setting (ARC-07). Out of combat, on writable data only.
 local function apply(id, why, role)
 	local old = Profiles.Active()
 	local values = valuesOf(id)
+	Profiles.counts[why] = (Profiles.counts[why] or 0) + 1
+	Profiles.lastWhy = why == "role" and "role" or "manual"
 	Profiles.applying = true
-	local ok, err = pcall(function()
+	local ok, err = Config:Batch(function()
+		Config:Set("char.profile.active", id)
+		if role ~= nil then Config:Set("char.profile.role", role) end
 		Config:SetThresholds(values["monitor.warning"], values["monitor.danger"])
 		for _, key in ipairs(Config.PROFILE_KEYS) do
 			if key ~= "monitor.warning" and key ~= "monitor.danger" then Config:Set(SETTINGS .. key, values[key]) end
@@ -141,10 +147,6 @@ local function apply(id, why, role)
 	end)
 	Profiles.applying = false
 	if not ok then Compat.ReportError(err) end
-	Config:Set("char.profile.active", id)
-	if role ~= nil then Config:Set("char.profile.role", role) end
-	Profiles.counts[why] = (Profiles.counts[why] or 0) + 1
-	Profiles.lastWhy = why == "role" and "role" or "manual"
 	emit("PROFILE_CHANGED", id, old, why)
 	return true
 end
@@ -265,7 +267,9 @@ local function onConfigChanged(path)
 end
 
 -- The pending switch, once the fight (and, for a role, the demo) is over; then the role is read again.
-local function settle()
+local settling = false        -- it is in the queue of the next frames
+local function settleNow()
+	settling = false
 	if not Profiles.enabled then return end
 	local p = Profiles.pending
 	if p and not inCombat() and not (p.why == "role" and inDemo()) and not readOnly() then
@@ -273,6 +277,14 @@ local function settle()
 		apply(p.id, p.why, p.role)
 	end
 	if not inCombat() then Profiles.Evaluate() end
+end
+
+-- Not in the frame in which the fight ends: what everybody does there and a profile together cost more than one frame may
+-- (ARC-07, SPEC-07 §4.4). A fight that begins before its turn finds the switch still waiting.
+local function settle()
+	if not Profiles.enabled or settling then return end
+	settling = ns.Scheduler.Frame(settleNow)
+	if not settling then settleNow() end   -- a client without timers
 end
 
 local events = {}

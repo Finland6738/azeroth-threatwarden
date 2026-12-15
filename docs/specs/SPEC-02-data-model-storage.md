@@ -186,7 +186,9 @@ solo a una segnalazione (`/atw debug` le conta). Si svuota con *Reset settings*.
 Scrittura: `Config:Set(path, value)` controlla la regola del percorso e rifiuta un valore non valido (restituisce
 `false` e il motivo), un percorso sconosciuto, una tabella contenitore intera (`settings`, `minimap`, `ui`, `size`,
 `corrupt`: si scrivono le foglie) o una variabile in sola lettura; dimensioni e scala si correggono come al
-caricamento; conserva una copia del valore ed emette `CONFIG_CHANGED(path)` solo se il valore cambia. `Config:Load()`
+caricamento; conserva una copia del valore ed emette `CONFIG_CHANGED(path)` solo se il valore cambia. Dentro
+`Config:Batch(fn)` (M23.2, un cambio di profilo) ogni `Set` scrive subito e gli eventi partono alla fine, uno per percorso,
+con `Config.more` vero fino all'ultimo, come in *Reset settings*: chi ridisegna aspetta quello. `Config:Load()`
 emette `CONFIG_LOADED`. *Reset settings* (Settings, `Config:ResetSettings()`) riporta ai predefiniti le chiavi
 conosciute di `account.settings` (quelle sconosciute, per esempio `minimap.lock` di LibDBIcon, restano) e svuota
 `corrupt`; `/atw reset` (`Config:ResetWindow()`) riporta ai predefiniti solo posizione, dimensioni e scala della
@@ -715,9 +717,9 @@ le sue, anche con l'interruttore spento, e solo dopo che M24.2 ha abbassato il c
 
 ### 3.26 Le chiavi delle funzioni (M23)
 
-Fissate in **M23.1** ([SPEC-03 §8.2 e §8.3](SPEC-03-threat-monitor-ui.md#82-lelenco),
-[ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)), da scrivere **tutte** in **M23.2**, anche con
-l'interruttore `featuretoggles` spento. Solo per le dodici funzioni che non avevano una chiave loro: le altre ventisette
+Scritte in **M23.2** (2026-12-15), fissate in M23.1 ([SPEC-03 §8.2 e §8.3](SPEC-03-threat-monitor-ui.md#82-lelenco),
+[ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)), **tutte**, anche con
+l'interruttore `featuretoggles` spento: allora esistono e non contano. Solo per le dodici funzioni che non avevano una chiave loro: le altre ventisette
 usano quella di oggi, nel posto di oggi. I predefiniti in `Config.FEATURE_DEFAULTS`.
 
 | Percorso | Tipo | Predefinito | Nei profili | Uso |

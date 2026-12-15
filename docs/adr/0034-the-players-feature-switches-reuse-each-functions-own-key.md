@@ -1,6 +1,6 @@
 # 0034. The player's feature switches reuse each function's own key, and turn on nothing optional
 
-- Status: Accepted (M23.1; three points asked to the owner, [SPEC-09 Q157–Q159](../specs/SPEC-09-risks-open-questions.md))
+- Status: Accepted (M23.1, the data built in M23.2; three points asked to the owner, [SPEC-09 Q157–Q159](../specs/SPEC-09-risks-open-questions.md))
 - Date: 2026-12-15
 
 ## Context

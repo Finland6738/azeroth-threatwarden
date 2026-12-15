@@ -17,7 +17,8 @@ off, a module not loaded, a client without it, a feature it needs off) shows its
 choice is saved where that feature's settings already are (the role profile, the account or the character) and survives
 `/reload`; nothing optional is ever turned on but by its own switch.
 
-*State (2026-12-15): specified (M23.1), after [M24](M24-cc-announcement-and-pool-alert.md), which is complete. Nothing built.*
+*State (2026-12-15): specified (M23.1), after [M24](M24-cc-announcement-and-pool-alert.md), which is complete. The data and the
+keys are built (M23.2), switched off; no page yet, and no switch stops anything.*
 
 > **Not the developer switches.** `Core/Features.lua` stays the developer's gate for unfinished work (ADR 0014): a
 > feature switched off there is **not available**, and its switch on the page is disabled with the reason (*Not
@@ -89,11 +90,17 @@ has 1 100 instructions left: no step adds work to it. Before shipping, every ste
   `Config.PROFILE_KEYS`, the presets and every saved profile; **a profile applied in one batch** (`Config.more`), so that
   a switch of profile draws the page once; the *Features* section of `/atw debug`. Nothing reads the new keys yet.
 - Done when:
-  - [ ] Every feature of the list answers `IsOn` and `Why`; a developer switch with no row and no written reason fails a
+  - [x] Every feature of the list answers `IsOn` and `Why`; a developer switch with no row and no written reason fails a
     test; every choice saved by schemas 7–9 is unchanged after two loads; a profile applied changes its four switches;
     damaged data falls back to the defaults.
-  - [ ] *Reset settings* with the twelve keys changed at most 745 000; a switch of profile with everything different, 40
+  - [x] *Reset settings* with the twelve keys changed at most 745 000; a switch of profile with everything different, 40
     plates and Settings open within the frame budget (754 900 in the prototype).
+- *Done (2026-12-15):* `Data/FeatureToggles.lua`, the twelve keys (schema still 9), the batch (`Config:Batch`) and the *Features
+  (player)* section of `/atw debug` (*Features* is already the developer's). *Reset settings* 739 000. A switch of profile
+  with every key different cost 6 561 000 in `v0.22.0`, far more than M23.1 had measured, and now 783 000, with the page drawn
+  once; one that waited for the end of a fight did not fit in that frame even so (1 279 000) and is applied in the next one.
+  `Why` gives the id of the function to turn on first, not its name: the new names are locale keys of M23.3. Nothing tried in
+  the game.
 - Tests: `test_feature_toggles.lua`; additions to `test_config.lua`, `test_profiles.lua`, `test_features.lua`,
   `test_diagnostics.lua`, `Tests/long/test_frame_budget.lua`.
 - Real client: an existing saved file loaded at the first login, every choice as before; a change of role with Settings open.

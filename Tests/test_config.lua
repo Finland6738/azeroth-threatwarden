@@ -30,7 +30,8 @@ describe("defaults (SPEC-02 §3.2, §3.3)", function()
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
 			marks = "both", activeColour = "theme", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
 			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS,
-			vigil = Mock.ns.Config.VIGIL_DEFAULTS, announce = Mock.ns.Config.ANNOUNCE_DEFAULTS })
+			vigil = Mock.ns.Config.VIGIL_DEFAULTS, announce = Mock.ns.Config.ANNOUNCE_DEFAULTS,
+			features = Mock.ns.Config.FEATURE_DEFAULTS })
 		deepEq(AzerothThreatwardenDB.corrupt, {})
 		deepEq(AzerothThreatwardenCharDB.ui, { shown = true, locked = false, scale = 1.0, size = {}, autoHeight = true,
 			maxRows = 10, lastTab = "monitor", lastPage = "settings", replay = { speed = 1 },
@@ -113,7 +114,8 @@ describe("wrong values (DAT-22)", function()
 			mobs = Mock.ns.Config.MOBS_DEFAULTS, heatmap = Mock.ns.Config.HEATMAP_DEFAULTS, palette = "standard",
 			marks = "both", activeColour = "theme", view = Mock.ns.Config.VIEW_DEFAULTS, signals = Mock.ns.Config.SIGNALS_DEFAULTS,
 			advice = Mock.ns.Config.ADVICE_DEFAULTS, tactics = Mock.ns.Config.TACTICS_DEFAULTS, plates = Mock.ns.Config.PLATES_DEFAULTS,
-			vigil = Mock.ns.Config.VIGIL_DEFAULTS, announce = Mock.ns.Config.ANNOUNCE_DEFAULTS })
+			vigil = Mock.ns.Config.VIGIL_DEFAULTS, announce = Mock.ns.Config.ANNOUNCE_DEFAULTS,
+			features = Mock.ns.Config.FEATURE_DEFAULTS })
 		local ui = AzerothThreatwardenCharDB.ui
 		eq(ui.shown, true)
 		eq(ui.locked, false)
@@ -1273,7 +1275,7 @@ describe("account schema 7 and character schema 3: profiles, heatmap, palette, m
 		deepEq(C().PALETTES, { "standard", "redgreen", "blueyellow" })
 		deepEq(C().MARKS, { "both", "text", "icons" })
 		deepEq(C().PROFILE_IDS, { "tank", "healer", "damager" })
-		eq(#C().PROFILE_KEYS, 33, "18, the role signals (M12.2), the pre-aggro line (M13.4), the five advice keys (M16.5) and the six tactics keys (M17.5)")
+		eq(#C().PROFILE_KEYS, 37, "18, the role signals (M12.2), the pre-aggro line (M13.4), the five advice keys (M16.5), the six tactics keys (M17.5) and the four functions of M23.2")
 		for _, id in ipairs(C().PROFILE_IDS) do deepEq(AzerothThreatwardenDB.profiles[id], C().PRESETS[id], id) end
 		deepEq(AzerothThreatwardenCharDB.profile, { auto = true })
 		isNil(C():Get("char.profile.active"))
@@ -2265,5 +2267,236 @@ describe("the keys of the pool alert (M24.5, SPEC-02 §3.25)", function()
 		truthy(C():ResetSettings())
 		deepEq(C():Get(ALL), OFF)
 		deepEq(C():Get(POS_PATH), POS, "a place is per character: Reset settings does not move windows")
+	end)
+end)
+
+describe("the keys of the functions (M23.2, SPEC-02 §3.26, ADR 0034)", function()
+	local ALL = "account.settings.features"
+	local IDS = { "aggroLost", "analytics", "coachFlee", "coachPet", "export", "monitor", "plateThreat", "replay", "reports",
+		"signals", "timeToPull", "timeline" }
+	local IN_PROFILES = { "coachFlee", "coachPet", "signals", "timeToPull" }
+	local function all(ids, value)
+		local out = {}
+		for _, id in ipairs(ids) do out[id] = value end
+		return out
+	end
+	local function has(list, value)
+		for _, v in ipairs(list) do if v == value then return true end end
+		return false
+	end
+	local function saved(account, char, features)
+		boot(function(M)
+			M.saved = { AzerothThreatwardenDB = account, AzerothThreatwardenCharDB = char }
+			M.features = features
+		end)
+	end
+
+	it("give a new installation the twelve, on, with the switch off too, and no new schema", function()
+		eq(Mock.ns.Features.On("featuretoggles"), false)
+		eq(C().SCHEMAS.account, 9, "a schema 10 would make a return to v0.22.0 read-only")
+		eq(C().SCHEMAS.char, 3)
+		deepEq(C().FEATURE_DEFAULTS, all(IDS, true))
+		deepEq(C():Get(ALL), all(IDS, true))
+		for _, id in ipairs(IDS) do eq(C().rules[ALL .. "." .. id].type, "boolean", id) end
+		eq(#C().issues, 0)
+	end)
+
+	it("are in the profiles only for the Coach and the other mobs, on in the three presets (SPEC-09 Q159)", function()
+		truthy(has(C().PROFILE_GROUPS, "features"))
+		for _, id in ipairs(IDS) do eq(has(C().PROFILE_KEYS, "features." .. id), has(IN_PROFILES, id), id) end
+		for _, id in ipairs(C().PROFILE_IDS) do
+			deepEq(C().PRESETS[id].features, all(IN_PROFILES, true), id)
+			deepEq(AzerothThreatwardenDB.profiles[id].features, all(IN_PROFILES, true), id)
+		end
+	end)
+
+	-- A player of schema 7, 8 or 9: every setting that has a rule holds a value that is not its default, the profiles and the
+	-- character too. Nothing of it may change, whatever the version it comes from.
+	local function other(rule, default)
+		if rule.type == "boolean" then return not default end
+		if rule.enum then
+			for _, v in ipairs(rule.enum) do if v ~= default then return v end end
+		end
+		if rule.type == "number" then return default == rule.max and rule.max - 1 or rule.max end
+	end
+	local function playerOf(from)
+		local C = C()
+		local account, char = C.Copy(C.defaults.account), C.Copy(C.defaults.char)
+		local function put(root, path, value)
+			local node, key = root, nil
+			for part in path:gmatch("[^.]+") do
+				if key then node = node[key] end
+				key = part
+			end
+			local was = node[key]
+			node[key] = value(was)
+		end
+		local count = 0
+		for path, rule in pairs(C.rules) do
+			local scope, rest = path:match("^(%a+)%.(.+)$")
+			if not rule.container and (rule.type == "boolean" or rule.enum or (rule.type == "number" and rule.max))
+				and not path:find("%.features%.") and not path:find("^char%.profile") and not path:find("language") then
+				put(scope == "account" and account or char, rest, function(was) return other(rule, was) end)
+				count = count + 1
+			end
+		end
+		local function pair(m) m.warning, m.danger = 60, 88 end
+		pair(account.settings.monitor)
+		for _, p in pairs(account.profiles) do pair(p.monitor) p.features = nil end
+		account.settings.features = nil
+		account.settings.recording.notice = true     -- step 8 turns an *off* of before on, once (SPEC-09 Q32)
+		account.schema = from
+		char.profile = { active = "tank", auto = true }     -- one already chosen: the login applies nothing
+		truthy(count > 150, "settings changed: " .. count)
+		return account, char
+	end
+	for _, from in ipairs({ 9, 8, 7 }) do
+		it("are added to data of schema " .. from .. ": every saved choice is the same after two loads", function()
+			local account, char = playerOf(from)
+			local before, charBefore = C().Copy(account), C().Copy(char)
+			saved(account, char)
+			local function check(round)
+				deepEq(AzerothThreatwardenCharDB, charBefore, round)
+				eq(AzerothThreatwardenDB.schema, 9)
+				deepEq(C():Get(ALL), all(IDS, true), round)
+				local now = C().Copy(AzerothThreatwardenDB)
+				now.schema, now.settings.features = from, nil
+				for _, id in ipairs(C().PROFILE_IDS) do
+					deepEq(now.profiles[id].features, all(IN_PROFILES, true), round .. " " .. id)
+					now.profiles[id].features = nil
+				end
+				deepEq(now, before, round)
+				eq(#C().issues, 0, issues())
+				falsy(C():IsReadOnly())
+			end
+			check("the first load")
+			local first = C().Copy(AzerothThreatwardenDB)
+			Mock.Reload()
+			check("the second load")
+			deepEq(AzerothThreatwardenDB, first)
+		end)
+	end
+
+	it("keep a choice, and put a damaged value back to its default one by one (in a profile to its preset)", function()
+		saved({ schema = 9, settings = { features = { monitor = false, replay = "no", export = 0, signals = false, later = 7 } },
+			profiles = { healer = { features = { signals = false, coachPet = "yes" } }, tank = { features = 5 } } }, nil,
+			{ profiles = false })
+		local want = all(IDS, true)
+		want.monitor, want.signals, want.later = false, false, 7
+		deepEq(C():Get(ALL), want, "a key that is not known stays")
+		contains(issues(), ALL .. ".replay: reset")
+		contains(issues(), ALL .. ".export: reset")
+		contains(issues(), "account.profiles.healer.features.coachPet: reset")
+		local profiles = AzerothThreatwardenDB.profiles
+		deepEq(profiles.healer.features, { signals = false, coachPet = true, coachFlee = true, timeToPull = true })
+		deepEq(profiles.tank.features, all(IN_PROFILES, true))
+		eq(#C().issues, 4, issues())
+		saved({ schema = 9, settings = { features = "all of them" } })
+		deepEq(C():Get(ALL), all(IDS, true))
+		eq(C().db.account.corrupt[1].path, ALL)
+	end)
+
+	it("take a yes or a no only, survive a reload and come back with Reset settings", function()
+		falsy(C():Set(ALL .. ".replay", "off"))
+		falsy(C():Set(ALL, {}), "a container")
+		falsy(C():Set(ALL .. ".later", true), "a key with no rule")
+		truthy(C():Set(ALL .. ".replay", false))
+		truthy(C():Set(ALL .. ".signals", false))
+		Mock.Reload()
+		eq(C():Get(ALL .. ".replay"), false)
+		eq(C():Get(ALL .. ".signals"), false)
+		truthy(C():ResetSettings())
+		deepEq(C():Get(ALL), all(IDS, true))
+		deepEq(C().FEATURE_DEFAULTS, all(IDS, true))
+	end)
+
+	it("of a newer schema stay as they are", function()
+		saved({ schema = 10, settings = { features = { replay = "later" } } })
+		truthy(C():IsReadOnly("account"))
+		eq(AzerothThreatwardenDB.settings.features.replay, "later")
+	end)
+end)
+
+describe("a batch of changes (Config:Batch, M23.2)", function()
+	local S = "account.settings."
+	-- What every listener is told: the path, whether more follow, and the theme and the sound at that moment.
+	local function heard()
+		local list = {}
+		Mock.ns.Bus.On("CONFIG_CHANGED", function(path)
+			list[#list + 1] = ("%s %s %s %s"):format(path:gsub("^account%.settings%.", ""), tostring(C().more),
+				C():Get(S .. "theme"), tostring(C():Get(S .. "alerts.sound")))
+		end)
+		return list
+	end
+
+	it("stores every value before the first event, and says which one is the last", function()
+		local list = heard()
+		eq(C().more, false)
+		deepEq({ C():Batch(function()
+			truthy(C():Set(S .. "theme", "aurora"))
+			eq(C():Get(S .. "theme"), "aurora", "stored at once")
+			eq(#list, 0)
+			truthy(C():SetThresholds(60, 90))
+			truthy(C():Set(S .. "effects", true), "the same value: no event")
+			falsy(C():Set(S .. "marks", "nothing"), "a wrong value is refused as ever")
+			truthy(C():Set(S .. "alerts.sound", true))
+		end) }, { true })
+		deepEq(list, { "theme true aurora true", "monitor.warning true aurora true", "monitor.danger true aurora true",
+			"alerts.sound false aurora true" })
+		eq(C().more, false)
+	end)
+
+	it("tells a value changed twice once, and nothing at all when nothing changed", function()
+		local list = heard()
+		C():Batch(function()
+			C():Set(S .. "theme", "aurora")
+			C():Set(S .. "alerts.sound", true)
+			C():Set(S .. "theme", "warden")
+		end)
+		deepEq(list, { "theme true warden true", "alerts.sound false warden true" })
+		C():Batch(function() C():Set(S .. "theme", "warden") end)
+		eq(#list, 2)
+	end)
+
+	it("inside another one only adds to it", function()
+		local list = heard()
+		C():Batch(function()
+			C():Set(S .. "theme", "aurora")
+			C():Batch(function() C():Set(S .. "alerts.sound", true) end)
+			eq(#list, 0)
+		end)
+		eq(#list, 2)
+	end)
+
+	it("begun by a listener of another one, a reset too, leaves the outer one waiting for its own last", function()
+		local list = {}
+		Mock.ns.Bus.On("CONFIG_CHANGED", function(path)
+			if path == S .. "theme" then
+				C():Batch(function() C():Set(S .. "effects", false) C():Set(S .. "animations", false) end)
+				C():ResetWindow()
+			end
+			list[#list + 1] = path:match("[^.]+$") .. " " .. tostring(C().more)
+		end)
+		truthy(C():Set("char.ui.scale", 1.2))
+		list[1] = nil
+		C():Batch(function()
+			C():Set(S .. "theme", "aurora")
+			C():Set(S .. "alerts.sound", true)
+		end)
+		deepEq(list, { "effects true", "animations true", "scale true", "theme true", "sound false" })
+		eq(C().more, false)
+	end)
+
+	it("with an error keeps and tells what was stored, says the error and is over", function()
+		local list = heard()
+		local ok, err = C():Batch(function()
+			C():Set(S .. "theme", "aurora")
+			error("stop here", 0)
+		end)
+		eq(ok, false)
+		eq(err, "stop here")
+		deepEq(list, { "theme false aurora false" })
+		truthy(C():Set(S .. "alerts.sound", true))
+		eq(#list, 2, "outside the batch each change is told at once")
 	end)
 end)

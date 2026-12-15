@@ -73,3 +73,17 @@ a new schema: the defaults add the keys to the settings and to every saved profi
 choice changes, and an older version keeps the keys it does not know
 ([SPEC-04 §8.8](../specs/SPEC-04-alerts-coach.md#88-impostazioni-profili-e-preset),
 [SPEC-02 §3.16](../specs/SPEC-02-data-model-storage.md#316-le-chiavi-dei-segnali-di-ruolo-m12), Italian; SPEC-09 Q54).
+
+## Update (2026-12-15, M23.2)
+
+Four keys join `Config.PROFILE_KEYS`, in a new group `features`: `features.signals`, `features.coachPet`,
+`features.coachFlee` and `features.timeToPull`, the player's switches of functions whose other settings are in the profiles
+already ([ADR 0034](0034-the-players-feature-switches-reuse-each-functions-own-key.md)). On in the three presets, with no
+copy step and no new schema, as in M12.2.
+
+How a profile is applied changes too, with the same result. Point 1 wrote one setting at a time and each `CONFIG_CHANGED`
+drew the Settings page again: up to 6 561 000 Lua instructions in one frame in `v0.22.0`, where the limit is 1 000 000. Now
+the active profile and every setting are stored in one batch (`Config:Batch`) and then told, and the page is drawn once, at
+`PROFILE_CHANGED`. Point 4 gains a frame: a switch that waited for the end of a fight is applied in the frame after it,
+because the two together do not fit in one; a fight that begins in between finds it still waiting.
+([SPEC-07 §4.4](../specs/SPEC-07-multi-target-heatmap-profiles.md#44-scrittura-cambio-copia-e-reset-dataprofileslua), Italian).

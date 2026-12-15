@@ -118,6 +118,7 @@ Data\Metrics.lua
 Data\Compare.lua
 Data\Export.lua
 Data\Replay.lua
+Data\FeatureToggles.lua
 UI\Assets.lua
 UI\Theme.lua
 UI\Motion.lua

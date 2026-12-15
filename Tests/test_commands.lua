@@ -438,6 +438,7 @@ describe("/atw profile (SPEC-07 §4.6)", function()
 		pull:at(2):call(function() eq(active(), "damager") end)
 		pull:at(3):stop()
 		pull:finish()
+		Mock.Advance(0.02, 0.02)      -- the frame after the end of the fight (M23.2)
 		eq(active(), "tank")
 	end)
 

@@ -19,7 +19,9 @@
 --                                               signals = { otherMob, spread, drop },
 --                                               advice = { enabled, drop, lower, taunt, protect },
 --                                               vigil = { enabled, explain, cursor, flash, proximity, rest, click, direction, group, pool },
---                                               announce = { enabled, channel } },
+--                                               announce = { enabled, channel },
+--                                               features = { monitor, signals, coachPet, coachFlee, timeToPull,
+--                                               reports, aggroLost, timeline, replay, analytics, export, plateThreat } },
 --                                               profiles = { tank, healer, damager },
 --                                               sessions = { ... }, corrupt = { ... } }
 --   AzerothThreatwardenCharDB  (character) = { schema, ui = { shown, locked, scale, pos, size, autoHeight, maxRows,
@@ -189,6 +191,26 @@ Config.TACTICS_DEFAULTS = {
 	toTank = true,
 }
 
+-- The player's switches of the functions that had no key of their own (M23.2, SPEC-03 §8.2, §8.3, SPEC-02 §3.26, ADR 0034):
+-- every other function keeps the key it had, and Data/FeatureToggles.lua lists them all. The one place of the defaults, on
+-- as these functions were before; written with the `featuretoggles` switch off too, when they do not count, and with no new
+-- schema (the account stays at 9: only new keys). Four are in the profiles, where the other settings of the Coach and of
+-- the other mobs are, on in all three presets; the other eight are the same for every role (SPEC-09 Q159).
+Config.FEATURE_DEFAULTS = {
+	monitor = true,        -- the Monitor window, not the reading of the threat
+	signals = true,        -- in the profiles
+	coachPet = true,       -- in the profiles
+	coachFlee = true,      -- in the profiles
+	timeToPull = true,     -- in the profiles
+	reports = true,
+	aggroLost = true,
+	timeline = true,
+	replay = true,
+	analytics = true,
+	export = true,
+	plateThreat = true,
+}
+
 -- The role profiles (schema 7 of the account, 3 of the character; SPEC-07 §4, SPEC-02 §3.11, ADR 0020, Q28). Three
 -- profiles named after the game's roles; a profile holds a value for each key of PROFILE_KEYS (paths below
 -- `account.settings.`, in the same shape as the settings). PRESETS is the one place of what each holds when new: the
@@ -210,8 +232,10 @@ Config.PROFILE_KEYS = {
 	"signals.otherMob", "signals.spread", "signals.drop",
 	"advice.enabled", "advice.drop", "advice.lower", "advice.taunt", "advice.protect",
 	"tactics.enabled", "tactics.interrupt", "tactics.control", "tactics.weaken", "tactics.strip", "tactics.toTank",
+	"features.signals", "features.coachPet", "features.coachFlee", "features.timeToPull",
 }
-Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap", "view", "signals", "advice", "tactics" }   -- the tables of a profile
+Config.PROFILE_GROUPS = { "monitor", "alerts", "coach", "mobs", "heatmap", "view", "signals", "advice", "tactics",   -- the tables of a profile
+	"features" }
 -- "monitor.warning" -> { "monitor", "warning" }, split once (the keys are a fixed list).
 Config.PROFILE_KEY_PARTS = {}
 for _, key in ipairs(Config.PROFILE_KEYS) do
@@ -222,7 +246,7 @@ Config.PROFILE_PATHS = {}
 for _, key in ipairs(Config.PROFILE_KEYS) do Config.PROFILE_PATHS["account.settings." .. key] = key end
 
 local function preset(pinSelf, onlyTarget)
-	local m, a = Config.MONITOR_DEFAULTS, Config.ALERTS_DEFAULTS
+	local m, a, f = Config.MONITOR_DEFAULTS, Config.ALERTS_DEFAULTS, Config.FEATURE_DEFAULTS
 	return {
 		monitor = { warning = m.warning, danger = m.danger, sort = m.sort, pinSelf = pinSelf },
 		alerts = { enabled = a.enabled, window = a.window, visual = a.visual, sound = a.sound, cooldown = a.cooldown,
@@ -239,6 +263,7 @@ local function preset(pinSelf, onlyTarget)
 		tactics = { enabled = Config.TACTICS_DEFAULTS.enabled, interrupt = Config.TACTICS_DEFAULTS.interrupt,
 			control = Config.TACTICS_DEFAULTS.control, weaken = Config.TACTICS_DEFAULTS.weaken,
 			strip = Config.TACTICS_DEFAULTS.strip, toTank = Config.TACTICS_DEFAULTS.toTank },
+		features = { signals = f.signals, coachPet = f.coachPet, coachFlee = f.coachFlee, timeToPull = f.timeToPull },
 	}
 end
 Config.PRESETS = {
@@ -350,6 +375,7 @@ Config.defaults = {
 			plates = {},              -- filled from PLATES_DEFAULTS below (M14.7, no new schema)
 			vigil = {},               -- a copy of VIGIL_DEFAULTS below (M20.3, no new schema)
 			announce = {},            -- filled from ANNOUNCE_DEFAULTS below (M24.3, no new schema)
+			features = {},            -- filled from FEATURE_DEFAULTS below (M23.2, no new schema)
 		},
 		profiles = {},                -- the three PRESETS below (schema 7, M8.2)
 		sessions = {},                -- the recorded sessions, the oldest first (SPEC-02 §4; their content is Storage's)
@@ -389,6 +415,7 @@ for key, value in pairs(Config.ADVICE_DEFAULTS) do Config.defaults.account.setti
 for key, value in pairs(Config.TACTICS_DEFAULTS) do Config.defaults.account.settings.tactics[key] = value end
 for key, value in pairs(Config.PLATES_DEFAULTS) do Config.defaults.account.settings.plates[key] = value end
 for key, value in pairs(Config.ANNOUNCE_DEFAULTS) do Config.defaults.account.settings.announce[key] = value end
+for key, value in pairs(Config.FEATURE_DEFAULTS) do Config.defaults.account.settings.features[key] = value end
 for key, value in pairs(Config.WINDOW_DEFAULTS) do Config.defaults.char.ui[key] = value end
 for key, value in pairs(Config.MOBWINDOW_DEFAULTS) do Config.defaults.char.ui.mobs[key] = value end
 
@@ -679,6 +706,9 @@ Config.rules = {
 	["char.profile.role"] = { type = "string", optional = true, enum = Config.ROLES },
 }
 
+Config.rules["account.settings.features"] = { type = "table", container = true }
+for key in pairs(Config.FEATURE_DEFAULTS) do Config.rules["account.settings.features." .. key] = { type = "boolean" } end
+
 -- The rules of the profiles are those of the settings they hold (SPEC-02 §3.11): one rule table for both paths, so a
 -- change of a range applies to both. A wrong value in a profile goes back to its preset (the default of its path).
 Config.rules["account.profiles"] = { type = "table", container = true }
@@ -965,6 +995,8 @@ end
 -- `settings.tactics` (M17.5, SPEC-02 §3.20) came with no new account schema either, in the same way as `advice`.
 -- `settings.vigil` (M20.3, SPEC-02 §3.21) came with no new account schema either; it is not in the profiles.
 -- `settings.announce` (M24.3, SPEC-02 §3.25) neither.
+-- `settings.features` (M23.2, SPEC-02 §3.26, ADR 0034) neither: the defaults add its twelve keys, on, and four of them to
+-- every profile already there. A schema 10 would only make a return to v0.22.0 read-only.
 -- `settings.activeColour` (ADR 0032, SPEC-02 §3.24) came with no new account schema either; it is not in the profiles.
 -- Character step 2 (M5.5): `ui.replay` is new, and the defaults add it: nothing to do (a key already there stays and
 -- the rules check it). Character step 3 (M8.2): `profile` is new, and the defaults add it: nothing to do.
@@ -1155,9 +1187,50 @@ function Config:LastTab()
 	return tab
 end
 
+-- Config.more is true while more changes of a batch follow: what repaints everything waits for the last one. A listener that
+-- waits remembers that it has something to do (the last change may be one it does not know).
+Config.more = false
+
+-- One CONFIG_CHANGED per path, every value being stored already. A batch begun by a listener of another one leaves the
+-- outer one as it was.
+local function deliver(list)
+	local outer = Config.more
+	for i = 1, #list do
+		Config.more = outer or i < #list
+		emit("CONFIG_CHANGED", list[i])
+	end
+	Config.more = outer
+end
+
+local batch = nil     -- the paths changed inside Config:Batch, in order and as keys; nil outside
+
+-- A value was stored: its event now, or with those of the batch.
+local function changed(path)
+	if not batch then
+		emit("CONFIG_CHANGED", path)
+	elseif not batch[path] then
+		batch[path] = true
+		batch[#batch + 1] = path
+	end
+end
+
+-- Runs `write`, whose Set and SetThresholds store at once, and then emits their CONFIG_CHANGED one after the other with
+-- Config.more up until the last: a listener finds every value of the batch at its first event, and draws at the last
+-- (M23.2; before, a change of profile drew the Settings page once per key). Inside another batch it only adds to it.
+-- An error of `write` leaves what it stored, with its events. Returns true, or false and the error.
+function Config:Batch(write)
+	if batch then return pcall(write) end
+	batch = {}
+	local ok, err = pcall(write)
+	local list = batch
+	batch = nil
+	deliver(list)
+	return ok, err
+end
+
 -- Validated write. Returns true, or false and the reason: "unknown path", "not a value" (a whole container),
 -- "read-only", or the rule broken. A size is brought within its limits and the scale rounded, as at load.
--- CONFIG_CHANGED(path) is emitted only when the stored value changes.
+-- CONFIG_CHANGED(path) is emitted only when the stored value changes; inside a batch, when all of it is stored.
 function Config:Set(path, value)
 	local parts = split(path)
 	local scope = parts[1]
@@ -1179,7 +1252,7 @@ function Config:Set(path, value)
 	end
 	if same(parent[leaf], value) then return true end
 	parent[leaf] = copy(value)
-	emit("CONFIG_CHANGED", path)
+	changed(path)
 	return true
 end
 
@@ -1192,18 +1265,17 @@ function Config:SetThresholds(warning, danger)
 		or pairViolation(warning, danger)
 	if why then return false, why end
 	local monitor = Config.db.account.settings.monitor
-	local changed = {}
-	if monitor.warning ~= warning then changed[#changed + 1] = THRESHOLDS[1] end
-	if monitor.danger ~= danger then changed[#changed + 1] = THRESHOLDS[2] end
+	local w, d = monitor.warning ~= warning, monitor.danger ~= danger
 	monitor.warning, monitor.danger = warning, danger
-	for _, path in ipairs(changed) do emit("CONFIG_CHANGED", path) end
+	if w then changed(THRESHOLDS[1]) end
+	if d then changed(THRESHOLDS[2]) end
 	return true
 end
 
 -- Puts every path of `prefix` that has a rule and no container back to its default, in place (unknown keys stay).
 -- `keep`: paths left as they are (path -> true).
 local function resetUnder(scope, prefix, keep)
-	local changed = {}
+	local list = {}
 	for _, path in ipairs(rulePaths(scope, prefix)) do
 		local rule = Config.rules[path]
 		if not rule.container and not (keep and keep[path]) then
@@ -1212,16 +1284,11 @@ local function resetUnder(scope, prefix, keep)
 			local default = defaultAt(scope, parts, 2)
 			if parent and not same(parent[key], default) then
 				parent[key] = default
-				changed[#changed + 1] = path
+				list[#list + 1] = path
 			end
 		end
 	end
-	-- Config.more is true while more changes of this batch follow: what repaints everything waits for the last one
-	for i, path in ipairs(changed) do
-		Config.more = i < #changed
-		emit("CONFIG_CHANGED", path)
-	end
-	Config.more = false
+	deliver(list)
 	return true
 end
 

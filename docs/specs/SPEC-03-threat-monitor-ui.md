@@ -1022,8 +1022,9 @@ ogni funzionalità in modo che sia il giocatore a decidere cosa avere attivo e c
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D68 e D72,
 [ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md), domande
 [SPEC-09 Q142–Q144 e Q157–Q159](SPEC-09-risks-open-questions.md). Completata in **M23.1** (2026-12-15) leggendo il codice di
-M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles`** (nuovo in M23.2), spento fino a M23.R.
-**Nulla è costruito, nulla è provato nel gioco.**
+M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles`**, spento fino a M23.R. **Costruiti in M23.2**
+(2026-12-15) l'elenco come dati, le dodici chiavi e il lotto dei profili; la pagina è M23.3, ciò che ogni interruttore
+ferma è M23.4–M23.5. **Nulla è provato nel gioco.**
 
 In una riga: la finestra Impostazioni ha una terza pagina, ***Funzioni*** (*Features*), fra *Impostazioni* e *Info*, con
 **un interruttore per ognuna delle 39 funzioni** che il giocatore vede. Ventisette usano la chiave che le accende già oggi;
@@ -1236,10 +1237,13 @@ name* e le due *Call icons* (`plateThreat`); *Notice after a fight* (`reports`).
 
 ### 8.6 Perché un interruttore non si può usare
 
-`FeatureToggles.Why(id)` risponde la chiave del motivo e, dove serve, il nome da metterci. Vale la **prima** causa, nell'ordine:
+`FeatureToggles.Why(id)` risponde la chiave del motivo e, dove serve, che cosa metterci: per `WHY_OFF_MODULE` il nome del
+modulo, per `WHY_OFF_FIRST` l'`id` della funzione da accendere prima, di cui la pagina scrive il nome (`labelKey`). Vale la
+**prima** causa, nell'ordine:
 
 1. **non c'è in questa versione** (l'interruttore dello sviluppatore, da solo o con quelli di cui ha bisogno):
-   `WHY_OFF_VERSION`. Oggi `coachFlee`, `timeToPull` e `preAggro`. L'interruttore si mostra **spento**, qualunque valore
+   `WHY_OFF_VERSION`: il suo, quelli delle funzioni di *Prima serve* e, per `near` e `group`, `rangebands`, che non ha una
+   riga. Oggi `coachFlee`, `timeToPull` e `preAggro`. L'interruttore si mostra **spento**, qualunque valore
    sia salvato: non c'è nulla che possa essere acceso;
 2. **il modulo non è caricato**: `WHY_OFF_MODULE` nella riga, e in cima alla card la frase completa di oggi
    (`CMD_PW_MISSING` o `CMD_PW_VERSION`, `CMD_VW_MISSING` o `CMD_VW_VERSION`);
@@ -1418,9 +1422,22 @@ Misurati il 2026-12-15 su un prototipo poi buttato (chiavi, `FeatureToggles`, pa
 - **Le targhe hanno 1 100 istruzioni di margine.** Nessuno step aggiunge lavoro quando `plates.enabled` cambia:
   `FeatureToggles` **non ascolta** il Bus (§8.9) e `features.plateThreat` si legge solo nella porta di `PlateThreat`, mai
   per targa.
-- **Il cambio di profilo supera già oggi il limite** (`v0.22.0`): `Profiles.apply` scrive una chiave alla volta e la pagina
-  si ridisegna a ogni chiave, 107 200 istruzioni l'una. Nessun test lo misurava. Le chiavi nuove lo peggiorano, quindi M23.2
-  lo corregge: un solo lotto, con `Config.more` come *Reset settings*.
+- **Il cambio di profilo superava già il limite** (`v0.22.0`): `Profiles.apply` scriveva una chiave alla volta e la pagina
+  si ridisegnava a ogni chiave, 107 200 istruzioni l'una. Nessun test lo misurava. M23.2 lo corregge: un solo lotto
+  (`Config:Batch`), con `Config.more` come *Reset settings*
+  ([SPEC-07 §4.4](SPEC-07-multi-target-heatmap-profiles.md#44-scrittura-cambio-copia-e-reset-dataprofileslua)).
+
+**Misurati in M23.2**, sul codice costruito, con gli stessi test. Il caso peggiore del profilo è più severo di quello di M23.1:
+**ogni** chiave diversa dal valore vivo e tutti gli interruttori accesi.
+
+| Che cosa | Limite | `v0.22.0` | M23.2 |
+|---|---|---|---|
+| *Reset settings* dal pulsante, caso peggiore, con le dodici chiavi cambiate | 880 000 (traguardo 745 000) | 721 000 | **739 000** |
+| Un cambio di profilo, ogni chiave diversa, Impostazioni e finestra dei mob aperte, 40 targhe | 1 000 000 | **6 561 000** | **783 000** |
+| La fine dello scontro con un profilo in attesa, come sopra | 1 000 000 | **9 118 000** | 611 000, e il profilo nel fotogramma dopo, al più 630 000 (insieme: 1 279 000) |
+| Le targhe accese con 40 mob | 440 000 | 438 900 | **438 900** |
+| Il pulsante, una funzione per fotogramma, in uno scontro con 40 targhe | 1 000 000 | — | 28 fotogrammi, il peggiore 561 000 |
+
 - M23.3 aggiunge al test lungo l'apertura delle Impostazioni con **tutti** gli interruttori spediti accesi, e la pagina.
 
 ### 8.9 Moduli, eventi e interruttore
@@ -1430,13 +1447,14 @@ Misurati il 2026-12-15 su un prototipo poi buttato (chiavi, `FeatureToggles`, pa
 
 | Funzione | Che cosa risponde |
 |---|---|
-| `LIST`, `Get(id)` | le righe in ordine: `id`, `group`, `path`, `labelKey`, `noteKey`, `switch`, `module`, `needs`, `optional` |
+| `LIST`, `Get(id)` | le righe in ordine: `id`, `group`, `path`, `labelKey`, `noteKey`, `switch`, `with` (altri interruttori dello sviluppatore, senza una riga), `module`, `client`, `needs`, `own` (una chiave di `settings.features`), `default`, `optional` (predefinito spento, letto da `Config.defaults`) |
+| `NO_ROW`, `ONLY_BY_HAND` | gli interruttori dello sviluppatore senza riga, con il perché di §8.4; ciò che nessun pulsante accende mai (l'annuncio) |
 | `Wanted(id)` | la scelta salvata, o il suo predefinito |
-| `Why(id)` | `nil`, o la chiave del motivo e il nome da metterci (§8.6) |
+| `Why(id)` | `nil`, o la chiave del motivo e che cosa metterci (§8.6) |
 | `IsOn(id)` | `Wanted` e nessun `Why`: la funzione lavora |
 | `AnyOn(ids)` | almeno una lavora (§8.5, infrastruttura) |
-| `Set(id, on)` | scrive la chiave con `Config:Set`; rifiuta una funzione che non si può usare |
-| `TurnOnStandard(done)` | il pulsante: una per fotogramma, mai una facoltativa |
+| `Set(id, on)` | scrive la chiave con `Config:Set`; rifiuta una funzione che non si può usare. `true`, o `false` e il perché (`unknown`, `off`, la chiave di `Why`, `read-only`) |
+| `TurnOnStandard(done)`, `Running()` | il pulsante: una per fotogramma, mai una facoltativa, dal fotogramma dopo il clic; alla fine `done(quante)`. Una funzione che adesso non si può usare torna comunque *voluta*, così lavora quando la causa finisce: è il suo predefinito. `false` con `off`, `running`, `read-only` o `no timers` |
 
 - **Nessun evento del Bus nuovo**: il `FEATURE_TOGGLED` del piano non serve. Ogni modulo ascolta già `CONFIG_CHANGED` per la
   sua chiave, e un secondo segnale per lo stesso fatto costerebbe proprio dove non c'è margine. Una funzione con una chiave
@@ -1448,8 +1466,9 @@ Misurati il 2026-12-15 su un prototipo poi buttato (chiavi, `FeatureToggles`, pa
 - **`featuretoggles` spento**: le chiavi `features.*` esistono ma non contano (`IsOn` risponde come se fossero `true`), la
   pagina non c'è, tutto è come nella `v0.22.0`. Le correzioni dei punti 1–3 di §8.5 e il lotto dei profili valgono comunque:
   sono errori di oggi.
-- **`/atw debug`**, sezione *Features*: quante lavorano, spente dal giocatore, non disponibili, e l'elenco delle spente con i loro
-  `id`. La prima riga da guardare quando qualcuno scrive che *una cosa non funziona più* (rischio R27).
+- **`/atw debug`**, sezione *Features (player)*, solo con l'interruttore acceso (*Features* c'è già: sono gli interruttori
+  dello sviluppatore): quante lavorano, spente dal giocatore, in attesa di un'altra, non disponibili con la causa, e
+  l'elenco di ognuna con i loro `id`. La prima riga da guardare quando qualcuno scrive che *una cosa non funziona più* (rischio R27).
 
 ### 8.10 Test per step
 

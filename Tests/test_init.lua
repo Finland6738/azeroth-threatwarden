@@ -67,7 +67,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/Report.lua", "AzerothThreatwarden/Data/AggroLoss.lua",
 			"AzerothThreatwarden/Data/Timeline.lua", "AzerothThreatwarden/Data/Metrics.lua", "AzerothThreatwarden/Data/Compare.lua",
 			"AzerothThreatwarden/Data/Export.lua",
-			"AzerothThreatwarden/Data/Replay.lua",
+			"AzerothThreatwarden/Data/Replay.lua", "AzerothThreatwarden/Data/FeatureToggles.lua",
 			"AzerothThreatwarden/UI/Assets.lua", "AzerothThreatwarden/UI/Theme.lua",
 			"AzerothThreatwarden/UI/Motion.lua", "AzerothThreatwarden/UI/Widgets/Core.lua",
 			"AzerothThreatwarden/UI/Widgets/Controls.lua", "AzerothThreatwarden/UI/Widgets/ThinBar.lua",

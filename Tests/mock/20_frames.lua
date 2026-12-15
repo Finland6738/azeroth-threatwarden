@@ -228,6 +228,17 @@ function Mock.Listeners(event)
 	return n
 end
 
+-- Every event with a frame registered for it: name -> how many (what a function switched off leaves behind, M23).
+function Mock.AllEvents()
+	local out = {}
+	for _, frame in ipairs(frames) do
+		for event, on in pairs(frame._events) do
+			if on then out[event] = (out[event] or 0) + 1 end
+		end
+	end
+	return out
+end
+
 -- Mouse and widget behaviour used by tests.
 function Widget:EnableMouse(v) self._mouse = v end
 function Widget:IsMouseEnabled() return self._mouse == true end

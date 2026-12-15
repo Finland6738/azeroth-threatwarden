@@ -11,6 +11,9 @@ local function S(key) return C():Get("account.settings." .. key) end
 local function profile(id) return AzerothThreatwardenDB.profiles[id] end
 local function char() return AzerothThreatwardenCharDB.profile end
 
+-- A waiting switch applies in the frame after the one in which the fight (or the demo) ends (M23.2, ARC-07).
+local function nextFrame() Mock.Advance(0.02, 0.02) end
+
 -- The role the game assigns to the player, and the event that says it changed.
 local function role(r)
 	Mock.player.role = r
@@ -300,6 +303,7 @@ describe("the choice from the role (SPEC-07 §4.3)", function()
 		pull:at(2):call(function() falsy(P().Switch("damager", "manual")) end)
 		pull:at(3):stop()
 		pull:finish()
+		nextFrame()
 		eq(char().active, "damager", "the player's choice wins over the role it replaced")
 		eq(char().role, "HEALER")
 	end)
@@ -336,6 +340,7 @@ describe("never in combat (PR-04)", function()
 		end)
 		pull:at(5):stop()
 		pull:finish()
+		nextFrame()
 		eq(char().active, "tank")
 		eq(S("monitor.pinSelf"), false)
 		isNil(P().pending)
@@ -353,6 +358,33 @@ describe("never in combat (PR-04)", function()
 		end)
 		pull:at(2):stop()
 		pull:finish()
+		eq(char().active, "damager", "the end of the fight has enough to do (ARC-07)")
+		nextFrame()
+		eq(char().active, "tank")
+	end)
+
+	it("waits on when another fight begins before its turn, and applies once after that one", function()
+		local seen = switches()
+		Mock.combat.Enter()
+		P().Switch("tank")
+		Mock.combat.Leave()
+		Mock.combat.Enter()
+		nextFrame()
+		eq(char().active, "damager")
+		eq(P().pending.id, "tank")
+		Mock.combat.Leave()
+		Mock.combat.Enter()
+		Mock.combat.Leave()
+		Mock.Advance(0.5)
+		deepEq(seen, { "tank<damager:manual" })
+		isNil(P().pending)
+	end)
+
+	it("applies at once on a client without timers", function()
+		Mock.combat.Enter()
+		P().Switch("tank")
+		Mock.ns.Scheduler.Frame = function() return false end
+		Mock.combat.Leave()
 		eq(char().active, "tank")
 	end)
 
@@ -365,6 +397,7 @@ describe("never in combat (PR-04)", function()
 		pull:at(2):call(function() seen[#seen + 1] = S("monitor.warning") end)
 		pull:at(3):stop()
 		pull:finish()
+		nextFrame()
 		deepEq(seen, { 82 })
 		eq(S("monitor.warning"), 60)
 	end)
@@ -495,6 +528,7 @@ describe("copy and reset (SPEC-07 §4.4)", function()
 		end)
 		pull:at(2):stop()
 		pull:finish()
+		nextFrame()
 		eq(S("alerts.cooldown"), 20)
 	end)
 end)
@@ -530,6 +564,7 @@ describe("the demo", function()
 		eq(char().active, "damager")
 		eq(P().pending.reason, "demo")
 		ATW.Demo.Stop()
+		nextFrame()
 		eq(char().active, "tank")
 		ATW.Demo.Start()
 		truthy(P().Switch("healer"))
@@ -835,5 +870,213 @@ describe("the keys of tactical advice in the profiles (M17.5, SPEC-04 §10.7)", 
 		truthy(P().ResetActive())
 		eq(S("tactics.interrupt"), true)
 		eq(profile("damager").tactics.enabled, true)
+	end)
+end)
+
+describe("the keys of the functions in the profiles (M23.2, SPEC-03 §8.3)", function()
+	before_boot(function(M) M.features = ON end)
+
+	it("four land in the active profile only, a switch brings each one's own back, and Reset puts the preset back", function()
+		role("DAMAGER")
+		for _, id in ipairs({ "signals", "coachPet", "coachFlee", "timeToPull" }) do
+			truthy(C():Set("account.settings.features." .. id, false))
+			eq(profile("damager").features[id], false, id)
+			eq(profile("tank").features[id], true, id)
+		end
+		role("TANK")
+		for _, id in ipairs({ "signals", "coachPet", "coachFlee", "timeToPull" }) do eq(S("features." .. id), true, id) end
+		truthy(P().CopyFrom("damager"))
+		eq(S("features.signals"), false)
+		deepEq(profile("tank").features, { signals = false, coachPet = false, coachFlee = false, timeToPull = false })
+		truthy(P().ResetActive())
+		deepEq(profile("tank").features, C().PRESETS.tank.features)
+		eq(S("features.signals"), true)
+		role("DAMAGER")
+		eq(S("features.coachPet"), false, "the other profile keeps its own")
+	end)
+
+	it("the other eight are the same for every role", function()
+		role("DAMAGER")
+		truthy(C():Set("account.settings.features.replay", false))
+		role("TANK")
+		eq(S("features.replay"), false)
+		truthy(P().ResetActive())
+		eq(S("features.replay"), false)
+	end)
+end)
+
+-- A value of `key` other than `was`, chosen by `n`.
+local function another(key, was, n)
+	local rule = C().rules["account.settings." .. key]
+	if rule.type == "boolean" then return not was end
+	if rule.enum then
+		local others = {}
+		for _, v in ipairs(rule.enum) do if v ~= was then others[#others + 1] = v end end
+		return others[n % #others + 1]
+	end
+	return was == rule.max and rule.max - 1 or was + 1
+end
+
+describe("a profile applied in one batch (M23.2, SPEC-03 §8.8)", function()
+	local EVERY = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true, replay = true,
+		analytics = true, export = true, multitarget = true, profiles = true, heatmap = true, accessibility = true,
+		zeroclutter = true, aggrolost = true, timetopull = true, rolesignals = true, plates = true, preaggro = true,
+		platethreat = true, classadvice = true, tactics = true, callicons = true, coachflee = true, coachpet = true,
+		vigilwarden = true, explain = true, cursorthreat = true, alertflash = true, rangebands = true, proximity = true,
+		restguard = true, clicktarget = true, direction = true, groupdistance = true }
+	before_boot(function(M)
+		M.features = EVERY
+		M.player.class = "ROGUE"
+		M.spells.Learn(1769, 8643, 1966, 1856)
+	end)
+
+	-- Every key of the tank's profile different from the live one.
+	local function opposite()
+		local values = {}
+		for i, key in ipairs(C().PROFILE_KEYS) do values[key] = another(key, S(key), i) end
+		values["monitor.warning"], values["monitor.danger"] = 60, 85
+		truthy(C():SetProfileValues("tank", values))
+		return values
+	end
+
+	it("has every value stored at the first event, says the last one, and comes with PROFILE_CHANGED after it", function()
+		local values = opposite()
+		local seen, last = 0, nil
+		local paths = {}
+		Mock.ns.Bus.On("CONFIG_CHANGED", function(path)
+			seen = seen + 1
+			paths[path] = (paths[path] or 0) + 1
+			isNil(last, "no event after the last one")
+			if not C().more then last = path end
+			for key, value in pairs(values) do eq(S(key), value, path .. ": " .. key) end
+			eq(P().Active(), "tank", path)
+			truthy(P().applying, path)
+		end)
+		local changed
+		Mock.ns.Bus.On("PROFILE_CHANGED", function(id, old, why)
+			changed = id .. "<" .. tostring(old) .. ":" .. why
+			falsy(P().applying)
+			eq(C().more, false)
+			notNil(last)
+		end)
+		truthy(P().Switch("tank"))
+		eq(Mock.ns.Bus.errorCount, 0, Mock.ns.Bus.errors[1] and Mock.ns.Bus.errors[1].message)
+		eq(changed, "tank<damager:manual")
+		eq(seen, #C().PROFILE_KEYS + 1, "each setting once, and char.profile.active")
+		for path, n in pairs(paths) do eq(n, 1, path) end
+	end)
+
+	it("draws the Settings page once, with everything new on it", function()
+		opposite()
+		Mock.ns.Window:Open()
+		truthy(Mock.ns.SettingsWindow.Open("settings"))
+		local view = Mock.ns.SettingsWindow.View()
+		local draws, original = 0, view.Refresh
+		view.Refresh = function(...) draws = draws + 1 return original(...) end
+		truthy(P().Switch("tank"))
+		eq(draws, 1, "a switch of profile")
+		eq(view.settings.profile:Active(), "tank")
+		eq(view.settings.profileSource:GetText(), Mock.ns.L.PROFILE_FROM_MANUAL)
+		eq(view.settings.advEnabled.control:IsOn(), S("advice.enabled"))
+		draws = 0
+		Mock.player.role = "HEALER"
+		Mock.Fire("PLAYER_ROLES_ASSIGNED")
+		truthy(draws <= 2, "the role read, then the switch: " .. draws)
+		eq(view.settings.profile:Active(), "healer")
+		draws = 0
+		truthy(P().CopyFrom("tank"))
+		eq(draws, 1, "a copy")
+		draws = 0
+		truthy(P().ResetActive())
+		eq(draws, 1, "a reset of the profile")
+		draws = 0
+		truthy(P().Switch("healer"))
+		eq(draws, 1, "the same profile again: where it comes from may be new")
+		draws = 0
+		truthy(C():Set("account.settings.alerts.sound", not S("alerts.sound")))
+		eq(draws, 1, "one setting, as ever")
+		view.Refresh = original
+	end)
+
+	-- Before M23.2 each value was stored and told on its own. The same profiles applied in both ways must leave the same
+	-- addon: what it listens to, its ticks and consumers, what it says about itself and every text on screen.
+	it("leaves everything as applying it one setting at a time did, for 30 changes at random", function()
+		local function oneByOne(id)
+			local values, old = profile(id), P().Active()
+			P().applying = true
+			truthy(C():SetThresholds(values.monitor.warning, values.monitor.danger))
+			for _, key in ipairs(C().PROFILE_KEYS) do
+				local g, k = key:match("^([^.]+)%.(.+)$")
+				if key ~= "monitor.warning" and key ~= "monitor.danger" then
+					truthy(C():Set("account.settings." .. key, values[g][k]), key)
+				end
+			end
+			P().applying = false
+			truthy(C():Set("char.profile.active", id))
+			P().counts.manual, P().lastWhy = P().counts.manual + 1, "manual"
+			Mock.ns.Bus.Emit("PROFILE_CHANGED", id, old, "manual")
+		end
+		local function snapshot()
+			local ns = Mock.ns
+			local out = { events = Mock.AllEvents(), ticks = ns.Scheduler.Active(), texts = {}, consumers = {}, live = live(),
+				report = {} }
+			for name, module in pairs({ scanner = ns.ThreatScanner, mobs = ns.MobTracker, plates = ns.Plates }) do
+				for id, on in pairs(module.consumers) do if on then out.consumers[name .. ":" .. id] = true end end
+			end
+			local function walk(w)
+				if w.IsShown and not w:IsShown() then return end
+				if w.GetText and w:GetText() then out.texts[#out.texts + 1] = w:GetText() end
+				for _, child in ipairs(w._children or {}) do walk(child) end
+			end
+			walk(UIParent)
+			-- without its numbers: how many times something was counted is the one thing that may differ
+			for line in (ns.Diagnostics.Report() .. "\n"):gmatch("(.-)\n") do
+				out.report[#out.report + 1] = (line:gsub("%d+%.?%d*", "#"))
+			end
+			return out
+		end
+		local function run(apply)
+			boot()
+			math.randomseed(2302)
+			local ns = Mock.ns
+			local raid = Raid.new{ adds = 3 }
+			truthy(C():Set("char.ui.mobs.window", true))
+			ns.Window:Open()
+			truthy(ns.SettingsWindow.Open("settings"))
+			raid:advance(1)
+			Mock.combat.Leave()
+			local out = {}
+			for round = 1, 30 do
+				local id = C().PROFILE_IDS[math.random(3)]
+				local values = {}
+				for _, key in ipairs(C().PROFILE_KEYS) do
+					if math.random(3) == 1 and not key:find("^monitor%.[wd]a") then
+						values[key] = another(key, S(key), math.random(10))
+					end
+				end
+				truthy(C():SetProfileValues(id, values))
+				apply(id)
+				Mock.Advance(0.5)
+				out[2 * round - 1] = snapshot()
+				-- and a fight with it: what the Coach and the alerts keep of their settings shows only there
+				Mock.combat.Enter()
+				for _ = 1, 8 do raid:advance(0.5) end
+				out[2 * round] = snapshot()
+				Mock.combat.Leave()
+			end
+			eq(#Mock.errors, 0, Mock.errors[1] and Mock.errors[1].message)
+			eq(ns.Bus.errorCount, 0, ns.Bus.errors[1] and ns.Bus.errors[1].message)
+			return out
+		end
+		local before = run(oneByOne)
+		local after = run(function(id) truthy(P().Switch(id)) end)
+		truthy(#before[1].texts > 50, "texts compared: " .. #before[1].texts)
+		eq(#before, 60)
+		for i = 1, 60 do
+			local when = ("change %d, %s, "):format(math.ceil(i / 2), i % 2 == 0 and "in a fight" or "at rest")
+			for _, part in ipairs({ "live", "events", "ticks", "consumers", "texts", "report" }) do
+				deepEq(after[i][part], before[i][part], when .. part)
+			end
+		end
 	end)
 end)
