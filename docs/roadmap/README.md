@@ -30,7 +30,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M20** | [M20-comfort-and-coach.md](M20-comfort-and-coach.md) | Comfort and Coach: *may flee* and the pet's signals in the Coach; the module **Vigilwarden** with disabled settings that say why, your threat near the cursor and the taskbar flash | 7 + R | `v0.21.0` (with M21) |
 | **M21** | [M21-vigilwarden-proximity.md](M21-vigilwarden-proximity.md) | Vigilwarden proximity: the distance band in the core (probe P19), the mobs near their estimated aggro radius, the plate mark, the rest guard, the ghost line, click to target | 9 + R | `v0.21.0` |
 | **M22** | [M22-vigilwarden-direction-and-group.md](M22-vigilwarden-direction-and-group.md) | Vigilwarden direction and group, **feasibility first** (done, M22.1): a hint when a mob near its aggro radius is behind the camera (a hypothesis; left, right and ahead are not feasible) and the band of group members (probe P20) | 5 + R | `v0.22.0` |
-| **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: one on/off switch per player-facing feature in Settings, off means no events and no cost, per profile | 6 + R | `v0.23.0` (planned, after M24) |
+| **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features (specified, M23.1): a *Features* page in Settings with one on/off switch for each of the 39 player-facing features; off means no events and no cost; nothing optional turns itself on | 8 + R | `v0.23.0` (planned, after M24) |
 | **M24** | [M24-cc-announcement-and-pool-alert.md](M24-cc-announcement-and-pool-alert.md) | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers (off by default), and Vigilwarden's alert of a ground pool, a hypothesis in a window the player places | 7, no R | with M23 in `v0.23.0` |
 
 ```mermaid
@@ -44,6 +44,11 @@ flowchart LR
   M19 --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M24[M24 CC announcement and pool alert] --> M23[M23 Feature switches]
   M23 --> CHECKS[In-game checks on v0.23.0] --> V1F
 ```
+
+**2026-12-15 (M23 specified):** M23.1 changed the plan of M23 after reading the code and measuring
+([ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)): a page instead of a card, each key where it
+lives today, no new schema, and two more steps, **M23.3b** (the keyboard) and **M23.4b** (the Reports family). The order is
+M23.2, M23.3, M23.3b, M23.4, M23.4b, M23.5, M23.6, M23.R.
 
 **2026-12-14 (M24 before M23):** the owner approved the crowd control announcement and the ground pool alert (SPEC-00 D71,
 [SPEC-12](../specs/SPEC-12-cc-announcement-and-pool-alert.md)). They are **M24**, the next free number, but the

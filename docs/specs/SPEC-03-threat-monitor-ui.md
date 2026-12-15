@@ -4,7 +4,9 @@
 > monitor (§1–§3, §6) completato in **M2.1** (2026-11-25) **prima** dell'esito del probe M0, per decisione del
 > proprietario ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D7): vale per i tre esiti possibili
 > (§1.1) e ciò che il probe può cambiare è marcato **[probe Pn]**; M0.7 lo rivede. Lo zero-clutter (§7) è completato
-> in **M9.1** (2026-11-29), dietro l'interruttore `zeroclutter`, per la `v1.1.0` dopo la `v1.0.0`.
+> in **M9.1** (2026-11-29), dietro l'interruttore `zeroclutter`, per la `v1.1.0` dopo la `v1.0.0`. Le funzioni scelte dal
+> giocatore (§8) sono completate in **M23.1** (2026-12-15), dietro l'interruttore `featuretoggles`. Le funzioni scelte dal
+> giocatore (§8) sono completate in **M23.1** (2026-12-15), dietro l'interruttore `featuretoggles`.
 
 ## 1. Cosa mostra il monitor
 
@@ -1016,37 +1018,454 @@ portate (`all`, `focus-boss`, `target`, `none`) e sui tre esiti (`Fight.OUTCOMES
 
 Richiesta del proprietario del 2026-12-10 («aggiungere nei settings la possibilità di disattivare con un bottone switch
 ogni funzionalità in modo che sia il giocatore a decidere cosa avere attivo e cosa no»), issue
-[#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223), [M23](../roadmap/M23-feature-toggles.md), decisione [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)
-D68, risposte proposte [SPEC-09 Q142–Q144](SPEC-09-risks-open-questions.md). Dopo M20–M22, dietro l'interruttore
-**`featuretoggles`** (nuovo in M23.2), spento fino a M23.R. **[da completare in M23.1]**: l'elenco completo, le chiavi,
-la disposizione della card.
+[#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223), [M23](../roadmap/M23-feature-toggles.md), decisioni
+[SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D68 e D72,
+[ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md), domande
+[SPEC-09 Q142–Q144 e Q157–Q159](SPEC-09-risks-open-questions.md). Completata in **M23.1** (2026-12-15) leggendo il codice di
+M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles`** (nuovo in M23.2), spento fino a M23.R.
+**Nulla è costruito, nulla è provato nel gioco.**
+
+In una riga: la finestra Impostazioni ha una terza pagina, ***Funzioni*** (*Features*), fra *Impostazioni* e *Info*, con
+**un interruttore per ognuna delle 39 funzioni** che il giocatore vede. Ventisette usano la chiave che le accende già oggi;
+dodici, che non ne avevano una, ne ricevono una nuova.
 
 ### 8.1 Principi
 
-- **FT-01** MUST: la card *Features* ha **un interruttore per ogni funzione che il giocatore vede**, quelle di oggi
-  (finestra del monitor, avvisi, Coach, consigli per classe e tattici, segnali di ruolo, registrazione e report,
-  timeline e replay, analytics ed esportazione, Dungeon Focus e finestra dei mob, card *Aggro lost*, Time-to-Pull,
-  pre-aggro, heatmap, zero-clutter, Plateswarden, la threat e il consiglio sulle targhe, le icone di chiamata) e quelle
-  di M20–M22 (i segnali nuovi del Coach, le parti di Vigilwarden, [SPEC-11 §13.1](SPEC-11-vigilwarden.md#131-interruttori)) e di
-  M24, costruita prima di M23 (l'annuncio dei CC e l'allarme pozza, [SPEC-12 §3.1](SPEC-12-cc-announcement-and-pool-alert.md#31-interruttori)).
-- **FT-02** MUST: l'interruttore del giocatore è un'**impostazione**, separata dagli interruttori dello sviluppatore di
-  `Core/Features.lua` (ADR 0014): può spegnere solo ciò che lo sviluppatore lascia esistere. Una funzione non
-  disponibile (interruttore dello sviluppatore spento, modulo non caricato, una funzione da cui dipende spenta) ha
-  l'interruttore **disattivato con il motivo** (come #216, [SPEC-11 §3.6](SPEC-11-vigilwarden.md#36-le-impostazioni-disattivate-dicono-perché-216-m204)).
-- **FT-03** MUST: una funzione spenta dal giocatore **non registra eventi**, ferma i suoi timer, non mostra frame, non
-  legge e non scrive: non costa nulla. Un test per interruttore lo controlla.
-- **FT-04** MUST: riaccesa, torna **senza `/reload`** dove il gioco lo permette; dove non lo permette la card lo dice.
-- **FT-05** MUST: le scelte si salvano **per profilo** ([ADR 0020](../adr/0020-role-profiles-are-copies-of-chosen-settings-applied-onto-the-live-settings.md)),
-  con uno **schema nuovo** dell'account e la sua migrazione, che tiene ogni scelta fatta con le chiavi `enabled` di
-  oggi (Q142).
-- **FT-06** MUST: ogni etichetta e descrizione è una chiave di lingua in tutte le 25 lingue; gli interruttori si
-  raggiungono con la tastiera e hanno un'etichetta.
-- **FT-07** MUST: spegnere una funzione non cancella mai i suoi dati salvati (Q143).
+- **FT-01** MUST: **un interruttore per ogni funzione che il giocatore vede**, di M1–M22 e di M24: le 39 righe di §8.2. Una
+  *funzione* è ciò che ha un interruttore dello sviluppatore o una chiave che la accende da sola; le **opzioni** di una
+  funzione (la grandezza di una targa, la barra dei cast, i quattro generi di consiglio) restano nella sua card. Ciò che
+  non ha una riga è in §8.4, con il perché.
+- **FT-02** MUST: l'interruttore del giocatore è un'**impostazione**, separata da quelli dello sviluppatore di
+  `Core/Features.lua` (ADR 0014): spegne solo ciò che lo sviluppatore lascia esistere. Una funzione che non si può usare
+  ha l'interruttore **disattivato con il motivo scritto nella sua riga** (§8.6).
+- **FT-03** MUST: una funzione spenta dal giocatore non tiene registrato **nessun evento del gioco**, non ha **tick** né
+  timer, non mostra **frame**, non **legge** il gioco e non **scrive** dati salvati. Un ascoltatore del Bus può restare se
+  esce alla prima riga: il Bus è interno e muto quando nessuno legge. Un test per riga lo controlla.
+- **FT-04** MUST: riaccesa, torna **subito, senza `/reload`**: vale per **tutte** le 39 (letto nel codice). L'unico
+  `/reload` è quello del gioco per un modulo tolto dalla lista AddOns. In combattimento una cosa sola aspetta la fine
+  dello scontro: i pulsanti protetti di `click` (VW-09).
+- **FT-05** MUST: **una chiave per scelta**. La pagina e la card della funzione scrivono e leggono la stessa chiave: non
+  possono dire due cose diverse. Una chiave esistente tiene il suo posto (profilo, account o personaggio) e il suo
+  predefinito; una chiave nuova sta dove stanno le altre impostazioni della stessa funzione (§8.3).
+- **FT-06** MUST: ogni testo è una chiave di lingua in tutte le 25 lingue; gli interruttori si raggiungono con la tastiera
+  (§8.7, M23.3b) e hanno un'etichetta.
+- **FT-07** MUST: spegnere una funzione **non cancella nulla** (Q143): le registrazioni, le opzioni, le posizioni restano.
+- **FT-08** MUST: **nulla si accende da solo**. Né l'arrivo della pagina, né un aggiornamento, né un profilo nuovo
+  accendono una funzione *facoltativa* (predefinito spento); il pulsante della pagina le lascia come sono (§8.7).
+- **FT-09** MUST: l'**annuncio dei CC** si accende solo con il suo interruttore, qui o nella sua card: mai da un pulsante
+  che accende più cose, mai da un profilo ([ADR 0033](../adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)).
+- **FT-10** MUST: **l'infrastruttura non è una funzione**. Ciò che più funzioni condividono (il mob monitorato, lo scanner,
+  il registro delle targhe, le domande di portata) lavora finché **almeno una** funzione accesa ne ha bisogno, e si ferma
+  con l'ultima (§8.5).
 
-### 8.2 L'elenco (bozza)
+### 8.2 L'elenco
 
-Una riga per funzione: nome e chiave di lingua, la chiave che la spegne (una chiave `enabled` di oggi dove c'è, come
-`settings.alerts.enabled`, `settings.coach.enabled`, `settings.mobs.enabled`, `settings.advice.enabled`,
-`settings.tactics.enabled`, `settings.plates.enabled`, `settings.announce.enabled`, `settings.vigil.pool.enabled`; altrimenti
-`settings.features.<id>`), l'interruttore dello
-sviluppatore, il modulo, le dipendenze, che cosa ferma *spenta*, se serve `/reload`. La scrive M23.1.
+Ogni percorso senza `char.` sta sotto `account.`. *Prima serve*: le funzioni da accendere prima, nell'ordine in cui si
+dicono. Dodici chiavi nuove, undici facoltative. Le stesse righe, con gli stessi nomi, sono nelle
+[anteprime](mockups/previews/README.md#settings) `settings-features-*`.
+
+| # | `id` | Nome (`itIT`) e chiave di lingua | Chiave che la spegne | Salvata per | Interruttore | Modulo | Prima serve | Nuova installazione |
+|---|---|---|---|---|---|---|---|---|
+| | | **Monitor e avvisi** | | | | | | |
+| 1 | `monitor` | Finestra del Monitor (`FEATURE_MONITOR`) | `settings.features.monitor` (**nuova**) | account | `monitor` | — | — | accesa |
+| 2 | `minimal` | Vista minima in combattimento (`SET_VIEW_MINIMAL`) | `settings.view.minimal` | account | `zeroclutter` | — | `monitor` | accesa |
+| 3 | `heatRows` | Colora le righe del monitor (`HEATMAP_ROWS`) | `settings.heatmap.rows` | profilo | `heatmap` | — | `monitor` | accesa |
+| 4 | `heatRaid` | Segna i riquadri del raid del gioco (`HEATMAP_RAID`) | `settings.heatmap.raidFrames` | profilo | `heatmap` | — | `monitor` | spenta (*facoltativa*) |
+| 5 | `alerts` | Mostra gli avvisi (`SET_ALERTS_ENABLED`) | `settings.alerts.enabled` | profilo | `alerts` | — | — | accesa |
+| | | **Coach e consigli** | | | | | | |
+| 6 | `coach` | Threat Coach (`SET_COACH`) | `settings.coach.enabled` | profilo | `coach` | — | — | accesa |
+| 7 | `signals` | Segnali di ruolo (`FEATURE_SIGNALS`) | `settings.features.signals` (**nuova**) | profilo | `rolesignals` | — | `coach` | accesa |
+| 8 | `coachPet` | Segnali del famiglio (`FEATURE_COACHPET`) | `settings.features.coachPet` (**nuova**) | profilo | `coachpet` | — | `coach` | accesa |
+| 9 | `coachFlee` | Segnale: potrebbe fuggire (`FEATURE_COACHFLEE`) | `settings.features.coachFlee` (**nuova**) | profilo | `coachflee` (spento) | — | `coach` | accesa |
+| 10 | `advice` | Consigli per la tua classe (`SET_ADVICE_ENABLED`) | `settings.advice.enabled` | profilo | `classadvice` | — | `coach` | accesa |
+| 11 | `tactics` | Consigli tattici (`SET_TACTICS_ENABLED`) | `settings.tactics.enabled` | profilo | `tactics` | — | `coach`, `advice` | accesa |
+| | | **Annuncio dei CC** | | | | | | |
+| 12 | `announce` | Avvisa il gruppo quando subisco un CC (`SET_ANNOUNCE_ENABLED`) | `settings.announce.enabled` | account | `ccannounce` | — | — | spenta (*facoltativa*) |
+| | | **Registrazione e analisi** | | | | | | |
+| 13 | `recording` | Registra gli scontri (`SET_RECORDING_ENABLED`) | `settings.recording.enabled` | account | `recording` | — | — | accesa |
+| 14 | `reports` | Scheda Report (`FEATURE_REPORTS`) | `settings.features.reports` (**nuova**) | account | `reports` | — | — | accesa |
+| 15 | `aggroLost` | Card Aggro perso (`FEATURE_AGGROLOST`) | `settings.features.aggroLost` (**nuova**) | account | `aggrolost` | — | `reports` | accesa |
+| 16 | `timeline` | Cronologia (`FEATURE_TIMELINE`) | `settings.features.timeline` (**nuova**) | account | `timeline` | — | `reports` | accesa |
+| 17 | `replay` | Replay della threat (`FEATURE_REPLAY`) | `settings.features.replay` (**nuova**) | account | `replay` | — | `reports`, `timeline` | accesa |
+| 18 | `analytics` | Analytics (`FEATURE_ANALYTICS`) | `settings.features.analytics` (**nuova**) | account | `analytics` | — | `reports` | accesa |
+| 19 | `export` | Esportazione (`FEATURE_EXPORT`) | `settings.features.export` (**nuova**) | account | `export` | — | `reports`, `analytics` | accesa |
+| | | **Altri mob** | | | | | | |
+| 20 | `mobs` | Segui gli altri mob (`SET_FOCUS_ENABLED`) | `settings.mobs.enabled` | profilo | `multitarget` | — | — | accesa |
+| 21 | `mobWindow` | Finestra dei mob (`SET_MOBWINDOW`) | `char.ui.mobs.window` | personaggio | `multitarget` | — | `mobs` | spenta (*facoltativa*) |
+| 22 | `timeToPull` | Tempo al pull (`FEATURE_TIMETOPULL`) | `settings.features.timeToPull` (**nuova**) | profilo | `timetopull` (spento) | — | `mobs` | accesa |
+| 23 | `preAggro` | Conta le targhe ostili prima di un pull (`SET_FOCUS_PREAGGRO`) | `settings.mobs.preAggro` | profilo | `preaggro` (spento) | — | `monitor` | spenta (*facoltativa*) |
+| | | **Targhe (Plateswarden)** | | | | | | |
+| 24 | `plates` | Disegna le targhe dei nemici (`PLATES_ENABLED`) | `settings.plates.enabled` | account | `plates` | Plateswarden | — | accesa |
+| 25 | `plateThreat` | La tua threat sulle targhe (`FEATURE_PLATETHREAT`) | `settings.features.plateThreat` (**nuova**) | account | `platethreat` | Plateswarden | `plates` | accesa |
+| 26 | `plateAdvice` | Consiglio sopra il nome (`PLATES_ADVICE`) | `settings.plates.advice` | account | `platethreat` | Plateswarden | `plates`, `plateThreat`, `coach` | accesa |
+| 27 | `callIcons` | Icone di chiamata sulle targhe (`PLATES_CALL_ICONS`) | `settings.plates.callIcons` | account | `callicons` | Plateswarden | `plates`, `plateThreat` | accesa |
+| 28 | `callIconsWindow` | Icone di chiamata nel Dungeon Focus (`PLATES_CALL_ICONS_WINDOW`) | `settings.plates.callIconsWindow` | account | `callicons` | Plateswarden | `plates`, `plateThreat`, `mobs` | accesa |
+| 29 | `vigilMark` | Segna il rischio di aggro più vicino (`PLATES_VIGIL_MARK`) | `settings.plates.vigilMark` | account | `proximity` | tutti e due | `plates`, `vigil`, `near` | spenta (*facoltativa*) |
+| | | **Comodità (Vigilwarden)** | | | | | | |
+| 30 | `vigil` | Usa Vigilwarden (`VIGIL_ENABLED`) | `settings.vigil.enabled` | account | `vigilwarden` | Vigilwarden | — | accesa |
+| 31 | `explain` | Spiega le impostazioni disattivate (`VIGIL_EXPLAIN`) | `settings.vigil.explain.enabled` | account | `explain` | Vigilwarden | `vigil` | accesa |
+| 32 | `cursor` | La tua threat vicino al cursore (`VIGIL_CURSOR`) | `settings.vigil.cursor.enabled` | account | `cursorthreat` | Vigilwarden | `vigil` | spenta (*facoltativa*) |
+| 33 | `flash` | Fai lampeggiare l'icona del gioco agli avvisi critici (`VIGIL_FLASH`) | `settings.vigil.flash.enabled` | account | `alertflash` | Vigilwarden | `vigil`, `alerts` | spenta (*facoltativa*) |
+| 34 | `near` | Nemici vicini al raggio di aggro (`VIGIL_NEAR`) | `settings.vigil.proximity.enabled` | account | `proximity` | Vigilwarden | `vigil` | spenta (*facoltativa*) |
+| 35 | `rest` | Guardia del riposo (`VIGIL_REST`) | `settings.vigil.rest.enabled` | account | `restguard` | Vigilwarden | `vigil`, `near` | accesa |
+| 36 | `click` | Clicca una riga per prendere il nemico come bersaglio (`VIGIL_CLICK`) | `settings.vigil.click.enabled` | account | `clicktarget` | Vigilwarden | `vigil`, `near` | accesa |
+| 37 | `direction` | Avviso: nemico dietro la telecamera (`VIGIL_DIRECTION`) | `settings.vigil.direction.enabled` | account | `direction` | Vigilwarden | `vigil`, `near` | spenta (*facoltativa*) |
+| 38 | `group` | Fascia di distanza dei membri del gruppo (`VIGIL_GROUP`) | `settings.vigil.group.enabled` | account | `groupdistance` | Vigilwarden | `vigil` | spenta (*facoltativa*) |
+| 39 | `pool` | Avviso: danni sotto i piedi (`VIGIL_POOL`) | `settings.vigil.pool.enabled` | account | `poolalert` | Vigilwarden | `vigil` | spenta (*facoltativa*) |
+
+I nomi che esistono già sono **riusati**: la stessa funzione si chiama allo stesso modo nei due posti. *Nuova
+installazione* vale anche per chi aggiorna, per le chiavi nuove: tutte accese, cioè come oggi.
+
+### 8.3 Dove si salva ogni scelta
+
+- **Nel profilo attivo** (dodici): avvisi, Coach, segnali, famiglio, *potrebbe fuggire*, consigli per classe e tattici, altri
+  mob, tempo al pull, pre-aggro, le due della heatmap. Otto ci sono già; le quattro chiavi nuove `features.signals`,
+  `features.coachPet`, `features.coachFlee` e `features.timeToPull` entrano in `Config.PROFILE_KEYS` (gruppo `features`,
+  `true` nei tre preset), perché le altre impostazioni del Coach e dei mob sono lì.
+- **Nell'account**, uguali per ogni ruolo (ventisei): le targhe, Vigilwarden, la registrazione, i report e le analisi, la
+  finestra del Monitor, la vista minima, l'annuncio. *Corregge Q142*, che le voleva tutte nei profili: targhe e Vigilwarden
+  ne sono fuori per decisioni già prese (SPEC-10 §10, SPEC-02 §3.21: chi ti sta accanto vede le stesse icone, i comfort
+  sono della persona) e l'annuncio non ci può entrare (ADR 0033: un cambio di ruolo non deve far scrivere agli altri).
+- **Nel personaggio** (una): la finestra dei mob, com'è oggi.
+
+La prima card della pagina lo dice in una riga, con il nome del profilo attivo. La domanda è
+[Q159](SPEC-09-risks-open-questions.md).
+
+**Nessuno schema nuovo** dell'account: resta **9** ([SPEC-02 §3.26](SPEC-02-data-model-storage.md#326-le-chiavi-delle-funzioni-m23)).
+*Corregge Q142 e il piano*, che chiedevano lo schema 10 con una migrazione: riusando le chiavi di oggi non c'è nulla da
+trasformare, e le dodici nuove nascono `true`, cioè com'è adesso. Uno schema 10 avrebbe un solo effetto: chi torna alla
+`v0.22.0` troverebbe impostazioni e registrazioni in **sola lettura** (DAT-21). La regola è quella di sempre (§3.14–§3.25
+di SPEC-02): lo schema sale solo quando una versione precedente rovinerebbe una scelta.
+
+### 8.4 Che cosa non ha una riga, e perché
+
+| Che cosa | Perché |
+|---|---|
+| Lingua, tema, colori, segni, effetti, animazioni, carattere (`accessibility` compreso) | si scelgono, non si spengono: hanno già i loro controlli in *Aspetto* e *Lingua* |
+| Profili per ruolo (`profiles`) | sono il posto dove stanno una parte di questi interruttori: uno che spegne il proprio contenitore si contraddirebbe. *Segui il ruolo nel gruppo* li ferma già |
+| Pulsante della minimappa, blocco, scala, altezza automatica | opzioni della finestra, nella card *Finestra* |
+| La demo, `/atw debug`, i comandi | partono solo quando il giocatore li chiede |
+| Le fasce di distanza (`rangebands`) | infrastruttura: non mostrano nulla (FT-10) |
+| *Quando si mostra la finestra*, barra del pull e striscia *Smart* / *Sempre* | scelte fra modi, nella card *Combat view* |
+| L'avviso di fine scontro, la barra dei cast, il livello, i generi di consiglio, il suono, *anche da soli*… | opzioni di una funzione che ha la sua riga |
+
+### 8.5 Spenta vuol dire spenta
+
+La colonna *Oggi* è **provata**, non dedotta: per ogni chiave esistente la suite (mock client, gruppo e combattimento, M23.1)
+ha spento la funzione e confrontato eventi del gioco, tick e consumatori con quelli dello stesso addon a cui manca
+l'interruttore dello sviluppatore.
+
+| `id` | Spenta, si ferma | Oggi |
+|---|---|---|
+| `monitor` | la scheda Monitor non c'è; la finestra non si apre da sola; i consumatori `window` di `ThreatScanner` e `MobTracker` non chiedono letture. **Non** è `Features.monitor` spento: gli altri consumatori (Coach, registrazione, targhe, avvisi) leggono ancora | manca la chiave |
+| `minimal` | nessuna parte si toglie in combattimento per la vista minima; *Smart* delle altre due parti resta una scelta della card *Combat view* | già così |
+| `heatRows` | nessuna tinta calcolata né disegnata | già così |
+| `heatRaid` | il tick `raidoverlay`, gli eventi `GROUP_ROSTER_UPDATE` e `COMPACT_UNIT_FRAME_PROFILES_LOADED`, i segni nascosti | già così |
+| `alerts` | nessun avviso nasce; il consumatore `alerts` di scanner e mob si toglie; messaggio ed effetto spariscono | già così |
+| `coach` | nessuna regola valutata, nessun `COACH_TIP`; il libro delle abilità e `CastWatch` si fermano con i loro eventi | **da correggere**: con un famiglio restano 6 eventi di `CoachSigns` |
+| `signals` | T8, T9, D6 e D7 non si valutano; `ThreatDrop` non tiene serie; la riga dei cali del report non c'è; i tre controlli di *Signals* disattivati | manca la chiave |
+| `coachPet` | Y2 e Y3; `UNIT_PET`, `UNIT_FLAGS`, `PET_ATTACK_START`, `UNIT_SPELLCAST_SENT`, `PLAYER_ENTER_COMBAT`, `START_AUTOREPEAT_SPELL` di `CoachSigns` | manca la chiave |
+| `coachFlee` | Y1; la vita di un nemico non si legge | **non disponibile** (interruttore spento) |
+| `advice` | il libro: 8 eventi delle abilità, nessuna chiamata; il Coach non nomina strumenti | già così |
+| `tactics` | `CastWatch`: il consumatore `tactics` delle targhe, `ZONE_CHANGED_INDOORS`; X1–X4 | già così |
+| `announce` | `LOSS_OF_CONTROL_ADDED`; nessuna lettura, nessun messaggio | già così |
+| `recording` | la sessione aperta si chiude e resta; il tick `record`, il consumatore `recorder`; nessuna scrittura nelle sessioni | **da correggere**: restano `UNIT_DIED`, `PLAYER_DEAD`, `ENCOUNTER_START`, `ENCOUNTER_END`, `PLAYER_LOGOUT` |
+| `reports` | la scheda *Reports* e il suo ascolto, *Last fight*, l'avviso di fine scontro, la voce del menu, `/atw reports`; nessun report si costruisce | manca la chiave |
+| `aggroLost` | le card e il loro modello, il tooltip del marcatore, le righe dell'esportazione, la mediana del confronto | manca la chiave |
+| `timeline` | il grafico nel report e i suoi segmenti preparati nei fotogrammi | manca la chiave |
+| `replay` | un replay aperto si chiude; il tick `replay`, la tastiera della finestra, i collegamenti, `/atw replay` | manca la chiave |
+| `analytics` | la pagina e la card, il confronto in corso si annulla | manca la chiave |
+| `export` | i pulsanti e la finestra di copia, un'esportazione in corso si annulla | manca la chiave |
+| `mobs` | il tick `mobs`, i 5 eventi di scoperta e `UNIT_THREAT_LIST_UPDATE` di `MobTracker`; barra ed elenco spariscono | già così |
+| `mobWindow` | la finestra si chiude, l'elenco torna nel Monitor | già così |
+| `timeToPull` | gli anelli per unità, la colonna *Pull in*, T8 | **non disponibile** (interruttore spento) |
+| `preAggro` | il consumatore `preaggro` delle targhe, i suoi eventi, la riga | **non disponibile** (interruttore spento) |
+| `plates` | tutti gli eventi delle targhe, i frame; le targhe del gioco tornano subito ([SPEC-10 §4.4](SPEC-10-nameplates.md)) | già così |
+| `plateThreat` | il tick `platethreat`, il consumatore `plates` dello scanner, badge e percentuale; le targhe restano. Il riconoscimento più ampio del tank nello scanner resta: serve anche al Monitor | manca la chiave |
+| `plateAdvice` | nessuna regola per targa | già così |
+| `callIcons` | nessuna icona sulle targhe; con anche *callIconsWindow* spenta nessuna scelta si calcola | già così |
+| `callIconsWindow` | come sopra, nell'elenco dei mob | già così |
+| `vigilMark` | il segno | già così |
+| `vigil` | tutte le parti: i loro eventi, tick, consumatori e frame | già così; `RangeBands` va fermata anche qui (§8.5) |
+| `explain` | `Settings.OnDisabledHover` torna `nil` | già così |
+| `cursor` | `UPDATE_MOUSEOVER_UNIT`, il suo tick, l'etichetta | già così |
+| `flash` | l'ascolto di `ALERT_RAISED` | già così |
+| `near` | il tick `proximity`, il consumatore `vigil` delle targhe, `PLAYER_ALIVE`, `PLAYER_UNGHOST`, il pannello | già così |
+| `rest` | il suo tick e le domande su assenza e movimento | già così |
+| `click` | i pulsanti protetti si nascondono: in combattimento alla fine dello scontro (VW-09) | già così |
+| `direction` | il tick `direction`, l'arco | già così |
+| `group` | i tick `grouprange` e `grouprange.copy`, i 2 eventi, le etichette | già così |
+| `pool` | `UNIT_COMBAT`, `PLAYER_DEAD`, la finestra | già così |
+
+**Che cosa resta acceso oggi e non dovrebbe** (M23.4 e M23.5):
+
+1. **Registrazione spenta**: `Data/Recorder.lua` chiude la sessione ma tiene i 5 eventi registrati al login.
+2. **Coach spento**: `CoachSigns.petOn()` guarda solo l'interruttore dello sviluppatore; con un famiglio restano 6 eventi.
+3. **L'infrastruttura** non si ferma mai: `TargetTracker` (`PLAYER_TARGET_CHANGED`, `UNIT_TARGET`), il roster di
+   `ThreatScanner` (`GROUP_ROSTER_UPDATE`, `UNIT_PET`, `PLAYER_ROLES_ASSIGNED`), `RangeBands` (`SPELLS_CHANGED`,
+   `PLAYER_TALENT_UPDATE`) restano anche quando nessuno li usa.
+
+Con ogni chiave di oggi spenta restano registrati **20** eventi del gioco diversi; con ogni interruttore dello sviluppatore
+spento sono **8** (`ADDON_LOADED`, `ADDON_RESTRICTION_STATE_CHANGED`, `DISPLAY_SIZE_CHANGED`, `UI_SCALE_CHANGED`,
+`PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD`, `PLAYER_REGEN_DISABLED`, `PLAYER_REGEN_ENABLED`). Il traguardo di M23 è **10**: quegli
+8, più `GROUP_ROSTER_UPDATE` di `Core/Init.lua` e `PLAYER_ROLES_ASSIGNED` dei profili. Nessun tick, già oggi.
+
+**L'infrastruttura, e chi la tiene accesa** (`FeatureToggles.AnyOn(ids)`, chiesta quando un'impostazione cambia, mai in un
+tick):
+
+| Pezzo | Lavora se è accesa almeno una di |
+|---|---|
+| `TargetTracker`, il roster di `ThreatScanner`, `ThreatModel`, `ThreatState` | `monitor`, `alerts`, `coach`, `recording`, `heatRaid`, `mobs`, `plateThreat`, `cursor` |
+| `RangeBands` | `near`, `group` |
+| `Data/Plates.lua` | com'è oggi: i suoi consumatori |
+
+**La finestra del Monitor spenta** è il caso più delicato. `Features.On("monitor")` è la porta della **lettura della
+threat**, non della finestra: spegnerla ferma anche registrazione, mob e fasce del gruppo (provato). La chiave
+`features.monitor` agisce solo su `UI/Window.lua`, `UI/ThreatList.lua` e sui due consumatori `window`:
+
+- `/atw`, la minimappa e il Compartment aprono la finestra sulla scheda *Reports*; se anche i report sono spenti, aprono le
+  Impostazioni sulla pagina *Funzioni*. Mai un clic che non fa nulla.
+- Nessuna regola (*In group or combat*, *Always*, *In combat only*) apre la finestra; l'impostazione resta salvata.
+- Il messaggio degli avvisi, la striscia del Coach e il segno sui riquadri del raid vivono lì o dalle sue letture: la riga
+  lo dice. Il suono degli avvisi, il consiglio sulle targhe e la finestra dei mob continuano.
+- La demo (`/atw demo`) chiede la finestra: risponde che è spenta (§8.6).
+
+**Nelle card che ci sono già**, un controllo che dipende da una chiave nuova si disattiva come gli altri (EX-01), con il
+motivo `WHY_OFF_FEATURE`: i tre di *Signals* (`signals`); *Colour health by threat risk*, *Compact badge*, *Advice above the
+name* e le due *Call icons* (`plateThreat`); *Notice after a fight* (`reports`).
+
+### 8.6 Perché un interruttore non si può usare
+
+`FeatureToggles.Why(id)` risponde la chiave del motivo e, dove serve, il nome da metterci. Vale la **prima** causa, nell'ordine:
+
+1. **non c'è in questa versione** (l'interruttore dello sviluppatore, da solo o con quelli di cui ha bisogno):
+   `WHY_OFF_VERSION`. Oggi `coachFlee`, `timeToPull` e `preAggro`. L'interruttore si mostra **spento**, qualunque valore
+   sia salvato: non c'è nulla che possa essere acceso;
+2. **il modulo non è caricato**: `WHY_OFF_MODULE` nella riga, e in cima alla card la frase completa di oggi
+   (`CMD_PW_MISSING` o `CMD_PW_VERSION`, `CMD_VW_MISSING` o `CMD_VW_VERSION`);
+3. **il client non lo offre**: `WHY_OFF_CLIENT`, con le stesse condizioni della card della funzione (`ControlNotice.Reason()`,
+   `PoolWatch.Reason()`, la capacità `ranges`, `ui.FlashClientIcon`, `plates.BehindCamera`);
+4. **ne serve prima un'altra**: `WHY_OFF_FIRST` con il nome della prima spenta di *Prima serve*, guardando anche ciò di cui
+   quella ha bisogno. La frase è *Turn on first: …* e non *… is off*: così non deve accordarsi in genere e numero.
+
+Nei casi 2, 3 e 4 l'interruttore mostra, attenuata, la **scelta salvata**: torna da sola quando la causa finisce, e la card
+della funzione mostra la stessa cosa. Il motivo sta **scritto nella riga**, al posto della descrizione, anche senza
+Vigilwarden (Q146: ciò che il core dice da solo resta); con Vigilwarden il tooltip di §3.6 di SPEC-11 dice la stessa frase.
+Con i dati in sola lettura gli interruttori restano attivi e la card dice *Not saved*, come le altre.
+
+**Un comando o una voce di menu di una funzione spenta** risponde `CMD_FEATURE_OFF` (*%s is off in Settings, Features.* /
+*%s: spenta in Impostazioni, Funzioni.*), mai *This arrives in…*: `/atw reports`, `/atw replay`, `/atw demo`, `/atw view` e le due
+voci *ultimo report* e *ultimo replay*.
+
+### 8.7 La pagina
+
+**Una pagina, non una card.** Il piano diceva *la card Features* nella pagina Impostazioni. Misurato in M23.1: aprire quella
+pagina costa già **902 400** istruzioni su 1 000 000 con tutti gli interruttori di oggi; con 39 righe in più arriva a
+**1 202 900**, oltre il limite di ARC-07. Come pagina a parte le Impostazioni restano a 903 200 e *Funzioni* si apre, una
+volta, con 251 200. È anche più facile da trovare: la pagina Impostazioni ha già sedici card. È la domanda
+[Q157](SPEC-09-risks-open-questions.md).
+
+- **Dove**: `UI/FeaturesPage.lua`, con `Settings.AddPage("features", …)`, ordine 15; quindi anche nel pannello delle opzioni del
+  gioco. Costruita alla prima apertura. `features` si aggiunge a `Config.PAGES` (la pagina ricordata, `char.ui.lastPage`),
+  senza schema nuovo: una versione precedente la riporta a *settings* e non si perde una scelta. Con l'interruttore
+  `featuretoggles` spento la pagina non c'è, e una pagina ricordata `features` apre *settings*.
+- **La prima card**, larga come le due colonne: titolo, che cosa vuol dire spegnere, dove si salvano le scelte (solo con i
+  profili attivi), il pulsante e che cosa **non** fa.
+- **Sette card**, una per gruppo, nell'ordine di §8.2: *Monitor e avvisi* (5), *Coach e consigli* (6), *Annuncio dei CC* (1),
+  *Registrazione e analisi* (7), *Altri mob* (4), *Targhe* (6), *Comodità* (10). Le colonne sono quelle di oggi
+  (`View.Column`); a una colonna, 340 punti, l'etichetta va a capo accanto all'interruttore.
+- **Una riga**: l'etichetta, l'interruttore a destra, sotto una frase sola. Le facoltative cominciano con *Optional ·* /
+  *Facoltativa ·*. Pezzi che esistono già (`StackCard`, `controlRow`, `CardText`), nessun colore nuovo.
+- **L'effetto è immediato**, anche in combattimento.
+
+**Il pulsante** *Turn on all but the optional* / *Accendi tutte tranne le facoltative*:
+
+- accende ogni funzione **non facoltativa** e lascia le undici facoltative **come il giocatore le ha messe**, accese o spente.
+  Non si chiama *Turn all on* perché non sarebbe vero;
+- non tocca mai l'annuncio (FT-09): è fra le facoltative, e un test lo controlla a parte, così resta vero anche se un giorno
+  cambiasse il suo predefinito;
+- chiede un secondo clic entro 8 s, come gli altri pulsanti che cambiano molte cose;
+- scrive **una funzione per fotogramma** (`Scheduler.Frame`, che si richiede da sola): tutte insieme costerebbero
+  2 390 000 istruzioni (§8.8). Sono al più 28 fotogrammi, circa mezzo secondo; intanto il pulsante è disattivato. Se la pagina
+  si chiude il lavoro finisce lo stesso; un `/reload` a metà lascia accese quelle già fatte;
+- l'alternativa, accendere anche le facoltative tranne l'annuncio, è [Q158](SPEC-09-risks-open-questions.md).
+
+Nessun pulsante *spegni tutto*: non è stato chiesto. *Reset settings* riporta anche questi interruttori ai predefiniti:
+accese tranne le facoltative, quindi l'annuncio spento; la finestra dei mob è del personaggio e resta com'è, come oggi.
+
+**La tastiera** (M23.3b). Oggi **nessun** controllo delle Impostazioni si raggiunge da tastiera: ascoltano i tasti solo il
+replay e la finestra della pozza. La regola è quella del replay ([SPEC-05 §5.5](SPEC-05-recording-report-replay.md)): la
+finestra ascolta solo **fuori dal combattimento** e con il **puntatore sopra**, e lascia passare al gioco ogni tasto che non
+usa; senza `SetPropagateKeyboardInput` non ascolta mai.
+
+| Tasto | Che cosa fa |
+|---|---|
+| Tab, Maiusc+Tab | il controllo dopo, quello prima: il pulsante, poi le righe nell'ordine di §8.2 (prima tutta la colonna di sinistra, poi la destra); dopo l'ultimo si torna al primo |
+| Spazio, Invio | usa il controllo scelto |
+| Esc | com'è oggi: chiude la finestra |
+
+Si passa anche sulle righe disattivate, perché il motivo si possa leggere; Spazio lì non fa nulla. Il controllo scelto ha un
+**anello** `text-1` di 2 punti staccato di 2 (mai solo un colore) e la pagina scorre per mostrarlo. L'anello compare al primo
+Tab e sparisce con un clic o quando il puntatore esce.
+
+**Le anteprime** (M23.1, tre temi, inglese e italiano, da guardare prima di costruire):
+[`settings-features`](mockups/previews/README.md#settings) (prima e dopo), `settings-features-top`, `-middle`, `-end` (tutta la
+pagina in due colonne, in tre pezzi) e `settings-features-off` (gli interruttori che non si possono usare).
+
+**I testi nuovi**: 69 chiavi, le 29 qui sotto, `CMD_FEATURE_OFF` e le 39 descrizioni. `{0}` è un `%s`. Fino a M23.3 stanno in
+`tools/mockup_features.py`, da cui vengono le due tabelle.
+
+| Chiave | `enUS` | `itIT` |
+|---|---|---|
+| `PAGE_FEATURES` | *Features* | *Funzioni* |
+| `FEATURES_INTRO` | *Turn off what you do not want: it stops reading, showing and writing. Nothing you saved is deleted.* | *Spegni quello che non vuoi: smette di leggere, mostrare e scrivere. Nulla di ciò che hai salvato si cancella.* |
+| `FEATURES_PROFILE` | *Kept in the active profile ({0}): alerts, Coach and advice, other mobs, heatmap. The others are the same for every role.* | *Nel profilo attivo ({0}): avvisi, Coach e consigli, altri mob, heatmap. Le altre valgono per ogni ruolo.* |
+| `FEATURES_ALL` | *Turn on all but the optional* | *Accendi tutte tranne le facoltative* |
+| `FEATURES_ALL_CONFIRM` | *Click again to turn them on* | *Clicca ancora per accenderle* |
+| `FEATURES_ALL_NOTE` | *The optional ones stay as you left them. The message other players read is only ever turned on by you.* | *Le facoltative restano come le hai lasciate. Il messaggio che leggono gli altri lo accendi solo tu.* |
+| `FEATURE_OPTIONAL` | *Optional · {0}* | *Facoltativa · {0}* |
+| `FEATURES_MONITOR` | *Monitor and alerts* | *Monitor e avvisi* |
+| `FEATURES_COACH` | *Coach and advice* | *Coach e consigli* |
+| `FEATURES_RECORDING` | *Recording and analysis* | *Registrazione e analisi* |
+| `FEATURES_MOBS` | *Other mobs* | *Altri mob* |
+| `FEATURES_PLATES` | *Nameplates (Plateswarden)* | *Targhe (Plateswarden)* |
+| `FEATURES_VIGIL` | *Comforts (Vigilwarden)* | *Comodità (Vigilwarden)* |
+| `WHY_OFF_VERSION` | *Not available in this version.* | *Non disponibile in questa versione.* |
+| `WHY_OFF_MODULE` | *{0} is not loaded.* | *{0} non è caricato.* |
+| `WHY_OFF_FIRST` | *Turn on first: {0}.* | *Prima accendi: {0}.* |
+| `WHY_OFF_FEATURE` | *Off in the Features page: {0}.* | *Spenta nella pagina Funzioni: {0}.* |
+| `FEATURE_MONITOR` | *Threat Monitor window* | *Finestra del Monitor* |
+| `FEATURE_SIGNALS` | *Role signals* | *Segnali di ruolo* |
+| `FEATURE_COACHPET` | *Pet signals* | *Segnali del famiglio* |
+| `FEATURE_COACHFLEE` | *Signal: may flee* | *Segnale: potrebbe fuggire* |
+| `FEATURE_REPORTS` | *Reports tab* | *Scheda Report* |
+| `FEATURE_AGGROLOST` | *Aggro lost cards* | *Card Aggro perso* |
+| `FEATURE_TIMELINE` | *Timeline* | *Cronologia* |
+| `FEATURE_REPLAY` | *Threat Replay* | *Replay della threat* |
+| `FEATURE_ANALYTICS` | *Analytics* | *Analytics* |
+| `FEATURE_EXPORT` | *Export* | *Esportazione* |
+| `FEATURE_TIMETOPULL` | *Time to pull* | *Tempo al pull* |
+| `FEATURE_PLATETHREAT` | *Your threat on the nameplates* | *La tua threat sulle targhe* |
+
+| Chiave | `enUS` | `itIT` |
+|---|---|---|
+| `FEATURE_MONITOR_NOTE` | *The threat list. Without it the alert message and the Coach's strip have no place to show.* | *L'elenco della threat. Senza, il messaggio degli avvisi e la striscia del Coach non hanno dove mostrarsi.* |
+| `FEATURE_MINIMAL_NOTE` | *Tabs, list header and footer step aside during a fight.* | *Schede, intestazione dell'elenco e piede si fanno da parte durante uno scontro.* |
+| `FEATURE_HEATROWS_NOTE` | *A light tint of its state on each row.* | *Una tinta leggera del suo stato su ogni riga.* |
+| `FEATURE_HEATRAID_NOTE` | *a mark over the game's own frames of who is at risk.* | *un segno sopra i riquadri del gioco di chi è a rischio.* |
+| `FEATURE_ALERTS_NOTE` | *A message, an effect or a sound when the threat gets dangerous.* | *Un messaggio, un effetto o un suono quando la threat diventa pericolosa.* |
+| `FEATURE_COACH_NOTE` | *One short advice for your role, with its reason.* | *Un consiglio breve per il tuo ruolo, con il suo motivo.* |
+| `FEATURE_SIGNALS_NOTE` | *Another mob about to change hands, high threat on several, threat drops.* | *Un altro mob che può cambiare di mano, threat alta su più mob, cali di threat.* |
+| `FEATURE_COACHPET_NOTE` | *Your pet may have pulled, or a mob is on it.* | *Il tuo famiglio potrebbe aver attaccato da solo, o un mob è su di lui.* |
+| `FEATURE_COACHFLEE_NOTE` | *A humanoid with little health may run for help.* | *Un umanoide con poca vita potrebbe correre a chiamare aiuto.* |
+| `FEATURE_ADVICE_NOTE` | *The Coach names the ability of your class that helps.* | *Il Coach nomina l'abilità della tua classe che aiuta.* |
+| `FEATURE_TACTICS_NOTE` | *When to interrupt, control or weaken a mob.* | *Quando interrompere, controllare o indebolire un mob.* |
+| `FEATURE_ANNOUNCE_NOTE` | *it writes in your group's chat, where other players read it.* | *scrive nella chat del gruppo, dove la leggono gli altri.* |
+| `FEATURE_RECORDING_NOTE` | *Saves each fight on this computer, for the reports.* | *Salva ogni scontro su questo computer, per i report.* |
+| `FEATURE_REPORTS_NOTE` | *The saved fights one by one. Off, they stay saved.* | *Gli scontri salvati, uno per uno. Se la spegni restano salvati.* |
+| `FEATURE_AGGROLOST_NOTE` | *In a report, how and why a mob changed hands.* | *In un report, come e perché un mob è cambiato di mano.* |
+| `FEATURE_TIMELINE_NOTE` | *The chart of the threat in a fight.* | *Il grafico della threat in uno scontro.* |
+| `FEATURE_REPLAY_NOTE` | *A fight again, second by second.* | *Uno scontro rivisto secondo per secondo.* |
+| `FEATURE_ANALYTICS_NOTE` | *The measures of a fight, and several fights compared.* | *Le misure di uno scontro, e più scontri a confronto.* |
+| `FEATURE_EXPORT_NOTE` | *A fight as text or CSV, for you to copy.* | *Uno scontro come testo o CSV, da copiare.* |
+| `FEATURE_MOBS_NOTE` | *The other mobs of the pull, and which one the group is closest to losing.* | *Gli altri mob del pull, e quale il gruppo rischia di più di perdere.* |
+| `FEATURE_MOBWINDOW_NOTE` | *the other mobs in a window of their own, for this character.* | *gli altri mob in una finestra tutta loro, per questo personaggio.* |
+| `FEATURE_TIMETOPULL_NOTE` | *In how long someone may take a mob, if the trend continues.* | *Tra quanto qualcuno può prendere un mob, se la tendenza continua.* |
+| `FEATURE_PREAGGRO_NOTE` | *how many enemies stand near before a pull.* | *quanti nemici ci sono vicino prima di un pull.* |
+| `FEATURE_PLATES_NOTE` | *The addon's nameplates in place of the game's.* | *Le targhe dell'addon al posto di quelle del gioco.* |
+| `FEATURE_PLATETHREAT_NOTE` | *The state and the percentage beside each enemy.* | *Lo stato e la percentuale accanto a ogni nemico.* |
+| `FEATURE_PLATEADVICE_NOTE` | *The Coach's short advice on each plate in Warning or Danger.* | *Il consiglio breve del Coach su ogni targa in Attenzione o Pericolo.* |
+| `FEATURE_CALLICONS_NOTE` | *On a mob taken from the tank: the same icon for everyone.* | *Su un mob preso al tank: la stessa icona per tutti.* |
+| `FEATURE_CALLICONSWINDOW_NOTE` | *The same icons in the list of the other mobs.* | *Le stesse icone nell'elenco degli altri mob.* |
+| `FEATURE_VIGILMARK_NOTE` | *on the plate of the enemy that seems closest to attacking.* | *sulla targa del nemico che sembra più vicino ad attaccare.* |
+| `FEATURE_VIGIL_NOTE` | *The module of all the comforts below.* | *Il modulo di tutte le comodità qui sotto.* |
+| `FEATURE_EXPLAIN_NOTE` | *The tooltip of a disabled setting says why it is.* | *Il tooltip di un'impostazione disattivata dice perché lo è.* |
+| `FEATURE_CURSOR_NOTE` | *your percentage beside the pointer, in a fight.* | *la tua percentuale accanto al puntatore, in uno scontro.* |
+| `FEATURE_FLASH_NOTE` | *in the taskbar, never on the screen.* | *nella barra delle applicazioni, mai sullo schermo.* |
+| `FEATURE_NEAR_NOTE` | *out of combat, who may notice you if you go closer (estimated).* | *fuori dal combattimento, chi può notarti se ti avvicini (stimato).* |
+| `FEATURE_REST_NOTE` | *More careful while you are away or stand still.* | *Più prudente mentre sei assente o fermo.* |
+| `FEATURE_CLICK_NOTE` | *In the list of the near enemies.* | *Nell'elenco dei nemici vicini.* |
+| `FEATURE_DIRECTION_NOTE` | *an arc on the screen; it is a guess.* | *un arco sullo schermo; è un'ipotesi.* |
+| `FEATURE_GROUP_NOTE` | *on the game's own party and raid frames.* | *sui riquadri del gruppo e del raid del gioco.* |
+| `FEATURE_POOL_NOTE` | *when hits look like a pool on the ground; it is a guess.* | *quando i colpi sembrano di una pozza a terra; è un'ipotesi.* |
+
+### 8.8 I budget, nessuno alzato
+
+Misurati il 2026-12-15 su un prototipo poi buttato (chiavi, `FeatureToggles`, pagina con 39 righe), con gli stessi test di
+`Tests/long/`. Istruzioni Lua in un fotogramma.
+
+| Che cosa | Limite | Oggi | Con le chiavi e la pagina |
+|---|---|---|---|
+| *Reset settings* dal pulsante, caso peggiore | 880 000 | 721 000 | **751 000** con le dodici chiavi cambiate (737 000 ferme) |
+| Le targhe accese con 40 mob | 440 000 | 438 900 | **438 900** |
+| Aprire le Impostazioni la prima volta, **tutti** gli interruttori accesi | 1 000 000 | **902 400** (i test ne misurano 755 000: non li accendono tutti) | 903 200 con la pagina a parte; *1 202 900* con una card |
+| Aprire *Funzioni* la prima volta, ridisegnarla, un interruttore | 1 000 000 | — | 251 200, 38 800, 40 700 |
+| Un cambio di profilo con le Impostazioni aperte e molte differenze, 40 targhe | 1 000 000 | **1 499 200** | 1 933 900; **754 900** in un solo lotto |
+| Il pulsante, tutto in un fotogramma, in un raid con 40 targhe | 1 000 000 | — | *2 390 000* |
+| Il pulsante, una funzione per fotogramma | 1 000 000 | — | 28 fotogrammi, il peggiore 450 200 (`tactics`; `plates` 309 500) |
+| La memoria con ogni finestra aperta | 24 600 KB | 19 639 KB | circa 1 083 KB in più, solo se la pagina si apre |
+
+**Come ci sta ogni step.** Restano 129 000 istruzioni a *Reset settings*. Traguardi, non limiti nuovi:
+
+| Dopo | *Reset settings* al più | Come |
+|---|---|---|
+| M23.2 | 745 000 | solo chiavi e dati; nessun ascoltatore che ridisegna |
+| M23.3 | 760 000 | la pagina nascosta non si ridisegna; passa da `View.RefreshAll` |
+| M23.4 | 800 000 | ciò che si riaccende lo fa una volta, all'ultima chiave del lotto (`not Config.more`) |
+| M23.4b | 820 000 | le viste dei report si ridisegnano solo se visibili |
+| M23.5 | 840 000 | `plates.enabled` non guadagna ascoltatori |
+
+- **Le targhe hanno 1 100 istruzioni di margine.** Nessuno step aggiunge lavoro quando `plates.enabled` cambia:
+  `FeatureToggles` **non ascolta** il Bus (§8.9) e `features.plateThreat` si legge solo nella porta di `PlateThreat`, mai
+  per targa.
+- **Il cambio di profilo supera già oggi il limite** (`v0.22.0`): `Profiles.apply` scrive una chiave alla volta e la pagina
+  si ridisegna a ogni chiave, 107 200 istruzioni l'una. Nessun test lo misurava. Le chiavi nuove lo peggiorano, quindi M23.2
+  lo corregge: un solo lotto, con `Config.more` come *Reset settings*.
+- M23.3 aggiunge al test lungo l'apertura delle Impostazioni con **tutti** gli interruttori spediti accesi, e la pagina.
+
+### 8.9 Moduli, eventi e interruttore
+
+- **`Data/FeatureToggles.lua`** (M23.2), dopo tutti gli altri `Data/`, prima di `UI/`: nessun frame, nessun evento, nessun
+  ascoltatore. La tabella di §8.2 come dati, e:
+
+| Funzione | Che cosa risponde |
+|---|---|
+| `LIST`, `Get(id)` | le righe in ordine: `id`, `group`, `path`, `labelKey`, `noteKey`, `switch`, `module`, `needs`, `optional` |
+| `Wanted(id)` | la scelta salvata, o il suo predefinito |
+| `Why(id)` | `nil`, o la chiave del motivo e il nome da metterci (§8.6) |
+| `IsOn(id)` | `Wanted` e nessun `Why`: la funzione lavora |
+| `AnyOn(ids)` | almeno una lavora (§8.5, infrastruttura) |
+| `Set(id, on)` | scrive la chiave con `Config:Set`; rifiuta una funzione che non si può usare |
+| `TurnOnStandard(done)` | il pulsante: una per fotogramma, mai una facoltativa |
+
+- **Nessun evento del Bus nuovo**: il `FEATURE_TOGGLED` del piano non serve. Ogni modulo ascolta già `CONFIG_CHANGED` per la
+  sua chiave, e un secondo segnale per lo stesso fatto costerebbe proprio dove non c'è margine. Una funzione con una chiave
+  nuova ascolta `account.settings.features.<id>` e quelle di ciò di cui ha bisogno.
+- **Mai in un tick**: `Why` cammina sulle dipendenze. Un modulo tiene la risposta in una variabile e la rilegge quando
+  un'impostazione cambia o arriva `CONFIG_LOADED`.
+- **`Features.On` resta dello sviluppatore**: nessun modulo lo scrive. Dove una parte guarda l'interruttore, M23.4 e M23.5
+  aggiungono la scelta del giocatore **accanto**, non al suo posto.
+- **`featuretoggles` spento**: le chiavi `features.*` esistono ma non contano (`IsOn` risponde come se fossero `true`), la
+  pagina non c'è, tutto è come nella `v0.22.0`. Le correzioni dei punti 1–3 di §8.5 e il lotto dei profili valgono comunque:
+  sono errori di oggi.
+- **`/atw debug`**, sezione *Features*: quante lavorano, spente dal giocatore, non disponibili, e l'elenco delle spente con i loro
+  `id`. La prima riga da guardare quando qualcuno scrive che *una cosa non funziona più* (rischio R27).
+
+### 8.10 Test per step
+
+| Step | Test |
+|---|---|
+| M23.2 | `test_feature_toggles.lua`: le 39 righe, gli `id` unici, ogni `path` con una regola in `Config.rules`, ogni interruttore in `Features`, ogni *Prima serve* che esiste e nessun giro; **ogni interruttore dello sviluppatore** ha una riga o è in §8.4 (uno nuovo senza riga fa fallire il test); `Why` in ogni caso e nell'ordine; nessuna chiave doppia per una funzione; `TurnOnStandard` dopo *tutto spento* e dopo *facoltative accese*: le undici com'erano, `announce` mai scritta, nemmeno con il predefinito cambiato nel test. `test_config.lua`: dai dati degli schemi 9, 8 e 7 ogni scelta resta, due caricamenti danno lo stesso, un valore sbagliato torna al predefinito, lo schema resta 9. `test_profiles.lua`: le quattro chiavi nei tre profili, una copia, un reset, un cambio in **un lotto** (un solo ridisegno). `test_features.lua`, `test_diagnostics.lua`. Lungo: *Reset settings* con le dodici chiavi cambiate; un cambio di profilo con tutto diverso, 40 targhe e le Impostazioni aperte, al più `FRAME` |
+| M23.3 | `test_features_page.lua`: una riga per funzione, nell'ordine; un clic nella pagina si vede nella card e viceversa; ogni motivo; *non disponibile* si mostra spento; il pulsante con due clic; la pagina ricordata, e con l'interruttore spento; sola lettura. `test_settings_why.lua` (i controlli registrati passano da 54 a 94: 39 righe e il pulsante), `test_ui_texts.lua`, `test_locales.lua`, `tools/check_fonts.py`. Lungo: aprire Impostazioni e *Funzioni* con tutto acceso; `test_memory.lua` |
+| M23.3b | `test_features_keys.lua`: ordine, giro, Spazio, righe disattivate, scorrimento, tasti lasciati al gioco, niente in combattimento, senza puntatore o senza `SetPropagateKeyboardInput` |
+| M23.4 | `test_feature_off.lua`, un caso per riga: nessun evento suo, nessun tick, nessun frame, nessuna lettura e nessuna scrittura; riaccesa lavora come prima, anche in combattimento; i punti 1–3 di §8.5; la finestra del Monitor spenta con la registrazione accesa, che registra ancora |
+| M23.4b | lo stesso file per `reports`, `aggroLost`, `timeline`, `replay`, `analytics`, `export`: le registrazioni restano identiche byte per byte, un replay aperto si chiude, i comandi e il menu rispondono `CMD_FEATURE_OFF` |
+| M23.5 | lo stesso file per targhe e Vigilwarden; le targhe del gioco tornano subito; **tutto spento: i 10 eventi di §8.5 e nessun tick**; i moduli non caricati; `turnOn` al più 440 000 |
+
+### 8.11 Che cosa aspetta il gioco
+
+- Se Tab e Spazio arrivano alla finestra e gli altri tasti passano al gioco (`SetPropagateKeyboardInput`).
+- Accendere e spegnere le targhe e i pulsanti di `click` durante uno scontro, con la protezione vera del client.
+- Quanto dura davvero il pulsante, e quanto pesa un addon quasi tutto spento (P10).
+
+Le righe vanno nella checklist di M23 (M23.6), che si esegue sulla `v0.23.0`.

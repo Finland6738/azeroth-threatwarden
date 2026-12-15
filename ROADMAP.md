@@ -14,9 +14,11 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
 - **Built and switched off:** the time to pull per mob (M11, `timetopull`), the pre-aggro count (M13, `preaggro`) and
   the Coach's *may flee* tip (M20, `coachflee`, until probe check P16).
 - **Next:** M24, then M23, both in `v0.23.0`. **M24** (the crowd control announcement and the ground pool alert, approved on
-  2026-12-14) is being built **before** M23, whose card lists every function: the announcement is done, data, chat and card,
+  2026-12-14) was built **before** M23, whose page lists every function: the announcement is done, data, chat and card,
   switched off (M24.3–M24.4), and so is the pool alert, data, window and card (M24.5–M24.6); its
-  [in-game checklist](docs/checklists/M24.md) is written (M24.7), so M24 is complete and M23 is next. M20–M22 were
+  [in-game checklist](docs/checklists/M24.md) is written (M24.7), so M24 is complete. M23 is specified
+  (M23.1, [ADR 0034](docs/adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)), with previews and three questions for
+  the owner ([SPEC-09 Q157–Q159](docs/specs/SPEC-09-risks-open-questions.md)); M23.2 is next. M20–M22 were
   the ideas of issues #206–#217 with the new companion module *Vigilwarden*
   ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M23 a Settings switch for every
   feature. The three releases have the owner's go-ahead: each `M<N>.R` runs when its milestone's steps are done
@@ -56,7 +58,7 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M20 – Comfort and Coach](docs/roadmap/M20-comfort-and-coach.md)** | `step/m20-…` | Two Coach signals in the core (a humanoid at low health *may flee*, the pet's lines) and the new companion module **Vigilwarden** ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)): disabled settings say why, your threat near the cursor, the game icon flashing on critical alerts ([#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#210](https://github.com/Finland6738/azeroth-threatwarden/issues/210), [#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211), [#214](https://github.com/Finland6738/azeroth-threatwarden/issues/214), [#216](https://github.com/Finland6738/azeroth-threatwarden/issues/216)) | Vigilwarden can be unticked, and nothing it shows invents data | `v0.21.0` (with M21) |
 | **[M21 – Vigilwarden: proximity](docs/roadmap/M21-vigilwarden-proximity.md)** | `step/m21-…` | A **distance band** to enemies from the game's range answers in the core (detected, never a number or a position; probe P19); in Vigilwarden the hostile mobs near their **estimated** aggro radius (*Careful*, *May pull*), a mark on the worst one's plate, the rest guard, the ghost line, click to target ([#206](https://github.com/Finland6738/azeroth-threatwarden/issues/206)–[#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#212](https://github.com/Finland6738/azeroth-threatwarden/issues/212), [#213](https://github.com/Finland6738/azeroth-threatwarden/issues/213)) | every band from the game's answers, nothing asked in combat that the game blocks, never *safe* | `v0.21.0` |
 | **[M22 – Vigilwarden: direction and group](docs/roadmap/M22-vigilwarden-direction-and-group.md)** | `step/m22-…` | **Feasibility first** (done, M22.1): a hint when a mob near its aggro radius is *behind the camera* (a hypothesis; left, right and ahead are **not feasible**), and the band of group members on their frames (probe P20; [#207](https://github.com/Finland6738/azeroth-threatwarden/issues/207), [#217](https://github.com/Finland6738/azeroth-threatwarden/issues/217)) | a hint from the game's answers, or a documented *not feasible* | `v0.22.0` |
-| **[M23 – The player chooses the features](docs/roadmap/M23-feature-toggles.md)** | `step/m23-…` | A *Features* card in Settings with one on/off switch per player-facing feature, old and new; separate from the developer switches; off means no events and no cost; per profile, with a migration ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)) | every feature can be turned off and costs nothing while off | `v0.23.0` (planned, after M24) |
+| **[M23 – The player chooses the features](docs/roadmap/M23-feature-toggles.md)** | `step/m23-…` | Specified (M23.1): a *Features* page in Settings with one on/off switch for each of the 39 player-facing features, old and new; separate from the developer switches; off means no events and no cost; each choice saved where that feature's settings already are; nothing optional turns itself on ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)) | every feature can be turned off and costs nothing while off | `v0.23.0` (planned, after M24) |
 | **[M24 – Crowd control announcement and ground pool alert](docs/roadmap/M24-cc-announcement-and-pool-alert.md)** | `step/m24-…` | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers, off by default ([ADR 0033](docs/adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)), with the type, the health and the time only where the game lets them be read (today it hides all three); in Vigilwarden a movable *MOVE!* window when hits follow one another like those of a ground pool, always a hypothesis | one message for each crowd control and nothing else in chat; the alert never claims to know | with M23 in `v0.23.0` |
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
@@ -87,6 +89,11 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 
 The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
 earlier one.
+
+**2026-12-15 (M23 specified):** not an owner's decision: the specification step changed the plan after measuring it. A page
+instead of a card (the card would go over the frame budget), no new account schema, and two more steps, M23.3b (the
+keyboard) and M23.4b (the Reports family). What is the owner's to decide is in SPEC-09 Q157–Q159, each with a proposed
+answer that is applied until then.
 
 **2026-12-14 (two more functions):** the owner approved a chat message to the group when the player suffers a crowd control
 ([ADR 0033](docs/adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md), the only exception to *nothing in

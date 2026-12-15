@@ -1876,7 +1876,7 @@ Si aggiungono a §2.4, §8.6 e §10.6; le prova `test_coach_wording.lua` in **og
   Con `coachflee` acceso e `Abilities.CREATURE` vuota Y1 non vale mai e la vita non si legge.
 - **Impostazioni**: **nessuna nuova** in M20.2. Le righe seguono *Threat Coach* (`settings.coach.enabled`); Y3 anche
   `settings.alerts.pet`; lo strumento di Y1 i consigli tattici. L'interruttore del giocatore per ciascuna arriva con la
-  card *Features* (SPEC-03 §8, FT-01).
+  pagina *Features* (SPEC-03 §8, FT-01).
 - **Registrazione** (SPEC-05 §1.4, SPEC-02 §4.3): l'evento `H` prende tre codici nuovi, `M` Y1, `N` Y2, `O` Y3
   (`Session.RULE_CODE`), con la categoria (`h`, `h`, `d`) e il genere dello strumento (`c-` per Y1). Nessuno schema
   nuovo; una versione precedente legge un codice che non conosce come regola senza nome, come con M12. Mai il mob.

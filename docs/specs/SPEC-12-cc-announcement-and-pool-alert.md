@@ -6,7 +6,7 @@
 - Origine: due funzioni approvate dal proprietario il 2026-12-14 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)
   D71). Le sue decisioni sono in §0 e non si riaprono; ciò che resta da chiedergli è in
   [SPEC-09 Q154–Q156](SPEC-09-risks-open-questions.md), rischio R26.
-- Milestone: [M24](../roadmap/M24-cc-announcement-and-pool-alert.md), **costruita prima di M23** perché la card *Features*
+- Milestone: [M24](../roadmap/M24-cc-announcement-and-pool-alert.md), **costruita prima di M23** perché la pagina *Features*
   di M23 elenchi anche queste due; nessun rilascio suo: escono con M23 nella `v0.23.0`.
 - ADR: [0033](../adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md) (il messaggio in chat),
   [0001](../adr/0001-local-only-addon-no-network.md), [0003](../adr/0003-data-reliability-categories.md),
@@ -460,7 +460,7 @@ esistono comunque. L'annuncio non dipende né dagli avvisi né dal Coach.
 
 | Budget | Oggi | Che cosa aggiunge M24 |
 |---|---|---|
-| *Reset settings* con il replay aperto (ARC-07) | **721 000** di **880 000**, il suo limite (M24.6, con la finestra dell'allarme; 712 000 in M24.5, con le quattro chiavi di M24 cambiate; 704 000 in M24.3, 700 000 in M24.2, prima 977 000, e 1 191 000 dal pulsante) | quattro chiavi nuove, due in M24.3 e due in M24.5, e poi quelle di M23; il limite non si alza |
+| *Reset settings* con il replay aperto (ARC-07) | **721 000** di **880 000**, il suo limite (M24.6, con la finestra dell'allarme; 712 000 in M24.5, con le quattro chiavi di M24 cambiate; 704 000 in M24.3, 700 000 in M24.2, prima 977 000, e 1 191 000 dal pulsante) | quattro chiavi nuove, due in M24.3 e due in M24.5; le dodici di M23 e la sua pagina lo portano a 751 000, misurato in M23.1 ([SPEC-03 §8.8](SPEC-03-threat-monitor-ui.md#88-i-budget-nessuno-alzato)); il limite non si alza |
 | le targhe accese con 40 mob | 439 000 di 440 000 | **nulla**: nessun pezzo di M24 ascolta le targhe, e nessuno step di M24 tocca il loro codice |
 | un tick del monitor ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)) | — | nulla |
 

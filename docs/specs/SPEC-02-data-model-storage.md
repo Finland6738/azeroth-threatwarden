@@ -713,6 +713,38 @@ le sue, anche con l'interruttore spento, e solo dopo che M24.2 ha abbassato il c
 
 - Non si salvano: i controlli subìti, i messaggi mandati, i colpi, le scuole, lo sblocco della finestra.
 
+### 3.26 Le chiavi delle funzioni (M23)
+
+Fissate in **M23.1** ([SPEC-03 §8.2 e §8.3](SPEC-03-threat-monitor-ui.md#82-lelenco),
+[ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)), da scrivere **tutte** in **M23.2**, anche con
+l'interruttore `featuretoggles` spento. Solo per le dodici funzioni che non avevano una chiave loro: le altre ventisette
+usano quella di oggi, nel posto di oggi. I predefiniti in `Config.FEATURE_DEFAULTS`.
+
+| Percorso | Tipo | Predefinito | Nei profili | Uso |
+|---|---|---|---|---|
+| `settings.features` | tabella | `{}` | gruppo `features` | |
+| `settings.features.monitor` | booleano | `true` | no | la finestra del Monitor |
+| `settings.features.signals` | booleano | `true` | **sì** | i segnali di ruolo del Coach (T8, T9, D6, D7) |
+| `settings.features.coachPet` | booleano | `true` | **sì** | i segnali del famiglio (Y2, Y3) |
+| `settings.features.coachFlee` | booleano | `true` | **sì** | *potrebbe fuggire* (Y1) |
+| `settings.features.timeToPull` | booleano | `true` | **sì** | il tempo al pull |
+| `settings.features.reports` | booleano | `true` | no | la scheda Reports |
+| `settings.features.aggroLost` | booleano | `true` | no | le card *Aggro perso* |
+| `settings.features.timeline` | booleano | `true` | no | la timeline |
+| `settings.features.replay` | booleano | `true` | no | il replay |
+| `settings.features.analytics` | booleano | `true` | no | Analytics |
+| `settings.features.export` | booleano | `true` | no | l'esportazione |
+| `settings.features.plateThreat` | booleano | `true` | no | la threat sulle targhe |
+
+- **Nessuno schema nuovo** (resta 9), come §3.14–§3.25: solo chiavi nuove, nessun valore nuovo di enumerazioni salvate
+  nell'account. I predefiniti le aggiungono alle impostazioni e ai tre profili già salvati e **nessuna scelta salvata cambia**:
+  il test parte dai dati degli schemi 9, 8 e 7 e carica due volte (DAT-20). Uno schema 10 metterebbe in sola lettura chi torna
+  alla `v0.22.0` (DAT-21) senza proteggere nulla: quella versione lascia stare le chiavi che non conosce (§3.4, punto 7).
+- I tre preset hanno `true` per le quattro chiavi dei profili.
+- `char.ui.lastPage` accetta anche `features` (`Config.PAGES`, M23.3), senza schema nuovo del personaggio: una versione
+  precedente la riporta a `settings`, e non è una scelta che si perde.
+- Non si salvano: perché una funzione non si può usare, quante sono accese, a che punto è il pulsante.
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione

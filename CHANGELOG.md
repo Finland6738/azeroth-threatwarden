@@ -93,6 +93,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Documentation
 
+- M23.1: the specification of **the player's feature switches**
+  ([SPEC-03 §8](docs/specs/SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23),
+  [ADR 0034](docs/adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)): a *Features* page in Settings with one
+  switch for each of 39 functions, what each one stops when it is off, why a switch cannot be used, and a button that turns
+  on everything but the optional ones, never the message other players read. Found on the way, to be fixed by M23.2–M23.5:
+  a switch of role profile with Settings open can do more work in one frame than the limit allows, and a few game events
+  stay registered with the recording or the Coach off. Thirty design previews with a before and an after; questions
+  Q157–Q159. The plan of M23 has two more steps. No code of the addon changed.
 - M24.1: **specification of the crowd control announcement and of the ground pool alert** (SPEC-12, milestone M24, built
   before M23 and released with it). The announcement is one chat message to the party or raid for each crowd control the
   player suffers, off by default, the only text the addon may ever write where others read it (ADR 0033, which amends

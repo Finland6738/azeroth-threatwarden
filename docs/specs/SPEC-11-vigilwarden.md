@@ -504,9 +504,10 @@ con i loro tooltip).
 Dove una frase nomina una card o una scelta, M20.4 usa la parola che quella chiave ha già nel file della lingua. I tre
 esempi del piano (*Needs the game's enemy nameplates*, *Only with the Compact look*, *Plateswarden is not loaded*) non
 corrispondono a nessun controllo disattivato di oggi. *M21.1*: nessun controllo di M21 dipende dalle targhe del gioco
-accese (lo dice il pannello, §6.7), quindi quella chiave non serve; i motivi nuovi di M21 sono in §6.7. *Turned off in
-this version* e quella dei moduli M23 con la card *Features*
-([SPEC-03 §8](SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23)), che usa gli stessi motivi.
+accese (lo dice il pannello, §6.7), quindi quella chiave non serve; i motivi nuovi di M21 sono in §6.7. *Non c'è in
+questa versione* e *il modulo non è caricato* li aggiunge M23 con la pagina *Features*
+([SPEC-03 §8.6](SPEC-03-threat-monitor-ui.md#86-perché-un-interruttore-non-si-può-usare)), che li scrive nella riga stessa; i suoi
+interruttori si registrano qui come gli altri, e la loro frase viene da `FeatureToggles.Why`.
 
 **Il test** (`test_settings_why.lua`) cammina su ogni identificativo registrato, lo disattiva in ognuno dei modi della
 tabella e controlla il motivo, la chiave in ogni lingua spedita e che nessun controllo disattivato di una card ne sia
