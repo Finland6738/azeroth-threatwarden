@@ -36,9 +36,9 @@ describe("Vigilwarden joins the core (SPEC-11 §3.2)", function()
 
 	it("loads after Plateswarden, joins the core's namespace once and registers its view", function()
 		eq(#Mock.errors, 0)
-		eq(moduleFiles(), 10, "Module.lua and the nine files of UI/: Vigil, SettingsWhy, CursorThreat, AlertFlash, VigilPanel, RestGuard, VigilTarget, "
-			.. "BehindHint, GroupRange")
-		eq(Mock.loadedFiles[#Mock.loadedFiles], MODULE .. "/UI/GroupRange.lua")
+		eq(moduleFiles(), 11, "Module.lua and the ten files of UI/: Vigil, SettingsWhy, CursorThreat, AlertFlash, VigilPanel, RestGuard, VigilTarget, "
+			.. "BehindHint, GroupRange, PoolAlert")
+		eq(Mock.loadedFiles[#Mock.loadedFiles], MODULE .. "/UI/PoolAlert.lua")
 		truthy(Mock.moduleNs[MODULE].ns == Mock.ns, "the core's private namespace, kept in the module's own table")
 		eq(Mock.ns.moduleState[MODULE], "joined")
 		truthy(V().view ~= nil and V().view == Mock.moduleNs[MODULE].view)
@@ -50,12 +50,12 @@ describe("Vigilwarden joins the core (SPEC-11 §3.2)", function()
 		eq(V().MODULE_TITLE, TITLE)
 	end)
 
-	it("speaks version 3 of the interface and is under the switch `vigilwarden`", function()
-		eq(V().MODULE_API, 3)
-		eq(Mock.ns.MODULES[MODULE], 3)
-		eq(Mock.ns.MODULES[PLATES], 3, "Plateswarden's interface is its own: 3 since M21.6, Vigilwarden's did not change")
+	it("speaks version 4 of the interface and is under the switch `vigilwarden`", function()
+		eq(V().MODULE_API, 4)
+		eq(Mock.ns.MODULES[MODULE], 4)
+		eq(Mock.ns.MODULES[PLATES], 3, "Plateswarden's interface is its own: 3 since M21.6, Vigilwarden's changes do not touch it")
 		eq(Mock.ns.MODULE_SWITCH[MODULE], "vigilwarden")
-		contains(Mock.ReadSource(MODULE .. "/Module.lua"), "local API = 3")
+		contains(Mock.ReadSource(MODULE .. "/Module.lua"), "local API = 4")
 	end)
 
 	it("refuses a second join and a second view", function()
@@ -92,7 +92,7 @@ describe("the parts of Vigilwarden (SPEC-11 §3.2, VW-08)", function()
 	-- the parts' own switches off, so that only the part a test makes is there
 	before_boot(function(M)
 		M.features = { vigilwarden = true, explain = false, cursorthreat = false, alertflash = false, proximity = false,
-			restguard = false, clicktarget = false, direction = false, groupdistance = false }
+			restguard = false, clicktarget = false, direction = false, groupdistance = false, poolalert = false }
 	end)
 
 	local log
@@ -110,9 +110,13 @@ describe("the parts of Vigilwarden (SPEC-11 §3.2, VW-08)", function()
 		real.Start, real.Stop, real.DebugLines = fake.Start, fake.Stop, fake.DebugLines
 	end
 
-	it("has explain, cursor, flash (M20), proximity (M21.5), rest (M21.7), click (M21.8), direction (M22.3) and group "
-		.. "(M22.4), each under its own switch", function()
-		eq(#V().PARTS, 8)
+	it("has explain, cursor, flash (M20), proximity (M21.5), rest (M21.7), click (M21.8), direction (M22.3), group "
+		.. "(M22.4) and pool (M24.6), each under its own switch", function()
+		eq(#V().PARTS, 9)
+		eq(V().PARTS[9].id, "pool")
+		eq(V().PARTS[9].switch, "poolalert")
+		isNil(V().PARTS[9].needs, "it needs neither the range bands nor the plates")
+		isNil(V().PARTS[9].after)
 		eq(V().PARTS[8].id, "group")
 		eq(V().PARTS[8].switch, "groupdistance")
 		deepEq(V().PARTS[8].needs, { "rangebands" })
@@ -190,7 +194,7 @@ describe("Vigilwarden with its switch off (SPEC-11 §3.4)", function()
 	it("is refused: none of its files does anything and the state says `off`", function()
 		eq(Mock.ns.Features.On("vigilwarden"), false)
 		eq(#Mock.errors, 0)
-		eq(moduleFiles(), 10, "loaded by the client")
+		eq(moduleFiles(), 11, "loaded by the client")
 		isNil(Mock.moduleNs[MODULE].ns)
 		isNil(Mock.moduleNs[MODULE].view)
 		eq(Mock.ns.moduleState[MODULE], "off")
@@ -231,7 +235,7 @@ describe("a Vigilwarden of another version (ADR 0026)", function()
 
 	it("is refused: none of its files runs", function()
 		eq(#Mock.errors, 0)
-		eq(moduleFiles(), 10, "loaded by the client")
+		eq(moduleFiles(), 11, "loaded by the client")
 		isNil(Mock.moduleNs[MODULE].ns)
 		eq(Mock.ns.moduleState[MODULE], "version")
 		eq(V().Module(), "version")

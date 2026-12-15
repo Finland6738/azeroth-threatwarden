@@ -12,8 +12,8 @@ and none where the chat is closed, and one alert for each run of hits; no secret
 else ever reaches the chat; with the options or the switches off neither costs anything. No budget is raised.
 
 *State (2026-12-14): specified (M24.1); *Reset settings* cheaper (M24.2); the announcement's data and chat built behind
-`ccannounce`, off (M24.3), and its card (M24.4); the pool alert's data built behind `poolalert`, off (M24.5). The alert's
-window and card are not built.*
+`ccannounce`, off (M24.3), and its card (M24.4); the pool alert's data built behind `poolalert`, off (M24.5), and its
+window and card (M24.6). Only the in-game checklist (M24.7) is left.*
 
 | Part | Verdict of M24.1 |
 |---|---|
@@ -158,12 +158,18 @@ before), and every step that adds a setting keeps it. Turning the plates on with
   `tools/make_media.py` with their origin; locale keys in the 25 languages; the wiki page *Vigilwarden*; the previews from
   the real files.
 - Done when:
-  - [ ] The window says *may* and *hypothesis* in every form, never uses a state colour, takes no click while locked, moves
+  - [x] The window says *may* and *hypothesis* in every form, never uses a state colour, takes no click while locked, moves
     with mouse and keyboard, stays on the screen in three sizes, and stands still with the animations off; the word fits in
     every language; *Reset settings* stays under the limit of M24.2.
 - Tests: `test_pool_alert.lua` and the additions of SPEC-12 §3.3.
 - Real client: the window in a pool, in the three themes and with each palette; moving it with the mouse and the keys; the
   three sizes at two interface scales; a fight that starts while it is unlocked.
+- *Done (2026-12-15):* `UI/PoolAlert.lua` in Vigilwarden (module interface 4), the group on the *Vigilwarden* card, seven
+  school icons, 22 keys in the 25 languages, `tools/check_fonts.py` measuring the texts with the real fonts. The first draw,
+  which builds the window, costs 5 814 instructions of the addon's own code and every later event at most 2 024 (limit
+  6 000). *MOVE!* and *hypothesis* in every form; in *Hits stopped* the line under the word states the fact, so it has no
+  *may* (the approved model; SPEC-12 PW-01). *Reset settings* 721 000 of 880 000. `poolalert` stays off. Nothing verified
+  in the game.
 
 ### M24.7 — In-game checklist M24
 - Branch: `step/m24-7-checklist`

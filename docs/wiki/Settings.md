@@ -323,6 +323,19 @@ When the module is unticked in the game's *AddOns* list, the card only says how 
 | Height on the screen | how far below the middle that arc stands | -320 to -80 | -180 |
 | Distance band of group members | a [label on the game's group frames](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-distance-of-group-members) | on / off | off |
 | Also as damage dealer | the labels for that role too; without it, healers and tanks only | on / off | off |
+| Alert: damage under your feet | a [visual alert](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-alert-for-damage-under-your-feet) when hits of one magic school follow one another, a guess (not available yet) | on / off | off |
+| Size | how big the alert's window is | Small, Medium, Large | Medium |
+
+> **Not available yet.** The last two rows, and the buttons below, are switched off in the released versions. They arrive
+> with `v0.23.0`, off by default.
+
+Below the size, two buttons move the alert's window: *Move the window* (then *Lock here*) and *Starting position*. Both are
+greyed out while the alert is off and during a fight; *Move the window* also while Vigilwarden is off. When the game hides
+your hits, or does not offer them, a line under the switch says so.
+
+![The end of the Vigilwarden card with the pool alert, theme Nebula](../specs/mockups/previews/settings-pool-nebula.webp)
+
+*Design preview, not a screenshot.*
 
 ## Alerts
 

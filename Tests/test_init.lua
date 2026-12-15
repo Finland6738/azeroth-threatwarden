@@ -97,6 +97,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden_Vigilwarden/UI/VigilTarget.lua",
 			"AzerothThreatwarden_Vigilwarden/UI/BehindHint.lua",
 			"AzerothThreatwarden_Vigilwarden/UI/GroupRange.lua",
+			"AzerothThreatwarden_Vigilwarden/UI/PoolAlert.lua",
 		})
 	end)
 
@@ -109,7 +110,7 @@ describe("loading the addon", function()
 		for _, name in ipairs(Mock.NewGlobals()) do
 			if name:find("^AzerothThreatwardenFont") then fonts = fonts + 1 else names[#names + 1] = name end
 		end
-		eq(fonts, 20)
+		eq(fonts, 25)
 		deepEq(names, {
 			"AzerothThreatwarden", "AzerothThreatwardenCharDB", "AzerothThreatwardenDB", "AzerothThreatwardenWindow",
 			"AzerothThreatwarden_OnAddonCompartmentClick",

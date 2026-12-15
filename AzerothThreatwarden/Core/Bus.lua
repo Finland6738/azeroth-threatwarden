@@ -59,6 +59,8 @@
 --   RANGE_BOOK_CHANGED()            Data/RangeBands.lua (M21.3, `rangebands` switch, SPEC-11 §2.2): the range questions
 --                                   rebuilt differ from the ones before; no argument. It may come from inside a band: a
 --                                   listener only marks.
+--   POOL_WINDOW_CHANGED(unlocked)   UI/PoolAlert.lua of Vigilwarden (M24.6): the pool alert's window was unlocked to be
+--                                   moved, or locked again (the card's button says it)
 --   POOL_ALERT_CHANGED(state, school, hits)  Data/PoolWatch.lua (M24.5, `poolalert` switch, SPEC-12 §2.3): "up", "calm" or
 --                                   nil, a school word, at most 6 hits (nil: nil, nil, 0); never an amount or a name.
 --   PROXIMITY_UPDATED(count, worst, reason)   Data/Proximity.lua (M21.4, `proximity` switch, SPEC-11 §6.4, §13.2): the rows

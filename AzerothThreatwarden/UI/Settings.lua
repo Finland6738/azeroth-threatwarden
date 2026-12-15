@@ -30,10 +30,10 @@
 --                                          has none.
 --
 -- Bus: emits SETTINGS_CHANGED(key) after the player changes an option; listens CONFIG_LOADED, CONFIG_CHANGED,
--- THEME_CHANGED, DEMO_CHANGED, ENTERING_WORLD, PROFILE_CHANGED, PROFILE_ROLE_READ, RAID_FRAMES_READ, ABILITY_BOOK_CHANGED and, with the
--- Recording card, SESSIONS_CHANGED, SESSION_STARTED and
--- SESSION_ENDED; with the Combat view card, registered when it is first built so that they run after
--- Data/Clutter.lua's, COMBAT_STARTED, COMBAT_ENDED, GROUP_CHANGED, PROFILE_ROLE_READ and CLUTTER_CHANGED; with the call
+-- THEME_CHANGED, DEMO_CHANGED, ENTERING_WORLD, PROFILE_CHANGED, PROFILE_ROLE_READ, RAID_FRAMES_READ,
+-- ABILITY_BOOK_CHANGED; with the pool alert's group, registered when it is first built, COMBAT_STARTED, COMBAT_ENDED and
+-- POOL_WINDOW_CHANGED (its two buttons); with the Recording card, SESSIONS_CHANGED, SESSION_STARTED and SESSION_ENDED;
+-- with the Combat view card, registered when it is first built so that they run after Data/Clutter.lua's, COMBAT_STARTED, COMBAT_ENDED, GROUP_CHANGED, PROFILE_ROLE_READ and CLUTTER_CHANGED; with the call
 -- icons of the Plateswarden card, CALL_ICONS_WHY_CHANGED; ENTERING_WORLD (the game's own threat warning is read again)
 -- to repaint the pages on screen.
 local ADDON_NAME, ns = ...
@@ -1399,6 +1399,113 @@ local function refreshGroup(f)
 	f.vigilGroupFrames:SetShown(state == "missing" or state == "restricted")
 end
 
+-- A line in `warn` with the icon of old data (ST-02: never colour alone): the game blocked the message, or has no chat
+-- for addons, or hides what the pool alert reads. A frame, so that the card stacks it like its other items.
+local function warnLine(card)
+	local line = CreateFrame("Frame", nil, card)
+	line.icon = line:CreateTexture(nil, "ARTWORK")
+	line.icon:SetTexture(Assets.textures.icons.path)
+	line.icon:SetTexCoord(Assets.IconCoords("stale"))
+	line.icon:SetSize(12, 12)
+	line.icon:SetPoint("TOPLEFT", line, "TOPLEFT", 0, -1)
+	Theme.Tint(line.icon, "warn")
+	line.text = Widgets.Text(line, "Small", "warn", "LEFT")
+	line.text:SetWordWrap(true)
+	line.text:SetPoint("TOPLEFT", line, "TOPLEFT", 18, 0)
+	function line:Reflow(inner)
+		self.text:SetWidth(inner - 18)
+		self:SetHeight(max(14, self.text:GetStringHeight()))
+	end
+	return card:Add(line, 8, { stretch = true })
+end
+
+-- The group of the part *pool* (M24.6, SPEC-12 §2.6): the alert on or off, that it is a guess, the line of a client that
+-- gives no hit or hides them, the size of its window and moving it. The window is the module's (Vigil.PoolWindow): the
+-- card only asks it. *Move* and *Starting position* are inactive during a fight (View.Fighting).
+local POOL = VIGIL .. "pool."
+local fighting = false             -- COMBAT_STARTED came: the lockdown may not be on yet
+
+function View.Fighting() return fighting or Compat.InCombatLockdown() end
+
+local function poolButtons(f)
+	local window = ns.Vigil.PoolWindow()
+	local on = get(POOL .. "enabled") == true
+	local unlocked = window ~= nil and window.Unlocked()
+	f.vigilPoolMove:SetLabel(L[unlocked and "VIGIL_POOL_LOCK" or "VIGIL_POOL_MOVE"])
+	f.vigilPoolMove:SetEnabled(window ~= nil and on and (unlocked or (window.Working() and not View.Fighting())))
+	f.vigilPoolReset:SetEnabled(window ~= nil and on and not View.Fighting())
+	f.vigilPoolButtons:Reflow(f.vigilPoolButtons:GetWidth())
+end
+
+-- The buttons follow the fight and the window's lock without drawing the whole page again. Listened to from the first
+-- time the group is built: with the switch `poolalert` off the core listens to nothing more.
+View.poolGroups = {}
+local function poolChanged()
+	for _, f in ipairs(View.poolGroups) do poolButtons(f) end
+end
+local listensPool = false
+local function listenPool()
+	if listensPool or not ns.Bus then return end
+	listensPool = true
+	ns.Bus.On("COMBAT_STARTED", function() fighting = true; poolChanged() end)
+	ns.Bus.On("COMBAT_ENDED", function() fighting = false; poolChanged() end)
+	ns.Bus.On("POOL_WINDOW_CHANGED", poolChanged)
+end
+
+local function buildPool(view, f, card, part)
+	f.vigilPool = switch(view, card, POOL .. "enabled", L[part.labelKey])
+	View.Disables("pool", f.vigilPool.control, f.vigilPool)
+	View.CardText(card, "Small", "text-3", L["VIGIL_POOL_NOTE"], 2)
+	f.vigilPoolWarn = warnLine(card)
+	local sizes = {}
+	for i, id in ipairs(ns.Config.POOL_SIZES) do sizes[i] = { id = id, text = L["PLATES_SIZE_" .. id:upper()] } end
+	f.vigilPoolSize = segment(view, card, POOL .. "size", L["PLATES_SIZE"], sizes)
+	View.Disables("poolSize", f.vigilPoolSize.control, f.vigilPoolSize)
+	local row = CreateFrame("Frame", nil, card)
+	row:SetHeight(32)
+	f.vigilPoolMove = Widgets.Button(row, { text = L["VIGIL_POOL_MOVE"], onClick = function()
+		local window = ns.Vigil.PoolWindow()
+		if not window then return end
+		if window.Unlocked() then window.Lock() else window.Unlock() end
+	end })
+	f.vigilPoolReset = Widgets.Button(row, { text = L["VIGIL_POOL_RESET"], onClick = function()
+		local window = ns.Vigil.PoolWindow()
+		if window then window.ResetPosition() end
+	end })
+	-- side by side, or one under the other where the card is too narrow for both
+	function row:Reflow(inner)
+		local move, reset = f.vigilPoolMove, f.vigilPoolReset
+		local stacked = move:GetWidth() + 8 + reset:GetWidth() > inner and inner > 0
+		move:ClearAllPoints()
+		move:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
+		reset:ClearAllPoints()
+		if stacked then reset:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -40)
+		else reset:SetPoint("TOPLEFT", move, "TOPRIGHT", 8, 0) end
+		self:SetHeight(stacked and 72 or 32)
+	end
+	f.vigilPoolButtons = card:Add(row, 8, { stretch = true })
+	View.Disables("poolMove", f.vigilPoolMove)
+	View.Disables("poolReset", f.vigilPoolReset)
+	View.CardText(card, "Small", "text-3", L["VIGIL_POOL_MOVE_NOTE"], 2)
+	View.poolGroups[#View.poolGroups + 1] = f
+	listenPool()
+end
+
+local function refreshPool(f)
+	local defaults = ns.Config.VIGIL_DEFAULTS.pool
+	local why = ns.PoolWatch.Reason()     -- read when the page is drawn: no event says it
+	local on = get(POOL .. "enabled") == true
+	f.vigilPool.control:SetOn(on, true)
+	f.vigilPool.control:SetEnabled(why ~= "client")
+	local line = why == "client" and "WHY_OFF_CLIENT"
+		or (ns.PoolWatch.Unread() >= ns.PoolWatch.UNREAD and "VIGIL_POOL_UNREAD") or nil
+	f.vigilPoolWarn.text:SetText(line and L[line] or "")
+	f.vigilPoolWarn:SetShown(line ~= nil)
+	f.vigilPoolSize.control:Select(get(POOL .. "size") or defaults.size)
+	f.vigilPoolSize.control:SetEnabled(on)
+	poolButtons(f)
+end
+
 -- The *Vigilwarden* card (M20.3, SPEC-11 §3.3), after *Plateswarden*, only with the `vigilwarden` switch on: on or off at
 -- the top, then a group per part whose switch is on (M20.4-M20.6 add theirs; a part that is off in Core/Features.lua has no
 -- row, ADR 0014), and while there is none, a line that says so. With the module off the parts stop but their controls can
@@ -1438,6 +1545,8 @@ local function buildVigil(view, f, page)
 			buildDirection(view, f, card, part)
 		elseif part.id == "group" then
 			buildGroup(view, f, card, part)
+		elseif part.id == "pool" then
+			buildPool(view, f, card, part)
 		end
 	end
 	statusLine(card)
@@ -1460,6 +1569,7 @@ local function refreshVigil(f)
 	if f.vigilClick then refreshClick(f) end
 	if f.vigilDirection then refreshDirection(f) end
 	if f.vigilGroup then refreshGroup(f) end
+	if f.vigilPool then refreshPool(f) end
 end
 
 local SIGNALS = "account.settings.signals."
@@ -1498,26 +1608,6 @@ local function refreshSignals(f)
 end
 
 local ANNOUNCE = "account.settings.announce."
-
--- A line in `warn` with the icon of old data (ST-02: never colour alone): the game blocked the message, or has no chat
--- for addons. A frame, so that the card stacks it like its other items.
-local function warnLine(card)
-	local line = CreateFrame("Frame", nil, card)
-	line.icon = line:CreateTexture(nil, "ARTWORK")
-	line.icon:SetTexture(Assets.textures.icons.path)
-	line.icon:SetTexCoord(Assets.IconCoords("stale"))
-	line.icon:SetSize(12, 12)
-	line.icon:SetPoint("TOPLEFT", line, "TOPLEFT", 0, -1)
-	Theme.Tint(line.icon, "warn")
-	line.text = Widgets.Text(line, "Small", "warn", "LEFT")
-	line.text:SetWordWrap(true)
-	line.text:SetPoint("TOPLEFT", line, "TOPLEFT", 18, 0)
-	function line:Reflow(inner)
-		self.text:SetWidth(inner - 18)
-		self:SetHeight(max(14, self.text:GetStringHeight()))
-	end
-	return card:Add(line, 8, { stretch = true })
-end
 
 -- The *Crowd control announcement* card (M24.4, SPEC-12 §1.8; ADR 0033), after *Signals*, only with the `ccannounce`
 -- switch: the one setting of the addon that writes where other players read. It says so, shows the message as they will

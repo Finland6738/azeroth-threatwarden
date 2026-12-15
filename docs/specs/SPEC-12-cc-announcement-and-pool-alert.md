@@ -1,8 +1,8 @@
 # SPEC-12: L'annuncio del controllo e l'allarme pozza
 
 - Stato: **Bozza** (2026-12-14), completata in **M24.1**. Costruito l'**annuncio** (§1): i dati e la chat in **M24.3**, la
-  card in **M24.4**, dietro l'interruttore spento `ccannounce`. Dell'**allarme pozza** (§2) sono costruiti i dati
-  (**M24.5**, dietro l'interruttore spento `poolalert`); la finestra e la card sono di M24.6. Nulla è provato nel gioco.
+  card in **M24.4**, dietro l'interruttore spento `ccannounce`. Costruito l'**allarme pozza** (§2): i dati in **M24.5**, la
+  finestra e la card in **M24.6**, dietro l'interruttore spento `poolalert`. Nulla è provato nel gioco.
 - Origine: due funzioni approvate dal proprietario il 2026-12-14 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)
   D71). Le sue decisioni sono in §0 e non si riaprono; ciò che resta da chiedergli è in
   [SPEC-09 Q154–Q156](SPEC-09-risks-open-questions.md), rischio R26.
@@ -251,7 +251,9 @@ Con questa card i testi dell'addon che dicevano *nulla esce dal computer* (`ABOU
 ### 2.2 Regole
 
 - **PW-01** MUST: *SPOSTATI!* è un consiglio, la causa è un'**ipotesi**: sulla finestra ci sono sempre *Forse* e *ipotesi*,
-  con ogni valore di *Marks*. Mai *sei in una pozza*, mai il nome di un incantesimo.
+  con ogni valore di *Marks*. Mai *sei in una pozza*, mai il nome di un incantesimo. *Precisato in M24.6*: in *Colpi finiti*
+  la seconda riga dice un fatto (*Nessun nuovo colpo da 2 secondi*), come nel modello approvato, quindi resta *ipotesi* senza
+  *Forse*; l'avviso e l'esempio da sbloccata li hanno tutti e due.
 - **PW-02** MUST: mai il rosso di DANGER, né un token `state-*`: il colore è `warn`.
 - **PW-03** MUST: **conta** un colpo con `event` uguale a `WOUND`, sul `player`, con la scuola leggibile e senza il fisico.
   Non contano: il fisico (il corpo a corpo, le frecce, le cadute) anche mescolato, le cure, gli schivati, i mancati, i
@@ -365,6 +367,24 @@ anteprima [`vigil-pool`](mockups/previews/README.md#vigilwarden).
 - **Contrasti** (dai token di oggi): `warn` su `bg` 10,8:1 in Nebula, 10,1 in Warden, 6,2 in Aurora; `text-2` almeno 8,0;
   `text-3` almeno 5,7. Nelle tavolozze per il daltonismo `warn` cambia da solo (`Theme.OUTCOME_PALETTES`).
 
+*Costruita in M24.6* (`UI/PoolAlert.lua` del modulo; il frame è `AzerothThreatwardenPool`). Ciò che il codice precisa:
+
+- **La parola** prova 34, 28, 24 punti (*Colpi finiti* 22, poi 16) finché sta nei **190 punti** fra le frecce. Misurata con
+  i font veri, a 28 punti stanno lo svedese, il vietnamita e il norvegese, a 34 tutte le altre; `tools/check_fonts.py` lo
+  controlla in ogni lingua, per la parola alla misura più piccola, per *Colpi finiti* e per le due righe sotto.
+- **Frecce**: la tessitura è di 26 punti in un posto largo 15; l'onda parte da quella accanto alla parola. **Segmenti**: senza
+  angoli tondi; quello vuoto è un bordo di 1 in `outline`.
+- **Testi nuovi ad altezza variabile**: la riga sotto la parola (al più due righe) e il piede (il nome della scuola può andare
+  a capo) decidono l'altezza della finestra; la posizione si ricalcola quando cambia.
+- **Da sbloccata** lo strato è `DIALOG`, così sta sopra la finestra delle impostazioni da cui si sblocca; il bordo
+  tratteggiato è fatto di quattro tessiture; la maniglia va **sotto** la finestra quando in cima non c'è posto. La tastiera
+  si prende anche senza il puntatore sopra, e solo frecce, Invio ed Esc: ogni altro tasto arriva al gioco. Un allarme vero
+  prende il posto dell'esempio. La posizione mossa resta in memoria e si salva quando la si blocca (con dati in sola lettura
+  resta fino al `/reload`).
+- **Il costo** (M24.6, misurato senza i metodi finti del client): il primo disegno, che costruisce la finestra, **5 814**
+  istruzioni; i successivi al più **2 024** (*Colpi finiti*), un colpo con l'allarme su **959**. Il limite di 6 000 vale per
+  tutti.
+
 **Spostarla.** *Sposta la finestra* nella card la sblocca, solo **fuori dal combattimento**: bordo **tratteggiato** in
 `accent`, la maniglia `POOL_HANDLE` sopra, un esempio dentro (fuoco, quattro colpi) con *ipotesi*. Si trascina con il mouse o
 si sposta con le **frecce della tastiera** (8 punti, 1 con Maiusc); Invio, Esc o *Blocca qui* la bloccano e la salvano.
@@ -406,6 +426,13 @@ Nella card *Vigilwarden*, ultimo gruppo; anteprima [`settings-pool`](mockups/pre
 `{ id = "pool", switch = "poolalert", labelKey = "VIGIL_POOL" }`, senza `needs`: non usa né fasce né targhe. `Vigil.MODULE_API`
 passa a **4** in M24.6, perché il modulo usa `ns.PoolWatch`.
 
+*Costruita in M24.6* (`UI/Settings.lua`). La card non disegna la finestra: la chiede al modulo, che la registra con
+`Vigil.RegisterPoolWindow` (`Unlock`, `Lock`, `Unlocked`, `Working`, `Forget`, `ResetPosition`). Il pulsante dice *Blocca
+qui* finché è sbloccata, anche se l'ha bloccata la tastiera o un combattimento (`POOL_WINDOW_CHANGED`). *Sposta la
+finestra* è inattivo anche con Vigilwarden spento (`WHY_OFF_VIGIL`, il primo motivo; con il modulo spento non c'è nessuna
+riga, perché *explain* è una sua parte). La riga in `warn` sotto la nota (`WHY_OFF_CLIENT` o `VIGIL_POOL_UNREAD`) si legge
+quando la pagina si ridisegna.
+
 | Chiave | `enUS` | `itIT` |
 |---|---|---|
 | `VIGIL_POOL` | *Alert: damage under your feet* | *Avviso: danni sotto i piedi* |
@@ -433,7 +460,7 @@ esistono comunque. L'annuncio non dipende né dagli avvisi né dal Coach.
 
 | Budget | Oggi | Che cosa aggiunge M24 |
 |---|---|---|
-| *Reset settings* con il replay aperto (ARC-07) | **712 000** di **880 000**, il suo limite (M24.5, con le quattro chiavi di M24 cambiate; 704 000 in M24.3, 700 000 in M24.2, prima 977 000, e 1 191 000 dal pulsante) | quattro chiavi nuove, due in M24.3 e due in M24.5, e poi quelle di M23; il limite non si alza |
+| *Reset settings* con il replay aperto (ARC-07) | **721 000** di **880 000**, il suo limite (M24.6, con la finestra dell'allarme; 712 000 in M24.5, con le quattro chiavi di M24 cambiate; 704 000 in M24.3, 700 000 in M24.2, prima 977 000, e 1 191 000 dal pulsante) | quattro chiavi nuove, due in M24.3 e due in M24.5, e poi quelle di M23; il limite non si alza |
 | le targhe accese con 40 mob | 439 000 di 440 000 | **nulla**: nessun pezzo di M24 ascolta le targhe, e nessuno step di M24 tocca il loro codice |
 | un tick del monitor ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)) | — | nulla |
 
@@ -482,7 +509,7 @@ costa circa 1 000, una cambiata 2 000–7 000).
 | M24.3 | `test_control_notice.lua`: gli otto testi di §1.4 in inglese e italiano; ogni lingua al più 160 byte e senza caratteri di comando; ogni riga di §1.3; `displayType` 0, 1, 2 e illeggibile; due effetti a 0,1, 0,49 e 0,51 s; un aggiornamento che non fa nulla; ogni riga di §1.5; il blocco `true`, segreto, in errore, mancante; niente coda dopo il blocco; il quinto messaggio in 10 s; da morto, da fantasma, nella demo; una chiamata bloccata che ferma fino al `/reload`; un valore segreto mai nel testo; spento, nessun evento. `test_compat.lua` (le funzioni di §1.7), `test_api_boundary.lua` (`SendChatMessage` solo in `Core/Compat.lua`, `Compat.Chat.Send` solo in `Data/ControlNotice.lua`, con esempi rotti), `test_features.lua`, `test_diagnostics.lua`, `test_config.lua`. I controlli di `test_alerts.lua`, `test_about.lua`, `test_bindings.lua` e `test_commands.lua` che *nulla va in chat* restano uguali |
 | M24.4 | `test_settings.lua` (la card, i due controlli, la frase nella lingua scelta, la riga del blocco), `test_settings_why.lua`, `test_ui_texts.lua`, `test_locales.lua`, il test lungo dei fotogrammi con le due chiavi cambiate |
 | M24.5 | `test_pool_watch.lua` con un orologio finto: ogni riga della tabella di §2.2; 2,3 e 2,31 s; due colpi a 0,24 e 0,26 s; due scuole intrecciate; la maschera con e senza il fisico; ogni genere che non conta; un assorbito che conta; ogni argomento segreto, `nil`, di un altro tipo; la quantità mai toccata (un valore finto che fa fallire ogni uso); i 20 non letti; morte, cambio di mondo, parte spenta; l'evento del Bus solo quando serve; nessun tick senza allarme; il costo di §2.3. `test_compat.lua`, `test_features.lua`, `test_diagnostics.lua`, `test_config.lua` |
-| M24.6 | `test_pool_alert.lua`: i tre aspetti (su, finito, sbloccata); i segmenti e *6+*; *Forse* e *ipotesi* nei tre modi di *Marks*; nessun mouse da bloccata; la tastiera presa solo da sbloccata e fuori dal combattimento; il blocco a `COMBAT_STARTED`; le frecce al più una volta per colpo e due al secondo, ferme senza animazioni; il posto con tre grandezze e due scale, `/atw reset`; mai un token `state-*`; la parola in 25 lingue. `test_theme.lua` (i contrasti in ogni tavolozza), `test_coach_wording.lua` (mai *safe*, *clear*, *sicuro*), `test_assets.lua`, `test_vigil_module.lua`, `test_settings.lua`, `test_settings_why.lua`, il test lungo dei fotogrammi |
+| M24.6 | `test_pool_alert.lua` (**fatto**): i tre aspetti (su, finito, sbloccata); i segmenti e *6+*; *Forse* e *ipotesi* nei tre modi di *Marks*; nessun mouse da bloccata; la tastiera presa solo da sbloccata e fuori dal combattimento; il blocco a `COMBAT_STARTED`; le frecce al più una volta per colpo e due al secondo, ferme senza animazioni; il posto con tre grandezze e due scale, `/atw reset`; mai un token `state-*`; la parola in 25 lingue. `test_theme.lua` (i contrasti in ogni tavolozza), `test_coach_wording.lua` (mai *safe*, *clear*, *sicuro*), `test_assets.lua`, `test_vigil_module.lua`, `test_settings.lua`, `test_settings_why.lua`, il test lungo dei fotogrammi |
 
 ## 4. Che cosa solo il gioco può dire
 

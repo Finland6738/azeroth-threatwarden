@@ -15,7 +15,7 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
   the Coach's *may flee* tip (M20, `coachflee`, until probe check P16).
 - **Next:** M24, then M23, both in `v0.23.0`. **M24** (the crowd control announcement and the ground pool alert, approved on
   2026-12-14) is being built **before** M23, whose card lists every function: the announcement is done, data, chat and card,
-  switched off (M24.3–M24.4), and the pool alert has its data, switched off too, but no window yet (M24.5). M20–M22 were
+  switched off (M24.3–M24.4), and so is the pool alert, data, window and card (M24.5–M24.6). M20–M22 were
   the ideas of issues #206–#217 with the new companion module *Vigilwarden*
   ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M23 a Settings switch for every
   feature. The three releases have the owner's go-ahead: each `M<N>.R` runs when its milestone's steps are done

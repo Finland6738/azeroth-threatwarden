@@ -17,6 +17,10 @@ language's script (Theme.SCRIPT_OF, Theme.SCRIPT_FONTS), among the addon's own f
     English interface on a Russian client uses Noto Sans), so every Latin file is also checked with the row of every
     client script that has a font of the addon (CLIENT_LOCALES: the languages GetLocale() can answer).
 
+And for the pool alert's window (UI/PoolAlert.lua of Vigilwarden, SPEC-12 §2.4) it measures, with the fonts' own
+advance widths, that in every language drawn with a font of the addon the word *MOVE!* fits between the chevrons in its
+smallest size, *Hits stopped* in its own and the line under them in two lines.
+
 It also checks the tables themselves: every script of SCRIPT_OF has its row in SCRIPT_FONTS, every role there names a
 font of UI/Assets.lua or "game".
 
@@ -169,6 +173,53 @@ def tables_problems(script_of, fonts, assets):
     return problems
 
 
+# --- the pool alert's window (SPEC-12 §2.4) -----------------------------------------------------------------------------
+
+POOL_LUA = os.path.join("AzerothThreatwarden_Vigilwarden", "UI", "PoolAlert.lua")
+# (the key, the role of its font, the font object of Theme.fontSpecs, lines): the word's smallest size, the calm word's
+# first, the line under them
+POOL_TEXTS = (("POOL_MOVE", "textSemiBold", "PoolWord24", 1), ("POOL_OVER", "textSemiBold", "PoolCalm", 1),
+              ("POOL_WHY", "text", "PoolWhy", 2), ("POOL_OVER_WHY", "text", "PoolWhy", 2))
+WRAP = 0.9   # a text on two lines breaks between words: this much of the two lines is counted on
+
+
+def read_pool(lua, theme):
+    """({key: the room in points}, {font object: size}) of the window, from its source and Theme.lua's."""
+    numbers = dict(re.findall(r"Pool\.(WORD_ROOM)\s*=\s*(\d+)", lua))
+    m = re.search(r"Pool\.WIDTH, Pool\.PAD_X, Pool\.PAD_Y\s*=\s*(\d+),\s*(\d+),", lua)
+    sizes = {name: int(size) for name, size in re.findall(r'(Pool\w+)\s*=\s*\{\s*"\w+",\s*(\d+)\s*\}', theme)}
+    if not numbers or not m:
+        return None, sizes
+    word, inner = int(numbers["WORD_ROOM"]), int(m.group(1)) - 2 * int(m.group(2))
+    return {"POOL_MOVE": word, "POOL_OVER": word, "POOL_WHY": inner, "POOL_OVER_WHY": inner}, sizes
+
+
+def text_width(text, size, metrics):
+    """The width in points of `text`; `metrics`: (character map, {glyph: advance}, units per em). A missing character
+    counts as a whole em."""
+    cmap, advances, em = metrics
+    return sum(advances[cmap[ord(c)]] if ord(c) in cmap else em for c in text) * size / em
+
+
+def pool_fit(code, strings, script, fonts, assets, metrics, rooms, sizes):
+    """The texts of the window that do not fit, in one language drawn with a font of the addon."""
+    problems = []
+    roles = fonts.get(script)
+    if roles is None or script in GAME_SCRIPT_BLOCKS:
+        return problems
+    for key, role, spec, lines in POOL_TEXTS:
+        candidates = [c for c in roles[role] if c != "game"]
+        font = assets.get(candidates[0]) if candidates else None
+        if key not in strings or font not in metrics or spec not in sizes:
+            continue
+        wide = text_width(strings[key], sizes[spec], metrics[font])
+        most = rooms[key] * (lines if lines == 1 else lines * WRAP)
+        if wide > most:
+            problems.append(f"{code}: {key} is {wide:.0f} points wide at size {sizes[spec]} ({font}), the pool window "
+                            f"has {most:.0f}")
+    return problems
+
+
 # --- the run --------------------------------------------------------------------------------------------------------------
 
 def run(root, notes=None):
@@ -187,12 +238,27 @@ def run(root, notes=None):
         else:
             problems.append(f"Media/Fonts/{file} is missing")
     folder = os.path.join(addon.dir, "Locales")
+    rooms, sizes, metrics = None, {}, {}
+    pool = os.path.join(root, POOL_LUA)
+    if os.path.isfile(pool):
+        rooms, sizes = read_pool(read(pool), read(os.path.join(addon.dir, "UI", "Theme.lua")))
+        if rooms is None:
+            problems.append(f"{POOL_LUA}: Pool.WORD_ROOM or Pool.WIDTH could not be read")
+        for file in sorted(set(assets.values())):
+            if file in cmaps:
+                font = TTFont(os.path.join(addon.dir, "Media", "Fonts", file), lazy=True)
+                advances = {glyph: width for glyph, (width, _) in font["hmtx"].metrics.items()}
+                metrics[file] = (font.getBestCmap(), advances, font["head"].unitsPerEm)
     clients = sorted({script_of[c] for c in CLIENT_LOCALES if c in script_of and script_of[c] not in GAME_SCRIPT_BLOCKS})
     for name in sorted(f for f in os.listdir(folder) if f.endswith(".lua")):
         code = name[:-4]
         strings = check_addon.locale_strings(addon, os.path.join(folder, name), []) or {}
         script = script_of.get(code, "latin")
         problems.extend(f"Locales/{name}: {p}" for p in coverage(code, strings, script, fallback, fonts, assets, cmaps))
+        if rooms:
+            for own in [script] + (clients if script == "latin" else []):
+                problems.extend(f"Locales/{name}: {p}"
+                                for p in pool_fit(code, strings, own, fonts, assets, metrics, rooms, sizes))
         if script == "latin":
             for client in clients:
                 problems.extend(f"Locales/{name} on a {client} client: {p}"
@@ -261,6 +327,22 @@ Theme.SCRIPT_FONTS = {
         "a candidate that is not a font": (tables_problems({}, {**fonts, "x": {**fonts["latin"], "mono": ["gone"]}},
                                                            assets), "'gone', not a font"),
     }
+    rooms, sizes = read_pool("Pool.WIDTH, Pool.PAD_X, Pool.PAD_Y = 100, 10, 8\nPool.WORD_ROOM = 50\n",
+                             'PoolWord24 = { "textSemiBold", 24 }, PoolCalm = { "textSemiBold", 22 }, '
+                             'PoolWhy = { "text", 16 }')
+    if rooms != {"POOL_MOVE": 50, "POOL_OVER": 50, "POOL_WHY": 80, "POOL_OVER_WHY": 80}:
+        problems.append(f"tools/check_fonts.py: the pool window was misread: {rooms} {sizes}")
+        return
+    made = ({ord(c): c for c in "abcdefgh "}, {c: 500 for c in "abcdefgh "}, 1000)
+    metrics = {"Outfit.ttf": made}
+    fits = {"POOL_MOVE": "abcd", "POOL_OVER": "abcd", "POOL_WHY": "abcdefgh abcdefg"}
+    if pool_fit("enUS", fits, "latin", fonts, assets, metrics, rooms, sizes):
+        problems.append("tools/check_fonts.py: a pool window's texts that fit were refused")
+    bad["a word wider than its room"] = (pool_fit("enUS", {"POOL_MOVE": "abcde"}, "latin", fonts, assets, metrics, rooms,
+                                                  sizes), "POOL_MOVE is 60 points")
+    bad["a line that needs a third row"] = (pool_fit("enUS", {"POOL_WHY": "abcdefgh " * 3}, "latin", fonts, assets,
+                                                     metrics, rooms, sizes), "POOL_WHY is")
+
     for label, (found, expect) in bad.items():
         if not any(expect in p for p in found):
             problems.append(f"tools/check_fonts.py: {label} was not caught (got {found})")

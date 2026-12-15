@@ -2289,7 +2289,7 @@ KINDS = [
 
 # (name, caption, function building the stage, language, theme)
 import mockup_vigil  # noqa: E402 - Vigilwarden's planned parts (M21.1); it draws plates of this file
-import mockup_notices  # noqa: E402 - the crowd control announcement and the pool alert, planned in M24.1
+import mockup_notices  # noqa: E402 - the crowd control announcement and the pool alert (M24)
 SCENES = []
 for _lang in ("enUS", "itIT"):
     for _kind, _fn, _en, _it in KINDS:

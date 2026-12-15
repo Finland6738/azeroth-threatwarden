@@ -351,6 +351,18 @@ describe("the contrast and the colour vision of what carries a meaning", functio
 		end)
 	end)
 
+	it("the pool alert's window reads in every look: its words, the empty segment's edge, the handle (SPEC-12 §2.4)",
+		function()
+		each(function(_, theme, where)
+			for _, ink in ipairs({ "warn", "text-1", "text-2" }) do
+				truthy(contrast(ink, "bg", theme) >= 4.5, where .. " " .. ink .. " on bg")
+			end
+			truthy(contrast("text-3", "bg", theme) >= 4.5, where .. " the calm border and segments")
+			truthy(contrast("outline", "bg", theme) >= 3, where .. " the edge of an empty segment")
+			truthy(contrast("on-accent", "accent", theme) >= 4.5, where .. " the handle")
+		end)
+	end)
+
 	it("the edge of a control reaches 3:1 on the surfaces where one lies, which raised is not", function()
 		for _, theme in ipairs(THEMES) do
 			local c = worst({ "outline" }, { "bg", "surface-1", "surface-2", "surface-3" }, theme)
@@ -752,7 +764,7 @@ describe("the saved look", function()
 	it("/atw debug has a Look section with the look and the client's answers", function()
 		local text = table.concat(Th().DebugLines(), "\n")
 		contains(text, "theme nebula, effects on, animations on, font source addon")
-		contains(text, "font objects: 20, using the game's font: 0")
+		contains(text, "font objects: 25, using the game's font: 0")
 		contains(text, "client: 9-slice yes")
 		contains(text, "textures the client refused: 0")
 		contains(Mock.ns.Diagnostics.Report(), "== Look ==")

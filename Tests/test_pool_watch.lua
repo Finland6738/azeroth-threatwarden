@@ -61,7 +61,15 @@ local function listener()
 	return got
 end
 
-before_boot(function(M) M.features = { poolalert = true } end)
+-- Data only: the window of the module (M24.6) would be the consumer by itself, so its part is left out of the list here.
+before_boot(function(M)
+	M.features = { poolalert = true }
+	M.OnFilesLoaded(function()
+		local parts = Mock.ns.Vigil.PARTS
+		assert(parts[#parts].id == "pool")
+		parts[#parts] = nil
+	end)
+end)
 
 describe("the table of SPEC-12 §2.2: the alert rises with the third hit of one school", function()
 	-- { what hits, the school, the seconds between the hits, the seconds after the first at which the alert rises (nil:

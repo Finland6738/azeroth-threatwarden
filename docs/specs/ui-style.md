@@ -337,7 +337,8 @@ Misure, parole e regole sono in [SPEC-11 §11.4](SPEC-11-vigilwarden.md#114-larc
 ### 3.15 L'allarme pozza di Vigilwarden (M24)
 
 Misure, parole e regole sono in [SPEC-12 §2.4](SPEC-12-cc-announcement-and-pool-alert.md#24-la-finestra-uipoolalertlua-in-vigilwarden-m246);
-il modello l'ha approvato il proprietario il 2026-12-14. Nessun token nuovo.
+il modello l'ha approvato il proprietario il 2026-12-14. Nessun token nuovo. Costruita in M24.6, con sette icone
+nuove per le scuole (`school-*`) e i font `PoolWord`, `PoolWord28`, `PoolWord24`, `PoolCalm` e `PoolWhy`.
 
 | Elemento | Aspetto |
 |---|---|

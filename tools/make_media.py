@@ -114,7 +114,11 @@ ICON_NAMES = ["chevron", "check", "cross", "dashed", "skull", "shield", "heal", 
               "dragon",
               # Threatwarden (M21.5, SPEC-11 §6.5): the state of a row of Vigilwarden's proximity panel, a family of circles
               # unlike the four state icons of the threat
-              "near-far", "near-careful", "near-may", "near-unknown"]
+              "near-far", "near-careful", "near-may", "near-unknown",
+              # Threatwarden (M24.6, SPEC-12 §2.4): the schools of the pool alert: a sun, a flame, a leaf, a snowflake, a
+              # crescent, a four-point spark and, for several schools at once, a circle cut into wedges
+              "school-holy", "school-fire", "school-nature", "school-frost", "school-shadow", "school-arcane",
+              "school-mixed"]
 
 # The dragon's head in profile, facing right, on a grid of 24: ported from Azeroth Accord (tools/make_icons.py, the own
 # glyph "dragon" of OWN_GLYPHS, "it stands for raids", owner, 2026-11-30), same owner, GPL-3.0 (ADR 0012). "shape" is
@@ -377,6 +381,52 @@ def draw_icon(name):
         d.arc([pt(5.6, 4.2), pt(10.4, 8.8)], start=180, end=60, fill=255, width=int(1.6 * u))
         d.line([pt(9.2, 8.2), pt(8, 9.1), pt(8, 10)], fill=255, width=int(1.6 * u), joint="curve")
         d.ellipse([pt(7.1, 10.8), pt(8.9, 12.6)], fill=255)
+    elif name == "school-holy":    # a sun: a disc and eight rays
+        d.ellipse([pt(5, 5), pt(11, 11)], fill=255)
+        for k in range(8):
+            a = k * math.pi / 4
+            d.line([pt(8 + 4.8 * math.cos(a), 8 + 4.8 * math.sin(a)), pt(8 + 7.2 * math.cos(a), 8 + 7.2 * math.sin(a))],
+                   fill=255, width=int(1.5 * u))
+    elif name == "school-fire":    # a flame with a tongue to one side and a smaller one cut out of it
+        outer = bezier((8.6, 1), (8.4, 5), (13.6, 6.5), (13.2, 10.6)) + bezier((13.2, 10.6), (12.8, 16.4), (3.4, 16.4), (2.8, 10.6))
+        outer += bezier((2.8, 10.6), (2.4, 7.6), (4.2, 5.6), (5.4, 4.6)) + bezier((5.4, 4.6), (5.4, 6.6), (6, 7.6), (7, 8))
+        outer += bezier((7, 8), (6.4, 5.4), (6.8, 3), (8.6, 1))
+        d.polygon([pt(*p) for p in outer], fill=255)
+        inner = bezier((8.4, 8.6), (9.8, 10.4), (11, 11), (10.4, 12.8)) + bezier((10.4, 12.8), (9.4, 15), (5.6, 14.6), (5.8, 12.2))
+        inner += bezier((5.8, 12.2), (6, 10.8), (8.2, 10.8), (8.4, 8.6))
+        d.polygon([pt(*p) for p in inner], fill=0)
+    elif name == "school-nature":  # a leaf, its point up to the right, with the midrib cut out and a stalk
+        leaf = bezier((14.2, 1.8), (14.6, 9), (11, 13.6), (4, 12)) + bezier((4, 12), (2.4, 5), (7, 1.4), (14.2, 1.8))
+        d.polygon([pt(*p) for p in leaf], fill=255)
+        d.line([pt(12, 4), pt(5.4, 10.6)], fill=0, width=int(1.0 * u))
+        d.line([pt(4.6, 11.4), pt(2, 14.2)], fill=255, width=int(1.6 * u))
+    elif name == "school-frost":   # a snowflake: three axes, each arm with a small fork
+        for k in range(6):
+            a = -math.pi / 2 + k * math.pi / 3
+            tip = (8 + 7 * math.cos(a), 8 + 7 * math.sin(a))
+            d.line([pt(8, 8), pt(*tip)], fill=255, width=int(1.3 * u))
+            fork = (8 + 4.2 * math.cos(a), 8 + 4.2 * math.sin(a))
+            for side in (-1, 1):
+                b = a + side * math.radians(48)
+                d.line([pt(*fork), pt(fork[0] + 2.4 * math.cos(b), fork[1] + 2.4 * math.sin(b))], fill=255,
+                       width=int(1.1 * u))
+    elif name == "school-shadow":  # a crescent: a disc with another cut out of it
+        d.ellipse([pt(1.8, 1.8), pt(14.2, 14.2)], fill=255)
+        d.ellipse([pt(6.2, -0.4), pt(17.0, 10.4)], fill=0)
+    elif name == "school-arcane":  # a four-point spark and a small one beside it
+        def spark(cx, cy, r, waist):
+            pts = []
+            for k in range(8):
+                radius = r if k % 2 == 0 else waist
+                a = -math.pi / 2 + k * math.pi / 4
+                pts.append(pt(cx + radius * math.cos(a), cy + radius * math.sin(a)))
+            d.polygon(pts, fill=255)
+        spark(6.8, 8.8, 6.8, 1.9)
+        spark(12.6, 3.4, 3.2, 0.9)
+    elif name == "school-mixed":   # a circle cut into three wedges
+        for k in range(3):
+            d.pieslice([pt(1.6, 1.6), pt(14.4, 14.4)], start=k * 120 - 90 + 9, end=k * 120 - 90 + 111, fill=255)
+        d.ellipse([pt(6.4, 6.4), pt(9.6, 9.6)], fill=0)
     elif name == "role-dps":       # a sword, point up to the right
         d.line([pt(4.2, 11.8), pt(13.4, 2.6)], fill=255, width=int(2.2 * u))
         d.line([pt(3, 7.8), pt(8.2, 13)], fill=255, width=w)

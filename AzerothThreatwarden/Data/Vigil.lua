@@ -11,10 +11,13 @@
 -- and no debug section; only the saved keys exist, with their defaults (SPEC-11 §3.4).
 --
 --   Vigil.RegisterView(view)   the module's view (UI/Vigil.lua), once: { Refresh(), Active(), DebugLines() }
+--   Vigil.RegisterPoolWindow(window)   the pool alert's window (UI/PoolAlert.lua of the module, M24.6), once, for the card
+--                              and /atw reset: { Unlock(), Lock(), Unlocked(), Working(), Forget(), ResetPosition() }
+--   Vigil.PoolWindow()         it, or nil
 --   Vigil.Module()             "loaded", "missing", "version" or "off"
 --   Vigil.On()                 the switch, the view and `settings.vigil.enabled`: the module works
 --   Vigil.PARTS                the parts in the order of the card: { id, switch, labelKey, needs, after }. `id` is the
---                              table of the part in `settings.vigil` ("explain", "cursor", "flash", "proximity", "rest", "click", "direction", "group"), `switch`
+--                              table of the part in `settings.vigil` ("explain", "cursor", "flash", "proximity", "rest", "click", "direction", "group", "pool"), `switch`
 --                              its own switch, `labelKey` its name on the card, `needs` the switches without which it is
 --                              not there, `after` the part without which it does not work. Each step from M20.4 on adds
 --                              its own
@@ -36,8 +39,8 @@ local type, ipairs, pcall = type, ipairs, pcall
 -- folder and .toc, and nowhere else in the code.
 Vigil.MODULE = "AzerothThreatwarden_Vigilwarden"
 Vigil.MODULE_TITLE = "Azeroth Threatwarden: Vigilwarden"
-Vigil.MODULE_API = 3      -- the version of the interface between the core and the module (Module.lua's API), one more at each
-                          -- release that changes what the module uses (M21: 2, M22: 3)
+Vigil.MODULE_API = 4      -- the version of the interface between the core and the module (Module.lua's API), one more at each
+                          -- release that changes what the module uses (M21: 2, M22: 3, M24: 4)
 Vigil.SWITCH = "vigilwarden"
 Vigil.SETTINGS = "account.settings.vigil"
 Vigil.PARTS = {
@@ -54,6 +57,7 @@ Vigil.PARTS = {
 		needs = { "rangebands", "proximity" }, after = "proximity" },
 	{ id = "group", switch = "groupdistance", labelKey = "VIGIL_GROUP",   -- M22.4: UI/GroupRange.lua
 		needs = { "rangebands" } },
+	{ id = "pool", switch = "poolalert", labelKey = "VIGIL_POOL" },   -- M24.6: UI/PoolAlert.lua (data: Data/PoolWatch.lua)
 }
 Vigil.view = nil          -- the module's view once registered
 if ns.MODULES then ns.MODULES[Vigil.MODULE] = Vigil.MODULE_API end
@@ -84,6 +88,16 @@ function Vigil.RegisterView(view)
 	Vigil.view = view
 	return true
 end
+
+-- Returns whether the window was taken: one only, a table with Unlock and Lock.
+function Vigil.RegisterPoolWindow(window)
+	if Vigil.poolWindow ~= nil or type(window) ~= "table" then return false end
+	if type(window.Unlock) ~= "function" or type(window.Lock) ~= "function" then return false end
+	Vigil.poolWindow = window
+	return true
+end
+
+function Vigil.PoolWindow() return Vigil.poolWindow end
 
 -- "off" (the switch), "loaded" (its view registered), "version" (written for another version of the interface: refused by
 -- Core/Init.lua) or "missing" (unticked in the AddOns list, not installed, or failed to load).

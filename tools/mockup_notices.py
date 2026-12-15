@@ -1,46 +1,15 @@
-"""The scenes of the two functions planned in M24.1 (tools/mockup_scenes.py adds them): Vigilwarden's alert of a ground pool
-and its group in the Vigilwarden card, and the card of the crowd control announcement
+"""The scenes of the two functions of M24 (tools/mockup_scenes.py adds them): Vigilwarden's alert of a ground pool and
+its group in the Vigilwarden card, and the card of the crowd control announcement
 (docs/specs/SPEC-12-cc-announcement-and-pool-alert.md).
 
-The announcement is built (M24.3, M24.4): its card is drawn with the texts of Locales/ and the message is put together
-from the same keys as Data/ControlNotice.lua. The pool alert is planned: its words are in WORDS below, as the
-specification writes them, until M24.5-M24.6 put them in Locales/. Colours from UI/Theme.lua. Original shapes, invented
-data (ADR 0013).
+Both are built (M24.3, M24.4, M24.6): their texts are those of Locales/, the message is put together from the same keys as
+Data/ControlNotice.lua, the window of the alert takes its sizes from the module's UI/PoolAlert.lua and its chevrons and
+school icons are the cells of Media/icons.tga. Colours from UI/Theme.lua. Invented data (ADR 0013).
 """
+import re
+
 import mockup_lib as lib
 from mockup_lib import T, button, card, esc, note, row, seg, switch
-
-# key: (enUS, itIT), from SPEC-12 §1.4, §1.8, §2.4, §2.6
-WORDS = {
-    "VIGIL_POOL": ("Alert: damage under your feet", "Avviso: danni sotto i piedi"),
-    "VIGIL_POOL_NOTE": ("When hits of the same magic school follow one another closely. It is a guess: the game does not "
-                        "say where a hit comes from, so a poison or a mob's spells can raise it too. No alert is not a "
-                        "guarantee.",
-                        "Quando colpi della stessa scuola di magia si seguono da vicino. È un'ipotesi: il gioco non dice "
-                        "da dove viene un colpo, quindi anche un veleno o gli incantesimi di un mob possono farlo "
-                        "comparire. Nessun avviso non è una garanzia."),
-    "VIGIL_POOL_MOVE": ("Move the window", "Sposta la finestra"),
-    "VIGIL_POOL_LOCK": ("Lock here", "Blocca qui"),
-    "VIGIL_POOL_RESET": ("Starting position", "Posizione iniziale"),
-    "VIGIL_POOL_MOVE_NOTE": ("Drag it or use the arrow keys; Enter or Esc locks it. Only out of combat.",
-                             "Trascinala o usa le frecce della tastiera; Invio o Esc la bloccano. Solo fuori dal "
-                             "combattimento."),
-    "POOL_MOVE": ("MOVE!", "SPOSTATI!"),
-    "POOL_WHY": ("You may be standing in a pool", "Forse hai una pozza sotto i piedi"),
-    "POOL_HITS": ("%s · %s hits in a row", "%s · %s colpi di fila"),
-    "POOL_OVER": ("Hits stopped", "Colpi finiti"),
-    "POOL_OVER_WHY": ("No new hit for 2 seconds", "Nessun nuovo colpo da 2 secondi"),
-    "POOL_HANDLE": ("Drag me where you want", "Trascinami dove vuoi"),
-    "SCHOOL_FIRE": ("Fire", "Fuoco"),
-    "SCHOOL_FROST": ("Frost", "Gelo"),
-    "SCHOOL_SHADOW": ("Shadow", "Ombra"),
-}
-
-
-def W(key, *args):
-    """A planned text in the language of the scene (lib.set_lang), as T() for the ones already in Locales/."""
-    text = WORDS[key][1 if T("CAT_HYPOTHESIS") == "ipotesi" else 0]
-    return text % args if args else text
 
 
 # ---- the settings cards --------------------------------------------------------------------------------------------------
@@ -80,16 +49,16 @@ def settings_announce(theme):
 def pool_group(on, moving=False):
     off = "" if on else "opacity:.45;"
     buttons = (f'<div style="display:flex;gap:8px;margin-top:12px;{off}">'
-               + button(W("VIGIL_POOL_LOCK") if moving else W("VIGIL_POOL_MOVE"))
-               + button(W("VIGIL_POOL_RESET")) + "</div>")
+               + button(T("VIGIL_POOL_LOCK") if moving else T("VIGIL_POOL_MOVE"))
+               + button(T("VIGIL_POOL_RESET")) + "</div>")
     size = row(T("PLATES_SIZE"), f'<span style="{off}">'
                + seg([T("PLATES_SIZE_SMALL"), T("PLATES_SIZE_MEDIUM"), T("PLATES_SIZE_LARGE")], 1) + "</span>")
-    return (row(W("VIGIL_POOL"), switch(on)) + note(W("VIGIL_POOL_NOTE")) + size + buttons
-            + note(W("VIGIL_POOL_MOVE_NOTE"), "margin-top:6px"))
+    return (row(T("VIGIL_POOL"), switch(on)) + note(T("VIGIL_POOL_NOTE")) + size + buttons
+            + note(T("VIGIL_POOL_MOVE_NOTE"), "margin-top:6px"))
 
 
 def vigil_card(on, moving=False):
-    """The end of the Vigilwarden card: the group before the new one (built, M22.4), then the pool alert."""
+    """The end of the Vigilwarden card: the group before this one (M22.4), then the pool alert."""
     inner = (row(T("VIGIL_GROUP"), switch(False)) + note(T("VIGIL_GROUP_NOTE")) + row(T("VIGIL_GROUP_DPS"), switch(False))
              + pool_group(on, moving))
     return card(T("VIGIL_TITLE"), inner)
@@ -105,64 +74,70 @@ def settings_pool(theme):
 
 # ---- the window of the pool alert ----------------------------------------------------------------------------------------
 
-def sheet_icon(name, size, turn=0):
+def sheet_icon(name, size, mirror=False, alpha=1):
     """An icon of the addon's sheet in the colour of the text around it."""
     cell = lib.sheet_cell("icons.tga", 16, lib.sheet_names("icons").index(name))
     mask = f"url({cell}) center/contain no-repeat"
     return (f'<span style="display:inline-block;width:{size}px;height:{size}px;flex:none;background:currentColor;'
-            f'-webkit-mask:{mask};mask:{mask};transform:rotate({turn}deg)"></span>')
+            f'-webkit-mask:{mask};mask:{mask};opacity:{alpha};transform:scaleX({-1 if mirror else 1})"></span>')
 
 
-# simple shapes of ours, until M24.6 draws the seven school icons in icons.tga
-SCHOOLS = {
-    "fire": '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500.300 1.500 1 2.500 2 3 0-4 .500-7 2-9.500z"/>',
-    "frost": '<path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9 4l3 3 3-3M9 20l3-3 3 3"/>',
-    "shadow": '<path d="M19 14.500A8 8 0 1 1 10 4a6.500 6.500 0 0 0 9 10.500z"/>',
-}
+def pool_sizes():
+    """The sizes of UI/PoolAlert.lua of the module: {name: number}."""
+    source = lib._read("..", "AzerothThreatwarden_Vigilwarden", "UI", "PoolAlert.lua")
+    sizes = dict(zip(("width", "pad_x", "pad_y"), map(int, re.search(
+        r"^Pool\.WIDTH, Pool\.PAD_X, Pool\.PAD_Y = (\d+), (\d+), (\d+)", source, re.M).groups())))
+    sizes.update(zip(("chevron", "step", "chevrons"), map(int, re.search(
+        r"^Pool\.CHEVRON, Pool\.CHEVRON_STEP, Pool\.CHEVRONS = (\d+), (\d+), (\d+)", source, re.M).groups())))
+    sizes["dim"] = float(re.search(r"^Pool\.DIM = ([\d.]+)", source, re.M).group(1))
+    sizes["border"] = int(re.search(r"^Pool\.BORDER = (\d+)", source, re.M).group(1))
+    return sizes
 
 
-def school_icon(name, size):
-    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-            f'stroke-linecap="round" stroke-linejoin="round" style="flex:none">{SCHOOLS[name]}</svg>')
-
-
-def chevron(left, z, lit):
-    d = "M15 5l-7 7 7 7" if left else "M9 5l7 7-7 7"
-    return (f'<svg width="{15 * z}" height="{26 * z}" viewBox="4 3 16 18" fill="none" stroke="currentColor" '
-            f'stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" style="opacity:{1 if lit else .3}">'
-            f'<path d="{d}"/></svg>')
+def chevrons(left, z, lit, ink):
+    """One side: the slots of CHEVRON_STEP points, each texture centred in its slot; `lit` counted from the word."""
+    s = pool_sizes()
+    slots = []
+    for i in range(s["chevrons"]):
+        inner = (s["chevrons"] - 1 - i) if left else i     # 0 is the slot next to the word
+        alpha = 1 if inner < lit else s["dim"]
+        slots.append(f'<span style="display:flex;justify-content:center;width:{s["step"] * z}px">'
+                     f'{sheet_icon("chevron", s["chevron"] * z, mirror=left, alpha=alpha)}</span>')
+    return f'<span style="display:flex;flex:none;color:{ink}">{"".join(slots)}</span>'
 
 
 def pool_window(x, y, z, hits, school="fire", lit=3, over=False, unlocked=False, words=False):
     """The window of SPEC-12 §2.4 at its sizes times `z`, its top left corner at x, y."""
+    s = pool_sizes()
     ink = "var(--text-2)" if over else "var(--warn)"
     edge = "var(--text-3)" if over else "var(--warn)"
-    side = lambda left: "" if words else (
-        f'<span style="display:flex;color:{ink}">'
-        + "".join(chevron(left, z, (2 - i if left else i) < lit and not over) for i in range(3)) + "</span>")
+    lit = 0 if over else lit
+    side = lambda left: "" if words else chevrons(left, z, lit, ink)
     size = 22 if over else 34
     word = (f'<span style="flex:1;text-align:center;font:600 {size * z}px/{39 * z}px Outfit,sans-serif;'
-            f'letter-spacing:{0 if over else .5 * z}px;color:{ink};white-space:nowrap">'
-            f'{esc(W("POOL_OVER" if over else "POOL_MOVE"))}</span>')
-    bars = "".join(f'<span style="flex:1;height:{6 * z}px;border-radius:{3 * z}px;'
+            f'color:{ink};white-space:nowrap">{esc(T("POOL_OVER" if over else "POOL_MOVE"))}</span>')
+    bars = "".join(f'<span style="flex:1;height:{6 * z}px;border-radius:{2 * z}px;'
                    f'{"background:" + edge if i < hits else f"box-shadow:inset 0 0 0 {z}px var(--outline)"}"></span>'
                    for i in range(6))
-    count = W("POOL_HITS", W("SCHOOL_" + school.upper()), "6+" if hits >= 6 else hits)
-    foot = (f'<div style="display:flex;justify-content:space-between;font:400 {13 * z}px/{17 * z}px Outfit,sans-serif;'
-            f'color:var(--text-2);white-space:nowrap"><span style="display:flex;align-items:center;gap:{5 * z}px">'
-            f'{"" if words else school_icon(school, 14 * z)}{esc(count)}</span><span>{esc(T("CAT_HYPOTHESIS"))}</span></div>')
+    count = T("POOL_HITS", T("SCHOOL_" + school.upper()), "6+" if hits > 6 else str(hits))
+    icon = "" if words else sheet_icon("school-" + school, 14 * z)
+    foot = (f'<div style="display:flex;justify-content:space-between;gap:{10 * z}px;'
+            f'font:400 {13 * z}px/{16 * z}px Outfit,sans-serif;color:var(--text-2)">'
+            f'<span style="display:flex;align-items:flex-start;gap:{4 * z}px">{icon}<span>{esc(count)}</span></span>'
+            f'<span style="flex:none">{esc(T("CAT_HYPOTHESIS"))}</span></div>')
     frame = ""
     if unlocked:
-        frame = (f'<div style="position:absolute;inset:{-9 * z}px;border:{2 * z}px dashed var(--accent);'
-                 f'border-radius:{16 * z}px"></div>'
-                 f'<div style="position:absolute;left:50%;top:{-40 * z}px;transform:translateX(-50%);white-space:nowrap;'
-                 f'background:var(--accent);color:var(--on-accent);border-radius:{8 * z}px;padding:{4 * z}px {10 * z}px;'
-                 f'font:500 {13 * z}px/{16 * z}px Outfit,sans-serif">{esc(W("POOL_HANDLE"))}</div>')
-    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{320 * z}px;box-sizing:border-box;'
-            f'padding:{12 * z}px {14 * z}px;background:var(--bg);border:{2 * z}px solid {edge};border-radius:{12 * z}px">{frame}'
-            f'<div style="display:flex;align-items:center">{side(True)}{word}{side(False)}</div>'
+        frame = (f'<div style="position:absolute;inset:{-9 * z}px;border:{2 * z}px dashed var(--accent)"></div>'
+                 f'<div style="position:absolute;left:50%;bottom:calc(100% + {9 * z}px);transform:translateX(-50%);'
+                 f'white-space:nowrap;background:var(--accent);color:var(--on-accent);border-radius:{8 * z}px;'
+                 f'padding:0 {10 * z}px;font:500 {13 * z}px/{24 * z}px Outfit,sans-serif">{esc(T("POOL_HANDLE"))}</div>')
+    pad_x, pad_y, border = s["pad_x"] - s["border"], s["pad_y"] - s["border"], s["border"]
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{s["width"] * z}px;box-sizing:border-box;'
+            f'padding:{pad_y * z}px {pad_x * z}px {(s["pad_y"] - border) * z}px;background:var(--bg);'
+            f'border:{border * z}px solid {edge};border-radius:{12 * z}px">{frame}'
+            f'<div style="display:flex;align-items:center;height:{39 * z}px">{side(True)}{word}{side(False)}</div>'
             f'<div style="text-align:center;font:400 {16 * z}px/{22 * z}px Outfit,sans-serif;color:var(--text-1);'
-            f'margin:{2 * z}px 0 {8 * z}px">{esc(W("POOL_OVER_WHY" if over else "POOL_WHY"))}</div>'
+            f'margin:{2 * z}px 0 {8 * z}px">{esc(T("POOL_OVER_WHY" if over else "POOL_WHY"))}</div>'
             f'<div style="display:flex;gap:{4 * z}px;margin-bottom:{7 * z}px">{bars}</div>{foot}</div>')
 
 
@@ -180,7 +155,7 @@ def vigil_pool(theme):
     z = 1.15
     out += [pool_window(751, 56, z, 5, over=True),
             pool_window(751, 296, z, 4, "frost", unlocked=True),
-            pool_window(751, 500, z, 6, "shadow", words=True)]
+            pool_window(751, 500, z, 7, "shadow", words=True)]
     return "".join(out)
 
 
@@ -194,15 +169,15 @@ NOTICE_KINDS = [
      "controllo subìto, il messaggio come lo leggeranno gli altri e quando tace; a destra con Dire scelto e la riga di un "
      "messaggio bloccato dal gioco"),
     ("settings-pool", settings_pool, THEMES,
-     "The end of the Vigilwarden card with the ground pool alert (planned, M24): left, off, as it starts; right, on, with "
-     "its window unlocked to be moved",
-     "La fine della card Vigilwarden con l'allarme pozza (progettato, M24): a sinistra spento, come all'inizio; a destra "
-     "acceso, con la sua finestra sbloccata per spostarla"),
+     "The end of the Vigilwarden card with the ground pool alert (M24.6, switched off until M23): left, off, as it "
+     "starts; right, on, with its window unlocked to be moved",
+     "La fine della card Vigilwarden con l'allarme pozza (M24.6, dietro un interruttore spento fino a M23): a sinistra "
+     "spento, come all'inizio; a destra acceso, con la sua finestra sbloccata per spostarla"),
     ("vigil-pool", vigil_pool, THEMES,
-     "The alert of a ground pool (planned, M24; off until you turn it on): hits of the same school close together, always a "
-     "hypothesis; the chevrons point outwards because no direction is known; right, the end of the hits, the window unlocked "
-     "to be moved, and Words only",
-     "L'allarme pozza (progettato, M24; spento finché non lo accendi): colpi della stessa scuola uno vicino all'altro, "
-     "sempre un'ipotesi; le frecce puntano in fuori perché nessuna direzione è nota; a destra la fine dei colpi, la finestra "
-     "sbloccata per spostarla, e Solo parole"),
+     "The alert of a ground pool (M24.6, switched off until M23; off until you turn it on): hits of the same school close "
+     "together, always a hypothesis; the chevrons point outwards because no direction is known; right, the end of the "
+     "hits, the window unlocked to be moved, and Words only",
+     "L'allarme pozza (M24.6, dietro un interruttore spento fino a M23; spento finché non lo accendi): colpi della stessa "
+     "scuola uno vicino all'altro, sempre un'ipotesi; le frecce puntano in fuori perché nessuna direzione è nota; a "
+     "destra la fine dei colpi, la finestra sbloccata per spostarla, e Solo parole"),
 ]

@@ -1142,6 +1142,8 @@ function Window:Reset()
 		place(f)
 		if ns.MobWindow then ns.MobWindow.Reset() end
 		if ns.SettingsWindow then ns.SettingsWindow.Reset() end
+		local pool = ns.Vigil and ns.Vigil.PoolWindow()
+		if pool then pool.Forget() end      -- a place moved to and not saved goes too
 	end
 	self:Open()
 	return ok, why

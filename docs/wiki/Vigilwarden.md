@@ -1,6 +1,6 @@
 # Vigilwarden
 
-> **Not verified in the game.** New in `v0.21.0`, with two more comforts in `v0.22.0`. Every comfort on this page is tested offline on a simulated client only;
+> **Not verified in the game.** New in `v0.21.0`, with two more comforts in `v0.22.0` and one more coming in `v0.23.0`. Every comfort on this page is tested offline on a simulated client only;
 > none has been tried in the real game yet.
 
 **Vigilwarden** is a companion of Azeroth Threatwarden for small comforts, in a folder of its own like
@@ -9,7 +9,7 @@ exists.
 
 ## What it gives you
 
-Eight comforts, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:
+Eight comforts, and a ninth coming in `v0.23.0`, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:
 
 | Comfort | On at first |
 |---|---|
@@ -21,6 +21,7 @@ Eight comforts, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:
 | [click a row to target the enemy](#click-a-row-to-target-the-enemy) | yes, with the enemies panel |
 | [enemy behind the camera](#enemy-behind-the-camera) | no |
 | [the distance of group members](#the-distance-of-group-members) | no |
+| [the alert for damage under your feet](#the-alert-for-damage-under-your-feet) (coming in `v0.23.0`) | no |
 
 ## Why a setting cannot be changed
 
@@ -187,6 +188,38 @@ combat inside an instance.
 The game's frames are only read, out of combat, and never changed. After a change of the group in combat every label
 hides until the fight ends. A label covers a small corner of the frame: turn the option off if it is in the way, or if the
 game reports a problem with an addon.
+
+## The alert for damage under your feet
+
+> **Not available yet.** It is switched off in the released versions, so you do not see it. It arrives with `v0.23.0`,
+> **off unless you turn it on**, and it has not been tried in the game.
+
+A visual alert for damaging ground pools. When hits of the **same magic school** follow one another closely (the third
+one, each at most about 2 seconds after the one before), a window shows **MOVE!** between arrows that point outwards, with
+*You may be standing in a pool*, one segment for each hit, the school and the number of hits, and the word *hypothesis*.
+
+![The window of the pool alert, theme Nebula](../specs/mockups/previews/vigil-pool-nebula.webp)
+
+*Design preview, not a screenshot.*
+
+**It is a guess, and it says so.** The game gives an addon neither what hit you nor where a pool is, and the amount of a
+hit is hidden. So the addon only looks at the school of each hit, and:
+
+| What can happen | Why |
+|---|---|
+| the alert shows and there is no pool | a fast poison, or two casters on the same school, hit just like a pool |
+| no alert and you are in a pool | a pool that hits every 3 seconds, a physical one, or a game that hides the hits |
+
+**No alert is not a guarantee.** The arrows point outwards on both sides because no direction is known, and the window never
+says *safe*. When the hits stop it says *Hits stopped* for a moment and fades away. It plays no sound and writes nothing in
+chat. With the animations off it stands still.
+
+**Moving the window.** It takes no click while you play. On the *Vigilwarden* card, *Move the window* (out of combat only)
+shows it with a dashed edge and a handle: drag it where you want, or move it with the arrow keys (with *Shift*, one point at
+a time). *Enter*, *Esc* or *Lock here* lock it, and a fight that starts does too. The card also gives three sizes and
+*Starting position* (over your character), and `/atw reset` puts it back there.
+
+If the game hides your hits here, the card says so after twenty hits it could not read.
 
 ## What is planned for it
 

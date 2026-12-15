@@ -640,6 +640,10 @@ Theme.fontSpecs = {
 	-- the Plateswarden plates (SPEC-10 §7.1): their contour is drawn by UI/PlateParts.lua in `bg`, not by a font flag
 	-- (the game's outline is black, which would hide the dark ink of Aurora)
 	PlateName = { "textMedium", 10 }, PlateLevel = { "text", 9 },
+	-- the pool alert's window (SPEC-12 §2.4, ui-style §3.16): the word MOVE! in the largest of the three that fits, the
+	-- calm word, the line under it
+	PoolWord = { "textSemiBold", 34 }, PoolWord28 = { "textSemiBold", 28 }, PoolWord24 = { "textSemiBold", 24 },
+	PoolCalm = { "textSemiBold", 22 }, PoolWhy = { "text", 16 },
 }
 Theme.fontStatus = {}   -- id -> "addon" | "game"
 Theme.fontObjects = {}  -- id -> font object

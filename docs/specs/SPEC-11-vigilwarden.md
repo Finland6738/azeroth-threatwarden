@@ -298,7 +298,8 @@ uguali; il modulo li **mostra**. **Deciso in M20.1**: `Data/Proximity.lua` sta n
 legge per §7 e un modulo non dipende da un altro.
 
 **La versione dell'interfaccia** (`Vigil.MODULE_API`, nel core in `Data/Vigil.lua`; `local API` in `Module.lua`) è
-**1** in M20 e **2** da M21.5 (il pannello usa `Data/Proximity.lua`, i token `near-*` e la card nuova). Cresce di uno a ogni rilascio che aggiunge o cambia qualcosa che il modulo usa (M21: 2, M22: 3), non a
+**1** in M20 e **2** da M21.5 (il pannello usa `Data/Proximity.lua`, i token `near-*` e la card nuova). Cresce di uno a ogni rilascio che aggiunge o cambia qualcosa che il modulo usa (M21: 2, M22: 3, M24: **4**, per
+`ns.PoolWatch` e la finestra dell'allarme pozza), non a
 ogni step: prima del rilascio le due cartelle sono sempre dello stesso commit. La versione 1 è:
 
 | Che cosa il core dà (`ns`) | Uso nel modulo |
@@ -471,6 +472,10 @@ Con la card dell'annuncio (M24.4, interruttore `ccannounce`) si aggiungono `anno
 client non ha la chat o l'evento: `WHY_OFF_CLIENT`) e `announceChannel` (`WHY_OFF_CLIENT`, `WHY_OFF_ANNOUNCE`: *The
 announcement is off. Turn it on just above.* / *L'annuncio è spento. Accendilo qui sopra.*); la card dice da sola
 `WHY_OFF_CLIENT` anche senza Vigilwarden ([SPEC-12 §1.8](SPEC-12-cc-announcement-and-pool-alert.md#18-impostazioni-e-card)).
+
+Con l'allarme pozza (M24.6, interruttore `poolalert`) si aggiungono `pool` (`WHY_OFF_CLIENT`), `poolSize`
+(`WHY_OFF_POOL`), `poolMove` (`WHY_OFF_VIGIL`, `WHY_OFF_POOL`, `WHY_OFF_COMBAT`) e `poolReset` (`WHY_OFF_POOL`,
+`WHY_OFF_COMBAT`): [SPEC-12 §2.6](SPEC-12-cc-announcement-and-pool-alert.md#26-impostazioni-e-card).
 
 Sono **30** identificativi nelle card di M20 e 5 nella card di Vigilwarden. Non sono controlli disattivati, e non
 hanno un motivo: un controllo che **non c'è** perché la sua parte è spenta in `Core/Features.lua`, la card di un modulo

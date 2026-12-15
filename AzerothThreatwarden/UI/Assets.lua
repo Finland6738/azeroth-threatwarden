@@ -53,7 +53,8 @@ Assets.icons = { "chevron", "check", "cross", "dashed", "skull", "shield", "heal
 	"state-safe", "state-warning", "state-danger", "state-unknown", "unlock", "tank", "trend-up", "trend-down",
 	"trend-flat", "predict", "stale", "role-tank", "role-healer", "role-dps", "coach", "mute",
 	"play", "pause", "step-back", "step-forward", "skip-back", "skip-forward", "pull", "pin", "dragon",
-	"near-far", "near-careful", "near-may", "near-unknown" }
+	"near-far", "near-careful", "near-may", "near-unknown",
+	"school-holy", "school-fire", "school-nature", "school-frost", "school-shadow", "school-arcane", "school-mixed" }
 
 -- Cells of the call icon sheet (SPEC-10 §16.9, M18.3), 4 per row, in the order of tools/make_media.py
 -- (CALL_ICON_NAMES), which is the glossary's order of Data/CallIcons.lua. Their own art, never the game's.

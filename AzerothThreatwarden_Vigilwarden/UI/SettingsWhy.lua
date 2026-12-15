@@ -49,6 +49,9 @@ local function groupOff() return get("account.settings.vigil.group.enabled") ~= 
 local function noCamera()
 	return noRanges() or ns.Compat.ApiState("plates.BehindCamera") == ns.Compat.MISSING
 end
+local function noPool() return ns.PoolWatch.Reason() == "client" end
+local function poolOff() return get("account.settings.vigil.pool.enabled") ~= true end
+local function fighting() return ns.Settings.Fighting() end
 local function noAnnounce() return ns.ControlNotice.Reason() == "client" end
 local function announceOff() return get("account.settings.announce.enabled") ~= true end
 local function noFlash() return ns.Compat.ApiState("ui.FlashClientIcon") == ns.Compat.MISSING end
@@ -91,6 +94,10 @@ add({ "directionY" }, { { "WHY_OFF_PROXIMITY", proximityOff }, { "WHY_OFF_DIRECT
 add({ "flash" }, { { "WHY_OFF_CLIENT", noFlash }, { "WHY_OFF_ALERTS", alertsOff } })
 add({ "group" }, { { "WHY_OFF_CLIENT", noRanges } })
 add({ "groupDps" }, { { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_GROUP", groupOff } })
+add({ "pool" }, { { "WHY_OFF_CLIENT", noPool } })
+add({ "poolSize" }, { { "WHY_OFF_POOL", poolOff } })
+add({ "poolMove" }, { { "WHY_OFF_VIGIL", vigilOff }, { "WHY_OFF_POOL", poolOff }, { "WHY_OFF_COMBAT", fighting } })
+add({ "poolReset" }, { { "WHY_OFF_POOL", poolOff }, { "WHY_OFF_COMBAT", fighting } })
 add({ "platesVigilMark" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_VIGIL", vigilOff }, { "WHY_OFF_NEAR_CARD", proximityOff } })
 
