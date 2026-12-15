@@ -13,7 +13,8 @@ else ever reaches the chat; with the options or the switches off neither costs a
 
 *State (2026-12-14): specified (M24.1); *Reset settings* cheaper (M24.2); the announcement's data and chat built behind
 `ccannounce`, off (M24.3), and its card (M24.4); the pool alert's data built behind `poolalert`, off (M24.5), and its
-window and card (M24.6). Only the in-game checklist (M24.7) is left.*
+window and card (M24.6); the in-game checklist written (M24.7). **M24 is complete**: it has no release of its own, M23.R
+turns both switches on and releases it with `v0.23.0`.*
 
 | Part | Verdict of M24.1 |
 |---|---|
@@ -179,7 +180,10 @@ before), and every step that adds a setting keeps it. Turning the plates on with
 - Scope: `docs/checklists/M24.md` (every *Real client* line of M24.2–M24.6, what only the game can say in SPEC-12 §4,
   questions Q154–Q156) and the checklists index. The announcement needs a second player.
 - Done when:
-  - [ ] `M24.md` covers every *Real client* line of M24.2–M24.6.
+  - [x] `M24.md` covers every *Real client* line of M24.2–M24.6.
 - Real client: the checklist is for the owner to run, on `v0.23.0`.
+- *Done (2026-12-15):* [docs/checklists/M24.md](../checklists/M24.md), the questions that decide first, then *Reset settings*,
+  the announcement alone and with a second player, the pool alert's data, its window and card, and Q154–Q156. Nothing
+  tried in the game.
 
 **No M24.R.** M23.R turns `ccannounce` and `poolalert` on and releases them with M23 as `v0.23.0`.

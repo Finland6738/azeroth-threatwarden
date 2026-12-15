@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- M24.7: the in-game checklist of M24 ([docs/checklists/M24.md](docs/checklists/M24.md)), for the owner to run on
+  `v0.23.0`: first whether the game tells the addon about a crowd control and lets the group read the message, and whether
+  it lets it read the kind and school of a hit; then *Reset settings*, the announcement, the pool alert's data, window
+  and card, and questions Q154–Q156. No code changed.
 - M24.3: **the crowd control announcement, its data and its chat message**, behind the new `ccannounce` switch (**off**;
   its card is M24.4). With it on and the player's own option on, each crowd control the player
   suffers gives **one** message in the party or raid chat (*I am crowd controlled*), or in *say* inside instances; an update
