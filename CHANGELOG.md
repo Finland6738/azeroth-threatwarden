@@ -25,6 +25,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- M23.3: **the *Features* page of the Settings window**, behind the `featuretoggles` switch (**off**): one on/off switch
+  for each of the 39 functions in seven cards, between *Settings* and *Info*, built the first time it is opened. A
+  function with a card of its own is moved by both, since they write the same setting. A switch that cannot be used is
+  dimmed and says why in its row (not in this version, a module not loaded, not offered by the game client, another
+  function to turn on first), also without Vigilwarden; with it the tooltip says the same. The button *Turn on all but the
+  optional* asks twice and turns the functions on one a frame; it leaves the eleven optional ones as they are and never
+  turns on the crowd control announcement, which has a test of its own. The remembered page is *Features* only with the
+  switch on. 69 new texts in the 25 languages (machine-translated, waiting for a native speaker). Opening *Settings* with
+  every shipped switch on costs the same as before, the page one frame of its own, and *Reset settings* stays within its
+  limit. The switches do not stop anything yet (M23.4–M23.5). Not verified in game.
 - M23.2: **the player's feature switches, their data only** (the page is M23.3, what each switch stops M23.4–M23.5), behind
   the new `featuretoggles` switch (**off**). The 39 functions of SPEC-03 §8.2 as a list (`Data/FeatureToggles.lua`): the key
   that turns each one off, whether it works now, and the first reason when it cannot be used (not in this version, module

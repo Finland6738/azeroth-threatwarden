@@ -18,7 +18,8 @@ choice is saved where that feature's settings already are (the role profile, the
 `/reload`; nothing optional is ever turned on but by its own switch.
 
 *State (2026-12-15): specified (M23.1), after [M24](M24-cc-announcement-and-pool-alert.md), which is complete. The data and the
-keys are built (M23.2), switched off; no page yet, and no switch stops anything.*
+keys (M23.2) and the *Features* page (M23.3) are built, switched off; the page has no keyboard yet (M23.3b) and no switch
+stops anything (M23.4–M23.5).*
 
 > **Not the developer switches.** `Core/Features.lua` stays the developer's gate for unfinished work (ADR 0014): a
 > feature switched off there is **not available**, and its switch on the page is disabled with the reason (*Not
@@ -116,10 +117,14 @@ has 1 100 instructions left: no step adds work to it. Before shipping, every ste
   the remembered page; locale keys in all 25 languages; the previews read the keys; the wiki page *Settings* with the same
   *not available yet* note as the cards of M24.
 - Done when:
-  - [ ] Every row of SPEC-03 §8.2 has its switch; a switch acts at once, shows in the feature's own card and back, and
+  - [x] Every row of SPEC-03 §8.2 has its switch; a switch acts at once, shows in the feature's own card and back, and
     survives `/reload`; every label exists in every shipped language and fits its width.
-  - [ ] Opening Settings with **every** shipped switch on is measured and stays within the frame budget (903 200 in the
+  - [x] Opening Settings with **every** shipped switch on is measured and stays within the frame budget (903 200 in the
     prototype); *Reset settings* at most 760 000.
+- *Done (2026-12-15):* `UI/FeaturesPage.lua`, `Settings.AddPage` with a new `when`, the 69 texts in the 25 languages (the
+  Japanese rewritten with the kanji its font has), `featuretoggles` off: no page. Rows registered as `feat_<id>`, the
+  button as `featuresAll` (94 controls with a reason table); the row's sentence is the tooltip's. The button's rule is
+  empty: it is off for half a second. Measures in the hand-over notes and SPEC-03 §8.8. Nothing tried in the game.
 - Tests: `test_features_page.lua`; additions to `test_settings.lua`, `test_settings_why.lua`, `test_ui_texts.lua`,
   `test_locales.lua`, `Tests/long/test_frame_budget.lua`, `Tests/long/test_memory.lua`; `tools/check_fonts.py`.
 - Real client: the page in two languages, in one and two columns; the button, with everything off before.

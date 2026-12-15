@@ -138,6 +138,7 @@ UI\Window.lua
 UI\MobWindow.lua
 UI\Launcher.lua
 UI\Settings.lua
+UI\FeaturesPage.lua
 UI\SettingsWindow.lua
 UI\Timeline.lua
 UI\Reports.lua

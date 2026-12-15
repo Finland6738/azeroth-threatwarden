@@ -1023,8 +1023,8 @@ ogni funzionalità in modo che sia il giocatore a decidere cosa avere attivo e c
 [ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md), domande
 [SPEC-09 Q142–Q144 e Q157–Q159](SPEC-09-risks-open-questions.md). Completata in **M23.1** (2026-12-15) leggendo il codice di
 M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles`**, spento fino a M23.R. **Costruiti in M23.2**
-(2026-12-15) l'elenco come dati, le dodici chiavi e il lotto dei profili; la pagina è M23.3, ciò che ogni interruttore
-ferma è M23.4–M23.5. **Nulla è provato nel gioco.**
+(2026-12-15) l'elenco come dati, le dodici chiavi e il lotto dei profili, in **M23.3** (2026-12-15) la pagina (§8.7);
+ciò che ogni interruttore ferma è M23.4–M23.5. **Nulla è provato nel gioco.**
 
 In una riga: la finestra Impostazioni ha una terza pagina, ***Funzioni*** (*Features*), fra *Impostazioni* e *Info*, con
 **un interruttore per ognuna delle 39 funzioni** che il giocatore vede. Ventisette usano la chiave che le accende già oggi;
@@ -1316,8 +1316,9 @@ Tab e sparisce con un clic o quando il puntatore esce.
 [`settings-features`](mockups/previews/README.md#settings) (prima e dopo), `settings-features-top`, `-middle`, `-end` (tutta la
 pagina in due colonne, in tre pezzi) e `settings-features-off` (gli interruttori che non si possono usare).
 
-**I testi nuovi**: 69 chiavi, le 29 qui sotto, `CMD_FEATURE_OFF` e le 39 descrizioni. `{0}` è un `%s`. Fino a M23.3 stanno in
-`tools/mockup_features.py`, da cui vengono le due tabelle.
+**I testi nuovi**: 69 chiavi, le 29 qui sotto, `CMD_FEATURE_OFF` e le 39 descrizioni. `{0}` è un `%s`. Dal M23.3 stanno in
+`Locales/` (`enUS` e `itIT` scritti a mano, le altre 23 lingue tradotte a macchina e segnate come tali), e
+`tools/mockup_features.py` le legge da lì: non ha più una copia sua.
 
 | Chiave | `enUS` | `itIT` |
 |---|---|---|
@@ -1392,6 +1393,22 @@ pagina in due colonne, in tre pezzi) e `settings-features-off` (gli interruttori
 | `FEATURE_DIRECTION_NOTE` | *an arc on the screen; it is a guess.* | *un arco sullo schermo; è un'ipotesi.* |
 | `FEATURE_GROUP_NOTE` | *on the game's own party and raid frames.* | *sui riquadri del gruppo e del raid del gioco.* |
 | `FEATURE_POOL_NOTE` | *when hits look like a pool on the ground; it is a guess.* | *quando i colpi sembrano di una pozza a terra; è un'ipotesi.* |
+
+**Com'è stata costruita (M23.3, 2026-12-15).** `UI/FeaturesPage.lua`, con `Settings.AddPage("features", …, when)`: `when` è
+nuovo e dice se la pagina c'è (l'interruttore `featuretoggles`); senza, non sta nel selettore e non si apre, e una pagina
+ricordata `features` apre *Impostazioni* (`Settings.HasPage`). La pagina scrive **solo** con `FeatureToggles.Set` e legge
+`Wanted`, `Why`, `IsOn`; non ascolta il Bus: la ridisegna `View.RefreshAll` per il cambio della chiave, come ogni altra
+pagina, e non la ridisegna mentre è nascosta. Una scrittura riuscita non chiama `view:Refresh()` una seconda volta; una
+rifiutata rimette l'interruttore com'era e lo dice sulla card (*Not saved*). `WHY_OFF_VERSION` mostra l'interruttore
+**spento** qualunque cosa sia salvata; per le altre cause si vede la scelta salvata, attenuata. L'etichetta e l'interruttore
+sono attenuati a 0,45 (l'etichetta con `SetAlpha`, l'interruttore con `SetEnabled`, che lo fa già).
+
+Identificativi per `Settings.Disables` e per `UI/SettingsWhy.lua` di Vigilwarden: `feat_<id>` per ognuna delle 39 righe e
+`featuresAll` per il pulsante, in tutto **94** controlli registrati (54 + 40). Il motivo di una riga **è la frase che la riga
+scrive** (`FeaturesPage.Reason(id)`), non una chiave della tabella: la regola di Vigilwarden per quei controlli ha come
+primo elemento una funzione, e il tooltip dice la stessa frase. Il pulsante è disattivato solo mentre lavora (circa mezzo
+secondo): troppo poco per una spiegazione, quindi la sua regola è vuota e non ha riga. `WHY_OFF_FEATURE` (*Off in the
+Features page: %s.*) è scritta ma nessuno la usa ancora: serve alle card delle funzioni (M23.4).
 
 ### 8.8 I budget, nessuno alzato
 

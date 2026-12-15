@@ -197,7 +197,7 @@ to enemies built from the game's range answers
 ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Milestones M1 to M22 are built
 and released, and the M0 probe is written. Next on the roadmap is `v0.23.0`: a chat message to your
 group when you are crowd controlled and an alert for damaging ground pools (M24, both off by default; both are built and switched off), then a
-Settings switch for every feature (M23, its data built and switched off); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
+Settings switch for every feature (M23, its data and its page built and switched off); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
 [changelog](CHANGELOG.md).
 
 > [!WARNING]
@@ -356,7 +356,7 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
   in [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md).
 - **Decisions on record.** [34 architecture decision records](docs/adr/README.md) say why it is built this way; a
   changed decision gets a dated update, never a silent rewrite.
-- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-five milestones (M0–M24, of which M24 is built and switched off, and M23 is in progress) into small steps, each
+- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-five milestones (M0–M24, of which M24 is built and switched off, and M23 is built up to its page) into small steps, each
   one branch and one pull request (more than 170 merged so far), squashed into a single commit and fast-forwarded onto `main`
   only after the checks pass ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Releases from a tag.** A tag builds the package with the BigWigs packager, checks its contents, and publishes a

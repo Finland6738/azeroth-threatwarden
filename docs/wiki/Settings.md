@@ -17,6 +17,7 @@ saved as you make it. It applies **at once**, except the font (complete after yo
 | [Plateswarden](#plateswarden) | the addon's nameplates, threat on them, advice and call icons |
 | [Alerts](#alerts), [Signals](#signals), [Advice](#advice) | warnings, sounds, the Coach and its tips |
 | [Crowd control announcement](#crowd-control-announcement) | a chat message to your group (not available yet) |
+| [Features](#features) | one switch for each function of the addon (not available yet) |
 | [Recording](#recording), [Reset](#reset) | what is recorded, limits, and going back to the defaults |
 
 ## The Settings window
@@ -451,6 +452,34 @@ does is on [[Alerts and Coach|Alerts-and-Coach#tactical-advice]]. Every change a
 The group is inactive while the Threat Coach or the class-aware advice is off. The note under it says the Coach names only abilities
 your character knows and that it cannot know whether a mob can be affected, and that the tactical advice works with
 the Plateswarden plates that read threat.
+
+## Features
+
+> **Not available yet.** The page is switched off in the released versions, so you do not see it. It arrives with
+> `v0.23.0`, and what each switch stops arrives step by step, so in the first version the switches are the page and
+> nothing more.
+
+A page between *Settings* and *Info*, in the same window, with **one on/off switch for each of the 39 functions** the
+addon has, in seven cards: *Monitor and alerts*, *Coach and advice*, *Crowd control announcement*, *Recording and
+analysis*, *Other mobs*, *Nameplates (Plateswarden)* and *Comforts (Vigilwarden)*. Under each name is one line saying what
+the function does. It is built the first time you open it.
+
+| What you see | What it means |
+|---|---|
+| a switch moved | the function turns on or off **at once**, also in a fight, and comes back without a reload. Nothing you saved is deleted when you turn one off |
+| *Optional ·* before the line | a function that is **off in a new installation**: it opens a window, draws on the game's own frames or, for the announcement, writes where other players read. Nothing turns it on but its own switch |
+| a switch dimmed, with a sentence instead of the line | it cannot be used now, and the sentence says why: *Not available in this version.*, *Plateswarden is not loaded.*, *Turn on first: Threat Coach.* or *This game client does not offer it.* The switch you saved comes back by itself when the cause ends |
+| a function with its own card | the page and the card write **the same setting**, so they always agree |
+
+The first card says which choices follow your [[role profile|Settings#role-profiles]] (alerts, Coach and advice, other
+mobs, heatmap) and which are the same for every role (everything else), and has the button ***Turn on all but the
+optional***. It asks twice (a second click within 8 seconds), turns the functions on **one at a time** (about half a
+second), and leaves the eleven optional ones as you left them, on or off. It **never** turns on the crowd control
+announcement. *Reset settings* puts every switch back to its default.
+
+![The Features page in two columns, theme Nebula](../specs/mockups/previews/settings-features-top-nebula.webp)
+
+*Design preview, not a screenshot.*
 
 ## Recording
 

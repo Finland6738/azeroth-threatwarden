@@ -353,6 +353,10 @@ local function statusLine(card)
 	return card.status
 end
 
+-- Also for UI/FeaturesPage.lua, which writes through the same rules: the line of a card, how a write went, and the row of
+-- a label and its control.
+View.StatusLine, View.Say, View.NotSaved, View.ControlRow = statusLine, say, notSaved, controlRow
+
 ---------------------------------------------------------------------------------------------------------------------
 -- The cards
 ---------------------------------------------------------------------------------------------------------------------
@@ -2009,22 +2013,33 @@ function View.AddPage(id, def)
 	if type(id) ~= "string" or type(def) ~= "table" or type(def.build) ~= "function" then return false end
 	for _, p in ipairs(View.pages) do if p.id == id then return false end end
 	View.pages[#View.pages + 1] = { id = id, labelKey = def.labelKey, order = def.order or 100,
-		build = def.build }
+		build = def.build, when = def.when }
 	table.sort(View.pages, function(a, b) return a.order < b.order end)
 	return true
 end
 
 View.AddPage("settings", { labelKey = "PAGE_SETTINGS", order = 10, build = buildSettingsPage })
 
+-- A page that is there only while its `when()` says so (the Features page, with the switch `featuretoggles`): not in the
+-- selector, not shown, and a remembered page that is not there opens Settings (SPEC-03 §8.7).
+local function available(p) return p.when == nil or p.when() == true end
+
 local function pageDef(id)
-	for _, p in ipairs(View.pages) do if p.id == id then return p end end
+	for _, p in ipairs(View.pages) do if p.id == id and available(p) then return p end end
 end
 
--- Leaving the page cancels a first click on either of the buttons that ask twice.
-local function disarmAll(f)
-	f.disarmReset()
-	if f.disarmDelete then f.disarmDelete() end
-	if f.disarmProfile then f.disarmProfile() end
+-- Whether page `id` exists now.
+function View.HasPage(id) return pageDef(id) ~= nil end
+
+-- Leaving the page cancels a first click on either of the buttons that ask twice (and the Features page's).
+local function disarmAll(view)
+	local f = view.settings
+	if f then
+		f.disarmReset()
+		if f.disarmDelete then f.disarmDelete() end
+		if f.disarmProfile then f.disarmProfile() end
+	end
+	if view.features then view.features.disarm() end
 end
 
 function View.Build(parent, opts)
@@ -2034,7 +2049,9 @@ function View.Build(parent, opts)
 	view.holders, view.built = {}, {}
 
 	local items = {}
-	for i, p in ipairs(View.pages) do items[i] = { id = p.id, text = L[p.labelKey] } end
+	for _, p in ipairs(View.pages) do
+		if available(p) then items[#items + 1] = { id = p.id, text = L[p.labelKey] } end
+	end
 
 	function view:Width()
 		local w = self.width or self:GetWidth()
@@ -2064,7 +2081,7 @@ function View.Build(parent, opts)
 	function view:ShowPage(id)
 		local def = pageDef(id)
 		if not def then return false end
-		if self.pageId and self.pageId ~= id and self.settings then disarmAll(self.settings) end
+		if self.pageId and self.pageId ~= id then disarmAll(self) end
 		self.pageId = id
 		for other, holder in pairs(self.holders) do holder:SetShown(other == id) end
 		if not self.holders[id] then
@@ -2093,7 +2110,7 @@ function View.Build(parent, opts)
 
 	view:SetScript("OnSizeChanged", function(self, width) self.width = width; self:Layout() end)
 	view:SetScript("OnShow", function(self) self:Refresh() end)
-	view:SetScript("OnHide", function(self) if self.settings then disarmAll(self.settings) end end)
+	view:SetScript("OnHide", function(self) disarmAll(self) end)
 	View.instances[#View.instances + 1] = view
 	view:ShowPage("settings")
 	return view

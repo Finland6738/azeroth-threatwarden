@@ -4,7 +4,7 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 54
+local CONTROLS = 94      -- 54, and since M23.3 the 39 switches of the Features page and its button
 
 before_boot(function(M) M.before21 = true end)
 
@@ -12,7 +12,8 @@ before_boot(function(M) M.before21 = true end)
 local function on(M)
 	M.features = { vigilwarden = true, explain = true, plates = true, platethreat = true, callicons = true,
 		classadvice = true, tactics = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
-		restguard = true, clicktarget = true, direction = true, groupdistance = true, ccannounce = true, poolalert = true }
+		restguard = true, clicktarget = true, direction = true, groupdistance = true, ccannounce = true, poolalert = true,
+		featuretoggles = true }
 end
 
 local function ATW() return AzerothThreatwarden end
@@ -28,6 +29,14 @@ local function open()
 	local view = ATW().SettingsWindow.View()
 	view:Refresh()
 	return view.settings, view
+end
+
+-- The Features page too (M23.3): its rows and its button are controls with a reason of their own.
+local function openFeatures()
+	ATW().Window:OpenPage("features")
+	local view = ATW().SettingsWindow.View()
+	view:Refresh()
+	return view.features, view
 end
 
 -- The tooltip the pointer raises on `frame`, or nil.
@@ -103,6 +112,7 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 
 	it("registers every control of the cards once, each with a reason in the table", function()
 		open()
+		openFeatures()
 		local seen = {}
 		for _, e in ipairs(Settings().controls) do
 			falsy(seen[e.id], e.id .. " once")
@@ -116,6 +126,34 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 		end
 		eq(n, CONTROLS)
 		eq(#Mock.errors, 0)
+	end)
+
+	it("says on the Features page the sentence of the row, for every switch that cannot be used", function()
+		local f, view = openFeatures()
+		set("account.settings.coach.enabled", false)
+		set("account.settings.vigil.proximity.enabled", false)
+		view:Refresh()
+		local n = 0
+		for _, row in ipairs(ATW().FeatureToggles.LIST) do
+			local e = f.byId[row.id]
+			local reason = ATW().FeaturesPage.Reason(row.id)
+			if reason then
+				n = n + 1
+				truthy(Settings().IsOff(e.switch), row.id)
+				eq(Why().Key("feat_" .. row.id) ~= nil, true, row.id)
+				for _, frame in pairs(frames(entry("feat_" .. row.id))) do
+					local lines = hover(frame)
+					truthy(lines, row.id .. ": a line")
+					eq(lines[2], reason, row.id)
+					eq(lines[1], e.line.label:GetText(), row.id)
+				end
+			else
+				falsy(Settings().IsOff(e.switch), row.id)
+				for _, frame in pairs(frames(entry("feat_" .. row.id))) do isNil(hover(frame), row.id) end
+			end
+		end
+		truthy(n >= 8, "switches that cannot be used: " .. n)
+		nothingLeftOut(view)
 	end)
 
 	it("says why in the default settings", function()
@@ -331,6 +369,7 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 
 	it("counts in /atw debug what is registered, disabled and unexplained", function()
 		open()
+		openFeatures()
 		local lines = Why().DebugLines()
 		eq(#lines, 1)
 		contains(lines[1], ("explain: %d controls registered,"):format(CONTROLS))
@@ -365,7 +404,10 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 	it("has every reason in every shipped language", function()
 		local keys = { "WHY_OFF_CURSOR", "WHY_OFF_CLIENT", "VIGIL_EXPLAIN", "VIGIL_EXPLAIN_NOTE" }
 		for _, list in pairs(Why().rules) do
-			for _, rule in ipairs(list) do keys[#keys + 1] = rule[1] end
+			for _, rule in ipairs(list) do
+				-- the Features page's rows say the sentence of the row, whose keys the page's own tests read
+				if type(rule[1]) == "string" then keys[#keys + 1] = rule[1] end
+			end
 		end
 		Mock.WholeLocales()
 		for _, code in ipairs(Config().LANGUAGES) do

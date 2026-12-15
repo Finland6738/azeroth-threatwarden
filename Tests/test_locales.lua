@@ -396,6 +396,16 @@ for _, same in pairs(SAME) do same.VIGIL_GROUP_UNKNOWN = true end
 -- M24.3: the two pieces of the crowd control message joined by a comma, full-width in Chinese, an ideographic one in Japanese
 for code, same in pairs(SAME) do if code ~= "zhCN" and code ~= "zhTW" and code ~= "jaJP" then same.CC_SAY_SEP = true end end
 
+-- M23.3: the names of the Features page that stay as they are or are the word of the language too: *Threat Replay* is the
+-- name of the feature in every language (the glossary), *Analytics*, *Export* and *Optional · %s* are the same word in some.
+local FEATURE_SAME = { itIT = { "FEATURE_ANALYTICS" }, csCZ = { "FEATURE_EXPORT" },
+	deDE = { "FEATURE_OPTIONAL", "FEATURE_ANALYTICS", "FEATURE_EXPORT" }, esES = { "FEATURE_ANALYTICS" },
+	frFR = { "FEATURE_ANALYTICS", "FEATURE_EXPORT" }, ptBR = { "FEATURE_ANALYTICS" }, roRO = { "FEATURE_EXPORT" } }
+for code, same in pairs(SAME) do
+	if code ~= "itIT" then same.FEATURE_REPLAY = true end
+	for _, key in ipairs(FEATURE_SAME[code] or {}) do same[key] = true end
+end
+
 -- The checks, as functions that return a list of problems: the group at the end proves they find them. -----------
 local function sortedKeys(t)
 	local out = {}

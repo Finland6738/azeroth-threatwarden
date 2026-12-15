@@ -36,7 +36,8 @@ local WARM, MEASURED = 1200, 600
 before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true, multitarget = true, profiles = true, heatmap = true,
-		accessibility = true, timetopull = true }
+		accessibility = true, timetopull = true,
+		featuretoggles = true }      -- the Features page is built with the windows (M23.3)
 	M.world.measureMemory = true
 end)
 
@@ -118,6 +119,7 @@ describe("the memory of the addon (SPEC-08 §8)", function()
 		ns.Window:Open()
 		for _, tab in ipairs({ "monitor", "reports" }) do truthy(ns.Window:SelectTab(tab)) end
 		ns.SettingsWindow.Open("settings")
+		ns.SettingsWindow.Open("features")
 		settle()
 		local view = ns.Window:Frame().pages.reports.view
 		local id = ns.Storage.Latest()

@@ -12,7 +12,7 @@ local ns = mod and mod.ns
 if not ns then return end
 
 local View, L = ns.Settings, ns.L   -- the core's Settings window
-local ipairs = ipairs
+local ipairs, type = ipairs, type
 
 local function get(path) return ns.Config and ns.Config:Get(path) end
 
@@ -101,9 +101,22 @@ add({ "poolReset" }, { { "WHY_OFF_POOL", poolOff }, { "WHY_OFF_COMBAT", fighting
 add({ "platesVigilMark" },
 	{ { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_VIGIL", vigilOff }, { "WHY_OFF_NEAR_CARD", proximityOff } })
 
+-- The Features page (M23.3, SPEC-03 §8.6): a row is disabled for the cause FeatureToggles.Why gives, and its line is the very
+-- sentence the row writes (FeaturesPage.Reason), not a key of this table. The button is off only while it turns the
+-- functions on, about half a second: no line (a rule with nothing in it).
+if ns.FeatureToggles and ns.FeaturesPage then
+	for _, row in ipairs(ns.FeatureToggles.LIST) do
+		local id = row.id
+		add({ "feat_" .. id }, { { function() return ns.FeaturesPage.Reason(id) end,
+			function() return ns.FeatureToggles.Why(id) ~= nil end } })
+	end
+	add({ "featuresAll" }, {})
+end
+
 Why.rules = rules
 
--- The key of the reason the control `id` is disabled, or nil when no condition of the table holds.
+-- The key of the reason the control `id` is disabled (the Features page's rows: a function that gives the sentence), or nil
+-- when no condition of the table holds.
 function Why.Key(id)
 	local list = rules[id]
 	if not list then return nil end
@@ -115,6 +128,7 @@ end
 
 local function text(id)
 	local key = Why.Key(id)
+	if type(key) == "function" then return key() end
 	return key and L[key] or nil
 end
 

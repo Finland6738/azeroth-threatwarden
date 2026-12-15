@@ -216,6 +216,97 @@ describe("the screens in Italian", function()
 	end)
 end)
 
+-- The Features page (M23.3): every text of it, in a client with none of the modules (the sentences of the cards that say
+-- so) and with everything off (the reasons in the rows), then in Italian.
+local FEATURES_ON = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
+	replay = true, analytics = true, export = true, multitarget = true, profiles = true, heatmap = true, aggrolost = true,
+	rolesignals = true, plates = true, platethreat = true, classadvice = true, tactics = true, callicons = true,
+	coachpet = true, vigilwarden = true, explain = true, cursorthreat = true, alertflash = true, rangebands = true,
+	proximity = true, restguard = true, clicktarget = true, direction = true, groupdistance = true, ccannounce = true,
+	poolalert = true, featuretoggles = true }
+
+local function featuresPage()
+	local ATW = AzerothThreatwarden
+	ATW.Window:OpenPage("features")
+	local view = ATW.SettingsWindow.View()
+	view:Refresh()
+	return view
+end
+
+describe("nothing on screen without a locale key, on the Features page (M23.3)", function()
+	before_boot(function(M)
+		M.features = FEATURES_ON
+		M.OnFilesLoaded(function() mark("enUS") end)
+	end)
+
+	it("with the reasons of the rows, the button armed and the game's panel", function()
+		local ATW = AzerothThreatwarden
+		local view = featuresPage()
+		ATW.Config:Set("account.settings.coach.enabled", false)
+		ATW.Features.coachflee = false
+		ATW.Config:Set("account.settings.vigil.proximity.enabled", true)
+		view:Refresh()
+		view.features.all:Click()
+		ATW.Settings.panel:Show()
+		ATW.Settings.panel.view:ShowPage("features")
+		local shown = texts({ ATW.SettingsWindow.frame, ATW.Settings.panel })
+		local bad = {}
+		for _, text in ipairs(shown) do
+			if leftover(text) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		truthy(#shown > 100, "the page was really read: " .. #shown)
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("nothing on screen without a locale key, on the Features page without the modules (M23.3)", function()
+	before_boot(function(M)
+		M.features = FEATURES_ON
+		M.addons = { AzerothThreatwarden_Plateswarden = false, AzerothThreatwarden_Vigilwarden = false }
+		M.OnFilesLoaded(function() mark("enUS") end)
+	end)
+
+	it("says which module is missing", function()
+		local view = featuresPage()
+		local bad = {}
+		for _, text in ipairs(texts({ AzerothThreatwarden.SettingsWindow.frame })) do
+			if leftover(text) ~= "" then bad[#bad + 1] = text end
+		end
+		deepEq(bad, {})
+		eq(#Mock.errors, 0)
+		truthy(view.features.moduleLine.plates:IsShown())
+	end)
+end)
+
+describe("the Features page in Italian (M23.3)", function()
+	before_boot(function(M)
+		M.features = FEATURES_ON
+		M.player.locale = "itIT"
+	end)
+
+	it("shows no English text that has an Italian one", function()
+		local ATW = AzerothThreatwarden
+		Mock.WholeLocales()
+		local en, it_ = ATW.Locale.Strings("enUS"), ATW.Locale.Strings("itIT")
+		local translated = {}
+		for key, text in pairs(en) do
+			if it_[key] ~= text and not key:find("^LANGUAGE_NAME") then translated[text] = key end
+		end
+		local view = featuresPage()
+		ATW.Config:Set("account.settings.coach.enabled", false)
+		view:Refresh()
+		local found = {}
+		for _, text in ipairs(texts({ ATW.SettingsWindow.frame })) do
+			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
+		end
+		deepEq(found, {})
+		eq(view.features.byId.coach.line.label:GetText(), "Threat Coach")
+		eq(view.features.byId.advice.note:GetText(), "Prima accendi: Threat Coach.")
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("nothing on screen without a locale key, with the Dungeon Focus", function()
 	before_boot(function(M)
 		M.features = { monitor = true, multitarget = true, recording = false }

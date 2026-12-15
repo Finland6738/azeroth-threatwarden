@@ -477,6 +477,13 @@ Con l'allarme pozza (M24.6, interruttore `poolalert`) si aggiungono `pool` (`WHY
 (`WHY_OFF_POOL`), `poolMove` (`WHY_OFF_VIGIL`, `WHY_OFF_POOL`, `WHY_OFF_COMBAT`) e `poolReset` (`WHY_OFF_POOL`,
 `WHY_OFF_COMBAT`): [SPEC-12 §2.6](SPEC-12-cc-announcement-and-pool-alert.md#26-impostazioni-e-card).
 
+Con la pagina *Funzioni* (M23.3, interruttore `featuretoggles`, [SPEC-03 §8.7](SPEC-03-threat-monitor-ui.md#87-la-pagina)) si
+aggiungono **40** identificativi: `feat_<id>` per ognuna delle 39 funzioni e `featuresAll` per il pulsante, in tutto 94. Il
+motivo di una riga non è una chiave di questa tabella ma **la frase che la riga scrive** (`FeaturesPage.Reason`, dalla
+prima causa di `FeatureToggles.Why`): la regola ha come primo elemento una funzione, e il tooltip dice la stessa frase della
+riga, che c'è anche senza Vigilwarden. Il pulsante è disattivato solo mentre lavora, circa mezzo secondo: la sua regola è
+vuota e non ha una riga.
+
 Sono **30** identificativi nelle card di M20 e 5 nella card di Vigilwarden. Non sono controlli disattivati, e non
 hanno un motivo: un controllo che **non c'è** perché la sua parte è spenta in `Core/Features.lua`, la card di un modulo
 non caricato (dice già come abilitarlo) e i pulsanti di *Reports*, del replay e dell'esportazione (fuori da Settings,

@@ -68,7 +68,7 @@ Config.FONT_SOURCES = { "addon", "game" }
 -- "reports" from M4 (shown only with its switch, UI/Window.lua). "settings" was a tab until M11.1c: a saved one stays
 -- valid and counts as "monitor" (Config:LastTab), Settings now has a window of its own.
 Config.TABS = { "monitor", "settings", "reports" }
-Config.PAGES = { "settings", "about" }
+Config.PAGES = { "settings", "features", "about" }
 -- The monitor (schema 2, SPEC-02 §3.5): when the window shows itself (SPEC-03 §5.1) and the list orders (§3).
 -- "combat" (*In combat only*, schema 9, SPEC-03 §7.2) is used only with the `zeroclutter` switch on; off, it counts as
 -- "auto" (ZC-07) and the Monitor card does not offer it.

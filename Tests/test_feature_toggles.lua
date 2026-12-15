@@ -126,18 +126,51 @@ describe("the list of the functions (SPEC-03 §8.2)", function()
 	end)
 
 	it("has the names the functions already have on their cards; the new ones are FEATURE_ and the id", function()
-		local strings = Mock.ns.Locale.Strings("enUS")
 		local new = {}
 		for _, row in ipairs(FT().LIST) do
 			eq(row.noteKey, "FEATURE_" .. row.id:upper() .. "_NOTE")
 			if row.own then
 				eq(row.labelKey, "FEATURE_" .. row.id:upper())
 				new[#new + 1] = row.id
-			else
-				notNil(strings[row.labelKey], row.labelKey)
 			end
 		end
 		eq(#new, 12)
+	end)
+
+	-- M23.3 wrote the texts: all 39 names and all 39 lines exist in English and in Italian, and in every machine file
+	it("has the name and the line of every function, in every language", function()
+		Mock.WholeLocales()
+		local Locale = Mock.ns.Locale
+		local codes = { "enUS", "itIT" }
+		for _, code in ipairs(Mock.ns.Config.LANGUAGES) do
+			local strings = code ~= "auto" and code ~= "enUS" and code ~= "itIT" and Locale.Strings(code)
+			if strings and rawget(strings, "LANGUAGE_REVIEW") == "machine" then codes[#codes + 1] = code end
+		end
+		truthy(#codes >= 25, "the languages: " .. #codes)
+		for _, code in ipairs(codes) do
+			local strings = Locale.Strings(code)
+			for _, row in ipairs(FT().LIST) do
+				for _, key in ipairs({ row.labelKey, row.noteKey }) do
+					local text = rawget(strings, key)
+					truthy(type(text) == "string" and text ~= "", code .. " " .. key)
+				end
+			end
+			for _, key in ipairs({ "PAGE_FEATURES", "FEATURES_INTRO", "FEATURES_PROFILE", "FEATURES_ALL", "FEATURES_ALL_CONFIRM",
+				"FEATURES_ALL_NOTE", "FEATURE_OPTIONAL", "WHY_OFF_VERSION", "WHY_OFF_MODULE", "WHY_OFF_FIRST", "WHY_OFF_FEATURE",
+				"CMD_FEATURE_OFF" }) do
+				truthy(type(rawget(strings, key)) == "string", code .. " " .. key)
+			end
+		end
+		-- in English, the 69 texts of this step
+		local en = Locale.Strings("enUS")
+		local n = 0
+		for key in pairs(en) do
+			if key:find("^FEATURE_") or key:find("^FEATURES_") or key == "PAGE_FEATURES" or key == "CMD_FEATURE_OFF"
+				or key == "WHY_OFF_VERSION" or key == "WHY_OFF_MODULE" or key == "WHY_OFF_FIRST" or key == "WHY_OFF_FEATURE" then
+				n = n + 1
+			end
+		end
+		eq(n, 69)
 	end)
 end)
 

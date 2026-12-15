@@ -431,6 +431,7 @@ describe("one frame outside the ticks, the window and the settings", function()
 		act("the window, first time", function() W:Open() end)
 		act("the Settings window, first time", function() truthy(ns.SettingsWindow.Open("settings")) end)
 		act("the Info page", function() truthy(ns.SettingsWindow.Open("about")) end)
+		act("the Features page, first time", function() truthy(ns.SettingsWindow.Open("features")) end)
 		act("the Settings page again", function() truthy(ns.SettingsWindow.Open("settings")) end)
 		for _, tab in ipairs({ "reports", "monitor" }) do
 			act("the tab " .. tab, function() truthy(W:SelectTab(tab)) end)
@@ -447,6 +448,39 @@ describe("one frame outside the ticks, the window and the settings", function()
 		act("the demo on the monitor", function() truthy(W:SelectTab("monitor")) end)
 		act("the demo stopped", function() ns.Demo.Stop() end)
 		act("the report of /atw debug", function() ns.Diagnostics.Report() end)
+	end)
+end)
+
+-- The Settings window with every switch of the shipped version on (M23.3, SPEC-03 §8.8): the page of Settings with all
+-- its cards, then the Features page. The other test of the window leaves out the switches that were not in v0.22.0 or are
+-- off in `v0.23.0`, and measured 755 000 for Settings where this one measures nearly 900 000.
+describe("one frame outside the ticks, Settings with every shipped switch on and the Features page", function()
+	before_boot(function(M)
+		M.shipped = true
+		for _, name in ipairs({ "zeroclutter", "rolesignals", "coachpet", "classadvice", "tactics", "platethreat", "callicons",
+			"coachflee", "timetopull", "preaggro", "ccannounce", "poolalert", "featuretoggles", "accessibility" }) do
+			M.features[name] = true
+		end
+		-- not in v0.23.0 until the probes say so (SPEC-03 §8.2): shown off on the page whatever is saved
+		M.features.coachflee, M.features.timetopull, M.features.preaggro = false, false, false
+		M.player.class = "ROGUE"
+		M.spells.Learn(1769, 8643, 1966, 1856)
+	end)
+
+	it("opens each of them, draws the page again and moves a switch inside the budget", function()
+		local ns = Mock.ns
+		ns.Window:Open()
+		act("Settings, every shipped switch on", function() truthy(ns.SettingsWindow.Open("settings")) end)
+		act("the Features page, first time", function() truthy(ns.SettingsWindow.Open("features")) end)
+		local view = ns.SettingsWindow.View()
+		eq(#view.features.entries, 39)
+		act("the Features page redrawn", function() view:Refresh() end)
+		act("a switch of the page", function() view.features.byId.advice.switch:Click() end)
+		act("the same switch back", function() view.features.byId.advice.switch:Click() end)
+		act("a switch that others wait for", function() view.features.byId.coach.switch:Click() end)
+		act("Settings again", function() truthy(ns.SettingsWindow.Open("settings")) end)
+		act("the Info page", function() truthy(ns.SettingsWindow.Open("about")) end)
+		act("Reset settings with the page built", function() ns.Config:ResetSettings() end, nil, RESET)
 	end)
 end)
 
