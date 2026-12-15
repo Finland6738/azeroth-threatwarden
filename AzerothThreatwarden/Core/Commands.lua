@@ -62,6 +62,15 @@ end
 -- With the mob window on (§2.10) it opens that window, or brings it to the front.
 local function mobWindowOn() return ns.MobWindow ~= nil and ns.MobWindow.Separate() end
 
+-- The player turned the Monitor window off in the Features page (M23.4, SPEC-03 §8.5, §8.6): the commands that live in it say so.
+local function monitorWindowOff()
+	local W = ns.Window
+	return W ~= nil and W.MonitorWanted ~= nil and not W.MonitorWanted()
+end
+local function saidOff()
+	say(L["CMD_FEATURE_OFF"]:format(L["FEATURE_MONITOR"]))
+end
+
 local function focus()
 	local MT, view = ns.MobTracker, ns.ThreatList and ns.ThreatList.view
 	if MT and MT.Enabled and not MT.Enabled() then return say(L["CMD_FOCUS_OFF"]) end
@@ -69,6 +78,7 @@ local function focus()
 		ns.MobWindow.Open()
 		return
 	end
+	if monitorWindowOff() then return saidOff() end   -- the list is in the Monitor tab
 	local window = ns.Window
 	if view and view.focus and view.focus.open and view:IsVisible() then
 		ns.FocusList.SetOpen(false)
@@ -165,7 +175,8 @@ local function vigilwarden(rest)
 end
 
 -- In the order of `help`. `help`: the key of its line (`helpNow`: another one while it answers a key). `feature` and
--- `version`: a part of a later milestone; without it, the release that turns it on is not decided.
+-- `version`: a part of a later milestone; without it, the release that turns it on is not decided. `window`: it lives in the
+-- Monitor window, so the player's switch of that window answers it as it answers `/atw demo` (M23.4).
 Commands.LIST = {
 	{ name = "show", help = "HELP_SHOW", run = function() ns.Window:Open() end },
 	{ name = "hide", help = "HELP_HIDE", run = function() ns.Window:Close() end },
@@ -176,7 +187,7 @@ Commands.LIST = {
 	{ name = "about", help = "HELP_ABOUT", run = function() ns.Window:OpenPage("about") end },
 	{ name = "debug", help = "HELP_DEBUG", run = function() ns.Diagnostics.Show() end },
 	{ name = "help", help = "HELP_HELP", run = function() Commands.Help() end },
-	{ name = "demo", help = "HELP_DEMO", feature = "monitor", version = "v0.2.0",
+	{ name = "demo", help = "HELP_DEMO", feature = "monitor", version = "v0.2.0", window = true,
 		run = function(rest) ns.Demo.Command(rest) end },
 	{ name = "mute", help = "HELP_MUTE", feature = "alerts", version = "v0.3.0", run = mute },
 	{ name = "reports", help = "HELP_REPORTS", feature = "reports", version = "v0.4.0",
@@ -189,7 +200,7 @@ Commands.LIST = {
 	{ name = "focus", help = "HELP_FOCUS", feature = "multitarget", also = "monitor", version = "v0.7.0", run = focus,
 		helpNow = function() return mobWindowOn() and "HELP_FOCUS_WINDOW" or nil end },
 	{ name = "profile", help = "HELP_PROFILE", feature = "profiles", version = "v0.8.0", run = profile },
-	{ name = "view", help = "HELP_VIEW", feature = "zeroclutter", also = "monitor", version = "v0.9.0",
+	{ name = "view", help = "HELP_VIEW", feature = "zeroclutter", also = "monitor", version = "v0.9.0", window = true,
 		run = combatView },
 	{ name = "pw", help = "HELP_PW", feature = "plates", run = plateswarden },
 	{ name = "vw", help = "HELP_VW", feature = "vigilwarden", run = vigilwarden },
@@ -222,7 +233,10 @@ function Commands.Run(input)
 	end
 	for _, c in ipairs(Commands.LIST) do
 		if c.name == name then
-			if available(c) then return c.run(rest) end
+			if available(c) then
+				if c.window and monitorWindowOff() then return saidOff() end
+				return c.run(rest)
+			end
 			return say(c.version and L["CMD_LATER"]:format(c.version) or L["CMD_LATER_UNSET"])
 		end
 	end

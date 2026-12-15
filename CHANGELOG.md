@@ -16,6 +16,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- M23.4: **with the recording turned off, the addon no longer keeps listening to the game for it.** `UNIT_DIED`,
+  `PLAYER_DEAD`, `ENCOUNTER_START`, `ENCOUNTER_END` and `PLAYER_LOGOUT` stayed registered for the whole session although
+  nothing was recorded; they are taken away when *Record fights* is turned off and back at once when it is turned on again.
+  A fight being recorded when it is turned off is closed and kept, and nothing is written afterwards. This holds without the
+  new *Features* page too.
+- M23.4: **with the Threat Coach turned off, the signs of the pet no longer listen to the game.** With a pet, six events of the
+  Coach's pet rules (`UNIT_PET`, `UNIT_FLAGS`, `PET_ATTACK_START`, `UNIT_SPELLCAST_SENT`, `PLAYER_ENTER_COMBAT`,
+  `START_AUTOREPEAT_SPELL`) stayed registered, and the pet's mode was read, with the Coach off. They stop with the Coach and
+  come back with it. This holds without the *Features* page too.
 - M23.2: **a change of role profile with the Settings window open no longer does too much work in one frame** (a short
   stutter). Every setting of the profile drew the page again: up to 6 561 000 Lua instructions in the heaviest offline
   measure of `v0.22.0`, where the limit is 1 000 000. All the settings are now written together and the page is drawn
@@ -25,6 +34,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- M23.4: **the switches of the *Features* page really turn things off** for the Threat Monitor window, the alerts, the Coach
+  (with its signs of role, pet and *may flee*), the crowd control announcement, the recording and the other mobs (still behind
+  `featuretoggles`, **off**; the reports and the two modules follow in M23.4b and M23.5). A function turned off registers no
+  game event, draws nothing, runs no tick and reads and writes nothing of its own, in a fight and out of it; turned on again
+  it works at once, with no `/reload`, also in a fight. The *Threat Monitor window* is the window, **not the reading of the
+  threat**: with it off the Monitor tab is not there and no rule opens the window, but the recording, the Coach on the plates,
+  the sound of the alerts and the mob window go on; `/atw`, the minimap button and the Addon Compartment open the Reports tab,
+  or the Features page when the reports are off too; `/atw demo` and `/atw view` say it is off. The roster and the monitored
+  mob, which several functions share, stop with the last of them and start again with the first. Nothing you saved is deleted
+  by a switch. With the page off everything is as in `v0.22.0`. Not verified in game.
 - M23.3b: **the keyboard on the *Features* page** (still behind `featuretoggles`, off). With the pointer over the window and
   out of combat, Tab and Shift+Tab go from the button through the rows (the left column, then the right), Space or Enter
   uses the one chosen, a 2-point ring of the text colour shows it and the page scrolls to it. Rows that cannot be used are

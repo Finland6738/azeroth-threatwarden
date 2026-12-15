@@ -60,10 +60,15 @@ local marks = {}                 -- the pool
 local overlay
 
 local function switchOn() return ns.Features ~= nil and ns.Features.On("heatmap") end
+local MONITOR_PATH = "account.settings.features.monitor"
+-- The setting, and the player's Monitor window: the marks on the raid frames need it (the Features page, *heatRaid* needs
+-- *monitor*, M23.4, SPEC-03 §8.5). Without that page the window always counts. Asked at Refresh, never in a tick.
 local function settingOn()
 	local v = ns.Config and ns.Config.db and ns.Config:Get(RAID_PATH)
 	if type(v) ~= "boolean" then v = ns.Config.HEATMAP_DEFAULTS.raidFrames end
-	return v == true
+	if v ~= true then return false end
+	local FT = ns.FeatureToggles
+	return FT == nil or not FT.Active() or FT.Wanted("monitor")
 end
 local function inCombat() return (ns.addon ~= nil and ns.addon.inCombat == true) or Compat.InCombatLockdown() end
 local function inDemo() return ns.Demo ~= nil and ns.Demo.IsActive ~= nil and ns.Demo.IsActive() == true end
@@ -355,7 +360,9 @@ if ns.Bus then
 	Bus.On("ENTERING_WORLD", moved)
 	Bus.On("CONFIG_LOADED", function() if RaidOverlay.enabled then RaidOverlay.Refresh() end end)
 	Bus.On("CONFIG_CHANGED", function(path)
-		if RaidOverlay.enabled and (path == RAID_PATH or path == "account.settings") then RaidOverlay.Refresh() end
+		if RaidOverlay.enabled and (path == RAID_PATH or path == MONITOR_PATH or path == "account.settings") then
+			RaidOverlay.Refresh()
+		end
 	end)
 end
 if ns.OnEnable then ns.OnEnable(RaidOverlay.Enable) end

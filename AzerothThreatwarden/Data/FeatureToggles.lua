@@ -16,6 +16,8 @@
 --                          L[Get(id).labelKey])
 --   IsOn(id)               it is wanted and can be used: it works
 --   AnyOn(ids)             at least one of them works (the shared parts, SPEC-03 §8.5)
+--   Active()               the switch `featuretoggles` is on
+--   Follow(ids)            what a module keeps: the answer of AnyOn and the paths that can change it (M23.4)
 --   Set(id, on)            saves the choice; refused for a function that cannot be used
 --   TurnOnStandard(done)   every function but the optional ones, one a frame; Running() while it goes on
 --
@@ -225,6 +227,44 @@ function FeatureToggles.AnyOn(ids)
 		if FeatureToggles.IsOn(id) then return true end
 	end
 	return false
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- What a module keeps (M23.4, SPEC-03 §8.5): the answer, and the paths that can change it
+---------------------------------------------------------------------------------------------------------------------
+-- Is the player's feature page part of this version (the switch `featuretoggles`)? Off, a function with a key of its own and
+-- what it needs count as in v0.22.0: a module asks IsOn only where that was already so (SPEC-03 §8.9).
+function FeatureToggles.Active() return togglesOn() end
+
+-- The paths of the settings whose change may change IsOn(id) of one of `ids`: those of the functions and of everything they
+-- need. Not the developer's switches, the modules or the client: they do not change while the addon runs.
+function FeatureToggles.Paths(ids)
+	local set = {}
+	local function add(id)
+		local row = byId[id]
+		if not row then return end
+		set[row.path] = true
+		for _, need in ipairs(row.needs) do add(need) end
+	end
+	for _, id in ipairs(ids) do add(id) end
+	return set
+end
+
+-- A module that works while at least one of `ids` does keeps the answer here and asks again only when a path that
+-- concerns it changes (never in a tick, never per plate): f.on is the kept answer, f:Concerns(path) says whether a
+-- CONFIG_CHANGED can matter, f:Read() asks again and returns true when the answer changed. It is made when the module
+-- first needs it (this file loads after the modules), and counts as on until it is read.
+local Follow = {}
+Follow.__index = Follow
+function Follow:Concerns(path) return self.paths[path] == true end
+function Follow:Read()
+	local on = FeatureToggles.AnyOn(self.ids)
+	if on == self.on then return false end
+	self.on = on
+	return true
+end
+function FeatureToggles.Follow(ids)
+	return setmetatable({ ids = ids, paths = FeatureToggles.Paths(ids), on = true }, Follow)
 end
 
 -- Returns true, or false and why: "unknown", "off" (the switch `featuretoggles`), the key of Why, or what Config:Set says.

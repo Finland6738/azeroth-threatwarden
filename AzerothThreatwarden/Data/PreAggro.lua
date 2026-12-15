@@ -309,10 +309,14 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- When it reads (§9.5)
 ---------------------------------------------------------------------------------------------------------------------
+-- The setting, and the player's Monitor window it needs (the Features page, *preAggro* needs *monitor*, M23.4, SPEC-03 §8.5):
+-- the count has its line there. Without that page the window always counts.
+local MONITOR_PATH = "account.settings.features.monitor"
 local function readSettings()
 	local Config = ns.Config
 	local v = Config and Config.Get and Config:Get(PreAggro.SETTING)
-	PreAggro.settingOn = v == true
+	local FT = ns.FeatureToggles
+	PreAggro.settingOn = v == true and (FT == nil or not FT.Active() or FT.Wanted("monitor"))
 end
 
 local function readPlace()
@@ -428,7 +432,7 @@ local bus = {
 		PreAggro.Refresh()
 	end,
 	CONFIG_CHANGED = function(path)
-		if path ~= PreAggro.SETTING then return end
+		if path ~= PreAggro.SETTING and path ~= MONITOR_PATH then return end
 		readSettings()
 		PreAggro.Refresh()
 	end,

@@ -35,6 +35,11 @@
 --
 -- Switch off: no listener, no array, no drop, no debug section; the report gets no drops (RS-08). Allocation-free per
 -- update once each row has its arrays (ARC-06, RS-07).
+--
+-- The player's switch *Role signals* (`settings.features.signals`, M23.4, SPEC-03 §8.5) works like the developer's: ThreatDrop.On()
+-- is false while it is off, so nothing is followed, no drop is born and the report and its page leave the drops out; the
+-- listeners stay and leave on their first line, and the series that were kept are forgotten. Asked at CONFIG_LOADED and when a
+-- setting it needs changes, never at an update.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -69,10 +74,15 @@ local holderKey, holderSince = nil, nil   -- the holder of the monitored mob and
 
 local EPS = 1e-6
 
-local function switchOn()
+local wanted = true   -- the player's choice, kept: true until it is read
+local WATCH
+
+local function inVersion()
 	local F = ns.Features
 	return F ~= nil and F.On("rolesignals") and F.On("monitor")
 end
+
+local function switchOn() return wanted and inVersion() end
 ThreatDrop.On = switchOn
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -302,39 +312,71 @@ function ThreatDrop.RecentOther(exceptKey, mobKey, now, from)
 	return best
 end
 
+-- The choice of the player, asked again. Off: the series, the last drops and the holder are forgotten; on: they start from the
+-- next reading. Returns whether it changed.
+function ThreatDrop.Refresh()
+	local FT = ns.FeatureToggles
+	if not FT then return false end
+	local want = not FT.Active() or FT.IsOn("signals")   -- with `featuretoggles` off the Coach does not matter, as in v0.22.0
+	if want == wanted then return false end
+	wanted = want
+	restartAll(nil)
+	forgetDrops()
+	holderKey, holderSince, curMob = nil, nil, nil
+	return true
+end
+
 local handlers = {
 	THREAT_UPDATED = function() ThreatDrop.Update() end,
 	AGGRO_CHANGED = function(mobKey, unitKey)
+		if not switchOn() then return end
 		-- a new holder (or the first one known on this mob in this fight): the percentages are measured on it now
 		restartAll(holderKey ~= nil and "holder" or nil)
 		holderKey, holderSince = unitKey, ns.Compat.Now()
 	end,
-	TARGET_CHANGED = function() restartAll("mob") end,
+	TARGET_CHANGED = function()
+		if switchOn() then restartAll("mob") end
+	end,
 	COMBAT_STARTED = function()
+		if not switchOn() then return end
 		restartAll(nil)
 		forgetDrops()
 		holderSince = ns.Compat.Now()
 	end,
-	COMBAT_ENDED = function() restartAll(nil) end,
-	GROUP_CHANGED = function() restartAll(nil) end,
+	COMBAT_ENDED = function()
+		if switchOn() then restartAll(nil) end
+	end,
+	GROUP_CHANGED = function()
+		if switchOn() then restartAll(nil) end
+	end,
 	DEMO_CHANGED = function()
 		restartAll(nil)
 		forgetDrops()
 		holderKey, holderSince, curMob = nil, nil, nil
 	end,
 	CONFIG_LOADED = function()
+		ThreatDrop.Refresh()
 		restartAll(nil)
 		forgetDrops()
 	end,
 	CONFIG_CHANGED = function(path)
-		if path == "account.settings.monitor.rate" or path == "account.settings.monitor.maxUnits" then restartAll(nil) end
+		if path == "account.settings.monitor.rate" or path == "account.settings.monitor.maxUnits" then
+			if switchOn() then restartAll(nil) end
+			return
+		end
+		local FT = ns.FeatureToggles
+		if FT then
+			WATCH = WATCH or FT.Paths({ "signals" })
+			if WATCH[path] then ThreatDrop.Refresh() end
+		end
 	end,
 }
 
--- PLAYER_LOGIN (Core/Init.lua). Nothing with the switch off (RS-08): no listener, no array, no section.
+-- PLAYER_LOGIN (Core/Init.lua). Nothing with the developer's switch off (RS-08): no listener, no array, no section.
 function ThreatDrop.Enable()
-	if ThreatDrop.enabled or not switchOn() or not ns.Bus then return false end
+	if ThreatDrop.enabled or not inVersion() or not ns.Bus then return false end
 	ThreatDrop.enabled = true
+	ThreatDrop.Refresh()
 	for _, event in ipairs(ThreatDrop.EVENTS) do ns.Bus.On(event, handlers[event]) end
 	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Signals", ThreatDrop.DebugLines) end
 	return true

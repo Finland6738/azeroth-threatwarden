@@ -179,8 +179,9 @@ local function sourceOn(kind)
 end
 
 local function switchOn() return ns.Features ~= nil and ns.Features.On("multitarget") end
--- The time to pull per mob (SPEC-07 §8.11): the `timetopull` switch, only with `multitarget`.
-local function ttpOn() return switchOn() and ns.Features.On("timetopull") end
+-- The time to pull per mob (SPEC-07 §8.11): the `timetopull` switch, only with `multitarget`, and the player's own switch
+-- (M23.4): MobRisk.TimeToPullOn is the one place that asks.
+local function ttpOn() return switchOn() and ns.Features.On("timetopull") and Risk.TimeToPullOn() end
 MobTracker.TimeToPullOn = ttpOn
 
 local monRings = nil          -- the monitored mob's rings (§8.5), made at Enable with the switch on
@@ -1468,6 +1469,22 @@ function events.onEvent(event, unit)
 	end
 end
 
+-- The player's switch *Time to pull* changed (M23.4): the rings of the units come with it or go, what was worked out is
+-- forgotten, and the list is drawn again without or with the column.
+local pullWatch
+function MobTracker.PullChanged()
+	if not Risk.ReadWanted() or not MobTracker.enabled then return end
+	if ttpOn() then
+		monRings = monRings or newRings()
+		for s = 1, #slots do slots[s].rings = slots[s].rings or newRings() end
+	else
+		monRings = nil
+		for s = 1, #slots do slots[s].rings = nil end
+		for i = 1, MobTracker.count do Risk.ClearPull(mobs[i]) end
+	end
+	if MobTracker.ticking then emit("MOBS_UPDATED") end   -- the list is drawn again with the column; at rest the next fight does it
+end
+
 function MobTracker.Enable()
 	if MobTracker.enabled or not switchOn() then return false end
 	local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
@@ -1532,8 +1549,16 @@ if ns.Bus then
 		window.tab = tabId
 		if MobTracker.enabled then MobTracker.Want("window", windowWants()) end
 	end)
-	Bus.On("CONFIG_LOADED", readSettings)
+	Bus.On("CONFIG_LOADED", function()
+		readSettings()
+		Risk.ReadWanted()
+	end)
 	Bus.On("CONFIG_CHANGED", function(path)
+		local FT = ns.FeatureToggles
+		if FT then   -- the time to pull follows its own switch and the mobs it needs
+			pullWatch = pullWatch or FT.Paths({ "timeToPull" })
+			if pullWatch[path] then MobTracker.PullChanged() end
+		end
 		if path ~= ENABLED_PATH and path ~= MAX_PATH and path ~= PLATES_PATH then return end
 		readSettings()
 		if not MobTracker.enabled then return end

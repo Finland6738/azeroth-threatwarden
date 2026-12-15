@@ -39,6 +39,13 @@
 -- PLAYER_ROLES_ASSIGNED); the aura again every TANK_RECHECK seconds in combat, at the scan, for the units without a role
 -- (a stance or a form changes without a group event; no UNIT_AURA). An unknown answer says nothing: never a guessed tank.
 -- Switch off: the role only, as in v0.14.0 (PT-10), and neither question is asked.
+--
+-- The roster and the monitored mob are shared (SPEC-03 §8.5, M23.4): the three roster events and Data/TargetTracker.lua's two
+-- work while at least one function that needs them is on (ThreatScanner.READERS, FeatureToggles.Follow, asked at CONFIG_LOADED,
+-- at login and when one of their settings changes, never in a tick) or a consumer is registered (the window, the alerts, the
+-- recorder, the plates and the cursor say so with Want: that is how the plates and Vigilwarden keep them without a listener
+-- of their own). With none, no event is registered, nothing is read and no tick runs; with the first, it all starts again at
+-- once, also in a fight.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -74,7 +81,12 @@ local units, records = ThreatScanner.units, ThreatScanner.records
 local byToken = {}            -- token -> record, for the situation events
 
 ThreatScanner.consumers = {}  -- name -> true
-ThreatScanner.enabled = false -- game events of the roster registered (the monitor switch was on at login)
+ThreatScanner.enabled = false -- game events of the roster registered (the monitor switch was on at login, something needs them)
+local armed = false           -- Enable ran: the monitor switch was on at login
+-- The functions that need the shared readers (SPEC-03 §8.5); a consumer of the scanner counts too.
+ThreatScanner.READERS = { "monitor", "alerts", "coach", "recording", "heatRaid", "mobs", "plateThreat", "cursor" }
+local RealTracker = ns.TargetTracker   -- the demo puts an invented one in ns.TargetTracker while it runs
+local readers                          -- FeatureToggles.Follow(READERS), made at the first reading
 ThreatScanner.active = false
 ThreatScanner.inCombat = false
 ThreatScanner.mode = "none"   -- the best mode of the last full scan (MON-04)
@@ -503,10 +515,59 @@ function ThreatScanner.Refresh()
 	return ThreatScanner.active
 end
 
+-- Does anything need the roster and the monitored mob now? A function of READERS that works, or a consumer.
+function ThreatScanner.Needed()
+	local FT = ns.FeatureToggles
+	if FT and not readers then
+		readers = FT.Follow(ThreatScanner.READERS)
+		-- the module of the plates and Vigilwarden say what they need with Want: their own switches are not listened to here
+		readers.paths["account.settings.plates.enabled"] = nil
+		readers.paths["account.settings.vigil.enabled"] = nil
+	end
+	return readers == nil or readers.on or hasConsumer()
+end
+
+local onRoster
+
+-- The roster events, the tracker and the scanner follow what is needed (SPEC-03 §8.5).
+local function syncRoster()
+	if not armed then return end
+	local want = ThreatScanner.Needed()
+	if want and not ThreatScanner.enabled then
+		ThreatScanner:RegisterEvent("GROUP_ROSTER_UPDATE", onRoster)
+		ThreatScanner:RegisterEvent("UNIT_PET", onRoster)
+		-- the roles chosen again (SPEC-10 §15.10): only with the wider tank detection (PT-10)
+		if widerOn() then ThreatScanner:RegisterEvent("PLAYER_ROLES_ASSIGNED", onRoster) end
+		ThreatScanner.enabled = true
+		readSettings()
+		ThreatScanner.inCombat = ns.addon and ns.addon.inCombat == true or false
+		ThreatScanner.Rebuild()
+		if RealTracker then RealTracker.Sync(true) end
+	elseif not want and ThreatScanner.enabled then
+		ThreatScanner.enabled = false
+		ThreatScanner:UnregisterEvent("GROUP_ROSTER_UPDATE")
+		ThreatScanner:UnregisterEvent("UNIT_PET")
+		ThreatScanner:UnregisterEvent("PLAYER_ROLES_ASSIGNED")
+		ThreatScanner.Refresh()   -- stops the tick and the threat events
+		clearAll()
+		if RealTracker then RealTracker.Sync(false) end
+	end
+	ThreatScanner.Refresh()
+end
+
+-- Asks the functions again (the answer is kept) and follows them. Returns whether the readers work now.
+function ThreatScanner.SyncReaders()
+	ThreatScanner.Needed()
+	if readers then readers:Read() end
+	syncRoster()
+	return ThreatScanner.enabled
+end
+
 -- A consumer wants the readings (on) or no longer (off): the window in M2, alerts (M3) and recording (M4) later.
 function ThreatScanner.Want(name, on)
 	if type(name) ~= "string" then return false end
 	ThreatScanner.consumers[name] = on and true or nil
+	syncRoster()
 	return ThreatScanner.Refresh()
 end
 
@@ -534,26 +595,22 @@ function threatEvents.onEvent(event, unit)
 	end
 end
 
-local function onRoster(event, unit)
+function onRoster(event, unit)
 	if event == "UNIT_PET" and unit ~= "player" then return end
 	ThreatScanner.Rebuild()
 	ThreatScanner.Refresh()
 end
 
 function ThreatScanner.Enable()
-	if ThreatScanner.enabled or not (ns.Features and ns.Features.On("monitor")) then return false end
+	if armed or not (ns.Features and ns.Features.On("monitor")) then return false end
 	local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
 	if not AceEvent then return false end
 	AceEvent:Embed(ThreatScanner)
-	ThreatScanner:RegisterEvent("GROUP_ROSTER_UPDATE", onRoster)
-	ThreatScanner:RegisterEvent("UNIT_PET", onRoster)
-	-- the roles chosen again (SPEC-10 §15.10): only with the wider tank detection (PT-10)
-	if widerOn() then ThreatScanner:RegisterEvent("PLAYER_ROLES_ASSIGNED", onRoster) end
-	ThreatScanner.enabled = true
+	armed = true
 	readSettings()
 	ThreatScanner.inCombat = ns.addon and ns.addon.inCombat == true or false
 	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Threat scanner", ThreatScanner.DebugLines) end
-	ThreatScanner.Rebuild()
+	ThreatScanner.SyncReaders()
 	ThreatScanner.Refresh()
 	return true
 end
@@ -586,7 +643,14 @@ if ns.Bus then
 		window.tab = tabId
 		ThreatScanner.Want("window", windowWants())
 	end)
+	Bus.On("CONFIG_LOADED", function()
+		if armed then ThreatScanner.SyncReaders() end
+	end)
 	Bus.On("CONFIG_CHANGED", function(path)
+		if readers and readers:Concerns(path) then
+			ThreatScanner.SyncReaders()
+			return
+		end
 		if path ~= RATE_PATH and path ~= UNITS_PATH then return end
 		local oldRate = rate
 		readSettings()

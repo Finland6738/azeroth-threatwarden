@@ -1,0 +1,900 @@
+-- Off means off, the core (M23.4, SPEC-03 §8.5, ADR 0034): a function the player turned off in the Features page registers no
+-- game event, shows no frame, has no tick, reads nothing and writes nothing of its own, in a fight and between fights; turned on
+-- again it works at once, in a fight too, without a /reload. One case per function of the groups *Monitor and alerts*, *Coach*,
+-- *Announcement*, *Recording* (the recording only) and *Other mobs* of SPEC-03 §8.2, then what is shared (the roster and the
+-- monitored mob stop with the last function that needs them), the Monitor window (it is the window, not the reading) and the
+-- two defects that are corrected whatever the switch `featuretoggles` says.
+--
+-- A case plays a scene (a party, a pull) on fresh clients: `base` has everything on, `quiet` turns the function off before the
+-- pull and `fight` in the middle of it, then on again. What it compares is what the scene leaves behind: the game events that
+-- have a frame registered (Mock.AllEvents; AceEvent registers an event once, so an event another function still wants stays
+-- registered, as in the client), the ticks of the Scheduler, the consumers of the readers and the frames on the screen
+-- (Mock.VisibleFrames). Where a function reads or writes, its own test looks at that too.
+--
+-- M23.4b (the Reports family) and M23.5 (the modules) add their cases to this file; a list below that changes with them is
+-- written out here so that the change is seen.
+
+local A = "account.settings."
+
+local FEATURES = { featuretoggles = true, coachflee = true, timetopull = true, preaggro = true, ccannounce = true }
+
+before_boot(function(M)
+	M.shipped = true
+	M.features = FEATURES
+end)
+
+local function ns() return Mock.ns end
+
+local function set(path, value)
+	local ok, why = ns().Config:Set(path, value)
+	assert(ok, tostring(path) .. ": " .. tostring(why))
+end
+
+-- The settings that are off in a new installation, on, so that every function of the groups is on in the scene.
+local function everythingOn()
+	set(A .. "heatmap.raidFrames", true)
+	set(A .. "announce.enabled", true)
+	set("char.ui.mobs.window", true)
+	set(A .. "mobs.preAggro", true)
+	set(A .. "view.minimal", true)
+	set(A .. "alerts.sound", true)
+end
+
+local function newPull()
+	return Fight.new{
+		player = { class = "MAGE", role = "DAMAGER", ranged = true },
+		party = { { key = "tank", class = "WARRIOR", role = "TANK" }, { key = "healer", class = "PRIEST", role = "HEALER" } },
+		mobs = { { key = "boss", tokens = { "target", "boss1" }, classification = "elite" },
+			{ key = "add", tokens = { "nameplate1" }, classification = "elite" } },
+	}
+end
+
+-- What the scene leaves behind now.
+local function snapshot()
+	local out = { events = Mock.AllEvents(), ticks = {}, consumers = {}, frames = Mock.VisibleFrames() }
+	for _, name in ipairs(ns().Scheduler.Active()) do out.ticks[name] = true end
+	for _, reader in ipairs({ "ThreatScanner", "MobTracker", "Plates" }) do
+		for id in pairs(ns()[reader].consumers or {}) do out.consumers[reader .. ":" .. id] = true end
+	end
+	return out
+end
+
+-- The names in `a` that `b` has fewer of, sorted ("UNIT_PET x2" for two frames).
+local function fewer(a, b)
+	local out = {}
+	for name, n in pairs(a) do
+		local d = (type(n) == "number" and n or 1) - (type(b[name]) == "number" and b[name] or (b[name] and 1 or 0))
+		if d > 0 then out[#out + 1] = name .. (d > 1 and (" x" .. d) or "") end
+	end
+	table.sort(out)
+	return out
+end
+
+-- What `a` has and `b` has not: events (e:), ticks (t:), consumers (c:) and frames (f:), each list sorted.
+local function lost(a, b)
+	local out = {}
+	for _, part in ipairs({ { "events", "e" }, { "ticks", "t" }, { "consumers", "c" } }) do
+		for _, name in ipairs(fewer(a[part[1]], b[part[1]])) do out[#out + 1] = part[2] .. ":" .. name end
+	end
+	for _, name in ipairs(a.frames) do
+		local found = false
+		for _, other in ipairs(b.frames) do found = found or other == name end
+		if not found then out[#out + 1] = "f:" .. name end
+	end
+	return out
+end
+
+-- Plays the scene. `change(ns)` is the player's choice, made `when` = "quiet" (before the pull), "fight" (in the middle of it)
+-- or nil (never); `back(ns)` turns the function on again in the fight. Returns what the scene left: quiet, in the fight, on again.
+local function play(change, when, back)
+	Mock.pet.Summon{ key = "wolf" }
+	everythingOn()
+	local pull = newPull()
+	Mock.Fire("GROUP_ROSTER_UPDATE")
+	ns().Window:Open()
+	Mock.Advance(2)
+	if when == "quiet" then change(ns()) end
+	local quiet = snapshot()
+	pull:at(0):start():threat("boss", "tank", 1000)
+	pull:at(1):threat("boss", "player", 950)
+	pull:to(2)
+	if when == "fight" then
+		change(ns())
+		Mock.Advance(1)
+	end
+	local fight = snapshot()
+	local again
+	if back then
+		back(ns())
+		Mock.Advance(1)
+		again = snapshot()
+	end
+	return quiet, fight, again
+end
+
+-- Each function: the key that turns it off, and what it takes away from the scene, between fights (quiet) and in a fight.
+local CASES = {
+	{ id = "monitor", path = "features.monitor",
+		quiet = { "e:COMPACT_UNIT_FRAME_PROFILES_LOADED", "e:CVAR_UPDATE", "t:preaggro", "t:raidoverlay", "c:MobTracker:window",
+			"c:Plates:preaggro", "c:ThreatScanner:window", "f:AzerothThreatwardenRaidOverlay" },
+		fight = { "e:COMPACT_UNIT_FRAME_PROFILES_LOADED", "e:CVAR_UPDATE", "c:MobTracker:window", "c:ThreatScanner:window",
+			"f:AzerothThreatwardenRaidOverlay" },
+		again = { "f:AzerothThreatwardenRaidOverlay" } },   -- the marks on the raid frames wait for the end of the fight
+	{ id = "minimal", path = "view.minimal", quiet = {}, fight = {} },
+	{ id = "heatRows", path = "heatmap.rows", quiet = {}, fight = {} },
+	{ id = "heatRaid", path = "heatmap.raidFrames",
+		quiet = { "e:COMPACT_UNIT_FRAME_PROFILES_LOADED", "t:raidoverlay", "f:AzerothThreatwardenRaidOverlay" },
+		fight = { "e:COMPACT_UNIT_FRAME_PROFILES_LOADED", "f:AzerothThreatwardenRaidOverlay" },
+		-- the game's raid frames are not read in a fight: the marks wait for its end, as when the setting is turned on there
+		again = { "f:AzerothThreatwardenRaidOverlay" } },
+	{ id = "alerts", path = "alerts.enabled", quiet = { "c:ThreatScanner:alerts" }, fight = { "c:ThreatScanner:alerts" } },
+	{ id = "coach", path = "coach.enabled",
+		quiet = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PET_ATTACK_START", "e:PLAYER_ENTER_COMBAT", "e:PLAYER_LEVEL_UP",
+			"e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE", "e:START_AUTOREPEAT_SPELL", "e:UNIT_SPELLCAST_SENT",
+			"e:UPDATE_SHAPESHIFT_FORM", "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" },
+		fight = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PLAYER_LEVEL_UP", "e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE",
+			"e:UPDATE_SHAPESHIFT_FORM", "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" } },
+	{ id = "signals", path = "features.signals", quiet = {}, fight = {} },
+	{ id = "coachPet", path = "features.coachPet",
+		quiet = { "e:PET_ATTACK_START", "e:PLAYER_ENTER_COMBAT", "e:START_AUTOREPEAT_SPELL", "e:UNIT_SPELLCAST_SENT" }, fight = {} },
+	{ id = "coachFlee", path = "features.coachFlee", quiet = {}, fight = {} },
+	{ id = "advice", path = "advice.enabled",
+		quiet = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PLAYER_LEVEL_UP", "e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE",
+			"e:UPDATE_SHAPESHIFT_FORM", "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" },
+		fight = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PLAYER_LEVEL_UP", "e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE",
+			"e:UPDATE_SHAPESHIFT_FORM", "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" } },
+	{ id = "tactics", path = "tactics.enabled", quiet = { "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" },
+		fight = { "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" } },
+	{ id = "announce", path = "announce.enabled", quiet = { "e:LOSS_OF_CONTROL_ADDED" }, fight = { "e:LOSS_OF_CONTROL_ADDED" } },
+	{ id = "recording", path = "recording.enabled",
+		quiet = { "e:ENCOUNTER_END", "e:ENCOUNTER_START", "e:PLAYER_DEAD", "e:UNIT_DIED" },
+		fight = { "e:ENCOUNTER_END", "e:ENCOUNTER_START", "e:PLAYER_DEAD", "e:UNIT_DIED", "t:record", "c:ThreatScanner:recorder" },
+		-- a fight that has begun is not recorded from the middle: the next one is
+		again = { "t:record", "c:ThreatScanner:recorder" } },
+	{ id = "mobs", path = "mobs.enabled",
+		quiet = { "c:MobTracker:mobwindow", "c:ThreatScanner:mobwindow", "f:AzerothThreatwardenMobs" },
+		fight = { "e:INSTANCE_ENCOUNTER_ENGAGE_UNIT", "e:PLAYER_FOCUS_CHANGED", "t:mobs", "c:MobTracker:mobwindow",
+			"c:ThreatScanner:mobwindow", "f:AzerothThreatwardenMobs" } },
+	{ id = "mobWindow", path = "char.ui.mobs.window", char = true,
+		quiet = { "c:MobTracker:mobwindow", "c:ThreatScanner:mobwindow", "f:AzerothThreatwardenMobs" },
+		fight = { "c:MobTracker:mobwindow", "c:ThreatScanner:mobwindow", "f:AzerothThreatwardenMobs" } },
+	{ id = "timeToPull", path = "features.timeToPull", quiet = {}, fight = {} },
+	{ id = "preAggro", path = "mobs.preAggro", quiet = { "e:CVAR_UPDATE", "t:preaggro", "c:Plates:preaggro" },
+		fight = { "e:CVAR_UPDATE" } },
+}
+
+-- The scene with everything on, played in the first test of each group and kept for the two that follow it (the tests of a
+-- group run in the order they are written, each on a fresh client).
+local function checkBase(base)
+	local quiet, fight = play(function() end, nil)
+	base.quiet, base.fight = quiet, fight
+	truthy(fight.ticks.threat, "the scanner reads")
+	truthy(fight.ticks.record, "the recording runs")
+	truthy(fight.ticks.mobs, "the other mobs are followed")
+	truthy(quiet.ticks.raidoverlay, "the marks on the raid frames")
+	truthy(quiet.consumers["ThreatScanner:window"], "the window wants the readings")
+	truthy(quiet.consumers["ThreatScanner:alerts"], "the alerts want them too")
+	truthy(ns().TargetTracker.enabled)
+	truthy(ns().ThreatScanner.enabled)
+end
+
+for _, case in ipairs(CASES) do
+	local path = case.char and case.path or (A .. case.path)
+	local function off() set(path, false) end
+	local function on() set(path, true) end
+	local base = {}
+
+	describe("turning off " .. case.id, function()
+		it("has the whole scene to compare with", function() checkBase(base) end)
+
+		it("takes away, between fights, only its own events, ticks, consumers and frames", function()
+			local quiet, fight = play(off, "quiet")
+			deepEq(lost(base.quiet, quiet), case.quiet, "quiet")
+			deepEq(lost(base.fight, fight), case.fight, "fight")
+			deepEq(lost(quiet, base.quiet), {}, "nothing is gained when quiet")
+			deepEq(lost(fight, base.fight), {}, "nothing is gained in the fight")
+			eq(#Mock.errors, 0)
+		end)
+
+		it("goes at once in a fight, and comes back at once, without a /reload", function()
+			local _, fight, again = play(off, "fight", on)
+			deepEq(lost(base.fight, fight), case.fight, "turned off in the fight")
+			deepEq(lost(fight, base.fight), {}, "nothing is gained")
+			deepEq(lost(base.fight, again), case.again or {}, "on again")
+			deepEq(lost(again, base.fight), {}, "nothing more than before")
+			eq(#Mock.errors, 0)
+		end)
+	end)
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- The Monitor window is the window, not the reading of the threat (SPEC-03 §8.5)
+---------------------------------------------------------------------------------------------------------------------
+local function W() return ns().Window end
+local function SW() return ns().SettingsWindow end
+local function sessions() return AzerothThreatwardenDB.sessions end
+local function say(line)
+	Mock.ClearOutput()
+	truthy(Mock.Slash(line), line)
+	return Mock.PlainOutput()
+end
+
+local function fightFor(seconds)
+	local pull = newPull()
+	pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = 40 })
+	pull:at(seconds):stop()
+	return pull
+end
+
+describe("the Monitor window off", function()
+	it("has no Monitor tab: the window, the minimap button and the Compartment open Reports", function()
+		set(A .. "features.monitor", false)
+		falsy(W().MonitorWanted())
+		W():Open()
+		truthy(W():IsShown())
+		eq(W():Tab(), "reports")
+		truthy(W():Frame().tabs.wide.hidden.monitor, "the tab is not drawn")
+		W():Close()
+		falsy(W():IsShown())
+		Mock.Fire("PLAYER_LOGIN")   -- nothing new at a second login of the launcher
+		AzerothThreatwarden_OnAddonCompartmentClick(nil, "LeftButton")
+		truthy(W():IsShown())
+		eq(W():Tab(), "reports")
+		AzerothThreatwarden_OnAddonCompartmentClick(nil, "LeftButton")
+		falsy(W():IsShown())
+		ns().Launcher.Click("LeftButton")
+		truthy(W():IsShown())
+		falsy(SW().IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("opens the Features page when the reports are off too: a click never does nothing", function()
+		set(A .. "features.monitor", false)
+		set(A .. "features.reports", false)
+		W():Close()
+		say("/atw")
+		falsy(W():IsShown())
+		truthy(SW().IsShown())
+		eq(ns().Config:Get("char.ui.lastPage"), "features")
+		SW().Close()
+		ns().Launcher.Click("LeftButton")
+		truthy(SW().IsShown())
+		SW().Close()
+		say("/atw show")
+		truthy(SW().IsShown())
+	end)
+
+	it("writes nothing that was saved: the tab and the window are as the player left them", function()
+		W():ShowMonitor()
+		eq(W():Tab(), "monitor")
+		truthy(AzerothThreatwardenCharDB.ui.shown)
+		local tab = AzerothThreatwardenCharDB.ui.lastTab
+		set(A .. "features.monitor", false)
+		contains(AzerothThreatwarden.Diagnostics.Report(), "the Monitor window is turned off in the Features page")
+		eq(W():Tab(), "reports", "the window went to Reports")
+		truthy(W():IsShown())
+		eq(AzerothThreatwardenCharDB.ui.lastTab, tab)
+		truthy(AzerothThreatwardenCharDB.ui.shown)
+		set(A .. "features.monitor", true)
+		eq(W():Tab(), "monitor", "and comes back to the tab it left")
+		truthy(W():IsShown())
+		eq(AzerothThreatwardenCharDB.ui.lastTab, tab)
+	end)
+
+	it("closes a window that has nothing else to show, and shows it again when the Monitor is back", function()
+		W():ShowMonitor()
+		set(A .. "features.reports", false)
+		set(A .. "features.monitor", false)
+		falsy(W():IsShown())
+		truthy(AzerothThreatwardenCharDB.ui.shown, "closed by the switch, not by the player")
+		set(A .. "features.monitor", true)
+		truthy(W():IsShown())
+		eq(W():Tab(), "monitor")
+	end)
+
+	for _, rule in ipairs({ "auto", "always", "combat" }) do
+		it("is not opened by the rule " .. rule .. " (In group or combat, Always, In combat only)", function()
+			set(A .. "monitor.show", rule)
+			W():Close()
+			set(A .. "features.monitor", false)
+			eq(W().ShowMode(), "manual")
+			local pull = fightFor(3)
+			pull:to(1)
+			falsy(W():IsShown(), "in the fight")
+			pull:finish()
+			Mock.Advance(1)
+			falsy(W():IsShown(), "after it")
+			eq(ns().Config:Get(A .. "monitor.show"), rule, "the setting stays saved")
+		end)
+	end
+
+	it("comes back at once with the rule, in the middle of a fight too", function()
+		set(A .. "monitor.show", "auto")
+		set(A .. "features.monitor", false)
+		W():Close()
+		local pull = fightFor(6)
+		pull:to(1)
+		falsy(W():IsShown())
+		set(A .. "features.monitor", true)
+		truthy(W():IsShown(), "opened by the rule of the fight that is on")
+		eq(W():Tab(), "monitor")
+		pull:finish()
+	end)
+
+	it("still records a fight, with the Coach, the alerts and the other mobs going on", function()
+		set(A .. "features.monitor", false)
+		Mock.pet.Summon{ key = "wolf" }
+		local pull = fightFor(8)
+		pull:to(4)
+		truthy(ns().Recorder.current, "a session is open")
+		truthy(ns().Scheduler.IsRunning("record"))
+		truthy(ns().Scheduler.IsRunning("threat"), "read for the recording and the alerts, not for the window")
+		falsy(ns().ThreatScanner.consumers.window)
+		falsy(ns().MobTracker.consumers.window)
+		truthy(ns().ThreatScanner.consumers.recorder)
+		pull:finish()
+		Mock.Advance(6)
+		eq(#sessions(), 1)
+		eq(sessions()[1].state, "complete")
+		eq(W():Tab(), "reports", "the window has no Monitor tab to show")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("answers /atw demo and /atw view that it is off, and the Settings button too", function()
+		set(A .. "features.monitor", false)
+		local off = ns().L.CMD_FEATURE_OFF:format(ns().L.FEATURE_MONITOR)
+		contains(say("/atw demo"), off)
+		contains(say("/atw demo stop"), off)
+		contains(say("/atw view"), off)
+		falsy(ns().Demo.IsActive())
+		local ok, why = ns().Demo.Start()
+		falsy(ok)
+		eq(why, "window")
+		contains(say("/atw focus"), off, "the list of the Dungeon Focus is in the window")
+		set("char.ui.mobs.window", true)
+		set(A .. "mobs.enabled", true)
+		falsy(say("/atw focus"):find(off, 1, true), "the mob window does not need it")
+		truthy(ns().MobWindow.IsShown())
+		set(A .. "features.monitor", true)
+		truthy(ns().Demo.Start())
+		ns().Demo.Stop()
+	end)
+
+	it("stops a demo that is running", function()
+		truthy(ns().Demo.Start())
+		truthy(ns().Demo.IsActive())
+		set(A .. "features.monitor", false)
+		falsy(ns().Demo.IsActive())
+		falsy(ns().Scheduler.IsRunning("demo"))
+	end)
+
+	it("takes the Monitor out of the menu of the button", function()
+		local function texts()
+			local out = {}
+			for _, item in ipairs(ns().Shortcuts.MenuItems()) do out[#out + 1] = item.text end
+			return out
+		end
+		eq(#texts(), 4)
+		eq(texts()[1], ns().L.TAB_MONITOR)
+		set(A .. "features.monitor", false)
+		eq(#texts(), 3)
+		eq(texts()[1], ns().L.MENU_LAST_REPORT)
+		set(A .. "features.monitor", true)
+		eq(#texts(), 4)
+	end)
+
+	it("is not asked for at login: the window left open comes back on Reports, never the Settings", function()
+		W():ShowMonitor()
+		set(A .. "features.monitor", false)
+		Mock.Reload()
+		falsy(W().MonitorWanted())
+		truthy(W():IsShown())
+		eq(W():Tab(), "reports")
+		falsy(SW().IsShown())
+		set(A .. "features.reports", false)
+		Mock.Reload()
+		falsy(W():IsShown())
+		falsy(SW().IsShown())
+	end)
+
+	it("asks its readers nothing: the window consumers are gone at once", function()
+		W():ShowMonitor()
+		Mock.Advance(1)
+		truthy(ns().ThreatScanner.consumers.window)
+		set(A .. "features.monitor", false)
+		falsy(ns().ThreatScanner.consumers.window)
+		falsy(ns().MobTracker.consumers.window)
+		set(A .. "features.monitor", true)
+		truthy(ns().ThreatScanner.consumers.window)
+	end)
+end)
+
+describe("the Monitor window off, with the other functions that need it", function()
+	it("takes with it the minimal view, the heat of the rows, the marks on the raid frames and the pre-aggro count", function()
+		set(A .. "view.minimal", true)
+		set(A .. "heatmap.rows", true)
+		set(A .. "heatmap.raidFrames", true)
+		set(A .. "mobs.preAggro", true)
+		local pull = fightFor(6)
+		pull:to(1)
+		truthy(ns().Clutter.Minimal(), "the minimal view")
+		truthy(ns().Heatmap.RowsOn(), "the heat of the rows")
+		truthy(ns().RaidOverlay.Active(), "the marks")
+		truthy(ns().PreAggro.settingOn, "the count")
+		set(A .. "features.monitor", false)
+		falsy(ns().Clutter.Minimal())
+		falsy(ns().Heatmap.RowsOn())
+		falsy(ns().RaidOverlay.Active())
+		falsy(ns().PreAggro.settingOn)
+		set(A .. "features.monitor", true)
+		truthy(ns().Heatmap.RowsOn())
+		truthy(ns().RaidOverlay.Active())
+		pull:finish()
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The recording
+---------------------------------------------------------------------------------------------------------------------
+local function savedSessions() return Mock.ns.Config.Copy(sessions()) end
+
+describe("the recording off", function()
+	it("opens no session, writes nothing in the sessions and keeps no tick", function()
+		set(A .. "recording.enabled", false)
+		local before = savedSessions()
+		for _, event in ipairs({ "UNIT_DIED", "PLAYER_DEAD", "ENCOUNTER_START", "ENCOUNTER_END" }) do
+			eq(Mock.Listeners(event), 0, event)
+		end
+		falsy(ns().Recorder.listening)
+		local pull = fightFor(8)
+		pull:to(4)
+		isNil(ns().Recorder.current)
+		falsy(ns().Scheduler.IsRunning("record"))
+		falsy(ns().ThreatScanner.consumers.recorder)
+		pull:finish()
+		Mock.Advance(6)
+		deepEq(sessions(), before)
+		eq(ns().Recorder.stats.opened, 0)
+		eq(ns().Recorder.stats.lastSkip, "off")
+	end)
+
+	it("closes and keeps the session that was open", function()
+		local pull = fightFor(12)
+		pull:to(6)
+		truthy(ns().Recorder.current)
+		set(A .. "recording.enabled", false)
+		isNil(ns().Recorder.current)
+		falsy(ns().Scheduler.IsRunning("record"))
+		eq(#sessions(), 1)
+		eq(sessions()[1].state, "complete")
+		local function record(s) return { s.ev, s.cols, s.n, s.ne, s.dur, s.fight, s.state } end   -- the summary comes later, from the report
+		local kept = record(sessions()[1])
+		pull:finish()
+		Mock.Advance(10)
+		eq(#sessions(), 1)
+		deepEq(record(sessions()[1]), kept, "nothing more is written, the session is as it was closed")
+		for _, event in ipairs({ "UNIT_DIED", "PLAYER_DEAD", "ENCOUNTER_START", "ENCOUNTER_END" }) do
+			eq(Mock.Listeners(event), 0, event)
+		end
+	end)
+
+	it("records again from the next fight when it is turned on, events at once", function()
+		set(A .. "recording.enabled", false)
+		local pull = fightFor(6)
+		pull:finish()
+		Mock.Advance(6)
+		eq(#sessions(), 0)
+		set(A .. "recording.enabled", true)
+		for _, event in ipairs({ "UNIT_DIED", "PLAYER_DEAD", "ENCOUNTER_START", "ENCOUNTER_END" }) do
+			eq(Mock.Listeners(event), 1, event)
+		end
+		pull:at(20):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = 40 })
+		pull:at(26):stop()
+		pull:finish()
+		Mock.Advance(6)
+		eq(#sessions(), 1)
+	end)
+
+	it("does not touch the monitor, the alerts or the Coach", function()
+		set(A .. "recording.enabled", false)
+		local pull = fightFor(8)
+		pull:to(3)
+		truthy(ns().Scheduler.IsRunning("threat"))
+		truthy(ns().TargetTracker.mobKey)
+		pull:finish()
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The role signals
+---------------------------------------------------------------------------------------------------------------------
+-- The player's threat falls at 5 s (90 % to 40 %): a drop with the signals on.
+local function dropFight()
+	local pull = Fight.new{
+		player = { class = "MAGE", role = "DAMAGER", ranged = true },
+		party = { { key = "tank", role = "TANK" }, { key = "rogue", class = "ROGUE", role = "DAMAGER" } },
+		mobs = { { key = "boss", tokens = { "target", "boss1" }, classification = "worldboss" } },
+	}
+	pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 900, scaled = 90 })
+		:threat("boss", "rogue", { raw = 300, scaled = 30 })
+	pull:at(5):threat("boss", "player", { raw = 400, scaled = 40 })
+	pull:at(8):stop()
+	return pull
+end
+
+describe("the role signals off", function()
+	it("work with the switch on: a drop is followed, born and in the report", function()
+		local seen = {}
+		ns().Bus.On("THREAT_DROP", function() seen[#seen + 1] = true end)
+		local pull = dropFight()
+		pull:to(7)
+		truthy(ns().ThreatDrop.On())
+		truthy(ns().Coach.SignalOn("drop"))
+		eq(#seen, 1)
+		pull:finish()
+		Mock.Advance(6)
+		local got
+		ns().Report.Build(sessions()[1].id, function(report) got = report end)
+		for _ = 1, 60 do Mock.Advance(0.05) end
+		notNil(got)
+		notNil(got.drops, "the report has its drops")
+	end)
+
+	it("follow nothing, make no drop, and the report has no drops row", function()
+		set(A .. "features.signals", false)
+		falsy(ns().ThreatDrop.On())
+		falsy(ns().Coach.SignalOn())
+		falsy(ns().Coach.SignalOn("drop"))
+		local seen = {}
+		ns().Bus.On("THREAT_DROP", function() seen[#seen + 1] = true end)
+		local pull = dropFight()
+		pull:to(7)
+		eq(#seen, 0)
+		eq(ns().ThreatDrop.updates, 0, "not one reading was looked at")
+		for i = 1, #ns().ThreatDrop.series do eq(ns().ThreatDrop.series[i].n, 0) end
+		pull:finish()
+		Mock.Advance(6)
+		eq(#sessions(), 1, "the fight is recorded all the same")
+		local got
+		ns().Report.Build(sessions()[1].id, function(report) got = report end)
+		for _ = 1, 60 do Mock.Advance(0.05) end
+		notNil(got)
+		isNil(got.drops)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("forget the series when turned off in a fight, and follow again when turned on", function()
+		local pull = dropFight()
+		pull:to(3)
+		truthy(ns().ThreatDrop.updates > 0)
+		set(A .. "features.signals", false)
+		local at = ns().ThreatDrop.updates
+		pull:to(4)
+		eq(ns().ThreatDrop.updates, at)
+		for i = 1, #ns().ThreatDrop.series do eq(ns().ThreatDrop.series[i].n, 0) end
+		set(A .. "features.signals", true)
+		pull:to(6)
+		truthy(ns().ThreatDrop.updates > at)
+		pull:finish()
+	end)
+
+	it("go with the Coach they need, when the page counts; without the page they do not", function()
+		set(A .. "coach.enabled", false)
+		falsy(ns().ThreatDrop.On())
+		falsy(ns().Coach.SignalOn())
+		set(A .. "coach.enabled", true)
+		truthy(ns().ThreatDrop.On())
+	end)
+
+	it("disable the three controls of the Signals card, and say why", function()
+		ns().Window:OpenPage("settings")
+		local view = SW().View()
+		view:Refresh()
+		local f = view.settings
+		for _, id in ipairs({ "sigOtherMob", "sigSpread", "sigDrop" }) do truthy(f[id].control:IsEnabled(), id) end
+		set(A .. "features.signals", false)
+		view:Refresh()
+		local why = ns().L.WHY_OFF_FEATURE:format(ns().L.FEATURE_SIGNALS)
+		for _, id in ipairs({ "sigOtherMob", "sigSpread", "sigDrop" }) do
+			falsy(f[id].control:IsEnabled(), id)
+			eq(ns().Settings.OnDisabledHover(id), why, id)
+		end
+		set(A .. "features.signals", true)
+		view:Refresh()
+		for _, id in ipairs({ "sigOtherMob", "sigSpread", "sigDrop" }) do
+			truthy(f[id].control:IsEnabled(), id)
+			isNil(ns().Settings.OnDisabledHover(id), id)
+		end
+		set(A .. "coach.enabled", false)
+		view:Refresh()
+		eq(ns().Settings.OnDisabledHover("sigDrop"), ns().L.WHY_OFF_COACH, "the Coach comes first")
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The signs of the pet and of the health, and the Coach off
+---------------------------------------------------------------------------------------------------------------------
+local function CS() return ns().CoachSigns end
+
+local function humanoid(on) ns().Abilities.CREATURE.humanoid = on and 11 or nil end
+
+local function orc()
+	Mock.units.Add("orc", { hostile = true, creature = { name = "Humanoid", id = 11 }, health = 20, maxHealth = 100 })
+	Mock.units.SetToken("target", "orc")
+end
+
+describe("the pet's signs off", function()
+	it("register no game event with a pet out of combat, read no pet and hold never", function()
+		Mock.pet.Summon{ key = "wolf" }
+		truthy(CS().PetOn())
+		truthy(CS().registered.UNIT_PET and CS().registered.PET_ATTACK_START)
+		set(A .. "features.coachPet", false)
+		falsy(CS().PetOn())
+		isNil(next(CS().registered), "nothing registered by the signs")
+		local calls = Mock.pet.calls
+		Mock.pet.EnterCombat()
+		Mock.pet.Attack()
+		Mock.pet.PlayerActs("cast")
+		Mock.Advance(1)
+		eq(Mock.pet.calls, calls, "the pet bar was not read")
+		falsy(CS().PetPulled(Mock.ns.Compat.Now()))
+		falsy(CS().OnPet("mob:a", "target", Mock.ns.Compat.Now()))
+	end)
+
+	it("come back at once, with the pet that is there, without a /reload", function()
+		set(A .. "features.coachPet", false)
+		Mock.pet.Summon{ key = "wolf" }
+		isNil(next(CS().registered))
+		set(A .. "features.coachPet", true)
+		truthy(CS().registered.UNIT_PET and CS().registered.PET_ATTACK_START)
+	end)
+
+	it("say so to the Coach, which looks again", function()
+		local told = 0
+		ns().Bus.On("COACH_SIGN_CHANGED", function() told = told + 1 end)
+		set(A .. "features.coachPet", false)
+		eq(told, 1)
+		set(A .. "features.coachPet", true)
+		eq(told, 2)
+	end)
+end)
+
+describe("the sign of the health off (the switch coachflee is on in this scene)", function()
+	it("reads no health, and holds never; on again it reads", function()
+		humanoid(true)
+		orc()
+		local reads = 0
+		local plain = UnitHealth
+		UnitHealth = function(...) reads = reads + 1 return plain(...) end
+		truthy(CS().FleeOn())
+		set(A .. "features.coachFlee", false)
+		falsy(CS().FleeOn())
+		falsy(CS().MayFlee("mob:a", "target", Mock.ns.Compat.Now()))
+		eq(reads, 0)
+		set(A .. "features.coachFlee", true)
+		truthy(CS().MayFlee("mob:a", "target", Mock.ns.Compat.Now()))
+		eq(reads, 1)
+		UnitHealth = plain
+		humanoid(nil)
+	end)
+end)
+
+describe("the Coach off, with a pet (the defect of v0.22.0, corrected whatever the page says)", function()
+	before_boot(function(M)
+		M.shipped = true
+		M.features = { coachflee = true, timetopull = true }   -- the switch `featuretoggles` off
+	end)
+
+	it("registers no game event of the pet's signs, and again when it is turned on", function()
+		Mock.pet.Summon{ key = "wolf" }
+		truthy(CS().registered.UNIT_PET and CS().registered.UNIT_FLAGS)
+		set(A .. "coach.enabled", false)
+		isNil(next(CS().registered), "nothing registered by the signs")
+		set(A .. "coach.enabled", true)
+		truthy(CS().registered.UNIT_PET and CS().registered.UNIT_FLAGS)
+	end)
+
+	it("and the recording off writes nothing and registers none of its five events", function()
+		set(A .. "recording.enabled", false)
+		for _, event in ipairs({ "UNIT_DIED", "PLAYER_DEAD", "ENCOUNTER_START", "ENCOUNTER_END" }) do
+			eq(Mock.Listeners(event), 0, event)
+		end
+		fightFor(6):finish()
+		Mock.Advance(6)
+		eq(#sessions(), 0)
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The time to pull
+---------------------------------------------------------------------------------------------------------------------
+describe("the time to pull off (the switch timetopull is on in this scene)", function()
+	it("is not worked out, and the rings and the numbers go; on again they come back", function()
+		set(A .. "mobs.enabled", true)
+		local pull = newPull()
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = 50 })
+			:threat("add", "tank", 1000):threat("add", "player", { raw = 400, scaled = 40 })
+		pull:to(3)
+		truthy(ns().MobRisk.TimeToPullOn())
+		truthy(ns().MobTracker.TimeToPullOn())
+		set(A .. "features.timeToPull", false)
+		falsy(ns().MobRisk.TimeToPullOn())
+		falsy(ns().MobTracker.TimeToPullOn())
+		local list, n = ns().MobTracker.List()
+		for i = 1, n do
+			isNil(list[i].pullIn, "no time to pull")
+			isNil(list[i].pullUnit)
+		end
+		pull:to(5)
+		for i = 1, n do isNil(list[i].pullIn) end
+		set(A .. "features.timeToPull", true)
+		truthy(ns().MobRisk.TimeToPullOn())
+		truthy(ns().MobTracker.TimeToPullOn())
+		pull:finish()
+		eq(#Mock.errors, 0)
+	end)
+
+	it("goes with the other mobs it needs, when the page counts", function()
+		truthy(ns().MobRisk.TimeToPullOn())
+		set(A .. "mobs.enabled", false)
+		falsy(ns().MobRisk.TimeToPullOn())
+		set(A .. "mobs.enabled", true)
+		truthy(ns().MobRisk.TimeToPullOn())
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- What is shared stops with the last function that needs it (FT-10, SPEC-03 §8.5)
+---------------------------------------------------------------------------------------------------------------------
+-- The functions that need the monitored mob and the roster: the Monitor window, the alerts, the Coach, the recording, the marks
+-- on the raid frames and the other mobs (the threat on the plates and the cursor are of M23.5; the modules are not loaded here).
+local READERS = { A .. "features.monitor", A .. "alerts.enabled", A .. "coach.enabled", A .. "recording.enabled",
+	A .. "heatmap.raidFrames", A .. "mobs.enabled" }
+
+local function threatReads()
+	local n = 0
+	for _, count in pairs(Mock.threat.calls) do n = n + count end
+	return n
+end
+
+describe("the roster and the monitored mob", function()
+	before_boot(function(M)
+		M.shipped = true
+		M.features = FEATURES
+		M.addons = { AzerothThreatwarden_Plateswarden = false, AzerothThreatwarden_Vigilwarden = false }
+	end)
+
+	local function allOff(except)
+		for _, path in ipairs(READERS) do
+			if path ~= except then set(path, false) end
+		end
+	end
+
+	it("work while one function needs them, and stop with the last", function()
+		set(A .. "heatmap.raidFrames", false)
+		truthy(ns().TargetTracker.enabled)
+		truthy(ns().ThreatScanner.enabled)
+		eq(Mock.Listeners("PLAYER_TARGET_CHANGED"), 1)
+		eq(Mock.Listeners("UNIT_TARGET"), 1)
+		for i, path in ipairs(READERS) do
+			if path ~= A .. "heatmap.raidFrames" then
+				set(path, false)
+				local last = i == #READERS
+				eq(ns().TargetTracker.enabled, not last, path)
+				eq(ns().ThreatScanner.enabled, not last, path)
+			end
+		end
+		eq(Mock.Listeners("PLAYER_TARGET_CHANGED"), 0)
+		eq(Mock.Listeners("UNIT_TARGET"), 0)
+		eq(#ns().Scheduler.Active(), 0, "no tick: " .. table.concat(ns().Scheduler.Active(), ", "))
+		isNil(ns().TargetTracker.mobKey)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("read nothing in a fight, and the mob is not followed, when nothing needs them", function()
+		allOff()
+		local reads = threatReads()
+		local pull = newPull()
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = 50 })
+		pull:to(3)
+		eq(threatReads(), reads, "not one threat read")
+		falsy(ns().Scheduler.IsRunning("threat"))
+		isNil(ns().TargetTracker.mobKey)
+		eq(#sessions(), 0)
+		pull:finish()
+		eq(#Mock.errors, 0)
+	end)
+
+	it("start again with the first function that turns on, in the middle of a fight", function()
+		set(A .. "alerts.sound", true)   -- the alerts read with the window closed only for their sound
+		allOff()
+		local pull = newPull()
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = 50 })
+		pull:to(3)
+		falsy(ns().ThreatScanner.enabled)
+		set(A .. "alerts.enabled", true)
+		truthy(ns().TargetTracker.enabled)
+		truthy(ns().ThreatScanner.enabled)
+		notNil(ns().TargetTracker.mobKey, "the target is the monitored mob at once")
+		Mock.Advance(1)
+		truthy(ns().Scheduler.IsRunning("threat"))
+		truthy(ns().ThreatScanner.consumers.alerts)
+		truthy(ns().ThreatScanner.count >= 3, "the roster was read again")
+		pull:finish()
+		eq(#Mock.errors, 0)
+	end)
+
+	it("start again with the recording alone, for the next fight", function()
+		allOff()
+		set(A .. "recording.enabled", true)
+		truthy(ns().ThreatScanner.enabled)
+		local pull = fightFor(8)
+		pull:finish()
+		Mock.Advance(6)
+		eq(#sessions(), 1)
+	end)
+
+	it("follow a consumer of the scanner, whatever the functions say", function()
+		allOff()
+		falsy(ns().ThreatScanner.enabled)
+		ns().ThreatScanner.Want("plates", true)
+		truthy(ns().ThreatScanner.enabled)
+		truthy(ns().TargetTracker.enabled)
+		ns().ThreatScanner.Want("plates", false)
+		falsy(ns().ThreatScanner.enabled)
+		falsy(ns().TargetTracker.enabled)
+	end)
+
+	it("let go of the pinned mob and tell it when they stop", function()
+		set(A .. "mobs.enabled", true)
+		local told = {}
+		ns().Bus.On("TARGET_CHANGED", function(key) told[#told + 1] = key or "none" end)
+		local pull = newPull()
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = 50 })
+		pull:to(2)
+		notNil(ns().TargetTracker.mobKey)
+		allOff()
+		isNil(ns().TargetTracker.mobKey)
+		eq(told[#told], "none", "TARGET_CHANGED(nil)")
+		pull:finish()
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- Without the page (the switch featuretoggles off) the addon is as it was
+---------------------------------------------------------------------------------------------------------------------
+describe("without the Features page", function()
+	before_boot(function(M)
+		M.shipped = true
+		M.features = { coachflee = true, timetopull = true, preaggro = true, ccannounce = true }   -- featuretoggles off
+	end)
+	local base = {}
+
+	it("has the whole scene to compare with", function()
+		local quiet, fight = play(function() end, nil)
+		base.quiet, base.fight = quiet, fight
+		falsy(ns().FeatureToggles.Active())
+	end)
+
+	it("counts none of the five new keys: not the window, the signals, the pet, the health nor the time to pull", function()
+		local function offKeys()
+			for _, key in ipairs({ "monitor", "signals", "coachPet", "coachFlee", "timeToPull" }) do
+				set(A .. "features." .. key, false)
+			end
+		end
+		local quiet, fight = play(offKeys, "quiet")
+		deepEq(lost(base.quiet, quiet), {})
+		deepEq(lost(base.fight, fight), {})
+		truthy(ns().Window.MonitorWanted() == true)
+		truthy(ns().ThreatDrop.On())
+		truthy(ns().MobRisk.TimeToPullOn())
+		truthy(CS().PetOn())
+		truthy(CS().FleeOn())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("and the signals do not need the Coach, as before", function()
+		set(A .. "coach.enabled", false)
+		truthy(ns().ThreatDrop.On())
+	end)
+end)

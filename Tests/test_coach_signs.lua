@@ -333,7 +333,7 @@ describe("Y2: the pet may have pulled on its own (SPEC-04 §11.2, Q140, Q145)", 
 
 	it("stands 8 s from the first time it is shown, once per fight, and COACH_SIGN_CHANGED tells when it ends", function()
 		setup()
-		Mock.ns.Config:Set("account.settings.coach.enabled", false)   -- no view of the Coach shows it before the test does
+		Mock.ns.Coach.Evaluate = function() end   -- no view of the Coach shows it before the test does (a Coach turned off stops the signs, M23.4)
 		local changed = 0
 		Mock.ns.Bus.On("COACH_SIGN_CHANGED", function() changed = changed + 1 end)
 		Mock.pet.EnterCombat()
@@ -505,7 +505,7 @@ describe("Y3: a mob is on the pet (SPEC-04 §11.2)", function()
 		local pull = groupPull()
 		pull:at(0):start():threat("boss", "wolf", 1500):threat("boss", "tank", 1000):aggro("boss", "wolf")
 		pull:to(2)
-		Mock.ns.Config:Set("account.settings.coach.enabled", false)   -- no view of the Coach shows it before the test does
+		Mock.ns.Coach.Evaluate = function() end   -- no view of the Coach shows it before the test does (a Coach turned off stops the signs, M23.4)
 		eq(onPet(), "threat")
 		CS().Shown("Y3", bossKey(), now())
 		Mock.Advance(7.9)

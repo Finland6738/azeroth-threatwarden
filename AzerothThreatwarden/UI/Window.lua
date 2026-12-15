@@ -32,6 +32,14 @@
 -- brings every part back until the end of the fight and its tooltip says which and why. With the switch off Clutter
 -- answers "shown" for everything and the button is never made.
 --
+-- The player's switch *Threat Monitor window* (settings.features.monitor, the Features page, M23.4, SPEC-03 §8.5) is the window,
+-- not the reading of the threat (the developer's `monitor` switch is that): off, the Monitor tab is not there, no rule shows
+-- the window by itself, the window left open on the Monitor tab goes to Reports (or closes) and nothing saved is touched.
+-- `/atw`, the minimap button and the Compartment open the window on Reports, or the Settings on the Features page when the
+-- reports are off too: a click never does nothing. Recording, the Coach on the plates, the sound of the alerts and the mob
+-- window go on. Window.MonitorWanted() says it; it is asked at CONFIG_LOADED and when the setting changes, never at a
+-- tick.
+--
 -- Bus: emits WINDOW_SHOWN(shown) and TAB_CHANGED(tabId); listens CONFIG_LOADED, CONFIG_CHANGED, DISPLAY_CHANGED,
 -- COMBAT_STARTED, COMBAT_ENDED, GROUP_CHANGED, CAPABILITY_CHANGED, THREAT_MODE_CHANGED, TARGET_CHANGED and DEMO_CHANGED
 -- (the pill), ALERT_RAISED (the effect on the border) and CLUTTER_CHANGED (the parts of zero-clutter).
@@ -87,6 +95,25 @@ local function emit(event, ...)
 	if ns.Bus then ns.Bus.Emit(event, ...) end
 end
 local function featureOn(name) return ns.Features ~= nil and ns.Features.On(name) end
+
+-- The player's choice of the Monitor window, kept (true until it is read). With `featuretoggles` off it does not count.
+local playerMonitor = true
+function Window.MonitorWanted() return playerMonitor end
+local function readMonitor()
+	local FT = ns.FeatureToggles
+	if not FT then return false end
+	local want = not FT.Active() or FT.Wanted("monitor")
+	if want == playerMonitor then return false end
+	playerMonitor = want
+	return true
+end
+
+-- Does the player want the Reports tab (and it is in this version)? The other place the window can go to.
+local function reportsOn()
+	local FT = ns.FeatureToggles
+	if FT then return FT.IsOn("reports") end
+	return featureOn("reports")
+end
 local function demoOn() return ns.Demo ~= nil and ns.Demo.IsActive() end
 local function inCombat() return ns.addon ~= nil and ns.addon.inCombat == true end
 local function inGroup() return Compat.Group.InGroup() == true end
@@ -509,7 +536,7 @@ local function separateMobs() return ns.MobWindow ~= nil and ns.MobWindow.Separa
 -- the Monitor tab), "off" (a click shows it) or "idle" (the list has nothing to show here now).
 function Window.MobsState()
 	local FocusList = ns.FocusList
-	if not featureOn("monitor") or not FocusList or not FocusList.Available() then return nil end
+	if not featureOn("monitor") or not playerMonitor or not FocusList or not FocusList.Available() then return nil end
 	if separateMobs() then return ns.MobWindow.IsShown() and "on" or "off" end
 	if FocusList.IsOpen() then return "on" end
 	return FocusList.Present() and "off" or "idle"
@@ -758,7 +785,8 @@ local function build()
 	for _, t in ipairs(Window.TABS) do items[#items + 1] = { id = t.id, text = L[t.labelKey] } end
 	f.tabs = {}
 	for layout, bar in pairs(f.titles) do
-		local tabs = Widgets.Tabs(f, items, function(id) Window:SelectTab(id) end, { compact = layout == "compact" })
+		local tabs = Widgets.Tabs(f, items, function(id) Window:SelectTab(id, Window.quietTabs) end,
+			{ compact = layout == "compact" })
 		tabs:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, 0)
 		tabs:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", 0, 0)
 		f.tabs[layout] = tabs
@@ -832,25 +860,36 @@ local function showTab(f, id)
 	applyParts(f)
 end
 
-local function tabAvailable(id)
-	local t = tabById[id]
-	return t ~= nil and (t.feature == nil or featureOn(t.feature))
+-- Is the tab there? The Reports tab with its switch, the Monitor tab with the player's (the developer's switch of the
+-- monitor leaves its placeholder).
+local function tabShown(t)
+	if t.id == "monitor" then return playerMonitor end
+	return t.feature == nil or featureOn(t.feature)
 end
 
+local function tabAvailable(id)
+	local t = tabById[id]
+	return t ~= nil and tabShown(t)
+end
+
+-- A tab that goes takes the selection to another one: the window does it by itself, so nothing is saved (`quiet`).
 local function applyTabSwitches(f)
+	Window.quietTabs = true
 	for _, t in ipairs(Window.TABS) do
-		if t.feature then
-			for _, tabs in pairs(f.tabs) do tabs:SetTabShown(t.id, featureOn(t.feature)) end
+		if t.feature or t.id == "monitor" then
+			for _, tabs in pairs(f.tabs) do tabs:SetTabShown(t.id, tabShown(t)) end
 		end
 	end
+	Window.quietTabs = nil
 end
 
 -- The Monitor tab (UI/ThreatList.lua) while the `monitor` switch is on; the M1 placeholder while it is off.
 local function paintMonitor(f)
 	local page = f.pages.monitor
-	local on = featureOn("monitor") and ns.ThreatList ~= nil and not (ns.addon and ns.addon.isForever == false)
-	page.logo:SetShown(not on)
-	page.text:SetShown(not on)
+	local here = featureOn("monitor") and ns.ThreatList ~= nil and not (ns.addon and ns.addon.isForever == false)
+	local on = here and playerMonitor   -- the view is not even made while the player has the window off
+	page.logo:SetShown(not here)
+	page.text:SetShown(not here)
 	if on and not page.view then page.view = ns.ThreatList.Build(page) end
 	if page.view then
 		page.view:SetShown(on)
@@ -971,12 +1010,15 @@ function Window:Frame()
 		local f = build()
 		self.frame = f
 		self.locked = nil
-		local tab = get("char.ui.lastTab")
-		if not tabAvailable(tab) then tab = "monitor" end
+		local saved = get("char.ui.lastTab")
+		local tab = saved
+		if not tabAvailable(tab) then tab = tabAvailable("monitor") and "monitor" or "reports" end
 		applyTabSwitches(f)
 		showTab(f, tab)
 		place(f)
 		self:Refresh()
+		-- the tab that shows is not the one that was left (the Monitor tab is off): the readers are told, they ask the saved one
+		if tab ~= saved then emit("TAB_CHANGED", tab) end
 	end
 	return self.frame
 end
@@ -989,7 +1031,26 @@ function Window:Tab() return self.frame and self.frame.tab or nil end
 function Window:Layout() return self.frame and self.frame.layout or nil end
 function Window:IsLocked() return get("char.ui.locked") == true end
 
+-- A click on the window while the Monitor is off (SPEC-03 §8.5): the Reports tab, or the Features page when the reports are
+-- off too. Returns the window, or nil when the Settings opened instead.
+function Window:OpenWithoutMonitor()
+	if not reportsOn() then
+		self:OpenPage("features")
+		return nil
+	end
+	self.dismissed = false
+	self.openedByRule = false
+	self:CancelAutoClose()
+	local f = self:Frame()
+	if f.tab ~= "reports" then self:SelectTab("reports", true) end
+	if not f:IsShown() then f:Show() end
+	if f.Raise then f:Raise() end
+	save("char.ui.shown", true)
+	return f
+end
+
 function Window:Open()
+	if not playerMonitor then return self:OpenWithoutMonitor() end
 	self.dismissed = false
 	self.openedByRule = false     -- the player's window stays until the player closes it
 	self:CancelAutoClose()
@@ -1050,6 +1111,7 @@ end
 
 -- Shows the window on the Monitor tab without saving anything (the window's own rules, the demo).
 function Window:ShowMonitor()
+	if not playerMonitor then return nil end
 	self:CancelAutoClose()
 	local f = self:Frame()
 	self:SelectTab("monitor", true)
@@ -1061,7 +1123,7 @@ end
 -- When the window shows itself: "auto", "combat", "always" or "manual" (always "manual" while the monitor is off). The
 -- value "combat" (*In combat only*, SPEC-03 §7.2) counts as "auto" while the `zeroclutter` switch is off (ZC-07).
 function Window.ShowMode()
-	if not featureOn("monitor") or (ns.addon and ns.addon.isForever == false) then return "manual" end
+	if not featureOn("monitor") or not playerMonitor or (ns.addon and ns.addon.isForever == false) then return "manual" end
 	local mode = get(SHOW_PATH) or "manual"
 	if mode == "combat" and not featureOn("zeroclutter") then return "auto" end
 	return mode
@@ -1154,7 +1216,7 @@ function Window:DebugLines()
 	local pos = get("char.ui.pos")
 	local w, h = 0, 0
 	if f then w, h = f:GetWidth(), f:GetHeight() end
-	return {
+	local lines = {
 		("created %s, shown %s, tab %s, module state %s"):format(f and "yes" or "no", self:IsShown() and "yes" or "no",
 			(f and f.tab) or tostring(get("char.ui.lastTab")), Window.ModuleState()),
 		("layout %s, size %d x %d, scale %.2f, locked %s, position %s"):format((f and f.layout) or "-", w, h,
@@ -1162,6 +1224,9 @@ function Window:DebugLines()
 			pos and ("%s %.0f %.0f"):format(pos.point, pos.x, pos.y) or "centre"),
 		("auto height %s, rows at most %s"):format(self:AutoHeight() and "on" or "off", tostring(get(ROWS_PATH))),
 	}
+	-- the first line to read when somebody writes that the Monitor tab is gone (SPEC-03 §8.9, risk R27)
+	if not playerMonitor then lines[#lines + 1] = "the Monitor window is turned off in the Features page: no Monitor tab, no rule opens it" end
+	return lines
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -1215,7 +1280,65 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------------------------------------------------
+-- The rule of the show setting at the start of a fight (also when the Monitor comes back in the middle of one).
+local function fightRule()
+	Window.dismissed = false
+	Window:CancelAutoClose()
+	local mode = Window.ShowMode()
+	if mode == "auto" then
+		openByItself()
+	elseif mode == "combat" and not demoOn() and not Window:IsShown() then
+		Window:ShowMonitor()
+		Window.openedByRule = true
+		if ns.Clutter then ns.Clutter.NoteWindow("opened") end
+	end
+end
+
+-- The player turned the Monitor window off or on (M23.4). Nothing saved is written: the window comes back as it was.
+local function monitorChanged()
+	if not readMonitor() then return end
+	local f = Window.frame
+	if not playerMonitor then
+		Window:CancelAutoClose()
+		Window.openedByRule = false
+		Window.leftMonitor = nil
+		if f then
+			if f.tab == "monitor" then
+				-- as it was left, it comes back: on its tab, or shown again if there was nothing else to show
+				if reportsOn() then
+					Window:SelectTab("reports", true)
+					Window.leftMonitor = "tab"
+				else
+					Window.autoHiding = true   -- not the player closing it: `char.ui.shown` stays
+					f:Hide()
+					Window.autoHiding = false
+					Window.leftMonitor = "window"
+				end
+			end
+			applyTabSwitches(f)
+		end
+	else
+		if f then applyTabSwitches(f) end
+		local left = Window.leftMonitor
+		Window.leftMonitor = nil
+		if left and f then
+			if f.tab == "reports" then Window:SelectTab("monitor", true) end
+			if left == "window" and not f:IsShown() then f:Show() end
+		end
+		if inCombat() then fightRule()
+		elseif Window.ShowMode() == "always" then openByItself() end
+	end
+	-- only the page that is on show is drawn: what comes on show (a tab chosen) is drawn by SelectTab, and a *Reset settings*
+	-- that turns the Monitor on again, with the window on Reports, does not draw the report once more (SPEC-03 §8.8)
+	if f and f.tab == "monitor" then paintMonitor(f) end
+	Window:RefreshState()
+end
+
 local function onConfigChanged(path)
+	if path == "account.settings.features.monitor" then
+		monitorChanged()
+		return
+	end
 	if path == "account.settings.mobs.enabled" or path == "char.ui.mobs.window" then
 		Window:RefreshMobs()
 		return
@@ -1292,6 +1415,7 @@ if ns.Bus then
 	ns.Bus.On("MOBS_UPDATED", function() Window:RefreshMobs() end)
 	ns.Bus.On("CONFIG_LOADED", function()
 		scale = get("char.ui.scale") or 1
+		readMonitor()
 		if Window.frame then place(Window.frame) Window:Refresh() end
 	end)
 	ns.Bus.On("CONFIG_CHANGED", onConfigChanged)
@@ -1310,16 +1434,7 @@ if ns.Bus then
 	end)
 	local function state() Window:RefreshState() end
 	ns.Bus.On("COMBAT_STARTED", function()
-		Window.dismissed = false
-		Window:CancelAutoClose()
-		local mode = Window.ShowMode()
-		if mode == "auto" then
-			openByItself()
-		elseif mode == "combat" and not demoOn() and not Window:IsShown() then
-			Window:ShowMonitor()
-			Window.openedByRule = true
-			if ns.Clutter then ns.Clutter.NoteWindow("opened") end
-		end
+		fightRule()
 		state()
 	end)
 	ns.Bus.On("COMBAT_ENDED", function()
@@ -1352,10 +1467,13 @@ end
 -- in a group; "combat" leaves it closed (a fight at login arrives as COMBAT_STARTED).
 if ns.OnEnable then
 	ns.OnEnable(function()
+		readMonitor()
 		local mode = Window.ShowMode()
 		Window.grouped = mode ~= "manual" and inGroup()
 		if mode ~= "combat" then
-			if get("char.ui.shown") then Window:Open()
+			if get("char.ui.shown") then
+				-- the window the player left open comes back; with the Monitor off only if it has Reports to show (never the Settings)
+				if playerMonitor or reportsOn() then Window:Open() end
 			elseif mode == "always" or (mode == "auto" and Window.grouped) then openByItself() end
 		end
 	end)

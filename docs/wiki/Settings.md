@@ -456,8 +456,9 @@ the Plateswarden plates that read threat.
 ## Features
 
 > **Not available yet.** The page is switched off in the released versions, so you do not see it. It arrives with
-> `v0.23.0`, and what each switch stops arrives step by step, so in the first version the switches are the page and
-> nothing more.
+> `v0.23.0`. What each switch stops is built step by step and is described below; so far the monitor, the alerts, the
+> Coach and its signals, the announcement, the recording and the other mobs have it. The reports, the replay, the
+> analytics, the export, the nameplates and Vigilwarden are still to come.
 
 A page between *Settings* and *Info*, in the same window, with **one on/off switch for each of the 39 functions** the
 addon has, in seven cards: *Monitor and alerts*, *Coach and advice*, *Crowd control announcement*, *Recording and
@@ -486,6 +487,25 @@ fight.
 ![The Features page in two columns, theme Nebula](../specs/mockups/previews/settings-features-top-nebula.webp)
 
 *Design preview, not a screenshot.*
+
+**What a switch off stops.** A function you turn off registers no game event, shows nothing, runs nothing and reads and
+writes nothing of its own, in a fight and out of it, and everything it shared with others stops when the last of them is
+off. Turned on again it works at once, also in a fight, with no reload. A few cases you should know:
+
+- ***Threat Monitor window* off** turns off **the window, not the reading of the threat**: the Monitor tab is not there, no
+  rule (*In group or combat*, *Always*, *In combat only*) opens the window, and the *minimal view*, the *colour of the rows*,
+  the *marks on the raid frames* and the *count of hostile plates* go with it, because they live in it. Recording, the Coach on
+  the plates, the sound of the alerts and the mob window go on. `/atw`, the minimap button and the Addon Compartment open the
+  window on the **Reports** tab, or this page when the reports are off too: a click never does nothing. `/atw demo` and
+  `/atw view` answer that the window is off. The window you had open on the Monitor goes to Reports, and comes back to the
+  Monitor when you turn it on again; nothing you saved is touched.
+- ***Record fights* off** closes the fight being recorded and **keeps it**; the saved recordings stay and can be read.
+  Turned on in the middle of a fight, it records from the next one.
+- ***Role signals*, *Pet signals*, *Signal: may flee* and *Time to pull* off** stop their rules and the readings they need;
+  the three switches of the *Signals* card are dimmed with *Off in the Features page: Role signals.*, and the report loses the
+  line of the threat drops.
+- The marks on the raid frames come back **at the end of the fight** if you turn them on, or the window, in the middle of
+  one, because the game does not let the addon read where its frames are during a fight.
 
 ## Recording
 

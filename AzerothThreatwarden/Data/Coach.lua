@@ -149,8 +149,23 @@ end
 
 -- True while the role signals may show: the `rolesignals` switch (SPEC-04 §8.9) and, for a `key` of settings.signals,
 -- its setting.
-local function signalsOn()
+local wantSignals = true    -- the player's switch *Role signals* (M23.4, SPEC-03 §8.5), kept: asked when a setting changes
+local SIGNALS_KEY = "account.settings.features.signals"
+
+local function signalsDev()
 	return ns.Features ~= nil and ns.Features.On("rolesignals")
+end
+local function signalsOn() return wantSignals and signalsDev() end
+
+-- Asks the page's switch again. With `featuretoggles` off it does not count and neither does the Coach it needs (v0.22.0).
+-- Returns whether it changed.
+local function readWanted()
+	local FT = ns.FeatureToggles
+	if not FT then return false end
+	local want = not FT.Active() or FT.IsOn("signals")
+	if want == wantSignals then return false end
+	wantSignals = want
+	return true
 end
 function Coach.SignalOn(key)
 	if not signalsOn() then return false end
@@ -922,8 +937,15 @@ if ns.Bus then
 	end)
 	-- a sign was born or ended that no THREAT_UPDATED brings (the pet's pull, the end of a rule's HOLD seconds, SPEC-04 §11.7)
 	Bus.On("COACH_SIGN_CHANGED", function() Coach.Evaluate() end)
-	Bus.On("CONFIG_LOADED", readSettings)
+	Bus.On("CONFIG_LOADED", function()
+		readSettings()
+		readWanted()
+	end)
 	Bus.On("CONFIG_CHANGED", function(path)
+		if path == SIGNALS_KEY then   -- the switch of the Features page: the tips of the signals come and go at once
+			if readWanted() and on() then Coach.Evaluate() end
+			return
+		end
 		if type(path) == "string" and path:sub(1, #ADVICE_PREFIX) == ADVICE_PREFIX then
 			readSettings()
 			Coach.RefreshTool()   -- `advice.enabled` is the book's (ABILITY_BOOK_CHANGED); the kinds are ours
@@ -939,6 +961,7 @@ if ns.Bus then
 			return
 		end
 		readSettings()
+		if path == ENABLED_PATH then readWanted() end   -- `signals` needs the Coach
 		if on() then Coach.Evaluate() end
 	end)
 end
@@ -984,7 +1007,8 @@ end
 if ns.OnEnable then ns.OnEnable(Coach.EnableTactics) end
 
 function Coach.Enable()
-	if Coach.listening or not ns.Bus or not signalsOn() then return false end
+	if Coach.listening or not ns.Bus or not signalsDev() then return false end
+	readWanted()
 	Coach.listening = true
 	ns.Bus.On("THREAT_DROP", function()
 		if on() then Coach.Evaluate() end

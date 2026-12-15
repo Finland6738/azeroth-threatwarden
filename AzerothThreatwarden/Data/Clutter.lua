@@ -127,6 +127,14 @@ end
 
 Clutter.FocusExists = focusExists
 
+-- The minimal view is on while the setting is and the player has the Monitor window on (the Features page: *minimal* needs
+-- *monitor*, M23.4, SPEC-03 §8.5): off, no part is taken out for it. Without that page the window always counts.
+local function minimalWanted()
+	if get(VIEW .. "minimal") ~= true then return false end
+	local FT = ns.FeatureToggles
+	return FT == nil or not FT.Active() or FT.Wanted("monitor")
+end
+
 local function onMonitor()
 	local tab = Clutter.tab
 	if tab == nil then tab = ns.Config and ns.Config:LastTab() or "monitor" end
@@ -175,7 +183,7 @@ function Clutter.Minimal()
 	if not Clutter.enabled or Clutter.revealed then return false end
 	local demo = inDemo()
 	if not (Clutter.inCombat or demo) or not onMonitor() then return false end
-	local on = get(VIEW .. "minimal") == true
+	local on = minimalWanted()
 	if Clutter.inCombat then on = on and fight.minimal == true end
 	return on
 end
@@ -342,7 +350,7 @@ local function onCombatStarted()
 	if not Clutter.heard then readRole() end
 	-- the decision of this fight (ZC-04): the rules with the inputs of now, the reach the last one known
 	fight.reach, fight.reachReason = liveReach()
-	fight.minimal = get(VIEW .. "minimal") == true
+	fight.minimal = minimalWanted()
 	fight.focus, fight.strip = nil, nil
 	if not inDemo() then fight.focus, fight.strip = focusRule(false), stripRule(false) end
 	refresh(nil)
@@ -368,9 +376,10 @@ end
 local handlers = {
 	CONFIG_CHANGED = function(path)
 		if type(path) ~= "string" then return end
-		if path:sub(1, #VIEW) == VIEW or path == "account.settings.mobs.enabled" or path == "char.ui.lastTab" then
+		if path:sub(1, #VIEW) == VIEW or path == "account.settings.mobs.enabled" or path == "char.ui.lastTab"
+			or path == "account.settings.features.monitor" then
 			-- the minimal view turned off during a fight stays off until the next one (ZC-04)
-			if Clutter.inCombat and path == VIEW .. "minimal" and get(path) ~= true then fight.minimal = false end
+			if Clutter.inCombat and not minimalWanted() then fight.minimal = false end
 			refresh("rule")
 		end
 	end,

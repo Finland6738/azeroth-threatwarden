@@ -65,6 +65,19 @@ end
 local READ_ONLY = { "WHY_OFF_READ_ONLY", readOnly }
 local COACH = { "WHY_OFF_COACH", coachOff }
 local ADVICE = { "WHY_OFF_ADVICE", adviceOff }
+-- The player turned the function off in the Features page (M23.4): the line is the key with the function's name in it.
+local function offInPage(id)
+	return function()
+		return L.WHY_OFF_FEATURE:format(L[ns.FeatureToggles.Get(id).labelKey])
+	end
+end
+local function offByPlayer(id)
+	return function()
+		local FT = ns.FeatureToggles
+		return FT.Active() and not FT.IsOn(id)
+	end
+end
+local SIGNALS = { offInPage("signals"), offByPlayer("signals") }
 
 add({ "language" }, { { "WHY_OFF_FONT", fontMissing } })
 add({ "reload" }, { { "WHY_OFF_RELOAD", reloadNotNeeded } })
@@ -76,7 +89,8 @@ add({ "viewStrip" }, { { "WHY_OFF_STRIP", noStrip } })
 add({ "mobWindowAuto" }, { { "WHY_OFF_MOBWINDOW", mobWindowOff } })
 add({ "platesAdvice" }, { COACH })
 add({ "alertsWindow", "alertsVisual", "alertsSound", "alertsMobs" }, { { "WHY_OFF_ALERTS", alertsOff } })
-add({ "sigOtherMob", "sigSpread", "sigDrop", "advEnabled" }, { COACH })
+add({ "advEnabled" }, { COACH })
+add({ "sigOtherMob", "sigSpread", "sigDrop" }, { COACH, SIGNALS })
 add({ "adv_drop", "adv_lower", "adv_taunt", "adv_protect", "tacEnabled" }, { COACH, ADVICE })
 add({ "tac_interrupt", "tac_control", "tac_weaken", "tac_strip", "tac_toTank" },
 	{ COACH, ADVICE, { "WHY_OFF_TACTICS", tacticsOff } })

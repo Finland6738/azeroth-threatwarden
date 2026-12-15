@@ -63,7 +63,11 @@ local function alertsOn() return ns.Features ~= nil and ns.Features.On("alerts")
 local function coachOn() return ns.Features ~= nil and ns.Features.On("coach") end
 local function adviceOn() return ns.Features ~= nil and ns.Features.On("classadvice") and ns.AbilityBook ~= nil end
 local function signalsOn() return ns.Features ~= nil and ns.Features.On("rolesignals") end
-local function pullOn() return ns.Features ~= nil and ns.Features.On("timetopull") end
+-- Is the time to pull worked out (the switch, and the player's own on the Features page, M23.4)?
+local function pullOn()
+	if ns.MobRisk ~= nil then return ns.MobRisk.TimeToPullOn() end
+	return ns.Features ~= nil and ns.Features.On("timetopull")
+end
 local function platesOn() return ns.Features ~= nil and ns.Features.On("plates") and ns.Plates ~= nil end
 local function vigilOn() return ns.Features ~= nil and ns.Features.On("vigilwarden") and ns.Vigil ~= nil end
 local function recordingOn() return ns.Features ~= nil and ns.Features.On("recording") end
@@ -1607,9 +1611,15 @@ local function buildSignals(view, f, page)
 	return card
 end
 
+-- Does the player's switch *Role signals* of the Features page let them work (M23.4)? Without that page it does not count.
+local function signalsWanted()
+	local FT = ns.FeatureToggles
+	return FT == nil or not FT.Active() or FT.IsOn("signals")
+end
+
 local function refreshSignals(f)
 	local defaults = ns.Config.SIGNALS_DEFAULTS
-	local enabled = get("account.settings.coach.enabled") ~= false
+	local enabled = get("account.settings.coach.enabled") ~= false and signalsWanted()
 	for _, row in ipairs({ { "sigOtherMob", "otherMob" }, { "sigSpread", "spread" }, { "sigDrop", "drop" } }) do
 		local v = get(SIGNALS .. row[2])
 		if v == nil then v = defaults[row[2]] end

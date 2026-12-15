@@ -127,6 +127,11 @@ Two more tips of the Coach are about your pet, for any role:
 
 A third tip, *May flee and bring more enemies*, is built but **switched off**: it waits for a check in the game.
 
+> **Not available yet.** The [[Features|Settings#features]] page (arriving with `v0.23.0`) has a switch for the pet's tips,
+> and one for *may flee*: off, the addon does not listen to the game for them and reads nothing about your pet or about the
+> health of an enemy. Turning the Threat Coach off stops them too, as it always should have: before, with a pet, six events
+> kept being heard.
+
 ## The Coach on the plates
 
 With [[Plateswarden|Plateswarden#your-threat-on-the-plates]] the Coach also speaks **on the plates**: above the name of
@@ -212,7 +217,9 @@ The per-class list of abilities is still to be checked in the game
 
 ## Role signals
 
-> Settings has a [[Signals card|Settings#signals]] for it, and the demo shows one of the tips.
+> Settings has a [[Signals card|Settings#signals]] for it, and the demo shows one of the tips. *(Not available yet: from
+> `v0.23.0` the [[Features|Settings#features]] page has a switch for them; off, nothing is followed, the line of the drops
+> leaves the report, and the three switches of the card are dimmed.)*
 
 Four more tips for your role, from the same data the monitor already reads. They are **hypotheses** where the data
 cannot say more: they say *probably*, they never name a cause, an ability or a class, and they are never an alert (no

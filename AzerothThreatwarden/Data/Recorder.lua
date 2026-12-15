@@ -24,6 +24,11 @@
 -- when `sessions` changed (through Data/Storage.lua: Storage.Add at the opening, Storage.Closed at the close, which
 -- prunes, M4.3); never a name. While the `recording` switch is off at login nothing is registered, no tick runs and
 -- nothing is written (ADR 0014).
+--
+-- The player's own switch (the *Features* page and `settings.recording.enabled`, M23.4, SPEC-03 §8.5): the five game
+-- events are registered only while the function works (FeatureToggles.IsOn), at login and at every change of the setting;
+-- off, the open session is closed (and kept, like any other) and nothing is read or written by this module. The Bus
+-- listeners stay and leave on their first line. Recording does not depend on the Monitor window.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -45,7 +50,8 @@ local Tracker, Scanner = ns.TargetTracker, ns.ThreatScanner
 local Model, State = ns.ThreatModel, ns.ThreatState
 
 Recorder.current = nil        -- the open session (REC-04: at most one)
-Recorder.enabled = false      -- listeners and game events registered (the switches were on at login)
+Recorder.enabled = false      -- the Bus listeners are there (the switches were on at login)
+Recorder.listening = false    -- the game events are registered: the player wants the recording as well (M23.4)
 Recorder.stats = { opened = 0, kept = 0, dropped = 0, interrupted = 0, skipped = 0, lastSkip = nil }
 
 -- The runtime part of the open session (never saved): keys -> indexes, the last row per unit, the combat periods.
@@ -67,6 +73,12 @@ local function on()
 	return F ~= nil and F.On("monitor") and F.On("recording")
 end
 
+-- Does the player want it (the Features page, the setting)? Asked when a setting changes, never in a tick.
+local function wanted()
+	local FT = ns.FeatureToggles
+	return FT == nil or FT.IsOn("recording")
+end
+
 local function get(key)
 	return Config:Get(PREFIX .. key)
 end
@@ -81,6 +93,24 @@ local function readRate()
 end
 
 function Recorder.Rate() return hz end
+
+local game = {}   -- the game events, below
+local onGame
+
+-- The game events and the open session follow the switches and the player's choice (SPEC-03 §8.5): registered while
+-- the function works, taken away when it does not; a session still open is closed and kept.
+local function refreshListening()
+	local want = Recorder.enabled and on() and wanted()
+	if want == Recorder.listening then return end
+	Recorder.listening = want
+	if want then
+		for name in pairs(game) do Recorder:RegisterEvent(name, onGame) end
+	else
+		for name in pairs(game) do Recorder:UnregisterEvent(name) end
+		if Recorder.current then Recorder.Close("off") end
+	end
+end
+Recorder.Refresh = refreshListening
 
 -- Tenths of a second since the first C of the open session.
 local function tenths(now)
@@ -507,6 +537,7 @@ end
 local function onConfigChanged(path)
 	if path == ENABLED_PATH then
 		if get("enabled") ~= true and Recorder.current then Recorder.Close("off") end
+		refreshListening()
 	elseif path == RATE_PATH then
 		local old = hz
 		readRate()
@@ -515,14 +546,12 @@ local function onConfigChanged(path)
 end
 
 local function onEnteringWorld(isInitialLogin, isReloadingUi)
-	fromReload = isReloadingUi == true and Compat.Unit.AffectingCombat("player") == true
+	fromReload = Recorder.listening and isReloadingUi == true and Compat.Unit.AffectingCombat("player") == true
 end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Game events (SPEC-05 §1.4, §1.6 [probe P7, P12])
 ---------------------------------------------------------------------------------------------------------------------
-local game = {}
-
 function game.PLAYER_LOGOUT() onLogout() end
 
 -- UNIT_DIED(unitGUID): only a readable GUID of a watched unit or of a mob of the session.
@@ -556,7 +585,7 @@ function game.ENCOUNTER_END(_, id, _, _, _, success)
 	event("N", 0, 0, 0, "e", ok, "-", encounterId(id))
 end
 
-local function onGame(name, ...)
+function onGame(name, ...)
 	local fn = game[name]
 	if fn then fn(name, ...) end
 end
@@ -566,7 +595,6 @@ function Recorder.Enable()
 	local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
 	if not AceEvent then return false end
 	AceEvent:Embed(Recorder)
-	for name in pairs(game) do Recorder:RegisterEvent(name, onGame) end
 	local Bus = ns.Bus
 	Bus.On("COMBAT_STARTED", onCombatStarted)
 	Bus.On("COMBAT_ENDED", onCombatEnded)
@@ -581,6 +609,7 @@ function Recorder.Enable()
 	Bus.On("ENTERING_WORLD", onEnteringWorld)
 	readRate()
 	Recorder.enabled = true
+	refreshListening()
 	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Recording", Recorder.DebugLines) end
 	return true
 end

@@ -43,7 +43,10 @@ registra quel combattimento, e `/atw debug` dice il primo motivo che manca:
 
 Le condizioni si guardano **all'apertura**: entrare in un gruppo a metà scontro non apre una sessione, uscirne non la
 chiude; la demo avviata a metà chiude la sessione aperta come una fine del combattimento (§1.2). Cambiare
-`settings.recording.enabled` a falso durante una sessione la chiude allo stesso modo. Con l'interruttore `recording`
+`settings.recording.enabled` a falso durante una sessione la chiude allo stesso modo (e da M23.4 toglie anche i cinque eventi
+del gioco, `UNIT_DIED`, `PLAYER_DEAD`, `ENCOUNTER_START`, `ENCOUNTER_END` e `PLAYER_LOGOUT`, che prima restavano:
+[SPEC-03 §8.5](SPEC-03-threat-monitor-ui.md#85-spenta-vuol-dire-spenta); riaccesa, gli eventi tornano subito e la
+sessione comincia dallo scontro dopo). Con l'interruttore `recording`
 spento il recorder non registra ascoltatori né eventi del gioco e non scrive nulla (ADR 0014).
 
 - **REC-01** MUST: una sessione si apre a `COMBAT_STARTED` (da `PLAYER_REGEN_DISABLED`, o dal giocatore già in

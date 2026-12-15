@@ -174,11 +174,15 @@ ThreatList.Heatmap, ns.Heatmap = Heatmap, Heatmap
 local HEAT_PATH = "account.settings.heatmap.rows"
 local heatOn = false
 
--- True while the rows get heat: the `heatmap` switch and the setting (read when it changes, never per redraw).
+-- True while the rows get heat: the `heatmap` switch, the setting and the player's Monitor window (the Features page: *heatRows*
+-- needs *monitor*, M23.4, SPEC-03 §8.5; without that page the window always counts), read when one changes, never per redraw.
+local MONITOR_KEY = "account.settings.features.monitor"
 local function readHeat()
 	local v = setting(HEAT_PATH)
 	if type(v) ~= "boolean" then v = ns.Config.HEATMAP_DEFAULTS.rows end
+	local FT = ns.FeatureToggles
 	heatOn = ns.Features ~= nil and ns.Features.On("heatmap") and v == true
+		and (FT == nil or not FT.Active() or FT.Wanted("monitor"))
 end
 function Heatmap.RowsOn() return heatOn end
 
@@ -1608,7 +1612,7 @@ if ns.Bus then
 	Bus.On("CONFIG_CHANGED", function(path)
 		if path == "account.settings.animations" then readAnimations() end
 		if path == ns.FocusList.CALL_SETTING then callHeader() end
-		if path == HEAT_PATH then
+		if path == HEAT_PATH or path == MONITOR_KEY then
 			readHeat()
 			if not heatOn then Heatmap.Reset() end
 			redraw()

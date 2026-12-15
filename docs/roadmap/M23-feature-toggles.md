@@ -18,8 +18,9 @@ choice is saved where that feature's settings already are (the role profile, the
 `/reload`; nothing optional is ever turned on but by its own switch.
 
 *State (2026-12-15): specified (M23.1), after [M24](M24-cc-announcement-and-pool-alert.md), which is complete. The data and the
-keys (M23.2) and the *Features* page (M23.3) are built, switched off; the page answers the keyboard (M23.3b); no switch
-stops anything yet (M23.4–M23.5).*
+keys (M23.2) and the *Features* page (M23.3) are built, switched off; the page answers the keyboard (M23.3b); the switches of
+the Monitor window, the alerts, the Coach, the announcement, the recording and the other mobs stop what they should (M23.4);
+the reports (M23.4b) and the two modules (M23.5) do not yet.*
 
 > **Not the developer switches.** `Core/Features.lua` stays the developer's gate for unfinished work (ADR 0014): a
 > feature switched off there is **not available**, and its switch on the page is disabled with the reason (*Not
@@ -159,9 +160,20 @@ has 1 100 instructions left: no step adds work to it. Before shipping, every ste
   feature that needs them; what `/atw`, the minimap button and the demo do without the window; the *Signals* card's controls
   disabled. A feature that already stops only gets its test.
 - Done when:
-  - [ ] For every feature of these groups, a test turns it off and finds no registered event, no shown frame, no tick, no
+  - [x] For every feature of these groups, a test turns it off and finds no registered event, no shown frame, no tick, no
     read and no write of its own; on again, also in a fight, it works as before.
-  - [ ] With the Monitor window off a fight is still recorded; *Reset settings* at most 800 000.
+  - [x] With the Monitor window off a fight is still recorded; *Reset settings* at most 800 000.
+- *Done (2026-12-15):* the seventeen functions of the groups 1, 2, 3, 5 and the recording stop and start again, each with a
+  test. `FeatureToggles` gets `Paths(ids)`, `Follow(ids)` and `Active()` (what a module keeps and asks again at
+  `CONFIG_LOADED`, at login and when one of its paths changes). The new keys: `monitor` (`Window.MonitorWanted`: the Monitor tab
+  and the rules go, `/atw`, the button and the Compartment open Reports or the Features page, `/atw demo`, `view` and `focus` say
+  it is off, the *Monitor* entry leaves the menu), `signals` (`ThreatDrop.On`, `Coach.SignalOn`, the three controls of the card
+  with `WHY_OFF_FEATURE`), `coachPet`, `coachFlee` (`CoachSigns`: events and reads), `timeToPull` (`MobRisk.TimeToPullOn`,
+  rings and numbers). The leftovers of SPEC-03 §8.5: the recorder's five events, `CoachSigns` with the Coach off, and the shared
+  readers (`TargetTracker`, the roster of `ThreatScanner`), stopped with the last function that needs them (`ThreatScanner.READERS`
+  or a consumer) and started again with the first. Two defects corrected whatever the page says (recording off, Coach off with a
+  pet). With the page off, a key of its own and what it needs do not count. *Reset settings* at most 750 000 (the button, Vigilwarden on, every
+  key of the page changed; 739 000 before), turning the plates on 439 000 of 440 000 (plates untouched). Nothing tried in the game.
 - Tests: `test_feature_off.lua` (new: one case per feature, with the mock client's event and write logs); the test files
   of the modules touched.
 - Real client: turning features off and on in a fight and between fights; the Monitor window off with the Coach on the plates.

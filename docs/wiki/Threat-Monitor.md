@@ -197,6 +197,8 @@ looks like and to try the settings.
   list, the window's place) is saved as usual.
 - It ends with `/atw demo stop` (or `/atw demo` again), when you close the window, and **by itself as soon as a real
   fight starts**. It cannot start during combat and does not survive a reload.
+- *(Not available yet: from `v0.23.0`.)* With the *Threat Monitor window* turned off in the
+  [[Features|Settings#features]] page the demo says so and does not start, and a demo in progress ends.
 
 ## The footer and the title bar
 

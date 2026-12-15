@@ -482,6 +482,7 @@ describe("turning on all but the optional (SPEC-03 §8.7, SPEC-09 Q158)", functi
 
 	it("runs once at a time, goes on in a fight, and stops at a /reload with what it did", function()
 		every(false)
+		for _ = 1, 20 do frame() end   -- the Monitor off took the window to Reports, which draws its report over some frames
 		truthy(FT().TurnOnStandard())
 		deepEq({ FT().TurnOnStandard() }, { false, "running" })
 		frame()

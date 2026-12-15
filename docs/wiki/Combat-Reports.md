@@ -40,6 +40,11 @@ By default a fight is recorded only **in a group or an instance**; you can chang
 [[Recording card|Settings#recording]] of Settings. Pulls less than 5 seconds apart are one recording, and a fight
 shorter than 3 seconds is not kept. The recording stores only what the monitor read: nothing is filled in afterwards.
 
+> **Not available yet.** With the page [[Features|Settings#features]] (arriving with `v0.23.0`), turning off *Record fights*
+> closes the fight being recorded and keeps it, and stops the addon listening to the game for the recording; the recordings
+> you have stay and can be read. The recording does not need the Monitor window: with the window turned off a fight is still
+> recorded.
+
 ## The list
 
 The header says how many recordings there are and about how much space they take (an estimate). The newest comes

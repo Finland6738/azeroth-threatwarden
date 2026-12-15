@@ -28,6 +28,11 @@
 -- only, through Core/Compat.lua, and works out of combat too (the header
 -- shows the mob before the pull). While the `monitor` switch is off (Core/Features.lua) it registers no game event and
 -- monitors nothing. Check() is allocation-free unless the mob changed (ARC-06): it runs on every scan.
+--
+-- It is shared (SPEC-03 §8.5, M23.4): it works while at least one function that needs the monitored mob is on, the
+-- Monitor window, the alerts, the Coach, the recording, the marks on the raid frames, the other mobs, the threat on the plates, the
+-- cursor, or a consumer of the scanner is registered. Data/ThreatScanner.lua decides and tells it with Sync(true or false): off,
+-- the two game events are unregistered, the pin is let go and no mob is monitored; on, they are registered at once, also in a fight.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -48,7 +53,8 @@ TargetTracker.mobKey = nil     -- "mob:<GUID>", "tgt:<n>" or nil
 TargetTracker.mobGUID = nil    -- the readable GUID of the mob, nil when secret or unknown (never a secret value)
 TargetTracker.status = "none"  -- "active", "none", "died", "lost"
 TargetTracker.changes = 0      -- n of the "tgt:" keys: grows at every change seen
-TargetTracker.enabled = false  -- game events registered (the monitor switch was on at login)
+TargetTracker.enabled = false  -- game events registered (the monitor switch was on at login, and something needs the mob)
+local armed = false            -- Enable ran: the monitor switch was on at login
 TargetTracker.pinned = nil     -- the key of the pinned mob (M7), or nil
 TargetTracker.pinnedGUID = nil -- its readable GUID, nil for a "tok:" key
 local pinToken = nil           -- the stable token of a "tok:" pin, to compare it with a new target
@@ -315,16 +321,33 @@ local function onEvent(event, ...)
 	if handler then handler(event, ...) end
 end
 
+-- Works (true) or stops (false), as Data/ThreatScanner.lua says. Returns whether it works now.
+function TargetTracker.Sync(want)
+	if not armed then return false end
+	if want and not TargetTracker.enabled then
+		TargetTracker:RegisterEvent("PLAYER_TARGET_CHANGED", onEvent)
+		TargetTracker:RegisterEvent("UNIT_TARGET", onEvent)
+		TargetTracker.enabled = true
+		TargetTracker.Evaluate(true)
+	elseif not want and TargetTracker.enabled then
+		TargetTracker:UnregisterEvent("PLAYER_TARGET_CHANGED")
+		TargetTracker:UnregisterEvent("UNIT_TARGET")
+		TargetTracker.enabled = false
+		releasePin()
+		apply(nil, true, "none")   -- no mob: TARGET_CHANGED(nil), whoever listens lets it go
+		announcePin()
+	end
+	return TargetTracker.enabled
+end
+
 function TargetTracker.Enable()
-	if TargetTracker.enabled or not (ns.Features and ns.Features.On("monitor")) then return false end
+	if armed or not (ns.Features and ns.Features.On("monitor")) then return false end
 	local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
 	if not AceEvent then return false end
 	AceEvent:Embed(TargetTracker)
-	TargetTracker:RegisterEvent("PLAYER_TARGET_CHANGED", onEvent)
-	TargetTracker:RegisterEvent("UNIT_TARGET", onEvent)
-	TargetTracker.enabled = true
+	armed = true
 	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Target", TargetTracker.DebugLines) end
-	TargetTracker.Evaluate(true)
+	TargetTracker.Sync(true)   -- the scanner, which loads next, stops it again when nothing needs it
 	return true
 end
 

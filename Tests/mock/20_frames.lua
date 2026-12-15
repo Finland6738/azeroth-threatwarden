@@ -239,6 +239,18 @@ function Mock.AllEvents()
 	return out
 end
 
+-- The named frames that are visible now (their parents shown too), sorted: what a function switched off must not leave on
+-- the screen (M23.4). Textures and font strings have no name worth looking at and are left out.
+function Mock.VisibleFrames()
+	local out = {}
+	for _, frame in ipairs(frames) do
+		local name = frame._name
+		if name and frame._type ~= "Texture" and frame._type ~= "FontString" and frame:IsVisible() then out[#out + 1] = name end
+	end
+	table.sort(out)
+	return out
+end
+
 -- Mouse and widget behaviour used by tests.
 function Widget:EnableMouse(v) self._mouse = v end
 function Widget:IsMouseEnabled() return self._mouse == true end

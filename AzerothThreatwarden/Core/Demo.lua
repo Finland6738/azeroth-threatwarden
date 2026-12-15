@@ -182,11 +182,18 @@ local function tick() Demo.Tick() end
 
 function Demo.IsActive() return active end
 
--- Starts the demo. Returns true, or false and why: "active", "off" (the monitor is switched off), "unsupported",
--- "combat".
+-- The demo needs the Monitor window: the player's switch of the Features page (M23.4, SPEC-03 §8.5) counts like the developer's.
+local function windowOff()
+	local FT = ns.FeatureToggles
+	return FT ~= nil and FT.Active() and not FT.Wanted("monitor")
+end
+
+-- Starts the demo. Returns true, or false and why: "active", "off" (the monitor is switched off), "window" (the player
+-- turned the Monitor window off), "unsupported", "combat".
 function Demo.Start()
 	if active then return false, "active" end
 	if not (ns.Features and ns.Features.On("monitor")) then return false, "off" end
+	if windowOff() then return false, "window" end
 	if ns.addon and ns.addon.isForever == false then return false, "unsupported" end
 	if ns.addon and ns.addon.inCombat then return false, "combat" end
 	readRate()
@@ -233,7 +240,13 @@ function Demo.Toggle()
 		return true
 	end
 	local ok, why = Demo.Start()
-	if ok then say("DEMO_STARTED") elseif WHY_NOT[why] then say(WHY_NOT[why]) end
+	if ok then
+		say("DEMO_STARTED")
+	elseif WHY_NOT[why] then
+		say(WHY_NOT[why])
+	elseif why == "window" and ns.addon then
+		ns.addon:Print(ns.L["CMD_FEATURE_OFF"]:format(ns.L["FEATURE_MONITOR"]))
+	end
 	return ok, why
 end
 
@@ -262,9 +275,12 @@ if ns.Bus then
 		if not shown and Demo.Stop() then say("DEMO_STOPPED") end
 	end)
 	Bus.On("CONFIG_CHANGED", function(path)
-		if active and path == RATE_PATH then
+		if not active then return end
+		if path == RATE_PATH then
 			readRate()
 			ns.Scheduler.Start(Demo.TICK, rate, tick)
+		elseif path == "account.settings.features.monitor" and windowOff() then
+			Demo.Stop()   -- the Monitor window is gone: so is the demo that plays in it
 		end
 	end)
 end

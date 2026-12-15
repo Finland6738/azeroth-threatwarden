@@ -8,7 +8,7 @@
 --   Shortcuts.Report()        the id of the latest finished recording, or nil and why (a text, and a second line)
 --   Shortcuts.Replay()        the same for the replay (`replay` and `timeline` switches)
 --   Shortcuts.OpenMonitor() / OpenReport(id) / OpenReplay(id) / OpenSettings()
---   Shortcuts.MenuItems()     the four entries; an entry without data is disabled and its tooltip says why
+--   Shortcuts.MenuItems()     the four entries (three without the Monitor window, M23.4); an entry without data is disabled and its tooltip says why
 --   Shortcuts.ShowMenu(anchor)  under `anchor`; without one (the Addon Compartment) where the pointer is
 local ADDON_NAME, ns = ...
 ns = ns or {}
@@ -83,13 +83,18 @@ local function recorded(label, find, open)
 	return { text = label, disabled = true, tip = { label, why, more } }
 end
 
+-- The *Monitor* entry is not there while the player has the Monitor window off (M23.4, SPEC-03 §8.5): a click on the button
+-- itself opens Reports, or the Features page.
 function Shortcuts.MenuItems()
-	return {
-		{ text = L.TAB_MONITOR, onClick = Shortcuts.OpenMonitor },
-		recorded(L.MENU_LAST_REPORT, Shortcuts.Report, Shortcuts.OpenReport),
-		recorded(L.MENU_LAST_REPLAY, Shortcuts.Replay, Shortcuts.OpenReplay),
-		{ text = L.TAB_SETTINGS, onClick = Shortcuts.OpenSettings },
-	}
+	local W = ns.Window
+	local items = {}
+	if not (W and W.MonitorWanted and not W.MonitorWanted()) then
+		items[1] = { text = L.TAB_MONITOR, onClick = Shortcuts.OpenMonitor }
+	end
+	items[#items + 1] = recorded(L.MENU_LAST_REPORT, Shortcuts.Report, Shortcuts.OpenReport)
+	items[#items + 1] = recorded(L.MENU_LAST_REPLAY, Shortcuts.Replay, Shortcuts.OpenReplay)
+	items[#items + 1] = { text = L.TAB_SETTINGS, onClick = Shortcuts.OpenSettings }
+	return items
 end
 
 function Shortcuts.ShowMenu(anchor)

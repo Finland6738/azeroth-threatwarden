@@ -114,6 +114,8 @@ Lo Scanner è **attivo** solo se tutte queste condizioni valgono; altrimenti non
 registrati gli eventi della threat (ARC-05, M2.2 *Done when*):
 
 - l'interruttore `monitor` è acceso e il client è riconosciuto (ARC-01);
+- il mob monitorato e l'elenco delle unità servono ad almeno una funzione che il giocatore ha acceso (o c'è un consumatore
+  registrato, sotto): vedi [§8.5](#85-spenta-vuol-dire-spenta), M23.4; con la pagina *Funzioni* spenta servono sempre;
 - il giocatore è in combattimento (`COMBAT_STARTED` … `COMBAT_ENDED`);
 - c'è un mob monitorato (§1.2);
 - almeno un **consumatore** lo vuole: `ThreatScanner.Want(name, on)`. In M2 l'unico è la finestra, quando è aperta
@@ -1023,8 +1025,10 @@ ogni funzionalità in modo che sia il giocatore a decidere cosa avere attivo e c
 [ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md), domande
 [SPEC-09 Q142–Q144 e Q157–Q159](SPEC-09-risks-open-questions.md). Completata in **M23.1** (2026-12-15) leggendo il codice di
 M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles`**, spento fino a M23.R. **Costruiti in M23.2**
-(2026-12-15) l'elenco come dati, le dodici chiavi e il lotto dei profili, in **M23.3** (2026-12-15) la pagina (§8.7);
-ciò che ogni interruttore ferma è M23.4–M23.5. **Nulla è provato nel gioco.**
+(2026-12-15) l'elenco come dati, le dodici chiavi e il lotto dei profili, in **M23.3** (2026-12-15) la pagina (§8.7), in
+**M23.4** (2026-12-15) ciò che spengono il Monitor, gli avvisi, il Coach, l'annuncio, la registrazione e gli altri mob
+([§8.5](#85-spenta-vuol-dire-spenta)); la famiglia dei report è M23.4b, le targhe e Vigilwarden M23.5. **Nulla è provato
+nel gioco.**
 
 In una riga: la finestra Impostazioni ha una terza pagina, ***Funzioni*** (*Features*), fra *Impostazioni* e *Info*, con
 **un interruttore per ognuna delle 39 funzioni** che il giocatore vede. Ventisette usano la chiave che le accende già oggi;
@@ -1201,10 +1205,13 @@ l'interruttore dello sviluppatore.
 **Che cosa resta acceso oggi e non dovrebbe** (M23.4 e M23.5):
 
 1. **Registrazione spenta**: `Data/Recorder.lua` chiude la sessione ma tiene i 5 eventi registrati al login.
+   **Corretto in M23.4.**
 2. **Coach spento**: `CoachSigns.petOn()` guarda solo l'interruttore dello sviluppatore; con un famiglio restano 6 eventi.
+   **Corretto in M23.4.**
 3. **L'infrastruttura** non si ferma mai: `TargetTracker` (`PLAYER_TARGET_CHANGED`, `UNIT_TARGET`), il roster di
    `ThreatScanner` (`GROUP_ROSTER_UPDATE`, `UNIT_PET`, `PLAYER_ROLES_ASSIGNED`), `RangeBands` (`SPELLS_CHANGED`,
-   `PLAYER_TALENT_UPDATE`) restano anche quando nessuno li usa.
+   `PLAYER_TALENT_UPDATE`) restano anche quando nessuno li usa. **`TargetTracker` e il roster: corretto in M23.4;
+   `RangeBands`: M23.5.**
 
 Con ogni chiave di oggi spenta restano registrati **20** eventi del gioco diversi; con ogni interruttore dello sviluppatore
 spento sono **8** (`ADDON_LOADED`, `ADDON_RESTRICTION_STATE_CHANGED`, `DISPLAY_SIZE_CHANGED`, `UI_SCALE_CHANGED`,
@@ -1234,6 +1241,68 @@ threat**, non della finestra: spegnerla ferma anche registrazione, mob e fasce d
 **Nelle card che ci sono già**, un controllo che dipende da una chiave nuova si disattiva come gli altri (EX-01), con il
 motivo `WHY_OFF_FEATURE`: i tre di *Signals* (`signals`); *Colour health by threat risk*, *Compact badge*, *Advice above the
 name* e le due *Call icons* (`plateThreat`); *Notice after a fight* (`reports`).
+
+#### Come lavora, costruito in M23.4
+
+Costruiti il **2026-12-15** i gruppi 1, 2, 3 e 5 di §8.2 e la registrazione (diciassette funzioni; la famiglia dei report è
+M23.4b, i due moduli M23.5). Nulla è provato nel gioco.
+
+- **Chi chiede, e quando.** Ogni modulo chiede `FeatureToggles.IsOn` a `CONFIG_LOADED`, al login e quando cambia
+  un'impostazione che lo riguarda (`FeatureToggles.Paths(ids)`: il percorso della funzione e quelli di ciò che le serve),
+  **tiene la risposta** e non la chiede mai in un tick. Confrontare la risposta tenuta con quella nuova è idempotente, quindi
+  in un lotto (`Config.more`) basta il primo evento che riguarda il modulo: tutti i valori sono già scritti, e gli eventi
+  dopo non fanno nulla. Il lavoro che costa (disegnare) lo fa **una volta**: la finestra non ridisegna la scheda *Reports*
+  quando il Monitor torna (`monitorChanged` disegna solo la pagina in vista), il tempo al pull avvisa il tracker (`MOBS_UPDATED`)
+  solo se sta contando. `FeatureToggles.Follow(ids)` è l'oggetto che tiene la risposta di `AnyOn` (le letture condivise).
+- **`featuretoggles` spento: com'è oggi.** `FeatureToggles.Active()` dice se la pagina c'è. Spenta, una funzione con una chiave
+  nuova **e ciò che le serve** non contano: `signals` non ha bisogno del Coach (i cali si calcolano e il report li ha anche con il
+  Coach spento, com'è nella `v0.22.0`), il tempo al pull non ha bisogno degli altri mob, il Monitor c'è sempre. Le due
+  correzioni (registrazione, Coach con un famiglio) valgono comunque. `coachPet` e `coachFlee` chiedono sempre il Coach: è
+  la correzione.
+- **Registrazione** (`Data/Recorder.lua`): i cinque eventi del gioco (`UNIT_DIED`, `PLAYER_DEAD`, `ENCOUNTER_START`,
+  `ENCOUNTER_END`, `PLAYER_LOGOUT`) sono registrati solo mentre la funzione lavora (`Recorder.listening`); spenta, la sessione
+  aperta si chiude **e resta** (stato `complete`, come ogni altra: se il combattimento è troppo corto, `dropped`) e nulla più si
+  scrive nelle sessioni. Gli ascoltatori del Bus restano e escono alla prima riga. Riaccesa in uno scontro, gli eventi tornano
+  **subito**; la sessione comincia **dal prossimo scontro** (una sessione che comincia a metà perderebbe l'inizio: è com'è oggi
+  quando si accende l'impostazione in uno scontro). `Data/Storage.lua` **non** si ferma: legge e pota all'avvio per dare ai
+  report ciò che c'è, e le registrazioni già salvate si guardano anche con la registrazione spenta.
+- **Segnali del Coach** (`Data/CoachSigns.lua`): Y1, Y2 e Y3 chiedono `coachFlee` e `coachPet` (e il Coach che serve a
+  entrambe); spenti, gli eventi del famiglio si tolgono **a ogni cambio**, `UNIT_PET` compreso, nessuna lettura (la salute
+  di un nemico, la barra del famiglio), e il Coach guarda di nuovo (`COACH_SIGN_CHANGED`) perché una striscia di quel segnale
+  se ne vada. **Corregge il difetto**: con il Coach spento e un famiglio restavano sei eventi.
+- **Segnali di ruolo** (`signals`): `ThreatDrop.On()` è falso, quindi nessuna serie, nessun calo (`THREAT_DROP`), le regole
+  T8, T9, D6, D7 non si valutano (`Coach.SignalOn`) e il report **non ha la riga dei cali**, né la pagina (`Report.lua` e
+  `UI/Reports.lua` guardano già `ThreatDrop.On`: nessun cambiamento nei report, M23.4b non ne ha bisogno); le serie già
+  tenute si dimenticano. I tre controlli della card *Signals* si disattivano con `WHY_OFF_FEATURE`, dopo `WHY_OFF_COACH`
+  (la prima causa vince).
+- **Tempo al pull** (`timeToPull`): `MobRisk.TimeToPullOn()` chiede anche la scelta del giocatore (e gli altri mob, con la
+  pagina); spento, gli anelli per unità e quelli del mob monitorato si lasciano, i numeri già fatti si cancellano dalle voci, la
+  colonna *Pull in* non c'è e T8 non vale; riacceso, gli anelli si rifanno.
+- **La finestra del Monitor** (`monitor`) è **la finestra**, non la lettura. Tenuta in `Window.MonitorWanted()`: la scheda
+  *Monitor* non c'è nei due selettori; nessuna regola (*In group or combat*, *Always*, *In combat only*) la apre
+  (`ShowMode` torna `manual`); la vista del Monitor non si costruisce nemmeno. `/atw`, `/atw show`, il pulsante della
+  minimappa e il Compartment aprono la finestra sulla scheda ***Reports***, o le Impostazioni sulla pagina *Funzioni* se
+  anche i report sono spenti. La finestra che era sulla scheda *Monitor* passa a *Reports* (o si chiude, se non c'è altro:
+  `char.ui.shown` non si scrive) **senza scrivere la scheda ricordata**, e quando il Monitor torna riprende la scheda che
+  aveva lasciato; con il Monitor che torna in uno scontro vale subito la regola dello scontro. Al login la finestra lasciata
+  aperta torna sulla scheda *Reports*, mai le Impostazioni. Il menu del pulsante non ha la voce *Monitor*. `/atw demo`, `/atw view`
+  e `/atw focus` (se la finestra dei mob non c'è) rispondono `CMD_FEATURE_OFF`; il pulsante della demo nelle Impostazioni lo
+  dice; una demo in corso si ferma. La registrazione, il Coach sulle targhe, il suono degli avvisi e la finestra dei mob **non**
+  dipendono dalla finestra: i consumatori `window` di `ThreatScanner` e `MobTracker` si tolgono, gli altri restano.
+- **Ciò che serve il Monitor** (*Prima serve*: `monitor`): la vista minima (`Clutter.Minimal`), il colore delle righe
+  (`Heatmap.RowsOn`), i segni sui riquadri del raid (`RaidOverlay`) e il conteggio delle targhe prima di un pull (`PreAggro`)
+  smettono a ogni cambio di `features.monitor`. I segni sui riquadri del raid ricominciano **alla fine dello scontro** se il
+  Monitor torna in uno scontro: la posizione dei riquadri non si legge in combattimento (come per l'impostazione).
+- **Le letture condivise** (FT-10): `TargetTracker` (`PLAYER_TARGET_CHANGED`, `UNIT_TARGET`) e il roster di `ThreatScanner`
+  (`GROUP_ROSTER_UPDATE`, `UNIT_PET`, `PLAYER_ROLES_ASSIGNED`) lavorano finché almeno una di `monitor`, `alerts`, `coach`,
+  `recording`, `heatRaid`, `mobs`, `plateThreat`, `cursor` (`ThreatScanner.READERS`) lavora **oppure** un consumatore dello
+  scanner è registrato (`Want`: la finestra, gli avvisi, il registratore, le targhe e il cursore lo dicono così). Spente,
+  niente evento, niente lettura, niente tick, nessun mob monitorato (`TARGET_CHANGED(nil)`); la prima che si accende le fa
+  ripartire **subito**, anche in uno scontro. Le due chiavi che accendono i moduli (`plates.enabled`, `vigil.enabled`) **non** si
+  ascoltano qui: le targhe hanno 1 100 istruzioni di margine (§8.8), e il consumatore basta. M23.5 le tiene d'occhio dal suo lato.
+- **Test**: `Tests/test_feature_off.lua` (un caso per funzione di questi gruppi, tre prove l'uno: l'insieme di eventi, tick,
+  consumatori e frame che spegnerla toglie, tra gli scontri e in uno scontro; poi la finestra, la registrazione, i segnali, il
+  famiglio, la salute, il tempo al pull, le letture condivise, la pagina spenta).
 
 ### 8.6 Perché un interruttore non si può usare
 
@@ -1472,6 +1541,12 @@ Misurati il 2026-12-15 su un prototipo poi buttato (chiavi, `FeatureToggles`, pa
 
 - M23.3 aggiunge al test lungo l'apertura delle Impostazioni con **tutti** gli interruttori spediti accesi, e la pagina.
 
+**Misurati in M23.4** (2026-12-15), stessi test: *Reset settings* dal pulsante, Vigilwarden acceso, le dodici chiavi cambiate,
+**750 000** (739 000 in M23.2; traguardo 800 000, limite 880 000); un cambio di profilo con ogni chiave diversa, 40 targhe,
+Impostazioni aperte **790 000** (783 000); la fine di uno scontro con un profilo in attesa 637 000; il pulsante in uno scontro,
+il fotogramma peggiore 561 000; le targhe accese con 40 mob **439 000** (438 900; le targhe non sono toccate). Il costo
+più grosso evitato: il Monitor che torna con la finestra sui report non ridisegna il report (+400 000 in un primo tentativo).
+
 ### 8.9 Moduli, eventi e interruttore
 
 - **`Data/FeatureToggles.lua`** (M23.2), dopo tutti gli altri `Data/`, prima di `UI/`: nessun frame, nessun evento, nessun
@@ -1509,7 +1584,7 @@ Misurati il 2026-12-15 su un prototipo poi buttato (chiavi, `FeatureToggles`, pa
 | M23.2 | `test_feature_toggles.lua`: le 39 righe, gli `id` unici, ogni `path` con una regola in `Config.rules`, ogni interruttore in `Features`, ogni *Prima serve* che esiste e nessun giro; **ogni interruttore dello sviluppatore** ha una riga o è in §8.4 (uno nuovo senza riga fa fallire il test); `Why` in ogni caso e nell'ordine; nessuna chiave doppia per una funzione; `TurnOnStandard` dopo *tutto spento* e dopo *facoltative accese*: le undici com'erano, `announce` mai scritta, nemmeno con il predefinito cambiato nel test. `test_config.lua`: dai dati degli schemi 9, 8 e 7 ogni scelta resta, due caricamenti danno lo stesso, un valore sbagliato torna al predefinito, lo schema resta 9. `test_profiles.lua`: le quattro chiavi nei tre profili, una copia, un reset, un cambio in **un lotto** (un solo ridisegno). `test_features.lua`, `test_diagnostics.lua`. Lungo: *Reset settings* con le dodici chiavi cambiate; un cambio di profilo con tutto diverso, 40 targhe e le Impostazioni aperte, al più `FRAME` |
 | M23.3 | `test_features_page.lua`: una riga per funzione, nell'ordine; un clic nella pagina si vede nella card e viceversa; ogni motivo; *non disponibile* si mostra spento; il pulsante con due clic; la pagina ricordata, e con l'interruttore spento; sola lettura. `test_settings_why.lua` (i controlli registrati passano da 54 a 94: 39 righe e il pulsante), `test_ui_texts.lua`, `test_locales.lua`, `tools/check_fonts.py`. Lungo: aprire Impostazioni e *Funzioni* con tutto acceso; `test_memory.lua` |
 | M23.3b | `test_features_keys.lua`: ordine, giro, Spazio, righe disattivate, scorrimento, tasti lasciati al gioco, niente in combattimento, senza puntatore o senza `SetPropagateKeyboardInput` |
-| M23.4 | `test_feature_off.lua`, un caso per riga: nessun evento suo, nessun tick, nessun frame, nessuna lettura e nessuna scrittura; riaccesa lavora come prima, anche in combattimento; i punti 1–3 di §8.5; la finestra del Monitor spenta con la registrazione accesa, che registra ancora |
+| M23.4 | `test_feature_off.lua`, un caso per riga: nessun evento suo, nessun tick, nessun frame, nessuna lettura e nessuna scrittura; riaccesa lavora come prima, anche in combattimento; i punti 1–3 di §8.5; la finestra del Monitor spenta con la registrazione accesa, che registra ancora. *Fatto*: 92 prove, tre per funzione (la scena intera, tra gli scontri, in uno scontro con il ritorno), poi la finestra, la registrazione, i segnali, il famiglio, la salute, il tempo al pull, le letture condivise e la pagina spenta; i difetti corretti sono nel file e in `test_coach_signs.lua` |
 | M23.4b | lo stesso file per `reports`, `aggroLost`, `timeline`, `replay`, `analytics`, `export`: le registrazioni restano identiche byte per byte, un replay aperto si chiude, i comandi e il menu rispondono `CMD_FEATURE_OFF` |
 | M23.5 | lo stesso file per targhe e Vigilwarden; le targhe del gioco tornano subito; **tutto spento: i 10 eventi di §8.5 e nessun tick**; i moduli non caricati; `turnOn` al più 440 000 |
 

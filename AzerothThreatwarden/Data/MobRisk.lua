@@ -74,10 +74,23 @@ local PULL_RANK = {}
 for i, reason in ipairs(MobRisk.PULL_REASONS) do PULL_RANK[reason] = i end
 local PULL_OTHER = #MobRisk.PULL_REASONS + 1
 
--- True while the time to pull is computed: the `timetopull` switch, which needs `multitarget` (SPEC-07 §8.11).
+-- True while the time to pull is computed: the `timetopull` switch, which needs `multitarget` (SPEC-07 §8.11), and the
+-- player's switch *Time to pull* of the Features page (M23.4, SPEC-03 §8.5), kept here: MobRisk.ReadWanted asks it again.
+local wantPull = true
 function MobRisk.TimeToPullOn()
 	local Features = ns.Features
-	return Features ~= nil and Features.On("timetopull") and Features.On("multitarget")
+	return wantPull and Features ~= nil and Features.On("timetopull") and Features.On("multitarget")
+end
+
+-- Asks the Features page's switch again (at CONFIG_LOADED and when a setting it needs changes, never in a tick). With
+-- `featuretoggles` off neither the key nor the mobs it needs count, as in v0.22.0. Returns whether it changed.
+function MobRisk.ReadWanted()
+	local FT = ns.FeatureToggles
+	if not FT then return false end
+	local want = not FT.Active() or FT.IsOn("timeToPull")
+	if want == wantPull then return false end
+	wantPull = want
+	return true
 end
 
 local function emit(event, ...)

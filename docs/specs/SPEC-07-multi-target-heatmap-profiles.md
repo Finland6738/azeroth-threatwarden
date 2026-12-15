@@ -1276,6 +1276,9 @@ L'ordine delle frasi di §2.3 (*M7.3*) resta, con due cambi solo con l'interrutt
   `pull*`/`net*`, nessuna colonna, la barra e l'ordine come nella `v0.10.0`, nessuna riga *Time-to-pull* in `/atw debug`
   (TP-07). Vale solo con `multitarget` acceso (senza tracker non c'è nulla da prevedere). I test che lo vogliono spento
   lo mettono a `false` in `M.features`; `SHIPPED_ON` di `test_features.lua` lo aggiunge in M11.R.
+- **L'interruttore del giocatore** (M23.4, [SPEC-03 §8.5](SPEC-03-threat-monitor-ui.md#85-spenta-vuol-dire-spenta)):
+  `settings.features.timeToPull` (nel profilo, acceso, serve `mobs`) vale accanto a questo: `MobRisk.TimeToPullOn()` lo
+  chiede, anelli e numeri si lasciano al cambio, la colonna *Pull in* e T8 con loro. Con la pagina spenta non conta.
 - **Eventi**: nessun evento nuovo del Bus né del gioco; i campi stanno sulla voce del mob e la vista li legge a
   `MOBS_UPDATED` (§2.3). Nulla per gli avvisi né per il Recorder (TP-04).
 - **Impostazioni**: nessuna; nessuno schema nuovo (l'account resta allo schema in vigore).

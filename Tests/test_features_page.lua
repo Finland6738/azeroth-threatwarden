@@ -464,6 +464,7 @@ describe("the button (SPEC-03 §8.7, SPEC-09 Q158)", function()
 
 	it("turns on what is off but the optional ones, one a frame, and the page follows", function()
 		everyOne(false)
+		for _ = 1, 20 do frame() end   -- the Monitor off took the window to Reports, which draws its report over some frames
 		local f, view = open()
 		click(f)
 		click(f)

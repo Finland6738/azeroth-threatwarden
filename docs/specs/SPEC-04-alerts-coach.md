@@ -857,6 +857,11 @@ predefiniti hanno un solo posto, `Config.SIGNALS_DEFAULTS`. Dettaglio in
 
 ### 8.9 Interruttore, eventi, diagnostica e demo
 
+- **L'interruttore del giocatore** (M23.4, [SPEC-03 §8.5](SPEC-03-threat-monitor-ui.md#85-spenta-vuol-dire-spenta)):
+  `settings.features.signals` (nel profilo, acceso) vale come quello dello sviluppatore, **accanto** a esso: `ThreatDrop.On()`
+  e `Coach.SignalOn()` sono falsi, non si segue nulla, il report e la sua pagina non hanno la riga dei cali, i tre controlli
+  della card *Signals* sono disattivati con `WHY_OFF_FEATURE`. Con la pagina *Funzioni* spenta non conta, e il Coach spento non
+  ferma i cali (com'è nella `v0.22.0`).
 - **Interruttore `rolesignals`** (`Core/Features.lua`, nuovo in M12.2, spento fino a M12.R): spento vale RS-08;
   `Data/ThreatDrop.lua` non registra eventi e non fa array; T8, T9, D6, D7 non si valutano; il report non calcola
   cali; la card *Signals* e la sezione di `/atw debug` non ci sono. Le chiavi di §8.8 ci sono comunque.
@@ -1876,7 +1881,9 @@ Si aggiungono a §2.4, §8.6 e §10.6; le prova `test_coach_wording.lua` in **og
   Con `coachflee` acceso e `Abilities.CREATURE` vuota Y1 non vale mai e la vita non si legge.
 - **Impostazioni**: **nessuna nuova** in M20.2. Le righe seguono *Threat Coach* (`settings.coach.enabled`); Y3 anche
   `settings.alerts.pet`; lo strumento di Y1 i consigli tattici. L'interruttore del giocatore per ciascuna arriva con la
-  pagina *Features* (SPEC-03 §8, FT-01).
+  pagina *Features* (SPEC-03 §8, FT-01). *M23.4*: sono `settings.features.coachFlee` (Y1) e `coachPet` (Y2 e Y3), nel
+  profilo; ognuno vale solo con il Coach acceso (la chiave `coach.enabled`, **anche con la pagina spenta**: è la correzione
+  del difetto per cui il Coach spento lasciava sei eventi del famiglio). Spento, gli eventi si tolgono a ogni cambio.
 - **Registrazione** (SPEC-05 §1.4, SPEC-02 §4.3): l'evento `H` prende tre codici nuovi, `M` Y1, `N` Y2, `O` Y3
   (`Session.RULE_CODE`), con la categoria (`h`, `h`, `d`) e il genere dello strumento (`c-` per Y1). Nessuno schema
   nuovo; una versione precedente legge un codice che non conosce come regola senza nome, come con M12. Mai il mob.

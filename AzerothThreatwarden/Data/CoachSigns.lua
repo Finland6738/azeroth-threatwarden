@@ -25,6 +25,11 @@
 -- THREAT_UPDATED would bring to the strip: Y2 (born at COMBAT_STARTED, ended after HOLD seconds shown) and the end of
 -- the HOLD seconds of Y1 and Y3. Data/Coach.lua evaluates again; Data/PlateThreat.lua judges its plates again.
 --
+-- The player's own switches (the *Features* page, M23.4, SPEC-03 §8.5): `coachPet` and `coachFlee` (and the Coach they need)
+-- are asked of FeatureToggles at CONFIG_LOADED, at login and when one of their settings changes, and the answers kept;
+-- off, the game events are unregistered at once (UNIT_PET too, with the Coach off or a pet), nothing is read and no fact
+-- stands. The Bus listeners stay while a developer's switch is on and leave on their first line.
+--
 -- Cost: the creature type once per mob; the health at most every EVERY seconds per mob, only of the humanoids that have
 -- not used Y1; the comparison of Y3 at most every EVERY seconds per mob and only when who holds the mob is not known; at
 -- most READS mobs read per EVERY seconds; the pet's mode one pass of PET_SLOTS calls per pull. The records come from a
@@ -80,14 +85,33 @@ local function demo()
 	return Demo ~= nil and Demo.IsActive()
 end
 
+-- What the player wants, kept (Y1 and Y2/Y3): true until it is read, as every function is before M23.
+local wantFlee, wantPet = true, true
+local WATCH   -- the settings that can change them (FeatureToggles.Paths), made at the first reading
+
+local function readWanted()
+	local FT = ns.FeatureToggles
+	if not FT then return false end
+	local flee, pet = FT.IsOn("coachFlee"), FT.IsOn("coachPet")
+	local changed = flee ~= wantFlee or pet ~= wantPet
+	wantFlee, wantPet = flee, pet
+	return changed
+end
+
 local function fleeOn()
 	local F = ns.Features
-	return F ~= nil and F.CoachFlee ~= nil and F.CoachFlee() and not demo()
+	return F ~= nil and F.CoachFlee ~= nil and F.CoachFlee() and wantFlee and not demo()
 end
 
 local function petOn()
 	local F = ns.Features
-	return F ~= nil and F.CoachPet ~= nil and F.CoachPet() and not demo()
+	return F ~= nil and F.CoachPet ~= nil and F.CoachPet() and wantPet and not demo()
+end
+
+-- A developer's switch of a sign is on: the Bus listeners are there, whatever the player wants now.
+local function inVersion()
+	local F = ns.Features
+	return F ~= nil and ((F.CoachFlee ~= nil and F.CoachFlee()) or (F.CoachPet ~= nil and F.CoachPet()))
 end
 
 CoachSigns.FleeOn, CoachSigns.PetOn = fleeOn, petOn
@@ -504,6 +528,21 @@ local function onCombatEnded()
 	CoachSigns.Refresh()
 end
 
+-- A setting that decides what the player wants changed (M23.4): the game events and the facts follow at once, the Coach
+-- looks again (a tip of a sign that is off goes), also in a fight.
+local function onWantedChanged()
+	local hadPet = wantPet
+	if not readWanted() then return end
+	if hadPet and not wantPet then
+		CoachSigns.Reset()
+		pet.exists, pet.combat = false, false
+	elseif wantPet and not hadPet then
+		readPet0()
+	end
+	CoachSigns.Refresh()
+	emit("COACH_SIGN_CHANGED")
+end
+
 local function onAlert(alert)
 	if type(alert) ~= "table" or alert.subject ~= "pet" or type(alert.mobKey) ~= "string" or alert.demo then return end
 	if not petOn() then return end
@@ -523,9 +562,17 @@ local bus = {
 	MOBS_UPDATED = onMobs,
 	COMBAT_ENDED = onCombatEnded,
 	ALERT_RAISED = onAlert,
-	CONFIG_LOADED = readSetting,
+	CONFIG_LOADED = function()
+		readSetting()
+		readWanted()
+	end,
 	CONFIG_CHANGED = function(path)
 		if path == PET_PATH then readSetting() end
+		local FT = ns.FeatureToggles
+		if FT then
+			WATCH = WATCH or FT.Paths({ "coachPet", "coachFlee" })
+			if WATCH[path] then onWantedChanged() end
+		end
 	end,
 	DEMO_CHANGED = function()
 		CoachSigns.Reset()
@@ -537,11 +584,13 @@ CoachSigns.Handle = function(event, ...)
 	if fn then fn(...) end
 end
 
--- PLAYER_LOGIN (Core/Init.lua). Nothing with both switches off: no listener, no game event, no read.
+-- PLAYER_LOGIN (Core/Init.lua). Nothing with both developer's switches off: no listener, no game event, no read. With one
+-- on, the listeners are there and the game events follow what the player wants.
 function CoachSigns.Enable()
-	if CoachSigns.enabled or not ns.Bus or not (fleeOn() or petOn()) then return false end
+	if CoachSigns.enabled or not ns.Bus or not inVersion() then return false end
 	CoachSigns.enabled = true
 	readSetting()
+	readWanted()
 	for _, event in ipairs(CoachSigns.BUS_EVENTS) do ns.Bus.On(event, bus[event]) end
 	if petOn() then readPet0() end
 	CoachSigns.Refresh()

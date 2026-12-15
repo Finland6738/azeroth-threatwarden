@@ -460,7 +460,7 @@ test può toglierlo (`Mock.addons`), come M14.6b.
 | Dungeon Focus | l'altezza automatica della finestra dei mob (`mobWindowAuto`) | la finestra dei mob è spenta | `WHY_OFF_MOBWINDOW` |
 | Plateswarden | *Advice above the name* (`platesAdvice`) | il Coach è spento | `WHY_OFF_COACH` |
 | Alerts | messaggio, effetto, suono, altri mob (`alertsWindow`, `alertsVisual`, `alertsSound`, `alertsMobs`) | gli avvisi sono spenti | `WHY_OFF_ALERTS` |
-| Signals | i tre segnali (`sigOtherMob`, `sigSpread`, `sigDrop`) | il Coach è spento | `WHY_OFF_COACH` |
+| Signals | i tre segnali (`sigOtherMob`, `sigSpread`, `sigDrop`) | il Coach è spento; *Role signals* spento nella pagina *Features* (M23.4) | `WHY_OFF_COACH`, `WHY_OFF_FEATURE` (con il nome della funzione) |
 | Advice | *Class-aware advice* (`advEnabled`) | il Coach è spento | `WHY_OFF_COACH` |
 | Advice | i quattro generi (`adv_drop`, `adv_lower`, `adv_taunt`, `adv_protect`) e *Tactical advice* (`tacEnabled`) | Coach spento; consigli per classe spenti | `WHY_OFF_COACH`, `WHY_OFF_ADVICE` |
 | Advice | le cinque regole (`tac_interrupt`, `tac_control`, `tac_weaken`, `tac_strip`, `tac_toTank`) | Coach; consigli per classe; consigli tattici spenti | `WHY_OFF_COACH`, `WHY_OFF_ADVICE`, `WHY_OFF_TACTICS` |
