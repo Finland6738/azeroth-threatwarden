@@ -100,10 +100,16 @@ local CONFIDENCE_NAME = invert(Session.CONFIDENCE_CODE)
 local ALERT_NAME = invert(Session.ALERT_CODE)
 local RULE_NAME = invert(Session.RULE_CODE)
 
-local function on()
+-- Is it in this version (the developer's switches)? With it, and the player's choice (M23.4b), it works.
+local function inVersion()
 	local F = ns.Features
 	return F ~= nil and F.On("export") and F.On("analytics") and F.On("reports")
 end
+local function on()
+	local G = ns.ReportGates
+	return inVersion() and (G == nil or G.On("export"))
+end
+Export.InVersion = inVersion
 Export.On = on
 
 local function noop() end
@@ -987,6 +993,13 @@ function Export.Cancel()
 end
 
 function Export.Building() return job ~= nil end
+
+-- An export in progress ends when the export goes, or when *Aggro lost* changes the columns it writes (M23.4b).
+if ns.ReportGates then
+	ns.ReportGates.Watch(function(changes)
+		if not on() or changes.aggroLost then Export.Cancel() end
+	end)
+end
 
 local function finish(j, text, info)
 	if job ~= j then return end

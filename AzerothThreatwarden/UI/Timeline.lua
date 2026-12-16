@@ -66,7 +66,8 @@ local KIND_KEYS = { { "C", "TIMELINE_KIND_COMBAT" }, { "c", "TIMELINE_KIND_END" 
 
 local function on()
 	local F = ns.Features
-	return F ~= nil and F.On("timeline")
+	local G = ns.ReportGates
+	return F ~= nil and F.On("timeline") and (G == nil or G.On("timeline"))
 end
 
 ---------------------------------------------------------------------------------------------------------------------

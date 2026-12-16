@@ -63,7 +63,8 @@ local CUT_RANK = { combat = 1, target = 2, holder = 3 }
 
 local function on()
 	local F = ns.Features
-	return F ~= nil and F.On("aggrolost") and F.On("reports")
+	local G = ns.ReportGates
+	return F ~= nil and F.On("aggrolost") and F.On("reports") and (G == nil or G.On("aggroLost"))
 end
 AggroLoss.On = on
 

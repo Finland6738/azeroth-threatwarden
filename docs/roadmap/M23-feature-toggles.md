@@ -20,7 +20,7 @@ choice is saved where that feature's settings already are (the role profile, the
 *State (2026-12-15): specified (M23.1), after [M24](M24-cc-announcement-and-pool-alert.md), which is complete. The data and the
 keys (M23.2) and the *Features* page (M23.3) are built, switched off; the page answers the keyboard (M23.3b); the switches of
 the Monitor window, the alerts, the Coach, the announcement, the recording and the other mobs stop what they should (M23.4);
-the reports (M23.4b) and the two modules (M23.5) do not yet.*
+those of the Reports family too (M23.4b); the two modules (M23.5) do not yet.*
 
 > **Not the developer switches.** `Core/Features.lua` stays the developer's gate for unfinished work (ADR 0014): a
 > feature switched off there is **not available**, and its switch on the page is disabled with the reason (*Not
@@ -188,7 +188,11 @@ has 1 100 instructions left: no step adds work to it. Before shipping, every ste
   `/atw replay` answer `CMD_FEATURE_OFF`; *Notice after a fight* disabled without the reports. The recordings are not
   touched.
 - Done when:
-  - [ ] As M23.4 for the six features; the saved recordings are identical before and after; *Reset settings* at most 820 000.
+  - [x] As M23.4 for the six features; the saved recordings are identical before and after; *Reset settings* at most 820 000.
+- *Done (2026-12-16):* `Data/ReportGates.lua` keeps the six answers and tells who has to act; every part goes and comes back
+  without a `/reload`, also in a fight and with a report open; what was being built is cancelled. The menu entries leave the
+  menu (as *Monitor* did) and a menu left open says `CMD_FEATURE_OFF`. A fight recorded with the reports off gets its summary
+  when they are back. *Reset settings* at most 791 000 (750 000 before; a first try reached 1 196 000, so the report is drawn in the frame after). Nothing tried in the game.
 - Tests: additions to `test_feature_off.lua`, `test_reports.lua`, `test_replay_window.lua`, `test_commands.lua`.
 - Real client: each part turned off with its window open, then on again.
 

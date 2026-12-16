@@ -1185,3 +1185,59 @@ end
 		falsy(detailText(f):find(L().AGGROLOST_HEADING, 1, true))
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The replay the player turned off in the Features page (M23.4b, SPEC-03 §8.5)
+---------------------------------------------------------------------------------------------------------------------
+describe("the replay turned off in the Features page", function()
+	before_boot(function(M)
+		M.shipped = true
+		M.features = { featuretoggles = true }
+	end)
+
+	local function set(id, on) truthy(Config():Set("account.settings.features." .. id, on), id) end
+
+	for _, id in ipairs({ "replay", "timeline", "reports" }) do
+		it("closes an open replay that is playing when " .. id .. " goes, and opens again when it is back", function()
+			local s = fight()
+			ready(s)
+			truthy(Rp().Play())
+			truthy(Mock.ns.Scheduler.IsRunning("replay"))
+			set(id, false)
+			falsy(RW().IsShown())
+			falsy(Mock.ns.Scheduler.IsRunning("replay"))
+			isNil(Rp().state)
+			falsy(RW().Open(s.id))
+			bus().Emit("REPLAY_REQUESTED", s.id, nil)
+			falsy(RW().IsShown())
+			set(id, true)
+			ready(s)
+			eq(#Mock.errors, 0)
+		end)
+	end
+
+	it("opens from a request when it was off at login", function()
+		set("replay", false)
+		local s = fight()
+		Mock.Reload()
+		falsy(RW().Open(s.id))
+		set("replay", true)
+		bus().Emit("REPLAY_REQUESTED", s.id, nil)
+		Mock.Advance(0.5, 0.05)
+		truthy(RW().IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("reads the losses again, or lets them go, with Aggro lost turned on and off under an open replay", function()
+		local s = fight()
+		ready(s)
+		notNil(RW().report)
+		set("aggroLost", false)
+		isNil(RW().report)
+		truthy(RW().IsShown())
+		set("aggroLost", true)
+		Mock.Advance(0.5, 0.05)
+		notNil(RW().report)
+		eq(#Mock.errors, 0)
+	end)
+end)

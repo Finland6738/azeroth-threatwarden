@@ -96,6 +96,9 @@ Under the first card of a report a **Timeline** card shows the whole fight: the 
 enemy and the events. A click on it opens the [[Threat Replay|Threat-Replay]] at that moment; the **Replay** button of
 the first card opens it from the start. Both are off for the fight being recorded.
 
+The report and each of its parts can be turned off one by one in the
+[[Features page|Settings#features]] *(not available yet: it arrives with `v0.23.0`)*; nothing recorded is deleted.
+
 ![The report with the Timeline card and the Replay button](../specs/mockups/previews/report-timeline-nebula.webp)
 
 ## Analytics

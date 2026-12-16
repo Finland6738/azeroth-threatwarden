@@ -11,6 +11,10 @@ frequenza di situazioni di rischio per scontro; confronto tra scontri registrati
 (*peggior DPS*): indicatori descrittivi, contestualizzati e verificabili. Fonte §13, criteri: ogni metrica è
 riconducibile ai dati registrati; i dati insufficienti sono segnalati; nessuna causa non dimostrata.
 
+**Scelte dal giocatore** (M23.4b, dietro `featuretoggles`): Analytics ed Esportazione hanno ciascuna un interruttore della
+pagina *Funzioni*. Spente, pagina, card e pulsanti non ci sono, un confronto o un'esportazione in corso si annulla e nessuna
+registrazione cambia ([SPEC-03 §8.5](SPEC-03-threat-monitor-ui.md#come-lavora-costruito-in-m234b)).
+
 ## 0. Principi
 
 - **Si legge soltanto.** Analytics ed esportazione leggono le sessioni registrate (SPEC-02 §4) con `Storage.Decode`,

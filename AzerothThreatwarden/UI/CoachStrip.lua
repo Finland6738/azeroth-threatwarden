@@ -86,7 +86,12 @@ local function coachOn() return on("coach") and ns.Coach ~= nil and ns.Coach.Ena
 local function alertsOn() return on("alerts") and settings.enabled and settings.window end
 local function muted() return on("alerts") and ns.Alerts ~= nil and ns.Alerts.IsMuted() end
 
-local function noticeOn() return on("reports") and setting(NOTICE_PATH, ns.Config.RECORDING_DEFAULTS.notice) end
+-- The notice belongs to the reports: it goes with them (M23.4b, Data/ReportGates.lua).
+local function reportsOn()
+	local G = ns.ReportGates
+	return on("reports") and (G == nil or G.On("reports"))
+end
+local function noticeOn() return reportsOn() and setting(NOTICE_PATH, ns.Config.RECORDING_DEFAULTS.notice) end
 
 -- Is there a strip at all?
 function CoachStrip.Present() return coachOn() or alertsOn() or notice.on end

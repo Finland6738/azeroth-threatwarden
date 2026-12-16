@@ -983,3 +983,237 @@ describe("the percentage drops of the report (M12.4, SPEC-04 §8.7)", function()
 		eq(mine.drops.value:GetText(), "1 registrati\n0:06  Gorrak: da 90 % a 40 % in 0.5 secondi")
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The parts the player turned off in the Features page (M23.4b, SPEC-03 §8.5)
+---------------------------------------------------------------------------------------------------------------------
+local A = "account.settings.features."
+
+describe("the parts turned off in the Features page", function()
+	before_boot(function(M)
+		M.shipped = true
+		M.features = { featuretoggles = true }
+	end)
+
+	local function set(id, on) truthy(Config():Set(A .. id, on), id) end
+	local function wait() Mock.Advance(0.5, 0.05) end
+
+	-- A recording with an aggro loss: the enemy goes from the tank to the player.
+	local function lost(id)
+		return add{ id = id, events = {
+			{ 0, "C", 0, 0, 0, "1" }, { 0, "M", 0, 0, 0, "v" }, { 0, "T", 1 }, { 0, "A", 1, 2, 0, "1" },
+			{ 0, "S", 1, 1, 0, "S", "-" }, { 100, "S", 1, 1, 0, "W", "S" }, { 200, "A", 1, 1, 2, "0", "1" },
+			{ 400, "c" },
+		} }
+	end
+
+	local function open(s)
+		local view = openTab()
+		view:Select(s.id)
+		wait()
+		return view
+	end
+
+	local function saved() return Config().Copy(sessions()) end
+
+	it("starts with every part there", function()
+		local view = open(lost("one"))
+		truthy(view.segmented:IsShown())
+		truthy(view.head.replay:IsShown())
+		truthy(view.head.export:IsShown())
+		truthy(view.timeline:IsShown())
+		truthy(view.analytics:IsShown())
+		truthy(view.losses[1]:IsShown(), "the Aggro lost card")
+		truthy(view.losses[1].open:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("takes each part out of the open report and brings it back, the report staying open", function()
+		local view = open(lost("one"))
+		local before = saved()
+		local function parts()
+			return { replay = view.head.replay:IsShown(), export = view.head.export:IsShown(),
+				timeline = view.timeline:IsShown(), analytics = view.analytics:IsShown(),
+				selector = view.segmented:IsShown(), loss = view.losses[1] ~= nil and view.losses[1]:IsShown() }
+		end
+		local all = parts()
+		local expected = {
+			replay = { replay = false },
+			export = { export = false },
+			aggroLost = { loss = false },
+			analytics = { analytics = false, selector = false, export = false },
+			timeline = { timeline = false, replay = false },
+		}
+		for _, id in ipairs({ "replay", "export", "aggroLost", "analytics", "timeline" }) do
+			set(id, false)
+			wait()
+			local want = {}
+			for k, v in pairs(all) do want[k] = v end
+			for k, v in pairs(expected[id]) do want[k] = v end
+			deepEq(parts(), want, id .. " off")
+			eq(view.selected, "one", id .. ": the report stays")
+			notNil(view.data, id)
+			set(id, true)
+			wait()
+			deepEq(parts(), all, id .. " on again")
+		end
+		deepEq(sessions(), before, "no recording is touched")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("builds the report again with or without the losses of Aggro lost", function()
+		local view = open(lost("one"))
+		notNil(view.data.aggroLost)
+		set("aggroLost", false)
+		wait()
+		isNil(view.data.aggroLost)
+		falsy(Mock.ns.AggroLoss.On())
+		set("aggroLost", true)
+		wait()
+		notNil(view.data.aggroLost)
+		truthy(view.losses[1]:IsShown())
+	end)
+
+	it("has no Reports tab with the reports off, and comes back to it, saving nothing", function()
+		local view = open(lost("one"))
+		eq(AzerothThreatwardenCharDB.ui.lastTab, "reports")
+		local before = saved()
+		set("reports", false)
+		wait()
+		eq(W():Tab(), "monitor")
+		truthy(W():IsShown())
+		truthy(W():Frame().tabs.compact.hidden.reports)
+		falsy(view:IsVisible())
+		falsy(W():SelectTab("reports"))
+		eq(AzerothThreatwardenCharDB.ui.lastTab, "reports")
+		bus().Emit("REPORT_REQUESTED", "one")
+		wait()
+		isNil(view.data, "nothing is built")
+		local got, why
+		Mock.ns.Report.Build("one", function(report, reason) got, why = report, reason end)
+		eq(why, "off")
+		isNil(got)
+		set("reports", true)
+		wait()
+		eq(W():Tab(), "reports", "back where it was")
+		truthy(view:IsVisible())
+		eq(view.selected, "one")
+		notNil(view.data)
+		deepEq(sessions(), before)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("keeps a window that has nothing else to show out of the way, and shows it again", function()
+		open(lost("one"))
+		truthy(Config():Set(A .. "monitor", false))
+		set("reports", false)
+		wait()
+		falsy(W():IsShown())
+		truthy(AzerothThreatwardenCharDB.ui.shown, "closed by the switches, not by the player")
+		set("reports", true)
+		wait()
+		truthy(W():IsShown())
+		eq(W():Tab(), "reports")
+		truthy(Config():Set(A .. "monitor", true))
+		wait()
+		eq(W():Tab(), "reports", "the player was on Reports")
+	end)
+
+	it("cancels a build of the report that is running", function()
+		lost("one")
+		Mock.ns.Report.SLICE = 1
+		local AT = Mock.ns.Report.AT_ONCE
+		Mock.ns.Report.AT_ONCE = 1
+		local done, why
+		Mock.ns.Report.Build("one", function(_, reason) done, why = true, reason end)
+		isNil(done, "over several frames")
+		set("reports", false)
+		wait()
+		truthy(done)
+		eq(why, "off")
+		Mock.ns.Report.AT_ONCE = AT
+	end)
+
+	it("closes the export box and drops what it was building", function()
+		local view = open(lost("one"))
+		Mock.RunScript(view.head.export, "OnClick")
+		truthy(Mock.ns.ExportBox.frame:IsShown())
+		set("export", false)
+		falsy(Mock.ns.ExportBox.frame:IsShown())
+		falsy(Mock.ns.Export.Building())
+		falsy(Mock.ns.ExportBox.Open("fight", "one"))
+		set("export", true)
+		truthy(Mock.ns.ExportBox.Open("fight", "one"))
+		wait()
+		notNil(Mock.ns.ExportBox.text)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("leaves the columns of Aggro lost out of an export", function()
+		lost("one")
+		local with = #Mock.ns.Export.Columns("fight")
+		set("aggroLost", false)
+		eq(#Mock.ns.Export.Columns("fight"), with - 1)
+	end)
+
+	it("cancels a comparison and forgets the last one with Analytics off", function()
+		lost("one")
+		lost("two")
+		local Compare = Mock.ns.Compare
+		local key = Compare.HeaderKey(St().List()[1])
+		local result
+		Compare.Build(key, {}, nil, function(r) result = r end)
+		wait()
+		notNil(result)
+		notNil(Compare.Current())
+		set("analytics", false)
+		isNil(Compare.Current())
+		falsy(Mock.ns.Analytics.On())
+		local got, why
+		Compare.Build(key, {}, nil, function(r, reason) got, why = r, reason end)
+		eq(why, "off")
+		isNil(got)
+		set("analytics", true)
+		Compare.Build(key, {}, nil, function(r) result = r end)
+		wait()
+		notNil(Compare.Current())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("makes no summary while the reports are off, and makes the missing ones when they are back", function()
+		local before = add{ id = "old" }
+		wait()
+		notNil(before.sum)
+		set("reports", false)
+		local s = add{ id = "new" }
+		wait()
+		isNil(s.sum)
+		set("reports", true)
+		wait()
+		notNil(s.sum)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says why Notice after a fight is off, and takes Last fight from the monitor", function()
+		lost("one")
+		W():Open()
+		truthy(W():SelectTab("monitor"))
+		local last = Mock.ns.ThreatList.view.last
+		truthy(last:IsShown())
+		Mock.ns.SettingsWindow.Open("settings")
+		local view = Mock.ns.SettingsWindow.View()
+		view:Refresh()
+		local f = view.settings
+		truthy(f.notice.control:IsEnabled())
+		set("reports", false)
+		view:Refresh()
+		falsy(f.notice.control:IsEnabled())
+		eq(Mock.ns.Settings.OnDisabledHover("notice"), L().WHY_OFF_FEATURE:format(L().FEATURE_REPORTS))
+		falsy(last:IsShown())
+		set("reports", true)
+		view:Refresh()
+		truthy(f.notice.control:IsEnabled())
+		truthy(last:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+end)

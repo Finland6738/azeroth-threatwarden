@@ -24,6 +24,21 @@ Shortcuts.REPORTS_VERSION, Shortcuts.REPLAY_VERSION = "v0.4.0", "v0.5.0"
 
 local function on(name) return ns.Features ~= nil and ns.Features.On(name) end
 
+-- The function the player turned off in the Features page that stops `id`, as CMD_FEATURE_OFF says it, or nil (M23.4b).
+local function offByPlayer(id)
+	local G = ns.ReportGates
+	local off = G and G.PlayerOff(id)
+	if not off then return nil end
+	return L.CMD_FEATURE_OFF:format(L[ns.FeatureToggles.Get(off).labelKey])
+end
+Shortcuts.OffText = offByPlayer
+
+local function sayOff(id)
+	local text = offByPlayer(id)
+	if text and ns.addon then ns.addon:Print(text) end
+	return text ~= nil
+end
+
 -- The latest finished recording, or nil, the reason and, where there is one, why nothing is recorded.
 local function latest()
 	local Storage = ns.Storage
@@ -36,11 +51,15 @@ end
 
 function Shortcuts.Report()
 	if not on("reports") then return nil, L.CMD_LATER:format(Shortcuts.REPORTS_VERSION) end
+	local off = offByPlayer("reports")
+	if off then return nil, off end
 	return latest()
 end
 
 function Shortcuts.Replay()
 	if not on("replay") or not on("timeline") then return nil, L.CMD_LATER:format(Shortcuts.REPLAY_VERSION) end
+	local off = offByPlayer("replay")
+	if off then return nil, off end
 	return latest()
 end
 
@@ -53,6 +72,7 @@ end
 
 -- The Reports tab on the recording `id` (nil: the latest finished one).
 function Shortcuts.OpenReport(id)
+	if sayOff("reports") then return false end
 	id = id or Shortcuts.Report()
 	if not id or not on("reports") or not ns.Window then return false end
 	ns.Window:Open()
@@ -64,6 +84,7 @@ end
 
 -- The replay window on the recording `id` (nil: the latest finished one).
 function Shortcuts.OpenReplay(id)
+	if sayOff("replay") then return false end
 	id = id or Shortcuts.Replay()
 	if not id or not on("replay") or not on("timeline") then return false end
 	if ns.Bus then ns.Bus.Emit("REPLAY_REQUESTED", id, nil) end
@@ -83,16 +104,20 @@ local function recorded(label, find, open)
 	return { text = label, disabled = true, tip = { label, why, more } }
 end
 
--- The *Monitor* entry is not there while the player has the Monitor window off (M23.4, SPEC-03 §8.5): a click on the button
--- itself opens Reports, or the Features page.
+-- The entry of a function the player turned off is not there (M23.4, M23.4b, SPEC-03 §8.5): with the Monitor window off a
+-- click on the button itself opens Reports, or the Features page.
 function Shortcuts.MenuItems()
 	local W = ns.Window
 	local items = {}
 	if not (W and W.MonitorWanted and not W.MonitorWanted()) then
 		items[1] = { text = L.TAB_MONITOR, onClick = Shortcuts.OpenMonitor }
 	end
-	items[#items + 1] = recorded(L.MENU_LAST_REPORT, Shortcuts.Report, Shortcuts.OpenReport)
-	items[#items + 1] = recorded(L.MENU_LAST_REPLAY, Shortcuts.Replay, Shortcuts.OpenReplay)
+	if not offByPlayer("reports") then
+		items[#items + 1] = recorded(L.MENU_LAST_REPORT, Shortcuts.Report, Shortcuts.OpenReport)
+	end
+	if not offByPlayer("replay") then
+		items[#items + 1] = recorded(L.MENU_LAST_REPLAY, Shortcuts.Replay, Shortcuts.OpenReplay)
+	end
 	items[#items + 1] = { text = L.TAB_SETTINGS, onClick = Shortcuts.OpenSettings }
 	return items
 end

@@ -373,6 +373,11 @@ quella sessione). Mai chat, mai un suono, mai la finestra aperta da sola; una se
 avviso. Il report e il replay si aprono con i clic anche dal pulsante *Last fight* del Monitor e dal menu della
 minimappa ([SPEC-03 §4.6, §4.8](SPEC-03-threat-monitor-ui.md#48-aprire-report-e-replay-con-i-clic-m84b)).
 
+**Scelte dal giocatore** (M23.4b, dietro `featuretoggles`): i report, la card *Aggro lost*, la timeline e il replay hanno
+ciascuno un interruttore della pagina *Funzioni*; che cosa si ferma e che cosa resta è in
+[SPEC-03 §8.5](SPEC-03-threat-monitor-ui.md#come-lavora-costruito-in-m234b). Nessuna registrazione è cancellata o cambiata:
+una sessione chiusa con i report spenti riceve il suo `sum` quando tornano.
+
 ### 3.6 La scheda Reports e la card Recording (M4.5)
 
 - **Scheda Reports** (disposizione ampia, [SPEC-03 §4.4](SPEC-03-threat-monitor-ui.md#44-schede); solo con

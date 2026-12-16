@@ -95,7 +95,8 @@ Compare.stats = { builds = 0 }
 
 local function on()
 	local F = ns.Features
-	return F ~= nil and F.On("analytics")
+	local G = ns.ReportGates
+	return F ~= nil and F.On("analytics") and (G == nil or G.On("analytics"))
 end
 
 local function noop() end
@@ -498,6 +499,16 @@ end
 
 function Compare.Current() return last end
 function Compare.OnChange(fn) changed = fn end
+
+-- A comparison in progress is cancelled and the last one forgotten: with Analytics or the reports off there is none, and
+-- with *Aggro lost* changed it has a measure too many or too few (M23.4b). The recordings are not touched.
+if ns.ReportGates then
+	ns.ReportGates.Watch(function(changes)
+		if not (changes.reports or changes.analytics or changes.aggroLost) then return end
+		Compare.Cancel()
+		last = nil
+	end)
+end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- The overview by enemy, from the headers only (§2.3)

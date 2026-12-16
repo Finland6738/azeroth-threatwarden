@@ -259,6 +259,14 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 			local view = ns.Window:Frame().pages.reports.view
 			act("a report beside the replay", function() view:Select(sessions[1].id) end,
 				function() return view.data and view.model and view.metrics end)
+			-- the parts of the Reports family turned off and on with that report open (M23.4b): the change itself and the
+			-- frames of the report drawn again
+			for _, id in ipairs({ "reports", "aggroLost", "timeline", "analytics" }) do
+				act(id .. " off, a report open", function() ns.Config:Set("account.settings.features." .. id, false) end)
+				for _ = 1, 20 do nextFrame() end
+				act(id .. " on again", function() ns.Config:Set("account.settings.features." .. id, true) end,
+					function() return view.data and (id == "aggroLost" or (view.model and view.metrics)) end)
+			end
 			act("a theme change with the charts", function()
 				truthy(ns.Config:Set("account.settings.theme", "aurora"))
 			end)

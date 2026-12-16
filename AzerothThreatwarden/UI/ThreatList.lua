@@ -1045,15 +1045,24 @@ function View:LayoutLast()
 	show(last.icon, not asWords)
 	local buttonWidth = asWords and words or ThreatList.LAST_ICON_WIDTH
 	last:SetWidth(buttonWidth)
-	local free = max(20, width - ThreatList.LAST_INSET - buttonWidth - 6 - (self.footerInset or 0))
+	local taken = last.there == false and 0 or ThreatList.LAST_INSET + buttonWidth + 6
+	local free = max(20, width - taken - (self.footerInset or 0))
 	quality:SetWidth(free)
 	self.footerCut = needed > free
 end
 
 -- Whether there is a fight to open: on the events of the store and when the view shows, never per redraw.
 function View:RefreshLast()
-	local on = ns.Shortcuts.Report() ~= nil
 	local last = self.last
+	-- no button while the player has the reports off (M23.4b): the footer's text takes its room
+	local G = ns.ReportGates
+	local there = G == nil or G.On("reports")
+	if last.there ~= there then
+		last.there = there
+		last:SetShown(there)
+		self:LayoutLast()
+	end
+	local on = there and ns.Shortcuts.Report() ~= nil
 	if last.on == on then return end
 	last.on = on
 	local token = on and "accent-text" or "text-3"
@@ -1600,6 +1609,11 @@ if ns.Bus then
 	local function lastFight()
 		local view = ThreatList.view
 		if view then view:RefreshLast() end
+	end
+	if ns.ReportGates then
+		ns.ReportGates.Watch(function(changes)
+			if changes.reports then lastFight() end
+		end)
 	end
 	Bus.On("SESSIONS_CHANGED", lastFight)
 	Bus.On("SESSION_STARTED", lastFight)

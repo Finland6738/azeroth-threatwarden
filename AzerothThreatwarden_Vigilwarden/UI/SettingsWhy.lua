@@ -78,6 +78,7 @@ local function offByPlayer(id)
 	end
 end
 local SIGNALS = { offInPage("signals"), offByPlayer("signals") }
+local REPORTS = { offInPage("reports"), offByPlayer("reports") }
 
 add({ "language" }, { { "WHY_OFF_FONT", fontMissing } })
 add({ "reload" }, { { "WHY_OFF_RELOAD", reloadNotNeeded } })
@@ -94,6 +95,7 @@ add({ "sigOtherMob", "sigSpread", "sigDrop" }, { COACH, SIGNALS })
 add({ "adv_drop", "adv_lower", "adv_taunt", "adv_protect", "tacEnabled" }, { COACH, ADVICE })
 add({ "tac_interrupt", "tac_control", "tac_weaken", "tac_strip", "tac_toTank" },
 	{ COACH, ADVICE, { "WHY_OFF_TACTICS", tacticsOff } })
+add({ "notice" }, { REPORTS })
 add({ "deleteAll" }, { { "WHY_OFF_READ_ONLY", accountReadOnly } })
 add({ "cursorX", "cursorY", "cursorSize", "cursorOpacity" }, { { "WHY_OFF_CURSOR", cursorOff } })
 add({ "announceEnabled" }, { { "WHY_OFF_CLIENT", noAnnounce } })

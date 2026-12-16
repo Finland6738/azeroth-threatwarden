@@ -428,6 +428,27 @@ local function needsSum(s)
 	if s.sum == nil and s.state ~= "open" then waitingSum[#waitingSum + 1] = s end
 end
 
+-- The reports came back (M23.4b): the recordings kept while they were off get the summary they missed, from the next
+-- frame on. Off, one being built is dropped. Nothing else of a recording is written.
+function Storage.ReportsChanged()
+	clear(waitingSum)
+	local G = ns.ReportGates
+	if G and not G.On("reports") then
+		summing = nil
+		return
+	end
+	if not Storage.loaded or not on() or readOnly() then return end
+	for _, s in ipairs(sessions() or {}) do
+		if not hidden[s] then needsSum(s) end
+	end
+	if #waitingSum > 0 and not sumScheduled then sumScheduled = ns.Scheduler.Frame(summarizeLater) end
+end
+if ns.ReportGates then
+	ns.ReportGates.Watch(function(changes)
+		if changes.reports then Storage.ReportsChanged() end
+	end)
+end
+
 function Storage.Prune()
 	if not on() or readOnly() then return 0 end
 	local list = sessions()

@@ -1802,6 +1802,7 @@ local function buildRecording(view, f, page)
 		function(v) return ns.Reports.SizeText(floor(v / KB_STEP + 0.5) * KB_STEP) end, L["SET_RECORDING_LIMITS_NOTE"])
 
 	f.notice = switch(view, card, RECORDING .. "notice", L["SET_RECORDING_NOTICE"])
+	View.Disables("notice", f.notice.control, f.notice)
 	View.CardText(card, "Small", "text-3", L["SET_RECORDING_NOTICE_NOTE"], 2)
 	f.usage = View.CardText(card, "Small", "text-2", "", 12)
 
@@ -1856,6 +1857,7 @@ local function refreshRecording(f)
 	f.recordingRate:Update(value("rate"))
 	for _, key in ipairs({ "maxSessions", "maxKB" }) do f[key]:Update(value(key)) end
 	f.notice.control:SetOn(value("notice") == true, true)
+	f.notice.control:SetEnabled(ns.ReportGates == nil or ns.ReportGates.On("reports"))   -- no notice without reports
 	paintUsage(f)
 	f.deleteAll:SetEnabled(not config():IsReadOnly("account"))
 end

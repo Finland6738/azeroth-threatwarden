@@ -108,12 +108,14 @@ local function readMonitor()
 	return true
 end
 
--- Does the player want the Reports tab (and it is in this version)? The other place the window can go to.
+-- Does the player want the Reports tab (and it is in this version)? The other place the window can go to (M23.4b,
+-- Data/ReportGates.lua).
 local function reportsOn()
-	local FT = ns.FeatureToggles
-	if FT then return FT.IsOn("reports") end
-	return featureOn("reports")
+	local G = ns.ReportGates
+	return featureOn("reports") and (G == nil or G.On("reports"))
 end
+-- What the tabs were last made with.
+local applied = { monitor = true, reports = true }
 local function demoOn() return ns.Demo ~= nil and ns.Demo.IsActive() end
 local function inCombat() return ns.addon ~= nil and ns.addon.inCombat == true end
 local function inGroup() return Compat.Group.InGroup() == true end
@@ -860,10 +862,11 @@ local function showTab(f, id)
 	applyParts(f)
 end
 
--- Is the tab there? The Reports tab with its switch, the Monitor tab with the player's (the developer's switch of the
--- monitor leaves its placeholder).
+-- Is the tab there? The Reports tab with its switch and the player's, the Monitor tab with the player's (the developer's
+-- switch of the monitor leaves its placeholder).
 local function tabShown(t)
 	if t.id == "monitor" then return playerMonitor end
+	if t.id == "reports" then return reportsOn() end
 	return t.feature == nil or featureOn(t.feature)
 end
 
@@ -900,7 +903,7 @@ end
 -- The Reports tab (UI/Reports.lua), built the first time it is shown, only while the `reports` switch is on (the tab
 -- cannot be selected without it).
 local function paintReports(f)
-	if f.tab ~= "reports" or not featureOn("reports") or not ns.Reports then return end
+	if f.tab ~= "reports" or not reportsOn() or not ns.Reports then return end
 	local page = f.pages.reports
 	if not page.view then
 		local holder = CreateFrame("Frame", nil, page)
@@ -1040,6 +1043,7 @@ function Window:OpenWithoutMonitor()
 	end
 	self.dismissed = false
 	self.openedByRule = false
+	self.leftHidden = nil
 	self:CancelAutoClose()
 	local f = self:Frame()
 	if f.tab ~= "reports" then self:SelectTab("reports", true) end
@@ -1053,6 +1057,7 @@ function Window:Open()
 	if not playerMonitor then return self:OpenWithoutMonitor() end
 	self.dismissed = false
 	self.openedByRule = false     -- the player's window stays until the player closes it
+	self.leftHidden = nil
 	self:CancelAutoClose()
 	local f = self:Frame()
 	if not f:IsShown() then f:Show() end
@@ -1078,6 +1083,7 @@ end
 function Window:SelectTab(id, quiet)
 	local f = self:Frame()
 	if not tabAvailable(id) then return false end
+	if not quiet then self.homeTab = nil end       -- the player chose: there is no tab to go back to
 	if f.tab == id or self.selecting then return true end
 	self.selecting = true
 	local oldLayout, sw, sh = f.layout, screenSize(f)
@@ -1294,49 +1300,78 @@ local function fightRule()
 	end
 end
 
--- The player turned the Monitor window off or on (M23.4). Nothing saved is written: the window comes back as it was.
-local function monitorChanged()
-	if not readMonitor() then return end
-	local f = Window.frame
-	if not playerMonitor then
+-- The tabs as they are now wanted. The window stays on a tab that is there; a tab that was taken from under it is kept in
+-- `homeTab` and comes back with it; with none there the window is hidden (`leftHidden`) and shown again with the first
+-- that returns. Nothing saved is written.
+local function placeTabs(f)
+	local current, target, home = f.tab, nil, Window.homeTab
+	if home and tabAvailable(home) then
+		target, Window.homeTab = home, nil
+	elseif tabAvailable(current) then
+		target = current
+	else
+		Window.homeTab = home or current
+		local other = current == "monitor" and "reports" or "monitor"
+		if tabAvailable(other) then target = other end
+	end
+	-- the buttons first: a tab whose button is hidden cannot be chosen (the bar may choose another by itself, quietly)
+	if not target and f:IsShown() then
+		Window.autoHiding = true   -- not the player closing it: `char.ui.shown` stays
+		f:Hide()
+		Window.autoHiding = false
+		Window.leftHidden = true
+	end
+	applyTabSwitches(f)
+	if not target then return end
+	if f.tab ~= target then Window:SelectTab(target, true) end
+	if Window.leftHidden then
+		Window.leftHidden = nil
+		f:Show()
+	end
+end
+
+-- The player turned the Monitor window or the reports off or on (M23.4, M23.4b). Each caller may find the other's change
+-- made too (a *Reset settings*): the work is done once.
+local function tabsChanged()
+	readMonitor()
+	local reports = reportsOn()
+	local monitorMoved = playerMonitor ~= applied.monitor
+	if not monitorMoved and reports == applied.reports then return end
+	-- before the Reports tab comes back: its view is drawn in the next frame, not in this one
+	local page = Window.frame and Window.frame.pages.reports
+	if reports ~= applied.reports and page and page.view then
+		page.view:Outdate(reports and (Window.homeTab or Window.frame.tab) == "reports")
+	end
+	applied.monitor, applied.reports = playerMonitor, reports
+	if monitorMoved and not playerMonitor then
 		Window:CancelAutoClose()
 		Window.openedByRule = false
-		Window.leftMonitor = nil
-		if f then
-			if f.tab == "monitor" then
-				-- as it was left, it comes back: on its tab, or shown again if there was nothing else to show
-				if reportsOn() then
-					Window:SelectTab("reports", true)
-					Window.leftMonitor = "tab"
-				else
-					Window.autoHiding = true   -- not the player closing it: `char.ui.shown` stays
-					f:Hide()
-					Window.autoHiding = false
-					Window.leftMonitor = "window"
-				end
-			end
-			applyTabSwitches(f)
-		end
-	else
-		if f then applyTabSwitches(f) end
-		local left = Window.leftMonitor
-		Window.leftMonitor = nil
-		if left and f then
-			if f.tab == "reports" then Window:SelectTab("monitor", true) end
-			if left == "window" and not f:IsShown() then f:Show() end
-		end
+	end
+	local f = Window.frame
+	if f then placeTabs(f)
+	elseif Window.leftHidden and (playerMonitor or reports) then
+		Window.leftHidden = nil
+		Window:Open()
+	end
+	if monitorMoved and playerMonitor then
 		if inCombat() then fightRule()
 		elseif Window.ShowMode() == "always" then openByItself() end
 	end
 	-- only the page that is on show is drawn: what comes on show (a tab chosen) is drawn by SelectTab, and a *Reset settings*
 	-- that turns the Monitor on again, with the window on Reports, does not draw the report once more (SPEC-03 §8.8)
+	f = Window.frame
 	if f and f.tab == "monitor" then paintMonitor(f) end
 	Window:RefreshState()
+end
+if ns.ReportGates then
+	ns.ReportGates.Watch(function(changes)
+		if changes.reports then tabsChanged() end
+	end)
 end
 
 local function onConfigChanged(path)
 	if path == "account.settings.features.monitor" then
-		monitorChanged()
+		tabsChanged()
 		return
 	end
 	if path == "account.settings.mobs.enabled" or path == "char.ui.mobs.window" then
@@ -1416,6 +1451,7 @@ if ns.Bus then
 	ns.Bus.On("CONFIG_LOADED", function()
 		scale = get("char.ui.scale") or 1
 		readMonitor()
+		applied.monitor, applied.reports = playerMonitor, reportsOn()
 		if Window.frame then place(Window.frame) Window:Refresh() end
 	end)
 	ns.Bus.On("CONFIG_CHANGED", onConfigChanged)
@@ -1473,7 +1509,8 @@ if ns.OnEnable then
 		if mode ~= "combat" then
 			if get("char.ui.shown") then
 				-- the window the player left open comes back; with the Monitor off only if it has Reports to show (never the Settings)
-				if playerMonitor or reportsOn() then Window:Open() end
+				if playerMonitor or reportsOn() then Window:Open()
+				else Window.leftHidden = true end      -- it comes back with the first of the two that does
 			elseif mode == "always" or (mode == "auto" and Window.grouped) then openByItself() end
 		end
 	end)

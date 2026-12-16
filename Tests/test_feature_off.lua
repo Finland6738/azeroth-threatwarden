@@ -1,7 +1,7 @@
 -- Off means off, the core (M23.4, SPEC-03 §8.5, ADR 0034): a function the player turned off in the Features page registers no
 -- game event, shows no frame, has no tick, reads nothing and writes nothing of its own, in a fight and between fights; turned on
 -- again it works at once, in a fight too, without a /reload. One case per function of the groups *Monitor and alerts*, *Coach*,
--- *Announcement*, *Recording* (the recording only) and *Other mobs* of SPEC-03 §8.2, then what is shared (the roster and the
+-- *Announcement*, *Recording* and *Other mobs* of SPEC-03 §8.2 (the six of the Reports family, M23.4b, too), then what is shared (the roster and the
 -- monitored mob stop with the last function that needs them), the Monitor window (it is the window, not the reading) and the
 -- two defects that are corrected whatever the switch `featuretoggles` says.
 --
@@ -11,8 +11,9 @@
 -- registered, as in the client), the ticks of the Scheduler, the consumers of the readers and the frames on the screen
 -- (Mock.VisibleFrames). Where a function reads or writes, its own test looks at that too.
 --
--- M23.4b (the Reports family) and M23.5 (the modules) add their cases to this file; a list below that changes with them is
--- written out here so that the change is seen.
+-- The Reports family shows nothing in this scene (no recording yet): what its parts do with a recording and their windows
+-- open is at the end of the file. M23.5 (the modules) adds its cases; a list below that changes with them is written out here
+-- so that the change is seen.
 
 local A = "account.settings."
 
@@ -159,6 +160,12 @@ local CASES = {
 		quiet = { "c:MobTracker:mobwindow", "c:ThreatScanner:mobwindow", "f:AzerothThreatwardenMobs" },
 		fight = { "c:MobTracker:mobwindow", "c:ThreatScanner:mobwindow", "f:AzerothThreatwardenMobs" } },
 	{ id = "timeToPull", path = "features.timeToPull", quiet = {}, fight = {} },
+	{ id = "reports", path = "features.reports", quiet = {}, fight = {} },
+	{ id = "aggroLost", path = "features.aggroLost", quiet = {}, fight = {} },
+	{ id = "timeline", path = "features.timeline", quiet = {}, fight = {} },
+	{ id = "replay", path = "features.replay", quiet = {}, fight = {} },
+	{ id = "analytics", path = "features.analytics", quiet = {}, fight = {} },
+	{ id = "export", path = "features.export", quiet = {}, fight = {} },
 	{ id = "preAggro", path = "mobs.preAggro", quiet = { "e:CVAR_UPDATE", "t:preaggro", "c:Plates:preaggro" },
 		fight = { "e:CVAR_UPDATE" } },
 }
@@ -896,5 +903,85 @@ describe("without the Features page", function()
 	it("and the signals do not need the Coach, as before", function()
 		set(A .. "coach.enabled", false)
 		truthy(ns().ThreatDrop.On())
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The Reports family (M23.4b): nothing of the saved recordings changes, and the parts stop in a fight too
+---------------------------------------------------------------------------------------------------------------------
+local FAMILY = { "reports", "aggroLost", "timeline", "replay", "analytics", "export" }
+
+describe("the Reports family off", function()
+	-- A recorded fight, with its report open and the replay on it.
+	local function watching()
+		local pull = fightFor(12)
+		pull:finish()
+		Mock.Advance(10)
+		eq(#sessions(), 1)
+		local id = sessions()[1].id
+		W():Open()
+		truthy(W():SelectTab("reports"))
+		local view = W():Frame().pages.reports.view
+		view:Select(id)
+		Mock.Advance(1)
+		truthy(ns().ReplayWindow.Open(id))
+		Mock.Advance(1)
+		return view, id, pull
+	end
+	-- A second fight of the same party: it starts `at` seconds into the scene and goes on for eight.
+	local function again(pull, at)
+		pull:at(at):start():threat("boss", "tank", 1000):threat("boss", "player", { raw = 500, scaled = 40 })
+		pull:at(at + 8):stop()
+		return pull
+	end
+
+	for _, id in ipairs(FAMILY) do
+		it("leaves the recordings as they are with " .. id .. " turned off and on, out of and in a fight", function()
+			local _, _, first = watching()
+			local before = savedSessions()
+			set(A .. "features." .. id, false)
+			Mock.Advance(2)
+			set(A .. "features." .. id, true)
+			Mock.Advance(2)
+			deepEq(sessions(), before)
+			local pull = again(first, 40)
+			pull:to(43)
+			before = Mock.ns.Config.Copy(sessions()[1])
+			set(A .. "features." .. id, false)
+			Mock.Advance(1)
+			set(A .. "features." .. id, true)
+			Mock.Advance(1)
+			deepEq(sessions()[1], before)
+			pull:finish()
+			eq(#Mock.errors, 0)
+		end)
+	end
+
+	it("leaves no tick and no replay with the whole family off, and records all the same", function()
+		local _, _, first = watching()
+		set(A .. "features.reports", false)
+		falsy(ns().ReplayWindow.IsShown())
+		falsy(ns().Scheduler.IsRunning("replay"))
+		for _, id in ipairs(FAMILY) do falsy(ns().ReportGates.On(id), id) end
+		again(first, 40):finish()
+		Mock.Advance(10)
+		eq(#sessions(), 2)
+		isNil(ns().Report.Cached())
+		set(A .. "features.reports", true)
+		for _, id in ipairs(FAMILY) do truthy(ns().ReportGates.On(id), id) end
+		eq(#Mock.errors, 0)
+	end)
+
+	it("is not asked about in a tick: the answers are kept", function()
+		local asked = 0
+		local FT = ns().FeatureToggles
+		ns().ReportGates.On("reports")
+		local plain = FT.IsOn
+		FT.IsOn = function(...) asked = asked + 1 return plain(...) end
+		for _ = 1, 20 do
+			for _, id in ipairs(FAMILY) do ns().ReportGates.On(id) end
+		end
+		FT.IsOn = plain
+		eq(asked, 0)
 	end)
 end)

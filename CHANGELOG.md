@@ -34,6 +34,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- M23.4b: **the switches of the Reports family on the *Features* page really turn things off** (still behind
+  `featuretoggles`, **off**): the Reports tab, the *Aggro lost* card, the timeline, the replay, Analytics and the export.
+  The tab, the pages, the cards, the links, the menu entries and the buttons of a function turned off are gone, an open
+  replay or export box closes and a comparison or a report being built stops; `/atw reports` and `/atw replay` say which
+  function is off, *Notice after a fight* is dimmed with the reason, and with the Threat Monitor window off too `/atw`,
+  the minimap button and the Addon Compartment open the Features page. What needs another function goes with it and comes
+  back with the saved choice. **No recording is deleted or changed**; a fight recorded while the reports are off gets its
+  summary when they are back. Turned on again everything works at once, also in a fight and with a report open, with no
+  `/reload`. With the page off everything is as in `v0.22.0`. Not verified in game.
 - M23.4: **the switches of the *Features* page really turn things off** for the Threat Monitor window, the alerts, the Coach
   (with its signs of role, pet and *may flee*), the crowd control announcement, the recording and the other mobs (still behind
   `featuretoggles`, **off**; the reports and the two modules follow in M23.4b and M23.5). A function turned off registers no

@@ -29,6 +29,9 @@ In the **Reports** tab a *Recordings · Analytics* selector sits at the top. *Re
 *Analytics* is the page below. The tab remembers your choice until the next `/reload`; `/atw reports` opens
 *Recordings*.
 
+Analytics and the export have a switch each in the [[Features page|Settings#features]] *(not available yet: it arrives
+with `v0.23.0`)*. Off, their page, card and buttons are gone, and a comparison or an export under way stops.
+
 ## The card of a report
 
 It follows the *Timeline* card and is built after the report.

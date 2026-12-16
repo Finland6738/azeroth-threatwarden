@@ -79,7 +79,8 @@ local function noop() end
 
 local function on()
 	local F = ns.Features
-	return F ~= nil and F.On("replay") and F.On("timeline")
+	local G = ns.ReportGates
+	return F ~= nil and F.On("replay") and F.On("timeline") and (G == nil or G.On("replay"))
 end
 
 local function notify(what, why)
@@ -269,6 +270,13 @@ function Replay.Close()
 	drop()
 	notify("closed")
 	return true
+end
+
+-- The player turned the replay, or what it needs, off: what is open closes, its tick stops (M23.4b).
+if ns.ReportGates then
+	ns.ReportGates.Watch(function()
+		if not on() then Replay.Close() end
+	end)
 end
 
 local function validSpeed(x)

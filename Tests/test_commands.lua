@@ -632,3 +632,50 @@ describe("/atw vw (SPEC-11 §3.3)", function()
 		contains(run("/atw vw x"), "Scrivi /atw vw, /atw vw on, /atw vw off o /atw vw status.")
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- Commands of a function the player turned off in the Features page (M23.4b, SPEC-03 §8.6)
+---------------------------------------------------------------------------------------------------------------------
+describe("/atw reports and /atw replay turned off in the Features page", function()
+	before_boot(function(M)
+		M.shipped = true
+		M.features = { featuretoggles = true }
+	end)
+
+	local function set(id, on) truthy(Mock.ns.Config:Set("account.settings.features." .. id, on), id) end
+	local function off(key) return Mock.ns.L.CMD_FEATURE_OFF:format(Mock.ns.L[key]) end
+
+	it("name the function that is off, or the one it needs", function()
+		set("replay", false)
+		contains(run("/atw replay"), off("FEATURE_REPLAY"))
+		set("replay", true)
+		set("timeline", false)
+		contains(run("/atw replay 1"), off("FEATURE_TIMELINE"))
+		set("timeline", true)
+		set("reports", false)
+		contains(run("/atw reports"), off("FEATURE_REPORTS"))
+		contains(run("/atw replay"), off("FEATURE_REPORTS"))
+		set("reports", true)
+		falsy(run("/atw replay"):find(off("FEATURE_REPORTS"), 1, true))
+	end)
+
+	it("takes the entries out of the menu, and an entry of an open menu says it", function()
+		local function texts()
+			local out = {}
+			for _, item in ipairs(Mock.ns.Shortcuts.MenuItems()) do out[#out + 1] = item.text end
+			return out
+		end
+		local L = Mock.ns.L
+		set("reports", false)
+		deepEq(texts(), { L.TAB_MONITOR, L.TAB_SETTINGS })
+		Mock.ClearOutput()
+		falsy(Mock.ns.Shortcuts.OpenReport("x"))
+		contains(Mock.PlainOutput(), off("FEATURE_REPORTS"))
+		Mock.ClearOutput()
+		falsy(Mock.ns.Shortcuts.OpenReplay("x"))
+		contains(Mock.PlainOutput(), off("FEATURE_REPORTS"))
+		set("reports", true)
+		set("replay", false)
+		deepEq(texts(), { L.TAB_MONITOR, L.MENU_LAST_REPORT, L.TAB_SETTINGS })
+	end)
+end)

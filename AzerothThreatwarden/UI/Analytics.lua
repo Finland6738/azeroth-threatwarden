@@ -73,8 +73,17 @@ local WITH_BASIS = { crossings = true, stateTime = true, unstable = true, risk =
 
 local function featureOn(name) return ns.Features ~= nil and ns.Features.On(name) end
 local function exportOn() return ns.ExportBox ~= nil and ns.Export ~= nil and ns.Export.On() end
+local function exportBuilt() return ns.ExportBox ~= nil and ns.Export ~= nil and ns.Export.InVersion() end
+-- The player's choice (M23.4b): the replay's links in the card of a report.
+local function replayOn()
+	local G = ns.ReportGates
+	return featureOn("replay") and (G == nil or G.On("replay"))
+end
 
-function Analytics.On() return featureOn("analytics") end
+function Analytics.On()
+	local G = ns.ReportGates
+	return featureOn("analytics") and (G == nil or G.On("analytics"))
+end
 
 local function atLeast(text, lower)
 	if lower then return L.REPORT_AT_LEAST:format(text) end
@@ -577,7 +586,7 @@ function Analytics.Build(parent)
 		onClick = function() page:Start() page:Paint() end })
 	buttons.refresh:SetPoint("LEFT", buttons, "LEFT", 0, 0)
 	-- the export of the comparison shown (SPEC-06 §4)
-	if exportOn() then
+	if exportBuilt() then
 		buttons.export = Widgets.Button(buttons, { text = L.EXPORT_BUTTON, style = "secondary", height = 28,
 			onClick = function() ns.ExportBox.Open("compare", ns.Compare.Current()) end })
 		Widgets.Tooltip.Attach(buttons.export, L.EXPORT_COMPARE_TIP, "TOP")
@@ -652,14 +661,15 @@ function Analytics.Build(parent)
 		local fresh = result ~= nil and (result.newFights or 0) > 0
 		local rows = result ~= nil and #result.rows > 0
 		local export = compare.buttons.export
+		local exports = export ~= nil and exportOn()
 		if export then
 			compare.buttons.refresh:SetShown(fresh)
-			export:SetShown(rows)
+			export:SetShown(rows and exports)
 			export:ClearAllPoints()
 			if fresh then export:SetPoint("LEFT", compare.buttons.refresh, "RIGHT", 8, 0)
 			else export:SetPoint("LEFT", compare.buttons, "LEFT", 0, 0) end
 		end
-		compare.buttons:SetShown(fresh or (export ~= nil and rows))
+		compare.buttons:SetShown(fresh or (exports and rows))
 		compare.table.result = rows and result or nil
 		compare.table:SetShown(rows)
 		compare.legend:SetShown(rows)
@@ -736,6 +746,12 @@ function Analytics.Build(parent)
 
 	ns.Compare.OnChange(function() if page:IsVisible() then page:Paint() end end)
 	Analytics.page = page
+	-- a comparison in progress is cancelled by Data/Compare.lua; the page forgets it, and asks again when it shows
+	if ns.ReportGates then
+		ns.ReportGates.Watch(function()
+			page.token, page.job, page.progress = page.token + 1, nil, nil
+		end)
+	end
 	return page
 end
 
@@ -840,7 +856,7 @@ function Analytics.PaintCard(card, state)
 
 	local unstable = metrics and not nothing and metrics.cells.unstable
 	local list = unstable and unstable.status == "ok" and unstable.value.list or {}
-	local replay = featureOn("replay")
+	local replay = replayOn()
 	local shown = min(#list, Analytics.CARD_INTERVALS)
 	for i = 1, Analytics.CARD_INTERVALS do
 		local row = card.intervals[i]

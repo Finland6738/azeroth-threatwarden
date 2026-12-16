@@ -69,7 +69,8 @@ local listening = false
 
 local function on()
 	local F = ns.Features
-	return F ~= nil and F.On("timeline")
+	local G = ns.ReportGates
+	return F ~= nil and F.On("timeline") and (G == nil or G.On("timeline"))
 end
 
 local function noop() end
@@ -762,6 +763,7 @@ function Timeline.Build(id, done)
 	end)
 	local function resume()
 		if Storage.Get(id) ~= s then done(nil, "unknown") return end   -- deleted while building
+		if not on() then done(nil, "off") return end                    -- turned off while building (M23.4b)
 		local before = Compat.ProfileMs()
 		local ok, result, why = coroutine.resume(co)
 		local after = Compat.ProfileMs()

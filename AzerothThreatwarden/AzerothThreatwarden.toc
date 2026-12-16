@@ -108,6 +108,7 @@ Data\Alerts.lua
 Data\CoachSigns.lua
 Data\CoachRules.lua
 Data\Coach.lua
+Data\ReportGates.lua
 Data\Session.lua
 Data\Storage.lua
 Data\Recorder.lua

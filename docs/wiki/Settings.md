@@ -457,8 +457,8 @@ the Plateswarden plates that read threat.
 
 > **Not available yet.** The page is switched off in the released versions, so you do not see it. It arrives with
 > `v0.23.0`. What each switch stops is built step by step and is described below; so far the monitor, the alerts, the
-> Coach and its signals, the announcement, the recording and the other mobs have it. The reports, the replay, the
-> analytics, the export, the nameplates and Vigilwarden are still to come.
+> Coach and its signals, the announcement, the recording, the other mobs, the reports and their parts have it. The
+> nameplates and Vigilwarden are still to come.
 
 A page between *Settings* and *Info*, in the same window, with **one on/off switch for each of the 39 functions** the
 addon has, in seven cards: *Monitor and alerts*, *Coach and advice*, *Crowd control announcement*, *Recording and
@@ -504,6 +504,17 @@ off. Turned on again it works at once, also in a fight, with no reload. A few ca
 - ***Role signals*, *Pet signals*, *Signal: may flee* and *Time to pull* off** stop their rules and the readings they need;
   the three switches of the *Signals* card are dimmed with *Off in the Features page: Role signals.*, and the report loses the
   line of the threat drops.
+- ***Reports tab* off** takes away the tab, the *Last fight* button, the notice after a fight (its switch in *Recording* is
+  dimmed with *Off in the Features page: Reports tab.*), the *Last report* and *Last replay* entries of the menu, and
+  everything that lives in the reports: the *Aggro lost* card, the timeline, the replay, Analytics and the export.
+  `/atw reports` and `/atw replay` answer that it is off. A window left on Reports goes to the Monitor, and comes back
+  when you turn it on again. **No recording is deleted or changed**, and fights are still recorded; the short summary of
+  a fight recorded meanwhile (the main enemy and your worst state in the list) is made when the reports are back.
+- ***Aggro lost card*, *Timeline*, *Threat Replay*, *Analytics* and *Export* off** take out their part and leave the rest:
+  the report you are reading stays open and is drawn again without it. An open replay or export box closes and a
+  comparison being built stops. The replay needs the timeline, and the export needs Analytics, so turning one of those off
+  stops both; your choice for the second comes back by itself with the first. Without the *Aggro lost card* the losses
+  are also out of the replay, the export and the comparison.
 - The marks on the raid frames come back **at the end of the fight** if you turn them on, or the window, in the middle of
   one, because the game does not let the addon read where its frames are during a fight.
 

@@ -76,9 +76,14 @@ local function replay() return ns.Replay end
 local function config() return ns.Config end
 local function get(path) return config() and config():Get(path) end
 
-local function on()
+local function inVersion()
 	local F = ns.Features
 	return F ~= nil and F.On("replay") and F.On("timeline")
+end
+-- And the player's choice (M23.4b, Data/ReportGates.lua).
+local function on()
+	local G = ns.ReportGates
+	return inVersion() and (G == nil or G.On("replay"))
 end
 
 local function categoryName(category) return L[CATEGORY_KEYS[category] or "CAT_UNKNOWN"] end
@@ -959,6 +964,12 @@ local function requestLosses(f, id)
 	end)
 end
 
+function ReplayWindow.RefreshLosses()
+	local f = ReplayWindow.frame
+	requestLosses(f, ReplayWindow.id)
+	if not ReplayWindow.report then paintDetail() end       -- with the losses, requestLosses draws it
+end
+
 -- Lands on an aggro loss (SPEC-05 §11.11): the taker and the old holder among the series, the cursor at the start of
 -- its window, its event focused and listed; playback stays paused. Without its marker the cursor is only put there.
 local function land(f, from, lossT, lossU)
@@ -1235,6 +1246,18 @@ function ReplayWindow.Close()
 	if ReplayWindow.IsShown() then ReplayWindow.frame:Hide() end
 end
 
+-- The player turned the replay, or what it needs, off (M23.4b): an open one closes; with only *Aggro lost* changed it
+-- reads the losses again, or lets them go.
+if ns.ReportGates then
+	ns.ReportGates.Watch(function(changes)
+		if not on() then
+			ReplayWindow.Close()
+		elseif changes.aggroLost and ReplayWindow.IsShown() and ReplayWindow.mode == "ready" then
+			ReplayWindow.RefreshLosses()
+		end
+	end)
+end
+
 ---------------------------------------------------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------------------------------------------------
@@ -1312,7 +1335,8 @@ end
 function ReplayWindow.Listening() return listening end
 
 if ns.OnEnable then
-	ns.OnEnable(function() if on() then listen() end end)
+	-- listening whatever the player chose: a replay asked for after the choice changes has to be heard
+	ns.OnEnable(function() if inVersion() then listen() end end)
 end
 
 if ns.addon then ns.addon.ReplayWindow = ReplayWindow end

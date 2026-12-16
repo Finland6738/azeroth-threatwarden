@@ -1027,7 +1027,7 @@ ogni funzionalità in modo che sia il giocatore a decidere cosa avere attivo e c
 M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles`**, spento fino a M23.R. **Costruiti in M23.2**
 (2026-12-15) l'elenco come dati, le dodici chiavi e il lotto dei profili, in **M23.3** (2026-12-15) la pagina (§8.7), in
 **M23.4** (2026-12-15) ciò che spengono il Monitor, gli avvisi, il Coach, l'annuncio, la registrazione e gli altri mob
-([§8.5](#85-spenta-vuol-dire-spenta)); la famiglia dei report è M23.4b, le targhe e Vigilwarden M23.5. **Nulla è provato
+([§8.5](#85-spenta-vuol-dire-spenta)); la famiglia dei report in **M23.4b** (2026-12-16), le targhe e Vigilwarden sono M23.5. **Nulla è provato
 nel gioco.**
 
 In una riga: la finestra Impostazioni ha una terza pagina, ***Funzioni*** (*Features*), fra *Impostazioni* e *Info*, con
@@ -1245,7 +1245,7 @@ name* e le due *Call icons* (`plateThreat`); *Notice after a fight* (`reports`).
 #### Come lavora, costruito in M23.4
 
 Costruiti il **2026-12-15** i gruppi 1, 2, 3 e 5 di §8.2 e la registrazione (diciassette funzioni; la famiglia dei report è
-M23.4b, i due moduli M23.5). Nulla è provato nel gioco.
+M23.4b qui sotto, i due moduli M23.5). Nulla è provato nel gioco.
 
 - **Chi chiede, e quando.** Ogni modulo chiede `FeatureToggles.IsOn` a `CONFIG_LOADED`, al login e quando cambia
   un'impostazione che lo riguarda (`FeatureToggles.Paths(ids)`: il percorso della funzione e quelli di ciò che le serve),
@@ -1304,6 +1304,38 @@ M23.4b, i due moduli M23.5). Nulla è provato nel gioco.
   consumatori e frame che spegnerla toglie, tra gli scontri e in uno scontro; poi la finestra, la registrazione, i segnali, il
   famiglio, la salute, il tempo al pull, le letture condivise, la pagina spenta).
 
+#### Come lavora, costruito in M23.4b
+
+Costruita il **2026-12-16** la famiglia dei report (`reports`, `aggroLost`, `timeline`, `replay`, `analytics`, `export`).
+Nulla è provato nel gioco.
+
+- **Le risposte in un posto solo** (`Data/ReportGates.lua`): le sei funzioni vivono in molti file, quindi la risposta di
+  `IsOn` è tenuta lì, chiesta di nuovo solo a `CONFIG_LOADED` e quando cambia un percorso che la riguarda, mai in un tick.
+  Ogni file tiene accanto il suo interruttore dello sviluppatore; con `featuretoggles` spento ogni risposta è *sì* e l'addon
+  è com'era. Chi deve agire si registra con `ReportGates.Watch`, nell'ordine del TOC: i dati dimenticano ciò che avevano
+  fatto **prima** che le viste si ridisegnino.
+- **Ciò che era in costruzione si annulla**: un report, un modello della timeline o delle metriche a fette risponde `off` al
+  passo seguente; il confronto e l'esportazione in corso si annullano. Il report e le metriche in memoria e l'ultimo
+  confronto si buttano (con *Aggro lost* cambiata hanno una misura in più o in meno).
+- **La scheda Reports** resta com'era, con lo stesso scontro aperto: si ricostruisce con le parti che ci sono **nel
+  fotogramma dopo** il cambio, mai dentro l'ascoltatore di `CONFIG_CHANGED`, e solo se è in vista. I pulsanti che dipendono
+  da un interruttore dello sviluppatore si creano con quello e si mostrano con la scelta del giocatore.
+- **La scheda Reports spenta**: se la finestra era su *Reports* passa al Monitor, senza scrivere la scheda ricordata, e torna
+  quando torna la scheda. Con anche il Monitor spento la finestra si nasconde (`char.ui.shown` non si scrive) e ricompare
+  con la prima delle due che si riaccende; `/atw`, la minimappa e il Compartment intanto aprono la pagina *Funzioni*.
+- **Comandi e menu**: `/atw reports` e `/atw replay` rispondono `CMD_FEATURE_OFF` con il nome della funzione spenta, o di
+  quella che le serve (*Timeline* per il replay, per esempio). Le voci *ultimo report* e *ultimo replay* **escono dal menu**,
+  come la voce *Monitor* (M23.4); un menu già aperto, o un collegamento rimasto, risponde lo stesso messaggio. *Corregge*
+  §8.6, che voleva le voci presenti a rispondere.
+- **Il riepilogo `sum`**: con i report spenti non si calcola (è un report); quando tornano, `Storage.ReportsChanged` lo calcola
+  per le sessioni che non l'hanno, a fette dal fotogramma dopo. Nessun altro campo di una registrazione cambia.
+- **Il replay** aperto si chiude, con il suo tick; con solo *Aggro lost* cambiata rilegge le perdite o le lascia. La finestra
+  ascolta `REPLAY_REQUESTED` anche se la funzione era spenta al login.
+- **Il riquadro dell'esportazione** si chiude con l'esportazione (o con ciò che le serve); con *Aggro lost* cambiata una
+  registrazione si riscrive e un confronto, fatto con le colonne di prima, si chiude.
+- **Test**: `Tests/test_feature_off.lua` (un caso per funzione, le registrazioni uguali prima e dopo), `test_reports.lua`,
+  `test_replay_window.lua`, `test_commands.lua`.
+
 ### 8.6 Perché un interruttore non si può usare
 
 `FeatureToggles.Why(id)` risponde la chiave del motivo e, dove serve, che cosa metterci: per `WHY_OFF_MODULE` il nome del
@@ -1328,7 +1360,8 @@ Con i dati in sola lettura gli interruttori restano attivi e la card dice *Not s
 
 **Un comando o una voce di menu di una funzione spenta** risponde `CMD_FEATURE_OFF` (*%s is off in Settings, Features.* /
 *%s: spenta in Impostazioni, Funzioni.*), mai *This arrives in…*: `/atw reports`, `/atw replay`, `/atw demo`, `/atw view` e le due
-voci *ultimo report* e *ultimo replay*.
+voci *ultimo report* e *ultimo replay*, che da M23.4b escono dal menu e rispondono solo da un menu già aperto o da un
+collegamento rimasto (§8.5).
 
 ### 8.7 La pagina
 
@@ -1546,6 +1579,12 @@ Misurati il 2026-12-15 su un prototipo poi buttato (chiavi, `FeatureToggles`, pa
 Impostazioni aperte **790 000** (783 000); la fine di uno scontro con un profilo in attesa 637 000; il pulsante in uno scontro,
 il fotogramma peggiore 561 000; le targhe accese con 40 mob **439 000** (438 900; le targhe non sono toccate). Il costo
 più grosso evitato: il Monitor che torna con la finestra sui report non ridisegna il report (+400 000 in un primo tentativo).
+
+**Misurati in M23.4b** (2026-12-16), stessi test: *Reset settings*, il peggiore fra le registrazioni ai limiti, **791 000**
+(traguardo 820 000, limite 880 000). Un primo tentativo arrivava a 1 196 000: il *Reset* riaccende i report, la finestra
+nascosta ricompare e il report si disegnava nel fotogramma del clic. Ora la vista resta da rifare fino al fotogramma dopo,
+con la parte del report nascosta. Spegnere e riaccendere `reports`, `aggroLost`, `timeline` e `analytics` con un report ai
+limiti aperto: il clic al più 269 000, il fotogramma peggiore dei successivi 857 000 (il disegno di un report, com'era).
 
 ### 8.9 Moduli, eventi e interruttore
 

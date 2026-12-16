@@ -27,6 +27,10 @@ has not been run in the game yet ([all previews](https://github.com/Finland6738/
 
 ## Opening it
 
+The replay can be turned off in the [[Features page|Settings#features]] *(not available yet: it arrives with `v0.23.0`)*,
+by its own switch or by those of the timeline and the reports: an open replay then closes and `/atw replay` says which one
+is off.
+
 - **Replay** in the card at the top of a report, in the [[Reports tab|Combat-Reports]]. It is off, with the reason in its
   tooltip, for the fight being recorded and for a damaged recording.
 - A click on the report's **Timeline** card opens the replay at that moment.

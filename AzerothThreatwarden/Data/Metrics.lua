@@ -56,7 +56,8 @@ local listening = false
 
 local function on()
 	local F = ns.Features
-	return F ~= nil and F.On("analytics")
+	local G = ns.ReportGates
+	return F ~= nil and F.On("analytics") and (G == nil or G.On("analytics"))
 end
 
 local function noop() end
@@ -623,6 +624,7 @@ function Metrics.Build(id, done)
 	end)
 	local function resume()
 		if Storage.Get(id) ~= s then done(nil, "unknown") return end   -- deleted while building
+		if not on() then done(nil, "off") return end                    -- turned off while building (M23.4b)
 		local before = Compat.ProfileMs()
 		local ok, result, why = coroutine.resume(co)
 		local after = Compat.ProfileMs()
@@ -654,6 +656,13 @@ function Metrics.Cached(id)
 end
 
 function Metrics.CacheSize() return #cache end
+
+-- The metrics carry the losses of *Aggro lost*: what was made with other choices is made again (M23.4b).
+if ns.ReportGates then
+	ns.ReportGates.Watch(function()
+		for i = #cache, 1, -1 do cache[i] = nil end
+	end)
+end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Words (ADR 0009; ANA-01: no ranking, no merit, no blame, no trend; ANA-04: the category of every value)

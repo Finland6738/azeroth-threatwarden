@@ -190,13 +190,14 @@ Commands.LIST = {
 	{ name = "demo", help = "HELP_DEMO", feature = "monitor", version = "v0.2.0", window = true,
 		run = function(rest) ns.Demo.Command(rest) end },
 	{ name = "mute", help = "HELP_MUTE", feature = "alerts", version = "v0.3.0", run = mute },
-	{ name = "reports", help = "HELP_REPORTS", feature = "reports", version = "v0.4.0",
+	{ name = "reports", help = "HELP_REPORTS", feature = "reports", version = "v0.4.0", toggle = "reports",
 		run = function()
 			ns.Window:Open()
 			if ns.Reports and ns.Reports.ShowPage then ns.Reports.ShowPage("recordings") end
 			ns.Window:SelectTab("reports")
 		end },
-	{ name = "replay", help = "HELP_REPLAY", feature = "replay", also = "timeline", version = "v0.5.0", run = replay },
+	{ name = "replay", help = "HELP_REPLAY", feature = "replay", also = "timeline", version = "v0.5.0", toggle = "replay",
+		run = replay },
 	{ name = "focus", help = "HELP_FOCUS", feature = "multitarget", also = "monitor", version = "v0.7.0", run = focus,
 		helpNow = function() return mobWindowOn() and "HELP_FOCUS_WINDOW" or nil end },
 	{ name = "profile", help = "HELP_PROFILE", feature = "profiles", version = "v0.8.0", run = profile },
@@ -235,6 +236,9 @@ function Commands.Run(input)
 		if c.name == name then
 			if available(c) then
 				if c.window and monitorWindowOff() then return saidOff() end
+				-- a function of the Reports family turned off in the Features page (M23.4b): named, or what it needs
+				local off = c.toggle and ns.ReportGates and ns.ReportGates.PlayerOff(c.toggle)
+				if off then return say(L["CMD_FEATURE_OFF"]:format(L[ns.FeatureToggles.Get(off).labelKey])) end
 				return c.run(rest)
 			end
 			return say(c.version and L["CMD_LATER"]:format(c.version) or L["CMD_LATER_UNSET"])

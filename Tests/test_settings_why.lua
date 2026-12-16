@@ -4,7 +4,7 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 94      -- 54, and since M23.3 the 39 switches of the Features page and its button
+local CONTROLS = 95      -- 54, since M23.3 the 39 switches of the Features page and its button, since M23.4b the notice
 
 before_boot(function(M) M.before21 = true end)
 

@@ -64,9 +64,21 @@ local function storage() return ns.Storage end
 local function config() return ns.Config end
 local function readOnly() return config() ~= nil and config():IsReadOnly("account") end
 local function recordingOn() return ns.Features ~= nil and ns.Features.On("recording") end
-local function timelineOn() return ns.Features ~= nil and ns.Features.On("timeline") end
-local function replayOn() return ns.Features ~= nil and ns.Features.On("replay") end
+-- The developer's switches say what the view is made with; the player's choice (M23.4b, Data/ReportGates.lua) what of it
+-- shows and is read.
+local function inVersion(name) return ns.Features ~= nil and ns.Features.On(name) end
+local function gate(id)
+	local G = ns.ReportGates
+	return G == nil or G.On(id)
+end
+local function reportsOn() return gate("reports") end
+local function timelineBuilt() return inVersion("timeline") end
+local function timelineOn() return timelineBuilt() and gate("timeline") end
+local function replayBuilt() return inVersion("replay") and timelineBuilt() end
+local function replayOn() return inVersion("replay") and gate("replay") end
+local function analyticsBuilt() return ns.Analytics ~= nil and inVersion("analytics") end
 local function analyticsOn() return ns.Analytics ~= nil and ns.Analytics.On() end
+local function exportBuilt() return ns.ExportBox ~= nil and ns.Export ~= nil and ns.Export.InVersion() end
 local function exportOn() return ns.ExportBox ~= nil and ns.Export ~= nil and ns.Export.On() end
 local function lossOn() return ns.AggroLoss ~= nil and ns.AggroLoss.On() end
 
@@ -391,7 +403,7 @@ local function lossCard(view)
 	card.note = ns.Settings.CardText(card, "Body", "warn", "", 8)
 	local buttons = CreateFrame("Frame", nil, card)
 	buttons:SetHeight(32)
-	if replayOn() and timelineOn() then
+	if replayBuilt() then
 		local open = Widgets.Button(buttons, { text = L.AGGROLOST_OPEN, style = "secondary", onClick = function()
 			local loss = card.loss
 			if loss and view.selected and ns.Bus then
@@ -438,12 +450,14 @@ local function lossCard(view)
 end
 
 local function paintLoss(view, card, report, loss, why)
+	local replay = card.open ~= nil and replayOn() and timelineOn()
 	if card.open then
+		card.open:SetShown(replay)
 		card.open:SetEnabled(why == nil)
 		card.open.tip = L[why or "AGGROLOST_OPEN_TIP"]
 	end
 	card.previous:SetShown(loss.after ~= nil and storage().Get(loss.after) ~= nil)
-	card.buttons:SetShown(card.open ~= nil or card.previous:IsShown())
+	card.buttons:SetShown(replay or card.previous:IsShown())
 	card:Show()
 	if card.loss == loss and card.report == report then return end    -- the same words: nothing to write again
 	card.loss, card.report = loss, report
@@ -541,6 +555,7 @@ end
 -- without making them, which is the larger part of its cost (M8.6, ARC-07). A report asked sooner makes its own.
 local function prepareCards(view)
 	local function more()
+		if not reportsOn() then return end
 		if lossOn() and #view.losses < ns.AggroLoss.SHOWN then       -- the open Aggro lost cards, one a frame, first
 			local card = lossCard(view)
 			card:Hide()
@@ -639,7 +654,7 @@ local function headCard(view)
 		onClick = function() view:Select(nil) end })
 	card.close:SetPoint("LEFT", card.delete, "RIGHT", 8, 0)
 	-- the replay (SPEC-05 §5.5): off with its reason for a recording that is open or damaged
-	if replayOn() and timelineOn() then
+	if replayBuilt() then
 		card.replay = Widgets.Button(buttons, { text = L.REPORTS_REPLAY, style = "primary", onClick = function()
 			if view.selected and ns.Bus then ns.Bus.Emit("REPLAY_REQUESTED", view.selected, nil) end
 		end })
@@ -649,7 +664,7 @@ local function headCard(view)
 		Widgets.Tooltip.Attach(card.replay, function(self) return self.tip end, "TOP")
 	end
 	-- the export (SPEC-06 §4): off with its reason for a recording that is open or damaged
-	if exportOn() then
+	if exportBuilt() then
 		card.export = Widgets.Button(buttons, { text = L.EXPORT_BUTTON, style = "secondary", width = 120,
 			onClick = function() if view.selected then ns.ExportBox.Open("fight", view.selected) end end })
 		if card.export.SetMotionScriptsWhileDisabled then card.export:SetMotionScriptsWhileDisabled(true) end
@@ -662,11 +677,13 @@ local function headCard(view)
 		function buttons:Reflow(width)
 			local x, y = 0, 0
 			for _, button in ipairs(order) do
-				local w = button:GetWidth()
-				if x > 0 and x + w > width then x, y = 0, y + 40 end
-				button:ClearAllPoints()
-				button:SetPoint("TOPLEFT", self, "TOPLEFT", x, -y)
-				x = x + w + 8
+				if button:IsShown() then
+					local w = button:GetWidth()
+					if x > 0 and x + w > width then x, y = 0, y + 40 end
+					button:ClearAllPoints()
+					button:SetPoint("TOPLEFT", self, "TOPLEFT", x, -y)
+					x = x + w + 8
+				end
 			end
 			self:SetHeight(y + 32)
 		end
@@ -730,12 +747,19 @@ local function paintReport(view)
 	head.message:SetShown(message ~= nil)
 	head.delete:SetEnabled(h ~= nil and not h.open and not readOnly())
 	if head.replay then
+		local shown = replayOn() and timelineOn()
+		head.replay:SetShown(shown)
+		if not head.buttons then
+			head.close:ClearAllPoints()
+			head.close:SetPoint("LEFT", shown and head.replay or head.delete, "RIGHT", 8, 0)
+		end
 		local why = (h and h.open and "REPORTS_REPLAY_RECORDING")
 			or (view.problem == "damaged" and "REPORTS_REPLAY_DAMAGED") or (not h and "REPORTS_GONE") or nil
 		head.replay:SetEnabled(why == nil)
 		head.replay.tip = L[why or "REPORTS_REPLAY_TIP"]
 	end
 	if head.export then
+		head.export:SetShown(exportOn())
 		local why = (h and h.open and "REPORTS_RECORDING") or (view.problem == "damaged" and "REPORT_DAMAGED")
 			or (not h and "REPORTS_GONE") or nil
 		head.export:SetEnabled(why == nil)
@@ -832,7 +856,7 @@ function Reports.Build(parent)
 	view.head = headCard(view)
 	view.fight = sessionCard(view)
 
-	if analyticsOn() then
+	if analyticsBuilt() then
 		view.segmented = Widgets.Segmented(view, {
 			{ id = "recordings", text = L.ANALYTICS_PAGE_RECORDINGS }, { id = "analytics", text = L.ANALYTICS_PAGE },
 		}, function(id)
@@ -845,18 +869,21 @@ function Reports.Build(parent)
 		view.segmented:SetPoint("TOPLEFT", view, "TOPLEFT", 0, 0)
 	end
 
+	-- The selector of the two pages is there while the player wants Analytics.
+	local function selector() return view.segmented ~= nil and analyticsOn() end
+
 	function view:Page()
-		return self.segmented and Reports.page == "analytics" and "analytics" or "recordings"
+		return selector() and Reports.page == "analytics" and "analytics" or "recordings"
 	end
 
 	function view:SetPage(page)
-		if not self.segmented then return end
+		if not selector() then return end
 		if self.segmented:Active() == page then self:Refresh() else self.segmented:Select(page) end
 	end
 
 	-- True when the use of the store does not fit beside the selector of a view `w` wide.
 	function view:UsageBelow(w)
-		if not self.segmented then return false end
+		if not selector() then return false end
 		local need = (self.usage:GetStringWidth() or 0) + 8 + (self.usageMarker:GetWidth() or 0)
 		return self.segmented:GetWidth() + 12 + need > w
 	end
@@ -865,7 +892,7 @@ function Reports.Build(parent)
 	-- is empty. The list and the open report do not read them, so they are not drawn again: a recording that the new
 	-- limits put out arrives as SESSIONS_CHANGED, which draws everything.
 	function view:RefreshSettings()
-		if self.holding then return end
+		if self.holding or self.later then return end
 		local usage = storage().Usage()
 		if usage.count == 0 then return self:Refresh() end
 		if self:Page() == "analytics" then return end      -- its line counts the recordings and the enemies
@@ -885,7 +912,7 @@ function Reports.Build(parent)
 		if not total or total <= 0 then total = self:GetHeight() end
 		if not total or total <= 0 then total = 400 end
 		local y = Reports.HEADER_HEIGHT + 6
-		if self.segmented then
+		if selector() then
 			-- the selector, with the use of the store beside it, or under it in a narrow window
 			local left = self.segmented:GetWidth() + 12
 			local x, top = left, 6
@@ -937,7 +964,7 @@ function Reports.Build(parent)
 			row:SetWidth(w)
 		end
 		self.list:SetContent(w, count * step)
-		if self.selected then
+		if self.selected and not self.later then
 			local top = y + listHeight + 8
 			self.report:ClearAllPoints()
 			self.report:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -top)
@@ -946,7 +973,18 @@ function Reports.Build(parent)
 	end
 
 	function view:Refresh()
-		if self.holding then return end          -- a selection draws once, at its end
+		if self.holding or self.later then return end   -- a selection draws once, at its end; an outdated view, next frame
+		-- the player's choice changed (M23.4b): the selected recording is built again, with the parts there are now
+		if self.stale and reportsOn() then
+			self.stale = nil
+			if self.selected then
+				self.holding = true
+				local ok, err = pcall(self.Rebuild, self)
+				self.holding = false
+				if not ok then error(err, 0) end
+			end
+		end
+		if self.segmented then self.segmented:SetShown(analyticsOn()) end
 		local Storage = storage()
 		self.headers = Storage.List()
 		local usage = Storage.Usage()
@@ -1062,7 +1100,7 @@ function Reports.Build(parent)
 		if not id or not model then return end
 		local wanted = min(#model.list, ns.AggroLoss.MAX_CARDS)
 		local function make()
-			if self.selected ~= id then return end
+			if self.selected ~= id or not lossOn() then return end
 			for _ = 1, Reports.LOSS_PER_FRAME do
 				if #self.losses >= wanted then break end
 				local card = lossCard(self)
@@ -1124,9 +1162,31 @@ function Reports.Build(parent)
 		-- the summaries are computed at the end of a fight, after the listeners of this one
 		Bus.On("COMBAT_ENDED", function() ns.Scheduler.Frame(changed) end)
 		Bus.On("REPORT_REQUESTED", function(id)
+			if not reportsOn() then return end
 			view:SetPage("recordings")
 			view:Select(id)
 		end)
+	end
+	-- What was built with other choices goes, also a build still running; a view on show draws itself again on the next
+	-- frame, never inside the change (SPEC-03 §8.8), and a hidden one when it next shows. The recording open stays open.
+	-- Until that frame the view is not drawn, whoever asks: the window asks when its tab comes back in a *Reset settings*, and
+	-- says so (`coming`). A view nobody looks at schedules nothing: the frame's queue is shared.
+	function view:Outdate(coming)
+		disarm(self)
+		self.stale = true
+		self.buildToken = self.buildToken + 1
+		self.data, self.problem, self.building = nil, nil, nil
+		self.model, self.modelProblem = nil, nil
+		self.metrics, self.metricsProblem = nil, nil
+		if self.later or not (coming or self:IsVisible()) then return end
+		self.report:Hide()      -- with its charts, which would draw themselves again when the window shows
+		self.later = ns.Scheduler.Frame(function()
+			self.later = nil
+			if self.stale and self:IsVisible() and reportsOn() then self:Refresh() end
+		end) or nil
+	end
+	if ns.ReportGates then
+		ns.ReportGates.Watch(function() view:Outdate() end)
 	end
 	Reports.view = view
 	view.ready = true

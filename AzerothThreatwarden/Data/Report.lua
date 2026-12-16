@@ -67,7 +67,8 @@ local cache = { s = nil, report = nil }
 
 local function on()
 	local F = ns.Features
-	return F ~= nil and F.On("reports")
+	local G = ns.ReportGates
+	return F ~= nil and F.On("reports") and (G == nil or G.On("reports"))
 end
 
 local function noop() end
@@ -666,6 +667,7 @@ function Report.Build(id, done)
 	end)
 	local function resume()
 		if Storage.Get(id) ~= s then done(nil, "unknown") return end   -- deleted while building
+		if not on() then done(nil, "off") return end                    -- turned off while building (M23.4b)
 		frames = frames + 1
 		local before = first and not last and ns.Compat.ProfileMs() or nil
 		local ok, result, why = coroutine.resume(co)
@@ -692,6 +694,11 @@ function Report.Build(id, done)
 end
 
 function Report.Cached() return cache.report end
+
+-- A report made with other parts than the player wants now (the losses of *Aggro lost*) is made again (M23.4b).
+if ns.ReportGates then
+	ns.ReportGates.Watch(function() cache.s, cache.report = nil, nil end)
+end
 
 if ns.Bus then
 	ns.Bus.On("SESSIONS_CHANGED", function()

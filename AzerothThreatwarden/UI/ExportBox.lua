@@ -208,6 +208,20 @@ local function build()
 	return f
 end
 
+-- The player turned the export, or what it needs, off (M23.4b): the box closes, and with it what was being built. With
+-- *Aggro lost* changed the columns are others: a recording's text is written again; a comparison, made with the old
+-- columns, is gone (Data/Compare.lua), so its box closes too.
+if ns.ReportGates then
+	ns.ReportGates.Watch(function(changes)
+		if not Box.frame or not Box.frame:IsShown() then return end
+		if not on() or (changes.aggroLost and Box.kind == "compare") then
+			Box:Hide()
+		elseif changes.aggroLost then
+			rebuild()
+		end
+	end)
+end
+
 function Box:Frame()
 	if not self.frame then self.frame = build() end
 	return self.frame
