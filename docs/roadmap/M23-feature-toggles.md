@@ -20,8 +20,8 @@ choice is saved where that feature's settings already are (the role profile, the
 *State (2026-12-15): specified (M23.1), after [M24](M24-cc-announcement-and-pool-alert.md), which is complete. The data and the
 keys (M23.2) and the *Features* page (M23.3) are built, switched off; the page answers the keyboard (M23.3b); the switches of
 the Monitor window, the alerts, the Coach, the announcement, the recording and the other mobs stop what they should (M23.4);
-those of the Reports family (M23.4b) and of the two modules (M23.5) too: every switch has its off test. Next: the in-game
-checklist (M23.6).*
+those of the Reports family (M23.4b) and of the two modules (M23.5) too: every switch has its off test; the in-game
+checklist is written and the full release check is up to date (M23.6). Next: the release preparation (M23.R).*
 
 > **Not the developer switches.** `Core/Features.lua` stays the developer's gate for unfinished work (ADR 0014): a
 > feature switched off there is **not available**, and its switch on the page is disabled with the reason (*Not
@@ -231,8 +231,13 @@ has 1 100 instructions left: no step adds work to it. Before shipping, every ste
   and `abilities.md` included, with its title, its notes for older checklists and the schema numbers checked for `v0.23.0`
   (account 9, character 3: M23 changes neither).
 - Done when:
-  - [ ] `M23.md` covers every *Real client* line of M23.2–M23.5; `release.md` §4 has a row for every file of
+  - [x] `M23.md` covers every *Real client* line of M23.2–M23.5; `release.md` §4 has a row for every file of
     `docs/checklists/`.
+- *Done (2026-12-16):* [M23.md](../checklists/M23.md), 59 steps in eight sections, plus Q142–Q143 and Q157–Q159 (Q144 is
+  decided). [release.md](../checklists/release.md) for `v0.23.0`: a row for M1–M24 and `abilities.md`, four proposed test
+  sessions, three folders in the package, schemas 9 and 3, the switches that stay off, one state note; the crowd control
+  sentence is no longer a "posted in chat" blocker, and the *go* row names the checklists of section 4 (proposed: Q38
+  stopped at M8). Step 3.2 of [M24.md](../checklists/M24.md) corrected. No code changed; nothing run in the game.
 - Real client: the checklist is for the owner to run, on `v0.23.0`.
 
 ### M23.R — Release preparation `v0.23.0`

@@ -2,42 +2,48 @@
 
 The last check before `v1.0.0` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md) point 3,
 [SPEC-08 §10](../specs/SPEC-08-quality-probe-release.md#10-checklist-m8-e-checklist-di-rilascio-completa-m88),
-Italian). The owner runs it in WoW Forever. It gathers everything: the package, the saved data, the
-[probe](../spike/README.md), the checklists [M1](M1.md) to [M8](M8.md), the twelve items of the Definition of Done, and
-it ends with the [go / no-go](#11-go--no-go-for-v100) of the final `v1.0.0`. The owner answered
-[SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md) on 2026-11-29 with a release candidate,
-[`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1); the final waits for this check.
+Italian). The owner runs it in WoW Forever **on `v0.23.0`** or a later fix of it. It gathers everything: the package, the
+saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M24](M24.md) and the
+[ability table](abilities.md)), the twelve items of the Definition of Done, and it ends with the
+[go / no-go](#11-go--no-go-for-v100) of `v1.0.0`, which you plan after these tests
+([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)). The pre-release
+[`v1.0.0-rc.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1) is out (your answer to
+[Q31](../specs/SPEC-09-risks-open-questions.md) on 2026-11-29); it is older than what you test here.
 
 > **State: not run.** Nobody has run the addon, the probe or any checklist on WoW Forever. **Nothing is verified in the
-> game**: no item of section 5 that needs the client, none of the probe questions P1–P12, not the default thresholds
-> (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames), not
-> the taint of the raid frame marks. `v1.0.0-rc.1` is out as a pre-release; `v1.0.0` is **not tagged**.
+> game**: no item of section 5 that needs the client, none of the probe questions P1–P20, not the default thresholds
+> (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames,
+> nameplates), not the taint. `v1.0.0` is **not tagged**.
 
-> **2026-12-13:** run this check, the probe (P1–P20) and every checklist on **`v0.23.0`** or a later fix of it; `v1.0.0`
-> is planned with the owner after them ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)).
-
-> **2026-12-01:** `v1.0.0` comes after all the milestones ([SPEC-09 Q55](../specs/SPEC-09-risks-open-questions.md)):
-> test the latest `v0.N.0` and run every checklist, [M11](M11.md) and later included.
-
-> **2026-11-30:** the *Aggro lost* cards came out as `v0.10.0` and are part of `v1.0.0`: test `v0.10.0` or later and run
-> the [M10 checklist](M10.md) too.
-
-> **2026-11-30:** zero-clutter came out as `v0.9.0` and is part of `v1.0.0`. Test `v0.9.0` or later, with its switches
-> as shipped, and run the [M9 checklist](M9.md) too.
-
-It takes several sessions. A good order: sections 1 and 2, then the probe (3) together with the checklists (4), noting
-sections 6 to 9 as you go, then 5, 10 and 11. Report problems with the
+It takes several sessions: [plan them](#plan-the-sessions). Report problems with the
 [*In-game test report* form](https://github.com/Finland6738/azeroth-threatwarden/issues/new?template=ingame_test.yml)
 (*Check*: for example `release step 1.3`). Write *pass*, *fail* or *skipped* in every *Result* cell; an empty cell
 means not run.
 
+## Plan the sessions
+
+A proposed order, so that the checklists and the probe fit in few sessions. Within a checklist, leave the steps that need
+more people or an instance for their session.
+
+| Session | With | Release check | Checklists (the steps that fit) | Probe |
+|---|---|---|---|---|
+| **A. Alone, open world** | one character, then others of other classes (a pet class) | 1, 2, 9 | [M23](M23.md) (first its section 1), M1, M4, M5, M6, M8 window and profiles, M9, M11, M14, M19, M20, M21, M22 themes and behind the camera, M24 sections 2, 3 and 6, [abilities](abilities.md) | P1, P2, P11–P15, P18, P19 open world, P20 behind |
+| **B. A second player, open world** | a tank or a damage dealer; a duel for crowd controls | 5 (notes) | M2, M3, M10, M12, M13, M15, M16, M17, M18 first tries, M20, M22 group, M23 steps marked **G**, M24 sections 1 and 4 | P4, P6, P9, P20 group |
+| **C. A dungeon** | a party with a tank and a healer, a boss | 6 (dungeon), 8 | M2, M4, M5, M7, M10, M12, M13, M15, M16, M17, M18, M21, M22, M23 steps marked **D**, M24 1.2, 1.3, 4.6–4.8 and 5.2 | P3, P5, P7, P8, P10, P16, P17, P19 and P20 combat trials |
+| **D. A raid** | ideally 40 players | 6 (raid), 7, 8 | the raid steps of M2, M4–M9, M11, M15, M22 | P10 |
+
+End with sections 5, 10 and 11. A group from the finder (M8) can be met in C.
+
 ## What you need
 
-- WoW Forever with at least two characters; a party with a tank and a healer or damage dealer, a group from the finder,
-  a dungeon with a boss, and a raid (ideally 40 players).
-- The **version under test**: the zip of the [`v1.0.0-rc.1` pre-release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0-rc.1), or of a later release
-  candidate or fix. It holds the same addon as `v0.8.0`. All three M8 switches are on in it: do **not** edit
-  `Features.lua`.
+- WoW Forever on **Windows** with at least two characters, one of them a class with a pet; a second player with the same
+  version; a party with a tank and a healer or damage dealer, a group from the finder, a dungeon with a boss, and a raid
+  (ideally 40 players).
+- The **version under test**: the zip of the
+  [`v0.23.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.0), or of a later fix of
+  it. It holds three folders: the addon and its two modules, *Plateswarden* and *Vigilwarden*. Every switch is on in it
+  except `coachflee`, `timetopull` and `preaggro`: do **not** edit `Features.lua`, except where a checklist asks you to
+  test one of those three, and then only in the installed copy.
 - A **backup** of your saved data, with the game closed, as in the
   [M8 checklist](M8.md#back-up-your-saved-data-first), and a copy made by an **older version** (for section 2).
 - Lua errors visible: `/console scriptErrors 1`, or BugSack. For section 8, the game's taint log.
@@ -51,24 +57,24 @@ means not run.
 
 ## 1. The package, in a clean folder
 
-With the game closed, delete `<WoW folder>/_forever_/Interface/AddOns/AzerothThreatwarden` (your saved data stays in
-`WTF`).
+With the game closed, delete from `<WoW folder>/_forever_/Interface/AddOns/` the folders `AzerothThreatwarden`,
+`AzerothThreatwarden_Plateswarden` and `AzerothThreatwarden_Vigilwarden` (your saved data stays in `WTF`).
 
 | # | Check | Result |
 |---|---|---|
-| 1.1 | Download the zip. It holds **one** folder, `AzerothThreatwarden/`, with the TOC inside | |
-| 1.2 | No development material: no `Tests`, `docs`, `tools`, `assets`, probe or Markdown files; `LICENSE` and the libraries are there | |
-| 1.3 | `## Version` in `AzerothThreatwarden.toc` is the version of the release, not `@project-version@`; `## Interface: 16001` | |
-| 1.4 | Extract it into `AddOns` and start the game: the AddOns list shows the name, logo and description (Italian in an Italian client), not *out of date* (if it is, write down the client's interface number) | |
-| 1.5 | `/atw debug`: the version, and in *Features* every switch after `on:`, with `off: none` | |
+| 1.1 | Download the zip. It holds **three** folders, `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/` and `AzerothThreatwarden_Vigilwarden/`, each with its TOC inside | |
+| 1.2 | No development material: no `Tests`, `docs`, `tools`, `assets`, probe or Markdown files; `LICENSE` and the libraries are in `AzerothThreatwarden/` | |
+| 1.3 | In the three TOC files `## Version` is the version of the release, not `@project-version@`, and `## Interface: 16001` | |
+| 1.4 | Extract them into `AddOns` and start the game: the AddOns list shows the three with name, logo and description (Italian in an Italian client), not *out of date* (if one is, write down the client's interface number) | |
+| 1.5 | `/atw debug`: the version; in *Features*, `off: coachflee, preaggro, timetopull` and every other switch after `on:`; a section *Features (player)* | |
 
 ## 2. New data and old data
 
 | # | Check | Result |
 |---|---|---|
-| 2.1 | **New installation** (both saved files set aside): no error, the window opens, the defaults of [M8 step 1.7](M8.md#1-updating-from-v070); `/atw debug` *Saved data*: `current 8` (account), `current 3` (character), `corrupt entries: 0` | |
+| 2.1 | **New installation** (both saved files set aside): no error, the window opens, the optional functions are off ([M23 step 2.3](M23.md#2-the-page)); `/atw debug` *Saved data*: `current 9` (account), `current 3` (character), `corrupt entries: 0` | |
 | 2.2 | Change settings, record fights, `/reload`, log out and in: everything kept | |
-| 2.3 | **Old data** (the copy of `v0.7.0` or earlier, put back with the game closed): it updates to 8 and 3, with settings and recordings kept as in [M8 section 1](M8.md#1-updating-from-v070); `corrupt entries: 0`; no error | |
+| 2.3 | **Old data** (a copy written by `v0.22.0`, then one by `v0.8.0` or earlier, each put back with the game closed): it updates to 9 and 3, with settings and recordings kept; `corrupt entries: 0`; no error | |
 | 2.4 | The same with the second character | |
 | 2.5 | The oldest copy you have (`v0.1.0`–`v0.4.0`), if any: it updates too. Write down its version | |
 | 2.6 | Restore your own files afterwards | |
@@ -78,7 +84,7 @@ With the game closed, delete `<WoW folder>/_forever_/Interface/AddOns/AzerothThr
 Follow [docs/spike/README.md](../spike/README.md), send back the `/atwp export` of each context, and delete the probe
 when you are done. Then a development session does **M0.7**: it writes `docs/spike/M0-results.md`, the support matrix,
 and changes the specifications and the code where the answers ask for it. If M0.7 changes the addon, release the change
-(`v0.8.x`) and repeat the steps of this check that it touches.
+(a fix of `v0.23.0`) and repeat the steps of this check that it touches.
 
 | Check | Question | Run (yes / **not run**) | Verdict |
 |---|---|---|---|
@@ -95,10 +101,10 @@ and changes the specifications and the code where the answers ask for it. If M0.
 | P11 | Blocks and restrictions | | |
 | P12 | `/reload` and logout in combat | | |
 | P13 | Enemy nameplates out of combat (for the pre-aggro of [M13](../roadmap/M13-pre-aggro.md); its answer decides when `preaggro` is turned on) | | |
-| P14 | Enemy nameplates, their secrets and the game's plate frames, with the alpha trial and the taint log on (for *Plateswarden* of [M14](../roadmap/M14-nameplates.md); its answer decides when `plates` is turned on) | | |
-| P15 | Known spells and cooldowns, with the swirl drawn on the probe's own icon (for the class-aware advice of [M16](../roadmap/M16-class-advice.md); its answer decides when `classadvice` is turned on) | | |
-| P16 | Enemy casts and whether they can be interrupted, group ranges with the tank far, enemy auras, creature types (for the tactical advice of [M17](../roadmap/M17-tactical-advice.md); its answer decides when `tactics` is turned on and the four constants of SPEC-04 §10.9) | | |
-| P17 | The mob's identity on the enemy nameplates in a fight, with a second player in the same dungeon pull and the pair notes (for the call icons of [M18](../roadmap/M18-call-icons.md); its answer decides when `callicons` is turned on) | | |
+| P14 | Enemy nameplates, their secrets and the game's plate frames, with the alpha trial and the taint log on (for *Plateswarden* of [M14](../roadmap/M14-nameplates.md); its answer decides whether `plates` stays on) | | |
+| P15 | Known spells and cooldowns, with the swirl drawn on the probe's own icon (for the class-aware advice of [M16](../roadmap/M16-class-advice.md); its answer decides whether `classadvice` stays on) | | |
+| P16 | Enemy casts and whether they can be interrupted, group ranges with the tank far, enemy auras, creature types (for the tactical advice of [M17](../roadmap/M17-tactical-advice.md); its answer decides whether `tactics` stays on and the four constants of SPEC-04 §10.9) | | |
+| P17 | The mob's identity on the enemy nameplates in a fight, with a second player in the same dungeon pull and the pair notes (for the call icons of [M18](../roadmap/M18-call-icons.md); its answer decides whether `callicons` stays on) | | |
 | P18 | The languages and fonts of the client, with Azeroth Threatwarden installed: the window of test texts and a note for each line, on your client and, if you can, on one in another language (for the translations of [M19](../roadmap/M19-translations.md); its answer decides which languages the *Language* card offers) | | |
 | P19, open world and dungeon | Range answers on enemy nameplates, out of combat, alone in the open world and in a dungeon, with a character that has a harmful ranged spell (for the distance bands of [M21](../roadmap/M21-vigilwarden-proximity.md); its answer decides whether `rangebands` and `proximity` stay on, [Q151](../specs/SPEC-09-risks-open-questions.md)) | | |
 | P19, combat trial | `/atwp run P19 combat` during a pull with a hostile and a neutral mob, and the note `popup seen` or `popup none` ([Q148](../specs/SPEC-09-risks-open-questions.md)) | | |
@@ -109,44 +115,60 @@ and changes the specifications and the code where the answers ask for it. If M0.
 | P20, combat trial | `/atwp run P20 combat` during a fight in a dungeon, and the note `popup seen` or `popup none` ([Q148](../specs/SPEC-09-risks-open-questions.md)) | | |
 | M0.7 | `docs/spike/M0-results.md` written, specifications and code updated | | |
 
-## 4. The checklists M1 to M8
+## 4. The checklists
 
 Run each one on the version under test and send its result table with the form. The older checklists describe their own
 version; on this one:
 
-- skip the *Install* and *switch* instructions: the release zip replaces them;
-- the saved data is schema 8 and 3, whatever number an older checklist gives;
-- [M1](M1.md): the Monitor tab, the title bar pill, `/atw demo` and the Settings cards are those of later versions, as
-  it says at its start; its minimap steps are current;
-- [M2](M2.md), [M3](M3.md): where they expect nothing to be read with the window closed, turn *Record fights* off;
+- skip the *Install* and *switch* instructions: the release zip replaces them, except for the three switches that are
+  off (`coachflee`, `timetopull`, `preaggro`);
+- the saved data is schema 9 (account) and 3 (character), whatever number an older checklist gives;
+- the addon is three folders, not one;
 - every checklist: the Monitor window follows its rows (*Auto height*); resizing it by the corner turns that off. A
   right click on the minimap button opens the addon's menu. The *Notice after a fight* is on by default.
 
-| Checklist | What it covers | Run (yes / **not run**) | Fails still open (issues) |
-|---|---|---|---|
-| [M1](M1.md) | load, commands, window, settings, languages, `/atw debug` | | |
-| [M2](M2.md) | threat monitor, states, performance | | |
-| [M3](M3.md) | alerts and Coach | | |
-| [M4](M4.md) | recording, report, storage, MVP | | |
-| [M5](M5.md) | timeline and replay | | |
-| [M6](M6.md) | analytics and export | | |
-| [M7](M7.md) | multi-target and Dungeon Focus | | |
-| [M8](M8.md) | profiles, heatmap, accessibility, window, translations | | |
+| Checklist | What it covers | Notes on this version | Run (yes / **not run**) | Fails still open (issues) |
+|---|---|---|---|---|
+| [M1](M1.md) | load, commands, window, settings, languages, `/atw debug` | the Monitor tab, the title bar, `/atw demo` and the Settings cards are those of later versions | | |
+| [M2](M2.md) | threat monitor, states, performance | where it expects nothing to be read with the window closed, turn *Record fights* off | | |
+| [M3](M3.md) | alerts and Coach | as M2; the only message in chat is the crowd control sentence, if you turned it on | | |
+| [M4](M4.md) | recording, report, storage, MVP |  | | |
+| [M5](M5.md) | timeline and replay |  | | |
+| [M6](M6.md) | analytics and export |  | | |
+| [M7](M7.md) | multi-target and Dungeon Focus |  | | |
+| [M8](M8.md) | profiles, heatmap, accessibility, window, translations | step 1 (update from `v0.7.0`): the schemas are now 9 and 3 | | |
+| [M9](M9.md) | zero-clutter | step 1 needs data of schema 8 (`v1.0.0-rc.1` or earlier) | | |
+| [M10](M10.md) | "Why did we lose aggro?" |  | | |
+| [M11](M11.md) | Time-to-Pull, mob window, Settings window | `timetopull` is off: turn it on in the installed copy only, and run its step 0 | | |
+| [M12](M12.md) | role signals | its tip *Another mob may change hands* needs `timetopull`, as M11 | | |
+| [M13](M13.md) | pre-aggro | `preaggro` is off: turn it on in the installed copy only | | |
+| [M14](M14.md) | Plateswarden: own enemy nameplates | the `plates` switch is already on: skip the steps that turn it on | | |
+| [M15](M15.md) | threat on the nameplates | the switches are already on | | |
+| [M16](M16.md) | class-aware advice | the switch is already on | | |
+| [M17](M17.md) | tactical advice | the switch is already on | | |
+| [M18](M18.md) | call icons | the switch is already on; needs a second player | | |
+| [M19](M19.md) | interface translations |  | | |
+| [M20](M20.md) | Coach signals and Vigilwarden | *may flee* (`coachflee`) is off and needs check P16 | | |
+| [M21](M21.md) | distance bands and aggro proximity | the panel is off until you turn it on | | |
+| [M22](M22.md) | behind the camera, group distance, themes and colour vision | both functions are off until you turn them on | | |
+| [M23](M23.md) | the player's switches: the *Features* page |  | | |
+| [M24](M24.md) | crowd control announcement and ground pool alert | both options are off until you turn them on; needs a second player | | |
+| [abilities.md](abilities.md) | the ability table, class by class (M16) | one character per class you have; with check P15 | | |
 
 ## 5. Definition of Done, item by item
 
 The twelve items of [SPEC-08 §5](../specs/SPEC-08-quality-probe-release.md#5-definition-of-done-dellmvp-fonte-18). An
-item is **closed** only when **all** its proofs are done. *Offline* is the state of the automated tests (green in CI for
-the released commit); the rest is yours.
+item is **closed** only when **all** its proofs are done. *Offline* is the state of the automated tests (green in the local run
+for the released commit; the GitHub check workflows are suspended); the rest is yours.
 
 | # | Item | Offline | What closes it in the game | Result | Closed? |
 |---|---|---|---|---|---|
 | 1 | Target client identified and documented | from the API dump (build 70170, interface 16001) | P1, M0.7; step 1.4 | | |
-| 2 | API probe completed | the tool is written and tested | section 3: P1–P12 run, M0.7 done | | |
-| 3 | APIs used verified on the client | checked against the dump | P1–P12; `/atw debug` *APIs* and *Capabilities* in solo, party, dungeon and raid show nothing unexpectedly missing | | |
+| 2 | API probe completed | the tool is written and tested | section 3: P1–P20 run, M0.7 done | | |
+| 3 | APIs used verified on the client | checked against the dump | P1–P20; `/atw debug` *APIs* and *Capabilities* in solo, party, dungeon and raid show nothing unexpectedly missing | | |
 | 4 | Threat Monitor working in real conditions | tested | [M2](M2.md), values compared with what happens in a party, a dungeon and a raid | | |
 | 5 | UNKNOWN and insufficient data handled | done | P3; [M2](M2.md), [M4](M4.md) step 4, [M6](M6.md): no invented number, no 0 for unknown | | |
-| 6 | Alerts configurable and non-invasive | done | [M3](M3.md): every channel and setting, never chat, not too noisy | | |
+| 6 | Alerts configurable and non-invasive | done | [M3](M3.md): every channel and setting, never chat (the only message is the crowd control sentence, [M24](M24.md)), not too noisy | | |
 | 7 | No Lua error in the planned tests | done, quick and long | section 7 | | |
 | 8 | Acceptable performance in party and raid | estimates only | section 6 | | |
 | 9 | SavedVariables versioned and managed | done | section 2; file size in [M4](M4.md) step 8 | | |
@@ -164,7 +186,7 @@ The budget proposed for P10 ([Q14](../specs/SPEC-09-risks-open-questions.md)): a
 |---|---|---|---|---|---|
 | Party | | | | | |
 | Dungeon | | | | | |
-| Raid 40, all M8 options on | | | | | |
+| Raid 40, all options on | | | | | |
 
 ## 7. No Lua error
 
@@ -177,7 +199,7 @@ The budget proposed for P10 ([Q14](../specs/SPEC-09-risks-open-questions.md)): a
 
 | # | Check | Result |
 |---|---|---|
-| 8.1 | `/console taintLog 1`, `/reload`, then play a dungeon and a raid fight with every option on, the raid frame marks included; use the minimap menu, the window and the settings in combat; change the roster in combat | |
+| 8.1 | `/console taintLog 1`, `/reload`, then play a dungeon and a raid fight with every option on, the raid frame marks, our nameplates and the clickable rows of the near enemies included; turn functions off and on on the *Features* page; use the minimap menu, the window and the settings in combat; change the roster in combat | |
 | 8.2 | No *action blocked* or *interface action failed* naming the addon; `/atw debug` *Heatmap* counts 0 for this addon | |
 | 8.3 | After logout, `<WoW folder>/_forever_/Logs/taint.log` has no line naming `AzerothThreatwarden` (paste those lines if it has, names replaced); `/console taintLog 0` | |
 | 8.4 | If the raid frame marks caused a block or a taint line: the option is removed in a fix release before `v1.0.0` ([Q29](../specs/SPEC-09-risks-open-questions.md)), and this section is run again | |
@@ -215,7 +237,7 @@ Any of these, still open, means **no-go**, also if you accept to release without
 | A blocked action or a taint line caused by the addon | |
 | Saved data lost, damaged or not migrated | |
 | An invented number, an unknown shown as 0, or a secret value read | |
-| Anything posted in chat or sent to other players | |
+| Anything posted in chat or sent to other players, other than the crowd control sentence you turned on ([ADR 0033](../adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)) | |
 | The addon does not load, or its package is wrong (section 1) | |
 | A page or note that claims something verified that was not | |
 
@@ -223,7 +245,7 @@ Any of these, still open, means **no-go**, also if you accept to release without
 
 | Outcome | When | What follows |
 |---|---|---|
-| **Go** | no blocker; the probe run and M0.7 done; M1–M8 run with no open fail; the twelve items of section 5 closed | tag `v1.0.0` |
+| **Go** | no blocker; the probe run and M0.7 done; the checklists of section 4 run with no open fail (proposed: [Q38](../specs/SPEC-09-risks-open-questions.md) was written when they ended at M8); the twelve items of section 5 closed | tag `v1.0.0` |
 | **Go, not verified** | your explicit choice: no blocker in what you ran, but something was not run or an item is open | tag `v1.0.0`; the notes, README, *Limits and Compatibility* and the CurseForge draft list what is *not verified in the game* |
 | **Release candidate** | you want others to try a change first | another pre-release `v1.0.0-rc.N` |
 | **No-go** | a blocker, or you are not satisfied | no `v1.0.0`: fixes go out first, then this check again for what they touch |

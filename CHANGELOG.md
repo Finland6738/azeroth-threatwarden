@@ -90,6 +90,12 @@ All notable changes to this project are documented here. The format follows
   the same after two loads. *Turn on all but the optional* turns on one function a frame, never one of the eleven
   optional ones and in no case the crowd control announcement, which has a test of its own. A *Features (player)* section
   in `/atw debug`. With the switch off the new keys do not count and the addon is the one of before. Not verified in game.
+- M23.6: the in-game checklist of M23 ([docs/checklists/M23.md](docs/checklists/M23.md)), for the owner to run on
+  `v0.23.0`: first whether the *Features* page is usable (it opens, a switch stops and restarts its function, saved data
+  is kept), then the page, the keyboard, what every switch stops and questions Q142–Q143 and Q157–Q159. The full release
+  check ([docs/checklists/release.md](docs/checklists/release.md)) is brought up to date for `v0.23.0`: every checklist
+  M1–M24 and the ability table, a proposed order of the test sessions, three folders in the package, schemas 9 and 3.
+  The M24 checklist no longer asks to use a settings card with the keyboard. No code changed.
 - M24.7: the in-game checklist of M24 ([docs/checklists/M24.md](docs/checklists/M24.md)), for the owner to run on
   `v0.23.0`: first whether the game tells the addon about a crowd control and lets the group read the message, and whether
   it lets it read the kind and school of a hit; then *Reset settings*, the announcement, the pool alert's data, window
