@@ -114,6 +114,8 @@ local function play(change, when, back)
 end
 
 -- Each function: the key that turns it off, and what it takes away from the scene, between fights (quiet) and in a fight.
+-- SPELLS_CHANGED and PLAYER_TALENT_UPDATE are the ability book's alone here: the distance bands, which listen to them too,
+-- are stopped with `near` and `group` off (M23.5).
 local CASES = {
 	{ id = "monitor", path = "features.monitor",
 		quiet = { "e:COMPACT_UNIT_FRAME_PROFILES_LOADED", "e:CVAR_UPDATE", "t:preaggro", "t:raidoverlay", "c:MobTracker:window",
@@ -130,19 +132,19 @@ local CASES = {
 		again = { "f:AzerothThreatwardenRaidOverlay" } },
 	{ id = "alerts", path = "alerts.enabled", quiet = { "c:ThreatScanner:alerts" }, fight = { "c:ThreatScanner:alerts" } },
 	{ id = "coach", path = "coach.enabled",
-		quiet = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PET_ATTACK_START", "e:PLAYER_ENTER_COMBAT", "e:PLAYER_LEVEL_UP",
+		quiet = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PET_ATTACK_START", "e:PLAYER_ENTER_COMBAT", "e:PLAYER_LEVEL_UP", "e:PLAYER_TALENT_UPDATE", "e:SPELLS_CHANGED",
 			"e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE", "e:START_AUTOREPEAT_SPELL", "e:UNIT_SPELLCAST_SENT",
 			"e:UPDATE_SHAPESHIFT_FORM", "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" },
-		fight = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PLAYER_LEVEL_UP", "e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE",
+		fight = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PLAYER_LEVEL_UP", "e:PLAYER_TALENT_UPDATE", "e:SPELLS_CHANGED", "e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE",
 			"e:UPDATE_SHAPESHIFT_FORM", "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" } },
 	{ id = "signals", path = "features.signals", quiet = {}, fight = {} },
 	{ id = "coachPet", path = "features.coachPet",
 		quiet = { "e:PET_ATTACK_START", "e:PLAYER_ENTER_COMBAT", "e:START_AUTOREPEAT_SPELL", "e:UNIT_SPELLCAST_SENT" }, fight = {} },
 	{ id = "coachFlee", path = "features.coachFlee", quiet = {}, fight = {} },
 	{ id = "advice", path = "advice.enabled",
-		quiet = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PLAYER_LEVEL_UP", "e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE",
+		quiet = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PLAYER_LEVEL_UP", "e:PLAYER_TALENT_UPDATE", "e:SPELLS_CHANGED", "e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE",
 			"e:UPDATE_SHAPESHIFT_FORM", "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" },
-		fight = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PLAYER_LEVEL_UP", "e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE",
+		fight = { "e:LEARNED_SPELL_IN_SKILL_LINE", "e:PLAYER_LEVEL_UP", "e:PLAYER_TALENT_UPDATE", "e:SPELLS_CHANGED", "e:SPELL_UPDATE_COOLDOWN", "e:SPELL_UPDATE_USABLE",
 			"e:UPDATE_SHAPESHIFT_FORM", "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" } },
 	{ id = "tactics", path = "tactics.enabled", quiet = { "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" },
 		fight = { "e:ZONE_CHANGED_INDOORS", "c:Plates:tactics" } },
@@ -983,5 +985,563 @@ describe("the Reports family off", function()
 		end
 		FT.IsOn = plain
 		eq(asked, 0)
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The two modules (M23.5): Plateswarden and Vigilwarden, the sixteen functions, then everything off
+---------------------------------------------------------------------------------------------------------------------
+-- A scene of their own: a party in a party instance, a mob behind the camera near its aggro radius out of combat (the
+-- panel, the hint, the rest guard, the mark), then a pull with a loose mob (the badges, the advice, the call icon), the
+-- pointer on an enemy (the label near the cursor) and fire under the player's feet (the pool alert). The same moments are
+-- looked at out of combat (`before`), in the fight and after it (`after`): a function's `works` answers whether what it
+-- draws is there at the moments where it has something to show.
+local MODULE_P, MODULE_V = "AzerothThreatwarden_Plateswarden", "AzerothThreatwarden_Vigilwarden"
+
+local MODULE_FEATURES = { featuretoggles = true, coachflee = true, timetopull = true, preaggro = true, ccannounce = true,
+	poolalert = true }
+
+local RANGE_ITEMS = { { 8149, 5 }, { 17626, 10 }, { 4559, 15 }, { 10645, 20 }, { 13289, 25 }, { 835, 30 }, { 18904, 35 },
+	{ 4945, 40 }, { 221316, 45 }, { 1251, 15 }, { 17757, 20 }, { 954, 30 }, { 1713, 40 } }
+
+local function moduleWorld(M)
+	M.shipped = true
+	M.features = MODULE_FEATURES
+	for _, row in ipairs(RANGE_ITEMS) do M.ranges.Item(row[1], row[2]) end
+	M.instance.Set({ type = "party" })
+end
+
+local function part(name) return Mock.moduleNs[MODULE_V][name] end
+local function plate(i) return ns().PlateFrames.ForUnit("nameplate" .. i) end
+local function visible(frame) return frame ~= nil and frame:IsShown() == true end
+local function anyPlate(fn)
+	for i = 1, 3 do
+		local f = plate(i)
+		if f and fn(f) then return true end
+	end
+	return false
+end
+
+-- The settings that are off in a new installation, on.
+local function modulesOn()
+	everythingOn()
+	for _, path in ipairs({ "vigil.cursor.enabled", "vigil.flash.enabled", "vigil.proximity.enabled", "vigil.proximity.sound",
+		"vigil.direction.enabled", "vigil.group.enabled", "vigil.group.dps", "vigil.pool.enabled", "plates.vigilMark" }) do
+		set(A .. path, true)
+	end
+end
+
+local function modulePull()
+	return Fight.new{
+		player = { class = "MAGE", role = "DAMAGER", ranged = true },
+		party = { { key = "tank", class = "WARRIOR", role = "TANK" }, { key = "healer", class = "PRIEST", role = "HEALER" } },
+		mobs = { { key = "boss", tokens = { "target" }, classification = "elite" }, { key = "add", classification = "elite" } },
+	}
+end
+
+-- Plays the module scene. `change` is the player's choice, made `when` = "quiet" (before anything is looked at) or
+-- "fight"; `back` turns the function on again in the fight. `see()` is asked at each moment. Returns a table of
+-- { snap, seen } for "before", "fight", "again" (with `back`) and "after".
+local function playModules(see, change, when, back)
+	Mock.units.Get("player").position = { 0, 0, 1 }
+	modulesOn()
+	local pull = modulePull()
+	for _, key in ipairs({ "tank", "healer" }) do
+		local def = Mock.units.Get(key)
+		def.distance, def.position = 12, { 12, 0, 1 }
+	end
+	Mock.raidFrames.Party({ "party1", "party2" })
+	Mock.Fire("GROUP_ROSTER_UPDATE")
+	ns().Window:Open()
+	local m1 = Mock.units.Add("m1", { hostile = true, name = "Grim", level = 58, reaction = 2 })
+	m1.distance, m1.behind = 12, true
+	Mock.plates.Show("nameplate3", "m1")
+	Mock.moving = false
+	if when == "quiet" then change() end
+	local out = {}
+	local function moment(name)
+		out[name] = { snap = snapshot(), seen = see and see() or nil }
+	end
+	Mock.Advance(12)
+	moment("before")
+	Mock.units.Get("boss").combat, Mock.units.Get("add").combat = true, true
+	Mock.plates.Show("nameplate1", "boss")
+	Mock.plates.Show("nameplate2", "add")
+	pull:at(12.5):start():threat("boss", "tank", 1000):threat("boss", "player", 950):threat("add", "player", 900)
+	pull:at(13):threat("boss", "player", 1200)
+	Mock.units.SetToken("mouseover", "add")
+	Mock.Fire("UPDATE_MOUSEOVER_UNIT")
+	pull:to(15)
+	for _ = 1, 3 do
+		Mock.combat.Hit({ school = 4 })
+		Mock.Advance(0.7)
+	end
+	Mock.Advance(0.2)
+	if when == "fight" then
+		change()
+		Mock.Advance(1)
+	end
+	moment("fight")
+	if back then
+		back()
+		Mock.Advance(1)
+		for _ = 1, 3 do
+			Mock.combat.Hit({ school = 4 })
+			Mock.Advance(0.7)
+		end
+		Mock.Advance(0.2)
+		moment("again")
+	end
+	pull:at(25):stop()
+	pull:finish()
+	Mock.units.Get("boss").combat, Mock.units.Get("add").combat = false, false
+	Mock.plates.Hide("nameplate1")
+	Mock.plates.Hide("nameplate2")
+	Mock.Advance(14)   -- the flash's and the rest guard's cooldowns, the pool alert's end
+	moment("after")
+	return out
+end
+
+-- The sixteen functions of the two modules (SPEC-03 §8.2, rows 24 to 39): the key that turns each one off, what it
+-- draws or does, and the moments at which that is there with everything on. What `quiet`, `fight` and `after` list is
+-- what the function takes away from the scene at that moment (events, ticks, consumers, frames).
+local MODULE_CASES = {
+	{ id = "plates", path = "plates.enabled", at = { "before", "fight" },
+		works = function() return ns().Compat.Plates.HiddenCount() > 0 end },
+	{ id = "plateThreat", path = "features.plateThreat", at = { "fight" },
+		works = function() return ns().PlateThreat.active end },
+	{ id = "plateAdvice", path = "plates.advice", at = { "fight" },
+		works = function() return ns().PlateThreat.AdviceCount() > 0 end },
+	{ id = "callIcons", path = "plates.callIcons", at = { "fight" },
+		works = function() return anyPlate(function(f) return f.call ~= nil and f.call.holder:IsShown() end) end },
+	{ id = "callIconsWindow", path = "plates.callIconsWindow", at = { "fight" },
+		works = function()
+			local lists = { ns().ThreatList.view and ns().ThreatList.view.focus }
+			for _, f in ipairs(ns().FocusList.standalone) do lists[#lists + 1] = f end
+			for _, list in ipairs(lists) do
+				for _, w in ipairs(list.rows) do
+					if w:IsVisible() and w.call and w.call:IsShown() then return true end
+				end
+			end
+			return false
+		end },
+	{ id = "vigilMark", path = "plates.vigilMark", at = { "before" },
+		works = function() return anyPlate(function(f) return f.nearMark ~= nil and f.nearMark.shown end) end },
+	{ id = "vigil", path = "vigil.enabled", at = { "before" },
+		works = function() return visible(part("panel").frame) end },
+	{ id = "explain", path = "vigil.explain.enabled", at = { "before", "fight", "after" },
+		works = function() return ns().Settings.OnDisabledHover ~= nil end },
+	{ id = "cursor", path = "vigil.cursor.enabled", at = { "fight" },
+		works = function() return visible(part("cursor").frame) end },
+	-- an alert about the player makes the icon flash, once the cooldown of the last one is over
+	{ id = "flash", path = "vigil.flash.enabled", at = { "after" },
+		works = function()
+			local done = part("flash").stats.done
+			Mock.Advance(11)
+			ns().Bus.Emit("ALERT_RAISED", { subject = "self", kind = "aggro" })
+			Mock.Advance(0.02)
+			return part("flash").stats.done > done
+		end },
+	{ id = "near", path = "vigil.proximity.enabled", at = { "before", "after" },
+		works = function() return visible(part("panel").frame) end },
+	{ id = "rest", path = "vigil.rest.enabled", at = { "before", "after" },
+		works = function() return ns().Proximity.Guard() end },
+	{ id = "click", path = "vigil.click.enabled", at = { "before", "after" },
+		works = function() local b = part("target").buttons[1] return b ~= nil and b:IsShown() end },
+	{ id = "direction", path = "vigil.direction.enabled", at = { "before", "after" },
+		works = function() return visible(part("behind").frame) end },
+	-- turned on in a fight, the labels wait for its end: the game's frames are not read in combat
+	{ id = "group", path = "vigil.group.enabled", at = { "before", "fight", "after" }, afterFight = true,
+		works = function() return visible(Mock.moduleNs[MODULE_V].group.frame) end },
+	{ id = "pool", path = "vigil.pool.enabled", at = { "fight" },
+		works = function() return visible(part("pool").frame) end },
+}
+
+-- What each function takes away from the scene at each moment: events (e:), ticks (t:), consumers (c:) and frames (f:).
+-- A function that only listens to the Bus or draws on unnamed frames takes nothing here; `works` sees it.
+local PLATE_EVENTS = { "e:ADDON_LOADED", "e:NAME_PLATE_CREATED", "e:RAID_TARGET_UPDATE", "e:UNIT_HEALTH",
+	"e:UNIT_LEVEL", "e:UNIT_MAXHEALTH", "e:UNIT_NAME_UPDATE" }
+local function with(base, ...)
+	local out = {}
+	for _, v in ipairs(base) do out[#out + 1] = v end
+	for _, v in ipairs({ ... }) do out[#out + 1] = v end
+	return out
+end
+local VIGIL_AWAY = { "e:PLAYER_ALIVE", "e:PLAYER_UNGHOST", "e:UNIT_COMBAT", "t:direction", "t:grouprange",
+	"t:grouprange.copy", "t:proximity", "t:vigil.rest", "c:Plates:vigil", "f:AzerothThreatwardenBehind",
+	"f:AzerothThreatwardenGroupRange", "f:AzerothThreatwardenVigil" }
+local NEAR_AWAY = { "e:PLAYER_ALIVE", "e:PLAYER_UNGHOST", "t:direction", "t:proximity", "t:vigil.rest", "c:Plates:vigil",
+	"f:AzerothThreatwardenBehind", "f:AzerothThreatwardenVigil" }
+local TAKES = {
+	plates = { before = with(PLATE_EVENTS, "c:Plates:plates"),
+		fight = with(PLATE_EVENTS, "t:platethreat", "c:Plates:plates", "c:ThreatScanner:plates"),
+		after = with(PLATE_EVENTS, "c:Plates:plates") },
+	plateThreat = { fight = { "t:platethreat", "c:ThreatScanner:plates" } },
+	vigil = { before = VIGIL_AWAY,
+		fight = { "e:PLAYER_ALIVE", "e:PLAYER_UNGHOST", "e:UNIT_COMBAT", "e:UPDATE_MOUSEOVER_UNIT", "t:grouprange", "t:pool",
+			"t:vigil.cursor", "f:AzerothThreatwardenGroupRange", "f:AzerothThreatwardenPool", "f:AzerothThreatwardenVigil" },
+		after = { "e:PLAYER_ALIVE", "e:PLAYER_UNGHOST", "e:UNIT_COMBAT", "t:direction", "t:grouprange", "t:grouprange.copy",
+			"t:proximity", "t:vigil.rest", "c:Plates:vigil", "f:AzerothThreatwardenBehind", "f:AzerothThreatwardenGroupRange",
+			"f:AzerothThreatwardenPool", "f:AzerothThreatwardenVigil" } },
+	cursor = { fight = { "e:UPDATE_MOUSEOVER_UNIT", "t:vigil.cursor" } },
+	near = { before = NEAR_AWAY, fight = { "e:PLAYER_ALIVE", "e:PLAYER_UNGHOST", "f:AzerothThreatwardenVigil" },
+		after = NEAR_AWAY },
+	rest = { before = { "t:vigil.rest" }, after = { "t:vigil.rest" } },
+	direction = { before = { "t:direction", "f:AzerothThreatwardenBehind" },
+		after = { "t:direction", "f:AzerothThreatwardenBehind" } },
+	group = { before = { "t:grouprange", "t:grouprange.copy", "f:AzerothThreatwardenGroupRange" },
+		fight = { "t:grouprange", "f:AzerothThreatwardenGroupRange" },
+		after = { "t:grouprange", "t:grouprange.copy", "f:AzerothThreatwardenGroupRange" } },
+	pool = { before = { "e:UNIT_COMBAT" }, fight = { "e:UNIT_COMBAT", "t:pool", "f:AzerothThreatwardenPool" },
+		after = { "e:UNIT_COMBAT", "f:AzerothThreatwardenPool" } },
+}
+
+local function copy(t) return ns().Config.Copy(t) end
+local function saved()
+	return { account = copy(AzerothThreatwardenDB.settings), ui = copy(AzerothThreatwardenCharDB.ui) }
+end
+
+describe("the modules: what the scene shows with everything on", function()
+	before_boot(moduleWorld)
+
+	it("has every one of the sixteen functions at work, at the moments where it has something to show", function()
+		local seen = playModules(function()
+			local out = {}
+			for _, case in ipairs(MODULE_CASES) do
+				if case.id ~= "flash" then out[case.id] = case.works() == true end
+			end
+			return out
+		end)
+		for _, case in ipairs(MODULE_CASES) do
+			for _, at in ipairs(case.at) do
+				if case.id ~= "flash" then truthy(seen[at].seen[case.id], case.id .. " at " .. at) end
+			end
+		end
+		truthy(MODULE_CASES[10].works(), "flash")
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+for _, case in ipairs(MODULE_CASES) do
+	local path = A .. case.path
+	local function off() set(path, false) end
+	local function on() set(path, true) end
+
+	describe("turning off " .. case.id .. " (modules)", function()
+		before_boot(moduleWorld)
+		local base = {}
+
+		it("has the scene to compare with", function() base.scene = playModules() end)
+
+		it("leaves nothing of it between the fights and in them, and writes nothing", function()
+			local kept
+			local out = playModules(function() return case.works() == true end, function()
+				off()
+				kept = saved()
+			end, "quiet")
+			local takes = TAKES[case.id] or {}
+			for _, moment in ipairs({ "before", "fight", "after" }) do
+				deepEq(lost(base.scene[moment].snap, out[moment].snap), takes[moment] or {}, moment)
+				deepEq(lost(out[moment].snap, base.scene[moment].snap), {}, "nothing gained, " .. moment)
+				for _, at in ipairs(case.at) do
+					if at == moment then falsy(out[moment].seen, case.id .. " at " .. moment) end
+				end
+			end
+			deepEq(saved(), kept, "nothing written by it")
+			eq(#Mock.errors, 0)
+		end)
+
+		it("goes at once in a fight, and after it", function()
+			local out = playModules(function() return case.works() == true end, off, "fight")
+			for _, moment in ipairs({ "fight", "after" }) do
+				for _, at in ipairs(case.at) do
+					if at == moment then falsy(out[moment].seen, case.id .. " at " .. moment) end
+				end
+			end
+			eq(#Mock.errors, 0)
+		end)
+
+		it("comes back at once, turned on again in the same fight, without a /reload", function()
+			local out = playModules(function() return case.works() == true end, off, "fight", on)
+			for _, at in ipairs(case.at) do
+				-- out of a fight the function is looked at after it: the scene has no second "before"
+				local moment = at == "fight" and not case.afterFight and "again" or "after"
+				truthy(out[moment].seen, case.id .. " at " .. moment)
+			end
+			deepEq(lost(base.scene.after.snap, out.after.snap), {}, "as before, after the fight")
+			deepEq(lost(out.after.snap, base.scene.after.snap), {}, "nothing more than before")
+			eq(#Mock.errors, 0)
+		end)
+	end)
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- What is shared stops with the plates and with Vigilwarden too (FT-10): the only reader left is theirs
+---------------------------------------------------------------------------------------------------------------------
+describe("the shared readings, when only a module's function needs them", function()
+	before_boot(moduleWorld)
+
+	local function only(keep)
+		for _, path in ipairs(READERS) do set(path, false) end
+		set(A .. "features.plateThreat", keep == "plateThreat")
+		set(A .. "vigil.cursor.enabled", keep == "cursor")
+	end
+
+	local function reading()
+		-- UNIT_TARGET is the tracker's alone (the plates' registry also listens to the target)
+		return ns().TargetTracker.enabled, ns().ThreatScanner.enabled, Mock.Listeners("UNIT_TARGET")
+	end
+
+	for _, case in ipairs({ { keep = "plateThreat", path = A .. "plates.enabled" },
+		{ keep = "cursor", path = A .. "vigil.enabled" } }) do
+		it("stop with " .. case.path .. " off, though its listener is not there, and start again, in a fight too", function()
+			only(case.keep)
+			local pull = modulePull()
+			local function want(on, when)
+				local tracker, scanner, listeners = reading()
+				eq(tracker, on, "tracker, " .. when)
+				eq(scanner, on, "scanner, " .. when)
+				eq(listeners, on and 1 or 0, "the event, " .. when)
+			end
+			want(true, "before")
+			set(case.path, false)
+			want(false, "off, out of a fight")
+			set(case.path, true)
+			pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", 500)
+			pull:to(2)
+			want(true, "on again, in the fight")
+			notNil(ns().TargetTracker.mobKey)
+			set(case.path, false)
+			want(false, "off in the fight")
+			falsy(ns().Scheduler.IsRunning("threat"))
+			isNil(ns().TargetTracker.mobKey)
+			set(case.path, true)
+			want(true, "on again in the same fight")
+			notNil(ns().TargetTracker.mobKey)
+			pull:finish()
+			eq(#Mock.errors, 0)
+		end)
+	end
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- The protected buttons, the plates of the game and the card (VW-09, SPEC-10 §4.4)
+---------------------------------------------------------------------------------------------------------------------
+describe("turning a module's part off in a fight", function()
+	before_boot(moduleWorld)
+
+	it("writes nothing protected in the lockdown: the buttons go when the fight ends", function()
+		playModules(nil, function() set(A .. "vigil.click.enabled", false) end, "fight")
+		local b = part("target").buttons[1]
+		falsy(b.on, "cleared after the fight")
+		falsy(b:IsShown())
+		falsy(part("target").stats.locked == 0, "it was refused by the lockdown and waited")
+		deepEq(Mock.secure.blocked, {})
+		deepEq(Mock.taint, {})
+		eq(#Mock.errors, 0)
+	end)
+
+	it("gives the game's plates back at once, in a fight", function()
+		local seen = {}
+		playModules(function() return ns().Compat.Plates.HiddenCount() end,
+			function()
+				seen.before = ns().Compat.Plates.HiddenCount()
+				set(A .. "plates.enabled", false)
+				seen.after = ns().Compat.Plates.HiddenCount()
+			end, "fight")
+		eq(seen.before, 3)
+		eq(seen.after, 0)
+	end)
+
+	it("hides the panel of the near enemies after the fight, not only makes it transparent", function()
+		playModules(nil, function() set(A .. "vigil.proximity.enabled", false) end, "fight")
+		falsy(part("panel").frame:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("the Plateswarden card with the threat on the plates off", function()
+	before_boot(moduleWorld)
+
+	local IDS = { "platesRiskColour", "platesCompact", "platesAdvice", "platesCallIcons", "platesCallIconsWindow" }
+	local function card()
+		ns().Window:OpenPage("settings")
+		local view = ns().SettingsWindow.View()
+		view:Refresh()
+		return view, view.settings
+	end
+
+	it("keeps the five controls that draw from it, inactive with the reason, and leaves the rest", function()
+		local view, f = card()
+		for _, id in ipairs(IDS) do truthy(f[id].control:IsEnabled(), id) end
+		local shown = f.platesAdvice.control:IsOn()
+		set(A .. "features.plateThreat", false)
+		view:Refresh()
+		local why = ns().L.WHY_OFF_FEATURE:format(ns().L.FEATURE_PLATETHREAT)
+		for _, id in ipairs(IDS) do
+			falsy(f[id].control:IsEnabled(), id)
+			eq(ns().Settings.OnDisabledHover(id), why, id)
+		end
+		for _, id in ipairs({ "platesEnabled", "platesCast", "platesLevel" }) do truthy(f[id].control:IsEnabled(), id) end
+		eq(f.platesAdvice.control:IsOn(), shown, "the saved choice stays")
+		falsy(f.platesCallWhy:IsShown())
+		set(A .. "features.plateThreat", true)
+		view:Refresh()
+		for _, id in ipairs(IDS) do
+			truthy(f[id].control:IsEnabled(), id)
+			isNil(ns().Settings.OnDisabledHover(id), id)
+		end
+		eq(#Mock.errors, 0)
+	end)
+
+	it("leaves them active with the plates off, whose switch says it, and with the Coach off says the Coach", function()
+		local view, f = card()
+		set(A .. "plates.enabled", false)
+		view:Refresh()
+		truthy(f.platesRiskColour.control:IsEnabled())
+		set(A .. "coach.enabled", false)
+		view:Refresh()
+		eq(ns().Settings.OnDisabledHover("platesAdvice"), ns().L.WHY_OFF_COACH)
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- Modules not loaded, and everything off (SPEC-03 §8.5: ten game events and no tick)
+---------------------------------------------------------------------------------------------------------------------
+local TEN_EVENTS = { "ADDON_LOADED", "ADDON_RESTRICTION_STATE_CHANGED", "DISPLAY_SIZE_CHANGED", "GROUP_ROSTER_UPDATE",
+	"PLAYER_ENTERING_WORLD", "PLAYER_LOGIN", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_ROLES_ASSIGNED",
+	"UI_SCALE_CHANGED" }
+
+local function eventNames()
+	local out = {}
+	for name in pairs(Mock.AllEvents()) do out[#out + 1] = name end
+	table.sort(out)
+	return out
+end
+
+local function everyFunction(value)
+	local saved = {}
+	for _, row in ipairs(ns().FeatureToggles.LIST) do
+		saved[row.id] = ns().Config:Get(row.path)
+		local want = false
+		if value then want = value[row.id] end
+		set(row.path, want)
+	end
+	return saved
+end
+
+local function nothingAtWork(when)
+	deepEq(eventNames(), TEN_EVENTS, "the game events, " .. when)
+	deepEq(ns().Scheduler.Active(), {}, "no tick, " .. when)
+	for _, reader in ipairs({ "ThreatScanner", "MobTracker", "Plates" }) do
+		isNil(next(ns()[reader].consumers or {}), reader .. " has no consumer, " .. when)
+	end
+end
+
+describe("the modules not loaded", function()
+	before_boot(function(M)
+		moduleWorld(M)
+		M.addons = { [MODULE_P] = false, [MODULE_V] = false }
+	end)
+
+	it("changes nothing and raises nothing when their functions are turned off and on", function()
+		local before = snapshot()
+		local FT = ns().FeatureToggles
+		for _, row in ipairs(FT.LIST) do
+			if row.group == "plates" or row.group == "vigil" then
+				eq(FT.Why(row.id), "WHY_OFF_MODULE", row.id)
+				falsy(FT.IsOn(row.id), row.id)
+				eq(FT.Set(row.id, false), false, row.id)
+				set(row.path, false)
+				set(row.path, true)
+			end
+		end
+		Mock.Advance(2)
+		ns().Window:OpenPage("features")
+		deepEq(lost(before, snapshot()), {})
+		eq(#Mock.errors, 0)
+	end)
+
+	it("keeps the same ten events and no tick with every function off", function()
+		everyFunction()
+		Mock.Advance(2)
+		nothingAtWork("quiet")
+		local pull = modulePull()
+		pull:at(0):start():threat("boss", "tank", 1000):threat("boss", "player", 500)
+		pull:to(3)
+		nothingAtWork("in a fight")
+		pull:finish()
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("everything off, with the two modules", function()
+	before_boot(moduleWorld)
+
+	it("keeps ten game events and no tick or consumer, between fights and in them", function()
+		local kept
+		playModules(function()
+			nothingAtWork("at this moment")
+			return true
+		end, function() kept = everyFunction() end, "quiet")
+		notNil(kept)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("and in a fight that had everything on, then everything on again with the state of before", function()
+		local base = {}
+		local choices
+		local out = playModules(nil, function()
+			base.fight = snapshot()
+			choices = everyFunction()
+			Mock.Advance(1)
+			nothingAtWork("turned off in the fight")
+		end, "fight", function() everyFunction(choices) end)
+		-- the marks on the raid frames and the labels of the group wait for the end of the fight, the recording for the
+		-- next one (as when its setting is turned on in a fight)
+		local waits = { "f:AzerothThreatwardenGroupRange", "f:AzerothThreatwardenRaidOverlay",
+			"e:COMPACT_UNIT_FRAME_PROFILES_LOADED", "t:record", "c:ThreatScanner:recorder" }
+		local late = {}
+		for _, name in ipairs(lost(base.fight, out.again.snap)) do
+			local expected = false
+			for _, one in ipairs(waits) do expected = expected or one == name end
+			if not expected then late[#late + 1] = name end
+		end
+		deepEq(late, {}, "on again in the fight, but what waits for it to end")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("comes back after the fight exactly as it was", function()
+		local plain = playModules()
+		local reference = plain.after.snap
+		boot(moduleWorld)
+		local choices
+		local out = playModules(nil, function() choices = everyFunction() end, "fight",
+			function() everyFunction(choices) end)
+		deepEq(lost(reference, out.after.snap), {}, "nothing missing")
+		deepEq(lost(out.after.snap, reference), {}, "nothing more")
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- Every row of SPEC-03 §8.2 has its off test
+---------------------------------------------------------------------------------------------------------------------
+describe("the 39 functions of the page", function()
+	it("each has a case in this file that turns it off: a new one without it fails here", function()
+		local tested = {}
+		for _, list in ipairs({ CASES, MODULE_CASES }) do
+			for _, case in ipairs(list) do
+				falsy(tested[case.id], case.id .. " once")
+				tested[case.id] = true
+			end
+		end
+		local n = 0
+		for _, row in ipairs(ns().FeatureToggles.LIST) do
+			truthy(tested[row.id], row.id .. " has no case")
+			n = n + 1
+		end
+		eq(n, 39)
+		eq(#CASES + #MODULE_CASES, 39)
 	end)
 end)

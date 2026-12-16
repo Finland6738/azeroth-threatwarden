@@ -78,6 +78,12 @@ local function offByPlayer(id)
 	end
 end
 local SIGNALS = { offInPage("signals"), offByPlayer("signals") }
+-- The controls of the Plateswarden card that draw from the threat on the plates: the player's own switch alone, not the
+-- plates turned off (their card's switch says that).
+local PLATE_THREAT = { offInPage("plateThreat"), function()
+	local FT = ns.FeatureToggles
+	return FT.Active() and not FT.Wanted("plateThreat")
+end }
 local REPORTS = { offInPage("reports"), offByPlayer("reports") }
 
 add({ "language" }, { { "WHY_OFF_FONT", fontMissing } })
@@ -88,7 +94,8 @@ add({ "hideDelay" }, { { "WHY_OFF_SHOW_MODE", windowStaysOpen } })
 add({ "viewFocus" }, { { "WHY_OFF_FOCUS", noOtherMobs } })
 add({ "viewStrip" }, { { "WHY_OFF_STRIP", noStrip } })
 add({ "mobWindowAuto" }, { { "WHY_OFF_MOBWINDOW", mobWindowOff } })
-add({ "platesAdvice" }, { COACH })
+add({ "platesRiskColour", "platesCompact", "platesCallIcons", "platesCallIconsWindow" }, { PLATE_THREAT })
+add({ "platesAdvice" }, { PLATE_THREAT, COACH })
 add({ "alertsWindow", "alertsVisual", "alertsSound", "alertsMobs" }, { { "WHY_OFF_ALERTS", alertsOff } })
 add({ "advEnabled" }, { COACH })
 add({ "sigOtherMob", "sigSpread", "sigDrop" }, { COACH, SIGNALS })

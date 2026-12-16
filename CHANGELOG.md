@@ -16,6 +16,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- M23.5: **the panel of the enemies near their aggro radius no longer stays behind after a fight.** Turning it (or
+  Vigilwarden) off in the middle of a fight made it transparent but never hid it, because the addon had stopped listening
+  for the end of the fight. It is hidden when the fight ends. This holds without the new *Features* page too.
 - M23.4: **with the recording turned off, the addon no longer keeps listening to the game for it.** `UNIT_DIED`,
   `PLAYER_DEAD`, `ENCOUNTER_START`, `ENCOUNTER_END` and `PLAYER_LOGOUT` stayed registered for the whole session although
   nothing was recorded; they are taken away when *Record fights* is turned off and back at once when it is turned on again.
@@ -34,6 +37,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Built behind switches (not in the next release)
 
+- M23.5: **the switches of Plateswarden and Vigilwarden on the *Features* page really turn things off** (still behind
+  `featuretoggles`, **off**), which completes the page: every one of its 39 switches now has a test that turns its
+  function off. New: *Your threat on the nameplates* keeps the addon's plates and takes away the badge, the percentage,
+  the advice and the call icons, with the five settings of the *Plateswarden* card that draw from them dimmed; the
+  tactical advice of the Coach, which reads the casts from those plates, stops with them. The distance questions to the
+  game stop when neither the enemies near their aggro radius nor the group distance is on, and the shared readings stop
+  when the plates or Vigilwarden were the only thing using them. With everything off, only ten game events stay registered
+  and nothing runs on a timer. With the page off everything is as in `v0.22.0`. Not verified in game.
 - M23.4b: **the switches of the Reports family on the *Features* page really turn things off** (still behind
   `featuretoggles`, **off**): the Reports tab, the *Aggro lost* card, the timeline, the replay, Analytics and the export.
   The tab, the pages, the cards, the links, the menu entries and the buttons of a function turned off are gone, an open

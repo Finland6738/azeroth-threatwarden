@@ -61,6 +61,7 @@ local Plates = {}
 ns.Plates, ns.modules.Plates = Plates, Plates
 
 local Compat = ns.Compat
+local Scanner = ns.ThreatScanner   -- the real one: demo mode puts an invented one in ns.ThreatScanner (Core/Demo.lua)
 -- The questions about the registry's own tokens (TOKEN_LIST and "player": never a token of an event), M14.6
 local Unit = Compat.OwnUnit
 local type, pairs, pcall = type, pairs, pcall
@@ -662,6 +663,10 @@ function Plates.Want(id, on)
 		return Plates.running   -- the switch is off, or the module is not loaded (ADR 0026)
 	end
 	Plates.consumers[id] = on and true or nil
+	-- The threat on the plates keeps the scanner's shared readings only while the plates are wanted (M23.5, SPEC-03 §8.5):
+	-- they follow the plates here, without a listener on `plates.enabled`, whose turn-on has no work to spare (§8.8), so
+	-- they are asked again when the plates go, and when they come back only if they had stopped.
+	if id == "plates" and Scanner and (not on or not Scanner.enabled) then Scanner.SyncReaders() end
 	return Plates.Refresh()
 end
 

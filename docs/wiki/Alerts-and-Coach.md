@@ -198,7 +198,8 @@ advice; the strip keeps one tip. The tooltip of an *aggro* advice for a healer o
 the tank may help it take the mob back*, with no distance and no direction.
 
 **It needs the Plateswarden plates that read threat.** Tactical advice looks at one mob at a time, and the addon can
-only follow a mob it can see on a plate; with the game's own nameplates, or with Plateswarden off, there is no tactical
+only follow a mob it can see on a plate; with the game's own nameplates, with Plateswarden off, or with *Your threat on
+the nameplates* turned off in the [[Features page|Settings#features]] *(not available yet)*, there is no tactical
 advice ([SPEC-09 Q105](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/SPEC-09-risks-open-questions.md)).
 
 ### What it cannot do, and why

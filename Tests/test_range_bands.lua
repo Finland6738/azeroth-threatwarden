@@ -578,3 +578,89 @@ describe("the cost and the switch (RB-09, ARC-06)", function()
 		Mock.ns.Features.rangebands = true
 	end)
 end)
+
+describe("with the Features page, only while the proximity or the group distance works (M23.5, SPEC-03 §8.5)", function()
+	local VIGIL = "account.settings.vigil."
+	local function with(M)
+		setup(M)
+		allItems(M)
+		M.features = { featuretoggles = true, rangebands = true, vigilwarden = true, proximity = true, groupdistance = true }
+	end
+	before_boot(with)
+
+	local function set(key, value) truthy(Mock.ns.Config:Set(VIGIL .. key, value), key) end
+	local function listened() return Mock.Listeners("SPELLS_CHANGED"), Mock.Listeners("PLAYER_TALENT_UPDATE") end
+	local function stopped(when)
+		falsy(RB().working, when)
+		deepEq({ listened() }, { 0, 0 }, "no event, " .. when)
+		isNil(next(RB().registered), when)
+		R().ClearLog()
+		deepEq(band(), { nil, nil, "off" }, when)
+		isNil(RB().FriendSpells(), when)
+		eq(#R().log, 0, "nothing asked, " .. when)
+	end
+	local function working(when)
+		truthy(RB().working, when)
+		deepEq({ listened() }, { 1, 1 }, "the events, " .. when)
+		truthy(band()[1], "a band, " .. when)
+	end
+
+	it("is stopped with both off: no event, no question, no book, and /atw debug says it", function()
+		stopped("at login")
+		eq(RB().stats.rebuilds, 0)
+		contains(table.concat(RB().DebugLines(), "\n"), "on, stopped (neither proximity nor group distance)")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("works with either of the two, and stops with the last one", function()
+		set("proximity.enabled", true)
+		working("the proximity")
+		set("group.enabled", true)
+		set("proximity.enabled", false)
+		working("the group distance")
+		set("group.enabled", false)
+		stopped("both off")
+		set("group.enabled", true)
+		working("back with the first")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("stops with Vigilwarden off and starts again with it", function()
+		set("proximity.enabled", true)
+		set("enabled", false)
+		stopped("Vigilwarden off")
+		set("enabled", true)
+		working("Vigilwarden on")
+	end)
+
+	it("builds its questions again when it starts: what changed while it was stopped counts", function()
+		set("proximity.enabled", true)
+		band()
+		local before = #RB().questions
+		set("proximity.enabled", false)
+		R().Learn(101, { max = 12 })   -- a range of its own
+		set("proximity.enabled", true)
+		band()
+		eq(#RB().questions, before + 1)
+	end)
+
+	it("is stopped without Vigilwarden's module, whatever is saved", function()
+		boot(function(M)
+			allItems(M)
+			M.features = { featuretoggles = true, rangebands = true, vigilwarden = true, proximity = true, groupdistance = true }
+			M.addons = { AzerothThreatwarden_Vigilwarden = false }
+		end)
+		set("proximity.enabled", true)
+		stopped("no module")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("without the page works as before, with both off", function()
+		boot(function(M)
+			allItems(M)
+			M.features = { rangebands = true }
+		end)
+		working("no page")
+		contains(table.concat(RB().DebugLines(), "\n"), "switch on ·")
+	end)
+end)

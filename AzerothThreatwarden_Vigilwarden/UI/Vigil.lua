@@ -13,6 +13,7 @@ local ns = mod and mod.ns   -- the core's private namespace (Module.lua)
 if not ns then return end   -- the core refused the module: nothing of it runs
 
 local Vigil = ns.Vigil
+local Scanner = ns.ThreatScanner   -- the real one: demo mode puts an invented one in ns.ThreatScanner (Core/Demo.lua)
 local type, ipairs = type, ipairs
 
 local View = {}
@@ -32,13 +33,17 @@ end
 
 -- Reads the switches and the settings again: starts and stops the parts that changed. Returns whether the module works.
 function View.Refresh()
+	local moved = false
 	for _, entry in ipairs(parts) do
 		local want = enabled and Vigil.PartOn(entry.id)
 		if want ~= entry.running then
-			entry.running = want
+			entry.running, moved = want, true
 			if want then entry.part.Start() else entry.part.Stop() end
 		end
 	end
+	-- The label near the cursor keeps the scanner's shared readings only while it works (M23.5, SPEC-03 §8.5, FT-10); the
+	-- scanner does not listen to `vigil.enabled`, so they are asked again when a part starts or stops.
+	if moved and Scanner then Scanner.SyncReaders() end
 	return View.Active()
 end
 

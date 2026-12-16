@@ -27,6 +27,11 @@
 -- most ASK calls. They are rebuilt out of combat at the first band asked after PLAYER_ENTERING_WORLD, SPELLS_CHANGED or
 -- PLAYER_TALENT_UPDATE, which only mark them; RANGE_BOOK_CHANGED() says when they differ from before.
 --
+-- With the Features page (the switch `featuretoggles`, M23.5, SPEC-03 §8.5, FT-10) the bands work only while the
+-- proximity (`near`) or the group distance (`group`) does, Vigilwarden off included: with neither, no event is
+-- registered, Band answers "off", FriendSpells nil, and nothing is asked. It starts again with the first of the two, its
+-- questions built again. Without the page, as before: the switch alone. Bus: listens CONFIG_LOADED and CONFIG_CHANGED.
+--
 -- In combat no item and no interaction question reaches the game, about any unit (RB-05, SPEC-09 Q148): Compat refuses
 -- them. No name and no GUID is read, kept, put on the Bus or in /atw debug (RB-08).
 --
@@ -91,6 +96,7 @@ RangeBands.questions = {}
 RangeBands.friendly = {}   -- the questions about a friend, built only when a friend's band is asked (M22.4)
 RangeBands.last = { spell = 0, item = 0, interact = 0 }
 RangeBands.enabled = false
+RangeBands.working = false   -- enabled and, with the Features page, needed by `near` or `group`
 RangeBands.registered = {}   -- game event -> true while registered
 
 local SOURCES = { "spell", "item", "interact" }
@@ -239,11 +245,12 @@ local function rebuildFriendly()
 end
 
 local function friendlyQuestions()
-	if friendlyDirty then rebuildFriendly() end
+	if friendlyDirty and RangeBands.working then rebuildFriendly() end
 	return RangeBands.friendly
 end
 
 function RangeBands.FriendSpells()
+	if not RangeBands.working then return nil end   -- stopped: nothing is read and nothing can be said
 	for _, q in ipairs(friendlyQuestions()) do
 		while q do
 			if q.source == "spell" then return true end
@@ -309,7 +316,7 @@ end
 
 function RangeBands.Band(unit, friend)
 	last.spell, last.item, last.interact = 0, 0, 0
-	if not on() then return nil, nil, "off" end
+	if not on() or not RangeBands.working then return nil, nil, "off" end
 	local list = questions
 	if friend then
 		list = friendlyQuestions()
@@ -396,21 +403,63 @@ local function onEvent()
 end
 RangeBands.OnEvent = onEvent
 
+-- The functions that need the bands (SPEC-03 §8.5), and their answer kept (FeatureToggles.Follow, made at PLAYER_LOGIN;
+-- FeatureToggles loads after this file).
+RangeBands.USERS = { "near", "group" }
+local follow = nil
+
+local function setEvents(working)
+	if working and not RangeBands.RegisterEvent then
+		local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
+		if not AceEvent then return end
+		AceEvent:Embed(RangeBands)
+	end
+	for _, event in ipairs(RangeBands.EVENTS) do
+		if working and not RangeBands.registered[event] then
+			if pcall(RangeBands.RegisterEvent, RangeBands, event, onEvent) then RangeBands.registered[event] = true end
+		elseif not working and RangeBands.registered[event] then
+			pcall(RangeBands.UnregisterEvent, RangeBands, event)
+			RangeBands.registered[event] = nil
+		end
+	end
+end
+
+-- Starts or stops to match what the player has on (never in a tick). Returns whether the bands work.
+function RangeBands.Refresh()
+	if not RangeBands.enabled then return false end
+	local working = true
+	local FT = ns.FeatureToggles
+	if FT and FT.Active() then
+		follow = follow or FT.Follow(RangeBands.USERS)
+		follow:Read()
+		working = follow.on
+	end
+	if working ~= RangeBands.working then
+		RangeBands.working = working
+		-- what changed while nothing was heard: the questions are built again at the first band
+		if working then dirty, friendlyDirty = true, true end
+		setEvents(working)
+	end
+	return working
+end
+
 -- PLAYER_LOGIN (Core/Init.lua). Nothing with the switch off (RB-09): no event, no question, no section.
 function RangeBands.Enable()
 	if RangeBands.enabled or not on() then return false end
 	RangeBands.enabled = true
-	local AceEvent = LibStub and LibStub("AceEvent-3.0", true)
-	if AceEvent then
-		AceEvent:Embed(RangeBands)
-		for _, event in ipairs(RangeBands.EVENTS) do
-			if pcall(RangeBands.RegisterEvent, RangeBands, event, onEvent) then RangeBands.registered[event] = true end
-		end
-	end
+	RangeBands.Refresh()
 	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Range bands", RangeBands.DebugLines) end
 	return true
 end
 if ns.OnEnable then ns.OnEnable(RangeBands.Enable) end
+
+-- Listened from the start, before the views of the settings: they ask FriendSpells when they draw.
+if ns.Bus then
+	ns.Bus.On("CONFIG_LOADED", function() RangeBands.Refresh() end)
+	ns.Bus.On("CONFIG_CHANGED", function(path)
+		if follow and follow:Concerns(path) then RangeBands.Refresh() end
+	end)
+end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- /atw debug, section *Range bands*: the questions, the band of the target, the answers per source; never a name
@@ -438,7 +487,8 @@ function RangeBands.DebugLines()
 		ranges[i] = describe(q)
 	end
 	local lines = {
-		("Range bands: switch %s · capability %s · combat questions %s"):format(on() and "on" or "off",
+		("Range bands: switch %s · capability %s · combat questions %s"):format(on() and (RangeBands.working and "on"
+			or "on, stopped (neither proximity nor group distance)") or "off",
 			(Compat.Capability("ranges")), Range.InCombat() and "refused" or "allowed"),
 		("questions: spell %d, item %d, interact %d%s%s"):format(n.spell, n.item, n.interact,
 			bookReason and (" · spell book " .. bookReason) or "", dirty and " · to be built again" or ""),

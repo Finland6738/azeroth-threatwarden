@@ -145,6 +145,10 @@ il gioco. Le precisazioni di M21.3 sono segnate come tali.
   evento **segna** soltanto; si ricostruisce alla prima fascia chiesta **fuori dal combattimento**, una volta, e
   `RANGE_BOOK_CHANGED` lo dice. In combattimento si tengono le domande di prima.
 
+**Quando si ferma** (M23.5, [SPEC-03 §8.5](SPEC-03-threat-monitor-ui.md#85-spenta-vuol-dire-spenta), solo con
+`featuretoggles`): con né la vicinanza né la distanza del gruppo accese (Vigilwarden spento o non caricato compreso) le
+domande non lavorano: nessun evento, `Band` risponde `off`, `FriendSpells` `nil`. Ripartendo, le domande si ricostruiscono.
+
 ### 2.3 La tabella degli oggetti e delle interazioni
 
 **Fonte**: LibRangeCheck-3.0 (<https://github.com/WeakAuras/LibRangeCheck-3.0>, versione minore 39, ramo `isEra or

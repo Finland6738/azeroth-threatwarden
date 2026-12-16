@@ -269,3 +269,22 @@ describe("the core without Vigilwarden (unticked in the AddOns list)", function(
 		falsy(V().PartOn("flash"))
 	end)
 end)
+
+describe("the shared readings and the parts (M23.5, SPEC-03 §8.5)", function()
+	before_boot(function(M) M.features = { vigilwarden = true, cursorthreat = true, featuretoggles = true } end)
+
+	it("asks the scanner again when a part starts or stops, and only then", function()
+		local asked = 0
+		local plain = Mock.ns.ThreatScanner.SyncReaders
+		Mock.ns.ThreatScanner.SyncReaders = function(...) asked = asked + 1 return plain(...) end
+		set("cursor.size", 14)
+		eq(asked, 0, "nothing started or stopped")
+		set("cursor.enabled", true)
+		truthy(asked >= 1)
+		asked = 0
+		set("enabled", false)
+		truthy(asked >= 1, "every part stopped")
+		Mock.ns.ThreatScanner.SyncReaders = plain
+		eq(#Mock.errors, 0)
+	end)
+end)

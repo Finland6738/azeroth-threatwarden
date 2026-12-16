@@ -521,6 +521,7 @@ function ThreatScanner.Needed()
 	if FT and not readers then
 		readers = FT.Follow(ThreatScanner.READERS)
 		-- the module of the plates and Vigilwarden say what they need with Want: their own switches are not listened to here
+		-- (Plates.Want and Vigilwarden's view ask again when the plates or a part of the module stop or start, M23.5)
 		readers.paths["account.settings.plates.enabled"] = nil
 		readers.paths["account.settings.vigil.enabled"] = nil
 	end

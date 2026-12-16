@@ -296,3 +296,41 @@ describe("on and off with the module loaded (SPEC-10 §4.4)", function()
 		eq(#Mock.errors, 0)
 	end)
 end)
+
+describe("the player's switch *Your threat on the nameplates* (M23.5, SPEC-03 §8.5)", function()
+	local KEY = "account.settings.features.plateThreat"
+	before_boot(function(M)
+		world(M)
+		M.features = { plates = true, platethreat = true, featuretoggles = true }
+	end)
+
+	it("off keeps our plates and reads nothing for them, saying why; the choice stays through /reload", function()
+		local a = show("nameplate1", "orc")
+		truthy(Mock.ns.Config:Set(KEY, false))
+		truthy(V().Active())
+		eq(alphaOf(a), 0, "our plate is still drawn")
+		local pull = Fight.new{ player = { class = "MAGE", role = "DAMAGER" }, mobs = { { key = "boss", tokens = { "target" } } } }
+		pull:start():threat("boss", "player", 500)
+		Mock.Advance(2)
+		local PT = Mock.ns.PlateThreat
+		falsy(PT.active)
+		eq(PT.Gate(), "features")
+		eq(PT.stats.reads, 0)
+		isNil(Mock.ns.ThreatScanner.consumers.plates)
+		falsy(Mock.ns.Scheduler.IsRunning(PT.TICK))
+		contains(Mock.ns.Diagnostics.Report(), "plate threat: off (features)")
+		Mock.Reload()
+		eq(Mock.ns.PlateThreat.Gate(), "features")
+		truthy(Mock.ns.Config:Set(KEY, true))
+		truthy(Mock.ns.PlateThreat.Gate() ~= "features")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("does not count without the Features page", function()
+		boot(function(M)
+			M.features = { plates = true, platethreat = true }
+		end)
+		truthy(Mock.ns.Config:Set(KEY, false))
+		truthy(Mock.ns.PlateThreat.Gate() ~= "features")
+	end)
+end)

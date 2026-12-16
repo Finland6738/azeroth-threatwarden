@@ -7,6 +7,9 @@
 [[Plateswarden|Plateswarden]]: whoever does not want them unticks one line in the game's *AddOns* list, and none of them
 exists.
 
+*(Not available yet: from `v0.23.0`.)* The [[Features page|Settings#features]] has a switch for each comfort. A comfort
+turned off runs nothing and shows nothing, and comes back at once without a reload.
+
 ## What it gives you
 
 Eight comforts, and a ninth coming in `v0.23.0`, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:

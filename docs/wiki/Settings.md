@@ -456,9 +456,7 @@ the Plateswarden plates that read threat.
 ## Features
 
 > **Not available yet.** The page is switched off in the released versions, so you do not see it. It arrives with
-> `v0.23.0`. What each switch stops is built step by step and is described below; so far the monitor, the alerts, the
-> Coach and its signals, the announcement, the recording, the other mobs, the reports and their parts have it. The
-> nameplates and Vigilwarden are still to come.
+> `v0.23.0`. What each switch stops is described below. None of it has been tried in the game.
 
 A page between *Settings* and *Info*, in the same window, with **one on/off switch for each of the 39 functions** the
 addon has, in seven cards: *Monitor and alerts*, *Coach and advice*, *Crowd control announcement*, *Recording and
@@ -517,6 +515,17 @@ off. Turned on again it works at once, also in a fight, with no reload. A few ca
   are also out of the replay, the export and the comparison.
 - The marks on the raid frames come back **at the end of the fight** if you turn them on, or the window, in the middle of
   one, because the game does not let the addon read where its frames are during a fight.
+- ***Enemy nameplates* off** (Plateswarden) gives you the game's own nameplates back at once, in a fight too.
+  ***Your threat on the nameplates* off** keeps the addon's plates and takes away the badge, the percentage, the advice
+  above the name and the call icons; on the *Plateswarden* card the five settings that draw from it are dimmed with *Off
+  in the Features page: Your threat on the nameplates.* The [[tactical advice|Alerts-and-Coach#the-coach-on-the-plates]]
+  of the Coach stops too, because it reads the enemies' casts from the plates that read threat.
+- **Vigilwarden's comforts** stop one by one, or all together with *Use Vigilwarden*. When neither the enemies near their
+  aggro radius nor the distance of group members is on, the addon asks the game no range question at all. Two things wait
+  for the end of a fight: the buttons of *click a row to target the enemy* (the game does not let them be changed in
+  combat; it hides them then anyway), and the distance labels of group members turned on in the middle of one.
+- With **everything** off, the addon keeps only the handful of game events it needs to load, to notice a fight and the
+  group, and to redraw at a change of the screen size; nothing runs on a timer.
 
 ## Recording
 

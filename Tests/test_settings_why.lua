@@ -4,7 +4,8 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 95      -- 54, since M23.3 the 39 switches of the Features page and its button, since M23.4b the notice
+local CONTROLS = 99      -- 54, since M23.3 the 39 switches of the Features page and its button, since M23.4b the notice,
+                         -- since M23.5 four of the Plateswarden card that draw from the threat on the plates
 
 before_boot(function(M) M.before21 = true end)
 

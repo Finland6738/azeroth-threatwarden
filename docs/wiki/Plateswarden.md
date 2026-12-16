@@ -141,6 +141,8 @@ Vigilwarden and its proximity on; the card says which one is off.
 - Turn the **enemy nameplates** on with the game's key: the addon never changes that option itself.
 - In [[Settings|Settings#plateswarden]], the *Plateswarden* card turns the plates on or off at once and sets the cast
   bar, the size and the level. The same with `/atw pw`, `/atw pw on` and `/atw pw off` ([[Commands|Commands]]).
+- *(Not available yet: from `v0.23.0`.)* The [[Features page|Settings#features]] can turn off the plates, or only *Your
+  threat on the nameplates*: the plates stay, without badge, percentage, advice and call icons.
 - Plateswarden is a separate addon, *Azeroth Threatwarden: Plateswarden* in the game's *AddOns* list: untick it and
   type `/reload` to be without it ([[Installation|Installation#the-second-folder-plateswarden]]). Your settings stay
   saved.

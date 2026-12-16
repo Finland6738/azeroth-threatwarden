@@ -20,7 +20,8 @@ choice is saved where that feature's settings already are (the role profile, the
 *State (2026-12-15): specified (M23.1), after [M24](M24-cc-announcement-and-pool-alert.md), which is complete. The data and the
 keys (M23.2) and the *Features* page (M23.3) are built, switched off; the page answers the keyboard (M23.3b); the switches of
 the Monitor window, the alerts, the Coach, the announcement, the recording and the other mobs stop what they should (M23.4);
-those of the Reports family too (M23.4b); the two modules (M23.5) do not yet.*
+those of the Reports family (M23.4b) and of the two modules (M23.5) too: every switch has its off test. Next: the in-game
+checklist (M23.6).*
 
 > **Not the developer switches.** `Core/Features.lua` stays the developer's gate for unfinished work (ADR 0014): a
 > feature switched off there is **not available**, and its switch on the page is disabled with the reason (*Not
@@ -206,9 +207,16 @@ has 1 100 instructions left: no step adds work to it. Before shipping, every ste
   is on; a test for each of the sixteen features of the two modules, the pool alert of M24 included, with the game's plates
   given back at once when the plates are turned off; a module not loaded; then the case *everything off*.
 - Done when:
-  - [ ] For every module feature, off means no events, no frames, no ticks and no writes; the game's plates come back at once.
-  - [ ] With every feature off, the 10 game events of SPEC-03 §8.5 and no tick (20 events today); turning the plates on still
+  - [x] For every module feature, off means no events, no frames, no ticks and no writes; the game's plates come back at once.
+  - [x] With every feature off, the 10 game events of SPEC-03 §8.5 and no tick (20 events today); turning the plates on still
     within 440 000; *Reset settings* at most 840 000.
+- *Done (2026-12-16):* the sixteen functions of the two modules stop and start again, each with a test (out of a fight, in
+  one and after it; back in the same fight; nothing written), so the 39 rows of SPEC-03 §8.2 all have their off test. The new
+  key `plateThreat` is kept and read only in the gate of `PlateThreat` (the five controls of the card dimmed; the strip's
+  tactical advice goes with the plates' facts). `RangeBands` stops without `near` and `group`; the shared readers are asked
+  again when the plates or a part of Vigilwarden stop. Everything off: 10 events, no tick, with or without the modules.
+  Fixed a defect of `v0.21.0`: the near-enemies panel turned off in a fight stayed shown, transparent, afterwards. Turning
+  the plates on 439 000 of 440 000, *Reset settings* at most 793 000. Nothing tried in the game.
 - Tests: additions to `test_feature_off.lua`, `test_plates_module.lua`, `test_vigil_module.lua`, `test_range_bands.lua`.
 - Real client: the plates and Vigilwarden's parts turned off and on, in and out of combat; the memory and CPU of a
   mostly-off addon.

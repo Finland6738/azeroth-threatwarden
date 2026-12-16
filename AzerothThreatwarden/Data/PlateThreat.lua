@@ -48,8 +48,11 @@
 -- rules Y1 (a humanoid that may flee) and Y3 (a mob on the pet) on its own mob, also while it is SAFE or has no state
 -- (like the tactical rules): `c.flee` and `c.onPet` come from Data/CoachSigns.lua for the plate's key and token; Y2 never
 -- (it does not say which mob). The strip's tip does not replace the plate's own sign (the plate judges itself).
--- Active (SPEC-10 §15.8) only while the switches `platethreat` and `plates` are on, the module is loaded
--- (Plates.Module() == "loaded"), Plateswarden works (the registry's consumer "plates") and the player is in combat.
+-- Active (SPEC-10 §15.8) only while the switches `platethreat` and `plates` are on, the player has *Your threat on the
+-- nameplates* on in the Features page (M23.5, SPEC-03 §8.5: the key `settings.features.plateThreat`, read in the gate and
+-- never per plate; without that page it does not count), the module is loaded (Plates.Module() == "loaded"), Plateswarden
+-- works (the registry's consumer "plates") and the player is in combat. Off, the plates stay: only the tick, the scanner's
+-- consumer, the badge, the number, the advice and the call icons go.
 -- Only then are GUIDs asked, the scanner wanted (ThreatScanner.Want("plates", true): the monitored mob is read with the
 -- window closed, Q81), UNIT_THREAT_LIST_UPDATE registered (it only marks a plate) and the tick "platethreat" run.
 -- Otherwise nothing is read, asked or registered (PT-07, PT-10).
@@ -92,12 +95,12 @@ PlateThreat.SOURCES = { "monitor", "tracker", "own", "none" }
 PlateThreat.STATES = { "DANGER", "WARNING", "SAFE", "UNKNOWN" }
 PlateThreat.BUS_EVENTS = { "COMBAT_STARTED", "COMBAT_ENDED", "PLATE_ADDED", "PLATE_REMOVED", "PLATE_CHANGED",
 	"TARGET_CHANGED", "THREAT_UPDATED", "MOBS_UPDATED", "CONFIG_CHANGED", "COACH_TIP", "ABILITY_BOOK_CHANGED",
-	"ABILITY_TOOL_CHECKED", "DEMO_CHANGED", "COACH_SIGN_CHANGED" }
+	"ABILITY_TOOL_CHECKED", "DEMO_CHANGED", "COACH_SIGN_CHANGED", "CONFIG_LOADED" }
 
 PlateThreat.enabled = false   -- the Bus listeners are there (the switches were on at PLAYER_LOGIN)
 PlateThreat.active = false    -- reading (§15.8)
-PlateThreat.why = "switch"    -- why it is not active: "switch", "module missing", "module version", "plates off",
-                              -- "not in combat"; nil while active
+PlateThreat.why = "switch"    -- why it is not active: "switch", "features", "module missing", "module version",
+                              -- "plates off", "not in combat"; nil while active
 PlateThreat.inCombat = false
 PlateThreat.registered = false   -- UNIT_THREAT_LIST_UPDATE is registered
 
@@ -138,6 +141,15 @@ local function switchOn()
 	return Features ~= nil and Features.PlateThreat ~= nil and Features.PlateThreat()
 end
 PlateThreat.On = switchOn
+
+-- The player's choice of the Features page (M23.5), kept: asked at PLAYER_LOGIN, CONFIG_LOADED and when it changes, never
+-- in a tick. Without the page (the switch `featuretoggles`) it does not count.
+local CHOICE_PATH = "account.settings.features.plateThreat"
+local wanted = true
+local function readChoice()
+	local FT = ns.FeatureToggles
+	wanted = FT == nil or not FT.Active() or FT.Wanted("plateThreat")
+end
 
 local function whole(v)
 	if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then return false end
@@ -978,6 +990,7 @@ end
 -- Why the threat on the plates does not read now, or nil.
 local function gate()
 	if not switchOn() then return "switch" end
+	if not wanted then return "features" end
 	local P = ns.Plates
 	local module = P and P.Module() or "missing"
 	if module ~= "loaded" then return "module " .. module end
@@ -1138,10 +1151,15 @@ local bus = {
 	MOBS_UPDATED = function()
 		if PlateThreat.active then pass("tracker") end
 	end,
+	CONFIG_LOADED = function()
+		readChoice()
+		PlateThreat.Refresh()
+	end,
 	CONFIG_CHANGED = function(path)
 		if type(path) ~= "string" then return end
+		if path == CHOICE_PATH or path == "account.settings" then readChoice() end
 		if path == "account.settings" or path:find("^account%.settings%.plates") or path:find("^account%.settings%.coach")
-			or path:find("^account%.settings%.advice") or path:find("^account%.settings%.tactics") then
+			or path:find("^account%.settings%.advice") or path:find("^account%.settings%.tactics") or path == CHOICE_PATH then
 			PlateThreat.Refresh()
 			readAdviceSetting()
 			if PlateThreat.active then
@@ -1204,6 +1222,7 @@ function PlateThreat.Enable()
 	for _, event in ipairs(PlateThreat.BUS_EVENTS) do ns.Bus.On(event, bus[event]) end
 	if ns.Features.Tactics and ns.Features.Tactics() then ns.Bus.On("TACTIC_CHANGED", bus.TACTIC_CHANGED) end   -- TA-13
 	PlateThreat.inCombat = ns.addon ~= nil and ns.addon.inCombat == true
+	readChoice()
 	PlateThreat.Refresh()
 	return true
 end

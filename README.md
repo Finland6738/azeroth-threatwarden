@@ -197,7 +197,7 @@ to enemies built from the game's range answers
 ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Milestones M1 to M22 are built
 and released, and the M0 probe is written. Next on the roadmap is `v0.23.0`: a chat message to your
 group when you are crowd controlled and an alert for damaging ground pools (M24, both off by default; both are built and switched off), then a
-Settings switch for every feature (M23, built and switched off up to the core's functions; the reports and the two modules follow); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
+Settings switch for every feature (M23, built and switched off, what every switch stops included; its in-game checklist follows); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
 [changelog](CHANGELOG.md).
 
 > [!WARNING]

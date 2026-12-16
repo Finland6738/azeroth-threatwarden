@@ -743,9 +743,17 @@ local BUS = {
 	CONFIG_CHANGED = configChanged,
 }
 
+-- A panel stopped in a fight could only be made transparent (PX-04), and its listener of the fight's end is gone with
+-- the others: this one hides it then (M23.5, SPEC-03 §8.5: a function off shows no frame).
+local function hideLater()
+	ns.Bus.Off("COMBAT_ENDED", hideLater)
+	if not running then hide() end
+end
+
 function Panel.Start()
 	if running then return end
 	running = true
+	ns.Bus.Off("COMBAT_ENDED", hideLater)
 	scaleSeen = get("char.ui.scale") or 1
 	for event, fn in pairs(BUS) do ns.Bus.On(event, fn) end
 	-- another consumer may have the data read already, with nothing new to say: drawn on the next frame, never inside
@@ -762,6 +770,7 @@ function Panel.Stop()
 	for unit in pairs(memory) do memory[unit] = nil end
 	slots = 0
 	hide()
+	if frame and frame:IsShown() then ns.Bus.On("COMBAT_ENDED", hideLater) end
 end
 
 -- Words and counts only (SPEC-11 §3.7): never a name, a token or a value of a mob.

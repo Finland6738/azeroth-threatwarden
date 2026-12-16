@@ -1085,8 +1085,10 @@ end
 -- The *Call icons* of the card: where they show, the glossary and the reason when there is none.
 local function buildCallIcons(view, f, card)
 	f.platesCallIcons = switch(view, card, PLATES .. "callIcons", L["PLATES_CALL_ICONS"])
+	View.Disables("platesCallIcons", f.platesCallIcons.control, f.platesCallIcons)
 	View.CardText(card, "Small", "text-3", L["PLATES_CALL_ICONS_NOTE"], 2)
 	f.platesCallIconsWindow = switch(view, card, PLATES .. "callIconsWindow", L["PLATES_CALL_ICONS_WINDOW"])
+	View.Disables("platesCallIconsWindow", f.platesCallIconsWindow.control, f.platesCallIconsWindow)
 	View.CardText(card, "Small", "text-3", L["PLATES_CALL_ICONS_WINDOW_NOTE"], 2)
 	View.CardText(card, "BodyMedium", "text-1", L["PLATES_CALL_GLOSSARY"], 12)
 	f.platesGlossary = glossary(card)
@@ -1147,8 +1149,10 @@ local function buildPlates(view, f, page)
 	f.platesLevel = switch(view, card, PLATES .. "level", L["PLATES_LEVEL"])
 	if ns.Features.PlateThreat() then
 		f.platesRiskColour = switch(view, card, PLATES .. "riskColour", L["PLATES_RISK_COLOUR"])
+		View.Disables("platesRiskColour", f.platesRiskColour.control, f.platesRiskColour)
 		View.CardText(card, "Small", "text-3", L["PLATES_RISK_COLOUR_NOTE"], 2)
 		f.platesCompact = switch(view, card, PLATES .. "compact", L["PLATES_COMPACT"])
+		View.Disables("platesCompact", f.platesCompact.control, f.platesCompact)
 		View.CardText(card, "Small", "text-3", L["PLATES_COMPACT_NOTE"], 2)
 		f.platesAdvice = switch(view, card, PLATES .. "advice", L["PLATES_ADVICE"])
 		View.Disables("platesAdvice", f.platesAdvice.control, f.platesAdvice)
@@ -1174,19 +1178,27 @@ local function refreshPlates(f)
 	f.platesCast.control:SetOn(value("cast") == true, true)
 	f.platesSize.control:Select(value("size"))
 	f.platesLevel.control:SetOn(value("level") == true, true)
+	-- *Your threat on the nameplates* off in the Features page (M23.5, SPEC-03 §8.5): the five controls that draw from it
+	-- stay, inactive, with their saved choice.
+	local FT = ns.FeatureToggles
+	local threat = not (FT and FT.Active() and not FT.Wanted("plateThreat"))
 	if f.platesRiskColour then
 		f.platesRiskColour.control:SetOn(value("riskColour") == true, true)
+		f.platesRiskColour.control:SetEnabled(threat)
 		f.platesCompact.control:SetOn(value("compact") == true, true)
+		f.platesCompact.control:SetEnabled(threat)
 		local coach = coachOn() and get("account.settings.coach.enabled") ~= false
 		f.platesAdvice.control:SetOn(value("advice") == true, true)
-		f.platesAdvice.control:SetEnabled(coach)
+		f.platesAdvice.control:SetEnabled(coach and threat)
 		f.platesNeedsCoach:SetShown(not coach)
 	end
 	if f.platesCallIcons then
 		local onPlates, inWindow = value("callIcons") == true, value("callIconsWindow") == true
 		f.platesCallIcons.control:SetOn(onPlates, true)
+		f.platesCallIcons.control:SetEnabled(threat)
 		f.platesCallIconsWindow.control:SetOn(inWindow, true)
-		local why = (onPlates or inWindow) and CALL_WHY[ns.CallIcons.Why()] or nil
+		f.platesCallIconsWindow.control:SetEnabled(threat)
+		local why = threat and (onPlates or inWindow) and CALL_WHY[ns.CallIcons.Why()] or nil
 		f.platesCallWhy:SetText(why and L[why] or "")
 		f.platesCallWhy:SetShown(why ~= nil)
 	end

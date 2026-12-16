@@ -246,6 +246,11 @@ toccato in qualsiasi altro modo.
   consumatore `plates` e non tocca nulla del gioco. Rimetterlo è la spunta e un `/reload` (o un nuovo login), come per
   ogni addon.
 
+**Le funzioni del giocatore** (M23.5, [SPEC-03 §8.5](SPEC-03-threat-monitor-ui.md#85-spenta-vuol-dire-spenta), dietro
+`featuretoggles`): spegnere le targhe restituisce subito quelle del gioco, come sopra, e con esse si fermano le letture
+condivise se le teneva accese solo la threat sulle targhe. *La tua threat sulle targhe* (`features.plateThreat`) spegne
+badge, numero, consiglio e icone di chiamata e lascia le targhe.
+
 ### 4.5 Il modulo *Plateswarden* (M14.6b, [ADR 0026](../adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md))
 
 Decisione del proprietario del 2026-12-03: la parte delle targhe è **modulare ed escludibile dalla lista AddOns**; se è
