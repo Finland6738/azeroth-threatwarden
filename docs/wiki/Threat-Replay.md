@@ -27,7 +27,7 @@ has not been run in the game yet ([all previews](https://github.com/Finland6738/
 
 ## Opening it
 
-The replay can be turned off in the [[Features page|Settings#features]] *(not available yet: it arrives with `v0.23.0`)*,
+The replay can be turned off in the [[Features page|Settings#features]],
 by its own switch or by those of the timeline and the reports: an open replay then closes and `/atw replay` says which one
 is off.
 

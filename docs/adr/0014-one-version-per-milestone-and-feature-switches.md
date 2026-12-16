@@ -205,3 +205,11 @@ The owner approved two more functions, the crowd control announcement and the gr
 Both switches are off on `main` until **M23.R** turns them on together with `featuretoggles`
 ([SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md)); both options stay off in the player's settings. The in-game
 checks still run on `v0.23.0`.
+
+## Update 2026-12-16: `v0.23.0` released
+
+M23.R released `v0.23.0` with M23 and M24. On, with those of `v0.22.0`: `featuretoggles`, `ccannounce` and `poolalert`
+(the proposed answer of [SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md), not yet confirmed); the announcement
+and the pool alert are off in the player's settings, and nothing turns them on. Off: `coachflee` (until P16),
+`timetopull` and `preaggro` (until `v1.0.0`). Nothing of this version has been tried in the game: every checklist and
+the probe run on it, and `v1.0.0` is planned with the owner after them.

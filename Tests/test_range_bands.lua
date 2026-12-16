@@ -9,7 +9,9 @@ local function RB() return Mock.ns.RangeBands end
 local function R() return Mock.ranges end
 
 local function setup(M)
-	M.features = { rangebands = true }
+	-- without the player's switches: with them the bands stop while neither the proximity nor the group distance is on
+	-- (the describe on the *Features* page, below)
+	M.features = { rangebands = true, featuretoggles = false }
 	M.units.Add("orc", { hostile = true, distance = 13, name = "Grimtotem" })
 	M.units.SetToken("target", "orc")
 end
@@ -658,7 +660,7 @@ describe("with the Features page, only while the proximity or the group distance
 	it("without the page works as before, with both off", function()
 		boot(function(M)
 			allItems(M)
-			M.features = { rangebands = true }
+			M.features = { rangebands = true, featuretoggles = false }
 		end)
 		working("no page")
 		contains(table.concat(RB().DebugLines(), "\n"), "switch on ·")

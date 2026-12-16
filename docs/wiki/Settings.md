@@ -16,8 +16,8 @@ saved as you make it. It applies **at once**, except the font (complete after yo
 | [Monitor](#monitor), [Dungeon Focus](#dungeon-focus), [Heatmap](#heatmap) | thresholds, reading rate, order, other mobs, tints |
 | [Plateswarden](#plateswarden) | the addon's nameplates, threat on them, advice and call icons |
 | [Alerts](#alerts), [Signals](#signals), [Advice](#advice) | warnings, sounds, the Coach and its tips |
-| [Crowd control announcement](#crowd-control-announcement) | a chat message to your group (not available yet) |
-| [Features](#features) | one switch for each function of the addon (not available yet) |
+| [Crowd control announcement](#crowd-control-announcement) | a chat message to your group, off until you turn it on |
+| [Features](#features) | one switch for each function of the addon |
 | [Recording](#recording), [Reset](#reset) | what is recorded, limits, and going back to the defaults |
 
 ## The Settings window
@@ -324,11 +324,8 @@ When the module is unticked in the game's *AddOns* list, the card only says how 
 | Height on the screen | how far below the middle that arc stands | -320 to -80 | -180 |
 | Distance band of group members | a [label on the game's group frames](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-distance-of-group-members) | on / off | off |
 | Also as damage dealer | the labels for that role too; without it, healers and tanks only | on / off | off |
-| Alert: damage under your feet | a [visual alert](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-alert-for-damage-under-your-feet) when hits of one magic school follow one another, a guess (not available yet) | on / off | off |
+| Alert: damage under your feet | a [visual alert](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-alert-for-damage-under-your-feet) when hits of one magic school follow one another, a guess | on / off | off |
 | Size | how big the alert's window is | Small, Medium, Large | Medium |
-
-> **Not available yet.** The last two rows, and the buttons below, are switched off in the released versions. They arrive
-> with `v0.23.0`, off by default.
 
 Below the size, two buttons move the alert's window: *Move the window* (then *Lock here*) and *Starting position*. Both are
 greyed out while the alert is off and during a fight; *Move the window* also while Vigilwarden is off. When the game hides
@@ -386,9 +383,6 @@ Threat Coach off the switches stay visible but inactive. The note under them say
 combat log or name abilities are not available. The profile's *Reset to preset* puts all three back on.
 
 ## Crowd control announcement
-
-> **Not available yet.** The card is switched off in the released versions, so you do not see it. It arrives with
-> `v0.23.0`, and the announcement stays off until you turn it on.
 
 This is the one option of the addon that writes where **other players read**. With it on, each crowd control (stun,
 fear, root and the like) you suffer gives one chat message, under your name. The setting is for the whole account, not
@@ -455,8 +449,7 @@ the Plateswarden plates that read threat.
 
 ## Features
 
-> **Not available yet.** The page is switched off in the released versions, so you do not see it. It arrives with
-> `v0.23.0`. What each switch stops is described below. None of it has been tried in the game.
+> What each switch stops is described below. None of it has been tried in the game.
 
 A page between *Settings* and *Info*, in the same window, with **one on/off switch for each of the 39 functions** the
 addon has, in seven cards: *Monitor and alerts*, *Coach and advice*, *Crowd control announcement*, *Recording and

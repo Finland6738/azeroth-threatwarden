@@ -241,6 +241,7 @@ end)
 describe("the friendly questions (SPEC-11 §12.3)", function()
 	before_boot(function(M)
 		setup(M)
+		M.features.featuretoggles = false      -- the hostile bands are asked with the panel's setting off
 		M.instance.Set({ type = "party" })
 		M.ranges.Learn(133, { min = 0, max = 35, harmful = true, helpful = false })
 	end)

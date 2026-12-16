@@ -25,8 +25,8 @@
 -- CONFIG_LOADED, as it does for its own settings. Nothing listens here: turning the nameplates on has no work to spare
 -- (SPEC-03 §8.8).
 --
--- The switch `featuretoggles` is off until M23.R: then the twelve new keys exist and do not count (IsOn answers as if they
--- were on), Set and TurnOnStandard refuse and there is no section of /atw debug.
+-- The switch `featuretoggles` is on since v0.23.0 (M23.R). While it is off the twelve new keys exist and do not count
+-- (IsOn answers as if they were on), Set and TurnOnStandard refuse and there is no section of /atw debug.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}

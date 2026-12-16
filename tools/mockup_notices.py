@@ -162,22 +162,22 @@ def vigil_pool(theme):
 THEMES = ["nebula", "aurora", "warden"]
 NOTICE_KINDS = [
     ("settings-announce", settings_announce, THEMES,
-     "The card of the crowd control announcement (M24.4, switched off until M23; off until you turn it on): one chat message for each crowd "
+     "The card of the crowd control announcement (M24.4; off until you turn it on): one chat message for each crowd "
      "control the player suffers, the message as others will read it and when it is silent; right, with Say chosen and the "
      "line of a message the game blocked",
-     "La card dell'annuncio del controllo (M24.4, dietro un interruttore spento fino a M23; spento finché non lo accendi): un messaggio in chat per ogni "
+     "La card dell'annuncio del controllo (M24.4; spento finché non lo accendi): un messaggio in chat per ogni "
      "controllo subìto, il messaggio come lo leggeranno gli altri e quando tace; a destra con Dire scelto e la riga di un "
      "messaggio bloccato dal gioco"),
     ("settings-pool", settings_pool, THEMES,
-     "The end of the Vigilwarden card with the ground pool alert (M24.6, switched off until M23): left, off, as it "
+     "The end of the Vigilwarden card with the ground pool alert (M24.6): left, off, as it "
      "starts; right, on, with its window unlocked to be moved",
-     "La fine della card Vigilwarden con l'allarme pozza (M24.6, dietro un interruttore spento fino a M23): a sinistra "
+     "La fine della card Vigilwarden con l'allarme pozza (M24.6): a sinistra "
      "spento, come all'inizio; a destra acceso, con la sua finestra sbloccata per spostarla"),
     ("vigil-pool", vigil_pool, THEMES,
-     "The alert of a ground pool (M24.6, switched off until M23; off until you turn it on): hits of the same school close "
+     "The alert of a ground pool (M24.6; off until you turn it on): hits of the same school close "
      "together, always a hypothesis; the chevrons point outwards because no direction is known; right, the end of the "
      "hits, the window unlocked to be moved, and Words only",
-     "L'allarme pozza (M24.6, dietro un interruttore spento fino a M23; spento finché non lo accendi): colpi della stessa "
+     "L'allarme pozza (M24.6; spento finché non lo accendi): colpi della stessa "
      "scuola uno vicino all'altro, sempre un'ipotesi; le frecce puntano in fuori perché nessuna direzione è nota; a "
      "destra la fine dei colpi, la finestra sbloccata per spostarla, e Solo parole"),
 ]

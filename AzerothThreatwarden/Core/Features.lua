@@ -5,8 +5,8 @@
 -- Each switch is turned on by the release step of its milestone: `monitor` is on since v0.2.0, `alerts` and `coach`
 -- since v0.3.0, `recording` and `reports` since v0.4.0, `timeline` and `replay` since v0.5.0,
 -- `analytics` and `export` since v0.6.0, `multitarget` since v0.7.0, `profiles`, `heatmap` and
--- `accessibility` since v0.8.0. M20 and M21 came on together in v0.21.0 and M22 in v0.22.0, before any check in the
--- game (SPEC-09 Q151).
+-- `accessibility` since v0.8.0. M20 and M21 came on together in v0.21.0, M22 in v0.22.0 and M24 and M23 in v0.23.0, before any check in
+-- the game (SPEC-09 Q151).
 --
 --   monitor          threat reading, threat list, states, demo      M2.R
 --   alerts, coach    alerts; Threat Coach                            M3.R
@@ -114,17 +114,17 @@
 --                    or raid chat for each crowd control the player suffers, the only text of the addon others can read. It
 --                    also needs the player's own setting (settings.announce.enabled, off); off, no game event, no read, no
 --                    message and no section of /atw debug; the keys settings.announce.* exist anyway
---                    M24.3 (its card M24.4), off until M23.R
+--                    M24.3 (its card M24.4); M23.R, on since v0.23.0 (SPEC-09 Q151)
 --   poolalert        the ground pool alert (SPEC-12 §2, ADR 0003): Data/PoolWatch.lua, hits of one magic school that follow
 --                    one another closely, as a hypothesis; from M24.6 the window of Vigilwarden. Effective only with
 --                    `vigilwarden` (Features.PoolAlert), and it also needs the player's own setting
 --                    (settings.vigil.pool.enabled, off); off, no game event, no read and no section of /atw debug; the keys
---                    exist anyway   M24.5 (its window M24.6), off until M23.R
+--                    exist anyway   M24.5 (its window M24.6); M23.R, on since v0.23.0 (SPEC-09 Q151)
 --   featuretoggles   the player's own switches (SPEC-03 §8, ADR 0034): Data/FeatureToggles.lua, one row per function the
 --                    player sees, and from M23.3 the *Features* page. Not to be confused with the switches of this file,
 --                    which the player's never write: a function off here is *not available in this version* there. Off,
 --                    the keys settings.features.* exist and do not count, no section of /atw debug is made and everything
---                    is as in v0.22.0   M23.2 (its page M23.3), off until M23.R
+--                    is as in v0.22.0   M23.2 (its page M23.3); M23.R, on since v0.23.0 (SPEC-09 Q151)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -165,9 +165,9 @@ local Features = {
 	clicktarget = true,
 	direction = true,
 	groupdistance = true,
-	ccannounce = false,
-	poolalert = false,
-	featuretoggles = false,
+	ccannounce = true,
+	poolalert = true,
+	featuretoggles = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 

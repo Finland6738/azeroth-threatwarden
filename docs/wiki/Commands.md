@@ -15,17 +15,17 @@ own chat window, in the addon's language; nothing is ever posted to other player
 | `/atw about` | opens its [Info](https://github.com/Finland6738/azeroth-threatwarden/wiki/About) page |
 | `/atw debug` | opens the [diagnostic report](https://github.com/Finland6738/azeroth-threatwarden/wiki/Reporting-Bugs-and-Feedback), ready to copy (always in English) |
 | `/atw help` | lists the commands |
-| `/atw demo` | starts [demo mode](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#demo-mode), an invented fight (typed again, stops it). With the Threat Monitor window turned off in the [Features page](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#features) it says so *(not available yet: that page arrives with `v0.23.0`)* |
+| `/atw demo` | starts [demo mode](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#demo-mode), an invented fight (typed again, stops it). With the Threat Monitor window turned off in the [Features page](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#features)  it says so |
 | `/atw demo stop` | ends demo mode (`/atw demo off` too) |
 | `/atw mute` | mutes the [alerts](https://github.com/Finland6738/azeroth-threatwarden/wiki/Alerts-and-Coach#muting) until the end of this fight, or of the next one; typed again, unmutes them |
-| `/atw reports` | opens the [Reports tab](https://github.com/Finland6738/azeroth-threatwarden/wiki/Combat-Reports). With the reports turned off in the Features page it says so *(not available yet)* |
-| `/atw replay` | opens the [Threat Replay](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Replay) of the latest finished fight. With the replay, the timeline or the reports turned off in the Features page it says which one *(not available yet)* |
+| `/atw reports` | opens the [Reports tab](https://github.com/Finland6738/azeroth-threatwarden/wiki/Combat-Reports). With the reports turned off in the Features page it says so |
+| `/atw replay` | opens the [Threat Replay](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Replay) of the latest finished fight. With the replay, the timeline or the reports turned off in the Features page it says which one |
 | `/atw replay 2` | the replay of the second fight of the list (1 is the newest) |
 | `/atw focus` | opens the list of the [Dungeon Focus](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus) (typed again, closes it); it says so when there is no other mob or the part is off in Settings. With the [mob window](https://github.com/Finland6738/azeroth-threatwarden/wiki/Dungeon-Focus#a-window-of-its-own) on it opens that window, or brings it to the front |
 | `/atw profile` | says which [role profile](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#role-profiles) is in use and where it comes from |
 | `/atw profile tank` | chooses a profile by hand: `tank`, `healer` or `dps`; in combat it applies after the fight |
 | `/atw profile auto` | the profile follows the role your group gives you again |
-| `/atw view` | shows every part [zero-clutter](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#zero-clutter) has hidden, until the end of the fight; with nothing hidden, opens the [Combat view card](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#combat-view). With the Threat Monitor window turned off in the Features page it says so *(not available yet)* |
+| `/atw view` | shows every part [zero-clutter](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#zero-clutter) has hidden, until the end of the fight; with nothing hidden, opens the [Combat view card](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#combat-view). With the Threat Monitor window turned off in the Features page it says so |
 | `/atw pw` | turns [Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden) off, or on again, and says what it is now; says how to enable it when it is unticked |
 | `/atw pw on`, `/atw pw off` | turns it on or off |
 | `/atw vw` | turns [Vigilwarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden) off, or on again, and says what it is now; says how to enable it when it is unticked |

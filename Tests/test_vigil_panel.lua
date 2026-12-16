@@ -82,7 +82,7 @@ describe("the panel and its switches (SPEC-11 §6.7, VW-08)", function()
 	end)
 
 	it("is not there without the switch rangebands", function()
-		boot(function(M) M.features = { proximity = true, vigilwarden = true } end)
+		boot(function(M) M.features = { proximity = true, vigilwarden = true, poolalert = false } end)
 		deepEq(Mock.ns.Vigil.Available(), {})
 		set("proximity.enabled", true)
 		Mock.Advance(1)

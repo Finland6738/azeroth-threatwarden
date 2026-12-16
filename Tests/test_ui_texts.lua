@@ -946,7 +946,7 @@ describe("nothing on screen without a locale key, on the Vigilwarden card (M20.3
 	local MODULE = "AzerothThreatwarden_Vigilwarden"
 	local function card(setup, keys)
 		boot(function(M)
-			M.features = { vigilwarden = true }
+			M.features = { vigilwarden = true, poolalert = false }      -- no part at all
 			if setup then setup(M) end
 		end)
 		mark("enUS")

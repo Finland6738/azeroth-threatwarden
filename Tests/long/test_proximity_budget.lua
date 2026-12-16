@@ -13,7 +13,8 @@ local STEPS = 50
 local function PX() return Mock.ns.Proximity end
 
 before_boot(function(M)
-	M.features = { proximity = true, rangebands = true, vigilwarden = true }
+	-- without the player's switches: the bands are asked for here with the panel's setting off
+	M.features = { proximity = true, rangebands = true, vigilwarden = true, featuretoggles = false }
 	M.instance.Set({ type = "party" })
 	for _, row in ipairs({ { 8149, 5 }, { 17626, 10 }, { 4559, 15 }, { 10645, 20 }, { 13289, 25 }, { 835, 30 }, { 18904, 35 },
 		{ 4945, 40 }, { 221316, 45 } }) do M.ranges.Item(row[1], row[2]) end

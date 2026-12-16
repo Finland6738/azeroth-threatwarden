@@ -175,22 +175,22 @@ def unavailable(theme):
 THEMES = ["nebula", "aurora", "warden"]
 FEATURE_KINDS = [
     ("settings-features", before_after, THEMES,
-     "The Features page of Settings (M23.3, switched off until M23.R): left, Settings as it is in v0.22.0; right, the new page with one "
+     "The Features page of Settings (M23.3): left, Settings as it is in v0.22.0; right, the new page with one "
      "switch for each function",
-     "La pagina Funzioni delle Impostazioni (M23.3, dietro un interruttore spento fino a M23.R): a sinistra le Impostazioni come sono nella v0.22.0; a "
+     "La pagina Funzioni delle Impostazioni (M23.3): a sinistra le Impostazioni come sono nella v0.22.0; a "
      "destra la pagina nuova, con un interruttore per ogni funzione"),
     ("settings-features-top", lambda theme: whole(theme, 0), THEMES,
-     "The whole Features page (M23.3, switched off until M23.R), in two columns, 1 of 3: a new installation, where the optional ones are off",
-     "Tutta la pagina Funzioni (M23.3, dietro un interruttore spento fino a M23.R), in due colonne, 1 di 3: un'installazione nuova, con le facoltative spente"),
+     "The whole Features page (M23.3), in two columns, 1 of 3: a new installation, where the optional ones are off",
+     "Tutta la pagina Funzioni (M23.3), in due colonne, 1 di 3: un'installazione nuova, con le facoltative spente"),
     ("settings-features-middle", lambda theme: whole(theme, 500, "tactics"), THEMES,
-     "The whole Features page (M23.3, switched off until M23.R), 2 of 3: the ring on Tactical advice is where the keyboard is",
-     "Tutta la pagina Funzioni (M23.3, dietro un interruttore spento fino a M23.R), 2 di 3: l'anello su Consigli tattici è dove si trova la tastiera"),
+     "The whole Features page (M23.3), 2 of 3: the ring on Tactical advice is where the keyboard is",
+     "Tutta la pagina Funzioni (M23.3), 2 di 3: l'anello su Consigli tattici è dove si trova la tastiera"),
     ("settings-features-end", lambda theme: whole(theme, None), THEMES,
-     "The whole Features page (M23.3, switched off until M23.R), 3 of 3",
-     "Tutta la pagina Funzioni (M23.3, dietro un interruttore spento fino a M23.R), 3 di 3"),
+     "The whole Features page (M23.3), 3 of 3",
+     "Tutta la pagina Funzioni (M23.3), 3 di 3"),
     ("settings-features-off", unavailable, THEMES,
-     "The Features page (M23.3, switched off until M23.R), switches that cannot be used say why: left, the Coach turned off and what is not "
+     "The Features page (M23.3), switches that cannot be used say why: left, the Coach turned off and what is not "
      "in this version; right, Plateswarden not loaded",
-     "La pagina Funzioni (M23.3, dietro un interruttore spento fino a M23.R): un interruttore che non si può usare dice perché. A sinistra il Coach spento e "
+     "La pagina Funzioni (M23.3): un interruttore che non si può usare dice perché. A sinistra il Coach spento e "
      "ciò che non è in questa versione; a destra Plateswarden non caricato"),
 ]

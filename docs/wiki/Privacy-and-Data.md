@@ -20,7 +20,7 @@ Azeroth Threatwarden works **only on your computer**.
 
 ## The crowd control announcement
 
-> **Not available yet.** It is switched off in the released versions and arrives with `v0.23.0`, off by default.
+Off until you turn it on: with the option off nothing is ever written in chat.
 
 With the option on, when you suffer a crowd control the addon writes **one chat message, under your name**, to your
 party or raid (or in *Say* inside instances, if you choose it). **Other players read it.** It says that you are crowd

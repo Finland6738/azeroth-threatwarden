@@ -1,8 +1,9 @@
 # SPEC-12: L'annuncio del controllo e l'allarme pozza
 
 - Stato: **Bozza** (2026-12-14), completata in **M24.1**. Costruito l'**annuncio** (§1): i dati e la chat in **M24.3**, la
-  card in **M24.4**, dietro l'interruttore spento `ccannounce`. Costruito l'**allarme pozza** (§2): i dati in **M24.5**, la
-  finestra e la card in **M24.6**, dietro l'interruttore spento `poolalert`. Nulla è provato nel gioco.
+  card in **M24.4**, dietro l'interruttore `ccannounce`. Costruito l'**allarme pozza** (§2): i dati in **M24.5**, la
+  finestra e la card in **M24.6**, dietro l'interruttore `poolalert`. I due interruttori sono **accesi dalla
+  `v0.23.0`** (M23.R); le due opzioni restano spente finché il giocatore non le accende. Nulla è provato nel gioco.
 - Origine: due funzioni approvate dal proprietario il 2026-12-14 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)
   D71). Le sue decisioni sono in §0 e non si riaprono; ciò che resta da chiedergli è in
   [SPEC-09 Q154–Q156](SPEC-09-risks-open-questions.md), rischio R26.

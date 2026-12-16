@@ -328,7 +328,7 @@ describe("the player's switch *Your threat on the nameplates* (M23.5, SPEC-03 §
 
 	it("does not count without the Features page", function()
 		boot(function(M)
-			M.features = { plates = true, platethreat = true }
+			M.features = { plates = true, platethreat = true, featuretoggles = false }
 		end)
 		truthy(Mock.ns.Config:Set(KEY, false))
 		truthy(Mock.ns.PlateThreat.Gate() ~= "features")

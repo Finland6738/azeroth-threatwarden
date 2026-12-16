@@ -13,7 +13,8 @@ end
 
 local SECTIONS = { "Client", "Features", "APIs", "Capabilities", "Restrictions", "Saved data", "Memory", "Bus",
 	"Scheduler", "Demo", "Alerts and Coach", "Look", "Window", "Settings", "Settings window",
-	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Nameplates", "Vigilwarden", "Range bands", "Proximity", "Direction", "Group range", "Recording", "Timeline and replay", "Analytics and export", "Heatmap",
+	"Target", "Threat scanner", "Signals", "Profiles", "Clutter", "Mobs", "Nameplates", "Vigilwarden", "Range bands", "Proximity", "Direction", "Group range", "CC announcement", "Pool alert", "Recording", "Timeline and replay", "Analytics and export",
+	"Features (player)", "Heatmap",
 	"Mob window", "Last errors" }
 
 describe("the report (SPEC-01 §9)", function()
@@ -33,10 +34,10 @@ describe("the report (SPEC-01 §9)", function()
 		contains(text, "language: setting auto, active enUS")
 		contains(text, "missing language keys: 0")
 		contains(text, "instance: none")
-		contains(text, "on: accessibility, aggrolost, alertflash, alerts, analytics, clicktarget, coach, coachpet, cursorthreat, "
-			.. "direction, explain, export, groupdistance, heatmap, monitor, multitarget, profiles, proximity, rangebands, recording, "
-			.. "replay, reports, restguard, rolesignals, timeline, vigilwarden, zeroclutter")
-		contains(text, "off: callicons, ccannounce, classadvice, coachflee, featuretoggles, plates, platethreat, poolalert, preaggro, tactics, timetopull")
+		contains(text, "on: accessibility, aggrolost, alertflash, alerts, analytics, ccannounce, clicktarget, coach, coachpet, cursorthreat, "
+			.. "direction, explain, export, featuretoggles, groupdistance, heatmap, monitor, multitarget, poolalert, profiles, proximity, "
+			.. "rangebands, recording, replay, reports, restguard, rolesignals, timeline, vigilwarden, zeroclutter")
+		contains(text, "off: callicons, classadvice, coachflee, plates, platethreat, preaggro, tactics, timetopull")
 	end)
 
 	it("lists what Compat found: every API, the capabilities and the restrictions", function()
@@ -563,7 +564,7 @@ describe("the Vigilwarden section (SPEC-11 §3.7, M20.3)", function()
 		boot(function(M)
 			-- the parts' own switches off: the section as with the module alone
 			M.features = { vigilwarden = true, explain = false, cursorthreat = false, alertflash = false, proximity = false,
-				restguard = false, clicktarget = false, direction = false, groupdistance = false }
+				restguard = false, clicktarget = false, direction = false, groupdistance = false, poolalert = false }
 			if setup then setup(M) end
 		end)
 		return D().Report()
@@ -747,7 +748,7 @@ end)
 
 describe("the Range bands section (M21.3, SPEC-11 §2.6, RB-08)", function()
 	before_boot(function(M)
-		M.features = { rangebands = true }
+		M.features = { rangebands = true, featuretoggles = false }      -- asked with no consumer
 		M.units.Add("orc", { hostile = true, distance = 13, name = "Grimtotem" })
 		M.ranges.Learn(101, { max = 30 })
 		M.ranges.Learn(102, { min = 8, max = 35 })
@@ -792,7 +793,7 @@ end)
 
 describe("the Proximity section (M21.4, SPEC-11 §6.4)", function()
 	before_boot(function(M)
-		M.features = { proximity = true, rangebands = true, vigilwarden = true }
+		M.features = { proximity = true, rangebands = true, vigilwarden = true, featuretoggles = false }
 		M.units.Add("orc", { hostile = true, distance = 3, name = "Grimtotem" })
 		M.units.Add("troll", { hostile = true, distance = 300, name = "Gurubashi" })
 		M.units.Add("boar", { hostile = true, reaction = 4, name = "Bristle" })

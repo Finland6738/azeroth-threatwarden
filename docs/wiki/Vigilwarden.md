@@ -1,18 +1,18 @@
 # Vigilwarden
 
-> **Not verified in the game.** New in `v0.21.0`, with two more comforts in `v0.22.0` and one more coming in `v0.23.0`. Every comfort on this page is tested offline on a simulated client only;
+> **Not verified in the game.** New in `v0.21.0`, with two more comforts in `v0.22.0` and one more in `v0.23.0`. Every comfort on this page is tested offline on a simulated client only;
 > none has been tried in the real game yet.
 
 **Vigilwarden** is a companion of Azeroth Threatwarden for small comforts, in a folder of its own like
 [[Plateswarden|Plateswarden]]: whoever does not want them unticks one line in the game's *AddOns* list, and none of them
 exists.
 
-*(Not available yet: from `v0.23.0`.)* The [[Features page|Settings#features]] has a switch for each comfort. A comfort
+The [[Features page|Settings#features]] has a switch for each comfort. A comfort
 turned off runs nothing and shows nothing, and comes back at once without a reload.
 
 ## What it gives you
 
-Eight comforts, and a ninth coming in `v0.23.0`, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:
+Nine comforts, on the *Vigilwarden* card of [[Settings|Settings#vigilwarden]]:
 
 | Comfort | On at first |
 |---|---|
@@ -24,7 +24,7 @@ Eight comforts, and a ninth coming in `v0.23.0`, on the *Vigilwarden* card of [[
 | [click a row to target the enemy](#click-a-row-to-target-the-enemy) | yes, with the enemies panel |
 | [enemy behind the camera](#enemy-behind-the-camera) | no |
 | [the distance of group members](#the-distance-of-group-members) | no |
-| [the alert for damage under your feet](#the-alert-for-damage-under-your-feet) (coming in `v0.23.0`) | no |
+| [the alert for damage under your feet](#the-alert-for-damage-under-your-feet) | no |
 
 ## Why a setting cannot be changed
 
@@ -194,8 +194,7 @@ game reports a problem with an addon.
 
 ## The alert for damage under your feet
 
-> **Not available yet.** It is switched off in the released versions, so you do not see it. It arrives with `v0.23.0`,
-> **off unless you turn it on**, and it has not been tried in the game.
+The ninth comfort, new in `v0.23.0`, **off unless you turn it on**. It has not been tried in the game.
 
 A visual alert for damaging ground pools. When hits of the **same magic school** follow one another closely (the third
 one, each at most about 2 seconds after the one before), a window shows **MOVE!** between arrows that point outwards, with

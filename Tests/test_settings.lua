@@ -20,16 +20,17 @@ local function icon() return LibStub("LibDBIcon-1.0"):GetMinimapButton("AzerothT
 -- The cards of M8 (Profile, Heatmap) have their own groups below; the others count the cards without them.
 -- Written for the layout without zero-clutter (on from v0.9.0): these tests turn it off; its own groups turn it on.
 before_boot(function(M)
-	M.before21 = true
+	M.before21, M.before23 = true, true
 	M.features = { rolesignals = false, zeroclutter = false, profiles = false, heatmap = false }
 end)
 
 describe("the shipped Settings page", function()
-	before_boot(function(M) M.features = { rolesignals = false, rolesignals = false } end)
+	before_boot(function(M) M.before23, M.features = false, { rolesignals = false } end)
 
 	it("has the Profile and Heatmap cards of M8 among the others", function()
 		local f = open()
-		eq(#f.cards, 12)
+		eq(#f.cards, 13)
+		notNil(f.announceCard)
 		notNil(f.combatCard)
 		notNil(f.profileCard)
 		notNil(f.heatmapCard)

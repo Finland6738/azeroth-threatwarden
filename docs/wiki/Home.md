@@ -10,13 +10,13 @@ replay them and see why aggro was lost.
 It never guesses. Every number says whether it was read from the game, calculated, estimated or predicted. When the game
 gives nothing, you read *Unknown* and the reason. It works on your computer: no network, no addon messages, and nothing
 posted in chat. The one exception is an option you have to turn on yourself, the
-[[crowd control announcement|Settings#crowd-control-announcement]] (not available yet: it arrives with `v0.23.0`).
+[[crowd control announcement|Settings#crowd-control-announcement]] (off until you turn it on).
 
 ![The Monitor window beside three Plateswarden nameplates](../curseforge/00-header.jpg)
 
 *Design preview, not a screenshot: drawn from the addon's own layout, colours and texts, with invented players and mobs.*
 
-> **Current version: [`v0.22.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/latest).** Every feature
+> **Current version: [`v0.23.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/latest).** Every feature
 > is tested offline on a simulated client. **Nothing has been verified in the real game yet.** See
 > [[Limits and Compatibility|Limits-and-Compatibility]].
 

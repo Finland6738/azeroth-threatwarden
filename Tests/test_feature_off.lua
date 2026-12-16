@@ -875,7 +875,7 @@ end)
 describe("without the Features page", function()
 	before_boot(function(M)
 		M.shipped = true
-		M.features = { coachflee = true, timetopull = true, preaggro = true, ccannounce = true }   -- featuretoggles off
+		M.features = { coachflee = true, timetopull = true, preaggro = true, ccannounce = true, featuretoggles = false }
 	end)
 	local base = {}
 

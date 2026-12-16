@@ -8,7 +8,7 @@ mobs ([ADR 0013](docs/adr/0013-design-previews-original-art-invented-data.md)).*
 [![Release](https://img.shields.io/github/v/release/Finland6738/azeroth-threatwarden?sort=semver)](https://github.com/Finland6738/azeroth-threatwarden/releases)
 [![Licence: GPL-3.0](https://img.shields.io/github/license/Finland6738/azeroth-threatwarden)](LICENSE)
 ![WoW Forever · Interface 16001](https://img.shields.io/badge/WoW%20Forever-Interface%2016001-8a5cf6)
-![Offline tests](https://img.shields.io/badge/offline%20tests-3%2C908%20passing-2ea44f)
+![Offline tests](https://img.shields.io/badge/offline%20tests-4%2C473%20passing-2ea44f)
 
 **Know your threat. Understand your mistakes. Prevent aggro loss.**
 
@@ -17,15 +17,15 @@ each mob and by how much, warns you once before you pull aggro, suggests an abil
 your threat on its own enemy nameplates, and records your group fights so you can replay them and see why aggro was
 lost. Every value is labelled as read from the game, calculated, estimated or predicted, and when the game does not give
 a value the addon says *Unknown* instead of guessing. It runs entirely in your client: no network, no addon messages,
-nothing posted in chat (one exception, off until you turn it on and coming in `v0.23.0`: a message to your group when
-you are crowd controlled).
+and nothing posted in chat unless you turn on the one option that does it: a message to your group when you are crowd
+controlled.
 
 [User manual](docs/wiki/Home.md) · [Install](docs/wiki/Installation.md) ·
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/adr/README.md) · [Roadmap](ROADMAP.md) ·
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v0.22.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v0.23.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -132,8 +132,14 @@ estimates are drawn differently from real readings. [More](docs/wiki/Threat-Repl
 **Vigilwarden**, a companion module you can untick, adds small comforts: why a setting is greyed out, your threat next
 to the pointer, a taskbar flash on critical alerts, and, out of combat, the enemies near their **estimated** aggro radius
 as distance bands, with a mark on one nameplate and a click on a row to target by name. It can also hint that such an
-enemy is behind the camera, and label your group's frames with a distance band. Only the first is on at first.
+enemy is behind the camera, label your group's frames with a distance band, and show a **MOVE!** alert when you may be
+standing in a damaging pool (a guess, with no sound). Only the first is on at first.
 [More](docs/wiki/Vigilwarden.md)
+
+**You choose what runs.** The *Features* page of Settings has one on/off switch for each function: what you turn off
+draws and listens to nothing ([More](docs/wiki/Settings.md#features)). And if you turn it on, a
+**crowd control announcement** tells your group in chat when you are stunned, feared or otherwise controlled
+([More](docs/wiki/Settings.md#crowd-control-announcement)).
 
 Also: a **zero-clutter** combat view that hides what your role does not need, **role profiles** for tanks, healers and
 damage dealers, a threat **heatmap**, **colour-blind palettes**, three themes (Nebula, Aurora and Warden, with
@@ -189,28 +195,26 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v0.22.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.22.0)**
-(2026-12-14): two new options of the companion module [*Vigilwarden*](docs/wiki/Vigilwarden.md), a hint for an enemy
-behind the camera and the distance band of group members, both off until you turn them on; easier-to-read colours and
-the choice of the colour of what is on. The one before it, `v0.21.0`, brought Vigilwarden itself, with distance bands
-to enemies built from the game's range answers
-([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Milestones M1 to M22 are built
-and released, and the M0 probe is written. Next on the roadmap is `v0.23.0`: a chat message to your
-group when you are crowd controlled and an alert for damaging ground pools (M24, both off by default; both are built and switched off), then a
-Settings switch for every feature (M23, built and switched off, what every switch stops included; its in-game checklist follows); the in-game checks run on `v0.23.0`, and `v1.0.0` is planned after them. The full history is in the
-[changelog](CHANGELOG.md).
+**Latest release: [`v0.23.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.0)**
+(2026-12-16): a [*Features* page](docs/wiki/Settings.md#features) in Settings with one on/off switch for each function,
+and two new things that stay off until you turn them on: a
+[chat message to your group](docs/wiki/Settings.md#crowd-control-announcement) when you are crowd controlled, which other
+players read, and an [alert for damaging ground pools](docs/wiki/Vigilwarden.md#the-alert-for-damage-under-your-feet).
+It also fixes a few things: see the [changelog](CHANGELOG.md). Milestones M1 to M24 are built and released, and the M0
+probe is written. The in-game checks run on this version, and `v1.0.0` is planned after them.
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The
 > [M0 probe](docs/spike/README.md), which asks the real client what threat data it gives an addon, has not been run,
-> and neither have the in-game checklists of [M1 to M22](docs/checklists/README.md) or the
+> and neither have the in-game checklists of [M1 to M24](docs/checklists/README.md) or the
 > [full release check](docs/checklists/release.md).
 
 | Item | Offline tests | Real game |
 |---|---|---|
 | Threat Monitor, alerts, Coach, recording, reports, replay, analytics | tested | not verified |
 | Plateswarden, class-aware and tactical advice, call icons | tested | not verified |
-| Vigilwarden: its comforts, distance bands, click to target, behind the camera, group distance | tested | not verified |
+| Vigilwarden: its comforts, distance bands, click to target, behind the camera, group distance, pool alert | tested | not verified |
+| The *Features* page and the crowd control announcement | tested | not verified |
 | Interface in 25 languages and their fonts | tested | not verified |
 | Unknown, secret and missing data handled | tested | not verified |
 | No Lua errors, no taint or blocked action | tested on a simulation | not verified |
@@ -229,6 +233,8 @@ What that means in practice:
   on what the game answers on enemy nameplates, which is not known yet; a click on a row goes by name.
 - Whether the game says that a nameplate is behind the camera, and answers range questions about group members, is not
   known; both options are off until you turn them on.
+- Whether the game tells an addon about a crowd control or the school of a hit, and lets your group read the message, is
+  not known; the announcement and the pool alert are off until you turn them on, and the alert is only a guess.
 - The Coach's *may flee* tip stays switched off until its check.
 - The raid frame marks of the heatmap are off by default; turn them off if the game reports a blocked action.
 
@@ -309,8 +315,8 @@ data*) with its reason. The data model keeps the category next to each value, so
 ### Private by design
 
 No network, no addon messages, nothing posted in chat
-([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)). The one exception is an option you turn on yourself, coming in
-`v0.23.0`: one chat message to your group for each crowd control you suffer
+([ADR 0001](docs/adr/0001-local-only-addon-no-network.md)). The one exception is an option you turn on yourself: one chat
+message to your group for each crowd control you suffer
 ([ADR 0033](docs/adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)). Recordings stay on your computer and you can delete them;
 they leave the game only when you copy an export yourself
 ([ADR 0018](docs/adr/0018-analytics-and-export-are-computed-in-memory-and-leave-only-through-a-copy-box.md)). Even the
@@ -322,9 +328,9 @@ shared call icons need no messages: each player's addon derives the same icon fr
 The game cannot run in CI, so the addon runs on a simulated one
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)):
 
-- **3,908 offline tests** in the quick suite (91 files, all passing on `main`), plus 14 files of long scenarios, run
+- **4,473 offline tests** in the quick suite (101 files, all passing on `main`), plus 14 files of long scenarios, run
   the real addon code on Lua 5.1 through
-  [lupa](https://github.com/scoder/lupa), on a mock client of 19 modules: frames, timers, units, threat, secret values,
+  [lupa](https://github.com/scoder/lupa), on a mock client of 20 modules: frames, timers, units, threat, secret values,
   nameplates, spells, combat, raid frames and taint.
 - **Scripted fights** (`Tests/lib/fight.lua`) describe who has how much threat and when, the tank's death, a mob that
   vanishes or changes GUID.
@@ -356,7 +362,7 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
   in [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md).
 - **Decisions on record.** [34 architecture decision records](docs/adr/README.md) say why it is built this way; a
   changed decision gets a dated update, never a silent rewrite.
-- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-five milestones (M0–M24, of which M24 is built and switched off, and M23 is built up to its page) into small steps, each
+- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-five milestones (M0–M24) into small steps, each
   one branch and one pull request (more than 170 merged so far), squashed into a single commit and fast-forwarded onto `main`
   only after the checks pass ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Releases from a tag.** A tag builds the package with the BigWigs packager, checks its contents, and publishes a

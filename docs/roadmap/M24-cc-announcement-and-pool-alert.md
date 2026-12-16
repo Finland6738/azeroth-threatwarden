@@ -13,8 +13,8 @@ else ever reaches the chat; with the options or the switches off neither costs a
 
 *State (2026-12-14): specified (M24.1); *Reset settings* cheaper (M24.2); the announcement's data and chat built behind
 `ccannounce`, off (M24.3), and its card (M24.4); the pool alert's data built behind `poolalert`, off (M24.5), and its
-window and card (M24.6); the in-game checklist written (M24.7). **M24 is complete**: it has no release of its own, M23.R
-turns both switches on and releases it with `v0.23.0`.*
+window and card (M24.6); the in-game checklist written (M24.7). **M24 is complete**, and released with `v0.23.0` (M23.R), which turned both
+switches on; both options stay off until the player turns them on. The checklist has not been run.*
 
 | Part | Verdict of M24.1 |
 |---|---|
@@ -43,7 +43,7 @@ turns both switches on and releases it with `v0.23.0`.*
 | M24.7 In-game checklist M24 | Sonnet | low |
 
 **Switches** ([SPEC-12 §3.1](../specs/SPEC-12-cc-announcement-and-pool-alert.md#31-interruttori)): `ccannounce` (M24.3) and
-`poolalert` (M24.5), **off** until M23.R. Both options are also off in the player's settings.
+`poolalert` (M24.5), off until M23.R, **on** from `v0.23.0`. Both options are also off in the player's settings.
 
 **Budgets.** *Reset settings* has its own limit, **880 000** instructions (M24.2; at most 700 000 measured, 977 000
 before), and every step that adds a setting keeps it. Turning the plates on with 40 mobs costs 439 000 of 440 000: no step of M24 touches the plates' code.

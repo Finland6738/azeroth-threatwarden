@@ -40,10 +40,10 @@ By default a fight is recorded only **in a group or an instance**; you can chang
 [[Recording card|Settings#recording]] of Settings. Pulls less than 5 seconds apart are one recording, and a fight
 shorter than 3 seconds is not kept. The recording stores only what the monitor read: nothing is filled in afterwards.
 
-> **Not available yet.** With the page [[Features|Settings#features]] (arriving with `v0.23.0`), turning off *Record fights*
-> closes the fight being recorded and keeps it, and stops the addon listening to the game for the recording; the recordings
-> you have stay and can be read. The recording does not need the Monitor window: with the window turned off a fight is still
-> recorded.
+With the page [[Features|Settings#features]], or on the Recording card, turning off *Record fights*
+closes the fight being recorded and keeps it, and stops the addon listening to the game for the recording; the recordings
+you have stay and can be read. The recording does not need the Monitor window: with the window turned off a fight is still
+recorded.
 
 ## The list
 
@@ -97,7 +97,7 @@ enemy and the events. A click on it opens the [[Threat Replay|Threat-Replay]] at
 the first card opens it from the start. Both are off for the fight being recorded.
 
 The report and each of its parts can be turned off one by one in the
-[[Features page|Settings#features]] *(not available yet: it arrives with `v0.23.0`)*; nothing recorded is deleted.
+[[Features page|Settings#features]]; nothing recorded is deleted.
 
 ![The report with the Timeline card and the Replay button](../specs/mockups/previews/report-timeline-nebula.webp)
 

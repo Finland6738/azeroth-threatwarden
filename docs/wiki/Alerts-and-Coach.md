@@ -14,7 +14,7 @@
 A **warning** when a risk begins, and one short **piece of advice** with its reason. Both appear in a strip of the
 [[Threat Monitor|Threat-Monitor]] tab, between the header of the enemy and the list. Alerts and advice are never written
 in chat, yours included, and the addon never opens its window to show you an alert. (The only chat message of the addon
-is a separate option, off by default and not available yet: the
+is a separate option, off until you turn it on: the
 [[crowd control announcement|Settings#crowd-control-announcement]].)
 
 ## The strip
@@ -127,10 +127,9 @@ Two more tips of the Coach are about your pet, for any role:
 
 A third tip, *May flee and bring more enemies*, is built but **switched off**: it waits for a check in the game.
 
-> **Not available yet.** The [[Features|Settings#features]] page (arriving with `v0.23.0`) has a switch for the pet's tips,
-> and one for *may flee*: off, the addon does not listen to the game for them and reads nothing about your pet or about the
-> health of an enemy. Turning the Threat Coach off stops them too, as it always should have: before, with a pet, six events
-> kept being heard.
+The [[Features|Settings#features]] page has a switch for the pet's tips: off, the addon does not listen to the game for
+them and reads nothing about your pet. Turning the Threat Coach off stops them too. The switch for *may flee* is not
+available while that tip is switched off.
 
 ## The Coach on the plates
 
@@ -199,7 +198,7 @@ the tank may help it take the mob back*, with no distance and no direction.
 
 **It needs the Plateswarden plates that read threat.** Tactical advice looks at one mob at a time, and the addon can
 only follow a mob it can see on a plate; with the game's own nameplates, with Plateswarden off, or with *Your threat on
-the nameplates* turned off in the [[Features page|Settings#features]] *(not available yet)*, there is no tactical
+the nameplates* turned off in the [[Features page|Settings#features]], there is no tactical
 advice ([SPEC-09 Q105](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/SPEC-09-risks-open-questions.md)).
 
 ### What it cannot do, and why
@@ -218,9 +217,9 @@ The per-class list of abilities is still to be checked in the game
 
 ## Role signals
 
-> Settings has a [[Signals card|Settings#signals]] for it, and the demo shows one of the tips. *(Not available yet: from
-> `v0.23.0` the [[Features|Settings#features]] page has a switch for them; off, nothing is followed, the line of the drops
-> leaves the report, and the three switches of the card are dimmed.)*
+> Settings has a [[Signals card|Settings#signals]] for it, and the demo shows one of the tips. The
+> [[Features|Settings#features]] page has a switch for them; off, nothing is followed, the line of the drops leaves the
+> report, and the three switches of the card are dimmed.
 
 Four more tips for your role, from the same data the monitor already reads. They are **hypotheses** where the data
 cannot say more: they say *probably*, they never name a cause, an ability or a class, and they are never an alert (no

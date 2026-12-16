@@ -4,30 +4,22 @@ This page is the short version and the rules every step follows. **The developme
 [docs/roadmap/](docs/roadmap/README.md)**, one file per milestone, with the model and effort of the session that runs
 each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-quality-probe-release.md) (Italian).
 
-## Where things stand (2026-12-14)
+## Where things stand (2026-12-16)
 
 - **Built and released:** M1–M19, as `v0.1.0`–`v0.19.0` (M13 and M14 together in `v0.14.0`, so there is no
   `v0.13.0`); M20 and M21 came out together as `v0.21.0`, with Vigilwarden and the pet's Coach tips; M22 as
-  `v0.22.0`; the MVP is `v0.4.0`, the latest release is
-  [`v0.22.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.22.0) (2026-12-14), with the hint
-  behind the camera and the distance of group members.
+  `v0.22.0`; M23 and M24 as `v0.23.0`; the MVP is `v0.4.0`, the latest release is
+  [`v0.23.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.0) (2026-12-16), with the
+  *Features* page, the crowd control announcement and the ground pool alert.
 - **Built and switched off:** the time to pull per mob (M11, `timetopull`), the pre-aggro count (M13, `preaggro`) and
   the Coach's *may flee* tip (M20, `coachflee`, until probe check P16).
-- **Next:** M24, then M23, both in `v0.23.0`. **M24** (the crowd control announcement and the ground pool alert, approved on
-  2026-12-14) was built **before** M23, whose page lists every function: the announcement is done, data, chat and card,
-  switched off (M24.3–M24.4), and so is the pool alert, data, window and card (M24.5–M24.6); its
-  [in-game checklist](docs/checklists/M24.md) is written (M24.7), so M24 is complete. M23 is specified
-  (M23.1, [ADR 0034](docs/adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)), with previews and three questions for
-  the owner ([SPEC-09 Q157–Q159](docs/specs/SPEC-09-risks-open-questions.md)), and its data are built, switched off
-  (M23.2), and so is the *Features* page (M23.3, switched off); its keyboard (M23.3b) is built too, and the switches of the
-  monitor window, the alerts, the Coach, the recording, the other mobs (M23.4), the Reports family (M23.4b) and the two
-  modules (M23.5) really turn them off; its in-game checklist is written (M23.6), with the full release check brought up to
-  date; its release preparation (M23.R) is next. M20–M22 were
-  the ideas of issues #206–#217 with the new companion module *Vigilwarden*
-  ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M23 a Settings switch for every
-  feature. The three releases have the owner's go-ahead: each `M<N>.R` runs when its milestone's steps are done
-  ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md), update of 2026-12-13). Which of the new
-  functions come out switched on is [SPEC-09 Q151](docs/specs/SPEC-09-risks-open-questions.md).
+- **Next:** the in-game checks on `v0.23.0`, run by the owner. Every milestone up to M24 is built and released: M20–M22
+  were the ideas of issues #206–#217 with the companion module *Vigilwarden*
+  ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M24 the crowd control announcement
+  and the ground pool alert, both off until the player turns them on, and M23 a Settings switch for every feature
+  ([ADR 0034](docs/adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)). Which functions came out
+  switched on is [SPEC-09 Q151](docs/specs/SPEC-09-risks-open-questions.md), and questions Q154–Q159 keep their proposed
+  answers until the owner decides.
 - **Waiting for the real client:** the in-game checklists and the probe checks P1–P20
   ([docs/checklists/](docs/checklists/README.md), [full release check](docs/checklists/release.md)). They run on
   `v0.23.0`; no release up to it waits for them, and every release says what is not verified in the game.
@@ -62,8 +54,8 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M20 – Comfort and Coach](docs/roadmap/M20-comfort-and-coach.md)** | `step/m20-…` | Two Coach signals in the core (a humanoid at low health *may flee*, the pet's lines) and the new companion module **Vigilwarden** ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)): disabled settings say why, your threat near the cursor, the game icon flashing on critical alerts ([#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#210](https://github.com/Finland6738/azeroth-threatwarden/issues/210), [#211](https://github.com/Finland6738/azeroth-threatwarden/issues/211), [#214](https://github.com/Finland6738/azeroth-threatwarden/issues/214), [#216](https://github.com/Finland6738/azeroth-threatwarden/issues/216)) | Vigilwarden can be unticked, and nothing it shows invents data | `v0.21.0` (with M21) |
 | **[M21 – Vigilwarden: proximity](docs/roadmap/M21-vigilwarden-proximity.md)** | `step/m21-…` | A **distance band** to enemies from the game's range answers in the core (detected, never a number or a position; probe P19); in Vigilwarden the hostile mobs near their **estimated** aggro radius (*Careful*, *May pull*), a mark on the worst one's plate, the rest guard, the ghost line, click to target ([#206](https://github.com/Finland6738/azeroth-threatwarden/issues/206)–[#209](https://github.com/Finland6738/azeroth-threatwarden/issues/209), [#212](https://github.com/Finland6738/azeroth-threatwarden/issues/212), [#213](https://github.com/Finland6738/azeroth-threatwarden/issues/213)) | every band from the game's answers, nothing asked in combat that the game blocks, never *safe* | `v0.21.0` |
 | **[M22 – Vigilwarden: direction and group](docs/roadmap/M22-vigilwarden-direction-and-group.md)** | `step/m22-…` | **Feasibility first** (done, M22.1): a hint when a mob near its aggro radius is *behind the camera* (a hypothesis; left, right and ahead are **not feasible**), and the band of group members on their frames (probe P20; [#207](https://github.com/Finland6738/azeroth-threatwarden/issues/207), [#217](https://github.com/Finland6738/azeroth-threatwarden/issues/217)) | a hint from the game's answers, or a documented *not feasible* | `v0.22.0` |
-| **[M23 – The player chooses the features](docs/roadmap/M23-feature-toggles.md)** | `step/m23-…` | Specified (M23.1), its data, its page, the page's keyboard and what every switch stops built and switched off (M23.2, M23.3, M23.3b, M23.4, M23.4b, M23.5), its [in-game checklist](docs/checklists/M23.md) written (M23.6): a *Features* page in Settings with one on/off switch for each of the 39 player-facing features, old and new; separate from the developer switches; off means no events and no cost; each choice saved where that feature's settings already are; nothing optional turns itself on ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)) | every feature can be turned off and costs nothing while off | `v0.23.0` (planned, after M24) |
-| **[M24 – Crowd control announcement and ground pool alert](docs/roadmap/M24-cc-announcement-and-pool-alert.md)** | `step/m24-…` | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers, off by default ([ADR 0033](docs/adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)), with the type, the health and the time only where the game lets them be read (today it hides all three); in Vigilwarden a movable *MOVE!* window when hits follow one another like those of a ground pool, always a hypothesis | one message for each crowd control and nothing else in chat; the alert never claims to know | with M23 in `v0.23.0` |
+| **[M23 – The player chooses the features](docs/roadmap/M23-feature-toggles.md)** | `step/m23-…` | Built (M23.1–M23.6), [in-game checklist](docs/checklists/M23.md) not run: a *Features* page in Settings with one on/off switch for each of the 39 player-facing features, old and new; separate from the developer switches; off means no events and no cost; each choice saved where that feature's settings already are; nothing optional turns itself on ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)) | every feature can be turned off and costs nothing while off | `v0.23.0` |
+| **[M24 – Crowd control announcement and ground pool alert](docs/roadmap/M24-cc-announcement-and-pool-alert.md)** | `step/m24-…` | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers, off by default ([ADR 0033](docs/adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)), with the type, the health and the time only where the game lets them be read (today it hides all three); in Vigilwarden a movable *MOVE!* window when hits follow one another like those of a ground pool, always a hypothesis | one message for each crowd control and nothing else in chat; the alert never claims to know | `v0.23.0` (with M23) |
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.

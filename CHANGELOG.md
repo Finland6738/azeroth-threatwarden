@@ -5,134 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Changed
-
-- M24.2: ***Reset settings* costs less in one frame**, with no change to what it does or shows. In the heaviest case of
-  the offline measure (the replay open) it goes from 977 000 to 521 000 Lua instructions, and a click on the button in
-  the Settings window, which no test measured, from 1 191 000 (over the 1 000 000 limit) to 700 000. A repaint of the
-  theme now looks each colour up once, the *Settings* page is drawn once instead of up to four times, and the *Reports*
-  page redraws only the use of the store (or why the list is empty), not the whole report. *Reset settings* has its own
-  limit in the tests, 880 000, so that the settings still to come keep room.
-
-### Fixed
-
-- M23.5: **the panel of the enemies near their aggro radius no longer stays behind after a fight.** Turning it (or
-  Vigilwarden) off in the middle of a fight made it transparent but never hid it, because the addon had stopped listening
-  for the end of the fight. It is hidden when the fight ends. This holds without the new *Features* page too.
-- M23.4: **with the recording turned off, the addon no longer keeps listening to the game for it.** `UNIT_DIED`,
-  `PLAYER_DEAD`, `ENCOUNTER_START`, `ENCOUNTER_END` and `PLAYER_LOGOUT` stayed registered for the whole session although
-  nothing was recorded; they are taken away when *Record fights* is turned off and back at once when it is turned on again.
-  A fight being recorded when it is turned off is closed and kept, and nothing is written afterwards. This holds without the
-  new *Features* page too.
-- M23.4: **with the Threat Coach turned off, the signs of the pet no longer listen to the game.** With a pet, six events of the
-  Coach's pet rules (`UNIT_PET`, `UNIT_FLAGS`, `PET_ATTACK_START`, `UNIT_SPELLCAST_SENT`, `PLAYER_ENTER_COMBAT`,
-  `START_AUTOREPEAT_SPELL`) stayed registered, and the pet's mode was read, with the Coach off. They stop with the Coach and
-  come back with it. This holds without the *Features* page too.
-- M23.2: **a change of role profile with the Settings window open no longer does too much work in one frame** (a short
-  stutter). Every setting of the profile drew the page again: up to 6 561 000 Lua instructions in the heaviest offline
-  measure of `v0.22.0`, where the limit is 1 000 000. All the settings are now written together and the page is drawn
-  once: 783 000. A profile that was waiting for the end of a fight is applied in the frame after it, not in the same one
-  (9 118 000 before, 630 000 now). What a profile holds and what it changes are the same: a test applies thirty profiles
-  in both ways and compares the addon after each one, at rest and in a fight. Not verified in game.
-
 ### Built behind switches (not in the next release)
 
-- M23.5: **the switches of Plateswarden and Vigilwarden on the *Features* page really turn things off** (still behind
-  `featuretoggles`, **off**), which completes the page: every one of its 39 switches now has a test that turns its
-  function off. New: *Your threat on the nameplates* keeps the addon's plates and takes away the badge, the percentage,
-  the advice and the call icons, with the five settings of the *Plateswarden* card that draw from them dimmed; the
-  tactical advice of the Coach, which reads the casts from those plates, stops with them. The distance questions to the
-  game stop when neither the enemies near their aggro radius nor the group distance is on, and the shared readings stop
-  when the plates or Vigilwarden were the only thing using them. With everything off, only ten game events stay registered
-  and nothing runs on a timer. With the page off everything is as in `v0.22.0`. Not verified in game.
-- M23.4b: **the switches of the Reports family on the *Features* page really turn things off** (still behind
-  `featuretoggles`, **off**): the Reports tab, the *Aggro lost* card, the timeline, the replay, Analytics and the export.
-  The tab, the pages, the cards, the links, the menu entries and the buttons of a function turned off are gone, an open
-  replay or export box closes and a comparison or a report being built stops; `/atw reports` and `/atw replay` say which
-  function is off, *Notice after a fight* is dimmed with the reason, and with the Threat Monitor window off too `/atw`,
-  the minimap button and the Addon Compartment open the Features page. What needs another function goes with it and comes
-  back with the saved choice. **No recording is deleted or changed**; a fight recorded while the reports are off gets its
-  summary when they are back. Turned on again everything works at once, also in a fight and with a report open, with no
-  `/reload`. With the page off everything is as in `v0.22.0`. Not verified in game.
-- M23.4: **the switches of the *Features* page really turn things off** for the Threat Monitor window, the alerts, the Coach
-  (with its signs of role, pet and *may flee*), the crowd control announcement, the recording and the other mobs (still behind
-  `featuretoggles`, **off**; the reports and the two modules follow in M23.4b and M23.5). A function turned off registers no
-  game event, draws nothing, runs no tick and reads and writes nothing of its own, in a fight and out of it; turned on again
-  it works at once, with no `/reload`, also in a fight. The *Threat Monitor window* is the window, **not the reading of the
-  threat**: with it off the Monitor tab is not there and no rule opens the window, but the recording, the Coach on the plates,
-  the sound of the alerts and the mob window go on; `/atw`, the minimap button and the Addon Compartment open the Reports tab,
-  or the Features page when the reports are off too; `/atw demo` and `/atw view` say it is off. The roster and the monitored
-  mob, which several functions share, stop with the last of them and start again with the first. Nothing you saved is deleted
-  by a switch. With the page off everything is as in `v0.22.0`. Not verified in game.
-- M23.3b: **the keyboard on the *Features* page** (still behind `featuretoggles`, off). With the pointer over the window and
-  out of combat, Tab and Shift+Tab go from the button through the rows (the left column, then the right), Space or Enter
-  uses the one chosen, a 2-point ring of the text colour shows it and the page scrolls to it. Rows that cannot be used are
-  reached too, to read why; Space does nothing there. The two-click button works from the keyboard, and its first click is
-  taken back when the focus moves away. Every other key, Esc and the movement keys included, goes to the game; nothing is
-  heard in a fight (it lets go the moment one starts), with the pointer away, with another page shown or on a client
-  without `SetPropagateKeyboardInput`. The keys never turn on the crowd control announcement but on its own row. Idle
-  costs nothing; no budget changes. Not verified in game.
-- M23.3: **the *Features* page of the Settings window**, behind the `featuretoggles` switch (**off**): one on/off switch
-  for each of the 39 functions in seven cards, between *Settings* and *Info*, built the first time it is opened. A
-  function with a card of its own is moved by both, since they write the same setting. A switch that cannot be used is
-  dimmed and says why in its row (not in this version, a module not loaded, not offered by the game client, another
-  function to turn on first), also without Vigilwarden; with it the tooltip says the same. The button *Turn on all but the
-  optional* asks twice and turns the functions on one a frame; it leaves the eleven optional ones as they are and never
-  turns on the crowd control announcement, which has a test of its own. The remembered page is *Features* only with the
-  switch on. 69 new texts in the 25 languages (machine-translated, waiting for a native speaker). Opening *Settings* with
-  every shipped switch on costs the same as before, the page one frame of its own, and *Reset settings* stays within its
-  limit. The switches do not stop anything yet (M23.4–M23.5). Not verified in game.
-- M23.2: **the player's feature switches, their data only** (the page is M23.3, what each switch stops M23.4–M23.5), behind
-  the new `featuretoggles` switch (**off**). The 39 functions of SPEC-03 §8.2 as a list (`Data/FeatureToggles.lua`): the key
-  that turns each one off, whether it works now, and the first reason when it cannot be used (not in this version, module
-  not loaded, not offered by the client, another function to turn on first). Twelve new saved keys, all on, for the
-  functions that had none; four of them follow the role profile. No new schema: every choice saved by schemas 7, 8 and 9 is
-  the same after two loads. *Turn on all but the optional* turns on one function a frame, never one of the eleven
-  optional ones and in no case the crowd control announcement, which has a test of its own. A *Features (player)* section
-  in `/atw debug`. With the switch off the new keys do not count and the addon is the one of before. Not verified in game.
-- M23.6: the in-game checklist of M23 ([docs/checklists/M23.md](docs/checklists/M23.md)), for the owner to run on
-  `v0.23.0`: first whether the *Features* page is usable (it opens, a switch stops and restarts its function, saved data
-  is kept), then the page, the keyboard, what every switch stops and questions Q142–Q143 and Q157–Q159. The full release
-  check ([docs/checklists/release.md](docs/checklists/release.md)) is brought up to date for `v0.23.0`: every checklist
-  M1–M24 and the ability table, a proposed order of the test sessions, three folders in the package, schemas 9 and 3.
-  The M24 checklist no longer asks to use a settings card with the keyboard. No code changed.
-- M24.7: the in-game checklist of M24 ([docs/checklists/M24.md](docs/checklists/M24.md)), for the owner to run on
-  `v0.23.0`: first whether the game tells the addon about a crowd control and lets the group read the message, and whether
-  it lets it read the kind and school of a hit; then *Reset settings*, the announcement, the pool alert's data, window
-  and card, and questions Q154–Q156. No code changed.
-- M24.3: **the crowd control announcement, its data and its chat message**, behind the new `ccannounce` switch (**off**;
-  its card is M24.4). With it on and the player's own option on, each crowd control the player
-  suffers gives **one** message in the party or raid chat (*I am crowd controlled*), or in *say* inside instances; an update
-  repeats nothing, and what cannot go out at once is dropped. The type, the health and the time left are added only where the
-  game lets them be read, which its documentation says is never today. Silent when alone, dead or a ghost, in battlegrounds
-  and arenas, in the demo, while the chat is closed to addons, and whenever the game does not say; at most 4 messages in
-  10 s; after a message the game blocks, nothing more until `/reload`. No name, spell, link or control character is ever in
-  the text. Two settings, off by default and never in the role profiles (no new schema), twelve keys in the 25 languages
-  (machine-translated). One door and one caller, checked by the tests (ADR 0033); the whole suite now fails on any chat call
-  a test did not expect. A *CC announcement* section in `/atw debug`, counts and fixed words only. Not verified in game.
-- M24.4: **the announcement's card**, *Crowd control announcement*, after *Signals* and only with `ccannounce` (still
-  **off**): the switch and the channel, a plain note that others read it, the message as they will read it (the fixed
-  sentence, and the full form presented as what the game normally hides), when it is silent, a line when the game blocked
-  a message or has no chat for addons, and the reasons of its disabled controls (with Vigilwarden). Thirteen new keys in the
-  25 languages (machine-translated). The texts that said *nothing is posted in chat* or *nothing leaves your computer*
-  (About page, TOC notes, README, manual, CurseForge page, architecture) now name the one exception. Not verified in
-  game.
-- M24.5: **the ground pool alert, its data only** (its window and card are M24.6, below), behind the new
-  `poolalert` switch (**off**) and, later, the player's own option (off). Hits of the same magic school that follow one
-  another closely (the third, each at most 2.3 s after the one before) raise an alert that ends about 2 s after the last
-  one. It is a **hypothesis**: the game gives neither what hit the player nor where a pool is, and the amount of a hit is
-  secret and is never looked at. Physical hits, heals, dodges, misses, resists and immunities never count; a secret or
-  strange value is no hit. Nothing is listened to unless the switch, the option and Vigilwarden are all on, nor in the
-  demo; an event costs at most 398 Lua instructions and 0 bytes, and nothing runs without an alert. A *Pool alert*
-  section in `/atw debug`, three saved keys (no new schema). No sound, no chat. Not verified in game.
-- M24.6: **the ground pool alert's window and its settings**, in Vigilwarden, still behind `poolalert` (**off**). *MOVE!*
-  between three chevrons a side that point outwards, *You may be standing in a pool*, six segments, the school with one
-  of seven new icons of its own, the hits in a row and *hypothesis*; *Hits stopped* when they end. It never uses a state
-  colour or says *safe*, takes no click while locked, and stands still with the animations off. Out of combat the card
-  unlocks it (dashed edge, handle): mouse or arrow keys, three sizes, *Starting position*, `/atw reset`; a fight locks it.
-  Twenty-two new keys in the 25 languages (machine-translated), measured with the real fonts by `tools/check_fonts.py`.
-  The interface between the core and Vigilwarden is now 4. The design previews are drawn from the addon's files.
-  Not verified in game.
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
@@ -171,8 +45,136 @@ All notable changes to this project are documented here. The format follows
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 
+## [0.23.0] - 2026-12-16
+
+### What you get
+
+- **A *Features* page in Settings**: one on/off switch for each of the 39 functions of the addon. A function you turn
+  off draws nothing, runs on no timer and is not listened for, and nothing you saved is deleted. *Turn on all but the
+  optional* brings the usual ones back.
+- **Two new things, both off until you turn them on:**
+  - **the crowd control announcement**: one message in your party or raid chat for each crowd control you suffer
+    (*I am crowd controlled*; in *say* inside instances). It is the only text of the addon that other players can read.
+    Nothing is posted unless you turn it on; the *Features* page's button never turns it on;
+  - **the ground pool alert** (Vigilwarden): a *MOVE!* window when hits of the same magic school follow one another
+    closely. It is a **hypothesis**, not a detection, and it makes no sound.
+- **Fixes**, listed below: a possible stutter on a change of role profile, events still listened to with a function off,
+  an invisible panel left on the screen, and a cheaper *Reset settings*.
+- **Not verified in the game.** Nothing of this version has been tried in the real WoW Forever client, nor anything of
+  `v0.20.0`, `v0.21.0` and `v0.22.0`: not whether the game tells an addon about a crowd control or a hit's school, nor
+  whether the group can read the message, nor the new page. This is the version the in-game checks are run on
+  ([docs/checklists/release.md](docs/checklists/release.md)).
+- Still switched off: the Coach's *may flee* tip, the *Pull in* time per mob and the pre-aggro count.
+
+### Added
+
+- M24.3: **the crowd control announcement, its data and its chat message**, behind the `ccannounce` switch, on from this version, and **off until you turn it on**. With your own option on, each crowd control the player
+  suffers gives **one** message in the party or raid chat (*I am crowd controlled*), or in *say* inside instances; an update
+  repeats nothing, and what cannot go out at once is dropped. The type, the health and the time left are added only where the
+  game lets them be read, which its documentation says is never today. Silent when alone, dead or a ghost, in battlegrounds
+  and arenas, in the demo, while the chat is closed to addons, and whenever the game does not say; at most 4 messages in
+  10 s; after a message the game blocks, nothing more until `/reload`. No name, spell, link or control character is ever in
+  the text. Two settings, off by default and never in the role profiles (no new schema), twelve keys in the 25 languages
+  (machine-translated). One door and one caller, checked by the tests (ADR 0033); the whole suite now fails on any chat call
+  a test did not expect. A *CC announcement* section in `/atw debug`, counts and fixed words only. Not verified in game.
+- M24.4: **the announcement's card**, *Crowd control announcement*, after *Signals*: the switch and the channel, a plain note that others read it, the message as they will read it (the fixed
+  sentence, and the full form presented as what the game normally hides), when it is silent, a line when the game blocked
+  a message or has no chat for addons, and the reasons of its disabled controls (with Vigilwarden). Thirteen new keys in the
+  25 languages (machine-translated). The texts that said *nothing is posted in chat* or *nothing leaves your computer*
+  (About page, TOC notes, README, manual, CurseForge page, architecture) now name the one exception. Not verified in
+  game.
+- M24.5: **the ground pool alert, its data** (its window and card are M24.6, below), behind the `poolalert` switch, on from this version, and the player's own option (**off** until you turn it on). Hits of the same magic school that follow one
+  another closely (the third, each at most 2.3 s after the one before) raise an alert that ends about 2 s after the last
+  one. It is a **hypothesis**: the game gives neither what hit the player nor where a pool is, and the amount of a hit is
+  secret and is never looked at. Physical hits, heals, dodges, misses, resists and immunities never count; a secret or
+  strange value is no hit. Nothing is listened to unless the switch, the option and Vigilwarden are all on, nor in the
+  demo; an event costs at most 398 Lua instructions and 0 bytes, and nothing runs without an alert. A *Pool alert*
+  section in `/atw debug`, three saved keys (no new schema). No sound, no chat. Not verified in game.
+- M24.6: **the ground pool alert's window and its settings**, in Vigilwarden. *MOVE!*
+  between three chevrons a side that point outwards, *You may be standing in a pool*, six segments, the school with one
+  of seven new icons of its own, the hits in a row and *hypothesis*; *Hits stopped* when they end. It never uses a state
+  colour or says *safe*, takes no click while locked, and stands still with the animations off. Out of combat the card
+  unlocks it (dashed edge, handle): mouse or arrow keys, three sizes, *Starting position*, `/atw reset`; a fight locks it.
+  Twenty-two new keys in the 25 languages (machine-translated), measured with the real fonts by `tools/check_fonts.py`.
+  The interface between the core and Vigilwarden is now 4. The design previews are drawn from the addon's files.
+  Not verified in game.
+- M23.2: **the player's feature switches, their data** (behind the `featuretoggles` switch, on from this version). The 39 functions of SPEC-03 §8.2 as a list (`Data/FeatureToggles.lua`): the key
+  that turns each one off, whether it works now, and the first reason when it cannot be used (not in this version, module
+  not loaded, not offered by the client, another function to turn on first). Twelve new saved keys, all on, for the
+  functions that had none; four of them follow the role profile. No new schema: every choice saved by schemas 7, 8 and 9 is
+  the same after two loads. *Turn on all but the optional* turns on one function a frame, never one of the eleven
+  optional ones and in no case the crowd control announcement, which has a test of its own. A *Features (player)* section
+  in `/atw debug`. Not verified in game.
+- M23.3: **the *Features* page of the Settings window**, behind the `featuretoggles` switch, on from this version: one on/off switch
+  for each of the 39 functions in seven cards, between *Settings* and *Info*, built the first time it is opened. A
+  function with a card of its own is moved by both, since they write the same setting. A switch that cannot be used is
+  dimmed and says why in its row (not in this version, a module not loaded, not offered by the game client, another
+  function to turn on first), also without Vigilwarden; with it the tooltip says the same. The button *Turn on all but the
+  optional* asks twice and turns the functions on one a frame; it leaves the eleven optional ones as they are and never
+  turns on the crowd control announcement, which has a test of its own. 69 new texts in the 25 languages (machine-translated, waiting for a native speaker). Opening *Settings* with
+  every shipped switch on costs the same as before, the page one frame of its own, and *Reset settings* stays within its
+  limit. Not verified in game.
+- M23.3b: **the keyboard on the *Features* page**. With the pointer over the window and
+  out of combat, Tab and Shift+Tab go from the button through the rows (the left column, then the right), Space or Enter
+  uses the one chosen, a 2-point ring of the text colour shows it and the page scrolls to it. Rows that cannot be used are
+  reached too, to read why; Space does nothing there. The two-click button works from the keyboard, and its first click is
+  taken back when the focus moves away. Every other key, Esc and the movement keys included, goes to the game; nothing is
+  heard in a fight (it lets go the moment one starts), with the pointer away, with another page shown or on a client
+  without `SetPropagateKeyboardInput`. The keys never turn on the crowd control announcement but on its own row. Idle
+  costs nothing; no budget changes. Not verified in game.
+- M23.4: **the switches of the *Features* page really turn things off** for the Threat Monitor window, the alerts, the Coach
+  (with its signs of role, pet and *may flee*), the crowd control announcement, the recording and the other mobs . A function turned off registers no
+  game event, draws nothing, runs no tick and reads and writes nothing of its own, in a fight and out of it; turned on again
+  it works at once, with no `/reload`, also in a fight. The *Threat Monitor window* is the window, **not the reading of the
+  threat**: with it off the Monitor tab is not there and no rule opens the window, but the recording, the Coach on the plates,
+  the sound of the alerts and the mob window go on; `/atw`, the minimap button and the Addon Compartment open the Reports tab,
+  or the Features page when the reports are off too; `/atw demo` and `/atw view` say it is off. The roster and the monitored
+  mob, which several functions share, stop with the last of them and start again with the first. Nothing you saved is deleted
+  by a switch. Not verified in game.
+- M23.4b: **the switches of the Reports family on the *Features* page really turn things off**: the Reports tab, the *Aggro lost* card, the timeline, the replay, Analytics and the export.
+  The tab, the pages, the cards, the links, the menu entries and the buttons of a function turned off are gone, an open
+  replay or export box closes and a comparison or a report being built stops; `/atw reports` and `/atw replay` say which
+  function is off, *Notice after a fight* is dimmed with the reason, and with the Threat Monitor window off too `/atw`,
+  the minimap button and the Addon Compartment open the Features page. What needs another function goes with it and comes
+  back with the saved choice. **No recording is deleted or changed**; a fight recorded while the reports are off gets its
+  summary when they are back. Turned on again everything works at once, also in a fight and with a report open, with no
+  `/reload`. Not verified in game.
+- M23.5: **the switches of Plateswarden and Vigilwarden on the *Features* page really turn things off**, which completes the page: every one of its 39 switches now has a test that turns its
+  function off. New: *Your threat on the nameplates* keeps the addon's plates and takes away the badge, the percentage,
+  the advice and the call icons, with the five settings of the *Plateswarden* card that draw from them dimmed; the
+  tactical advice of the Coach, which reads the casts from those plates, stops with them. The distance questions to the
+  game stop when neither the enemies near their aggro radius nor the group distance is on, and the shared readings stop
+  when the plates or Vigilwarden were the only thing using them. With everything off, only ten game events stay registered
+  and nothing runs on a timer. Not verified in game.
+
+### Fixed
+
+- **A change of role profile could stutter.** With the Settings window open, every setting of the profile drew the page
+  again, up to 6,561,000 Lua instructions in one frame in the heaviest offline measure, where the limit is 1,000,000.
+  The settings are now written together and the page is drawn once (783,000); a profile waiting for the end of a fight
+  is applied in the frame after it. What a profile changes is the same.
+- **The addon kept listening to the game with a function turned off.** With *Record fights* off, `UNIT_DIED`,
+  `PLAYER_DEAD`, `ENCOUNTER_START`, `ENCOUNTER_END` and `PLAYER_LOGOUT` stayed registered for the whole session; with
+  the Threat Coach off and a pet out, six events of its pet rules did. They now stop and come back with the function. A
+  fight being recorded when the recording is turned off is closed and kept.
+- **A panel could stay on the screen, invisible.** Turning off the enemies near their aggro radius (or Vigilwarden) in
+  the middle of a fight made the panel transparent but never hid it. It is now hidden when the fight ends.
+- ***Reset settings* does less work in one frame**, with no change to what it does or shows: in the heaviest offline
+  measure with the replay open, from 977,000 to 521,000 instructions, and a click on the button in the Settings window
+  from 1,191,000 (over the limit) to 700,000 (measured when it was made cheaper, before the settings of this version).
+
 ### Documentation
 
+- M24.7: the in-game checklist of M24 ([docs/checklists/M24.md](docs/checklists/M24.md)), for the owner to run on
+  `v0.23.0`: first whether the game tells the addon about a crowd control and lets the group read the message, and whether
+  it lets it read the kind and school of a hit; then *Reset settings*, the announcement, the pool alert's data, window
+  and card, and questions Q154–Q156. No code changed.
+- M23.6: the in-game checklist of M23 ([docs/checklists/M23.md](docs/checklists/M23.md)), for the owner to run on
+  `v0.23.0`: first whether the *Features* page is usable (it opens, a switch stops and restarts its function, saved data
+  is kept), then the page, the keyboard, what every switch stops and questions Q142–Q143 and Q157–Q159. The full release
+  check ([docs/checklists/release.md](docs/checklists/release.md)) is brought up to date for `v0.23.0`: every checklist
+  M1–M24 and the ability table, a proposed order of the test sessions, three folders in the package, schemas 9 and 3.
+  The M24 checklist no longer asks to use a settings card with the keyboard. No code changed.
 - M23.1: the specification of **the player's feature switches**
   ([SPEC-03 §8](docs/specs/SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23),
   [ADR 0034](docs/adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)): a *Features* page in Settings with one

@@ -5,8 +5,8 @@
 > proprietario ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D7): vale per i tre esiti possibili
 > (§1.1) e ciò che il probe può cambiare è marcato **[probe Pn]**; M0.7 lo rivede. Lo zero-clutter (§7) è completato
 > in **M9.1** (2026-11-29), dietro l'interruttore `zeroclutter`, per la `v1.1.0` dopo la `v1.0.0`. Le funzioni scelte dal
-> giocatore (§8) sono completate in **M23.1** (2026-12-15), dietro l'interruttore `featuretoggles`. Le funzioni scelte dal
-> giocatore (§8) sono completate in **M23.1** (2026-12-15), dietro l'interruttore `featuretoggles`.
+> giocatore (§8) sono completate in **M23.1** (2026-12-15), dietro l'interruttore `featuretoggles`, acceso dalla
+> `v0.23.0` (M23.R).
 
 ## 1. Cosa mostra il monitor
 
@@ -1024,7 +1024,7 @@ ogni funzionalità in modo che sia il giocatore a decidere cosa avere attivo e c
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D68 e D72,
 [ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md), domande
 [SPEC-09 Q142–Q144 e Q157–Q159](SPEC-09-risks-open-questions.md). Completata in **M23.1** (2026-12-15) leggendo il codice di
-M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles`**, spento fino a M23.R. **Costruiti in M23.2**
+M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles`**, spento fino a M23.R (acceso dalla `v0.23.0`). **Costruiti in M23.2**
 (2026-12-15) l'elenco come dati, le dodici chiavi e il lotto dei profili, in **M23.3** (2026-12-15) la pagina (§8.7), in
 **M23.4** (2026-12-15) ciò che spengono il Monitor, gli avvisi, il Coach, l'annuncio, la registrazione e gli altri mob
 ([§8.5](#85-spenta-vuol-dire-spenta)); la famiglia dei report in **M23.4b** (2026-12-16), le targhe e Vigilwarden in **M23.5**

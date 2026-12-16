@@ -2162,6 +2162,7 @@ describe("the keys of the crowd control announcement (M24.3, SPEC-02 §3.25)", f
 	local function saved(account) boot(function(M) M.saved = { AzerothThreatwardenDB = account } end) end
 
 	it("give a new installation both keys, off, with the switch off too, with no new schema", function()
+		boot(function(M) M.features = { ccannounce = false } end)
 		eq(Mock.ns.Features.On("ccannounce"), false)
 		eq(C().SCHEMAS.account, 9)
 		deepEq(C().ANNOUNCE_DEFAULTS, ON)
@@ -2222,6 +2223,7 @@ describe("the keys of the pool alert (M24.5, SPEC-02 §3.25)", function()
 	end
 
 	it("give a new installation the alert off at the medium size and no place, with the switch off, no new schema", function()
+		boot(function(M) M.features = { poolalert = false } end)
 		eq(Mock.ns.Features.On("poolalert"), false)
 		eq(C().SCHEMAS.account, 9)
 		deepEq(C():Get(ALL), OFF)
@@ -2292,6 +2294,7 @@ describe("the keys of the functions (M23.2, SPEC-02 §3.26, ADR 0034)", function
 	end
 
 	it("give a new installation the twelve, on, with the switch off too, and no new schema", function()
+		boot(function(M) M.features = { featuretoggles = false } end)
 		eq(Mock.ns.Features.On("featuretoggles"), false)
 		eq(C().SCHEMAS.account, 9, "a schema 10 would make a return to v0.22.0 read-only")
 		eq(C().SCHEMAS.char, 3)

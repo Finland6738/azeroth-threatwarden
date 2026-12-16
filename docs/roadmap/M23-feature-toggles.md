@@ -17,11 +17,9 @@ off, a module not loaded, a client without it, a feature it needs off) shows its
 choice is saved where that feature's settings already are (the role profile, the account or the character) and survives
 `/reload`; nothing optional is ever turned on but by its own switch.
 
-*State (2026-12-15): specified (M23.1), after [M24](M24-cc-announcement-and-pool-alert.md), which is complete. The data and the
-keys (M23.2) and the *Features* page (M23.3) are built, switched off; the page answers the keyboard (M23.3b); the switches of
-the Monitor window, the alerts, the Coach, the announcement, the recording and the other mobs stop what they should (M23.4);
-those of the Reports family (M23.4b) and of the two modules (M23.5) too: every switch has its off test; the in-game
-checklist is written and the full release check is up to date (M23.6). Next: the release preparation (M23.R).*
+*State (2026-12-16): complete, and released as `v0.23.0` (M23.R) with [M24](M24-cc-announcement-and-pool-alert.md):
+`featuretoggles` is on. Every switch of the page has its off test; the [in-game checklist](../checklists/M23.md) has not
+been run.*
 
 > **Not the developer switches.** `Core/Features.lua` stays the developer's gate for unfinished work (ADR 0014): a
 > feature switched off there is **not available**, and its switch on the page is disabled with the reason (*Not
@@ -55,7 +53,7 @@ checklist is written and the full release check is up to date (M23.6). Next: the
 The order is the one of the table. M23.4, M23.4b and M23.5 share `Tests/test_feature_off.lua`, so they run one after the
 other.
 
-**Switch.** `featuretoggles` (new in M23.2), **off** until M23.R. Off, the settings and the cards are those of
+**Switch.** `featuretoggles` (new in M23.2), off until M23.R, **on** from `v0.23.0`. Off, the settings and the cards are those of
 `v0.22.0`; the existing `enabled` keys keep working where they are today and the new keys do not count.
 
 **Budgets** ([SPEC-03 §8.8](../specs/SPEC-03-threat-monitor-ui.md#88-i-budget-nessuno-alzato)): none is raised. *Reset
@@ -252,5 +250,12 @@ has 1 100 instructions left: no step adds work to it. Before shipping, every ste
   yet* notes of M23 and M24) and the CurseForge draft; the dry run (with `--long`), then the tag `v0.23.0` and its GitHub
   Release. This is the version the owner runs the in-game checks and probes on.
 - Done when:
-  - [ ] The switches match Q151, the release notes say what is not verified in the game, the checks and the dry run are
+  - [x] The switches match Q151, the release notes say what is not verified in the game, the checks and the dry run are
     green, and the tag `v0.23.0` and its GitHub Release exist.
+- *Done (2026-12-16):* `featuretoggles`, `ccannounce` and `poolalert` on (with `SHIPPED_ON`); `coachflee`, `timetopull`
+  and `preaggro` stay off. `Tests/test_release_defaults.lua` proves with the shipped switches that the announcement and
+  the pool alert stay off in a new installation and with data of `v0.22.0`, that the page's button does not turn them on,
+  that nothing reaches the chat, and the counts the checklists expect. No budget raised; 4577 tests
+  with the long ones. Changelog promoted to `0.23.0`;
+  README, wiki, CurseForge draft, previews' captions and specs no longer say *not available yet*. The tag follows the
+  merge. Nothing tried in the game.

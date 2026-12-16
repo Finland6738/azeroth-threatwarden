@@ -567,7 +567,7 @@ describe("the remembered page and the switch featuretoggles", function()
 		eq(SW().View().pageId, "features", "after a /reload")
 		eq(#Mock.errors, 0)
 		-- the same saved data with the switch off: no page, and Settings opens
-		Mock.world.features = {}
+		Mock.world.features = { featuretoggles = false }
 		Mock.Reload()
 		eq(Config():Get("char.ui.lastPage"), "features", "kept")
 		SW().Open()
@@ -582,6 +582,7 @@ describe("the remembered page and the switch featuretoggles", function()
 	end)
 
 	it("is not in the game's panel either with the switch off", function()
+		boot(function(M) M.features = { featuretoggles = false } end)
 		local panel = Settings().panel
 		panel:Show()
 		deepEq(panel.view.pager.order, { "settings", "about" })

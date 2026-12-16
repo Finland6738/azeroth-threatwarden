@@ -511,9 +511,11 @@ describe("turning on all but the optional (SPEC-03 §8.7, SPEC-09 Q158)", functi
 	end)
 end)
 
-describe("with the featuretoggles switch off (the shipped code)", function()
+describe("with the featuretoggles switch off (the code up to v0.22.0)", function()
 	local KEYS = { "monitor", "signals", "coachPet", "coachFlee", "timeToPull", "reports", "aggroLost", "timeline", "replay",
 		"analytics", "export", "plateThreat" }
+
+	before_boot(function(M) M.features = { featuretoggles = false } end)
 
 	it("the new keys exist and do not count", function()
 		eq(Features().On("featuretoggles"), false)
@@ -542,7 +544,7 @@ describe("with the featuretoggles switch off (the shipped code)", function()
 	-- Every module of today with every new key off: what is registered, what ticks and what is on screen is the same.
 	it("the addon is the same with every new key off", function()
 		local function fight(off)
-			boot(function(M) M.shipped = true end)
+			boot(function(M) M.shipped, M.features = true, { featuretoggles = false } end)
 			if off then for _, id in ipairs(KEYS) do set(id, false) end end
 			Mock.ns.Window:Open()
 			local raid = Raid.new{ adds = 4 }

@@ -13,7 +13,8 @@ local ITEMS = { { 8149, 5 }, { 17626, 10 }, { 4559, 15 }, { 10645, 20 }, { 13289
 	{ 4945, 40 }, { 221316, 45 } }
 
 local function setup(M)
-	M.features = { proximity = true, rangebands = true, vigilwarden = true }
+	-- without the player's switches: the data is asked here with the setting of the panel off (test_feature_off.lua has them)
+	M.features = { proximity = true, rangebands = true, vigilwarden = true, featuretoggles = false }
 	for _, row in ipairs(ITEMS) do M.ranges.Item(row[1], row[2]) end
 	M.instance.Set({ type = "party" })
 end

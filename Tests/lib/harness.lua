@@ -16,6 +16,7 @@
 --   Mock.saved = { AzerothThreatwardenDB = { ... } }   the saved data "on disk" before the first login
 --   Mock.features = { monitor = true }                 feature switches turned on for this test (ADR 0014)
 --   Mock.before21 = true                              the switches of M20 and M21 off unless a setup turns one on
+--   Mock.before23 = true                              the switches of M23 and M24 off unless a setup turns one on
 --   Mock.shipped = true                               `plates`, `platethreat`, `classadvice`, `tactics` and `callicons` as shipped (else off, see below)
 --   Mock.OnFilesLoaded(function() ... end)             runs after the addon files, before ADDON_LOADED
 --   Mock.addons = { AzerothThreatwarden_Plateswarden = false }   a module unticked in the AddOns list (ADR 0026); the same
@@ -162,6 +163,8 @@ end
 -- The switches turned on in v0.21.0 (SPEC-09 Q151), for Mock.before21.
 local BEFORE_021 = { "coachpet", "vigilwarden", "explain", "cursorthreat", "alertflash", "rangebands", "proximity",
 	"restguard", "clicktarget" }
+-- The switches turned on in v0.23.0, for Mock.before23.
+local BEFORE_023 = { "ccannounce", "poolalert", "featuretoggles" }
 
 function H.boot(opts)
 	opts = opts or {}
@@ -282,9 +285,16 @@ function H.boot(opts)
 	-- A test file written while the parts of M20 and M21 were off (they are on since v0.21.0) sets Mock.before21: they
 	-- are off there unless a setup asks for one.
 	if Mock.before21 then Mock.world.before21 = true end
+	-- Likewise Mock.before23 for the files written while the switches of M23 and M24 were off (on since v0.23.0).
+	if Mock.before23 ~= nil then Mock.world.before23 = Mock.before23 end
 	if ns.Features then
 		if not Mock.world.shipped then ns.Features.plates, ns.Features.platethreat, ns.Features.classadvice, ns.Features.tactics, ns.Features.callicons = false, false, false, false, false end
 		for name, on in pairs(Mock.world.features or {}) do ns.Features[name] = on end
+		if Mock.world.before23 and not Mock.world.shipped then
+			for _, name in ipairs(BEFORE_023) do
+				if (Mock.world.features or {})[name] == nil then ns.Features[name] = false end
+			end
+		end
 		if Mock.world.before21 and not Mock.world.shipped then
 			for _, name in ipairs(BEFORE_021) do
 				if (Mock.world.features or {})[name] == nil then ns.Features[name] = false end

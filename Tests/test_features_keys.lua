@@ -428,7 +428,7 @@ describe("when the keys are not heard (SPEC-05 §5.5)", function()
 	end)
 
 	it("do not exist with the developer's switch off: no page, no keys", function()
-		boot(function(M) M.features = { monitor = true, alerts = true } end)
+		boot(function(M) M.features = { monitor = true, alerts = true, featuretoggles = false } end)
 		SW().Open("features")
 		isNil(SW().View().features)
 	end)
