@@ -178,7 +178,7 @@ Nessun token nuovo: la pagina Analytics e la card *Analytics* sono card della di
 | Righe della panoramica | 32 pt da pool, il nome del nemico in `Body` `text-1`, il resto in `Small` `text-2`, i numeri in `MonoSmall`; la riga scelta con lo sfondo `secondary-container` (§4.5; `surface-2` prima del 2026-12-14) e il bordo sinistro `accent` da 2 pt |
 | Tabella del confronto | righe da 22 pt, intestazione in `Th` `text-3`, numeri in `MonoSmall` allineati a destra; la riga *All fights* su `surface-2`; le colonne meno importanti spariscono da destra sotto la larghezza (mai testo tagliato a metà) |
 | Categorie | nella card come la scheda Reports (la pillola); nella tabella una lettera accanto al valore (*D / C / E*, *R / C / S*) con la legenda sotto; *stimata* nel colore `warn` con *at least* o `~`; *Insufficient data*, *Not available* e *Not comparable* in `text-3`, con il motivo nel tooltip |
-| Filtri | `Widgets.Switch` piccoli in una riga, con l'etichetta in `Small` `text-2` |
+| Filtri | `Widgets.Switch` piccoli (28 × 16) in una riga, con l'etichetta in `Small` `text-2` |
 | Intervalli instabili nella card | righe cliccabili `accent-text` quando il replay è acceso, `text-2` altrimenti |
 | Casella dell'esportazione | 640 × 460 pt; il campo `surface-2` con il bordo `outline`, testo `MonoSmall` `text-1`; l'avviso dei nomi con l'icona `warn` in `state-warning` e il testo `Small` `text-2`; la riga di stato `MonoSmall` `text-3`, `warn` quando qualcosa è rimasto fuori |
 
@@ -685,3 +685,13 @@ elencano (TGA e font su Forever, 9-slice a scala frazionaria, fusione `ADD`, col
   schermo vero; nessuna tavolozza è stata guardata da chi è daltonico.
 - da M9: la vista minima in combattimento alle scale comuni e in italiano; il pulsante `eye` in una barra del titolo
   stretta, accanto alla parola della pastiglia.
+
+### Interruttore (`Widgets.Switch`)
+
+Una pillola completamente rotonda di 34 × 18 (28 × 16 la variante piccola), con il pomello a cerchio di 14 (12) che
+scorre fra le due estremità con 2 pt di margine sui tre lati. Non è una 9-slice: nel client reale le slice
+uscivano con gli angoli rotondi la metà del previsto. Ogni pillola è fatta di due semicerchi (le metà della texture
+`circle`, con `SetTexCoord`) e di una striscia fra loro, senza spazio né sovrapposizione. Da spento: una pillola
+`outline` e, dentro, una pillola `surface-3` più piccola di 1 pt per lato; da acceso: solo la pillola `active`; da
+disattivato (opacità 0,45 del frame) solo la pillola piena, senza il bordo, perché due strati con la trasparenza si
+vedrebbero uno attraverso l'altro. L'area del clic resta 44 × 26 (32 × 18 la piccola) con `SetHitRectInsets`.

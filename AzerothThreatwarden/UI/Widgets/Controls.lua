@@ -10,34 +10,83 @@ local max, min, floor = math.max, math.min, math.floor
 
 -- --- Switch -----------------------------------------------------------------------------------------------------------
 
--- A 44 x 26 pill: the track is surface-3 with an `outline` edge (`active` when on), the thumb a circle that slides in 200 ms. opts: on (bool),
--- onChange(on) after a click or :SetOn(v) without `silent`. :IsOn(), :SetOn(v, silent), :SetEnabled(bool).
+-- A 34 x 18 pill (28 x 16 small), fully round: it is not a 9-slice (the client drew the slices with corners half as round as
+-- intended) but two end caps (the halves of the `circle` texture) and a strip of its middle column, which meet exactly, in
+-- the track colour on an outline layer one point larger. The thumb is a circle that slides in 200 ms. Only one layer shows
+-- unless the switch is off and enabled (outline + track), so that the frame's alpha when disabled never lets the outline
+-- show through the track. The click area is 44 x 26 (32 x 18 small). opts: on (bool), onChange(on) after a click or
+-- :SetOn(v) without `silent`. :IsOn(), :SetOn(v, silent), :SetEnabled(bool). b.ring is the outer pill, b.track the inner.
+local PILL_SPECS = {
+	normal = { w = 34, h = 18, thumb = 14, hit = { -5, -5, -4, -4 } },
+	small = { w = 28, h = 16, thumb = 12, hit = { -2, -2, -1, -1 } },
+}
+
+local PillMethods = {}
+PillMethods.__index = PillMethods
+function PillMethods:Tint(token)
+	if self.token == token then return end
+	self.token = token
+	local p = self.parts
+	Theme.Tint(p[1], token); Theme.Tint(p[2], token); Theme.Tint(p[3], token)
+end
+function PillMethods:SetShown(v)
+	if self.shown == v then return end
+	self.shown = v
+	for _, t in ipairs(self.parts) do if v then t:Show() else t:Hide() end end
+end
+function PillMethods:GetVertexColor() return self.capL:GetVertexColor() end
+
+-- A round pill w x h in `layer` at `inset` from the frame: capL, strip, capR (their `parts`), tinted together (:Tint).
+local function pillShape(frame, w, h, inset, layer)
+	local cap, strip = floor(h / 2), w - h
+	local pill = setmetatable({ parts = {}, w = w, h = h, inset = inset, shown = true }, PillMethods)
+	local function piece(x, pw, l, r)
+		local t = frame:CreateTexture(nil, layer)
+		t:SetTexture(Assets.textures.circle.path)
+		t:SetTexCoord(l, r, 0, 1)
+		t:SetSize(pw, h)
+		t:SetPoint("LEFT", frame, "LEFT", x, 0)
+		Theme.Crisp(t)
+		pill.parts[#pill.parts + 1] = t
+		return t
+	end
+	pill.capL = piece(inset, cap, 0, 0.5)
+	pill.strip = piece(inset + cap, strip, 0.49, 0.51)
+	pill.capR = piece(inset + cap + strip, cap, 0.5, 1)
+	return pill
+end
+
 function Widgets.Switch(parent, opts)
 	opts = opts or {}
 	local b = CreateFrame("CheckButton", nil, parent)
-	local small = opts.small
-	b:SetSize(small and 32 or 44, small and 18 or 26)
-	local thumbOff, thumbOn = small and 3 or 4, small and 17 or 22
-	b.track = Theme.Slice(b, "rr_fill_12", "surface-3", "BACKGROUND")
-	b.track:SetAllPoints(b)
-	b.ring = Theme.Slice(b, "rr_ring_12", "outline", "BORDER")
-	b.ring:SetAllPoints(b)
+	local spec = opts.small and PILL_SPECS.small or PILL_SPECS.normal
+	b.spec = spec
+	b:SetSize(spec.w, spec.h)
+	b:SetHitRectInsets(spec.hit[1], spec.hit[2], spec.hit[3], spec.hit[4])
+	local thumbOff = floor((spec.h - spec.thumb) / 2)
+	local thumbOn = spec.w - thumbOff - spec.thumb
+	b.ring = pillShape(b, spec.w, spec.h, 0, "BACKGROUND")
+	b.track = pillShape(b, spec.w - 2, spec.h - 2, 1, "BORDER")
 	b.thumb = b:CreateTexture(nil, "ARTWORK")
 	b.thumb:SetTexture(Assets.textures.circle.path)
-	b.thumb:SetSize(small and 12 or 18, small and 12 or 18)
+	b.thumb:SetSize(spec.thumb, spec.thumb)
 	Theme.Tint(b.thumb, "text-2")
 	b.on = false
+	b.enabled = true
 	local function thumbAt(x)
 		b.thumb:ClearAllPoints()
 		b.thumb:SetPoint("LEFT", b, "LEFT", x, 0)
 	end
 	thumbAt(thumbOff)
 	local function paint()
+		-- one layer, unless the switch is off and enabled: the outline pill and the track pill inside it
+		local both = not b.on and b.enabled
 		if b.on then
-			Theme.Tint(b.track, "active"); Theme.Tint(b.ring, "active"); Theme.Tint(b.thumb, "on-active")
+			b.ring:Tint("active"); b.track:Tint("active"); Theme.Tint(b.thumb, "on-active")
 		else
-			Theme.Tint(b.track, "surface-3"); Theme.Tint(b.ring, "outline"); Theme.Tint(b.thumb, "text-2")
+			b.ring:Tint(both and "outline" or "surface-3"); b.track:Tint("surface-3"); Theme.Tint(b.thumb, "text-2")
 		end
+		b.track:SetShown(both)
 	end
 	function b:IsOn() return self.on end
 	function b:SetOn(v, silent)
@@ -51,8 +100,11 @@ function Widgets.Switch(parent, opts)
 	end
 	local setEnabled = b.SetEnabled
 	function b:SetEnabled(enabled)
-		setEnabled(self, enabled and true or false)
+		enabled = enabled and true or false
+		setEnabled(self, enabled)
+		self.enabled = enabled
 		self:SetAlpha(enabled and 1 or 0.45)
+		paint()
 	end
 	b:SetScript("OnClick", function(self)
 		if self:IsEnabled() then self:SetOn(not self.on) end

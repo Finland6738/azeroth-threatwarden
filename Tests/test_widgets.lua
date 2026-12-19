@@ -12,6 +12,9 @@ local function tinted(region, token)
 	local er, eg, eb = Th().Color(token)
 	near(r, er, 1e-6, token); near(g, eg, 1e-6, token); near(b, eb, 1e-6, token)
 end
+local function tintedAll(pill, token)
+	for _, t in ipairs(pill.parts) do tinted(t, token) end
+end
 local function inked(fs, token)
 	local r, g, b = fs:GetTextColor()
 	local er, eg, eb = Th().Color(token)
@@ -185,7 +188,9 @@ describe("the edges of the controls and the colour of what is on (ui-style 4.3, 
 		local all = edges()
 		for _, theme in ipairs({ "nebula", "aurora", "warden" }) do
 			Th().Apply(theme)
-			for _, edge in pairs(all) do tinted(edge, "outline") end
+			for name, edge in pairs(all) do
+				if edge.parts then tintedAll(edge, "outline") else tinted(edge, "outline") end
+			end
 		end
 		near(W().Slider(parent(), {}).track._texture[1], (Th().Color("outline")), 1e-6)
 	end)
@@ -213,11 +218,11 @@ describe("the edges of the controls and the colour of what is on (ui-style 4.3, 
 			eq(Th().ActiveColour(), case[1])
 			for _, theme in ipairs({ "aurora", "warden", "nebula" }) do
 				Th().Apply(theme)
-				tinted(s.track, case[2]); tinted(s.ring, case[2]); tinted(s.thumb, case[3])
+				tintedAll(s.track, case[2]); tintedAll(s.ring, case[2]); tinted(s.thumb, case[3])
 				tinted(field.ring, case[2]); tinted(sel.ring, case[2])
 				tinted(seg.thumb, case[4]); inked(seg.buttons.a.label, case[5])
 				inked(seg.buttons.b.label, "text-3")
-				tinted(off.track, "surface-3"); tinted(off.ring, "outline")
+				tintedAll(off.track, "surface-3"); tintedAll(off.ring, "outline")
 				tinted(primary.fill, "accent")
 				near(tabs.indicator._texture[1], (Th().Color("accent")), 1e-6, "the tabs keep the accent")
 			end
@@ -246,12 +251,53 @@ describe("fields and controls", function()
 		local seen = {}
 		local s = W().Switch(parent(), { onChange = function(on) seen[#seen + 1] = on end })
 		falsy(s:IsOn())
-		tinted(s.ring, "outline")
-		s:Click(); truthy(s:IsOn()); tinted(s.track, "accent"); tinted(s.ring, "accent"); tinted(s.thumb, "on-accent")
+		tintedAll(s.ring, "outline")
+		s:Click(); truthy(s:IsOn()); tintedAll(s.track, "accent"); tintedAll(s.ring, "accent"); tinted(s.thumb, "on-accent")
 		s:Click(); falsy(s:IsOn())
 		s:SetOn(true, true)
 		deepEq(seen, { true, false })
 		s:SetEnabled(false); s:Click(); truthy(s:IsOn())
+	end)
+
+	it("a switch is a fully round pill: 34 x 18, 28 x 16 small, caps and strip meeting exactly", function()
+		still()
+		for _, case in ipairs({ { {}, 34, 18, 14 }, { { small = true }, 28, 16, 12 } }) do
+			local s = W().Switch(parent(), case[1])
+			eq(s:GetWidth(), case[2]); eq(s:GetHeight(), case[3])
+			for _, pill in ipairs({ s.ring, s.track }) do
+				local p = pill.parts
+				eq(#p, 3)
+				eq(p[1]:GetWidth() + p[2]:GetWidth() + p[3]:GetWidth(), pill.w)
+				eq(p[1]:GetHeight(), pill.h); eq(p[1]:GetWidth() * 2, pill.h, "ends fully round: radius is half the height")
+				eq(p[1]._texCoord[2], 0.5); eq(p[3]._texCoord[1], 0.5)
+				-- no gap, no overlap: each piece starts where the one before ends
+				eq(p[2]._points[1][4], p[1]._points[1][4] + p[1]:GetWidth())
+				eq(p[3]._points[1][4], p[2]._points[1][4] + p[2]:GetWidth())
+			end
+			eq(s.track.w, s.ring.w - 2); eq(s.track.inset, 1)
+			eq(s.thumb:GetWidth(), case[4])
+			-- the thumb keeps the same space on the three sides at both ends
+			local inset = (case[3] - case[4]) / 2
+			eq(s.thumb._points[1][4], inset)
+			s:SetOn(true, true)
+			eq(s.thumb._points[1][4], case[2] - inset - case[4])
+		end
+	end)
+
+	it("a switch keeps a click area of 44 x 26 (32 x 18 small) and only one layer when on or disabled", function()
+		still()
+		local s, sm = W().Switch(parent(), {}), W().Switch(parent(), { small = true })
+		deepEq(s._hitInsets, { -5, -5, -4, -4 }); deepEq(sm._hitInsets, { -2, -2, -1, -1 })
+		eq(s:GetWidth() + 10, 44); eq(s:GetHeight() + 8, 26); eq(sm:GetWidth() + 4, 32); eq(sm:GetHeight() + 2, 18)
+		truthy(s.track.capL:IsShown()); tintedAll(s.ring, "outline")
+		s:SetEnabled(false)
+		falsy(s.track.capL:IsShown()); falsy(s.track.strip:IsShown()); tintedAll(s.ring, "surface-3")
+		s:SetEnabled(true)
+		truthy(s.track.capR:IsShown()); tintedAll(s.ring, "outline")
+		s:SetOn(true, true)
+		falsy(s.track.strip:IsShown()); tintedAll(s.ring, "active")
+		Th().Apply("aurora")
+		tintedAll(s.ring, "active"); tinted(s.thumb, "on-active")
 	end)
 
 	it("a slider rounds to its step, clamps and tells the player's changes", function()

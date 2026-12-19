@@ -360,7 +360,7 @@ function Widget:GetNumRegions() return #self._regions end
 for _, name in ipairs({
 	"SetMovable", "SetResizable", "SetClampedToScreen", "SetToplevel", "RegisterForDrag", "RegisterForClicks",
 	"StartMoving", "StopMovingOrSizing", "SetUserPlaced", "Raise", "Lower", "SetFixedFrameStrata", "SetFixedFrameLevel",
-	"SetHitRectInsets", "SetMotionScriptsWhileDisabled", "SetJustifyV", "SetWordWrap", "SetShadowColor", "SetShadowOffset",
+	"SetMotionScriptsWhileDisabled", "SetJustifyV", "SetWordWrap", "SetShadowColor", "SetShadowOffset",
 	"SetNonSpaceWrap", "SetMaxLines", "SetBlendMode", "SetDesaturated", "SetGradient",
 	"SetMaskTexture", "SetRotation", "SetMaxLetters", "SetMultiLine", "SetNumeric", "SetOrientation", "SetValueStep",
 	"SetObeyStepOnDrag", "SetStatusBarTexture", "SetStatusBarColor", "SetDisabledFontObject",
@@ -385,6 +385,8 @@ function Widget:GetFont() if self._font then return self._font[1], self._font[2]
 function Widget:SetJustifyH(j) self._justifyH = j end
 function Widget:SetTextColor(r, g, b, a) self._textColor = { r, g, b, a or 1 } end
 function Widget:GetTextColor() local c = self._textColor or { 1, 1, 1, 1 }; return c[1], c[2], c[3], c[4] end
+function Widget:SetHitRectInsets(l, r, t, b) self._hitInsets = { l, r, t, b } end
+function Widget:GetHitRectInsets() local h = self._hitInsets or { 0, 0, 0, 0 }; return h[1], h[2], h[3], h[4] end
 function Widget:SetTexCoord(...) self._texCoord = { ... } end
 function Widget:SetVertexColor(r, g, b, a) self._vertex = { r, g, b, a or 1 } end
 function Widget:GetVertexColor() local c = self._vertex or { 1, 1, 1, 1 }; return c[1], c[2], c[3], c[4] end

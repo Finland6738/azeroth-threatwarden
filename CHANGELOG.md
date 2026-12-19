@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The settings switches are now small, fully round pills (34 x 18, 28 x 16 for the small ones) drawn with two end caps and a strip
+  instead of a 9-slice, which the client drew with half-round corners; the click area is unchanged (44 x 26).
+
 ### Built behind switches (not in the next release)
 
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`
