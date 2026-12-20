@@ -1178,11 +1178,11 @@ local TAKES = {
 		after = with(PLATE_EVENTS, "c:Plates:plates") },
 	plateThreat = { fight = { "t:platethreat", "c:ThreatScanner:plates" } },
 	vigil = { before = VIGIL_AWAY,
-		fight = { "e:PLAYER_ALIVE", "e:PLAYER_UNGHOST", "e:UNIT_COMBAT", "e:UPDATE_MOUSEOVER_UNIT", "t:grouprange", "t:pool",
-			"t:vigil.cursor", "f:AzerothThreatwardenGroupRange", "f:AzerothThreatwardenPool", "f:AzerothThreatwardenVigil" },
+		fight = { "e:MODIFIER_STATE_CHANGED", "e:PLAYER_ALIVE", "e:PLAYER_UNGHOST", "e:UNIT_COMBAT", "e:UPDATE_MOUSEOVER_UNIT",
+			"t:grouprange", "t:pool", "t:vigil.cursor", "f:AzerothThreatwardenGroupRange", "f:AzerothThreatwardenPool", "f:AzerothThreatwardenVigil" },
 		after = { "e:PLAYER_ALIVE", "e:PLAYER_UNGHOST", "e:UNIT_COMBAT", "t:direction", "t:grouprange", "t:grouprange.copy",
 			"t:proximity", "t:vigil.rest", "c:Plates:vigil", "f:AzerothThreatwardenBehind", "f:AzerothThreatwardenGroupRange",
-			"f:AzerothThreatwardenPool", "f:AzerothThreatwardenVigil" } },
+			"f:AzerothThreatwardenVigil" } },
 	cursor = { fight = { "e:UPDATE_MOUSEOVER_UNIT", "t:vigil.cursor" } },
 	near = { before = NEAR_AWAY, fight = { "e:PLAYER_ALIVE", "e:PLAYER_UNGHOST", "f:AzerothThreatwardenVigil" },
 		after = NEAR_AWAY },
@@ -1192,8 +1192,9 @@ local TAKES = {
 	group = { before = { "t:grouprange", "t:grouprange.copy", "f:AzerothThreatwardenGroupRange" },
 		fight = { "t:grouprange", "f:AzerothThreatwardenGroupRange" },
 		after = { "t:grouprange", "t:grouprange.copy", "f:AzerothThreatwardenGroupRange" } },
-	pool = { before = { "e:UNIT_COMBAT" }, fight = { "e:UNIT_COMBAT", "t:pool", "f:AzerothThreatwardenPool" },
-		after = { "e:UNIT_COMBAT", "f:AzerothThreatwardenPool" } },
+	pool = { before = { "e:UNIT_COMBAT" },
+		fight = { "e:MODIFIER_STATE_CHANGED", "e:UNIT_COMBAT", "t:pool", "f:AzerothThreatwardenPool" },
+		after = { "e:UNIT_COMBAT" } },
 }
 
 local function copy(t) return ns().Config.Copy(t) end

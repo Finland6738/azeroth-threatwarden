@@ -1659,6 +1659,7 @@ ns.Locale.Register("roRO", {
 	VIGIL_POOL_LOCK = "Blochează aici",
 	VIGIL_POOL_RESET = "Poziția inițială",
 	VIGIL_POOL_MOVE_NOTE = "Trage-o sau folosește săgețile; Enter sau Esc o blochează. Doar în afara luptei.",
+	VIGIL_POOL_SHIFT_NOTE = "Ține apăsat Shift și trage alerta cu butonul stâng oricând este pe ecran, chiar și în luptă.",
 	VIGIL_POOL_UNREAD = "Aici jocul nu lasă addonul să citească loviturile pe care le primești: nu poate apărea nicio alertă.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Sunt sub CC",

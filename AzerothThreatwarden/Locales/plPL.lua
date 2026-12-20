@@ -1658,6 +1658,7 @@ ns.Locale.Register("plPL", {
 	VIGIL_POOL_LOCK = "Zablokuj tutaj",
 	VIGIL_POOL_RESET = "Pozycja początkowa",
 	VIGIL_POOL_MOVE_NOTE = "Przeciągnij je lub użyj strzałek; Enter lub Esc je blokują. Tylko poza walką.",
+	VIGIL_POOL_SHIFT_NOTE = "Przytrzymaj Shift i przeciągnij ostrzeżenie lewym przyciskiem, gdy jest na ekranie, także w walce.",
 	VIGIL_POOL_UNREAD = "Tutaj gra nie pozwala dodatkowi odczytać trafień, które otrzymujesz: alert nie może się pojawić.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Jestem pod CC",

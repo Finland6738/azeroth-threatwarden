@@ -1660,6 +1660,7 @@ ns.Locale.Register("zhCN", {
 	VIGIL_POOL_LOCK = "固定在此",
 	VIGIL_POOL_RESET = "初始位置",
 	VIGIL_POOL_MOVE_NOTE = "拖动它或使用方向键；按回车或 Esc 固定。仅限脱离战斗时。",
+	VIGIL_POOL_SHIFT_NOTE = "警报出现在屏幕上时，按住 Shift 并用鼠标左键拖动即可移动，战斗中也可以。",
 	VIGIL_POOL_UNREAD = "在这里游戏不让插件读取你受到的命中：不会出现任何提醒。",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "我被控制了（CC）",

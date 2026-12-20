@@ -1661,6 +1661,7 @@ ns.Locale.Register("jaJP", {
 	VIGIL_POOL_LOCK = "ここで固定",
 	VIGIL_POOL_RESET = "最初の位置",
 	VIGIL_POOL_MOVE_NOTE = "ドラッグするか、カーソルキーで動かします。Enter か Esc で固定します。戦闘中は使えません。",
+	VIGIL_POOL_SHIFT_NOTE = "警告が表示されているときは、Shiftキーをホールドして左ボタンでドラッグすると動かせます。戦闘中でも使えます。",
 	VIGIL_POOL_UNREAD = "ここではゲームがアドオンにヒットを読ませないため、お知らせは出ません。",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "CCにかかっています",

@@ -779,3 +779,244 @@ describe("the cost (SPEC-12 §2.3)", function()
 		truthy(grown * 1024 <= 48, "bytes for 200 events: " .. grown * 1024)
 	end)
 end)
+
+---------------------------------------------------------------------------------------------------------------------
+-- It always ends (SPEC-12 §2.3, SPEC-09 Q160): a periodic damage, a tick that is gone, a step that fails
+---------------------------------------------------------------------------------------------------------------------
+describe("a run without a pause is a periodic damage, not a pool (Q160)", function()
+	local function ups() local n = 0 for _, e in ipairs(seen) do if e:find("^up") then n = n + 1 end end return n end
+
+	it("goes away 8 seconds after it rose and does not come back, a poison every 2 seconds for 30 seconds", function()
+		on()
+		hits(4, 2, { school = NATURE })           -- 0, 2, 4, 6: it rose with the third, at 4
+		frame()
+		eq(state(), "up")
+		for _ = 1, 2 do                           -- 8, 10: still up
+			Mock.Advance(2)
+			hit({ school = NATURE })
+		end
+		eq(state(), "up")
+		Mock.Advance(2)
+		hit({ school = NATURE })                  -- 12: 8 seconds after it rose
+		frame()
+		isNil(state(), "gone, and not as 'hits stopped'")
+		local n = #seen
+		eq(seen[n], "nil nil 0")
+		hits(9, 2, { school = NATURE })           -- up to 28 and a little more
+		Mock.Advance(2)
+		hit({ school = NATURE })
+		frame()
+		isNil(state())
+		eq(#seen, n, "no event more: it never comes back")
+		eq(PW().stats.limited, 1)
+		truthy(PW().stats.longestUp >= 7.9 and PW().stats.longestUp <= 8.6, PW().stats.longestUp)
+	end)
+
+	it("is cut by the clock alone, with no hit to find the end: the step", function()
+		on()
+		hits(3, 1, { school = NATURE })           -- up at 2
+		frame()
+		for _ = 1, 12 do
+			Mock.Advance(1)
+			hit({ school = NATURE })
+		end
+		isNil(state(), "gone at 10 at the latest")
+		eq(PW().stats.limited, 1)
+	end)
+
+	it("goes the same with two poisons at once, and neither comes back", function()
+		on()
+		for i = 1, 14 do
+			hit({ school = NATURE })
+			Mock.Advance(0.5)
+			hit({ school = SHADOW })
+			Mock.Advance(1.5)
+			if i == 14 then frame() end
+		end
+		isNil(state(), "28 seconds in")
+		local n = #seen
+		for _ = 1, 6 do
+			hit({ school = NATURE })
+			Mock.Advance(0.5)
+			hit({ school = SHADOW })
+			Mock.Advance(1.5)
+		end
+		frame()
+		eq(#seen, n, "no new alert")
+		eq(PW().stats.limited, 2)
+		truthy(PW().stats.longestUp <= 9.5, "up for " .. PW().stats.longestUp)
+	end)
+
+	it("lets a real pool come again after a pause: the player leaves it and enters it again", function()
+		on()
+		hits(5, 1, { school = FIRE })             -- in the pool for 4 seconds
+		frame()
+		eq(state(), "up")
+		Mock.Advance(4.5)                         -- out: a pause longer than 2.3 seconds, and "hits stopped" shown
+		frame()
+		isNil(state())
+		hits(3, 1, { school = FIRE })             -- in again
+		frame()
+		eq(state(), "up")
+	end)
+
+	it("lets a poison come again after a pause: the limit is a pause away from raising it again", function()
+		on()
+		hits(8, 2, { school = NATURE })           -- cut at 12... (0, 2, ..., 14)
+		frame()
+		isNil(state())
+		Mock.Advance(3)                           -- the poison ends
+		hits(3, 2, { school = NATURE })           -- a new one
+		frame()
+		eq(state(), "up")
+	end)
+
+	it("lets another school raise it while the first is cut", function()
+		on()
+		hits(8, 2, { school = NATURE })
+		frame()
+		isNil(state())
+		hits(3, 1, { school = FIRE })
+		frame()
+		local st, school = PW().State()
+		eq(st, "up")
+		eq(school, "fire")
+		hit({ school = NATURE })                  -- the poison goes on: nothing changes
+		frame()
+		eq(select(2, PW().State()), "fire")
+	end)
+
+	it("does not call it a pool when 8 seconds pass with hits 1 second apart: it is the proposal, written down", function()
+		on()
+		hits(11, 1, { school = FIRE })            -- 10 seconds, raised at 2
+		frame()
+		isNil(state())
+		eq(PW().LIMIT, 8)
+	end)
+
+	it("is forgotten with the rest: death, a change of world", function()
+		on()
+		hits(8, 2, { school = NATURE })
+		frame()
+		forget()
+		hits(3, 2, { school = NATURE })
+		frame()
+		eq(state(), "up", "a new world, a new run")
+	end)
+end)
+
+describe("it always ends: the tick, the step and the timer of its own (SPEC-12 §2.3)", function()
+	it("starts its tick again when the Scheduler no longer has it", function()
+		on()
+		hits(3, 1, { school = FIRE })
+		truthy(ticking())
+		Mock.ns.Scheduler.Stop(PW().TICK)             -- gone, as when a tick ends in an error
+		falsy(Mock.ns.Scheduler.IsRunning(PW().TICK))
+		eq(state(), "up")
+		Mock.Advance(1.1)
+		truthy(Mock.ns.Scheduler.IsRunning(PW().TICK), "started again")
+		eq(PW().stats.restarts, 1)
+		Mock.Advance(3)
+		isNil(state(), "and it ended")
+		falsy(Mock.ns.Scheduler.IsRunning(PW().TICK))
+	end)
+
+	it("ends the alert with no tick at all, by its own timer", function()
+		on()
+		hits(3, 1, { school = FIRE })
+		frame()
+		local real = Mock.ns.Scheduler.Start
+		Mock.ns.Scheduler.Start = function() return false end   -- no tick can be had
+		Mock.ns.Scheduler.Stop(PW().TICK)
+		Mock.Advance(6)
+		Mock.ns.Scheduler.Start = real
+		isNil(state(), "the timer settled it by itself")
+	end)
+
+	it("ends the alert when the client gives no ticker at all, as on the first v0.23.0 (Scheduler.Start answers false)", function()
+		on()
+		local real = Mock.ns.Scheduler.Start
+		Mock.ns.Scheduler.Start = function() return false end
+		hits(3, 1, { school = FIRE })
+		frame()
+		eq(state(), "up")
+		falsy(Mock.ns.Scheduler.IsRunning(PW().TICK))
+		Mock.Advance(3.2)
+		eq(state(), "calm", "the timer of its own found that the hits stopped")
+		Mock.Advance(2)
+		isNil(state(), "and then that it was over")
+		Mock.ns.Scheduler.Start = real
+		-- a poison with no ticker: the limit holds by the timer too
+		hits(5, 2, { school = NATURE })
+		Mock.Advance(9)
+		isNil(state())
+	end)
+
+	it("never lets a failing step end the tick: it ends the alert, tells nothing to the player, and goes on", function()
+		on()
+		hits(3, 1, { school = FIRE })
+		frame()
+		local Player = Mock.ns.Compat.Player
+		local real = Player.DeadOrGhost
+		Player.DeadOrGhost = function() error("boom") end
+		Mock.Advance(0.5)
+		Player.DeadOrGhost = real
+		isNil(state(), "the alert ended")
+		eq(PW().stats.errors >= 1, true)
+		falsy(Mock.ns.Scheduler.IsRunning(PW().TICK), "nothing to say: no tick")
+		hits(3, 1, { school = FROST })
+		frame()
+		eq(state(), "up", "and the next alert works")
+		truthy(Mock.ns.Scheduler.IsRunning(PW().TICK))
+		eq(Mock.chat.calls, 0)
+	end)
+
+	it("ends the alert when the setting is turned off while it is up, and when the part is let go", function()
+		on()
+		hits(3, 1, { school = FIRE })
+		frame()
+		set(ON, false)
+		isNil(state())
+		falsy(Mock.ns.Scheduler.IsRunning(PW().TICK))
+		set(ON, true)
+		hits(3, 1, { school = FIRE })
+		frame()
+		eq(state(), "up")
+		PW().Want("alert", false)
+		isNil(state())
+		falsy(Mock.ns.Scheduler.IsRunning(PW().TICK))
+	end)
+
+	it("ends the alert with a death and with a resurrection that follows", function()
+		on()
+		hits(3, 1, { school = FIRE })
+		frame()
+		player().dead = true
+		Mock.Fire("PLAYER_DEAD")
+		isNil(state())
+		player().dead = false
+		hits(3, 1, { school = FIRE })
+		frame()
+		eq(state(), "up")
+		Mock.Advance(5)
+		isNil(state())
+	end)
+end)
+
+describe("/atw debug, section Pool alert: what tells the causes apart", function()
+	it("says the state, the time up, the longest, the cuts, the restarts, the failed steps and the last hit", function()
+		on()
+		contains(Mock.ns.Diagnostics.Report(), "state none · up now none · longest up 0.0 s · limit 8 s, runs cut by it 0 "
+			.. "· ticks restarted 0 · steps failed 0 · last counted hit none")
+		hits(3, 1, { school = FIRE })
+		frame()
+		Mock.Advance(1)
+		contains(Mock.ns.Diagnostics.Report(), "state up · up now ")
+		contains(Mock.ns.Diagnostics.Report(), "last counted hit 1.0 s ago")
+		hits(8, 2, { school = NATURE })
+		Mock.Advance(1)
+		local report = Mock.ns.Diagnostics.Report()
+		contains(report, "runs cut by it 1")
+		falsy(report:find("longest up 0.0", 1, true))
+	end)
+end)

@@ -1656,6 +1656,7 @@ ns.Locale.Register("nbNO", {
 	VIGIL_POOL_LOCK = "Lås her",
 	VIGIL_POOL_RESET = "Startposisjon",
 	VIGIL_POOL_MOVE_NOTE = "Dra det eller bruk piltastene; Enter eller Esc låser det. Bare utenfor kamp.",
+	VIGIL_POOL_SHIFT_NOTE = "Hold inne Shift og dra varselet med venstre knapp når det er på skjermen, også i kamp.",
 	VIGIL_POOL_UNREAD = "Her lar ikke spillet tillegget lese treffene du tar: intet varsel kan vises.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Jeg er under CC",

@@ -1666,6 +1666,7 @@ ns.Locale.Register("enUS", {
 	VIGIL_POOL_LOCK = "Lock here",
 	VIGIL_POOL_RESET = "Starting position",
 	VIGIL_POOL_MOVE_NOTE = "Drag it or use the arrow keys; Enter or Esc locks it. Only out of combat.",
+	VIGIL_POOL_SHIFT_NOTE = "Hold Shift and drag the alert with the left button whenever it is on screen, even in a fight.",
 	VIGIL_POOL_UNREAD = "The game does not let the addon read your hits here: no alert can appear.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "I am crowd controlled",

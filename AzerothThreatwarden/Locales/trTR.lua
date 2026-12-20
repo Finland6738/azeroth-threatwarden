@@ -1660,6 +1660,7 @@ ns.Locale.Register("trTR", {
 	VIGIL_POOL_LOCK = "Buraya kilitle",
 	VIGIL_POOL_RESET = "Başlangıç yeri",
 	VIGIL_POOL_MOVE_NOTE = "Sürükle ya da ok tuşlarını kullan; Enter veya Esc kilitler. Yalnızca savaş dışında.",
+	VIGIL_POOL_SHIFT_NOTE = "Uyarı ekrandayken Shift tuşunu basılı tut ve sol tuşla sürükle; savaşta bile çalışır.",
 	VIGIL_POOL_UNREAD = "Burada oyun eklentinin aldığın vuruşları okumasına izin vermiyor: uyarı görünemez.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "CC altındayım",

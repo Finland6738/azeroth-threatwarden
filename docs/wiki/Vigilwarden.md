@@ -212,13 +212,20 @@ hit is hidden. So the addon only looks at the school of each hit, and:
 | the alert shows and there is no pool | a fast poison, or two casters on the same school, hit just like a pool |
 | no alert and you are in a pool | a pool that hits every 3 seconds, a physical one, or a game that hides the hits |
 
+**A poison is not a pool.** When hits of one school never pause, it is more likely a poison or a curse than a pool, so the
+window **goes away after 8 seconds** and that school does not raise it again until its hits have paused for a little over 2
+seconds. A pool you leave and enter again raises it again; another school can raise it at any time.
+
 **No alert is not a guarantee.** The arrows point outwards on both sides because no direction is known, and the window never
 says *safe*. When the hits stop it says *Hits stopped* for a moment and fades away. It plays no sound and writes nothing in
 chat. With the animations off it stands still.
 
-**Moving the window.** It takes no click while you play. On the *Vigilwarden* card, *Move the window* (out of combat only)
-shows it with a dashed edge and a handle: drag it where you want, or move it with the arrow keys (with *Shift*, one point at
-a time). *Enter*, *Esc* or *Lock here* lock it, and a fight that starts does too. The card also gives three sizes and
+**Moving the window.** Whenever it is on screen, **hold *Shift* and drag it with the left button**, in a fight too. It takes
+the mouse only while *Shift* is held, so it never eats a click while you play; let go of *Shift* and the drag stops where
+the window is. The place is saved for each character. To move it with no alert on screen, use the *Vigilwarden* card: *Move
+the window* (out of combat only) shows it with a dashed edge and a handle, and you drag it where you want, or move it with
+the arrow keys (with *Shift*, one point at a time). *Enter*, *Esc*, *Lock here*, closing the Settings window and a fight
+that starts lock it. The card also gives three sizes and
 *Starting position* (over your character), and `/atw reset` puts it back there.
 
 If the game hides your hits here, the card says so after twenty hits it could not read.

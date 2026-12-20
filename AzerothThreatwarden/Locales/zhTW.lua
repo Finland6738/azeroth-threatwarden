@@ -1661,6 +1661,7 @@ ns.Locale.Register("zhTW", {
 	VIGIL_POOL_LOCK = "固定在此",
 	VIGIL_POOL_RESET = "初始位置",
 	VIGIL_POOL_MOVE_NOTE = "拖曳它或使用方向鍵；按 Enter 或 Esc 固定。僅限脫離戰鬥時。",
+	VIGIL_POOL_SHIFT_NOTE = "警示出現在畫面上時，按住 Shift 並用滑鼠左鍵拖曳即可移動，戰鬥中也可以。",
 	VIGIL_POOL_UNREAD = "在這裡遊戲不讓插件讀取你受到的命中：不會出現任何提醒。",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "我被控制了（CC）",

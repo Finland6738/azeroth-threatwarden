@@ -1658,6 +1658,7 @@ ns.Locale.Register("esES", {
 	VIGIL_POOL_LOCK = "Fijar aquí",
 	VIGIL_POOL_RESET = "Posición inicial",
 	VIGIL_POOL_MOVE_NOTE = "Arrástrala o usa las flechas del teclado; Intro o Esc la fijan. Solo fuera de combate.",
+	VIGIL_POOL_SHIFT_NOTE = "Mantén pulsada Mayús y arrastra el aviso con el botón izquierdo siempre que esté en pantalla, incluso en combate.",
 	VIGIL_POOL_UNREAD = "Aquí el juego no deja al addon leer los golpes que recibes: no puede aparecer ningún aviso.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Estoy bajo CC",

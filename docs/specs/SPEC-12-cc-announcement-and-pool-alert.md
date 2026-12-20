@@ -4,6 +4,8 @@
   card in **M24.4**, dietro l'interruttore `ccannounce`. Costruito l'**allarme pozza** (§2): i dati in **M24.5**, la
   finestra e la card in **M24.6**, dietro l'interruttore `poolalert`. I due interruttori sono **accesi dalla
   `v0.23.0`** (M23.R); le due opzioni restano spente finché il giocatore non le accende. Nulla è provato nel gioco.
+  Dopo le prime prove sulla `v0.23.0` (2026-12-20): l'allarme pozza **finisce sempre** (PW-11), un danno periodico non lo tiene su
+  oltre 8 secondi (PW-10, [Q160](SPEC-09-risks-open-questions.md)) e la finestra si sposta con Maiusc quando c'è (PW-12).
 - Origine: due funzioni approvate dal proprietario il 2026-12-14 ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni)
   D71). Le sue decisioni sono in §0 e non si riaprono; ciò che resta da chiedergli è in
   [SPEC-09 Q154–Q156](SPEC-09-risks-open-questions.md), rischio R26.
@@ -277,9 +279,32 @@ Con questa card i testi dell'addon che dicevano *nulla esce dal computer* (`ABOU
   stesso a trovare la serie già finita: la finestra va via. Un colpo fisico, una cura o un colpo non letto non lo tolgono.
 - **PW-07** MUST: nessun suono, nulla in chat, nessun lampeggio dell'icona, nulla nelle registrazioni, nessun rapporto con
   `/atw mute`, che è degli avvisi della threat.
-- **PW-08** MUST: bloccata, la finestra **non prende il mouse**; non è protetta, non è ancorata ad altro che `UIParent`, non
+- **PW-08** MUST: bloccata, la finestra **non prende il mouse** (salvo mentre Maiusc è premuto, PW-12); non è protetta, non è ancorata ad altro che `UIParent`, non
   tocca riquadri del gioco.
 - **PW-09** MUST: **nessun allarme non è una garanzia**, e la card lo dice.
+- **PW-10** MUST (fix del 2026-12-20, dopo le prove sulla `v0.23.0`, [Q160](SPEC-09-risks-open-questions.md)): un allarme
+  senza pause **non dura più di 8 secondi** (`PoolWatch.LIMIT`). Una serie che continua a colpire senza una pausa più lunga
+  di `GAP` è più probabilmente un veleno, una maledizione o un incantesimo periodico di un mob che una pozza, oppure un avviso
+  che il giocatore ha già avuto. Passati 8 secondi da quando la serie è salita la finestra **va via** (non dice *Colpi
+  finiti*: i colpi non sono finiti) e **quella scuola non fa risalire l'allarme** finché una pausa più lunga di `GAP` nei suoi
+  colpi non ricomincia la serie. Un'altra scuola può farlo salire; una pozza vera che il giocatore lascia e rientra risale al
+  terzo colpo. Letto e **scartato**: se il giocatore si è mosso da quando l'allarme è salito. Non separa un veleno da una pozza
+  grande attraversata correndo, quindi sarebbe un'ipotesi sopra un'ipotesi (ADR 0003), e la posizione è un dato che il
+  gioco limita in combattimento (SPEC-11 §12, Q134).
+- **PW-11** MUST: **non resta mai** sullo schermo senza un nuovo colpo. La fine non dipende dall'animazione, da un tick o
+  da un evento: (a) la finestra si nasconde a una **scadenza** sua (`FADE` + `GRACE`, 0,6 s) anche se l'animazione non finisce
+  mai (l'interfaccia nascosta con Alt-Z, un filmato); (b) il passo del tick è sotto `pcall`: un errore **toglie l'allarme**,
+  non il tick, e si segna in `/atw debug`; (c) un controllo del suo stesso timer (`PoolWatch.WATCH`, 1 s, solo mentre c'è
+  qualcosa da dire) rimette in moto il tick se lo Scheduler non lo ha più, e chiude l'allarme da sé se non ci riesce. È la garanzia vera: sulla
+  `v0.23.0` il ticker del client non partiva mai (`Scheduler.Start` rispondeva `false`, `/atw debug`: *no tick running*), e senza
+  tick l'allarme restava su fino al colpo, alla morte o al cambio di zona seguente; con il timer finisce comunque, anche senza
+  alcun tick (test con `Scheduler.Start` che risponde `false`). Nessun'altra finestra dell'addon usa `Motion.Fade` con una
+  funzione `done` che nasconde qualcosa: la dissolvenza della finestra pozza è l'unica, e ha la sua scadenza.
+- **PW-12** MUST: con la finestra **in vista** (anche in combattimento) si **trascina con il tasto sinistro tenendo
+  premuto Maiusc**. Prende il mouse **solo** finché Maiusc è premuto (così non mangia mai un clic del gioco, PW-08); lo
+  lascia quando Maiusc si rilascia (e il trascinamento si ferma lì, dove sta), quando il trascinamento finisce e quando la
+  finestra si nasconde. Il posto si salva subito, per personaggio. È una finestra normale, non protetta: nessuna chiamata
+  protetta, quindi vale anche in combattimento.
 
 **Perché tre colpi e 2,3 secondi.** Le pozze colpiscono di solito ogni 1 o 2 secondi; molti veleni e maledizioni ogni 3.
 
@@ -313,6 +338,15 @@ Nessun frame; l'evento arriva da `Compat.UnitEvent("UNIT_COMBAT", "player", …)
   successiva, se è ancora viva.
 - **La fine** la trova un tick `pool` dello Scheduler a **5** al secondo, che vive solo con la finestra da mostrare (`up` o
   `calm`): senza pozze non c'è nessun tick.
+- **Il limite** (PW-10, Q160): ogni serie ricorda quando è salita (`rose`) e se è *muta*. A ogni colpo e a ogni passo, una
+  serie che ha 8 secondi **e i colpi ancora vivi** diventa muta (`stats.limited`); l'allarme passa a un'altra serie viva e
+  non muta, altrimenti la finestra va via **senza** *Colpi finiti*. Una serie muta torna normale al primo colpo dopo una
+  pausa più lunga di `GAP` (il conto riparte da 1). Costante in un solo punto: `PoolWatch.LIMIT`.
+- **Finisce sempre** (PW-11): il tick `pool` esegue `safeStep`, cioè il passo sotto `pcall`; se fallisce l'allarme finisce, il
+  tick no, e l'errore va in `Diagnostics`. Il tick si controlla con `Scheduler.IsRunning` (non con una bandiera) a ogni
+  pubblicazione e a ogni controllo del timer `PoolWatch.WATCH`; se manca si rimette in moto e si conta (`ticks restarted`).
+  Il timer è una catena di `Compat.After(1)` che vive solo con l'allarme su o *Colpi finiti*; chiama anche il passo, così
+  l'allarme finisce da sé anche con il tick perso per sempre.
 - **Quando ascolta** (M24.5): solo con un consumatore, l'interruttore (`Features.PoolAlert()`), `settings.vigil.pool.enabled`,
   Vigilwarden che lavora (`Vigil.On()`), l'evento nel client e **fuori dalla demo**. Allora registra `UNIT_COMBAT` per il
   `player` e `PLAYER_DEAD`; altrimenti nessuno dei due. Se il gioco rifiuta l'evento non riprova fino al `/reload`.
@@ -330,7 +364,10 @@ Nessun frame; l'evento arriva da `Compat.UnitEvent("UNIT_COMBAT", "player", …)
   mostrata** con l'allarme su; `state` è `up`, `calm` o `nil`, `school` una parola fissa, `hits` al più 6; senza allarme
   `(nil, nil, 0)`. Per scrivere *6+* la finestra chiede `State()`, che dà il numero vero.
 - **`/atw debug`**, sezione *Pool alert*: *on · hits 340 (physical 300, other kind 12, unread 0) · alerts 4 · school fire ·
-  longest run 9*. Al posto di *on*: *off (client)*, *off (setting)*, *off (vigilwarden)*, *off (demo)*, *off (no consumer)*.
+  longest run 9*, e una seconda riga che dice le cause dopo il fatto (fix del 2026-12-20): *state up · up now 3.2 s · longest up
+  8.1 s · limit 8 s, runs cut by it 2 · ticks restarted 0 · steps failed 0 · last counted hit 0.8 s ago*. Solo numeri e parole
+  fisse. La riga della finestra (`Pool.DebugLines`) dice *pool window: shown* o *hidden* o *unlocked*, i disegni, le onde, gli
+  spostamenti (e quanti con Maiusc) e **quante volte l'ha nascosta la scadenza**. Al posto di *on*: *off (client)*, *off (setting)*, *off (vigilwarden)*, *off (demo)*, *off (no consumer)*.
   `hits` sono tutti i colpi arrivati, `school` l'ultima scuola che ha fatto salire un allarme (*none* prima).
 - **Costo**: un evento al più **400** istruzioni e **0 byte**; un tick al più 300; un disegno al più **6 000**. Sono gli eventi
   del solo giocatore: anche in un raid da 40 qualche decina al secondo nel caso peggiore, meno di 20 000 istruzioni.
@@ -338,6 +375,10 @@ Nessun frame; l'evento arriva da `Compat.UnitEvent("UNIT_COMBAT", "player", …)
   **276** il passo più pesante, 0 byte. Si misura il lavoro dell'addon: le funzioni del client (`GetTime`, `issecretvalue`, `type`…),
   che nel gioco non costano istruzioni Lua, sono sostituite da quelle più corte possibili; con quelle del client finto,
   scritte in Lua, lo stesso colpo costa circa il doppio.
+  *Dopo il fix del 2026-12-20* (limite, serie mute, tick controllato): **399** il colpo che fa salire l'allarme (sempre il peggiore, il
+  limite resta 400), 345 uno con l'allarme su, 382 quello che lo chiude, **287** il passo, 0 byte. La finestra: il primo disegno
+  (che la costruisce) **5 945** su 6 000 (5 814 prima: i tre gestori `OnShow`, `OnHide` e `OnEvent` di Maiusc), i successivi al più 2 024.
+  Memoria dopo il caricamento 5 351 KB su 5 400; *Reset settings* come prima (il caso peggiore del test lungo 819 000 su 880 000, 818 000 prima del fix).
 
 ### 2.4 La finestra (`UI/PoolAlert.lua`, in Vigilwarden, M24.6)
 
@@ -389,7 +430,20 @@ anteprima [`vigil-pool`](mockups/previews/README.md#vigilwarden).
 **Spostarla.** *Sposta la finestra* nella card la sblocca, solo **fuori dal combattimento**: bordo **tratteggiato** in
 `accent`, la maniglia `POOL_HANDLE` sopra, un esempio dentro (fuoco, quattro colpi) con *ipotesi*. Si trascina con il mouse o
 si sposta con le **frecce della tastiera** (8 punti, 1 con Maiusc); Invio, Esc o *Blocca qui* la bloccano e la salvano.
-`COMBAT_STARTED` la blocca da sé. *Posizione iniziale* e `/atw reset` la riportano al posto di partenza.
+`COMBAT_STARTED` la blocca da sé; **chiudere la finestra delle impostazioni** (`SETTINGS_WINDOW_SHOWN(false)`) la blocca e la
+salva, così l'esempio non resta (fix del 2026-12-20). `COMBAT_STARTED` può arrivare prima del blocco del client: il «combattimento in
+corso» che la finestra e la card ricordano da sé finisce da solo dopo 1 s (`Pool.FIGHT`), perché un `COMBAT_ENDED` perso non lo
+lasci vero per sempre; da lì in poi lo dice `InCombatLockdown`. *Posizione iniziale* e `/atw reset` la riportano al posto di
+partenza.
+
+**Spostarla con Maiusc, quando c'è** (PW-12, fix del 2026-12-20). Con la finestra in vista, anche in combattimento: Maiusc
+premuto + tasto sinistro trascinando. La finestra ascolta `MODIFIER_STATE_CHANGED` **solo mentre è in vista** (si registra
+in `OnShow`, si toglie in `OnHide`); `EnableMouse(true)` finché Maiusc è giù, `EnableMouse(false)` appena si rilascia. Il
+trascinamento si ferma e si salva (`char.ui.vigil.pool.pos`, il centro) quando Maiusc si rilascia, quando il tasto del mouse
+sale e quando la finestra si nasconde. Il posto resta dentro lo schermo e si tiene con un cambio di grandezza, di scala e di
+risoluzione (è il centro in unità di `UIParent`). Sulla finestra **non** c'è una riga che lo dice: non ce ne sta una, in 25
+lingue, senza farla crescere; lo dice la nota della card (`VIGIL_POOL_SHIFT_NOTE`), la pagina del manuale e la lista delle
+prove. Da sbloccata il trascinamento non dipende da Maiusc.
 
 | Chiave | `enUS` | `itIT` |
 |---|---|---|
@@ -423,7 +477,8 @@ sapere; per questo dice *forse*.
 | `settings.vigil.pool.size` | `small`, `medium`, `large` | `medium` | `PLATES_SIZE` con le sue tre parole (`poolSize`) | `WHY_OFF_POOL` |
 | `char.ui.vigil.pool.pos` | posizione | nessuno | `VIGIL_POOL_MOVE` o `VIGIL_POOL_LOCK` (`poolMove`), `VIGIL_POOL_RESET` (`poolReset`) | `WHY_OFF_POOL`; in combattimento `WHY_OFF_COMBAT` |
 
-Nella card *Vigilwarden*, ultimo gruppo; anteprima [`settings-pool`](mockups/previews/README.md#settings). `Vigil.PARTS` prende
+Nella card *Vigilwarden*, ultimo gruppo (dal fix del 2026-12-20 **i pulsanti vengono subito dopo l'interruttore e la sua
+nota, sopra la grandezza**, e *Sposta la finestra* è il pulsante principale `primary`, per trovarlo subito); anteprima [`settings-pool`](mockups/previews/README.md#settings). `Vigil.PARTS` prende
 `{ id = "pool", switch = "poolalert", labelKey = "VIGIL_POOL" }`, senza `needs`: non usa né fasce né targhe. `Vigil.MODULE_API`
 passa a **4** in M24.6, perché il modulo usa `ns.PoolWatch`.
 
@@ -441,6 +496,7 @@ quando la pagina si ridisegna.
 | `VIGIL_POOL_MOVE`, `VIGIL_POOL_LOCK` | *Move the window*, *Lock here* | *Sposta la finestra*, *Blocca qui* |
 | `VIGIL_POOL_RESET` | *Starting position* | *Posizione iniziale* |
 | `VIGIL_POOL_MOVE_NOTE` | *Drag it or use the arrow keys; Enter or Esc locks it. Only out of combat.* | *Trascinala o usa le frecce della tastiera; Invio o Esc la bloccano. Solo fuori dal combattimento.* |
+| `VIGIL_POOL_SHIFT_NOTE` (2026-12-20) | *Hold Shift and drag the alert with the left button whenever it is on screen, even in a fight.* | *Tieni premuto Maiusc e trascina l'avviso con il tasto sinistro ogni volta che è sullo schermo, anche in combattimento.* |
 | `VIGIL_POOL_UNREAD` (in `warn`, con l'icona `stale`) | *The game does not let the addon read your hits here: no alert can appear.* | *Qui il gioco non lascia leggere all'addon i colpi che prendi: nessun avviso può comparire.* |
 | `WHY_OFF_POOL` | *The alert is off. Turn it on just above.* | *L'avviso è spento. Accendilo qui sopra.* |
 | `WHY_OFF_COMBAT` | *Not during a fight.* | *Non durante un combattimento.* |
@@ -510,6 +566,7 @@ costa circa 1 000, una cambiata 2 000–7 000).
 | M24.3 | `test_control_notice.lua`: gli otto testi di §1.4 in inglese e italiano; ogni lingua al più 160 byte e senza caratteri di comando; ogni riga di §1.3; `displayType` 0, 1, 2 e illeggibile; due effetti a 0,1, 0,49 e 0,51 s; un aggiornamento che non fa nulla; ogni riga di §1.5; il blocco `true`, segreto, in errore, mancante; niente coda dopo il blocco; il quinto messaggio in 10 s; da morto, da fantasma, nella demo; una chiamata bloccata che ferma fino al `/reload`; un valore segreto mai nel testo; spento, nessun evento. `test_compat.lua` (le funzioni di §1.7), `test_api_boundary.lua` (`SendChatMessage` solo in `Core/Compat.lua`, `Compat.Chat.Send` solo in `Data/ControlNotice.lua`, con esempi rotti), `test_features.lua`, `test_diagnostics.lua`, `test_config.lua`. I controlli di `test_alerts.lua`, `test_about.lua`, `test_bindings.lua` e `test_commands.lua` che *nulla va in chat* restano uguali |
 | M24.4 | `test_settings.lua` (la card, i due controlli, la frase nella lingua scelta, la riga del blocco), `test_settings_why.lua`, `test_ui_texts.lua`, `test_locales.lua`, il test lungo dei fotogrammi con le due chiavi cambiate |
 | M24.5 | `test_pool_watch.lua` con un orologio finto: ogni riga della tabella di §2.2; 2,3 e 2,31 s; due colpi a 0,24 e 0,26 s; due scuole intrecciate; la maschera con e senza il fisico; ogni genere che non conta; un assorbito che conta; ogni argomento segreto, `nil`, di un altro tipo; la quantità mai toccata (un valore finto che fa fallire ogni uso); i 20 non letti; morte, cambio di mondo, parte spenta; l'evento del Bus solo quando serve; nessun tick senza allarme; il costo di §2.3. `test_compat.lua`, `test_features.lua`, `test_diagnostics.lua`, `test_config.lua` |
+| Fix 2026-12-20 | `test_pool_watch.lua`: un veleno ogni 2 s per 30 s (va via a 8 s e non torna), due veleni, una pozza vera che si lascia e si rientra, un veleno dopo una pausa, un'altra scuola durante il limite; un tick che lo Scheduler non ha più, nessun tick possibile, un passo che fallisce, l'opzione spenta con l'allarme su, la morte e la resurrezione; la seconda riga di `/atw debug`. `test_pool_alert.lua`: una dissolvenza che non finisce mai (scadenza), un allarme nuovo durante la dissolvenza, l'interfaccia nascosta, un ascoltatore che fallisce, la morte, il cambio di zona, il `/reload`; Maiusc: il mouse solo finché è giù, già premuto all'apparire, un trascinamento in combattimento (nessuna chiamata protetta), Maiusc rilasciato a metà, la finestra nascosta a metà, il posto dopo un cambio di grandezza, di scala, di risoluzione e un `/reload`; la card: la chiusura delle impostazioni, il «combattimento» che non resta, il pulsante principale |
 | M24.6 | `test_pool_alert.lua` (**fatto**): i tre aspetti (su, finito, sbloccata); i segmenti e *6+*; *Forse* e *ipotesi* nei tre modi di *Marks*; nessun mouse da bloccata; la tastiera presa solo da sbloccata e fuori dal combattimento; il blocco a `COMBAT_STARTED`; le frecce al più una volta per colpo e due al secondo, ferme senza animazioni; il posto con tre grandezze e due scale, `/atw reset`; mai un token `state-*`; la parola in 25 lingue. `test_theme.lua` (i contrasti in ogni tavolozza), `test_coach_wording.lua` (mai *safe*, *clear*, *sicuro*), `test_assets.lua`, `test_vigil_module.lua`, `test_settings.lua`, `test_settings_why.lua`, il test lungo dei fotogrammi |
 
 ## 4. Che cosa solo il gioco può dire

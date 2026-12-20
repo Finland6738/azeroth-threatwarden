@@ -1658,6 +1658,7 @@ ns.Locale.Register("csCZ", {
 	VIGIL_POOL_LOCK = "Zamknout tady",
 	VIGIL_POOL_RESET = "Výchozí pozice",
 	VIGIL_POOL_MOVE_NOTE = "Přetáhni ho nebo použij šipky; Enter nebo Esc ho zamknou. Jen mimo boj.",
+	VIGIL_POOL_SHIFT_NOTE = "Podrž Shift a táhni upozornění levým tlačítkem, kdykoli je na obrazovce, i v boji.",
 	VIGIL_POOL_UNREAD = "Tady hra nenechá addon přečíst zásahy, které dostáváš: upozornění se nemůže objevit.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Jsem pod CC",

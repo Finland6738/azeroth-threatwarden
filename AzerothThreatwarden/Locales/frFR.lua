@@ -1657,6 +1657,7 @@ ns.Locale.Register("frFR", {
 	VIGIL_POOL_LOCK = "Verrouiller ici",
 	VIGIL_POOL_RESET = "Position de départ",
 	VIGIL_POOL_MOVE_NOTE = "Fais-la glisser ou utilise les flèches du clavier ; Entrée ou Échap la verrouillent. Seulement hors combat.",
+	VIGIL_POOL_SHIFT_NOTE = "Maintiens Maj et fais glisser l'alerte avec le bouton gauche dès qu'elle est à l'écran, même en combat.",
 	VIGIL_POOL_UNREAD = "Ici, le jeu ne laisse pas l'addon lire les coups que tu reçois : aucune alerte ne peut apparaître.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Je suis sous CC",

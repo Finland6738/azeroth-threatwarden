@@ -1657,6 +1657,7 @@ ns.Locale.Register("deDE", {
 	VIGIL_POOL_LOCK = "Hier sperren",
 	VIGIL_POOL_RESET = "Ausgangsposition",
 	VIGIL_POOL_MOVE_NOTE = "Zieh es oder nimm die Pfeiltasten; Eingabe oder Esc sperren es. Nur außerhalb des Kampfes.",
+	VIGIL_POOL_SHIFT_NOTE = "Halte Umschalt gedrückt und zieh die Warnung mit der linken Taste, sobald sie auf dem Bildschirm ist, auch im Kampf.",
 	VIGIL_POOL_UNREAD = "Hier lässt das Spiel das Addon deine Treffer nicht lesen: Keine Warnung kann erscheinen.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Ich stehe unter CC",

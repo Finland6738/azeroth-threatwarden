@@ -24,6 +24,16 @@
 -- last hit: the next run still alive takes its place, else "calm" for CALM seconds, then nothing (PW-06). A counted hit
 -- while calm, or in the last GAP before it, takes the window away: "no new hit" would be false.
 --
+-- A run without a pause is more likely a poison, a curse or a mob's own periodic spell than a pool, or a warning the
+-- player has already had (SPEC-12 §2.3, SPEC-09 Q160): LIMIT seconds after the alert of a run rose, with the hits still
+-- coming, the window goes (not "hits stopped": they have not) and that school raises no alert again until a pause longer
+-- than GAP in its hits. Another school may still raise it. Nothing else tells the two apart: the game gives no source,
+-- and whether the player has moved says nothing (standing in a large pool while running is a pool).
+--
+-- It always ends: the tick runs under pcall (an error ends the alert, never the tick), is started again when the
+-- Scheduler no longer has it, and a timer of its own (WATCH) does the same check, so that no state waits for one
+-- timer, one event or one frame to come.
+--
 -- Bus: emits POOL_ALERT_CHANGED(state, school, hits) on the frame after a change of state or a counted hit of the school
 -- shown while up (State() changes at once); `hits` is at most MARKS (State() gives the true count). With nothing:
 -- (nil, nil, 0). A reset (death, a change of world, the part off) is told at once. Listens, with a
@@ -39,7 +49,7 @@ ns.PoolWatch, ns.modules.PoolWatch = PoolWatch, PoolWatch
 
 local Compat = ns.Compat
 local Player = Compat.Player
-local type, next, pairs, pcall, huge = type, next, pairs, pcall, math.huge
+local type, next, pairs, pcall, huge, max, tostring = type, next, pairs, pcall, math.huge, math.max, tostring
 
 PoolWatch.EVENT = "UNIT_COMBAT"
 PoolWatch.HITS = 3        -- the hits of one run that raise the alert (Q156)
@@ -49,6 +59,8 @@ PoolWatch.CALM = 1.5      -- seconds: "hits stopped", before the window goes
 PoolWatch.MARKS = 6       -- the most hits the event of the Bus tells (six segments, then "6+")
 PoolWatch.UNREAD = 20     -- hits in a row that could not be read before the card says so (PW-04)
 PoolWatch.RATE = 5        -- steps a second while the window has something to say
+PoolWatch.LIMIT = 8       -- seconds: an alert whose hits never pause goes away after this long (Q160)
+PoolWatch.WATCH = 1       -- seconds: the check of its own timer, while the window has something to say
 PoolWatch.TICK = "pool"
 -- The runs, in the order of the school bits; "mixed" is a mask with several of them.
 PoolWatch.SCHOOLS = { "holy", "fire", "nature", "frost", "shadow", "arcane", "mixed" }
@@ -66,18 +78,21 @@ local SWITCH_PATHS = {             -- CONFIG_CHANGED paths that may turn the lis
 local SETTING = "account.settings.vigil.pool.enabled"
 
 PoolWatch.consumers = {}           -- id -> true
-PoolWatch.stats = { hits = 0, physical = 0, other = 0, unread = 0, alerts = 0, longest = 0, school = nil }
+PoolWatch.stats = { hits = 0, physical = 0, other = 0, unread = 0, alerts = 0, longest = 0, school = nil,
+	limited = 0, restarts = 0, errors = 0, longestUp = 0 }
 local stats = PoolWatch.stats
 
 -- The seven runs: the hits in a row, the time of the last one and the time it reached HITS. Made once.
-local count, last, rose = {}, {}, {}
-for i = 1, MIXED do count[i], last[i], rose[i] = 0, -huge, 0 end
+local count, last, rose, muted = {}, {}, {}, {}
+for i = 1, MIXED do count[i], last[i], rose[i], muted[i] = 0, -huge, 0, false end
 local state = nil                  -- "up", "calm" or nil
 local shown = 0                    -- the run of the window
 local calmAt = 0
+local upSince = 0                  -- when the alert on the window rose (it stays through a change of school)
 local unreadRun = 0
 local listening = false
 local ticking = false
+local watching = false             -- the timer of its own is set
 local waiting = false              -- something visible waits for the next frame
 local told = false                 -- the last event of the Bus said "up" or "calm"
 local failed = false               -- the client did not register the event
@@ -99,8 +114,6 @@ end
 -- The alert. Inside the combat event only numbers and words change; what is visible (the event of the Bus, the tick)
 -- is published on the next frame, so that a hit stays cheap and no window is ever drawn inside the event (§2.3).
 ---------------------------------------------------------------------------------------------------------------------
-local step   -- below: the tick's function
-
 local function emit()
 	local Bus = ns.Bus
 	if not Bus then return end
@@ -116,20 +129,64 @@ local function emit()
 	Bus.Emit("POOL_ALERT_CHANGED", state, PoolWatch.SCHOOLS[shown], n)
 end
 
+local function running() return ns.Scheduler.IsRunning(PoolWatch.TICK) end
+
 local function stopTick()
-	if not ticking then return end
+	if not (ticking or running()) then return end
 	ticking = false
 	ns.Scheduler.Stop(PoolWatch.TICK)
 end
 
+-- The alert shown ends (or is taken over by another school's: then it does not): the longest time up is kept.
+local function endUp(now)
+	local up = now - upSince
+	if up > stats.longestUp then stats.longestUp = up end
+end
+
 -- Everything forgotten: death, a change of world, the part off. Told at once: none of these is a combat event.
 local function reset()
-	for i = 1, MIXED do count[i], last[i], rose[i] = 0, -huge, 0 end
+	if state == "up" then endUp(Compat.Now()) end
+	for i = 1, MIXED do count[i], last[i], rose[i], muted[i] = 0, -huge, 0, false end
 	unreadRun = 0
 	waiting = false
 	stopTick()
 	state, shown = nil, 0
 	emit()
+end
+
+local step, safeStep, arm   -- below: the tick's functions
+
+-- The tick of the Scheduler: a step that fails ends the alert and never the tick (the Scheduler would drop it for good,
+-- with the state left as it was).
+safeStep = function()
+	local ok, err = pcall(step)
+	if ok then return end
+	stats.errors = stats.errors + 1
+	if ns.Diagnostics then ns.Diagnostics.Record("pool step failed: " .. tostring(err)) end
+	pcall(reset)
+end
+
+-- The tick runs while something is shown; started again when the Scheduler has lost it.
+local function ensureTick()
+	if running() then
+		ticking = true
+		return
+	end
+	if ticking then stats.restarts = stats.restarts + 1 end
+	ticking = ns.Scheduler.Start(PoolWatch.TICK, PoolWatch.RATE, safeStep)
+end
+
+-- The timer of its own: whatever happened to the tick, the alert is settled and the tick started again.
+local function watch()
+	watching = false
+	if state == nil then return end
+	ensureTick()
+	safeStep()
+	arm()
+end
+
+arm = function()
+	if not watching and state ~= nil then watching = Compat.After(PoolWatch.WATCH, watch) end
 end
 
 local function publish()
@@ -142,8 +199,9 @@ local function publish()
 	end
 	if state == nil then
 		stopTick()
-	elseif not ticking then
-		ticking = ns.Scheduler.Start(PoolWatch.TICK, PoolWatch.RATE, step)
+	else
+		ensureTick()
+		arm()
 	end
 	emit()
 end
@@ -163,22 +221,35 @@ end
 
 -- The end of the alert shown (the run that rose first among those still alive takes its place), or of its calm.
 -- `hit`: a counted hit is what found the end. With such a hit, or one of any school in the last GAP, there is no "hits
--- stopped" to show: it would be false.
+-- stopped" to show: it would be false. A run that has been up for LIMIT seconds with its hits still coming is muted
+-- (it is a periodic damage, not a pool: Q160) until a pause in its hits, and that is an end like the others, with no
+-- "hits stopped" either.
 local function settle(now, hit)
 	if state == "up" then
 		local oldest = now - PoolWatch.GAP - EPS
-		if count[shown] >= PoolWatch.HITS and last[shown] >= oldest then return end
+		if count[shown] >= PoolWatch.HITS and last[shown] >= oldest and not muted[shown]
+			and now - rose[shown] < PoolWatch.LIMIT - EPS then
+			return
+		end
 		local nextRun, recent = 0, hit
 		for i = 1, MIXED do
 			if count[i] > 0 and last[i] >= oldest then
 				recent = true
-				if count[i] >= PoolWatch.HITS and (nextRun == 0 or rose[i] < rose[nextRun]) then nextRun = i end
+				if count[i] >= PoolWatch.HITS and not muted[i] then
+					if now - rose[i] >= PoolWatch.LIMIT - EPS then
+						muted[i] = true
+						stats.limited = stats.limited + 1
+					elseif nextRun == 0 or rose[i] < rose[nextRun] then
+						nextRun = i
+					end
+				end
 			end
 		end
 		if nextRun > 0 then
 			show(nextRun)
 			return
 		end
+		endUp(now)
 		if recent then state, shown = nil, 0 else state, calmAt = "calm", now end
 		changed()
 	elseif state == "calm" and now - calmAt >= PoolWatch.CALM - EPS then
@@ -225,14 +296,25 @@ function PoolWatch.Hit(kind, schoolMask, now)
 	if state ~= nil then settle(now, true) end
 	local i = RUN_OF[schoolMask] or MIXED
 	local n, since = count[i], now - last[i]
-	if n > 0 and since <= PoolWatch.SAME + EPS then return false end   -- the same hit
-	n = (n > 0 and since <= PoolWatch.GAP + EPS) and n + 1 or 1
+	if n > 0 then
+		if since <= PoolWatch.SAME + EPS then return false end   -- the same hit
+		if since <= PoolWatch.GAP + EPS then
+			n = n + 1
+		else
+			n = 1
+			muted[i] = false                    -- a pause: the school may raise the alert again
+		end
+	else
+		n = 1                                   -- (a run never counted is never muted)
+	end
 	count[i], last[i] = n, now
 	if n > stats.longest then stats.longest = n end
-	if n == PoolWatch.HITS then rose[i] = now end
+	local need = PoolWatch.HITS
+	if n == need then rose[i] = now end
 	if state == "up" then
 		if i == shown then changed() end
-	elseif n >= PoolWatch.HITS then
+	elseif n >= need and not muted[i] then
+		upSince = now
 		show(i)
 	elseif state == "calm" then   -- "no new hit" would be false
 		state, shown = nil, 0
@@ -339,10 +421,23 @@ local function status()
 	return "off (no consumer)"
 end
 
+-- Numbers and fixed words, never a name, a spell or a value. The second line is what tells the causes of a window that
+-- stays apart after the fact: the state, how long it has been up now and at the most, the alerts ended by the limit, the
+-- ticks started again, the steps that failed, and how long ago the last counted hit came.
 function PoolWatch.DebugLines()
+	local now = Compat.Now()
+	local lastAt = nil                 -- the time of the last counted hit: the latest of the runs'
+	for i = 1, MIXED do
+		if last[i] > -huge and (lastAt == nil or last[i] > lastAt) then lastAt = last[i] end
+	end
+	local ago = lastAt and now and ("%.1f s ago"):format(max(0, now - lastAt)) or "none"
+	local up = state == "up" and now and ("%.1f s"):format(max(0, now - upSince)) or "none"
 	return {
 		("%s · hits %d (physical %d, other kind %d, unread %d) · alerts %d · school %s · longest run %d"):format(status(),
 			stats.hits, stats.physical, stats.other, stats.unread, stats.alerts, stats.school or "none", stats.longest),
+		("state %s · up now %s · longest up %.1f s · limit %d s, runs cut by it %d · ticks restarted %d · steps failed %d "
+			.. "· last counted hit %s"):format(state or "none", up, stats.longestUp, PoolWatch.LIMIT, stats.limited,
+			stats.restarts, stats.errors, ago),
 	}
 end
 

@@ -14,13 +14,20 @@
 -- It works while the part is on (Vigil.PartOn: the switches `vigilwarden` and `poolalert`, `settings.vigil.enabled` and
 -- `.pool.enabled`): it asks PoolWatch.Want("alert"). No frame before the first alert or the first unlock.
 --
--- Locked (in play) it takes no click and no key (PW-08). Unlocked from the card, only out of combat, it has a dashed edge
--- and a handle, shows a sample (fire, four hits), is dragged with the mouse or moved with the arrow keys (NUDGE points, 1
--- with Shift); Enter, Esc or *Lock here* lock it and save; a fight that starts locks it. The saved place is the centre,
--- in UIParent's units (char.ui.vigil.pool.pos, per character, removed by /atw reset and *Starting position*), so a change
--- of size does not move it; it is always kept on the screen.
+-- Locked (in play) it takes no click and no key (PW-08), except that, whenever it is shown, in a fight too, it is dragged
+-- with the left button while Shift is held: it takes the mouse only for as long as Shift is down (MODIFIER_STATE_CHANGED,
+-- heard only while the window is shown), lets it go when Shift is released, when the drag ends and when the window hides,
+-- and saves the place where it was dropped. It is an ordinary unprotected frame: nothing protected is called. Unlocked from
+-- the card, only out of combat, it has a dashed edge and a handle, shows a sample (fire, four hits), is dragged with the
+-- mouse or moved with the arrow keys (NUDGE points, 1 with Shift); Enter, Esc, *Lock here*, a fight that starts and the
+-- Settings window closing lock it and save. The saved place is the centre, in UIParent's units (char.ui.vigil.pool.pos,
+-- per character, removed by /atw reset and *Starting position*), so a change of size does not move it; it is always kept
+-- on the screen.
 --
--- Bus: listens POOL_ALERT_CHANGED, COMBAT_STARTED, COMBAT_ENDED, THEME_CHANGED, DISPLAY_CHANGED, CONFIG_CHANGED, only
+-- It always goes: the fade that hides it has a deadline of its own (FADE + GRACE) that hides it even if the animation
+-- never finishes (the interface hidden with Alt-Z, a cinematic).
+--
+-- Bus: listens POOL_ALERT_CHANGED, COMBAT_STARTED, COMBAT_ENDED, SETTINGS_WINDOW_SHOWN, THEME_CHANGED, DISPLAY_CHANGED, CONFIG_CHANGED, only
 -- while the part works; emits POOL_WINDOW_CHANGED(unlocked).
 local _, mod = ...
 local ns = mod and mod.ns
@@ -43,6 +50,8 @@ Pool.WORD_ROOM = 190              -- between the chevrons (tools/check_fonts.py 
 Pool.DIM = 0.3                    -- a chevron not lit
 Pool.WAVE, Pool.WAVE_STEP, Pool.WAVE_APART = 0.26, 0.13, 0.5
 Pool.FADE = 0.35                  -- the window goes
+Pool.GRACE = 0.25                 -- seconds more than the fade before the window is hidden whatever the animation does
+Pool.FIGHT = 1                    -- seconds in which COMBAT_STARTED may come before the client's lockdown
 Pool.NUDGE = 8                    -- an arrow key, in points (1 with Shift)
 Pool.SAMPLE = { school = "fire", hits = 4 }
 -- The word tries the largest font that fits between the chevrons, then the smaller ones; the calm word too.
@@ -58,7 +67,7 @@ local SCHOOL_KEY = { holy = "SCHOOL_HOLY", fire = "SCHOOL_FIRE", nature = "SCHOO
 local ARROWS = { LEFT = { -1, 0 }, RIGHT = { 1, 0 }, UP = { 0, 1 }, DOWN = { 0, -1 } }
 local INNER = Pool.WIDTH - 2 * Pool.PAD_X
 
-Pool.stats = { draws = 0, waves = 0, moves = 0 }
+Pool.stats = { draws = 0, waves = 0, moves = 0, deadlines = 0, shiftMoves = 0 }
 local stats = Pool.stats
 
 local running = false
@@ -76,6 +85,8 @@ local function size()
 	return Pool.SCALES[value] and value or ns.Config.VIGIL_DEFAULTS.pool.size
 end
 
+-- `fighting` covers only the frame in which COMBAT_STARTED comes before the lockdown: it ends by itself, so that a
+-- COMBAT_ENDED that never comes cannot keep the window locked for good.
 local function inCombat() return fighting or Compat.InCombatLockdown() end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -113,7 +124,7 @@ local function centre()
 	return x, y, scale, sh, halfH
 end
 
-local placeHandle
+local placeHandle, startDrag, stopDrag, shiftChanged
 
 local function place()
 	if not frame or frame.moving then return end
@@ -323,13 +334,21 @@ local function build()
 	if f.foot.SetWordWrap then f.foot:SetWordWrap(true) end
 	f.category = newText(f, "Body", "text-2", "RIGHT")
 	setText(f.category, L.CAT_HYPOTHESIS)
-	-- hidden while dragged (the part stops): the drag ends there
+	-- Shift moves it while it is shown: a drag with the left button, and the mouse only while Shift is down
+	f:RegisterForDrag("LeftButton")
+	f:SetScript("OnDragStart", function() startDrag() end)
+	f:SetScript("OnDragStop", function() stopDrag() end)
+	f:SetScript("OnEvent", function() shiftChanged() end)
+	f:SetScript("OnShow", function(self)
+		self:RegisterEvent("MODIFIER_STATE_CHANGED")
+		shiftChanged()                 -- Shift may be down already
+	end)
+	-- hidden while dragged (the part stops, or it goes): the drag ends there, where it is, and the mouse is let go
 	f:SetScript("OnHide", function(self)
-		if self.moving then
-			self.moving = false
-			self:StopMovingOrSizing()
-			forgetPlace()
-		end
+		self:UnregisterEvent("MODIFIER_STATE_CHANGED")
+		self.shift = false
+		if self.moving then stopDrag() end
+		if not unlocked then self:EnableMouse(false) end
 	end)
 	frame = f
 	Pool.frame = f
@@ -405,6 +424,30 @@ local function draw(f, state, school, hits)
 	layout(f, icons)
 end
 
+-- The window goes: the fade has ended, or its deadline came and the animation did not.
+local function gone()
+	local f = frame
+	if not f then return end
+	f.going = false
+	f:Hide()
+	f:SetAlpha(1)
+end
+
+local function faded()
+	if frame and frame.going then gone() end
+end
+
+-- The deadline of a fade: whatever happened to its animation, the window is hidden by now. An older timer finds a
+-- newer fade that is not due yet (or none) and leaves it.
+local function deadline()
+	local f = frame
+	if not f or not f.going then return end
+	if Compat.Now() - f.goingAt < Pool.FADE + Pool.GRACE - 1e-6 then return end
+	stats.deadlines = stats.deadlines + 1
+	Motion.Fade(f, 1, 0)
+	gone()
+end
+
 local function hide(now)
 	if not frame or not frame:IsShown() then return end
 	stopWave()
@@ -414,13 +457,13 @@ local function hide(now)
 		frame:Hide()
 		return
 	end
-	if frame.going then return end
-	frame.going = true
-	Motion.Fade(frame, 0, Pool.FADE, function()
-		frame.going = false
-		frame:Hide()
-		frame:SetAlpha(1)
-	end)
+	if frame.going then
+		deadline()                 -- a fade that should have ended: the animation never said so
+		return
+	end
+	frame.going, frame.goingAt = true, Compat.Now()
+	Compat.After(Pool.FADE + Pool.GRACE, deadline)
+	Motion.Fade(frame, 0, Pool.FADE, faded)
 end
 
 -- Draws the window from the data, or hides it (with a fade, unless `now`).
@@ -465,20 +508,34 @@ local function setDash(tex, length)
 	end
 end
 
-local function startDrag()
-	if not unlocked or inCombat() then return end
-	frame.moving = true
-	frame:StartMoving()
+local function shiftHeld() return Compat.ModifierDown("shift") == true end
+
+-- A drag begins: from the card's unlock (out of combat), or in play with Shift held, in a fight too.
+startDrag = function()
+	local f = frame
+	if not f or f.moving then return end
+	local byShift = not unlocked
+	if byShift then
+		if not (f.shift and shiftHeld()) then return end
+	elseif inCombat() then
+		return
+	end
+	f.moving, f.byShift = true, byShift
+	f:StartMoving()
 end
 
-local function stopDrag()
+-- The drag ends where the window is. One begun with Shift saves the place at once; the unlocked one waits for the lock.
+stopDrag = function()
 	local f = frame
 	if not f or not f.moving then return end
 	f.moving = false
 	f:StopMovingOrSizing()
 	local sw, sh = screen()
 	local pos = Window.Geometry.CurrentPos(f)
-	if not (sw and pos) then return end
+	if not (sw and pos) then
+		f.byShift = false
+		return
+	end
 	-- the client may anchor the frame by any corner: the centre in the frame's units, then in UIParent's
 	local scale = f:GetScale()
 	local w, h = f:GetWidth(), f:GetHeight()
@@ -488,6 +545,23 @@ local function stopDrag()
 	forgetPlace()
 	place()
 	draft.x, draft.y = f.atX, f.atY     -- as brought inside the screen
+	if f.byShift then
+		f.byShift = false
+		stats.shiftMoves = stats.shiftMoves + 1
+		save()
+	end
+end
+
+-- Shift went down or up (or the window appeared): the mouse is taken only while it is down, and a drag it began ends
+-- with it. Unlocked from the card the mouse stays on.
+shiftChanged = function()
+	local f = frame
+	if not f then return end
+	local held = shiftHeld()
+	if f.shift == held then return end
+	f.shift = held
+	if not held and f.moving and f.byShift then stopDrag() end
+	if not unlocked then f:EnableMouse(held) end
 end
 
 local function buildChrome()
@@ -520,9 +594,6 @@ local function buildChrome()
 	setText(handle.text, L.POOL_HANDLE)
 	handle:SetSize(handle.text:GetStringWidth() + 20, 24)
 	f.dashes, f.handle = edge, handle
-	f:RegisterForDrag("LeftButton")
-	f:SetScript("OnDragStart", startDrag)
-	f:SetScript("OnDragStop", stopDrag)
 	f:SetScript("OnKeyDown", function(_, key) Pool.OnKeyDown(key) end)
 end
 
@@ -559,7 +630,7 @@ local function setKeyboard(want)
 end
 
 local function mouse(on)
-	frame:EnableMouse(on)
+	frame:EnableMouse(on or frame.shift == true)
 	frame.handle:EnableMouse(on)
 	show(frame.dashes, on)
 	show(frame.handle, on)
@@ -654,12 +725,22 @@ local function alert(state)
 	if state == "up" then wave() end
 end
 
+-- COMBAT_STARTED may come before the client's lockdown: until then the fight is `fighting`. It ends by itself after FIGHT
+-- seconds (the lockdown says it from then on), and with COMBAT_ENDED, so that it is never stuck.
+local function unFight() fighting = false end
+
 local function combatStarted()
 	fighting = true
+	Compat.After(Pool.FIGHT, unFight)
 	Pool.Lock()
 end
 
 local function combatEnded() fighting = false end
+
+-- The Settings window closed (the card's sample would stay for good): lock the window and save where it is.
+local function settingsShown(shown)
+	if shown == false then Pool.Lock() end
+end
 
 local function redraw()
 	if frame and frame:IsShown() then
@@ -688,6 +769,7 @@ end
 
 local BUS = {
 	POOL_ALERT_CHANGED = alert, COMBAT_STARTED = combatStarted, COMBAT_ENDED = combatEnded, THEME_CHANGED = redraw,
+	SETTINGS_WINDOW_SHOWN = settingsShown,
 	DISPLAY_CHANGED = redraw, CONFIG_CHANGED = configChanged,
 }
 
@@ -711,9 +793,9 @@ end
 
 -- Counts and fixed words only (SPEC-11 §3.7).
 function Pool.DebugLines()
-	return { ("pool window: %s, %d draws, %d waves, %d moves"):format(
+	return { ("pool window: %s, %d draws, %d waves, %d moves (%d with Shift), %d hidden by the deadline"):format(
 		unlocked and "unlocked" or (frame and frame:IsShown() and "shown" or "hidden"), stats.draws, stats.waves,
-		stats.moves) }
+		stats.moves, stats.shiftMoves, stats.deadlines) }
 end
 
 mod.pool = Pool

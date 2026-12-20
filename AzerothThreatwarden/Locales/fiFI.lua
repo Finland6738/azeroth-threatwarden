@@ -1658,6 +1658,7 @@ ns.Locale.Register("fiFI", {
 	VIGIL_POOL_LOCK = "Lukitse tähän",
 	VIGIL_POOL_RESET = "Aloituspaikka",
 	VIGIL_POOL_MOVE_NOTE = "Raahaa sitä tai käytä nuolinäppäimiä; Enter tai Esc lukitsee sen. Vain taistelun ulkopuolella.",
+	VIGIL_POOL_SHIFT_NOTE = "Pidä Vaihto painettuna ja vedä varoitusta vasemmalla painikkeella aina, kun se näkyy ruudulla, myös taistelussa.",
 	VIGIL_POOL_UNREAD = "Täällä peli ei anna lisäosan lukea saamiasi osumia: varoitusta ei voi näkyä.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Olen CC:n alla",

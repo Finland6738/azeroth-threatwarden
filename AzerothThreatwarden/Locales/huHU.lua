@@ -1659,6 +1659,7 @@ ns.Locale.Register("huHU", {
 	VIGIL_POOL_LOCK = "Rögzítés itt",
 	VIGIL_POOL_RESET = "Kezdőhely",
 	VIGIL_POOL_MOVE_NOTE = "Húzd, vagy használd a nyílbillentyűket; az Enter vagy az Esc rögzíti. Csak harcon kívül.",
+	VIGIL_POOL_SHIFT_NOTE = "Tartsd lenyomva a Shiftet, és húzd a figyelmeztetést a bal gombbal, amikor a képernyőn van, harcban is.",
 	VIGIL_POOL_UNREAD = "Itt a játék nem engedi, hogy az addon elolvassa a kapott találatokat: nem jelenhet meg figyelmeztetés.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "CC alatt vagyok",

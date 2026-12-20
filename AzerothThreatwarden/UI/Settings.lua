@@ -1454,7 +1454,8 @@ end
 -- gives no hit or hides them, the size of its window and moving it. The window is the module's (Vigil.PoolWindow): the
 -- card only asks it. *Move* and *Starting position* are inactive during a fight (View.Fighting).
 local POOL = VIGIL .. "pool."
-local fighting = false             -- COMBAT_STARTED came: the lockdown may not be on yet
+local fighting = false             -- COMBAT_STARTED came: the lockdown may not be on yet; ends by itself, never stuck
+local FIGHT = 1                    -- seconds: the lockdown says it from then on
 
 function View.Fighting() return fighting or Compat.InCombatLockdown() end
 
@@ -1478,7 +1479,11 @@ local listensPool = false
 local function listenPool()
 	if listensPool or not ns.Bus then return end
 	listensPool = true
-	ns.Bus.On("COMBAT_STARTED", function() fighting = true; poolChanged() end)
+	ns.Bus.On("COMBAT_STARTED", function()
+		fighting = true
+		Compat.After(FIGHT, function() fighting = false; poolChanged() end)
+		poolChanged()
+	end)
 	ns.Bus.On("COMBAT_ENDED", function() fighting = false; poolChanged() end)
 	ns.Bus.On("POOL_WINDOW_CHANGED", poolChanged)
 end
@@ -1488,13 +1493,11 @@ local function buildPool(view, f, card, part)
 	View.Disables("pool", f.vigilPool.control, f.vigilPool)
 	View.CardText(card, "Small", "text-3", L["VIGIL_POOL_NOTE"], 2)
 	f.vigilPoolWarn = warnLine(card)
-	local sizes = {}
-	for i, id in ipairs(ns.Config.POOL_SIZES) do sizes[i] = { id = id, text = L["PLATES_SIZE_" .. id:upper()] } end
-	f.vigilPoolSize = segment(view, card, POOL .. "size", L["PLATES_SIZE"], sizes)
-	View.Disables("poolSize", f.vigilPoolSize.control, f.vigilPoolSize)
+	-- moving it is the first thing the player looks for: the buttons come right after the switch, the first one the
+	-- card's main button
 	local row = CreateFrame("Frame", nil, card)
 	row:SetHeight(32)
-	f.vigilPoolMove = Widgets.Button(row, { text = L["VIGIL_POOL_MOVE"], onClick = function()
+	f.vigilPoolMove = Widgets.Button(row, { text = L["VIGIL_POOL_MOVE"], style = "primary", onClick = function()
 		local window = ns.Vigil.PoolWindow()
 		if not window then return end
 		if window.Unlocked() then window.Lock() else window.Unlock() end
@@ -1518,6 +1521,11 @@ local function buildPool(view, f, card, part)
 	View.Disables("poolMove", f.vigilPoolMove)
 	View.Disables("poolReset", f.vigilPoolReset)
 	View.CardText(card, "Small", "text-3", L["VIGIL_POOL_MOVE_NOTE"], 2)
+	View.CardText(card, "Small", "text-3", L["VIGIL_POOL_SHIFT_NOTE"], 2)
+	local sizes = {}
+	for i, id in ipairs(ns.Config.POOL_SIZES) do sizes[i] = { id = id, text = L["PLATES_SIZE_" .. id:upper()] } end
+	f.vigilPoolSize = segment(view, card, POOL .. "size", L["PLATES_SIZE"], sizes)
+	View.Disables("poolSize", f.vigilPoolSize.control, f.vigilPoolSize)
 	View.poolGroups[#View.poolGroups + 1] = f
 	listenPool()
 end

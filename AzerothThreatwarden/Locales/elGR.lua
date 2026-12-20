@@ -1657,6 +1657,7 @@ ns.Locale.Register("elGR", {
 	VIGIL_POOL_LOCK = "Κλείδωμα εδώ",
 	VIGIL_POOL_RESET = "Αρχική θέση",
 	VIGIL_POOL_MOVE_NOTE = "Σύρε το ή χρησιμοποίησε τα βελάκια του πληκτρολογίου· Enter ή Esc το κλειδώνουν. Μόνο εκτός μάχης.",
+	VIGIL_POOL_SHIFT_NOTE = "Κράτα πατημένο το Shift και σύρε την ειδοποίηση με το αριστερό κουμπί όποτε είναι στην οθόνη, ακόμη και σε μάχη.",
 	VIGIL_POOL_UNREAD = "Εδώ το παιχνίδι δεν αφήνει το addon να διαβάσει τα χτυπήματα που δέχεσαι: δεν μπορεί να εμφανιστεί προειδοποίηση.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Είμαι υπό CC",

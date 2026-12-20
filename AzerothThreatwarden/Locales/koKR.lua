@@ -1660,6 +1660,7 @@ ns.Locale.Register("koKR", {
 	VIGIL_POOL_LOCK = "여기에 고정",
 	VIGIL_POOL_RESET = "처음 위치",
 	VIGIL_POOL_MOVE_NOTE = "끌어 옮기거나 방향키를 사용하세요. Enter 또는 Esc로 고정합니다. 전투 중이 아닐 때만 가능합니다.",
+	VIGIL_POOL_SHIFT_NOTE = "경고가 화면에 있을 때는 Shift를 누른 채 왼쪽 버튼으로 끌어 옮길 수 있습니다. 전투 중에도 가능합니다.",
 	VIGIL_POOL_UNREAD = "여기서는 게임이 애드온에게 받은 타격을 읽게 하지 않아 알림이 나타날 수 없습니다.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "군중 제어(CC)에 걸렸습니다",

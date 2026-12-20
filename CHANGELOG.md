@@ -7,6 +7,21 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **The pool alert no longer stays on the screen, and can be moved when it appears** (found in the first tests of
+  `v0.23.0`; the cause of the reported case is not proven). *(1) It always goes:* the window is hidden at a deadline of its
+  own (0.6 s) even if the fade's animation never finishes (the interface hidden with Alt-Z, a cinematic), the alert's tick
+  runs under `pcall` (an error ends the alert, not the tick), is started again when the Scheduler no longer has it, and a
+  check by a timer of its own settles the alert even with no tick at all (on `v0.23.0` the client's ticker never ran, so no
+  tick ever ended an alert; that is fixed apart, and this timer no longer depends on it). *(2) Periodic damage:* a poison or curse that hits
+  every 2 seconds, or two together, kept the alert up as one long run. Now an alert whose hits never pause goes away after
+  **8 seconds** and that school does not raise it again until its hits pause for more than 2.3 seconds; another school still
+  can. Proposed answer in SPEC-09 Q160, applied until you decide; one constant, `PoolWatch.LIMIT`. *(3) Moving it:* **hold
+  Shift and drag the window with the left button whenever it is on screen, in a fight too**; it takes the mouse only while
+  Shift is down, so it never eats a click in play, and it saves the place per character. *(4) The card:* *Move the window*
+  is now the first button, in the accent colour, right under the switch; closing the Settings window locks the unlocked
+  window and saves it (the sample no longer stays); a fight that starts cannot leave the window locked for good.
+  `/atw debug`, *Pool alert*, has a second line (state, time up, longest, alerts cut by the limit, ticks restarted, steps
+  failed, last counted hit) and the window's line counts the deadline's hides and the moves with Shift.
 - **No periodic reading ever ran in the game.** On WoW Forever the object a timer returns is not a Lua table; the addon asked
   for one and took every timer it started as refused. The threat on the nameplates was read once at the start of a fight and
   then only for the monitored mob, the other mobs were read once, the monitor moved only with the game's events, and no

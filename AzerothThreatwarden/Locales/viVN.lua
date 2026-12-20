@@ -1658,6 +1658,7 @@ ns.Locale.Register("viVN", {
 	VIGIL_POOL_LOCK = "Khóa tại đây",
 	VIGIL_POOL_RESET = "Vị trí ban đầu",
 	VIGIL_POOL_MOVE_NOTE = "Kéo nó hoặc dùng phím mũi tên; Enter hoặc Esc sẽ khóa lại. Chỉ khi ngoài chiến đấu.",
+	VIGIL_POOL_SHIFT_NOTE = "Giữ Shift và kéo cảnh báo bằng nút trái bất cứ khi nào nó hiện trên màn hình, kể cả khi đang chiến đấu.",
 	VIGIL_POOL_UNREAD = "Ở đây trò chơi không cho addon đọc các đòn bạn nhận: không cảnh báo nào có thể hiện ra.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Tôi đang bị khống chế (CC)",

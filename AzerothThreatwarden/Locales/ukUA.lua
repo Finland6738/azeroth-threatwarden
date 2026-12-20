@@ -1657,6 +1657,7 @@ ns.Locale.Register("ukUA", {
 	VIGIL_POOL_LOCK = "Закріпити тут",
 	VIGIL_POOL_RESET = "Початкове місце",
 	VIGIL_POOL_MOVE_NOTE = "Перетягни його або рухай стрілками клавіатури; Enter або Esc закріплюють його. Лише поза боєм.",
+	VIGIL_POOL_SHIFT_NOTE = "Утримуй Shift і перетягуй сповіщення лівою кнопкою, поки воно на екрані, навіть у бою.",
 	VIGIL_POOL_UNREAD = "Тут гра не дає аддону читати удари по тобі: попередження з'явитися не може.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Я в контролі (CC)",

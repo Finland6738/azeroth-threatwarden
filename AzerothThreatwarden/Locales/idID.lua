@@ -1657,6 +1657,7 @@ ns.Locale.Register("idID", {
 	VIGIL_POOL_LOCK = "Kunci di sini",
 	VIGIL_POOL_RESET = "Posisi awal",
 	VIGIL_POOL_MOVE_NOTE = "Seret atau pakai tombol panah; Enter atau Esc menguncinya. Hanya di luar pertarungan.",
+	VIGIL_POOL_SHIFT_NOTE = "Tahan Shift dan seret peringatan dengan tombol kiri kapan pun ia ada di layar, bahkan saat bertarung.",
 	VIGIL_POOL_UNREAD = "Di sini game tidak mengizinkan addon membaca serangan yang kamu terima: peringatan tidak bisa muncul.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Aku kena CC",

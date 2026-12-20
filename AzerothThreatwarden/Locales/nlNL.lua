@@ -1656,6 +1656,7 @@ ns.Locale.Register("nlNL", {
 	VIGIL_POOL_LOCK = "Hier vastzetten",
 	VIGIL_POOL_RESET = "Beginpositie",
 	VIGIL_POOL_MOVE_NOTE = "Sleep het of gebruik de pijltoetsen; Enter of Esc zet het vast. Alleen buiten gevechten.",
+	VIGIL_POOL_SHIFT_NOTE = "Houd Shift ingedrukt en sleep de waarschuwing met de linkermuisknop zodra hij op het scherm staat, ook in een gevecht.",
 	VIGIL_POOL_UNREAD = "Hier laat het spel de addon je treffers niet lezen: er kan geen melding verschijnen.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Ik sta onder CC",

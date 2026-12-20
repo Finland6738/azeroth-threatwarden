@@ -1656,6 +1656,7 @@ ns.Locale.Register("svSE", {
 	VIGIL_POOL_LOCK = "Lås här",
 	VIGIL_POOL_RESET = "Startposition",
 	VIGIL_POOL_MOVE_NOTE = "Dra det eller använd piltangenterna; Enter eller Esc låser det. Bara utanför strid.",
+	VIGIL_POOL_SHIFT_NOTE = "Håll ned Skift och dra varningen med vänster knapp när den syns på skärmen, även i strid.",
 	VIGIL_POOL_UNREAD = "Här låter spelet inte tillägget läsa träffarna du tar: ingen varning kan visas.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Jag är under CC",

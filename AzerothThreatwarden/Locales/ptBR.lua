@@ -1658,6 +1658,7 @@ ns.Locale.Register("ptBR", {
 	VIGIL_POOL_LOCK = "Travar aqui",
 	VIGIL_POOL_RESET = "Posição inicial",
 	VIGIL_POOL_MOVE_NOTE = "Arraste-a ou use as setas do teclado; Enter ou Esc a travam. Só fora de combate.",
+	VIGIL_POOL_SHIFT_NOTE = "Segure Shift e arraste o aviso com o botão esquerdo sempre que ele estiver na tela, até em combate.",
 	VIGIL_POOL_UNREAD = "Aqui o jogo não deixa o addon ler os golpes que você leva: nenhum aviso pode aparecer.",
 	-- The crowd control announcement (SPEC-12 §1.4): what the others read in chat
 	CC_SAY = "Estou sob CC",

@@ -327,8 +327,10 @@ When the module is unticked in the game's *AddOns* list, the card only says how 
 | Alert: damage under your feet | a [visual alert](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-alert-for-damage-under-your-feet) when hits of one magic school follow one another, a guess | on / off | off |
 | Size | how big the alert's window is | Small, Medium, Large | Medium |
 
-Below the size, two buttons move the alert's window: *Move the window* (then *Lock here*) and *Starting position*. Both are
-greyed out while the alert is off and during a fight; *Move the window* also while Vigilwarden is off. When the game hides
+Right under the switch, two buttons move the alert's window: *Move the window* (then *Lock here*) and *Starting position*;
+the size comes after them. Both are greyed out while the alert is off and during a fight; *Move the window* also while
+Vigilwarden is off. Closing the Settings window locks the window again. While the alert is on screen you can also hold
+*Shift* and drag it with the left button, in a fight too. When the game hides
 your hits, or does not offer them, a line under the switch says so.
 
 ![The end of the Vigilwarden card with the pool alert, theme Nebula](../specs/mockups/previews/settings-pool-nebula.webp)
