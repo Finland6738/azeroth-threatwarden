@@ -1113,9 +1113,6 @@ end
 -- for a level the game writes "??"; nil and why otherwise. A secret level never becomes a text (SPEC-10 §2.2).
 function Unit.Level(unit) return whole("UnitLevel", unit, nil, -1, 1000) end
 
--- The raid marker on a unit (GetRaidTargetIndex, luaIndex nilable): 1-8, or nil and why ("nil": no marker).
-function Unit.RaidMarker(unit) return whole("GetRaidTargetIndex", unit, nil, 1, 8) end
-
 -- The same questions for the addon's own tokens (M14.6, SPEC-10 §11): Data/Plates.lua asks them only about
 -- "nameplate1".."nameplate40" (strings it made from constant text, Plates.TOKEN_LIST) and "player", never a token of an
 -- event or another module, so the secrecy check of the token is not made again (about 640 checks when 40 plates turn
@@ -2052,6 +2049,30 @@ function Plates.FillTapped(fill, unit, tapped, colour)
 	if not unitArg(unit) then return nil, "no-unit" end
 	local flag, how = rawFlag(Resolve("UnitIsTapDenied"), unit)
 	return chooseColour(fill, flag, how, tapped, colour)
+end
+
+-- The raid marker (GetRaidTargetIndex, 1-8 or nil) on `texture`, which holds the game's sheet of 4 x 4 cells: readable,
+-- the coordinates of its cell; secret, the index goes unread to SetSpriteSheetCell, which counts the cells the same way
+-- and is what the game's own target frame calls (ADR 0024, update of 2026-12-20). Only type() looks at it first, so "no
+-- marker" is told apart even where the client hides it. The view shows or hides the texture by the first answer. A
+-- texture that got a secret may answer secret coordinates from then on: nobody asks for them. The texture is the
+-- view's own, so it is not checked for secrecy (asked for 40 plates at turning on, SPEC-10 §11).
+function Plates.FillMarker(texture, unit)
+	if type(texture) ~= "table" then return false, "no-widget" end
+	if not unitArg(unit) then return false, "no-unit" end
+	local fn = Resolve("GetRaidTargetIndex")
+	if type(fn) ~= "function" then return false, "missing" end
+	local ok, index = pcall(fn, unit)
+	if not ok then return false, "error" end
+	if type(index) ~= "number" then return false, "nil" end
+	if IsSecret(index) then
+		if pcall(texture.SetSpriteSheetCell, texture, index, 4, 4) then return true, "secret" end
+		return false, "refused"
+	end
+	if index < 1 or index > 8 or index % 1 ~= 0 then return false, "nil" end
+	local left, top = (index - 1) % 4 / 4, index > 4 and 0.25 or 0
+	texture:SetTexCoord(left, left + 0.25, top, top + 0.25)
+	return true, nil
 end
 
 ---------------------------------------------------------------------------------------------------------------------

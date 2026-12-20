@@ -22,13 +22,13 @@ plate and enemy players keep the game's plates.
 | Health bar | red for a hostile enemy, yellow for a neutral one, grey for one that already belongs to others; the colours follow the palette of [Settings](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings) |
 | Name and level | the level is `??` for an enemy far above you |
 | Classification icon | dragon: raid boss; skull: world or dungeon boss; star: elite; eye: rare; crown: rare elite |
-| Raid marker | as the game gives it |
+| Raid marker | the game's own marker before the name, also where the game keeps it secret from addons |
 | Target line | under the plate of your target |
 | Cast bar | the spell and its icon, filling for a cast and emptying for a channel; a lock when it cannot be interrupted |
 
 What the game does not say is shown as unknown or left out, never guessed: a dashed contour for a reaction not known,
-*Unknown* for a name, no icon or level when the game keeps them secret. Health, names and casts are handed to the
-game's own bars without being read.
+*Unknown* for a name, no icon or level when the game keeps them secret. Health, names, casts and raid markers are handed to
+the game's own bars, texts and images without being read.
 
 ![The unknown forms of a plate](../specs/mockups/previews/plates-unknown-nebula.webp)
 

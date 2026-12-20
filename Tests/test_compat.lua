@@ -977,19 +977,15 @@ describe("the questions of the nameplates (M14.3, SPEC-10 §2.1, §12)", functio
 		eq(U().IsBossMob("nameplate1"), true)
 		deepEq({ U().Level("nameplate1") }, { -1, nil }, "-1 is the game's ??")
 		deepEq({ U().Level("nameplate2") }, { 60, nil })
-		deepEq({ U().RaidMarker("nameplate1") }, { 8, nil })
-		deepEq({ U().RaidMarker("nameplate2") }, { nil, "nil" }, "no marker")
 		deepEq({ U().IsPlayer(Mock.Secret("string")) }, { nil, "no-unit" })
 	end)
 
 	it("turns a secret, an error and a missing function into nil and the reason, never a value", function()
 		Mock.plates.Answer("orc", "reaction", "secret")
 		Mock.plates.Answer("orc", "level", "secret")
-		Mock.plates.Answer("orc", "marker", "error")
 		Mock.plates.Answer("boar", "tapDenied", "secret")
 		deepEq({ U().Reaction("nameplate1", "player") }, { nil, "secret" })
 		deepEq({ U().Level("nameplate1") }, { nil, "secret" })
-		deepEq({ U().RaidMarker("nameplate1") }, { nil, "error" })
 		deepEq({ U().IsTapDenied("nameplate2") }, { nil, "secret" })
 		UnitIsBossMob = nil
 		deepEq({ U().IsBossMob("nameplate1") }, { nil, "missing" })
@@ -1167,6 +1163,50 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 		deepEq(Mock.plates.handed, { SetMinMaxValues = 1, SetValue = 1, SetText = 5, SetTimerDuration = 1,
 			SetTexture = 1, SetAlphaFromBoolean = 1, SetVertexColorFromBoolean = 2 })
 		eq(#Mock.errors, 0)
+	end)
+
+	it("draws the raid marker: the same picture for a readable and a secret index (SPEC-10 §3)", function()
+		Mock.plates.Strict()
+		local plain, hidden = texture(), texture()
+		for index = 1, 8 do
+			Mock.units.Get("orc").marker = index
+			Mock.plates.Answer("orc", "marker", nil)
+			deepEq({ PL().FillMarker(plain, "nameplate1") }, { true, nil })
+			local column, row = (index - 1) % 4, index > 4 and 1 or 0
+			deepEq(plain._texCoord, { column / 4, (column + 1) / 4, row / 4, (row + 1) / 4 }, "marker " .. index)
+			Mock.plates.Answer("orc", "marker", "secret")
+			deepEq({ PL().FillMarker(hidden, "nameplate1") }, { true, "secret" })
+			deepEq(hidden._texCoord, plain._texCoord, "secret marker " .. index)
+		end
+		deepEq(Mock.plates.handed, { SetSpriteSheetCell = 8 }, "handed to this method only")
+		truthy(issecretvalue((hidden:GetTexCoord())), "its coordinates are secret from now on")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("draws no raid marker without an answer, and says why", function()
+		Mock.plates.Strict()
+		local t, real = texture(), GetRaidTargetIndex
+		deepEq({ PL().FillMarker(t, "nameplate1") }, { false, "nil" }, "no marker")
+		Mock.plates.Answer("orc", "marker", "secret")
+		deepEq({ PL().FillMarker(t, "nameplate1") }, { false, "nil" }, "no marker where the markers are secret")
+		GetRaidTargetIndex = function() return Mock.Secret("nil") end
+		deepEq({ PL().FillMarker(t, "nameplate1") }, { false, "nil" }, "a nil the client marks as secret")
+		for _, odd in ipairs({ 0, 9, 2.5, "3" }) do
+			GetRaidTargetIndex = function() return odd end
+			deepEq({ PL().FillMarker(t, "nameplate1") }, { false, "nil" }, tostring(odd))
+		end
+		GetRaidTargetIndex = function() return Mock.Secret("number") end
+		t.SetSpriteSheetCell = function() error("the client refuses it") end
+		deepEq({ PL().FillMarker(t, "nameplate1") }, { false, "refused" })
+		GetRaidTargetIndex = function() error("no") end
+		deepEq({ PL().FillMarker(t, "nameplate1") }, { false, "error" })
+		GetRaidTargetIndex = nil
+		deepEq({ PL().FillMarker(t, "nameplate1") }, { false, "missing" })
+		GetRaidTargetIndex = real
+		deepEq({ PL().FillMarker(nil, "nameplate1") }, { false, "no-widget" })
+		deepEq({ PL().FillMarker(t, Mock.Secret("string")) }, { false, "no-unit" })
+		isNil(t._texCoord, "never drawn")
+		deepEq(Mock.plates.handed, {})
 	end)
 
 	it("the strict widgets refuse a secret given to any other method", function()

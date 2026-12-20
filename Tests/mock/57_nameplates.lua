@@ -7,7 +7,8 @@
 -- C_Secrets.ShouldUnitSpellCastingBeSecret), C_NamePlate
 -- .GetNamePlateForUnit and .GetNamePlates, C_AddOns.IsAddOnLoaded, the events NAME_PLATE_CREATED,
 -- NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED and their FORBIDDEN_ twins, and the status bar methods of the
--- hand-overs: SetTimerDuration, SetVertexColorFromBoolean, SetAlphaFromBoolean (with IsForbidden and IsProtected).
+-- hand-overs: SetTimerDuration, SetVertexColorFromBoolean, SetAlphaFromBoolean, SetSpriteSheetCell (with IsForbidden and
+-- IsProtected).
 -- Dump (../WoW-Addons/docs/api.json, build 70170): system Unit (UnitReaction -> luaIndex nilable; the booleans not
 -- nilable; UnitHealth(unit, usePredicted); UnitLevel names its argument `name`), NamePlate (GetNamePlateForUnit(unitToken,
 -- includeForbidden) -> NamePlateFrame), RaidMarkers, AddOns (IsAddOnLoaded -> loadedOrLoading, loaded), SimpleStatusBarAPI,
@@ -51,7 +52,8 @@
 --
 -- Strict widgets (Mock.plates.Strict(), for the tests of the hand-overs): a secret value given to any widget method
 -- raises "secret value used: ...", except to the hand-overs SetValue, SetMinMaxValues, SetText, SetTexture,
--- SetTimerDuration, SetVertexColorFromBoolean and SetAlphaFromBoolean, which count it in Mock.plates.handed[method].
+-- SetTimerDuration, SetVertexColorFromBoolean, SetAlphaFromBoolean and SetSpriteSheetCell, which count it in
+-- Mock.plates.handed[method].
 local Mock, H = ...
 local W = Mock.world
 
@@ -215,7 +217,7 @@ local WRAPPED = {
 	{ "UnitAffectingCombat", "combat", 1, 1, "boolean" },
 	{ "UnitLevel", "level", 1, 1, "number" },
 	{ "UnitQuestTrivialLevelRange", "trivial", 1, 1, "number" },
-	{ "GetRaidTargetIndex", "marker", 1, 1, "number" },
+	{ "GetRaidTargetIndex", "marker", 1, nil, "number" },   -- no marker: nil, as the type of a secret is never hidden
 	{ "UnitHealth", "health", 1, 1, "number" },
 	{ "UnitHealthMax", "maxHealth", 1, 1, "number" },
 	{ "UnitName", "name", 1, nil, "string" },
@@ -227,12 +229,15 @@ local WRAPPED = {
 	{ "UnitChannelDuration", "duration", 1, 1, "table" },
 }
 
+local behind = setmetatable({}, { __mode = "k" })   -- secret -> what the game sees behind it (its widgets only)
 local function secretAnswers(at, kind, n, ...)
 	local out = { ... }
 	if at and at > n then n = at end
 	for i = 1, n do
 		if (at == nil and out[i] ~= nil) or i == at then
-			out[i] = Mock.Secret(at == i and kind or type(out[i]))
+			local plain = out[i]
+			out[i] = Mock.Secret(at == i and kind or type(plain))
+			behind[out[i]] = plain
 		end
 	end
 	return unpack(out, 1, n)
@@ -346,6 +351,25 @@ end
 function Widget:SetAlphaFromBoolean(value, yes, no)
 	self._alphaFromBoolean = { value, yes, no }
 	if not issecretvalue(value) then self._alpha = value and yes or no end
+end
+-- A cell of a sheet, counted from 1, left to right, then down (the dump: cell a luaIndex, numRows, numColumns; [game]
+-- the order is that of the game's SetRaidTargetIconTexture). The game draws a secret cell too: _texCoord is the picture on
+-- the screen, for the tests. The texture then has the secret aspect TexCoords: GetTexCoord answers secrets from then on,
+-- also after a readable SetTexCoord (only SetToDefaults would clear it).
+function Widget:SetSpriteSheetCell(cell, rows, columns)
+	if type(cell) ~= "number" then error("Usage: SetSpriteSheetCell(cell, numRows, numColumns)", 2) end
+	if issecretvalue(cell) then
+		self._texCoordSecret = true
+		cell = behind[cell] or 1
+	end
+	local column, row = (cell - 1) % columns, math.floor((cell - 1) / columns)
+	self._texCoord = { column / columns, (column + 1) / columns, row / rows, (row + 1) / rows }
+end
+function Widget:GetTexCoord()
+	if rawget(self, "_texCoordSecret") then
+		return Mock.Secret("number"), Mock.Secret("number"), Mock.Secret("number"), Mock.Secret("number")
+	end
+	return unpack(rawget(self, "_texCoord") or { 0, 1, 0, 1 })
 end
 function Widget:IsForbidden() return self._forbidden == true end
 function Widget:IsProtected() return self._protected == true, self._protected == true end
@@ -595,7 +619,7 @@ end
 
 -- Strict widgets ---------------------------------------------------------------------------------------------------
 local HAND_OVERS = { SetValue = true, SetMinMaxValues = true, SetText = true, SetTexture = true,
-	SetTimerDuration = true, SetVertexColorFromBoolean = true, SetAlphaFromBoolean = true }
+	SetTimerDuration = true, SetVertexColorFromBoolean = true, SetAlphaFromBoolean = true, SetSpriteSheetCell = true }
 plates.HAND_OVERS = HAND_OVERS
 
 local strict = false

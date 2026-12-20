@@ -1,6 +1,6 @@
 -- UI/PlateParts.lua (SPEC-10 §2.2, §3, §6, §7, §8; ADR 0024; M14.5): what a Plateswarden plate shows. Every part and
--- its unknown form; the secret health, name and tapped flag go to a widget unread (the secret values of the mock fail
--- the test on any other use); the secret level, marker and classification show nothing; the icons of §6 on a disc in the
+-- its unknown form; the secret health, name, tapped flag and raid marker go to a widget unread (the secret values of the mock fail
+-- the test on any other use); the secret level and classification show nothing; the icons of §6 on a disc in the
 -- bar's colour; the target's line without UnitIsUnit; the places of M15 not drawn.
 
 local function V() return Mock.ns.PlateFrames end
@@ -407,17 +407,118 @@ describe("the raid marker (SPEC-10 §7.1)", function()
 		deepEq(p.marker._texCoord, { 0.75, 1, 0.25, 0.5 })
 	end)
 
-	it("is absent when secret or failing, never computed from it", function()
-		entity("orc").marker = 2
-		for _, mode in ipairs({ "secret", "error" }) do
-			Mock.plates.Answer("orc", "marker", mode)
-			local p = partsOf(show("nameplate1", "orc"))
-			falsy(p.marker:IsShown(), mode)
+	local function cell(index)
+		local column, row = (index - 1) % 4, index > 4 and 1 or 0
+		return { column / 4, (column + 1) / 4, row / 4, (row + 1) / 4 }
+	end
+	local function isMark(p, index, note)
+		eq(p.marker:IsShown(), index ~= nil, note)
+		if index then deepEq(p.marker._texCoord, cell(index), note) end
+	end
+	-- Nothing of the plate holds a secret: the parts' own fields (the widgets keep what the game gave them).
+	local function holdsNothing(p)
+		for key, value in pairs(p) do falsy(issecretvalue(value), tostring(key)) end
+	end
+	local function line() return table.concat(R().DebugLines(), "\n") end
+
+	it("shows a secret marker as the game gives it, never read: put on, changed, removed, put back", function()
+		Mock.plates.Strict()
+		Mock.plates.Answer("orc", "marker", "secret")
+		local p = partsOf(show("nameplate1", "orc"))
+		isMark(p, nil, "no marker yet")
+		for _, index in ipairs({ 8, 3, 0, 8 }) do
+			entity("orc").marker = index > 0 and index or nil
 			Mock.Fire("RAID_TARGET_UPDATE")
-			falsy(p.marker:IsShown(), mode)
+			isMark(p, index > 0 and index or nil, "marker " .. index)
+			holdsNothing(p)
+		end
+		eq(Mock.plates.handed.SetSpriteSheetCell, 3)
+		eq(Mock.ns.Bus.errorCount, 0)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("follows a marker that moves to another mob, in combat too", function()
+		Mock.plates.Answer("orc", "marker", "secret")
+		Mock.plates.Answer("wolf", "marker", "secret")
+		local a, b = partsOf(show("nameplate1", "orc")), partsOf(show("nameplate2", "wolf"))
+		Mock.combat.Enter()
+		entity("orc").marker = 8
+		Mock.Fire("RAID_TARGET_UPDATE")
+		isMark(a, 8) isMark(b, nil)
+		entity("orc").marker, entity("wolf").marker = nil, 8
+		Mock.Fire("RAID_TARGET_UPDATE")
+		isMark(a, nil) isMark(b, 8)
+	end)
+
+	it("is right on a plate of the pool, whatever the mob before it had", function()
+		entity("orc").marker = 8
+		Mock.plates.Answer("orc", "marker", "secret")
+		entity("boar").marker = 2
+		local plate = show("nameplate1", "orc")   -- marked before its plate appears: no event comes
+		local p = partsOf(plate)
+		isMark(p, 8, "secret")
+		for _, after in ipairs({ { "boar", 2 }, { "orc", 8 }, { "wolf", nil }, { "orc", 8 }, { "boar", 2 } }) do
 			Mock.plates.Hide("nameplate1")
+			truthy(show("nameplate1", after[1]) == plate, "the pooled frame")
+			isMark(p, after[2], after[1])
+			holdsNothing(p)
 		end
 		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("is absent when the game fails, refuses the secret or has no such function", function()
+		entity("orc").marker = 2
+		local p = partsOf(show("nameplate1", "orc"))
+		isMark(p, 2)
+		Mock.plates.Answer("orc", "marker", "error")
+		Mock.Fire("RAID_TARGET_UPDATE")
+		isMark(p, nil, "error")
+		Mock.plates.Answer("orc", "marker", "secret")
+		Mock.Fire("RAID_TARGET_UPDATE")
+		isMark(p, 2, "secret")
+		p.marker.SetSpriteSheetCell = function() error("refused") end
+		Mock.Fire("RAID_TARGET_UPDATE")
+		isMark(p, nil, "refused")
+		Mock.plates.Answer("orc", "marker", nil)
+		local real = GetRaidTargetIndex
+		GetRaidTargetIndex = nil
+		Mock.Fire("RAID_TARGET_UPDATE")
+		isMark(p, nil, "missing")
+		contains(line(), "raid markers: on screen 0 · readings: readable 1, secret 1, none 0, failed 3 (missing 1, "
+			.. "error 1, refused 1)")
+		GetRaidTargetIndex = real
+		Mock.Fire("RAID_TARGET_UPDATE")
+		isMark(p, 2, "back")
+		contains(line(), "raid markers: on screen 1 · readings: readable 2, secret 1, none 0, failed 3")
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("stays 12 x 12 before the name, over the plate, also beside a secret or a cut name", function()
+		Mock.plates.Answer("orc", "name", "secret")
+		for token, key in pairs({ nameplate1 = "orc", nameplate2 = "long" }) do
+			entity(key).marker = 8
+			local p = partsOf(show(token, key))
+			isMark(p, 8, key)
+			deepEq({ p.marker:GetSize() }, { 12, 12 })
+			local point, to, at, x, y = p.marker:GetPoint(1)
+			deepEq({ point, at, x, y }, { "RIGHT", "LEFT", -2, 0 }, key)
+			truthy(to == p.name)
+			-- above the bars' frames, and above the disc (ARTWORK) on the same frame: a short name brings it near the left edge
+			eq(p.marker._layer, "OVERLAY")
+			eq(p.disc._layer, "ARTWORK")
+			truthy(p.marker:GetParent() == p.disc:GetParent())
+			for _, under in ipairs({ p.bar, p.cast, p.castBar, p.spellIcon:GetParent() }) do
+				truthy(p.marker:GetParent():GetFrameLevel() > under:GetFrameLevel(), key)
+			end
+		end
+	end)
+
+	it("hears RAID_TARGET_UPDATE as long as the plates are on, and only then", function()
+		truthy(R().registered.RAID_TARGET_UPDATE)
+		setting("enabled", false)
+		falsy(R().registered.RAID_TARGET_UPDATE)
+		setting("enabled", true)
+		truthy(R().registered.RAID_TARGET_UPDATE)
 	end)
 end)
 

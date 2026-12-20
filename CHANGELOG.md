@@ -20,6 +20,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **Raid markers on the nameplates.** A mob marked with the skull, the cross or another raid marker had none on the plate of
+  Plateswarden in a dungeon. The game most likely keeps the marker secret from addons, and the addon left a secret marker
+  out; it is now handed to the game's own image without being read (ADR 0024, updated). `/atw debug`, *Nameplates*, says how
+  many markers are on screen and how the game answered (readable, secret, none, failed), which tells whether that was the
+  cause.
 - **The state badge is a real pill, and the nameplate's is smaller; the disc at the left of a plate is over every bar**
   (found in the first tests of `v0.23.0`). *(1) The pill:* in the game the badge's rounded corners came out nearly square (its
   `rr_fill_8` 9-slice is cut by the client at 12-18 points of height, as the Settings switches were). It is now drawn

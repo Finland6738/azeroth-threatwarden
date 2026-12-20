@@ -12,7 +12,8 @@
 --   * level: shown when it reads (`??` for -1), nothing when secret, nil or failing, or with `plates.level` off;
 --   * classification: the icon of the registry's class on a dark disc across the left edge, in the bar's colour; no
 --     disc without an icon;
---   * raid marker: the game's own texture; none when there is none or it is secret;
+--   * raid marker: the game's own texture, by Compat.Plates.FillMarker (a secret index is handed over unread); none
+--     when there is none or the game does not answer;
 --   * target: a line under the bar on the frame of Compat.Plates.TargetFrame() (our frames compared, no UnitIsUnit);
 --   * cast bar (M14.6): under the target's line, while the registry says the unit casts (Data/Plates.lua's `cast`): the
 --     spell's name (with its halo) and icon by Compat.Plates.FillSpell, the duration object handed to the bar by
@@ -37,7 +38,7 @@ local Compat, Registry, Theme, Assets = ns.Compat, ns.Plates, ns.Theme, ns.Asset
 local CPlates, Unit = Compat.Plates, Compat.Unit
 local Data = ns.PlateThreat
 local L = ns.L
-local type, tostring, floor = type, tostring, math.floor
+local type, tostring = type, tostring
 
 -- The measures of SPEC-10 §7.1 (points, before the plate's scale; the bar is the frame, 120 x 10).
 Parts.INSET = 1                 -- the fill inside the back
@@ -72,6 +73,8 @@ local HALO = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }
 
 -- Counters for /atw debug (numbers only).
 Parts.stats = { built = 0, fills = 0, casts = 0, castHidden = 0, untimed = 0 }
+-- What the raid marker answered at each reading, by the second answer of FillMarker.
+Parts.markers = { readable = 0, secret = 0, ["nil"] = 0, missing = 0, error = 0, refused = 0 }
 
 ---------------------------------------------------------------------------------------------------------------------
 -- Colours
@@ -273,6 +276,7 @@ local function build(f)
 	setShown(p.mark, p.markHalo, false)
 	setShown(p.level, p.levelHalo, false)
 	p.marker:Hide()
+	p.markerShown = false
 	p.ring:Hide()
 	p.disc:Hide()
 	p.icon:Hide()
@@ -411,19 +415,12 @@ local function level(p, unit)
 end
 
 local function marker(p, unit)
-	local index = Unit.RaidMarker(unit)   -- secret, nil or failing: no marker
-	if index == nil then
-		if p.markerIndex ~= false then
-			p.markerIndex = false
-			p.marker:Hide()
-		end
-		return
-	end
-	if p.markerIndex ~= index then
-		p.markerIndex = index
-		local col, row = (index - 1) % 4, floor((index - 1) / 4)
-		p.marker:SetTexCoord(col / 4, (col + 1) / 4, row / 4, (row + 1) / 4)
-		p.marker:Show()
+	local shown, how = CPlates.FillMarker(p.marker, unit)   -- drawn at each reading: a secret one cannot be compared
+	how = how or "readable"
+	Parts.markers[how] = Parts.markers[how] + 1
+	if p.markerShown ~= shown then
+		p.markerShown = shown
+		p.marker:SetShown(shown)
 	end
 end
 

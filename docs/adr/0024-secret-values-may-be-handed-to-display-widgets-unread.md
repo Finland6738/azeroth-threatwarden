@@ -40,10 +40,40 @@ nameplate, and the health of a mob in an instance is exactly what may be secret.
 point 3 in M14, each as one function of `Core/Compat.lua` that takes the widget and the unit token: the health
 (`UnitHealth`, `UnitHealthMax` into a status bar), the **name** (`UnitName` into a font string), the cast (the
 duration object of `UnitCastingDuration`/`UnitChannelDuration` into `SetTimerDuration`, the spell's name and icon).
-A level, a raid marker or a classification that is secret is **not** handed over: the plate shows its *unknown* form.
+A level, a raid marker or a classification that is secret is **not** handed over: the plate shows its *unknown* form
+(for the raid marker until the update of 2026-12-20, below).
 
 Two yes-or-no answers about the unit itself, whether it is tapped by someone else and whether its cast cannot be
 interrupted, may be handed to the game's `SetVertexColorFromBoolean` and `SetAlphaFromBoolean`, so that the game picks
 between **two** colours of the addon without the addon knowing which. This is a proposal waiting for the owner
 ([SPEC-09 Q70](../specs/SPEC-09-risks-open-questions.md)): it widens point 2 a little (a colour on the plate then
 depends on a secret, chosen by the game). With the answer *no*, those two parts show nothing when they are secret.
+
+## Update 2026-12-20: the raid marker too
+
+In the first tests of `v0.23.0` a mob marked with the skull had no marker on our plate in a dungeon, while the game's
+target frame showed it. The owner asked to see the markers, which widens the list of M14.1 by **one** use: the index of
+`GetRaidTargetIndex` may go unread to the plate's marker texture (`Compat.Plates.FillMarker`,
+[SPEC-10 §3](../specs/SPEC-10-nameplates.md#3-i-valori-segreti-passati-ai-widget-adr-0024)). The level and the
+classification stay as they were.
+
+- **The index is probably always secret**, not only in instances: the documentation the game's interface code generates
+  marks the answer of `GetRaidTargetIndex` as secret with no condition
+  ([RaidMarkersDocumentation.lua](https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/RaidMarkersDocumentation.lua)).
+  That is the retail client; the dump of Forever does not carry these marks, so it is **not proven** there.
+- **The widget method is `SetSpriteSheetCell(index, 4, 4)`**: it is in the dump (its `cell` is a `luaIndex`), accepts a
+  secret cell from an addon
+  ([SimpleTextureBaseAPIDocumentation.lua](https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_APIDocumentationGenerated/SimpleTextureBaseAPIDocumentation.lua))
+  and is what the game's target frame calls, through `SetRaidTargetIconTexture`
+  ([TargetFrame.lua](https://raw.githubusercontent.com/Gethe/wow-ui-source/live/Interface/AddOns/Blizzard_UnitFrame/Mainline/TargetFrame.lua));
+  [oUF](https://raw.githubusercontent.com/oUF-wow/oUF/master/elements/raidtargetindicator.lua) hands it the index the
+  same way. The cells are those of the older code that computed the coordinates: from 1, left to right, then down.
+  Nothing was copied (ADR 0025).
+- **Whether there is a marker** is the only thing the addon learns, from `type()`, which the client answers for a secret
+  too ([Secret values](https://warcraft.wiki.gg/wiki/Secret_Values)). Nothing but showing the texture depends on it.
+- A texture that got a secret has the secret aspect *TexCoords*: its `GetTexCoord` may answer secrets from then on, also
+  after a readable index. The addon never asks for it and keeps no index, so a pooled plate is drawn again at each reading.
+- **Risk**: retail 12.2.0 adds *secret tags*, and the wiki says that
+  [`SetSpriteSheetCell`](https://warcraft.wiki.gg/wiki/API:TextureBase_SetSpriteSheetCell) wants one the index is not
+  documented to have. The dump of Forever (build 70170) has no secret tags. If the game refuses the index, the marker is
+  hidden and `/atw debug` counts it as *refused*.
