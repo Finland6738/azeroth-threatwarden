@@ -83,8 +83,13 @@ end
 -- Base 62, fixed width
 ---------------------------------------------------------------------------------------------------------------------
 local ENC1 = DIGIT
-local ENC2 = {}
-for i = 0, Session.MAX_N do ENC2[i] = DIGIT[floor(i / 62)] .. DIGIT[i % 62] end
+-- Every code of two characters, made all at once by the first pack: some 165 KB that a player who records nothing does not
+-- carry, and no garbage after it (ARC-06).
+local ENC2 = setmetatable({}, { __index = function(codes, n)
+	setmetatable(codes, nil)
+	for i = 0, Session.MAX_N do codes[i] = DIGIT[floor(i / 62)] .. DIGIT[i % 62] end
+	return codes[n]
+end })
 
 -- `n` (a whole number >= 0, clamped to the width) in `w` characters.
 function Session.Encode(n, w)

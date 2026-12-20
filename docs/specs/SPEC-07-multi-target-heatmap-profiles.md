@@ -233,7 +233,7 @@ this mob now*, *Stale: last read 3.2 s ago*, *Waiting for a read*, *Not availabl
 | Il token nomina un altro mob | GUID diverso | il token passa al nuovo mob; il vecchio resta con gli altri suoi token, o `no-token` |
 | Il mob diventa il mob monitorato (o smette di esserlo) | `TARGET_CHANGED` | la sua riga viene dal monitor (o torna alla rotazione) |
 | Cambio del roster | `GROUP_ROSTER_UPDATE`, `UNIT_PET` (lo Scanner ricostruisce le unità) | cursori per mob azzerati, letture tenute |
-| Fine del combattimento | `COMBAT_ENDED` | lista vuota, tick fermo, portata conservata come `lastReach`; `MOBS_UPDATED()` |
+| Fine del combattimento | `COMBAT_ENDED` | lista vuota, tick fermo, portata conservata come `lastReach`; `MOBS_UPDATED()`; le viste mostrano la copia dell'ultima lista (§2.11) |
 | Inizio del combattimento | `COMBAT_STARTED` | si riparte da capo, portata `unknown` |
 
 *M7.2*: `MOBS_UPDATED()` si emette alla fine di ogni tick (anche di sola spazzata) e a `COMBAT_ENDED`: un mob nuovo
@@ -339,7 +339,8 @@ Nella scheda **Monitor** (compatta), costruite da `UI/ThreatList.lua` come la st
   seguiti sul limite, età dell'ultimo tick), in `warn` quando la portata è ridotta.
 - La vista legge solo `MobTracker`, `MobRisk` e `TargetTracker` (nessuna API del gioco, ARC-02); si ridisegna a
   `MOBS_UPDATED` solo se è visibile, e scrive un testo solo quando cambia.
-- Senza mob (fuori dal combattimento, o un solo mob) la barra non c'è e la lista, se era aperta, torna all'elenco.
+- Senza mob (o con un solo mob) la barra non c'è e la lista, se era aperta, torna all'elenco; dopo un combattimento resta
+  con l'ultima lista (§2.11).
 - *M7.3* **La barra, ordine delle frasi**: (1) il mob più a rischio diverso dal monitorato in DANGER o WARNING, con il
   motivo (`near`: *Getting close*); (2) con portata `unknown`, *Reading the pull…*; (3) con la portata ridotta, la frase
   di §1.4 (mai *All safe* quando non tutto si può leggere); (4) se tutti gli altri sono UNKNOWN, il distintivo UNKNOWN
@@ -548,6 +549,21 @@ window: hidden with the pull bar*). Torna con la parte: `eye`, `/atw view`, un g
 *Mobs*, la barra del pull o `/atw focus` (che la riportano con la causa `click`), e a fine combattimento. Fuori dal
 combattimento si vede come il giocatore l'ha lasciata. Il piede segue la parte `footer` della vista minima e torna
 quando avverte. Con `view.focus = always`, in demo o con l'interruttore `zeroclutter` spento nulla la nasconde.
+
+### 2.11 Gli altri mob dell'ultimo combattimento
+
+Come il monitor ([SPEC-03 §1.7](SPEC-03-threat-monitor-ui.md#17-lultimo-combattimento-resta-nelle-finestre-datalastfightlua),
+[ADR 0037](../adr/0037-the-last-fight-is-a-frozen-copy-only-the-windows-read.md)): dopo un combattimento la barra del pull,
+la lista e la finestra dei mob mostrano `LastFight.Mobs`, la copia dell'ultima lista con almeno un mob leggibile (fatta a
+ogni `MOBS_UPDATED`), fino al `COMBAT_STARTED` seguente. In combattimento la mostrano solo quando non resta **nessun** mob;
+con il primo nuovo mob la lista è viva. Un mob morto mentre altri vivono esce come sempre (§1.7).
+
+- `MobTracker` non cambia: si svuota a `COMBAT_ENDED`; le viste chiedono le stesse cose (`List`, `Get`, `NameOf`…) alla copia.
+- La barra c'è solo se c'era un altro mob e se quel combattimento l'aveva in vista (zero-clutter, SPEC-03 §7.4); dice
+  *Pull · 5*, il distintivo spento e *Last fight*. Le righe hanno distintivo e nome spenti, niente *Pull in*, calore né icona
+  di chiamata; il piede e il tooltip dicono le stesse parole del monitor. **Un clic su una riga non fa nulla**: il mob non
+  c'è più. La barra apre e chiude la lista.
+- Test: `test_last_fight.lua`.
 
 ## 3. Heatmap (M8.3)
 

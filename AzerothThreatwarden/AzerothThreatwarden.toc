@@ -90,6 +90,7 @@ Data\Profiles.lua
 Data\Clutter.lua
 Data\MobRisk.lua
 Data\MobTracker.lua
+Data\LastFight.lua
 Data\Plates.lua
 Data\PreAggro.lua
 Data\PlateThreat.lua

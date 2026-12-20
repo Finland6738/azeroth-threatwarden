@@ -5,6 +5,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The data of a fight stays in the windows until the next one starts** (owner's request in the first tests of `v0.23.0`,
+  [ADR 0037](docs/adr/0037-the-last-fight-is-a-frozen-copy-only-the-windows-read.md)). When the fight ends, or when the
+  mob you follow dies and you follow no other, the Monitor, the Dungeon Focus and the *MOBS* window keep the **last valid
+  readings**: the mob, who held it, the rows with their percentage, margin, state and order. They say that they are not
+  live: muted colours, a *Last fight* tag next to the mob's name, and the footer *Ended 25 s ago · last readings, not
+  live* (or *Target died*). No trend, prediction, heat or click on them. Changing or clearing the target after the fight, or
+  a change of the group, does not touch them; the next fight starts clean. Before, the rows turned *Unknown* as the
+  fight ended and vanished with the target. Alerts, Coach, nameplates and recordings never read the kept data, nothing of it
+  is saved, and a fight in which nothing could be read shows the messages of before. Not tried in the game.
+- The addon takes about 120 KB less memory after loading: a table that only the recordings need is made by the first one.
+
 ### Fixed
 
 - **The state badge is a real pill, and the nameplate's is smaller; the disc at the left of a plate is over every bar**

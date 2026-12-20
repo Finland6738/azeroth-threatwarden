@@ -15,11 +15,13 @@
 -- the API dump (its 1 700 event names) and 4 193 in CI, which has none, for the same addon. Measured the new way the
 -- loaded state grew with the milestones, not by a leak: 3 245 at M8.6, 3 461 at v0.9.0, 3 551 at v0.10.0, 3 716 at
 -- v0.11.0, 3 785 at v0.12.0, 4 031 at v0.14.0, 4 129 after M15.5 (the Plateswarden module, loaded here, about 240).
--- Mostly code; the two biggest tables made at load are meant: Session's 3 844 codes of two characters (M4.6, so that
--- packing a recording makes no garbage) and both language tables (Core/Locale.lua, about 150 KB for Italian).
+-- Mostly code; the two biggest tables are meant: Session's 3 844 codes of two characters (M4.6, so that packing a
+-- recording makes no garbage; since 2026-12-20 made by the first pack, so counted with the recordings) and both language tables (Core/Locale.lua, about 150 KB for Italian).
 -- 2026-12-09 (SPEC-08 LOC-11, SPEC-09 Q124, the owner's decision): only English and the active language are built,
 -- every locale file loaded as in the game: 4 371 / 1 216 / 5 546 / 19 013 where six built languages gave 5 117 after
 -- loading; the budgets unchanged, and the loaded state no longer grows with the number of languages.
+-- 2026-12-20: 5 270 / 1 374 / 6 443 / 21 901 with Data/LastFight.lua and the codes of Session made when first needed
+-- (5 394 / 1 216 / 6 569 / 21 900 before); the budgets unchanged.
 local BUDGET = {
 	loaded = 5400,        -- the libraries and the addon after the login, nothing recorded
 	recordings = 1600,    -- 25 recordings, about 1.7 MB of saved strings and tables

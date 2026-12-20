@@ -145,6 +145,11 @@ ns.Locale.Register("enUS", {
 	MON_DEMO = "DEMO · invented fight, not the game",
 	LAST_FIGHT = "Last fight",
 	LAST_FIGHT_TIP = "Open the report of the last finished fight.",
+	-- The last readings of a fight, kept in the window (SPEC-03 §1.7): the tag, the two halves of the footer
+	MON_LAST_TAG = "Last fight",
+	MON_LAST_ENDED = "Ended %d s ago",
+	MON_LAST_ENDED_MIN = "Ended %d min ago",
+	MON_LAST_NOTE = "last readings, not live",
 	MENU_LAST_REPORT = "Last report",
 	MENU_LAST_REPLAY = "Last replay",
 	SHORTCUT_NONE = "No finished fight recorded yet.",

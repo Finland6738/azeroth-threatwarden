@@ -132,15 +132,16 @@ local function show(region, shown)
 	if region:IsShown() ~= shown then region:SetShown(shown) end
 end
 
--- What the footer says, and its colour.
+-- What the footer says, its colour and, for the last fight, the shorter words of a narrow window.
 local function footerState(view)
 	if demoOn() then return L.MON_DEMO, "warn" end
-	if not inCombat() then return L.MON_NOT_IN_COMBAT, "text-3" end
+	if not inCombat() and not FocusList.Frozen() then return L.MON_NOT_IN_COMBAT, "text-3" end
 	return view.focus:Footer()
 end
 
 -- What takes the place of the list, or nil while there is a list.
 local function listMessage(MT)
+	if FocusList.Frozen() then return nil end
 	if not inCombat() then return L.MOBWINDOW_IDLE end
 	local _, n = MT.List()
 	if n > 0 then return nil end
@@ -152,8 +153,9 @@ end
 local function fit(f, MT, footHeight)
 	if not MobWindow.AutoHeight() or f.sizing or f.moving or MobWindow.placing then return end
 	local count = 0
-	if inCombat() then
-		local _, n = MT.List()
+	local frozen = FocusList.Frozen()
+	if frozen or inCombat() then
+		local _, n = (frozen and ns.LastFight.Mobs or MT).List()
 		count = n
 	end
 	local rows = ns.Config.ROWS
@@ -165,7 +167,7 @@ local function fit(f, MT, footHeight)
 	f.fitting = false
 end
 
-local function drawFooter(view, text, token, width)
+local function drawFooter(view, text, token, width, short)
 	local quality = view.quality
 	-- the second mark of a footer that warns, and "icons only": as the footer of the monitor (UI/ThreatList.lua)
 	local mode, demo = Theme.MarksMode(), demoOn()
@@ -194,6 +196,13 @@ local function drawFooter(view, text, token, width)
 		view.footerRoom = room
 		quality:SetWidth(room)
 	end
+	view.aging, view.footerFull = short ~= nil, nil
+	if not short then return end
+	ns.LastFight.Age()
+	if view.footerCut then   -- the first half, the whole sentence in the tooltip
+		setText(quality, short)
+		view.footerFull, view.footerLength = text, false
+	end
 end
 
 -- Draws the window from the Data modules. Nothing while it is out of sight.
@@ -204,7 +213,7 @@ function MobWindow.Redraw()
 	if not MT or not FocusList.Available() then return end
 	local view = f.view
 	view.redraws = view.redraws + 1
-	local text, token = footerState(view)
+	local text, token, short = footerState(view)
 	-- a footer that is out and warns comes back until the end of the fight (SPEC-03 §7.3)
 	if token == "warn" and not partShown("footer") then
 		f.deciding = true
@@ -237,7 +246,7 @@ function MobWindow.Redraw()
 	else
 		list:Draw()
 	end
-	if foot then drawFooter(view, text, token, width) end
+	if foot then drawFooter(view, text, token, width, short) end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -326,8 +335,8 @@ end
 local function footerTip(view)
 	if demoOn() then return L.MON_DEMO_TIP end
 	local lines = {}
-	local text = view.quality.shownText
-	if text and (view.footerCut or Theme.MarksMode() == "icons") then lines[1] = text end
+	local text = view.footerFull or view.quality.shownText
+	if text and (view.footerFull or view.footerCut or Theme.MarksMode() == "icons") then lines[1] = text end
 	if inCombat() then FocusList.ReachLines(lines) end
 	if #lines > 0 then return lines end
 	return nil
@@ -570,6 +579,10 @@ if ns.Bus then
 	for _, event in ipairs({ "COMBAT_STARTED", "COMBAT_ENDED", "DEMO_CHANGED", "CLUTTER_CHANGED" }) do
 		Bus.On(event, MobWindow.Apply)
 	end
+	Bus.On("LAST_FIGHT_AGED", function()
+		local f = MobWindow.frame
+		if f and f.view.aging and f:IsVisible() then MobWindow.Redraw() end
+	end)
 	for _, event in ipairs({ "MOBS_UPDATED", "PIN_CHANGED", "THEME_CHANGED" }) do
 		Bus.On(event, MobWindow.Redraw)
 	end

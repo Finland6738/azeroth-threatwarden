@@ -54,6 +54,13 @@ unit names it any more (its nameplate left the screen and nobody targets it). *S
 the tooltip only. A mob that nobody of your group is fighting (another player's fight next to yours) leaves the list
 after 10 seconds and does not come back until the end of the fight, unless you target it.
 
+## After the fight
+
+The bar, the list and the [window of its own](#a-window-of-its-own) keep the **last mobs that could be read** until the next
+fight starts, as the [[Monitor|Threat-Monitor#before-and-after-a-fight]] does: muted colours, *Last fight* in the bar and the
+time since the end in the footer. A mob that dies while others live leaves the list as always, so after a pull killed one by one
+only the last mobs are there. A click on a kept line does nothing: that mob is gone.
+
 ## Pull in: how soon a mob may change hands
 
 > **Built, but switched off** in `v0.23.0`: it will come in a later release, after its checks in the game.
@@ -110,8 +117,8 @@ bars and the pull bar, and the mobs get their own small window, so you see both 
   (as high as its mobs, from 3 lines to [[Rows at most|Settings#window]]; a resize by hand turns off only its own). The
   **lock**, the **scale**, the theme, the colours and the marks are those of the Monitor window. `/atw reset` puts both
   windows back.
-- It works **with the Monitor window closed** too, and opens and closes in combat. Out of combat it says that the mobs
-  of a fight appear there. The rules of *Show the window* do not open or close it.
+- It works **with the Monitor window closed** too, and opens and closes in combat. Out of combat it keeps the
+  [last fight](#after-the-fight), or says that the mobs of a fight appear there. The rules of *Show the window* do not open or close it.
 - With [[zero-clutter|Threat-Monitor#zero-clutter]] it follows the pull bar: when the bar steps aside in a fight (alone,
   a healer or damage dealer in a raid, nothing to read) **so does the window**, and it comes back with the eye button,
   the Mobs button, `/atw focus`, a group or a danger to you. Set *Pull bar* to *Always* to keep it. In the minimal
@@ -126,7 +133,8 @@ button.
 > enemy nameplates out of combat (probe P13). Not verified in game.
 
 Turn on **Count hostile nameplates before a pull** in the [[Dungeon Focus card|Settings#dungeon-focus]] (off by
-default). **Out of combat, in a group or an instance**, a line then stands where the pull bar stands in a fight:
+default). **Out of combat, in a group or an instance**, a line then stands where the pull bar stands in a fight (under
+the bar of the last fight, while that one is there):
 
 ![The line before a pull: how many hostile nameplates are not in combat, a hypothesis (behind a switch)](../specs/mockups/previews/focus-preaggro-nebula.webp)
 

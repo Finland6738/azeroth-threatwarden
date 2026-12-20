@@ -127,6 +127,12 @@ imposta uno stato (o subito con `opts.state`), non alla creazione (fino ad allor
 che chiamano `SetState` solo se lo stato è cambiato lo impostino anche per *unknown*): un distintivo in una finestra mai
 aperta non costa nessuna texture; un distintivo che serve solo a misurare le parole (`opts.bare`) non ne ha mai.
 
+**Spento** (`:SetMuted(true)`, 2026-12-20, l'ultimo combattimento, SPEC-03 §1.7): riempimento `surface-3`, icona e parola in
+`text-2`; forma dell'icona e parola restano, quindi lo stato si legge ancora e nulla sembra di adesso. Nella stessa riga il
+nome è in `text-2` (non il colore di classe) e la striscia e il binario della barra, che non hanno testo, hanno opacità 0,5
+(`ThreatList.FROZEN_ALPHA`); il numero resta in `text-1`. L'etichetta *Last fight* è in `Small` `text-2` su `surface-3`,
+accanto al nome del mob.
+
 ### 3.4 Icone nuove
 
 Nel foglio di icone (bianco, celle di 16 px, generato da `tools/make_media.py`, nessuna arte di Blizzard):

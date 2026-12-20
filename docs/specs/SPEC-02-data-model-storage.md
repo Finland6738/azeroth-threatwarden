@@ -72,7 +72,8 @@ ThreatRow = {
   uno per unità osservata, creati quando l'elenco delle unità cresce, mai a ogni scansione.
 - **DAT-12** MUST: una lettura più vecchia della soglia di freschezza (`max(2 · I, 0,5 s)`, con `I` l'intervallo atteso
   della riga, [SPEC-03 §1.5](SPEC-03-threat-monitor-ui.md#15-freschezza-e-qualità)) diventa `stale` e l'interfaccia lo
-  mostra.
+  mostra. La copia dell'ultimo combattimento ([SPEC-03 §1.7](SPEC-03-threat-monitor-ui.md#17-lultimo-combattimento-resta-nelle-finestre-datalastfightlua))
+  non cambia la regola: è un'altra tabella, solo per le finestre, che si dichiara non in diretta.
 - **DAT-13** MUST: chiavi e campi del record non contengono mai un valore segreto: un GUID, un nome o una classe
   segreti restano `nil` e la chiave passa al token.
 

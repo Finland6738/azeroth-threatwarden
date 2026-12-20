@@ -215,6 +215,7 @@ Widgets.BADGE_HEIGHT_SMALL = 12                             -- on a mark over th
 -- A pill filled with the state colour, with the icon and the word of the state in `on-state`. opts: large, small
 -- (12 pt high with an 8 pt icon, ui-style §3.8), state. Fully round (Widgets.PillShape: `fill`, three textures that
 -- follow the frame's width: the word's plus `pad`, at least twice the height; a plate sets its own).
+-- :SetMuted(true) takes the state colour away, never the icon or the word: a reading that is not live (SPEC-03 §1.7).
 -- :SetState("safe" | "warning" | "danger" | "unknown"; anything else is unknown), :GetState().
 function Widgets.StateBadge(parent, opts)
 	opts = opts or {}
@@ -228,12 +229,15 @@ function Widgets.StateBadge(parent, opts)
 	f.icon:SetPoint("LEFT", f, "LEFT", opts.small and 4 or 5, 0)
 	f.label = Theme.NewText(f, "Badge", "on-state")
 	f.label:SetPoint("LEFT", f.icon, "RIGHT", 3, 0)
+	local function paint(self)
+		if self.fill then self.fill:Tint(self.muted and "surface-3" or Theme.State(self.state).token) end
+	end
 	local function set(self, id)
 		local def = Theme.State(id)
 		id = Theme.STATES[id] and id or "unknown"
 		if self.state == id then return end
 		self.state = id
-		if self.fill then self.fill:Tint(def.token) end
+		paint(self)
 		self.icon:SetTexCoord(Assets.IconCoords(def.icon))
 		self.label:SetText(L[def.labelKey])
 		self:SetWidth(max(height * 2, self.label:GetStringWidth() + self.pad))
@@ -248,6 +252,15 @@ function Widgets.StateBadge(parent, opts)
 		set(self, id)
 	end
 	function f:GetState() return self.state end
+	function f:SetMuted(muted)
+		muted = muted == true
+		if (self.muted or false) == muted then return end
+		self.muted = muted
+		paint(self)
+		local ink = muted and "text-2" or "on-state"
+		Theme.Tint(self.icon, ink)
+		Theme.Text(self.label, ink)
+	end
 	if opts.state then f:SetState(opts.state) else set(f); f.state = nil end
 	return f
 end

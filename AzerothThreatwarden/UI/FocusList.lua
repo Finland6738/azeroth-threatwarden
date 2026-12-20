@@ -29,6 +29,8 @@
 -- With the mob window on (M11.1b, SPEC-07 §2.10; UI/MobWindow.lua) the Monitor tab keeps the pull bar only: a click on
 -- it shows that window, which holds a second list of the same code (FocusList.Build with `listOnly`), always open: a
 -- click on a row pins or releases its mob and the list stays.
+-- After a fight, and in one once no mob is left, both parts draw the frozen copy of Data/LastFight.lua instead (SPEC-07
+-- §2.11): the same rows without the state colours, the *Pull in* column, the heat, the call icons or any click.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -102,13 +104,24 @@ local function tracker()
 	if not switchOn() then return nil end
 	local MT = ns.MobTracker
 	if not MT or not MT.Enabled or not MT.Enabled() then return nil end
-	return MT
+	local Kept = ns.LastFight.Mobs
+	if Kept.Shown() then return Kept, true end
+	return MT, false
+end
+
+-- Where the mobs on screen come from: the tracker, or the copy of the last fight.
+local function source() return (tracker()) or ns.MobTracker end
+
+-- Do the parts show the last fight, not a live one?
+function FocusList.Frozen()
+	local _, frozen = tracker()
+	return frozen == true
 end
 
 local function demoOn() return ns.Demo ~= nil and ns.Demo.IsActive() end
 
 -- Is the time to pull shown (the `timetopull` switch, which needs `multitarget`, SPEC-07 §8.11)?
-local function pullOn() return ns.MobRisk ~= nil and ns.MobRisk.TimeToPullOn() end
+local function pullOn() return ns.MobRisk ~= nil and ns.MobRisk.TimeToPullOn() and not FocusList.Frozen() end
 
 -- The seconds a mob shows: only a mob read in values now, with a holder (SPEC-07 §8.7, TP-02), and never 0.
 local function pullSeconds(entry)
@@ -145,22 +158,24 @@ function FocusList.Reduced()
 end
 
 -- Is there a pull bar? In combat (or the demo), with a mob other than the monitored one, or, in a group, with a reduced
--- reach (SPEC-07 §2.3).
+-- reach (SPEC-07 §2.3). Of the last fight, while its copy has another mob.
 function FocusList.Present()
-	local MT = tracker()
+	local MT, frozen = tracker()
 	if not MT then return false end
 	local Scanner = ns.ThreatScanner
-	if not (Scanner and Scanner.inCombat) then return false end
+	if not frozen and not (Scanner and Scanner.inCombat) then return false end
 	local list, n = MT.List()
 	for i = 1, n do
 		if not list[i].monitored then return true end
 	end
-	return FocusList.Reduced() and inGroup()
+	return not frozen and FocusList.Reduced() and inGroup()
 end
 
 -- Is the bar in the view: there is one, and zero-clutter leaves it in place (SPEC-03 §7.4; always with the
--- `zeroclutter` switch off)?
+-- `zeroclutter` switch off)? After a fight only where that fight had it.
 function FocusList.Placed()
+	local MT, frozen = tracker()
+	if frozen then return not MT.out and FocusList.Present() end
 	return (ns.Clutter == nil or ns.Clutter.Shown("focus")) and FocusList.Present()
 end
 
@@ -168,7 +183,7 @@ end
 -- Words
 ---------------------------------------------------------------------------------------------------------------------
 local function mobName(key)
-	local MT = ns.MobTracker
+	local MT = source()
 	local name, classification = MT.NameOf(key)
 	return name or L.MON_UNKNOWN_MOB, classification
 end
@@ -203,7 +218,7 @@ local function holderOf(entry)
 		local tanks = (entry.designated or 0) > 0
 		return unitLabel(holder), (not tanks or holder.role == "TANK") and "tank" or "state-warning"
 	end
-	local MT = ns.MobTracker
+	local MT = source()
 	local name = MT.TargetName and MT.TargetName(entry.key)
 	if name then return L.FOCUS_OUTSIDE:format(name), nil end
 	return nil, nil
@@ -224,7 +239,7 @@ local function tagged(value, category) return L.TIP_TAGGED:format(value, L[CATEG
 
 -- The last values of a mob that is unknown now, from its rows, with their age (they never go in the row).
 local function lastValues(entry, now)
-	local rows, count = ns.MobTracker.Rows(entry.key)
+	local rows, count = source().Rows(entry.key)
 	local best, at = nil, 0
 	for i = 1, count or 0 do
 		local row = rows[i]
@@ -339,7 +354,8 @@ function FocusList.RowTooltip(entry, now, standalone)
 	local kind = classification and CLASSIFICATION[classification]
 	local lines = { kind and (name .. " · " .. L[kind]) or name }
 	if demoOn() then lines[#lines + 1] = L.MON_DEMO_TIP end
-	local call = Widgets.CallOf(entry.key)
+	if entry.frozen then lines[#lines + 1] = L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE end
+	local call = not entry.frozen and Widgets.CallOf(entry.key)
 	if call then lines[#lines + 1] = L.FOCUS_TIP_CALL:format(tagged(Widgets.CallName(call), "calculated")) end
 	local state = entry.state or "UNKNOWN"
 	local unknown = state == "UNKNOWN"
@@ -383,6 +399,7 @@ function FocusList.RowTooltip(entry, now, standalone)
 	end
 	local source = entry.monitored and "monitored" or entry.source
 	if SOURCE_LABEL[source or ""] then lines[#lines + 1] = L.FOCUS_TIP_SOURCE:format(L[SOURCE_LABEL[source]]) end
+	if entry.frozen then return lines end   -- nothing to click, no reading going on
 	lines[#lines + 1] = L.TIP_MODE:format(L[MODE_LABEL[entry.mode or "none"] or "MODULE_UNAVAILABLE"])
 	lines[#lines + 1] = clickHint(entry, standalone)
 	return lines
@@ -505,6 +522,7 @@ local function barTooltip(focus)
 	if not MT then return nil end
 	local lines = { focus.barTitle or L.FOCUS_PULL_ONLY }
 	if demoOn() then lines[#lines + 1] = L.MON_DEMO_TIP end
+	if focus.frozen then lines[#lines + 1] = L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE end
 	FocusList.ReachLines(lines)
 	local top = focus.top
 	if top and top.key then
@@ -598,6 +616,8 @@ function Focus:DrawBar(MT)
 		badge, word = "safe", L.FOCUS_ALL_SAFE
 	end
 
+	if self.frozen then word, token = L.MON_LAST_TAG, "text-2" end   -- why is in the tooltip
+	self.barBadge:SetMuted(self.frozen)
 	show(self.barBadge, badge ~= nil)
 	if badge then setBadge(self.barBadge, badge) end
 	local x = labelX - 2 + (self.barLabel:GetStringWidth() or 0) + 8
@@ -675,7 +695,7 @@ end
 -- The list closes after a click, except in the mob window, where it is all there is.
 function Focus:Click(w)
 	local key = w.key
-	if not key then return end
+	if not key or self.frozen then return end   -- the mob is not there any more
 	local Tracker = ns.TargetTracker
 	Widgets.Tooltip.Hide()
 	if Tracker.Pinned and Tracker.Pinned() == key then
@@ -714,7 +734,7 @@ function Focus:NewRow(i)
 	w.why = line(w, "Small", "text-3")
 	w:EnableMouse(true)
 	Widgets.Tooltip.Attach(w, function(row)
-		local entry = row.key and ns.MobTracker.Get(row.key)
+		local entry = row.key and source().Get(row.key)
 		return entry and FocusList.RowTooltip(entry, nil, focus.standalone)
 	end, "TOP")
 	w:SetScript("OnMouseUp", function(row, button)
@@ -750,7 +770,7 @@ local HEAT_STEP = { WARNING = 2, DANGER = 4 }
 
 local function paintHeat(w, state, id, key)
 	local Heatmap = ns.Heatmap                -- UI/ThreatList.lua's, loaded after this file
-	local heatOn = Heatmap ~= nil and Heatmap.RowsOn()
+	local heatOn = Heatmap ~= nil and Heatmap.RowsOn() and not w.frozen
 	local alpha = heatOn and Heatmap.ALPHA[HEAT_STEP[state] or 0] or 0
 	local heat = w.heat
 	if not heat then
@@ -779,6 +799,11 @@ function Focus:FillRow(w, entry, now)
 	local unknown = state == "UNKNOWN"
 	w.key = entry.key
 	self:LayoutRow(w, unknown)
+	if w.frozen ~= self.frozen then
+		w.frozen = self.frozen
+		w.badge:SetMuted(w.frozen)
+		w.stripe:SetAlpha(w.frozen and ns.ThreatList.FROZEN_ALPHA or 1)
+	end
 	paintHeat(w, state, id, entry.key)
 	w.stripe:SetState(id)
 	setBadge(w.badge, id, c.badge)
@@ -786,7 +811,7 @@ function Focus:FillRow(w, entry, now)
 	show(w.dashes[1], unknown)
 	show(w.dashes[2], unknown)
 
-	ink(w.name, unknown and "text-3" or "text-1")
+	ink(w.name, unknown and "text-3" or (w.frozen and "text-2" or "text-1"))
 	self:FillName(w, entry, now, unknown)
 
 	show(w.why, unknown)
@@ -797,7 +822,7 @@ function Focus:FillRow(w, entry, now)
 		holder, icon = holderOf(entry)
 		closest, percent, above = closestOf(entry)
 	end
-	if icon then setIcon(w.holderIcon, icon, icon == "state-warning" and "state-warning" or "text-2") end
+	if icon then setIcon(w.holderIcon, icon, icon == "state-warning" and not w.frozen and "state-warning" or "text-2") end
 	-- the word says "Tank" only for a holder whose role is tank
 	local held = not unknown and entry.holder
 	local markId = (held and held.role == "TANK") and "tank" or "holder"
@@ -829,8 +854,8 @@ function Focus:FillName(w, entry, now, unknown)
 	local name, classification = mobName(entry.key)
 	local sub = classification and CLASSIFICATION[classification] and L[CLASSIFICATION[classification]] or nil
 	local age = (entry.observedAt or 0) > 0 and now - entry.observedAt or 0
-	if not unknown and age > 1 then sub = L.FOCUS_SHORT_AGE:format(age) end
-	local index = Widgets.CallOf(entry.key)
+	if not unknown and age > 1 and not entry.frozen then sub = L.FOCUS_SHORT_AGE:format(age) end
+	local index = not entry.frozen and Widgets.CallOf(entry.key)
 	local room = 0
 	if index and not w.call then
 		w.call = Widgets.CallMark(w)
@@ -863,8 +888,8 @@ end
 
 -- The call icons changed (CALL_ICONS_CHANGED): the name cells of the rows on screen, nothing else.
 function Focus:Calls()
-	local MT = tracker()
-	if not MT or not self.columns or not self.open then return end
+	local MT, frozen = tracker()
+	if not MT or frozen or not self.columns or not self.open then return end
 	local now = Compat.Now()
 	for i = 1, self.shownRows do
 		local w = self.rows[i]
@@ -975,18 +1000,29 @@ end
 
 -- Draws the bar and, while it is open, the list. The view has checked that the bar is present.
 function Focus:Draw()
-	local MT = tracker()
+	local MT, frozen = tracker()
 	if not MT or not self.columns then return end
+	if self.frozen ~= frozen then   -- another source: the order starts again, and the last fight has no *Pull in*
+		self.frozen, self.forceSort = frozen, true
+		for i = #self.order, 1, -1 do self.order[i] = nil end
+		self.columns = self:Columns(self.contentWidth)
+		self.layoutVersion = self.layoutVersion + 1
+	end
 	if self.bar then self:DrawBar(MT) end
 	if self.open then self:DrawList(MT) end
 	local owner = Widgets.Tooltip.Owner()
 	if self.bar and owner == self.bar then Widgets.Tooltip.Show(self.bar, barTooltip(self), "BOTTOM") end
 end
 
--- The footer of the view while the list is open: "Reach: all · 6 of 8 · 0.4 s ago", in `warn` when reduced.
+-- The footer of the view while the list is open: "Reach: all · 6 of 8 · 0.4 s ago", in `warn` when reduced; of the last
+-- fight its own words, and the shorter ones third.
 function Focus:Footer()
-	local MT = tracker()
+	local MT, frozen = tracker()
 	if not MT then return "", "text-3" end
+	if frozen then
+		local text, short = ns.LastFight.Footer()
+		return text, "text-3", short
+	end
 	local reach = MT.Reach()
 	local _, n = MT.List()
 	local word = L[REACH_SHORT[reach] or "FOCUS_REACH_SHORT_UNKNOWN"]
@@ -1048,7 +1084,7 @@ function FocusList.Build(view, opts)
 	local listOnly = opts ~= nil and opts.listOnly == true
 	local f = { view = view, writes = 0, sorts = 0, layoutVersion = 0, open = listOnly, standalone = listOnly,
 		sortedAt = -math.huge, forceSort = true, order = {}, sorted = {}, byKey = {}, member = {}, dangers = {}, rows = {},
-		shownRows = 0 }
+		shownRows = 0, frozen = false }
 	for name, fn in pairs(Focus) do f[name] = fn end
 	local measure = Widgets.StateBadge(view, { bare = true })
 	local widest = 0

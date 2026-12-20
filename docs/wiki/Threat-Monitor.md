@@ -138,8 +138,24 @@ bar that looks like 0 %.
 
 ![No target](../specs/mockups/previews/monitor-no-target-nebula.webp)
 
-Without an enemy the window says *No target*. Out of combat it says *Not in combat*; when a fight ends the last rows
-stay, marked as stale, under *Combat ended*. A dead or vanished enemy shows *Target died* or *Target lost*.
+Without an enemy the window says *No target*. Out of combat, before your first fight, it says *Not in combat*.
+
+**The last fight stays until the next one starts.** When a fight ends, the window keeps the last valid readings: the mob, who
+held it, and the rows with their percentage, margin and state, in the same order. You can change or clear your target, and
+the group can change: they stay. When the next fight starts they go at once.
+
+They are the readings **of that moment**, not of now, and the window says so:
+
+| What you see | What it means |
+|---|---|
+| **Last fight** next to the mob's name, and muted colours | this is not live; the icons and words of the states still read as before |
+| *Ended 25 s ago · last readings, not live* at the bottom | how long ago the fight ended (in a narrow window the second half is in the tooltip) |
+| *Target died* (or *Target lost*) *· last readings, not live* | you are still fighting, the mob you followed is gone and you follow no other; target another mob and the window is live again |
+
+There is no trend, no prediction and no tint on these rows, and hovering one says how old its reading is. A unit that could
+not be read stays *Unknown* with its reason. If nothing could be read in the whole fight, nothing is kept: the window says
+*Combat ended*, *Target died* or *Target lost*. Nothing of this is saved: a `/reload` clears it. The *Last fight* **button**
+at the bottom right is another thing: it opens the [[report|Combat-Reports]] of your latest recorded fight.
 
 ## Zero-clutter
 

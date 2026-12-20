@@ -34,6 +34,9 @@
 -- header, the strip, the pull bar, from Config.ROWS.min to `char.ui.maxRows` rows and the footer; the list never takes
 -- more rows than that. The footer ends with *Last fight* (SPEC-03 §4.8): the report of the latest finished recording,
 -- greyed with the reason in its tooltip when there is none; an icon where its words do not fit.
+-- After a fight, and in one when the mob followed is gone and no other is, the view draws the frozen copy of
+-- Data/LastFight.lua (situation "last", SPEC-03 §1.7): `view.model` is that copy, its rows say `frozen`, without the state
+-- and class colours, trend, prediction, heat or menu; the tag by the mob's name and the footer say that it is not live.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -55,6 +58,7 @@ ThreatList.LAST_SPARE = 12           -- the words come back only with that much 
 ThreatList.WARN_INSET = 13           -- the words of a footer that warns leave room for its icon (10 pt)
 ThreatList.RESORT = 1                -- seconds between two automatic orderings (MON-13)
 ThreatList.TREND_WIDTH = 28          -- the trend cell: an arrow, or "~4 s" for a predicted overtake
+ThreatList.FROZEN_ALPHA = 0.5        -- the stripe and the bar of a row of the last fight (no text in them)
 ThreatList.NAME_MIN = 36             -- "words only": a mark word gives up its column before the name gets narrower
 ThreatList.SORTS = ns.Config.SORTS
 ThreatList.DEFAULTS = { sort = ns.Config.MONITOR_DEFAULTS.sort, pinSelf = ns.Config.MONITOR_DEFAULTS.pinSelf }
@@ -355,6 +359,7 @@ function ThreatList.RowTooltip(row, now)
 	now = now or Compat.Now()
 	local lines = { unitLabel(rec) }
 	if ns.Demo and ns.Demo.IsActive() then lines[#lines + 1] = L.MON_DEMO_TIP end
+	if row.frozen then lines[#lines + 1] = L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE end
 	local Alerts = alertsModule()
 	if Alerts and rec.unitKey and Alerts.IsExcluded(rec.unitKey) then lines[#lines + 1] = L.TIP_ALERTS_MUTED end
 	local def = Theme.State(STATE_ID[row.state or "UNKNOWN"])
@@ -372,21 +377,22 @@ function ThreatList.RowTooltip(row, now)
 	valueLine(lines, "TIP_THREAT", row, "rawThreat", threatText)
 	valueLine(lines, "TIP_MARGIN", row, "margin", marginText)
 	if row.isHolder then valueLine(lines, "TIP_LEAD", row, "leadPercent", leadText) end
-	if not row.isHolder then
+	if not row.isHolder and not row.frozen then
 		valueLine(lines, "TIP_TREND", row, "trend", trendText)
 		valueLine(lines, "TIP_PREDICTION", row, "overtakeIn", overtakeText)
 	end
 	if (rec.observedAt or 0) > 0 then lines[#lines + 1] = L.TIP_READ:format(max(now - rec.observedAt, 0)) end
-	lines[#lines + 1] = L.TIP_MODE:format(L[MODE_LABEL[rec.mode] or "MODULE_UNAVAILABLE"])
+	if not row.frozen then lines[#lines + 1] = L.TIP_MODE:format(L[MODE_LABEL[rec.mode] or "MODULE_UNAVAILABLE"]) end
 	return lines
 end
 
 -- The menu of a row (right click): *Mute alerts about this unit*, checked while it is muted. nil for the player (who
--- cannot be excluded) and with the `alerts` switch off. It holds the unit's key, not the row: rows are reused.
+-- cannot be excluded), for a row of the last fight and with the `alerts` switch off. It holds the unit's key, not the
+-- row: rows are reused.
 function ThreatList.RowMenu(row)
 	local Alerts = alertsModule()
 	local rec = row and row.record
-	if not Alerts or not rec or not rec.unitKey or rec.unitToken == "player" then return nil end
+	if not Alerts or not rec or row.frozen or not rec.unitKey or rec.unitToken == "player" then return nil end
 	local unitKey = rec.unitKey
 	return {
 		{ text = unitLabel(rec), header = true },
@@ -398,9 +404,11 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Situation and order
 ---------------------------------------------------------------------------------------------------------------------
--- What the view shows (SPEC-03 §2.6): "none", "died", "lost" (no mob), "idle" (out of combat), "ended" (the last rows of
--- the fight), "unavailable" (nothing readable), "empty" (nobody on the list yet), "list".
+-- What the view shows (SPEC-03 §2.6): "last" (the last readings of a fight, frozen), "none", "died", "lost" (no mob),
+-- "idle" (out of combat), "ended" (the rows of a fight nobody could read), "unavailable" (nothing readable), "empty"
+-- (nobody on the list yet), "list".
 function ThreatList.Situation()
+	if ns.LastFight.Shown() then return "last" end
 	local Tracker, Scanner, Model, State = ns.TargetTracker, ns.ThreatScanner, ns.ThreatModel, ns.ThreatState
 	if not Tracker.mobKey then
 		local status = Tracker.status
@@ -703,7 +711,7 @@ end
 -- while it shows the same unit, set at once when the widget shows another one.
 paintHeat = function(w, row, id, now)
 	local heat = w.heat
-	if not heatOn then
+	if not heatOn or row.frozen then
 		if heat and w.heatAlpha ~= 0 then
 			w.heatAlpha = 0
 			Motion.Fade(heat, 0, 0)
@@ -743,14 +751,22 @@ local function fillRow(view, w, row)
 		w.badge:SetWidth(c.badge)
 	end
 	setName(view, w.name, unitLabel(rec))
-	if w.classFile ~= rec.classFile then
-		w.classFile = rec.classFile
-		local color = classColor(rec.classFile)
+	local frozen = row.frozen == true
+	local classFile = not frozen and rec.classFile or nil
+	if w.classFile ~= classFile or w.frozen ~= frozen then
+		w.classFile = classFile
+		local color = classColor(classFile)
 		w.classColor = color
 		if color then
 			Theme.ClassText(w.name, color[1], color[2], color[3])
 		else
-			Theme.Text(w.name, "text-1")
+			Theme.Text(w.name, frozen and "text-2" or "text-1")
+		end
+		if w.frozen ~= frozen then
+			w.frozen = frozen
+			w.badge:SetMuted(frozen)
+			w.stripe:SetAlpha(frozen and ThreatList.FROZEN_ALPHA or 1)
+			w.bar.track:SetAlpha(frozen and ThreatList.FROZEN_ALPHA or 1)
 		end
 		w.paintMark(w.classMark)
 	end
@@ -768,7 +784,7 @@ local function fillRow(view, w, row)
 		setText(view, w.dash, L.MON_DASH)
 	else
 		local percent = not unknown and rec.mode == "values" and rec.scaledPercent or nil
-		local predicted = percent ~= nil and (row.stateReason == "predicted" or row.overtakeIn ~= nil)
+		local predicted = percent ~= nil and not frozen and (row.stateReason == "predicted" or row.overtakeIn ~= nil)
 		local warning, danger = ns.ThreatState.Thresholds()
 		if w.warningAt ~= warning or w.dangerAt ~= danger then
 			w.warningAt, w.dangerAt = warning, danger
@@ -787,7 +803,7 @@ local function fillRow(view, w, row)
 	local arrow, eta = nil, nil
 	if unknown then
 		if row.stale or row.stateReason == "stale" then arrow = "stale" end
-	elseif rec.mode == "values" and not row.isHolder then
+	elseif rec.mode == "values" and not row.isHolder and not frozen then
 		if row.overtakeIn then
 			eta = L.MON_TIME:format(row.overtakeIn)
 		elseif row.trend then
@@ -816,12 +832,12 @@ local function fillRow(view, w, row)
 	end
 end
 
--- The tank line: the holder's name, the name of an unwatched holder, or "Unknown tank".
-local function tankText()
-	local State = ns.ThreatState
+-- The tank line: the holder's name, the name of an unwatched holder, or "Unknown tank". `last`: of the last fight.
+local function tankText(last)
+	local State = last and ns.LastFight or ns.ThreatState
 	if State.tank then return L.MON_TANK:format(unitLabel(State.tank.record)), nil end
 	if State.tankReason == "not-watched" then
-		local name = ns.TargetTracker.HolderName() or L.MON_UNWATCHED
+		local name = last and State.holderName or not last and ns.TargetTracker.HolderName() or L.MON_UNWATCHED
 		return L.MON_TANK:format(L.MON_TANK_OUTSIDE:format(name)), "WHY_TANK_UNWATCHED"
 	end
 	return L.MON_TANK_UNKNOWN, "WHY_TANK_UNKNOWN"
@@ -852,10 +868,12 @@ local function mobInfo(view)
 end
 
 local function drawHeader(view, situation)
-	local State = ns.ThreatState
+	local last = situation == "last"
+	local State = last and ns.LastFight or ns.ThreatState
 	local mobName, classification = mobInfo(view)
 	local title, class = mobName, nil
-	if situation == "none" then title = L.MON_NO_TARGET
+	if last then title, class = State.name or L.MON_UNKNOWN_MOB, L.MON_LAST_TAG
+	elseif situation == "none" then title = L.MON_NO_TARGET
 	elseif situation == "died" then title = L.MON_DIED
 	elseif situation == "lost" then title = L.MON_LOST
 	elseif situation == "ended" then title = L.MON_COMBAT_ENDED
@@ -896,31 +914,39 @@ local function drawHeader(view, situation)
 		view.mob:ClearAllPoints()
 		view.mob:SetPoint("TOPLEFT", view.header, "TOPLEFT", pinWidth + room, -1)
 	end
+	if (view.tagged or false) ~= last then   -- the tag of the last fight in the place of the mob's kind
+		view.tagged, view.mobLayout = last, nil
+		ink(view.class, last and "text-2" or "text-3")
+		show(view.tag, last)
+		view.class:SetPoint("LEFT", view.mob, "RIGHT", last and 8 or 4, 0)
+	end
+	show(view.class, class ~= nil)
+	if class then setText(view, view.class, class) end
 	if view.mob.shownText ~= title or view.mobLayout ~= view.layoutVersion then
 		setName(view, view.mob, title)
 		-- as wide as its text (the kind sits right after it), cut when it does not fit
 		view.mobLayout = view.layoutVersion
 		view.mob:SetWidth(0)
-		view.mob:SetWidth(min(view.mob:GetStringWidth() + 1, max(1, view.mobMax - pinWidth - room)))
+		-- the last fight has no badge at the right: what the tag leaves is the name's
+		local most = last and (view.contentWidth or 0) - view.class:GetStringWidth() - 13 or view.mobMax - pinWidth - room
+		view.mob:SetWidth(min(view.mob:GetStringWidth() + 1, max(1, most)))
 	end
-	show(view.class, class ~= nil)
-	if class then setText(view, view.class, class) end
 
 	local fight = situation == "list" or situation == "unavailable"
-	local own = situation == "list" and State.self or nil
+	local own = (situation == "list" or last) and State.self or nil
 	local badge = nil
 	if situation == "unavailable" then badge = "unknown"
-	elseif own then badge = STATE_ID[own.state] end
+	elseif own and not last then badge = STATE_ID[own.state] end
 	show(view.badge, badge ~= nil)
 	if badge then view.badge:SetState(badge) end
 
 	local tank, tankWhy = nil, nil
-	if fight then tank, tankWhy = tankText()
+	if fight or last then tank, tankWhy = tankText(last)
 	elseif situation == "ended" then tank = mobName end
 	view.tankWhy = fight and tankWhy or nil
 	show(view.tank, tank ~= nil)
 	-- "words only": the line already says "Tank: …", so the mark has no word of its own here
-	show(view.tankIcon, fight and State.tank ~= nil and view.marks ~= "text")
+	show(view.tankIcon, (fight or last) and State.tank ~= nil and view.marks ~= "text")
 	if tank then setName(view, view.tank, tank) end
 
 	local margin, marginWhy = nil, nil
@@ -943,6 +969,9 @@ end
 -- The tooltip of the header: the state, the tank and the margin, each with its reason when unknown.
 function View:HeaderTooltip()
 	local situation = self.situation
+	if situation == "last" then
+		return { self.title, L.MON_LAST_TAG, (ns.LastFight.Footer()), (tankText(true)) }
+	end
 	if situation ~= "list" and situation ~= "unavailable" then return nil end
 	local State = ns.ThreatState
 	local lines = { self.title }
@@ -969,12 +998,15 @@ function View:HeaderTooltip()
 	return lines
 end
 
--- What the footer says: the text, its colour and the share of valid reads (nil out of a reading).
+-- What the footer says: the text, its colour, the share of valid reads (nil out of a reading) and, for the last fight
+-- only, the shorter text of a narrow window.
 local function footerState(view, situation)
 	local Scanner, State = ns.ThreatScanner, ns.ThreatState
-	local text, token, valid = "", "text-3", nil
+	local text, token, valid, short = "", "text-3", nil, nil
 	if ns.Demo and ns.Demo.IsActive() then
 		text, token = L.MON_DEMO, "warn"
+	elseif situation == "last" then
+		text, short = ns.LastFight.Footer()
 	elseif situation == "idle" or situation == "ended" then
 		text = L.MON_NOT_IN_COMBAT
 	elseif situation == "list" or situation == "unavailable" or situation == "empty" then
@@ -988,8 +1020,8 @@ local function footerState(view, situation)
 		if (valid and valid < 50) or age > 2 / Scanner.Rate() then token = "warn" end
 	end
 	local focus = view.focus
-	if focus and focus.open and not (ns.Demo and ns.Demo.IsActive()) then text, token = focus:Footer() end
-	return text, token, valid
+	if focus and focus.open and not (ns.Demo and ns.Demo.IsActive()) then text, token, short = focus:Footer() end
+	return text, token, valid, short
 end
 
 -- Does zero-clutter leave this part in place? True with the `zeroclutter` switch off.
@@ -1008,8 +1040,18 @@ local function bringFooter(view, token)
 end
 
 local function drawFooter(view, situation)
-	local text, token, valid = footerState(view, situation)
-	view.valid = valid
+	local text, token, valid, short = footerState(view, situation)
+	view.valid, view.aging, view.footerFull = valid, short ~= nil, nil
+	if short then
+		-- the whole sentence where it fits beside the button as an icon, else its first half and the rest in the tooltip
+		ns.LastFight.Age()
+		view.quality:SetWidth(0)
+		setText(view, view.quality, text)
+		local room = (view.contentWidth or 0) - (view.last.there == false and 0
+			or ThreatList.LAST_INSET + ThreatList.LAST_ICON_WIDTH + 6)
+		if view.quality:GetStringWidth() > room then view.footerFull, text = text, short end
+		view.footerLength = false
+	end
 	-- a footer that warns says it with a second mark, never with its colour alone (ui-style 4.4): the icon `stale` before
 	-- the words, or "!" in "words only". "icons only": the words go to the tooltip and the icon stays. The demo keeps
 	-- its words and needs no mark: they say that nothing on screen is real
@@ -1091,7 +1133,7 @@ end
 -- Brings the order up to date (MON-13): at once when asked (a new mob, an order, DANGER), else once a second; in between
 -- the rows keep their places, the ones that left go and the new ones join at the end.
 function View:Order(now)
-	local Model = ns.ThreatModel
+	local Model = self.model
 	local rows, order, member = Model.rows, self.order, self.member
 	for k in pairs(member) do member[k] = nil end
 	local resort = self.forceSort or Model.mobKey ~= self.mobKey or now - self.sortedAt >= ThreatList.RESORT - 1e-6
@@ -1122,7 +1164,7 @@ function View:Order(now)
 end
 
 local function drawRows(view, situation)
-	local Model = ns.ThreatModel
+	local Model = view.model
 	local height = (view.contentHeight or 0) - view.headerHeight - view.stripHeight - view.listHeadHeight
 		- view.footerHeight
 	local places = max(1, floor((height + 0.5) / ThreatList.ROW_HEIGHT))
@@ -1130,7 +1172,7 @@ local function drawRows(view, situation)
 	local total, used = 0, 0
 	local order
 	view.now = Compat.Now()
-	if situation == "list" or situation == "ended" then
+	if situation == "list" or situation == "ended" or situation == "last" then
 		order = view:Order(view.now)
 		total = #order
 	end
@@ -1206,8 +1248,8 @@ function View:Arrange()
 	local strip, focus = self.strip, self.focus
 	local present = strip ~= nil and ns.CoachStrip.Placed()
 	local pull = focus ~= nil and ns.FocusList.Placed()
-	-- the pre-aggro line (UI/PreAggroLine.lua) is there out of combat only, the pull bar in combat only
-	local pre = self.preaggro ~= nil and not pull and ns.PreAggroLine.Present()
+	-- the pre-aggro line (UI/PreAggroLine.lua) is there out of combat only, under the pull bar of the last fight
+	local pre = self.preaggro ~= nil and ns.PreAggroLine.Present()
 	if focus and not pull then focus.open = false end
 	local listOpen = pull and focus.open
 	local height = present and ns.CoachStrip.HEIGHT or 0
@@ -1276,6 +1318,7 @@ end
 
 -- The units of the monitored mob the list would show.
 local function listed(situation)
+	if situation == "last" then return ns.LastFight.count end
 	if situation ~= "list" and situation ~= "ended" then return 0 end
 	local Model, n = ns.ThreatModel, 0
 	for i = 1, Model.count do
@@ -1310,7 +1353,7 @@ function View:Fit(situation)
 	if not listOpen and partShown("listhead") then height = height + ThreatList.LISTHEAD_HEIGHT end
 	if self.strip and ns.CoachStrip.Placed() then height = height + ns.CoachStrip.HEIGHT end
 	if pull then height = height + ns.FocusList.BAR_HEIGHT end
-	if self.preaggro and not pull and ns.PreAggroLine.Present() then height = height + ns.PreAggroLine.HEIGHT end
+	if self.preaggro and ns.PreAggroLine.Present() then height = height + ns.PreAggroLine.HEIGHT end
 	self.fitting = true            -- the new size of the frame must not draw the view inside this draw
 	local given = Window:FitMonitor(height)
 	self.fitting = false
@@ -1385,6 +1428,11 @@ function View:Redraw()
 	end
 	local situation = ThreatList.Situation()
 	self.situation = situation
+	local model = situation == "last" and ns.LastFight or ns.ThreatModel
+	if self.model ~= model then   -- the live rows and the kept ones share nothing but the widgets
+		self.model, self.forceSort = model, true
+		for i = #self.order, 1, -1 do self.order[i] = nil end
+	end
 	drawHeader(self, situation)
 	-- what zero-clutter had taken out and is needed now comes back before the parts are placed
 	if self.strip then
@@ -1424,7 +1472,7 @@ end
 local function sortTip()
 	local lines = { L[SORT_LABEL[ThreatList.Sort()]], L.MON_SORT_TIP }
 	if ThreatList.Sort() == "absolute" then
-		local Model, known = ns.ThreatModel, false
+		local Model, known = ThreatList.view.model, false
 		for i = 1, Model.count do
 			local row = Model.rows[i]
 			if row.present and not row.stale and type(row.record.rawThreat) == "number" then known = true end
@@ -1456,7 +1504,7 @@ function ThreatList.Build(page)
 	view.marks, view.pinWidth = "both", 14
 	view.widgets, view.order, view.member, view.keys = {}, {}, {}, {}
 	view.sortedAt, view.forceSort, view.mobKey = -math.huge, true, nil
-	view.headerHeight, view.shownRows = ThreatList.HEADER_HEIGHT, 0
+	view.headerHeight, view.shownRows, view.model = ThreatList.HEADER_HEIGHT, 0, ns.ThreatModel
 	view.measure = Widgets.StateBadge(view, { bare = true })
 	view.measure:Hide()
 	view.badgeWidth = badgeColumn(view)
@@ -1481,6 +1529,10 @@ function ThreatList.Build(page)
 	view.unpin:Hide()
 	view.class = line(header, "Small", "text-3")
 	view.class:SetPoint("LEFT", view.mob, "RIGHT", 4, 0)
+	view.tag = Theme.Slice(header, "rr_fill_4", "surface-3", "BACKGROUND")   -- behind *Last fight*
+	view.tag:SetPoint("TOPLEFT", view.class, "TOPLEFT", -4, 1)
+	view.tag:SetPoint("BOTTOMRIGHT", view.class, "BOTTOMRIGHT", 4, -1)
+	view.tag:Hide()
 	view.tankIcon = iconTexture(header, "tank", 10, "text-2")
 	view.tankIcon:SetPoint("TOPLEFT", header, "TOPLEFT", 0, -21)
 	view.tank = line(header, "Row", "text-2")
@@ -1563,7 +1615,7 @@ function ThreatList.Build(page)
 		if ns.Demo and ns.Demo.IsActive() then return L.MON_DEMO_TIP end
 		local why = view.valid == nil and (view.situation == "list" or view.situation == "unavailable")
 			and L.WHY_NO_READS or nil
-		local text = (view.marks == "icons" or view.footerCut) and view.quality.shownText or nil
+		local text = view.footerFull or (view.marks == "icons" or view.footerCut) and view.quality.shownText or nil
 		if text and text ~= "" then return why and { text, why } or text end
 		return why
 	end, "TOP")
@@ -1591,6 +1643,10 @@ if ns.Bus then
 	-- the model and the states have run already (they registered first, TOC order)
 	Bus.On("THREAT_UPDATED", redraw)
 	Bus.On("TARGET_STATUS", redraw)
+	Bus.On("LAST_FIGHT_AGED", function()
+		local view = ThreatList.view
+		if view and view.aging and view:IsVisible() then drawFooter(view, view.situation) end
+	end)
 	Bus.On("PRE_AGGRO_UPDATED", function()
 		local view = ThreatList.view
 		if view then view:PreAggroUpdated() end

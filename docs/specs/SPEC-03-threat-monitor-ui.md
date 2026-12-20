@@ -70,8 +70,8 @@ con `n` un contatore che cresce a ogni cambio visto **[probe P9]**. Il GUID legg
 | Cosa succede | Come si vede | Effetto |
 |---|---|---|
 | Nuovo mob (regola sopra) | `PLAYER_TARGET_CHANGED`, `UNIT_TARGET`; oppure, a una scansione, un GUID leggibile diverso dal `mobKey` (stessi token, creatura diversa, nessun evento) | `TARGET_CHANGED(mobKey)`; righe, campioni del trend e stati azzerati |
-| Il mob muore | `UnitIsDead(mobToken)` vero a una scansione o a un evento | `TARGET_CHANGED(nil)`; intestazione *Target died*, elenco vuoto finché il target non cambia |
-| Il mob scompare | `UnitExists(mobToken)` falso | `TARGET_CHANGED(nil)`; intestazione *Target lost* |
+| Il mob muore | `UnitIsDead(mobToken)` vero a una scansione o a un evento | `TARGET_CHANGED(nil)`; se nessun altro mob è seguito restano le sue ultime letture (§1.7); senza letture, intestazione *Target died* ed elenco vuoto finché il target non cambia |
+| Il mob scompare | `UnitExists(mobToken)` falso | `TARGET_CHANGED(nil)`; come sopra, *Target lost* |
 | Il target diventa amico o non attaccabile | regola sopra | target del target (passo 2) o *No target* |
 
 Il perché manca un mob lo dice `TargetTracker.status`: `none` (nessun target ostile), `died`, `lost` (il token non
@@ -150,8 +150,8 @@ registrati gli eventi della threat (ARC-05, M2.2 *Done when*):
 - **[probe P12]**: dopo un `/reload` in combattimento `Core/Init.lua` considerava il giocatore fuori combattimento
   finché non arrivava un `PLAYER_REGEN_*`; da M2.2 controlla `UnitAffectingCombat("player")` a
   `PLAYER_ENTERING_WORLD` ed emette `COMBAT_STARTED`, così il monitor riparte anche se il client non manda l'evento.
-- A `COMBAT_ENDED` le righe restano com'erano, tutte `stale`, con l'intestazione *Combat ended*; si svuotano al
-  `COMBAT_STARTED` successivo o al cambio di mob.
+- A `COMBAT_ENDED` le righe **del modello** restano com'erano, tutte `stale`; si svuotano al `COMBAT_STARTED` successivo o
+  al cambio di mob. Le finestre mostrano invece la copia delle ultime letture valide (§1.7).
 
 ### 1.5 Freschezza e qualità
 
@@ -199,6 +199,38 @@ Il **tooltip di una riga** elenca, ognuno con la parola della sua categoria (*de
 *predicted*): stato e motivo, percentuale scalata e raw, threat raw, margine, trend (valore, confidenza, campioni),
 previsione, età dell'ultima lettura, modalità. Ciò che manca si scrive (*Secret value*, *Not available*, *Insufficient
 data*, *Stale*), mai si omette in silenzio.
+
+### 1.7 L'ultimo combattimento resta nelle finestre (`Data/LastFight.lua`)
+
+Decisione del proprietario del 2026-12-20 (anteprima approvata), [ADR 0037](../adr/0037-the-last-fight-is-a-frozen-copy-only-the-windows-read.md):
+i dati delle finestre si azzerano quando **inizia un nuovo combattimento**, non quando finisce.
+
+- **LF-01** MUST: la copia è **congelata** e la leggono solo `UI/ThreatList.lua`, `UI/FocusList.lua` e `UI/MobWindow.lua`.
+  Modello, stati e tracker tengono le loro regole (DAT-12, §1.4, §1.5): avvisi, Coach, targhe, icone di chiamata,
+  registrazione, carta dell'aggro perso, cursore e riquadri del raid non la vedono mai.
+- **LF-02** MUST: **che cosa si copia**: le righe nella lista dopo ogni scansione **completa** che ha letto almeno
+  un'unità (`values` o `state`), con percentuale, margine, stato, motivo, chi tiene il mob e il nome del mob. Mai dopo la
+  lettura di una sola unità: un mob che muore può svuotare la lista un'unità alla volta. Una riga illeggibile resta
+  UNKNOWN con il suo motivo; un valore segreto non è mai copiato (il record ha già `nil` e il motivo).
+- **LF-03** MUST: **quando si vede**: fuori dal combattimento sempre, qualunque cosa succeda al target; in combattimento
+  solo quando il mob di quelle letture non c'è più e nessun altro è seguito. Con un mob seguito la vista è viva. Se
+  l'ultimo mob non si è potuto leggere, in combattimento restano i messaggi di §2.6, e dopo resta l'ultimo leggibile.
+- **LF-04** MUST: il `COMBAT_STARTED` la svuota prima che del nuovo combattimento si disegni qualcosa. Un combattimento
+  senza letture non tiene nulla. Nulla si salva (un `/reload` la perde); la demo la nasconde e poi torna.
+- **LF-05** MUST: **si dice che non è in diretta**: l'etichetta *Last fight* accanto al nome del mob (al posto della
+  classificazione; il distintivo dell'intestazione non c'è), il piede *Ended 25 s ago · last readings, not live* (oltre
+  il minuto *Ended 3 min ago*; in combattimento *Target died*, *Target lost* o *No target* al posto della prima metà), la
+  stessa frase e l'età della lettura nel tooltip. In una finestra stretta il piede tiene la prima metà, il resto è nel
+  tooltip; il pulsante *Last fight* del report (§4.8) resta, come icona dove le parole non entrano. I colori di stato e
+  di classe lasciano il posto a quelli spenti
+  ([ui-style §3.3](ui-style.md#33-il-distintivo-di-stato-widgetsstatebadge-m16-dati-da-m2)); icone e parole restano.
+  Niente trend, previsione, calore, icona di chiamata, menu della riga: parlano di adesso.
+- Ordine e *pin me on top* valgono anche qui; nomi e posti non cambiano con il gruppo. L'altezza automatica conta queste
+  righe, quindi la finestra non si abbassa. La chiusura automatica (§5.1) non cambia: riaperta, la finestra le mostra.
+- L'età si riscrive una volta al secondo, oltre il minuto una volta al minuto, con un solo timer (`LAST_FIGHT_AGED`) che solo
+  una vista sullo schermo chiede, fuori dal combattimento; si ridisegna solo il piede. La riga del pre-aggro (SPEC-07
+  §9.6) sta sotto la barra del pull rimasta. Gli altri mob: [SPEC-07 §2.11](SPEC-07-multi-target-heatmap-profiles.md#211-gli-altri-mob-dellultimo-combattimento).
+- Test: `test_last_fight.lua`.
 
 ## 2. Stati e soglie
 
@@ -336,8 +368,9 @@ Le righe, alte 20 pt su `surface-1`: striscia di stato a sinistra, icona del ruo
 | `values` | nome, distintivo della propria riga, *Tank: nome*, margine | righe | qualità | *Live* |
 | `state` | come sopra, margine come fascia | righe senza barre | *State only ·* qualità | *State only* |
 | `none` | nome, distintivo UNKNOWN | una riga sola: *Threat data unavailable* e il motivo (non una riga UNKNOWN per membro) | qualità | *Unavailable* |
-| Fine del combattimento | *Combat ended* | ultime righe, tutte `stale` | *Not in combat* | *Idle* |
-| Mob morto / scomparso | *Target died* / *Target lost* | vuoto | — | *Idle* |
+| Fine del combattimento, o mob morto o scomparso senza un altro da seguire (§1.7) | nome del mob e *Last fight*, *Tank: nome*, margine | le ultime letture valide, a colori spenti | *Ended 25 s ago · last readings, not live* | *Idle* |
+| Fine di un combattimento senza letture | *Combat ended* | ultime righe, tutte `stale` | *Not in combat* | *Idle* |
+| Mob morto / scomparso senza letture | *Target died* / *Target lost* | vuoto | — | *Idle* |
 
 **Disposizione della riga (M2.5).** Nella finestra stretta spariscono prima la colonna del margine (c'è solo da 370 pt
 di contenuto), poi l'icona del ruolo (sotto 250 pt), la cella del trend (sotto 230 pt) e il binario della barra
