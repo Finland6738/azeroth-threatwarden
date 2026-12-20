@@ -598,7 +598,7 @@ senza firma), **assente** (si cerca a runtime). In grassetto le voci il cui comp
 | `time.GetTime` | `GetTime` | chiamata | firma | tempo dei campioni | M1 | — |
 | `time.ServerTime` | `GetServerTime` | chiamata | firma | data delle voci `corrupt` (M1.5) e delle sessioni | M1 | P12 |
 | `time.Date` | `date` | esistenza | globale | la data di una registrazione nella scheda Reports (`Compat.DateText`, M4.5); senza, *data sconosciuta* | M4 | — |
-| `time.After`, `time.NewTicker`, `time.NewTimer` | `C_Timer.After`, `NewTicker`, `NewTimer` | esistenza | firma | Scheduler | M1 | P11 |
+| `time.After`, `time.NewTicker`, `time.NewTimer` | `C_Timer.After`, `NewTicker`, `NewTimer` (l'oggetto restituito, `cbObject`, su Forever **non è una tabella**, visto nel gioco da Accord il 2026-12-05: `Compat.NewTicker` dà una maniglia dell'addon e non guarda mai il tipo di quella del client) | esistenza | firma | Scheduler | M1 | P11 |
 | `time.ProfileStop` | `debugprofilestop` | esistenza | firma | costo dei tick (ARC-09) | M1 | P10 |
 | `addon.Metadata` | `C_AddOns.GetAddOnMetadata` | chiamata | firma | versione nel rapporto e in Info | M1 | — |
 | `addon.Memory` | `UpdateAddOnMemoryUsage`, `GetAddOnMemoryUsage` | esistenza | firma | memoria in `/atw debug` | M1 | P10 |

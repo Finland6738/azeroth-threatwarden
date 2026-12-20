@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **No periodic reading ever ran in the game.** On WoW Forever the object a timer returns is not a Lua table; the addon asked
+  for one and took every timer it started as refused. The threat on the nameplates was read once at the start of a fight and
+  then only for the monitored mob, the other mobs were read once, the monitor moved only with the game's events, and no
+  fight had a row to record, so every recording was dropped. The addon now keeps a handle of its own, and
+  `/atw debug` (*Scheduler*) says when a tick could not start.
 - Nameplates: the threat badge could be missing for a whole fight on a mob whose plate was on screen before the pull. The
   addon learned that a mob had entered combat only from a game event; when that event does not come, or comes too early,
   the mob was taken as out of combat. The tick of the threat on the plates now asks again for the plates without a badge,

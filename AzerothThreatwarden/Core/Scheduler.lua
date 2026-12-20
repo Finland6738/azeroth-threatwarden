@@ -27,6 +27,8 @@ local type, pcall, pairs, tostring = type, pcall, pairs, tostring
 Scheduler.MIN_HZ, Scheduler.MAX_HZ = 1, 10
 Scheduler.SAMPLES = 100
 
+Scheduler.refused = {}   -- name -> how many times its ticker could not be made (/atw debug says it: a part that never reads)
+
 local jobs = {}   -- name -> { name, hz, fn, combat, ticker, run, samples = { ms... }, next, count, ticks, errors, max }
 
 local function clampRate(hz)
@@ -80,7 +82,10 @@ function Scheduler.Start(name, hz, fn, opts)
 	for i = 1, Scheduler.SAMPLES do job.samples[i] = 0 end   -- the ring is full size from the start: no growth per tick
 	job.run = makeRun(job)
 	job.ticker = Compat.NewTicker(1 / hz, job.run)
-	if not job.ticker then return false end
+	if not job.ticker then
+		Scheduler.refused[name] = (Scheduler.refused[name] or 0) + 1
+		return false
+	end
 	jobs[name] = job
 	return true
 end
@@ -168,8 +173,17 @@ if ns.Bus then ns.Bus.On("COMBAT_ENDED", onCombatEnded) end
 
 function Scheduler.DebugLines()
 	local names = Scheduler.Active()
-	if #names == 0 then return { "no tick running" } end
 	local lines = {}
+	local refused = {}
+	for name, n in pairs(Scheduler.refused) do refused[#refused + 1] = name .. " " .. n end
+	if #refused > 0 then
+		table.sort(refused)
+		lines[1] = "COULD NOT START (the client gave no timer): " .. table.concat(refused, ", ")
+	end
+	if #names == 0 then
+		lines[#lines + 1] = "no tick running"
+		return lines
+	end
 	for _, name in ipairs(names) do
 		local job = jobs[name]
 		local median, max, ticks = Scheduler.Cost(name)

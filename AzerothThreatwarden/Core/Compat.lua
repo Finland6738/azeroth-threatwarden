@@ -687,12 +687,22 @@ function Compat.ProfileMs()
 end
 
 -- A repeating client timer calling fn every `seconds`: the ticker, or nil when the client has no timers.
+-- The handle is the addon's own table, never the client's: on WoW Forever the client's is NOT a Lua table (the dump calls
+-- it `cbObject`; seen in the game by Azeroth Accord, its Core/Compat.lua, fix of 2026-12-05). Until 2026-12-20 this
+-- function asked for a table and answered nil for a ticker that was running, so no tick of Core/Scheduler.lua ever worked.
+-- A cancelled handle does nothing any more, also when the client's object cannot be cancelled.
+local function cancelNative(native) native:Cancel() end
+
 function Compat.NewTicker(seconds, fn)
 	local new = Resolve("C_Timer.NewTicker")
 	if type(new) ~= "function" or type(fn) ~= "function" then return nil end
-	local ok, ticker = pcall(new, seconds, fn)
-	if ok and type(ticker) == "table" then return ticker end
-	return nil
+	local handle = { cancelled = false, native = nil }
+	local ok, native = pcall(new, seconds, function()
+		if not handle.cancelled then fn() end
+	end)
+	if not ok then return nil end
+	handle.native = native
+	return handle
 end
 
 -- fn once after `seconds`; false when the client has no timers.
@@ -703,7 +713,10 @@ function Compat.After(seconds, fn)
 end
 
 function Compat.CancelTicker(ticker)
-	if type(ticker) == "table" and type(ticker.Cancel) == "function" then pcall(ticker.Cancel, ticker) end
+	if type(ticker) ~= "table" or ticker.cancelled ~= false then return end
+	local native = ticker.native
+	ticker.cancelled, ticker.native = true, nil
+	if native ~= nil then pcall(cancelNative, native) end
 end
 
 function Compat.InCombatLockdown()

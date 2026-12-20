@@ -29,6 +29,16 @@ local function newTimer(seconds, callback, iterations)
 	return timer
 end
 
+-- What NewTimer and NewTicker return is not a table on WoW Forever (a `cbObject` in the dump): a userdata with the two
+-- methods here, so that a `type(ticker) == "table"` in the addon fails in the tests as it does in the game.
+local function object(timer)
+	local proxy = newproxy(true)
+	local meta = getmetatable(proxy)
+	meta.__index = { Cancel = function() timer:Cancel() end, IsCancelled = function() return timer:IsCancelled() end }
+	meta.__metatable = false
+	return proxy
+end
+
 C_Timer = {}
 
 function C_Timer.After(seconds, callback)
@@ -37,11 +47,11 @@ function C_Timer.After(seconds, callback)
 end
 
 function C_Timer.NewTimer(seconds, callback)
-	return newTimer(seconds, callback, 1)
+	return object(newTimer(seconds, callback, 1))
 end
 
 function C_Timer.NewTicker(seconds, callback, iterations)
-	return newTimer(seconds, callback, iterations)   -- iterations == nil: until cancelled
+	return object(newTimer(seconds, callback, iterations))   -- iterations == nil: until cancelled
 end
 
 -- How many timers are waiting (cancelled ones excluded).
