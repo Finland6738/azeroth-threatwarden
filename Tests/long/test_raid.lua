@@ -54,6 +54,14 @@ describe("a long raid fight", function()
 		-- the monitor may still hold a state that falls after the fight (1 s dwell) and the recorder, on since v0.4.0,
 		-- keeps its session open for END_DELAY after it
 		Mock.Advance(Mock.ns.Recorder.END_DELAY + Mock.ns.CoachStrip.NOTICE_HOLD + 2)   -- and the end-of-fight notice
+		-- the one timer left is the footer's clock of the kept last fight (LastFight.Age, ADR 0037): one while a window shows it
+		eq(Mock.PendingTimers(), 1, "the footer's clock of the last fight")
+		Mock.Advance(5)
+		eq(Mock.PendingTimers(), 1, "still one: they do not pile up")
+		Mock.ns.Window:Close()
+		Mock.Advance(61)
+		eq(Mock.PendingTimers(), 0, "windows closed: it fires once and is not armed again")
+		Mock.Advance(120)
 		eq(Mock.PendingTimers(), 0)
 		eq(reads, (SECONDS / 10) * MOBS * (PLAYERS + 1))
 		T.log(string.format("%d simulated seconds, %d readings, %.1f s of CPU", SECONDS, reads, Mock.RealClock() - t0))

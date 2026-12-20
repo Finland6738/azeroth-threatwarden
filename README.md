@@ -8,7 +8,7 @@ mobs ([ADR 0013](docs/adr/0013-design-previews-original-art-invented-data.md)).*
 [![Release](https://img.shields.io/github/v/release/Finland6738/azeroth-threatwarden?sort=semver)](https://github.com/Finland6738/azeroth-threatwarden/releases)
 [![Licence: GPL-3.0](https://img.shields.io/github/license/Finland6738/azeroth-threatwarden)](LICENSE)
 ![WoW Forever · Interface 16001](https://img.shields.io/badge/WoW%20Forever-Interface%2016001-8a5cf6)
-![Offline tests](https://img.shields.io/badge/offline%20tests-4%2C473%20passing-2ea44f)
+![Offline tests](https://img.shields.io/badge/offline%20tests-4%2C744%20passing-2ea44f)
 
 **Know your threat. Understand your mistakes. Prevent aggro loss.**
 
@@ -25,7 +25,7 @@ controlled.
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v0.23.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v0.23.1`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -197,8 +197,12 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v0.23.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.0)**
-(2026-12-16): a [*Features* page](docs/wiki/Settings.md#features) in Settings with one on/off switch for each function,
+**Latest release: [`v0.23.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.1)**
+(2026-12-20): fixes only, found in the first tests of `v0.23.0` in the game: the periodic work (threat on the nameplates,
+proximity, recordings) now runs, the addon's own fonts load, the state badge is a round pill, the pool alert goes away and
+can be moved, the last fight stays in the windows until the next one, and raid markers are back on the nameplates; see the
+[changelog](CHANGELOG.md). The one before it, [`v0.23.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.0)
+(2026-12-16), brought a [*Features* page](docs/wiki/Settings.md#features) in Settings with one on/off switch for each function,
 and two new things that stay off until you turn them on: a
 [chat message to your group](docs/wiki/Settings.md#crowd-control-announcement) when you are crowd controlled, which other
 players read, and an [alert for damaging ground pools](docs/wiki/Vigilwarden.md#the-alert-for-damage-under-your-feet).
@@ -330,13 +334,13 @@ shared call icons need no messages: each player's addon derives the same icon fr
 The game cannot run in CI, so the addon runs on a simulated one
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)):
 
-- **4,473 offline tests** in the quick suite (101 files, all passing on `main`), plus 14 files of long scenarios, run
+- **4,744 offline tests** in the quick suite (109 files, all passing on `main`), plus 14 files of long scenarios, run
   the real addon code on Lua 5.1 through
   [lupa](https://github.com/scoder/lupa), on a mock client of 20 modules: frames, timers, units, threat, secret values,
   nameplates, spells, combat, raid frames and taint.
 - **Scripted fights** (`Tests/lib/fight.lua`) describe who has how much threat and when, the tank's death, a mob that
   vanishes or changes GUID.
-- **Long scenarios** (`Tests/long/`, 13 files) run hours of combat ticks in a 40-player raid, recording with the store at
+- **Long scenarios** (`Tests/long/`, 14 files) run hours of combat ticks in a 40-player raid, recording with the store at
   its limits, replay, export and a `/reload`, and enforce the performance budgets below. On GitHub they ran on
   every change to the pipeline and every Monday (suspended for now).
 - **Checks before merging.** Every pull request must pass the *Tests* checks (documentation, links and privacy scan, the probe addon, the

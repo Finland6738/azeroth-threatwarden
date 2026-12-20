@@ -30,9 +30,13 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
-> **2026-12-16:** the latest release is now `v0.23.0` (the *Features* page, the crowd control announcement and the ground
-> pool alert, both off until you turn them on; not verified in the game). The description below is updated to it. The
-> in-game checks run on it, and the final `1.0.0` is planned after them.
+> **2026-12-20:** the latest release is now `v0.23.1`, fixes only (the periodic work now runs, the addon's own fonts load,
+> a round state badge, the pool alert goes away and can be moved, the last fight stays in the windows, raid markers on
+> the nameplates; not verified in the game). The description below is updated to it.
+
+> **2026-12-16:** the release `v0.23.0` was (the *Features* page, the crowd control announcement and the ground
+> pool alert, both off until you turn them on; not verified in the game). The in-game checks run on the newest version, and
+> the final `1.0.0` is planned after them.
 
 > **2026-12-14:** the release `v0.22.0` was (a hint for an enemy behind the camera, the distance band of
 > group members, easier-to-read colours; not verified in the game).
@@ -109,7 +113,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.23.0
+### What is in version 0.23.1
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|

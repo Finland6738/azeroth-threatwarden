@@ -1,6 +1,6 @@
 # Limits and Compatibility
 
-> **Nothing in this manual has been verified in the game yet, up to `v0.23.0`.** The addon is checked by offline tests
+> **Nothing in this manual has been verified in the game yet, up to `v0.23.1`.** The addon is checked by offline tests
 > on a simulated client. The probe that asks the game which data it gives an addon has **not been run**, and neither
 > have the in-game checklists (M1 to M24) or the
 > [full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).

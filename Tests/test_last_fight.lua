@@ -621,6 +621,23 @@ describe("the age in the footer", function()
 		eq(aged, 1)
 	end)
 
+	it("is one clock only: a new fight does not leave a second one, and the next end counts once a second again", function()
+		local pull = fought()
+		pull:stop()
+		Mock.Advance(3)
+		local again = threats(pull:start())
+		again:to(5)                      -- COMBAT_STARTED with the clock of the fight before still armed
+		Mock.Advance(2)
+		local aged = 0
+		Mock.ns.Bus.On("LAST_FIGHT_AGED", function() aged = aged + 1 end)
+		again:to(20)
+		eq(aged, 0, "no clock in combat")
+		again:stop()
+		aged = 0
+		Mock.Advance(30)
+		truthy(aged >= 28 and aged <= 30, "once a second, not twice: " .. aged)
+	end)
+
 	it("draws the footer only", function()
 		local pull = fought()
 		pull:stop()

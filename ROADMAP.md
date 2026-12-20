@@ -4,16 +4,16 @@ This page is the short version and the rules every step follows. **The developme
 [docs/roadmap/](docs/roadmap/README.md)**, one file per milestone, with the model and effort of the session that runs
 each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-quality-probe-release.md) (Italian).
 
-## Where things stand (2026-12-16)
+## Where things stand (2026-12-20)
 
 - **Built and released:** M1–M19, as `v0.1.0`–`v0.19.0` (M13 and M14 together in `v0.14.0`, so there is no
   `v0.13.0`); M20 and M21 came out together as `v0.21.0`, with Vigilwarden and the pet's Coach tips; M22 as
   `v0.22.0`; M23 and M24 as `v0.23.0`; the MVP is `v0.4.0`, the latest release is
-  [`v0.23.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.0) (2026-12-16), with the
-  *Features* page, the crowd control announcement and the ground pool alert.
+  [`v0.23.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.1) (2026-12-20), fixes of the first
+  game tests of `v0.23.0` (that one brought the *Features* page, the crowd control announcement and the ground pool alert).
 - **Built and switched off:** the time to pull per mob (M11, `timetopull`), the pre-aggro count (M13, `preaggro`) and
   the Coach's *may flee* tip (M20, `coachflee`, until probe check P16).
-- **Next:** the in-game checks on `v0.23.0`, run by the owner. Every milestone up to M24 is built and released: M20–M22
+- **Next:** the in-game checks on `v0.23.1`, run by the owner. Every milestone up to M24 is built and released: M20–M22
   were the ideas of issues #206–#217 with the companion module *Vigilwarden*
   ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M24 the crowd control announcement
   and the ground pool alert, both off until the player turns them on, and M23 a Settings switch for every feature
