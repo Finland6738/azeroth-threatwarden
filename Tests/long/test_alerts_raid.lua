@@ -280,7 +280,7 @@ end)
 -- The same raid with the Coach's signs on (M20.2, SPEC-04 §11.7): five humanoids whose health swings from 5 % to 100 %,
 -- a pet, a mob that has the pet as its target. 5 minutes, a new fight every 30 s (the signs forget what they showed).
 -- Throughout: no error, the reads of the health at most 8 mobs every half second, the comparisons of Y3 within the same
--- bound, Y1 shown again in each fight, only as a hypothesis of its own priority, and the memory flat. The tick of the monitor reads no more than without the signs: the signs read
+-- bound, Y1 shown again in each fight (by the strip or by a plate: the first that shows it starts its seconds, YC-05), only as a hypothesis of its own priority, and the memory flat. The tick of the monitor reads no more than without the signs: the signs read
 -- on the Coach's evaluation, never in the scanner.
 describe("a raid of 40 with the Coach's signs on", function()
 	before_boot(function(M)
@@ -315,6 +315,11 @@ describe("a raid of 40 with the Coach's signs on", function()
 			if t.rule == "Y1" then eq(t.priority, 18) end
 			if t.rule == "Y3" then eq(t.priority, 50) end
 		end)
+		local fled, shownIn, show = false, 0, ns.CoachSigns.Shown
+		ns.CoachSigns.Shown = function(id, ...)
+			if id == "Y1" then fled = true end
+			return show(id, ...)
+		end
 		raid:advance(2)
 		local first = nil
 		local dt, seconds = 1 / RATE, 5 * MINUTE
@@ -323,7 +328,11 @@ describe("a raid of 40 with the Coach's signs on", function()
 				for i, key in ipairs(keys) do Mock.units.Get(key).health = 5 + (second * 13 + i * 29) % 95 end
 			end
 			for _ = 1, RATE do raid:advance(dt) end
-			if second % 30 == 29 then ns.CoachSigns.Reset() end   -- a new fight: Y1 and Y3 stand again for each mob
+			if second % 30 == 29 then
+				if fled then shownIn = shownIn + 1 end
+				fled = false
+				ns.CoachSigns.Reset()
+			end   -- a new fight: Y1 and Y3 stand again for each mob
 			if second % MINUTE == MINUTE - 1 then
 				eq(#Mock.errors, 0)
 				eq(ns.Bus.errorCount, 0, ns.Bus.errors[1] and ns.Bus.errors[1].message)
@@ -337,7 +346,8 @@ describe("a raid of 40 with the Coach's signs on", function()
 		-- 8 mobs read in each half second at most: 16 a second; the mobs here are 5, each once per half second at most
 		truthy(reads <= 16 * seconds, "health reads a second: " .. reads / seconds)
 		truthy(ns.CoachSigns.stats.compares <= 16 * seconds, "comparisons a second: " .. ns.CoachSigns.stats.compares / seconds)
-		truthy((rules.Y1 or 0) >= 5, "Y1 was shown in the fights: " .. (rules.Y1 or 0))
+		eq(shownIn, seconds / 30, "fights in which Y1 was shown")
+		truthy((rules.Y1 or 0) >= 1, "Y1 on the strip: " .. (rules.Y1 or 0))
 		T.log(("%d health reads (%.1f a second), %d comparisons, Y1 %d, Y2 %d, Y3 %d"):format(reads, reads / seconds,
 			ns.CoachSigns.stats.compares, rules.Y1 or 0, rules.Y2 or 0, rules.Y3 or 0))
 	end)

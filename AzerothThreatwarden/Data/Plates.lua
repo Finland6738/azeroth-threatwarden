@@ -10,7 +10,9 @@
 --   colour      of an enemy: "hostile", "neutral", "tapped", "unknown" or "secret-tapped" (UnitIsTapDenied secret: the
 --               widget picks tapped or the reaction's colour, SPEC-09 Q70)
 --   class, classReason   of an enemy: "dragon", "skull", "star", "eye", "crown", "none" or "unknown" with the reason (§6)
---   combat, combatReason of an enemy: true, false, or nil with the reason (UnitAffectingCombat)
+--   combat, combatReason of an enemy: true, false, or nil with the reason (UnitAffectingCombat), read when the plate
+--               appears, at UNIT_FLAGS and, since that event may be missing or early, when Data/PlateThreat.lua's tick asks
+--               again (Plates.CheckCombat)
 --   cast        of an enemy while the cast events are registered (M14.6): "cast", "channel" or false (a fixed word:
 --               never the spell), with castSerial counting the casts begun on that token (the view fills a bar once
 --               per cast); both made with the entry
@@ -199,6 +201,17 @@ local function readCombat(e)
 	elseif e.combatReason ~= nil then
 		e.combatReason = nil
 	end
+end
+
+-- Asks the combat of a live enemy entry again without an event (Data/PlateThreat.lua's tick, SPEC-10 §15.9). When the
+-- answer changed: PLATE_CHANGED(unit, "flags"), as UNIT_FLAGS says it, and true.
+function Plates.CheckCombat(e)
+	local was = e.combat
+	readCombat(e)
+	if e.combat == was then return false end
+	stats.changed = stats.changed + 1
+	emit("PLATE_CHANGED", e.unit, "flags")
+	return true
 end
 
 -- One question: the answer, or nil after marking the entry unknown.
@@ -698,6 +711,10 @@ function Plates.Entry(unit)
 	return live(unit)
 end
 
+-- The same for a string of Plates.TOKEN_LIST only (never a token of an event): its type and secrecy are not checked again,
+-- as in Compat.OwnUnit. Data/PlateThreat.lua asks it for 40 plates at every pass.
+Plates.OwnEntry = live
+
 -- fn(entry) for each visible entry in token order; nothing allocated.
 function Plates.Each(fn)
 	for i = 1, #TOKENS do
@@ -786,7 +803,10 @@ function Plates.DebugLines()
 		end
 	end
 	local threat = ns.PlateThreat   -- the threat on the plates (M15.2, SPEC-10 §15.12)
-	if threat and threat.DebugLine then lines[#lines + 1] = threat.DebugLine() end
+	if threat and threat.DebugLine then
+		lines[#lines + 1] = threat.DebugLine()
+		if threat.enabled then lines[#lines + 1] = threat.FightLine() end
+	end
 	-- the call icons (M18.4, SPEC-10 §16.11): only with their switch, so that the section stays that of v0.17.0 (CI-09);
 	-- `off (switch)` then means `plates` or `platethreat` is off
 	local calls = ns.CallIcons

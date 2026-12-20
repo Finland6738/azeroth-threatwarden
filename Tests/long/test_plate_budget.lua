@@ -205,6 +205,45 @@ describe("the limit of the data (SPEC-10 §15.9)", function()
 		LOW = 50
 	end)
 
+	-- The plates without a badge are the ones whose combat is asked again at each tick (SPEC-10 §15.9): all 39, with the
+	-- player on no list, half of them out of combat.
+	it("with no plate on whose list the player is, the combat asked again, stays within the same budget", function()
+		local tick = PT().Tick
+		forty(false, 0)
+		UnitDetailedThreatSituation = function() return nil end
+		for i = 21, 40 do Mock.units.Get("m" .. i).combat = false end
+		for _ = 1, 10 do second() end
+		for i = 2, 40 do falsy(PT().Of("nameplate" .. i).state) end
+		contains(PT().DebugLine(), "mob not in combat 20, player not on its list 19")   -- the 40th is the monitor's
+		local work = T.instructions(function() for _ = 1, SECONDS do second() end end) / SECONDS
+		T.log(("one second with 40 plates without a badge: %.0f instructions (budget %d)"):format(work, BUDGET.instructions))
+		truthy(work <= BUDGET.instructions, "instructions: " .. work)
+		-- the tick in which all twenty join: each one told on the Bus, marked and read
+		local most = 0
+		for _ = 1, 5 do
+			for i = 21, 40 do Mock.units.Get("m" .. i).combat = false end
+			PT().Tick()
+			for i = 21, 40 do Mock.units.Get("m" .. i).combat = true end
+			Mock.StepClock(0.5)
+			most = math.max(most, T.instructions(tick))
+		end
+		T.log(("the tick in which 20 of 40 mobs join: %d instructions"):format(most))
+		truthy(most <= BUDGET.instructions, "instructions: " .. most)
+		local grown = math.huge
+		for _ = 1, 3 do
+			collectgarbage("collect")
+			collectgarbage("stop")
+			second()
+			local before = collectgarbage("count")
+			for _ = 1, SECONDS do second() end
+			grown = math.min(grown, collectgarbage("count") - before)
+			collectgarbage("restart")
+		end
+		grown = grown * 1024 / SECONDS
+		T.log(("one second with 40 plates without a badge: %.1f bytes allocated (budget %d)"):format(grown, BUDGET.bytes))
+		truthy(grown <= BUDGET.bytes, "bytes per second: " .. grown)
+	end)
+
 	-- With a pet every plate is also asked whether its mob is on it (Y3 of the Coach, SPEC-04 §11.3): the same second,
 	-- same budget.
 	it("with an advice on every plate and a pet out stays within the same budget", function()

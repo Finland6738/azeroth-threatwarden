@@ -509,6 +509,8 @@ local function dropTool()
 	return had
 end
 
+local entryOf   -- the choice shared by the plates of a rule (below)
+
 -- Chooses the tool of the tip shown (CA-05: after the rule). Returns whether it changed.
 local function chooseTool()
 	local Book = ns.AbilityBook
@@ -527,7 +529,15 @@ local function chooseTool()
 	end
 	local creature, removes = false, nil
 	if rule.tactic or rule.tools[#rule.tools] == "control" then creature, removes = Coach.VariantOf(tip.about) end
-	local t, name, icon, first = candidate(Book, rule, tip.otherKey, creature, removes)
+	local t, name, icon, first
+	if rule.needsTool then
+		-- a tactical rule: the choice that said it has a tool (TA-01), made at most once a second, not again at each cast
+		Coach.PlateTool(rule, creature, removes)
+		local e = entryOf(rule, creature, removes)
+		t, name, icon, first = e.t or nil, e.name, e.icon, e.aside or nil
+	else
+		t, name, icon, first = candidate(Book, rule, tip.otherKey, creature, removes)
+	end
 	Book.Watch(t or first, true)   -- the shown one; with none shown, the first set aside
 	if not t then return dropTool() end
 	aside = first
@@ -558,6 +568,7 @@ end
 local plateTools = {}             -- rule id -> variant -> { seq, t, name, icon, epoch, aside, at, outdoors, creature, removes }
 local plateList, plateCount = {}, 0   -- every entry made (they are kept for good: a warm-up allocation)
 local plateSeq, plateEpoch = 0, 0
+local toolsEpoch = 0              -- as plateEpoch, but only for a change of the tools (never when the last advice goes)
 local alsoList, alsoCount = {}, 0
 for id, rule in pairs(Rules.BY_ID) do
 	if rule.tools then plateTools[id] = {} end
@@ -591,12 +602,12 @@ local function syncAlso(Book)
 	Book.WatchAlso(alsoList, alsoCount)
 end
 
-local function entryOf(rule, creature, removes)
+function entryOf(rule, creature, removes)
 	local by = plateTools[rule.id]
 	local variant = rule.byRemoves and (removes or 0) or (creature or 0)
 	local e = by[variant]
 	if not e then
-		e = { seq = 0, t = false, name = false, icon = false, epoch = -1, aside = false, at = -math.huge, outdoors = "unset",
+		e = { seq = 0, t = false, name = false, icon = false, epoch = -1, tools = -1, aside = false, at = -math.huge, outdoors = "unset",
 			creature = creature or false, removes = removes }
 		by[variant] = e
 		plateCount = plateCount + 1
@@ -616,8 +627,12 @@ function Coach.PlateTool(rule, creature, removes)
 	local tactical = rule.needsTool
 	local outdoors = ns.CastWatch and ns.CastWatch.outdoors
 	local now = tactical and Compat.Now() or 0
-	if e.epoch ~= plateEpoch or (tactical and (now - e.at >= Coach.TOOL_EVERY or e.outdoors ~= outdoors)) then
-		e.epoch, e.at, e.outdoors = plateEpoch, now, outdoors
+	-- a tactical advice comes and goes with each cast: its choice outlives the last advice of the plates, for its second
+	local again
+	if tactical then again = e.tools ~= toolsEpoch or now - e.at >= Coach.TOOL_EVERY or e.outdoors ~= outdoors
+	else again = e.epoch ~= plateEpoch end
+	if again then
+		e.epoch, e.tools, e.at, e.outdoors = plateEpoch, toolsEpoch, now, outdoors
 		local t, name, icon, first = candidate(Book, rule, false, creature, removes)
 		e.aside = first or false
 		if t then
@@ -655,7 +670,7 @@ function Coach.PlateToolFace(seq)
 end
 
 -- The book, a readiness or a setting of the tools changed: the plates' tools are chosen again when asked.
-function Coach.PlateToolsChanged() plateEpoch = plateEpoch + 1 end
+function Coach.PlateToolsChanged() plateEpoch, toolsEpoch = plateEpoch + 1, toolsEpoch + 1 end
 
 -- The plates advise no more: nothing of the plates' tools is watched.
 function Coach.PlateToolsStop()

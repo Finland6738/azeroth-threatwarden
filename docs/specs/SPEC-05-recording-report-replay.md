@@ -69,7 +69,9 @@ spento il recorder non registra ascoltatori né eventi del gioco e non scrive nu
 4. **Chiusura** allo scadere del timer: `dur` (dal primo `C` all'ultimo `c`), `fight` (somma dei periodi `C…c`), le
    colonne si uniscono (SPEC-02 §4.4), `state = "complete"`, `ended = "combat"`, il riepilogo `sum` (§3.4); poi la
    sessione si tiene solo se `fight ≥ LIMITS.minFight` (**3 s**) **e** ha almeno una riga di campioni; altrimenti si
-   toglie da `sessions` (contata come *scartata* in `/atw debug`, nessun avviso). Poi la potatura (§2.4).
+   toglie da `sessions` (contata come *scartata* in `/atw debug`, con il perché (§6), nessun avviso). Le righe sono del
+   solo mob monitorato (SPEC-03 §1.2): chi combatte senza un bersaglio nemico né un bersaglio amico che ne abbia uno (per
+   esempio un guaritore che cura col mouse sui riquadri) non ha righe, e nessuno dei suoi scontri resta. Poi la potatura (§2.4).
    `SESSION_ENDED(id, state)` con `state` = `complete` o `dropped`, e `SESSIONS_CHANGED()` se l'elenco è cambiato.
 5. **Chiusura anticipata**, come al punto 4 senza aspettare il timer: la demo si avvia, `settings.recording.enabled`
    diventa falso, l'interruttore viene spento da un test. In combattimento prima si scrive l'evento `c`.
@@ -920,7 +922,9 @@ delle unità coinvolte nella finestra ±5 s (la prima, l'ultima, la più alta, q
   pubblicato) si registra senza mostrare nulla.
 - **`/atw debug`**, sezione *Recording*: interruttori e impostazioni; se una sessione è aperta, da quanto, righe,
   eventi, unità, mob, pezzi; altrimenti il motivo per cui l'ultimo combattimento non si è registrato (§1.1); sessioni
-  tenute, stima totale e limiti; scartate, potate, danneggiate e messe da parte; il tempo dell'ultimo tick di
+  tenute, stima totale e limiti; scartate (*too short*: sotto `minFight`; *no mob monitored*: nessun mob monitorato in
+  tutto lo scontro; *nobody on its list*: nessuno del gruppo nella lista del mob monitorato), i combattimenti non registrati per
+  ciascun motivo di §1.1 (*fights not recorded this load: 3 (when 3)*), potate, danneggiate e messe da parte; il tempo dell'ultimo tick di
   registrazione (`Scheduler.Cost("record")`). Mai nomi, zone o mob.
 - **Eventi del Bus**: `SESSION_STARTED(id)`, `SESSION_ENDED(id, state)` (`complete`, `interrupted`, `dropped`),
   `SESSIONS_CHANGED()`; nessun nome negli argomenti.

@@ -118,7 +118,7 @@ domande 2–6) resta al gioco: senza sapere che è un nemico la targa del gioco 
 | **Marker** | `GetRaidTargetIndex(t)` → `luaIndex?` (1–8); `RAID_TARGET_UPDATE` | `issecretvalue`: un indice segreto non si usa (le coordinate della texture si calcolano dall'indice) | rilevata | segreto, errore: nessun marker; `nil`: nessun marker (non c'è) | P14 |
 | **Bersaglio** | `PLAYER_TARGET_CHANGED`; `C_NamePlate.GetNamePlateForUnit("target", false)` → `NamePlateFrame`: il riquadro della targa del bersaglio, confrontato con i **nostri** riquadri (tabelle, non valori segreti) | nessun confronto di unità (`UnitIsUnit` può essere segreto): si confronta il riquadro restituito | rilevata | nessun riquadro (bersaglio senza targa, proibito o amico): nessun segno | P14 |
 | **Cast** (M14.6) | `UNIT_SPELLCAST_START`, `_STOP`, `_FAILED`, `_INTERRUPTED`, `_DELAYED`, `_CHANNEL_START`, `_CHANNEL_UPDATE`, `_CHANNEL_STOP`, `_INTERRUPTIBLE`, `_NOT_INTERRUPTIBLE` (payload `unitTarget`, `castGUID`, `spellID`, …: si usa solo `unitTarget`); `UnitCastingInfo(t)`, `UnitChannelInfo(t)` → `name`, `displayName`, `textureID`, …, `notInterruptible` (*nilable*); `UnitCastingDuration(t)`, `UnitChannelDuration(t)` → `LuaDurationObject` | durata **dritta** a `SetTimerDuration` della barra; nome a `SetText`, icona a `SetTexture`; *non interrompibile* letto se leggibile, altrimenti passato a `SetAlphaFromBoolean` e `SetVertexColorFromBoolean` (§3, [Q70](SPEC-09-risks-open-questions.md)); `C_Secrets.ShouldUnitSpellCastingBeSecret(t)` solo per `/atw debug` | rilevata | `UnitCastingInfo` senza risposta: nessuna barra; durata in errore: la barra senza riempimento con il nome; *non interrompibile* `nil` o in errore: **nessun segno**, mai il lucchetto indovinato | P14 |
-| **Combattimento** (per M13 e M15) | `UnitAffectingCombat(t)` → `bool`; `UNIT_FLAGS(unitTarget)` | `issecretvalue` | rilevata | segreto o errore: `nil` nella voce del registro, con il motivo | P13, P14 |
+| **Combattimento** (per M13 e M15) | `UnitAffectingCombat(t)` → `bool`; `UNIT_FLAGS(unitTarget)`; di nuovo al tick della threat delle targhe, senza evento (§15.9) | `issecretvalue` | rilevata | segreto o errore: `nil` nella voce del registro, con il motivo | P13, P14 |
 
 Le chiamate su un'unità `nameplateN` hanno argomenti `UnitToken` o `UnitTokenPvPRestrictedForAddOns` (vita, cast,
 GUID): sui giocatori in PvP rispondono in modo ristretto, un motivo in più per lasciare i giocatori nemici al gioco
@@ -192,12 +192,12 @@ toccato in qualsiasi altro modo.
 |---|---|---|
 | `PLATE_ADDED` | `unit`, `kind` | una voce nuova (anche dalla spazzata) |
 | `PLATE_REMOVED` | `unit` | la voce esce (`NAME_PLATE_UNIT_REMOVED`, `UnitExists` falso, ultimo consumatore) |
-| `PLATE_CHANGED` | `unit`, `what` (`kind`, `colour`, `class`, `flags`) | una risposta del registro cambia; `flags` a ogni `UNIT_FLAGS` di un token del registro (il pre-aggro rilegge la sua domanda 7) |
+| `PLATE_CHANGED` | `unit`, `what` (`kind`, `colour`, `class`, `flags`) | una risposta del registro cambia; `flags` a ogni `UNIT_FLAGS` di un token del registro (il pre-aggro rilegge la sua domanda 7) e quando `Plates.CheckCombat` trova cambiato il combattimento del mob (§15.9) |
 | `PLATE_UPDATE` | `unit` (`nil` per tutte), `part` (`health`, `name`, `level`, `marker`, `target`; da M14.6 `cast` e `lock`) | un evento di visualizzazione: la vista riempie la parte con Compat (§3) |
 | `PLATE_CAST_STARTED`, `PLATE_CAST_ENDED` | `unit`, `kind` (`cast`, `channel`); per la fine anche `why` (`stop`, `interrupted`, `failed`, `removed`) | M14.6; per M17 (nessun dato dell'incantesimo negli argomenti) |
 
 - **API del registro**: `Plates.Entry(unit)` (la voce o `nil`), `Plates.Each(fn)` (le voci in ordine di token, senza
-  creare tabelle), `Plates.Count(kind)`, `Plates.Want(id, on)`, `Plates.Wanted(id)`.
+  creare tabelle), `Plates.Count(kind)`, `Plates.Want(id, on)`, `Plates.Wanted(id)`, `Plates.CheckCombat(voce)` (§15.9).
 
 ### 4.2 Gli eventi, uno per uno
 
@@ -837,7 +837,11 @@ registro cambia unità solo passando da `NAME_PLATE_UNIT_REMOVED`, quindi una do
 - **Il tracker non è chiesto**: PlateThreat usa le sue righe solo quando ci sono (la barra del pull o la lista visibili,
   gli avvisi su altri mob, SPEC-07 §1.6) e non aggiunge nulla al suo budget.
 - Un mob che lascia il tracker (perde il posto, il tracker si ferma) tiene lo stato mostrato e la sua lettura propria
-  entra nella passata seguente; un mob che diventa il monitorato prende subito la riga del monitor.
+  entra nella passata seguente; un mob che diventa il monitorato prende la riga del monitor appena il monitor ha letto
+  il giocatore su quel mob (al più `MIN_GAP` dello Scanner). **In nessun passaggio il badge sparisce o diventa *Stale***:
+  finché la fonte nuova non ha letto, resta quello che la targa mostrava, e una lettura propria fatta prima di cambiare
+  fonte non conta più (corretto il 2026-12-20: a ogni cambio del mob monitorato, per un guaritore a ogni cambio del
+  bersaglio del tank, il badge spariva e poi diceva *UNKNOWN Stale* fino al tick seguente).
 - **Mai letti** per le targhe: le altre unità del gruppo (D48), `UnitThreatPercentageOfLead`, il target del mob.
 
 ### 15.3 Lo stato della targa
@@ -885,6 +889,9 @@ registro cambia unità solo passando da `NAME_PLATE_UNIT_REMOVED`, quindi una do
 - *Non ancora letto*: una targa che entra in combattimento non mostra nulla fino alla sua prima lettura (al più un
   giro della passata, §15.9): non c'è ancora una lettura da mostrare, e 30 targhe *UNKNOWN* all'inizio di ogni pull
   sarebbero rumore. L'elenco fa lo stesso: una riga nasce con la prima scansione.
+- **Perché una targa non mostra nulla** lo tiene il campo `none` della voce (solo per `/atw debug`, §15.12): `combat` (il
+  mob non è in combattimento), `list` (il giocatore non è nella sua lista), `unread` (non ancora letto), `monitor` (il
+  monitor non ha una riga del giocatore).
 - Fuori dal combattimento non c'è badge (le righe dell'elenco diventano tutte `stale` a `COMBAT_ENDED`; la targa
   toglie tutto subito, `PLATE_THREAT_CHANGED(nil)`).
 
@@ -1137,6 +1144,15 @@ può togliere dalla lista AddOns; i dati restano nel core, il disegno va nel mod
   `ReadLead` contano una lettura): prima le targhe segnate da `UNIT_THREAT_LIST_UPDATE` (un evento segna e basta, come
   SPEC-07 §1.6), poi quelle in DANGER, poi a turno dopo l'ultima letta; almeno una per tick. Una targa la cui ultima
   lettura è stata segreta si rilegge solo dopo `PlateThreat.RETRY` (**5 s**) e intanto non consuma il budget.
+- **Il combattimento del mob si richiede** (dal 2026-12-20). Il registro legge `UnitAffectingCombat` quando la targa
+  appare e a `UNIT_FLAGS`; se l'evento non arriva, o arriva prima che la risposta cambi, un mob visto prima del pull
+  resterebbe *fuori dal combattimento* per tutto lo scontro e la sua targa senza badge. A ogni tick PlateThreat rifà la
+  domanda (`Plates.CheckCombat`, l'unico punto che la legge) per le sole targhe nemiche che non mostrano uno stato o il
+  cui `combat` non è un vero leggibile: il badge arriva entro un tick, e un mob che lascia il combattimento senza evento
+  perde prima lo stato (non è più nella lista) e al tick dopo ha `combat` falso. Una risposta segreta, assente o in errore resta
+  `nil` con il motivo, mai falso. Se la risposta cambia il registro manda `PLATE_CHANGED(flags)`, come a `UNIT_FLAGS`: le
+  regole tattiche, la lettura dei buff e le icone di chiamata vedono il valore giusto dalla stessa voce; il pre-aggro, la
+  vicinanza e il tracker fanno già la domanda da sé. Una targa con il suo badge non costa nessuna domanda.
 - **Freschezza**: ogni targa con lettura propria ha `I` = (1 / `RATE`) · giri, dove i giri sono le letture che servono
   a passarle tutte divise per il budget (arrotondato in su); è `stale` quando `now − observedAt > max(2 · I, 1 s)`
   (DAT-12, come SPEC-07 §1.5) e allora mostra *UNKNOWN Stale* (dopo la permanenza).
@@ -1157,6 +1173,9 @@ può togliere dalla lista AddOns; i dati restano nel core, il disegno va nel mod
   (220 000 istruzioni) e **0 byte** dopo il riscaldamento (budget 48, il minimo di tre misure come §11). Se lo supera,
   M15.2 abbassa `READ_BUDGET`, mai legge di più. *Misurato in M15.2 (2026-12-03)*: 124 440 istruzioni e 0 byte al
   secondo, con le risposte del client da tabelle fatte una volta (come `Tests/lib/raid.lua`); `READ_BUDGET` resta 20.
+  *Misurato il 2026-12-20* con il combattimento richiesto e i conteggi dello scontro: 157 545 (170 690 prima), con le
+  icone di chiamata 189 990 (203 205 prima), con nessun badge e la domanda rifatta a ogni targa 141 425, 0 byte; il
+  risparmio viene da `Plates.OwnEntry` (la voce di un token del registro senza ricontrollarlo).
 - **Il limite del disegno** (M15.3–M15.5, `Tests/test_plate_frame.lua`): il secondo di §11 con le parti della threat
   (40 badge, i numeri che cambiano a ogni lettura, 10 cambi di stato, un consiglio) costa al più **tre tick**
   (660 000) invece di due ([Q81](SPEC-09-risks-open-questions.md)): un testo si scrive solo se il valore mostrato
@@ -1226,8 +1245,16 @@ al ruolo assegnato ([Q83](SPEC-09-risks-open-questions.md)):
   (un token che non c'è si ignora con una ricerca nella tabella); `PLAYER_ROLES_ASSIGNED` dello Scanner (§15.10).
 - **`/atw debug`**, sezione *Nameplates*, una riga in più: *plate threat: on · plates 31 (monitor 1, tracker 6, own 24,
   unmatched 0) · reads 38/s (budget 20 per tick, round 2 ticks) · stale 0 · secret 3 · states: danger 2, warning 5,
-  safe 21, unknown 3 · advice: 7 (D2 2, D4 5)* (le targhe con un consiglio e le regole, mai un nome; *advice: none*); spenta: *plate threat: off (switch)*, *off (module missing)*, *off
-  (plates off)*, *idle (not in combat)*.
+  safe 21, unknown 3 · no state 0 (mob not in combat 0, player not on its list 0, not read yet 0, no monitor row 0) ·
+  advice: 7 (D2 2, D4 5)* (le targhe con un consiglio e le regole, mai un nome; *advice: none*); spenta: *plate threat: off (switch)*, *off (module missing)*, *off
+  (plates off)*, *idle (not in combat)*. Subito sotto la riga dello scontro, *plate threat this fight* mentre si combatte e
+  *plate threat last fight* dopo, così il comando si può dare a scontro finito: *plate threat last fight: 84 ticks · plates seen 420,
+  with a state 301, without: mob not in combat 90, player not on its list 25, not read yet 4, no monitor row 0 · combat
+  flag corrected: entered 6, left 1*. Le targhe si contano una volta per tick (5 targhe per 84 tick sono 420); *corrected*
+  dice quante volte il tick ha trovato cambiato il combattimento di un mob (qualcuna è normale: il tick può arrivare fra
+  il cambio e il suo evento; una per ogni mob vuol dire che l'evento non arriva). Prima dello scontro: *plate threat
+  fights: none yet*. La vista aggiunge *threat badges: on screen N, appeared N* (dal caricamento): se i dati hanno uno
+  stato e qui c'è zero, il guasto è nel disegno. Solo conteggi e parole fisse (PT-09).
 - **Demo**: nessuna (la demo non crea targhe, NP-11). **Anteprime** (M15.3–M15.5, [ADR 0013](../adr/0013-design-previews-original-art-invented-data.md); `plates-threat`
   di M15.3):
   le targhe con il badge in ogni stato, compatto, con il colore del rischio e con il consiglio, nei tre temi e nelle due

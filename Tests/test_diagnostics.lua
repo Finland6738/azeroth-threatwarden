@@ -677,7 +677,7 @@ describe("the call icons (SPEC-10 §16.11, M18.4)", function()
 		boot(function(M) M.features = { plates = true, platethreat = false, callicons = true } end)
 		contains(D().Report(), "call icons: off (switch)")
 		boot(function(M) M.features = { plates = true, platethreat = true, callicons = true } end)
-		contains(D().Report(), "plate threat: idle (not in combat)\ncall icons: idle (not in combat)\n")
+		contains(D().Report(), "plate threat: idle (not in combat)\nplate threat fights: none yet\ncall icons: idle (not in combat)\n")
 	end)
 
 	it("counts the loose mobs, the icons and the reasons, never a GUID, a key or a name", function()

@@ -38,7 +38,9 @@ has not been run in the game yet ([all previews](https://github.com/Finland6738/
 
 By default a fight is recorded only **in a group or an instance**; you can change this, the rate and the limits in the
 [[Recording card|Settings#recording]] of Settings. Pulls less than 5 seconds apart are one recording, and a fight
-shorter than 3 seconds is not kept. The recording stores only what the monitor read: nothing is filled in afterwards.
+shorter than 3 seconds is not kept. Nor is a fight in which the monitor had no mob to read: it follows your target, or
+the target of your friendly target, so a healer who heals with the mouse over the frames and targets nobody has no
+recordings. Target the tank to have them. The recording stores only what the monitor read: nothing is filled in afterwards.
 
 With the page [[Features|Settings#features]], or on the Recording card, turning off *Record fights*
 closes the fight being recorded and keeps it, and stops the addon listening to the game for the recording; the recordings

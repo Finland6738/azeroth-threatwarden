@@ -7,6 +7,17 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Nameplates: the threat badge could be missing for a whole fight on a mob whose plate was on screen before the pull. The
+  addon learned that a mob had entered combat only from a game event; when that event does not come, or comes too early,
+  the mob was taken as out of combat. The tick of the threat on the plates now asks again for the plates without a badge,
+  so it comes within half a second.
+- Nameplates: the badge no longer vanishes or turns to *Unknown, stale* for a moment when the monitored mob changes (for a
+  healer, each time the tank changes target).
+- Coach: the tool of a tactical advice (*Interrupt*...) is chosen at most once a second, as specified; it was chosen again
+  at every cast, which the fix above would have made frequent.
+- `/atw debug`: the *Nameplates* section says why plates show no threat badge, now and over the last fight, how often the
+  combat of a mob had to be corrected, and how many badges were drawn; *Recording* says why fights were dropped (too
+  short, no mob monitored, nobody on its list) or not recorded.
 - The settings switches are now small, fully round pills (34 x 18, 28 x 16 for the small ones) drawn with two end caps and a strip
   instead of a 9-slice, which the client drew with half-round corners; the click area is unchanged (44 x 26).
 

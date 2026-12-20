@@ -52,7 +52,10 @@ local Model, State = ns.ThreatModel, ns.ThreatState
 Recorder.current = nil        -- the open session (REC-04: at most one)
 Recorder.enabled = false      -- the Bus listeners are there (the switches were on at login)
 Recorder.listening = false    -- the game events are registered: the player wants the recording as well (M23.4)
-Recorder.stats = { opened = 0, kept = 0, dropped = 0, interrupted = 0, skipped = 0, lastSkip = nil }
+-- For /atw debug: why a session was dropped (under minFight seconds; no mob was ever monitored; no watched unit was ever on
+-- the list of the monitored one) and, in `skips`, how many fights were not recorded for each reason of WhyNot.
+Recorder.stats = { opened = 0, kept = 0, dropped = 0, interrupted = 0, skipped = 0, lastSkip = nil, short = 0, noMob = 0,
+	noList = 0, skips = {} }
 
 -- The runtime part of the open session (never saved): keys -> indexes, the last row per unit, the combat periods.
 local rt = {
@@ -386,7 +389,8 @@ function Recorder.Close(why, join)
 	local state = "complete"
 	if s.fight < Session.LIMITS.minFight * 10 or s.n < 1 then
 		state = "dropped"
-		Recorder.stats.dropped = Recorder.stats.dropped + 1
+		local why = s.fight < Session.LIMITS.minFight * 10 and "short" or (#s.mobs == 0 and "noMob" or "noList")
+		Recorder.stats.dropped, Recorder.stats[why] = Recorder.stats.dropped + 1, Recorder.stats[why] + 1
 	else
 		Recorder.stats.kept = Recorder.stats.kept + 1
 	end
@@ -422,6 +426,7 @@ local function onCombatStarted()
 	if why then
 		Recorder.stats.skipped = Recorder.stats.skipped + 1
 		Recorder.stats.lastSkip = why
+		Recorder.stats.skips[why] = (Recorder.stats.skips[why] or 0) + 1
 		return
 	end
 	Recorder.stats.lastSkip = nil
@@ -634,8 +639,12 @@ function Recorder.DebugLines()
 		lines[#lines + 1] = "no session open; last fight not recorded because: " .. tostring(Recorder.stats.lastSkip or "-")
 	end
 	local st = Recorder.stats
-	lines[#lines + 1] = ("recorder this load: %d opened, %d kept, %d dropped, %d interrupted"):format(st.opened, st.kept,
-		st.dropped, st.interrupted)
+	lines[#lines + 1] = ("recorder this load: %d opened, %d kept, %d dropped (too short %d, no mob monitored %d, nobody on its "
+		.. "list %d), %d interrupted"):format(st.opened, st.kept, st.dropped, st.short, st.noMob, st.noList, st.interrupted)
+	local why = {}
+	for reason, n in pairs(st.skips) do why[#why + 1] = reason .. " " .. n end
+	table.sort(why)
+	lines[#lines + 1] = ("fights not recorded this load: %d (%s)"):format(st.skipped, why[1] and table.concat(why, ", ") or "-")
 	for _, line in ipairs(Storage.DebugLines()) do lines[#lines + 1] = line end
 	local median, max = ns.Scheduler.Cost(Recorder.TICK)
 	lines[#lines + 1] = ("record tick: %s ms median, %s ms max"):format(median and ("%.3f"):format(median) or "?",

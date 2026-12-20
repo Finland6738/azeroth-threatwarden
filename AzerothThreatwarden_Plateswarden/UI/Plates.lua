@@ -530,8 +530,13 @@ function PlateFrames.DebugLines()
 		why = not switchOn() and "off (switch)" or (Registry.stoppedBy and ("off (" .. Registry.stoppedBy .. ")"))
 			or (not settingOn() and "off (setting)") or "off"
 	end
-	local shown = 0
-	for _, f in pairs(byUnit) do if f and f:IsShown() then shown = shown + 1 end end
+	local shown, badges = 0, 0
+	for _, f in pairs(byUnit) do
+		if f and f:IsShown() then
+			shown = shown + 1
+			if f.threat and f.threat.shown then badges = badges + 1 end
+		end
+	end
 	local made = 0
 	for _ in pairs(frames) do made = made + 1 end
 	local g = CPlates.guardStats
@@ -544,6 +549,7 @@ function PlateFrames.DebugLines()
 			stats.retries),
 		("guard: hooked %d, failed %d · blocked %d · alpha in combat: %s"):format(g.hooked, g.hookFailed,
 			stats.blocked, CPlates.alphaInCombat and "yes" or "no (fallback)"),
+		("threat badges: on screen %d, appeared %d"):format(badges, Badges.stats.appeared),
 	}
 end
 

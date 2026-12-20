@@ -177,6 +177,47 @@ describe("a fight in a group (SPEC-05 §1.2-§1.4)", function()
 	end)
 end)
 
+-- Why `sessions` may stay empty after many fights in a group: /atw debug tells the cases apart (SPEC-05 §6).
+describe("a fight that leaves no recording says why in /atw debug", function()
+	local function group(target)
+		local pull = Fight.new{ player = { class = "PRIEST", role = "HEALER" },
+			party = { { key = "tank", class = "WARRIOR", role = "TANK" } }, mobs = { { key = "boss" } } }
+		pull:target("tank", "boss")
+		if target then pull:target("player", target) end
+		return pull
+	end
+	local function fight(pull, seconds, threat)
+		pull:start()
+		if threat ~= false then pull:threat("boss", "tank", 1000):threat("boss", "player", 200) end
+		Mock.Advance(seconds)
+		pull:stop()
+		Mock.Advance(6)
+		return table.concat(R().DebugLines(), "\n")
+	end
+
+	it("a healer with no target at all: no mob is monitored, so there is no row and the session goes", function()
+		local text = fight(group(nil), 20)
+		eq(#list(), 0)
+		contains(text, "1 opened, 0 kept, 1 dropped (too short 0, no mob monitored 1, nobody on its list 0)")
+		contains(text, "fights not recorded this load: 0 (-)")
+	end)
+
+	it("a healer whose target is the tank: the tank's target is monitored and the fight is kept", function()
+		local text = fight(group("tank"), 20)
+		eq(#list(), 1)
+		contains(text, "1 opened, 1 kept, 0 dropped")
+	end)
+
+	it("a mob that has nobody of the group on its list, a short fight and a fight the settings leave out", function()
+		local pull = group("boss")
+		contains(fight(pull, 20, false), "1 dropped (too short 0, no mob monitored 0, nobody on its list 1)")
+		contains(fight(pull, 2), "2 dropped (too short 1, no mob monitored 0, nobody on its list 1)")
+		C():Set("account.settings.recording.enabled", false)
+		contains(fight(pull, 20), "fights not recorded this load: 1 (off 1)")
+		eq(#list(), 0)
+	end)
+end)
+
 describe("when a fight is recorded (SPEC-05 §1.1, Q16)", function()
 	local boars = 0
 	local function soloFight()

@@ -51,7 +51,7 @@ Badges.WHY = { secret = "PLATE_WHY_SECRET", stale = "PLATE_WHY_STALE", missing =
 local ARROWS = { up = "trend-up", down = "trend-down", flat = "trend-flat" }
 
 -- Counters (numbers only).
-Badges.stats = { built = 0 }
+Badges.stats = { built = 0, appeared = 0 }
 -- The advice lines that show a threat tool now (a set of their tables, one per plate at most).
 Badges.toolLines = {}
 
@@ -497,6 +497,7 @@ function Badges.Update(f)
 
 	if not t.shown then
 		t.shown = true
+		Badges.stats.appeared = Badges.stats.appeared + 1
 		t.badge:Show()
 		t.right:Show()
 	end

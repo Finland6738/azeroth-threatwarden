@@ -12,6 +12,8 @@
 --               the token, Compat.Threat.Read, plus ReadLead when the player holds it as a tank), "none"
 --   state       "SAFE", "WARNING", "DANGER", "UNKNOWN", or false (not on the mob's list, not read yet, not in combat);
 --               reason the state's reason (ThreatState.Judge's words, the monitor's for the monitored mob) or false
+--   none        why a slot without a state has none, for /atw debug: "combat" (the mob is not in combat), "list" (the player
+--               is not on its list, MON-05), "unread" (not read yet), "monitor" (the monitor has no row of the player)
 --   holds       the player holds the mob (the `tank` mark); isTank: the player counts as its tank (SPEC-03 §2.1)
 --   number      a whole number or false, numberKind "percent" (the scaled %) or "margin" (the tank's 100 - s, Q80)
 --   arrow       "up", "down", "flat" or false, low (the trend's confidence is low), timeIn (whole seconds of a
@@ -57,6 +59,9 @@
 -- window closed, Q81), UNIT_THREAT_LIST_UPDATE registered (it only marks a plate) and the tick "platethreat" run.
 -- Otherwise nothing is read, asked or registered (PT-07, PT-10).
 --
+-- The mob's combat flag is the registry's (Data/Plates.lua), read when the plate appears and at UNIT_FLAGS; since that
+-- event may not come, or come before the flag changes, the tick asks it again for the plates without a state or without a
+-- readable true (checkCombat), so a badge comes at most one tick late and goes with the mob's combat.
 -- Reads (§15.9): the tick at RATE Hz reads the own plates within READ_BUDGET reads (each Read and each ReadLead count):
 -- first the marked ones, then the DANGER ones, then in turn after the last read; at least one per tick. A plate whose
 -- last read was secret is read again only after RETRY seconds and costs nothing meanwhile. A read is stale after
@@ -106,8 +111,11 @@ PlateThreat.registered = false   -- UNIT_THREAT_LIST_UPDATE is registered
 
 -- Counters for /atw debug (numbers only, PT-09).
 PlateThreat.stats = { ticks = 0, reads = 0, leads = 0, guids = 0, compares = 0, marked = 0, unmatchedReads = 0,
-	emitted = 0, passes = 0 }
+	emitted = 0, passes = 0, entered = 0, left = 0 }
 local stats = PlateThreat.stats
+-- The same for one fight (from the start of the reading to the next one): its ticks, the plates seen at each tick, with a
+-- state and without one by reason (slot.none), and the combat flags the tick corrected.
+local fight = { ticks = 0, shown = 0, combat = 0, list = 0, unread = 0, monitor = 0, entered = 0, left = 0 }
 
 local slots, INDEX = {}, {}
 PlateThreat.slots = slots     -- slots[i] for nameplate i (read only)
@@ -165,8 +173,9 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Slots
 ---------------------------------------------------------------------------------------------------------------------
--- What a slot shows, cleared (no badge, no text).
-local function clearShown(slot)
+-- What a slot shows, cleared (no badge, no text); `why`: the word of slot.none.
+local function clearShown(slot, why)
+	slot.none = why or "unread"
 	slot.state, slot.reason, slot.since, slot.holds, slot.isTank = false, false, 0, false, false
 	slot.number, slot.numberKind, slot.arrow, slot.low, slot.timeIn, slot.predict = false, false, false, false, false, false
 	-- what the advice judges (M15.7): the record's mode and scaled %, who holds the mob, the trend and the times
@@ -306,7 +315,7 @@ local function trackerEntry(key, now)
 end
 
 local function sourceOf(slot, now)
-	local e = slot.live and ns.Plates.Entry(slot.unit)
+	local e = slot.live and ns.Plates.OwnEntry(slot.unit)
 	if not e or e.kind ~= "enemy" or e.combat == false then return "none", nil end
 	local key = slot.mobKey
 	if key then
@@ -315,6 +324,22 @@ local function sourceOf(slot, now)
 		if m then return "tracker", m end
 	end
 	return "own", nil
+end
+
+-- The mob's combat asked again (§15.9): UNIT_FLAGS may not come, or come before the flag changes, and a mob thought out
+-- of combat has no badge for the whole fight. Only for a plate that shows no state or whose combat is not a readable
+-- true, so a plate with its badge costs nothing here; a mob that left the combat loses its state by its read first.
+local function checkCombat(slot)
+	local Plates = ns.Plates
+	local e = Plates.OwnEntry(slot.unit)
+	if not e or e.kind ~= "enemy" or (e.combat == true and slot.state ~= false) then return end
+	if Plates.CheckCombat(e) then
+		if e.combat == false then
+			stats.left, fight.left = stats.left + 1, fight.left + 1
+		else
+			stats.entered, fight.entered = stats.entered + 1, fight.entered + 1
+		end
+	end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -374,16 +399,16 @@ end
 local function fromMonitor(slot)
 	local Model = ns.ThreatModel
 	clearChange(slot)
-	if not Model or Model.mobKey ~= slot.mobKey then   -- the monitor has not read this mob yet
-		clearShown(slot)
-		return
-	end
+	-- The monitor has not read the player on this mob yet (a new target, at most MIN_GAP of the scanner): what its plate
+	-- showed stays, as for an own plate (§15.3).
+	if not Model or Model.mobKey ~= slot.mobKey then return end
 	local row = Model.RowOf("player")
+	local rec = row and row.record
+	if rec and (rec.observedAt or 0) <= 0 then return end
 	if not row or not row.present or row.state == nil then
-		clearShown(slot)
+		clearShown(slot, row and not row.present and "list" or "monitor")
 		return
 	end
-	local rec = row.record
 	slot.state, slot.reason, slot.since = row.state, row.stateReason or false, row.stateSince or 0
 	slot.holds = row.isHolder == true or holdsRec(rec)
 	slot.isTank = row.isTank == true
@@ -439,7 +464,7 @@ local function fromTracker(slot, m, now)
 	clearChange(slot)
 	local rec = m.selfRec
 	if not rec then   -- the player is not on the mob's list (MON-05)
-		clearShown(slot)
+		clearShown(slot, "list")
 		return
 	end
 	local holder = m.holder
@@ -496,7 +521,7 @@ local function fromOwn(slot, now)
 	local rec = slot.rec
 	if slot.readAt <= 0 then return end   -- not read yet: what is shown stays (or nothing, §15.3)
 	if rec.mode == "none" and rec.reason == "nil" then   -- not on the mob's list (MON-05)
-		clearShown(slot)
+		clearShown(slot, "list")
 		return
 	end
 	local isHolder = holdsRec(rec)
@@ -820,12 +845,19 @@ local function adviseAll()
 	end
 end
 
+-- The plate is read by itself from now on: first in the next reads (§15.2), and a read of before, from another source's
+-- time, is not its reading any more: until the new one what it shows stays, neither cleared nor `stale`.
+local function toOwn(slot, now)
+	slot.marked = true
+	if slot.retryAt <= now then slot.readAt = 0 end
+end
+
 -- One plate brought up to date (no read); PLATE_THREAT_CHANGED when something shown changed.
 local function update(slot, now)
 	local source, m = sourceOf(slot, now)
 	local src = slot.source
 	if source ~= slot.source then
-		if source == "own" then slot.marked = true end   -- the next pass reads it first (§15.2)
+		if source == "own" then toOwn(slot, now) end
 		slot.source = source
 	end
 	local st, why, holds, number, kind = slot.state, slot.reason, slot.holds, slot.number, slot.numberKind
@@ -838,7 +870,7 @@ local function update(slot, now)
 	elseif source == "own" then
 		fromOwn(slot, now)
 	else
-		clearShown(slot)
+		clearShown(slot, "combat")
 	end
 	if slot.state ~= false then anyShown = true end
 	if hk ~= slot.holderKnown or ht ~= slot.holderTank or hp ~= slot.holderPet or (st == false) ~= (slot.state == false)
@@ -938,9 +970,10 @@ function PlateThreat.Tick()
 		local slot = slots[i]
 		slot.readTick = false
 		if slot.live then
+			checkCombat(slot)
 			local source = sourceOf(slot, now)
 			if source ~= slot.source then
-				if source == "own" then slot.marked = true end
+				if source == "own" then toOwn(slot, now) end
 				slot.source = source
 				callMark()
 			end
@@ -978,8 +1011,13 @@ function PlateThreat.Tick()
 	readAdvice()
 	for k = 1, n do
 		local slot = slots[k]
-		if slot.live then update(slot, now) end
+		if slot.live then
+			update(slot, now)
+			local word = slot.state == false and slot.none or "shown"
+			fight[word] = fight[word] + 1
+		end
 	end
+	fight.ticks = fight.ticks + 1
 	callUpdate(now)
 	return true
 end
@@ -1028,6 +1066,7 @@ local function tick() PlateThreat.Tick() end   -- through the table: the tests m
 
 local function start()
 	PlateThreat.active = true
+	for key in pairs(fight) do fight[key] = 0 end
 	for i = 1, PlateThreat.PLATES do clearSlot(slots[i]) end
 	cursor = 0
 	if embed() and pcall(PlateThreat.RegisterEvent, PlateThreat, "UNIT_THREAT_LIST_UPDATE", onGameEvent) then
@@ -1260,6 +1299,7 @@ function PlateThreat.Round() return roundTicks, staleLimit end
 ---------------------------------------------------------------------------------------------------------------------
 -- /atw debug, a line of the section *Nameplates* (§15.12): counts and fixed words only (PT-09)
 ---------------------------------------------------------------------------------------------------------------------
+local NONE = "mob not in combat %d, player not on its list %d, not read yet %d, no monitor row %d"
 function PlateThreat.DebugLine()
 	if not PlateThreat.enabled or not switchOn() then return "plate threat: off (switch)" end
 	local why = PlateThreat.active and nil or gate()
@@ -1267,6 +1307,7 @@ function PlateThreat.DebugLine()
 	if why then return "plate threat: off (" .. why .. ")" end
 	local by = { monitor = 0, tracker = 0, own = 0, none = 0 }
 	local states = { DANGER = 0, WARNING = 0, SAFE = 0, UNKNOWN = 0 }
+	local none = { combat = 0, list = 0, unread = 0, monitor = 0 }
 	local plates, unmatched, stale, secret = 0, 0, 0, 0
 	for i = 1, PlateThreat.PLATES do
 		local slot = slots[i]
@@ -1274,7 +1315,8 @@ function PlateThreat.DebugLine()
 			plates = plates + 1
 			by[slot.source] = by[slot.source] + 1
 			if slot.keyed == "none" then unmatched = unmatched + 1 end
-			if slot.state then states[slot.state] = states[slot.state] + 1 end
+			if slot.state then states[slot.state] = states[slot.state] + 1
+			else none[slot.none] = none[slot.none] + 1 end
 			if slot.reason == "stale" then stale = stale + 1 end
 			if slot.reason == "secret" then secret = secret + 1 end
 		end
@@ -1296,9 +1338,20 @@ function PlateThreat.DebugLine()
 	end
 	return ("plate threat: on · plates %d (monitor %d, tracker %d, own %d, unmatched %d) · reads %d/s (budget %d per tick, "
 		.. "round %d ticks) · stale %d · secret %d · states: danger %d, warning %d, safe %d, unknown %d · "
-		.. "advice: %s"):format(plates,
+		.. "no state %d (" .. NONE .. ") · advice: %s"):format(plates,
 		by.monitor, by.tracker, by.own, unmatched, readsLastSecond, PlateThreat.READ_BUDGET, roundTicks, stale, secret,
-		states.DANGER, states.WARNING, states.SAFE, states.UNKNOWN, advice)
+		states.DANGER, states.WARNING, states.SAFE, states.UNKNOWN,
+		none.combat + none.list + none.unread + none.monitor, none.combat, none.list, none.unread, none.monitor, advice)
+end
+
+-- The second line: the fight going on or, out of combat, the last one, so that the command may be run after a fight. The
+-- plates are counted once per tick: 3 plates for 10 ticks are 30.
+function PlateThreat.FightLine()
+	local f = fight
+	if f.ticks == 0 then return "plate threat fights: none yet" end
+	return ("plate threat %s fight: %d ticks · plates seen %d, with a state %d, without: " .. NONE
+		.. " · combat flag corrected: entered %d, left %d"):format(PlateThreat.active and "this" or "last", f.ticks,
+		f.shown + f.combat + f.list + f.unread + f.monitor, f.shown, f.combat, f.list, f.unread, f.monitor, f.entered, f.left)
 end
 
 if ns.addon then ns.addon.PlateThreat = PlateThreat end

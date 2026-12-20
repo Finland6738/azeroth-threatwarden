@@ -413,13 +413,13 @@ describe("when nothing is read (PT-04, PT-07, PT-10)", function()
 		for _, mob in ipairs(pull.mobs) do pull:threat(mob, "tank", 1000):threat(mob, "player", 500) end
 		Mock.Fire("UNIT_FLAGS", "nameplate2")   -- the registry learns that the mob is in combat
 		Mock.Advance(1)
-		eq(slot("nameplate2").state, "SAFE")
+		for i = 1, 3 do eq(slot("nameplate" .. i).state, "SAFE", "also without the event (Tests/test_plate_combat.lua)") end
 		truthy(PT().active)
 		truthy(Mock.ns.ThreatScanner.consumers.plates, "the scanner is wanted (Q81)")
 		local got = record()
 		pull:stop()
 		falsy(PT().active)
-		deepEq(got, { "all" })
+		deepEq(got, { "nameplate1", "all" })   -- the monitored mob's list is wiped just before: its own event first
 		isNil(Mock.ns.ThreatScanner.consumers.plates)
 		falsy(Mock.ns.Scheduler.IsRunning(PT().TICK))
 		isNil(slot("nameplate2"), "every plate cleared")
