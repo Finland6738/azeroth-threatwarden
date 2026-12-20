@@ -7,6 +7,26 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- **The state badge is a real pill, and the nameplate's is smaller; the disc at the left of a plate is over every bar**
+  (found in the first tests of `v0.23.0`). *(1) The pill:* in the game the badge's rounded corners came out nearly square (its
+  `rr_fill_8` 9-slice is cut by the client at 12-18 points of height, as the Settings switches were). It is now drawn
+  with `Widgets.PillShape` (two halves of the `circle` texture and a strip of its middle column, anchored to the frame's
+  edges and to each other, so they meet exactly at any width, whole or not, and follow it), the helper of the switches,
+  shared. Everywhere (threat list, header, focus, Coach strip, reports, replay, raid overlay, Settings preview) only the
+  corners change; the sizes are the same. `badge.fill` is now that pill (`:Tint`, `:GetVertexColor`): theme and palette
+  changes repaint its three parts through one registration. *(2) On the plates* (the owner's choice *B, smaller*) the
+  badge is 12 points high instead of 14 (the `small` form: icon 8 instead of 10, padding 4 and 23 in all instead of 5 and
+  25), the word stays at the badge font's 9 points; its right edge is still 11 points left of the bar and centred on it;
+  *Compact badge* is now a perfect circle of 12. All the places agree (`Parts.SLOTS.badge`, `PlateBadges`,
+  `StateBadge.pad`). *(3) The disc:* the classification disc reaches 4 points under the bar, where the target's line (and
+  the cast bar) are, and the line was drawn across it; the disc, its ring and its icon are now over the target's line, the
+  dashed contour, the hatch, the health bar and its back and the cast bar with its icon and lock, whatever is shown (the
+  line and the contour went to the layer under them, and the frame of the parts is above the cast bar's frames); the texts
+  stay over the disc. *Not seen in the game:* the roundness of the pill and the order of the layers were checked on the
+  test client, whose frames and slices were kinder than the real ones before; the 9 point word inside 12 points in every
+  script is checked for width with the fonts' real advance widths, not for height. Memory: a badge now has three
+  textures, so the pill is made when a caller first sets a state (a badge nobody has drawn costs none) and a badge that only
+  measures the words (`opts.bare`) has none; the limits are the same.
 - **The pool alert no longer stays on the screen, and can be moved when it appears** (found in the first tests of
   `v0.23.0`; the cause of the reported case is not proven). *(1) It always goes:* the window is hidden at a deadline of its
   own (0.6 s) even if the fade's animation never finishes (the interface hidden with Alt-Z, a cinematic), the alert's tick

@@ -548,3 +548,66 @@ describe("the Bus and /atw debug (NP-12)", function()
 			.. "failed 0, removed 0), updates 2", 1, true), lines)
 	end)
 end)
+
+-- The disc across the left edge reaches 4 points under the bar, as far as the cast bar starts: it is over every bar, the
+-- target's line, the contour and the hatch, whatever is shown, and the texts are over it. Drawn in the order of the
+-- client: the frame's level first (a frame over another draws all its regions over the other's), then the layer, then
+-- the sublevel; two regions at the same level of different frames have no order, so they must differ.
+describe("the disc over the bars (SPEC-10 §7.1)", function()
+	before_boot(on)
+
+	local LAYERS = { BACKGROUND = 1, BORDER = 2, ARTWORK = 3, OVERLAY = 4, HIGHLIGHT = 5 }
+	local function rank(region)
+		local parent = region:GetParent()
+		return { parent:GetFrameLevel(), LAYERS[region._layer or "ARTWORK"], region._sublevel or 0 }
+	end
+	local function over(a, b, note)
+		local x, y = rank(a), rank(b)
+		for i = 1, 3 do
+			if x[i] ~= y[i] then
+				truthy(x[i] > y[i], note .. ": " .. table.concat(x, ".") .. " is not over " .. table.concat(y, "."))
+				return
+			end
+		end
+		fail(note .. ": the same rank " .. table.concat(x, "."))
+	end
+	local function frameOver(a, b, note)
+		truthy(a:GetFrameLevel() > b:GetFrameLevel(), note .. ": " .. a:GetFrameLevel() .. " is not over " .. b:GetFrameLevel())
+	end
+
+	it("is over the target's line, the contour, the hatch, the health and the cast bar, all shown together", function()
+		local plate = show("nameplate1", "orc")
+		Mock.units.Target("player", "orc")
+		begin("nameplate1", "orc", "cast", { name = "Shadow Bolt", texture = 136197, notInterruptible = true })
+		local p = partsOf("nameplate1")
+		-- the line, the cast bar and its lock are really there; the contour and the hatch are shown for the test
+		truthy(p.target:IsShown()); truthy(p.cast:IsShown()); truthy(p.lock:IsShown())
+		for _, region in ipairs({ p.ring, p.disc, p.icon }) do
+			for _, t in ipairs(p.contour) do over(region, t, "the contour") end
+			over(region, p.target, "the target's line")
+			over(region, p.hatch, "the hatch")
+			over(region, p.back, "the back of the bar")
+			over(region, p.castBack, "the back of the cast bar")
+			over(region, p.spellIcon, "the spell's icon")
+			over(region, p.lock, "the lock")
+			frameOver(region:GetParent(), p.bar, "the health bar")
+			frameOver(region:GetParent(), p.cast, "the cast bar")
+			frameOver(region:GetParent(), p.castBar, "the cast bar's timer")
+			frameOver(region:GetParent(), p.spellIcon:GetParent(), "the cast bar's icon and name")
+		end
+		over(p.disc, p.ring, "the disc over its ring")
+		over(p.icon, p.disc, "the icon over the disc")
+		-- the texts are over the disc and the ring (the disc's own icon is over them: they never share a place)
+		for _, text in ipairs({ p.name, p.level, p.marker }) do
+			over(text, p.ring, "the texts"); over(text, p.disc, "the texts")
+		end
+	end)
+
+	it("reaches no further under the bar than the cast bar starts, and stays clear of the badge", function()
+		local Parts = Parts()
+		-- the bar is 10 high and the disc 18 across its middle: 4 points under it, where the cast bar starts
+		eq(Parts.DISC / 2 - 10 / 2, Parts.CAST_GAP, "the disc's lowest point is the cast bar's top")
+		-- the badge's right edge, from the bar's left edge, is past the ring's
+		truthy(Parts.SLOTS.badge.right + Parts.DISC / 2 <= -2, "two points between the badge and the ring")
+	end)
+end)

@@ -54,7 +54,7 @@ Parts.CAST_ICON, Parts.CAST_LOCK = 10, 8
 Parts.CAST_TEXT = 120 - 2 * (10 + 2)
 -- The places M15 fills (SPEC-10 §7.1): the badge's and the text's widths are PlateThreat's BADGE_MAX and RIGHT_MAX.
 Parts.SLOTS = {
-	badge = { right = -11, height = 14, width = 92, compact = 14 },
+	badge = { right = -11, height = 12, width = 92, compact = 12 },
 	right = { left = 122, width = 72, height = 14 },
 	advice = { bottom = 15, height = 12 },
 }
@@ -149,7 +149,7 @@ local function dashedContour(parent, bar)
 	local path = Assets.textures.dash.path
 	for _, edge in ipairs({ { "BOTTOMLEFT", "TOPLEFT", "BOTTOMRIGHT", "TOPRIGHT" },
 		{ "TOPLEFT", "BOTTOMLEFT", "TOPRIGHT", "BOTTOMRIGHT" } }) do
-		local t = parent:CreateTexture(nil, "OVERLAY")
+		local t = parent:CreateTexture(nil, "ARTWORK", nil, -1)   -- under the disc (build)
 		t:SetTexture(path, "REPEAT", "CLAMP")
 		if t.SetHorizTile then t:SetHorizTile(true) end
 		t:SetPoint(edge[1], bar, edge[2], 0, 0)
@@ -160,7 +160,7 @@ local function dashedContour(parent, bar)
 	end
 	for _, side in ipairs({ { "TOPRIGHT", "TOPLEFT" }, { "BOTTOMRIGHT", "BOTTOMLEFT" }, { "TOPLEFT", "TOPRIGHT" },
 		{ "BOTTOMLEFT", "BOTTOMRIGHT" } }) do
-		local t = swatch(parent, "OVERLAY", "plate-unknown")
+		local t = swatch(parent, "ARTWORK", "plate-unknown", -1)
 		t:SetPoint(side[1], bar, side[2], 0, 0)
 		t:SetSize(1, 3)
 		list[#list + 1] = t
@@ -184,7 +184,8 @@ local function build(f)
 	bar:SetStatusBarTexture(Parts.BAR_TEXTURE)
 	p.bar, p.fill = bar, bar:GetStatusBarTexture()
 
-	-- everything that lies on the bar or around it: above the bar's own fill
+	-- everything that lies on the bar or around it: above the bar's own fill, and (raised at the end of build) above the
+	-- cast bar's frames, so that the disc, which reaches 4 points under the bar, is over every bar whatever the scale
 	local over = CreateFrame("Frame", nil, f)
 	over:SetAllPoints(f)
 	over:SetFrameLevel((bar:GetFrameLevel() or 0) + 1)
@@ -213,7 +214,8 @@ local function build(f)
 	p.marker:SetSize(Parts.MARKER, Parts.MARKER)
 	p.marker:SetPoint("RIGHT", p.name, "LEFT", -Parts.MARKER_GAP, 0)
 
-	-- the disc across the left edge: a ring of the theme, the dark disc, the icon in the bar's colour
+	-- the disc across the left edge: a ring of the theme, the dark disc, the icon in the bar's colour. Its layers are
+	-- above the contour and the target's line (ARTWORK -1), and the texts (OVERLAY) above it
 	local circle = Assets.textures.circle.path
 	p.ring = image(over, "ARTWORK", circle, "border-strong", 1)
 	p.ring:SetSize(Parts.DISC, Parts.DISC)
@@ -226,7 +228,7 @@ local function build(f)
 	p.icon:SetSize(Parts.ICON, Parts.ICON)
 	p.icon:SetPoint("CENTER", p.ring, "CENTER", 0, 0)
 
-	p.target = swatch(over, "OVERLAY", "accent")
+	p.target = swatch(over, "ARTWORK", "accent", -1)
 	p.target:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 0, -Parts.TARGET_GAP)
 	p.target:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", 0, -Parts.TARGET_GAP)
 	p.target:SetHeight(Parts.TARGET_HEIGHT)
@@ -260,6 +262,7 @@ local function build(f)
 	p.lock:SetTexCoord(Assets.IconCoords("lock"))
 	p.lock:SetSize(Parts.CAST_LOCK, Parts.CAST_LOCK)
 	p.lock:SetPoint("RIGHT", cast, "RIGHT", -Parts.INSET, 0)
+	over:SetFrameLevel((castOver:GetFrameLevel() or 0) + 1)   -- the top of the plate's frames
 
 	p.castShown, p.castSerial, p.castTimed = false, false, true
 

@@ -2,9 +2,9 @@
 -- 3.3). Threatwarden's own. Lua 5.1. It draws what Data/PlateThreat.lua (the core, ns.PlateThreat) keeps for the plate's
 -- token and reads nothing of the game.
 --
---   * the badge: the state pill of the threat list (Widgets.StateBadge: icon, word and colour of the palette), its right
---     edge 11 points left of the bar, centred on it;
---     with `plates.compact` (M15.4, §15.5) the icon alone, in a square pill of 14;
+--   * the badge: the state pill of the threat list (Widgets.StateBadge, its small form: 12 high, an 8 point icon, the
+--     word at 9 points, round ends; the colour of the palette), its right edge 11 points left of the bar, centred on it;
+--     with `plates.compact` (M15.4, §15.5) the icon alone, in a circle of 12;
 --   * at the right, from x 122, three cells: the holder mark (the `tank` icon; *Words only*: *Aggro*), the number (the
 --     scaled percentage, or `+12`: the margin of the tank holding the mob, Q80) and the change (an arrow, or `~4 s` with
 --     the `predict` mark; *Words only*: `+`, `-`, `=` and the time without the icon). *state only* has no number and no
@@ -153,7 +153,7 @@ local function build(f)
 	f.threat = t
 	Badges.stats.built = Badges.stats.built + 1
 
-	local badge = Widgets.StateBadge(f)
+	local badge = Widgets.StateBadge(f, { small = true })
 	badge:SetPoint("RIGHT", f, "LEFT", Parts.SLOTS.badge.right, 0)
 	badge:Hide()
 	t.badge = badge
@@ -271,8 +271,6 @@ end
 -- The badge: the list's pill, or with `plates.compact` its icon alone
 ---------------------------------------------------------------------------------------------------------------------
 local compact = false
--- The pill's width around its word, as Widgets.StateBadge: 5 + the icon + 3 + the word + 7.
-local BADGE_PAD = 5 + Badges.ICON + 3 + 7
 
 -- `plates.compact` (a missing key is off), read when it may have changed.
 function Badges.ReadSettings()
@@ -290,11 +288,11 @@ local function pill(t, id)
 		badge.label:SetShown(not compact)
 		badge.icon:ClearAllPoints()
 		if compact then badge.icon:SetPoint("CENTER", badge, "CENTER", 0, 0)
-		else badge.icon:SetPoint("LEFT", badge, "LEFT", 5, 0) end
+		else badge.icon:SetPoint("LEFT", badge, "LEFT", 4, 0) end   -- as StateBadge's small form
 	end
-	local width = compact and Parts.SLOTS.badge.compact
-		or min(badge.label:GetStringWidth() + BADGE_PAD, Data.BADGE_MAX)
-	badge:SetWidth(compact and width or max(2 * Badges.HEIGHT, width))
+	local slot = Parts.SLOTS.badge   -- compact: a circle; else the widget's own width (its `pad`), cut at BADGE_MAX
+	local word = min(badge.label:GetStringWidth() + badge.pad, Data.BADGE_MAX)
+	badge:SetWidth(compact and slot.compact or max(2 * slot.height, word))
 end
 
 ---------------------------------------------------------------------------------------------------------------------

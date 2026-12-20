@@ -30,7 +30,7 @@ local function newWidget(objectType, name, parent)
 	local w = setmetatable({
 		_type = objectType, _name = name, _parent = parent, _shown = true, _alpha = 1, _scale = 1,
 		_scripts = {}, _hooks = {}, _events = {}, _unitEvents = {}, _points = {}, _children = {}, _regions = {},
-		_width = 0, _height = 0, _level = 1, _strata = "MEDIUM", _text = "", _enabled = true,
+		_width = 0, _height = 0, _level = (parent and parent._level or 0) + 1, _strata = "MEDIUM", _text = "", _enabled = true,
 	}, Widget)
 	if parent and parent._children then
 		parent._children[#parent._children + 1] = w
@@ -343,16 +343,16 @@ for _, state in ipairs({ "Normal", "Highlight", "Pushed", "Disabled" }) do
 	end
 end
 
-function Widget:CreateTexture(name, layer)
+function Widget:CreateTexture(name, layer, _, sublevel)
 	local t = newWidget("Texture", name, self)
-	t._layer = layer
+	t._layer, t._sublevel = layer, sublevel or 0   -- the draw layer and its sublevel (-8 to 7), as the client
 	self._regions[#self._regions + 1] = t
 	if name then _G[name] = t end
 	return t
 end
-function Widget:CreateFontString(name, layer)
+function Widget:CreateFontString(name, layer, _, sublevel)
 	local f = newWidget("FontString", name, self)
-	f._layer = layer
+	f._layer, f._sublevel = layer, sublevel or 0
 	self._regions[#self._regions + 1] = f
 	if name then _G[name] = f end
 	return f

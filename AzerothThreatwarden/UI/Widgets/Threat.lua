@@ -213,7 +213,8 @@ Widgets.BADGE_HEIGHT, Widgets.BADGE_HEIGHT_LARGE = 14, 18   -- in a row; in the 
 Widgets.BADGE_HEIGHT_SMALL = 12                             -- on a mark over the game's raid frames (M8.3)
 
 -- A pill filled with the state colour, with the icon and the word of the state in `on-state`. opts: large, small
--- (12 pt high with an 8 pt icon, ui-style §3.8), state.
+-- (12 pt high with an 8 pt icon, ui-style §3.8), state. Fully round (Widgets.PillShape: `fill`, three textures that
+-- follow the frame's width: the word's plus `pad`, at least twice the height; a plate sets its own).
 -- :SetState("safe" | "warning" | "danger" | "unknown"; anything else is unknown), :GetState().
 function Widgets.StateBadge(parent, opts)
 	opts = opts or {}
@@ -222,24 +223,32 @@ function Widgets.StateBadge(parent, opts)
 	local iconSize = opts.small and 8 or 10
 	local f = CreateFrame("Frame", nil, parent)
 	f:SetHeight(height)
-	f.fill = Theme.Slice(f, "rr_fill_8", "state-unknown", "BACKGROUND")
-	f.fill:SetAllPoints(f)
+	f.pad = 5 + iconSize + 3 + 7
 	f.icon = stateIcon(f, iconSize, "on-state")
 	f.icon:SetPoint("LEFT", f, "LEFT", opts.small and 4 or 5, 0)
 	f.label = Theme.NewText(f, "Badge", "on-state")
 	f.label:SetPoint("LEFT", f.icon, "RIGHT", 3, 0)
-	function f:SetState(id)
+	local function set(self, id)
 		local def = Theme.State(id)
 		id = Theme.STATES[id] and id or "unknown"
 		if self.state == id then return end
 		self.state = id
-		Theme.Tint(self.fill, def.token)
+		if self.fill then self.fill:Tint(def.token) end
 		self.icon:SetTexCoord(Assets.IconCoords(def.icon))
 		self.label:SetText(L[def.labelKey])
-		self:SetWidth(max(height * 2, self.label:GetStringWidth() + 5 + iconSize + 3 + 7))
+		self:SetWidth(max(height * 2, self.label:GetStringWidth() + self.pad))
+	end
+	-- The pill is made when a caller first sets a state (or at once with opts.state): a badge in a window nobody has
+	-- opened costs no textures. Until then the state is nil (the word says UNKNOWN), so that a caller that sets it only
+	-- when GetState differs sets it, even to "unknown". opts.bare: never a pill, for a badge that only measures words.
+	function f:SetState(id)
+		if not (self.fill or opts.bare) then
+			self.fill, self.state = Widgets.PillShape(self, height, 0, "BACKGROUND"), nil
+		end
+		set(self, id)
 	end
 	function f:GetState() return self.state end
-	f:SetState(opts.state)
+	if opts.state then f:SetState(opts.state) else set(f); f.state = nil end
 	return f
 end
 

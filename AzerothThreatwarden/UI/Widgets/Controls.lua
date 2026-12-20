@@ -23,11 +23,11 @@ local PILL_SPECS = {
 
 local PillMethods = {}
 PillMethods.__index = PillMethods
+-- The three parts take the colour directly; one registration of the capL repaints them at a theme change.
 function PillMethods:Tint(token)
-	if self.token == token then return end
 	self.token = token
-	local p = self.parts
-	Theme.Tint(p[1], token); Theme.Tint(p[2], token); Theme.Tint(p[3], token)
+	local r, g, b, a = Theme.Color(token)
+	for i = 1, 3 do self.parts[i]:SetVertexColor(r, g, b, a or 1) end
 end
 function PillMethods:SetShown(v)
 	if self.shown == v then return end
@@ -36,25 +36,30 @@ function PillMethods:SetShown(v)
 end
 function PillMethods:GetVertexColor() return self.capL:GetVertexColor() end
 
--- A round pill w x h in `layer` at `inset` from the frame: capL, strip, capR (their `parts`), tinted together (:Tint).
-local function pillShape(frame, w, h, inset, layer)
-	local cap, strip = floor(h / 2), w - h
-	local pill = setmetatable({ parts = {}, w = w, h = h, inset = inset, shown = true }, PillMethods)
-	local function piece(x, pw, l, r)
+-- A round pill as wide as `frame` (less `inset` at each side), `h` high, in `layer`: capL, strip, capR (their `parts`),
+-- tinted together (:Tint). The caps are anchored to the frame's two edges and the strip to the caps' inner edges, so
+-- that they meet exactly at any width, fractional or not, and follow the frame when it is resized (a width of exactly
+-- `h` is a circle: the strip is nothing). Widgets.StateBadge uses it for its word's width.
+function Widgets.PillShape(frame, h, inset, layer)
+	local pill = setmetatable({ parts = {}, h = h, inset = inset, shown = true }, PillMethods)
+	local function piece(l, r, width, ...)
 		local t = frame:CreateTexture(nil, layer)
 		t:SetTexture(Assets.textures.circle.path)
 		t:SetTexCoord(l, r, 0, 1)
-		t:SetSize(pw, h)
-		t:SetPoint("LEFT", frame, "LEFT", x, 0)
+		t:SetSize(width or 0, h)   -- the strip's width is the anchors'
+		t:SetPoint(...)
 		Theme.Crisp(t)
 		pill.parts[#pill.parts + 1] = t
 		return t
 	end
-	pill.capL = piece(inset, cap, 0, 0.5)
-	pill.strip = piece(inset + cap, strip, 0.49, 0.51)
-	pill.capR = piece(inset + cap + strip, cap, 0.5, 1)
+	pill.capL = piece(0, 0.5, h / 2, "LEFT", frame, "LEFT", inset, 0)
+	pill.strip = piece(0.49, 0.51, false, "LEFT", pill.capL, "RIGHT", 0, 0)
+	pill.capR = piece(0.5, 1, h / 2, "RIGHT", frame, "RIGHT", -inset, 0)
+	pill.strip:SetPoint("RIGHT", pill.capR, "LEFT", 0, 0)
+	Theme.Call(pill.capL, function() if pill.token then pill:Tint(pill.token) end end)
 	return pill
 end
+local pillShape = Widgets.PillShape
 
 function Widgets.Switch(parent, opts)
 	opts = opts or {}
@@ -65,8 +70,8 @@ function Widgets.Switch(parent, opts)
 	b:SetHitRectInsets(spec.hit[1], spec.hit[2], spec.hit[3], spec.hit[4])
 	local thumbOff = floor((spec.h - spec.thumb) / 2)
 	local thumbOn = spec.w - thumbOff - spec.thumb
-	b.ring = pillShape(b, spec.w, spec.h, 0, "BACKGROUND")
-	b.track = pillShape(b, spec.w - 2, spec.h - 2, 1, "BORDER")
+	b.ring = pillShape(b, spec.h, 0, "BACKGROUND")
+	b.track = pillShape(b, spec.h - 2, 1, "BORDER")
 	b.thumb = b:CreateTexture(nil, "ARTWORK")
 	b.thumb:SetTexture(Assets.textures.circle.path)
 	b.thumb:SetSize(spec.thumb, spec.thumb)

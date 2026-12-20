@@ -1457,7 +1457,7 @@ function ThreatList.Build(page)
 	view.widgets, view.order, view.member, view.keys = {}, {}, {}, {}
 	view.sortedAt, view.forceSort, view.mobKey = -math.huge, true, nil
 	view.headerHeight, view.shownRows = ThreatList.HEADER_HEIGHT, 0
-	view.measure = Widgets.StateBadge(view)
+	view.measure = Widgets.StateBadge(view, { bare = true })
 	view.measure:Hide()
 	view.badgeWidth = badgeColumn(view)
 
@@ -1469,7 +1469,7 @@ function ThreatList.Build(page)
 	view.header = header
 	view.mob = line(header, "BodyMedium", "text-1")
 	view.mob:SetPoint("TOPLEFT", header, "TOPLEFT", 0, -1)
-	view.badge = Widgets.StateBadge(header, { large = true, state = "unknown" })
+	view.badge = Widgets.StateBadge(header, { large = true })
 	view.badge:SetPoint("TOPRIGHT", header, "TOPRIGHT", 0, 0)
 	view.unpin = CreateFrame("Button", nil, header)
 	view.unpin:SetSize(14, 14)

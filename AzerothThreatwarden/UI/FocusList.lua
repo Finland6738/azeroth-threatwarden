@@ -1050,7 +1050,7 @@ function FocusList.Build(view, opts)
 		sortedAt = -math.huge, forceSort = true, order = {}, sorted = {}, byKey = {}, member = {}, dangers = {}, rows = {},
 		shownRows = 0 }
 	for name, fn in pairs(Focus) do f[name] = fn end
-	local measure = Widgets.StateBadge(view)
+	local measure = Widgets.StateBadge(view, { bare = true })
 	local widest = 0
 	for _, id in ipairs(Theme.STATE_ORDER) do
 		measure:SetState(id)

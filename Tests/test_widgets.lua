@@ -267,14 +267,22 @@ describe("fields and controls", function()
 			for _, pill in ipairs({ s.ring, s.track }) do
 				local p = pill.parts
 				eq(#p, 3)
-				eq(p[1]:GetWidth() + p[2]:GetWidth() + p[3]:GetWidth(), pill.w)
 				eq(p[1]:GetHeight(), pill.h); eq(p[1]:GetWidth() * 2, pill.h, "ends fully round: radius is half the height")
 				eq(p[1]._texCoord[2], 0.5); eq(p[3]._texCoord[1], 0.5)
-				-- no gap, no overlap: each piece starts where the one before ends
-				eq(p[2]._points[1][4], p[1]._points[1][4] + p[1]:GetWidth())
-				eq(p[3]._points[1][4], p[2]._points[1][4] + p[2]:GetWidth())
+				-- no gap, no overlap: the caps hold the pill's two edges (the track one point in), the strip the caps' inner ones
+				local _, rel, relPoint, x = p[1]:GetPoint(1)
+				truthy(rel == s and relPoint == "LEFT"); eq(x, pill.inset)
+				_, rel, relPoint, x = p[3]:GetPoint(1)
+				truthy(rel == s and relPoint == "RIGHT"); eq(x, -pill.inset)
+				_, rel, relPoint = p[2]:GetPoint(1)
+				truthy(rel == p[1] and relPoint == "RIGHT")
+				_, rel, relPoint = p[2]:GetPoint(2)
+				truthy(rel == p[3] and relPoint == "LEFT")
+				-- so the pieces add up to the pill's width: 34 (or 28) for the outline, two less for the track
+				local width = case[2] - 2 * pill.inset
+				eq(p[1]:GetWidth() + (width - pill.h) + p[3]:GetWidth(), width)
 			end
-			eq(s.track.w, s.ring.w - 2); eq(s.track.inset, 1)
+			eq(s.track.h, s.ring.h - 2); eq(s.track.inset, 1)
 			eq(s.thumb:GetWidth(), case[4])
 			-- the thumb keeps the same space on the three sides at both ends
 			local inset = (case[3] - case[4]) / 2
@@ -406,6 +414,97 @@ describe("state badge", function()
 		boot(function(M) M.player.locale = "itIT" end)
 		eq(W().StateBadge(parent(), { state = "danger" }).label:GetText(), "PERICOLO")
 		eq(W().StateBadge(parent()).label:GetText(), "SCONOSCIUTO")
+	end)
+
+	-- The pill is Widgets.PillShape: capL, strip, capR on the frame's own width (no 9-slice, whose corners the client cuts).
+	-- Their edges are the frame's two edges and each other's, so there is no gap and no overlap at any width.
+	local function meets(b, note)
+		local pill = b.fill
+		local h = b:GetHeight()
+		eq(#pill.parts, 3, note)
+		eq(pill.capL:GetWidth(), h / 2, note); eq(pill.capR:GetWidth(), h / 2, note)
+		eq(pill.capL:GetHeight(), h, note); eq(pill.strip:GetHeight(), h, note); eq(pill.capR:GetHeight(), h, note)
+		deepEq({ pill.capL._texCoord[1], pill.capL._texCoord[2] }, { 0, 0.5 }, note)
+		deepEq({ pill.capR._texCoord[1], pill.capR._texCoord[2] }, { 0.5, 1 }, note)
+		-- the caps hold the frame's edges, the strip the caps' inner edges
+		local p1, r1, rp1, x1 = pill.capL:GetPoint(1)
+		truthy(p1 == "LEFT" and r1 == b and rp1 == "LEFT" and x1 == 0, note)
+		local p2, r2, rp2, x2 = pill.capR:GetPoint(1)
+		truthy(p2 == "RIGHT" and r2 == b and rp2 == "RIGHT" and x2 == 0, note)
+		local s1, sr1, srp1, sx1 = pill.strip:GetPoint(1)
+		truthy(s1 == "LEFT" and sr1 == pill.capL and srp1 == "RIGHT" and sx1 == 0, note)
+		local s2, sr2, srp2, sx2 = pill.strip:GetPoint(2)
+		truthy(s2 == "RIGHT" and sr2 == pill.capR and srp2 == "LEFT" and sx2 == 0, note)
+		eq(pill.strip:GetNumPoints(), 2, note)
+		-- the width of the frame leaves the strip w - h: never negative
+		truthy(b:GetWidth() >= h, note)
+		falsy(pill.capL._asset, "not a 9-slice")
+	end
+
+	it("is a fully round pill at every height, in every state, at any width", function()
+		for _, opts in ipairs({ {}, { large = true }, { small = true } }) do
+			for _, state in ipairs({ "safe", "warning", "danger", "unknown" }) do
+				opts.state = state
+				local b = W().StateBadge(parent(), opts)
+				meets(b, state .. " " .. b:GetHeight())
+				tintedAll(b.fill, "state-" .. state)
+				-- a width that is not whole (the client's texts are), narrow, wide, and exactly a circle
+				for _, width in ipairs({ 23.37, 2 * b:GetHeight(), b:GetHeight(), 91.5 }) do
+					b:SetWidth(width)
+					meets(b, state .. " at " .. width)
+					eq(b.fill.capL:GetWidth() + b.fill.capR:GetWidth() + (width - b:GetHeight()), width, "caps + strip")
+				end
+			end
+		end
+	end)
+
+	it("keeps its sizes everywhere: 14 in a row, 18 in the header, 12 and an 8 pt icon small; the same widths as before", function()
+		local row, large, small = W().StateBadge(parent(), { state = "danger" }), W().StateBadge(parent(), { large = true,
+			state = "danger" }), W().StateBadge(parent(), { small = true, state = "danger" })
+		eq(row:GetHeight(), 14); eq(large:GetHeight(), 18); eq(small:GetHeight(), 12)
+		eq(row.icon:GetWidth(), 10); eq(large.icon:GetWidth(), 10); eq(small.icon:GetWidth(), 8)
+		-- the width: the word, plus the icon and its paddings (5 + icon + 3 + 7), at least twice the height
+		eq(row.pad, 25); eq(large.pad, 25); eq(small.pad, 23)
+		local word = row.label:GetStringWidth()
+		eq(row:GetWidth(), math.max(28, word + 25)); eq(large:GetWidth(), math.max(36, word + 25))
+		eq(small:GetWidth(), math.max(24, word + 23))
+		-- a pill of the plates' width: the pill follows the frame
+		small:SetWidth(55.25)
+		meets(small, "resized")
+	end)
+
+	it("makes its pill when a caller first sets a state, and never for a badge that only measures", function()
+		local lazy = W().StateBadge(parent())
+		isNil(lazy.fill)                                  -- nothing drawn yet: a badge in a window nobody opened
+		isNil(lazy:GetState()); eq(lazy.label:GetText(), "UNKNOWN")   -- no state yet: the lists set one, "unknown" too
+		lazy:SetState("unknown")
+		notNil(lazy.fill); tintedAll(lazy.fill, "state-unknown"); eq(lazy:GetState(), "unknown")
+		local made = lazy.fill
+		-- the rows of the lists set a state only when it differs from the badge's: a first "unknown" must draw the pill
+		local row = W().StateBadge(parent())
+		if row:GetState() ~= "unknown" then row:SetState("unknown") end
+		notNil(row.fill); tintedAll(row.fill, "state-unknown")
+		lazy:SetState("danger"); truthy(lazy.fill == made); tintedAll(lazy.fill, "state-danger")
+		local bare = W().StateBadge(parent(), { bare = true })
+		for _, id in ipairs({ "safe", "warning", "danger" }) do bare:SetState(id) end
+		isNil(bare.fill)
+		eq(bare:GetWidth(), math.max(28, bare.label:GetStringWidth() + 25), "the width is still the word's")
+	end)
+
+	it("follows a change of theme and of palette on all three parts", function()
+		local b = W().StateBadge(parent(), { state = "danger" })
+		for _, id in ipairs({ "aurora", "nebula" }) do
+			Th().Apply(id)
+			tintedAll(b.fill, "state-danger")
+		end
+		for _, palette in ipairs({ "redgreen", "blueyellow", "standard" }) do
+			truthy(Th().SetPalette(palette))
+			tintedAll(b.fill, "state-danger")
+		end
+		b:SetState("safe")
+		tintedAll(b.fill, "state-safe")
+		truthy(Th().SetPalette("redgreen"))
+		tintedAll(b.fill, "state-safe")
 	end)
 
 	it("a stripe repeats the colour of the state", function()

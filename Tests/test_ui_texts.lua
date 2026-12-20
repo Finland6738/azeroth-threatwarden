@@ -1076,7 +1076,10 @@ describe("the threat on the plates, in English and Italian (M15.3, SPEC-10 §15.
 				for _, state in ipairs({ "SAFE", "WARNING", "DANGER", "UNKNOWN" }) do
 					local t = draw(state)
 					eq(t.badge.label:GetText(), L["STATE_" .. state])
-					truthy(t.badge.label:GetStringWidth() + 25 <= PT.BADGE_MAX, code .. " " .. L["STATE_" .. state])
+					truthy(t.badge.label:GetStringWidth() + t.badge.pad <= PT.BADGE_MAX, code .. " " .. L["STATE_" .. state])
+					-- the word as the addon's own font measures it, when it is one of the addon's (the game's are not here)
+					local real = Mock.FontWidth(Mock.ns.Theme.fontPaths.Badge or "", 9, L["STATE_" .. state])
+					if real then truthy(real + t.badge.pad <= PT.BADGE_MAX, code .. " (font) " .. L["STATE_" .. state]) end
 				end
 				for _, reason in ipairs({ "secret", "stale", "missing", "error", "no-unit" }) do
 					local t = draw("UNKNOWN", reason)
@@ -1201,7 +1204,7 @@ describe("the narrow places of the plates and the Dungeon Focus rows, in every l
 			if width > limit then out[#out + 1] = ("%s %s: %d > %d"):format(code, key, width, limit) end
 		end
 		for _, state in ipairs({ "SAFE", "WARNING", "DANGER", "UNKNOWN" }) do
-			most("STATE_" .. state, PT.BADGE_MAX - 25)                       -- the badge of a plate
+			most("STATE_" .. state, PT.BADGE_MAX - 23)                       -- the badge of a plate (the small pill's pad)
 		end
 		for _, why in ipairs({ "SECRET", "STALE", "MISSING", "ERROR", "NO_UNIT" }) do
 			most("PLATE_WHY_" .. why, PT.RIGHT_MAX)                         -- the reason at the right of a plate

@@ -110,9 +110,22 @@ menu della minimappa è il menu dell'addon (`raised`, bordo `border-strong`), co
 
 ### 3.3 Il distintivo di stato (`Widgets.StateBadge`, M1.6; dati da M2)
 
-Una pillola alta 14 pt nella riga (18 pt nell'intestazione del mob): icona di stato 10 pt e parola in `Badge`, tutte e
-due in `on-state` sul riempimento del token di stato. Una striscia di 3 pt sul bordo sinistro della riga ripete il
-colore. Lo stato sintetico dell'intestazione usa lo stesso distintivo, più grande.
+Una pillola alta 14 pt nella riga (18 pt nell'intestazione del mob, 12 pt con l'icona da 8 sui riquadri del raid e sulle
+targhe): icona di stato 10 pt e parola in `Badge` (9 pt, mai meno), tutte e due in `on-state` sul riempimento del token
+di stato. Una striscia di 3 pt sul bordo sinistro della riga ripete il colore. Lo stato sintetico dell'intestazione usa lo
+stesso distintivo, più grande.
+
+**La forma è completamente rotonda** (raggio metà dell'altezza), come l'interruttore: non è una 9-slice, perché a 12-18 pt
+di altezza il client taglia gli angoli di `rr_fill_8` e la pillola esce quasi quadrata. Il riempimento (`badge.fill`) è
+`Widgets.PillShape`, lo stesso aiuto dell'interruttore (§ Interruttore): due semicerchi (le metà della texture `circle`) e
+una striscia della sua colonna centrale, ancorati ai due bordi del frame e fra loro, così che combacino senza spazio né
+sovrapposizione a **qualunque larghezza**, anche frazionaria (la larghezza di un testo nel client lo è), e seguano il
+frame quando cambia (una larghezza uguale all'altezza è un cerchio: la striscia non c'è). Le tre parti prendono il colore
+insieme (`fill:Tint`), con una sola registrazione per il tema e per la tavolozza. Le misure non cambiano: la larghezza è
+la parola più 25 (23 nella piccola), almeno il doppio dell'altezza. La pillola è fatta alla prima volta che chi disegna
+imposta uno stato (o subito con `opts.state`), non alla creazione (fino ad allora `GetState()` è nil, perché le liste
+che chiamano `SetState` solo se lo stato è cambiato lo impostino anche per *unknown*): un distintivo in una finestra mai
+aperta non costa nessuna texture; un distintivo che serve solo a misurare le parole (`opts.bare`) non ne ha mai.
 
 ### 3.4 Icone nuove
 
@@ -699,7 +712,8 @@ elencano (TGA e font su Forever, 9-slice a scala frazionaria, fusione `ADD`, col
 Una pillola completamente rotonda di 34 × 18 (28 × 16 la variante piccola), con il pomello a cerchio di 14 (12) che
 scorre fra le due estremità con 2 pt di margine sui tre lati. Non è una 9-slice: nel client reale le slice
 uscivano con gli angoli rotondi la metà del previsto. Ogni pillola è fatta di due semicerchi (le metà della texture
-`circle`, con `SetTexCoord`) e di una striscia fra loro, senza spazio né sovrapposizione. Da spento: una pillola
+`circle`, con `SetTexCoord`) e di una striscia fra loro, senza spazio né sovrapposizione (`Widgets.PillShape`, ancorati
+ai bordi del frame e fra loro; lo usa anche il distintivo di stato, §3.3). Da spento: una pillola
 `outline` e, dentro, una pillola `surface-3` più piccola di 1 pt per lato; da acceso: solo la pillola `active`; da
 disattivato (opacità 0,45 del frame) solo la pillola piena, senza il bordo, perché due strati con la trasparenza si
 vedrebbero uno attraverso l'altro. L'area del clic resta 44 × 26 (32 × 18 la piccola) con `SetHitRectInsets`.

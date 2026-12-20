@@ -379,8 +379,8 @@ spazio visibile.
 | Parte | Posto e misura | Colore e carattere |
 |---|---|---|
 | **Barra della vita** | `x 0…120`, `y 0…10`; sfondo `plate-back`, riempimento con 1 pt di margine dentro lo sfondo | riempimento: il token della reazione (§8); nessun bordo acceso (D48) |
-| **Dischetto e icona** | dischetto Ø 18 pt con il centro sul **bordo sinistro** della barra (`x 0`, `y 5`); icona 12 × 12 al centro | dischetto `plate-disc` con un anello di 1 pt `border-strong` del tema; icona nel colore della barra (D49) |
-| **Badge di stato (M15)** | a sinistra del dischetto, bordo destro a `x −11`, alto 14, largo al più 92 (icona e parola; erano 52, poi 84 in M15.1, misurato in M15.3, §15.5) o 14 (compatto) | la pastiglia dell'elenco (D48); vuoto in M14 |
+| **Dischetto e icona** | dischetto Ø 18 pt con il centro sul **bordo sinistro** della barra (`x 0`, `y 5`); icona 12 × 12 al centro. **Sopra tutto**: scende sotto la barra di 4 pt, dove comincia la barra di cast, e dev'essere sopra la vita e il suo sfondo, il contorno tratteggiato, il segno del bersaglio e la barra di cast con la sua icona, qualunque cosa sia accesa (ordine del client: livello del frame, poi strato, poi sottostrato; il frame delle parti sta sopra quelli della barra di cast, il segno e il contorno sono `ARTWORK` −1, sotto l'anello e il disco `ARTWORK` 1-2, e i testi `OVERLAY` stanno sopra il disco). Il badge (bordo destro `x −11`) non lo tocca: l'anello arriva a `x −9` | dischetto `plate-disc` con un anello di 1 pt `border-strong` del tema; icona nel colore della barra (D49) |
+| **Badge di stato (M15)** | a sinistra del dischetto, bordo destro a `x −11`, centrato sulla barra, **alto 12** (la forma piccola del distintivo: icona 8, parola in `Badge` 9 pt, estremità rotonde), largo al più 92 (icona e parola; erano 52, poi 84 in M15.1, misurato in M15.3, §15.5) o 12 (compatto: un cerchio) | la pastiglia dell'elenco (D48), più piccola di 2 pt (scelta del proprietario, 2026-12-20); vuoto in M14 |
 | **Testo a destra (M15)** | da `x 122`, largo al più 72 (erano 44, M15.1, §15.4), alto 14 | segno di chi tiene il mob, numero e variazione (D48); vuoto in M14 |
 | **Nome** | centrato sulla barra, `y −13…−2`, largo al più 140 (il gioco tronca) | carattere `PlateName` (`textMedium`, 10 pt, contorno); inchiostro `text-1` del tema, alone `bg` del tema (leggibile su ogni scena, anche con Aurora) |
 | **Livello** | subito dopo il nome, stessa riga, 3 pt di distanza | carattere `PlateLevel` (`text`, 9 pt, contorno), `text-2`; `??` per `-1`; nessuno se non noto (§2.2) o con `plates.level` spento |
@@ -939,14 +939,17 @@ Il posto a destra della barra (§7.1) ha da sinistra tre celle, ognuna vuota qua
 ### 15.5 Il badge
 
 - **Che cosa**: la pastiglia dell'elenco ([ui-style §3.3](ui-style.md#33-il-distintivo-di-stato-widgetsstatebadge-m16-dati-da-m2)):
-  alta 14, icona di stato 10 e parola in `Badge` (maiuscolo), tutte e due in `on-state` sul riempimento del token di
-  stato della tavolozza (§8 di ui-style, D55). Le stesse chiavi `STATE_*`.
+  nella sua forma piccola: **alta 12**, icona di stato 8 e parola in `Badge` (maiuscolo, 9 pt: mai meno), tutte e due in
+  `on-state` sul riempimento del token di stato della tavolozza (§8 di ui-style, D55), con le estremità rotonde (la
+  pillola di ui-style §3.3; prima era alta 14, con l'icona 10 e gli angoli quasi quadrati nel client). Le stesse chiavi
+  `STATE_*`.
 - **Dove**: bordo destro a `x −11` (a sinistra del dischetto, D48), centrata sulla barra. Larga quanto la parola: al più
   `PlateThreat.BADGE_MAX` = **92** punti (*SCONOSCIUTO* e *ATTENZIONE* in italiano non stanno nei 52 riservati da
   M14.1; M15.1 aveva proposto 84, ma nel font del badge, 9 pt, *SCONOSCIUTO* misura circa 90 punti con i margini
-  della pastiglia: M15.3 ha alzato il limite invece di stringere o tagliare la pastiglia dell'elenco);
+  della pastiglia: M15.3 ha alzato il limite invece di stringere o tagliare la pastiglia dell'elenco; nella forma piccola i
+  margini sono 23 e per la parola restano 69 punti);
   `test_ui_texts.lua` controlla le quattro parole nelle due lingue.
-- **Compatta** (`settings.plates.compact`, §15.11): solo l'icona, una pastiglia quadrata di 14 con l'icona 10. Le
+- **Compatta** (`settings.plates.compact`, §15.11): solo l'icona, un cerchio di 12 con l'icona 8. Le
   quattro icone hanno forme diverse (ui-style §3.4), quindi lo stato non è detto dal solo colore (ST-02); è l'eccezione
   alla parola accettata dal proprietario ([Q60](SPEC-09-risks-open-questions.md)) per i pull grandi.
 - **Quando**: in combattimento, per un `enemy` con una fonte e uno stato (§15.3). Mai per una targa del gioco, mai
