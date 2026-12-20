@@ -1420,14 +1420,48 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
   `cyrillic` un **Noto Sans** dell'addon (Regular, Medium, SemiBold) tagliato da `tools/make_fonts.py` sui blocchi
   interi latino, latino esteso, vietnamita, greco e cirillico; `japanese` un **Noto Sans JP** dell'addon (Regular,
   SemiBold) tagliato sui kana, l'ASCII e i caratteri di `Locales/jaJP.lua`; `hans`, `hant`, `hangul` il **font del
-  gioco** per quell'alfabeto (`Compat.GameFontPath` esteso, i file trovati da P18). Budget: Noto Sans al più 600 KB in
+  gioco** per quell'alfabeto (`Compat.GameFontPath` esteso, i file trovati da P18); dal 2026-12-20 (ADR 0035) `hans` e
+  `hangul` hanno anche **Noto Sans SC** e **Noto Sans KR** dell'addon (LOC-12, LOC-13). Budget: Noto Sans al più 600 KB in
   tutto, Noto Sans JP al più 800 KB (Q116); `docs/third-party.md` e `check_addon.py` li elencano come gli altri font
   (OFL, nessun nome riservato).
 - La scrittura di un testo è l'**unione** di quella della lingua dell'interfaccia e di quella del client (Q119):
   un'interfaccia inglese su un client russo usa i candidati `cyrillic`, su un client coreano il font coreano del
-  gioco, così i nomi che dà il gioco non sono mai quadratini. Una lingua i cui candidati non si caricano (cinese o
-  coreano su un client che non ha quei file) resta nell'elenco della card, **non** si può scegliere e dice perché
+  gioco, così i nomi che dà il gioco non sono mai quadratini (dal 2026-12-20 i nomi seguono anche il loro testo,
+  LOC-12). Una lingua i cui candidati non si caricano (con i font dell'addon solo se mancano anche quelli, o per il
+  cinese tradizionale, che ha il solo font del gioco) resta nell'elenco della card, **non** si può scegliere e dice perché
   (Q117); con `auto` su quel client vale l'inglese.
+- **LOC-12** MUST (ADR 0035, decisione del proprietario del 2026-12-20): il font di un **nome** segue il **testo**, non
+  solo la lingua. `Core/TextScript.lua` legge i punti di codice UTF-8 di una stringa leggibile e risponde con la
+  scrittura il cui font la disegna (`latin` quello che Outfit ha, `noto` le lettere che ha solo Noto Sans, `kana`,
+  `hangul`, `han`, `kanahan`); `Theme.SetNameText` dà al FontString l'oggetto font di quella scrittura **allo stesso
+  ruolo e alla stessa grandezza** di quello con cui è nato (`Theme.NameFont`, `Theme.TextFont`); un testo ASCII resta
+  nel font dell'interfaccia e una riga riusata per un nome comune ci torna. ASCII costa un `string.find`; il resto è
+  letto una volta e la risposta sta in una cache di 256 testi, svuotata tutta quando è piena, senza allocazioni dopo
+  il riscaldamento. Un valore segreto non si ispeziona mai (il font resta); un UTF-8 malformato non solleva errori.
+  Ogni posto che scrive il nome di un giocatore, di un animale o di un mob, o un testo che lo contiene, passa da lì (la
+  lista è nella pull request). Un testo che mescola nome e frase usa **un font che li disegna entrambi** (un file solo,
+  nessun ripiego dentro un testo): ordine Hangul, kana con Han, kana, Han, noto, latin. **Non si disegnano per intero**
+  Hangul con greco, vietnamita o ucraino (`ґ є і ї`); Han con vietnamita; kana con cirillico, greco o vietnamita;
+  tutto ciò che ha arabo, ebraico, thai o emoji (nessun font dell'addon). Restano quadratini anche gli hanzi fuori da
+  GB 2312 (rari o tradizionali) e i kanji fuori dal taglio giapponese.
+- **LOC-13** MUST: il controllo offline dei font (`tools/check_fonts.py`) legge la tabella dei range di
+  `Core/TextScript.lua` e fallisce se una lettera mandata a un font non c'è nel file, se una lettera che Outfit o Noto
+  Sans hanno è rimasta fuori dalla tabella o se la tabella non è quella che i font danno (`--ranges` la stampa); dice
+  nelle note quanti caratteri Han il font cinese non ha. `Noto Sans KR` e `Noto Sans SC` (solo Regular, copiati da
+  Azeroth Accord, budget 2500 KB e 2300 KB) sono i candidati di `hangul` e `hans` **dopo** il font del gioco su un
+  client di quell'alfabeto e **prima** su ogni altro, dove il file del gioco può caricarsi e disegnare quadratini
+  (Accord #605): così coreano e cinese semplificato si scelgono anche su un client latino (Q117). Un file che non si
+  carica (aggiornamento senza riavvio) cade sul candidato dopo e sul font del gioco, senza errori.
+- **LOC-14** MUST (2026-12-20, ADR 0035 punto 5): un file di font si **carica** se lo dice una FontString mai mostrata
+  (`SetFont` di una FontString risponde `success`; quello di un **oggetto font** di `CreateFont` non risponde nulla nel
+  client: il dump, `SimpleFontAPI`), una sola volta per file fino al setup successivo; se il client non risponde con un
+  booleano il file si imposta sulla FontString e si rilegge con `GetFont`; se anche questo non dice nulla ci si fida del
+  file. `Theme.ScriptUsable` usa la stessa prova. Il mock risponde come il dump (oggetto font: niente, FontString e
+  EditBox: `success`; un file mancante non cambia l'oggetto), così il vecchio codice fallisce
+  (`test_font_loading.lua`). Con i font che si caricano davvero l'interfaccia passa nel gioco dal font del gioco a
+  Outfit, JetBrains Mono e Orbitron: le larghezze cambiano. `Tests/run_tests.py --real-widths` fa misurare al client
+  finto ogni testo con le larghezze reali dei font dell'addon (`Tests/mock/21_font_metrics.lua`, invece dei 6 pt a
+  carattere di LOC-10); i font del gioco non sono nel repository e non si misurano.
 - La card *Language* passa dai bottoni a un **elenco** (24 lingue non stanno in bottoni): ogni lingua scritta nel
   proprio nome (`LANGUAGE_NAME`) **nel proprio font**, l'inglese accanto quando il font non c'è; *Font: game* resta e
   vale per tutte le scritture.

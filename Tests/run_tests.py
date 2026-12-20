@@ -2,9 +2,11 @@
 
 Adapted from Azeroth Accord (Tests/run_tests.py), same owner, GPL-3.0 (ADR 0012).
 
-Usage: python -X utf8 Tests/run_tests.py [filter] [-v] [--long]
+Usage: python -X utf8 Tests/run_tests.py [filter] [-v] [--long] [--real-widths]
   filter   run only the tests whose "file > group > test" name contains this text (case-insensitive)
   -v       print a traceback under every failure
+  --real-widths  the mock measures a text with the advance widths of the addon's own fonts (Tests/mock/21_font_metrics.lua)
+           instead of 6 pt a character (also AZTW_REAL_WIDTHS=1); the widths of the game's fonts are not known offline
   --long   also run the long scenarios of Tests/long/ (the same as the environment variable AZTW_LONG=1; the
            "Long tests" workflow runs them, .github/workflows/long-tests.yml)
 Exit code: 0 all tests passed, 1 a test failed or none ran, 2 the harness could not start (lupa or libraries missing,
@@ -152,9 +154,12 @@ def b(text):
 
 def main(argv):
     flt, verbose, long_runs = "", False, os.environ.get("AZTW_LONG") == "1"
+    real_widths = os.environ.get("AZTW_REAL_WIDTHS") == "1"
     for arg in argv:
         if arg == "-v":
             verbose = True
+        elif arg == "--real-widths":
+            real_widths = True
         elif arg == "--long":
             long_runs = True
         elif arg.startswith("-"):
@@ -230,6 +235,7 @@ def main(argv):
         b"filter": b(flt),
         b"verbose": verbose,
         b"long": long_runs,
+        b"realWidths": real_widths,
         b"readfile": read_file,
         b"log": log,
     })

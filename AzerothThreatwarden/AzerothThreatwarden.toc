@@ -45,6 +45,7 @@
 embeds.xml
 Core\Bus.lua
 Core\Compat.lua
+Core\TextScript.lua
 Core\Locale.lua
 Locales\enUS.lua
 Locales\itIT.lua

@@ -51,12 +51,20 @@ Come Accord §2: per **account**, perché sono gusti della persona. Chiavi, tipi
 | `account.settings.theme` | `nebula`, `aurora`, `warden` | `nebula` |
 | `account.settings.effects` | booleano: bagliori e testo neon | `true` |
 | `account.settings.animations` | booleano: tutto il movimento di `Motion` | `true` |
-| `account.settings.font` | `addon` (Orbitron, Outfit, JetBrains Mono) o `game` | `addon` |
+| `account.settings.font` | `addon` (Orbitron, Outfit, JetBrains Mono; Noto Sans per le altre scritture) o `game` | `addon` |
 | `account.settings.activeColour` | `theme` (l'accento del tema) o `teal`: il colore di ciò che è acceso (§4.6, 2026-12-14) | `theme` |
 
 Differenza da Accord: le prime quattro chiavi sono già nello **schema 1** (Accord le aggiunse con una migrazione 1 → 2), e
 accanto c'è `account.settings.language`. Il cambio si vede subito tranne il font (al riavvio del client) e la lingua
 (dopo `/reload`). `Config:Set` emette `CONFIG_CHANGED`, `Theme` ridipinge ed emette `THEME_CHANGED(themeId)`.
+
+**I nomi in altre scritture** (ADR 0035, 2026-12-20): il font di un **nome** (giocatore, animale, mob) o di un testo che lo
+contiene segue il **testo**, non solo la lingua. Un oggetto font `<Id>` con un testo ASCII resta quello dell'interfaccia;
+con un testo che Outfit non disegna `Theme.SetNameText` dà al FontString l'oggetto `AzerothThreatwardenFont<Id>_Name<riga>`
+della scrittura (Outfit, Noto Sans, Noto Sans JP, KR o SC) **allo stesso ruolo e alla stessa grandezza**; il titolo
+(`Display`) non è mai disegnato in Orbitron con un nome (SemiBold della scrittura). KR e SC hanno un solo peso: un nome
+coreano o cinese non cambia peso tra Row, Body e H1. I dettagli e i limiti sono in
+[SPEC-08 §11.2](SPEC-08-quality-probe-release.md#112-i-font) (LOC-12).
 
 ## 3. Finestra compatta, barre e stati
 

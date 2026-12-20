@@ -401,6 +401,15 @@ local function setText(self, fs, text)
 	end
 end
 
+-- The same for a text that holds a name of a unit: the font follows the script of the text (ADR 0035).
+local function setName(self, fs, text)
+	if fs.shownText ~= text then
+		fs.shownText = text
+		Theme.SetNameText(fs, text)
+		self.writes = self.writes + 1
+	end
+end
+
 local function ink(fs, token)
 	if fs.token ~= token then
 		fs.token = token
@@ -610,7 +619,7 @@ function Focus:DrawBar(MT)
 		end
 	end
 	ink(self.barWord, token)
-	setText(self, self.barWord, word)
+	setName(self, self.barWord, word)
 	place(self.barWord, self.bar, x, max(10, (self.contentWidth or 0) - x - 18))
 	setIcon(self.barChevron, self.open and "arrow_down" or "chevron")
 end
@@ -794,7 +803,7 @@ function Focus:FillRow(w, entry, now)
 	local markId = (held and held.role == "TANK") and "tank" or "holder"
 	ShowMark(w.holderIcon, markId, c.showMark and not unknown and icon ~= nil)
 	show(w.holder, not unknown and c.showHolderName)
-	if not unknown and c.showHolderName then setText(self, w.holder, holder or L.MON_DASH) end
+	if not unknown and c.showHolderName then setName(self, w.holder, holder or L.MON_DASH) end
 	local closestText = closest and (above and (closest .. " · " .. above) or closest) or L.MON_DASH
 	show(w.closest, not unknown and c.closest >= 20)
 	if not unknown then setText(self, w.closest, closestText) end
@@ -836,7 +845,7 @@ function Focus:FillName(w, entry, now, unknown)
 	end
 	local free = w.nameWidth - room
 	local drawn = room == 0 or free >= FocusList.NAME_LEAST
-	setText(self, w.name, name)
+	setName(self, w.name, name)
 	show(w.name, drawn)
 	local withSub = sub ~= nil and not unknown and free >= 80
 	show(w.sub, withSub)

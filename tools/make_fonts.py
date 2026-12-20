@@ -28,8 +28,16 @@ pinned commit (downloaded once into a cache folder outside the repository and ch
   the cut never uses), so a cut file may keep its name. No hinting (the game's renderer does not need it) and only the
   layout features that place marks, kern and pick the local forms.
 
-Usage: python -I -X utf8 tools/make_fonts.py [--only latin|noto|jp] [--cache FOLDER] [--source FOLDER]
-  --source: a Media/Fonts folder with the Latin files (instead of the sibling repositories).
+The fonts for the names of Korean and Chinese players (`kr`, `sc`, ADR 0035): Noto Sans KR and Noto Sans SC, Regular
+  only, COPIED byte for byte from Azeroth Accord's Media/Fonts (../azeroth-accord, read only, same owner, ADR 0012), where
+  tools/make_script_fonts.py cut them from the variable fonts of google/fonts at commit 968634d (weight 400, hinting off):
+  Noto Sans KR keeps Latin, Cyrillic, the Jamo and every Hangul syllable (U+AC00-D7A3); Noto Sans SC keeps Latin, Greek,
+  Cyrillic, the kana of the Chinese font, the 6763 hanzi of GB 2312 and CJK punctuation. A copy whose SHA-256 differs
+  from the recorded one is refused. Budget: KR_BUDGET and SC_BUDGET bytes (the owner's decision of 2026-12-20).
+
+Usage: python -I -X utf8 tools/make_fonts.py [--only latin|noto|jp|cjk] [--cache FOLDER] [--source FOLDER]
+  --source: a Media/Fonts folder with the Latin files, or with the Korean and Chinese ones for `cjk` (instead of the
+  sibling repositories).
 """
 import argparse
 import hashlib
@@ -52,6 +60,9 @@ LATIN_FILES = ["Outfit-Regular.ttf", "Outfit-Medium.ttf", "Outfit-SemiBold.ttf",
 # The budgets of SPEC-09 Q116, in bytes (tools/check_addon.py reads them from here).
 NOTO_BUDGET = 600 * 1024
 JP_BUDGET = 800 * 1024
+# ADR 0035 (2026-12-20): the two fonts of the names of Korean and Chinese players, about 2.4 MB and 2.2 MB
+KR_BUDGET = 2500 * 1024
+SC_BUDGET = 2300 * 1024
 
 GOOGLE_FONTS = "https://raw.githubusercontent.com/google/fonts/"
 # name -> (url, sha256)
@@ -68,6 +79,14 @@ DOWNLOADS = {
     "NotoSansJP-OFL.txt": (
         GOOGLE_FONTS + "66a36c8c94b1a5d992ee4e7f392fccfe4945767c/ofl/notosansjp/OFL.txt",
         "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"),
+}
+
+# The files copied from Azeroth Accord, with the SHA-256 of what was taken (its commit c86ee690, the cut of 2026-12-12)
+CJK_FILES = {
+    "NotoSansKR-Regular.ttf": "3b06c89f3451177ba4d377c38adc4e4de7ad24574b20ccdb9c7fbcd6675ef666",
+    "NotoSansSC-Regular.ttf": "2bbcd81b406408711eed16d9c26bf2e9442e2c64cdb0b8ffdf65b05ef5892eac",
+    "NotoSansKR-OFL.txt": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+    "NotoSansSC-OFL.txt": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
 }
 
 # Unicode blocks, (first, last) inclusive.
@@ -111,6 +130,32 @@ def copy_latin(source):
         with open(src, "rb") as f:
             write_if_changed(name, f.read())
     return 0
+
+
+def copy_cjk(source):
+    """Noto Sans KR and SC from Azeroth Accord's folder, checked against the recorded SHA-256."""
+    print("source: " + os.path.relpath(source, SIBLINGS).replace(os.sep, "/"))
+    total = {"NotoSansKR": 0, "NotoSansSC": 0}
+    for name, digest in CJK_FILES.items():
+        src = os.path.join(source, name)
+        if not os.path.isfile(src):
+            print(f"missing source file: {src}")
+            return 1
+        with open(src, "rb") as f:
+            data = f.read()
+        if hashlib.sha256(data).hexdigest() != digest:
+            print(f"{name}: SHA-256 differs from the recorded one, the file was not copied")
+            return 1
+        write_if_changed(name, data)
+        if name.endswith(".ttf"):
+            total[name.split("-")[0]] = len(data)
+    status = 0
+    for family, budget in (("NotoSansKR", KR_BUDGET), ("NotoSansSC", SC_BUDGET)):
+        print(f"{family}: {total[family]} bytes, budget {budget}")
+        if total[family] > budget:
+            print("over the budget of ADR 0035: the decision goes back to the owner")
+            status = 1
+    return status
 
 
 def fetch(cache, name):
@@ -226,7 +271,7 @@ def make_set(cache, cuts, blocks, licence, budget, extra=()):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--only", choices=("latin", "noto", "jp"))
+    parser.add_argument("--only", choices=("latin", "noto", "jp", "cjk"))
     parser.add_argument("--cache", default=os.path.join(tempfile.gettempdir(), "aztw-font-sources"))
     parser.add_argument("--source", help="a Media/Fonts folder with the Latin files")
     args = parser.parse_args()
@@ -235,6 +280,8 @@ def main():
     if args.only in (None, "latin"):
         source = args.source or next((s for s in SOURCES if os.path.isdir(s)), SOURCES[0])
         status |= copy_latin(source)
+    if args.only in (None, "cjk"):
+        status |= copy_cjk(args.source or next((s for s in SOURCES if os.path.isdir(s)), SOURCES[0]))
     if args.only in (None, "noto"):
         status |= make_set(args.cache, NOTO_CUTS, NOTO_BLOCKS, ("NotoSans-OFL.txt", "NotoSans-OFL.txt"), NOTO_BUDGET)
     if args.only in (None, "jp"):

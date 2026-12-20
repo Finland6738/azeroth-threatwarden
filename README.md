@@ -147,7 +147,9 @@ the controls in the theme's colour or in teal), and an
 interface in **English, Italian, German, French, Spanish, Portuguese, Russian, Ukrainian, Greek, Vietnamese,
 Indonesian, Chinese (simplified and traditional), Korean, Japanese, Polish, Czech, Romanian, Hungarian, Turkish,
 Dutch, Swedish, Danish, Norwegian and Finnish** (all but English and Italian machine-translated, open to corrections),
-where a new language is one file and one line ([Translating](docs/wiki/Translating.md)).
+where a new language is one file and one line ([Translating](docs/wiki/Translating.md)). The names of players,
+pets and mobs are drawn in the font of their own alphabet (Latin, Greek, Cyrillic, Vietnamese, Japanese, Korean and
+Chinese), whatever the interface language is.
 
 ## Installation
 

@@ -57,6 +57,8 @@ Saved for the whole account.
 | Marks | **Icons and words**, **Words only** or **Icons only** ([Accessibility](#accessibility)) | Icons and words |
 
 A change of **font** is complete only after you **restart the game**: the game reads new font files only when it starts.
+The same goes for the update that added the Korean and Chinese fonts (names in those alphabets stay empty boxes until
+the first restart).
 The colours of the threat states do not change with the theme. Everything else in this card applies at once.
 
 ![Active controls: the theme's colour on the left, teal on the right, theme Nebula](../specs/mockups/previews/settings-active-colour-nebula.webp)
@@ -119,8 +121,8 @@ Portuguese, English otherwise), **English**, **Italiano**, **Deutsch**, **Españ
 **Русский**, **Українська**, **Ελληνικά**, **Tiếng Việt**, **Bahasa Indonesia**, **简体中文**, **繁體中文**, **한국어**,
 **日本語**, **Polski**, **Čeština**, **Română**, **Magyar**, **Türkçe**, **Nederlands**, **Svenska**, **Dansk**,
 **Norsk bokmål** or **Suomi** (no game client speaks Ukrainian, Greek, Vietnamese, Indonesian, Japanese, Polish,
-Czech, Romanian, Hungarian, Turkish, Dutch, Swedish, Danish, Norwegian or Finnish: choose them here; Chinese and
-Korean need the game's font for their letters, so another client may not offer them). The card is a list of every language the addon has a file for, each under its own name and in a font that
+Czech, Romanian, Hungarian, Turkish, Dutch, Swedish, Danish, Norwegian or Finnish: choose them here; Korean and simplified
+Chinese ship with their own font, traditional Chinese needs the game's). The card is a list of every language the addon has a file for, each under its own name and in a font that
 has its letters; the mouse wheel scrolls it. A language whose letters need a font of the game that your game does not
 load shows its English name with *No game font* and cannot be chosen; with *Automatic* on such a client the addon
 speaks English. A language translated by an AI says *Machine-translated, needs review by a native speaker* under the

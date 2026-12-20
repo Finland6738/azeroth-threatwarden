@@ -68,7 +68,9 @@ Assets.behind = { "careful", "may" }
 -- Fonts (docs/third-party.md). Orbitron ships whole (it declares a Reserved Font Name): it is used for the title only, in
 -- capitals, and has no middle dot or arrow. `fallback` is the game font used when SetFont fails or the player chose the
 -- game's fonts ("FRIZQT" for the display face, "STANDARD" for the others). Noto Sans and Noto Sans JP (M19.2, ADR 0029)
--- draw the languages of other scripts: UI/Theme.lua picks the file of each role per script (SCRIPT_FONTS).
+-- draw the languages of other scripts: UI/Theme.lua picks the file of each role per script (SCRIPT_FONTS). Noto Sans KR and Noto
+-- Sans SC (ADR 0035, Regular only, about 2.4 and 2.2 MB) draw the names of Korean and Chinese players, and those two
+-- interface languages on a client that has no font for them; Core/TextScript.lua says which font a text needs.
 Assets.fonts = {
 	display      = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\Orbitron-Bold.ttf",         fallback = "FRIZQT" },
 	text         = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\Outfit-Regular.ttf",        fallback = "STANDARD" },
@@ -81,6 +83,8 @@ Assets.fonts = {
 	notoSemiBold   = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSans-SemiBold.ttf",   fallback = "STANDARD" },
 	notoJP         = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSansJP-Regular.ttf",  fallback = "STANDARD" },
 	notoJPSemiBold = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSansJP-SemiBold.ttf", fallback = "STANDARD" },
+	notoKR         = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSansKR-Regular.ttf",  fallback = "STANDARD" },
+	notoSC         = { path = "Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSansSC-Regular.ttf",  fallback = "STANDARD" },
 }
 
 -- The logo that goes with a theme's credits: the NEBULA logo for a dark or a light surface.

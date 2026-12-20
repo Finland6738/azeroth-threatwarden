@@ -339,7 +339,7 @@ function Menu.Show(anchor, items, x, y)
 		row.item = item
 		row.check:SetShown(item.checked == true and not item.header)
 		row.label:SetWidth(0)   -- natural width first
-		row.label:SetText(item.text or "")
+		Theme.SetNameText(row.label, item.text or "")   -- the header of a row's menu is a unit's name
 		Theme.Text(row.label, item.header and "accent-text" or (item.disabled and "text-3" or "text-1"))
 		Theme.Fill(row.hover, "surface-3", 0)
 		width = max(width, (row.label:GetStringWidth() or 0) + 42)

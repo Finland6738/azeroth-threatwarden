@@ -95,9 +95,15 @@ shortcuts, and new translations.
 - **Languages**: English and Italian, and German, French, Spanish, Portuguese, Russian, Ukrainian, Greek, Vietnamese,
   Indonesian, Chinese (simplified and traditional), Korean, Japanese, Polish, Czech, Romanian, Hungarian, Turkish,
   Dutch, Swedish, Danish, Norwegian and Finnish translated by an AI and not yet read by a native speaker. A new language is one file
-  ([[Translating|Translating]]); alphabets other than Latin have not been tried in the game. The fonts for Cyrillic, Greek, Vietnamese, Romanian and Japanese
-  ship with the addon and are checked offline; Chinese and Korean use the game's own font, and which fonts a game
-  client of another language has is not known yet (a language without one cannot be chosen).
+  ([[Translating|Translating]]); alphabets other than Latin have not been tried in the game. The fonts for Cyrillic, Greek, Vietnamese, Romanian,
+  Japanese, Korean and simplified Chinese ship with the addon and are checked offline (traditional Chinese uses the
+  game's own font).
+- **Names in other alphabets** (Monitor, Dungeon Focus, reports, timeline, replay, analytics, alerts and tips, export
+  box, Vigilwarden panel): drawn with the font of their own script, but not tried in the game. They stay empty boxes
+  for Arabic, Hebrew, Thai and Hindi, for the rare or traditional Chinese characters outside the 6,763 of GB 2312 (the
+  game's own font draws them on a Chinese client), and for letters a font does not have when two scripts mix in one
+  name (Korean with Greek, for example); the names on the plates of Plateswarden keep the Latin font for now. **After
+  the update restart the game once**: it reads new font files only at start.
 - **Window and shortcuts**: the self-sizing Monitor window, the menu on the minimap button, *Last fight*
   and the notice after a fight have not been seen in the game.
 

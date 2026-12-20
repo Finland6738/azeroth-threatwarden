@@ -52,7 +52,8 @@ BASE_LOCALE = "enUS"
 COMPLETE_LOCALES = ("itIT",)   # translations that must have every key (SPEC-08 LOC-02); a "machine" file too (LOC-08)
 REVIEWS = ("source", "machine", "reviewed")   # the values of LANGUAGE_REVIEW (SPEC-08 LOC-08)
 # the font families of other scripts and their budget in bytes, all their .ttf files together (SPEC-09 Q116)
-FONT_BUDGETS = {"NotoSans": make_fonts.NOTO_BUDGET, "NotoSansJP": make_fonts.JP_BUDGET}
+FONT_BUDGETS = {"NotoSans": make_fonts.NOTO_BUDGET, "NotoSansJP": make_fonts.JP_BUDGET,
+                "NotoSansKR": make_fonts.KR_BUDGET, "NotoSansSC": make_fonts.SC_BUDGET}
 MODULES = (NAME + "_Plateswarden", NAME + "_Vigilwarden")   # the modules, folders next to the addon (ADR 0026, 0031)
 MODULE_REQUIRED_TOC_KEYS = ("Title", "Notes", "Notes-itIT", "Author", "Version")
 MODULE_EXACT_TOC = {"Dependencies": NAME, "IconTexture": ICON, "X-License": "GPL-3.0"}

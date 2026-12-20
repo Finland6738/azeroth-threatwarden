@@ -282,7 +282,7 @@ local function paintTitle()
 			badge = L.REPORT_INTERRUPTED:format(L[ENDED_KEYS[s.ended or ""] or "REPORT_ENDED_UNKNOWN"])
 		end
 	end
-	f.bar.subtitle:SetText(concat(parts, " · "))
+	Theme.SetNameText(f.bar.subtitle, concat(parts, " · "))
 	if badge then
 		f.badge:Set(badge, "warn")
 		f.badge:Show()
@@ -466,7 +466,7 @@ local function fillRow(row, model, index)
 	row.icon:SetTexCoord(Assets.IconCoords(name))
 	row.iconToken = token
 	Theme.Tint(row.icon, row.focused and "on-secondary-container" or token)
-	row.text:SetText(ns.Timeline.MarkerText(model, mk))
+	Theme.SetNameText(row.text, ns.Timeline.MarkerText(model, mk))
 	local info = ns.Reports.CATEGORY[mk.category] or ns.Reports.CATEGORY.unknown
 	row.pill:Set(L[info.key], info.token)
 	row.tip = rowTip(model, mk)
@@ -509,7 +509,7 @@ paintList = function()
 	local used = 0
 	f.events.note:SetShown(note ~= nil)
 	if note then
-		f.events.note:SetText(note)
+		Theme.SetNameText(f.events.note, note)
 		used = (f.events.note:GetStringHeight() or 14) + 8
 	end
 	local rows = max(1, floor((area - used) / ReplayWindow.ROW))
@@ -605,11 +605,10 @@ local function say(f, text, token, tip, font, gap)
 	local detail = f.detail
 	local line = textLine(f)
 	detail.y = detail.y + (gap or 2)
-	line.text:SetFontObject(Theme.Font(font or "Small"))
 	Theme.Text(line.text, token or "text-2")
 	line.token = token or "text-2"
 	line.text:SetWidth(detail.width)
-	line.text:SetText(text)
+	Theme.SetNameText(line.text, text, font or "Small")   -- the font object of the role, or the one of the text's script
 	line.tip = tip
 	local height = line.text:GetStringHeight() or 14
 	line:SetSize(detail.width, height)
@@ -640,14 +639,14 @@ local function unitRowAt(f, model, row, tokens)
 	local detail = f.detail
 	local w = unitLine(f)
 	w.unit, w.data = row.u, row
-	w.name:SetText(ns.Timeline.UnitName(model, row.u))
+	Theme.SetNameText(w.name, ns.Timeline.UnitName(model, row.u))
 	local token = tokens[row.u]
 	w.dash:SetShown(token ~= nil)
 	w.series = token
 	if token then Theme.Fill(w.dash, token) end
 	w.badge:SetState(STATE_BADGE[row.state or ""] or "unknown")
 	w.reading:SetWidth(max(20, detail.width - 18))
-	w.reading:SetText(replay().ReadingText(row))
+	Theme.SetNameText(w.reading, replay().ReadingText(row))
 	Theme.Text(w.reading, CATEGORY_TOKEN[row.category] or "text-1")
 	w.tip = unitTip(model, row)
 	local height = 18 + (w.reading:GetStringHeight() or 14) + 2
@@ -764,7 +763,7 @@ local function tickDetail(f, st)
 	for _, w in ipairs(detail.estimates) do
 		local row = w.data
 		row.age = st.cursor - row.readingT
-		w.reading:SetText(replay().ReadingText(row))
+		Theme.SetNameText(w.reading, replay().ReadingText(row))
 		w.tip = unitTip(st.model, row)
 	end
 end

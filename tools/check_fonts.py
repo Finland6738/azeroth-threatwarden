@@ -24,11 +24,18 @@ smallest size, *Hits stopped* in its own and the line under them in two lines.
 It also checks the tables themselves: every script of SCRIPT_OF has its row in SCRIPT_FONTS, every role there names a
 font of UI/Assets.lua or "game".
 
+And the fonts of the NAMES (ADR 0035): Core/TextScript.lua sends each code point of a text to the font of one script, and
+this check reads its table of ranges and measures that every letter sent to a font is in that font (Outfit for "latin",
+Noto Sans for "noto", Noto Sans JP for kana, Noto Sans KR for Hangul, Noto Sans SC for Han and for the CJK punctuation),
+that no letter Outfit or Noto Sans has is left out, and says in a note how many Han characters the helper sends to Noto
+Sans SC that the font lacks (the 6763 hanzi of GB 2312 are all there; a rarer one stays a box). `--ranges` prints the
+table again from the fonts, to paste into Core/TextScript.lua.
+
 Reads the fonts with fontTools (pinned in CI). Without fontTools the check is skipped with a warning, except in CI
 (the environment variable CI), where it is a problem. Called by tools/check_docs.py and Tests/new_locale.py, with a
 self-test on made-up character maps.
 
-Usage: python -X utf8 tools/check_fonts.py
+Usage: python -X utf8 tools/check_fonts.py [--ranges]
 """
 import os
 import re
@@ -125,6 +132,14 @@ def coverage(code, strings, script, fallback, fonts, assets, cmaps):
         if outside:
             problems.append(f"{code}: characters outside the {script} script, which the game's font may lack: "
                             + shown(outside))
+        # ADR 0035: Korean and simplified Chinese have a file of the addon after the game's font, which a client of
+        # another alphabet uses first: it must draw every character of the language
+        for role in ROLES:
+            files = [assets.get(c) for c in roles[role] if c != "game"]
+            if files and files[0] in cmaps:
+                missing = {c for c in chars if ord(c) not in cmaps[files[0]]}
+                if missing:
+                    problems.append(f"{code}: {files[0]} ({role}) lacks {shown(missing)}")
         return problems
     for role in ROLES:
         candidates = [c for c in roles[role] if c != "game"]
@@ -170,6 +185,148 @@ def tables_problems(script_of, fonts, assets):
                 if candidate != "game" and candidate not in assets:
                     problems.append(f"Theme.SCRIPT_FONTS: {script} {role} names {candidate!r}, not a font of "
                                     "UI/Assets.lua")
+    return problems
+
+
+# --- the fonts of the names (ADR 0035) --------------------------------------------------------------------------------
+
+TEXT_SCRIPT_LUA = os.path.join("AzerothThreatwarden", "Core", "TextScript.lua")
+# the roles a name can be written in, and the row of Theme.SCRIPT_FONTS that draws each class of the table
+NAME_ROLES = ("text", "textMedium", "textSemiBold")
+KANA = set(range(0x3041, 0x3097)) | set(range(0x3099, 0x3100)) | set(range(0x31F0, 0x3200))
+HANGUL = set(range(0x1100, 0x1200)) | set(range(0x3131, 0x318F)) | set(range(0xAC00, 0xD7A4))
+CJK_PUNCTUATION = set(range(0x3000, 0x3040)) | set(range(0xFF01, 0xFF61))
+HAN = (set(range(0x3400, 0x4DC0)) | set(range(0x4E00, 0xA000)) | set(range(0xF900, 0xFB00))
+       | set(range(0x20000, 0x2FA20)))
+
+
+def gb2312():
+    """The hanzi of GB 2312 (6763) and its other characters."""
+    found = set()
+    for high in range(0xA1, 0xF8):
+        for low in range(0xA1, 0xFF):
+            try:
+                found.add(ord(bytes([high, low]).decode("gb2312")))
+            except UnicodeDecodeError:
+                pass
+    return found
+
+
+PACK_CLASS = {"l": "latin", "n": "noto", "k": "kana", "g": "hangul", "h": "han", "c": "cjk"}
+
+
+def read_ranges(text):
+    """[(first, last, class)] of Core/TextScript.lua's packed string (7 bytes a range, written as decimal escapes)."""
+    m = re.search(r'TextScript\.PACKED = "((?:\\\d{3}|[a-z])*)"', lua_code(text))
+    if not m:
+        return []
+    data = [int(n) if n else ord(c) for n, c in re.findall(r"\\(\d{3})|([a-z])", m.group(1))]
+    out = []
+    for i in range(0, len(data) - len(data) % 7, 7):
+        b = data[i:i + 7]
+        out.append((b[0] << 16 | b[1] << 8 | b[2], b[3] << 16 | b[4] << 8 | b[5], PACK_CLASS.get(chr(b[6]), "?")))
+    return out
+
+
+def class_map(outfit, noto):
+    """{code point above 127: class} as the helper must have it, from the character maps of the fonts."""
+    classes = {}
+    for c in noto - outfit:
+        if c > 0x7F:
+            classes[c] = "noto"
+    for c in outfit:
+        if c > 0x7F:
+            classes[c] = "latin"
+    for chars, name in ((KANA, "kana"), (HANGUL, "hangul"), (CJK_PUNCTUATION, "cjk"), (HAN, "han")):
+        for c in chars:
+            classes[c] = name
+    return classes
+
+
+def expected_ranges(classes):
+    rows = []
+    for c in sorted(classes):
+        if rows and rows[-1][1] == c - 1 and rows[-1][2] == classes[c]:
+            rows[-1] = (rows[-1][0], c, classes[c])
+        else:
+            rows.append((c, c, classes[c]))
+    return rows
+
+
+def lua_ranges(rows):
+    """The ranges as Core/TextScript.lua writes them: a comment with them written out, four to a line, and the packed
+    string (7 bytes a range, decimal escapes, a letter for the class)."""
+    def hexa(n):
+        return f"{n:04X}" if n <= 0xFFFF else f"{n:05X}"
+    letter = {v: k for k, v in PACK_CLASS.items()}
+    cells = [f"{hexa(a)}-{hexa(b)} {c}" for a, b, c in rows]
+    lines = ["-- " + "   ".join(cells[i:i + 4]) for i in range(0, len(cells), 4)]
+    packed = "".join("".join("\\%03d" % x for x in (a >> 16, a >> 8 & 255, a & 255, b >> 16, b >> 8 & 255, b & 255))
+                     + letter[c] for a, b, c in rows)
+    return "\n".join(lines) + '\nTextScript.PACKED = "' + packed + '"'
+
+
+def row_maps(fonts, assets, cmaps, row):
+    """The character maps of the files that draw `row` in the roles of a name (the first file of the addon of each)."""
+    out = []
+    for role in NAME_ROLES:
+        files = [assets.get(c) for c in (fonts.get(row) or {}).get(role, []) if c != "game"]
+        if files and files[0] in cmaps:
+            out.append((files[0], cmaps[files[0]]))
+    return out
+
+
+def name_problems(rows, fonts, assets, cmaps, notes=None):
+    """The problems of the table of Core/TextScript.lua against the fonts that draw its classes."""
+    problems = []
+    families = {"latin": row_maps(fonts, assets, cmaps, "latin"), "noto": row_maps(fonts, assets, cmaps, "noto"),
+                "kana": row_maps(fonts, assets, cmaps, "japanese"), "hangul": row_maps(fonts, assets, cmaps, "hangul"),
+                "han": row_maps(fonts, assets, cmaps, "hans")}
+    for name, maps in families.items():
+        if not maps:
+            return [f"Core/TextScript.lua: the row of the class {name} has no font of the addon in Theme.SCRIPT_FONTS"]
+    ascii_ = set(range(0x20, 0x7F))
+    for name, maps in families.items():
+        for file, cmap in maps:
+            lacks = ascii_ - cmap
+            if lacks:
+                problems.append(f"{file} lacks ASCII {shown({chr(c) for c in lacks})}: a plain name could not be drawn")
+    sent = {}
+    for first, last, name in rows:
+        for c in range(first, last + 1):
+            sent[c] = name
+    gb = gb2312()
+    for name, maps in families.items():
+        if name == "han":
+            continue
+        chars = {c for c, n in sent.items() if n == name}
+        for file, cmap in maps:
+            lacks = chars - cmap
+            if lacks:
+                problems.append(f"Core/TextScript.lua sends {len(lacks)} {name} characters to {file}, which lacks "
+                                + shown({chr(c) for c in lacks}))
+    cjk = {c for c, n in sent.items() if n == "cjk"}
+    for name in ("kana", "hangul", "han"):
+        for file, cmap in families[name]:
+            lacks = cjk - cmap
+            if lacks:
+                problems.append(f"{file} lacks the CJK punctuation {shown({chr(c) for c in lacks})}")
+    for file, cmap in families["han"]:
+        lacks = {c for c in gb if c > 0x7F and c not in cmap and 0x4E00 <= c <= 0x9FFF}
+        if lacks:
+            problems.append(f"{file} lacks {len(lacks)} hanzi of GB 2312: {shown({chr(c) for c in lacks})}")
+        han = {c for c, n in sent.items() if n == "han" and c <= 0xFFFF}
+        note = (f"names: {file} draws {len(han & cmap)} of the {len(han)} Han characters (U+3400-9FFF, U+F900-FAFF) "
+                "Core/TextScript.lua sends to it; a rarer or traditional hanzi, and the extensions, stay boxes")
+        if notes is not None and note not in notes:
+            notes.append(note)
+    # nothing the fonts draw may be left out of the table
+    outfit = set.intersection(*[m for _, m in families["latin"]])
+    noto = set.intersection(*[m for _, m in families["noto"]])
+    expected = expected_ranges(class_map(outfit, noto))
+    if expected != list(rows):
+        problems.append("Core/TextScript.lua: the table of ranges is not the one the fonts give (a font changed or a "
+                        "range was edited): `python -X utf8 tools/check_fonts.py --ranges` prints it again")
     return problems
 
 
@@ -249,6 +406,13 @@ def run(root, notes=None):
                 font = TTFont(os.path.join(addon.dir, "Media", "Fonts", file), lazy=True)
                 advances = {glyph: width for glyph, (width, _) in font["hmtx"].metrics.items()}
                 metrics[file] = (font.getBestCmap(), advances, font["head"].unitsPerEm)
+    names = os.path.join(root, TEXT_SCRIPT_LUA)
+    if os.path.isfile(names):
+        rows = read_ranges(read(names))
+        if not rows:
+            problems.append(f"{TEXT_SCRIPT_LUA}: the table of ranges could not be read")
+        else:
+            problems.extend(name_problems(rows, fonts, assets, cmaps, notes))
     clients = sorted({script_of[c] for c in CLIENT_LOCALES if c in script_of and script_of[c] not in GAME_SCRIPT_BLOCKS})
     for name in sorted(f for f in os.listdir(folder) if f.endswith(".lua")):
         code = name[:-4]
@@ -264,7 +428,10 @@ def run(root, notes=None):
                 problems.extend(f"Locales/{name} on a {client} client: {p}"
                                 for p in coverage(code, strings, client, fallback, fonts, assets, cmaps))
         if notes is not None and script in GAME_SCRIPT_BLOCKS:
-            notes.append(f"Locales/{name}: drawn with the game's font, checked against the {script} script only")
+            ours = [c for c in fonts.get(script, {}).get("text", []) if c != "game"]
+            notes.append(f"Locales/{name}: drawn with the game's font on a client of that alphabet, checked against "
+                         f"the {script} script" + (f" and, on any other client, against {assets.get(ours[0])}" if ours
+                                                   else " only"))
     for code in sorted(fallback - {n[:-4] for n in os.listdir(folder)}):
         problems.append(f"Theme.DISPLAY_FALLBACK names {code}, which has no file in Locales/")
     return problems
@@ -327,6 +494,7 @@ Theme.SCRIPT_FONTS = {
         "a candidate that is not a font": (tables_problems({}, {**fonts, "x": {**fonts["latin"], "mono": ["gone"]}},
                                                            assets), "'gone', not a font"),
     }
+    self_test_names(problems)
     rooms, sizes = read_pool("Pool.WIDTH, Pool.PAD_X, Pool.PAD_Y = 100, 10, 8\nPool.WORD_ROOM = 50\n",
                              'PoolWord24 = { "textSemiBold", 24 }, PoolCalm = { "textSemiBold", 22 }, '
                              'PoolWhy = { "text", 16 }')
@@ -348,6 +516,49 @@ Theme.SCRIPT_FONTS = {
             problems.append(f"tools/check_fonts.py: {label} was not caught (got {found})")
 
 
+def self_test_names(problems):
+    """The rules of the names' table must accept a good one and refuse each kind of bad one (made-up fonts)."""
+    ascii_ = set(range(0x20, 0x7F))
+    outfit = ascii_ | {0xE9, 0x141}
+    noto = outfit | {0x219, 0x416}
+    cmaps = {"Outfit.ttf": outfit, "Noto.ttf": noto, "JP.ttf": ascii_ | {0x30AB} | CJK_PUNCTUATION,
+             "KR.ttf": ascii_ | {0xAC00} | CJK_PUNCTUATION, "SC.ttf": ascii_ | {0x4E2D} | CJK_PUNCTUATION}
+    assets = {"text": "Outfit.ttf", "textMedium": "Outfit.ttf", "textSemiBold": "Outfit.ttf", "noto": "Noto.ttf",
+              "notoJP": "JP.ttf", "notoKR": "KR.ttf", "notoSC": "SC.ttf"}
+
+    def row(c):
+        return {r: [c] for r in ROLES}
+    fonts = {"latin": row("text"), "noto": row("noto"), "japanese": row("notoJP"), "hangul": row("notoKR"),
+             "hans": row("notoSC")}
+    # the table as the checker makes it, from the fonts, with the three classes made of blocks cut to the made-up fonts
+    sent = {0xE9: "latin", 0x141: "latin", 0x219: "noto", 0x416: "noto", 0x30AB: "kana", 0xAC00: "hangul",
+            0x4E2D: "han"}
+    for c in CJK_PUNCTUATION:
+        sent[c] = "cjk"
+    good = expected_ranges(sent)
+    # the checker compares with the whole blocks of kana, Hangul and Han, which the made-up fonts do not have: it only
+    # has to find the same problems as for a real table, so the made-up one is checked for the font rules alone
+    found = [p for p in name_problems(good, fonts, assets, cmaps) if "lacks" in p and "table of ranges" not in p]
+    expect = [p for p in found if "sends" in p or "ASCII" in p]
+    if expect:
+        problems.append(f"tools/check_fonts.py: a good names' table was refused: {expect}")
+    bad = {
+        "a Latin letter Outfit lacks": ({**sent, 0x142: "latin"}, "sends 1 latin characters to Outfit.ttf"),
+        "a Cyrillic letter Noto lacks": ({**sent, 0x417: "noto"}, "sends 1 noto characters to Noto.ttf"),
+        "a kana the Japanese font lacks": ({**sent, 0x30AC: "kana"}, "sends 1 kana characters to JP.ttf"),
+        "a syllable the Korean font lacks": ({**sent, 0xAC01: "hangul"}, "sends 1 hangul characters to KR.ttf"),
+    }
+    for label, (table, expect) in bad.items():
+        if not any(expect in p for p in name_problems(expected_ranges(table), fonts, assets, cmaps)):
+            problems.append(f"tools/check_fonts.py: {label} was not caught")
+    if not any("table of ranges" in p for p in name_problems(expected_ranges({**sent, 0x218: "latin"}), fonts, assets,
+                                                              {**cmaps, "Outfit.ttf": outfit | {0x218}})):
+        problems.append("tools/check_fonts.py: a table that is not the one the fonts give was not caught")
+    if read_ranges('TextScript.PACKED = "\\000\\000\\160\\000\\000\\172l\\000\\000\\173\\000\\000\\173n"') != [
+            (0xA0, 0xAC, "latin"), (0xAD, 0xAD, "noto")]:
+        problems.append("tools/check_fonts.py: the table of Core/TextScript.lua was misread")
+
+
 def check(problems, notes=None):
     try:
         import fontTools  # noqa: F401
@@ -366,7 +577,29 @@ def check(problems, notes=None):
     self_test(problems)
 
 
+def print_ranges():
+    """The table of Core/TextScript.lua made from the fonts (--ranges)."""
+    from fontTools.ttLib import TTFont
+    addon = check_addon.Addon(ROOT)
+    read = check_addon._read
+    _, _, fonts = read_theme(read(os.path.join(addon.dir, "UI", "Theme.lua")))
+    assets = read_assets(read(os.path.join(addon.dir, "UI", "Assets.lua")))
+    cmaps = {file: set(TTFont(os.path.join(addon.dir, "Media", "Fonts", file), lazy=True).getBestCmap())
+             for file in set(assets.values())}
+    outfit = set.intersection(*[m for _, m in row_maps(fonts, assets, cmaps, "latin")])
+    noto = set.intersection(*[m for _, m in row_maps(fonts, assets, cmaps, "noto")])
+    print(lua_ranges(expected_ranges(class_map(outfit, noto))))
+
+
 def main():
+    if "--ranges" in sys.argv[1:]:
+        try:
+            import fontTools  # noqa: F401
+        except ImportError:
+            print("fontTools is not installed (pip install fonttools)")
+            return 1
+        print_ranges()
+        return 0
     problems = []
     check(problems)
     for p in problems:

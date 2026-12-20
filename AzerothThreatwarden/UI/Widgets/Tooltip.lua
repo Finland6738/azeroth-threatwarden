@@ -65,7 +65,7 @@ function Tooltip.Show(owner, content, anchor)
 	for i, entry in ipairs(list) do
 		local fs = line(f, i)
 		fs:SetWidth(0)   -- natural width first
-		fs:SetText(textOf(entry))
+		Theme.SetNameText(fs, textOf(entry))
 		Theme.Text(fs, type(entry) == "table" and entry.token or "inverse-on-surface")
 		widest = max(widest, fs:GetStringWidth() or 0)
 	end

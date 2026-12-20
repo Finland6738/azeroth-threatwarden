@@ -27,6 +27,15 @@ All notable changes to this project are documented here. The format follows
   then only for the monitored mob, the other mobs were read once, the monitor moved only with the game's events, and no
   fight had a row to record, so every recording was dropped. The addon now keeps a handle of its own, and
   `/atw debug` (*Scheduler*) says when a tick could not start.
+- **The addon's fonts were never used in the game.** Every font object of the interface (25 of 25, as `/atw debug` showed
+  on `v0.23.0`) used the game's own font, whatever the setting, because the client's `SetFont` of a font object answers
+  nothing and the addon took that for a file that does not load. A file is now tried on a FontString, which answers, and
+  the font object is set only if it loads. **The whole interface therefore changes in the game from the game's font to
+  the designed Outfit, JetBrains Mono and Orbitron** (and the Noto Sans files for Cyrillic, Greek, Vietnamese,
+  Romanian and Japanese), and the text widths change with the face: the layouts that measure their text follow it, and the
+  fixed rooms were checked offline with the fonts' real advance widths; the look in the game was not seen. The setting
+  *Font: game* still gives the game's font. The same test made the *Language* card refuse every language of another alphabet (Russian, Korean, Chinese,
+  Greek, Japanese…) as *No game font*: they can be chosen again. The test client now answers `SetFont` as the dump says, which is what hid this.
 - Nameplates: the threat badge could be missing for a whole fight on a mob whose plate was on screen before the pull. The
   addon learned that a mob had entered combat only from a game event; when that event does not come, or comes too early,
   the mob was taken as out of combat. The tick of the threat on the plates now asks again for the plates without a badge,
@@ -38,6 +47,18 @@ All notable changes to this project are documented here. The format follows
 - `/atw debug`: the *Nameplates* section says why plates show no threat badge, now and over the last fight, how often the
   combat of a mob had to be corrected, and how many badges were drawn; *Recording* says why fights were dropped (too
   short, no mob monitored, nobody on its list) or not recorded.
+- Names written in other alphabets (Cyrillic, Greek, Vietnamese, Romanian, Japanese, Korean, Chinese) showed as empty
+  boxes in the bars of the Monitor and elsewhere, because the addon chose a font by the language of the interface and
+  of the client and never by the text. The font of a **name** now follows the text
+  ([ADR 0035](docs/adr/0035-the-font-of-a-name-follows-the-text-and-korean-and-chinese-are-bundled.md)): ordinary
+  names keep Outfit, and any other script is drawn with Noto Sans, Noto Sans JP, **Noto Sans KR** or **Noto Sans SC**
+  (new, about 4.8 MB in the addon, 2.4 MB in the download) at the same role and size, in the Monitor's rows, header and
+  tank line, the Dungeon Focus, every tooltip, the reports, the timeline, the replay, the analytics, the alerts and tips
+  of the coach strip, the export box and the Vigilwarden panel. Korean and simplified Chinese can now also be chosen as
+  the interface language on a client that has no font for them. Still boxes: Arabic, Hebrew, Thai and Hindi, the rare
+  or traditional Chinese characters outside GB 2312, and letters a font lacks when two scripts mix in one name; the
+  names on the plates of Plateswarden keep the Latin font. **Restart the game once after the update**: the game reads
+  new font files only when it starts. Not tried in the game.
 - The settings switches are now small, fully round pills (34 x 18, 28 x 16 for the small ones) drawn with two end caps and a strip
   instead of a 9-slice, which the client drew with half-round corners; the click area is unchanged (44 x 26).
 

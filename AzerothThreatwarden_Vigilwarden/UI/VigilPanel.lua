@@ -202,6 +202,14 @@ local function setText(fs, text)
 	return true
 end
 
+-- The same for a name of a mob: the font follows the script of the text (ADR 0035).
+local function setName(fs, text)
+	if fs.shownText == text then return false end
+	fs.shownText = text
+	Theme.SetNameText(fs, text)
+	return true
+end
+
 local function ink(fs, token)
 	if fs.token ~= token then
 		fs.token = token
@@ -290,7 +298,7 @@ local function drawRow(line, row)
 	ink(line.name, row.diff and ("diff-" .. row.diff) or "text-1")
 	-- the name gives way: the word is never cut, at least 8 points apart (SPEC-11 §6.5)
 	local room = max(20, INNER - 8 - line.word:GetStringWidth() - 8 - x - (level ~= "" and line.levelWidth + 4 or 0))
-	local renamed = setText(line.name, name)
+	local renamed = setName(line.name, name)
 	if renamed then
 		line.name:SetWidth(0)
 		line.nameNatural = line.name:GetStringWidth()

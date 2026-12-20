@@ -84,7 +84,7 @@ local function paint()
 	local f = Box.frame
 	local compare = Box.kind == "compare"
 	local shown, chosen = content(), format()
-	f.title:SetText(L.EXPORT_TITLE:format(L[CONTENT_KEY[shown]], enemyName()))
+	Theme.SetNameText(f.title, L.EXPORT_TITLE:format(L[CONTENT_KEY[shown]], enemyName()))
 	Box.painting = true
 	f.contents:SetShown(not compare)
 	f.comparison:SetShown(compare)

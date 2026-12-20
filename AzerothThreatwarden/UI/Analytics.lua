@@ -469,7 +469,7 @@ local function paintEnemy(row, data)
 	if data.unknown then key = false end
 	row.key, row.data = key, data
 	local name = Compare.OverviewName(data)
-	row.name:SetText(data.unknown and name or enemyTitle(name, data.class))
+	Theme.SetNameText(row.name, data.unknown and name or enemyTitle(name, data.class))
 	Theme.Text(row.name, data.unknown and "text-2" or "text-1")
 	row.group:SetText(data.unknown and "" or groupText(data))
 	local parts = { fightsText(data.count) }
@@ -641,7 +641,7 @@ function Analytics.Build(parent)
 				if matches(current, key, Analytics.filters) then result = current end
 			end
 		end
-		compare.title:SetText(title)
+		Theme.SetNameText(compare.title, title)
 		compare.message:SetText(message or "")
 		compare.message:SetShown(message ~= nil)
 		compare.filters:SetShown(key ~= nil and key ~= false)
@@ -654,9 +654,9 @@ function Analytics.Build(parent)
 			item.label:SetText(text)
 		end
 		compare.context:SetShown(result ~= nil)
-		compare.context:SetText(result and contextText(result) or "")
+		Theme.SetNameText(compare.context, result and contextText(result) or "")
 		local notes = result and Compare.NoteLines(result) or {}
-		compare.notes:SetText(concat(notes, "\n"))
+		Theme.SetNameText(compare.notes, concat(notes, "\n"))
 		compare.notes:SetShown(#notes > 0)
 		local fresh = result ~= nil and (result.newFights or 0) > 0
 		local rows = result ~= nil and #result.rows > 0

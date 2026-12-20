@@ -441,6 +441,8 @@ describe("why, for a language with no font on this client", function()
 	before_boot(function(M)
 		on(M)
 		M.missingFonts["Fonts\\2002.TTF"], M.missingFonts["Fonts\\2002B.TTF"] = true, true
+		-- ADR 0035: Korean also has the addon's own Noto Sans KR, which must not load either
+		M.missingFonts["Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSansKR-Regular.ttf"] = true
 	end)
 
 	it("says it on the row of the language, under its English name", function()

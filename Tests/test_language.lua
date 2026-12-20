@@ -152,7 +152,9 @@ local function extra(languages)
 		end)
 	end
 end
-local KOREAN_FONTS = { "Fonts\\2002.TTF", "Fonts\\2002B.TTF" }
+-- the game's Korean files and, since ADR 0035, the addon's own Noto Sans KR
+local KOREAN_FONTS = { "Fonts\\2002.TTF", "Fonts\\2002B.TTF",
+	"Interface\\AddOns\\AzerothThreatwarden\\Media\\Fonts\\NotoSansKR-Regular.ttf" }
 local function noKoreanFont(M)
 	for _, path in ipairs(KOREAN_FONTS) do M.missingFonts[path] = true end
 end

@@ -586,6 +586,12 @@ function Widgets.CopyArea(parent, opts)
 
 	function f:SetText(text)
 		self.text = text or ""
+		-- a name in another script has its own font (ADR 0035); the whole text is read, once
+		local obj = Theme.TextFont("MonoSmall", self.text, #self.text)
+		if obj and self.edit.nameFont ~= obj then
+			self.edit.nameFont = obj
+			self.edit:SetFontObject(obj)
+		end
 		self.edit:SetText(self.text)
 		self.edit:SetCursorPosition(0)
 		self.scroll:SetVerticalScroll(0)

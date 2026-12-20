@@ -324,7 +324,7 @@ local function paintRow(view, row, h)
 	end
 	for i = #badges + 1, #row.pills do row.pills[i]:Hide() end
 	row.mob:SetPoint("RIGHT", right, "LEFT", -8, 0)
-	row.mob:SetText(values.mob.text)
+	Theme.SetNameText(row.mob, values.mob.text)
 	Theme.Fill(row.selected, "secondary-container", chosen and 1 or 0)
 	Theme.Fill(row.accent, "accent", chosen and 1 or 0)
 end
@@ -361,7 +361,7 @@ local function paintMetric(row, report, c)
 	local info = CATEGORY[c.category] or CATEGORY.unknown
 	row.label:SetText(L[ns.Report.METRIC_KEYS[c.key]])
 	row.marker:Set(L[info.key], info.token)
-	row.value:SetText(ns.Report.CellText(report, c))
+	row.value:SetText(ns.Report.CellText(report, c))   -- a number or a time: never a name
 	Theme.Text(row.value, c.status == "ok" and "text-2" or "text-3")
 	row.tip = Reports.CellTooltip(report, c)
 	row:Show()
@@ -462,26 +462,26 @@ local function paintLoss(view, card, report, loss, why)
 	if card.loss == loss and card.report == report then return end    -- the same words: nothing to write again
 	card.loss, card.report = loss, report
 	local AggroLoss = ns.AggroLoss
-	card.title:SetText(AggroLoss.Title(report, loss))
-	card.headline:SetText(AggroLoss.Headline(report, loss))
+	Theme.SetNameText(card.title, AggroLoss.Title(report, loss))
+	Theme.SetNameText(card.headline, AggroLoss.Headline(report, loss))
 	local note = AggroLoss.OutcomeNote(report, loss)
-	card.note:SetText(note or "")
+	card.note:SetText(note or "")   -- (the note and the window take no report: no name in them)
 	card.note:SetShown(note ~= nil)
 	card.window:SetText(AggroLoss.WindowText(report, loss))
 	for i, r in ipairs(AggroLoss.Rows(report, loss)) do
 		local row = card.rows[i]
 		row.cell = r
 		local info = CATEGORY[r.category] or CATEGORY.unknown
-		row.label:SetText(r.label)
+		Theme.SetNameText(row.label, r.label)
 		row.marker:Set(L[info.key], info.token)
-		row.value:SetText(r.text)
+		Theme.SetNameText(row.value, r.text)
 		Theme.Text(row.value, (r.status == "ok" and not r.dim) and "text-2" or "text-3")
 		row.tip = AggroLoss.Tooltip(report, loss, r)
 		row:Show()
 	end
 	local notes = AggroLoss.Notes(report, loss)
-	card.cause:SetText(notes[1])
-	card.relative:SetText(notes[2] or "")
+	Theme.SetNameText(card.cause, notes[1])
+	Theme.SetNameText(card.relative, notes[2] or "")
 	card.relative:SetShown(notes[2] ~= nil)
 end
 
@@ -577,12 +577,12 @@ end
 local function paintUnit(card, report, u)
 	local name = u.me and L.UNIT_YOU or ns.Report.UnitName(report, u.index)
 	card.unit = u
-	card.name:SetText(name)
+	Theme.SetNameText(card.name, name)
 	local sub = {}
 	if u.me then sub[#sub + 1] = ns.Report.UnitName(report, u.index) end
 	if ROLE_KEY[u.role or ""] then sub[#sub + 1] = L[ROLE_KEY[u.role]] end
 	if u.pet then sub[#sub + 1] = L.REPORTS_PET end
-	card.sub:SetText(concat(sub, " · "))
+	Theme.SetNameText(card.sub, concat(sub, " · "))
 	card.sub:SetShown(#sub > 0)
 	local whole = u.status ~= "ok"
 	card.note:SetShown(whole)
@@ -734,12 +734,12 @@ local function paintReport(view)
 	local report = view.data
 	local h = headerOf(view, view.selected)
 	local mob = report and report.rows.mob
-	head.title:SetText(mob and ns.Report.CellText(report, mob) or h and rowValues(h).mob.text or L.REPORT_UNKNOWN)
+	Theme.SetNameText(head.title, mob and ns.Report.CellText(report, mob) or h and rowValues(h).mob.text or L.REPORT_UNKNOWN)
 	local started, zone = report and report.started, report and report.zone
 	if not report and h then started, zone = h.started, h.zone end
 	head.meta:SetText(dateText(started) .. " · " .. zoneText(zone))
 	local lines = report and ns.Report.Headlines(report) or {}
-	head.headlines:SetText(concat(lines, "\n"))
+	Theme.SetNameText(head.headlines, concat(lines, "\n"))
 	head.headlines:SetShown(#lines > 0)
 	local message = view.problem and L[BUILD_ERROR[view.problem] or "REPORTS_FAILED"]
 		or (not report and L.REPORT_BUILDING) or nil

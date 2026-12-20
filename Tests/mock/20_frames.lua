@@ -304,6 +304,12 @@ function Mock.TextWidth(text)
 end
 function Widget:GetStringWidth()
 	local text = self._text or ""
+	if Mock.realWidths and type(text) == "string" then
+		-- the real advance widths of the addon's own fonts (Tests/mock/21_font_metrics.lua); the game's keep the flat model
+		local font = self._font or (self._fontObject and self._fontObject._font)
+		local real = font and Mock.FontWidth(font[1], font[2], text)
+		if real then return real end
+	end
 	if type(text) ~= "string" or not text:find("[\128-\255]") then return #text * 6 end   -- a secret raises, as before
 	return Mock.TextWidth(text)
 end
@@ -419,7 +425,8 @@ function Mock.TypeInto(edit, text)
 	runScript(edit, "OnTextChanged", true)
 end
 
--- Fonts: CreateFont(name) gives a font object that remembers SetFont; Mock.missingFonts[path] = true makes SetFont fail.
+-- Fonts: CreateFont(name) gives a font object that remembers SetFont (and answers nothing, below); Mock.missingFonts[path] = true
+-- makes the SetFont of a FontString answer false and the one of an object ignore the file.
 Mock.missingFonts = {}
 Mock.missingTextures = {}      -- path or fileID -> true: Texture:SetTexture answers false
 -- STANDARD_TEXT_FONT and UNIT_NAME_FONT (interface globals, not in the dump) are the files of the client's language, as
@@ -438,8 +445,16 @@ function Mock.ApplyClientFonts()
 end
 STANDARD_TEXT_FONT, UNIT_NAME_FONT = "Fonts\\FRIZQT__.TTF", "Fonts\\FRIZQT__.TTF"
 UISpecialFrames = {}
+-- As the dump has it (api.json, SimpleFontAPI): the SetFont of a FONT OBJECT answers NOTHING, while that of a FontString
+-- or an EditBox answers `success` (SimpleFontStringAPI, SimpleEditBoxAPI). A file that is not there changes nothing. The
+-- mock used to answer true for every widget, which hid that testing the answer of an object fails in the client for
+-- every file (the owner's /atw debug: 25 font objects out of 25 in the game's font).
+local function fontObjectSetFont(self, path, size, flags)
+	if Mock.missingFonts[path] then return end
+	self._font = { path, size, flags }
+end
 function CreateFont(name)
-	local font = setmetatable({ _name = name }, { __index = Widget })
+	local font = setmetatable({ _name = name, SetFont = fontObjectSetFont }, { __index = Widget })
 	if name then _G[name] = font end
 	return font
 end

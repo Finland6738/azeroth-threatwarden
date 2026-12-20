@@ -601,13 +601,12 @@ local function label(self, kind, font, token, str, x, y, width, point)
 	end
 	pool.used = i
 	self.work = self.work + 1
-	fs:SetFontObject(Theme.Font(font))
 	Theme.Text(fs, token)
 	fs.kind, fs.token = kind, token
 	fs:SetJustifyH(point == "TOPRIGHT" and "RIGHT" or point == "TOP" and "CENTER" or "LEFT")
 	fs:SetWordWrap(false)
 	fs:SetWidth(0)
-	fs:SetText(str)
+	Theme.SetNameText(fs, str, font)   -- the font of the role, or the one of the script of a name in it (ADR 0035)
 	if width then fs:SetWidth(width) end
 	fs:ClearAllPoints()
 	fs:SetPoint(point or "TOPLEFT", self, "TOPLEFT", x, -y)
@@ -1165,7 +1164,7 @@ local function drawOnce(self, bucket)
 		self.note:ClearAllPoints()
 		self.note:SetPoint("TOPLEFT", self, "TOPLEFT", left, -(top + 4))
 		self.note:SetWidth(plot)
-		self.note:SetText(Timeline.OutcomeText(model) or "")
+		Theme.SetNameText(self.note, Timeline.OutcomeText(model) or "")
 		self.note:Show()
 		chartHeight = max(chartHeight, (self.note:GetStringHeight() or 14) + 8)
 		g.height = chartHeight

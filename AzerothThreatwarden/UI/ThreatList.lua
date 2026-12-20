@@ -482,6 +482,15 @@ local function setText(self, fs, text)
 	end
 end
 
+-- The same for a text that holds a name of a unit: the font follows the script of the text (ADR 0035).
+local function setName(self, fs, text)
+	if fs.shownText ~= text then
+		fs.shownText = text
+		Theme.SetNameText(fs, text)
+		self.writes = self.writes + 1
+	end
+end
+
 local function ink(fs, token)
 	if fs.token ~= token then
 		fs.token = token
@@ -733,7 +742,7 @@ local function fillRow(view, w, row)
 		w.badge:SetState(id)
 		w.badge:SetWidth(c.badge)
 	end
-	setText(view, w.name, unitLabel(rec))
+	setName(view, w.name, unitLabel(rec))
 	if w.classFile ~= rec.classFile then
 		w.classFile = rec.classFile
 		local color = classColor(rec.classFile)
@@ -888,7 +897,7 @@ local function drawHeader(view, situation)
 		view.mob:SetPoint("TOPLEFT", view.header, "TOPLEFT", pinWidth + room, -1)
 	end
 	if view.mob.shownText ~= title or view.mobLayout ~= view.layoutVersion then
-		setText(view, view.mob, title)
+		setName(view, view.mob, title)
 		-- as wide as its text (the kind sits right after it), cut when it does not fit
 		view.mobLayout = view.layoutVersion
 		view.mob:SetWidth(0)
@@ -912,7 +921,7 @@ local function drawHeader(view, situation)
 	show(view.tank, tank ~= nil)
 	-- "words only": the line already says "Tank: …", so the mark has no word of its own here
 	show(view.tankIcon, fight and State.tank ~= nil and view.marks ~= "text")
-	if tank then setText(view, view.tank, tank) end
+	if tank then setName(view, view.tank, tank) end
 
 	local margin, marginWhy = nil, nil
 	if own then margin, marginWhy = ownMargin(own) end

@@ -2,7 +2,9 @@
 
 - Status: Accepted (owner's decision of 2026-12-09 to translate the interface into every feasible language, written in
   M19.1; amends point 1 and point 2 of [ADR 0009](0009-interface-and-documentation-languages.md) for the interface;
-  to verify in the game: probe P18)
+  to verify in the game: probe P18; **amended by [ADR 0035](0035-the-font-of-a-name-follows-the-text-and-korean-and-chinese-are-bundled.md)
+  on 2026-12-20**: the font of a name follows the text, and Noto Sans KR and SC are bundled, which replaces the game's
+  font for `hans` and `hangul` in point 2 and the rejection of Chinese and Korean in the alternatives)
 - Date: 2026-12-09
 
 ## Context

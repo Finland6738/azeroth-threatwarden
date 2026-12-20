@@ -1412,17 +1412,23 @@ describe("the scripts and their fonts (LOC-05, LOC-06)", function()
 			elGR = { "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Regular.ttf" },
 			ukUA = { "NotoSans-Regular.ttf", "NotoSans-SemiBold.ttf", "NotoSans-Regular.ttf" },
 			jaJP = { "NotoSansJP-Regular.ttf", "NotoSansJP-SemiBold.ttf", "NotoSansJP-Regular.ttf" },
-			zhCN = { "ARKai_T.ttf", "ARKai_C.ttf", "ARKai_T.ttf" },
+			-- ADR 0035: on a Latin client the bundled Noto Sans SC / KR (one weight for every role) come before the game's
+			zhCN = { "NotoSansSC-Regular.ttf", "NotoSansSC-Regular.ttf", "NotoSansSC-Regular.ttf" },
 			zhTW = { "blei00d.TTF", "bHEI01B.TTF", "blei00d.TTF" },
-			koKR = { "2002.TTF", "2002B.TTF", "2002.TTF" },
+			koKR = { "NotoSansKR-Regular.ttf", "NotoSansKR-Regular.ttf", "NotoSansKR-Regular.ttf" },
 		}
 		for code, files in pairs(expected) do
 			use(code)
 			eq(Th().fontScript, Th().ScriptOf(code), code)
 			deepEq({ file("Body"), file("Display"), file("Mono") }, files, code)
-			eq(file("RowMono"), (files[1]:gsub("Regular", "Medium"):gsub("JP%-Medium", "JP-Regular")), code)
+			local mono = files[1]:gsub("Regular", "Medium"):gsub("JP%-Medium", "JP-Regular")
+			if files[1]:find("NotoSansKR") or files[1]:find("NotoSansSC") then mono = files[1] end
+			eq(file("RowMono"), mono, code)
 		end
-		eq(Th().fontStatus.Body, "game", "the Korean font is the game's")
+		use("zhTW")
+		eq(Th().fontStatus.Body, "game", "the traditional Chinese font is the game's alone")
+		use("koKR")
+		eq(Th().fontStatus.Body, "addon", "the Korean font is the bundled one on a Latin client")
 		use("jaJP")
 		eq(Th().fontStatus.Body, "addon")
 	end)
@@ -1462,9 +1468,18 @@ describe("the scripts and their fonts (LOC-05, LOC-06)", function()
 		Mock.missingFonts["Fonts\\2002.TTF"] = true
 		truthy(Th().LanguageUsable("koKR"), "known already")
 		Th().ForgetScripts()
+		-- ADR 0035: the bundled Noto Sans KR is the candidate after the game's file, so Korean can still be drawn
+		truthy(Th().LanguageUsable("koKR"))
+		Mock.missingFonts[Mock.ns.Assets.fonts.notoKR.path] = true
+		Th().ForgetScripts()
 		local ok, why = Th().LanguageUsable("koKR")
 		falsy(ok); eq(why, "LANGUAGE_NO_FONT")
 		truthy(Th().LanguageUsable("zhCN"))
+		Mock.missingFonts[Mock.ns.Assets.fonts.notoSC.path] = true
+		Mock.missingFonts["Fonts\\ARKai_T.ttf"] = true
+		Th().ForgetScripts()
+		falsy(Th().LanguageUsable("zhCN"))
+		truthy(Th().LanguageUsable("zhTW"), "the game's traditional font loads")
 	end)
 end)
 

@@ -70,12 +70,14 @@ Each language has a **script**, and the addon draws it with a font that has its 
 | Latin | English, Italian, German, French, Spanish, Portuguese, Polish, Czech, Hungarian, Turkish, Indonesian, Dutch, Swedish, Danish, Norwegian, Finnish | the addon's own fonts; the window titles in Outfit SemiBold where Orbitron lacks a letter |
 | Latin (Romanian), Vietnamese, Greek, Cyrillic | Romanian, Vietnamese, Greek, Russian, Ukrainian | Noto Sans, shipped with the addon |
 | Japanese | Japanese | Noto Sans JP, shipped with the addon and cut to the characters of `jaJP.lua` |
-| Chinese, Korean | Chinese (simplified and traditional), Korean | the game's own font; not selectable where the game does not load it |
+| Chinese, Korean | Chinese (simplified and traditional), Korean | the game's own font on a client of that language; Noto Sans SC (simplified Chinese) and Noto Sans KR (Korean), shipped with the addon, on any other client; traditional Chinese keeps the game's font alone and is not selectable where the game does not load it |
 
 A Latin language needs nothing more than its file. A language of another script also has one row in the table of
 `AzerothThreatwarden/UI/Theme.lua` (`Theme.SCRIPT_OF`), already there for the languages above. Names the game gives
 (mobs, players) come in the language of the game client: an English interface on a Russian, Chinese or Korean client
-is drawn with that client's script, so those names are readable.
+is drawn with that client's script, so those names are readable. The **name** of a player, pet or mob, wherever the
+addon shows it, is drawn with the font of **its own** script, whatever the language of the interface or of the client:
+a Korean or Russian name in the bars of an English interface on an English client is readable too.
 
 Write Vietnamese in precomposed letters, Romanian with `ș ț` (comma below, never `ş ţ`), and every capital letter in
 the file itself: the addon never changes the case of a translated text (the Turkish `i` would go wrong: write

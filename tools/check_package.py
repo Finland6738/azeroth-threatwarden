@@ -53,7 +53,8 @@ REQUIRED_MEDIA = ["Media/" + n + ".tga" for n in (
 REQUIRED_MEDIA += ["Media/Fonts/" + n for n in (
     "JetBrainsMono-Medium.ttf", "JetBrainsMono-OFL.txt", "JetBrainsMono-Regular.ttf",
     "Orbitron-Bold.ttf", "Orbitron-OFL.txt", "Outfit-Medium.ttf",
-    "Outfit-OFL.txt", "Outfit-Regular.ttf", "Outfit-SemiBold.ttf")]
+    "Outfit-OFL.txt", "Outfit-Regular.ttf", "Outfit-SemiBold.ttf", "NotoSansKR-OFL.txt", "NotoSansKR-Regular.ttf",
+    "NotoSansSC-OFL.txt", "NotoSansSC-Regular.ttf")]
 LICENSE_FIRST_LINE = "GNU GENERAL PUBLIC LICENSE"
 ADDON = "AzerothThreatwarden"
 MODULES = ["AzerothThreatwarden_Plateswarden", "AzerothThreatwarden_Vigilwarden"]   # folders next to the addon (ADR 0026)

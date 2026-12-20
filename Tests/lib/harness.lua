@@ -31,6 +31,13 @@ local H = {
 	validEvents = cfg.events,
 	traceback = debug.traceback,
 	os = os,
+	realWidths = cfg.realWidths == true,
+	-- the bytes of a file of the repository ("AzerothThreatwarden/Media/Fonts/Outfit-Medium.ttf"), nil when it is not there
+	readFile = function(path)
+		local ok, data = pcall(cfg.readfile, cfg.root .. "/" .. path)
+		if ok then return data end
+		return nil
+	end,
 }
 
 local E, Mock = {}, {}

@@ -178,7 +178,7 @@ function Strip:PlaceTool(free, right)
 		local label = self.toolName
 		if self.toolText ~= name then
 			self.toolText = name
-			label:SetText(name)
+			Theme.SetNameText(label, name)
 		end
 		label:SetWidth(0)   -- measured as long as it is, then cut
 		local wanted = math.min(label:GetStringWidth(), CoachStrip.TOOL_NAME_MAX, room)
@@ -278,7 +278,7 @@ function Strip:Draw(kind, text, state, category, confidence)
 	end
 	if self.shownText ~= text then
 		self.shownText = text
-		self.text:SetText(text)
+		Theme.SetNameText(self.text, text)
 		self.writes = self.writes + 1
 	end
 

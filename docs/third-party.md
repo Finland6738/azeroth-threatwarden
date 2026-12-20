@@ -12,7 +12,7 @@ licence text.
 | Section | What it covers | Shipped in the package |
 |---|---|---|
 | [Libraries](#libraries-azeroththreatwardenlibs-fetched-never-committed) | Ace3, LibDataBroker, LibDBIcon | yes |
-| [Fonts](#fonts-azeroththreatwardenmediafonts) | Outfit, JetBrains Mono, Orbitron; Noto Sans and Noto Sans JP for the languages of other scripts | yes |
+| [Fonts](#fonts-azeroththreatwardenmediafonts) | Outfit, JetBrains Mono, Orbitron; Noto Sans, Noto Sans JP, Noto Sans KR and Noto Sans SC for the languages and names of other scripts | yes |
 | [Textures and icons](#textures-and-icons-azeroththreatwardenmedia) | drawn from code for this addon | yes |
 | [Logos](#logos-azeroththreatwardenmedia) | the addon's logo, the NEBULA logos | yes |
 | [Facts taken from other projects](#facts-taken-from-other-projects) | the range of some items and of the interactions (from M21.2), how a nameplate can be targeted (M21.8) | as numbers and a finding, with their source |
@@ -38,14 +38,18 @@ libraries, the copies of LibStub, CallbackHandler and LibDataBroker inside LibDB
 
 ## Fonts (`AzerothThreatwarden/Media/Fonts/`)
 
-All five families are under the **SIL Open Font License, Version 1.1**; each family's licence text ships next to it.
+All seven families are under the **SIL Open Font License, Version 1.1**; each family's licence text ships next to it.
 For the three Latin families [`tools/make_fonts.py`](../tools/make_fonts.py) copies the files byte for byte from the
 sibling repository Finland Dragon Credit Points (same owner), or from Azeroth Accord's identical copy when that folder is
 not there; the files in this repository were copied from **Finland Dragon Credit Points** (compared byte for byte with
 Azeroth Accord's: the same). The two Noto families (M19.2,
 [ADR 0029](adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)) are cut by the same tool
 with fontTools from the variable fonts of google/fonts at a pinned commit, checked against their SHA-256; their budgets
-(SPEC-09 Q116: 600 KB for Noto Sans, 800 KB for Noto Sans JP) are checked by `tools/check_addon.py`.
+(SPEC-09 Q116: 600 KB for Noto Sans, 800 KB for Noto Sans JP) are checked by `tools/check_addon.py`. The last two, Noto Sans KR
+and Noto Sans SC (ADR 0035, the owner's decision of 2026-12-20), are copied byte for byte from Azeroth Accord's
+`Media/Fonts/` (`tools/make_fonts.py --only cjk`, which refuses a file whose SHA-256 is not the recorded one); Accord's
+`tools/make_script_fonts.py` cut them from the variable fonts of google/fonts at commit `968634d` (weight 400, no
+hinting). Their budgets are 2500 KB and 2300 KB (`tools/make_fonts.py`, checked by `tools/check_addon.py`).
 
 | Files | Family and source | Changes | Licence file |
 |---|---|---|---|
@@ -54,6 +58,8 @@ with fontTools from the variable fonts of google/fonts at a pinned commit, check
 | `Orbitron-Bold.ttf` | Orbitron, <https://github.com/theleagueof/orbitron> | **whole and unmodified** (Reserved Font Name "Orbitron") | `Orbitron-OFL.txt` |
 | `NotoSans-Regular.ttf`, `NotoSans-Medium.ttf`, `NotoSans-SemiBold.ttf` | Noto Sans, <https://github.com/google/fonts> (`ofl/notosans`, commit `8b0a1d0`), from the Noto Project (notofonts/latin-greek-cyrillic) | static instances (weight 400, 500, 600; width 100) cut from the variable font, reduced to the whole Latin, Latin Extended, Vietnamese, Greek and Cyrillic blocks and the punctuation, currency and arrows; no hinting (no Reserved Font Name) | `NotoSans-OFL.txt` |
 | `NotoSansJP-Regular.ttf`, `NotoSansJP-SemiBold.ttf` | Noto Sans JP, <https://github.com/google/fonts> (`ofl/notosansjp`, commit `66a36c8`) | static instances (400, 600) cut from the variable font to ASCII, Latin-1, the kana, CJK punctuation, full-width forms and the characters of `Locales/jaJP.lua` (since M19.6: about 440 KB for the two); no hinting. Its licence reserves the name "Source" (of Source Han Sans, which it derives from), which the cut never uses | `NotoSansJP-OFL.txt` |
+| `NotoSansKR-Regular.ttf` (2.4 MB) | Noto Sans KR, <https://github.com/google/fonts> (`ofl/notosanskr`, commit `968634d`), via Azeroth Accord | one static instance (weight 400) cut from the variable font to ASCII, Latin-1 and part of Latin Extended, Cyrillic of the Russian alphabet, the Jamo, every Hangul syllable (U+AC00-D7A3) and CJK punctuation; no hinting. The licence reserves the name "Source", which the cut never uses | `NotoSansKR-OFL.txt` |
+| `NotoSansSC-Regular.ttf` (2.2 MB) | Noto Sans SC, <https://github.com/google/fonts> (`ofl/notosanssc`, commit `968634d`), via Azeroth Accord | one static instance (weight 400) cut to ASCII, Latin-1, Greek and Cyrillic of the Russian alphabet, the kana of the Chinese font, the 6763 hanzi of GB 2312 and CJK punctuation; no hinting. Same reserved name | `NotoSansSC-OFL.txt` |
 
 ## Textures and icons (`AzerothThreatwarden/Media/`)
 
