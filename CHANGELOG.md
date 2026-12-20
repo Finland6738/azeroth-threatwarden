@@ -45,6 +45,18 @@ All notable changes to this project are documented here. The format follows
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
 
+### Documentation
+
+- M25.1: the specification of **the What's new popup** ([SPEC-13](docs/specs/SPEC-13-whats-new-popup.md), milestone M25,
+  [#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275)): after an update, once for each version and account and
+  only in a quiet moment, a card with the addon's logo behind the text shows the news of the release, a summary of up to four
+  pieces and detail pages where they help, in all 25 languages. Nothing of it is built. The
+  window and its texts are a folder that the addon loads only when there is something to show
+  ([ADR 0036](docs/adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)), because it is used for a minute after an update and
+  the addon's memory after loading has a limit (5 261 of 5 400 KB in `v0.23.1`). The logo without its dark backdrop
+  (`assets/logo-news.webp`, made by `tools/make_media.py`) at 18 % keeps every text at 4.5:1 or more in the three themes, measured by
+  `tools/mockup_news.py`. Nineteen design previews (`news-*`); questions Q161–Q164. No code of the addon changed.
+
 ## [0.23.1] - 2026-12-20
 
 ### What you get

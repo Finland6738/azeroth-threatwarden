@@ -363,12 +363,12 @@ Threat is read only in combat, on named, bounded ticks of 1–10 Hz; nothing run
 
 ### How the work is run
 
-- **Specification first.** An [original specification](docs/specs/source-specification.md) and thirteen detailed
+- **Specification first.** An [original specification](docs/specs/source-specification.md) and fourteen detailed
   specification documents (in Italian) define what the addon does; open questions are tracked with a proposed answer
   in [SPEC-09](docs/specs/SPEC-09-risks-open-questions.md).
-- **Decisions on record.** [34 architecture decision records](docs/adr/README.md) say why it is built this way; a
+- **Decisions on record.** [37 architecture decision records](docs/adr/README.md) say why it is built this way; a
   changed decision gets a dated update, never a silent rewrite.
-- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-five milestones (M0–M24) into small steps, each
+- **Milestones in small steps.** The [roadmap](ROADMAP.md) splits twenty-six milestones (M0–M25) into small steps, each
   one branch and one pull request (more than 170 merged so far), squashed into a single commit and fast-forwarded onto `main`
   only after the checks pass ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - **Releases from a tag.** A tag builds the package with the BigWigs packager, checks its contents, and publishes a

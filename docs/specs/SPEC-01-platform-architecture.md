@@ -64,6 +64,9 @@ stesse regole (Compat, Theme, chiavi delle lingue, media del core). Il core funz
 `AzerothThreatwarden_Vigilwarden` (i comfort e la vicinanza, [SPEC-11 §3](SPEC-11-vigilwarden.md#3-il-modulo-vigilwarden-m203),
 [ADR 0031](../adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)). Da M20.3 un modulo può avere un
 interruttore suo in `ns.MODULE_SWITCH[cartella]`: spento, `JoinModule` lo rifiuta e `ns.moduleState[cartella]` vale `off`.
+**Prevista** (M25, [ADR 0036](../adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)): una cartella **caricata a richiesta**
+(`## LoadOnDemand: 1`), `AzerothThreatwarden_News` (nome proposto, Q161), con il popup delle novità, i suoi testi e il suo logo; il core
+ha solo `Data/WhatsNew.lua`, che decide se e quando caricarla ([SPEC-13](SPEC-13-whats-new-popup.md)).
 
 | Fonte §7 | File | Milestone |
 |---|---|---|

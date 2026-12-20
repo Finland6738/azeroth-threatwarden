@@ -375,6 +375,46 @@ nuove per le scuole (`school-*`) e i font `PoolWord`, `PoolWord28`, `PoolWord24`
 | Fine | bordo, segmenti e parola in `text-3` e `text-2`: si spegne, non diventa verde, perché finiti i colpi non vuol dire al sicuro |
 | Scuole | sette icone nostre di 16 px in `text-2`: la forma e il nome, non il colore |
 
+### 3.16 Il popup delle novità (M25)
+
+Comportamento, testi e passaggi sono in [SPEC-13](SPEC-13-whats-new-popup.md); il modello l'ha approvato il proprietario il
+2026-12-20. **Proposto, non costruito.** Nessun token nuovo. È un `Widgets.Dialog` senza velo, con due pagine: il riepilogo e il dettaglio.
+
+| Elemento | Aspetto |
+|---|---|
+| Finestra | 560 × 520 pt, alta fino a 600 se il testo lo chiede; `surface-1`, bordo `border`, raggio 12, ombra; margine interno 24; scala delle finestre, mai sotto 0,75 |
+| Logo | `logo_news_256`, 560 × 560 al centro dietro a tutto, tagliato dalla finestra, opacità **0,18** nei tre temi; nessun clic |
+| Testa del riepilogo | *AZEROTH THREATWARDEN · versione* 12 pt semibold in `accent-text`; *Novità* 28 pt semibold in `text-1`; la croce (icona 16, area 28) in `text-2` |
+| Pezzo | cerchio di 42 in `secondary-container` con l'icona (20) in `accent-text`; titolo 16 semibold in `text-1`; riga 14 in `text-2`; la freccia `chevron` (16) in `accent-text` solo con il dettaglio; 12 pt sopra e sotto, una linea `border` fra un pezzo e l'altro; sotto il puntatore `surface-3`, solo se si clicca |
+| Altre versioni | 13 pt, la parola in `text-2` e i numeri in `accent-text` |
+| Testa del dettaglio | `arrow_left` (16) e *Riepilogo* 14 semibold in `accent-text`; cerchio di 50 con l'icona (24); titolo 21 semibold in `text-1` |
+| Che cos'è | 15 pt in `text-2` |
+| Passo | cerchio di 30 con il numero, 14 semibold in `accent-text`; testo 15 pt in `text-1` |
+| Pulsante | pillola piena `accent`, testo 14 semibold in `on-accent`, margini 9 × 18 |
+| Piede | punti di 8 pt in `text-3`, quello aperto di 10 in `accent-text`; cerchi di 38 in `secondary-container` con `chevron` (specchiato per tornare indietro); all'ultima pagina la spunta `check` in un cerchio `accent` con `on-accent` |
+
+Cinque oggetti font nuovi, creati **solo** quando la cartella si carica: `NewsTitle` (28), `NewsHead` (21), `NewsText` (15), `NewsLine` (14) e
+`NewsLabel` (12); il resto usa `H1`, `H2` e `Body`. I punti chiusi del modello erano in `outline`, che sul logo scende fino a 2,1:1: sono in
+`text-3`, più piccoli di quello aperto, così non si distinguono solo dal colore.
+
+**Contrasto del testo sul logo**, misurato il 2026-12-20 su ogni pixel della texture (`python -X utf8 tools/mockup_news.py`): il testo
+sulla finestra senza logo → il pixel **peggiore** del logo al 18 %, con il suo canale alfa.
+
+| Testo | Minimo | Nebula | Warden | Aurora |
+|---|---|---|---|---|
+| `text-1` (titoli, passi) | 4,5:1 | 16,99 → **10,25** | 14,18 → **8,08** | 17,41 → **11,45** |
+| `text-2` (righe, che cos'è, croce) | 4,5:1 | 10,25 → **6,19** | 10,10 → **5,75** | 8,57 → **5,64** |
+| `accent-text` (versione, numeri, frecce) | 4,5:1 | 8,30 → **5,01** | 8,94 → **5,09** | 7,13 → **4,69** |
+| `text-3` (i punti, non testo) | 3:1 | 6,37 → 3,84 | 6,72 → 3,83 | 6,10 → 4,01 |
+| `accent-text` nei cerchi `secondary-container` | 4,5:1 | 5,48 | 5,46 | 5,01 |
+| `on-accent` su `accent` | 4,5:1 | 7,59 | 6,99 | 7,13 |
+
+Al **20 %** `accent-text` scende a 4,46 in Aurora, al 22 % sotto 4,5 in tutti e tre (4,31, 4,41, 4,24): il 18 % approvato regge, con poco margine, e un
+cambio di `accent-text` in un tema va rimisurato. Il test di M25.5 rifà il conto sulla texture che si spedisce.
+
+![Il riepilogo in Aurora (anteprima di progetto)](mockups/previews/news-summary-aurora-it.webp)
+![Il dettaglio in Warden (anteprima di progetto)](mockups/previews/news-detail-warden-it.webp)
+
 ## 4. Il tema Warden e i token di stato
 
 ### 4.1 Token del tema Warden
@@ -657,7 +697,7 @@ pomello o con il riempimento del segmento. L'eccezione è scritta, con il valore
 
 | Elemento | Dove |
 |---|---|
-| Logo dell'addon (`assets/logo-source.webp`, lo scudo runico) | barra del titolo (18 pt nella compatta, 24 pt nella ampia), pulsante della minimappa, voce dell'Addon Compartment (`## IconTexture`), pagina Info; texture `logo_256` e `logo_64` generate da `tools/make_media.py` (M1.6); attenuato al 20 % dietro il testo della scheda Monitor vuota |
+| Logo dell'addon (`assets/logo-source.webp`, lo scudo runico) | barra del titolo (18 pt nella compatta, 24 pt nella ampia), pulsante della minimappa, voce dell'Addon Compartment (`## IconTexture`), pagina Info; texture `logo_256` e `logo_64` generate da `tools/make_media.py` (M1.6); attenuato al 20 % dietro il testo della scheda Monitor vuota; senza il suo sfondo scuro e al 18 % dietro il popup delle novità (§3.16, `logo_news_256`, M25) |
 | Loghi NEBULA (`assets/nebula-logo-dark.png`, `assets/nebula-logo-light.png`) | solo nei crediti (Info, M1.8): quello scuro in Nebula e Warden, quello chiaro in Aurora; usati con il permesso della gilda |
 | Crediti | *Created and designed by Finland. Made with the Italian guild NEBULA.*, repository (codice, manuale, segnalazioni) e Ko-fi (caselle da copiare), licenza GPL-3.0, `docs/third-party.md`, avviso di fan-made non affiliato a Blizzard |
 
@@ -686,6 +726,7 @@ Il nome pubblico è solo "Finland": nessun nome reale, e-mail o percorso persona
 | **M18.3** foglio e colori delle icone di chiamata, glossario, anteprima | §8 (icone) | §3.12, §4.4; [SPEC-10 §16.9](SPEC-10-nameplates.md#169-il-glossario-i-requisiti-per-m183-q102) |
 | **M21.5** pannello della vicinanza, segni, token, anteprime | §3 (righe da pool), §8 (icone) | §3.13, §4.4; [SPEC-11 §6.5](SPEC-11-vigilwarden.md#65-il-pannello-disposizione-in-punti-e-token) |
 | **M24.6** finestra dell'allarme pozza, icone delle scuole, anteprime | §3 (card), §8 (icone) | §3.15, §4.3, §4.4; [SPEC-12 §2.4](SPEC-12-cc-announcement-and-pool-alert.md#24-la-finestra-uipoolalertlua-in-vigilwarden-m246) |
+| **M25.5** finestra del popup delle novità, logo, font, anteprime | §3 (dialogo) | §3.16; [SPEC-13 §2, §8](SPEC-13-whats-new-popup.md#2-che-cosa-si-vede) |
 
 ## 7. Cosa non è verificato nel client
 

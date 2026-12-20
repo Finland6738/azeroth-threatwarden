@@ -2291,6 +2291,7 @@ KINDS = [
 import mockup_vigil  # noqa: E402 - Vigilwarden's planned parts (M21.1); it draws plates of this file
 import mockup_notices  # noqa: E402 - the crowd control announcement and the pool alert (M24)
 import mockup_features  # noqa: E402 - the Features page of Settings (M23)
+import mockup_news  # noqa: E402 - the What's new popup (M25, proposed)
 SCENES = []
 for _lang in ("enUS", "itIT"):
     for _kind, _fn, _en, _it in KINDS:
@@ -2298,11 +2299,12 @@ for _lang in ("enUS", "itIT"):
             _name = f"{_kind}-{_theme}" + ("-it" if _lang == "itIT" else "")
             _caption = f"{_en if _lang == 'enUS' else _it} ({THEME_NAMES[_theme]})"
             SCENES.append((_name, _caption, (lambda f=_fn, t=_theme: f(t)), _lang, _theme))
-    for _kind, _fn, _themes, _en, _it in MONITOR_KINDS + FOCUS_KINDS + COACH_KINDS + REPORT_KINDS + REPLAY_KINDS + ANALYTICS_KINDS + PLATE_KINDS + mockup_vigil.VIGIL_KINDS + mockup_notices.NOTICE_KINDS + mockup_features.FEATURE_KINDS:
+    for _kind, _fn, _themes, _en, _it in MONITOR_KINDS + FOCUS_KINDS + COACH_KINDS + REPORT_KINDS + REPLAY_KINDS + ANALYTICS_KINDS + PLATE_KINDS + mockup_vigil.VIGIL_KINDS + mockup_notices.NOTICE_KINDS + mockup_features.FEATURE_KINDS + mockup_news.NEWS_KINDS:
         for _theme in _themes:
             _name = f"{_kind}-{_theme}" + ("-it" if _lang == "itIT" else "")
             _caption = f"{_en if _lang == 'enUS' else _it} ({THEME_NAMES[_theme]})"
             SCENES.append((_name, _caption, (lambda f=_fn, t=_theme: f(t)), _lang, _theme))
+SCENES += mockup_news.entries()
 
 # the contact sheet of each shipped language (M19.9, tools/mockup_languages.py): last, it builds on the scenes above
 import mockup_languages  # noqa: E402

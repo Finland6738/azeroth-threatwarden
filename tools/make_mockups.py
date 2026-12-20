@@ -42,7 +42,7 @@ def scene_parts(scene):
     """The style of a scene's theme and its block: the stage and the strip, W x (H + STRIP)."""
     import mockup_lib as lib
     name, caption, build, lang, theme = scene
-    sheet = name.startswith("language-")
+    sheet = lang not in STRIPS or name.startswith("language-")   # a language with a font and a strip of its own
     if sheet:
         import mockup_languages
         label, text = mockup_languages.strip(lang)
@@ -107,13 +107,13 @@ def to_webp(png, webp, index=0):
 
 GROUPS = [("Overview", "overview-"), ("The threat monitor", "monitor-"), ("Dungeon Focus", "focus-"), ("Alerts and Coach", ("coach-", "alert-")),
           ("Reports", ("reports-", "report-values-", "report-state-", "report-unknown-", "report-aggro-")),
-          ("Timeline and replay", ("replay-", "report-timeline-")), ("Analytics and export", ("analytics-", "report-analytics-", "export-")), ("Plateswarden", "plates-"), ("Call icons", "call-"), ("Vigilwarden", "vigil-"), ("The window", "window-"), ("Settings", "settings-"), ("Info and credits", "about-"), ("Languages", "language-")]
+          ("Timeline and replay", ("replay-", "report-timeline-")), ("Analytics and export", ("analytics-", "report-analytics-", "export-")), ("Plateswarden", "plates-"), ("Call icons", "call-"), ("Vigilwarden", "vigil-"), ("The window", "window-"), ("Settings", "settings-"), ("Info and credits", "about-"), ("What's new popup", "news-"), ("Languages", "language-")]
 
 
 def index_text(scenes):
     lines = ["# Interface previews", "",
              "An overview, the threat monitor, the Dungeon Focus, the alerts and the Coach (with class-aware and tactical advice), the reports, the timeline and the replay, Analytics and the export, the Plateswarden nameplates, the call icons, the parts of Vigilwarden, the window, the Settings page "
-             "and the Info page of Azeroth Threatwarden, in English and Italian, and one contact sheet for each interface language "
+             "and the Info page of Azeroth Threatwarden, the What's new popup (proposed), in English and Italian, and one contact sheet for each interface language "
              "(players and mobs are invented).", "",
              "> **Design previews, not screenshots.** Drawn from the addon's layout, colours (`UI/Theme.lua`) and texts "
              "(`Locales/`), with original art only (CSS shapes, the addon's logo and icon sheets, the NEBULA logos "

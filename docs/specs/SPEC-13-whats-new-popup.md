@@ -1,0 +1,367 @@
+# SPEC-13: Il popup delle novità
+
+- Stato: **Bozza** (2026-12-20), scritta in **M25.1**. Solo documenti e immagini: nulla è costruito, nulla è provato nel
+  gioco.
+- Origine: richiesta del proprietario del 2026-12-20, issue
+  [#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275). Le sue decisioni
+  ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D73) sono in §0 e non si riaprono; ciò che resta da
+  chiedergli è in [SPEC-09 Q161–Q164](SPEC-09-risks-open-questions.md), rischio R28.
+- Milestone: [M25](../roadmap/M25-whats-new.md). Aspetto, misure e contrasto: [ui-style §3.16](ui-style.md#316-il-popup-delle-novità-m25).
+- ADR: [0036](../adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md) (la cartella caricata a richiesta),
+  [0001](../adr/0001-local-only-addon-no-network.md), [0003](../adr/0003-data-reliability-categories.md),
+  [0009](../adr/0009-interface-and-documentation-languages.md), [0026](../adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md),
+  [0029](../adr/0029-each-interface-language-draws-with-a-font-that-covers-its-script.md),
+  [0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md).
+- **Fonti**, consultate il 2026-12-20: il **dump** delle API (mai copiato); la proposta di Azeroth Accord (la sua SPEC-04 §11,
+  anch'essa mai costruita), da cui il nostro popup si allontana di proposito: prima un riepilogo e poi i dettagli, il logo
+  senza il suo sfondo scuro.
+
+![Il riepilogo dopo un aggiornamento (anteprima di progetto)](mockups/previews/news-summary-nebula-it.webp)
+![Il dettaglio di un pezzo (anteprima di progetto)](mockups/previews/news-detail-nebula-it.webp)
+
+## 0. Che cosa ha deciso il proprietario
+
+1. Testi in **tutte le 25 lingue** a ogni versione.
+2. **Prima un riepilogo** con al più quattro pezzi, **poi una pagina di dettaglio** per pezzo, solo dove serve, come una piccola
+   guida: che cos'è, due o tre passi, un pulsante che apre l'impostazione.
+3. Una **cartella a parte**, caricata solo quando c'è qualcosa da mostrare o quando si apre a mano.
+4. L'aspetto del modello: il logo dell'addon dietro il testo al **18 %**, solo scudo, fumo e rune.
+5. Una volta per **versione e account**; mai in combattimento, in un'istanza, sopra altre finestre o alla prima
+   installazione; si riapre da *Info*; un interruttore lo spegne; restano le **tre** versioni più recenti.
+
+Tutto il resto di questo documento è la proposta dello step.
+
+## 1. Regole
+
+- **WN-01** MUST: il popup si apre da solo **al più una volta** per versione e per account, qualunque cosa succeda dopo
+  (`/reload`, Esc, un combattimento che lo chiude). La versione è segnata vista **quando la finestra è sullo schermo**, non prima.
+- **WN-02** MUST: non si apre mai da solo in combattimento, in un'istanza o campo di battaglia, durante un filmato, con
+  l'interfaccia nascosta, sopra un'altra finestra, nella demo o alla prima installazione (§3).
+- **WN-03** MUST: quando non c'è nulla da mostrare la cartella **non si carica**: nessun frame, nessun evento, nessun
+  ascoltatore, nessun tick rimasto; al login due letture di Config e al più tre della lista degli addon (§7).
+- **WN-04** MUST: solo testi nostri, spediti con l'addon. Nessuna rete, nessun messaggio, nulla in chat (ADR 0001).
+- **WN-05** MUST: non legge **nessuna unità**, quindi nessun valore segreto, e non mostra dati del gioco. Un testo che parla di una
+  funzione rispetta le categorie di [ADR 0003](../adr/0003-data-reliability-categories.md): se la funzione dà un'ipotesi il
+  testo lo dice, se è facoltativa dice che è spenta, e mai promette un effetto non provato nel gioco.
+- **WN-06** MUST: **nessun tasto preso**. Esc lo chiude; frecce, Invio, Tab, lettere e rotella restano al gioco.
+- **WN-07** MUST: il popup non cambia **nessuna** impostazione. Il pulsante di un dettaglio porta all'impostazione, non la tocca.
+- **WN-08** MUST: un combattimento che comincia **chiude** il popup. Non torna da solo: la versione è già vista.
+- **WN-09** MUST: una versione non può uscire senza la sua voce in tutte le lingue (§5.4). Una versione che non ha nulla da dire
+  al giocatore lo dichiara con una voce senza pezzi.
+- **WN-10** SHOULD: se la cartella manca, è tolta, non si carica o è di un'altra versione, il giocatore non vede nulla da
+  solo; lo legge dove lo cerca: in *Info* e in `/atw debug` (§6.3).
+
+## 2. Che cosa si vede
+
+### 2.1 Il riepilogo
+
+In alto il nome dell'addon con la versione, il titolo *Novità* e la croce. Sotto, **da uno a quattro pezzi**: un'icona, un
+titolo breve, una riga. Un pezzo con il dettaglio ha una freccia a destra e **tutta la riga si clicca**; uno senza dettaglio
+non ha freccia, non si illumina sotto il puntatore e non si clicca.
+
+Sotto i pezzi, **solo se ce ne sono**, una riga piccola con le altre versioni di questa apertura: ogni numero si clicca e apre il
+riepilogo di quella versione. La parola davanti è:
+
+- ***Versioni saltate:*** se il popup si è aperto da solo, si conosce l'ultima versione vista e sullo schermo c'è la più nuova;
+- ***Altre versioni:*** in ogni altro caso: aperto a mano, sul riepilogo di una versione più vecchia, o quando non si sa che cosa
+  il giocatore avesse prima (§4.2): dire *saltate* sarebbe inventato.
+
+In basso a sinistra i **punti**: uno per il riepilogo e uno per ogni dettaglio della versione sullo schermo; a destra le frecce.
+Una versione senza dettagli non ha punti né frecce: solo la spunta che chiude.
+
+![Una versione senza dettagli (anteprima di progetto)](mockups/previews/news-plain-nebula-it.webp)
+![Le versioni saltate (anteprima di progetto)](mockups/previews/news-skipped-nebula-it.webp)
+
+### 2.2 Il dettaglio
+
+In alto *← Riepilogo* e la croce. Poi l'icona e il titolo del pezzo, **che cos'è** in una o due frasi, **due o tre passi**
+numerati e, se il pezzo parla di un'impostazione, il pulsante ***Apri l'impostazione***.
+
+### 2.3 Stati e passaggi
+
+Lo stato della finestra è una coppia: la versione *v* e la pagina *p* (0 è il riepilogo, 1…n i dettagli nell'ordine dei pezzi).
+
+| Da | Azione | A |
+|---|---|---|
+| chiusa | apertura automatica | la versione più nuova da mostrare (§4.2), pagina 0 |
+| chiusa | *Novità* in *Info* | la versione più nuova con pezzi, pagina 0 |
+| riepilogo | clic su un pezzo con il dettaglio | *v*, il suo dettaglio |
+| riepilogo | clic su un'altra versione | quella versione, pagina 0 |
+| qualunque tranne l'ultima | freccia avanti | *v*, *p* + 1 |
+| un dettaglio | freccia indietro | *v*, *p* − 1 (dal primo dettaglio il riepilogo) |
+| un dettaglio | *← Riepilogo* | *v*, pagina 0 |
+| l'ultima pagina | la spunta, al posto della freccia avanti | chiusa |
+| qualunque | croce, Esc, inizio di un combattimento, il gioco che chiude le finestre | chiusa |
+| un dettaglio | *Apri l'impostazione* | chiusa, e le Impostazioni aperte sulla card |
+
+Le frecce e i punti restano **dentro la versione** sullo schermo: non passano a un'altra. La pagina non si ricorda: ogni
+apertura comincia dal riepilogo. I punti non si cliccano (10 pt sono troppo piccoli): le frecce e le righe fanno lo stesso.
+
+### 2.4 La finestra
+
+Un `Widgets.Dialog` **senza velo** (`veil = false`, come `/atw debug` e l'esportazione), al centro e trascinabile: il gioco dietro
+resta visibile e cliccabile, perché una finestra che si apre da sola non deve prendersi lo schermo
+([Q164](SPEC-09-risks-open-questions.md)). Nome `AzerothThreatwardenNews`, solo per Esc (`Compat.CloseOnEscape`, ARC-04). Il posto non
+si salva. Segue la scala delle finestre (`char.ui.scale`) ma non scende sotto **0,75** e non esce dallo schermo:
+`min(max(scala, 0,75), spazio disponibile)`. Le misure sono in [ui-style §3.16](ui-style.md#316-il-popup-delle-novità-m25).
+
+![La scala più piccola (anteprima di progetto)](mockups/previews/news-smallest-nebula-it.webp)
+
+## 3. Quando si apre da solo, e ogni motivo per aspettare
+
+### 3.1 La domanda al login
+
+Una volta, a `PLAYER_LOGIN` (`ns.OnEnable`), in quest'ordine; la prima risposta *no* finisce tutto e nulla resta registrato:
+
+| # | Domanda | Se no |
+|---|---|---|
+| 1 | l'interruttore `news` di `Core/Features.lua` e quello del giocatore (§4.3) sono accesi? | nulla, **non si scrive** nemmeno la versione vista |
+| 2 | la versione in uso è un numero (non la copia di sviluppo `@project-version@`)? | nulla |
+| 3 | l'account si può scrivere (non in sola lettura, DAT-21)? | nulla: non potendo ricordare, tornerebbe a ogni login |
+| 4 | è un account che aveva già l'addon? | **prima installazione**: la versione in uso è segnata vista, nulla si apre |
+| 5 | la versione in uso è più alta di quella vista? | nulla (anche chi torna indietro di versione: il valore non si abbassa) |
+| 6 | la cartella c'è e ha la stessa versione dell'addon (§6.2)? | nulla, **non segnata**: quando la cartella torna a posto il popup arriva |
+| 7 | la cartella ha una versione con dei pezzi più nuova di quella vista (`X-News-Latest`, §6.2)? | la versione in uso è segnata vista, senza caricare nulla |
+
+Solo dopo sette *sì* parte il tick `news` dello `Scheduler` (1 Hz).
+
+### 3.2 Il momento tranquillo
+
+A ogni tick si cerca il **primo** motivo per aspettare di questa tabella. Dopo **10 s** dal login, quando per **3 tick di fila** non ce
+n'è nessuno, il tick si ferma, la cartella si carica e nel fotogramma seguente la finestra si apre. Dopo **5 minuti**
+senza un momento tranquillo il tick si ferma e tutto è rimandato al prossimo login o `/reload`: la versione **non** è segnata vista.
+
+| Motivo | Come si sa | Se non si sa |
+|---|---|---|
+| combattimento | lo stato di `Core/Init.lua` e `Compat.InCombatLockdown()` | si aspetta |
+| istanza, campo di battaglia, arena | `Compat.InstanceType()` diverso da `none` | si aspetta |
+| filmato | `InCinematic()`, `IsInCinematicScene()` | come se non ci fosse |
+| interfaccia nascosta (Alt-Z) | `UIParent:IsShown()` falso: senza questo la versione sarebbe segnata vista senza che nessuno l'abbia vista | si aspetta |
+| una finestra del gioco | `GetUIPanel` per i posti `left`, `center`, `right`, `doublewide`, `fullscreen` (mercante, posta, banca, asta, missioni, personaggio…), e se esistono e sono mostrati `WorldMapFrame`, `GameMenuFrame`, `SettingsPanel` | come se non ci fosse, e `/atw debug` lo dice |
+| una finestra nostra | *Settings*, il replay, l'esportazione, `/atw debug` | — |
+| la demo | `Demo.IsActive()` | — |
+
+La finestra del Monitor, quella dei mob, la striscia e le targhe **non** contano: sono sovrapposizioni che molti tengono sempre
+aperte, e con loro il popup non si aprirebbe mai. Le finestre di altri addon non si possono riconoscere: il popup si
+trascina e non copre lo schermo.
+
+## 4. Che cosa si ricorda
+
+### 4.1 La chiave
+
+| Percorso | Tipo | Predefinito | Uso |
+|---|---|---|---|
+| `account.newsSeen` | testo, `""` o `N.N.N` | `""` | l'ultima versione le cui novità sono state mostrate, o date per viste |
+| `account.settings.features.news` | booleano | `true` | l'interruttore del giocatore (§4.3), non nei profili |
+
+`newsSeen` sta **fuori** da `settings`: *Reset settings* e i profili non la toccano, o il popup tornerebbe. Un valore di altra
+forma torna a `""` (segnato fra i problemi corretti): al più il popup si rivede una volta. Nessun dato personale.
+
+**Nessuno schema nuovo** (resta 9): sono solo chiavi nuove, come per [SPEC-02 §3.26](SPEC-02-data-model-storage.md#326-le-chiavi-delle-funzioni-m23), e uno
+schema 10 metterebbe in sola lettura chi torna alla versione prima (DAT-21) senza proteggere nulla. La migrazione è
+quindi quella dei predefiniti, e il test la prova dai dati degli schemi 9, 8 e 7, caricati due volte (DAT-20).
+
+### 4.2 Che cosa si mostra
+
+Le versioni si confrontano come numeri (`major`, `minor`, `patch`), senza la `v` e senza il suffisso di una pre-release:
+`v0.24.0-rc.1` conta come `0.24.0`.
+
+| Dati salvati | Al login | Versioni offerte |
+|---|---|---|
+| nessuno (`Config.found.account == "none"`) | prima installazione: vista = in uso, nulla si apre | — |
+| senza `newsSeen`, o `""` | chi aggiorna da una versione **senza** il popup: si apre | tutte quelle tenute con dei pezzi, la più nuova prima; *Altre versioni* |
+| `newsSeen` più bassa | si apre se fra le tenute ce n'è una con pezzi più nuova della vista | quelle più nuove della vista; *Versioni saltate* |
+| `newsSeen` uguale o più alta | nulla | — |
+| a mano, da *Info* | — | tutte quelle tenute con dei pezzi; *Altre versioni* |
+
+Più di tre versioni saltate: si offrono solo le tre tenute e **non si dice** che ne mancano; il resto è nel changelog. Una versione dei dati
+più alta di quella in uso si ignora.
+
+### 4.3 L'interruttore
+
+Una riga nella pagina *Funzioni* ([SPEC-03 §8](SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23)), la quarantesima: `id` `news`, in una card
+nuova in fondo, *L'addon* (`FEATURES_ADDON`), nome `FEATURE_NEWS` (*Novità dopo un aggiornamento*), chiave `features.news`, interruttore dello
+sviluppatore `news`, nessun modulo, acceso in una nuova installazione. Non ha `module`: la cartella a richiesta non è mai
+caricata al login, e l'interruttore deve potersi usare lo stesso.
+
+Spento: nessuna lettura, nessun tick, nessuna cartella, e la versione vista **non si aggiorna** (FT-03). Riacceso, al prossimo login si
+vedono le novità non ancora viste. Il pulsante in *Info* funziona anche da spento: l'ha chiesto il giocatore.
+
+## 5. I testi e i dati
+
+### 5.1 Dove
+
+Tutto nella cartella a richiesta: `Data/Releases.lua` (la struttura) e `Locales/<lingua>.lua`, 25 file. Nel core restano
+solo quattro chiavi: il pulsante di *Info*, il nome e la nota dell'interruttore, il titolo della sua card; più le frasi di §6.3, che
+servono proprio quando la cartella non si carica e riusano quelle dei moduli dove ci sono.
+
+```lua
+-- newest first, at most three
+News.RELEASES = {
+	{ version = "0.24.1", items = {} },                                                 -- nothing to say: no popup
+	{ version = "0.24.0", items = {
+		{ id = "POOL", icon = "school-fire", steps = 3, open = "settings:vigil" },  -- with a detail
+		{ id = "NAMES", icon = "user" },                                            -- without
+	} },
+}
+```
+
+Le chiavi dei testi si ricavano da versione e `id`: `N0_24_0_POOL_T` (titolo), `_L` (riga), `_W` (che cos'è), `_1`, `_2`, `_3` (passi).
+Le parole della finestra (*Novità*, *Riepilogo*, *Versioni saltate:*, *Altre versioni:*, *Apri l'impostazione*, i quattro
+tooltip) sono negli stessi file.
+
+I file di lingua registrano una **funzione**, come quelli del core (LOC-11): si costruiscono solo l'inglese e la lingua
+attiva, le altre si lasciano andare. Un testo che manca è in inglese. Le lingue tradotte da un'IA portano il segno di oggi:
+la riga `machine` in testa al file e la nota della card *Lingua*.
+
+### 5.2 Le lunghezze
+
+In caratteri; un carattere largo (cinese, giapponese, coreano) conta **due**. Misurate con i font veri e il greco, la lingua più
+larga delle 25 (in media 1,33 volte l'inglese, il 95° percentile 1,75):
+
+| Testo | Inglese | Altre lingue | Nella finestra |
+|---|---|---|---|
+| titolo del pezzo | 34 | 48 | una riga nel riepilogo, al più due nel dettaglio |
+| riga del pezzo | 60 | 90 | una riga in inglese, al più due |
+| che cos'è | 140 | 210 | al più tre righe |
+| passo | 64 | 96 | al più due righe |
+
+![La lingua più lunga, il greco (anteprima di progetto)](mockups/previews/news-longest.webp)
+
+La finestra è alta 520 pt e cresce con il testo fino a **600**. Con quattro pezzi in greco lunghi quanto questi limiti ne chiede
+**527** nel riepilogo e **548** nel dettaglio (misurato in un browser con i font dell'addon). Il conto per ogni lingua lo fa
+`tools/check_fonts.py` con le larghezze dei font (M25.4), non il numero dei caratteri.
+
+### 5.3 Come si scrivono
+
+Per un giocatore, non per uno sviluppatore: che cosa cambia **per lui**, nei nomi che vede nell'addon
+([glossario](../translations/glossary.md)). Niente numeri di step, file o API; nessuna promessa su ciò che non è provato nel
+gioco. Un dettaglio solo dove c'è qualcosa da fare o da capire. Le icone sono quelle del foglio `icons`, nessuna nuova.
+
+### 5.4 Che cosa viene rifiutato
+
+Uno strumento nuovo, `tools/check_news.py`, chiamato da `tools/check_docs.py` con i suoi casi finti, e un test Lua che carica la cartella:
+
+| Regola | `check_docs.py` | `release_notes.py --promote` | `test_news_data.lua` |
+|---|---|---|---|
+| l'ultima versione rilasciata del changelog ha una voce (da quella che accende il popup in poi) | ✔ | ✔ si ferma e dice che cosa scrivere | |
+| ogni versione dei dati è nel changelog, tranne una più nuova di tutte (il rilascio che si sta preparando) | ✔ | | |
+| da zero a quattro pezzi, al più tre versioni, dalla più nuova, nessuna doppia | ✔ | ✔ | ✔ |
+| ogni testo in **tutte** le 25 lingue; nessuna chiave in più, nessuna vuota | ✔ | ✔ | ✔ |
+| le lunghezze di §5.2; nessun `\|`, `%` o a capo in un testo | ✔ | | ✔ |
+| un dettaglio ha *che cos'è* e due o tre passi; l'icona è nel foglio; `open` è una destinazione di §5.5 | ✔ | | ✔ (la apre davvero) |
+| `X-News-Latest` è la versione più nuova **con** dei pezzi (`none` se non ce ne sono) | ✔ | ✔ | ✔ |
+| ogni carattere ha un font (`check_fonts.py`, LOC-07), e il testo sta nella finestra | ✔ | | |
+
+`--promote` non scrive i testi: li scrive chi prepara la versione, prima di promuovere il changelog. `docs/RELEASING.md` riceve
+il passo: scrivere la voce nuova in 25 lingue, togliere la quarta, aggiornare `X-News-Latest`.
+
+### 5.5 Dove porta il pulsante
+
+`open` vale `features` (la pagina *Funzioni*) o `settings:<card>`, con le card che la vista già tiene per nome: `profile`, `combat`,
+`monitor`, `focus`, `heatmap`, `plates`, `vigil`, `alerts`, `signals`, `announce`, `advice`, `recording`. Si apre con
+`View.ShowCard(nome)`, che generalizza `View.ShowCombatView` (apre la finestra, scorre fino alla card). Se la card oggi non c'è
+(un modulo tolto, una funzione spenta) si apre la pagina *Funzioni*, che dice perché.
+
+## 6. La cartella caricata a richiesta
+
+### 6.1 Com'è fatta
+
+`AzerothThreatwarden_News/` (nome proposto, [Q161](SPEC-09-risks-open-questions.md)), accanto alle altre: `Module.lua` (entra con `JoinModule`, ADR 0026),
+`Data/Releases.lua`, `Locales/`, `UI/News.lua` (la finestra), `Media/logo_news_256.tga`. Il TOC ha la stessa interfaccia e la stessa
+versione del core, `## LoadOnDemand: 1`, `## Dependencies: AzerothThreatwarden`, `## X-News-Latest: 0.24.0`, **nessuna**
+SavedVariables. Colori, font, widget e icone sono del core. Nel core c'è solo `Data/WhatsNew.lua`: le domande di §3, il
+caricamento, la versione vista; nessun frame.
+
+### 6.2 Le funzioni del gioco
+
+Tutte in `Core/Compat.lua`, guardate, con la firma del dump (sistema `C_AddOns`, salvo dove è scritto):
+
+| Funzione | Per che cosa |
+|---|---|
+| `C_AddOns.GetAddOnMetadata(name, variable)` → `value` | **senza caricarla**: la `Version` della cartella, da confrontare con quella del core, e `X-News-Latest` |
+| `C_AddOns.LoadAddOn(name)` → `loaded`, `value` (tutti e due possono mancare) | caricarla; `value` è il motivo quando non riesce |
+| `InCinematic()`, `IsInCinematicScene()`, `GetUIPanel(key)` (globali) | il momento tranquillo (§3.2); della terza il dump dice solo che esiste |
+
+**Mai** chiamate: `EnableAddOn`, `DisableAddOn`, `SaveAddOns`, `LoadAddOn` su un'altra cartella. Chi ha tolto la spunta l'ha scelto.
+
+### 6.3 Quando non va
+
+| Caso | Come si vede | Da solo | In *Info*, al clic |
+|---|---|---|---|
+| spunta tolta nella lista AddOns | `LoadAddOn` risponde `DISABLED` | nulla, non segnata vista | *Attiva «Azeroth Threatwarden: News» nella lista AddOns del gioco, poi /reload.* |
+| cartella assente | nessun metadato `Version` | nulla, non segnata | *Manca la cartella … : installa di nuovo l'addon.* |
+| cartella di **un'altra versione** | `Version` diversa da quella del core, prima di caricarla; o `JoinModule` che la rifiuta (l'interfaccia col core) | nulla, non segnata | *La cartella … è di un'altra versione: installa di nuovo l'addon.* |
+| non si carica (un altro motivo, un errore, la funzione che manca) | il motivo, o l'errore catturato | nulla, non segnata | *Le novità non si possono aprire ora.* |
+| in combattimento | — | si aspetta | *Dopo lo scontro.* |
+
+Ogni tentativo è uno solo per sessione: dopo un fallimento non si riprova fino al prossimo login o `/reload`, e nulla va in
+chat. `/atw debug` ha una sezione *News*, solo con l'interruttore acceso: versione in uso, vista, della cartella, `X-News-Latest`,
+lo stato, il motivo per cui si aspetta, i secondi passati. Nessun nome, nessuna zona.
+
+### 6.4 In *Info*
+
+Nella prima card, sotto la versione, il pulsante ***Novità*** (`WHATS_NEW`). Al clic carica la cartella se serve e apre il popup; se non
+riesce, la frase di §6.3 compare sotto il pulsante. La pagina non chiede nulla al gioco finché non si clicca. Nessun
+comando nuovo.
+
+## 7. Il costo
+
+| Che cosa | Limite |
+|---|---|
+| nulla da mostrare | nessun frame, evento, ascoltatore o tick rimasto; al login al più **5 000** istruzioni |
+| un tick mentre si aspetta | al più **2 000** istruzioni e 0 byte, al più 300 tick, solo quando c'è qualcosa da mostrare |
+| caricare la cartella; costruire e aprire la finestra | due fotogrammi diversi, ognuno ≤ 1 000 000 di istruzioni (ARC-07) |
+| cambiare pagina | al più 50 000 istruzioni; gli stessi frame riusati |
+| **memoria al caricamento** | entro i **5 400 KB** di oggi, che **non si alzano** |
+| memoria della cartella caricata, con la finestra | misurata in M25.5, limite 1,3 volte il misurato (regola di M8.6) |
+| chiusa la finestra | nascosta, nessun tick; l'ascoltatore di `COMBAT_STARTED` esce alla prima riga. La memoria torna al prossimo `/reload`: il client non scarica un addon |
+
+**La memoria oggi basta.** Misurato il 2026-12-20 sulla `v0.23.1` (`ee831cd`) con `Tests/long/test_memory.lua`: **5 261 KB**,
+139 di margine. Un prototipo poi buttato del controllore pesa 7 KB e le funzioni di Compat altri 2: circa **5 270**, ancora
+senza le frasi, le chiavi e il pulsante. Prima della `v0.23.1` i KB erano 5 393 e il popup non ci stava; il risparmio più grande, i 3 844 codici
+di `Data/Session.lua` costruiti tutti insieme alla prima registrazione e non al caricamento, è **già uscito** con la `v0.23.1`.
+
+Resta un risparmio piccolo, per M25.2: `since` e `probe` del catalogo di `Core/Compat.lua` (130 voci) spostati nei commenti,
+perché solo un test li legge: circa **−21 KB**, misurati su una copia di `56288af`. Il test li legge dal testo del file. Il popup
+non ne ha bisogno per starci: è margine per dopo. Obiettivo di M25.2: al più **5 245 KB** dopo il caricamento, con i budget di
+[SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86) com'erano; gli step dopo tengono
+il totale sotto 5 400.
+
+## 8. Il logo e l'accessibilità
+
+La figura è `logo_news_256` (256 × 256, 256 KB), fatta da `tools/make_media.py` (`news_logo`) da `assets/logo-source.webp`: lo scudo
+intero, il fumo, le rune e le scintille secondo la loro luce, lo sfondo scuro tolto con il canale alfa, il bordo che svanisce
+dopo il 72 % del raggio. Già oggi lo strumento ne scrive una copia in `assets/logo-news.webp`, usata dalle anteprime. A 512 pixel
+la differenza al 18 % quasi non si vede e il file pesa quattro volte tanto.
+
+- **Contrasto**: ogni testo ha almeno **4,5:1** sul pixel peggiore del logo nei tre temi; la tabella misurata è in
+  [ui-style §3.16](ui-style.md#316-il-popup-delle-novità-m25). Sul logo si scrive solo con `text-1`, `text-2` e `accent-text`.
+- **Daltonismo**: nessun token di stato né `ok`, `warn`, `err`: le tavolozze non cambiano nulla. Nulla si capisce solo dal
+  colore: un pezzo con il dettaglio ha la freccia, il punto aperto è più grande, l'ultima pagina ha la spunta.
+- **Tastiera**: solo Esc, per non togliere tasti al gioco da una finestra che si apre da sola (WN-06).
+- **Movimento**: l'entrata breve di `Widgets.Dialog`; con le animazioni spente compare e basta.
+- Croce, frecce e spunta hanno un tooltip (*Chiudi*, *Indietro*, *Avanti*, *Fine*) e un'area di almeno 28 pt.
+
+## 9. Test
+
+| Step | Test |
+|---|---|
+| M25.2 | `Tests/long/test_memory.lua` ≤ 5 245 KB e gli altri budget com'erano. `test_compat.lua`: ogni voce del catalogo dice ancora da quando e quale probe, letto dal file |
+| M25.3 | `test_whats_new.lua`: ogni riga di §3.1 e di §3.2 da sola e *non si sa*; i 10 s, i 3 tick, i 5 minuti; ogni riga di §4.2; `v`, pre-release, copia di sviluppo, versione più bassa; mai due volte, anche dopo `/reload`, Esc, un combattimento; segnata solo a finestra aperta; ogni riga di §6.3; mai `EnableAddOn`; con nulla da mostrare nessun frame, evento, tick, ascoltatore e nessun `LoadAddOn`; i costi di §7. `test_config.lua` (schemi 9, 8, 7, due volte; valore rovinato; *Reset settings* non lo tocca), `test_compat.lua`, `test_features.lua`, `test_feature_toggles.lua`, `test_api_boundary.lua`, `test_diagnostics.lua`. Il client finto impara `LoadOnDemand`, `LoadAddOn` e i metadati |
+| M25.4 | `test_news_data.lua` e i casi finti di `tools/check_news.py`: ogni riga di §5.4, una rotta per volta; `release_notes.py --promote` che si ferma |
+| M25.5 | `test_news_window.lua`: ogni passaggio di §2.3; un pezzo senza dettaglio non si clicca; una versione senza dettagli; *saltate* e *altre*; nessun tasto preso; chiusa da Esc e dal combattimento; la scala 0,5, 0,75, 1 e 2 e lo schermo piccolo; le 25 lingue dentro la finestra; nessun token di stato. `test_theme.lua`: il contrasto di ogni testo su ogni pixel della texture, nei tre temi |
+| M25.6 | `test_ui_about.lua` (il pulsante, ogni frase di §6.3, nulla chiesto prima del clic), `test_features_page.lua`, ogni destinazione di §5.5 aperta, e quella che manca; il test lungo dei fotogrammi |
+
+## 10. Che cosa solo il gioco può dire
+
+- Se `GetAddOnMetadata` risponde per una cartella **a richiesta non caricata**, e con `X-News-Latest`.
+- Se `LoadAddOn` carica nello stesso fotogramma, con che motivo risponde per una cartella senza spunta, e se lascia
+  *taint* (un'azione bloccata dopo).
+- Come la lista AddOns mostra la cartella, e se *Carica su richiesta* confonde.
+- Se `GetUIPanel` dice ciò che c'è sullo schermo su Forever: la mappa, il mercante, la posta, il menu di gioco.
+- Il logo: il bordo che svanisce, il 18 % su uno schermo vero, la grana della texture ingrandita nei tre temi.
+- Se 10 secondi dopo il login sono il momento giusto, e se il popup dà fastidio.
+- Esc, il trascinamento, la scala, le lingue con un altro alfabeto.
+
+Le righe vanno nella checklist di M25 (M25.7).

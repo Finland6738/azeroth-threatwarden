@@ -748,6 +748,19 @@ usano quella di oggi, nel posto di oggi. I predefiniti in `Config.FEATURE_DEFAUL
   precedente la riporta a `settings`, e non è una scelta che si perde.
 - Non si salvano: perché una funzione non si può usare, quante sono accese, a che punto è il pulsante.
 
+### 3.27 La versione delle novità e il suo interruttore (M25)
+
+Fissate in **M25.1** (2026-12-20), scritte in M25.3 ([SPEC-13 §4](SPEC-13-whats-new-popup.md#4-che-cosa-si-ricorda)).
+
+| Percorso | Tipo | Predefinito | Nei profili | Uso |
+|---|---|---|---|---|
+| `newsSeen` (dell'account, fuori da `settings`) | testo, `""` o `N.N.N` | `""` | no | l'ultima versione le cui novità sono state mostrate, o date per viste |
+| `settings.features.news` | booleano | `true` | no | il popup dopo un aggiornamento |
+
+- **Nessuno schema nuovo** (resta 9), per la ragione di §3.26. `""` vuol dire *non si sa*: chi aggiorna da una versione senza il popup. La
+  prima installazione (nulla di salvato) scrive subito la versione in uso.
+- Un valore di altra forma torna a `""`. *Reset settings* e i profili non toccano `newsSeen`. In sola lettura il popup non si apre da solo.
+
 ## 4. Sessioni registrate (schema 4, M4)
 
 Fissato in **M4.1** ([ADR 0016](../adr/0016-recordings-are-the-monitors-readings-in-compact-columns.md)). Una sessione

@@ -30,7 +30,12 @@ file belongs to a theme. All files are 32-bit uncompressed TGA with power-of-two
                              the NEBULA guild logos for the credits (assets/nebula-logo-dark.png / -light.png, used with
                              the guild's permission): 256 wide, aspect ratio kept by padding with transparency
 
+  assets/logo-news.webp      not a texture: the logo without its dark backdrop, the picture behind the What's new popup
+                             (news_logo, docs/specs/SPEC-13-whats-new-popup.md section 8). The previews draw it; M25.4
+                             saves the same picture as the texture of the popup's folder
+
 Usage: python -I -X utf8 tools/make_media.py   (needs Pillow; rewrites the files; the committed result is what ships)
+       python -I -X utf8 tools/make_media.py --news-logo   (only assets/logo-news.webp)
 The list of files and their slice margins is mirrored in AzerothThreatwarden/UI/Assets.lua, which
 tools/check_addon.py compares with the folder.
 """
@@ -45,6 +50,14 @@ OUT = os.path.join(ROOT, "AzerothThreatwarden", "Media")
 SS = 4   # supersampling
 # The square of the logo source (left, top, right, bottom) that logo_64 shows: the shield and most of the flame.
 LOGO_CROP = (112, 100, 912, 900)
+# The logo behind the What's new popup (SPEC-13 section 8): its size, the outline of the shield in points of the 1024 px
+# source (what is inside it stays whole, the dark wood too), the light a pixel needs to start to show and to show whole
+# outside it (smoke, runes and sparks), and the part of the radius after which the picture fades to nothing.
+NEWS_LOGO_SIZE = 256
+NEWS_SHIELD = [(224, 306), (512, 182), (801, 306), (790, 520), (752, 655), (680, 765), (512, 893), (350, 765),
+               (275, 655), (235, 520)]
+NEWS_LIGHT = (62, 132)
+NEWS_FADE = 0.72
 
 
 def white(mask):
@@ -622,7 +635,38 @@ def fit_width(img, width):
     return out
 
 
+def news_logo(size=NEWS_LOGO_SIZE):
+    """The addon's logo with its dark backdrop removed through the alpha channel: the shield whole, the smoke, the runes
+    and the sparks by their own light, and a round edge that fades out. An RGBA picture in its own colours."""
+    img = Image.open(os.path.join(ROOT, "assets", "logo-source.webp")).convert("RGB")
+    red, green, blue = img.split()
+    light = ImageChops.lighter(ImageChops.lighter(red, green), blue).filter(ImageFilter.GaussianBlur(1.5))
+    low, high = NEWS_LIGHT
+    alpha = light.point([round(max(0, min(1, (v - low) / (high - low))) * 255) for v in range(256)])
+    shield = Image.new("L", img.size, 0)
+    ImageDraw.Draw(shield).polygon(NEWS_SHIELD, fill=255)
+    img.putalpha(ImageChops.lighter(alpha, shield.filter(ImageFilter.GaussianBlur(5))))
+    img = img.resize((size, size), Image.LANCZOS)
+    fade, centre = Image.new("L", img.size, 0), (size - 1) / 2
+    edge = fade.load()
+    for y in range(size):
+        for x in range(size):
+            far = math.hypot(x - centre, y - centre) / (size / 2)
+            edge[x, y] = round(255 * max(0, min(1, (1 - far) / (1 - NEWS_FADE))))
+    img.putalpha(ImageChops.multiply(img.getchannel("A"), fade))
+    return img
+
+
+def save_news_logo():
+    path = os.path.join(ROOT, "assets", "logo-news.webp")
+    news_logo().save(path, "WEBP", lossless=True, exact=True, method=6)
+    return path
+
+
 def main():
+    if "--news-logo" in sys.argv[1:]:
+        print(os.path.relpath(save_news_logo(), ROOT))
+        return 0
     os.makedirs(OUT, exist_ok=True)
     made = []
     for r in (4, 8, 12, 18):
@@ -647,6 +691,7 @@ def main():
     for theme in ("dark", "light"):
         made.append(save(fit_width(Image.open(os.path.join(ROOT, "assets", f"nebula-logo-{theme}.png")), 256),
                          f"nebula_{theme}_256"))
+    made.append(save_news_logo())
     total = 0
     for p in made:
         n = os.path.getsize(p)

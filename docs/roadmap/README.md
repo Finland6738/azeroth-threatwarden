@@ -32,6 +32,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M22** | [M22-vigilwarden-direction-and-group.md](M22-vigilwarden-direction-and-group.md) | Vigilwarden direction and group, **feasibility first** (done, M22.1): a hint when a mob near its aggro radius is behind the camera (a hypothesis; left, right and ahead are not feasible) and the band of group members (probe P20) | 5 + R | `v0.22.0` |
 | **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: a *Features* page in Settings with one on/off switch for each of the 39 player-facing features; off means no events and no cost; nothing optional turns itself on | 8 + R | `v0.23.0` |
 | **M24** | [M24-cc-announcement-and-pool-alert.md](M24-cc-announcement-and-pool-alert.md) | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers (off by default), and Vigilwarden's alert of a ground pool, a hypothesis in a window the player places | 7, no R | `v0.23.0` (with M23) |
+| **M25** | [M25-whats-new.md](M25-whats-new.md) | The *What's new* popup (specified, M25.1): after an update, once and in a quiet moment, the news of the release in a summary with detail pages, in 25 languages, in a folder loaded only when there is something to show | 7 + R | to decide ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md)) |
 
 ```mermaid
 flowchart LR
@@ -44,6 +45,13 @@ flowchart LR
   M19 --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M24[M24 CC announcement and pool alert] --> M23[M23 Feature switches]
   M23 --> CHECKS[In-game checks on v0.23.0] --> V1F
 ```
+
+**2026-12-20 (M25 specified):** the owner asked for a popup with the news of each release
+([#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275), SPEC-00 D73). It is **M25**
+([SPEC-13](../specs/SPEC-13-whats-new-popup.md), [ADR 0036](../adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)). Its place
+before or after `v1.0.0` is [SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md), so it is not in the drawing above; its steps can be
+built with the switch `news` off. The popup fits in the memory budget since
+`v0.23.1`; M25.2 is a small further saving.
 
 **2026-12-15 (M23 specified):** M23.1 changed the plan of M23 after reading the code and measuring
 ([ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)): a page instead of a card, each key where it
