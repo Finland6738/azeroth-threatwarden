@@ -56,3 +56,11 @@ M23.1 read the code and measured a prototype:
 - Adding an *optional* function never changes anything for a player who updates.
 - Not verified in the game: the cost of a mostly-off addon, the plates turned on and off in a fight, the keyboard.
 - Detailed design: [SPEC-03 §8](../specs/SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23) (Italian).
+
+## Update (2026-12-21, M25.6): the fortieth row
+
+The list has a fortieth row, `news` (*What's new after an update*, key `features.news`, no module), in a last card *The addon*
+([ADR 0036](0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)). Its developer's switch `news` is off, and a row marked `unseen` is not
+shown while its switch is off (`FeatureToggles.Shown`): the page has 39 rows in seven cards, `/atw debug` counts 39 and the button
+*Turn on all but the optional* does not write its key, until M25.R turns the switch on. Unlike the other rows it takes effect at the next login, not at
+once, because the popup never opens in the middle of a session.

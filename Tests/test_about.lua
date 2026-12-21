@@ -124,3 +124,111 @@ describe("the credits of Plateswarden's techniques (ADR 0025, M14.7)", function(
 		contains(text, "Plater")
 	end)
 end)
+
+-- The What's new button (M25.6, SPEC-13 §4.3, §6.3, §6.4).
+describe("the What's new button of the Info page", function()
+	local MODULE = "AzerothThreatwarden_News"
+	local function client(setup)
+		return function(M)
+			M.features = { news = true }
+			if setup then setup(M) end
+		end
+	end
+	local function calls() return (Mock.addonCalls.LoadAddOn or 0) + (Mock.addonCalls.GetAddOnMetadata or 0) end
+	local function click(info)
+		info.news:Click()
+		Mock.Advance(0.5, 0.05)
+	end
+	-- The sentence under the button: nil while it says nothing.
+	local function line(info) return info.newsLine:IsShown() and info.newsLine:GetText() or nil end
+
+	it("is not there with the developer's switch off: no button, no line, and nothing asked of the game", function()
+		boot(function(M) M.features = { news = false } end)
+		local before = calls()
+		local info = open()
+		isNil(info.news)
+		isNil(info.newsLine)
+		eq(calls() - before, 1, "only the page's own question: the version of the addon")
+	end)
+
+	it("sits in the first card, under the version, and asks the game nothing before the click", function()
+		boot(client())
+		local before = calls()
+		local info = open()
+		truthy(info.news)
+		eq(info.news:GetLabel(), "What's new")
+		eq(info.news:GetParent(), info.cards[1])
+		eq(info.cards[1].items[2].region, info.news, "right after the logo, the name and the version")
+		falsy(info.newsLine:IsShown())
+		eq(calls() - before, 1, "the page asks nothing more than the version of the addon")
+		eq(Mock.addonCalls.LoadAddOn, nil)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("opens the popup, and clears the line", function()
+		boot(client())
+		local info = open()
+		click(info)
+		local News = Mock.moduleNs[MODULE]
+		truthy(News and News.frame and News.frame:IsVisible())
+		eq(Mock.addonCalls.LoadAddOn, 1)
+		falsy(info.newsLine:IsShown())
+		eq(#Mock.errors, 0)
+	end)
+
+	it("works with the player's own switch off, and writes nothing", function()
+		boot(client(function(M) M.saved = { AzerothThreatwardenDB = { schema = 9, newsSeen = "0.23.0",
+			settings = { features = { news = false } } } } end))
+		local info = open()
+		click(info)
+		truthy(Mock.moduleNs[MODULE].frame:IsVisible())
+		eq(AzerothThreatwardenDB.newsSeen, "0.23.0")
+	end)
+
+	-- Each of the sentences of SPEC-13 §6.3; the first column is the answer of WhatsNew.Open.
+	local CASES = {
+		{ "disabled", function(M) M.addons = { [MODULE] = false } end, "Tick \"Azeroth Threatwarden: News\" in the game's AddOns list, then type /reload." },
+		{ "missing", function(M) M.toc = { [MODULE] = false } end, "The folder \"Azeroth Threatwarden: News\" is missing: install the addon again." },
+		{ "version", function(M) M.toc = { [MODULE] = { Version = "v0.1.0" } } end,
+			"\"Azeroth Threatwarden: News\" comes from another version of Azeroth Threatwarden. Install the folders of the same version, then type /reload." },
+		{ "failed", function(M) M.world.loadAnswer = "INTERFACE_VERSION" end, "The news cannot be opened now." },
+		{ "failed", function(M) M.world.loadAnswer = "error" end, "The news cannot be opened now." },
+	}
+	for _, case in ipairs(CASES) do
+		it("says why when it fails: " .. case[1] .. " (" .. case[3]:sub(1, 24) .. "...)", function()
+			boot(client(function(M)
+				M.toc = { AzerothThreatwarden = { Version = "v0.24.0" }, [MODULE] = { Version = "v0.24.0" } }
+				case[2](M)
+			end))
+			local info = open()
+			click(info)
+			eq(line(info), case[3])
+			falsy(Mock.moduleNs[MODULE] and Mock.moduleNs[MODULE].frame and Mock.moduleNs[MODULE].frame:IsVisible())
+			eq(#Mock.errors, 0)
+		end)
+	end
+
+	it("says after combat in a fight, and opens after it, the sentence gone", function()
+		boot(client())
+		local info = open()
+		AzerothThreatwarden.inCombat = true
+		click(info)
+		eq(line(info), "After combat.")
+		eq(Mock.addonCalls.LoadAddOn, nil, "nothing is loaded in a fight")
+		AzerothThreatwarden.inCombat = false
+		click(info)
+		isNil(line(info))
+		truthy(Mock.moduleNs[MODULE].frame:IsVisible())
+	end)
+
+	it("tells every sentence in the language of the player", function()
+		boot(client(function(M) M.player.locale = "itIT" end))
+		local About = AzerothThreatwarden.About
+		eq(About.NewsWhy("combat"), "Dopo lo scontro.")
+		eq(About.NewsWhy("disabled"), "Attiva \"Azeroth Threatwarden: News\" nella lista AddOns del gioco, poi scrivi /reload.")
+		eq(About.NewsWhy("missing"), "Manca la cartella \"Azeroth Threatwarden: News\": installa di nuovo l'addon.")
+		eq(About.NewsWhy("failed"), "Le novità non si possono aprire ora.")
+		isNil(About.NewsWhy("loading"), "a second click while it loads says nothing")
+		eq(open().news:GetLabel(), "Novità")
+	end)
+end)

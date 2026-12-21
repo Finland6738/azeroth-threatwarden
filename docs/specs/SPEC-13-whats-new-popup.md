@@ -2,7 +2,8 @@
 
 - Stato: **Bozza** (2026-12-20), scritta in **M25.1**. Costruiti in **M25.3** (2026-12-21), con l'interruttore `news` spento e la
   cartella fuori dal pacchetto, chi decide (§3, §4) e il caricamento (§6); in **M25.4** (2026-12-21) i dati: le tre versioni,
-  i testi in 25 lingue e i controlli di §5; in **M25.5** (2026-12-21) la finestra (§2, §8, §7); *Info* è M25.6. Nulla è provato nel gioco.
+  i testi in 25 lingue e i controlli di §5; in **M25.5** (2026-12-21) la finestra (§2, §8, §7); in **M25.6** (2026-12-21) il pulsante di *Info*, la quarantesima riga della
+  pagina *Funzioni* e `View.ShowCard` (§4.3, §5.5, §6.4), sempre con l'interruttore `news` spento. Nulla è provato nel gioco.
 - Origine: richiesta del proprietario del 2026-12-20, issue
   [#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275). Le sue decisioni
   ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D73) sono in §0 e non si riaprono; ciò che resta da
@@ -204,13 +205,21 @@ caricata al login, e l'interruttore deve potersi usare lo stesso.
 Spento: nessuna lettura, nessun tick, nessuna cartella, e la versione vista **non si aggiorna** (FT-03). Riacceso, al prossimo login si
 vedono le novità non ancora viste. Il pulsante in *Info* funziona anche da spento: l'ha chiesto il giocatore.
 
+**Costruito in M25.6**: la riga è in `FeatureToggles.LIST` con `unseen = true` e la card in `UI/FeaturesPage.lua`, e **finché l'interruttore dello
+sviluppatore `news` è spento il giocatore non vede né la riga, né la card, né il pulsante di *Info*** (come la card dell'annuncio con
+`ccannounce`): `FeatureToggles.Shown(riga)` dice no, e la pagina, il conteggio di `/atw debug` e il pulsante *Accendi tutto…* la lasciano fuori. Con
+l'interruttore acceso sono 40 righe in otto card; `NO_ROW.news` non c'è più.
+
 ## 5. I testi e i dati
 
 ### 5.1 Dove
 
 Tutto nella cartella a richiesta: `Data/Releases.lua` (la struttura) e `Locales/<lingua>.lua`, 25 file. Nel core restano
-solo quattro chiavi: il pulsante di *Info*, il nome e la nota dell'interruttore, il titolo della sua card; più le frasi di §6.3, che
-servono proprio quando la cartella non si carica e riusano quelle dei moduli dove ci sono.
+solo otto chiavi (M25.6): il pulsante di *Info* (`WHATS_NEW`), il nome e la nota dell'interruttore (`FEATURE_NEWS`, `FEATURE_NEWS_NOTE`), il titolo
+della sua card (`FEATURES_ADDON`); più le frasi di §6.3, che servono proprio quando la cartella non si carica: `NEWS_WHY_DISABLED`,
+`NEWS_WHY_MISSING`, `NEWS_WHY_FAILED`, `NEWS_WHY_COMBAT`, e per la cartella di un'altra versione `CMD_VW_VERSION`, già del core (la frase di
+Plateswarden dice *Install both folders*, quella di Vigilwarden *Install the folders*, che vale per ogni cartella; le due di *non attivo* nominano il
+modulo e non servono). `WHATS_NEW` ha il testo di `NEWS_TITLE` di ogni lingua.
 
 ```lua
 -- newest first, at most three
@@ -293,7 +302,7 @@ le altezze delle due pagine sono la somma che fa la finestra (`layoutSummary`, `
 **518 pt** (tedesco, greco, francese), e il test della finestra, con il client finto che spezza i testi con le larghezze vere dei font, trova gli stessi 518. Misurato sui dati veri: il titolo più largo
 è il greco, 365 pt su 428. `test_news_data.lua` carica la cartella come il client e legge ciò che ha registrato (versioni, chiavi, lunghezze,
 parole vietate, i segni, la ricerca con ripiego sull'inglese, `News.Offer` sui dati veri); la destinazione `open` si controlla
-contro le card che `UI/Settings.lua` costruisce, e si **apre** in M25.6 (`View.ShowCard`).
+contro le card che `UI/Settings.lua` costruisce, e si **apre** dal M25.6 con `View.ShowCard`.
 
 ### 5.5 Dove porta il pulsante
 
@@ -301,6 +310,10 @@ contro le card che `UI/Settings.lua` costruisce, e si **apre** in M25.6 (`View.S
 `monitor`, `focus`, `heatmap`, `plates`, `vigil`, `alerts`, `signals`, `announce`, `advice`, `recording`. Si apre con
 `View.ShowCard(nome)`, che generalizza `View.ShowCombatView` (apre la finestra, scorre fino alla card). Se la card oggi non c'è
 (un modulo tolto, una funzione spenta) si apre la pagina *Funzioni*, che dice perché.
+
+**Costruito in M25.6**: `View.ShowCard(nome)` in `UI/Settings.lua` apre la finestra sulla pagina *Impostazioni* e scorre fino a `view.settings[nome .. "Card"]`;
+risponde `false` se la card non c'è o il nome non è uno di quelli (`ShowCombatView`, il comando `/atw view`, ne è ora un caso). La finestra delle novità
+lo chiama da M25.5 se esiste, e apre *Funzioni* se risponde `false`.
 
 ## 6. La cartella caricata a richiesta
 
@@ -348,6 +361,13 @@ Nella prima card, sotto la versione, il pulsante ***Novità*** (`WHATS_NEW`). Al
 riesce, la frase di §6.3 compare sotto il pulsante. La pagina non chiede nulla al gioco finché non si clicca. Nessun
 comando nuovo.
 
+**Costruito in M25.6** in `UI/About.lua`: il pulsante (`info.news`) e la riga sotto di esso (`info.newsLine`, piccola, colore `warn`, nascosta finché non c'è
+una frase) esistono **solo con l'interruttore dello sviluppatore `news` acceso**: spento, nessun pulsante, nessuna frase e nessuna domanda al
+gioco. Il clic chiama `WhatsNew.Open(done)`; `done(ok, why)` sceglie la frase (`About.NewsWhy`): `combat` *Dopo lo scontro.*, `disabled`, `missing`,
+`version`, `failed` (anche `off`, se l'interruttore si spegne con la pagina aperta); `loading` (un secondo clic mentre carica) non dice nulla, e un
+clic che parte toglie la frase dell'ultima volta. Le frasi nominano la cartella con `WhatsNew.MODULE_TITLE`.
+
+
 ## 7. Il costo
 
 | Che cosa | Limite |
@@ -378,6 +398,12 @@ previsti, perché ci sono anche l'apertura a mano, `/atw debug` e ogni modo di f
 **5 241 KB** (5 238 prima): nessun limite toccato, nemmeno i 5 245 di M25.2. **M25.5** non ha aggiunto nulla al nucleo: i cinque font si aggiungono alla tabella di `Theme.lua` e
 si costruiscono con la sua `SetupFonts`, senza una riga di codice nuova, e restano **5 241 KB**.
 
+**Misurato in M25.6** (2026-12-21): le otto chiavi, la riga, il pulsante di *Info* e `View.ShowCard` pesano circa **6 KB**; non entravano nei 4 KB che restavano sotto
+i 5 245, e **nessun limite si è alzato**. Il risparmio vero è in `Core/Config.lua`: le 104 regole che erano una tabella ciascuna (`{ type = "boolean" }` e
+`{ type = "table", container = true }`, con quelle dei cicli dei profili e di `FEATURE_DEFAULTS`) sono due tabelle condivise (una regola si legge soltanto): circa
+**18 KB**. Dopo il caricamento, nell'intera suite lunga, **5 206 KB**, e il limite interno di `Tests/long/test_memory.lua` scende da 5 245 a **5 210**. La pagina *Funzioni* con 40 righe
+costa 440 000 istruzioni nel primo fotogramma; il clic sul pulsante 14 000.
+
 ## 8. Il logo e l'accessibilità
 
 La figura è `logo_news_256` (256 × 256, 256 KB), fatta da `tools/make_media.py` (`news_logo`) da `assets/logo-source.webp`: lo scudo
@@ -401,7 +427,7 @@ la differenza al 18 % quasi non si vede e il file pesa quattro volte tanto.
 | M25.3 | `test_whats_new.lua`: ogni riga di §3.1 e di §3.2 da sola e *non si sa*; i 10 s, i 3 tick, i 5 minuti; ogni riga di §4.2; `v`, pre-release, copia di sviluppo, versione più bassa; mai due volte, anche dopo `/reload`, Esc, un combattimento; segnata solo a finestra aperta; ogni riga di §6.3; mai `EnableAddOn`; con nulla da mostrare nessun frame, evento, tick, ascoltatore e nessun `LoadAddOn`; i costi di §7. `test_config.lua` (schemi 9, 8, 7, due volte; valore rovinato; *Reset settings* non lo tocca), `test_compat.lua`, `test_features.lua`, `test_feature_toggles.lua`, `test_api_boundary.lua`, `test_diagnostics.lua`. Il client finto impara `LoadOnDemand`, `LoadAddOn` e i metadati |
 | M25.4 | `test_news_data.lua` e i casi finti di `tools/check_news.py`: ogni riga di §5.4, una rotta per volta; `release_notes.py --promote` che si ferma |
 | M25.5 | `test_news_window.lua`: ogni passaggio di §2.3; un pezzo senza dettaglio non si clicca; una versione senza dettagli; *saltate* e *altre*; nessun tasto preso; chiusa da Esc e dal combattimento; la scala 0,5, 0,75, 1 e 2 e lo schermo piccolo; le 25 lingue dentro la finestra; nessun token di stato. `test_theme.lua`: il contrasto di ogni testo su ogni pixel della texture, nei tre temi |
-| M25.6 | `test_ui_about.lua` (il pulsante, ogni frase di §6.3, nulla chiesto prima del clic), `test_features_page.lua`, ogni destinazione di §5.5 aperta, e quella che manca; il test lungo dei fotogrammi |
+| M25.6 | `test_about.lua` (il pulsante, ogni frase di §6.3, nulla chiesto prima del clic, nessun pulsante con l'interruttore spento), `test_features_page.lua` e `test_feature_toggles.lua` (la quarantesima riga e la sua card; spenta, 39 righe, 7 card, il conteggio e il pulsante che accende non la toccano), `test_settings_window.lua` (`View.ShowCard`: ogni destinazione di §5.5 aperta e quella che manca), `test_locales.lua`; il test lungo dei fotogrammi (la pagina *Funzioni* con 40 righe e il pulsante di *Info*) |
 
 ## 10. Che cosa solo il gioco può dire
 

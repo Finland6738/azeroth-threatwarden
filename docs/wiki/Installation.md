@@ -38,6 +38,14 @@ What it shows: [[Plateswarden|Plateswarden]].
 Azeroth Threatwarden. Without it, untick *Azeroth Threatwarden: Vigilwarden* in the **AddOns** list, then `/reload`; or
 type `/atw vw off`. What it gives: [[Vigilwarden|Vigilwarden]].
 
+## The fourth folder: News (not available yet)
+
+`AzerothThreatwarden_News` holds the window that tells you what changed after an update, with its texts in the 25 languages.
+It is **not in the released zips yet**: a later version brings it. It is a separate addon that needs Azeroth Threatwarden,
+and the game loads it **only when there is something to show** (or when you click *What's new* on the Info page), so a
+login with nothing new leaves nothing running. Untick *Azeroth Threatwarden: News* in the **AddOns** list if you never want
+it; the button on the Info page then says how to tick it back. What it will give: [[About|About#the-whats-new-button]].
+
 ## Update
 
 Replace all three folders with the ones from the new zip. Always take them from the **same** zip: Plateswarden and

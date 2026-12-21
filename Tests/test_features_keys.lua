@@ -7,7 +7,7 @@ local ALL = { monitor = true, alerts = true, coach = true, recording = true, rep
 	aggrolost = true, timetopull = true, rolesignals = true, plates = true, preaggro = true, platethreat = true, classadvice = true,
 	tactics = true, callicons = true, coachflee = true, coachpet = true, vigilwarden = true, explain = true, cursorthreat = true,
 	alertflash = true, rangebands = true, proximity = true, restguard = true, clicktarget = true, direction = true,
-	groupdistance = true, ccannounce = true, poolalert = true, featuretoggles = true }
+	groupdistance = true, ccannounce = true, poolalert = true, featuretoggles = true, news = true }
 local function on(M) M.features = ALL end
 
 local function ATW() return AzerothThreatwarden end
@@ -66,7 +66,7 @@ describe("Tab and Shift+Tab (SPEC-03 §8.7)", function()
 			eq(view.columns, width == 900 and 2 or 1)
 			truthy(k:IsKeyboardEnabled())
 			local want = expected(f)
-			eq(#want, 40, "the button and 39 rows")
+			eq(#want, 41, "the button and 40 rows")
 			isNil(k.at, "nothing is chosen before the first Tab")
 			falsy(f.ring:IsShown())
 			for i, frame in ipairs(want) do
@@ -98,8 +98,8 @@ describe("Tab and Shift+Tab (SPEC-03 §8.7)", function()
 				if g ~= last then groups[#groups + 1] = g last = g end
 			end
 			if width == 900 then
-				-- four cards on the left, three on the right (SPEC-03 §8.7)
-				deepEq(groups, { "monitor", "coach", "announce", "recording", "mobs", "plates", "vigil" })
+				-- four cards on the left, four on the right (the addon's last) (SPEC-03 §8.7)
+				deepEq(groups, { "monitor", "coach", "announce", "recording", "mobs", "plates", "vigil", "addon" })
 			else
 				deepEq(groups, FT().GROUPS)
 			end

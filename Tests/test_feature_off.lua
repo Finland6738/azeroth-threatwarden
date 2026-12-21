@@ -1528,9 +1528,14 @@ end)
 ---------------------------------------------------------------------------------------------------------------------
 -- Every row of SPEC-03 §8.2 has its off test
 ---------------------------------------------------------------------------------------------------------------------
-describe("the 39 functions of the page", function()
+-- The popup after an update is not a thing of a fight: it asks at the login, and what it does with the player's switch off (no
+-- read, no write, no tick, and the button of *Info* still works) is the business of Tests/test_whats_new.lua.
+local ELSEWHERE = { news = true }
+
+describe("the 40 functions of the page", function()
 	it("each has a case in this file that turns it off: a new one without it fails here", function()
 		local tested = {}
+		for id in pairs(ELSEWHERE) do tested[id] = true end
 		for _, list in ipairs({ CASES, MODULE_CASES }) do
 			for _, case in ipairs(list) do
 				falsy(tested[case.id], case.id .. " once")
@@ -1542,7 +1547,7 @@ describe("the 39 functions of the page", function()
 			truthy(tested[row.id], row.id .. " has no case")
 			n = n + 1
 		end
-		eq(n, 39)
+		eq(n, 40)
 		eq(#CASES + #MODULE_CASES, 39)
 	end)
 end)

@@ -38,7 +38,8 @@ local ipairs, type = ipairs, type
 FeaturesPage.ORDER = 15      -- between Settings (10) and Info (20)
 -- The title of each card (the group ids are those of FeatureToggles.GROUPS). The announcement's has its own card's name.
 FeaturesPage.TITLES = { monitor = "FEATURES_MONITOR", coach = "FEATURES_COACH", announce = "SET_ANNOUNCE",
-	recording = "FEATURES_RECORDING", mobs = "FEATURES_MOBS", plates = "FEATURES_PLATES", vigil = "FEATURES_VIGIL" }
+	recording = "FEATURES_RECORDING", mobs = "FEATURES_MOBS", plates = "FEATURES_PLATES", vigil = "FEATURES_VIGIL",
+	addon = "FEATURES_ADDON" }
 -- The module of a card, and the sentence the Settings card of that module says when it is not loaded.
 local MODULES = {
 	plates = { module = function() return ns.Plates end, missing = "CMD_PW_MISSING", version = "CMD_PW_VERSION" },
@@ -95,7 +96,13 @@ local function buildRow(view, f, card, row)
 	return entry
 end
 
+-- A row of a function that is not out yet is not drawn (FT.Shown); a card with no row is not made (M25.6).
+local drawn = FT.Shown
+
 local function buildGroup(view, f, group)
+	local any = false
+	for _, row in ipairs(FT.LIST) do any = any or (row.group == group and drawn(row)) end
+	if not any then return nil end
 	local card = View.StackCard(f.page.frame)
 	View.CardText(card, "H2", "text-1", L[FeaturesPage.TITLES[group]], 0)
 	local info = MODULES[group]
@@ -104,7 +111,7 @@ local function buildGroup(view, f, group)
 		f.moduleLine[group] = View.CardText(card, "Body", "text-2", "", 8)
 	end
 	for _, row in ipairs(FT.LIST) do
-		if row.group == group then buildRow(view, f, card, row) end
+		if row.group == group and drawn(row) then buildRow(view, f, card, row) end
 	end
 	View.StatusLine(card)
 	card.group = group
@@ -401,8 +408,10 @@ function FeaturesPage.Build(holder, view)
 	for _, group in ipairs(FT.GROUPS) do
 		f.cards = f.cards or {}
 		local card = buildGroup(view, f, group)
-		f.cards[group] = card
-		page.cards[#page.cards + 1] = card
+		if card then
+			f.cards[group] = card
+			page.cards[#page.cards + 1] = card
+		end
 	end
 	f.intro = page.cards[1]
 	buildKeys(f, holder)

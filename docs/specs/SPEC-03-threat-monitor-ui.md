@@ -655,6 +655,12 @@ La pagina **Info** mostra logo, nome e versione, i crediti *Created and designed
 NEBULA.* con il logo NEBULA del tema (scuro in Nebula e Warden, chiaro in Aurora), le caselle da copiare con il
 repository e Ko-fi, licenza, `docs/third-party.md` e l'avviso di progetto fan. `/atw about` la apre.
 
+**Dal M25.6**, solo con l'interruttore dello sviluppatore `news` acceso, la prima card ha sotto la versione il pulsante ***Novità***
+(*What's new*, `WHATS_NEW`, [SPEC-13 §6.4](SPEC-13-whats-new-popup.md#64-in-info)): al clic apre il popup delle novità, o dice sotto il
+pulsante perché non può (§6.3 di SPEC-13: `NEWS_WHY_DISABLED`, `NEWS_WHY_MISSING`, `CMD_VW_VERSION`, `NEWS_WHY_FAILED`, `NEWS_WHY_COMBAT`).
+La pagina non chiede nulla al gioco finché non si clicca, e il pulsante funziona anche con l'impostazione del giocatore spenta. Con
+l'interruttore dello sviluppatore spento non c'è: nessun pulsante, nessuna frase, nessuna domanda.
+
 ### 5.1 Quando si mostra la finestra (Q13, M2.6)
 
 `settings.monitor.show`, proposta di [Q13](SPEC-09-risks-open-questions.md) finché il proprietario non decide:
@@ -1061,15 +1067,17 @@ M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles
 (2026-12-15) l'elenco come dati, le dodici chiavi e il lotto dei profili, in **M23.3** (2026-12-15) la pagina (§8.7), in
 **M23.4** (2026-12-15) ciò che spengono il Monitor, gli avvisi, il Coach, l'annuncio, la registrazione e gli altri mob
 ([§8.5](#85-spenta-vuol-dire-spenta)); la famiglia dei report in **M23.4b** (2026-12-16), le targhe e Vigilwarden in **M23.5**
-(2026-12-16): con questo tutte le 39 righe di §8.2 hanno la loro prova da spente. **Nulla è provato nel gioco.**
+(2026-12-16): con questo tutte le 39 righe di §8.2 hanno la loro prova da spente. La **quarantesima**, `news`, è di **M25.6** (2026-12-21):
+la riga e la sua card *L'addon* ci sono solo con l'interruttore dello sviluppatore `news` acceso, spento fino a M25.R. **Nulla è provato nel gioco.**
 
 In una riga: la finestra Impostazioni ha una terza pagina, ***Funzioni*** (*Features*), fra *Impostazioni* e *Info*, con
-**un interruttore per ognuna delle 39 funzioni** che il giocatore vede. Ventisette usano la chiave che le accende già oggi;
-dodici, che non ne avevano una, ne ricevono una nuova.
+**un interruttore per ognuna delle 39 funzioni** che il giocatore vede (40 dal M25.6, con `news`: le righe di §8.2). Ventisette usano la chiave che le accende già oggi;
+dodici, che non ne avevano una, ne ricevono una nuova (tredici con `news`, la cui chiave c'è da M25.3).
 
 ### 8.1 Principi
 
-- **FT-01** MUST: **un interruttore per ogni funzione che il giocatore vede**, di M1–M22 e di M24: le 39 righe di §8.2. Una
+- **FT-01** MUST: **un interruttore per ogni funzione che il giocatore vede**, di M1–M22 e di M24: le 39 righe di §8.2, e dal M25.6 la quarantesima, `news` (la riga ha `unseen`: finché il suo interruttore
+  dello sviluppatore è spento il giocatore non ne vede nulla, né nella pagina, né nel conteggio di `/atw debug`, né nel pulsante che accende). Una
   *funzione* è ciò che ha un interruttore dello sviluppatore o una chiave che la accende da sola; le **opzioni** di una
   funzione (la grandezza di una targa, la barra dei cast, i quattro generi di consiglio) restano nella sua card. Ciò che
   non ha una riga è in §8.4, con il perché.
@@ -1079,7 +1087,8 @@ dodici, che non ne avevano una, ne ricevono una nuova.
 - **FT-03** MUST: una funzione spenta dal giocatore non tiene registrato **nessun evento del gioco**, non ha **tick** né
   timer, non mostra **frame**, non **legge** il gioco e non **scrive** dati salvati. Un ascoltatore del Bus può restare se
   esce alla prima riga: il Bus è interno e muto quando nessuno legge. Un test per riga lo controlla.
-- **FT-04** MUST: riaccesa, torna **subito, senza `/reload`**: vale per **tutte** le 39 (letto nel codice). L'unico
+- **FT-04** MUST: riaccesa, torna **subito, senza `/reload`**: vale per **tutte** le 39 (letto nel codice); la quarantesima, `news`, agisce al **prossimo login**, perché il popup non si apre da
+  solo a metà sessione (SPEC-13 §4.3). L'unico
   `/reload` è quello del gioco per un modulo tolto dalla lista AddOns. In combattimento una cosa sola aspetta la fine
   dello scontro: i pulsanti protetti di `click` (VW-09).
 - **FT-05** MUST: **una chiave per scelta**. La pagina e la card della funzione scrivono e leggono la stessa chiave: non
@@ -1099,7 +1108,7 @@ dodici, che non ne avevano una, ne ricevono una nuova.
 ### 8.2 L'elenco
 
 Ogni percorso senza `char.` sta sotto `account.`. *Prima serve*: le funzioni da accendere prima, nell'ordine in cui si
-dicono. Dodici chiavi nuove, undici facoltative. Le stesse righe, con gli stessi nomi, sono nelle
+dicono. Dodici chiavi nuove, undici facoltative (tredici nuove con `news`, accesa). Le stesse righe, con gli stessi nomi, sono nelle
 [anteprime](mockups/previews/README.md#settings) `settings-features-*`.
 
 | # | `id` | Nome (`itIT`) e chiave di lingua | Chiave che la spegne | Salvata per | Interruttore | Modulo | Prima serve | Nuova installazione |
@@ -1150,6 +1159,8 @@ dicono. Dodici chiavi nuove, undici facoltative. Le stesse righe, con gli stessi
 | 37 | `direction` | Avviso: nemico dietro la telecamera (`VIGIL_DIRECTION`) | `settings.vigil.direction.enabled` | account | `direction` | Vigilwarden | `vigil`, `near` | spenta (*facoltativa*) |
 | 38 | `group` | Fascia di distanza dei membri del gruppo (`VIGIL_GROUP`) | `settings.vigil.group.enabled` | account | `groupdistance` | Vigilwarden | `vigil` | spenta (*facoltativa*) |
 | 39 | `pool` | Avviso: danni sotto i piedi (`VIGIL_POOL`) | `settings.vigil.pool.enabled` | account | `poolalert` | Vigilwarden | `vigil` | spenta (*facoltativa*) |
+| | | **L'addon** (`FEATURES_ADDON`, una card in fondo, M25.6) | | | | | | |
+| 40 | `news` | Novità dopo un aggiornamento (`FEATURE_NEWS`, nota `FEATURE_NEWS_NOTE`) | `settings.features.news` (**nuova** in M25.3) | account | `news` | — | — | accesa |
 
 I nomi che esistono già sono **riusati**: la stessa funzione si chiama allo stesso modo nei due posti. *Nuova
 installazione* vale anche per chi aggiorna, per le chiavi nuove: tutte accese, cioè come oggi.
@@ -1160,7 +1171,7 @@ installazione* vale anche per chi aggiorna, per le chiavi nuove: tutte accese, c
   mob, tempo al pull, pre-aggro, le due della heatmap. Otto ci sono già; le quattro chiavi nuove `features.signals`,
   `features.coachPet`, `features.coachFlee` e `features.timeToPull` entrano in `Config.PROFILE_KEYS` (gruppo `features`,
   `true` nei tre preset), perché le altre impostazioni del Coach e dei mob sono lì.
-- **Nell'account**, uguali per ogni ruolo (ventisei): le targhe, Vigilwarden, la registrazione, i report e le analisi, la
+- **Nell'account**, uguali per ogni ruolo (ventisei, ventisette con `news`): le targhe, Vigilwarden, la registrazione, i report e le analisi, la
   finestra del Monitor, la vista minima, l'annuncio. *Corregge Q142*, che le voleva tutte nei profili: targhe e Vigilwarden
   ne sono fuori per decisioni già prese (SPEC-10 §10, SPEC-02 §3.21: chi ti sta accanto vede le stesse icone, i comfort
   sono della persona) e l'annuncio non ci può entrare (ADR 0033: un cambio di ruolo non deve far scrivere agli altri).
@@ -1184,7 +1195,6 @@ di SPEC-02): lo schema sale solo quando una versione precedente rovinerebbe una 
 | Pulsante della minimappa, blocco, scala, altezza automatica | opzioni della finestra, nella card *Finestra* |
 | La demo, `/atw debug`, i comandi | partono solo quando il giocatore li chiede |
 | Le fasce di distanza (`rangebands`) | infrastruttura: non mostrano nulla (FT-10) |
-| Il popup delle novità (`news`) | **per ora**: la chiave `features.news` c'è da M25.3, la riga (la quarantesima) arriva con la sua card in M25.6 ([SPEC-13 §4.3](SPEC-13-whats-new-popup.md#43-linterruttore)) |
 | *Quando si mostra la finestra*, barra del pull e striscia *Smart* / *Sempre* | scelte fra modi, nella card *Combat view* |
 | L'avviso di fine scontro, la barra dei cast, il livello, i generi di consiglio, il suono, *anche da soli*… | opzioni di una funzione che ha la sua riga |
 
@@ -1505,7 +1515,7 @@ preme.
 [`settings-features`](mockups/previews/README.md#settings) (prima e dopo), `settings-features-top`, `-middle`, `-end` (tutta la
 pagina in due colonne, in tre pezzi) e `settings-features-off` (gli interruttori che non si possono usare).
 
-**I testi nuovi**: 69 chiavi, le 29 qui sotto, `CMD_FEATURE_OFF` e le 39 descrizioni. `{0}` è un `%s`. Dal M23.3 stanno in
+**I testi nuovi**: 69 chiavi, le 29 qui sotto, `CMD_FEATURE_OFF` e le 39 descrizioni (più tre in M25.6: `FEATURES_ADDON`, `FEATURE_NEWS`, `FEATURE_NEWS_NOTE`). `{0}` è un `%s`. Dal M23.3 stanno in
 `Locales/` (`enUS` e `itIT` scritti a mano, le altre 23 lingue tradotte a macchina e segnate come tali), e
 `tools/mockup_features.py` le legge da lì: non ha più una copia sua.
 
@@ -1592,8 +1602,8 @@ rifiutata rimette l'interruttore com'era e lo dice sulla card (*Not saved*). `WH
 **spento** qualunque cosa sia salvata; per le altre cause si vede la scelta salvata, attenuata. L'etichetta e l'interruttore
 sono attenuati a 0,45 (l'etichetta con `SetAlpha`, l'interruttore con `SetEnabled`, che lo fa già).
 
-Identificativi per `Settings.Disables` e per `UI/SettingsWhy.lua` di Vigilwarden: `feat_<id>` per ognuna delle 39 righe e
-`featuresAll` per il pulsante, in tutto **94** controlli registrati (54 + 40). Il motivo di una riga **è la frase che la riga
+Identificativi per `Settings.Disables` e per `UI/SettingsWhy.lua` di Vigilwarden: `feat_<id>` per ognuna delle 39 righe (40 con `news`) e
+`featuresAll` per il pulsante, in tutto **94** controlli registrati (54 + 40), uno in più dal M25.6 con `news`. Il motivo di una riga **è la frase che la riga
 scrive** (`FeaturesPage.Reason(id)`), non una chiave della tabella: la regola di Vigilwarden per quei controlli ha come
 primo elemento una funzione, e il tooltip dice la stessa frase. Il pulsante è disattivato solo mentre lavora (circa mezzo
 secondo): troppo poco per una spiegazione, quindi la sua regola è vuota e non ha riga. `WHY_OFF_FEATURE` (*Off in the

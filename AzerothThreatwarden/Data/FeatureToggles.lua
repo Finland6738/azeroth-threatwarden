@@ -61,12 +61,13 @@ local function noPool() return ns.PoolWatch.Reason() == "client" end
 -- The list (SPEC-03 §8.2)
 ---------------------------------------------------------------------------------------------------------------------
 -- The cards of the page, in order.
-FeatureToggles.GROUPS = { "monitor", "coach", "announce", "recording", "mobs", "plates", "vigil" }
+FeatureToggles.GROUPS = { "monitor", "coach", "announce", "recording", "mobs", "plates", "vigil", "addon" }
 
 -- path: below `account.settings.`, or from `char.` on. switch: the developer's (Core/Features.lua); `with`: another one it
 -- needs that has no row. module: the module addons that draw it. client(): the client does not offer it. needs: the
 -- functions to turn on first, in the order they are said, what those need included. labelKey: the name the function already
--- has on its card; without one it is FEATURE_<ID>, a key of the page (M23.3), like noteKey, FEATURE_<ID>_NOTE.
+-- has on its card; without one it is FEATURE_<ID>, a key of the page (M23.3), like noteKey, FEATURE_<ID>_NOTE. unseen: the
+-- player sees nothing of it while its switch is off (Shown).
 FeatureToggles.LIST = {
 	{ id = "monitor", group = "monitor", path = "features.monitor", switch = "monitor" },
 	{ id = "minimal", group = "monitor", path = "view.minimal", switch = "zeroclutter", needs = { "monitor" },
@@ -138,6 +139,9 @@ FeatureToggles.LIST = {
 		module = { "vigil" }, client = noRanges, needs = { "vigil" }, labelKey = "VIGIL_GROUP" },
 	{ id = "pool", group = "vigil", path = "vigil.pool.enabled", switch = "poolalert", module = { "vigil" },
 		client = noPool, needs = { "vigil" }, labelKey = "VIGIL_POOL" },
+
+	-- the addon itself (M25.6, SPEC-13 §4.3): no module, its folder is loaded on demand. Not drawn while its switch is off.
+	{ id = "news", group = "addon", path = "features.news", switch = "news", unseen = true },
 }
 
 -- The developer's switches without a row, and why (SPEC-03 §8.4). A switch that is neither in LIST nor here fails a test:
@@ -147,7 +151,6 @@ FeatureToggles.NO_ROW = {
 	profiles = "the profiles hold part of these choices: one that turned off its own container would contradict itself",
 	rangebands = "shared by the proximity and the group distance, and shows nothing of its own",
 	featuretoggles = "the page itself",
-	news = "its row comes with its card in M25.6 (SPEC-13 §4.3); until then only its key is there",
 }
 
 -- Never written by anything that turns on more than one function, whatever its default: what it does is read by other
@@ -174,6 +177,10 @@ for _, row in ipairs(FeatureToggles.LIST) do
 end
 
 function FeatureToggles.Get(id) return byId[id] end
+
+-- Does the player see the row? A function that is not out yet (`unseen`, its switch off) is in the list and nowhere else: not on
+-- the page, not in the count of /atw debug, not turned on by the button (M25.6, SPEC-13 §4.3).
+function FeatureToggles.Shown(row) return not row.unseen or Features.On(row.switch) end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- The answers
@@ -300,7 +307,7 @@ function FeatureToggles.TurnOnStandard(done)
 			at = at + 1
 			local row = FeatureToggles.LIST[at]
 			if not row.optional and not FeatureToggles.ONLY_BY_HAND[row.id] and not FeatureToggles.Wanted(row.id)
-				and Config:Set(row.path, true) then
+				and FeatureToggles.Shown(row) and Config:Set(row.path, true) then
 				count = count + 1
 				if ns.Scheduler.Frame(step) then return end
 			end
@@ -320,10 +327,12 @@ end
 local WORDS = { WHY_OFF_VERSION = "version", WHY_OFF_MODULE = "module", WHY_OFF_CLIENT = "client" }
 
 function FeatureToggles.DebugLines()
-	local working, off, optional, waiting, missing = 0, {}, {}, {}, {}
+	local working, off, optional, waiting, missing, total = 0, {}, {}, {}, {}, 0
 	for _, row in ipairs(FeatureToggles.LIST) do
 		local why, what = FeatureToggles.Why(row.id)
-		if WORDS[why] then
+		if not FeatureToggles.Shown(row) then
+			total = total - 1
+		elseif WORDS[why] then
 			missing[#missing + 1] = ("%s (%s)"):format(row.id, WORDS[why])
 		elseif not chosen(row) then
 			local list = row.optional and optional or off
@@ -338,7 +347,7 @@ function FeatureToggles.DebugLines()
 		return ("%s: %d%s"):format(title, #list, #list > 0 and " · " .. concat(list, ", ") or "")
 	end
 	return {
-		("functions: %d, working: %d"):format(#FeatureToggles.LIST, working),
+		("functions: %d, working: %d"):format(#FeatureToggles.LIST + total, working),
 		line("turned off by the player", off),
 		line("optional, not turned on", optional),
 		line("waiting for another one", waiting),

@@ -483,6 +483,17 @@ fight.
 
 *Design preview, not a screenshot.*
 
+> **Not available yet.** A fortieth switch, ***What's new after an update*** in a last card, *The addon*, is switched off in
+> the released versions: you will not see it. When it arrives it will be on in a new installation. It stops the window
+> that tells you what changed after an update, opened by itself once for each version and account in a quiet moment; the
+> [[What's new button|About#the-whats-new-button]] on the Info page works with it off too. Turning it back on shows what
+> you have not seen at your next login, not at once. While it is off nothing is read or saved for it, and the version
+> you have seen is not updated.
+
+![The end of the Features page with the card The addon, theme Nebula](../specs/mockups/previews/settings-features-addon-nebula.webp)
+
+*Design preview, not a screenshot.*
+
 **What a switch off stops.** A function you turn off registers no game event, shows nothing, runs nothing and reads and
 writes nothing of its own, in a fight and out of it, and everything it shared with others stops when the last of them is
 off. Turned on again it works at once, also in a fight, with no reload. A few cases you should know:

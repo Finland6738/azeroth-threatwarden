@@ -260,17 +260,18 @@ describe("the passages of SPEC-13 §2.3", function()
 		truthy(News)
 	end)
 
-	it("the button opens the Features page while the card is not there (M25.6 brings View.ShowCard), and the card when it is", function()
+	it("the button opens the Features page while the card is not there (or the core has no View.ShowCard), and the card when it is", function()
 		local ns = Mock.ns
 		local News, f = open()
 		local opened = {}
 		local open0 = ns.SettingsWindow.Open
 		ns.SettingsWindow.Open = function(page) opened[#opened + 1] = page; return true end
-		isNil(ns.Settings.ShowCard, "not built yet: the button must still not fail")
+		local show0 = ns.Settings.ShowCard
+		ns.Settings.ShowCard = nil   -- an older core without it: the button must still not fail
 		f.summary.rows[1]:Click()   -- FEATURES: open = "features"
 		f.detail.button:Click()
 		deepEq(opened, { "features" })
-		-- the second detail goes to a card, which M25.6 will open
+		-- the second detail goes to a card, which View.ShowCard opens (M25.6)
 		open()
 		News.frame.summary.rows[2]:Click()
 		eq(News.frame.detail.button.destination, "settings:announce")
@@ -285,7 +286,7 @@ describe("the passages of SPEC-13 §2.3", function()
 		ns.Settings.ShowCard = function() return false end
 		News.frame.detail.button:Click()
 		deepEq(opened, { "features", "features" })
-		ns.Settings.ShowCard, ns.SettingsWindow.Open = nil, open0
+		ns.Settings.ShowCard, ns.SettingsWindow.Open = show0, open0
 		eq(#Mock.errors, 0)
 	end)
 

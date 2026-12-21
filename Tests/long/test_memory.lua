@@ -30,8 +30,10 @@ local BUDGET = {
 }
 -- M25.2: since/probe of the API table are comments, not fields: 5 261 KB after loading before, at most 5 245 now, so that
 -- the popup of M25 fits under the budget above. It only goes down. M25.3: the popup's part in the core weighs about 27 KB, and
--- the catalogue of Core/Compat.lua gave nearly all of them back: 5 241 KB.
-local LOADED_M25_2 = 5245
+-- the catalogue of Core/Compat.lua gave nearly all of them back: 5 241 KB. M25.6: the keys, the row of the Features page, the
+-- button of Info and View.ShowCard weigh about 6 KB, and the rules of Core/Config.lua, which were one table each, are two shared
+-- tables (about 18 KB): 5 206 KB in the whole long suite.
+local LOADED_M25_2 = 5210
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)
 local GROWTH_KB = 16      -- how much the Lua state may grow over a long pull of twelve mobs after its warm-up

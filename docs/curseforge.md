@@ -144,6 +144,7 @@ that says what it knows and what it does not.
 | **Features page** | New in 0.23.0: one on/off switch for each function; what you turn off draws and listens to nothing, and nothing saved is deleted | How the page looks and behaves in the real client |
 | **Crowd control announcement** | New in 0.23.0, **off until you turn it on**: one message in your party or raid chat for each crowd control you suffer, which other players read | Whether the game tells an addon about the crowd control and lets it write in chat. **Not tried in the game** |
 | **Ground pool alert** | New in 0.23.0, off until you turn it on: a *MOVE!* window when hits of one magic school follow one another closely. A guess, with no sound | Whether the game gives the school of a hit. It does not say where a hit comes from |
+| **What's new window** | **Planned, not in a release yet**: after an update, once for each version, in a quiet moment and never in combat, a card tells you what changed, with a button on the Info page to read it again and a switch in the Features page; in all 25 languages, in a folder of its own that loads only when there is something to show | Whether the game loads the folder on demand and how the window looks in the real client. **Not tried in the game** |
 | **Languages** | 25 languages, listed below | Which fonts the game client has; nothing seen in the game |
 
 ### Languages

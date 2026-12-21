@@ -9,7 +9,7 @@ local ALL = { monitor = true, alerts = true, coach = true, recording = true, rep
 	aggrolost = true, timetopull = true, rolesignals = true, plates = true, preaggro = true, platethreat = true, classadvice = true,
 	tactics = true, callicons = true, coachflee = true, coachpet = true, vigilwarden = true, explain = true, cursorthreat = true,
 	alertflash = true, rangebands = true, proximity = true, restguard = true, clicktarget = true, direction = true,
-	groupdistance = true, ccannounce = true, poolalert = true, featuretoggles = true }
+	groupdistance = true, ccannounce = true, poolalert = true, featuretoggles = true, news = true }
 local OPTIONAL = { "announce", "cursor", "direction", "flash", "group", "heatRaid", "mobWindow", "near", "pool", "preAggro",
 	"vigilMark" }
 
@@ -31,7 +31,7 @@ local function every(on) for _, row in ipairs(FT().LIST) do set(row.id, on) end 
 local function allSwitches(M) M.features = ALL end
 
 describe("the list of the functions (SPEC-03 §8.2)", function()
-	it("has the 39 rows, in the order of the page, in seven groups", function()
+	it("has the 40 rows, in the order of the page, in eight groups", function()
 		local ids, groups, counts = {}, {}, {}
 		for _, row in ipairs(FT().LIST) do
 			ids[#ids + 1] = row.id
@@ -45,9 +45,10 @@ describe("the list of the functions (SPEC-03 §8.2)", function()
 			"recording", "reports", "aggroLost", "timeline", "replay", "analytics", "export",
 			"mobs", "mobWindow", "timeToPull", "preAggro",
 			"plates", "plateThreat", "plateAdvice", "callIcons", "callIconsWindow", "vigilMark",
-			"vigil", "explain", "cursor", "flash", "near", "rest", "click", "direction", "group", "pool" })
+			"vigil", "explain", "cursor", "flash", "near", "rest", "click", "direction", "group", "pool",
+			"news" })
 		deepEq(groups, FT().GROUPS, "each group once, together")
-		deepEq(counts, { monitor = 5, coach = 6, announce = 1, recording = 7, mobs = 4, plates = 6, vigil = 10 })
+		deepEq(counts, { monitor = 5, coach = 6, announce = 1, recording = 7, mobs = 4, plates = 6, vigil = 10, addon = 1 })
 		isNil(FT().Get("nothing"))
 	end)
 
@@ -79,9 +80,7 @@ describe("the list of the functions (SPEC-03 §8.2)", function()
 				truthy(row.default, row.id .. " is on, as it was")
 			end
 		end
-		-- the popup after an update has its key since M25.3 and its row from M25.6 on (SPEC-13 §4.3)
-		own.news = true
-		notNil(FT().NO_ROW.news)
+		-- the popup after an update has its key since M25.3 and its row since M25.6 (SPEC-13 §4.3): the thirteenth
 		deepEq(own, C().FEATURE_DEFAULTS)
 	end)
 
@@ -95,7 +94,7 @@ describe("the list of the functions (SPEC-03 §8.2)", function()
 		deepEq(inProfile, { "heatRows", "heatRaid", "alerts", "coach", "signals", "coachPet", "coachFlee", "advice", "tactics",
 			"mobs", "timeToPull", "preAggro" })
 		deepEq(char, { "mobWindow" })
-		eq(account, 26)
+		eq(account, 27)
 		falsy(C().PROFILE_PATHS[FT().Get("announce").path], "a role never starts writing to others (ADR 0033)")
 	end)
 
@@ -137,7 +136,7 @@ describe("the list of the functions (SPEC-03 §8.2)", function()
 				new[#new + 1] = row.id
 			end
 		end
-		eq(#new, 12)
+		eq(#new, 13)
 	end)
 
 	-- M23.3 wrote the texts: all 39 names and all 39 lines exist in English and in Italian, and in every machine file
@@ -164,7 +163,7 @@ describe("the list of the functions (SPEC-03 §8.2)", function()
 				truthy(type(rawget(strings, key)) == "string", code .. " " .. key)
 			end
 		end
-		-- in English, the 69 texts of this step
+		-- in English, the 69 texts of this step and the three of the fortieth row (M25.6)
 		local en = Locale.Strings("enUS")
 		local n = 0
 		for key in pairs(en) do
@@ -173,7 +172,7 @@ describe("the list of the functions (SPEC-03 §8.2)", function()
 				n = n + 1
 			end
 		end
-		eq(n, 69)
+		eq(n, 72)
 	end)
 end)
 
@@ -442,9 +441,9 @@ describe("turning on all but the optional (SPEC-03 §8.7, SPEC-09 Q158)", functi
 		return frames
 	end
 
-	it("after everything was turned off: the 28, one a frame, and the eleven stay off", function()
+	it("after everything was turned off: the 29, one a frame, and the eleven stay off", function()
 		every(false)
-		eq(#run(), 28)
+		eq(#run(), 29)
 		for _, row in ipairs(FT().LIST) do eq(FT().Wanted(row.id), not row.optional, row.id) end
 		eq(#Mock.errors, 0)
 	end)
@@ -574,14 +573,14 @@ describe("/atw debug, section Features (player)", function()
 
 	it("counts what works and lists the rest by its id, with the cause", function()
 		every(true)
-		deepEq(FT().DebugLines(), { "functions: 39, working: 39", "turned off by the player: 0", "optional, not turned on: 0",
+		deepEq(FT().DebugLines(), { "functions: 40, working: 40", "turned off by the player: 0", "optional, not turned on: 0",
 			"waiting for another one: 0", "not available: 0" })
 		set("reports", false)
 		set("heatRaid", false)
 		set("alerts", false)
 		Features().coachflee = false
 		Mock.ns.Compat.api["plates.BehindCamera"] = { state = "missing" }
-		deepEq(FT().DebugLines(), { "functions: 39, working: 28",
+		deepEq(FT().DebugLines(), { "functions: 40, working: 29",
 			"turned off by the player: 2 · alerts, reports",
 			"optional, not turned on: 1 · heatRaid",
 			"waiting for another one: 6 · aggroLost (reports), timeline (reports), replay (reports), analytics (reports), "
@@ -590,5 +589,46 @@ describe("/atw debug, section Features (player)", function()
 		local report = Mock.ns.Diagnostics.Report()
 		contains(report, "== Features (player) ==")
 		contains(report, "turned off by the player: 2")
+	end)
+end)
+
+-- The fortieth row, `news`, is not out yet while its developer's switch is off (M25.6, SPEC-13 §4.3): it is in the list and
+-- the player sees nothing of it, as of the button of Info.
+describe("a function that is not out yet (unseen)", function()
+	before_boot(function(M)
+		M.features = {}
+		for name, value in pairs(ALL) do M.features[name] = value end
+		M.features.news = false
+	end)
+
+	it("is in the list, and Shown says no until its switch is on", function()
+		eq(#FT().LIST, 40)
+		local row = FT().Get("news")
+		truthy(row.unseen)
+		falsy(FT().Shown(row))
+		truthy(FT().Shown(FT().Get("monitor")))
+		deepEq({ FT().Why("news") }, { "WHY_OFF_VERSION" })
+		Features().news = true
+		truthy(FT().Shown(row))
+		eq(FT().Why("news"), nil)
+	end)
+
+	it("is not counted by /atw debug", function()
+		every(true)
+		deepEq(FT().DebugLines()[1], "functions: 39, working: 39")
+		Features().news = true
+		deepEq(FT().DebugLines()[1], "functions: 40, working: 40")
+	end)
+
+	it("is not turned on by the button: 28 are, not 29", function()
+		every(false)
+		local count
+		eq(FT().TurnOnStandard(function(n) count = n end), true)
+		for _ = 1, 60 do
+			if count then break end
+			frame()
+		end
+		eq(count, 28)
+		falsy(FT().Wanted("news"), "left as the player had it")
 	end)
 end)

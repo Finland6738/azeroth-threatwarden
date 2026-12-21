@@ -1235,12 +1235,16 @@ def settings_recording(theme):
     return page(theme, 0, cards, LEFT) + page(theme, 0, cards, RIGHT, 300)
 
 
-def about_cards(theme):
+def about_cards(theme, news=None):
+    """`news`: None (the page of the released versions), "" (the What's new button of M25.6) or the key of the sentence
+    under it when the news cannot be opened (SPEC-13 section 6.3)."""
     def picture(src, cls, title, title_class, line, line_class):
         return (f'<div class="head"><img class="{cls}" src="{lib.ASSETS}/{src}" alt=""><div class="texts">'
                 f'<div class="{title_class}">{esc(title)}</div><div class="{line_class}">{esc(line)}</div></div></div>')
 
     addon = card(None, picture("logo-source.webp", "", T("ADDON_TITLE"), "title", T("TOOLTIP_VERSION", VERSION), "mono")
+                 + (f'<div style="margin-top:12px">{button(T("WHATS_NEW"), "")}</div>' if news is not None else "")
+                 + (note(T(news, "Azeroth Threatwarden: News"), "margin-top:6px;color:var(--warn)") if news else "")
                  + f'<div class="body" style="margin-top:12px">{esc(T("ABOUT_PURPOSE"))}</div>'
                  + f'<div class="body" style="margin-top:6px">{esc(T("ABOUT_PURPOSE2"))}</div>')
     nebula = "nebula-logo-light.png" if theme == "aurora" else "nebula-logo-dark.png"
@@ -1282,6 +1286,13 @@ def window_settings_gear(theme):
 def about(theme):
     cards = about_cards(theme)
     return page(theme, 1, cards, LEFT) + page(theme, 1, cards, RIGHT, 316)
+
+
+# Info with the What's new button (M25.6, SPEC-13 section 6.4, only with the developer's switch `news` on): left, the button
+# under the version; right, the sentence under it when the folder is unticked in the AddOns list.
+def about_news(theme):
+    return (page(theme, 1, about_cards(theme, ""), LEFT)
+            + page(theme, 1, about_cards(theme, "NEWS_WHY_DISABLED"), RIGHT))
 
 
 # ---- the Dungeon Focus (UI/FocusList.lua, SPEC-07 §2.3). Invented mobs. -----------------------------------------------
@@ -2285,6 +2296,8 @@ KINDS = [
      "L'ingranaggio nella barra del titolo e la finestra Impostazioni che apre accanto al Monitor"),
     ("about", about, "Info and credits: the top of the page and the page scrolled down",
      "Info e crediti: la parte alta della pagina e la pagina scorsa in basso"),
+    ("about-news", about_news, "Info with the What's new button under the version (M25.6, only with the developer's switch `news` on, so not in a release yet): at the left the button, at the right the sentence when the folder is unticked in the AddOns list",
+     "Info con il pulsante Novità sotto la versione (M25.6, solo con l'interruttore dello sviluppatore `news` acceso, quindi non ancora in una versione): a sinistra il pulsante, a destra la frase quando la cartella ha la spunta tolta nella lista AddOns"),
 ]
 
 # (name, caption, function building the stage, language, theme)

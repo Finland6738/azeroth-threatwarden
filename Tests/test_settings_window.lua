@@ -666,3 +666,53 @@ describe("every card fits its column", function()
 		falsy(f.scaleBox:GetParent().stacked)
 	end)
 end)
+
+-- View.ShowCard (M25.6, SPEC-13 §5.5): the one door for every destination of the What's new popup and of /atw view.
+describe("View.ShowCard", function()
+	local CARDS = { "profile", "combat", "monitor", "focus", "heatmap", "plates", "vigil", "alerts", "signals", "announce",
+		"advice", "recording" }
+	before_boot(function(M)
+		M.features = { zeroclutter = true, profiles = true, heatmap = true, rolesignals = true, plates = true, vigilwarden = true,
+			ccannounce = true, classadvice = true, news = true }
+	end)
+
+	it("opens the Settings window at each of the twelve cards the page has", function()
+		for _, name in ipairs(CARDS) do
+			SW().Close()
+			truthy(ATW().Settings.ShowCard(name), name)
+			truthy(SW().IsShown(), name)
+			eq(view().pageId, "settings", name)
+			truthy(view().settings[name .. "Card"], name)
+			eq(#Mock.errors, 0, name)
+		end
+	end)
+
+	it("scrolls to the card", function()
+		SW().Close()
+		truthy(ATW().Settings.ShowCard("recording"))
+		local page = view().settings.page
+		local card = view().settings.recordingCard
+		truthy(page.scroll:GetVerticalScroll() > 0, "the last cards are below the top")
+		truthy(card:IsShown())
+		SW().Close()
+		truthy(ATW().Settings.ShowCard("profile"))
+		eq(view().settings.page.scroll:GetVerticalScroll() <= page.scroll:GetVerticalScroll(), true)
+	end)
+
+	it("answers false for a card that is not there, and for a name it does not know", function()
+		SW().Close()
+		falsy(ATW().Settings.ShowCard("nothing"))
+		falsy(ATW().Settings.ShowCard(""))
+	end)
+
+	it("answers false for a card of a function that is off", function()
+		boot(function(M) M.features = { ccannounce = false, classadvice = false, news = true } end)
+		falsy(ATW().Settings.ShowCard("announce"))
+		falsy(ATW().Settings.ShowCard("advice"))
+	end)
+
+	it("is what /atw view uses for the Combat view card", function()
+		SW().Close()
+		eq(ATW().Settings.ShowCombatView(), ATW().Settings.ShowCard("combat"))
+	end)
+end)

@@ -62,6 +62,7 @@ GROUPS = [
         ("pool", "VIGIL_POOL", True),
     ]),
 ]
+ADDON = ("FEATURES_ADDON", [("news", "FEATURE_NEWS", False)])   # the fortieth row, a card of its own at the end (M25.6)
 NOT_AVAILABLE = {"coachFlee", "timeToPull", "preAggro"}     # their developer switches stay off in v0.23.0
 NEEDS = {"rest": "near", "click": "near", "direction": "near", "vigilMark": "near"}     # `near` is off in a new installation
 LEFT_GROUPS = 4                                             # where the page starts its second column
@@ -84,6 +85,8 @@ def reason(feature, off, unloaded):
     """Why the switch of `feature` cannot be used, or None: the order of SPEC-03 section 8.6."""
     if feature in NOT_AVAILABLE:
         return X("WHY_OFF_VERSION")
+    if feature == "news":
+        return None
     group = next(title for title, features in GROUPS if any(f[0] == feature for f in features))
     for title, name in (("FEATURES_PLATES", "PLATES_TITLE"), ("FEATURES_VIGIL", "VIGIL_TITLE")):
         if group == title and title in unloaded:
@@ -121,6 +124,12 @@ def group_card(index, off=(), unloaded=(), focus=None):
         name = "Azeroth Threatwarden: " + T("PLATES_TITLE" if title == "FEATURES_PLATES" else "VIGIL_TITLE")
         inner = f'<div class="body">{esc(T(key, name))}</div>' + inner
     return card(X(title), inner)
+
+
+def addon_card():
+    """The last card, only with the developer's switch `news` on (M25.6, SPEC-13 section 4.3)."""
+    title, features = ADDON
+    return card(X(title), "".join(feature_row(f) for f in features))
 
 
 def intro_card(profile="ROLE_TANK"):
@@ -166,6 +175,15 @@ def whole(theme, scroll, focus=None):
     return lib.settings_window(theme, body, 54, 12, 1092, 696)
 
 
+def whole_addon(theme):
+    """The end of the page with the fortieth row: the card *The addon* closes the right column (M25.6)."""
+    cards = [group_card(i) for i in range(len(GROUPS))] + [addon_card()]
+    body = (f'<div class="page">{pager()}<div class="scroll"><div class="column" style="position:absolute;left:0;right:0;'
+            f'bottom:8px">{intro_card()}<div class="cols"><div class="column">{"".join(cards[:LEFT_GROUPS])}</div>'
+            f'<div class="column">{"".join(cards[LEFT_GROUPS:])}</div></div></div></div></div>')
+    return lib.settings_window(theme, body, 54, 12, 1092, 696)
+
+
 def unavailable(theme):
     import mockup_scenes as scenes
     return (narrow(theme, [group_card(1, off={"coach"}), group_card(4)], scenes.LEFT)
@@ -188,6 +206,11 @@ FEATURE_KINDS = [
     ("settings-features-end", lambda theme: whole(theme, None), THEMES,
      "The whole Features page (M23.3), 3 of 3",
      "Tutta la pagina Funzioni (M23.3), 3 di 3"),
+    ("settings-features-addon", whole_addon, THEMES,
+     "The end of the Features page with the fortieth row (M25.6): the card The addon, with What's new after an update "
+     "(only with the developer's switch `news` on, so not in a release yet)",
+     "La fine della pagina Funzioni con la quarantesima riga (M25.6): la card L'addon, con Novità dopo un aggiornamento "
+     "(solo con l'interruttore dello sviluppatore `news` acceso, quindi non ancora in una versione)"),
     ("settings-features-off", unavailable, THEMES,
      "The Features page (M23.3), switches that cannot be used say why: left, the Coach turned off and what is not "
      "in this version; right, Plateswarden not loaded",

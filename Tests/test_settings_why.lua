@@ -4,8 +4,9 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 99      -- 54, since M23.3 the 39 switches of the Features page and its button, since M23.4b the notice,
-                         -- since M23.5 four of the Plateswarden card that draw from the threat on the plates
+local CONTROLS = 100     -- 54, since M23.3 the 39 switches of the Features page and its button, since M23.4b the notice,
+                         -- since M23.5 four of the Plateswarden card that draw from the threat on the plates, since M25.6 the switch of the news
+                         -- (with the `news` switch on)
 
 before_boot(function(M) M.before21 = true end)
 
@@ -14,7 +15,7 @@ local function on(M)
 	M.features = { vigilwarden = true, explain = true, plates = true, platethreat = true, callicons = true,
 		classadvice = true, tactics = true, cursorthreat = true, alertflash = true, proximity = true, rangebands = true,
 		restguard = true, clicktarget = true, direction = true, groupdistance = true, ccannounce = true, poolalert = true,
-		featuretoggles = true }
+		featuretoggles = true, news = true }
 end
 
 local function ATW() return AzerothThreatwarden end

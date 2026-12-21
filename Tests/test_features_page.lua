@@ -9,7 +9,7 @@ local ALL = { monitor = true, alerts = true, coach = true, recording = true, rep
 	aggrolost = true, timetopull = true, rolesignals = true, plates = true, preaggro = true, platethreat = true, classadvice = true,
 	tactics = true, callicons = true, coachflee = true, coachpet = true, vigilwarden = true, explain = true, cursorthreat = true,
 	alertflash = true, rangebands = true, proximity = true, restguard = true, clicktarget = true, direction = true,
-	groupdistance = true, ccannounce = true, poolalert = true, featuretoggles = true }
+	groupdistance = true, ccannounce = true, poolalert = true, featuretoggles = true, news = true }
 local function on(M) M.features = ALL end
 
 local function ATW() return AzerothThreatwarden end
@@ -66,7 +66,7 @@ describe("the page (SPEC-03 §8.7)", function()
 	it("has one card for each group, after the card of the button, and one row for each function in the order of the list", function()
 		local f = open()
 		local cards = f.page.cards
-		eq(#cards, 8)
+		eq(#cards, 9)
 		truthy(cards[1].span, "the first card is as wide as both columns")
 		for i, group in ipairs(FT().GROUPS) do
 			eq(cards[i + 1], f.cards[group])
@@ -77,7 +77,7 @@ describe("the page (SPEC-03 §8.7)", function()
 			for _, e in ipairs(f.entries) do out[#out + 1] = e.id end
 			return out
 		end)())
-		eq(#f.entries, 39)
+		eq(#f.entries, 40)
 		for _, row in ipairs(FT().LIST) do
 			local e = entry(f, row.id)
 			eq(e.card, f.cards[row.group], row.id)
@@ -85,7 +85,7 @@ describe("the page (SPEC-03 §8.7)", function()
 		end
 		-- the title of each card, then its rows, each with the line under it
 		local titles = { L("FEATURES_MONITOR"), L("FEATURES_COACH"), L("SET_ANNOUNCE"), L("FEATURES_RECORDING"),
-			L("FEATURES_MOBS"), L("FEATURES_PLATES"), L("FEATURES_VIGIL") }
+			L("FEATURES_MOBS"), L("FEATURES_PLATES"), L("FEATURES_VIGIL"), L("FEATURES_ADDON") }
 		for i, group in ipairs(FT().GROUPS) do
 			local card = f.cards[group]
 			eq(card.items[1].region:GetText(), titles[i], group)
@@ -160,7 +160,7 @@ describe("the page (SPEC-03 §8.7)", function()
 			truthy(card.y >= first:GetHeight(), "under the first card")
 		end
 		eq(left, 4, "four groups in the first column")
-		eq(right, 3)
+		eq(right, 4)
 		SW().frame:SetSize(480, 600)
 		Mock.RunScript(SW().frame, "OnSizeChanged", 480, 600)
 		eq(view.columns, 1)
@@ -172,7 +172,7 @@ describe("the page (SPEC-03 §8.7)", function()
 		panel:Show()
 		panel.view:ShowPage("features")
 		truthy(panel.view.features)
-		eq(#panel.view.features.entries, 39)
+		eq(#panel.view.features.entries, 40)
 		eq(#Mock.errors, 0)
 	end)
 end)
@@ -654,7 +654,7 @@ describe("every text fits, in every language (SPEC-03 §8.7)", function()
 					eq(L(e.row.noteKey) ~= e.row.noteKey, true, code .. " " .. e.row.noteKey .. " is a text")
 					rows = rows + 1
 				end
-				eq(rows, 39)
+				eq(rows, 40)
 				local first = f.page.cards[1]
 				truthy(f.all:GetWidth() <= first:GetWidth() - 2 * pad, code .. ": the button")
 				truthy(view.pager:GetWidth() <= width - 40, code .. ": the page selector")
@@ -662,4 +662,50 @@ describe("every text fits, in every language (SPEC-03 §8.7)", function()
 			eq(#Mock.errors, 0)
 		end)
 	end
+end)
+
+describe("the page without the fortieth row (M25.6, SPEC-13 §4.3)", function()
+	before_boot(function(M)
+		M.features = {}
+		for name, value in pairs(ALL) do M.features[name] = value end
+		M.features.news = false
+	end)
+
+	it("shows 39 rows in seven cards: the addon's card and its switch are not drawn while `news` is off", function()
+		local f = open()
+		eq(#f.entries, 39)
+		eq(#f.page.cards, 8)
+		isNil(f.cards.addon)
+		isNil(f.byId.news)
+		for _, e in ipairs(f.entries) do ne(e.id, "news") end
+	end)
+end)
+
+describe("the page with the fortieth row (M25.6, SPEC-13 §4.3)", function()
+	before_boot(on)
+
+	it("ends with the card The addon: one switch, What's new after an update, on in a new installation", function()
+		local f = open()
+		local card = f.cards.addon
+		truthy(card)
+		eq(f.page.cards[#f.page.cards], card, "the last card")
+		eq(card.items[1].region:GetText(), "The addon")
+		eq(#card.rows, 1)
+		local e = entry(f, "news")
+		eq(e.line.label:GetText(), "What's new after an update")
+		eq(e.note:GetText(), "once after an update, in a quiet moment; never in combat.")
+		truthy(e.switch:IsOn(), "on in a new installation")
+		truthy(e.switch:IsEnabled())
+	end)
+
+	it("writes settings.features.news, and the popup follows it", function()
+		local f = open()
+		local e = entry(f, "news")
+		e.switch:Click()
+		falsy(Config():Get("account.settings.features.news"))
+		falsy(e.switch:IsOn())
+		e.switch:Click()
+		truthy(Config():Get("account.settings.features.news"))
+		eq(#Mock.errors, 0)
+	end)
 end)

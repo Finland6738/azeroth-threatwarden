@@ -2159,16 +2159,21 @@ function View.Build(parent, opts)
 	return view
 end
 
--- Opens the Settings window on the Settings page scrolled to the Combat view card (/atw view with nothing out). Returns
--- false when there is no such card.
-function View.ShowCombatView()
+-- Opens the Settings window on the Settings page scrolled to the card `name` (the destinations of SPEC-13 §5.5: profile,
+-- combat, monitor, focus, heatmap, plates, vigil, alerts, signals, announce, advice, recording). Returns false when there is
+-- no such card (a module that is out, a function that is off): the caller says so or opens the Features page.
+function View.ShowCard(name)
 	local window = ns.SettingsWindow
 	if not window or not window.Open("settings") then return false end
 	local view = window.View()
-	if not view or not view.settings or not view.settings.combatCard then return false end
-	view.settings.page:ScrollTo(view.settings.combatCard)
+	local card = view and view.settings and view.settings[name .. "Card"]
+	if not card then return false end
+	view.settings.page:ScrollTo(card)
 	return true
 end
+
+-- /atw view with nothing out.
+function View.ShowCombatView() return View.ShowCard("combat") end
 
 -- Repaints the views on screen (a change made in one shows in the other); a hidden one repaints when it is shown.
 -- Nothing while View.holding (*Reset settings*): the one who holds draws them after. Nothing while a profile is being

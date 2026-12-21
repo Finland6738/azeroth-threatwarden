@@ -48,6 +48,18 @@ Common problems and what to do about them. If yours is not here, see
 | *Not saved: your saved data is read-only* | the saved data was written by a newer version of the addon, or could not be updated: install the latest version ([Read-only data](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#read-only-data)) |
 | The game says an action was blocked by an addon | if the raid frame marks are on, turn them off: Settings → Heatmap → *Mark the game's raid frames* ([The heatmap](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#the-heatmap)). Then please [report it](https://github.com/Finland6738/azeroth-threatwarden/wiki/Reporting-Bugs-and-Feedback) with `/atw debug` |
 
+## What's new (not available yet)
+
+> **Not available yet.** The window and its button are switched off in the released versions; this section is for the
+> version that brings them.
+
+| Problem | What to do |
+|---|---|
+| The window did not open by itself after an update | it opens once for each version and account, about ten seconds after the login and only in a quiet moment: not in combat, in an instance, over another window, at a merchant, a mailbox or a map. It waits up to five minutes, then leaves it for the next login. The *What's new after an update* switch of the [Features page](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#features) must be on |
+| I closed it and want to read it again | click *What's new* on the Info page ([About](https://github.com/Finland6738/azeroth-threatwarden/wiki/About#the-whats-new-button)) |
+| A sentence under the button says why it did not open | *Tick…*: tick *Azeroth Threatwarden: News* in the AddOns list and `/reload`. *The folder … is missing* or *comes from another version*: install the addon again, all folders from the same zip. *The news cannot be opened now*: `/reload`, then [report it](https://github.com/Finland6738/azeroth-threatwarden/wiki/Reporting-Bugs-and-Feedback) with `/atw debug`. *After combat*: try after the fight |
+| I do not want it | turn off *What's new after an update* in the [Features page](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#features), or untick the folder in the AddOns list |
+
 ## The language
 
 The interface follows the language of your game when it has a translation, English otherwise. To choose another one,

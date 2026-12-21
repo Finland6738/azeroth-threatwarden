@@ -12,7 +12,7 @@ loads only when there is something to show
 window, and a login with nothing to show loads nothing and leaves nothing running; the addon stays within 5 400 KB after loading; no
 release can be prepared without its entry in every language. No budget is raised.
 
-*State (2026-12-21): specified (M25.1); M25.2 to M25.5 built (the part that decides, the data, the window), the switch `news` off, the folder not in the package.*
+*State (2026-12-21): specified (M25.1); M25.2 to M25.6 built (the part that decides, the data, the window, the *Info* button and the switch's row), the switch `news` off, the folder not in the package.*
 
 > **No release date and no version yet.** Whether M25 comes before or after `v1.0.0` is the owner's to decide
 > ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md), proposed: before, in a version of its own after
@@ -135,8 +135,14 @@ change `Core/Compat.lua`.
   functions*; `View.ShowCard`; the core's keys of SPEC-13 §5.1 in 25 languages; the wiki (*About*, *Settings*, *Installation*, *Troubleshooting*), README
   and CurseForge page; the previews of *Info* and *Features*.
 - Done when:
-  - [ ] The button opens the popup or says why not; every destination opens; off means no read and no write; the memory stays within
+  - [x] The button opens the popup or says why not; every destination opens; off means no read and no write; the memory stays within
     5 400 KB and the *Features* page within its frame budget.
+- *Done (2026-12-21):* the button of *Info* (`info.news`, with `About.NewsWhy` for the sentences of SPEC-13 §6.3, which reuse `CMD_VW_VERSION`), the fortieth row
+  (`news`, `unseen`, the card *The addon*) and `View.ShowCard`; none of the three is seen while the switch `news` is off. Eight keys in 25 languages. The memory
+  came first: the 104 rules of `Core/Config.lua` that were one table each are two shared ones, about 18 KB for about 6 KB of this step: **5 206 KB** after loading in the
+  whole long suite (the limit of `test_memory.lua` goes from 5 245 to 5 210). The *Features* page with 40 rows costs 440 000 instructions in its first frame and the
+  button's click 14 000 (the window's own frame 49 000). Previews `about-news-*` and `settings-features-addon-*`; wiki, README and CurseForge page say *not available
+  yet*. 5 028 tests, the long ones included.
 - Tests: SPEC-13 §9, row M25.6.
 - Real client: the button with the folder unticked, missing and of another version; the setting opened at its card.
 

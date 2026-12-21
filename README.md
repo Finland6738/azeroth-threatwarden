@@ -207,7 +207,9 @@ and two new things that stay off until you turn them on: a
 [chat message to your group](docs/wiki/Settings.md#crowd-control-announcement) when you are crowd controlled, which other
 players read, and an [alert for damaging ground pools](docs/wiki/Vigilwarden.md#the-alert-for-damage-under-your-feet).
 It also fixes a few things: see the [changelog](CHANGELOG.md). Milestones M1 to M24 are built and released, and the M0
-probe is written. The in-game checks run on this version, and `v1.0.0` is planned after them.
+probe is written. In progress and **not in a release yet**: M25, a *What's new* window that will tell you once, after an update,
+what changed (in 25 languages, in a folder of its own that loads only when there is something to show), with a button on the
+[Info page](docs/wiki/About.md#the-whats-new-button) and a switch in the *Features* page; it is built and switched off. The in-game checks run on this version, and `v1.0.0` is planned after them.
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The

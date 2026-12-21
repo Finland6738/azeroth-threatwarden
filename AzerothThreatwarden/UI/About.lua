@@ -8,7 +8,8 @@
 --   About.Lines()          the texts of the page: { title, version, purpose, purpose2, credits, permission, license,
 --                          third, techniques (with the `plates` switch), disclaimer }
 --   About.Build(holder, view) -> page   draws the page; the parts are fields of view.info: .logo, .nebula (the logo of
---                          the theme), .links[id] (copy boxes), .cards
+--                          the theme), .links[id] (copy boxes), .news (the *What's new* button, only with the `news`
+--                          switch, M25.6) and .newsLine (the sentence under it when it fails, SPEC-13 §6.3), .cards
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -98,6 +99,22 @@ local function copyBox(card, url)
 	return box
 end
 
+-- Why the news did not open, in words (SPEC-13 §6.3); nil when nothing is to be said (it is loading, or it opened).
+local WHY = { combat = "NEWS_WHY_COMBAT", missing = "NEWS_WHY_MISSING", version = "CMD_VW_VERSION",
+	disabled = "NEWS_WHY_DISABLED", failed = "NEWS_WHY_FAILED", off = "NEWS_WHY_FAILED" }
+function About.NewsWhy(why)
+	local key = WHY[why]
+	return key and L[key]:format(ns.WhatsNew.MODULE_TITLE) or nil
+end
+
+-- The sentence under the button; "" or a word that says nothing hides it.
+local function say(view, info, why)
+	local text = why ~= "" and About.NewsWhy(why) or nil
+	info.newsLine:SetText(text or "")
+	info.newsLine:SetShown(text ~= nil)
+	view:Layout()
+end
+
 function About.Build(holder, view)
 	local t = About.Lines()
 	local page = Pages.Column(holder, { columns = true })
@@ -111,6 +128,17 @@ function About.Build(holder, view)
 	if head.picture.SetMaskTexture then head.picture:SetMaskTexture(Assets.textures.circle.path) end
 	c1:Add(head, 0, { stretch = true })
 	info.logo, info.title, info.version = head.picture, head.texts[1], head.texts[2]
+	-- the news, under the version: nothing is asked of the game before the click; it works with the player's own switch off
+	if ns.WhatsNew and ns.Features and ns.Features.On(ns.WhatsNew.SWITCH) then
+		info.news = Widgets.Button(c1, { text = L["WHATS_NEW"], style = "secondary", onClick = function()
+			local told = false
+			ns.WhatsNew.Open(function(ok, why) told = true; say(view, info, ok and "" or why) end)
+			if not told then say(view, info, "") end   -- it is on its way: the line of the last time goes
+		end })
+		c1:Add(info.news, 12)
+		info.newsLine = Pages.CardText(c1, "Small", "warn", "", 6)
+		info.newsLine:Hide()
+	end
 	info.purpose = Pages.CardText(c1, "Body", "text-2", t.purpose, 12)
 	info.purpose2 = Pages.CardText(c1, "Body", "text-2", t.purpose2, 6)
 

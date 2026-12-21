@@ -83,3 +83,14 @@ The core got no key and no byte: after loading it still takes 5 241 KB.
 `Media/`; `tools/check_addon.py` knows a folder's own media). Its five font objects are added to the core's table and built by the core's own setup when the window
 is first built, so the core did not grow. Once loaded and drawn the folder takes about 425 KB in the offline test (limit 553, its own, measured by
 `Tests/long/test_news_memory.lua`): it is not part of the 5 400 KB after loading, because the game does not load it at the login.
+
+## Update (2026-12-21, M25.6): the *Info* button, the fortieth row and `View.ShowCard`
+
+The core now has the last of its parts. **While the developer's switch `news` is off the player sees nothing of it**: no button in *Info*, no
+row or card in the *Features* page (the row is in `FeatureToggles.LIST` with `unseen`, and `FeatureToggles.Shown` leaves it out of the page, of the
+count of `/atw debug` and of the button that turns functions on), as the card of the crowd control announcement stays out with `ccannounce`. The wiki, the README and the
+CurseForge page say *not available yet* and name no version, as they did for the pool alert. `View.ShowCard(name)` opens the *Settings* page at any card, and the
+popup's button uses it, with the *Features* page as the answer for a card that is not there. The core has eight new keys (the sentences of
+SPEC-13 §6.3 reuse `CMD_VW_VERSION`). The memory needed a real saving first: the 104 rules of `Core/Config.lua` that were each their own table
+`{ type = "boolean" }` or `{ type = "table", container = true }` (and the ones the profile loops and `FEATURE_DEFAULTS` made) are two shared tables, since a rule is only read: about
+18 KB, against the 6 KB the keys, the row, the button and `ShowCard` cost. Nothing is raised: the inner limit of `Tests/long/test_memory.lua` goes down.

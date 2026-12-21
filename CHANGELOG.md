@@ -44,6 +44,17 @@ All notable changes to this project are documented here. The format follows
   with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+- M25.6: **the *Info* button, the fortieth row of the *Features* page and `View.ShowCard`**, behind the `news` switch (still **off**, and the folder still
+  out of the package: while it is off **the player sees nothing of any of them**, as with the announcement's card). *Info* gets the button ***What's new***
+  under the version, which loads the folder if needed and opens the popup, also with the player's own switch off, and says under itself why it could not
+  (unticked in the AddOns list, missing, of another version, cannot be loaded, *After combat.*); the page asks the game nothing before the click. The
+  *Features* page gets a last card, *The addon*, with the fortieth switch, *What's new after an update* (`features.news`, on in a new installation, taking effect
+  at the next login); a row marked `unseen` (`FeatureToggles.Shown`) is left out of the page, of the count of `/atw debug` and of the button that turns functions on
+  until its switch is on. `View.ShowCard(name)` opens the Settings at any of the twelve cards the popup names and answers `false` for one that is not there (then the
+  popup opens the *Features* page); `/atw view` is its first case. Eight keys in the core, in 25 languages (machine-translated, as the rest). **Memory first:** the 104
+  rules of `Core/Config.lua` that were a table each (`{ type = "boolean" }`, `{ type = "table", container = true }`) are two shared tables, about 18 KB, against about
+  6 KB for all of this: 5 206 KB after loading in the whole long suite (limit now 5 210, down from 5 245). Previews `about-news-*` and `settings-features-addon-*`, the wiki
+  (*About*, *Settings*, *Installation*, *Troubleshooting*), the README and the CurseForge page say *not available yet*. 5 028 tests, the long ones included. Not verified in the game.
 - M25.5: **the What's new window**, behind the `news` switch (still **off**, and the folder still out of the package, so nothing
   is shown yet). `AzerothThreatwarden_News/UI/News.lua` draws the summary (up to four pieces, an arrow and a click only where there
   is a detail, the other versions of this opening as *Skipped versions* or *Other versions*) and the detail of a piece (what it is,

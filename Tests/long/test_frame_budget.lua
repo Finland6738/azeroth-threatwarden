@@ -466,7 +466,7 @@ describe("one frame outside the ticks, Settings with every shipped switch on and
 	before_boot(function(M)
 		M.shipped = true
 		for _, name in ipairs({ "zeroclutter", "rolesignals", "coachpet", "classadvice", "tactics", "platethreat", "callicons",
-			"coachflee", "timetopull", "preaggro", "ccannounce", "poolalert", "featuretoggles", "accessibility" }) do
+			"coachflee", "timetopull", "preaggro", "ccannounce", "poolalert", "featuretoggles", "accessibility", "news" }) do
 			M.features[name] = true
 		end
 		-- not in v0.23.0 until the probes say so (SPEC-03 §8.2): shown off on the page whatever is saved
@@ -481,13 +481,15 @@ describe("one frame outside the ticks, Settings with every shipped switch on and
 		act("Settings, every shipped switch on", function() truthy(ns.SettingsWindow.Open("settings")) end)
 		act("the Features page, first time", function() truthy(ns.SettingsWindow.Open("features")) end)
 		local view = ns.SettingsWindow.View()
-		eq(#view.features.entries, 39)
+		eq(#view.features.entries, 40, "the fortieth row too (M25.6)")
 		act("the Features page redrawn", function() view:Refresh() end)
 		act("a switch of the page", function() view.features.byId.advice.switch:Click() end)
 		act("the same switch back", function() view.features.byId.advice.switch:Click() end)
 		act("a switch that others wait for", function() view.features.byId.coach.switch:Click() end)
 		act("Settings again", function() truthy(ns.SettingsWindow.Open("settings")) end)
 		act("the Info page", function() truthy(ns.SettingsWindow.Open("about")) end)
+		-- the click loads the folder, the next frame builds and opens its window (two frames, each inside the budget)
+		act("the What's new button", function() ns.SettingsWindow.View().info.news:Click() end)
 		act("Reset settings with the page built", function() ns.Config:ResetSettings() end, nil, RESET)
 	end)
 end)
