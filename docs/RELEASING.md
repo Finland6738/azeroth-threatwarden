@@ -7,7 +7,7 @@ How a version of Azeroth Threatwarden is built and published. The workflow is
 [release.yml](../.github/workflows/release.yml); the decisions are in
 [ADR 0014](adr/0014-one-version-per-milestone-and-feature-switches.md) (versions and switches) and
 [ADR 0005](adr/0005-embedded-ace3-savedvariables-and-schema-versions.md) (embedded libraries). The first release
-was `v0.1.0`; the latest is `v0.23.1`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
+was `v0.1.0`; the latest is `v0.24.0`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
 `v0.22.0` and `v0.23.0`, have the owner's standing approval; any other tag (a fix, a pre-release) is asked first, and only the owner adds secrets. Development steps create no tags.
 
 **At a glance:** a tag on `main` → the *Release* workflow checks what the package will hold → the BigWigs packager
@@ -44,7 +44,7 @@ section of that version → CurseForge, only once it is set up.
 | `v0.22.0` | M22, direction and group (M22.R) |
 | `v0.23.0` | M23, a Settings switch for every feature (M23.R); the in-game checks and probes run on it |
 | `v0.23.1` | fixes of the first game tests of `v0.23.0`, no new feature, no switch changed (owner's decision of 2026-12-20) |
-| `v0.24.0` | the What's new popup (M25.R), proposed ([SPEC-09 Q162](specs/SPEC-09-risks-open-questions.md)); the first version with an entry in the popup's data |
+| `v0.24.0` | the What's new popup (M25.R), `news` on, the fourth folder in the package (owner's answer of 2026-12-21, [SPEC-09 Q162](specs/SPEC-09-risks-open-questions.md)); the first version with an entry in the popup's data |
 | `v1.0.0` | planned with the owner after the in-game checks on `v0.23.0`, after the full release check |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.
@@ -61,11 +61,12 @@ Pushing a tag `vMAJOR.MINOR.PATCH` (optionally with a pre-release suffix) starts
 1. checks what the package will contain (`tools/check_package.py`);
 2. builds the zip with the [BigWigs packager](https://github.com/BigWigsMods/packager): libraries from `.pkgmeta`,
    `## Version` filled in with the tag, `Tests/`, `docs/`, `tools/` (with the probe), `assets/` and Markdown left out,
-   `LICENSE` kept, development code switched off; three folders at the top of the zip, the addon `AzerothThreatwarden/`
-   and its modules `AzerothThreatwarden_Plateswarden/` and, from `v0.21.0`, `AzerothThreatwarden_Vigilwarden/`
-   (`move-folders` of `.pkgmeta`, [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md),
-   [ADR 0031](adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), the modules in every package, inert
-   while their switches are off. A module that must not ship yet goes in `ignore` and in `HELD` of
+   `LICENSE` kept, development code switched off; four folders at the top of the zip, the addon `AzerothThreatwarden/`
+   and its modules `AzerothThreatwarden_Plateswarden/`, from `v0.21.0` `AzerothThreatwarden_Vigilwarden/` and, from `v0.24.0`,
+   `AzerothThreatwarden_News/` (`move-folders` of `.pkgmeta`, [ADR 0026](adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md),
+   [ADR 0031](adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md),
+   [ADR 0036](adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)), the modules in every package, inert
+   while their switches are off; the check requires the News folder's texture `Media/logo_news_256.tga`. A module that must not ship yet goes in `ignore` and in `HELD` of
    `tools/check_package.py`, which then fails if it is in the package (none today);
 3. checks the zip itself (`tools/check_package.py --zip`) and keeps it as a workflow artifact for 14 days;
 4. creates the **GitHub Release** with that zip (a pre-release when the tag has a suffix); its body is the section of
@@ -88,7 +89,7 @@ python -I -X utf8 tools/install_addon.py
 ```
 
 `install_addon.py` replaces `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`, `AzerothThreatwarden_Vigilwarden` and
-`AzerothThreatwarden_News` (the What's new popup, not in the release package until M25.R) in
+`AzerothThreatwarden_News` (the What's new popup, in the release package from `v0.24.0`) in
 `Interface/AddOns/` with the four folders of the repository. The AddOns folder
 comes from `tools/local.ini` (git-ignored; copy `tools/local.example.ini`). A development copy shows
 `@project-version@` as its version.
@@ -136,7 +137,7 @@ The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v
    (`none` if none). Write for a player, in the names they see in the addon, and promise nothing that is not proven in the game.
    `python -I -X utf8 tools/check_docs.py` and `python -X utf8 tools/check_fonts.py` (without `-I`, it needs fontTools) say what is
    wrong, including a text that does not fit the window; `release_notes.py --promote` (next step) **stops** until the version has
-   its entry. The folder stays out of the package (`HELD` of `tools/check_package.py`) until M25.R.
+   its entry. The folder has been in the package since `v0.24.0` (`HELD` of `tools/check_package.py` is empty).
 3. In a normal pull request: promote the changelog with `python -I -X utf8 tools/release_notes.py --promote 0.1.0`
    (*Unreleased* becomes `## [0.1.0] - <date>` and a new empty *Unreleased* goes on top), update the status of
    `README.md` and the wiki, and run the dry run above. Check what the release will say:
@@ -151,7 +152,7 @@ The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v
    ```
 
 5. Watch the run in the Actions tab, then open the GitHub Release (and CurseForge) and download the zip once: the folder
-   must have `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/` and `AzerothThreatwarden_Vigilwarden/`, each
-   with its TOC inside.
+   must have `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/`, `AzerothThreatwarden_Vigilwarden/` and
+   `AzerothThreatwarden_News/`, each with its TOC inside.
 6. Wrong release? Delete the GitHub Release and the tag (`gh release delete vX --cleanup-tag --yes`), remove the file on
    CurseForge, fix, and tag again with a new patch number; do not reuse a tag that was public.

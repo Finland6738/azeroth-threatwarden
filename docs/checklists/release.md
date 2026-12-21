@@ -2,8 +2,8 @@
 
 The last check before `v1.0.0` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md) point 3,
 [SPEC-08 §10](../specs/SPEC-08-quality-probe-release.md#10-checklist-m8-e-checklist-di-rilascio-completa-m88),
-Italian). The owner runs it in WoW Forever **on `v0.23.0`** or a later fix of it. It gathers everything: the package, the
-saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M24](M24.md) and the
+Italian). The owner runs it in WoW Forever **on `v0.24.0`** or a later fix of it. It gathers everything: the package, the
+saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M25](M25.md) and the
 [ability table](abilities.md)), the twelve items of the Definition of Done, and it ends with the
 [go / no-go](#11-go--no-go-for-v100) of `v1.0.0`, which you plan after these tests
 ([SPEC-09 Q126](../specs/SPEC-09-risks-open-questions.md)). The pre-release
@@ -27,9 +27,9 @@ more people or an instance for their session.
 
 | Session | With | Release check | Checklists (the steps that fit) | Probe |
 |---|---|---|---|---|
-| **A. Alone, open world** | one character, then others of other classes (a pet class) | 1, 2, 9 | [M23](M23.md) (first its section 1), M1, M4, M5, M6, M8 window and profiles, M9, M11, M14, M19, M20, M21, M22 themes and behind the camera, M24 sections 2, 3 and 6, [abilities](abilities.md) | P1, P2, P11–P15, P18, P19 open world, P20 behind |
+| **A. Alone, open world** | one character, then others of other classes (a pet class) | 1, 2, 9 | [M23](M23.md) (first its section 1), M1, M4, M5, M6, M8 window and profiles, M9, M11, M14, M19, M20, M21, M22 themes and behind the camera, M24 sections 2, 3 and 6, M25 (all but the steps that need a fight), [abilities](abilities.md) | P1, P2, P11–P15, P18, P19 open world, P20 behind |
 | **B. A second player, open world** | a tank or a damage dealer; a duel for crowd controls | 5 (notes) | M2, M3, M10, M12, M13, M15, M16, M17, M18 first tries, M20, M22 group, M23 steps marked **G**, M24 sections 1 and 4 | P4, P6, P9, P20 group |
-| **C. A dungeon** | a party with a tank and a healer, a boss | 6 (dungeon), 8 | M2, M4, M5, M7, M10, M12, M13, M15, M16, M17, M18, M21, M22, M23 steps marked **D**, M24 1.2, 1.3, 4.6–4.8 and 5.2 | P3, P5, P7, P8, P10, P16, P17, P19 and P20 combat trials |
+| **C. A dungeon** | a party with a tank and a healer, a boss | 6 (dungeon), 8 | M2, M4, M5, M7, M10, M12, M13, M15, M16, M17, M18, M21, M22, M23 steps marked **D**, M24 1.2, 1.3, 4.6–4.8 and 5.2, M25 section 3 (the reasons to wait) | P3, P5, P7, P8, P10, P16, P17, P19 and P20 combat trials |
 | **D. A raid** | ideally 40 players | 6 (raid), 7, 8 | the raid steps of M2, M4–M9, M11, M15, M22 | P10 |
 
 End with sections 5, 10 and 11. A group from the finder (M8) can be met in C.
@@ -40,8 +40,8 @@ End with sections 5, 10 and 11. A group from the finder (M8) can be met in C.
   version; a party with a tank and a healer or damage dealer, a group from the finder, a dungeon with a boss, and a raid
   (ideally 40 players).
 - The **version under test**: the zip of the
-  [`v0.23.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.0), or of a later fix of
-  it. It holds three folders: the addon and its two modules, *Plateswarden* and *Vigilwarden*. Every switch is on in it
+  [`v0.24.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.24.0), or of a later fix of
+  it. It holds four folders: the addon and its three modules, *Plateswarden*, *Vigilwarden* and *News*. Every switch is on in it
   except `coachflee`, `timetopull` and `preaggro`: do **not** edit `Features.lua`, except where a checklist asks you to
   test one of those three, and then only in the installed copy.
 - A **backup** of your saved data, with the game closed, as in the
@@ -58,15 +58,15 @@ End with sections 5, 10 and 11. A group from the finder (M8) can be met in C.
 ## 1. The package, in a clean folder
 
 With the game closed, delete from `<WoW folder>/_forever_/Interface/AddOns/` the folders `AzerothThreatwarden`,
-`AzerothThreatwarden_Plateswarden` and `AzerothThreatwarden_Vigilwarden` (your saved data stays in `WTF`).
+`AzerothThreatwarden_Plateswarden`, `AzerothThreatwarden_Vigilwarden` and `AzerothThreatwarden_News` (your saved data stays in `WTF`).
 
 | # | Check | Result |
 |---|---|---|
-| 1.1 | Download the zip. It holds **three** folders, `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/` and `AzerothThreatwarden_Vigilwarden/`, each with its TOC inside | |
+| 1.1 | Download the zip. It holds **four** folders, `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/`, `AzerothThreatwarden_Vigilwarden/` and `AzerothThreatwarden_News/` (with `Media/logo_news_256.tga`), each with its TOC inside | |
 | 1.2 | No development material: no `Tests`, `docs`, `tools`, `assets`, probe or Markdown files; `LICENSE` and the libraries are in `AzerothThreatwarden/` | |
-| 1.3 | In the three TOC files `## Version` is the version of the release, not `@project-version@`, and `## Interface: 16001` | |
-| 1.4 | Extract them into `AddOns` and start the game: the AddOns list shows the three with name, logo and description (Italian in an Italian client), not *out of date* (if one is, write down the client's interface number) | |
-| 1.5 | `/atw debug`: the version; in *Features*, `off: coachflee, preaggro, timetopull` (a copy of the repository after `v0.23.1` also has `news`, until M25.R) and every other switch after `on:`; a section *Features (player)* | |
+| 1.3 | In the four TOC files `## Version` is the version of the release, not `@project-version@`, and `## Interface: 16001` | |
+| 1.4 | Extract them into `AddOns` and start the game: the AddOns list shows the four with name, logo and description (Italian in an Italian client), not *out of date* (if one is, write down the client's interface number) | |
+| 1.5 | `/atw debug`: the version; in *Features*, `off: coachflee, preaggro, timetopull` and every other switch after `on:`; a section *Features (player)* | |
 
 ## 2. New data and old data
 
@@ -123,7 +123,7 @@ version; on this one:
 - skip the *Install* and *switch* instructions: the release zip replaces them, except for the three switches that are
   off (`coachflee`, `timetopull`, `preaggro`);
 - the saved data is schema 9 (account) and 3 (character), whatever number an older checklist gives;
-- the addon is three folders, not one;
+- the addon is four folders, not one;
 - every checklist: the Monitor window follows its rows (*Auto height*); resizing it by the corner turns that off. A
   right click on the minimap button opens the addon's menu. The *Notice after a fight* is on by default.
 
@@ -153,6 +153,7 @@ version; on this one:
 | [M22](M22.md) | behind the camera, group distance, themes and colour vision | both functions are off until you turn them on | | |
 | [M23](M23.md) | the player's switches: the *Features* page |  | | |
 | [M24](M24.md) | crowd control announcement and ground pool alert | both options are off until you turn them on; needs a second player | | |
+| [M25](M25.md) | the What's new popup: the *What's new* button, the switch, the window | `news` is on from `v0.24.0`; one step edits a line of your saved file; best run first on a character that has not seen it | | |
 | [abilities.md](abilities.md) | the ability table, class by class (M16) | one character per class you have; with check P15 | | |
 
 ## 5. Definition of Done, item by item

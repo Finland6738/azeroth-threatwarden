@@ -127,7 +127,7 @@ def group_card(index, off=(), unloaded=(), focus=None):
 
 
 def addon_card():
-    """The last card, only with the developer's switch `news` on (M25.6, SPEC-13 section 4.3)."""
+    """The last card, *The addon* (M25.6, SPEC-13 section 4.3), in the page since v0.24.0."""
     title, features = ADDON
     return card(X(title), "".join(feature_row(f) for f in features))
 
@@ -208,9 +208,9 @@ FEATURE_KINDS = [
      "Tutta la pagina Funzioni (M23.3), 3 di 3"),
     ("settings-features-addon", whole_addon, THEMES,
      "The end of the Features page with the fortieth row (M25.6): the card The addon, with What's new after an update "
-     "(only with the developer's switch `news` on, so not in a release yet)",
+     "(new in v0.24.0)",
      "La fine della pagina Funzioni con la quarantesima riga (M25.6): la card L'addon, con Novità dopo un aggiornamento "
-     "(solo con l'interruttore dello sviluppatore `news` acceso, quindi non ancora in una versione)"),
+     "(nuova nella v0.24.0)"),
     ("settings-features-off", unavailable, THEMES,
      "The Features page (M23.3), switches that cannot be used say why: left, the Coach turned off and what is not "
      "in this version; right, Plateswarden not loaded",

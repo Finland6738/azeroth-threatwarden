@@ -25,7 +25,7 @@ controlled.
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v0.23.1`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v0.24.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -157,10 +157,10 @@ Requires **World of Warcraft: Forever** (`## Interface: 16001`); no other client
 
 1. Download the zip of the [latest release](https://github.com/Finland6738/azeroth-threatwarden/releases/latest)
    (`AzerothThreatwarden-….zip`, not the *Source code* archives).
-2. Extract all three folders, `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden` and
-   `AzerothThreatwarden_Vigilwarden`, into `<WoW folder>/_forever_/Interface/AddOns/`.
+2. Extract all four folders, `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`,
+   `AzerothThreatwarden_Vigilwarden` and `AzerothThreatwarden_News`, into `<WoW folder>/_forever_/Interface/AddOns/`.
 3. Enable Azeroth Threatwarden in the game's AddOns list. Untick *Plateswarden* there if you prefer the game's
-   nameplates, and *Vigilwarden* if you do not want its comforts.
+   nameplates, *Vigilwarden* if you do not want its comforts, and *News* if you never want the *What's new* window.
 
 Details, updating and installing from source: [Installation](docs/wiki/Installation.md).
 
@@ -197,19 +197,20 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v0.23.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.1)**
-(2026-12-20): fixes only, found in the first tests of `v0.23.0` in the game: the periodic work (threat on the nameplates,
-proximity, recordings) now runs, the addon's own fonts load, the state badge is a round pill, the pool alert goes away and
-can be moved, the last fight stays in the windows until the next one, and raid markers are back on the nameplates; see the
-[changelog](CHANGELOG.md). The one before it, [`v0.23.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.0)
+**Latest release: [`v0.24.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.24.0)**
+(2026-12-21): a *What's new* window that tells you once, after an update, what changed (in 25 languages, in a folder of its own that
+loads only when there is something to show), with a button on the [Info page](docs/wiki/About.md#the-whats-new-button) and a
+switch in the *Features* page, which now has 40 of them; see the [changelog](CHANGELOG.md). Before it,
+[`v0.23.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.1) (2026-12-20) fixed what the first game
+tests of `v0.23.0` found: the periodic work (threat on the nameplates, proximity, recordings) runs, the addon's own fonts load, the
+state badge is a round pill, the pool alert goes away and can be moved, the last fight stays in the windows until the next one,
+and raid markers are back on the nameplates. [`v0.23.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.0)
 (2026-12-16), brought a [*Features* page](docs/wiki/Settings.md#features) in Settings with one on/off switch for each function,
 and two new things that stay off until you turn them on: a
 [chat message to your group](docs/wiki/Settings.md#crowd-control-announcement) when you are crowd controlled, which other
 players read, and an [alert for damaging ground pools](docs/wiki/Vigilwarden.md#the-alert-for-damage-under-your-feet).
-It also fixes a few things: see the [changelog](CHANGELOG.md). Milestones M1 to M24 are built and released, and the M0
-probe is written. In progress and **not in a release yet**: M25, a *What's new* window that will tell you once, after an update,
-what changed (in 25 languages, in a folder of its own that loads only when there is something to show), with a button on the
-[Info page](docs/wiki/About.md#the-whats-new-button) and a switch in the *Features* page; it is built and switched off. The in-game checks run on this version, and `v1.0.0` is planned after them.
+It also fixes a few things: see the [changelog](CHANGELOG.md). Milestones M1 to M25 are built and released, and the M0
+probe is written. The in-game checks run on this version, `v0.24.0` (the *What's new* window has not been tried in the game at all), and `v1.0.0` is planned after them.
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The

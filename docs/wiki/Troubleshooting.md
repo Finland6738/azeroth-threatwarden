@@ -48,10 +48,9 @@ Common problems and what to do about them. If yours is not here, see
 | *Not saved: your saved data is read-only* | the saved data was written by a newer version of the addon, or could not be updated: install the latest version ([Read-only data](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings#read-only-data)) |
 | The game says an action was blocked by an addon | if the raid frame marks are on, turn them off: Settings → Heatmap → *Mark the game's raid frames* ([The heatmap](https://github.com/Finland6738/azeroth-threatwarden/wiki/Threat-Monitor#the-heatmap)). Then please [report it](https://github.com/Finland6738/azeroth-threatwarden/wiki/Reporting-Bugs-and-Feedback) with `/atw debug` |
 
-## What's new (not available yet)
+## What's new
 
-> **Not available yet.** The window and its button are switched off in the released versions; this section is for the
-> version that brings them.
+> **New in `v0.24.0`, and not tried in the game yet.**
 
 | Problem | What to do |
 |---|---|

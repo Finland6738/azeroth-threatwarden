@@ -128,7 +128,7 @@
 --   news             the What's new popup (SPEC-13, ADR 0036): Data/WhatsNew.lua asks at the login whether there is
 --                    something to show and loads the folder AzerothThreatwarden_News, which joins only while this is on. It
 --                    also needs the player's own switch (settings.features.news, on); off, nothing is asked, read or written, no tick
---                    starts and there is no section of /atw debug; the keys exist anyway   M25.3; M25.R
+--                    starts and there is no section of /atw debug; the keys exist anyway   M25.3; M25.R, on since v0.24.0 (SPEC-09 Q162)
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -172,7 +172,7 @@ local Features = {
 	ccannounce = true,
 	poolalert = true,
 	featuretoggles = true,
-	news = false,
+	news = true,
 }
 ns.Features, ns.modules.Features = Features, Features
 

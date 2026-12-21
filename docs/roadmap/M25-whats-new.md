@@ -12,12 +12,11 @@ loads only when there is something to show
 window, and a login with nothing to show loads nothing and leaves nothing running; the addon stays within 5 400 KB after loading; no
 release can be prepared without its entry in every language. No budget is raised.
 
-*State (2026-12-21): specified (M25.1); M25.2 to M25.6 built (the part that decides, the data, the window, the *Info* button and the switch's row), the switch `news` off, the folder not in the package.*
+*State (2026-12-21): specified (M25.1); M25.2 to M25.6 built (the part that decides, the data, the window, the *Info* button and the switch's row), the switch `news` on from M25.R and the folder in the package.*
 
-> **No release date and no version yet.** Whether M25 comes before or after `v1.0.0` is the owner's to decide
-> ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md), proposed: before, in a version of its own after
-> `v0.23.1`, which is out). The steps can be built meanwhile: the switch `news` stays **off** and the folder stays out of the package
-> (`HELD` of `tools/check_package.py`) until M25.R. The names of the folder are Q161.
+> **Version `v0.24.0`.** The owner answered [SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md) on 2026-12-21: the popup comes out before
+> `v1.0.0`, in a version of its own after `v0.23.1`. M25.R turns the switch `news` on and puts the folder in the package; **the tag is the owner's
+> separate word**. The names of the folder are Q161.
 
 | Step | Model | Effort |
 |---|---|---|
@@ -166,4 +165,11 @@ change `Core/Compat.lua`.
 - Scope: the switch `news` on, the folder out of `HELD` (and the package check requiring its texture, `Media/logo_news_256.tga`, which `.pkgmeta` must not ignore); the entry of this release in 25 languages; the changelog promoted; README,
   ROADMAP and the wiki's status. **The tag only after the owner's word.**
 - Done when:
-  - [ ] The package has the fourth folder; every check passes; the release says what was not verified in the game.
+  - [x] The package has the fourth folder; every check passes; the release says what was not verified in the game.
+- *Done (2026-12-21):* `news` is on (`Core/Features.lua`); the folder is out of `HELD` (now empty) and of `ignore`, in `MODULES` and `move-folders`, and
+  `tools/check_package.py` requires `Media/logo_news_256.tga` (self-test: a package without it, or without the folder, is refused). The entry of `0.24.0` was
+  complete; `X-News-Latest` is `0.24.0`. The Italian news texts were approved by the owner the same day (`LANGUAGE_REVIEW = "reviewed"`, the first step of the detail
+  reads *clicca una novità*). Changelog promoted to `[0.24.0] - 2026-12-21`, saying that nothing of the popup has been tried in the game. Q162 answered by the owner
+  (2026-12-21, "Prepara la v0.24.0"); the tag waits for a separate word. The *Info* previews are redrawn with the button. Tests changed: the features list, the
+  report's sections and switches, `test_release_defaults` (40 functions, 25 working), the long frame budget (29 functions turned on, was 28). 5 029 tests with the
+  long ones, green in one run; memory after loading **5 207 KB** (limits 5 400 and 5 210 unchanged).

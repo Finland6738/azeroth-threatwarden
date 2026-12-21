@@ -247,8 +247,8 @@ I segni di un file sono solo `LANGUAGE_REVIEW`: il nome della lingua e la nota *
 nove parole della finestra (`NEWS_TITLE`, `NEWS_SUMMARY`, `NEWS_SKIPPED`, `NEWS_OTHERS`, `NEWS_OPEN`, `NEWS_TIP_CLOSE`, `NEWS_TIP_BACK`,
 `NEWS_TIP_NEXT`, `NEWS_TIP_DONE`) e i testi dei pezzi. I nomi di pagine e opzioni dentro i testi (*Funzioni*, *Info*, il titolo
 della card dell'annuncio, il nome dell'allarme) sono le stringhe del file del core di quella lingua. Il testo di *Novità* è anche il
-nome del pulsante di *Info* (M25.6). Tutte le lingue diverse dall'inglese, l'italiano compreso, sono `machine`: l'italiano lo legge il
-proprietario prima di segnarlo `reviewed`.
+nome del pulsante di *Info* (M25.6). Tutte le lingue diverse dall'inglese sono `machine`, **l'italiano escluso**: il proprietario lo ha letto e approvato il 2026-12-21 (con «clicca una novità» al primo passo
+del dettaglio di `0.24.0`) e il file è `reviewed`.
 
 ### 5.2 Le lunghezze
 

@@ -1,7 +1,7 @@
 # 0036. The What's new popup is a folder the addon loads on demand
 
 - Status: Accepted (owner's decision of 2026-12-20 on the folder, written in M25.1; its name is to confirm,
-  [SPEC-09 Q161](../specs/SPEC-09-risks-open-questions.md); the core's side and the loading are built in M25.3, switched off;
+  [SPEC-09 Q161](../specs/SPEC-09-risks-open-questions.md); the core's side and the loading are built in M25.3; on and in the package from `v0.24.0`, M25.R;
   nothing is verified in the game)
 - Date: 2026-12-20
 
@@ -94,3 +94,7 @@ popup's button uses it, with the *Features* page as the answer for a card that i
 SPEC-13 §6.3 reuse `CMD_VW_VERSION`). The memory needed a real saving first: the 104 rules of `Core/Config.lua` that were each their own table
 `{ type = "boolean" }` or `{ type = "table", container = true }` (and the ones the profile loops and `FEATURE_DEFAULTS` made) are two shared tables, since a rule is only read: about
 18 KB, against the 6 KB the keys, the row, the button and `ShowCard` cost. Nothing is raised: the inner limit of `Tests/long/test_memory.lua` goes down.
+
+## Update (2026-12-21, M25.R): the popup comes out as `v0.24.0`
+
+The owner answered [SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md) with "Prepara la v0.24.0": the popup comes out before `v1.0.0`, in a version of its own. M25.R turns the developer's switch `news` on, takes the folder out of `HELD` and of `ignore` and puts it in `move-folders`, so the package has **four** folders, and `tools/check_package.py` requires the folder's texture `Media/logo_news_256.tga`. The entry of `0.24.0` in `Data/Releases.lua` is the first, and the *Features* page has 40 rows. What was said in M25.6 about the wiki, the README and the CurseForge page (*not available yet*) is replaced by the description of the shipped popup. The tag is the owner's separate word; nothing of the popup has been tried in the game.

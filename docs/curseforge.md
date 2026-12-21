@@ -30,9 +30,13 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
-> **2026-12-20:** the latest release is now `v0.23.1`, fixes only (the periodic work now runs, the addon's own fonts load,
+> **2026-12-21:** the latest release is now `v0.24.0`: the *What's new* window (once after an update, in a quiet moment; a button on the
+> Info page; a fortieth switch in the Features page; a fourth folder in the zip, loaded only when there is something to show; not
+> tried in the game). The description below is updated to it.
+
+> **2026-12-20:** the release `v0.23.1` was, fixes only (the periodic work now runs, the addon's own fonts load,
 > a round state badge, the pool alert goes away and can be moved, the last fight stays in the windows, raid markers on
-> the nameplates; not verified in the game). The description below is updated to it.
+> the nameplates; not verified in the game).
 
 > **2026-12-16:** the release `v0.23.0` was (the *Features* page, the crowd control announcement and the ground
 > pool alert, both off until you turn them on; not verified in the game). The in-game checks run on the newest version, and
@@ -113,7 +117,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.23.1
+### What is in version 0.24.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|
@@ -141,10 +145,10 @@ that says what it knows and what it does not.
 | **Enemies near their aggro radius** | New in 0.21.0, off at first: out of combat, a small panel with a distance band (only a band, from the game's range answers) and an estimated aggro radius for hostile enemies with a nameplate; a mark on one nameplate, a stricter guard while you are away, one line for a ghost, and a click on a row to target by name | Whether the game answers range questions on enemy nameplates, and whether the estimated radius matches the server. It never says an enemy will not attack |
 | **Enemy behind the camera** | New in 0.22.0, off at first: out of combat, an arc when an enemy near its estimated aggro radius is behind the camera, as a hypothesis; it needs the panel above | Whether the game says that a nameplate is behind the camera. No arc is not a guarantee |
 | **Distance of group members** | New in 0.22.0, off at first: a distance band or *?* on the game's party and raid frames, for healers and tanks | Whether the game answers about group members' range or position, and whether it objects to a label on its frames. **Not tried in the game** |
-| **Features page** | New in 0.23.0: one on/off switch for each function; what you turn off draws and listens to nothing, and nothing saved is deleted | How the page looks and behaves in the real client |
+| **Features page** | New in 0.23.0, 40 switches since 0.24.0: one on/off switch for each function; what you turn off draws and listens to nothing, and nothing saved is deleted | How the page looks and behaves in the real client |
 | **Crowd control announcement** | New in 0.23.0, **off until you turn it on**: one message in your party or raid chat for each crowd control you suffer, which other players read | Whether the game tells an addon about the crowd control and lets it write in chat. **Not tried in the game** |
 | **Ground pool alert** | New in 0.23.0, off until you turn it on: a *MOVE!* window when hits of one magic school follow one another closely. A guess, with no sound | Whether the game gives the school of a hit. It does not say where a hit comes from |
-| **What's new window** | **Planned, not in a release yet**: after an update, once for each version, in a quiet moment and never in combat, a card tells you what changed, with a button on the Info page to read it again and a switch in the Features page; in all 25 languages, in a folder of its own that loads only when there is something to show | Whether the game loads the folder on demand and how the window looks in the real client. **Not tried in the game** |
+| **What's new window** | New in 0.24.0: after an update, once for each version, in a quiet moment and never in combat, a card tells you what changed, with a button on the Info page to read it again and a switch in the Features page; in all 25 languages, in a folder of its own that loads only when there is something to show | Whether the game loads the folder on demand and how the window looks in the real client. **Not tried in the game** |
 | **Languages** | 25 languages, listed below | Which fonts the game client has; nothing seen in the game |
 
 ### Languages

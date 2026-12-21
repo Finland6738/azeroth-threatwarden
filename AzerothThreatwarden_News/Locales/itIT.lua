@@ -1,13 +1,13 @@
 -- Italian news texts (M25.4, SPEC-13 §5): exactly the keys of enUS.lua (tools/check_news.py refuses anything else).
--- Machine-translated (AI), needs review by a native speaker (SPEC-08 LOC-08): a correction is welcome in a pull request,
--- which then sets LANGUAGE_REVIEW to "reviewed". The names of the pages and options are the ones of this language's file in
+-- Read and approved by the owner on 2026-12-21 (SPEC-08 LOC-08), so LANGUAGE_REVIEW is "reviewed"; a correction is welcome in a pull
+-- request. The names of the pages and options are the ones of this language's file in
 -- the core (AzerothThreatwarden/Locales/); the fixed words are in docs/translations/glossary.md.
 local _, News = ...
 local ns = News.ns
 if not ns then return end   -- refused by the core (Module.lua)
 
 News.Register("itIT", {
-	LANGUAGE_REVIEW = "machine",
+	LANGUAGE_REVIEW = "reviewed",
 }, function() return {
 	-- The words of the window (SPEC-13 §5.1)
 	NEWS_TITLE = "Novità",
@@ -24,7 +24,7 @@ News.Register("itIT", {
 	N0_24_0_NEWS_T = "Le novità, dopo un aggiornamento",
 	N0_24_0_NEWS_L = "Una volta dopo l'aggiornamento, in un momento tranquillo.",
 	N0_24_0_NEWS_W = "Dopo un aggiornamento una finestra ti dice che cosa è cambiato. Si apre una volta, mai in combattimento né in un'istanza.",
-	N0_24_0_NEWS_1 = "Leggi il riepilogo e clicca un pezzo per saperne di più.",
+	N0_24_0_NEWS_1 = "Leggi il riepilogo e clicca una novità per saperne di più.",
 	N0_24_0_NEWS_2 = "Riaprila con il pulsante Novità della pagina Info.",
 	N0_24_0_NEWS_3 = "Spegnila con il suo interruttore nella pagina Funzioni.",
 

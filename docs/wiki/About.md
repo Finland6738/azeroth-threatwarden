@@ -33,10 +33,9 @@ into your browser. The boxes cannot be edited.
 
 ## The What's new button
 
-> **Not available yet.** The button and everything it opens are switched off in the released versions. They arrive with a
-> later version; until then the Info page is as described above.
+> **New in `v0.24.0`, and not tried in the game yet.** The button, the window and the switch come with this version.
 
-A button, ***What's new***, will stand under the version in the first card of the Info page. It opens the window that tells
+A button, ***What's new***, stands under the version in the first card of the Info page. It opens the window that tells
 you what changed in the last releases, the same one that opens by itself, once for each version and account, after an
 update and in a quiet moment (never in combat). The button opens it whenever you want, **also if you turned the popup off
 in the [[Features page|Settings#features]]**, and nothing is asked of the game until you click it.

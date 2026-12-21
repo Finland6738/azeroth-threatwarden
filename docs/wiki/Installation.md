@@ -1,19 +1,21 @@
 # Installation
 
-Azeroth Threatwarden runs on **World of Warcraft: Forever** only (interface `16001`). It comes as three folders: the addon
-itself, **Plateswarden**, its own enemy nameplates, and **Vigilwarden**, a few comforts; you can switch off the last two.
+Azeroth Threatwarden runs on **World of Warcraft: Forever** only (interface `16001`). It comes as four folders: the addon
+itself, **Plateswarden**, its own enemy nameplates, **Vigilwarden**, a few comforts, and **News**, the window that tells you what
+changed after an update; you can switch off the last three.
 
-> **Not verified in the game yet.** The current version, `v0.23.1`, is tested offline on a simulated client only
+> **Not verified in the game yet.** The current version, `v0.24.0`, is tested offline on a simulated client only
 > ([[Limits and Compatibility|Limits-and-Compatibility]]).
 
 ## Install from a release
 
 1. Open the [latest release](https://github.com/Finland6738/azeroth-threatwarden/releases/latest) and download the zip
    `AzerothThreatwarden-….zip`. Do not take the *Source code* archives: they are not the addon.
-2. Extract **all three** folders of the zip into `<WoW folder>/_forever_/Interface/AddOns/`:
+2. Extract **all four** folders of the zip into `<WoW folder>/_forever_/Interface/AddOns/`:
    - `AzerothThreatwarden`: the addon;
    - `AzerothThreatwarden_Plateswarden`: its nameplates ([see below](#the-second-folder-plateswarden));
-   - `AzerothThreatwarden_Vigilwarden`: its comforts ([see below](#the-third-folder-vigilwarden)).
+   - `AzerothThreatwarden_Vigilwarden`: its comforts ([see below](#the-third-folder-vigilwarden));
+   - `AzerothThreatwarden_News`: the *What's new* window ([see below](#the-fourth-folder-news)).
 3. Start the game. At the character screen, open **AddOns** and check that *Azeroth Threatwarden* is enabled.
 4. Log in. The window opens by itself the first time; after that, type `/atw` to show or hide it.
 
@@ -38,23 +40,25 @@ What it shows: [[Plateswarden|Plateswarden]].
 Azeroth Threatwarden. Without it, untick *Azeroth Threatwarden: Vigilwarden* in the **AddOns** list, then `/reload`; or
 type `/atw vw off`. What it gives: [[Vigilwarden|Vigilwarden]].
 
-## The fourth folder: News (not available yet)
+## The fourth folder: News
 
 `AzerothThreatwarden_News` holds the window that tells you what changed after an update, with its texts in the 25 languages.
-It is **not in the released zips yet**: a later version brings it. It is a separate addon that needs Azeroth Threatwarden,
+It is in the zip from `v0.24.0`. It is a separate addon that needs Azeroth Threatwarden,
 and the game loads it **only when there is something to show** (or when you click *What's new* on the Info page), so a
 login with nothing new leaves nothing running. Untick *Azeroth Threatwarden: News* in the **AddOns** list if you never want
-it; the button on the Info page then says how to tick it back. What it will give: [[About|About#the-whats-new-button]].
+it; the button on the Info page then says how to tick it back. What it gives: [[About|About#the-whats-new-button]].
 
 ## Update
 
-Replace all three folders with the ones from the new zip. Always take them from the **same** zip: Plateswarden and
-Vigilwarden refuse to run with another version of the addon, and `/atw pw` and `/atw vw` say so. Your settings and recordings are kept, and updated to the
+Replace all four folders with the ones from the new zip. Always take them from the **same** zip: Plateswarden and
+Vigilwarden refuse to run with another version of the addon, and `/atw pw` and `/atw vw` say so; the News folder is left alone
+when it comes from another version, and the button on the Info page says so. Your settings and recordings are kept, and updated to the
 new version when needed ([[Privacy and Data|Privacy-and-Data]]).
 
 ## Remove
 
-Delete the `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden` and `AzerothThreatwarden_Vigilwarden` folders. The saved settings and recordings
+Delete the `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`, `AzerothThreatwarden_Vigilwarden` and
+`AzerothThreatwarden_News` folders. The saved settings and recordings
 stay in the game's saved variables until you delete them there too.
 
 ## Language
@@ -73,4 +77,4 @@ python -I -X utf8 tools/fetch_libs.py
 python -I -X utf8 tools/install_addon.py
 ```
 
-3. In the game, type `/reload`. The script installs the three folders above.
+3. In the game, type `/reload`. The script installs the four folders above.

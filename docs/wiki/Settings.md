@@ -455,9 +455,9 @@ the Plateswarden plates that read threat.
 
 > What each switch stops is described below. None of it has been tried in the game.
 
-A page between *Settings* and *Info*, in the same window, with **one on/off switch for each of the 39 functions** the
-addon has, in seven cards: *Monitor and alerts*, *Coach and advice*, *Crowd control announcement*, *Recording and
-analysis*, *Other mobs*, *Nameplates (Plateswarden)* and *Comforts (Vigilwarden)*. Under each name is one line saying what
+A page between *Settings* and *Info*, in the same window, with **one on/off switch for each of the 40 functions** the
+addon has, in eight cards: *Monitor and alerts*, *Coach and advice*, *Crowd control announcement*, *Recording and
+analysis*, *Other mobs*, *Nameplates (Plateswarden)*, *Comforts (Vigilwarden)* and *The addon*. Under each name is one line saying what
 the function does. It is built the first time you open it.
 
 | What you see | What it means |
@@ -483,12 +483,11 @@ fight.
 
 *Design preview, not a screenshot.*
 
-> **Not available yet.** A fortieth switch, ***What's new after an update*** in a last card, *The addon*, is switched off in
-> the released versions: you will not see it. When it arrives it will be on in a new installation. It stops the window
-> that tells you what changed after an update, opened by itself once for each version and account in a quiet moment; the
-> [[What's new button|About#the-whats-new-button]] on the Info page works with it off too. Turning it back on shows what
-> you have not seen at your next login, not at once. While it is off nothing is read or saved for it, and the version
-> you have seen is not updated.
+The fortieth switch, ***What's new after an update***, is in a last card, *The addon*, and is on in a new installation. It
+stops the window that tells you what changed after an update, opened by itself once for each version and account in a quiet
+moment; the [[What's new button|About#the-whats-new-button]] on the Info page works with it off too. Turning it back on
+shows what you have not seen at your next login, not at once. While it is off nothing is read or saved for it, and the
+version you have seen is not updated. New in `v0.24.0`; not tried in the game yet.
 
 ![The end of the Features page with the card The addon, theme Nebula](../specs/mockups/previews/settings-features-addon-nebula.webp)
 

@@ -5,8 +5,68 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Built behind switches (not in the next release)
+## [0.24.0] - 2026-12-21
 
+### What you get
+
+**The *What's new* window.** After an update, once for each version and account, in a quiet moment (never in combat, in an
+instance or over another window), a card with the addon's logo behind the text tells you what changed in the release: a summary of
+up to four pieces and, where it helps, a page for each piece like a small guide (what it is, two or three steps, a button that
+opens the setting). It is in all 25 languages. A button, ***What's new***, under the version on the *Info* page opens it whenever
+you want, and a fortieth switch on the *Features* page, ***What's new after an update*** (in a last card, *The addon*, on in a
+new installation), turns the automatic opening off. The first time, it tells about `v0.24.0` and, below, the two releases before it.
+The window and its texts are a **fourth folder** of the zip, `AzerothThreatwarden_News`, which the game does not load by itself: the
+addon loads it only when there is something to show (or when you click the button), so a login with nothing new leaves nothing
+running. Untick it in the game's *AddOns* list if you never want it.
+
+**Not verified in the game.** Nothing of the popup has been tried in the real client yet: not the loading of the folder on demand,
+the moment it opens, the window and its logo, the button, nor the fonts of the other alphabets. Everything above is checked offline on the simulated client
+only, as the rest of the addon; the in-game checklist is [M25](docs/checklists/M25.md). The texts of the news folder in the 23 languages
+besides English and Italian are machine-translated; the Italian ones were read and approved by the owner.
+
+### Added
+
+- **The What's new popup** (M25, [SPEC-13](docs/specs/SPEC-13-whats-new-popup.md),
+  [ADR 0036](docs/adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md),
+  [#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275)), now **on** (the developer's switch `news` of
+  `Core/Features.lua`) and in the package.
+  - *What decides* (M25.3): at the login `Data/WhatsNew.lua` asks seven questions, and the first *no* ends it with no frame, event,
+    listener or tick left; with something to show it waits for a quiet moment (no fight, instance, film, hidden interface, window of
+    the game or of the addon, demo; ten seconds after the login, five minutes at most), then loads the folder and opens it in the next
+    frame. The version is remembered for the account (`newsSeen`) only once the window is on the screen; a folder that is unticked,
+    missing or of another version is left alone, with the reason in `/atw debug`, *News*. The addon never changes the AddOns list.
+  - *The data* (M25.4): `AzerothThreatwarden_News/Data/Releases.lua` holds the three latest versions (0.24.0, 0.23.1, 0.23.0) and
+    `Locales/` its 25 files; English is the source and the other 24 are machine-translated and wait for a native speaker.
+    `tools/check_news.py` (in `tools/check_docs.py`) refuses a version without its entry or its text in any language, a text
+    over its length, an unknown icon or destination, and a wrong `## X-News-Latest`; `tools/check_fonts.py` fits every text in the
+    window; `tools/release_notes.py --promote` stops for a version with no entry.
+  - *The window* (M25.5): the summary, the detail of a piece with its steps and the button of its setting, the dots and arrows, the
+    other versions, a card without a dark veil that is dragged aside and closed by the cross, Esc or a fight that starts; it takes no
+    key and follows the scale of the windows, never under 75 %. The logo (`Media/logo_news_256.tga`, `tools/make_media.py`) shows
+    through at 18 %, and every text keeps at least 4.5:1 over it in the three themes (a test of the shipped file). The folder takes
+    171 KB loaded and 425 KB with the window drawn (limit 553 KB, its own).
+  - *The button, the switch and the destination* (M25.6): ***What's new*** on *Info* (it says under itself why it could not open: unticked,
+    missing, of another version, cannot be loaded, *After combat.*); the fortieth row of the *Features* page; and `View.ShowCard(name)`,
+    which opens the *Settings* at any of the twelve cards a piece names (`/atw view` is its first case). Eight keys in the core, in 25
+    languages.
+  - *The check of a release* (M25.4, M25.7, M25.R): a version cannot be prepared without its entry. The in-game checklist
+    ([M25](docs/checklists/M25.md)) says how to see the popup twice (the saved value is per account).
+
+### Changed
+
+- **The package has four folders** (M25.R): `AzerothThreatwarden_News` joins `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`
+  and `AzerothThreatwarden_Vigilwarden` in the zip (`move-folders` of `.pkgmeta`; `HELD` of `tools/check_package.py` is empty again).
+  The package check requires its texture, `Media/logo_news_256.tga`. Install all four from the **same** zip; the *News* folder is
+  left alone when it comes from another version, and the *Info* button says so.
+- **The *Features* page has 40 rows in eight cards** (was 39 in seven); `/atw debug` counts 40, 25 working in a new installation, and has a
+  *News* section. The note of the new function begins with a capital in every language.
+- **More room in the memory** (M25.6, no visible change): the 104 rules of `Core/Config.lua` that were a table each are two shared ones,
+  about 18 KB, against about 6 KB for all of the popup's part in the core: **5 206 KB** after loading in the whole long suite (limit of
+  `Tests/long/test_memory.lua` 5 210, down from 5 245; the addon's limit stays 5 400 KB). The mock client learned folders loaded on
+  demand and the game's windows.
+
+
+### Built behind switches (not in this release)
 - M11.1: specification of *Time-to-Pull per mob* (SPEC-07 §8, behind the `timetopull`
   switch): in the Dungeon Focus a *Pull in* column with the seconds until the closest unit **may** take each mob
   (`~4 s`, predicted, rounded up, only up to 10 s and never with low confidence), and in its tooltip the trend, the raw
@@ -44,67 +104,19 @@ All notable changes to this project are documented here. The format follows
   with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
-- M25.7: **the in-game checklist of M25** (`docs/checklists/M25.md`) for the owner: the build it needs, the 40 / 39 rows, two ways to see the popup twice, the reasons to
-  wait, what `/atw debug` *News* answers, the look in three themes, Korean and Russian, and Q161–Q164. The note *Once after an update, in a quiet moment; never in combat.*
-  of the function that is on by default now begins with a capital in every language that has them (it stands alone, not after *Optional ·*), with a test for `enUS` and
-  `itIT`; previews `settings-features-addon-*` redrawn. Nothing is tried in the game.
-- M25.6: **the *Info* button, the fortieth row of the *Features* page and `View.ShowCard`**, behind the `news` switch (still **off**, and the folder still
-  out of the package: while it is off **the player sees nothing of any of them**, as with the announcement's card). *Info* gets the button ***What's new***
-  under the version, which loads the folder if needed and opens the popup, also with the player's own switch off, and says under itself why it could not
-  (unticked in the AddOns list, missing, of another version, cannot be loaded, *After combat.*); the page asks the game nothing before the click. The
-  *Features* page gets a last card, *The addon*, with the fortieth switch, *What's new after an update* (`features.news`, on in a new installation, taking effect
-  at the next login); a row marked `unseen` (`FeatureToggles.Shown`) is left out of the page, of the count of `/atw debug` and of the button that turns functions on
-  until its switch is on. `View.ShowCard(name)` opens the Settings at any of the twelve cards the popup names and answers `false` for one that is not there (then the
-  popup opens the *Features* page); `/atw view` is its first case. Eight keys in the core, in 25 languages (machine-translated, as the rest). **Memory first:** the 104
-  rules of `Core/Config.lua` that were a table each (`{ type = "boolean" }`, `{ type = "table", container = true }`) are two shared tables, about 18 KB, against about
-  6 KB for all of this: 5 206 KB after loading in the whole long suite (limit now 5 210, down from 5 245). Previews `about-news-*` and `settings-features-addon-*`, the wiki
-  (*About*, *Settings*, *Installation*, *Troubleshooting*), the README and the CurseForge page say *not available yet*. 5 028 tests, the long ones included. Not verified in the game.
-- M25.5: **the What's new window**, behind the `news` switch (still **off**, and the folder still out of the package, so nothing
-  is shown yet). `AzerothThreatwarden_News/UI/News.lua` draws the summary (up to four pieces, an arrow and a click only where there
-  is a detail, the other versions of this opening as *Skipped versions* or *Other versions*) and the detail of a piece (what it is,
-  two or three steps, the button of its setting), with the dots and arrows of the foot inside the version on screen and a tick on the last page that
-  closes it. It is a card without a dark veil over the game, in the middle, dragged aside, closed by the cross, Esc or a fight that starts, and it
-  takes no key; it follows the scale of the windows, never under 75 % and never out of the screen. The addon's logo, without its dark
-  backdrop, shows through behind the text at 18 % (`Media/logo_news_256.tga`, made by `tools/make_media.py`, listed in `docs/third-party.md`);
-  every text keeps at least 4.5:1 over every pixel of that texture in the three themes (a test of the shipped file). The button of a detail opens the
-  Features page until the card it names can be opened (M25.6). The five font objects exist only once the window is first built; the folder
-  takes 171 KB loaded and 425 KB with the window drawn (limit 553, its own: the addon after loading stays at 5 241 KB).
-  `tools/check_fonts.py` and `tools/mockup_news.py` read the window's measures from `News.METRICS`, so what is measured and drawn is what the
-  window is; the previews of the popup are redrawn from the folder's own data and texts. Not verified in the game.
-- M25.4: **the news as data, in 25 languages, and the checks that keep a release honest**, behind the `news` switch (still **off**,
-  and the folder still out of the package: the window is M25.5, so nothing is shown yet). `AzerothThreatwarden_News/Data/Releases.lua`
-  holds the three latest versions (0.24.0, 0.23.1, 0.23.0: one to four pieces each, an icon, and a detail page of steps and a
-  button where there is something to do), and `Locales/` its 25 files: the texts written for a player (titles, lines, *what it is*,
-  steps), the words of the window and the tooltips, in the names the player sees in each language (copied from the core's file of
-  that language). English is the source; the other 24 are machine-translated and wait for a native speaker. Only English and the
-  language on screen are built, and none of it is in the core (5 241 KB after loading, as before). `tools/check_news.py`, called by
-  `tools/check_docs.py` with 37 made-up mistakes, refuses a version without its entry or its text in any language, a text over its length
-  (a wide letter counting two) or with a `|`, a `%`, a line break or a developer's word, an unknown icon or destination, a version
-  that CHANGELOG.md lacks, and a wrong `## X-News-Latest`. `tools/check_fonts.py` gives every text a font and wraps it with the
-  addon's own advance widths in the room of the window (a title one line, a step two, a page at most 600 points high);
-  `tools/release_notes.py --promote` stops for a version with no entry; `docs/RELEASING.md` has the step; `check_addon.py` knows
-  the folder's own table of texts. `Tests/test_news_data.lua` loads the folder as the client does. Not verified in the game.
-- M25.3: **the part of the What's new popup that decides, and its folder loaded on demand**, behind the new `news` switch (**off**;
-  nothing is shown yet, the texts are M25.4 and the window M25.5). At the login `Data/WhatsNew.lua` asks seven questions, and the first *no* ends
-  it with no frame, event, listener or tick left; with something to show it waits for a quiet moment (no fight, instance, film,
-  hidden interface, window of the game or of the addon, demo; ten seconds after the login, five minutes at most), then loads
-  `AzerothThreatwarden_News`, a fourth folder that the game does not load by itself, and opens it in the next frame. The version
-  is remembered for the account (`newsSeen`) only once the window is on the screen; a folder that is unticked, missing or of
-  another version is left alone, with the reason in `/atw debug`, *News*. The addon never changes the AddOns list. The folder is
-  not in the release package (`HELD`). The catalogue of `Core/Compat.lua` got lighter: 5 238 → 5 241 KB after loading with all of
-  this. The mock client learned folders loaded on demand, their metadata and the game's windows. Not verified in the game.
-
 ### Documentation
 
 - M25.1: the specification of **the What's new popup** ([SPEC-13](docs/specs/SPEC-13-whats-new-popup.md), milestone M25,
   [#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275)): after an update, once for each version and account and
   only in a quiet moment, a card with the addon's logo behind the text shows the news of the release, a summary of up to four
-  pieces and detail pages where they help, in all 25 languages. Nothing of it is built. The
+  pieces and detail pages where they help, in all 25 languages. The
   window and its texts are a folder that the addon loads only when there is something to show
   ([ADR 0036](docs/adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)), because it is used for a minute after an update and
   the addon's memory after loading has a limit (5 261 of 5 400 KB in `v0.23.1`). The logo without its dark backdrop
   (`assets/logo-news.webp`, made by `tools/make_media.py`) at 18 % keeps every text at 4.5:1 or more in the three themes, measured by
-  `tools/mockup_news.py`. Nineteen design previews (`news-*`); questions Q161–Q164. No code of the addon changed.
+  `tools/mockup_news.py`. Nineteen design previews (`news-*`); questions Q161–Q164 (Q162 answered by the owner on 2026-12-21: it comes out as `v0.24.0`).
+- M25.7: the in-game checklist of M25, [`docs/checklists/M25.md`](docs/checklists/M25.md), for the owner: the build it needs, the 40 rows, two ways to
+  see the popup twice, the reasons to wait, what `/atw debug` *News* answers, the look in three themes, Korean and Russian, and Q161–Q164. Nothing is tried in the game.
 
 ## [0.23.1] - 2026-12-20
 

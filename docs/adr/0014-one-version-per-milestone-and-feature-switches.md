@@ -213,3 +213,7 @@ M23.R released `v0.23.0` with M23 and M24. On, with those of `v0.22.0`: `feature
 and the pool alert are off in the player's settings, and nothing turns them on. Off: `coachflee` (until P16),
 `timetopull` and `preaggro` (until `v1.0.0`). Nothing of this version has been tried in the game: every checklist and
 the probe run on it, and `v1.0.0` is planned with the owner after them.
+
+## Update 2026-12-21: `v0.24.0` prepared
+
+M25.R prepares `v0.24.0` with M25, the What's new popup (the owner's answer to [SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md), "Prepara la v0.24.0"). On, with those of `v0.23.0`: `news`. The package has a fourth folder, `AzerothThreatwarden_News`, and `HELD` of `tools/check_package.py` is empty. From this version a release cannot be prepared without its entry in the popup's data, in the 25 languages (`tools/release_notes.py --promote` stops). Off: `coachflee` (until P16), `timetopull` and `preaggro` (until `v1.0.0`). The tag waits for the owner's word, and nothing of this version has been tried in the game.

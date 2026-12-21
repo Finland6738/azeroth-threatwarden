@@ -1068,7 +1068,7 @@ M1–M24 com'è, con le misure di §8.8. Dietro l'interruttore **`featuretoggles
 **M23.4** (2026-12-15) ciò che spengono il Monitor, gli avvisi, il Coach, l'annuncio, la registrazione e gli altri mob
 ([§8.5](#85-spenta-vuol-dire-spenta)); la famiglia dei report in **M23.4b** (2026-12-16), le targhe e Vigilwarden in **M23.5**
 (2026-12-16): con questo tutte le 39 righe di §8.2 hanno la loro prova da spente. La **quarantesima**, `news`, è di **M25.6** (2026-12-21):
-la riga e la sua card *L'addon* ci sono solo con l'interruttore dello sviluppatore `news` acceso, spento fino a M25.R. **Nulla è provato nel gioco.**
+la riga e la sua card *L'addon* ci sono solo con l'interruttore dello sviluppatore `news` acceso, e da M25.R (`v0.24.0`) lo è: la pagina ha **40 righe** in otto card. **Nulla è provato nel gioco.**
 
 In una riga: la finestra Impostazioni ha una terza pagina, ***Funzioni*** (*Features*), fra *Impostazioni* e *Info*, con
 **un interruttore per ognuna delle 39 funzioni** che il giocatore vede (40 dal M25.6, con `news`: le righe di §8.2). Ventisette usano la chiave che le accende già oggi;

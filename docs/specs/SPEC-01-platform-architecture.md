@@ -66,7 +66,7 @@ stesse regole (Compat, Theme, chiavi delle lingue, media del core). Il core funz
 interruttore suo in `ns.MODULE_SWITCH[cartella]`: spento, `JoinModule` lo rifiuta e `ns.moduleState[cartella]` vale `off`.
 Da M25.3 ([ADR 0036](../adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)) c'è anche una cartella **caricata a richiesta**
 (`## LoadOnDemand: 1`), `AzerothThreatwarden_News` (nome proposto, Q161), per il popup delle novità, i suoi testi e il suo logo; il core
-ha solo `Data/WhatsNew.lua`, che decide se e quando caricarla ([SPEC-13](SPEC-13-whats-new-popup.md)). Non è nel pacchetto fino a M25.R.
+ha solo `Data/WhatsNew.lua`, che decide se e quando caricarla ([SPEC-13](SPEC-13-whats-new-popup.md)). È il quarto del pacchetto dalla `v0.24.0` (M25.R).
 
 | Fonte §7 | File | Milestone |
 |---|---|---|
@@ -256,7 +256,7 @@ scritto; un comando di quella parte risponde che arriva in una versione successi
 | `direction`, `groupdistance` | le parti di M22 di Vigilwarden: l'arco *dietro la telecamera* (M22.3; vale solo con `proximity`), la fascia dei membri del gruppo sui riquadri del gioco (M22.4) ([SPEC-11 §11, §12](SPEC-11-vigilwarden.md#11-lindicatore-di-direzione-207-commento-del-proprietario-m22)); valgono solo con `vigilwarden` e `rangebands` | M22.R (`v0.22.0`, [Q151](SPEC-09-risks-open-questions.md)) |
 | `ccannounce`, `poolalert` | l'annuncio dei CC nel core e la sua card (M24.3, M24.4); l'allarme pozza, dati nel core (M24.5) e finestra in Vigilwarden (M24.6), che vale solo con `vigilwarden` ([SPEC-12](SPEC-12-cc-announcement-and-pool-alert.md)); spenti: nessun evento, nessuna lettura, nessun messaggio, nessuna card | M23.R (`v0.23.0`, [Q151](SPEC-09-risks-open-questions.md)) |
 | `featuretoggles` | le funzioni scelte dal giocatore: i dati e le chiavi (M23.2), la pagina *Features* delle Impostazioni (M23.3) e la sezione *Features (player)* di `/atw debug` ([SPEC-03 §8](SPEC-03-threat-monitor-ui.md#8-le-funzioni-scelte-dal-giocatore-m23), [ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)); spento: le chiavi `settings.features.*` esistono e non contano, la pagina non c'è | M23.R (`v0.23.0`, [Q151](SPEC-09-risks-open-questions.md)) |
-| `news` | il popup delle novità dopo un aggiornamento ([SPEC-13](SPEC-13-whats-new-popup.md), [ADR 0036](../adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)); nuovo in M25.3; spento: nulla si chiede, si legge o si scrive, nessun tick, nessuna sezione di `/atw debug`, il core rifiuta la cartella; le chiavi esistono | M25.R ([Q162](SPEC-09-risks-open-questions.md)) |
+| `news` | il popup delle novità dopo un aggiornamento ([SPEC-13](SPEC-13-whats-new-popup.md), [ADR 0036](../adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)); nuovo in M25.3; spento: nulla si chiede, si legge o si scrive, nessun tick, nessuna sezione di `/atw debug`, il core rifiuta la cartella; le chiavi esistono | M25.R (`v0.24.0`, [Q162](SPEC-09-risks-open-questions.md)) |
 
 ## 4. Librerie
 

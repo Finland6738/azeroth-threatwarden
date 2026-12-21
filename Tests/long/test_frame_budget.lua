@@ -602,6 +602,6 @@ describe("one frame outside the ticks, a change of profile", function()
 		act("all but the optional turned on", function()
 			truthy(FT.TurnOnStandard(function(n) count = n end))
 		end, function() return not FT.Running() end)
-		eq(count, 28)
+		eq(count, 29)   -- 28 until `news` (the fortieth function, a standard one) came on in v0.24.0
 	end)
 end)

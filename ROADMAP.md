@@ -4,16 +4,17 @@ This page is the short version and the rules every step follows. **The developme
 [docs/roadmap/](docs/roadmap/README.md)**, one file per milestone, with the model and effort of the session that runs
 each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-quality-probe-release.md) (Italian).
 
-## Where things stand (2026-12-20)
+## Where things stand (2026-12-21)
 
 - **Built and released:** M1–M19, as `v0.1.0`–`v0.19.0` (M13 and M14 together in `v0.14.0`, so there is no
   `v0.13.0`); M20 and M21 came out together as `v0.21.0`, with Vigilwarden and the pet's Coach tips; M22 as
-  `v0.22.0`; M23 and M24 as `v0.23.0`; the MVP is `v0.4.0`, the latest release is
+  `v0.22.0`; M23 and M24 as `v0.23.0`; M25 as `v0.24.0` (prepared 2026-12-21, the tag waits for the owner's word); the MVP is `v0.4.0`, the latest
+  release is [`v0.24.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.24.0), the *What's new* window; before it
   [`v0.23.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.1) (2026-12-20), fixes of the first
   game tests of `v0.23.0` (that one brought the *Features* page, the crowd control announcement and the ground pool alert).
 - **Built and switched off:** the time to pull per mob (M11, `timetopull`), the pre-aggro count (M13, `preaggro`) and
   the Coach's *may flee* tip (M20, `coachflee`, until probe check P16).
-- **Next:** the in-game checks on `v0.23.1`, run by the owner. Every milestone up to M24 is built and released: M20–M22
+- **Next:** the in-game checks on `v0.24.0`, run by the owner. Every milestone up to M25 is built and released: M20–M22
   were the ideas of issues #206–#217 with the companion module *Vigilwarden*
   ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M24 the crowd control announcement
   and the ground pool alert, both off until the player turns them on, and M23 a Settings switch for every feature
@@ -22,7 +23,7 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
   answers until the owner decides.
 - **Waiting for the real client:** the in-game checklists and the probe checks P1–P20
   ([docs/checklists/](docs/checklists/README.md), [full release check](docs/checklists/release.md)). They run on
-  `v0.23.0`; no release up to it waits for them, and every release says what is not verified in the game.
+  `v0.24.0`; no release up to it waits for them, and every release says what is not verified in the game.
 - **After those checks:** `v1.0.0`, planned with the owner; it turns on `timetopull` and `preaggro`.
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
@@ -56,7 +57,7 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M22 – Vigilwarden: direction and group](docs/roadmap/M22-vigilwarden-direction-and-group.md)** | `step/m22-…` | **Feasibility first** (done, M22.1): a hint when a mob near its aggro radius is *behind the camera* (a hypothesis; left, right and ahead are **not feasible**), and the band of group members on their frames (probe P20; [#207](https://github.com/Finland6738/azeroth-threatwarden/issues/207), [#217](https://github.com/Finland6738/azeroth-threatwarden/issues/217)) | a hint from the game's answers, or a documented *not feasible* | `v0.22.0` |
 | **[M23 – The player chooses the features](docs/roadmap/M23-feature-toggles.md)** | `step/m23-…` | Built (M23.1–M23.6), [in-game checklist](docs/checklists/M23.md) not run: a *Features* page in Settings with one on/off switch for each of the 39 player-facing features, old and new; separate from the developer switches; off means no events and no cost; each choice saved where that feature's settings already are; nothing optional turns itself on ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)) | every feature can be turned off and costs nothing while off | `v0.23.0` |
 | **[M24 – Crowd control announcement and ground pool alert](docs/roadmap/M24-cc-announcement-and-pool-alert.md)** | `step/m24-…` | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers, off by default ([ADR 0033](docs/adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)), with the type, the health and the time only where the game lets them be read (today it hides all three); in Vigilwarden a movable *MOVE!* window when hits follow one another like those of a ground pool, always a hypothesis | one message for each crowd control and nothing else in chat; the alert never claims to know | `v0.23.0` (with M23) |
-| **[M25 – The What's new popup](docs/roadmap/M25-whats-new.md)** | `step/m25-…` | **In progress** (specified in M25.1; the part that decides and the folder loaded on demand, M25.3, the news as data in 25 languages with their checks, M25.4, the window, M25.5, and the *Info* button with the fortieth row of the *Features* page, M25.6, are built, switched off; its in-game checklist, M25.7, is written): after an update, once for each version and account and only in a quiet moment, a card with the addon's logo behind the text shows the news of the release: a summary and, where it helps, detail pages like a small guide, in all 25 languages; reopened from *Info*, with a switch ([#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275)). The window and its texts are a folder the addon loads only when there is something to show ([ADR 0036](docs/adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)). Before or after `v1.0.0`: [SPEC-09 Q162](docs/specs/SPEC-09-risks-open-questions.md) | an updated account sees it once, and a login with nothing to show loads nothing | to decide |
+| **[M25 – The What's new popup](docs/roadmap/M25-whats-new.md)** | `step/m25-…` | **Built and released as `v0.24.0`** (M25.R, 2026-12-21; specified in M25.1; the part that decides and the folder loaded on demand, M25.3, the news as data in 25 languages with their checks, M25.4, the window, M25.5, the *Info* button with the fortieth row of the *Features* page, M25.6, and its in-game checklist, M25.7; the switch is on and the folder in the package; nothing of it has been tried in the game): after an update, once for each version and account and only in a quiet moment, a card with the addon's logo behind the text shows the news of the release: a summary and, where it helps, detail pages like a small guide, in all 25 languages; reopened from *Info*, with a switch ([#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275)). The window and its texts are a folder the addon loads only when there is something to show ([ADR 0036](docs/adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)). Before `v1.0.0`, as its own version: [SPEC-09 Q162](docs/specs/SPEC-09-risks-open-questions.md), answered by the owner on 2026-12-21 | an updated account sees it once, and a login with nothing to show loads nothing | `v0.24.0` |
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
@@ -90,8 +91,8 @@ earlier one.
 **2026-12-20 (the What's new popup):** the owner asked for a popup that shows the news of each release once after an update,
 with the addon's logo behind the text, approved its mockup and decided its texts (25 languages), its pages (a summary, then
 details) and its folder loaded on demand (SPEC-00 D73). It is milestone **M25**, specified in
-[SPEC-13](docs/specs/SPEC-13-whats-new-popup.md); its place before or after `v1.0.0` is
-[SPEC-09 Q162](docs/specs/SPEC-09-risks-open-questions.md), and no date is set.
+[SPEC-13](docs/specs/SPEC-13-whats-new-popup.md); its place before `v1.0.0`, as `v0.24.0`, is
+[SPEC-09 Q162](docs/specs/SPEC-09-risks-open-questions.md) (answered by the owner on 2026-12-21: "Prepara la v0.24.0").
 
 **2026-12-15 (M23 specified):** not an owner's decision: the specification step changed the plan after measuring it. A page
 instead of a card (the card would go over the frame budget), no new account schema, and two more steps, M23.3b (the

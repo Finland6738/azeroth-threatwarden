@@ -30,9 +30,9 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M20** | [M20-comfort-and-coach.md](M20-comfort-and-coach.md) | Comfort and Coach: *may flee* and the pet's signals in the Coach; the module **Vigilwarden** with disabled settings that say why, your threat near the cursor and the taskbar flash | 7 + R | `v0.21.0` (with M21) |
 | **M21** | [M21-vigilwarden-proximity.md](M21-vigilwarden-proximity.md) | Vigilwarden proximity: the distance band in the core (probe P19), the mobs near their estimated aggro radius, the plate mark, the rest guard, the ghost line, click to target | 9 + R | `v0.21.0` |
 | **M22** | [M22-vigilwarden-direction-and-group.md](M22-vigilwarden-direction-and-group.md) | Vigilwarden direction and group, **feasibility first** (done, M22.1): a hint when a mob near its aggro radius is behind the camera (a hypothesis; left, right and ahead are not feasible) and the band of group members (probe P20) | 5 + R | `v0.22.0` |
-| **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: a *Features* page in Settings with one on/off switch for each of the 39 player-facing features; off means no events and no cost; nothing optional turns itself on | 8 + R | `v0.23.0` |
+| **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: a *Features* page in Settings with one on/off switch for each of the 39 player-facing features (40 with M25's); off means no events and no cost; nothing optional turns itself on | 8 + R | `v0.23.0` |
 | **M24** | [M24-cc-announcement-and-pool-alert.md](M24-cc-announcement-and-pool-alert.md) | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers (off by default), and Vigilwarden's alert of a ground pool, a hypothesis in a window the player places | 7, no R | `v0.23.0` (with M23) |
-| **M25** | [M25-whats-new.md](M25-whats-new.md) | The *What's new* popup (in progress: M25.1–M25.3 done, switched off): after an update, once and in a quiet moment, the news of the release in a summary with detail pages, in 25 languages, in a folder loaded only when there is something to show | 7 + R | to decide ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md)) |
+| **M25** | [M25-whats-new.md](M25-whats-new.md) | The *What's new* popup (built, M25.R prepared `v0.24.0`): after an update, once and in a quiet moment, the news of the release in a summary with detail pages, in 25 languages, in a folder loaded only when there is something to show | 7 + R | `v0.24.0` ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md)) |
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,8 @@ flowchart LR
 ([SPEC-13](../specs/SPEC-13-whats-new-popup.md), [ADR 0036](../adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)). Its place
 before or after `v1.0.0` is [SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md), so it is not in the drawing above; its steps can be
 built with the switch `news` off. The popup fits in the memory budget since
-`v0.23.1`; M25.2 is a small further saving.
+`v0.23.1`; M25.2 is a small further saving. **2026-12-21:** the owner answered Q162 ("Prepara la v0.24.0"): the popup comes out as
+`v0.24.0`, before `v1.0.0`; M25.R prepares it (the tag is a separate word).
 
 **2026-12-15 (M23 specified):** M23.1 changed the plan of M23 after reading the code and measuring
 ([ADR 0034](../adr/0034-the-players-feature-switches-reuse-each-functions-own-key.md)): a page instead of a card, each key where it
