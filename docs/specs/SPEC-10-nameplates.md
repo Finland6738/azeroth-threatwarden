@@ -391,7 +391,16 @@ spazio visibile.
 | **Consiglio (M15)** | centrato, `y −27…−15`, una riga, largo al più 140 | l'icona `coach` e la forma corta nel token del badge (§15.7), su ogni targa in WARNING o DANGER (M15.7); vuoto in M14 |
 | **Segno della vicinanza (M21)** | dischetto Ø 16 con il centro a `x 132`, `y 5`, segno 12 × 12 | `near-careful` o `near-may` (valori scuri) su `plate-disc`; solo fuori dal combattimento, al più su una targa (§17) |
 
-- **Grandezza** (`plates.size`, §10): *Small* scala 0,8, *Medium* 1, *Large* 1,25, applicata al nostro frame.
+- **Scala** (`plates.scale`, §10): un numero da **0,5 a 2** a passi di 0,05 (50-200 %, il predefinito 1), applicato con `SetScale`
+  al nostro frame (la scala della finestra, `Config.SCALE`). Tutto ciò che il modulo disegna su una targa è figlio di quel frame
+  (barre, badge, dischetto, testi, barra di cast, marker, icona di chiamata, consiglio corto, segno della vicinanza): nessuna
+  misura e nessuno scarto fissi fuori da esso, quindi **tutto segue insieme** (una prova per 50, 100 e 200 %). Le **linee di un
+  punto** (il margine del riempimento nello sfondo, l'anello del dischetto, i trattini e le tacche del contorno *non noto*, la linea
+  e il distacco del segno del bersaglio) restano di **un pixel fisico** almeno: sotto il 100 % un punto è meno di un pixel e la
+  linea sparirebbe, quindi `Parts.Rescale` la porta a `max(1, un pixel)` nelle unità del frame (sopra il 100 % è il punto di
+  sempre). Un cambio si vede **subito**, anche in combattimento (non si tocca nulla del gioco). **La targa del gioco e la sua
+  area del clic non cambiano**: a scale grandi la targa disegnata è più grande dell'area che prende il clic (e a scale piccole
+  più piccola); nulla si promette sulle sovrapposizioni fra targhe vicine, che sono quelle del gioco.
 - **Forma *non nota*** della vita: barra senza riempimento, sfondo con il tratteggio del token `plate-unknown`, `?` in
   `text-3` al centro; della reazione: riempimento `plate-unknown` con un contorno tratteggiato di 1 pt nello stesso
   token, come la riga sconosciuta dell'elenco (D55).
@@ -447,15 +456,15 @@ il test dei contrasti.
 |---|---|---|---|---|
 | `settings.plates.enabled` | booleano | **acceso** ([Q71](SPEC-09-risks-open-questions.md)) | *Plateswarden* acceso o spento | M14.7 (letta da M14.4: chiave mancante = acceso) |
 | `settings.plates.cast` | booleano | acceso | la barra di cast; spenta, nessun evento di cast registrato | M14.6, M14.7 |
-| `settings.plates.size` | `small`, `medium`, `large` | `medium` | la grandezza della targa (§7.1) | M14.7 |
+| `settings.plates.scale` | numero 0,5…2, passo 0,05 | `1` | la scala della targa (§7.1); era `settings.plates.size` (`small`, `medium`, `large`) fino a v0.23: i tre valori diventano 0,8, 1 e 1,25 al caricamento e la chiave sparisce ([SPEC-02 §3.18](SPEC-02-data-model-storage.md)) | M14.7; fix `plate-scale` (v0.24.0) |
 | `settings.plates.level` | booleano | acceso | il livello dopo il nome | M14.7 |
 
 - **Schema**: nessuno schema nuovo, come [SPEC-02 §3.14–§3.17](SPEC-02-data-model-storage.md): chiavi nuove in
   `Config.PLATES_DEFAULTS`, lette con il loro predefinito quando mancano; una versione precedente le lascia come sono.
   Se M14.7 trova che serve una migrazione (un valore da ripulire), la scrive in SPEC-02 §3 come schema 10. Le chiavi
   **non** sono nei profili per ruolo (sono una preferenza di vista, come il tema).
-- **Card *Plateswarden*** (M14.7, solo con l'interruttore): l'interruttore della funzione, *Cast bar*, *Size*,
-  *Level*; la nota *Turn the enemy nameplates on with the game's key* (sempre, perché l'addon non accende nulla, NP-02;
+- **Card *Plateswarden*** (M14.7, solo con l'interruttore): l'interruttore della funzione, *Cast bar*, *Size* (una barra di scorrimento in percentuale, 50-200 %, come la scala della
+  finestra: dalla v0.24.0, prima tre scelte), *Level*; la nota *Turn the enemy nameplates on with the game's key* (sempre, perché l'addon non accende nulla, NP-02;
   se `Compat.EnemyPlatesShown()` di M13.3 risponde *spente*, la nota diventa *Enemy nameplates are off: turn them on
   with the game's key*); il motivo di §9 quando un altro addon le ferma; una riga sui limiti (l'area cliccabile, i
   widget del gioco nascosti, §14).
@@ -514,8 +523,8 @@ il test dei contrasti.
 - **Memoria**: un frame dell'addon e le sue parti per riquadro del gioco (al più quanti il gioco ne crea), una voce per
   token: non cresce con il tempo.
 - **Costanti, un solo punto ciascuna**: `Plates.TOKENS` (40, la spazzata), `Plates.LEAK` (5, §5.3),
-  `Plates.SIZES` (`small` 0,8, `medium` 1, `large` 1,25), le misure di §7.1 in `UI/Plates.lua` (la barra) e `UI/PlateParts.lua` (le parti). P10 e P14 possono
-  cambiarle.
+  le misure di §7.1 in `UI/Plates.lua` (la barra) e `UI/PlateParts.lua` (le parti), la scala in `Config.SCALE` (come la finestra). P10 e P14
+  possono cambiarle.
 - **Con la threat sulle targhe** (M15): il limite dei dati di `Data/PlateThreat.lua`, quello del secondo con le parti
   della threat (tre tick, [Q81](SPEC-09-risks-open-questions.md)) e come il budget si divide con il pre-aggro sono in
   §15.9.
@@ -574,7 +583,7 @@ il test dei contrasti.
 - **La vista** è `UI/Plates.lua` (`ns.PlateFrames`): un frame dell'addon per riquadro base del gioco, fatto a
   `NAME_PLATE_CREATED` (dopo `Compat.Plates.Usable`, che chiede solo `IsForbidden`) o alla prima targa nemica di un
   riquadro nato prima, grande quanto la barra di §7.1 (120 × 10), `SetPoint("CENTER", riquadro, "CENTER")`,
-  `EnableMouse(false)`, la scala di `Plates.SIZES` (in `Data/Plates.lua` con `Plates.LEAK_WINDOW`, 10 s). Le parti
+  `EnableMouse(false)`, la scala di `plates.scale` (§7.1; `Plates.LEAK_WINDOW`, 10 s, è in `Data/Plates.lua`). Le parti
   (M14.5) e il cast (M14.6) mancano: il frame è vuoto. Il frame si fa anche per un riquadro che serve un amico
   (`NAME_PLATE_CREATED` arriva prima di sapere l'unità) ma resta nascosto e il suo `UnitFrame` non si tocca.
 - **Compat**: `Compat.Plates.HideGameFrame(riquadro)` → `true`, o `false` e il motivo (`no-frame`, `forbidden`,
@@ -595,7 +604,7 @@ il test dei contrasti.
   conteggio riparte quando la finestra è passata); la targa torna al gioco fino al prossimo `PLATE_ADDED` di quel token.
 - **Accesa** quando l'interruttore era acceso al login ed è acceso, `account.settings.plates.enabled` non è `false` (la
   chiave mancante è accesa, [Q71](SPEC-09-risks-open-questions.md); le chiavi le scrive M14.7) e nessun addon di §9 è
-  caricato; `CONFIG_CHANGED` di `account.settings.plates.*` la riaccende o la spegne, `.size` cambia la scala. Un addon
+  caricato; `CONFIG_CHANGED` di `account.settings.plates.*` la riaccende o la spegne, `.scale` cambia la scala (e le linee di un pixel di ogni targa, anche in combattimento; `DISPLAY_CHANGED` le ridisegna). Un addon
   di §9 caricato dopo il login (`ADDON_LOADED`, registrato solo con le targhe accese) le spegne e scrive il suo nome in
   `Plates.stoppedBy` e nella capacità `off`. La capacità `available` si scrive una volta, alla prima targa nascosta,
   solo da `unknown`.
@@ -603,7 +612,7 @@ il test dei contrasti.
   guarda; le righe dicono *since first counted* invece di *since the overlay was first on*. Da M24.3 il blocco del messaggio
   in chat dell'annuncio dei CC si conta ma non arriva a `OnAction` (`Diag.ClaimActions`): non accende il ripiego delle targhe.
 - **`/atw debug`**, sezione *Nameplates*, le righe della vista (`Plates.viewLines`): *plates: on · frames N (made N) ·
-  shown N · size medium*; *game frames hidden N (hides N, given back N), re-hidden N, leaks N, lost N, no-frame N,
+  shown N · scale 100 %*; *game frames hidden N (hides N, given back N), re-hidden N, leaks N, lost N, no-frame N,
   forbidden N, error N, waiting N, retries N*; *guard: hooked N, failed N · blocked N · alpha in combat: yes* (o
   *no (fallback)*). Dal 2026-12-20 anche *raid markers: on screen N · readings: readable N, secret N, none N, failed N
   (missing N, error N, refused N)*: le letture dal caricamento, a ogni targa riempita e a ogni `RAID_TARGET_UPDATE`.
@@ -708,7 +717,7 @@ il test dei contrasti.
 **Fatto in M14.7** (2026-12-03, offline):
 
 - **Card** (`UI/Settings.lua`, dopo *Heatmap*, solo con l'interruttore): il tasto *Draw the enemy nameplates* in cima,
-  *Cast bar*, *Size*, *Level*, il motivo di §9, la nota del tasto del gioco (in `warn` con la forma *spente* quando
+  *Cast bar*, *Size* (la scala, in percentuale), *Level*, il motivo di §9, la nota del tasto del gioco (in `warn` con la forma *spente* quando
   `Compat.EnemyPlatesShown()` dice `false`) e i limiti; senza il modulo, o di un'altra versione, solo il titolo e la
   frase di `/atw pw`. `Compat.EnemyPlatesShown` (riga `plates.EnemyShown`) è scritta qui perché M13.3 non c'è ancora.
 - **`/atw pw`**: senza parola scrive il contrario di ciò che è salvato; `on` e `off`; un'altra parola dice come si usa.
@@ -1690,7 +1699,7 @@ vuol dire, chi lo sceglie e quando sono in [SPEC-11 §7](SPEC-11-vigilwarden.md#
 | segno | **12 × 12** al centro: `near-careful` (anello pieno a metà) o `near-may` (disco con la punta ritagliata), nei token con lo stesso nome, sempre nei valori **scuri** della tavolozza: una targa sta sul mondo, non su una finestra (§7.2); il colore è `Theme.Color(token, "nebula")`, riletto a `THEME_CHANGED` per la tavolozza |
 | *Words only* | al posto del segno la parola (`VIGIL_STATE_CAREFUL`, `VIGIL_STATE_MAY`) in `PlateLevel`, da `x 126`, larga al più 92, con l'alone in `bg` come gli altri testi; senza dischetto |
 
-- Nessun numero, nessuna distanza, nessun suono, nessuna animazione. La grandezza segue `plates.size`.
+- Nessun numero, nessuna distanza, nessun suono, nessuna animazione. La grandezza segue `plates.scale`.
 - **Perché lì**: è il posto del testo della threat (§15.4, `x 122…194`), che c'è **solo in combattimento**; il segno
   c'è **solo fuori**. Non copre il badge (a sinistra del dischetto), il consiglio né l'icona di chiamata (sopra il nome),
   il segno del bersaglio e la barra di cast (sotto). L'anteprima `vigil-mark` lo mostra fra quei posti, tratteggiati

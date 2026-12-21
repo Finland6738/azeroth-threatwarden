@@ -27,6 +27,10 @@ News.Register("plPL", {
 	N0_24_0_NEWS_1 = "Przeczytaj podsumowanie i kliknij pozycję, by zobaczyć więcej.",
 	N0_24_0_NEWS_2 = "Otwórz je znów przyciskiem Nowości na stronie Info.",
 	N0_24_0_NEWS_3 = "Wyłącz je przełącznikiem na stronie Funkcje.",
+	N0_24_0_GROUPPLACE_T = "Odległość grupy: wybierz miejsce",
+	N0_24_0_GROUPPLACE_L = "Teraz w pasku zasobu; albo pod ramką, albo u góry po prawej.",
+	N0_24_0_PLATESCALE_T = "Dowolny rozmiar pasków",
+	N0_24_0_PLATESCALE_L = "Od połowy do dwukrotności, na karcie Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Odświeżanie znów działa",

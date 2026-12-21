@@ -1545,6 +1545,7 @@ ns.Locale.Register("huHU", {
 	PLATES_ENABLED = "Ellenséges névtáblák rajzolása",
 	PLATES_CAST = "Varázslási csík",
 	PLATES_SIZE = "Méret",
+	PLATES_SCALE = "Méret",
 	PLATES_SIZE_SMALL = "Kicsi",
 	PLATES_SIZE_MEDIUM = "Közepes",
 	PLATES_SIZE_LARGE = "Nagy",
@@ -1651,6 +1652,10 @@ ns.Locale.Register("huHU", {
 	VIGIL_GROUP_NO_SPELLS = "A karakterednek nincs hatótávolságos segítő képessége: instance-ban harc közben semmi sem látszik.",
 	VIGIL_GROUP_NO_FRAMES = "A játék csapatkeretei itt nem olvashatók.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Elhelyezés",
+	VIGIL_GROUP_PLACE_BAR = "Az erőforrássávban",
+	VIGIL_GROUP_PLACE_BELOW = "A keret alatt",
+	VIGIL_GROUP_PLACE_CORNER = "Jobbra fent",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "MOZOGJ!",
 	POOL_WHY = "Lehet, hogy egy tócsában állsz",

@@ -1543,6 +1543,7 @@ ns.Locale.Register("elGR", {
 	PLATES_ENABLED = "Σχεδίαση των πινακίδων εχθρών",
 	PLATES_CAST = "Μπάρα ξορκιού",
 	PLATES_SIZE = "Μέγεθος",
+	PLATES_SCALE = "Μέγεθος",
 	PLATES_SIZE_SMALL = "Μικρό",
 	PLATES_SIZE_MEDIUM = "Μεσαίο",
 	PLATES_SIZE_LARGE = "Μεγάλο",
@@ -1649,6 +1650,10 @@ ns.Locale.Register("elGR", {
 	VIGIL_GROUP_NO_SPELLS = "Ο χαρακτήρας σου δεν έχει ωφέλιμη ικανότητα με εμβέλεια: στη μάχη μέσα σε instance δεν φαίνεται τίποτα.",
 	VIGIL_GROUP_NO_FRAMES = "Τα party frames του παιχνιδιού δεν διαβάζονται εδώ.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Θέση",
+	VIGIL_GROUP_PLACE_BAR = "Στη γραμμή πόρων",
+	VIGIL_GROUP_PLACE_BELOW = "Κάτω από το frame",
+	VIGIL_GROUP_PLACE_CORNER = "Πάνω δεξιά",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "ΦΥΓΕ!",
 	POOL_WHY = "Ίσως στέκεσαι μέσα σε λίμνη",

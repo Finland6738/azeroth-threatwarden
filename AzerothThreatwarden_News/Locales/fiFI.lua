@@ -27,6 +27,10 @@ News.Register("fiFI", {
 	N0_24_0_NEWS_1 = "Lue yhteenveto ja napsauta kohtaa nähdäksesi lisää.",
 	N0_24_0_NEWS_2 = "Avaa se uudelleen Tietoja-sivun Uutuudet-painikkeella.",
 	N0_24_0_NEWS_3 = "Sammuta se Toiminnot-sivun kytkimellä.",
+	N0_24_0_GROUPPLACE_T = "Ryhmän etäisyys: valitse paikka",
+	N0_24_0_GROUPPLACE_L = "Nyt resurssipalkissa; tai alla tai oikealla ylhäällä.",
+	N0_24_0_PLATESCALE_T = "Nimikilpien vapaa koko",
+	N0_24_0_PLATESCALE_L = "Puolesta kaksinkertaiseen, Plateswarden-kortissa.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Reaaliaikaiset päivitykset toimivat taas",

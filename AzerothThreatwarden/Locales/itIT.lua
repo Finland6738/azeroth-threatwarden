@@ -1544,6 +1544,7 @@ ns.Locale.Register("itIT", {
 	PLATES_ENABLED = "Disegna le targhe dei nemici",
 	PLATES_CAST = "Barra di cast",
 	PLATES_SIZE = "Grandezza",
+	PLATES_SCALE = "Grandezza",
 	PLATES_SIZE_SMALL = "Piccola",
 	PLATES_SIZE_MEDIUM = "Media",
 	PLATES_SIZE_LARGE = "Grande",
@@ -1650,6 +1651,10 @@ ns.Locale.Register("itIT", {
 	VIGIL_GROUP_NO_SPELLS = "Il tuo personaggio non ha abilità utili con una portata: in combattimento, in un'istanza, non si vede nulla.",
 	VIGIL_GROUP_NO_FRAMES = "Qui i riquadri del gruppo del gioco non si possono leggere.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Posizione",
+	VIGIL_GROUP_PLACE_BAR = "Nella barra delle risorse",
+	VIGIL_GROUP_PLACE_BELOW = "Sotto il riquadro",
+	VIGIL_GROUP_PLACE_CORNER = "In alto a destra",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "SPOSTATI!",
 	POOL_WHY = "Forse hai una pozza sotto i piedi",

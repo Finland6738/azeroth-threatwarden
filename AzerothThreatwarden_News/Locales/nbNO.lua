@@ -27,6 +27,10 @@ News.Register("nbNO", {
 	N0_24_0_NEWS_1 = "Les oversikten og klikk på et punkt for å se mer.",
 	N0_24_0_NEWS_2 = "Åpne det igjen med knappen Nytt på siden Info.",
 	N0_24_0_NEWS_3 = "Slå det av med bryteren på siden Funksjoner.",
+	N0_24_0_GROUPPLACE_T = "Gruppeavstand: velg plassering",
+	N0_24_0_GROUPPLACE_L = "Nå i ressursstolpen, eller under rammen eller øverst til høyre.",
+	N0_24_0_PLATESCALE_T = "Fri størrelse på navneplater",
+	N0_24_0_PLATESCALE_L = "Fra det halve til det doble, på kortet Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Direkteoppdateringene virker igjen",

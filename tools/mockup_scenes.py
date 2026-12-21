@@ -670,7 +670,7 @@ def plates_card(why=None):
     `platethreat`, `callicons` and proximity switches on, Vigilwarden loaded; the enemy nameplates of the game off, so the key's line is the warning.
     `why`: the locale key of the reason under the glossary when there is no call icon."""
     inner = (row(T("PLATES_ENABLED"), switch(True)) + row(T("PLATES_CAST"), switch(True))
-             + row(T("PLATES_SIZE"), seg([T("PLATES_SIZE_SMALL"), T("PLATES_SIZE_MEDIUM"), T("PLATES_SIZE_LARGE")], 1))
+             + row(T("PLATES_SCALE"), lib.slider((100 - 50) / 150, T("SET_PERCENT", 100)))
              + row(T("PLATES_LEVEL"), switch(True))
              + row(T("PLATES_RISK_COLOUR"), switch(False)) + note(T("PLATES_RISK_COLOUR_NOTE"))
              + row(T("PLATES_COMPACT"), switch(False)) + note(T("PLATES_COMPACT_NOTE"))
@@ -1823,9 +1823,11 @@ def plate_icon(name, size, colour):
 
 
 def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, target=False, cast=None,
-          health=0.7, slots=False, dashed=False, threat=None, risk=None, call=None, words=False):
+          health=0.7, slots=False, dashed=False, threat=None, risk=None, call=None, words=False, hair=False):
     """One plate at SPEC-10 §7.1 sizes times `z`; (x, y) is the top left corner of the health bar. `call` is the glossary
-    index of its call icon (M18.5, §16.8), in the advice's place or above it; `words` writes its name instead."""
+    index of its call icon (M18.5, §16.8), in the advice's place or above it; `words` writes its name instead. `hair`: the
+    lines of one point are one pixel at least (Parts.Rescale, §7.1), which matters under z = 1."""
+    h = max(1, 1 / z) if hair else 1   # one point of the design, or one pixel of the image when that is more
     fill, back, disc, unknown = PLATE[colour], PLATE["back"], PLATE["disc"], PLATE["unknown"]
     if risk:   # *Colour health by threat risk*: the badge's state colour, bar and icon alike
         fill = f"var(--state-{risk})"
@@ -1845,7 +1847,7 @@ def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, 
     else:
         edge = f"outline:{z:.0f}px dashed {fill};outline-offset:{z:.0f}px;" if dashed else ""
         parts.append(f'<div style="{box(0, 0, 120, 10, f"background:{back};border-radius:{2 * z}px;{edge}")}">'
-                     f'<div style="{box(1, 1, 118 * health, 8, f"background:{fill};border-radius:{1.5 * z}px;")}"></div></div>')
+                     f'<div style="{box(h, h, (120 - 2 * h) * health, 10 - 2 * h, f"background:{fill};border-radius:{1.5 * z}px;")}"></div></div>')
     if icon:
         ring = (f"background:{disc};border-radius:50%;box-shadow:0 0 0 {max(1, z * .5):.1f}px var(--border-strong);"
                 "display:grid;place-items:center;")
@@ -1860,7 +1862,7 @@ def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, 
     parts.append(f'<div style="{box(-20, -14, 160, 12)}display:flex;justify-content:center;align-items:center;'
                  f'white-space:nowrap;font:500 {10 * z}px/1 Outfit,sans-serif">{mark}{named}{lvl}</div>')
     if target:
-        parts.append(f'<div style="{box(0, 11, 120, 2, "background:var(--accent);border-radius:1px;")}"></div>')
+        parts.append(f'<div style="{box(0, 10 + h, 120, 2 * h, "background:var(--accent);border-radius:1px;")}"></div>')
     if cast:
         spell, done, locked = cast
         tint = PLATE["locked"] if locked else PLATE["cast"]
@@ -2232,7 +2234,30 @@ def overview(theme):
             + hero_plates(800, (140, 320, 500), 1.9))
 
 
+def plates_scale(theme):
+    """The same plate at 50, 100 and 200 % (SPEC-10 §10, `plates.scale`): everything on it grows together, and the lines of one
+    point stay a pixel wide at 50 %. Drawn at two image pixels a point at 100 %."""
+    base = 1.6
+    rows = ((0.5, 150), (1.0, 300), (2.0, 520))
+    out = []
+    for scale, y in rows:
+        z = base * scale
+        out.append(f'<div style="position:absolute;left:36px;top:{y - 10}px;color:var(--text-1);'
+                   f'font:600 22px/1 Outfit,sans-serif">{esc(T("SET_PERCENT", round(scale * 100)))}</div>')
+        out.append(plate(430, y, z, "Gorrak", "??", "hostile", icon="skull", target=True, health=.62, hair=True,
+                         cast=(("Frusta di brace" if _plates_italian() else "Ember Lash"), .45, False),
+                         threat={"state": "warning", "advice": True}))
+    return "".join(out)
+
+
 PLATE_KINDS = [
+    ("plates-scale", plates_scale, THEMES,
+     "Plateswarden: the same plate at 50, 100 and 200 % (the scale slider of the card): the bar, the badge and the disc, the texts, "
+     "the cast bar and the advice grow together, and the thin lines stay one pixel wide at 50 %; the game's own plate and its "
+     "click area do not change",
+     "Plateswarden: la stessa targa al 50, 100 e 200 % (la barra della scala nella card): la barra, il badge e il dischetto, i "
+     "testi, la barra di cast e il consiglio crescono insieme, e le linee sottili restano di un pixel al 50 %; la targa del "
+     "gioco e la sua area del clic non cambiano"),
     ("call-view", call_view, THEMES,
      "The call icons on screen: three loose mobs: left, the Dungeon Focus and the monitor's header; "
      "right, the plates with the same icons, above the advice or in its place, one with Words only; the mob the tank holds "

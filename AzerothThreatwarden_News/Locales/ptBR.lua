@@ -27,6 +27,10 @@ News.Register("ptBR", {
 	N0_24_0_NEWS_1 = "Leia o resumo e clique em um item para ver mais.",
 	N0_24_0_NEWS_2 = "Abra de novo com o botão Novidades da página Info.",
 	N0_24_0_NEWS_3 = "Desative com o interruptor na página Funções.",
+	N0_24_0_GROUPPLACE_T = "Distância do grupo: escolha o lugar",
+	N0_24_0_GROUPPLACE_L = "Agora na barra de recursos; ou abaixo, ou no canto superior direito.",
+	N0_24_0_PLATESCALE_T = "Tamanho livre das placas",
+	N0_24_0_PLATESCALE_L = "Da metade ao dobro, no cartão Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "As atualizações voltaram a funcionar",

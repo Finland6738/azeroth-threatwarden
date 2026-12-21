@@ -27,6 +27,10 @@ News.Register("roRO", {
 	N0_24_0_NEWS_1 = "Citește rezumatul și apasă pe un element ca să vezi mai mult.",
 	N0_24_0_NEWS_2 = "O deschizi din nou cu butonul Noutăți de pe pagina Info.",
 	N0_24_0_NEWS_3 = "O oprești cu comutatorul ei de pe pagina Funcții.",
+	N0_24_0_GROUPPLACE_T = "Distanța grupului: alege locul",
+	N0_24_0_GROUPPLACE_L = "Acum în bara de resurse; sau dedesubt, sau sus în dreapta.",
+	N0_24_0_PLATESCALE_T = "Mărime liberă a barelor",
+	N0_24_0_PLATESCALE_L = "De la jumătate la dublu, în cardul Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Actualizările live merg din nou",

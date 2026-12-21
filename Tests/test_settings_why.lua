@@ -4,9 +4,9 @@
 -- setting off, no line is added and the tooltips the core already had stay as they were.
 
 local MODULE = "AzerothThreatwarden_Vigilwarden"
-local CONTROLS = 100     -- 54, since M23.3 the 39 switches of the Features page and its button, since M23.4b the notice,
+local CONTROLS = 101     -- 54, since M23.3 the 39 switches of the Features page and its button, since M23.4b the notice,
                          -- since M23.5 four of the Plateswarden card that draw from the threat on the plates, since M25.6 the switch of the news
-                         -- (with the `news` switch on)
+                         -- (with the `news` switch on), since `group-distance-place` the *Position* of the group labels
 
 before_boot(function(M) M.before21 = true end)
 
@@ -282,14 +282,15 @@ describe("disabled settings explain why (SPEC-11 §3.6)", function()
 	it("says why the group distance and its choice for a damage dealer are off (M22.4)", function()
 		local _, view = open()
 		falsy(Settings().IsOff(entry("group").control))
-		says({ "groupDps" }, "WHY_OFF_GROUP")
+		says({ "groupDps", "groupPlace" }, "WHY_OFF_GROUP")
 		set("account.settings.vigil.group.enabled", true)
 		view:Refresh()
 		falsy(Settings().IsOff(entry("groupDps").control))
+		falsy(Settings().IsOff(entry("groupPlace").control))
 		nothingLeftOut(view)
 		ATW().Compat.capabilities.ranges = { state = "missing" }
 		view:Refresh()
-		says({ "group", "groupDps" }, "WHY_OFF_CLIENT")
+		says({ "group", "groupDps", "groupPlace" }, "WHY_OFF_CLIENT")
 		nothingLeftOut(view)
 	end)
 

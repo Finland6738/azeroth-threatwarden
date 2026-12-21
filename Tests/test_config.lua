@@ -1767,7 +1767,7 @@ describe("the keys of the role signals (M12.2, SPEC-02 §3.16, SPEC-04 §8.8)", 
 end)
 
 describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
-	local ON = { enabled = true, cast = true, size = "medium", level = true, riskColour = false, compact = false,
+	local ON = { enabled = true, cast = true, scale = 1, level = true, riskColour = false, compact = false,
 		advice = true, callIcons = true, callIconsWindow = true, vigilMark = false }
 	local P = "account.settings.plates."
 	local function C() return AzerothThreatwarden.Config end
@@ -1782,9 +1782,9 @@ describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
 		AzerothThreatwardenDB.settings.plates = nil
 		Mock.Reload()
 		deepEq(C():Get("account.settings.plates"), ON)
-		truthy(C():Set(P .. "size", "small"))
+		truthy(C():Set(P .. "scale", 0.8))
 		Mock.Reload()
-		eq(C():Get(P .. "size"), "small")
+		eq(C():Get(P .. "scale"), 0.8)
 		eq(C():Get(P .. "cast"), true)
 	end)
 
@@ -1830,18 +1830,110 @@ describe("the keys of Plateswarden (M14.7, SPEC-10 §10)", function()
 	end)
 
 	it("add the call icons to saved data without them, the other choices kept", function()
-		AzerothThreatwardenDB.settings.plates = { size = "large" }
+		AzerothThreatwardenDB.settings.plates = { scale = 1.25 }
 		Mock.Reload()
-		eq(C():Get(P .. "size"), "large")
+		eq(C():Get(P .. "scale"), 1.25)
 		eq(C():Get(P .. "callIcons"), true)
 		eq(C():Get(P .. "callIconsWindow"), true)
 		eq(#C().issues, 0)
 	end)
 
-	it("refuse a size that does not exist and a switch that is not a yes or no", function()
+	it("refuse a scale out of 50-200 %, a word, the size that no longer exists and a switch that is not a yes or no", function()
+		for _, bad in ipairs({ 0.45, 2.05, "1", "large", true }) do falsy(C():Set(P .. "scale", bad), tostring(bad)) end
 		falsy(C():Set(P .. "size", "huge"))
+		falsy(C():Set(P .. "size", "large"))
 		falsy(C():Set(P .. "level", "yes"))
-		eq(C():Get(P .. "size"), "medium")
+		eq(C():Get(P .. "scale"), 1)
+		isNil(C():Get(P .. "size"))
+	end)
+
+	it("round the scale to 5 % like the window's, and bring a saved one that is none back to 100 %", function()
+		truthy(C():Set(P .. "scale", 0.83))
+		near(C():Get(P .. "scale"), 0.85, 1e-9)
+		truthy(C():Set(P .. "scale", 1.99))
+		near(C():Get(P .. "scale"), 2, 1e-9)
+		truthy(C():Set(P .. "scale", 0.5))
+		eq(C():Get(P .. "scale"), 0.5)
+		AzerothThreatwardenDB.settings.plates.scale = 0.52
+		Mock.Reload()
+		near(C():Get(P .. "scale"), 0.5, 1e-9)
+		AzerothThreatwardenDB.settings.plates.scale = 5
+		Mock.Reload()
+		eq(C():Get(P .. "scale"), 1)
+		truthy(#C().issues >= 1, "listed")
+	end)
+
+	describe("turn the size of v0.23 into a scale (SPEC-02 §3.2)", function()
+		local OLD = { small = 0.8, medium = 1, large = 1.25 }
+		local function saved(plates, profiles)
+			boot(function(M)
+				M.saved = { AzerothThreatwardenDB = { schema = 9, settings = { theme = "warden", plates = plates },
+					profiles = profiles } }
+			end)
+		end
+
+		it("from each of the three words, the other choices kept, and `size` gone", function()
+			for word, scale in pairs(OLD) do
+				saved({ enabled = false, size = word, level = false })
+				eq(C():Get(P .. "scale"), scale, word)
+				isNil(C():Get(P .. "size"), word)
+				isNil(AzerothThreatwardenDB.settings.plates.size, word)
+				eq(C():Get(P .. "enabled"), false)
+				eq(C():Get(P .. "level"), false)
+				eq(C():Get("account.settings.theme"), "warden")
+				eq(AzerothThreatwardenDB.schema, 9, "no new schema")
+				eq(#C().issues, 0, word)
+			end
+		end)
+
+		it("in every profile that holds a plates table, and nowhere else", function()
+			saved({ size = "large" }, {
+				tank = { plates = { size = "small", cast = false } },
+				healer = { plates = { size = "medium" } },
+				damager = { monitor = { warning = 82, danger = 91 } },
+			})
+			local p = AzerothThreatwardenDB.profiles
+			eq(p.tank.plates.scale, 0.8); isNil(p.tank.plates.size); eq(p.tank.plates.cast, false)
+			eq(p.healer.plates.scale, 1); isNil(p.healer.plates.size)
+			isNil(p.damager.plates)
+			eq(C():Get(P .. "scale"), 1.25)
+		end)
+
+		it("once: a second load finds nothing to do, and a scale already chosen is kept", function()
+			saved({ size = "small", scale = 1.5 })
+			eq(C():Get(P .. "scale"), 1.5)
+			isNil(C():Get(P .. "size"))
+			local first = C().Copy(AzerothThreatwardenDB)
+			Mock.Reload()
+			deepEq(AzerothThreatwardenDB, first)
+			saved({ size = "large" })
+			local again = C().Copy(AzerothThreatwardenDB)
+			Mock.Reload()
+			deepEq(AzerothThreatwardenDB, again)
+			eq(C():Get(P .. "scale"), 1.25)
+		end)
+
+		it("a word that is none of the three is set aside, the scale is 100 % and the rest is kept", function()
+			for _, bad in ipairs({ "huge", 7, true, {} }) do
+				saved({ size = bad, cast = false })
+				eq(C():Get(P .. "scale"), 1)
+				isNil(C():Get(P .. "size"))
+				eq(C():Get(P .. "cast"), false)
+				local entry = C().db.account.corrupt[#C().db.account.corrupt]
+				eq(entry.path, "account.settings.plates.size")
+				eq(entry.kind, type(bad))
+				eq(#C().issues, 1)
+			end
+		end)
+
+		it("data of a newer schema is not rewritten and still reads in the new shape", function()
+			boot(function(M)
+				M.saved = { AzerothThreatwardenDB = { schema = 10, settings = { plates = { size = "large" } } } }
+			end)
+			truthy(C():IsReadOnly("account"))
+			eq(AzerothThreatwardenDB.settings.plates.size, "large", "never written")
+			eq(C():Get(P .. "scale"), 1.25)
+		end)
 	end)
 end)
 
@@ -2005,7 +2097,7 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 		cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false },
 		proximity = { enabled = false, solo = false, offset = 0, sound = false, ghost = true },
 		rest = { enabled = true, inns = false }, click = { enabled = true }, direction = { enabled = false, y = -180 },
-		group = { enabled = false, dps = false }, pool = { enabled = false, size = "medium" } }
+		group = { enabled = false, dps = false, place = "bar" }, pool = { enabled = false, size = "medium" } }
 	local function saved(account) boot(function(M) M.saved = { AzerothThreatwardenDB = account } end) end
 
 	it("give a new installation every key, with its switch off, outside the role profiles, with no new schema", function()
@@ -2031,10 +2123,10 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 
 	it("are added to data of schemas 9 and 8 without them, every saved choice kept, once", function()
 		for _, schema in ipairs({ 9, 8 }) do
-			saved({ schema = schema, settings = { theme = "warden", plates = { size = "large" }, coach = { enabled = false } } })
+			saved({ schema = schema, settings = { theme = "warden", plates = { scale = 1.25 }, coach = { enabled = false } } })
 			deepEq(C():Get(ALL), ON, "schema " .. schema)
 			eq(C():Get("account.settings.theme"), "warden")
-			eq(C():Get("account.settings.plates.size"), "large")
+			eq(C():Get("account.settings.plates.scale"), 1.25)
 			eq(C():Get("account.settings.coach.enabled"), false)
 			eq(#C().issues, 0)
 			local first = C().Copy(AzerothThreatwardenDB)
@@ -2054,13 +2146,14 @@ describe("the keys of Vigilwarden (M20.3, SPEC-02 §3.21; M21.4, §3.22)", funct
 		saved({ schema = 9, settings = { vigil = { enabled = "yes", explain = { enabled = 1 },
 			cursor = { enabled = true, x = 101, y = -100.5, size = 7, opacity = "90" }, flash = { enabled = true },
 			proximity = { enabled = true, solo = 1, offset = 11, sound = "on", ghost = false }, rest = { enabled = 0, inns = true },
-			click = { enabled = "no" }, direction = { enabled = 1, y = -330 }, group = { enabled = "yes", dps = 1 } } } })
+			click = { enabled = "no" }, direction = { enabled = 1, y = -330 },
+			group = { enabled = "yes", dps = 1, place = "left" } } } })
 		deepEq(C():Get(ALL), { enabled = true, explain = { enabled = true },
 			cursor = { enabled = true, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = true },
 			proximity = { enabled = true, solo = false, offset = 0, sound = false, ghost = false },
 			rest = { enabled = true, inns = true }, click = { enabled = true }, direction = { enabled = false, y = -180 },
-			group = { enabled = false, dps = false }, pool = ON.pool })
-		eq(#C().issues, 15)
+			group = { enabled = false, dps = false, place = "bar" }, pool = ON.pool })
+		eq(#C().issues, 16)
 	end)
 
 	it("set aside a table that is none, a part alone or all of them", function()

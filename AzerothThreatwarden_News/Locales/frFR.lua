@@ -27,6 +27,10 @@ News.Register("frFR", {
 	N0_24_0_NEWS_1 = "Lis le résumé et clique sur un point pour en savoir plus.",
 	N0_24_0_NEWS_2 = "Rouvre-la avec le bouton Nouveautés de la page Infos.",
 	N0_24_0_NEWS_3 = "Désactive-la avec son interrupteur dans la page Fonctions.",
+	N0_24_0_GROUPPLACE_T = "Distance du groupe : choisissez où",
+	N0_24_0_GROUPPLACE_L = "Maintenant dans la barre de ressource, ou dessous, ou en haut à droite.",
+	N0_24_0_PLATESCALE_T = "Taille libre des barres de nom",
+	N0_24_0_PLATESCALE_L = "De la moitié au double, dans la carte Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Les mises à jour refonctionnent",

@@ -26,6 +26,10 @@ News.Register("enUS", {
 	N0_24_0_NEWS_1 = "Read the summary and click a piece to see more.",
 	N0_24_0_NEWS_2 = "Open it again with the What's new button on the Info page.",
 	N0_24_0_NEWS_3 = "Turn it off with its switch on the Features page.",
+	N0_24_0_GROUPPLACE_T = "Group distance: choose the place",
+	N0_24_0_GROUPPLACE_L = "Now in the power bar; or below, or top right.",
+	N0_24_0_PLATESCALE_T = "A free size for the nameplates",
+	N0_24_0_PLATESCALE_L = "From half to double, in the Plateswarden card.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Live updates work again",

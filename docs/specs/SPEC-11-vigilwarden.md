@@ -1230,8 +1230,8 @@ Le stesse fonti di §11.1, più LibRangeCheck-3.0 (§2.3) e Warcraft Wiki per
 | 3 | le interazioni 3 e 4 | `CheckInteractDistance(unit, index)` → `bool` (sistema `PlayerScript`) | Warcraft Wiki: dal 2023 vietata agli addon in combattimento, poi riaperta **solo per i nemici** | **P20** | rilevata | ***aspetta P20***, solo **fuori** dal combattimento. È la conferma che RB-05 e Q148 sono giusti per gli amici |
 | 4 | `UnitInRange` | `UnitInRange(unit)` → `inRange`, `checkedRange` (sistema `Unit`) | nel sorgente di Forever è marcata `SecretReturns`, **senza condizioni**: dove la build ha i segreti (`C_Secrets.HasSecretRestrictions()`) la risposta è sempre segreta | P20 ne conta il genere (come P16) | — | ***non fattibile*** per la fascia: **tolta**. Passarla non letta a un widget (ADR 0024) ripeterebbe la dissolvenza che i riquadri del gioco fanno già |
 | 5 | la posizione di un **membro del gruppo**, per scegliere la fascia (*riscritta il 2026-12-13*, Q134) | `UnitPosition(unit)` → `positionX`, `positionY`, `positionZ`, `mapID` (sistema `Unit`) | nel sorgente di Forever (build 71346) nessun segno di segretezza; nelle istanze il gioco di solito non la dà. Mai per un nemico | **P20** (domande i–k) | **calcolata** (la fascia viene da due posizioni lette) | ***aspetta P20***: la **prima** fonte, solo nel mondo aperto, nella stessa istanza del giocatore e con ogni valore controllato; altrimenti le righe 1–3. Il numero **non si mostra mai** e non esce da Compat. `UnitDistanceSquared` resta ***esclusa***: la stessa notizia, senza l'istanza |
-| 6 | i riquadri compatti | i nomi di SPEC-07 §3.3, letti da `Compat.RaidFrames.Collect` | solo letture, fuori dal combattimento (ADR 0021) | **P20** | — | ***costruibile***: la stessa sovrapposizione staccata |
-| 7 | i riquadri del gruppo **classici** (non *in stile raid*) | `PartyFrame`, campi `MemberFrame1`–`MemberFrame4`, unità in `unitToken` (sorgente di Forever; assenti dal dump) | come la riga 6 | **P20** | — | ***costruibile***: `Collect` impara quattro riquadri, cercati con `rawget` |
+| 6 | i riquadri compatti | i nomi di SPEC-07 §3.3, letti da `Compat.RaidFrames.Collect`; la loro barra dell'energia, campo `powerBar` (§12.4) | solo letture, fuori dal combattimento (ADR 0021) | **P20** | — | ***costruibile***: la stessa sovrapposizione staccata |
+| 7 | i riquadri del gruppo **classici** (non *in stile raid*) | `PartyFrame`, campi `MemberFrame1`–`MemberFrame4`, unità in `unitToken`, barra in `ManaBar` (sorgente di Forever; assenti dal dump) | come la riga 6 | **P20** | — | ***costruibile***: `Collect` impara quattro riquadri, cercati con `rawget` |
 
 ### 12.2 Regole
 
@@ -1305,11 +1305,41 @@ Le righe da 50 e 100 yd della libreria non si prendono: oltre i 45 non cambia ci
 File `UI/GroupRange.lua` del modulo, frame `AzerothThreatwardenGroupRange` figlio di `UIParent`, mai protetto, senza
 mouse, con un pool di 40 etichette fatte quando servono. Anteprima `vigil-group`.
 
-- **Dove**: nell'angolo **in basso a destra** del riquadro copiato, 2 punti dentro; il distintivo della heatmap è in alto
-  al centro (SPEC-07 §3.3), quindi le due sovrapposizioni stanno insieme. Su un riquadro più stretto di 60 o più basso di
-  24 punti nessuna etichetta.
-- **Aspetto**: alta **14**, 4 ai lati, forma arrotondata da 4 in `bg` al 85 %; la fascia (`RangeBands.Text`) in `Small`,
-  `text-1`; non nota: `VIGIL_GROUP_UNKNOWN` *?* in `text-3`.
+- **Dove: la scelta del giocatore** (`settings.vigil.group.place`, **deciso dal proprietario il 2026-12-21**; il suo screenshot
+  conferma che le etichette sono disegnate al posto giusto sui riquadri del gruppo in stile raid). Tre posti, la scelta
+  vale per tutte le etichette e si vede **subito** fuori dal combattimento (in combattimento si applica alle posizioni già
+  copiate, senza leggere nulla di nuovo). Su un riquadro più stretto di 60 o più basso di 24 punti nessuna etichetta, in
+  ogni posto.
+
+| Posto (`place`) | Controllo `enUS` / `itIT` | Dove e come |
+|---|---|---|
+| `bar` (**predefinito**) | *In the power bar* / *Nella barra delle risorse* | **solo il testo**, senza il riquadro scuro: carattere `SmallOutline` (`Small` con il contorno nero del carattere, il solo carattere dell'addon con un flag), **bianco** in ogni tema (`Theme.TextWhite`; il bianco non è un token: poggia su una barra del gioco, che l'addon non possiede), allineato a destra a **4 punti** dal bordo destro del riquadro, **centrato in verticale** nella barra dell'energia e **non più alto** né di essa né di 14. La *?* è bianca come la fascia |
+| `below` | *Below the frame* / *Sotto il riquadro* | l'etichetta scura piccola (14, `bg` al 85 %, `text-1`), **attaccata al bordo inferiore** del riquadro, allineata a destra (2 punti dentro), **fuori** dal riquadro. Dove un altro riquadro raccolto sta **subito sotto** (il rettangolo di 14 punti sotto il bordo lo coprirebbe, giudicato su tutta la larghezza del riquadro) o l'etichetta uscirebbe dallo schermo, **quell'etichetta** usa `bar`: per etichetta, non per gruppo |
+| `corner` | *Top right* / *In alto a destra* | l'etichetta scura piccola **dentro** l'angolo in alto a destra, 2 punti dentro a destra e **7 sotto il bordo alto** |
+
+  - **Il segno della heatmap** (SPEC-07 §3.3) è un distintivo di 12 punti **centrato sul bordo alto** del riquadro (scende di 6
+    punti dentro) e, con la sua parola, è largo più di 60: sul riquadro più stretto che ha un'etichetta (60 × 24) coprirebbe
+    l'etichetta d'angolo se questa partisse a 2 punti dal bordo. **Cede l'etichetta**: parte a 7 punti (6 del distintivo più
+    1), sotto di esso, a qualunque larghezza; resta dentro il riquadro anche a 24 punti (7 + 14 = 21). Il segno non cambia.
+    I posti `bar` e `below` non lo incontrano (stanno in basso).
+- **La barra dell'energia** (solo per `bar`). `Compat.RaidFrames.Collect(out, members)` con `members` vero legge, **nello
+  stesso passaggio che copia i rettangoli**, fuori dal combattimento e con le stesse guardie (`rawget` del campo, le tre letture
+  `IsVisible`, `GetRect`, `GetEffectiveScale` sotto `pcall`, nessun valore segreto), la barra di ogni riquadro: il campo
+  `powerBar` di un riquadro compatto (il sorgente di Forever, `CompactUnitFrame.xml`: `StatusBar` con `parentKey="powerBar"`)
+  e `ManaBar` di uno classico (`PartyFrameTemplates.xml`); se il client di Forever usa un altro nome la lettura fallisce
+  e vale la striscia (**non verificato nel gioco**, P20). Ogni posto ha `barBottom` e `barHeight` (e `scale`, la scala del riquadro
+  contro quella di `UIParent`); una barra **mancante, nascosta, segreta, in errore, senza misure o fuori dal suo riquadro**
+  (un punto di tolleranza) o un riquadro **senza barra** non è una barra, e l'etichetta usa una **striscia fissa di 8 punti** in
+  basso nel riquadro (8 è l'altezza che il gioco stesso riserva alla barra, `powerBarUsedHeight`), **scalata come il riquadro**
+  (8 × la sua scala). Si legge una volta per copia; in combattimento non si legge nulla di nuovo. **Mai** si scrive, si aggancia o
+  si usa come genitore un frame del gioco (ADR 0021, nota del 2026-12-21). Senza `members` (la heatmap) nulla di questo si
+  legge e il risultato e il costo sono quelli di prima.
+- **Aspetto** dell'etichetta scura (`below`, `corner`): alta **14**, 4 ai lati, forma arrotondata da 4 in `bg` al 85 %; la
+  fascia (`RangeBands.Text`) in `Small`, `text-1`; non nota: `VIGIL_GROUP_UNKNOWN` *?* in `text-3`. Il testo di `bar` è lungo come
+  la fascia, senza margini; i caratteri coprono la lingua (ADR 0029): il contorno è il flag `OUTLINE` dello stesso file di `Small`,
+  anche per i caratteri delle altre scritture.
+- **`/atw debug`**, sezione *Group range*, una seconda riga: *group labels: place bar; power bars read 3, fixed strips 1*
+  (i conteggi dell'ultima copia, mai un nome).
 - **Le posizioni** seguono SPEC-07 §3.3 punti 2–4 (gli stessi eventi, la copia ogni 2 s fuori dal combattimento, tutto
   nascosto a un cambio in combattimento), con un tick suo, `grouprange.copy`. `Compat.RaidFrames.Collect(out, members)`
   prende un secondo argomento: vero, cerca anche la riga 7 (genere `member`) e accetta l'unità in `unitToken`. La
@@ -1327,6 +1357,7 @@ mouse, con un pool di 40 etichette fatte quando servono. Anteprima `vigil-group`
 |---|---|---|---|---|
 | `settings.vigil.group.enabled` | booleano | `false` | `VIGIL_GROUP` (`group`) *Distance band of group members* / *Fascia di distanza dei membri del gruppo* | il client non ha nessuna funzione di portata: `WHY_OFF_CLIENT` |
 | `settings.vigil.group.dps` | booleano | `false` | `VIGIL_GROUP_DPS` (`groupDps`) *Also as damage dealer* / *Anche da DPS* | la parte è spenta: `WHY_OFF_GROUP` *Group distance is off. Turn it on just above.* / *La distanza del gruppo è spenta. Accendila qui sopra.* |
+| `settings.vigil.group.place` | stringa | `"bar"` | `VIGIL_GROUP_PLACE` (`groupPlace`) *Position* / *Posizione*, tre scelte (§12.4) | come `groupDps`: `WHY_OFF_CLIENT` o `WHY_OFF_GROUP` |
 
 | Chiave | `enUS` | `itIT` |
 |---|---|---|
@@ -1335,6 +1366,10 @@ mouse, con un pool di 40 etichette fatte quando servono. Anteprima `vigil-group`
 | `VIGIL_GROUP_NO_SPELLS` (al posto della precedente) | *Your character has no helpful ability with a range: in combat inside an instance nothing is shown.* | *Il tuo personaggio non ha abilità utili con una portata: in combattimento, in un'istanza, non si vede nulla.* |
 | `VIGIL_GROUP_NO_FRAMES` | *The game's group frames cannot be read here.* | *Qui i riquadri del gruppo del gioco non si possono leggere.* |
 | `VIGIL_GROUP_UNKNOWN` | *?* | *?* |
+| `VIGIL_GROUP_PLACE` | *Position* | *Posizione* |
+| `VIGIL_GROUP_PLACE_BAR` | *In the power bar* | *Nella barra delle risorse* |
+| `VIGIL_GROUP_PLACE_BELOW` | *Below the frame* | *Sotto il riquadro* |
+| `VIGIL_GROUP_PLACE_CORNER` | *Top right* | *In alto a destra* |
 
 - `Vigil.PARTS` prende per ultima `{ id = "group", switch = "groupdistance", needs = { "rangebands" } }`: **non** dipende
   dalla vicinanza.

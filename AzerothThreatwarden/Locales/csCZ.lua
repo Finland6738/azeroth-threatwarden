@@ -1544,6 +1544,7 @@ ns.Locale.Register("csCZ", {
 	PLATES_ENABLED = "Kreslit ukazatele nepřátel",
 	PLATES_CAST = "Lišta sesílání",
 	PLATES_SIZE = "Velikost",
+	PLATES_SCALE = "Velikost",
 	PLATES_SIZE_SMALL = "Malá",
 	PLATES_SIZE_MEDIUM = "Střední",
 	PLATES_SIZE_LARGE = "Velká",
@@ -1650,6 +1651,10 @@ ns.Locale.Register("csCZ", {
 	VIGIL_GROUP_NO_SPELLS = "Tvoje postava nemá žádnou podpůrnou schopnost s dosahem: v boji uvnitř instance se nic nezobrazuje.",
 	VIGIL_GROUP_NO_FRAMES = "Rámečky družiny hry zde nelze číst.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Pozice",
+	VIGIL_GROUP_PLACE_BAR = "V liště zdroje",
+	VIGIL_GROUP_PLACE_BELOW = "Pod rámečkem",
+	VIGIL_GROUP_PLACE_CORNER = "Vpravo nahoře",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "UHNI!",
 	POOL_WHY = "Možná stojíš v kaluži",

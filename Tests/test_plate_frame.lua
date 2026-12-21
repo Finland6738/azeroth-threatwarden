@@ -354,13 +354,32 @@ describe("turning the plates on and off (SPEC-10 §4.4)", function()
 		eq(CP().HiddenCount(), 0)
 	end)
 
-	it("changes only its own scale with the size (§10)", function()
+	it("changes only its own scale with the scale (§10), from 50 to 200 %", function()
 		local plate = show("nameplate1", "orc")
-		setting("size", "large")
-		eq(V().FrameOf(plate):GetScale(), 1.25)
-		setting("size", "small")
-		eq(V().FrameOf(plate):GetScale(), 0.8)
+		eq(V().FrameOf(plate):GetScale(), 1)
+		for _, value in ipairs({ 1.25, 0.8, 0.5, 2, 1.05 }) do
+			setting("scale", value)
+			near(V().FrameOf(plate):GetScale(), value, 1e-9)
+		end
 		noOtherTouch()
+	end)
+
+	it("takes a scale that is none for the default, and rounds what Set is given", function()
+		local plate = show("nameplate1", "orc")
+		setting("scale", 1.5)
+		AzerothThreatwardenDB.settings.plates.scale = "big"   -- a damaged value that got past the load
+		Mock.ns.Bus.Emit("CONFIG_LOADED")
+		eq(V().FrameOf(plate):GetScale(), 1)
+		AzerothThreatwardenDB.settings.plates.scale = 3
+		Mock.ns.Bus.Emit("CONFIG_LOADED")
+		eq(V().FrameOf(plate):GetScale(), 1)
+		truthy(Mock.ns.Config:Set("account.settings.plates.scale", 0.83))
+		near(Mock.ns.Config:Get("account.settings.plates.scale"), 0.85, 1e-9)
+		near(V().FrameOf(plate):GetScale(), 0.85, 1e-9)
+		falsy(Mock.ns.Config:Set("account.settings.plates.scale", 0.45))
+		falsy(Mock.ns.Config:Set("account.settings.plates.scale", 2.05))
+		falsy(Mock.ns.Config:Set("account.settings.plates.scale", "1"))
+		falsy(Mock.ns.Config:Set("account.settings.plates.size", "large"))
 	end)
 
 	it("stops at an addon of §9 loaded later, gives the plates back and keeps its name", function()

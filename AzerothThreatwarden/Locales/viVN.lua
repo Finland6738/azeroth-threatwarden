@@ -1544,6 +1544,7 @@ ns.Locale.Register("viVN", {
 	PLATES_ENABLED = "Vẽ thanh tên kẻ địch",
 	PLATES_CAST = "Thanh niệm phép",
 	PLATES_SIZE = "Kích thước",
+	PLATES_SCALE = "Kích thước",
 	PLATES_SIZE_SMALL = "Nhỏ",
 	PLATES_SIZE_MEDIUM = "Vừa",
 	PLATES_SIZE_LARGE = "Lớn",
@@ -1650,6 +1651,10 @@ ns.Locale.Register("viVN", {
 	VIGIL_GROUP_NO_SPELLS = "Nhân vật của bạn không có kỹ năng hỗ trợ có tầm: khi giao chiến trong phó bản sẽ không hiện gì.",
 	VIGIL_GROUP_NO_FRAMES = "Ở đây không đọc được khung nhóm của trò chơi.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Vị trí",
+	VIGIL_GROUP_PLACE_BAR = "Trong thanh tài nguyên",
+	VIGIL_GROUP_PLACE_BELOW = "Bên dưới khung",
+	VIGIL_GROUP_PLACE_CORNER = "Phía trên bên phải",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "DI CHUYỂN!",
 	POOL_WHY = "Có thể bạn đang đứng trong vũng",

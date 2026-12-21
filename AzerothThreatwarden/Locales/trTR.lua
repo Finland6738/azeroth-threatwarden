@@ -1546,6 +1546,7 @@ ns.Locale.Register("trTR", {
 	PLATES_ENABLED = "Düşman isim çubuklarını çiz",
 	PLATES_CAST = "Büyü çubuğu",
 	PLATES_SIZE = "Boyut",
+	PLATES_SCALE = "Boyut",
 	PLATES_SIZE_SMALL = "Küçük",
 	PLATES_SIZE_MEDIUM = "Orta",
 	PLATES_SIZE_LARGE = "Büyük",
@@ -1652,6 +1653,10 @@ ns.Locale.Register("trTR", {
 	VIGIL_GROUP_NO_SPELLS = "Karakterinin menzilli bir yardımcı yeteneği yok: instance içinde savaşta hiçbir şey gösterilmez.",
 	VIGIL_GROUP_NO_FRAMES = "Oyunun grup çerçeveleri burada okunamıyor.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Konum",
+	VIGIL_GROUP_PLACE_BAR = "Kaynak çubuğunda",
+	VIGIL_GROUP_PLACE_BELOW = "Çerçevenin altında",
+	VIGIL_GROUP_PLACE_CORNER = "Sağ üstte",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "ÇEKİL!",
 	POOL_WHY = "Bir birikintinin içinde olabilirsin",

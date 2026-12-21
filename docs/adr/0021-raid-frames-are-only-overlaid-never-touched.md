@@ -42,5 +42,12 @@ frame by name; the probe does not test them; the Blizzard frames already highlig
   detached overlay under the same rules. `Compat.RaidFrames.Collect` stays the only code that touches the frames and
   learns, on request only, the four classic party frames (`PartyFrame.MemberFrame1`–`4`, found with `rawget`; their unit is
   in the field `unitToken`). Not verified in the game: P20.
+- Update 2026-12-21 (fix `group-distance-place`): to put the distance label over the power bar (SPEC-11 §12.4), the same
+  `Compat.RaidFrames.Collect`, asked for the group bands only (`members` true; the heatmap's call is unchanged) and in the same
+  pass, also reads the frame's power bar: its field `powerBar` (`ManaBar` on a classic party frame) with `rawget`, then the same
+  three reads, `IsVisible`, `GetRect` and `GetEffectiveScale`, each under `pcall`, out of combat. Still reads only: no field is
+  written, nothing hooked, anchored or parented. A bar that is missing, hidden, secret, failing or outside its frame is none,
+  and a fixed strip of 8 points takes its place. The mock client logs every other touch, as before. Not verified in the game:
+  whether Forever's frames expose the bar under these names (if not, the strip applies).
 - See [SPEC-07 §3.3](../specs/SPEC-07-multi-target-heatmap-profiles.md#33-i-riquadri-del-raid-di-blizzard-uiraidoverlaylua)
   (Italian) and SPEC-09 R14.

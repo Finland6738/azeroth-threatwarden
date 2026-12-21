@@ -393,6 +393,8 @@ local SAME = {
 }
 -- M22.4: the unknown distance of a group member is the mark *?* in every language.
 for _, same in pairs(SAME) do same.VIGIL_GROUP_UNKNOWN = true end
+-- fix group-distance-place: *Position* is the same word in German and French
+SAME.deDE.VIGIL_GROUP_PLACE, SAME.frFR.VIGIL_GROUP_PLACE = true, true
 -- M24.3: the two pieces of the crowd control message joined by a comma, full-width in Chinese, an ideographic one in Japanese
 for code, same in pairs(SAME) do if code ~= "zhCN" and code ~= "zhTW" and code ~= "jaJP" then same.CC_SAY_SEP = true end end
 

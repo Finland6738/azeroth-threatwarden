@@ -1543,6 +1543,7 @@ ns.Locale.Register("ruRU", {
 	PLATES_ENABLED = "Рисовать полосы здоровья врагов",
 	PLATES_CAST = "Полоса заклинания",
 	PLATES_SIZE = "Размер",
+	PLATES_SCALE = "Размер",
 	PLATES_SIZE_SMALL = "Малый",
 	PLATES_SIZE_MEDIUM = "Средний",
 	PLATES_SIZE_LARGE = "Большой",
@@ -1649,6 +1650,10 @@ ns.Locale.Register("ruRU", {
 	VIGIL_GROUP_NO_SPELLS = "У вашего персонажа нет полезной способности с дальностью: в бою внутри подземелья ничего не показывается.",
 	VIGIL_GROUP_NO_FRAMES = "Здесь рамки группы игры прочитать нельзя.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Положение",
+	VIGIL_GROUP_PLACE_BAR = "В полосе ресурса",
+	VIGIL_GROUP_PLACE_BELOW = "Под рамкой",
+	VIGIL_GROUP_PLACE_CORNER = "Вверху справа",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "УХОДИ!",
 	POOL_WHY = "Возможно, ты стоишь в луже",

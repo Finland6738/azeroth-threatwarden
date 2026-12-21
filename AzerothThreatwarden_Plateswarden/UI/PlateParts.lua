@@ -40,7 +40,9 @@ local Data = ns.PlateThreat
 local L = ns.L
 local type, tostring = type, tostring
 
--- The measures of SPEC-10 §7.1 (points, before the plate's scale; the bar is the frame, 120 x 10).
+-- The measures of SPEC-10 §7.1 (points, before the plate's scale; the bar is the frame, 120 x 10). Every part is a child of
+-- our frame, so the plate's scale (`plates.scale`, 50-200 %, §10) carries all of them together; the lines of one point
+-- (INSET, RING, TARGET_GAP and HEIGHT, the contour's dashes and ticks) are the hairlines of Parts.Rescale.
 Parts.INSET = 1                 -- the fill inside the back
 Parts.NAME_MAX = 140
 Parts.NAME_GAP = 2              -- the name line above the bar
@@ -146,8 +148,23 @@ local function setWidth(region, copies, width)
 	for i = 1, #copies do copies[i]:SetWidth(width) end
 end
 
--- The dashed contour of an unknown reaction: the dash texture along the top and the bottom, two ticks on each side.
-local function dashedContour(parent, bar)
+-- One physical pixel in the units of our frame, never under 1 (the hairline of Parts.Rescale, below): the same as
+-- Theme.PixelSize, with the screen's height read once (a change of the display forgets it, Parts.ForgetDisplay), because
+-- 40 plates are built in one tick (SPEC-10 §11).
+local pixelRatio = nil   -- 768 / the screen's physical height
+local function hairOf(f)
+	if not pixelRatio then pixelRatio = 768 / (Compat.PhysicalScreenHeight() or 768) end
+	local scale = f:GetEffectiveScale()
+	if type(scale) ~= "number" or scale <= 0 then scale = 1 end
+	local pixel = pixelRatio / scale
+	if pixel > 1 then return pixel end
+	return 1
+end
+function Parts.ForgetDisplay() pixelRatio = nil end
+
+-- The dashed contour of an unknown reaction: the dash texture along the top and the bottom, two ticks on each side. `h`
+-- is the hairline: the dashes are h high and the ticks h x 3.
+local function dashedContour(parent, bar, h)
 	local list = {}
 	local path = Assets.textures.dash.path
 	for _, edge in ipairs({ { "BOTTOMLEFT", "TOPLEFT", "BOTTOMRIGHT", "TOPRIGHT" },
@@ -157,7 +174,7 @@ local function dashedContour(parent, bar)
 		if t.SetHorizTile then t:SetHorizTile(true) end
 		t:SetPoint(edge[1], bar, edge[2], 0, 0)
 		t:SetPoint(edge[3], bar, edge[4], 0, 0)
-		t:SetHeight(1)
+		t:SetHeight(h)
 		Theme.Tint(t, "plate-unknown")
 		list[#list + 1] = t
 	end
@@ -165,7 +182,7 @@ local function dashedContour(parent, bar)
 		{ "BOTTOMLEFT", "BOTTOMRIGHT" } }) do
 		local t = swatch(parent, "ARTWORK", "plate-unknown", -1)
 		t:SetPoint(side[1], bar, side[2], 0, 0)
-		t:SetSize(1, 3)
+		t:SetSize(h, 3)
 		list[#list + 1] = t
 	end
 	for i = 1, #list do list[i]:Hide() end
@@ -175,14 +192,18 @@ end
 local function build(f)
 	local p = {}
 	f.parts = p
+	-- the lines of one point are drawn at the hairline from the start (Parts.Rescale changes them when the scale does)
+	local h = hairOf(f)
+	local inset = h * Parts.INSET
+	p.hair = h
 	Parts.stats.built = Parts.stats.built + 1
 
 	p.back = swatch(f, "BACKGROUND", "plate-back")
 	p.back:SetAllPoints(f)
 
 	local bar = CreateFrame("StatusBar", nil, f)
-	bar:SetPoint("TOPLEFT", f, "TOPLEFT", Parts.INSET, -Parts.INSET)
-	bar:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -Parts.INSET, Parts.INSET)
+	bar:SetPoint("TOPLEFT", f, "TOPLEFT", inset, -inset)
+	bar:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -inset, inset)
 	bar:EnableMouse(false)
 	bar:SetStatusBarTexture(Parts.BAR_TEXTURE)
 	p.bar, p.fill = bar, bar:GetStatusBarTexture()
@@ -205,7 +226,7 @@ local function build(f)
 	p.mark:SetPoint("CENTER", f, "CENTER", 0, 0)
 	setText(p.mark, p.markHalo, L.PLATE_UNKNOWN_MARK)
 
-	p.contour = dashedContour(over, f)
+	p.contour = dashedContour(over, f, h)
 
 	-- the name line, centred on the bar
 	p.name, p.nameHalo = text(over, "PlateName", "text-1")
@@ -224,7 +245,7 @@ local function build(f)
 	p.ring:SetSize(Parts.DISC, Parts.DISC)
 	p.ring:SetPoint("CENTER", f, "LEFT", 0, 0)
 	p.disc = image(over, "ARTWORK", circle, "plate-disc", 2)
-	p.disc:SetSize(Parts.DISC - 2 * Parts.RING, Parts.DISC - 2 * Parts.RING)
+	p.disc:SetSize(Parts.DISC - 2 * h * Parts.RING, Parts.DISC - 2 * h * Parts.RING)
 	p.disc:SetPoint("CENTER", p.ring, "CENTER", 0, 0)
 	p.icon = over:CreateTexture(nil, "OVERLAY", nil, 1)
 	p.icon:SetTexture(Assets.textures.icons.path)
@@ -232,9 +253,9 @@ local function build(f)
 	p.icon:SetPoint("CENTER", p.ring, "CENTER", 0, 0)
 
 	p.target = swatch(over, "ARTWORK", "accent", -1)
-	p.target:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 0, -Parts.TARGET_GAP)
-	p.target:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", 0, -Parts.TARGET_GAP)
-	p.target:SetHeight(Parts.TARGET_HEIGHT)
+	p.target:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 0, -h * Parts.TARGET_GAP)
+	p.target:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", 0, -h * Parts.TARGET_GAP)
+	p.target:SetHeight(h * Parts.TARGET_HEIGHT)
 
 	-- the cast bar (M14.6): its back, the timer bar, and above them the spell's icon and name and the lock
 	local cast = CreateFrame("Frame", nil, f)
@@ -246,8 +267,8 @@ local function build(f)
 	p.castBack = swatch(cast, "BACKGROUND", "plate-back")
 	p.castBack:SetAllPoints(cast)
 	local timer = CreateFrame("StatusBar", nil, cast)
-	timer:SetPoint("TOPLEFT", cast, "TOPLEFT", Parts.INSET, -Parts.INSET)
-	timer:SetPoint("BOTTOMRIGHT", cast, "BOTTOMRIGHT", -Parts.INSET, Parts.INSET)
+	timer:SetPoint("TOPLEFT", cast, "TOPLEFT", inset, -inset)
+	timer:SetPoint("BOTTOMRIGHT", cast, "BOTTOMRIGHT", -inset, inset)
 	timer:EnableMouse(false)
 	timer:SetStatusBarTexture(Parts.BAR_TEXTURE)
 	p.castBar, p.castFill = timer, timer:GetStatusBarTexture()
@@ -264,7 +285,7 @@ local function build(f)
 	p.lock = image(castOver, "OVERLAY", Assets.textures.icons.path, "plate-back")
 	p.lock:SetTexCoord(Assets.IconCoords("lock"))
 	p.lock:SetSize(Parts.CAST_LOCK, Parts.CAST_LOCK)
-	p.lock:SetPoint("RIGHT", cast, "RIGHT", -Parts.INSET, 0)
+	p.lock:SetPoint("RIGHT", cast, "RIGHT", -inset, 0)
 	over:SetFrameLevel((castOver:GetFrameLevel() or 0) + 1)   -- the top of the plate's frames
 
 	p.castShown, p.castSerial, p.castTimed = false, false, true
@@ -282,6 +303,33 @@ local function build(f)
 	p.icon:Hide()
 	p.target:Hide()
 	return p
+end
+
+-- The hairlines (SPEC-10 §10): one point of the design is one pixel at 100 % and less at 50 %, where a line of one point
+-- (the fill inside the back, the ring of the disc, the dashes and ticks of an unknown reaction, the target's line and its
+-- gap) would be half a pixel and fade. They are one physical pixel wide at least: `hair` is that, in the units of our
+-- frame (never under 1: at 100 % and more they are the point they always were). Called when the part is built and when
+-- the scale changes; nothing is written when the width has not changed.
+function Parts.Rescale(f)
+	local p = f.parts
+	if not p then return end
+	local h = hairOf(f)
+	if p.hair == h then return end
+	p.hair = h
+	local inset = h * Parts.INSET
+	p.bar:SetPoint("TOPLEFT", f, "TOPLEFT", inset, -inset)
+	p.bar:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -inset, inset)
+	p.castBar:SetPoint("TOPLEFT", p.cast, "TOPLEFT", inset, -inset)
+	p.castBar:SetPoint("BOTTOMRIGHT", p.cast, "BOTTOMRIGHT", -inset, inset)
+	p.lock:SetPoint("RIGHT", p.cast, "RIGHT", -inset, 0)
+	local disc = Parts.DISC - 2 * h * Parts.RING
+	p.disc:SetSize(disc, disc)
+	p.target:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 0, -h * Parts.TARGET_GAP)
+	p.target:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", 0, -h * Parts.TARGET_GAP)
+	p.target:SetHeight(h * Parts.TARGET_HEIGHT)
+	local contour = p.contour
+	for i = 1, 2 do contour[i]:SetHeight(h) end            -- the dashes, along the top and the bottom
+	for i = 3, #contour do contour[i]:SetSize(h, 3) end    -- the ticks
 end
 
 -- The same contour for the texts of UI/PlateThreat.lua.

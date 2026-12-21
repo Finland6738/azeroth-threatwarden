@@ -1543,6 +1543,7 @@ ns.Locale.Register("ukUA", {
 	PLATES_ENABLED = "Малювати смуги здоров’я ворогів",
 	PLATES_CAST = "Смуга заклинання",
 	PLATES_SIZE = "Розмір",
+	PLATES_SCALE = "Розмір",
 	PLATES_SIZE_SMALL = "Малий",
 	PLATES_SIZE_MEDIUM = "Середній",
 	PLATES_SIZE_LARGE = "Великий",
@@ -1649,6 +1650,10 @@ ns.Locale.Register("ukUA", {
 	VIGIL_GROUP_NO_SPELLS = "Ваш персонаж не має корисного вміння з дальністю: у бою всередині підземелля нічого не показується.",
 	VIGIL_GROUP_NO_FRAMES = "Тут рамки групи гри прочитати не можна.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Розташування",
+	VIGIL_GROUP_PLACE_BAR = "У смузі ресурсу",
+	VIGIL_GROUP_PLACE_BELOW = "Під рамкою",
+	VIGIL_GROUP_PLACE_CORNER = "Угорі праворуч",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "ВІДІЙДИ!",
 	POOL_WHY = "Можливо, ти стоїш у калюжі",

@@ -15,13 +15,18 @@
 --   * calling a CompactUnitFrame_* function;
 --   * SetPoint / SetAllPoints of any widget relative to a frame, and SetParent to a frame.
 -- The classic party frames (M22.4) are the fields MemberFrame1-4 of the global PartyFrame, their unit in `unitToken`.
--- The fields `unit` and `displayedUnit` are plain fields of the frame, read with rawget by Core/Compat.lua.
+-- The fields `unit` and `displayedUnit` are plain fields of the frame, read with rawget by Core/Compat.lua. So is the
+-- power bar (M22.4): the field `powerBar` of a compact frame, `ManaBar` of a classic one, itself a frame that answers the
+-- same three reads and logs anything else.
 --
 --   Mock.raidFrames.Add(name, def)   def = { unit, displayedUnit, visible (true), left, bottom, width, height,
 --                                    scale (1), mode = "ok" | "secret" | "error" }: makes (or replaces) one frame
---   Mock.raidFrames.Party(units)     CompactPartyFrameMember1..n, stacked 72 x 36 from (20, 600)
---   Mock.raidFrames.Raid(units, grouped)  CompactRaidFrame1..n, or CompactRaidGroupGMemberM (5 per group)
---   Mock.raidFrames.Classic(units)   PartyFrame.MemberFrame1..n with `unitToken`, stacked 120 x 53 from (20, 500)
+--   Mock.raidFrames.Bar(name, def)   gives a frame its power bar; def = { left, bottom, width, height, scale, visible,
+--                                    mode } over the frame's bottom (8 high, 1 point in; 7 on a classic frame) by default
+--   Mock.raidFrames.Party(units, bars)    CompactPartyFrameMember1..n, stacked 72 x 36 from (20, 600)
+--   Mock.raidFrames.Raid(units, grouped, bars)  CompactRaidFrame1..n, or CompactRaidGroupGMemberM (5 per group)
+--   Mock.raidFrames.Classic(units, bars)  PartyFrame.MemberFrame1..n with `unitToken`, stacked 120 x 53 from (20, 500)
+--   (`bars` true: every frame gets a power bar with the defaults of Bar)
 --   Mock.raidFrames.Get(name)        the definition of a frame, to change (move it, hide it, make it secret)
 --   Mock.raidFrames.Clear()          removes every frame; Mock.raidFrames.ClearLog()
 local Mock = ...
@@ -101,7 +106,22 @@ function raidFrames.Clear()
 	_G.PartyFrame = nil
 end
 
-function raidFrames.Classic(units)
+-- The power bar of a frame: a frame of its own, in the field the game uses.
+function raidFrames.Bar(name, def)
+	local frame = raidFrames.frames[name]
+	local fd = defs[frame]
+	local classic = rawget(frame, "unitToken") ~= nil
+	def = def or {}
+	if def.left == nil then def.left = (fd.left or 0) + 1 end
+	if def.bottom == nil then def.bottom = (fd.bottom or 0) + 1 end
+	if def.width == nil then def.width = (fd.width or 72) - 2 end
+	if def.height == nil then def.height = classic and 7 or 8 end
+	local bar = raidFrames.Add(name .. (classic and ".ManaBar" or ".powerBar"), def)
+	rawset(frame, classic and "ManaBar" or "powerBar", bar)
+	return bar
+end
+
+function raidFrames.Classic(units, bars)
 	local party = {}
 	_G.PartyFrame = party
 	for i, unit in ipairs(units) do
@@ -109,22 +129,25 @@ function raidFrames.Classic(units)
 			{ left = 20, bottom = 500 - (i - 1) * 60, width = 120, height = 53 })
 		rawset(frame, "unitToken", unit)
 		rawset(party, "MemberFrame" .. i, frame)
+		if bars then raidFrames.Bar("PartyFrame.MemberFrame" .. i) end
 	end
 end
 
-function raidFrames.Party(units)
+function raidFrames.Party(units, bars)
 	for i, unit in ipairs(units) do
 		raidFrames.Add("CompactPartyFrameMember" .. i,
 			{ unit = unit, left = 20, bottom = 600 - (i - 1) * 36, width = 72, height = 36 })
+		if bars then raidFrames.Bar("CompactPartyFrameMember" .. i) end
 	end
 end
 
-function raidFrames.Raid(units, grouped)
+function raidFrames.Raid(units, grouped, bars)
 	for i, unit in ipairs(units) do
 		local g, m = math.floor((i - 1) / 5) + 1, (i - 1) % 5 + 1
 		local name = grouped and ("CompactRaidGroup" .. g .. "Member" .. m) or ("CompactRaidFrame" .. i)
 		raidFrames.Add(name, { unit = unit, left = 20 + (g - 1) * 74, bottom = 700 - (m - 1) * 30, width = 72,
 			height = 30 })
+		if bars then raidFrames.Bar(name) end
 	end
 end
 

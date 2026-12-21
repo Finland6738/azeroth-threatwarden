@@ -1544,6 +1544,7 @@ ns.Locale.Register("esES", {
 	PLATES_ENABLED = "Dibujar las placas de nombre enemigas",
 	PLATES_CAST = "Barra de lanzamiento",
 	PLATES_SIZE = "Tamaño",
+	PLATES_SCALE = "Tamaño",
 	PLATES_SIZE_SMALL = "Pequeño",
 	PLATES_SIZE_MEDIUM = "Mediano",
 	PLATES_SIZE_LARGE = "Grande",
@@ -1650,6 +1651,10 @@ ns.Locale.Register("esES", {
 	VIGIL_GROUP_NO_SPELLS = "Tu personaje no tiene habilidades de apoyo con alcance: en combate dentro de una instancia no se muestra nada.",
 	VIGIL_GROUP_NO_FRAMES = "Los marcos de grupo del juego no se pueden leer aquí.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Posición",
+	VIGIL_GROUP_PLACE_BAR = "En la barra de recursos",
+	VIGIL_GROUP_PLACE_BELOW = "Debajo del marco",
+	VIGIL_GROUP_PLACE_CORNER = "Arriba a la derecha",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "¡MUÉVETE!",
 	POOL_WHY = "Quizá estés sobre un charco",

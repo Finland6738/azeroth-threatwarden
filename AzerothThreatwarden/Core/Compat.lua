@@ -1473,7 +1473,10 @@ end
 --     so a missing name is an answer, PRB-05);
 --   * its `unit` field (or `displayedUnit`) with rawget, never through the frame's metatable;
 --   * IsVisible(), GetRect() and GetEffectiveScale(), the three reads of SimpleScriptRegionAPI and SimpleFrameAPI in
---     the dump, each under pcall; a secret, an error or an answer of the wrong type is a frame that is not there.
+--     the dump, each under pcall; a secret, an error or an answer of the wrong type is a frame that is not there;
+--   * with `members` (the group distance labels, M22.4), the same three reads on the frame's power bar: its field
+--     `powerBar` (`ManaBar` on a classic party frame), read with rawget, to know how tall the bar is. A bar that is
+--     missing, hidden, secret, failed or outside its frame is no bar: the caller uses a fixed strip instead.
 -- No other method is called on them and no field of theirs is set. Whether these reads are harmless on Forever, and
 -- the frame names themselves, are [probe P11, to be tried in game] (SPEC-09 Q29, R14).
 local RaidFrames = {}
@@ -1499,9 +1502,10 @@ RaidFrames.MEMBERS = { "MemberFrame1", "MemberFrame2", "MemberFrame3", "MemberFr
 
 -- What the last Collect found (numbers only, for /atw debug and the card).
 RaidFrames.stats = { party = 0, raid = 0, group = 0, visible = 0, failed = 0, collects = 0, refused = 0 }
--- The same for the Collects with the classic party frames (the group bands): the heatmap's numbers stay its own.
+-- The same for the Collects with the classic party frames (the group bands): the heatmap's numbers stay its own. `bars`
+-- and `strips`: of the frames handed out by the last Collect, those whose power bar was read and those without one.
 RaidFrames.memberStats = { party = 0, raid = 0, group = 0, member = 0, visible = 0, failed = 0, collects = 0,
-	refused = 0 }
+	refused = 0, bars = 0, strips = 0 }
 
 -- InCombatLockdown without allocating: true, false, or nil when the client cannot say.
 local function lockdown()
@@ -1536,7 +1540,8 @@ local function number(v)
 	return v
 end
 
--- One frame: "hidden", "read" (with unit, left, bottom, width, height in UIParent's coordinates) or "failed".
+-- One frame: "hidden", "read" (with unit, left, bottom, width, height in UIParent's coordinates and the scale of the frame
+-- against UIParent's) or "failed".
 local function readFrame(frame, parentScale, classic)
 	local isVisible, getRect, getScale = method(frame, "IsVisible"), method(frame, "GetRect"),
 		method(frame, "GetEffectiveScale")
@@ -1554,7 +1559,32 @@ local function readFrame(frame, parentScale, classic)
 	end
 	if not unit then return "hidden" end   -- a frame without a unit shows nobody
 	local k = scale / parentScale
-	return "read", unit, left * k, bottom * k, width * k, height * k
+	return "read", unit, left * k, bottom * k, width * k, height * k, k
+end
+
+-- The power bar of a frame just read (rectangle in UIParent's coordinates): its bottom and height, or nil when there is no
+-- bar to trust. The field is `powerBar` on a compact frame and `ManaBar` on a classic party frame (rawget, never the
+-- frame's metatable); the same three guarded reads as the frame's; the bar must be visible and lie inside the frame, give
+-- or take a point, or it is not the bar (SPEC-11 §12.4).
+local function readBar(frame, classic, parentScale, fLeft, fBottom, fWidth, fHeight)
+	local bar = rawget(frame, classic and "ManaBar" or "powerBar")
+	if bar == nil or IsSecret(bar) or type(bar) ~= "table" then return nil end
+	local isVisible, getRect, getScale = method(bar, "IsVisible"), method(bar, "GetRect"), method(bar, "GetEffectiveScale")
+	if not (isVisible and getRect and getScale) then return nil end
+	local ok, visible = pcall(isVisible, bar)
+	if not ok or IsSecret(visible) or visible ~= true then return nil end
+	local okRect, left, bottom, width, height = pcall(getRect, bar)
+	local okScale, scale = pcall(getScale, bar)
+	if not okRect or not okScale then return nil end
+	left, bottom, width, height, scale = number(left), number(bottom), number(width), number(height), number(scale)
+	if not (left and bottom and width and height and scale) or scale <= 0 or width <= 0 or height <= 0 then return nil end
+	local k = scale / parentScale
+	left, bottom, width, height = left * k, bottom * k, width * k, height * k
+	if left < fLeft - 1 or bottom < fBottom - 1 or left + width > fLeft + fWidth + 1
+		or bottom + height > fBottom + fHeight + 1 or height > fHeight then
+		return nil
+	end
+	return bottom, height
 end
 
 -- The counts and the output of the Collect under way (one at a time): no closure per call.
@@ -1565,7 +1595,7 @@ local function take(frame, kind, classic)
 	if frame == nil or IsSecret(frame) or type(frame) ~= "table" then return end
 	walk.existing = walk.existing + 1
 	local stats = walk.stats
-	local okCall, what, unit, left, bottom, width, height = pcall(readFrame, frame, walk.scale, classic)
+	local okCall, what, unit, left, bottom, width, height, k = pcall(readFrame, frame, walk.scale, classic)
 	if not okCall or what == "failed" then
 		stats.failed = stats.failed + 1
 		return
@@ -1580,6 +1610,13 @@ local function take(frame, kind, classic)
 		if not slot then slot = {}; walk.out[count] = slot end
 		slot.unit, slot.left, slot.bottom, slot.width, slot.height, slot.kind =
 			unit, left, bottom, width, height, kind
+		if walk.members then
+			-- the group labels' extras: the frame's own scale and its power bar, nil when there is none to read
+			local okBar, barBottom, barHeight = pcall(readBar, frame, classic, walk.scale, left, bottom, width, height)
+			if not (okBar and barBottom) then barBottom, barHeight = nil, nil end
+			slot.scale, slot.barBottom, slot.barHeight = k, barBottom, barHeight
+			if barBottom then stats.bars = stats.bars + 1 else stats.strips = stats.strips + 1 end
+		end
 	end
 end
 
@@ -1594,7 +1631,9 @@ end
 --
 -- With `members` true (the group bands, M22.4) the classic party frames are looked for too (kind "member"), the numbers
 -- go to RaidFrames.memberStats and the state counts them; the capability still says what the compact frames answer, so
--- it is the same whoever asks.
+-- it is the same whoever asks. Each place then also carries `scale` (the frame's scale against UIParent's) and, when its
+-- power bar could be read, `barBottom` and `barHeight` (nil otherwise: the labels use a fixed strip). Without `members`
+-- (the heatmap) nothing of this is read and the places are as before.
 function RaidFrames.Collect(out, members)
 	local stats = members and RaidFrames.memberStats or RaidFrames.stats
 	if lockdown() ~= false then
@@ -1603,7 +1642,7 @@ function RaidFrames.Collect(out, members)
 	end
 	stats.collects = stats.collects + 1
 	stats.party, stats.raid, stats.group, stats.visible, stats.failed = 0, 0, 0, 0, 0
-	if members then stats.member = 0 end
+	if members then stats.member, stats.bars, stats.strips = 0, 0, 0 end
 	local parent = Compat.UIParent()
 	local parentScale
 	if parent then
@@ -1615,6 +1654,7 @@ function RaidFrames.Collect(out, members)
 	if not parentScale or parentScale <= 0 then parentScale = 1 end
 	local names, kinds = RaidFrames.NAMES, RaidFrames.KINDS
 	walk.out, walk.stats, walk.scale, walk.count, walk.existing, walk.read = out, stats, parentScale, 0, 0, 0
+	walk.members = members and true or false
 	for i = 1, #names do take(rawget(_G, names[i]), kinds[i], false) end
 	local compactExisting, compactRead = walk.existing, walk.read
 	if members then

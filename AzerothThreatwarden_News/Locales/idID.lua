@@ -27,6 +27,10 @@ News.Register("idID", {
 	N0_24_0_NEWS_1 = "Baca ringkasannya dan klik satu butir untuk melihat lebih lanjut.",
 	N0_24_0_NEWS_2 = "Buka lagi dengan tombol Yang baru di halaman Info.",
 	N0_24_0_NEWS_3 = "Matikan dengan sakelarnya di halaman Fitur.",
+	N0_24_0_GROUPPLACE_T = "Jarak grup: pilih tempatnya",
+	N0_24_0_GROUPPLACE_L = "Kini di bilah sumber daya; atau di bawah, atau kanan atas.",
+	N0_24_0_PLATESCALE_T = "Ukuran bebas papan nama",
+	N0_24_0_PLATESCALE_L = "Dari setengah hingga dua kali lipat, di kartu Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Pembaruan langsung jalan lagi",

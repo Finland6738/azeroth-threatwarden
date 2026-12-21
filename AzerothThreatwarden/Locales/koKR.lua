@@ -1546,6 +1546,7 @@ ns.Locale.Register("koKR", {
 	PLATES_ENABLED = "적 이름표 그리기",
 	PLATES_CAST = "시전 바",
 	PLATES_SIZE = "크기",
+	PLATES_SCALE = "크기",
 	PLATES_SIZE_SMALL = "작게",
 	PLATES_SIZE_MEDIUM = "보통",
 	PLATES_SIZE_LARGE = "크게",
@@ -1652,6 +1653,10 @@ ns.Locale.Register("koKR", {
 	VIGIL_GROUP_NO_SPELLS = "캐릭터에게 사거리가 있는 이로운 능력이 없습니다. 인스턴스 안에서 전투 중에는 아무것도 표시되지 않습니다.",
 	VIGIL_GROUP_NO_FRAMES = "여기서는 게임의 파티 창을 읽을 수 없습니다.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "위치",
+	VIGIL_GROUP_PLACE_BAR = "자원 바 안",
+	VIGIL_GROUP_PLACE_BELOW = "창 아래",
+	VIGIL_GROUP_PLACE_CORNER = "오른쪽 위",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "피하세요!",
 	POOL_WHY = "바닥 장판 위에 있을 수 있습니다",

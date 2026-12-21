@@ -27,6 +27,10 @@ News.Register("deDE", {
 	N0_24_0_NEWS_1 = "Lies die Übersicht und klicke auf einen Punkt für mehr.",
 	N0_24_0_NEWS_2 = "Öffne es wieder mit der Schaltfläche Neuigkeiten auf der Seite Info.",
 	N0_24_0_NEWS_3 = "Schalte es mit seinem Schalter auf der Seite Funktionen aus.",
+	N0_24_0_GROUPPLACE_T = "Gruppenentfernung: Ort wählbar",
+	N0_24_0_GROUPPLACE_L = "Jetzt in der Ressourcenleiste; oder darunter oder oben rechts.",
+	N0_24_0_PLATESCALE_T = "Freie Größe der Namensplaketten",
+	N0_24_0_PLATESCALE_L = "Von halb bis doppelt, auf der Karte Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Live-Updates funktionieren wieder",

@@ -27,6 +27,10 @@ News.Register("trTR", {
 	N0_24_0_NEWS_1 = "Özeti oku ve daha fazlası için bir maddeye tıkla.",
 	N0_24_0_NEWS_2 = "Bilgi sayfasındaki Yenilikler düğmesiyle yeniden açabilirsin.",
 	N0_24_0_NEWS_3 = "Özellikler sayfasındaki anahtarıyla kapatabilirsin.",
+	N0_24_0_GROUPPLACE_T = "Grup mesafesi: yeri seçin",
+	N0_24_0_GROUPPLACE_L = "Artık kaynak çubuğunda; ya da altta ya da sağ üstte.",
+	N0_24_0_PLATESCALE_T = "Serbest isim çubuğu boyutu",
+	N0_24_0_PLATESCALE_L = "Yarıdan iki katına, Plateswarden kartında.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Canlı güncellemeler yine çalışıyor",

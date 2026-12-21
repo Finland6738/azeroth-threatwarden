@@ -1143,9 +1143,12 @@ local function buildPlates(view, f, page)
 	f.platesStopped = View.CardText(card, "Small", "warn", "", 2)
 	f.platesStopped:Hide()
 	f.platesCast = switch(view, card, PLATES .. "cast", L["PLATES_CAST"])
-	local sizes = {}
-	for i, id in ipairs(ns.Config.PLATE_SIZES) do sizes[i] = { id = id, text = L["PLATES_SIZE_" .. id:upper()] } end
-	f.platesSize = segment(view, card, PLATES .. "size", L["PLATES_SIZE"], sizes)
+	-- the scale of the plate, 50-200 % like the window's: saved when the thumb is released, the plates follow at once
+	local scale = ns.Config.SCALE
+	f.platesScale = sliderBox(card, { min = scale.min * 100, max = scale.max * 100, step = scale.step * 100,
+		format = function(v) return L["SET_PERCENT"]:format(v) end,
+		commit = function(v) write(view, card, PLATES .. "scale", v / 100) end })
+	f.platesScaleRow = card:Add(controlRow(card, L["PLATES_SCALE"], f.platesScale), 8, { stretch = true })
 	f.platesLevel = switch(view, card, PLATES .. "level", L["PLATES_LEVEL"])
 	if ns.Features.PlateThreat() then
 		f.platesRiskColour = switch(view, card, PLATES .. "riskColour", L["PLATES_RISK_COLOUR"])
@@ -1176,7 +1179,7 @@ local function refreshPlates(f)
 	end
 	f.platesEnabled.control:SetOn(value("enabled") == true, true)
 	f.platesCast.control:SetOn(value("cast") == true, true)
-	f.platesSize.control:Select(value("size"))
+	f.platesScale:Update(value("scale") * 100)
 	f.platesLevel.control:SetOn(value("level") == true, true)
 	-- *Your threat on the nameplates* off in the Features page (M23.5, SPEC-03 §8.5): the five controls that draw from it
 	-- stay, inactive, with their saved choice.
@@ -1398,7 +1401,7 @@ end
 
 -- The group of the part *group* (M22.4, SPEC-11 §12.5): the distance band on the game's group frames on or off, where it
 -- comes from, what combat leaves of it (a character without a helpful spell is told so), whether the game's frames could
--- be read, and the choice for a damage dealer.
+-- be read, the choice for a damage dealer and where the labels go (*Position*: over the power bar, below the frame, top right).
 local function buildGroup(view, f, card, part)
 	local GROUP = VIGIL .. "group."
 	f.vigilGroup = switch(view, card, GROUP .. "enabled", L[part.labelKey])
@@ -1408,6 +1411,10 @@ local function buildGroup(view, f, card, part)
 	f.vigilGroupFrames = View.CardText(card, "Small", "text-3", L["VIGIL_GROUP_NO_FRAMES"], 2)
 	f.vigilGroupDps = switch(view, card, GROUP .. "dps", L["VIGIL_GROUP_DPS"])
 	View.Disables("groupDps", f.vigilGroupDps.control, f.vigilGroupDps)
+	local places = {}
+	for i, id in ipairs(ns.Config.GROUP_PLACES) do places[i] = { id = id, text = L["VIGIL_GROUP_PLACE_" .. id:upper()] } end
+	f.vigilGroupPlace = segment(view, card, GROUP .. "place", L["VIGIL_GROUP_PLACE"], places)
+	View.Disables("groupPlace", f.vigilGroupPlace.control, f.vigilGroupPlace)
 end
 
 local function refreshGroup(f)
@@ -1423,6 +1430,8 @@ local function refreshGroup(f)
 	f.vigilGroup.control:SetEnabled(possible)
 	f.vigilGroupDps.control:SetOn(value("dps"), true)
 	f.vigilGroupDps.control:SetEnabled(possible and on)
+	f.vigilGroupPlace.control:Select(get(VIGIL .. "group.place") or defaults.place)
+	f.vigilGroupPlace.control:SetEnabled(possible and on)
 	-- a character with no helpful spell reads nothing in combat where the position does not answer
 	local none = ns.RangeBands.FriendSpells() == false
 	f.vigilGroupCombat:SetText(L[none and "VIGIL_GROUP_NO_SPELLS" or "VIGIL_GROUP_COMBAT"])

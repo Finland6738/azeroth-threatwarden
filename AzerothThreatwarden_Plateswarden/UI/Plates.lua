@@ -9,7 +9,7 @@
 --   * one frame of the addon per game plate frame (NamePlateFrame), never more: made the first time that plate frame
 --     serves an enemy or at NAME_PLATE_CREATED, a child of the base plate frame (never of its UnitFrame), centred on it
 --     (SetPoint on our own frame), kept in a table with weak keys. Scale and alpha come from the parent (NP-07): never
---     read or copied from the game; the size of §10 is the SetScale of our frame. No mouse (NP-06): the game's plate
+--     read or copied from the game; the scale of §10 (`plates.scale`, 50-200 %) is the SetScale of our frame. No mouse (NP-06): the game's plate
 --     under it takes the clicks;
 --   * an enemy (Data/Plates.lua's PLATE_ADDED or PLATE_CHANGED "kind") gets the frame of its plate: the game's unit
 --     frame hidden through Core/Compat.lua (Compat.Plates.HideGameFrame: SetAlpha(0) and the guard's two hooks, the
@@ -54,7 +54,7 @@ ns.PlateFrames, ns.modules.PlateFrames = PlateFrames, PlateFrames
 local Compat, Registry, Parts, Badges, Call = ns.Compat, ns.Plates, ns.PlateParts, ns.PlateBadges, ns.PlateCall
 local Near = ns.NearMark
 local CPlates = Compat.Plates
-local type, pairs = type, pairs
+local type, pairs, floor = type, pairs, math.floor
 
 -- The measures of SPEC-10 §7.1 this step needs: the health bar of a medium plate is the frame's size.
 PlateFrames.WIDTH = 120
@@ -85,9 +85,12 @@ local function setting(key)
 end
 local function settingOn() return setting("enabled") ~= false end
 local function castOn() return setting("cast") ~= false end
+-- The scale of our frame: `plates.scale` (§10), 50-200 %, what the window's scale is; 1 for anything else.
 local function scale()
-	local size = setting("size")
-	return Registry.SIZES[type(size) == "string" and size or "medium"] or 1
+	local value = setting("scale")
+	local limits = ns.Config.SCALE
+	if type(value) ~= "number" or value ~= value or value < limits.min or value > limits.max then return 1 end
+	return value
 end
 local function lockdown() return Compat.InCombatLockdown() end
 
@@ -506,10 +509,13 @@ function PlateFrames.Refresh()
 	return PlateFrames.active
 end
 
--- The size of §10 changed: every frame of ours gets the new scale.
+-- The scale of §10 changed: every frame of ours gets it, and the hairlines of its parts the width of one pixel again.
 local function rescale()
 	local s = scale()
-	for _, f in pairs(frames) do f:SetScale(s) end
+	for _, f in pairs(frames) do
+		f:SetScale(s)
+		Parts.Rescale(f)
+	end
 end
 
 -- PLAYER_LOGIN (Core/Init.lua). Nothing with the switch off.
@@ -542,8 +548,8 @@ function PlateFrames.DebugLines()
 	for _ in pairs(frames) do made = made + 1 end
 	local g, m = CPlates.guardStats, Parts.markers
 	return {
-		("plates: %s · frames %d (made %d) · shown %d · size %s"):format(why, made, stats.made, shown,
-			tostring(setting("size") or "medium")),
+		("plates: %s · frames %d (made %d) · shown %d · scale %d %%"):format(why, made, stats.made, shown,
+			floor(scale() * 100 + 0.5)),
 		("game frames hidden %d (hides %d, given back %d), re-hidden %d, leaks %d, lost %d, no-frame %d, forbidden %d, "
 			.. "error %d, waiting %d, retries %d"):format(CPlates.HiddenCount(), stats.hides, stats.given,
 			stats.returned, stats.leaks, stats.lost, stats["no-frame"], stats.forbidden, stats.error, stats.waiting,
@@ -579,6 +585,11 @@ if ns.Bus then
 	Bus.On("THEME_CHANGED", function()
 		Parts.Repaint()
 		repaint()
+	end)
+	-- a new screen size or UI scale: a pixel is another length, so the hairlines are drawn again
+	Bus.On("DISPLAY_CHANGED", function()
+		Parts.ForgetDisplay()
+		rescale()
 	end)
 	Bus.On("CONFIG_LOADED", function()
 		if not PlateFrames.enabled then return end

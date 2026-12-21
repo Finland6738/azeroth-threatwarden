@@ -287,13 +287,15 @@ end
 -- the size of the window is.
 Config.ROWS = { min = 3, max = 25 }
 Config.WINDOW_DEFAULTS = { autoHeight = true, maxRows = 10 }
--- Plateswarden (M14.7, SPEC-10 §10, SPEC-09 Q71): on or off, the cast bar, the size of the plate, the level; and of
+-- Plateswarden (M14.7, SPEC-10 §10, SPEC-09 Q71): on or off, the cast bar, the scale of the plate, the level; and of
 -- the threat on the plates (M15.4, SPEC-10 §15.5, §15.6) the health coloured by risk and the compact badge, and the
 -- Coach's advice above the name (M15.5, §15.7); the call icons on the plates and in the Dungeon Focus (M18.6, §16.10),
 -- written with the `callicons` switch off too. A preference of view like the theme: not in the role profiles (a tank
--- and a damage dealer must see the same icons), and no new schema (only new keys with defaults).
-Config.PLATE_SIZES = { "small", "medium", "large" }
-Config.PLATES_DEFAULTS = { enabled = true, cast = true, size = "medium", level = true,
+-- and a damage dealer must see the same icons), and no new schema (only new keys with defaults). The scale is a number like
+-- the window's (Config.SCALE: 50-200 % in steps of 5 %, rounded); until v0.23 it was one of three words, `size` (small,
+-- medium, large), which Config.OLD_PLATE_SIZES turns into 0.8, 1 and 1.25 at the load and which no longer exists.
+Config.OLD_PLATE_SIZES = { small = 0.8, medium = 1, large = 1.25 }
+Config.PLATES_DEFAULTS = { enabled = true, cast = true, scale = 1, level = true,
 	riskColour = false, compact = false, advice = true, callIcons = true, callIconsWindow = true, vigilMark = false }
 -- Vigilwarden (M20.3, SPEC-11 §3.3, SPEC-02 §3.21): the module on or off and one table per part, the reasons of the disabled
 -- settings (M20.4), the threat near the cursor (M20.5), the flash of the game's icon (M20.6), and of M21 (SPEC-02 §3.22, SPEC-09
@@ -305,12 +307,15 @@ Config.VIGIL = { x = { min = -100, max = 100 }, y = { min = -100, max = 100 }, s
 	opacity = { min = 30, max = 100 }, offset = { min = -10, max = 10 }, height = { min = -320, max = -80 } }
 -- The pool alert (M24.5, SPEC-12 §2.6, SPEC-02 §3.25): on or off and the size of its window (M24.6); its place is per
 -- character (char.ui.vigil.pool.pos). Written with the `poolalert` switch off too.
+-- Where the group distance labels go (M22.4, SPEC-11 §12.4): over the power bar of the game's frame (the default), below the
+-- frame, or in its top right corner. Per account, with `group.enabled` and `group.dps`; no new schema (only a new key).
+Config.GROUP_PLACES = { "bar", "below", "corner" }
 Config.POOL_SIZES = { "small", "medium", "large" }
 Config.VIGIL_DEFAULTS = { enabled = true, explain = { enabled = true },
 	cursor = { enabled = false, x = 16, y = -16, size = 12, opacity = 90 }, flash = { enabled = false },
 	proximity = { enabled = false, solo = false, offset = 0, sound = false, ghost = true },
 	rest = { enabled = true, inns = false }, click = { enabled = true },
-	direction = { enabled = false, y = -180 }, group = { enabled = false, dps = false },
+	direction = { enabled = false, y = -180 }, group = { enabled = false, dps = false, place = "bar" },
 	pool = { enabled = false, size = "medium" } }
 -- The crowd control announcement (M24.3, SPEC-12 §1.8, SPEC-02 §3.25; ADR 0033): whether the addon writes one chat message
 -- for each crowd control the player suffers, off until the player asks, and where ("say" only inside instances,
@@ -612,7 +617,7 @@ Config.rules = {
 	["account.settings.plates"] = CONTAINER,
 	["account.settings.plates.enabled"] = BOOLEAN,
 	["account.settings.plates.cast"] = BOOLEAN,
-	["account.settings.plates.size"] = { type = "string", enum = Config.PLATE_SIZES },
+	["account.settings.plates.scale"] = { type = "number", min = Config.SCALE.min, max = Config.SCALE.max, fix = roundScale },
 	["account.settings.plates.level"] = BOOLEAN,
 	["account.settings.plates.riskColour"] = BOOLEAN,
 	["account.settings.plates.compact"] = BOOLEAN,
@@ -655,6 +660,7 @@ Config.rules = {
 	["account.settings.vigil.group"] = CONTAINER,
 	["account.settings.vigil.group.enabled"] = BOOLEAN,
 	["account.settings.vigil.group.dps"] = BOOLEAN,
+	["account.settings.vigil.group.place"] = { type = "string", enum = Config.GROUP_PLACES },
 	["account.settings.vigil.pool"] = CONTAINER,
 	["account.settings.vigil.pool.enabled"] = BOOLEAN,
 	["account.settings.vigil.pool.size"] = { type = "string", enum = Config.POOL_SIZES },
@@ -1060,6 +1066,35 @@ Config.migrations = {
 	},
 }
 
+-- The plate's size of v0.23 (`plates.size`: small, medium, large) became a scale (`plates.scale`, v0.24, SPEC-10 §10, SPEC-02
+-- §3.2): the word turns into 0.8, 1 or 1.25 in the settings and in any profile that holds a `plates` table, a scale that is
+-- already there is the player's and stays, and `size` goes away. A word that is none of the three is set aside in `corrupt`
+-- like any wrong value and the scale is its default. Not a new schema: no older version would write a wrong value over the
+-- new key (it takes the default for `size` it does not find), and a schema 10 would only make a return to v0.23 read-only
+-- (the reasoning of `settings.features`, above). Runs at every load of the account, before the defaults, and on data that has
+-- no `size` it changes nothing.
+local function convertPlates(plates, path)
+	if type(plates) ~= "table" or plates.size == nil then return end
+	local size = plates.size
+	plates.size = nil
+	local scale = type(size) == "string" and Config.OLD_PLATE_SIZES[size] or nil
+	if scale == nil then
+		setAside("account", path .. ".size", size)
+		issue(path .. ".size: not a size, set aside")
+	elseif plates.scale == nil then
+		plates.scale = scale
+	end
+end
+
+function Config.ConvertPlateSize(db)
+	if type(db.settings) == "table" then convertPlates(db.settings.plates, "account.settings.plates") end
+	if type(db.profiles) == "table" then
+		for id, profile in pairs(db.profiles) do
+			if type(profile) == "table" then convertPlates(profile.plates, "account.profiles." .. tostring(id) .. ".plates") end
+		end
+	end
+end
+
 -- Runs the steps after `from` up to `target` on `db`. Returns true, or false and the reason (db may be half changed:
 -- callers pass a copy). A missing step fails too: every version has its step.
 local function migrate(scope, db, from, target)
@@ -1142,6 +1177,7 @@ local function loadScope(scope)
 
 	work.schema = target
 	Config.db[scope] = work
+	if scope == "account" then Config.ConvertPlateSize(work) end
 	mergeDefaults(work, Config.defaults[scope])   -- 5.
 	Config.Sanitize(scope, work)                  -- 6. (7: unknown keys are never touched)
 end

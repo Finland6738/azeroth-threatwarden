@@ -1543,6 +1543,7 @@ ns.Locale.Register("frFR", {
 	PLATES_ENABLED = "Dessiner les barres de nom ennemies",
 	PLATES_CAST = "Barre d'incantation",
 	PLATES_SIZE = "Taille",
+	PLATES_SCALE = "Taille",
 	PLATES_SIZE_SMALL = "Petite",
 	PLATES_SIZE_MEDIUM = "Moyenne",
 	PLATES_SIZE_LARGE = "Grande",
@@ -1649,6 +1650,10 @@ ns.Locale.Register("frFR", {
 	VIGIL_GROUP_NO_SPELLS = "Ton personnage n'a aucune technique bénéfique avec une portée : en combat dans une instance, rien n'est affiché.",
 	VIGIL_GROUP_NO_FRAMES = "Les cadres de groupe du jeu ne peuvent pas être lus ici.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Position",
+	VIGIL_GROUP_PLACE_BAR = "Dans la barre de ressource",
+	VIGIL_GROUP_PLACE_BELOW = "Sous le cadre",
+	VIGIL_GROUP_PLACE_CORNER = "En haut à droite",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "BOUGE !",
 	POOL_WHY = "Tu es peut-être dans une flaque",

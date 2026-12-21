@@ -1547,6 +1547,7 @@ ns.Locale.Register("jaJP", {
 	PLATES_ENABLED = "敵のネームプレートを描く",
 	PLATES_CAST = "詠唱バー",
 	PLATES_SIZE = "サイズ",
+	PLATES_SCALE = "サイズ",
 	PLATES_SIZE_SMALL = "小",
 	PLATES_SIZE_MEDIUM = "中",
 	PLATES_SIZE_LARGE = "大",
@@ -1653,6 +1654,10 @@ ns.Locale.Register("jaJP", {
 	VIGIL_GROUP_NO_SPELLS = "あなたのキャラクターには射程のある支援用の能力がありません。インスタンス内の戦闘中は何も表示されません。",
 	VIGIL_GROUP_NO_FRAMES = "ここではゲームのパーティフレームを読み取れません。",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "表示位置",
+	VIGIL_GROUP_PLACE_BAR = "リソースバー内",
+	VIGIL_GROUP_PLACE_BELOW = "フレームの下",
+	VIGIL_GROUP_PLACE_CORNER = "右上",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "移動して！",
 	POOL_WHY = "足元は危険な範囲かもしれません",

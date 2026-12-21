@@ -516,7 +516,7 @@ describe("the Nameplates section (SPEC-10 §12, M14.3)", function()
 		contains(text, "instance: none · display events: on")
 		contains(text, "plates: restricted (kind questions secret)")
 		-- the frames of M14.4 (UI/Plates.lua): the two enemies' plates are the addon's
-		contains(text, "plates: on · frames 5 (made 5) · shown 2 · size medium")
+		contains(text, "plates: on · frames 5 (made 5) · shown 2 · scale 100 %")
 		contains(text, "game frames hidden 2 (hides 2, given back 0), re-hidden 0, leaks 0, lost 0, no-frame 0, "
 			.. "forbidden 0, error 0, waiting 0, retries 0")
 		contains(text, "guard: hooked 2, failed 0 · blocked 0 · alpha in combat: yes")

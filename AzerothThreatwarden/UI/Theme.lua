@@ -428,6 +428,8 @@ local function applyOne(region, entry)
 	elseif kind == "rgb" then
 		local r, g, b = Theme.Readable(entry.r, entry.g, entry.b)   -- a colour of the game, not of a theme
 		region:SetTextColor(r, g, b, 1)
+	elseif kind == "white" then
+		region:SetTextColor(1, 1, 1, 1)   -- over a bar of the game, with the black outline: in every theme
 	elseif kind == "class" then
 		if Theme.IsDark() then
 			region:SetTextColor(entry.r, entry.g, entry.b, 1)   -- the class colour on a dark surface
@@ -461,7 +463,7 @@ end
 
 -- The colour of a text is one thing: a token ("text"), a class colour ("class") or a game colour ("rgb"); setting one
 -- replaces the others, so a pooled row that is filled again never keeps the colour of its previous data.
-local TEXT_COLOUR = { text = true, class = true, rgb = true }
+local TEXT_COLOUR = { text = true, class = true, rgb = true, white = true }
 
 -- Registers one colour of a region and applies it. One entry per kind: registering again replaces the token (a button
 -- that changes style). The entry already there is written over, so recolouring a region allocates nothing: the threat
@@ -494,6 +496,9 @@ function Theme.Fill(region, token, alpha) return add(region, "color", token, alp
 function Theme.Text(region, token) return add(region, "text", token) end
 -- A FontString in a colour of the game (r, g, b in 0..1), not of a theme. It survives Apply.
 function Theme.TextRGB(region, r, g, b) return add(region, "rgb", nil, nil, r, g, b) end
+-- A FontString in white, for text drawn over a bar of the game in the outlined font (Theme.fontSpecs.SmallOutline): no
+-- theme token fits a ground the addon does not own, and the light theme does not darken it (the outline carries it).
+function Theme.TextWhite(region) return add(region, "white") end
 -- A player's name: the class colour on the dark themes, text-1 on the light one (the square next to it carries the colour).
 function Theme.ClassText(region, r, g, b) return add(region, "class", nil, nil, r, g, b) end
 -- A free function fn(region, themeId) that sets whatever a token cannot (a gradient, a blend mode); runs now and on Apply.
@@ -631,7 +636,7 @@ end
 
 -- --- fonts -------------------------------------------------------------------------------------------------------------
 
--- Font objects: id -> { key of Assets.fonts, size[, flags] }. Names are AzerothThreatwardenFont<Id> (docs/specs/ui-style.md §1).
+-- Font objects: id -> { key of Assets.fonts, size[, flags: "OUTLINE"] }. Names are AzerothThreatwardenFont<Id> (docs/specs/ui-style.md §1).
 Theme.fontSpecs = {
 	Display = { "display", 22 }, DisplaySmall = { "display", 12 },
 	H1 = { "textSemiBold", 16 }, H2 = { "textSemiBold", 14 },
@@ -648,6 +653,9 @@ Theme.fontSpecs = {
 	-- calm word, the line under it
 	PoolWord = { "textSemiBold", 34 }, PoolWord28 = { "textSemiBold", 28 }, PoolWord24 = { "textSemiBold", 24 },
 	PoolCalm = { "textSemiBold", 22 }, PoolWhy = { "text", 16 },
+	-- the group distance label over the power bar of the game's frame (SPEC-11 §12.4): the font's own black outline, the
+	-- only font of the addon with a flag, so the white text reads on any bar
+	SmallOutline = { "text", 11, "OUTLINE" },
 }
 Theme.fontStatus = {}   -- id -> "addon" | "game"
 Theme.fontObjects = {}  -- id -> font object
@@ -768,22 +776,22 @@ end
 function Theme.ForgetFonts() fileLoads = {} end
 
 -- Sets the font object `obj` to `path` when the file loads (the object's own SetFont answers nothing): true when it did.
-local function setFont(obj, path, size)
+local function setFont(obj, path, size, flags)
 	if not loads(path) then return false end
-	obj:SetFont(path, size, "")
+	obj:SetFont(path, size, flags or "")
 	return true
 end
 
 -- Sets `obj` to the first candidate that loads: the path and "addon" or "game"; on none, the game's font for the role.
 -- `source` "game" puts the game's font of the script's alphabet first (the setting *Font: game*); a script the game
 -- has no font for (Greek, Vietnamese, Romanian, Japanese) keeps the addon's.
-local function setFirst(obj, role, size, language, scripts, source)
+local function setFirst(obj, role, size, language, scripts, source, flags)
 	for _, script in ipairs(scripts) do
 		-- the game's font of a CJK script is the first choice only on a client of that alphabet (ADR 0035)
 		local foreign = CLIENT_ONLY[script] and Theme.SCRIPT_ALPHABET[script] ~= Compat.ClientAlphabet()
 		if source == "game" and Theme.SCRIPT_ALPHABET[script] and not foreign then
 			local path = candidatePath("game", role, script)
-			if setFont(obj, path, size) then return path, "game" end
+			if setFont(obj, path, size, flags) then return path, "game" end
 		end
 		local list = candidates(script, role, language)
 		-- on a foreign client the addon's files come first (pass 1) and the game's after them (pass 2)
@@ -791,7 +799,7 @@ local function setFirst(obj, role, size, language, scripts, source)
 			for _, candidate in ipairs(list) do
 				if not foreign or (candidate == "game") == (pass == 2) then
 					local path = candidatePath(candidate, role, script)
-					if path and setFont(obj, path, size) then
+					if path and setFont(obj, path, size, flags) then
 						return path, candidate == "game" and "game" or "addon"
 					end
 				end
@@ -799,7 +807,7 @@ local function setFirst(obj, role, size, language, scripts, source)
 		end
 	end
 	local path = Compat.GameFontPath(Assets.fonts[role].fallback)
-	obj:SetFont(path, size, "")
+	obj:SetFont(path, size, flags or "")
 	return path, "game"
 end
 
@@ -835,7 +843,7 @@ function Theme.SetupFonts(source)
 			obj = CreateFont(Theme.FontName(id))
 			Theme.fontObjects[id] = obj
 		end
-		local path, status = setFirst(obj, spec[1], spec[2], language, scripts, source)
+		local path, status = setFirst(obj, spec[1], spec[2], language, scripts, source, spec[3])
 		Theme.fontPaths[id], Theme.fontStatus[id] = path, status
 		if status == "game" then fallbacks = fallbacks + 1 end
 	end
@@ -843,7 +851,7 @@ function Theme.SetupFonts(source)
 	-- uses one needs no call)
 	for row, byId in pairs(Theme.nameFonts) do
 		for _, entry in pairs(byId) do
-			entry.path = setFirst(entry.obj, entry.role, entry.size, nil, { row }, source)
+			entry.path = setFirst(entry.obj, entry.role, entry.size, nil, { row }, source, entry.flags)
 		end
 	end
 	return fallbacks
@@ -894,7 +902,7 @@ function Theme.LanguageFont(language, id)
 	if not obj then
 		obj = CreateFont(Theme.FontName(id .. "_" .. script:gsub("%W", "")))
 		Theme.languageFonts[key] = obj
-		setFirst(obj, spec[1], spec[2], language, { script }, "addon")
+		setFirst(obj, spec[1], spec[2], language, { script }, "addon", spec[3])
 	end
 	return obj
 end
@@ -940,9 +948,9 @@ function Theme.NameFont(id, script)
 		local spec = Theme.fontSpecs[id]
 		local role = spec[1] == "display" and "textSemiBold" or spec[1]
 		local obj = CreateFont(Theme.FontName(id .. "_Name" .. row))
-		entry = { obj = obj, role = role, size = spec[2] }
+		entry = { obj = obj, role = role, size = spec[2], flags = spec[3] }
 		byId[id] = entry
-		entry.path = setFirst(obj, role, spec[2], nil, { row }, currentSource())
+		entry.path = setFirst(obj, role, spec[2], nil, { row }, currentSource(), spec[3])
 	end
 	return entry.obj
 end

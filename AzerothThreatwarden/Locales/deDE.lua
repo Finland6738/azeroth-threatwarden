@@ -1543,6 +1543,7 @@ ns.Locale.Register("deDE", {
 	PLATES_ENABLED = "Die feindlichen Namensplaketten zeichnen",
 	PLATES_CAST = "Zauberleiste",
 	PLATES_SIZE = "Größe",
+	PLATES_SCALE = "Größe",
 	PLATES_SIZE_SMALL = "Klein",
 	PLATES_SIZE_MEDIUM = "Mittel",
 	PLATES_SIZE_LARGE = "Groß",
@@ -1649,6 +1650,10 @@ ns.Locale.Register("deDE", {
 	VIGIL_GROUP_NO_SPELLS = "Dein Charakter hat keine helfende Fähigkeit mit Reichweite: Im Kampf in einer Instanz wird nichts angezeigt.",
 	VIGIL_GROUP_NO_FRAMES = "Die Gruppenfenster des Spiels können hier nicht gelesen werden.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Position",
+	VIGIL_GROUP_PLACE_BAR = "In der Ressourcenleiste",
+	VIGIL_GROUP_PLACE_BELOW = "Unter dem Fenster",
+	VIGIL_GROUP_PLACE_CORNER = "Oben rechts",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "RAUS DA!",
 	POOL_WHY = "Vielleicht stehst du in einer Lache",

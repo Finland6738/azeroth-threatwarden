@@ -116,7 +116,7 @@ add({ "direction" }, { { "WHY_OFF_CLIENT", noCamera }, { "WHY_OFF_PROXIMITY", pr
 add({ "directionY" }, { { "WHY_OFF_PROXIMITY", proximityOff }, { "WHY_OFF_DIRECTION", directionOff } })
 add({ "flash" }, { { "WHY_OFF_CLIENT", noFlash }, { "WHY_OFF_ALERTS", alertsOff } })
 add({ "group" }, { { "WHY_OFF_CLIENT", noRanges } })
-add({ "groupDps" }, { { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_GROUP", groupOff } })
+add({ "groupDps", "groupPlace" }, { { "WHY_OFF_CLIENT", noRanges }, { "WHY_OFF_GROUP", groupOff } })
 add({ "pool" }, { { "WHY_OFF_CLIENT", noPool } })
 add({ "poolSize" }, { { "WHY_OFF_POOL", poolOff } })
 add({ "poolMove" }, { { "WHY_OFF_VIGIL", vigilOff }, { "WHY_OFF_POOL", poolOff }, { "WHY_OFF_COMBAT", fighting } })

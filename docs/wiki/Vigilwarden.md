@@ -172,8 +172,16 @@ or down. It asks the game nothing in combat.
 ## The distance of group members
 
 The eighth comfort, new in `v0.22.0`, **off unless you turn it on**. It is for healers and tanks (turn on *Also as damage dealer* to have it
-with that role). In the bottom right corner of each frame of the game's party or raid, the classic party frames too, a
-small label says how far that member is:
+with that role). On each frame of the game's party or raid, the classic party frames too, a small label says how far that
+member is. **You choose where it goes**, with *Position* under the switches in the card (new in `v0.24.0`, not tried in the game yet):
+
+| *Position* | Where the label is |
+|---|---|
+| *In the power bar* (the default) | the text alone, in white with a black outline and no box, at the right end of the frame's mana, energy or rage bar, as tall as the bar at most; where the addon cannot read the bar, in a strip of the same height along the bottom of the frame |
+| *Below the frame* | the small dark label under the bottom edge of the frame, at its right, covering nothing; where another frame lies right under it, that label goes in the power bar instead |
+| *Top right* | the small dark label inside the top right corner of the frame, just under the little marks the heatmap draws on the frames |
+
+A change shows at once (in a fight, on the places the frames had when it began). The label says:
 
 | The label | What it means |
 |---|---|
@@ -188,9 +196,15 @@ items and interactions. In combat only the spells can be asked, so there the ban
 *> 40 yd* for a healer; a character with no helpful ability with a range (warriors, rogues, hunters) sees no label in
 combat inside an instance.
 
-The game's frames are only read, out of combat, and never changed. After a change of the group in combat every label
-hides until the fight ends. A label covers a small corner of the frame: turn the option off if it is in the way, or if the
-game reports a problem with an addon.
+The game's frames are only read, out of combat (their place, and for the power bar its height), and never changed. After a
+change of the group in combat every label hides until the fight ends. A label covers a small part of the frame: try
+another *Position*, or turn the option off if it is in the way, or if the game reports a problem with an addon. Try the
+three places in a party and in a raid and see whether the text in the bar can be read; `/atw debug` says how many power
+bars were read and how many frames got the fixed strip.
+
+![The group distance labels in the three places, theme Nebula](../specs/mockups/previews/vigil-group-nebula.webp)
+
+*Design preview, not a screenshot.*
 
 ## The alert for damage under your feet
 

@@ -1545,6 +1545,7 @@ ns.Locale.Register("roRO", {
 	PLATES_ENABLED = "Desenează barele inamicilor",
 	PLATES_CAST = "Bara de vrajă",
 	PLATES_SIZE = "Mărime",
+	PLATES_SCALE = "Mărime",
 	PLATES_SIZE_SMALL = "Mică",
 	PLATES_SIZE_MEDIUM = "Medie",
 	PLATES_SIZE_LARGE = "Mare",
@@ -1651,6 +1652,10 @@ ns.Locale.Register("roRO", {
 	VIGIL_GROUP_NO_SPELLS = "Personajul tău nu are nicio abilitate de ajutor cu rază: în luptă într-o instanță nu se arată nimic.",
 	VIGIL_GROUP_NO_FRAMES = "Cadrele de grup ale jocului nu pot fi citite aici.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Poziție",
+	VIGIL_GROUP_PLACE_BAR = "În bara de resurse",
+	VIGIL_GROUP_PLACE_BELOW = "Sub cadru",
+	VIGIL_GROUP_PLACE_CORNER = "Sus în dreapta",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "MIȘCĂ-TE!",
 	POOL_WHY = "Poate stai într-o baltă",

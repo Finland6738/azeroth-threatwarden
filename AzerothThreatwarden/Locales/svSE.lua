@@ -1542,6 +1542,7 @@ ns.Locale.Register("svSE", {
 	PLATES_ENABLED = "Rita fiendernas namnplattor",
 	PLATES_CAST = "Castmätare",
 	PLATES_SIZE = "Storlek",
+	PLATES_SCALE = "Storlek",
 	PLATES_SIZE_SMALL = "Liten",
 	PLATES_SIZE_MEDIUM = "Mellan",
 	PLATES_SIZE_LARGE = "Stor",
@@ -1648,6 +1649,10 @@ ns.Locale.Register("svSE", {
 	VIGIL_GROUP_NO_SPELLS = "Din karaktär har ingen hjälpande förmåga med räckvidd: i strid i en instans visas ingenting.",
 	VIGIL_GROUP_NO_FRAMES = "Spelets gruppramar kan inte läsas här.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Placering",
+	VIGIL_GROUP_PLACE_BAR = "I resursfältet",
+	VIGIL_GROUP_PLACE_BELOW = "Under ramen",
+	VIGIL_GROUP_PLACE_CORNER = "Uppe till höger",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "FLYTTA DIG!",
 	POOL_WHY = "Du kanske står i en pöl",

@@ -35,7 +35,7 @@ describe("the fonts of the interface in a client that answers like that", functi
 		eq(file(Th().Font("Body")), "Outfit-Regular.ttf")
 		eq(file(Th().Font("Display")), "Orbitron-Bold.ttf")
 		eq(file(Th().Font("MonoSmall")), "JetBrainsMono-Regular.ttf")
-		contains(Mock.ns.Diagnostics.Report(), "font objects: 25, using the game's font: 0; script latin")
+		contains(Mock.ns.Diagnostics.Report(), "font objects: 26, using the game's font: 0; script latin")
 	end)
 
 	it("the setting Font: game still gives the game's font", function()
@@ -45,7 +45,7 @@ describe("the fonts of the interface in a client that answers like that", functi
 			contains(Th().fontPaths[id], "Fonts\\")
 			falsy(Th().fontPaths[id]:find("Media", 1, true), id)
 		end
-		contains(Mock.ns.Diagnostics.Report(), "font objects: 25, using the game's font: 25; script latin")
+		contains(Mock.ns.Diagnostics.Report(), "font objects: 26, using the game's font: 26; script latin")
 		eq(C():Set("account.settings.font", "addon"), true)
 		eq(Th().fontStatus.Body, "addon")
 	end)

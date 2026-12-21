@@ -560,7 +560,7 @@ settings* le riporta ai predefiniti.
 |---|---|---|---|
 | `settings.plates.enabled` | booleano | `true` | — |
 | `settings.plates.cast` | booleano | `true` | — |
-| `settings.plates.size` | stringa | `medium` | `small`, `medium`, `large` |
+| `settings.plates.scale` | numero | `1` | 0,5…2, a passi di 0,05 (come `char.ui.scale`: un valore fuori passo si arrotonda, uno fuori limite o di un altro tipo torna a `1`) |
 | `settings.plates.level` | booleano | `true` | — |
 | `settings.plates.riskColour` | booleano | `false` | — (M15.4, [SPEC-10 §15.6](SPEC-10-nameplates.md#156-la-vita-nel-colore-del-rischio)) |
 | `settings.plates.compact` | booleano | `false` | — (M15.4, SPEC-10 §15.5) |
@@ -568,6 +568,17 @@ settings* le riporta ai predefiniti.
 | `settings.plates.callIcons` | booleano | `true` | — (M18.6, [SPEC-10 §16.10](SPEC-10-nameplates.md#1610-impostazioni-card-e-comando)) |
 | `settings.plates.callIconsWindow` | booleano | `true` | — (M18.6, SPEC-10 §16.10) |
 | `settings.plates.vigilMark` | booleano | `false` | — (M21.6, [SPEC-10 §17](SPEC-10-nameplates.md#17-il-segno-della-vicinanza-m216)) |
+
+**La scala al posto della grandezza** (fix `plate-scale`, 2026-12-21, v0.24.0). Fino a v0.23 la grandezza della targa era una
+parola, `settings.plates.size` (`small` 0,8, `medium` 1, `large` 1,25); ora è un numero libero, `settings.plates.scale`, da 50 a
+200 % a passi del 5 % come la scala della finestra. La chiave vecchia **sparisce**: a ogni caricamento dell'account,
+**prima dei predefiniti**, `Config.ConvertPlateSize` la toglie dalle impostazioni e da ogni profilo che abbia una tabella `plates`
+(oggi nessuno: le chiavi non sono nei profili) e la trasforma in 0,8, 1 o 1,25; una `scale` già presente è del giocatore e
+resta; una parola che non è una delle tre va in `corrupt` con il suo percorso e la scala è quella predefinita. **Nessuno
+schema nuovo**: il passo non legge nulla che un'altra versione scriverebbe male (una versione precedente trova `scale` come
+una chiave che non conosce e prende `medium` per `size`), e uno schema 10 renderebbe solo la versione precedente di sola
+lettura (lo stesso ragionamento di `settings.features`, §3.26). Il passo è idempotente e ha i suoi test dai dati dello schema
+in vigore con le tre parole, nei profili, con una scala già scelta e con una parola sbagliata (DAT-20).
 
 Le ultime tre righe le fissa **M15.1** (2026-12-03, [SPEC-10 §15.11](SPEC-10-nameplates.md#1511-impostazioni-card-e-comando)),
 da realizzare in M15.4 e M15.5 allo stesso modo: chiavi nuove in `Config.PLATES_DEFAULTS`, nessuno schema nuovo,
@@ -684,6 +695,7 @@ le sue, anche con l'interruttore spento.
 | `settings.vigil.group` | tabella | `{}` | — | (M22.4) |
 | `settings.vigil.group.enabled` | booleano | `false` | — | le fasce sui riquadri del gruppo |
 | `settings.vigil.group.dps` | booleano | `false` | — | anche con il ruolo di DPS |
+| `settings.vigil.group.place` | stringa | `"bar"` | enum `Config.GROUP_PLACES` = `bar`, `below`, `corner` | dove vanno le etichette: nella barra dell'energia (predefinito), sotto il riquadro, in alto a destra ([SPEC-11 §12.4](SPEC-11-vigilwarden.md#124-le-etichette); fix `group-distance-place`, 2026-12-21) |
 
 - Non si salvano: chi è dietro la telecamera, le fasce dei membri, i token, le posizioni copiate dei riquadri.
 

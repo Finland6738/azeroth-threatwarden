@@ -19,10 +19,26 @@ The window and its texts are a **fourth folder** of the zip, `AzerothThreatwarde
 addon loads it only when there is something to show (or when you click the button), so a login with nothing new leaves nothing
 running. Untick it in the game's *AddOns* list if you never want it.
 
+**Where the group distance labels go** (fix `group-distance-place`, [SPEC-11 §12.4](docs/specs/SPEC-11-vigilwarden.md#124-le-etichette)).
+The distance band on the game's party and raid frames (the Vigilwarden option, off until you turn it on) now has a ***Position***
+setting under its switches: **in the power bar** (the new default: the text alone, white with a black outline, at the right end of
+the frame's mana, energy or rage bar, as tall as the bar at most), **below the frame** (the small dark label under its bottom edge;
+where another frame lies right under it, that label takes the power bar instead) or **top right** (inside the corner, under the
+little mark the heatmap draws on the frames). A change shows at once. Where the addon cannot read the bar (or the frame has none),
+the label sits in a fixed strip of 8 points along the bottom of the frame. Before this release the label was a small dark box in the
+bottom right corner; the owner's screenshot of raid-style party frames showed that the labels were drawn in the right place.
+
+**A free scale for the nameplates** (fix `plate-scale`, [SPEC-10 §10](docs/specs/SPEC-10-nameplates.md)). The *Size* of the
+Plateswarden plates is now a slider from **50 % to 200 %** in steps of 5 % (the same kind as the window's scale), instead of *Small*,
+*Medium* and *Large*; those three became 80 %, 100 % and 125 % when you update. Everything the addon draws on a plate grows or shrinks
+together, at once and in a fight too, and the thin lines stay one pixel wide at 50 %. The game's own plate and the area you click do not
+change: at large scales the drawn plate is bigger than the area that takes the click, and nothing is promised about plates that overlap.
+
 **Not verified in the game.** Nothing of the popup has been tried in the real client yet: not the loading of the folder on demand,
 the moment it opens, the window and its logo, the button, nor the fonts of the other alphabets. Everything above is checked offline on the simulated client
 only, as the rest of the addon; the in-game checklist is [M25](docs/checklists/M25.md). The texts of the news folder in the 23 languages
-besides English and Italian are machine-translated; the Italian ones were read and approved by the owner.
+besides English and Italian are machine-translated; the Italian ones were read and approved by the owner, except the two pieces added
+for the group labels and the plates' scale, which wait for the owner's reading.
 
 ### Added
 
@@ -36,7 +52,7 @@ besides English and Italian are machine-translated; the Italian ones were read a
     frame. The version is remembered for the account (`newsSeen`) only once the window is on the screen; a folder that is unticked,
     missing or of another version is left alone, with the reason in `/atw debug`, *News*. The addon never changes the AddOns list.
   - *The data* (M25.4): `AzerothThreatwarden_News/Data/Releases.lua` holds the three latest versions (0.24.0, 0.23.1, 0.23.0) and
-    `Locales/` its 25 files; English is the source and the other 24 are machine-translated and wait for a native speaker.
+    `Locales/` its 25 files; English is the source, Italian was read and approved by the owner, and the other 23 are machine-translated and wait for a native speaker.
     `tools/check_news.py` (in `tools/check_docs.py`) refuses a version without its entry or its text in any language, a text
     over its length, an unknown icon or destination, and a wrong `## X-News-Latest`; `tools/check_fonts.py` fits every text in the
     window; `tools/release_notes.py --promote` stops for a version with no entry.
@@ -54,6 +70,25 @@ besides English and Italian are machine-translated; the Italian ones were read a
 
 ### Changed
 
+- **The group labels have a place of their own** (fix `group-distance-place`): `settings.vigil.group.place` (`bar`, the default, `below`,
+  `corner`; account, no new schema) and the control *Position* in 25 languages, dimmed with its reason while the part is off like its
+  neighbours. `Compat.RaidFrames.Collect`, asked for the group bands only (`members` true), also reads the power bar of each frame in the
+  same pass, out of combat, with the same guards (`rawget` of `powerBar`, or `ManaBar` on a classic party frame, then `IsVisible`,
+  `GetRect` and `GetEffectiveScale` under `pcall`): a bar that is missing, hidden, secret, failing or outside its frame is no bar and the
+  fixed strip of 8 points, scaled as the frame is, takes its place. It still writes, hooks, anchors and parents nothing of the game's
+  ([ADR 0021](docs/adr/0021-raid-frames-are-only-overlaid-never-touched.md), dated note), and the heatmap's call is unchanged in result
+  and cost. `/atw debug`, *Group range*, says the place and how many power bars were read and strips used. The outlined white text
+  needed the first font object with a flag (`SmallOutline`, `OUTLINE`) and a white that does not follow the theme
+  (`Theme.TextWhite`). *Top right* starts 7 points under the frame's top edge so that it never meets the heatmap's mark; a label
+  *below* a frame goes back to the power bar where another frame is right under it, or the screen's edge. Not verified in the game: the
+  name of the bar's field on Forever's frames (P20), and whether the text can be read.
+- **The plates' size is a scale** (fix `plate-scale`): `settings.plates.scale` (0.5 to 2, steps of 0.05, default 1, rounded like the
+  window's) replaces `settings.plates.size`. At the load of the account `Config.ConvertPlateSize` turns *small*, *medium* and *large* into
+  0.8, 1 and 1.25 in the settings and in any profile that holds a `plates` table, keeps a scale already chosen, sets a wrong word aside in
+  `corrupt` and drops `size`; **no new schema**, so that a return to v0.23 only finds the default size ([SPEC-02
+  §3.18](docs/specs/SPEC-02-data-model-storage.md)). The lines of one point (the fill's edge, the ring, the unknown reaction's dashes and
+  ticks, the target's line) are one pixel wide at least (`Parts.Rescale`, redrawn at a change of the scale or of the display); the
+  rest follows the frame's `SetScale`. `/atw debug` says *scale 100 %*. The pool alert keeps its own three sizes and their words.
 - **The package has four folders** (M25.R): `AzerothThreatwarden_News` joins `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`
   and `AzerothThreatwarden_Vigilwarden` in the zip (`move-folders` of `.pkgmeta`; `HELD` of `tools/check_package.py` is empty again).
   The package check requires its texture, `Media/logo_news_256.tga`. Install all four from the **same** zip; the *News* folder is

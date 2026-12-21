@@ -1542,6 +1542,7 @@ ns.Locale.Register("nlNL", {
 	PLATES_ENABLED = "De naambalken van vijanden tekenen",
 	PLATES_CAST = "Castbalk",
 	PLATES_SIZE = "Grootte",
+	PLATES_SCALE = "Grootte",
 	PLATES_SIZE_SMALL = "Klein",
 	PLATES_SIZE_MEDIUM = "Middel",
 	PLATES_SIZE_LARGE = "Groot",
@@ -1648,6 +1649,10 @@ ns.Locale.Register("nlNL", {
 	VIGIL_GROUP_NO_SPELLS = "Je personage heeft geen helpende vaardigheid met bereik: in gevecht in een instance wordt niets getoond.",
 	VIGIL_GROUP_NO_FRAMES = "De groepsframes van het spel zijn hier niet leesbaar.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Positie",
+	VIGIL_GROUP_PLACE_BAR = "In de hulpbronbalk",
+	VIGIL_GROUP_PLACE_BELOW = "Onder het frame",
+	VIGIL_GROUP_PLACE_CORNER = "Rechtsboven",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "WEG HIER!",
 	POOL_WHY = "Misschien sta je in een plas",

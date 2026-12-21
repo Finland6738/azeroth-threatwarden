@@ -27,6 +27,10 @@ News.Register("nlNL", {
 	N0_24_0_NEWS_1 = "Lees het overzicht en klik op een onderdeel voor meer.",
 	N0_24_0_NEWS_2 = "Open het opnieuw met de knop Nieuw op de pagina Info.",
 	N0_24_0_NEWS_3 = "Zet het uit met zijn schakelaar op de pagina Functies.",
+	N0_24_0_GROUPPLACE_T = "Groepsafstand: kies de plek",
+	N0_24_0_GROUPPLACE_L = "Nu in de hulpbronbalk; of eronder, of rechtsboven.",
+	N0_24_0_PLATESCALE_T = "Vrije grootte van naambalken",
+	N0_24_0_PLATESCALE_L = "Van half tot dubbel, op de kaart Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Live-updates werken weer",

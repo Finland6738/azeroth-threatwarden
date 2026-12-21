@@ -1543,6 +1543,7 @@ ns.Locale.Register("idID", {
 	PLATES_ENABLED = "Gambar papan nama musuh",
 	PLATES_CAST = "Bar cast",
 	PLATES_SIZE = "Ukuran",
+	PLATES_SCALE = "Ukuran",
 	PLATES_SIZE_SMALL = "Kecil",
 	PLATES_SIZE_MEDIUM = "Sedang",
 	PLATES_SIZE_LARGE = "Besar",
@@ -1649,6 +1650,10 @@ ns.Locale.Register("idID", {
 	VIGIL_GROUP_NO_SPELLS = "Karaktermu tidak punya kemampuan bantuan berjangkauan: saat bertarung di dalam instance tidak ada yang ditampilkan.",
 	VIGIL_GROUP_NO_FRAMES = "Party frame game tidak bisa dibaca di sini.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Posisi",
+	VIGIL_GROUP_PLACE_BAR = "Di bilah sumber daya",
+	VIGIL_GROUP_PLACE_BELOW = "Di bawah frame",
+	VIGIL_GROUP_PLACE_CORNER = "Kanan atas",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "PINDAH!",
 	POOL_WHY = "Mungkin kamu berdiri di genangan",

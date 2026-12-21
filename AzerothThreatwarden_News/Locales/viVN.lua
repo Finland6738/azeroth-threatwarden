@@ -27,6 +27,10 @@ News.Register("viVN", {
 	N0_24_0_NEWS_1 = "Đọc phần tóm tắt và bấm vào một mục để xem thêm.",
 	N0_24_0_NEWS_2 = "Mở lại bằng nút Có gì mới ở trang Thông tin.",
 	N0_24_0_NEWS_3 = "Tắt nó bằng công tắc ở trang Tính năng.",
+	N0_24_0_GROUPPLACE_T = "Khoảng cách nhóm: chọn vị trí",
+	N0_24_0_GROUPPLACE_L = "Giờ nằm trong thanh tài nguyên; hoặc bên dưới, hoặc phía trên bên phải.",
+	N0_24_0_PLATESCALE_T = "Kích thước tự do của thanh tên",
+	N0_24_0_PLATESCALE_L = "Từ một nửa đến gấp đôi, trong thẻ Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Cập nhật trực tiếp chạy lại",

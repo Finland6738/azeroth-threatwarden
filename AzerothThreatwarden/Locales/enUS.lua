@@ -1551,6 +1551,7 @@ ns.Locale.Register("enUS", {
 	PLATES_ENABLED = "Draw the enemy nameplates",
 	PLATES_CAST = "Cast bar",
 	PLATES_SIZE = "Size",
+	PLATES_SCALE = "Size",
 	PLATES_SIZE_SMALL = "Small",
 	PLATES_SIZE_MEDIUM = "Medium",
 	PLATES_SIZE_LARGE = "Large",
@@ -1659,6 +1660,10 @@ ns.Locale.Register("enUS", {
 	VIGIL_GROUP_NO_SPELLS = "Your character has no helpful ability with a range: in combat inside an instance nothing is shown.",
 	VIGIL_GROUP_NO_FRAMES = "The game's group frames cannot be read here.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Position",
+	VIGIL_GROUP_PLACE_BAR = "In the power bar",
+	VIGIL_GROUP_PLACE_BELOW = "Below the frame",
+	VIGIL_GROUP_PLACE_CORNER = "Top right",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "MOVE!",
 	POOL_WHY = "You may be standing in a pool",

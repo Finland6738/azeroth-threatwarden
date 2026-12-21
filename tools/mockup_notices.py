@@ -59,8 +59,10 @@ def pool_group(on, moving=False):
 
 def vigil_card(on, moving=False):
     """The end of the Vigilwarden card: the group before this one (M22.4), then the pool alert."""
+    places = row(T("VIGIL_GROUP_PLACE"), '<span style="opacity:.45">'
+                 + seg([T("VIGIL_GROUP_PLACE_BAR"), T("VIGIL_GROUP_PLACE_BELOW"), T("VIGIL_GROUP_PLACE_CORNER")], 0) + "</span>")
     inner = (row(T("VIGIL_GROUP"), switch(False)) + note(T("VIGIL_GROUP_NOTE")) + row(T("VIGIL_GROUP_DPS"), switch(False))
-             + pool_group(on, moving))
+             + places + pool_group(on, moving))
     return card(T("VIGIL_TITLE"), inner)
 
 

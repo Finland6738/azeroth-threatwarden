@@ -27,6 +27,10 @@ News.Register("huHU", {
 	N0_24_0_NEWS_1 = "Olvasd el az összefoglalót, és kattints egy elemre a részletekért.",
 	N0_24_0_NEWS_2 = "Újra megnyithatod a(z) Info oldal Újdonságok gombjával.",
 	N0_24_0_NEWS_3 = "A(z) Funkciók oldalon a kapcsolójával kikapcsolhatod.",
+	N0_24_0_GROUPPLACE_T = "Csapat távolsága: válassz helyet",
+	N0_24_0_GROUPPLACE_L = "Mostantól az erőforrássávban; vagy alatta, vagy jobbra fent.",
+	N0_24_0_PLATESCALE_T = "Szabad méret a névtábláknak",
+	N0_24_0_PLATESCALE_L = "Féltől a duplájáig, a Plateswarden kártyán.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Az élő frissítések újra működnek",

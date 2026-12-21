@@ -1544,6 +1544,7 @@ ns.Locale.Register("plPL", {
 	PLATES_ENABLED = "Rysuj paski wrogów",
 	PLATES_CAST = "Pasek rzucania",
 	PLATES_SIZE = "Rozmiar",
+	PLATES_SCALE = "Rozmiar",
 	PLATES_SIZE_SMALL = "Mały",
 	PLATES_SIZE_MEDIUM = "Średni",
 	PLATES_SIZE_LARGE = "Duży",
@@ -1650,6 +1651,10 @@ ns.Locale.Register("plPL", {
 	VIGIL_GROUP_NO_SPELLS = "Twoja postać nie ma pomocnej zdolności z zasięgiem: w walce w instancji nic nie widać.",
 	VIGIL_GROUP_NO_FRAMES = "Tu nie da się odczytać ramek drużyny gry.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Położenie",
+	VIGIL_GROUP_PLACE_BAR = "W pasku zasobu",
+	VIGIL_GROUP_PLACE_BELOW = "Pod ramką",
+	VIGIL_GROUP_PLACE_CORNER = "U góry po prawej",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "RUSZ SIĘ!",
 	POOL_WHY = "Możliwe, że stoisz w kałuży",

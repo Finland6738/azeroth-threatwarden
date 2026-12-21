@@ -285,7 +285,7 @@ Below *Heatmap*. Saved for the whole account, not part of the role profiles. Wha
 |---|---|---|---|
 | Draw the enemy nameplates | turns Plateswarden on or off; off, the game's plates are back at once | on / off | on |
 | Cast bar | the cast bar of the plates | on / off | on |
-| Size | how big the plates are | Small, Medium, Large | Medium |
+| Size | the scale of the plates, all their parts together; the click area of the game's plate does not change ([Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#the-scale)) | slider, 50-200 % in steps of 5 % | 100 % |
 | Level | the level beside the name | on / off | on |
 | Colour health by threat risk | in combat, a plate with a badge takes its colour ([Plateswarden](https://github.com/Finland6738/azeroth-threatwarden/wiki/Plateswarden#your-threat-on-the-plates)) | on / off | off |
 | Compact badge | the badge's icon alone, without the word | on / off | off |
@@ -325,6 +325,7 @@ When the module is unticked in the game's *AddOns* list, the card only says how 
 | Hint: enemy behind the camera | an [arc below the middle of the screen](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#enemy-behind-the-camera), out of combat; needs the enemies panel | on / off | off |
 | Height on the screen | how far below the middle that arc stands | -320 to -80 | -180 |
 | Distance band of group members | a [label on the game's group frames](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-distance-of-group-members) | on / off | off |
+| Position | where those labels go: *In the power bar*, *Below the frame* or *Top right*; dimmed while the switch above is off | three choices | In the power bar |
 | Also as damage dealer | the labels for that role too; without it, healers and tanks only | on / off | off |
 | Alert: damage under your feet | a [visual alert](https://github.com/Finland6738/azeroth-threatwarden/wiki/Vigilwarden#the-alert-for-damage-under-your-feet) when hits of one magic school follow one another, a guess | on / off | off |
 | Size | how big the alert's window is | Small, Medium, Large | Medium |

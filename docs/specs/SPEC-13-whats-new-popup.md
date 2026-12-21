@@ -240,15 +240,15 @@ I file di lingua registrano una **funzione**, come quelli del core (LOC-11): si 
 attiva, le altre si lasciano andare. Un testo che manca è in inglese. Le lingue tradotte da un'IA portano il segno di oggi:
 la riga `machine` in testa al file e la nota della card *Lingua*.
 
-**Costruito in M25.4**: `Data/Releases.lua` (0.24.0 con un pezzo, 0.23.1 con quattro, 0.23.0 con tre) e `Data/Texts.lua`, che dà ai file di
+**Costruito in M25.4**: `Data/Releases.lua` (0.24.0 con un pezzo, 0.23.1 con quattro, 0.23.0 con tre; il 2026-12-21 0.24.0 ne ha avuti altri due senza dettaglio, `GROUPPLACE` e `PLATESCALE`) e `Data/Texts.lua`, che dà ai file di
 lingua `News.Register(codice, segni, funzione)`, a chi scrive la finestra `News.Text(chiave)` e `News.L.CHIAVE` (la lingua attiva del
 core, poi l'inglese, poi la chiave stessa) e `News.Release()` (lascia andare i costruttori delle altre lingue, come `Locale.Release`).
-I segni di un file sono solo `LANGUAGE_REVIEW`: il nome della lingua e la nota *machine* sono quelli del core. Ogni file ha 37 chiavi: le
+I segni di un file sono solo `LANGUAGE_REVIEW`: il nome della lingua e la nota *machine* sono quelli del core. Ogni file ha 41 chiavi (37 con il solo pezzo del popup): le
 nove parole della finestra (`NEWS_TITLE`, `NEWS_SUMMARY`, `NEWS_SKIPPED`, `NEWS_OTHERS`, `NEWS_OPEN`, `NEWS_TIP_CLOSE`, `NEWS_TIP_BACK`,
 `NEWS_TIP_NEXT`, `NEWS_TIP_DONE`) e i testi dei pezzi. I nomi di pagine e opzioni dentro i testi (*Funzioni*, *Info*, il titolo
 della card dell'annuncio, il nome dell'allarme) sono le stringhe del file del core di quella lingua. Il testo di *Novità* è anche il
 nome del pulsante di *Info* (M25.6). Tutte le lingue diverse dall'inglese sono `machine`, **l'italiano escluso**: il proprietario lo ha letto e approvato il 2026-12-21 (con «clicca una novità» al primo passo
-del dettaglio di `0.24.0`) e il file è `reviewed`.
+del dettaglio di `0.24.0`) e il file è `reviewed`. Le due righe dei pezzi aggiunti il 2026-12-21 (titolo e riga di `GROUPPLACE` e di `PLATESCALE`) non le ha ancora lette: aspettano il proprietario.
 
 ### 5.2 Le lunghezze
 

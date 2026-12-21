@@ -1544,6 +1544,7 @@ ns.Locale.Register("fiFI", {
 	PLATES_ENABLED = "Piirrä vihollisten nimikilvet",
 	PLATES_CAST = "Loitsupalkki",
 	PLATES_SIZE = "Koko",
+	PLATES_SCALE = "Koko",
 	PLATES_SIZE_SMALL = "Pieni",
 	PLATES_SIZE_MEDIUM = "Keskikoko",
 	PLATES_SIZE_LARGE = "Suuri",
@@ -1650,6 +1651,10 @@ ns.Locale.Register("fiFI", {
 	VIGIL_GROUP_NO_SPELLS = "Hahmollasi ei ole auttavaa kykyä, jolla on kantama: taistelussa instanssissa mitään ei näytetä.",
 	VIGIL_GROUP_NO_FRAMES = "Pelin ryhmäkehyksiä ei voi lukea tässä.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Sijainti",
+	VIGIL_GROUP_PLACE_BAR = "Resurssipalkissa",
+	VIGIL_GROUP_PLACE_BELOW = "Kehyksen alla",
+	VIGIL_GROUP_PLACE_CORNER = "Oikealla ylhäällä",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "VÄISTÄ!",
 	POOL_WHY = "Saatat seistä lammikossa",

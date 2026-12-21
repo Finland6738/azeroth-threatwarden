@@ -194,6 +194,8 @@ def label_sizes():
     heights = re.search(r"^Labels\.HEIGHT, Labels\.PAD, Labels\.INSET = (\d+), (\d+), (\d+)", source, re.M).groups()
     sizes = dict(zip(("height", "pad", "inset"), map(int, heights)))
     sizes["alpha"] = float(re.search(r"^Labels\.ALPHA = ([\d.]+)", source, re.M).group(1))
+    for key, name in (("bar_pad", "BAR_PAD"), ("strip", "STRIP"), ("drop", "CORNER_DROP")):
+        sizes[key] = int(re.search(rf"^Labels\.{name} = (\d+)", source, re.M).group(1))
     return sizes
 
 
@@ -208,33 +210,52 @@ def band_text(band):
     return T("RANGE_BETWEEN", lo + 1 if lo + 1 < hi else lo, hi, unit)
 
 
-def group_frame(x, y, w, h, name, health, band, z=2.0):
-    """A plain stand-in for a group frame of the game (a shape of ours, no game art) with the label of SPEC-11 §12.4,
-    inside the bottom right corner."""
+def group_frame(x, y, w, h, name, health, band, z=2.0, place="bar"):
+    """A plain stand-in for a group frame of the game (a shape of ours, no game art, with a power bar along its bottom) with
+    the label of SPEC-11 §12.4 in `place`: over the power bar (text alone, white, black outline), below the frame or inside
+    its top right corner (the dark label)."""
     s = label_sizes()
-    text, ink = (band_text(band), "var(--text-1)") if band else (T("VIGIL_GROUP_UNKNOWN"), "var(--text-3)")
-    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w * z}px;height:{h * z}px;background:#20262D;'
-            f'border:1px solid #3B4650;box-sizing:border-box">'
-            f'<div style="position:absolute;inset:2px auto 2px 2px;width:{(w * z - 6) * health:.0f}px;background:#4B6B58"></div>'
-            f'<div style="position:absolute;left:{5 * z}px;top:{3 * z}px;right:{4 * z}px;color:#F2F5F7;overflow:hidden;'
-            f'text-overflow:ellipsis;white-space:nowrap;font:500 {10 * z}px/{13 * z}px Outfit,sans-serif">{esc(name)}</div>'
-            f'<div style="position:absolute;right:{s["inset"] * z}px;bottom:{s["inset"] * z}px;height:{s["height"] * z}px;'
-            f'padding:0 {s["pad"] * z}px;box-sizing:border-box;border-radius:{4 * z}px;'
-            f'background:color-mix(in srgb,var(--bg) {round(s["alpha"] * 100)}%,transparent);'
-            f'color:{ink};white-space:nowrap;font:400 {11 * z}px/{s["height"] * z}px Outfit,sans-serif">{esc(text)}</div></div>')
+    text = band_text(band) if band else T("VIGIL_GROUP_UNKNOWN")
+    ink = "var(--text-1)" if band else "var(--text-3)"
+    frame = (f'<div style="position:absolute;inset:2px auto {s["strip"] * z + 2:.0f}px 2px;'
+             f'width:{(w * z - 6) * health:.0f}px;background:#4B6B58"></div>'
+             f'<div style="position:absolute;left:{5 * z}px;top:{3 * z}px;right:{4 * z}px;color:#F2F5F7;overflow:hidden;'
+             f'text-overflow:ellipsis;white-space:nowrap;font:500 {10 * z}px/{13 * z}px Outfit,sans-serif">{esc(name)}</div>'
+             f'<div style="position:absolute;left:{z}px;right:{z}px;bottom:{z}px;height:{s["strip"] * z}px;background:#3A5578"></div>')
+    box = (f'height:{s["height"] * z}px;padding:0 {s["pad"] * z}px;box-sizing:border-box;border-radius:{4 * z}px;'
+           f'background:color-mix(in srgb,var(--bg) {round(s["alpha"] * 100)}%,transparent);'
+           f'color:{ink};white-space:nowrap;font:400 {11 * z}px/{s["height"] * z}px Outfit,sans-serif')
+    outline = ",".join(f"{dx * z * .5:.1f}px {dy * z * .5:.1f}px 0 #000" for dx, dy in
+                       ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (1, -1), (-1, 1)))
+    if place == "bar":
+        label = (f'<div style="position:absolute;right:{s["bar_pad"] * z}px;bottom:{z}px;height:{s["strip"] * z}px;'
+                 f'color:#fff;text-shadow:{outline};white-space:nowrap;'
+                 f'font:400 {11 * z}px/{s["strip"] * z}px Outfit,sans-serif">{esc(text)}</div>')
+    elif place == "below":
+        label = f'<div style="position:absolute;right:{s["inset"] * z}px;top:{h * z}px;{box}">{esc(text)}</div>'
+    else:
+        label = f'<div style="position:absolute;right:{s["inset"] * z}px;top:{s["drop"] * z}px;{box}">{esc(text)}</div>'
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w * z}px;height:{h * z}px">'
+            f'<div style="position:absolute;inset:0;background:#20262D;border:1px solid #3B4650;box-sizing:border-box">'
+            f'{frame}</div>{label}</div>')
 
 
 def vigil_group(theme):
-    """Left, a healer out of combat in the open world: fine bands on the party frames. Right, the same group in combat
-    inside an instance: only the helpful spells answer."""
+    """The same four party frames three times, one for each *Position* of SPEC-11 §12.4: over the power bar (the default),
+    below the frame, top right. The frames stand apart, as the raid-style party frames do not: with none under it, a label
+    *below* keeps its place."""
     names = [("Bram-Ironhew-Duskmere", 0.9), ("Sela-Brightwater-Duskmere", 1.0), ("Corin-Ashdown-Duskmere", 0.75),
              ("Mirel-Thornfield-Duskmere", 1.0)]
-    calm = [(5, 10), (15, 20), (30, 35), None]
-    fight = [(0, 40), (0, 40), (40, None), None]
+    bands = [(5, 10), (15, 20), (30, 35), None]
     out = []
-    for x, bands in ((150, calm), (680, fight)):
+    for x, place in ((40, "bar"), (420, "below"), (800, "corner")):
+        out.append(f'<div style="position:absolute;left:{x}px;top:26px;width:360px;color:var(--text-1);'
+                   f'font:600 22px/1 Outfit,sans-serif">{esc(T("VIGIL_GROUP_PLACE_" + place.upper()))}</div>')
+        # the game's world behind the frames, a plain stand-in: the dark label of *below* and *corner* is seen on it
+        out.append(f'<div style="position:absolute;left:{x - 12}px;top:62px;width:384px;height:628px;border-radius:12px;'
+                   f'background:#59656F;opacity:.55"></div>')
         for i, ((name, health), band) in enumerate(zip(names, bands)):
-            out.append(group_frame(x, 70 + i * 146, 180, 58, name, health, band))
+            out.append(group_frame(x, 76 + i * 148, 180, 58, name, health, band, place=place))
     return "".join(out)
 
 
@@ -262,10 +283,9 @@ VIGIL_KINDS = [
      "l'arco sottile di Prudenza, l'arco spesso con il punto di Potrebbe attaccare, e Solo parole"),
     ("vigil-group", vigil_group, ["nebula", "aurora", "warden"],
      "The distance band of group members (off until you turn it on), on plain stand-ins for the "
-     "game's group frames: left, a healer out of combat in the open world; right, in combat inside an instance, where only "
-     "helpful spells can be asked, so the bands are wider; ? when the game gives no answer",
+     "game's group frames, in the three places of the Position setting: over the power bar (the default), below the "
+     "frame and top right; ? when the game gives no answer",
      "La fascia di distanza dei membri del gruppo (spenta finché non la accendi), su semplici "
-     "segnaposto dei riquadri del gioco: a sinistra un guaritore fuori dal combattimento nel mondo aperto; a destra in "
-     "combattimento in un'istanza, dove si possono chiedere solo gli incantesimi utili e le fasce sono più larghe; ? "
-     "quando il gioco non risponde"),
+     "segnaposto dei riquadri del gioco, nei tre posti dell'impostazione Posizione: sulla barra dell'energia (il "
+     "predefinito), sotto il riquadro e in alto a destra; ? quando il gioco non risponde"),
 ]

@@ -1045,7 +1045,7 @@ describe("the Plateswarden card in Italian, narrow (M14.7)", function()
 			if translated[text] then found[#found + 1] = translated[text] .. ": " .. text end
 		end
 		deepEq(found, {})
-		for _, row in ipairs({ f.platesEnabled, f.platesCast, f.platesSize, f.platesLevel }) do
+		for _, row in ipairs({ f.platesEnabled, f.platesCast, f.platesScaleRow, f.platesLevel }) do
 			local used = row.label:GetStringHeight() + (row.stacked and row.control:GetHeight() or 0)
 			truthy(row:GetHeight() >= used - 0.5, row.label:GetText() .. ": " .. row:GetHeight() .. " < " .. used)
 		end

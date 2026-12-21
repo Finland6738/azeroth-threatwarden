@@ -27,6 +27,10 @@ News.Register("svSE", {
 	N0_24_0_NEWS_1 = "Läs översikten och klicka på en punkt för mer.",
 	N0_24_0_NEWS_2 = "Öppna det igen med knappen Nyheter på sidan Info.",
 	N0_24_0_NEWS_3 = "Stäng av det med dess reglage på sidan Funktioner.",
+	N0_24_0_GROUPPLACE_T = "Gruppavstånd: välj plats",
+	N0_24_0_GROUPPLACE_L = "Nu i resursfältet; eller under ramen eller uppe till höger.",
+	N0_24_0_PLATESCALE_T = "Fri storlek på namnplattor",
+	N0_24_0_PLATESCALE_L = "Från hälften till dubbelt, på kortet Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Liveuppdateringarna fungerar igen",

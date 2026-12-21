@@ -27,6 +27,10 @@ News.Register("daDK", {
 	N0_24_0_NEWS_1 = "Læs overblikket og klik på et punkt for at se mere.",
 	N0_24_0_NEWS_2 = "Åbn det igen med knappen Nyt på siden Info.",
 	N0_24_0_NEWS_3 = "Slå det fra med dets kontakt på siden Funktioner.",
+	N0_24_0_GROUPPLACE_T = "Gruppeafstand: vælg placering",
+	N0_24_0_GROUPPLACE_L = "Nu i ressourcebjælken, eller under rammen eller øverst til højre.",
+	N0_24_0_PLATESCALE_T = "Fri størrelse til navneplader",
+	N0_24_0_PLATESCALE_L = "Fra det halve til det dobbelte, på kortet Plateswarden.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Liveopdateringer virker igen",

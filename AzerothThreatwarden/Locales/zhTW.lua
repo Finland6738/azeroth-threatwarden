@@ -1547,6 +1547,7 @@ ns.Locale.Register("zhTW", {
 	PLATES_ENABLED = "繪製敵方名條",
 	PLATES_CAST = "施法條",
 	PLATES_SIZE = "大小",
+	PLATES_SCALE = "大小",
 	PLATES_SIZE_SMALL = "小",
 	PLATES_SIZE_MEDIUM = "中",
 	PLATES_SIZE_LARGE = "大",
@@ -1653,6 +1654,10 @@ ns.Locale.Register("zhTW", {
 	VIGIL_GROUP_NO_SPELLS = "你的角色沒有帶射程的增益技能：在副本內戰鬥時不顯示任何內容。",
 	VIGIL_GROUP_NO_FRAMES = "這裡無法讀取遊戲的隊伍框架。",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "位置",
+	VIGIL_GROUP_PLACE_BAR = "在資源條內",
+	VIGIL_GROUP_PLACE_BELOW = "框架下方",
+	VIGIL_GROUP_PLACE_CORNER = "右上角",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "快走開！",
 	POOL_WHY = "你腳下可能有地面傷害",

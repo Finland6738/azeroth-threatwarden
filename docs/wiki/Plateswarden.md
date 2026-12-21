@@ -141,7 +141,7 @@ Vigilwarden and its proximity on; the card says which one is off.
 
 - Turn the **enemy nameplates** on with the game's key: the addon never changes that option itself.
 - In [[Settings|Settings#plateswarden]], the *Plateswarden* card turns the plates on or off at once and sets the cast
-  bar, the size and the level. The same with `/atw pw`, `/atw pw on` and `/atw pw off` ([[Commands|Commands]]).
+  bar, the **scale** and the level. The same with `/atw pw`, `/atw pw on` and `/atw pw off` ([[Commands|Commands]]).
 - The [[Features page|Settings#features]] can turn off the plates, or only *Your
   threat on the nameplates*: the plates stay, without badge, percentage, advice and call icons.
 - Plateswarden is a separate addon, *Azeroth Threatwarden: Plateswarden* in the game's *AddOns* list: untick it and
@@ -153,6 +153,22 @@ Vigilwarden and its proximity on; the card says which one is off.
 ![The Plateswarden card, and the card when the module is not enabled](../specs/mockups/previews/settings-plates-nebula.webp)
 
 *Design previews, not screenshots: drawn from the addon's own layout and texts, because the addon has not been run in the game yet ([all previews](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/specs/mockups/previews/README.md)).*
+
+## The scale
+
+The *Size* slider of the card is a **scale from 50 % to 200 %** in steps of 5 % (100 % at first), the same kind of slider as the
+window's scale. It changes the whole plate **at once**, in a fight too: the bars, the badge and the disc, the texts, the cast
+bar, the raid marker, the call icons, the short advice and the mark of the nearest aggro risk all grow or shrink together, and
+the thin one-pixel lines stay one pixel wide even at 50 %. Before `v0.24.0` there were three sizes; *Small*, *Medium* and
+*Large* became 80 %, 100 % and 125 % when you updated, and nothing else of your settings changed.
+
+Only the addon's drawing changes: the game's own plate and **the area you click are not touched**. At large scales the
+drawn plate is bigger than the area that takes the click (and at small scales smaller), and plates that were apart may
+overlap: nothing is promised about that. *Not tried in the game yet.*
+
+![The same plate at 50, 100 and 200 %, theme Nebula](../specs/mockups/previews/plates-scale-nebula.webp)
+
+*Design preview, not a screenshot.*
 
 ## Limits
 

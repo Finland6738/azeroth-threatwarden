@@ -324,6 +324,7 @@ In breve, per chi disegna:
 | Bersaglio | una linea `accent` di 2 pt sotto la barra |
 | Cast | 120 × 10 pt sotto la barra, `plate-cast`; `plate-cast-locked` con il lucchetto |
 | Posti di M15 | badge a sinistra del dischetto, percentuale a destra della barra, consiglio sopra il nome: vuoti in M14 |
+| Scala | un numero libero, 50-200 % a passi del 5 % (`plates.scale`, predefinito 100 %): tutte le misure di questa tabella sono quelle del 100 % e **tutto segue insieme**, perché è la scala del frame; le **linee di un punto** (il margine del riempimento, l'anello del dischetto, il contorno tratteggiato, la linea del bersaglio) restano di almeno **un pixel fisico** anche al 50 % ([SPEC-10 §7.1](SPEC-10-nameplates.md#71-la-targa-a-grandezza-media-scala-1)). La targa del gioco e la sua area del clic non cambiano |
 
 Il tema cambia solo i testi, l'anello del dischetto e il segno del bersaglio; i colori della reazione cambiano con la
 tavolozza (§4.4), come gli stati. Anteprime nel gruppo *Plateswarden* di [mockups/previews](mockups/previews/README.md).
@@ -354,12 +355,14 @@ Il comportamento, le misure in punti, i token con i valori e i contrasti sono in
 ### 3.14 Direzione e gruppo di Vigilwarden (M22)
 
 Misure, parole e regole sono in [SPEC-11 §11.4](SPEC-11-vigilwarden.md#114-larco-disposizione-disegno-e-parole) e
-[§12.4](SPEC-11-vigilwarden.md#124-le-etichette). Nessun token nuovo.
+[§12.4](SPEC-11-vigilwarden.md#124-le-etichette). Nessun token nuovo; un solo carattere nuovo, `SmallOutline` (`Small` con il
+contorno nero del carattere, il solo con un flag), e un bianco fisso (`Theme.TextWhite`, che non cambia con il tema) per il testo
+che poggia su una barra del gioco.
 
 | Elemento | Aspetto |
 |---|---|
 | Arco | 160 × 40 pt sotto il centro dello schermo, senza fondo; sottile per *Careful*, spesso con un punto per *May pull*; `near-careful` e `near-may` nei valori scuri; sotto, sempre, due righe con l'alone: *Behind the camera* e lo stato con *hypothesis* |
-| Etichetta del gruppo | alta 14 pt, in basso a destra del riquadro del gioco, `bg` al 85 % con raggio 4; la fascia in `text-1`, *?* in `text-3`; nessun colore giudica la distanza |
+| Etichetta del gruppo | tre posti a scelta (*Position*, §12.4): **nella barra dell'energia** (predefinito: solo testo `SmallOutline` bianco con il contorno nero, a 4 pt dal bordo destro, centrato nella barra e non più alto di essa né di 14 pt), **sotto il riquadro** o **in alto a destra** (7 pt sotto il bordo alto, sotto il distintivo della heatmap): l'etichetta scura alta 14 pt, `bg` al 85 % con raggio 4; la fascia in `text-1`, *?* in `text-3`; nessun colore giudica la distanza |
 
 ### 3.15 L'allarme pozza di Vigilwarden (M24)
 

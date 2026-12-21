@@ -1544,6 +1544,7 @@ ns.Locale.Register("ptBR", {
 	PLATES_ENABLED = "Desenhar as placas de identificação inimigas",
 	PLATES_CAST = "Barra de conjuração",
 	PLATES_SIZE = "Tamanho",
+	PLATES_SCALE = "Tamanho",
 	PLATES_SIZE_SMALL = "Pequeno",
 	PLATES_SIZE_MEDIUM = "Médio",
 	PLATES_SIZE_LARGE = "Grande",
@@ -1650,6 +1651,10 @@ ns.Locale.Register("ptBR", {
 	VIGIL_GROUP_NO_SPELLS = "Seu personagem não tem habilidade benéfica com alcance: em combate dentro de uma instância nada é mostrado.",
 	VIGIL_GROUP_NO_FRAMES = "Os quadros de grupo do jogo não podem ser lidos aqui.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Posição",
+	VIGIL_GROUP_PLACE_BAR = "Na barra de recursos",
+	VIGIL_GROUP_PLACE_BELOW = "Abaixo do quadro",
+	VIGIL_GROUP_PLACE_CORNER = "Canto superior direito",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "SAIA DAÍ!",
 	POOL_WHY = "Você pode estar em uma poça",

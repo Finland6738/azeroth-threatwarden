@@ -110,7 +110,7 @@ describe("loading the addon", function()
 		for _, name in ipairs(Mock.NewGlobals()) do
 			if name:find("^AzerothThreatwardenFont") then fonts = fonts + 1 else names[#names + 1] = name end
 		end
-		eq(fonts, 25)
+		eq(fonts, 26)
 		deepEq(names, {
 			"AzerothThreatwarden", "AzerothThreatwardenCharDB", "AzerothThreatwardenDB", "AzerothThreatwardenWindow",
 			"AzerothThreatwarden_OnAddonCompartmentClick",

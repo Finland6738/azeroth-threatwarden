@@ -15,6 +15,8 @@ if not ns then return end   -- refused by the core (Module.lua)
 News.RELEASES = {
 	{ version = "0.24.0", items = {
 		{ id = "NEWS", icon = "bell", steps = 3, open = "features" },
+		{ id = "GROUPPLACE", icon = "users" },
+		{ id = "PLATESCALE", icon = "shield" },
 	} },
 	{ version = "0.23.1", items = {
 		{ id = "TICKS", icon = "refresh" },

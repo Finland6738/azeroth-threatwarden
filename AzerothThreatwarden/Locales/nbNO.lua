@@ -1542,6 +1542,7 @@ ns.Locale.Register("nbNO", {
 	PLATES_ENABLED = "Tegn fiendenes navneplater",
 	PLATES_CAST = "Castlinje",
 	PLATES_SIZE = "Størrelse",
+	PLATES_SCALE = "Størrelse",
 	PLATES_SIZE_SMALL = "Liten",
 	PLATES_SIZE_MEDIUM = "Middels",
 	PLATES_SIZE_LARGE = "Stor",
@@ -1648,6 +1649,10 @@ ns.Locale.Register("nbNO", {
 	VIGIL_GROUP_NO_SPELLS = "Figuren din har ingen hjelpende evne med rekkevidde: i kamp i en instans vises ingenting.",
 	VIGIL_GROUP_NO_FRAMES = "Spillets grupperammer kan ikke leses her.",
 	VIGIL_GROUP_UNKNOWN = "?",
+	VIGIL_GROUP_PLACE = "Plassering",
+	VIGIL_GROUP_PLACE_BAR = "I ressursstolpen",
+	VIGIL_GROUP_PLACE_BELOW = "Under rammen",
+	VIGIL_GROUP_PLACE_CORNER = "Øverst til høyre",
 	-- The pool alert (SPEC-12 §2): the window, the card; always a hypothesis
 	POOL_MOVE = "FLYTT DEG!",
 	POOL_WHY = "Du står kanskje i en pøl",

@@ -501,11 +501,11 @@ end)
 describe("the labels (SPEC-11 §12.4)", function()
 	before_boot(setup)
 
-	it("sit inside the bottom right corner of the copied frame", function()
+	it("sit over the bottom of the copied frame, in the power bar when it is read (the default place)", function()
 		member("healer", 13)
 		member("rogue", 3)
 		party("healer", "rogue")
-		frames().Party({ "party1", "party2" })
+		frames().Party({ "party1", "party2" }, true)
 		on()
 		local text, label = labelText(1)
 		eq(text, RB().Text(10, 15))
@@ -513,9 +513,9 @@ describe("the labels (SPEC-11 §12.4)", function()
 		eq(point, "BOTTOMRIGHT")
 		eq(relative, labels().frame)
 		eq(relativePoint, "BOTTOMLEFT")
-		eq(x, 20 + 72 - 2)
-		eq(y, 600 + 2)
-		eq(label:GetHeight(), 14)
+		eq(x, 20 + 72 - 4)
+		eq(y, 600 + 1)   -- the bar is 8 high, one point in: the label is as tall as it
+		eq(label:GetHeight(), 8)
 		falsy(label:IsMouseEnabled())
 		falsy(labels().frame:IsMouseEnabled())
 		eq(labelText(2), RB().Text(0, 5))
@@ -598,7 +598,7 @@ describe("the labels (SPEC-11 §12.4)", function()
 		frames().Get("CompactPartyFrameMember1").left = 200
 		Mock.Advance(2.2)
 		local _, label = labelText(1)
-		eq(select(4, label:GetPoint(1)), 200 + 72 - 2)
+		eq(select(4, label:GetPoint(1)), 200 + 72 - 4)
 	end)
 
 	it("changes nothing the second time the same bands are drawn", function()
@@ -610,6 +610,336 @@ describe("the labels (SPEC-11 §12.4)", function()
 		labels().Paint()
 		labels().Paint()
 		eq(labels().stats.draws, draws)
+	end)
+end)
+
+-- The place of the labels (the setting `settings.vigil.group.place`, SPEC-11 §12.4).
+describe("where the labels go (SPEC-11 §12.4)", function()
+	before_boot(setup)
+
+	local PLACE = "group.place"
+	local function theme() return Mock.ns.Theme end
+	local function child(i)
+		local children = { labels().frame:GetChildren() }
+		return children[i]
+	end
+	local function parts(label)
+		local text, fill
+		for _, region in ipairs({ label:GetRegions() }) do
+			if region:GetObjectType() == "FontString" then text = region else fill = region end
+		end
+		return text, fill
+	end
+	local function point(i)
+		local p, _, _, x, y = child(i):GetPoint(1)
+		return p, x, y
+	end
+	local function overlap(a, b)
+		return a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4]
+	end
+	local function boxOf(label)
+		local p, _, _, x, y = label:GetPoint(1)
+		local w, h = label:GetWidth(), label:GetHeight()
+		if p == "BOTTOMRIGHT" then return { x - w, y, x, y + h } end
+		return { x - w, y - h, x, y }   -- TOPRIGHT
+	end
+	local function one(units, add)
+		local keys = {}
+		for i, unit in ipairs(units) do
+			keys[i] = unit
+			member(unit, 3 + i)
+		end
+		party(unpack(keys))
+		add()
+		on()
+	end
+
+	it("defaults to the power bar, and takes only the three places", function()
+		eq(config():Get("account.settings.vigil." .. PLACE), "bar")
+		eq(config().VIGIL_DEFAULTS.group.place, "bar")
+		for _, place in ipairs({ "below", "corner", "bar" }) do truthy(config():Set("account.settings.vigil." .. PLACE, place), place) end
+		for _, bad in ipairs({ "top", "", 1, true, "BAR" }) do
+			falsy(config():Set("account.settings.vigil." .. PLACE, bad), tostring(bad))
+		end
+		eq(config():Get("account.settings.vigil." .. PLACE), "bar")
+	end)
+
+	it("bar: the text alone, white with the black outline, no box, centred in a bar that is read", function()
+		one({ "party1" }, function() frames().Party({ "party1" }) frames().Bar("CompactPartyFrameMember1", { height = 20 }) end)
+		local label = child(1)
+		local text, fill = parts(label)
+		falsy(fill:IsShown())
+		eq(text:GetFontObject(), theme().Font("SmallOutline"))
+		eq(select(3, theme().Font("SmallOutline"):GetFont()), "OUTLINE")
+		deepEq({ text:GetTextColor() }, { 1, 1, 1, 1 })
+		eq(label:GetWidth(), text:GetStringWidth())   -- no padding: the text alone
+		local p, x, y = point(1)
+		eq(p, "BOTTOMRIGHT")
+		eq(x, 20 + 72 - 4)
+		eq(label:GetHeight(), 14)                         -- never taller than the label, nor than the bar (20 here)
+		eq(y, 601 + (20 - 14) / 2)                        -- centred in the bar
+		falsy(label:IsMouseEnabled())
+		eq(Mock.ns.Compat.RaidFrames.memberStats.bars, 1)
+		eq(Mock.ns.Compat.RaidFrames.memberStats.strips, 0)
+		eq(#frames().log, 0, table.concat(frames().log, "; "))
+	end)
+
+	it("bar: a bar lower than the label makes the label as low, a frame without a bar gets a strip of 8 points", function()
+		one({ "party1", "party2" }, function()
+			frames().Party({ "party1", "party2" })
+			frames().Bar("CompactPartyFrameMember1", { height = 5 })
+		end)
+		eq(child(1):GetHeight(), 5)
+		eq(select(3, point(1)), 601)
+		eq(child(2):GetHeight(), 8)
+		eq(select(3, point(2)), 564)   -- the strip is at the bottom of the frame (564), 8 high: the label is as tall
+		local stats = Mock.ns.Compat.RaidFrames.memberStats
+		eq(stats.bars, 1); eq(stats.strips, 1)
+	end)
+
+	it("bar: the strip is scaled as the frame is", function()
+		one({ "party1" }, function()
+			frames().Add("CompactPartyFrameMember1", { unit = "party1", left = 20, bottom = 600, width = 72, height = 36, scale = 1.5 })
+		end)
+		-- in UIParent's coordinates the frame is 108 x 54 and its strip 12 high
+		eq(child(1):GetHeight(), 12)
+		local _, x, y = point(1)
+		eq(x, 20 * 1.5 + 108 - 4)
+		eq(y, 600 * 1.5)
+	end)
+
+	it("bar: a bar that is hidden, secret, failing, outside its frame or of no size is no bar", function()
+		local cases = {
+			hidden = { visible = false }, secret = { mode = "secret" }, failing = { mode = "error" },
+			outside = { bottom = 700 }, huge = { height = 40, bottom = 600 }, empty = { width = 0 },
+		}
+		for name, def in pairs(cases) do
+			boot(setup)
+			one({ "party1" }, function()
+				frames().Party({ "party1" })
+				frames().Bar("CompactPartyFrameMember1", def)
+			end)
+			local stats = Mock.ns.Compat.RaidFrames.memberStats
+			eq(stats.bars, 0, name); eq(stats.strips, 1, name)
+			eq(child(1):GetHeight(), 8, name)
+			eq(select(3, point(1)), 600, name)
+			eq(#Mock.errors, 0, name)
+			eq(#frames().log, 0, name .. ": " .. table.concat(frames().log, "; "))
+		end
+	end)
+
+	it("bar: a power bar field that is secret or no frame is no bar either", function()
+		one({ "party1" }, function()
+			frames().Party({ "party1" })
+			rawset(_G.CompactPartyFrameMember1, "powerBar", Mock.Secret("table"))
+		end)
+		eq(Mock.ns.Compat.RaidFrames.memberStats.strips, 1)
+		Mock.ns.Compat.RaidFrames.Collect({}, true)
+		rawset(_G.CompactPartyFrameMember1, "powerBar", "text")
+		Mock.ns.Compat.RaidFrames.Collect({}, true)
+		eq(Mock.ns.Compat.RaidFrames.memberStats.strips, 1)
+		eq(Mock.ns.Compat.RaidFrames.memberStats.bars, 0)
+	end)
+
+	it("bar: reads the mana bar of a classic party frame", function()
+		one({ "party1" }, function() frames().Classic({ "party1" }, true) end)
+		local stats = Mock.ns.Compat.RaidFrames.memberStats
+		eq(stats.bars, 1)
+		eq(child(1):GetHeight(), 7)
+		eq(select(3, point(1)), 501)
+		eq(#frames().log, 0, table.concat(frames().log, "; "))
+	end)
+
+	it("reads the bars only for the labels: the heatmap's collect has none and costs what it did", function()
+		one({ "party1" }, function() frames().Party({ "party1" }, true) end)
+		local out = {}
+		local count = Mock.ns.Compat.RaidFrames.Collect(out)
+		eq(count, 1)
+		isNil(out[1].barBottom); isNil(out[1].barHeight); isNil(out[1].scale)
+		local stats = Mock.ns.Compat.RaidFrames.stats
+		isNil(stats.bars); isNil(stats.strips)
+	end)
+
+	it("reads nothing new in combat, and a bar that goes away comes back as the strip", function()
+		one({ "party1" }, function() frames().Party({ "party1" }, true) end)
+		eq(child(1):GetHeight(), 8)
+		Mock.combat.Enter()
+		local collects = Mock.ns.Compat.RaidFrames.memberStats.collects
+		Mock.Advance(6)
+		eq(Mock.ns.Compat.RaidFrames.memberStats.collects, collects)
+		Mock.combat.Leave()
+		frames().Get("CompactPartyFrameMember1.powerBar").visible = false
+		Mock.Advance(2.2)
+		eq(Mock.ns.Compat.RaidFrames.memberStats.strips, 1)
+		eq(select(3, point(1)), 600)
+	end)
+
+	it("below: the small dark label under the frame, right-aligned, covering nothing", function()
+		set(PLACE, "below")
+		one({ "party1" }, function()
+			frames().Add("CompactPartyFrameMember1", { unit = "party1", left = 20, bottom = 600, width = 72, height = 36 })
+		end)
+		local label = child(1)
+		local text, fill = parts(label)
+		truthy(fill:IsShown())
+		eq(text:GetFontObject(), theme().Font("Small"))
+		local p, x, y = point(1)
+		eq(p, "TOPRIGHT"); eq(x, 20 + 72 - 2); eq(y, 600)
+		eq(label:GetHeight(), 14)
+		eq(label:GetWidth(), text:GetStringWidth() + 8)
+		local r, g, b = text:GetTextColor()
+		local tr, tg, tb = theme().Color("text-1")
+		deepEq({ r, g, b }, { tr, tg, tb })
+	end)
+
+	it("below: a frame directly under makes that label a bar label, per label", function()
+		set(PLACE, "below")
+		one({ "party1", "party2", "party3" }, function()
+			-- party1 has 20 points of space under it, party2 touches party3, party3 has the screen's floor
+			frames().Add("CompactPartyFrameMember1", { unit = "party1", left = 20, bottom = 600, width = 72, height = 36 })
+			frames().Add("CompactPartyFrameMember2", { unit = "party2", left = 20, bottom = 544, width = 72, height = 36 })
+			frames().Add("CompactPartyFrameMember3", { unit = "party3", left = 20, bottom = 508, width = 72, height = 36 })
+		end)
+		eq(point(1), "TOPRIGHT")                     -- 20 free points under it
+		local text2, fill2 = parts(child(2))
+		eq(point(2), "BOTTOMRIGHT")                  -- party3 lies right under it
+		falsy(fill2:IsShown())
+		eq(text2:GetFontObject(), theme().Font("SmallOutline"))
+		eq(point(3), "TOPRIGHT")                     -- nothing under it
+	end)
+
+	it("below: a frame on the next column does not count, and the bottom of the screen does", function()
+		set(PLACE, "below")
+		one({ "party1", "party2", "party3" }, function()
+			frames().Raid({ "party1", "party2", "party3" })
+			frames().Add("CompactRaidFrame3", { unit = "party3", left = 20 + 74, bottom = 100, width = 72, height = 30 })
+			frames().Add("CompactRaidFrame1", { unit = "party1", left = 20, bottom = 100, width = 72, height = 30 })
+			frames().Add("CompactRaidFrame2", { unit = "party2", left = 20, bottom = 10, width = 72, height = 30 })
+		end)
+		eq(point(1), "TOPRIGHT")      -- the frame beside it is not under it; 86 points of air
+		eq(point(2), "BOTTOMRIGHT")   -- 10 points from the screen's bottom edge: no room for 14
+		eq(point(3), "TOPRIGHT")
+	end)
+
+	it("below: a raid in columns keeps the label under the last frame of each column only when it is free", function()
+		set(PLACE, "below")
+		me()
+		local keys = {}
+		for i = 1, 10 do keys[i] = "m" .. i; member(keys[i], 4 + i) end
+		Mock.group.Set({ raid = true, members = keys })
+		frames().Raid(keys)   -- two columns of five frames, one on top of the next
+		on()
+		local below, bar = 0, 0
+		for i = 1, 10 do
+			local p = point(i)
+			if p == "TOPRIGHT" then below = below + 1 else bar = bar + 1 end
+		end
+		eq(below, 2)   -- the last frame of each of the two columns
+		eq(bar, 8)
+	end)
+
+	it("corner: the small dark label inside the top right corner, under the heatmap's badge", function()
+		set(PLACE, "corner")
+		one({ "party1" }, function()
+			frames().Add("CompactPartyFrameMember1", { unit = "party1", left = 20, bottom = 600, width = 60, height = 24 })
+		end)
+		local label = child(1)
+		local _, fill = parts(label)
+		truthy(fill:IsShown())
+		local p, x, y = point(1)
+		eq(p, "TOPRIGHT"); eq(x, 20 + 60 - 2); eq(y, 600 + 24 - labels().CORNER_DROP)
+		eq(label:GetHeight(), 14)
+		-- the narrowest frame with a label: the badge of the heatmap's mark is centred on the frame's top edge, the label
+		-- starts under it
+		local Widgets = Mock.ns.Widgets
+		local top = 600 + 24
+		local badge = { 20 + 30 - 200, top - Widgets.BADGE_HEIGHT_SMALL / 2, 20 + 30 + 200, top + Widgets.BADGE_HEIGHT_SMALL / 2 }
+		falsy(overlap(boxOf(label), badge), "the label gives way to the badge, whatever its width")
+		truthy(top - labels().CORNER_DROP - 14 >= 600, "inside the frame")
+	end)
+
+	it("changes at once out of combat, and in combat on the positions already copied", function()
+		one({ "party1" }, function() frames().Party({ "party1" }, true) end)
+		local collects = Mock.ns.Compat.RaidFrames.memberStats.collects
+		eq(point(1), "BOTTOMRIGHT")
+		set(PLACE, "corner")
+		eq(point(1), "TOPRIGHT")
+		eq(select(3, point(1)), 600 + 36 - 7)
+		set(PLACE, "below")
+		eq(select(3, point(1)), 600)
+		eq(Mock.ns.Compat.RaidFrames.memberStats.collects, collects, "no new read")
+		Mock.combat.Enter()
+		Mock.Advance(1.2)
+		set(PLACE, "bar")
+		eq(point(1), "BOTTOMRIGHT")
+		eq(select(3, point(1)), 601)
+		eq(Mock.ns.Compat.RaidFrames.memberStats.collects, collects, "none in combat")
+		set(PLACE, "corner")
+		eq(point(1), "TOPRIGHT")
+		eq(#frames().log, 0, table.concat(frames().log, "; "))
+		eq(#Mock.errors, 0)
+	end)
+
+	it("keeps the text of the label and its colours when it moves between the places", function()
+		one({ "party1" }, function() frames().Party({ "party1" }, true) end)
+		local text = parts(child(1))
+		local said = text:GetText()
+		for _, place in ipairs({ "corner", "bar", "below", "bar" }) do
+			set(PLACE, place)
+			eq(text:GetText(), said, place)
+		end
+		set(PLACE, "corner")
+		local r, g, b = text:GetTextColor()
+		local tr, tg, tb = theme().Color("text-1")
+		deepEq({ r, g, b }, { tr, tg, tb })
+		set(PLACE, "bar")
+		deepEq({ text:GetTextColor() }, { 1, 1, 1, 1 })
+		-- a theme change repaints a white label white
+		theme().Apply("aurora")
+		deepEq({ text:GetTextColor() }, { 1, 1, 1, 1 })
+	end)
+
+	it("goes back to the power bar with Reset settings", function()
+		one({ "party1" }, function() frames().Party({ "party1" }, true) end)
+		set(PLACE, "corner")
+		eq(point(1), "TOPRIGHT")
+		truthy(config():ResetSettings())
+		eq(config():Get("account.settings.vigil." .. PLACE), "bar")
+	end)
+
+	it("says the place and the bars read and the strips used in /atw debug, never a name", function()
+		member("healer", 13, { name = "Sela-Brightwater-Duskmere" })
+		party("healer")
+		frames().Party({ "party1" }, true)
+		on()
+		local text = table.concat(labels().DebugLines(), "\n")
+		truthy(text:find("place bar; power bars read 1, fixed strips 0", 1, true), text)
+		falsy(text:find("Sela", 1, true))
+		frames().Get("CompactPartyFrameMember1.powerBar").mode = "error"
+		Mock.Advance(2.2)
+		text = table.concat(labels().DebugLines(), "\n")
+		truthy(text:find("power bars read 0, fixed strips 1", 1, true), text)
+	end)
+
+	it("costs about the same as before: a copy of 40 frames and a change of place", function()
+		boot(function(M) setup(M); M.ranges.quiet = true end)
+		local keys = {}
+		for i = 1, 39 do keys[i] = "m" .. i; member(keys[i], 5 + i) end
+		me()
+		Mock.group.Set({ raid = true, members = keys })
+		frames().Raid(keys, false, true)
+		on()
+		Mock.Advance(2.5)
+		set(PLACE, "below")
+		for _ = 1, 3 do labels().Arrange() end
+		local cost = T.instructions(labels().Arrange)
+		T.log(("arrange 40 labels below: %d instructions"):format(cost))
+		truthy(cost <= 30000, "instructions: " .. cost)
+		set(PLACE, "bar")
+		for _ = 1, 3 do labels().Arrange() end
+		cost = T.instructions(labels().Arrange)
+		T.log(("arrange 40 labels in the bar: %d instructions"):format(cost))
+		truthy(cost <= 12000, "instructions: " .. cost)
 	end)
 end)
 
@@ -631,9 +961,32 @@ describe("the card (SPEC-11 §12.5)", function()
 		falsy(f.vigilGroupFrames:IsShown())
 		truthy(f.vigilGroup.control:IsEnabled())
 		falsy(f.vigilGroupDps.control:IsEnabled())
+		truthy(Mock.ns.Settings.IsOff(f.vigilGroupPlace.control))
 		set("group.enabled", true)
 		view:Refresh()
 		truthy(f.vigilGroupDps.control:IsEnabled())
+		falsy(Mock.ns.Settings.IsOff(f.vigilGroupPlace.control))
+		eq(#Mock.errors, 0)
+	end)
+
+	it("chooses where the labels go: three places, in the words of the language, the power bar first", function()
+		local f, view = open()
+		set("group.enabled", true)
+		view:Refresh()
+		eq(f.vigilGroupPlace.control:Active(), "bar")
+		eq(L().VIGIL_GROUP_PLACE_BAR, "In the power bar")
+		eq(L().VIGIL_GROUP_PLACE_BELOW, "Below the frame")
+		eq(L().VIGIL_GROUP_PLACE_CORNER, "Top right")
+		f.vigilGroupPlace.control:Select("below")
+		eq(config():Get("account.settings.vigil.group.place"), "below")
+		f.vigilGroupPlace.control:Select("corner")
+		eq(config():Get("account.settings.vigil.group.place"), "corner")
+		set("group.place", "bar")
+		view:Refresh()
+		eq(f.vigilGroupPlace.control:Active(), "bar")
+		set("group.enabled", false)
+		view:Refresh()
+		truthy(Mock.ns.Settings.IsOff(f.vigilGroupPlace.control))
 		eq(#Mock.errors, 0)
 	end)
 
@@ -653,6 +1006,7 @@ describe("the card (SPEC-11 §12.5)", function()
 		local f = open()
 		isNil(f.vigilGroup)
 		isNil(f.vigilGroupDps)
+		isNil(f.vigilGroupPlace)
 	end)
 end)
 
