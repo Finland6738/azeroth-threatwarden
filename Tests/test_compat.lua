@@ -50,6 +50,8 @@ local SPEC_IDS = {
 	"plates.BehindCamera", "plates.Offscreen", "range.Member", "unit.Connected",
 	-- the crowd control announcement (M24.3, SPEC-12 §1.7)
 	"event.Unit", "control.Data", "player.Health", "player.DeadOrGhost", "chat.Locked", "chat.Restricted", "chat.Send",
+	-- the What's new popup (M25.3, SPEC-13 §6.2)
+	"addon.Load", "ui.Cinematic", "ui.Panels",
 }
 
 -- What the mock client does not imitate yet (Tests/mock headers): reported missing, never raised.
@@ -61,7 +63,7 @@ describe("the API table (SPEC-01 §8.2, ARC-02)", function()
 		local ids = {}
 		for i, entry in ipairs(C().APIS) do
 			ids[i] = entry.id
-			truthy(entry.check == "call" or entry.check == "exists" or entry.check == "read", entry.id)
+			truthy(entry.check == "call" or entry.check == nil or entry.check == "read", entry.id .. ": exists is not written")
 			truthy(#entry.paths >= 1, entry.id)
 		end
 		deepEq(ids, SPEC_IDS)
@@ -2448,5 +2450,90 @@ describe("the chat others read (Compat.Chat, M24.3, ADR 0033)", function()
 		for _, name in ipairs({ "UNKNOWN()", "", 5, false }) do falsy(IsSend(name), tostring(name)) end
 		falsy(IsSend(nil))
 		falsy(IsSend(Mock.Secret("string")))
+	end)
+end)
+
+describe("the What's new popup's questions (M25.3, SPEC-13 §3.2, §6.2)", function()
+	local NEWS = "AzerothThreatwarden_News"
+
+	it("finds a plain global and a dotted path, and a false is an answer", function()
+		flag, box = false, { inner = { value = 7 } }
+		eq(C().Resolve("flag"), false)
+		eq(C().Resolve("box.inner.value"), 7)
+		isNil(C().Resolve("box.gone.value"))
+		isNil(C().Resolve("gone"))
+		isNil(C().Resolve(""))
+		flag, box = nil, nil
+	end)
+
+	it("reads a field of a folder's TOC without loading it: a text, or nil for anything else", function()
+		eq(C().AddonField(NEWS, "X-News-Latest"), "none")
+		eq(C().AddonField(NEWS, "Version"), C().AddonVersion())
+		isNil(C().AddonField(NEWS, "X-Nothing"))
+		isNil(C().AddonField("Somebody", "Version"))
+		falsy(C_AddOns.IsAddOnLoaded(NEWS))
+		for _, answer in ipairs({ function() return "" end, function() return 7 end, function() return Mock.Secret("string") end,
+			function() error("no") end }) do
+			C_AddOns.GetAddOnMetadata = answer
+			isNil(C().AddonField(NEWS, "Version"))
+		end
+		C_AddOns.GetAddOnMetadata = nil
+		isNil(C().AddonField(NEWS, "Version"))
+	end)
+
+	it("loads a folder: yes, no and why, or no answer", function()
+		deepEq({ C().LoadAddon("Somebody") }, { false, "MISSING" })
+		deepEq({ C().LoadAddon("AzerothThreatwarden_Vigilwarden") }, { true }, "already there")
+		eq(C().LoadAddon(NEWS), true)
+		truthy(C_AddOns.IsAddOnLoaded(NEWS))
+		eq(C().LoadAddon(NEWS), true)
+		local function answers(...)
+			local values, n = { ... }, select("#", ...)
+			C_AddOns.LoadAddOn = function() return unpack(values, 1, n) end
+			local loaded, why = C().LoadAddon(NEWS)
+			return loaded, why
+		end
+		deepEq({ answers(true, nil) }, { true })
+		deepEq({ answers(nil, "DISABLED") }, { false, "DISABLED" })
+		deepEq({ answers(false, "DEP_MISSING") }, { false, "DEP_MISSING" })
+		deepEq({ answers(false, nil) }, { false })
+		deepEq({ answers(nil, nil) }, {})
+		deepEq({ answers(Mock.Secret("boolean"), Mock.Secret("string")) }, {})
+		deepEq({ answers(false, "a sentence, with a name in it") }, { false }, "only a word of the client is kept")
+		C_AddOns.LoadAddOn = function() error("it fails") end
+		deepEq({ C().LoadAddon(NEWS) }, { false, "error" })
+		C_AddOns.LoadAddOn = nil
+		deepEq({ C().LoadAddon(NEWS) }, { false, "missing function" })
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says whether it could tell the lockdown", function()
+		deepEq({ C().InCombatLockdown() }, { false, true })
+		Mock.combat.Enter()
+		deepEq({ C().InCombatLockdown() }, { true, true })
+		C_RestrictedActions.InCombatLockdown, InCombatLockdown = nil, nil
+		deepEq({ C().InCombatLockdown() }, { false, false })
+	end)
+
+	it("says what is on the screen, and not a guess when the game does not say", function()
+		local S = C().Screen
+		eq(S.Cinematic(), false)
+		eq(S.Hidden(), false)
+		deepEq({ S.Window() }, { nil, true })
+		Mock.screen.scene = true
+		eq(S.Cinematic(), true)
+		Mock.screen.cinematic, Mock.screen.scene = "error", "secret"
+		eq(S.Cinematic(), false)
+		UIParent:Hide()
+		eq(S.Hidden(), true)
+		UIParent:Show()
+		Mock.screen.panels.right = {}
+		eq(S.Window(), "right", "something is there that cannot say whether it is shown")
+		Mock.screen.panels.right = "secret"
+		deepEq({ S.Window() }, { nil, false })
+		SettingsPanel = CreateFrame("Frame", "SettingsPanel", UIParent)
+		deepEq({ S.Window() }, { "SettingsPanel", false })
+		SettingsPanel:Hide()
+		isNil(S.Window())
 	end)
 end)

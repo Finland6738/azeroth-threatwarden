@@ -2,7 +2,8 @@
 
 Copies the addon (AzerothThreatwarden/, including the fetched Libs) and its modules (AzerothThreatwarden_Plateswarden/,
 the drawn plates, ADR 0026, and AzerothThreatwarden_Vigilwarden/, the comforts, ADR 0031) into the WoW AddOns folder, as
-folders next to each other like the release zip (Vigilwarden is in it from v0.21.0).
+folders next to each other like the release zip (Vigilwarden is in it from v0.21.0), and AzerothThreatwarden_News/ (the What's
+new popup, which the addon loads by itself, ADR 0036; not in the zip until M25.R).
 
 The folder is read from tools/local.ini (git-ignored); see tools/local.example.ini.
 Run tools/fetch_libs.py first. Usage: python -I -X utf8 tools/install_addon.py
@@ -17,7 +18,7 @@ ROOT = os.path.dirname(TOOLS)
 SOURCE = os.path.join(ROOT, "AzerothThreatwarden")
 INI = os.path.join(TOOLS, "local.ini")
 NAME = "AzerothThreatwarden"
-FOLDERS = [NAME, NAME + "_Plateswarden", NAME + "_Vigilwarden"]   # the addon, then its modules (ADR 0026, 0031)
+FOLDERS = [NAME, NAME + "_Plateswarden", NAME + "_Vigilwarden", NAME + "_News"]   # the addon, its modules (ADR 0026, 0031, 0036)
 
 
 def main():

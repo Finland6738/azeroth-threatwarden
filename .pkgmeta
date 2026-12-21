@@ -16,7 +16,8 @@ externals:
 
 # The addon lives in a subfolder of the repository: the packager moves it to the top level of the package. Its module
 # Plateswarden (the drawn plates, ADR 0026) and, from v0.21.0, Vigilwarden (ADR 0031) are two more folders next to it in
-# the same zip.
+# the same zip. AzerothThreatwarden_News (the What's new popup, M25.3, ADR 0036) is held back until its release (M25.R): it is in
+# `ignore` below, and tools/check_package.py (HELD) fails if it ships. M25.R moves it here.
 move-folders:
   AzerothThreatwarden/AzerothThreatwarden: AzerothThreatwarden
   AzerothThreatwarden/AzerothThreatwarden_Plateswarden: AzerothThreatwarden_Plateswarden
@@ -30,6 +31,7 @@ ignore:
   - docs
   - tools
   - assets
+  - AzerothThreatwarden_News
   - .github
   - .gitignore
   - .luarc.json

@@ -19,7 +19,8 @@ The package has three folders since v0.21.0 (ADR 0026, ADR 0031): the addon Azer
 AzerothThreatwarden_Plateswarden/ (the drawn plates) and AzerothThreatwarden_Vigilwarden/ (awareness around the fight),
 each of which the player can untick in the AddOns list; the modules ship in every package, also while their switches are
 off (they then do nothing). A module of HELD is in the repository but must not ship: the check fails if a package has it.
-HELD is empty since M21.R; its rule stays, and the self-test proves it with a made-up module.
+HELD is AzerothThreatwarden_News/ (the What's new popup, M25.3, ADR 0036): M25.R moves it to MODULES (and in .pkgmeta from
+`ignore` to `move-folders`). The self-test proves the rule with a made-up module too.
 
 Rules: the GPL-3.0 LICENSE ships; Tests/, docs/, tools/ (with the probe), assets/, .github, Markdown files and other
 development files do not; no packaged Lua file can run as a development build (the `--@debug@` block of
@@ -58,7 +59,7 @@ REQUIRED_MEDIA += ["Media/Fonts/" + n for n in (
 LICENSE_FIRST_LINE = "GNU GENERAL PUBLIC LICENSE"
 ADDON = "AzerothThreatwarden"
 MODULES = ["AzerothThreatwarden_Plateswarden", "AzerothThreatwarden_Vigilwarden"]   # folders next to the addon (ADR 0026)
-HELD = []   # modules of the repository held back from the package (SPEC-09 Q126): none since v0.21.0
+HELD = ["AzerothThreatwarden_News"]   # modules of the repository held back from the package (SPEC-09 Q126, Q162; M25.R)
 
 # Never in a package, whatever .pkgmeta says (matched on the path inside the package, folder by folder).
 FORBIDDEN_DIRS = {"Tests", "docs", "tools", "probe", "assets", ".github", ".git", ".idea", ".vscode", ".claude", "__pycache__"}
@@ -158,7 +159,7 @@ def check_held(folders, problems):
     """folders: every folder name of the package, at any depth. A module of HELD must not be one of them."""
     for name in HELD:
         if name in folders:
-            problems.append(f"{name}/ would ship: it is held back until its release (HELD, SPEC-09 Q126): keep it in "
+            problems.append(f"{name}/ would ship: it is held back until its release (HELD, SPEC-09 Q126, Q162): keep it in "
                             "`ignore` of .pkgmeta")
 
 
@@ -431,7 +432,7 @@ GOOD = {
     "AzerothThreatwarden_Vigilwarden/Module.lua": "-- join\n",
 }
 
-# HELD is empty since v0.21.0: the self-test holds this made-up module back, to prove the rule for the next one.
+# The self-test holds this made-up module back, beside the real ones of HELD: the rule is proved also when HELD is empty.
 SELF_TEST_HELD = "AzerothThreatwarden_Heldwarden"
 
 
@@ -478,6 +479,9 @@ def _self_test(problems):
                                 f"{SELF_TEST_HELD}/Module.lua": "-- join\n"}, "held back until its release"),
         "a module held back, inside the addon": ({**GOOD, f"AzerothThreatwarden/{SELF_TEST_HELD}/Module.lua": ""},
                                                  "held back until its release"),
+        **{f"{name}, held back": ({**GOOD, f"{name}/{name}.toc": "## Version: v1.0.0\nModule.lua\n",
+                                   f"{name}/Module.lua": "-- join\n"}, f"{name}/ would ship: it is held back")
+           for name in HELD if name != SELF_TEST_HELD},
         "a module without its TOC": (without("Plateswarden.toc"), "AzerothThreatwarden_Plateswarden.toc is not"),
         "a module file nothing loads": ({**GOOD, "AzerothThreatwarden_Plateswarden/UI/Extra.lua": ""},
                                         "nothing loads it (not in its TOC)"),
@@ -497,7 +501,8 @@ def _self_test(problems):
         meta = parse_pkgmeta(f.read())
     tracked = ["LICENSE", "README.md", ".gitignore", "assets/logo-source.webp", "tools/probe/AzTw_Probe/AzTw_Probe.lua",
                "docs/RELEASING.md", "Tests/run_tests.py", "AzerothThreatwarden/Core/Init.lua",
-               "AzerothThreatwarden_Plateswarden/Module.lua", "AzerothThreatwarden_Vigilwarden/Module.lua"]
+               "AzerothThreatwarden_Plateswarden/Module.lua", "AzerothThreatwarden_Vigilwarden/Module.lua",
+               *(f"{name}/Module.lua" for name in HELD if name != SELF_TEST_HELD)]
     _, shipped = simulate(meta, tracked)
     expected = {"AzerothThreatwarden/LICENSE", "AzerothThreatwarden/Core/Init.lua",
                 "AzerothThreatwarden_Plateswarden/Module.lua", "AzerothThreatwarden_Vigilwarden/Module.lua"}

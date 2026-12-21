@@ -1,10 +1,10 @@
 -- Adapted from Azeroth Accord (Tests/mock/60_client.lua), same owner, GPL-3.0 (ADR 0012).
--- Mock client, part 6: the player, the client build and the addon manager.
+-- Mock client, part 6: the player and the client build (the addon manager is 41_addons.lua).
 --
 -- Imitates: GetBuildInfo, GetLocale, WOW_PROJECT_ID / WOW_PROJECT_CAMELOT, IsLoggedIn, GetRealmName,
--- GetNormalizedRealmName, C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator, C_AddOns.GetAddOnMetadata, UpdateAddOnMemoryUsage, GetAddOnMemoryUsage, GetFramerate.
+-- GetNormalizedRealmName, C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator, UpdateAddOnMemoryUsage, GetAddOnMemoryUsage, GetFramerate.
 -- Dump (../WoW-Addons/docs/api.json; meta: version 1.60.1, build 70170, interface 16001): systems Build, Locale,
--- PlayerScript, ConnectionScript, AddOns, PerformanceScript, Client. WOW_PROJECT_ID and WOW_PROJECT_CAMELOT are not in
+-- PlayerScript, ConnectionScript, PerformanceScript, Client. WOW_PROJECT_ID and WOW_PROJECT_CAMELOT are not in
 -- the dump and their value is P1 of the probe: the addon uses the constants, never a number.
 --
 -- Mock.player (kept across Mock.Reload): name, realm, guid, class ("WARRIOR"), level, role, ranged, locale, loggedIn,
@@ -64,9 +64,3 @@ watcher:RegisterEvent("PLAYER_ENTERING_WORLD")
 watcher:SetScript("OnEvent", function(_, _, initial, reload)
 	W.entries[#W.entries + 1] = { initial, reload }
 end)
-
--- AddOn metadata comes from the TOC the harness parsed; any other addon has none.
-C_AddOns = {}
-function C_AddOns.GetAddOnMetadata(name, field)
-	if name == H.addonName then return H.tocFields[field] end
-end

@@ -1,7 +1,8 @@
 # 0036. The What's new popup is a folder the addon loads on demand
 
 - Status: Accepted (owner's decision of 2026-12-20 on the folder, written in M25.1; its name is to confirm,
-  [SPEC-09 Q161](../specs/SPEC-09-risks-open-questions.md); nothing is built, nothing is verified in the game)
+  [SPEC-09 Q161](../specs/SPEC-09-risks-open-questions.md); the core's side and the loading are built in M25.3, switched off;
+  nothing is verified in the game)
 - Date: 2026-12-20
 
 ## Context

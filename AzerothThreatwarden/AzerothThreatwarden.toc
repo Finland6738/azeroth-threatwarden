@@ -122,6 +122,7 @@ Data\Compare.lua
 Data\Export.lua
 Data\Replay.lua
 Data\FeatureToggles.lua
+Data\WhatsNew.lua
 UI\Assets.lua
 UI\Theme.lua
 UI\Motion.lua

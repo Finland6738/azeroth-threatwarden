@@ -12,7 +12,9 @@ local ADDON = "AzerothThreatwarden/"
 -- The modules, the drawn plates (ADR 0026) and Vigilwarden (ADR 0031, VW-02): their files are scanned like the core's,
 -- their UI/ like the core's UI/.
 local MODULE, VIGIL = "AzerothThreatwarden_Plateswarden/", "AzerothThreatwarden_Vigilwarden/"
-local FOLDERS = { ADDON, MODULE, VIGIL }
+-- The What's new popup (ADR 0036) is loaded on demand: addonFiles() asks for it, or its files would never be scanned.
+local NEWS = "AzerothThreatwarden_News/"
+local FOLDERS = { ADDON, MODULE, VIGIL, NEWS }
 local function under(name, sub)
 	for _, folder in ipairs(FOLDERS) do if name:find("^" .. folder .. sub) then return true end end
 	return false
@@ -136,6 +138,7 @@ local function violations(file, source, game, isUI)
 end
 
 local function addonFiles()
+	C_AddOns.LoadAddOn((NEWS:gsub("/", "")))
 	local files = {}
 	for _, name in ipairs(Mock.loadedFiles) do
 		if ownFile(name) and not name:find("/Libs/", 1, true) and name:match("%.lua$") then
@@ -307,14 +310,14 @@ describe("the threat drop (M12.2, SPEC-04 RS-01, RS-02, RS-07)", function()
 		.. "tank questions of M15.2, the spells of M16.3, the tactical reads of M17.3, the game's fonts of M19.2, the signs of M20.2, the icon flash of M20.6 and the range questions "
 		.. "of M21.3 and the level range of M21.4, the resting place of M21.5, the ghost of M21.6 and the absence, movement and "
 		.. "stealth of M21.7, the drivers of the target buttons of M21.8 and the two questions of the hint behind the camera of M22.3 and the position and the connection of a group member "
-		.. "of M22.4 and the crowd control announcement of M24.3",
+		.. "of M22.4 and the crowd control announcement of M24.3 and the What's new popup of M25.3",
 		function()
 		local count = 0
 		for _ in ipairs(Mock.ns.Compat.APIS) do count = count + 1 end
-		eq(count, 129, "127 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
+		eq(count, 132, "130 available and 2 missing in the mock, as /atw debug says (66 before M14.3, 80 before M14.4, 81 "
 			.. "before M14.6, 82 before M14.7, 83 before M15.2, 85 before M16.3, 92 before M17.3, 97 before the surnames, "
 			.. "101 before M19.2, 102 before M20.2, 105 before M20.6, 106 before M21.3, 111 before M21.4, 112 before M21.5, "
-			.. "113 before M21.6, 114 before M21.7, 117 before M21.8, 118 before M22.3, 120 before M22.4, 122 before M24.3)")
+			.. "113 before M21.6, 114 before M21.7, 117 before M21.8, 118 before M22.3, 120 before M22.4, 122 before M24.3, 129 before M25.3)")
 	end)
 end)
 
@@ -872,6 +875,36 @@ describe("the pool alert (M24.5, SPEC-12 §2.3)", function()
 		for _, file in ipairs(addonFiles()) do
 			if file ~= POOL then
 				falsy(codeOnly(Mock.ReadSource(file), true):find("UNIT_COMBAT", 1, true), file .. " names UNIT_COMBAT")
+			end
+		end
+	end)
+end)
+
+describe("the What's new popup (M25.3, SPEC-13 §6.2, WN-05)", function()
+	local WHATS_NEW = ADDON .. "Data/WhatsNew.lua"
+
+	it("Data/WhatsNew.lua and the folder on demand are scanned, name no game API and make no frame", function()
+		local files = {}
+		for _, file in ipairs(addonFiles()) do files[file] = true end
+		for _, file in ipairs({ WHATS_NEW, NEWS .. "Module.lua", NEWS .. "Data/Offer.lua", NEWS .. "UI/News.lua" }) do
+			truthy(files[file], file)
+			local source = Mock.ReadSource(file)
+			deepEq(violations(file, source, gameNames(), false), {})
+			local code = codeOnly(source, true)
+			for _, name in ipairs({ "CreateFrame", "SetScript", "RegisterEvent", "Bus.On", "UnitName", "UnitGUID", "SendChatMessage",
+				"SetPropagateKeyboardInput" }) do
+				falsy(code:find(name, 1, true), file .. " names " .. name)
+			end
+		end
+	end)
+
+	it("only Core/Compat.lua names the functions of the addon list, the films and the game's windows", function()
+		for _, file in ipairs(addonFiles()) do
+			if file ~= ADDON .. "Core/Compat.lua" then
+				local code = codeOnly(Mock.ReadSource(file), true):gsub("%(GetUIPanel%)\"", "")   -- the words of /atw debug
+				for _, name in ipairs({ "C_AddOns", "InCinematic", "GetUIPanel", "WorldMapFrame", "GameMenuFrame" }) do
+					falsy(code:find(name, 1, true), file .. " names " .. name)
+				end
 			end
 		end
 	end)

@@ -86,8 +86,9 @@ python -I -X utf8 tools/fetch_libs.py
 python -I -X utf8 tools/install_addon.py
 ```
 
-`install_addon.py` replaces `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden` and `AzerothThreatwarden_Vigilwarden` in
-`Interface/AddOns/` with the three folders of the repository. The AddOns folder
+`install_addon.py` replaces `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`, `AzerothThreatwarden_Vigilwarden` and
+`AzerothThreatwarden_News` (the What's new popup, not in the release package until M25.R) in
+`Interface/AddOns/` with the four folders of the repository. The AddOns folder
 comes from `tools/local.ini` (git-ignored; copy `tools/local.example.ini`). A development copy shows
 `@project-version@` as its version.
 

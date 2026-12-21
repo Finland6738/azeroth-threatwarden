@@ -103,7 +103,7 @@ describe("what /atw debug says with the shipped switches and the defaults (docs/
 		eq(lines[5], "not available: 3 · coachFlee (version), timeToPull (version), preAggro (version)")
 	end)
 
-	it("lists exactly three developer switches as off (release.md 1.5)", function()
-		contains(ATW().Diagnostics.Report(), "off: coachflee, preaggro, timetopull\n")
+	it("lists exactly three developer switches as off, and `news` until M25.R (release.md 1.5)", function()
+		contains(ATW().Diagnostics.Report(), "off: coachflee, news, preaggro, timetopull\n")
 	end)
 end)

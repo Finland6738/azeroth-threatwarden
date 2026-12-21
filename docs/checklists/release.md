@@ -66,7 +66,7 @@ With the game closed, delete from `<WoW folder>/_forever_/Interface/AddOns/` the
 | 1.2 | No development material: no `Tests`, `docs`, `tools`, `assets`, probe or Markdown files; `LICENSE` and the libraries are in `AzerothThreatwarden/` | |
 | 1.3 | In the three TOC files `## Version` is the version of the release, not `@project-version@`, and `## Interface: 16001` | |
 | 1.4 | Extract them into `AddOns` and start the game: the AddOns list shows the three with name, logo and description (Italian in an Italian client), not *out of date* (if one is, write down the client's interface number) | |
-| 1.5 | `/atw debug`: the version; in *Features*, `off: coachflee, preaggro, timetopull` and every other switch after `on:`; a section *Features (player)* | |
+| 1.5 | `/atw debug`: the version; in *Features*, `off: coachflee, preaggro, timetopull` (a copy of the repository after `v0.23.1` also has `news`, until M25.R) and every other switch after `on:`; a section *Features (player)* | |
 
 ## 2. New data and old data
 

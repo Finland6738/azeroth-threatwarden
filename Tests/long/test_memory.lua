@@ -29,7 +29,8 @@ local BUDGET = {
 	windows = 24600,      -- every window built, a report and a replay open, on top: mostly the mock's frames
 }
 -- M25.2: since/probe of the API table are comments, not fields: 5 261 KB after loading before, at most 5 245 now, so that
--- the popup of M25 fits under the budget above. It only goes down.
+-- the popup of M25 fits under the budget above. It only goes down. M25.3: the popup's part in the core weighs about 27 KB, and
+-- the catalogue of Core/Compat.lua gave nearly all of them back: 5 241 KB.
 local LOADED_M25_2 = 5245
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)

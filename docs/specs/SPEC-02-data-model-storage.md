@@ -750,7 +750,7 @@ usano quella di oggi, nel posto di oggi. I predefiniti in `Config.FEATURE_DEFAUL
 
 ### 3.27 La versione delle novità e il suo interruttore (M25)
 
-Fissate in **M25.1** (2026-12-20), scritte in M25.3 ([SPEC-13 §4](SPEC-13-whats-new-popup.md#4-che-cosa-si-ricorda)).
+Fissate in **M25.1** (2026-12-20), scritte in **M25.3** (2026-12-21) anche con l'interruttore `news` spento ([SPEC-13 §4](SPEC-13-whats-new-popup.md#4-che-cosa-si-ricorda)).
 
 | Percorso | Tipo | Predefinito | Nei profili | Uso |
 |---|---|---|---|---|
@@ -759,7 +759,7 @@ Fissate in **M25.1** (2026-12-20), scritte in M25.3 ([SPEC-13 §4](SPEC-13-whats
 
 - **Nessuno schema nuovo** (resta 9), per la ragione di §3.26. `""` vuol dire *non si sa*: chi aggiorna da una versione senza il popup. La
   prima installazione (nulla di salvato) scrive subito la versione in uso.
-- Un valore di altra forma torna a `""`. *Reset settings* e i profili non toccano `newsSeen`. In sola lettura il popup non si apre da solo.
+- Un valore di altra forma torna a `""` ed è fra i problemi corretti di `/atw debug`. *Reset settings* e i profili non toccano `newsSeen`. In sola lettura il popup non si apre da solo.
 
 ## 4. Sessioni registrate (schema 4, M4)
 

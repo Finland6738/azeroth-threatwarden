@@ -79,6 +79,9 @@ describe("the list of the functions (SPEC-03 §8.2)", function()
 				truthy(row.default, row.id .. " is on, as it was")
 			end
 		end
+		-- the popup after an update has its key since M25.3 and its row from M25.6 on (SPEC-13 §4.3)
+		own.news = true
+		notNil(FT().NO_ROW.news)
 		deepEq(own, C().FEATURE_DEFAULTS)
 	end)
 

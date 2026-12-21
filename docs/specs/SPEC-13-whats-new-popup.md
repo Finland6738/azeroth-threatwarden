@@ -1,7 +1,8 @@
 # SPEC-13: Il popup delle novità
 
-- Stato: **Bozza** (2026-12-20), scritta in **M25.1**. Solo documenti e immagini: nulla è costruito, nulla è provato nel
-  gioco.
+- Stato: **Bozza** (2026-12-20), scritta in **M25.1**. Costruiti in **M25.3** (2026-12-21), con l'interruttore `news` spento e la
+  cartella fuori dal pacchetto, chi decide (§3, §4) e il caricamento (§6); testi, finestra e *Info* sono M25.4–M25.6. Nulla è
+  provato nel gioco.
 - Origine: richiesta del proprietario del 2026-12-20, issue
   [#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275). Le sue decisioni
   ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D73) sono in §0 e non si riaprono; ciò che resta da
@@ -125,11 +126,18 @@ Una volta, a `PLAYER_LOGIN` (`ns.OnEnable`), in quest'ordine; la prima risposta 
 
 Solo dopo sette *sì* parte il tick `news` dello `Scheduler` (1 Hz).
 
+Se la cartella **non dice** `X-News-Latest`, o lo scrive male (né `none` né una versione), non è un *no*: non si sa. Nulla si carica
+e la versione **non** è segnata vista, come alla domanda 6 (stato `unknown`). Una `X-News-Latest` più alta della versione in uso si ignora
+come in §4.2, quindi vale *no*.
+
 ### 3.2 Il momento tranquillo
 
 A ogni tick si cerca il **primo** motivo per aspettare di questa tabella. Dopo **10 s** dal login, quando per **3 tick di fila** non ce
 n'è nessuno, il tick si ferma, la cartella si carica e nel fotogramma seguente la finestra si apre. Dopo **5 minuti**
 senza un momento tranquillo il tick si ferma e tutto è rimandato al prossimo login o `/reload`: la versione **non** è segnata vista.
+I secondi li conta il tick: i 3 tick tranquilli possono essere quelli prima dei 10 s. Se un motivo compare fra il caricamento e la
+finestra (un combattimento che comincia in quel fotogramma) si torna ad aspettare, senza chiedere di nuovo la cartella; se il giocatore
+spegne l'interruttore mentre si aspetta, il tick si ferma.
 
 | Motivo | Come si sa | Se non si sa |
 |---|---|---|
@@ -295,6 +303,10 @@ Tutte in `Core/Compat.lua`, guardate, con la firma del dump (sistema `C_AddOns`,
 | non si carica (un altro motivo, un errore, la funzione che manca) | il motivo, o l'errore catturato | nulla, non segnata | *Le novità non si possono aprire ora.* |
 | in combattimento | — | si aspetta | *Dopo lo scontro.* |
 
+Ciò che la cartella fa conta più di ciò che `LoadAddOn` risponde: se la vista è entrata è caricata, anche con una risposta che manca o
+è nascosta; se non è entrata nel fotogramma seguente, *non si carica*. Una vista che risponde di non essere sullo schermo, o che dà un
+errore, vale come *non si carica*: la versione non è segnata.
+
 Ogni tentativo è uno solo per sessione: dopo un fallimento non si riprova fino al prossimo login o `/reload`, e nulla va in
 chat. `/atw debug` ha una sezione *News*, solo con l'interruttore acceso: versione in uso, vista, della cartella, `X-News-Latest`,
 lo stato, il motivo per cui si aspetta, i secondi passati. Nessun nome, nessuna zona.
@@ -327,6 +339,12 @@ perché solo un test li legge: circa **−21 KB**, misurati su una copia di `562
 non ne ha bisogno per starci: è margine per dopo. Obiettivo di M25.2: al più **5 245 KB** dopo il caricamento, con i budget di
 [SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86) com'erano; gli step dopo tengono
 il totale sotto 5 400.
+
+**Misurato in M25.3** (2026-12-21): il login con nulla da mostrare costa da 600 a 2 700 istruzioni, un tick 1 700 e 0 byte, il
+caricamento e l'apertura (senza finestra) meno di 4 000. Il controllore pesa 17 KB, le funzioni di Compat e le chiavi 10: più dei 9
+previsti, perché ci sono anche l'apertura a mano, `/atw debug` e ogni modo di fallire. Li compensa quasi del tutto il catalogo di
+`Core/Compat.lua`: `check = "exists"` non si scrive e le API che ci sono e basta hanno un solo risultato in comune. Dopo il caricamento
+**5 241 KB** (5 238 prima): nessun limite toccato, nemmeno i 5 245 di M25.2.
 
 ## 8. Il logo e l'accessibilità
 

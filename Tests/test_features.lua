@@ -20,8 +20,9 @@ local function A() return AzerothThreatwarden end
 -- (M21) are on from v0.21.0 (M21.R, SPEC-09 Q151), before the answer of P19. `coachflee` stays off until P16 gives the
 -- number of *humanoid*. `direction` (M22.3) and `groupdistance` (M22.4) are on from v0.22.0 (M22.R, SPEC-09 Q151), before the answer of P20.
 -- `ccannounce` (M24.3), `poolalert` (M24.5) and `featuretoggles` (M23.2) are on from v0.23.0 (M23.R, SPEC-09 Q151).
+-- `news` (M25.3) is off until M25.R (SPEC-09 Q162).
 local SWITCHES = { "accessibility", "aggrolost", "alertflash", "alerts", "analytics", "callicons", "ccannounce", "classadvice", "clicktarget", "coach", "coachflee", "coachpet", "cursorthreat", "direction", "explain", "export", "featuretoggles", "groupdistance", "heatmap",
-	"monitor", "multitarget",
+	"monitor", "multitarget", "news",
 	"plates", "platethreat", "poolalert", "preaggro", "profiles", "proximity", "rangebands", "recording", "replay", "reports", "restguard", "rolesignals", "tactics", "timeline", "timetopull", "vigilwarden", "zeroclutter" }
 local SHIPPED_ON = { callicons = true, tactics = true, classadvice = true, plates = true, platethreat = true, accessibility = true, alerts = true, analytics = true, coach = true, export = true,
 	heatmap = true, monitor = true, multitarget = true, profiles = true, recording = true, reports = true, replay = true,
@@ -105,7 +106,7 @@ describe("a part that is switched off", function()
 			heatmap = false, accessibility = false, zeroclutter = false, aggrolost = false, timetopull = false,
 			rolesignals = false, plates = false, preaggro = false, platethreat = false, classadvice = false, coachpet = false,
 			vigilwarden = false, explain = false, cursorthreat = false, alertflash = false, rangebands = false,
-			proximity = false, restguard = false, clicktarget = false, direction = false, groupdistance = false, ccannounce = false, poolalert = false, featuretoggles = false }
+			proximity = false, restguard = false, clicktarget = false, direction = false, groupdistance = false, ccannounce = false, poolalert = false, featuretoggles = false, news = false }
 	end)
 
 	it("registers none of the game events of the later parts (SPEC-01 §8.2)", function()

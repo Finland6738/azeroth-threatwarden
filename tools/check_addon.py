@@ -21,7 +21,9 @@ Adapted from Azeroth Accord (tools/check_addon.py), same owner, GPL-3.0 (ADR 001
   * Modules (ADR 0026): each folder of MODULES next to the addon has its TOC (the same Interface, the required fields,
     ## Dependencies on the addon, the addon's logo, no SavedVariables), lists every Lua file it has and only files that
     exist, starts with Module.lua (the join), and has no Libs/, Locales/ or Media/ of its own: its strings, textures and
-    fonts are the addon's, so its locale keys and media paths are checked against the addon's, and its colours too.
+    fonts are the addon's, so its locale keys and media paths are checked against the addon's, and its colours too. The folder
+    of ON_DEMAND (ADR 0036) is loaded by the addon and not at the login: it alone has ## LoadOnDemand: 1, says its newest news
+    in ## X-News-Latest (a version or none) and may have Locales/ and Media/ of its own.
 
 Usage: python -I -X utf8 tools/check_addon.py (also called by tools/check_docs.py, with a self-test on made-up addons)
 """
@@ -54,11 +56,13 @@ REVIEWS = ("source", "machine", "reviewed")   # the values of LANGUAGE_REVIEW (S
 # the font families of other scripts and their budget in bytes, all their .ttf files together (SPEC-09 Q116)
 FONT_BUDGETS = {"NotoSans": make_fonts.NOTO_BUDGET, "NotoSansJP": make_fonts.JP_BUDGET,
                 "NotoSansKR": make_fonts.KR_BUDGET, "NotoSansSC": make_fonts.SC_BUDGET}
-MODULES = (NAME + "_Plateswarden", NAME + "_Vigilwarden")   # the modules, folders next to the addon (ADR 0026, 0031)
+ON_DEMAND = NAME + "_News"   # the folder the addon loads by itself when there is news to show (ADR 0036)
+MODULES = (NAME + "_Plateswarden", NAME + "_Vigilwarden", ON_DEMAND)   # folders next to the addon (ADR 0026, 0031, 0036)
 MODULE_REQUIRED_TOC_KEYS = ("Title", "Notes", "Notes-itIT", "Author", "Version")
 MODULE_EXACT_TOC = {"Dependencies": NAME, "IconTexture": ICON, "X-License": "GPL-3.0"}
 MODULE_FORBIDDEN_TOC = ("SavedVariables", "SavedVariablesPerCharacter")
 MODULE_FORBIDDEN_FOLDERS = ("Libs", "Locales", "Media")
+ON_DEMAND_FORBIDDEN_FOLDERS = ("Libs",)   # its texts and its logo are its own (ADR 0036)
 MODULE_FIRST = "Module.lua"
 
 
@@ -387,7 +391,15 @@ def check_modules(addon, meta, problems):
         for key in MODULE_FORBIDDEN_TOC:
             if key in mmeta:
                 problems.append(f"{name}: TOC has ## {key}: a module keeps its data in the addon's saved variables")
-        for sub in MODULE_FORBIDDEN_FOLDERS:
+        latest = mmeta.get("X-News-Latest")
+        if name == ON_DEMAND:
+            if mmeta.get("LoadOnDemand") != "1":
+                problems.append(f"{name}: TOC ## LoadOnDemand is {mmeta.get('LoadOnDemand')!r}, expected '1': the game would load it at the login")
+            if not re.fullmatch(r"none|\d+\.\d+\.\d+", latest or ""):
+                problems.append(f"{name}: TOC ## X-News-Latest is {latest!r}: a version without the v, or none")
+        elif "LoadOnDemand" in mmeta or latest is not None:
+            problems.append(f"{name}: TOC has ## LoadOnDemand or ## X-News-Latest: only {ON_DEMAND} is loaded on demand")
+        for sub in ON_DEMAND_FORBIDDEN_FOLDERS if name == ON_DEMAND else MODULE_FORBIDDEN_FOLDERS:
             if os.path.isdir(os.path.join(folder, sub)):
                 problems.append(f"{name}/{sub}/: a module uses the addon's libraries, strings and media")
         listed = [f.replace("\\", "/") for f in files]
@@ -446,7 +458,9 @@ def _good_files():
         **{f"{name}/{rel}": text for name in MODULES for rel, text in {
             f"{name}.toc": "\n".join(
                 [f"## Interface: {INTERFACE}"] + [f"## {k}: x" for k in MODULE_REQUIRED_TOC_KEYS] +
-                [f"## {k}: {v}" for k, v in MODULE_EXACT_TOC.items()] + ["", "Module.lua", "UI\\View.lua", ""]),
+                [f"## {k}: {v}" for k, v in MODULE_EXACT_TOC.items()] +
+                (["## LoadOnDemand: 1", "## X-News-Latest: none"] if name == ON_DEMAND else []) +
+                ["", "Module.lua", "UI\\View.lua", ""]),
             "Module.lua": "local _, mod = ...\nmod.ns = AzerothThreatwarden:JoinModule('x', 1)\n",
             "UI/View.lua": 'local _, mod = ...\nlocal L = mod.ns.L\nprint(L["HELLO"])\n'}.items()},
     }
@@ -477,7 +491,7 @@ def self_test(problems):
     if found:
         problems.append(f"tools/check_addon.py: listed media were refused: {found}")
     toc, init, it = f"{NAME}/{NAME}.toc", f"{NAME}/Core/Init.lua", f"{NAME}/Locales/itIT.lua"
-    mtoc = f"{MODULE}/{MODULE}.toc"
+    mtoc, ntoc = f"{MODULE}/{MODULE}.toc", f"{ON_DEMAND}/{ON_DEMAND}.toc"
 
     def change(name, old, new):
         assert old in good[name], (name, old)
@@ -557,6 +571,11 @@ def self_test(problems):
         "a module file not listed": ({**good, f"{MODULE}/UI/Extra.lua": ""}, "not listed in the TOC"),
         "a module file missing": (change(mtoc, "UI\\View.lua", "UI\\View.lua\nUI\\Gone.lua"), "missing file"),
         "a module with its own strings": ({**good, f"{MODULE}/Locales/enUS.lua": ""}, "Locales/"),
+        "a news folder loaded at the login": (change(ntoc, "## LoadOnDemand: 1\n", ""), "## LoadOnDemand is None"),
+        "a news folder that does not say its latest": (change(ntoc, "## X-News-Latest: none\n", ""), "X-News-Latest is None"),
+        "a news folder whose latest is a tag": (change(ntoc, "Latest: none", "Latest: v0.24.0"), "without the v"),
+        "a news folder with libraries": ({**good, f"{ON_DEMAND}/Libs/a.lua": ""}, "Libs/"),
+        "a module loaded on demand": (change(mtoc, "## Interface", "## LoadOnDemand: 1\n## Interface"), "only " + ON_DEMAND),
         "a module that does not join": (change(f"{MODULE}/Module.lua", "JoinModule(", "Join("), "does not join"),
         "a module key without English": (change(f"{MODULE}/UI/View.lua", 'L["HELLO"]', 'L["NOPE"]'), 'L["NOPE"]'),
         "a module colour": (change(f"{MODULE}/UI/View.lua", "print(", 'print("|cff00ff00", '), "colour escape"),

@@ -1184,6 +1184,7 @@ di SPEC-02): lo schema sale solo quando una versione precedente rovinerebbe una 
 | Pulsante della minimappa, blocco, scala, altezza automatica | opzioni della finestra, nella card *Finestra* |
 | La demo, `/atw debug`, i comandi | partono solo quando il giocatore li chiede |
 | Le fasce di distanza (`rangebands`) | infrastruttura: non mostrano nulla (FT-10) |
+| Il popup delle novità (`news`) | **per ora**: la chiave `features.news` c'è da M25.3, la riga (la quarantesima) arriva con la sua card in M25.6 ([SPEC-13 §4.3](SPEC-13-whats-new-popup.md#43-linterruttore)) |
 | *Quando si mostra la finestra*, barra del pull e striscia *Smart* / *Sempre* | scelte fra modi, nella card *Combat view* |
 | L'avviso di fine scontro, la barra dei cast, il livello, i generi di consiglio, il suono, *anche da soli*… | opzioni di una funzione che ha la sua riga |
 

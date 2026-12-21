@@ -195,7 +195,7 @@ Config.TACTICS_DEFAULTS = {
 -- every other function keeps the key it had, and Data/FeatureToggles.lua lists them all. The one place of the defaults, on
 -- as these functions were before; written with the `featuretoggles` switch off too, when they do not count, and with no new
 -- schema (the account stays at 9: only new keys). Four are in the profiles, where the other settings of the Coach and of
--- the other mobs are, on in all three presets; the other eight are the same for every role (SPEC-09 Q159).
+-- the other mobs are, on in all three presets; the others are the same for every role (SPEC-09 Q159).
 Config.FEATURE_DEFAULTS = {
 	monitor = true,        -- the Monitor window, not the reading of the threat
 	signals = true,        -- in the profiles
@@ -209,6 +209,7 @@ Config.FEATURE_DEFAULTS = {
 	analytics = true,
 	export = true,
 	plateThreat = true,
+	news = true,           -- the popup after an update (M25.3, SPEC-13 §4.3); its row comes with its card, M25.6
 }
 
 -- The role profiles (schema 7 of the account, 3 of the character; SPEC-07 §4, SPEC-02 §3.11, ADR 0020, Q28). Three
@@ -379,6 +380,7 @@ Config.defaults = {
 		},
 		profiles = {},                -- the three PRESETS below (schema 7, M8.2)
 		sessions = {},                -- the recorded sessions, the oldest first (SPEC-02 §4; their content is Storage's)
+		newsSeen = "",                -- the last version whose news were shown, or taken as seen (M25.3, SPEC-02 §3.27); "": not known
 		corrupt = {},
 	},
 	char = {
@@ -513,7 +515,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Rules
 ---------------------------------------------------------------------------------------------------------------------
--- By path, scope first. type: boolean | number | string | table. number: min, max, integer, check(v). string: enum.
+-- By path, scope first. type: boolean | number | string | table. number: min, max, integer, check(v). string: enum, check(v).
 -- table: validate(v) for the whole table. optional: nil is allowed (the default is nil). fix(v) -> value, note: a value that
 -- passes the rule but is corrected (clamped, rounded); note nil when nothing changed. container: a table that holds
 -- other rules (Set refuses it whole). keep = false: a damaged value is reset without a `corrupt` entry.
@@ -660,6 +662,8 @@ Config.rules = {
 	-- Config checks only that `sessions` is a table (anything else: its type in `corrupt`, a new table); every session
 	-- is checked by Data/Storage.lua (M4.3, SPEC-02 §3.7).
 	["account.sessions"] = { type = "table", container = true },
+	-- outside `settings`: neither *Reset settings* nor a profile touches it, or the popup would come back (SPEC-13 §4.1)
+	["account.newsSeen"] = { type = "string", check = function(v) return v == "" or v:find("^%d+%.%d+%.%d+$") ~= nil end },
 	["account.corrupt"] = { type = "table", container = true, keep = false, validate = isArrayOfTables,
 		fix = function(v)
 			if #v <= Config.MAX_CORRUPT then return v end
@@ -732,6 +736,7 @@ local function violation(rule, value)
 		if rule.check and not rule.check(value) then return "not an allowed value" end
 	elseif t == "string" then
 		if rule.enum and not contains(rule.enum, value) then return "not an allowed value" end
+		if rule.check and not rule.check(value) then return "not an allowed value" end
 	elseif t == "table" and rule.validate and not rule.validate(value) then
 		return "bad shape"
 	end

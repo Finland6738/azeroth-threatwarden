@@ -21,13 +21,15 @@
 --   Mock.OnFilesLoaded(function() ... end)             runs after the addon files, before ADDON_LOADED
 --   Mock.addons = { AzerothThreatwarden_Plateswarden = false }   a module unticked in the AddOns list (ADR 0026); the same
 --                                                                for AzerothThreatwarden_Vigilwarden (ADR 0031)
--- The modules (cfg.modules) load after the core's ADDON_LOADED, each with its own name and private table.
+-- The modules (cfg.modules) load after the core's ADDON_LOADED, each with its own name and private table; one with
+-- ## LoadOnDemand waits for C_AddOns.LoadAddOn (H.loadModule; Tests/mock/41_addons.lua says what a test can change).
 local cfg = ...
 
 local H = {
 	addonName = cfg.addonName,
 	tocFields = cfg.tocFields,
 	savedVars = cfg.savedVars,
+	modules = cfg.modules or {},   -- { name, onDemand, tocFields, plan }, in the order they load
 	validEvents = cfg.events,
 	traceback = debug.traceback,
 	os = os,
@@ -235,8 +237,9 @@ function H.boot(opts)
 		return names
 	end
 
-	-- The files of one addon in TOC order, each called with its name and its private table (as the client does).
-	local function loadFiles(plan, name, private)
+	-- The files of one addon in TOC order, each called with its name and its private table (as the client does). `guarded`: an
+	-- error of a file goes to the client's error handler and the next files load all the same (an addon loaded while playing).
+	local function loadFiles(plan, name, private, guarded)
 		for _, entry in ipairs(plan) do
 			if not before and not isLibrary(entry.name) then snapshot() end
 			Mock.loadedFiles[#Mock.loadedFiles + 1] = entry.name
@@ -246,6 +249,8 @@ function H.boot(opts)
 				if not chunk then error(err, 0) end
 				setfenv(chunk, E)
 				chunk(name, private)
+			elseif guarded then
+				Mock.safecall(loadChunk(entry.path, entry.name), name, private)
 			else
 				loadChunk(entry.path, entry.name)(name, private)
 			end
@@ -326,13 +331,14 @@ function H.boot(opts)
 	-- /reload like the switches: unticked in the AddOns list).
 	if Mock.addons then Mock.world.addons = Mock.addons end
 	Mock.moduleNs = {}
-	for _, module in ipairs(cfg.modules or {}) do
-		if not (Mock.world.addons and Mock.world.addons[module.name] == false) then
-			local private = {}
-			Mock.moduleNs[module.name] = private
-			loadFiles(module.plan, module.name, private)
-			Mock.Fire("ADDON_LOADED", module.name, false)
-		end
+	function H.loadModule(module, guarded)
+		local private = {}
+		Mock.moduleNs[module.name] = private
+		loadFiles(module.plan, module.name, private, guarded)
+		Mock.Fire("ADDON_LOADED", module.name, false)
+	end
+	for _, module in ipairs(H.modules) do
+		if not module.onDemand and not (Mock.world.addons and Mock.world.addons[module.name] == false) then H.loadModule(module) end
 	end
 	Mock.player.loggedIn = true
 	Mock.Fire("PLAYER_LOGIN")

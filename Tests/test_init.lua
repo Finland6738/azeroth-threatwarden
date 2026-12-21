@@ -67,7 +67,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/Report.lua", "AzerothThreatwarden/Data/AggroLoss.lua",
 			"AzerothThreatwarden/Data/Timeline.lua", "AzerothThreatwarden/Data/Metrics.lua", "AzerothThreatwarden/Data/Compare.lua",
 			"AzerothThreatwarden/Data/Export.lua",
-			"AzerothThreatwarden/Data/Replay.lua", "AzerothThreatwarden/Data/FeatureToggles.lua",
+			"AzerothThreatwarden/Data/Replay.lua", "AzerothThreatwarden/Data/FeatureToggles.lua", "AzerothThreatwarden/Data/WhatsNew.lua",
 			"AzerothThreatwarden/UI/Assets.lua", "AzerothThreatwarden/UI/Theme.lua",
 			"AzerothThreatwarden/UI/Motion.lua", "AzerothThreatwarden/UI/Widgets/Core.lua",
 			"AzerothThreatwarden/UI/Widgets/Controls.lua", "AzerothThreatwarden/UI/Widgets/ThinBar.lua",
@@ -244,9 +244,9 @@ describe("JoinModule and the switch of a module (ADR 0026, SPEC-11 §3.4)", func
 		truthy(join(3) == Mock.ns)
 	end)
 
-	it("knows one module with a switch, Vigilwarden", function()
+	it("knows two modules with a switch, Vigilwarden and the What's new popup", function()
 		Mock.ns.MODULE_SWITCH[FOLDER] = nil
-		deepEq(Mock.ns.MODULE_SWITCH, { AzerothThreatwarden_Vigilwarden = "vigilwarden" })
+		deepEq(Mock.ns.MODULE_SWITCH, { AzerothThreatwarden_Vigilwarden = "vigilwarden", AzerothThreatwarden_News = "news" })
 	end)
 end)
 

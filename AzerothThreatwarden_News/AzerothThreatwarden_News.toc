@@ -1,0 +1,44 @@
+## Interface: 16001
+## Title: Azeroth Threatwarden: News
+## Notes: What is new in Azeroth Threatwarden, shown once after an update. The addon loads it only then. Untick it to never see it.
+## Notes-itIT: Le novità di Azeroth Threatwarden, mostrate una volta dopo un aggiornamento. L'addon le carica solo allora. Togli la spunta per non vederle mai.
+## Notes-deDE: Die Neuigkeiten von Azeroth Threatwarden, einmal nach einem Update gezeigt. Das Addon lädt sie nur dann. Entferne den Haken, um sie nie zu sehen.
+## Notes-frFR: Les nouveautés d'Azeroth Threatwarden, montrées une fois après une mise à jour. L'addon ne les charge qu'à ce moment. Décoche-le pour ne jamais les voir.
+## Notes-esES: Las novedades de Azeroth Threatwarden, mostradas una vez tras una actualización. El addon solo las carga entonces. Desmárcalo para no verlas nunca.
+## Notes-esMX: Las novedades de Azeroth Threatwarden, mostradas una vez tras una actualización. El addon solo las carga entonces. Desmárcalo para no verlas nunca.
+## Notes-ptBR: As novidades do Azeroth Threatwarden, mostradas uma vez após uma atualização. O addon só as carrega nessa hora. Desmarque para nunca vê-las.
+## Notes-ruRU: Новости Azeroth Threatwarden, показываются один раз после обновления. Аддон загружает их только тогда. Сними отметку, чтобы никогда их не видеть.
+## Notes-ukUA: Новини Azeroth Threatwarden, показуються один раз після оновлення. Аддон завантажує їх лише тоді. Зніми позначку, щоб ніколи їх не бачити.
+## Notes-elGR: Τα νέα του Azeroth Threatwarden, μία φορά μετά από κάθε ενημέρωση. Το addon τα φορτώνει μόνο τότε. Ξετσέκαρέ το για να μην τα βλέπεις ποτέ.
+## Notes-viVN: Những điểm mới của Azeroth Threatwarden, hiện một lần sau khi cập nhật. Addon chỉ tải vào lúc đó. Bỏ chọn để không bao giờ thấy.
+## Notes-idID: Hal baru di Azeroth Threatwarden, ditampilkan sekali setelah pembaruan. Addon hanya memuatnya saat itu. Hapus centangnya agar tidak pernah muncul.
+## Notes-zhCN: Azeroth Threatwarden 的更新内容，每次更新后显示一次，插件只在那时加载它。取消勾选即可永不显示。
+## Notes-zhTW: Azeroth Threatwarden 的更新內容，每次更新後顯示一次，插件只在那時載入它。取消勾選即可永不顯示。
+## Notes-koKR: Azeroth Threatwarden의 새로운 소식. 업데이트 후 한 번만 표시되며 애드온은 그때만 불러옵니다. 체크를 해제하면 표시되지 않습니다.
+## Notes-jaJP: Azeroth Threatwarden の新着情報。更新後に一度だけ表示され、アドオンはそのときだけ読み込みます。チェックを外すと表示されません。
+## Notes-plPL: Nowości w Azeroth Threatwarden, pokazywane raz po aktualizacji. Addon wczytuje je tylko wtedy. Odznacz go, aby nigdy ich nie widzieć.
+## Notes-csCZ: Novinky v Azeroth Threatwarden, ukázané jednou po aktualizaci. Addon je načte jen tehdy. Odškrtni ho, pokud je nikdy nechceš vidět.
+## Notes-roRO: Noutățile din Azeroth Threatwarden, arătate o dată după o actualizare. Addonul le încarcă doar atunci. Debifează-l ca să nu le vezi niciodată.
+## Notes-huHU: Az Azeroth Threatwarden újdonságai, frissítés után egyszer jelennek meg. Az addon csak akkor tölti be őket. Vedd ki a pipát, ha sosem kéred őket.
+## Notes-trTR: Azeroth Threatwarden'daki yenilikler, güncellemeden sonra bir kez gösterilir. Eklenti onları yalnızca o zaman yükler. Hiç görmemek için işaretini kaldır.
+## Notes-nlNL: Het nieuws van Azeroth Threatwarden, één keer getoond na een update. De addon laadt het alleen dan. Vink het uit om het nooit te zien.
+## Notes-svSE: Nyheterna i Azeroth Threatwarden, visas en gång efter en uppdatering. Addonet laddar dem bara då. Avmarkera det för att aldrig se dem.
+## Notes-daDK: Nyhederne i Azeroth Threatwarden, vist én gang efter en opdatering. Addonet indlæser dem kun da. Fjern fluebenet for aldrig at se dem.
+## Notes-nbNO: Nyhetene i Azeroth Threatwarden, vist én gang etter en oppdatering. Addonet laster dem bare da. Fjern avkrysningen for å aldri se dem.
+## Notes-fiFI: Azeroth Threatwardenin uutuudet, näytetään kerran päivityksen jälkeen. Lisäosa lataa ne vain silloin. Poista valinta, jos et halua nähdä niitä.
+## Author: Finland6738
+## Version: @project-version@
+## Dependencies: AzerothThreatwarden
+## LoadOnDemand: 1
+## X-News-Latest: none
+## IconTexture: Interface\AddOns\AzerothThreatwarden\Media\logo_64
+## X-Website: https://github.com/Finland6738/azeroth-threatwarden
+## X-Credits: Created and designed by Finland. Made with the Italian guild NEBULA.
+## X-License: GPL-3.0
+# The What's new popup of Azeroth Threatwarden (SPEC-13, ADR 0036): the game does not load it at the login, the core does
+# when there is something to show or when the player asks. The core reads Version and X-News-Latest (the newest version that
+# has something to say, or none) without loading it. No SavedVariables: what was seen is the core's `newsSeen`.
+
+Module.lua
+Data\Offer.lua
+UI\News.lua

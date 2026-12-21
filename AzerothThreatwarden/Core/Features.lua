@@ -125,6 +125,10 @@
 --                    which the player's never write: a function off here is *not available in this version* there. Off,
 --                    the keys settings.features.* exist and do not count, no section of /atw debug is made and everything
 --                    is as in v0.22.0   M23.2 (its page M23.3); M23.R, on since v0.23.0 (SPEC-09 Q151)
+--   news             the What's new popup (SPEC-13, ADR 0036): Data/WhatsNew.lua asks at the login whether there is
+--                    something to show and loads the folder AzerothThreatwarden_News, which joins only while this is on. It
+--                    also needs the player's own switch (settings.features.news, on); off, nothing is asked, read or written, no tick
+--                    starts and there is no section of /atw debug; the keys exist anyway   M25.3; M25.R
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -168,6 +172,7 @@ local Features = {
 	ccannounce = true,
 	poolalert = true,
 	featuretoggles = true,
+	news = false,
 }
 ns.Features, ns.modules.Features = Features, Features
 

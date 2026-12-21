@@ -2275,7 +2275,7 @@ end)
 describe("the keys of the functions (M23.2, SPEC-02 §3.26, ADR 0034)", function()
 	local ALL = "account.settings.features"
 	local IDS = { "aggroLost", "analytics", "coachFlee", "coachPet", "export", "monitor", "plateThreat", "replay", "reports",
-		"signals", "timeToPull", "timeline" }
+		"signals", "timeToPull", "timeline", "news" }   -- `news` since M25.3 (SPEC-02 §3.27)
 	local IN_PROFILES = { "coachFlee", "coachPet", "signals", "timeToPull" }
 	local function all(ids, value)
 		local out = {}
@@ -2293,7 +2293,7 @@ describe("the keys of the functions (M23.2, SPEC-02 §3.26, ADR 0034)", function
 		end)
 	end
 
-	it("give a new installation the twelve, on, with the switch off too, and no new schema", function()
+	it("give a new installation all of them, on, with the switch off too, and no new schema", function()
 		boot(function(M) M.features = { featuretoggles = false } end)
 		eq(Mock.ns.Features.On("featuretoggles"), false)
 		eq(C().SCHEMAS.account, 9, "a schema 10 would make a return to v0.22.0 read-only")
@@ -2417,6 +2417,73 @@ describe("the keys of the functions (M23.2, SPEC-02 §3.26, ADR 0034)", function
 		saved({ schema = 10, settings = { features = { replay = "later" } } })
 		truthy(C():IsReadOnly("account"))
 		eq(AzerothThreatwardenDB.settings.features.replay, "later")
+	end)
+end)
+
+describe("the version of the news (M25.3, SPEC-13 §4.1, SPEC-02 §3.27)", function()
+	local SEEN = "account.newsSeen"
+	local function saved(account)
+		boot(function(M) M.saved = { AzerothThreatwardenDB = account } end)
+	end
+
+	it("is not known in a new installation and in data without it, with no new schema and outside the settings", function()
+		eq(C():Get(SEEN), "")
+		eq(C().SCHEMAS.account, 9)
+		isNil(AzerothThreatwardenDB.settings.newsSeen)
+		falsy(C().PROFILE_PATHS["account.settings.features.news"], "the same for every role")
+		for _, from in ipairs({ 9, 8, 7 }) do
+			saved({ schema = from, settings = { theme = "warden" } })
+			for round = 1, 2 do
+				eq(AzerothThreatwardenDB.newsSeen, "", from .. " " .. round)
+				eq(AzerothThreatwardenDB.settings.features.news, true)
+				eq(AzerothThreatwardenDB.settings.theme, "warden")
+				eq(AzerothThreatwardenDB.schema, 9)
+				eq(#C().issues, 0, issues())
+				falsy(C():IsReadOnly())
+				Mock.Reload()
+			end
+		end
+	end)
+
+	it("keeps what was saved, in data of the schemas 9, 8 and 7, through two loads", function()
+		for _, from in ipairs({ 9, 8, 7 }) do
+			saved({ schema = from, newsSeen = "0.23.1", settings = { features = { news = false } } })
+			for _ = 1, 2 do
+				eq(C():Get(SEEN), "0.23.1", from)
+				eq(C():Get("account.settings.features.news"), false)
+				eq(#C().issues, 0, issues())
+				Mock.Reload()
+			end
+		end
+	end)
+
+	it("takes a version or nothing; anything else goes back to not known and is said", function()
+		for _, bad in ipairs({ "v0.24.0", "0.24", "0.24.0-rc.1", "latest", 24, true, { "0.24.0" } }) do
+			falsy(C():Set(SEEN, bad), tostring(bad))
+			saved({ schema = 9, newsSeen = bad })
+			eq(C():Get(SEEN), "", tostring(bad))
+			contains(issues(), SEEN .. ": reset")
+		end
+		truthy(C():Set(SEEN, "0.24.0"))
+		truthy(C():Set(SEEN, ""))
+	end)
+
+	it("is not touched by Reset settings, nor by a change of profile", function()
+		boot(function(M) M.features = { profiles = true } end)
+		truthy(C():Set(SEEN, "0.24.0"))
+		truthy(C():Set("account.settings.features.news", false))
+		truthy(Mock.ns.Profiles.Switch("tank"))
+		eq(C():Get(SEEN), "0.24.0")
+		eq(C():Get("account.settings.features.news"), false, "not in the profiles")
+		truthy(C():ResetSettings())
+		eq(C():Get(SEEN), "0.24.0", "or the popup would come back")
+		eq(C():Get("account.settings.features.news"), true)
+	end)
+
+	it("of a newer schema stays as it is and is not written", function()
+		saved({ schema = 10, newsSeen = "0.30.0" })
+		falsy(C():Set(SEEN, "0.24.0"))
+		eq(AzerothThreatwardenDB.newsSeen, "0.30.0")
 	end)
 end)
 

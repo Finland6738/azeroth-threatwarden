@@ -15,7 +15,8 @@ bad TOC).
 What it does (ADR 0010): reads AzerothThreatwarden.toc, follows every embeds.xml / Include / Script, loads the mock
 client (Tests/mock/*.lua), then the files of the addon in TOC order exactly like the client (each file gets the addon
 name and one private table), restores the SavedVariables and fires ADDON_LOADED; then each module of MODULES the same
-way (its own TOC, name and private table, then its ADDON_LOADED; ADR 0026, a test can leave one out with Mock.addons);
+way (its own TOC, name and private table, then its ADDON_LOADED; ADR 0026, a test can leave one out with Mock.addons), but
+those with ## LoadOnDemand: 1, which wait for C_AddOns.LoadAddOn as in the client (ADR 0036, Tests/mock/41_addons.lua);
 then PLAYER_LOGIN / PLAYER_ENTERING_WORLD, and runs every Tests/test_*.lua, each test on a freshly built client. The Ace3, LibDataBroker and LibDBIcon libraries
 are the real ones from AzerothThreatwarden/Libs/ (tools/fetch_libs.py downloads them; this script runs it when they are
 missing). Last, Tests/new_locale.py checks in a temporary copy that a new language is one file and one TOC line
@@ -33,7 +34,7 @@ ROOT = os.path.dirname(HERE)
 ADDON_NAME = "AzerothThreatwarden"
 ADDON_DIR = os.path.join(ROOT, ADDON_NAME)
 # The modules of the project (ADR 0026): addons in their own folder next to the core, loaded after it.
-MODULES = ["AzerothThreatwarden_Plateswarden", "AzerothThreatwarden_Vigilwarden"]
+MODULES = ["AzerothThreatwarden_Plateswarden", "AzerothThreatwarden_Vigilwarden", "AzerothThreatwarden_News"]
 LUPA_PINNED = "2.8"
 # The Forever API dump is optional: with it the mock rejects event names the client does not have (ADR 0002).
 API_DUMP = os.environ.get("AZTW_API_DUMP") or os.path.join(os.path.dirname(ROOT), "WoW-Addons", "docs", "api.json")
@@ -185,7 +186,7 @@ def main(argv):
         missing += module_missing
         if module_fields.get("Dependencies", "").strip() != ADDON_NAME:
             die(f"{name}/{name}.toc: ## Dependencies must be {ADDON_NAME}")
-        modules.append((name, module_plan))
+        modules.append((name, module_plan, module_fields))
     if missing:
         die("Files listed by the TOC or embeds.xml are missing:\n  " + "\n  ".join(rel(m) for m in missing))
 
@@ -227,8 +228,10 @@ def main(argv):
         b"tocFields": lua.table_from({b(k): b(v) for k, v in fields.items()}),
         b"savedVars": lua.table_from([b(v) for v in saved_vars]),
         b"plan": plan_table(plan),
-        b"modules": lua.table_from([lua.table_from({b"name": b(name), b"plan": plan_table(module_plan)})
-                                    for name, module_plan in modules]),
+        b"modules": lua.table_from([lua.table_from({b"name": b(name), b"plan": plan_table(module_plan),
+                                                    b"onDemand": module_fields.get("LoadOnDemand") == "1",
+                                                    b"tocFields": lua.table_from({b(k): b(v) for k, v in module_fields.items()})})
+                                    for name, module_plan, module_fields in modules]),
         b"mockFiles": file_table(mock_files),
         b"testFiles": file_table(test_files),
         b"events": lua.table_from({b(e): True for e in events}) if events else None,
@@ -243,7 +246,7 @@ def main(argv):
     compile_chunk = lua.eval(b"function(src, name) local c, e = loadstring(src, name); if not c then error(e) end; return c end")
     chunk = compile_chunk(read_file(b(os.path.join(HERE, "lib", "harness.lua"))), b"@Tests/lib/harness.lua")
     H = chunk(cfg)
-    plan_size = len(plan) + sum(len(p) for _, p in modules)
+    plan_size = len(plan) + sum(len(p) for _, p, _ in modules)
     print(f"Azeroth Threatwarden offline tests: {plan_size} addon and library files ({len(modules)} module"
           f"{'' if len(modules) == 1 else 's'}), {len(mock_files)} mock files"
           + (", long scenarios included" if long_runs else "")

@@ -33,7 +33,7 @@ SUITES = ("test_partial_locale", "test_locales", "test_language", "test_config",
 
 
 def build(root, copy, addon):
-    for folder in (addon, addon + "_Plateswarden", addon + "_Vigilwarden", "Tests", "tools"):   # with the modules
+    for folder in (addon, addon + "_Plateswarden", addon + "_Vigilwarden", addon + "_News", "Tests", "tools"):   # with the modules
         shutil.copytree(os.path.join(root, folder), os.path.join(copy, folder),
                         ignore=shutil.ignore_patterns("__pycache__"))
     for name in (".pkgmeta",):

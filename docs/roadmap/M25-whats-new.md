@@ -12,7 +12,7 @@ loads only when there is something to show
 window, and a login with nothing to show loads nothing and leaves nothing running; the addon stays within 5 400 KB after loading; no
 release can be prepared without its entry in every language. No budget is raised.
 
-*State (2026-12-20): specified (M25.1). Nothing is built.*
+*State (2026-12-21): specified (M25.1); M25.2 and M25.3 built, the switch `news` off, the folder not in the package.*
 
 > **No release date and no version yet.** Whether M25 comes before or after `v1.0.0` is the owner's to decide
 > ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md), proposed: before, in a version of its own after
@@ -76,8 +76,12 @@ change `Core/Compat.lua`.
   `.pkgmeta`, `HELD`, `tools/check_package.py`, `tools/check_addon.py`, `tools/install_addon.py`, `Tests/run_tests.py`, the long tests'
   workflow; `LoadOnDemand`, `LoadAddOn` and the metadata in the mock client.
 - Done when:
-  - [ ] Each row of SPEC-13 §3.1, §3.2, §4.2 and §6.3 gives its answer; a login with nothing to show loads nothing and leaves no frame,
+  - [x] Each row of SPEC-13 §3.1, §3.2, §4.2 and §6.3 gives its answer; a login with nothing to show loads nothing and leaves no frame,
     event, tick or listener; never twice for a version; the costs of §7 hold.
+- *Done (2026-12-21):* `Data/WhatsNew.lua` in the core and the folder with `Module.lua`, `Data/Offer.lua` (what an opening offers) and a view
+  that answers *not on the screen* until M25.5, so no version can be taken as seen by mistake. A folder that does not say
+  `X-News-Latest` is *not known*: nothing is written. Costs: at most 2 700 instructions at the login, 1 700 and 0 bytes a tick. Memory
+  after loading 5 238 → 5 241 KB: about 27 KB more, nearly all given back by the catalogue of `Core/Compat.lua`.
 - Tests: SPEC-13 §9, row M25.3.
 - Real client: `/atw debug`, *News*: the version of the folder read before it loads; what the game answers with the folder
   unticked; the reasons to wait near a merchant, at the mailbox, with the map open, in a dungeon.

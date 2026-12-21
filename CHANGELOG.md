@@ -44,6 +44,15 @@ All notable changes to this project are documented here. The format follows
   with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+- M25.3: **the part of the What's new popup that decides, and its folder loaded on demand**, behind the new `news` switch (**off**;
+  nothing is shown yet, the texts are M25.4 and the window M25.5). At the login `Data/WhatsNew.lua` asks seven questions, and the first *no* ends
+  it with no frame, event, listener or tick left; with something to show it waits for a quiet moment (no fight, instance, film,
+  hidden interface, window of the game or of the addon, demo; ten seconds after the login, five minutes at most), then loads
+  `AzerothThreatwarden_News`, a fourth folder that the game does not load by itself, and opens it in the next frame. The version
+  is remembered for the account (`newsSeen`) only once the window is on the screen; a folder that is unticked, missing or of
+  another version is left alone, with the reason in `/atw debug`, *News*. The addon never changes the AddOns list. The folder is
+  not in the release package (`HELD`). The catalogue of `Core/Compat.lua` got lighter: 5 238 → 5 241 KB after loading with all of
+  this. The mock client learned folders loaded on demand, their metadata and the game's windows. Not verified in the game.
 
 ### Documentation
 
