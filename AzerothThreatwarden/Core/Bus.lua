@@ -66,6 +66,8 @@
 --                                   moved, or locked again (the card's button says it)
 --   POOL_ALERT_CHANGED(state, school, hits)  Data/PoolWatch.lua (M24.5, `poolalert` switch, SPEC-12 §2.3): "up", "calm" or
 --                                   nil, a school word, at most 6 hits (nil: nil, nil, 0); never an amount or a name.
+--   LEVEL_COLOURS_CHANGED()         Data/LevelColour.lua (fix `level-colours`, SPEC-11 §6.3): the player's level or the limit
+--                                   below which a mob is grey was read and is another: the plates colour the levels again.
 --   PROXIMITY_UPDATED(count, worst, reason)   Data/Proximity.lua (M21.4, `proximity` switch, SPEC-11 §6.4, §13.2): the rows
 --                                   changed (at most once a step), or why nothing is read; how many rows, the first row's
 --                                   state ("may", "careful", "far", "unknown", nil without a row) and Proximity.Reason():

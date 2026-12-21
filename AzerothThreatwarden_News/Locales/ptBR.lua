@@ -31,6 +31,8 @@ News.Register("ptBR", {
 	N0_24_0_GROUPPLACE_L = "Agora na barra de recursos; ou abaixo, ou no canto superior direito.",
 	N0_24_0_PLATESCALE_T = "Tamanho livre das placas",
 	N0_24_0_PLATESCALE_L = "Da metade ao dobro, no cartão Plateswarden.",
+	N0_24_0_LEVELS_T = "Níveis dos inimigos coloridos, como no WoW",
+	N0_24_0_LEVELS_L = "Cinza, verde, amarelo, laranja, vermelho e roxo no topo.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "As atualizações voltaram a funcionar",

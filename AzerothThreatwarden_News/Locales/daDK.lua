@@ -31,6 +31,8 @@ News.Register("daDK", {
 	N0_24_0_GROUPPLACE_L = "Nu i ressourcebjælken, eller under rammen eller øverst til højre.",
 	N0_24_0_PLATESCALE_T = "Fri størrelse til navneplader",
 	N0_24_0_PLATESCALE_L = "Fra det halve til det dobbelte, på kortet Plateswarden.",
+	N0_24_0_LEVELS_T = "Fjenders niveau i farver som i WoW",
+	N0_24_0_LEVELS_L = "Grå, grøn, gul, orange, rød og øverst lilla.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Liveopdateringer virker igen",

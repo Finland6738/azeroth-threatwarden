@@ -31,6 +31,8 @@ News.Register("nbNO", {
 	N0_24_0_GROUPPLACE_L = "Nå i ressursstolpen, eller under rammen eller øverst til høyre.",
 	N0_24_0_PLATESCALE_T = "Fri størrelse på navneplater",
 	N0_24_0_PLATESCALE_L = "Fra det halve til det doble, på kortet Plateswarden.",
+	N0_24_0_LEVELS_T = "Fiendenes nivå i farger som i WoW",
+	N0_24_0_LEVELS_L = "Grå, grønn, gul, oransje, rød og øverst lilla.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Direkteoppdateringene virker igjen",

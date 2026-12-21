@@ -31,6 +31,8 @@ News.Register("roRO", {
 	N0_24_0_GROUPPLACE_L = "Acum în bara de resurse; sau dedesubt, sau sus în dreapta.",
 	N0_24_0_PLATESCALE_T = "Mărime liberă a barelor",
 	N0_24_0_PLATESCALE_L = "De la jumătate la dublu, în cardul Plateswarden.",
+	N0_24_0_LEVELS_T = "Nivelurile inamicilor în culori, ca în WoW",
+	N0_24_0_LEVELS_L = "Gri, verde, galben, portocaliu, roșu și violet în vârf.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Actualizările live merg din nou",

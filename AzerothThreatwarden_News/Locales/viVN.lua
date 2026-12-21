@@ -31,6 +31,8 @@ News.Register("viVN", {
 	N0_24_0_GROUPPLACE_L = "Giờ nằm trong thanh tài nguyên; hoặc bên dưới, hoặc phía trên bên phải.",
 	N0_24_0_PLATESCALE_T = "Kích thước tự do của thanh tên",
 	N0_24_0_PLATESCALE_L = "Từ một nửa đến gấp đôi, trong thẻ Plateswarden.",
+	N0_24_0_LEVELS_T = "Cấp độ kẻ địch có màu như trong WoW",
+	N0_24_0_LEVELS_L = "Xám, xanh lá, vàng, cam, đỏ và trên cùng là tím.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Cập nhật trực tiếp chạy lại",

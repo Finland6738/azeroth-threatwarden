@@ -69,7 +69,7 @@ up to five hostile enemies, the closest to pulling first:
 
 | In a row | What it is |
 |---|---|
-| the name and level | the name in the difficulty colour (red, orange, yellow, green, grey), `+` for an elite, `??` when the game hides the level |
+| the name and level | the name in the difficulty colour, as WoW has it (purple, red, orange, yellow, green, grey; purple is seven levels above you or more, and `??`), `+` for an elite, `??` when the game hides the level |
 | the state, a word and a shape | *Far*, *Careful* (less than 5 yards to spare), *May pull* (the distance band reaches into the estimated radius) or *Unknown* |
 | the distance | a **band** such as *21–25 yd*, from the game's yes-or-no range answers (*detected*), or *distance unknown* |
 | the radius | *aggro ~21 yd, estimated*: the classic formula on the two levels, 20 yards plus the difference, from 5 to 45, plus your correction |

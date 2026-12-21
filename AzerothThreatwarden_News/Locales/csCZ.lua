@@ -31,6 +31,8 @@ News.Register("csCZ", {
 	N0_24_0_GROUPPLACE_L = "Teď v liště zdroje; nebo pod rámečkem, či vpravo nahoře.",
 	N0_24_0_PLATESCALE_T = "Volná velikost ukazatelů",
 	N0_24_0_PLATESCALE_L = "Od poloviny po dvojnásobek, v kartě Plateswarden.",
+	N0_24_0_LEVELS_T = "Úrovně nepřátel v barvě jako ve WoW",
+	N0_24_0_LEVELS_L = "Šedá, zelená, žlutá, oranžová, červená a nahoře fialová.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Průběžné aktualizace zase fungují",

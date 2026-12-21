@@ -31,6 +31,8 @@ News.Register("plPL", {
 	N0_24_0_GROUPPLACE_L = "Teraz w pasku zasobu; albo pod ramką, albo u góry po prawej.",
 	N0_24_0_PLATESCALE_T = "Dowolny rozmiar pasków",
 	N0_24_0_PLATESCALE_L = "Od połowy do dwukrotności, na karcie Plateswarden.",
+	N0_24_0_LEVELS_T = "Poziomy wrogów w kolorach jak w WoW",
+	N0_24_0_LEVELS_L = "Szary, zielony, żółty, pomarańczowy, czerwony i na szczycie fiolet.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Odświeżanie znów działa",

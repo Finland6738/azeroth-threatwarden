@@ -31,6 +31,8 @@ News.Register("frFR", {
 	N0_24_0_GROUPPLACE_L = "Maintenant dans la barre de ressource, ou dessous, ou en haut à droite.",
 	N0_24_0_PLATESCALE_T = "Taille libre des barres de nom",
 	N0_24_0_PLATESCALE_L = "De la moitié au double, dans la carte Plateswarden.",
+	N0_24_0_LEVELS_T = "Niveaux des ennemis en couleur, comme dans WoW",
+	N0_24_0_LEVELS_L = "Gris, vert, jaune, orange, rouge et violet au sommet.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Les mises à jour refonctionnent",

@@ -67,8 +67,8 @@ describe("the estimate, pure (SPEC-11 §6.2, §6.3; SPEC-09 Q132)", function()
 	end)
 
 	it("the difficulty: from the levels, grey only past the limit the game gives", function()
-		local cases = { { 65, "red" }, { 64, "orange" }, { 63, "orange" }, { 62, "yellow" }, { 58, "yellow" }, { 57, "green" },
-			{ 52, "green" }, { 51, "grey" }, { -1, "red" } }
+		local cases = { { 70, "purple" }, { 67, "purple" }, { 66, "red" }, { 65, "red" }, { 64, "orange" }, { 63, "orange" },
+			{ 62, "yellow" }, { 58, "yellow" }, { 57, "green" }, { 52, "green" }, { 51, "grey" }, { -1, "purple" } }
 		for _, c in ipairs(cases) do eq(PX().Difficulty(c[1], 60, 8), c[2], c[1]) end
 		eq(PX().Difficulty(10, 60, false), "green", "the limit is not known")
 		eq(PX().Difficulty(58, 60, 0), "yellow", "never grey above a low level")
@@ -259,15 +259,15 @@ describe("a row (SPEC-11 §6.2-§6.4)", function()
 		eq(state(), "may", "both: none")
 	end)
 
-	it("a hidden level is 45 yards and red, also without the player's level", function()
+	it("a hidden level is 45 yards and purple, also without the player's level", function()
 		mob("boss", 46, { level = -1 })
 		show(1, "boss")
 		start()
 		Mock.Advance(0.4)
-		deepEq({ row(1).radius, row(1).diff, row(1).state, row(1).level }, { 45, "red", "may", -1 })
+		deepEq({ row(1).radius, row(1).diff, row(1).state, row(1).level }, { 45, "purple", "may", -1 })
 		Mock.plates.Answer("player", "level", "secret")
 		Mock.Advance(0.2)
-		deepEq({ row(1).radius, row(1).diff, row(1).own }, { 45, "red", false })
+		deepEq({ row(1).radius, row(1).diff, row(1).own }, { 45, "purple", false })
 	end)
 
 	it("without a level of the mob or of the player the radius and the state are unknown, with the reason and no step", function()

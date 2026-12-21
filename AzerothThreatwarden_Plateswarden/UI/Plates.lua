@@ -53,6 +53,7 @@ ns.PlateFrames, ns.modules.PlateFrames = PlateFrames, PlateFrames
 
 local Compat, Registry, Parts, Badges, Call = ns.Compat, ns.Plates, ns.PlateParts, ns.PlateBadges, ns.PlateCall
 local Near = ns.NearMark
+local LevelColour = ns.LevelColour
 local CPlates = Compat.Plates
 local type, pairs, floor = type, pairs, math.floor
 
@@ -473,6 +474,7 @@ local function activate()
 	if ns.Diagnostics then ns.Diagnostics.WatchActions(true, "plates") end
 	local running = Registry.running   -- another consumer (the cast watch, the pre-aggro hint): no sweep below
 	Registry.WantCasts(castOn())    -- registered with the display events below
+	LevelColour.Want("plates", true)   -- the two level events, only while the plates are on
 	Registry.Want("plates", true)   -- the sweep: a PLATE_ADDED for each plate already on screen
 	if not Registry.Wanted("plates") then   -- refused (the switch): nothing is on
 		PlateFrames.active = false
@@ -488,6 +490,7 @@ local function deactivate()
 	Registry.frameCreated = nil
 	Registry.WantCasts(false)
 	Registry.Want("plates", false)
+	LevelColour.Want("plates", false)
 	if PlateFrames.embedded then
 		PlateFrames:UnregisterEvent("PLAYER_LOGOUT")
 		PlateFrames:UnregisterEvent("ADDON_LOADED")
@@ -586,6 +589,8 @@ if ns.Bus then
 		Parts.Repaint()
 		repaint()
 	end)
+	-- the player's level changed (or was read at last): the numbers of the levels are coloured again
+	Bus.On("LEVEL_COLOURS_CHANGED", repaint)
 	-- a new screen size or UI scale: a pixel is another length, so the hairlines are drawn again
 	Bus.On("DISPLAY_CHANGED", function()
 		Parts.ForgetDisplay()

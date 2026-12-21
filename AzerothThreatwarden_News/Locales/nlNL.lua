@@ -31,6 +31,8 @@ News.Register("nlNL", {
 	N0_24_0_GROUPPLACE_L = "Nu in de hulpbronbalk; of eronder, of rechtsboven.",
 	N0_24_0_PLATESCALE_T = "Vrije grootte van naambalken",
 	N0_24_0_PLATESCALE_L = "Van half tot dubbel, op de kaart Plateswarden.",
+	N0_24_0_LEVELS_T = "Vijandniveaus in kleur, zoals in WoW",
+	N0_24_0_LEVELS_L = "Grijs, groen, geel, oranje, rood en bovenaan paars.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Live-updates werken weer",

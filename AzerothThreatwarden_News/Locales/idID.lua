@@ -31,6 +31,8 @@ News.Register("idID", {
 	N0_24_0_GROUPPLACE_L = "Kini di bilah sumber daya; atau di bawah, atau kanan atas.",
 	N0_24_0_PLATESCALE_T = "Ukuran bebas papan nama",
 	N0_24_0_PLATESCALE_L = "Dari setengah hingga dua kali lipat, di kartu Plateswarden.",
+	N0_24_0_LEVELS_T = "Level musuh berwarna seperti di WoW",
+	N0_24_0_LEVELS_L = "Abu-abu, hijau, kuning, oranye, merah, dan ungu di puncak.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Pembaruan langsung jalan lagi",

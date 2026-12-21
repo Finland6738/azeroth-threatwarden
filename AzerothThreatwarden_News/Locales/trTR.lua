@@ -31,6 +31,8 @@ News.Register("trTR", {
 	N0_24_0_GROUPPLACE_L = "Artık kaynak çubuğunda; ya da altta ya da sağ üstte.",
 	N0_24_0_PLATESCALE_T = "Serbest isim çubuğu boyutu",
 	N0_24_0_PLATESCALE_L = "Yarıdan iki katına, Plateswarden kartında.",
+	N0_24_0_LEVELS_T = "Düşman seviyeleri WoW gibi renkli",
+	N0_24_0_LEVELS_L = "Gri, yeşil, sarı, turuncu, kırmızı ve en üstte mor.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Canlı güncellemeler yine çalışıyor",

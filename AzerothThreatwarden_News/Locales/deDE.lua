@@ -31,6 +31,8 @@ News.Register("deDE", {
 	N0_24_0_GROUPPLACE_L = "Jetzt in der Ressourcenleiste; oder darunter oder oben rechts.",
 	N0_24_0_PLATESCALE_T = "Freie Größe der Namensplaketten",
 	N0_24_0_PLATESCALE_L = "Von halb bis doppelt, auf der Karte Plateswarden.",
+	N0_24_0_LEVELS_T = "Gegnerstufen in Farbe wie in WoW",
+	N0_24_0_LEVELS_L = "Grau, Grün, Gelb, Orange, Rot und ganz oben Lila.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Live-Updates funktionieren wieder",

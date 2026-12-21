@@ -37,6 +37,7 @@ ns.PlateParts, ns.modules.PlateParts = Parts, Parts
 local Compat, Registry, Theme, Assets = ns.Compat, ns.Plates, ns.Theme, ns.Assets
 local CPlates, Unit = Compat.Plates, Compat.Unit
 local Data = ns.PlateThreat
+local LevelColour = ns.LevelColour
 local L = ns.L
 local type, tostring = type, tostring
 
@@ -456,6 +457,13 @@ local function level(p, unit)
 		end
 	end
 	setText(p.level, p.levelHalo, shown)
+	-- the colour of its difficulty (fix `level-colours`, §7.1): `text-2` when the player's own level is not known; the
+	-- tokens are the panel's, in the theme's own variant (Aurora's are the dark inks, on the halo in its `bg`)
+	local token = LevelColour.Token(value)
+	if p.levelToken ~= token then
+		p.levelToken = token
+		Theme.Text(p.level, token)
+	end
 	if p.levelShown ~= true then
 		p.levelShown = true
 		setShown(p.level, p.levelHalo, true)

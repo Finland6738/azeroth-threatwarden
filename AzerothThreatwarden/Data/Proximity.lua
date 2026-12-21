@@ -40,7 +40,7 @@
 -- A row (one per token, reused): { unit, state, judged (before the guard), base, lo, hi, why, spells, items, interacts,
 -- radius, radiusWhy, margin, level, own, diff, classification, boss, at }. A field without a value is false, never nil. `why`
 -- is the reason of the band ("secret", "missing", "no-answer", "combat", "off", and "stale" for a row not read again in STALE seconds), `level` is
--- -1 for "??", `diff` the difficulty ("red", "orange", "yellow", "green", "grey"). Never a name or a GUID: the view asks
+-- -1 for "??", `diff` the difficulty ("purple", "red", "orange", "yellow", "green", "grey"). Never a name or a GUID: the view asks
 -- the name with the token when it draws.
 --
 -- Order: "may", "careful", "far", "unknown"; then the smallest margin; then the plate's number.
@@ -79,7 +79,7 @@ Proximity.HOLD = 1        -- seconds the mark keeps its mob before another of th
 Proximity.STALE = 1.5     -- seconds: an older row is unknown
 Proximity.RADIUS = { base = 20, min = 5, max = 45, unknown = 45, least = 1 }
 Proximity.STEPS = { low = -1, elite = 1 }
-Proximity.DIFFICULTY = { red = 5, orange = 3, low = -3 }   -- mob level - player level
+Proximity.DIFFICULTY = { purple = 7, red = 5, orange = 3, low = -3 }   -- mob level - player level
 Proximity.ROWS = 5        -- rows of the panel (SPEC-11 §6.5)
 Proximity.REST = { still = 10, sound = 5 }   -- seconds (SPEC-11 §8, SPEC-09 Q138, Q131)
 Proximity.GHOST = 5       -- yards: the line of a ghost says "may" up to this margin (SPEC-11 §9)
@@ -174,12 +174,14 @@ function Proximity.Radius(level, playerLevel, offset)
 	return yards < R.least and R.least or yards
 end
 
--- The difficulty of a level for the player. `range`: the levels below the player's that still give a reward, false when
+-- The difficulty of a level for the player: purple for "??" and 7 levels above or more, red for 5 and 6 (fix `level-colours`,
+-- SPEC-11 §6.3), as WoW colours a name. `range`: the levels below the player's that still give a reward, false when
 -- the game did not say (then a low mob is green).
 function Proximity.Difficulty(level, playerLevel, range)
 	local D = Proximity.DIFFICULTY
-	if level == -1 then return "red" end
+	if level == -1 then return "purple" end
 	local d = level - playerLevel
+	if d >= D.purple then return "purple" end
 	if d >= D.red then return "red" end
 	if d >= D.orange then return "orange" end
 	if d > D.low then return "yellow" end

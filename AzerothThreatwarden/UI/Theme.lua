@@ -223,9 +223,9 @@ Theme.CALL = Theme.CALL_PALETTES.standard
 -- The colours of Vigilwarden's proximity (SPEC-11 §6.5, M21.5): a state of an estimate and the difficulty of a name.
 -- One table per palette and per kind of theme: `dark` for Nebula and Warden, `light` for Aurora. Far from the state
 -- fills on purpose (an estimate must not look like DANGER); they are texts, at least 4.5:1 on bg and the two rows'
--- surfaces. The difficulty in `redgreen` is Accord's quest scale (be42a07a). `near-ghost` is for the line of a ghost (M21.7). *Far* and *Unknown* use text-2 and text-3.
+-- surfaces. The difficulty in `redgreen` is Accord's quest scale (be42a07a); `diff-purple` (fix `level-colours`, 2026-12-21: three or more levels above red, and "??") is far from `diff-red` and from `near-careful`, the other purple. `near-ghost` is for the line of a ghost (M21.7). *Far* and *Unknown* use text-2 and text-3.
 Theme.NEAR_TOKENS = { "near-careful", "near-may", "near-ghost", "diff-grey", "diff-green", "diff-yellow", "diff-orange",
-	"diff-red" }
+	"diff-red", "diff-purple" }
 local function near(values)
 	local out = {}
 	for i, token in ipairs(Theme.NEAR_TOKENS) do out[token] = hex(values[i]) end
@@ -233,16 +233,16 @@ local function near(values)
 end
 Theme.NEAR_PALETTES = {
 	standard = {
-		dark = near({ "#C7A6FF", "#FF7CC4", "#8FD3FF", "#A3A3A3", "#55C96B", "#F2D64B", "#FF9340", "#FF7068" }),
-		light = near({ "#6B35C9", "#B0106F", "#0B6290", "#5C6670", "#1B7537", "#766000", "#A04400", "#B9222A" }),
+		dark = near({ "#C7A6FF", "#FF7CC4", "#8FD3FF", "#A3A3A3", "#55C96B", "#F2D64B", "#FF9340", "#FF7068", "#CC66FF" }),
+		light = near({ "#6B35C9", "#B0106F", "#0B6290", "#5C6670", "#1B7537", "#766000", "#A04400", "#B9222A", "#8B0F9E" }),
 	},
 	redgreen = {
-		dark = near({ "#95A4F6", "#F5B5CE", "#8FD3FF", "#A3A3A3", "#5E99FD", "#FBF51B", "#FEBB71", "#F67621" }),
-		light = near({ "#3D4FD0", "#8A0A5C", "#0B6290", "#5C6670", "#044CB6", "#676004", "#5F4307", "#804839" }),
+		dark = near({ "#95A4F6", "#F5B5CE", "#8FD3FF", "#A3A3A3", "#5E99FD", "#FBF51B", "#FEBB71", "#F67621", "#BE6DC7" }),
+		light = near({ "#3D4FD0", "#8A0A5C", "#0B6290", "#5C6670", "#044CB6", "#676004", "#5F4307", "#804839", "#6F3473" }),
 	},
 	blueyellow = {
-		dark = near({ "#D9A0FF", "#FF6FA0", "#7FDCD6", "#A3A3A3", "#3CC7C0", "#F7C6E4", "#FF9A6B", "#FF6B5E" }),
-		light = near({ "#7A2BC0", "#B01250", "#00696A", "#5C6670", "#00716D", "#8A3A70", "#A34016", "#B81E1E" }),
+		dark = near({ "#D9A0FF", "#FF6FA0", "#7FDCD6", "#A3A3A3", "#3CC7C0", "#F7C6E4", "#FF9A6B", "#FF6B5E", "#D056F5" }),
+		light = near({ "#7A2BC0", "#B01250", "#00696A", "#5C6670", "#00716D", "#8A3A70", "#A34016", "#B81E1E", "#591173" }),
 	},
 }
 Theme.NEAR = Theme.NEAR_PALETTES.standard

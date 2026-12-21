@@ -1159,7 +1159,8 @@ local MODULE_CASES = {
 
 -- What each function takes away from the scene at each moment: events (e:), ticks (t:), consumers (c:) and frames (f:).
 -- A function that only listens to the Bus or draws on unnamed frames takes nothing here; `works` sees it.
-local PLATE_EVENTS = { "e:ADDON_LOADED", "e:NAME_PLATE_CREATED", "e:RAID_TARGET_UPDATE", "e:UNIT_HEALTH",
+-- (PLAYER_LEVEL_CHANGED: the colours of the level numbers, Data/LevelColour.lua, listened to only while the plates are on)
+local PLATE_EVENTS = { "e:ADDON_LOADED", "e:NAME_PLATE_CREATED", "e:PLAYER_LEVEL_CHANGED", "e:RAID_TARGET_UPDATE", "e:UNIT_HEALTH",
 	"e:UNIT_LEVEL", "e:UNIT_MAXHEALTH", "e:UNIT_NAME_UPDATE" }
 local function with(base, ...)
 	local out = {}

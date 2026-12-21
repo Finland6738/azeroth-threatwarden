@@ -31,6 +31,8 @@ News.Register("koKR", {
 	N0_24_0_GROUPPLACE_L = "이제 자원 바 안에 표시됩니다. 아래나 오른쪽 위도 고를 수 있습니다.",
 	N0_24_0_PLATESCALE_T = "이름표 크기 자유 조절",
 	N0_24_0_PLATESCALE_L = "절반부터 두 배까지, Plateswarden 카드에서 조절합니다.",
+	N0_24_0_LEVELS_T = "적 레벨을 WoW처럼 색으로 표시",
+	N0_24_0_LEVELS_L = "회색, 녹색, 노랑, 주황, 빨강, 그리고 가장 위는 보라.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "실시간 갱신이 다시 작동",

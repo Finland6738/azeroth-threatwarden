@@ -89,7 +89,7 @@ def vigil_panel(theme):
         row(theme, "Gloomtide Warden", "23+", "diff-yellow", "may", "21–25", "21"),
         row(theme, "Ridgeback Prowler", "25", "diff-orange", "careful", "26–30", "23"),
         row(theme, "Dustplain Strider", "17", "diff-green", "far", "21–25", "15"),
-        row(theme, "Murkfen Lurker", "22", "diff-yellow", "unknown", None, "20"),
+        row(theme, "Murkfen Lurker", "??", "diff-purple", "unknown", None, "45"),
     ])
     more = line(esc(T("VIGIL_MORE", 2)), "color:var(--text-3);margin-top:3px")
     note = lambda text, ink="var(--text-2)": line(esc(text), f"color:{ink};margin-top:2px")

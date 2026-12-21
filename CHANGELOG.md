@@ -34,11 +34,16 @@ Plateswarden plates is now a slider from **50 % to 200 %** in steps of 5 % (the 
 together, at once and in a fight too, and the thin lines stay one pixel wide at 50 %. The game's own plate and the area you click do not
 change: at large scales the drawn plate is bigger than the area that takes the click, and nothing is promised about plates that overlap.
 
+**Mob levels in colour, as in WoW** (fix `level-colours`, [SPEC-11 §6.3](docs/specs/SPEC-11-vigilwarden.md#63-il-margine-e-lo-stato)). The
+level number on each Plateswarden plate takes the colour of its difficulty for your level: grey and green below you, yellow within
+two levels, orange 3 and 4 above, red 5 and 6, and **purple** from 7 above and for `??` (it was red). The names in the Vigilwarden
+panel use the same scale. It works with Vigilwarden unticked, and the numbers recolour when you level up.
+
 **Not verified in the game.** Nothing of the popup has been tried in the real client yet: not the loading of the folder on demand,
 the moment it opens, the window and its logo, the button, nor the fonts of the other alphabets. Everything above is checked offline on the simulated client
 only, as the rest of the addon; the in-game checklist is [M25](docs/checklists/M25.md). The texts of the news folder in the 23 languages
 besides English and Italian are machine-translated; the Italian ones were read and approved by the owner, except the two pieces added
-for the group labels and the plates' scale, which wait for the owner's reading.
+for the group labels, the plates' scale and the coloured levels, which wait for the owner's reading.
 
 ### Added
 
@@ -89,6 +94,15 @@ for the group labels and the plates' scale, which wait for the owner's reading.
   §3.18](docs/specs/SPEC-02-data-model-storage.md)). The lines of one point (the fill's edge, the ring, the unknown reaction's dashes and
   ticks, the target's line) are one pixel wide at least (`Parts.Rescale`, redrawn at a change of the scale or of the display); the
   rest follows the frame's `SetScale`. `/atw debug` says *scale 100 %*. The pool alert keeps its own three sizes and their words.
+- **The difficulty has a purple** (fix `level-colours`): `Proximity.Difficulty` gives `purple` from +7 and for `??`, `red` only for +5 and
+  +6; the state's steps (green and grey one lower) and the 45-yard radius of `??` do not change. The token `diff-purple` is in the three
+  palettes, dark and light, at least 4.6:1 on `bg` and the two surfaces, far from `diff-red` (ΔE at least 16 in every vision the palette is
+  for) and from `near-careful`, the other purple (at least 8): `#CC66FF` / `#8B0F9E` (standard, dark themes / Aurora), `#BE6DC7` / `#6F3473`
+  (red-green friendly), `#D056F5` / `#591173` (blue-yellow friendly). New `Data/LevelColour.lua` in the core (`ns.LevelColour.Token`): it
+  reads the player's level and the game's grey limit once per change (when the plates turn on, `ENTERING_WORLD`,
+  `PLAYER_LEVEL_CHANGED`, with the event's new level; listened to only while the plates are on) and says `LEVEL_COLOURS_CHANGED`; the plates' `PlateLevel` text takes its colour with
+  the theme's own variant, `text-2` when the player's level is not known (`??` stays purple), and no number for a secret level. No read
+  per plate: the 40-plate budgets are as before.
 - **The package has four folders** (M25.R): `AzerothThreatwarden_News` joins `AzerothThreatwarden`, `AzerothThreatwarden_Plateswarden`
   and `AzerothThreatwarden_Vigilwarden` in the zip (`move-folders` of `.pkgmeta`; `HELD` of `tools/check_package.py` is empty again).
   The package check requires its texture, `Media/logo_news_256.tga`. Install all four from the **same** zip; the *News* folder is

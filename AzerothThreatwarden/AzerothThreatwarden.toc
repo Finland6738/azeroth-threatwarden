@@ -99,6 +99,7 @@ Data\Vigil.lua
 Data\MouseThreat.lua
 Data\RangeBands.lua
 Data\Proximity.lua
+Data\LevelColour.lua
 Data\Direction.lua
 Data\GroupRange.lua
 Data\ControlNotice.lua

@@ -698,14 +698,26 @@ stesse funzioni rigide (`Compat.CountUnit`): vive, non giocatori né controllate
 
 | Differenza di livello (mob − giocatore) | Difficoltà | Token del nome (§6.5) |
 |---|---|---|
-| `??`, o da +5 in su | impossibile | `diff-red` |
+| `??`, o da +7 in su | molto più alto (*fix `level-colours`*, 2026-12-21) | `diff-purple` |
+| +5, +6 | impossibile | `diff-red` |
 | +3, +4 | alta | `diff-orange` |
 | da −2 a +2 | pari | `diff-yellow` |
 | da −3 in giù, fino al limite del gioco | bassa | `diff-green` |
 | oltre il limite, `UnitQuestTrivialLevelRange("player")` (sistema `Unit` → `levelRange`) | nessuna ricompensa | `diff-grey` |
 
-Le soglie sono quelle classiche, pubblicate (**calcolata**). Il limite fra verde e grigio lo dice il gioco; illeggibile,
-il nome resta verde: il gradino è lo stesso per i due. Con un livello non noto il nome è in `text-1`.
+Le soglie sono quelle classiche, pubblicate (**calcolata**), con il **viola** in cima (decisione del proprietario del
+2026-12-21: «dal terzo rosso in su lo facciamo viola»: +7 sono due livelli oltre il primo rosso, +5). Il rosso era da +5 in
+su e per `??`; il raggio di 45 yd di `??` e i gradini dello stato non cambiano. Il limite fra verde e grigio lo dice il
+gioco; illeggibile, il nome resta verde: il gradino è lo stesso per i due. Con un livello non noto il nome è in `text-1`.
+
+**Il numero del livello sulle targhe** (SPEC-10 §7.1) prende lo stesso colore, **anche con Vigilwarden spento** e con
+l'interruttore `proximity` spento: lo dà `Data/LevelColour.lua` (nel core, `ns.LevelColour.Token(livello)`), che legge **una volta
+per cambiamento** il livello del giocatore e il limite di `UnitQuestTrivialLevelRange` (quando si accendono
+le targhe, a `ENTERING_WORLD` e a `PLAYER_LEVEL_CHANGED(oldLevel, newLevel, real)`, nel dump, che c'è a ogni cambio di livello,
+anche a un level up, e si ascolta solo con le targhe accese; con `newLevel` quando è un numero, perché `UnitLevel` può dire
+ancora quello vecchio) e dice `LEVEL_COLOURS_CHANGED` sul Bus quando cambia. Un livello
+segreto o illeggibile non ha numero né colore (come prima); se il livello del giocatore non si legge il numero resta in
+`text-2`, salvo `??`, che è viola; se non si legge il limite, il basso è verde. Costo: nessuna lettura per targa.
 
 ### 6.4 I dati (`Data/Proximity.lua`, nel core, M21.4)
 
@@ -761,7 +773,7 @@ forme della specifica, scritti in `tools/mockup_vigil.py` finché non sono nei f
 | intestazione | alta **22**; è la maniglia per spostarlo | a sinistra `VIGIL_PANEL_TITLE`, carattere `Row`, `text-2`; a destra `CAT_ESTIMATED` in `Small`, `text-3`, preceduta da `VIGIL_GUARD` in `accent-text` quando la guardia è accesa |
 | riga | alta **32**, 2 fra una e l'altra, al più **5** | `surface-1`, `surface-2` sotto il puntatore, raggio 4 |
 | segno dello stato | 12 × 12 a `x 8`, `y 4` della riga | `near-far`, `near-careful`, `near-may`, `near-unknown` nel token dello stato |
-| nome e livello | da `x 26`, prima linea (16 di altezza) | `Row`, il nome nel token della difficoltà; 4 punti dopo, il livello in `Small` `text-2` (`23`, `23+` per un élite, `??`): così la difficoltà non è detta dal solo colore |
+| nome e livello | da `x 26`, prima linea (16 di altezza) | `Row`, il nome nel token della difficoltà (viola compreso); 4 punti dopo, il livello in `Small` `text-2` (`23`, `23+` per un élite, `??`): così la difficoltà non è detta dal solo colore |
 | parola dello stato | allineata a destra, `x 276`, prima linea; mai tagliata | `Row`, nel token dello stato; il nome cede lo spazio, con almeno 8 punti in mezzo |
 | dati | da `x 26`, `y 16`, seconda linea (15 di altezza) | `Small`: la fascia in `text-1` (*Unknown* in `text-3`), ` · `, il raggio in `text-3` con la sua categoria scritta |
 | altri | 15 di altezza, 3 sotto l'ultima riga | `VIGIL_MORE` in `Small`, `text-3`, quando le righe sono più di 5 |
@@ -789,13 +801,14 @@ deve sembrare un DANGER.
 | `diff-yellow` | `#F2D64B` / `#766000` | `#FBF51B` / `#676004` | `#F7C6E4` / `#8A3A70` | difficoltà |
 | `diff-orange` | `#FF9340` / `#A04400` | `#FEBB71` / `#5F4307` | `#FF9A6B` / `#A34016` | difficoltà |
 | `diff-red` | `#FF7068` / `#B9222A` | `#F67621` / `#804839` | `#FF6B5E` / `#B81E1E` | difficoltà |
+| `diff-purple` | `#CC66FF` / `#8B0F9E` | `#BE6DC7` / `#6F3473` | `#D056F5` / `#591173` | difficoltà: da +7 e `??`; lontano da `diff-red` (ΔE ≥ 16 con ogni visione) e da `near-careful`, l'altro viola (ΔE ≥ 8), cioè un magenta più saturo dove `near-careful` è lavanda |
 
 *Far* usa `text-2` e *Unknown* `text-3`, che ci sono già. Sono testi: almeno **4,5:1** su `bg`, `surface-1` e `surface-2`
 di ogni tema (il minimo calcolato in M21.1 è 5,01, `diff-green` `standard` in Aurora); `near-careful` e `near-may` distano almeno 15 (ΔE CIE76) nella
 visione di ogni tavolozza. `test_theme.lua` ricalcola tutto in M21.5.
 
 *Aggiornato il 2026-12-14*: i tre `near-*` distano fra loro almeno 7 (CIEDE2000) con visione normale e nella visione della
-tavolozza, e così i cinque `diff-*`; il segno e la parola, o il livello accanto al nome, sono sempre lì (ui-style §4.4,
+tavolozza, e così i sei `diff-*` (con `diff-purple`, fix `level-colours`, 2026-12-21: almeno 4,6:1 su `bg` e sulle superfici); il segno e la parola, o il livello accanto al nome, sono sempre lì (ui-style §4.4,
 `tools/check_colour_vision.py`). Per questo in `redgreen` sono cambiati `near-careful` e `near-may` scuri (prima *May
 pull* e fantasma distavano 3,0 in protanopia) e i quattro colori della difficoltà, presi dalla scala delle missioni di
 Accord (prima 0,4 in Aurora e 6,0 nei temi scuri, in deuteranopia).

@@ -56,7 +56,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Data/CallIcons.lua", "AzerothThreatwarden/Data/Vigil.lua",
 			"AzerothThreatwarden/Data/MouseThreat.lua",
 			"AzerothThreatwarden/Data/RangeBands.lua",
-			"AzerothThreatwarden/Data/Proximity.lua", "AzerothThreatwarden/Data/Direction.lua",
+			"AzerothThreatwarden/Data/Proximity.lua", "AzerothThreatwarden/Data/LevelColour.lua", "AzerothThreatwarden/Data/Direction.lua",
 			"AzerothThreatwarden/Data/GroupRange.lua", "AzerothThreatwarden/Data/ControlNotice.lua",
 			"AzerothThreatwarden/Data/PoolWatch.lua",
 			"AzerothThreatwarden/Data/Abilities.lua", "AzerothThreatwarden/Data/AbilityBook.lua",

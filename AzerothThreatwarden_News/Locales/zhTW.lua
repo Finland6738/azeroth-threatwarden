@@ -31,6 +31,8 @@ News.Register("zhTW", {
 	N0_24_0_GROUPPLACE_L = "現在顯示在資源條內，也可放在框架下方或右上角。",
 	N0_24_0_PLATESCALE_T = "名條大小自由調整",
 	N0_24_0_PLATESCALE_L = "從一半到兩倍，在 Plateswarden 卡片中設定。",
+	N0_24_0_LEVELS_T = "敵人等級依難度著色，如同魔獸世界",
+	N0_24_0_LEVELS_L = "灰、綠、黃、橙、紅，最高為紫色。",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "即時更新恢復正常",

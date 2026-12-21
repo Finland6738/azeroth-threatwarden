@@ -31,6 +31,8 @@ News.Register("svSE", {
 	N0_24_0_GROUPPLACE_L = "Nu i resursfältet; eller under ramen eller uppe till höger.",
 	N0_24_0_PLATESCALE_T = "Fri storlek på namnplattor",
 	N0_24_0_PLATESCALE_L = "Från hälften till dubbelt, på kortet Plateswarden.",
+	N0_24_0_LEVELS_T = "Fiendernas nivåer i färg som i WoW",
+	N0_24_0_LEVELS_L = "Grått, grönt, gult, orange, rött och överst lila.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Liveuppdateringarna fungerar igen",

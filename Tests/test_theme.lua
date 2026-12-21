@@ -212,7 +212,7 @@ end
 
 describe("the colours of Vigilwarden's proximity (SPEC-11 §6.5, M21.5)", function()
 	local NEAR = { "near-careful", "near-may", "near-ghost", "diff-grey", "diff-green", "diff-yellow", "diff-orange",
-		"diff-red" }
+		"diff-red", "diff-purple" }
 
 	it("are one set per palette, one for the dark themes and one for Aurora", function()
 		deepEq(Th().NEAR_TOKENS, NEAR)

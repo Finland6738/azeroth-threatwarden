@@ -31,6 +31,8 @@ News.Register("zhCN", {
 	N0_24_0_GROUPPLACE_L = "现在显示在资源条内，也可放在框体下方或右上角。",
 	N0_24_0_PLATESCALE_T = "姓名板大小自由调节",
 	N0_24_0_PLATESCALE_L = "从一半到两倍，在 Plateswarden 卡片中设置。",
+	N0_24_0_LEVELS_T = "敌人等级按难度着色，如同魔兽世界",
+	N0_24_0_LEVELS_L = "灰、绿、黄、橙、红，最高为紫色。",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "实时更新恢复正常",

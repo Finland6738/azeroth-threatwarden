@@ -31,6 +31,8 @@ News.Register("huHU", {
 	N0_24_0_GROUPPLACE_L = "Mostantól az erőforrássávban; vagy alatta, vagy jobbra fent.",
 	N0_24_0_PLATESCALE_T = "Szabad méret a névtábláknak",
 	N0_24_0_PLATESCALE_L = "Féltől a duplájáig, a Plateswarden kártyán.",
+	N0_24_0_LEVELS_T = "Ellenségek szintje színesen, mint a WoW-ban",
+	N0_24_0_LEVELS_L = "Szürke, zöld, sárga, narancs, piros és legfelül lila.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Az élő frissítések újra működnek",

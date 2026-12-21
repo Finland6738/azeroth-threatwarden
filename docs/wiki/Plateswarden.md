@@ -20,7 +20,7 @@ plate and enemy players keep the game's plates.
 | Part | What you see |
 |---|---|
 | Health bar | red for a hostile enemy, yellow for a neutral one, grey for one that already belongs to others; the colours follow the palette of [Settings](https://github.com/Finland6738/azeroth-threatwarden/wiki/Settings) |
-| Name and level | the level is `??` for an enemy far above you |
+| Name and level | the level number has the colour of its difficulty, as in WoW: grey and green below you, yellow like you, orange 3 or 4 levels above, red 5 or 6, **purple** 7 or more (and `??`); it stays grey-white if the game does not tell your own level. The level is `??` for an enemy far above you |
 | Classification icon | dragon: raid boss; skull: world or dungeon boss; star: elite; eye: rare; crown: rare elite |
 | Raid marker | the game's own marker before the name, also where the game keeps it secret from addons |
 | Target line | under the plate of your target |
@@ -136,6 +136,10 @@ the shape and the word never change. Between two enemies in the same state the m
 Vigilwarden and its proximity on; the card says which one is off.
 
 ![The mark on the nameplate](../specs/mockups/previews/vigil-mark-nebula.webp)
+
+![The level numbers in the colours of their difficulty, theme Nebula](../specs/mockups/previews/plates-level-nebula.webp)
+
+*Design preview, not a screenshot.* The same colours, purple included, colour the names in the [[Vigilwarden|Vigilwarden]] panel.
 
 ## Turning it on and off
 

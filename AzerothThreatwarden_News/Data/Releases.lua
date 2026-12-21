@@ -17,6 +17,7 @@ News.RELEASES = {
 		{ id = "NEWS", icon = "bell", steps = 3, open = "features" },
 		{ id = "GROUPPLACE", icon = "users" },
 		{ id = "PLATESCALE", icon = "shield" },
+		{ id = "LEVELS", icon = "star" },
 	} },
 	{ version = "0.23.1", items = {
 		{ id = "TICKS", icon = "refresh" },

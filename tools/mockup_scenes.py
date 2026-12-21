@@ -1823,7 +1823,8 @@ def plate_icon(name, size, colour):
 
 
 def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, target=False, cast=None,
-          health=0.7, slots=False, dashed=False, threat=None, risk=None, call=None, words=False, hair=False):
+          health=0.7, slots=False, dashed=False, threat=None, risk=None, call=None, words=False, hair=False,
+          level_ink=None):
     """One plate at SPEC-10 §7.1 sizes times `z`; (x, y) is the top left corner of the health bar. `call` is the glossary
     index of its call icon (M18.5, §16.8), in the advice's place or above it; `words` writes its name instead. `hair`: the
     lines of one point are one pixel at least (Parts.Rescale, §7.1), which matters under z = 1."""
@@ -1857,7 +1858,7 @@ def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, 
             f'background:#B455E0;transform:rotate(45deg) scale(.75);border-radius:{1.5 * z}px;'
             f'box-shadow:0 0 0 {z * .6:.1f}px #2A0F38"></span>') if marker else ""
     named = f'<span style="color:var(--text-1);{HALO}">{esc(name)}</span>'
-    lvl = (f'<span style="margin-left:{3 * z}px;color:var(--text-2);font:400 {9 * z}px/1 Outfit,sans-serif;{HALO}">'
+    lvl = (f'<span style="margin-left:{3 * z}px;color:{level_ink or "var(--text-2)"};font:400 {9 * z}px/1 Outfit,sans-serif;{HALO}">'
            f'{esc(level)}</span>') if level is not None else ""
     parts.append(f'<div style="{box(-20, -14, 160, 12)}display:flex;justify-content:center;align-items:center;'
                  f'white-space:nowrap;font:500 {10 * z}px/1 Outfit,sans-serif">{mark}{named}{lvl}</div>')
@@ -2234,6 +2235,24 @@ def overview(theme):
             + hero_plates(800, (140, 320, 500), 1.9))
 
 
+def plates_level(theme):
+    """The level number coloured by difficulty, as WoW has it (SPEC-11 §6.3, SPEC-10 §7.1; fix `level-colours`): a player of
+    level 60 and plates of -20, -5, 0, +3, +5, +7 levels and ??, each with the difference beside it."""
+    import mockup_vigil as vigil
+    z = 2.0
+    ladder = [("Dustplain Strider", 40, "diff-grey"), ("Ridgeback Prowler", 55, "diff-green"), ("Ashfang Raider", 60, "diff-yellow"),
+              ("Gloomtide Warden", 63, "diff-orange"), ("Silvermane", 65, "diff-red"), ("Vexhollow the Old", 67, "diff-purple"),
+              ("Gorrak", "??", "diff-purple")]
+    out = []
+    for i, (name, level, token) in enumerate(ladder):
+        x, y = (150 if i < 4 else 650), 110 + (i % 4) * 150
+        gap = "??" if level == "??" else f"{level - 60:+d}" if level != 60 else "0"
+        out.append(plate(x, y, z, name, str(level), "hostile", health=.7 - .05 * i, level_ink=vigil.colour(token, theme)))
+        out.append(f'<div style="position:absolute;left:{x + 250}px;top:{y - 12}px;color:var(--text-2);'
+                   f'font:500 22px/1 Outfit,sans-serif">{esc(gap)}</div>')
+    return "".join(out)
+
+
 def plates_scale(theme):
     """The same plate at 50, 100 and 200 % (SPEC-10 §10, `plates.scale`): everything on it grows together, and the lines of one
     point stay a pixel wide at 50 %. Drawn at two image pixels a point at 100 %."""
@@ -2251,6 +2270,11 @@ def plates_scale(theme):
 
 
 PLATE_KINDS = [
+    ("plates-level", plates_level, THEMES,
+     "Plateswarden: the level number in the colour of its difficulty, as in WoW, for a player of level 60: grey and green below, "
+     "yellow like you, orange +3 and +4, red +5 and +6, purple from +7 and for ??; the difference is written beside each plate",
+     "Plateswarden: il numero del livello nel colore della sua difficoltà, come in WoW, per un giocatore di livello 60: grigio e "
+     "verde sotto, giallo come te, arancio +3 e +4, rosso +5 e +6, viola da +7 e per ??; la differenza è scritta accanto a ogni targa"),
     ("plates-scale", plates_scale, THEMES,
      "Plateswarden: the same plate at 50, 100 and 200 % (the scale slider of the card): the bar, the badge and the disc, the texts, "
      "the cast bar and the advice grow together, and the thin lines stay one pixel wide at 50 %; the game's own plate and its "

@@ -30,6 +30,8 @@ News.Register("enUS", {
 	N0_24_0_GROUPPLACE_L = "Now in the power bar; or below, or top right.",
 	N0_24_0_PLATESCALE_T = "A free size for the nameplates",
 	N0_24_0_PLATESCALE_L = "From half to double, in the Plateswarden card.",
+	N0_24_0_LEVELS_T = "Mob levels in colour, as in WoW",
+	N0_24_0_LEVELS_L = "Grey, green, yellow, orange, red and purple on top.",
 
 	-- 0.23.1
 	N0_23_1_TICKS_T = "Live updates work again",
