@@ -883,17 +883,22 @@ end)
 describe("the What's new popup (M25.3, SPEC-13 §6.2, WN-05)", function()
 	local WHATS_NEW = ADDON .. "Data/WhatsNew.lua"
 
-	it("Data/WhatsNew.lua and the folder on demand are scanned, name no game API and make no frame", function()
+	it("Data/WhatsNew.lua and the folder on demand are scanned and name no game API; only the window's file makes frames", function()
 		local files = {}
 		for _, file in ipairs(addonFiles()) do files[file] = true end
-		for _, file in ipairs({ WHATS_NEW, NEWS .. "Module.lua", NEWS .. "Data/Offer.lua", NEWS .. "UI/News.lua" }) do
+		local WINDOW = NEWS .. "UI/News.lua"   -- M25.5: the one file of the folder that draws, as the files of UI/ do
+		for _, file in ipairs({ WHATS_NEW, NEWS .. "Module.lua", NEWS .. "Data/Offer.lua", WINDOW }) do
 			truthy(files[file], file)
 			local source = Mock.ReadSource(file)
-			deepEq(violations(file, source, gameNames(), false), {})
+			deepEq(violations(file, source, gameNames(), file == WINDOW), {})
 			local code = codeOnly(source, true)
-			for _, name in ipairs({ "CreateFrame", "SetScript", "RegisterEvent", "Bus.On", "UnitName", "UnitGUID", "SendChatMessage",
-				"SetPropagateKeyboardInput" }) do
+			for _, name in ipairs({ "RegisterEvent", "UnitName", "UnitGUID", "SendChatMessage", "SetPropagateKeyboardInput" }) do
 				falsy(code:find(name, 1, true), file .. " names " .. name)
+			end
+			if file ~= WINDOW then
+				for _, name in ipairs({ "CreateFrame", "SetScript", "Bus.On" }) do
+					falsy(code:find(name, 1, true), file .. " names " .. name)
+				end
 			end
 		end
 	end)

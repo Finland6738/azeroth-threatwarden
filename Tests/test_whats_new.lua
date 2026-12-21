@@ -1,8 +1,8 @@
 -- Data/WhatsNew.lua and the folder AzerothThreatwarden_News (M25.3, SPEC-13 §3, §4, §6, §7; ADR 0036): every question of
 -- the login, every reason to wait alone and when the game does not say, the ten seconds, the three quiet ticks and the five
 -- minutes; what is offered; never twice for a version; written as seen only once the window is on the screen; every way the
--- folder can fail; nothing left running with nothing to show; the costs. The window is M25.5: here a made-up one takes its
--- place, and the versions are made up too (the data are M25.4).
+-- folder can fail; nothing left running with nothing to show; the costs. The window is M25.5 (test_news_window.lua): here a
+-- made-up one takes its place, and the versions are made up too.
 
 local MODULE = "AzerothThreatwarden_News"
 local SETTING, SEEN = "account.settings.features.news", "account.newsSeen"
@@ -501,14 +501,6 @@ describe("once for each version and account (WN-01, SPEC-13 §4.2)", function()
 			falsy(ticking())
 			eq(#Mock.errors, 0, "the error is kept for /atw debug, the player sees nothing")
 		end
-	end)
-
-	it("answers no for now: the window is not built, so a version can never be taken as seen", function()
-		boot(client({ saved = account("0.23.0") }))
-		Mock.Advance(12)
-		eq(loads(), 1)
-		eq(W().state, "failed")
-		eq(seen(), "0.23.0")
 	end)
 end)
 

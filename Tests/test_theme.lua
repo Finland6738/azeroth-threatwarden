@@ -1527,3 +1527,75 @@ describe("an English interface on a client of another script (SPEC-09 Q119)", fu
 		eq(file("Body"), "NotoSansJP-Regular.ttf")
 	end)
 end)
+
+-- The logo behind the What's new popup (M25.5, SPEC-13 §8, ui-style §3.16): at 18 % every text keeps its contrast over every
+-- pixel of the texture that ships, in the three themes.
+describe("the text over the logo of the What's new popup (ui-style §3.16)", function()
+	local FILE = "AzerothThreatwarden_News/Media/logo_news_256.tga"
+
+	-- The colours the logo gives the card: every different pixel of the file over `surface-1`, with its own alpha times 0.18.
+	local function under(theme)
+		local data = readFile(FILE)
+		truthy(data, FILE .. " is there")
+		local skip, width, height, depth = data:byte(1), data:byte(13) + data:byte(14) * 256, data:byte(15) + data:byte(16) * 256,
+			data:byte(17)
+		eq(data:byte(3), 2, "an uncompressed true-colour image, as the other textures")
+		eq(depth, 32)
+		eq(width, 256)
+		eq(height, 256)
+		local sr, sg, sb = Th().Color("surface-1", theme)
+		local seen, out = {}, {}
+		for at = 19 + skip, 18 + skip + width * height * 4, 4 do
+			local pixel = data:sub(at, at + 3)
+			if not seen[pixel] then
+				seen[pixel] = true
+				local b, g, r, a = pixel:byte(1, 4)
+				local k = a / 255 * 0.18
+				local function eight(card, pic) return math.floor((card * 255) * (1 - k) + pic * k + 0.5) / 255 end   -- the screen has 8 bits
+				out[#out + 1] = { eight(sr, r), eight(sg, g), eight(sb, b) }
+			end
+		end
+		return out
+	end
+
+	local function lin(c) if c <= 0.04045 then return c / 12.92 end return ((c + 0.055) / 1.055) ^ 2.4 end
+	local function lum(r, g, b) return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) end
+	local function ratio(a, b)
+		if a < b then a, b = b, a end
+		return (a + 0.05) / (b + 0.05)
+	end
+
+	-- ui-style §3.16, "Contrasto del testo sul logo": the pixel that is worst for each ink, in each theme
+	local TABLE = {
+		nebula = { ["text-1"] = 10.25, ["text-2"] = 6.19, ["accent-text"] = 5.01, ["text-3"] = 3.84 },
+		warden = { ["text-1"] = 8.08, ["text-2"] = 5.75, ["accent-text"] = 5.09, ["text-3"] = 3.83 },
+		aurora = { ["text-1"] = 11.45, ["text-2"] = 5.64, ["accent-text"] = 4.69, ["text-3"] = 4.01 },
+	}
+
+	for _, theme in ipairs(THEMES) do
+		it(theme .. ": every text keeps 4.5:1 and the dots 3:1 over the worst pixel, the numbers of the specification", function()
+			local pixels = under(theme)
+			truthy(#pixels > 1000, "a picture with many different pixels: " .. #pixels)
+			local lums = {}
+			for i, p in ipairs(pixels) do lums[i] = lum(p[1], p[2], p[3]) end
+			for token, written in pairs(TABLE[theme]) do
+				local own = luminance(token, theme)
+				local low
+				for _, l in ipairs(lums) do
+					local c = ratio(own, l)
+					low = low and math.min(low, c) or c
+				end
+				truthy(low >= (token == "text-3" and 3 or 4.5), theme .. " " .. token .. " " .. low)
+				near(low, written, 0.01, theme .. " " .. token .. " is " .. low .. ", the specification says " .. written)
+			end
+			-- the circles of the pieces and of the steps, and the button, are opaque over the logo
+			truthy(contrast("accent-text", "secondary-container", theme) >= 4.5)
+			truthy(contrast("on-accent", "accent", theme) >= 4.5)
+		end)
+	end
+
+	it("is the 256 KB picture of the specification, a header, the pixels and the footer of a TGA", function()
+		local size = #readFile(FILE)
+		truthy(size >= 18 + 256 * 256 * 4 and size <= 18 + 256 * 256 * 4 + 64, tostring(size))
+	end)
+end)

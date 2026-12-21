@@ -339,21 +339,31 @@ def check_colours(addon, problems):
 
 # --- media ---------------------------------------------------------------------------------------------------------
 
-MEDIA_PATH = re.compile(r"Media[\\/]+([A-Za-z0-9_.\\/-]+?)(?=[\"'\s]|$)", re.M)
+MEDIA_PATH = re.compile(r"(?:([A-Za-z0-9_]+)[\\/]+)?Media[\\/]+([A-Za-z0-9_.\\/-]+?)(?=[\"'\s]|$)", re.M)
+
+
+def media_files(folder):
+    media = os.path.join(folder, "Media")
+    return sorted(os.path.relpath(os.path.join(where, name), media).replace(os.sep, "/")
+                  for where, _, names in os.walk(media) for name in names)
 
 
 def check_media(addon, meta, problems):
     media = os.path.join(addon.dir, "Media")
-    files = sorted(os.path.relpath(os.path.join(folder, name), media).replace(os.sep, "/")
-                   for folder, _, names in os.walk(media) for name in names)
+    files = media_files(addon.dir)
     have = {os.path.splitext(f)[0] for f in files}
+    # the folder loaded on demand carries a texture of its own (ADR 0036): a path of that folder is looked for there
+    own_dir = os.path.join(addon.root, ON_DEMAND)
+    own_files = media_files(own_dir) if os.path.isdir(os.path.join(own_dir, "Media")) else []
+    own_have = {os.path.splitext(f)[0] for f in own_files}
     for path in [addon.toc] + list(addon.all_lua_files()):   # a module's TOC icon must be the addon's (check_modules)
         if not os.path.isfile(path):
             continue
         for m in MEDIA_PATH.finditer(_read(path)):
-            rel = os.path.splitext(re.sub(r"[\\/]+", "/", m.group(1)).strip("/"))[0]
-            if rel and rel not in have:
-                problems.append(f"{addon.rel(path)} uses Media/{rel} but the file is missing")
+            rel = os.path.splitext(re.sub(r"[\\/]+", "/", m.group(2)).strip("/"))[0]
+            if rel and rel not in (own_have if m.group(1) == ON_DEMAND else have):
+                problems.append(f"{addon.rel(path)} uses Media/{rel} but the file is missing"
+                                + (f" in {ON_DEMAND}" if m.group(1) == ON_DEMAND else ""))
     assets = os.path.join(addon.dir, "UI", "Assets.lua")
     table = _read(assets) if os.path.isfile(assets) else ""
     for rel in files:
@@ -361,6 +371,12 @@ def check_media(addon, meta, problems):
         written = "Media" + "".join("\\\\" + part for part in rel.split("/")) + '"'
         if not rel.endswith("-OFL.txt") and written not in table:
             problems.append(f"Media/{rel} is not listed in UI/Assets.lua (the one table of textures and fonts)")
+    # the folder's own files are listed in its own Lua, with the folder's name in the path
+    own_code = "".join(_read(path) for path in addon.lua_files(own_dir)) if own_files else ""
+    for rel in own_files:
+        written = ON_DEMAND + "\\\\Media" + "".join("\\\\" + part for part in rel.split("/")) + '"'
+        if written not in own_code:
+            problems.append(f"{ON_DEMAND}/Media/{rel} is not named in the folder's own Lua (the path with the folder's name)")
     third = os.path.join(addon.root, "docs", "third-party.md")
     if not os.path.isfile(third):
         problems.append("docs/third-party.md is missing")
@@ -368,6 +384,9 @@ def check_media(addon, meta, problems):
     for rel in files:
         if os.path.basename(rel) not in text:
             problems.append(f"Media/{rel} is not described in docs/third-party.md (its source and licence)")
+    for rel in own_files:
+        if os.path.basename(rel) not in text:
+            problems.append(f"{ON_DEMAND}/Media/{rel} is not described in docs/third-party.md (its source and licence)")
     families = {os.path.basename(f).split("-")[0] for f in files if f.startswith("Fonts/") and f.endswith(".ttf")}
     for family in sorted(families):
         if f"Fonts/{family}-OFL.txt" not in files:
@@ -537,7 +556,18 @@ def self_test(problems):
     if found:
         problems.append(f"tools/check_addon.py: a news key of the folder's own table was refused: {found}")
 
+    # ... and a texture of its own, named in its own Lua with the folder's name in the path and described in third-party.md
+    view = f"{ON_DEMAND}/UI/View.lua"
+    picture = {**own, f"{ON_DEMAND}/Media/pic.tga": "", "docs/third-party.md": "pic.tga",
+               view: own[view] + 'local path = "Interface\\\\AddOns\\\\' + ON_DEMAND + '\\\\Media\\\\pic.tga"\n'}
+    found = _run_files(picture)
+    if found:
+        problems.append(f"tools/check_addon.py: a texture of the news folder's own was refused: {found}")
+
     cases = {
+        "a news texture that is not there": ({**picture, f"{ON_DEMAND}/Media/pic.tga": None}, "file is missing in " + ON_DEMAND),
+        "a news texture nobody names": ({**picture, view: own[view]}, "is not named in the folder's own Lua"),
+        "a news texture without its source": ({**picture, "docs/third-party.md": ""}, "is not described in docs/third-party.md"),
         "a news key that nobody has": ({**own, f"{ON_DEMAND}/UI/View.lua": own[f"{ON_DEMAND}/UI/View.lua"].replace("NEWS_TITLE", "NEWS_GONE")},
                                        'L["NEWS_GONE"]'),
         "a news key used by another module": ({**own, f"{MODULE}/UI/View.lua": 'local _, mod = ...\nlocal L = mod.ns.L\nprint(L["NEWS_TITLE"])\n'},
@@ -610,6 +640,7 @@ def self_test(problems):
                                         "docs/third-party.md": "logo_64.tga"}, "IconTexture"),
     }
     for label, (files, expect) in cases.items():
+        files = {name: text for name, text in files.items() if text is not None}   # None: the file is taken away
         found = _run_files(files)
         if not any(expect in p for p in found):
             problems.append(f"tools/check_addon.py: {label} was not caught (got {found})")

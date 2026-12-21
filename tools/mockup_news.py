@@ -1,94 +1,56 @@
 """The scenes of the What's new popup (tools/mockup_scenes.py adds them) and the measure of its contrast
 (docs/specs/SPEC-13-whats-new-popup.md, M25).
 
-Proposed, not built: the sizes are those of ui-style.md 3.16 and the words of the news are the drafts of this file, about
-the real changes of CHANGELOG.md. From M25.3 and M25.4 the words come from the locale files of the popup's own folder and
-the sizes from its window. The icons are the cells of Media/icons.tga, the logo is assets/logo-news.webp (made by
-tools/make_media.py from the addon's logo), the colours are those of UI/Theme.lua. Original art only (ADR 0013).
+Drawn from what the addon ships (M25.5): the versions and their pieces are `Data/Releases.lua` of the popup's folder, every word is a
+text of its `Locales/<language>.lua` (the 25 files, read as tools/check_news.py reads them), the measures are `News.METRICS` and
+`News.FONTS` of its `UI/News.lua` (read as tools/check_fonts.py reads them), the colours are those of UI/Theme.lua and the icons are
+the cells of Media/icons.tga. The logo is assets/logo-news.webp, the very picture of the texture `logo_news_256.tga` that
+tools/make_media.py makes from the addon's logo; the contrast below is measured on the texture. Original art only (ADR 0013).
 
     python -X utf8 tools/mockup_news.py    the contrast of the text over the logo in the three themes (needs Pillow)
 """
+import os
 import sys
 
+import check_fonts
+import check_news
 import mockup_lib as lib
-from mockup_lib import T, esc
+from mockup_lib import esc
 
-# ui-style.md 3.16: the card, the logo behind the text and its opacity (the highest that keeps 4.5:1 in every theme).
-WIDTH, MIN_HEIGHT, PAD, LOGO, OPACITY = 560, 520, 24, 560, 0.18
-SMALLEST = 0.75                                 # the smallest scale of the popup, whatever the scale of the windows
-NAME = "AZEROTH THREATWARDEN"                   # a name: the same in every language
-TITLE_MAX, LINE_MAX, WHAT_MAX, STEP_MAX = (34, 48), (60, 90), (140, 210), (64, 96)   # characters: English, translations
-
-WORDS = {
-    "enUS": {"title": "What's new", "back": "Summary", "skipped": "Skipped releases:", "others": "Other releases:",
-             "open": "Open the setting"},
-    "itIT": {"title": "Novità", "back": "Riepilogo", "skipped": "Versioni saltate:", "others": "Altre versioni:",
-             "open": "Apri l'impostazione"},
-    "elGR": {"title": "Τι νέο υπάρχει", "back": "Σύνοψη", "skipped": "Εκδόσεις που παρέλειψες:", "others": "Άλλες εκδόσεις:",
-             "open": "Άνοιγμα της ρύθμισης"},
-}
-# Newest first, as Data/Releases.lua of the popup's folder: (icon, {language: (title, line)}, {language: (what it is, steps)}).
-RELEASES = [
-    ("0.23.1", [
-        ("shield", {"enUS": ("Threat on the nameplates", "The badge now updates for the whole fight."),
-                    "itIT": ("La threat sulle targhe", "Il distintivo si aggiorna per tutto il combattimento."),
-                    "elGR": ("Η απειλή στις πινακίδες εχθρών",
-                             "Το σήμα ενημερώνεται πλέον σε όλη τη διάρκεια της μάχης.")},
-         {"enUS": ("The badge beside an enemy says how close you are to pulling that mob. It could stay missing or stop "
-                   "changing.", ["Fight as usual: the badge comes within half a second.",
-                                 "Read its word: Safe, Warning or Danger."]),
-          "itIT": ("Il distintivo accanto a un nemico dice quanto sei vicino a strappare quel mob. Poteva mancare o "
-                   "restare fermo.", ["Combatti come sempre: il distintivo arriva entro mezzo secondo.",
-                                      "Leggi la parola: Sicuro, Attenzione o Pericolo."]),
-          "elGR": ("Το σήμα δίπλα σε έναν εχθρό λέει πόσο κοντά είσαι στο να τον τραβήξεις πάνω σου. Μπορούσε να λείπει ή "
-                   "να μένει ακίνητο.", ["Πολέμησε όπως πάντα: το σήμα έρχεται μέσα σε μισό δευτερόλεπτο.",
-                                         "Διάβασε τη λέξη: Ασφαλές, Προσοχή ή Κίνδυνος."])}),
-        ("school-fire", {"enUS": ("The \"MOVE!\" alert moves", "Put it where you like, in a fight too."),
-                         "itIT": ("L'avviso «SPOSTATI!» si sposta", "Mettilo dove vuoi, anche in combattimento."),
-                         "elGR": ("Η προειδοποίηση «ΦΥΓΕ!» μετακινείται",
-                                  "Βάλε την όπου θέλεις, ακόμη και κατά τη διάρκεια της μάχης.")},
-         {"enUS": ("It comes when hits look like those of a pool on the ground: a hypothesis, off until you turn it on. Now "
-                   "it goes away by itself.", ["Hold Shift while the alert is on the screen.", "Drag it with the left button.",
-                                               "Release: the place is saved for this character."]),
-          "itIT": ("Compare quando i colpi sembrano quelli di una pozza: è un'ipotesi, spenta finché non la accendi. Ora "
-                   "sparisce da solo.", ["Tieni premuto Maiusc quando l'avviso è visibile.", "Trascinalo con il tasto sinistro.",
-                                         "Rilascia: la posizione resta salvata per il personaggio."]),
-          "elGR": ("Εμφανίζεται όταν τα χτυπήματα μοιάζουν με λιμνούλα στο έδαφος: μια υπόθεση, ανενεργή μέχρι να την "
-                   "ενεργοποιήσεις. Τώρα φεύγει μόνη της.",
-                   ["Κράτα πατημένο το Shift όσο η προειδοποίηση είναι στην οθόνη.", "Σύρε την με το αριστερό πλήκτρο του ποντικιού.",
-                    "Άφησέ την: η θέση αποθηκεύεται για αυτόν τον χαρακτήρα."])}),
-        ("user", {"enUS": ("Names in other alphabets", "Korean, Chinese, Cyrillic: readable after a game restart."),
-                  "itIT": ("Nomi in altri alfabeti", "Coreano, cinese, cirillico: si leggono riavviando il gioco."),
-                  "elGR": ("Ονόματα σε άλλα αλφάβητα",
-                           "Κορεατικά, κινεζικά, κυριλλικά: διαβάζονται μετά την επανεκκίνηση του παιχνιδιού.")}, None),
-        ("gear", {"enUS": ("Smaller switches", "Compact and fully round."),
-                  "itIT": ("Interruttori più piccoli", "Compatti e completamente tondi."),
-                  "elGR": ("Μικρότεροι διακόπτες", "Συμπαγείς και εντελώς στρογγυλοί.")}, None),
-    ]),
-    ("0.23.0", [
-        ("filter", {"enUS": ("A switch for every feature", "39 switches on one page of the Settings."),
-                    "itIT": ("Un interruttore per ogni funzione", "39 interruttori in una pagina delle Impostazioni.")},
-         {"enUS": ("", []), "itIT": ("", [])}),
-        ("bell", {"enUS": ("Tell the group you are controlled", "One message per crowd control. Off until you ask."),
-                  "itIT": ("Avvisa il gruppo se subisci un CC", "Un messaggio per ogni controllo. Spento finché non vuoi.")},
-         {"enUS": ("", []), "itIT": ("", [])}),
-        ("school-fire", {"enUS": ("Damage under your feet", "An alert, as a hypothesis. Off until you ask."),
-                         "itIT": ("Danni sotto i piedi", "Un avviso, come ipotesi. Spento finché non vuoi.")},
-         {"enUS": ("", []), "itIT": ("", [])}),
-    ]),
-    ("0.22.0", [
-        ("eye", {"enUS": ("An enemy behind the camera", "An optional arc at the bottom of the screen."),
-                 "itIT": ("Un nemico dietro la telecamera", "Un arco facoltativo in basso sullo schermo.")}, None),
-        ("users", {"enUS": ("How far your group is", "Optional labels on the game's group frames."),
-                   "itIT": ("Quanto è lontano il gruppo", "Etichette facoltative sui riquadri del gioco.")}, None),
-        ("star", {"enUS": ("The colour of what is on", "The theme's colour or teal, in Appearance."),
-                  "itIT": ("Il colore di ciò che è acceso", "Quello del tema o verde-acqua, in Aspetto.")}, None),
-    ]),
-]
+SOURCE = os.path.join(lib.ROOT, check_fonts.NEWS_LUA)
+TEXTURE = os.path.join(lib.ROOT, check_news.FOLDER, "Media", "logo_news_256.tga")
+_data = {}
 
 
-def words():
-    return WORDS[lib.LANG[0]]
+def data():
+    """(the popup's data as tools/check_news.py reads it, News.METRICS of UI/News.lua); read once."""
+    if not _data:
+        _data["news"] = check_news.load(lib.ROOT)
+        with open(SOURCE, encoding="utf-8") as f:
+            found = check_fonts.read_news_metrics(f.read())
+        if _data["news"].read_problems or found is None:
+            raise ValueError(f"the popup's files do not read: {_data['news'].read_problems or SOURCE}")
+        _data["metrics"] = found[0]
+    return _data["news"], _data["metrics"]
+
+
+def m():
+    return data()[1]
+
+
+def releases():
+    return data()[0].releases
+
+
+def text(key):
+    """A text of the popup in the language of the scene, English where that language has none."""
+    files = data()[0].files
+    own = files.get(lib.LANG[0], {}).get("strings", {})
+    return own[key] if key in own else files["enUS"]["strings"][key]
+
+
+def piece(release, item, suffix):
+    return text(check_news.key_of(release["version"], item["id"], suffix))
 
 
 # ---- the pieces --------------------------------------------------------------------------------------------------------
@@ -105,73 +67,86 @@ def circle(inner, size, ink="accent-text", back="secondary-container"):
             f'background:var(--{back});color:var(--{ink});font:600 14px/1 Outfit,sans-serif">{inner}</span>')
 
 
-def line(inner, pad=12):
-    return (f'<div style="display:flex;align-items:center;gap:14px;padding:{pad}px 0;'
-            f'border-bottom:1px solid var(--border)">{inner}</div>')
-
-
 def cross():
-    return f'<span style="width:28px;height:28px;display:grid;place-items:center;color:var(--text-2)">{icon("cross", 16)}</span>'
+    return (f'<span style="width:{m()["cross"]}px;height:{m()["cross"]}px;display:grid;place-items:center;color:var(--text-2)">'
+            f'{icon("cross", m()["crossIcon"])}</span>')
 
 
 def foot(pages, at):
     """Dots for the summary and its details (the open one larger and in the accent), then the arrows; one page has only the tick."""
-    dots = "".join(f'<span style="width:{10 if i == at else 8}px;height:{10 if i == at else 8}px;border-radius:50%;'
-                   f'background:var(--{"accent-text" if i == at else "text-3"})"></span>' for i in range(pages))
-    arrows = circle(icon("chevron", 16, mirror=True), 38) if at else ""
-    arrows += (circle(icon("check", 16), 38, "on-accent", "accent") if at == pages - 1 else circle(icon("chevron", 16), 38))
-    return (f'<div style="margin-top:auto;padding-top:16px;display:flex;align-items:center;gap:8px">{dots if pages > 1 else ""}'
-            f'<span style="margin-left:auto;display:flex;gap:10px">{arrows}</span></div>')
+    k = m()
+    dots = "".join(f'<span style="width:{k["dotOpen"] if i == at else k["dot"]}px;height:{k["dotOpen"] if i == at else k["dot"]}px;'
+                   f'border-radius:50%;background:var(--{"accent-text" if i == at else "text-3"})"></span>' for i in range(pages))
+    arrows = circle(icon("chevron", k["crossIcon"], mirror=True), k["footCircle"]) if at else ""
+    arrows += (circle(icon("check", k["crossIcon"]), k["footCircle"], "on-accent", "accent") if at == pages - 1
+               else circle(icon("chevron", k["crossIcon"]), k["footCircle"]))
+    return (f'<div style="margin-top:auto;padding-top:{k["footGap"]}px;display:flex;align-items:center;gap:{k["dotGap"]}px">'
+            f'{dots if pages > 1 else ""}<span style="margin-left:auto;display:flex;gap:{k["footGapBetween"]}px">{arrows}</span></div>')
 
 
 def card(body):
-    logo = (f'<div style="position:absolute;left:50%;top:50%;width:{LOGO}px;height:{LOGO}px;margin:-{LOGO // 2}px 0 0 -{LOGO // 2}px;'
-            f'background:url({lib.ASSETS}/logo-news.webp) center/cover;opacity:{OPACITY}"></div>')
-    return (f'<div style="position:relative;overflow:hidden;width:{WIDTH}px;min-height:{MIN_HEIGHT}px;display:flex;border-radius:12px;'
-            f'background:var(--surface-1);border:1px solid var(--border);box-shadow:inset 0 1px 0 var(--highlight),0 24px 60px -20px rgba(0,0,0,.7)">'
-            f'{logo}<div style="position:relative;flex:1;min-width:0;padding:{PAD}px;display:flex;flex-direction:column">{body}</div></div>')
+    k = m()
+    logo = (f'<div style="position:absolute;left:50%;top:50%;width:{k["logo"]}px;height:{k["logo"]}px;'
+            f'margin:-{k["logo"] // 2}px 0 0 -{k["logo"] // 2}px;background:url({lib.ASSETS}/logo-news.webp) center/cover;'
+            f'opacity:{k["opacity"]}"></div>')
+    return (f'<div style="position:relative;overflow:hidden;width:{k["width"]}px;min-height:{k["minHeight"]}px;max-height:{k["maxHeight"]}px;'
+            f'display:flex;border-radius:12px;background:var(--surface-1);border:1px solid var(--border);'
+            f'box-shadow:inset 0 1px 0 var(--highlight),0 24px 60px -20px rgba(0,0,0,.7)">'
+            f'{logo}<div style="position:relative;flex:1;min-width:0;padding:{k["pad"]}px;display:flex;flex-direction:column">'
+            f'{body}</div></div>')
 
 
-def summary(release=0, others="skipped"):
-    """The summary of a release; `others`: the word before the other releases of this opening ("skipped", "others", None)."""
-    version, items = RELEASES[release]
-    lang, w = lib.LANG[0], words()
+def summary(release=0, word="skipped"):
+    """The summary of releases()[release]; `word`: "skipped" or "others" before the other versions of this opening, None for none."""
+    k, rel = m(), releases()[release]
     rows = ""
-    for name, text, detail in items:
-        title, words_ = text[lang]
-        arrow = f'<span style="color:var(--accent-text);display:grid">{icon("chevron", 16)}</span>' if detail else ""
-        rows += line(circle(icon(name, 20), 42)
-                     + f'<div style="flex:1;min-width:0"><div style="font:600 16px/1.25 Outfit,sans-serif;color:var(--text-1)">{esc(title)}</div>'
-                     + f'<div style="font:400 14px/1.35 Outfit,sans-serif;color:var(--text-2);margin-top:1px">{esc(words_)}</div></div>'
-                     + arrow)
+    for item in rel["items"]:
+        arrow = (f'<span style="color:var(--accent-text);display:grid;margin-left:{k["arrowGap"]}px">{icon("chevron", k["arrow"])}</span>'
+                 if item["steps"] else f'<span style="width:{k["arrow"] + k["arrowGap"]}px;flex:none"></span>')
+        rows += (f'<div style="display:flex;align-items:center;gap:{k["pieceGap"]}px;padding:{k["piecePad"]}px 0;'
+                 f'border-bottom:1px solid var(--border)">{circle(icon(item["icon"], 20), k["pieceCircle"])}'
+                 f'<div style="flex:1;min-width:0"><div style="font:600 16px/{k["lineT"]}px Outfit,sans-serif;color:var(--text-1)">'
+                 f'{esc(piece(rel, item, "T"))}</div>'
+                 f'<div style="font:400 14px/{k["lineL"]}px Outfit,sans-serif;color:var(--text-2);margin-top:{k["textGap"]}px">'
+                 f'{esc(piece(rel, item, "L"))}</div></div>{arrow}</div>')
     more = ""
-    if others:
-        links = " · ".join(f'<span style="color:var(--accent-text)">{v}</span>' for i, (v, _) in enumerate(RELEASES) if i != release)
-        more = f'<div style="font:400 13px/1.3 Outfit,sans-serif;color:var(--text-2);margin-top:14px">{esc(w[others])} {links}</div>'
+    if word and len(releases()) > 1:
+        links = " · ".join(f'<span style="color:var(--accent-text)">{r["version"]}</span>'
+                           for i, r in enumerate(releases()) if i != release)
+        more = (f'<div style="font:400 13px/{k["others"]}px Outfit,sans-serif;color:var(--text-2);margin-top:{k["othersGap"]}px">'
+                f'{esc(text("NEWS_" + word.upper()))} {links}</div>')
     head = (f'<div style="display:flex;justify-content:space-between;align-items:flex-start"><div>'
-            f'<div style="font:600 12px/1.2 Outfit,sans-serif;letter-spacing:.06em;color:var(--accent-text)">{NAME} · {version}</div>'
-            f'<div style="font:600 28px/1.25 Outfit,sans-serif;color:var(--text-1)">{esc(w["title"])}</div></div>{cross()}</div>')
-    pages = 1 + sum(1 for item in items if item[2])
-    return card(head + f'<div style="margin-top:8px">{rows}</div>' + more + foot(pages, 0))
+            f'<div style="font:600 12px/{k["eyebrow"]}px Outfit,sans-serif;color:var(--accent-text)">{esc(lib.T("ADDON_TITLE").upper())}'
+            f' · {rel["version"]}</div>'
+            f'<div style="font:600 28px/{k["title"]}px Outfit,sans-serif;color:var(--text-1)">{esc(text("NEWS_TITLE"))}</div></div>'
+            f'{cross()}</div>')
+    pages = 1 + sum(1 for item in rel["items"] if item["steps"])
+    return card(head + f'<div style="margin-top:{k["headGap"]}px">{rows}</div>' + more + foot(pages, 0))
 
 
 def detail(at, release=0):
-    """The page of the `at`-th piece with a detail (from 1)."""
-    lang, w = lib.LANG[0], words()
-    with_detail = [item for item in RELEASES[release][1] if item[2]]
-    name, text, more = with_detail[at - 1]
-    what, steps = more[lang]
-    back = (f'<div style="display:flex;align-items:center;gap:6px;height:28px;font:600 14px/1 Outfit,sans-serif;color:var(--accent-text)">'
-            f'{icon("arrow_left", 16)}{esc(w["back"])}</div>')
+    """The page of the `at`-th piece with a detail (from 1) of releases()[release]."""
+    k, rel = m(), releases()[release]
+    with_detail = [item for item in rel["items"] if item["steps"]]
+    item = with_detail[at - 1]
+    back = (f'<div style="display:flex;align-items:center;gap:6px;height:{k["backRow"]}px;font:600 14px/1 Outfit,sans-serif;'
+            f'color:var(--accent-text)">{icon("arrow_left", k["crossIcon"])}{esc(text("NEWS_SUMMARY"))}</div>')
     head = f'<div style="display:flex;justify-content:space-between;align-items:center">{back}{cross()}</div>'
-    title = (f'<div style="display:flex;align-items:center;gap:14px;margin:14px 0">{circle(icon(name, 24), 50)}'
-             f'<div style="flex:1;font:600 21px/1.2 Outfit,sans-serif;color:var(--text-1)">{esc(text[lang][0])}</div></div>')
-    rows = "".join(line(circle(str(i), 30) + f'<div style="flex:1;font:400 15px/1.35 Outfit,sans-serif;color:var(--text-1)">{esc(s)}</div>')
-                   for i, s in enumerate(steps, 1))
-    button = (f'<div><span style="display:inline-block;margin-top:16px;padding:9px 18px;border-radius:18px;background:var(--accent);'
-              f'color:var(--on-accent);font:600 14px/1.25 Outfit,sans-serif">{esc(w["open"])}</span></div>')
-    return card(head + title + f'<div style="font:400 15px/1.4 Outfit,sans-serif;color:var(--text-2);margin-bottom:6px">{esc(what)}</div>'
-                + rows + button + foot(1 + len(with_detail), at))
+    title = (f'<div style="display:flex;align-items:center;gap:{k["headMargin"]}px;margin:{k["headMargin"]}px 0">'
+             f'{circle(icon(item["icon"], 24), k["headCircle"])}'
+             f'<div style="flex:1;font:600 21px/{k["lineH"]}px Outfit,sans-serif;color:var(--text-1)">{esc(piece(rel, item, "T"))}</div></div>')
+    rows = "".join(f'<div style="display:flex;align-items:center;gap:{k["stepGap"]}px;padding:{k["stepPad"]}px 0;'
+                   f'border-bottom:1px solid var(--border)">{circle(str(n), k["stepCircle"])}'
+                   f'<div style="flex:1;font:400 15px/{k["lineS"]}px Outfit,sans-serif;color:var(--text-1)">{esc(piece(rel, item, str(n)))}</div></div>'
+                   for n in range(1, item["steps"] + 1))
+    button = ""
+    if item["open"]:
+        button = (f'<div><span style="display:inline-block;margin-top:{k["buttonGap"]}px;padding:0 {k["buttonPad"]}px;'
+                  f'height:{k["buttonHeight"]}px;line-height:{k["buttonHeight"]}px;border-radius:{k["buttonHeight"] // 2}px;'
+                  f'background:var(--accent);color:var(--on-accent);font:600 14px/{k["buttonHeight"]}px Outfit,sans-serif">'
+                  f'{esc(text("NEWS_OPEN"))}</span></div>')
+    return card(head + title + f'<div style="font:400 15px/{k["lineW"]}px Outfit,sans-serif;color:var(--text-2);margin-bottom:{k["whatGap"]}px">'
+                f'{esc(piece(rel, item, "W"))}</div>' + rows + button + foot(1 + len(with_detail), at))
 
 
 # ---- the stages --------------------------------------------------------------------------------------------------------
@@ -186,48 +161,60 @@ def two(left, right, scale=1.0):
     return middle(f'<div style="display:flex;gap:{gap}px;align-items:center">{left}{right}</div>', scale)
 
 
+def last_detail(release):
+    return sum(1 for item in releases()[release]["items"] if item["steps"])
+
+
+def plainest():
+    """The newest version that has pieces and none of them a detail."""
+    return next(i for i, r in enumerate(releases()) if r["items"] and not any(item["steps"] for item in r["items"]))
+
+
+def longest(release, kind):
+    """The longest text of `kind` ("summary" or "detail", in the language of the scene) among the pieces of `release`: its index."""
+    def size(item):
+        keys = ["T", "L"] if kind == "summary" else ["T", "W"] + [str(n) for n in range(1, item["steps"] + 1)]
+        return sum(len(piece(releases()[release], item, key)) for key in keys)
+    items = [item for item in releases()[release]["items"] if kind == "summary" or item["steps"]]
+    return max(range(len(items)), key=lambda i: size(items[i]))
+
+
 THEMES = ["nebula", "aurora", "warden"]
-PROPOSED, PROPOSTA = "proposed, not built", "proposta, non costruita"
+BUILT, COSTRUITA = "drawn from the folder's own data, not a screenshot", "dai dati della cartella, non uno screenshot"
+FULL = 2   # 0.23.0: three pieces, two with a detail (the newest, 0.24.0, has one piece; 0.23.1 has four without details)
 NEWS_KINDS = [
-    ("news-summary", lambda theme: middle(summary()), THEMES,
-     f"What's new after an update: four pieces, an arrow where there is a detail, the skipped releases ({PROPOSED})",
-     f"Le novità dopo un aggiornamento: quattro pezzi, una freccia dove c'è un dettaglio, le versioni saltate ({PROPOSTA})"),
-    ("news-detail", lambda theme: middle(detail(2)), THEMES,
-     f"The detail of a piece: what it is, three steps, the button that opens its setting ({PROPOSED})",
-     f"Il dettaglio di un pezzo: che cos'è, tre passi, il pulsante che apre la sua impostazione ({PROPOSTA})"),
-    ("news-plain", lambda theme: middle(summary(2, "others")), ["nebula"],
-     f"A release with no details: no arrows in the rows, no dots, one tick to finish ({PROPOSED})",
-     f"Una versione senza dettagli: nessuna freccia nelle righe, nessun punto, una spunta per finire ({PROPOSTA})"),
-    ("news-skipped", lambda theme: two(summary(), summary(1, "others")), ["nebula"],
-     f"Skipped releases: left, the newest with the line of the others; right, 0.23.0 after a click on it ({PROPOSED})",
-     f"Versioni saltate: a sinistra la più nuova con la riga delle altre; a destra la 0.23.0 dopo un clic ({PROPOSTA})"),
-    ("news-smallest", lambda theme: two(summary(), detail(2), SMALLEST), ["nebula"],
-     f"The smallest scale of the popup, 75 %: no text under 9 points ({PROPOSED})",
-     f"La scala più piccola del popup, 75 %: nessun testo sotto i 9 punti ({PROPOSTA})"),
+    ("news-summary", lambda theme: middle(summary(FULL, "others")), THEMES,
+     f"What's new after an update: the pieces of 0.23.0, an arrow where there is a detail, the dots and the arrow of the foot ({BUILT})",
+     f"Le novità dopo un aggiornamento: i pezzi della 0.23.0, una freccia dove c'è un dettaglio, i punti e la freccia del piede ({COSTRUITA})"),
+    ("news-detail", lambda theme: middle(detail(2, FULL)), THEMES,
+     f"The detail of a piece: what it is, three steps, the button that opens its setting ({BUILT})",
+     f"Il dettaglio di un pezzo: che cos'è, tre passi, il pulsante che apre la sua impostazione ({COSTRUITA})"),
+    ("news-plain", lambda theme: middle(summary(plainest(), "others")), ["nebula"],
+     f"A version with no details, 0.23.1: four pieces, no arrows in the rows, no dots, one tick to finish ({BUILT})",
+     f"Una versione senza dettagli, la 0.23.1: quattro pezzi, nessuna freccia nelle righe, nessun punto, una spunta per finire ({COSTRUITA})"),
+    ("news-skipped", lambda theme: two(summary(0, "skipped"), summary(FULL, "others")), ["nebula"],
+     f"Skipped versions: left, the newest with the line of the others; right, 0.23.0 after a click on it ({BUILT})",
+     f"Versioni saltate: a sinistra la più nuova con la riga delle altre; a destra la 0.23.0 dopo un clic ({COSTRUITA})"),
+    ("news-smallest", lambda theme: two(summary(FULL, "others"), detail(2, FULL), m()["minScale"]), ["nebula"],
+     f"The smallest scale of the popup, 75 %: no text under 9 points ({BUILT})",
+     f"La scala più piccola del popup, 75 %: nessun testo sotto i 9 punti ({COSTRUITA})"),
 ]
 
 
 def entries():
-    """The longest language of the interface, in a font of its own (its scenes follow mockup_languages)."""
-    return [("news-longest", f"The longest language, Greek (a draft): summary and detail; a long line wraps and the card keeps its height ({PROPOSED})",
-             lambda: two(summary(), detail(2)), "elGR", "nebula")]
+    """The longest language of the interface, in a font of its own (its scenes follow mockup_languages): the summary of the
+    version whose pieces are longest and the detail of the longest piece, in Greek."""
+    def build():
+        rel = max(range(len(releases())), key=lambda r: sum(len(piece(releases()[r], i, k)) for i in releases()[r]["items"] for k in "TL"))
+        with_detail = max((r for r in range(len(releases())) if last_detail(r)), key=lambda r: sum(
+            len(piece(releases()[r], i, "T")) + len(piece(releases()[r], i, "W")) for i in releases()[r]["items"] if i["steps"]))
+        at = longest(with_detail, "detail") + 1
+        return two(summary(rel, "others"), detail(at, with_detail))
+    return [("news-longest", f"The longest language, Greek: the summary with the longest pieces (0.23.1, four of them) and the longest detail; "
+                             f"a long line wraps and the card keeps its height ({BUILT})", build, "elGR", "nebula")]
 
 
 # ---- the checks --------------------------------------------------------------------------------------------------------
-
-def over_length():
-    """The drafts that are longer than their limit."""
-    out = []
-    for version, items in RELEASES:
-        for _, text, more in items:
-            for lang in text:
-                n = 0 if lang == "enUS" else 1
-                parts = [(text[lang][0], TITLE_MAX), (text[lang][1], LINE_MAX)]
-                if more and more[lang][0]:
-                    parts += [(more[lang][0], WHAT_MAX)] + [(s, STEP_MAX) for s in more[lang][1]]
-                out += [f"{version} {lang} {len(s)} > {limit[n]}: {s}" for s, limit in parts if len(s) > limit[n]]
-    return out
-
 
 def _luminance(rgb):
     parts = [v / 255 / 12.92 if v / 255 <= 0.03928 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in rgb]
@@ -239,17 +226,17 @@ def _ratio(a, b):
     return (high + 0.05) / (low + 0.05)
 
 
-def _rgb(text):
-    return tuple(int(text[i:i + 2], 16) for i in (1, 3, 5))
+def _rgb(text_):
+    return tuple(int(text_[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def contrast(opacity=OPACITY):
-    """{theme: {token: (on the plain card, the worst over every pixel of the logo)}}: the logo is blended over `surface-1` with
-    its own alpha times `opacity`, as the game does."""
-    import os
+def contrast(opacity=None):
+    """{theme: {token: (on the plain card, the worst over every pixel of the logo)}}: the pixels are those of the texture that
+    ships (`logo_news_256.tga`), blended over `surface-1` with their own alpha times `opacity`, as the game does."""
     from PIL import Image
-    data = Image.open(os.path.join(lib.ROOT, "assets", "logo-news.webp")).convert("RGBA").tobytes()
-    pixels = {tuple(data[i:i + 4]) for i in range(0, len(data), 4)}
+    opacity = m()["opacity"] if opacity is None else opacity
+    data_ = Image.open(TEXTURE).convert("RGBA").tobytes()
+    pixels = {tuple(data_[i:i + 4]) for i in range(0, len(data_), 4)}
     out = {}
     for theme, tokens in lib.themes().items():
         card_ = _rgb(tokens["surface-1"])
@@ -261,10 +248,16 @@ def contrast(opacity=OPACITY):
     return out
 
 
+def same_picture():
+    """Whether assets/logo-news.webp (what the previews draw) is the picture of the texture that ships."""
+    from PIL import Image
+    webp = Image.open(os.path.join(lib.ROOT, "assets", "logo-news.webp")).convert("RGBA")
+    return webp.tobytes() == Image.open(TEXTURE).convert("RGBA").tobytes()
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    for problem in over_length():
-        print("too long:", problem)
+    print("the previews draw the shipped picture:", same_picture())
     for value in (0.18, 0.19, 0.20, 0.22):
         print(f"opacity {value:.2f}")
         for theme, tokens in contrast(value).items():

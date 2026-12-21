@@ -75,3 +75,11 @@ Point 6 and 7 are built. The folder's texts are 25 files of `Locales/` that regi
 `tools/release_notes.py --promote` refuses to rename *Unreleased* to a version without its entry. `tools/check_fonts.py` measures the
 texts in the window with the fonts' own widths ([ADR 0029](0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)).
 The core got no key and no byte: after loading it still takes 5 241 KB.
+
+## Update (2026-12-21, M25.5): the window
+
+`UI/News.lua` of the folder is the window: a `Widgets.Dialog` without a veil, so the game behind stays visible and clickable
+([SPEC-09 Q164](../specs/SPEC-09-risks-open-questions.md), applied), with its own texture of the logo (`Media/logo_news_256.tga`, the only file of the folder's
+`Media/`; `tools/check_addon.py` knows a folder's own media). Its five font objects are added to the core's table and built by the core's own setup when the window
+is first built, so the core did not grow. Once loaded and drawn the folder takes about 425 KB in the offline test (limit 553, its own, measured by
+`Tests/long/test_news_memory.lua`): it is not part of the 5 400 KB after loading, because the game does not load it at the login.

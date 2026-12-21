@@ -31,11 +31,13 @@ file belongs to a theme. All files are 32-bit uncompressed TGA with power-of-two
                              the guild's permission): 256 wide, aspect ratio kept by padding with transparency
 
   assets/logo-news.webp      not a texture: the logo without its dark backdrop, the picture behind the What's new popup
-                             (news_logo, docs/specs/SPEC-13-whats-new-popup.md section 8). The previews draw it; M25.4
-                             saves the same picture as the texture of the popup's folder
+                             (news_logo, docs/specs/SPEC-13-whats-new-popup.md section 8). The previews draw it
+  AzerothThreatwarden_News/Media/logo_news_256.tga
+                             the same picture, 256x256, the texture of the popup's folder (M25.5): it is not in the addon's
+                             Media/, the folder that loads on demand carries its own
 
 Usage: python -I -X utf8 tools/make_media.py   (needs Pillow; rewrites the files; the committed result is what ships)
-       python -I -X utf8 tools/make_media.py --news-logo   (only assets/logo-news.webp)
+       python -I -X utf8 tools/make_media.py --news-logo   (only assets/logo-news.webp and the popup's texture)
 The list of files and their slice margins is mirrored in AzerothThreatwarden/UI/Assets.lua, which
 tools/check_addon.py compares with the folder.
 """
@@ -47,6 +49,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "AzerothThreatwarden", "Media")
+NEWS_OUT = os.path.join(ROOT, "AzerothThreatwarden_News", "Media")   # the folder loaded on demand has its own (ADR 0036)
 SS = 4   # supersampling
 # The square of the logo source (left, top, right, bottom) that logo_64 shows: the shield and most of the flame.
 LOGO_CROP = (112, 100, 912, 900)
@@ -658,14 +661,20 @@ def news_logo(size=NEWS_LOGO_SIZE):
 
 
 def save_news_logo():
+    """assets/logo-news.webp (what the previews draw) and the texture of the popup's folder: the same picture."""
     path = os.path.join(ROOT, "assets", "logo-news.webp")
-    news_logo().save(path, "WEBP", lossless=True, exact=True, method=6)
-    return path
+    logo = news_logo()
+    logo.save(path, "WEBP", lossless=True, exact=True, method=6)
+    os.makedirs(NEWS_OUT, exist_ok=True)
+    texture = os.path.join(NEWS_OUT, "logo_news_256.tga")
+    logo.save(texture, compression=None)   # uncompressed 32-bit, like the others
+    return path, texture
 
 
 def main():
     if "--news-logo" in sys.argv[1:]:
-        print(os.path.relpath(save_news_logo(), ROOT))
+        for path in save_news_logo():
+            print(os.path.relpath(path, ROOT))
         return 0
     os.makedirs(OUT, exist_ok=True)
     made = []
@@ -691,7 +700,7 @@ def main():
     for theme in ("dark", "light"):
         made.append(save(fit_width(Image.open(os.path.join(ROOT, "assets", f"nebula-logo-{theme}.png")), 256),
                          f"nebula_{theme}_256"))
-    made.append(save_news_logo())
+    made.extend(save_news_logo())
     total = 0
     for p in made:
         n = os.path.getsize(p)

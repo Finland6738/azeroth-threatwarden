@@ -44,6 +44,18 @@ All notable changes to this project are documented here. The format follows
   with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+- M25.5: **the What's new window**, behind the `news` switch (still **off**, and the folder still out of the package, so nothing
+  is shown yet). `AzerothThreatwarden_News/UI/News.lua` draws the summary (up to four pieces, an arrow and a click only where there
+  is a detail, the other versions of this opening as *Skipped versions* or *Other versions*) and the detail of a piece (what it is,
+  two or three steps, the button of its setting), with the dots and arrows of the foot inside the version on screen and a tick on the last page that
+  closes it. It is a card without a dark veil over the game, in the middle, dragged aside, closed by the cross, Esc or a fight that starts, and it
+  takes no key; it follows the scale of the windows, never under 75 % and never out of the screen. The addon's logo, without its dark
+  backdrop, shows through behind the text at 18 % (`Media/logo_news_256.tga`, made by `tools/make_media.py`, listed in `docs/third-party.md`);
+  every text keeps at least 4.5:1 over every pixel of that texture in the three themes (a test of the shipped file). The button of a detail opens the
+  Features page until the card it names can be opened (M25.6). The five font objects exist only once the window is first built; the folder
+  takes 171 KB loaded and 425 KB with the window drawn (limit 553, its own: the addon after loading stays at 5 241 KB).
+  `tools/check_fonts.py` and `tools/mockup_news.py` read the window's measures from `News.METRICS`, so what is measured and drawn is what the
+  window is; the previews of the popup are redrawn from the folder's own data and texts. Not verified in the game.
 - M25.4: **the news as data, in 25 languages, and the checks that keep a release honest**, behind the `news` switch (still **off**,
   and the folder still out of the package: the window is M25.5, so nothing is shown yet). `AzerothThreatwarden_News/Data/Releases.lua`
   holds the three latest versions (0.24.0, 0.23.1, 0.23.0: one to four pieces each, an icon, and a detail page of steps and a

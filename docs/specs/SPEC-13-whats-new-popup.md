@@ -2,7 +2,7 @@
 
 - Stato: **Bozza** (2026-12-20), scritta in **M25.1**. Costruiti in **M25.3** (2026-12-21), con l'interruttore `news` spento e la
   cartella fuori dal pacchetto, chi decide (§3, §4) e il caricamento (§6); in **M25.4** (2026-12-21) i dati: le tre versioni,
-  i testi in 25 lingue e i controlli di §5; finestra e *Info* sono M25.5–M25.6. Nulla è provato nel gioco.
+  i testi in 25 lingue e i controlli di §5; in **M25.5** (2026-12-21) la finestra (§2, §8, §7); *Info* è M25.6. Nulla è provato nel gioco.
 - Origine: richiesta del proprietario del 2026-12-20, issue
   [#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275). Le sue decisioni
   ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D73) sono in §0 e non si riaprono; ciò che resta da
@@ -108,6 +108,15 @@ si salva. Segue la scala delle finestre (`char.ui.scale`) ma non scende sotto **
 
 ![La scala più piccola (anteprima di progetto)](mockups/previews/news-smallest-nebula-it.webp)
 
+**Costruita in M25.5** (2026-12-21): `UI/News.lua` della cartella. Un solo `Widgets.Dialog` con tre telai figli, che si ridisegnano a ogni passaggio e
+non se ne creano di nuovi: il riepilogo, il dettaglio e il piede con la croce, i punti e le frecce. Il logo è una texture del bordo del dialogo, sotto i testi, che
+stanno nei telai figli. Le misure sono `News.METRICS` (e i cinque font `News.FONTS`) in testa al file: le leggono `tools/check_fonts.py`, che con esse
+somma le altezze delle due pagine, e `tools/mockup_news.py`, che disegna le anteprime con i dati veri della cartella, così ciò che si misura è ciò che si disegna.
+La finestra è alta quanto la **pagina più alta della versione sullo schermo**, fra 520 e 600, e non cambia altezza fra una pagina e l'altra. Un pezzo senza
+dettaglio non ha il frame cliccabile (`EnableMouse(false)`), non si illumina e non ha la freccia. Il pulsante *Apri l'impostazione* chiude la finestra e chiede
+`View.ShowCard(nome)` (M25.6); finché la funzione non c'è, o se risponde che la card non c'è, apre la pagina *Funzioni* (§5.5) e non dà errore.
+La finestra non prende nessun tasto, non usa la rotella, non chiama nessuna API del gioco (`Compat.UIParent()` per lo schermo) e ascolta tre eventi del bus, che
+escono alla prima riga a finestra chiusa: `COMBAT_STARTED` (la chiude), `CONFIG_CHANGED` della scala e `DISPLAY_CHANGED` (la rimisurano).
 ## 3. Quando si apre da solo, e ogni motivo per aspettare
 
 ### 3.1 La domanda al login
@@ -279,8 +288,9 @@ volta) e `promote_problems(versione)`, che `release_notes.py --promote` chiama; 
 strumento (0.24.0). L'ultima riga è di `tools/check_fonts.py`: ogni carattere ha un font (i ruoli *text*, *medium* e *semibold*,
 nessun titolo in Orbitron) e ogni testo è spezzato con le larghezze vere dei font nello spazio che la finestra gli dà: titolo di un pezzo
 una riga, nel dettaglio due; riga una in inglese e due altrove; *che cos'è* tre; passo due; le parole della finestra una; e le due
-pagine alte al più 600 pt. Le misure della finestra sono, fino a M25.5, le costanti `NEWS_*` dello strumento (da [ui-style §3.16](ui-style.md#316-il-popup-delle-novità-m25));
-le parti fisse delle altezze (207 e 284 pt) sono tarate sui 527 e 548 pt misurati sopra. Misurato sui dati veri: il titolo più largo
+pagine alte al più 600 pt. Le misure della finestra sono, da M25.5, quelle di `News.METRICS` in `UI/News.lua` (da [ui-style §3.16](ui-style.md#316-il-popup-delle-novità-m25)), lette dallo strumento:
+le altezze delle due pagine sono la somma che fa la finestra (`layoutSummary`, `layoutDetail`), con le righe di ogni testo. Con i dati veri la pagina più alta, in tutte le 25 lingue, è di
+**518 pt** (tedesco, greco, francese), e il test della finestra, con il client finto che spezza i testi con le larghezze vere dei font, trova gli stessi 518. Misurato sui dati veri: il titolo più largo
 è il greco, 365 pt su 428. `test_news_data.lua` carica la cartella come il client e legge ciò che ha registrato (versioni, chiavi, lunghezze,
 parole vietate, i segni, la ricerca con ripiego sull'inglese, `News.Offer` sui dati veri); la destinazione `open` si controlla
 contro le card che `UI/Settings.lua` costruisce, e si **apre** in M25.6 (`View.ShowCard`).
@@ -347,7 +357,7 @@ comando nuovo.
 | caricare la cartella; costruire e aprire la finestra | due fotogrammi diversi, ognuno ≤ 1 000 000 di istruzioni (ARC-07) |
 | cambiare pagina | al più 50 000 istruzioni; gli stessi frame riusati |
 | **memoria al caricamento** | entro i **5 400 KB** di oggi, che **non si alzano** |
-| memoria della cartella caricata, con la finestra | misurata in M25.5, limite 1,3 volte il misurato (regola di M8.6) |
+| memoria della cartella caricata, con la finestra | **misurata in M25.5: 171 KB caricata, 425 KB con la finestra costruita e ogni pagina disegnata (327 con un'altra lingua e le altre lasciate andare); limite 553 KB**, 1,3 volte il misurato (regola di M8.6), in `Tests/long/test_news_memory.lua`. Non conta nei 5 400 KB: la cartella non si carica al login |
 | chiusa la finestra | nascosta, nessun tick; l'ascoltatore di `COMBAT_STARTED` esce alla prima riga. La memoria torna al prossimo `/reload`: il client non scarica un addon |
 
 **La memoria oggi basta.** Misurato il 2026-12-20 sulla `v0.23.1` (`ee831cd`) con `Tests/long/test_memory.lua`: **5 261 KB**,
@@ -365,7 +375,8 @@ il totale sotto 5 400.
 caricamento e l'apertura (senza finestra) meno di 4 000. Il controllore pesa 17 KB, le funzioni di Compat e le chiavi 10: più dei 9
 previsti, perché ci sono anche l'apertura a mano, `/atw debug` e ogni modo di fallire. Li compensa quasi del tutto il catalogo di
 `Core/Compat.lua`: `check = "exists"` non si scrive e le API che ci sono e basta hanno un solo risultato in comune. Dopo il caricamento
-**5 241 KB** (5 238 prima): nessun limite toccato, nemmeno i 5 245 di M25.2.
+**5 241 KB** (5 238 prima): nessun limite toccato, nemmeno i 5 245 di M25.2. **M25.5** non ha aggiunto nulla al nucleo: i cinque font si aggiungono alla tabella di `Theme.lua` e
+si costruiscono con la sua `SetupFonts`, senza una riga di codice nuova, e restano **5 241 KB**.
 
 ## 8. Il logo e l'accessibilità
 

@@ -378,7 +378,7 @@ nuove per le scuole (`school-*`) e i font `PoolWord`, `PoolWord28`, `PoolWord24`
 ### 3.16 Il popup delle novità (M25)
 
 Comportamento, testi e passaggi sono in [SPEC-13](SPEC-13-whats-new-popup.md); il modello l'ha approvato il proprietario il
-2026-12-20. **Proposto, non costruito.** Nessun token nuovo. È un `Widgets.Dialog` senza velo, con due pagine: il riepilogo e il dettaglio.
+2026-12-20. **Costruito in M25.5** (`UI/News.lua` della cartella; nulla è provato nel gioco). Nessun token nuovo. È un `Widgets.Dialog` senza velo, con due pagine: il riepilogo e il dettaglio.
 
 | Elemento | Aspetto |
 |---|---|
@@ -393,7 +393,7 @@ Comportamento, testi e passaggi sono in [SPEC-13](SPEC-13-whats-new-popup.md); i
 | Pulsante | pillola piena `accent`, testo 14 semibold in `on-accent`, margini 9 × 18 |
 | Piede | punti di 8 pt in `text-3`, quello aperto di 10 in `accent-text`; cerchi di 38 in `secondary-container` con `chevron` (specchiato per tornare indietro); all'ultima pagina la spunta `check` in un cerchio `accent` con `on-accent` |
 
-Cinque oggetti font nuovi, creati **solo** quando la cartella si carica: `NewsTitle` (28), `NewsHead` (21), `NewsText` (15), `NewsLine` (14) e
+Cinque oggetti font nuovi, creati **solo** quando la finestra si costruisce per la prima volta (`News.FONTS`; la tabella `Theme.fontSpecs` li tiene poi anche per `SetupFonts`): `NewsTitle` (28), `NewsHead` (21), `NewsText` (15), `NewsLine` (14) e
 `NewsLabel` (12); il resto usa `H1`, `H2` e `Body`. I punti chiusi del modello erano in `outline`, che sul logo scende fino a 2,1:1: sono in
 `text-3`, più piccoli di quello aperto, così non si distinguono solo dal colore.
 
@@ -410,7 +410,9 @@ sulla finestra senza logo → il pixel **peggiore** del logo al 18 %, con il suo
 | `on-accent` su `accent` | 4,5:1 | 7,59 | 6,99 | 7,13 |
 
 Al **20 %** `accent-text` scende a 4,46 in Aurora, al 22 % sotto 4,5 in tutti e tre (4,31, 4,41, 4,24): il 18 % approvato regge, con poco margine, e un
-cambio di `accent-text` in un tema va rimisurato. Il test di M25.5 rifà il conto sulla texture che si spedisce.
+cambio di `accent-text` in un tema va rimisurato. **Dal M25.5** il conto si rifà da solo sulla texture che si spedisce (`logo_news_256.tga`, 256 × 256),
+con ogni colore arrotondato a 8 bit come lo schermo: `Tests/test_theme.lua` per ogni pixel e ogni tema, `python -X utf8 tools/mockup_news.py` per le altre opacità. I numeri
+della tabella sono quelli misurati sulla texture, uguali a quelli del 2026-12-20.
 
 ![Il riepilogo in Aurora (anteprima di progetto)](mockups/previews/news-summary-aurora-it.webp)
 ![Il dettaglio in Warden (anteprima di progetto)](mockups/previews/news-detail-warden-it.webp)

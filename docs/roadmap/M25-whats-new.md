@@ -12,7 +12,7 @@ loads only when there is something to show
 window, and a login with nothing to show loads nothing and leaves nothing running; the addon stays within 5 400 KB after loading; no
 release can be prepared without its entry in every language. No budget is raised.
 
-*State (2026-12-21): specified (M25.1); M25.2 and M25.3 built, the switch `news` off, the folder not in the package.*
+*State (2026-12-21): specified (M25.1); M25.2 to M25.5 built (the part that decides, the data, the window), the switch `news` off, the folder not in the package.*
 
 > **No release date and no version yet.** Whether M25 comes before or after `v1.0.0` is the owner's to decide
 > ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md), proposed: before, in a version of its own after
@@ -114,8 +114,14 @@ change `Core/Compat.lua`.
   fight; the five font objects; the texture `logo_news_256.tga` from `tools/make_media.py` and its line in `docs/third-party.md`; the
   previews redrawn from the folder's own files instead of the drafts of `tools/mockup_news.py`.
 - Done when:
-  - [ ] Every transition of SPEC-13 §2.3 works; no key is taken; the 25 languages fit at every scale; the contrast of ui-style §3.16
+  - [x] Every transition of SPEC-13 §2.3 works; no key is taken; the 25 languages fit at every scale; the contrast of ui-style §3.16
     is computed on the shipped texture; the memory of the loaded folder is measured and has its limit.
+- *Done (2026-12-21):* `UI/News.lua` (one `Widgets.Dialog` without a veil, the summary, the details, the foot, the other versions, the scale 0.75 to the
+  screen, closed by Esc, the cross and `COMBAT_STARTED`), the five font objects, `logo_news_256.tga` (`tools/make_media.py`, `docs/third-party.md`),
+  and `News.METRICS`, which `tools/check_fonts.py` and `tools/mockup_news.py` read: the greatest page of the 25 languages is 518 of 600 points in
+  the check and in the test alike. Contrast measured on the shipped texture (`test_theme.lua`): the numbers of ui-style §3.16. Memory: the folder 171 KB
+  loaded, 425 KB with the window drawn, limit **553 KB** (`Tests/long/test_news_memory.lua`); the core stays at 5 241 KB. The previews are redrawn from
+  `Releases.lua` and `Locales/`; `View.ShowCard` is M25.6, so the button opens the Features page for now.
 - Tests: SPEC-13 §9, row M25.5.
 - Real client: the three themes, the logo's edge, the smallest and the largest scale, Esc, dragging, a fight that starts with it
   open, Korean and Russian.
@@ -150,7 +156,7 @@ change `Core/Compat.lua`.
 - Session: Sonnet, medium
 - Depends on: M25.7 and the owner's word on Q162
 - Spec: ADR 0014; docs/RELEASING.md; SPEC-13 §5
-- Scope: the switch `news` on, the folder out of `HELD`; the entry of this release in 25 languages; the changelog promoted; README,
+- Scope: the switch `news` on, the folder out of `HELD` (and the package check requiring its texture, `Media/logo_news_256.tga`, which `.pkgmeta` must not ignore); the entry of this release in 25 languages; the changelog promoted; README,
   ROADMAP and the wiki's status. **The tag only after the owner's word.**
 - Done when:
   - [ ] The package has the fourth folder; every check passes; the release says what was not verified in the game.

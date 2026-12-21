@@ -302,8 +302,7 @@ function Mock.TextWidth(text)
 	end
 	return width
 end
-function Widget:GetStringWidth()
-	local text = self._text or ""
+local function widthOf(self, text)
 	if Mock.realWidths and type(text) == "string" then
 		-- the real advance widths of the addon's own fonts (Tests/mock/21_font_metrics.lua); the game's keep the flat model
 		local font = self._font or (self._fontObject and self._fontObject._font)
@@ -313,7 +312,50 @@ function Widget:GetStringWidth()
 	if type(text) ~= "string" or not text:find("[\128-\255]") then return #text * 6 end   -- a secret raises, as before
 	return Mock.TextWidth(text)
 end
-function Widget:GetStringHeight() return 12 end
+function Widget:GetStringWidth() return widthOf(self, self._text or "") end
+
+-- The height of a text: 12 points, as ever; with Mock.wrapText = true (a test of a layout) the text breaks in the width of its
+-- FontString, between words and between the characters of a script that has no spaces, and takes a line height for each line.
+-- The line heights are the nominal ones of Outfit (about 1.26 times the size), the ones of News.METRICS.
+local LINE = { [9] = 11, [10] = 13, [11] = 14, [12] = 15, [13] = 16, [14] = 18, [15] = 20, [16] = 20, [21] = 27, [28] = 35 }
+local function isWide(char)
+	local b1 = char:byte(1)
+	return b1 >= 227 and b1 <= 237   -- the blocks of kana, Han and Hangul in UTF-8 (U+3000-U+D7FF)
+end
+local function pieces(text)   -- the words, a wide character alone; each with the space that follows it
+	local out = {}
+	for word, space in text:gmatch("(%S*)(%s*)") do
+		if word ~= "" or space ~= "" then
+			local run = ""
+			for char in word:gmatch("[%z\1-\127\192-\247][\128-\191]*") do
+				if isWide(char) then
+					if run ~= "" then out[#out + 1] = run; run = "" end
+					out[#out + 1] = char
+				else
+					run = run .. char
+				end
+			end
+			out[#out + 1] = run .. space
+		end
+	end
+	return out
+end
+function Widget:GetStringHeight()
+	local text, room = self._text, self._width
+	if not Mock.wrapText or type(text) ~= "string" or not room or room <= 0 then return 12 end
+	local font = self._font or (self._fontObject and self._fontObject._font)
+	local size = font and font[2] or 12
+	local height = LINE[size] or math.ceil(size * 1.26)
+	if text == "" then return 0 end
+	local lines, used = 1, 0
+	for _, piece in ipairs(pieces(text)) do
+		local width = widthOf(self, (piece:gsub("%s+$", "")))
+		if used > 0 and used + width > room then lines, used = lines + 1, 0 end
+		used = used + widthOf(self, piece)
+		while used > room do lines, used = lines + 1, used - room end   -- a word wider than the room breaks
+	end
+	return lines * height
+end
 function Widget:GetFontString() return self._fontString end
 function Widget:SetNormalFontObject() end
 function Widget:SetChecked(v) self._checked = v and true or false end
