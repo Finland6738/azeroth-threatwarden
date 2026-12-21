@@ -472,7 +472,7 @@ ns.Locale.Register("elGR", {
 	WHATS_NEW = "Νέα",
 	FEATURES_ADDON = "Το addon",
 	FEATURE_NEWS = "Νέα μετά από μια ενημέρωση",
-	FEATURE_NEWS_NOTE = "μία φορά μετά από ενημέρωση, σε μια ήσυχη στιγμή· ποτέ στη μάχη.",
+	FEATURE_NEWS_NOTE = "Μία φορά μετά από ενημέρωση, σε μια ήσυχη στιγμή· ποτέ στη μάχη.",
 	NEWS_WHY_DISABLED = "Τσεκάρετε το \"%s\" στη λίστα AddOns του παιχνιδιού και μετά γράψτε /reload.",
 	NEWS_WHY_MISSING = "Ο φάκελος \"%s\" λείπει: εγκαταστήστε ξανά το addon.",
 	NEWS_WHY_FAILED = "Τα νέα δεν μπορούν να ανοίξουν τώρα.",

@@ -472,7 +472,7 @@ ns.Locale.Register("ukUA", {
 	WHATS_NEW = "Новини",
 	FEATURES_ADDON = "Аддон",
 	FEATURE_NEWS = "Новини після оновлення",
-	FEATURE_NEWS_NOTE = "один раз після оновлення, у спокійну мить; ніколи в бою.",
+	FEATURE_NEWS_NOTE = "Один раз після оновлення, у спокійну мить; ніколи в бою.",
 	NEWS_WHY_DISABLED = "Позначте \"%s\" у списку AddOns гри, потім введіть /reload.",
 	NEWS_WHY_MISSING = "Теки \"%s\" немає: установіть аддон знову.",
 	NEWS_WHY_FAILED = "Зараз новини відкрити не можна.",

@@ -473,7 +473,7 @@ ns.Locale.Register("itIT", {
 	WHATS_NEW = "Novità",
 	FEATURES_ADDON = "L'addon",
 	FEATURE_NEWS = "Novità dopo un aggiornamento",
-	FEATURE_NEWS_NOTE = "una volta dopo un aggiornamento, in un momento tranquillo; mai in combattimento.",
+	FEATURE_NEWS_NOTE = "Una volta dopo un aggiornamento, in un momento tranquillo; mai in combattimento.",
 	NEWS_WHY_DISABLED = "Attiva \"%s\" nella lista AddOns del gioco, poi scrivi /reload.",
 	NEWS_WHY_MISSING = "Manca la cartella \"%s\": installa di nuovo l'addon.",
 	NEWS_WHY_FAILED = "Le novità non si possono aprire ora.",

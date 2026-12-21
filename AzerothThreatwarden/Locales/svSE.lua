@@ -472,7 +472,7 @@ ns.Locale.Register("svSE", {
 	WHATS_NEW = "Nyheter",
 	FEATURES_ADDON = "Tillägget",
 	FEATURE_NEWS = "Nyheter efter en uppdatering",
-	FEATURE_NEWS_NOTE = "en gång efter en uppdatering, i ett lugnt ögonblick; aldrig i strid.",
+	FEATURE_NEWS_NOTE = "En gång efter en uppdatering, i ett lugnt ögonblick; aldrig i strid.",
 	NEWS_WHY_DISABLED = "Bocka i \"%s\" i spelets AddOns-lista och skriv sedan /reload.",
 	NEWS_WHY_MISSING = "Mappen \"%s\" saknas: installera tillägget igen.",
 	NEWS_WHY_FAILED = "Nyheterna kan inte öppnas nu.",

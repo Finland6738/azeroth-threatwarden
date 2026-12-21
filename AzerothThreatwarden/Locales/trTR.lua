@@ -474,7 +474,7 @@ ns.Locale.Register("trTR", {
 	WHATS_NEW = "Yenilikler",
 	FEATURES_ADDON = "Eklenti",
 	FEATURE_NEWS = "Güncellemeden sonra yenilikler",
-	FEATURE_NEWS_NOTE = "güncellemeden sonra bir kez, sakin bir anda; savaşta asla.",
+	FEATURE_NEWS_NOTE = "Güncellemeden sonra bir kez, sakin bir anda; savaşta asla.",
 	NEWS_WHY_DISABLED = "Oyunun AddOns listesinde \"%s\" kutusunu işaretleyin, sonra /reload yazın.",
 	NEWS_WHY_MISSING = "\"%s\" klasörü yok: eklentiyi yeniden kurun.",
 	NEWS_WHY_FAILED = "Yenilikler şu an açılamıyor.",

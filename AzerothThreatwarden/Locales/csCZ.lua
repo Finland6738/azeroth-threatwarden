@@ -472,7 +472,7 @@ ns.Locale.Register("csCZ", {
 	WHATS_NEW = "Novinky",
 	FEATURES_ADDON = "Doplněk",
 	FEATURE_NEWS = "Novinky po aktualizaci",
-	FEATURE_NEWS_NOTE = "jednou po aktualizaci, v klidné chvíli; nikdy v boji.",
+	FEATURE_NEWS_NOTE = "Jednou po aktualizaci, v klidné chvíli; nikdy v boji.",
 	NEWS_WHY_DISABLED = "Zaškrtněte \"%s\" v seznamu AddOns ve hře a napište /reload.",
 	NEWS_WHY_MISSING = "Složka \"%s\" chybí: nainstalujte doplněk znovu.",
 	NEWS_WHY_FAILED = "Novinky teď nelze otevřít.",

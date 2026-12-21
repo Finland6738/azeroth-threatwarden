@@ -474,7 +474,7 @@ ns.Locale.Register("fiFI", {
 	WHATS_NEW = "Uutuudet",
 	FEATURES_ADDON = "Lisäosa",
 	FEATURE_NEWS = "Uutuudet päivityksen jälkeen",
-	FEATURE_NEWS_NOTE = "kerran päivityksen jälkeen, rauhallisella hetkellä; ei koskaan taistelussa.",
+	FEATURE_NEWS_NOTE = "Kerran päivityksen jälkeen, rauhallisella hetkellä; ei koskaan taistelussa.",
 	NEWS_WHY_DISABLED = "Valitse \"%s\" pelin AddOns-luettelosta ja kirjoita sitten /reload.",
 	NEWS_WHY_MISSING = "Kansio \"%s\" puuttuu: asenna lisäosa uudelleen.",
 	NEWS_WHY_FAILED = "Uutuuksia ei voi avata nyt.",

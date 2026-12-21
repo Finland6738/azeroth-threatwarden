@@ -472,7 +472,7 @@ ns.Locale.Register("deDE", {
 	WHATS_NEW = "Neuigkeiten",
 	FEATURES_ADDON = "Das Addon",
 	FEATURE_NEWS = "Neuigkeiten nach einem Update",
-	FEATURE_NEWS_NOTE = "einmal nach einem Update, in einem ruhigen Moment; nie im Kampf.",
+	FEATURE_NEWS_NOTE = "Einmal nach einem Update, in einem ruhigen Moment; nie im Kampf.",
 	NEWS_WHY_DISABLED = "Setze den Haken bei \"%s\" in der AddOns-Liste des Spiels und gib dann /reload ein.",
 	NEWS_WHY_MISSING = "Der Ordner \"%s\" fehlt: installiere das Addon neu.",
 	NEWS_WHY_FAILED = "Die Neuigkeiten lassen sich jetzt nicht öffnen.",

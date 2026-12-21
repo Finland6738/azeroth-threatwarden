@@ -472,7 +472,7 @@ ns.Locale.Register("idID", {
 	WHATS_NEW = "Yang baru",
 	FEATURES_ADDON = "Addon",
 	FEATURE_NEWS = "Yang baru setelah pembaruan",
-	FEATURE_NEWS_NOTE = "sekali setelah pembaruan, di saat tenang; tidak pernah saat bertarung.",
+	FEATURE_NEWS_NOTE = "Sekali setelah pembaruan, di saat tenang; tidak pernah saat bertarung.",
 	NEWS_WHY_DISABLED = "Centang \"%s\" di daftar AddOns permainan, lalu ketik /reload.",
 	NEWS_WHY_MISSING = "Folder \"%s\" tidak ada: pasang addon lagi.",
 	NEWS_WHY_FAILED = "Yang baru tidak bisa dibuka sekarang.",

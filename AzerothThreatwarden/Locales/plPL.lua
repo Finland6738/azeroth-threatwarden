@@ -472,7 +472,7 @@ ns.Locale.Register("plPL", {
 	WHATS_NEW = "Nowości",
 	FEATURES_ADDON = "Dodatek",
 	FEATURE_NEWS = "Nowości po aktualizacji",
-	FEATURE_NEWS_NOTE = "raz po aktualizacji, w spokojnej chwili; nigdy w walce.",
+	FEATURE_NEWS_NOTE = "Raz po aktualizacji, w spokojnej chwili; nigdy w walce.",
 	NEWS_WHY_DISABLED = "Zaznacz \"%s\" na liście AddOns w grze, a potem wpisz /reload.",
 	NEWS_WHY_MISSING = "Brakuje folderu \"%s\": zainstaluj dodatek ponownie.",
 	NEWS_WHY_FAILED = "Nowości nie można teraz otworzyć.",

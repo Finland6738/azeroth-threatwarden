@@ -154,7 +154,8 @@ change `Core/Compat.lua`.
 - Scope: `docs/checklists/M25.md` (every *Real client* line of M25.2–M25.6, SPEC-13 §10, Q161–Q164) and the checklists index. It says
   how to see the popup twice: the saved value is per account.
 - Done when:
-  - [ ] `M25.md` covers every *Real client* line of M25.2–M25.6.
+  - [x] `M25.md` covers every *Real client* line of M25.2–M25.6.
+- *Done (2026-12-21):* `docs/checklists/M25.md` (7 sections, about 85 steps): which build it needs (the switch and the four folders; a copy of the repository says `@project-version@`, so its four TOCs need one number to open by itself), the switch and the 40 / 39 counts, how to see the popup twice (the *Info* button, or one edited line `newsSeen` of the account's file with the game closed; never delete the file, which would count as a first installation), the reasons to wait, what `/atw debug` *News* answers to the questions of SPEC-13 §10, the look, Q161–Q164. Also the note of the *What's new after an update* row, `FEATURE_NEWS_NOTE`, begins with a capital in the 21 languages with capitals (it stands alone: the function is on by default), with a test; no other note breaks the rule. Previews `settings-features-addon-*` redrawn.
 - Real client: the checklist is for the owner to run.
 
 ### M25.R — Release preparation

@@ -473,7 +473,7 @@ ns.Locale.Register("huHU", {
 	WHATS_NEW = "Újdonságok",
 	FEATURES_ADDON = "A kiegészítő",
 	FEATURE_NEWS = "Újdonságok frissítés után",
-	FEATURE_NEWS_NOTE = "frissítés után egyszer, egy nyugodt pillanatban; sosem harc közben.",
+	FEATURE_NEWS_NOTE = "Frissítés után egyszer, egy nyugodt pillanatban; sosem harc közben.",
 	NEWS_WHY_DISABLED = "Jelöld be a(z) \"%s\" elemet a játék AddOns listájában, majd írd be: /reload.",
 	NEWS_WHY_MISSING = "A(z) \"%s\" mappa hiányzik: telepítsd újra a kiegészítőt.",
 	NEWS_WHY_FAILED = "Az újdonságok most nem nyithatók meg.",

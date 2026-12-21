@@ -472,7 +472,7 @@ ns.Locale.Register("ruRU", {
 	WHATS_NEW = "Новости",
 	FEATURES_ADDON = "Аддон",
 	FEATURE_NEWS = "Новости после обновления",
-	FEATURE_NEWS_NOTE = "один раз после обновления, в спокойный момент; никогда в бою.",
+	FEATURE_NEWS_NOTE = "Один раз после обновления, в спокойный момент; никогда в бою.",
 	NEWS_WHY_DISABLED = "Отметьте \"%s\" в списке AddOns игры, затем введите /reload.",
 	NEWS_WHY_MISSING = "Папка \"%s\" отсутствует: установите аддон заново.",
 	NEWS_WHY_FAILED = "Сейчас новости открыть нельзя.",

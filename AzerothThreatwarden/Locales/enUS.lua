@@ -479,7 +479,7 @@ ns.Locale.Register("enUS", {
 	WHATS_NEW = "What's new",
 	FEATURES_ADDON = "The addon",
 	FEATURE_NEWS = "What's new after an update",
-	FEATURE_NEWS_NOTE = "once after an update, in a quiet moment; never in combat.",
+	FEATURE_NEWS_NOTE = "Once after an update, in a quiet moment; never in combat.",
 	NEWS_WHY_DISABLED = "Tick \"%s\" in the game's AddOns list, then type /reload.",
 	NEWS_WHY_MISSING = "The folder \"%s\" is missing: install the addon again.",
 	NEWS_WHY_FAILED = "The news cannot be opened now.",

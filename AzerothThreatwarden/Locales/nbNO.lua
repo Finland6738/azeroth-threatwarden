@@ -472,7 +472,7 @@ ns.Locale.Register("nbNO", {
 	WHATS_NEW = "Nytt",
 	FEATURES_ADDON = "Tillegget",
 	FEATURE_NEWS = "Nytt etter en oppdatering",
-	FEATURE_NEWS_NOTE = "én gang etter en oppdatering, i et rolig øyeblikk; aldri i kamp.",
+	FEATURE_NEWS_NOTE = "Én gang etter en oppdatering, i et rolig øyeblikk; aldri i kamp.",
 	NEWS_WHY_DISABLED = "Huk av for \"%s\" i spillets AddOns-liste, og skriv deretter /reload.",
 	NEWS_WHY_MISSING = "Mappen \"%s\" mangler: installer tillegget på nytt.",
 	NEWS_WHY_FAILED = "Nyhetene kan ikke åpnes nå.",

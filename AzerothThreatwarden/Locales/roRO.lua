@@ -473,7 +473,7 @@ ns.Locale.Register("roRO", {
 	WHATS_NEW = "Noutăți",
 	FEATURES_ADDON = "Addon-ul",
 	FEATURE_NEWS = "Noutăți după o actualizare",
-	FEATURE_NEWS_NOTE = "o dată după o actualizare, într-un moment liniștit; niciodată în luptă.",
+	FEATURE_NEWS_NOTE = "O dată după o actualizare, într-un moment liniștit; niciodată în luptă.",
 	NEWS_WHY_DISABLED = "Bifează \"%s\" în lista AddOns a jocului, apoi scrie /reload.",
 	NEWS_WHY_MISSING = "Folderul \"%s\" lipsește: instalează din nou addon-ul.",
 	NEWS_WHY_FAILED = "Noutățile nu se pot deschide acum.",

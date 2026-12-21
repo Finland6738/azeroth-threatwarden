@@ -44,6 +44,10 @@ All notable changes to this project are documented here. The format follows
   with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+- M25.7: **the in-game checklist of M25** (`docs/checklists/M25.md`) for the owner: the build it needs, the 40 / 39 rows, two ways to see the popup twice, the reasons to
+  wait, what `/atw debug` *News* answers, the look in three themes, Korean and Russian, and Q161–Q164. The note *Once after an update, in a quiet moment; never in combat.*
+  of the function that is on by default now begins with a capital in every language that has them (it stands alone, not after *Optional ·*), with a test for `enUS` and
+  `itIT`; previews `settings-features-addon-*` redrawn. Nothing is tried in the game.
 - M25.6: **the *Info* button, the fortieth row of the *Features* page and `View.ShowCard`**, behind the `news` switch (still **off**, and the folder still
   out of the package: while it is off **the player sees nothing of any of them**, as with the announcement's card). *Info* gets the button ***What's new***
   under the version, which loads the folder if needed and opens the popup, also with the player's own switch off, and says under itself why it could not

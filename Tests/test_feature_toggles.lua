@@ -140,6 +140,21 @@ describe("the list of the functions (SPEC-03 §8.2)", function()
 	end)
 
 	-- M23.3 wrote the texts: all 39 names and all 39 lines exist in English and in Italian, and in every machine file
+	-- A note shown after "Optional ·" is a continuation and begins in lower case; that of a function that is on by default stands
+	-- alone and begins with a capital, as the others of the page do (M25.7). Checked in English and Italian.
+	it("begins the note of a function that is on by default with a capital", function()
+		Mock.WholeLocales()
+		for _, code in ipairs({ "enUS", "itIT" }) do
+			local strings = Mock.ns.Locale.Strings(code)
+			for _, row in ipairs(FT().LIST) do
+				if not row.optional then
+					local first = rawget(strings, row.noteKey):sub(1, 1)
+					truthy(not first:find("%l"), code .. " " .. row.noteKey .. " begins in lower case")
+				end
+			end
+		end
+	end)
+
 	it("has the name and the line of every function, in every language", function()
 		Mock.WholeLocales()
 		local Locale = Mock.ns.Locale

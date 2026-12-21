@@ -472,7 +472,7 @@ ns.Locale.Register("nlNL", {
 	WHATS_NEW = "Nieuw",
 	FEATURES_ADDON = "De addon",
 	FEATURE_NEWS = "Nieuw na een update",
-	FEATURE_NEWS_NOTE = "één keer na een update, op een rustig moment; nooit in een gevecht.",
+	FEATURE_NEWS_NOTE = "Één keer na een update, op een rustig moment; nooit in een gevecht.",
 	NEWS_WHY_DISABLED = "Vink \"%s\" aan in de AddOns-lijst van het spel en typ daarna /reload.",
 	NEWS_WHY_MISSING = "De map \"%s\" ontbreekt: installeer de addon opnieuw.",
 	NEWS_WHY_FAILED = "Het nieuws kan nu niet worden geopend.",

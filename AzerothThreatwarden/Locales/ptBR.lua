@@ -473,7 +473,7 @@ ns.Locale.Register("ptBR", {
 	WHATS_NEW = "Novidades",
 	FEATURES_ADDON = "O addon",
 	FEATURE_NEWS = "Novidades após uma atualização",
-	FEATURE_NEWS_NOTE = "uma vez após uma atualização, num momento tranquilo; nunca em combate.",
+	FEATURE_NEWS_NOTE = "Uma vez após uma atualização, num momento tranquilo; nunca em combate.",
 	NEWS_WHY_DISABLED = "Marque \"%s\" na lista de AddOns do jogo e depois digite /reload.",
 	NEWS_WHY_MISSING = "A pasta \"%s\" está faltando: instale o addon novamente.",
 	NEWS_WHY_FAILED = "As novidades não podem ser abertas agora.",

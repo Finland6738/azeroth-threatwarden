@@ -472,7 +472,7 @@ ns.Locale.Register("daDK", {
 	WHATS_NEW = "Nyt",
 	FEATURES_ADDON = "Tilføjelsen",
 	FEATURE_NEWS = "Nyt efter en opdatering",
-	FEATURE_NEWS_NOTE = "én gang efter en opdatering, i et roligt øjeblik; aldrig i kamp.",
+	FEATURE_NEWS_NOTE = "Én gang efter en opdatering, i et roligt øjeblik; aldrig i kamp.",
 	NEWS_WHY_DISABLED = "Sæt hak ved \"%s\" i spillets AddOns-liste, og skriv derefter /reload.",
 	NEWS_WHY_MISSING = "Mappen \"%s\" mangler: installer tilføjelsen igen.",
 	NEWS_WHY_FAILED = "Nyhederne kan ikke åbnes nu.",

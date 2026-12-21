@@ -473,7 +473,7 @@ ns.Locale.Register("viVN", {
 	WHATS_NEW = "Có gì mới",
 	FEATURES_ADDON = "Addon",
 	FEATURE_NEWS = "Có gì mới sau khi cập nhật",
-	FEATURE_NEWS_NOTE = "một lần sau khi cập nhật, vào lúc yên tĩnh; không bao giờ trong giao tranh.",
+	FEATURE_NEWS_NOTE = "Một lần sau khi cập nhật, vào lúc yên tĩnh; không bao giờ trong giao tranh.",
 	NEWS_WHY_DISABLED = "Đánh dấu \"%s\" trong danh sách AddOns của trò chơi, rồi gõ /reload.",
 	NEWS_WHY_MISSING = "Thiếu thư mục \"%s\": hãy cài lại addon.",
 	NEWS_WHY_FAILED = "Hiện chưa thể mở phần có gì mới.",
