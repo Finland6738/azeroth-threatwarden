@@ -30,7 +30,7 @@
 ## Version: @project-version@
 ## Dependencies: AzerothThreatwarden
 ## LoadOnDemand: 1
-## X-News-Latest: none
+## X-News-Latest: 0.24.0
 ## IconTexture: Interface\AddOns\AzerothThreatwarden\Media\logo_64
 ## X-Website: https://github.com/Finland6738/azeroth-threatwarden
 ## X-Credits: Created and designed by Finland. Made with the Italian guild NEBULA.
@@ -40,5 +40,32 @@
 # has something to say, or none) without loading it. No SavedVariables: what was seen is the core's `newsSeen`.
 
 Module.lua
+Data\Releases.lua
 Data\Offer.lua
+Data\Texts.lua
+Locales\enUS.lua
+Locales\itIT.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\ukUA.lua
+Locales\elGR.lua
+Locales\viVN.lua
+Locales\idID.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Locales\koKR.lua
+Locales\jaJP.lua
+Locales\plPL.lua
+Locales\csCZ.lua
+Locales\roRO.lua
+Locales\huHU.lua
+Locales\trTR.lua
+Locales\nlNL.lua
+Locales\svSE.lua
+Locales\daDK.lua
+Locales\nbNO.lua
+Locales\fiFI.lua
 UI\News.lua

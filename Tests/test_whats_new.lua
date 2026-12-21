@@ -532,9 +532,11 @@ describe("the folder (SPEC-13 §6.1)", function()
 	it("has the TOC of ADR 0036: on demand, the core first, the core's version, no saved data", function()
 		local toc = readFile(MODULE .. "/" .. MODULE .. ".toc")
 		for _, line in ipairs({ "## LoadOnDemand: 1", "## Dependencies: AzerothThreatwarden", "## Version: @project-version@",
-			"## X-News-Latest: none", "## Title: " .. W().MODULE_TITLE }) do
+			"## Title: " .. W().MODULE_TITLE }) do
 			contains(toc, line .. "\n")
 		end
+		-- the newest version with news, or none (M25.4: tools/check_news.py keeps it equal to the data)
+		matches(toc, "\n## X%-News%-Latest: %d+%.%d+%.%d+\n")
 		falsy(toc:find("## SavedVariables", 1, true))
 		eq(W().MODULE, MODULE)
 	end)
@@ -905,7 +907,8 @@ describe("the News section of /atw debug (SPEC-13 §6.3)", function()
 		eq(section(), "news: missing\nrunning 0.24.0 · seen not known\nfolder: missing · latest news not said · not loaded\n"
 			.. "waited 0 s · now: quiet")
 		boot(function(M) M.features = { news = true } end)
-		eq(section(), "news: dev\nrunning development copy · seen not known\nfolder: development copy · latest news none · not loaded\n"
+		eq(section(), "news: dev\nrunning development copy · seen not known\nfolder: development copy · latest news "
+			.. readFile(MODULE .. "/" .. MODULE .. ".toc"):match("## X%-News%-Latest: (%S+)") .. " · not loaded\n"
 			.. "waited 0 s · now: quiet")
 	end)
 end)

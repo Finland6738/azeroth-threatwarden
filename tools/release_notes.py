@@ -10,7 +10,9 @@ The changelog follows Keep a Changelog: a `## [Unreleased]` section and one `## 
 
   python -I -X utf8 tools/release_notes.py --promote 1.0.0 [--date 2026-12-01]
       Rewrites CHANGELOG.md: `## [Unreleased]` becomes `## [1.0.0] - <date>` and a new empty `## [Unreleased]` goes on
-      top. Run it in the release pull request, before the tag. It refuses a version that is already there.
+      top. Run it in the release pull request, before the tag. It refuses a version that is already there, and (from the
+      version that turns the What's new popup on, M25.4, SPEC-13 §5.4) one that has no entry in the popup's data in
+      every language: tools/check_news.py says what to write.
 
 Also called by tools/check_docs.py: `check(problems)` runs a self-test on made-up text and checks CHANGELOG.md has an
 Unreleased section.
@@ -115,6 +117,14 @@ def main():
             new = promote(text, a.promote, date)
         except ValueError as e:
             print(f"Not promoted: {e}")
+            return 1
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import check_news
+        news = check_news.promote_problems(a.promote)
+        if news:
+            print(f"Not promoted: the news of {a.promote} are not ready (SPEC-13 §5.4):")
+            for problem in news:
+                print(f"  {problem}")
             return 1
         with open(CHANGELOG, "w", encoding="utf-8", newline="\n") as f:
             f.write(new)

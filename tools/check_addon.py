@@ -249,6 +249,14 @@ def placeholders_differ(english, text):
     return bool(wanted) and PLACEHOLDER.sub("", text).count("%") > PLACEHOLDER.sub("", english).count("%")
 
 
+def on_demand_keys(addon):
+    """The keys of the English file of the folder loaded on demand (its own table of texts, SPEC-13 §5.1); none without it."""
+    path = os.path.join(addon.root, ON_DEMAND, "Locales", BASE_LOCALE + ".lua")
+    if not os.path.isfile(path):
+        return set()
+    return {m.group(1) for m in (LOCALE_LINE.match(line) for line in _read(path).splitlines()) if m}
+
+
 def check_locales(addon, problems, warnings):
     folder = os.path.join(addon.dir, "Locales")
     names = sorted(f for f in os.listdir(folder) if f.endswith(".lua")) if os.path.isdir(folder) else []
@@ -286,13 +294,18 @@ def check_locales(addon, problems, warnings):
                 problems.append(f"Locales/{name}: {key} is missing (ADR 0009)")
         elif missing:
             warnings.append(f"Locales/{name}: {len(missing)} of {len(base)} keys missing (they show in English)")
+    news_keys = on_demand_keys(addon)
+    on_demand = os.path.join(addon.root, ON_DEMAND) + os.sep
     for path in addon.all_lua_files():
         if os.path.dirname(path) == folder:
             continue
         code = "\n".join(line.split("--", 1)[0] for line in _read(path).splitlines())
         used = {a or b for a, b in KEY_USE.findall(code)} | set(re.findall(r'labelKey\s*=\s*"(\w+)"', code))
-        for key in sorted(used - base.keys()):
-            problems.append(f"{addon.rel(path)}: L[\"{key}\"] has no string in Locales/{BASE_LOCALE}.lua")
+        # the folder loaded on demand has texts of its own (M25.4): its `L` answers with its own table, then the core's
+        known = base.keys() | news_keys if path.startswith(on_demand) else base.keys()
+        for key in sorted(used - known):
+            problems.append(f"{addon.rel(path)}: L[\"{key}\"] has no string in Locales/{BASE_LOCALE}.lua"
+                            + (f" or in {ON_DEMAND}/Locales/{BASE_LOCALE}.lua" if path.startswith(on_demand) else ""))
 
 
 # --- colours -------------------------------------------------------------------------------------------------------
@@ -516,7 +529,19 @@ def self_test(problems):
     if found:
         problems.append(f"tools/check_addon.py: a font within its budget was refused: {found}")
 
+    # the folder loaded on demand has a table of texts of its own, which its `L` answers from
+    own = {**change(ntoc, "UI\\View.lua", "UI\\View.lua\nLocales\\enUS.lua"),
+           f"{ON_DEMAND}/Locales/enUS.lua": 'local _, News = ...\nNews.Register("enUS", {\n}, function() return {\n\tNEWS_TITLE = "x",\n} end)\n',
+           f"{ON_DEMAND}/UI/View.lua": 'local _, mod = ...\nlocal L = mod.ns.L\nprint(L["HELLO"], L["NEWS_TITLE"])\n'}
+    found = _run_files(own)
+    if found:
+        problems.append(f"tools/check_addon.py: a news key of the folder's own table was refused: {found}")
+
     cases = {
+        "a news key that nobody has": ({**own, f"{ON_DEMAND}/UI/View.lua": own[f"{ON_DEMAND}/UI/View.lua"].replace("NEWS_TITLE", "NEWS_GONE")},
+                                       'L["NEWS_GONE"]'),
+        "a news key used by another module": ({**own, f"{MODULE}/UI/View.lua": 'local _, mod = ...\nlocal L = mod.ns.L\nprint(L["NEWS_TITLE"])\n'},
+                                              'L["NEWS_TITLE"]'),
         "a wrong Interface": (change(toc, INTERFACE, "11500"), "Interface"),
         "a wrong SavedVariables": (change(toc, NAME + "CharDB", "OtherDB"), "SavedVariablesPerCharacter"),
         "a missing file": (change(toc, "Core\\Init.lua", "Core\\Init.lua\nCore\\Gone.lua"), "missing file"),

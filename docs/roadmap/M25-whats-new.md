@@ -95,9 +95,15 @@ change `Core/Compat.lua`.
   the words of the window; `tools/check_news.py`, called by `tools/check_docs.py`; `release_notes.py --promote` that stops without an
   entry; `tools/check_fonts.py` on the new files, with the room of the window; `docs/RELEASING.md`; the glossary if a term is new.
 - Done when:
-  - [ ] Each rule of SPEC-13 §5.4 refuses a made-up mistake and accepts the real data; every text fits in every language.
+  - [x] Each rule of SPEC-13 §5.4 refuses a made-up mistake and accepts the real data; every text fits in every language.
 - Tests: SPEC-13 §9, row M25.4.
 - Real client: none (data).
+- *Done (2026-12-21):* `Data/Releases.lua` (0.24.0: 1 piece; 0.23.1: 4; 0.23.0: 3, with 3 detail pages), `Data/Texts.lua`
+  (`News.Register`, `News.Text`, `News.L`, `News.Release`: English and the active language only) and 25 files of `Locales/` with
+  37 keys each (28 texts, 9 words of the window); English is the source, the 24 others `machine`. `tools/check_news.py` (37 made-up
+  mistakes) is called by `check_docs.py`; `check_fonts.py` measures the texts in the window's room (the greatest, Greek, takes 365 of
+  428 points for a title); `release_notes.py --promote` stops without an entry; `check_addon.py` reads the folder's own keys. Memory
+  after loading unchanged (5 241 KB).
 
 ### M25.5 — The window
 - Branch: `step/m25-5-window`

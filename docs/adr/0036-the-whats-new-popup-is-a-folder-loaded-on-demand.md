@@ -66,3 +66,12 @@ frame of the game.
 - Not verified in the game: the metadata of a folder that is not loaded, what `LoadAddOn` answers for an unticked one, no
   taint after loading, the folder's line in the AddOns list.
 - Detailed design: [SPEC-13](../specs/SPEC-13-whats-new-popup.md) (Italian).
+
+## Update (2026-12-21, M25.4): the data and the checks
+
+Point 6 and 7 are built. The folder's texts are 25 files of `Locales/` that register a function with `News.Register` (a mark,
+`LANGUAGE_REVIEW`, and a builder), as the core's files do; `News.Text` answers in the core's active language, then in English.
+`tools/check_news.py` (called by `tools/check_docs.py`) refuses a release whose data, texts or `## X-News-Latest` are wrong, and
+`tools/release_notes.py --promote` refuses to rename *Unreleased* to a version without its entry. `tools/check_fonts.py` measures the
+texts in the window with the fonts' own widths ([ADR 0029](0029-each-interface-language-draws-with-a-font-that-covers-its-script.md)).
+The core got no key and no byte: after loading it still takes 5 241 KB.

@@ -1,8 +1,8 @@
 # SPEC-13: Il popup delle novità
 
 - Stato: **Bozza** (2026-12-20), scritta in **M25.1**. Costruiti in **M25.3** (2026-12-21), con l'interruttore `news` spento e la
-  cartella fuori dal pacchetto, chi decide (§3, §4) e il caricamento (§6); testi, finestra e *Info* sono M25.4–M25.6. Nulla è
-  provato nel gioco.
+  cartella fuori dal pacchetto, chi decide (§3, §4) e il caricamento (§6); in **M25.4** (2026-12-21) i dati: le tre versioni,
+  i testi in 25 lingue e i controlli di §5; finestra e *Info* sono M25.5–M25.6. Nulla è provato nel gioco.
 - Origine: richiesta del proprietario del 2026-12-20, issue
   [#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275). Le sue decisioni
   ([SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D73) sono in §0 e non si riaprono; ciò che resta da
@@ -222,6 +222,16 @@ I file di lingua registrano una **funzione**, come quelli del core (LOC-11): si 
 attiva, le altre si lasciano andare. Un testo che manca è in inglese. Le lingue tradotte da un'IA portano il segno di oggi:
 la riga `machine` in testa al file e la nota della card *Lingua*.
 
+**Costruito in M25.4**: `Data/Releases.lua` (0.24.0 con un pezzo, 0.23.1 con quattro, 0.23.0 con tre) e `Data/Texts.lua`, che dà ai file di
+lingua `News.Register(codice, segni, funzione)`, a chi scrive la finestra `News.Text(chiave)` e `News.L.CHIAVE` (la lingua attiva del
+core, poi l'inglese, poi la chiave stessa) e `News.Release()` (lascia andare i costruttori delle altre lingue, come `Locale.Release`).
+I segni di un file sono solo `LANGUAGE_REVIEW`: il nome della lingua e la nota *machine* sono quelli del core. Ogni file ha 37 chiavi: le
+nove parole della finestra (`NEWS_TITLE`, `NEWS_SUMMARY`, `NEWS_SKIPPED`, `NEWS_OTHERS`, `NEWS_OPEN`, `NEWS_TIP_CLOSE`, `NEWS_TIP_BACK`,
+`NEWS_TIP_NEXT`, `NEWS_TIP_DONE`) e i testi dei pezzi. I nomi di pagine e opzioni dentro i testi (*Funzioni*, *Info*, il titolo
+della card dell'annuncio, il nome dell'allarme) sono le stringhe del file del core di quella lingua. Il testo di *Novità* è anche il
+nome del pulsante di *Info* (M25.6). Tutte le lingue diverse dall'inglese, l'italiano compreso, sono `machine`: l'italiano lo legge il
+proprietario prima di segnarlo `reviewed`.
+
 ### 5.2 Le lunghezze
 
 In caratteri; un carattere largo (cinese, giapponese, coreano) conta **due**. Misurate con i font veri e il greco, la lingua più
@@ -263,6 +273,17 @@ Uno strumento nuovo, `tools/check_news.py`, chiamato da `tools/check_docs.py` co
 
 `--promote` non scrive i testi: li scrive chi prepara la versione, prima di promuovere il changelog. `docs/RELEASING.md` riceve
 il passo: scrivere la voce nuova in 25 lingue, togliere la quarta, aggiornare `X-News-Latest`.
+
+**Costruito in M25.4** (2026-12-21): `tools/check_news.py` ha ogni riga della tabella tranne l'ultima, con 37 casi finti (una rotta per
+volta) e `promote_problems(versione)`, che `release_notes.py --promote` chiama; la versione che accende il popup è la `FIRST` dello
+strumento (0.24.0). L'ultima riga è di `tools/check_fonts.py`: ogni carattere ha un font (i ruoli *text*, *medium* e *semibold*,
+nessun titolo in Orbitron) e ogni testo è spezzato con le larghezze vere dei font nello spazio che la finestra gli dà: titolo di un pezzo
+una riga, nel dettaglio due; riga una in inglese e due altrove; *che cos'è* tre; passo due; le parole della finestra una; e le due
+pagine alte al più 600 pt. Le misure della finestra sono, fino a M25.5, le costanti `NEWS_*` dello strumento (da [ui-style §3.16](ui-style.md#316-il-popup-delle-novità-m25));
+le parti fisse delle altezze (207 e 284 pt) sono tarate sui 527 e 548 pt misurati sopra. Misurato sui dati veri: il titolo più largo
+è il greco, 365 pt su 428. `test_news_data.lua` carica la cartella come il client e legge ciò che ha registrato (versioni, chiavi, lunghezze,
+parole vietate, i segni, la ricerca con ripiego sull'inglese, `News.Offer` sui dati veri); la destinazione `open` si controlla
+contro le card che `UI/Settings.lua` costruisce, e si **apre** in M25.6 (`View.ShowCard`).
 
 ### 5.5 Dove porta il pulsante
 

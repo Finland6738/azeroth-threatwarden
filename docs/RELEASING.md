@@ -44,6 +44,7 @@ section of that version → CurseForge, only once it is set up.
 | `v0.22.0` | M22, direction and group (M22.R) |
 | `v0.23.0` | M23, a Settings switch for every feature (M23.R); the in-game checks and probes run on it |
 | `v0.23.1` | fixes of the first game tests of `v0.23.0`, no new feature, no switch changed (owner's decision of 2026-12-20) |
+| `v0.24.0` | the What's new popup (M25.R), proposed ([SPEC-09 Q162](specs/SPEC-09-risks-open-questions.md)); the first version with an entry in the popup's data |
 | `v1.0.0` | planned with the owner after the in-game checks on `v0.23.0`, after the full release check |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.
@@ -124,11 +125,23 @@ The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v
 
 1. Everything merged on `main`, CI green (while its workflows are suspended: the local checks green), the unfinished parts of later milestones hidden. The in-game checklist of the
    version is run when the owner can; when it was not run before the tag, the changelog section says so.
-2. In a normal pull request: promote the changelog with `python -I -X utf8 tools/release_notes.py --promote 0.1.0`
+2. **The news** (from `v0.24.0`, [SPEC-13 §5](specs/SPEC-13-whats-new-popup.md), checked by `tools/check_news.py`). The What's new
+   popup tells the player about the three newest versions, so a version cannot go out without its entry. In the folder
+   `AzerothThreatwarden_News/`: add the version on top of `Data/Releases.lua` with one to four pieces (an `id`, an icon of the
+   sheet, `steps` and `open` where there is something to do), or with **no** pieces when there is nothing a player would read;
+   write its texts in the 25 files of `Locales/` (English first; title 34 characters in English and 48 in another language,
+   line 60 and 90, *what it is* 140 and 210, a step 64 and 96, a wide letter counting two; the names of the pages and options are
+   the core's own words of that language; a translation is `machine` until a native speaker reads it); take the fourth
+   version out, its keys with it; set `## X-News-Latest` of the folder's TOC to the newest version that has pieces
+   (`none` if none). Write for a player, in the names they see in the addon, and promise nothing that is not proven in the game.
+   `python -I -X utf8 tools/check_docs.py` and `python -X utf8 tools/check_fonts.py` (without `-I`, it needs fontTools) say what is
+   wrong, including a text that does not fit the window; `release_notes.py --promote` (next step) **stops** until the version has
+   its entry. The folder stays out of the package (`HELD` of `tools/check_package.py`) until M25.R.
+3. In a normal pull request: promote the changelog with `python -I -X utf8 tools/release_notes.py --promote 0.1.0`
    (*Unreleased* becomes `## [0.1.0] - <date>` and a new empty *Unreleased* goes on top), update the status of
    `README.md` and the wiki, and run the dry run above. Check what the release will say:
    `python -I -X utf8 tools/release_notes.py v0.1.0`.
-3. Tag the merge commit and push the tag. **Check the git identity first**: an annotated tag records the tagger's name
+4. Tag the merge commit and push the tag. **Check the git identity first**: an annotated tag records the tagger's name
    and email, and this repository's rule is the GitHub noreply address ([CLAUDE.md](../CLAUDE.md), Privacy).
    `git config user.email` must print an `@users.noreply.github.com` address; then:
 
@@ -137,8 +150,8 @@ The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v
    git push origin v0.1.0
    ```
 
-4. Watch the run in the Actions tab, then open the GitHub Release (and CurseForge) and download the zip once: the folder
+5. Watch the run in the Actions tab, then open the GitHub Release (and CurseForge) and download the zip once: the folder
    must have `AzerothThreatwarden/`, `AzerothThreatwarden_Plateswarden/` and `AzerothThreatwarden_Vigilwarden/`, each
    with its TOC inside.
-5. Wrong release? Delete the GitHub Release and the tag (`gh release delete vX --cleanup-tag --yes`), remove the file on
+6. Wrong release? Delete the GitHub Release and the tag (`gh release delete vX --cleanup-tag --yes`), remove the file on
    CurseForge, fix, and tag again with a new patch number; do not reuse a tag that was public.

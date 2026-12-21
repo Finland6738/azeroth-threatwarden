@@ -321,3 +321,39 @@ since *Kello* sounds like *Kallo* (the skull).
 | `LANGUAGE_NAME_EN` | its name in English (*German*), shown where the game has no font for its letters |
 | `LANGUAGE_REVIEW` | `"machine"` for a file written by an AI, `"reviewed"` after a native speaker's review (`"source"`: English only) |
 | `LANGUAGE_MACHINE_NOTE` | *Machine-translated, needs review by a native speaker.*, in that language |
+
+## The What's new popup (M25.4)
+
+The words of the window of the [What's new popup](../specs/SPEC-13-whats-new-popup.md) are in the folder
+`AzerothThreatwarden_News/Locales/`, one file for each of the 25 languages. *What's new* is also the name of the
+button of the *Info* page (M25.6), so it is one word in each language, the same in the window, its texts and that button. The names of the pages and options inside the texts
+(*Features*, *Info*, the card of the crowd control announcement, the name of the pool alert) are copied from the core's
+file of that language, not translated again. Machine-translated, waiting for a native speaker like the rest.
+
+| Language | What's new (`NEWS_TITLE`) | Summary (`NEWS_SUMMARY`) | Skipped versions: (`NEWS_SKIPPED`) | Other versions: (`NEWS_OTHERS`) |
+|---|---|---|---|---|
+| English (`enUS`) | What's new | Summary | Skipped versions: | Other versions: |
+| Czech (`csCZ`) | Novinky | Přehled | Přeskočené verze: | Další verze: |
+| Danish (`daDK`) | Nyt | Overblik | Sprunget over versioner: | Andre versioner: |
+| German (`deDE`) | Neuigkeiten | Übersicht | Übersprungene Versionen: | Andere Versionen: |
+| Greek (`elGR`) | Νέα | Σύνοψη | Παραλειφθείσες εκδόσεις: | Άλλες εκδόσεις: |
+| Spanish (`esES`) | Novedades | Resumen | Versiones omitidas: | Otras versiones: |
+| Finnish (`fiFI`) | Uutuudet | Yhteenveto | Ohitetut versiot: | Muut versiot: |
+| French (`frFR`) | Nouveautés | Résumé | Versions ignorées : | Autres versions : |
+| Hungarian (`huHU`) | Újdonságok | Összefoglaló | Kihagyott verziók: | Más verziók: |
+| Indonesian (`idID`) | Yang baru | Ringkasan | Versi terlewat: | Versi lain: |
+| Italian (`itIT`) | Novità | Riepilogo | Versioni saltate: | Altre versioni: |
+| Japanese (`jaJP`) | 更新内容 | まとめ | スキップしたバージョン： | 他のバージョン： |
+| Korean (`koKR`) | 새 소식 | 요약 | 건너뛴 버전: | 다른 버전: |
+| Norwegian (`nbNO`) | Nytt | Oversikt | Hoppet over versjoner: | Andre versjoner: |
+| Dutch (`nlNL`) | Nieuw | Overzicht | Overgeslagen versies: | Andere versies: |
+| Polish (`plPL`) | Nowości | Podsumowanie | Pominięte wersje: | Inne wersje: |
+| Portuguese (`ptBR`) | Novidades | Resumo | Versões puladas: | Outras versões: |
+| Romanian (`roRO`) | Noutăți | Rezumat | Versiuni sărite: | Alte versiuni: |
+| Russian (`ruRU`) | Новости | Сводка | Пропущенные версии: | Другие версии: |
+| Swedish (`svSE`) | Nyheter | Översikt | Hoppade över versioner: | Andra versioner: |
+| Turkish (`trTR`) | Yenilikler | Özet | Atlanan sürümler: | Diğer sürümler: |
+| Ukrainian (`ukUA`) | Новини | Підсумок | Пропущені версії: | Інші версії: |
+| Vietnamese (`viVN`) | Có gì mới | Tóm tắt | Phiên bản đã bỏ qua: | Phiên bản khác: |
+| Chinese (Simplified) (`zhCN`) | 更新内容 | 概览 | 已跳过的版本： | 其他版本： |
+| Chinese (Traditional) (`zhTW`) | 更新內容 | 概覽 | 已略過的版本： | 其他版本： |

@@ -21,6 +21,13 @@ And for the pool alert's window (UI/PoolAlert.lua of Vigilwarden, SPEC-12 §2.4)
 advance widths, that in every language drawn with a font of the addon the word *MOVE!* fits between the chevrons in its
 smallest size, *Hits stopped* in its own and the line under them in two lines.
 
+And for the What's new popup (M25.4, SPEC-13 §5.2, ui-style §3.16) the 25 files of AzerothThreatwarden_News/Locales/: every
+character of every text has a font (the roles text, medium and semibold: the window has no title in the display face), and,
+in every language drawn with a font of the addon, every text is wrapped with the fonts' own advance widths in the room the
+window gives it (a title one line in the summary and two in the detail, a line one in English and two in another language, *what
+it is* three lines, a step two) and the height of each page stays within the 600 points the window grows to. The window is not
+built yet (M25.5): its measures are NEWS_* below, from ui-style §3.16, and M25.5 reads them from `UI/News.lua` instead.
+
 It also checks the tables themselves: every script of SCRIPT_OF has its row in SCRIPT_FONTS, every role there names a
 font of UI/Assets.lua or "game".
 
@@ -45,6 +52,7 @@ import unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import check_addon  # noqa: E402  (the one parser of the locale files)
+import check_news  # noqa: E402  (the data of the What's new popup)
 
 NAME = check_addon.NAME
 ROLES = ("text", "textMedium", "textSemiBold", "display", "mono", "monoMedium")   # the order of roles() in Theme.lua
@@ -118,8 +126,9 @@ def shown(chars):
     return " ".join(f"{c} U+{ord(c):04X}" for c in sorted(chars)[:12]) + (" ..." if len(chars) > 12 else "")
 
 
-def coverage(code, strings, script, fallback, fonts, assets, cmaps):
-    """The problems of one language. `cmaps`: {font file: set of code points}."""
+def coverage(code, strings, script, fallback, fonts, assets, cmaps, only=None):
+    """The problems of one language. `cmaps`: {font file: set of code points}. `only`: the roles to check (the news window
+    draws no title in the display face and writes nothing in mono)."""
     problems = []
     chars = {c for text in strings.values() for c in text if c != "\n"}
     letters = {c for c in chars if unicodedata.category(c).startswith("L")}
@@ -134,14 +143,14 @@ def coverage(code, strings, script, fallback, fonts, assets, cmaps):
                             + shown(outside))
         # ADR 0035: Korean and simplified Chinese have a file of the addon after the game's font, which a client of
         # another alphabet uses first: it must draw every character of the language
-        for role in ROLES:
+        for role in only or ROLES:
             files = [assets.get(c) for c in roles[role] if c != "game"]
             if files and files[0] in cmaps:
                 missing = {c for c in chars if ord(c) not in cmaps[files[0]]}
                 if missing:
                     problems.append(f"{code}: {files[0]} ({role}) lacks {shown(missing)}")
         return problems
-    for role in ROLES:
+    for role in only or ROLES:
         candidates = [c for c in roles[role] if c != "game"]
         if not candidates:
             continue
@@ -377,6 +386,99 @@ def pool_fit(code, strings, script, fonts, assets, metrics, rooms, sizes):
     return problems
 
 
+# --- the What's new popup's window (SPEC-13 §5.2, ui-style §3.16) -----------------------------------------------------------
+
+NEWS_ROLES = ("text", "textMedium", "textSemiBold")   # the faces of the window: no display face, no mono
+NEWS_WIDTH, NEWS_PAD, NEWS_MAX_HEIGHT = 560, 24, 600
+NEWS_INNER = NEWS_WIDTH - 2 * NEWS_PAD
+# (role, size in points, room in points, line height) of each text, from ui-style §3.16. The rooms take away the circle of the
+# piece (42) or of the detail's head (50) and of a step (30), their gaps, and the arrow of a piece with a detail (16).
+NEWS_TEXTS = {
+    "T": ("textSemiBold", 16, NEWS_INNER - 42 - 14 - 16 - 12, 20),   # a piece's title in the summary
+    "L": ("text", 14, NEWS_INNER - 42 - 14 - 16 - 12, 18),           # a piece's line
+    "H": ("textSemiBold", 21, NEWS_INNER - 50 - 14, 27),             # the title in the detail
+    "W": ("text", 15, NEWS_INNER, 20),                               # what it is
+    "S": ("text", 15, NEWS_INNER - 30 - 12, 20),                     # a step
+}
+# the lines a text may take: a title one line in the summary and two in the detail, a line one in English and two elsewhere,
+# what it is three, a step two (SPEC-13 §5.2)
+NEWS_LINES = {"T": 1, "H": 2, "W": 3, "S": 2}
+# the words of the window: (role, size, room, key). The head's title, the *Summary* link, the other versions' word and the button.
+NEWS_WORDS = (("NEWS_TITLE", "textSemiBold", 28, 360), ("NEWS_SUMMARY", "textSemiBold", 14, 200),
+              ("NEWS_SKIPPED", "text", 13, 330), ("NEWS_OTHERS", "text", 13, 330), ("NEWS_OPEN", "textSemiBold", 14, 300))
+# The heights of the two pages are the fixed parts (the head, the gaps, the footer) and the texts' lines. The fixed parts are
+# calibrated on the measure of SPEC-13 §5.2: four pieces of the greatest length in Greek take 527 points in the summary and a
+# detail of the greatest length 548 (measured in a browser with the addon's fonts).
+NEWS_SUMMARY_FIXED, NEWS_PIECE_PAD, NEWS_DETAIL_FIXED, NEWS_STEP_GAP = 207, 24, 284, 10
+
+
+def wrap_lines(text, size, metrics, room):
+    """How many lines a text takes in `room` points, breaking between words (a word wider than the room is broken)."""
+    space = text_width(" ", size, metrics)
+    lines, used = 1, None
+    for word in text.split(" "):
+        wide = text_width(word, size, metrics)
+        if used is None:
+            used = wide
+        elif used + space + wide <= room:
+            used += space + wide
+        else:
+            lines, used = lines + 1, wide
+        while used > room:
+            lines, used = lines + 1, used - room
+    return lines
+
+
+def news_fit(code, strings, releases, script, fonts, assets, metrics):
+    """The texts of the popup that do not fit its window, in one language drawn with a font of the addon."""
+    problems = []
+    roles = fonts.get(script)
+    if roles is None or script in GAME_SCRIPT_BLOCKS:
+        return problems
+
+    def metric(role):
+        candidates = [c for c in roles[role] if c != "game"]
+        font = assets.get(candidates[0]) if candidates else None
+        return (font, metrics.get(font)) if font in metrics else (font, None)
+
+    def lines(kind, key, limit=None):
+        role, size, room, _ = NEWS_TEXTS[kind]
+        font, found = metric(role)
+        if found is None or key not in strings:
+            return 1
+        count = wrap_lines(strings[key], size, found, room)
+        most = limit or NEWS_LINES[kind]
+        if count > most:
+            problems.append(f"{code}: {key} takes {count} lines of {room} points at size {size} ({font}), the window has {most}")
+        return count
+
+    for key, role, size, room in NEWS_WORDS:
+        font, found = metric(role)
+        if found is not None and key in strings and text_width(strings[key], size, found) > room:
+            problems.append(f"{code}: {key} is {text_width(strings[key], size, found):.0f} points wide at size {size} "
+                            f"({font}), the window has {room}")
+    for release in releases:
+        version = release["version"]
+        summary, details = NEWS_SUMMARY_FIXED, []
+        for item in release["items"]:
+            name = lambda suffix: check_news.key_of(version, item["id"], suffix)  # noqa: E731
+            title = lines("T", name("T"))
+            line = lines("L", name("L"), 1 if code == "enUS" else 2)
+            summary += NEWS_PIECE_PAD + title * NEWS_TEXTS["T"][3] + line * NEWS_TEXTS["L"][3]
+            if item["steps"]:
+                high = NEWS_DETAIL_FIXED + lines("H", name("T")) * NEWS_TEXTS["H"][3] + lines("W", name("W")) * NEWS_TEXTS["W"][3]
+                for n in range(1, item["steps"] + 1):
+                    high += lines("S", name(str(n))) * NEWS_TEXTS["S"][3] + NEWS_STEP_GAP
+                details.append((item["id"], high))
+        if summary > NEWS_MAX_HEIGHT:
+            problems.append(f"{code}: the summary of {version} is {summary} points high, the window grows to {NEWS_MAX_HEIGHT}")
+        for item_id, high in details:
+            if high > NEWS_MAX_HEIGHT:
+                problems.append(f"{code}: the detail {item_id} of {version} is {high} points high, the window grows to "
+                                f"{NEWS_MAX_HEIGHT}")
+    return problems
+
+
 # --- the run --------------------------------------------------------------------------------------------------------------
 
 def run(root, notes=None):
@@ -397,10 +499,13 @@ def run(root, notes=None):
     folder = os.path.join(addon.dir, "Locales")
     rooms, sizes, metrics = None, {}, {}
     pool = os.path.join(root, POOL_LUA)
+    news = check_news.load(root)
+    problems.extend(f"{check_news.FOLDER}: {p}" for p in news.read_problems)
     if os.path.isfile(pool):
         rooms, sizes = read_pool(read(pool), read(os.path.join(addon.dir, "UI", "Theme.lua")))
         if rooms is None:
             problems.append(f"{POOL_LUA}: Pool.WORD_ROOM or Pool.WIDTH could not be read")
+    if rooms or news.files:
         for file in sorted(set(assets.values())):
             if file in cmaps:
                 font = TTFont(os.path.join(addon.dir, "Media", "Fonts", file), lazy=True)
@@ -434,6 +539,18 @@ def run(root, notes=None):
                                                    else " only"))
     for code in sorted(fallback - {n[:-4] for n in os.listdir(folder)}):
         problems.append(f"Theme.DISPLAY_FALLBACK names {code}, which has no file in Locales/")
+    # the texts of the What's new popup: the same fonts, the roles of its window, and the room it gives each text
+    for code, file in sorted(news.files.items()):
+        strings = file["strings"]
+        script = script_of.get(code, "latin")
+        where = f"{check_news.FOLDER}/Locales/{code}.lua"
+        problems.extend(f"{where}: {p}" for p in coverage(code, strings, script, fallback, fonts, assets, cmaps, NEWS_ROLES))
+        for own in [script] + (clients if script == "latin" else []):
+            problems.extend(f"{where}: {p}" for p in news_fit(code, strings, news.releases, own, fonts, assets, metrics))
+        if script == "latin":
+            for client in clients:
+                problems.extend(f"{where} on a {client} client: {p}"
+                                for p in coverage(code, strings, client, fallback, fonts, assets, cmaps, NEWS_ROLES))
     return problems
 
 
@@ -511,9 +628,53 @@ Theme.SCRIPT_FONTS = {
     bad["a line that needs a third row"] = (pool_fit("enUS", {"POOL_WHY": "abcdefgh " * 3}, "latin", fonts, assets,
                                                      metrics, rooms, sizes), "POOL_WHY is")
 
+    self_test_news(problems, fonts, assets, metrics, bad)
+
     for label, (found, expect) in bad.items():
         if not any(expect in p for p in found):
             problems.append(f"tools/check_fonts.py: {label} was not caught (got {found})")
+
+
+def self_test_news(problems, fonts, assets, metrics, bad):
+    """The What's new window: texts that fit are accepted, one that needs another line or a taller window is refused. Every
+    letter is half an em wide, a word of abcd is four of them."""
+    def words(n):
+        return " ".join(["abcd"] * n)
+
+    def release(count=1, steps=2):
+        return [{"version": "0.1.0", "items": [{"id": f"P{i}", "steps": steps} for i in range(count)]}]
+
+    def strings(title, line, what, step, word="abcd", count=1, steps=2):
+        out = {key: word for key, *_ in NEWS_WORDS}
+        for i in range(count):
+            for suffix, text in (("T", title), ("L", line), ("W", what)):
+                out[check_news.key_of("0.1.0", f"P{i}", suffix)] = text
+            for n in range(1, steps + 1):
+                out[check_news.key_of("0.1.0", f"P{i}", str(n))] = step
+        return out
+
+    def fit(code, texts, rel):
+        return news_fit(code, texts, rel, "latin", fonts, assets, metrics)
+
+    ok = strings(words(10), words(12), words(30), words(20))
+    if fit("enUS", ok, release()) or fit("deDE", ok, release()):
+        problems.append(f"tools/check_fonts.py: texts that fit the news window were refused: {fit('enUS', ok, release())}")
+    if fit("deDE", strings(words(10), words(25), words(30), words(20)), release()) == []:
+        problems.append("tools/check_fonts.py: a line of three lines in the news window was not caught")
+    bad["a news title of two lines"] = (fit("deDE", strings(words(11), "a", "a", "a"), release()), "N0_1_0_P0_T takes 2 lines")
+    bad["a news line of two lines in English"] = (fit("enUS", strings("a", words(13), "a", "a"), release()), "_L takes 2 lines")
+    bad["a news line of three lines"] = (fit("deDE", strings("a", words(25), "a", "a"), release()), "_L takes 3 lines")
+    bad["what it is in four lines"] = (fit("deDE", strings("a", "a", words(45), "a"), release()), "_W takes 4 lines")
+    bad["a news step in three lines"] = (fit("deDE", strings("a", "a", "a", words(30)), release()), "_1 takes 3 lines")
+    bad["a news word wider than its room"] = (fit("enUS", strings("a", "a", "a", "a", word="abcd" * 7), release()),
+                                                "NEWS_TITLE is")
+    bad["a summary taller than the window"] = (fit("enUS", strings("a", "a", "a", "a", count=7), release(7)), "the summary of 0.1.0")
+    global NEWS_MAX_HEIGHT
+    kept, NEWS_MAX_HEIGHT = NEWS_MAX_HEIGHT, 380   # a detail of one line each takes 391
+    try:
+        bad["a detail taller than the window"] = (fit("deDE", strings("a", "a", "a", "a"), release()), "the detail P0 of 0.1.0")
+    finally:
+        NEWS_MAX_HEIGHT = kept
 
 
 def self_test_names(problems):

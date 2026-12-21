@@ -2467,7 +2467,8 @@ describe("the What's new popup's questions (M25.3, SPEC-13 §3.2, §6.2)", funct
 	end)
 
 	it("reads a field of a folder's TOC without loading it: a text, or nil for anything else", function()
-		eq(C().AddonField(NEWS, "X-News-Latest"), "none")
+		-- the folder's own TOC (M25.4 set it to its newest version: tools/check_news.py keeps it right)
+		eq(C().AddonField(NEWS, "X-News-Latest"), readFile(NEWS .. "/" .. NEWS .. ".toc"):match("## X%-News%-Latest: (%S+)"))
 		eq(C().AddonField(NEWS, "Version"), C().AddonVersion())
 		isNil(C().AddonField(NEWS, "X-Nothing"))
 		isNil(C().AddonField("Somebody", "Version"))

@@ -1515,6 +1515,14 @@ lingue in 25 file. Le stringhe precomposte con pre-ordinamento visivo per ebraic
   valida. `check_addon.py` legge entrambe le forme; i test che leggono ogni lingua ricaricano i file
   (`Mock.WholeLocales`, `Tests/lib/harness.lua`), e i test di memoria caricano tutte le lingue, come il gioco.
 
+- **LOC-15** MUST (M25.4, [SPEC-13 §5](SPEC-13-whats-new-popup.md#5-i-testi-e-i-dati)): i testi del popup delle novità sono 25 file
+  in `AzerothThreatwarden_News/Locales/`, una lingua per file, con le stesse regole di questa sezione: lo stesso codice, il segno
+  `LANGUAGE_REVIEW` (`source` solo per l'inglese, `machine` per un file scritto da un'IA), una funzione che costruisce il resto
+  (solo l'inglese e la lingua attiva), l'inglese al posto di un testo che manca. In più: nessuna chiave in più o vuota, le lunghezze di
+  SPEC-13 §5.2, nessun `|`, `%` o a capo, e i nomi che il giocatore vede sono le stringhe del file del core della stessa lingua.
+  `tools/check_news.py` e `tools/check_fonts.py` (LOC-07, anche la larghezza nella finestra) li controllano; il glossario ha le
+  parole della finestra.
+
 ### 11.4 Controlli, rilascio, passi
 
 - **Test**: `test_locales.lua` (tutte le lingue: chiavi, segnaposto, `LANGUAGE_NAME`, `LANGUAGE_REVIEW` valido, un file

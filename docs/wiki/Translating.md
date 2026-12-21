@@ -38,6 +38,17 @@ so a language nobody chose costs no memory. Changing language therefore takes ef
 and offers **Reload now**. A file of your own may also be one plain table, as in `ns.Locale.Register("deDE", { ... })`:
 the addon reads both forms.
 
+## The What's new texts
+
+The window that tells the player what changed after an update has its own folder, `AzerothThreatwarden_News/`, loaded by the
+addon only when there is something to show. Its texts are in `AzerothThreatwarden_News/Locales/`: the same 25 language codes, one
+file each, with `News.Register("deDE", { LANGUAGE_REVIEW = "machine" }, function() return { ... } end)` in place of the core's
+`ns.Locale.Register`. The file has no name of the language (the card reads the core's), and its texts are short: a title of at most
+34 characters in English and 48 in another language, a line of 60 and 90, *what it is* of 140 and 210 and a step of 64 and 96 (a
+Chinese, Japanese or Korean letter counts two). The names of the pages and options inside a text are copied from the core's file of
+your language. `python -I -X utf8 tools/check_news.py` and `tools/check_fonts.py` check them like the rest. A correction is welcome
+in a pull request, which then sets `LANGUAGE_REVIEW` to `"reviewed"`.
+
 ## Adding a language
 
 1. Copy `enUS.lua` to `<code>.lua`, for example `deDE.lua`.
@@ -50,6 +61,9 @@ the addon reads both forms.
    **Delete the lines you do not translate**: they show in English and keep following it when it changes.
 5. In `AzerothThreatwarden/AzerothThreatwarden.toc`, add `Locales\deDE.lua` right after the other lines of
    `Locales\`.
+6. For the What's new window, also copy `AzerothThreatwarden_News/Locales/enUS.lua` to `<code>.lua`, translate it the same way
+   and list it in `AzerothThreatwarden_News/AzerothThreatwarden_News.toc`. `tools/check_news.py` (part of `tools/check_docs.py`)
+   fails while a language of the addon has no such file, so a new language is two files and two TOC lines.
 
 Optionally, add `## Notes-deDE: …` to the same file: the description in the game's list of addons.
 

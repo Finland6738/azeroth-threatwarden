@@ -44,6 +44,19 @@ All notable changes to this project are documented here. The format follows
   with one, and with repeated work removed, 5.7–7.6 % more with the pull bar or the list. A mob of the rotation gets a
   time and a net threat only for its highest candidate. The monitor's tick costs about 1.5 % more and its budget does
   not change; the rings take about 25 KB, made once. Offline numbers on a simulated client: not verified in game.
+- M25.4: **the news as data, in 25 languages, and the checks that keep a release honest**, behind the `news` switch (still **off**,
+  and the folder still out of the package: the window is M25.5, so nothing is shown yet). `AzerothThreatwarden_News/Data/Releases.lua`
+  holds the three latest versions (0.24.0, 0.23.1, 0.23.0: one to four pieces each, an icon, and a detail page of steps and a
+  button where there is something to do), and `Locales/` its 25 files: the texts written for a player (titles, lines, *what it is*,
+  steps), the words of the window and the tooltips, in the names the player sees in each language (copied from the core's file of
+  that language). English is the source; the other 24 are machine-translated and wait for a native speaker. Only English and the
+  language on screen are built, and none of it is in the core (5 241 KB after loading, as before). `tools/check_news.py`, called by
+  `tools/check_docs.py` with 37 made-up mistakes, refuses a version without its entry or its text in any language, a text over its length
+  (a wide letter counting two) or with a `|`, a `%`, a line break or a developer's word, an unknown icon or destination, a version
+  that CHANGELOG.md lacks, and a wrong `## X-News-Latest`. `tools/check_fonts.py` gives every text a font and wraps it with the
+  addon's own advance widths in the room of the window (a title one line, a step two, a page at most 600 points high);
+  `tools/release_notes.py --promote` stops for a version with no entry; `docs/RELEASING.md` has the step; `check_addon.py` knows
+  the folder's own table of texts. `Tests/test_news_data.lua` loads the folder as the client does. Not verified in the game.
 - M25.3: **the part of the What's new popup that decides, and its folder loaded on demand**, behind the new `news` switch (**off**;
   nothing is shown yet, the texts are M25.4 and the window M25.5). At the login `Data/WhatsNew.lua` asks seven questions, and the first *no* ends
   it with no frame, event, listener or tick left; with something to show it waits for a quiet moment (no fight, instance, film,
