@@ -72,6 +72,10 @@ confirmed in the game**.
 
 ### Changed
 
+- **A little more room in the memory** (M25.2, no visible change): `since` and `probe` of the API catalogue of
+  `Core/Compat.lua` are comments next to each entry instead of table fields (about 21 KB); `Tests/test_compat.lua` reads
+  them from the file and fails if an entry loses either.
+
 - **The data of a fight stays in the windows until the next one starts** (owner's request in the first tests of `v0.23.0`,
   [ADR 0037](docs/adr/0037-the-last-fight-is-a-frozen-copy-only-the-windows-read.md)). When the fight ends, or when the
   mob you follow dies and you follow no other, the Monitor, the Dungeon Focus and the *MOBS* window keep the **last valid

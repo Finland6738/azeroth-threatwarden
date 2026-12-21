@@ -150,145 +150,120 @@ local function plainNumber(v) return type(v) == "number" and v == v and v or nil
 -- id, paths (alternatives: the first that exists, or every one with all = true), how Probe checks it ("call": called
 -- once with `args`, cheap and without side effects; "exists": only looked up; "read": a constant or table of the
 -- interface code), show = the first value goes into the report (booleans, numbers and fixed client words only),
--- since = the milestone that uses it, probe = the checks of the M0 probe that decide its behaviour.
+-- Each entry ends with a comment `-- since <milestone that uses it>, probe <checks of the M0 probe that decide its
+-- behaviour>`: comments, not table fields, so they take no memory (M25.2); Tests/test_compat.lua reads them from the file.
 Compat.APIS = {
-	{ id = "client.GetBuildInfo", paths = { "GetBuildInfo" }, check = "call", since = "M1", probe = "P1" },
-	{ id = "client.GetLocale", paths = { "GetLocale" }, check = "call", show = true, since = "M1", probe = "P1" },
-	{ id = "client.ProjectID", paths = { "WOW_PROJECT_ID", "WOW_PROJECT_CAMELOT" }, all = true, check = "read",
-		since = "M1", probe = "P1" },
-	{ id = "client.RealmName", paths = { "GetRealmName" }, check = "exists", since = "M1", probe = "-" },
-	{ id = "client.NormalizedRealmName", paths = { "GetNormalizedRealmName" }, check = "exists", since = "M18",
-		probe = "P9" },
-	{ id = "secret.issecretvalue", paths = { "issecretvalue" }, check = "exists", since = "M1", probe = "P3" },
-	{ id = "secret.issecrettable", paths = { "issecrettable" }, check = "exists", since = "M1", probe = "P3" },
-	{ id = "secret.canaccessvalue", paths = { "canaccessvalue" }, check = "exists", since = "M1", probe = "P3" },
-	{ id = "secret.HasSecretRestrictions", paths = { "C_Secrets.HasSecretRestrictions" }, check = "call", show = true,
-		since = "M1", probe = "P1, P3" },
-	{ id = "secret.ThreatValues", paths = { "C_Secrets.ShouldUnitThreatValuesBeSecret" }, check = "exists",
-		since = "M1", probe = "P3" },
-	{ id = "secret.ThreatState", paths = { "C_Secrets.ShouldUnitThreatStateBeSecret" }, check = "exists",
-		since = "M1", probe = "P3" },
-	{ id = "secret.Identity", paths = { "C_Secrets.ShouldUnitIdentityBeSecret" }, check = "exists", since = "M2",
-		probe = "P9" },
-	{ id = "secret.Comparison", paths = { "C_Secrets.ShouldUnitComparisonBeSecret" }, check = "exists", since = "M2",
-		probe = "P9" },
-	{ id = "secret.CanCompare", paths = { "C_Secrets.CanCompareUnitTokens" }, check = "exists", since = "M7",
-		probe = "P5, P9" },
-	{ id = "threat.Detailed", paths = { "UnitDetailedThreatSituation" }, check = "exists", since = "M1",
-		probe = "P2-P5" },
-	{ id = "threat.Situation", paths = { "UnitThreatSituation" }, check = "exists", since = "M1", probe = "P2, P3" },
-	{ id = "threat.PercentageOfLead", paths = { "UnitThreatPercentageOfLead" }, check = "exists", since = "M1",
-		probe = "P2" },
-	{ id = "threat.LeadSituation", paths = { "UnitThreatLeadSituation" }, check = "exists", since = "M1", probe = "P2" },
-	{ id = "threat.StatusColor", paths = { "GetThreatStatusColor" }, check = "exists", since = "M1", probe = "P2" },
-	{ id = "threat.WarningEnabled", paths = { "IsThreatWarningEnabled" }, check = "call", show = true, since = "M1",
-		probe = "-" },
-	{ id = "unit.Exists", paths = { "UnitExists" }, check = "exists", since = "M2", probe = "P2" },
-	{ id = "unit.GUID", paths = { "UnitGUID" }, check = "call", args = { "player" }, since = "M2", probe = "P9" },
-	{ id = "unit.TokenFromGUID", paths = { "UnitTokenFromGUID" }, check = "exists", since = "M7", probe = "P5, P9" },
-	{ id = "unit.Name", paths = { "UnitName" }, check = "exists", since = "M2", probe = "P9" },
-	{ id = "unit.NameUnmodified", paths = { "UnitNameUnmodified" }, check = "exists", since = "M18", probe = "P9" },
-	{ id = "unit.FullName", paths = { "UnitFullName" }, check = "exists", since = "M18", probe = "P9" },
-	{ id = "name.LinkForm", paths = { "C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator" }, check = "exists",
-		since = "M18", probe = "P9" },
-	{ id = "unit.Class", paths = { "UnitClass" }, check = "exists", since = "M2", probe = "-" },
-	{ id = "unit.Classification", paths = { "UnitClassification" }, check = "exists", since = "M2", probe = "P5" },
-	{ id = "unit.CanAttack", paths = { "UnitCanAttack" }, check = "exists", since = "M2", probe = "P2" },
-	{ id = "unit.IsDead", paths = { "UnitIsDead" }, check = "exists", since = "M2", probe = "P7" },
-	{ id = "unit.IsUnit", paths = { "UnitIsUnit" }, check = "exists", since = "M2", probe = "P9" },
-	{ id = "unit.AffectingCombat", paths = { "UnitAffectingCombat" }, check = "call", args = { "player" }, show = true,
-		since = "M1", probe = "P7" },
-	{ id = "unit.Role", paths = { "UnitGroupRolesAssigned" }, check = "exists", since = "M2", probe = "P9" },
-	{ id = "group.InGroup", paths = { "IsInGroup" }, check = "call", show = true, since = "M2", probe = "P5" },
-	{ id = "group.InRaid", paths = { "IsInRaid" }, check = "call", show = true, since = "M2", probe = "P5" },
-	{ id = "group.Size", paths = { "GetNumGroupMembers" }, check = "call", show = true, since = "M2", probe = "P5" },
-	{ id = "group.RaidIndex", paths = { "UnitInRaid" }, check = "exists", since = "M2", probe = "P5" },
-	{ id = "instance.InInstance", paths = { "IsInInstance" }, check = "call", show = true, since = "M1", probe = "P3" },
-	{ id = "instance.Info", paths = { "GetInstanceInfo" }, check = "exists", since = "M4", probe = "P3" },
-	{ id = "zone.RealZoneText", paths = { "GetRealZoneText" }, check = "exists", since = "M4", probe = "-" },
+	{ id = "client.GetBuildInfo", paths = { "GetBuildInfo" }, check = "call" }, -- since M1, probe P1
+	{ id = "client.GetLocale", paths = { "GetLocale" }, check = "call", show = true }, -- since M1, probe P1
+	{ id = "client.ProjectID", paths = { "WOW_PROJECT_ID", "WOW_PROJECT_CAMELOT" }, all = true, check = "read" }, -- since M1, probe P1
+	{ id = "client.RealmName", paths = { "GetRealmName" }, check = "exists" }, -- since M1, probe -
+	{ id = "client.NormalizedRealmName", paths = { "GetNormalizedRealmName" }, check = "exists" }, -- since M18, probe P9
+	{ id = "secret.issecretvalue", paths = { "issecretvalue" }, check = "exists" }, -- since M1, probe P3
+	{ id = "secret.issecrettable", paths = { "issecrettable" }, check = "exists" }, -- since M1, probe P3
+	{ id = "secret.canaccessvalue", paths = { "canaccessvalue" }, check = "exists" }, -- since M1, probe P3
+	{ id = "secret.HasSecretRestrictions", paths = { "C_Secrets.HasSecretRestrictions" }, check = "call", show = true }, -- since M1, probe P1, P3
+	{ id = "secret.ThreatValues", paths = { "C_Secrets.ShouldUnitThreatValuesBeSecret" }, check = "exists" }, -- since M1, probe P3
+	{ id = "secret.ThreatState", paths = { "C_Secrets.ShouldUnitThreatStateBeSecret" }, check = "exists" }, -- since M1, probe P3
+	{ id = "secret.Identity", paths = { "C_Secrets.ShouldUnitIdentityBeSecret" }, check = "exists" }, -- since M2, probe P9
+	{ id = "secret.Comparison", paths = { "C_Secrets.ShouldUnitComparisonBeSecret" }, check = "exists" }, -- since M2, probe P9
+	{ id = "secret.CanCompare", paths = { "C_Secrets.CanCompareUnitTokens" }, check = "exists" }, -- since M7, probe P5, P9
+	{ id = "threat.Detailed", paths = { "UnitDetailedThreatSituation" }, check = "exists" }, -- since M1, probe P2-P5
+	{ id = "threat.Situation", paths = { "UnitThreatSituation" }, check = "exists" }, -- since M1, probe P2, P3
+	{ id = "threat.PercentageOfLead", paths = { "UnitThreatPercentageOfLead" }, check = "exists" }, -- since M1, probe P2
+	{ id = "threat.LeadSituation", paths = { "UnitThreatLeadSituation" }, check = "exists" }, -- since M1, probe P2
+	{ id = "threat.StatusColor", paths = { "GetThreatStatusColor" }, check = "exists" }, -- since M1, probe P2
+	{ id = "threat.WarningEnabled", paths = { "IsThreatWarningEnabled" }, check = "call", show = true }, -- since M1, probe -
+	{ id = "unit.Exists", paths = { "UnitExists" }, check = "exists" }, -- since M2, probe P2
+	{ id = "unit.GUID", paths = { "UnitGUID" }, check = "call", args = { "player" } }, -- since M2, probe P9
+	{ id = "unit.TokenFromGUID", paths = { "UnitTokenFromGUID" }, check = "exists" }, -- since M7, probe P5, P9
+	{ id = "unit.Name", paths = { "UnitName" }, check = "exists" }, -- since M2, probe P9
+	{ id = "unit.NameUnmodified", paths = { "UnitNameUnmodified" }, check = "exists" }, -- since M18, probe P9
+	{ id = "unit.FullName", paths = { "UnitFullName" }, check = "exists" }, -- since M18, probe P9
+	{ id = "name.LinkForm", paths = { "C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator" }, check = "exists" }, -- since M18, probe P9
+	{ id = "unit.Class", paths = { "UnitClass" }, check = "exists" }, -- since M2, probe -
+	{ id = "unit.Classification", paths = { "UnitClassification" }, check = "exists" }, -- since M2, probe P5
+	{ id = "unit.CanAttack", paths = { "UnitCanAttack" }, check = "exists" }, -- since M2, probe P2
+	{ id = "unit.IsDead", paths = { "UnitIsDead" }, check = "exists" }, -- since M2, probe P7
+	{ id = "unit.IsUnit", paths = { "UnitIsUnit" }, check = "exists" }, -- since M2, probe P9
+	{ id = "unit.AffectingCombat", paths = { "UnitAffectingCombat" }, check = "call", args = { "player" }, show = true }, -- since M1, probe P7
+	{ id = "unit.Role", paths = { "UnitGroupRolesAssigned" }, check = "exists" }, -- since M2, probe P9
+	{ id = "group.InGroup", paths = { "IsInGroup" }, check = "call", show = true }, -- since M2, probe P5
+	{ id = "group.InRaid", paths = { "IsInRaid" }, check = "call", show = true }, -- since M2, probe P5
+	{ id = "group.Size", paths = { "GetNumGroupMembers" }, check = "call", show = true }, -- since M2, probe P5
+	{ id = "group.RaidIndex", paths = { "UnitInRaid" }, check = "exists" }, -- since M2, probe P5
+	{ id = "instance.InInstance", paths = { "IsInInstance" }, check = "call", show = true }, -- since M1, probe P3
+	{ id = "instance.Info", paths = { "GetInstanceInfo" }, check = "exists" }, -- since M4, probe P3
+	{ id = "zone.RealZoneText", paths = { "GetRealZoneText" }, check = "exists" }, -- since M4, probe -
 	{ id = "restriction.InCombatLockdown", paths = { "C_RestrictedActions.InCombatLockdown", "InCombatLockdown" },
-		check = "call", show = true, since = "M1", probe = "P11" },
-	{ id = "restriction.IsActive", paths = { "C_RestrictedActions.IsAddOnRestrictionActive" }, check = "exists",
-		since = "M1", probe = "P11" },
-	{ id = "restriction.Types", paths = { "Enum.AddOnRestrictionType" }, check = "read", since = "M1", probe = "P11" },
-	{ id = "combatlog.Restricted", paths = { "C_CombatLog.IsCombatLogRestricted" }, check = "call", show = true,
-		since = "M1", probe = "P7" },
-	{ id = "damagemeter.Available", paths = { "C_DamageMeter.IsDamageMeterAvailable" }, check = "call", show = true,
-		since = "M4", probe = "P8" },
-	{ id = "time.GetTime", paths = { "GetTime" }, check = "call", since = "M1", probe = "-" },
-	{ id = "time.ServerTime", paths = { "GetServerTime" }, check = "call", since = "M1", probe = "P12" },
-	{ id = "time.Date", paths = { "date" }, check = "exists", since = "M4", probe = "-" },
-	{ id = "time.After", paths = { "C_Timer.After" }, check = "exists", since = "M1", probe = "P11" },
-	{ id = "time.NewTicker", paths = { "C_Timer.NewTicker" }, check = "exists", since = "M1", probe = "P11" },
-	{ id = "time.NewTimer", paths = { "C_Timer.NewTimer" }, check = "exists", since = "M1", probe = "P11" },
-	{ id = "time.ProfileStop", paths = { "debugprofilestop" }, check = "exists", since = "M1", probe = "P10" },
-	{ id = "addon.Metadata", paths = { "C_AddOns.GetAddOnMetadata" }, check = "call", args = { ADDON_NAME, "Version" },
-		since = "M1", probe = "-" },
-	{ id = "addon.Memory", paths = { "UpdateAddOnMemoryUsage", "GetAddOnMemoryUsage" }, all = true, check = "exists",
-		since = "M1", probe = "P10" },
-	{ id = "addon.Framerate", paths = { "GetFramerate" }, check = "exists", since = "M1", probe = "P10" },
-	{ id = "addon.ErrorHandler", paths = { "geterrorhandler", "seterrorhandler" }, all = true, check = "exists",
-		since = "M1", probe = "-" },
-	{ id = "ui.Reload", paths = { "C_UI.Reload", "ReloadUI" }, check = "exists", since = "M1", probe = "-" },
-	{ id = "ui.CreateFrame", paths = { "CreateFrame" }, check = "exists", since = "M1", probe = "-" },
-	{ id = "ui.CreateFont", paths = { "CreateFont" }, check = "exists", since = "M1", probe = "-" },
+		check = "call", show = true }, -- since M1, probe P11
+	{ id = "restriction.IsActive", paths = { "C_RestrictedActions.IsAddOnRestrictionActive" }, check = "exists" }, -- since M1, probe P11
+	{ id = "restriction.Types", paths = { "Enum.AddOnRestrictionType" }, check = "read" }, -- since M1, probe P11
+	{ id = "combatlog.Restricted", paths = { "C_CombatLog.IsCombatLogRestricted" }, check = "call", show = true }, -- since M1, probe P7
+	{ id = "damagemeter.Available", paths = { "C_DamageMeter.IsDamageMeterAvailable" }, check = "call", show = true }, -- since M4, probe P8
+	{ id = "time.GetTime", paths = { "GetTime" }, check = "call" }, -- since M1, probe -
+	{ id = "time.ServerTime", paths = { "GetServerTime" }, check = "call" }, -- since M1, probe P12
+	{ id = "time.Date", paths = { "date" }, check = "exists" }, -- since M4, probe -
+	{ id = "time.After", paths = { "C_Timer.After" }, check = "exists" }, -- since M1, probe P11
+	{ id = "time.NewTicker", paths = { "C_Timer.NewTicker" }, check = "exists" }, -- since M1, probe P11
+	{ id = "time.NewTimer", paths = { "C_Timer.NewTimer" }, check = "exists" }, -- since M1, probe P11
+	{ id = "time.ProfileStop", paths = { "debugprofilestop" }, check = "exists" }, -- since M1, probe P10
+	{ id = "addon.Metadata", paths = { "C_AddOns.GetAddOnMetadata" }, check = "call", args = { ADDON_NAME, "Version" } }, -- since M1, probe -
+	{ id = "addon.Memory", paths = { "UpdateAddOnMemoryUsage", "GetAddOnMemoryUsage" }, all = true, check = "exists" }, -- since M1, probe P10
+	{ id = "addon.Framerate", paths = { "GetFramerate" }, check = "exists" }, -- since M1, probe P10
+	{ id = "addon.ErrorHandler", paths = { "geterrorhandler", "seterrorhandler" }, all = true, check = "exists" }, -- since M1, probe -
+	{ id = "ui.Reload", paths = { "C_UI.Reload", "ReloadUI" }, check = "exists" }, -- since M1, probe -
+	{ id = "ui.CreateFrame", paths = { "CreateFrame" }, check = "exists" }, -- since M1, probe -
+	{ id = "ui.CreateFont", paths = { "CreateFont" }, check = "exists" }, -- since M1, probe -
 	-- the game's fonts (M19.2, ADR 0029): interface globals the dump does not list; a font object's SetFont answers
 	-- `success` (bool, in the dump), which is how UI/Theme.lua knows that a file loads [probe P18: the files a client has]
-	{ id = "ui.GameFonts", paths = { "STANDARD_TEXT_FONT", "UNIT_NAME_FONT" }, check = "read", since = "M19",
-		probe = "P18" },
-	{ id = "ui.CreateColor", paths = { "CreateColor" }, check = "exists", since = "M1", probe = "-" },
+	{ id = "ui.GameFonts", paths = { "STANDARD_TEXT_FONT", "UNIT_NAME_FONT" }, check = "read" }, -- since M19, probe P18
+	{ id = "ui.CreateColor", paths = { "CreateColor" }, check = "exists" }, -- since M1, probe -
 	{ id = "ui.ScreenSize", paths = { "GetPhysicalScreenSize", "GetScreenWidth", "GetScreenHeight" }, all = true,
-		check = "exists", since = "M1", probe = "-" },
+		check = "exists" }, -- since M1, probe -
 	{ id = "ui.SettingsPanel", paths = { "Settings.RegisterCanvasLayoutCategory", "Settings.RegisterAddOnCategory",
-		"Settings.OpenToCategory" }, all = true, check = "exists", since = "M1", probe = "game" },
-	{ id = "ui.SpecialFrames", paths = { "UISpecialFrames" }, check = "read", since = "M1", probe = "game" },
-	{ id = "ui.SlashCmdList", paths = { "SlashCmdList" }, check = "read", since = "M1", probe = "game" },
-	{ id = "ui.ClassColor", paths = { "C_ClassColor.GetClassColor" }, check = "exists", since = "M2", probe = "-" },
-	{ id = "ui.PlaySound", paths = { "PlaySound", "C_Sound.PlaySound" }, check = "exists", since = "M3", probe = "-" },
-	{ id = "ui.CursorPosition", paths = { "GetCursorPosition" }, check = "exists", since = "M5", probe = "game" },
-	{ id = "ui.FlashClientIcon", paths = { "FlashClientIcon" }, check = "exists", since = "M20", probe = "game" },
+		"Settings.OpenToCategory" }, all = true, check = "exists" }, -- since M1, probe game
+	{ id = "ui.SpecialFrames", paths = { "UISpecialFrames" }, check = "read" }, -- since M1, probe game
+	{ id = "ui.SlashCmdList", paths = { "SlashCmdList" }, check = "read" }, -- since M1, probe game
+	{ id = "ui.ClassColor", paths = { "C_ClassColor.GetClassColor" }, check = "exists" }, -- since M2, probe -
+	{ id = "ui.PlaySound", paths = { "PlaySound", "C_Sound.PlaySound" }, check = "exists" }, -- since M3, probe -
+	{ id = "ui.CursorPosition", paths = { "GetCursorPosition" }, check = "exists" }, -- since M5, probe game
+	{ id = "ui.FlashClientIcon", paths = { "FlashClientIcon" }, check = "exists" }, -- since M20, probe game
 	{ id = "ui.Modifiers", paths = { "IsShiftKeyDown", "IsControlKeyDown", "IsAltKeyDown" }, all = true,
-		check = "exists", since = "M5", probe = "-" },
+		check = "exists" }, -- since M5, probe -
 	-- the game's party and raid frames (M8.3, SPEC-07 §3.3): interface code the dump does not list by name, looked up
 	-- with rawget (raw); "missing" before the game builds them or with the frames of another addon
 	{ id = "frames.Raid", paths = { "CompactPartyFrameMember1", "CompactRaidFrame1", "CompactRaidGroup1Member1" },
-		raw = true, check = "read", since = "M8", probe = "P11" },
+		raw = true, check = "read" }, -- since M8, probe P11
 	-- the nameplates (M14.3, SPEC-10 §2, §3, §12): the questions of the plate registry (Data/Plates.lua), the parts the
 	-- plates hand to their widgets, the frame lookup and the addons that stop the plates. UnitReaction, UnitIsPlayer,
 	-- UnitPlayerControlled and UnitIsTapDenied are the pre-aggro's too (M13.3, SPEC-07 §9.8) [probe P13, P14]
-	{ id = "unit.Reaction", paths = { "UnitReaction" }, check = "exists", since = "M14", probe = "P13, P14" },
-	{ id = "unit.IsPlayer", paths = { "UnitIsPlayer" }, check = "exists", since = "M14", probe = "P13, P14" },
-	{ id = "unit.PlayerControlled", paths = { "UnitPlayerControlled" }, check = "exists", since = "M14",
-		probe = "P13, P14" },
-	{ id = "unit.IsTapDenied", paths = { "UnitIsTapDenied" }, check = "exists", since = "M14", probe = "P13, P14" },
-	{ id = "unit.WidgetsOnly", paths = { "UnitNameplateShowsWidgetsOnly" }, check = "exists", since = "M14",
-		probe = "P14" },
-	{ id = "unit.IsGameObject", paths = { "UnitIsGameObject" }, check = "exists", since = "M14", probe = "P14" },
-	{ id = "unit.Level", paths = { "UnitLevel" }, check = "exists", since = "M14", probe = "P14" },
-	{ id = "unit.IsBossMob", paths = { "UnitIsBossMob" }, check = "exists", since = "M14", probe = "P14" },
-	{ id = "unit.RaidMarker", paths = { "GetRaidTargetIndex" }, check = "exists", since = "M14", probe = "P14" },
-	{ id = "unit.Health", paths = { "UnitHealth", "UnitHealthMax" }, all = true, check = "exists", since = "M14",
-		probe = "P14" },
+	{ id = "unit.Reaction", paths = { "UnitReaction" }, check = "exists" }, -- since M14, probe P13, P14
+	{ id = "unit.IsPlayer", paths = { "UnitIsPlayer" }, check = "exists" }, -- since M14, probe P13, P14
+	{ id = "unit.PlayerControlled", paths = { "UnitPlayerControlled" }, check = "exists" }, -- since M14, probe P13, P14
+	{ id = "unit.IsTapDenied", paths = { "UnitIsTapDenied" }, check = "exists" }, -- since M14, probe P13, P14
+	{ id = "unit.WidgetsOnly", paths = { "UnitNameplateShowsWidgetsOnly" }, check = "exists" }, -- since M14, probe P14
+	{ id = "unit.IsGameObject", paths = { "UnitIsGameObject" }, check = "exists" }, -- since M14, probe P14
+	{ id = "unit.Level", paths = { "UnitLevel" }, check = "exists" }, -- since M14, probe P14
+	{ id = "unit.IsBossMob", paths = { "UnitIsBossMob" }, check = "exists" }, -- since M14, probe P14
+	{ id = "unit.RaidMarker", paths = { "GetRaidTargetIndex" }, check = "exists" }, -- since M14, probe P14
+	{ id = "unit.Health", paths = { "UnitHealth", "UnitHealthMax" }, all = true, check = "exists" }, -- since M14, probe P14
 	{ id = "unit.Cast", paths = { "UnitCastingInfo", "UnitChannelInfo", "UnitCastingDuration", "UnitChannelDuration" },
-		all = true, check = "exists", since = "M14", probe = "P14" },
-	{ id = "plates.ForUnit", paths = { "C_NamePlate.GetNamePlateForUnit" }, check = "exists", since = "M14",
-		probe = "P14" },
+		all = true, check = "exists" }, -- since M14, probe P14
+	{ id = "plates.ForUnit", paths = { "C_NamePlate.GetNamePlateForUnit" }, check = "exists" }, -- since M14, probe P14
 	-- whether a unit's casts answer secret (M14.6): only counted for /atw debug (SPEC-10 §2.2)
-	{ id = "secret.SpellCasting", paths = { "C_Secrets.ShouldUnitSpellCastingBeSecret" }, check = "exists",
-		since = "M14", probe = "P14" },
+	{ id = "secret.SpellCasting", paths = { "C_Secrets.ShouldUnitSpellCastingBeSecret" }, check = "exists" }, -- since M14, probe P14
 	-- the guard on the game's unit frame of a plate (M14.4, SPEC-10 §5.2): hooksecurefunc(unitFrame, "SetAlpha")
-	{ id = "plates.Hook", paths = { "hooksecurefunc" }, check = "exists", since = "M14", probe = "P14" },
+	{ id = "plates.Hook", paths = { "hooksecurefunc" }, check = "exists" }, -- since M14, probe P14
 	-- the enumerations of the status bar methods (interface code, not in the dump): looked up when a part is filled
 	{ id = "plates.BarEnums", paths = { "Enum.StatusBarInterpolation", "Enum.StatusBarTimerDirection" }, all = true,
-		check = "read", since = "M14", probe = "game" },
+		check = "read" }, -- since M14, probe game
 	-- whether the game shows the enemy nameplates (SPEC-07 §9.8, SPEC-09 Q58): read only, never written (NP-02)
-	{ id = "plates.EnemyShown", paths = { "GetCVarBool" }, check = "exists", since = "M14", probe = "P13" },
-	{ id = "addon.IsLoaded", paths = { "C_AddOns.IsAddOnLoaded" }, check = "exists", since = "M14", probe = "-" },
+	{ id = "plates.EnemyShown", paths = { "GetCVarBool" }, check = "exists" }, -- since M14, probe P13
+	{ id = "addon.IsLoaded", paths = { "C_AddOns.IsAddOnLoaded" }, check = "exists" }, -- since M14, probe -
 	-- the wider tank detection (M15.2, SPEC-10 §15.10, SPEC-09 Q83): the raid's main tank (in the dump only among the
 	-- globals, no signature) and the game's tank aura, for a unit without an assigned role [to be tried in game]
-	{ id = "unit.MainTank", paths = { "GetPartyAssignment" }, check = "exists", since = "M15", probe = "game" },
-	{ id = "unit.EffectiveTank", paths = { "UnitHasEffectivelyTankAura" }, check = "exists", since = "M15",
-		probe = "game" },
+	{ id = "unit.MainTank", paths = { "GetPartyAssignment" }, check = "exists" }, -- since M15, probe game
+	{ id = "unit.EffectiveTank", paths = { "UnitHasEffectivelyTankAura" }, check = "exists" }, -- since M15, probe game
 	-- class-aware advice (M16.3, SPEC-04 §9.1 F1-F8, SPEC-01 §8.2): the character's class, whether a spell of the
 	-- ability table exists and is known, its name and icon, its cooldown (read where readable, else handed to the
 	-- game's Cooldown widget unread), usable, in range. Dump: UnitClassBase(unit) -> classFilename, classID (system
@@ -296,16 +271,14 @@ Compat.APIS = {
 	-- LuaDurationObject (HasSecretValues, IsZero), IsSpellUsable -> isUsable, insufficientPower, IsSpellInRange(id,
 	-- unit) -> inRange nilable (system Spell); C_SpellBook.IsSpellKnown(spellID, spellBank = Player) (system
 	-- SpellBook), IsPlayerSpell among the globals [probe P15: answers and secrecy]
-	{ id = "unit.ClassBase", paths = { "UnitClassBase" }, check = "exists", since = "M16", probe = "P15" },
-	{ id = "spell.Exists", paths = { "C_Spell.DoesSpellExist" }, check = "exists", since = "M16", probe = "P15" },
-	{ id = "spell.Known", paths = { "C_SpellBook.IsSpellKnown", "IsPlayerSpell" }, check = "exists", since = "M16",
-		probe = "P15" },
+	{ id = "unit.ClassBase", paths = { "UnitClassBase" }, check = "exists" }, -- since M16, probe P15
+	{ id = "spell.Exists", paths = { "C_Spell.DoesSpellExist" }, check = "exists" }, -- since M16, probe P15
+	{ id = "spell.Known", paths = { "C_SpellBook.IsSpellKnown", "IsPlayerSpell" }, check = "exists" }, -- since M16, probe P15
 	{ id = "spell.NameIcon", paths = { "C_Spell.GetSpellName", "C_Spell.GetSpellTexture" }, all = true,
-		check = "exists", since = "M16", probe = "P15" },
-	{ id = "spell.Cooldown", paths = { "C_Spell.GetSpellCooldownDuration" }, check = "exists", since = "M16",
-		probe = "P15" },
-	{ id = "spell.Usable", paths = { "C_Spell.IsSpellUsable" }, check = "exists", since = "M16", probe = "P15" },
-	{ id = "spell.InRange", paths = { "C_Spell.IsSpellInRange" }, check = "exists", since = "M16", probe = "P15" },
+		check = "exists" }, -- since M16, probe P15
+	{ id = "spell.Cooldown", paths = { "C_Spell.GetSpellCooldownDuration" }, check = "exists" }, -- since M16, probe P15
+	{ id = "spell.Usable", paths = { "C_Spell.IsSpellUsable" }, check = "exists" }, -- since M16, probe P15
+	{ id = "spell.InRange", paths = { "C_Spell.IsSpellInRange" }, check = "exists" }, -- since M16, probe P15
 	-- tactical advice (M17.3, SPEC-04 §10.1, §10.8, SPEC-01 §8.2): whether a plate's cast can be interrupted (only
 	-- `notInterruptible` of the info answers, bool nilable); a group member in range (UnitInRange(unit) -> inRange,
 	-- checkedRange, system Unit: only on the tank, only with CastWatch.TANK_RANGE, never a number); the creature type
@@ -315,78 +288,69 @@ Compat.APIS = {
 	-- nilable; AuraData has no fields in the dump) with the predictions C_Secrets.ShouldAurasBeSecret() and
 	-- ShouldUnitAuraSlotBeSecret(unit, slot), only with CastWatch.AURAS. UnitDistanceSquared, UnitPosition,
 	-- ClosestUnitPosition and GetUnitSpeed are no entries (TA-07, RB-02) [probe P16]
-	{ id = "cast.Interruptible", paths = { "UnitCastingInfo", "UnitChannelInfo" }, all = true, check = "exists",
-		since = "M17", probe = "P16" },
-	{ id = "unit.InRange", paths = { "UnitInRange" }, check = "exists", since = "M17", probe = "P16" },
-	{ id = "unit.CreatureType", paths = { "UnitCreatureType" }, check = "exists", since = "M17", probe = "P16" },
-	{ id = "player.Outdoors", paths = { "IsOutdoors" }, check = "exists", since = "M17", probe = "P16" },
+	{ id = "cast.Interruptible", paths = { "UnitCastingInfo", "UnitChannelInfo" }, all = true, check = "exists" }, -- since M17, probe P16
+	{ id = "unit.InRange", paths = { "UnitInRange" }, check = "exists" }, -- since M17, probe P16
+	{ id = "unit.CreatureType", paths = { "UnitCreatureType" }, check = "exists" }, -- since M17, probe P16
+	{ id = "player.Outdoors", paths = { "IsOutdoors" }, check = "exists" }, -- since M17, probe P16
 	{ id = "aura.Read", paths = { "C_UnitAuras.GetAuraSlots", "C_UnitAuras.GetAuraDataBySlot",
 		"C_UnitAuras.GetUnitAuraBySpellID", "C_Secrets.ShouldAurasBeSecret", "C_Secrets.ShouldUnitAuraSlotBeSecret" },
-		all = true, check = "exists", since = "M17", probe = "P16" },
+		all = true, check = "exists" }, -- since M17, probe P16
 	-- the Coach's signs (M20.2, SPEC-04 §11.1, SPEC-01 §8.2): whether a mob's health is under a share (UnitHealth and
 	-- UnitHealthMax, argument UnitTokenPvPRestrictedForAddOns; never a number comes out), with the prediction
 	-- C_Secrets.ShouldUnitHealthMaxBeSecret(unit) (the dump has none for UnitHealth); the pet's mode (GetPetActionInfo,
 	-- a global without a signature: the words of its results are an assumption, SPEC-09 Q145) [to be tried in game]
-	{ id = "unit.HealthBelow", paths = { "UnitHealth", "UnitHealthMax" }, all = true, check = "exists", since = "M20",
-		probe = "-" },
-	{ id = "secret.HealthMax", paths = { "C_Secrets.ShouldUnitHealthMaxBeSecret" }, check = "exists", since = "M20",
-		probe = "-" },
-	{ id = "pet.ActionInfo", paths = { "GetPetActionInfo" }, check = "exists", since = "M20", probe = "-" },
+	{ id = "unit.HealthBelow", paths = { "UnitHealth", "UnitHealthMax" }, all = true, check = "exists" }, -- since M20, probe -
+	{ id = "secret.HealthMax", paths = { "C_Secrets.ShouldUnitHealthMaxBeSecret" }, check = "exists" }, -- since M20, probe -
+	{ id = "pet.ActionInfo", paths = { "GetPetActionInfo" }, check = "exists" }, -- since M20, probe -
 	-- the distance bands (M21.3, SPEC-11 §2.1, §2.6): yes-or-no range questions, asked by Data/RangeBands.lua only, with
 	-- spell.InRange above. C_Item.IsItemInRange(itemInfo, targetToken) -> result nilable, DoesItemExistByID and
 	-- IsItemDataCachedByID(itemInfo) -> bool, RequestLoadItemDataByID(itemInfo) (system Item; the global IsItemInRange is
 	-- not in the dump and is not looked for); CheckInteractDistance(unit, distIndex) -> bool (system PlayerScript), never
 	-- in combat (RB-05); the character's book (system SpellBook) with SpellInfo's minRange and maxRange (system Spell);
 	-- UnitRace(unit) -> localizedRaceName, englishRaceName, raceID (system Unit), only for the player [probe P19]
-	{ id = "range.Item", paths = { "C_Item.IsItemInRange" }, check = "exists", since = "M21", probe = "P19" },
+	{ id = "range.Item", paths = { "C_Item.IsItemInRange" }, check = "exists" }, -- since M21, probe P19
 	{ id = "range.ItemData", paths = { "C_Item.DoesItemExistByID", "C_Item.IsItemDataCachedByID",
-		"C_Item.RequestLoadItemDataByID" }, all = true, check = "exists", since = "M21", probe = "P19" },
-	{ id = "range.Interact", paths = { "CheckInteractDistance" }, check = "exists", since = "M21", probe = "P19" },
+		"C_Item.RequestLoadItemDataByID" }, all = true, check = "exists" }, -- since M21, probe P19
+	{ id = "range.Interact", paths = { "CheckInteractDistance" }, check = "exists" }, -- since M21, probe P19
 	{ id = "spell.Book", paths = { "C_SpellBook.GetNumSpellBookSkillLines", "C_SpellBook.GetSpellBookSkillLineInfo",
 		"C_SpellBook.GetSpellBookItemType", "C_Spell.GetSpellInfo", "C_Spell.IsSpellHarmful", "C_Spell.IsSpellHelpful" },
-		all = true, check = "exists", since = "M21", probe = "P19" },
-	{ id = "unit.Race", paths = { "UnitRace" }, check = "exists", since = "M21", probe = "P19" },
+		all = true, check = "exists" }, -- since M21, probe P19
+	{ id = "unit.Race", paths = { "UnitRace" }, check = "exists" }, -- since M21, probe P19
 	-- the proximity (M21.4, SPEC-11 §6.3): UnitQuestTrivialLevelRange(unit) -> levelRange (system Unit), only for the player
-	{ id = "player.TrivialRange", paths = { "UnitQuestTrivialLevelRange" }, check = "exists", since = "M21", probe = "game" },
+	{ id = "player.TrivialRange", paths = { "UnitQuestTrivialLevelRange" }, check = "exists" }, -- since M21, probe game
 	-- the proximity panel (M21.5, SPEC-11 §6.7): IsResting() -> bool (system PlayerInfo), a city or an inn
-	{ id = "player.Resting", paths = { "IsResting" }, check = "exists", since = "M21", probe = "game" },
+	{ id = "player.Resting", paths = { "IsResting" }, check = "exists" }, -- since M21, probe game
 	-- the plate mark (M21.6, SPEC-11 §7) and the ghost line (M21.7, §9): UnitIsGhost(unit) -> bool (system Unit)
-	{ id = "player.Ghost", paths = { "UnitIsGhost" }, check = "exists", since = "M21", probe = "P19" },
+	{ id = "player.Ghost", paths = { "UnitIsGhost" }, check = "exists" }, -- since M21, probe P19
 	-- the rest guard and the stealth note (M21.7, SPEC-11 §8, §6.2): UnitIsAFK(unit) -> bool (system Unit),
 	-- IsPlayerMoving() -> bool and IsStealthed() -> bool (system PlayerScript)
-	{ id = "player.AFK", paths = { "UnitIsAFK" }, check = "exists", since = "M21", probe = "game" },
-	{ id = "player.Moving", paths = { "IsPlayerMoving" }, check = "exists", since = "M21", probe = "game" },
-	{ id = "player.Stealthed", paths = { "IsStealthed" }, check = "exists", since = "M21", probe = "game" },
+	{ id = "player.AFK", paths = { "UnitIsAFK" }, check = "exists" }, -- since M21, probe game
+	{ id = "player.Moving", paths = { "IsPlayerMoving" }, check = "exists" }, -- since M21, probe game
+	{ id = "player.Stealthed", paths = { "IsStealthed" }, check = "exists" }, -- since M21, probe game
 	-- the click on a row of the proximity panel (M21.8, SPEC-11 §10): the two drivers are globals of the dump without a
 	-- signature; the template of the button is interface code, not in the dump, and is tried at the first use
-	{ id = "secure.TargetButton", paths = { "RegisterStateDriver", "UnregisterStateDriver" }, all = true, check = "exists",
-		since = "M21", probe = "game" },
+	{ id = "secure.TargetButton", paths = { "RegisterStateDriver", "UnregisterStateDriver" }, all = true, check = "exists" }, -- since M21, probe game
 	-- the hint of an enemy behind the camera (M22.3, SPEC-11 §11): the one yes-or-no the game gives about where a plate
 	-- is, and the game's own option that keeps plates outside the screen (read only; its name is not in the dump)
-	{ id = "plates.BehindCamera", paths = { "C_NamePlateManager.IsNamePlateUnitBehindCamera" }, check = "exists",
-		since = "M22", probe = "P20" },
-	{ id = "plates.Offscreen", paths = { "GetCVarBool" }, check = "exists", since = "M22", probe = "P20" },
+	{ id = "plates.BehindCamera", paths = { "C_NamePlateManager.IsNamePlateUnitBehindCamera" }, check = "exists" }, -- since M22, probe P20
+	{ id = "plates.Offscreen", paths = { "GetCVarBool" }, check = "exists" }, -- since M22, probe P20
 	-- the distance of group members (M22.4, SPEC-11 §12): UnitPosition(unit) -> positionX, positionY, positionZ, mapID
 	-- (system Unit), asked about group members only, by Range.Member alone (GD-01); UnitIsConnected(unit) -> bool
-	{ id = "range.Member", paths = { "UnitPosition" }, check = "exists", since = "M22", probe = "P20" },
-	{ id = "unit.Connected", paths = { "UnitIsConnected" }, check = "exists", since = "M22", probe = "game" },
+	{ id = "range.Member", paths = { "UnitPosition" }, check = "exists" }, -- since M22, probe P20
+	{ id = "unit.Connected", paths = { "UnitIsConnected" }, check = "exists" }, -- since M22, probe game
 	-- the crowd control announcement (M24.3, SPEC-12 §1; ADR 0033): an event for the player alone (Frame:RegisterUnitEvent,
 	-- system SimpleFrameAPI: a method of the frame CreateFrame makes); the record of a loss of control (system LossOfControl:
 	-- in the client's own documentation every field is always secret but priority and displayType); the player's health
 	-- (always secret there) and whether the player is dead or a ghost; whether the chat is closed to addons and whether outgoing messages are called restricted
 	-- (system ChatInfo); SendChatMessage(message, chatType, languageID, target), the one text of the addon others can read.
 	-- Only looked up here: nothing is asked before the player turns the announcement on
-	{ id = "event.Unit", paths = { "CreateFrame" }, check = "exists", since = "M24", probe = "game" },
-	{ id = "control.Data", paths = { "C_LossOfControl.GetActiveLossOfControlData" }, check = "exists", since = "M24",
-		probe = "game" },
-	{ id = "player.Health", paths = { "UnitHealth", "UnitHealthMax" }, all = true, check = "exists", since = "M24",
-		probe = "game" },
-	{ id = "player.DeadOrGhost", paths = { "UnitIsDeadOrGhost" }, check = "exists", since = "M24", probe = "game" },
-	{ id = "chat.Locked", paths = { "C_ChatInfo.InChatMessagingLockdown" }, check = "exists", since = "M24",
-		probe = "game" },
-	{ id = "chat.Restricted", paths = { "C_ChatInfo.AreOutgoingAddonChatMessagesRestricted" }, check = "exists",
-		since = "M24", probe = "game" },
-	{ id = "chat.Send", paths = { "C_ChatInfo.SendChatMessage" }, check = "exists", since = "M24", probe = "game" },
+	{ id = "event.Unit", paths = { "CreateFrame" }, check = "exists" }, -- since M24, probe game
+	{ id = "control.Data", paths = { "C_LossOfControl.GetActiveLossOfControlData" }, check = "exists" }, -- since M24, probe game
+	{ id = "player.Health", paths = { "UnitHealth", "UnitHealthMax" }, all = true, check = "exists" }, -- since M24, probe game
+	{ id = "player.DeadOrGhost", paths = { "UnitIsDeadOrGhost" }, check = "exists" }, -- since M24, probe game
+	{ id = "chat.Locked", paths = { "C_ChatInfo.InChatMessagingLockdown" }, check = "exists" }, -- since M24, probe game
+	{ id = "chat.Restricted", paths = { "C_ChatInfo.AreOutgoingAddonChatMessagesRestricted" }, check = "exists" }, -- since M24, probe game
+	{ id = "chat.Send", paths = { "C_ChatInfo.SendChatMessage" }, check = "exists" }, -- since M24, probe game
 }
 
 local apiById = {}

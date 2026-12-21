@@ -63,10 +63,33 @@ describe("the API table (SPEC-01 §8.2, ARC-02)", function()
 			ids[i] = entry.id
 			truthy(entry.check == "call" or entry.check == "exists" or entry.check == "read", entry.id)
 			truthy(#entry.paths >= 1, entry.id)
-			notNil(entry.since, entry.id)
-			notNil(entry.probe, entry.id)
 		end
 		deepEq(ids, SPEC_IDS)
+	end)
+
+	-- M25.2: since/probe are comments at the end of each entry (no memory); every entry must keep both.
+	it("says since when and which probe in a comment at the end of every entry", function()
+		local text = readFile("AzerothThreatwarden/Core/Compat.lua")
+		notNil(text)
+		local body = text:match("\nCompat%.APIS = {\n(.-)\n}\n")
+		notNil(body)
+		local ids, depth, last = {}, 0, nil
+		for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+			local code = line:gsub("%s*%-%-.*$", "")
+			local id = depth == 0 and line:match('^\t{ id = "([^"]+)"')
+			if id then ids[#ids + 1] = id; last = id end
+			local _, opens = code:gsub("{", "")
+			local _, closes = code:gsub("}", "")
+			depth = depth + opens - closes
+			if depth == 0 and code:match("},%s*$") then
+				local since, probe = line:match("%-%- since (M%d+), probe ([%w%-, ]+)$")
+				notNil(since, "since is missing at the end of " .. tostring(last))
+				notNil(probe, "probe is missing at the end of " .. tostring(last))
+			end
+		end
+		eq(#ids, #C().APIS)
+		for i, entry in ipairs(C().APIS) do eq(ids[i], entry.id) end
+		eq(C().APIS[1].since, nil, "no table field any more")
 	end)
 
 	it("is probed at ADDON_LOADED: available on the mock client, missing where the mock has nothing", function()

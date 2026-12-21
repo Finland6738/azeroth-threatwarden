@@ -59,8 +59,10 @@ change `Core/Compat.lua`.
 - Scope: `since` and `probe` of the catalogue of `Core/Compat.lua` (130 entries) become comments that the test reads from the file.
   Nothing the player sees changes. The codes of `Data/Session.lua` are **already done** (`v0.23.1`).
 - Done when:
-  - [ ] `Tests/long/test_memory.lua` measures at most **5 245 KB** after loading (5 261 today); no budget is raised;
+  - [x] `Tests/long/test_memory.lua` measures at most **5 245 KB** after loading (5 261 today); no budget is raised;
     every entry of the catalogue still says since when and which probe.
+- *Done (2026-12-21):* `since`/`probe` of the 129 entries are a trailing comment `-- since Mn, probe Pn`; `test_compat.lua`
+  reads them from the file; nothing else read the fields. Memory after loading: 5 261 → 5 238 KB (4 850 tests, long suite).
 - Tests: SPEC-13 §9, row M25.2; the whole long suite.
 - Real client: nothing to see; the memory line of `/atw debug`.
 

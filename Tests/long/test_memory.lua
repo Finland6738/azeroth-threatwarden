@@ -28,6 +28,9 @@ local BUDGET = {
 	reload = 6900,        -- loaded with the 25 recordings saved
 	windows = 24600,      -- every window built, a report and a replay open, on top: mostly the mock's frames
 }
+-- M25.2: since/probe of the API table are comments, not fields: 5 261 KB after loading before, at most 5 245 now, so that
+-- the popup of M25 fits under the budget above. It only goes down.
+local LOADED_M25_2 = 5245
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)
 local GROWTH_KB = 16      -- how much the Lua state may grow over a long pull of twelve mobs after its warm-up
@@ -139,6 +142,7 @@ describe("the memory of the addon (SPEC-08 §8)", function()
 		T.log(("memory (KB): %.0f after loading, %.0f more with 25 recordings, %.0f after a /reload with them, %.0f "
 			.. "more with every window, a report and a replay"):format(loaded, recordings, reload, windows))
 		truthy(loaded <= BUDGET.loaded, ("%.0f KB after loading"):format(loaded))
+		truthy(loaded <= LOADED_M25_2, ("%.0f KB after loading, M25.2 asks at most %d"):format(loaded, LOADED_M25_2))
 		truthy(recordings <= BUDGET.recordings, ("%.0f KB with the recordings"):format(recordings))
 		truthy(reload <= BUDGET.reload, ("%.0f KB after the reload"):format(reload))
 		truthy(windows <= BUDGET.windows, ("%.0f KB with the windows"):format(windows))
