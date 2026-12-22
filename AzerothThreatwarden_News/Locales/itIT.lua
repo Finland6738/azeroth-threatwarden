@@ -21,7 +21,6 @@ News.Register("itIT", {
 	NEWS_TIP_DONE = "Fine",
 
 	-- 1.0.0
-	-- The next eight texts (v1.0.0, 2026-12-22) have not been read by the owner yet.
 	N1_0_0_V1_T = "Versione 1.0.0: tutte le funzioni",
 	N1_0_0_V1_L = "Ogni funzione è nell'addon. Alcune non sono ancora provate nel gioco.",
 	N1_0_0_TIMETOPULL_T = "Tempo al pull, in Dungeon Focus",

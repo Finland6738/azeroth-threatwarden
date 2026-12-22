@@ -94,7 +94,8 @@ earlier one.
 **2026-12-22 (`v1.0.0` now):** "facciamo subito release v1". `v0.24.0` first, then `v1.0.0` at once, with **every switch on**
 (`timetopull`, `preaggro` and `coachflee` too) and without the full long suite before the tag; the in-game checks and the probe
 run on `v1.0.0`, after it ([SPEC-09 Q31](docs/specs/SPEC-09-risks-open-questions.md), Q151; it replaces the plan of 2026-11-29
-that made the final `v1.0.0` wait for those runs).
+that made the final `v1.0.0` wait for those runs). The owner read and approved the eight Italian texts of the `1.0.0`
+news entry the same day, before the tag.
 
 **2026-12-20 (the What's new popup):** the owner asked for a popup that shows the news of each release once after an update,
 with the addon's logo behind the text, approved its mockup and decided its texts (25 languages), its pages (a summary, then

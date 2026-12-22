@@ -39,7 +39,7 @@ numbers of mobs other than the target, and the first game tests found most threa
 not the count before a pull (probe P13), not the *may flee* tip (probe P16, and the number above), nor the popup's new entry. The
 owner runs the in-game checks after this release ([release checklist](docs/checklists/release.md)); the full long suite was not run
 before the tag, by the owner's decision, only the long tests these switches touch. The news texts in the 23 languages besides English
-and Italian are machine-translated, and the Italian ones have not been read by the owner yet.
+and Italian are machine-translated; the Italian ones were read and approved by the owner on 2026-12-22.
 
 ### Changed
 
