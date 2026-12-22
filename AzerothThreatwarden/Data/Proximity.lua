@@ -37,7 +37,7 @@
 --   Proximity.Complete()     every plate seen was read once: before that an empty list says nothing at all
 --   Proximity.Resting()      in a city or an inn, as of the last step (a change is said by PROXIMITY_UPDATED)
 --
--- A row (one per token, reused): { unit, state, judged (before the guard), base, lo, hi, why, spells, items, interacts,
+-- A row (one per token, made the first time its plate is counted and reused after that): { unit, state, judged (before the guard), base, lo, hi, why, spells, items, interacts,
 -- radius, radiusWhy, margin, level, own, diff, classification, boss, at }. A field without a value is false, never nil. `why`
 -- is the reason of the band ("secret", "missing", "no-answer", "combat", "off", and "stale" for a row not read again in STALE seconds), `level` is
 -- -1 for "??", `diff` the difficulty ("purple", "red", "orange", "yellow", "green", "grey"). Never a name or a GUID: the view asks
@@ -104,7 +104,7 @@ Proximity.ghostLine = true     -- settings.vigil.proximity.ghost
 Proximity.inns = false         -- settings.vigil.rest.inns
 Proximity.consumers = {}       -- id -> true
 Proximity.registered = {}      -- game event -> true while registered
-Proximity.stats = { steps = 0, reads = 0, bands = 0, marked = 0, stale = 0, emitted = 0 }
+Proximity.stats = { steps = 0, reads = 0, bands = 0, marked = 0, stale = 0, emitted = 0, made = 0 }   -- made: rows
 local stats = Proximity.stats
 
 local RANK = { may = 1, careful = 2, far = 3, unknown = 4 }
@@ -115,7 +115,7 @@ local UNREADABLE_WORD = { secret = true, ["no-answer"] = true, missing = true }
 
 -- One place per token, made once; false for nothing, never nil: a reused table is not rehashed (see Data/Plates.lua).
 local TOKENS, INDEX = {}, {}
-local rowOf = {}               -- index -> its row
+local rowOf = {}               -- index -> its row, made the first time the plate is counted (rowFor below)
 local seen = {}                -- index -> the registry has the plate
 local outcome = {}             -- index -> "counted", an exclusion, an unreadable reason; false: not read yet, or gone
 local unread = {}              -- index -> seen and never read
@@ -157,6 +157,19 @@ local function newRow(unit)
 		spells = 0, items = 0, interacts = 0, radius = false, radiusWhy = false, margin = false, level = false, own = false,
 		diff = false,
 		classification = false, boss = false, at = 0 }
+end
+
+-- The row of plate `i`, made the first time it is counted and kept for every mob that plate shows after it: a row weighs
+-- about 1.4 KB, and the 40 of them made at the login weighed 58 KB with the setting off, which is its default (the memory
+-- after loading, SPEC-08 §8, M25.2). Only the first reading of a plate makes one, never a step after the warm-up.
+local function rowFor(i)
+	local row = rowOf[i]
+	if not row then
+		row = newRow(TOKENS[i])
+		rowOf[i] = row
+		stats.made = stats.made + 1
+	end
+	return row
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -330,10 +343,11 @@ local function read(i, now)
 	local word = decide(TOKENS[i], asGhost)
 	outcome[i] = word
 	if word == "counted" then
-		fill(rowOf[i], now)
+		local row = rowFor(i)
+		fill(row, now)
 		if before ~= "counted" then
 			count = count + 1
-			rows[count] = rowOf[i]
+			rows[count] = row
 			changed = true
 		end
 	elseif before == "counted" then
@@ -739,7 +753,6 @@ function Proximity.Enable()
 	for i = 1, Proximity.PLATES do
 		TOKENS[i] = ns.Plates.TOKEN_LIST[i]
 		INDEX[TOKENS[i]] = i
-		rowOf[i] = newRow(TOKENS[i])
 	end
 	Proximity.enabled = true
 	for _, event in ipairs(Proximity.BUS_EVENTS) do ns.Bus.On(event, bus[event]) end

@@ -404,6 +404,12 @@ i 5 245, e **nessun limite si è alzato**. Il risparmio vero è in `Core/Config.
 **18 KB**. Dopo il caricamento, nell'intera suite lunga, **5 206 KB**, e il limite interno di `Tests/long/test_memory.lua` scende da 5 245 a **5 210**. La pagina *Funzioni* con 40 righe
 costa 440 000 istruzioni nel primo fotogramma; il clic sul pulsante 14 000.
 
+**Dopo v0.24.0** (fix `memory-after-loading`, 2026-12-22): la posizione delle etichette del gruppo, la scala libera delle targhe e i
+colori dei livelli hanno aggiunto circa **29 KB** (5 235 KB nell'intera suite lunga, oltre i 5 210). Nessun limite si è alzato: la
+prossimità di Vigilwarden creava al login le sue 40 righe, una per token di targa e circa 1,4 KB l'una, anche con l'impostazione
+spenta (com'è di default): **58 KB**. Ora una riga nasce la prima volta che la sua targa conta e resta per i mob seguenti della stessa
+targa, quindi nulla nasce dopo il riscaldamento, come prima.
+
 ## 8. Il logo e l'accessibilità
 
 La figura è `logo_news_256` (256 × 256, 256 KB), fatta da `tools/make_media.py` (`news_logo`) da `assets/logo-source.webp`: lo scudo

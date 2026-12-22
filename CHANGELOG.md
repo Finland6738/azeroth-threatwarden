@@ -113,6 +113,11 @@ for the group labels, the plates' scale and the coloured levels, which wait for 
   about 18 KB, against about 6 KB for all of the popup's part in the core: **5 206 KB** after loading in the whole long suite (limit of
   `Tests/long/test_memory.lua` 5 210, down from 5 245; the addon's limit stays 5 400 KB). The mock client learned folders loaded on
   demand and the game's windows.
+- **The memory after loading is back under its limit** (fix `memory-after-loading`, no visible change): the group label place, the free
+  scale and the level colours added about 29 KB, and the whole long suite measured 5 235 KB after loading, over the 5 210 of
+  `Tests/long/test_memory.lua`. Vigilwarden's proximity made its 40 rows at the login, one per nameplate token and about 1.4 KB each,
+  with the setting off too (its default): 58 KB. A row is now made the first time its plate counts and kept for the next mobs of that
+  plate, so nothing is made after the warm-up, as before (`Proximity.stats.made` counts them). No limit was raised.
 
 
 ### Built behind switches (not in this release)
