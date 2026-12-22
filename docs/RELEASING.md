@@ -7,7 +7,7 @@ How a version of Azeroth Threatwarden is built and published. The workflow is
 [release.yml](../.github/workflows/release.yml); the decisions are in
 [ADR 0014](adr/0014-one-version-per-milestone-and-feature-switches.md) (versions and switches) and
 [ADR 0005](adr/0005-embedded-ace3-savedvariables-and-schema-versions.md) (embedded libraries). The first release
-was `v0.1.0`; the latest is `v0.24.0`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
+was `v0.1.0`; the latest is `v1.0.0`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
 `v0.22.0` and `v0.23.0`, have the owner's standing approval; any other tag (a fix, a pre-release) is asked first, and only the owner adds secrets. Development steps create no tags.
 
 **At a glance:** a tag on `main` → the *Release* workflow checks what the package will hold → the BigWigs packager
@@ -45,7 +45,7 @@ section of that version → CurseForge, only once it is set up.
 | `v0.23.0` | M23, a Settings switch for every feature (M23.R); the in-game checks and probes run on it |
 | `v0.23.1` | fixes of the first game tests of `v0.23.0`, no new feature, no switch changed (owner's decision of 2026-12-20) |
 | `v0.24.0` | the What's new popup (M25.R), `news` on, the fourth folder in the package (owner's answer of 2026-12-21, [SPEC-09 Q162](specs/SPEC-09-risks-open-questions.md)); the first version with an entry in the popup's data |
-| `v1.0.0` | planned with the owner after the in-game checks on `v0.23.0`, after the full release check |
+| `v1.0.0` | every switch on: `timetopull`, `preaggro` and `coachflee` too, before the in-game checks and without the full long suite (owner's decision of 2026-12-22, [SPEC-09 Q31](specs/SPEC-09-risks-open-questions.md)); the checks run on it |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.
 

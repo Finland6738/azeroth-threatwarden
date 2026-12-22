@@ -217,3 +217,13 @@ the probe run on it, and `v1.0.0` is planned with the owner after them.
 ## Update 2026-12-21: `v0.24.0` prepared
 
 M25.R prepares `v0.24.0` with M25, the What's new popup (the owner's answer to [SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md), "Prepara la v0.24.0"). On, with those of `v0.23.0`: `news`. The package has a fourth folder, `AzerothThreatwarden_News`, and `HELD` of `tools/check_package.py` is empty. From this version a release cannot be prepared without its entry in the popup's data, in the 25 languages (`tools/release_notes.py --promote` stops). Off: `coachflee` (until P16), `timetopull` and `preaggro` (until `v1.0.0`). The tag waits for the owner's word, and nothing of this version has been tried in the game.
+
+## Update 2026-12-22: `v1.0.0`, every switch on
+
+The owner decided on 2026-12-22 ("facciamo subito release v1", [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)): `v0.24.0`
+first (released), then `v1.0.0` at once, with **every switch of `Core/Features.lua` on** and without the full long suite before
+the tag (only the long tests the switches touch). On, with those of `v0.24.0`: `timetopull`, `preaggro` and `coachflee`.
+`coachflee` is on without the number of *humanoid* that probe P16 gives: `Abilities.CREATURE` stays empty, so its rule never
+shows and reads nothing ([SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md)). `preaggro` stays a player's option, off by
+default. The in-game checks and the probe run on `v1.0.0`, after it; a blocker they find ([SPEC-09 Q38](../specs/SPEC-09-risks-open-questions.md))
+is fixed in a `v1.0.x`. The switch mechanism stays for any part a later version adds.

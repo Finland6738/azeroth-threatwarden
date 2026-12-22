@@ -20,6 +20,16 @@ News.Register("idID", {
 	NEWS_TIP_NEXT = "Lanjut",
 	NEWS_TIP_DONE = "Selesai",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Versi 1.0.0: semua fungsi",
+	N1_0_0_V1_L = "Setiap fungsi ada di addon. Beberapa belum dicoba di dalam game.",
+	N1_0_0_TIMETOPULL_T = "Waktu ke pull, di Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Prediksi: kapan sebuah mob bisa berpindah tangan, hingga 10 dtk.",
+	N1_0_0_PREAGGRO_T = "Hitung musuh sebelum pull",
+	N1_0_0_PREAGGRO_L = "Tebakan, mati sampai kamu menyalakannya di Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Sinyal: mungkin kabur",
+	N1_0_0_COACHFLEE_L = "Diam untuk sekarang: menunggu pemeriksaan di dalam game.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Yang baru setelah pembaruan",
 	N0_24_0_NEWS_L = "Muncul sekali setelah pembaruan, di saat yang tenang.",
@@ -44,19 +54,4 @@ News.Register("idID", {
 	N0_23_1_LASTFIGHT_T = "Pertarungan terakhir tetap ada",
 	N0_23_1_LASTFIGHT_L = "Jendela menyimpan datanya sampai pertarungan berikutnya mulai.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Satu sakelar untuk tiap fitur",
-	N0_23_0_FEATURES_L = "Matikan yang tidak dipakai: tidak ada simpananmu yang hilang.",
-	N0_23_0_FEATURES_W = "Tiap fitur punya sakelarnya. Fitur yang mati tidak menggambar apa pun dan tidak memakai waktu. Yang kamu simpan tetap ada.",
-	N0_23_0_FEATURES_1 = "Buka jendela setelan, lalu halaman Fitur.",
-	N0_23_0_FEATURES_2 = "Matikan fitur dengan sakelarnya dan nyalakan lagi kapan saja.",
-	N0_23_0_FEATURES_3 = "Sakelar yang redup menjelaskan mengapa tidak bisa dipakai.",
-	N0_23_0_ANNOUNCE_T = "Pengumuman CC",
-	N0_23_0_ANNOUNCE_L = "Opsional: tetap mati sampai kamu menyalakannya.",
-	N0_23_0_ANNOUNCE_W = "Satu pesan chat ke party atau raid untuk tiap CC yang kamu kena, jika game memberi tahu addon. Orang lain membacanya.",
-	N0_23_0_ANNOUNCE_1 = "Centang \"Beri tahu grupku saat aku kena CC\".",
-	N0_23_0_ANNOUNCE_2 = "Pilih kanal: \"Party atau raid\" atau \"Bicara\" (hanya di instance).",
-	N0_23_0_ANNOUNCE_3 = "Detail lain ditambahkan hanya jika game mengizinkan membacanya.",
-	N0_23_0_POOL_T = "Peringatan: damage di bawah kaki",
-	N0_23_0_POOL_L = "Mati sampai kamu menyalakannya. Tebakan, bukan deteksi.",
 } end)

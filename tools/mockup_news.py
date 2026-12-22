@@ -181,21 +181,25 @@ def longest(release, kind):
 
 THEMES = ["nebula", "aurora", "warden"]
 BUILT, COSTRUITA = "drawn from the folder's own data, not a screenshot", "dai dati della cartella, non uno screenshot"
-FULL = 2   # 0.23.0: three pieces, two with a detail (the newest, 0.24.0, has one piece; 0.23.1 has four without details)
+def full():
+    """The kept version with the most pieces that have a detail (0.24.0 since v1.0.0, whose four pieces have none)."""
+    return max(range(len(releases())), key=last_detail)
+
+
 NEWS_KINDS = [
-    ("news-summary", lambda theme: middle(summary(FULL, "others")), THEMES,
-     f"What's new after an update: the pieces of 0.23.0, an arrow where there is a detail, the dots and the arrow of the foot ({BUILT})",
-     f"Le novità dopo un aggiornamento: i pezzi della 0.23.0, una freccia dove c'è un dettaglio, i punti e la freccia del piede ({COSTRUITA})"),
-    ("news-detail", lambda theme: middle(detail(2, FULL)), THEMES,
+    ("news-summary", lambda theme: middle(summary(full(), "others")), THEMES,
+     f"What's new after an update: the pieces of a version, an arrow where there is a detail, the dots and the arrow of the foot ({BUILT})",
+     f"Le novità dopo un aggiornamento: i pezzi di una versione, una freccia dove c'è un dettaglio, i punti e la freccia del piede ({COSTRUITA})"),
+    ("news-detail", lambda theme: middle(detail(last_detail(full()), full())), THEMES,
      f"The detail of a piece: what it is, three steps, the button that opens its setting ({BUILT})",
      f"Il dettaglio di un pezzo: che cos'è, tre passi, il pulsante che apre la sua impostazione ({COSTRUITA})"),
     ("news-plain", lambda theme: middle(summary(plainest(), "others")), ["nebula"],
-     f"A version with no details, 0.23.1: four pieces, no arrows in the rows, no dots, one tick to finish ({BUILT})",
-     f"Una versione senza dettagli, la 0.23.1: quattro pezzi, nessuna freccia nelle righe, nessun punto, una spunta per finire ({COSTRUITA})"),
-    ("news-skipped", lambda theme: two(summary(0, "skipped"), summary(FULL, "others")), ["nebula"],
-     f"Skipped versions: left, the newest with the line of the others; right, 0.23.0 after a click on it ({BUILT})",
-     f"Versioni saltate: a sinistra la più nuova con la riga delle altre; a destra la 0.23.0 dopo un clic ({COSTRUITA})"),
-    ("news-smallest", lambda theme: two(summary(FULL, "others"), detail(2, FULL), m()["minScale"]), ["nebula"],
+     f"A version with no details, 1.0.0: four pieces, no arrows in the rows, no dots, one tick to finish ({BUILT})",
+     f"Una versione senza dettagli, la 1.0.0: quattro pezzi, nessuna freccia nelle righe, nessun punto, una spunta per finire ({COSTRUITA})"),
+    ("news-skipped", lambda theme: two(summary(0, "skipped"), summary(full(), "others")), ["nebula"],
+     f"Skipped versions: left, the newest with the line of the others; right, an older one after a click on it ({BUILT})",
+     f"Versioni saltate: a sinistra la più nuova con la riga delle altre; a destra una più vecchia dopo un clic ({COSTRUITA})"),
+    ("news-smallest", lambda theme: two(summary(full(), "others"), detail(1, full()), m()["minScale"]), ["nebula"],
      f"The smallest scale of the popup, 75 %: no text under 9 points ({BUILT})",
      f"La scala più piccola del popup, 75 %: nessun testo sotto i 9 punti ({COSTRUITA})"),
 ]
@@ -210,7 +214,7 @@ def entries():
             len(piece(releases()[r], i, "T")) + len(piece(releases()[r], i, "W")) for i in releases()[r]["items"] if i["steps"]))
         at = longest(with_detail, "detail") + 1
         return two(summary(rel, "others"), detail(at, with_detail))
-    return [("news-longest", f"The longest language, Greek: the summary with the longest pieces (0.23.1, four of them) and the longest detail; "
+    return [("news-longest", f"The longest language, Greek: the summary with the longest pieces and the longest detail; "
                              f"a long line wraps and the card keeps its height ({BUILT})", build, "elGR", "nebula")]
 
 

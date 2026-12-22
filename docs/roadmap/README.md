@@ -43,8 +43,13 @@ flowchart LR
   M17 --> M18[M18 Call icons] --> M19[M19 Translations]
   V1F[v1.0.0]
   M19 --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M24[M24 CC announcement and pool alert] --> M23[M23 Feature switches]
-  M23 --> CHECKS[In-game checks on v0.23.0] --> V1F
+  M23 --> M25[M25 What's new] --> V1F --> CHECKS[In-game checks on v1.0.0]
 ```
+
+**2026-12-22 (`v1.0.0` now):** the owner decided "facciamo subito release v1": after `v0.24.0`, `v1.0.0` at once, with every switch
+of `Core/Features.lua` on (`timetopull`, `preaggro` and `coachflee` too) and without the full long suite before the tag. The in-game
+checks and the probes run on `v1.0.0`, after it ([SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)); the drawing above shows
+the new order. The release step was the session `chore/release-v1.0.0`.
 
 **2026-12-20 (M25 specified):** the owner asked for a popup with the news of each release
 ([#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275), SPEC-00 D73). It is **M25**

@@ -63,7 +63,7 @@ GROUPS = [
     ]),
 ]
 ADDON = ("FEATURES_ADDON", [("news", "FEATURE_NEWS", False)])   # the fortieth row, a card of its own at the end (M25.6)
-NOT_AVAILABLE = {"coachFlee", "timeToPull", "preAggro"}     # their developer switches stay off in v0.23.0
+NOT_AVAILABLE = set()     # every developer switch is on since v1.0.0 (coachFlee, timeToPull and preAggro were off until then)
 NEEDS = {"rest": "near", "click": "near", "direction": "near", "vigilMark": "near"}     # `near` is off in a new installation
 LEFT_GROUPS = 4                                             # where the page starts its second column
 
@@ -212,8 +212,8 @@ FEATURE_KINDS = [
      "La fine della pagina Funzioni con la quarantesima riga (M25.6): la card L'addon, con Novità dopo un aggiornamento "
      "(nuova nella v0.24.0)"),
     ("settings-features-off", unavailable, THEMES,
-     "The Features page (M23.3), switches that cannot be used say why: left, the Coach turned off and what is not "
-     "in this version; right, Plateswarden not loaded",
-     "La pagina Funzioni (M23.3): un interruttore che non si può usare dice perché. A sinistra il Coach spento e "
-     "ciò che non è in questa versione; a destra Plateswarden non caricato"),
+     "The Features page (M23.3), switches that cannot be used say why: left, the Coach turned off; right, "
+     "Plateswarden not loaded",
+     "La pagina Funzioni (M23.3): un interruttore che non si può usare dice perché. A sinistra il Coach spento; "
+     "a destra Plateswarden non caricato"),
 ]

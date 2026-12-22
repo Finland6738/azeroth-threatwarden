@@ -35,6 +35,8 @@ local BUDGET = {
 -- tables (about 18 KB): 5 206 KB in the whole long suite. After v0.24.0 the group label place, the plate scale and the level
 -- colours added about 29 KB (5 235 KB), and Vigilwarden's proximity, which made its 40 rows (58 KB) at the login with the setting
 -- off too, makes each the first time its plate counts.
+-- v1.0.0 (2026-12-22): `preaggro` and `coachflee` on here too, as they ship (listeners at the login, nothing read with the option
+-- off or without the humanoid number): 5 196 KB after loading; the budget unchanged.
 local LOADED_M25_2 = 5210
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)
@@ -47,6 +49,7 @@ before_boot(function(M)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true, multitarget = true, profiles = true, heatmap = true,
 		accessibility = true, timetopull = true,
+		preaggro = true, coachflee = true,   -- on since v1.0.0: a few listeners at the login, nothing read with the option off
 		featuretoggles = true }      -- the Features page is built with the windows (M23.3)
 	M.world.measureMemory = true
 end)

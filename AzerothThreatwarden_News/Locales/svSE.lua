@@ -20,6 +20,16 @@ News.Register("svSE", {
 	NEWS_TIP_NEXT = "Nästa",
 	NEWS_TIP_DONE = "Klar",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Version 1.0.0: alla funktioner",
+	N1_0_0_V1_L = "Varje funktion finns i addonet. Vissa är ännu inte provade i spelet.",
+	N1_0_0_TIMETOPULL_T = "Tid till pull, i Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "En förutsägelse: när en mob kan byta hållare, upp till 10 s.",
+	N1_0_0_PREAGGRO_T = "Räkna fiender före en pull",
+	N1_0_0_PREAGGRO_L = "En gissning, av tills du slår på den i Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Signal: kan fly",
+	N1_0_0_COACHFLEE_L = "Tyst tills vidare: den väntar på en kontroll i spelet.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Nyheter efter en uppdatering",
 	N0_24_0_NEWS_L = "Visas en gång efter uppdateringen, i ett lugnt ögonblick.",
@@ -44,19 +54,4 @@ News.Register("svSE", {
 	N0_23_1_LASTFIGHT_T = "Den senaste striden blir kvar",
 	N0_23_1_LASTFIGHT_L = "Fönstren behåller dess data tills nästa strid börjar.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Ett reglage för varje funktion",
-	N0_23_0_FEATURES_L = "Stäng av det du inte använder: inget sparat försvinner.",
-	N0_23_0_FEATURES_W = "Varje funktion har sitt eget reglage. En avstängd ritar inget och tar ingen tid. Det du sparat finns kvar.",
-	N0_23_0_FEATURES_1 = "Öppna inställningsfönstret och sedan sidan Funktioner.",
-	N0_23_0_FEATURES_2 = "Stäng av en funktion med dess reglage och slå på den igen när du vill.",
-	N0_23_0_FEATURES_3 = "Ett nedtonat reglage säger varför det inte går att använda.",
-	N0_23_0_ANNOUNCE_T = "CC-meddelande",
-	N0_23_0_ANNOUNCE_L = "Valfritt: förblir avstängt tills du slår på det.",
-	N0_23_0_ANNOUNCE_W = "Ett chattmeddelande till din grupp eller raid för varje CC du får, om spelet berättar det för tillägget. Andra läser det.",
-	N0_23_0_ANNOUNCE_1 = "Kryssa i \"Meddela gruppen när jag får CC\".",
-	N0_23_0_ANNOUNCE_2 = "Välj kanal: \"Grupp eller raid\" eller \"Säg\" (bara i instanser).",
-	N0_23_0_ANNOUNCE_3 = "Fler detaljer läggs bara till där spelet låter tillägget läsa dem.",
-	N0_23_0_POOL_T = "Varning: skada under fötterna",
-	N0_23_0_POOL_L = "Av tills du slår på den. En gissning, ingen upptäckt.",
 } end)

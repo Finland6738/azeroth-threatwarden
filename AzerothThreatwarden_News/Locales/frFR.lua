@@ -20,6 +20,16 @@ News.Register("frFR", {
 	NEWS_TIP_NEXT = "Suivant",
 	NEWS_TIP_DONE = "Terminé",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Version 1.0.0 : toutes les fonctions",
+	N1_0_0_V1_L = "Chaque fonction est dans l'addon. Certaines ne sont pas encore testées en jeu.",
+	N1_0_0_TIMETOPULL_T = "Temps avant le pull, dans Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Une prédiction : quand un mob peut changer de porteur, jusqu'à 10 s.",
+	N1_0_0_PREAGGRO_T = "Compter les ennemis avant un pull",
+	N1_0_0_PREAGGRO_L = "Une supposition, désactivée tant que tu ne l'actives pas dans Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Signal : peut fuir",
+	N1_0_0_COACHFLEE_L = "Silencieux pour l'instant : il attend une vérification en jeu.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Nouveautés après une mise à jour",
 	N0_24_0_NEWS_L = "Montrées une fois après la mise à jour, à un moment calme.",
@@ -44,19 +54,4 @@ News.Register("frFR", {
 	N0_23_1_LASTFIGHT_T = "Le dernier combat reste",
 	N0_23_1_LASTFIGHT_L = "Les fenêtres gardent ses données jusqu'au début du combat suivant.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Un interrupteur par fonction",
-	N0_23_0_FEATURES_L = "Coupe ce que tu n'utilises pas : rien de ce que tu as enregistré n'est perdu.",
-	N0_23_0_FEATURES_W = "Chaque fonction a son interrupteur. Une fonction coupée ne dessine rien et ne prend aucun temps. Ce que tu as enregistré reste.",
-	N0_23_0_FEATURES_1 = "Ouvre la fenêtre des réglages, puis la page Fonctions.",
-	N0_23_0_FEATURES_2 = "Coupe une fonction avec son interrupteur, et rallume-la quand tu veux.",
-	N0_23_0_FEATURES_3 = "Un interrupteur grisé dit pourquoi on ne peut pas l'utiliser.",
-	N0_23_0_ANNOUNCE_T = "Annonce des CC",
-	N0_23_0_ANNOUNCE_L = "Facultatif : reste désactivé tant que tu ne l'actives pas.",
-	N0_23_0_ANNOUNCE_W = "Un message de discussion à ton groupe ou raid pour chaque CC que tu subis, si le jeu en informe l'addon. Les autres le lisent.",
-	N0_23_0_ANNOUNCE_1 = "Coche «Prévenir mon groupe quand je subis un CC».",
-	N0_23_0_ANNOUNCE_2 = "Choisis le canal : «Groupe ou raid» ou «Dire» (en instance seulement).",
-	N0_23_0_ANNOUNCE_3 = "D'autres détails s'ajoutent seulement là où le jeu permet de les lire.",
-	N0_23_0_POOL_T = "Alerte : dégâts sous tes pieds",
-	N0_23_0_POOL_L = "Désactivée tant que tu ne l'actives pas. Une supposition, pas une détection.",
 } end)

@@ -25,7 +25,7 @@ controlled.
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v0.24.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v1.0.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -197,10 +197,15 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v0.24.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.24.0)**
-(2026-12-21): a *What's new* window that tells you once, after an update, what changed (in 25 languages, in a folder of its own that
+**Latest release: [`v1.0.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0)**
+(2026-12-22): every function of the addon is on, by the owner's decision, before the checks in the game. The three parts that
+were kept off until then come with it: the [*Pull in* time per mob](docs/wiki/Dungeon-Focus.md#pull-in-how-soon-a-mob-may-change-hands),
+the [count of hostile nameplates before a pull](docs/wiki/Dungeon-Focus.md#before-a-pull) (off until you tick it) and the Coach's
+*may flee* tip, whose switch is on but which stays silent until a probe gives the number the game uses for a humanoid; see the
+[changelog](CHANGELOG.md). Before it, [`v0.24.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.24.0)
+(2026-12-21) brought a *What's new* window that tells you once, after an update, what changed (in 25 languages, in a folder of its own that
 loads only when there is something to show), with a button on the [Info page](docs/wiki/About.md#the-whats-new-button) and a
-switch in the *Features* page, which now has 40 of them; see the [changelog](CHANGELOG.md). Before it,
+switch in the *Features* page, which now has 40 of them.
 [`v0.23.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.1) (2026-12-20) fixed what the first game
 tests of `v0.23.0` found: the periodic work (threat on the nameplates, proximity, recordings) runs, the addon's own fonts load, the
 state badge is a round pill, the pool alert goes away and can be moved, the last fight stays in the windows until the next one,
@@ -210,7 +215,7 @@ and two new things that stay off until you turn them on: a
 [chat message to your group](docs/wiki/Settings.md#crowd-control-announcement) when you are crowd controlled, which other
 players read, and an [alert for damaging ground pools](docs/wiki/Vigilwarden.md#the-alert-for-damage-under-your-feet).
 It also fixes a few things: see the [changelog](CHANGELOG.md). Milestones M1 to M25 are built and released, and the M0
-probe is written. The in-game checks run on this version, `v0.24.0` (the *What's new* window has not been tried in the game at all), and `v1.0.0` is planned after them.
+probe is written. The in-game checks run on this version, `v1.0.0`, after its release (the owner's decision of 2026-12-22).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The
@@ -237,14 +242,15 @@ What that means in practice:
   the client hides threat in some situations, those parts will say so rather than show a number.
 - The default thresholds (Warning 82 %, Danger 91 %) and the reading rate are provisional until the probe has run.
 - Whether two players really see the same call icon on the same mob has not been tried.
-- Two finished parts stay switched off until their checks: the *Pull in* time per mob and the pre-aggro count.
+- The *Pull in* time per mob needs the threat numbers of mobs other than your target, which the game may keep secret in a
+  dungeon; the pre-aggro count needs the game to answer about enemy nameplates out of combat. Neither has been tried.
 - Vigilwarden's aggro radius is an estimate from the classic formula, not tried on this server; its distance bands depend
   on what the game answers on enemy nameplates, which is not known yet; a click on a row goes by name.
 - Whether the game says that a nameplate is behind the camera, and answers range questions about group members, is not
   known; both options are off until you turn them on.
 - Whether the game tells an addon about a crowd control or the school of a hit, and lets your group read the message, is
   not known; the announcement and the pool alert are off until you turn them on, and the alert is only a guess.
-- The Coach's *may flee* tip stays switched off until its check.
+- The Coach's *may flee* tip is silent until the probe gives the number of a humanoid creature; the addon does not guess it.
 - The raid frame marks of the heatmap are off by default; turn them off if the game reports a blocked action.
 
 Everything else: [Limits and Compatibility](docs/wiki/Limits-and-Compatibility.md).

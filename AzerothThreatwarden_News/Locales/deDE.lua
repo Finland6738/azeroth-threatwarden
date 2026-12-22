@@ -20,6 +20,16 @@ News.Register("deDE", {
 	NEWS_TIP_NEXT = "Weiter",
 	NEWS_TIP_DONE = "Fertig",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Version 1.0.0: alle Funktionen",
+	N1_0_0_V1_L = "Jede Funktion ist im Addon. Einige sind im Spiel noch nicht getestet.",
+	N1_0_0_TIMETOPULL_T = "Zeit bis zum Pull, in Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Eine Vorhersage: wann ein Mob den Halter wechseln kann, bis 10 s.",
+	N1_0_0_PREAGGRO_T = "Feinde vor einem Pull zählen",
+	N1_0_0_PREAGGRO_L = "Eine Vermutung, aus, bis du sie in Dungeon Focus einschaltest.",
+	N1_0_0_COACHFLEE_T = "Signal: könnte fliehen",
+	N1_0_0_COACHFLEE_L = "Vorerst still: Es wartet auf eine Prüfung im Spiel.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Neuigkeiten nach einem Update",
 	N0_24_0_NEWS_L = "Einmal nach dem Update, in einem ruhigen Moment.",
@@ -44,19 +54,4 @@ News.Register("deDE", {
 	N0_23_1_LASTFIGHT_T = "Der letzte Kampf bleibt",
 	N0_23_1_LASTFIGHT_L = "Die Fenster behalten seine Daten, bis der nächste Kampf beginnt.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Ein Schalter für jede Funktion",
-	N0_23_0_FEATURES_L = "Schalte aus, was du nicht nutzt: nichts Gespeichertes geht verloren.",
-	N0_23_0_FEATURES_W = "Jede Funktion hat ihren Schalter. Eine ausgeschaltete zeichnet nichts und braucht keine Zeit. Was du gespeichert hast, bleibt.",
-	N0_23_0_FEATURES_1 = "Öffne das Einstellungsfenster und dann die Seite Funktionen.",
-	N0_23_0_FEATURES_2 = "Schalte eine Funktion mit ihrem Schalter aus und jederzeit wieder ein.",
-	N0_23_0_FEATURES_3 = "Ein abgeblendeter Schalter sagt, warum er nicht nutzbar ist.",
-	N0_23_0_ANNOUNCE_T = "CC-Ansage",
-	N0_23_0_ANNOUNCE_L = "Optional: bleibt aus, bis du es einschaltest.",
-	N0_23_0_ANNOUNCE_W = "Eine Chatnachricht an Gruppe oder Raid für jeden CC, den du abbekommst, wenn das Spiel es dem Addon mitteilt. Andere lesen sie.",
-	N0_23_0_ANNOUNCE_1 = "Setze den Haken bei \"Meiner Gruppe sagen, wenn ich unter CC stehe\".",
-	N0_23_0_ANNOUNCE_2 = "Wähle den Kanal: \"Gruppe oder Raid\" oder \"Sagen\" (nur in Instanzen).",
-	N0_23_0_ANNOUNCE_3 = "Weitere Details kommen nur dazu, wo das Spiel sie lesen lässt.",
-	N0_23_0_POOL_T = "Warnung: Schaden unter deinen Füßen",
-	N0_23_0_POOL_L = "Aus, bis du es einschaltest. Eine Vermutung, keine Erkennung.",
 } end)

@@ -20,6 +20,16 @@ News.Register("fiFI", {
 	NEWS_TIP_NEXT = "Seuraava",
 	NEWS_TIP_DONE = "Valmis",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Versio 1.0.0: kaikki toiminnot",
+	N1_0_0_V1_L = "Jokainen toiminto on lisäosassa. Joitakin ei ole vielä kokeiltu pelissä.",
+	N1_0_0_TIMETOPULL_T = "Aika pulliin, Dungeon Focusissa",
+	N1_0_0_TIMETOPULL_L = "Ennuste: milloin mobi voi vaihtaa pitäjää, enintään 10 s.",
+	N1_0_0_PREAGGRO_T = "Laske viholliset ennen pullia",
+	N1_0_0_PREAGGRO_L = "Arvaus, pois päältä, kunnes kytket sen Dungeon Focusissa.",
+	N1_0_0_COACHFLEE_T = "Signaali: voi paeta",
+	N1_0_0_COACHFLEE_L = "Toistaiseksi hiljaa: odottaa tarkistusta pelissä.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Uutuudet päivityksen jälkeen",
 	N0_24_0_NEWS_L = "Näytetään kerran päivityksen jälkeen, rauhallisella hetkellä.",
@@ -44,19 +54,4 @@ News.Register("fiFI", {
 	N0_23_1_LASTFIGHT_T = "Viimeisin taistelu säilyy",
 	N0_23_1_LASTFIGHT_L = "Ikkunat pitävät sen tiedot, kunnes seuraava taistelu alkaa.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Kytkin jokaiselle toiminnolle",
-	N0_23_0_FEATURES_L = "Sammuta, mitä et käytä: mitään tallennettua ei häviä.",
-	N0_23_0_FEATURES_W = "Jokaisella toiminnolla on oma kytkimensä. Sammutettu ei piirrä mitään eikä kuluta aikaa. Tallennettu säilyy.",
-	N0_23_0_FEATURES_1 = "Avaa asetusikkuna ja sitten Toiminnot-sivu.",
-	N0_23_0_FEATURES_2 = "Sammuta toiminto sen kytkimellä ja kytke takaisin milloin vain.",
-	N0_23_0_FEATURES_3 = "Himmennetty kytkin kertoo, miksi sitä ei voi käyttää.",
-	N0_23_0_ANNOUNCE_T = "CC-ilmoitus",
-	N0_23_0_ANNOUNCE_L = "Valinnainen: pysyy pois päältä, kunnes kytket sen.",
-	N0_23_0_ANNOUNCE_W = "Yksi chat-viesti ryhmälle tai raidille jokaisesta CC:stä, jos peli kertoo siitä lisäosalle. Muut voivat lukea sen.",
-	N0_23_0_ANNOUNCE_1 = "Valitse \"Kerro ryhmälle, kun joudun CC:n alle\".",
-	N0_23_0_ANNOUNCE_2 = "Valitse kanava: \"Ryhmä tai raidi\" tai \"Sano\" (vain instansseissa).",
-	N0_23_0_ANNOUNCE_3 = "Lisätietoja tulee vain siellä, missä peli antaa lukea ne.",
-	N0_23_0_POOL_T = "Varoitus: vahinkoa jalkojen alla",
-	N0_23_0_POOL_L = "Pois päältä, kunnes kytket sen. Arvaus, ei havainto.",
 } end)

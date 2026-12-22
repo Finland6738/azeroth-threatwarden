@@ -20,6 +20,17 @@ News.Register("itIT", {
 	NEWS_TIP_NEXT = "Avanti",
 	NEWS_TIP_DONE = "Fine",
 
+	-- 1.0.0
+	-- The next eight texts (v1.0.0, 2026-12-22) have not been read by the owner yet.
+	N1_0_0_V1_T = "Versione 1.0.0: tutte le funzioni",
+	N1_0_0_V1_L = "Ogni funzione è nell'addon. Alcune non sono ancora provate nel gioco.",
+	N1_0_0_TIMETOPULL_T = "Tempo al pull, in Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Una previsione: quando un mob potrebbe cambiare mani, fino a 10 s.",
+	N1_0_0_PREAGGRO_T = "Contare i nemici prima di un pull",
+	N1_0_0_PREAGGRO_L = "Un'ipotesi, spenta finché non la accendi in Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Segnale: potrebbe fuggire",
+	N1_0_0_COACHFLEE_L = "Per ora tace: aspetta una prova nel gioco.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Le novità, dopo un aggiornamento",
 	N0_24_0_NEWS_L = "Una volta dopo l'aggiornamento, in un momento tranquillo.",
@@ -44,19 +55,4 @@ News.Register("itIT", {
 	N0_23_1_LASTFIGHT_T = "L'ultimo scontro resta",
 	N0_23_1_LASTFIGHT_L = "Le finestre ne tengono i dati fino all'inizio del prossimo scontro.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Un interruttore per ogni funzione",
-	N0_23_0_FEATURES_L = "Spegni ciò che non usi: nulla di ciò che hai salvato va perso.",
-	N0_23_0_FEATURES_W = "Ogni funzione ha il suo interruttore. Una spenta non disegna nulla e non usa tempo. Ciò che hai salvato resta.",
-	N0_23_0_FEATURES_1 = "Apri la finestra delle impostazioni, poi la pagina Funzioni.",
-	N0_23_0_FEATURES_2 = "Spegni una funzione con il suo interruttore e riaccendila quando vuoi.",
-	N0_23_0_FEATURES_3 = "Un interruttore attenuato dice perché non si può usare.",
-	N0_23_0_ANNOUNCE_T = "Annuncio dei CC",
-	N0_23_0_ANNOUNCE_L = "Facoltativo: resta spento finché non lo accendi.",
-	N0_23_0_ANNOUNCE_W = "Un messaggio in chat al gruppo o al raid per ogni CC che subisci, se il gioco lo fa sapere all'addon. Lo leggono gli altri.",
-	N0_23_0_ANNOUNCE_1 = "Spunta «Avvisa il gruppo quando subisco un CC».",
-	N0_23_0_ANNOUNCE_2 = "Scegli il canale: «Gruppo o raid» oppure «Dire» (solo nelle istanze).",
-	N0_23_0_ANNOUNCE_3 = "Altri dettagli si aggiungono solo dove il gioco li lascia leggere.",
-	N0_23_0_POOL_T = "Avviso: danni sotto i piedi",
-	N0_23_0_POOL_L = "Spento finché non lo accendi. Un'ipotesi, non un rilevamento.",
 } end)

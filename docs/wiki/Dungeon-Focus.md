@@ -63,7 +63,8 @@ only the last mobs are there. A click on a kept line does nothing: that mob is g
 
 ## Pull in: how soon a mob may change hands
 
-> **Built, but switched off** in `v0.23.1`: it will come in a later release, after its checks in the game.
+> **On from `v1.0.0`** (in a new installation too; its switch is *Time to pull* on the [[Features|Settings#features]] page).
+> Not tried in the game yet: it needs the threat numbers of mobs other than your target, which the game may keep secret.
 
 ![The list with the Pull in column and the tooltip of a mob about to change hands](../specs/mockups/previews/focus-list-pull-nebula.webp)
 
@@ -129,8 +130,8 @@ button.
 
 ## Before a pull
 
-> **Switched off** in `v0.23.1`: the code is in the release, and the line comes only if the game lets an addon read the
-> enemy nameplates out of combat (probe P13). Not verified in game.
+> **In the addon from `v1.0.0`**, off until you turn it on. The line comes only if the game lets an addon read the enemy
+> nameplates out of combat (probe P13). Not verified in game.
 
 Turn on **Count hostile nameplates before a pull** in the [[Dungeon Focus card|Settings#dungeon-focus]] (off by
 default). **Out of combat, in a group or an instance**, a line then stands where the pull bar stands in a fight (under

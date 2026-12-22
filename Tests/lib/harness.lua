@@ -292,7 +292,8 @@ function H.boot(opts)
 	if Mock.features then Mock.world.features = Mock.features end
 	-- `plates` and `platethreat` are on in the shipped code since v0.15.0 and `classadvice` since v0.16.0 (`tactics` since v0.17.0, `callicons` since v0.18.0); the suite starts
 	-- with them off, so that a test of another part does not also run the nameplates or the spell book. A test of those
-	-- turns them on; Mock.shipped keeps them.
+	-- turns them on; Mock.shipped keeps them. Likewise `timetopull`, `preaggro` and `coachflee`, on since v1.0.0 (owner's decision of
+	-- 2026-12-22, SPEC-09 Q31): every test written while they were off keeps the addon it was written for.
 	if Mock.shipped then Mock.world.shipped = true end
 	-- A test file written while the parts of M20 and M21 were off (they are on since v0.21.0) sets Mock.before21: they
 	-- are off there unless a setup asks for one.
@@ -301,6 +302,7 @@ function H.boot(opts)
 	if Mock.before23 ~= nil then Mock.world.before23 = Mock.before23 end
 	if ns.Features then
 		if not Mock.world.shipped then ns.Features.plates, ns.Features.platethreat, ns.Features.classadvice, ns.Features.tactics, ns.Features.callicons = false, false, false, false, false end
+		if not Mock.world.shipped then ns.Features.timetopull, ns.Features.preaggro, ns.Features.coachflee = false, false, false end
 		for name, on in pairs(Mock.world.features or {}) do ns.Features[name] = on end
 		if Mock.world.before23 and not Mock.world.shipped then
 			for _, name in ipairs(BEFORE_023) do

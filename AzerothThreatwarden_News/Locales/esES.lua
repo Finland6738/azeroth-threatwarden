@@ -20,6 +20,16 @@ News.Register("esES", {
 	NEWS_TIP_NEXT = "Siguiente",
 	NEWS_TIP_DONE = "Listo",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Versión 1.0.0: todas las funciones",
+	N1_0_0_V1_L = "Cada función está en el addon. Algunas aún no se han probado en el juego.",
+	N1_0_0_TIMETOPULL_T = "Tiempo para el pull, en Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Una predicción: cuándo un mob puede cambiar de manos, hasta 10 s.",
+	N1_0_0_PREAGGRO_T = "Contar enemigos antes de un pull",
+	N1_0_0_PREAGGRO_L = "Una suposición, apagada hasta que la actives en Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Señal: puede huir",
+	N1_0_0_COACHFLEE_L = "Callada por ahora: espera una prueba en el juego.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Novedades tras una actualización",
 	N0_24_0_NEWS_L = "Se muestra una vez tras actualizar, en un momento tranquilo.",
@@ -44,19 +54,4 @@ News.Register("esES", {
 	N0_23_1_LASTFIGHT_T = "El último combate se queda",
 	N0_23_1_LASTFIGHT_L = "Las ventanas conservan sus datos hasta que empiece el siguiente.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Un interruptor por función",
-	N0_23_0_FEATURES_L = "Apaga lo que no uses: nada de lo que guardaste se pierde.",
-	N0_23_0_FEATURES_W = "Cada función tiene su interruptor. Una apagada no dibuja nada ni gasta tiempo. Lo que guardaste se conserva.",
-	N0_23_0_FEATURES_1 = "Abre la ventana de ajustes y luego la página Funciones.",
-	N0_23_0_FEATURES_2 = "Apaga una función con su interruptor y enciéndela cuando quieras.",
-	N0_23_0_FEATURES_3 = "Un interruptor atenuado dice por qué no se puede usar.",
-	N0_23_0_ANNOUNCE_T = "Anuncio de CC",
-	N0_23_0_ANNOUNCE_L = "Opcional: sigue apagado hasta que lo actives.",
-	N0_23_0_ANNOUNCE_W = "Un mensaje de chat a tu grupo o banda por cada CC que sufras, si el juego se lo comunica al addon. Los demás lo leen.",
-	N0_23_0_ANNOUNCE_1 = "Marca «Avisar a mi grupo cuando me afecte un CC».",
-	N0_23_0_ANNOUNCE_2 = "Elige el canal: «Grupo o banda» o «Decir» (solo en instancias).",
-	N0_23_0_ANNOUNCE_3 = "Se añaden más detalles solo donde el juego deja leerlos.",
-	N0_23_0_POOL_T = "Aviso: daño bajo tus pies",
-	N0_23_0_POOL_L = "Apagado hasta que lo actives. Una suposición, no una detección.",
 } end)

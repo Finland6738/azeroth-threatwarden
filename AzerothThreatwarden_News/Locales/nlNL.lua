@@ -20,6 +20,16 @@ News.Register("nlNL", {
 	NEWS_TIP_NEXT = "Volgende",
 	NEWS_TIP_DONE = "Klaar",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Versie 1.0.0: alle functies",
+	N1_0_0_V1_L = "Elke functie zit in de addon. Sommige zijn nog niet in het spel getest.",
+	N1_0_0_TIMETOPULL_T = "Tijd tot pull, in Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Een voorspelling: wanneer een mob van houder kan wisselen, tot 10 s.",
+	N1_0_0_PREAGGRO_T = "Vijanden tellen voor een pull",
+	N1_0_0_PREAGGRO_L = "Een gok, uit tot je het aanzet in Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Signaal: kan vluchten",
+	N1_0_0_COACHFLEE_L = "Voorlopig stil: het wacht op een controle in het spel.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Nieuw na een update",
 	N0_24_0_NEWS_L = "Eén keer na de update, op een rustig moment.",
@@ -44,19 +54,4 @@ News.Register("nlNL", {
 	N0_23_1_LASTFIGHT_T = "Het laatste gevecht blijft",
 	N0_23_1_LASTFIGHT_L = "De vensters houden de gegevens vast tot het volgende gevecht begint.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Een schakelaar voor elke functie",
-	N0_23_0_FEATURES_L = "Zet uit wat je niet gebruikt: niets wat je bewaarde gaat verloren.",
-	N0_23_0_FEATURES_W = "Elke functie heeft een eigen schakelaar. Een uitgezette tekent niets en kost geen tijd. Wat je bewaarde, blijft.",
-	N0_23_0_FEATURES_1 = "Open het instellingenvenster en dan de pagina Functies.",
-	N0_23_0_FEATURES_2 = "Zet een functie uit met zijn schakelaar en op elk moment weer aan.",
-	N0_23_0_FEATURES_3 = "Een gedimde schakelaar zegt waarom hij niet kan worden gebruikt.",
-	N0_23_0_ANNOUNCE_T = "CC-melding",
-	N0_23_0_ANNOUNCE_L = "Optioneel: blijft uit tot je het aanzet.",
-	N0_23_0_ANNOUNCE_W = "Eén chatbericht naar je groep of raid voor elke CC die je krijgt, als het spel het de addon laat weten. Anderen lezen het.",
-	N0_23_0_ANNOUNCE_1 = "Vink \"Mijn groep waarschuwen als ik onder CC sta\" aan.",
-	N0_23_0_ANNOUNCE_2 = "Kies het kanaal: \"Groep of raid\" of \"Zeg\" (alleen in instances).",
-	N0_23_0_ANNOUNCE_3 = "Meer details komen er alleen bij waar het spel ze laat lezen.",
-	N0_23_0_POOL_T = "Melding: schade onder je voeten",
-	N0_23_0_POOL_L = "Uit tot je het aanzet. Een gok, geen detectie.",
 } end)

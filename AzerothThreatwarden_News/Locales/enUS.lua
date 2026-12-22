@@ -19,6 +19,16 @@ News.Register("enUS", {
 	NEWS_TIP_NEXT = "Next",
 	NEWS_TIP_DONE = "Done",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Version 1.0.0: all the functions",
+	N1_0_0_V1_L = "Every function is in. Some are not tried in the game yet.",
+	N1_0_0_TIMETOPULL_T = "Time to pull, in Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "A prediction: when a mob may change hands, up to 10 s.",
+	N1_0_0_PREAGGRO_T = "Count enemies before a pull",
+	N1_0_0_PREAGGRO_L = "A guess, off until you turn it on in Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Signal: may flee",
+	N1_0_0_COACHFLEE_L = "Quiet for now: it waits for a check in the game.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "What's new, after an update",
 	N0_24_0_NEWS_L = "Shown once after an update, in a quiet moment.",
@@ -43,19 +53,4 @@ News.Register("enUS", {
 	N0_23_1_LASTFIGHT_T = "The last fight stays",
 	N0_23_1_LASTFIGHT_L = "The windows keep its data until the next fight starts.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "A switch for each function",
-	N0_23_0_FEATURES_L = "Turn off what you do not use; nothing you saved is lost.",
-	N0_23_0_FEATURES_W = "Each function has its own switch. One that is off draws nothing and uses no time. What you saved is kept.",
-	N0_23_0_FEATURES_1 = "Open the Settings window, then the Features page.",
-	N0_23_0_FEATURES_2 = "Turn a function off with its switch, and on again any time.",
-	N0_23_0_FEATURES_3 = "A dimmed switch says why it cannot be used.",
-	N0_23_0_ANNOUNCE_T = "Crowd control announcement",
-	N0_23_0_ANNOUNCE_L = "Optional: it stays off until you turn it on.",
-	N0_23_0_ANNOUNCE_W = "One chat message to your party or raid for each crowd control you suffer, if the game lets the addon know. Others read it.",
-	N0_23_0_ANNOUNCE_1 = "Tick \"Tell my group when I am crowd controlled\".",
-	N0_23_0_ANNOUNCE_2 = "Pick the channel: \"Party or raid\" or \"Say\" (instances only).",
-	N0_23_0_ANNOUNCE_3 = "More details come only where the game lets the addon read them.",
-	N0_23_0_POOL_T = "Alert: damage under your feet",
-	N0_23_0_POOL_L = "Off until you turn it on. A guess, not a detection.",
 } end)

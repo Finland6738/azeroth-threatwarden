@@ -1943,7 +1943,8 @@ Si aggiungono a §2.4, §8.6 e §10.6; le prova `test_coach_wording.lua` in **og
 ### 11.9 Che cosa aspetta il probe e il gioco
 
 - **[probe P16]** il numero di *umanoide* (`Abilities.CREATURE.humanoid`): senza, Y1 non si vede mai. M21.R non accende
-  `coachflee` senza quel numero.
+  `coachflee` senza quel numero; la `v1.0.0` lo accende lo stesso (decisione del proprietario del 2026-12-22,
+  [Q31, Q151](SPEC-09-risks-open-questions.md)), con la costante vuota: Y1 resta muta e non legge nulla finché P16 non dà il numero.
 - **[da provare in gioco]** (checklist M20.7): se la vita dei nemici si legge in un dungeon; se un umanoide sotto il 25 %
   fugge davvero su Forever e se 8 s bastano; l'ordine di `UNIT_FLAGS` del famiglio e di `PLAYER_REGEN_DISABLED` (YC-06);
   le parole che `GetPetActionInfo` dà per le modalità; se Y2 tace quando il famiglio riceve un ordine in difensiva; se Y3

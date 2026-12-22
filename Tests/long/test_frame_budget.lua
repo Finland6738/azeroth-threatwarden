@@ -461,7 +461,8 @@ end)
 
 -- The Settings window with every switch of the shipped version on (M23.3, SPEC-03 §8.8): the page of Settings with all
 -- its cards, then the Features page. The other test of the window leaves out the switches that were not in v0.22.0 or are
--- off in `v0.23.0`, and measured 755 000 for Settings where this one measures nearly 900 000.
+-- off in `v0.23.0`, and measured 755 000 for Settings where this one measures nearly 900 000. Since v1.0.0 every switch is on,
+-- `coachflee`, `timetopull` and `preaggro` too (until then they were kept off here, as they shipped).
 describe("one frame outside the ticks, Settings with every shipped switch on and the Features page", function()
 	before_boot(function(M)
 		M.shipped = true
@@ -469,8 +470,6 @@ describe("one frame outside the ticks, Settings with every shipped switch on and
 			"coachflee", "timetopull", "preaggro", "ccannounce", "poolalert", "featuretoggles", "accessibility", "news" }) do
 			M.features[name] = true
 		end
-		-- not in v0.23.0 until the probes say so (SPEC-03 §8.2): shown off on the page whatever is saved
-		M.features.coachflee, M.features.timetopull, M.features.preaggro = false, false, false
 		M.player.class = "ROGUE"
 		M.spells.Learn(1769, 8643, 1966, 1856)
 	end)

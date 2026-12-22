@@ -10,7 +10,7 @@
 > lo schema 6) dietro l'interruttore `multitarget`, spento fino a M7.R (acceso dalla `v0.7.0`); le note *M7.2* dicono come il codice ha letto i punti
 > lasciati aperti.
 > §8 (Time-to-Pull per mob, idea A) completato in **M11.1** (2026-11-30), anch'esso prima del probe, dietro
-> l'interruttore `timetopull` (spento anche nella `v0.11.0`, [Q55](SPEC-09-risks-open-questions.md)).
+> l'interruttore `timetopull` (spento anche nella `v0.11.0`, [Q55](SPEC-09-risks-open-questions.md); acceso dalla `v1.0.0`, decisione del proprietario del 2026-12-22, [Q31](SPEC-09-risks-open-questions.md)).
 > §9 (Pre-aggro, idea C) completato in **M13.1** (2026-12-02) come **verifica di fattibilità** contro il dump e il
 > probe: costruibile solo il conteggio delle targhe ostili non in combattimento, come ipotesi, dietro l'interruttore
 > `preaggro`, e rilasciato solo se la domanda **P13** del probe lo permette; body pull, pattuglie e mob che si uniranno
@@ -1033,7 +1033,7 @@ Idea **A** del proprietario (2026-11-27, [issue 86](https://github.com/Finland67
 **possa** superare chi lo tiene, con la threat netta al secondo nel tooltip dove la threat grezza si legge. Completata
 in **M11.1** (2026-11-30) **prima** del probe (D7, come M7): ogni esito di P5, P3 e P2 ha la sua forma (§8.7), e ciò che
 il probe può cambiare sono costanti (§8.10). Dietro l'interruttore **`timetopull`**, spento su `main` fino a M11.R
-(spento nella `v0.11.0`, [Q55](SPEC-09-risks-open-questions.md)). Risposta proposta in [SPEC-09 Q41](SPEC-09-risks-open-questions.md), decisioni
+(spento nella `v0.11.0`, [Q55](SPEC-09-risks-open-questions.md); acceso dalla `v1.0.0`, [Q31](SPEC-09-risks-open-questions.md)). Risposta proposta in [SPEC-09 Q41](SPEC-09-risks-open-questions.md), decisioni
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D39–D41, aggiornamento datato di MT-07 (§1.1) e di
 [ADR 0019](../adr/0019-other-mobs-are-read-by-a-separate-budgeted-rotation-and-only-shown.md).
 
@@ -1361,7 +1361,7 @@ con una **verifica di fattibilità** e costruisce solo ciò che non inventa dati
 si può costruire come **ipotesi** (il conteggio delle targhe ostili non in combattimento, §9.4), e si rilascia solo se
 la nuova domanda del probe **P13** ([SPEC-08 §1](SPEC-08-quality-probe-release.md#p13--targhe-nemiche-fuori-dal-combattimento))
 dice che le risposte si leggono; le altre tre **non sono fattibili** (§9.2). Dietro l'interruttore **`preaggro`**
-(nuovo in M13.3), spento su `main` e nella `v0.14.0` (2026-12-03, SPEC-09 Q79; non esiste una `v0.13.0`): lo accende una versione successiva, solo con la risposta di P13. Risposte
+(nuovo in M13.3), spento su `main` e nella `v0.14.0` (2026-12-03, SPEC-09 Q79; non esiste una `v0.13.0`): lo accende la `v1.0.0`, prima della risposta di P13 (decisione del proprietario del 2026-12-22, [Q31](SPEC-09-risks-open-questions.md)); l'impostazione del giocatore resta spenta per default. Risposte
 proposte in [SPEC-09 Q57–Q59](SPEC-09-risks-open-questions.md), decisioni
 [SPEC-00 §7](SPEC-00-vision-scope.md#7-registro-delle-decisioni) D45–D46, rischio R18.
 

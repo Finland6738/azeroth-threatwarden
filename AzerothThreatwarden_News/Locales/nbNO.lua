@@ -20,6 +20,16 @@ News.Register("nbNO", {
 	NEWS_TIP_NEXT = "Neste",
 	NEWS_TIP_DONE = "Ferdig",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Versjon 1.0.0: alle funksjoner",
+	N1_0_0_V1_L = "Hver funksjon er i addonet. Noen er ennå ikke prøvd i spillet.",
+	N1_0_0_TIMETOPULL_T = "Tid til pull, i Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "En forutsigelse: når en mob kan bytte holder, opptil 10 s.",
+	N1_0_0_PREAGGRO_T = "Tell fiender før en pull",
+	N1_0_0_PREAGGRO_L = "En gjetning, av til du slår den på i Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Signal: kan flykte",
+	N1_0_0_COACHFLEE_L = "Stille inntil videre: den venter på en sjekk i spillet.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Nytt etter en oppdatering",
 	N0_24_0_NEWS_L = "Vises én gang etter oppdateringen, i et rolig øyeblikk.",
@@ -44,19 +54,4 @@ News.Register("nbNO", {
 	N0_23_1_LASTFIGHT_T = "Den siste kampen blir",
 	N0_23_1_LASTFIGHT_L = "Vinduene beholder dataene til neste kamp begynner.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Én bryter for hver funksjon",
-	N0_23_0_FEATURES_L = "Slå av det du ikke bruker: ingenting lagret går tapt.",
-	N0_23_0_FEATURES_W = "Hver funksjon har sin egen bryter. En avslått tegner ingenting og bruker ingen tid. Det du har lagret, blir.",
-	N0_23_0_FEATURES_1 = "Åpne innstillingsvinduet og deretter siden Funksjoner.",
-	N0_23_0_FEATURES_2 = "Slå av en funksjon med bryteren, og på igjen når som helst.",
-	N0_23_0_FEATURES_3 = "En nedtonet bryter sier hvorfor den ikke kan brukes.",
-	N0_23_0_ANNOUNCE_T = "CC-melding",
-	N0_23_0_ANNOUNCE_L = "Valgfritt: forblir av til du slår det på.",
-	N0_23_0_ANNOUNCE_W = "Én chatmelding til gruppen eller raiden din for hver CC du rammes av, hvis spillet sier fra til utvidelsen. Andre kan lese den.",
-	N0_23_0_ANNOUNCE_1 = "Kryss av for \"Si fra til gruppen når jeg rammes av CC\".",
-	N0_23_0_ANNOUNCE_2 = "Velg kanal: \"Gruppe eller raid\" eller \"Si\" (bare i instanser).",
-	N0_23_0_ANNOUNCE_3 = "Flere detaljer legges til bare der spillet lar utvidelsen lese dem.",
-	N0_23_0_POOL_T = "Varsel: skade under føttene",
-	N0_23_0_POOL_L = "Av til du slår den på. En gjetning, ikke en oppdagelse.",
 } end)

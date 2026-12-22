@@ -20,6 +20,16 @@ News.Register("plPL", {
 	NEWS_TIP_NEXT = "Dalej",
 	NEWS_TIP_DONE = "Gotowe",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Wersja 1.0.0: wszystkie funkcje",
+	N1_0_0_V1_L = "Każda funkcja jest w addonie. Niektóre nie były jeszcze testowane w grze.",
+	N1_0_0_TIMETOPULL_T = "Czas do przejęcia, w Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Przewidywanie: kiedy mob może zmienić właściciela, do 10 s.",
+	N1_0_0_PREAGGRO_T = "Licz wrogów przed pullem",
+	N1_0_0_PREAGGRO_L = "Przypuszczenie, wyłączone, dopóki go nie włączysz w Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Sygnał: może uciec",
+	N1_0_0_COACHFLEE_L = "Na razie milczy: czeka na sprawdzenie w grze.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Nowości po aktualizacji",
 	N0_24_0_NEWS_L = "Pokazywane raz po aktualizacji, w spokojnej chwili.",
@@ -44,19 +54,4 @@ News.Register("plPL", {
 	N0_23_1_LASTFIGHT_T = "Ostatnia walka zostaje",
 	N0_23_1_LASTFIGHT_L = "Okna zachowują jej dane do początku następnej walki.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Przełącznik dla każdej funkcji",
-	N0_23_0_FEATURES_L = "Wyłącz, czego nie używasz: nic z zapisanego nie zginie.",
-	N0_23_0_FEATURES_W = "Każda funkcja ma swój przełącznik. Wyłączona niczego nie rysuje i nie zabiera czasu. Zapisane dane zostają.",
-	N0_23_0_FEATURES_1 = "Otwórz okno ustawień, potem stronę Funkcje.",
-	N0_23_0_FEATURES_2 = "Wyłącz funkcję jej przełącznikiem i włącz ją znów, kiedy chcesz.",
-	N0_23_0_FEATURES_3 = "Przyciemniony przełącznik mówi, dlaczego nie można go użyć.",
-	N0_23_0_ANNOUNCE_T = "Ogłoszenie CC",
-	N0_23_0_ANNOUNCE_L = "Opcjonalne: wyłączone, dopóki go nie włączysz.",
-	N0_23_0_ANNOUNCE_W = "Jedna wiadomość na czacie drużyny lub rajdu za każde CC, które dostajesz, jeśli gra powiadomi addon. Czytają ją inni.",
-	N0_23_0_ANNOUNCE_1 = "Zaznacz \"Powiadom grupę, gdy dostanę CC\".",
-	N0_23_0_ANNOUNCE_2 = "Wybierz kanał: \"Drużyna lub rajd\" lub \"Powiedz\" (tylko w instancjach).",
-	N0_23_0_ANNOUNCE_3 = "Więcej szczegółów dochodzi tylko tam, gdzie gra pozwala je odczytać.",
-	N0_23_0_POOL_T = "Alert: obrażenia pod nogami",
-	N0_23_0_POOL_L = "Wyłączony, dopóki go nie włączysz. Przypuszczenie, nie wykrycie.",
 } end)

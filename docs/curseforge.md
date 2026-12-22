@@ -22,17 +22,22 @@ GitHub only): the owner creates the project and the secret
   [full release check](checklists/release.md).
 - [ ] Rewrite *What is verified*, the notice at the top of the description and the feature list with what the probe and
   the checklists showed. Remove every feature that did not work; if the game blames the raid frame marks, remove them.
-- [ ] For `v1.0.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): the text below is written for the release candidate
-  `1.0.0-rc.1`, which has the features of `0.8.0` and is never uploaded to CurseForge. Change the version for the final
-  and drop *Not verified in the game* only for what has been verified.
+- [ ] For `v1.0.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): the text below is written for the final `1.0.0`
+  (released on 2026-12-22 before the in-game checks, by the owner's decision). Drop *Not verified in the game* only for what
+  has been verified.
 - [ ] Upload the [images](#images): the avatar, the header and the gallery of `docs/curseforge/`, each gallery image
   with its title and its caption as written (every caption ends with *Design preview, not a screenshot.*). They are
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
-> **2026-12-21:** the latest release is now `v0.24.0`: the *What's new* window (once after an update, in a quiet moment; a button on the
+> **2026-12-22:** the latest release is now `v1.0.0`: every function is on, by the owner's decision, before the in-game
+> checks; the *Pull in* time per mob, the count of hostile nameplates before a pull (off until you turn it on) and the Coach's
+> *may flee* tip (silent until a probe gives the number of a humanoid creature) come with it; not tried in the game. The
+> description below is updated to it.
+
+> **2026-12-21:** the release `v0.24.0` was: the *What's new* window (once after an update, in a quiet moment; a button on the
 > Info page; a fortieth switch in the Features page; a fourth folder in the zip, loaded only when there is something to show; not
-> tried in the game). The description below is updated to it.
+> tried in the game).
 
 > **2026-12-20:** the release `v0.23.1` was, fixes only (the periodic work now runs, the addon's own fonts load,
 > a round state badge, the pool alert goes away and can be moved, the last fight stays in the windows, raid markers on
@@ -117,7 +122,7 @@ that says what it knows and what it does not.
 > hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
 > does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
 
-### What is in version 0.24.0
+### What is in version 1.0.0
 
 | Feature | What it is built to do | What depends on the game |
 |---|---|---|
@@ -135,12 +140,15 @@ that says what it knows and what it does not.
 | **Comfortable window** | The monitor window grows with its rows; a notice at the end of a recorded fight; a menu on the minimap button (right click) and a *Last fight* button open the report and replay without commands | How it behaves with the real fonts, scales and raid sizes |
 | **Zero-clutter** | New in 0.9.0: the window can open with combat only; a minimal combat view; the pull bar and the Coach strip step aside where your group or role does not need them; an eye button or `/atw view` brings everything back | Whether the group, the role and other mobs can be read |
 | **Why did we lose aggro?** | New in 0.10.0: after a fight, a card for each time a non-tank took the enemy, with what was recorded and a link to the replay. It never claims to know the cause | Whether the monitor sees every change of holder; a tank role in the group |
+| **Pull in** | New in 1.0.0: in the Dungeon Focus, a prediction of when another player may take each mob if the trend continues, up to 10 seconds; the pull bar adds it to its warning | Whether the game gives the threat numbers of mobs other than your target; in a dungeon they may be secret. **Not tried in the game** |
+| **Before a pull** | New in 1.0.0, off until you turn it on: out of combat, in a group or an instance, how many enemy nameplates are not in combat, as a hypothesis | Whether the game answers about enemy nameplates out of combat. Zero counted is not a guarantee |
 | **Mob and Settings windows** | New in 0.11.0: the mobs of a pull in a window of their own (off by default); a gear button opens the Settings in their own window | How they look with the real fonts and screens |
 | **Role signals** | New in 0.12.0: tips in the Coach for your role (another mob may change hands, ease off healing, your threat probably dropped), a *Signals* card in Settings and a *Percentage drops* line in the report. Hypotheses are marked as such; never an alert | Whether the game gives threat values in instances; whether the tips help or distract |
 | **Plateswarden** | The addon's own enemy nameplates, with your threat, the holder and a short advice on each; a separate module you can untick | Which mobs and values can be read; stays off with another nameplate addon |
 | **Class and tactical advice** | The Coach can name a threat ability your character knows, or say *Interrupt*, *Control it*, *Weaken it* | Whether the spell book and casts can be read; the ability table has not been checked on WoW Forever |
 | **Call icons** | A mob a non-tank took from the tank gets an icon and a name to call in voice chat, the same for everyone with the addon, with no message between players | Whether a mob's identity can be read; needs a known tank and the Plateswarden plates |
 | **Pet tips** | New in 0.21.0: the Coach can say *A mob is on your pet* and, as a hypothesis, *Your pet may have pulled on its own* | Whether the pet's mode and combat can be read |
+| **May flee** | In 1.0.0 but **silent**: the Coach's hypothesis that a humanoid mob with little health left may run for help waits for the number the game uses for a humanoid creature, which the addon does not guess | That number (a probe check), and whether enemy health can be read in a dungeon |
 | **Vigilwarden** | New in 0.21.0, a separate module you can untick: a greyed-out setting says why; your threat next to the pointer and a taskbar flash on critical alerts (both off at first) | Whether your threat on the pointed enemy can be read and the game icon can flash |
 | **Enemies near their aggro radius** | New in 0.21.0, off at first: out of combat, a small panel with a distance band (only a band, from the game's range answers) and an estimated aggro radius for hostile enemies with a nameplate; a mark on one nameplate, a stricter guard while you are away, one line for a ghost, and a click on a row to target by name | Whether the game answers range questions on enemy nameplates, and whether the estimated radius matches the server. It never says an enemy will not attack |
 | **Enemy behind the camera** | New in 0.22.0, off at first: out of combat, an arc when an enemy near its estimated aggro radius is behind the camera, as a hypothesis; it needs the panel above | Whether the game says that a nameplate is behind the camera. No arc is not a guarantee |

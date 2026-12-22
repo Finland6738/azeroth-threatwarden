@@ -20,6 +20,16 @@ News.Register("csCZ", {
 	NEWS_TIP_NEXT = "Dále",
 	NEWS_TIP_DONE = "Hotovo",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Verze 1.0.0: všechny funkce",
+	N1_0_0_V1_L = "Každá funkce je v addonu. Některé ještě nebyly ve hře vyzkoušeny.",
+	N1_0_0_TIMETOPULL_T = "Čas do převzetí, v Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Předpověď: kdy může mob změnit majitele, až 10 s.",
+	N1_0_0_PREAGGRO_T = "Počítat nepřátele před pullem",
+	N1_0_0_PREAGGRO_L = "Odhad, vypnutý, dokud ho nezapneš v Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Signál: může utéct",
+	N1_0_0_COACHFLEE_L = "Zatím mlčí: čeká na ověření ve hře.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Novinky po aktualizaci",
 	N0_24_0_NEWS_L = "Ukáže se jednou po aktualizaci, v klidné chvíli.",
@@ -44,19 +54,4 @@ News.Register("csCZ", {
 	N0_23_1_LASTFIGHT_T = "Poslední souboj zůstává",
 	N0_23_1_LASTFIGHT_L = "Okna si jeho data drží, dokud nezačne další souboj.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Přepínač pro každou funkci",
-	N0_23_0_FEATURES_L = "Vypni, co nepoužíváš: nic uloženého se neztratí.",
-	N0_23_0_FEATURES_W = "Každá funkce má svůj přepínač. Vypnutá nic nekreslí a nebere čas. Uložená data zůstávají.",
-	N0_23_0_FEATURES_1 = "Otevři okno nastavení a pak stránku Funkce.",
-	N0_23_0_FEATURES_2 = "Funkci vypneš jejím přepínačem a kdykoli ji zase zapneš.",
-	N0_23_0_FEATURES_3 = "Ztlumený přepínač říká, proč ho nejde použít.",
-	N0_23_0_ANNOUNCE_T = "Oznámení CC",
-	N0_23_0_ANNOUNCE_L = "Volitelné: zůstává vypnuté, dokud ho nezapneš.",
-	N0_23_0_ANNOUNCE_W = "Jedna zpráva v chatu skupiny nebo raidu za každé CC na tobě, pokud to hra addonu oznámí. Čtou ji ostatní.",
-	N0_23_0_ANNOUNCE_1 = "Zaškrtni \"Dát skupině vědět, když na mě zapůsobí CC\".",
-	N0_23_0_ANNOUNCE_2 = "Vyber kanál: \"Skupina nebo raid\" nebo \"Říct\" (jen v instancích).",
-	N0_23_0_ANNOUNCE_3 = "Další podrobnosti se přidají jen tam, kde je hra nechá přečíst.",
-	N0_23_0_POOL_T = "Upozornění: poškození pod nohama",
-	N0_23_0_POOL_L = "Vypnuto, dokud ho nezapneš. Odhad, ne zjištění.",
 } end)

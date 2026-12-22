@@ -125,11 +125,13 @@ Two more tips of the Coach are about your pet, for any role:
 | *Your pet may have pulled on its own* | a pet set to aggressive entered combat while you had done nothing for 3 seconds | a **hypothesis**: an order to the pet cannot be seen; once per fight |
 | *A mob is on your pet* | a mob is held by your pet, from its threat list or its target | read from the game; not for your own mob when you are alone, nor after the pet's alert, nor with the pet alerts off |
 
-A third tip, *May flee and bring more enemies*, is built but **switched off**: it waits for a check in the game.
+A third tip, *May flee and bring more enemies* (a **hypothesis**: a humanoid mob you fight with little readable health left),
+is in the addon from `v1.0.0` but **stays silent**: it needs the number the game uses for a *humanoid* creature, which only
+the probe can give, and the addon does not guess it. Until then it reads no enemy health for it.
 
 The [[Features|Settings#features]] page has a switch for the pet's tips: off, the addon does not listen to the game for
-them and reads nothing about your pet. Turning the Threat Coach off stops them too. The switch for *may flee* is not
-available while that tip is switched off.
+them and reads nothing about your pet. Turning the Threat Coach off stops them too. *Signal: may flee* has a switch of
+its own on the same page, on in a new installation.
 
 ## The Coach on the plates
 

@@ -20,6 +20,16 @@ News.Register("viVN", {
 	NEWS_TIP_NEXT = "Tiếp",
 	NEWS_TIP_DONE = "Xong",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Phiên bản 1.0.0: mọi chức năng",
+	N1_0_0_V1_L = "Mọi chức năng đều có trong addon. Một số chưa được thử trong trò chơi.",
+	N1_0_0_TIMETOPULL_T = "Thời gian đến pull, trong Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Dự đoán: khi nào một quái có thể đổi người giữ, tối đa 10 giây.",
+	N1_0_0_PREAGGRO_T = "Đếm kẻ địch trước pull",
+	N1_0_0_PREAGGRO_L = "Phỏng đoán, tắt cho đến khi bạn bật trong Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Tín hiệu: có thể bỏ chạy",
+	N1_0_0_COACHFLEE_L = "Tạm thời im lặng: chờ kiểm tra trong trò chơi.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Có gì mới sau khi cập nhật",
 	N0_24_0_NEWS_L = "Hiện một lần sau khi cập nhật, vào lúc yên tĩnh.",
@@ -44,19 +54,4 @@ News.Register("viVN", {
 	N0_23_1_LASTFIGHT_T = "Trận đánh cuối được giữ lại",
 	N0_23_1_LASTFIGHT_L = "Các cửa sổ giữ dữ liệu của nó đến khi trận kế tiếp bắt đầu.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Mỗi tính năng một công tắc",
-	N0_23_0_FEATURES_L = "Tắt cái bạn không dùng: không mất gì bạn đã lưu.",
-	N0_23_0_FEATURES_W = "Mỗi tính năng có công tắc riêng. Tính năng đã tắt không vẽ gì và không tốn thời gian. Dữ liệu bạn đã lưu vẫn còn.",
-	N0_23_0_FEATURES_1 = "Mở cửa sổ cài đặt, rồi trang Tính năng.",
-	N0_23_0_FEATURES_2 = "Tắt một tính năng bằng công tắc của nó và bật lại bất cứ lúc nào.",
-	N0_23_0_FEATURES_3 = "Công tắc bị mờ cho biết vì sao không dùng được.",
-	N0_23_0_ANNOUNCE_T = "Thông báo CC",
-	N0_23_0_ANNOUNCE_L = "Tùy chọn: luôn tắt cho đến khi bạn bật.",
-	N0_23_0_ANNOUNCE_W = "Một tin nhắn chat gửi nhóm hoặc raid cho mỗi lần bạn bị CC, nếu trò chơi báo cho addon. Người khác đọc được.",
-	N0_23_0_ANNOUNCE_1 = "Đánh dấu “Báo cho nhóm khi tôi bị khống chế (CC)”.",
-	N0_23_0_ANNOUNCE_2 = "Chọn kênh: “Tổ đội hoặc raid” hoặc “Nói” (chỉ trong phó bản).",
-	N0_23_0_ANNOUNCE_3 = "Chi tiết thêm chỉ được thêm khi trò chơi cho phép đọc.",
-	N0_23_0_POOL_T = "Cảnh báo: sát thương dưới chân",
-	N0_23_0_POOL_L = "Tắt cho đến khi bạn bật. Chỉ là phỏng đoán, không phải phát hiện.",
 } end)

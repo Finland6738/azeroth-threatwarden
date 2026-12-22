@@ -1,6 +1,6 @@
 # Limits and Compatibility
 
-> **Nothing in this manual has been verified in the game yet, up to `v0.24.0`.** The addon is checked by offline tests
+> **Nothing in this manual has been verified in the game yet, up to `v1.0.0`.** The addon is checked by offline tests
 > on a simulated client. The probe that asks the game which data it gives an addon has **not been run**, and neither
 > have the in-game checklists (M1 to M25) or the
 > [full release check](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/checklists/release.md).
@@ -84,6 +84,11 @@ shortcuts, and new translations.
 
 ## Limits of single parts
 
+- **Pull in** (the time per mob of the [[Dungeon Focus|Dungeon-Focus#pull-in-how-soon-a-mob-may-change-hands]], on from
+  `v1.0.0`) is a prediction from the threat numbers of mobs other than your target. Where the game gives only the state, or
+  keeps the numbers secret (in a dungeon most of them may be), the column shows `—` with the reason. Not tried in the game.
+- **May flee** (a tip of the [[Threat Coach|Alerts-and-Coach]], from `v1.0.0`) is silent until the probe (P16) gives the number
+  the game uses for a humanoid creature; the addon does not guess it.
 - **Role profiles** follow the role your group assigns. Without a role, or when the game hides it, the
   profile stays as it is. They never change in combat.
 - **Raid frame marks** (off by default) draw on top of the game's own party and raid frames after reading
@@ -109,8 +114,8 @@ shortcuts, and new translations.
 
 ## Before a pull
 
-The [[line before a pull|Dungeon-Focus#before-a-pull]] is built but switched off until the probe (P13) says the game
-answers. It only counts hostile enemy nameplates that are not in combat, as a hypothesis. No addon can know before a
+The [[line before a pull|Dungeon-Focus#before-a-pull]] is in the addon from `v1.0.0`, off until you turn it on, before the
+probe (P13) has said whether the game answers. It only counts hostile enemy nameplates that are not in combat, as a hypothesis. No addon can know before a
 pull a mob's exact distance or aggro radius, a patrol's path, or which mobs come together; zero counted does not mean safe;
 without the game's enemy nameplates there is nothing to count. Not verified in game: whether the count matches the
 mobs that then join.

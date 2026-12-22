@@ -37,10 +37,23 @@ local function texts(News, list)
 	end
 end
 
+-- A version with two details and a plain piece, the shape 0.23.0 had in the real data until v1.0.0 took its place (the
+-- data keep the three newest versions, and none of them has two details): its texts are made up, in English.
+local SAMPLE = { version = "0.23.0", items = {
+	{ id = "FEATURES", icon = "gear", steps = 3, open = "features" },
+	{ id = "ANNOUNCE", icon = "users", steps = 3, open = "settings:announce" },
+	{ id = "POOL", icon = "school-nature" },
+} }
+
+local function Sample(News)
+	texts(News, { SAMPLE })
+	return SAMPLE
+end
+
 local function open(list, skipped)
 	local News = Folder()
 	if list then texts(News, list) end
-	truthy(News.Show(list or { News.RELEASES[3] }, skipped))
+	truthy(News.Show(list or { Sample(News) }, skipped))
 	Mock.Advance(0.5, 0.05)
 	return News, News.frame
 end
@@ -119,7 +132,7 @@ describe("the summary (SPEC-13 §2.1)", function()
 	it("has a row for each piece: its title and line, an arrow only where there is a detail, and only those click", function()
 		local News, f = open()
 		local rows = f.summary.rows
-		local release = News.RELEASES[3]
+		local release = Sample(News)
 		for i, item in ipairs(release.items) do
 			local row = rows[i]
 			truthy(row:IsShown())
@@ -218,7 +231,7 @@ describe("the passages of SPEC-13 §2.3", function()
 		truthy(f.next:IsShown())
 		f.next:Click()
 		falsy(shown(f))
-		truthy(News.Show({ News.RELEASES[3] }), "opened again: the page is not remembered")
+		truthy(News.Show({ Sample(News) }), "opened again: the page is not remembered")
 		eq(News.state.page, 0)
 		truthy(f.summary:IsShown())
 		deepEq(f.next.icon._texCoord, { Mock.ns.Assets.IconCoords("chevron") })
@@ -307,7 +320,7 @@ describe("the passages of SPEC-13 §2.3", function()
 end)
 
 describe("the other versions (SPEC-13 §2.1)", function()
-	local function all(News) return { News.RELEASES[1], News.RELEASES[2], News.RELEASES[3] } end
+	local function all(News) return { News.RELEASES[2], News.RELEASES[3], Sample(News) } end
 
 	it("has no line when this opening has one version", function()
 		local _, f = open()
@@ -390,10 +403,15 @@ describe("a version without details (SPEC-13 §2.1)", function()
 		falsy(shown(f))
 	end)
 
-	it("is the shape of 0.23.1 of the real data: four pieces, none clicks", function()
+	it("is the shape of 0.23.1 and 1.0.0 of the real data: four pieces, none clicks", function()
 		local News = Folder()
-		News.Show({ News.RELEASES[2] }, false)
+		eq(News.RELEASES[3].version, "0.23.1")
+		News.Show({ News.RELEASES[3] }, false)
 		local f = News.frame
+		for i = 1, 4 do falsy(f.summary.rows[i]:IsMouseEnabled()) end
+		for _, dot in ipairs(f.dots) do falsy(dot:IsShown()) end
+		eq(News.RELEASES[1].version, "1.0.0")
+		News.Show({ News.RELEASES[1] }, false)
 		for i = 1, 4 do falsy(f.summary.rows[i]:IsMouseEnabled()) end
 		for _, dot in ipairs(f.dots) do falsy(dot:IsShown()) end
 	end)
@@ -431,7 +449,7 @@ describe("a fight closes it (WN-08)", function()
 		Mock.Advance(5, 0.5)
 		falsy(shown(f))
 		eq(News.state.page, 1, "nothing was reset by the fight: the next opening starts from the summary")
-		truthy(News.Show({ News.RELEASES[3] }))
+		truthy(News.Show({ Sample(News) }))
 		eq(News.state.page, 0)
 		eq(#Mock.errors, 0)
 	end)
@@ -621,7 +639,7 @@ describe("what the window is made of (ADR 0015, ADR 0013, ARC-02)", function()
 
 	it("builds and opens within 1 000 000 instructions each, in two frames of the game", function()
 		local News = Folder()
-		local list = { News.RELEASES[3] }
+		local list = { Sample(News) }
 		local built = T.instructions(function() News.Show(list, false) end, 100)
 		T.log("the first opening (built and drawn):", built, "instructions")
 		truthy(built <= 1000000, tostring(built))
@@ -634,10 +652,10 @@ end)
 describe("the view the core opens (SPEC-13 §6.3)", function()
 	it("answers true only once the window is on the screen, and nothing for a version that has nothing to show", function()
 		local News = Folder()
-		eq(News.view.Open({ running = "0.24.0", seen = "0.23.0", byHand = false }), true)
+		eq(News.view.Open({ running = "1.0.0", seen = "0.23.0", byHand = false }), true)
 		truthy(shown(News.frame))
 		News.frame:Hide()
-		eq(News.view.Open({ running = "0.24.0", seen = "0.24.0", byHand = false }), false)
+		eq(News.view.Open({ running = "1.0.0", seen = "1.0.0", byHand = false }), false)
 		falsy(shown(News.frame))
 		eq(News.Show({}, false), false)
 		eq(News.Show(nil, false), false)
@@ -645,12 +663,12 @@ describe("the view the core opens (SPEC-13 §6.3)", function()
 
 	it("offers the versions the core asked for: skipped ones when it opened by itself after a version seen", function()
 		local News = Folder()
-		News.view.Open({ running = "0.24.0", seen = "0.22.0", byHand = false })
-		eq(News.state.list[1].version, "0.24.0")
+		News.view.Open({ running = "1.0.0", seen = "0.22.0", byHand = false })
+		eq(News.state.list[1].version, "1.0.0")
 		eq(#News.state.list, 3)
 		truthy(News.state.skipped)
 		eq(News.frame.summary.word:GetText(), News.L.NEWS_SKIPPED)
-		News.view.Open({ running = "0.24.0", seen = "", byHand = false })
+		News.view.Open({ running = "1.0.0", seen = "", byHand = false })
 		falsy(News.state.skipped)
 		eq(News.frame.summary.word:GetText(), News.L.NEWS_OTHERS)
 	end)

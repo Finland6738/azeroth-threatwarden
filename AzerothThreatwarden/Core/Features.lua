@@ -6,7 +6,8 @@
 -- since v0.3.0, `recording` and `reports` since v0.4.0, `timeline` and `replay` since v0.5.0,
 -- `analytics` and `export` since v0.6.0, `multitarget` since v0.7.0, `profiles`, `heatmap` and
 -- `accessibility` since v0.8.0. M20 and M21 came on together in v0.21.0, M22 in v0.22.0 and M24 and M23 in v0.23.0, before any check in
--- the game (SPEC-09 Q151).
+-- the game (SPEC-09 Q151). The last three, `timetopull`, `preaggro` and `coachflee`, came on with v1.0.0 (owner's decision of
+-- 2026-12-22, SPEC-09 Q31): every switch of this file is on.
 --
 --   monitor          threat reading, threat list, states, demo      M2.R
 --   alerts, coach    alerts; Threat Coach                            M3.R
@@ -27,7 +28,7 @@
 --                    export are as in v0.9.0 (AL-07)   M10.R (v0.10.0)
 --   timetopull       Time-to-Pull per mob (SPEC-07 §8): the followed units, rings and hot pass of Data/MobTracker.lua,
 --                    the pull*/net* fields of Data/MobRisk.lua and its tie-break; only with `multitarget`; off, the
---                    tracker, the list and the order are as in v0.10.0 (TP-07)   M11, off in v0.11.0 (SPEC-09 Q55)
+--                    tracker, the list and the order are as in v0.10.0 (TP-07)   M11, off in v0.11.0 (SPEC-09 Q55), on since v1.0.0
 --   rolesignals      role signals (SPEC-04 §8): the threat drop seen in the samples (Data/ThreatDrop.lua, THREAT_DROP),
 --                    the drops of the report, the *Signals* section of /atw debug; from M12.3 the Coach's T8, T9, D6,
 --                    D7, from M12.4 the *Signals* card; off, nothing of it is computed or registered and the Coach,
@@ -41,7 +42,7 @@
 --                    consumer "preaggro" of the plate registry), out of combat in a group or an instance; off, no event
 --                    is registered, nothing is read and no debug section is made (PA-09); the key
 --                    settings.mobs.preAggro exists anyway (M13.4). Does not depend on `multitarget`
---   M13, shipped off in v0.14.0 (SPEC-09 Q79): on in a later version, only with the answer of P13
+--   M13, shipped off in v0.14.0 (SPEC-09 Q79), on since v1.0.0 (owner's decision of 2026-12-22), before the answer of P13
 --   platethreat      the threat on the plates (SPEC-10 §15): the player's threat per enemy plate (Data/PlateThreat.lua),
 --                    the wider tank detection of the scanner (main tank, the game's tank aura, §15.10, Q83); effective
 --                    only with `plates` (Features.PlateThreat); off, the plates are those of v0.14.0, nothing is read
@@ -64,7 +65,8 @@
 --   coachflee        the Coach's rule Y1 *may flee* (SPEC-04 §11): a followed humanoid with little readable health
 --                    (Data/CoachSigns.lua; the health of an enemy is read only for it). Effective only with `coach`
 --                    (Features.CoachFlee) and, before P16 gives the number of *humanoid*, never shown; off, nothing is
---                    read or registered for it and the Coach is that of v0.19.0   M20.2, off until P16 gives that number (SPEC-09 Q151)
+--                    read or registered for it and the Coach is that of v0.19.0   M20.2, on since v1.0.0 (owner's decision of 2026-12-22):
+--                    the rule stays silent while Abilities.CREATURE has no number for *humanoid* (SPEC-09 Q151)
 --   coachpet         the Coach's rules Y2 *your pet may have pulled* and Y3 *a mob is on your pet* (SPEC-04 §11):
 --                    the pet's combat, mode and target (Data/CoachSigns.lua). Effective only with `coach`
 --                    (Features.CoachPet); off, no game event is registered for it and the Coach is that of v0.19.0
@@ -149,15 +151,15 @@ local Features = {
 	accessibility = true,
 	zeroclutter = true,
 	aggrolost = true,
-	timetopull = false,
+	timetopull = true,
 	rolesignals = true,
 	plates = true,
-	preaggro = false,
+	preaggro = true,
 	platethreat = true,
 	classadvice = true,
 	tactics = true,
 	callicons = true,
-	coachflee = false,
+	coachflee = true,
 	coachpet = true,
 	vigilwarden = true,
 	explain = true,

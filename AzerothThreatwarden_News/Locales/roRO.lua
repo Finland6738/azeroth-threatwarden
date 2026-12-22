@@ -20,6 +20,16 @@ News.Register("roRO", {
 	NEWS_TIP_NEXT = "Înainte",
 	NEWS_TIP_DONE = "Gata",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Versiunea 1.0.0: toate funcțiile",
+	N1_0_0_V1_L = "Fiecare funcție e în addon. Unele nu au fost încă încercate în joc.",
+	N1_0_0_TIMETOPULL_T = "Timp până la preluare, în Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "O predicție: când își poate schimba un mob stăpânul, până la 10 s.",
+	N1_0_0_PREAGGRO_T = "Numără inamicii înainte de un pull",
+	N1_0_0_PREAGGRO_L = "O presupunere, oprită până o pornești în Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Semnal: poate fugi",
+	N1_0_0_COACHFLEE_L = "Tace deocamdată: așteaptă o verificare în joc.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Noutăți după o actualizare",
 	N0_24_0_NEWS_L = "Se arată o dată după actualizare, într-un moment liniștit.",
@@ -44,19 +54,4 @@ News.Register("roRO", {
 	N0_23_1_LASTFIGHT_T = "Ultima luptă rămâne",
 	N0_23_1_LASTFIGHT_L = "Ferestrele îi păstrează datele până începe lupta următoare.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Un comutator pentru fiecare funcție",
-	N0_23_0_FEATURES_L = "Oprește ce nu folosești: nimic din ce ai salvat nu se pierde.",
-	N0_23_0_FEATURES_W = "Fiecare funcție are comutatorul ei. Una oprită nu desenează nimic și nu ia timp. Ce ai salvat rămâne.",
-	N0_23_0_FEATURES_1 = "Deschide fereastra de setări, apoi pagina Funcții.",
-	N0_23_0_FEATURES_2 = "Oprește o funcție cu comutatorul ei și pornește-o din nou oricând.",
-	N0_23_0_FEATURES_3 = "Un comutator estompat spune de ce nu poate fi folosit.",
-	N0_23_0_ANNOUNCE_T = "Anunț CC",
-	N0_23_0_ANNOUNCE_L = "Opțional: rămâne oprit până îl pornești.",
-	N0_23_0_ANNOUNCE_W = "Un mesaj în chatul grupului sau al raidului pentru fiecare CC pe care îl primești, dacă jocul îl comunică addonului. Îl citesc ceilalți.",
-	N0_23_0_ANNOUNCE_1 = "Bifează „Anunță grupul când primesc un CC”.",
-	N0_23_0_ANNOUNCE_2 = "Alege canalul: „Grup sau raid” sau „Spune” (doar în instanțe).",
-	N0_23_0_ANNOUNCE_3 = "Mai multe detalii se adaugă doar unde jocul le lasă citite.",
-	N0_23_0_POOL_T = "Alertă: daune sub picioare",
-	N0_23_0_POOL_L = "Oprită până o pornești. O presupunere, nu o detecție.",
 } end)

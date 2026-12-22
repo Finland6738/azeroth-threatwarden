@@ -4,17 +4,19 @@ This page is the short version and the rules every step follows. **The developme
 [docs/roadmap/](docs/roadmap/README.md)**, one file per milestone, with the model and effort of the session that runs
 each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-quality-probe-release.md) (Italian).
 
-## Where things stand (2026-12-21)
+## Where things stand (2026-12-22)
 
 - **Built and released:** M1–M19, as `v0.1.0`–`v0.19.0` (M13 and M14 together in `v0.14.0`, so there is no
   `v0.13.0`); M20 and M21 came out together as `v0.21.0`, with Vigilwarden and the pet's Coach tips; M22 as
-  `v0.22.0`; M23 and M24 as `v0.23.0`; M25 as `v0.24.0` (prepared 2026-12-21, the tag waits for the owner's word); the MVP is `v0.4.0`, the latest
-  release is [`v0.24.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.24.0), the *What's new* window; before it
+  `v0.22.0`; M23 and M24 as `v0.23.0`; M25 as `v0.24.0` (2026-12-21), the *What's new* window; the MVP is `v0.4.0`. The latest
+  release is [`v1.0.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0) (2026-12-22), every switch on by the
+  owner's decision, before the in-game checks; before `v0.24.0`
   [`v0.23.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.1) (2026-12-20), fixes of the first
   game tests of `v0.23.0` (that one brought the *Features* page, the crowd control announcement and the ground pool alert).
-- **Built and switched off:** the time to pull per mob (M11, `timetopull`), the pre-aggro count (M13, `preaggro`) and
-  the Coach's *may flee* tip (M20, `coachflee`, until probe check P16).
-- **Next:** the in-game checks on `v0.24.0`, run by the owner. Every milestone up to M25 is built and released: M20–M22
+- **Switched off:** nothing. The last three, the time to pull per mob (M11, `timetopull`), the pre-aggro count (M13, `preaggro`,
+  a player's option off by default) and the Coach's *may flee* tip (M20, `coachflee`, silent until probe check P16 gives the
+  number of a humanoid), came on with `v1.0.0`.
+- **Next:** the in-game checks on `v1.0.0`, run by the owner. Every milestone up to M25 is built and released: M20–M22
   were the ideas of issues #206–#217 with the companion module *Vigilwarden*
   ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M24 the crowd control announcement
   and the ground pool alert, both off until the player turns them on, and M23 a Settings switch for every feature
@@ -23,8 +25,9 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
   answers until the owner decides.
 - **Waiting for the real client:** the in-game checklists and the probe checks P1–P20
   ([docs/checklists/](docs/checklists/README.md), [full release check](docs/checklists/release.md)). They run on
-  `v0.24.0`; no release up to it waits for them, and every release says what is not verified in the game.
-- **After those checks:** `v1.0.0`, planned with the owner; it turns on `timetopull` and `preaggro`.
+  `v1.0.0`; no release up to it waited for them (the owner's decision of 2026-12-22,
+  [SPEC-09 Q31](docs/specs/SPEC-09-risks-open-questions.md)), and every release says what is not verified in the game.
+- **After those checks:** fixes as `v1.0.x`.
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
 
@@ -87,6 +90,11 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 
 The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
 earlier one.
+
+**2026-12-22 (`v1.0.0` now):** "facciamo subito release v1". `v0.24.0` first, then `v1.0.0` at once, with **every switch on**
+(`timetopull`, `preaggro` and `coachflee` too) and without the full long suite before the tag; the in-game checks and the probe
+run on `v1.0.0`, after it ([SPEC-09 Q31](docs/specs/SPEC-09-risks-open-questions.md), Q151; it replaces the plan of 2026-11-29
+that made the final `v1.0.0` wait for those runs).
 
 **2026-12-20 (the What's new popup):** the owner asked for a popup that shows the news of each release once after an update,
 with the addon's logo behind the text, approved its mockup and decided its texts (25 languages), its pages (a summary, then

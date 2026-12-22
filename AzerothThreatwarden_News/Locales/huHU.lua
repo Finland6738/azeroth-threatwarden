@@ -20,6 +20,16 @@ News.Register("huHU", {
 	NEWS_TIP_NEXT = "Tovább",
 	NEWS_TIP_DONE = "Kész",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "1.0.0-s verzió: minden funkció",
+	N1_0_0_V1_L = "Minden funkció benne van az addonban. Néhányat még nem próbáltunk ki a játékban.",
+	N1_0_0_TIMETOPULL_T = "Átvételig hátralévő idő, a Dungeon Focusban",
+	N1_0_0_TIMETOPULL_L = "Előrejelzés: mikor cserélhet gazdát egy mob, legfeljebb 10 mp.",
+	N1_0_0_PREAGGRO_T = "Ellenségek számlálása pull előtt",
+	N1_0_0_PREAGGRO_L = "Feltevés, addig ki van kapcsolva, amíg be nem kapcsolod a Dungeon Focusban.",
+	N1_0_0_COACHFLEE_T = "Jelzés: elfuthat",
+	N1_0_0_COACHFLEE_L = "Egyelőre hallgat: játékbeli ellenőrzésre vár.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Újdonságok frissítés után",
 	N0_24_0_NEWS_L = "Frissítés után egyszer jelenik meg, egy nyugodt pillanatban.",
@@ -44,19 +54,4 @@ News.Register("huHU", {
 	N0_23_1_LASTFIGHT_T = "Az utolsó harc megmarad",
 	N0_23_1_LASTFIGHT_L = "Az ablakok megtartják az adatait a következő harc kezdetéig.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Minden funkcióhoz egy kapcsoló",
-	N0_23_0_FEATURES_L = "Kapcsold ki, amit nem használsz: a mentett adat nem vész el.",
-	N0_23_0_FEATURES_W = "Minden funkciónak saját kapcsolója van. A kikapcsolt nem rajzol semmit és nem használ időt. A mentett adatok megmaradnak.",
-	N0_23_0_FEATURES_1 = "Nyisd meg a beállítások ablakát, majd a(z) Funkciók oldalt.",
-	N0_23_0_FEATURES_2 = "Kapcsolj ki egy funkciót a kapcsolójával, és bármikor kapcsold vissza.",
-	N0_23_0_FEATURES_3 = "Az elhalványított kapcsoló megmondja, miért nem használható.",
-	N0_23_0_ANNOUNCE_T = "CC bejelentése",
-	N0_23_0_ANNOUNCE_L = "Opcionális: addig ki van kapcsolva, amíg be nem kapcsolod.",
-	N0_23_0_ANNOUNCE_W = "Egy csevegőüzenet a csoportodnak vagy raidednek minden téged érő CC-ről, ha a játék tudatja az addonnal. Mások olvashatják.",
-	N0_23_0_ANNOUNCE_1 = "Pipáld be: \"Szóljon a csoportomnak, ha CC ér\".",
-	N0_23_0_ANNOUNCE_2 = "Válassz csatornát: \"Csoport vagy raid\" vagy \"Mondás\" (csak példányokban).",
-	N0_23_0_ANNOUNCE_3 = "További részletek csak ott kerülnek bele, ahol a játék engedi olvasni.",
-	N0_23_0_POOL_T = "Figyelmeztetés: sebzés a lábad alatt",
-	N0_23_0_POOL_L = "Addig ki van kapcsolva, amíg be nem kapcsolod. Feltevés, nem észlelés.",
 } end)

@@ -367,6 +367,18 @@ def _mutations():
     def detail(d):
         return next(i for r in d.releases for i in r["items"] if i["steps"])
 
+    def detail_key(d, suffix):
+        # the key of the first piece with a detail, in whichever kept version has one
+        r, i = next((r, i) for r in d.releases for i in r["items"] if i["steps"])
+        return key_of(r["version"], i["id"], suffix)
+
+    def plain(d):
+        return next(i for r in d.releases for i in r["items"] if not i["steps"])
+
+    def to_card(d, card):
+        detail(d)["open"] = "settings:" + card
+        d.cards.discard(card)
+
     def en(d):
         return d.files[BASE]["strings"]
 
@@ -397,20 +409,21 @@ def _mutations():
         del d.files["koKR"]
 
     return [
-        ("the version released last has no entry", lambda d: d.changelog.insert(0, "0.25.0"), "has no entry for it"),
-        ("a version of the data that the changelog lacks", lambda d: d.changelog.remove("0.23.0"), "0.23.0 is not in CHANGELOG.md"),
+        ("the version released last has no entry", lambda d: d.changelog.insert(0, "99.0.0"), "has no entry for it"),
+        ("a version of the data that the changelog lacks", lambda d: d.changelog.remove(d.releases[-1]["version"]),
+         "is not in CHANGELOG.md"),
         ("two versions newer than the changelog", lambda d: d.changelog.__setitem__(slice(None), ["0.23.0"]), "is not in CHANGELOG.md"),
         ("four versions", lambda d: append_release(d, release("0.22.0", "A")), "at most 3 are kept"),
-        ("the same version twice", lambda d: d.releases.__setitem__(1, release("0.24.0", "A")), "is there twice"),
+        ("the same version twice", lambda d: d.releases.__setitem__(1, release(d.releases[0]["version"], "A")), "is there twice"),
         ("the newest not first", swap, "the newest goes first"),
         ("five pieces", lambda d: d.releases[1]["items"].append({"id": "FIFTH", "icon": "bell", "steps": 0, "open": None}),
          "at most 4"),
         ("the same id twice", lambda d: d.releases[1]["items"].append(dict(d.releases[1]["items"][0])), "the id is there twice"),
         ("an icon that is not in the sheet", lambda d: first_item(d).__setitem__("icon", "dragon-egg"), "not in the icon sheet"),
         ("a detail of one step", lambda d: first_item(d).__setitem__("steps", 1), "two or three steps"),
-        ("a button without a detail", lambda d: d.releases[1]["items"][0].__setitem__("open", "features"), "only a detail has a button"),
+        ("a button without a detail", lambda d: plain(d).__setitem__("open", "features"), "only a detail has a button"),
         ("a destination that does not exist", lambda d: first_item(d).__setitem__("open", "settings:everything"), "is not features or settings"),
-        ("a card the Settings window lacks", lambda d: d.cards.discard("announce"), "has no card 'announce'"),
+        ("a card the Settings window lacks", lambda d: to_card(d, "announce"), "has no card 'announce'"),
         ("a language without its file", drop_language, "Locales/koKR.lua is missing"),
         ("a language the core does not have", lambda d: d.files.__setitem__("xxXX", dict(d.files["deDE"])), "the core has no language xxXX"),
         ("a text missing in a language", lambda d: drop(d, "deDE", key(d, "T")), "is missing"),
@@ -427,9 +440,8 @@ def _mutations():
         ("a template that was not filled", lambda d: set_text(d, "deDE", key(d, "L"), "Page {PAGE_ABOUT}"), "'{'"),
         ("a step number in a text", lambda d: set_text(d, BASE, key(d, "L"), "Built in M25.4"), "say it for a player"),
         ("a file name in a text", lambda d: set_text(d, BASE, key(d, "L"), "See Releases.lua"), "say it for a player"),
-        ("a detail without its what-it-is", lambda d: drop(d, BASE, key_of(d.releases[0]["version"], detail(d)["id"], "W")),
-         "is missing"),
-        ("a step that the data does not ask for", lambda d: set_text(d, BASE, key_of(d.releases[0]["version"], detail(d)["id"], "4"), "x"), "left over"),
+        ("a detail without its what-it-is", lambda d: drop(d, BASE, detail_key(d, "W")), "is missing"),
+        ("a step that the data does not ask for", lambda d: set_text(d, BASE, detail_key(d, "4"), "x"), "left over"),
         ("English marked machine", lambda d: d.files[BASE]["marks"].__setitem__("LANGUAGE_REVIEW", "machine"), "\"source\" belongs"),
         ("another language marked source", lambda d: d.files["deDE"]["marks"].__setitem__("LANGUAGE_REVIEW", "source"), "\"source\" belongs"),
         ("a language without a mark", lambda d: d.files["deDE"]["marks"].pop("LANGUAGE_REVIEW"), "LANGUAGE_REVIEW is None"),

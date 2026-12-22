@@ -20,6 +20,16 @@ News.Register("ptBR", {
 	NEWS_TIP_NEXT = "Avançar",
 	NEWS_TIP_DONE = "Concluir",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Versão 1.0.0: todas as funções",
+	N1_0_0_V1_L = "Cada função está no addon. Algumas ainda não foram testadas no jogo.",
+	N1_0_0_TIMETOPULL_T = "Tempo até o pull, no Dungeon Focus",
+	N1_0_0_TIMETOPULL_L = "Uma previsão: quando um mob pode trocar de mãos, até 10 s.",
+	N1_0_0_PREAGGRO_T = "Contar inimigos antes de um pull",
+	N1_0_0_PREAGGRO_L = "Um palpite, desligado até você ligar no Dungeon Focus.",
+	N1_0_0_COACHFLEE_T = "Sinal: pode fugir",
+	N1_0_0_COACHFLEE_L = "Em silêncio por enquanto: espera um teste no jogo.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Novidades após uma atualização",
 	N0_24_0_NEWS_L = "Aparece uma vez após atualizar, em um momento tranquilo.",
@@ -44,19 +54,4 @@ News.Register("ptBR", {
 	N0_23_1_LASTFIGHT_T = "O último combate permanece",
 	N0_23_1_LASTFIGHT_L = "As janelas mantêm seus dados até o próximo combate começar.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Um interruptor por função",
-	N0_23_0_FEATURES_L = "Desligue o que não usa: nada do que você salvou se perde.",
-	N0_23_0_FEATURES_W = "Cada função tem seu interruptor. Uma desligada não desenha nada nem gasta tempo. O que você salvou fica.",
-	N0_23_0_FEATURES_1 = "Abra a janela de ajustes e depois a página Funções.",
-	N0_23_0_FEATURES_2 = "Desligue uma função com o interruptor e ligue de novo quando quiser.",
-	N0_23_0_FEATURES_3 = "Um interruptor esmaecido diz por que não pode ser usado.",
-	N0_23_0_ANNOUNCE_T = "Aviso de CC",
-	N0_23_0_ANNOUNCE_L = "Opcional: fica desligado até você ligar.",
-	N0_23_0_ANNOUNCE_W = "Uma mensagem no chat do grupo ou raide para cada CC que você sofre, se o jogo avisar o addon. Os outros a leem.",
-	N0_23_0_ANNOUNCE_1 = "Marque «Avisar meu grupo quando eu sofrer um CC».",
-	N0_23_0_ANNOUNCE_2 = "Escolha o canal: «Grupo ou raide» ou «Dizer» (só em instâncias).",
-	N0_23_0_ANNOUNCE_3 = "Mais detalhes são acrescentados só onde o jogo permite ler.",
-	N0_23_0_POOL_T = "Aviso: dano sob seus pés",
-	N0_23_0_POOL_L = "Desligado até você ligar. Um palpite, não uma detecção.",
 } end)

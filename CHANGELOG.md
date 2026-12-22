@@ -5,6 +5,49 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
+### What you get
+
+**Version 1.0.0: every function of the addon is on.** By the owner's decision of 2026-12-22 ("facciamo subito release v1"), the
+three parts that were built but kept switched off until their checks in the game now come on with the rest
+([SPEC-09 Q31, Q151](docs/specs/SPEC-09-risks-open-questions.md)). No other change since `0.24.0`.
+
+- **Time to pull** (M11, [SPEC-07 §8](docs/specs/SPEC-07-multi-target-heatmap-profiles.md)): the Dungeon Focus list has a ***Pull in*** column, a
+  prediction of when another player may take each mob if the trend continues (up to 10 seconds, never `0`), the pull bar adds
+  it to its warning, and the Coach's tip *may take another mob in about 4 s* can show for a tank. On in a new installation; its
+  switch is *Time to pull* on the *Features* page.
+- **Count hostile nameplates before a pull** (M13, [SPEC-07 §9](docs/specs/SPEC-07-multi-target-heatmap-profiles.md)): out of combat, in a group or
+  an instance, a line says how many enemy nameplates are not in combat, a **hypothesis**. It stays **off** until you tick it in the
+  Dungeon Focus card; nothing is read until then.
+- **The Coach's tip *May flee and bring more enemies*** (M20, [SPEC-04 §11](docs/specs/SPEC-04-alerts-coach.md)): its switch is on and
+  *Signal: may flee* can be turned on and off on the *Features* page, but **the tip stays silent**: it needs the number the game uses
+  for a *humanoid* creature, which only probe P16 can give, and the addon keeps that constant empty (`Abilities.CREATURE`, its
+  proposed value) rather than guess it. While it is empty no enemy health is read for it.
+
+The *What's new* window tells about `1.0.0` (four short pieces, no detail page) and, below, about `0.24.0` and `0.23.1`; the
+entry of `0.23.0` left it, as only the three latest versions are kept.
+
+**Not verified in the game.** Nothing of this release has been tried in the real client: not the time to pull (it needs the threat
+numbers of mobs other than the target, and the first game tests found most threat secret in a dungeon),
+not the count before a pull (probe P13), not the *may flee* tip (probe P16, and the number above), nor the popup's new entry. The
+owner runs the in-game checks after this release ([release checklist](docs/checklists/release.md)); the full long suite was not run
+before the tag, by the owner's decision, only the long tests these switches touch. The news texts in the 23 languages besides English
+and Italian are machine-translated, and the Italian ones have not been read by the owner yet.
+
+### Changed
+
+- **The three last developer switches are on** (`Core/Features.lua`): `timetopull`, `preaggro`, `coachflee`. Every switch of the
+  file is now on. The offline suite still starts with these three off unless a test turns them on or asks for the shipped
+  switches (`Tests/lib/harness.lua`, as for the nameplates), and the shipped set is checked by `Tests/test_features.lua` and
+  `Tests/test_release_defaults.lua`. `/atw debug`, *Features*, says `off: none`; *Features (player)* says `functions: 40, working: 27`
+  on a new installation (*Time to pull* and *Signal: may flee* join the 25 of `0.24.0`; *Count hostile nameplates before a pull* is
+  optional) and `not available: 0`. `Tests/long/test_memory.lua` measures with `preaggro` and `coachflee` on too.
+- **The news of `1.0.0`** (`AzerothThreatwarden_News`): `Data/Releases.lua` holds 1.0.0, 0.24.0 and 0.23.1, `## X-News-Latest` is
+  `1.0.0`, and the 25 language files have the eight new texts and no longer those of 0.23.0. The self-test of `tools/check_news.py`
+  and the window's tests no longer lean on the shape of the third kept version (they make their own), and the design previews of the
+  popup, the *Features* page (nothing *not available in this version* any more) and the *Info* page (the version) are redrawn.
+
 ## [0.24.0] - 2026-12-21
 
 ### What you get

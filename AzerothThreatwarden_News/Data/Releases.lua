@@ -13,6 +13,12 @@ local ns = News.ns
 if not ns then return end   -- refused by the core (Module.lua)
 
 News.RELEASES = {
+	{ version = "1.0.0", items = {
+		{ id = "V1", icon = "star" },
+		{ id = "TIMETOPULL", icon = "clock" },
+		{ id = "PREAGGRO", icon = "eye" },
+		{ id = "COACHFLEE", icon = "coach" },
+	} },
 	{ version = "0.24.0", items = {
 		{ id = "NEWS", icon = "bell", steps = 3, open = "features" },
 		{ id = "GROUPPLACE", icon = "users" },
@@ -24,10 +30,5 @@ News.RELEASES = {
 		{ id = "PLATES", icon = "shield" },
 		{ id = "FONTS", icon = "book" },
 		{ id = "LASTFIGHT", icon = "clock" },
-	} },
-	{ version = "0.23.0", items = {
-		{ id = "FEATURES", icon = "gear", steps = 3, open = "features" },
-		{ id = "ANNOUNCE", icon = "users", steps = 3, open = "settings:announce" },
-		{ id = "POOL", icon = "school-nature" },
 	} },
 }

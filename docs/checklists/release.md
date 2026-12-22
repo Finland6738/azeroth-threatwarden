@@ -2,7 +2,7 @@
 
 The last check before `v1.0.0` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md) point 3,
 [SPEC-08 §10](../specs/SPEC-08-quality-probe-release.md#10-checklist-m8-e-checklist-di-rilascio-completa-m88),
-Italian). The owner runs it in WoW Forever **on `v0.24.0`** or a later fix of it. It gathers everything: the package, the
+Italian). The owner runs it in WoW Forever **on `v1.0.0`** or a later fix of it (released before this check, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)). It gathers everything: the package, the
 saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M25](M25.md) and the
 [ability table](abilities.md)), the twelve items of the Definition of Done, and it ends with the
 [go / no-go](#11-go--no-go-for-v100) of `v1.0.0`, which you plan after these tests
@@ -13,7 +13,7 @@ saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M2
 > **State: not run.** Nobody has run the addon, the probe or any checklist on WoW Forever. **Nothing is verified in the
 > game**: no item of section 5 that needs the client, none of the probe questions P1–P20, not the default thresholds
 > (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames,
-> nameplates), not the taint. `v1.0.0` is **not tagged**.
+> nameplates), not the taint. `v1.0.0` came out **before** this check: what it finds goes into `v1.0.x` fixes.
 
 It takes several sessions: [plan them](#plan-the-sessions). Report problems with the
 [*In-game test report* form](https://github.com/Finland6738/azeroth-threatwarden/issues/new?template=ingame_test.yml)
@@ -40,10 +40,10 @@ End with sections 5, 10 and 11. A group from the finder (M8) can be met in C.
   version; a party with a tank and a healer or damage dealer, a group from the finder, a dungeon with a boss, and a raid
   (ideally 40 players).
 - The **version under test**: the zip of the
-  [`v0.24.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.24.0), or of a later fix of
-  it. It holds four folders: the addon and its three modules, *Plateswarden*, *Vigilwarden* and *News*. Every switch is on in it
-  except `coachflee`, `timetopull` and `preaggro`: do **not** edit `Features.lua`, except where a checklist asks you to
-  test one of those three, and then only in the installed copy.
+  [`v1.0.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0), or of a later fix of
+  it. It holds four folders: the addon and its three modules, *Plateswarden*, *Vigilwarden* and *News*. Every switch is on in it,
+  `coachflee`, `timetopull` and `preaggro` too: do **not** edit `Features.lua`, and skip the steps of the older checklists
+  that turn one of those three on in the installed copy.
 - A **backup** of your saved data, with the game closed, as in the
   [M8 checklist](M8.md#back-up-your-saved-data-first), and a copy made by an **older version** (for section 2).
 - Lua errors visible: `/console scriptErrors 1`, or BugSack. For section 8, the game's taint log.
@@ -66,7 +66,7 @@ With the game closed, delete from `<WoW folder>/_forever_/Interface/AddOns/` the
 | 1.2 | No development material: no `Tests`, `docs`, `tools`, `assets`, probe or Markdown files; `LICENSE` and the libraries are in `AzerothThreatwarden/` | |
 | 1.3 | In the four TOC files `## Version` is the version of the release, not `@project-version@`, and `## Interface: 16001` | |
 | 1.4 | Extract them into `AddOns` and start the game: the AddOns list shows the four with name, logo and description (Italian in an Italian client), not *out of date* (if one is, write down the client's interface number) | |
-| 1.5 | `/atw debug`: the version; in *Features*, `off: coachflee, preaggro, timetopull` and every other switch after `on:`; a section *Features (player)* | |
+| 1.5 | `/atw debug`: the version; in *Features*, `off: none` and every switch after `on:`; a section *Features (player)* | |
 
 ## 2. New data and old data
 
@@ -100,7 +100,7 @@ and changes the specifications and the code where the answers ask for it. If M0.
 | P10 | Cost of reading | | |
 | P11 | Blocks and restrictions | | |
 | P12 | `/reload` and logout in combat | | |
-| P13 | Enemy nameplates out of combat (for the pre-aggro of [M13](../roadmap/M13-pre-aggro.md); its answer decides when `preaggro` is turned on) | | |
+| P13 | Enemy nameplates out of combat (for the pre-aggro of [M13](../roadmap/M13-pre-aggro.md); `preaggro` is on from `v1.0.0`: its answer decides whether it stays on) | | |
 | P14 | Enemy nameplates, their secrets and the game's plate frames, with the alpha trial and the taint log on (for *Plateswarden* of [M14](../roadmap/M14-nameplates.md); its answer decides whether `plates` stays on) | | |
 | P15 | Known spells and cooldowns, with the swirl drawn on the probe's own icon (for the class-aware advice of [M16](../roadmap/M16-class-advice.md); its answer decides whether `classadvice` stays on) | | |
 | P16 | Enemy casts and whether they can be interrupted, group ranges with the tank far, enemy auras, creature types (for the tactical advice of [M17](../roadmap/M17-tactical-advice.md); its answer decides whether `tactics` stays on and the four constants of SPEC-04 §10.9) | | |
@@ -120,8 +120,8 @@ and changes the specifications and the code where the answers ask for it. If M0.
 Run each one on the version under test and send its result table with the form. The older checklists describe their own
 version; on this one:
 
-- skip the *Install* and *switch* instructions: the release zip replaces them, except for the three switches that are
-  off (`coachflee`, `timetopull`, `preaggro`);
+- skip the *Install* and *switch* instructions: the release zip replaces them, and every switch is on in it (`coachflee`,
+  `timetopull` and `preaggro` too, from `v1.0.0`);
 - the saved data is schema 9 (account) and 3 (character), whatever number an older checklist gives;
 - the addon is four folders, not one;
 - every checklist: the Monitor window follows its rows (*Auto height*); resizing it by the corner turns that off. A
@@ -139,16 +139,16 @@ version; on this one:
 | [M8](M8.md) | profiles, heatmap, accessibility, window, translations | step 1 (update from `v0.7.0`): the schemas are now 9 and 3 | | |
 | [M9](M9.md) | zero-clutter | step 1 needs data of schema 8 (`v1.0.0-rc.1` or earlier) | | |
 | [M10](M10.md) | "Why did we lose aggro?" |  | | |
-| [M11](M11.md) | Time-to-Pull, mob window, Settings window | `timetopull` is off: turn it on in the installed copy only, and run its step 0 | | |
+| [M11](M11.md) | Time-to-Pull, mob window, Settings window | `timetopull` is on from `v1.0.0`: skip the steps that edit `Features.lua` | | |
 | [M12](M12.md) | role signals | its tip *Another mob may change hands* needs `timetopull`, as M11 | | |
-| [M13](M13.md) | pre-aggro | `preaggro` is off: turn it on in the installed copy only | | |
+| [M13](M13.md) | pre-aggro | `preaggro` is on from `v1.0.0`: skip the steps that edit `Features.lua`; tick the option in the Dungeon Focus card | | |
 | [M14](M14.md) | Plateswarden: own enemy nameplates | the `plates` switch is already on: skip the steps that turn it on | | |
 | [M15](M15.md) | threat on the nameplates | the switches are already on | | |
 | [M16](M16.md) | class-aware advice | the switch is already on | | |
 | [M17](M17.md) | tactical advice | the switch is already on | | |
 | [M18](M18.md) | call icons | the switch is already on; needs a second player | | |
 | [M19](M19.md) | interface translations |  | | |
-| [M20](M20.md) | Coach signals and Vigilwarden | *may flee* (`coachflee`) is off and needs check P16 | | |
+| [M20](M20.md) | Coach signals and Vigilwarden | *may flee* (`coachflee`) is on from `v1.0.0` but silent until check P16 gives the number of a humanoid | | |
 | [M21](M21.md) | distance bands and aggro proximity | the panel is off until you turn it on | | |
 | [M22](M22.md) | behind the camera, group distance, themes and colour vision | both functions are off until you turn them on | | |
 | [M23](M23.md) | the player's switches: the *Features* page |  | | |

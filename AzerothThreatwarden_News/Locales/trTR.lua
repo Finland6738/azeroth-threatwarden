@@ -20,6 +20,16 @@ News.Register("trTR", {
 	NEWS_TIP_NEXT = "İleri",
 	NEWS_TIP_DONE = "Bitti",
 
+	-- 1.0.0
+	N1_0_0_V1_T = "Sürüm 1.0.0: tüm işlevler",
+	N1_0_0_V1_L = "Her işlev eklentide. Bazıları oyunda henüz denenmedi.",
+	N1_0_0_TIMETOPULL_T = "Devralma süresi, Dungeon Focus'ta",
+	N1_0_0_TIMETOPULL_L = "Bir öngörü: bir mob ne zaman el değiştirebilir, 10 sn'ye kadar.",
+	N1_0_0_PREAGGRO_T = "Pull öncesi düşmanları say",
+	N1_0_0_PREAGGRO_L = "Bir tahmin, Dungeon Focus'ta sen açana kadar kapalı.",
+	N1_0_0_COACHFLEE_T = "Sinyal: kaçabilir",
+	N1_0_0_COACHFLEE_L = "Şimdilik sessiz: oyunda bir kontrol bekliyor.",
+
 	-- 0.24.0
 	N0_24_0_NEWS_T = "Güncellemeden sonra yenilikler",
 	N0_24_0_NEWS_L = "Güncellemeden sonra bir kez, sakin bir anda gösterilir.",
@@ -44,19 +54,4 @@ News.Register("trTR", {
 	N0_23_1_LASTFIGHT_T = "Son savaş kalıyor",
 	N0_23_1_LASTFIGHT_L = "Pencereler, sonraki savaş başlayana kadar verilerini tutar.",
 
-	-- 0.23.0
-	N0_23_0_FEATURES_T = "Her özellik için bir anahtar",
-	N0_23_0_FEATURES_L = "Kullanmadığını kapat: kaydettiğin hiçbir şey kaybolmaz.",
-	N0_23_0_FEATURES_W = "Her özelliğin kendi anahtarı var. Kapalı özellik bir şey çizmez ve zaman harcamaz. Kaydettiklerin kalır.",
-	N0_23_0_FEATURES_1 = "Ayarlar penceresini aç, sonra Özellikler sayfasını.",
-	N0_23_0_FEATURES_2 = "Bir özelliği anahtarıyla kapat, istediğin an yeniden aç.",
-	N0_23_0_FEATURES_3 = "Soluk bir anahtar, neden kullanılamadığını söyler.",
-	N0_23_0_ANNOUNCE_T = "CC duyurusu",
-	N0_23_0_ANNOUNCE_L = "İsteğe bağlı: sen açana kadar kapalı kalır.",
-	N0_23_0_ANNOUNCE_W = "Oyun eklentiye bildirirse, yediğin her CC için gruba ya da raid'e bir sohbet mesajı gider. Başkaları okuyabilir.",
-	N0_23_0_ANNOUNCE_1 = "\"CC yediğimde grubuma haber ver\" kutusunu işaretle.",
-	N0_23_0_ANNOUNCE_2 = "Kanalı seç: \"Grup veya raid\" veya \"Söyle\" (yalnızca zindanlarda).",
-	N0_23_0_ANNOUNCE_3 = "Daha fazla ayrıntı yalnızca oyun okumaya izin verdiği yerde eklenir.",
-	N0_23_0_POOL_T = "Uyarı: ayaklarının altında hasar",
-	N0_23_0_POOL_L = "Sen açana kadar kapalı. Bir tahmin, tespit değil.",
 } end)
