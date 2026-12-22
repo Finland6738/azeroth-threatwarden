@@ -27,7 +27,6 @@ News.Register("itIT", {
 	N0_24_0_NEWS_1 = "Leggi il riepilogo e clicca una novità per saperne di più.",
 	N0_24_0_NEWS_2 = "Riaprila con il pulsante Novità della pagina Info.",
 	N0_24_0_NEWS_3 = "Spegnila con il suo interruttore nella pagina Funzioni.",
-	-- The next six texts (the group labels' place, the plates' scale and the coloured levels, 2026-12-21) have not been read by the owner yet.
 	N0_24_0_GROUPPLACE_T = "Distanza del gruppo: scegli dove",
 	N0_24_0_GROUPPLACE_L = "Ora nella barra delle risorse; o sotto, o in alto a destra.",
 	N0_24_0_PLATESCALE_T = "Grandezza libera per le targhe",

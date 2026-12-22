@@ -173,3 +173,5 @@ change `Core/Compat.lua`.
   (2026-12-21, "Prepara la v0.24.0"); the tag waits for a separate word. The *Info* previews are redrawn with the button. Tests changed: the features list, the
   report's sections and switches, `test_release_defaults` (40 functions, 25 working), the long frame budget (29 functions turned on, was 28). 5 029 tests with the
   long ones, green in one run; memory after loading **5 207 KB** (limits 5 400 and 5 210 unchanged).
+  The six Italian texts added later the same day for the group labels' place, the plates' scale and the coloured levels were approved
+  by the owner on 2026-12-22.

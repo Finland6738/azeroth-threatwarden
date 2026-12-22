@@ -42,8 +42,8 @@ panel use the same scale. It works with Vigilwarden unticked, and the numbers re
 **Not verified in the game.** Nothing of the popup has been tried in the real client yet: not the loading of the folder on demand,
 the moment it opens, the window and its logo, the button, nor the fonts of the other alphabets. Everything above is checked offline on the simulated client
 only, as the rest of the addon; the in-game checklist is [M25](docs/checklists/M25.md). The texts of the news folder in the 23 languages
-besides English and Italian are machine-translated; the Italian ones were read and approved by the owner, except the two pieces added
-for the group labels, the plates' scale and the coloured levels, which wait for the owner's reading.
+besides English and Italian are machine-translated; the Italian ones were read and approved by the owner (the pieces added for the group
+labels, the plates' scale and the coloured levels on 2026-12-22).
 
 ### Added
 
