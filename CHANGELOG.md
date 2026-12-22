@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The CurseForge description is ready to paste for `1.0.0`** (`docs/curseforge.md`): the structure of the owner's live page (title
+  line, Ko-fi badge, footer, two lines marking where the uploaded header and tour stay), with every function that exists today and
+  the limits and *not verified in the game* kept true. Documentation only.
+
 ## [1.0.0] - 2026-12-22
 
 ### What you get

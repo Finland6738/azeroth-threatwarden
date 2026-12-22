@@ -30,6 +30,9 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
+> **2026-12-22:** the description below is rewritten for `v1.0.0` in the structure of the live page (which still shows the
+> `v0.18.0` text), ready to paste.
+
 > **2026-12-22:** the latest release is now `v1.0.0`: every function is on, by the owner's decision, before the in-game
 > checks; the *Pull in* time per mob, the count of hostile nameplates before a pull (off until you turn it on) and the Coach's
 > *may flee* tip (silent until a probe gives the number of a humanoid creature) come with it; not tried in the game. The
@@ -108,138 +111,138 @@ the game.
 
 ## Description
 
-*Copy from here to the end of the section.*
+The text for `v1.0.0`, ready to paste in CurseForge's editor (Markdown): copy everything inside the box. It keeps the structure the
+owner put on the live page (the title line, the Ko-fi badge, the footer). The two lines in brackets mark where the header image and
+the animated tour already uploaded on the page stay: keep those images there and delete the two lines. Everything it lists is
+tested offline only; the *Version 1.0.0* box and *What is verified* say so, and change only after the in-game checks.
 
-**Know your threat. Understand your mistakes. Prevent aggro loss.**
+````markdown
+# Know your threat. Understand your mistakes. Prevent aggro loss.
 
-Azeroth Threatwarden is a threat meter and threat monitor addon for **WoW Forever** (`## Interface: 16001`), with a
-threat coach, an aggro warning, a combat report, a combat replay, threat analytics with export, a Dungeon Focus for the
-other mobs of a pull, role profiles and a heatmap. It is an independent addon, for players who want an Omen alternative
-that says what it knows and what it does not.
+[![Support me on Ko-fi](https://storage.ko-fi.com/cdn/kofi3.png)](https://ko-fi.com/finland6738)
 
-> **Not yet verified in the game.** It has been tested only offline, with a simulated client. The check
-> of which data WoW Forever gives an addon has not been run, and no in-game checklist has been completed. The game may
-> hide threat values from addons in some situations: the addon then shows only the threat state, or says *Unknown*. It
-> does not guess. Everything listed below is what the addon is built to do, not what has been seen working in the game.
+*(image: header — keep the header image already uploaded on this page)*
 
-### What is in version 1.0.0
+**Azeroth Threatwarden** is a threat monitor, threat coach and combat analysis addon for **WoW Forever** (`## Interface: 16001`). It shows who has threat on your enemies, warns you before you pull aggro, gives you its own enemy nameplates and lets you replay a fight afterwards. It is an independent addon, for players who want an Omen alternative that says what it knows and what it does not.
 
-| Feature | What it is built to do | What depends on the game |
-|---|---|---|
-| **Threat monitor** | The group's threat on the enemy you target: tank, percentage, margin, trend and a state (Safe, Warning, Danger, Unknown) | Whether the numbers, or even the state, can be read |
-| **Aggro warnings** | Alerts in the addon's window when a risk begins, with a cooldown, an optional sound and a quick mute. Defaults: Warning at 82 %, Danger at 91 % | Readable data; whether the default thresholds suit the game |
-| **Threat coach** | Short advice for your role, with its reason and confidence. No class rotations | Readable data and group roles |
-| **Combat report** | Fights in a group or instance are recorded on your computer: duration, time in Warning and Danger, tank changes, aggro losses, deaths, alerts, data quality. It never claims to know why | What the monitor could read |
-| **Timeline and combat replay** | A chart of a recorded fight with its events; play, pause, seek, step. Estimates and gaps look different from detected readings | What was recorded |
-| **Threat analytics** | Numbers per fight with their category and a comparison against the same enemy; *Insufficient data* when there is too little. No player rankings | What was recorded |
-| **Export** | A fight, events, readings or a comparison as text or CSV in a box you copy yourself; group names can be replaced. No file is written, nothing is sent | What was recorded |
-| **Dungeon Focus** | In a pull with several mobs, the ones your group risks losing; a click makes the monitor follow one, without changing your game target. Alerts about other mobs are optional and off by default | Which mobs an addon may read: possibly only focus and bosses, or only your target. Mobs nobody targets need enemy nameplates |
-| **Role profiles** | Tank, Healer and Damage settings that follow your group role or your choice; never changed in combat | Whether the group role can be read; without it the profile stays |
-| **Heatmap** | A light tint on monitor rows by state. Optional marks over the game's party and raid frames, **off by default**, drawn on top without changing them | Whether those frames can be read and whether the game objects to it. **Not tried in the game**: turn the marks off if the game reports a blocked action |
-| **Accessibility** | Two colour-blind friendly palettes (checked by computer simulation only); marks as icons and words, words only or icons only; a state is always an icon and a word | How they look in the real client |
-| **Comfortable window** | The monitor window grows with its rows; a notice at the end of a recorded fight; a menu on the minimap button (right click) and a *Last fight* button open the report and replay without commands | How it behaves with the real fonts, scales and raid sizes |
-| **Zero-clutter** | New in 0.9.0: the window can open with combat only; a minimal combat view; the pull bar and the Coach strip step aside where your group or role does not need them; an eye button or `/atw view` brings everything back | Whether the group, the role and other mobs can be read |
-| **Why did we lose aggro?** | New in 0.10.0: after a fight, a card for each time a non-tank took the enemy, with what was recorded and a link to the replay. It never claims to know the cause | Whether the monitor sees every change of holder; a tank role in the group |
-| **Pull in** | New in 1.0.0: in the Dungeon Focus, a prediction of when another player may take each mob if the trend continues, up to 10 seconds; the pull bar adds it to its warning | Whether the game gives the threat numbers of mobs other than your target; in a dungeon they may be secret. **Not tried in the game** |
-| **Before a pull** | New in 1.0.0, off until you turn it on: out of combat, in a group or an instance, how many enemy nameplates are not in combat, as a hypothesis | Whether the game answers about enemy nameplates out of combat. Zero counted is not a guarantee |
-| **Mob and Settings windows** | New in 0.11.0: the mobs of a pull in a window of their own (off by default); a gear button opens the Settings in their own window | How they look with the real fonts and screens |
-| **Role signals** | New in 0.12.0: tips in the Coach for your role (another mob may change hands, ease off healing, your threat probably dropped), a *Signals* card in Settings and a *Percentage drops* line in the report. Hypotheses are marked as such; never an alert | Whether the game gives threat values in instances; whether the tips help or distract |
-| **Plateswarden** | The addon's own enemy nameplates, with your threat, the holder and a short advice on each; a separate module you can untick | Which mobs and values can be read; stays off with another nameplate addon |
-| **Class and tactical advice** | The Coach can name a threat ability your character knows, or say *Interrupt*, *Control it*, *Weaken it* | Whether the spell book and casts can be read; the ability table has not been checked on WoW Forever |
-| **Call icons** | A mob a non-tank took from the tank gets an icon and a name to call in voice chat, the same for everyone with the addon, with no message between players | Whether a mob's identity can be read; needs a known tank and the Plateswarden plates |
-| **Pet tips** | New in 0.21.0: the Coach can say *A mob is on your pet* and, as a hypothesis, *Your pet may have pulled on its own* | Whether the pet's mode and combat can be read |
-| **May flee** | In 1.0.0 but **silent**: the Coach's hypothesis that a humanoid mob with little health left may run for help waits for the number the game uses for a humanoid creature, which the addon does not guess | That number (a probe check), and whether enemy health can be read in a dungeon |
-| **Vigilwarden** | New in 0.21.0, a separate module you can untick: a greyed-out setting says why; your threat next to the pointer and a taskbar flash on critical alerts (both off at first) | Whether your threat on the pointed enemy can be read and the game icon can flash |
-| **Enemies near their aggro radius** | New in 0.21.0, off at first: out of combat, a small panel with a distance band (only a band, from the game's range answers) and an estimated aggro radius for hostile enemies with a nameplate; a mark on one nameplate, a stricter guard while you are away, one line for a ghost, and a click on a row to target by name | Whether the game answers range questions on enemy nameplates, and whether the estimated radius matches the server. It never says an enemy will not attack |
-| **Enemy behind the camera** | New in 0.22.0, off at first: out of combat, an arc when an enemy near its estimated aggro radius is behind the camera, as a hypothesis; it needs the panel above | Whether the game says that a nameplate is behind the camera. No arc is not a guarantee |
-| **Distance of group members** | New in 0.22.0, off at first: a distance band or *?* on the game's party and raid frames, for healers and tanks; in the power bar by default, or below the frame or top right (your choice, from 0.24.0) | Whether the game answers about group members' range or position, and whether it objects to a label on its frames. **Not tried in the game** |
-| **Features page** | New in 0.23.0, 40 switches since 0.24.0: one on/off switch for each function; what you turn off draws and listens to nothing, and nothing saved is deleted | How the page looks and behaves in the real client |
-| **Crowd control announcement** | New in 0.23.0, **off until you turn it on**: one message in your party or raid chat for each crowd control you suffer, which other players read | Whether the game tells an addon about the crowd control and lets it write in chat. **Not tried in the game** |
-| **Ground pool alert** | New in 0.23.0, off until you turn it on: a *MOVE!* window when hits of one magic school follow one another closely. A guess, with no sound | Whether the game gives the school of a hit. It does not say where a hit comes from |
-| **What's new window** | New in 0.24.0: after an update, once for each version, in a quiet moment and never in combat, a card tells you what changed, with a button on the Info page to read it again and a switch in the Features page; in all 25 languages, in a folder of its own that loads only when there is something to show | Whether the game loads the folder on demand and how the window looks in the real client. **Not tried in the game** |
-| **Languages** | 25 languages, listed below | Which fonts the game client has; nothing seen in the game |
+> **Version 1.0.0: every function is in, but the in-game tests have not been done yet.** It has been tested only offline, with a simulated client; the checks in the game come after this release. WoW Forever may hide some data from addons: the addon then shows only the threat state, or says *Unknown*. It does not guess.
 
-### Languages
+*(image: tour gif — keep the animated tour already uploaded on this page)*
 
-English, Italiano, Deutsch, Français, Español, Português, Русский, Українська, Ελληνικά, Tiếng Việt,
-Bahasa Indonesia, 简体中文, 繁體中文, 한국어, 日本語, Polski, Čeština, Română, Magyar, Türkçe, Nederlands, Svenska, Dansk,
-Norsk bokmål, Suomi.
+## Features (version 1.0.0)
 
-**All but English and Italian are machine-translated** (by an AI) and not yet read by a native speaker: **corrections
-are welcome** ([how to correct a language](https://github.com/Finland6738/azeroth-threatwarden/wiki/Translating)). Thai,
-Hebrew, Arabic and Hindi are left out: the game draws text left to right without joining or reordering letters, so
-they would come out reversed or broken. No language has been seen in the game yet.
+### During the fight
 
-### Limits
+- **Threat monitor**: the group's threat on your enemy, with the tank, percentage, margin, trend and a clear state: *Safe*, *Warning*, *Danger* or *Unknown*.
+- **Aggro warnings**: alerts when a risk begins, with a cooldown, an optional sound and a quick mute. Defaults: Warning at 82 %, Danger at 91 %.
+- **Dungeon Focus**: in a pull with several mobs, the ones your group risks losing, also in a window of their own. A click makes the monitor follow one, without changing your game target.
+- **Pull in** (new in 1.0.0): in the Dungeon Focus, a prediction of when another player may take each mob if the trend continues, up to 10 seconds.
+- **Before a pull** (new in 1.0.0, off until you turn it on): out of combat, in a group or an instance, how many enemy nameplates are not in combat. A hypothesis: zero counted is not a guarantee.
+- **The last fight stays**: when a fight ends, the windows keep its last readings, marked *Last fight*, until the next one starts.
+- **Zero-clutter**: a minimal combat view that opens with combat if you want and hides what your role or group does not need. One click brings everything back.
 
-- Only WoW Forever. No support is claimed for any other version of the game.
-- The monitor follows one enemy: yours, a friend's target, or the one you pick in the Dungeon Focus. Other mobs are
-  only shown, never recorded.
-- Values come from what the game gives an addon. When it gives none, you see *state only*, *Not available*,
-  *Insufficient data* or *Unknown*. The combat log is not read.
-- Predictions say *may*; they are estimates. Thresholds and reading rate are provisional defaults.
-- A recording stores what the monitor saw; nothing is filled in afterwards. The oldest are removed at the limits (25
-  recordings or about 2 MB by default). A long one takes a moment to appear.
-- The replay and the comparison pause during combat. A very long fight does not fit in one export of its readings; the
-  box says how many rows were left out.
-- Profiles do not guess your role from your specialization and never change in combat.
-- Raid frame marks hide if the group changes during a fight; other addons' raid frames get none.
+### Plateswarden: enemy nameplates
+
+- The addon's own **enemy nameplates**: health, name, level coloured by difficulty as in WoW (purple from 7 levels above), classification, raid marker, target and cast bar, at a size from 50 % to 200 %.
+- **Your threat on every plate**, with a state badge and who holds the mob.
+- **A short advice on every plate** in Warning or Danger, such as *Ease off* or *Take it back*.
+- **Call icons**: a mob that a non-tank took from the tank gets an icon and a name to call in voice chat, such as *"kill the Flame"*. Players with Threatwarden see the same icon, with no messages between them.
+- It is a separate module: untick it in the AddOns list, or type `/atw pw off`, to keep the game's plates.
+
+### Threat Coach
+
+- **Advice for your role**, with its reason and how confident it is. No class rotations.
+- **Advice for your class**: it can name a threat ability your character actually knows, with its cooldown.
+- **Tactical advice**: *Interrupt*, *Control it* or *Weaken it*, when you know an ability that fits.
+- **Role signals** for tanks, healers and damage dealers, and **pet tips**: *A mob is on your pet* and, as a hypothesis, *Your pet may have pulled on its own*.
+- **May flee** (in 1.0.0, but silent for now): a humanoid mob with little health left may run for help. It needs a check in the game first, and stays quiet until then.
+
+### Vigilwarden: comforts
+
+A second module you can untick. Most of its parts are off until you turn them on.
+
+- **Disabled settings explain why**, your **threat next to the mouse pointer**, and the **game icon flashes** on a critical alert.
+- **Enemies near their aggro radius**: out of combat, a small panel with a distance band and an estimated aggro radius for nearby hostile enemies; a mark on one nameplate, a stricter guard while you are away, and a click on a row to target the mob.
+- **Enemy behind the camera**: an arc when such an enemy is behind your camera, as a hypothesis.
+- **Distance of group members**: a distance band on the game's party and raid frames, for healers and tanks; in the power bar, below the frame or top right.
+- **Damage under your feet**: a *MOVE!* window when hits of one magic school follow one another closely. A guess, with no sound.
+
+### After the fight
+
+- **Combat report**: duration, time in Warning and Danger, tank changes, aggro losses, deaths, alerts and data quality.
+- **Why did we lose aggro?**: a card for each time a non-tank took the enemy, with what was recorded and a link to the replay. It never claims to know the cause.
+- **Timeline and combat replay**: play, pause, seek and step through a recorded fight. Estimates and gaps look different from detected readings.
+- **Threat analytics and export**: compare fights against the same enemy and copy them as text or CSV, with group names replaced if you wish. No player rankings.
+
+### Made your way
+
+- **A switch for every function**: the *Features* page of Settings turns each of the 40 functions on or off. What is off draws and listens to nothing, and nothing you saved is deleted.
+- **What's new**: after an update, once and in a quiet moment (never in combat), a small window tells you what changed. A button on the Info page opens it again; a switch turns it off.
+- **Crowd control announcement** (off until you turn it on): one chat message to your group each time you are crowd controlled. Other players read it.
+- **Role profiles** (Tank, Healer, Damage) that can follow your group role.
+- **Heatmap** tint on monitor rows, and optional marks on the game's party and raid frames (off by default).
+- **Accessibility**: colour-blind friendly palettes, and states shown with icons and words, not colour alone.
+- **25 languages**: English, Italiano, Deutsch, Français, Español, Português, Русский, Українська, Ελληνικά, Tiếng Việt, Bahasa Indonesia, 简体中文, 繁體中文, 한국어, 日本語, Polski, Čeština, Română, Magyar, Türkçe, Nederlands, Svenska, Dansk, Norsk bokmål, Suomi. All but English and Italian are machine-translated: corrections are welcome.
+
+## Honest by design
+
+Every value is **detected, calculated, estimated, predicted or a hypothesis**, and the addon says which. What cannot be known is shown as unknown, never invented. Advice says *you can*, never *this will*.
+
+## Limits
+
+- **WoW Forever only.** No support is claimed for any other version of the game.
+- The monitor follows one enemy at a time. Other mobs are shown but not recorded, and what can be read about them depends on the game. *Pull in* needs the threat numbers of mobs other than your target, which the game may keep secret in a dungeon.
+- Advice on the plates, tactical advice and call icons need the Plateswarden nameplates. Call icons also need a known tank.
+- The class ability table comes from Classic Era and has not been checked class by class on WoW Forever.
+- Vigilwarden's aggro radius is an estimate from the classic formula; its distance bands depend on what the game answers about enemy nameplates.
+- A recording stores only what the monitor saw. The oldest are removed at the limit (25 recordings or about 2 MB by default).
+- Plateswarden stays off if Plater, ThreatPlates, TidyPlates, Kui_Nameplates, NeatPlates or ElvUI is loaded.
 - Performance in party and raid has not been measured in the game.
-- Use together with other addons has not been tried.
 
-More: [Limits and Compatibility](https://github.com/Finland6738/azeroth-threatwarden/wiki/Limits-and-Compatibility).
+## Not verified in the game
 
-### Not verified in the game
+Which threat data WoW Forever gives an addon (the API check has not been run); the default thresholds (82 % and 91 %), set from play experience and not measured; *Pull in*, the count before a pull and the *may flee* tip; Vigilwarden's distance bands and aggro radius; the crowd control announcement and the pool alert; the What's new window; performance; the assumptions of the simulated client (threat computation, secret values, raid frames); whether the raid frame marks cause blocked actions.
 
-The answers to the questions of the API check (whether threat values can be read, how pulling aggro is computed, which
-units and mobs answer, events, group roles, restrictions, what survives a reload); the default thresholds (82 % and
-91 %), set from play experience and not measured; performance; the assumptions of the simulated client (threat
-computation, secret values, raid frames); whether the raid frame marks cause blocked actions.
+## What is verified
 
-### What is verified
-
-*Offline* means automated tests with a simulated client.
-
-| Item | Offline | Real game |
+| Area | Offline tests | Real game |
 |---|---|---|
-| Target client identified and documented | from the game's API list only | **not yet** |
-| API probe completed | tool written | **not run** |
-| Game functions used, checked on the client | checked against the API list | **not yet** |
-| Threat monitor in real conditions | yes | **not yet** |
-| Unknown and insufficient data handled | yes | **not yet** |
-| Alerts configurable and unobtrusive | yes | **not yet** |
-| No Lua errors | yes | **not yet** |
-| Performance in party and raid | estimates only | **not yet** |
-| Saved data versioned and migrated | yes | **not yet** |
-| Settings survive reload and logout | simulated | **not yet** |
-| Coach, recording, report, timeline, replay, analytics, export | yes | **not yet** |
-| Dungeon Focus, profiles, heatmap, raid frame marks | yes | **not yet** |
-| Accessibility, window comfort | yes | **not yet** |
-| Plateswarden, class and tactical advice, call icons | yes | **not yet** |
-| Vigilwarden, distance bands, behind the camera, group distance, the pet tips, the pool alert | yes | **not yet** |
-| The *Features* page, the crowd control announcement | yes | **not yet** |
-| The 25 languages and their fonts | yes | **not yet** |
+| All features listed above | Yes, with a simulated client | **Not yet** |
+| Which data WoW Forever gives an addon | No | **Not yet** |
+| Pull in, the count before a pull, may flee | Simulated | **Not yet** |
+| Same call icon on two players' screens | Simulated | **Not yet** |
+| The 25 languages and their fonts | Yes | **Not yet** |
+| Performance in party and raid | Estimates only | **Not yet** |
 
-### Privacy
+## Privacy
 
-No network, no addon messages, no telemetry, and nothing posted in chat. One exception, **off until you turn it on**: a
-single chat message to your group each time you are crowd controlled, which other players read. Recordings keep the names of your
-group members so the report can show them; they stay in your saved variables and you can delete them. An export can
-hold those names: it leaves the game only if you copy it.
+No network, no addon messages, no telemetry, and nothing posted in chat. One exception, **off until you turn it on**: a single chat message to your group each time you are crowd controlled, which other players read. Recordings keep the names of your group members so the report can show them; they stay in your saved variables and you can delete them. An export can hold those names: it leaves the game only if you copy it.
 
-### Commands
+## Commands
 
-`/atw` shows or hides the window, `/atw reports` the reports, `/atw replay` the replay, `/atw focus` the Dungeon Focus,
-`/atw profile` the role profile, `/atw view` the hidden parts, `/atw vw` Vigilwarden, `/atw settings` the settings, `/atw mute` mutes alerts, `/atw demo` plays an invented
-fight, `/atw help` lists everything.
+| Command | What it does |
+|---|---|
+| `/atw` | Show or hide the window |
+| `/atw settings` | Open the settings |
+| `/atw focus` | Open the Dungeon Focus |
+| `/atw pw` | Turn Plateswarden on or off |
+| `/atw vw` | Turn Vigilwarden on or off |
+| `/atw reports` | Open the combat reports |
+| `/atw replay` | Replay the latest fight |
+| `/atw profile` | Show or choose the role profile |
+| `/atw view` | Show what zero-clutter has hidden |
+| `/atw mute` | Mute the alerts |
+| `/atw demo` | Play an invented fight |
+| `/atw help` | List all commands |
 
-### Feedback and source
+## Feedback and source
 
-Source code, manual and issues: <https://github.com/Finland6738/azeroth-threatwarden>. Please never paste other
-players' names.
+Source code, manual and issues: <https://github.com/Finland6738/azeroth-threatwarden>. When you report a problem, please never paste other players' names.
 
-GNU GPL v3.0. Created and designed by Finland. Made with the Italian guild NEBULA. World of Warcraft is a trademark of
-Blizzard Entertainment, Inc.; this is an independent fan project, not affiliated with or endorsed by Blizzard.
+---
+
+GNU GPL v3.0. Created and designed by Finland. Made with the Italian guild NEBULA. World of Warcraft is a trademark of Blizzard Entertainment, Inc.; this is an independent fan project, not affiliated with or endorsed by Blizzard.
+````
 
 ## Categories and keywords
 
