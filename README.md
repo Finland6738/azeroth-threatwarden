@@ -345,7 +345,7 @@ shared call icons need no messages: each player's addon derives the same icon fr
 
 ### Testing
 
-The game cannot run in CI, so the addon runs on a simulated one
+The game cannot run in a test, so the addon runs on a simulated one
 ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)):
 
 - **4,744 offline tests** in the quick suite (109 files, all passing on `main`), plus 14 files of long scenarios, run
@@ -355,12 +355,12 @@ The game cannot run in CI, so the addon runs on a simulated one
 - **Scripted fights** (`Tests/lib/fight.lua`) describe who has how much threat and when, the tank's death, a mob that
   vanishes or changes GUID.
 - **Long scenarios** (`Tests/long/`, 14 files) run hours of combat ticks in a 40-player raid, recording with the store at
-  its limits, replay, export and a `/reload`, and enforce the performance budgets below. On GitHub they ran on
-  every change to the pipeline and every Monday (suspended for now).
-- **Checks before merging.** Every pull request must pass the *Tests* checks (documentation, links and privacy scan, the probe addon, the
+  its limits, replay, export and a `/reload`, and enforce the performance budgets below. They run
+  by hand.
+- **Checks before merging.** Every change must pass the checks (documentation, links and privacy scan, the probe addon, the
   release package contents, and the test suite) and the *Docs rule*, which refuses a code change without a changelog
-  entry and documentation. Third-party actions are pinned to commit SHAs. Since 2026-12-13 the check workflows on
-  GitHub are suspended and these checks run on the maintainer's PC before every merge.
+  entry and documentation. They run on the maintainer's PC before every merge; no GitHub workflow runs them. Third-party actions of the
+  release and wiki workflows are pinned to commit SHAs.
 
 ### Performance budgets
 

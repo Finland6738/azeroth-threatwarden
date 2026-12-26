@@ -4,11 +4,11 @@ A PR that changes the addon (the AzerothThreatwarden/ folder, or any AzerothThre
 change CHANGELOG.md and at least one documentation file, unless it carries the label `no-docs-needed` (pure refactors,
 tests only).
 
-Used by .github/workflows/docs-check.yml; the rule itself is plain Python so the tests can exercise it.
+Used by tools/ship_step.py on the files of the squashed commit; the rule is plain Python so that check_docs.py can try it.
 
 Usage:
   python tools/check_pr_docs.py --files changed.txt [--labels labels.txt]
-  changed.txt: one changed path per line (as given by the GitHub API, forward slashes);
+  changed.txt: one changed path per line (forward slashes);
   labels.txt:  one label name per line.
 Exit code 0 = rule satisfied (or not applicable), 1 = something to update.
 """
@@ -55,8 +55,8 @@ def evaluate(files, labels):
     lines += ["",
               "Every step or fix PR updates CHANGELOG, the affected docs and the affected wiki pages in docs/wiki/ "
               "in the same PR (see CONTRIBUTING.md, section 5).",
-              f"If this PR is a pure refactor or tests only and nothing needs documenting, add the label "
-              f"`{SKIP_LABEL}` to the PR: the check runs again by itself."]
+              f"If this PR is a pure refactor or tests only and nothing needs documenting, run this "
+              f"script with --labels and a file that holds `{SKIP_LABEL}`, and say so in the PR."]
     return False, "\n".join(lines)
 
 

@@ -160,7 +160,7 @@ version; on this one:
 
 The twelve items of [SPEC-08 §5](../specs/SPEC-08-quality-probe-release.md#5-definition-of-done-dellmvp-fonte-18). An
 item is **closed** only when **all** its proofs are done. *Offline* is the state of the automated tests (green in the local run
-for the released commit; the GitHub check workflows are suspended); the rest is yours.
+for the released commit; the GitHub check workflows are removed); the rest is yours.
 
 | # | Item | Offline | What closes it in the game | Result | Closed? |
 |---|---|---|---|---|---|

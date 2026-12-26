@@ -32,3 +32,9 @@ machines.
 
 Points 1, 2, 3 and 5 are suspended by the owner: those workflows are disabled on GitHub. What replaces them and how to
 resume is in [ADR 0006](0006-git-flow-and-automated-shipping.md).
+
+## Update (2026-12-26)
+
+The owner removed the workflows of points 1, 2, 3 and 5, and with them the required status checks of point 6. The docs rule stays, as a local
+check of `tools/ship_step.py`; the sign-off of outside commits is looked at by hand. Point 4 and the release workflow do not
+change. What is lost is in [ADR 0006](0006-git-flow-and-automated-shipping.md).

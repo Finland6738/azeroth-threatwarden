@@ -749,7 +749,7 @@ il test dei contrasti.
   `Libs/`, `Locales/` o `Media/` sua, chiavi, colori e media controllati con quelli del core), `tools/install_addon.py`
   (le due cartelle), `Tests/run_tests.py` e `Tests/lib/harness.lua` (il modulo dopo l'`ADDON_LOADED` del core, con il
   suo nome e la sua tabella privata; `Mock.addons = { [cartella] = false }` lo toglie, anche attraverso `/reload`),
-  `Tests/new_locale.py` (copia anche il modulo), il percorso nel workflow *Long tests*.
+  `Tests/new_locale.py` (copia anche il modulo), il percorso nel workflow *Long tests* (tolto il 2026-12-26).
 - **Test**: `test_plates_module.lua` (l'aggancio, il rifiuto di un secondo aggancio, di una cartella sconosciuta e di
   un'altra versione, nessuna globale nuova, il core senza modulo che non tocca nulla e serve il `preaggro`, `/atw pw`
   nelle due lingue, acceso e spento senza `/reload`); `test_init.lua` (l'ordine dei file), `test_api_boundary.lua` (i

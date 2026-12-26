@@ -5,6 +5,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The offline tests run on several cores** ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)): `Tests/run_tests.py`
+  gives each test file a process and a Lua state of its own, by default as many at a time as the cores less one, at a low priority
+  (`--jobs N`; `--jobs 1` is the single process of before). The same tests with the same results and no limit changed: 16 minutes instead of 41
+  for the short suite on a free 4-core computer; on a busy one the low priority makes it wait. The memory after loading is now the same whatever ran
+  before (5 206 KB; it was 5 227 when the test ran first).
+  A process that crashes or says nothing fails the run and names its file, which a new test checks. Development only, nothing changes in the
+  addon.
+
+### Removed
+
+- **The check workflows on GitHub** (`ci.yml`, `long-tests.yml`, `docs-check.yml`, `dco.yml`), suspended since 2026-12-13, by the owner's
+  decision ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)). `tools/ship_step.py` no longer waits for them: the local checks,
+  the short suite and the docs rule included, are the only gate. Lost with them: nobody checks an outside pull request automatically, and
+  the long tests run only by hand. The release and wiki workflows do not change.
+
 ## [1.1.0] - 2026-12-26
 
 ### What you get

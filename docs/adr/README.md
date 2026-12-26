@@ -32,7 +32,7 @@ detailed design is in the [specification](../specs/README.md) (Italian); how the
 | [0005](0005-embedded-ace3-savedvariables-and-schema-versions.md) | Embedded Ace3, SavedVariables and schema versions | accepted (updated in M1.1: the embedded libraries; in M4.1: the recordings; in M9.2: a new enum value is a new schema; in M12.2: new keys alone are not) |
 | [0006](0006-git-flow-and-automated-shipping.md) | Git flow and automated shipping of milestone steps | accepted |
 | [0007](0007-github-wiki-generated-from-docs-wiki.md) | The GitHub wiki: a user manual generated from `docs/wiki/` | accepted |
-| [0008](0008-automatic-rules-ci-docs-rule-wiki-sync.md) | Automatic rules: CI, a docs rule and the wiki sync | accepted |
+| [0008](0008-automatic-rules-ci-docs-rule-wiki-sync.md) | Automatic rules: CI, a docs rule and the wiki sync | accepted (CI removed 2026-12-26) |
 | [0009](0009-interface-and-documentation-languages.md) | A multilingual interface (English by default, Italian); documentation languages | accepted (updated in M1.1: own language tables instead of AceLocale; point 4 amended by 0028: the wiki is in English only; points 1 and 2 amended by 0029: a font per script, machine translations marked; point 4 amended again by 0030: the README is in English only) |
 | [0010](0010-offline-tests-with-lupa-and-a-mock-client.md) | Offline tests with lupa and a mock client; long tests apart | accepted |
 | [0011](0011-license-gpl-3.md) | Licence: GNU GPL v3.0 for code and documentation | accepted |

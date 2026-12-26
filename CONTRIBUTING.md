@@ -59,6 +59,7 @@ python -m pip install --user lupa==2.8       # once
 python -X utf8 Tests/run_tests.py            # the quick tests
 python -X utf8 Tests/run_tests.py --long     # the quick tests and the long scenarios of Tests/long/
 python -X utf8 Tests/run_tests.py locale -v  # only the tests whose "file > group > test" name holds the text
+python -X utf8 Tests/run_tests.py --jobs 1   # one process instead of one for each core but one
 ```
 
 `check_docs.py` checks relative links, the wiki sidebar and wiki links (no `-it` page, no `[[Text|Page]]` inside a table), the ADR index, personal data (emails
@@ -84,8 +85,8 @@ Run them without `-I` when lupa is installed with `--user`: isolated mode hides 
   *Docs rule* check enforces it for changes to the addon ([ADR 0008](docs/adr/0008-automatic-rules-ci-docs-rule-wiki-sync.md)).
 - The wiki is **never edited on GitHub**: it is published from `docs/wiki/` after every merge
   ([ADR 0007](docs/adr/0007-github-wiki-generated-from-docs-wiki.md)).
-- A pull request reaches `main` as one squashed commit when `Tests` and `Docs rule` are green (both are suspended since
-  2026-12-13, so the maintainer runs the same checks locally); the maintainer's steps
+- A pull request reaches `main` as one squashed commit when the checks above and the *Docs rule* are green on
+  the maintainer's computer: no GitHub workflow runs them, so please run them before you open one; the maintainer's steps
   are shipped with `tools/ship_step.py` ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)).
 - A pull request that fixes an issue says `Closes #N`.
 

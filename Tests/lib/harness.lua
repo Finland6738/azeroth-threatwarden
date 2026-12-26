@@ -1,6 +1,6 @@
 -- Adapted from Azeroth Accord (Tests/lib/harness.lua), same owner, GPL-3.0 (ADR 0012).
 -- The Lua side of the offline test harness (ADR 0010). Tests/run_tests.py loads this chunk with a config table and
--- calls H.run().
+-- calls H.countTests(i) and H.runFile(i).
 --
 -- Two Lua "worlds" live in one Lua 5.1 state (lupa.lua51):
 --   * the harness (this file, the assertion library, the test files' own helpers) runs in the real globals;
@@ -210,6 +210,15 @@ function H.boot(opts)
 	if Mock.ApplyClientFonts then Mock.ApplyClientFonts() end
 	-- Mock.world.measureMemory (a setup): the Lua state in KB before the files of the addon and its libraries load, and
 	-- after the login (Mock.memory, through /reload too).
+	-- Never on the first client of a Lua state: the harness's own lists of a client (the paths of the loaded files, the
+	-- globals before the addon) live until the next client loads its modules (H.loadModule holds them), so from the second client on
+	-- they weigh on both measures, while the first would count them, about 20 KB, as the addon's. So the same boot
+	-- runs once before, uncounted, and the number is the same whatever ran before this test.
+	if Mock.world.measureMemory and not H.booted then
+		H.booted = true
+		H.boot(opts)
+		return H.boot(opts)
+	end
 	if Mock.world.measureMemory then Mock.memory = { before = H.memoryKB() } end
 
 	Mock.loadedFiles = {}
@@ -346,6 +355,7 @@ function H.boot(opts)
 	Mock.Fire("PLAYER_LOGIN")
 	Mock.Fire("PLAYER_ENTERING_WORLD", not opts.isReload, opts.isReload == true)
 	if Mock.memory then Mock.memory.loaded = H.memoryKB() end
+	H.booted = true
 end
 
 -- Logout: PLAYER_LOGOUT, then the SavedVariables the TOC declares, as the client would write them. Mock.savedText keeps
@@ -404,7 +414,7 @@ T.readFile = function(path)
 	return nil
 end
 
--- true when the long scenarios run too (run_tests.py --long, or AZTW_LONG=1; the "Long tests" workflow).
+-- true when the long scenarios run too (run_tests.py --long, or AZTW_LONG=1).
 T.long = cfg.long == true
 
 local currentSetups = {}
@@ -521,7 +531,6 @@ local function walk(node, path, setups, fileName, totals)
 		elseif matchesFilter(fileName .. " > " .. childPath) then
 			if totals.header ~= fileName then
 				totals.header = fileName
-				totals.files = totals.files + 1
 				cfg.log(fileName .. "\n")
 			end
 			runTest(childPath, own, child.fn, totals)
@@ -529,24 +538,46 @@ local function walk(node, path, setups, fileName, totals)
 	end
 end
 
--- Runs every test file; returns passed, failed, files.
-function H.run()
-	local totals = { passed = 0, failed = 0, files = 0 }
-	for _, file in ipairs(cfg.testFiles) do
-		local root = T._reset()
-		local ok, err = pcall(function() loadChunk(file.path, file.name, testEnv)() end)
-		if not ok then
-			totals.failed = totals.failed + 1
-			totals.files = totals.files + 1
-			cfg.log(file.name .. "\n  FAIL  (could not load the file)\n          " .. tostring(err) .. "\n")
-		else
-			walk(root, "", {}, file.name, totals)
+local function loadTests(file)
+	local root = T._reset()
+	local ok, err = pcall(function() loadChunk(file.path, file.name, testEnv)() end)
+	return ok and root, err
+end
+
+-- How many tests of the file `index` (in cfg.testFiles) match the filter, without running them; nil when it does not
+-- load (H.runFile says why).
+function H.countTests(index)
+	local file = cfg.testFiles[index]
+	local root = loadTests(file)
+	if not root then return nil end
+	local function count(node, path)
+		local n = 0
+		for _, child in ipairs(node.children) do
+			local childPath = path
+			if child.name ~= "" then childPath = (path ~= "" and path .. " > " or "") .. child.name end
+			if child.kind == "group" then
+				n = n + count(child, childPath)
+			elseif matchesFilter(file.name .. " > " .. childPath) then
+				n = n + 1
+			end
 		end
+		return n
 	end
-	if totals.passed + totals.failed == 0 then
-		cfg.log(cfg.filter ~= "" and ("No test matches '" .. cfg.filter .. "'.\n") or "No tests found.\n")
+	return count(root, "")
+end
+
+-- Runs the test file `index`; returns passed, failed.
+function H.runFile(index)
+	local file = cfg.testFiles[index]
+	local totals = { passed = 0, failed = 0 }
+	local root, err = loadTests(file)
+	if root then
+		walk(root, "", {}, file.name, totals)
+	else
+		totals.failed = 1
+		cfg.log(file.name .. "\n  FAIL  (could not load the file)\n          " .. tostring(err) .. "\n")
 	end
-	return totals.passed, totals.failed, totals.files
+	return totals.passed, totals.failed
 end
 
 return H

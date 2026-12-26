@@ -6,9 +6,9 @@ Called by Tests/run_tests.py.
 """
 import os
 import shutil
-import subprocess
 import sys
-import tempfile
+
+import parallel
 
 # Two partial files written by translators ("reviewed", SPEC-08 LOC-08): one Latin, one Cyrillic.
 PARTIAL_LOCALES = {
@@ -56,22 +56,29 @@ def build(root, copy, addon):
     with open(toc, "w", encoding="utf-8", newline="") as f:
         f.write(text)
 
-def check(root, addon, api_dump):
-    """Returns the list of problems (empty: the new language needed nothing else)."""
-    with tempfile.TemporaryDirectory() as copy:
-        build(root, copy, addon)
-        env = dict(os.environ, AZTW_IN_COPY="1", AZTW_API_DUMP=api_dump, AZTW_LONG="0", PYTHONIOENCODING="utf-8")
-        commands = [("tools/check_addon.py", [os.path.join(copy, "tools", "check_addon.py")]),
-                    ("tools/check_fonts.py", [os.path.join(copy, "tools", "check_fonts.py")])]
-        commands += [(s, [os.path.join(copy, "Tests", "run_tests.py"), s]) for s in SUITES]
-        problems = []
-        for label, command in commands:
-            result = subprocess.run([sys.executable, "-X", "utf8"] + command, cwd=copy, env=env,
-                                    capture_output=True, encoding="utf-8", errors="replace")
-            if result.returncode != 0:
-                tail = (result.stdout + result.stderr).strip().splitlines()
-                failures = [line for line in tail if "FAIL" in line or ".lua:" in line]
-                problems.append(f"{label} failed in the copy:\n    " + "\n    ".join((failures or tail)[-20:]))
-            elif label == "tools/check_addon.py" and "Locales/deDE.lua:" not in result.stdout:
-                problems.append("check_addon.py gave no missing-keys warning for the partial deDE")
-        return problems
+
+def units(root, addon, api_dump, folder):
+    """Builds the copy in `folder` and returns the commands to run on it: they only read it, so they can run together."""
+    copy = os.path.join(folder, "new-language")
+    os.makedirs(copy)
+    build(root, copy, addon)
+    env = dict(os.environ, AZTW_IN_COPY="1", AZTW_API_DUMP=api_dump, AZTW_LONG="0", PYTHONIOENCODING="utf-8",
+               PYTHONDONTWRITEBYTECODE="1", AZTW_WATCH_PARENT="1")
+    commands = [("tools/check_addon.py", [os.path.join(copy, "tools", "check_addon.py")]),
+                ("tools/check_fonts.py", [os.path.join(copy, "tools", "check_fonts.py")])]
+    commands += [(s, [os.path.join(copy, "Tests", "run_tests.py"), s, "--jobs", "1"]) for s in SUITES]
+    return [parallel.Unit(label, [sys.executable, "-X", "utf8"] + command, cwd=copy, env=env,
+                          cost=100 if label in SUITES else 1) for label, command in commands]
+
+
+def problems(result):
+    """What is wrong with the result of one of the commands (nothing: the new language needed nothing else)."""
+    label = result.unit.name
+    if result.problem or result.code != 0:
+        tail = result.output.strip().splitlines()
+        failures = [line for line in tail if "FAIL" in line or ".lua:" in line]
+        return [f"{label} failed in the copy{': ' + result.problem if result.problem else ''}:\n    "
+                + "\n    ".join((failures or tail)[-20:])]
+    if label == "tools/check_addon.py" and "Locales/deDE.lua:" not in result.output:
+        return ["check_addon.py gave no missing-keys warning for the partial deDE"]
+    return []

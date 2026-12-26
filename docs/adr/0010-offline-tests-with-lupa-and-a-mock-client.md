@@ -29,3 +29,36 @@ depend on graphics.
 - Positive: fast tests in CI; the logic is proven on scripted fights with known answers.
 - Negative: a green test shows that the code agrees with our assumptions about the client, not that the client agrees:
   the M0 probe and the in-game check of each milestone stay necessary.
+
+## Update (2026-12-26): one process for each test file, several at a time
+
+The suite had grown to about 5 000 tests, each on a client built from nothing (about 0.3 s of processor), on one core: with no
+workflow that runs them ([ADR 0006](0006-git-flow-and-automated-shipping.md)) every publication waits for it on the owner's
+computer. Now:
+
+1. `Tests/run_tests.py` runs the test files on several cores, `--jobs N`, by default all but one. Every file gets a **new process and
+   a new Lua state**, not a worker that already ran other files: what a file measures (memory, allocations, instructions) cannot depend on the
+   number of jobs or on who ran before. A new process costs about 0.3 s, one test. `--jobs 1` is the run of before, every
+   file in one Lua state; so is a filter that leaves one file, with that file alone.
+2. **Silence is never a pass.** The runner loads every file first and counts its tests; a process that crashes, is killed, says nothing for an
+   hour or answers for another number of tests is a failure that names the file. `Tests/check_runner.py`, a test of the suite,
+   runs the runner on a failing, a broken and a silent file.
+3. The processes run below normal priority, so that a game stays playable; on a computer that is already full they therefore wait for the others.
+   None outlives the run: Ctrl+C stops them, and each ends by itself when its parent is gone.
+4. The part that knows nothing about this addon is `Tests/parallel.py`, for the shared kit when it exists.
+
+Measured on the owner's 4-core computer with no other suite running: **16 minutes instead of 41** for the short suite (3 jobs against 1), with the
+same 5 013 names, results and output lines. The measures of 57 of the 61 tests that take one are the same to the byte; the other four are in
+[SPEC-08 §8](../specs/SPEC-08-quality-probe-release.md).
+
+One test did depend on what ran before it: the memory after loading measured 5 227 KB when its client was the first of the Lua state and 5 206 after any
+other, also with the runner of before. The difference is two lists of the harness, not of the addon; the harness now never measures the first
+client of a state (`H.boot`), and `Tests/test_memory_order.lua` checks it.
+
+Rejected: threads (the Lua states would share one process and one crash), workers that run many files (the measures would depend on the
+distribution), `ship_step.py` skipping tests (the owner's decision, not made). No limit of a test changed.
+
+## Update (2026-12-26): no workflow runs the tests
+
+The workflows *CI* and *Long tests* are removed ([ADR 0006](0006-git-flow-and-automated-shipping.md)). The quick tests run on the maintainer's
+computer at every publication (`tools/ship_step.py`); the long ones of point 5 only when somebody starts them with `--long`.

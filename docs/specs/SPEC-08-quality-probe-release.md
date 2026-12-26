@@ -1046,6 +1046,12 @@ Com'è fatto il banco di prova (M1.3, in `Tests/`, mai nel pacchetto):
 - `run_tests.py` carica nell'ordine del TOC le librerie vere e l'addon, ogni test su un client nuovo; filtro per nome,
   `-v`, `--long` (o `AZTW_LONG=1`). Il dump delle API, se c'è, serve a rifiutare i nomi di evento inesistenti
   (`AZTW_API_DUMP`; in CI non c'è).
+- *Più processi* (dal 2026-12-26, [ADR 0010](../adr/0010-offline-tests-with-lupa-and-a-mock-client.md)): `--jobs N` file di test
+  alla volta, ognuno in un processo nuovo con il suo stato Lua; di base tutti i core meno uno, a priorità sotto il normale. `--jobs 1` li esegue
+  tutti in un solo processo e in un solo stato Lua, come prima. Partono prima i file con più test (`Tests/long/` prima di tutti); l'output di
+  ogni file resta intero e nell'ordine dei nomi, poi i cinque più lenti e la riga finale di sempre. Il runner conta prima i test di
+  ogni file: un processo che cade, viene ucciso, tace per un'ora o risponde per un altro numero di test è un **fallimento** con il nome del
+  file, mai un silenzio (`Tests/check_runner.py`, filtro `test runner`). Codici di uscita: 0, 1, 2 come prima, 130 se interrotto.
 - `lib/harness.lua` simula `/reload` e nuovo accesso: scrive e rilegge le SavedVariables dichiarate nel TOC e rifiuta
   ciò che il client non salva, valori segreti compresi; il mondo finto (tempo, unità, combattimento, threat) resta.
 - `mock/`: un file per area, ognuno con le voci del dump che imita. I valori segreti del mock sono **più severi del
@@ -1101,7 +1107,7 @@ pull:finish()    -- suona il resto
 
 ## 3. Test lunghi
 
-`Tests/run_tests.py --long` (workflow *Long tests*, scenari in `Tests/long/`): raid di 40 con molti mob per ore;
+`Tests/run_tests.py --long` (solo a mano: il workflow *Long tests* è stato tolto il 2026-12-26, [ADR 0006](../adr/0006-git-flow-and-automated-shipping.md); scenari in `Tests/long/`): raid di 40 con molti mob per ore;
 storico vicino al limite; sessioni lunghe; apertura e chiusura ripetuta del replay; misura delle allocazioni per tick.
 Ogni voce arriva con il modulo che prova.
 
@@ -1301,6 +1307,14 @@ numeri in SPEC-01 §5.1.
   tabelle di entrambe le lingue (`Core/Locale.lua`, circa 150 KB per l'italiano anche con il client in inglese: il
   cambio di lingua e i test le usano). I budget seguono la regola di M8.6, circa 1,3 volte il misurato: 5 400 / 1 600 /
   6 900 / 24 600 KB. Nessuna promessa di gioco cambia: la memoria vera resta quella di `/atw debug` (P10).
+- *Le misure e i processi* (2026-12-26): la suite breve intera con `--jobs 1` e con 3 processi dà gli stessi 5 013 nomi ed esiti; dei 61 test che
+  misurano byte, istruzioni o memoria, 57 danno gli stessi numeri. Gli altri quattro restano nei limiti e differiscono per lo stato Lua, non per
+  l'addon: `test_scanner` 3 647 e 2 919 byte in 500 scansioni e `test_threat_model` 2 912 e 2 720 in 2 000 aggiornamenti (limite 4 096), una
+  ricrescita unica dopo la raccolta (tolta la prima scansione, 0 byte); un campione su tre di `test_plate_frame` (il minimo è 0 in entrambi); la base
+  di `test_mock`. Vale il numero del processo nuovo, che si ripete uguale. **La memoria dopo il caricamento** dipendeva davvero dall'ordine: 5 227 KB se il
+  client misurato era il primo dello stato Lua, 5 206 dopo un altro, anche con il runner di prima. I 21 KB sono due elenchi del banco di
+  prova (i percorsi dei file caricati e i globali prima dell'addon), che dal secondo client pesano in entrambe le misure: ora il primo client non si
+  misura mai, il numero è **5 206 KB** in ogni ordine (`test_memory_order.lua`) e il limite resta 5 210.
 - **[da provare in gioco]** P10 e la checklist di rilascio (§10): FPS e `/atw debug` (tempo per tick misurato da
   `Scheduler`) in party e in un raid da 40, con e senza la sovrapposizione dei riquadri.
 

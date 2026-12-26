@@ -1,22 +1,19 @@
-"""Ship a finished step: one squashed commit, push, pull request, wait for CI, fast-forward main (ADR 0006).
+"""Ship a finished step: one squashed commit, push, pull request, fast-forward main (ADR 0006).
 
 The owner authorised this automation: a milestone step (or a fix) reaches main without waiting for a manual review,
-but ONLY when the local checks and the required CI checks are green. On any failure the script stops and leaves the
-pull request open, with the reason printed.
-
-While the owner keeps the check workflows disabled on GitHub (ADR 0006, update of 2026-12-13) there is nothing to wait
-for: the script sees it by itself, and the local checks are the only gate. `gh workflow enable` brings the wait back.
+but ONLY when the local checks are green. They are the only gate: the check workflows on GitHub were removed on
+2026-12-26 (ADR 0006). On any failure the script stops, with the reason printed; an open pull request stays open.
 
 Why a fast-forward and not GitHub's squash merge: GitHub writes the squash commit itself and authors it with the
 account's primary email, which is personal, and it refuses the noreply address as --author-email ("Invalid email
 address"). So the script squashes the step locally into ONE commit authored and committed by the noreply identity,
-lets CI check exactly that commit in the pull request, and then pushes the same commit to main as a fast-forward.
+opens the pull request with exactly that commit, and then pushes the same commit to main as a fast-forward.
 GitHub marks the pull request as merged because its head commit is now on main.
 
 Usage, from the repository root, on the step branch (never on main):
   python -I -X utf8 tools/ship_step.py --title "M2: threat scanner" --body-file pr.md [--commit "message"]
   --commit "message"   commit every pending change first (git add -A) with this message
-  --no-merge           stop after the pull request is open and CI is green
+  --no-merge           stop after the pull request is open
   --dry-run            print what would happen, change nothing
 
 Steps:
@@ -27,13 +24,11 @@ Steps:
   4. squashes the branch into one commit on top of origin/main, message = --title, noreply author and committer,
      and applies the docs rule (tools/check_pr_docs.py) to the files it changes;
   5. pushes the branch (--force-with-lease: the squash rewrites it) and opens the pull request (or reuses it);
-  6. waits for the CI checks of the pull request (gh pr checks --watch), unless the check workflows are disabled;
-  7. fast-forwards main to the checked commit (git push origin <sha>:main), stopping if main moved meanwhile,
+  6. fast-forwards main to the checked commit (git push origin <sha>:main), stopping if main moved meanwhile,
      deletes the branch, updates the local main and stops if the new main commit is not fully noreply.
 The wiki is published by the "Wiki sync" workflow after the push to main, not by this script.
 """
 import argparse
-import json
 import os
 import subprocess
 import sys
@@ -47,8 +42,6 @@ CO_AUTHOR = os.environ.get("AZTW_CO_AUTHOR", "Co-Authored-By: Claude Opus 5.5 <n
 NAME = "Finland6738"
 EMAIL = "200480737+Finland6738@users.noreply.github.com"
 IDENTITY = ["-c", f"user.name={NAME}", "-c", f"user.email={EMAIL}"]
-# The workflows whose jobs gate a pull request (ADR 0008).
-GATES = ("CI", "Docs rule")
 
 
 def run(cmd, check=True, capture=True, dry=False):
@@ -110,32 +103,11 @@ def open_pr(branch, title, body_file, dry):
     return out(["gh", "pr", "view", branch, "--json", "number", "--jq", ".number"])
 
 
-def ci_suspended():
-    """True only when GitHub says that every gate is disabled; any doubt means waiting as usual."""
-    try:
-        listed = json.loads(out(["gh", "workflow", "list", "--all", "--json", "name,state"]))
-        states = {w["name"]: w["state"] for w in listed}
-    except (ValueError, KeyError, TypeError):
-        return False
-    return all(states.get(name, "").startswith("disabled") for name in GATES)
-
-
-def wait_for_checks(number):
-    # checks need a few seconds to be registered after the push
-    for _ in range(12):
-        if out(["gh", "pr", "checks", number, "--json", "name", "--jq", "length"]) not in ("", "0"):
-            break
-        time.sleep(10)
-    proc = subprocess.run(["gh", "pr", "checks", number, "--watch", "--fail-fast", "--interval", "15"], cwd=ROOT)
-    if proc.returncode != 0:
-        sys.exit(f"Stopped: the CI checks of pull request #{number} are not green. The pull request stays open.")
-
-
 def fast_forward_main(branch, number, sha):
     run(["git", "fetch", "origin", "main"])
     if out(["git", "rev-parse", f"{sha}^"]) != out(["git", "rev-parse", "origin/main"]):
-        sys.exit(f"Stopped: main moved while CI was running. Run the script again on {branch}: it merges main, "
-                 f"squashes and waits for CI on the new commit. Pull request #{number} stays open.")
+        sys.exit(f"Stopped: main moved meanwhile. Run the script again on {branch}: it merges main, "
+                 f"checks and squashes again. Pull request #{number} stays open.")
     run(["git", "push", "origin", f"{sha}:refs/heads/main"])
     for _ in range(6):   # GitHub needs a moment to notice that the head commit is on main
         if out(["gh", "pr", "view", number, "--json", "state", "--jq", ".state"]) == "MERGED":
@@ -189,15 +161,10 @@ def main(argv):
     run(["git", "push", "--force-with-lease", "-u", "origin", branch], dry=dry)
     number = open_pr(branch, a.title, a.body_file, dry)
     if dry:
-        print("(dry run) would wait for CI and fast-forward main")
+        print("(dry run) would fast-forward main")
         return 0
     sha = out(["git", "rev-parse", "HEAD"])
-    if ci_suspended():
-        gate = "The check workflows are disabled on GitHub: not waiting, the local checks passed."
-    else:
-        wait_for_checks(number)
-        gate = "CI is green."
-    print(gate)
+    print("The local checks passed.")
     if a.no_merge:
         print(f"Pull request #{number} left open (--no-merge).")
         return 0

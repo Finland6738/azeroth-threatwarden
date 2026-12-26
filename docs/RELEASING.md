@@ -126,7 +126,7 @@ commented out and the repository has no `CF_API_KEY` secret, so a tag publishes 
 
 The release-preparation step of the milestone (`M<N>.R`, branch `chore/release-v0.N.0`) does this:
 
-1. Everything merged on `main`, CI green (while its workflows are suspended: the local checks green), the unfinished parts of later milestones hidden. The in-game checklist of the
+1. Everything merged on `main`, the local checks green (no workflow runs them, [ADR 0006](adr/0006-git-flow-and-automated-shipping.md)), the unfinished parts of later milestones hidden. The in-game checklist of the
    version is run when the owner can; when it was not run before the tag, the changelog section says so.
 2. **The news** (from `v0.24.0`, [SPEC-13 §5](specs/SPEC-13-whats-new-popup.md), checked by `tools/check_news.py`). The What's new
    popup tells the player about the three newest versions, so a version cannot go out without its entry. In the folder

@@ -45,3 +45,15 @@ workflows *CI*, *Long tests*, *Docs rule* and *DCO* are **disabled** on GitHub (
 - Not covered meanwhile: a clean Linux machine, and the long scenarios with the frame budgets, unless somebody runs
   `python -X utf8 Tests/run_tests.py --long`.
 - To resume: `gh workflow enable` for the four workflows; nothing else changes.
+
+## Update (2026-12-26): the check workflows are removed
+
+The owner decided that the tests no longer run on GitHub at a push or a pull request. The files `ci.yml`, `long-tests.yml` (its
+weekly run and its manual start too), `docs-check.yml` and `dco.yml` are deleted; *Release* and *Wiki sync* stay as they were.
+
+- `tools/ship_step.py` no longer asks GitHub about checks and never waits for them: point 4 now reads *runs the local checks, squashes,
+  pushes, opens the pull request, fast-forwards `main`*. All the local checks stay, the short suite and the docs rule included.
+- **What is lost.** Nobody checks a pull request from outside automatically: the maintainer runs the checks on it by hand before taking it.
+  The long tests run only when somebody runs `python -X utf8 Tests/run_tests.py --long`. No clean Linux machine tries the project, except
+  for the package checks of a release.
+- To go back, take the four files from the history (the commit before this update) and the wait in `ship_step.py` with them.

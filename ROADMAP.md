@@ -83,8 +83,8 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
    note.
 4. Run `python -I -X utf8 tools/check_docs.py` and, from M1.3, `python -X utf8 Tests/run_tests.py`.
 5. Ship: `python -I -X utf8 tools/ship_step.py --title "M<N>: <summary>" --body-file <pr.md> --commit "<message>"`
-   squashes the step into one noreply commit, pushes, opens the pull request, waits for CI (suspended since
-   2026-12-13: the local checks are the gate) and fast-forwards `main`
+   squashes the step into one noreply commit, pushes, opens the pull request, and fast-forwards `main` (the
+   local checks are the only gate)
    ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)). The wiki is published automatically after the merge.
 6. The pull request says honestly what was **not** verified in the real client.
 
