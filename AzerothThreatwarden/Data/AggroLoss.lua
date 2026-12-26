@@ -1052,12 +1052,17 @@ function AggroLoss.Text(_, _, row) return ns.L.TIMELINE_STATE:format(row.label, 
 
 function AggroLoss.Tooltip(report, loss, row)
 	local L = ns.L
+	-- `tokens`: the secondary lines (UI/Widgets/Tooltip.lua)
 	local lines = { row.label, L.REPORTS_TIP_CATEGORY:format(categoryName(row.category)),
-		L[CATEGORY_NOTE[row.category] or "REPORTS_NOTE_UNKNOWN"] }
+		L[CATEGORY_NOTE[row.category] or "REPORTS_NOTE_UNKNOWN"], tokens = { [3] = "text-2" } }
+	local function note(text)
+		lines[#lines + 1] = text
+		lines.tokens[#lines] = "text-2"
+	end
 	if row.status ~= "ok" and row.reason then lines[#lines + 1] = AggroLoss.ReasonText(row.reason) end
-	if row.lower then lines[#lines + 1] = L.REPORTS_TIP_LOWER end
-	for _, line in ipairs(row.extra) do lines[#lines + 1] = line end
-	lines[#lines + 1] = AggroLoss.WindowText(report, loss)
+	if row.lower then note(L.REPORTS_TIP_LOWER) end
+	for _, line in ipairs(row.extra) do note(line) end
+	note(AggroLoss.WindowText(report, loss))
 	return lines
 end
 
@@ -1073,6 +1078,7 @@ function AggroLoss.MarkerLines(report, loss)
 		L.AGGROLOST_MARKER_PEAK:format(tagged(words.peak(report, loss, cells.peak), of(cells.peak))),
 		second,
 		L.AGGROLOST_CAUSE,
+		tokens = { [3] = "text-2" },
 	}
 end
 

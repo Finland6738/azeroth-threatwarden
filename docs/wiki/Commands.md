@@ -65,3 +65,16 @@ The button on the minimap and the entry in the game's Addon Compartment (if your
 **left click** shows or hides the window, **right click** opens a small menu: *Monitor*, *Last report*, *Last replay*
 and *Settings*. An entry with nothing to open is greyed, and its tooltip says why; a click elsewhere or `Esc` closes the
 menu. Drag the minimap button to move it around the minimap.
+
+Point at either of them to read the version, what the monitor is doing and what the two buttons do.
+
+## Tooltips
+
+Point at a row, a value or a button with only an icon to read more. Every tooltip of the addon has the colours of the
+[[theme|Settings]] you chose and follows a change at once:
+
+- the first line is the title; lighter lines are secondary: how old a reading is, where it was seen, what a click does;
+- a line about a state has its icon at the left: a shield for *Safe*, a triangle for *Warning*, an octagon for *Danger*. The
+  word is always written, and *Unknown* has no icon.
+
+The game's own tooltips and those of other addons are not touched.

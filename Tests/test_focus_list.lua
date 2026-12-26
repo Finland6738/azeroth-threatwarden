@@ -50,6 +50,17 @@ local function standard(outcome)
 	return pull
 end
 
+-- How the open tooltip draws its line with this text: the kind of its icon, "note" for a secondary line, "data".
+local function drawn(text)
+	for _, fs in ipairs(Tip().Frame().lines) do
+		if fs:IsShown() and fs:GetText():find(text, 1, true) then
+			if fs.kind then return fs.kind end
+			local note, data = { Mock.ns.Theme.Color("text-2") }, { fs:GetTextColor() }
+			return math.abs(note[1] - data[1]) < 1e-6 and "note" or "data"
+		end
+	end
+end
+
 -- Opens the list in a window tall enough for every mob of the small pulls.
 local function open()
 	truthy(FL().SetOpen(true))
@@ -263,6 +274,8 @@ describe("the list", function()
 		contains(tip, "Margin: +5 (calculated)")
 		contains(tip, "Seen from: Nameplate")
 		contains(tip, "Click to follow this mob")
+		eq(drawn("State: DANGER"), "err"); eq(drawn("Held by"), "data"); eq(drawn("Margin"), "data")
+		eq(drawn("Seen from"), "note"); eq(drawn("Click to follow"), "note")
 		contains(hover(row("boss")), "Seen from: Your target")
 		contains(hover(row("boss")), "This is the monitored mob")
 	end)
@@ -306,6 +319,7 @@ describe("the list", function()
 		contains(tip, "No unit names this mob now")
 		contains(tip, "Last reading")
 		contains(tip, "95 %")
+		eq(drawn("State: UNKNOWN"), "data", "no icon of a state")
 		contains(tip, "Cannot be followed: no unit names it now")
 		click(w)
 		truthy(F().open, "the list stays when the mob cannot be followed")

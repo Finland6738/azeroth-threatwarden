@@ -52,6 +52,7 @@ FocusList.NAME_LEAST = 16   -- the narrowest name drawn after a call word (M18.5
 FocusList.CALL_SETTING = "account.settings.plates.callIconsWindow"
 
 local MOBS_PREFIX = "account.settings.mobs."
+local note, stateLine = Widgets.Tooltip.Note, Widgets.Tooltip.State   -- the secondary lines and the state's of a tooltip
 local STATE_ID = { SAFE = "safe", WARNING = "warning", DANGER = "danger", UNKNOWN = "unknown" }
 local CLASSIFICATION = {
 	elite = "MON_CLASS_ELITE", rare = "MON_CLASS_RARE", rareelite = "MON_CLASS_RAREELITE",
@@ -338,12 +339,12 @@ local function pullLines(lines, entry, now)
 		lines[#lines + 1] = L.FOCUS_PULL_NONE
 		lines[#lines + 1] = pullWhy(entry, now)
 	end
-	if entry.pullFromMonitor then lines[#lines + 1] = L.FOCUS_PULL_MONITOR end
+	if entry.pullFromMonitor then note(lines, L.FOCUS_PULL_MONITOR) end
 	lines[#lines + 1] = trendLine(entry)
 	lines[#lines + 1] = rawLine(entry)
 	lines[#lines + 1] = netLine(entry)
 	local at = entry.mode == "values" and entry.pullAt or nil
-	if type(at) == "number" and at > 0 then lines[#lines + 1] = L.TIP_READ:format(max(now - at, 0)) end
+	if type(at) == "number" and at > 0 then note(lines, L.TIP_READ:format(max(now - at, 0))) end
 end
 
 -- The tooltip of a row (SPEC-07 §2.2): every value with its category, everything missing with its reason.
@@ -353,8 +354,8 @@ function FocusList.RowTooltip(entry, now, standalone)
 	local name, classification = mobName(entry.key)
 	local kind = classification and CLASSIFICATION[classification]
 	local lines = { kind and (name .. " · " .. L[kind]) or name }
-	if demoOn() then lines[#lines + 1] = L.MON_DEMO_TIP end
-	if entry.frozen then lines[#lines + 1] = L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE end
+	if demoOn() then note(lines, L.MON_DEMO_TIP) end
+	if entry.frozen then note(lines, L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE) end
 	local call = not entry.frozen and Widgets.CallOf(entry.key)
 	if call then lines[#lines + 1] = L.FOCUS_TIP_CALL:format(tagged(Widgets.CallName(call), "calculated")) end
 	local state = entry.state or "UNKNOWN"
@@ -364,13 +365,13 @@ function FocusList.RowTooltip(entry, now, standalone)
 		lines[#lines + 1] = L.TIP_STATE_UNKNOWN:format(L[def.labelKey])
 		lines[#lines + 1] = longWhy(entry, now)
 		local last = lastValues(entry, now)
-		if last then lines[#lines + 1] = last end
+		if last then note(lines, last) end
 	else
 		local category = entry.mode == "state" and "detected" or "calculated"
-		lines[#lines + 1] = L.TIP_STATE:format(L[def.labelKey], L[CATEGORY_LABEL[category]])
+		stateLine(lines, L.TIP_STATE:format(L[def.labelKey], L[CATEGORY_LABEL[category]]), state)
 		if RISK_WHY[entry.reason or ""] then lines[#lines + 1] = L[RISK_WHY[entry.reason]] end
 		if entry.reason == "margin-unknown" then lines[#lines + 1] = L.FOCUS_TIP_MARGIN_UNKNOWN end
-		if entry.mode == "state" then lines[#lines + 1] = L.TIP_STATE_ONLY end
+		if entry.mode == "state" then note(lines, L.TIP_STATE_ONLY) end
 		local holder = holderOf(entry)
 		if holder then lines[#lines + 1] = L.FOCUS_TIP_HOLDER:format(tagged(holder, "detected"))
 		else lines[#lines + 1] = L.FOCUS_TIP_HOLDER_UNWATCHED end
@@ -388,20 +389,20 @@ function FocusList.RowTooltip(entry, now, standalone)
 			lines[#lines + 1] = L.FOCUS_TIP_MARGIN:format(ns.ThreatList.Why(entry.mode == "state" and "state-only" or nil))
 		end
 		if entry.selfState then
-			lines[#lines + 1] = L.FOCUS_TIP_SELF:format(L[Theme.State(STATE_ID[entry.selfState]).labelKey])
+			stateLine(lines, L.FOCUS_TIP_SELF:format(L[Theme.State(STATE_ID[entry.selfState]).labelKey]), entry.selfState)
 		end
 	end
 	if pullOn() then pullLines(lines, entry, now) end
 	local at = entry.observedAt or 0
 	-- (the same read as the time's: its age is already there)
 	if at > 0 and not (pullOn() and not unknown and entry.mode == "values" and entry.pullAt == at) then
-		lines[#lines + 1] = L.TIP_READ:format(max(now - at, 0))
+		note(lines, L.TIP_READ:format(max(now - at, 0)))
 	end
 	local source = entry.monitored and "monitored" or entry.source
-	if SOURCE_LABEL[source or ""] then lines[#lines + 1] = L.FOCUS_TIP_SOURCE:format(L[SOURCE_LABEL[source]]) end
+	if SOURCE_LABEL[source or ""] then note(lines, L.FOCUS_TIP_SOURCE:format(L[SOURCE_LABEL[source]])) end
 	if entry.frozen then return lines end   -- nothing to click, no reading going on
-	lines[#lines + 1] = L.TIP_MODE:format(L[MODE_LABEL[entry.mode or "none"] or "MODULE_UNAVAILABLE"])
-	lines[#lines + 1] = clickHint(entry, standalone)
+	note(lines, L.TIP_MODE:format(L[MODE_LABEL[entry.mode or "none"] or "MODULE_UNAVAILABLE"]))
+	note(lines, clickHint(entry, standalone))
 	return lines
 end
 
@@ -521,8 +522,8 @@ local function barTooltip(focus)
 	local MT = tracker()
 	if not MT then return nil end
 	local lines = { focus.barTitle or L.FOCUS_PULL_ONLY }
-	if demoOn() then lines[#lines + 1] = L.MON_DEMO_TIP end
-	if focus.frozen then lines[#lines + 1] = L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE end
+	if demoOn() then note(lines, L.MON_DEMO_TIP) end
+	if focus.frozen then note(lines, L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE) end
 	FocusList.ReachLines(lines)
 	local top = focus.top
 	if top and top.key then
@@ -544,7 +545,7 @@ local function barTooltip(focus)
 	end
 	local action = focus.open and "FOCUS_BAR_CLOSE" or "FOCUS_BAR_OPEN"
 	if FocusList.Separate() then action = "FOCUS_BAR_WINDOW" end
-	lines[#lines + 1] = L[action]
+	note(lines, L[action])
 	return lines
 end
 

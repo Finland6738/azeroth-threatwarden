@@ -118,7 +118,7 @@ describe("nothing on screen without a locale key", function()
 
 	it("in the tooltips of the minimap button", function()
 		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden")
-		local lines = Mock.TooltipLines()
+		local lines = AzerothThreatwarden.Widgets.Tooltip.Lines()
 		truthy(#lines >= 5)
 		for _, line in ipairs(lines) do eq(leftover(line), "", line) end
 	end)

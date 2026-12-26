@@ -265,7 +265,7 @@ describe("every place that writes a name goes through Theme.SetNameText", functi
 			"setName(view, view.tank, tank)" },
 		["AzerothThreatwarden/UI/FocusList.lua"] = { "setName(self, w.name, name)", "setName(self, w.holder,",
 			"setName(self, self.barWord, word)" },
-		["AzerothThreatwarden/UI/Widgets/Tooltip.lua"] = { "Theme.SetNameText(fs, textOf(entry))" },
+		["AzerothThreatwarden/UI/Widgets/Tooltip.lua"] = { "Theme.SetNameText(fs, tostring(entry), " },
 		["AzerothThreatwarden/UI/Widgets/Controls.lua"] = { "Theme.SetNameText(row.label, item.text or \"\")" },
 		["AzerothThreatwarden/UI/Reports.lua"] = { "Theme.SetNameText(row.mob,", "Theme.SetNameText(card.title,",
 			"Theme.SetNameText(card.headline,", "Theme.SetNameText(card.name, name)", "Theme.SetNameText(card.sub,",

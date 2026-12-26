@@ -350,6 +350,7 @@ end
 -- The hover tooltip at time q.t (§4.8): q = { t, a, b, width (of the plot), series, lanes, noLines }. At most as many
 -- lines as the addon's tooltip shows.
 function Timeline.Info(model, q)
+	local note = Widgets.Tooltip.Note
 	local a, b, width = q.a, q.b, max(q.width or 1, 1)
 	local perPixel = max(b - a, 1) / width
 	local limit = Widgets.Tooltip.MAX_LINES - (q.noLines and 1 or 0)
@@ -417,7 +418,7 @@ function Timeline.Info(model, q)
 	end
 	for i, entry in ipairs(units) do
 		if #lines >= limit - kept - 1 and i < #units then
-			lines[#lines + 1] = L.TIMELINE_MORE:format(#units - i + 1)
+			note(lines, L.TIMELINE_MORE:format(#units - i + 1))
 			break
 		end
 		local u, series = entry[1], entry[2]
@@ -449,18 +450,18 @@ function Timeline.Info(model, q)
 			end
 		end
 		lines[#lines + 1] = markerLine(model, lossMark)
-		for _, line in ipairs(lossLines) do lines[#lines + 1] = line end
+		Widgets.Tooltip.Append(lines, lossLines)
 	end
 	local room = limit - #lines
 	for i, mk in ipairs(near) do
 		if i >= room and i < #near then
-			if room > 0 then lines[#lines + 1] = L.TIMELINE_MORE:format(#near - i + 1) end
+			if room > 0 then note(lines, L.TIMELINE_MORE:format(#near - i + 1)) end
 			break
 		end
 		if i > room then break end
 		lines[#lines + 1] = markerLine(model, mk)
 	end
-	if q.noLines then lines[#lines + 1] = L.TIMELINE_NO_LINES end
+	if q.noLines then note(lines, L.TIMELINE_NO_LINES) end
 	return lines
 end
 
@@ -1256,7 +1257,7 @@ local function showTip(self, x)
 	if sel and t >= sel[1] and t <= sel[2] then
 		self.summary = Timeline.Summary(self.model, sel[1], sel[2], self.summary, self.shown)
 		lines = Timeline.SummaryLines(self.model, self.summary)
-		lines[#lines + 1] = L.TIMELINE_CLEAR_HINT
+		Widgets.Tooltip.Note(lines, L.TIMELINE_CLEAR_HINT)
 	else
 		lines = Timeline.Info(self.model, { t = t, a = self.a, b = self.b, width = self.plot.width, series = self.shown,
 			lanes = self.plan.lanes, noLines = not self.useLines and self.plan.chart, losses = self.losses })

@@ -199,22 +199,24 @@ function Reports.RowTooltip(h, values)
 	add("REPORT_METRIC_DURATION", values.duration)
 	add("REPORT_METRIC_MOB", values.mob)
 	add("REPORTS_WORST", values.worst)
-	for _, b in ipairs(badgesOf(h)) do lines[#lines + 1] = L[b.key .. "_TIP"] end
+	for _, b in ipairs(badgesOf(h)) do Widgets.Tooltip.Note(lines, L[b.key .. "_TIP"]) end
 	return lines
 end
 
 -- The tooltip of a metric of the report: the category and what it means, then why, and the limits of the value.
 function Reports.CellTooltip(report, c)
 	local info = CATEGORY[c.category] or CATEGORY.unknown
-	local lines = { L[ns.Report.METRIC_KEYS[c.key]], L.REPORTS_TIP_CATEGORY:format(L[info.key]), L[info.note] }
+	local note = Widgets.Tooltip.Note
+	local lines = { L[ns.Report.METRIC_KEYS[c.key]], L.REPORTS_TIP_CATEGORY:format(L[info.key]) }
+	note(lines, L[info.note])
 	if c.status ~= "ok" then lines[#lines + 1] = ns.Report.CellText(report, c) end
 	local reason = ns.Report.ReasonText(c.reason)
 	if reason then lines[#lines + 1] = reason end
-	if c.lower then lines[#lines + 1] = L.REPORTS_TIP_LOWER end
+	if c.lower then note(lines, L.REPORTS_TIP_LOWER) end
 	local basis = ns.Report.BasisText(report, c.basis)
-	if basis then lines[#lines + 1] = basis end
-	if c.timeCategory then lines[#lines + 1] = L.REPORTS_TIP_TIME:format(categoryName(c.timeCategory)) end
-	if c.truncated then lines[#lines + 1] = L.REPORTS_TIP_TRUNCATED end
+	if basis then note(lines, basis) end
+	if c.timeCategory then note(lines, L.REPORTS_TIP_TIME:format(categoryName(c.timeCategory))) end
+	if c.truncated then note(lines, L.REPORTS_TIP_TRUNCATED) end
 	return lines
 end
 
@@ -350,20 +352,20 @@ local function metricRow(card)
 		self.value:SetWidth(width)
 		self:SetHeight(Reports.BADGE_HEIGHT + 3 + (self.value:GetStringHeight() or 14))
 	end
-	Widgets.Tooltip.Attach(row, function(self) return self.tip end, "TOP")
+	-- written when it is shown, not for every row of a report that opens: tipOf(report, cell, row)
+	Widgets.Tooltip.Attach(row, function(self) return self.tipOf and self.tipOf(self.report, self.cell, self) end, "TOP")
 	return row
 end
 
 Reports.MetricRow = metricRow
 
 local function paintMetric(row, report, c)
-	row.cell = c
+	row.report, row.cell, row.tipOf = report, c, Reports.CellTooltip
 	local info = CATEGORY[c.category] or CATEGORY.unknown
 	row.label:SetText(L[ns.Report.METRIC_KEYS[c.key]])
 	row.marker:Set(L[info.key], info.token)
 	row.value:SetText(ns.Report.CellText(report, c))   -- a number or a time: never a name
 	Theme.Text(row.value, c.status == "ok" and "text-2" or "text-3")
-	row.tip = Reports.CellTooltip(report, c)
 	row:Show()
 end
 
@@ -449,6 +451,8 @@ local function lossCard(view)
 	return card
 end
 
+local function lossTip(report, r, row) return ns.AggroLoss.Tooltip(report, row.loss, r) end
+
 local function paintLoss(view, card, report, loss, why)
 	local replay = card.open ~= nil and replayOn() and timelineOn()
 	if card.open then
@@ -470,13 +474,12 @@ local function paintLoss(view, card, report, loss, why)
 	card.window:SetText(AggroLoss.WindowText(report, loss))
 	for i, r in ipairs(AggroLoss.Rows(report, loss)) do
 		local row = card.rows[i]
-		row.cell = r
+		row.report, row.cell, row.loss, row.tipOf = report, r, loss, lossTip
 		local info = CATEGORY[r.category] or CATEGORY.unknown
 		Theme.SetNameText(row.label, r.label)
 		row.marker:Set(L[info.key], info.token)
 		Theme.SetNameText(row.value, r.text)
 		Theme.Text(row.value, (r.status == "ok" and not r.dim) and "text-2" or "text-3")
-		row.tip = AggroLoss.Tooltip(report, loss, r)
 		row:Show()
 	end
 	local notes = AggroLoss.Notes(report, loss)
@@ -840,7 +843,7 @@ function Reports.Build(parent)
 	view.usageMarker:SetPoint("LEFT", view.usage, "RIGHT", 8, 0)
 	view.usageMarker:Set(L.CAT_ESTIMATED, "warn")
 	Widgets.Tooltip.Attach(view.usageHit, { L.REPORTS_USAGE_TITLE, L.REPORTS_TIP_CATEGORY:format(L.CAT_ESTIMATED),
-		L.REPORTS_USAGE_NOTE }, "BOTTOM")
+		L.REPORTS_USAGE_NOTE, tokens = { [3] = "text-2" } }, "BOTTOM")
 
 	view.notice = Widgets.Text(view, "Small", "warn", "LEFT")
 	view.notice:SetWordWrap(true)

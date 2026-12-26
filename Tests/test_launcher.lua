@@ -8,6 +8,14 @@ local function Config() return AzerothThreatwarden.Config end
 
 local TIP = { "Azeroth Threatwarden", "Development build", "Threat monitor: Idle", "Left-click: show or hide",
 	"Right-click: menu" }
+local function Tip() return AzerothThreatwarden.Widgets.Tooltip end
+-- `frame` in the middle of this point of the screen (1920 x 1080), from its bottom left corner.
+local function at(frame, x, y) frame.GetCenter = function() return x, y end return frame end
+-- The game's own tooltips stay untouched: the shared one and LibDBIcon's.
+local function gameTipsQuiet()
+	falsy(GameTooltip and GameTooltip:IsShown())
+	eq(icon().tooltip:NumLines(), 0)   -- its frame is made shown in the mock, hidden by its template in the game
+end
 local function menu() return AzerothThreatwarden.Widgets.Menu end
 -- The row of the open menu with this text.
 local function entry(text)
@@ -72,18 +80,70 @@ describe("the minimap button", function()
 		eq(button().db.minimapPos, 45)
 	end)
 
-	it("shows the tooltip with the version, the module state and the clicks", function()
+	it("shows the addon's own tooltip with the version, the module state and the clicks", function()
 		Mock.RunScript(button(), "OnEnter")
-		local tip = icon().tooltip
-		deepEq(Mock.TooltipLines(tip), TIP)
+		deepEq(Tip().Lines(), TIP)
+		eq(Tip().Owner(), button())
+		local content = Mock.ns.Launcher.TooltipLines()
+		deepEq(content.tokens, { [2] = "text-2", [4] = "text-2", [5] = "text-2" })
+		gameTipsQuiet()
 		Mock.RunScript(button(), "OnLeave")
-		falsy(tip:IsShown())
+		falsy(Tip().IsShown())
+	end)
+
+	it("gives the state line its icon when the state has a kind", function()
+		local W = Mock.ns.Window
+		for id, kind in pairs({ live = "ok", state = "warn", unavailable = "err", unsupported = "err" }) do
+			W.ModuleState = function() return id end
+			eq(Mock.ns.Launcher.TooltipLines().tokens[3], kind, id)
+		end
+		for _, id in ipairs({ "off", "idle" }) do
+			W.ModuleState = function() return id end
+			isNil(Mock.ns.Launcher.TooltipLines().tokens[3], id)
+		end
+	end)
+
+	it("opens it on the side of the button where the screen has room", function()
+		at(button(), 1800, 950)
+		Mock.RunScript(button(), "OnEnter")
+		eq((Tip().Frame():GetPoint(1)), "TOP", "a minimap at the top: under the button")
+		Mock.RunScript(button(), "OnLeave")
+		at(button(), 1800, 100)
+		Mock.RunScript(button(), "OnEnter")
+		eq((Tip().Frame():GetPoint(1)), "BOTTOM", "a minimap at the bottom: over it")
+		truthy(Tip().Frame():IsClampedToScreen())
+	end)
+
+	it("hides it when the menu opens, a drag starts or the button goes", function()
+		Mock.RunScript(button(), "OnEnter")
+		button():Click("RightButton")
+		truthy(menu().IsOpen()); falsy(Tip().IsShown())
+		menu().Hide()
+		for _ = 1, 2 do   -- the second time too, with one hook only
+			Mock.RunScript(button(), "OnEnter"); truthy(Tip().IsShown())
+			Mock.RunScript(button(), "OnDragStart"); falsy(Tip().IsShown())
+			Mock.RunScript(button(), "OnDragStop")
+		end
+		Mock.RunScript(button(), "OnEnter")
+		Config():Set("account.settings.minimap.hide", true)
+		Mock.Advance(0.1)
+		falsy(Tip().IsShown())
+	end)
+
+	it("leaves alone a tooltip of another part of the addon", function()
+		Mock.RunScript(button(), "OnEnter")
+		local other = CreateFrame("Frame")
+		Tip().Show(other, "mine")
+		Mock.Advance(0.1)
+		Mock.RunScript(button(), "OnLeave")
+		eq(Tip().Owner(), other); truthy(Tip().IsShown())
+		isNil(Tip().Frame():GetScript("OnUpdate"), "nothing is watched any more")
 	end)
 
 	it("shows the version of a packaged build", function()
 		C_AddOns.GetAddOnMetadata = function() return "0.1.0" end
 		Mock.RunScript(button(), "OnEnter")
-		eq(Mock.TooltipLines(icon().tooltip)[2], "Version 0.1.0")
+		eq(Tip().Lines()[2], "Version 0.1.0")
 	end)
 end)
 
@@ -101,18 +161,51 @@ describe("the Addon Compartment (TOC functions)", function()
 		eq(#Mock.output, 0)
 	end)
 
-	it("shows the same tooltip as the minimap on enter and hides it on leave", function()
-		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden", CreateFrame("Button"))
-		truthy(GameTooltip:IsShown())
-		deepEq(Mock.TooltipLines(), TIP)
-		AzerothThreatwarden_OnAddonCompartmentLeave()
-		falsy(GameTooltip:IsShown())
+	it("shows the same tooltip as the minimap on enter, beside the entry, and hides it on leave", function()
+		local entry = at(CreateFrame("Button"), 1800, 900)
+		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden", entry)
+		deepEq(Tip().Lines(), TIP); eq(Tip().Owner(), entry)
+		eq((Tip().Frame():GetPoint(1)), "RIGHT", "on its left: the list is at the right of the screen")
+		gameTipsQuiet()
+		AzerothThreatwarden_OnAddonCompartmentLeave("AzerothThreatwarden", entry)
+		falsy(Tip().IsShown())
+		at(entry, 100, 900)
+		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden", entry)
+		eq((Tip().Frame():GetPoint(1)), "LEFT", "on its right at the left of the screen")
 	end)
 
-	it("does nothing, without an error, on a client with no GameTooltip", function()
+	it("the tooltip goes with the list, closed under the pointer or by a click", function()
+		local entry = CreateFrame("Button")
+		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden", entry)
+		Mock.Advance(0.1); truthy(Tip().IsShown())
+		entry:Hide()
+		Mock.Advance(0.1); falsy(Tip().IsShown())
+		entry:Show()
+		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden", entry)
+		AzerothThreatwarden_OnAddonCompartmentClick("AzerothThreatwarden", "LeftButton")
+		falsy(Tip().IsShown())
+	end)
+
+	it("without the entry's frame it is at the pointer, or in the corner when the client does not say where that is", function()
+		GetCursorPosition = function() return 1700, 800 end
+		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden")
+		deepEq(Tip().Lines(), TIP)
+		deepEq({ Tip().Frame():GetPoint(1) }, { "TOPRIGHT", UIParent, "BOTTOMLEFT", 1688, 800 })
+		AzerothThreatwarden_OnAddonCompartmentLeave("AzerothThreatwarden")
+		falsy(Tip().IsShown())
+		GetCursorPosition = nil
+		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden", "not a frame")
+		eq((Tip().Frame():GetPoint(1)), "TOPRIGHT"); truthy(Tip().Frame():IsClampedToScreen())
+		AzerothThreatwarden_OnAddonCompartmentLeave()
+		falsy(Tip().IsShown())
+	end)
+
+	it("needs no GameTooltip", function()
 		GameTooltip = nil
 		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden")
+		truthy(Tip().IsShown())
 		AzerothThreatwarden_OnAddonCompartmentLeave()
+		falsy(Tip().IsShown())
 	end)
 end)
 
@@ -121,7 +214,7 @@ describe("an Italian client", function()
 
 	it("shows the tooltip in Italian", function()
 		AzerothThreatwarden_OnAddonCompartmentEnter("AzerothThreatwarden")
-		deepEq(Mock.TooltipLines(), { "Azeroth Threatwarden", "Versione di sviluppo", "Monitor della threat: In attesa",
+		deepEq(Tip().Lines(), { "Azeroth Threatwarden", "Versione di sviluppo", "Monitor della threat: In attesa",
 			"Clic sinistro: mostra o nascondi", "Clic destro: menu" })
 	end)
 end)

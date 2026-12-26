@@ -813,27 +813,31 @@ end
 -- The tooltip of a cell (§1.3): what it measures, the category, the basis, the valid samples and the coverage, the
 -- reason, why it is a lower bound, how far the data go.
 function Metrics.Tooltip(metrics, c)
-	local L, lines = ns.L, {}
+	local L, lines = ns.L, { tokens = {} }   -- `tokens`: the secondary lines (UI/Widgets/Tooltip.lua)
+	local function note(text)
+		lines[#lines + 1] = text
+		lines.tokens[#lines] = "text-2"
+	end
 	local about = Metrics.ABOUT_KEYS[c.key]
 	if about then lines[#lines + 1] = L[about] end
 	if CATEGORY_KEY[c.category] then lines[#lines + 1] = L.ANALYTICS_TIP_CATEGORY:format(L[CATEGORY_KEY[c.category]]) end
 	local basis = Report.BasisText(metrics, c.basis)
-	if basis then lines[#lines + 1] = basis end
+	if basis then note(basis) end
 	if c.valid then lines[#lines + 1] = L.ANALYTICS_TIP_VALID:format(c.valid) end
 	if c.coverage then lines[#lines + 1] = L.ANALYTICS_COVERAGE:format(c.coverage) end
 	if c.status ~= "ok" then
 		local reason = Metrics.ReasonText(c)
 		if reason then lines[#lines + 1] = reason end
-		if c.reason == "low-valid" or c.reason == "little-monitored" then lines[#lines + 1] = L.ANALYTICS_TIP_STRICTER end
+		if c.reason == "low-valid" or c.reason == "little-monitored" then note(L.ANALYTICS_TIP_STRICTER) end
 	elseif c.reason then
 		local reason = Metrics.ReasonText(c)
 		if reason then lines[#lines + 1] = reason end
 	end
 	if c.lower then
-		for _, line in ipairs(Metrics.LowerLines(c.lowerBy)) do lines[#lines + 1] = line end
+		for _, line in ipairs(Metrics.LowerLines(c.lowerBy)) do note(line) end
 	end
-	if metrics.recordedUntil then lines[#lines + 1] = L.REPORT_RECORDED_UNTIL:format(Report.Time(metrics.recordedUntil)) end
-	if c.truncated and metrics.trunc then lines[#lines + 1] = L.REPORT_TRUNCATED:format(Report.Time(metrics.trunc)) end
+	if metrics.recordedUntil then note(L.REPORT_RECORDED_UNTIL:format(Report.Time(metrics.recordedUntil))) end
+	if c.truncated and metrics.trunc then note(L.REPORT_TRUNCATED:format(Report.Time(metrics.trunc))) end
 	return lines
 end
 

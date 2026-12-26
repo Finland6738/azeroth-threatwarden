@@ -92,8 +92,7 @@ describe("the themes", function()
 		for token, value in pairs({ ["text-1"] = "#EFE8D8", ["text-2"] = "#CFC5AE", ["text-3"] = "#A8A18D",
 			neon = "#9BEBC0", ["neon-core"] = "#4FA37C", ok = "#5CCB8D", warn = "#F2B33D", err = "#FC7C6B",
 			["grad-1"] = "#D9B57A", ["grad-2"] = "#A8D9A0", ["grad-3"] = "#5FAE86", ["grad-4"] = "#1F6B5C",
-			["secondary-container"] = "#4A3D24", ["on-secondary-container"] = "#F3E4C3",
-			["inverse-surface"] = "#EAE2D0", ["inverse-on-surface"] = "#12282C" }) do
+			["secondary-container"] = "#4A3D24", ["on-secondary-container"] = "#F3E4C3" }) do
 			contains(section, value, token)
 			eq(hexOf(token, "warden"), value, token)
 		end
@@ -386,7 +385,14 @@ describe("the contrast and the colour vision of what carries a meaning", functio
 				truthy(c >= 4.5, where .. " pill " .. tone .. " " .. c)
 			end
 			truthy(contrast("accent", "secondary-container", theme) >= 3, where .. " the bar of the chosen row")
-			truthy(contrast("inverse-on-surface", "inverse-surface", theme) >= 4.5, where .. " tooltip")
+			for _, token in ipairs({ "text-1", "text-2" }) do
+				local c = contrast(token, "surface-3", theme)
+				truthy(c >= 4.5, where .. " tooltip " .. token .. " " .. c)
+			end
+			for _, kind in ipairs(OUTCOMES) do   -- the icon of a line's kind, beside a text in text-1
+				local c = contrast(kind, "surface-3", theme)
+				truthy(c >= 3, where .. " tooltip icon " .. kind .. " " .. c)
+			end
 		end)
 	end)
 

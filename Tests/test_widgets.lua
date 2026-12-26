@@ -369,14 +369,147 @@ describe("fields and controls", function()
 end)
 
 describe("tooltip", function()
-	it("is the addon's own frame, inverted, and shows the lines of the caller", function()
+	local function Tip() return W().Tooltip end
+	local function offset(region)
+		local _, _, _, x, y = region:GetPoint(1)
+		return x, -y
+	end
+
+	it("is the addon's own frame, a panel of the theme, and shows the lines of the caller", function()
 		local owner = parent()
-		local f = W().Tooltip.Show(owner, { "Title", { text = "ok", token = "ok" } })
-		eq(f:GetName(), "AzerothThreatwardenTooltip")
-		deepEq(W().Tooltip.Lines(), { "Title", "ok" })
-		tinted(f.parts.fill, "inverse-surface"); inked(f.lines[1], "inverse-on-surface")
-		W().Tooltip.Hide(); falsy(W().Tooltip.IsShown())
-		isNil(W().Tooltip.Show(owner, nil))
+		local f = Tip().Show(owner, { "Title", "Line", { text = "ok", token = "ok" } })
+		eq(f:GetName(), "AzerothThreatwardenTooltip"); eq(f:GetFrameStrata(), "TOOLTIP")
+		deepEq(Tip().Lines(), { "Title", "Line", "ok" })
+		tinted(f.parts.fill, "surface-3"); tinted(f.parts.ring, "border"); notNil(f.parts.shadow)
+		eq(f.parts.fill._asset, "rr_fill_8"); eq(f.parts.ring._asset, "rr_ring_8")
+		for i = 1, 3 do inked(f.lines[i], "text-1") end
+		Tip().Hide(); falsy(Tip().IsShown())
+		isNil(Tip().Show(owner, nil)); isNil(Tip().Show(owner, {}))
+	end)
+
+	it("the title is the first of several lines, medium; one line alone, or title = false, has none", function()
+		local owner = parent()
+		local f = Tip().Show(owner, { "Title", "Line" })
+		eq(f.lines[1]:GetFontObject(), Th().Font("BodyMedium")); eq(f.lines[2]:GetFontObject(), Th().Font("Body"))
+		for _, content in ipairs({ "alone", { "alone" }, { "one", "two", title = false } }) do
+			Tip().Show(owner, content)
+			eq(f.lines[1]:GetFontObject(), Th().Font("Body"))
+		end
+		-- a token never colours the title nor gives it an icon
+		Tip().Show(owner, { "Title", "Line", tokens = { [1] = "err" } })
+		inked(f.lines[1], "text-1"); isNil(f.marks[1])
+		-- a note alone is all the tooltip says: not secondary
+		Tip().Show(owner, { "Note", tokens = { "text-2" } })
+		inked(f.lines[1], "text-1")
+	end)
+
+	it("has 12 points of padding, 6 under the title, 4 between the lines, and at most 280 of width", function()
+		local f = Tip().Show(parent(), { "Title", "Line", "Another" })
+		local high = f.lines[1]:GetStringHeight()
+		local x, y = offset(f.lines[1]); eq(x, 12); eq(y, 12)
+		x, y = offset(f.lines[2]); eq(x, 12); eq(y, 12 + high + 6)
+		x, y = offset(f.lines[3]); eq(x, 12); eq(y, 12 + high + 6 + high + 4)
+		eq(f:GetHeight(), 12 + 3 * high + 6 + 4 + 12)
+		eq(f:GetWidth(), 24 + math.max(24, f.lines[3]:GetStringWidth()))
+		f = Tip().Show(parent(), ("wide "):rep(100))
+		eq(f:GetWidth(), 280 + 24)
+	end)
+
+	it("a line of a kind has the kind's icon in its colour at the left and its text in text-1", function()
+		local kinds = { ok = "state-safe", warn = "state-warning", err = "state-danger" }
+		for kind, name in pairs(kinds) do
+			local f = Tip().Show(parent(), { "Title", "State", "Plain", tokens = { [2] = kind } })
+			local m = f.marks[2]
+			truthy(m:IsShown(), kind); tinted(m, kind); eq(m:GetWidth(), 14)
+			deepEq(m._texCoord, { A().Assets.IconCoords(name) })
+			inked(f.lines[2], "text-1")
+			local x, y = offset(m)
+			eq(x, 12); eq(select(1, offset(f.lines[2])), 12 + 14 + 6); eq(select(2, offset(f.lines[2])), y)
+			eq(select(1, offset(f.lines[3])), 12)
+		end
+		-- the icon counts in the width, and goes with its line
+		local f = Tip().Show(parent(), { ("x"):rep(20), tokens = { "err" } })
+		eq(f:GetWidth(), 24 + 20 * 6 + 20)
+		truthy(f.marks[1]:IsShown())
+		Tip().Show(parent(), { "Title", "Plain" })
+		falsy(f.marks[1]:IsShown()); falsy(f.marks[2]:IsShown())
+		Tip().Show(parent(), "One")
+		falsy(f.marks[2]:IsShown())
+	end)
+
+	it("Note, State, Add and Append build a content that stays a list of strings", function()
+		local lines = { "Title" }
+		Tip().Add(lines, "Data")
+		isNil(lines.tokens, "nothing is made for plain data")
+		Tip().Note(lines, "Note")
+		for _, state in ipairs({ "SAFE", "WARNING", "DANGER", "UNKNOWN" }) do Tip().State(lines, state, state) end
+		eq(table.concat(lines, ","), "Title,Data,Note,SAFE,WARNING,DANGER,UNKNOWN")
+		deepEq(lines.tokens, { [3] = "text-2", [4] = "ok", [5] = "warn", [6] = "err" })
+		local both = Tip().Append({ "Other" }, lines)
+		deepEq(both.tokens, { [4] = "text-2", [5] = "ok", [6] = "warn", [7] = "err" })
+		local f = Tip().Show(parent(), lines)
+		inked(f.lines[2], "text-1"); inked(f.lines[3], "text-2")
+		isNil(f.marks[7], "UNKNOWN never looks like one of the three"); inked(f.lines[7], "text-1")
+	end)
+
+	it("follows a change of theme and of palette while it is shown", function()
+		local f = Tip().Show(parent(), { "Title", "State", "Note", tokens = { [2] = "err", [3] = "text-2" } })
+		local function check()
+			tinted(f.parts.fill, "surface-3"); tinted(f.parts.ring, "border"); tinted(f.marks[2], "err")
+			inked(f.lines[1], "text-1"); inked(f.lines[2], "text-1"); inked(f.lines[3], "text-2")
+		end
+		for _, id in ipairs({ "aurora", "warden", "nebula" }) do Th().Apply(id); check() end
+		for _, palette in ipairs({ "redgreen", "blueyellow", "standard" }) do truthy(Th().SetPalette(palette)); check() end
+	end)
+
+	it("goes to a point when the anchor is one, and stays on the screen", function()
+		local f = Tip().Show(parent(), "x", { "TOPRIGHT", UIParent, "BOTTOMLEFT", 30, 40 })
+		deepEq({ f:GetPoint(1) }, { "TOPRIGHT", UIParent, "BOTTOMLEFT", 30, 40 })
+		truthy(f:IsClampedToScreen())
+	end)
+end)
+
+describe("the icon buttons of the windows", function()
+	before_boot(function(M)
+		M.features = { monitor = true, recording = true, reports = true, timeline = true, replay = true, analytics = true,
+			export = true, multitarget = true }
+	end)
+
+	-- the text of a button: its own FontStrings, not those of the frames inside it
+	local function written(button)
+		if (button:GetText() or "") ~= "" then return true end
+		for _, r in ipairs({ button:GetRegions() }) do
+			if r:GetObjectType() == "FontString" and (r:GetText() or "") ~= "" then return true end
+		end
+		return false
+	end
+
+	it("say what they do in the addon's tooltip", function()
+		local ns = Mock.ns
+		A().Window:Open(); A().Window:SelectTab("reports"); A().Window:SelectTab("monitor")
+		ns.SettingsWindow.Open("settings")
+		truthy(ns.ReplayWindow.Open("none"))   -- no such recording: the window and its controls are there all the same
+		local tip, seen = W().Tooltip, 0
+		local function check(button, where)
+			falsy(written(button), where .. ": it has a text")
+			tip.Hide()
+			Mock.RunScript(button, "OnEnter")
+			eq(tip.Owner(), button, where); truthy(#tip.Lines() > 0 and tip.Lines()[1] ~= "", where)
+			tinted(tip.Frame().parts.fill, "surface-3")
+			Mock.RunScript(button, "OnLeave")
+			falsy(tip.IsShown(), where)
+			seen = seen + 1
+		end
+		local window = A().Window.frame
+		for layout, bar in pairs(window.titles) do
+			for _, name in ipairs({ "close", "lock", "gear" }) do check(bar[name], layout .. " " .. name) end
+		end
+		local settings, replay = ns.SettingsWindow.frame, ns.ReplayWindow.frame
+		check(settings.title.close, "settings close"); check(settings.title.lock, "settings lock")
+		check(replay.bar.close, "replay close"); check(replay.grip, "replay grip")
+		check(replay.zoomIcon, "zoom"); check(replay.wholeIcon, "whole")
+		for id, b in pairs(replay.buttons) do check(b, "replay " .. id) end
+		truthy(seen >= 18, seen)
 	end)
 end)
 

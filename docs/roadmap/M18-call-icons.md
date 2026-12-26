@@ -16,7 +16,8 @@ done (P17 in the probe, not run in the game); M18.3 done (the icons, their colou
 loose mobs and the choice of the icon, behind the `callicons` switch, off); M18.5 done (the icon on the plates, in
 the Dungeon Focus and in the monitor's header); M18.6 done (the two settings, the glossary card and the manual); M18.7
 done (the in-game checklist, not run). M18.R done
-(`v0.18.0`, `callicons` on, before the answer of P17).*
+(`v0.18.0`, `callicons` on, before the answer of P17). M18.8 done (2026-12-26: a retouch after `v1.0.0`, the tooltips in the
+colours of the theme).*
 
 > **Decided by the owner (2026-12-06).** Their words: «potremmo aggiungere anche delle icone creando un glossario così è
 > più facile chiamare il target (le icone non devono essere icone già in uso nel gioco)» (*we could also add icons with
@@ -54,6 +55,7 @@ done (the in-game checklist, not run). M18.R done
 | M18.6 Settings, the glossary card and the manual | Sonnet | medium |
 | M18.7 In-game checklist M18 | Sonnet | low |
 | M18.R Release preparation `v0.18.0` | Sonnet | medium |
+| M18.8 Tooltips in the colours of the theme (a retouch, after `v1.0.0`) | Opus | medium |
 
 **Switch.** `callicons` (new in M18.4), only with `plates` and `platethreat`; **off** until M18.R, **on** from `v0.18.0`. Off, the plates
 are those of the release before and nothing more is read.
@@ -271,3 +273,21 @@ are those of the release before and nothing more is read.
   release before the answer of P17: `callicons` on (SPEC-09 Q112), changelog promoted with the M18 steps, the audit fixes
   (#172–#184), the Settings window fix and the three-part names (#189), manual and READMEs updated; the tag follows the
   merge of this change. **P17 is still unverified in game**, like the M18 checklist.
+
+### M18.8 — Tooltips in the colours of the theme
+- Branch: `step/m18-8-themed-tooltips`
+- Depends on: M18.R (retouches are planned here); after `v1.0.0`
+- Spec: ui-style §3.17, §4.3, §4.5; SPEC-03 §4.6; ADR 0012
+- Scope: `UI/Widgets/Tooltip.lua` in the form of Azeroth Accord (a `surface-3` panel with a `border` ring, radius 8, a soft shadow; title,
+  data, secondary lines, and lines of a kind with an icon); every caller marks its secondary and state lines without changing what an
+  export prints; every button with only an icon has the tooltip; the minimap button and the Addon Compartment show the addon's own
+  tooltip, never the game's restyled; the tokens `inverse-*` go if nothing else uses them; the previews.
+- Done when:
+  - [x] Every tooltip follows the theme and the palette live; no meaning by colour alone, and *Unknown* never looks like a state; the
+    contrasts hold in the three themes and palettes; no budget is raised.
+- Tests: `test_widgets.lua`, `test_theme.lua`, `test_launcher.lua`, and the files that compare the lines of a tooltip.
+- Real client: [M18.md](../checklists/M18.md#9-the-tooltips) step 9.
+- *Done (2026-12-26)*: as above; the content stays a list of strings with `tokens` beside it. No button with only an icon was without
+  a tooltip, so there are no new texts. LibDBIcon calls the launcher's `OnEnter` and `OnLeave` because `OnTooltipShow` is absent.
+  `inverse-*` and `Compat.Tooltip` removed; 112 previews drawn again. The rows of a report write their tooltip when it is shown, not when the
+  report opens. Memory after loading 5 207 KB of 5 210 in `test_memory.lua` alone (5 196 before). Not seen in the game.

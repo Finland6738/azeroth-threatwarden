@@ -54,6 +54,7 @@ local MESSAGES = {
 	unknown = "REPLAY_MSG_DELETED", failed = "TIMELINE_FAILED",
 }
 local STATE_BADGE = { S = "safe", W = "warning", D = "danger" }
+local STATE_KIND = { S = "ok", W = "warn", D = "err" }   -- of the tooltip's state line; an unknown state has none
 local CATEGORY_KEYS = { detected = "CAT_DETECTED", calculated = "CAT_CALCULATED", estimated = "CAT_ESTIMATED",
 	predicted = "CAT_PREDICTED", unknown = "CAT_UNKNOWN" }
 local CATEGORY_TOKEN = { estimated = "warn", unknown = "text-3" }
@@ -442,11 +443,13 @@ local function eventRow(f, i)
 	return row
 end
 
+local note = Widgets.Tooltip.Note   -- a secondary line of a tooltip
+
 local function rowTip(model, mk)
-	local lines = { ns.Timeline.MarkerText(model, mk), L.REPORTS_TIP_CATEGORY:format(categoryName(mk.category)),
-		L.REPLAY_AT:format(ns.Timeline.TimeText(mk.t)) }
+	local lines = { ns.Timeline.MarkerText(model, mk), L.REPORTS_TIP_CATEGORY:format(categoryName(mk.category)) }
+	note(lines, L.REPLAY_AT:format(ns.Timeline.TimeText(mk.t)))
 	local confidence = replay().ConfidenceText(mk)
-	if confidence then lines[#lines + 1] = confidence end
+	if confidence then note(lines, confidence) end
 	return lines
 end
 
@@ -627,11 +630,12 @@ local function unitTip(model, row)
 	local R = replay()
 	local lines = { ns.Timeline.UnitName(model, row.u) }
 	local state = R.StateText(row) or L.STATE_UNKNOWN
-	lines[#lines + 1] = L.REPLAY_STATE_TIP:format(state, categoryName(row.stateCategory))
+	Widgets.Tooltip.Add(lines, L.REPLAY_STATE_TIP:format(state, categoryName(row.stateCategory)), STATE_KIND[row.state])
 	lines[#lines + 1] = L.REPLAY_READING_TIP:format(R.ReadingText(row), categoryName(row.category))
-	if row.lower then lines[#lines + 1] = L.REPORTS_TIP_LOWER end
-	lines[#lines + 1] = R.ReadingTip(row)
-	lines[#lines + 1] = L.REPLAY_UNIT_TIP
+	if row.lower then note(lines, L.REPORTS_TIP_LOWER) end
+	local reading = R.ReadingTip(row)
+	if reading then note(lines, reading) end
+	note(lines, L.REPLAY_UNIT_TIP)
 	return lines
 end
 
@@ -707,7 +711,7 @@ local function momentSection(f, st)
 	detail.atLine = say(f, L.REPLAY_AT:format(T.TimeText(st.cursor)), "text-1", nil, "BodyMedium",
 		st.focus and 14 or 0)
 
-	local parts, tips = {}, {}
+	local parts, tips = {}, { title = false }   -- the parts of one line, all alike
 	local function part(text, category)
 		if not text then return end
 		parts[#parts + 1] = text
@@ -1033,8 +1037,8 @@ local function buildControls(f)
 				local ok, why = replay().CanPlay()
 				if not ok and why == "combat" then lines[1] = L.REPLAY_PLAY_COMBAT end
 			end
-			if c.jump then lines[#lines + 1] = L.REPLAY_CTL_JUMP_HINT end
-			lines[#lines + 1] = L.REPLAY_KEYS_HINT
+			if c.jump then note(lines, L.REPLAY_CTL_JUMP_HINT) end
+			note(lines, L.REPLAY_KEYS_HINT)
 			return lines
 		end, function() replay().Do(c.id) end)
 	end
@@ -1045,7 +1049,8 @@ local function buildControls(f)
 		if not ReplayWindow.painting then replay().SetSpeed(x) end
 	end)
 	for i, x in ipairs(replay().SPEEDS) do
-		Widgets.Tooltip.Attach(f.speed.buttons[x], { L.REPLAY_CTL_SPEED:format(x, i), L.REPLAY_KEYS_HINT }, "TOP")
+		Widgets.Tooltip.Attach(f.speed.buttons[x], { L.REPLAY_CTL_SPEED:format(x, i), L.REPLAY_KEYS_HINT,
+			tokens = { [2] = "text-2" } }, "TOP")
 	end
 	f.time = Widgets.Text(f.controls, "Mono", "text-1", "LEFT")
 
@@ -1054,7 +1059,7 @@ local function buildControls(f)
 		if st and st.selection then replay().SetView(st.selection[1], st.selection[2]) end
 	end
 	local function whole() replay().WholeFight() end
-	local zoomTip = { L.REPLAY_ZOOM_SELECTION, L.REPLAY_ZOOM_TIP }
+	local zoomTip = { L.REPLAY_ZOOM_SELECTION, L.REPLAY_ZOOM_TIP, tokens = { [2] = "text-2" } }
 	local function textButton(key, tip, fn)
 		local b = Widgets.Button(f.controls, { text = L[key], height = ReplayWindow.BUTTON, onClick = fn })
 		if b.SetMotionScriptsWhileDisabled then b:SetMotionScriptsWhileDisabled(true) end

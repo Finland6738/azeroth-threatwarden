@@ -75,8 +75,10 @@ function PreAggroLine.TooltipLines()
 	if not PA then return nil end
 	local full, _, hypothesis = PreAggroLine.Words(PA.state)
 	if hypothesis then full = full .. " " .. DOT .. L.CAT_HYPOTHESIS end
-	return { full, L.PREAGGRO_TIP_COUNTS, L.PREAGGRO_TIP_CATEGORY, L.PREAGGRO_TIP_NEVER, L.PREAGGRO_TIP_ZERO,
-		L.PREAGGRO_TIP_PLATES, L.PLATES_KEY_NOTE }
+	local lines = { full, L.PREAGGRO_TIP_COUNTS, L.PREAGGRO_TIP_CATEGORY, L.PREAGGRO_TIP_NEVER, L.PREAGGRO_TIP_ZERO }
+	Widgets.Tooltip.Note(lines, L.PREAGGRO_TIP_PLATES)
+	Widgets.Tooltip.Note(lines, L.PLATES_KEY_NOTE)
+	return lines
 end
 
 local Line = {}

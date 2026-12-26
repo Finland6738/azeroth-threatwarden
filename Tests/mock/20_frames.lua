@@ -406,7 +406,7 @@ function Widget:GetNumRegions() return #self._regions end
 
 -- Setters the addon and the libraries call that only matter to the renderer: accepted, forgotten.
 for _, name in ipairs({
-	"SetMovable", "SetResizable", "SetClampedToScreen", "SetToplevel", "RegisterForDrag", "RegisterForClicks",
+	"SetMovable", "SetResizable", "SetToplevel", "RegisterForDrag", "RegisterForClicks",
 	"StartMoving", "StopMovingOrSizing", "SetUserPlaced", "Raise", "Lower", "SetFixedFrameStrata", "SetFixedFrameLevel",
 	"SetMotionScriptsWhileDisabled", "SetJustifyV", "SetWordWrap", "SetShadowColor", "SetShadowOffset",
 	"SetNonSpaceWrap", "SetMaxLines", "SetBlendMode", "SetDesaturated", "SetGradient",
@@ -431,6 +431,8 @@ function Widget:SetFont(path, size, flags)
 end
 function Widget:GetFont() if self._font then return self._font[1], self._font[2], self._font[3] end end
 function Widget:SetJustifyH(j) self._justifyH = j end
+function Widget:SetClampedToScreen(on) self._clamped = on and true or false end
+function Widget:IsClampedToScreen() return self._clamped or false end
 function Widget:SetTextColor(r, g, b, a) self._textColor = { r, g, b, a or 1 } end
 function Widget:GetTextColor() local c = self._textColor or { 1, 1, 1, 1 }; return c[1], c[2], c[3], c[4] end
 function Widget:SetHitRectInsets(l, r, t, b) self._hitInsets = { l, r, t, b } end

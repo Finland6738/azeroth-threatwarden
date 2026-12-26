@@ -101,7 +101,7 @@ end
 local function recorded(label, find, open)
 	local id, why, more = find()
 	if id then return { text = label, onClick = function() open(id) end } end
-	return { text = label, disabled = true, tip = { label, why, more } }
+	return { text = label, disabled = true, tip = { label, why, more, tokens = { [3] = "text-2" } } }
 end
 
 -- The entry of a function the player turned off is not there (M23.4, M23.4b, SPEC-03 §8.5): with the Monitor window off a

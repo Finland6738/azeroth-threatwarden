@@ -238,22 +238,23 @@ function Panel.TipLines(unit)
 	if not row then return nil end
 	local lines = {}
 	local function line(text) lines[#lines + 1] = text end
+	local function note(text) Widgets.Tooltip.Note(lines, text) end
 	local level = levelText(row)
 	local name, readable = nameOf(unit)
 	line(level == "" and name or (name .. ", " .. level))
 	local band, known = bandText(row)
 	if known then
 		line(L.VIGIL_TIP_BAND:format(band))
-		line(L.VIGIL_TIP_SOURCE:format(row.spells + row.items + row.interacts, row.spells, row.items, row.interacts))
+		note(L.VIGIL_TIP_SOURCE:format(row.spells + row.items + row.interacts, row.spells, row.items, row.interacts))
 	else
 		line(L.VIGIL_TIP_BAND_WHY:format(whyWord(row.why)))
 	end
 	if row.radius then
 		line(L.VIGIL_TIP_RADIUS:format(yards(row.radius)))
 		if row.level == -1 then
-			line(L.VIGIL_TIP_FORMULA_BOSS:format(offsetText(Proximity.offset)))
+			note(L.VIGIL_TIP_FORMULA_BOSS:format(offsetText(Proximity.offset)))
 		else
-			line(L.VIGIL_TIP_FORMULA:format(row.level, row.own, offsetText(Proximity.offset)))
+			note(L.VIGIL_TIP_FORMULA:format(row.level, row.own, offsetText(Proximity.offset)))
 		end
 	else
 		line(("%s (%s)"):format(L.VIGIL_RADIUS_UNKNOWN, whyWord(row.radiusWhy)))
@@ -263,15 +264,15 @@ function Panel.TipLines(unit)
 		if row.margin > 0 then line(L.VIGIL_TIP_MARGIN:format(yards(row.margin))) else line(L.VIGIL_TIP_INSIDE) end
 		local up = row.boss or ELITE[row.classification] or false
 		local down = row.diff == "green" or row.diff == "grey"
-		if up and not down then line(L.VIGIL_TIP_STEP_UP) elseif down and not up then line(L.VIGIL_TIP_STEP_DOWN) end
+		if up and not down then note(L.VIGIL_TIP_STEP_UP) elseif down and not up then note(L.VIGIL_TIP_STEP_DOWN) end
 	end
 	-- after the margin: whether it is behind the camera now (UI/BehindHint.lua, only while that part works)
 	local behind = mod.behind and mod.behind.TipLine(unit)
 	if behind then line(behind) end
-	if Proximity.Guard() then line(L.VIGIL_TIP_GUARD) end
-	line(L.VIGIL_TIP_LIMIT)
+	if Proximity.Guard() then note(L.VIGIL_TIP_GUARD) end
+	note(L.VIGIL_TIP_LIMIT)
 	local click = mod.target and mod.target.TipLine(readable)
-	if click then line(click) end
+	if click then note(click) end
 	return lines
 end
 

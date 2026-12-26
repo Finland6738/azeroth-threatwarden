@@ -334,7 +334,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 local function footerTip(view)
 	if demoOn() then return L.MON_DEMO_TIP end
-	local lines = {}
+	local lines = { title = false }   -- sentences, all alike
 	local text = view.footerFull or view.quality.shownText
 	if text and (view.footerFull or view.footerCut or Theme.MarksMode() == "icons") then lines[1] = text end
 	if inCombat() then FocusList.ReachLines(lines) end

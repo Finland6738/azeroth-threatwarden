@@ -43,7 +43,6 @@ Theme.TOKENS = { "bg", "surface-1", "surface-2", "surface-3", "raised", "border-
 	"text-1", "text-2", "text-3", "on-accent", "accent", "accent-hover", "accent-text", "accent-2", "neon", "neon-core",
 	"ok", "warn", "err", "highlight", "scrim", "grad-1", "grad-2", "grad-3", "grad-4",
 	"secondary-container", "on-secondary-container",   -- the chosen row of a list and what is written on it
-	"inverse-surface", "inverse-on-surface",           -- the tooltip
 	-- the ink of a fill in `err`. Nothing has such a fill today; it is here, checked, so that the first one (a count, a
 	-- button that deletes) does not take `on-accent`, which is not made for it
 	"on-error",
@@ -70,7 +69,7 @@ Theme.themes = {
 		highlight = rgba(255, 255, 255, .06), scrim = rgba(5, 2, 10, .72),
 		["grad-1"] = hex("#FC8C46"), ["grad-2"] = hex("#EE4662"), ["grad-3"] = hex("#9A2A9A"), ["grad-4"] = hex("#702AA8"),
 		["secondary-container"] = hex("#3B2A52"), ["on-secondary-container"] = hex("#EBDDF8"),
-		["inverse-surface"] = hex("#E9E2F0"), ["inverse-on-surface"] = hex("#251B30"), ["on-error"] = hex("#3D0509"),
+		["on-error"] = hex("#3D0509"),
 		["control-active"] = hex("#36B7AE"),
 		["series-1"] = hex("#4CD7F6"), ["series-2"] = hex("#B79CFF"), ["series-3"] = hex("#FF79C6"),
 		["series-4"] = hex("#D4E157"), ["series-5"] = hex("#4A6CFF"), ["series-6"] = hex("#F1F1F1"),
@@ -86,7 +85,7 @@ Theme.themes = {
 		highlight = rgba(255, 255, 255, .6), scrim = rgba(11, 27, 43, .45),
 		["grad-1"] = hex("#0054B6"), ["grad-2"] = hex("#007EA8"), ["grad-3"] = hex("#00A89A"), ["grad-4"] = hex("#70C446"),
 		["secondary-container"] = hex("#C8DAF0"), ["on-secondary-container"] = hex("#0A2A4F"),
-		["inverse-surface"] = hex("#24303D"), ["inverse-on-surface"] = hex("#EEF3F7"), ["on-error"] = hex("#FFFFFF"),
+		["on-error"] = hex("#FFFFFF"),
 		["control-active"] = hex("#00695F"),
 		["series-1"] = hex("#007EC7"), ["series-2"] = hex("#7C2BD9"), ["series-3"] = hex("#B5127B"),
 		["series-4"] = hex("#5C6B00"), ["series-5"] = hex("#1A2F8F"), ["series-6"] = hex("#0F1720"),
@@ -103,7 +102,7 @@ Theme.themes = {
 		highlight = rgba(255, 255, 255, .06), scrim = rgba(2, 9, 12, .72),
 		["grad-1"] = hex("#D9B57A"), ["grad-2"] = hex("#A8D9A0"), ["grad-3"] = hex("#5FAE86"), ["grad-4"] = hex("#1F6B5C"),
 		["secondary-container"] = hex("#4A3D24"), ["on-secondary-container"] = hex("#F3E4C3"),
-		["inverse-surface"] = hex("#EAE2D0"), ["inverse-on-surface"] = hex("#12282C"), ["on-error"] = hex("#3D0702"),
+		["on-error"] = hex("#3D0702"),
 		["control-active"] = hex("#39B8AA"),
 		["series-1"] = hex("#4CD7F6"), ["series-2"] = hex("#B79CFF"), ["series-3"] = hex("#FF79C6"),
 		["series-4"] = hex("#D4E157"), ["series-5"] = hex("#4A6CFF"), ["series-6"] = hex("#F1F1F1"),

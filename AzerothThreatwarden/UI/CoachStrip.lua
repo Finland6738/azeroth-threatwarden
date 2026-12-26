@@ -59,6 +59,7 @@ local CATEGORY_LABEL = {
 }
 local CONFIDENCE_LABEL = { high = "CONF_HIGH", medium = "CONF_MEDIUM", low = "CONF_LOW" }
 local PILL_LABEL = { high = "CONF_PILL_HIGH", medium = "CONF_PILL_MEDIUM", low = "CONF_PILL_LOW" }
+local aside = Widgets.Tooltip.Note   -- a secondary line of a tooltip
 local STATE_ID = { WARNING = "warning", DANGER = "danger" }
 
 -- What is held: the alert (a copy, the module's table is reused) and the note of the mute.
@@ -239,15 +240,15 @@ local function toolLines(lines)
 	lines[#lines + 1] = text
 	if not tool.demo then
 		local kindKey = tool.form and ns.CoachRules.TOOL_FORMS[tool.form] or ns.CoachRules.TOOL_KINDS[tool.kind]
-		lines[#lines + 1] = L.COACH_TOOL_BASIS:format(L[kindKey], L.CAT_DETECTED)
+		aside(lines, L.COACH_TOOL_BASIS:format(L[kindKey], L.CAT_DETECTED))
 		if tool.ready == "ready" then
 			lines[#lines + 1] = L.COACH_TOOL_READY
 		elseif Theme.MarksMode() ~= "text" then   -- "words only" draws no icon to look at
-			lines[#lines + 1] = L.COACH_TOOL_SEE_ICON
+			aside(lines, L.COACH_TOOL_SEE_ICON)
 		end
 		if Coach.ToolRange() == false then lines[#lines + 1] = L.COACH_TOOL_OUT_OF_RANGE end
 	end
-	lines[#lines + 1] = L.COACH_TOOL_NOT_KNOWN
+	aside(lines, L.COACH_TOOL_NOT_KNOWN)
 end
 
 -- Writes the parts: kind "note", "alert", "notice", "tip", "idle" or "empty"; the others from what is given.
@@ -367,7 +368,7 @@ function Strip:TooltipLines()
 	if self.kind == "alert" then held = alert elseif self.kind == "tip" then held = self.tip end
 	if self.kind == "notice" then
 		lines[#lines + 1] = notice.text
-		lines[#lines + 1] = L.REPORT_OPEN
+		aside(lines, L.REPORT_OPEN)
 	end
 	if held then
 		lines[#lines + 1] = held.message
@@ -375,17 +376,17 @@ function Strip:TooltipLines()
 		local category = CATEGORY_LABEL[held.category or ""]
 		local confidence = CONFIDENCE_LABEL[held.confidence or ""]
 		if category and confidence then
-			lines[#lines + 1] = L.STRIP_BASIS:format(L[category], L[confidence])
+			aside(lines, L.STRIP_BASIS:format(L[category], L[confidence]))
 		elseif category and held.confidence == false then
-			lines[#lines + 1] = L.STRIP_BASIS_ONLY:format(L[category])   -- a hypothesis (SPEC-04 §8.5): no confidence
+			aside(lines, L.STRIP_BASIS_ONLY:format(L[category]))   -- a hypothesis (SPEC-04 §8.5): no confidence
 		end
-		lines[#lines + 1] = self.kind == "alert" and L.STRIP_ALERT or L.STRIP_ADVICE
+		aside(lines, self.kind == "alert" and L.STRIP_ALERT or L.STRIP_ADVICE)
 		local since = self.kind == "alert" and held.at or held.since
-		lines[#lines + 1] = L.STRIP_SINCE:format(floor(max(Compat.Now() - since, 0)))
-		if held.demo then lines[#lines + 1] = L.MON_DEMO_TIP end
+		aside(lines, L.STRIP_SINCE:format(floor(max(Compat.Now() - since, 0))))
+		if held.demo then aside(lines, L.MON_DEMO_TIP) end
 	end
 	if muted() then
-		lines[#lines + 1] = (ns.addon and ns.addon.inCombat) and L.STRIP_TIP_MUTED or L.STRIP_TIP_MUTED_NEXT
+		aside(lines, (ns.addon and ns.addon.inCombat) and L.STRIP_TIP_MUTED or L.STRIP_TIP_MUTED_NEXT)
 	end
 	if self.kind == "tip" then
 		tacticLines(lines)

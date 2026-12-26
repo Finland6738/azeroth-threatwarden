@@ -1,5 +1,5 @@
 -- Launcher: the minimap button (LibDataBroker + LibDBIcon, hideable) and the Addon Compartment entry (the three global
--- functions named by the TOC), with the same tooltip and the same clicks (SPEC-03 §4.6). Lua 5.1.
+-- functions named by the TOC), with the same tooltip, the addon's own (M18.8), and the same clicks (SPEC-03 §4.6). Lua 5.1.
 -- Adapted from Azeroth Accord (the Compartment functions of Core/Init.lua), same owner, GPL-3.0 (ADR 0012); the minimap
 -- button is Threatwarden's own (Accord has none).
 --
@@ -13,7 +13,7 @@ ns.modules = ns.modules or {}
 local Launcher = {}
 ns.Launcher, ns.modules.Launcher = Launcher, Launcher
 
-local L, Assets, Compat = ns.L, ns.Assets, ns.Compat
+local L, Assets, Compat, Widgets = ns.L, ns.Assets, ns.Compat, ns.Widgets
 
 Launcher.NAME = ADDON_NAME   -- the name of the data object and of the button (LibDBIcon10_AzerothThreatwarden)
 
@@ -24,24 +24,67 @@ local function versionLine()
 	return L["TOOLTIP_VERSION"]:format(version)
 end
 
--- The tooltip of both entries: name, version, module state and what the clicks do. `tip` is a game tooltip already
--- owned by the caller.
-function Launcher.FillTooltip(tip)
-	tip:SetText(L["ADDON_TITLE"])
-	tip:AddLine(versionLine())
+-- The tooltip of both entries: name, version, module state and what the clicks do.
+function Launcher.TooltipLines()
+	local Tooltip = Widgets.Tooltip
+	local lines = { L["ADDON_TITLE"] }
+	Tooltip.Note(lines, versionLine())
 	if ns.Window then
 		local state = ns.Window.STATES[ns.Window.ModuleState()]
-		tip:AddLine(L["TOOLTIP_STATE"]:format(L[state.labelKey]))
+		Tooltip.Add(lines, L["TOOLTIP_STATE"]:format(L[state.labelKey]), Tooltip.KINDS[state.token] and state.token or nil)
 	end
-	tip:AddLine(L["TOOLTIP_LEFT"])
-	tip:AddLine(L["TOOLTIP_RIGHT"])
+	Tooltip.Note(lines, L["TOOLTIP_LEFT"])
+	Tooltip.Note(lines, L["TOOLTIP_RIGHT"])
+	return lines
+end
+
+-- The middle of `frame` as a share of the screen, from its bottom left corner; nil when the client does not say.
+local function placeOf(frame)
+	local parent = Compat.UIParent()
+	local x, y = frame:GetCenter()
+	local mine, scale = frame:GetEffectiveScale(), parent:GetEffectiveScale()
+	local w, h = parent:GetWidth(), parent:GetHeight()
+	if not (x and y and mine and scale and w and h) or scale <= 0 or w <= 0 or h <= 0 then return nil end
+	return x * mine / scale / w, y * mine / scale / h
+end
+
+local tipOwner   -- the frame our tooltip is on for one of the two entries
+
+local function hideTip()
+	if tipOwner and Widgets.Tooltip.Owner() == tipOwner then Widgets.Tooltip.Hide() end
+	tipOwner = nil
+end
+
+-- The addon's own tooltip on `owner`. It goes with its owner: the compartment's list may close under the pointer, and
+-- nothing is hooked on a frame of the game.
+local function showTip(owner, anchor)
+	local tip = Widgets.Tooltip.Show(owner, Launcher.TooltipLines(), anchor)
+	tipOwner = owner
+	tip:SetScript("OnUpdate", function(self)
+		if tipOwner == owner and Widgets.Tooltip.Owner() == owner and owner:IsVisible() then return end
+		self:SetScript("OnUpdate", nil)
+		if Widgets.Tooltip.Owner() == owner then hideTip() end
+	end)
+end
+
+-- The minimap button: the tooltip on the side where the screen has room (the frame is clamped to the screen, so on the
+-- other side it would slide over the button).
+local hooked
+local function enterMinimap(button)
+	-- LibDBIcon hides only its own tooltip when a drag starts (another LDB display may call this with its own frame)
+	if hooked ~= button and Launcher.icon and Launcher.icon:GetMinimapButton(Launcher.NAME) == button then
+		hooked = button
+		button:HookScript("OnDragStart", hideTip)
+	end
+	local _, y = placeOf(button)
+	showTip(button, y and y < 0.5 and "TOP" or "BOTTOM")
 end
 
 -- `anchor`: the frame the menu hangs from (the minimap button); nil for the compartment.
 function Launcher.Click(button, anchor)
 	if not ns.Window then return end
 	if button == "RightButton" then
-		if Launcher.minimapTip then Launcher.minimapTip:Hide() end   -- the menu takes its place
+		hideTip()   -- the menu takes its place
 		ns.Shortcuts.ShowMenu(anchor)
 	else
 		ns.Window:Toggle()
@@ -63,10 +106,9 @@ function Launcher:Register()
 		label = L["ADDON_TITLE"],
 		icon = Assets.logos.logo_64.path,
 		OnClick = function(frame, button) Launcher.Click(button, frame) end,
-		OnTooltipShow = function(tip)
-			Launcher.minimapTip = tip
-			Launcher.FillTooltip(tip)
-		end,
+		-- no OnTooltipShow: with it LibDBIcon would show a tooltip of the game's look; without, it calls these two
+		OnEnter = enterMinimap,
+		OnLeave = hideTip,
 	})
 	if not dbicon:IsRegistered(Launcher.NAME) then dbicon:Register(Launcher.NAME, self.object, db) end
 	self.icon = dbicon
@@ -81,22 +123,29 @@ end
 
 -- Addon Compartment entry points (globals named in the TOC).
 function AzerothThreatwarden_OnAddonCompartmentClick(_, button)
+	hideTip()   -- the list closes with the click
 	Launcher.Click(button)
 end
 
--- GameTooltip is part of the game's interface code, not of the API dump: Compat looks it up when used.
-function AzerothThreatwarden_OnAddonCompartmentEnter(_, menuButtonFrame)
-	local tip = Compat.Tooltip()
-	if not tip then return end
-	tip:SetOwner(menuButtonFrame or Compat.UIParent(), "ANCHOR_LEFT")
-	Launcher.FillTooltip(tip)
-	tip:Show()
+-- Beside the entry, on the side where the screen has room. Called without the entry's frame (the compartment is not in the
+-- API dump), the tooltip is at the pointer, else in the top right corner, where the compartment is.
+function AzerothThreatwarden_OnAddonCompartmentEnter(_, entry)
+	local parent = Compat.UIParent()
+	if type(entry) == "table" and entry.GetCenter and entry.IsVisible then
+		local x = placeOf(entry)
+		showTip(entry, x and x < 0.5 and "RIGHT" or "LEFT")
+		return
+	end
+	local x, y = Compat.CursorPosition()
+	local scale = parent:GetEffectiveScale()
+	if x and scale and scale > 0 then
+		showTip(parent, { "TOPRIGHT", parent, "BOTTOMLEFT", x / scale - 12, y / scale })
+	else
+		showTip(parent, { "TOPRIGHT", parent, "TOPRIGHT", -12, -12 })
+	end
 end
 
-function AzerothThreatwarden_OnAddonCompartmentLeave()
-	local tip = Compat.Tooltip()
-	if tip then tip:Hide() end
-end
+function AzerothThreatwarden_OnAddonCompartmentLeave() hideTip() end
 
 if ns.Bus then
 	ns.Bus.On("CONFIG_CHANGED", function(path)

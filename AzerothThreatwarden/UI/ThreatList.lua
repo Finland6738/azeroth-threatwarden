@@ -68,6 +68,7 @@ local MONITOR_PREFIX = "account.settings.monitor."
 local SORT_LABEL = {
 	relative = "SORT_RELATIVE", absolute = "SORT_ABSOLUTE", risk = "SORT_RISK", change = "SORT_CHANGE",
 }
+local note, stateLine = Widgets.Tooltip.Note, Widgets.Tooltip.State   -- the secondary lines and the state's of a tooltip
 local STATE_ID = { SAFE = "safe", WARNING = "warning", DANGER = "danger", UNKNOWN = "unknown" }
 local STATE_RISK = { DANGER = 3, WARNING = 2, SAFE = 1, UNKNOWN = 0 }
 local ROLE_ICON = { TANK = "role-tank", HEALER = "role-healer", DAMAGER = "role-dps" }
@@ -337,8 +338,8 @@ local function stateLines(lines, row, now)
 		lines[#lines + 1] = L.TIP_MARGIN_UNKNOWN
 	end
 	if rec.mode == "state" then
-		lines[#lines + 1] = L.TIP_STATE_ONLY
-		lines[#lines + 1] = L.TIP_GAME_STATE
+		note(lines, L.TIP_STATE_ONLY)
+		note(lines, L.TIP_GAME_STATE)
 	end
 end
 
@@ -358,16 +359,16 @@ function ThreatList.RowTooltip(row, now)
 	if not rec then return nil end
 	now = now or Compat.Now()
 	local lines = { unitLabel(rec) }
-	if ns.Demo and ns.Demo.IsActive() then lines[#lines + 1] = L.MON_DEMO_TIP end
-	if row.frozen then lines[#lines + 1] = L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE end
+	if ns.Demo and ns.Demo.IsActive() then note(lines, L.MON_DEMO_TIP) end
+	if row.frozen then note(lines, L.MON_LAST_TAG .. " · " .. L.MON_LAST_NOTE) end
 	local Alerts = alertsModule()
-	if Alerts and rec.unitKey and Alerts.IsExcluded(rec.unitKey) then lines[#lines + 1] = L.TIP_ALERTS_MUTED end
+	if Alerts and rec.unitKey and Alerts.IsExcluded(rec.unitKey) then note(lines, L.TIP_ALERTS_MUTED) end
 	local def = Theme.State(STATE_ID[row.state or "UNKNOWN"])
 	local category = (rec.mode == "state") and "detected" or "calculated"
 	if row.state == "UNKNOWN" or not row.state then
 		lines[#lines + 1] = L.TIP_STATE_UNKNOWN:format(L[def.labelKey])
 	else
-		lines[#lines + 1] = L.TIP_STATE:format(L[def.labelKey], L[CATEGORY_LABEL[category]])
+		stateLine(lines, L.TIP_STATE:format(L[def.labelKey], L[CATEGORY_LABEL[category]]), row.state)
 	end
 	stateLines(lines, row, now)
 	if row.isHolder then lines[#lines + 1] = L.TIP_HOLDS end
@@ -381,8 +382,8 @@ function ThreatList.RowTooltip(row, now)
 		valueLine(lines, "TIP_TREND", row, "trend", trendText)
 		valueLine(lines, "TIP_PREDICTION", row, "overtakeIn", overtakeText)
 	end
-	if (rec.observedAt or 0) > 0 then lines[#lines + 1] = L.TIP_READ:format(max(now - rec.observedAt, 0)) end
-	if not row.frozen then lines[#lines + 1] = L.TIP_MODE:format(L[MODE_LABEL[rec.mode] or "MODULE_UNAVAILABLE"]) end
+	if (rec.observedAt or 0) > 0 then note(lines, L.TIP_READ:format(max(now - rec.observedAt, 0))) end
+	if not row.frozen then note(lines, L.TIP_MODE:format(L[MODE_LABEL[rec.mode] or "MODULE_UNAVAILABLE"])) end
 	return lines
 end
 
@@ -970,7 +971,7 @@ end
 function View:HeaderTooltip()
 	local situation = self.situation
 	if situation == "last" then
-		return { self.title, L.MON_LAST_TAG, (ns.LastFight.Footer()), (tankText(true)) }
+		return { self.title, L.MON_LAST_TAG, (ns.LastFight.Footer()), (tankText(true)), tokens = { [2] = "text-2", [3] = "text-2" } }
 	end
 	if situation ~= "list" and situation ~= "unavailable" then return nil end
 	local State = ns.ThreatState
@@ -983,7 +984,7 @@ function View:HeaderTooltip()
 		lines[#lines + 1] = L.TIP_STATE_UNKNOWN:format(L.STATE_UNKNOWN)
 		lines[#lines + 1] = why(State.modeReason)
 	elseif own then
-		lines[#lines + 1] = L.TIP_STATE_OWN:format(L[Theme.State(STATE_ID[own.state]).labelKey])
+		stateLine(lines, L.TIP_STATE_OWN:format(L[Theme.State(STATE_ID[own.state]).labelKey]), own.state)
 		stateLines(lines, own, Compat.Now())
 	else
 		lines[#lines + 1] = L.MON_NOT_ON_LIST
@@ -1470,7 +1471,8 @@ end
 
 -- The tooltip of the list header's order button.
 local function sortTip()
-	local lines = { L[SORT_LABEL[ThreatList.Sort()]], L.MON_SORT_TIP }
+	local lines = { L[SORT_LABEL[ThreatList.Sort()]] }
+	note(lines, L.MON_SORT_TIP)
 	if ThreatList.Sort() == "absolute" then
 		local Model, known = ThreatList.view.model, false
 		for i = 1, Model.count do
@@ -1607,8 +1609,8 @@ function ThreatList.Build(page)
 	last:SetScript("OnClick", function() ns.Shortcuts.OpenReport() end)   -- nothing without a finished recording
 	Widgets.Tooltip.Attach(last, function()
 		local id, why, more = ns.Shortcuts.Report()
-		if id then return { L.LAST_FIGHT, L.LAST_FIGHT_TIP } end
-		return { L.LAST_FIGHT, why, more }
+		if id then return { L.LAST_FIGHT, L.LAST_FIGHT_TIP, tokens = { [2] = "text-2" } } end
+		return { L.LAST_FIGHT, why, more, tokens = { [3] = "text-2" } }
 	end, "TOP")
 	view.last = last
 	Widgets.Tooltip.Attach(footer, function()
@@ -1616,7 +1618,7 @@ function ThreatList.Build(page)
 		local why = view.valid == nil and (view.situation == "list" or view.situation == "unavailable")
 			and L.WHY_NO_READS or nil
 		local text = view.footerFull or (view.marks == "icons" or view.footerCut) and view.quality.shownText or nil
-		if text and text ~= "" then return why and { text, why } or text end
+		if text and text ~= "" then return why and { text, why, title = false } or text end
 		return why
 	end, "TOP")
 

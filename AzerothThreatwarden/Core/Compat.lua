@@ -6,7 +6,7 @@
 --
 -- Every path below is in the Forever API dump (../WoW-Addons/docs/api.json, build 70170, checked 2026-11-25; consulted,
 -- never copied, ADR 0002) with the signature SPEC-01 §8.2 gives, except the interface code the dump does not list
--- (WOW_PROJECT_ID, WOW_PROJECT_CAMELOT, Enum, Settings, UISpecialFrames, SlashCmdList, GameTooltip): those are looked up
+-- (WOW_PROJECT_ID, WOW_PROJECT_CAMELOT, Enum, Settings, UISpecialFrames, SlashCmdList): those are looked up
 -- at run time and "absent" is an answer (PRB-05).
 --
 -- Secret values (ARC-11): a value the client gives is checked with Compat.IsSecret **before anything else**, and the
@@ -819,11 +819,6 @@ function Compat.ReportError(message)
 end
 
 -- The interface frames the dump does not list (FrameXML), looked up when used: nil when the client has none.
-function Compat.Tooltip()
-	local tip = Resolve("GameTooltip")
-	return type(tip) == "table" and tip or nil
-end
-
 function Compat.UIParent()
 	local parent = Resolve("UIParent")
 	return type(parent) == "table" and parent or nil

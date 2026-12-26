@@ -98,6 +98,17 @@ describe("with both switches off (ADR 0014)", function()
 	end)
 end)
 
+-- How the open tooltip draws its line with this text: the kind of its icon, "note" for a secondary line, "data".
+local function drawn(text)
+	for _, fs in ipairs(Tip().Frame().lines) do
+		if fs:IsShown() and fs:GetText():find(text, 1, true) then
+			if fs.kind then return fs.kind end
+			local note, data = { Mock.ns.Theme.Color("text-2") }, { fs:GetTextColor() }
+			return math.abs(note[1] - data[1]) < 1e-6 and "note" or "data"
+		end
+	end
+end
+
 describe("a low window", function()
 	it("keeps the strip and drops the list header in a window with fewer than two rows", function()
 		local pull = dpsPull(40)
@@ -153,6 +164,8 @@ describe("what the strip says", function()
 		contains(tip, "Basis: estimated, high confidence")
 		contains(tip, "Advice")
 		matches(tip, "Shown %d+ s ago")
+		eq(drawn("Why: "), "data")
+		for _, note in ipairs({ "Basis: ", "Advice", "Shown " }) do eq(drawn(note), "note", note) end
 	end)
 
 	it("shows no pill for a detected tip", function()

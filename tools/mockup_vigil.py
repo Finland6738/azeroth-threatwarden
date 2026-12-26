@@ -96,11 +96,11 @@ def vigil_panel(theme):
     ghost = (f'<div style="display:flex;gap:6px;align-items:center;margin-top:2px">'
              f'{near_icon("near-may", 12, colour("near-ghost", theme))}'
              f'{line(esc(T("VIGIL_GHOST_MAY")), "font-weight:500;color:" + colour("near-ghost", theme))}</div>')
-    lines = ["Ashfang Raider, 22", T("VIGIL_TIP_BAND", yards("11–20")), T("VIGIL_TIP_SOURCE", 4, 1, 2, 1),
-             T("VIGIL_TIP_RADIUS", yards("20")), T("VIGIL_TIP_FORMULA", 22, 22, "0"), T("VIGIL_TIP_INSIDE"),
-             T("VIGIL_TIP_LIMIT"), T("VIGIL_TIP_CLICK")]
-    tip = (f'<div class="tip" style="left:700px;top:24px;width:460px;max-width:none"><b>{esc(lines[0])}</b>'
-           + "".join(f"<div>{esc(text)}</div>" for text in lines[1:]) + "</div>")
+    import mockup_scenes as scenes
+    lines = ["Ashfang Raider, 22", T("VIGIL_TIP_BAND", yards("11–20")), scenes.tip_note(T("VIGIL_TIP_SOURCE", 4, 1, 2, 1)),
+             T("VIGIL_TIP_RADIUS", yards("20")), scenes.tip_note(T("VIGIL_TIP_FORMULA", 22, 22, "0")), T("VIGIL_TIP_INSIDE"),
+             scenes.tip_note(T("VIGIL_TIP_LIMIT")), scenes.tip_note(T("VIGIL_TIP_CLICK"))]
+    tip = f'<div class="tip" style="left:700px;top:24px;width:460px">{scenes.tip_lines(lines)}</div>'
     return (panel(theme, 50, 110, 2.0, rows + more) + tip
             + panel(theme, 700, 404, 1.3, row(theme, "Ridgeback Prowler", "20", "diff-yellow", "may", "21–25", "18"), guard=True)
             + panel(theme, 700, 498, 1.3, ghost)

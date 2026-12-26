@@ -228,6 +228,17 @@ describe("the rows (values)", function()
 	end)
 end)
 
+-- How the open tooltip draws its line with this text: the kind of its icon, "note" for a secondary line, "data".
+local function drawn(text)
+	for _, fs in ipairs(Tip().Frame().lines) do
+		if fs:IsShown() and fs:GetText():find(text, 1, true) then
+			if fs.kind then return fs.kind end
+			local note, data = { Mock.ns.Theme.Color("text-2") }, { fs:GetTextColor() }
+			return math.abs(note[1] - data[1]) < 1e-6 and "note" or "data"
+		end
+	end
+end
+
 describe("no state by colour alone, every unknown with its reason", function()
 	for _, outcome in ipairs(Fight.OUTCOMES) do
 		it("has icon and word on every badge, outcome " .. outcome, function()
@@ -304,6 +315,19 @@ describe("no state by colour alone, every unknown with its reason", function()
 		contains(tip, "Last read")
 		contains(tip, "Mode: Live")
 		contains(hover(widget("party1")), "Lead over the next: ")
+	end)
+
+	it("the tooltip gives the state its icon, keeps the values plain and the age and the mode secondary (M18.8)", function()
+		local pull = partyPull(84, 40)
+		pull:secrets{ values = function(unit) return unit == "party3" end, state = function(unit) return unit == "party3" end }
+		pull:to(1)
+		hover(widget("player"))
+		eq(drawn("State: WARNING"), "warn"); eq(drawn("Scaled threat"), "data")
+		eq(drawn("Last read"), "note"); eq(drawn("Mode: Live"), "note")
+		hover(widget("party2")); eq(drawn("State: SAFE"), "ok")
+		hover(widget("party3")); eq(drawn("State: UNKNOWN"), "data", "never like one of the three")
+		-- the content itself is still a list of plain strings
+		for _, line in ipairs(TL().RowTooltip(widget("player").data)) do eq(type(line), "string") end
 	end)
 
 	it("keeps the open tooltip up to date", function()

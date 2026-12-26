@@ -117,16 +117,54 @@ def mon_list(rows):
 PLACED = {"top": 110, "height": 400, "right": 660}
 
 
+class Marked(str):
+    """A line of a tooltip with the token the addon draws it with (UI/Widgets/Tooltip.lua, content.tokens)."""
+    token = None
+
+
+def marked(text, token):
+    line = Marked(text)
+    line.token = token
+    return line
+
+
+def tip_note(text):
+    """A secondary line: `text-2`."""
+    return marked(text, "text-2")
+
+
+def tip_kind(text, state):
+    """The line of a threat state: its icon in `ok`, `warn` or `err`."""
+    return marked(text, {"safe": "ok", "warning": "warn", "danger": "err"}[state])
+
+
+KIND_ICON = {"ok": "state-safe", "warn": "state-warning", "err": "state-danger"}
+
+
+def tip_lines(lines):
+    """The lines as UI/Widgets/Tooltip.lua draws them: the first of several is the title; one alone is never secondary."""
+    if len(lines) == 1:
+        return f"<div>{esc(lines[0])}</div>"
+    out = f"<b>{esc(lines[0])}</b>"
+    for line in lines[1:]:
+        token = getattr(line, "token", None)
+        if token in KIND_ICON:
+            shape = icon(KIND_ICON[token], 21).replace(f"var(--{KIND_ICON[token]})", "var(--surface-3)")
+            out += f'<div class="kind"><i style="color:var(--{token})">{shape}</i><span>{esc(line)}</span></div>'
+        else:
+            out += f'<div class="{"aside" if token else "line"}">{esc(line)}</div>'
+    return out
+
+
 def tip(lines, top, left=None):
-    """The addon's tooltip (UI/Widgets/Tooltip.lua: `text-1` surface, `bg` text, the first line medium), beside the
-    window and kept inside the stage."""
+    """The addon's tooltip (UI/Widgets/Tooltip.lua: a `surface-3` panel with a `border` ring, 12 points of padding, here
+    at 1.5), beside the window and kept inside the stage."""
     left = PLACED["right"] + 40 if left is None else left
-    words = sum(max(1, -(-len(line) // 38)) for line in lines)          # about 38 characters a line at 18 px
-    height = 28 + 28 * words
+    words = sum(max(1, -(-len(line) // 40)) for line in lines)          # about 40 characters a line at 18 px
+    height = 38 + 25 * words + 6 * len(lines) + 3
     top = PLACED["top"] + (top - 110)
     top = max(24, min(top, 720 - height - 24))
-    return (f'<div class="tip" style="left:{left}px;top:{top}px"><b>{esc(lines[0])}</b>'
-            + "".join(f"<div>{esc(line)}</div>" for line in lines[1:]) + "</div>")
+    return f'<div class="tip" style="left:{left}px;top:{top}px">{tip_lines(lines)}</div>'
 
 
 def place(height, scale=2.0, x=60, alone=False):
@@ -234,7 +272,8 @@ def coach_dps(theme):
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+16")
             + strip(T("COACH_RISING"), pill="CONF_PILL_MEDIUM", predicted=True) + mon_list(rows))
     lines = [T("COACH_RISING"), T("STRIP_WHY", T("COACH_WHY_TREND", DANGER, 4, T("CONF_MEDIUM"))),
-             T("STRIP_BASIS", T("CAT_PREDICTED"), T("CONF_MEDIUM")), T("STRIP_ADVICE"), T("STRIP_SINCE", 1)]
+             tip_note(T("STRIP_BASIS", T("CAT_PREDICTED"), T("CONF_MEDIUM"))), tip_note(T("STRIP_ADVICE")),
+             tip_note(T("STRIP_SINCE", 1))]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 190)
 
 
@@ -245,7 +284,8 @@ def coach_tank(theme):
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", T("UNIT_YOU")), "+29")
             + strip(T("COACH_TANK_OVERTAKE", KOR, 6), pill="CONF_PILL_HIGH", predicted=True) + mon_list(rows))
     lines = [T("COACH_TANK_OVERTAKE", KOR, 6), T("STRIP_WHY", T("COACH_WHY_TREND_OTHER", 4.8, T("CONF_HIGH"))),
-             T("STRIP_BASIS", T("CAT_PREDICTED"), T("CONF_HIGH")), T("STRIP_ADVICE"), T("STRIP_SINCE", 2)]
+             tip_note(T("STRIP_BASIS", T("CAT_PREDICTED"), T("CONF_HIGH"))), tip_note(T("STRIP_ADVICE")),
+             tip_note(T("STRIP_SINCE", 2))]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 190)
 
 
@@ -253,7 +293,8 @@ def coach_unknown(theme):
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "unknown", T("MON_TANK_UNKNOWN"), holder=False)
             + strip(T("COACH_INSUFFICIENT"))
             + f'<div class="mmsg">{esc(T("MON_UNAVAILABLE"))}<small>{esc(T("WHY_SECRET"))}</small></div>')
-    lines = [T("COACH_INSUFFICIENT"), T("STRIP_WHY", T("WHY_SECRET")), T("STRIP_ADVICE"), T("STRIP_SINCE", 3)]
+    lines = [T("COACH_INSUFFICIENT"), T("STRIP_WHY", T("WHY_SECRET")), tip_note(T("STRIP_ADVICE")),
+             tip_note(T("STRIP_SINCE", 3))]
     return mon_window(theme, "unavailable", body, quality(0), True) + tip(lines, 190)
 
 
@@ -267,7 +308,8 @@ def coach_hypothesis(theme):
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", BRAM), "+48")
             + strip(T("COACH_DROP", 90, 41)) + mon_list(rows))
     lines = [T("COACH_DROP", 90, 41), T("STRIP_WHY", T("COACH_WHY_DROP", 49, 0.5)),
-             T("STRIP_BASIS_ONLY", T("CAT_HYPOTHESIS")), T("STRIP_ADVICE"), T("STRIP_SINCE", 2)]
+             tip_note(T("STRIP_BASIS_ONLY", T("CAT_HYPOTHESIS"))), tip_note(T("STRIP_ADVICE")),
+             tip_note(T("STRIP_SINCE", 2))]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 190)
 
 
@@ -281,9 +323,10 @@ def coach_tool(theme):
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "danger", T("MON_TANK", KOR), "-4")
             + strip(T("COACH_TANK_LOST", KOR), pill="CONF_PILL_HIGH", tool=("taunt", "Taunt", 0)) + mon_list(rows))
     lines = [T("COACH_TANK_LOST", KOR), T("STRIP_WHY", T("COACH_WHY_HOLDER", KOR)),
-             T("STRIP_BASIS", T("CAT_DETECTED"), T("CONF_HIGH")), T("STRIP_ADVICE"), T("STRIP_SINCE", 0),
-             T("COACH_TOOL_TAUNT", "Taunt"), T("COACH_TOOL_BASIS", T("COACH_TOOL_KIND_TAUNT"), T("CAT_DETECTED")),
-             T("COACH_TOOL_READY"), T("COACH_TOOL_NOT_KNOWN")]
+             tip_note(T("STRIP_BASIS", T("CAT_DETECTED"), T("CONF_HIGH"))), tip_note(T("STRIP_ADVICE")),
+             tip_note(T("STRIP_SINCE", 0)), T("COACH_TOOL_TAUNT", "Taunt"),
+             tip_note(T("COACH_TOOL_BASIS", T("COACH_TOOL_KIND_TAUNT"), T("CAT_DETECTED"))), T("COACH_TOOL_READY"),
+             tip_note(T("COACH_TOOL_NOT_KNOWN"))]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 150)
 
 
@@ -296,10 +339,11 @@ def coach_tactic(theme):
             mon_row(theme, SELA, "priest", "healer", "safe", 18, trend="flat")]
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", BRAM), "+37")
             + strip(T("COACH_TACTIC_INTERRUPT"), tool=("interrupt", "Pummel", 0)) + mon_list(rows))
-    lines = [T("COACH_TACTIC_INTERRUPT"), T("STRIP_WHY", T("COACH_WHY_CASTING")), T("STRIP_ADVICE"), T("STRIP_SINCE", 0),
-             T("COACH_TACTIC_INTERRUPTIBLE"), T("COACH_TACTIC_IMMUNE_UNKNOWN"), T("COACH_TOOL_INTERRUPT", "Pummel"),
-             T("COACH_TOOL_BASIS", T("COACH_TOOL_KIND_INTERRUPT"), T("CAT_DETECTED")), T("COACH_TOOL_READY"),
-             T("COACH_TOOL_NOT_KNOWN")]
+    lines = [T("COACH_TACTIC_INTERRUPT"), T("STRIP_WHY", T("COACH_WHY_CASTING")), tip_note(T("STRIP_ADVICE")),
+             tip_note(T("STRIP_SINCE", 0)), T("COACH_TACTIC_INTERRUPTIBLE"), T("COACH_TACTIC_IMMUNE_UNKNOWN"),
+             T("COACH_TOOL_INTERRUPT", "Pummel"),
+             tip_note(T("COACH_TOOL_BASIS", T("COACH_TOOL_KIND_INTERRUPT"), T("CAT_DETECTED"))), T("COACH_TOOL_READY"),
+             tip_note(T("COACH_TOOL_NOT_KNOWN"))]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 150)
 
 
@@ -311,7 +355,8 @@ def alert_danger(theme):
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "danger", T("MON_TANK", BRAM), "+3")
             + strip(T("ALERT_DANGER", 97), alert="danger") + mon_list(rows))
     lines = [T("ALERT_DANGER", 97), T("STRIP_WHY", T("ALERT_WHY_P_DANGER", DANGER)),
-             T("STRIP_BASIS", T("CAT_DETECTED"), T("CONF_HIGH")), T("STRIP_ALERT"), T("STRIP_SINCE", 0)]
+             tip_note(T("STRIP_BASIS", T("CAT_DETECTED"), T("CONF_HIGH"))), tip_note(T("STRIP_ALERT")),
+             tip_note(T("STRIP_SINCE", 0))]
     window_html = mon_window(theme, "live", body, quality(100)).replace('<div class="win compact',
                                                                        '<div class="win flash compact', 1)
     return window_html + tip(lines, 190)
@@ -326,7 +371,7 @@ def alert_muted(theme):
                   f'<span class="pred">{icon("mute")}</span></div>')
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+16")
             + note_strip + mon_list(rows))
-    return mon_window(theme, "live", body, quality(100)) + tip([T("STRIP_TIP_MUTED")], 190)
+    return mon_window(theme, "live", body, quality(100)) + tip([tip_note(T("STRIP_TIP_MUTED"))], 190)
 
 
 def monitor_values(theme):
@@ -336,11 +381,11 @@ def monitor_values(theme):
             mon_row(theme, SELA, "priest", "healer", "safe", 12, trend="flat")]
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+16")
             + mon_list(rows))
-    lines = [T("UNIT_YOU"), T("TIP_STATE", T("STATE_WARNING"), T("CAT_CALCULATED")),
+    lines = [T("UNIT_YOU"), tip_kind(T("TIP_STATE", T("STATE_WARNING"), T("CAT_CALCULATED")), "warning"),
              T("TIP_SCALED", category("84 %", "CAT_DETECTED")), T("TIP_MARGIN", category("+16", "CAT_CALCULATED")),
              T("TIP_TREND", category(T("TIP_TREND_VALUE", 6.2, T("CONF_MEDIUM"), 9), "CAT_ESTIMATED")),
-             T("TIP_PREDICTION", category(T("TIP_PREDICTED_AGGRO", 2), "CAT_PREDICTED")),
-             T("TIP_READ", 0.2), T("TIP_MODE", T("MODULE_LIVE"))]
+             T("TIP_PREDICTION", category(T("TIP_PREDICTED_AGGRO", 2), "CAT_PREDICTED")), tip_note(T("TIP_READ", 0.2)),
+             tip_note(T("TIP_MODE", T("MODULE_LIVE")))]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 170)
 
 
@@ -359,8 +404,8 @@ def monitor_state(theme):
             mon_row(theme, SELA, "priest", "healer", "safe", state_only=True)]
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "safe", T("MON_TANK", BRAM), T("MON_DASH"))
             + mon_list(rows))
-    lines = [KOR, T("TIP_STATE", T("STATE_WARNING"), T("CAT_DETECTED")), T("TIP_STATE_ONLY"),
-             T("TIP_GAME_STATE"), T("TIP_SCALED", T("WHY_STATE_ONLY")), T("TIP_MODE", T("MODULE_STATE"))]
+    lines = [KOR, tip_kind(T("TIP_STATE", T("STATE_WARNING"), T("CAT_DETECTED")), "warning"), tip_note(T("TIP_STATE_ONLY")),
+             tip_note(T("TIP_GAME_STATE")), T("TIP_SCALED", T("WHY_STATE_ONLY")), tip_note(T("TIP_MODE", T("MODULE_STATE")))]
     return mon_window(theme, "state", body, T("MON_QUALITY_STATE", 0.2, 100)) + tip(lines, 220)
 
 
@@ -385,7 +430,8 @@ def monitor_demo(theme):
             mon_row(theme, SELA, "priest", "healer", "safe", 12, trend="flat")]
     body = (mon_head(T("DEMO_MOB"), T("MON_CLASS_ELITE"), "warning", T("MON_TANK", "Brannok"), "+22")
             + mon_list(rows))
-    lines = ["Brannok", T("MON_DEMO_TIP"), T("TIP_STATE", T("STATE_SAFE"), T("CAT_CALCULATED")), T("TIP_HOLDS")]
+    lines = ["Brannok", tip_note(T("MON_DEMO_TIP")), tip_kind(T("TIP_STATE", T("STATE_SAFE"), T("CAT_CALCULATED")), "safe"),
+             T("TIP_HOLDS")]
     return mon_window(theme, "demo", body, T("MON_DEMO"), True) + tip(lines, 170)
 
 
@@ -437,7 +483,7 @@ def monitor_minimal(theme):
     body = (mon_head("Gorrak", T("MON_CLASS_BOSS"), "warning", T("MON_TANK", BRAM), "+16")
             + pull_bar(4, "safe", T("FOCUS_ALL_SAFE")) + strip(T("COACH_RISING"), pill="CONF_PILL_MEDIUM", predicted=True)
             + "".join(rows))
-    lines = [SELA, T("TIP_STATE_UNKNOWN", T("STATE_UNKNOWN")), T("WHY_SECRET"), T("TIP_MODE", T("MODULE_LIVE"))]
+    lines = [SELA, T("TIP_STATE_UNKNOWN", T("STATE_UNKNOWN")), T("WHY_SECRET"), tip_note(T("TIP_MODE", T("MODULE_LIVE")))]
     return minimal_window(theme, body) + tip(lines, 190)
 
 
@@ -445,7 +491,7 @@ def monitor_minimal_solo(theme):
     rows = [mon_row(theme, T("UNIT_YOU"), "warrior", "tank", "safe", 100, holder=True, me=True)]
     body = mon_head("Gorrak", T("MON_CLASS_ELITE"), "safe", T("MON_TANK", T("UNIT_YOU")), T("MON_DASH")) + "".join(rows)
     lines = [T("CLUTTER_TIP_TITLE"), T("CLUTTER_TIP_MINIMAL"), T("CLUTTER_TIP_SOLO"), T("CLUTTER_TIP_STRIP"),
-             T("CLUTTER_TIP_CLICK"), T("CLUTTER_TIP_SETTINGS")]
+             tip_note(T("CLUTTER_TIP_CLICK")), tip_note(T("CLUTTER_TIP_SETTINGS"))]
     return minimal_window(theme, body) + tip(lines, 110)
 
 
@@ -1278,7 +1324,7 @@ def window_settings_gear(theme):
                               1.6, "live", lib.title_hidden(T(lib.MODULE["live"][0])))
     monitor_html = monitor_html.replace("transform-origin:0 0", f"transform-origin:0 0;height:{mon_height(body)}px", 1)
     # under the gear: 241 points from the window's left edge
-    tooltip = f'<div class="tip small" style="left:340px;top:150px"><b>{esc(T("WINDOW_SETTINGS_CLOSE"))}</b></div>'
+    tooltip = f'<div class="tip small" style="left:340px;top:150px">{tip_lines([T("WINDOW_SETTINGS_CLOSE")])}</div>'
     appearance, language, window_card, reset = settings_cards(theme, True)
     return monitor_html + columns_window(theme, [appearance, language], [window_card, reset], 536, 110, 0.86) + tooltip
 
@@ -1349,7 +1395,7 @@ def focus_bar(theme):
             mon_row(theme, T("UNIT_YOU"), "mage", "dps", "safe", 30, me=True, trend="flat"),
             mon_row(theme, SELA, "priest", "healer", "safe", 8, trend="flat")]
     body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", KOR)) + mon_list(rows)
-    lines = [T("FOCUS_PULL", 6), MOB_LOOSE, T("FOCUS_WHY_AGGRO"), T("FOCUS_BAR_OPEN")]
+    lines = [T("FOCUS_PULL", 6), MOB_LOOSE, T("FOCUS_WHY_AGGRO"), tip_note(T("FOCUS_BAR_OPEN"))]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 200)
 
 
@@ -1362,11 +1408,12 @@ def focus_list(theme):
             focus_row(MOB_GONE, "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
     body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", KOR), open_=True) + "".join(rows)
     foot = T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 6, 8, 0.4)
-    lines = [MOB_CLOSE, T("TIP_STATE", T("STATE_DANGER"), T("CAT_CALCULATED")), T("FOCUS_WHY_CLOSE"),
+    lines = [MOB_CLOSE, tip_kind(T("TIP_STATE", T("STATE_DANGER"), T("CAT_CALCULATED")), "danger"), T("FOCUS_WHY_CLOSE"),
              T("FOCUS_TIP_HOLDER", category(BRAM, "CAT_DETECTED")),
              T("FOCUS_TIP_CLOSEST", category(T("UNIT_YOU") + ", 94 %", "CAT_DETECTED")),
-             T("FOCUS_TIP_MARGIN", category("+6", "CAT_CALCULATED")), T("TIP_READ", 0.2),
-             T("FOCUS_TIP_SOURCE", T("FOCUS_SOURCE_GROUP")), T("TIP_MODE", T("MODULE_LIVE")), T("FOCUS_CLICK_PIN")]
+             T("FOCUS_TIP_MARGIN", category("+6", "CAT_CALCULATED")), tip_note(T("TIP_READ", 0.2)),
+             tip_note(T("FOCUS_TIP_SOURCE", T("FOCUS_SOURCE_GROUP"))), tip_note(T("TIP_MODE", T("MODULE_LIVE"))),
+             tip_note(T("FOCUS_CLICK_PIN"))]
     return mon_window(theme, "live", body, foot) + tip(lines, 190)   # the window is as high as the mobs of the pull
 
 
@@ -1381,10 +1428,10 @@ def focus_list_pull(theme):
             focus_row(MOB_GONE, "unknown", why=T("FOCUS_SHORT_NO_TOKEN"))]
     body = focus_head() + pull_bar(6, "danger", T("FOCUS_BADGE_AGGRO", KOR), open_=True) + "".join(rows)
     foot = T("FOCUS_FOOTER", T("FOCUS_REACH_ALL"), 6, 8, 0.4)
-    lines = [MOB_CLOSE, T("TIP_STATE", T("STATE_DANGER"), T("CAT_CALCULATED")), T("FOCUS_WHY_CLOSE"),
+    lines = [MOB_CLOSE, tip_kind(T("TIP_STATE", T("STATE_DANGER"), T("CAT_CALCULATED")), "danger"), T("FOCUS_WHY_CLOSE"),
              T("FOCUS_PULL_TIME", 3, T("CONF_MEDIUM")), T("FOCUS_PULL_MAY_YOU", 3),
              T("FOCUS_PULL_TREND", 2.1, T("CONF_MEDIUM"), 6, 5), T("FOCUS_PULL_RAW", 122),
-             T("FOCUS_NET", "+240", T("CONF_MEDIUM")), T("TIP_READ", 0.2), T("FOCUS_CLICK_PIN")]
+             T("FOCUS_NET", "+240", T("CONF_MEDIUM")), tip_note(T("TIP_READ", 0.2)), tip_note(T("FOCUS_CLICK_PIN"))]
     return mon_window(theme, "live", body, foot) + tip(lines, 150)
 
 
@@ -1426,7 +1473,8 @@ def focus_preaggro(theme):
             mon_row(theme, SELA, "priest", "healer", "safe", 8)]
     body = focus_head() + line + mon_list(rows)
     lines = [T("PREAGGRO_COUNT", 3) + " · " + T("CAT_HYPOTHESIS"), T("PREAGGRO_TIP_COUNTS"), T("PREAGGRO_TIP_CATEGORY"),
-             T("PREAGGRO_TIP_NEVER"), T("PREAGGRO_TIP_ZERO"), T("PREAGGRO_TIP_PLATES"), T("PLATES_KEY_NOTE")]
+             T("PREAGGRO_TIP_NEVER"), T("PREAGGRO_TIP_ZERO"), tip_note(T("PREAGGRO_TIP_PLATES")),
+             tip_note(T("PLATES_KEY_NOTE"))]
     return mon_window(theme, "live", body, quality(100)) + tip(lines, 200)
 
 

@@ -292,7 +292,7 @@ font o icona nuovi: la vista minima è la compatta di §3.1 con meno parti.
 |---|---|
 | Vista minima | barra del titolo da 28 pt, intestazione del mob, barra del pull e striscia del Coach se ci sono, righe da 20 pt; nessuna scheda, nessuna intestazione dell'elenco, nessun piede (che torna, uguale, quando avverte) |
 | Pulsante `eye` | icona `eye` da 16 pt in `text-2`, `text-1` al passaggio del mouse, a sinistra del lucchetto, nello stesso passo dei pulsanti della barra; c'è solo con una parte fuori; senza posto cede prima il nome, mai la pastiglia |
-| Tooltip di `eye` | il tooltip di sempre dell'addon, con i suoi colori (fondo `inverse-surface`, testo `inverse-on-surface`, §4.5): il titolo, una riga per parte fuori (quella del ruolo con la sua categoria), le righe del clic e di Settings |
+| Tooltip di `eye` | il tooltip di sempre dell'addon (§3.17): il titolo, una riga per parte fuori (quella del ruolo con la sua categoria), le righe del clic e di Settings in `text-2` |
 | Maniglia | con il piede fuori l'icona `dashed` è trasparente e compare sotto il puntatore; resta cliccabile |
 | Card *Combat view* | le card di Settings di sempre: menu a tendina, cursore, interruttore, due segmentati *Smart · Always*, la riga *Smart, now:* in `text-2` |
 
@@ -420,6 +420,26 @@ della tabella sono quelli misurati sulla texture, uguali a quelli del 2026-12-20
 ![Il riepilogo in Aurora (anteprima di progetto)](mockups/previews/news-summary-aurora-it.webp)
 ![Il dettaglio in Warden (anteprima di progetto)](mockups/previews/news-detail-warden-it.webp)
 
+### 3.17 Il tooltip (`Widgets.Tooltip`, M18.8)
+
+Un solo tooltip per tutto l'addon, nella forma di Azeroth Accord: un pannello del tema, non più a colori invertiti. Vale per le
+righe, i pulsanti con la sola icona, il pulsante della minimappa e la voce dell'Addon Compartment. Il `GameTooltip` del gioco è di
+tutti gli addon: non si usa e non si ridisegna.
+
+| Parte | Aspetto |
+|---|---|
+| Pannello | fondo `surface-3`, anello di 1 px `border`, raggio 8, ombra morbida; margine 12 pt; largo al massimo 280 pt più i margini; sempre dentro lo schermo |
+| Titolo | la prima di **più** righe: `BodyMedium` in `text-1`, mai l'accento; 6 pt sotto. Una riga sola, o frasi tutte uguali (`title = false`), non ha titolo |
+| Riga di dati | `Body` `text-1`; 4 pt fra le righe |
+| Riga secondaria | `Body` `text-2`: ultima lettura, da dove si vede, modalità, che cosa fa un clic, note. Da sola è `text-1`: è tutto ciò che il tooltip dice |
+| Riga di un tipo | il testo resta `text-1`; a sinistra, a 6 pt, l'icona da 14 pt del tipo nel suo colore: `state-safe` in `ok`, `state-warning` in `warn`, `state-danger` in `err`. Sicuro, Attenzione e Pericolo hanno quel tipo; **Sconosciuto nessuno**: mai mostrato come uno dei tre |
+
+Nulla si dice con il solo colore (ST-02): l'icona ha una forma sua e la riga scrive sempre la parola. Il contenuto resta un elenco di
+testi, con a parte `tokens` (la riga → il token): ciò che si esporta o si copia non cambia. Un cambio di tema o di tavolozza si vede
+subito, anche con il tooltip aperto.
+
+![Il tooltip di una riga in Aurora (anteprima di progetto)](mockups/previews/monitor-values-aurora-it.webp)
+
 ## 4. Il tema Warden e i token di stato
 
 ### 4.1 Token del tema Warden
@@ -454,7 +474,6 @@ della tabella sono quelli misurati sulla texture, uguali a quelli del 2026-12-20
 | `scrim` | `rgba(2,9,12,.72)` | velo dei dialog |
 | `grad-1` … `grad-4` | `#D9B57A → #A8D9A0 → #5FAE86 → #1F6B5C` | barre sottili, timer (oro → menta → verde profondo) |
 | `secondary-container` / `on-secondary-container` | `#4A3D24` / `#F3E4C3` | la riga scelta di un elenco e ciò che vi è scritto (bronzo scurito, oro chiaro) |
-| `inverse-surface` / `inverse-on-surface` | `#EAE2D0` / `#12282C` | il tooltip (pergamena e fondo) |
 | `on-error` | `#3D0702` | inchiostro su un riempimento `err` (nessuno oggi, §4.5) |
 | `control-active` | `#39B8AA` | ciò che è acceso, con *Teal* (§4.6) |
 
@@ -525,7 +544,9 @@ era `border`, fra 1,30 e 1,41.
 | `control-active` | 3:1 | 6,39 | 5,37 | 4,92 |
 | `surface-1` su `control-active` | 4,5:1 | 7,89 | 6,59 | 7,10 |
 | `on-secondary-container` su `secondary-container` | 4,5:1 | 9,90 | 10,12 | 8,41 |
-| `inverse-on-surface` su `inverse-surface` | 4,5:1 | 12,99 | 12,01 | 11,93 |
+| tooltip: `text-1` su `surface-3` | 4,5:1 | 15,43 | 14,18 | 11,27 |
+| tooltip: `text-2` su `surface-3` | 4,5:1 | 9,31 | 6,98 | 8,02 |
+| tooltip: icone `ok`, `warn`, `err` su `surface-3`, tavolozza `standard` (le altre: righe sopra, mai sotto 4,5) | 3:1 | 6,08 | 5,34 | 5,39 |
 | `on-error` su `err`, la tavolozza peggiore | 4,5:1 | 4,93 | 6,48 | 6,43 |
 
 - **Il distintivo** (`Widgets.Badge`) ha sotto il tono una base piena `surface-1`, come in Accord: si legge uguale
@@ -651,17 +672,19 @@ Allineamento del 2026-12-14 ad Accord `be42a07a` (`AzerothAccord/UI/Theme.lua`; 
 | Cosa | Da Accord | Diverso qui, e perché |
 |---|---|---|
 | Nebula e Aurora, i token di FDCP §2.1 | tutti uguali; Aurora ha ripreso `ok` `#176A46`, `warn` `#835300`, `err` `#B02329` | — |
-| `outline`, `secondary-container`, `on-secondary-container`, `inverse-surface`, `inverse-on-surface`, `on-error` in Nebula e Aurora | valori uguali | in Warden valori suoi, con le stesse regole (§4.1) |
+| `outline`, `secondary-container`, `on-secondary-container`, `on-error` in Nebula e Aurora | valori uguali | in Warden valori suoi, con le stesse regole (§4.1) |
 | `control-active` | Aurora `#00695F` | Nebula `#36B7AE` (Accord `#2EC4A6`): quello di Accord dista 6,3 da `ok`; Warden `#39B8AA`, suo. Qui è una scelta, non la regola (§4.6) |
 | `ok`, `warn`, `err` nelle tavolozze | Nebula e Aurora | Warden i suoi |
 | `diff-*` in `redgreen` | la scala delle missioni di Nebula e Aurora | il grigio resta il nostro |
 | `Theme.OnSelection`, `Theme.Readable`, base piena del distintivo, `tools/check_colour_vision.py` | l'idea e il codice | `OnSelection` risponde il token (nessun costo nel registro); nel tool l'ultima riga della matrice della tritanopia è `0.004733, 0.691367, 0.303900` (in Accord è sbagliata) |
+| Il tooltip (§3.17, M18.8) | la forma: `surface-3`, anello `border`, raggio 8, ombra, 12 pt di margine | le icone di un tipo di riga vengono dal foglio delle icone di Threatwarden |
 | **Non presi** | `quest-*`, `prof-*`, `toast-*`, `graph-*` | sono per funzioni che qui non ci sono |
+| **Tolti** (M18.8) | `inverse-surface`, `inverse-on-surface` | li usava solo il tooltip di prima |
 | **Non preso** | controlli piatti e rettangolari (ADR 0042 di Accord) | è una scelta di forma del proprietario, separata |
 
 Uso dei token nuovi: `outline` è il bordo di ogni controllo; `secondary-container` il fondo della **riga scelta** (Reports,
 replay, Analytics, elenchi a scelta), sempre con un **secondo segno** (la barra `accent` da 2 pt o il punto), perché due
-fondi vicini non bastano: in Aurora la riga scelta di Reports era bianca su bianco; `inverse-*` il tooltip; `on-error` non
+fondi vicini non bastano: in Aurora la riga scelta di Reports era bianca su bianco; `on-error` non
 ha ancora un uso: è qui, controllato, perché il primo riempimento `err` (un conteggio, un pulsante che elimina) non prenda
 `on-accent`, che non è fatto per quello.
 
@@ -731,6 +754,7 @@ Il nome pubblico è solo "Finland": nessun nome reale, e-mail o percorso persona
 | **M18.3** foglio e colori delle icone di chiamata, glossario, anteprima | §8 (icone) | §3.12, §4.4; [SPEC-10 §16.9](SPEC-10-nameplates.md#169-il-glossario-i-requisiti-per-m183-q102) |
 | **M21.5** pannello della vicinanza, segni, token, anteprime | §3 (righe da pool), §8 (icone) | §3.13, §4.4; [SPEC-11 §6.5](SPEC-11-vigilwarden.md#65-il-pannello-disposizione-in-punti-e-token) |
 | **M24.6** finestra dell'allarme pozza, icone delle scuole, anteprime | §3 (card), §8 (icone) | §3.15, §4.3, §4.4; [SPEC-12 §2.4](SPEC-12-cc-announcement-and-pool-alert.md#24-la-finestra-uipoolalertlua-in-vigilwarden-m246) |
+| **M18.8** tooltip con i colori del tema, anteprime | §3 (tooltip) | §3.17, §4.3, §4.5 |
 | **M25.5** finestra del popup delle novità, logo, font, anteprime | §3 (dialogo) | §3.16; [SPEC-13 §2, §8](SPEC-13-whats-new-popup.md#2-che-cosa-si-vede) |
 
 ## 7. Cosa non è verificato nel client
@@ -756,6 +780,8 @@ elencano (TGA e font su Forever, 9-slice a scala frazionaria, fusione `ADD`, col
   brevi dei segni in italiano alla dimensione minima.
 - dal 2026-12-14: i bordi dei controlli, la riga scelta, il verde-acqua e le tavolozze di `ok`, `warn`, `err` su uno
   schermo vero; nessuna tavolozza è stata guardata da chi è daltonico.
+- da M18.8: il tooltip a pannello (stacco dalla finestra che ha sotto, ombra, icone da 14 pt), quello della minimappa e del
+  Compartment ai bordi dello schermo.
 - da M9: la vista minima in combattimento alle scale comuni e in italiano; il pulsante `eye` in una barra del titolo
   stretta, accanto alla parola della pastiglia.
 

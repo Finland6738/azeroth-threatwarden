@@ -516,7 +516,12 @@ La scheda e la pagina di Settings aperte per ultime si ricordano per personaggio
   `AddonCompartmentFuncOnLeave` con le funzioni globali `AzerothThreatwarden_OnAddonCompartmentClick`, `…Enter`,
   `…Leave` e `## IconTexture` col logo; clic sinistro e destro come la minimappa.
 - Tooltip (lo stesso nei due): nome dell'addon, versione, stato del modulo, *Left-click: show or hide*, *Right-click:
-  menu*.
+  menu*. Dal M18.8 è il **tooltip dell'addon** ([ui-style §3.17](ui-style.md#317-il-tooltip-widgetstooltip-m188)), non quello del gioco: la versione e i clic
+  in `text-2`, lo stato con la sua icona quando ha un tipo (*Live* `ok`, *State only* `warn`, *Unavailable* `err`).
+  - Minimappa: l'oggetto LibDataBroker non ha `OnTooltipShow`, quindi LibDBIcon chiama `OnEnter` e `OnLeave`. Il tooltip sta sotto il
+    pulsante, o sopra se il pulsante è nella metà bassa dello schermo; si chiude con il menu, con un trascinamento e se il pulsante sparisce.
+  - Compartment: accanto alla voce, dal lato dove c'è posto; senza il frame della voce sta al puntatore, o nell'angolo in alto a destra se
+    il client non dice dov'è. Si chiude con il clic e quando l'elenco si chiude; nulla si aggancia a un frame del gioco.
 - **Menu** (M8.4b, `UI/Shortcuts.lua`, disegnato con `Widgets.Menu`: un frame dell'addon, **mai** `UIDropDownMenu`,
   `EasyMenu`, `MenuUtil` o un altro menu del gioco, che porterebbero taint): *Monitor*, *Last report*, *Last replay*,
   *Settings*. Dalla minimappa si apre sotto il pulsante (il tooltip del pulsante si chiude), dal Compartment dove è il

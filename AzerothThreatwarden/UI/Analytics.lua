@@ -121,10 +121,11 @@ end
 local function measure(id) return ns.Compare.MEASURE[id] end
 local function label(id) return L[ns.Compare.MEASURE_KEYS[id]] end
 
-local function addOnce(lines, seen, text)
+-- A line said once in a tooltip; `aside`: a secondary one.
+local function addOnce(lines, seen, text, aside)
 	if text and not seen[text] then
 		seen[text] = true
-		lines[#lines + 1] = text
+		Widgets.Tooltip.Add(lines, text, aside and "text-2" or nil)
 	end
 end
 
@@ -149,15 +150,15 @@ local function fightLines(lines, seen, row, id)
 		end
 	end
 	if (ms.group == "state" or ms.group == "peak") and row.basis then
-		addOnce(lines, seen, L.ANALYTICS_TIP_BASIS:format(Compare.BasisText(row.basis)))
+		addOnce(lines, seen, L.ANALYTICS_TIP_BASIS:format(Compare.BasisText(row.basis)), true)
 	end
 	if v.status == "ok" then
 		if v.peaks then addOnce(lines, seen, L.ANALYTICS_LOSS_PEAKS:format(v.peaks, v.losses)) end
 		if v.valid then addOnce(lines, seen, L.ANALYTICS_TIP_VALID:format(v.valid)) end
 		if v.coverage then addOnce(lines, seen, L.ANALYTICS_COVERAGE:format(v.coverage)) end
 		if v.lower then
-			for _, text in ipairs(Metrics.LowerLines(v.lowerBy)) do addOnce(lines, seen, text) end
-			if row.interrupted then addOnce(lines, seen, L.ANALYTICS_LOWER_INTERRUPTED) end
+			for _, text in ipairs(Metrics.LowerLines(v.lowerBy)) do addOnce(lines, seen, text, true) end
+			if row.interrupted then addOnce(lines, seen, L.ANALYTICS_LOWER_INTERRUPTED, true) end
 		end
 	end
 end
@@ -187,10 +188,10 @@ local function aggregateLines(lines, seen, result, id)
 	lines[#lines + 1] = tagged(label(id), concat(parts, " · "))
 	lines[#lines + 1] = L.ANALYTICS_AGG_CATEGORY:format(L[CATEGORY_KEY[agg.category]], Compare.CountText(agg))
 	if ms.group == "state" and result.basis then
-		addOnce(lines, seen, L.ANALYTICS_TIP_BASIS:format(Compare.BasisText(result.basis)))
+		addOnce(lines, seen, L.ANALYTICS_TIP_BASIS:format(Compare.BasisText(result.basis)), true)
 	end
-	if agg.lower then addOnce(lines, seen, L.ANALYTICS_LOWER_IN_SET) end
-	if agg.hz then addOnce(lines, seen, L.ANALYTICS_HZ_DIFFERS) end
+	if agg.lower then addOnce(lines, seen, L.ANALYTICS_LOWER_IN_SET, true) end
+	if agg.hz then addOnce(lines, seen, L.ANALYTICS_HZ_DIFFERS, true) end
 end
 
 -- The text and the category of a fight's cell in `column`: a word (no category) when it has no number.
@@ -254,7 +255,7 @@ local function rowTip(result, line, shown)
 		lines[1] = L.ANALYTICS_ALL_FIGHTS
 	else
 		lines[1] = ns.Reports.DateText(line.row.started)
-		for _, note in ipairs(Compare.RowNotes(line.row)) do addOnce(lines, seen, note) end
+		for _, text in ipairs(Compare.RowNotes(line.row)) do addOnce(lines, seen, text, true) end
 	end
 	if line.kind == "all" or line.row.status == "ok" then
 		for i = shown + 1, #Analytics.COLUMNS do
@@ -266,7 +267,7 @@ local function rowTip(result, line, shown)
 			lines[#lines + 1] = tagged(L[column.key], text)
 		end
 	end
-	if line.kind == "fight" then lines[#lines + 1] = L.ANALYTICS_OPEN_REPORT end
+	if line.kind == "fight" then Widgets.Tooltip.Note(lines, L.ANALYTICS_OPEN_REPORT) end
 	return lines
 end
 
@@ -486,7 +487,7 @@ local function paintEnemy(row, data)
 		tip[#tip + 1] = tagged(L.ANALYTICS_LAST, ns.Reports.DateText(data.last))
 		tip[#tip + 1] = data.validMin and L.TIP_TAGGED:format(readable, L.CAT_CALCULATED) or readable
 		if data.validUnknown > 0 and data.validMin then
-			tip[#tip + 1] = L.ANALYTICS_READABLE_SOME_UNKNOWN:format(data.validUnknown)
+			Widgets.Tooltip.Note(tip, L.ANALYTICS_READABLE_SOME_UNKNOWN:format(data.validUnknown))
 		end
 	else
 		tip[#tip + 1] = L.ANALYTICS_UNKNOWN_ENEMY
@@ -807,9 +808,13 @@ function Analytics.Card(view)
 	return card
 end
 
+local function metricTip(metrics, c)
+	return Widgets.Tooltip.Append({ L[ns.Metrics.METRIC_KEYS[c.key]] }, ns.Metrics.Tooltip(metrics, c))
+end
+
 local function paintCardMetric(row, metrics, c)
 	local info = ns.Reports.CATEGORY[c.category] or ns.Reports.CATEGORY.unknown
-	row.cell = c
+	row.report, row.cell, row.tipOf = metrics, c, metricTip
 	row.label:SetText(L[ns.Metrics.METRIC_KEYS[c.key]])
 	row.marker:Set(L[info.key], info.token)
 	local text = ns.Metrics.Text(metrics, c)
@@ -822,9 +827,6 @@ local function paintCardMetric(row, metrics, c)
 	end
 	row.value:SetText(text)
 	Theme.Text(row.value, c.status == "ok" and "text-2" or "text-3")
-	local tip = { L[ns.Metrics.METRIC_KEYS[c.key]] }
-	for _, line in ipairs(ns.Metrics.Tooltip(metrics, c)) do tip[#tip + 1] = line end
-	row.tip = tip
 	row:Show()
 end
 

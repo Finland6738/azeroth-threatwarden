@@ -124,7 +124,7 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | `UI/Widgets/` | il kit di Accord (`Core.lua`: Button, Card, Badge, Tabs, Segmented, TitleBar, Dialog, EditBox, ChoiceList; `Controls.lua`: Switch, Slider, Select e, da M3.5, Menu (il menu di una riga); `ThinBar.lua`; `Tooltip.lua`), più `Threat.lua` con `ThreatBar`, `StateBadge` e `StateStripe` (vuoti di dati fino a M2) | — | `test_widgets.lua` | M1.6 |
 | `UI/DiagnosticsBox.lua` | la finestra da cui copiare il rapporto di `/atw debug`: dal M1.6 un `Widgets.Dialog` senza velo, spostabile | — | `test_diagnostics.lua` | M1.4 |
 | `UI/Window.lua` | finestra principale ([SPEC-03 §4](SPEC-03-threat-monitor-ui.md#4-finestra)): barra del titolo, schede, spostamento, blocco, ridimensionamento, scala, posizione per personaggio, Esc, l'altezza automatica del Monitor ([SPEC-03 §4.7](SPEC-03-threat-monitor-ui.md#47-altezza-automatica-m84b), M8.4b) | emette `WINDOW_SHOWN(shown)`, `TAB_CHANGED(tabId)`; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `DISPLAY_CHANGED`, `COMBAT_STARTED`, `COMBAT_ENDED`, `CAPABILITY_CHANGED` (i colori li ridipinge il registro del tema) | `test_window.lua` | M1.7 |
-| `UI/Launcher.lua` | pulsante della minimappa (LibDataBroker + LibDBIcon, nascondibile) e voce dell'Addon Compartment (le tre funzioni globali del TOC), con lo stesso tooltip | ascolta `CONFIG_CHANGED` (`settings.minimap.*`) | `test_launcher.lua` | M1.7 |
+| `UI/Launcher.lua` | pulsante della minimappa (LibDataBroker + LibDBIcon, nascondibile) e voce dell'Addon Compartment (le tre funzioni globali del TOC), con lo stesso tooltip, quello dell'addon (`Widgets.Tooltip`, M18.8) | ascolta `CONFIG_CHANGED` (`settings.minimap.*`) | `test_launcher.lua` | M1.7 |
 | `UI/Shortcuts.lua` | monitor, ultimo report, ultimo replay e Settings con un clic: il menu della minimappa e del Compartment, il pulsante *Last fight*, l'avviso di fine scontro ([SPEC-03 §4.6, §4.8](SPEC-03-threat-monitor-ui.md#48-aprire-report-e-replay-con-i-clic-m84b)) | emette `REPORT_REQUESTED(id)`, `REPLAY_REQUESTED(id, t)` | `test_comfort.lua` | M8.4b |
 | `UI/Settings.lua` | selettore *Settings · Info* e pagina Settings (Aspetto, Lingua, Finestra, ripristino) nella finestra Settings (fino a M11.1b nella scheda) e nel pannello Impostazioni del gioco, in una o due colonne (M11.1c); `Settings.Build(parent, opts)`, `Settings.AddPage(id, def)`, `Settings.RegisterPanel()`; sezione *Settings* di `/atw debug` (stato del pannello) | emette `SETTINGS_CHANGED(key)`; ascolta `CONFIG_LOADED`, `CONFIG_CHANGED`, `THEME_CHANGED` | `test_settings.lua`, `test_ui_texts.lua` | M1.8 |
 | `UI/About.lua` | pagina Info: logo, versione, crediti NEBULA, link da copiare, licenza | — | `test_about.lua` | M1.8 |
@@ -541,8 +541,8 @@ All'`ADDON_LOADED` `Compat:Probe()` riempie due tabelle, come in Accord:
   `Enum`) si cercano a runtime con `Compat.Resolve`; "assente" è una risposta, come nel probe (PRB-05).
 - Il confine (M1.4, `test_api_boundary.lua`): nessun file tranne `Core/Compat.lua` nomina un'API del gioco, né una
   funzione né una tabella né una costante (`GetTime`, `C_Timer`, `WOW_PROJECT_ID`, `print`…); i file di `UI/` possono
-  solo creare frame (`CreateFrame`, `CreateFont`) e chiamare i metodi dei propri frame. Anche `GameTooltip`,
-  `UIParent` e `UISpecialFrames` passano da Compat (`Compat.Tooltip`, `Compat.UIParent`, `Compat.CloseOnEscape`).
+  solo creare frame (`CreateFrame`, `CreateFont`) e chiamare i metodi dei propri frame. Anche `UIParent`
+  e `UISpecialFrames` passano da Compat (`Compat.UIParent`, `Compat.CloseOnEscape`); `GameTooltip` non si usa (M18.8).
   Sono ammesse la libreria di Lua e le sue funzioni di comodo del client (`format`, `wipe`, `tinsert`…).
 - `Compat.IsSecret(v)` passa il valore soltanto a `issecretvalue`, `canaccessvalue` e (per una tabella) a
   `issecrettable`, e ne chiede `type()`: non lo confronta, non lo indicizza, non lo concatena e non lo conserva.

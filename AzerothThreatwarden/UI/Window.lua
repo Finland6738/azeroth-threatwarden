@@ -74,6 +74,8 @@ Window.TABS = {
 local tabById = {}
 for _, t in ipairs(Window.TABS) do tabById[t.id] = t end
 
+local note = Widgets.Tooltip.Note   -- a secondary line of a tooltip
+
 -- The module state of the title bar (SPEC-03 §4.3): always an icon and a word, never a colour alone.
 Window.STATES = {
 	off         = { labelKey = "MODULE_OFF",         tipKey = "MODULE_TIP_OFF",         icon = "minus", token = "text-3" },
@@ -162,7 +164,7 @@ function Window.ModuleTip()
 	local view = ns.ThreatList and ns.ThreatList.view
 	if view and ns.Clutter and ns.Clutter.Minimal() then
 		local quality = view.quality.shownText
-		if quality and quality ~= "" then lines[#lines + 1] = quality end
+		if quality and quality ~= "" then note(lines, quality) end
 	end
 	return lines
 end
@@ -205,8 +207,8 @@ function Window.ClutterTip()
 	end
 	if minimal then lines[minimal] = L[footer and "CLUTTER_TIP_MINIMAL" or "CLUTTER_TIP_MINIMAL_NO_FOOTER"] end
 	if #lines == 1 then return nil end
-	lines[#lines + 1] = L.CLUTTER_TIP_CLICK
-	lines[#lines + 1] = L.CLUTTER_TIP_SETTINGS
+	note(lines, L.CLUTTER_TIP_CLICK)
+	note(lines, L.CLUTTER_TIP_SETTINGS)
 	return lines
 end
 
@@ -549,13 +551,13 @@ function Window.MobsTip()
 	if not state then return nil end
 	local lines = { L.MOBS_BUTTON_TITLE }
 	if separateMobs() then
-		lines[#lines + 1] = L[state == "on" and "MOBS_BUTTON_HIDE" or "MOBS_BUTTON_SHOW"]
+		note(lines, L[state == "on" and "MOBS_BUTTON_HIDE" or "MOBS_BUTTON_SHOW"])
 		return lines
 	end
-	if state == "on" then lines[#lines + 1] = L.FOCUS_BAR_CLOSE
-	elseif state == "off" then lines[#lines + 1] = L.FOCUS_BAR_OPEN
+	if state == "on" then note(lines, L.FOCUS_BAR_CLOSE)
+	elseif state == "off" then note(lines, L.FOCUS_BAR_OPEN)
 	else lines[#lines + 1] = L.CMD_FOCUS_NONE end
-	lines[#lines + 1] = L.MOBS_BUTTON_HINT
+	note(lines, L.MOBS_BUTTON_HINT)
 	return lines
 end
 

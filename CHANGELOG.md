@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **Every tooltip of the addon has the colours of the theme** (M18.8, [ui-style §3.17](docs/specs/ui-style.md)), in the form Azeroth Accord uses,
+  instead of the inverted box: a panel with a thin edge and a soft shadow, the title in medium weight, the secondary lines (how old a
+  reading is, where it was seen, the mode, what a click does) in a lighter ink. A line about *Safe*, *Warning* or *Danger* has the state's icon
+  at its left, in its colour, and still writes the word; *Unknown* has none. A change of theme or colour palette shows at once.
+- **The minimap button and the Addon Compartment entry show that same tooltip** instead of the game's (M18.8). It stays on the
+  screen, and closes when the menu opens, when you drag the button and when the list closes. The game's own tooltip is never touched.
+  What an export or a copied report prints has not changed. Opening a report does a little less work, as the tooltips of its rows are
+  written only when you point at them. Not verified in the game.
 - **The CurseForge description is ready to paste for `1.0.0`** (`docs/curseforge.md`): the structure of the owner's live page (title
   line, Ko-fi badge, footer, two lines marking where the uploaded header and tour stay), with every function that exists today and
   the limits and *not verified in the game* kept true. Documentation only.
