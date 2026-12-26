@@ -27,6 +27,7 @@ All notable changes to this project are documented here. The format follows
 - **The CurseForge description is ready to paste for `1.0.0`** (`docs/curseforge.md`): the structure of the owner's live page (title
   line, Ko-fi badge, footer, two lines marking where the uploaded header and tour stay), with every function that exists today and
   the limits and *not verified in the game* kept true. Documentation only.
+- **Decision: shared code comes from azeroth-lib and a kit** (documents only, nothing changes in the addon): [ADR 0038](docs/adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) amends ADR 0012 and 0015, which ruled out a shared library.
 
 ## [1.0.0] - 2026-12-22
 

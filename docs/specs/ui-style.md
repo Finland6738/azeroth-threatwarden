@@ -13,8 +13,9 @@ nulla vale Accord, e dove Accord non dice nulla vale FDCP: token e loro uso (FDC
 spaziatura (FDCP §2.2), tipografia (FDCP §2.3), componenti e come si costruiscono in gioco (FDCP §3, Accord §3 stato
 M6.11–M6.14), font e licenze (FDCP §4), texture e prestazioni (FDCP §7), anteprime (Accord §8).
 
-I due progetti si **leggono soltanto**: i file si copiano e si adattano ai nomi di Threatwarden, senza libreria
-condivisa ([ADR 0012](../adr/0012-reuse-accord-and-unspoken-foundations.md)). Regole che non cambiano: nessuna arte di
+I due progetti si **leggono soltanto**: i file sono stati copiati e adattati ai nomi di Threatwarden
+([ADR 0012](../adr/0012-reuse-accord-and-unspoken-foundations.md)); la parte comune passa al kit condiviso quando il kit la
+contiene ([ADR 0038](../adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md)). Regole che non cambiano: nessuna arte di
 Blizzard nel repository, ogni testo una chiave di lingua (`enUS` e `itIT`), nessun colore scritto fuori da
 `UI/Theme.lua` (`tools/check_addon.py`, `-- theme-ok` per le eccezioni come in Accord).
 

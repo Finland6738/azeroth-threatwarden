@@ -1,6 +1,6 @@
 # 0015. The interface follows the ecosystem style of FDCP and Accord, with a Warden theme from the logo
 
-- Status: Accepted
+- Status: Accepted; point 2 amended by [ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) (2026-12-26: shared code comes from azeroth-lib and the kit)
 - Date: 2026-11-25 (the owner's request; Azeroth Accord ADR 0021)
 
 ## Context
