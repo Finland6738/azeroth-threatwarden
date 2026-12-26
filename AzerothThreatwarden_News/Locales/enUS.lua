@@ -19,6 +19,18 @@ News.Register("enUS", {
 	NEWS_TIP_NEXT = "Next",
 	NEWS_TIP_DONE = "Done",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Can the cast be interrupted?",
+	N1_1_0_CASTBAR_L = "On the nameplates: a colour and a symbol say it.",
+	N1_1_0_CASTBAR_W = "The cast bar of the Plateswarden nameplates says it with a colour and a symbol, if the game tells. Not tried in the game yet.",
+	N1_1_0_CASTBAR_1 = "Blue, a hand: it can be interrupted.",
+	N1_1_0_CASTBAR_2 = "Yellow, a stopwatch: it can, but your ability is not ready.",
+	N1_1_0_CASTBAR_3 = "Grey, a lock: it cannot. Violet, a question mark: not known.",
+	N1_1_0_COACHMAY_T = "Interrupt? when nobody knows",
+	N1_1_0_COACHMAY_L = "The Coach no longer says you can when it is not known.",
+	N1_1_0_TOOLTIPS_T = "Tooltips in the theme's colours",
+	N1_1_0_TOOLTIPS_L = "Every tooltip of the addon, the minimap button's too.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Version 1.0.0: all the functions",
 	N1_0_0_V1_L = "Every function is in. Some are not tried in the game yet.",
@@ -42,15 +54,5 @@ News.Register("enUS", {
 	N0_24_0_PLATESCALE_L = "From half to double, in the Plateswarden card.",
 	N0_24_0_LEVELS_T = "Mob levels in colour, as in WoW",
 	N0_24_0_LEVELS_L = "Grey, green, yellow, orange, red and purple on top.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Live updates work again",
-	N0_23_1_TICKS_L = "Plateswarden, proximity and recordings update again.",
-	N0_23_1_PLATES_T = "Plateswarden: badge and markers",
-	N0_23_1_PLATES_L = "Round badge, disc over the bars, raid markers back.",
-	N0_23_1_FONTS_T = "The addon's own fonts",
-	N0_23_1_FONTS_L = "They load now: Korean and Chinese names should show.",
-	N0_23_1_LASTFIGHT_T = "The last fight stays",
-	N0_23_1_LASTFIGHT_L = "The windows keep its data until the next fight starts.",
 
 } end)

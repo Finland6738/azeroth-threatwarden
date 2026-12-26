@@ -20,6 +20,18 @@ News.Register("roRO", {
 	NEWS_TIP_NEXT = "Înainte",
 	NEWS_TIP_DONE = "Gata",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Poate fi întreruptă vraja?",
+	N1_1_0_CASTBAR_L = "Pe bare o spun o culoare și un simbol.",
+	N1_1_0_CASTBAR_W = "Bara de vrajă de pe barele Plateswarden o spune cu o culoare și un simbol, dacă jocul o arată. Încă neîncercat în joc.",
+	N1_1_0_CASTBAR_1 = "Albastră, o mână: poate fi întreruptă.",
+	N1_1_0_CASTBAR_2 = "Galbenă, un cronometru: poate fi, dar abilitatea ta nu e pregătită.",
+	N1_1_0_CASTBAR_3 = "Gri, un lacăt: nu poate fi. Violetă, un semn de întrebare: nu se știe.",
+	N1_1_0_COACHMAY_T = "Întrerupi? când nimeni nu știe",
+	N1_1_0_COACHMAY_L = "Coach nu mai spune că poți întrerupe când nu se știe.",
+	N1_1_0_TOOLTIPS_T = "Tooltip-uri în culorile temei",
+	N1_1_0_TOOLTIPS_L = "Toate tooltip-urile addonului, și al butonului de lângă minihartă.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Versiunea 1.0.0: toate funcțiile",
 	N1_0_0_V1_L = "Fiecare funcție e în addon. Unele nu au fost încă încercate în joc.",
@@ -43,15 +55,5 @@ News.Register("roRO", {
 	N0_24_0_PLATESCALE_L = "De la jumătate la dublu, în cardul Plateswarden.",
 	N0_24_0_LEVELS_T = "Nivelurile inamicilor în culori, ca în WoW",
 	N0_24_0_LEVELS_L = "Gri, verde, galben, portocaliu, roșu și violet în vârf.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Actualizările live merg din nou",
-	N0_23_1_TICKS_L = "Plateswarden, proximitatea și înregistrările se actualizează iar.",
-	N0_23_1_PLATES_T = "Plateswarden: insignă și marcaje",
-	N0_23_1_PLATES_L = "Insignă rotundă, disc peste bare și marcajele de raid au revenit.",
-	N0_23_1_FONTS_T = "Fonturile addonului",
-	N0_23_1_FONTS_L = "Acum se încarcă: numele în coreeană și chineză ar trebui să apară.",
-	N0_23_1_LASTFIGHT_T = "Ultima luptă rămâne",
-	N0_23_1_LASTFIGHT_L = "Ferestrele îi păstrează datele până începe lupta următoare.",
 
 } end)

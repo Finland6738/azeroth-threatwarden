@@ -20,6 +20,18 @@ News.Register("csCZ", {
 	NEWS_TIP_NEXT = "Dále",
 	NEWS_TIP_DONE = "Hotovo",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Lze sesílání přerušit?",
+	N1_1_0_CASTBAR_L = "Na ukazatelích to říká barva a symbol.",
+	N1_1_0_CASTBAR_W = "Lišta sesílání na ukazatelích Plateswarden to říká barvou a symbolem, pokud to hra prozradí. Ve hře zatím nevyzkoušeno.",
+	N1_1_0_CASTBAR_1 = "Modrá, ruka: lze přerušit.",
+	N1_1_0_CASTBAR_2 = "Žlutá, stopky: lze, ale tvoje schopnost není připravena.",
+	N1_1_0_CASTBAR_3 = "Šedá, zámek: nelze. Fialová, otazník: není známo.",
+	N1_1_0_COACHMAY_T = "Přerušit? když to nikdo neví",
+	N1_1_0_COACHMAY_L = "Coach už neříká, že můžeš přerušit, když to není známo.",
+	N1_1_0_TOOLTIPS_T = "Tooltipy v barvách motivu",
+	N1_1_0_TOOLTIPS_L = "Všechny tooltipy addonu, i ten u tlačítka u minimapy.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Verze 1.0.0: všechny funkce",
 	N1_0_0_V1_L = "Každá funkce je v addonu. Některé ještě nebyly ve hře vyzkoušeny.",
@@ -43,15 +55,5 @@ News.Register("csCZ", {
 	N0_24_0_PLATESCALE_L = "Od poloviny po dvojnásobek, v kartě Plateswarden.",
 	N0_24_0_LEVELS_T = "Úrovně nepřátel v barvě jako ve WoW",
 	N0_24_0_LEVELS_L = "Šedá, zelená, žlutá, oranžová, červená a nahoře fialová.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Průběžné aktualizace zase fungují",
-	N0_23_1_TICKS_L = "Plateswarden, blízkost a záznamy se znovu aktualizují.",
-	N0_23_1_PLATES_T = "Plateswarden: odznak a značky",
-	N0_23_1_PLATES_L = "Kulatý odznak, disk nad pruhy a značky raidu jsou zpět.",
-	N0_23_1_FONTS_T = "Vlastní písma addonu",
-	N0_23_1_FONTS_L = "Teď se načítají: jména v korejštině a čínštině by měla být vidět.",
-	N0_23_1_LASTFIGHT_T = "Poslední souboj zůstává",
-	N0_23_1_LASTFIGHT_L = "Okna si jeho data drží, dokud nezačne další souboj.",
 
 } end)

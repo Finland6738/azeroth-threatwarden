@@ -780,6 +780,13 @@ dall'intero rapporto, e da un testo d'errore lungo prima del taglio, quando ai b
 o `_`; ogni altro byte vale come confine, così un nome con lettere accentate o accanto a virgolette tipografiche non
 resta.
 
+I percorsi li toglie `Diagnostics.CleanError` da ogni testo d'errore, con `\` letto come `/`: ciò che precede
+`Interface/AddOns/` sparisce; un percorso con la lettera del disco, sotto `/Users/` o sotto `/home/` diventa `<path>`, anche
+con spazi o un apostrofo nelle cartelle; la cartella di un account (`WTF/Account/<nome>/`, anche in un percorso relativo)
+diventa `Account/<account>`. Un percorso finisce a `:`, `"`, `|` o a un apostrofo che chiude: il numero di riga e il testo
+dopo restano. Dopo un file `lua`, `txt`, `toc` o `xml` resta anche il testo che segue uno spazio; senza un file così si toglie
+fino alla fine del percorso, perché uno spazio può stare in un nome.
+
 Su WoW Forever un personaggio è *Nome-Cognome-Reame* e non si sa che cosa risponde il client per il suo nome
 ([SPEC-09 Q111](SPEC-09-risks-open-questions.md), probe P9): non si suppone nessuna forma. `Compat.PlayerNames` chiede i
 due ritorni di `UnitName`, `UnitNameUnmodified` e `UnitFullName`, e ripassa le risposte in

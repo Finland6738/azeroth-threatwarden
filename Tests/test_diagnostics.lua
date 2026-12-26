@@ -242,6 +242,69 @@ describe("the error ring", function()
 		eq(D().CleanError(nil), "")
 	end)
 
+	-- Invented names. NAMES are the parts that must never stay, whatever the folders around them.
+	local ACCOUNTS = { "ZORBLAX7", "Zorblax Quimby", "12345678#1" }
+	local NAMES = { "[Zz][Oo][Rr][Bb][Ll][Aa][Xx]", "Quimby", "12345678", "Wibble", "Neil" }
+	local USERS, HOME = "/" .. "Users/", "/" .. "home/"   -- in pieces: tools/check_docs.py takes a whole one for a real path
+	local function clean(text)
+		local out = D().CleanError(text)
+		for _, name in ipairs(NAMES) do falsy(out:find(name), text .. " -> " .. out) end
+		return out
+	end
+	-- The same text with the separators of Windows and with those of the others.
+	local function both(text, expected)
+		eq(clean(text), expected, text)
+		eq(clean((text:gsub("/", "\\"))), expected, text)
+	end
+
+	it("takes the account's name out of a saved-variables path, relative or not", function()
+		for _, account in ipairs(ACCOUNTS) do
+			local file = "WTF/Account/" .. account .. "/SavedVariables/X.lua:3: bad thing"
+			both(file, "WTF/Account/<account>/SavedVariables/X.lua:3: bad thing")
+			both("...gram Files/WoW/" .. file, "...gram Files/WoW/WTF/Account/<account>/SavedVariables/X.lua:3: bad thing")
+			both("C:/Games/WoW/" .. file, "<path>:3: bad thing")
+			both("C:" .. "/Program Files (x86)/World of Warcraft/_forever_/" .. file, "<path>:3: bad thing")
+			both("cannot read 'D:/My Games/" .. "WTF/Account/" .. account .. "/x.lua' for read/write",
+				"cannot read '<path>' for read/write")
+			both('cannot read "WTF/Account/' .. account .. '": denied', 'cannot read "WTF/Account/<account>": denied')
+			both("cannot read 'WTF/Account/" .. account .. "' (denied)", "cannot read 'WTF/Account/<account>' (denied)")
+		end
+	end)
+
+	it("takes the folders of the player out, with spaces and apostrophes in them", function()
+		for _, user in ipairs({ "Zorblax", "Zorblax Quimby", "O'Neil", "Wibble O'Neil" }) do
+			for _, root in ipairs({ "C:" .. USERS, USERS, HOME, "D:/Big Disk" .. USERS }) do
+				both(root .. user .. "/My Files/x.lua:12: boom", "<path>:12: boom")
+				both("see " .. root .. user .. "/file.txt now", "see <path> now")
+				both(root .. user .. "/World of Warcraft/Interface/AddOns/AzerothThreatwarden/Core/Bus.lua:7: boom",
+					"AzerothThreatwarden/Core/Bus.lua:7: boom")
+			end
+		end
+		both("C:" .. USERS .. "Zorblax Quimby: denied", "<path>: denied")
+		both(HOME .. "Zorblax Quimby: denied", "<path>: denied")
+	end)
+
+	it("keeps what is written around the paths", function()
+		both("C:/Zorblax Quimby/a.lua:3: first\nD:/Wibble/b.lua:4: second", "<path>:3: first | <path>:4: second")
+		both("C:/Zorblax Quimby/a.txt:3: first\nC:/Wibble/Interface/AddOns/AzerothThreatwarden/x.lua:4: second",
+			"<path>:3: first | AzerothThreatwarden/x.lua:4: second")
+		both("Interface/AddOns/AzerothThreatwarden/Core/Bus.lua:7: 4/5 of it", "AzerothThreatwarden/Core/Bus.lua:7: 4/5 of it")
+		eq(D().CleanError("attempt to index a nil value (field 'x')"), "attempt to index a nil value (field 'x')")
+	end)
+
+	it("cleans the short texts of the ticks without garbage", function()
+		local clean, texts = D().CleanError, { "restricted: secret value", "AzerothThreatwarden/Core/Bus.lua:7: boom" }
+		local function run(n) for _ = 1, n do clean(texts[1]) clean(texts[2]) end end
+		run(100)
+		collectgarbage("collect")
+		collectgarbage("stop")
+		local before = collectgarbage("count")
+		run(2000)
+		local grown = collectgarbage("count") - before
+		collectgarbage("restart")
+		truthy(grown < 1, ("%.1f KB for 4000 texts"):format(grown))
+	end)
+
 	it("wraps the client's handler once", function()
 		falsy(D().Install())
 	end)

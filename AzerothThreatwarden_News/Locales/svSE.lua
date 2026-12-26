@@ -20,6 +20,18 @@ News.Register("svSE", {
 	NEWS_TIP_NEXT = "Nästa",
 	NEWS_TIP_DONE = "Klar",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Kan casten avbrytas?",
+	N1_1_0_CASTBAR_L = "På namnplattorna visar en färg och en symbol det.",
+	N1_1_0_CASTBAR_W = "Castmätaren på Plateswardens namnplattor visar det med en färg och en symbol, om spelet avslöjar det. Inte provat i spelet än.",
+	N1_1_0_CASTBAR_1 = "Blå, en hand: den kan avbrytas.",
+	N1_1_0_CASTBAR_2 = "Gul, ett stoppur: den kan det, men din förmåga är inte redo.",
+	N1_1_0_CASTBAR_3 = "Grå, ett lås: den kan inte. Lila, ett frågetecken: inte känt.",
+	N1_1_0_COACHMAY_T = "Avbryt? när ingen vet",
+	N1_1_0_COACHMAY_L = "Coach säger inte längre att du kan avbryta när det inte är känt.",
+	N1_1_0_TOOLTIPS_T = "Verktygstips i temats färger",
+	N1_1_0_TOOLTIPS_L = "Alla tilläggets verktygstips, även minikartknappens.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Version 1.0.0: alla funktioner",
 	N1_0_0_V1_L = "Varje funktion finns i addonet. Vissa är ännu inte provade i spelet.",
@@ -43,15 +55,5 @@ News.Register("svSE", {
 	N0_24_0_PLATESCALE_L = "Från hälften till dubbelt, på kortet Plateswarden.",
 	N0_24_0_LEVELS_T = "Fiendernas nivåer i färg som i WoW",
 	N0_24_0_LEVELS_L = "Grått, grönt, gult, orange, rött och överst lila.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Liveuppdateringarna fungerar igen",
-	N0_23_1_TICKS_L = "Plateswarden, närhet och inspelningar uppdateras igen.",
-	N0_23_1_PLATES_T = "Plateswarden: märke och markeringar",
-	N0_23_1_PLATES_L = "Runt märke, skiva över fälten och raidmarkeringar är tillbaka.",
-	N0_23_1_FONTS_T = "Tilläggets egna typsnitt",
-	N0_23_1_FONTS_L = "De laddas nu: namn på koreanska och kinesiska ska synas.",
-	N0_23_1_LASTFIGHT_T = "Den senaste striden blir kvar",
-	N0_23_1_LASTFIGHT_L = "Fönstren behåller dess data tills nästa strid börjar.",
 
 } end)

@@ -37,6 +37,7 @@ local BUDGET = {
 -- off too, makes each the first time its plate counts.
 -- v1.0.0 (2026-12-22): `preaggro` and `coachflee` on here too, as they ship (listeners at the login, nothing read with the option
 -- off or without the humanoid number): 5 196 KB after loading; the budget unchanged.
+-- v1.1.0 (2026-12-26): 5 210 KB with M18.8 and M18.9; the rows of Data/FeatureToggles.lua share one empty list: 5 206 KB.
 local LOADED_M25_2 = 5210
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)

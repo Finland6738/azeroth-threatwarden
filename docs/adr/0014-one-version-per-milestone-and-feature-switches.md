@@ -227,3 +227,10 @@ the tag (only the long tests the switches touch). On, with those of `v0.24.0`: `
 shows and reads nothing ([SPEC-09 Q151](../specs/SPEC-09-risks-open-questions.md)). `preaggro` stays a player's option, off by
 default. The in-game checks and the probe run on `v1.0.0`, after it; a blocker they find ([SPEC-09 Q38](../specs/SPEC-09-risks-open-questions.md))
 is fixed in a `v1.0.x`. The switch mechanism stays for any part a later version adds.
+
+## Update 2026-12-26: `v1.1.0` prepared
+
+The first version after `v1.0.0` holds two retouches the owner approved on 2026-12-26 and planned in M18: the tooltips in the colours
+of the theme (M18.8) and the cast bar that says whether a cast can be interrupted (M18.9). It is a minor version, as it adds something a
+player sees; a fix alone raises the last number. No switch is added or changed: every one stays on. The in-game checks and the
+probe, not run yet, move to it. The tag waits for the owner's word.

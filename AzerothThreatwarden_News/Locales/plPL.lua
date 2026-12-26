@@ -20,6 +20,18 @@ News.Register("plPL", {
 	NEWS_TIP_NEXT = "Dalej",
 	NEWS_TIP_DONE = "Gotowe",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Czy rzucanie można przerwać?",
+	N1_1_0_CASTBAR_L = "Na paskach mówią o tym kolor i symbol.",
+	N1_1_0_CASTBAR_W = "Pasek rzucania na paskach Plateswarden mówi o tym kolorem i symbolem, jeśli gra to ujawnia. Jeszcze nie sprawdzone w grze.",
+	N1_1_0_CASTBAR_1 = "Niebieski, dłoń: można przerwać.",
+	N1_1_0_CASTBAR_2 = "Żółty, stoper: można, ale twoja umiejętność nie jest gotowa.",
+	N1_1_0_CASTBAR_3 = "Szary, kłódka: nie można. Fioletowy, znak zapytania: nie wiadomo.",
+	N1_1_0_COACHMAY_T = "Przerwać? gdy nikt nie wie",
+	N1_1_0_COACHMAY_L = "Coach nie mówi już, że możesz przerwać, gdy tego nie wiadomo.",
+	N1_1_0_TOOLTIPS_T = "Podpowiedzi w kolorach motywu",
+	N1_1_0_TOOLTIPS_L = "Wszystkie podpowiedzi addonu, także przycisku przy minimapie.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Wersja 1.0.0: wszystkie funkcje",
 	N1_0_0_V1_L = "Każda funkcja jest w addonie. Niektóre nie były jeszcze testowane w grze.",
@@ -43,15 +55,5 @@ News.Register("plPL", {
 	N0_24_0_PLATESCALE_L = "Od połowy do dwukrotności, na karcie Plateswarden.",
 	N0_24_0_LEVELS_T = "Poziomy wrogów w kolorach jak w WoW",
 	N0_24_0_LEVELS_L = "Szary, zielony, żółty, pomarańczowy, czerwony i na szczycie fiolet.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Odświeżanie znów działa",
-	N0_23_1_TICKS_L = "Plateswarden, bliskość i nagrania znów się aktualizują.",
-	N0_23_1_PLATES_T = "Plateswarden: odznaka i znaczniki",
-	N0_23_1_PLATES_L = "Okrągła odznaka, dysk nad paskami i znaczniki rajdu wróciły.",
-	N0_23_1_FONTS_T = "Własne czcionki addonu",
-	N0_23_1_FONTS_L = "Teraz się ładują: nazwy po koreańsku i chińsku powinny być widoczne.",
-	N0_23_1_LASTFIGHT_T = "Ostatnia walka zostaje",
-	N0_23_1_LASTFIGHT_L = "Okna zachowują jej dane do początku następnej walki.",
 
 } end)

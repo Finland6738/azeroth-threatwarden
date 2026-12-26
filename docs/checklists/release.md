@@ -2,7 +2,7 @@
 
 The last check before `v1.0.0` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md) point 3,
 [SPEC-08 §10](../specs/SPEC-08-quality-probe-release.md#10-checklist-m8-e-checklist-di-rilascio-completa-m88),
-Italian). The owner runs it in WoW Forever **on `v1.0.0`** or a later fix of it (released before this check, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)). It gathers everything: the package, the
+Italian). The owner runs it in WoW Forever **on `v1.1.0`** or a later fix of it (`v1.0.0` was released before this check, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)). It gathers everything: the package, the
 saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M25](M25.md) and the
 [ability table](abilities.md)), the twelve items of the Definition of Done, and it ends with the
 [go / no-go](#11-go--no-go-for-v100) of `v1.0.0`, which you plan after these tests
@@ -13,7 +13,7 @@ saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M2
 > **State: not run.** Nobody has run the addon, the probe or any checklist on WoW Forever. **Nothing is verified in the
 > game**: no item of section 5 that needs the client, none of the probe questions P1–P20, not the default thresholds
 > (P4), not the cost (P10), not what the simulated client assumes (threat computation, secret values, raid frames,
-> nameplates), not the taint. `v1.0.0` came out **before** this check: what it finds goes into `v1.0.x` fixes.
+> nameplates), not the taint. `v1.0.0` came out **before** this check: what it finds goes into `v1.1.x` fixes.
 
 It takes several sessions: [plan them](#plan-the-sessions). Report problems with the
 [*In-game test report* form](https://github.com/Finland6738/azeroth-threatwarden/issues/new?template=ingame_test.yml)
@@ -40,7 +40,7 @@ End with sections 5, 10 and 11. A group from the finder (M8) can be met in C.
   version; a party with a tank and a healer or damage dealer, a group from the finder, a dungeon with a boss, and a raid
   (ideally 40 players).
 - The **version under test**: the zip of the
-  [`v1.0.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0), or of a later fix of
+  [`v1.1.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0), or of a later fix of
   it. It holds four folders: the addon and its three modules, *Plateswarden*, *Vigilwarden* and *News*. Every switch is on in it,
   `coachflee`, `timetopull` and `preaggro` too: do **not** edit `Features.lua`, and skip the steps of the older checklists
   that turn one of those three on in the installed copy.
@@ -142,11 +142,11 @@ version; on this one:
 | [M11](M11.md) | Time-to-Pull, mob window, Settings window | `timetopull` is on from `v1.0.0`: skip the steps that edit `Features.lua` | | |
 | [M12](M12.md) | role signals | its tip *Another mob may change hands* needs `timetopull`, as M11 | | |
 | [M13](M13.md) | pre-aggro | `preaggro` is on from `v1.0.0`: skip the steps that edit `Features.lua`; tick the option in the Dungeon Focus card | | |
-| [M14](M14.md) | Plateswarden: own enemy nameplates | the `plates` switch is already on: skip the steps that turn it on | | |
+| [M14](M14.md) | Plateswarden: own enemy nameplates | the `plates` switch is already on: skip the steps that turn it on; the four looks of the cast bar (step 5) are new in `v1.1.0`, a dungeon matters most | | |
 | [M15](M15.md) | threat on the nameplates | the switches are already on | | |
 | [M16](M16.md) | class-aware advice | the switch is already on | | |
 | [M17](M17.md) | tactical advice | the switch is already on | | |
-| [M18](M18.md) | call icons | the switch is already on; needs a second player | | |
+| [M18](M18.md) | call icons, tooltips in the colours of the theme | the switch is already on; needs a second player; the tooltips are new in `v1.1.0` | | |
 | [M19](M19.md) | interface translations |  | | |
 | [M20](M20.md) | Coach signals and Vigilwarden | *may flee* (`coachflee`) is on from `v1.0.0` but silent until check P16 gives the number of a humanoid | | |
 | [M21](M21.md) | distance bands and aggro proximity | the panel is off until you turn it on | | |

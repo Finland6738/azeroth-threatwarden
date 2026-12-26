@@ -25,7 +25,7 @@ controlled.
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v1.0.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v1.1.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -73,8 +73,8 @@ Coach gives one short tip with its reason and confidence, and can name a threat 
 
 ![Plateswarden nameplates with the player's threat and one short advice on each enemy (design preview)](docs/curseforge/04-nameplates.jpg)
 
-**Plateswarden nameplates.** The addon's own enemy nameplates, with health, cast bar, your threat state and percentage
-on each plate, and its own advice on every plate in Warning or Danger. A separate folder you can untick to keep the
+**Plateswarden nameplates.** The addon's own enemy nameplates, with health, a cast bar that says whether the cast can
+be interrupted, your threat state and percentage on each plate, and its own advice on every plate in Warning or Danger. A separate folder you can untick to keep the
 game's plates. [More](docs/wiki/Plateswarden.md)
 
 </td>
@@ -197,12 +197,15 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v1.0.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0)**
-(2026-12-22): every function of the addon is on, by the owner's decision, before the checks in the game. The three parts that
-were kept off until then come with it: the [*Pull in* time per mob](docs/wiki/Dungeon-Focus.md#pull-in-how-soon-a-mob-may-change-hands),
+**Latest release: [`v1.1.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0)**
+(2026-12-26): the cast bar of the nameplates [says whether a cast can be interrupted](docs/wiki/Plateswarden.md#can-you-interrupt-it),
+with a colour and a symbol; the Coach says *you may be able to interrupt it* when nobody knows; and every tooltip of the addon has
+the colours of the theme. Before it, [`v1.0.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0)
+(2026-12-22) turned on every function of the addon, by the owner's decision, before the checks in the game. The three parts that
+were kept off until then came with it: the [*Pull in* time per mob](docs/wiki/Dungeon-Focus.md#pull-in-how-soon-a-mob-may-change-hands),
 the [count of hostile nameplates before a pull](docs/wiki/Dungeon-Focus.md#before-a-pull) (off until you tick it) and the Coach's
 *may flee* tip, whose switch is on but which stays silent until a probe gives the number the game uses for a humanoid; see the
-[changelog](CHANGELOG.md). Before it, [`v0.24.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.24.0)
+[changelog](CHANGELOG.md). [`v0.24.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.24.0)
 (2026-12-21) brought a *What's new* window that tells you once, after an update, what changed (in 25 languages, in a folder of its own that
 loads only when there is something to show), with a button on the [Info page](docs/wiki/About.md#the-whats-new-button) and a
 switch in the *Features* page, which now has 40 of them.
@@ -215,7 +218,7 @@ and two new things that stay off until you turn them on: a
 [chat message to your group](docs/wiki/Settings.md#crowd-control-announcement) when you are crowd controlled, which other
 players read, and an [alert for damaging ground pools](docs/wiki/Vigilwarden.md#the-alert-for-damage-under-your-feet).
 It also fixes a few things: see the [changelog](CHANGELOG.md). Milestones M1 to M25 are built and released, and the M0
-probe is written. The in-game checks run on this version, `v1.0.0`, after its release (the owner's decision of 2026-12-22).
+probe is written. The in-game checks run on the latest version, `v1.1.0`, after its release (the owner's decision of 2026-12-22).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The
@@ -250,6 +253,8 @@ What that means in practice:
   known; both options are off until you turn them on.
 - Whether the game tells an addon about a crowd control or the school of a hit, and lets your group read the message, is
   not known; the announcement and the pool alert are off until you turn them on, and the alert is only a guess.
+- Whether the game says that a cast can be interrupted, or picks the right look of the cast bar where it hides the answer, has not
+  been tried.
 - The Coach's *may flee* tip is silent until the probe gives the number of a humanoid creature; the addon does not guess it.
 - The raid frame marks of the heatmap are off by default; turn them off if the game reports a blocked action.
 

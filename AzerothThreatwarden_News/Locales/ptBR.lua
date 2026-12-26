@@ -20,6 +20,18 @@ News.Register("ptBR", {
 	NEWS_TIP_NEXT = "Avançar",
 	NEWS_TIP_DONE = "Concluir",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "A conjuração pode ser interrompida?",
+	N1_1_0_CASTBAR_L = "Nas placas, uma cor e um símbolo mostram isso.",
+	N1_1_0_CASTBAR_W = "A barra de conjuração das placas do Plateswarden diz isso com uma cor e um símbolo, se o jogo revelar. Ainda não testado no jogo.",
+	N1_1_0_CASTBAR_1 = "Azul, uma mão: pode ser interrompida.",
+	N1_1_0_CASTBAR_2 = "Amarela, um cronômetro: pode, mas sua habilidade não está pronta.",
+	N1_1_0_CASTBAR_3 = "Cinza, um cadeado: não pode. Violeta, um ponto de interrogação: não se sabe.",
+	N1_1_0_COACHMAY_T = "Interromper? quando ninguém sabe",
+	N1_1_0_COACHMAY_L = "O Coach não diz mais que você pode quando não se sabe.",
+	N1_1_0_TOOLTIPS_T = "Dicas nas cores do tema",
+	N1_1_0_TOOLTIPS_L = "Todas as dicas do addon, também a do botão do minimapa.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Versão 1.0.0: todas as funções",
 	N1_0_0_V1_L = "Cada função está no addon. Algumas ainda não foram testadas no jogo.",
@@ -43,15 +55,5 @@ News.Register("ptBR", {
 	N0_24_0_PLATESCALE_L = "Da metade ao dobro, no cartão Plateswarden.",
 	N0_24_0_LEVELS_T = "Níveis dos inimigos coloridos, como no WoW",
 	N0_24_0_LEVELS_L = "Cinza, verde, amarelo, laranja, vermelho e roxo no topo.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "As atualizações voltaram a funcionar",
-	N0_23_1_TICKS_L = "Plateswarden, a proximidade e as gravações voltam a se atualizar.",
-	N0_23_1_PLATES_T = "Plateswarden: emblema e marcadores",
-	N0_23_1_PLATES_L = "Emblema redondo, disco sobre as barras e marcadores de raide de volta.",
-	N0_23_1_FONTS_T = "As fontes do addon",
-	N0_23_1_FONTS_L = "Agora carregam: nomes em coreano e chinês devem aparecer.",
-	N0_23_1_LASTFIGHT_T = "O último combate permanece",
-	N0_23_1_LASTFIGHT_L = "As janelas mantêm seus dados até o próximo combate começar.",
 
 } end)

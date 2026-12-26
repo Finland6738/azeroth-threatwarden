@@ -20,6 +20,18 @@ News.Register("viVN", {
 	NEWS_TIP_NEXT = "Tiếp",
 	NEWS_TIP_DONE = "Xong",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Có ngắt được phép này không?",
+	N1_1_0_CASTBAR_L = "Trên thanh tên, một màu và một biểu tượng cho biết.",
+	N1_1_0_CASTBAR_W = "Thanh niệm phép trên thanh tên của Plateswarden cho biết bằng màu và biểu tượng, nếu trò chơi tiết lộ. Chưa thử trong trò chơi.",
+	N1_1_0_CASTBAR_1 = "Xanh dương, bàn tay: có thể ngắt được.",
+	N1_1_0_CASTBAR_2 = "Vàng, đồng hồ bấm giờ: ngắt được, nhưng kỹ năng của bạn chưa sẵn sàng.",
+	N1_1_0_CASTBAR_3 = "Xám, ổ khóa: không ngắt được. Tím, dấu hỏi: không rõ.",
+	N1_1_0_COACHMAY_T = "Ngắt phép? khi không ai biết",
+	N1_1_0_COACHMAY_L = "Coach không còn nói bạn có thể ngắt khi điều đó không rõ.",
+	N1_1_0_TOOLTIPS_T = "Chú giải theo màu của chủ đề",
+	N1_1_0_TOOLTIPS_L = "Mọi chú giải của addon, cả của nút bản đồ nhỏ.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Phiên bản 1.0.0: mọi chức năng",
 	N1_0_0_V1_L = "Mọi chức năng đều có trong addon. Một số chưa được thử trong trò chơi.",
@@ -43,15 +55,5 @@ News.Register("viVN", {
 	N0_24_0_PLATESCALE_L = "Từ một nửa đến gấp đôi, trong thẻ Plateswarden.",
 	N0_24_0_LEVELS_T = "Cấp độ kẻ địch có màu như trong WoW",
 	N0_24_0_LEVELS_L = "Xám, xanh lá, vàng, cam, đỏ và trên cùng là tím.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Cập nhật trực tiếp chạy lại",
-	N0_23_1_TICKS_L = "Plateswarden, độ gần và bản ghi lại tự cập nhật như cũ.",
-	N0_23_1_PLATES_T = "Plateswarden: huy hiệu và dấu",
-	N0_23_1_PLATES_L = "Huy hiệu tròn, đĩa nằm trên thanh, dấu raid đã trở lại.",
-	N0_23_1_FONTS_T = "Phông chữ của addon",
-	N0_23_1_FONTS_L = "Giờ chúng đã tải: tên tiếng Hàn và tiếng Trung sẽ hiện ra.",
-	N0_23_1_LASTFIGHT_T = "Trận đánh cuối được giữ lại",
-	N0_23_1_LASTFIGHT_L = "Các cửa sổ giữ dữ liệu của nó đến khi trận kế tiếp bắt đầu.",
 
 } end)

@@ -20,6 +20,18 @@ News.Register("huHU", {
 	NEWS_TIP_NEXT = "Tovább",
 	NEWS_TIP_DONE = "Kész",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Megszakítható a varázslás?",
+	N1_1_0_CASTBAR_L = "A névtáblákon egy szín és egy jel mondja meg.",
+	N1_1_0_CASTBAR_W = "A Plateswarden névtábláinak varázslási csíkja színnel és jellel mutatja, ha a játék elárulja. A játékban még nem próbáltuk ki.",
+	N1_1_0_CASTBAR_1 = "Kék, egy kéz: megszakítható.",
+	N1_1_0_CASTBAR_2 = "Sárga, egy stopper: megszakítható, de a képességed nem kész.",
+	N1_1_0_CASTBAR_3 = "Szürke, egy lakat: nem szakítható meg. Lila, egy kérdőjel: nem ismert.",
+	N1_1_0_COACHMAY_T = "Megszakítod? amikor senki sem tudja",
+	N1_1_0_COACHMAY_L = "A Coach már nem mondja, hogy megszakíthatod, ha ez nem ismert.",
+	N1_1_0_TOOLTIPS_T = "Tippek a téma színeiben",
+	N1_1_0_TOOLTIPS_L = "Az addon minden tippje, a minitérkép melletti gombé is.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "1.0.0-s verzió: minden funkció",
 	N1_0_0_V1_L = "Minden funkció benne van az addonban. Néhányat még nem próbáltunk ki a játékban.",
@@ -43,15 +55,5 @@ News.Register("huHU", {
 	N0_24_0_PLATESCALE_L = "Féltől a duplájáig, a Plateswarden kártyán.",
 	N0_24_0_LEVELS_T = "Ellenségek szintje színesen, mint a WoW-ban",
 	N0_24_0_LEVELS_L = "Szürke, zöld, sárga, narancs, piros és legfelül lila.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Az élő frissítések újra működnek",
-	N0_23_1_TICKS_L = "A Plateswarden, a közelség és a felvételek újra frissülnek.",
-	N0_23_1_PLATES_T = "Plateswarden: jelvény és jelölők",
-	N0_23_1_PLATES_L = "Kerek jelvény, korong a sávok fölött, és a raidjelölők visszatértek.",
-	N0_23_1_FONTS_T = "Az addon saját betűtípusai",
-	N0_23_1_FONTS_L = "Most már betöltődnek: a koreai és kínai neveknek látszaniuk kell.",
-	N0_23_1_LASTFIGHT_T = "Az utolsó harc megmarad",
-	N0_23_1_LASTFIGHT_L = "Az ablakok megtartják az adatait a következő harc kezdetéig.",
 
 } end)

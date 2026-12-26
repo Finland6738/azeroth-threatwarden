@@ -20,6 +20,18 @@ News.Register("deDE", {
 	NEWS_TIP_NEXT = "Weiter",
 	NEWS_TIP_DONE = "Fertig",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Kann der Zauber unterbrochen werden?",
+	N1_1_0_CASTBAR_L = "Auf den Namensplaketten zeigen es eine Farbe und ein Symbol.",
+	N1_1_0_CASTBAR_W = "Die Zauberleiste der Namensplaketten von Plateswarden zeigt es mit einer Farbe und einem Symbol, wenn das Spiel es verrät. Noch nicht im Spiel getestet.",
+	N1_1_0_CASTBAR_1 = "Blau, eine Hand: Er kann unterbrochen werden.",
+	N1_1_0_CASTBAR_2 = "Gelb, eine Stoppuhr: Er kann es, aber deine Fähigkeit ist nicht bereit.",
+	N1_1_0_CASTBAR_3 = "Grau, ein Schloss: Er kann es nicht. Lila, ein Fragezeichen: nicht bekannt.",
+	N1_1_0_COACHMAY_T = "Unterbrechen? wenn es niemand weiß",
+	N1_1_0_COACHMAY_L = "Der Coach sagt nicht mehr, dass du es kannst, wenn es nicht bekannt ist.",
+	N1_1_0_TOOLTIPS_T = "Tooltips in den Farben des Themas",
+	N1_1_0_TOOLTIPS_L = "Alle Tooltips des Addons, auch der des Minikartenknopfs.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Version 1.0.0: alle Funktionen",
 	N1_0_0_V1_L = "Jede Funktion ist im Addon. Einige sind im Spiel noch nicht getestet.",
@@ -43,15 +55,5 @@ News.Register("deDE", {
 	N0_24_0_PLATESCALE_L = "Von halb bis doppelt, auf der Karte Plateswarden.",
 	N0_24_0_LEVELS_T = "Gegnerstufen in Farbe wie in WoW",
 	N0_24_0_LEVELS_L = "Grau, Grün, Gelb, Orange, Rot und ganz oben Lila.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Live-Updates funktionieren wieder",
-	N0_23_1_TICKS_L = "Plateswarden, Nähe und Aufzeichnungen aktualisieren sich wieder.",
-	N0_23_1_PLATES_T = "Plateswarden: Abzeichen und Markierungen",
-	N0_23_1_PLATES_L = "Rundes Abzeichen, Scheibe über den Balken, Schlachtzugsmarkierungen zurück.",
-	N0_23_1_FONTS_T = "Die Schriften des Addons",
-	N0_23_1_FONTS_L = "Sie laden jetzt: Namen auf Koreanisch und Chinesisch sollten erscheinen.",
-	N0_23_1_LASTFIGHT_T = "Der letzte Kampf bleibt",
-	N0_23_1_LASTFIGHT_L = "Die Fenster behalten seine Daten, bis der nächste Kampf beginnt.",
 
 } end)

@@ -1,5 +1,5 @@
 -- Italian news texts (M25.4, SPEC-13 §5): exactly the keys of enUS.lua (tools/check_news.py refuses anything else).
--- Read and approved by the owner on 2026-12-21 (SPEC-08 LOC-08), so LANGUAGE_REVIEW is "reviewed"; a correction is welcome in a pull
+-- Read and approved by the owner on 2026-12-21, those of 1.1.0 on 2026-12-26 (SPEC-08 LOC-08), so LANGUAGE_REVIEW is "reviewed"; a correction is welcome in a pull
 -- request. The names of the pages and options are the ones of this language's file in
 -- the core (AzerothThreatwarden/Locales/); the fixed words are in docs/translations/glossary.md.
 local _, News = ...
@@ -19,6 +19,18 @@ News.Register("itIT", {
 	NEWS_TIP_BACK = "Indietro",
 	NEWS_TIP_NEXT = "Avanti",
 	NEWS_TIP_DONE = "Fine",
+
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Il lancio si può interrompere?",
+	N1_1_0_CASTBAR_L = "Sulle targhe lo dicono un colore e un simbolo.",
+	N1_1_0_CASTBAR_W = "La barra di cast delle targhe di Plateswarden lo dice con un colore e un simbolo, se il gioco lo rivela. Non ancora provato nel gioco.",
+	N1_1_0_CASTBAR_1 = "Blu, una mano: si può interrompere.",
+	N1_1_0_CASTBAR_2 = "Gialla, un cronometro: si può, ma la tua abilità non è pronta.",
+	N1_1_0_CASTBAR_3 = "Grigia, un lucchetto: non si può. Viola, un punto di domanda: non si sa.",
+	N1_1_0_COACHMAY_T = "Interrompi? quando nessuno lo sa",
+	N1_1_0_COACHMAY_L = "Il Coach non dice più che puoi interrompere quando non si sa.",
+	N1_1_0_TOOLTIPS_T = "I tooltip nei colori del tema",
+	N1_1_0_TOOLTIPS_L = "Tutti quelli dell'addon, anche quello del pulsante sulla minimappa.",
 
 	-- 1.0.0
 	N1_0_0_V1_T = "Versione 1.0.0: tutte le funzioni",
@@ -43,15 +55,5 @@ News.Register("itIT", {
 	N0_24_0_PLATESCALE_L = "Da metà al doppio, nella card Plateswarden.",
 	N0_24_0_LEVELS_T = "Livelli dei mob colorati, come in WoW",
 	N0_24_0_LEVELS_L = "Grigio, verde, giallo, arancio, rosso e viola in cima.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Gli aggiornamenti tornano a funzionare",
-	N0_23_1_TICKS_L = "Plateswarden, prossimità e registrazioni si aggiornano di nuovo.",
-	N0_23_1_PLATES_T = "Plateswarden: distintivo e marcatori",
-	N0_23_1_PLATES_L = "Distintivo rotondo, disco sopra le barre, marcatori del raid di nuovo visibili.",
-	N0_23_1_FONTS_T = "I caratteri dell'addon",
-	N0_23_1_FONTS_L = "Ora si caricano: i nomi in coreano e cinese dovrebbero comparire.",
-	N0_23_1_LASTFIGHT_T = "L'ultimo scontro resta",
-	N0_23_1_LASTFIGHT_L = "Le finestre ne tengono i dati fino all'inizio del prossimo scontro.",
 
 } end)

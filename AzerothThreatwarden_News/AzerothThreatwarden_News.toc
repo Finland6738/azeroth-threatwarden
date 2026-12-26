@@ -30,7 +30,7 @@
 ## Version: @project-version@
 ## Dependencies: AzerothThreatwarden
 ## LoadOnDemand: 1
-## X-News-Latest: 1.0.0
+## X-News-Latest: 1.1.0
 ## IconTexture: Interface\AddOns\AzerothThreatwarden\Media\logo_64
 ## X-Website: https://github.com/Finland6738/azeroth-threatwarden
 ## X-Credits: Created and designed by Finland. Made with the Italian guild NEBULA.

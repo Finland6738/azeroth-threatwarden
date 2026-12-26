@@ -20,6 +20,18 @@ News.Register("fiFI", {
 	NEWS_TIP_NEXT = "Seuraava",
 	NEWS_TIP_DONE = "Valmis",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Voiko loitsun keskeyttää?",
+	N1_1_0_CASTBAR_L = "Nimikilvissä sen kertovat väri ja symboli.",
+	N1_1_0_CASTBAR_W = "Plateswardenin nimikilpien loitsupalkki kertoo sen värillä ja symbolilla, jos peli paljastaa sen. Ei vielä kokeiltu pelissä.",
+	N1_1_0_CASTBAR_1 = "Sininen, käsi: sen voi keskeyttää.",
+	N1_1_0_CASTBAR_2 = "Keltainen, sekuntikello: voi, mutta kykysi ei ole valmis.",
+	N1_1_0_CASTBAR_3 = "Harmaa, lukko: ei voi. Violetti, kysymysmerkki: ei tiedossa.",
+	N1_1_0_COACHMAY_T = "Keskeytä? kun kukaan ei tiedä",
+	N1_1_0_COACHMAY_L = "Coach ei enää sano, että voit keskeyttää, kun se ei ole tiedossa.",
+	N1_1_0_TOOLTIPS_T = "Työkaluvihjeet teeman väreissä",
+	N1_1_0_TOOLTIPS_L = "Kaikki lisäosan työkaluvihjeet, myös minikartan painikkeen.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Versio 1.0.0: kaikki toiminnot",
 	N1_0_0_V1_L = "Jokainen toiminto on lisäosassa. Joitakin ei ole vielä kokeiltu pelissä.",
@@ -43,15 +55,5 @@ News.Register("fiFI", {
 	N0_24_0_PLATESCALE_L = "Puolesta kaksinkertaiseen, Plateswarden-kortissa.",
 	N0_24_0_LEVELS_T = "Vihollisten tasot väreinä kuten WoWissa",
 	N0_24_0_LEVELS_L = "Harmaa, vihreä, keltainen, oranssi, punainen ja ylimpänä violetti.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Reaaliaikaiset päivitykset toimivat taas",
-	N0_23_1_TICKS_L = "Plateswarden, läheisyys ja tallenteet päivittyvät taas.",
-	N0_23_1_PLATES_T = "Plateswarden: merkki ja tunnisteet",
-	N0_23_1_PLATES_L = "Pyöreä merkki, kiekko palkkien päällä ja raid-merkit ovat takaisin.",
-	N0_23_1_FONTS_T = "Lisäosan omat fontit",
-	N0_23_1_FONTS_L = "Ne latautuvat nyt: korean- ja kiinankieliset nimet pitäisi näkyä.",
-	N0_23_1_LASTFIGHT_T = "Viimeisin taistelu säilyy",
-	N0_23_1_LASTFIGHT_L = "Ikkunat pitävät sen tiedot, kunnes seuraava taistelu alkaa.",
 
 } end)

@@ -34,20 +34,39 @@ Diag.errors = errors
 ---------------------------------------------------------------------------------------------------------------------
 -- The error ring
 ---------------------------------------------------------------------------------------------------------------------
+-- What takes the player's folders and the name of the WoW account out of a text, in this order: a pattern, what it becomes.
+-- The rule of the account is the one of Azeroth Prestige (Core/Diagnostics.lua), same owner, GPL-3.0 (ADR 0012); so is the
+-- idea that a folder may hold spaces. The separators are "/" by now. No folder holds a ":", a double quote or a "|": a
+-- path ends there, and before an apostrophe unless a letter or a digit follows it. "\1" stands for the start of a path
+-- while its folders go, so what follows a path (the line number, the text) stays.
+local FOLDERS = {
+	"%f[%a]%a:/[^:\"|]-/AddOns/", "",             -- C:/Games/WoW/_forever_/Interface/AddOns/
+	"/[Uu]sers/[^:\"|]-/AddOns/", "",             -- a home folder before Interface/AddOns/
+	"/[Hh]ome/[^:\"|]-/AddOns/", "",
+	"/[^%s:]-/Interface/AddOns/", "",             -- any other folder before it
+	"Interface/AddOns/", "",
+	"%f[%a]%a:/", "\1",                           -- any other drive or home path starts here
+	"/[Uu]sers/", "\1",
+	"/[Hh]ome/", "\1",
+	"\1[^:\"'|]*/", "\1",                         -- its folders
+	"\1[^:\"'|]*'%w[^:\"'|]*/", "\1",             -- one with an apostrophe in its name
+	"\1[^:\"'|]-%.[ltx][uxom][atcl]%f[^%w]", "<path>",   -- up to a lua, txt, toc or xml file: the text after it stays
+	"\1[^:\"'|]*", "<path>",                      -- no such file: up to the end of what may be a name
+	"Account/[^/:\"|]+/", "Account/<account>/",   -- WTF/Account/<name>/SavedVariables/
+	"Account/[^/:\"'|]+", "Account/<account>",
+}
+
 -- The error text without the player's folders: `Interface\AddOns\AzerothThreatwarden\Core\Compat.lua:12: boom`
--- becomes `AzerothThreatwarden/Core/Compat.lua:12: boom`; any other drive or home path becomes `<path>`; one line, a
--- length limit. A secret value is never turned into text.
+-- becomes `AzerothThreatwarden/Core/Compat.lua:12: boom`; any other drive or home path becomes `<path>`, the account's
+-- folder `Account/<account>`; one line, a length limit. A secret value is never turned into text.
 function Diag.CleanError(message)
 	if Compat and Compat.IsSecret(message) then return "<secret value>" end
 	local text = message == nil and "" or tostring(message)
 	text = text:gsub("\r", ""):gsub("\n", " | ")
 	text = text:gsub("\\", "/")                                  -- one kind of separator from here on
-	text = text:gsub("%a:/[^\n]-/AddOns/", "")                   -- C:/Games/WoW/_forever_/Interface/AddOns/
-	text = text:gsub("/[^%s:]-/Interface/AddOns/", "")           -- a Unix home folder before Interface/AddOns/
-	text = text:gsub("Interface/AddOns/", "")
-	text = text:gsub("%a:/[^%s:\"']*", "<path>")                 -- any other drive path
-	text = text:gsub("/[Uu]sers/[^%s:\"']*", "<path>")
-	text = text:gsub("/[Hh]ome/[^%s:\"']*", "<path>")
+	if text:find("/", 1, true) then
+		for i = 1, #FOLDERS, 2 do text = text:gsub(FOLDERS[i], FOLDERS[i + 1]) end
+	end
 	-- A text that may be cut loses the names first, or half a name would stay. A short one is left to Report: this
 	-- runs on ticks too (Compat's capability details), where looking the names up would make garbage.
 	if #text > Diag.SHORT_LENGTH then text = Diag.Redact(text) end

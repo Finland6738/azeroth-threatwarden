@@ -20,6 +20,18 @@ News.Register("nlNL", {
 	NEWS_TIP_NEXT = "Volgende",
 	NEWS_TIP_DONE = "Klaar",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Kan de cast onderbroken worden?",
+	N1_1_0_CASTBAR_L = "Op de naambalken zeggen een kleur en een symbool het.",
+	N1_1_0_CASTBAR_W = "De castbalk op de naambalken van Plateswarden zegt het met een kleur en een symbool, als het spel het laat weten. Nog niet in het spel getest.",
+	N1_1_0_CASTBAR_1 = "Blauw, een hand: hij kan onderbroken worden.",
+	N1_1_0_CASTBAR_2 = "Geel, een stopwatch: het kan, maar je vaardigheid is niet klaar.",
+	N1_1_0_CASTBAR_3 = "Grijs, een slot: het kan niet. Paars, een vraagteken: niet bekend.",
+	N1_1_0_COACHMAY_T = "Onderbreken? als niemand het weet",
+	N1_1_0_COACHMAY_L = "De Coach zegt niet meer dat je het kunt als het niet bekend is.",
+	N1_1_0_TOOLTIPS_T = "Tooltips in de kleuren van het thema",
+	N1_1_0_TOOLTIPS_L = "Alle tooltips van de addon, ook die van de minimapknop.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Versie 1.0.0: alle functies",
 	N1_0_0_V1_L = "Elke functie zit in de addon. Sommige zijn nog niet in het spel getest.",
@@ -43,15 +55,5 @@ News.Register("nlNL", {
 	N0_24_0_PLATESCALE_L = "Van half tot dubbel, op de kaart Plateswarden.",
 	N0_24_0_LEVELS_T = "Vijandniveaus in kleur, zoals in WoW",
 	N0_24_0_LEVELS_L = "Grijs, groen, geel, oranje, rood en bovenaan paars.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Live-updates werken weer",
-	N0_23_1_TICKS_L = "Plateswarden, nabijheid en opnames updaten weer.",
-	N0_23_1_PLATES_T = "Plateswarden: badge en markeringen",
-	N0_23_1_PLATES_L = "Ronde badge, schijf boven de balken en raidmarkeringen zijn terug.",
-	N0_23_1_FONTS_T = "De eigen lettertypen van de addon",
-	N0_23_1_FONTS_L = "Ze laden nu: namen in het Koreaans en Chinees zouden te zien moeten zijn.",
-	N0_23_1_LASTFIGHT_T = "Het laatste gevecht blijft",
-	N0_23_1_LASTFIGHT_L = "De vensters houden de gegevens vast tot het volgende gevecht begint.",
 
 } end)

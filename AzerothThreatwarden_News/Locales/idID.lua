@@ -20,6 +20,18 @@ News.Register("idID", {
 	NEWS_TIP_NEXT = "Lanjut",
 	NEWS_TIP_DONE = "Selesai",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Apakah cast bisa diinterupsi?",
+	N1_1_0_CASTBAR_L = "Di papan nama, warna dan simbol memberi tahu.",
+	N1_1_0_CASTBAR_W = "Bar cast pada papan nama Plateswarden memberi tahu dengan warna dan simbol, jika game mengungkapnya. Belum dicoba di dalam game.",
+	N1_1_0_CASTBAR_1 = "Biru, tangan: bisa diinterupsi.",
+	N1_1_0_CASTBAR_2 = "Kuning, stopwatch: bisa, tetapi kemampuanmu belum siap.",
+	N1_1_0_CASTBAR_3 = "Abu-abu, gembok: tidak bisa. Ungu, tanda tanya: tidak diketahui.",
+	N1_1_0_COACHMAY_T = "Interupsi? saat tidak ada yang tahu",
+	N1_1_0_COACHMAY_L = "Coach tidak lagi bilang kamu bisa saat hal itu tidak diketahui.",
+	N1_1_0_TOOLTIPS_T = "Tooltip dalam warna tema",
+	N1_1_0_TOOLTIPS_L = "Semua tooltip addon, juga milik tombol minimap.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Versi 1.0.0: semua fungsi",
 	N1_0_0_V1_L = "Setiap fungsi ada di addon. Beberapa belum dicoba di dalam game.",
@@ -43,15 +55,5 @@ News.Register("idID", {
 	N0_24_0_PLATESCALE_L = "Dari setengah hingga dua kali lipat, di kartu Plateswarden.",
 	N0_24_0_LEVELS_T = "Level musuh berwarna seperti di WoW",
 	N0_24_0_LEVELS_L = "Abu-abu, hijau, kuning, oranye, merah, dan ungu di puncak.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Pembaruan langsung jalan lagi",
-	N0_23_1_TICKS_L = "Plateswarden, kedekatan, dan rekaman diperbarui lagi.",
-	N0_23_1_PLATES_T = "Plateswarden: lencana dan penanda",
-	N0_23_1_PLATES_L = "Lencana bulat, cakram di atas bar, penanda raid kembali.",
-	N0_23_1_FONTS_T = "Font bawaan addon",
-	N0_23_1_FONTS_L = "Sekarang font termuat: nama dalam bahasa Korea dan Tionghoa seharusnya tampil.",
-	N0_23_1_LASTFIGHT_T = "Pertarungan terakhir tetap ada",
-	N0_23_1_LASTFIGHT_L = "Jendela menyimpan datanya sampai pertarungan berikutnya mulai.",
 
 } end)

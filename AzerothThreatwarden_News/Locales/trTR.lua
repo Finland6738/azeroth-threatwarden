@@ -20,6 +20,18 @@ News.Register("trTR", {
 	NEWS_TIP_NEXT = "İleri",
 	NEWS_TIP_DONE = "Bitti",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Büyü kesilebilir mi?",
+	N1_1_0_CASTBAR_L = "İsim çubuklarında bir renk ve bir simge söyler.",
+	N1_1_0_CASTBAR_W = "Plateswarden isim çubuklarındaki büyü çubuğu, oyun bildirirse bunu renk ve simgeyle söyler. Oyunda henüz denenmedi.",
+	N1_1_0_CASTBAR_1 = "Mavi, bir el: kesilebilir.",
+	N1_1_0_CASTBAR_2 = "Sarı, bir kronometre: kesilebilir, ama yeteneğin hazır değil.",
+	N1_1_0_CASTBAR_3 = "Gri, bir kilit: kesilemez. Mor, bir soru işareti: bilinmiyor.",
+	N1_1_0_COACHMAY_T = "Kimse bilmediğinde: Kesilir mi?",
+	N1_1_0_COACHMAY_L = "Coach, bilinmediğinde artık kesebileceğini söylemiyor.",
+	N1_1_0_TOOLTIPS_T = "Temanın renklerinde ipuçları",
+	N1_1_0_TOOLTIPS_L = "Eklentinin tüm ipuçları, mini harita düğmesininki de.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Sürüm 1.0.0: tüm işlevler",
 	N1_0_0_V1_L = "Her işlev eklentide. Bazıları oyunda henüz denenmedi.",
@@ -43,15 +55,5 @@ News.Register("trTR", {
 	N0_24_0_PLATESCALE_L = "Yarıdan iki katına, Plateswarden kartında.",
 	N0_24_0_LEVELS_T = "Düşman seviyeleri WoW gibi renkli",
 	N0_24_0_LEVELS_L = "Gri, yeşil, sarı, turuncu, kırmızı ve en üstte mor.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Canlı güncellemeler yine çalışıyor",
-	N0_23_1_TICKS_L = "Plateswarden, yakınlık ve kayıtlar yine güncelleniyor.",
-	N0_23_1_PLATES_T = "Plateswarden: rozet ve işaretler",
-	N0_23_1_PLATES_L = "Yuvarlak rozet, çubukların üstünde disk ve baskın işaretleri geri geldi.",
-	N0_23_1_FONTS_T = "Eklentinin kendi yazı tipleri",
-	N0_23_1_FONTS_L = "Artık yükleniyor: Korece ve Çince adlar görünmeli.",
-	N0_23_1_LASTFIGHT_T = "Son savaş kalıyor",
-	N0_23_1_LASTFIGHT_L = "Pencereler, sonraki savaş başlayana kadar verilerini tutar.",
 
 } end)

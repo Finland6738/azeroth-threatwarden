@@ -165,6 +165,7 @@ local function defaultOf(path)
 end
 
 local byId = {}
+local NONE = {}   -- the one empty list of every row without needs, module or with: read only, as the rows are
 for _, row in ipairs(FeatureToggles.LIST) do
 	if not row.path:find("^char%.") then row.path = SETTINGS .. row.path end
 	row.own = row.path:find("^account%.settings%.features%.") ~= nil   -- a key made for this list
@@ -172,7 +173,7 @@ for _, row in ipairs(FeatureToggles.LIST) do
 	row.optional = not row.default                                     -- off in a new installation: nothing turns it on
 	row.labelKey = row.labelKey or ("FEATURE_" .. row.id:upper())
 	row.noteKey = "FEATURE_" .. row.id:upper() .. "_NOTE"
-	row.needs, row.module, row.with = row.needs or {}, row.module or {}, row.with or {}
+	row.needs, row.module, row.with = row.needs or NONE, row.module or NONE, row.with or NONE
 	byId[row.id] = row
 end
 

@@ -22,21 +22,24 @@ GitHub only): the owner creates the project and the secret
   [full release check](checklists/release.md).
 - [ ] Rewrite *What is verified*, the notice at the top of the description and the feature list with what the probe and
   the checklists showed. Remove every feature that did not work; if the game blames the raid frame marks, remove them.
-- [ ] For `v1.0.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): the text below is written for the final `1.0.0`
-  (released on 2026-12-22 before the in-game checks, by the owner's decision). Drop *Not verified in the game* only for what
+- [ ] For `v1.1.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): the text below is written for `1.1.0` (like `1.0.0`, released
+  before the in-game checks, by the owner's decision). Drop *Not verified in the game* only for what
   has been verified.
 - [ ] Upload the [images](#images): the avatar, the header and the gallery of `docs/curseforge/`, each gallery image
   with its title and its caption as written (every caption ends with *Design preview, not a screenshot.*). They are
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
-> **2026-12-22:** the description below is rewritten for `v1.0.0` in the structure of the live page (which still shows the
-> `v0.18.0` text), ready to paste.
+> **2026-12-26:** the description below is updated for `v1.1.0`, ready to paste: the four looks of the nameplates' cast bar, the Coach's
+> *Interrupt?* when nobody knows, the tooltips in the colours of the theme; not tried in the game. The header, the first four images of
+> the gallery and the tour are drawn again: upload them in place of the old ones.
 
-> **2026-12-22:** the latest release is now `v1.0.0`: every function is on, by the owner's decision, before the in-game
+> **2026-12-22:** the description below was rewritten for `v1.0.0` in the structure of the live page (which still showed the
+> `v0.18.0` text).
+
+> **2026-12-22:** the release `v1.0.0` was: every function is on, by the owner's decision, before the in-game
 > checks; the *Pull in* time per mob, the count of hostile nameplates before a pull (off until you turn it on) and the Coach's
-> *may flee* tip (silent until a probe gives the number of a humanoid creature) come with it; not tried in the game. The
-> description below is updated to it.
+> *may flee* tip (silent until a probe gives the number of a humanoid creature) come with it; not tried in the game.
 
 > **2026-12-21:** the release `v0.24.0` was: the *What's new* window (once after an update, in a quiet moment; a button on the
 > Info page; a fortieth switch in the Features page; a fourth folder in the zip, loaded only when there is something to show; not
@@ -111,10 +114,10 @@ the game.
 
 ## Description
 
-The text for `v1.0.0`, ready to paste in CurseForge's editor (Markdown): copy everything inside the box. It keeps the structure the
+The text for `v1.1.0`, ready to paste in CurseForge's editor (Markdown): copy everything inside the box. It keeps the structure the
 owner put on the live page (the title line, the Ko-fi badge, the footer). The two lines in brackets mark where the header image and
 the animated tour already uploaded on the page stay: keep those images there and delete the two lines. Everything it lists is
-tested offline only; the *Version 1.0.0* box and *What is verified* say so, and change only after the in-game checks.
+tested offline only; the *Version 1.1.0* box and *What is verified* say so, and change only after the in-game checks.
 
 ````markdown
 # Know your threat. Understand your mistakes. Prevent aggro loss.
@@ -125,11 +128,11 @@ tested offline only; the *Version 1.0.0* box and *What is verified* say so, and 
 
 **Azeroth Threatwarden** is a threat monitor, threat coach and combat analysis addon for **WoW Forever** (`## Interface: 16001`). It shows who has threat on your enemies, warns you before you pull aggro, gives you its own enemy nameplates and lets you replay a fight afterwards. It is an independent addon, for players who want an Omen alternative that says what it knows and what it does not.
 
-> **Version 1.0.0: every function is in, but the in-game tests have not been done yet.** It has been tested only offline, with a simulated client; the checks in the game come after this release. WoW Forever may hide some data from addons: the addon then shows only the threat state, or says *Unknown*. It does not guess.
+> **Version 1.1.0: every function is in, but the in-game tests have not been done yet.** It has been tested only offline, with a simulated client; the checks in the game come after this release. WoW Forever may hide some data from addons: the addon then shows only the threat state, or says *Unknown*. It does not guess.
 
 *(image: tour gif — keep the animated tour already uploaded on this page)*
 
-## Features (version 1.0.0)
+## Features (version 1.1.0)
 
 ### During the fight
 
@@ -144,6 +147,7 @@ tested offline only; the *Version 1.0.0* box and *What is verified* say so, and 
 ### Plateswarden: enemy nameplates
 
 - The addon's own **enemy nameplates**: health, name, level coloured by difficulty as in WoW (purple from 7 levels above), classification, raid marker, target and cast bar, at a size from 50 % to 200 %.
+- **Can you interrupt it?** (new in 1.1.0): the cast bar says it with a colour and a symbol. Blue with a hand: it can be interrupted. Yellow with a stopwatch: it can, but your ability is not ready. Grey with a lock: it cannot. Violet with a question mark: not known.
 - **Your threat on every plate**, with a state badge and who holds the mob.
 - **A short advice on every plate** in Warning or Danger, such as *Ease off* or *Take it back*.
 - **Call icons**: a mob that a non-tank took from the tank gets an icon and a name to call in voice chat, such as *"kill the Flame"*. Players with Threatwarden see the same icon, with no messages between them.
@@ -153,7 +157,7 @@ tested offline only; the *Version 1.0.0* box and *What is verified* say so, and 
 
 - **Advice for your role**, with its reason and how confident it is. No class rotations.
 - **Advice for your class**: it can name a threat ability your character actually knows, with its cooldown.
-- **Tactical advice**: *Interrupt*, *Control it* or *Weaken it*, when you know an ability that fits.
+- **Tactical advice**: *Interrupt*, *Control it* or *Weaken it*, when you know an ability that fits. When nobody knows whether a cast can be interrupted, it asks: *Interrupt?*
 - **Role signals** for tanks, healers and damage dealers, and **pet tips**: *A mob is on your pet* and, as a hypothesis, *Your pet may have pulled on its own*.
 - **May flee** (in 1.0.0, but silent for now): a humanoid mob with little health left may run for help. It needs a check in the game first, and stays quiet until then.
 
@@ -181,6 +185,7 @@ A second module you can untick. Most of its parts are off until you turn them on
 - **Crowd control announcement** (off until you turn it on): one chat message to your group each time you are crowd controlled. Other players read it.
 - **Role profiles** (Tank, Healer, Damage) that can follow your group role.
 - **Heatmap** tint on monitor rows, and optional marks on the game's party and raid frames (off by default).
+- **Three themes**: Nebula, Aurora and Warden; from 1.1.0 the tooltips of the addon have their colours too.
 - **Accessibility**: colour-blind friendly palettes, and states shown with icons and words, not colour alone.
 - **25 languages**: English, Italiano, Deutsch, Français, Español, Português, Русский, Українська, Ελληνικά, Tiếng Việt, Bahasa Indonesia, 简体中文, 繁體中文, 한국어, 日本語, Polski, Čeština, Română, Magyar, Türkçe, Nederlands, Svenska, Dansk, Norsk bokmål, Suomi. All but English and Italian are machine-translated: corrections are welcome.
 
@@ -193,6 +198,7 @@ Every value is **detected, calculated, estimated, predicted or a hypothesis**, a
 - **WoW Forever only.** No support is claimed for any other version of the game.
 - The monitor follows one enemy at a time. Other mobs are shown but not recorded, and what can be read about them depends on the game. *Pull in* needs the threat numbers of mobs other than your target, which the game may keep secret in a dungeon.
 - Advice on the plates, tactical advice and call icons need the Plateswarden nameplates. Call icons also need a known tank.
+- The yellow look of the cast bar needs the tactical advice, which knows your abilities. In a dungeon the game may hide from addons whether a cast can be interrupted: the game itself then chooses the look, and the addon does not know which one it shows.
 - The class ability table comes from Classic Era and has not been checked class by class on WoW Forever.
 - Vigilwarden's aggro radius is an estimate from the classic formula; its distance bands depend on what the game answers about enemy nameplates.
 - A recording stores only what the monitor saw. The oldest are removed at the limit (25 recordings or about 2 MB by default).
@@ -201,7 +207,7 @@ Every value is **detected, calculated, estimated, predicted or a hypothesis**, a
 
 ## Not verified in the game
 
-Which threat data WoW Forever gives an addon (the API check has not been run); the default thresholds (82 % and 91 %), set from play experience and not measured; *Pull in*, the count before a pull and the *may flee* tip; Vigilwarden's distance bands and aggro radius; the crowd control announcement and the pool alert; the What's new window; performance; the assumptions of the simulated client (threat computation, secret values, raid frames); whether the raid frame marks cause blocked actions.
+Which threat data WoW Forever gives an addon (the API check has not been run); the default thresholds (82 % and 91 %), set from play experience and not measured; *Pull in*, the count before a pull and the *may flee* tip; whether the cast bar shows the right look, above all in a dungeon; the new tooltips; Vigilwarden's distance bands and aggro radius; the crowd control announcement and the pool alert; the What's new window; performance; the assumptions of the simulated client (threat computation, secret values, raid frames); whether the raid frame marks cause blocked actions.
 
 ## What is verified
 
@@ -210,6 +216,7 @@ Which threat data WoW Forever gives an addon (the API check has not been run); t
 | All features listed above | Yes, with a simulated client | **Not yet** |
 | Which data WoW Forever gives an addon | No | **Not yet** |
 | Pull in, the count before a pull, may flee | Simulated | **Not yet** |
+| Whether a cast can be interrupted | Simulated | **Not yet** |
 | Same call icon on two players' screens | Simulated | **Not yet** |
 | The 25 languages and their fonts | Yes | **Not yet** |
 | Performance in party and raid | Estimates only | **Not yet** |

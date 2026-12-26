@@ -20,6 +20,18 @@ News.Register("esES", {
 	NEWS_TIP_NEXT = "Siguiente",
 	NEWS_TIP_DONE = "Listo",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "¿Se puede interrumpir el lanzamiento?",
+	N1_1_0_CASTBAR_L = "En las placas de nombre lo dicen un color y un símbolo.",
+	N1_1_0_CASTBAR_W = "La barra de lanzamiento de las placas de Plateswarden lo dice con un color y un símbolo, si el juego lo revela. Aún no probado en el juego.",
+	N1_1_0_CASTBAR_1 = "Azul, una mano: se puede interrumpir.",
+	N1_1_0_CASTBAR_2 = "Amarilla, un cronómetro: se puede, pero tu habilidad no está lista.",
+	N1_1_0_CASTBAR_3 = "Gris, un candado: no se puede. Violeta, un signo de interrogación: no se sabe.",
+	N1_1_0_COACHMAY_T = "¿Interrumpir? cuando nadie lo sabe",
+	N1_1_0_COACHMAY_L = "El Coach ya no dice que puedes hacerlo cuando no se sabe.",
+	N1_1_0_TOOLTIPS_T = "Los tooltips con los colores del tema",
+	N1_1_0_TOOLTIPS_L = "Todos los del addon, también el del botón del minimapa.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Versión 1.0.0: todas las funciones",
 	N1_0_0_V1_L = "Cada función está en el addon. Algunas aún no se han probado en el juego.",
@@ -43,15 +55,5 @@ News.Register("esES", {
 	N0_24_0_PLATESCALE_L = "De la mitad al doble, en la tarjeta Plateswarden.",
 	N0_24_0_LEVELS_T = "Niveles de enemigos en color, como en WoW",
 	N0_24_0_LEVELS_L = "Gris, verde, amarillo, naranja, rojo y morado arriba.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Las actualizaciones vuelven a funcionar",
-	N0_23_1_TICKS_L = "Plateswarden, la proximidad y las grabaciones se actualizan de nuevo.",
-	N0_23_1_PLATES_T = "Plateswarden: insignia y marcas",
-	N0_23_1_PLATES_L = "Insignia redonda, disco sobre las barras y marcas de banda de vuelta.",
-	N0_23_1_FONTS_T = "Las fuentes del addon",
-	N0_23_1_FONTS_L = "Ya se cargan: los nombres en coreano y chino deberían verse.",
-	N0_23_1_LASTFIGHT_T = "El último combate se queda",
-	N0_23_1_LASTFIGHT_L = "Las ventanas conservan sus datos hasta que empiece el siguiente.",
 
 } end)

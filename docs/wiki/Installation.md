@@ -4,7 +4,7 @@ Azeroth Threatwarden runs on **World of Warcraft: Forever** only (interface `160
 itself, **Plateswarden**, its own enemy nameplates, **Vigilwarden**, a few comforts, and **News**, the window that tells you what
 changed after an update; you can switch off the last three.
 
-> **Not verified in the game yet.** The current version, `v1.0.0`, is tested offline on a simulated client only
+> **Not verified in the game yet.** The current version, `v1.1.0`, is tested offline on a simulated client only
 > ([[Limits and Compatibility|Limits-and-Compatibility]]).
 
 ## Install from a release

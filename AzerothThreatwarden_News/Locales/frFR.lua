@@ -20,6 +20,18 @@ News.Register("frFR", {
 	NEWS_TIP_NEXT = "Suivant",
 	NEWS_TIP_DONE = "Terminé",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Le sort peut-il être interrompu ?",
+	N1_1_0_CASTBAR_L = "Sur les barres de nom, une couleur et un symbole le disent.",
+	N1_1_0_CASTBAR_W = "La barre d'incantation des barres de nom de Plateswarden le dit avec une couleur et un symbole, si le jeu le révèle. Pas encore essayé en jeu.",
+	N1_1_0_CASTBAR_1 = "Bleue, une main : il peut être interrompu.",
+	N1_1_0_CASTBAR_2 = "Jaune, un chronomètre : il peut l'être, mais ta capacité n'est pas prête.",
+	N1_1_0_CASTBAR_3 = "Grise, un cadenas : il ne peut pas l'être. Violette, un point d'interrogation : on ne sait pas.",
+	N1_1_0_COACHMAY_T = "Interrompre ? quand personne ne sait",
+	N1_1_0_COACHMAY_L = "Le Coach ne dit plus que tu peux le faire quand on ne le sait pas.",
+	N1_1_0_TOOLTIPS_T = "Les infobulles aux couleurs du thème",
+	N1_1_0_TOOLTIPS_L = "Toutes celles de l'addon, même celle du bouton de la minicarte.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Version 1.0.0 : toutes les fonctions",
 	N1_0_0_V1_L = "Chaque fonction est dans l'addon. Certaines ne sont pas encore testées en jeu.",
@@ -43,15 +55,5 @@ News.Register("frFR", {
 	N0_24_0_PLATESCALE_L = "De la moitié au double, dans la carte Plateswarden.",
 	N0_24_0_LEVELS_T = "Niveaux des ennemis en couleur, comme dans WoW",
 	N0_24_0_LEVELS_L = "Gris, vert, jaune, orange, rouge et violet au sommet.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Les mises à jour refonctionnent",
-	N0_23_1_TICKS_L = "Plateswarden, la proximité et les enregistrements se mettent de nouveau à jour.",
-	N0_23_1_PLATES_T = "Plateswarden : badge et marqueurs",
-	N0_23_1_PLATES_L = "Badge rond, disque au-dessus des barres, marqueurs de raid de retour.",
-	N0_23_1_FONTS_T = "Les polices de l'addon",
-	N0_23_1_FONTS_L = "Elles se chargent enfin : les noms en coréen et en chinois devraient s'afficher.",
-	N0_23_1_LASTFIGHT_T = "Le dernier combat reste",
-	N0_23_1_LASTFIGHT_L = "Les fenêtres gardent ses données jusqu'au début du combat suivant.",
 
 } end)

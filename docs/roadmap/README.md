@@ -25,7 +25,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M15** | [M15-threat-on-nameplates.md](M15-threat-on-nameplates.md) | The player's threat on each plate: state badge, percentage and change, a short advice above the name (one per plate in WARNING or DANGER from M15.7) | 6 + R + 1 | `v0.15.0`; M15.7 in the next release |
 | **M16** | [M16-class-advice.md](M16-class-advice.md) | Class-aware advice: a threat tool the character knows, with the game's cooldown on its icon | 6 + R | `v0.16.0` |
 | **M17** | [M17-tactical-advice.md](M17-tactical-advice.md) | Tactical advice, **feasibility first**: control, interrupt and silence with known abilities | 6 + R | `v0.17.0` |
-| **M18** | [M18-call-icons.md](M18-call-icons.md) | Call icons, **feasibility first**: an icon of our own on each mob a non-tank took from the tank, the same for everyone with the addon, with a glossary to call it; M18.8, the tooltips in the colours of the theme, is a retouch after `v1.0.0` | 7 + R + 1 | `v0.18.0` |
+| **M18** | [M18-call-icons.md](M18-call-icons.md) | Call icons, **feasibility first**: an icon of our own on each mob a non-tank took from the tank, the same for everyone with the addon, with a glossary to call it; M18.8, the tooltips in the colours of the theme, and M18.9, the cast bar that says whether a cast can be interrupted, are retouches after `v1.0.0` | 7 + R + 2 | `v0.18.0`; M18.8 and M18.9 in `v1.1.0` |
 | **M19** | [M19-translations.md](M19-translations.md) | Interface translations, **feasibility first**: every feasible language of the owner's 28, machine-translated and marked for native review, a font per script; Thai, Hebrew, Arabic and Hindi excluded | 10 + R | `v0.19.0` |
 | **M20** | [M20-comfort-and-coach.md](M20-comfort-and-coach.md) | Comfort and Coach: *may flee* and the pet's signals in the Coach; the module **Vigilwarden** with disabled settings that say why, your threat near the cursor and the taskbar flash | 7 + R | `v0.21.0` (with M21) |
 | **M21** | [M21-vigilwarden-proximity.md](M21-vigilwarden-proximity.md) | Vigilwarden proximity: the distance band in the core (probe P19), the mobs near their estimated aggro radius, the plate mark, the rest guard, the ghost line, click to target | 9 + R | `v0.21.0` |
@@ -43,8 +43,12 @@ flowchart LR
   M17 --> M18[M18 Call icons] --> M19[M19 Translations]
   V1F[v1.0.0]
   M19 --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M24[M24 CC announcement and pool alert] --> M23[M23 Feature switches]
-  M23 --> M25[M25 What's new] --> V1F --> CHECKS[In-game checks on v1.0.0]
+  M23 --> M25[M25 What's new] --> V1F --> V11[v1.1.0: M18.8, M18.9] --> CHECKS[In-game checks on v1.1.0]
 ```
+
+**2026-12-26 (`v1.1.0`):** the owner asked for `v1.1.0` with the two retouches M18.8 and M18.9 and its entry in the *What's new*
+popup, prepared in the session `chore/release-v1-1-0`. No switch changes and no milestone of its own. The in-game checks and the
+probes, not run yet, move to it; the tag is a separate word.
 
 **2026-12-22 (`v1.0.0` now):** the owner decided "facciamo subito release v1": after `v0.24.0`, `v1.0.0` at once, with every switch
 of `Core/Features.lua` on (`timetopull`, `preaggro` and `coachflee` too) and without the full long suite before the tag. The in-game

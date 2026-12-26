@@ -182,8 +182,13 @@ def longest(release, kind):
 THEMES = ["nebula", "aurora", "warden"]
 BUILT, COSTRUITA = "drawn from the folder's own data, not a screenshot", "dai dati della cartella, non uno screenshot"
 def full():
-    """The kept version with the most pieces that have a detail (0.24.0 since v1.0.0, whose four pieces have none)."""
+    """The kept version with the most pieces that have a detail, the newest of them (1.1.0; 1.0.0 has none)."""
     return max(range(len(releases())), key=last_detail)
+
+
+def older():
+    """An older version than the one on top, with a detail if one has it (0.24.0)."""
+    return max(range(1, len(releases())), key=last_detail)
 
 
 NEWS_KINDS = [
@@ -196,7 +201,7 @@ NEWS_KINDS = [
     ("news-plain", lambda theme: middle(summary(plainest(), "others")), ["nebula"],
      f"A version with no details, 1.0.0: four pieces, no arrows in the rows, no dots, one tick to finish ({BUILT})",
      f"Una versione senza dettagli, la 1.0.0: quattro pezzi, nessuna freccia nelle righe, nessun punto, una spunta per finire ({COSTRUITA})"),
-    ("news-skipped", lambda theme: two(summary(0, "skipped"), summary(full(), "others")), ["nebula"],
+    ("news-skipped", lambda theme: two(summary(0, "skipped"), summary(older(), "others")), ["nebula"],
      f"Skipped versions: left, the newest with the line of the others; right, an older one after a click on it ({BUILT})",
      f"Versioni saltate: a sinistra la più nuova con la riga delle altre; a destra una più vecchia dopo un clic ({COSTRUITA})"),
     ("news-smallest", lambda theme: two(summary(full(), "others"), detail(1, full()), m()["minScale"]), ["nebula"],

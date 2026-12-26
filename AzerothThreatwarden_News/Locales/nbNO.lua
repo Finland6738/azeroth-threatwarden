@@ -20,6 +20,18 @@ News.Register("nbNO", {
 	NEWS_TIP_NEXT = "Neste",
 	NEWS_TIP_DONE = "Ferdig",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Kan casten avbrytes?",
+	N1_1_0_CASTBAR_L = "På navneplatene viser en farge og et symbol det.",
+	N1_1_0_CASTBAR_W = "Castlinjen på navneplatene til Plateswarden viser det med en farge og et symbol, hvis spillet avslører det. Ikke prøvd i spillet ennå.",
+	N1_1_0_CASTBAR_1 = "Blå, en hånd: den kan avbrytes.",
+	N1_1_0_CASTBAR_2 = "Gul, en stoppeklokke: den kan det, men evnen din er ikke klar.",
+	N1_1_0_CASTBAR_3 = "Grå, en lås: den kan ikke. Lilla, et spørsmålstegn: ikke kjent.",
+	N1_1_0_COACHMAY_T = "Avbryt? når ingen vet det",
+	N1_1_0_COACHMAY_L = "Coach sier ikke lenger at du kan avbryte når det ikke er kjent.",
+	N1_1_0_TOOLTIPS_T = "Verktøytips i temaets farger",
+	N1_1_0_TOOLTIPS_L = "Alle tilleggets verktøytips, også minikartknappens.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Versjon 1.0.0: alle funksjoner",
 	N1_0_0_V1_L = "Hver funksjon er i addonet. Noen er ennå ikke prøvd i spillet.",
@@ -43,15 +55,5 @@ News.Register("nbNO", {
 	N0_24_0_PLATESCALE_L = "Fra det halve til det doble, på kortet Plateswarden.",
 	N0_24_0_LEVELS_T = "Fiendenes nivå i farger som i WoW",
 	N0_24_0_LEVELS_L = "Grå, grønn, gul, oransje, rød og øverst lilla.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Direkteoppdateringene virker igjen",
-	N0_23_1_TICKS_L = "Plateswarden, nærhet og opptak oppdateres igjen.",
-	N0_23_1_PLATES_T = "Plateswarden: merke og markører",
-	N0_23_1_PLATES_L = "Rundt merke, skive over stolpene og raidmarkører er tilbake.",
-	N0_23_1_FONTS_T = "Utvidelsens egne skrifttyper",
-	N0_23_1_FONTS_L = "De lastes nå: navn på koreansk og kinesisk skal kunne sees.",
-	N0_23_1_LASTFIGHT_T = "Den siste kampen blir",
-	N0_23_1_LASTFIGHT_L = "Vinduene beholder dataene til neste kamp begynner.",
 
 } end)

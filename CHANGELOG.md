@@ -5,7 +5,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
+### What you get
+
+**Version 1.1.0: a cast bar that answers *can it be interrupted?*, and tooltips in the colours of your theme.** No function is turned
+on or off by this update, and your settings stay as they are.
+
+- **The cast bar of the nameplates** (Plateswarden) has four looks: **blue with a hand**, the cast can be interrupted; **yellow with a
+  stopwatch**, it can, but your ability is not ready; **grey with a lock**, it cannot; **violet with a question mark**, not known.
+  The [manual](docs/wiki/Plateswarden.md#can-you-interrupt-it) says when each one shows.
+- **The Coach is careful when nobody knows**: *you may be able to interrupt it*, and *Interrupt?* on the plate, instead of a sure *Interrupt*.
+- **Every tooltip of the addon** follows the theme you chose, the one of the minimap button too.
+- **The report of `/atw debug`** no longer holds the name of your WoW account when an error names one of your saved files.
+
+The *What's new* window tells about `1.1.0` (three pieces, the cast bar with a detail page) and, below, about `1.0.0` and `0.24.0`; the
+entry of `0.23.1` left it, as only the three latest versions are kept.
+
+**Not verified in the game.** Nothing since `v0.23.1` has been tried in the real client: not whether the game says that a cast can be
+interrupted, nor whether it picks the right look where it hides the answer from addons (in a dungeon), nor the tooltips beside
+the minimap button and in the Addon Compartment, nor the popup's new entry. The in-game checks run on this version
+([release checklist](docs/checklists/release.md)). The full long suite was not run for it, only the long tests of the memory. The news texts
+in the 23 languages besides English and Italian are machine-translated; the Italian ones were read and approved by the owner on 2026-12-26.
+
 ### Changed
+
+- **The news of `1.1.0`** (`AzerothThreatwarden_News`): `Data/Releases.lua` holds 1.1.0, 1.0.0 and 0.24.0, `## X-News-Latest` is `1.1.0`, and
+  the 25 language files have the ten new texts and no longer those of 0.23.1. The previews of the popup and of the *Info* page (the
+  version) and the CurseForge images (the new cast bar) are redrawn, and the CurseForge description is updated.
 
 - **The cast bar of a plate says whether you can interrupt the cast** (M18.9, [SPEC-10 §7.1](docs/specs/SPEC-10-nameplates.md)), with a colour and a
   symbol: blue and an open hand when you can, yellow and a stopwatch when every interrupt, silence or stun you know is on cooldown, grey
@@ -28,6 +55,16 @@ All notable changes to this project are documented here. The format follows
   line, Ko-fi badge, footer, two lines marking where the uploaded header and tour stay), with every function that exists today and
   the limits and *not verified in the game* kept true. Documentation only.
 - **Decision: shared code comes from azeroth-lib and a kit** (documents only, nothing changes in the addon): [ADR 0038](docs/adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) amends ADR 0012 and 0015, which ruled out a shared library.
+
+### Fixed
+
+- **The error report no longer holds the name of your WoW account** (`Core/Diagnostics.lua`, `/atw debug`): an error that named a file of
+  `WTF/Account/<name>/` kept that name when the path was relative or when a folder before it had a space, as *Program Files* has. The name
+  becomes `<account>`, and a Windows, Users or home path becomes `<path>` also with spaces or an apostrophe in its folders; the line
+  number and the text after the path stay ([SPEC-01 §9](docs/specs/SPEC-01-platform-architecture.md)). The rule of the account is the one of Azeroth
+  Prestige. The report never leaves your computer unless you paste it somewhere: look at one you have already posted.
+- **Memory after loading: 5 206 KB** of 5 210 (it was 5 210): the rows of `Data/FeatureToggles.lua` without needs share one empty list
+  instead of holding up to three each. No visible change.
 
 ## [1.0.0] - 2026-12-22
 

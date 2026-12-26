@@ -20,6 +20,18 @@ News.Register("daDK", {
 	NEWS_TIP_NEXT = "Næste",
 	NEWS_TIP_DONE = "Færdig",
 
+	-- 1.1.0
+	N1_1_0_CASTBAR_T = "Kan casten afbrydes?",
+	N1_1_0_CASTBAR_L = "På navnepladerne viser en farve og et symbol det.",
+	N1_1_0_CASTBAR_W = "Castbaren på Plateswardens navneplader viser det med en farve og et symbol, hvis spillet afslører det. Endnu ikke prøvet i spillet.",
+	N1_1_0_CASTBAR_1 = "Blå, en hånd: den kan afbrydes.",
+	N1_1_0_CASTBAR_2 = "Gul, et stopur: den kan, men din evne er ikke klar.",
+	N1_1_0_CASTBAR_3 = "Grå, en lås: den kan ikke. Lilla, et spørgsmålstegn: ikke kendt.",
+	N1_1_0_COACHMAY_T = "Afbryd? når ingen ved det",
+	N1_1_0_COACHMAY_L = "Coach siger ikke længere, at du kan afbryde, når det ikke er kendt.",
+	N1_1_0_TOOLTIPS_T = "Værktøjstip i temaets farver",
+	N1_1_0_TOOLTIPS_L = "Alle tilføjelsens værktøjstip, også minikortknappens.",
+
 	-- 1.0.0
 	N1_0_0_V1_T = "Version 1.0.0: alle funktioner",
 	N1_0_0_V1_L = "Hver funktion er i addonet. Nogle er endnu ikke prøvet i spillet.",
@@ -43,15 +55,5 @@ News.Register("daDK", {
 	N0_24_0_PLATESCALE_L = "Fra det halve til det dobbelte, på kortet Plateswarden.",
 	N0_24_0_LEVELS_T = "Fjenders niveau i farver som i WoW",
 	N0_24_0_LEVELS_L = "Grå, grøn, gul, orange, rød og øverst lilla.",
-
-	-- 0.23.1
-	N0_23_1_TICKS_T = "Liveopdateringer virker igen",
-	N0_23_1_TICKS_L = "Plateswarden, nærhed og optagelser opdateres igen.",
-	N0_23_1_PLATES_T = "Plateswarden: badge og markører",
-	N0_23_1_PLATES_L = "Rundt badge, skive over bjælkerne og raidmarkører er tilbage.",
-	N0_23_1_FONTS_T = "Addonens egne skrifttyper",
-	N0_23_1_FONTS_L = "De indlæses nu: navne på koreansk og kinesisk skulle kunne ses.",
-	N0_23_1_LASTFIGHT_T = "Den seneste kamp bliver",
-	N0_23_1_LASTFIGHT_L = "Vinduerne beholder dens data, til næste kamp begynder.",
 
 } end)

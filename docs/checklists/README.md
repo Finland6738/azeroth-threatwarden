@@ -4,7 +4,7 @@ The offline tests prove that the code agrees with our assumptions about the clie
 client agrees with the code. Each milestone ends with one, `M<N>.md`, written in its last step and run by the owner in
 WoW Forever ([SPEC-08 §4](../specs/SPEC-08-quality-probe-release.md#4-prove-nel-client)); `release.md` is the full check
 before `v1.0.0`: it gathers the package, the saved data, the probe, every checklist and the Definition of Done, and
-ends with the go / no-go for `v1.0.0`. By the owner's decision of 2026-12-13 they were to run on `v0.23.0`; by that of 2026-12-22 `v1.0.0` comes out first, and they run on it. Results are
+ends with the go / no-go for `v1.0.0`. By the owner's decision of 2026-12-13 they were to run on `v0.23.0`; by that of 2026-12-22 `v1.0.0` came out first; they run on the latest version, `v1.1.0`. Results are
 reported with the *In-game test report* issue form.
 
 | Checklist | Milestone | State |
@@ -35,4 +35,4 @@ reported with the *In-game test report* issue form.
 | [M24.md](M24.md) | M24 Crowd control announcement and ground pool alert | written, **not run yet** (two switches, on from `v0.23.0`; the announcement needs a second player; on `v0.23.0`) |
 | [M25.md](M25.md) | M25 The What's new popup | written, **not run yet** (the `news` switch is on and the folder in the package from `v0.24.0`: run it on that release; one step edits a line of the saved file) |
 | [abilities.md](abilities.md) | M16 The ability table, class by class | written, **not run yet** (the `classadvice` switch is on from `v0.16.0`; with check P15 of the probe) |
-| [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (`v1.0.0` came out before it, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md); it runs on `v1.0.0`) |
+| [release.md](release.md) | Full release check and go / no-go for `v1.0.0` | written, **not run yet** (`v1.0.0` came out before it, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md); it runs on `v1.1.0`) |
