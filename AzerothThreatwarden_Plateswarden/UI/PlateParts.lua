@@ -17,11 +17,14 @@
 --   * target: a line under the bar on the frame of Compat.Plates.TargetFrame() (our frames compared, no UnitIsUnit);
 --   * cast bar (M14.6): under the target's line, while the registry says the unit casts (Data/Plates.lua's `cast`): the
 --     spell's name (with its halo) and icon by Compat.Plates.FillSpell, the duration object handed to the bar by
---     FillCast (the game animates it: no OnUpdate, NP-15; growing for a cast, shrinking for a channel), the lock and
---     the fill's colour by FillLock (`plate-cast`, or `plate-cast-locked` with the lock; a secret flag is handed to the
---     game's choice, Q70; no lock when unknown). No spell answer: no bar; no duration: the bar without its fill, with
---     the name. Refilled once per cast (the entry's castSerial), at a delay or a channel update, and at an
---     interruptible change;
+--     FillCast (the game animates it: no OnUpdate, NP-15; growing for a cast, shrinking for a channel). No spell answer:
+--     no bar; no duration: the bar without its fill, with the name. Refilled once per cast (the entry's castSerial), at a
+--     delay or a channel update, and at an interruptible change;
+--   * can the cast be interrupted (M18.9): the colour of the fill and of a square at the right, with a symbol on it:
+--     `plate-cast` and a hand (it can), `plate-cast-cooling` and a stopwatch (it can, but AbilityBook.CastStopCooling()
+--     says that every tool of the character that stops a cast is on cooldown), `plate-cast-locked` and a lock (it cannot),
+--     `plate-cast-unknown` and a question mark (not known). FillLock chooses, or hands a secret flag to the game (Q70).
+--     While a cast bar is on screen the book tells this view when the answer about the tools changes (Parts.onStop);
 --   * the places of M15 (Parts.SLOTS: badge, text at the right, advice line) are drawn by UI/PlateThreat.lua (the badge
 --     and the text since M15.3, the advice line since M15.5). Its texts use this file's contour (Parts.Text).
 -- The contour of the texts is `bg`-coloured copies of them behind each (the game's font outline is black and would hide
@@ -38,6 +41,7 @@ local Compat, Registry, Theme, Assets = ns.Compat, ns.Plates, ns.Theme, ns.Asset
 local CPlates, Unit = Compat.Plates, Compat.Unit
 local Data = ns.PlateThreat
 local LevelColour = ns.LevelColour
+local Book = ns.AbilityBook
 local L = ns.L
 local type, tostring = type, tostring
 
@@ -51,11 +55,12 @@ Parts.ICON, Parts.DISC, Parts.RING = 12, 18, 1
 Parts.MARKER, Parts.MARKER_GAP = 12, 2
 Parts.LEVEL_GAP = 3
 Parts.TARGET_GAP, Parts.TARGET_HEIGHT = 1, 2
--- The cast bar (§7.1, M14.6): y 14-24 under the bar's top, as wide as the bar; the spell's icon inside at the left,
--- the lock inside at the right, the name centred between them.
-Parts.CAST_GAP, Parts.CAST_HEIGHT = 4, 10
-Parts.CAST_ICON, Parts.CAST_LOCK = 10, 8
-Parts.CAST_TEXT = 120 - 2 * (10 + 2)
+-- The cast bar (§7.1, M14.6, M18.9): y 14-29 under the bar's top, as wide as the bar; the spell's icon at the left and
+-- the square of the symbol at the right, both as high as the bar, the timer and the centred name between them. The disc
+-- ends where it starts (y 14).
+Parts.CAST_GAP, Parts.CAST_HEIGHT = 4, 15
+Parts.CAST_ICON, Parts.CAST_SIGN = 15, 12
+Parts.CAST_TEXT = 120 - 2 * (15 + 2)
 -- The places M15 fills (SPEC-10 §7.1): the badge's and the text's widths are PlateThreat's BADGE_MAX and RIGHT_MAX.
 Parts.SLOTS = {
 	badge = { right = -11, height = 12, width = 92, compact = 12 },
@@ -190,6 +195,15 @@ local function dashedContour(parent, bar, h)
 	return list
 end
 
+-- One symbol of the cast bar, in dark ink on its square.
+local function symbol(parent, square, name)
+	local t = image(parent, "OVERLAY", Assets.textures.icons.path, "plate-disc")
+	t:SetTexCoord(Assets.IconCoords(name))
+	t:SetSize(Parts.CAST_SIGN, Parts.CAST_SIGN)
+	t:SetPoint("CENTER", square, "CENTER", 0, 0)
+	return t
+end
+
 local function build(f)
 	local p = {}
 	f.parts = p
@@ -209,7 +223,7 @@ local function build(f)
 	bar:SetStatusBarTexture(Parts.BAR_TEXTURE)
 	p.bar, p.fill = bar, bar:GetStatusBarTexture()
 
-	-- everything that lies on the bar or around it: above the bar's own fill, and (raised at the end of build) above the
+	-- everything that lies on the bar or around it: above the bar's own fill, and (raised by buildCast) above the
 	-- cast bar's frames, so that the disc, which reaches 4 points under the bar, is over every bar whatever the scale
 	local over = CreateFrame("Frame", nil, f)
 	over:SetAllPoints(f)
@@ -258,7 +272,27 @@ local function build(f)
 	p.target:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", 0, -h * Parts.TARGET_GAP)
 	p.target:SetHeight(h * Parts.TARGET_HEIGHT)
 
-	-- the cast bar (M14.6): its back, the timer bar, and above them the spell's icon and name and the lock
+
+	p.cast = false   -- until the first cast (buildCast)
+	p.castShown, p.castSerial, p.castTimed = false, false, true
+
+	-- everything optional starts hidden
+	p.hatch:Hide()
+	setShown(p.mark, p.markHalo, false)
+	setShown(p.level, p.levelHalo, false)
+	p.marker:Hide()
+	p.markerShown = false
+	p.ring:Hide()
+	p.disc:Hide()
+	p.icon:Hide()
+	p.target:Hide()
+	return p
+end
+
+-- The cast bar (M14.6): its back, the timer bar, and above them the spell's icon and name and the square of the symbol.
+-- Made at the first cast on the plate (M18.9), not with the other parts: forty plates may be built in one tick (§11).
+local function buildCast(f, p)
+	local inset = p.hair * Parts.INSET
 	local cast = CreateFrame("Frame", nil, f)
 	cast:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 0, -Parts.CAST_GAP)
 	cast:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", 0, -Parts.CAST_GAP)
@@ -268,8 +302,8 @@ local function build(f)
 	p.castBack = swatch(cast, "BACKGROUND", "plate-back")
 	p.castBack:SetAllPoints(cast)
 	local timer = CreateFrame("StatusBar", nil, cast)
-	timer:SetPoint("TOPLEFT", cast, "TOPLEFT", inset, -inset)
-	timer:SetPoint("BOTTOMRIGHT", cast, "BOTTOMRIGHT", -inset, inset)
+	timer:SetPoint("TOPLEFT", cast, "TOPLEFT", Parts.CAST_ICON, -inset)
+	timer:SetPoint("BOTTOMRIGHT", cast, "BOTTOMRIGHT", -Parts.CAST_HEIGHT - inset, inset)
 	timer:EnableMouse(false)
 	timer:SetStatusBarTexture(Parts.BAR_TEXTURE)
 	p.castBar, p.castFill = timer, timer:GetStatusBarTexture()
@@ -283,27 +317,16 @@ local function build(f)
 	p.spell, p.spellHalo = text(castOver, "PlateLevel", "text-1")
 	p.spell:SetPoint("CENTER", cast, "CENTER", 0, 0)
 	setWidth(p.spell, p.spellHalo, Parts.CAST_TEXT)   -- the game cuts a longer name (never measured: it may be secret)
-	p.lock = image(castOver, "OVERLAY", Assets.textures.icons.path, "plate-back")
-	p.lock:SetTexCoord(Assets.IconCoords("lock"))
-	p.lock:SetSize(Parts.CAST_LOCK, Parts.CAST_LOCK)
-	p.lock:SetPoint("RIGHT", cast, "RIGHT", -inset, 0)
-	over:SetFrameLevel((castOver:GetFrameLevel() or 0) + 1)   -- the top of the plate's frames
-
-	p.castShown, p.castSerial, p.castTimed = false, false, true
-
-	-- everything optional starts hidden
+	-- the lock and the other symbol lie on one another: the alpha says which one shows (the game's, when it chooses)
+	local square = castOver:CreateTexture(nil, "ARTWORK")
+	square:SetTexture(Parts.BAR_TEXTURE)
+	square:SetSize(Parts.CAST_HEIGHT, Parts.CAST_HEIGHT)
+	square:SetPoint("RIGHT", cast, "RIGHT", 0, 0)
+	p.square, p.lock, p.sign = square, symbol(castOver, square, "lock"), symbol(castOver, square, "hand")
+	p.signName = "hand"
+	p.look = { fill = p.castFill, square = square, lock = p.lock, sign = p.sign }
 	cast:Hide()
-	p.lock:Hide()
-	p.hatch:Hide()
-	setShown(p.mark, p.markHalo, false)
-	setShown(p.level, p.levelHalo, false)
-	p.marker:Hide()
-	p.markerShown = false
-	p.ring:Hide()
-	p.disc:Hide()
-	p.icon:Hide()
-	p.target:Hide()
-	return p
+	p.over:SetFrameLevel((castOver:GetFrameLevel() or 0) + 1)   -- the top of the plate's frames, the disc over this bar
 end
 
 -- The hairlines (SPEC-10 §10): one point of the design is one pixel at 100 % and less at 50 %, where a line of one point
@@ -320,9 +343,10 @@ function Parts.Rescale(f)
 	local inset = h * Parts.INSET
 	p.bar:SetPoint("TOPLEFT", f, "TOPLEFT", inset, -inset)
 	p.bar:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -inset, inset)
-	p.castBar:SetPoint("TOPLEFT", p.cast, "TOPLEFT", inset, -inset)
-	p.castBar:SetPoint("BOTTOMRIGHT", p.cast, "BOTTOMRIGHT", -inset, inset)
-	p.lock:SetPoint("RIGHT", p.cast, "RIGHT", -inset, 0)
+	if p.cast then
+		p.castBar:SetPoint("TOPLEFT", p.cast, "TOPLEFT", Parts.CAST_ICON, -inset)
+		p.castBar:SetPoint("BOTTOMRIGHT", p.cast, "BOTTOMRIGHT", -Parts.CAST_HEIGHT - inset, inset)
+	end
 	local disc = Parts.DISC - 2 * h * Parts.RING
 	p.disc:SetSize(disc, disc)
 	p.target:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 0, -h * Parts.TARGET_GAP)
@@ -483,17 +507,33 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The cast bar (M14.6)
 ---------------------------------------------------------------------------------------------------------------------
-local function hideCast(p)
-	p.castSerial = false   -- never nil: a key a collection found nil would rehash the table when set again
-	if p.castShown then
-		p.castShown = false
-		p.cast:Hide()
-	end
+-- Set by UI/Plates.lua: every cast bar's look again. The book calls it, only while a bar is on screen.
+Parts.onStop = false
+local casting = 0   -- how many cast bars are on screen
+
+local function showCast(p, shown)
+	if p.castShown == shown then return end
+	p.castShown = shown
+	p.cast:SetShown(shown)
+	casting = casting + (shown and 1 or -1)
+	Book.onStop = casting > 0 and Parts.onStop
 end
 
--- The lock and the fill's colour of the cast going on.
+local function hideCast(p)
+	p.castSerial = false   -- never nil: a key a collection found nil would rehash the table when set again
+	showCast(p, false)
+end
+
+-- Whether the cast going on can be interrupted, and with what (M18.9).
 local function lock(p, unit, kind)
-	CPlates.FillLock(p.lock, p.castFill, unit, kind, colourOf("plate-cast-locked"), colourOf("plate-cast"))
+	local cooling = Book.CastStopCooling()
+	local _, how = CPlates.FillLock(p.look, unit, kind, colourOf("plate-cast-locked"),
+		colourOf(cooling and "plate-cast-cooling" or "plate-cast"), colourOf("plate-cast-unknown"))
+	local name = how and how ~= "secret" and "question" or cooling and "stopwatch" or "hand"
+	if p.signName ~= name then
+		p.signName = name
+		p.sign:SetTexCoord(Assets.IconCoords(name))
+	end
 end
 
 -- The duration object of the cast going on; without one, the bar without its fill (the name stays).
@@ -507,7 +547,7 @@ local function timer(p, unit, kind)
 end
 
 -- The bar of the entry's cast: filled once per cast (`force`: again, the plate was drawn anew), hidden without one.
-local function castBar(p, e, force)
+local function castBar(f, p, e, force)
 	local kind = e.cast
 	if not kind or not Registry.castsWanted then   -- casts registered for another consumer only (M17.3): no bar
 		hideCast(p)
@@ -515,6 +555,7 @@ local function castBar(p, e, force)
 	end
 	if not force and p.castShown and p.castSerial == e.castSerial then return end
 	local unit = e.unit
+	if not p.cast then buildCast(f, p) end
 	if not CPlates.FillSpell(p.spell, p.spellIcon, unit, kind, p.spellHalo) then   -- no answer: no bar (§2.2)
 		Parts.stats.castHidden = Parts.stats.castHidden + 1
 		hideCast(p)
@@ -524,10 +565,7 @@ local function castBar(p, e, force)
 	p.castSerial = e.castSerial
 	timer(p, unit, kind)
 	lock(p, unit, kind)
-	if not p.castShown then
-		p.castShown = true
-		p.cast:Show()
-	end
+	showCast(p, true)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -567,7 +605,7 @@ function Parts.Fill(f)
 	level(p, unit)
 	marker(p, unit)
 	if CPlates.TargetFrame() == f.plate then mark(f) elseif marked == f then mark(nil) end
-	castBar(p, e, true)
+	castBar(f, p, e, true)
 end
 
 -- A display event of the unit: "health", "name" or "level"; for the cast going on "cast" (delayed, channel updated:
@@ -591,7 +629,7 @@ function Parts.Cast(f)
 	local p = f.parts
 	if not p then return end
 	local e = f.unit and Registry.Entry(f.unit)
-	if e and e.kind == "enemy" then castBar(p, e, false) else hideCast(p) end
+	if e and e.kind == "enemy" then castBar(f, p, e, false) else hideCast(p) end
 end
 
 function Parts.Marker(f)

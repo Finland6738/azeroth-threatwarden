@@ -334,6 +334,7 @@ ns.Locale.Register("itIT", {
 	COACH_TOOL_KIND_PROTECT = "Protegge un altro",
 	-- i consigli tattici (M17.4, SPEC-04 §10.5-§10.6, interruttore `tactics`): le regole X1-X4, le forme corte e gli strumenti
 	COACH_TACTIC_INTERRUPT = "Un mob sta lanciando: puoi interromperlo",
+	COACH_TACTIC_MAY_INTERRUPT = "Un mob sta lanciando: forse puoi interromperlo",
 	COACH_TACTIC_CONTROL = "Un mob è su %s: puoi controllarlo",
 	COACH_TACTIC_WEAKEN = "Puoi ridurre i danni di questo mob",
 	COACH_TACTIC_STRIP = "Il mob ha un buff che puoi togliere",
@@ -347,6 +348,7 @@ ns.Locale.Register("itIT", {
 	COACH_TACTIC_TO_TANK = "Avvicinarti al tank può aiutarlo a riprenderlo.",
 	COACH_TACTIC_TANK_FAR = "Il gioco dice che il tank è fuori portata.",
 	COACH_SHORT_INTERRUPT = "Interrompi",
+	COACH_SHORT_MAY_INTERRUPT = "Interrompi?",
 	COACH_SHORT_CONTROL = "Controllalo",
 	COACH_SHORT_WEAKEN = "Indeboliscilo",
 	COACH_SHORT_STRIP = "Togli il buff",

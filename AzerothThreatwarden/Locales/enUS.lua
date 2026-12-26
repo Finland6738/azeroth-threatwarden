@@ -340,6 +340,7 @@ ns.Locale.Register("enUS", {
 	COACH_TOOL_KIND_PROTECT = "Protects another",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6, switch `tactics`): the rules X1-X4, their short forms and tools
 	COACH_TACTIC_INTERRUPT = "A mob is casting: you can interrupt it",
+	COACH_TACTIC_MAY_INTERRUPT = "A mob is casting: you may be able to interrupt it",
 	COACH_TACTIC_CONTROL = "A mob is on %s: you can control it",
 	COACH_TACTIC_WEAKEN = "You can lower the damage this mob does",
 	COACH_TACTIC_STRIP = "The mob has a buff you can remove",
@@ -353,6 +354,7 @@ ns.Locale.Register("enUS", {
 	COACH_TACTIC_TO_TANK = "Moving towards the tank can help them take it back.",
 	COACH_TACTIC_TANK_FAR = "The game says the tank is out of range.",
 	COACH_SHORT_INTERRUPT = "Interrupt",
+	COACH_SHORT_MAY_INTERRUPT = "Interrupt?",
 	COACH_SHORT_CONTROL = "Control it",
 	COACH_SHORT_WEAKEN = "Weaken it",
 	COACH_SHORT_STRIP = "Remove its buff",

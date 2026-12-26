@@ -334,6 +334,7 @@ ns.Locale.Register("viVN", {
 	COACH_TOOL_KIND_PROTECT = "Bảo vệ người khác",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "Một quái đang niệm phép: bạn có thể ngắt nó",
+	COACH_TACTIC_MAY_INTERRUPT = "Một quái đang niệm phép: có thể bạn ngắt được nó",
 	COACH_TACTIC_CONTROL = "Một quái đang đánh %s: bạn có thể khống chế nó",
 	COACH_TACTIC_WEAKEN = "Bạn có thể giảm sát thương quái này gây ra",
 	COACH_TACTIC_STRIP = "Quái có một hiệu ứng có lợi bạn có thể gỡ",
@@ -347,6 +348,7 @@ ns.Locale.Register("viVN", {
 	COACH_TACTIC_TO_TANK = "Di chuyển về phía tank có thể giúp họ lấy lại quái.",
 	COACH_TACTIC_TANK_FAR = "Trò chơi cho biết tank ở ngoài tầm.",
 	COACH_SHORT_INTERRUPT = "Ngắt phép",
+	COACH_SHORT_MAY_INTERRUPT = "Ngắt phép?",
 	COACH_SHORT_CONTROL = "Khống chế",
 	COACH_SHORT_WEAKEN = "Làm yếu",
 	COACH_SHORT_STRIP = "Gỡ hiệu ứng",

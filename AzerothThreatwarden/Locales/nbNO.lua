@@ -333,6 +333,7 @@ ns.Locale.Register("nbNO", {
 	COACH_TOOL_KIND_PROTECT = "Beskytter en annen",
 	-- the tactical advice (M17.4)
 	COACH_TACTIC_INTERRUPT = "En mob caster: du kan avbryte den",
+	COACH_TACTIC_MAY_INTERRUPT = "En mob caster: kanskje du kan avbryte den",
 	COACH_TACTIC_CONTROL = "En mob er på %s: du kan kontrollere den",
 	COACH_TACTIC_WEAKEN = "Du kan senke skaden denne mobben gjør",
 	COACH_TACTIC_STRIP = "Mobben har en buff du kan fjerne",
@@ -346,6 +347,7 @@ ns.Locale.Register("nbNO", {
 	COACH_TACTIC_TO_TANK = "Å bevege deg mot tanken kan hjelpe den å ta mobben tilbake.",
 	COACH_TACTIC_TANK_FAR = "Spillet sier at tanken er utenfor rekkevidde.",
 	COACH_SHORT_INTERRUPT = "Avbryt",
+	COACH_SHORT_MAY_INTERRUPT = "Avbryt?",
 	COACH_SHORT_CONTROL = "Kontroller den",
 	COACH_SHORT_WEAKEN = "Svekk den",
 	COACH_SHORT_STRIP = "Fjern buffen",

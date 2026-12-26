@@ -333,6 +333,7 @@ ns.Locale.Register("ukUA", {
 	COACH_TOOL_KIND_PROTECT = "Захищає іншого",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "Моб читає заклинання: його можна перервати",
+	COACH_TACTIC_MAY_INTERRUPT = "Моб читає заклинання: можливо, його можна перервати",
 	COACH_TACTIC_CONTROL = "Моб на %s: його можна взяти під контроль",
 	COACH_TACTIC_WEAKEN = "Можна знизити шкоду, яку завдає цей моб",
 	COACH_TACTIC_STRIP = "На мобі ефект, який можна зняти",
@@ -346,6 +347,7 @@ ns.Locale.Register("ukUA", {
 	COACH_TACTIC_TO_TANK = "Якщо підійти до танка, йому може бути легше повернути моба.",
 	COACH_TACTIC_TANK_FAR = "Гра каже, що танк поза досяжністю.",
 	COACH_SHORT_INTERRUPT = "Перерви",
+	COACH_SHORT_MAY_INTERRUPT = "Перервати?",
 	COACH_SHORT_CONTROL = "Візьми під контроль",
 	COACH_SHORT_WEAKEN = "Послаб його",
 	COACH_SHORT_STRIP = "Зніми ефект",

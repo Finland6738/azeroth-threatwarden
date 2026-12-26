@@ -334,6 +334,7 @@ ns.Locale.Register("huHU", {
 	COACH_TOOL_KIND_PROTECT = "Mást véd",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6, switch `tactics`)
 	COACH_TACTIC_INTERRUPT = "Egy mob varázsol: megszakíthatod",
+	COACH_TACTIC_MAY_INTERRUPT = "Egy mob varázsol: talán megszakíthatod",
 	COACH_TACTIC_CONTROL = "Egy mob rajta van: %s. Irányíthatod",
 	COACH_TACTIC_WEAKEN = "Csökkentheted ennek a mobnak a sebzését",
 	COACH_TACTIC_STRIP = "A mobon van egy buff, amit leszedhetsz",
@@ -347,6 +348,7 @@ ns.Locale.Register("huHU", {
 	COACH_TACTIC_TO_TANK = "Ha a tank felé mozogsz, segíthet neki visszavenni.",
 	COACH_TACTIC_TANK_FAR = "A játék szerint a tank hatótávon kívül van.",
 	COACH_SHORT_INTERRUPT = "Szakítsd meg",
+	COACH_SHORT_MAY_INTERRUPT = "Megszakítod?",
 	COACH_SHORT_CONTROL = "Irányítsd",
 	COACH_SHORT_WEAKEN = "Gyengítsd",
 	COACH_SHORT_STRIP = "Szedd le a buffot",

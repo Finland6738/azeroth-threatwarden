@@ -1,7 +1,7 @@
 -- The cast bar of a Plateswarden plate (SPEC-10 §2.2, §3, §4.1, §4.2, §7.1; ADR 0024; M14.6): Data/Plates.lua's cast
 -- events and PLATE_CAST_*, UI/PlateParts.lua's bar. Casts, channels, delays, interrupts, failures, a unit removed or a
--- frame reused while casting leave no bar behind; the lock read when readable, handed to the game when secret (Q70),
--- none when unknown; a secret duration, name or flag is never compared (the mock's secret values fail the test); no
+-- frame reused while casting leave no bar behind; the four looks (M18.9): chosen when readable, by the game when secret
+-- (Q70), not known otherwise; a secret duration, name or flag is never compared (the mock's secret values fail the test); no
 -- OnUpdate; with `plates.cast` off no cast event is registered; PLATE_CAST_* carry a token and fixed words only.
 
 local function V() return Mock.ns.PlateFrames end
@@ -66,11 +66,21 @@ local function isColour(region, token)
 end
 
 local function shownBar(p)
-	return p.cast:IsShown() and p.castShown == true
+	return p.cast and p.cast:IsShown() and p.castShown == true
+end
+
+-- What the bar says when the addon chose it: the colour of the fill and of the square, and the one symbol that shows.
+local function look(p, token, symbol)
+	isColour(p.castFill, token)
+	isColour(p.square, token)
+	local locked = symbol == "lock"
+	eq(p.lock:GetAlpha(), locked and 1 or 0, "the lock")
+	eq(p.sign:GetAlpha(), locked and 0 or 1, "the other symbol")
+	if not locked then deepEq({ p.sign:GetTexCoord() }, { Mock.ns.Assets.IconCoords(symbol) }, symbol) end
 end
 
 local function noBar(p, note)
-	falsy(p.cast:IsShown(), note or "no cast bar")
+	falsy(p.cast and p.cast:IsShown(), note or "no cast bar")   -- made at the first cast of the plate
 	falsy(p.castShown, note or "no cast bar")
 end
 
@@ -93,7 +103,7 @@ describe("a cast (SPEC-10 §2.2, §7.1)", function()
 		eq(timer[3], Enum.StatusBarTimerDirection.ElapsedTime, "a cast grows")
 		truthy(p.castBar:IsShown())
 		isColour(p.castFill, "plate-cast")
-		falsy(p.lock:IsShown(), "an interruptible cast has no lock")
+		look(p, "plate-cast", "hand")
 	end)
 
 	it("lies under the target's line, as wide as the bar, and takes no mouse (NP-06)", function()
@@ -106,8 +116,11 @@ describe("a cast (SPEC-10 §2.2, §7.1)", function()
 		eq(point, "TOPLEFT"); eq(rel, f); eq(relPoint, "BOTTOMLEFT"); eq(x, 0); eq(y, -Parts().CAST_GAP)
 		point, rel, relPoint, x, y = p.cast:GetPoint(2)   -- as wide as the bar (the frame)
 		eq(point, "TOPRIGHT"); eq(rel, f); eq(relPoint, "BOTTOMRIGHT"); eq(x, 0); eq(y, -Parts().CAST_GAP)
-		eq(Parts().CAST_GAP + Parts().CAST_HEIGHT + 10, 24, "y 14-24 of SPEC-10 §7.1")
-		eq(p.spellIcon:GetWidth(), 10); eq(p.lock:GetWidth(), 8)
+		eq(Parts().CAST_GAP + Parts().CAST_HEIGHT + 10, 29, "y 14-29 of SPEC-10 §7.1")
+		eq(p.spellIcon:GetWidth(), 15); eq(p.spellIcon:GetHeight(), 15)
+		eq(p.square:GetWidth(), 15); eq(p.square:GetHeight(), 15)
+		for _, symbol in ipairs({ p.lock, p.sign }) do eq(symbol:GetWidth(), 12); eq(symbol:GetHeight(), 12) end
+		eq(p.spell:GetWidth(), 120 - 2 * (15 + 2), "the name lies between the icon and the square")
 		for _, w in ipairs({ p.cast, p.castBar }) do falsy(w:IsMouseEnabled(), "no mouse") end
 	end)
 
@@ -285,85 +298,281 @@ describe("a plate that goes or comes while casting (SPEC-10 §4.2, §4.3)", func
 	end)
 end)
 
-describe("the lock: not interruptible (SPEC-10 §3, Q70)", function()
+describe("can the cast be interrupted: the look of the bar (SPEC-10 §7.1, Q70, M18.9)", function()
 	before_boot(on)
 
-	it("shows the lock and the grey fill for a readable true", function()
+	it("is grey with a lock for a readable true", function()
 		show("nameplate1", "orc")
 		begin("nameplate1", "orc", "cast", { notInterruptible = true })
 		local p = partsOf("nameplate1")
-		truthy(p.lock:IsShown())
-		eq(p.lock:GetAlpha(), 1)
-		isColour(p.castFill, "plate-cast-locked")
-		isColour(p.lock, "plate-back")
+		look(p, "plate-cast-locked", "lock")
+		isColour(p.lock, "plate-disc")
+		isColour(p.sign, "plate-disc")
 	end)
 
-	it("shows no lock and the blue fill for a readable false", function()
+	it("is blue with a hand for a readable false", function()
 		show("nameplate1", "orc")
 		begin("nameplate1", "orc", "cast", { notInterruptible = false })
-		local p = partsOf("nameplate1")
-		falsy(p.lock:IsShown())
-		isColour(p.castFill, "plate-cast")
+		look(partsOf("nameplate1"), "plate-cast", "hand")
 	end)
 
-	it("shows no lock when the answer is nil: never a guessed one", function()
+	it("is violet with a question mark for nil and for an error: neither a guessed lock nor a promise", function()
 		show("nameplate1", "orc")
 		begin("nameplate1", "orc", "channel", { notInterruptible = nil })
-		local p = partsOf("nameplate1")
-		truthy(shownBar(p))
-		falsy(p.lock:IsShown())
-		isColour(p.castFill, "plate-cast")
+		truthy(shownBar(partsOf("nameplate1")))
+		look(partsOf("nameplate1"), "plate-cast-unknown", "question")
+		show("nameplate2", "wolf")
+		begin("nameplate2", "wolf", "cast", { notInterruptible = false })
+		Mock.plates.Answer("wolf", "lock", "error")
+		fire("UNIT_SPELLCAST_INTERRUPTIBLE", "nameplate2")
+		look(partsOf("nameplate2"), "plate-cast-unknown", "question")
 	end)
 
-	it("follows UNIT_SPELLCAST_NOT_INTERRUPTIBLE and UNIT_SPELLCAST_INTERRUPTIBLE", function()
+	it("follows UNIT_SPELLCAST_NOT_INTERRUPTIBLE and UNIT_SPELLCAST_INTERRUPTIBLE during the cast", function()
 		show("nameplate1", "orc")
 		begin("nameplate1", "orc", "cast", { notInterruptible = false })
 		local p = partsOf("nameplate1")
 		entity("orc").cast.notInterruptible = true
 		fire("UNIT_SPELLCAST_NOT_INTERRUPTIBLE", "nameplate1")
-		truthy(p.lock:IsShown())
-		isColour(p.castFill, "plate-cast-locked")
+		look(p, "plate-cast-locked", "lock")
 		entity("orc").cast.notInterruptible = false
 		fire("UNIT_SPELLCAST_INTERRUPTIBLE", "nameplate1")
-		falsy(p.lock:IsShown())
-		isColour(p.castFill, "plate-cast")
+		look(p, "plate-cast", "hand")
 	end)
 
-	it("hands a secret flag to SetAlphaFromBoolean and SetVertexColorFromBoolean, unread", function()
-		Mock.plates.Strict()
+	for _, value in ipairs({ true, false }) do
+		it("hands a secret " .. tostring(value) .. " to the game for the two colours and the two symbols, unread", function()
+			Mock.plates.Strict()
+			Mock.plates.Answer("orc", "lock", "secret")
+			show("nameplate1", "orc")
+			begin("nameplate1", "orc", "cast", { notInterruptible = value })
+			local p = partsOf("nameplate1")
+			truthy(shownBar(p))
+			for region, want in pairs({ [p.lock] = { 1, 0 }, [p.sign] = { 0, 1 } }) do
+				local alpha = region._alphaFromBoolean
+				notNil(alpha)
+				truthy(issecretvalue(alpha[1]), "the secret flag itself")
+				deepEq({ alpha[2], alpha[3] }, want)
+			end
+			local lr, lg, lb = Th().Color("plate-cast-locked")
+			local nr, ng, nb = Th().Color("plate-cast")
+			for _, region in ipairs({ p.castFill, p.square }) do
+				local colour = region._vertexFromBoolean
+				notNil(colour)
+				truthy(issecretvalue(colour[1]))
+				near(colour[2].r, lr, 1e-6); near(colour[2].g, lg, 1e-6); near(colour[2].b, lb, 1e-6)
+				near(colour[3].r, nr, 1e-6); near(colour[3].g, ng, 1e-6); near(colour[3].b, nb, 1e-6)
+			end
+			deepEq({ p.sign:GetTexCoord() }, { Mock.ns.Assets.IconCoords("hand") }, "never the question mark: the game knows")
+			eq(Mock.plates.handed.SetAlphaFromBoolean, 2)
+			eq(Mock.plates.handed.SetVertexColorFromBoolean, 2)
+			eq(Mock.ns.Bus.errorCount, 0)
+		end)
+	end
+
+	it("is not known when the client takes no secret flag: never half a look", function()
 		Mock.plates.Answer("orc", "lock", "secret")
 		show("nameplate1", "orc")
-		begin("nameplate1", "orc", "cast", { notInterruptible = true })
+		begin("nameplate1", "orc", "cast", { notInterruptible = false })
 		local p = partsOf("nameplate1")
-		truthy(shownBar(p))
-		truthy(p.lock:IsShown(), "shown: its alpha is the game's choice")
-		local alpha = p.lock._alphaFromBoolean
-		notNil(alpha)
-		truthy(issecretvalue(alpha[1]), "the secret flag itself")
-		eq(alpha[2], 1); eq(alpha[3], 0)
-		local colour = p.castFill._vertexFromBoolean
-		notNil(colour)
-		truthy(issecretvalue(colour[1]))
-		local lr, lg, lb = Th().Color("plate-cast-locked")
-		local nr, ng, nb = Th().Color("plate-cast")
-		near(colour[2].r, lr, 1e-6); near(colour[2].g, lg, 1e-6); near(colour[2].b, lb, 1e-6)
-		near(colour[3].r, nr, 1e-6); near(colour[3].g, ng, 1e-6); near(colour[3].b, nb, 1e-6)
-		eq(Mock.plates.handed.SetAlphaFromBoolean, 1)
-		eq(Mock.plates.handed.SetVertexColorFromBoolean, 1)
-		eq(Mock.ns.Bus.errorCount, 0)
+		p.sign.SetAlphaFromBoolean = function() error("refused") end
+		fire("UNIT_SPELLCAST_INTERRUPTIBLE", "nameplate1")
+		look(p, "plate-cast-unknown", "question")
 	end)
 
-	it("goes back to a readable lock on the next cast", function()
+	it("goes back to a readable look on the next cast", function()
 		Mock.plates.Answer("orc", "lock", "secret")
 		show("nameplate1", "orc")
 		begin("nameplate1", "orc", "cast", { notInterruptible = false })
 		finish("nameplate1", "orc", "UNIT_SPELLCAST_STOP")
 		Mock.plates.Answer("orc", "lock", nil)
 		begin("nameplate1", "orc", "cast", { notInterruptible = true })
-		local p = partsOf("nameplate1")
-		truthy(p.lock:IsShown())
-		eq(p.lock:GetAlpha(), 1, "the alpha the game chose is put back")
+		look(partsOf("nameplate1"), "plate-cast-locked", "lock")
+		entity("orc").cast.notInterruptible = false
+		fire("UNIT_SPELLCAST_INTERRUPTIBLE", "nameplate1")
+		look(partsOf("nameplate1"), "plate-cast", "hand")
 	end)
+
+	it("keeps its measures and the edges of the timer at 50, 100 and 200 % (SPEC-10 §10)", function()
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { notInterruptible = false })
+		local f = V().ForUnit("nameplate1")
+		local p = f.parts
+		for _, scale in ipairs({ 0.5, 1, 2 }) do
+			setting("scale", scale)
+			eq(f:GetScale(), scale)
+			eq(p.cast:GetHeight(), 15)
+			local _, _, _, left, top = p.castBar:GetPoint(1)
+			local _, _, _, right, bottom = p.castBar:GetPoint(2)
+			eq(left, 15, "after the spell's icon")
+			near(right, -15 - p.hair, 1e-9, "before the square")
+			near(top, -p.hair, 1e-9); near(bottom, p.hair, 1e-9)
+			look(p, "plate-cast", "hand")
+		end
+	end)
+end)
+
+-- The tools of X1 (Data/AbilityBook.lua): one ready, all on cooldown, none known, not readable.
+describe("the stopwatch: every tool that stops a cast is on cooldown (M18.9)", function()
+	local KICK, KIDNEY = 1766, 8643
+	local function tools(M)
+		world(M)
+		M.features = { plates = true, coach = true, monitor = true, classadvice = true, tactics = true }
+		M.player.class = "ROGUE"
+	end
+	before_boot(tools)
+
+	local function learn(...)
+		Mock.spells.Learn(...)
+		Mock.Fire("SPELLS_CHANGED")
+		Mock.Advance(1.1)
+	end
+	local function cooldown(id, seconds)
+		Mock.spells.Cooldown(id, seconds)
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+	end
+	local function cast(value)
+		show("nameplate1", "orc")
+		begin("nameplate1", "orc", "cast", { notInterruptible = value })
+		return partsOf("nameplate1")
+	end
+	local function asked() return Mock.spells.calls.GetSpellCooldownDuration or 0 end
+
+	it("shows when the only tool is on cooldown, and the hand at once when it is back, with no event", function()
+		learn(KICK)
+		cooldown(KICK, 3)
+		local p = cast(false)
+		look(p, "plate-cast-cooling", "stopwatch")
+		Mock.Advance(2.8)
+		look(p, "plate-cast-cooling", "stopwatch")
+		Mock.Advance(0.4)
+		look(p, "plate-cast", "hand")
+	end)
+
+	it("comes and goes with the events during the cast, without waiting for the second of the advice", function()
+		learn(KICK)
+		local p = cast(false)
+		look(p, "plate-cast", "hand")
+		cooldown(KICK, 10)
+		look(p, "plate-cast-cooling", "stopwatch")
+		cooldown(KICK, 0)
+		look(p, "plate-cast", "hand")
+	end)
+
+	it("is a hand while another tool is ready: the stun with the interrupt on cooldown", function()
+		learn(KICK, KIDNEY)
+		cooldown(KICK, 10)
+		local p = cast(false)
+		look(p, "plate-cast", "hand")
+		cooldown(KIDNEY, 4)
+		look(p, "plate-cast-cooling", "stopwatch")
+		Mock.Advance(4.2)
+		look(p, "plate-cast", "hand")
+	end)
+
+	it("is a hand without a known tool, and when the cooldown is not readable", function()
+		look(cast(false), "plate-cast", "hand")
+		learn(KICK)
+		cooldown(KICK, 10)
+		look(partsOf("nameplate1"), "plate-cast-cooling", "stopwatch")
+		for _, mode in ipairs({ "secret", "values", "zero-secret", "nil", "error" }) do
+			Mock.spells.Answer("cooldown", mode)
+			Mock.Fire("SPELL_UPDATE_COOLDOWN")
+			look(partsOf("nameplate1"), "plate-cast", "hand")
+		end
+		eq(Mock.ns.Bus.errorCount, 0)
+	end)
+
+	it("asks again every second when only the time left is hidden", function()
+		learn(KICK)
+		Mock.spells.Answer("cooldown", "left-secret")
+		cooldown(KICK, 2.5)
+		local p = cast(false)
+		look(p, "plate-cast-cooling", "stopwatch")
+		Mock.Advance(3.1)
+		look(p, "plate-cast", "hand")
+	end)
+
+	it("changes neither the lock nor a cast nobody knows about", function()
+		learn(KICK)
+		cooldown(KICK, 10)
+		look(cast(true), "plate-cast-locked", "lock")
+		entity("orc").cast.notInterruptible = nil
+		fire("UNIT_SPELLCAST_INTERRUPTIBLE", "nameplate1")
+		look(partsOf("nameplate1"), "plate-cast-unknown", "question")
+	end)
+
+	it("gives the game the stopwatch and its colour when the flag is secret", function()
+		learn(KICK)
+		cooldown(KICK, 2)
+		Mock.plates.Answer("orc", "lock", "secret")
+		local p = cast(false)
+		local r, g, b = Th().Color("plate-cast-cooling")
+		local other = p.castFill._vertexFromBoolean[3]
+		near(other.r, r, 1e-6); near(other.g, g, 1e-6); near(other.b, b, 1e-6)
+		deepEq({ p.sign:GetTexCoord() }, { Mock.ns.Assets.IconCoords("stopwatch") })
+		Mock.Advance(2.2)
+		r, g, b = Th().Color("plate-cast")
+		other = p.castFill._vertexFromBoolean[3]
+		near(other.r, r, 1e-6); near(other.g, g, 1e-6); near(other.b, b, 1e-6)
+		deepEq({ p.sign:GetTexCoord() }, { Mock.ns.Assets.IconCoords("hand") })
+	end)
+
+	it("asks the client nothing at the events while no cast bar is on screen, and little with forty", function()
+		learn(KICK, KIDNEY)
+		cooldown(KICK, 10)
+		local before = asked()
+		for _ = 1, 20 do Mock.Fire("SPELL_UPDATE_COOLDOWN") end
+		eq(asked(), before)
+		for i = 1, 40 do
+			Mock.units.Add("m" .. i, { name = "Mob " .. i, hostile = true })
+			show("nameplate" .. i, "m" .. i)
+			begin("nameplate" .. i, "m" .. i, "cast", { notInterruptible = false })
+		end
+		truthy(asked() - before <= 6, "one answer for every plate: " .. (asked() - before))
+		before = asked()
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		truthy(asked() - before <= 6, "an event: " .. (asked() - before))
+		for i = 1, 40 do finish("nameplate" .. i, "m" .. i, "UNIT_SPELLCAST_STOP") end
+		before = asked()
+		Mock.Fire("SPELL_UPDATE_COOLDOWN")
+		eq(asked(), before, "no bar left, nothing asked")
+	end)
+
+	it("is a hand with the tactical advice off by its setting, and the stopwatch again when it is on", function()
+		learn(KICK)
+		cooldown(KICK, 30)
+		local p = cast(false)
+		look(p, "plate-cast-cooling", "stopwatch")
+		Mock.ns.Config:Set("account.settings.tactics.enabled", false)
+		look(p, "plate-cast", "hand")
+		Mock.ns.Config:Set("account.settings.tactics.enabled", true)
+		look(p, "plate-cast-cooling", "stopwatch")
+	end)
+end)
+
+describe("the stopwatch with the switches off (M18.9)", function()
+	for _, off in ipairs({ "tactics", "classadvice", "coach" }) do
+		describe("`" .. off .. "`", function()
+			before_boot(function(M)
+				world(M)
+				M.features = { plates = true, coach = true, monitor = true, classadvice = true, tactics = true }
+				M.features[off] = false
+				M.player.class = "ROGUE"
+			end)
+			it("is always a hand, and asks the client nothing", function()
+				Mock.spells.Learn(1766)
+				Mock.spells.Cooldown(1766, 30)
+				Mock.Fire("SPELLS_CHANGED")
+				Mock.Advance(1.1)
+				local before = Mock.spells.calls.GetSpellCooldownDuration or 0
+				show("nameplate1", "orc")
+				begin("nameplate1", "orc", "cast", { notInterruptible = false })
+				look(partsOf("nameplate1"), "plate-cast", "hand")
+				eq(Mock.spells.calls.GetSpellCooldownDuration or 0, before)
+			end)
+		end)
+	end
 end)
 
 describe("secret and missing answers of a cast (NP-04, NP-05, ADR 0024)", function()
@@ -581,7 +790,7 @@ describe("the disc over the bars (SPEC-10 §7.1)", function()
 		begin("nameplate1", "orc", "cast", { name = "Shadow Bolt", texture = 136197, notInterruptible = true })
 		local p = partsOf("nameplate1")
 		-- the line, the cast bar and its lock are really there; the contour and the hatch are shown for the test
-		truthy(p.target:IsShown()); truthy(p.cast:IsShown()); truthy(p.lock:IsShown())
+		truthy(p.target:IsShown()); truthy(p.cast:IsShown()); eq(p.lock:GetAlpha(), 1)
 		for _, region in ipairs({ p.ring, p.disc, p.icon }) do
 			for _, t in ipairs(p.contour) do over(region, t, "the contour") end
 			over(region, p.target, "the target's line")
@@ -589,7 +798,7 @@ describe("the disc over the bars (SPEC-10 §7.1)", function()
 			over(region, p.back, "the back of the bar")
 			over(region, p.castBack, "the back of the cast bar")
 			over(region, p.spellIcon, "the spell's icon")
-			over(region, p.lock, "the lock")
+			for _, t in ipairs({ p.square, p.lock, p.sign }) do over(region, t, "the square and its symbols") end
 			frameOver(region:GetParent(), p.bar, "the health bar")
 			frameOver(region:GetParent(), p.cast, "the cast bar")
 			frameOver(region:GetParent(), p.castBar, "the cast bar's timer")

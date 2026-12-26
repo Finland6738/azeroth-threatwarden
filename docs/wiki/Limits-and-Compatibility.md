@@ -206,7 +206,9 @@ Besides every row of the table above:
 ([[Alerts and Coach|Alerts-and-Coach#tactical-advice]]):
 
 - **Known:** which abilities of the table your character knows; whether a mob you follow is casting; whether the cast
-  can be interrupted, **only if** the game lets an addon read it (otherwise *not known*, never *yes*).
+  can be interrupted, **only if** the game lets an addon read it (otherwise *not known*, never *yes*). Where the game hides
+  it, as in dungeons, the game itself chooses the colour and the symbol of the
+  [[cast bar|Plateswarden#can-you-interrupt-it]]: the addon hands it two looks and never learns which one is shown.
 - **Not feasible, and why:** the position, the distance or the path of an enemy (the game does not give them), a
   *move away* or *the patrol is coming* in combat, whether a mob is immune or whether an ability worked (no combat
   log), fears (a feared mob may run into others).

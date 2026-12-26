@@ -24,13 +24,34 @@ plate and enemy players keep the game's plates.
 | Classification icon | dragon: raid boss; skull: world or dungeon boss; star: elite; eye: rare; crown: rare elite |
 | Raid marker | the game's own marker before the name, also where the game keeps it secret from addons |
 | Target line | under the plate of your target |
-| Cast bar | the spell and its icon, filling for a cast and emptying for a channel; a lock when it cannot be interrupted |
+| Cast bar | the spell and its icon, filling for a cast and emptying for a channel; its colour and symbol say [whether you can interrupt it](#can-you-interrupt-it) |
 
 What the game does not say is shown as unknown or left out, never guessed: a dashed contour for a reaction not known,
 *Unknown* for a name, no icon or level when the game keeps them secret. Health, names, casts and raid markers are handed to
 the game's own bars, texts and images without being read.
 
 ![The unknown forms of a plate](../specs/mockups/previews/plates-unknown-nebula.webp)
+
+### Can you interrupt it?
+
+The cast bar answers with its colour and with the symbol at its right:
+
+| Colour | Symbol | Meaning |
+|---|---|---|
+| blue | an open hand | it can be interrupted |
+| yellow | a stopwatch | it can be interrupted, but every interrupt, silence or stun your character knows is on cooldown |
+| grey | a lock | it cannot be interrupted |
+| violet | a question mark | the game does not say whether it can |
+
+![The four looks of a cast bar](../specs/mockups/previews/plates-cast-nebula.webp)
+
+- The yellow bar turns blue at once when one of your abilities is back, also during the cast. A stun that is ready keeps the bar
+  blue while your interrupt is on cooldown.
+- The yellow bar needs the tactical advice of the [[Coach|Alerts-and-Coach]], which knows your abilities. With it off, and for a
+  character without such an ability, the bar is blue.
+- In dungeons the game usually hides the answer from addons. The game itself then chooses between the grey bar and the blue or
+  yellow one, and the addon does not know which it shows.
+- The two colour-blind palettes use their own yellow and violet. The symbols are the same.
 
 ## Your threat on the plates
 

@@ -43,6 +43,9 @@ MIN_DE = {
     "states": 7.0,
     # the health of a plate by reaction: the tapped and the unknown are both greys, and the unknown is dashed too
     "plates": 7.0,
+    # the four looks of a cast bar (M18.9): always with their symbol; and its yellow against the health of a neutral mob
+    "casts": 7.0,
+    "cast/neutral": 7.0,
     # Vigilwarden's estimates: always their sign and their word (SPEC-11 6.5)
     "near": 7.0,
     # the difficulty of a name: 4.5:1 on a light surface holds five texts to a narrow band of lightness; the level is
@@ -174,7 +177,7 @@ def _entry(body, key):
 
 
 def read_theme(source):
-    """{palette: {"states", "plates", "calls": {token: colour}, theme: {"outcomes", "near", "difficulty", "active"}}}."""
+    """{palette: {"states", "plates", "casts", "cast/neutral", "calls": {token: colour}, theme: {"outcomes", "near", "difficulty", "active"}}}."""
     themes = {t: _tokens(_entry(_table(source, "Theme.themes"), t)) for t in THEMES}
     dark = {t: "dark = true" in _entry(_table(source, "Theme.themes"), t) for t in THEMES}
     near_tokens = re.findall(r'"([\w-]+)"', re.search(r"^Theme\.NEAR_TOKENS = \{(.*?)\}", source, re.M | re.S).group(1))
@@ -185,9 +188,11 @@ def read_theme(source):
         plates = {**plate_shared, **_tokens(_entry(_table(source, "Theme.PLATE_PALETTES"), palette))}
         calls = {**call_shared, **_tokens(_entry(_table(source, "Theme.CALL_PALETTES"), palette))}
         # the cast bar is another bar; its locked colour is the grey of the tapped on purpose, with a padlock
+        casts = {n: plates[n] for n in ("plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown")}
+        pair = {n: plates[n] for n in ("plate-cast-cooling", "plate-neutral")}
         plates = {n: c for n, c in plates.items() if n in ("plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown")}
         block = {"states": {n: states["state-" + n] for n in ("safe", "warning", "danger")}, "plates": plates,
-                 "calls": calls}
+                 "casts": casts, "cast/neutral": pair, "calls": calls}
         near = _entry(_table(source, "Theme.NEAR_PALETTES"), palette)
         for theme in THEMES:
             values = re.search(r"%s = near\(\{(.*?)\}\)" % ("dark" if dark[theme] else "light"), near, re.S).group(1)
@@ -211,7 +216,7 @@ def results(colours):
     rows = []
     for palette in PALETTES:
         block, sims = colours[palette], PALETTE_SIMS[palette]
-        for group in ("states", "plates", "calls"):
+        for group in ("states", "plates", "casts", "cast/neutral", "calls"):
             de, a, b = min_de(block[group], () if group in NORMAL_ONLY else sims)
             rows.append((palette, "", group, de, f"{a} / {b}", MIN_DE[group]))
         for theme in THEMES:

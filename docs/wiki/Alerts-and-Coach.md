@@ -209,8 +209,10 @@ advice ([SPEC-09 Q105](https://github.com/Finland6738/azeroth-threatwarden/blob/
   enemy, so there is no *move away*, no *the patrol is coming* in combat and no distance in meters.
 - **Whether a mob can be affected** (immune, too high a level, the wrong creature type) or whether the ability worked:
   not readable, and there is no combat log. The tooltip says so.
-- **Whether a mob can be interrupted** only when the game lets an addon read it; otherwise the tooltip says *Whether it
-  can be interrupted is not known*.
+- **Whether a mob can be interrupted** only when the game lets an addon read it, and in dungeons it usually does not. Then the
+  strip says *you may be able to interrupt it* and the tooltip *Whether it can be interrupted is not known*. On the plate the
+  game itself shows *Interrupt* only if the cast can be interrupted, without telling the addon; if nobody knows, the plate says
+  *Interrupt?*. An *Interrupt* the addon is not sure of never replaces a threat advice such as *Ease off* on a plate.
 - **Fears:** left out on purpose, a feared mob can run into other enemies.
 - **Whether your debuff is already on the mob**, until a probe check shows that enemy buffs and debuffs can be read.
 

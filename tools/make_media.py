@@ -134,7 +134,10 @@ ICON_NAMES = ["chevron", "check", "cross", "dashed", "skull", "shield", "heal", 
               # Threatwarden (M24.6, SPEC-12 §2.4): the schools of the pool alert: a sun, a flame, a leaf, a snowflake, a
               # crescent, a four-point spark and, for several schools at once, a circle cut into wedges
               "school-holy", "school-fire", "school-nature", "school-frost", "school-shadow", "school-arcane",
-              "school-mixed"]
+              "school-mixed",
+              # Threatwarden (M18.9, SPEC-10 §7.1): the symbols of a Plateswarden cast bar beside the lock: it can be
+              # interrupted, every tool for it is on cooldown, not known
+              "hand", "stopwatch", "question"]
 
 # The dragon's head in profile, facing right, on a grid of 24: ported from Azeroth Accord (tools/make_icons.py, the own
 # glyph "dragon" of OWN_GLYPHS, "it stands for raids", owner, 2026-11-30), same owner, GPL-3.0 (ADR 0012). "shape" is
@@ -443,6 +446,24 @@ def draw_icon(name):
         for k in range(3):
             d.pieslice([pt(1.6, 1.6), pt(14.4, 14.4)], start=k * 120 - 90 + 9, end=k * 120 - 90 + 111, fill=255)
         d.ellipse([pt(6.4, 6.4), pt(9.6, 9.6)], fill=0)
+    elif name == "hand":           # an open hand: the palm, four fingers and the thumb
+        d.rounded_rectangle([pt(4, 7.8), pt(12.8, 15)], radius=int(2.6 * u), fill=255)
+        for x0, y0, x1, y1, f in ((4.9, 3.8, 5.0, 10, 1.7), (7.4, 1.6, 7.4, 10, 1.7), (9.9, 2.2, 9.8, 10, 1.7),
+                                  (12.4, 4.6, 12.0, 11, 1.6), (1.6, 8.2, 5.4, 12.8, 1.9)):
+            d.line([pt(x0, y0), pt(x1, y1)], fill=255, width=int(f * u))
+            for x, y in ((x0, y0), (x1, y1)):
+                d.ellipse([pt(x - f / 2, y - f / 2), pt(x + f / 2, y + f / 2)], fill=255)
+    elif name == "stopwatch":      # a ring with a crown and a side button, unlike the clock
+        d.ellipse([pt(2.2, 3.4), pt(13.8, 15)], outline=255, width=int(1.8 * u))
+        d.rectangle([pt(6, 0.6), pt(10, 2.3)], fill=255)
+        d.rectangle([pt(7.2, 1.8), pt(8.8, 4.2)], fill=255)
+        d.line([pt(12.2, 3), pt(13.9, 4.7)], fill=255, width=int(1.7 * u))
+        d.line([pt(8, 9.4), pt(8, 6.2)], fill=255, width=int(1.8 * u))
+        d.ellipse([pt(6.9, 8.1), pt(9.1, 10.3)], fill=255)
+    elif name == "question":       # a plain question mark: the ring of state-unknown does not read at 12 points
+        d.arc([pt(3.6, 1.2), pt(12.4, 9.6)], start=180, end=62, fill=255, width=int(2.4 * u))
+        d.line([pt(9.9, 8.2), pt(8, 9.6), pt(8, 11.2)], fill=255, width=int(2.4 * u), joint="curve")
+        d.ellipse([pt(6.6, 12.4), pt(9.4, 15.2)], fill=255)
     elif name == "role-dps":       # a sword, point up to the right
         d.line([pt(4.2, 11.8), pt(13.4, 2.6)], fill=255, width=int(2.2 * u))
         d.line([pt(3, 7.8), pt(8.2, 13)], fill=255, width=w)

@@ -333,6 +333,7 @@ ns.Locale.Register("idID", {
 	COACH_TOOL_KIND_PROTECT = "Melindungi yang lain",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "Sebuah mob sedang cast: kamu bisa menginterupsinya",
+	COACH_TACTIC_MAY_INTERRUPT = "Sebuah mob sedang cast: mungkin kamu bisa menginterupsinya",
 	COACH_TACTIC_CONTROL = "Sebuah mob menyerang %s: kamu bisa mengendalikannya",
 	COACH_TACTIC_WEAKEN = "Kamu bisa menurunkan damage yang dibuat mob ini",
 	COACH_TACTIC_STRIP = "Mob punya buff yang bisa kamu hapus",
@@ -346,6 +347,7 @@ ns.Locale.Register("idID", {
 	COACH_TACTIC_TO_TANK = "Bergerak ke arah tank bisa membantunya mengambil kembali.",
 	COACH_TACTIC_TANK_FAR = "Game menyebut tank di luar jangkauan.",
 	COACH_SHORT_INTERRUPT = "Interupsi",
+	COACH_SHORT_MAY_INTERRUPT = "Interupsi?",
 	COACH_SHORT_CONTROL = "Kendalikan",
 	COACH_SHORT_WEAKEN = "Lemahkan",
 	COACH_SHORT_STRIP = "Hapus buff-nya",

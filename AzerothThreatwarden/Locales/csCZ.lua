@@ -333,6 +333,7 @@ ns.Locale.Register("csCZ", {
 	COACH_TOOL_KIND_PROTECT = "Chrání jiného",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6, switch `tactics`)
 	COACH_TACTIC_INTERRUPT = "Mob sesílá: můžeš ho přerušit",
+	COACH_TACTIC_MAY_INTERRUPT = "Mob sesílá: možná ho můžeš přerušit",
 	COACH_TACTIC_CONTROL = "Mob je na: %s. Můžeš ho ovládnout",
 	COACH_TACTIC_WEAKEN = "Můžeš snížit poškození, které tento mob dává",
 	COACH_TACTIC_STRIP = "Mob má posílení, které můžeš odstranit",
@@ -346,6 +347,7 @@ ns.Locale.Register("csCZ", {
 	COACH_TACTIC_TO_TANK = "Přesun k tankovi mu může pomoci vzít ho zpět.",
 	COACH_TACTIC_TANK_FAR = "Hra říká, že tank je mimo dosah.",
 	COACH_SHORT_INTERRUPT = "Přeruš",
+	COACH_SHORT_MAY_INTERRUPT = "Přerušit?",
 	COACH_SHORT_CONTROL = "Ovládni ho",
 	COACH_SHORT_WEAKEN = "Oslab ho",
 	COACH_SHORT_STRIP = "Odstraň posílení",

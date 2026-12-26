@@ -645,7 +645,9 @@ describe("the words of the role signals (SPEC-04 §8.6, WR-08-WR-12)", function(
 			end
 			-- no other text of the Coach or of the alerts is a hypothesis
 			for _, key in ipairs(wordingKeys(code)) do
-				if (key:find("^COACH_") or key:find("^ALERT_")) and not R.SIGNAL_HYPOTHESIS[key] then
+				-- X1 without a readable yes says *perhaps* in the owner's own words (M18.9): the cast is a fact, what it allows not
+				if (key:find("^COACH_") or key:find("^ALERT_")) and not R.SIGNAL_HYPOTHESIS[key]
+					and key ~= "COACH_TACTIC_MAY_INTERRUPT" then
 					for _, word in ipairs(HYP[code]) do falsy(contain(L[key], word), code .. " " .. key .. ": " .. word) end
 				end
 			end
@@ -945,7 +947,7 @@ describe("the words of the tactical advice (SPEC-04 §10.6)", function()
 		end)
 
 		it("offers: every message and tool sentence says you can (TA-04, " .. code .. ")", function()
-			local can = code == "enUS" and { "you can" } or { "puoi" }
+			local can = code == "enUS" and { "you can", "you may be able to" } or { "puoi" }
 			for _, key in ipairs(rules().TACTIC_MESSAGES) do
 				if key ~= "COACH_TACTIC_STRIP" or true then
 					local text, found = strings(code)[key]:lower(), false
@@ -967,6 +969,8 @@ describe("the words of the tactical advice (SPEC-04 §10.6)", function()
 			end
 			eq(strings("enUS").COACH_SHORT_INTERRUPT, "Interrupt")
 			eq(strings("itIT").COACH_SHORT_INTERRUPT, "Interrompi")
+			eq(strings("enUS").COACH_SHORT_MAY_INTERRUPT, "Interrupt?")
+			eq(strings("itIT").COACH_SHORT_MAY_INTERRUPT, "Interrompi?")
 		end)
 
 		it("formats every tactical key with the arguments of CoachRules.KEYS (" .. code .. ")", function()
@@ -979,6 +983,24 @@ describe("the words of the tactical advice (SPEC-04 §10.6)", function()
 			end
 		end)
 	end
+
+	it("says it otherwise in every language when nobody knows whether the cast can be interrupted (M18.9)", function()
+		local seen = 0
+		for _, code in ipairs(Mock.ns.Config.LANGUAGES) do
+			local L = code ~= "auto" and strings(code) or {}
+			if L.COACH_TACTIC_INTERRUPT then
+				seen = seen + 1
+				notNil(L.COACH_TACTIC_MAY_INTERRUPT, code); notNil(L.COACH_SHORT_MAY_INTERRUPT, code)
+				ne(L.COACH_TACTIC_MAY_INTERRUPT, L.COACH_TACTIC_INTERRUPT, code)
+				ne(L.COACH_SHORT_MAY_INTERRUPT, L.COACH_SHORT_INTERRUPT, code)
+				local last = L.COACH_SHORT_MAY_INTERRUPT
+				truthy(last:find("%?$") or last:find("？$") or last:find(";$"), code .. " asks: " .. last)
+			end
+		end
+		truthy(seen >= 23, "languages: " .. seen)   -- 25, but for the two partial files of Tests/new_locale.py
+		eq(strings("enUS").COACH_TACTIC_MAY_INTERRUPT, "A mob is casting: you may be able to interrupt it")
+		eq(strings("itIT").COACH_TACTIC_MAY_INTERRUPT, "Un mob sta lanciando: forse puoi interromperlo")
+	end)
 
 	it("keeps every tactical message within 60 characters in English", function()
 		for _, key in ipairs(rules().TACTIC_MESSAGES) do

@@ -151,7 +151,7 @@ describe("a hostile enemy (SPEC-10 §7.1)", function()
 		end
 		-- name, level and their four halo copies each (the `?` and the optional parts are hidden)
 		eq(#shown, 10, "only the name line is drawn above the bar")
-		falsy(p.cast:IsShown(), "no cast bar without a cast")
+		falsy(p.cast, "no cast bar before the first cast (M18.9)")
 	end)
 end)
 
@@ -507,7 +507,11 @@ describe("the raid marker (SPEC-10 §7.1)", function()
 			eq(p.marker._layer, "OVERLAY")
 			eq(p.disc._layer, "ARTWORK")
 			truthy(p.marker:GetParent() == p.disc:GetParent())
-			for _, under in ipairs({ p.bar, p.cast, p.castBar, p.spellIcon:GetParent() }) do
+			truthy(p.marker:GetParent():GetFrameLevel() > p.bar:GetFrameLevel(), key)
+			-- and above the cast bar, which the first cast makes (M18.9)
+			falsy(p.cast, key)
+			Mock.tactics.Cast(token, key, "cast", {})
+			for _, under in ipairs({ p.cast, p.castBar, p.spellIcon:GetParent() }) do
 				truthy(p.marker:GetParent():GetFrameLevel() > under:GetFrameLevel(), key)
 			end
 		end

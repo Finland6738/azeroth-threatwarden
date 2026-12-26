@@ -7,6 +7,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **The cast bar of a plate says whether you can interrupt the cast** (M18.9, [SPEC-10 §7.1](docs/specs/SPEC-10-nameplates.md)), with a colour and a
+  symbol: blue and an open hand when you can, yellow and a stopwatch when every interrupt, silence or stun you know is on cooldown, grey
+  and a lock when nobody can, violet and a question mark when the game does not say. The bar is taller (15 points, it was 10) and so is the symbol
+  (12, it was 8). The yellow bar turns blue at once when an ability is back, also during the cast. In dungeons, where the game hides the
+  answer from addons, the game itself picks between the looks and the addon never learns which one it shows (Q70, approved by the owner).
+- **The Coach no longer says *you can interrupt it* when nobody knows** (M18.9): it says *you may be able to interrupt it*, and the plate
+  *Interrupt?*, in all 25 languages. In a dungeon the game shows *Interrupt* on the plate only when the cast can be interrupted. An
+  *Interrupt* the addon is not sure of no longer takes the place of a threat advice such as *Ease off* on a plate
+  ([SPEC-09 Q165](docs/specs/SPEC-09-risks-open-questions.md), a proposal for the owner). Not verified in the game.
 - **Every tooltip of the addon has the colours of the theme** (M18.8, [ui-style §3.17](docs/specs/ui-style.md)), in the form Azeroth Accord uses,
   instead of the inverted box: a panel with a thin edge and a soft shadow, the title in medium weight, the secondary lines (how old a
   reading is, where it was seen, the mode, what a click does) in a lighter ink. A line about *Safe*, *Warning* or *Danger* has the state's icon

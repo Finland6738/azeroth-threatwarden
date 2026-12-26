@@ -335,6 +335,7 @@ ns.Locale.Register("fiFI", {
 	COACH_TOOL_KIND_PROTECT = "Suojaa toista",
 	-- the tactical advice (M17.4)
 	COACH_TACTIC_INTERRUPT = "Mobi loitsii: voit keskeyttää sen",
+	COACH_TACTIC_MAY_INTERRUPT = "Mobi loitsii: ehkä voit keskeyttää sen",
 	COACH_TACTIC_CONTROL = "Mobi kimpussa: %s. Voit hallita sitä",
 	COACH_TACTIC_WEAKEN = "Voit vähentää tämän mobin tekemää vahinkoa",
 	COACH_TACTIC_STRIP = "Mobilla on buffi, jonka voit poistaa",
@@ -348,6 +349,7 @@ ns.Locale.Register("fiFI", {
 	COACH_TACTIC_TO_TANK = "Siirtyminen tankkia kohti voi auttaa tankkia ottamaan sen takaisin.",
 	COACH_TACTIC_TANK_FAR = "Pelin mukaan tankki on kantaman ulkopuolella.",
 	COACH_SHORT_INTERRUPT = "Keskeytä",
+	COACH_SHORT_MAY_INTERRUPT = "Keskeytä?",
 	COACH_SHORT_CONTROL = "Hallitse sitä",
 	COACH_SHORT_WEAKEN = "Heikennä sitä",
 	COACH_SHORT_STRIP = "Poista sen buffi",

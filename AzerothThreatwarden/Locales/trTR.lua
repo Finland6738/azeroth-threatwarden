@@ -335,6 +335,7 @@ ns.Locale.Register("trTR", {
 	COACH_TOOL_KIND_PROTECT = "Başkasını korur",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6, switch `tactics`)
 	COACH_TACTIC_INTERRUPT = "Bir mob büyü yapıyor: kesebilirsin",
+	COACH_TACTIC_MAY_INTERRUPT = "Bir mob büyü yapıyor: belki kesebilirsin",
 	COACH_TACTIC_CONTROL = "Bir mob şunun üzerinde: %s. Onu kontrol edebilirsin",
 	COACH_TACTIC_WEAKEN = "Bu mobun verdiği hasarı azaltabilirsin",
 	COACH_TACTIC_STRIP = "Mobun kaldırabileceğin bir buff'ı var",
@@ -348,6 +349,7 @@ ns.Locale.Register("trTR", {
 	COACH_TACTIC_TO_TANK = "Tanka doğru gitmek onu geri almasına yardım edebilir.",
 	COACH_TACTIC_TANK_FAR = "Oyun tankın menzil dışında olduğunu söylüyor.",
 	COACH_SHORT_INTERRUPT = "Kes",
+	COACH_SHORT_MAY_INTERRUPT = "Kesilir mi?",
 	COACH_SHORT_CONTROL = "Kontrol et",
 	COACH_SHORT_WEAKEN = "Zayıflat",
 	COACH_SHORT_STRIP = "Buff'ını kaldır",

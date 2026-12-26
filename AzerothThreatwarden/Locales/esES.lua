@@ -334,6 +334,7 @@ ns.Locale.Register("esES", {
 	COACH_TOOL_KIND_PROTECT = "Protege a otro",
 	-- los consejos tácticos (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "Un mob está lanzando: puedes interrumpirlo",
+	COACH_TACTIC_MAY_INTERRUPT = "Un mob está lanzando: quizá puedas interrumpirlo",
 	COACH_TACTIC_CONTROL = "Un mob está sobre %s: puedes controlarlo",
 	COACH_TACTIC_WEAKEN = "Puedes reducir el daño que hace este mob",
 	COACH_TACTIC_STRIP = "El mob tiene un beneficio que puedes quitar",
@@ -347,6 +348,7 @@ ns.Locale.Register("esES", {
 	COACH_TACTIC_TO_TANK = "Acercarte al tanque puede ayudarle a recuperarlo.",
 	COACH_TACTIC_TANK_FAR = "El juego dice que el tanque está fuera de alcance.",
 	COACH_SHORT_INTERRUPT = "Interrumpe",
+	COACH_SHORT_MAY_INTERRUPT = "¿Interrumpir?",
 	COACH_SHORT_CONTROL = "Contrólalo",
 	COACH_SHORT_WEAKEN = "Debilítalo",
 	COACH_SHORT_STRIP = "Quita su beneficio",

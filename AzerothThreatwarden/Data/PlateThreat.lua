@@ -184,10 +184,10 @@ local function clearShown(slot, why)
 	slot.holderKey, slot.holderPet = false, false
 end
 
--- The advice of a slot, and its count (advised): false none.
-local function setAdvice(slot, advice, tool, toolFor)
+-- The advice of a slot, and its count (advised): false none. `veil`: the game shows it or hides it (M18.9).
+local function setAdvice(slot, advice, tool, toolFor, veil)
 	if (slot.advice ~= false) ~= (advice ~= false) then advised = advised + (advice ~= false and 1 or -1) end
-	slot.advice, slot.tool, slot.adviceRule = advice, tool, toolFor
+	slot.advice, slot.tool, slot.adviceRule, slot.veil = advice, tool, toolFor, veil or false
 end
 
 -- The plate's judgment starts again (a new mob, a new fight): no rule shown, no cooldown.
@@ -217,7 +217,7 @@ local function makeSlots()
 		-- every field Compat.Threat.Read writes, made once (no new slot of the table in a read)
 		rec.mode, rec.reason, rec.isTanking, rec.situation, rec.scaledPercent = "none", false, false, false, false
 		rec.rawPercent, rec.rawThreat, rec.leadPercent, rec.leadSituation, rec.leadReason = false, false, false, false, false
-		local slot = { unit = list[i], index = i, rec = rec, advice = false, tool = false, adviceRule = false,
+		local slot = { unit = list[i], index = i, rec = rec, advice = false, tool = false, adviceRule = false, veil = false,
 			petKey = false, petAt = 0, petHow = false, signFlee = false, signPet = false,
 			ps = ns.CoachRules.NewState(), target = false, callValue = false, callIcon = false, callWhy = false,
 			callSince = 0 }
@@ -630,7 +630,7 @@ end
 -- The tactical facts of a plate (M17.4, SPEC-04 §10.5-§10.6, TA-02, TA-03)
 ---------------------------------------------------------------------------------------------------------------------
 -- One reused table for the plate being judged (read it at once, never keep it); see Data/CoachRules.lua for the fields.
-local TAC = { followed = false, casting = false, serial = 0, interruptible = "unknown", loose = false, heldByTank = false,
+local TAC = { followed = false, casting = false, serial = 0, interruptible = "unknown", why = false, loose = false, heldByTank = false,
 	elite = false, monitored = false, weaken = "unknown", weakenDone = false, weakenShown = false, strippable = "unknown",
 	creature = false }
 local ELITE = { dragon = true, skull = true, star = true, crown = true }   -- the plate's class of an elite or a boss (§6)
@@ -657,7 +657,7 @@ function PlateThreat.TacticOf(slot)
 	local f = W.Fact(slot.unit)
 	if not f then return nil end
 	TAC.followed = followed(slot)
-	TAC.casting, TAC.serial, TAC.interruptible = f.casting, f.serial, f.interruptible
+	TAC.casting, TAC.serial, TAC.interruptible, TAC.why = f.casting, f.serial, f.interruptible, f.why
 	TAC.loose = not slot.holds and slot.holderKnown and not slot.holderTank and slot.holderKey or false
 	TAC.heldByTank = (slot.holds and slot.isTank) or (not slot.holds and slot.holderKnown and slot.holderTank) or false
 	TAC.elite = ELITE[e.class] == true
@@ -780,9 +780,11 @@ end
 -- rule from its own record when its badge is WARNING or DANGER, and (M17.4) its own tactical rule weighed against it
 -- with the priorities of SPEC-04 §10.5 (a plate with no such badge asks the tactical rules alone); the strip's tip,
 -- instead, on the plate of the mob the strip speaks about (also from SAFE for a prediction, the mark alone for a
--- reassurance, Q99; a tactical tip never replaces a plate's own judgment). Returns whether the slot's advice or tool changed.
+-- reassurance, Q99; a tactical tip never replaces a plate's own judgment). An X1 that is not a readable yes gives way to
+-- a threat advice (Q165); from a secret answer it is the word of a yes with `veil`: the view hands the flag to the game,
+-- which shows the line or hides it (M18.9). Returns whether the slot's advice, tool or veil changed.
 local function refreshAdvice(slot, now)
-	local advice, tool, from = false, false, false
+	local advice, tool, from, veil, unsure = false, false, false, false, false
 	slot.signFlee, slot.signPet = false, false
 	if slot.live and adviceNow then
 		local Coach, Rules = ns.Coach, ns.CoachRules
@@ -805,6 +807,9 @@ local function refreshAdvice(slot, now)
 				local short = Rules.SHORT[OUT.message]
 				if short then
 					advice, from = short, rule.id
+					unsure = OUT.interruptible == "unknown"
+					veil = unsure and tac.why == "secret"
+					if veil then advice = "COACH_SHORT_INTERRUPT" end
 					tool = Coach.PlateTool(rule, tac and tac.creature or false,
 						tac and (tac.strippable == "magic" or tac.strippable == "enrage") and tac.strippable or nil)
 				end
@@ -817,19 +822,20 @@ local function refreshAdvice(slot, now)
 		local tipRule = tip and Rules.BY_ID[tip.rule]
 		-- the strip's tip replaces the plate's own advice, except that a tactical rule of the plate that is above it stays
 		if tip and key and tip.about == key and not tip.demo and not (tipRule and (tipRule.tactic or tipRule.sign))
-			and not (own and own.tactic and own.priority > (tipRule and tipRule.priority or 0))
+			and not (own and own.tactic and own.priority > (tipRule and tipRule.priority or 0)
+				and not (unsure and Rules.SHORT[tip.message]))
 			and (state == "WARNING" or state == "DANGER" or (state == "SAFE" and Rules.SafeAdvice(tip.message))) then
 			local short = Rules.SHORT[tip.message]
 			if short ~= nil then
 				advice = short or true
 				tool = short and tip.tool and tip.tool.seq or false
-				from = tip.rule or "strip"
+				from, veil = tip.rule or "strip", false
 			end
 		end
 	end
-	if slot.advice == advice and slot.tool == tool and slot.adviceRule == from then return false end
-	local was = slot.advice ~= advice or slot.tool ~= tool
-	setAdvice(slot, advice, tool, from)
+	if slot.advice == advice and slot.tool == tool and slot.adviceRule == from and slot.veil == veil then return false end
+	local was = slot.advice ~= advice or slot.tool ~= tool or slot.veil ~= veil
+	setAdvice(slot, advice, tool, from, veil)
 	if advice ~= false then anyShown = true end
 	if advised == 0 and ns.Coach and ns.Coach.PlateToolsStop then ns.Coach.PlateToolsStop() end   -- no tool to watch
 	return was

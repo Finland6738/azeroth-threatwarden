@@ -1060,6 +1060,118 @@ describe("the tactical rules on the plates (M17.4, SPEC-04 §10.5)", function()
 		eq(#Mock.errors, 0)
 	end)
 
+	-- The advice line of a plate, and what the game was asked to choose for it: nil while its alpha is the addon's.
+	local function alpha(token)
+		local l = frame(token).threat.advice.line
+		return l:GetAlpha(), l._alphaFromBoolean
+	end
+	local function secretCast(token, key, value)
+		Mock.plates.Answer(key, "lock", "secret")
+		cast(token, key, value)
+	end
+
+	for _, value in ipairs({ true, false }) do
+		it("X1 with a secret " .. tostring(value) .. ": the game shows the word or hides it, with the flag unread (M18.9)", function()
+			Mock.plates.Strict()
+			pull("ROGUE", KICK)
+			secretCast("nameplate2", "add", value)
+			eq(line("nameplate2").text, "Interrupt", "the word of a yes: the game shows it only then")
+			local _, handed = alpha("nameplate2")
+			notNil(handed)
+			truthy(issecretvalue(handed[1]))
+			deepEq({ handed[2], handed[3] }, { 0, 1 }, "hidden when it cannot be interrupted")
+			eq(#Mock.errors, 0)
+		end)
+	end
+
+	it("X1 not known: Interrupt? in plain sight, for nil and for an error (M18.9)", function()
+		pull("ROGUE", KICK)
+		cast("nameplate2", "add", nil)
+		eq(ruleOf("nameplate2"), "X1")
+		eq(line("nameplate2").text, "Interrupt?")
+		eq((alpha("nameplate2")), 1)
+		Mock.plates.Answer("add", "lock", "error")
+		Mock.tactics.Lock("nameplate2", "add", false)
+		Mock.Advance(0.1)
+		eq(line("nameplate2").text, "Interrupt?")
+		Mock.plates.Answer("add", "lock", nil)
+		Mock.tactics.Lock("nameplate2", "add", false)
+		Mock.Advance(0.1)
+		eq(line("nameplate2").text, "Interrupt", "known during the cast")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X1 says Interrupt? when the client takes no secret flag for the line", function()
+		pull("ROGUE", KICK)
+		cast("nameplate2", "add", false)
+		frame("nameplate2").threat.advice.line.SetAlphaFromBoolean = function() error("refused") end
+		Mock.plates.Answer("add", "lock", "secret")
+		Mock.tactics.Lock("nameplate2", "add", false)
+		Mock.Advance(0.1)
+		eq(line("nameplate2").text, "Interrupt?")
+		eq((alpha("nameplate2")), 1)
+	end)
+
+	it("gives the game the flag again at each new cast, and takes the line back for any other advice (M18.9)", function()
+		local p = pull("ROGUE", KICK)
+		secretCast("nameplate1", "boss", true)
+		local l = frame("nameplate1").threat.advice.line
+		local first = l._alphaFromBoolean
+		cast("nameplate1", "boss", false)   -- a cast that begins without the end of the one before: the same advice
+		truthy(l._alphaFromBoolean ~= first, "the flag of the new cast")
+		l:SetAlpha(0)                        -- what the game did with a secret true
+		p:aggro("boss", "player"):threat("boss", "player", 1500)
+		Mock.Advance(1)
+		eq(ruleOf("nameplate1"), "D1")
+		eq((alpha("nameplate1")), 1, "the threat advice is in sight")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("leaves nothing hidden on a reused plate (M18.9)", function()
+		pull("ROGUE", KICK)
+		secretCast("nameplate2", "add", true)
+		local f = frame("nameplate2")
+		f.threat.advice.line:SetAlpha(0)
+		Mock.plates.Hide("nameplate2")
+		eq(f.threat.advice.line:GetAlpha(), 1)
+		Mock.plates.Answer("add", "lock", nil)
+		Mock.plates.Show("nameplate5", "add")
+		Mock.Advance(1)
+		cast("nameplate5", "add", false)
+		local a = frame("nameplate5").threat.advice
+		eq(a.line:GetAlpha(), 1)
+		eq(line("nameplate5").text, "Interrupt")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("X1 without a readable yes gives way to a threat advice of the plate, and comes back without one (Q165)", function()
+		local p = pull("ROGUE", KICK)
+		p:threat("boss", "player", { raw = 850, scaled = 85 })
+		Mock.Advance(20)   -- the trend of the jump is over (D3)
+		eq(ruleOf("nameplate1"), "D4")
+		for _, how in ipairs({ "secret", "nil" }) do
+			Mock.plates.Answer("boss", "lock", how)
+			cast("nameplate1", "boss", false)
+			eq(ruleOf("nameplate1"), "D4", how)
+			eq(line("nameplate1").text, "Ease off", how)
+			eq((alpha("nameplate1")), 1, how)
+			Mock.tactics.EndCast("nameplate1", "boss")
+			Mock.Advance(0.1)
+			eq(ruleOf("nameplate1"), "D4", how .. ": still there after the cast")
+		end
+		Mock.plates.Answer("boss", "lock", nil)
+		cast("nameplate1", "boss", false)
+		eq(ruleOf("nameplate1"), "X1", "a readable yes wins as before (Q97)")
+		Mock.plates.Answer("boss", "lock", "secret")
+		Mock.tactics.Lock("nameplate1", "boss", false)
+		Mock.Advance(9)
+		eq(ruleOf("nameplate1"), "D4", "hidden during the cast, after the 8 seconds of D4")
+		p:threat("boss", "player", { raw = 200, scaled = 20 })
+		Mock.Advance(2)
+		eq(ruleOf("nameplate1"), "X1", "no threat advice left")
+		eq(#Mock.errors, 0)
+	end)
+
 	it("never fires without a known tool (TA-01), without a followed mob (TA-03) or without a plate (TA-02)", function()
 		pull("ROGUE")                                  -- knows nothing
 		cast("nameplate2", "add", false)

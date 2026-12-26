@@ -117,7 +117,7 @@ domande 2–6) resta al gioco: senza sapere che è un nemico la targa del gioco 
 | **Classificazione** | `UnitClassification(t)` → `cstring` (`worldboss`, `rareelite`, `elite`, `rare`, `normal`, `trivial`, `minus`); `UnitIsBossMob(t)` → `bool`; `IsInInstance()` → `isInInstance`, `instanceType`; `UNIT_CLASSIFICATION_CHANGED(unitTarget)` | `issecretvalue` su ciascuna | rilevata (il genere dell'icona è calcolato da risposte rilevate, §6) | segreta, `nil`, errore: **nessuna icona** né dischetto, mai un tipo indovinato; `UnitIsBossMob` non noto: decide la sola classificazione (§6) | P14 |
 | **Marker** | `GetRaidTargetIndex(t)` → `luaIndex?` (1–8); `RAID_TARGET_UPDATE` | dal 2026-12-20 un indice **segreto** va dritto a `SetSpriteSheetCell` della texture (§3, [ADR 0024](../adr/0024-secret-values-may-be-handed-to-display-widgets-unread.md)); prima si guarda solo `type()`, per distinguere *nessun marker* | rilevata | errore, API mancante o segreto rifiutato dal gioco: nessun marker, contato in `/atw debug`; `nil`: nessun marker (non c'è) | P14 |
 | **Bersaglio** | `PLAYER_TARGET_CHANGED`; `C_NamePlate.GetNamePlateForUnit("target", false)` → `NamePlateFrame`: il riquadro della targa del bersaglio, confrontato con i **nostri** riquadri (tabelle, non valori segreti) | nessun confronto di unità (`UnitIsUnit` può essere segreto): si confronta il riquadro restituito | rilevata | nessun riquadro (bersaglio senza targa, proibito o amico): nessun segno | P14 |
-| **Cast** (M14.6) | `UNIT_SPELLCAST_START`, `_STOP`, `_FAILED`, `_INTERRUPTED`, `_DELAYED`, `_CHANNEL_START`, `_CHANNEL_UPDATE`, `_CHANNEL_STOP`, `_INTERRUPTIBLE`, `_NOT_INTERRUPTIBLE` (payload `unitTarget`, `castGUID`, `spellID`, …: si usa solo `unitTarget`); `UnitCastingInfo(t)`, `UnitChannelInfo(t)` → `name`, `displayName`, `textureID`, …, `notInterruptible` (*nilable*); `UnitCastingDuration(t)`, `UnitChannelDuration(t)` → `LuaDurationObject` | durata **dritta** a `SetTimerDuration` della barra; nome a `SetText`, icona a `SetTexture`; *non interrompibile* letto se leggibile, altrimenti passato a `SetAlphaFromBoolean` e `SetVertexColorFromBoolean` (§3, [Q70](SPEC-09-risks-open-questions.md)); `C_Secrets.ShouldUnitSpellCastingBeSecret(t)` solo per `/atw debug` | rilevata | `UnitCastingInfo` senza risposta: nessuna barra; durata in errore: la barra senza riempimento con il nome; *non interrompibile* `nil` o in errore: **nessun segno**, mai il lucchetto indovinato | P14 |
+| **Cast** (M14.6) | `UNIT_SPELLCAST_START`, `_STOP`, `_FAILED`, `_INTERRUPTED`, `_DELAYED`, `_CHANNEL_START`, `_CHANNEL_UPDATE`, `_CHANNEL_STOP`, `_INTERRUPTIBLE`, `_NOT_INTERRUPTIBLE` (payload `unitTarget`, `castGUID`, `spellID`, …: si usa solo `unitTarget`); `UnitCastingInfo(t)`, `UnitChannelInfo(t)` → `name`, `displayName`, `textureID`, …, `notInterruptible` (*nilable*); `UnitCastingDuration(t)`, `UnitChannelDuration(t)` → `LuaDurationObject` | durata **dritta** a `SetTimerDuration` della barra; nome a `SetText`, icona a `SetTexture`; *non interrompibile* letto se leggibile, altrimenti passato a `SetAlphaFromBoolean` e `SetVertexColorFromBoolean` (§3, [Q70](SPEC-09-risks-open-questions.md)); `C_Secrets.ShouldUnitSpellCastingBeSecret(t)` solo per `/atw debug` | rilevata | `UnitCastingInfo` senza risposta: nessuna barra; durata in errore: la barra senza riempimento con il nome; *non interrompibile* `nil` o in errore: l'aspetto ***non noto*** (viola con il punto di domanda, §7.1, M18.9), mai il lucchetto né la mano indovinati | P14 |
 | **Combattimento** (per M13 e M15) | `UnitAffectingCombat(t)` → `bool`; `UNIT_FLAGS(unitTarget)`; di nuovo al tick della threat delle targhe, senza evento (§15.9) | `issecretvalue` | rilevata | segreto o errore: `nil` nella voce del registro, con il motivo | P13, P14 |
 
 Le chiamate su un'unità `nameplateN` hanno argomenti `UnitToken` o `UnitTokenPvPRestrictedForAddOns` (vita, cast,
@@ -137,7 +137,8 @@ toccato in qualsiasi altro modo.
 | `Compat.Plates.FillName(text, t)` | `UnitName(t)` | `FontString:SetText(name)` | solo il primo ritorno; `nil` o errore: la chiave `PLATE_NAME_UNKNOWN`; da M14.5 la stessa risposta va anche alle copie dell'alone del nome (§12, Q73) |
 | `Compat.Plates.FillCast(bar, t, kind)` | `UnitCastingDuration(t)` o `UnitChannelDuration(t)` | `StatusBar:SetTimerDuration(duration, interpolation, direction)` | la direzione da `Enum.StatusBarTimerDirection` (cresce per un cast, cala per un canale); nessun `OnUpdate` |
 | `Compat.Plates.FillSpell(text, icon, t, kind)` | `UnitCastingInfo(t)` o `UnitChannelInfo(t)`: `name` e `textureID` | `FontString:SetText(name)`, `Texture:SetTexture(textureID)` | nessun ID d'incantesimo tenuto né messo sul Bus |
-| `Compat.Plates.FillLock(lock, fill, t, kind)` | `notInterruptible` di `UnitCastingInfo`/`UnitChannelInfo` | leggibile: `lock:SetShown(flag)` e il colore scelto dall'addon; **segreto**: `lock:SetAlphaFromBoolean(flag, 1, 0)` e `fill:SetVertexColorFromBoolean(flag, locked, normal)` | i due colori vengono da `UI/Theme.lua`; `nil`: nessun segno ([Q70](SPEC-09-risks-open-questions.md)) |
+| `Compat.Plates.FillLock(look, t, kind, locked, normal, unknown)` (M14.6, M18.9) | `notInterruptible` di `UnitCastingInfo`/`UnitChannelInfo` | `look` sono quattro parti della barra: `fill`, `square`, `lock`, `sign`. Leggibile: colori e simbolo scelti dall'addon; **segreto**: `SetVertexColorFromBoolean(flag, locked, normal)` su `fill` e `square`, `SetAlphaFromBoolean(flag, 1, 0)` su `lock` e `(flag, 0, 1)` su `sign` | i colori vengono da `UI/Theme.lua`; le quattro consegne valgono insieme: se una fallisce, e con `nil` o un errore, l'aspetto *non noto* ([Q70](SPEC-09-risks-open-questions.md)) |
+| `Compat.Plates.ShowInterruptible(line, t, kind)` (M18.9) | lo stesso `notInterruptible` | **segreto**: `Frame:SetAlphaFromBoolean(flag, 0, 1)` sulla riga del consiglio | la riga *Interrompi* di X1 si vede solo se il cast si può interrompere, e lo decide il gioco (§15.7); restituisce se la consegna è riuscita, altrimenti la riga torna visibile e dice *Interrompi?* |
 | `Compat.Plates.FillTapped(fill, t, colour)` | `UnitIsTapDenied(t)` | leggibile: l'addon sceglie il token; **segreto**: `fill:SetVertexColorFromBoolean(tapped, tappedColour, colour)` | come sopra, [Q70](SPEC-09-risks-open-questions.md) |
 | `Compat.Plates.FillMarker(texture, t)` (2026-12-20) | `GetRaidTargetIndex(t)` | leggibile: `Texture:SetTexCoord` della cella; **segreto**: `Texture:SetSpriteSheetCell(index, 4, 4)` | il foglio `UI-RaidTargetingIcons` ha 4 × 4 celle, contate da 1, da sinistra a destra e poi in basso; restituisce se c'è un marker e il motivo (`nil` leggibile, `secret`, `"nil"`, `missing`, `error`, `refused`), mai l'indice; la vista mostra o nasconde la texture |
 
@@ -374,7 +375,7 @@ spazio visibile.
       [◆ marker][ nome ][liv]                     y = −13 … −2    (11 pt)
 [badge M15]  (◉)[████████ vita ████████][M15 %]   y =   0 …  10   (barra 120 × 10)
                 ▔▔▔▔▔ segno del bersaglio ▔▔▔▔    y =  11 …  13   (solo sul bersaglio)
-                [▣ nome dell'incantesimo  🔒]      y =  14 …  24   (cast 120 × 10, M14.6)
+                [▣ nome dell'incantesimo [✋]]     y =  14 …  29   (cast 120 × 15, M14.6, M18.9)
 ```
 
 | Parte | Posto e misura | Colore e carattere |
@@ -387,9 +388,30 @@ spazio visibile.
 | **Livello** | subito dopo il nome, stessa riga, 3 pt di distanza | carattere `PlateLevel` (`text`, 9 pt, contorno), **il colore della sua difficoltà** (`diff-purple`, `diff-red`, `diff-orange`, `diff-yellow`, `diff-green`, `diff-grey`, [SPEC-11 §6.3](SPEC-11-vigilwarden.md#63-il-margine-e-lo-stato), la scala di WoW con il viola in cima; fix `level-colours`); `text-2` se il livello del giocatore non si legge; `??` per `-1`, in viola; nessuno se non noto (§2.2) o con `plates.level` spento. Il colore è quello del tema (le varianti scure su Nebula e Warden, quelle più cupe su Aurora) sopra l'alone `bg`, almeno 4,5:1; funziona anche con Vigilwarden spento |
 | **Marker** | 12 × 12 subito prima del nome, stessa riga | la texture dei marker del gioco (`Interface\TargetingFrame\UI-RaidTargetingIcons`) con i suoi colori: è l'immagine del gioco, non un colore dell'addon; si vede anche con l'indice segreto (§3) |
 | **Segno del bersaglio** | una linea di 2 pt sotto la barra, `x 0…120`, `y 11…13` | `accent` del tema; nessun bordo, nessun bagliore, la trasparenza delle altre targhe non cambia |
-| **Barra di cast (M14.6)** | `x 0…120`, `y 14…24`; icona 10 × 10 dentro a sinistra; nome centrato; lucchetto 8 × 8 dentro a destra | riempimento `plate-cast`, o `plate-cast-locked` con il lucchetto per *non interrompibile*; nome `PlateLevel` in `text-1` con l'alone |
+| **Barra di cast (M14.6, M18.9)** | `x 0…120`, `y 14…29`; icona 15 × 15 a sinistra; a destra un quadrato 15 × 15 con un simbolo 12 × 12; in mezzo il riempimento e il nome centrato, largo al più 86. Il dischetto finisce dove la barra comincia (`y 14`) | il riempimento e il quadrato hanno lo stesso colore, uno dei **quattro aspetti** qui sotto; il simbolo in `plate-disc` (inchiostro scuro); nome `PlateLevel` in `text-1` con l'alone; nessun bordo bianco |
 | **Consiglio (M15)** | centrato, `y −27…−15`, una riga, largo al più 140 | l'icona `coach` e la forma corta nel token del badge (§15.7), su ogni targa in WARNING o DANGER (M15.7); vuoto in M14 |
 | **Segno della vicinanza (M21)** | dischetto Ø 16 con il centro a `x 132`, `y 5`, segno 12 × 12 | `near-careful` o `near-may` (valori scuri) su `plate-disc`; solo fuori dal combattimento, al più su una targa (§17) |
+
+**I quattro aspetti della barra di cast** (M18.9, approvati dal proprietario il 2026-12-26). Il simbolo dice sempre la stessa cosa del
+colore:
+
+| Caso | Colore | Simbolo |
+|---|---|---|
+| si può interrompere, e uno strumento del personaggio è pronto | `plate-cast` | `hand`, una mano aperta |
+| si può interrompere, ma ogni strumento è in recupero | `plate-cast-cooling` | `stopwatch`, un cronometro |
+| non si può interrompere | `plate-cast-locked` | `lock`, il lucchetto |
+| non noto (`nil`, errore, funzione mancante) | `plate-cast-unknown` | `question`, un punto di domanda |
+
+- Gli **strumenti** sono quelli di X1 (interruzione, silenzio, poi stordimento, [SPEC-04 §10.5](SPEC-04-alerts-coach.md#105-le-regole-del-coach)).
+  *In recupero* solo se il personaggio ne conosce almeno uno e una risposta **leggibile** dice che nessuno è pronto
+  (`AbilityBook.CastStopCooling`). La mano in ogni altro caso: uno pronto, nessuno conosciuto, un recupero non leggibile, gli
+  interruttori `tactics`, `classadvice` o `coach` spenti (l'addon allora non conosce strumenti). Uno strumento usabile solo su certe
+  creature o all'aperto (TA-09, TA-10) non conta; un'abilità che manca di risorsa o di posizione **non** è in recupero.
+- **Quando cambia**: a ogni evento dei recuperi e **alla fine del recupero**, per cui il gioco non promette un evento: un solo timer sul
+  tempo rimasto (`LuaDurationObject:GetRemainingDuration`), nessun `OnUpdate`. La risposta è **una per tutte le targhe**, e si chiede
+  di nuovo solo mentre una barra di cast è sullo schermo.
+- **Risposta segreta**: il gioco sceglie fra l'aspetto del lucchetto e quello della mano (o del cronometro, già scelto dall'addon) con la
+  stessa risposta per i due colori e i due simboli (§3). Il punto di domanda non compare: il gioco lo sa.
 
 - **Scala** (`plates.scale`, §10): un numero da **0,5 a 2** a passi di 0,05 (50-200 %, il predefinito 1), applicato con `SetScale`
   al nostro frame (la scala della finestra, `Config.SCALE`). Tutto ciò che il modulo disegna su una targa è figlio di quel frame
@@ -426,8 +448,10 @@ il test dei contrasti.
 | `plate-neutral` | `#E3B91C` | `#F0E442` | `#F2C94C` | barra e icona di un nemico neutrale (giallo, D49) |
 | `plate-tapped` | `#9E9E9E` | `#9E9E9E` | `#9E9E9E` | un mob già di altri (`UnitIsTapDenied`, grigio, D49) |
 | `plate-unknown` | `#6F819A` | `#828282` | `#828282` | reazione non nota: lo stesso grigio azzurro di `state-unknown` della tavolozza, con il contorno tratteggiato |
-| `plate-cast` | `#6FA8FF` | `#6FA8FF` | `#6FA8FF` | barra di cast |
+| `plate-cast` | `#6FA8FF` | `#6FA8FF` | `#6FA8FF` | cast che si può interrompere, con la mano |
+| `plate-cast-cooling` (M18.9) | `#FFD84D` | `#D8B448` | `#FCE43C` | cast che si può interrompere, con gli strumenti in recupero (cronometro) |
 | `plate-cast-locked` | `#9E9E9E` | `#9E9E9E` | `#9E9E9E` | cast non interrompibile (con il lucchetto: mai solo il colore) |
+| `plate-cast-unknown` (M18.9) | `#B79CFF` | `#A884CC` | `#B79CFF` | non si sa se il cast si può interrompere (punto di domanda) |
 | `plate-back` | `#0A0F14` al 80 % | uguale | uguale | sfondo della barra della vita e del cast |
 | `plate-disc` | `#0A0F14` al 92 % | uguale | uguale | il dischetto dell'icona |
 
@@ -435,6 +459,10 @@ il test dei contrasti.
   `plate-disc`; `plate-hostile` e `plate-neutral` distinti anche senza tinta (luminanza relativa diversa di almeno
   0,15); `plate-tapped` e `plate-unknown` distinti dal contorno tratteggiato; i testi almeno **4,5:1** sul loro alone in
   ogni tema.
+- **I colori del cast** (M18.9): i quattro aspetti fra loro, e il giallo del cast con quello di `plate-neutral`, stanno ad almeno 7 di
+  differenza CIEDE2000 (`tools/check_colour_vision.py`, gruppi `casts` e `cast/neutral`), con la vista normale e con quella per cui la
+  tavolozza è fatta. I valori approvati bastano in `standard`; nelle altre due il giallo si confondeva con il neutrale, e in `redgreen`
+  il viola con l'azzurro, quindi lì hanno valori propri. Il simbolo scuro ha almeno 4,5:1 su ognuno.
 - Con *Colour health by threat risk* (M15, D49) la barra prende il token di stato in combattimento: §15.6.
 
 ## 9. Gli addon che fermano le targhe
@@ -667,7 +695,7 @@ il test dei contrasti.
   si spengono (l'impostazione, le targhe spente). `_DELAYED` e `_CHANNEL_UPDATE` danno `PLATE_UPDATE(t, "cast")` (la
   durata di nuovo), `_INTERRUPTIBLE` e `_NOT_INTERRUPTIBLE` `PLATE_UPDATE(t, "lock")`. Gli eventi di un'unità che non è un
   nemico del registro si ignorano.
-- **La barra** (`UI/PlateParts.lua`, fatta con le altre parti): sfondo `plate-back`, la `StatusBar` del timer con 1
+- **La barra** (`UI/PlateParts.lua`, fatta con le altre parti; misure, colori e simboli cambiati da M18.9, §7.1): sfondo `plate-back`, la `StatusBar` del timer con 1
   punto di margine, sopra l'icona 10 × 10 a sinistra, il nome in `PlateLevel` `text-1` con l'alone, largo al più 96
   punti fra icona e lucchetto (il gioco lo taglia, mai misurato), il lucchetto 8 × 8 (la cella `lock` del foglio delle
   icone, tinta `plate-back`: scuro su entrambi i colori della barra, in ogni tema) a destra. Si riempie **una volta per
@@ -689,6 +717,21 @@ il test dei contrasti.
 - **[da provare in gioco]**: l'ordine di `_INTERRUPTED` e `_STOP` (Q75); la barra che il gioco anima con
   `SetTimerDuration` e le due direzioni; `SetAlphaFromBoolean` con 1 e 0 (il dump dice 255 di predefinito); il lucchetto
   leggibile sui due colori.
+
+**Fatto in M18.9** (2026-12-26, offline; ciò che il codice ha fissato dove questa specifica lasciava spazio):
+
+- **I quattro aspetti** (§7.1) in `Parts`: `p.look` = `{ fill, square, lock, sign }`, che `Compat.Plates.FillLock` riempie insieme. Il
+  lucchetto e l'altro simbolo stanno uno sull'altro e sono sempre *mostrati*: decide l'alfa, dell'addon o del gioco.
+- **Il riempimento** corre fra l'icona e il quadrato, così la barra non sembra piena prima della fine del cast.
+- **La barra nasce al primo cast della targa**, non con le altre parti: 40 targhe possono nascere in un tick (§11: 438 100 istruzioni
+  all'accensione, 438 900 prima, budget 440 000 invariato).
+- **Il cronometro**: `AbilityBook.CastStopCooling()` tiene la risposta e la rifà a un evento dei recuperi o alla fine del recupero più
+  vicino; `AbilityBook.onStop` avvisa la vista solo con una barra di cast sullo schermo. Se il tempo rimasto non è leggibile si
+  chiede di nuovo dopo 1 s.
+- **La riga del consiglio** (§15.7): con un X1 a risposta segreta l'alfa della riga è del gioco (`slot.veil`); a ogni nuovo cast la risposta
+  si consegna di nuovo, e per ogni altro consiglio, senza consiglio e nella riserva l'alfa torna 1. Un'icona di chiamata sopra una
+  riga nascosta dal gioco resta al suo posto, con un piccolo vuoto sotto: l'addon non sa se la riga si vede.
+- **Memoria** dopo il caricamento 5 208 KB, come prima del passo (limite 5 210 invariato): il posto viene dal catalogo di `Core/Compat.lua`.
 
 **Fatto in M14.6b** (2026-12-03, offline; [ADR 0026](../adr/0026-plateswarden-is-a-module-addon-the-player-can-untick.md),
 §4.5):

@@ -333,6 +333,7 @@ ns.Locale.Register("deDE", {
 	COACH_TOOL_KIND_PROTECT = "Schützt einen anderen",
 	-- die taktischen Ratschläge (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "Ein Mob wirkt einen Zauber: Du kannst ihn unterbrechen",
+	COACH_TACTIC_MAY_INTERRUPT = "Ein Mob wirkt einen Zauber: Vielleicht kannst du ihn unterbrechen",
 	COACH_TACTIC_CONTROL = "Ein Mob ist auf %s: Du kannst ihn kontrollieren",
 	COACH_TACTIC_WEAKEN = "Du kannst den Schaden dieses Mobs senken",
 	COACH_TACTIC_STRIP = "Der Mob hat einen Buff, den du entfernen kannst",
@@ -346,6 +347,7 @@ ns.Locale.Register("deDE", {
 	COACH_TACTIC_TO_TANK = "Zum Tank zu gehen kann ihm helfen, ihn zurückzuholen.",
 	COACH_TACTIC_TANK_FAR = "Laut Spiel ist der Tank außer Reichweite.",
 	COACH_SHORT_INTERRUPT = "Unterbrechen",
+	COACH_SHORT_MAY_INTERRUPT = "Unterbrechen?",
 	COACH_SHORT_CONTROL = "Kontrollieren",
 	COACH_SHORT_WEAKEN = "Schwächen",
 	COACH_SHORT_STRIP = "Buff entfernen",

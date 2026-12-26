@@ -17,7 +17,9 @@
 --     Which plate and which words are Data/PlateThreat.lua's. With a threat tool on that plate (M16.4, SPEC-04 §9.6,
 --     the slot's `tool`) its icon (10, with the game's cooldown on it) and its name from the game (`PlateName`) follow
 --     the words, the line still at most ADVICE_MAX: the short form keeps its width and the game cuts the name; "words
---     only": the name without the icon.
+--     only": the name without the icon. With the slot's `veil` (M18.9: X1, and the client hides whether the cast can be
+--     interrupted) the whole line is shown or hidden by the game, with that flag (Compat.Plates.ShowInterruptible): handed
+--     over at each drawing and at each cast or change of the flag; any other advice puts the line's alpha back.
 --
 -- The widgets are made the first time a plate shows a state, so with the switch `platethreat` off nothing is made. A text
 -- is written only when what it shows changes; the texts and the icons have their contour in `bg` as the name has
@@ -31,6 +33,7 @@ local Badges = {}
 ns.PlateBadges, ns.modules.PlateBadges = Badges, Badges
 
 local Theme, Assets, Widgets, Parts, Data = ns.Theme, ns.Assets, ns.Widgets, ns.PlateParts, ns.PlateThreat
+local Registry, CPlates = ns.Plates, ns.Compat.Plates
 local L = ns.L
 local tostring = tostring
 local max, min = math.max, math.min
@@ -304,7 +307,7 @@ local function buildAdvice(f, t)
 	line:SetPoint("BOTTOM", f, "TOP", 0, Parts.SLOTS.advice.bottom)
 	line:EnableMouse(false)
 	line:Hide()
-	local a = { line = line, shown = false, value = nil, mode = false, textAt = false }
+	local a = { line = line, shown = false, value = nil, mode = false, textAt = false, veiled = false }
 	a.icon = iconElement(line, "coach", Badges.ICON, "text-1")
 	at(a.icon.region, line, "LEFT", 0)
 	a.text = textElement(line, "text-1", "PlateName")
@@ -395,6 +398,10 @@ end
 -- `slot` the plate's slot, whose `tool` (false: none) says which tool follows the words.
 local function advise(f, t, value, id, mode, slot)
 	local a = t.advice
+	if a and a.veiled and not (value and slot.veil) then
+		a.veiled = false
+		a.line:SetAlpha(1)
+	end
 	if not value then
 		if a and a.shown then
 			a.shown = false
@@ -405,6 +412,11 @@ local function advise(f, t, value, id, mode, slot)
 	end
 	a = a or buildAdvice(f, t)
 	a.slot = slot
+	if slot.veil then
+		local e = Registry.Entry(f.unit)
+		a.veiled = CPlates.ShowInterruptible(a.line, f.unit, e and e.cast)
+		if not a.veiled then value = "COACH_SHORT_MAY_INTERRUPT" end   -- not handed over: the words that promise nothing
+	end
 	local toolSeq = slot.tool or false
 	local laid = a.value ~= value or a.mode ~= mode or a.toolSeq ~= toolSeq
 	-- the game's cooldown is handed over again only for a new tool or a line that appears, not for new words
@@ -443,6 +455,14 @@ function Badges.Clear(f)
 		hideBadge(t)
 		advise(f, t, false)
 	end
+end
+
+-- A cast began on the plate, or its flag changed: the line the game shows or hides gets the flag of now.
+function Badges.Cast(f)
+	local a = f.threat and f.threat.advice
+	if not (a and a.shown and a.slot.veil) then return end
+	local e = Registry.Entry(f.unit)
+	if e and e.cast then Badges.Update(f) end
 end
 
 -- Draws what the slot of f.unit keeps now (or nothing).

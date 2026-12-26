@@ -335,6 +335,7 @@ ns.Locale.Register("koKR", {
 	COACH_TOOL_KIND_PROTECT = "다른 사람 보호",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "몹이 시전 중입니다: 차단할 수 있습니다",
+	COACH_TACTIC_MAY_INTERRUPT = "몹이 시전 중입니다: 차단할 수 있을지도 모릅니다",
 	COACH_TACTIC_CONTROL = "몹이 %s을(를) 공격 중입니다: 제어할 수 있습니다",
 	COACH_TACTIC_WEAKEN = "이 몹이 주는 피해를 낮출 수 있습니다",
 	COACH_TACTIC_STRIP = "몹에게 제거할 수 있는 강화 효과가 있습니다",
@@ -348,6 +349,7 @@ ns.Locale.Register("koKR", {
 	COACH_TACTIC_TO_TANK = "탱커 쪽으로 다가가면 탱커가 다시 가져오기 쉬워집니다.",
 	COACH_TACTIC_TANK_FAR = "게임에 따르면 탱커가 사거리 밖입니다.",
 	COACH_SHORT_INTERRUPT = "차단",
+	COACH_SHORT_MAY_INTERRUPT = "차단?",
 	COACH_SHORT_CONTROL = "제어하기",
 	COACH_SHORT_WEAKEN = "약화시키기",
 	COACH_SHORT_STRIP = "강화 효과 제거",

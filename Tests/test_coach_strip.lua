@@ -972,6 +972,7 @@ describe("the tactical advice in the strip (M17.4, SPEC-04 §10.5-§10.6)", func
 		Mock.plates.Answer("boss", "lock", "secret")
 		casting(nil, KICK)
 		eq(Mock.ns.Coach.Current().rule, "X1")
+		eq(S().text:GetText(), "A mob is casting: you may be able to interrupt it")
 		local tip = hover()
 		contains(tip, "Whether it can be interrupted is not known.")
 		falsy(tip:find("It can be interrupted.", 1, true))

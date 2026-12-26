@@ -1,7 +1,7 @@
 -- Mock client, part: the character's spells and their cooldowns (M16.3, SPEC-04 §9.1 F1-F8). Threatwarden's own.
 --
 -- Imitates: UnitClassBase, C_SpellBook.IsSpellKnown, IsPlayerSpell, C_Spell.DoesSpellExist, C_Spell.GetSpellName,
--- C_Spell.GetSpellTexture, C_Spell.GetSpellCooldownDuration (a duration object with HasSecretValues and IsZero),
+-- C_Spell.GetSpellTexture, C_Spell.GetSpellCooldownDuration (a duration object with HasSecretValues, IsZero and GetRemainingDuration),
 -- C_Spell.IsSpellUsable, C_Spell.IsSpellInRange; the events SPELLS_CHANGED, LEARNED_SPELL_IN_SKILL_LINE,
 -- PLAYER_LEVEL_UP, PLAYER_TALENT_UPDATE, SPELL_UPDATE_COOLDOWN, SPELL_UPDATE_USABLE, UPDATE_SHAPESHIFT_FORM are fired by
 -- the tests (Mock.Fire).
@@ -9,7 +9,7 @@
 -- (DoesSpellExist -> spellExists; GetSpellName -> name, nil when not found; GetSpellTexture -> iconID, originalIconID,
 -- conditionalIconID; GetSpellCooldownDuration(spellIdentifier, ignoreGCD = false) -> LuaDurationObject;
 -- IsSpellUsable -> isUsable, insufficientPower; IsSpellInRange(spellIdentifier, targetUnit) -> inRange nilable),
--- SpellBook (IsSpellKnown(spellID, spellBank = Player) -> isKnown), LuaDurationObjectAPI (HasSecretValues, IsZero);
+-- SpellBook (IsSpellKnown(spellID, spellBank = Player) -> isKnown), LuaDurationObjectAPI (HasSecretValues, IsZero, GetRemainingDuration);
 -- IsPlayerSpell among the globals. Which call says "known" for a lower rank, and what is secret where, is [probe P15].
 --
 -- The class is Mock.player.class (40_client.lua). The spells (kept across Mock.Reload):
@@ -26,7 +26,8 @@
 --         exists, usable, range   "secret", "nil", "error"
 --         name, icon "secret", "nil", "error"
 --         cooldown   "secret" (the object itself is secret), "values" (HasSecretValues true; IsZero answers a
---                    secret), "zero-secret" (IsZero alone answers a secret), "nil" (no object), "error"
+--                    secret), "zero-secret" (IsZero alone answers a secret), "left-secret" (GetRemainingDuration alone
+--                    does), "nil" (no object), "error"
 -- A missing API: Mock.Remove("C_SpellBook.IsSpellKnown") before the boot (or after: Compat resolves on every call).
 -- Mock.spells.calls[name] counts each call; Mock.spells.objects counts the duration objects made, and every one is a
 -- table with the field __duration (a test can look for one in the saved data or on the Bus).
@@ -141,6 +142,10 @@ end
 function Duration:IsZero()
 	if self.mode == "values" or self.mode == "zero-secret" then return Mock.Secret("boolean") end
 	return self.left <= 0
+end
+function Duration:GetRemainingDuration()
+	if self.mode == "values" or self.mode == "left-secret" then return Mock.Secret("number") end
+	return self.left
 end
 
 local function left(id)

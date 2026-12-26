@@ -333,6 +333,7 @@ ns.Locale.Register("frFR", {
 	COACH_TOOL_KIND_PROTECT = "Protège un autre",
 	-- les conseils tactiques (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "Un mob incante : tu peux l'interrompre",
+	COACH_TACTIC_MAY_INTERRUPT = "Un mob incante : tu peux peut-être l'interrompre",
 	COACH_TACTIC_CONTROL = "Un mob est sur %s : tu peux le contrôler",
 	COACH_TACTIC_WEAKEN = "Tu peux réduire les dégâts de ce mob",
 	COACH_TACTIC_STRIP = "Le mob a un buff que tu peux retirer",
@@ -346,6 +347,7 @@ ns.Locale.Register("frFR", {
 	COACH_TACTIC_TO_TANK = "Aller vers le tank peut l'aider à le reprendre.",
 	COACH_TACTIC_TANK_FAR = "Le jeu indique que le tank est hors de portée.",
 	COACH_SHORT_INTERRUPT = "Interromps",
+	COACH_SHORT_MAY_INTERRUPT = "Interrompre ?",
 	COACH_SHORT_CONTROL = "Contrôle-le",
 	COACH_SHORT_WEAKEN = "Affaiblis-le",
 	COACH_SHORT_STRIP = "Retire son buff",

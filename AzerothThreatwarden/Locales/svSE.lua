@@ -333,6 +333,7 @@ ns.Locale.Register("svSE", {
 	COACH_TOOL_KIND_PROTECT = "Skyddar en annan",
 	-- the tactical advice (M17.4)
 	COACH_TACTIC_INTERRUPT = "En mob castar: du kan avbryta den",
+	COACH_TACTIC_MAY_INTERRUPT = "En mob castar: du kanske kan avbryta den",
 	COACH_TACTIC_CONTROL = "En mob är på %s: du kan kontrollera den",
 	COACH_TACTIC_WEAKEN = "Du kan sänka skadan den här mobben gör",
 	COACH_TACTIC_STRIP = "Mobben har en buff du kan ta bort",
@@ -346,6 +347,7 @@ ns.Locale.Register("svSE", {
 	COACH_TACTIC_TO_TANK = "Att gå mot tanken kan hjälpa den att ta tillbaka mobben.",
 	COACH_TACTIC_TANK_FAR = "Spelet säger att tanken är utom räckhåll.",
 	COACH_SHORT_INTERRUPT = "Avbryt",
+	COACH_SHORT_MAY_INTERRUPT = "Avbryt?",
 	COACH_SHORT_CONTROL = "Kontrollera den",
 	COACH_SHORT_WEAKEN = "Försvaga den",
 	COACH_SHORT_STRIP = "Ta bort buffen",

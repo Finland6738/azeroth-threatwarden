@@ -334,6 +334,7 @@ ns.Locale.Register("roRO", {
 	COACH_TOOL_KIND_PROTECT = "Protejează pe altul",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6, switch `tactics`)
 	COACH_TACTIC_INTERRUPT = "Un mob aruncă o vrajă: o poți întrerupe",
+	COACH_TACTIC_MAY_INTERRUPT = "Un mob aruncă o vrajă: poate că o poți întrerupe",
 	COACH_TACTIC_CONTROL = "Un mob e pe %s: îl poți controla",
 	COACH_TACTIC_WEAKEN = "Poți reduce daunele pe care le face acest mob",
 	COACH_TACTIC_STRIP = "Mobul are un buff pe care îl poți scoate",
@@ -347,6 +348,7 @@ ns.Locale.Register("roRO", {
 	COACH_TACTIC_TO_TANK = "Să te apropii de tank îl poate ajuta să-l ia înapoi.",
 	COACH_TACTIC_TANK_FAR = "Jocul spune că tankul e în afara razei.",
 	COACH_SHORT_INTERRUPT = "Întrerupe",
+	COACH_SHORT_MAY_INTERRUPT = "Întrerupi?",
 	COACH_SHORT_CONTROL = "Controlează-l",
 	COACH_SHORT_WEAKEN = "Slăbește-l",
 	COACH_SHORT_STRIP = "Scoate-i bufful",

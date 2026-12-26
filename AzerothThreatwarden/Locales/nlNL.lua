@@ -333,6 +333,7 @@ ns.Locale.Register("nlNL", {
 	COACH_TOOL_KIND_PROTECT = "Beschermt een ander",
 	-- the tactical advice (M17.4)
 	COACH_TACTIC_INTERRUPT = "Een mob is aan het casten: je kunt hem onderbreken",
+	COACH_TACTIC_MAY_INTERRUPT = "Een mob is aan het casten: misschien kun je hem onderbreken",
 	COACH_TACTIC_CONTROL = "Een mob zit op %s: je kunt hem uitschakelen",
 	COACH_TACTIC_WEAKEN = "Je kunt de schade van deze mob verlagen",
 	COACH_TACTIC_STRIP = "De mob heeft een buff die je kunt verwijderen",
@@ -346,6 +347,7 @@ ns.Locale.Register("nlNL", {
 	COACH_TACTIC_TO_TANK = "Naar de tank toe gaan kan helpen om hem terug te pakken.",
 	COACH_TACTIC_TANK_FAR = "Het spel zegt dat de tank buiten bereik is.",
 	COACH_SHORT_INTERRUPT = "Onderbreek",
+	COACH_SHORT_MAY_INTERRUPT = "Onderbreken?",
 	COACH_SHORT_CONTROL = "Schakel uit",
 	COACH_SHORT_WEAKEN = "Verzwak hem",
 	COACH_SHORT_STRIP = "Verwijder buff",

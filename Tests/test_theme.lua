@@ -1194,12 +1194,12 @@ describe("the plate tokens (SPEC-10 §8, M14.5)", function()
 		blueyellow = { ["plate-hostile"] = "#E8392B", ["plate-neutral"] = "#F2C94C", ["plate-unknown"] = "#828282" },
 	}
 	local FILLS = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast",
-		"plate-cast-locked" }
+		"plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown" }
 	before_boot(function(M) M.features = { accessibility = true } end)
 
 	it("has every token in every palette, outside the themes, with the values of the specification", function()
 		deepEq(Th().PLATE_TOKENS, { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast",
-			"plate-cast-locked", "plate-back", "plate-disc" })
+			"plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown", "plate-back", "plate-disc" })
 		for _, id in ipairs(PALETTES) do
 			local p = Th().PLATE_PALETTES[id]
 			notNil(p, id)
@@ -1235,6 +1235,21 @@ describe("the plate tokens (SPEC-10 §8, M14.5)", function()
 			end
 			local apart = math.abs(luminance("plate-hostile") - luminance("plate-neutral"))
 			truthy(apart >= 0.15, id .. " hostile and neutral: " .. apart)
+		end
+	end)
+
+	it("gives the four looks of a cast a dark symbol that reads, and their own colours (M18.9, SPEC-10 §7.1)", function()
+		local LOOKS = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }
+		local WANT = { standard = { "#6FA8FF", "#FFD84D", "#9E9E9E", "#B79CFF" },
+			redgreen = { "#6FA8FF", "#D8B448", "#9E9E9E", "#A884CC" },
+			blueyellow = { "#6FA8FF", "#FCE43C", "#9E9E9E", "#B79CFF" } }
+		for _, id in ipairs(PALETTES) do
+			Th().SetPalette(id)
+			for i, token in ipairs(LOOKS) do
+				eq(hexOf(token), WANT[id][i], id .. " " .. token)
+				local c = contrast(token, "plate-disc")
+				truthy(c >= 4.5, id .. " the symbol on " .. token .. ": " .. c)
+			end
 		end
 	end)
 

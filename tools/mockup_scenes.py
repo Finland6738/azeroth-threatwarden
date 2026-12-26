@@ -1845,6 +1845,9 @@ _DRAGON = [(3.0, 21.5), (4.6, 16.2), (3.2, 13.8), (5.6, 13.2), (4.4, 10.2), (7.0
            (9.0, 2.0), (11.6, 6.4), (14.4, 6.6), (17.2, 8.6), (21.6, 10.0), (22.2, 12.2), (20.2, 13.2), (19.0, 12.4),
            (18.0, 13.8), (16.8, 12.6), (14.2, 13.2), (16.6, 15.6), (20.6, 15.2), (19.0, 17.8), (14.6, 18.2),
            (11.8, 17.4), (11.0, 21.5)]
+# The four looks of a cast (M18.9, §7.1): the fill, and the cell of the icon sheet in the square at the right.
+CAST_LOOKS = {"ready": (PLATE["cast"], "hand"), "cooling": (PLATE["cast-cooling"], "stopwatch"),
+              "locked": (PLATE["locked"], "lock"), "unknown": (PLATE["cast-unknown"], "question")}
 PLATE_ICONS = {
     "dragon": '<polygon points="{}" fill="currentColor"/><polygon points="11.2,9 14.4,9.4 12.4,10.8" fill="{}"/>'.format(
         " ".join(f"{x},{y}" for x, y in _DRAGON), PLATE["disc"]),
@@ -1856,8 +1859,6 @@ PLATE_ICONS = {
            '<circle cx="12" cy="12" r="3.4" fill="{}"/>'.format(PLATE["disc"]),
     "crown": '<path d="M3 17.5 2 7l5.5 4.5L12 4l4.5 7.5L22 7l-1 10.5z" fill="currentColor"/><rect x="3" y="18.8" width="18" '
              'height="2.4" rx="1" fill="currentColor"/>',
-    "lock": '<rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" '
-            'fill="none" stroke="currentColor" stroke-width="2.4"/>',
     "spell": '<circle cx="12" cy="12" r="9" fill="#3B2A55"/><path d="M12 5l2 5 5 .5-4 3.5 1.5 5L12 16l-4.5 3 1.5-5-4-3.5 5-.5z" '
              'fill="#F2D27A"/>',
 }
@@ -1912,16 +1913,17 @@ def plate(x, y, z, name, level=None, colour="hostile", icon=None, marker=False, 
                  f'white-space:nowrap;font:500 {10 * z}px/1 Outfit,sans-serif">{mark}{named}{lvl}</div>')
     if target:
         parts.append(f'<div style="{box(0, 10 + h, 120, 2 * h, "background:var(--accent);border-radius:1px;")}"></div>')
-    if cast:
-        spell, done, locked = cast
-        tint = PLATE["locked"] if locked else PLATE["cast"]
-        lock = (f'<div style="{box(110, 1, 8, 8, "display:grid;place-items:center;color:var(--text-1);")}">'
-                f'{plate_icon("lock", round(8 * z), "var(--text-1)")}</div>') if locked else ""
-        parts.append(f'<div style="{box(0, 14, 120, 10, f"background:{back};border-radius:{2 * z}px;")}">'
-                     f'<div style="{box(11, 1, 108 * done, 8, f"background:{tint};border-radius:{1.5 * z}px;")}"></div>'
-                     f'<div style="{box(0, 0, 10, 10, "display:grid;place-items:center;")}">{plate_icon("spell", round(10 * z), "")}</div>'
-                     f'<div style="{box(11, 0, 98, 10)}display:grid;place-items:center;color:var(--text-1);'
-                     f'font:500 {8 * z}px/1 Outfit,sans-serif;{HALO}">{esc(spell)}</div>{lock}</div>')
+    if cast:   # (spell, how far, look): M18.9, the colour and the symbol of CAST_LOOKS
+        spell, done, look = cast
+        tint, cell = CAST_LOOKS[look]
+        sheet = lib.sheet_cell("icons.tga", 16, lib.sheet_names("icons").index(cell))
+        symbol = (f'<div style="{box(105, 0, 15, 15, f"background:{tint};display:grid;place-items:center;")}">'
+                  f'{_masked(sheet, round(12 * z), PLATE["disc"])}</div>')
+        parts.append(f'<div style="{box(0, 14, 120, 15, f"background:{back};")}">'
+                     f'<div style="{box(15, h, (90 - h) * done, 15 - 2 * h, f"background:{tint};")}"></div>'
+                     f'<div style="{box(0, 0, 15, 15, "display:grid;place-items:center;")}">{plate_icon("spell", round(15 * z), "")}</div>'
+                     f'<div style="{box(17, 0, 86, 15)}display:grid;place-items:center;color:var(--text-1);'
+                     f'font:400 {9 * z}px/1 Outfit,sans-serif;{HALO}">{esc(spell)}</div>{symbol}</div>')
     if threat:
         parts.append(plate_threat(box, z, **threat))
     if call is not None:
@@ -2000,9 +2002,21 @@ def plates_kinds(theme):
         plate(xs[0], ys[1], z, "Gloomtide Warden", "61", "hostile", icon="star", target=True, health=.64),
         plate(xs[1], ys[1], z, "Silvermane", "34", "hostile", icon="eye", health=.9),
         plate(xs[2], ys[1], z, "Vexhollow the Old", "58", "neutral", icon="crown", marker=True, health=.71),
-        plate(xs[0], ys[2], z, "Gorrak", "??", "hostile", icon="skull", cast=(ember, .45, False), health=.38),
-        plate(xs[1], ys[2], z, "Vaelith the Ashen", "??", "hostile", icon="dragon", cast=(ward, .7, True), health=.93),
-        plate(xs[2], ys[2], z, "Ashfang Raider", "22", "hostile", cast=(ember, .2, False), health=.47),
+        plate(xs[0], ys[2], z, "Gorrak", "??", "hostile", icon="skull", cast=(ember, .45, "ready"), health=.38),
+        plate(xs[1], ys[2], z, "Vaelith the Ashen", "??", "hostile", icon="dragon", cast=(ward, .7, "locked"), health=.93),
+        plate(xs[2], ys[2], z, "Ashfang Raider", "22", "hostile", cast=(ember, .2, "cooling"), health=.47),
+    ])
+
+
+def plates_cast(theme):
+    """M18.9: the four looks of a cast, by whether it can be interrupted and whether a tool of the character is ready."""
+    z, xs, ys = 2.6, (150, 690), (240, 460)
+    ember, ward = ("Frusta di brace", "Sigillo cinereo") if _plates_italian() else ("Ember Lash", "Cinder Seal")
+    return "".join([
+        plate(xs[0], ys[0], z, "Ashfang Raider", "22", "hostile", cast=(ember, .55, "ready"), health=.82),
+        plate(xs[1], ys[0], z, "Dustplain Strider", "21", "neutral", cast=(ember, .7, "cooling"), health=.64),
+        plate(xs[0], ys[1], z, "Gorrak", "??", "hostile", icon="skull", cast=(ward, .4, "locked"), health=.9),
+        plate(xs[1], ys[1], z, "Ridgeback Prowler", "22", "hostile", cast=(ward, .6, "unknown"), health=.47),
     ])
 
 
@@ -2078,11 +2092,11 @@ def plates_tactics(theme):
     nothing to do; right a rogue's: the same mobs, but a rogue knows no ability that weakens, so the elite gets none."""
     z, ys = 2.0, (120, 280, 440, 600)
     ember = "Frusta di brace" if _plates_italian() else "Ember Lash"
-    left = (("Ashfang Raider", "safe", "34 %", ("COACH_SHORT_INTERRUPT", ("interrupt", "Pummel", 0)), (ember, .55, False)),
+    left = (("Ashfang Raider", "safe", "34 %", ("COACH_SHORT_INTERRUPT", ("interrupt", "Pummel", 0)), (ember, .55, "ready")),
             ("Dustplain Strider", "warning", "86 %", ("COACH_SHORT_CONTROL", ("control", "Intimidating Shout", .35)), None),
             ("Gloomtide Warden", "safe", "41 %", ("COACH_SHORT_WEAKEN", ("weaken", "Demoralizing Shout", 0)), None),
             ("Ridgeback Prowler", "safe", "22 %", None, None))
-    right = (("Ashfang Raider", "safe", "29 %", ("COACH_SHORT_INTERRUPT", ("interrupt", "Kick", .6)), (ember, .55, False)),
+    right = (("Ashfang Raider", "safe", "29 %", ("COACH_SHORT_INTERRUPT", ("interrupt", "Kick", 0)), (ember, .55, "ready")),
              ("Dustplain Strider", "warning", "84 %", ("COACH_SHORT_CONTROL", ("control", "Gouge", 0)), None),
              ("Gloomtide Warden", "safe", "38 %", None, None),
              ("Ridgeback Prowler", "safe", "19 %", None, None))
@@ -2248,7 +2262,7 @@ def hero_plates(x, ys, z):
         plate(x, ys[1], z, "Dustplain Strider", "21", "hostile", health=.8, target=True,
               threat=dict(state="warning", number="84 %", predict=True, seconds=3, advice="COACH_SHORT_WARNING")),
         plate(x, ys[2], z, "Ridgeback Prowler", "22", "hostile", icon="star", health=.9,
-              cast=("Frusta di brace" if _plates_italian() else "Ember Lash", .5, False),
+              cast=("Frusta di brace" if _plates_italian() else "Ember Lash", .5, "ready"),
               threat=dict(state="safe", number="41 %",
                           advice=("COACH_SHORT_INTERRUPT", ("interrupt", "Counterspell", 0)))),
     ])
@@ -2312,7 +2326,7 @@ def plates_scale(theme):
         out.append(f'<div style="position:absolute;left:36px;top:{y - 10}px;color:var(--text-1);'
                    f'font:600 22px/1 Outfit,sans-serif">{esc(T("SET_PERCENT", round(scale * 100)))}</div>')
         out.append(plate(430, y, z, "Gorrak", "??", "hostile", icon="skull", target=True, health=.62, hair=True,
-                         cast=(("Frusta di brace" if _plates_italian() else "Ember Lash"), .45, False),
+                         cast=(("Frusta di brace" if _plates_italian() else "Ember Lash"), .45, "ready"),
                          threat={"state": "warning", "advice": True}))
     return "".join(out)
 
@@ -2366,11 +2380,17 @@ PLATE_KINDS = [
      "con il suo motivo"),
     ("plates-kinds", plates_kinds, THEMES,
      "Plateswarden: hostile red, neutral yellow, tapped grey; the classification icon on its disc "
-     "(star elite, eye rare, crown rare elite, skull boss, dragon raid boss); the target's line; a marker; cast bars, one "
-     "that cannot be interrupted",
+     "(star elite, eye rare, crown rare elite, skull boss, dragon raid boss); the target's line; a marker; cast bars: one "
+     "you can interrupt, one that cannot be interrupted, one while your interrupt is on cooldown",
      "Plateswarden: ostile rossa, neutrale gialla, già di altri grigia; l'icona di classificazione "
      "sul dischetto (stella élite, occhio raro, corona raro élite, teschio boss, drago boss di raid); la linea del "
-     "bersaglio; un marker; barre di cast, una non interrompibile"),
+     "bersaglio; un marker; barre di cast: una che puoi interrompere, una non interrompibile, una con l'interruzione in recupero"),
+    ("plates-cast", plates_cast, THEMES,
+     "Plateswarden: can you interrupt it? Blue with an open hand: yes; yellow with a stopwatch: yes, but every interrupt, "
+     "silence or stun you know is on cooldown; grey with a lock: no; violet with a question mark: the game does not say",
+     "Plateswarden: puoi interromperlo? Azzurra con la mano aperta: sì; gialla con il cronometro: sì, ma ogni interruzione, "
+     "silenzio o stordimento che conosci è in recupero; grigia con il lucchetto: no; viola con il punto di domanda: il gioco non "
+     "lo dice"),
     ("plates-unknown", plates_unknown, THEMES,
      "Plateswarden: the places M15 fills, dashed (state badge, percentage and change, advice); the unknown "
      "forms: reaction not known, health with no answer, no icon and no level when secret, a name with no answer",

@@ -64,7 +64,8 @@ describe("the API table (SPEC-01 §8.2, ARC-02)", function()
 		for i, entry in ipairs(C().APIS) do
 			ids[i] = entry.id
 			truthy(entry.check == "call" or entry.check == nil or entry.check == "read", entry.id .. ": exists is not written")
-			truthy(#entry.paths >= 1, entry.id)
+			local several = type(entry.paths) == "table"
+			truthy(several and #entry.paths > 1 or not several and entry.paths ~= "", entry.id .. ": one path is a string (M18.9)")
 		end
 		deepEq(ids, SPEC_IDS)
 	end)
@@ -1132,6 +1133,7 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 	end)
 
 	local LOCKED, NORMAL = { r = 0.6, g = 0.6, b = 0.6, a = 1 }, { r = 0.4, g = 0.6, b = 1, a = 1 }
+	local UNKNOWN = { r = 0.7, g = 0.5, b = 1, a = 1 }
 	local function PL() return C().Plates end
 	local function bar() return CreateFrame("StatusBar") end
 	local function text() return bar():CreateFontString() end
@@ -1154,16 +1156,26 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 		deepEq({ PL().FillSpell(spell, icon, "nameplate1", "cast") }, { true, nil })
 		eq(spell:GetText(), "Fireball")
 		eq(icon:GetTexture(), 135812)
-		local lock, fill = texture(), texture()
-		deepEq({ PL().FillLock(lock, fill, "nameplate1", "cast", LOCKED, NORMAL) }, { true, nil })
-		truthy(lock:IsShown())
-		deepEq({ fill:GetVertexColor() }, { 0.6, 0.6, 0.6, 1 })
-		deepEq({ PL().FillLock(lock, fill, "nameplate2", "channel", LOCKED, NORMAL) }, { false, nil })
-		falsy(lock:IsShown())
-		deepEq({ fill:GetVertexColor() }, { 0.4, 0.6, 1, 1 })
-		deepEq({ PL().FillLock(lock, fill, "nameplate3", "cast", LOCKED, NORMAL) }, { nil, "nil" },
-			"notInterruptible nil: no lock, never a guessed one")
-		falsy(lock:IsShown())
+		local look = { fill = texture(), square = texture(), lock = texture(), sign = texture() }
+		local function shows(colour, locked, note)
+			deepEq({ look.fill:GetVertexColor() }, colour, note)
+			deepEq({ look.square:GetVertexColor() }, colour, note)
+			deepEq({ look.lock:GetAlpha(), look.sign:GetAlpha() }, locked and { 1, 0 } or { 0, 1 }, note)
+		end
+		deepEq({ PL().FillLock(look, "nameplate1", "cast", LOCKED, NORMAL, UNKNOWN) }, { true, nil })
+		shows({ 0.6, 0.6, 0.6, 1 }, true)
+		deepEq({ PL().FillLock(look, "nameplate2", "channel", LOCKED, NORMAL, UNKNOWN) }, { false, nil })
+		shows({ 0.4, 0.6, 1, 1 }, false)
+		deepEq({ PL().FillLock(look, "nameplate3", "cast", LOCKED, NORMAL, UNKNOWN) }, { nil, "nil" },
+			"notInterruptible nil: neither a lock nor a promise")
+		shows({ 0.7, 0.5, 1, 1 }, false)
+		deepEq({ PL().FillLock(look, "nameplate1", "dance", LOCKED, NORMAL, UNKNOWN) }, { nil, "no-kind" })
+		deepEq({ PL().FillLock(look, 7, "cast", LOCKED, NORMAL, UNKNOWN) }, { nil, "no-unit" })
+		shows({ 0.7, 0.5, 1, 1 }, false)
+		local line = texture()
+		line:SetAlpha(0)
+		falsy(PL().ShowInterruptible(line, "nameplate1", "cast"), "readable: nothing for the game to choose")
+		eq(line:GetAlpha(), 1)
 		deepEq(Mock.plates.handed, {}, "nothing secret here")
 	end)
 
@@ -1173,7 +1185,8 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 			Mock.plates.Answer("orc", q, "secret")
 		end
 		Mock.plates.Answer("orc", "tapDenied", "secret")
-		local b, t, cast, spell, icon, lock, fill = bar(), text(), bar(), text(), texture(), texture(), texture()
+		local b, t, cast, spell, icon, fill = bar(), text(), bar(), text(), texture(), texture()
+		local look = { fill = texture(), square = texture(), lock = texture(), sign = texture() }
 		deepEq({ PL().FillHealth(b, "nameplate1") }, { true, nil })
 		deepEq({ PL().FillName(t, "nameplate1", "Unknown") }, { true, "secret" })
 		local a, b = text(), text()
@@ -1182,11 +1195,13 @@ describe("the hand-overs of secret values to the plates' widgets (SPEC-10 §3, A
 		deepEq({ PL().FillCast(cast, "nameplate1", "cast") }, { true, nil })
 		deepEq({ PL().FillSpell(spell, icon, "nameplate1", "cast") }, { true, nil })
 		Mock.plates.Answer("orc", "castInfo", nil)
-		deepEq({ PL().FillLock(lock, fill, "nameplate1", "cast", LOCKED, NORMAL) }, { nil, "secret" })
-		truthy(lock:IsShown())
+		deepEq({ PL().FillLock(look, "nameplate1", "cast", LOCKED, NORMAL, UNKNOWN) }, { nil, "secret" })
+		local line = texture()
+		truthy(PL().ShowInterruptible(line, "nameplate1", "cast"))
+		deepEq({ line._alphaFromBoolean[2], line._alphaFromBoolean[3] }, { 0, 1 }, "hidden for a cast that cannot be interrupted")
 		deepEq({ PL().FillTapped(fill, "nameplate1", LOCKED, NORMAL) }, { nil, "secret" })
 		deepEq(Mock.plates.handed, { SetMinMaxValues = 1, SetValue = 1, SetText = 5, SetTimerDuration = 1,
-			SetTexture = 1, SetAlphaFromBoolean = 1, SetVertexColorFromBoolean = 2 })
+			SetTexture = 1, SetAlphaFromBoolean = 3, SetVertexColorFromBoolean = 3 })
 		eq(#Mock.errors, 0)
 	end)
 
@@ -1777,7 +1792,7 @@ describe("the tactical reads (M17.3, SPEC-04 §10.1, §10.8, TA-05, TA-07-TA-10)
 	it("has no entry for a distance, a speed or the minimap, and none for a position but range.Member (TA-07, GD-01)",
 		function()
 		for _, entry in ipairs(C().APIS) do
-			for _, path in ipairs(entry.paths) do
+			for _, path in ipairs(type(entry.paths) == "table" and entry.paths or { entry.paths }) do
 				for _, name in ipairs({ "UnitDistanceSquared",
 					"ClosestUnitPosition", "GetUnitSpeed", "C_Minimap" }) do
 					falsy(path:find(name, 1, true), entry.id .. " " .. name)

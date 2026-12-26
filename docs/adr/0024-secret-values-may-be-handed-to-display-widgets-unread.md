@@ -1,6 +1,6 @@
 # 0024. A secret value may be handed to a display widget, never read
 
-- Status: Accepted (owner's decision of 2026-12-02; to verify in the game: P14)
+- Status: Accepted (owner's decision of 2026-12-02, widened on 2026-12-26; to verify in the game: P14)
 - Date: 2026-12-02
 
 ## Context
@@ -77,3 +77,20 @@ classification stay as they were.
   [`SetSpriteSheetCell`](https://warcraft.wiki.gg/wiki/API:TextureBase_SetSpriteSheetCell) wants one the index is not
   documented to have. The dump of Forever (build 70170) has no secret tags. If the game refuses the index, the marker is
   hidden and `/atw debug` counts it as *refused*.
+
+## Update 2026-12-26 (M18.9): the look of a cast, and the word above the name
+
+The owner approved the proposal of M14.1 (Q70): where the client hides whether a cast can be interrupted, the game chooses
+between two looks of the addon. M18.9 gives it more to choose with the same flag, and adds one use to the list:
+
+- **the cast bar** (`Compat.Plates.FillLock`): the colour of the fill and of the square at the right
+  (`SetVertexColorFromBoolean`), the lock and the other symbol (`SetAlphaFromBoolean`, one the opposite of the other). The
+  addon has already chosen the hand or the stopwatch, from what it can read of the character's own abilities. The four go
+  together: if the client refuses one, the bar shows its *not known* look, never half of each;
+- **the advice line of X1** (`Compat.Plates.ShowInterruptible`): `SetAlphaFromBoolean(flag, 0, 1)` on the frame that holds
+  *Interrupt* and its ability, so the words are there only when the cast can be interrupted.
+
+The addon still never reads the flag and learns nothing from it: which advice a plate has does not depend on it, and an X1
+that rests on a hidden answer gives way to every threat advice (Q165), because the addon cannot know whether its words are
+on the screen. An alpha the game chose stays on the widget, so every other advice, and a plate given back to the pool, puts
+the line's alpha back to 1; a new cast or a change of the flag hands it over again.

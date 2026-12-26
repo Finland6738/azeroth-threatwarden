@@ -1441,7 +1441,7 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
 
 | Id | Ruolo | Condizione | Messaggio (chiave, proposta `enUS` / `itIT`) | Motivazione | Base | Prio | Cooldown |
 |---|---|---|---|---|---|---|---|
-| **X1** `interrupt` | tutti | un mob **seguito e visibile** (TA-02, TA-03) lancia o canalizza (`PLATE_CAST_STARTED`, finché non arriva `PLATE_CAST_ENDED`), il lancio **non** è leggibile `notInterruptible = true`, e il personaggio ha uno strumento di X1 non *non pronto* | `COACH_TACTIC_INTERRUPT` *A mob is casting: you can interrupt it* / *Un mob sta lanciando: puoi interromperlo* | `COACH_WHY_CASTING` *Its cast bar is showing.* / *La sua barra di lancio è visibile.*; poi `COACH_TACTIC_INTERRUPTIBLE` *It can be interrupted.* / *Si può interrompere.* (solo con un `false` leggibile) o `COACH_TACTIC_INTERRUPTIBLE_UNKNOWN` *Whether it can be interrupted is not known.* / *Se si può interrompere non si sa.* | rilevata | 75 | 0 (finisce con il lancio) |
+| **X1** `interrupt` | tutti | un mob **seguito e visibile** (TA-02, TA-03) lancia o canalizza (`PLATE_CAST_STARTED`, finché non arriva `PLATE_CAST_ENDED`), il lancio **non** è leggibile `notInterruptible = true`, e il personaggio ha uno strumento di X1 non *non pronto* | con un `false` leggibile `COACH_TACTIC_INTERRUPT` *A mob is casting: you can interrupt it* / *Un mob sta lanciando: puoi interromperlo*; altrimenti (M18.9) `COACH_TACTIC_MAY_INTERRUPT` *A mob is casting: you may be able to interrupt it* / *Un mob sta lanciando: forse puoi interromperlo* | `COACH_WHY_CASTING` *Its cast bar is showing.* / *La sua barra di lancio è visibile.*; poi `COACH_TACTIC_INTERRUPTIBLE` *It can be interrupted.* / *Si può interrompere.* (solo con un `false` leggibile) o `COACH_TACTIC_INTERRUPTIBLE_UNKNOWN` *Whether it can be interrupted is not known.* / *Se si può interrompere non si sa.* | rilevata | 75 | 0 (finisce con il lancio) |
 | **X2** `control` | dps, healer | un mob seguito e visibile è tenuto da un **altro** non tank (il *mob sciolto*, SPEC-07 §2: chi lo tiene non è un tank designato), e il personaggio ha uno strumento `control` | `COACH_TACTIC_CONTROL` *A mob is on %s: you can control it* / *Un mob è su %s: puoi controllarlo* | `COACH_WHY_LOOSE` *%s is at the top of its threat list and is not a tank.* / *%s è in cima alla sua lista della threat e non è un tank.* | rilevata | 74 | 8 s |
 | **X3** `weaken` | tutti | in combattimento, il mob monitorato è un **élite o un boss** (classificazione leggibile `elite`, `rareelite`, `worldboss`, o `UnitIsBossMob` vero) tenuto da un tank (il giocatore o un tank designato), e il personaggio ha uno strumento `weaken`; con le aure leggibili (P16) solo se il **proprio** debuff non c'è; senza, al più **una volta per mob** in un combattimento ([Q95](SPEC-09-risks-open-questions.md)) | `COACH_TACTIC_WEAKEN` *You can lower the damage this mob does* / *Puoi ridurre i danni di questo mob* | `COACH_WHY_ELITE` *An elite or a boss, held by a tank.* / *Un élite o un boss, tenuto da un tank.* | rilevata | 15 | 30 s |
 | **X4** `strip` | tutti | solo con `CastWatch.AURAS` (P16): un mob seguito e visibile ha un'aura **utile** leggibile del tipo che uno strumento `strip` conosciuto toglie (`removes`) | `COACH_TACTIC_STRIP` *The mob has a buff you can remove* / *Il mob ha un buff che puoi togliere* | `COACH_WHY_AURA` *The game shows a removable buff on it.* / *Il gioco mostra su di lui un buff che si può togliere.* | rilevata | 25 | 8 s |
@@ -1452,6 +1452,10 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
   subito dopo, perché X1 non ha cooldown e una regola interrotta da un fatto senza cooldown non prende cooldown
   (COA-03). X4 (25) e X3 (15) sono *calmi*: sotto T6 (30), X4 sopra le ipotesi (20), X3 sotto le ipotesi e sopra le
   rassicurazioni D5 e T7 (10).
+- **X1 non sicuro, sulla targa** (M18.9, [Q165](SPEC-09-risks-open-questions.md)): quando la risposta è segreta o non nota, X1 cede il posto
+  a ogni consiglio di threat **con parole** che vale su quella targa e non aspetta il suo cooldown (T4, D4, T5, T6 e gli altri sotto 75, o
+  il consiglio di threat della striscia su quel mob); senza, torna X1. Resta sopra X2, X3, X4 e i segni. La priorità (75) e la striscia
+  non cambiano; con un sì leggibile non cambia nulla.
 - **D1 con `tactics`** (§10.3): dopo `drop` e `lower`, `control`. Il messaggio, la priorità e il cooldown di D1 non
   cambiano (CA-05).
 - **Quale mob**, quando più mob lanciano (X1) o sono sciolti (X2): il bersaglio del giocatore, poi il mob monitorato,
@@ -1470,7 +1474,9 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
 
 | Regola | Chiave corta | `enUS` | `itIT` |
 |---|---|---|---|
-| X1 | `COACH_SHORT_INTERRUPT` | *Interrupt* | *Interrompi* (Q61, D57) |
+| X1, si può interrompere | `COACH_SHORT_INTERRUPT` | *Interrupt* | *Interrompi* (Q61, D57) |
+| X1, risposta segreta (M18.9) | `COACH_SHORT_INTERRUPT`, mostrata o nascosta **dal gioco** (SPEC-10 §3) | *Interrupt* | *Interrompi* |
+| X1, non noto (M18.9) | `COACH_SHORT_MAY_INTERRUPT` | *Interrupt?* | *Interrompi?* |
 | X2 | `COACH_SHORT_CONTROL` | *Control it* | *Controllalo* |
 | X3 | `COACH_SHORT_WEAKEN` | *Weaken it* | *Indeboliscilo* |
 | X4 | `COACH_SHORT_STRIP` | *Remove its buff* | *Togli il buff* |
@@ -1486,12 +1492,12 @@ chiavi di §10.7 e uno strumento conosciuto (TA-01).
 - **TA-03** MUST (solo un mob seguito): il mob della targa (la chiave di SPEC-10 §15.2) è il mob monitorato o un mob
   del tracker, oppure la threat delle targhe ha una lettura del giocatore su di lui (il giocatore è nella sua lista).
   Mai un mob di un altro combattimento.
-- **TA-04** MUST (possibilità, mai effetto): *you can* / *puoi*; mai *will*, *stops*, *is immune*, *funzionerà*,
+- **TA-04** MUST (possibilità, mai effetto): *you can* / *puoi*, o *you may be able to* / *forse puoi* per un lancio che non si sa se si può interrompere (M18.9); mai *will*, *stops*, *is immune*, *funzionerà*,
   *è immune*. Ogni tooltip di una regola X ha `COACH_TACTIC_IMMUNE_UNKNOWN` *Whether this mob can be affected is not
   known.* / *Se questo mob ne è colpito non si sa.* e finisce, come CA-04, con `COACH_TOOL_NOT_KNOWN`.
 - **TA-05** MUST (*interrompibile*): `notInterruptible` leggibile `false` → *It can be interrupted*; leggibile `true` →
-  nessun X1 per quel lancio (la targa mostra già il lucchetto); segreto, `nil`, errore o API mancante → X1 con *Whether
-  it can be interrupted is not known*. Mai *sì* da una risposta non nota. Il valore si chiede una volta a
+  nessun X1 per quel lancio (la targa mostra già il lucchetto); segreto, `nil`, errore o API mancante → X1 con *you may be
+  able to interrupt it* (M18.9) e *Whether it can be interrupted is not known*. Mai *sì* da una risposta non nota. Il valore si chiede una volta a
   `PLATE_CAST_STARTED` e a ogni `PLATE_UPDATE(t, "lock")`, mai a ogni valutazione.
 - **TA-06** MUST (uno alla volta, sotto la threat): al più un consiglio, con al più uno strumento (CA-05); le priorità di
   §10.5; una regola X non cambia mai priorità, cooldown, base o parole di una regola di threat.
@@ -1650,6 +1656,12 @@ Una tabella nuova `settings.tactics` (M17.5), **senza schema nuovo**, come §9.7
   `C_UnitAuras`, le previsioni delle aure, `Mock.tactics.Cast`, `EndCast`, `Lock`).
 - **Costo misurato** (client finto): un lancio, un cambio di lucchetto e la sua fine, 0 byte allocati dopo il
   riscaldamento, 2 letture.
+
+**Fatto in M18.9** (2026-12-26, offline): il messaggio e la forma breve di X1 seguono ciò che si sa (`COACH_TACTIC_MAY_INTERRUPT`,
+`COACH_SHORT_MAY_INTERRUPT` nelle 25 lingue); se la risposta cambia durante il lancio, la striscia cambia parole subito.
+`CoachRules.JudgePlate` tiene da parte un X1 senza un sì leggibile e lo dà solo se nessun consiglio di threat con parole vale
+([Q165](SPEC-09-risks-open-questions.md)). `AbilityBook.CastStopCooling()` dice se ogni strumento di X1 è in recupero, per il
+cronometro della barra di cast ([SPEC-10 §7.1](SPEC-10-nameplates.md#71-la-targa-a-grandezza-media-scala-1)): la striscia e X1 non la usano.
 
 **Fatto in M17.4** (2026-12-07, offline; ciò che il codice ha fissato dove questa specifica lasciava spazio):
 

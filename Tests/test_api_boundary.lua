@@ -502,7 +502,7 @@ local function positionProblems(file, source)
 	local named = count(code, "UnitPosition") - count(code, "ClosestUnitPosition")   -- that one is refused above
 	if named == 0 then return found end
 	if file ~= ADDON .. "Core/Compat.lua" then return { "named outside Core/Compat.lua" } end
-	local entries = count(code, '{ id = "range%.Member", paths = { "UnitPosition" }')
+	local entries = count(code, '{ id = "range%.Member", paths = "UnitPosition"')
 	local body = ("\n" .. code):match("\n(function Range%.Member%(.-\nend)\n") or ""
 	if entries + count(body, "UnitPosition") ~= named then found[#found + 1] = "named outside Range.Member" end
 	if count(code, "function Range%.Member%(") ~= 1 or not body:find(MEMBER_GUARD) then
@@ -520,7 +520,7 @@ end
 
 describe("the positions of group members (M22.2, SPEC-11 GD-01; ADR 0031, SPEC-09 Q134)", function()
 	local COMPAT = ADDON .. "Core/Compat.lua"
-	local GOOD = "local APIS = {\n\t{ id = \"range.Member\", paths = { \"UnitPosition\" }, check = \"exists\" },\n}\n" ..
+	local GOOD = "local APIS = {\n\t{ id = \"range.Member\", paths = \"UnitPosition\", check = \"exists\" },\n}\n" ..
 		MEMBER_TOKENS .. [[
 function Range.Member(unit, steps)
 	if not isMember(unit) then return nil, nil, "no-member" end
@@ -594,7 +594,7 @@ local function chatProblems(file, source)
 		local lines = "\n" .. code
 		local send = lines:match("\n(function Chat%.Send%(.-\nend)\n") or ""
 		local is = lines:match("\n(function Chat%.IsSend%(.-\nend)\n") or ""
-		local entries = count(code, '{ id = "chat%.Send", paths = { "C_ChatInfo%.SendChatMessage" }')
+		local entries = count(code, '{ id = "chat%.Send", paths = "C_ChatInfo%.SendChatMessage"')
 		if entries + count(send, "SendChatMessage") + count(is, "SendChatMessage") ~= named then
 			found[#found + 1] = "SendChatMessage named outside Chat.Send"
 		end

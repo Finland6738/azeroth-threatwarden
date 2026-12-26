@@ -38,6 +38,9 @@
 -- gives the tools of a kind, or of one form of `control`; AbilityBook.Fits(tool, creature, outdoors) applies TA-09
 -- (a row with `creatures` only for a readable creature id of Abilities.CREATURE) and TA-10 (a row `outdoors` only for
 -- a readable true of IsOutdoors). Off: no tactical row, the book of v0.16.0 (TA-13).
+--
+-- The tools that stop a cast (M18.9, SPEC-10 §7.1): AbilityBook.CastStopCooling() says whether the character knows one of
+-- X1's tools and none of them is ready; asked again only after a readiness event, a rebuild or the end of the cooldown.
 local ADDON_NAME, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
@@ -217,7 +220,10 @@ function AbilityBook.Rebuild()
 	-- proven: the class reads and, with rows, a known call answered readably (a class without rows asks no spell)
 	local proven = class ~= nil and (#AbilityBook.rows == 0 or knownReadable)
 	capability(proven, anySecret, anyMissing)
-	if changed then emit() end
+	if changed then
+		AbilityBook.StopChanged()
+		emit()
+	end
 	return changed
 end
 
@@ -295,6 +301,67 @@ function AbilityBook.Watch(tool, checked)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- Is every tool that stops a cast on cooldown (M18.9)? For the look of the cast bars of the plates.
+---------------------------------------------------------------------------------------------------------------------
+-- The view's function while a cast bar is on screen, else false: called when the answer changes.
+AbilityBook.onStop = false
+local stopStale, stopCooling, stopLeft = true, false, nil
+local stopAt = false          -- when the pending timer is due
+local STOP_SOONEST, STOP_AGAIN = 0.05, 1   -- seconds: the shortest timer, and the wait when the time left is not readable
+
+-- Is a tool of the list not on cooldown (ready, or not readable)? Keeps the shortest time left of the others. A tool
+-- for some creatures or out of doors only (TA-09, TA-10) says nothing of a mob nobody named: it does not count.
+local known
+local function oneReady(list)
+	for i = 1, #list do
+		local tool = list[i]
+		if not tool.creatures and not tool.outdoors then
+			known = true
+			if Compat.Spell.Ready(tool.id) ~= false then return true end
+			local left = Compat.Spell.Left(tool.id) or STOP_AGAIN
+			if not stopLeft or left < stopLeft then stopLeft = left end
+		end
+	end
+	return false
+end
+
+local stopTimer
+
+-- True only when the character knows such a tool and a readable answer says that none is ready: false without a tool,
+-- with one ready, with an answer that is not readable, and while the book or its tactical rows are off.
+function AbilityBook.CastStopCooling()
+	if stopStale then
+		stopStale, known, stopLeft = false, false, nil
+		local For = AbilityBook.For
+		stopCooling = not (oneReady(For("interrupt")) or oneReady(For("silence")) or oneReady(For("control", "stun")))
+			and known
+		if stopCooling then   -- no event is promised when a cooldown ends: one timer for the first that does
+			local left = stopLeft > STOP_SOONEST and stopLeft or STOP_SOONEST
+			local due = Compat.Now() + left
+			if not stopAt or due < stopAt then
+				stopAt = due
+				Compat.After(left, stopTimer)
+			end
+		end
+	end
+	return stopCooling
+end
+
+-- What it said may have changed: asked again now when a cast bar is on screen, else at the next cast.
+local function stopChanged()
+	stopStale = true
+	local was, fn = stopCooling, AbilityBook.onStop
+	if fn and AbilityBook.CastStopCooling() ~= was then fn() end
+end
+
+stopTimer = function()
+	if not stopAt or Compat.Now() < stopAt - STOP_SOONEST then return end   -- a sooner one took its place
+	stopAt = false
+	stopChanged()
+end
+AbilityBook.StopChanged = stopChanged
+
+---------------------------------------------------------------------------------------------------------------------
 -- When it reads (§9.8)
 ---------------------------------------------------------------------------------------------------------------------
 local function setting(path)
@@ -349,6 +416,7 @@ local function empty()
 	makeRows(nil, false)
 	AbilityBook.class, AbilityBook.classReason, AbilityBook.watched = nil, "off", nil
 	AbilityBook.WatchAlso(AbilityBook.also, 0)
+	stopChanged()
 	rebuildWaiting, checkWaiting, lastRebuild, lastCheck = false, false, nil, nil
 end
 
@@ -442,7 +510,11 @@ local function checkSoon()
 end
 
 for _, event in ipairs(AbilityBook.REBUILD_EVENTS) do handlers[event] = rebuildSoon end
-for _, event in ipairs(AbilityBook.READY_EVENTS) do handlers[event] = checkSoon end
+local function onReady()
+	stopChanged()
+	checkSoon()
+end
+for _, event in ipairs(AbilityBook.READY_EVENTS) do handlers[event] = onReady end
 
 local bus = {
 	CONFIG_LOADED = function() AbilityBook.Refresh() end,

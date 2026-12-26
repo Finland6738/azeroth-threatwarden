@@ -335,6 +335,7 @@ ns.Locale.Register("zhCN", {
 	COACH_TOOL_KIND_PROTECT = "保护他人",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "一个怪物正在施法：你可以打断它",
+	COACH_TACTIC_MAY_INTERRUPT = "一个怪物正在施法：你也许可以打断它",
 	COACH_TACTIC_CONTROL = "一个怪物在攻击 %s：你可以控制它",
 	COACH_TACTIC_WEAKEN = "你可以降低这个怪物造成的伤害",
 	COACH_TACTIC_STRIP = "这个怪物有一个你可以驱散的增益",
@@ -348,6 +349,7 @@ ns.Locale.Register("zhCN", {
 	COACH_TACTIC_TO_TANK = "向坦克靠近可以帮助其夺回怪物。",
 	COACH_TACTIC_TANK_FAR = "游戏显示坦克超出范围。",
 	COACH_SHORT_INTERRUPT = "打断",
+	COACH_SHORT_MAY_INTERRUPT = "打断？",
 	COACH_SHORT_CONTROL = "控制它",
 	COACH_SHORT_WEAKEN = "削弱它",
 	COACH_SHORT_STRIP = "驱散增益",

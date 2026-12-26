@@ -56,6 +56,7 @@ colours of the theme).*
 | M18.7 In-game checklist M18 | Sonnet | low |
 | M18.R Release preparation `v0.18.0` | Sonnet | medium |
 | M18.8 Tooltips in the colours of the theme (a retouch, after `v1.0.0`) | Opus | medium |
+| M18.9 The cast bar says whether you can interrupt it (a retouch, after `v1.0.0`) | Opus | high |
 
 **Switch.** `callicons` (new in M18.4), only with `plates` and `platethreat`; **off** until M18.R, **on** from `v0.18.0`. Off, the plates
 are those of the release before and nothing more is read.
@@ -291,3 +292,23 @@ are those of the release before and nothing more is read.
   a tooltip, so there are no new texts. LibDBIcon calls the launcher's `OnEnter` and `OnLeave` because `OnTooltipShow` is absent.
   `inverse-*` and `Compat.Tooltip` removed; 112 previews drawn again. The rows of a report write their tooltip when it is shown, not when the
   report opens. Memory after loading 5 207 KB of 5 210 in `test_memory.lua` alone (5 196 before). Not seen in the game.
+
+### M18.9 — The cast bar says whether you can interrupt it
+- Branch: `step/m18-9-cast-interrupt`
+- Depends on: M18.8
+- Spec: SPEC-10 §2.2, §3, §7.1, §8, §15.7; SPEC-04 §10.5 (X1), TA-04, TA-05; ADR 0024; SPEC-09 Q70, Q97, Q165
+- Scope: the four looks of the cast bar the owner approved on 2026-12-26 (blue and a hand, yellow and a stopwatch, grey and a lock, violet
+  and a question mark), 15 points high with a 12-point symbol; the stopwatch from the readiness of the tools of X1, also when a cooldown
+  ends during the cast; a secret answer handed to the game for the whole look and for *Interrupt* on the plate; the Coach's
+  *you may be able to interrupt it* and *Interrupt?* where nobody knows, in the 25 languages; an X1 that is not sure never replaces a
+  threat advice on a plate.
+- Done when:
+  - [x] Every look is right with a readable, a secret and a missing answer; a reused plate keeps nothing of a hidden advice; the colours
+    pass the contrast and colour vision checks in the three palettes; no budget is raised.
+- Tests: `test_plate_cast.lua`, `test_plate_advice.lua`, `test_compat.lua`, `test_coach.lua`, `test_coach_strip.lua`, `test_coach_wording.lua`,
+  `test_theme.lua`, `test_plate_parts.lua`, `test_cast_watch.lua`.
+- Real client: [M14.md](../checklists/M14.md) step 5 (the four looks, above all in a dungeon) and [M17.md](../checklists/M17.md) (X1, Q165).
+- *Done (2026-12-26)*: as above. The two colour-blind palettes have their own yellow, and red-green its own violet, because the approved ones were
+  too near other colours there. With the tactical advice off, or no known tool, a cast that can be interrupted always shows the hand. The cast
+  bar is made at the first cast of a plate. Memory after loading 5 208 KB of 5 210, as before the step: the room came from the catalogue of
+  `Core/Compat.lua` (one path is a string, no index of the ids). Not seen in the game.

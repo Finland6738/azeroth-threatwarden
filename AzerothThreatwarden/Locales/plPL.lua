@@ -333,6 +333,7 @@ ns.Locale.Register("plPL", {
 	COACH_TOOL_KIND_PROTECT = "Chroni innego",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6, switch `tactics`)
 	COACH_TACTIC_INTERRUPT = "Mob rzuca czar: możesz go przerwać",
+	COACH_TACTIC_MAY_INTERRUPT = "Mob rzuca czar: może uda ci się go przerwać",
 	COACH_TACTIC_CONTROL = "Mob jest na %s: możesz go kontrolować",
 	COACH_TACTIC_WEAKEN = "Możesz zmniejszyć obrażenia tego moba",
 	COACH_TACTIC_STRIP = "Mob ma wzmocnienie, które możesz usunąć",
@@ -346,6 +347,7 @@ ns.Locale.Register("plPL", {
 	COACH_TACTIC_TO_TANK = "Podejście do tanka może pomóc mu go odzyskać.",
 	COACH_TACTIC_TANK_FAR = "Gra mówi, że tank jest poza zasięgiem.",
 	COACH_SHORT_INTERRUPT = "Przerwij",
+	COACH_SHORT_MAY_INTERRUPT = "Przerwać?",
 	COACH_SHORT_CONTROL = "Kontroluj go",
 	COACH_SHORT_WEAKEN = "Osłab go",
 	COACH_SHORT_STRIP = "Usuń wzmocnienie",

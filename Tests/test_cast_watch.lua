@@ -301,7 +301,7 @@ describe("Plateswarden's bars with the casts kept for the watch (M14.6, M17.3)",
 		cast("nameplate1", "orc", "cast", { notInterruptible = false })
 		eq(fact("nameplate1").casting, "cast")
 		local p = Mock.ns.PlateFrames.ForUnit("nameplate1").parts
-		falsy(p.cast:IsShown(), "no bar")
+		falsy(p.cast, "no bar, none made yet")
 		db.plates.cast = nil
 		Mock.ns.Bus.Emit("CONFIG_CHANGED", "account.settings.plates.cast")
 		truthy(p.cast:IsShown(), "the bar of the cast going on")

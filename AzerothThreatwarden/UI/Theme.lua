@@ -175,24 +175,28 @@ Theme.STATE = Theme.STATE_PALETTES.standard
 
 -- The colours of the Plateswarden plates (SPEC-10 §8, M14.5): outside the themes like the states (a plate sits on the
 -- game world, not on a window), one table per palette of PALETTE_ORDER. The reaction tokens change with the palette;
--- the cast ones and the two dark backs are the same in every palette. Tests/test_theme.lua recomputes the contrasts.
+-- the cast ones and the two dark backs are the same in every palette, but for the two looks of a cast (M18.9) a palette
+-- would show as another one: "on cooldown" beside the neutral's yellow, "not known" beside the blue. Tests/test_theme.lua
+-- recomputes the contrasts, tools/check_colour_vision.py the differences.
 local PLATE_SHARED = {
 	["plate-tapped"] = hex("#9E9E9E"), ["plate-cast"] = hex("#6FA8FF"), ["plate-cast-locked"] = hex("#9E9E9E"),
+	["plate-cast-cooling"] = hex("#FFD84D"), ["plate-cast-unknown"] = hex("#B79CFF"),
 	["plate-back"] = rgba(10, 15, 20, .80), ["plate-disc"] = rgba(10, 15, 20, .92),
 }
 local function plates(own)
-	for token, colour in pairs(PLATE_SHARED) do own[token] = colour end
+	for token, colour in pairs(PLATE_SHARED) do own[token] = own[token] or colour end
 	return own
 end
 Theme.PLATE_TOKENS = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast",
-	"plate-cast-locked", "plate-back", "plate-disc" }
+	"plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown", "plate-back", "plate-disc" }
 Theme.PLATE_PALETTES = {
 	standard = plates({ ["plate-hostile"] = hex("#D8402F"), ["plate-neutral"] = hex("#E3B91C"),
 		["plate-unknown"] = hex("#6F819A") }),
 	redgreen = plates({ ["plate-hostile"] = hex("#D55E00"), ["plate-neutral"] = hex("#F0E442"),
-		["plate-unknown"] = hex("#828282") }),
+		["plate-unknown"] = hex("#828282"), ["plate-cast-cooling"] = hex("#D8B448"),
+		["plate-cast-unknown"] = hex("#A884CC") }),
 	blueyellow = plates({ ["plate-hostile"] = hex("#E8392B"), ["plate-neutral"] = hex("#F2C94C"),
-		["plate-unknown"] = hex("#828282") }),
+		["plate-unknown"] = hex("#828282"), ["plate-cast-cooling"] = hex("#FCE43C") }),
 }
 Theme.PLATE = Theme.PLATE_PALETTES.standard
 -- The colours of the call icons (SPEC-10 §16.9, M18.3): outside the themes like the plates, so that "the orange flame"

@@ -292,6 +292,7 @@ local function onUpdate(unit, part)
 		hide(f)
 	elseif f:IsShown() then
 		Parts.Update(f, part)
+		if part == "lock" then Badges.Cast(f) end
 	end
 end
 
@@ -299,7 +300,18 @@ end
 local function onCast(unit)
 	if not PlateFrames.active then return end
 	local f = byUnit[unit]
-	if f and f:IsShown() then Parts.Cast(f) end
+	if f and f:IsShown() then
+		Parts.Cast(f)
+		Badges.Cast(f)
+	end
+end
+
+-- Every tool that stops a cast is on cooldown, or one is back (Data/AbilityBook.lua): the look of the casts going on.
+function Parts.onStop()
+	for i = 1, #TOKENS do
+		local f = byUnit[TOKENS[i]]
+		if f and f:IsShown() then Parts.Update(f, "lock") end
+	end
 end
 
 -- The cast bars again after `plates.cast` changed: the casts may stay registered for another consumer (M17.3, the

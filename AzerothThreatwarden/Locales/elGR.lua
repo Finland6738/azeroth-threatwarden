@@ -333,6 +333,7 @@ ns.Locale.Register("elGR", {
 	COACH_TOOL_KIND_PROTECT = "Προστατεύει άλλον",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "Ένα mob ρίχνει ξόρκι: μπορείς να το διακόψεις",
+	COACH_TACTIC_MAY_INTERRUPT = "Ένα mob ρίχνει ξόρκι: ίσως μπορείς να το διακόψεις",
 	COACH_TACTIC_CONTROL = "Ένα mob είναι πάνω σε %s: μπορείς να το ελέγξεις",
 	COACH_TACTIC_WEAKEN = "Μπορείς να μειώσεις τη ζημιά που κάνει αυτό το mob",
 	COACH_TACTIC_STRIP = "Το mob έχει ενίσχυση που μπορείς να αφαιρέσεις",
@@ -346,6 +347,7 @@ ns.Locale.Register("elGR", {
 	COACH_TACTIC_TO_TANK = "Αν πας προς τον tank, μπορεί να τον βοηθήσεις να το ξαναπάρει.",
 	COACH_TACTIC_TANK_FAR = "Το παιχνίδι λέει ότι ο tank είναι εκτός εμβέλειας.",
 	COACH_SHORT_INTERRUPT = "Διέκοψε",
+	COACH_SHORT_MAY_INTERRUPT = "Διακοπή;",
 	COACH_SHORT_CONTROL = "Έλεγξέ το",
 	COACH_SHORT_WEAKEN = "Αποδυνάμωσέ το",
 	COACH_SHORT_STRIP = "Αφαίρεσε ενίσχυση",

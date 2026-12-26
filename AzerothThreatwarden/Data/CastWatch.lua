@@ -139,7 +139,7 @@ local function readLock(f)
 		answers[value] = answers[value] + 1
 		capability(how)
 	end
-	local changed = value ~= f.interruptible
+	local changed = value ~= f.interruptible or why ~= f.why   -- secret or not known: X1 says it differently (M18.9)
 	f.interruptible, f.why = value, why
 	return changed
 end

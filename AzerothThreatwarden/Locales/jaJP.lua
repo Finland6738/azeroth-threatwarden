@@ -336,6 +336,7 @@ ns.Locale.Register("jaJP", {
 	COACH_TOOL_KIND_PROTECT = "ほかの人を守る",
 	-- the tactical advice (M17.4, SPEC-04 §10.5-§10.6)
 	COACH_TACTIC_INTERRUPT = "モブが詠唱中：妨害できます",
+	COACH_TACTIC_MAY_INTERRUPT = "モブが詠唱中：妨害できるかもしれません",
 	COACH_TACTIC_CONTROL = "モブが %s を狙っています：行動を封じられます",
 	COACH_TACTIC_WEAKEN = "このモブの与えるダメージを下げられます",
 	COACH_TACTIC_STRIP = "このモブには消せるバフがあります",
@@ -349,6 +350,7 @@ ns.Locale.Register("jaJP", {
 	COACH_TACTIC_TO_TANK = "タンクに近づくと、タンクが取り返しやすくなります。",
 	COACH_TACTIC_TANK_FAR = "ゲームによると、タンクは射程外です。",
 	COACH_SHORT_INTERRUPT = "妨害",
+	COACH_SHORT_MAY_INTERRUPT = "妨害？",
 	COACH_SHORT_CONTROL = "行動を封じて",
 	COACH_SHORT_WEAKEN = "弱体化して",
 	COACH_SHORT_STRIP = "バフを消して",

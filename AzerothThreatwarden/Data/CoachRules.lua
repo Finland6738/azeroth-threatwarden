@@ -70,7 +70,7 @@ CoachRules.KEYS = {
 	COACH_TOOL_KIND_PROTECT = "",
 	-- the tactical advice of M17 (SPEC-04 §10.5-§10.6, rules X1-X4, only with the `tactics` switch): the messages, their
 	-- reasons, the notes of a tooltip, and the sentences and names of the tactical tools
-	COACH_TACTIC_INTERRUPT = "", COACH_TACTIC_CONTROL = "s", COACH_TACTIC_WEAKEN = "", COACH_TACTIC_STRIP = "",
+	COACH_TACTIC_INTERRUPT = "", COACH_TACTIC_MAY_INTERRUPT = "", COACH_TACTIC_CONTROL = "s", COACH_TACTIC_WEAKEN = "", COACH_TACTIC_STRIP = "",
 	COACH_WHY_CASTING = "", COACH_WHY_LOOSE = "s", COACH_WHY_ELITE = "", COACH_WHY_AURA = "",
 	COACH_TACTIC_IMMUNE_UNKNOWN = "", COACH_TACTIC_INTERRUPTIBLE = "", COACH_TACTIC_INTERRUPTIBLE_UNKNOWN = "",
 	COACH_TACTIC_TO_TANK = "", COACH_TACTIC_TANK_FAR = "",
@@ -131,7 +131,8 @@ CoachRules.SHORT = {
 	-- M20 (SPEC-04 §11.2): Y1 and Y3 have one; Y2 has none (it does not say which mob)
 	COACH_MAY_FLEE = "COACH_SHORT_FLEE", COACH_ON_PET = "COACH_SHORT_PET", COACH_PET_PULLED = false,
 }
-CoachRules.TACTIC_SHORT = { COACH_TACTIC_INTERRUPT = "COACH_SHORT_INTERRUPT", COACH_TACTIC_CONTROL = "COACH_SHORT_CONTROL",
+CoachRules.TACTIC_SHORT = { COACH_TACTIC_INTERRUPT = "COACH_SHORT_INTERRUPT",
+	COACH_TACTIC_MAY_INTERRUPT = "COACH_SHORT_MAY_INTERRUPT", COACH_TACTIC_CONTROL = "COACH_SHORT_CONTROL",
 	COACH_TACTIC_WEAKEN = "COACH_SHORT_WEAKEN", COACH_TACTIC_STRIP = "COACH_SHORT_STRIP" }
 for message, short in pairs(CoachRules.TACTIC_SHORT) do
 	CoachRules.SHORT[message] = short
@@ -155,7 +156,7 @@ CoachRules.TOOL_FORMS = { stun = "COACH_TOOL_FORM_STUN", incap = "COACH_TOOL_FOR
 -- The tactical rules of M17 (SPEC-04 §10.5): the messages and the reasons (the strip shows them, the wording test reads
 -- them), the notes a tooltip adds, their short forms, and the setting of settings.tactics.* each tool kind answers to
 -- (a rule may name its own).
-CoachRules.TACTIC_MESSAGES = { "COACH_TACTIC_INTERRUPT", "COACH_TACTIC_CONTROL", "COACH_TACTIC_WEAKEN",
+CoachRules.TACTIC_MESSAGES = { "COACH_TACTIC_INTERRUPT", "COACH_TACTIC_MAY_INTERRUPT", "COACH_TACTIC_CONTROL", "COACH_TACTIC_WEAKEN",
 	"COACH_TACTIC_STRIP" }
 CoachRules.TACTIC_REASONS = { "COACH_WHY_CASTING", "COACH_WHY_LOOSE", "COACH_WHY_ELITE", "COACH_WHY_AURA" }
 CoachRules.TACTIC_NOTES = { "COACH_TACTIC_IMMUNE_UNKNOWN", "COACH_TACTIC_INTERRUPTIBLE",
@@ -278,8 +279,9 @@ X1 = { id = "X1", name = "interrupt", priority = 75, cooldown = 0, base = "detec
 	test = function(c, out)
 		local t = tactic(c)
 		if not t or not t.casting or t.interruptible == "no" or not c.hasTool(X1, t) then return false end
-		set(out, "COACH_TACTIC_INTERRUPT", "COACH_WHY_CASTING", false, "detected", "high")
-		out.interruptible, out.serial = t.interruptible == "yes" and "yes" or "unknown", t.serial or 0
+		local yes = t.interruptible == "yes"   -- only a readable yes says "you can" (M18.9)
+		set(out, yes and "COACH_TACTIC_INTERRUPT" or "COACH_TACTIC_MAY_INTERRUPT", "COACH_WHY_CASTING", false, "detected", "high")
+		out.interruptible, out.serial = yes and "yes" or "unknown", t.serial or 0
 		return true
 	end }
 
@@ -610,7 +612,8 @@ end
 -- leaves the plate does not come back before it, and a rule interrupted by a higher fact without a cooldown keeps none.
 -- M17.4 (SPEC-04 §10.5): the tactical rules X1-X4 are asked in the same order with the threat rules, on the plate's own
 -- tactical context (`c.tac`); `c.tacOnly` (a plate that shows no WARNING or DANGER) asks only them; `weakened` says
--- that X3 was shown on this mob in this fight. Nothing is allocated. Returns the rule shown (its candidate tip is in `out`, as `test` leaves it) or nil.
+-- that X3 was shown on this mob in this fight. M18.9 (Q165): an X1 whose answer is not a readable yes gives way to a
+-- threat rule with words that holds and does not wait, and comes back when there is none. Nothing is allocated. Returns the rule shown (its candidate tip is in `out`, as `test` leaves it) or nil.
 CoachRules.PLATE_EPSILON = 1e-9
 
 function CoachRules.NewState()
@@ -637,18 +640,28 @@ end
 
 function CoachRules.JudgePlate(c, state, now, out)
 	local list = CoachRules.For(c.role)
-	local picked = nil
+	local picked, unsure = nil, false
 	local shown, left = state.rule, state.left
 	state.waiting = false
 	for i = 1, #list do
 		local rule = list[i]
-		if not rule.signal and (rule.tactic or rule.sign or not c.tacOnly) and rule.test(c, out) then
+		local own = rule.tactic or rule.sign
+		if not rule.signal and not (own and unsure) and (own or not c.tacOnly) and rule.test(c, out) then
 			if rule.id == shown or rule.cooldown <= 0 or now - left[rule.id] >= rule.cooldown - CoachRules.PLATE_EPSILON then
-				picked = rule
-				break
+				if rule == X1 and out.interruptible ~= "yes" and not c.tacOnly then
+					unsure = true
+				elseif not unsure or CoachRules.SHORT[out.message] then
+					picked = rule
+					break
+				end
+			else
+				state.waiting = true   -- it holds but waits for its cooldown: judged again at the next pass
 			end
-			state.waiting = true   -- it holds but waits for its cooldown: judged again at the next pass
 		end
+	end
+	if unsure and not picked then
+		picked = X1
+		X1.test(c, out)   -- the rules asked after it may have written on the candidate
 	end
 	if not picked then
 		if shown then   -- the rule shown leaves the plate (its cooldown starts); `waiting` stays as the loop set it
