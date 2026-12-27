@@ -242,3 +242,9 @@ same results, and changes for the development only (the tests on several cores, 
 as nothing a player sees is added. No switch is added or changed. It is the first version whose entry in the *What's new* data has
 no pieces ([ADR 0036](0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)). The in-game checks and the probe, not run yet, move
 to it. The tag waits for the owner's word.
+
+## Update 2026-12-27, later: `v1.1.1` is not published alone
+
+Decided by the owner ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md)). `v1.1.1` gets no tag. Its changes come out inside `v1.1.2`, together with
+[M26](../roadmap/M26-azeroth-lib.md), and the notes of `v1.1.2` say so. Until then the latest published version is `v1.1.0`, and the
+in-game checks run on the latest published version. The tag of `v1.1.2` waits for the owner's word.

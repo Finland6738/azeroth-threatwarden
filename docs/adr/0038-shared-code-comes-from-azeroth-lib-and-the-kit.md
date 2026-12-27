@@ -1,6 +1,6 @@
 # 0038. Shared code comes from azeroth-lib and the kit, embedded in the package
 
-- Status: Accepted (the owner's decision; nothing is adopted yet and the kit does not exist yet). Amends points 2 and 3 of [ADR 0012](0012-reuse-accord-and-unspoken-foundations.md) and point 2 of [ADR 0015](0015-interface-follows-the-ecosystem-style.md)
+- Status: Accepted (the owner's decision; nothing is adopted yet and the kit does not exist yet). Which modules are taken, and what *not embedded* means in point 6, is [ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md). Amends points 2 and 3 of [ADR 0012](0012-reuse-accord-and-unspoken-foundations.md) and point 2 of [ADR 0015](0015-interface-follows-the-ecosystem-style.md)
 - Date: 2026-12-26
 
 ## Context

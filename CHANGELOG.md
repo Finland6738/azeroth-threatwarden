@@ -5,7 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+
+- **The plan to take one module of `azeroth-lib`**, *Jobs*, for the long builds (M26,
+  [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)): what each module costs in memory, which are not taken and why, and one step for
+  each thing replaced. No code changes yet.
+- **`1.1.1` is not published on its own** (the owner's decision, [SPEC-09 Q166](docs/specs/SPEC-09-risks-open-questions.md)): its changes come out with
+  `1.1.2`. README, wiki, checklists and the CurseForge text name `v1.1.0` as the latest version again.
+
 ## [1.1.1] - 2026-12-27
+
+> Not published on its own: these changes come out with `1.1.2`.
 
 ### What you get
 

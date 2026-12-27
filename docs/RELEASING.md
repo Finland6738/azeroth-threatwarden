@@ -7,7 +7,7 @@ How a version of Azeroth Threatwarden is built and published. The workflow is
 [release.yml](../.github/workflows/release.yml); the decisions are in
 [ADR 0014](adr/0014-one-version-per-milestone-and-feature-switches.md) (versions and switches) and
 [ADR 0005](adr/0005-embedded-ace3-savedvariables-and-schema-versions.md) (embedded libraries). The first release
-was `v0.1.0`; the latest is `v1.1.1`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
+was `v0.1.0`; the latest is `v1.1.0`. The milestone tags `v0.<N>.0`, and by the owner's decision of 2026-12-13 `v0.21.0`,
 `v0.22.0` and `v0.23.0`, have the owner's standing approval; any other tag (a fix, a pre-release) is asked first, and only the owner adds secrets. Development steps create no tags.
 
 **At a glance:** a tag on `main` → the *Release* workflow checks what the package will hold → the BigWigs packager
@@ -47,8 +47,9 @@ section of that version → CurseForge, only once it is set up.
 | `v0.24.0` | the What's new popup (M25.R), `news` on, the fourth folder in the package (owner's answer of 2026-12-21, [SPEC-09 Q162](specs/SPEC-09-risks-open-questions.md)); the first version with an entry in the popup's data |
 | `v1.0.0` | every switch on: `timetopull`, `preaggro` and `coachflee` too, before the in-game checks and without the full long suite (owner's decision of 2026-12-22, [SPEC-09 Q31](specs/SPEC-09-risks-open-questions.md)); the checks run on it, and from `v1.1.0` on that |
 | `v1.1.0` | the retouches M18.8 (tooltips in the colours of the theme) and M18.9 (the cast bar says whether a cast can be interrupted); no switch changed (the owner's request of 2026-12-26) |
-| `v1.1.1` | M18.10, the report calculations in small functions with the same results, and development-only changes; nothing a player sees, no switch changed, an entry without pieces in the popup's data (the owner's request of 2026-12-27) |
-| `v1.1.<F>` | from `v1.1.2` on: fixes, those of the in-game checks first |
+| `v1.1.1` | M18.10, the report calculations in small functions with the same results, and development-only changes; nothing a player sees, no switch changed, an entry without pieces in the popup's data (the owner's request of 2026-12-27). **Never published**: it comes out inside `v1.1.2` (the owner's decision of the same day, [SPEC-09 Q166](specs/SPEC-09-risks-open-questions.md)) |
+| `v1.1.2` | what `v1.1.1` holds, and M26, the long builds on the *Jobs* module of `azeroth-lib`; nothing new for the player |
+| `v1.1.<F>` | from `v1.1.3` on: fixes, those of the in-game checks first |
 
 Each version has an in-game checklist in `docs/checklists/`, written by the last step of its milestone.
 

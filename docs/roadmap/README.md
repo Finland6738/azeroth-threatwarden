@@ -33,6 +33,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: a *Features* page in Settings with one on/off switch for each of the 39 player-facing features (40 with M25's); off means no events and no cost; nothing optional turns itself on | 8 + R | `v0.23.0` |
 | **M24** | [M24-cc-announcement-and-pool-alert.md](M24-cc-announcement-and-pool-alert.md) | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers (off by default), and Vigilwarden's alert of a ground pool, a hypothesis in a window the player places | 7, no R | `v0.23.0` (with M23) |
 | **M25** | [M25-whats-new.md](M25-whats-new.md) | The *What's new* popup (built, M25.R prepared `v0.24.0`): after an update, once and in a quiet moment, the news of the release in a summary with detail pages, in 25 languages, in a folder loaded only when there is something to show | 7 + R | `v0.24.0` ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md)) |
+| **M26** | [M26-azeroth-lib.md](M26-azeroth-lib.md) | The shared library (**planned**): the *Jobs* module of `azeroth-lib` in place of our own code for the long builds; nothing changes for the player, except large reports that can be ready sooner | 10 + R | `v1.1.2`, with the changes of `v1.1.1` ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md)) |
 
 ```mermaid
 flowchart LR
@@ -43,12 +44,18 @@ flowchart LR
   M17 --> M18[M18 Call icons] --> M19[M19 Translations]
   V1F[v1.0.0]
   M19 --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M24[M24 CC announcement and pool alert] --> M23[M23 Feature switches]
-  M23 --> M25[M25 What's new] --> V1F --> V11[v1.1.0: M18.8, M18.9] --> V111[v1.1.1: M18.10] --> CHECKS[In-game checks on v1.1.1]
+  M23 --> M25[M25 What's new] --> V1F --> V11[v1.1.0: M18.8, M18.9] --> V111[v1.1.1: M18.10, not published alone] --> M26[M26 The shared library] --> V112[v1.1.2]
+  V11 --> CHECKS[In-game checks on the latest published version]
 ```
+
+**2026-12-27 (M26 planned):** the owner decided that the released addons take the modules of `azeroth-lib`, Threatwarden first. It is **M26**
+([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)): one module of eight, *Jobs*, because the memory after loading has only 1 to 3 KB free and the
+limit is not raised. A step that frees memory comes first, and one short session in the game at the end. The owner decided the same day that
+`v1.1.1` does not come out alone, but inside `v1.1.2` with M26 (SPEC-09 Q166), and that the code does not wait for the tests in the game (Q167).
 
 **2026-12-27 (`v1.1.1`):** the owner asked for `v1.1.1` once the implementations were finished: M18.10 and development-only changes, nothing a
 player sees, prepared in the session `chore/release-v1-1-1`. The in-game checks and the probes, not run yet, move to it; the tag is a
-separate word.
+separate word. *Later the same day:* it is not published alone (Q166, above).
 
 **2026-12-26 (`v1.1.0`):** the owner asked for `v1.1.0` with the two retouches M18.8 and M18.9 and its entry in the *What's new*
 popup, prepared in the session `chore/release-v1-1-0`. No switch changes and no milestone of its own. The in-game checks and the
