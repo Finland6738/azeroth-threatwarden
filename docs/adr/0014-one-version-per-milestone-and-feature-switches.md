@@ -234,3 +234,11 @@ The first version after `v1.0.0` holds two retouches the owner approved on 2026-
 of the theme (M18.8) and the cast bar that says whether a cast can be interrupted (M18.9). It is a minor version, as it adds something a
 player sees; a fix alone raises the last number. No switch is added or changed: every one stays on. The in-game checks and the
 probe, not run yet, move to it. The tag waits for the owner's word.
+
+## Update 2026-12-27: `v1.1.1` prepared
+
+Asked for by the owner once the implementations were finished. It holds M18.10, the report calculations cut into small functions with the
+same results, and changes for the development only (the tests on several cores, the check workflows removed). It raises the last number,
+as nothing a player sees is added. No switch is added or changed. It is the first version whose entry in the *What's new* data has
+no pieces ([ADR 0036](0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)). The in-game checks and the probe, not run yet, move
+to it. The tag waits for the owner's word.

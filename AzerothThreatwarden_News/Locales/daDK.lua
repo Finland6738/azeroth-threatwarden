@@ -42,18 +42,4 @@ News.Register("daDK", {
 	N1_0_0_COACHFLEE_T = "Signal: kan flygte",
 	N1_0_0_COACHFLEE_L = "Stille indtil videre: den venter på et tjek i spillet.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Nyt efter en opdatering",
-	N0_24_0_NEWS_L = "Vises én gang efter opdateringen, i et roligt øjeblik.",
-	N0_24_0_NEWS_W = "Efter en opdatering fortæller et vindue, hvad der er ændret. Det åbner én gang, aldrig i kamp eller i en instans.",
-	N0_24_0_NEWS_1 = "Læs overblikket og klik på et punkt for at se mere.",
-	N0_24_0_NEWS_2 = "Åbn det igen med knappen Nyt på siden Info.",
-	N0_24_0_NEWS_3 = "Slå det fra med dets kontakt på siden Funktioner.",
-	N0_24_0_GROUPPLACE_T = "Gruppeafstand: vælg placering",
-	N0_24_0_GROUPPLACE_L = "Nu i ressourcebjælken, eller under rammen eller øverst til højre.",
-	N0_24_0_PLATESCALE_T = "Fri størrelse til navneplader",
-	N0_24_0_PLATESCALE_L = "Fra det halve til det dobbelte, på kortet Plateswarden.",
-	N0_24_0_LEVELS_T = "Fjenders niveau i farver som i WoW",
-	N0_24_0_LEVELS_L = "Grå, grøn, gul, orange, rød og øverst lilla.",
-
 } end)

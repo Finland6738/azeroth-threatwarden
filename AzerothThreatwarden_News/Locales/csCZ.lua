@@ -42,18 +42,4 @@ News.Register("csCZ", {
 	N1_0_0_COACHFLEE_T = "Signál: může utéct",
 	N1_0_0_COACHFLEE_L = "Zatím mlčí: čeká na ověření ve hře.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Novinky po aktualizaci",
-	N0_24_0_NEWS_L = "Ukáže se jednou po aktualizaci, v klidné chvíli.",
-	N0_24_0_NEWS_W = "Po aktualizaci ti okno řekne, co se změnilo. Otevře se jednou, nikdy v boji ani v instanci.",
-	N0_24_0_NEWS_1 = "Přečti si přehled a kliknutím na položku zobrazíš víc.",
-	N0_24_0_NEWS_2 = "Znovu ho otevřeš tlačítkem Novinky na stránce Informace.",
-	N0_24_0_NEWS_3 = "Vypneš ho přepínačem na stránce Funkce.",
-	N0_24_0_GROUPPLACE_T = "Vzdálenost družiny: vyberte místo",
-	N0_24_0_GROUPPLACE_L = "Teď v liště zdroje; nebo pod rámečkem, či vpravo nahoře.",
-	N0_24_0_PLATESCALE_T = "Volná velikost ukazatelů",
-	N0_24_0_PLATESCALE_L = "Od poloviny po dvojnásobek, v kartě Plateswarden.",
-	N0_24_0_LEVELS_T = "Úrovně nepřátel v barvě jako ve WoW",
-	N0_24_0_LEVELS_L = "Šedá, zelená, žlutá, oranžová, červená a nahoře fialová.",
-
 } end)

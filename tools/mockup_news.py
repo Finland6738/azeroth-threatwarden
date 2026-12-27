@@ -97,7 +97,8 @@ def card(body):
 
 
 def summary(release=0, word="skipped"):
-    """The summary of releases()[release]; `word`: "skipped" or "others" before the other versions of this opening, None for none."""
+    """The summary of releases()[release]; `word`: "skipped" or "others" before the other versions of this opening, None for none.
+    A version without pieces is never offered (Data/Offer.lua), so it is not among them."""
     k, rel = m(), releases()[release]
     rows = ""
     for item in rel["items"]:
@@ -110,9 +111,9 @@ def summary(release=0, word="skipped"):
                  f'<div style="font:400 14px/{k["lineL"]}px Outfit,sans-serif;color:var(--text-2);margin-top:{k["textGap"]}px">'
                  f'{esc(piece(rel, item, "L"))}</div></div>{arrow}</div>')
     more = ""
-    if word and len(releases()) > 1:
-        links = " · ".join(f'<span style="color:var(--accent-text)">{r["version"]}</span>'
-                           for i, r in enumerate(releases()) if i != release)
+    others = [r["version"] for i, r in enumerate(releases()) if i != release and r["items"]]
+    if word and others:
+        links = " · ".join(f'<span style="color:var(--accent-text)">{version}</span>' for version in others)
         more = (f'<div style="font:400 13px/{k["others"]}px Outfit,sans-serif;color:var(--text-2);margin-top:{k["othersGap"]}px">'
                 f'{esc(text("NEWS_" + word.upper()))} {links}</div>')
     head = (f'<div style="display:flex;justify-content:space-between;align-items:flex-start"><div>'
@@ -186,9 +187,14 @@ def full():
     return max(range(len(releases())), key=last_detail)
 
 
+def newest():
+    """The newest version that has pieces (1.1.0; 1.1.1 has none): the one an opening shows first."""
+    return next(i for i, r in enumerate(releases()) if r["items"])
+
+
 def older():
-    """An older version than the one on top, with a detail if one has it (0.24.0)."""
-    return max(range(1, len(releases())), key=last_detail)
+    """An older version than the newest one, with pieces, and with a detail if one has it (1.0.0, which has none)."""
+    return max((i for i, r in enumerate(releases()) if r["items"] and i > newest()), key=last_detail)
 
 
 NEWS_KINDS = [
@@ -201,7 +207,7 @@ NEWS_KINDS = [
     ("news-plain", lambda theme: middle(summary(plainest(), "others")), ["nebula"],
      f"A version with no details, 1.0.0: four pieces, no arrows in the rows, no dots, one tick to finish ({BUILT})",
      f"Una versione senza dettagli, la 1.0.0: quattro pezzi, nessuna freccia nelle righe, nessun punto, una spunta per finire ({COSTRUITA})"),
-    ("news-skipped", lambda theme: two(summary(0, "skipped"), summary(older(), "others")), ["nebula"],
+    ("news-skipped", lambda theme: two(summary(newest(), "skipped"), summary(older(), "others")), ["nebula"],
      f"Skipped versions: left, the newest with the line of the others; right, an older one after a click on it ({BUILT})",
      f"Versioni saltate: a sinistra la più nuova con la riga delle altre; a destra una più vecchia dopo un clic ({COSTRUITA})"),
     ("news-smallest", lambda theme: two(summary(full(), "others"), detail(1, full()), m()["minScale"]), ["nebula"],

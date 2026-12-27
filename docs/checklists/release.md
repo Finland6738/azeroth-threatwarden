@@ -2,7 +2,7 @@
 
 The last check before `v1.0.0` ([ADR 0014](../adr/0014-one-version-per-milestone-and-feature-switches.md) point 3,
 [SPEC-08 §10](../specs/SPEC-08-quality-probe-release.md#10-checklist-m8-e-checklist-di-rilascio-completa-m88),
-Italian). The owner runs it in WoW Forever **on `v1.1.0`** or a later fix of it (`v1.0.0` was released before this check, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)). It gathers everything: the package, the
+Italian). The owner runs it in WoW Forever **on `v1.1.1`** or a later fix of it (`v1.0.0` was released before this check, by the owner's decision of 2026-12-22, [SPEC-09 Q31](../specs/SPEC-09-risks-open-questions.md)). It gathers everything: the package, the
 saved data, the [probe](../spike/README.md), every checklist ([M1](M1.md) to [M25](M25.md) and the
 [ability table](abilities.md)), the twelve items of the Definition of Done, and it ends with the
 [go / no-go](#11-go--no-go-for-v100) of `v1.0.0`, which you plan after these tests
@@ -40,7 +40,7 @@ End with sections 5, 10 and 11. A group from the finder (M8) can be met in C.
   version; a party with a tank and a healer or damage dealer, a group from the finder, a dungeon with a boss, and a raid
   (ideally 40 players).
 - The **version under test**: the zip of the
-  [`v1.1.0` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0), or of a later fix of
+  [`v1.1.1` release](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.1), or of a later fix of
   it. It holds four folders: the addon and its three modules, *Plateswarden*, *Vigilwarden* and *News*. Every switch is on in it,
   `coachflee`, `timetopull` and `preaggro` too: do **not** edit `Features.lua`, and skip the steps of the older checklists
   that turn one of those three on in the installed copy.

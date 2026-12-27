@@ -5,8 +5,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-27
+
+### What you get
+
+**Version 1.1.1: the same addon as 1.1.0, tidied up inside.** There is no new function, nothing you can see changes, no function is turned
+on or off, and your settings and recordings stay as they are.
+
+- **The calculations behind the reports** are written in smaller pieces, easier to check and to correct. The reports, the timeline, Analytics and
+  the exports give the same results as before.
+- Everything else in this version is for the development only: the offline tests run on several cores, and the check workflows on GitHub are
+  removed.
+
+The *What's new* window has nothing to tell about `1.1.1`, so it does not open for it. If you come from a version before `1.1.0`, it still shows
+you the news you have missed. It keeps the three latest versions, so the entry of `0.24.0` left it.
+
+**Not verified in the game.** Nothing since `v0.23.1` has been tried in the real client, this version included: that the reports are
+the same was checked offline, with a simulated client. The in-game checks run on this version ([release checklist](docs/checklists/release.md)).
+The full long suite was not run for it, only the long tests of the memory.
+
 ### Changed
 
+- **The news of `1.1.1`** (`AzerothThreatwarden_News`): `Data/Releases.lua` holds 1.1.1 (no pieces, the first entry of this kind), 1.1.0 and
+  1.0.0; `## X-News-Latest` stays `1.1.0`, and the 25 language files no longer have the texts of 0.24.0. The made-up mistakes of
+  `tools/check_news.py` and the previews of the popup no longer need the newest version to have pieces. The previews of the popup and
+  of the *Info* page (the version) are redrawn.
 - **The offline tests run on several cores** ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)): `Tests/run_tests.py`
   gives each test file a process and a Lua state of its own, by default as many at a time as the cores less one, at a low priority
   (`--jobs N`; `--jobs 1` is the single process of before). The same tests with the same results and no limit changed: 16 minutes instead of 41

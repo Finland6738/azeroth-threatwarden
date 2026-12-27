@@ -42,18 +42,4 @@ News.Register("itIT", {
 	N1_0_0_COACHFLEE_T = "Segnale: potrebbe fuggire",
 	N1_0_0_COACHFLEE_L = "Per ora tace: aspetta una prova nel gioco.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Le novità, dopo un aggiornamento",
-	N0_24_0_NEWS_L = "Una volta dopo l'aggiornamento, in un momento tranquillo.",
-	N0_24_0_NEWS_W = "Dopo un aggiornamento una finestra ti dice che cosa è cambiato. Si apre una volta, mai in combattimento né in un'istanza.",
-	N0_24_0_NEWS_1 = "Leggi il riepilogo e clicca una novità per saperne di più.",
-	N0_24_0_NEWS_2 = "Riaprila con il pulsante Novità della pagina Info.",
-	N0_24_0_NEWS_3 = "Spegnila con il suo interruttore nella pagina Funzioni.",
-	N0_24_0_GROUPPLACE_T = "Distanza del gruppo: scegli dove",
-	N0_24_0_GROUPPLACE_L = "Ora nella barra delle risorse; o sotto, o in alto a destra.",
-	N0_24_0_PLATESCALE_T = "Grandezza libera per le targhe",
-	N0_24_0_PLATESCALE_L = "Da metà al doppio, nella card Plateswarden.",
-	N0_24_0_LEVELS_T = "Livelli dei mob colorati, come in WoW",
-	N0_24_0_LEVELS_L = "Grigio, verde, giallo, arancio, rosso e viola in cima.",
-
 } end)

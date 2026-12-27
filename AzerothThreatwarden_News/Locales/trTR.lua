@@ -42,18 +42,4 @@ News.Register("trTR", {
 	N1_0_0_COACHFLEE_T = "Sinyal: kaçabilir",
 	N1_0_0_COACHFLEE_L = "Şimdilik sessiz: oyunda bir kontrol bekliyor.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Güncellemeden sonra yenilikler",
-	N0_24_0_NEWS_L = "Güncellemeden sonra bir kez, sakin bir anda gösterilir.",
-	N0_24_0_NEWS_W = "Güncellemeden sonra bir pencere neyin değiştiğini söyler. Bir kez açılır, savaşta ya da zindanda asla açılmaz.",
-	N0_24_0_NEWS_1 = "Özeti oku ve daha fazlası için bir maddeye tıkla.",
-	N0_24_0_NEWS_2 = "Bilgi sayfasındaki Yenilikler düğmesiyle yeniden açabilirsin.",
-	N0_24_0_NEWS_3 = "Özellikler sayfasındaki anahtarıyla kapatabilirsin.",
-	N0_24_0_GROUPPLACE_T = "Grup mesafesi: yeri seçin",
-	N0_24_0_GROUPPLACE_L = "Artık kaynak çubuğunda; ya da altta ya da sağ üstte.",
-	N0_24_0_PLATESCALE_T = "Serbest isim çubuğu boyutu",
-	N0_24_0_PLATESCALE_L = "Yarıdan iki katına, Plateswarden kartında.",
-	N0_24_0_LEVELS_T = "Düşman seviyeleri WoW gibi renkli",
-	N0_24_0_LEVELS_L = "Gri, yeşil, sarı, turuncu, kırmızı ve en üstte mor.",
-
 } end)

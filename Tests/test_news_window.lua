@@ -320,7 +320,7 @@ describe("the passages of SPEC-13 §2.3", function()
 end)
 
 describe("the other versions (SPEC-13 §2.1)", function()
-	local function all(News) return { News.RELEASES[1], News.RELEASES[3], Sample(News) } end
+	local function all(News) return { News.RELEASES[2], News.RELEASES[3], Sample(News) } end   -- 1.1.1 has no pieces
 
 	it("has no line when this opening has one version", function()
 		local _, f = open()
@@ -334,7 +334,7 @@ describe("the other versions (SPEC-13 §2.1)", function()
 		local _, f = open(nil, true)
 		News.Show(list, true)
 		eq(f.summary.word:GetText(), News.L.NEWS_SKIPPED)
-		eq(f.summary.versions[1].label:GetText(), "0.24.0")
+		eq(f.summary.versions[1].label:GetText(), "1.0.0")
 		eq(f.summary.versions[2].label:GetText(), "0.23.0")
 		truthy(f.summary.dots[2]:IsShown())
 		eq(f.summary.dots[2]:GetText(), "·")
@@ -346,7 +346,7 @@ describe("the other versions (SPEC-13 §2.1)", function()
 		-- on an older version the word is *Other versions:* and the numbers are all the others, the newer ones too
 		eq(f.summary.word:GetText(), News.L.NEWS_OTHERS)
 		eq(f.summary.versions[1].label:GetText(), "1.1.0")
-		eq(f.summary.versions[2].label:GetText(), "0.24.0")
+		eq(f.summary.versions[2].label:GetText(), "1.0.0")
 		f.summary.versions[1]:Click()
 		eq(News.state.at, 1)
 		eq(f.summary.word:GetText(), News.L.NEWS_SKIPPED, "back on the newest, as it opened")
@@ -365,7 +365,7 @@ describe("the other versions (SPEC-13 §2.1)", function()
 		eq(#News.state.details, 1, "1.1.0 has one detail")
 		f.summary.rows[1]:Click()
 		eq(News.state.at, 1)
-		f.next:Click()   -- the tick: it ends, it does not go to 0.24.0
+		f.next:Click()   -- the tick: it ends, it does not go to 1.0.0
 		falsy(shown(f))
 		News.Show(all(News), true)
 		eq(News.state.at, 1, "opened again on the newest")
@@ -377,11 +377,11 @@ describe("the other versions (SPEC-13 §2.1)", function()
 		texts(News, { long })
 		News.Strings("enUS")["N8_0_0_P1_W"] = ("a long text "):rep(50)
 		Mock.wrapText = true
-		News.Show({ long, News.RELEASES[1] }, true)
+		News.Show({ long, News.RELEASES[2] }, true)
 		local f = News.frame
 		truthy(News.state.need > 520, "the detail asks for more than the lowest window: " .. News.state.need)
 		eq(f:GetHeight(), math.min(News.state.need, 600))
-		News.Show({ News.RELEASES[1], long }, true)   -- the version on screen has the short pages
+		News.Show({ News.RELEASES[2], long }, true)   -- the version on screen has the short pages
 		eq(News.frame:GetHeight(), 520)
 		Mock.wrapText = false
 	end)
@@ -405,8 +405,8 @@ describe("a version without details (SPEC-13 §2.1)", function()
 
 	it("is the shape of 1.0.0 of the real data: four pieces, none clicks", function()
 		local News = Folder()
-		eq(News.RELEASES[2].version, "1.0.0")
-		News.Show({ News.RELEASES[2] }, false)
+		eq(News.RELEASES[3].version, "1.0.0")
+		News.Show({ News.RELEASES[3] }, false)
 		local f = News.frame
 		for i = 1, 4 do falsy(f.summary.rows[i]:IsMouseEnabled()) end
 		for _, dot in ipairs(f.dots) do falsy(dot:IsShown()) end
@@ -524,14 +524,19 @@ describe("the 25 languages inside the window (SPEC-13 §5.2)", function()
 		eq(#codes, 25)
 		Mock.wrapText, Mock.realWidths = true, true
 		local widest = 0
+		local list = {}   -- the versions that a window can show
+		for _, r in ipairs(News.RELEASES) do
+			if #r.items > 0 then list[#list + 1] = r end
+		end
+		truthy(#list > 0)
 		for _, code in ipairs(codes) do
 			inLanguage(News, code)
-			News.Show({ News.RELEASES[1], News.RELEASES[2], News.RELEASES[3] }, true)
+			News.Show(list, true)
 			local f = News.frame
 			local function lines(fs, height) return math.floor(fs:GetStringHeight() / height + 0.5) end
-			for index = 1, 3 do
-				News.Show({ News.RELEASES[1], News.RELEASES[2], News.RELEASES[3] }, true)
-				local r = News.RELEASES[index]
+			for index = 1, #list do
+				News.Show(list, true)
+				local r = list[index]
 				-- the summary of this version is the one on screen after a click on its number
 				if index > 1 then f.summary.versions[index - 1]:Click() end
 				truthy(News.state.need <= M.maxHeight, ("%s %s needs %d points"):format(code, r.version, News.state.need))
@@ -550,7 +555,7 @@ describe("the 25 languages inside the window (SPEC-13 §5.2)", function()
 							truthy(lines(d.steps[n].text, M.lineS) <= 2, code .. " " .. item.id .. " step " .. n)
 						end
 						truthy(d.button:GetWidth() <= M.width - 2 * M.pad, code .. " the button")
-						News.Show({ News.RELEASES[1], News.RELEASES[2], News.RELEASES[3] }, true)
+						News.Show(list, true)
 						if index > 1 then f.summary.versions[index - 1]:Click() end
 					end
 				end
@@ -648,10 +653,10 @@ end)
 describe("the view the core opens (SPEC-13 §6.3)", function()
 	it("answers true only once the window is on the screen, and nothing for a version that has nothing to show", function()
 		local News = Folder()
-		eq(News.view.Open({ running = "1.1.0", seen = "0.23.0", byHand = false }), true)
+		eq(News.view.Open({ running = "1.1.1", seen = "0.23.0", byHand = false }), true)
 		truthy(shown(News.frame))
 		News.frame:Hide()
-		eq(News.view.Open({ running = "1.1.0", seen = "1.1.0", byHand = false }), false)
+		eq(News.view.Open({ running = "1.1.1", seen = "1.1.0", byHand = false }), false)
 		falsy(shown(News.frame))
 		eq(News.Show({}, false), false)
 		eq(News.Show(nil, false), false)
@@ -659,12 +664,12 @@ describe("the view the core opens (SPEC-13 §6.3)", function()
 
 	it("offers the versions the core asked for: skipped ones when it opened by itself after a version seen", function()
 		local News = Folder()
-		News.view.Open({ running = "1.1.0", seen = "0.22.0", byHand = false })
+		News.view.Open({ running = "1.1.1", seen = "0.22.0", byHand = false })
 		eq(News.state.list[1].version, "1.1.0")
-		eq(#News.state.list, 3)
+		eq(#News.state.list, 2)
 		truthy(News.state.skipped)
 		eq(News.frame.summary.word:GetText(), News.L.NEWS_SKIPPED)
-		News.view.Open({ running = "1.1.0", seen = "", byHand = false })
+		News.view.Open({ running = "1.1.1", seen = "", byHand = false })
 		falsy(News.state.skipped)
 		eq(News.frame.summary.word:GetText(), News.L.NEWS_OTHERS)
 	end)

@@ -42,18 +42,4 @@ News.Register("plPL", {
 	N1_0_0_COACHFLEE_T = "Sygnał: może uciec",
 	N1_0_0_COACHFLEE_L = "Na razie milczy: czeka na sprawdzenie w grze.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Nowości po aktualizacji",
-	N0_24_0_NEWS_L = "Pokazywane raz po aktualizacji, w spokojnej chwili.",
-	N0_24_0_NEWS_W = "Po aktualizacji okno mówi, co się zmieniło. Otwiera się raz, nigdy w walce ani w instancji.",
-	N0_24_0_NEWS_1 = "Przeczytaj podsumowanie i kliknij pozycję, by zobaczyć więcej.",
-	N0_24_0_NEWS_2 = "Otwórz je znów przyciskiem Nowości na stronie Info.",
-	N0_24_0_NEWS_3 = "Wyłącz je przełącznikiem na stronie Funkcje.",
-	N0_24_0_GROUPPLACE_T = "Odległość grupy: wybierz miejsce",
-	N0_24_0_GROUPPLACE_L = "Teraz w pasku zasobu; albo pod ramką, albo u góry po prawej.",
-	N0_24_0_PLATESCALE_T = "Dowolny rozmiar pasków",
-	N0_24_0_PLATESCALE_L = "Od połowy do dwukrotności, na karcie Plateswarden.",
-	N0_24_0_LEVELS_T = "Poziomy wrogów w kolorach jak w WoW",
-	N0_24_0_LEVELS_L = "Szary, zielony, żółty, pomarańczowy, czerwony i na szczycie fiolet.",
-
 } end)

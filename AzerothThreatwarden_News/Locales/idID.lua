@@ -42,18 +42,4 @@ News.Register("idID", {
 	N1_0_0_COACHFLEE_T = "Sinyal: mungkin kabur",
 	N1_0_0_COACHFLEE_L = "Diam untuk sekarang: menunggu pemeriksaan di dalam game.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Yang baru setelah pembaruan",
-	N0_24_0_NEWS_L = "Muncul sekali setelah pembaruan, di saat yang tenang.",
-	N0_24_0_NEWS_W = "Setelah pembaruan, sebuah jendela memberi tahu apa yang berubah. Jendela ini terbuka sekali, tidak pernah saat bertarung atau di instance.",
-	N0_24_0_NEWS_1 = "Baca ringkasannya dan klik satu butir untuk melihat lebih lanjut.",
-	N0_24_0_NEWS_2 = "Buka lagi dengan tombol Yang baru di halaman Info.",
-	N0_24_0_NEWS_3 = "Matikan dengan sakelarnya di halaman Fitur.",
-	N0_24_0_GROUPPLACE_T = "Jarak grup: pilih tempatnya",
-	N0_24_0_GROUPPLACE_L = "Kini di bilah sumber daya; atau di bawah, atau kanan atas.",
-	N0_24_0_PLATESCALE_T = "Ukuran bebas papan nama",
-	N0_24_0_PLATESCALE_L = "Dari setengah hingga dua kali lipat, di kartu Plateswarden.",
-	N0_24_0_LEVELS_T = "Level musuh berwarna seperti di WoW",
-	N0_24_0_LEVELS_L = "Abu-abu, hijau, kuning, oranye, merah, dan ungu di puncak.",
-
 } end)

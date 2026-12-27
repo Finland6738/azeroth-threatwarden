@@ -42,18 +42,4 @@ News.Register("huHU", {
 	N1_0_0_COACHFLEE_T = "Jelzés: elfuthat",
 	N1_0_0_COACHFLEE_L = "Egyelőre hallgat: játékbeli ellenőrzésre vár.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Újdonságok frissítés után",
-	N0_24_0_NEWS_L = "Frissítés után egyszer jelenik meg, egy nyugodt pillanatban.",
-	N0_24_0_NEWS_W = "Frissítés után egy ablak megmondja, mi változott. Egyszer nyílik meg, soha harc közben vagy példányban.",
-	N0_24_0_NEWS_1 = "Olvasd el az összefoglalót, és kattints egy elemre a részletekért.",
-	N0_24_0_NEWS_2 = "Újra megnyithatod a(z) Info oldal Újdonságok gombjával.",
-	N0_24_0_NEWS_3 = "A(z) Funkciók oldalon a kapcsolójával kikapcsolhatod.",
-	N0_24_0_GROUPPLACE_T = "Csapat távolsága: válassz helyet",
-	N0_24_0_GROUPPLACE_L = "Mostantól az erőforrássávban; vagy alatta, vagy jobbra fent.",
-	N0_24_0_PLATESCALE_T = "Szabad méret a névtábláknak",
-	N0_24_0_PLATESCALE_L = "Féltől a duplájáig, a Plateswarden kártyán.",
-	N0_24_0_LEVELS_T = "Ellenségek szintje színesen, mint a WoW-ban",
-	N0_24_0_LEVELS_L = "Szürke, zöld, sárga, narancs, piros és legfelül lila.",
-
 } end)

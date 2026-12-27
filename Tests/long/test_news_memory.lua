@@ -24,11 +24,11 @@ describe("the memory of the What's new folder (SPEC-13 §7)", function()
 		truthy(C_AddOns.LoadAddOn(MODULE))
 		local News = Mock.moduleNs[MODULE]
 		local files = T.memoryKB() - before
-		truthy(News.Show({ News.RELEASES[1], News.RELEASES[2], News.RELEASES[3] }, true))
+		truthy(News.Show({ News.RELEASES[2], News.RELEASES[3] }, true))
 		Mock.Advance(1, 0.05)
 		local f = News.frame
 		for page = 1, #News.state.details do f.next:Click() end
-		News.Show({ News.RELEASES[3] }, false)   -- 0.24.0, whose first piece has a detail page too (as 1.1.0; 1.0.0 has none)
+		News.Show({ News.RELEASES[2] }, false)   -- 1.1.0, whose first piece has a detail page (1.0.0 has none, 1.1.1 no pieces)
 		f.summary.rows[1]:Click()
 		collectgarbage("collect")
 		collectgarbage("collect")
@@ -37,7 +37,7 @@ describe("the memory of the What's new folder (SPEC-13 §7)", function()
 			:format(files, window, LIMIT_KB))
 		-- another language: only English and that one are built, then the others are let go
 		ns.Locale.Active = function() return "elGR" end
-		News.Show({ News.RELEASES[3] }, false)
+		News.Show({ News.RELEASES[2] }, false)
 		News.Release()
 		collectgarbage("collect")
 		collectgarbage("collect")

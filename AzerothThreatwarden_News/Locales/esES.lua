@@ -42,18 +42,4 @@ News.Register("esES", {
 	N1_0_0_COACHFLEE_T = "Señal: puede huir",
 	N1_0_0_COACHFLEE_L = "Callada por ahora: espera una prueba en el juego.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Novedades tras una actualización",
-	N0_24_0_NEWS_L = "Se muestra una vez tras actualizar, en un momento tranquilo.",
-	N0_24_0_NEWS_W = "Tras una actualización, una ventana te cuenta qué ha cambiado. Se abre una vez, nunca en combate ni en una instancia.",
-	N0_24_0_NEWS_1 = "Lee el resumen y haz clic en un punto para ver más.",
-	N0_24_0_NEWS_2 = "Ábrela de nuevo con el botón Novedades de la página Info.",
-	N0_24_0_NEWS_3 = "Desactívala con su interruptor en la página Funciones.",
-	N0_24_0_GROUPPLACE_T = "Distancia del grupo: elige el sitio",
-	N0_24_0_GROUPPLACE_L = "Ahora en la barra de recursos; o debajo, o arriba a la derecha.",
-	N0_24_0_PLATESCALE_T = "Tamaño libre de las placas",
-	N0_24_0_PLATESCALE_L = "De la mitad al doble, en la tarjeta Plateswarden.",
-	N0_24_0_LEVELS_T = "Niveles de enemigos en color, como en WoW",
-	N0_24_0_LEVELS_L = "Gris, verde, amarillo, naranja, rojo y morado arriba.",
-
 } end)

@@ -42,18 +42,4 @@ News.Register("svSE", {
 	N1_0_0_COACHFLEE_T = "Signal: kan fly",
 	N1_0_0_COACHFLEE_L = "Tyst tills vidare: den väntar på en kontroll i spelet.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Nyheter efter en uppdatering",
-	N0_24_0_NEWS_L = "Visas en gång efter uppdateringen, i ett lugnt ögonblick.",
-	N0_24_0_NEWS_W = "Efter en uppdatering berättar ett fönster vad som ändrats. Det öppnas en gång, aldrig i strid eller i en instans.",
-	N0_24_0_NEWS_1 = "Läs översikten och klicka på en punkt för mer.",
-	N0_24_0_NEWS_2 = "Öppna det igen med knappen Nyheter på sidan Info.",
-	N0_24_0_NEWS_3 = "Stäng av det med dess reglage på sidan Funktioner.",
-	N0_24_0_GROUPPLACE_T = "Gruppavstånd: välj plats",
-	N0_24_0_GROUPPLACE_L = "Nu i resursfältet; eller under ramen eller uppe till höger.",
-	N0_24_0_PLATESCALE_T = "Fri storlek på namnplattor",
-	N0_24_0_PLATESCALE_L = "Från hälften till dubbelt, på kortet Plateswarden.",
-	N0_24_0_LEVELS_T = "Fiendernas nivåer i färg som i WoW",
-	N0_24_0_LEVELS_L = "Grått, grönt, gult, orange, rött och överst lila.",
-
 } end)

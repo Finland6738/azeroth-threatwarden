@@ -42,18 +42,4 @@ News.Register("fiFI", {
 	N1_0_0_COACHFLEE_T = "Signaali: voi paeta",
 	N1_0_0_COACHFLEE_L = "Toistaiseksi hiljaa: odottaa tarkistusta pelissä.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Uutuudet päivityksen jälkeen",
-	N0_24_0_NEWS_L = "Näytetään kerran päivityksen jälkeen, rauhallisella hetkellä.",
-	N0_24_0_NEWS_W = "Päivityksen jälkeen ikkuna kertoo, mikä muuttui. Se avautuu kerran, ei koskaan taistelussa eikä instanssissa.",
-	N0_24_0_NEWS_1 = "Lue yhteenveto ja napsauta kohtaa nähdäksesi lisää.",
-	N0_24_0_NEWS_2 = "Avaa se uudelleen Tietoja-sivun Uutuudet-painikkeella.",
-	N0_24_0_NEWS_3 = "Sammuta se Toiminnot-sivun kytkimellä.",
-	N0_24_0_GROUPPLACE_T = "Ryhmän etäisyys: valitse paikka",
-	N0_24_0_GROUPPLACE_L = "Nyt resurssipalkissa; tai alla tai oikealla ylhäällä.",
-	N0_24_0_PLATESCALE_T = "Nimikilpien vapaa koko",
-	N0_24_0_PLATESCALE_L = "Puolesta kaksinkertaiseen, Plateswarden-kortissa.",
-	N0_24_0_LEVELS_T = "Vihollisten tasot väreinä kuten WoWissa",
-	N0_24_0_LEVELS_L = "Harmaa, vihreä, keltainen, oranssi, punainen ja ylimpänä violetti.",
-
 } end)

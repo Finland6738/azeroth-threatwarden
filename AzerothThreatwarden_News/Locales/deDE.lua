@@ -42,18 +42,4 @@ News.Register("deDE", {
 	N1_0_0_COACHFLEE_T = "Signal: könnte fliehen",
 	N1_0_0_COACHFLEE_L = "Vorerst still: Es wartet auf eine Prüfung im Spiel.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Neuigkeiten nach einem Update",
-	N0_24_0_NEWS_L = "Einmal nach dem Update, in einem ruhigen Moment.",
-	N0_24_0_NEWS_W = "Nach einem Update zeigt dir ein Fenster, was sich geändert hat. Es öffnet sich einmal, nie im Kampf und nie in einer Instanz.",
-	N0_24_0_NEWS_1 = "Lies die Übersicht und klicke auf einen Punkt für mehr.",
-	N0_24_0_NEWS_2 = "Öffne es wieder mit der Schaltfläche Neuigkeiten auf der Seite Info.",
-	N0_24_0_NEWS_3 = "Schalte es mit seinem Schalter auf der Seite Funktionen aus.",
-	N0_24_0_GROUPPLACE_T = "Gruppenentfernung: Ort wählbar",
-	N0_24_0_GROUPPLACE_L = "Jetzt in der Ressourcenleiste; oder darunter oder oben rechts.",
-	N0_24_0_PLATESCALE_T = "Freie Größe der Namensplaketten",
-	N0_24_0_PLATESCALE_L = "Von halb bis doppelt, auf der Karte Plateswarden.",
-	N0_24_0_LEVELS_T = "Gegnerstufen in Farbe wie in WoW",
-	N0_24_0_LEVELS_L = "Grau, Grün, Gelb, Orange, Rot und ganz oben Lila.",
-
 } end)

@@ -42,18 +42,4 @@ News.Register("roRO", {
 	N1_0_0_COACHFLEE_T = "Semnal: poate fugi",
 	N1_0_0_COACHFLEE_L = "Tace deocamdată: așteaptă o verificare în joc.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Noutăți după o actualizare",
-	N0_24_0_NEWS_L = "Se arată o dată după actualizare, într-un moment liniștit.",
-	N0_24_0_NEWS_W = "După o actualizare, o fereastră îți spune ce s-a schimbat. Se deschide o dată, niciodată în luptă sau într-o instanță.",
-	N0_24_0_NEWS_1 = "Citește rezumatul și apasă pe un element ca să vezi mai mult.",
-	N0_24_0_NEWS_2 = "O deschizi din nou cu butonul Noutăți de pe pagina Info.",
-	N0_24_0_NEWS_3 = "O oprești cu comutatorul ei de pe pagina Funcții.",
-	N0_24_0_GROUPPLACE_T = "Distanța grupului: alege locul",
-	N0_24_0_GROUPPLACE_L = "Acum în bara de resurse; sau dedesubt, sau sus în dreapta.",
-	N0_24_0_PLATESCALE_T = "Mărime liberă a barelor",
-	N0_24_0_PLATESCALE_L = "De la jumătate la dublu, în cardul Plateswarden.",
-	N0_24_0_LEVELS_T = "Nivelurile inamicilor în culori, ca în WoW",
-	N0_24_0_LEVELS_L = "Gri, verde, galben, portocaliu, roșu și violet în vârf.",
-
 } end)

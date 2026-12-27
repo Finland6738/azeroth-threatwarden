@@ -41,18 +41,4 @@ News.Register("enUS", {
 	N1_0_0_COACHFLEE_T = "Signal: may flee",
 	N1_0_0_COACHFLEE_L = "Quiet for now: it waits for a check in the game.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "What's new, after an update",
-	N0_24_0_NEWS_L = "Shown once after an update, in a quiet moment.",
-	N0_24_0_NEWS_W = "After an update a window tells you what changed. It opens once, never in a fight or in an instance.",
-	N0_24_0_NEWS_1 = "Read the summary and click a piece to see more.",
-	N0_24_0_NEWS_2 = "Open it again with the What's new button on the Info page.",
-	N0_24_0_NEWS_3 = "Turn it off with its switch on the Features page.",
-	N0_24_0_GROUPPLACE_T = "Group distance: choose the place",
-	N0_24_0_GROUPPLACE_L = "Now in the power bar; or below, or top right.",
-	N0_24_0_PLATESCALE_T = "A free size for the nameplates",
-	N0_24_0_PLATESCALE_L = "From half to double, in the Plateswarden card.",
-	N0_24_0_LEVELS_T = "Mob levels in colour, as in WoW",
-	N0_24_0_LEVELS_L = "Grey, green, yellow, orange, red and purple on top.",
-
 } end)

@@ -361,8 +361,11 @@ def _mutations():
     def release(version, *ids):
         return {"version": version, "items": [{"id": i, "icon": "bell", "steps": 0, "open": None} for i in ids]}
 
+    def told(d):
+        return next(r for r in d.releases if r["items"])   # the newest version may have no pieces
+
     def first_item(d):
-        return d.releases[0]["items"][0]
+        return told(d)["items"][0]
 
     def detail(d):
         return next(i for r in d.releases for i in r["items"] if i["steps"])
@@ -392,8 +395,7 @@ def _mutations():
         del d.files[code]["strings"][key]
 
     def key(d, suffix):
-        r = d.releases[0]
-        return key_of(r["version"], r["items"][0]["id"], suffix)
+        return key_of(told(d)["version"], first_item(d)["id"], suffix)
 
     def put(d, *changes):
         for fn in changes:
@@ -416,9 +418,8 @@ def _mutations():
         ("four versions", lambda d: append_release(d, release("0.22.0", "A")), "at most 3 are kept"),
         ("the same version twice", lambda d: d.releases.__setitem__(1, release(d.releases[0]["version"], "A")), "is there twice"),
         ("the newest not first", swap, "the newest goes first"),
-        ("five pieces", lambda d: d.releases[1]["items"].append({"id": "FIFTH", "icon": "bell", "steps": 0, "open": None}),
-         "at most 4"),
-        ("the same id twice", lambda d: d.releases[1]["items"].append(dict(d.releases[1]["items"][0])), "the id is there twice"),
+        ("five pieces", lambda d: told(d).__setitem__("items", release("0.1.0", "A", "B", "C", "D", "E")["items"]), "at most 4"),
+        ("the same id twice", lambda d: told(d)["items"].append(dict(first_item(d))), "the id is there twice"),
         ("an icon that is not in the sheet", lambda d: first_item(d).__setitem__("icon", "dragon-egg"), "not in the icon sheet"),
         ("a detail of one step", lambda d: first_item(d).__setitem__("steps", 1), "two or three steps"),
         ("a button without a detail", lambda d: plain(d).__setitem__("open", "features"), "only a detail has a button"),

@@ -42,18 +42,4 @@ News.Register("frFR", {
 	N1_0_0_COACHFLEE_T = "Signal : peut fuir",
 	N1_0_0_COACHFLEE_L = "Silencieux pour l'instant : il attend une vérification en jeu.",
 
-	-- 0.24.0
-	N0_24_0_NEWS_T = "Nouveautés après une mise à jour",
-	N0_24_0_NEWS_L = "Montrées une fois après la mise à jour, à un moment calme.",
-	N0_24_0_NEWS_W = "Après une mise à jour, une fenêtre te dit ce qui a changé. Elle s'ouvre une fois, jamais en combat ni en instance.",
-	N0_24_0_NEWS_1 = "Lis le résumé et clique sur un point pour en savoir plus.",
-	N0_24_0_NEWS_2 = "Rouvre-la avec le bouton Nouveautés de la page Infos.",
-	N0_24_0_NEWS_3 = "Désactive-la avec son interrupteur dans la page Fonctions.",
-	N0_24_0_GROUPPLACE_T = "Distance du groupe : choisissez où",
-	N0_24_0_GROUPPLACE_L = "Maintenant dans la barre de ressource, ou dessous, ou en haut à droite.",
-	N0_24_0_PLATESCALE_T = "Taille libre des barres de nom",
-	N0_24_0_PLATESCALE_L = "De la moitié au double, dans la carte Plateswarden.",
-	N0_24_0_LEVELS_T = "Niveaux des ennemis en couleur, comme dans WoW",
-	N0_24_0_LEVELS_L = "Gris, vert, jaune, orange, rouge et violet au sommet.",
-
 } end)
