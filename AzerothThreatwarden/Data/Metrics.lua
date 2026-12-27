@@ -62,34 +62,15 @@ end
 
 local function noop() end
 
-local I = Report.Intervals
-
-local function percent(part, total) return floor(part * 100 / total + 0.5) end
+local I, Shared = Report.Intervals, Report.Shared
+local cell, missing, percent = Shared.cell, Shared.missing, Shared.percent
 
 -- part / total is under limit % (exact, not rounded: 49.6 % is under 50 %).
 local function under(part, total, limit) return part * 100 < limit * total end
 
-local function tick(list, i)
-	local v = type(list) == "table" and list[i]
-	if type(v) == "number" and v == v and v >= 0 then return v end
-	return 0
-end
-
 local function copy(t)
 	local out = {}
 	for k, v in pairs(t) do out[k] = v end
-	return out
-end
-
-local function cell(key, category, value, extra)
-	local out = { key = key, category = category, status = "ok", value = value }
-	if extra then for k, v in pairs(extra) do out[k] = v end end
-	return out
-end
-
-local function missing(key, status, reason, extra)
-	local out = { key = key, category = "unknown", status = status, reason = reason }
-	if extra then for k, v in pairs(extra) do out[k] = v end end
 	return out
 end
 
@@ -148,20 +129,17 @@ end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- The metrics (§1.2–§1.7)
+--
+-- Metrics.Compute fills one table, `x`, which every piece below reads: { s, d, step, report, lossAcc, sunits, rec, acc,
+-- metrics } and what each piece says it adds.
 ---------------------------------------------------------------------------------------------------------------------
--- The metrics of `s` from its decoded rows and events `d`. `step` (may be nil) is called once per event and row of
--- every pass, so the work can be cut into slices; the result is the same either way. Nothing of `s` or `d` changes.
-function Metrics.Compute(s, d, step)
-	step = step or noop
-	-- with the `aggrolost` switch the report's walk also keeps what the losses need (SPEC-05 §11.12)
-	local AggroLoss = ns.AggroLoss
-	local lossHooks = AggroLoss and AggroLoss.On() and AggroLoss.Hooks() or nil
-	local report, lossAcc = Report.Compute(s, d, step, lossHooks)
-	local sunits = s.units
-
-	-- The report's pass over the events, with the hooks of the metrics.
+-- The hooks of the metrics on the report's pass over the events. Adds wd, dd (the intervals in Warning or Danger, and in
+-- Danger), watch, changes (crossings and changes of holder), pending (event -> its change), holders (the counts).
+local function walkHooks(x)
 	local wd, dd, watch, changes, pending = {}, {}, {}, {}, {}
 	local holders = { total = 0, tankToTank = 0, toOther = 0, backToTank = 0, other = 0, targets = 0 }
+	x.wd, x.dd, x.watch, x.changes, x.pending, x.holders = wd, dd, watch, changes, pending, holders
+	local sunits = x.sunits
 	local seq = 0
 	local function change(kind, t, e)
 		seq = seq + 1
@@ -169,7 +147,7 @@ function Metrics.Compute(s, d, step)
 		changes[seq] = c
 		pending[e] = c
 	end
-	local acc = Report.Walk(s, d, step, {
+	return {
 		state = function(_, _, state, from, to)
 			if state == "W" or state == "D" then wd[#wd + 1] = { from, to } end
 			if state == "D" then dd[#dd + 1] = { from, to } end
@@ -187,17 +165,19 @@ function Metrics.Compute(s, d, step)
 			else holders.other = holders.other + 1 end
 			change("holder", t, e)
 		end,
-	})
+	}
+end
 
-	-- A short pass of its own over the events: the pull of every change and the mode bands (the outcome, SPEC-05 §4.6).
-	local last = report.dur
-	local rec = type(s.rec) == "table" and s.rec or {}
+-- A short pass of its own over the events: the pull of every change, and the mode bands (the outcome, SPEC-05 §4.6),
+-- returned.
+local function modeBands(x)
+	local pending, step, start = x.pending, x.step, x.rec.mode
 	local pull, inFight = 0, false
-	local modes, mode, modeFrom, modeReason = {}, VALID_MODE[rec.mode] and rec.mode or nil, 0, nil
+	local modes, mode, modeFrom, modeReason = {}, VALID_MODE[start] and start or nil, 0, nil
 	local function closeMode(t)
 		if mode and t > modeFrom then modes[#modes + 1] = { modeFrom, t, mode } end
 	end
-	for _, e in ipairs(d.events) do
+	for _, e in ipairs(x.d.events) do
 		local k = e.k
 		if k == "C" then
 			if not inFight then inFight, pull = true, pull + 1 end
@@ -217,12 +197,17 @@ function Metrics.Compute(s, d, step)
 		if c then c.pull = pull end
 		step()
 	end
-	closeMode(last)
+	closeMode(x.report.dur)
+	return modes
+end
 
-	-- The rows: what was readable, and the highest percentage of a unit not holding the enemy (codes 0 and 1).
+-- The rows: what was readable (returned: values, states). Adds nh, the readings of units not holding the enemy (codes 0
+-- and 1), and the highest of them: best, bestT, bestU, bestM (percentage, time, unit, mob).
+local function readRows(x)
 	local hasNum, hasState, nh = false, false, 0
 	local best, bestT, bestU, bestM
 	local NUMBERED = Session.NUMBERED
+	local d, sunits, step = x.d, x.sunits, x.step
 	local du, ds, dp, dt, dm = d.u, d.s, d.p, d.t, d.m
 	for i = 1, d.n do
 		local u, code = du[i], ds[i]
@@ -240,138 +225,230 @@ function Metrics.Compute(s, d, step)
 		end
 		step()
 	end
+	x.nh, x.best, x.bestT, x.bestU, x.bestM = nh, best, bestT, bestU, bestM
+	return hasNum, hasState
+end
 
-	-- The outcome: from the rows, mixed when the readable mode changes during combat (as the timeline).
-	local outcome
-	if hasNum and not hasState then outcome = "values"
-	elseif hasState and not hasNum then outcome = "state"
-	elseif not hasNum and not hasState then outcome = "none"
-	else outcome = "mixed" end
-	if outcome == "values" or outcome == "state" then
-		local seen = false
-		for _, band in ipairs(modes) do
-			for _, p in ipairs(acc.combat) do
-				if band[2] > p[1] and band[1] < p[2] then
-					if band[3] == outcome then
-						seen = true
-					elseif seen or band[3] ~= "none" then
-						outcome = "mixed"
-					end
-				end
-			end
-		end
-	end
+-- A copy of the intervals of `list`, joined to those of `out`.
+local function spans(list, out)
+	for _, p in ipairs(list) do out[#out + 1] = { p[1], p[2] } end
+	return out
+end
 
-	-- The bases (§1.2): combat, monitored, the enemy's unknown time, known time, coverage, valid samples.
-	local combatList = {}
-	for _, p in ipairs(acc.combat) do combatList[#combatList + 1] = { p[1], p[2] } end
-	local combat = I.length(I.merge(combatList))
-	local watched = {}
-	for _, w in ipairs(watch) do watched[#watched + 1] = { w[1], w[2] } end
-	watched = I.merge(watched)
-	local holes = {}
-	for _, h in ipairs(acc.none) do holes[#holes + 1] = { h[1], h[2] } end
-	for _, h in ipairs(acc.gaps) do holes[#holes + 1] = { h[1], h[2] } end
-	local unknownMob = I.length(I.intersect(watched, I.merge(holes)))
+-- The bases (§1.2). Adds combat, unknownMob (the enemy's unknown time), known (its known time), coverage, V and S (samples
+-- with a value, with a state), N (all the samples), valid.
+local function measureBases(x)
+	local acc = x.acc
+	local combat = I.length(I.merge(spans(acc.combat, {})))
+	local watched = I.merge(spans(x.watch, {}))
+	local unknownMob = I.length(I.intersect(watched, I.merge(spans(acc.gaps, spans(acc.none, {})))))
 	local known = I.length(watched) - unknownMob
-	local coverage = combat > 0 and percent(known, combat) or nil
+	x.combat, x.unknownMob, x.known = combat, unknownMob, known
+	x.coverage = combat > 0 and percent(known, combat) or nil
 
-	local q = type(s.q) == "table" and s.q or {}
-	local V, S, X = 0, 0, 0
-	for i = 1, #sunits do V, S, X = V + tick(q.v, i), S + tick(q.s, i), X + tick(q.x, i) end
+	local V, S, X = Shared.samples(x.s, 1, #x.sunits)
 	local N = V + S + X
-	local valid = N > 0 and { state = percent(V + S, N), values = percent(V, N) } or nil
+	x.V, x.S, x.N = V, S, N
+	x.valid = N > 0 and { state = percent(V + S, N), values = percent(V, N) } or nil
+end
 
-	local readable = report.readable
-	local rows = report.rows
-	local prevailing = rows.tanks.reason or "other"
-	local interrupted = s.state == "interrupted"
-	local eventsCut = acc.eventsCut == true
-	local sessionLower = unknownMob > 0 or eventsCut
-	local function lowerBy(extra)
-		local by = {}
-		if unknownMob > 0 then by.unknown = true end
-		if eventsCut then by.events = true end
-		if extra then for k in pairs(extra) do by[k] = true end end
-		return next(by) and by or nil
-	end
-
-	-- §1.3 points 1 and 3 for a metric of the session: nil when it may be computed, else its cell.
-	local function gate(key, base)
-		local extra = { basis = nil, valid = valid and valid[base] or nil, coverage = coverage }
-		if base == "values" then
-			if not readable.values then
-				return missing(key, "na", readable.state and "state-only" or prevailing, extra)
+-- The cells of unit `index` from the report's `cells`: those of the threat only over enough valid samples (ANA-02).
+local function unitCells(x, index, cells)
+	local qv, qs, qx = Shared.samples(x.s, index, index)
+	local total = qv + qs + qx
+	local out = {}
+	for _, key in ipairs(Metrics.UNIT_CELLS) do
+		local c = copy(cells[key])
+		local base = Metrics.BASE[key]
+		if base and c.status == "ok" then
+			local part = base == "values" and qv or qv + qs
+			local pct = total > 0 and percent(part, total) or nil
+			c.valid = pct
+			if total == 0 then c = missing(key, "insufficient", "no-ticks")
+			elseif under(part, total, Metrics.MIN_VALID) then
+				c = missing(key, "insufficient", "low-valid", { valid = pct })
 			end
-		elseif not readable.any then
-			return missing(key, "na", prevailing, extra)
 		end
-		if N == 0 then return missing(key, "insufficient", "no-ticks", extra) end
-		if under(base == "values" and V or V + S, N, Metrics.MIN_VALID) then
-			return missing(key, "insufficient", "low-valid", extra)
-		end
-		if combat == 0 or under(known, combat, Metrics.MIN_COVERAGE) then
-			return missing(key, "insufficient", "little-monitored", extra)
-		end
-		return nil
+		out[key] = c
 	end
-	local function withBase(c, base)
-		c.valid, c.coverage = valid and valid[base] or nil, coverage
-		return c
-	end
+	return out
+end
 
-	-- The units, in the order player, designated tanks, then index (ANA-01: never by a metric).
-	local byIndex = {}
-	for _, u in ipairs(report.units) do byIndex[u.index] = u end
-	local function unitValid(index, base)
-		local qv, qs, qx = tick(q.v, index), tick(q.s, index), tick(q.x, index)
-		local total = qv + qs + qx
-		if total == 0 then return false, "no-ticks", nil end
-		local part = base == "values" and qv or qv + qs
-		local pct = percent(part, total)
-		if under(part, total, Metrics.MIN_VALID) then return false, "low-valid", pct end
-		return true, nil, pct
-	end
+-- The units, in the order player, designated tanks, then index (ANA-01: never by a metric).
+local function unitList(x)
 	local units = {}
-	for i in ipairs(sunits) do
-		local ru = byIndex[i]
-		local cells = {}
-		for _, key in ipairs(Metrics.UNIT_CELLS) do
-			local rc = ru.cells[key]
-			local c = copy(rc)
-			local base = Metrics.BASE[key]
-			if base and c.status == "ok" then
-				local ok, why, pct = unitValid(i, base)
-				c.valid = pct
-				if not ok then c = missing(key, "insufficient", why, { valid = pct }) end
-			end
-			cells[key] = c
-		end
-		units[#units + 1] = { index = i, name = ru.name, class = ru.class, role = ru.role, token = ru.token,
-			me = ru.me, pet = ru.pet, status = ru.status, reason = ru.reason, cells = cells }
+	for k, u in ipairs(x.report.units) do
+		units[k] = { index = u.index, name = u.name, class = u.class, role = u.role, token = u.token, me = u.me, pet = u.pet,
+			status = u.status, reason = u.reason, cells = unitCells(x, u.index, u.cells) }
 	end
-	local function rank(u) return (u.me and 1) or (u.role == "TANK" and 2) or 3 end
-	sort(units, function(a, b)
-		if rank(a) ~= rank(b) then return rank(a) < rank(b) end
-		return a.index < b.index
-	end)
+	return Shared.inOrder(units)
+end
 
-	-- The basis of the state metrics of the session: the units' (thresholds, game states or both).
+-- The basis of the state metrics of the session: the units' (thresholds, game states or both).
+local function basisOf(units, outcome)
 	local game, thresholds = false, false
 	for _, u in ipairs(units) do
 		local b = u.cells.warningCross.basis
 		if b == "game" or b == "mixed" then game = true end
 		if b == "thresholds" or b == "mixed" then thresholds = true end
 	end
-	local basis = (game and thresholds and "mixed") or (game and "game") or (thresholds and "thresholds")
+	return (game and thresholds and "mixed") or (game and "game") or (thresholds and "thresholds")
 		or (outcome == "state" and "game") or (outcome == "values" and "thresholds") or nil
+end
 
-	local cells = {}
+-- The cell `key` of a metric of the session on `base`: made by `maker`, unless §1.3 points 1 and 3 say why it may not be
+-- computed.
+local function measured(x, key, base, maker)
+	local readable, prevailing = x.report.readable, x.report.rows.tanks.reason or "other"
+	local values, N, combat = base == "values", x.N, x.combat
+	local status, reason = "insufficient", nil
+	if values and not readable.values then status, reason = "na", readable.state and "state-only" or prevailing
+	elseif not readable.any then status, reason = "na", prevailing
+	elseif N == 0 then reason = "no-ticks"
+	elseif under(values and x.V or x.V + x.S, N, Metrics.MIN_VALID) then reason = "low-valid"
+	elseif combat == 0 or under(x.known, combat, Metrics.MIN_COVERAGE) then reason = "little-monitored" end
+	local c = reason and missing(key, status, reason) or maker(x)
+	c.valid, c.coverage = x.valid and x.valid[base] or nil, x.coverage
+	return c
+end
+
+-- A cell of the state base: estimated and a lower bound with unknown time of the enemy, cut events or a cause in `by`.
+local function bounded(x, key, category, value, by)
+	by = by or {}
+	if x.unknownMob > 0 then by.unknown = true end
+	if x.acc.eventsCut then by.events = true end
+	if not next(by) then return cell(key, category, value) end
+	return cell(key, "estimated", value, { lower = true, lowerBy = by })
+end
+
+---------------------------------------------------------------------------------------------------------------------
+-- One maker per cell of the session (§1.4). Those of Metrics.BASE are called only when the metric may be computed
+-- (`measured`), so the report's holders and losses are there; in the order of Metrics.SESSION_CELLS: make.risk reads two
+-- cells made before.
+---------------------------------------------------------------------------------------------------------------------
+local make = {}
+
+-- detected; the duration at least in an interrupted session, as the report
+function make.context(x)
+	local s, metrics = x.s, x.metrics
+	local dv, mob = x.report.rows.duration.value, x.report.rows.mob.value or {}
+	return cell("context", "detected", {
+		dur = dv.dur, fight = dv.fight, pulls = dv.pulls, mob = mob.index, mobName = mob.name, mobClass = mob.class,
+		others = mob.others or 0, encounter = mob.encounter, group = s.group, inst = s.inst, diff = s.diff, zone = s.zone,
+		units = #x.sunits, rec = metrics.rec, outcome = metrics.outcome, state = s.state, ended = s.ended, after = s.after,
+	}, { lower = metrics.recordedUntil and true or nil, ["until"] = metrics.recordedUntil })
+end
+
+-- calculated: the report's data quality and the coverage
+function make.valid(x)
+	local quality, trunc = x.report.rows.quality, x.s.trunc
+	if quality.status ~= "ok" then return missing("valid", "insufficient", "no-ticks", { coverage = x.coverage }) end
+	local qv = quality.value
+	return cell("valid", "calculated", { values = qv.values, state = qv.state, unknown = qv.unknown, ticks = qv.ticks,
+		coverage = x.coverage, known = x.known, combat = x.combat },
+		{ reason = quality.reason, truncated = trunc and true or nil, ["until"] = trunc })
+end
+
+-- the sum over the units whose report cell (and ANA-02 of the unit) is ok
+function make.crossings(x)
+	local W, D, counted, excluded, partial = 0, 0, 0, 0, nil
+	for _, u in ipairs(x.metrics.units) do
+		local wc, dc = u.cells.warningCross, u.cells.dangerCross
+		if wc.status == "ok" and dc.status == "ok" then
+			W, D, counted = W + wc.value, D + dc.value, counted + 1
+			if wc.lower then partial = true end
+		else
+			excluded = excluded + 1
+		end
+	end
+	if counted == 0 then return missing("crossings", "insufficient", "no-units") end
+	return bounded(x, "crossings", "calculated", { warning = W, danger = D, units = counted, excluded = excluded },
+		{ units = excluded > 0 or nil, partial = partial })
+end
+
+-- the union of the state intervals of all units (already cut to combat and the monitored enemy)
+function make.stateTime(x)
+	if x.known < Report.MIN_KNOWN then return missing("stateTime", "insufficient", "little-known") end
+	return bounded(x, "stateTime", "calculated", { warningAny = I.length(I.merge(x.wd)),
+		dangerAny = I.length(I.merge(x.dd)), unknownTime = x.unknownMob > 0 and x.unknownMob or nil })
+end
+
+-- who took the enemy from a known holder, split three ways; the monitored enemy's own changes as context
+function make.holders(x)
+	local holders, prev = x.holders, nil
+	for _, w in ipairs(x.watch) do
+		if prev and prev[3] ~= w[3] then
+			for _, p in ipairs(x.acc.combat) do
+				if prev[1] >= p[1] and w[2] <= p[2] then holders.targets = holders.targets + 1 break end
+			end
+		end
+		prev = w
+	end
+	return bounded(x, "holders", "detected", holders)
+end
+
+-- the report's aggro losses (every A to a non-tank, the first holder too)
+function make.aggroTaken(x)
+	return bounded(x, "aggroTaken", "detected", #x.report.rows.aggroLosses.value)
+end
+
+-- the highest percentage of a unit that did not hold the enemy (rows 0 and 1)
+function make.maxNotHolding(x)
+	if x.nh < Report.MIN_ROWS then return missing("maxNotHolding", "insufficient", "few-not-holding") end
+	local cap, trunc = x.best >= Session.MAX_N, x.s.trunc
+	return cell("maxNotHolding", cap and "estimated" or "detected",
+		{ pct = x.best / 10, t = x.bestT, unit = x.bestU, mob = x.bestM, rows = x.nh },
+		{ lower = cap or nil, lowerBy = cap and { cap = true } or nil, truncated = trunc and true or nil, ["until"] = trunc })
+end
+
+-- K changes within W in the same pull (§1.5)
+function make.unstable(x)
+	return bounded(x, "unstable", "calculated", unstableIntervals(x.changes))
+end
+
+-- entries into Danger of the counted units plus the enemy taken by a non-tank, per minute of known combat
+function make.risk(x)
+	local cells, known = x.metrics.cells, x.known
+	local crossings = cells.crossings
+	if crossings.status ~= "ok" then return missing("risk", crossings.status, crossings.reason) end
+	if known < Metrics.MIN_RATE_TIME then return missing("risk", "insufficient", "short-known") end
+	local situations = crossings.value.danger + cells.aggroTaken.value
+	-- a lower bound for every cause of the two: those of the session are in both
+	return bounded(x, "risk", "calculated",
+		{ situations = situations, perMinute = floor(situations * 6000 / known + 0.5) / 10, known = known },
+		crossings.lowerBy and copy(crossings.lowerBy))
+end
+
+-- only with the switch `aggrolost`: the median of the highest recorded readings of this fight's aggro losses, for the
+-- comparison (SPEC-05 §11.12); a loss without a peak stays out of it
+function make.lossPeak(x)
+	local losses = ns.AggroLoss.Compute(x.s, x.d, x.report, x.step, x.lossAcc).list
+	local list, capped = {}, nil
+	for _, loss in ipairs(losses) do
+		local c = loss.cells.peak
+		if c.status == "ok" then
+			list[#list + 1] = c.value.pct
+			if c.lower then capped = true end
+		end
+		x.step()
+	end
+	if #list == 0 then return missing("lossPeak", "na", "no-peak") end
+	sort(list)
+	local half = floor((#list + 1) / 2)
+	local median = #list % 2 == 1 and list[half] or floor((list[half] + list[half + 1]) * 5 + 0.5) / 10
+	return cell("lossPeak", capped and "estimated" or "calculated",
+		{ pct = median, peaks = #list, losses = #losses }, { lower = capped, lowerBy = capped and { cap = true } })
+end
+
+-- The metrics without their cells, from what the passes found.
+local function newMetrics(x, outcome, units)
+	local s, last = x.s, x.report.dur
 	local metrics = {
 		id = s.id, started = s.started, zone = s.zone, outcome = outcome, state = s.state, ended = s.ended,
-		after = s.after, trunc = s.trunc, eventsCut = eventsCut or nil, group = s.group, inst = s.inst, diff = s.diff,
-		rec = copy(rec), dur = last, recordedUntil = interrupted and last or nil, combat = combat, known = known,
-		unknownTime = unknownMob, coverage = coverage, valid = valid, cells = cells, units = units, mobs = {},
+		after = s.after, trunc = s.trunc, eventsCut = x.acc.eventsCut, group = s.group, inst = s.inst, diff = s.diff,
+		rec = copy(x.rec), dur = last, recordedUntil = s.state == "interrupted" and last or nil, combat = x.combat,
+		known = x.known, unknownTime = x.unknownMob, coverage = x.coverage, valid = x.valid, cells = {}, units = units,
+		mobs = {},
 	}
 	for i, entry in ipairs(s.mobs) do
 		metrics.mobs[i] = { index = i, name = type(entry.name) == "string" and entry.name ~= "" and entry.name or nil,
@@ -380,187 +457,38 @@ function Metrics.Compute(s, d, step)
 	for _, u in ipairs(units) do
 		if u.me then metrics.role = u.role end
 	end
-	local mobRow = rows.mob
-	metrics.mob = mobRow.value and mobRow.value.index or nil
+	local mob = x.report.rows.mob.value
+	metrics.mob = mob and mob.index or nil
 	metrics.key = Metrics.Key(s, metrics.mob)
+	return metrics
+end
 
-	-- context (detected; the duration at least in an interrupted session, as the report)
-	local dv = rows.duration.value
-	cells.context = cell("context", "detected", {
-		dur = dv.dur, fight = dv.fight, pulls = dv.pulls, mob = metrics.mob,
-		mobName = mobRow.value and mobRow.value.name or nil, mobClass = mobRow.value and mobRow.value.class or nil,
-		others = mobRow.value and mobRow.value.others or 0, encounter = mobRow.value and mobRow.value.encounter or nil,
-		group = s.group, inst = s.inst, diff = s.diff, zone = s.zone, units = #sunits, rec = metrics.rec,
-		outcome = outcome, state = s.state, ended = s.ended, after = s.after,
-	}, { lower = interrupted or nil, ["until"] = metrics.recordedUntil })
+-- The metrics of `s` from its decoded rows and events `d`. `step` (may be nil) is called once per event and row of
+-- every pass, so the work can be cut into slices; the result is the same either way. Nothing of `s` or `d` changes.
+function Metrics.Compute(s, d, step)
+	step = step or noop
+	-- with the `aggrolost` switch the report's walk also keeps what the losses need (SPEC-05 §11.12)
+	local AggroLoss = ns.AggroLoss
+	local lossHooks = AggroLoss and AggroLoss.On() and AggroLoss.Hooks() or nil
+	local report, lossAcc = Report.Compute(s, d, step, lossHooks)
+	local x = { s = s, d = d, step = step, report = report, lossAcc = lossAcc, sunits = s.units,
+		rec = type(s.rec) == "table" and s.rec or {} }
+	x.acc = Report.Walk(s, d, step, walkHooks(x))
+	local modes = modeBands(x)
+	local outcome = Shared.outcome(modes, x.acc.combat, readRows(x))
+	measureBases(x)
+	local metrics = newMetrics(x, outcome, unitList(x))
+	x.metrics = metrics
 
-	-- valid (calculated): the report's data quality and the coverage
-	local quality = rows.quality
-	if quality.status ~= "ok" then
-		cells.valid = missing("valid", "insufficient", "no-ticks", { coverage = coverage })
-	else
-		local qv = quality.value
-		cells.valid = cell("valid", "calculated", { values = qv.values, state = qv.state, unknown = qv.unknown,
-			ticks = qv.ticks, coverage = coverage, known = known, combat = combat },
-			{ reason = quality.reason, truncated = s.trunc and true or nil, ["until"] = s.trunc })
+	local cells, rows = metrics.cells, report.rows
+	for _, key in ipairs(Metrics.SESSION_CELLS) do
+		local base, maker = Metrics.BASE[key], make[key]
+		-- without a maker (deaths, alerts): the report's row, as context
+		cells[key] = base and measured(x, key, base, maker) or maker and maker(x) or copy(rows[key])
 	end
-
-	-- crossings: the sum over the units whose report cell (and ANA-02 of the unit) is ok
-	local crossings = gate("crossings", "state")
-	if not crossings then
-		local W, D, counted, excluded, partial = 0, 0, 0, 0, false
-		for _, u in ipairs(units) do
-			local wc, dc = u.cells.warningCross, u.cells.dangerCross
-			if wc.status == "ok" and dc.status == "ok" then
-				W, D, counted = W + wc.value, D + dc.value, counted + 1
-				if wc.lower then partial = true end
-			else
-				excluded = excluded + 1
-			end
-		end
-		if counted == 0 then
-			crossings = withBase(missing("crossings", "insufficient", "no-units"), "state")
-		else
-			local by = lowerBy({ units = excluded > 0 or nil, partial = partial or nil })
-			crossings = withBase(cell("crossings", by and "estimated" or "calculated",
-				{ warning = W, danger = D, units = counted, excluded = excluded },
-				{ lower = by and true or nil, lowerBy = by }), "state")
-		end
-	end
-	crossings.basis = basis
-	cells.crossings = crossings
-
-	-- stateTime: the union of the state intervals of all units (already cut to combat and the monitored enemy)
-	local stateTime = gate("stateTime", "state")
-	if not stateTime then
-		if known < Report.MIN_KNOWN then
-			stateTime = withBase(missing("stateTime", "insufficient", "little-known"), "state")
-		else
-			local by = lowerBy()
-			stateTime = withBase(cell("stateTime", by and "estimated" or "calculated",
-				{ warningAny = I.length(I.merge(wd)), dangerAny = I.length(I.merge(dd)),
-					unknownTime = unknownMob > 0 and unknownMob or nil },
-				{ lower = by and true or nil, lowerBy = by }), "state")
-		end
-	end
-	stateTime.basis = basis
-	cells.stateTime = stateTime
-
-	-- holders: who took the enemy from a known holder, split three ways; the monitored enemy's own changes as context
-	local prevW
-	for _, w in ipairs(watch) do
-		if prevW and prevW[3] ~= w[3] then
-			for _, p in ipairs(acc.combat) do
-				if prevW[1] >= p[1] and w[2] <= p[2] then holders.targets = holders.targets + 1 break end
-			end
-		end
-		prevW = w
-	end
-	local held = gate("holders", "state")
-	if not held and rows.tankChanges.status ~= "ok" then
-		held = missing("holders", rows.tankChanges.status, rows.tankChanges.reason)
-	end
-	if not held then
-		local by = lowerBy()
-		held = withBase(cell("holders", by and "estimated" or "detected", holders,
-			{ lower = by and true or nil, lowerBy = by }), "state")
-	end
-	cells.holders = held
-
-	-- aggroTaken: the report's aggro losses (every A to a non-tank, the first holder too)
-	local taken = gate("aggroTaken", "state")
-	if not taken and rows.aggroLosses.status ~= "ok" then
-		taken = missing("aggroTaken", rows.aggroLosses.status, rows.aggroLosses.reason)
-	end
-	if not taken then
-		local by = lowerBy()
-		taken = withBase(cell("aggroTaken", by and "estimated" or "detected", #rows.aggroLosses.value,
-			{ lower = by and true or nil, lowerBy = by }), "state")
-	end
-	cells.aggroTaken = taken
-
-	-- maxNotHolding: the highest percentage of a unit that did not hold the enemy (rows 0 and 1)
-	local closest = gate("maxNotHolding", "values")
-	if not closest then
-		if nh < Report.MIN_ROWS then
-			closest = withBase(missing("maxNotHolding", "insufficient", "few-not-holding"), "values")
-		else
-			local cap = best >= Session.MAX_N
-			closest = withBase(cell("maxNotHolding", cap and "estimated" or "detected",
-				{ pct = best / 10, t = bestT, unit = bestU, mob = bestM, rows = nh },
-				{ lower = cap or nil, lowerBy = cap and { cap = true } or nil, truncated = s.trunc and true or nil,
-					["until"] = s.trunc }), "values")
-		end
-	end
-	cells.maxNotHolding = closest
-
-	-- unstable: K changes within W in the same pull (§1.5)
-	local unstable = gate("unstable", "state")
-	if not unstable then
-		local by = lowerBy()
-		unstable = withBase(cell("unstable", by and "estimated" or "calculated", unstableIntervals(changes),
-			{ lower = by and true or nil, lowerBy = by }), "state")
-	end
-	unstable.basis = basis
-	cells.unstable = unstable
-
-	-- risk: entries into Danger of the counted units plus the enemy taken by a non-tank, per minute of known combat
-	local risk = gate("risk", "state")
-	if not risk then
-		if crossings.status ~= "ok" then
-			risk = withBase(missing("risk", crossings.status, crossings.reason), "state")
-		elseif taken.status ~= "ok" then
-			risk = withBase(missing("risk", taken.status, taken.reason), "state")
-		elseif known < Metrics.MIN_RATE_TIME then
-			risk = withBase(missing("risk", "insufficient", "short-known"), "state")
-		else
-			local situations = crossings.value.danger + taken.value
-			local by
-			if crossings.lowerBy or taken.lowerBy then
-				by = {}
-				for k in pairs(crossings.lowerBy or {}) do by[k] = true end
-				for k in pairs(taken.lowerBy or {}) do by[k] = true end
-			end
-			risk = withBase(cell("risk", by and "estimated" or "calculated",
-				{ situations = situations, perMinute = floor(situations * 6000 / known + 0.5) / 10, known = known },
-				{ lower = by and true or nil, lowerBy = by }), "state")
-		end
-	end
-	risk.basis = basis
-	cells.risk = risk
-
-	-- lossPeak (only with the switch): the median of the highest recorded readings of this fight's aggro losses, for the
-	-- comparison (SPEC-05 §11.12); a loss without a peak stays out of it
-	if lossHooks then
-		local peak = gate("lossPeak", "values")
-		if not peak then
-			local model = AggroLoss.Compute(s, d, report, step, lossAcc)
-			local list, capped = {}, false
-			for _, loss in ipairs(model.list) do
-				local c = loss.cells.peak
-				if c.status == "ok" then
-					list[#list + 1] = c.value.pct
-					if c.lower then capped = true end
-				end
-				step()
-			end
-			if #list == 0 then
-				peak = withBase(missing("lossPeak", "na", "no-peak"), "values")
-			else
-				sort(list)
-				local half = floor((#list + 1) / 2)
-				local median = #list % 2 == 1 and list[half] or floor((list[half] + list[half + 1]) * 5 + 0.5) / 10
-				peak = withBase(cell("lossPeak", capped and "estimated" or "calculated",
-					{ pct = median, peaks = #list, losses = #model.list },
-					{ lower = capped or nil, lowerBy = capped and { cap = true } or nil }), "values")
-			end
-		end
-		cells.lossPeak = peak
-	end
-
-	-- deaths and alerts: the report's rows, as context
-	cells.deaths = copy(rows.deaths)
-	cells.alerts = copy(rows.alerts)
+	local basis = basisOf(metrics.units, outcome)
+	for _, key in ipairs({ "crossings", "stateTime", "unstable", "risk" }) do cells[key].basis = basis end
+	if lossHooks then cells.lossPeak = measured(x, "lossPeak", "values", make.lossPeak) end
 	return metrics
 end
 

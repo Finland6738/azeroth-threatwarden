@@ -211,63 +211,130 @@ end
 local function decimal(v) return v and ("%.1f"):format(v) or nil end
 local function seconds(tenths) return tenths and ("%.1f"):format(tenths / 10) or nil end
 local function whole(v) return v and ("%d"):format(v) or nil end
+local function count(list) return whole(#list) end
 
 local function utc(epoch) return Compat.DateText("!%Y-%m-%d %H:%M", epoch) or "" end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- This fight, CSV: one row per metric, for the session and for every unit
 ---------------------------------------------------------------------------------------------------------------------
+-- The text of an ok cell: its value, or the field `key` of it, through `format`; nil for a cell that is not ok.
+local function cellText(c, format, key)
+	if c.status ~= "ok" then return nil end
+	local v = c.value
+	if key then v = v[key] end
+	return format(v)
+end
+
 -- The aggro losses of the fight (SPEC-05 §11.12): one row per metric and loss, the unit that took the enemy in
 -- `unit`, the number of the loss in `loss`, the enemy of that loss. `add` as in fightCSV.
 local function lossRows(s, model, names, add)
-	local yesNo = function(v) return v and "yes" or "no" end
+	local detected = { status = "ok", category = "detected" }
+	local calculated = { status = "ok", category = "calculated" }
 	for k, loss in ipairs(model and model.list or {}) do
 		local entry = s.units[loss.to] or {}
 		local who = { name = names:Unit(s, loss.to), role = ROLES[entry.role or ""] and entry.role or "",
 			class = entry.class or "" }
 		local of = { loss = k, enemy = names:Mob(s, loss.mob) or "" }
 		local cells = loss.cells
-		local function put(metric, c, value) add(who, metric, c, value, nil, of) end
-		local detected = { status = "ok", category = "detected" }
-		local calculated = { status = "ok", category = "calculated" }
-		local function value(metric, c, fn)
-			local v
-			if c.status == "ok" then v = fn(c.value) end
-			put(metric, c, v)
-		end
+		local function put(metric, c, value) add(who, metric, c, value, of) end
+		local function value(metric, name, format, key) put(metric, cells[name], cellText(cells[name], format, key)) end
 		-- the time of a reading is detected and exact, even where its percentage is at the limit
-		local function reading(name, c)
-			value("loss_" .. name .. "_pct", c, function(v) return decimal(v.pct) end)
-			local v = c.status == "ok" and c.value
-			put("loss_" .. name .. "_t_s", v and detected or c, v and seconds(v.t) or nil)
+		local function reading(name, key)
+			local c = cells[key]
+			value("loss_" .. name .. "_pct", key, decimal, "pct")
+			put("loss_" .. name .. "_t_s", c.status == "ok" and detected or c, cellText(c, seconds, "t"))
 		end
 		put("loss_time_s", detected, seconds(loss.t))
 		put("loss_kind", detected, loss.kind)
 		-- no earlier holder: unknown with its reason, never an empty name
 		local holder = cells.holder
-		value("loss_from", holder, function(v) return names:Unit(s, v.u) end)
-		value("loss_from_tank", holder, function(v) return yesNo(v.tank) end)
+		local held = holder.status == "ok"
+		put("loss_from", holder, held and names:Unit(s, holder.value.u) or nil)
+		put("loss_from_tank", holder, held and (holder.value.tank and "yes" or "no") or nil)
 		put("loss_pet", detected, loss.pet and "yes" or "")
 		put("loss_window_s", calculated, seconds(loss.window[2] - loss.window[1]))
 		put("loss_window_cut", calculated, loss.cut or "")
 		put("loss_outcome", calculated, loss.outcome)
-		reading("peak", cells.peak)
-		reading("start", cells.start)
-		reading("end", cells.finish)
-		value("loss_margin_start_pts", cells.margin, function(v) return decimal(v.from) end)
-		value("loss_margin_end_pts", cells.margin, function(v) return decimal(v.to) end)
-		value("loss_change_pts", cells.change, function(v) return decimal(v.points) end)
-		value("loss_trend_pts_s", cells.trend, function(v) return decimal(v.slope) end)
-		value("loss_trend_confidence", cells.trend, function(v) return v.confidence end)
-		value("loss_unknown_s", cells.unknown, seconds)
-		value("loss_others_above_warning", cells.others, function(v) return whole(v.total) end)
-		local function count(v) return whole(#v) end
-		value("loss_alerts", cells.alerts, count)
-		value("loss_tips", cells.tips, count)
-		value("loss_deaths", cells.deaths, count)
-		value("loss_held_s", cells.after, function(v) return seconds(v.held) end)
+		reading("peak", "peak")
+		reading("start", "start")
+		reading("end", "finish")
+		value("loss_margin_start_pts", "margin", decimal, "from")
+		value("loss_margin_end_pts", "margin", decimal, "to")
+		value("loss_change_pts", "change", decimal, "points")
+		value("loss_trend_pts_s", "trend", decimal, "slope")
+		value("loss_trend_confidence", "trend", tostring, "confidence")
+		value("loss_unknown_s", "unknown", seconds)
+		value("loss_others_above_warning", "others", whole, "total")
+		value("loss_alerts", "alerts", count)
+		value("loss_tips", "tips", count)
+		value("loss_deaths", "deaths", count)
+		value("loss_held_s", "after", seconds, "held")
 		put("loss_cause", cells.cause, nil)
 	end
+end
+
+-- The rows of the whole session. `add` as in fightCSV.
+local function sessionRows(metrics, add)
+	local cells = metrics.cells
+	local function put(metric, name, format, key)
+		local c = cells[name]
+		add(nil, metric, c, cellText(c, format, key))
+	end
+	put("duration_s", "context", seconds, "dur")
+	put("combat_s", "context", seconds, "fight")
+	put("pulls", "context", whole, "pulls")
+	local rec = metrics.rec or {}
+	local settings = { status = "ok", category = "detected" }
+	add(nil, "warning_threshold", settings, whole(rec.warning))
+	add(nil, "danger_threshold", settings, whole(rec.danger))
+	local valid, bases = cells.valid, metrics.valid or {}
+	local known = valid.status == "ok"
+	add(nil, "valid_values_pct", valid, known and decimal(bases.values) or nil)
+	add(nil, "valid_state_pct", valid, known and decimal(bases.state) or nil)
+	put("unknown_pct", "valid", decimal, "unknown")
+	local coverage = metrics.coverage
+	add(nil, "coverage_pct", { status = coverage and "ok" or "na", category = "calculated" }, decimal(coverage))
+	put("warning_crossings", "crossings", whole, "warning")
+	put("danger_crossings", "crossings", whole, "danger")
+	put("warning_any_s", "stateTime", seconds, "warningAny")
+	put("danger_any_s", "stateTime", seconds, "dangerAny")
+	put("closest_to_tank_pct", "maxNotHolding", decimal, "pct")
+	put("holder_changes", "holders", whole, "total")
+	put("tank_to_tank", "holders", whole, "tankToTank")
+	put("to_non_tank", "holders", whole, "toOther")
+	put("back_to_tank", "holders", whole, "backToTank")
+	put("taken_by_non_tank", "aggroTaken", whole)
+	put("unstable_intervals", "unstable", whole, "count")
+	put("unstable_s", "unstable", seconds, "total")
+	put("risk_situations", "risk", whole, "situations")
+	put("risk_per_min", "risk", decimal, "perMinute")
+	put("deaths", "deaths", count)
+	put("alerts", "alerts", whole, "count")
+end
+
+-- The rows of unit `u` of the metrics. `add` as in fightCSV.
+local function unitRows(s, u, names, add)
+	local who = { name = names:Unit(s, u.index), role = ROLES[u.role or ""] and u.role or "", class = u.class or "" }
+	local cells = u.cells
+	local function put(metric, name, format, key)
+		local c = cells[name]
+		add(who, metric, c, cellText(c, format, key))
+	end
+	put("warning_crossings", "warningCross", whole)
+	put("danger_crossings", "dangerCross", whole)
+	put("warning_time_s", "warningTime", seconds)
+	put("danger_time_s", "dangerTime", seconds)
+	put("max_pct", "maxPct", decimal, "pct")
+	put("taken_by_non_tank", "aggro", whole)
+	put("valid_values_pct", "quality", decimal, "values")
+	-- values and state together, from the samples: the report's two percentages are rounded each on its own
+	local v, st, x = Report.Shared.samples(s, u.index, u.index)
+	local readable, quality = v + st, cells.quality
+	local sum = readable + x
+	add(who, "valid_state_pct", quality,
+		quality.status == "ok" and sum > 0 and decimal(floor(readable * 100 / sum + 0.5)) or nil)
+	put("unknown_pct", "quality", decimal, "unknown")
 end
 
 -- `step` (may be nil) is called once per row written.
@@ -278,92 +345,23 @@ local function fightCSV(s, metrics, report, names, step)
 	local enemy = names:Mob(s, metrics.mob) or ""
 	local started = utc(s.started)
 
-	-- `c` a cell (nil: no cell), `value` its text when the cell is ok (nil: unknown inside an ok cell)
-	local function add(unit, metric, c, value, extra, of)
-		local ok = c.status == "ok"
-		local status, category, reason = c.status, c.category, c.reason
-		if ok and value == nil then status, category = "unknown", "unknown" end
-		if extra and extra.status then status, category, reason = extra.status, "unknown", extra.reason end
+	-- One row: `unit` { name, role, class } (nil: the session), `c` a cell, `value` its text when the cell is ok (nil:
+	-- unknown inside an ok cell), `of` the loss of a row of lossRows.
+	local function add(unit, metric, c, value, of)
+		local status, category = c.status, c.category
+		if status == "ok" and value == nil then status = "unknown" end
+		local ok = status == "ok"
 		total = total + 1
 		w:Add({ session = s.id, started_utc = started, zone = zone, enemy = of and of.enemy or enemy,
 			loss = of and of.loss or nil, unit = unit and unit.name or "",
 			role = unit and unit.role or "", class = unit and unit.class or "", metric = metric,
-			value = status == "ok" and value or "", category = status == "ok" and category or "unknown", status = status,
-			reason = reason or "", at_least = (status == "ok" and c.lower) and "yes" or "",
-			basis = c.basis or "" })
+			value = ok and value or "", category = ok and category or "unknown", status = status,
+			reason = c.reason or "", at_least = (ok and c.lower) and "yes" or "", basis = c.basis or "" })
 		if step then step() end
 	end
 
-	local cells = metrics.cells
-	local context = cells.context
-	local function part(c, fn)
-		if c.status ~= "ok" then return nil end
-		return fn(c.value)
-	end
-	add(nil, "duration_s", context, seconds(context.value.dur))
-	add(nil, "combat_s", context, seconds(context.value.fight))
-	add(nil, "pulls", context, whole(context.value.pulls))
-	local rec = metrics.rec or {}
-	local settings = { status = "ok", category = "detected" }
-	add(nil, "warning_threshold", settings, whole(rec.warning))
-	add(nil, "danger_threshold", settings, whole(rec.danger))
-	local valid = cells.valid
-	local bases = metrics.valid or {}
-	add(nil, "valid_values_pct", valid, part(valid, function() return decimal(bases.values) end))
-	add(nil, "valid_state_pct", valid, part(valid, function() return decimal(bases.state) end))
-	add(nil, "unknown_pct", valid, part(valid, function(v) return decimal(v.unknown) end))
-	local coverage = { status = "ok", category = "calculated" }
-	add(nil, "coverage_pct", coverage, decimal(metrics.coverage),
-		not metrics.coverage and { status = "na" } or nil)
-
-	local crossings = cells.crossings
-	add(nil, "warning_crossings", crossings, part(crossings, function(v) return whole(v.warning) end))
-	add(nil, "danger_crossings", crossings, part(crossings, function(v) return whole(v.danger) end))
-	local stateTime = cells.stateTime
-	add(nil, "warning_any_s", stateTime, part(stateTime, function(v) return seconds(v.warningAny) end))
-	add(nil, "danger_any_s", stateTime, part(stateTime, function(v) return seconds(v.dangerAny) end))
-	local closest = cells.maxNotHolding
-	add(nil, "closest_to_tank_pct", closest, part(closest, function(v) return decimal(v.pct) end))
-	local holders = cells.holders
-	add(nil, "holder_changes", holders, part(holders, function(v) return whole(v.total) end))
-	add(nil, "tank_to_tank", holders, part(holders, function(v) return whole(v.tankToTank) end))
-	add(nil, "to_non_tank", holders, part(holders, function(v) return whole(v.toOther) end))
-	add(nil, "back_to_tank", holders, part(holders, function(v) return whole(v.backToTank) end))
-	local taken = cells.aggroTaken
-	add(nil, "taken_by_non_tank", taken, part(taken, whole))
-	local unstable = cells.unstable
-	add(nil, "unstable_intervals", unstable, part(unstable, function(v) return whole(v.count) end))
-	add(nil, "unstable_s", unstable, part(unstable, function(v) return seconds(v.total) end))
-	local risk = cells.risk
-	add(nil, "risk_situations", risk, part(risk, function(v) return whole(v.situations) end))
-	add(nil, "risk_per_min", risk, part(risk, function(v) return decimal(v.perMinute) end))
-	add(nil, "deaths", cells.deaths, part(cells.deaths, function(v) return whole(#v) end))
-	add(nil, "alerts", cells.alerts, part(cells.alerts, function(v) return whole(v.count) end))
-
-	local q = type(s.q) == "table" and s.q or {}
-	local function tick(list, i)
-		local v = type(list) == "table" and list[i]
-		if type(v) == "number" and v >= 0 then return v end
-		return 0
-	end
-	for _, u in ipairs(metrics.units) do
-		local who = { name = names:Unit(s, u.index), role = ROLES[u.role or ""] and u.role or "", class = u.class or "" }
-		local c = u.cells
-		add(who, "warning_crossings", c.warningCross, part(c.warningCross, whole))
-		add(who, "danger_crossings", c.dangerCross, part(c.dangerCross, whole))
-		add(who, "warning_time_s", c.warningTime, part(c.warningTime, seconds))
-		add(who, "danger_time_s", c.dangerTime, part(c.dangerTime, seconds))
-		add(who, "max_pct", c.maxPct, part(c.maxPct, function(v) return decimal(v.pct) end))
-		add(who, "taken_by_non_tank", c.aggro, part(c.aggro, whole))
-		local quality = c.quality
-		local qv, qs, qx = tick(q.v, u.index), tick(q.s, u.index), tick(q.x, u.index)
-		local sum = qv + qs + qx
-		add(who, "valid_values_pct", quality, part(quality, function(v) return decimal(v.values) end))
-		add(who, "valid_state_pct", quality, part(quality, function()
-			return sum > 0 and decimal(floor((qv + qs) * 100 / sum + 0.5)) or nil
-		end))
-		add(who, "unknown_pct", quality, part(quality, function(v) return decimal(v.unknown) end))
-	end
+	sessionRows(metrics, add)
+	for _, u in ipairs(metrics.units) do unitRows(s, u, names, add) end
 	lossRows(s, report.aggroLost, names, add)
 	return w:Text(), { rows = w.rows, left = total - w.rows }
 end

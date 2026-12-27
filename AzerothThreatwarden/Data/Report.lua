@@ -28,6 +28,8 @@
 --                                           hooks.event(event) for every event (M12.2); Compute also calls
 --                                           hooks.row(d, i, u) for every row of a known unit as it walks them (M12.2)
 --   Report.Intervals, Report.Prevailing(acc) the interval helpers and the prevailing reason, shared with the timeline
+--   Report.Shared                           the cells, the samples, the outcome and the order of the units, shared with the
+--                                           timeline, Data/AggroLoss.lua, Data/Metrics.lua and Data/Export.lua (M18.10)
 --   Report.CellText(report, cell) ...       the words of the report, for the Reports tab (M4.5)
 --
 -- A cell is { key, category, status ("ok", "na", "insufficient", "unknown"), value, reason, lower, unknownTime
@@ -125,137 +127,139 @@ local function newUnit(index, entry)
 	}
 end
 
+-- The walk over the events keeps its state in one table, `w`: acc and its units, mobs and hooks; inFight, mode and
+-- curMob (the monitored mob, 0 for none); fightFrom, monFrom, noneFrom (when the open periods began); open (unit * 100
+-- + mob -> { u, m, state, from }), holders (mob -> { u, from }), lastKnown (unit * 100 + mob -> the level of the last
+-- known state).
+local function closeState(w, key, t)
+	local o = w.open[key]
+	if not o then return end
+	w.open[key] = nil
+	local u, state, from = w.units[o.u], o.state, o.from
+	if t <= from then return end
+	add(u.inList, from, t)
+	add(state == "W" and u.warning or state == "D" and u.danger or state == "S" and u.safe or u.unknownState, from, t)
+	if w.hooks.state then w.hooks.state(o.u, o.m, state, from, t) end
+end
+
+local function closeHolder(w, m, t)
+	local h = w.holders[m]
+	if not h then return end
+	w.holders[m] = nil
+	if t > h.from then
+		local held = w.acc.held
+		held[h.u] = (held[h.u] or 0) + t - h.from
+		if w.hooks.hold then w.hooks.hold(h.u, m, h.from, t) end
+	end
+end
+
+-- The monitored mob stops being watched (combat ends or another mob): what rested on it ends.
+local function endWatch(w, t)
+	local curMob, monFrom = w.curMob, w.monFrom
+	for key, o in pairs(w.open) do
+		if o.m == curMob or not w.inFight then closeState(w, key, t) end
+	end
+	closeHolder(w, curMob, t)
+	if monFrom then
+		if w.hooks.watch and t > monFrom then w.hooks.watch(curMob, monFrom, t) end
+		local mob, acc = w.mobs[curMob], w.acc
+		if mob then mob.monitored = mob.monitored + t - monFrom end
+		acc.monitored = acc.monitored + t - monFrom
+		w.monFrom = nil
+	end
+end
+
+local function endFight(w, t)
+	if not w.inFight then return end
+	for key in pairs(w.open) do closeState(w, key, t) end
+	for m in pairs(w.holders) do closeHolder(w, m, t) end
+	endWatch(w, t)
+	if w.noneFrom then add(w.acc.none, w.noneFrom, t) w.noneFrom = nil end
+	add(w.acc.combat, w.fightFrom, t)
+	w.inFight = false
+end
+
+-- An `S` of a known unit: the crossing, if it is one, and the interval of the state it opens.
+local function stateEvent(w, e)
+	local t, m, u, new, old = e.t, e.m, e.u, e.a, e.b
+	local unit, key, level = w.units[u], u * 100 + m, LEVEL[new]
+	if level then w.acc.readableState = true end
+	if w.inFight then
+		if unit.me and WORST[new] and (not unit.worst or WORST[new] > WORST[unit.worst]) then unit.worst = new end
+		local before = w.lastKnown[key] or 0
+		if level then
+			-- after an unknown state, against the last known one
+			if level >= LEVEL.W and level > (old == "U" and before or LEVEL[old] or 0) then
+				if new == "W" then unit.warningCross = unit.warningCross + 1
+				else unit.dangerCross = unit.dangerCross + 1 end
+				if w.hooks.cross then w.hooks.cross(u, m, t, new, e) end
+			end
+			if w.mode == "s" then unit.game = true elseif w.mode == "v" then unit.thresholds = true end
+		end
+		w.lastKnown[key] = level or new == "U" and (LEVEL[old] or before) or 0
+	end
+	closeState(w, key, t)
+	if w.inFight and m > 0 and m == w.curMob and new ~= "-" then w.open[key] = { u = u, m = m, state = new, from = t } end
+end
+
+-- An `A` in combat: who holds the mob, a change between tanks or an aggro loss.
+local function holderEvent(w, e)
+	local t, m, u, v = e.t, e.m, e.u, e.v
+	local acc, units = w.acc, w.units
+	closeHolder(w, m, t)
+	if not units[u] then return end
+	if m == w.curMob then w.holders[m] = { u = u, from = t } end
+	if w.hooks.holder then w.hooks.holder(u, m, t, e) end
+	if not acc.heldOrder[u] then
+		acc.heldOrder[u] = true
+		acc.holderList[#acc.holderList + 1] = u
+	end
+	if e.a == "1" and e.b == "1" and units[v] then
+		acc.changes[#acc.changes + 1] = { t = t, mob = m, from = v, to = u }
+	elseif e.a == "0" then
+		units[u].aggro = units[u].aggro + 1
+		acc.losses[#acc.losses + 1] = { t = t, mob = m, to = u, from = units[v] and v or nil }
+	end
+end
+
 -- Walks the events: combat periods, mob periods, mode, gaps, states, holders, crossings, deaths, alerts, encounters.
-local function walkEvents(s, d, acc, step)
-	local units, mobs = acc.units, acc.mobs
-	local inFight, curMob, mode = false, 0, nil
-	local fightFrom, monFrom, noneFrom = 0, nil, nil
-	local open = {}                     -- unit * 100 + mob -> { u, m, state, from }
-	local holders = {}                  -- mob -> { u, from }
-	local lastKnown = {}                -- unit * 100 + mob -> level of the last known state
-	local deathAt = {}
-
-	local hooks = acc.hooks or {}
-	local function closeState(key, t)
-		local o = open[key]
-		if not o then return end
-		open[key] = nil
-		local u = units[o.u]
-		if t <= o.from then return end
-		add(u.inList, o.from, t)
-		if o.state == "W" then add(u.warning, o.from, t)
-		elseif o.state == "D" then add(u.danger, o.from, t)
-		elseif o.state == "S" then add(u.safe, o.from, t)
-		else add(u.unknownState, o.from, t) end
-		if hooks.state then hooks.state(o.u, o.m, o.state, o.from, t) end
-	end
-	local function closeHolder(m, t)
-		local h = holders[m]
-		if not h then return end
-		holders[m] = nil
-		if t > h.from then
-			acc.held[h.u] = (acc.held[h.u] or 0) + t - h.from
-			if hooks.hold then hooks.hold(h.u, m, h.from, t) end
-		end
-	end
-	-- The monitored mob stops being watched (combat ends or another mob): what rested on it ends.
-	local function endWatch(t)
-		for key, o in pairs(open) do
-			if o.m == curMob or not inFight then closeState(key, t) end
-		end
-		closeHolder(curMob, t)
-		if monFrom then
-			if hooks.watch and t > monFrom then hooks.watch(curMob, monFrom, t) end
-			if mobs[curMob] then mobs[curMob].monitored = mobs[curMob].monitored + t - monFrom end
-			acc.monitored = acc.monitored + t - monFrom
-			monFrom = nil
-		end
-	end
-	local function startFight(t)
-		if inFight then return end
-		inFight, fightFrom = true, t
-		acc.pulls = acc.pulls + 1
-		for key in pairs(lastKnown) do lastKnown[key] = nil end
-		if curMob > 0 then monFrom = t end
-		if mode == "n" then noneFrom = t end
-	end
-	local function endFight(t)
-		if not inFight then return end
-		for key in pairs(open) do closeState(key, t) end
-		for m in pairs(holders) do closeHolder(m, t) end
-		endWatch(t)
-		if noneFrom then add(acc.none, noneFrom, t) noneFrom = nil end
-		add(acc.combat, fightFrom, t)
-		inFight = false
-	end
-
+local function walkEvents(d, acc, step)
+	local units, mobs, hooks = acc.units, acc.mobs, acc.hooks or {}
+	local w = { acc = acc, units = units, mobs = mobs, hooks = hooks, inFight = false, curMob = 0, open = {}, holders = {},
+		lastKnown = {} }
+	local deathAt, alerts = {}, acc.alerts
 	for _, e in ipairs(d.events) do
-		local t, k, m, u, v = e.t, e.k, e.m, e.u, e.v
+		local t, k, m, u, a = e.t, e.k, e.m, e.u, e.a
 		if k == "C" then
-			startFight(t)
+			if not w.inFight then
+				w.inFight, w.fightFrom, w.lastKnown = true, t, {}
+				acc.pulls = acc.pulls + 1
+				if w.curMob > 0 then w.monFrom = t end
+				if w.mode == "n" then w.noneFrom = t end
+			end
 		elseif k == "c" then
-			endFight(t)
+			endFight(w, t)
 		elseif k == "T" then
-			if m ~= curMob then
-				if inFight then endWatch(t) end
-				for key in pairs(lastKnown) do lastKnown[key] = nil end
-				curMob = m
-				if inFight and m > 0 then monFrom = t end
+			if m ~= w.curMob then
+				if w.inFight then endWatch(w, t) end
+				w.curMob, w.lastKnown = m, {}
+				if w.inFight and m > 0 then w.monFrom = t end
 			end
 			if m > 0 and mobs[m] and not mobs[m].first then mobs[m].first = t end
 		elseif k == "M" then
-			if inFight and noneFrom then add(acc.none, noneFrom, t) noneFrom = nil end
-			mode = e.a
-			if inFight and mode == "n" then noneFrom = t end
-			if mode == "n" and MODE_REASON[e.b] then acc.modeReason = MODE_REASON[e.b] end
-			if mode == "v" then acc.valuesMode = true elseif mode == "s" then acc.stateMode = true end
+			if w.inFight then
+				if w.noneFrom then add(acc.none, w.noneFrom, t) end
+				w.noneFrom = a == "n" and t or nil
+			end
+			w.mode = a
+			if a == "n" and MODE_REASON[e.b] then acc.modeReason = MODE_REASON[e.b] end
+			if a == "v" then acc.valuesMode = true elseif a == "s" then acc.stateMode = true end
 		elseif k == "G" then
 			if e.n > 0 then add(acc.gaps, max(t - e.n, 0), t) end
 		elseif k == "S" and units[u] then
-			local unit, key = units[u], u * 100 + m
-			local new, old = e.a, e.b
-			if new == "S" or new == "W" or new == "D" then acc.readableState = true end
-			if inFight then
-				if unit.me and WORST[new] and (not unit.worst or WORST[new] > WORST[unit.worst]) then unit.worst = new end
-				local level, before = LEVEL[new], lastKnown[key] or 0
-				if level then
-					if level >= LEVEL.W then
-						local entry
-						if old == "U" then entry = level > before else entry = level > (LEVEL[old] or 0) end
-						if entry then
-							if new == "W" then unit.warningCross = unit.warningCross + 1
-							else unit.dangerCross = unit.dangerCross + 1 end
-							if hooks.cross then hooks.cross(u, m, t, new, e) end
-						end
-					end
-					lastKnown[key] = level
-				else
-					lastKnown[key] = new == "U" and (LEVEL[old] or before) or 0
-				end
-				if level then
-					if mode == "s" then unit.game = true elseif mode == "v" then unit.thresholds = true end
-				end
-			end
-			closeState(key, t)
-			if inFight and m > 0 and m == curMob and new ~= "-" then open[key] = { u = u, m = m, state = new, from = t } end
+			stateEvent(w, e)
 		elseif k == "A" then
-			if inFight and m > 0 then
-				closeHolder(m, t)
-				if units[u] and m == curMob then holders[m] = { u = u, from = t } end
-				if units[u] then
-					if hooks.holder then hooks.holder(u, m, t, e) end
-					if not acc.heldOrder[u] then
-						acc.heldOrder[u] = true
-						acc.holderList[#acc.holderList + 1] = u
-					end
-					if e.a == "1" and e.b == "1" and units[v] then
-						acc.changes[#acc.changes + 1] = { t = t, mob = m, from = v, to = u }
-					elseif e.a == "0" then
-						units[u].aggro = units[u].aggro + 1
-						acc.losses[#acc.losses + 1] = { t = t, mob = m, to = u, from = units[v] and v or nil }
-					end
-				end
-			end
+			if w.inFight and m > 0 then holderEvent(w, e) end
 		elseif k == "D" then
 			local key = u > 0 and ("u" .. u) or ("m" .. m)
 			if (u > 0 and units[u]) or (u == 0 and mobs[m]) then
@@ -265,22 +269,22 @@ local function walkEvents(s, d, acc, step)
 				deathAt[key] = t
 			end
 		elseif k == "L" then
-			local kind = ALERT_NAME[e.a] or "other"
-			acc.alerts.count = acc.alerts.count + 1
-			acc.alerts.kinds[kind] = (acc.alerts.kinds[kind] or 0) + 1
-			if e.c == "1" then acc.alerts.muted = acc.alerts.muted + 1 end
+			local kind = ALERT_NAME[a] or "other"
+			alerts.count = alerts.count + 1
+			alerts.kinds[kind] = (alerts.kinds[kind] or 0) + 1
+			if e.c == "1" then alerts.muted = alerts.muted + 1 end
 		elseif k == "N" then
-			if e.a == "s" then acc.encounter = "started"
-			elseif e.a == "e" then
+			if a == "s" then acc.encounter = "started"
+			elseif a == "e" then
 				acc.encounter = (e.b == "1" and "success") or (e.b == "0" and "failed") or "ended"
 			end
 		elseif k == "Z" then
-			if e.a == "e" then acc.eventsCut = true end
+			if a == "e" then acc.eventsCut = true end
 		end
 		if hooks.event then hooks.event(e) end
 		step()
 	end
-	endFight(acc.last)              -- an interrupted session: the open period ends at the last record
+	endFight(w, acc.last)           -- an interrupted session: the open period ends at the last record
 end
 
 local function walkRows(d, acc, step)
@@ -348,8 +352,10 @@ local function cell(key, category, value, extra)
 	return out
 end
 
-local function missing(key, status, reason)
-	return { key = key, category = "unknown", status = status, reason = reason }
+local function missing(key, status, reason, extra)
+	local out = { key = key, category = "unknown", status = status, reason = reason }
+	if extra then for k, v in pairs(extra) do out[k] = v end end
+	return out
 end
 
 local function percent(part, total) return floor(part * 100 / total + 0.5) end
@@ -376,9 +382,16 @@ local function tick(list, i)
 	return 0
 end
 
-local function unitCells(s, d, acc, unit, readable)
+-- The samples of the units `first` to `last` of `s` together: with a value, with a state only, unknown.
+local function samples(s, first, last)
 	local q = type(s.q) == "table" and s.q or {}
-	local qv, qs, qx = tick(q.v, unit.index), tick(q.s, unit.index), tick(q.x, unit.index)
+	local v, st, x = 0, 0, 0
+	for i = first, last do v, st, x = v + tick(q.v, i), st + tick(q.s, i), x + tick(q.x, i) end
+	return v, st, x
+end
+
+local function unitCells(s, d, acc, unit, readable)
+	local qv, qs, qx = samples(s, unit.index, unit.index)
 	local cells = {}
 	unit.cells = cells
 	cells.quality = quality(qv, qs, qx, acc.reason)
@@ -461,7 +474,42 @@ local function newAcc(s, d)
 	return acc
 end
 
+-- What the readable rows say of a session, "values", "state" or "none"; "mixed" with both, or when the readable mode
+-- changes during combat (SPEC-05 §4.6). `modes` bands { from, to, mode }, `combat` periods. A `none` band before the
+-- first readable one is the monitor's first tenth before its first read (the recorder opens with the mode in force): it
+-- does not make a session mixed.
+local function outcome(modes, combat, hasNum, hasState)
+	if hasNum and hasState then return "mixed" end
+	if not hasNum and not hasState then return "none" end
+	local only, seen = hasNum and "values" or "state", false
+	for _, band in ipairs(modes) do
+		for _, p in ipairs(combat) do
+			if band[2] > p[1] and band[1] < p[2] then
+				if band[3] == only then seen = true
+				elseif seen or band[3] ~= "none" then return "mixed" end
+			end
+		end
+	end
+	return only
+end
+
+-- Sorts `units`: the player first, then the designated tanks, then the others; in each by `score`, the highest first
+-- (nil: not at all), then by index.
+local function inOrder(units, score)
+	local function rank(u) return (u.me and 1) or (u.role == "TANK" and 2) or 3 end
+	sort(units, function(a, b)
+		if rank(a) ~= rank(b) then return rank(a) < rank(b) end
+		if score and score(a) ~= score(b) then return score(a) > score(b) end
+		return a.index < b.index
+	end)
+	return units
+end
+
 Report.Intervals = { add = add, merge = merge, intersect = intersect, length = length }
+-- What the other calculations over a session (Data/AggroLoss.lua, Timeline.lua, Metrics.lua, Export.lua) do as the
+-- report does.
+Report.Shared = { cell = cell, missing = missing, percent = percent, samples = samples, outcome = outcome,
+	inOrder = inOrder }
 Report.Prevailing = prevailing
 
 -- The pass over the events of `s` alone, with the hooks of the timeline (see the head of the file): the periods
@@ -469,121 +517,115 @@ Report.Prevailing = prevailing
 function Report.Walk(s, d, step, hooks)
 	local acc = newAcc(s, d)
 	acc.hooks = hooks
-	walkEvents(s, d, acc, step or function() end)
+	walkEvents(d, acc, step or noop)
 	return acc
+end
+
+-- Who held the monitored mob, the longest first.
+local function heldBy(acc)
+	local tanks = {}
+	for _, u in ipairs(acc.holderList) do
+		local unit = acc.units[u]
+		tanks[#tanks + 1] = { unit = u, held = acc.held[u] or 0, designated = unit.role == "TANK",
+			lower = unit.partial or nil }
+	end
+	sort(tanks, function(a, b)
+		if a.held ~= b.held then return a.held > b.held end
+		return a.unit < b.unit
+	end)
+	return tanks
+end
+
+-- The cells of the session, in the order of Report.SESSION_ROWS. `sq` is the quality cell of all the samples.
+local function sessionRows(s, acc, mob, readable, sq)
+	local rows = {}
+	local function row(c) rows[#rows + 1] = c rows[c.key] = c end
+	-- the metrics of the threat: Not available with nothing readable
+	local function threatRow(key, value, extra)
+		row(readable and cell(key, "detected", value, extra) or missing(key, "na", acc.reason))
+	end
+
+	-- Duration: a fight of 0 in an interrupted session is unknown, never invented.
+	local interrupted = s.state == "interrupted"
+	local fight = type(s.fight) == "number" and s.fight or 0
+	row(cell("duration", "detected", { dur = acc.last, fight = (not (interrupted and fight == 0)) and fight or nil,
+		pulls = acc.pulls }, { lower = interrupted or nil }))
+
+	if not mob then
+		row(missing("mob", "unknown", "no-mob"))
+	else
+		local c = cell("mob", "detected", { index = mob.index, name = mob.name, class = mob.class,
+			others = #acc.mobs - 1, encounter = acc.encounter })
+		if mob.name == nil then c.status, c.category, c.reason = "unknown", "unknown", "name" end
+		row(c)
+	end
+
+	threatRow("tanks", heldBy(acc), { timeCategory = "calculated" })
+	threatRow("tankChanges", acc.changes)
+	threatRow("aggroLosses", acc.losses)
+	if sq.status == "ok" then
+		local value = sq.value
+		value.noneTime = length(merge(acc.none))
+		value.noMobTime = max(length(acc.combat) - acc.monitored, 0)
+		value.gapTime = length(merge(acc.gaps))
+		sq.truncated = s.trunc and true or nil
+	end
+	row(sq)
+	row(cell("deaths", "detected", acc.deaths))
+	threatRow("alerts", acc.alerts)
+	return rows
 end
 
 -- The report of `s` from its decoded rows and events `d`. `step` (may be nil) is called once per event and row, so the
 -- work can be cut into slices.
 function Report.Compute(s, d, step, hooks)
-	step = step or function() end
+	step = step or noop
 	local acc = newAcc(s, d)
 	acc.hooks = hooks
-	local units, mobs, last = acc.units, acc.mobs, acc.last
-	walkEvents(s, d, acc, step)
+	local units, last = acc.units, acc.last
+	walkEvents(d, acc, step)
 	walkRows(d, acc, step)
 
-	local q = type(s.q) == "table" and s.q or {}
-	local sv, ss, sx = 0, 0, 0
-	for i = 1, #units do
-		sv, ss, sx = sv + tick(q.v, i), ss + tick(q.s, i), sx + tick(q.x, i)
-	end
+	local sv, ss, sx = samples(s, 1, #units)
 	if sv > 0 then acc.readableValue = true end
 	if ss > 0 then acc.readableState = true end
-	local readable = acc.readableValue == true or acc.readableState == true
+	local values, state = acc.readableValue == true, acc.readableState == true
+	local readable = values or state
 	acc.reason = prevailing(acc)
 
 	for _, loss in ipairs(acc.losses) do
 		loss.points = pointsBefore(d, units[loss.to], loss)
 	end
-	for _, unit in ipairs(units) do unitCells(s, d, acc, unit, readable) end
+	local cross, worst = 0, nil
+	for _, unit in ipairs(units) do
+		unitCells(s, d, acc, unit, readable)
+		cross = cross + unit.warningCross + unit.dangerCross
+		if unit.me and unit.worst and (not worst or WORST[unit.worst] > WORST[worst]) then worst = unit.worst end
+	end
 
-	local combat = length(acc.combat)
 	local interrupted = s.state == "interrupted"
-	local fight = type(s.fight) == "number" and s.fight or 0
+	local mob = mainMob(acc, readable)
 	local report = {
 		id = s.id, started = s.started, state = s.state, ended = s.ended, interrupted = interrupted or nil,
 		truncated = s.trunc, eventsCut = acc.eventsCut, recordedUntil = interrupted and last or nil, dur = last,
 		pulls = acc.pulls, zone = s.zone, group = s.group, inst = s.inst, diff = s.diff, rec = s.rec or {},
-		readable = { values = acc.readableValue == true, state = acc.readableState == true, any = readable },
-		units = {}, mobs = mobs, rows = {},
+		readable = { values = values, state = state, any = readable },
+		units = {}, mobs = acc.mobs, rows = sessionRows(s, acc, mob, readable, quality(sv, ss, sx, acc.reason)),
 	}
-	local rows = report.rows
-	local function row(c) rows[#rows + 1] = c rows[c.key] = c end
-
-	-- Duration: a fight of 0 in an interrupted session is unknown, never invented.
-	row(cell("duration", "detected", { dur = last, fight = (not (interrupted and fight == 0)) and fight or nil,
-		pulls = acc.pulls }, { lower = interrupted or nil }))
-
-	local mob = mainMob(acc, readable)
-	if not mob then
-		row(missing("mob", "unknown", "no-mob"))
-	else
-		local c = cell("mob", "detected", { index = mob.index, name = mob.name, class = mob.class,
-			others = #mobs - 1, encounter = acc.encounter })
-		if mob.name == nil then c.status, c.category, c.reason = "unknown", "unknown", "name" end
-		row(c)
-	end
-
-	if not readable then
-		row(missing("tanks", "na", acc.reason))
-		row(missing("tankChanges", "na", acc.reason))
-		row(missing("aggroLosses", "na", acc.reason))
-	else
-		local tanks = {}
-		for _, u in ipairs(acc.holderList) do
-			tanks[#tanks + 1] = { unit = u, held = acc.held[u] or 0, designated = units[u].role == "TANK",
-				lower = units[u].partial or nil }
-		end
-		sort(tanks, function(a, b)
-			if a.held ~= b.held then return a.held > b.held end
-			return a.unit < b.unit
-		end)
-		row(cell("tanks", "detected", tanks, { timeCategory = "calculated" }))
-		row(cell("tankChanges", "detected", acc.changes))
-		row(cell("aggroLosses", "detected", acc.losses))
-	end
-
-	local sq = quality(sv, ss, sx, acc.reason)
-	if sq.status == "ok" then
-		sq.value.noneTime = length(merge(acc.none))
-		sq.value.noMobTime = max(combat - acc.monitored, 0)
-		sq.value.gapTime = length(merge(acc.gaps))
-		sq.truncated = s.trunc and true or nil
-	end
-	row(sq)
-	row(cell("deaths", "detected", acc.deaths))
-	if not readable then
-		row(missing("alerts", "na", acc.reason))
-	else
-		row(cell("alerts", "detected", acc.alerts))
-	end
 
 	-- The units: the player first, then the designated tanks, then by the number of crossings.
 	local order = {}
 	for i, unit in ipairs(units) do order[i] = unit end
-	local function rank(u) return (u.me and 1) or (u.role == "TANK" and 2) or 3 end
-	sort(order, function(a, b)
-		if rank(a) ~= rank(b) then return rank(a) < rank(b) end
-		local ca, cb = a.warningCross + a.dangerCross, b.warningCross + b.dangerCross
-		if ca ~= cb then return ca > cb end
-		return a.index < b.index
-	end)
+	inOrder(order, function(u) return u.warningCross + u.dangerCross end)
 	for i, u in ipairs(order) do
 		report.units[i] = { index = u.index, name = u.name, class = u.class, role = u.role, token = u.token,
 			me = u.me or nil, pet = u.pet or nil, status = u.status, reason = u.reason, cells = u.cells,
 			worst = u.worst }
 	end
 
-	local cross, aggro = 0, #acc.losses
-	for _, u in ipairs(units) do cross = cross + u.warningCross + u.dangerCross end
-	local worst
-	for _, u in ipairs(units) do
-		if u.me and u.worst and (not worst or WORST[u.worst] > WORST[worst]) then worst = u.worst end
-	end
 	local total = sv + ss + sx
 	report.summary = { mob = mob and mob.index or nil, worst = worst, cross = readable and cross or nil,
-		aggro = readable and aggro or nil, valid = total > 0 and percent(sv + ss, total) or nil }
+		aggro = readable and #acc.losses or nil, valid = total > 0 and percent(sv + ss, total) or nil }
 	return report, acc
 end
 

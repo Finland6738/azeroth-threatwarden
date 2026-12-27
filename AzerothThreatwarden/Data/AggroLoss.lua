@@ -59,7 +59,6 @@ local MODE_NAME = { v = "values", s = "state", n = "none" }
 local STATE_ONLY = { a = true, b = true, c = true, d = true }
 local ALERT_NAME = { w = "warning", d = "danger", a = "aggro", m = "margin", l = "lost", p = "pet", o = "other" }
 local LEVEL = { W = 1, D = 2 }
-local CUT_RANK = { combat = 1, target = 2, holder = 3 }
 
 local function on()
 	local F = ns.Features
@@ -80,15 +79,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Cells (as the report's: { key, category, status, value, reason, lower })
 ---------------------------------------------------------------------------------------------------------------------
-local function cell(key, category, value, extra)
-	local out = { key = key, category = category, status = "ok", value = value }
-	if extra then for k, v in pairs(extra) do out[k] = v end end
-	return out
-end
-
-local function missing(key, status, reason)
-	return { key = key, category = "unknown", status = status, reason = reason }
-end
+local cell, missing = ns.Report.Shared.cell, ns.Report.Shared.missing
 
 local function cause()
 	return { key = "cause", category = "unknown", status = "na", reason = "no-combat-log" }
@@ -162,7 +153,7 @@ local function scan(s, d, last, step)
 		if k == "C" then
 			if not inFight then
 				inFight = true
-				open = { from = t, a = e.a, i = i, to = nil, n = #periods + 1 }
+				open = { t = t, a = e.a, i = i, to = nil, n = #periods + 1 }
 				periods[#periods + 1] = open
 			end
 		elseif k == "c" then
@@ -218,8 +209,9 @@ local function mobStartOf(ctx, m, i)
 	return found
 end
 
--- The modes in [a, b] (the mode at a for an empty window): values, state, none present, and the last none's reason.
-local function modesIn(ctx, a, b)
+-- What could be read in the window [a, b] (§11.8): the modes in it (the mode at a for an empty window); and the reason
+-- of its last time with nothing readable.
+local function windowOutcome(s, ctx, a, b)
 	local hasV, hasS, hasN, reason = false, false, false, nil
 	for _, band in ipairs(ctx.bands) do
 		local inside
@@ -230,7 +222,12 @@ local function modesIn(ctx, a, b)
 			else hasN, reason = true, band[4] end
 		end
 	end
-	return hasV, hasS, hasN, reason
+	local outcome = "values"                       -- no mode recorded: the rows decide (a reading or none)
+	if type(s.trunc) == "number" and s.trunc <= a then outcome = "limit"
+	elseif hasV and hasS then outcome = "mixed"
+	elseif hasS then outcome = "state"
+	elseif hasN and not hasV then outcome = "none" end
+	return outcome, reason or "other"
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -336,113 +333,107 @@ local function seriesNa(cells, status, reason)
 	end
 end
 
+-- A cell with the percentage `p` in `value`; the top of the column is a lower bound.
+local function percentCell(key, p, value, unknown)
+	local top = p >= ns.Session.MAX_N
+	value.pct = p / 10
+	return cell(key, top and "estimated" or "detected", value, { lower = top or nil, unknownTime = unknown })
+end
+
+-- The run of the unit's numbered rows that ends at the one in position `hi`, the last at or before the loss: back while
+-- the segments hold (Timeline's rule, §4.3). Returns the position of its first row (hi + 1: no run), and what cut it:
+-- why, the reason for the words, the time of the reading before the gap.
+local function runBack(s, d, ctx, unit, loss, hi, from, step)
+	local Timeline = ns.Timeline
+	local numbered, others, dt, t = unit.numbered, unit.others, d.t, loss.t
+	local rec = type(s.rec) == "table" and s.rec or {}
+	local hz = (type(rec.hz) == "number" and rec.hz > 0) and rec.hz or 2
+	local join, exits = max(30 / hz, 10), ctx.exits[loss.to]
+	local lastRow = numbered[hi]
+	if lastRow and dt[lastRow] >= from then
+		-- what lies between the last reading and the loss: a gap there leaves no run at all (§11.7)
+		local o, at = others[firstIndexAfter(others, lastRow)], dt[lastRow]
+		local kind, why = Timeline.Between(at, t, o ~= nil and dt[o] <= t, ctx.bt, ctx.bk, exits, join)
+		if d.m[lastRow] ~= loss.mob then kind, why = "none", "mob" end
+		if kind == "none" then
+			return hi + 1, why, breakReason(d, ctx, why, others[lastAtOrBefore(others, dt, t)], at, t), at
+		end
+	end
+	for k = hi, 2, -1 do
+		local prev, i = numbered[k - 1], numbered[k]
+		local at = dt[prev]
+		if at < from then return k end
+		step()
+		local o = others[firstIndexAfter(others, prev)]
+		local kind, why = Timeline.Segment(d, prev, i, o ~= nil and o < i, ctx.bt, ctx.bk, exits, join)
+		if kind == "none" then
+			return k, why, breakReason(d, ctx, why, others[firstIndexAfter(others, i) - 1], at, dt[i]), at
+		end
+	end
+	-- "first": nothing was before, nothing is missing
+	if hi >= 1 and dt[numbered[1]] >= from then return 1, "first", "first" end
+	return hi
+end
+
+-- What the readings `run` (rows, ascending, at least two) say: start, end, points from the holder, change and trend.
+local function runCells(d, run, cells)
+	local dt, dp = d.t, d.p
+	local first, last = run[1], run[#run]
+	local p1, p2 = dp[first], dp[last]
+	cells.start = percentCell("start", p1, { t = dt[first] })
+	cells.finish = percentCell("finish", p2, { t = dt[last] })
+	cells.margin = cell("margin", "calculated", { from = (1000 - p1) / 10, to = (1000 - p2) / 10 })
+	cells.change = cell("change", "calculated", { points = (p2 - p1) / 10, span = dt[last] - dt[first], rise = p2 > p1 })
+	local ts, ps = {}, {}
+	for j, i in ipairs(run) do ts[j], ps[j] = dt[i] / 10, dp[i] / 10 end
+	local slope, confidence, n, r2 = ns.ThreatCalc.TrendOf(ts, ps, 1, #run)
+	cells.trend = slope and cell("trend", "estimated", { slope = slope, confidence = confidence, n = n, r2 = r2 })
+		or missing("trend", "insufficient", "few-values")
+end
+
 local function readings(s, d, ctx, acc, loss, from, gaps, cells, step)
 	local unit = acc.units[loss.to]
-	local numbered, others, dt, dp, ds, dm = unit.numbered, unit.others, d.t, d.p, d.s, d.m
+	local numbered, dt, dp = unit.numbered, d.t, d.p
 	local t, m = loss.t, loss.mob
 
-	-- every reading of the window (ascending), and the position of the last numbered row at or before t
+	-- every reading of the window (the last first), and the position of the last numbered row at or before t; the peak:
+	-- the highest of them, the earliest of equals
 	local hi = lastAtOrBefore(numbered, dt, t)
-	local inWindow = {}                                -- positions in `numbered` of the readings
+	local inWindow, best = {}, nil                     -- positions in `numbered` of the readings
 	for k = hi, 1, -1 do
 		local i = numbered[k]
 		if dt[i] < from then break end
 		step()
-		if dm[i] == m and notHolding(ds[i], dp[i]) then inWindow[#inWindow + 1] = k end
+		if d.m[i] == m and notHolding(d.s[i], dp[i]) then
+			inWindow[#inWindow + 1] = k
+			if not best or dp[i] >= dp[best] then best = i end
+		end
 	end
-	if #inWindow == 0 then
-		local reason
+	if not best then
 		for _, g in ipairs(gaps) do
-			if g.u == loss.to then reason = g.reason break end
+			if g.u == loss.to and g.reason then return seriesNa(cells, "na", g.reason) end
 		end
-		if reason then
-			seriesNa(cells, "na", reason)
-		else
-			seriesNa(cells, "insufficient", "no-readings")
-			gaps[#gaps + 1] = { kind = "noreading", from = from, to = t, u = loss.to }
-		end
+		seriesNa(cells, "insufficient", "no-readings")
+		gaps[#gaps + 1] = { kind = "noreading", from = from, to = t, u = loss.to }
 		return
 	end
+	local unknown = cells.unknown.value
+	cells.peak = percentCell("peak", dp[best], { t = dt[best], before = t - dt[best] }, unknown > 0 and unknown or nil)
 
-	-- the peak: the highest of all the readings of the window, the earliest of equals
-	local best
-	for j = #inWindow, 1, -1 do
-		local i = numbered[inWindow[j]]
-		if not best or dp[i] > dp[best] then best = i end
-	end
-	local p = dp[best]
-	local top = p >= ns.Session.MAX_N
-	cells.peak = cell("peak", top and "estimated" or "detected", { pct = p / 10, t = dt[best], before = t - dt[best] },
-		{ lower = top or nil, unknownTime = cells.unknown.value > 0 and cells.unknown.value or nil })
-
-	-- the run: from the last numbered row back while the segments hold (Timeline's rule, §4.3)
-	local Timeline = ns.Timeline
-	local rec = type(s.rec) == "table" and s.rec or {}
-	local hz = (type(rec.hz) == "number" and rec.hz > 0) and rec.hz or 2
-	local join = max(30 / hz, 10)
-	local k, why, reason, at = hi, nil, nil, nil
-	local exits = ctx.exits[loss.to]
-	local lastRow = numbered[hi]
-	if lastRow and dt[lastRow] >= from then
-		-- what lies between the last reading and the loss: a gap there leaves no run at all (§11.7)
-		local o = others[firstIndexAfter(others, lastRow)]
-		local kind, w = Timeline.Between(dt[lastRow], t, o ~= nil and dt[o] <= t, ctx.bt, ctx.bk, exits, join)
-		if dm[lastRow] ~= m then kind, w = "none", "mob" end
-		if kind == "none" then
-			why, at, k = w, dt[lastRow], hi + 1
-			reason = breakReason(d, ctx, w, others[lastAtOrBefore(others, dt, t)], dt[lastRow], t)
-		end
-	end
-	while not why and k > 1 do
-		local prev, i = numbered[k - 1], numbered[k]
-		if dt[prev] < from then break end
-		step()
-		local o = others[firstIndexAfter(others, prev)]
-		local kind, w = Timeline.Segment(d, prev, i, o ~= nil and o < i, ctx.bt, ctx.bk, exits, join)
-		if kind == "none" then
-			why, at = w, dt[prev]
-			reason = breakReason(d, ctx, w, others[firstIndexAfter(others, i) - 1], dt[prev], dt[i])
-			break
-		end
-		k = k - 1
-	end
-	if k == 1 and not why and dt[numbered[1]] >= from then why, reason = "first", "first" end
-
+	local k, why, reason, at = runBack(s, d, ctx, unit, loss, hi, from, step)
 	local run = {}                                     -- the readings of the run, ascending
 	for j = #inWindow, 1, -1 do
 		if inWindow[j] >= k then run[#run + 1] = numbered[inWindow[j]] end
 	end
-	local runFrom = run[1] and dt[run[1]] or nil
-	cells.run = cell("run", "calculated", { from = runFrom, readings = #run, why = why, reason = reason, at = at },
-		{ cut = (why ~= nil and why ~= "first") or nil })   -- "first": nothing was before, nothing is missing
-
-	if #run < 2 then
-		-- no reading after the last gap: Not available with the gap's reason; one reading: Insufficient data. The
-		-- peak stays, over every reading of the window (§11.7).
-		local status, r = "insufficient", "few-values"
-		if #run == 0 and why and why ~= "first" then status, r = "na", reason end
-		for _, key in ipairs({ "start", "finish", "margin", "change", "trend" }) do cells[key] = missing(key, status, r) end
-		return
-	end
-	local first, last = run[1], run[#run]
-	local function reading(key, i)
-		local q = dp[i]
-		local high = q >= ns.Session.MAX_N
-		return cell(key, high and "estimated" or "detected", { pct = q / 10, t = dt[i] }, { lower = high or nil })
-	end
-	cells.start = reading("start", first)
-	cells.finish = reading("finish", last)
-	cells.margin = cell("margin", "calculated", { from = (1000 - dp[first]) / 10, to = (1000 - dp[last]) / 10 })
-	cells.change = cell("change", "calculated", { points = (dp[last] - dp[first]) / 10, span = dt[last] - dt[first],
-		rise = dp[last] > dp[first] })
-	local ts, ps = {}, {}
-	for j, i in ipairs(run) do ts[j], ps[j] = dt[i] / 10, dp[i] / 10 end
-	local slope, confidence, n, r2 = ns.ThreatCalc.TrendOf(ts, ps, 1, #run)
-	if slope then
-		cells.trend = cell("trend", "estimated", { slope = slope, confidence = confidence, n = n, r2 = r2 })
-	else
-		cells.trend = missing("trend", "insufficient", "few-values")
-	end
+	local cutShort = why ~= nil and why ~= "first"
+	cells.run = cell("run", "calculated", { from = run[1] and dt[run[1]] or nil, readings = #run, why = why, reason = reason,
+		at = at }, { cut = cutShort or nil })
+	if #run >= 2 then return runCells(d, run, cells) end
+	-- no reading after the last gap: Not available with the gap's reason; one reading: Insufficient data. The
+	-- peak stays, over every reading of the window (§11.7).
+	local status, r = "insufficient", "few-values"
+	if #run == 0 and cutShort then status, r = "na", reason end
+	for _, key in ipairs({ "start", "finish", "margin", "change", "trend" }) do cells[key] = missing(key, status, r) end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -574,27 +565,26 @@ local function isPet(unit)
 	return token == "pet" or token:match("^partypet%d+$") ~= nil or token:match("^raidpet%d+$") ~= nil
 end
 
-local function entry(s, d, ctx, acc, report, h, prevA, nextA, step)
-	local I = ns.Report.Intervals
+-- Where the window of the holder event `h` starts and what cut it (§11.4): the start of the combat `period`, of the
+-- watch of the mob or of the holder before, `prevA`; the latest of them, and the first named of equal times.
+local function windowOf(ctx, h, i, period, prevA)
+	local start, cut = h.t - AggroLoss.WINDOW, nil
+	local function cutAt(from, name)
+		if from and from.t > start then start, cut = from.t, name end
+	end
+	cutAt(period, "combat")
+	cutAt(mobStartOf(ctx, h.m, i), "target")
+	cutAt(prevA, "holder")
+	return max(start, 0), cut
+end
+
+local function entry(s, d, ctx, acc, h, prevA, nextA, step)
 	local hooks = acc.hooks
 	local t, m, e = h.t, h.m, h.e
 	local i = ctx.pos[e] or 0
 	local period = periodOf(ctx, i)
 	local from = acc.units[e.v] and e.v or nil
-
-	-- the window (§11.4)
-	local base = t - AggroLoss.WINDOW
-	local start, cut = base, nil
-	local function cutAt(x, name)
-		if x and x > base and (x > start or (x == start and cut and CUT_RANK[name] < CUT_RANK[cut])) then
-			start, cut = x, name
-		end
-	end
-	if period then cutAt(period.from, "combat") end
-	local ms = mobStartOf(ctx, m, i)
-	if ms then cutAt(ms.t, "target") end
-	if prevA then cutAt(prevA.t, "holder") end
-	if start < 0 then start = 0 end
+	local start, cut = windowOf(ctx, h, i, period, prevA)
 
 	local kind = "first"
 	if from then kind = "from"
@@ -614,28 +604,21 @@ local function entry(s, d, ctx, acc, report, h, prevA, nextA, step)
 	wholeGaps(s, ctx, start, t, gaps)
 	unitGaps(d, acc.units[h.u], h.u, m, start, t, gaps, step)
 	if from then unitGaps(d, acc.units[from], from, m, start, t, gaps, step) end
-	local hasV, hasS, hasN, noneReason = modesIn(ctx, start, t)
-	local outcome
-	if type(s.trunc) == "number" and s.trunc <= start then outcome = "limit"
-	elseif hasV and hasS then outcome = "mixed"
-	elseif hasV then outcome = "values"
-	elseif hasS then outcome = "state"
-	elseif hasN then outcome = "none"
-	else outcome = "values" end                    -- no mode recorded: the rows decide (a reading or none)
+	local outcome, noneReason = windowOutcome(s, ctx, start, t)
 	loss.outcome = outcome
 
 	local taker = {}
 	for _, g in ipairs(gaps) do
 		if g.u == nil or g.u == h.u then taker[#taker + 1] = g end
 	end
-	cells.unknown = cell("unknown", "calculated", unknownTime(taker, I))
+	cells.unknown = cell("unknown", "calculated", unknownTime(taker, ns.Report.Intervals))
 
 	if outcome == "limit" then
 		seriesNa(cells, "na", "limit")
 	elseif outcome == "state" then
 		seriesNa(cells, "na", "state-only")
 	elseif outcome == "none" then
-		seriesNa(cells, "na", noneReason or "other")
+		seriesNa(cells, "na", noneReason)
 	elseif t - start < AggroLoss.MIN_WINDOW then
 		seriesNa(cells, "insufficient", "short-window")
 	else
@@ -647,8 +630,8 @@ local function entry(s, d, ctx, acc, report, h, prevA, nextA, step)
 	local basis = (outcome == "mixed" and "mixed") or (outcome == "state" and "game") or "thresholds"
 	local category = outcome == "state" and "detected" or "calculated"
 	if outcome == "none" then
-		cells.state = missing("state", "na", noneReason or "other")
-		cells.others = missing("others", "na", noneReason or "other")
+		cells.state = missing("state", "na", noneReason)
+		cells.others = missing("others", "na", noneReason)
 	else
 		cells.state = cell("state", category, stateCell(hooks, h.u, m, start, t), { basis = basis })
 		cells.others = cell("others", category, othersCell(d, acc, hooks, { to = h.u, from = from, mob = m }, start, t,
@@ -702,7 +685,7 @@ function AggroLoss.Compute(s, d, report, step, acc)
 	end
 	for k, h in ipairs(holders) do
 		if h.e.a == "0" then
-			out.list[#out.list + 1] = entry(s, d, ctx, acc, report, h, prev[k], nextOf[h], step)
+			out.list[#out.list + 1] = entry(s, d, ctx, acc, h, prev[k], nextOf[h], step)
 			step()
 		end
 	end

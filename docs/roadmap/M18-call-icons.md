@@ -312,3 +312,20 @@ are those of the release before and nothing more is read.
   too near other colours there. With the tactical advice off, or no known tool, a cast that can be interrupted always shows the hand. The cast
   bar is made at the first cast of a plate. Memory after loading 5 208 KB of 5 210, as before the step: the room came from the catalogue of
   `Core/Compat.lua` (one path is a string, no index of the ids). Not seen in the game.
+
+### M18.10 — The report calculations in small functions
+- Branch: `step/m18-10-split-reports`
+- Depends on: `v1.1.0`
+- Spec: SPEC-05 §3, §4, §11; SPEC-06 §1, §4; ADR 0038
+- Scope: the overlong functions of the read-only calculations that stay in this repository, cut into named functions of about 80 lines or less,
+  with no change for the player: `Metrics.Compute`, the walk of the report and `Report.Compute`, the walk of the timeline and
+  `Timeline.Compute`, the readings and the entry of an aggro loss, the CSV of a fight. What will come from azeroth-lib and azeroth-kit (`Core/`,
+  `UI/`, the coroutines that cut the work into frames) waits for them, and so do the functions that run in combat, for the in-game tests.
+- Done when:
+  - [x] The old and the new code give the same results, the same exports byte by byte and the same number of steps; no budget is raised.
+- Tests: the existing ones, unchanged: `test_metrics.lua`, `test_report.lua`, `test_timeline.lua`, `test_aggro_loss.lua`, `test_export.lua`, and
+  the long ones of memory, frames, timeline and export.
+- Real client: nothing new to try.
+- *Done (2026-12-27)*: as above; the longest of the cut functions is now 77 lines, it was 412. The state of a pass is one table handed to its
+  pieces. The cells, the samples, the outcome of a session and the order of its units, written up to three times, are `Report.Shared`; without
+  that the new functions did not fit the memory. Memory after loading 5 209 KB of 5 210 (5 207 before).

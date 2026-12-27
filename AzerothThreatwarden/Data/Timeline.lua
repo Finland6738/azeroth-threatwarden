@@ -226,123 +226,110 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The model (§4.2)
 ---------------------------------------------------------------------------------------------------------------------
--- The events of the timeline's own: mode bands, whole-chart gaps, the breaks of the segments, the markers.
+-- The marker of event `e` (§4.5): what it says, its place and its category. `mode` is the mode in force, `crossed`
+-- whether the report counts `e` as a crossing.
+local function markerOf(e, mode, crossed)
+	local k, a, b = e.k, e.a, e.b
+	local mk = { t = e.t, k = k, m = e.m, u = e.u, v = e.v, a = a, b = b, c = e.c, n = e.n,
+		category = "detected", place = "track", prio = PRIO[k] or 8 }
+	if k == "c" or k == "T" or k == "M" or k == "G" then mk.place = "chart" end
+	if k == "T" then
+		if e.m > 0 then mk.kind = "target"
+		else mk.kind, mk.reason = "nomob", NOMOB_REASON[a] or "none" end
+	elseif k == "S" then
+		mk.kind = crossed and "cross" or a == "-" and "leave" or b == "-" and "enter" or "state"
+		mk.place, mk.state = crossed and "series" or "lane", a
+		mk.category = mode == "state" and "detected" or "calculated"
+	elseif k == "A" then
+		if a == "1" then
+			mk.kind, mk.place = "holder", "lane"
+		else
+			mk.kind, mk.prio, mk.lane = "took", PRIO.took, true
+		end
+	elseif k == "M" then
+		mk.kind, mk.mode = "mode", MODE_NAME[a]
+		mk.reason = mk.mode == "none" and (MODE_REASON[b] or "other") or nil
+	elseif k == "L" then
+		mk.kind = "alert"
+		local raw = e.raw or "--"
+		mk.category = CATEGORY_NAME[raw:sub(1, 1)] or "unknown"
+		mk.confidence = CONFIDENCE_NAME[raw:sub(2, 2)] or "unknown"
+	elseif k == "H" then
+		mk.kind, mk.rule = "coach", RULE_NAME[a]
+		mk.category = CATEGORY_NAME[b] or "unknown"
+		mk.confidence = CONFIDENCE_NAME[e.c] or "unknown"
+	elseif k == "C" then mk.kind = "combat"
+	elseif k == "c" then mk.kind = "end"
+	elseif k == "G" then mk.kind = "tick"
+	elseif k == "D" then mk.kind = "death"
+	elseif k == "N" then mk.kind = "encounter"
+	elseif k == "X" then mk.kind = "interrupted"
+	elseif k == "Z" then mk.kind = "limit"
+	end
+	return mk
+end
+
+local function byFrom(x, y)
+	if x[1] ~= y[1] then return x[1] < y[1] end
+	return x[2] < y[2]
+end
+
+-- The gaps of the whole chart (§4.4), in order: `ticks` everywhere, mode and no mob (`nomobs`) only inside combat (out
+-- of combat is not a gap), the samples stopped.
+local function wholeGaps(model, ticks, nomobs)
+	local none = {}
+	for _, band in ipairs(model.modes) do
+		if band[3] == "none" then none[#none + 1] = { band[1], band[2], "mode", band[4] } end
+	end
+	local whole = clipTo(none, model.combat, {})
+	for _, g in ipairs(ticks) do whole[#whole + 1] = g end
+	clipTo(nomobs, model.combat, whole)
+	if model.trunc and model.dur > model.trunc then whole[#whole + 1] = { model.trunc, model.dur, "limit", "samples" } end
+	sort(whole, byFrom)
+	return whole
+end
+
+-- The events of the timeline's own: the markers, the mode bands, the whole-chart gaps, the breaks of the segments.
 local function walkEvents(model, d, crossingOf, step)
-	local modes, gaps, events = model.modes, {}, model.events
+	local modes, ticks, nomobs, events = model.modes, {}, {}, model.events
 	local breaks, exits = {}, {}
 	local mode = model.startMode
 	local modeFrom, modeReason = 0, nil
-	local nomob = nil                      -- the open gap without a mob: { from, reason }
+	local nomobFrom, nomobReason             -- the open gap without a mob
 
 	local function closeMode(t)
 		if mode and t > modeFrom then modes[#modes + 1] = { modeFrom, t, mode, modeReason } end
 	end
 	local function closeNomob(t)
-		if nomob then
-			if t > nomob[1] then gaps[#gaps + 1] = { nomob[1], t, "nomob", nomob[2] } end
-			nomob = nil
-		end
+		if nomobFrom and t > nomobFrom then nomobs[#nomobs + 1] = { nomobFrom, t, "nomob", nomobReason } end
+		nomobFrom = nil
 	end
 
 	for _, e in ipairs(d.events) do
 		local t, k = e.t, e.k
-		local mk = { t = t, k = k, m = e.m, u = e.u, v = e.v, a = e.a, b = e.b, c = e.c, n = e.n,
-			category = "detected", place = "track", prio = PRIO[k] or 8 }
+		local mk = markerOf(e, mode, crossingOf[e])
 		Timeline.AddBreaks(e, breaks, exits)
-		if k == "C" then
-			mk.kind = "combat"
-		elseif k == "c" then
-			mk.kind, mk.place = "end", "chart"
-		elseif k == "T" then
-			mk.place = "chart"
+		if k == "T" then
 			if e.m > 0 then
-				mk.kind = "target"
 				closeNomob(t)
-			else
-				mk.kind, mk.reason = "nomob", NOMOB_REASON[e.a] or "none"
-				if not nomob or nomob[2] ~= mk.reason then
-					closeNomob(t)
-					nomob = { t, mk.reason }
-				end
-			end
-		elseif k == "S" then
-			mk.place, mk.state = "lane", e.a
-			mk.category = mode == "state" and "detected" or "calculated"
-			if crossingOf[e] then
-				mk.kind, mk.place = "cross", "series"
-			elseif e.a == "-" then
-				mk.kind = "leave"
-			elseif e.b == "-" then
-				mk.kind = "enter"
-			else
-				mk.kind = "state"
-			end
-		elseif k == "A" then
-			if e.a == "1" then
-				mk.kind, mk.place = "holder", "lane"
-			else
-				mk.kind, mk.prio, mk.lane = "took", PRIO.took, true
+			elseif not nomobFrom or nomobReason ~= mk.reason then
+				closeNomob(t)
+				nomobFrom, nomobReason = t, mk.reason
 			end
 		elseif k == "M" then
-			mk.kind, mk.place = "mode", "chart"
-			local name = MODE_NAME[e.a]
-			if name then
-				local reason = name == "none" and (MODE_REASON[e.b] or "other") or nil
-				mk.mode, mk.reason = name, reason
-				if name ~= mode or reason ~= modeReason then
-					closeMode(t)
-					mode, modeFrom, modeReason = name, t, reason
-				end
+			if mk.mode and (mk.mode ~= mode or mk.reason ~= modeReason) then
+				closeMode(t)
+				mode, modeFrom, modeReason = mk.mode, t, mk.reason
 			end
-		elseif k == "G" then
-			mk.kind, mk.place = "tick", "chart"
-			if e.n > 0 then
-				local from = max(t - e.n, 0)
-				gaps[#gaps + 1] = { from, t, "tick", nil }
-			end
-		elseif k == "D" then
-			mk.kind = "death"
-		elseif k == "L" then
-			mk.kind = "alert"
-			local raw = e.raw or "--"
-			mk.category = CATEGORY_NAME[raw:sub(1, 1)] or "unknown"
-			mk.confidence = CONFIDENCE_NAME[raw:sub(2, 2)] or "unknown"
-		elseif k == "H" then
-			mk.kind = "coach"
-			mk.rule = RULE_NAME[e.a]
-			mk.category = CATEGORY_NAME[e.b] or "unknown"
-			mk.confidence = CONFIDENCE_NAME[e.c] or "unknown"
-		elseif k == "N" then
-			mk.kind = "encounter"
-		elseif k == "X" then
-			mk.kind = "interrupted"
-		elseif k == "Z" then
-			mk.kind = "limit"
+		elseif k == "G" and e.n > 0 then
+			ticks[#ticks + 1] = { max(t - e.n, 0), t, "tick", nil }
 		end
 		events[#events + 1] = mk
 		step()
 	end
 	closeMode(model.dur)
 	closeNomob(model.dur)
-
-	-- The gaps of the whole chart (§4.4): mode and no mob only inside combat (out of combat is not a gap).
-	local whole = {}
-	local none = {}
-	for _, band in ipairs(modes) do
-		if band[3] == "none" then none[#none + 1] = { band[1], band[2], "mode", band[4] } end
-	end
-	clipTo(none, model.combat, whole)
-	local nomobs = {}
-	for _, g in ipairs(gaps) do
-		if g[3] == "nomob" then nomobs[#nomobs + 1] = g else whole[#whole + 1] = g end
-	end
-	clipTo(nomobs, model.combat, whole)
-	if model.trunc and model.dur > model.trunc then whole[#whole + 1] = { model.trunc, model.dur, "limit", "samples" } end
-	sort(whole, function(x, y)
-		if x[1] ~= y[1] then return x[1] < y[1] end
-		return x[2] < y[2]
-	end)
-	model.gaps = whole
+	model.gaps = wholeGaps(model, ticks, nomobs)
 
 	local bt, bk = Timeline.SortBreaks(breaks)
 	return bt, bk, exits
@@ -441,18 +428,14 @@ local function knownStates(se)
 	return false
 end
 
--- The model of `s` from its decoded rows and events `d` (§4.2). `step` (may be nil) is called once per event and
--- row, so the work can be cut into slices; the result is the same either way.
-function Timeline.Compute(s, d, step)
-	step = step or noop
+local function nameOf(entry) return type(entry.name) == "string" and entry.name ~= "" and entry.name or nil end
+
+-- The model of `s` with nothing read yet, but who is in it.
+local function newModel(s, d)
 	local rec = type(s.rec) == "table" and s.rec or {}
 	local hz = (type(rec.hz) == "number" and rec.hz > 0) and rec.hz or 2
-	local last = type(s.dur) == "number" and s.dur or 0
-	if d.n > 0 then last = max(last, d.t[d.n]) end
-	if d.ne > 0 then last = max(last, d.events[d.ne].t) end
-
 	local model = {
-		id = s.id, dur = last, state = s.state, ended = s.ended, after = s.after, trunc = s.trunc,
+		id = s.id, state = s.state, ended = s.ended, after = s.after, trunc = s.trunc,
 		hz = hz, join = max(30 / hz, 10),
 		warning = type(rec.warning) == "number" and rec.warning or nil,
 		danger = type(rec.danger) == "number" and rec.danger or nil,
@@ -462,16 +445,17 @@ function Timeline.Compute(s, d, step)
 	}
 	for i, entry in ipairs(s.units) do
 		model.units[i] = newSeries(i)
-		model.info[i] = { name = type(entry.name) == "string" and entry.name ~= "" and entry.name or nil,
-			token = entry.token, me = entry.me == true or nil, role = entry.role }
+		model.info[i] = { name = nameOf(entry), token = entry.token, me = entry.me == true or nil, role = entry.role }
 	end
-	for i, entry in ipairs(s.mobs) do
-		model.mobInfo[i] = { name = type(entry.name) == "string" and entry.name ~= "" and entry.name or nil }
-	end
+	for i, entry in ipairs(s.mobs) do model.mobInfo[i] = { name = nameOf(entry) } end
+	return model
+end
 
-	-- The periods, states, holders and crossings by the report's rules (Report.Walk).
-	local units, crossingOf = model.units, {}
-	local acc = Report.Walk(s, d, step, {
+-- The hooks on the report's pass over the events: the periods, states, holders and crossings by the report's rules
+-- (Report.Walk). `crossingOf` gets the events that are a crossing.
+local function walkHooks(model, crossingOf)
+	local units = model.units
+	return {
 		state = function(u, m, state, from, to)
 			local se = units[u]
 			if not se then return end
@@ -490,73 +474,60 @@ function Timeline.Compute(s, d, step)
 			if se then se.crossings[#se.crossings + 1] = { t, state, m } end
 		end,
 		watch = function(m, from, to) model.mobs[#model.mobs + 1] = { from, to, m } end,
-	})
+	}
+end
+
+-- One unit: its states in order, its presence on the list, all its unknown time (for the summary). `wholeUnknown` the
+-- unknown time of the whole chart.
+local function finishSeries(se, wholeUnknown, step)
+	sort(se.states, byFrom)
+	sort(se.holds, byFrom)
+	local present = se.present
+	for _, st in ipairs(se.states) do
+		local p = present[#present]
+		if p and p[3] == st[4] and st[1] <= p[2] then
+			if st[2] > p[2] then p[2] = st[2] end
+		else
+			present[#present + 1] = { st[1], st[2], st[4] }
+		end
+	end
+	-- one step per gap and per state, so a session full of unknown rows is cut into frames too (#179)
+	local all = {}
+	for _, g in ipairs(se.unknown) do
+		all[#all + 1] = { g[1], g[2] }
+		step()
+	end
+	for _, st in ipairs(se.states) do
+		if st[3] == "U" then all[#all + 1] = { st[1], st[2] } end
+		step()
+	end
+	local listed = {}
+	for _, p in ipairs(present) do listed[#listed + 1] = { p[1], p[2] } end
+	for _, i in ipairs(I.intersect(I.merge(listed), wholeUnknown)) do all[#all + 1] = i end
+	se.unknownAll = I.merge(all)
+end
+
+-- The model of `s` from its decoded rows and events `d` (§4.2). `step` (may be nil) is called once per event and
+-- row, so the work can be cut into slices; the result is the same either way.
+function Timeline.Compute(s, d, step)
+	step = step or noop
+	local model, crossingOf = newModel(s, d), {}
+	local acc = Report.Walk(s, d, step, walkHooks(model, crossingOf))
+	model.dur = acc.last
 	for _, p in ipairs(acc.combat) do model.combat[#model.combat + 1] = { p[1], p[2] } end
 
 	local bt, bk, exits = walkEvents(model, d, crossingOf, step)
 	local hasNum, hasState = walkRows(model, d, bt, bk, exits, acc, step)
 
-	-- Per unit: states in order, presence on the list, all the unknown time (for the summary).
-	local byFrom = function(x, y)
-		if x[1] ~= y[1] then return x[1] < y[1] end
-		return x[2] < y[2]
-	end
 	local wholeUnknown = {}
 	for _, g in ipairs(model.gaps) do
 		if g[3] == "mode" or g[3] == "tick" then wholeUnknown[#wholeUnknown + 1] = { g[1], g[2] } end
 	end
 	wholeUnknown = I.merge(wholeUnknown)
-	for _, se in ipairs(units) do
-		sort(se.states, byFrom)
-		sort(se.holds, byFrom)
-		local present = se.present
-		for _, st in ipairs(se.states) do
-			local p = present[#present]
-			if p and p[3] == st[4] and st[1] <= p[2] then
-				if st[2] > p[2] then p[2] = st[2] end
-			else
-				present[#present + 1] = { st[1], st[2], st[4] }
-			end
-		end
-		-- one step per gap and per state, so a session full of unknown rows is cut into frames too (#179)
-		local all = {}
-		for _, g in ipairs(se.unknown) do
-			all[#all + 1] = { g[1], g[2] }
-			step()
-		end
-		for _, st in ipairs(se.states) do
-			if st[3] == "U" then all[#all + 1] = { st[1], st[2] } end
-			step()
-		end
-		local listed = {}
-		for _, p in ipairs(present) do listed[#listed + 1] = { p[1], p[2] } end
-		for _, i in ipairs(I.intersect(I.merge(listed), wholeUnknown)) do all[#all + 1] = i end
-		se.unknownAll = I.merge(all)
-	end
+	for _, se in ipairs(model.units) do finishSeries(se, wholeUnknown, step) end
 
-	-- The outcome (§4.6): from the rows, mixed when the mode changes during combat. A `none` band before the first
-	-- readable one is the monitor's first tenth before its first read (the recorder opens with the mode in force):
-	-- it stays a gap, but it does not make the session mixed.
-	local outcome
-	if hasNum and not hasState then outcome = "values"
-	elseif hasState and not hasNum then outcome = "state"
-	elseif not hasNum and not hasState then outcome = "none"
-	else outcome = "mixed" end
-	if outcome == "values" or outcome == "state" then
-		local seen = false
-		for _, band in ipairs(clipTo(model.modes, model.combat, {})) do
-			if band[3] == outcome then
-				seen = true
-			elseif seen or band[3] ~= "none" then
-				outcome = "mixed"
-				break
-			end
-		end
-	end
-	model.outcome = outcome
-	acc.reasons = acc.reasons or {}
+	model.outcome = Report.Shared.outcome(model.modes, model.combat, hasNum, hasState)
 	model.reason = Report.Prevailing(acc)
-
 	model.series = ranked(model, function(se) return se.readings > 0 end,
 		function(se) return se.maxP or 0 end, Timeline.MAX_SERIES)
 	model.lanes = ranked(model, knownStates, function(se) return se.wd end, Timeline.MAX_LANES)

@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
   before (5 206 KB; it was 5 227 when the test ran first).
   A process that crashes or says nothing fails the run and names its file, which a new test checks. Development only, nothing changes in the
   addon.
+- **The calculations of the reports are cut into small functions** (M18.10: `Data/Metrics.lua`, `Report.lua`, `Timeline.lua`, `AggroLoss.lua`,
+  `Export.lua`). Nothing changes in the reports, in the timeline, in Analytics or in the exports.
 
 ### Removed
 

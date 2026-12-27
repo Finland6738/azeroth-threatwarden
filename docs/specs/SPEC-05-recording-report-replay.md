@@ -997,7 +997,9 @@ Ogni test che passa per il monitor gira sui tre esiti (`Fight.OUTCOMES`, [SPEC-0
   `cross(u, m, t, stato, evento)` a ogni superamento contato dal report, `watch(m, from, to)` a ogni periodo di mob
   monitorato in combattimento. `Report.Compute` non li passa: le celle e i test del report non cambiano.
   `Report.Intervals` (`add`, `merge`, `intersect`, `length`) e `Report.Prevailing` sono le funzioni del report sugli
-  intervalli e sul motivo prevalente, usate anche dalla timeline.
+  intervalli e sul motivo prevalente, usate anche dalla timeline. Da M18.10 `Report.Shared` (`cell`, `missing`, `percent`,
+  `samples`, `outcome`, `inOrder`) raccoglie le funzioni che report, timeline, perdite di aggro e metriche scrivevano
+  ciascuno per sé; è interna a `Data/`.
 - Il **tratto** si tiene sulla lettura dove finisce: per la `k`-esima lettura di una serie `segs[k]` è `solid`, `dashed`
   o `none` (dalla lettura `k − 1`) e `why[k]` il motivo di `none`: `first`, `mob`, `row`, `target`, `tick`, `mode`,
   `combat`, `limit`, `exit`, `far`. Le categorie sono in `Timeline.SEGMENT_CATEGORY` (rilevata, stimata, sconosciuta).
