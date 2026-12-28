@@ -343,5 +343,24 @@ are those of the release before and nothing more is read.
   - [x] No limit of memory or of frames is raised.
 - Tests: `test_reports_window.lua`, `test_escape.lua`, `test_storage.lua`, and the ones of the views that moved.
 - Real client: the window and its first place, the `Esc` order (the stand-in shown again), the dialog.
+
+*Done 2026-12-28.*
+
+### M18.12 — The recordings in a table, the report in the same window
+
+- Branch: `step/m18-12-reports-table`
+- Depends on: `M18.11`
+- Spec: SPEC-05 §3.6, §11.11
+- Scope: `UI/ReportsTable.lua`, the list as a table with sortable headers, four action icons, a scroll bar and a narrow layout; the report
+  in place of the table with *All recordings*; the members in one table; no text of the window under 12 pt; only the rows on screen have
+  frames.
+- Done when:
+  - [x] No action icon leaves the window at 480, 640 and 960 pt, at scales 0.5, 1 and 2, with the longest languages.
+  - [x] Unknown values show as unknown; the headers sort with the unknown last.
+  - [x] No limit of memory or of frames is raised.
+- Tests: `test_reports_table.lua`, and the ones of the views that moved.
+- Real client: the widths with the game's font, the scroll bar (drag and wheel), the tooltips of the headers and actions.
+
+*Done 2026-12-28.*
 - *Done (2026-12-28)*: as above. The Monitor turned off no longer turns into the reports: its window closes and comes back with it, and the
   Reports window never opens by itself. The dialog's confirm button wakes after half a second.

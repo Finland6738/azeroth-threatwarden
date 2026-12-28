@@ -149,6 +149,7 @@ UI\FeaturesPage.lua
 UI\SettingsWindow.lua
 UI\ReportsWindow.lua
 UI\Timeline.lua
+UI\ReportsTable.lua
 UI\Reports.lua
 UI\Analytics.lua
 UI\ExportBox.lua

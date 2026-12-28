@@ -10,6 +10,9 @@ All notable changes to this project are documented here. The format follows
 - M18.11: **the reports have a window of their own** ([ADR 0040](docs/adr/0040-the-reports-have-a-window-and-escape-closes-one-at-a-time.md)).
   *Reports* opens it beside the Monitor, which is left as it is. It has its own place and size, kept for each character, and never opens by
   itself. **Delete all...** is at its top. Not tried in the game.
+- M18.12: **the recordings are in a table**: when and where each fight was, its enemy, length, your worst state, aggro lost and readable share,
+  each sortable by its header, with four icons on every row to open the report, replay, export or delete, a scroll bar and *1–9 of 22*. A narrow
+  window folds columns instead of cutting the icons. What cannot be known is shown as unknown. Not tried in the game.
 
 ### Fixed
 
@@ -24,6 +27,8 @@ All notable changes to this project are documented here. The format follows
   and *Delete all recordings* in Settings. The button that deletes wakes after half a second, so a double click deletes nothing. It replaces the
   second click.
 - M18.11: with the Monitor window turned off in the Features page, the window that was open closes and no longer turns into the reports.
+- M18.12: a report takes the table's place, with **All recordings** to go back, and its members are one table instead of one card each. No text
+  of the Reports window is smaller than 12 pt.
 
 - M26.10: the checklist of the one session in the game that M26 asks for, [`docs/checklists/M26.md`](docs/checklists/M26.md), for the
   owner to run on a build of `main`. It is written and not run.

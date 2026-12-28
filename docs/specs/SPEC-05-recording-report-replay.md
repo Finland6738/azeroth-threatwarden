@@ -375,7 +375,7 @@ con l'interruttore `rolesignals` acceso; la loro riga nella scheda Reports e le 
   un lavoro di *Jobs* (M26.8), uno per tutte quelle che aspettano: dal frame dopo la chiusura, dietro a ogni costruzione
   chiesta dal giocatore, mai in combattimento; una breve (`Report.AT_ONCE`) si riassume subito; l'elenco la mostra quando c'è (`SESSIONS_CHANGED`), e al `PLAYER_LOGOUT`
   quello non finito si rifà al caricamento seguente. Nella scheda Reports la scelta di un report disegna **una volta**
-  per frame, le card delle unità di un raid (`Reports.SPARE_CARDS` = 40) si preparano in anticipo, 8 per frame, e un
+  per frame, le righe dei membri di un raid (`Reports.SPARE_CARDS` = 40; schede fino a M18.11) si preparano in anticipo, 8 per frame, e un
   *Reset settings* ridisegna una volta (`Config.more`).
 
 ### 3.5 Avviso di fine scontro
@@ -396,25 +396,43 @@ una sessione chiusa con i report spenti riceve il suo `sum` quando tornano.
 ### 3.6 La scheda Reports e la card Recording (M4.5)
 
 - **Finestra dei report** (da M18.11, [SPEC-03 §4.11](SPEC-03-threat-monitor-ui.md#411-la-finestra-reports-m1811); fino a
-  M18.10 una scheda della finestra del Monitor; solo con l'interruttore `reports`): testata *12 recordings · about 640 KB of 2 MB*; l'elenco, la più recente prima, con data e
-  ora, zona, mob principale, durata, i distintivi *Interrupted*, *Limit reached*, *Continues* (`after`) e lo stato peggiore
-  del giocatore da `sum`; un clic apre il report sotto o accanto (§3.2), che si costruisce a fette con *Building
-  report…*; *Delete* con il dialogo di §2.5, e *Delete all...* in alto a destra (§2.5). Vuota: *No recordings yet* e, se la registrazione è spenta o non scatta, il motivo
-  (*Recording is off*, *Recording only in a group or an instance*, *read-only*). `/atw reports` apre la finestra.
+  M18.10 una scheda della finestra del Monitor; solo con l'interruttore `reports`): testata *12 recordings · about 640 KB of
+  2 MB*, *Delete all...* in alto a destra (§2.5) e, da **M18.12**, la **tabella** delle registrazioni. Vuota: *No recordings
+  yet* e, se la registrazione è spenta o non scatta, il motivo (*Recording is off*, *Recording only in a group or an
+  instance*, *read-only*). `/atw reports` apre la finestra.
+- **La tabella** (M18.12, `UI/ReportsTable.lua`): colonne *When* (ora e data), *Place*, *Enemy*, *Length*, *Your worst*,
+  *Aggro lost*, *Readable*, *Actions*, tutte dall'intestazione e dal riepilogo (`Storage.List`), senza decodificare nulla.
+  Sconosciuto con il motivo nel tooltip (*Hidden* il nemico senza nome leggibile, *Unknown*, un trattino, *None* per niente
+  di leggibile); il distintivo *Unknown* è con il solo contorno, mai forte quanto *Danger*, e ogni stato ha icona e parola.
+  Le intestazioni ordinano *Length*, *Your worst*, *Aggro lost*, *Readable* e *When* con una freccia, un secondo clic
+  inverte, **lo sconosciuto sempre in fondo**; di predefinito la più recente prima. I distintivi della registrazione
+  (*Recording*, *Interrupted*, *Limit reached*, *Continues*) stanno dopo l'ora, dentro la prima colonna. Quattro azioni con
+  icona (apri il report, replay, esporta, cestino) con il nome nel tooltip; quelle non disponibili sono spente e dicono
+  perché; il replay e l'esportazione seguono i loro interruttori. Le azioni sono ancorate al bordo destro della riga: sono
+  dentro la finestra a ogni larghezza, scala e lingua; le intestazioni si accorciano (nome intero nel tooltip) prima dei
+  valori. Sotto **640 pt** di tabella *Place* ed *Enemy* entrano nella prima colonna; sotto **460** se ne va *Readable*.
+  Barra di scorrimento visibile e trascinabile, con *1–9 of 22*. Si creano solo le righe sullo schermo: la barra conta
+  righe, quindi cento registrazioni costano quanto nove.
+- **Il report nella stessa finestra** (M18.12): un clic su una riga o sul libro apre il report a tutta larghezza al posto
+  della tabella, con *All recordings* che torna alla tabella **dove era**; la card di testa tiene *Delete recording*,
+  *Replay* ed *Export*. I **membri** sono una sola tabella *Members* (Warning, Danger, percentuale massima, aggro preso,
+  dati leggibili), ogni valore con la lettera della categoria (*D* rilevato, *C* calcolato, *E* stimato) e il tooltip di
+  sempre; una metrica che nessuno ha si toglie dalle colonne ed è detta una volta sotto la tabella con il motivo. La riga
+  dei *Percentage drops* di ogni membro resta sotto la tabella. Nessun testo della finestra sotto i 12 pt.
 - **Card Recording** (Settings, dopo *Alerts* e prima di *Reset*; solo con l'interruttore `recording`): *Record fights*
   (interruttore), *When* (segmentato *In a group or instance · In instances · Always*), *Recording rate* (cursore
   1–5 Hz), *Keep at most* (cursore 5–100 sessioni), *Size limit* (cursore 0,5–8 MB, a passi di 0,5), *Notice after a
   fight* (interruttore), la riga d'uso con la stima, *Delete all recordings* con il dialogo di §2.5; i cursori si salvano al
   rilascio; in sola lettura come le altre card (*Not saved*). Una nota dice che i nomi dei compagni restano solo su
   questo computer ([Q15](SPEC-09-risks-open-questions.md)).
-- **Anteprime** (ADR 0013, dati inventati): `reports-list`, `report-values`, `report-state`, `report-unknown`,
+- **Anteprime** (ADR 0013, dati inventati): `reports-list`, `reports-narrow`, `reports-delete`, `report-values`, `report-state`, `report-unknown`,
   `settings-recording`.
 
 **Realizzato in M4.5** (`UI/Reports.lua`, la card in `UI/Settings.lua`, `/atw reports`):
 
-- Il report si apre **sotto** l'elenco: con un report aperto l'elenco tiene tre righe e scorre, il resto è del report
-  (card di testa con *Delete recording* e *Close report*, card *Fight*, una card per unità; un'unità senza dati ha una
-  nota con il motivo e la sola qualità). Un solo punto: `Reports.ROWS_WITH_REPORT`.
+- Fino a M18.11 il report si apriva **sotto** l'elenco, con *Close report* e una card per unità; da **M18.12** è al posto
+  della tabella (sopra): card di testa con *Delete recording*, card *Fight*, card *Members*; un'unità senza dati ha una
+  nota con il motivo e la sola qualità.
 - Ogni metrica ha un indicatore con la categoria (*stimato* nel colore di avviso, *sconosciuto* attenuato); il tooltip
   dice categoria, che cosa vuol dire, motivo, *limite inferiore*, soglie o stati del gioco, categoria del tempo dei
   tank, campioni fermi al limite. Il tooltip di una riga dell'elenco dà durata, mob principale e stato peggiore con la
@@ -1446,7 +1464,7 @@ Loss = {
 ### 11.11 La card, il marcatore e il collegamento al replay
 
 **Card *Aggro lost*** (M10.3, `UI/Reports.lua`, solo con l'interruttore): nel report, **dopo la card *Fight* e prima
-delle card delle unità**, una per perdita in ordine di tempo; le prime `SHOWN` = **3** aperte, le altre chiuse in una
+della card *Members***, una per perdita in ordine di tempo; le prime `SHOWN` = **3** aperte, le altre chiuse in una
 riga *and 5 more aggro losses* che un clic apre (al più `MAX_CARDS` = **20** card; oltre, *12 more: see the export or
 the replay's event list*). Ogni valore ha l'indicatore della sua categoria come le altre card del report (stimato nel
 colore `warn`, sconosciuto `text-3`) e il tooltip con categoria, base, motivo e finestra.

@@ -73,7 +73,7 @@ describe("the reports", function()
 		local row
 		for _, r in ipairs(view.rows) do if r:IsShown() and r.id == s.id then row = r end end
 		notNil(row)
-		contains(row.mob:GetText(), MOB_NAME); eq(file(row.mob), "NotoSansSC-Regular.ttf")
+		contains(row.enemy:GetText(), MOB_NAME); eq(file(row.enemy), "NotoSansSC-Regular.ttf")
 		view:Select(s.id)
 		frames()
 		contains(view.head.title:GetText(), MOB_NAME); eq(file(view.head.title), "NotoSansSC-Regular.ttf")

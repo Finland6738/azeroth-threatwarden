@@ -377,3 +377,48 @@ end
 function Menu.IsOpen()
 	return Menu.frame ~= nil and Menu.frame:IsShown() == true
 end
+
+-- --- Scroll bar -------------------------------------------------------------------------------------------------------
+
+-- A visible vertical bar that can be dragged (M18.12). :SetRange(range, page) hides it with nothing to scroll and keeps
+-- the value inside; :SetValue(v), :GetValue() in points from the top; onChange(value) at every move.
+function Widgets.ScrollBar(parent, onChange)
+	local s = CreateFrame("Slider", nil, parent)
+	s:SetOrientation("VERTICAL")
+	s:SetWidth(10)
+	s:SetMinMaxValues(0, 1)
+	s:SetValueStep(1)
+	s:EnableMouseWheel(true)
+	s.track = Theme.Slice(s, "rr_fill_8", "surface-3", "BACKGROUND")
+	s.track:SetAllPoints(s)
+	s:SetThumbTexture(Assets.textures.circle.path)
+	s.thumb = s:GetThumbTexture()
+	Theme.Tint(s.thumb, "outline")
+	s.thumb:SetSize(10, 32)
+	s.value, s.range = 0, 0
+	s:SetScript("OnValueChanged", function(self, value)
+		if value == self.value then return end
+		self.value = value
+		onChange(value)
+	end)
+	function s:SetRange(range, page, track)     -- track: the bar's height, where `page` is not in points
+		self.range = range
+		self:SetMinMaxValues(0, max(range, 1))
+		self:SetShown(range > 0)
+		self.thumb:SetHeight(max(24, (track or page) * page / max(1, page + range)))
+		self:SetValue(min(self.value, range))
+	end
+	local set = s.SetValue
+	function s:SetValue(v)
+		v = max(0, min(self.range, v))
+		set(self, v)
+		if v ~= self.value then
+			self.value = v
+			onChange(v)
+		end
+	end
+	function s:GetValue() return self.value end
+	s.step = 40
+	s:SetScript("OnMouseWheel", function(self, delta) self:SetValue(self.value - delta * self.step) end)
+	return s
+end

@@ -29,7 +29,7 @@ barre della threat e quattro **token di stato** uguali in ogni tema (§4.2).
 |---|---|---|
 | Cartella dell'addon e percorso dei media | `AzerothAccord/Media/` | `AzerothThreatwarden/Media/` (`Interface\AddOns\AzerothThreatwarden\Media\`) |
 | Dati salvati | `AzerothAccordDB`, `AzerothAccordCharDB` | `AzerothThreatwardenDB` (account), `AzerothThreatwardenCharDB` (personaggio), [SPEC-02 §3](SPEC-02-data-model-storage.md#3-savedvariables) |
-| Oggetti font (`CreateFont`) | `AzerothAccordFont<Id>` | `AzerothThreatwardenFont<Id>`: gli `<Id>` di Accord (`Display`, `DisplaySmall`, `H1`, `H2`, `Body`, `BodyMedium`, `Small`, `Eyebrow`, `Th`, `Tab`, `Button`, `Mono`, `MonoMedium`, `MonoSmall`) più `TabCompact`, `Row`, `RowMono` e `Badge` (§3.1) |
+| Oggetti font (`CreateFont`) | `AzerothAccordFont<Id>` | `AzerothThreatwardenFont<Id>`: gli `<Id>` di Accord (`Display`, `DisplaySmall`, `H1`, `H2`, `Body`, `BodyMedium`, `Small`, `Eyebrow`, `Th`, `Tab`, `Button`, `Mono`, `MonoMedium`, `MonoSmall`) più `TabCompact`, `Row`, `RowMono` e `Badge` (§3.1), e `Cell`, `CellStrong`, `CellMono` (12 pt: la finestra Reports, da M18.12, dove nessun testo è più piccolo) |
 | Spazio dei nomi del codice | `ns.Theme`, `ns.Assets`, `ns.Motion`, `ns.Widgets` | gli stessi (`AzerothThreatwarden.Theme`… nei test) |
 | Frame con nome | `AzerothAccord…` | `AzerothThreatwarden…` (`AzerothThreatwardenWindow`, `AzerothThreatwardenTooltip`), [SPEC-01](SPEC-01-platform-architecture.md) ARC-04 |
 | Chiavi di lingua | `Locale/enUS.lua`, `itIT.lua` | `Locales/enUS.lua`, `itIT.lua`, registrate con `ns.Locale.Register` ([SPEC-01 §10](SPEC-01-platform-architecture.md#10-lingue-corelocalelua)) |

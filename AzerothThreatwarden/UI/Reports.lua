@@ -1,9 +1,9 @@
 -- Reports: the view of the Reports window (SPEC-05 §3.6, SPEC-03 §4.11; ADR 0003, 0013, 0014, 0040). Lua 5.1; no game API is
 -- named here (ARC-02): CreateFrame and Core/Compat.lua. Behind the `reports` switch. Threatwarden's own.
 --
--- A header with the use of the store (an estimate), the list of the recordings (newest first, with badges and the
--- player's worst state), and under it the report of the recording clicked, built in slices by Data/Report.lua: every
--- metric with its category marker and, in its tooltip, the category and the reason. With the `timeline` switch a
+-- A header with the use of the store (an estimate), the table of the recordings (UI/ReportsTable.lua) and, in its place,
+-- the report of the recording opened, built in slices by Data/Report.lua: every metric with its category marker and, in
+-- its tooltip, the category and the reason. *All recordings* goes back to the same place of the table. With the `timeline` switch a
 -- *Timeline* card follows the head card (UI/Timeline.lua, SPEC-05 §4.8): built after the report, in slices; with the
 -- `replay` switch too, a click on it asks for the replay at that time. *Delete all...* and the report's Delete ask with
 -- the dialog of UI/DeleteBox.lua, and are for closed recordings. Empty: *No recordings yet* and why recording is off or would not start. Read-only data are shown
@@ -35,9 +35,6 @@ ns.Reports, ns.modules.Reports = Reports, Reports
 local L, Widgets, Theme, Compat = ns.L, ns.Widgets, ns.Theme, ns.Compat
 local ipairs, type, max, min, floor, concat = ipairs, type, math.max, math.min, math.floor, table.concat
 
-Reports.ROW_HEIGHT = 44
-Reports.ROW_GAP = 2
-Reports.ROWS_WITH_REPORT = 3     -- rows of the list that stay on screen above an open report
 Reports.HEADER_HEIGHT = 20
 Reports.CARD_WIDTH = 520
 Reports.SPARE_CARDS = 40         -- unit cards made ahead, a raid's: SPARE_PER_FRAME a frame (M8.6)
@@ -139,6 +136,19 @@ Reports.ZoneText = zoneText
 
 local function categoryName(category) return L[(CATEGORY[category] or CATEGORY.unknown).key] end
 
+-- The day and the time of a recording, on two lines of the table: the locale's date format, cut before the hour.
+local function dateParts(started)
+	local format = L.REPORTS_DATE_FORMAT
+	local at = format:find("{H}", 1, true) or (#format + 1)
+	local day = format:sub(1, at - 1):gsub("[%s,]+$", "")
+	local function text(pattern)
+		return Compat.DateText((pattern:gsub("{(%a)}", "%%%1")), started)
+	end
+	local d, t = text(day), text(format:sub(at))
+	if not d then return L.REPORTS_DATE_UNKNOWN, "–" end
+	return d, t or "–"
+end
+
 -- "Label: value (category)" or "Label: reason"
 local function tagged(label, value, category)
 	return L.REPORTS_TIP_LINE:format(label, L.TIP_TAGGED:format(value, categoryName(category)))
@@ -170,6 +180,23 @@ local function rowValues(h)
 			reason = (not sum) and L.REPORTS_NO_SUMMARY or L.REPORT_WHY_NO_MOB }
 	end
 
+	if out.mob.category == "detected" then
+		out.enemy = out.mob
+	elseif entry then
+		out.enemy = { text = L.REPORTS_HIDDEN, category = "unknown", reason = L.REPORT_WHY_NAME }
+	else
+		out.enemy = { text = L.REPORT_UNKNOWN, category = "unknown", reason = out.mob.reason }
+	end
+
+	local function summed(value, text)
+		if type(value) == "number" then return { text = text(value), category = "calculated" } end
+		return { text = "–", category = "unknown", reason = (not sum) and L.REPORTS_NO_SUMMARY or L.REPORT_NA }
+	end
+	out.aggro = summed(sum and sum.aggro, tostring)
+	out.valid = summed(sum and sum.valid, function(v)
+		return v > 0 and L.ANALYTICS_PCT_WHOLE:format(floor(v + 0.5)) or L.REPORTS_NONE
+	end)
+
 	local worst = sum and sum.worst
 	if STATE_BADGE[worst or ""] and worst ~= "U" then
 		out.worst = { text = L[STATE_WORD[worst]], state = STATE_BADGE[worst], category = "calculated" }
@@ -198,6 +225,8 @@ function Reports.RowTooltip(h, values)
 	add("REPORT_METRIC_DURATION", values.duration)
 	add("REPORT_METRIC_MOB", values.mob)
 	add("REPORTS_WORST", values.worst)
+	add("REPORT_METRIC_AGGRO_LOSSES", values.aggro)
+	add("ANALYTICS_COL_READABLE", values.valid)
 	for _, b in ipairs(badgesOf(h)) do Widgets.Tooltip.Note(lines, L[b.key .. "_TIP"]) end
 	return lines
 end
@@ -224,12 +253,12 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- A small pill with a word in `token`. :Set(text, token), :SetChosen(chosen): on a chosen row the word takes the row's
 -- own ink (the token at 16 % over `secondary-container` leaves less than 4.5:1).
-local function pill(parent)
+local function pill(parent, font)
 	local f = CreateFrame("Frame", nil, parent)
 	f:SetHeight(Reports.BADGE_HEIGHT)
 	f.fill = Theme.Slice(f, "rr_fill_8", "text-2", "BACKGROUND", 0.16)
 	f.fill:SetAllPoints(f)
-	f.label = Theme.NewText(f, "Badge", "text-2")
+	f.label = Theme.NewText(f, font or "Badge", "text-2")
 	f.label:SetPoint("CENTER", f, "CENTER", 0, 0)
 	function f:Set(text, token)
 		Theme.Tint(self.fill, token, 0.16)
@@ -263,72 +292,15 @@ local function scrollPane(parent)
 	function scroll:SetContent(width, height)
 		self.height = height
 		self.child:SetSize(width, max(1, height))
-		local range = max(0, height - (self:GetHeight() or 0))
+		local page = self:GetHeight() or 0
+		local range = max(0, height - page)
 		if (self:GetVerticalScroll() or 0) > range then self:SetVerticalScroll(range) end
+		if self.bar then self.bar:SetRange(range, page) self.bar:SetValue(self:GetVerticalScroll() or 0) end
 	end
 	return scroll
 end
 
 Reports.ScrollPane = scrollPane
-
----------------------------------------------------------------------------------------------------------------------
--- The list
----------------------------------------------------------------------------------------------------------------------
-local function listRow(view)
-	local row = CreateFrame("Button", nil, view.list.child)
-	row:SetHeight(Reports.ROW_HEIGHT)
-	row.selected = row:CreateTexture(nil, "BACKGROUND")
-	Theme.Fill(row.selected, "secondary-container", 0)
-	row.selected:SetAllPoints(row)
-	-- the second sign of the chosen row, which does not depend on two fills being told apart
-	row.accent = row:CreateTexture(nil, "ARTWORK")
-	Theme.Fill(row.accent, "accent", 0)
-	row.accent:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
-	row.accent:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 0, 0)
-	row.accent:SetWidth(2)
-	Widgets.RowHover(row)
-	row.title = Widgets.Text(row, "BodyMedium", "text-1", "LEFT")
-	row.title:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -5)
-	row.duration = Widgets.Text(row, "Mono", "text-1", "RIGHT")
-	row.duration:SetPoint("TOPRIGHT", row, "TOPRIGHT", -8, -5)
-	row.title:SetPoint("RIGHT", row.duration, "LEFT", -8, 0)
-	row.badge = Widgets.StateBadge(row, {})
-	row.badge:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -8, 6)
-	row.pills = {}
-	row.mob = Widgets.Text(row, "Small", "text-2", "LEFT")
-	row.mob:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 8, 7)
-	row:SetScript("OnClick", function(self) view:Select(self.id) end)
-	Widgets.Tooltip.Attach(row, function(self) return self.tip end, "TOP")
-	return row
-end
-
-local function paintRow(view, row, h)
-	local values = rowValues(h)
-	row.id = h.id
-	row.values = values
-	row.tip = Reports.RowTooltip(h, values)
-	row.title:SetText(dateText(h.started) .. " · " .. zoneText(h.zone))
-	row.duration:SetText(values.duration.text)
-	row.badge:SetState(values.worst.state)
-	local chosen = view.selected == h.id
-	local right = row.badge
-	local badges = badgesOf(h)
-	for i, b in ipairs(badges) do
-		local p = row.pills[i]
-		if not p then p = pill(row) row.pills[i] = p end
-		p:SetChosen(chosen)
-		p:Set(L[b.key], b.token)
-		p:ClearAllPoints()
-		p:SetPoint("RIGHT", right, "LEFT", -4, 0)
-		p:Show()
-		right = p
-	end
-	for i = #badges + 1, #row.pills do row.pills[i]:Hide() end
-	row.mob:SetPoint("RIGHT", right, "LEFT", -8, 0)
-	Theme.SetNameText(row.mob, values.mob.text)
-	Theme.Fill(row.selected, "secondary-container", chosen and 1 or 0)
-	Theme.Fill(row.accent, "accent", chosen and 1 or 0)
-end
 
 ---------------------------------------------------------------------------------------------------------------------
 -- The report: cards of metric rows
@@ -339,7 +311,7 @@ local function dropsOn() return ns.ThreatDrop ~= nil and ns.ThreatDrop.On() end
 local function metricRow(card)
 	local row = CreateFrame("Frame", nil, card)
 	row:EnableMouse(true)
-	row.marker = pill(row)
+	row.marker = pill(row, "CellStrong")
 	row.marker:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, 0)
 	row.label = Widgets.Text(row, "BodyMedium", "text-1", "LEFT")
 	row.label:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -1)
@@ -380,17 +352,241 @@ local function sessionCard(view)
 	return card
 end
 
-local function unitCard(view)
-	local card = ns.Settings.StackCard(view.report.child)
-	card.name = ns.Settings.CardText(card, "H2", "text-1", "", 0)
-	card.sub = ns.Settings.CardText(card, "Small", "text-3", "", 2)
-	card.note = ns.Settings.CardText(card, "Body", "text-3", "", 8)
-	card.rows = {}
-	for i = 1, #ns.Report.UNIT_CELLS do
-		card.rows[i] = card:Add(metricRow(card), 10, { stretch = true })
+---------------------------------------------------------------------------------------------------------------------
+-- The members, one table (M18.12): a row each, the metrics in columns, each value with the letter of its category. A
+-- metric no member has is not a column: it is named under the table, with the reason.
+---------------------------------------------------------------------------------------------------------------------
+local MEMBER_COLUMNS = {
+	{ head = "EXPORT_COL_WARNING", cells = { "warningCross", "warningTime" } },
+	{ head = "EXPORT_COL_DANGER", cells = { "dangerCross", "dangerTime" } },
+	{ head = "EXPORT_COL_MAX", cells = { "maxPct" } },
+	{ head = "EXPORT_COL_TAKEN", cells = { "aggro" } },
+	{ head = "EXPORT_COL_READABLE", cells = { "quality" } },
+}
+local LETTER = {
+	detected = "ANALYTICS_MARK_DETECTED", calculated = "ANALYTICS_MARK_CALCULATED", estimated = "ANALYTICS_MARK_ESTIMATED",
+}
+Reports.NAME_BESIDE = 560     -- under this width of the table the names go above their values
+local LINE = 17
+
+local function memberCell(row)
+	local cell = CreateFrame("Frame", nil, row)
+	cell:SetHeight(LINE)
+	cell:EnableMouse(true)
+	cell.value = Widgets.Text(cell, "Cell", "text-1", "LEFT")
+	cell.value:SetWordWrap(false)
+	cell.value:SetPoint("LEFT", cell, "LEFT", 0, 0)
+	cell.marker = { label = Widgets.Text(cell, "Cell", "text-3", "LEFT") }
+	cell.marker.label:SetPoint("LEFT", cell.value, "RIGHT", 4, 0)
+	Widgets.Tooltip.Attach(cell, function(self) return self.tipOf and self.tipOf(self.report, self.cell, self) end, "TOP")
+	return cell
+end
+
+local function paintCell(cell, report, c)
+	cell.report, cell.cell, cell.tipOf = report, c, Reports.CellTooltip
+	local info = CATEGORY[c.category] or CATEGORY.unknown
+	cell.value:SetText(c.status == "ok" and ns.Report.CellText(report, c) or "–")
+	Theme.Text(cell.value, c.status == "ok" and "text-1" or "text-3")
+	cell.marker.label:SetText(LETTER[c.category] and L[LETTER[c.category]] or "")
+	Theme.Text(cell.marker.label, info.token)
+	cell:Show()
+end
+
+local function memberRow(view)
+	local row = CreateFrame("Frame", nil, view.members.table)
+	row.line = row:CreateTexture(nil, "BORDER")
+	Theme.Fill(row.line, "border-subtle")
+	row.line:SetPoint("TOPLEFT", row, "TOPLEFT", 0, 0)
+	row.line:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, 0)
+	row.line:SetHeight(1)
+	row.name = Widgets.Text(row, "CellStrong", "text-1", "LEFT")
+	row.sub = Widgets.Text(row, "Cell", "text-3", "LEFT")
+	row.note = Widgets.Text(row, "Cell", "text-3", "LEFT")
+	row.note:SetWordWrap(true)
+	row.rows, row.byKey = {}, {}
+	for i, key in ipairs(ns.Report.UNIT_CELLS) do
+		row.rows[i] = memberCell(row)
+		row.byKey[key] = row.rows[i]
 	end
-	if dropsOn() then card.drops = card:Add(metricRow(card), 10, { stretch = true }) end
+	if dropsOn() then
+		row.drops = metricRow(view.members)
+		row.drops.name = ""
+	end
+	return row
+end
+
+local function membersCard(view)
+	local card = ns.Settings.StackCard(view.report.child)
+	ns.Settings.CardText(card, "H2", "text-1", L.REPORT_MEMBERS, 0)
+	local t = CreateFrame("Frame", nil, card)
+	t.heads = {}
+	for i, column in ipairs(MEMBER_COLUMNS) do
+		t.heads[i] = Widgets.Text(t, "Cell", "text-2", "LEFT")
+		t.heads[i]:SetText(L[column.head])
+		t.heads[i]:SetWordWrap(true)
+	end
+	card.table = card:Add(t, 8, { stretch = true })
+	card.gathered = ns.Settings.CardText(card, "Cell", "text-3", "", 8)
+	card.legend = ns.Settings.CardText(card, "Cell", "text-3", L.ANALYTICS_LEGEND, 6)
+	card.shown, card.hidden = {}, {}
+
+	-- the columns shown, the rows under the headers, their height
+	function t:Reflow(width)
+		local columns = {}
+		for i, column in ipairs(MEMBER_COLUMNS) do
+			self.heads[i]:SetShown(not card.hidden[i])
+			if not card.hidden[i] then columns[#columns + 1] = { i = i, keys = column.cells } end
+		end
+		local beside = width >= Reports.NAME_BESIDE
+		local nameWidth = beside and floor(width * 0.24) or 0
+		local step = (width - nameWidth) / max(1, #columns)
+		local headHeight = LINE
+		for n, column in ipairs(columns) do
+			local head = self.heads[column.i]
+			head:ClearAllPoints()
+			head:SetPoint("TOPLEFT", self, "TOPLEFT", nameWidth + (n - 1) * step, 0)
+			head:SetWidth(step - 6)
+			headHeight = max(headHeight, head:GetStringHeight() or LINE)
+		end
+		local y = headHeight + 4
+		for _, row in ipairs(card.shown) do
+			local top = 4
+			row:ClearAllPoints()
+			row:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+			row:SetWidth(width)
+			row.name:ClearAllPoints()
+			row.name:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -top)
+			row.sub:ClearAllPoints()
+			if beside then
+				row.name:SetWidth(nameWidth - 6)
+				row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -(top + LINE))
+				row.sub:SetWidth(nameWidth - 6)
+			else
+				row.sub:SetPoint("LEFT", row.name, "RIGHT", 8, 0)
+				top = top + LINE + 2
+			end
+			local lines = 1
+			for n, column in ipairs(columns) do
+				for k, key in ipairs(column.keys) do
+					local cell = row.byKey[key]
+					if cell:IsShown() then
+						lines = max(lines, k)
+						cell:ClearAllPoints()
+						cell:SetPoint("TOPLEFT", row, "TOPLEFT", nameWidth + (n - 1) * step, -(top + (k - 1) * LINE))
+						cell:SetWidth(step - 6)
+					end
+				end
+			end
+			local bottom = top + lines * LINE
+			if beside and row.sub:IsShown() then bottom = max(bottom, 4 + 2 * LINE) end
+			if row.note:IsShown() then
+				row.note:ClearAllPoints()
+				row.note:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -(bottom + 2))
+				row.note:SetWidth(width)
+				bottom = bottom + 2 + (row.note:GetStringHeight() or LINE)
+			end
+			row:SetHeight(bottom + 4)
+			y = y + bottom + 4
+		end
+		self:SetHeight(y)
+	end
 	return card
+end
+
+local function paintMember(row, report, u, hidden)
+	local name = u.me and L.UNIT_YOU or ns.Report.UnitName(report, u.index)
+	row.unit = u
+	Theme.SetNameText(row.name, name)
+	local sub = {}
+	if u.me then sub[#sub + 1] = ns.Report.UnitName(report, u.index) end
+	if ROLE_KEY[u.role or ""] then sub[#sub + 1] = L[ROLE_KEY[u.role]] end
+	if u.pet then sub[#sub + 1] = L.REPORTS_PET end
+	Theme.SetNameText(row.sub, concat(sub, " · "))
+	row.sub:SetShown(#sub > 0)
+	local whole = u.status ~= "ok"
+	row.note:SetShown(whole)
+	if whole then
+		local text = L[u.status == "na" and "REPORT_NA" or "REPORT_INSUFFICIENT"]
+		local reason = ns.Report.ReasonText(u.reason)
+		if reason then text = text .. " · " .. reason end
+		row.note:SetText(text)
+	end
+	for i, key in ipairs(ns.Report.UNIT_CELLS) do
+		local c = u.cells[key]
+		if c and (not whole or key == "quality") and not hidden[key] then paintCell(row.rows[i], report, c)
+		else row.rows[i]:Hide() end
+	end
+	row:Show()
+end
+
+-- The columns no member has a value in, and what to say of them: "Not available: Highest recorded, Aggro taken · why".
+local function gather(report)
+	local hiddenColumns, hiddenKeys, byReason, order = {}, {}, {}, {}
+	for i, column in ipairs(MEMBER_COLUMNS) do
+		local none, reason, any = true, nil, false
+		for _, key in ipairs(column.cells) do
+			for _, u in ipairs(report.units) do
+				local c = u.status == "ok" and u.cells[key]
+				if c then
+					any = true
+					if c.status == "ok" then none = false
+					else reason = reason or ns.Report.ReasonText(c.reason) or L.REPORT_UNKNOWN end
+				end
+			end
+		end
+		if any and none then
+			hiddenColumns[i] = true
+			local why = reason or L.REPORT_UNKNOWN
+			if not byReason[why] then byReason[why] = {} order[#order + 1] = why end
+			for _, key in ipairs(column.cells) do
+				hiddenKeys[key] = true
+				byReason[why][#byReason[why] + 1] = L[ns.Report.METRIC_KEYS[key]]
+			end
+		end
+	end
+	local lines = {}
+	for _, why in ipairs(order) do
+		lines[#lines + 1] = L.REPORT_UNAVAILABLE:format(concat(byReason[why], ", ")) .. " · " .. why
+	end
+	return hiddenColumns, hiddenKeys, concat(lines, "\n")
+end
+
+local function paintMembers(view, report)
+	local card = view.members
+	local hiddenColumns, hiddenKeys, gathered = gather(report)
+	card.hidden = hiddenColumns
+	card.gathered:SetText(gathered)
+	card.gathered:SetShown(gathered ~= "")
+	local shown = card.shown
+	for i = #shown, 1, -1 do shown[i] = nil end
+	for i = #card.items, 1, -1 do
+		if card.items[i].drop then table.remove(card.items, i) end
+	end
+	for i, u in ipairs(report.units) do
+		local row = view.units[i]
+		if not row then
+			row = table.remove(view.spare) or memberRow(view)
+			view.units[i] = row
+		end
+		paintMember(row, report, u, hiddenKeys)
+		shown[i] = row
+		if row.drops then
+			local c = report.drops and report.drops.units[u.index]
+			if c and u.status == "ok" then
+				paintMetric(row.drops, report, c)
+				row.drops.label:SetText(L[ns.Report.METRIC_KEYS[c.key]] .. " · " .. (u.me and L.UNIT_YOU
+					or ns.Report.UnitName(report, u.index)))
+				card:Add(row.drops, 10, { stretch = true })
+				card.items[#card.items].drop = true
+			else
+				row.drops:Hide()
+			end
+		end
+	end
+	for i = #report.units + 1, #view.units do
+		view.units[i]:Hide()
+		if view.units[i].drops then view.units[i].drops:Hide() end
+	end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -442,11 +638,11 @@ local function lossCard(view)
 		self:SetHeight(y + 32)
 	end
 	card.buttons = card:Add(buttons, 10, { stretch = true })
-	card.window = ns.Settings.CardText(card, "Small", "text-3", "", 10)
+	card.window = ns.Settings.CardText(card, "Cell", "text-3", "", 10)
 	card.rows = { card.after }
 	for i = 2, #ns.AggroLoss.ROWS do card.rows[i] = card:Add(metricRow(card), 10, { stretch = true }) end
 	card.cause = ns.Settings.CardText(card, "BodyMedium", "text-1", "", 12)
-	card.relative = ns.Settings.CardText(card, "Small", "text-3", "", 4)
+	card.relative = ns.Settings.CardText(card, "Cell", "text-3", "", 4)
 	return card
 end
 
@@ -567,44 +763,13 @@ local function prepareCards(view)
 		end
 		for _ = 1, Reports.SPARE_PER_FRAME do
 			if #view.units + #view.spare >= Reports.SPARE_CARDS then return end
-			local card = unitCard(view)
-			card:Hide()
-			view.spare[#view.spare + 1] = card
+			local row = memberRow(view)
+			row:Hide()
+			view.spare[#view.spare + 1] = row
 		end
 		ns.Work.Later(more)
 	end
 	ns.Work.Later(more)
-end
-
-local function paintUnit(card, report, u)
-	local name = u.me and L.UNIT_YOU or ns.Report.UnitName(report, u.index)
-	card.unit = u
-	Theme.SetNameText(card.name, name)
-	local sub = {}
-	if u.me then sub[#sub + 1] = ns.Report.UnitName(report, u.index) end
-	if ROLE_KEY[u.role or ""] then sub[#sub + 1] = L[ROLE_KEY[u.role]] end
-	if u.pet then sub[#sub + 1] = L.REPORTS_PET end
-	Theme.SetNameText(card.sub, concat(sub, " · "))
-	card.sub:SetShown(#sub > 0)
-	local whole = u.status ~= "ok"
-	card.note:SetShown(whole)
-	if whole then
-		local text = L[u.status == "na" and "REPORT_NA" or "REPORT_INSUFFICIENT"]
-		local reason = ns.Report.ReasonText(u.reason)
-		if reason then text = text .. " · " .. reason end
-		card.note:SetText(text)
-	end
-	for i, key in ipairs(ns.Report.UNIT_CELLS) do
-		local c = u.cells[key]
-		-- a unit with too little data keeps its note and its data quality only
-		if c and (not whole or key == "quality") then paintMetric(card.rows[i], report, c)
-		else card.rows[i]:Hide() end
-	end
-	if card.drops then
-		local c = report.drops and report.drops.units[u.index]
-		if c and not whole then paintMetric(card.drops, report, c) else card.drops:Hide() end
-	end
-	card:Show()
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -641,7 +806,7 @@ end
 local function headCard(view)
 	local card = ns.Settings.StackCard(view.report.child)
 	card.title = ns.Settings.CardText(card, "H2", "text-1", "", 0)
-	card.meta = ns.Settings.CardText(card, "Small", "text-3", "", 2)
+	card.meta = ns.Settings.CardText(card, "Cell", "text-3", "", 2)
 	card.headlines = ns.Settings.CardText(card, "Body", "warn", "", 8)
 	card.message = ns.Settings.CardText(card, "BodyMedium", "text-2", "", 8)
 	local buttons = CreateFrame("Frame", nil, card)
@@ -649,16 +814,12 @@ local function headCard(view)
 	card.delete = Widgets.Button(buttons, { text = L.REPORTS_DELETE, style = "secondary", width = 220,
 		onClick = function() if view.selected then askDelete(view, { view.selected }) end end })
 	card.delete:SetPoint("LEFT", buttons, "LEFT", 0, 0)
-	card.close = Widgets.Button(buttons, { text = L.REPORTS_CLOSE, style = "ghost",
-		onClick = function() view:Select(nil) end })
-	card.close:SetPoint("LEFT", card.delete, "RIGHT", 8, 0)
 	-- the replay (SPEC-05 §5.5): off with its reason for a recording that is open or damaged
 	if replayBuilt() then
 		card.replay = Widgets.Button(buttons, { text = L.REPORTS_REPLAY, style = "primary", onClick = function()
 			if view.selected and ns.Bus then ns.Bus.Emit("REPLAY_REQUESTED", view.selected, nil) end
 		end })
 		card.replay:SetPoint("LEFT", card.delete, "RIGHT", 8, 0)
-		card.close:SetPoint("LEFT", card.replay, "RIGHT", 8, 0)
 		if card.replay.SetMotionScriptsWhileDisabled then card.replay:SetMotionScriptsWhileDisabled(true) end
 		Widgets.Tooltip.Attach(card.replay, function(self) return self.tip end, "TOP")
 	end
@@ -672,7 +833,6 @@ local function headCard(view)
 		local order = { card.delete }
 		order[#order + 1] = card.replay                    -- nil without the `replay` switch
 		order[#order + 1] = card.export
-		order[#order + 1] = card.close
 		function buttons:Reflow(width)
 			local x, y = 0, 0
 			for _, button in ipairs(order) do
@@ -689,7 +849,7 @@ local function headCard(view)
 		card.buttons = buttons
 	end
 	card:Add(buttons, 10, { stretch = true })
-	card.status = ns.Settings.CardText(card, "Small", "warn", "", 8)
+	card.status = ns.Settings.CardText(card, "Cell", "warn", "", 8)
 	card.status:Hide()
 	return card
 end
@@ -699,11 +859,11 @@ local function timelineCard(view)
 	local card = ns.Settings.StackCard(view.report.child)
 	ns.Settings.CardText(card, "H2", "text-1", L.TIMELINE_TITLE, 0)
 	card.message = ns.Settings.CardText(card, "BodyMedium", "text-2", "", 8)
-	card.chart = ns.Timeline.Widget(card, { zoom = false, onSeek = function(t)
+	card.chart = ns.Timeline.Widget(card, { zoom = false, large = true, onSeek = function(t)
 		if replayOn() and view.selected and ns.Bus then ns.Bus.Emit("REPLAY_REQUESTED", view.selected, t) end
 	end })
 	card:Add(card.chart, 8, { stretch = true })
-	card.hint = ns.Settings.CardText(card, "Small", "text-3", L.TIMELINE_CARD_HINT, 6)
+	card.hint = ns.Settings.CardText(card, "Cell", "text-3", L.TIMELINE_CARD_HINT, 6)
 	return card
 end
 
@@ -748,10 +908,6 @@ local function paintReport(view)
 	if head.replay then
 		local shown = replayOn() and timelineOn()
 		head.replay:SetShown(shown)
-		if not head.buttons then
-			head.close:ClearAllPoints()
-			head.close:SetPoint("LEFT", shown and head.replay or head.delete, "RIGHT", 8, 0)
-		end
 		local why = (h and h.open and "REPORTS_REPLAY_RECORDING")
 			or (view.problem == "damaged" and "REPORTS_REPLAY_DAMAGED") or (not h and "REPORTS_GONE") or nil
 		head.replay:SetEnabled(why == nil)
@@ -796,23 +952,18 @@ local function paintReport(view)
 	end
 	local lossWhy = (h and h.open and "REPORTS_REPLAY_RECORDING") or (not h and "REPORTS_GONE") or nil
 	paintLosses(view, report, lossWhy, cards)
-	if report then
-		for i, u in ipairs(report.units) do
-			local card = view.units[i]
-			if not card then
-				card = table.remove(view.spare) or unitCard(view)
-				view.units[i] = card
-			end
-			paintUnit(card, report, u)
-			cards[#cards + 1] = card
-		end
+	if report and #report.units > 0 then
+		paintMembers(view, report)
+		view.members:Show()
+		cards[#cards + 1] = view.members
+	else
+		view.members:Hide()
 	end
-	for i = (report and #report.units or 0) + 1, #view.units do view.units[i]:Hide() end
 end
 
 local function layoutReport(view, width, height)
 	view.report:SetSize(width, height)
-	local cardWidth = min(Reports.CARD_WIDTH, width)
+	local cardWidth = width
 	local y = 0
 	for _, card in ipairs(view.report.cards) do
 		card:Layout(cardWidth)
@@ -835,15 +986,15 @@ function Reports.Build(parent)
 	view.usageHit = CreateFrame("Frame", nil, view)
 	view.usageHit:EnableMouse(true)
 	view.usageHit:SetPoint("TOPLEFT", view, "TOPLEFT", 0, 0)
-	view.usageMarker = pill(view.usageHit)
+	view.usageMarker = pill(view.usageHit, "CellStrong")
 	view.usageMarker:SetPoint("LEFT", view.usage, "RIGHT", 8, 0)
 	view.usageMarker:Set(L.CAT_ESTIMATED, "warn")
 	Widgets.Tooltip.Attach(view.usageHit, { L.REPORTS_USAGE_TITLE, L.REPORTS_TIP_CATEGORY:format(L.CAT_ESTIMATED),
 		L.REPORTS_USAGE_NOTE, tokens = { [3] = "text-2" } }, "BOTTOM")
 
-	view.notice = Widgets.Text(view, "Small", "warn", "LEFT")
+	view.notice = Widgets.Text(view, "Cell", "warn", "LEFT")
 	view.notice:SetWordWrap(true)
-	view.gone = Widgets.Text(view, "Small", "text-2", "LEFT")   -- how many the last deletion took
+	view.gone = Widgets.Text(view, "Cell", "text-2", "LEFT")   -- how many the last deletion took
 	view.gone:SetWordWrap(true)
 	-- hidden with nothing to delete; disabled, with the reason, on read-only data
 	view.deleteAll = Widgets.Button(view, { text = L.DELETE_ALL, style = "secondary",
@@ -857,11 +1008,28 @@ function Reports.Build(parent)
 	view.emptyReason = Widgets.Text(view, "Body", "text-2", "CENTER")
 	view.emptyReason:SetWordWrap(true)
 
-	view.list = scrollPane(view)
+	view.list = ns.ReportsTable.Build(view, {
+		values = rowValues, badges = badgesOf, tooltip = Reports.RowTooltip, pill = function(row) return pill(row, "CellStrong") end, zone = zoneText,
+		dateParts = dateParts, readOnly = readOnly,
+		open = function(id) view:Select(id) end,
+		replay = function(id) if ns.Bus then ns.Bus.Emit("REPLAY_REQUESTED", id, nil) end end,
+		export = function(id) ns.ExportBox.Open("fight", id) end,
+		delete = function(id) askDelete(view, { id }) end,
+		canReplay = function() return replayBuilt() and replayOn() and timelineOn() end,
+		canExport = function() return exportBuilt() and exportOn() end,
+	})
+	view.rows = view.list.rows
+	view.back = Widgets.Button(view, { text = L.REPORTS_BACK, style = "secondary", onClick = function() view:Select(nil) end })
 	view.report = scrollPane(view)
+	view.report.bar = Widgets.ScrollBar(view, function(value) view.report:SetVerticalScroll(value) end)
+	view.report:SetScript("OnMouseWheel", function(self, delta)
+		self.bar:SetValue(self.bar:GetValue() - delta * ns.Settings.WHEEL_STEP)
+	end)
 	view.report.cards = {}
 	view.head = headCard(view)
 	view.fight = sessionCard(view)
+	view.members = membersCard(view)
+	view.members:Hide()
 
 	if analyticsBuilt() then
 		view.segmented = Widgets.Segmented(view, {
@@ -972,26 +1140,21 @@ function Reports.Build(parent)
 			self.analyticsPage:Layout(w, max(40, total - y))
 		end
 
-		local step = Reports.ROW_HEIGHT + Reports.ROW_GAP
-		local count = #self.headers
-		local free = max(step, total - y)
-		local listHeight = free
-		if self.selected then listHeight = min(free, step * max(1, min(Reports.ROWS_WITH_REPORT, count))) end
 		self.list:ClearAllPoints()
 		self.list:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
-		self.list:SetSize(w, listHeight)
-		for i = 1, count do
-			local row = self.rows[i]
-			row:ClearAllPoints()
-			row:SetPoint("TOPLEFT", self.list.child, "TOPLEFT", 0, -(i - 1) * step)
-			row:SetWidth(w)
-		end
-		self.list:SetContent(w, count * step)
+		self.list:SetSize(w, max(80, total - y))
+		if self.list:IsShown() then self.list:Layout(w, max(80, total - y)) end
 		if self.selected and not self.later then
-			local top = y + listHeight + 8
+			self.back:ClearAllPoints()
+			self.back:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y)
+			local top = y + self.back:GetHeight() + 8
+			local bodyHeight = max(40, total - top)
 			self.report:ClearAllPoints()
 			self.report:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -top)
-			layoutReport(self, w, max(40, total - top))
+			self.report.bar:ClearAllPoints()
+			self.report.bar:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, -top)
+			self.report.bar:SetHeight(bodyHeight)
+			layoutReport(self, w - ns.ReportsTable.BAR, bodyHeight)
 		end
 	end
 
@@ -1038,13 +1201,7 @@ function Reports.Build(parent)
 			self.model, self.modelProblem = nil, nil
 			self.metrics, self.metricsProblem = nil, nil
 		end
-		for i, h in ipairs(self.headers) do
-			local row = self.rows[i]
-			if not row then row = listRow(self) self.rows[i] = row end
-			paintRow(self, row, h)
-			row:Show()
-		end
-		for i = count + 1, #self.rows do self.rows[i]:Hide() end
+		self.list:Set(self.headers)
 		local empty = count == 0 and (analytics or not self.selected)
 		local why = empty and Reports.EmptyReason() or nil
 		self.empty:SetShown(empty)
@@ -1052,8 +1209,11 @@ function Reports.Build(parent)
 		self.emptyReason:SetText(empty and (why or L.REPORTS_EMPTY_NEXT) or "")
 		self.usage:SetShown(not empty)
 		self.usageHit:SetShown(not empty)
-		self.list:SetShown(not empty and not analytics)
-		self.report:SetShown(self.selected ~= nil and not analytics)
+		local reading = self.selected ~= nil and not analytics
+		self.list:SetShown(not empty and not analytics and not reading)
+		self.back:SetShown(reading)
+		self.report:SetShown(reading)
+		self.report.bar:SetShown(reading and self.report.bar.range > 0)
 		if self.selected and not analytics then paintReport(self) end
 		if analytics and not empty then
 			if not self.analyticsPage then self.analyticsPage = ns.Analytics.Build(self) end

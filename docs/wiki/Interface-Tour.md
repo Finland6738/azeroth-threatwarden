@@ -61,7 +61,7 @@ The entry of the Addon Compartment (if your client has one) opens the same menu 
 An entry (or the *Last fight* button) with nothing to open is greyed; hold the mouse over it to read why: no finished
 fight yet, or the fight still being recorded. What gets recorded is on [[Combat Reports|Combat-Reports]].
 
-![The Reports window: the list of recordings, and the empty list with its reason](../specs/mockups/previews/reports-list-nebula.webp)
+![The Reports window: the table of the recordings](../specs/mockups/previews/reports-list-nebula.webp)
 
 ## Settings and Info
 

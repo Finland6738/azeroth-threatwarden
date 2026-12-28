@@ -227,7 +227,7 @@ function Widgets.StateBadge(parent, opts)
 	f.pad = 5 + iconSize + 3 + 7
 	f.icon = stateIcon(f, iconSize, "on-state")
 	f.icon:SetPoint("LEFT", f, "LEFT", opts.small and 4 or 5, 0)
-	f.label = Theme.NewText(f, "Badge", "on-state")
+	f.label = Theme.NewText(f, opts.font or "Badge", "on-state")
 	f.label:SetPoint("LEFT", f.icon, "RIGHT", 3, 0)
 	local function paint(self)
 		if self.fill then self.fill:Tint(self.muted and "surface-3" or Theme.State(self.state).token) end

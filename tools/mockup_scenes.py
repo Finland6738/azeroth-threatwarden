@@ -758,20 +758,87 @@ def report_date(day, hour):
             .replace("{M}", hour[3:]))
 
 
-def report_row(day, hour, zone, mob, length, state, badges=(), on=False):
-    pills = "".join(cat(kind, T(key)) for key, kind in badges)
-    return (f'<div class="rrow{" on" if on else ""}"><div class="line"><b>{esc(report_date(day, hour))} · {esc(zone)}</b>'
-            f'<em>{esc(length)}</em></div><div class="line low"><span>{esc(mob)}</span>'
-            f'<span class="right">{pills}{badge(state)}</span></div></div>')
+# the icons of the four actions of a row (UI/ReportsTable.lua)
+ROW_ICONS = {
+    "book": '<path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1zM12 6v14"/>',
+    "play": '<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>',
+    "upload": '<path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/>',
+    "trash": '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+}
+# (day, hour, place, enemy, length, state, aggro, readable, badges); "" state: unknown
+RECORDINGS = [
+    ("26", "21:14", "Gloomhold", "Gorrak", "1:42", "warning", "1", "96", ()),
+    ("26", "21:09", "Gloomhold", "Gloom whelp", "0:31", "safe", "0", "100", (("REPORTS_BADGE_CONTINUES", "detected"),)),
+    ("26", "21:05", "Gloomhold", None, "0:18", "unknown", None, "0", (("REPORTS_BADGE_INTERRUPTED", "warn"),)),
+    ("25", "22:40", "Frostpeak", "Old Skarn", "6:03", "danger", "3", "88", (("REPORTS_BADGE_LIMIT", "warn"),)),
+    ("25", "22:31", "Frostpeak", None, "1:12", "safe", "0", "74", ()),
+    ("24", "20:02", "Gloomhold", "Gorrak", "4:20", "warning", "1", "91", ()),
+]
 
 
-def report_list(count=4, selected=None):
-    rows = [("26", "21:14", "Gloomhold", "Gorrak", "1:42", "warning", ()),
-            ("26", "21:09", "Gloomhold", "Gloom whelp", "0:31", "safe", (("REPORTS_BADGE_CONTINUES", "detected"),)),
-            ("26", "21:05", "Gloomhold", "Gloom whelp", T("REPORT_AT_LEAST", "0:18"), "unknown",
-             (("REPORTS_BADGE_INTERRUPTED", "warn"),)),
-            ("25", "22:40", "Frostpeak", "Old Skarn", "6:03", "danger", (("REPORTS_BADGE_LIMIT", "warn"),))]
-    return "".join(report_row(*r, on=(i == selected)) for i, r in enumerate(rows[:count]))
+def table_columns(width):
+    """The columns of a table `width` wide (UI/ReportsTable.lua): place and enemy join the first one under 640, the
+    readable share goes under 460."""
+    narrow, no_valid = width < 640, width < 460
+    cols = [("when", "REPORTS_COL_WHEN", "1fr" if narrow else "150px")]
+    if not narrow:
+        cols += [("place", "REPORTS_COL_PLACE", "1fr"), ("enemy", "REPORTS_COL_ENEMY", "1fr")]
+    cols += [("length", "ANALYTICS_COL_LENGTH", "36px" if narrow else "56px"),
+             ("worst", "REPORTS_COL_WORST", "90px" if narrow else "108px"),
+             ("aggro", "AGGROLOST_HEADING", "28px" if narrow else "90px")]
+    if not no_valid:
+        cols.append(("valid", "ANALYTICS_COL_READABLE", "64px"))
+    return narrow, cols
+
+
+def report_table(width, count=6, foot=True):
+    narrow, cols = table_columns(width - 14)
+    grid = " ".join(c[2] for c in cols) + " 140px"
+    cell = 'style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"'
+    line = f"display:grid;grid-template-columns:{grid};column-gap:8px;align-items:center;padding-left:6px"
+    head = "".join(f'<span {cell}>{esc(T(key))}{" ▾" if name == "when" else ""}</span>' for name, key, _ in cols)
+    head += f'<span style="text-align:right">{esc(T("REPORTS_COL_ACTIONS")) if not narrow else ""}</span>'
+    out = [f'<div style="{line};height:32px;background:var(--surface-1);color:var(--text-2);margin-right:14px">{head}</div>']
+    for day, hour, place, mob, length, state, aggro, valid, badges in RECORDINGS[:count]:
+        date = report_date(day, hour).split(" ")[0]
+        enemy = mob or T("REPORTS_HIDDEN")
+        pills = "".join(f" {cat(kind, T(key))}" for key, kind in badges)
+        parts = []
+        for name, _, _ in cols:
+            if name == "when":
+                top = f"{hour} · {enemy}" if narrow else hour
+                low = f"{date} · {place}" if narrow else date
+                parts.append(f'<span {cell}><span style="display:block">{esc(top)}{pills if not narrow else ""}</span>'
+                             f'<span style="display:block;color:var(--text-2)">{esc(low)}</span></span>')
+            elif name == "place":
+                parts.append(f"<span {cell}>{esc(place)}</span>")
+            elif name == "enemy":
+                parts.append(f'<span {cell} class="enemy"><span style="color:var(--text-2)">{esc(enemy)}</span></span>')
+            elif name == "worst":
+                if state == "unknown":
+                    parts.append('<span><span class="badge" style="background:var(--surface-3);color:var(--text-2);'
+                                 f'box-shadow:inset 0 0 0 1px var(--outline);font-size:12px;height:18px">{icon("state-unknown")}'
+                                 f'{esc(T("STATE_UNKNOWN"))}</span></span>')
+                else:
+                    parts.append(f'<span><span class="badge" style="background:var(--state-{state});font-size:12px;'
+                                 f'height:18px">{icon("state-" + state)}{esc(T(STATE_KEY[state]))}</span></span>')
+            else:
+                value = {"length": length, "aggro": aggro or "–",
+                         "valid": T("REPORTS_NONE") if valid == "0" else T("ANALYTICS_PCT_WHOLE", int(valid))}[name]
+                dim = ";color:var(--text-3)" if name == "aggro" and aggro is None else ""
+                parts.append(f'<span style="font-family:\'JetBrains Mono\',monospace;white-space:nowrap{dim}">{esc(value)}</span>')
+        icons = "".join(
+            f'<span style="width:32px;height:32px;display:grid;place-items:center;margin-left:{8 if k == "trash" else 2}px">'
+            f'{lib._svg(ROW_ICONS[k], 16)}</span>' for k in ("book", "play", "upload", "trash"))
+        parts.append(f'<span style="display:flex;justify-content:flex-end">{icons}</span>')
+        out.append(f'<div style="{line};height:44px;margin:0 14px 2px 0;border-bottom:1px solid var(--border-subtle)">'
+                   + "".join(parts) + "</div>")
+    if foot:
+        out.append(f'<div style="color:var(--text-2);padding:4px 6px">{esc(T("REPORTS_SHOWN", 1, count, 22))}</div>')
+        out.append('<div style="position:absolute;right:0;top:32px;width:10px;height:200px;border-radius:5px;'
+                   'background:var(--surface-3)"><div style="width:10px;height:56px;border-radius:5px;'
+                   'background:var(--outline)"></div></div>')
+    return f'<div style="position:relative;font:400 12px/16px \'Outfit\',sans-serif">{"".join(out)}</div>'
 
 
 def usage_line():
@@ -787,18 +854,23 @@ def metric(key, kind, value, off=False):
 def report_head(mob, headline=None):
     extra = f'<div class="body" style="color:var(--warn)">{esc(headline)}</div>' if headline else ""
     return card(None, f'<h2>{esc(mob)}</h2><div class="note">{esc(report_date("26", "21:14"))} · Gloomhold</div>{extra}'
-                f'<div class="buttons">{button(T("REPORTS_DELETE"))}{button(T("REPORTS_CLOSE"), "ghost")}</div>')
+                f'<div class="buttons">{button(T("REPORTS_DELETE"))}</div>')
+
+
+def back_bar():
+    """*All recordings*: the way from a report to the table, at its place."""
+    return f'<div style="margin-top:6px">{button(T("REPORTS_BACK"), "", "margin-top:0")}</div>'
 
 
 def report_page(theme, cards, x, scroll, module):
-    body = (f'<div class="page">{usage_line()}<div style="margin-top:6px">{report_list(3, 0)}</div>'
-            f'<div style="position:absolute;left:0;right:0;top:172px;bottom:0;overflow:hidden">'
+    body = (f'<div class="page">{usage_line()}{delete_all_button()}{back_bar()}'
+            f'<div style="position:absolute;left:0;right:14px;top:66px;bottom:0;overflow:hidden">'
             f'<div class="column" style="margin-top:-{scroll}px">{"".join(cards)}</div></div></div>')
     return window(theme, "reports", body, x, TOP, module=module)
 
 
 def delete_all_button():
-    return button(T("DELETE_ALL"), "", "position:absolute;right:0;top:0")
+    return button(T("DELETE_ALL"), "", "position:absolute;right:0;top:0;margin-top:0")
 
 
 def delete_dialog(title, confirm):
@@ -813,7 +885,7 @@ def delete_dialog(title, confirm):
 
 
 def reports_delete(theme):
-    page = f'<div class="page">{usage_line()}{delete_all_button()}<div style="margin-top:18px">{report_list()}</div></div>'
+    page = f'<div class="page">{usage_line()}{delete_all_button()}<div style="margin-top:18px">{report_table(520, 5)}</div></div>'
     all_of_them = delete_dialog(T("DELETE_TITLE_ALL", 12), T("DELETE_CONFIRM_ALL", 12))
     one = delete_dialog(T("DELETE_TITLE_ONE", report_date("26", "21:14"), "1:42"), T("DELETE_CONFIRM_ONE"))
     return (window(theme, "reports", page + all_of_them, LEFT, TOP, module="idle")
@@ -821,11 +893,60 @@ def reports_delete(theme):
 
 
 def reports_list(theme):
-    full = f'<div class="page">{usage_line()}{delete_all_button()}<div style="margin-top:18px">{report_list()}</div></div>'
+    body = f'<div class="page">{usage_line()}{delete_all_button()}<div style="margin-top:18px">{report_table(920)}</div></div>'
+    wide = window(theme, "reports", body, 120, TOP, module="idle")
+    return wide.replace("transform-origin:0 0\">", "transform-origin:0 0;width:960px;height:560px\">", 1)
+
+
+def reports_narrow(theme):
+    body = f'<div class="page">{usage_line()}{delete_all_button()}<div style="margin-top:18px">{report_table(440, 5)}</div></div>'
     empty = (f'<div class="page"><div class="empty2"><h2>{esc(T("REPORTS_EMPTY"))}</h2>'
              f'<p>{esc(T("REPORTS_EMPTY_GROUP"))}</p></div></div>')
-    return (window(theme, "reports", full, LEFT, TOP, module="idle")
-            + window(theme, "reports", empty, RIGHT, TOP, module="idle"))
+    narrow = window(theme, "reports", body, LEFT, TOP, module="idle")
+    narrow = narrow.replace("transform-origin:0 0\">", "transform-origin:0 0;width:480px\">", 1)
+    return narrow + window(theme, "reports", empty, RIGHT, TOP, module="idle")
+
+
+def members_card(kind, na):
+    """*Members*: one table, each value with the letter of its category; what nobody has is gathered below."""
+    heads = ["EXPORT_COL_WARNING", "EXPORT_COL_DANGER", "EXPORT_COL_MAX", "EXPORT_COL_TAKEN", "EXPORT_COL_READABLE"]
+    letter = {"detected": "ANALYTICS_MARK_DETECTED", "calculated": "ANALYTICS_MARK_CALCULATED",
+              "estimated": "ANALYTICS_MARK_ESTIMATED"}
+
+    def value(text, category):
+        color = {"detected": "cat detected", "calculated": "", "estimated": "cat estimated"}[category]
+        mark = esc(T(letter[category]))
+        return f'<div style="white-space:nowrap">{esc(text)} <span style="color:var(--text-3)">{mark}</span></div>'
+
+    if kind == "unknown":
+        heads = [heads[4]]
+        rows = [(T("UNIT_YOU"), T("ROLE_DAMAGER"), [[value(T("ANALYTICS_PCT_WHOLE", 0), "calculated")]]),
+                (BRAM, T("ROLE_TANK"), [[value(T("ANALYTICS_PCT_WHOLE", 0), "calculated")]])]
+    else:
+        at_least = lambda t: T("REPORT_AT_LEAST", t)
+        secs = lambda x: T("REPORT_SECONDS", x)
+        peak = [value("96%", "detected")] if kind == "values" else [value("–", "detected")]
+        rows = [(T("UNIT_YOU"), T("ROLE_DAMAGER"),
+                 [[value(at_least("2"), "estimated"), value(secs(12.0), "estimated")], [value("0", "estimated")], peak,
+                  [value("1", "detected")], [value(T("ANALYTICS_PCT_WHOLE", 96), "calculated")]]),
+                (BRAM, T("ROLE_TANK"),
+                 [[value("1", "estimated"), value(secs(4.0), "estimated")], [value("0", "estimated")], peak,
+                  [value("0", "detected")], [value(T("ANALYTICS_PCT_WHOLE", 100), "calculated")]])]
+    grid = "110px " + " ".join(["1fr"] * len(heads))
+    line = f"display:grid;grid-template-columns:{grid};column-gap:6px;padding:4px 0;border-top:1px solid var(--border-subtle)"
+    out = [f'<div style="{line};border-top:0;color:var(--text-2)"><span></span>'
+           + "".join(f"<span>{esc(T(h))}</span>" for h in heads) + "</div>"]
+    for name, role, cells in rows:
+        out.append(f'<div style="{line}"><span><b style="display:block">{esc(name)}</b>'
+                   f'<span style="color:var(--text-3)">{esc(role)}</span></span>'
+                   + "".join("<span>" + "".join(c) + "</span>" for c in cells) + "</div>")
+    if kind == "unknown":
+        names = ", ".join(T(k) for k in ("REPORT_METRIC_WARNING_CROSS", "REPORT_METRIC_DANGER_CROSS", "REPORT_METRIC_MAX"))
+        out.append(f'<div style="color:var(--text-3);margin-top:8px">'
+                   f'{esc(T("REPORT_UNAVAILABLE", names))} · {esc(T("REPORT_WHY_SECRET"))}</div>')
+    out.append(f'<div style="color:var(--text-3);margin-top:6px">{esc(T("ANALYTICS_LEGEND"))}</div>')
+    return card(T("REPORT_MEMBERS"), '<div style="font:400 12px/16px \'Outfit\',sans-serif;margin-top:8px">'
+                + "".join(out) + "</div>")
 
 
 def report_scene(theme, kind):
@@ -846,20 +967,7 @@ def report_scene(theme, kind):
                   metric("REPORT_METRIC_AGGRO_LOSSES", "detected", loss),
                   metric("REPORT_METRIC_QUALITY", "calculated", T("REPORT_QUALITY", *quality))]
     cards = [report_head("Gorrak · " + T("MON_CLASS_BOSS")), card(T("REPORTS_SECTION_FIGHT"), "".join(fight))]
-    sub = f'<div class="note">{esc(T("ROLE_DAMAGER"))}</div>'
-    if kind == "unknown":
-        mine = (f'<div class="body" style="color:var(--text-3)">{esc(na)} · {esc(T("REPORT_WHY_SECRET"))}</div>'
-                + metric("REPORT_METRIC_QUALITY", "calculated", T("REPORT_QUALITY", *quality)))
-    else:
-        warning = T("REPORT_AT_LEAST", T("REPORT_SECONDS", 12.0)) + " · " + T("REPORT_UNKNOWN_TIME",
-                                                                              T("REPORT_SECONDS", 4.0))
-        mine = (metric("REPORT_METRIC_WARNING_CROSS", "estimated", T("REPORT_AT_LEAST", "2"))
-                + metric("REPORT_METRIC_WARNING_TIME", "estimated", warning))
-        if kind == "values":
-            mine += metric("REPORT_METRIC_MAX", "detected", T("REPORT_MAX", 96, "1:01"))
-        else:
-            mine += metric("REPORT_METRIC_MAX", "unknown", na, True)
-    cards.append(card(T("UNIT_YOU"), sub + mine))
+    cards.append(members_card(kind, na))
     scroll = 300 if kind == "unknown" else 360
     return report_page(theme, cards, LEFT, 0, "idle") + report_page(theme, cards, RIGHT, scroll, "idle")
 
@@ -948,8 +1056,8 @@ def aggro_card(kind, at="2:30.0", start="2:25.0"):
 def aggro_page(theme, cards, x, bottom=False):
     """The report's pane with `cards`: from the top, or (bottom) scrolled to the end."""
     where = "bottom:0" if bottom else "top:0"
-    body = (f'<div class="page">{usage_line()}<div style="margin-top:6px">{report_list(2, 0)}</div>'
-            f'<div style="position:absolute;left:0;right:0;top:126px;bottom:0;overflow:hidden">'
+    body = (f'<div class="page">{usage_line()}{delete_all_button()}{back_bar()}'
+            f'<div style="position:absolute;left:0;right:14px;top:66px;bottom:0;overflow:hidden">'
             f'<div class="column" style="position:absolute;left:0;right:0;{where}">{"".join(cards)}</div></div></div>')
     return window(theme, "reports", body, x, TOP, module="idle")
 
@@ -1120,10 +1228,8 @@ def report_timeline(theme):
     timeline = (f'<div class="card"><h2>{esc(T("TIMELINE_TITLE"))}</h2><div style="margin-top:8px">'
                 f'{chart("values", 478, 140, legend=False, lanes=False)}</div>'
                 f'<div class="note" style="margin-top:6px">{esc(T("TIMELINE_CARD_HINT"))}</div></div>')
-    buttons = (f'<div class="buttons">{button(T("REPORTS_DELETE"))}{button(T("REPORTS_REPLAY"), "primary")}'
-               f'{button(T("REPORTS_CLOSE"), "ghost")}</div>')
-    head = head.replace(f'<div class="buttons">{button(T("REPORTS_DELETE"))}{button(T("REPORTS_CLOSE"), "ghost")}</div>',
-                        buttons)
+    buttons = f'<div class="buttons">{button(T("REPORTS_DELETE"))}{button(T("REPORTS_REPLAY"), "primary")}</div>'
+    head = head.replace(f'<div class="buttons">{button(T("REPORTS_DELETE"))}</div>', buttons)
     fight = card(T("REPORTS_SECTION_FIGHT"), metric("REPORT_METRIC_DURATION", "detected",
                                                     "3:40 · " + T("REPORT_IN_COMBAT", "3:36")))
     cards = [head, timeline, fight]
@@ -1606,6 +1712,9 @@ MONITOR_KINDS = [
 ]
 
 REPORT_KINDS = [
+    ("reports-narrow", reports_narrow, ["nebula", "warden"],
+     "The Reports window at its smallest: place and enemy in the first column, and the empty list with its reason",
+     "La finestra Reports alla misura minima: luogo e nemico nella prima colonna, e l'elenco vuoto col suo perché"),
     ("reports-list", reports_list, ["nebula", "warden"],
      "The Reports window: the list of recordings with Delete all, and the empty list with its reason",
      "La finestra Report: l'elenco delle registrazioni con Elimina tutte, e l'elenco vuoto con il motivo"),

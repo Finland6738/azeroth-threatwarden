@@ -647,6 +647,8 @@ Theme.fontSpecs = {
 	-- the compact combat layout (ui-style 3.1): its tabs, rows, numbers and the word inside a state badge
 	TabCompact = { "textMedium", 11 }, Row = { "textMedium", 11 }, RowMono = { "monoMedium", 11 },
 	Badge = { "textSemiBold", 9 },
+	-- the Reports window (M18.12), where nothing is under 12: cells, the words of its badges, its numbers
+	Cell = { "text", 12 }, CellStrong = { "textSemiBold", 12 }, CellMono = { "mono", 12 },
 	-- the Plateswarden plates (SPEC-10 §7.1): their contour is drawn by UI/PlateParts.lua in `bg`, not by a font flag
 	-- (the game's outline is black, which would hide the dark ink of Aurora)
 	PlateName = { "textMedium", 10 }, PlateLevel = { "text", 9 },

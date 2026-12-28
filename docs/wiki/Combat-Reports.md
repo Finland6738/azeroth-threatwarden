@@ -39,7 +39,7 @@ the last opened first.
   the [[Recording card|Settings#recording]]);
 - or the command `/atw reports`.
 
-![The Reports window: the list of recordings, and the empty list with its reason](../specs/mockups/previews/reports-list-nebula.webp)
+![The Reports window: the table of the recordings](../specs/mockups/previews/reports-list-nebula.webp)
 
 ![A report with threat values, each metric with its category](../specs/mockups/previews/report-values-nebula.webp)
 
@@ -63,10 +63,19 @@ closes the fight being recorded and keeps it, and stops the addon listening to t
 you have stay and can be read. The recording does not need the Monitor window: with the window turned off a fight is still
 recorded.
 
-## The list
+## The table
 
-The header says how many recordings there are and about how much space they take (an estimate). The newest comes
-first, with its date and time, zone, main enemy, length and **your worst state**. Badges:
+The header says how many recordings there are and about how much space they take (an estimate). The recordings are in a table, the
+newest first: **When**, **Place**, **Enemy**, **Length**, **Your worst** state, **Aggro lost**, **Readable** (the share of the fight
+the game let the addon read) and **Actions**. What the game did not let the addon read is shown as unknown (*Hidden*, *Unknown*, a
+dash or *None*), and the tooltip of the row says why. A click on a header sorts by it, a second click reverses the order; what is
+unknown stays at the bottom. The count under the table says which rows are on screen; scroll with the wheel or drag the bar.
+
+The four icons of a row open the **report**, start the **replay**, **export** the fight and **delete** it; hold the mouse over one for
+its name and, when it is off, the reason. In a narrow window the place and the enemy join the first column and then *Readable* goes;
+the icons always stay inside the window.
+
+Badges, after the time:
 
 | Badge | Meaning |
 |---|---|
@@ -75,18 +84,19 @@ first, with its date and time, zone, main enemy, length and **your worst state**
 | Limit reached | the samples stop before the end |
 | Continues | it follows an interrupted recording |
 
-Hold the mouse over a row to see each value with its category.
+![The Reports window at its smallest, and the empty list with its reason](../specs/mockups/previews/reports-narrow-nebula.webp)
 
 ## The report
 
-A click opens the report under the list. A long one is built over several frames (*Building report…*), in combat too:
-the game does not stop for it, so the report of a very long raid fight appears after a moment (more on a slow
-computer), then its timeline and its analytics one after the other. During a fight the report and the timeline take a
-little longer. For the same reason the list may show the summary of
-a long fight a moment after it ends, and not during the next fight.
-**Close report** goes back to the full list. It has a **Fight** card (duration, main enemy, tanks observed, tank
-changes, aggro losses, data quality, deaths, alerts) and one card for each member observed (rises to and time in
-Warning and Danger, highest percentage recorded, aggro taken, data quality). With the [[role signals|Alerts-and-Coach#role-signals]] on, both have one more line, **Percentage drops**.
+A click opens the report in place of the table, and **All recordings** goes back to the table where you left it. A long report is built
+over several frames (*Building report…*), in combat too: the game does not stop for it, so the report of a very long raid fight appears
+after a moment (more on a slow computer), then its timeline and its analytics one after the other. During a fight the report and the
+timeline take a little longer. For the same reason the table may show the summary of a long fight a moment after it ends, and not
+during the next fight. It has a **Fight** card (duration, main enemy, tanks observed, tank changes, aggro losses, data quality,
+deaths, alerts) and a **Members** table: for each member observed, the rises to and time in Warning and Danger, the highest percentage
+recorded, the aggro taken and the data quality. Each value has the letter of its category (**D** detected, **C** calculated, **E**
+estimated); a measure nobody has is listed once under the table, with the reason. With the
+[[role signals|Alerts-and-Coach#role-signals]] on, the report has one more line, **Percentage drops**.
 
 Every metric has a **category marker** (*detected*, *calculated*, *estimated* or *unknown*); hold the mouse over it to
 see what the category means and why a value is missing:

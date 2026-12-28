@@ -89,11 +89,11 @@ describe("the list", function()
 		local view = openTab()
 		local rows = shownRows(view)
 		eq(#rows, 2)
-		contains(rows[1].title:GetText(), "Frostpeak")
-		contains(rows[1].title:GetText(), "2026-01-01")
-		eq(rows[1].mob:GetText(), "Pup")
-		eq(rows[1].duration:GetText(), "1:42")
-		eq(rows[2].mob:GetText(), "Gorrak")
+		eq(rows[1].place:GetText(), "Frostpeak")
+		contains(rows[1].date:GetText(), "2026-01-01")
+		eq(rows[1].enemy:GetText(), "Pup")
+		eq(rows[1].length:GetText(), "1:42")
+		eq(rows[2].enemy:GetText(), "Gorrak")
 		eq(rows[1].badge:GetState(), "warning")
 		matches(view.usage:GetText(), "^2 recordings · about %d+ KB of 2 MB$")
 		eq(view.usageMarker.label:GetText(), L().CAT_ESTIMATED)
@@ -111,7 +111,7 @@ describe("the list", function()
 		eq(pillTexts(rows[1]), L().REPORTS_BADGE_CONTINUES)
 		eq(pillTexts(rows[2]), L().REPORTS_BADGE_LIMIT)
 		eq(pillTexts(rows[3]), L().REPORTS_BADGE_INTERRUPTED)
-		eq(rows[3].duration:GetText(), "at least 0:40")
+		eq(rows[3].length:GetText(), "at least 0:40")
 	end)
 
 	it("gives every value of a row with its category and reason in the tooltip", function()
@@ -144,31 +144,7 @@ describe("the list", function()
 end)
 
 describe("the report", function()
-	it("shows which row is chosen in every theme: its own fill and a bar, with the words in the ink of that fill", function()
-		local first, second = add{}, add{ state = "interrupted" }
-		local view = openTab()
-		local function rowOf(id) for _, row in ipairs(shownRows(view)) do if row.id == id then return row end end end
-		view:Select(second.id)
-		local Theme = Mock.ns.Theme
-		for _, theme in ipairs({ "nebula", "aurora", "warden" }) do
-			Theme.Apply(theme)
-			local row, other = rowOf(second.id), rowOf(first.id)
-			deepEq(row.selected._texture, { Theme.Color("secondary-container") }, theme)
-			deepEq(row.accent._texture, { Theme.Color("accent") }, theme)
-			eq(other.selected._texture[4], 0); eq(other.accent._texture[4], 0)
-			for _, p in ipairs(row.pills) do
-				deepEq({ p.label:GetTextColor() }, { Theme.Color("on-secondary-container") }, theme)
-			end
-		end
-		view:Select(first.id)
-		local row = rowOf(second.id)
-		eq(row.selected._texture[4], 0); eq(row.accent._texture[4], 0)
-		for _, p in ipairs(row.pills) do
-			near((p.label:GetTextColor()), (Theme.Color(p.token)), 1e-6)
-		end
-	end)
-
-	it("opens under the list with every metric, its category marker and its tooltip", function()
+	it("opens in place of the list with every metric, its category marker and its tooltip", function()
 		local s = add{ zone = "Gloomhold" }
 		local view = openTab()
 		shownRows(view)[1]:Click()
@@ -264,7 +240,7 @@ describe("the report", function()
 		local view = openTab()
 		local row = shownRows(view)[1]
 		contains(pillTexts(row), L().REPORTS_BADGE_RECORDING)
-		eq(row.duration:GetText(), L().REPORTS_RECORDING_NOW)
+		eq(row.length:GetText(), L().REPORTS_RECORDING_NOW)
 		row:Click()
 		eq(view.head.message:GetText(), L().REPORTS_RECORDING)
 		falsy(view.head.delete:IsEnabled())
@@ -274,12 +250,12 @@ describe("the report", function()
 		notNil(view.data, "built once it ended")
 	end)
 
-	it("closes with Close report and opens from REPORT_REQUESTED", function()
+	it("goes back with All recordings and opens from REPORT_REQUESTED", function()
 		local s = add{}
 		local view = openTab()
 		bus().Emit("REPORT_REQUESTED", s.id)
 		eq(view.selected, s.id)
-		view.head.close:Click()
+		view.back:Click()
 		isNil(view.selected)
 		falsy(view.report:IsShown())
 		bus().Emit("REPORT_REQUESTED", "not-there")
@@ -445,17 +421,19 @@ describe("read-only data", function()
 end)
 
 describe("the layouts", function()
-	it("fit the smallest and the default window, with the list above the report", function()
+	it("fit the smallest and the default window, the report in place of the list", function()
 		for i = 1, 8 do add{} end
 		local view = openTab()
 		view:Select(sessions()[1].id)
 		for _, size in ipairs({ { 440, 300 }, { 520, 400 } }) do
 			view:Layout(size[1], size[2])
-			truthy(view.list:GetHeight() <= 3 * (R().ROW_HEIGHT + R().ROW_GAP), "three rows over the report")
+			falsy(view.list:IsShown(), "the report takes the list's place")
+			truthy(view.back:IsShown())
 			truthy(view.report:GetHeight() >= 40)
 		end
 		view:Select(nil)
-		truthy(view.list:GetHeight() > 3 * (R().ROW_HEIGHT + R().ROW_GAP))
+		truthy(view.list:IsShown())
+		falsy(view.back:IsShown())
 	end)
 end)
 
@@ -464,7 +442,7 @@ describe("in Italian", function()
 	it("writes the tab, the report and the date in Italian", function()
 		add{}
 		local view = openTab()
-		contains(shownRows(view)[1].title:GetText(), "01/01/2026")
+		contains(shownRows(view)[1].date:GetText(), "01/01/2026")
 		view:Select(sessions()[1].id)
 		eq(view.head.delete:GetLabel(), "Elimina registrazione")
 		eq(metrics(view.fight).duration.marker.label:GetText(), "rilevato")
@@ -776,7 +754,7 @@ end
 		eq(#cards, 1)
 		local card = cards[1]
 		eq(position(view, card), position(view, view.fight) + 1)
-		eq(position(view, view.units[1]), position(view, card) + 1)
+		eq(position(view, view.members), position(view, card) + 1)
 		eq(card.title:GetText(), "Aggro lost · 0:06.0 · Gorrak · pull 1")
 		eq(card.headline:GetText(), "Kor took the enemy from Bram (tank)")
 		eq(card.window:GetText(), "In the 5.0 s before (0:01.0–0:06.0)")
@@ -949,8 +927,8 @@ end
 		isNil(view.timeline.chart.losses)
 		local expected = { view.head, view.timeline, view.fight }
 		for i, card in ipairs(expected) do eq(view.report.cards[i], card) end
-		eq(view.report.cards[4], view.units[1])
-		eq(#view.report.cards, 3 + #view.data.units)
+		eq(view.report.cards[4], view.members)
+		eq(#view.report.cards, 4)
 	end)
 end)
 
@@ -1049,7 +1027,7 @@ describe("the percentage drops of the report (M12.4, SPEC-04 §8.7)", function()
 		boot(function(M) M.features = ON(); M.player.locale = "itIT" end)
 		local view = select_(dropFight({ 65 }))
 		local mine = metrics(view.units[1])
-		eq(mine.drops.label:GetText(), "Cali della percentuale")
+		eq(mine.drops.label:GetText(), "Cali della percentuale · Tu")
 		eq(mine.drops.value:GetText(), "1 registrati\n0:06  Gorrak: da 90 % a 40 % in 0.5 secondi")
 	end)
 end)

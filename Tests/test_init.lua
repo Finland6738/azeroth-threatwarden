@@ -80,7 +80,8 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/UI/MobWindow.lua", "AzerothThreatwarden/UI/Launcher.lua", "AzerothThreatwarden/UI/Settings.lua", "AzerothThreatwarden/UI/FeaturesPage.lua",
 			"AzerothThreatwarden/UI/SettingsWindow.lua",
 			"AzerothThreatwarden/UI/ReportsWindow.lua",
-			"AzerothThreatwarden/UI/Timeline.lua", "AzerothThreatwarden/UI/Reports.lua",
+			"AzerothThreatwarden/UI/Timeline.lua", "AzerothThreatwarden/UI/ReportsTable.lua",
+			"AzerothThreatwarden/UI/Reports.lua",
 			"AzerothThreatwarden/UI/Analytics.lua", "AzerothThreatwarden/UI/ExportBox.lua",
 			"AzerothThreatwarden/UI/DeleteBox.lua",
 			"AzerothThreatwarden/UI/ReplayWindow.lua",
@@ -113,7 +114,7 @@ describe("loading the addon", function()
 		for _, name in ipairs(Mock.NewGlobals()) do
 			if name:find("^AzerothThreatwardenFont") then fonts = fonts + 1 else names[#names + 1] = name end
 		end
-		eq(fonts, 26)
+		eq(fonts, 29)
 		deepEq(names, {
 			"AzerothThreatwarden", "AzerothThreatwardenCharDB", "AzerothThreatwardenDB",
 			-- Escape closes one window at a time through this stand-in (M18.11, ADR 0040)

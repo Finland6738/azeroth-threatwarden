@@ -592,7 +592,11 @@ local function line(self, kind, x1, y1, x2, y2, token, thickness, sub)
 end
 
 -- A text; `width` cuts it, nil leaves it its own width.
+-- the chart of a report sits in the Reports window, where nothing is under 12 pt (M18.12)
+local LARGE = { Small = "Cell", MonoSmall = "CellMono", Badge = "CellStrong" }
+
 local function label(self, kind, font, token, str, x, y, width, point)
+	if self.opts.large then font = LARGE[font] or font end
 	local pool = self.texts
 	local i = pool.used + 1
 	local fs = pool.list[i]
@@ -1528,7 +1532,7 @@ function Timeline.Widget(parent, opts)
 	f.useLines = type(f.CreateLine) == "function"
 	f.textures, f.lines, f.texts = { list = {}, used = 0 }, { list = {}, used = 0 }, { list = {}, used = 0 }
 	f.viewOut, f.groups, f.items, f.bands, f.pieces = {}, {}, {}, {}, {}
-	f.note = Theme.NewText(f, "Small", "text-2")
+	f.note = Theme.NewText(f, opts.large and "Cell" or "Small", "text-2")
 	f.note:SetWordWrap(true)
 	f.note:SetJustifyH("CENTER")
 	f.note:Hide()

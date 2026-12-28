@@ -303,18 +303,18 @@ describe("the Export buttons", function()
 		eq(#Mock.errors, 0)
 	end)
 
-	it("stand beside Delete and Close without the replay", function()
+	it("stand beside Delete without the replay", function()
 		boot(function(M) M.features = features{ replay = false } end)
 		local s = session()
 		local view = report(s)
 		isNil(view.head.replay)
 		view.head.buttons:Reflow(900)
 		eq(view.head.buttons:GetHeight(), 32)
-		for _, button in ipairs({ view.head.delete, view.head.export, view.head.close }) do
+		for _, button in ipairs({ view.head.delete, view.head.export }) do
 			truthy(button:GetNumPoints() == 1 and button:IsShown())
 		end
-		local _, _, _, x = view.head.close:GetPoint(1)
-		truthy(x > view.head.delete:GetWidth() + view.head.export:GetWidth(), "Close after Export: " .. x)
+		local _, _, _, x = view.head.export:GetPoint(1)
+		truthy(x > view.head.delete:GetWidth(), "Export after Delete: " .. x)
 	end)
 
 	it("of the report are off for a damaged recording, with the reason", function()
