@@ -30,6 +30,10 @@ the addon is loaded by the TOC; the texture the TOC names as IconTexture ships. 
 same version as the addon's, filled in by the packager), every file its TOC loads and nothing it does not load, and no
 development file.
 
+The shared library (ADR 0039): embeds.xml loads Jobs, the one module taken of azeroth-lib, and a built zip holds it with the
+library's MIT licence and without what the library's own .pkgmeta leaves out. left_out_of_library gives
+tools/install_addon.py the same rule for a copy of the fetched library.
+
 Also called by tools/check_docs.py (with a self-test of the rules on small made-up packages).
 """
 import argparse
@@ -64,6 +68,12 @@ MODULES = ["AzerothThreatwarden_Plateswarden", "AzerothThreatwarden_Vigilwarden"
 HELD = []   # modules of the repository held back from the package (SPEC-09 Q126); none since v0.24.0 (M25.R, Q162)
 # Media a module must carry, relative to its folder (the News window's texture, M25.5, docs/third-party.md).
 MODULE_MEDIA = {"AzerothThreatwarden_News": ["Media/logo_news_256.tga"]}
+
+# The shared library (ADR 0039, docs/third-party.md): only Jobs is loaded; its MIT licence travels with it.
+LIBRARY = "Libs/AzerothLib/"
+LIBRARY_LOADED = LIBRARY + "AzerothLib-Jobs-1.0/AzerothLib-Jobs-1.0.xml"
+LIBRARY_FILES = [LIBRARY + "LICENSE", LIBRARY_LOADED, LIBRARY + "AzerothLib-Jobs-1.0/AzerothLib-Jobs-1.0.lua"]
+LIBRARY_LEFT_OUT = {"Examples", "Tests", "assets", "docs", "tools"}   # the `ignore:` of its own .pkgmeta
 
 # Never in a package, whatever .pkgmeta says (matched on the path inside the package, folder by folder).
 FORBIDDEN_DIRS = {"Tests", "docs", "tools", "probe", "assets", ".github", ".git", ".idea", ".vscode", ".claude", "__pycache__"}
@@ -105,6 +115,16 @@ def ignored(path, patterns):
         if fnmatch.fnmatchcase(path, pattern) or fnmatch.fnmatchcase(path, pattern + "/*"):
             return True
     return False
+
+
+def left_out_of_library(root, patterns):
+    """An `ignore` for shutil.copytree of the fetched library at `root`: what the packager leaves out of it, the `ignore:`
+    of the library's own .pkgmeta (`patterns`) and its dot files, so that an install holds what a release does."""
+    def ignore(folder, names):
+        rel = os.path.relpath(folder, root).replace(os.sep, "/")
+        prefix = "" if rel == "." else rel + "/"
+        return {name for name in names if name.startswith(".") or ignored(prefix + name, patterns)}
+    return ignore
 
 
 def tracked_files():
@@ -248,6 +268,15 @@ def check_contents(files, texts, problems, zip_mode, tag=None):
                 loaded.add(target)
                 if target not in files and (zip_mode or not target.startswith("Libs/")):   # sources: Libs/ is fetched
                     problems.append(f"{rel} loads {inc} but it is not in the package")
+    if LIBRARY_LOADED not in loaded:
+        problems.append(f"embeds.xml does not load {LIBRARY_LOADED} (ADR 0039)")
+    if zip_mode:
+        for rel in LIBRARY_FILES:
+            if rel not in files:
+                problems.append(f"{rel} is not in the package (the shared library's Jobs and its licence must ship)")
+        for path in sorted(files):
+            if path.startswith(LIBRARY) and path[len(LIBRARY):].split("/")[0] in LIBRARY_LEFT_OUT:
+                problems.append(f"{path} would ship: a development file of the shared library")
     for path in sorted(files):
         if path.endswith(".lua") and not path.startswith("Libs/") and path not in loaded:
             problems.append(f"{path} ships but nothing loads it (not in the TOC)")
@@ -428,8 +457,10 @@ def _zip(files):
 
 GOOD = {
     "AzerothThreatwarden/AzerothThreatwarden.toc": "## Version: v1.0.0\nembeds.xml\nCore\\Config.lua\n",
-    "AzerothThreatwarden/embeds.xml": '<Ui><Script file="Libs\\Ace3\\x.lua"/></Ui>',
+    "AzerothThreatwarden/embeds.xml": '<Ui><Script file="Libs\\Ace3\\x.lua"/>'
+                                      '<Include file="' + LIBRARY_LOADED.replace("/", "\\") + '"/></Ui>',
     "AzerothThreatwarden/Libs/Ace3/x.lua": "-- lib\n",
+    **{f"AzerothThreatwarden/{rel}": "" for rel in LIBRARY_FILES},
     "AzerothThreatwarden/Core/Config.lua": "Config.DEV = false\n--[==[@debug@\nConfig.DEV = true\n--@end-debug@]==]\n",
     "AzerothThreatwarden/LICENSE": "GNU GENERAL PUBLIC LICENSE\n",
     **{f"AzerothThreatwarden/{rel}": "" for rel in REQUIRED_MEDIA},
@@ -482,6 +513,12 @@ def _self_test(problems):
                            "TOC icon"),
         "a missing font": (without("/Fonts/Outfit-Regular.ttf"), "Outfit-Regular.ttf is not in the package"),
         "no Libs": ({k: v for k, v in GOOD.items() if "/Libs/" not in k}, "Libs"),
+        "no Jobs module": (without("/AzerothLib-Jobs-1.0.lua"), "AzerothLib-Jobs-1.0.lua is not in the package"),
+        "no licence of the shared library": (without("/AzerothLib/LICENSE"), "AzerothLib/LICENSE is not in the package"),
+        "embeds without Jobs": ({**GOOD, "AzerothThreatwarden/embeds.xml": '<Ui><Script file="Libs\\Ace3\\x.lua"/></Ui>'},
+                                "does not load Libs/AzerothLib"),
+        "the shared library's tests": ({**GOOD, f"AzerothThreatwarden/{LIBRARY}Tests/a.lua": ""},
+                                       "development file of the shared library"),
         "no Plateswarden": ({k: v for k, v in GOOD.items() if "_Plateswarden/" not in k}, "top folders"),
         "no Vigilwarden": ({k: v for k, v in GOOD.items() if "_Vigilwarden/" not in k}, "top folders"),
         "no News": ({k: v for k, v in GOOD.items() if "_News/" not in k}, "top folders"),
@@ -508,6 +545,15 @@ def _self_test(problems):
             problems.append(f"tools/check_package.py: {label} was not caught (got {found})")
     if not any("tag" in p for p in run(GOOD, "v2.0.0")):
         problems.append("tools/check_package.py: a TOC version that differs from the tag was not caught")
+    # An installed copy of the library holds what its own .pkgmeta leaves in, and no dot file (tools/install_addon.py).
+    patterns = parse_pkgmeta("package-as: AzerothLib\nignore:\n  - Examples\n  - Tests\n  - docs\n  - README.md\n")["ignore"]
+    ignore = left_out_of_library("lib", patterns)
+    names = ["AzerothLib-Jobs-1.0", "LICENSE", "Examples", "Tests", "docs", "README.md", ".pkgmeta", ".github"]
+    left = ignore("lib", names)
+    if set(names) - left != {"AzerothLib-Jobs-1.0", "LICENSE"}:
+        problems.append(f"tools/check_package.py: an install would keep {sorted(set(names) - left)} of the library")
+    if ignore(os.path.join("lib", "AzerothLib-Jobs-1.0"), ["AzerothLib-Jobs-1.0.lua"]):
+        problems.append("tools/check_package.py: an install would leave a module file of the library out")
     # What .pkgmeta keeps out, whatever is tracked; the addon moves to the top and the licence ships.
     with open(PKGMETA, encoding="utf-8") as f:
         meta = parse_pkgmeta(f.read())

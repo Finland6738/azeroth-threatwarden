@@ -8,7 +8,9 @@
 --   Scheduler.Cost(name) -> median and maximum ms per tick over the last SAMPLES ticks, ticks run, errors
 --   Scheduler.Frame(fn)   fn on a coming frame, one such function per frame, in turn (M8.6, ARC-07): the next slice of a
 --                         build, a drawing or a summary, so that two of them going on together never add up in a frame.
---                         False when the client has no timers. Scheduler.Waiting() -> how many wait.
+--                         False without the library's frame. Scheduler.Waiting() -> how many wait. Until M26.9 the
+--                         queue runs inside one job of AzerothLib-Jobs-1.0 (ADR 0039): no timer of its own, and its time
+--                         counts in the frame limit of the module, shared with every job.
 --
 -- Nothing runs while nothing is needed: no fixed OnUpdate, and in M1 no tick is started at all. A tick runs under
 -- pcall: an error stops that tick (it would fail again on every tick) and goes into the error ring of
@@ -138,27 +140,33 @@ end
 -- Work cut into frames
 ---------------------------------------------------------------------------------------------------------------------
 local queue = {}          -- the functions waiting, the first one next
-local waiting = false     -- a timer of the next frame is set
+local running = false     -- the job of the queue has not ended
+local frameJobs           -- the addon's Jobs object of the library, made at the first Frame
+local QUEUE = { priority = 10, combat = true }   -- before the builds of the later steps, and in a fight too
 
-local function nextFrame()
-	waiting = false
-	local fn = table.remove(queue, 1)
-	if not fn then return end
-	if #queue > 0 then waiting = Compat.After(0, nextFrame) end   -- set before: an error of fn leaves the others
-	fn()
+-- The job: gives way, then runs one function, one frame each. An error goes to the client's handler (with its stack,
+-- xpcall) and the functions behind it go on.
+local function drain(yield)
+	repeat
+		yield(0)
+		local fn = table.remove(queue, 1)
+		if fn then xpcall(fn, Compat.ReportError) end
+	until #queue == 0
+	running = false
 end
 
 function Scheduler.Frame(fn)
 	if type(fn) ~= "function" then return false end
 	queue[#queue + 1] = fn
-	if not waiting then
-		waiting = Compat.After(0, nextFrame)
-		if not waiting then
-			queue[#queue] = nil
-			return false
-		end
+	if running then return true end
+	if not frameJobs then
+		local lib = LibStub and LibStub("AzerothLib-Jobs-1.0", true)
+		frameJobs = lib and lib:New(ADDON_NAME)
 	end
-	return true
+	running = true
+	if frameJobs and frameJobs:Run(drain, nil, QUEUE) then return true end
+	queue[#queue], running = nil, false
+	return false
 end
 
 function Scheduler.Waiting() return #queue end

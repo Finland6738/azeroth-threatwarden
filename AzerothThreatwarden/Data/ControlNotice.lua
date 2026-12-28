@@ -15,7 +15,7 @@
 --
 -- One message per crowd control (CN-02). LOSS_OF_CONTROL_ADDED for the player opens a window of JOIN seconds: what comes
 -- inside it is the same spell. LOSS_OF_CONTROL_UPDATE is not registered, so an update can repeat nothing. The record and
--- the health are read at once, the message goes out on the next frame (Scheduler.Frame) with the best record of that
+-- the health are read at once, the message goes out on the next frame (Compat.After) with the best record of that
 -- frame: one whose type is known before one whose type is not, then the first. An effect that is not announced (a short
 -- alert, an interrupt) opens no window: it must not hide the stun that comes with it.
 --
@@ -244,7 +244,7 @@ local function onAdded(unit, index)
 	opened = now
 	best, spare = record, best
 	pending = true
-	if not ns.Scheduler.Frame(flush) then
+	if not Compat.After(0, flush) then
 		pending = false
 		stats.late = stats.late + 1
 	end

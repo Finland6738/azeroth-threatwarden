@@ -32,7 +32,8 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
   the latest published version, now `v1.1.0`; no release up to it waited for them (the owner's decision of 2026-12-22,
   [SPEC-09 Q31](docs/specs/SPEC-09-risks-open-questions.md)), and every release says what is not verified in the game.
 - **After those checks:** fixes as `v1.1.x`.
-- **Planned:** M26, the shared library: the *Jobs* module of `azeroth-lib` in place of our own code for the long builds, with nothing new for the player
+- **In progress:** M26, the shared library: the *Jobs* module of `azeroth-lib` in place of our own code for the long builds, with nothing new for the player
+  (the module is in and runs the queue of long work since M26.3; the builds follow)
   ([ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)). It comes out as `v1.1.2`, together with the changes
   of `v1.1.1`, and its code does not wait for the tests in the game ([SPEC-09 Q166 and Q167](docs/specs/SPEC-09-risks-open-questions.md), decided).
 

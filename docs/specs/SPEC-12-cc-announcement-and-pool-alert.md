@@ -190,7 +190,7 @@ resta vero.
 | `Data/ControlNotice.lua` | nessun frame. Pure: `KINDS`, `JOIN`, `MAX`, `SPAN`, `Compose(kind, health, left)` → il testo, `Channel(inGroup, inRaid, instance, choice)` → il canale, o `nil` e il motivo. Poi l'ascolto, acceso solo con l'interruttore e l'impostazione; `Reason()` per la card (`client`: il gioco non ha la chat o l'evento; `blocked`: fermo fino al `/reload`; `nil`); `Listening()`; `DebugLines()` |
 
 - **Il passo**: all'evento si leggono subito il record e la vita, perché il momento conta; il messaggio parte al fotogramma
-  seguente (`Scheduler.Frame`), con il migliore dei record arrivati fin lì: uno di tipo noto prima di uno ignoto, poi il
+  seguente (`Compat.After(0, …)` dalla M26.3, fuori dalla coda dei lavori lunghi), con il migliore dei record arrivati fin lì: uno di tipo noto prima di uno ignoto, poi il
   primo arrivato. Gli altri fino a `JOIN` si scartano.
 - **`/atw debug`**, sezione *CC announcement*, quattro righe: *on · group · seen 12 · joined 3 · sent 7 · not shown 1 · not
   readable 0*; i silenzi (*alone, dead, battleground or arena, place unknown, demo, locked, lock unknown, over the limit, late,

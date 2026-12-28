@@ -1315,6 +1315,8 @@ numeri in SPEC-01 §5.1.
   client misurato era il primo dello stato Lua, 5 206 dopo un altro, anche con il runner di prima. I 21 KB sono due elenchi del banco di
   prova (i percorsi dei file caricati e i globali prima dell'addon), che dal secondo client pesano in entrambe le misure: ora il primo client non si
   misura mai, il numero è **5 206 KB** in ogni ordine (`test_memory_order.lua`) e il limite resta 5 210.
+  *M26.3 (2026-12-28)*: con il modulo *Jobs* di `azeroth-lib` ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)) la
+  memoria dopo il caricamento è **5 205 KB** (5 172 dopo M26.2); il limite resta 5 210.
 - **[da provare in gioco]** P10 e la checklist di rilascio (§10): FPS e `/atw debug` (tempo per tick misurato da
   `Scheduler`) in party e in un raid da 40, con e senza la sovrapposizione dei riquadri.
 

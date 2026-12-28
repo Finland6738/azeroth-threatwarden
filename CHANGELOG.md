@@ -7,6 +7,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **The first module of the shared library is in** (M26.3, [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)): *Jobs* of
+  `azeroth-lib` `v0.5.0` (MIT) is in the package, and the queue of long work (reports, timelines, exports, summaries) runs inside one of its jobs,
+  under one time limit for each frame that it shares with other addons that use the module. Nothing you can see changes. The message about a
+  crowd control and the second try on a nameplate no longer go through that queue: they never wait behind a report. Not tried in the game.
+  Memory after loading: 5 205 KB (limit 5 210).
+- **Offline tests count the work of every coroutine**, also inside a library's jobs, and can ask for a clock that counts instructions
+  (`M.WorkClock()`), so that long work is cut in the same places at every run. The package check asks for *Jobs* and its licence in a release, and
+  an install on the developer's computer leaves out what a release leaves out of the library.
 - **The addon takes about 35 KB less memory**, to make room for the shared library (M26.2, [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)):
   three of its tables are kept once or not kept at all. Nothing you can see changes; turning 40 nameplates on is a little less work.
 - **One test limit is a little higher** (8.5 %, was 8 %): what the time to pull adds to the check of the other enemies, as a share. It

@@ -29,12 +29,12 @@ detailed design is in the [specification](../specs/README.md) (Italian); how the
 | [0002](0002-wow-forever-target-and-api-dump.md) | Target WoW Forever (Interface 16001) and use the API dump as a reference | accepted (threat APIs to verify in M0) |
 | [0003](0003-data-reliability-categories.md) | Every value shown has a reliability category; unknown is shown, never invented | accepted (updated 2026-12-02: the Coach may name an ability the character knows; notes amended by 0031: distance bands to enemies) |
 | [0004](0004-threat-from-the-unit-threat-api-sampled-in-combat.md) | Threat is read from the unit threat API, on events and by bounded sampling during combat | accepted (to verify in M0) |
-| [0005](0005-embedded-ace3-savedvariables-and-schema-versions.md) | Embedded Ace3, SavedVariables and schema versions | accepted (updated in M1.1: the embedded libraries; in M4.1: the recordings; in M9.2: a new enum value is a new schema; in M12.2: new keys alone are not) |
+| [0005](0005-embedded-ace3-savedvariables-and-schema-versions.md) | Embedded Ace3, SavedVariables and schema versions | accepted (updated in M1.1: the embedded libraries; in M4.1: the recordings; in M9.2: a new enum value is a new schema; in M12.2: new keys alone are not; in M26.3: one module of `azeroth-lib`) |
 | [0006](0006-git-flow-and-automated-shipping.md) | Git flow and automated shipping of milestone steps | accepted |
 | [0007](0007-github-wiki-generated-from-docs-wiki.md) | The GitHub wiki: a user manual generated from `docs/wiki/` | accepted |
 | [0008](0008-automatic-rules-ci-docs-rule-wiki-sync.md) | Automatic rules: CI, a docs rule and the wiki sync | accepted (CI removed 2026-12-26) |
 | [0009](0009-interface-and-documentation-languages.md) | A multilingual interface (English by default, Italian); documentation languages | accepted (updated in M1.1: own language tables instead of AceLocale; point 4 amended by 0028: the wiki is in English only; points 1 and 2 amended by 0029: a font per script, machine translations marked; point 4 amended again by 0030: the README is in English only) |
-| [0010](0010-offline-tests-with-lupa-and-a-mock-client.md) | Offline tests with lupa and a mock client; long tests apart | accepted |
+| [0010](0010-offline-tests-with-lupa-and-a-mock-client.md) | Offline tests with lupa and a mock client; long tests apart | accepted (dated updates; in M26.3: coroutines counted, a work clock) |
 | [0011](0011-license-gpl-3.md) | Licence: GNU GPL v3.0 for code and documentation | accepted |
 | [0012](0012-reuse-accord-and-unspoken-foundations.md) | Reuse the foundations of Azeroth Accord and Azeroth Unspoken | accepted (points 2 and 3 amended by 0038) |
 | [0013](0013-design-previews-original-art-invented-data.md) | Design previews: original art, invented data, drawn from the addon's texts | accepted |
@@ -62,8 +62,8 @@ detailed design is in the [specification](../specs/README.md) (Italian); how the
 | [0035](0035-the-font-of-a-name-follows-the-text-and-korean-and-chinese-are-bundled.md) | The font of a name follows the text, and Korean and Chinese fonts are bundled (amends ADR 0029) | accepted (owner's decision of 2026-12-20; not verified in the game) |
 | [0036](0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md) | The What's new popup is a folder the addon loads on demand | accepted (owner's decision of 2026-12-20, written in M25.1; folder name to confirm, Q161; built, on and in the package from `v0.24.0`, not verified in the game) |
 | [0037](0037-the-last-fight-is-a-frozen-copy-only-the-windows-read.md) | The last fight is a frozen copy that only the windows read | accepted (owner's decision of 2026-12-20; not verified in the game) |
-| [0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) | Shared code comes from azeroth-lib and the kit, embedded in the package (amends 0012 and 0015) | accepted (nothing adopted yet; 0039 says which modules, and makes point 6 precise) |
-| [0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md) | Of azeroth-lib only *Jobs* is taken now | accepted as a plan (nothing adopted yet; built by M26, which will amend 0022; SPEC-09 Q166 and Q167) |
+| [0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) | Shared code comes from azeroth-lib and the kit, embedded in the package (amends 0012 and 0015) | accepted (*Jobs* embedded since M26.3; 0039 says which modules, and makes point 6 precise) |
+| [0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md) | Of azeroth-lib only *Jobs* is taken now | accepted (*Jobs* embedded and running the queue since M26.3; M26 goes on and will amend 0022; SPEC-09 Q166 and Q167) |
 
 ## Writing a new ADR
 

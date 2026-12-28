@@ -11,6 +11,7 @@ local FRAME = 1000000
 local RESET = 880000      -- the frame of *Reset settings* (M24.2): room left for the settings of M24 and M23
 
 before_boot(function(M)
+	M.WorkClock()      -- a slice of a job (AzerothLib-Jobs-1.0) is cut by its work
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true,
 		replay = true, analytics = true, export = true, multitarget = true, profiles = true, heatmap = true,
 		accessibility = true, aggrolost = true,

@@ -59,3 +59,10 @@ signals (`settings.signals.*`, booleans) and their copies in the profiles came w
 them, an older version leaves them as they are (SPEC-02 §3.4, point 7) and keeps writing the rest; a test loads the
 data of schemas 9 and 8 and finds every saved choice unchanged
 ([SPEC-02 §3.16](../specs/SPEC-02-data-model-storage.md#316-le-chiavi-dei-segnali-di-ruolo-m12), Italian).
+
+## Update (2026-12-28, M26.3): the shared library
+
+One module of `azeroth-lib` `v0.5.0` (MIT) is embedded as Ace3 is: pinned in `.pkgmeta`, fetched by `tools/fetch_libs.py`,
+never committed, in the main folder only ([ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md),
+[ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md)). Saved data are not touched.
+

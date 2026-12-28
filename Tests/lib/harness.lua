@@ -52,6 +52,33 @@ local STD_GLOBALS = {
 	"rawget", "rawset", "rawequal", "setmetatable", "getmetatable", "getfenv", "setfenv", "collectgarbage", "newproxy",
 }
 
+-- The count of the Lua VM instructions, for T.instructions and for the work clock (Mock.WorkClock, Tests/mock/10_clock.lua).
+-- Lua 5.1 hooks one thread at a time, so every coroutine of the game gets the hook in use when it is made, and the wrapper
+-- that does it is there before the libraries load: one that keeps coroutine.create and resume for itself
+-- (AzerothLib-Jobs-1.0) would otherwise run uncounted. The hook's own instructions count towards the next block, so both
+-- hooks below have the same four (an upvalue read, added to, written, the return): 4 in each block of 100, in every count.
+local CLOCK_STEP = 100                                 -- the grain of the work clock: 1/2000 ms
+local work = 0                                         -- instructions counted before the count that runs
+local measured, measureStep = 0, 0                     -- the blocks of the T.instructions that runs, and their size
+local threads = setmetatable({}, { __mode = "k" })     -- the game's coroutines
+local hookNow, stepNow                                 -- the hook every thread has now (nil: none)
+
+local function clockHook() work = work + 100 end       -- CLOCK_STEP, as a constant of the code
+local function measureHook() measured = measured + 1 end
+
+-- The thread that runs is set last and unset first, so that the arming itself is not counted.
+local function arm(hook, step)
+	hookNow, stepNow = hook, step
+	debug.sethook()
+	for thread in pairs(threads) do
+		if hook then debug.sethook(thread, hook, "", step) else debug.sethook(thread) end
+	end
+	if hook then debug.sethook(hook, "", step) end
+end
+
+function H.work() return work + measured * measureStep end
+function H.countWork() if not hookNow then arm(clockHook, CLOCK_STEP) end end
+
 local function copyTable(t)
 	local c = {}
 	for k, v in pairs(t) do c[k] = v end
@@ -187,6 +214,15 @@ function H.boot(opts)
 	E._G = E
 	for _, name in ipairs(STD_GLOBALS) do E[name] = _G[name] end
 	E.string, E.table, E.math, E.coroutine = copyTable(string), copyTable(table), copyTable(math), copyTable(coroutine)
+	if hookNow ~= measureHook then arm(nil) end
+	for thread in pairs(threads) do threads[thread] = nil end
+	local create = E.coroutine.create
+	E.coroutine.create = function(fn)
+		local thread = create(fn)
+		threads[thread] = true
+		if hookNow then debug.sethook(thread, hookNow, "", stepNow) end
+		return thread
+	end
 	E.loadstring = function(source, name)
 		local chunk, err = loadstring(source, name)
 		if chunk then setfenv(chunk, E) end
@@ -425,28 +461,27 @@ T.log = function(...)
 end
 
 -- How many Lua VM instructions fn() runs, counted in blocks of `step` (100 by default): a measure of work that does not
--- depend on the machine, for the budgets (Tests/long/). Lua 5.1 hooks one thread at a time, so the coroutines resumed
--- meanwhile (the slices of the report and of the other builds) are hooked too: without that their work counts nothing.
+-- depend on the machine, for the budgets (Tests/long/). Every coroutine of the game is counted (above): those made before
+-- get the hook here, those made meanwhile when they are made. The addon's own slices start their block again at each resume.
 T.instructions = function(fn, step)
 	step = step or 100
-	local count = 0
-	local function hook() count = count + 1 end
-	local library, hooked = E.coroutine, {}
+	local before, beforeStep = hookNow, stepNow
+	local library = E.coroutine
 	local resume = library and library.resume
 	if resume then
 		library.resume = function(thread, ...)
-			debug.sethook(thread, hook, "", step)
-			hooked[thread] = true
+			debug.sethook(thread, measureHook, "", step)
+			threads[thread] = true
 			return resume(thread, ...)
 		end
 	end
-	debug.sethook(hook, "", step)
+	measured, measureStep = 0, step
+	arm(measureHook, step)
 	local ok, err = pcall(fn)
-	debug.sethook()
-	if resume then
-		library.resume = resume
-		for thread in pairs(hooked) do debug.sethook(thread) end
-	end
+	arm(before, beforeStep)
+	local count = measured
+	work, measured, measureStep = work + count * step, 0, 0
+	if resume then library.resume = resume end
 	if not ok then error(err, 0) end
 	return count * step
 end

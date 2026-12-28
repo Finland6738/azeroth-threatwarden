@@ -114,7 +114,7 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | `Core/Features.lua` | interruttori delle parti non finite (§3.4); `Features.On(name)` si chiede quando si agisce, mai una volta sola al caricamento | — | `test_features.lua` | M1.2 |
 | `Core/Bus.lua` | publish/subscribe interno, copiato da Accord: `Bus.On`, `Bus.Off`, `Bus.Emit` (chiamate con il punto); un ascoltatore che solleva un errore non ferma gli altri (l'errore va nell'anello degli errori); un `Emit` non alloca (ARC-06) e non consegna un evento con un argomento segreto | — | `test_bus.lua` | M1.4 |
 | `Core/Compat.lua` | unica porta verso le API del gioco: `Resolve`, `Call` sotto `pcall`, `IsSecret`/`Readable`, tabella delle API e delle capacità (§8), lettura normalizzata della threat (§8.3), timer, restrizioni | emette `CAPABILITY_CHANGED`; ascolta (dal gioco) `ADDON_RESTRICTION_STATE_CHANGED` | `test_compat.lua`, `test_api_boundary.lua` (nessun file di `UI/` chiama il gioco) | M1.4 |
-| `Core/Scheduler.lua` | tick limitati con nome (ARC-09): avvio, arresto, frequenza, misura del costo; da M8.6 `Scheduler.Frame`, la coda di un lavoro lungo per frame (ARC-07) | ascolta `COMBAT_ENDED` (ferma i tick legati al combattimento) | `test_scheduler.lua` | M1.4 |
+| `Core/Scheduler.lua` | tick limitati con nome (ARC-09): avvio, arresto, frequenza, misura del costo; da M8.6 `Scheduler.Frame`, la coda di un lavoro lungo per frame (ARC-07), da M26.3 dentro un lavoro di *Jobs* | ascolta `COMBAT_ENDED` (ferma i tick legati al combattimento) | `test_scheduler.lua` | M1.4 |
 | `Core/Config.lua` | SavedVariables, schema 1, regole tipizzate, predefiniti, migrazioni, sola lettura, `corrupt` ([SPEC-02 §3](SPEC-02-data-model-storage.md#3-savedvariables)); `Config:Get(path)`, `Config:Set(path, value)`, `Config:ResetSettings()`, `Config:ResetWindow()`, `Config:DebugLines()` (sezione *Saved data* di §9); `Config.LANGUAGES`, l'elenco delle lingue (§10) | emette `CONFIG_LOADED`, `CONFIG_CHANGED(path)` | `test_config.lua`, `test_language.lua` | M1.5 |
 | `Core/Diagnostics.lua` | anello degli errori dell'addon (10, ripuliti dai percorsi), testo del rapporto (§9), mai nomi | — (legge Bus, Compat, Config, Scheduler) | `test_diagnostics.lua` | M1.4 |
 | `Core/Commands.lua` | `/threatwarden` e `/atw` ([SPEC-03 §5](SPEC-03-threat-monitor-ui.md#5-comandi-e-configurazione)); un comando di una parte spenta in `Features` risponde *This arrives in vX* e non fa nulla | — (chiama le funzioni pubbliche di Window e Diagnostics) | `test_commands.lua` | M1.7 |
@@ -264,6 +264,12 @@ Incorporate, fissate in `.pkgmeta` e mai nel repository: LibStub, CallbackHandle
 **AceConsole** (comandi), LibDataBroker e LibDBIcon (pulsante della minimappa).
 ([ADR 0005](../adr/0005-embedded-ace3-savedvariables-and-schema-versions.md), aggiornamento di M1.1).
 
+Dalla M26.3 anche **azeroth-lib** `v0.5.0` (MIT, [ADR 0038](../adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md)), solo
+nella cartella principale: si carica dopo Ace3 il **solo** modulo `AzerothLib-Jobs-1.0`
+([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)). Gli altri sette stanno nella cartella della libreria ma non si
+caricano mai, *Comm* per primo (`test_jobs.lua` controlla che LibStub non li conosca); la cartella arriva nello zip senza i
+test, i documenti e gli strumenti della libreria.
+
 Non incorporate, come in Accord: AceComm (nessun messaggio, [ADR 0001](../adr/0001-local-only-addon-no-network.md));
 AceDB (Config gestisce le tabelle salvate direttamente, per le regole di schema e di sola lettura); AceTimer (i timer
 del client passano da Compat); AceConfig (Settings è una pagina nello stile dell'ecosistema). Nuovo rispetto ad Accord:
@@ -280,8 +286,13 @@ aggiornamento di M1.1; §10).
 - **ARC-07** MUST: analisi e serializzazioni pesanti fuori dal combattimento o spezzate su più frame. Dalla M8.6
   ([ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): al più 1 000 000 di istruzioni offline
   in un frame fuori dai tick, e le fette di ogni lavoro lungo passano da `Scheduler.Frame(fn)`, una funzione in attesa
-  per frame, nell'ordine in cui è stata chiesta (`Scheduler.Waiting()` dice quante aspettano; senza timer del client
-  `Frame` risponde `false` e il lavoro prosegue subito). Il fotogramma di *Reset settings*, che cresce con ogni
+  per frame, nell'ordine in cui è stata chiesta (`Scheduler.Waiting()` dice quante aspettano). *M26.3*
+  ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)): la coda gira in **un solo lavoro di *Jobs*** (priorità
+  alta, anche in combattimento), senza timer propri, e il suo tempo conta nel limite di frame della libreria (4 ms,
+  1 in combattimento) condiviso da ogni lavoro; un errore di una funzione va al gestore del gioco e le altre proseguono;
+  senza il frame del modulo `Frame` risponde `false` e il lavoro prosegue subito. Il messaggio di un CC e il nuovo
+  tentativo delle targhe non stanno più nella coda (`Compat.After(0, …)`): in combattimento non devono aspettare un
+  report. Il fotogramma di *Reset settings*, che cresce con ogni
   impostazione aggiunta, ha un limite più stretto, **880 000** (M24.2,
   [SPEC-12 §3.2](SPEC-12-cc-announcement-and-pool-alert.md#32-i-budget-nessuno-alzato)). *M23.1*: aprire le Impostazioni con
   tutti gli interruttori costa 902 400. *M23.2*: un cambio di profilo, che nella `v0.22.0` poteva arrivare a 6 561 000

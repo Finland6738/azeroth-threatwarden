@@ -1,6 +1,6 @@
 # 0038. Shared code comes from azeroth-lib and the kit, embedded in the package
 
-- Status: Accepted (the owner's decision; nothing is adopted yet and the kit does not exist yet). Which modules are taken, and what *not embedded* means in point 6, is [ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md). Amends points 2 and 3 of [ADR 0012](0012-reuse-accord-and-unspoken-foundations.md) and point 2 of [ADR 0015](0015-interface-follows-the-ecosystem-style.md)
+- Status: Accepted (the owner's decision; the *Jobs* module is embedded since M26.3, the kit does not exist yet). Which modules are taken, and what *not embedded* means in point 6, is [ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md). Amends points 2 and 3 of [ADR 0012](0012-reuse-accord-and-unspoken-foundations.md) and point 2 of [ADR 0015](0015-interface-follows-the-ecosystem-style.md)
 - Date: 2026-12-26
 
 ## Context
@@ -31,4 +31,4 @@ On 2026-12-26 the owner's six addons were compared. The copies have drifted apar
 - Positive: a fix is written and tested once, and the addons stop drifting apart.
 - Negative: this addon must raise its tag and be released to receive a fix, and moving to the shared code is work spread over many steps.
 - For `azeroth-lib` the newest copy embedded by any addon is the one that runs in the game, so its released functions must keep working.
-- Not verified in the game: nothing has been moved yet.
+- Not verified in the game: what has moved (*Jobs*, M26.3) was never tried there with this addon.

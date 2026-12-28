@@ -39,8 +39,8 @@ describe("work cut into frames (Scheduler.Frame, M8.6, ARC-07)", function()
 		for i = #Mock.errors, 1, -1 do Mock.errors[i] = nil end
 	end)
 
-	it("says false without timers, so that the caller goes on at once", function()
-		Mock.ns.Compat.After = function() return false end
+	it("says false without the library's frame, so that the caller goes on at once", function()
+		LibStub("AzerothLib-Jobs-1.0").frame = nil      -- as on a client that makes no frame
 		falsy(S().Frame(function() end))
 		eq(S().Waiting(), 0)
 	end)

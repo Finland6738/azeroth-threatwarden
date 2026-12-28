@@ -146,7 +146,7 @@ local retryAll
 
 local function queueRetry()
 	if retryQueued then return end
-	retryQueued = ns.Scheduler ~= nil and ns.Scheduler.Frame(retryAll) == true
+	retryQueued = Compat.After(0, retryAll)
 end
 
 -- Hides the game's unit frame of our frame's plate and shows ours. Returns whether the plate is ours now.

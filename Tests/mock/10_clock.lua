@@ -31,6 +31,22 @@ end
 function Mock.SetTime(now) clock.now = now end
 function Mock.SetServerTime(epoch) clock.epoch = epoch end
 
+-- The work clock, asked for by a test (`before_boot(function(M) M.WorkClock() end)`), kept through /reload: debugprofilestop
+-- also counts the work done, 200 000 instructions as T.instructions counts them for 1 ms, so that a build in slices
+-- (AzerothLib-Jobs-1.0) is cut by its work, in the same places at every run. It reads the count of Tests/lib/harness.lua and adds nothing to it. The time of
+-- the mock stays in it, so that it also rises between two frames with no work (a clock that stands is not believed).
+local function workClock()
+	H.countWork()
+	debugprofilestop = function() return clock.now * 1000 + H.work() / 200000 end
+end
+
+function Mock.WorkClock()
+	W.workClock = true
+	workClock()
+end
+
+if W.workClock then workClock() end
+
 -- UTC conversion of a date table (days-from-civil), the same default noon as os.time.
 local function utcTime(t)
 	local y, m, d = t.year, t.month, t.day

@@ -8,4 +8,6 @@
 	<Include file="Libs\Ace3\AceConsole-3.0\AceConsole-3.0.xml"/>
 	<Script file="Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua"/>
 	<Include file="Libs\LibDBIcon-1.0\LibDBIcon-1.0\lib.xml"/>
+	<!-- azeroth-lib (ADR 0039): Jobs only, the one module taken; Comm is never loaded (ADR 0001). -->
+	<Include file="Libs\AzerothLib\AzerothLib-Jobs-1.0\AzerothLib-Jobs-1.0.xml"/>
 </Ui>

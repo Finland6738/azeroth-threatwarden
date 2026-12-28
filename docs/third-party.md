@@ -11,7 +11,7 @@ licence text.
 
 | Section | What it covers | Shipped in the package |
 |---|---|---|
-| [Libraries](#libraries-azeroththreatwardenlibs-fetched-never-committed) | Ace3, LibDataBroker, LibDBIcon | yes |
+| [Libraries](#libraries-azeroththreatwardenlibs-fetched-never-committed) | Ace3, LibDataBroker, LibDBIcon, azeroth-lib | yes |
 | [Fonts](#fonts-azeroththreatwardenmediafonts) | Outfit, JetBrains Mono, Orbitron; Noto Sans, Noto Sans JP, Noto Sans KR and Noto Sans SC for the languages and names of other scripts | yes |
 | [Textures and icons](#textures-and-icons-azeroththreatwardenmedia) | drawn from code for this addon | yes |
 | [Logos](#logos-azeroththreatwardenmedia) | the addon's logo, the NEBULA logos | yes |
@@ -25,16 +25,20 @@ licence text.
 Each library is a whole repository at a tag, pinned in [`.pkgmeta`](../.pkgmeta): `tools/fetch_libs.py` downloads it for
 development and CI, the BigWigs packager embeds it in a release. The licence is the library's own; its licence file or
 header travels inside its folder. [SPEC-01 §4](specs/SPEC-01-platform-architecture.md#4-librerie) says which parts the
-addon loads (`AzerothThreatwarden/embeds.xml`).
+addon loads (`AzerothThreatwarden/embeds.xml`), [ADR 0039](adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md) says which part of
+azeroth-lib and why.
 
 | Library | Pinned tag | Source | Loaded | Licence, as the library states it |
 |---|---|---|---|---|
 | **Ace3** | `Release-r1403` | <https://github.com/WoWUIDev/Ace3> | LibStub, CallbackHandler-1.0, AceAddon-3.0, AceEvent-3.0, AceConsole-3.0 | BSD-style, `Libs/Ace3/LICENSE.txt` (no standalone redistribution of Ace3) |
 | **LibDataBroker-1.1** | `v1.1.4` | <https://github.com/tekkub/libdatabroker-1-1> | `LibDataBroker-1.1.lua` | the repository carries no licence file; it is distributed by its author for embedding in addons |
 | **LibDBIcon-1.0** | `v8.0.4` | <https://github.com/wowace-clone/LibDBIcon-1.0> | `LibDBIcon-1.0/lib.xml` | `X-License: GPLv2 or later` in `LibDBIcon-1.0.toc` |
+| **azeroth-lib** | `v0.5.0` | <https://github.com/Finland6738/azeroth-lib> | `AzerothLib-Jobs-1.0` only | MIT, Copyright (c) 2026 Finland6738, `Libs/AzerothLib/LICENSE` |
 
 The folders come whole, so the package also holds parts of these repositories that the addon does not load (other Ace3
-libraries, the copies of LibStub, CallbackHandler and LibDataBroker inside LibDBIcon).
+libraries, the copies of LibStub, CallbackHandler and LibDataBroker inside LibDBIcon, the other seven modules of
+azeroth-lib, which are never loaded). azeroth-lib's own `.pkgmeta` keeps its tests, documents and tools out of the
+package, and `tools/install_addon.py` leaves the same files out of a local copy.
 
 ## Fonts (`AzerothThreatwarden/Media/Fonts/`)
 

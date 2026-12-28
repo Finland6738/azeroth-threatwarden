@@ -296,7 +296,8 @@ flowchart LR
 - **Layers.** `Core/` is infrastructure (Compat, Bus, Scheduler, Config, Locale, feature switches), `Data/` is logic
   with no frames, `UI/` is views with no game calls. Modules talk through an internal event bus that allocates nothing
   on emit and refuses secret arguments.
-- **Size.** About 51,000 lines of Lua 5.1 in 90 files (translations aside) across the addon and its two modules, with embedded Ace3.
+- **Size.** About 51,000 lines of Lua 5.1 in 90 files (translations aside) across the addon and its two modules, with embedded Ace3 and one module
+  (*Jobs*, for long work) of the shared library [`azeroth-lib`](https://github.com/Finland6738/azeroth-lib).
 - **Feature switches.** Unfinished parts live behind `Core/Features.lua`, so a release never carries half a feature
   ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)).
 - **Saved data** has a schema version and an idempotent migration for every change, each tested from the previous

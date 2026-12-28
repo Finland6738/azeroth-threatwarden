@@ -630,6 +630,7 @@ def self_test(problems):
         "a news folder that does not say its latest": (change(ntoc, "## X-News-Latest: none\n", ""), "X-News-Latest is None"),
         "a news folder whose latest is a tag": (change(ntoc, "Latest: none", "Latest: v0.24.0"), "without the v"),
         "a news folder with libraries": ({**good, f"{ON_DEMAND}/Libs/a.lua": ""}, "Libs/"),
+        "a module with libraries": ({**good, f"{MODULE}/Libs/a.lua": ""}, "Libs/: a module uses the addon's libraries"),
         "a module loaded on demand": (change(mtoc, "## Interface", "## LoadOnDemand: 1\n## Interface"), "only " + ON_DEMAND),
         "a module that does not join": (change(f"{MODULE}/Module.lua", "JoinModule(", "Join("), "does not join"),
         "a module key without English": (change(f"{MODULE}/UI/View.lua", 'L["HELLO"]', 'L["NOPE"]'), 'L["NOPE"]'),

@@ -626,7 +626,8 @@ il test dei contrasti.
   resta del gioco fino a `COMBAT_ENDED`; un riquadro che il gioco rimostra si lascia al gioco (la nostra si nasconde);
   un riquadro che non si può restituire (spegnimento in combattimento) tiene la nostra targa sullo schermo fino alla
   fine dello scontro (NP-13). Fuori dal combattimento un'azione bloccata si conta soltanto.
-- **Il nuovo tentativo**: uno solo al frame successivo (`Scheduler.Frame`), poi a ogni `PLATE_UPDATE` dell'unità;
+- **Il nuovo tentativo**: uno solo al frame successivo (`Compat.After(0, …)` dalla M26.3, non aspetta un report), poi a ogni
+  `PLATE_UPDATE` dell'unità;
   `no-frame` si conta una volta per targa, quando anche il tentativo del frame successivo fallisce.
 - **Leak**: più di `Plates.LEAK` ritorni contati dalla guardia in `Plates.LEAK_WINDOW` secondi per la stessa targa (il
   conteggio riparte quando la finestra è passata); la targa torna al gioco fino al prossimo `PLATE_ADDED` di quel token.

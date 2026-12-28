@@ -6,16 +6,18 @@
 [ADR 0038](../adr/0038-shared-code-comes-from-azeroth-lib-and-the-kit.md): why a shared library).
 
 **Exit criterion:** *Jobs* in the package at the tag `v0.5.0`; the code it replaces is gone; reports, timeline, exports and saved data
-give the same results as `v1.1.0`; no limit is raised, that of the memory included; one short session in the game finds nothing different.
+give the same results as `v1.1.0`; no limit is raised, that of the memory included (one share, what `timetopull` adds to a tick of the mobs,
+went from 8 to 8.5 % in M26.2 by the owner's decision, [ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)); one short session in the
+game finds nothing different.
 
-*State (2026-12-27): planned (M26.1) and the memory made free (M26.2). Nothing is adopted yet. The code can start once this plan is on `main`: the owner decided that `v1.1.1` does not
+*State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); the builds move from M26.4. The owner decided that `v1.1.1` does not
 come out alone and that the tests in the game are not waited for ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md) and Q167). The version is `v1.1.2`; its tag is a separate word.*
 
 | Step | What it replaces | Memory after loading (limit 5 210 KB) | Model | Effort |
 |---|---|---|---|---|
 | M26.1 The plan | nothing | 5 207 | Opus | high |
 | M26.2 Room in the memory | three tables of ours | 5 172, measured | Sonnet | medium |
-| M26.3 *Jobs*, and the whole way to a library module | the timer of `Scheduler.Frame` | about 5 205, measured with the timeline | Sonnet | high |
+| M26.3 *Jobs*, and the whole way to a library module | the timer of `Scheduler.Frame` | 5 205, measured | Sonnet | high |
 | M26.4 The timeline | the hand-made loop of `Timeline.Build` | the same | Opus | medium |
 | M26.5 The report | the loop of `Report.Build` | at most 5 210 | Sonnet | high |
 | M26.6 The metrics and the comparison | the loops of `Metrics.Build` and `Compare` | at most 5 210 | Sonnet | medium |
@@ -136,13 +138,20 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
     `coroutine.create` and `resume` when it loads: the counter must be put on each coroutine **when it is made, before the libraries load**, or the work inside a job counts as nothing. The clock **reads** the counter; one that adds a line of its own to it made every measure about 8 % higher in the trial.
   - **The working instructions.** `CLAUDE.md` says that shared code comes from the library, no more from a copy of another addon.
 - Done when:
-  - [ ] The queue has no timer of its own; no caller of `Scheduler.Frame` changed but the two light ones; a test checks that the crowd control message goes out at the next frame while the largest report is built.
-  - [ ] A test checks that LibStub knows *Jobs* and no other module of the library, *Comm* first of all, and that a module folder with a `Libs/` is still refused.
-  - [ ] The clock has a test of its own: the same number of frames in two runs, and work inside a job is counted.
-  - [ ] No frame costs more than today by over 2 %; at most 5 210 KB after loading.
+  - [x] The queue has no timer of its own; no caller of `Scheduler.Frame` changed but the two light ones; a test checks that the crowd control message goes out at the next frame while the largest report is built.
+  - [x] A test checks that LibStub knows *Jobs* and no other module of the library, *Comm* first of all, and that a module folder with a `Libs/` is still refused.
+  - [x] The clock has a test of its own: the same number of frames in two runs, and work inside a job is counted.
+  - [x] No frame costs more than today by over 2 %; at most 5 210 KB after loading.
 - Tests: all, the long ones included. Two cases of `test_scheduler.lua` (an error in the queue, no timers) and one of `test_control_notice.lua` (a late frame) failed in the trial: they must pass unchanged, or the pull request says why not.
 - Real client: a report opened, a login without errors. In M26.10.
 - *What the player could notice:* nothing.
+- *Done (2026-12-28):* memory after loading 5 172 → 5 205 KB (limit 5 210); 1 377 KB more with 25 recordings, 6 381 after a
+  `/reload` with them, 22 017 more with every window. A second of 40 plates, data and drawing, and turning them on give the
+  same numbers as `main`; a tick of the monitor or of the recording at most 20 instructions more. One frame outside the
+  ticks: the same frames of work in every case, each worst frame within 1 000 instructions of `main` (at most +1.9 %), and
+  the click that starts long work at most 1 000 instructions more (the step of that count). 5 135 tests passed, the long
+  ones included. One old case changed (*says false without timers*): the queue uses no timer, so it now takes the module's
+  frame away. Nothing was tried in the game.
 
 ### M26.4 — The timeline
 - Branch: `step/m26-4-timeline`

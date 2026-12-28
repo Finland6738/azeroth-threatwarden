@@ -62,3 +62,15 @@ distribution), `ship_step.py` skipping tests (the owner's decision, not made). N
 
 The workflows *CI* and *Long tests* are removed ([ADR 0006](0006-git-flow-and-automated-shipping.md)). The quick tests run on the maintainer's
 computer at every publication (`tools/ship_step.py`); the long ones of point 5 only when somebody starts them with `--long`.
+
+## Update (2026-12-28, M26.3): coroutines are counted, and a work clock
+
+A library may keep `coroutine.create` and `coroutine.resume` for itself when it loads (*Jobs* of `azeroth-lib` does,
+[ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md)), so that the count of `T.instructions` would miss the work
+inside its jobs. Now the harness gives every coroutine of the game its hook **when it is made**, before the libraries
+load, and `T.instructions` sets that of the ones made before it too.
+
+A test can also ask for the **work clock** (`before_boot(function(M) M.WorkClock() end)`): `debugprofilestop` then adds the
+work done to the time of the mock, **200 000 Lua instructions for 1 ms** (as `T.instructions` counts them: its hook's own,
+4 in 100, among them), so that a job is cut by its work and in the same places at every run. The clock only reads the count. It is not the default, because other tests read the clock as the
+game's time; the tests that measure the frames of long work ask for it. `Tests/test_jobs.lua` tests both.
