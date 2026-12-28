@@ -9,14 +9,14 @@
 --   Scheduler.Frame(fn)   fn on a coming frame, one such function per frame, in turn (M8.6, ARC-07): the next slice of a
 --                         build, a drawing or a summary, so that two of them going on together never add up in a frame.
 --                         False without the library's frame. Scheduler.Waiting() -> how many wait. Until M26.9 the
---                         queue runs inside one job of AzerothLib-Jobs-1.0 (ADR 0039): no timer of its own, and its time
---                         counts in the frame limit of the module, shared with every job.
+--                         queue runs inside one job of AzerothLib-Jobs-1.0 (ADR 0039; Core/Work.lua): no timer of its own,
+--                         and its time counts in the frame limit of the module, shared with every job.
 --
 -- Nothing runs while nothing is needed: no fixed OnUpdate, and in M1 no tick is started at all. A tick runs under
 -- pcall: an error stops that tick (it would fail again on every tick) and goes into the error ring of
 -- Core/Diagnostics.lua, never to the player. A tick allocates nothing (ARC-06): the closure is made once by Start and
 -- the cost of the last SAMPLES ticks lives in a ring of numbers.
-local ADDON_NAME, ns = ...
+local _, ns = ...
 ns = ns or {}
 ns.modules = ns.modules or {}
 
@@ -141,8 +141,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 local queue = {}          -- the functions waiting, the first one next
 local running = false     -- the job of the queue has not ended
-local frameJobs           -- the addon's Jobs object of the library, made at the first Frame
-local QUEUE = { priority = 10, combat = true }   -- before the builds of the later steps, and in a fight too
+local QUEUE = { priority = 10, combat = true }   -- before the builds (Core/Work.lua), and in a fight too
 
 -- The job: gives way, then runs one function, one frame each. An error goes to the client's handler (with its stack,
 -- xpcall) and the functions behind it go on.
@@ -159,12 +158,9 @@ function Scheduler.Frame(fn)
 	if type(fn) ~= "function" then return false end
 	queue[#queue + 1] = fn
 	if running then return true end
-	if not frameJobs then
-		local lib = LibStub and LibStub("AzerothLib-Jobs-1.0", true)
-		frameJobs = lib and lib:New(ADDON_NAME)
-	end
+	local jobs = ns.Work.Jobs()
 	running = true
-	if frameJobs and frameJobs:Run(drain, nil, QUEUE) then return true end
+	if jobs and jobs:Run(drain, nil, QUEUE) then return true end
 	queue[#queue], running = nil, false
 	return false
 end

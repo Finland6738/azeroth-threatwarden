@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **A long timeline is ready sooner** (M26.4, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): the timeline of a
+  recording, in a report and in the replay, is built as a job of *Jobs*, with a limit of time for each frame and no longer a number of rows.
+  Recordings at the limits take 15 or 16 frames in place of 32 to 36 in the offline tests, and none of them fills a frame alone any more. During a fight it takes a little longer than before, because the limit
+  is smaller there. The timeline itself is the same as in `1.1.0`, also for recordings at the limits. Not tried in the game. Memory after loading:
+  5 205 KB, as before.
 - **The first module of the shared library is in** (M26.3, [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)): *Jobs* of
   `azeroth-lib` `v0.5.0` (MIT) is in the package, and the queue of long work (reports, timelines, exports, summaries) runs inside one of its jobs,
   under one time limit for each frame that it shares with other addons that use the module. Nothing you can see changes. The message about a

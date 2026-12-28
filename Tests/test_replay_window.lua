@@ -317,7 +317,7 @@ end)
 describe("the states of the window (SPEC-05 §5.5)", function()
 	it("building: says so, with the controls off, then opens", function()
 		local s = fight()
-		Mock.ns.Timeline.SLICE = 5
+		Mock.ns.Report.AT_ONCE = 1      -- no build ends in the frame that asks for it
 		RW().Open(s.id)
 		local f = frame()
 		eq(RW().mode, "building")
@@ -703,7 +703,7 @@ describe("closing", function()
 
 	it("a build overtaken by a close or another recording leaves nothing behind", function()
 		local a, b = fight(), fight()
-		Mock.ns.Timeline.SLICE = 5
+		Mock.ns.Report.AT_ONCE = 1      -- no build ends in the frame that asks for it
 		RW().Open(a.id)
 		RW().Open(b.id)
 		for _ = 1, 400 do Mock.Advance(0.05) end

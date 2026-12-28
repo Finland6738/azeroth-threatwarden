@@ -355,7 +355,10 @@ con l'interruttore `rolesignals` acceso; la loro riga nella scheda Reports e le 
   sempre fuori dal combattimento, con le stesse funzioni del report.
 - *M8.6* ([ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md), [SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86)):
   anche la **decodifica** e il controllo profondo si spezzano (`Session.Decode(s, pause)`: una pausa ogni
-  `Session.PAUSE_ROWS` = 4 000 righe o `PAUSE_EVENTS` = 2 500 eventi; il controllo ogni `Storage.CHECK_ROWS` = 4 000).
+  `Session.PAUSE_ROWS` = 500 righe o `PAUSE_EVENTS` = 500 eventi, il controllo ogni `Storage.CHECK_ROWS` = 500; fino a
+  M26.4 4 000, 2 500 e 4 000). Un lavoro di *Jobs* a ogni pausa guarda l'orologio; `Report.Slicer`, per le costruzioni che
+  non lo sono ancora, somma la parte di frame che la pausa gli dice (`Session.FRAME_ROWS`, `FRAME_EVENTS`: i numeri di
+  prima) e cede quando fa un frame intero, come prima.
   Una registrazione di al più `Report.AT_ONCE` = **500** righe ed eventi si costruisce nel frame che la chiede; una più
   lunga non fa nulla di pesante in quel frame e finisce in un frame suo, libero per il disegno (`Report.Slicer`, usato
   anche da timeline, metriche ed esportazione). Il riepilogo `sum` di una registrazione lunga si fa a fette
@@ -453,8 +456,10 @@ riproduzione e salti sono del replay (§5), che la usa.
 
 ### 4.2 Il modello (`Data/Timeline.lua`, M5.2)
 
-`Timeline.Build(id, done)` fa come `Report.Build` (§3.4): `Storage.Decode`, poi `Timeline.Compute(s, d, step)` a
-**fette** di `Timeline.SLICE` = 5 000 righe o eventi per frame (`Scheduler.Frame`), dentro o fuori dal combattimento;
+`Timeline.Build(id, done)` è un **lavoro** di *Jobs* da M26.4 (`Work.Build`, [SPEC-01 §5](SPEC-01-platform-architecture.md), ARC-07):
+`Storage.Decode`, poi `Timeline.Compute(s, d, step)`, con uno sguardo all'orologio ogni 100 passi; il limite è il tempo
+(4 ms per frame, 1 in combattimento) e non più 5 000 righe per frame, e nessun pezzo fra due sguardi supera 150 000
+istruzioni. `done` si chiama una volta sola in ogni caso:
 `done(model)` o `done(nil, motivo)` con `off` (interruttore `timeline` spento), `unknown` (anche se la sessione si
 elimina durante la costruzione), `recording` (la sessione aperta), `damaged` o `error`. Il risultato a fette e quello
 di un'unica passata sono uguali (test). Si tiene in memoria **un** modello, l'ultimo costruito, mai salvato; si butta a
@@ -1282,7 +1287,7 @@ teneva (come *Closest to the tank* di SPEC-06 §1.4).
 - La regressione è **la stessa** del monitor: M10.2 la espone da `Data/ThreatCalc.lua` come `ThreatCalc.Fit` (le
   somme, le soglie e la confidenza), che `ThreatCalc.Trend` usa a sua volta (il monitor non cambia), e
   `ThreatCalc.TrendOf(ts, ps, first, last)` su un elenco di letture; la regola dei tratti è quella di
-  `Data/Timeline.lua` (§4.3), esposta e non copiata (`Timeline.AddBreaks`, `SortBreaks`, `Segment`, `Between`,
+  `Data/Timeline.lua` (§4.3), esposta e non copiata (`Timeline.AddBreaks`, `SplitBreaks`, `Segment`, `Between`,
   `FirstAfter`), come M5.2 fece con il report.
 - Le percentuali con un decimale, la tendenza con un decimale e il segno, i tempi `m:ss.t` (come il replay).
 

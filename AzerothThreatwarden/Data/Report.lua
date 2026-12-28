@@ -61,7 +61,7 @@ local WORST = { U = 1, S = 2, W = 3, D = 4 }
 local ROW_REASON = Session.REASON_WORD
 local ROW_REASON_ORDER = { "S", "E", "M", "U", "X", "T" }
 local MODE_REASON = Session.REASON_WORD
-local STATE_ONLY = { a = true, b = true, c = true, d = true }
+local STATE_ONLY = Session.STATE_ONLY
 local ALERT_NAME = Session.ALERT_NAME
 Report.ALERT_ORDER = { "warning", "danger", "aggro", "margin", "lost", "pet", "other" }
 
@@ -96,12 +96,14 @@ local function merge(list)
 	return out
 end
 
-local function intersect(a, b)
+-- `step` (may be nil) is called once per interval looked at.
+local function intersect(a, b, step)
 	local out, i, j = {}, 1, 1
 	while i <= #a and j <= #b do
 		local from, to = max(a[i][1], b[j][1]), min(a[i][2], b[j][2])
 		add(out, from, to)
 		if a[i][2] < b[j][2] then i = i + 1 else j = j + 1 end
+		if step then step() end
 	end
 	return out
 end
@@ -475,19 +477,18 @@ local function newAcc(s, d)
 end
 
 -- What the readable rows say of a session, "values", "state" or "none"; "mixed" with both, or when the readable mode
--- changes during combat (SPEC-05 §4.6). `modes` bands { from, to, mode }, `combat` periods. A `none` band before the
--- first readable one is the monitor's first tenth before its first read (the recorder opens with the mode in force): it
--- does not make a session mixed.
+-- changes during combat (SPEC-05 §4.6). `modes` bands { from, to, mode }, `combat` periods, both in order of time and
+-- not overlapping. A `none` band before the first readable one is the monitor's first tenth before its first read (the
+-- recorder opens with the mode in force): it does not make a session mixed.
 local function outcome(modes, combat, hasNum, hasState)
 	if hasNum and hasState then return "mixed" end
 	if not hasNum and not hasState then return "none" end
-	local only, seen = hasNum and "values" or "state", false
+	local only, seen, j = hasNum and "values" or "state", false, 1
 	for _, band in ipairs(modes) do
-		for _, p in ipairs(combat) do
-			if band[2] > p[1] and band[1] < p[2] then
-				if band[3] == only then seen = true
-				elseif seen or band[3] ~= "none" then return "mixed" end
-			end
+		while combat[j] and combat[j][2] <= band[1] do j = j + 1 end
+		if combat[j] and band[2] > combat[j][1] then
+			if band[3] == only then seen = true
+			elseif seen or band[3] ~= "none" then return "mixed" end
 		end
 	end
 	return only
@@ -630,13 +631,17 @@ function Report.Compute(s, d, step, hooks)
 end
 
 -- The work of a build of `s` cut into frames (ARC-07, SPEC-08 §8), for a coroutine: `step`, called once per row or
--- event, yields every `slice` of them; `pause` yields at once (the decoding calls it); `edge` is `pause` for a recording
--- of more than AT_ONCE rows and events (or than one slice) and does nothing for a smaller one. A large recording is
--- built with nothing of it in the caller's frame, and its end is a frame of its own, free for what shows the result.
+-- event, yields every `slice` of them; `pause` yields at once, or with a `part` of a frame (the decoding gives it) once the
+-- parts make a whole one; `edge` is `pause` for a recording of more than AT_ONCE rows and events (or than one slice) and
+-- does nothing for a smaller one. A large recording is built with nothing of it in the caller's frame, and its end is a
+-- frame of its own, free for what shows the result. The timeline is a job instead (Core/Work.lua, M26.4), and the
+-- other builds follow; this goes away with the last of them.
 function Report.Slicer(s, slice)
-	local count = 0
-	local function pause()
-		count = 0
+	local count, done = 0, 0
+	local function pause(part)
+		done = done + (part or 1)
+		if done < 1 then return end
+		count, done = 0, 0
 		coroutine.yield()
 	end
 	local function step()

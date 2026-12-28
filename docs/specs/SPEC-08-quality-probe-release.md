@@ -1317,6 +1317,11 @@ numeri in SPEC-01 §5.1.
   misura mai, il numero è **5 206 KB** in ogni ordine (`test_memory_order.lua`) e il limite resta 5 210.
   *M26.3 (2026-12-28)*: con il modulo *Jobs* di `azeroth-lib` ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)) la
   memoria dopo il caricamento è **5 205 KB** (5 172 dopo M26.2); il limite resta 5 210.
+- *La timeline come lavoro* (M26.4, 2026-12-28, `test_timeline_budget.lua`): tre registrazioni al limite in **15–16** frame (32–36
+  prima), al più 837 000 istruzioni in un frame (2 122 000 prima, con una sola unità), e nessun pezzo fra due sguardi all'orologio oltre 62 000 (limite nuovo: **150 000**; ne
+  aveva uno di 713 000). Tre registrazioni al limite danno lo stesso modello di `v1.1.0` (`Tests/fixtures/v1_1_0/limits.txt`). La
+  memoria dopo il caricamento resta **5 205 KB**: `Core/Work.lua` pesa circa 11 KB, e altrettanti ne tornano dal ciclo tolto
+  a `Data/Timeline.lua` e da tabelle uguali fatte una volta sola in `Data/Session.lua`.
 - **[da provare in gioco]** P10 e la checklist di rilascio (§10): FPS e `/atw debug` (tempo per tick misurato da
   `Scheduler`) in party e in un raid da 40, con e senza la sovrapposizione dei riquadri.
 

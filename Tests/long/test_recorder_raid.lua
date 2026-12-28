@@ -473,11 +473,36 @@ describe("the Reports tab opened and closed many times", function()
 		end
 
 		for i = 1, #ids do cycle(i) end
-		-- the memory with the same report kept (one report and one decoded recording stay in memory, SPEC-05 §3.4)
+		-- a report with its timeline and its metrics, and nothing else of an earlier one: a timeline is a job (M26.4), it may
+		-- end before or after the report is closed, and the last that ends stays in memory
+		local function idle()
+			local guard = 0
+			while ns.Work.Jobs():Count() > 0 or ns.Scheduler.Waiting() > 0 do
+				Mock.Advance(0.1)
+				guard = guard + 1
+				truthy(guard < 100, "the timeline and the metrics are built")
+			end
+		end
+		local function openWhole(id)
+			idle()
+			open(id)
+			idle()
+			eq(ns.Timeline.Cached().id, id)
+		end
+		-- the chart of every report drawn, twice: the second time adds some 170 KB, once, as it did before the jobs
+		Window:Open()
+		truthy(Window:SelectTab("reports"))
+		for _ = 1, 2 do
+			for _, id in ipairs(ids) do openWhole(id) end
+		end
+		view:Select(nil)
+		Window:Close()
+		rest(1)
+		-- the memory with the same report kept (one report, one timeline and one decoded recording stay in memory, SPEC-05 §3.4)
 		local function settled()
 			Window:Open()
 			truthy(Window:SelectTab("reports"))
-			open(ids[#ids])
+			openWhole(ids[#ids])
 			view:Select(nil)
 			Window:Close()
 			rest(1)

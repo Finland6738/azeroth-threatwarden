@@ -640,7 +640,7 @@ describe("Build (SPEC-05 §4.2)", function()
 	it("gives the same model in slices as in one pass, over several frames", function()
 		local s = add(build(known()))
 		local whole = model(s)
-		TL().SLICE = 3
+		Mock.ns.Report.AT_ONCE = 1      -- the build does not end in the frame that asks for it
 		local got, calls = nil, 0
 		TL().Build(s.id, function(m) got, calls = m, calls + 1 end)
 		isNil(got, "more frames to go")
@@ -660,6 +660,7 @@ describe("Build (SPEC-05 §4.2)", function()
 		TL().Build("nope", done)
 		eq(why, "unknown")
 		local s = add(build(known()))
+		Mock.Advance(0.02)      -- a frame after the login, so that the clock of the client has moved for Jobs
 		TL().Build(s.id, done)
 		eq(TL().Cached().id, s.id)
 		truthy(St().Delete(s.id))
@@ -677,7 +678,7 @@ describe("Build (SPEC-05 §4.2)", function()
 
 	it("stops when the session goes while it is being built", function()
 		local s = add(build(known()))
-		TL().SLICE = 3
+		Mock.ns.Report.AT_ONCE = 1      -- the build does not end in the frame that asks for it
 		local why
 		TL().Build(s.id, function(_, reason) why = reason end)
 		truthy(St().Delete(s.id))

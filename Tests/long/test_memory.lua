@@ -86,7 +86,7 @@ end
 local function settle()
 	for _ = 1, 2000 do
 		Mock.Advance(0.02, 0.02)
-		if Mock.ns.Scheduler.Waiting() == 0 then return end
+		if Mock.ns.Scheduler.Waiting() == 0 and Mock.ns.Work.Jobs():Count() == 0 then return end
 	end
 	fail("the work never ends")
 end

@@ -50,13 +50,12 @@ AggroLoss.MAX_CARDS = 20       -- cards at most (M10.3)
 -- The cells of an entry, in the order of the card.
 AggroLoss.CELLS = { "peak", "run", "start", "finish", "margin", "change", "trend", "unknown", "state", "holder",
 	"others", "alerts", "tips", "deaths", "after", "cause" }
-AggroLoss.CUTS = { "combat", "target", "holder" }
-AggroLoss.OUTCOMES = { "values", "state", "none", "mixed", "limit" }
+-- A window is cut by "combat", "target" or "holder"; its outcome is "values", "state", "none", "mixed" or "limit".
 
 local ROW_REASON = ns.Session.REASON_WORD
 local MODE_REASON = ns.Session.REASON_WORD
-local MODE_NAME = { v = "values", s = "state", n = "none" }
-local STATE_ONLY = { a = true, b = true, c = true, d = true }
+local MODE_NAME = ns.Session.MODE_NAME
+local STATE_ONLY = ns.Session.STATE_ONLY
 local ALERT_NAME = ns.Session.ALERT_NAME
 local LEVEL = { W = 1, D = 2 }
 
@@ -186,7 +185,7 @@ local function scan(s, d, last, step)
 	end
 	if mode and last > modeFrom then bands[#bands + 1] = { modeFrom, last, mode, modeReason } end
 	if inFight then open.to = last end
-	ctx.bt, ctx.bk = Timeline.SortBreaks(breaks)
+	ctx.bt, ctx.bk = Timeline.SplitBreaks(breaks)
 	return ctx
 end
 

@@ -50,6 +50,7 @@ local function add(spec)
 end
 
 local function openTab()
+	Mock.Advance(0.02)      -- a frame after the login, so that the clock of the client has moved for Jobs
 	W():Open()
 	truthy(W():SelectTab("reports"))
 	return W():Frame().pages.reports.view
@@ -469,11 +470,23 @@ describe("the Timeline card (SPEC-05 §4.8, M5.3)", function()
 		eq(#Mock.errors, 0)
 	end)
 
+	-- The report at once, the timeline over some frames.
+	local function overFrames()
+		local TL, R = Mock.ns.Timeline, Mock.ns.Report
+		local build = TL.Build
+		TL.Build = function(id, done)
+			local atOnce = R.AT_ONCE
+			R.AT_ONCE = 1
+			build(id, done)
+			R.AT_ONCE = atOnce
+		end
+	end
+
 	it("is built after the report, in slices, and says so meanwhile", function()
 		local rows = {}
 		for i = 1, 40 do rows[i] = { i * 10, 1, 1, 500, "0" } end
 		local s = add{ rows = rows }
-		Mock.ns.Timeline.SLICE = 10
+		overFrames()
 		local view = openTab()
 		view:Select(s.id)
 		notNil(view.data, "the report first")
@@ -491,7 +504,7 @@ describe("the Timeline card (SPEC-05 §4.8, M5.3)", function()
 		for i = 1, 40 do rows[i] = { i * 10, 1, 1, 500, "0" } end
 		local slow = add{ rows = rows }
 		local quick = add{ mob = "Pup", rows = { { 10, 1, 1, 500, "0" } } }
-		Mock.ns.Timeline.SLICE = 10
+		overFrames()
 		local view = openTab()
 		view:Select(slow.id)
 		view:Select(quick.id)

@@ -132,6 +132,9 @@ describe("the fixtures", function()
 		for _, result in ipairs(C.Results()) do add(result.name, result.text) end
 
 		C.Load(saved)
+		add("limits", C.Limits())
+
+		C.Load(saved)
 		C.ResetSettings()
 		local reset = C.Logout()
 		add("reset_account", reset.account .. "\n")

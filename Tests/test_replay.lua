@@ -177,7 +177,7 @@ describe("opening and closing (SPEC-05 §5.2)", function()
 		open(b)
 		eq(Rp().state.id, b.id)
 		eq(Sch().IsRunning("replay"), false)
-		TL().SLICE = 3
+		Mock.ns.Report.AT_ONCE = 1      -- no build ends in the frame that asks for it
 		local first, second
 		Rp().Open(a.id, nil, function(_, w) first = w end)
 		eq(Rp().Building(), a.id)

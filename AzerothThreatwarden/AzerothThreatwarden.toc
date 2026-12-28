@@ -74,6 +74,7 @@ Locales\zhCN.lua
 Locales\zhTW.lua
 Core\Init.lua
 Core\Features.lua
+Core\Work.lua
 Core\Scheduler.lua
 Core\Config.lua
 Core\Diagnostics.lua

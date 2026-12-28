@@ -433,7 +433,7 @@ function ThreatDrop.ReportHooks(hooks, s)
 	local NUMBERED, row = ns.Session.NUMBERED, hooks.row
 	hooks.row = function(d, i, u)
 		if row then row(d, i, u) end
-		if not st.bt then st.bt, st.bk = Timeline.SortBreaks(st.breaks) end
+		if not st.bt then st.bt, st.bk = Timeline.SplitBreaks(st.breaks) end
 		local us = st.units[u]
 		if not us then
 			us = { win = {}, first = 1, prev = nil, dirty = false, hold = nil, held = nil, last = {} }

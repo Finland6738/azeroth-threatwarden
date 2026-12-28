@@ -80,7 +80,7 @@ local CSV_WORDS = { you = "You", ownPet = "Your pet", pet = "Pet %d", player = "
 local EVENT_NAME = { C = "combat_start", c = "combat_end", T = "target", S = "state", A = "holder", M = "mode",
 	D = "death", L = "alert", H = "coach_tip", N = "encounter", G = "recording_paused", X = "interrupted", Z = "limit" }
 local STATE_NAME = { S = "safe", W = "warning", D = "danger", U = "unknown", ["-"] = "none" }
-local MODE_NAME = { v = "values", s = "state", n = "none" }
+local MODE_NAME = Session.MODE_NAME
 local TARGET_WHY = { n = "none", d = "dead", l = "lost" }
 local DEATH_SOURCE = { g = "unit_died", p = "player_dead", t = "target" }
 local LIMIT_NAME = { r = "rows", u = "units", m = "mobs", t = "time", e = "events" }
@@ -95,10 +95,9 @@ local function invert(t)
 end
 local REASON_NAME = invert(Session.REASON_CODE)
 REASON_NAME.X = "other"
-local CATEGORY_NAME = invert(Session.CATEGORY_CODE)
-local CONFIDENCE_NAME = invert(Session.CONFIDENCE_CODE)
+local CATEGORY_NAME, CONFIDENCE_NAME = Session.CATEGORY_NAME, Session.CONFIDENCE_NAME
 local ALERT_NAME = Session.ALERT_NAME
-local RULE_NAME = invert(Session.RULE_CODE)
+local RULE_NAME = Session.RULE_NAME
 
 -- Is it in this version (the developer's switches)? With it, and the player's choice (M23.4b), it works.
 local function inVersion()

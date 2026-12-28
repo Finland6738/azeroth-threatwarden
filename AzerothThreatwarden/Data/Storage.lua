@@ -108,7 +108,7 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The fast check (SPEC-05 §2.2 point 1): types, ranges and the lengths and characters of the strings, nothing decoded
 ---------------------------------------------------------------------------------------------------------------------
-Storage.CHECK_ROWS = 4000       -- rows of the deep check between two frames of a large recording (M8.6)
+Storage.CHECK_ROWS = 500        -- rows or events of the deep check between two pauses (M26.4)
 
 local BAD = "[^0-9A-Za-z%-]"
 local WIDTH, COLUMNS, F = Session.WIDTH, Session.COLUMNS, Session.EVENT_FIELDS
@@ -227,6 +227,7 @@ local NUMBERED, ROW_CODES, KINDS = Session.NUMBERED, Session.ROW_CODES, Session.
 local function deepCheck(s, out, pause)
 	local nu, nm = #s.units, #s.mobs
 	local MAX_T, MAX_N, block = Session.MAX_T, Session.MAX_N, Storage.CHECK_ROWS
+	local part = block / Session.FRAME_ROWS       -- of a frame, for Report.Slicer
 	local times, mobs, units, values, codes = out.t, out.m, out.u, out.p, out.s
 	local last = 0
 	for first = 1, out.n, block do
@@ -245,9 +246,9 @@ local function deepCheck(s, out, pause)
 				return "value"                   -- DAT-31: an unknown read is a code, never a number
 			end
 		end
-		if pause and first + block <= out.n then pause() end
+		if pause and first + block <= out.n then pause(part) end
 	end
-	if pause and out.n >= block / 2 then pause() end
+	if pause and out.n >= block / 2 then pause(part) end
 	last = 0
 	local events, count = out.events, #out.events
 	for first = 1, count, block do
@@ -263,7 +264,7 @@ local function deepCheck(s, out, pause)
 				return "index"
 			end
 		end
-		if pause and first + block <= count then pause() end
+		if pause and first + block <= count then pause(part) end
 	end
 	return nil
 end
@@ -746,7 +747,7 @@ function Storage.Usage()
 		pruned = st.pruned, damaged = st.damaged, dropped = st.dropped }
 end
 
--- `pause` (a build running in a coroutine): called between the frames of a large recording (ARC-07, Session.Decode).
+-- `pause` (a build running in a coroutine): called between small pieces of the work (ARC-07, Session.Decode).
 function Storage.Decode(id, pause)
 	local s = find(id)
 	if not s then return nil, "unknown" end
@@ -754,7 +755,7 @@ function Storage.Decode(id, pause)
 	local out, why = Session.Decode(s, pause)
 	if out then
 		-- the end of the decoding is a frame's work, the check the next one's
-		if pause and out.n + out.ne >= Storage.CHECK_ROWS / 2 then pause() end
+		if pause and out.n + out.ne >= Session.FRAME_ROWS / 2 then pause() end
 		why = deepCheck(s, out, pause)
 	end
 	if not out or why then

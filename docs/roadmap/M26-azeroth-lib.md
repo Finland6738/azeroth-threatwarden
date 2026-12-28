@@ -10,7 +10,7 @@ give the same results as `v1.1.0`; no limit is raised, that of the memory includ
 went from 8 to 8.5 % in M26.2 by the owner's decision, [ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)); one short session in the
 game finds nothing different.
 
-*State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); the builds move from M26.4. The owner decided that `v1.1.1` does not
+*State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); the timeline is its first build (M26.4), the others follow. The owner decided that `v1.1.1` does not
 come out alone and that the tests in the game are not waited for ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md) and Q167). The version is `v1.1.2`; its tag is a separate word.*
 
 | Step | What it replaces | Memory after loading (limit 5 210 KB) | Model | Effort |
@@ -18,7 +18,7 @@ come out alone and that the tests in the game are not waited for ([SPEC-09 Q166]
 | M26.1 The plan | nothing | 5 207 | Opus | high |
 | M26.2 Room in the memory | three tables of ours | 5 172, measured | Sonnet | medium |
 | M26.3 *Jobs*, and the whole way to a library module | the timer of `Scheduler.Frame` | 5 205, measured | Sonnet | high |
-| M26.4 The timeline | the hand-made loop of `Timeline.Build` | the same | Opus | medium |
+| M26.4 The timeline | the hand-made loop of `Timeline.Build` | 5 205, measured | Opus | medium |
 | M26.5 The report | the loop of `Report.Build` | at most 5 210 | Sonnet | high |
 | M26.6 The metrics and the comparison | the loops of `Metrics.Build` and `Compare` | at most 5 210 | Sonnet | medium |
 | M26.7 The export | the loop of `Data/Export.lua` | at most 5 210 | Sonnet | medium |
@@ -166,13 +166,22 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
   - **Smaller units.** No piece between two pauses costs more than 150 000 instructions. The one of 713 000 in `Timeline.Compute` is cut; `Session.PAUSE_ROWS` and `PAUSE_EVENTS` go down.
   - ADR 0022 gets its update: the limit is time, and why the reason against it has gone.
 - Done when:
-  - [ ] The same timeline as `v1.1.0` for every fixture, and for a recording at the limits.
-  - [ ] No frame over 1 000 000 instructions, also with a report, a timeline and the metrics asked for together (912 000 in the trial, 905 000 today); at most 20 frames for the largest recording (35 today, 15 in the trial).
-  - [ ] A recording deleted, a function turned off and an error during a build give the same answers as today, and `done` is called once.
-  - [ ] At most 5 210 KB after loading.
+  - [x] The same timeline as `v1.1.0` for every fixture, and for a recording at the limits.
+  - [x] No frame over 1 000 000 instructions, also with a report, a timeline and the metrics asked for together (912 000 in the trial, 905 000 today); at most 20 frames for the largest recording (35 today, 15 in the trial).
+  - [x] A recording deleted, a function turned off and an error during a build give the same answers as today, and `done` is called once.
+  - [x] At most 5 210 KB after loading.
 - Tests: `test_timeline.lua`, `test_timeline_widget.lua`, `test_replay*.lua`, `Tests/long/test_timeline_budget.lua`, `test_frame_budget.lua`, `test_replay_long.lua`, `test_memory.lua`. Those that count frames change.
 - Real client: the milliseconds of a build in `/atw debug`. In M26.10.
 - *What the player could notice:* a large timeline ready sooner; in a fight, a little later.
+- *Done (2026-12-28):* `Core/Work.lua` (the *Jobs* object, `Work.Build`, `Work.Spent`, `Work.Sort`) and `Timeline.Build` through it.
+  Three recordings at the limits: 32, 33 and 36 → **16, 15 and 16** frames, the worst 2 122 000 → 837 000 instructions, the largest piece **61 100** (713 000 before). A
+  report, its timeline and its metrics together: 95 → 89 frames, the worst 905 000 → 906 000; the worst frame of the whole
+  budget file is unchanged (981 000, *Settings* with every switch). Memory after loading 5 205 → **5 205 KB**: 5 KB free. Three
+  recordings at the limits give the model of `v1.1.0` (`Tests/fixtures/v1_1_0/limits.txt`, made by the code of the tag). `Session.Decode`
+  tells the pause which part of a frame it did, so the builds that still use `Report.Slicer` keep their frames. Tests changed:
+  those that set `Timeline.SLICE`, gone, now set `Report.AT_ONCE`; the timeline budget asks for the work clock; the memory test
+  waits for the jobs too; the Reports tests let one frame pass after the login; the one that
+  opens the reports again and again draws every chart before it measures, with the same limits. Nothing was tried in the game.
 
 ### M26.5 — The report
 - Branch: `step/m26-5-report`

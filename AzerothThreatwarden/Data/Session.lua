@@ -39,12 +39,13 @@ Session.COLUMNS = { "t", "m", "u", "p", "s" }
 Session.EVENT_WIDTH = 12
 Session.EVENT_FIELDS = 9             -- t k m u v a b c n, one after the other in buf.ev
 
-local DIGIT, VALUE = {}, {}
+local byte = string.byte
+local DIGIT, BYTE = {}, {}          -- value 0..61 -> its character; the byte of a character -> its value
 for i = 1, 62 do
 	local ch = Session.ALPHABET:sub(i, i)
-	DIGIT[i - 1], VALUE[ch] = ch, i - 1
+	DIGIT[i - 1], BYTE[byte(ch)] = ch, i - 1
 end
-Session.DIGIT, Session.VALUE = DIGIT, VALUE
+Session.DIGIT = DIGIT
 
 -- The codes of SPEC-02 §4.2 and §4.3.
 Session.ROW_CODES = { ["0"] = true, ["1"] = true, ["2"] = true, ["3"] = true, ["4"] = true, a = true, b = true,
@@ -64,14 +65,21 @@ Session.CATEGORY_CODE = { detected = "d", calculated = "c", estimated = "e", pre
 Session.CONFIDENCE_CODE = { high = "h", medium = "m", low = "l", unknown = "u" }
 Session.ALERT_CODE = { warning = "w", danger = "d", aggro = "a", margin = "m", lost = "l", pet = "p", other = "o" }
 -- The words read back from the codes, one table each for every build that reads a recording: never written into.
--- The reason of a row without a value (SPEC-02 §4.2) and of an M event (§4.3), and the kind of an alert.
+-- The reason of a row without a value (SPEC-02 §4.2) and of an M event (§4.3), the kind of an alert, the mode of an M
+-- event; the category and the confidence of an alert or of a tip, and the rule of a tip (made below).
 Session.REASON_WORD = { S = "secret", E = "error", M = "missing", U = "no-unit", X = "other", T = "stale" }
-Session.ALERT_NAME = {}
-for name, code in pairs(Session.ALERT_CODE) do Session.ALERT_NAME[code] = name end
+Session.MODE_NAME = { v = "values", s = "state", n = "none" }
 Session.RULE_CODE = { T1 = "1", T2 = "2", T3 = "3", T4 = "4", T5 = "5", T6 = "6", T7 = "7", D1 = "8", D2 = "9",
 	D3 = "A", D4 = "B", D5 = "C", A1 = "D", T8 = "E", T9 = "F", D6 = "G", D7 = "H",   -- E-H: M12.3 (SPEC-04 §8.5)
 	X1 = "I", X2 = "J", X3 = "K", X4 = "L",   -- I-L: the tactical rules, M17.4 (SPEC-04 §10.8)
 	Y1 = "M", Y2 = "N", Y3 = "O" }   -- M-O: the signs of the Coach, M20.2 (SPEC-04 §11.6)
+for _, what in ipairs({ "ALERT", "CATEGORY", "CONFIDENCE", "RULE" }) do
+	local names = {}
+	for name, code in pairs(Session[what .. "_CODE"]) do names[code] = name end
+	Session[what .. "_NAME"] = names
+end
+-- The codes of a row with the game's state only.
+Session.STATE_ONLY = { a = true, b = true, c = true, d = true }
 
 -- The kind of the threat tool shown with a Coach tip, in the `n` column of its H event (M16.4, SPEC-04 §9.8): "d-",
 -- "l-", "t-", "p-"; without a tool the column stays empty. Only the kind: never a spell name or identifier (CA-09).
@@ -114,7 +122,7 @@ end
 function Session.Read(str, pos, w)
 	local n = 0
 	for i = pos, pos + w - 1 do
-		local v = VALUE[str:sub(i, i)]
+		local v = BYTE[byte(str, i)]
 		if v == nil then return nil end
 		n = n * 62 + v
 	end
@@ -390,16 +398,18 @@ end
 -- Decoding
 ---------------------------------------------------------------------------------------------------------------------
 -- A recording at the limits is some millions of instructions to decode: `pause` (when given) is called after every
--- PAUSE_ROWS rows or PAUSE_EVENTS events, so that a build in a coroutine goes on in the next frame (ARC-07, SPEC-08
--- §8). Only for a session that no longer changes. The characters are read as bytes: no string made per value.
-Session.PAUSE_ROWS = 4000
-Session.PAUSE_EVENTS = 2500
+-- PAUSE_ROWS rows or PAUSE_EVENTS events, so that a build can go on in the next frame (ARC-07, SPEC-08 §8). Only for a
+-- session that no longer changes. The characters are read as bytes: no string made per value. `pause` gets the part of a
+-- frame that was done (of FRAME_ROWS or FRAME_EVENTS), for the builds that still take one slice a frame (Report.Slicer,
+-- until M26.8); a job (Core/Work.lua) looks at the clock instead.
+Session.PAUSE_ROWS = 500
+Session.PAUSE_EVENTS = 500
+Session.FRAME_ROWS, Session.FRAME_EVENTS = 4000, 2500
 Session.BLOCK = 500                  -- rows or events read between two looks at the counter
 
-local byte, min = string.byte, math.min
+local min = math.min
 local DASH = byte("-")
-local BYTE, CODE_OF_BYTE, KIND_OF_BYTE = {}, {}, {}   -- byte -> value 0..61, row code, event kind
-for ch, v in pairs(VALUE) do BYTE[byte(ch)] = v end
+local CODE_OF_BYTE, KIND_OF_BYTE = {}, {}   -- byte -> row code, event kind
 for ch in pairs(Session.ROW_CODES) do CODE_OF_BYTE[byte(ch)] = ch end
 for ch in pairs(Session.EVENT_KINDS) do KIND_OF_BYTE[byte(ch)] = ch end
 
@@ -443,13 +453,13 @@ local function decodeValues(str, column, from, to, out, n)
 	return true
 end
 
--- Calls `pause` once `work.done` reaches `every`.
-local function paced(work, count, every, pause)
+-- Calls `pause` with its part of a `frame` once `work.done` reaches `every`.
+local function paced(work, count, every, frame, pause)
 	if not pause then return end
 	work.done = work.done + count
 	if work.done >= every then
 		work.done = 0
-		pause()
+		pause(every / frame)
 	end
 end
 
@@ -471,7 +481,7 @@ local function decodeEvents(str, out, work, pause)
 				b = str:sub(pos + 8, pos + 8), c = str:sub(pos + 9, pos + 9),
 				n = (high and low) and high * 62 + low or -1, raw = str:sub(pos + 10, pos + 11) }
 		end
-		paced(work, last - first + 1, Session.PAUSE_EVENTS, pause)
+		paced(work, last - first + 1, Session.PAUSE_EVENTS, Session.FRAME_EVENTS, pause)
 	end
 	return true
 end
@@ -507,7 +517,7 @@ function Session.Decode(s, pause)
 				if not decodeValues(strs[column], column, first, last, out[column], done) then return nil, "rows" end
 			end
 			done = done + last - first + 1
-			paced(work, last - first + 1, Session.PAUSE_ROWS, pause)
+			paced(work, last - first + 1, Session.PAUSE_ROWS, Session.FRAME_ROWS, pause)
 		end
 	end
 	local waiting = type(buf.t) == "table" and #buf.t or 0

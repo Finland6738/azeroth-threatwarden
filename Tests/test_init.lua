@@ -41,7 +41,7 @@ describe("loading the addon", function()
 			"AzerothThreatwarden/Locales/ukUA.lua", "AzerothThreatwarden/Locales/viVN.lua",
 			"AzerothThreatwarden/Locales/zhCN.lua", "AzerothThreatwarden/Locales/zhTW.lua",
 			"AzerothThreatwarden/Core/Init.lua",
-			"AzerothThreatwarden/Core/Features.lua", "AzerothThreatwarden/Core/Scheduler.lua",
+			"AzerothThreatwarden/Core/Features.lua", "AzerothThreatwarden/Core/Work.lua", "AzerothThreatwarden/Core/Scheduler.lua",
 			"AzerothThreatwarden/Core/Config.lua", "AzerothThreatwarden/Core/Diagnostics.lua",
 			"AzerothThreatwarden/Core/Commands.lua",
 			"AzerothThreatwarden/Data/Demo.lua", "AzerothThreatwarden/Core/Demo.lua", "AzerothThreatwarden/Data/TargetTracker.lua",

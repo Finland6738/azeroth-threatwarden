@@ -1,7 +1,7 @@
 # 0039. Of azeroth-lib only Jobs is taken now
 
 - Status: Accepted; built by [M26](../roadmap/M26-azeroth-lib.md) (*Jobs* is embedded and runs the queue of
-  `Scheduler.Frame` since M26.3, the builds move from M26.4). Applies [ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) and makes its point 6 precise. M26 amends points 1 and 2 of [ADR 0022](0022-heavy-work-outside-the-ticks-is-cut-into-frames.md) when *Jobs* lands
+  `Scheduler.Frame` since M26.3, the timeline is a job since M26.4, the other builds follow). Applies [ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) and makes its point 6 precise. M26.4 amends points 1 and 2 of [ADR 0022](0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)
 - Date: 2026-12-27
 
 ## Context
@@ -81,6 +81,8 @@ So the adoption makes sense here for **one module of eight**. The other seven wo
 - **Differs:** the limit is time (4 ms for each frame, 1 ms in combat), shared by every addon that uses the module, and no longer a number of rows. A build started in combat goes on more slowly; without `combat = true` it waits for the end of the fight.
 - **In the addon (M26.3, 2026-12-28):** 5 205 KB after loading (5 172 after M26.2), so 5 KB are free. The queue of
   `Scheduler.Frame` runs in one job: the frames of work are the same as before, the worst of each within 1 000 instructions.
+- **The timeline (M26.4, 2026-12-28):** the shape of every build is in `Core/Work.lua`. 15 or 16 frames instead of 32 to 36 for
+  recordings at the limits, no piece over 62 000 instructions, and still 5 205 KB after loading.
 - **Risk:** what 4 ms are worth in the game has never been measured. ADR 0022 refused a time limit because offline tests could not repeat it. A clock that counts instructions removes that reason.
 
 ### Timers

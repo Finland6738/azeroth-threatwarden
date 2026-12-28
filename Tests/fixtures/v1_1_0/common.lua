@@ -121,6 +121,103 @@ function C.Results()
 	return out
 end
 
+-- Recordings at the limits of one session (30 000 rows, about 6 000 events), made with the functions of Data/Session.lua:
+-- name -> what it adds at each tick. Their timelines are megabytes of text, so limits.txt holds a number for each part.
+C.LIMITS = {
+	-- a raid of 40 read at every tick: states, crossings, holders, alerts, deaths
+	{ name = "raid", units = 40, ticks = 750, tick = function(S, s, i, t)
+		for u = 1, 40 do
+			local p = u == 2 and 1000 or (i * 7 + u * 13) % 1100
+			S.AddRow(s, t, 1, u, p, p >= 1000 and "3" or "0")
+		end
+		for u = 3, 9 do
+			S.AddEvent(s, t, "S", 1, u, 0, ("SWDU"):sub((i + u) % 4 + 1, (i + u) % 4 + 1),
+				("SWDU"):sub((i + u + 3) % 4 + 1, (i + u + 3) % 4 + 1))
+		end
+		if i % 20 == 0 then S.AddEvent(s, t, "A", 1, 1 + i % 3, 2, "0", "1") end
+		if i % 9 == 0 then S.AddEvent(s, t, "L", 1, 5, 3, "w", "1", "0") end
+		if i % 50 == 0 then S.AddEvent(s, t, "D", 0, 1 + i % 40) end
+	end },
+	-- nothing readable, and every tick something that breaks a segment or makes a gap of the whole chart
+	{ name = "gaps", units = 40, ticks = 750, tick = function(S, s, i, t)
+		local what, mob = i % 5, 1 + i % 5
+		if what == 0 then S.AddEvent(s, t, "T", 0, 0, 0, i % 2 == 0 and "d" or "l")
+		else S.AddEvent(s, t, "T", mob) end
+		S.AddEvent(s, t, "M", 0, 0, 0, ("vns"):sub(i % 3 + 1, i % 3 + 1), "S")
+		if i % 7 == 0 then S.AddEvent(s, t, "G", 0, 0, 0, "t", "-", "-", 12) end
+		if i % 11 == 0 then
+			S.AddEvent(s, t, "c")
+			S.AddEvent(s, t + 1, "C", 0, 0, 0, "2")
+		end
+		for u = 1, 4 do S.AddEvent(s, t + 1, "S", mob, u, 0, u % 2 == 0 and "U" or "-", "S") end
+		for u = 1, 40 do
+			local code = ("S0MaT"):sub((i + u) % 5 + 1, (i + u) % 5 + 1)
+			S.AddRow(s, t + 1, mob, u, code == "0" and 500 + u or -1, code)
+		end
+	end },
+	-- one unit alone, at 10 readings a second, unknown two times in three
+	{ name = "alone", units = 1, ticks = 30000, step = 1, tick = function(S, s, i, t)
+		S.AddRow(s, t, 1, 1, i % 3 == 0 and i % 900 or -1, i % 3 == 0 and "0" or "S")
+		if i % 6 == 0 then S.AddEvent(s, t, "S", 1, 1, 0, i % 12 == 0 and "U" or "W", i % 12 == 0 and "W" or "U") end
+	end },
+}
+
+local function limitSession(case)
+	local S = Mock.ns.Session
+	local s = S.New{ id = "limits-" .. case.name, started = 100000, group = "raid",
+		rec = { hz = 2, warning = 80, danger = 95, mode = "values" } }
+	for u = 1, case.units do
+		S.AddUnit(s, { name = "Raider" .. u, token = "raid" .. u, me = u == 1 or nil, role = u == 2 and "TANK" or nil }, 0)
+	end
+	for m = 1, 5 do S.AddMob(s, { name = "Boss" .. m }, 0) end
+	S.AddEvent(s, 0, "C", 0, 0, 0, "1")
+	S.AddEvent(s, 0, "M", 0, 0, 0, "v")
+	S.AddEvent(s, 0, "T", 1)
+	local step = case.step or 5
+	for i = 1, case.ticks do case.tick(S, s, i, i * step) end
+	S.AddEvent(s, case.ticks * step + 5, "c")
+	S.Join(s)
+	s.state, s.ended, s.dur, s.fight = "complete", "combat", case.ticks * step + 5, case.ticks * step + 5
+	eq(s.n, S.LIMITS.rows, case.name)
+	return s
+end
+
+-- One line for each part of `value`: its name and a number made of all its text.
+local function digest(value)
+	local keys, out = {}, {}
+	for k, v in pairs(value) do
+		if type(v) ~= "function" and k ~= "session" then keys[#keys + 1] = k end
+	end
+	table.sort(keys)
+	for i, k in ipairs(keys) do
+		local text, sum = C.Text(value[k]), 0
+		for at = 1, #text do sum = (sum * 65599 + text:byte(at)) % 4294967296 end
+		out[i] = ("%s %.0f %d"):format(k, sum, #text)
+	end
+	return table.concat(out, "\n")
+end
+
+-- The recording at the limits number `i`, stored in the client as it is.
+function C.AddLimit(i)
+	local ns = Mock.ns
+	truthy(ns.Config:Set("account.settings.recording.maxKB", ns.Config.RECORDING.maxKB.max))
+	local s = limitSession(C.LIMITS[i])
+	truthy(ns.Storage.Add(s))
+	return s
+end
+
+-- The timeline of each, as text: today's addon gives the same as v1.1.0.
+function C.Limits()
+	local out = {}
+	for i, case in ipairs(C.LIMITS) do
+		local s = C.AddLimit(i)
+		local model = build("timeline", function(done) Mock.ns.Timeline.Build(s.id, done) end)
+		out[#out + 1] = ("[%s] %d rows, %d events\n%s\n"):format(case.name, model.rows, model.ne, digest(model))
+		truthy(Mock.ns.Storage.Delete(s.id))
+	end
+	return table.concat(out)
+end
+
 -- *Reset settings* as the button of the Settings window does it (UI/Settings.lua).
 function C.ResetSettings()
 	local ns = Mock.ns

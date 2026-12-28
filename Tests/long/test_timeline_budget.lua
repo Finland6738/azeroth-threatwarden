@@ -16,6 +16,7 @@ local UNITS, TICKS, STEP = 40, 750, 5     -- 30 000 rows, one tick every 5 tenth
 local BUDGET = { instructions = 2000000, bytes = 512 }
 
 before_boot(function(M)
+	M.WorkClock()      -- a build is a job of AzerothLib-Jobs-1.0, cut by its work (M26.4)
 	M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true }
 end)
 
@@ -54,8 +55,7 @@ describe("the cost of a timeline view (SPEC-05 §4.7)", function()
 		local d = assert(Mock.ns.Session.Decode(s))
 		local m
 		local build = T.instructions(function() m = TL.Compute(s, d) end, 1000)
-		T.log(("compute: %d instructions for %d rows and %d events (in slices of %d in the game)"):format(build,
-			d.n, d.ne, TL.SLICE))
+		T.log(("compute: %d instructions for %d rows and %d events"):format(build, d.n, d.ne))
 		eq(#m.series, TL.MAX_SERIES)
 		local all = {}
 		for u = 1, UNITS do all[u] = u end
@@ -226,6 +226,74 @@ describe("the build of the timeline in frames, rows unknown (#179)", function()
 			local unknown = 0
 			for _, se in ipairs(model.units) do unknown = unknown + #se.unknownAll end
 			truthy(unknown > 0, "the unknown time is in the model")
+		end)
+	end
+end)
+
+-- The recordings at the limits of Tests/fixtures/v1_1_0/common.lua (M26.4): the same model as v1.1.0, in at most FRAMES
+-- frames; and nothing between two looks at the clock over PIECE, from the decoding to the result.
+local FRAMES, PIECE = 20, 150000
+
+describe("the timeline of recordings at the limits as a job (M26.4, ADR 0022)", function()
+	before_boot(function(M)
+		M.features = { monitor = true, alerts = true, coach = true, recording = true, reports = true, timeline = true }
+	end)
+
+	local env = getfenv(1)
+	local function common()
+		local chunk = assert(loadstring(T.readFile("Tests/fixtures/v1_1_0/common.lua"), "@common.lua"))
+		setfenv(chunk, env)
+		return chunk()
+	end
+
+	it("gives the same models as v1.1.0", function()
+		local C = common()
+		local expected = T.readFile(C.DIR .. "limits.txt"):gsub("\r", "")
+		eq(C.Limits(), expected)
+	end)
+
+	for i, name in ipairs({ "raid", "gaps", "alone" }) do
+		it("takes few frames, in small pieces: " .. name, function()
+			local C = common()
+			eq(C.LIMITS[i].name, name)
+			local ns = Mock.ns
+			local s = C.AddLimit(i)
+			for _ = 1, 10 do Mock.Advance(0.02, 0.02) end
+			local model
+			local worst = T.instructions(function() ns.Timeline.Build(s.id, function(m) model = m end) end, 1000)
+			truthy(worst < 20000, "nothing heavy in the frame that asks: " .. worst)
+			local frames = 1
+			while not model do
+				worst = math.max(worst, T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000))
+				frames = frames + 1
+				truthy(frames < 1000, "the build never ends")
+			end
+			truthy(worst <= FRAME, "worst frame: " .. worst)
+			truthy(frames <= FRAMES, "frames: " .. frames)
+
+			-- the same build with a pause that only looks: each piece on its own
+			truthy(ns.Storage.Delete(s.id))
+			s = C.AddLimit(i)
+			Mock.Advance(0.02, 0.02)
+			local piece, at, last, looks = 0, 0, nil, 0
+			ns.Work.Jobs().Run = function(_, fn)
+				last = debugprofilestop()
+				fn(function()
+					local now = debugprofilestop()
+					looks = looks + 1
+					if now - last > piece then piece, at = now - last, looks end
+					last = debugprofilestop()
+				end)
+				return {}
+			end
+			model = nil
+			ns.Timeline.Build(s.id, function(m) model = m end)
+			ns.Work.Jobs().Run = nil
+			notNil(model)
+			piece = piece * 200000
+			T.log(("%s: the worst frame %d instructions, %d frames; the largest piece %d (number %d of %d)"):format(name, worst,
+				frames, piece, at, looks))
+			truthy(piece <= PIECE, ("a piece of %d instructions, at most %d"):format(piece, PIECE))
 		end)
 	end
 end)

@@ -1,5 +1,5 @@
 -- Timeline: the model of the Threat Timeline of a recorded session (SPEC-05 §4.1–§4.7; RPL-01–RPL-05; ADR 0003, 0017).
--- Lua 5.1, no game API (the next frame and the profiling clock through Core/Compat.lua), nothing saved. Behind the
+-- Lua 5.1, no game API, nothing saved. Behind the
 -- `timeline` switch (ADR 0014). Threatwarden's own.
 --
 -- A view over the session: everything comes from its rows and events (Storage.Decode), with the periods, the states,
@@ -9,7 +9,7 @@
 -- reason (unknown, never filled).
 --
 --   Timeline.Compute(session, decoded, step)   the model (one pass; `step` is called once per event and row)
---   Timeline.Build(id, done)                    Storage.Decode, then Compute in slices of SLICE rows or events per frame;
+--   Timeline.Build(id, done)                    Storage.Decode, then Compute, as a job (Core/Work.lua);
 --                                               done(model) or done(nil, "off" / "unknown" / "recording" / "damaged" /
 --                                               "error"); one model is kept in memory, dropped at SESSIONS_CHANGED
 --   Timeline.View(model, a, b, buckets, series, out)   the first, last, lowest and highest reading per column
@@ -17,7 +17,7 @@
 --   Timeline.Group(markers, a, b, width, out)   the markers of the event track grouped under MARKER_PX
 --   Timeline.MarkerText / GapText / OutcomeText / ModeText / ReasonText / TimeText / PercentText   the words
 --                                               (TIMELINE_* keys)
---   Timeline.AddBreaks / SortBreaks / Segment / Between / FirstAfter   the segment rule of §4.3, which
+--   Timeline.AddBreaks / SplitBreaks / Segment / Between / FirstAfter   the segment rule of §4.3, which
 --                                               Data/AggroLoss.lua (M10.2) uses on the readings before an aggro loss
 --
 -- Times are tenths of a second from the start of the session. A segment is kept on the reading it ends at: for the
@@ -29,10 +29,9 @@ ns.modules = ns.modules or {}
 local Timeline = {}
 ns.Timeline, ns.modules.Timeline = Timeline, Timeline
 
-local Session, Storage, Compat, Report = ns.Session, ns.Storage, ns.Compat, ns.Report
-local type, pairs, ipairs, tostring, floor, max, min, sort = type, pairs, ipairs, tostring, math.floor, math.max, math.min, table.sort
+local Session, Storage, Report = ns.Session, ns.Storage, ns.Report
+local type, pairs, ipairs, floor, max, min, sort = type, pairs, ipairs, math.floor, math.max, math.min, table.sort
 
-Timeline.SLICE = 5000           -- rows or events per frame (§4.2)
 Timeline.ESTIMATE_MAX = 100     -- tenths: two readings further apart are not joined (§4.3)
 Timeline.MIN_VIEW = 50          -- tenths: the narrowest view (§4.7)
 Timeline.BUCKET_PX = 2          -- pixels per column (§4.7)
@@ -46,19 +45,12 @@ Timeline.MAX_LANES = 10         -- state lanes (§4.6)
 Timeline.SEGMENT_CATEGORY = { solid = "detected", dashed = "estimated", none = "unknown" }
 Timeline.GAP_CATEGORY = "unknown"
 Timeline.GAP_KINDS = { "unknown", "stale", "mode", "nomob", "tick", "limit" }
--- The reasons a segment is absent (§4.3), in the order they are checked.
-Timeline.BREAKS = { "first", "mob", "row", "target", "tick", "mode", "combat", "limit", "exit", "far" }
 
 local ROW_REASON = Session.REASON_WORD
 local MODE_REASON = Session.REASON_WORD
-local MODE_NAME = { v = "values", s = "state", n = "none" }
-local VALID_MODE = { values = true, state = true, none = true }
-local STATE_ONLY = { a = true, b = true, c = true, d = true }
+local MODE_NAME, STATE_ONLY = Session.MODE_NAME, Session.STATE_ONLY
 local NOMOB_REASON = { n = "none", d = "died", l = "lost" }
-local CATEGORY_NAME, CONFIDENCE_NAME, RULE_NAME = {}, {}, {}
-for name, code in pairs(Session.CATEGORY_CODE) do CATEGORY_NAME[code] = name end
-for name, code in pairs(Session.CONFIDENCE_CODE) do CONFIDENCE_NAME[code] = name end
-for name, code in pairs(Session.RULE_CODE) do RULE_NAME[code] = name end
+local CATEGORY_NAME, CONFIDENCE_NAME, RULE_NAME = Session.CATEGORY_NAME, Session.CONFIDENCE_NAME, Session.RULE_NAME
 
 -- Grouping: the icon of a group is the most important marker's (§4.5).
 local PRIO = { D = 1, took = 2, C = 3, c = 3, T = 4, N = 5, L = 6, H = 7 }
@@ -80,13 +72,36 @@ local I = Report.Intervals
 ---------------------------------------------------------------------------------------------------------------------
 -- Small helpers
 ---------------------------------------------------------------------------------------------------------------------
--- Intervals of `list` ({ from, to, ... }) cut to the periods `periods` ({ from, to }), with the rest of each entry.
-local function clipTo(list, periods, out)
+-- Intervals of `list` ({ from, to, ... }) cut to the periods `periods` ({ from, to }), with the rest of each entry. Both
+-- are in order of time and do not overlap.
+local function clipTo(list, periods, out, step)
+	local first = 1
 	for _, g in ipairs(list) do
-		for _, p in ipairs(periods) do
-			local from, to = max(g[1], p[1]), min(g[2], p[2])
-			if to > from then out[#out + 1] = { from, to, g[3], g[4] } end
+		while periods[first] and periods[first][2] <= g[1] do first = first + 1 end
+		local i = first
+		while periods[i] and periods[i][1] < g[2] do
+			out[#out + 1] = { max(g[1], periods[i][1]), min(g[2], periods[i][2]), g[3], g[4] }
+			i = i + 1
+			step()
 		end
+		step()
+	end
+	return out
+end
+
+-- The time covered by two lists of intervals, each in order of its starts: merged, in order.
+local function union(a, b, step)
+	local out, i, j, last = {}, 1, 1, nil
+	while a[i] or b[j] do
+		local x
+		if a[i] and (not b[j] or a[i][1] <= b[j][1]) then x, i = a[i], i + 1 else x, j = b[j], j + 1 end
+		if last and x[1] <= last[2] then
+			if x[2] > last[2] then last[2] = x[2] end
+		else
+			last = { x[1], x[2] }
+			out[#out + 1] = last
+		end
+		step()
 	end
 	return out
 end
@@ -148,7 +163,8 @@ end
 -- The segment rule (§4.3), exposed for Data/AggroLoss.lua (SPEC-05 §11.5, M10.2): one rule, not a copy
 ---------------------------------------------------------------------------------------------------------------------
 -- The breaks of event `e` added to `breaks` ({ t, reason }) and to `exits` (unit -> times it left the list): a `c`, a
--- `T`, an `M` towards `state` or `none`, the two ends of a `G`, the `Z` of the samples, the `S` of an exit.
+-- `T`, an `M` towards `state` or `none`, the two ends of a `G`, the `Z` of the samples, the `S` of an exit. The events
+-- come in order of time, and so do the breaks: the start of a `G` goes before those that came during it.
 function Timeline.AddBreaks(e, breaks, exits)
 	local t, k = e.t, e.k
 	if k == "c" then
@@ -166,7 +182,12 @@ function Timeline.AddBreaks(e, breaks, exits)
 		if name and name ~= "values" then breaks[#breaks + 1] = { t, "mode" } end
 	elseif k == "G" then
 		if e.n > 0 then
-			breaks[#breaks + 1] = { max(t - e.n, 0), "tick" }
+			local from, i = max(t - e.n, 0), #breaks
+			while i > 0 and breaks[i][1] > from do
+				breaks[i + 1] = breaks[i]
+				i = i - 1
+			end
+			breaks[i + 1] = { from, "tick" }
 			breaks[#breaks + 1] = { t, "tick" }
 		end
 	elseif k == "Z" then
@@ -174,13 +195,8 @@ function Timeline.AddBreaks(e, breaks, exits)
 	end
 end
 
--- The breaks in order of time (equal times in the order they were added): two arrays, times and reasons.
-function Timeline.SortBreaks(breaks)
-	for i, b in ipairs(breaks) do b[3] = i end
-	sort(breaks, function(x, y)
-		if x[1] ~= y[1] then return x[1] < y[1] end
-		return x[3] < y[3]
-	end)
+-- The breaks as two arrays, times and reasons.
+function Timeline.SplitBreaks(breaks)
 	local bt, bk = {}, {}
 	for i, b in ipairs(breaks) do bt[i], bk[i] = b[1], b[2] end
 	return bt, bk
@@ -211,7 +227,10 @@ end
 function Timeline.Between(t1, t2, dirty, bt, bk, exits, join, j, x)
 	if dirty then return "none", "row", j, x end
 	j = j or Timeline.FirstAfter(bt, t1)
-	while bt[j] and bt[j] <= t1 do j = j + 1 end
+	if bt[j] and bt[j] <= t1 then
+		j = j + 1
+		if bt[j] and bt[j] <= t1 then j = Timeline.FirstAfter(bt, t1) end      -- many went by: not one by one
+	end
 	if bt[j] and bt[j] < t2 then return "none", bk[j], j, x end
 	if exits then
 		x = x or Timeline.FirstAfter(exits, t1)
@@ -276,17 +295,16 @@ end
 
 -- The gaps of the whole chart (§4.4), in order: `ticks` everywhere, mode and no mob (`nomobs`) only inside combat (out
 -- of combat is not a gap), the samples stopped.
-local function wholeGaps(model, ticks, nomobs)
+local function wholeGaps(model, ticks, nomobs, step)
 	local none = {}
 	for _, band in ipairs(model.modes) do
 		if band[3] == "none" then none[#none + 1] = { band[1], band[2], "mode", band[4] } end
 	end
-	local whole = clipTo(none, model.combat, {})
+	local whole = clipTo(none, model.combat, {}, step)
 	for _, g in ipairs(ticks) do whole[#whole + 1] = g end
-	clipTo(nomobs, model.combat, whole)
+	clipTo(nomobs, model.combat, whole, step)
 	if model.trunc and model.dur > model.trunc then whole[#whole + 1] = { model.trunc, model.dur, "limit", "samples" } end
-	sort(whole, byFrom)
-	return whole
+	return ns.Work.Sort(whole, byFrom, step)
 end
 
 -- The events of the timeline's own: the markers, the mode bands, the whole-chart gaps, the breaks of the segments.
@@ -329,9 +347,9 @@ local function walkEvents(model, d, crossingOf, step)
 	end
 	closeMode(model.dur)
 	closeNomob(model.dur)
-	model.gaps = wholeGaps(model, ticks, nomobs)
+	model.gaps = wholeGaps(model, ticks, nomobs, step)
 
-	local bt, bk = Timeline.SortBreaks(breaks)
+	local bt, bk = Timeline.SplitBreaks(breaks)
 	return bt, bk, exits
 end
 
@@ -374,7 +392,7 @@ local function walkRows(model, d, bt, bk, exits, acc, step)
 				local prev = lastNum[u]
 				if prev then
 					se.segs[k], se.why[k], bp[u], ep[u] = Segment(d, prev, i, dirty[u], bt, bk, exits[u], join,
-						bp[u] or 1, ep[u] or 1)
+						bp[u], ep[u])
 				else
 					se.segs[k], se.why[k] = "none", "first"
 				end
@@ -439,7 +457,7 @@ local function newModel(s, d)
 		hz = hz, join = max(30 / hz, 10),
 		warning = type(rec.warning) == "number" and rec.warning or nil,
 		danger = type(rec.danger) == "number" and rec.danger or nil,
-		startMode = VALID_MODE[rec.mode] and rec.mode or nil,
+		startMode = Session.MODE_CODE[rec.mode] and rec.mode or nil,
 		combat = {}, mobs = {}, modes = {}, gaps = {}, units = {}, events = {}, info = {}, mobInfo = {},
 		rows = d.n, ne = d.ne, d = d,
 	}
@@ -477,12 +495,10 @@ local function walkHooks(model, crossingOf)
 	}
 end
 
--- One unit: its states in order, its presence on the list, all its unknown time (for the summary). `wholeUnknown` the
--- unknown time of the whole chart.
+-- One unit: its presence on the list and all its unknown time (for the summary). `wholeUnknown` the unknown time of the
+-- whole chart. Its states and holds are in order: Report.Walk opens one at a time for each unit, on the monitored mob.
 local function finishSeries(se, wholeUnknown, step)
-	sort(se.states, byFrom)
-	sort(se.holds, byFrom)
-	local present = se.present
+	local present, unsure = se.present, {}
 	for _, st in ipairs(se.states) do
 		local p = present[#present]
 		if p and p[3] == st[4] and st[1] <= p[2] then
@@ -490,21 +506,10 @@ local function finishSeries(se, wholeUnknown, step)
 		else
 			present[#present + 1] = { st[1], st[2], st[4] }
 		end
-	end
-	-- one step per gap and per state, so a session full of unknown rows is cut into frames too (#179)
-	local all = {}
-	for _, g in ipairs(se.unknown) do
-		all[#all + 1] = { g[1], g[2] }
+		if st[3] == "U" then unsure[#unsure + 1] = st end
 		step()
 	end
-	for _, st in ipairs(se.states) do
-		if st[3] == "U" then all[#all + 1] = { st[1], st[2] } end
-		step()
-	end
-	local listed = {}
-	for _, p in ipairs(present) do listed[#listed + 1] = { p[1], p[2] } end
-	for _, i in ipairs(I.intersect(I.merge(listed), wholeUnknown)) do all[#all + 1] = i end
-	se.unknownAll = I.merge(all)
+	se.unknownAll = union(se.unknown, union(unsure, I.intersect(present, wholeUnknown, step), step), step)
 end
 
 -- The model of `s` from its decoded rows and events `d` (§4.2). `step` (may be nil) is called once per event and
@@ -521,9 +526,9 @@ function Timeline.Compute(s, d, step)
 
 	local wholeUnknown = {}
 	for _, g in ipairs(model.gaps) do
-		if g[3] == "mode" or g[3] == "tick" then wholeUnknown[#wholeUnknown + 1] = { g[1], g[2] } end
+		if g[3] == "mode" or g[3] == "tick" then wholeUnknown[#wholeUnknown + 1] = g end
 	end
-	wholeUnknown = I.merge(wholeUnknown)
+	wholeUnknown = union(wholeUnknown, {}, step)
 	for _, se in ipairs(model.units) do finishSeries(se, wholeUnknown, step) end
 
 	model.outcome = Report.Shared.outcome(model.modes, model.combat, hasNum, hasState)
@@ -701,7 +706,7 @@ function Timeline.Group(markers, a, b, width, out)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
--- Building in slices (§4.2)
+-- Building as a job (§4.2, Core/Work.lua)
 ---------------------------------------------------------------------------------------------------------------------
 local function listen()
 	if listening or not ns.Bus then return end
@@ -717,44 +722,19 @@ function Timeline.Build(id, done)
 	if not on() then done(nil, "off") return end
 	listen()
 	local s = Storage.Get(id)
-	if not s then done(nil, "unknown") return end
-	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then done(nil, "recording") return end
-	if cache.s == s then done(cache.model) return end
+	if s and cache.s == s then done(cache.model) return end
 
-	local ms, frames = 0, 0
-	local step, pause, edge = Report.Slicer(s, Timeline.SLICE)
-	local co = coroutine.create(function()
-		edge()
-		local d, why = Storage.Decode(id, pause)
-		if not d then return nil, why end
-		edge()
-		local result = Timeline.Compute(s, d, step)
-		edge()
-		return result
-	end)
-	local function resume()
-		if Storage.Get(id) ~= s then done(nil, "unknown") return end   -- deleted while building
-		if not on() then done(nil, "off") return end                    -- turned off while building (M23.4b)
-		local before = Compat.ProfileMs()
-		local ok, result, why = coroutine.resume(co)
-		local after = Compat.ProfileMs()
-		frames = frames + 1
-		if before and after then ms = ms + after - before end
-		if not ok then
-			local Diag = ns.Diagnostics
-			Timeline.lastError = Diag and Diag.CleanError(result) or tostring(result)
-			done(nil, "error")
-		elseif coroutine.status(co) == "dead" then
-			if not result then done(nil, why) return end
-			cache.s, cache.model = s, result
+	ns.Work.Build(id, { on = on, compute = Timeline.Compute, done = function(model, why, text)
+		if model then
+			cache.s, cache.model = s, model
 			local st = Timeline.stats
-			st.builds, st.frames, st.ms = st.builds + 1, frames, (before and after) and ms or nil
-			done(result)
-		elseif not ns.Scheduler.Frame(resume) then
-			resume()
+			st.builds = st.builds + 1
+			st.ms, st.frames = ns.Work.Spent()
+		elseif text then
+			Timeline.lastError = text
 		end
-	end
-	resume()
+		done(model, why)
+	end })
 end
 
 function Timeline.Cached() return cache.model end

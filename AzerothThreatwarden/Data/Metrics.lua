@@ -46,9 +46,8 @@ Metrics.BASE = { crossings = "state", stateTime = "state", holders = "state", ag
 	maxNotHolding = "values", unstable = "state", risk = "state", warningCross = "state", dangerCross = "state",
 	warningTime = "state", dangerTime = "state", aggro = "state", maxPct = "values" }
 
-local STATE_ONLY = { a = true, b = true, c = true, d = true }
-local MODE_NAME = { v = "values", s = "state", n = "none" }
-local VALID_MODE = { values = true, state = true, none = true }
+local STATE_ONLY = Session.STATE_ONLY
+local MODE_NAME, VALID_MODE = Session.MODE_NAME, Session.MODE_CODE
 
 local cache = {}                  -- { id, s, metrics }, the most recently used last
 Metrics.stats = { builds = 0, ms = nil, frames = 0 }

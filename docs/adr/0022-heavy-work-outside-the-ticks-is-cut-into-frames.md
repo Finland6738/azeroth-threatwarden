@@ -1,6 +1,7 @@
 # 0022. Heavy work outside the ticks is cut into frames, one slice per frame
 
-- Status: Accepted (M8.6, before the M0 probe; to verify in the game: P10)
+- Status: Accepted (M8.6, before the M0 probe; to verify in the game: P10). Points 1 and 2 amended by M26.4: the limit
+  becomes time, one build after the other ([update](#update-2026-12-28-m264-the-limit-is-time))
 - Date: 2026-11-29
 
 ## Context
@@ -70,3 +71,31 @@ page is drawn once, and the Reports page, for the recording settings, redraws on
 said *the theme and the report once*). Deferring the Settings page had broken two checks: a function waiting in
 `Scheduler.Frame` takes a turn and delays the one behind it, here the unit cards made ahead for the next report, which
 the click then had to make itself.
+
+## Update (2026-12-28, M26.4): the limit is time
+
+*Jobs* of `azeroth-lib` ([ADR 0039](0039-only-jobs-of-azeroth-lib-is-taken-now.md)) gives long work a limit in milliseconds
+for each frame: 4, or 1 in a fight, shared by every job of every addon that uses it. This is the time budget refused above,
+for a reason that is gone: *nothing could be tested offline*. The tests now have a clock that counts instructions
+([ADR 0010](0010-offline-tests-with-lupa-and-a-mock-client.md), `M.WorkClock()`, 200 000 for 1 ms), so a build is cut in the
+same places at every run. That a cut can fall anywhere is checked too: a test cuts a build at every pause and compares.
+
+Points 1 and 2 change, for the builds that have become jobs; **the timeline is the first**, and M26.5 to M26.9 move the
+others:
+
+1. **One set of jobs in place of the queue of slices.** `Core/Work.lua` holds the addon's one *Jobs* object and the shape of
+   every build: is it still wanted, decode, compute, a frame of its own for the result, `done` called once in every case.
+   Until M26.9 `Scheduler.Frame` is a job of the same object, with a higher priority, so what is left of the queue and the
+   new jobs share the limit and do not add up.
+2. **Small units in place of slices.** A build looks at the clock every 100 rows or events (500 while it decodes), and no
+   piece between two looks costs over **150 000** instructions, on recordings at the limits that are read, unknown, broken
+   at every tick, or of one unit alone. A frame is then the limit and one piece at most, 950 000 instructions offline.
+   `table.sort` cannot give way, so a list of over 800 entries goes through `Work.Sort`.
+
+Points 3 to 6 stay. For point 3 the result waits for a frame in which the addon did no other long work, because what shows it
+(a chart, a report) can fill a frame alone.
+
+Measured on three recordings at the limits: 15 or 16 frames in place of 32 to 36, the worst 837 000 instructions (2 122 000
+before, on the one of one unit alone). A report, its timeline and its
+metrics together: 89 frames in place of 95, the worst 906 000 (905 000). In a fight a build takes longer than before: 1 ms
+is less than the old slice. What 4 ms are worth in the game is not measured yet (M26.10).
