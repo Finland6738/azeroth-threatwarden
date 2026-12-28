@@ -7,6 +7,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **A large export is ready sooner** (M26.7, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): every export is
+  written as a job of *Jobs*, with a limit of time for each frame and no longer a number of rows. In the offline tests the readings of a
+  recording at the limits take 13 frames in place of 26 and its events 5 in place of 10; the heaviest frame goes from 527 000 instructions to
+  859 000, under the limit of 1 000 000. During a fight it can take longer than before, because the limit is smaller there. Every text is byte by
+  byte the one of `1.1.0`, also for recordings at the limits, with the names and without. Not tried in the game. Memory after loading: about
+  2 KB less.
 - **The analytics of a long recording, and a comparison, are ready sooner** (M26.6,
   [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): both are built as jobs of *Jobs*, with a limit of time for each
   frame and no longer a number of rows. In the offline tests the metrics of recordings at the limits take 11 to 15 frames in place of 31 to 40,

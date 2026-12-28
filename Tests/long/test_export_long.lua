@@ -1,16 +1,14 @@
 -- What the export of a session at the limits may cost (run_tests.py --long, SPEC-06 §4.6-§4.7, M6.5): the readings of a
 -- session at the row limit (30 000 rows: 40 units for 750 recording ticks) and the events of one at the event limit
--- (6 000), built with Export.Build in slices. Every frame is measured against SLICED; the text keeps whole rows under
+-- (6 000), built with Export.Build as jobs. Every frame is measured against FRAME; the text keeps whole rows under
 -- 256 KB and says what was left out; once the build is done and the text dropped, the memory goes back.
 --
 -- Work is counted in Lua VM instructions (T.instructions), the same on every machine.
 
 local UNITS, TICKS, STEP = 40, 750, 5
 
--- A frame of the export may cost at most SLICED: 1.5 times the worst frame of the report of the same kind of session
--- while it was cut by rows too (390 000, until M26.5; a job fills the time of its frame, so it is no measure any more).
--- Since M8.6 the work of the coroutines counts, and no frame costs more than FRAME (SPEC-08 §8).
-local SLICED = 585000
+-- No frame costs more than FRAME (SPEC-08 §8): a job fills the time of its frame, so 1.5 times the report's worst frame
+-- (SLICED, until M26.7) is no measure any more. The pieces are in Tests/long/test_export_budget.lua.
 local FRAME = 1000000
 -- What the first export may leave (the client's string table and buffers, which grew with the text, not the text
 -- itself: measured about 380 KB), and what three more of it may add.
@@ -97,7 +95,7 @@ local function kb()
 end
 
 describe("the cost of the export of a session at the limits (SPEC-06 §4.7)", function()
-	it("keeps every frame within the report's budget, cuts at whole rows and leaves no memory behind", function()
+	it("keeps every frame within the budget, cuts at whole rows and leaves no memory behind", function()
 		local Export, Report, Storage = Mock.ns.Export, Mock.ns.Report, Mock.ns.Storage
 		truthy(Mock.ns.Config:Set("account.settings.recording.maxKB", Mock.ns.Config.RECORDING.maxKB.max))
 		local report = readingsSession(1)
@@ -138,8 +136,7 @@ describe("the cost of the export of a session at the limits (SPEC-06 §4.7)", fu
 			T.log(("export %s: %d of %d rows, %d frames, worst %d instructions (report %d, ratio %.2f), "
 				.. "text and decoded session %.0f KB, left %.0f KB, %.0f KB more after three more"):format(kind, info.rows,
 				total, count, worst, reportWorst, worst / reportWorst, peak, left, again))
-			truthy(count >= 2, kind .. " in slices: " .. count)
-			truthy(worst <= SLICED, kind .. " worst frame " .. worst)
+			truthy(count >= 2, kind .. " in frames: " .. count)
 			truthy(worst <= FRAME, kind .. " worst frame " .. worst)
 			truthy(left <= LEFT_KB, kind .. " left " .. left .. " KB")
 			truthy(again <= REPEAT_KB, kind .. " kept " .. again .. " KB more")

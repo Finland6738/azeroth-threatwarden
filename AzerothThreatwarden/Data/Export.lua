@@ -4,7 +4,7 @@
 -- `export` switch, with `analytics` and `reports` (ADR 0014).
 -- Adapted from Azeroth Accord (Data/Export.lua), same owner, GPL-3.0 (ADR 0012): the CSV escape and the formula guard,
 -- the "||" of the edit box, the code blocks in parts, the limit with whole rows. Changes: Threatwarden's four contents
--- and their columns, the categories and statuses of every value, the replaced names, the build in slices.
+-- and their columns, the categories and statuses of every value, the replaced names, the build as a job.
 --
 --   Export.Build(request, done)   request = { kind, format, id (a session) or result (a comparison), replace }
 --                                   kind    "fight"    the context, the report and the metrics of one session
@@ -14,8 +14,8 @@
 --                                   format  "csv" | "text"
 --                                 done(text, info) with info = { kind, format, rows, left, bytes, replaced, parts }, or
 --                                 done(nil, "off" / "kind" / "format" / "unknown" / "recording" / "damaged" / "empty" /
---                                 "error"). Events and readings are built in slices of SLICE records per frame (and a
---                                 fight with its aggro losses too); a new Build (or Export.Cancel) drops the one running.
+--                                 "error"). Every export is a job (Core/Work.lua, M26.7), a fight's after its report's and
+--                                 its metrics'; a new Build (or Export.Cancel) drops the one running, `done` not called.
 --   Export.Columns(kind)          the CSV columns of a content: Export.CSV, and with the `aggrolost` switch the loss
 --                                 columns at the end (SPEC-05 §11.12)
 --   Export.Display(text)          the text as the edit box takes it: "|" doubled (EXP-04)
@@ -31,7 +31,7 @@ ns.Export, ns.modules.Export = Export, Export
 
 local Session, Storage, Compat, Report, Metrics, Compare =
 	ns.Session, ns.Storage, ns.Compat, ns.Report, ns.Metrics, ns.Compare
-local type, pairs, ipairs, tostring, pcall, floor, max = type, pairs, ipairs, tostring, pcall, math.floor, math.max
+local type, pairs, ipairs, tostring, floor, max = type, pairs, ipairs, tostring, math.floor, math.max
 local concat = table.concat
 
 -- Q24 and Q15, each answer in one place.
@@ -40,9 +40,7 @@ Export.FORMATS = { "csv", "text" }
 Export.CSV_ONLY = { events = true, readings = true }   -- too long to read as text
 Export.MAX_TEXT = 262144          -- 256 KB: over it, whole rows (and whole parts) only (EXP-07)
 Export.PART_MAX = 1900            -- characters of one part of the text (a chat message takes 2000)
-Export.SLICE = 800                -- events or rows per frame
 Export.NAME_CUT = 18              -- characters of a name in the table of the text
-Export.LOSS_BLOCKS = 5            -- aggro loss blocks of the text per frame
 Export.ANONYMOUS_DEFAULT = false  -- the names stay unless the player asks to replace them (Q15)
 
 -- The CSV columns, fixed and not translated: a program reads them (§4.3). `detected` and `calculated` list, like
@@ -336,7 +334,7 @@ local function unitRows(s, u, names, add)
 	put("unknown_pct", "quality", decimal, "unknown")
 end
 
--- `step` (may be nil) is called once per row written.
+-- `step` is called once per row written.
 local function fightCSV(s, metrics, report, names, step)
 	local w = csvWriter("fight")
 	local total = 0
@@ -356,7 +354,7 @@ local function fightCSV(s, metrics, report, names, step)
 			role = unit and unit.role or "", class = unit and unit.class or "", metric = metric,
 			value = ok and value or "", category = ok and category or "unknown", status = status,
 			reason = c.reason or "", at_least = (ok and c.lower) and "yes" or "", basis = c.basis or "" })
-		if step then step() end
+		step()
 	end
 
 	sessionRows(metrics, add)
@@ -535,10 +533,11 @@ local function compareRecord(row, names)
 	return record
 end
 
-local function compareCSV(result, names)
+local function compareCSV(result, names, step)
 	local w = csvWriter("compare")
 	for _, row in ipairs(result.rows) do
 		if not w:Add(compareRecord(row, names)) then break end
+		step()
 	end
 	return w:Text(), { rows = w.rows, left = #result.rows - w.rows }
 end
@@ -801,11 +800,10 @@ local function lossText(doc, r, pause)
 		local notes = AggroLoss.Notes(r, loss)       -- the cause, then the note on the percentages
 		if notes[2] then doc:Add(notes[2]) end
 		doc:Add(notes[1])
-		if pause and k % Export.LOSS_BLOCKS == 0 then pause() end
+		pause()
 	end
 	local rest = #model.list - AggroLoss.MAX_CARDS
 	if rest > 0 then doc:Add(rest == 1 and L.EXPORT_LOSSES_MORE_ONE or L.EXPORT_LOSSES_MORE:format(rest)) end
-	if pause then pause() end
 end
 
 local function fightText(s, report, metrics, names, pause)
@@ -984,9 +982,10 @@ Export.stats = { builds = 0 }
 local job
 
 function Export.Cancel()
-	if not job then return false end
+	local old = job
 	job = nil
-	return true
+	if old and old.handle then old.handle:Cancel() end
+	return old ~= nil
 end
 
 function Export.Building() return job ~= nil end
@@ -998,51 +997,21 @@ if ns.ReportGates then
 	end)
 end
 
-local function finish(j, text, info)
+-- The end of `j`: `info` with its `text`, or nil and why (and the words of an error).
+local function finish(j, info, why, err)
 	if job ~= j then return end
 	job = nil
+	if not info then
+		Export.lastError = err or Export.lastError
+		j.done(nil, why)
+		return
+	end
+	local text = info.text
+	info.text = nil
 	info.kind, info.format, info.bytes, info.replaced = j.kind, j.format, #text, j.replace
 	Export.stats.builds = Export.stats.builds + 1
 	Export.stats.last = info
 	j.done(text, info)
-end
-
-local function fail(j, why, err)
-	if job ~= j then return end
-	job = nil
-	if err then
-		local Diag = ns.Diagnostics
-		Export.lastError = Diag and Diag.CleanError(err) or tostring(err)
-	end
-	j.done(nil, why)
-end
-
--- Runs `compose` (a text of a few kilobytes) in this frame.
-local function atOnce(j, compose)
-	local ok, text, info = pcall(compose)
-	if ok then finish(j, text, info) else fail(j, "error", text) end
-end
-
--- Runs `compose(step, pause)` as a coroutine, SLICE records per frame (Report.Slicer): it returns the text and what it
--- says about it, or nil and why it cannot.
-local function sliced(j, compose)
-	local step, pause, edge = Report.Slicer(j.session, Export.SLICE)
-	local co = coroutine.create(function()
-		edge()
-		local text, info = compose(step, pause, edge)
-		edge()
-		return text, info
-	end)
-	local function resume()
-		if job ~= j then return end
-		if Storage.Get(j.id) ~= j.session then fail(j, "unknown") return end   -- deleted while building
-		local ok, text, info = coroutine.resume(co)
-		if not ok then fail(j, "error", text)
-		elseif coroutine.status(co) == "dead" then
-			if text then finish(j, text, info) else fail(j, info) end
-		elseif not ns.Scheduler.Frame(resume) then resume() end
-	end
-	resume()
 end
 
 local function isOne(list, value)
@@ -1061,55 +1030,45 @@ function Export.Build(request, done)
 		done(nil, "format")
 		return
 	end
-	job = nil
+	Export.Cancel()
 	local replace = request.replace
 	if replace == nil then replace = Export.ANONYMOUS_DEFAULT end
-	local j = { kind = kind, format = format, id = request.id, replace = replace == true, done = done }
+	local j = { kind = kind, format = format, replace = replace == true, done = done }
 	job = j
+	local id, result = request.id, request.result
 	local names = Export.Names(j.replace, format == "text" and localWords() or nil)
+	local function finished(info, why, err) finish(j, info, why, err) end
+	-- the export itself, a job over the recording: `write(s, d, step, pause)` gives the text and what it says about it
+	local function over(write)
+		j.handle = ns.Work.Build(id, { on = on, done = finished, compute = function(...)
+			local text, info = write(...)
+			info.text = text
+			return info
+		end })
+	end
 
 	if kind == "compare" then
-		local result = request.result
-		if not (result and result.rows and #result.rows > 0) then fail(j, "empty") return end
-		atOnce(j, function()
-			if format == "csv" then return compareCSV(result, names) end
-			return compareText(result, names)
-		end)
-		return
-	end
-
-	local s = Storage.Get(j.id)
-	if not s then fail(j, "unknown") return end
-	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then fail(j, "recording") return end
-	j.session = s
-
-	if kind == "fight" then
-		-- the report's cells and the metrics, each built in slices by its module
-		Report.Build(j.id, function(report, why)
-			if job ~= j then return end
-			if not report then fail(j, why) return end
-			Metrics.Build(j.id, function(metrics, reason)
-				if job ~= j then return end
-				if not metrics then fail(j, reason) return end
-				local function compose(step, pause)
+		if not (result and result.rows and #result.rows > 0) then finish(j, nil, "empty") return end
+		j.handle = ns.Work.Run{ done = finished, work = function(step, pause)
+			local text, info = (format == "csv" and compareCSV or compareText)(result, names, step, pause)
+			info.text = text
+			return info
+		end }
+	elseif kind == "fight" then
+		-- the report's cells and the metrics, each a job of its module
+		Report.Build(id, function(report, why)
+			if not report or job ~= j then finish(j, nil, why) return end
+			Metrics.Build(id, function(metrics, reason)
+				if not metrics or job ~= j then finish(j, nil, reason) return end
+				over(function(s, _, step, pause)
 					if format == "csv" then return fightCSV(s, metrics, report, names, step) end
 					return fightText(s, report, metrics, names, pause)
-				end
-				-- a fight with many aggro losses is thousands of rows: it is written in slices too
-				if report.aggroLost then sliced(j, compose)
-				else atOnce(j, function() return compose() end) end
+				end)
 			end)
 		end)
-		return
+	else
+		over(function(s, d, step) return (kind == "events" and eventsCSV or readingsCSV)(s, d, names, step) end)
 	end
-
-	sliced(j, function(step, pause, edge)
-		local d, why = Storage.Decode(j.id, pause)
-		if not d then return nil, why end
-		edge()
-		if kind == "events" then return eventsCSV(s, d, names, step) end
-		return readingsCSV(s, d, names, step)
-	end)
 end
 
 -- The text as the edit box takes it: "|" doubled, which the client shows and copies as one (EXP-04).

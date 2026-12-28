@@ -364,7 +364,7 @@ con l'interruttore `rolesignals` acceso; la loro riga nella scheda Reports e le 
   prima) e cede quando fa un frame intero, come prima.
   Una registrazione di al più `Report.AT_ONCE` = **500** righe ed eventi si costruisce nel frame che la chiede, se quel
   frame ha ancora tempo; una più lunga non fa nulla di pesante in quel frame e finisce in un frame suo, libero per il
-  disegno (`Core/Work.lua` per report e timeline, `Report.Slicer` per metriche ed esportazione). Il riepilogo `sum` di una registrazione lunga si fa a fette
+  disegno (`Core/Work.lua`; `Report.Slicer` resta per i riepiloghi). Il riepilogo `sum` di una registrazione lunga si fa a fette
   (`Report.SummaryTask`): la prima nel frame dopo la chiusura, nessuna in combattimento (riprende a `COMBAT_ENDED`),
   al più una registrazione lunga per frame; l'elenco la mostra quando c'è (`SESSIONS_CHANGED`), e al `PLAYER_LOGOUT`
   quello non finito si rifà al caricamento seguente. Nella scheda Reports la scelta di un report disegna **una volta**
@@ -1552,9 +1552,9 @@ M10.4, solo con l'interruttore; con l'interruttore spento l'esportazione è byte
   sulla percentuale relativa e per ultima la causa. Senza perdite *No aggro loss by a non-tank recorded*; senza nulla di
   leggibile *Not available* con il motivo; sopra, la riga degli eventi fermi al limite. Con il famiglio del giocatore
   sostituito il nome è già *Your pet*, senza ripeterlo fra parentesi.
-- **Costo**: con l'interruttore *This fight* si scrive a fette come eventi e letture (`Export.SLICE` righe, e
-  `Export.LOSS_BLOCKS` = 5 blocchi del testo, per frame); con 188 perdite il frame peggiore resta sotto 1 000 000 di
-  istruzioni.
+- **Costo**: con l'interruttore *This fight* si scrive come lavoro di *Jobs*, come eventi e letture (M26.7: uno sguardo
+  all'orologio ogni 100 righe del CSV e a ogni blocco del testo); con 188 perdite il frame peggiore resta sotto
+  1 000 000 di istruzioni.
 - **Metriche**: la cella `lossPeak` (solo con l'interruttore, calcolata da `AggroLoss.Compute` sulla stessa decodifica)
   è la mediana dei picchi delle perdite che ne hanno uno (`peaks` su `losses`), con le regole delle percentuali (§1.3 di
   SPEC-06: *Not available* in *state only*, *Insufficient data* sotto il 50 %); nessun picco: *Not available*,

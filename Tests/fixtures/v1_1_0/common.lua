@@ -370,6 +370,29 @@ function C.Comparison(saved)
 	return digest(result) .. "\n"
 end
 
+---------------------------------------------------------------------------------------------------------------------
+-- The exports at the limits (M26.7)
+---------------------------------------------------------------------------------------------------------------------
+C.EXPORTS = { { "fight", "csv" }, { "fight", "text" }, { "events", "csv" }, { "readings", "csv" } }
+
+-- Every export of each recording of C.REPORT_LIMITS, with the names and without, one digest of each text.
+function C.LimitExports(saved)
+	local out = {}
+	for i = 1, #C.REPORT_LIMITS do
+		C.Load(saved)
+		local s = C.AddLimit(i, C.REPORT_LIMITS)
+		for _, replace in ipairs({ false, true }) do
+			local texts = {}
+			for _, e in ipairs(C.EXPORTS) do
+				texts[e[1] .. "_" .. e[2]] = export{ kind = e[1], format = e[2], id = s.id, replace = replace }
+			end
+			out[#out + 1] = ("[%s names %s]\n%s\n"):format(C.REPORT_LIMITS[i].name, replace and "replaced" or "kept",
+				digest(texts))
+		end
+	end
+	return table.concat(out)
+end
+
 -- *Reset settings* as the button of the Settings window does it (UI/Settings.lua).
 function C.ResetSettings()
 	local ns = Mock.ns

@@ -73,15 +73,6 @@ function Motion.FadeIn(region, duration, to)
 	return Motion.Fade(region, to or 1, duration or Motion.BASE)
 end
 
--- Fades a region out and hides it (it keeps its alpha for the next Show).
-function Motion.FadeOut(region, duration)
-	local keep = alphaOf(region)
-	return Motion.Fade(region, 0, duration or Motion.BASE, function()
-		region:Hide()
-		region:SetAlpha(keep > 0 and keep or 1)
-	end)
-end
-
 -- A panel enters: it rises `rise` points while it fades in (the dialog and the popup card, 320 ms). The frame must have
 -- a point; it is moved down for the animation and put back at the end. Returns true when it animates.
 function Motion.Rise(frame, rise, duration)

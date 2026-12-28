@@ -140,6 +140,8 @@ describe("the fixtures", function()
 		add("limits_metrics", C.LimitMetrics(saved))
 		add("limits_comparison", C.Comparison(saved))
 
+		add("limits_exports", C.LimitExports(saved))
+
 		C.Load(saved)
 		C.ResetSettings()
 		local reset = C.Logout()

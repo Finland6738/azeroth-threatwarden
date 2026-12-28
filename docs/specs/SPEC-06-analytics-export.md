@@ -558,14 +558,15 @@ Per incollarlo in una chat esterna o in un forum (come il *testo per Discord* di
   `SetMaxLetters(0)`, di **sola lettura** (ciò che si scrive si annulla subito e il testo torna selezionato), tutto
   selezionato all'apertura e quando prende il fuoco; Esc chiude. M6.5 sposta quel campo in una funzione comune
   (`Widgets.CopyArea`, come `CopyBox.Area` di Accord) usata dalle due caselle.
-- **Costruzione** del testo a fette di `Export.SLICE` = **800** righe o eventi per frame (2 000 fino a M8.6: scrivere
-  le righe costa più di leggerle), con la decodifica anch'essa a fette, e con *Building export…*;
+- **Costruzione** del testo come **lavoro di *Jobs*** (`Core/Work.lua`, M26.7,
+  [ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): il limite è il tempo di un frame, non un
+  numero di righe (fino a M26.6 800 per frame), con la decodifica nello stesso lavoro, e con *Building export…*;
   un cambio di formato, contenuto o nomi ricostruisce. Il testo si dà al campo con **un** `SetText`.
 - **Limiti della casella del client** **[da provare in gioco]**: quanto tempo prende `SetText` con 256 KB, se lo
   scorrimento e Ctrl+A / Ctrl+C reggono tutto il testo, se `||` si copia come `|`. Se il client regge meno, cambia solo
   `Export.MAX_TEXT` (un punto) e la riga di stato lo dice. `SetVisibleTextByteLimit` (nel dump) non si usa finché la
   prova non mostra un bisogno.
-- Funziona anche in combattimento (nessuna funzione protetta), con la costruzione a fette; una registrazione eliminata
+- Funziona anche in combattimento (nessuna funzione protetta), con la costruzione più lenta (1 ms per frame); una registrazione eliminata
   mentre la casella è aperta la svuota con *This recording was deleted.*
 
 ### 4.7 Costo e dimensioni
@@ -583,10 +584,11 @@ Per incollarlo in una chat esterna o in un forum (come il *testo per Discord* di
 pulsanti *Export*, con queste precisazioni:
 
 - **Chiamata**: `Export.Build({ kind, format, id | result, replace }, done)`; il formato si chiama `text` o `csv`;
-  `done(testo, info)` con `rows`, `left`, `bytes`, `replaced`, `parts`, oppure `done(nil, motivo)`. Eventi e letture si
-  costruiscono a fette di `SLICE` record per frame; *This fight* usa `Report.Build` e `Metrics.Build` (a fette loro) e
-  poi compone in un frame; il confronto si compone subito dal risultato di `Compare.Current()`. Un nuovo `Build` o
-  `Export.Cancel` lascia cadere quello in corso. La data UTC usa `Compat.DateText("!%Y-%m-%d %H:%M", …)`: nessun cambio
+  `done(testo, info)` con `rows`, `left`, `bytes`, `replaced`, `parts`, oppure `done(nil, motivo)`. Ogni
+  esportazione è un lavoro (M26.7): eventi e letture con `Work.Build`; *This fight* chiede prima `Report.Build` e
+  `Metrics.Build` (lavori loro), poi si scrive con `Work.Build`; il confronto con `Work.Run`, dal risultato di
+  `Compare.Current()`. Un nuovo `Build` o `Export.Cancel` annulla il lavoro in corso (`Cancel` sulla sua maniglia), il
+  cui `done` non si chiama. La data UTC usa `Compat.DateText("!%Y-%m-%d %H:%M", …)`: nessun cambio
   a `Core/Compat.lua`. Le righe del confronto tengono anche `dur` e `coverage`.
 - **CSV**: le righe di *This fight* sono le 25 metriche della sessione (con `warning_threshold` e `danger_threshold`
   *rilevate*), poi 9 per unità (con `taken_by_non_tank` e i campioni validi). `deaths` e `alerts` contano gli eventi
@@ -604,10 +606,11 @@ pulsanti *Export*, con queste precisazioni:
   perde una.
 - **Pulsanti**: nella card di testa del report i pulsanti vanno su due righe in una card stretta; *Export* è spento per
   una registrazione aperta o danneggiata. Nella card del confronto compare con una tabella.
-- **Misure** (prova lunga, sessione di 40 unità al limite; rimisurate in M8.6 contando anche il lavoro delle
-  coroutine): delle 30 000 righe di letture ne entrano **6 140** in 256 KB (27 frame); di 6 000 avvisi, il caso più
-  lungo, 2 299 eventi (10 frame); il frame peggiore costa circa 530 000 istruzioni, circa 1,4 volte quello del report;
-  la memoria non cresce ripetendo l'esportazione.
+- **Misure** (prova lunga, sessione di 40 unità al limite; rimisurate in M26.7): delle 30 000 righe di letture ne
+  entrano **6 140** in 256 KB (13 frame, 26 prima della M26.7); di 6 000 avvisi, il caso più lungo, 2 299 eventi (5 frame,
+  erano 10); il frame peggiore costa 859 000 istruzioni (limite 1 000 000), il pezzo più grande fra due sguardi
+  all'orologio 95 300 (limite 150 000, `Tests/long/test_export_budget.lua`); la memoria non cresce ripetendo
+  l'esportazione.
 
 **Perdite dell'aggro** (M10.4, dietro l'interruttore `aggrolost`): la colonna `loss` e le righe `loss_*` di *This
 fight*, la sezione *Aggro lost* del testo, la mediana del picco nel confronto (`loss_peak_median_pct`) sono in
@@ -622,7 +625,7 @@ l'esportazione resta quella descritta qui, byte per byte.
 | `Data/Metrics.lua` | le metriche di §1 (`Compute`, `Build` a fette, cache, celle, parole) | ascolta `SESSIONS_CHANGED` | M6.2 |
 | `Data/Compare.lua` | chiavi, filtri, insiemi, aggregati, panoramica, coda in pausa in combattimento (§2) | ascolta `SESSIONS_CHANGED`, `COMBAT_STARTED`, `COMBAT_ENDED` | M6.3 |
 | `UI/Analytics.lua`, `UI/Reports.lua` (cambio) | il segmentato *Recordings · Analytics*, la pagina di §3.2, la card *Analytics* del report (§3.3) | ascolta `SESSIONS_CHANGED`, `COMBAT_*`; emette `REPLAY_REQUESTED(id, t)` (clic su un intervallo instabile) | M6.4 |
-| `Data/Export.lua` | CSV, testo, escape, parti, nomi, limite (§4.1–§4.5, §4.7), costruzione a fette; copiato da Accord e adattato | — | M6.5 |
+| `Data/Export.lua` | CSV, testo, escape, parti, nomi, limite (§4.1–§4.5, §4.7), costruzione come lavoro; copiato da Accord e adattato | — | M6.5 |
 | `UI/ExportBox.lua`, `UI/Widgets` (cambio), `UI/DiagnosticsBox.lua` (cambio) | la casella di §4.6; `Widgets.CopyArea` comune alle due caselle | ascolta `SESSIONS_CHANGED` | M6.5 |
 | `Core/Compat.lua` (cambio, se serve) | la data UTC (`date("!%Y-%m-%d %H:%M", t)`) per `started_utc`, accanto a `Compat.DateText` | — | M6.5 |
 

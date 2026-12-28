@@ -81,7 +81,8 @@ for a reason that is gone: *nothing could be tested offline*. The tests now have
 same places at every run. That a cut can fall anywhere is checked too: a test cuts a build at every pause and compares.
 
 Points 1 and 2 change, for the builds that have become jobs; **the timeline is the first**, the report the second (M26.5,
-below), the metrics and the comparison the third (M26.6, below), and M26.7 to M26.9 move the others:
+below), the metrics and the comparison the third (M26.6, below), the export the fourth (M26.7, below), and M26.8 and M26.9 move
+the others:
 
 1. **One set of jobs in place of the queue of slices.** `Core/Work.lua` holds the addon's one *Jobs* object and the shape of
    every build: is it still wanted, decode, compute, a frame of its own for the result, `done` called once in every case.
@@ -126,3 +127,17 @@ number it had while it was cut by rows (1.5 times the worst frame of a report) i
 Measured: the metrics of the five recordings at the limits of M26.5, 11 to 15 frames in place of 31 to 40, the largest
 piece 56 499; a comparison of twenty fights at the row limit, 202 frames in place of 621, the worst 833 000 (391 000),
 the largest piece 51 200. The same results as `v1.1.0` for both.
+
+## Update (2026-12-28, M26.7): the export is a job
+
+Every export goes through `Core/Work.lua`: a fight, its events and its readings through `Work.Build`, on the recording's
+decoding that the report has already made; a comparison through `Work.Run`, on the result it is given. A fight still asks
+for the report and the metrics first, each a job of its module. The rows and the *Aggro lost* blocks of a frame are no
+longer numbers (`Export.SLICE`, `Export.LOSS_BLOCKS`): a row is a `step`, a block is a look at the clock. A new export, or
+the box that closes, cancels the job that runs, and its `done` is not called. A frame of the export may cost what any
+frame outside the ticks may (1 000 000), as for the comparison and for the same reason.
+
+Measured on the five recordings at the limits: 3 to 7 frames for each export with the report open, in place of 3 to 11,
+the worst 871 000 instructions (699 000), the largest piece 95 300, the join of the text included; a recording not decoded
+yet, 13 frames in place of 26 for its readings and 5 in place of 10 for its events. Every text is byte by byte that of
+`v1.1.0`, with the names and without.

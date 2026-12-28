@@ -20,8 +20,8 @@ come out alone and that the tests in the game are not waited for ([SPEC-09 Q166]
 | M26.3 *Jobs*, and the whole way to a library module | the timer of `Scheduler.Frame` | 5 205, measured | Sonnet | high |
 | M26.4 The timeline | the hand-made loop of `Timeline.Build` | 5 205, measured | Opus | medium |
 | M26.5 The report | the loop of `Report.Build` | 5 205, measured | Sonnet | high |
-| M26.6 The metrics and the comparison | the loops of `Metrics.Build` and `Compare` | at most 5 210 | Sonnet | medium |
-| M26.7 The export | the loop of `Data/Export.lua` | at most 5 210 | Sonnet | medium |
+| M26.6 The metrics and the comparison | the loops of `Metrics.Build` and `Compare` | 5 207, measured | Sonnet | medium |
+| M26.7 The export | the loop of `Data/Export.lua` | 5 205, measured | Sonnet | medium |
 | M26.8 The summaries of the recordings | the loop of `Data/Storage.lua` | at most 5 210 | Sonnet | high |
 | M26.9 The long chart, and the end of the old queue | the loop of the chart and `Scheduler.Frame` | at most 5 210 | Sonnet | high |
 | M26.10 One session in the game | nothing | | Sonnet | low |
@@ -248,11 +248,22 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
 - Spec: SPEC-06 (the export); ADR 0018
 - Scope: the sliced part of `Data/Export.lua` through `Core/Work.lua`. A new request drops the one that runs, as today: `Cancel` on the handle of the job, because a job that has begun is **not** replaced by a new one with the same key.
 - Done when:
-  - [ ] Every export of every fixture is the same as in `v1.1.0`, byte by byte; at most 5 210 KB after loading.
-  - [ ] Closing the box or asking for another export stops the first one, whose `done` is not called, as today.
+  - [x] Every export of every fixture is the same as in `v1.1.0`, byte by byte; at most 5 210 KB after loading.
+  - [x] Closing the box or asking for another export stops the first one, whose `done` is not called, as today.
 - Tests: `test_export.lua`, `test_export_box.lua`, `Tests/long/test_export_long.lua`, `test_frame_budget.lua`.
 - Real client: in M26.10.
 - *What the player could notice:* a large export ready sooner.
+- *Done (2026-12-28):* every export is a job: a fight, its events and its readings through `Work.Build` (whose `compute` now
+  gets `pause` too), a comparison through `Work.Run`. `Export.SLICE`, `Export.LOSS_BLOCKS` and the export's own runner are
+  gone; `Report.Slicer` is only for the summaries now. Readings of a recording at the limits 26 → **13** frames, events 10 →
+  **5**, the worst frame 527 000 → 859 000 instructions; on the five recordings of M26.5 with the report open, 3 to 11 → **3 to
+  7** frames, the worst 871 000, the largest piece **95 300**. Byte by byte the texts of `v1.1.0`, with the names and without
+  (`limits_exports.txt`, made by the code of the tag; the other fixtures did not change). A test drops a fight's export after
+  every number of frames, from none to its end: `done` is never called. Memory after loading, both run alone: 5 208 (`main`) → **5 205 KB**, limit 5 210.
+  `Motion.FadeOut` and `Theme.ForgetFonts`, which nothing called, are gone. **The limit of a frame of the export** in
+  `test_export_long.lua`, the number 585 000, is now the 1 000 000 of one frame outside the ticks, as for the comparison in
+  M26.6 and for the same reason, decided by the session that coordinates M26. Tests changed: those that set `Export.SLICE`
+  now set `Report.AT_ONCE`. Done in the coordinating session, because the app did not let it open another one. Nothing was tried in the game.
 
 ### M26.8 — The summaries of the recordings
 - Branch: `step/m26-8-summaries`

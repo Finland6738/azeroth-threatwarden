@@ -185,9 +185,9 @@ describe("the box (SPEC-06 §4.6)", function()
 		isNil(Mock.ns.ExportBox.replace)
 	end)
 
-	it("says Building export… while the text is built in slices, then puts it with one SetText", function()
+	it("says Building export… while the text is built as a job, then puts it with one SetText", function()
 		local s = session()
-		E().SLICE = 1
+		Mock.ns.Report.AT_ONCE = 1      -- a large recording
 		local f = B():Frame()
 		local sets = 0
 		local set = f.edit.SetText

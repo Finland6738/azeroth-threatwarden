@@ -5,7 +5,8 @@
 --   Work.Build(id, build)  one build over the recording `id`, the same steps for each (a template method): still wanted?,
 --                          Storage.Decode, compute, a frame of its own for the result, done. -> the handle of the job.
 --       build.on()                     the switch of the function, asked again in every frame
---       build.compute(s, d, step)      the result, from the decoded rows and events `d`; calls `step` once per small unit
+--       build.compute(s, d, step, pause)   the result, from the decoded rows and events `d`; calls `step` once per small
+--                                      unit, or pause() after a larger one
 --       build.done(result, why, text)  called once in every case: the result, or nil and "unknown", "recording", "off",
 --                                      "error" (with the cleaned text) or what Storage.Decode says
 --   Work.Run(build)        what every job of ours is, for one that is not over one recording (the comparison):
@@ -183,7 +184,7 @@ function Work.Build(id, build)
 		local large = (s.n or 0) + (s.ne or 0) > ns.Report.AT_ONCE
 		if large then pause(nil, 0) end
 		local d, why = Storage.Decode(id, pause)
-		local result = d and build.compute(s, d, step)
+		local result = d and build.compute(s, d, step, pause)
 		if result and large then own() end
 		return result, why
 	end

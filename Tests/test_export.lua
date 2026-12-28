@@ -789,12 +789,12 @@ describe("what leaves (EXP-01, ADR 0001)", function()
 	end)
 end)
 
-describe("the build in slices (SPEC-06 §4.6)", function()
+describe("the build as a job (SPEC-06 §4.6)", function()
 	it("gives the same text in several frames as in one", function()
 		local s = build(known())
 		local one = export("readings", "csv", s)
 		local events = export("events", "csv", s)
-		E().SLICE = 2
+		Mock.ns.Report.AT_ONCE = 1      -- every recording is a large one
 		local done
 		E().Build({ kind = "readings", format = "csv", id = s.id }, function(t) done = t end)
 		truthy(E().Building())
@@ -807,7 +807,7 @@ describe("the build in slices (SPEC-06 §4.6)", function()
 
 	it("drops the build that a newer one or Cancel replaces, and one whose recording went", function()
 		local s = build(known())
-		E().SLICE = 2
+		Mock.ns.Report.AT_ONCE = 1      -- every recording is a large one
 		local first, second = 0, 0
 		E().Build({ kind = "readings", format = "csv", id = s.id }, function() first = first + 1 end)
 		E().Build({ kind = "events", format = "csv", id = s.id }, function() second = second + 1 end)
@@ -823,6 +823,42 @@ describe("the build in slices (SPEC-06 §4.6)", function()
 		truthy(St().Delete(s.id))
 		for _ = 1, 200 do Mock.Advance(0.05) end
 		eq(why, "unknown")
+	end)
+
+	it("drops a fight at any moment: while its report, its metrics or its text is made", function()
+		local s = build(known())
+		Mock.ns.Report.AT_ONCE = 1
+		local jobs = Mock.ns.Work.Jobs()
+		local calls, moments = 0, 0
+		-- one frame more before each Cancel, from none to the end of the export
+		for frames = 0, 200 do
+			-- a changed choice forgets the report and the metrics
+			truthy(Mock.ns.Config:Set("account.settings.features.replay", frames % 2 == 1))
+			isNil(Mock.ns.Report.Cached())
+			E().Build({ kind = "fight", format = "csv", id = s.id }, function() calls = calls + 1 end)
+			for _ = 1, frames do Mock.Advance(0.02, 0.02) end
+			if not E().Cancel() then break end
+			moments = moments + 1
+			for _ = 1, 100 do Mock.Advance(0.02, 0.02) end
+			eq(calls, 0, "after " .. frames .. " frames")
+			eq(jobs:Count(), 0)
+		end
+		eq(calls, 1, "the one that was not dropped")
+		truthy(moments >= 5, "moments: " .. moments)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("says error when the export raises, with the words for /atw debug, and goes on with the next one", function()
+		local s = build(known())
+		local csv = E().CSVValue
+		E().CSVValue = function() error("broken") end
+		local text, why = export("events", "csv", s)
+		isNil(text)
+		eq(why, "error")
+		contains(E().lastError, "broken")
+		falsy(E().Building())
+		E().CSVValue = csv
+		truthy(export("events", "csv", s))
 	end)
 
 	it("tells /atw debug what the last export was, never a name", function()
@@ -993,7 +1029,7 @@ describe("the aggro losses in the CSV of a fight (SPEC-05 §11.12)", function()
 		local list = lossRecords(none)
 		eq(#list, 25 + 3 * 9)
 		local s = build(losses())
-		E().SLICE = 7
+		Mock.ns.Report.AT_ONCE = 1
 		local full = export("fight", "csv", s)
 		E().MAX_TEXT = #full - 50
 		local cut, info = export("fight", "csv", s)

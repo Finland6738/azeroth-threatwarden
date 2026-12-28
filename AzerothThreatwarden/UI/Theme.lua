@@ -749,9 +749,9 @@ end
 -- Whether a font file loads. In the client the `SetFont` of a FONT OBJECT (CreateFont) answers nothing (SimpleFontAPI in
 -- the dump: no return), while that of a FontString answers `success`: testing the answer of the object counted every
 -- file as failed, and all 25 objects fell back to the game's font. So a file is tried on a FontString that is never
--- shown, once per file (the answer is kept until Theme.ForgetFonts, which every setup calls): true or false when the
--- client answers; when it does not, the file is set on the probe and read back with GetFont; when that tells nothing
--- either the file is trusted (the addon's own files exist, and the game's are those it names).
+-- shown, once per file (every setup of the fonts forgets the answers): true or false when the client answers; when it
+-- does not, the file is set on the probe and read back with GetFont; when that tells nothing either the file is trusted
+-- (the addon's own files exist, and the game's are those it names).
 local fileLoads = {}
 local function sameFile(a, b)
 	return a:gsub("/", "\\"):lower() == b:gsub("/", "\\"):lower()
@@ -774,7 +774,6 @@ local function loads(path)
 	fileLoads[path] = ok
 	return ok
 end
-function Theme.ForgetFonts() fileLoads = {} end
 
 -- Sets the font object `obj` to `path` when the file loads (the object's own SetFont answers nothing): true when it did.
 local function setFont(obj, path, size, flags)
