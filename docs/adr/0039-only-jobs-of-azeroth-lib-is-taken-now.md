@@ -57,6 +57,8 @@ So the adoption makes sense here for **one module of eight**. The other seven wo
 4. **The libraries live in the main folder only**, in `AzerothThreatwarden/Libs/AzerothLib`, loaded by `embeds.xml` after Ace3. Plateswarden, Vigilwarden and the news folder load after it and use the core's objects through the private table they already receive. They embed nothing, and `tools/check_addon.py` goes on refusing a `Libs/` in them. The news folder is loaded on demand, when everything is already there.
 5. **Only the module we use is loaded.** The packager can only take a whole repository, so the files of the other seven, *Comm* included, are in the zip (the eight together are 172 KB of Lua) and never run. This makes point 6 of ADR 0038 precise: *Comm* is **never loaded**, and a test checks that LibStub does not know it.
 6. **No limit is raised**, of memory, work or allocation.
+   *M26.2 (2026-12-27):* one share changed, by the owner's decision. A tick of the mobs with `timetopull` on may cost 8.5 % more than
+   with it off, was 8 % (SPEC-07 §8.10): the savings made both cheaper by the same amount, so the same extra cost became 8.1 %.
 
 ## What was found, module by module
 

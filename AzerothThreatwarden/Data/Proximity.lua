@@ -114,7 +114,7 @@ local ELITE = { elite = true, rareelite = true, worldboss = true }
 local UNREADABLE_WORD = { secret = true, ["no-answer"] = true, missing = true }
 
 -- One place per token, made once; false for nothing, never nil: a reused table is not rehashed (see Data/Plates.lua).
-local TOKENS, INDEX = {}, {}
+local TOKENS, INDEX = ns.Plates.TOKEN_LIST, ns.Plates.TOKEN_INDEX   -- the registry's: PLATES of them, never written into
 local rowOf = {}               -- index -> its row, made the first time the plate is counted (rowFor below)
 local seen = {}                -- index -> the registry has the plate
 local outcome = {}             -- index -> "counted", an exclusion, an unreadable reason; false: not read yet, or gone
@@ -750,10 +750,6 @@ Proximity.BUS_EVENTS = { "COMBAT_STARTED", "COMBAT_ENDED", "PLATE_ADDED", "PLATE
 -- PLAYER_LOGIN (Core/Init.lua). Nothing with a switch off: no listener, no event, no section.
 function Proximity.Enable()
 	if Proximity.enabled or not switchOn() or not (ns.Bus and ns.Plates and ns.RangeBands) then return false end
-	for i = 1, Proximity.PLATES do
-		TOKENS[i] = ns.Plates.TOKEN_LIST[i]
-		INDEX[TOKENS[i]] = i
-	end
 	Proximity.enabled = true
 	for _, event in ipairs(Proximity.BUS_EVENTS) do ns.Bus.On(event, bus[event]) end
 	if ns.addon and ns.addon.AddDebugSection then ns.addon:AddDebugSection("Proximity", Proximity.DebugLines) end

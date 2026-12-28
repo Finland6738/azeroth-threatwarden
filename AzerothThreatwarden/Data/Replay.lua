@@ -61,7 +61,7 @@ local TICK = "replay"
 local EPSILON = 0.000001
 local NUMBERED = Session.NUMBERED
 local SITUATION = { a = 0, b = 1, c = 2, d = 3 }
-local ROW_REASON = { S = "secret", E = "error", M = "missing", U = "no-unit", X = "other", T = "stale" }
+local ROW_REASON = Session.REASON_WORD
 
 local session                        -- the session of the open replay
 local data                           -- its indexes, made at Open (see index below)

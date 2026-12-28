@@ -1,0 +1,59 @@
+"```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (1/2)\
+Duration (detected): 0:20 · 0:20 in combat\
+Main enemy (detected): Gorrak · Boss\
+Tanks observed (detected): Bram-Vale-Northmoor held the enemy for 17.9 s (designated tank)\
+  Aldren-Vale-Northmoor held the enemy for 2.0 s\
+Tank changes (detected): No tank change recorded\
+Aggro losses (detected): 0:12  Aldren-Vale-Northmoor took aggro from Bram-Vale-Northmoor (+10 points in the 3 s before)\
+Data quality (calculated): Values 100 % · State only 0 % · Unknown 0 %\
+  Nothing readable for 0.1 s\
+Deaths (detected): 0:16  Korin-Vale-Northmoor died\
+Alerts (detected): Alerts: 2, muted: 0\
+  Warning: 1\
+  Aggro: 1\
+Aggro lost\
+Aggro lost · 0:12.1 · Gorrak · pull 1\
+Aldren-Vale-Northmoor took the enemy from Bram-Vale-Northmoor (tank)\
+In the 5.0 s before (0:07.1–0:12.1)\
+Afterwards: Aldren-Vale-Northmoor held it for 2.0 s, then Bram-Vale-Northmoor (tank) again (calculated)\
+Highest recorded: 85.0 % at 0:11.4 (0.7 s before) (detected)\
+Readings of Aldren-Vale-Northmoor: 65.0 % at 0:07.4 → 85.0 % at 0:11.8 (detected)\
+Change: +20.0 points in 4.4 s (calculated)\
+Points from holder: 35.0 → 15.0 (calculated)\
+Trend: ~+4.9 points/s · high confidence (10 readings) (estimated)\
+States: Aldren-Vale-Northmoor: Warning from 0:10.1, Danger from 0:12.1 (calculated)\
+Holder before: Bram-Vale-Northmoor (tank) held it from 0:00.1 (detected)\
+Also above Warning: No other unit above Warning recorded (calculated)\
+Alerts, tips, deaths: Alert: Warning · Aldren-Vale-Northmoor · 0:10.1 (predicted, high confidence)\
+  Coach tip (rule D4) at 0:11.1 (detected, high confidence)\
+  Alert: Aggro · Aldren-Vale-Northmoor · 0:12.1 (detected, high confidence)\
+  Coach tip (rule D1) at 0:12.1 (detected, high confidence)\
+  No death recorded in the window (detected)\
+Missing: No missing data in this window (detected)\
+```\
+\
+```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (2/2)\
+Percentages are relative to the holder: a rise may come from the threat of Aldren-Vale-Northmoor or of Bram-Vale-Northmoor.\
+The cause is not known.\
+Analytics\
+Readable samples (calculated): Values 100 % · State only 0 % · Unknown 0 % · enemy monitored 100 % of combat\
+Threshold crossings (estimated): at least 2 Warning · at least 2 Danger\
+  Warning from 82 %, Danger from 91 %\
+Time with a unit in Warning or Danger (estimated): at least 0:09 in Warning or Danger · at least 0:07 in Danger\
+  Warning from 82 %, Danger from 91 %\
+Enemy changed hands (estimated): at least 2 times: 0 tank to tank · 1 to a non-tank · 1 back to a tank\
+Taken by a non-tank (estimated): at least 1\
+Unstable intervals (estimated): 1 interval, at least 0:04 in all\
+  Warning from 82 %, Danger from 91 %\
+  0:10–0:14 · 6 changes\
+Risk situations: Insufficient data · Less than 30 s of known combat.\
+Closest to the tank (detected): Aldren-Vale-Northmoor 99.0 % at 0:14 (not holding the enemy)\
+Unit                Warning  Danger  Time in Warning  Time in Danger  Highest    Taken  Readable\
+Aldren-Vale-North…  1 C      1 C     2.0 s C          7.9 s C         99.0 % D   1 D    100 % C\
+Bram-Vale-Northmo…  1 C      1 C     1.0 s C          7.9 s C         100.0 % D  0 D    100 % C\
+Korin-Vale-Northm…  0 C      0 C     0.0 s C          0.0 s C         39.0 % D   0 D    100 % C\
+D detected · C calculated · ~ estimate\
+at least: data were missing · Insufficient data: fewer than half the samples readable\
+```"

@@ -1,0 +1,41 @@
+"```\
+Threatwarden · Comparison · Gorrak · 2026-01-01 00:01 (1/2)\
+Filters: Same group size: off · Same difficulty: off · Same role: off\
+3 fights · Basis: thresholds 82 / 91\
+All fights\
+Time in combat (estimated): Median ~0:20 · Total at least 1:39 · Lowest at least 0:09 · Highest 1:10 · 3 of 3 fights\
+Readable samples (values or states) (calculated): Median 100 % · Lowest 100 % · Highest 100 % · 3 of 3 fights\
+Readable samples (values) (calculated): Median 100 % · Lowest 100 % · Highest 100 % · 3 of 3 fights\
+Rises to Warning (estimated): Median ~2 · Total at least 34 · Lowest at least 0 · Highest at least 32 · 3 of 3 fights\
+Rises to Danger (estimated): Median ~2 · Total at least 50 · Lowest at least 2 · Highest at least 46 · 3 of 3 fights\
+Time with a unit in Warning or Danger (estimated): Median ~0:09 · Total at least 1:22 · Lowest at least 0:03 · Highest at least 1:08 · 3 of 3 fights\
+Time with a unit in Danger (estimated): Median ~0:07 · Total at least 1:17 · Lowest at least 0:03 · Highest at least 1:05 · 3 of 3 fights\
+Enemy changed hands (estimated): Median ~2 · Total at least 15 · Lowest at least 1 · Highest at least 12 · 3 of 3 fights\
+Taken by a non-tank (estimated): Median ~1 · Total at least 8 · Lowest at least 1 · Highest at least 6 · 3 of 3 fights\
+Closest to the tank (calculated): Median 105.0 % · Lowest 99.0 % · Highest 109.0 % · 3 of 3 fights\
+Unstable intervals (estimated): Median ~1 · Total at least 3 · Lowest at least 1 · Highest at least 1 · 3 of 3 fights\
+Time in unstable intervals (estimated): Median ~0:04 · Total at least 1:12 · Lowest at least 0:01 · Highest at least 1:07 · 3 of 3 fights\
+Risk situations per minute of known combat: Insufficient data · Only one comparable fight · 1 of 3 fights\
+Deaths recorded (estimated): Median ~1 · Total at least 2 · Lowest at least 0 · Highest 1 · 3 of 3 fights\
+```\
+\
+```\
+Threatwarden · Comparison · Gorrak · 2026-01-01 00:01 (2/2)\
+Your rises to Warning (estimated): Median ~0 · Total at least 0 · Lowest at least 0 · Highest at least 0 · 2 of 3 fights\
+Your rises to Danger (estimated): Median ~2.5 · Total at least 5 · Lowest at least 1 · Highest 4 · 2 of 3 fights\
+Your time in Warning (estimated): Median ~0:01 · Total at least 0:03 · Lowest at least 0:00 · Highest 0:03 · 2 of 3 fights\
+Your time in Danger (estimated): Median ~0:34 · Total at least 1:09 · Lowest at least 0:03 · Highest 1:05 · 2 of 3 fights\
+Your highest recorded percentage (calculated): Median 100.0 % · Lowest 100.0 % · Highest 100.0 % · 2 of 3 fights\
+Times you took the enemy (estimated): Median ~0 · Total at least 0 · Lowest at least 0 · Highest at least 0 · 2 of 3 fights\
+Median peak of aggro losses (calculated): Median 85.0 % · Lowest 65.0 % · Highest 105.0 % · 3 of 3 fights\
+Date              Length         Readable  Crossings W/D              Time in Danger  Changed hands  Unstable    Risk / min         Your highest    Closest to tank\
+2026-01-01 00:01  at least 0:09  100 % C   at least 0 / at least 2    at least 0:03   at least 1     at least 1  Insufficient data  100.0 % D       105.0 % D\
+2026-01-01 00:00  1:10 D         100 % C   at least 32 / at least 46  at least 1:05   at least 12    at least 1  at least 44.6      100.0 % D       109.0 % D\
+2026-01-01 00:00  0:20 D         100 % C   at least 2 / at least 2    at least 0:07   at least 2     at least 1  Insufficient data  Not comparable  99.0 % D\
+2026-01-01 00:01: Less than 30 s of known combat.\
+2026-01-01 00:01: At least: the recording was interrupted.\
+2026-01-01 00:00: Less than 30 s of known combat.\
+2026-01-01 00:00: Not comparable: another role\
+D detected · C calculated · ~ estimate\
+at least: data were missing · Insufficient data: fewer than half the samples readable\
+```"

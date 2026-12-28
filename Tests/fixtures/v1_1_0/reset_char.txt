@@ -1,0 +1,1 @@
+{["profile"]={["active"]="healer",["auto"]=false,["role"]="TANK"},["schema"]=3,["ui"]={["autoHeight"]=true,["lastPage"]="settings",["lastTab"]="monitor",["locked"]=false,["maxRows"]=10,["mobs"]={["autoHeight"]=true,["shown"]=false,["window"]=false},["replay"]={["speed"]=1},["scale"]=1,["settings"]={},["shown"]=true,["size"]={},["vigil"]={["pool"]={}}}}

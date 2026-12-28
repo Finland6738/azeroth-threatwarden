@@ -43,7 +43,10 @@ local EVERY = 300         -- and then every so often
 local GROWTH_KB = 64      -- how much the Lua state may grow between the first and the last measure
 local TANKS = { 1, 2 }    -- raid1, raid2
 local MARGIN = 0.05       -- what an average tick of the mobs costs less than the monitor's at least (SPEC-08 §8, M8.6)
-local ON_LIMIT = 0.08     -- what an average tick of the mobs costs more with `timetopull` at most (SPEC-07 §8.10)
+-- What an average tick of the mobs costs more with `timetopull` at most (SPEC-07 §8.10). 8 % until M26.2: there the tick
+-- without it got about 3 000 instructions cheaper (Core/Compat.lua) and the switch cost the same 10 146 as before, 8.1 %
+-- (7.9 % before). The owner raised it to 8.5 % (2026-12-27).
+local ON_LIMIT = 0.085
 local FRAME = 1000000     -- instructions in one frame at most (SPEC-08 §8, ADR 0022)
 local SETTLE = 5          -- seconds after a /reload whose ticks build widgets and rings: only the frame limit holds
 
@@ -754,7 +757,7 @@ local function offAndOn(opts)
 	eq(on.mostReads <= on.budget, true)
 	for _, view in ipairs({ "bar", "list" }) do
 		truthy(mean(on[view]) <= mean(off[view]) * (1 + ON_LIMIT),
-			("with the switch on a mobs tick (%s) costs %.0f instructions, off %.0f: more than %d %%"):format(view,
+			("with the switch on a mobs tick (%s) costs %.0f instructions, off %.0f: more than %.1f %%"):format(view,
 				mean(on[view]), mean(off[view]), ON_LIMIT * 100))
 	end
 	truthy(on.hover.n > 0 and on.hover.worst <= FRAME)

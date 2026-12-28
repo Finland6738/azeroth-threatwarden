@@ -58,11 +58,11 @@ Report.UNIT_CELLS = { "warningCross", "dangerCross", "warningTime", "dangerTime"
 local LEVEL = { S = 1, W = 2, D = 3 }
 local WORST = { U = 1, S = 2, W = 3, D = 4 }
 -- Codes of the rows without a readable value (SPEC-02 §4.2) and of the reasons of M (SPEC-02 §4.3).
-local ROW_REASON = { S = "secret", E = "error", M = "missing", U = "no-unit", X = "other", T = "stale" }
+local ROW_REASON = Session.REASON_WORD
 local ROW_REASON_ORDER = { "S", "E", "M", "U", "X", "T" }
-local MODE_REASON = { S = "secret", E = "error", M = "missing", U = "no-unit", T = "stale", X = "other" }
+local MODE_REASON = Session.REASON_WORD
 local STATE_ONLY = { a = true, b = true, c = true, d = true }
-local ALERT_NAME = { w = "warning", d = "danger", a = "aggro", m = "margin", l = "lost", p = "pet", o = "other" }
+local ALERT_NAME = Session.ALERT_NAME
 Report.ALERT_ORDER = { "warning", "danger", "aggro", "margin", "lost", "pet", "other" }
 
 local cache = { s = nil, report = nil }

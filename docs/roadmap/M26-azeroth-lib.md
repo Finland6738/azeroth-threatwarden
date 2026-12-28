@@ -8,13 +8,13 @@
 **Exit criterion:** *Jobs* in the package at the tag `v0.5.0`; the code it replaces is gone; reports, timeline, exports and saved data
 give the same results as `v1.1.0`; no limit is raised, that of the memory included; one short session in the game finds nothing different.
 
-*State (2026-12-27): planned (M26.1). Nothing is adopted yet. The code can start once this plan is on `main`: the owner decided that `v1.1.1` does not
+*State (2026-12-27): planned (M26.1) and the memory made free (M26.2). Nothing is adopted yet. The code can start once this plan is on `main`: the owner decided that `v1.1.1` does not
 come out alone and that the tests in the game are not waited for ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md) and Q167). The version is `v1.1.2`; its tag is a separate word.*
 
 | Step | What it replaces | Memory after loading (limit 5 210 KB) | Model | Effort |
 |---|---|---|---|---|
 | M26.1 The plan | nothing | 5 207 | Opus | high |
-| M26.2 Room in the memory | three tables of ours | about 5 170, measured in a trial | Sonnet | medium |
+| M26.2 Room in the memory | three tables of ours | 5 172, measured | Sonnet | medium |
 | M26.3 *Jobs*, and the whole way to a library module | the timer of `Scheduler.Frame` | about 5 205, measured with the timeline | Sonnet | high |
 | M26.4 The timeline | the hand-made loop of `Timeline.Build` | the same | Opus | medium |
 | M26.5 The report | the loop of `Report.Build` | at most 5 210 | Sonnet | high |
@@ -64,7 +64,7 @@ The library does not touch how the data are loaded: *Store* is not taken. The sh
 | `AzerothThreatwardenDB` (account) | 1, 2, 3, 5, 6, 8, 9 | 9 from `v0.9.0` to `v1.1.0`, and on `main` |
 | `AzerothThreatwardenCharDB` (character) | 1, 2, 3 | 3 from `v0.8.0` to `v1.1.0`, and on `main` |
 
-`Tests/test_config.lua` already checks the way from the older ones. M26.2 adds what is missing: **a file written by `v1.1.0` itself**. The code of the tag
+`Tests/test_config.lua` already checks the way from the older ones. M26.2 added what was missing: **a file written by `v1.1.0` itself** (`tools/make_fixtures.py` makes it, `Tests/test_fixtures_v1_1_0.lua` compares). The code of the tag
 runs in the mock client with invented characters, records three fights (small, large, interrupted), changes some settings and one profile, and logs out.
 The two saved texts become fixtures in `Tests/fixtures/`, with the report, timeline, metrics and exports that `v1.1.0` gives for each fight.
 Every later step loads them and compares: the same settings, the same recordings and summaries, the same results, and the same saved text after a
@@ -107,13 +107,17 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
   - `Data/`: the tokens of the plates (`Plates.lua`, `Proximity.lua`) and the words of the reasons and of the alerts (`Report.lua`, `Timeline.lua`, `AggroLoss.lua`, `Replay.lua`, `Export.lua`) are one table each, never written into. About 7 KB.
   - **The fixtures** of `v1.1.0` ([above](#the-saved-data)).
 - Done when:
-  - [ ] Before any change to the addon, `main` gives for every fixture the same report, timeline, metrics and exports as `v1.1.0`. A difference here comes from `v1.1.1`: it is reported, and corrected in a fix of its own before this step goes on.
-  - [ ] At most **5 175 KB** after loading, and `LOADED_M25_2` in `Tests/long/test_memory.lua` stays 5 210.
-  - [ ] No limit of work gets closer: turning on 40 plates was 418 700 in the trial. Not splitting the paths **only at the login** was tried too and is wrong: the work moves to the first fight.
-  - [ ] The settings of the fixtures are loaded, reset and saved as in `v1.1.0`.
+  - [x] Before any change to the addon, `main` gives for every fixture the same report, timeline, metrics and exports as `v1.1.0`. A difference here comes from `v1.1.1`: it is reported, and corrected in a fix of its own before this step goes on.
+  - [x] At most **5 175 KB** after loading, and `LOADED_M25_2` in `Tests/long/test_memory.lua` stays 5 210.
+  - [x] No limit of work gets closer: turning on 40 plates was 418 700 in the trial. Not splitting the paths **only at the login** was tried too and is wrong: the work moves to the first fight.
+  - [x] The settings of the fixtures are loaded, reset and saved as in `v1.1.0`.
 - Tests: all, the long ones included; none changes.
 - Real client: a fight with nameplates, *Reset settings*. In M26.10.
 - *What the player could notice:* nothing.
+- *Done (2026-12-27):* **5 172 KB** after loading (5 207 before), and no limit of work closer: turning on 40 plates 418 700 instructions (438 100), a
+  second of their drawing 372 100 (390 575). One relative limit moved, by the owner's decision: a tick of the mobs with `timetopull` on may cost 8.5 %
+  more than with it off (was 8 %, SPEC-07 §8.10), because the tick with it off got cheaper and the switch costs the same. `v1.1.1` gives the same results as `v1.1.0` for every fixture: checked on `main` before any change.
+  `Data/Proximity.lua` also stopped writing the tokens again into its table, now the registry's. With *Jobs* (about 35 KB) 5 207 KB are expected.
 
 ### M26.3 — *Jobs*, and the whole way to a library module
 - Branch: `step/m26-3-jobs`

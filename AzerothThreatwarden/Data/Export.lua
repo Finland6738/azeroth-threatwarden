@@ -84,7 +84,7 @@ local MODE_NAME = { v = "values", s = "state", n = "none" }
 local TARGET_WHY = { n = "none", d = "dead", l = "lost" }
 local DEATH_SOURCE = { g = "unit_died", p = "player_dead", t = "target" }
 local LIMIT_NAME = { r = "rows", u = "units", m = "mobs", t = "time", e = "events" }
-local ROW_REASON = { S = "secret", E = "error", M = "missing", U = "no-unit", X = "other", T = "stale" }
+local ROW_REASON = Session.REASON_WORD
 local STATE_ONLY = { a = 0, b = 1, c = 2, d = 3 }
 local ROLES = { TANK = true, HEALER = true, DAMAGER = true }
 
@@ -97,7 +97,7 @@ local REASON_NAME = invert(Session.REASON_CODE)
 REASON_NAME.X = "other"
 local CATEGORY_NAME = invert(Session.CATEGORY_CODE)
 local CONFIDENCE_NAME = invert(Session.CONFIDENCE_CODE)
-local ALERT_NAME = invert(Session.ALERT_CODE)
+local ALERT_NAME = Session.ALERT_NAME
 local RULE_NAME = invert(Session.RULE_CODE)
 
 -- Is it in this version (the developer's switches)? With it, and the player's choice (M23.4b), it works.

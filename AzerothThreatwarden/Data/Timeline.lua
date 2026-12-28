@@ -49,8 +49,8 @@ Timeline.GAP_KINDS = { "unknown", "stale", "mode", "nomob", "tick", "limit" }
 -- The reasons a segment is absent (§4.3), in the order they are checked.
 Timeline.BREAKS = { "first", "mob", "row", "target", "tick", "mode", "combat", "limit", "exit", "far" }
 
-local ROW_REASON = { S = "secret", E = "error", M = "missing", U = "no-unit", X = "other", T = "stale" }
-local MODE_REASON = { S = "secret", E = "error", M = "missing", U = "no-unit", T = "stale", X = "other" }
+local ROW_REASON = Session.REASON_WORD
+local MODE_REASON = Session.REASON_WORD
 local MODE_NAME = { v = "values", s = "state", n = "none" }
 local VALID_MODE = { values = true, state = true, none = true }
 local STATE_ONLY = { a = true, b = true, c = true, d = true }

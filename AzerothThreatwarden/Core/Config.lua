@@ -884,7 +884,8 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Sanitize: the rules, parents first
 ---------------------------------------------------------------------------------------------------------------------
-local depthMemo = {}   -- the depth of each rule path, counted once (the sort below asks it at every comparison)
+-- the depth of each rule path, counted once (the sort below asks it at every comparison); emptied after the sort
+local depthMemo = {}
 local function depthOf(path)
 	local d = depthMemo[path]
 	if not d then
@@ -912,6 +913,7 @@ local function rulePaths(scope, prefix)
 			if path:sub(1, #head) == head then all[#all + 1] = path end
 		end
 		sort(all, parentsFirst)
+		depthMemo = {}
 		sortedPaths[scope] = all
 	end
 	if not prefix then return all end

@@ -53,11 +53,11 @@ AggroLoss.CELLS = { "peak", "run", "start", "finish", "margin", "change", "trend
 AggroLoss.CUTS = { "combat", "target", "holder" }
 AggroLoss.OUTCOMES = { "values", "state", "none", "mixed", "limit" }
 
-local ROW_REASON = { S = "secret", E = "error", M = "missing", U = "no-unit", X = "other", T = "stale" }
-local MODE_REASON = { S = "secret", E = "error", M = "missing", U = "no-unit", T = "stale", X = "other" }
+local ROW_REASON = ns.Session.REASON_WORD
+local MODE_REASON = ns.Session.REASON_WORD
 local MODE_NAME = { v = "values", s = "state", n = "none" }
 local STATE_ONLY = { a = true, b = true, c = true, d = true }
-local ALERT_NAME = { w = "warning", d = "danger", a = "aggro", m = "margin", l = "lost", p = "pet", o = "other" }
+local ALERT_NAME = ns.Session.ALERT_NAME
 local LEVEL = { W = 1, D = 2 }
 
 local function on()

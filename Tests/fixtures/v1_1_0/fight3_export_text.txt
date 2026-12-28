@@ -1,0 +1,60 @@
+"```\
+Threatwarden · Gorrak · 2026-01-01 00:01 · Test Zone (1/2)\
+Interrupted (login)\
+Recorded until 0:09\
+Duration (detected): at least 0:09 · at least 0:09 in combat\
+Main enemy (detected): Gorrak · Boss\
+Tanks observed (detected): Aldren-Vale-Northmoor held the enemy for 6.0 s (designated tank)\
+  Selwyn-Vale-Northmoor held the enemy for 2.9 s\
+Tank changes (detected): No tank change recorded\
+Aggro losses (detected): 0:06  Selwyn-Vale-Northmoor took aggro from Aldren-Vale-Northmoor (+45 points in the 3 s before)\
+Data quality (calculated): Values 100 % · State only 0 % · Unknown 0 %\
+  Nothing readable for 0.1 s\
+Deaths (detected): No death recorded\
+Alerts (detected): Alerts: 2, muted: 0\
+  Margin: 1\
+  Enemy lost: 1\
+Aggro lost\
+Aggro lost · 0:06.1 · Gorrak · pull 1\
+Selwyn-Vale-Northmoor took the enemy from Aldren-Vale-Northmoor (tank)\
+In the 5.0 s before (0:01.1–0:06.1)\
+Afterwards: Selwyn-Vale-Northmoor held it for at least 2.9 s: recording interrupted (estimated)\
+Highest recorded: 105.0 % at 0:05.4 (0.7 s before) (detected)\
+Readings of Selwyn-Vale-Northmoor: 60.0 % at 0:01.4 → 105.0 % at 0:05.8 (detected)\
+Change: +45.0 points in 4.4 s (calculated)\
+Points from holder: 40.0 → -5.0 (calculated)\
+Trend: ~+8.8 points/s · low confidence (10 readings) (estimated)\
+States: Selwyn-Vale-Northmoor: Danger from 0:05.1 (calculated)\
+Holder before: Aldren-Vale-Northmoor (tank) held it from 0:00.1 (detected)\
+Also above Warning: No other unit above Warning recorded (calculated)\
+Alerts, tips, deaths: Alert: Margin · Aldren-Vale-Northmoor · 0:05.1 (detected, high confidence)\
+  Coach tip (rule T2) at 0:05.1 (detected, high confidence)\
+  Alert: Enemy lost · Aldren-Vale-Northmoor · 0:06.1 (detected, high confidence)\
+  Coach tip (rule T1) at 0:06.1 (detected, high confidence)\
+  No death recorded in the window (detected)\
+Missing: No missing data in this window (detected)\
+```\
+\
+```\
+Threatwarden · Gorrak · 2026-01-01 00:01 · Test Zone (2/2)\
+Percentages are relative to the holder: a rise may come from the threat of Selwyn-Vale-Northmoor or of Aldren-Vale-Northmoor.\
+The cause is not known.\
+Analytics\
+Readable samples (calculated): Values 100 % · State only 0 % · Unknown 0 % · enemy monitored 99 % of combat\
+Threshold crossings (estimated): at least 0 Warning · at least 2 Danger\
+  Warning from 82 %, Danger from 91 %\
+Time with a unit in Warning or Danger (estimated): at least 0:03 in Warning or Danger · at least 0:03 in Danger\
+  Warning from 82 %, Danger from 91 %\
+Enemy changed hands (estimated): at least 1 times: 0 tank to tank · 1 to a non-tank · 0 back to a tank\
+Taken by a non-tank (estimated): at least 1\
+Unstable intervals (estimated): 1 interval, at least 0:01 in all\
+  Warning from 82 %, Danger from 91 %\
+  0:05–0:06 · 3 changes\
+Risk situations: Insufficient data · Less than 30 s of known combat.\
+Closest to the tank (detected): Selwyn-Vale-Northmoor 105.0 % at 0:05 (not holding the enemy)\
+Unit                Warning  Danger  Time in Warning  Time in Danger  Highest    Taken  Readable\
+Aldren-Vale-North…  0 C      1 C     0.0 s C          3.9 s C         100.0 % D  0 D    100 % C\
+Selwyn-Vale-North…  0 C      1 C     0.0 s C          3.9 s C         105.0 % D  1 D    100 % C\
+D detected · C calculated · ~ estimate\
+at least: data were missing · Insufficient data: fewer than half the samples readable\
+```"

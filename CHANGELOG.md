@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The addon takes about 35 KB less memory**, to make room for the shared library (M26.2, [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)):
+  three of its tables are kept once or not kept at all. Nothing you can see changes; turning 40 nameplates on is a little less work.
+- **One test limit is a little higher** (8.5 %, was 8 %): what the time to pull adds to the check of the other enemies, as a share. It
+  costs the same as before; the rest got cheaper.
+- **Offline tests compare the addon with the data of `1.1.0`**: the saved data written by that version and the reports, timelines,
+  Analytics and exports it gave (`Tests/fixtures/`, made by `tools/make_fixtures.py`).
+
 ### Documentation
 
 - **The plan to take one module of `azeroth-lib`**, *Jobs*, for the long builds (M26,

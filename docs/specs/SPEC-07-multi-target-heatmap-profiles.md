@@ -1263,11 +1263,14 @@ L'ordine delle frasi di §2.3 (*M7.3*) resta, con due cambi solo con l'interrutt
   3 mob per tick. Misurato in M11.4: circa **7 000 – 10 000** istruzioni in più per tick, scelta delle unità, tempo del
   mob monitorato e colonna compresi (la stima di M11.1 era 6 000).
 - **Il limite** ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)):
-  con l'interruttore acceso il tick dei mob (1) costa in media al più l'**8 %** in più dello stesso tick spento, nello
+  con l'interruttore acceso il tick dei mob (1) costa in media al più l'**8,5 %** in più dello stesso tick spento (8 % fino a M26.2), nello
   scenario del test lungo; (2) resta in media almeno il **5 %** sotto il tick del monitor con 40 unità e al peggio non
   sopra il peggiore del monitor (la regola di M8.6, che oggi ha il 14 % di margine con la lista); (3) legge entro il
   budget; (4) non alloca dopo il riscaldamento; (5) la memoria non cresce (oltre ai meno di 20 KB degli anelli, fatti
   una volta). Se una misura lo supera, M11.4 abbassa `FOLLOW` a 1 o `HOT_SHARE`, non il budget del monitor.
+- *M26.2 (2026-12-27)*: il limite (1) passa da 8 % a **8,5 %** (decisione del proprietario). Il tick spento è sceso di circa
+  3 160 istruzioni (`Core/Compat.lua`), il costo in più dell'interruttore no (10 149 prima, 10 146 dopo): con 12 mob la
+  quota è passata da 7,9 % a 8,1 %.
 - *M11.4 (2026-12-01)*, misurato ([SPEC-01 §5.1](SPEC-01-platform-architecture.md#51-il-costo-di-un-tick-del-monitor-misura-offline-di-m27)):
   con 2 unità seguite il tick dei mob costava il 13 – 17 % in più che spento; tolto il lavoro ripetuto senza cambiare ciò
   che si mostra (le chiavi delle unità seguite chieste una volta per lettura, un solo adattamento per anello, nessuna
@@ -1320,7 +1323,7 @@ L'ordine delle frasi di §2.3 (*M7.3*) resta, con due cambi solo con l'interrutt
 | **M11.2** | `test_threat_calc.lua`: `ThreatCalc.MOB` (5 campioni, 2 s, finestra 5 s), `Fit` con e senza regole (il monitor identico), il buco `max(2 · I, 1 s)`, i motivi di `Overtake`. `test_multi_mob.lua`: unità seguite (le due più alte, tank designati esclusi, senza tank designati, il party che le legge già tutte), anelli creati con il posto e mai nel tick, ogni azzeramento di §8.2 (buco, detentore, unità che esce, posto perso, mob monitorato, roster, inizio e fine del combattimento), il passo dei caldi dentro `HOT_SHARE` e `READ_BUDGET` in un party e in un raid da 40 con 8 e 12 posti (gli intervalli della tabella di §8.3), almeno un mob per tick, nessuna lettura fuori dal tick, nessuna allocazione, il mob monitorato riempito al più ogni 0,5 s; interruttore spento come la `v0.10.0` (nessun anello, stesse letture tick per tick). `test_mob_risk.lua`: i tempi al secondo di pull scritti (salita lineare, rumorosa, piatta, in discesa, oltre 10 s, `p ≥ 100`), la confidenza, la threat netta con grezzi leggibili, segreti e mancanti, *state only* e UNKNOWN senza tempo, un mob `stale` senza tempo, il pareggio dell'ordine. `test_features.lua` e `test_diagnostics.lua`: l'interruttore e le righe *Time-to-pull* |
 | *M11.2 (fatto)* | come sopra; in più la traccia di ogni lettura, tick per tick, con l'interruttore spento confrontata con quella del codice della `v0.10.0` (party di 4 con 8 mob, raid da 40 con 12), e il party della tabella di §8.3 con 6 unità (cinque giocatori e un pet) |
 | **M11.3** | `test_focus_list.lua`: la colonna in ogni riga di §8.7 e nelle tre modalità dei segni, il tooltip con le categorie e le età, la barra (frasi 1 e 1b), la larghezza minima nelle due lingue, la demo, l'interruttore spento (lista come la `v0.10.0`); `test_coach_wording.lua`: le chiavi nuove (*may*, *about*, nessun *will*); `test_ui_texts.lua`; `test_marks.lua` |
-| **M11.4** | `Tests/long/test_multi_mob_long.lua` con l'interruttore acceso: 8 e 12 mob, esiti misti per mob (valori, *state only*, segreti, `stale`), detentori che cambiano, mob dimenticati e di ritorno, il mob fissato, un `/reload` in combattimento; il limite di §8.10 (8 % sullo stesso tick spento, 5 % sotto il monitor, nessun frame oltre 1 000 000 istruzioni); `test_monitor_budget.lua` e `test_memory.lua` |
+| **M11.4** | `Tests/long/test_multi_mob_long.lua` con l'interruttore acceso: 8 e 12 mob, esiti misti per mob (valori, *state only*, segreti, `stale`), detentori che cambiano, mob dimenticati e di ritorno, il mob fissato, un `/reload` in combattimento; il limite di §8.10 (8,5 % sullo stesso tick spento, 5 % sotto il monitor, nessun frame oltre 1 000 000 istruzioni); `test_monitor_budget.lua` e `test_memory.lua` |
 
 *M11.2 (2026-12-01)*: costruito dietro l'interruttore. Le unità seguite si scelgono **dopo** ogni lettura fra le righe
 fresche in `values` del mob (dalla lettura seguente sono nel gruppo fisso) e i campioni di quella stessa lettura entrano

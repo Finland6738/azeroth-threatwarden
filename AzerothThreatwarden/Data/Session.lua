@@ -63,6 +63,11 @@ Session.CATEGORY_CODE = { detected = "d", calculated = "c", estimated = "e", pre
 	unknown = "u" }
 Session.CONFIDENCE_CODE = { high = "h", medium = "m", low = "l", unknown = "u" }
 Session.ALERT_CODE = { warning = "w", danger = "d", aggro = "a", margin = "m", lost = "l", pet = "p", other = "o" }
+-- The words read back from the codes, one table each for every build that reads a recording: never written into.
+-- The reason of a row without a value (SPEC-02 §4.2) and of an M event (§4.3), and the kind of an alert.
+Session.REASON_WORD = { S = "secret", E = "error", M = "missing", U = "no-unit", X = "other", T = "stale" }
+Session.ALERT_NAME = {}
+for name, code in pairs(Session.ALERT_CODE) do Session.ALERT_NAME[code] = name end
 Session.RULE_CODE = { T1 = "1", T2 = "2", T3 = "3", T4 = "4", T5 = "5", T6 = "6", T7 = "7", D1 = "8", D2 = "9",
 	D3 = "A", D4 = "B", D5 = "C", A1 = "D", T8 = "E", T9 = "F", D6 = "G", D7 = "H",   -- E-H: M12.3 (SPEC-04 §8.5)
 	X1 = "I", X2 = "J", X3 = "K", X4 = "L",   -- I-L: the tactical rules, M17.4 (SPEC-04 §10.8)

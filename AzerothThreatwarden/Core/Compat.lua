@@ -32,7 +32,8 @@ local DETAIL_LENGTH = 120
 -- Resolve, secret values, guarded calls
 ---------------------------------------------------------------------------------------------------------------------
 local function index(value, part) return value[part] end   -- one function for every step: no closure per lookup
-local PARTS = {}                                              -- path -> its names, split once (the paths are a fixed set)
+-- path -> its names, split once (the paths are a fixed set); true for a path of one name, which needs no table of its own
+local PARTS = {}
 
 -- "C_Secrets.HasSecretRestrictions" -> the value in the global table, or nil. Never raises. Looked up on every call:
 -- a function may appear late, and tests replace them.
@@ -40,9 +41,18 @@ function Compat.Resolve(path)
 	if type(path) ~= "string" or path == "" then return nil end
 	local parts = PARTS[path]
 	if not parts then
-		parts = {}
-		for part in path:gmatch("[^.]+") do parts[#parts + 1] = part end
+		if path:find(".", 1, true) then
+			parts = {}
+			for part in path:gmatch("[^.]+") do parts[#parts + 1] = part end
+		else
+			parts = true
+		end
 		PARTS[path] = parts
+	end
+	if parts == true then
+		local ok, value = pcall(index, _G, path)
+		if ok then return value end
+		return nil
 	end
 	local value = _G
 	for i = 1, #parts do

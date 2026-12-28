@@ -1,0 +1,216 @@
+"```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (1/8)\
+Duration (detected): 1:10 · 1:10 in combat\
+Main enemy (detected): Gorrak · Boss\
+Tanks observed (detected): Aldren-Vale-Northmoor held the enemy for 51.9 s (designated tank)\
+  Selwyn-Vale-Northmoor held the enemy for 6.0 s\
+  Korin-Vale-Northmoor held the enemy for 3.0 s\
+  Maela-Vale-Northmoor held the enemy for 3.0 s\
+  Yrsa-Vale-Northmoor held the enemy for 3.0 s\
+  Nolan-Vale-Northmoor held the enemy for 3.0 s\
+Tank changes (detected): No tank change recorded\
+Aggro losses (detected): 0:03  Selwyn-Vale-Northmoor took aggro from Aldren-Vale-Northmoor (+62 points in the 3 s before)\
+  0:13  Korin-Vale-Northmoor took aggro from Aldren-Vale-Northmoor (+14 points in the 3 s before)\
+  0:23  Maela-Vale-Northmoor took aggro from Aldren-Vale-Northmoor (+14 points in the 3 s before)\
+  0:43  Yrsa-Vale-Northmoor took aggro from Aldren-Vale-Northmoor (+14 points in the 3 s before)\
+  0:53  Nolan-Vale-Northmoor took aggro from Aldren-Vale-Northmoor (+14 points in the 3 s before)\
+  1:03  Selwyn-Vale-Northmoor took aggro from Aldren-Vale-Northmoor (+14 points in the 3 s before)\
+Data quality (calculated): Values 100 % · State only 0 % · Unknown 0 %\
+  Nothing readable for 0.1 s\
+Deaths (detected): 0:33  Tovan-Vale-Northmoor died\
+Alerts (detected): Alerts: 22, muted: 0\
+  Margin: 3\
+  Enemy lost: 6\
+  Others: 13\
+Aggro lost\
+Aggro lost · 0:03.1 · Gorrak · pull 1\
+Selwyn-Vale-Northmoor took the enemy from Aldren-Vale-Northmoor (tank)\
+Window: 3.0 s, since the previous holder change (0:00.1–0:03.1)\
+Afterwards: Selwyn-Vale-Northmoor held it for 3.0 s, then Aldren-Vale-Northmoor (tank) again (calculated)\
+Highest recorded: 86.0 % at 0:02.4 (0.7 s before) (detected)\
+Readings of Selwyn-Vale-Northmoor: 24.0 % at 0:00.4 → 86.0 % at 0:02.8 (detected)\
+Change: +62.0 points in 2.4 s (calculated)\
+Points from holder: 76.0 → 14.0 (calculated)\
+```\
+\
+```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (2/8)\
+Trend: ~+29.2 points/s · medium confidence (6 readings) (estimated)\
+States: Selwyn-Vale-Northmoor: Warning from 0:01.4, Danger from 0:03.1 (calculated)\
+Holder before: Aldren-Vale-Northmoor (tank) held it from 0:00.1 (detected)\
+Also above Warning: Bram-Vale-Northmoor (Danger, 21.0 %), Korin-Vale-Northmoor (Danger, 99.0 %), Maela-Vale-Northmoor (Danger, 105.0 %), Nolan-Vale-Northmoor (Warning, 61.0 %) (calculated)\
+Alerts, tips, deaths: Coach tip (rule T7) at 0:00.1 (calculated, high confidence)\
+  Alert: Margin · Aldren-Vale-Northmoor · 0:01.1 (detected, high confidence)\
+  Coach tip (rule T2) at 0:01.1 (detected, high confidence)\
+  Coach tip (rule T3) at 0:02.1 (calculated, high confidence)\
+  Alert: Enemy lost · Aldren-Vale-Northmoor · 0:03.1 (detected, high confidence)\
+  Coach tip (rule T1) at 0:03.1 (detected, high confidence)\
+  No death recorded in the window (detected)\
+Missing: No missing data in this window (detected)\
+Percentages are relative to the holder: a rise may come from the threat of Selwyn-Vale-Northmoor or of Aldren-Vale-Northmoor.\
+The cause is not known.\
+Aggro lost · 0:13.1 · Gorrak · pull 1\
+Korin-Vale-Northmoor took the enemy from Aldren-Vale-Northmoor (tank)\
+In the 5.0 s before (0:08.1–0:13.1)\
+Afterwards: Korin-Vale-Northmoor held it for 3.0 s, then Aldren-Vale-Northmoor (tank) again (calculated)\
+Highest recorded: 79.0 % at 0:12.4 (0.7 s before) (detected)\
+Readings of Korin-Vale-Northmoor: 51.0 % at 0:08.4 → 79.0 % at 0:12.8 (detected)\
+Change: +28.0 points in 4.4 s (calculated)\
+Points from holder: 49.0 → 21.0 (calculated)\
+Trend: ~+6.9 points/s · high confidence (10 readings) (estimated)\
+States: Korin-Vale-Northmoor: Warning from 0:11.1, Danger from 0:13.1 (calculated)\
+Holder before: Aldren-Vale-Northmoor (tank) held it from 0:06.1 (detected)\
+```\
+\
+```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (3/8)\
+Also above Warning: Bram-Vale-Northmoor (Danger, 21.0 %), Maela-Vale-Northmoor (Danger, 92.0 %), Tovan-Vale-Northmoor (Danger, 105.0 %), Yrsa-Vale-Northmoor (Danger, 104.0 %), Nolan-Vale-Northmoor (Danger, 103.0 %) (calculated)\
+Alerts, tips, deaths: Coach tip (rule T2) at 0:08.1 (detected, high confidence)\
+  Coach tip (rule T3) at 0:09.1 (calculated, high confidence)\
+  Alert: Others · Tovan-Vale-Northmoor · 0:10.1 (detected, high confidence)\
+  Coach tip (rule T2) at 0:10.1 (detected, high confidence)\
+  Coach tip (rule T3) at 0:11.1 (calculated, high confidence)\
+  Coach tip (rule T2) at 0:12.1 (detected, high confidence)\
+  Alert: Enemy lost · Aldren-Vale-Northmoor · 0:13.1 (detected, high confidence)\
+  Coach tip (rule T1) at 0:13.1 (detected, high confidence)\
+  No death recorded in the window (detected)\
+Missing: No missing data in this window (detected)\
+Percentages are relative to the holder: a rise may come from the threat of Korin-Vale-Northmoor or of Aldren-Vale-Northmoor.\
+The cause is not known.\
+Aggro lost · 0:23.1 · Gorrak · pull 1\
+Maela-Vale-Northmoor took the enemy from Aldren-Vale-Northmoor (tank)\
+In the 5.0 s before (0:18.1–0:23.1)\
+Afterwards: Maela-Vale-Northmoor held it for 3.0 s, then Aldren-Vale-Northmoor (tank) again (calculated)\
+Highest recorded: 72.0 % at 0:22.4 (0.7 s before) (detected)\
+Readings of Maela-Vale-Northmoor: 44.0 % at 0:18.4 → 72.0 % at 0:22.8 (detected)\
+Change: +28.0 points in 4.4 s (calculated)\
+Points from holder: 56.0 → 28.0 (calculated)\
+Trend: ~+6.9 points/s · high confidence (10 readings) (estimated)\
+States: Maela-Vale-Northmoor: Warning from 0:22.1, Danger from 0:23.1 (calculated)\
+Holder before: Aldren-Vale-Northmoor (tank) held it from 0:16.1 (detected)\
+```\
+\
+```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (4/8)\
+Also above Warning: Bram-Vale-Northmoor (Danger, 21.0 %), Selwyn-Vale-Northmoor (Danger, 108.0 %), Tovan-Vale-Northmoor (Danger, 85.0 %), Yrsa-Vale-Northmoor (Danger, 98.0 %), Nolan-Vale-Northmoor (Danger, 104.0 %) (calculated)\
+Alerts, tips, deaths: Coach tip (rule T2) at 0:18.1 (detected, high confidence)\
+  Coach tip (rule T4) at 0:19.1 (predicted, high confidence)\
+  Alert: Margin · Aldren-Vale-Northmoor · 0:20.1 (calculated, high confidence)\
+  Coach tip (rule T3) at 0:20.1 (calculated, high confidence)\
+  Alert: Others · Yrsa-Vale-Northmoor · 0:21.1 (detected, high confidence)\
+  Alert: Enemy lost · Aldren-Vale-Northmoor · 0:23.1 (detected, high confidence)\
+  Coach tip (rule T1) at 0:23.1 (detected, high confidence)\
+  No death recorded in the window (detected)\
+Missing: No missing data in this window (detected)\
+Percentages are relative to the holder: a rise may come from the threat of Maela-Vale-Northmoor or of Aldren-Vale-Northmoor.\
+The cause is not known.\
+Aggro lost · 0:43.1 · Gorrak · pull 1\
+Yrsa-Vale-Northmoor took the enemy from Aldren-Vale-Northmoor (tank)\
+In the 5.0 s before (0:38.1–0:43.1)\
+Afterwards: Yrsa-Vale-Northmoor held it for 3.0 s, then Aldren-Vale-Northmoor (tank) again (calculated)\
+Highest recorded: 58.0 % at 0:42.4 (0.7 s before) (detected)\
+Readings of Yrsa-Vale-Northmoor: 30.0 % at 0:38.4 → 58.0 % at 0:42.8 (detected)\
+Change: +28.0 points in 4.4 s (calculated)\
+Points from holder: 70.0 → 42.0 (calculated)\
+Trend: ~+6.9 points/s · high confidence (10 readings) (estimated)\
+States: Yrsa-Vale-Northmoor: Danger from 0:43.1 (calculated)\
+Holder before: Aldren-Vale-Northmoor (tank) held it from 0:26.1 (detected)\
+```\
+\
+```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (5/8)\
+Also above Warning: Bram-Vale-Northmoor (Danger, 21.0 %), Selwyn-Vale-Northmoor (Danger, 96.0 %), Korin-Vale-Northmoor (Danger, 109.0 %), Maela-Vale-Northmoor (Danger, 108.0 %), Tovan-Vale-Northmoor (Danger, 107.0 %) and 1 more (calculated)\
+Alerts, tips, deaths: Coach tip (rule T2) at 0:40.1 (detected, high confidence)\
+  Coach tip (rule T3) at 0:41.1 (calculated, high confidence)\
+  Coach tip (rule T2) at 0:42.1 (detected, high confidence)\
+  Alert: Enemy lost · Aldren-Vale-Northmoor · 0:43.1 (detected, high confidence)\
+  Coach tip (rule T1) at 0:43.1 (detected, high confidence)\
+  No death recorded in the window (detected)\
+Missing: No missing data in this window (detected)\
+Percentages are relative to the holder: a rise may come from the threat of Yrsa-Vale-Northmoor or of Aldren-Vale-Northmoor.\
+The cause is not known.\
+Aggro lost · 0:53.1 · Gorrak · pull 1\
+Nolan-Vale-Northmoor took the enemy from Aldren-Vale-Northmoor (tank)\
+In the 5.0 s before (0:48.1–0:53.1)\
+Afterwards: Nolan-Vale-Northmoor held it for 3.0 s, then Aldren-Vale-Northmoor (tank) again (calculated)\
+Highest recorded: 51.0 % at 0:52.4 (0.7 s before) (detected)\
+Readings of Nolan-Vale-Northmoor: 23.0 % at 0:48.4 → 51.0 % at 0:52.8 (detected)\
+Change: +28.0 points in 4.4 s (calculated)\
+Points from holder: 77.0 → 49.0 (calculated)\
+Trend: ~+6.9 points/s · high confidence (10 readings) (estimated)\
+States: Nolan-Vale-Northmoor: Danger from 0:53.1 (calculated)\
+Holder before: Aldren-Vale-Northmoor (tank) held it from 0:46.1 (detected)\
+Also above Warning: Bram-Vale-Northmoor (Danger, 21.0 %), Selwyn-Vale-Northmoor (Warning, 76.0 %), Korin-Vale-Northmoor (Danger, 89.0 %), Maela-Vale-Northmoor (Danger, 102.0 %), Tovan-Vale-Northmoor (Danger, 108.0 %) and 1 more (calculated)\
+```\
+\
+```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (6/8)\
+Alerts, tips, deaths: Alert: Others · Tovan-Vale-Northmoor · 0:49.1 (detected, high confidence)\
+  Coach tip (rule T2) at 0:51.1 (detected, high confidence)\
+  Coach tip (rule T3) at 0:52.1 (calculated, high confidence)\
+  Alert: Enemy lost · Aldren-Vale-Northmoor · 0:53.1 (detected, high confidence)\
+  Alert: Others · Korin-Vale-Northmoor · 0:53.1 (detected, high confidence)\
+  Coach tip (rule T1) at 0:53.1 (detected, high confidence)\
+  No death recorded in the window (detected)\
+Missing: No missing data in this window (detected)\
+Percentages are relative to the holder: a rise may come from the threat of Nolan-Vale-Northmoor or of Aldren-Vale-Northmoor.\
+The cause is not known.\
+Aggro lost · 1:03.1 · Gorrak · pull 1\
+Selwyn-Vale-Northmoor took the enemy from Aldren-Vale-Northmoor (tank)\
+In the 5.0 s before (0:58.1–1:03.1)\
+Afterwards: Selwyn-Vale-Northmoor held it for 3.0 s, then Aldren-Vale-Northmoor (tank) again (calculated)\
+Highest recorded: 56.0 % at 1:02.4 (0.7 s before) (detected)\
+Readings of Selwyn-Vale-Northmoor: 28.0 % at 0:58.4 → 56.0 % at 1:02.8 (detected)\
+Change: +28.0 points in 4.4 s (calculated)\
+Points from holder: 72.0 → 44.0 (calculated)\
+Trend: ~+6.9 points/s · high confidence (10 readings) (estimated)\
+States: Selwyn-Vale-Northmoor: Danger from 1:03.1 (calculated)\
+Holder before: Aldren-Vale-Northmoor (tank) held it from 0:56.1 (detected)\
+Also above Warning: Bram-Vale-Northmoor (Danger, 21.0 %), Maela-Vale-Northmoor (Warning, 82.0 %), Tovan-Vale-Northmoor (Danger, 95.0 %), Yrsa-Vale-Northmoor (Danger, 108.0 %), Nolan-Vale-Northmoor (Danger, 107.0 %) (calculated)\
+Alerts, tips, deaths: Alert: Margin · Aldren-Vale-Northmoor · 0:58.1 (calculated, high confidence)\
+  Coach tip (rule T3) at 0:58.1 (calculated, high confidence)\
+  Alert: Others · Yrsa-Vale-Northmoor · 1:00.1 (detected, high confidence)\
+```\
+\
+```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (7/8)\
+  Coach tip (rule T2) at 1:02.1 (detected, high confidence)\
+  Alert: Enemy lost · Aldren-Vale-Northmoor · 1:03.1 (detected, high confidence)\
+  Coach tip (rule T1) at 1:03.1 (detected, high confidence)\
+  No death recorded in the window (detected)\
+Missing: No missing data in this window (detected)\
+Percentages are relative to the holder: a rise may come from the threat of Selwyn-Vale-Northmoor or of Aldren-Vale-Northmoor.\
+The cause is not known.\
+Analytics\
+Readable samples (calculated): Values 100 % · State only 0 % · Unknown 0 % · enemy monitored 100 % of combat\
+Threshold crossings (estimated): at least 32 Warning · at least 46 Danger\
+  Warning from 82 %, Danger from 91 %\
+Time with a unit in Warning or Danger (estimated): at least 1:08 in Warning or Danger · at least 1:05 in Danger\
+  Warning from 82 %, Danger from 91 %\
+Enemy changed hands (estimated): at least 12 times: 0 tank to tank · 6 to a non-tank · 6 back to a tank\
+Taken by a non-tank (estimated): at least 6\
+Unstable intervals (estimated): 1 interval, at least 1:07 in all\
+  Warning from 82 %, Danger from 91 %\
+  0:01–1:08 · 90 changes\
+Risk situations (estimated): at least 52 · at least 44.6 per minute of known combat\
+  Warning from 82 %, Danger from 91 %\
+Closest to the tank (detected): Selwyn-Vale-Northmoor 109.0 % at 0:31 (not holding the enemy)\
+Unit                Warning  Danger  Time in Warning  Time in Danger  Highest    Taken  Readable\
+Aldren-Vale-North…  0 C      4 C     3.0 s C          65.9 s C        100.0 % D  0 D    100 % C\
+Bram-Vale-Northmo…  0 C      6 C     0.0 s C          18.0 s C        21.0 % D   0 D    100 % C\
+Ilsa-Vale-Northmo…  0 C      0 C     0.0 s C          0.0 s C         22.0 % D   0 D    100 % C\
+Dorin-Vale-Northm…  0 C      0 C     0.0 s C          0.0 s C         23.0 % D   0 D    100 % C\
+```\
+\
+```\
+Threatwarden · Gorrak · 2026-01-01 00:00 · Test Zone (8/8)\
+Unit                Warning  Danger  Time in Warning  Time in Danger  Highest    Taken  Readable\
+Selwyn-Vale-North…  5 C      7 C     12.1 s C         18.9 s C        130.0 % D  2 D    100 % C\
+Korin-Vale-Northm…  5 C      6 C     12.0 s C         17.0 s C        130.0 % D  1 D    100 % C\
+Maela-Vale-Northm…  5 C      6 C     12.9 s C         17.0 s C        130.0 % D  1 D    100 % C\
+Tovan-Vale-Northm…  5 C      5 C     10.6 s C         15.0 s C        109.0 % D  0 D    100 % C\
+Yrsa-Vale-Northmo…  4 C      6 C     9.9 s C          17.0 s C        130.0 % D  1 D    100 % C\
+Nolan-Vale-Northm…  8 C      6 C     14.6 s C         16.0 s C        130.0 % D  1 D    100 % C\
+D detected · C calculated · ~ estimate\
+at least: data were missing · Insufficient data: fewer than half the samples readable\
+```"

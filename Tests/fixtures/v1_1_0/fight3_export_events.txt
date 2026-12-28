@@ -1,0 +1,17 @@
+"t_s,event,enemy,unit,other_unit,detail,category\
+0.0,combat_start,,,,pull=1,detected\
+0.0,mode,,,,mode=none;reason=other,detected\
+0.0,target,Gorrak,,,,detected\
+0.1,holder,Gorrak,Aldren-Vale-Northmoor,,kind=first,detected\
+0.1,state,Gorrak,Aldren-Vale-Northmoor,,new=safe;old=none,unknown\
+0.1,state,Gorrak,Selwyn-Vale-Northmoor,,new=safe;old=none,unknown\
+0.1,mode,,,,mode=values,detected\
+0.1,coach_tip,,Aldren-Vale-Northmoor,,rule=T7;category=calculated;confidence=high,calculated\
+5.1,alert,Gorrak,Aldren-Vale-Northmoor,,kind=margin;severity=2;muted=no;category=detected;confidence=high,detected\
+5.1,state,Gorrak,Aldren-Vale-Northmoor,,new=danger;old=safe;reason=behind,calculated\
+5.1,state,Gorrak,Selwyn-Vale-Northmoor,,new=danger;old=safe,calculated\
+5.1,coach_tip,,Aldren-Vale-Northmoor,,rule=T2;category=detected;confidence=high,detected\
+6.1,alert,Gorrak,Aldren-Vale-Northmoor,Selwyn-Vale-Northmoor,kind=lost;severity=3;muted=no;category=detected;confidence=high,detected\
+6.1,holder,Gorrak,Selwyn-Vale-Northmoor,Aldren-Vale-Northmoor,kind=to_non_tank,detected\
+6.1,coach_tip,,Aldren-Vale-Northmoor,,rule=T1;category=detected;confidence=high,detected\
+9.0,interrupted,,,,,detected"

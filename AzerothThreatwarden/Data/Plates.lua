@@ -92,7 +92,8 @@ for i = 1, Plates.TOKENS do
 	TOKENS[i] = "nameplate" .. i
 	TOKEN_INDEX[TOKENS[i]] = i
 end
-Plates.TOKEN_LIST = TOKENS
+-- One table each for every part that asks about the plates (Data/Proximity.lua too): read, never written into.
+Plates.TOKEN_LIST, Plates.TOKEN_INDEX = TOKENS, TOKEN_INDEX
 
 local entries = {}    -- token -> its entry (kept for good, `live` while the token is visible)
 Plates.consumers = {} -- id -> true
