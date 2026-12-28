@@ -28,9 +28,6 @@ local type, pairs, ipairs, floor, ceil, max, min, abs, sqrt, sort, concat = type
 Timeline.MAX_LINES = 3000
 Timeline.MAX_TEXTURES = 1200
 Timeline.SPREAD = 4000          -- rows and events of a recording drawn at once; a longer one takes frames (M8.6)
-Timeline.FRAME_WORK = 500       -- the work of one of those frames: regions taken, and what was looked at
-Timeline.ROWS_PER_WORK = 150    -- rows of the readings per column that weigh as one region
-Timeline.EVENTS_PER_WORK = 40   -- events looked at that weigh as one region
 Timeline.DASH = { 4, 3 }        -- a dash and the space after it, in pixels
 Timeline.DASH_MAX = 24          -- dashes of a segment at most: a longer one has longer dashes
 Timeline.DASH_MIN = 3           -- a shorter estimate is left as a hole: one dash that short would read as solid
@@ -498,7 +495,12 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 local Chart = {}
 
+local function tick(self)
+	if self.step then self.step() end
+end
+
 local function take(self, pool, cap, create, counter)
+	tick(self)
 	local i = pool.used + 1
 	local region = pool.list[i]
 	if not region then
@@ -511,7 +513,6 @@ local function take(self, pool, cap, create, counter)
 		Timeline.regions[counter] = Timeline.regions[counter] + 1
 	end
 	pool.used = i
-	self.work = self.work + 1
 	region:ClearAllPoints()
 	region:Show()
 	return region
@@ -601,7 +602,6 @@ local function label(self, kind, font, token, str, x, y, width, point)
 		pool.list[i] = fs
 	end
 	pool.used = i
-	self.work = self.work + 1
 	Theme.Text(fs, token)
 	fs.kind, fs.token = kind, token
 	fs:SetJustifyH(point == "TOPRIGHT" and "RIGHT" or point == "TOP" and "CENTER" or "LEFT")
@@ -625,16 +625,14 @@ local function releaseAll(self)
 	release(self.texts)
 end
 
--- A long recording is drawn over several frames (ARC-07, M8.6): `pace` adds the work of what was looked at (a region
--- taken counts one) and, past FRAME_WORK, goes on in the next frame. Only between two pieces of the drawing: nothing
--- shared by two charts is in use there.
-local function pace(self, work)
-	if not self.large then return end
-	self.work = self.work + (work or 0)
-	if self.work >= Timeline.FRAME_WORK then
-		self.work = 0
-		coroutine.yield()
-	end
+local items, bands, pieces      -- lists of the drawing that runs: each chart has its own, because another can draw in a pause
+
+local function own(self) items, bands, pieces = self.items, self.bands, self.pieces end
+
+-- A long recording is drawn as a job (Core/Work.lua, ARC-07): `pace` looks at the clock between two pieces of the drawing,
+-- `tick` (above) once every 100 calls: for each region, and in a loop that is long without any.
+local function pace(self)
+	if self.pause then self.pause() end
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -765,7 +763,7 @@ local function drawSeries(self, g, s, col)
 	local columnWidth = g.width / buckets
 	local lastShown = nil
 	for c = 1, buckets do
-		pace(self)
+		tick(self)
 		local first, last = col.first[c], col.last[c]
 		if first ~= 0 then
 			lastShown = last
@@ -820,8 +818,6 @@ local function drawSeries(self, g, s, col)
 		end
 	end
 end
-
-local items, bands, pieces = {}, {}, {}
 
 local function addItem(x1, x2, key, prio)
 	local n = items.n + 1
@@ -878,7 +874,7 @@ local function drawChart(self, g, res, buckets)
 	local model = self.model
 
 	-- the readings per column, and with them the top of the axis
-	Timeline.View(model, g.a, g.b, buckets, self.shown, self.viewOut)
+	Timeline.View(model, g.a, g.b, buckets, self.shown, self.viewOut, self.step)
 	local highest = 0
 	for j, u in ipairs(self.shown) do
 		local col, se = self.viewOut[j], model.units[u]
@@ -888,7 +884,7 @@ local function drawChart(self, g, res, buckets)
 		end
 	end
 	g.ymax = Timeline.YMax(highest / 10)
-	pace(self, model.rows / Timeline.ROWS_PER_WORK)
+	pace(self)
 
 	-- out of combat: a plain band, no gap
 	items.n = 0
@@ -915,6 +911,7 @@ local function drawChart(self, g, res, buckets)
 	if model.outcome == "mixed" then
 		items.n = 0
 		for _, mode in ipairs(model.modes) do
+			tick(self)
 			if mode[3] == "state" then
 				for _, p in ipairs(model.combat) do
 					local m1, m2 = max(mode[1], p[1]), min(mode[2], p[2])
@@ -937,7 +934,10 @@ local function drawChart(self, g, res, buckets)
 	-- the gaps of the whole chart: dashed bands with their reason
 	pace(self)
 	items.n = 0
-	for _, gap in ipairs(model.gaps) do addInView(g, gap[1], gap[2], gap, 1) end
+	for _, gap in ipairs(model.gaps) do
+		tick(self)
+		addInView(g, gap[1], gap[2], gap, 1)
+	end
 	sortItems()
 	Timeline.MergeBands(items, res, bands)
 	for i = 1, bands.n do
@@ -966,7 +966,7 @@ local function drawChart(self, g, res, buckets)
 	end
 
 	-- the changes of mob, with the name where there is room
-	pace(self, model.ne / Timeline.EVENTS_PER_WORK)
+	pace(self)
 	items.n = 0
 	for _, mk in ipairs(model.events) do
 		if mk.k == "T" and mk.m > 0 and mk.t >= g.a and mk.t <= g.b then
@@ -995,7 +995,7 @@ local function drawCrossings(self, g, res, laneY)
 	local lastAt = {}
 	local spacing = max(Timeline.MARKER_PX, res * 2)
 	for i, mk in ipairs(model.events) do
-		if i % 100 == 0 then pace(self, 100 / Timeline.EVENTS_PER_WORK) end
+		tick(self)
 		if mk.kind == "cross" and mk.t >= g.a and mk.t <= g.b then
 			local u = mk.u
 			local se = model.units[u]
@@ -1035,7 +1035,7 @@ local function drawLanes(self, g, res, lanes, top)
 	for j, u in ipairs(self.shown) do tokenOf[u] = self.tokens[j] end
 	local y = top
 	for _, lane in ipairs(lanes) do
-		pace(self, lane.holder and model.ne / Timeline.EVENTS_PER_WORK or 0)
+		pace(self)
 		local height = lane.holder and Timeline.HOLDER_HEIGHT or Timeline.LANE_HEIGHT
 		items.n = 0
 		if lane.holder then
@@ -1098,10 +1098,10 @@ local function drawLanes(self, g, res, lanes, top)
 end
 
 local function drawTrack(self, g, top)
-	pace(self, #self.model.events / Timeline.EVENTS_PER_WORK)
+	pace(self)
 	local groups = Timeline.Group(self.model.events, g.a, g.b, g.width, self.groups)
 	for i = 1, groups.n do
-		pace(self)
+		tick(self)
 		local group = groups[i]
 		local name, token = Timeline.Icon(group.top)
 		if name then
@@ -1139,8 +1139,8 @@ local function fit(self, height)
 	placeMarks(self)
 end
 
--- One drawing with columns `bucket` pixels wide. Sets self.over when a pool reached its cap.
-local function drawOnce(self, bucket)
+-- The start of a drawing with columns `bucket` pixels wide: its size, its plan and its legend. Returns what `drawRest` needs.
+local function drawStart(self, bucket)
 	self.over = false
 	self.textures.used, self.lines.used, self.texts.used = 0, 0, 0
 	local model, width = self.model, self.width
@@ -1179,12 +1179,13 @@ local function drawOnce(self, bucket)
 	self.plot = { left = left, width = plot, top = top, bottom = axisTop }
 	self.bucket, self.buckets = bucket, buckets
 	fit(self, axisTop + Timeline.AXIS_HEIGHT)
-	if self.large then
-		releaseAll(self)         -- what the last drawing showed goes: this one comes in as its frames do
-		self.work = 0
-		coroutine.yield()
-	end
+	return g, res, buckets, lanesTop, trackTop, axisTop
+end
 
+-- Sets self.over when a pool reached its cap.
+local function drawRest(self, g, res, buckets, lanesTop, trackTop, axisTop)
+	own(self)
+	local model, plan = self.model, self.plan
 	if plan.chart then
 		-- tenths of a percent -> pixels from the top of the widget
 		g.y = function(p) return g.top + g.height - Timeline.Y(p / 10, g.ymax, g.height) end
@@ -1378,44 +1379,56 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- The widget
 ---------------------------------------------------------------------------------------------------------------------
--- The whole drawing, in a coroutine: at once for a short recording.
-local function draw(self)
+-- What comes after `drawStart`: at once for a short recording, in a job for a long one.
+local function draw(self, ...)
 	local bucket = Timeline.BUCKET_PX
-	for _ = 1, 16 do
-		drawOnce(self, bucket)
+	drawRest(self, ...)
+	for _ = 1, 15 do
 		if not self.over then break end
 		bucket = bucket * 2            -- a cap would be passed: columns twice as wide, never data left out
 		Timeline.regions.widened = Timeline.regions.widened + 1
+		drawRest(self, drawStart(self, bucket))
 	end
 	releaseAll(self)
 end
 
--- The next frame of drawing `token`; a drawing asked after it takes its place.
-function Chart:Continue(token)
-	local job = self.job
-	if not job or token ~= self.drawing then return end
-	local ok, err = coroutine.resume(job, self)
-	if not ok then
-		self.job = nil
-		error(err, 0)
-	elseif coroutine.status(job) == "dead" then
-		self.job = nil
-	elseif not ns.Scheduler.Frame(function() self:Continue(token) end) then
-		return self:Continue(token)
-	end
+local function stopDrawing(self)
+	if self.job then self.job:Cancel() end
+	self.job, self.pause, self.step = nil, nil, nil
 end
 
--- Draws again when something that shows changed. A recording of more than SPREAD rows and events takes some frames
--- (M8.6): its size, the cursor, the selection and the pointer's area are there at once, the chart comes in after.
+-- Draws again when something that shows changed; a drawing under way stops. A recording of more than SPREAD rows and
+-- events takes some frames (M8.6): its size, the cursor, the selection and the pointer's area are there at once, the
+-- chart comes in after.
 function Chart:Redraw()
 	if not self.dirty or not self.model or not self.width then return end
+	stopDrawing(self)
 	self.dirty = false
 	self.tokens = Timeline.SeriesTokens(self.model, self.shown)
-	self.large = (self.model.rows or 0) + (self.model.ne or 0) > Timeline.SPREAD
-	self.work = 0
 	self.drawing = self.drawing + 1
-	self.job = coroutine.create(draw)
-	self:Continue(self.drawing)
+	local g, res, buckets, lanesTop, trackTop, axisTop = drawStart(self, Timeline.BUCKET_PX)
+	if (self.model.rows or 0) + (self.model.ne or 0) <= Timeline.SPREAD then
+		draw(self, g, res, buckets, lanesTop, trackTop, axisTop)
+		return
+	end
+	releaseAll(self)         -- what the last drawing showed goes: this one comes in as its frames do
+	self.job = ns.Work.Run{ options = ns.Work.FIRST, work = function(_, pause)
+		local count = 0
+		function self.pause(seconds)
+			pause(seconds)
+			own(self)
+		end
+		function self.step()
+			count = count + 1
+			if count % 100 == 0 then self.pause() end
+		end
+		pause(0)
+		draw(self, g, res, buckets, lanesTop, trackTop, axisTop)
+		return true
+	end, done = function(_, _, text)
+		self.job, self.pause, self.step = nil, nil, nil
+		if text then error(text, 0) end      -- the client's handler gets it
+	end }
 end
 
 local function setShown(self, list)
@@ -1435,7 +1448,8 @@ function Chart:SetModel(model)
 	self.hover:Hide()
 	if Widgets.Tooltip.Owner() == self.hit then Widgets.Tooltip.Hide() end
 	if not model then
-		self.job, self.drawing = nil, self.drawing + 1    -- a drawing under way stops here
+		stopDrawing(self)
+		self.drawing = self.drawing + 1
 		self.textures.used, self.lines.used, self.texts.used = 0, 0, 0
 		releaseAll(self)
 		self.note:Hide()
@@ -1510,10 +1524,10 @@ function Timeline.Widget(parent, opts)
 	local f = CreateFrame("Frame", nil, parent)
 	for name, method in pairs(Chart) do f[name] = method end
 	f.opts, f.shown = opts, {}
-	f.drawing, f.work = 0, 0
+	f.drawing = 0
 	f.useLines = type(f.CreateLine) == "function"
 	f.textures, f.lines, f.texts = { list = {}, used = 0 }, { list = {}, used = 0 }, { list = {}, used = 0 }
-	f.viewOut, f.groups = {}, {}
+	f.viewOut, f.groups, f.items, f.bands, f.pieces = {}, {}, {}, {}, {}
 	f.note = Theme.NewText(f, "Small", "text-2")
 	f.note:SetWordWrap(true)
 	f.note:SetJustifyH("CENTER")

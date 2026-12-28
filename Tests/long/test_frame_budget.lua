@@ -225,7 +225,7 @@ describe("one frame outside the ticks, with recordings at the limits", function(
 
 			act("the replay opened", function() RW.Open(sessions[1].id) end, ready)
 			local chart = RW.frame.chart
-			truthy(chart.large, "drawn over frames")
+			truthy(chart.model.rows + chart.model.ne > ns.Timeline.SPREAD, "drawn over frames")
 			truthy(chart.lines.used > 100, "lines drawn: " .. chart.lines.used)
 			local dur = Rp.state.model.dur
 			act("a seek", function() Rp.Seek(math.floor(dur / 3)) end, drawn)

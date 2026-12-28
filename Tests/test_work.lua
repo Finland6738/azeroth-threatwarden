@@ -172,16 +172,16 @@ describe("a build over a recording (Work.Build)", function()
 		local ns, worked = Mock.ns, {}
 		local got = { n = 0 }
 		ns.Timeline.Build(add("alone", 200).id, function() got.n, got.at = got.n + 1, GetTime() end)
-		-- the old queue works in every frame for a while
+		-- something else of the addon works in every frame for a while
 		local left = 40
 		local function busy()
 			worked[GetTime()] = true
 			left = left - 1
-			if left > 0 then ns.Scheduler.Frame(busy) end
+			if left > 0 then ns.Work.Later(busy) end
 		end
-		ns.Scheduler.Frame(busy)
+		ns.Work.Later(busy)
 		finish(got)
-		falsy(worked[got.at], "the queue worked in the frame of the result")
+		falsy(worked[got.at], "nothing else in the frame of the result")
 	end)
 
 	it("gives the same model one unit a frame, on a client without a clock", function()
@@ -209,10 +209,68 @@ describe("a build over a recording (Work.Build)", function()
 
 	it("is one Jobs object for the whole addon", function()
 		eq(Work().Jobs(), Work().Jobs())
-		Mock.ns.Scheduler.Frame(function() end)
-		eq(Work().Jobs():Count(), 1, "the queue is a job of it")
+		Work().Later(function() end)
+		eq(Work().Jobs():Count(), 1)
 		nextFrame()
 		eq(Work().Jobs():Count(), 0)
+	end)
+end)
+
+describe("a function in a frame of its own (Work.Later, M26.9)", function()
+	it("runs one a frame, in the order asked, one that asks again going to the end", function()
+		local seen, again = {}, true
+		local function a()
+			seen[#seen + 1] = "a"
+			if again then
+				again = false
+				notNil(Work().Later(a))
+			end
+		end
+		local timers = Mock.PendingTimers()
+		notNil(Work().Later(a))
+		notNil(Work().Later(function() seen[#seen + 1] = "b" end))
+		eq(Mock.PendingTimers(), timers, "no timer of its own")
+		deepEq(seen, {}, "nothing in the caller's frame")
+		nextFrame()
+		deepEq(seen, { "a" })
+		nextFrame()
+		deepEq(seen, { "a", "b" })
+		nextFrame()
+		deepEq(seen, { "a", "b", "a" })
+		eq(Work().Jobs():Count(), 0)
+	end)
+
+	it("goes on in a fight, before a build asked for sooner", function()
+		Mock.combat.Enter()
+		local got = ask(add("behind", 2000))
+		local at
+		Work().Later(function() at = got.n end)
+		nextFrame()
+		eq(at, 0)
+		finish(got)
+	end)
+
+	it("keeps the others going when one fails, which the client's handler hears", function()
+		local ran = false
+		Work().Later(function() error("boom") end)
+		Work().Later(function() ran = true end)
+		nextFrame()
+		nextFrame()
+		truthy(ran)
+		eq(#Mock.errors, 1)
+		contains(Mock.errors[1].message, "boom")
+		Mock.errors[1] = nil
+	end)
+
+	it("can be cancelled, and runs at once on a client without frames", function()
+		local ran = 0
+		local function count() ran = ran + 1 end
+		truthy(Work().Later(count):Cancel())
+		nextFrame()
+		eq(ran, 0)
+		LibStub("AzerothLib-Jobs-1.0").frame = nil
+		isNil(Work().Later(count))
+		eq(ran, 1)
 	end)
 end)
 

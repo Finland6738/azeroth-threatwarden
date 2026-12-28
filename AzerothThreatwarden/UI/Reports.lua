@@ -563,7 +563,7 @@ local function prepareCards(view)
 			local card = lossCard(view)
 			card:Hide()
 			view.losses[#view.losses + 1] = card
-			ns.Scheduler.Frame(more)
+			ns.Work.Later(more)
 			return
 		end
 		for _ = 1, Reports.SPARE_PER_FRAME do
@@ -572,9 +572,9 @@ local function prepareCards(view)
 			card:Hide()
 			view.spare[#view.spare + 1] = card
 		end
-		ns.Scheduler.Frame(more)
+		ns.Work.Later(more)
 	end
-	ns.Scheduler.Frame(more)
+	ns.Work.Later(more)
 end
 
 local function paintUnit(card, report, u)
@@ -1110,7 +1110,10 @@ function Reports.Build(parent)
 				card:Hide()
 				self.losses[#self.losses + 1] = card
 			end
-			if #self.losses < wanted and ns.Scheduler.Frame(make) then return end
+			if #self.losses < wanted then
+				ns.Work.Later(make)
+				return
+			end
 			self.lossOpen[id] = true
 			self:Refresh()
 		end
@@ -1163,7 +1166,7 @@ function Reports.Build(parent)
 			end
 		end)
 		-- the summaries are computed at the end of a fight, after the listeners of this one
-		Bus.On("COMBAT_ENDED", function() ns.Scheduler.Frame(changed) end)
+		Bus.On("COMBAT_ENDED", function() ns.Work.Later(changed) end)
 		Bus.On("REPORT_REQUESTED", function(id)
 			if not reportsOn() then return end
 			view:SetPage("recordings")
@@ -1183,10 +1186,10 @@ function Reports.Build(parent)
 		self.metrics, self.metricsProblem = nil, nil
 		if self.later or not (coming or self:IsVisible()) then return end
 		self.report:Hide()      -- with its charts, which would draw themselves again when the window shows
-		self.later = ns.Scheduler.Frame(function()
+		self.later = ns.Work.Later(function()
 			self.later = nil
 			if self.stale and self:IsVisible() and reportsOn() then self:Refresh() end
-		end) or nil
+		end)
 	end
 	if ns.ReportGates then
 		ns.ReportGates.Watch(function() view:Outdate() end)

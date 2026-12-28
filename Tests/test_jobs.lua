@@ -1,10 +1,8 @@
--- The shared library azeroth-lib, of which only Jobs is taken (ADR 0039, M26.3): what is loaded, the queue of
--- Scheduler.Frame inside one of its jobs, the light work that does not wait behind it, and the work clock of the mock that
--- cuts a job in the same places at every run (ADR 0010). The rest of the queue is Tests/test_scheduler.lua's.
+-- The shared library azeroth-lib, of which only Jobs is taken (ADR 0039, M26.3): what is loaded, the light work that does
+-- not wait behind a job, and the work clock of the mock that cuts a job in the same places at every run (ADR 0010). What
+-- the addon makes of Jobs is Tests/test_work.lua's.
 
 local JOBS = "AzerothLib-Jobs-1.0"
-
-local function S() return Mock.ns.Scheduler end
 
 describe("what is loaded of azeroth-lib (ADR 0039)", function()
 	it("is Jobs and no other module, Comm first of all", function()
@@ -15,19 +13,6 @@ describe("what is loaded of azeroth-lib (ADR 0039)", function()
 			if name:find("^AzerothLib%-") then found[#found + 1] = name end
 		end
 		deepEq(found, { JOBS })
-	end)
-end)
-
-describe("the queue of Scheduler.Frame inside Jobs (ARC-07)", function()
-	it("sets no timer of its own, and goes on in a fight", function()
-		Mock.combat.Enter()
-		local timers, ran = Mock.PendingTimers(), 0
-		truthy(S().Frame(function() ran = ran + 1 end))
-		eq(Mock.PendingTimers(), timers)
-		eq(ran, 0, "nothing in the caller's frame")
-		Mock.Advance(0.02, 0.02)
-		eq(ran, 1)
-		eq(S().Waiting(), 0)
 	end)
 end)
 

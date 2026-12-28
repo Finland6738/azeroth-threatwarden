@@ -856,8 +856,8 @@ Con `char.profile.auto` acceso (predefinito), il profilo segue il ruolo **assegn
   e tutte le chiavi si scrivono dentro `Config:Batch`, quindi al primo `CONFIG_CHANGED` ogni valore è già scritto e
   `Config.more` è vero fino all'ultimo. La pagina Impostazioni non si ridisegna finché c'è *applying*: lo fa una volta, a
   `PROFILE_CHANGED`. Prima si ridisegnava a ogni chiave, fino a 6 561 000 istruzioni in un fotogramma nella `v0.22.0`. Un
-  cambio in attesa si applica nel **fotogramma dopo** la fine dello scontro (o della demo), in coda con
-  `Scheduler.Frame`: insieme alla fine dello scontro supererebbe il limite; se intanto ne comincia un altro, aspetta
+  cambio in attesa si applica nel **fotogramma dopo** la fine dello scontro (o della demo), da solo
+  (`Work.Later`): insieme alla fine dello scontro supererebbe il limite; se intanto ne comincia un altro, aspetta
   ancora. Un test applica gli stessi profili una chiave alla volta e in un lotto e confronta l'addon dopo ogni cambio.
 - **Copia all'indietro**: a `CONFIG_CHANGED(path)` di una chiave di `PROFILE_KEYS`, fuori da *applying*, il valore si
   scrive in `account.profiles.<attivo>.<chiave>`. Così ciò che il giocatore cambia nelle card resta nel profilo attivo.

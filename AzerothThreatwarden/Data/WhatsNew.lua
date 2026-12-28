@@ -226,7 +226,7 @@ function begin(byHand, done)
 	local before = WhatsNew.state
 	busy, WhatsNew.state = true, "loading"
 	local function next() show(byHand, done, before) end
-	if not Scheduler.Frame(next) then next() end
+	ns.Work.Later(next)
 end
 
 -- Opens the news because the player asked (*Info*, M25.6), whatever the switch and the version seen. done(ok, why): true once

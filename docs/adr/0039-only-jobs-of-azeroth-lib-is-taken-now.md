@@ -1,7 +1,6 @@
 # 0039. Of azeroth-lib only Jobs is taken now
 
-- Status: Accepted; built by [M26](../roadmap/M26-azeroth-lib.md) (*Jobs* is embedded and runs the queue of
-  `Scheduler.Frame` since M26.3, the timeline is a job since M26.4, the report since M26.5, the other builds follow). Applies [ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) and makes its point 6 precise. M26.4 amends points 1 and 2 of [ADR 0022](0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)
+- Status: Accepted; built by [M26](../roadmap/M26-azeroth-lib.md) (*Jobs* is embedded since M26.3; every build is a job since M26.8 and the long chart since M26.9, which removed `Scheduler.Frame`). Applies [ADR 0038](0038-shared-code-comes-from-azeroth-lib-and-the-kit.md) and makes its point 6 precise. M26.4 amends points 1 and 2 of [ADR 0022](0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)
 - Date: 2026-12-27
 
 ## Context

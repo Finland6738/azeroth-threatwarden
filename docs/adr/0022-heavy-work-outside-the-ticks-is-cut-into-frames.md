@@ -82,12 +82,12 @@ same places at every run. That a cut can fall anywhere is checked too: a test cu
 
 Points 1 and 2 change, for the builds that have become jobs; **the timeline is the first**, the report the second (M26.5,
 below), the metrics and the comparison the third (M26.6, below), the export the fourth (M26.7, below), the summaries the fifth
-(M26.8, below), and M26.9 moves the others:
+(M26.8, below), the long chart the last (M26.9, below):
 
 1. **One set of jobs in place of the queue of slices.** `Core/Work.lua` holds the addon's one *Jobs* object and the shape of
    every build: is it still wanted, decode, compute, a frame of its own for the result, `done` called once in every case.
-   Until M26.9 `Scheduler.Frame` is a job of the same object, with a higher priority, so what is left of the queue and the
-   new jobs share the limit and do not add up.
+   What costs a large part of a frame and is not cut goes through `Work.Later` (M26.9): a job too, so everything shares the
+   limit and nothing adds up.
 2. **Small units in place of slices.** A build looks at the clock every 100 rows or events (500 while it decodes), and no
    piece between two looks costs over **150 000** instructions, on recordings at the limits that are read, unknown, broken
    at every tick, or of one unit alone. A frame is then the limit and one piece at most, 950 000 instructions offline.
@@ -154,3 +154,20 @@ is deleted meanwhile ends the job, and a new one goes on with the others. `Repor
 
 Measured on the five recordings at the limits: 6 to 8 frames in place of 21 to 32, the worst 837 000 instructions (433 000),
 the largest piece 45 299. Three of them that wait at the end of a fight: 19 frames in place of 81.
+
+## Update (2026-12-28, M26.9): the long chart is a job, and the old queue is gone
+
+What the frame that asks does is as before: the size, the pointer's area, the cursor, the selection and the legend. The rest
+is a job before the builds, and a new drawing cancels the one that runs. It looks at the clock once every 100 regions or
+steps of a loop, `Timeline.View` included. Looking at every column was tried and is worse: the library gives way when the
+clock says the same time 50 times in a frame, so frames ended almost empty. The lists that a drawing fills are now each
+chart's own, because two charts can take turns.
+
+`Scheduler.Frame` is gone. Its callers cost a large part of a frame and are not cut (a page drawn again up to 932 000
+instructions, a profile, the switches one by one, the cards made ahead, the indexes of a replay): they use `Work.Later(fn)`,
+a job before the builds that waits for a frame where the addon did no other long work. The plan of M26 wanted a plain timer
+(`Compat.After(0, …)`) for a profile that settles and for the news. It is not used: the library does not see what a timer
+costs, so a build could fill the same frame. The two messages of a fight keep their timer (M26.3).
+
+Measured on three recordings at the limits, in a window of 700 pixels and in one of 1 800: 3 to 9 frames in place of 4 to 24,
+the worst 852 000 instructions (634 000), the largest piece 88 199. The regions are the same wherever the drawing is cut.

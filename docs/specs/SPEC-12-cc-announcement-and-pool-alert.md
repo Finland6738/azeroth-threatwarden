@@ -357,7 +357,7 @@ Nessun frame; l'evento arriva da `Compat.UnitEvent("UNIT_COMBAT", "player", …)
 - **I non letti** (PW-04): contano i colpi il cui genere non si legge e i `WOUND` la cui scuola non si legge. Li riporta a
   zero un `WOUND` letto per intero; una cura o uno schivato non li toccano.
 - **Niente di visibile dentro l'evento** (M24.5): nell'evento di combattimento cambiano solo numeri; l'evento del Bus e il
-  tick partono **al fotogramma seguente** (un timer proprio, non `Scheduler.Frame`: un avviso non deve aspettare un report
+  tick partono **al fotogramma seguente** (un timer proprio, non `Work.Later`: un avviso non deve aspettare un report
   in costruzione). `State()` cambia subito. Così M24.6 non disegna mai dentro l'evento. Un reset è detto subito, e ciò che
   non è mai stato detto (salito e tolto nello stesso fotogramma) non viene ritirato.
 - **Bus**: `POOL_ALERT_CHANGED(state, school, hits)`, a ogni cambio di stato e a ogni colpo che conta **della scuola
@@ -532,7 +532,7 @@ terzo), la pagina *Settings* si aggiorna due volte (per `CONFIG_CHANGED` e per `
 | in più *Settings* aggiornata al fotogramma seguente | 675 000 | **850 000**, 835 000 |
 
 L'ultima prova faceva fallire due controlli della stessa suite (*recordings of every size*, 200 e 360 righe). **La causa**
-(M24.2): `Scheduler.Frame` è una coda, una funzione per fotogramma; il ridisegno rimandato di *Settings* prende un posto e
+(M24.2): `Scheduler.Frame` (dalla M26.9 `Work.Later`) fa una funzione per fotogramma; il ridisegno rimandato di *Settings* prende un posto e
 spinge più avanti la preparazione delle card di *Reports*, che al clic successivo vanno allora create tutte insieme (+410 000
 istruzioni in quel fotogramma, fino a 1 389 000).
 

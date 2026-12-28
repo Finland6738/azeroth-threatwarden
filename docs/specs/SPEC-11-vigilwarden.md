@@ -1494,7 +1494,7 @@ Le parti di Vigilwarden valgono solo con `vigilwarden`; `proximity`, `restguard`
      prima di *Reset settings*, e la finestra Settings aperta con la card intera (oggi 511 000, 562 000 con la card di
      M20). M21.6–M21.8 aggiungono le loro chiavi a quella prova.
   4. Se non basta, il ridisegno della pagina Settings dopo *Reset settings* passa al frame seguente con
-     `Scheduler.Frame`. `FRAME` resta 1 000 000.
+     `Scheduler.Frame` (dalla M26.9 `Work.Later`). `FRAME` resta 1 000 000.
   5. Ogni step da M21.4 a M21.8 lancia quella prova prima di spedire: `ship_step.py` non esegue i test lunghi.
 - **Misurato in M21.5.** Il disegno di 5 righe cambiate costa **8 100** istruzioni (limite 60 000); il passo dei dati
   resta a 84 800 (90 600 con ogni riga che cambia). *Reset settings* con il replay aperto e le funzioni di Vigilwarden

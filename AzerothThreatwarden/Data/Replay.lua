@@ -381,9 +381,9 @@ function Replay.Open(id, t, done)
 		-- the indexes of a long recording are a frame's work of their own, before the window shows it (M8.6)
 		local function prepare()
 			if mine == generation then indexOf(model) end
-			if not Scheduler.Frame(show) then show() end
+			ns.Work.Later(show)
 		end
-		if indexes[model] or model.rows + model.ne <= ns.Report.AT_ONCE or not Scheduler.Frame(prepare) then show() end
+		if indexes[model] or model.rows + model.ne <= ns.Report.AT_ONCE then show() else ns.Work.Later(prepare) end
 	end)
 end
 

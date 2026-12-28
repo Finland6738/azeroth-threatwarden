@@ -1478,7 +1478,7 @@ volta, con 251 200. È anche più facile da trovare: la pagina Impostazioni ha g
 - non tocca mai l'annuncio (FT-09): è fra le facoltative, e un test lo controlla a parte, così resta vero anche se un giorno
   cambiasse il suo predefinito;
 - chiede un secondo clic entro 8 s, come gli altri pulsanti che cambiano molte cose;
-- scrive **una funzione per fotogramma** (`Scheduler.Frame`, che si richiede da sola): tutte insieme costerebbero
+- scrive **una funzione per fotogramma** (`Work.Later`, che si richiede da sola): tutte insieme costerebbero
   2 390 000 istruzioni (§8.8). Sono al più 28 fotogrammi, circa mezzo secondo; intanto il pulsante è disattivato. Se la pagina
   si chiude il lavoro finisce lo stesso; un `/reload` a metà lascia accese quelle già fatte;
 - l'alternativa, accendere anche le facoltative tranne l'annuncio, è [Q158](SPEC-09-risks-open-questions.md).

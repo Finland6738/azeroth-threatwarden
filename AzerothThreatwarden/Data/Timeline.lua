@@ -580,7 +580,7 @@ Timeline.Column = column
 -- Per series of `series` (default the model's) and column: the first, last, lowest and highest reading (positions in
 -- the series' rows, 0 for none; the lowest and highest are the earliest of equals), `cut` when a segment inside the
 -- column is absent and `dash` when one is an estimate. Writes into `out` (reused: no table made for a view of the same width after the first).
-function Timeline.View(model, a, b, buckets, series, out)
+function Timeline.View(model, a, b, buckets, series, out, step)
 	out = out or {}
 	a, b = Timeline.Clamp(model, a, b)
 	buckets = floor(buckets or 1)
@@ -624,6 +624,7 @@ function Timeline.View(model, a, b, buckets, series, out)
 					if kind == "none" then cut[c] = true elseif kind == "dashed" then dash[c] = true end
 				end
 				lastc[c] = k
+				if step then step() end
 			end
 		end
 	end

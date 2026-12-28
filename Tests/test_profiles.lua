@@ -380,10 +380,10 @@ describe("never in combat (PR-04)", function()
 		isNil(P().pending)
 	end)
 
-	it("applies at once on a client without timers", function()
+	it("applies at once on a client without frames", function()
 		Mock.combat.Enter()
 		P().Switch("tank")
-		Mock.ns.Scheduler.Frame = function() return false end
+		LibStub("AzerothLib-Jobs-1.0").frame = nil
 		Mock.combat.Leave()
 		eq(char().active, "tank")
 	end)

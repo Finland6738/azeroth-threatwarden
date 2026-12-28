@@ -38,7 +38,9 @@ local BUDGET = {
 -- v1.0.0 (2026-12-22): `preaggro` and `coachflee` on here too, as they ship (listeners at the login, nothing read with the option
 -- off or without the humanoid number): 5 196 KB after loading; the budget unchanged.
 -- v1.1.0 (2026-12-26): 5 210 KB with M18.8 and M18.9; the rows of Data/FeatureToggles.lua share one empty list: 5 206 KB.
-local LOADED_M25_2 = 5210
+-- v1.1.2 (M26.9, 2026-12-28): with Jobs of azeroth-lib and without our own loops 5 206 KB, 5 208 with no API dump: the limit
+-- went from 5 210 to that.
+local LOADED_M25_2 = 5208
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)
 local GROWTH_KB = 16      -- how much the Lua state may grow over a long pull of twelve mobs after its warm-up
@@ -86,7 +88,7 @@ end
 local function settle()
 	for _ = 1, 2000 do
 		Mock.Advance(0.02, 0.02)
-		if Mock.ns.Scheduler.Waiting() == 0 and Mock.ns.Work.Jobs():Count() == 0 then return end
+		if Mock.ns.Work.Jobs():Count() == 0 then return end
 	end
 	fail("the work never ends")
 end

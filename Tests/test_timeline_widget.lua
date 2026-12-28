@@ -685,7 +685,8 @@ describe("a long recording drawn over frames (M8.6, ARC-07)", function()
 		local m = rich()
 		local atOnce = widget(m)
 		isNil(atOnce.job)
-		TL().SPREAD, TL().FRAME_WORK = 0, 10
+		TL().SPREAD = 0
+		debugprofilestop = nil          -- one piece of the drawing a frame
 		local w = widget(m)
 		notNil(w.job, "more frames to go")
 		eq(w.used, atOnce.used, "the height at once")
@@ -695,7 +696,7 @@ describe("a long recording drawn over frames (M8.6, ARC-07)", function()
 		while w.job do
 			Mock.Advance(0.02, 0.02)
 			frames = frames + 1
-			truthy(frames < 500, "never ends")
+			truthy(frames < 5000, "never ends")
 		end
 		truthy(frames > 3, "frames: " .. frames)
 		deepEq(counts(w), counts(atOnce))
@@ -704,8 +705,23 @@ describe("a long recording drawn over frames (M8.6, ARC-07)", function()
 		eq(#Mock.errors, 0)
 	end)
 
+	it("draws two at once, piece by piece, each as it would alone", function()
+		local a, b = widget(rich()), widget(rich())
+		b:SetView(100, 700)
+		local alone = { counts(a), counts(b) }
+		TL().SPREAD = 0
+		debugprofilestop = nil          -- they take turns, one piece a frame
+		a.dirty, b.dirty = true, true
+		a:Redraw()
+		b:Redraw()
+		while a.job or b.job do Mock.Advance(0.02, 0.02) end
+		deepEq({ counts(a), counts(b) }, alone)
+		eq(#Mock.errors, 0)
+	end)
+
 	it("starts again for a new view, and stops when the model goes", function()
-		TL().SPREAD, TL().FRAME_WORK = 0, 10
+		TL().SPREAD = 0
+		debugprofilestop = nil
 		local w = widget(rich())
 		Mock.Advance(0.02, 0.02)
 		w:SetView(0, 500)

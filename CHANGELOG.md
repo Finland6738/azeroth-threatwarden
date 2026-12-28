@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **A long chart is filled in sooner** (M26.9, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): the timeline of a
+  long recording, in a report and in the replay, is drawn as a job of *Jobs*, with a limit of time for each frame and no longer a number of
+  regions. In the offline tests recordings at the limits take 3 to 9 frames in place of 4 to 24; the heaviest frame goes from 634 000
+  instructions to 852 000, under the limit of 1 000 000. The chart is the same. The addon's own queue of long work is gone: everything it did is
+  now a job of the library. Not tried in the game.
 - **The summary of a long fight is ready sooner** (M26.8, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): the
   summaries of the list of recordings are made in one job of *Jobs*, behind every report, chart or export you ask for, and none of it during a fight,
   as before. In the offline tests the summary of a recording at the limits takes 6 to 8 frames in place of 21 to 32; the heaviest frame goes from

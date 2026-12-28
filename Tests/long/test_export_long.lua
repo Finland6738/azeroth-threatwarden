@@ -73,12 +73,12 @@ local function eventsSession()
 	return s
 end
 
--- Runs `start` and then the frames after it while a slice waits (Scheduler.Frame) or a job runs (the report, M26.5),
+-- Runs `start` and then the frames after it while a job runs,
 -- each measured; returns the worst frame and how many frames there were.
 local function pump(start)
-	local Scheduler, Jobs = Mock.ns.Scheduler, Mock.ns.Work.Jobs()
+	local Jobs = Mock.ns.Work.Jobs()
 	local worst, count = T.instructions(start, 1000), 1
-	while Scheduler.Waiting() > 0 or Jobs:Count() > 0 do
+	while Jobs:Count() > 0 do
 		local work = T.instructions(function() Mock.Advance(0.02, 0.02) end, 1000)
 		count = count + 1
 		if work > worst then worst = work end

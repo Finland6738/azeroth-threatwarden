@@ -267,7 +267,7 @@ local function onConfigChanged(path)
 end
 
 -- The pending switch, once the fight (and, for a role, the demo) is over; then the role is read again.
-local settling = false        -- it is in the queue of the next frames
+local settling = false        -- it waits for its frame
 local function settleNow()
 	settling = false
 	if not Profiles.enabled then return end
@@ -283,8 +283,8 @@ end
 -- (ARC-07, SPEC-07 §4.4). A fight that begins before its turn finds the switch still waiting.
 local function settle()
 	if not Profiles.enabled or settling then return end
-	settling = ns.Scheduler.Frame(settleNow)
-	if not settling then settleNow() end   -- a client without timers
+	settling = true
+	ns.Work.Later(settleNow)
 end
 
 local events = {}

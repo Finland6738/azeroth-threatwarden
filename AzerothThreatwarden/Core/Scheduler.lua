@@ -6,11 +6,6 @@
 --                                                     COMBAT_ENDED (the threat tick of M2)
 --   Scheduler.Stop(name), Scheduler.StopAll(), Scheduler.IsRunning(name), Scheduler.Rate(name), Scheduler.Active()
 --   Scheduler.Cost(name) -> median and maximum ms per tick over the last SAMPLES ticks, ticks run, errors
---   Scheduler.Frame(fn)   fn on a coming frame, one such function per frame, in turn (M8.6, ARC-07): the next slice of a
---                         build, a drawing or a summary, so that two of them going on together never add up in a frame.
---                         False without the library's frame. Scheduler.Waiting() -> how many wait. Until M26.9 the
---                         queue runs inside one job of AzerothLib-Jobs-1.0 (ADR 0039; Core/Work.lua): no timer of its own,
---                         and its time counts in the frame limit of the module, shared with every job.
 --
 -- Nothing runs while nothing is needed: no fixed OnUpdate, and in M1 no tick is started at all. A tick runs under
 -- pcall: an error stops that tick (it would fail again on every tick) and goes into the error ring of
@@ -135,37 +130,6 @@ function Scheduler.Cost(name)
 	local median = job.count % 2 == 1 and sorted[mid] or (sorted[mid] + sorted[mid + 1]) / 2
 	return median, job.max, job.ticks, job.errors
 end
-
----------------------------------------------------------------------------------------------------------------------
--- Work cut into frames
----------------------------------------------------------------------------------------------------------------------
-local queue = {}          -- the functions waiting, the first one next
-local running = false     -- the job of the queue has not ended
-local QUEUE = { priority = 10, combat = true }   -- before the builds (Core/Work.lua), and in a fight too
-
--- The job: gives way, then runs one function, one frame each. An error goes to the client's handler (with its stack,
--- xpcall) and the functions behind it go on.
-local function drain(yield)
-	repeat
-		yield(0)
-		local fn = table.remove(queue, 1)
-		if fn then xpcall(fn, Compat.ReportError) end
-	until #queue == 0
-	running = false
-end
-
-function Scheduler.Frame(fn)
-	if type(fn) ~= "function" then return false end
-	queue[#queue + 1] = fn
-	if running then return true end
-	local jobs = ns.Work.Jobs()
-	running = true
-	if jobs and jobs:Run(drain, nil, QUEUE) then return true end
-	queue[#queue], running = nil, false
-	return false
-end
-
-function Scheduler.Waiting() return #queue end
 
 -- The ticks bound to combat stop when it ends.
 local function onCombatEnded()

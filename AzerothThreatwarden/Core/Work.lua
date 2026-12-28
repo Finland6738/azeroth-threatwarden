@@ -1,7 +1,7 @@
 -- Work: the long builds as jobs of AzerothLib-Jobs-1.0 (SPEC-01 §5, ARC-07; ADR 0022, 0039). Lua 5.1. Threatwarden's own.
 --
---   Work.Jobs()            the addon's one Jobs object (Core/Scheduler.lua's queue is a job of it too), nil without the
---                          library: one object, so that one limit covers everything the addon does in a frame
+--   Work.Jobs()            the addon's one Jobs object, nil without the library: one object, so that one limit covers
+--                          everything the addon does in a frame
 --   Work.Build(id, build)  one build over the recording `id`, the same steps for each (a template method): still wanted?,
 --                          Storage.Decode, compute, a frame of its own for the result, done. -> the handle of the job.
 --       build.on()                     the switch of the function, asked again in every frame
@@ -17,6 +17,8 @@
 --       build.check()                  may be nil: asked in every new frame, why the job no longer matters
 --       build.done(result, why, text)  as above
 --       build.options                  may be nil: the options of the job, when it is not one the player asked for
+--   Work.Later(fn)         fn alone in a coming frame, before every build and in a fight too: for what costs a large part of
+--                          a frame and is not cut (a page drawn again, cards made ahead). -> the handle
 --   Work.Sort(list, less, step)   table.sort for a list that can be long: -> the list in order (maybe a new table)
 --   Work.Spent()           ms (nil without a clock) and frames of the build that runs, until now: for compute and done
 --
@@ -40,6 +42,7 @@ local STEPS = 100
 local SORT = 800
 local HELD = 0.5      -- seconds a job that holds itself waits before it asks again
 local OPTIONS = { combat = true }
+Work.FIRST = { combat = true, priority = 1 }     -- before the builds
 
 local jobs
 local current      -- the build that runs, or ran last
@@ -170,6 +173,13 @@ function Work.Run(build)
 		if not ok then failed(err) end
 	end
 	return handle
+end
+
+function Work.Later(fn)
+	return Work.Run{ options = Work.FIRST, done = fn, work = function(_, _, own)
+		own()
+		return true
+	end }
 end
 
 function Work.Build(id, build)

@@ -606,9 +606,9 @@ prima lettura del monitor; quel decimo resta un buco `mode` con il suo motivo.
   2,5 milioni di istruzioni, a fette di `SLICE`.
 - *M8.6*: il **disegno** di una registrazione con più di `Timeline.SPREAD` = 4 000 righe ed eventi dura più frame
   (circa 5 milioni di istruzioni per il grafico intero al limite): altezza, area del puntatore, cursore e selezione ci
-  sono subito; legenda a parte, il grafico, le serie, le corsie, i superamenti, la traccia e l'asse arrivano a blocchi
-  di `Timeline.FRAME_WORK` = 500 (regioni prese più ciò che si guarda), e ciò che c'era prima sparisce all'inizio. Un
-  nuovo disegno (vista, serie, misura) prende il posto di quello in corso. Le stesse serie non ridisegnano nulla. Il
+  sono subito; legenda a parte, il grafico, le serie, le corsie, i superamenti, la traccia e l'asse arrivano nei
+  frame di un lavoro di *Jobs* (M26.9, prima delle costruzioni; fino alla M26.8 a blocchi di 500 regioni), e ciò che c'era
+  prima sparisce all'inizio. Un nuovo disegno (vista, serie, misura) ferma quello in corso. Le stesse serie non ridisegnano nulla. Il
   disegno a più frame dà le stesse regioni di uno in un frame (test). Il replay prepara gli indici di una registrazione
   lunga in un frame loro prima di mostrarla e li tiene con il modello (riaprirla non li rifà).
 - **Zoom**: *Zoom to selection* (§4.8) e la rotella sopra il grafico (×2 avanti o indietro intorno al puntatore, entro

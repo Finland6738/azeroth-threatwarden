@@ -519,12 +519,14 @@ describe("turning on all but the optional (SPEC-03 §8.7, SPEC-09 Q158)", functi
 		truthy(FT().TurnOnStandard(), "and it can be asked again")
 	end)
 
-	it("says when the client has no timers, and is not left running", function()
+	it("turns them on at once on a client without frames, and is not left running", function()
 		every(false)
-		Mock.ns.Scheduler.Frame = function() return false end
-		deepEq({ FT().TurnOnStandard() }, { false, "no timers" })
+		LibStub("AzerothLib-Jobs-1.0").frame = nil
+		local count
+		truthy(FT().TurnOnStandard(function(n) count = n end))
 		falsy(FT().Running())
-		eq(get("monitor"), false)
+		truthy(count and count > 10, tostring(count))
+		eq(get("monitor"), true)
 	end)
 end)
 

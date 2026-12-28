@@ -10,7 +10,7 @@ give the same results as `v1.1.0`; no limit is raised, that of the memory includ
 went from 8 to 8.5 % in M26.2 by the owner's decision, [ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)); one short session in the
 game finds nothing different.
 
-*State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); the timeline is its first build (M26.4), the report the second (M26.5), the others follow. The owner decided that `v1.1.1` does not
+*State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); every build is its job since M26.8, and the long chart since M26.9, which removed the addon's own queue. What is left is the session in the game (M26.10). The owner decided that `v1.1.1` does not
 come out alone and that the tests in the game are not waited for ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md) and Q167). The version is `v1.1.2`; its tag is a separate word.*
 
 | Step | What it replaces | Memory after loading (limit 5 210 KB) | Model | Effort |
@@ -23,7 +23,7 @@ come out alone and that the tests in the game are not waited for ([SPEC-09 Q166]
 | M26.6 The metrics and the comparison | the loops of `Metrics.Build` and `Compare` | 5 207, measured | Sonnet | medium |
 | M26.7 The export | the loop of `Data/Export.lua` | 5 205, measured | Sonnet | medium |
 | M26.8 The summaries of the recordings | the loop of `Data/Storage.lua` | 5 203, measured | Sonnet | high |
-| M26.9 The long chart, and the end of the old queue | the loop of the chart and `Scheduler.Frame` | at most 5 210 | Sonnet | high |
+| M26.9 The long chart, and the end of the old queue | the loop of the chart and `Scheduler.Frame` | 5 208, measured | Sonnet | high |
 | M26.10 One session in the game | nothing | | Sonnet | low |
 | M26.R Release preparation | nothing | | Sonnet | medium |
 
@@ -49,7 +49,7 @@ The steps run in this order, one at a time: each one changes files or tests of t
 | The proximity, the recorder in a raid | as written in the tests | `test_proximity_budget.lua`, `test_recorder_raid.lua` |
 | One frame outside the ticks | 1 000 000 instructions; *Reset settings* 880 000 | `Tests/long/test_frame_budget.lua` |
 | An event delivered | no allocation | `Tests/test_bus.lua` |
-| Memory after loading | **5 210 KB** (5 207 to 5 209 today), under the ceiling of 5 400 | `Tests/long/test_memory.lua` |
+| Memory after loading | **5 210 KB**, 5 208 since M26.9 (5 207 to 5 209 before M26), under the ceiling of 5 400 | `Tests/long/test_memory.lua` |
 
 **How a step compares.** It runs these tests on `main` and on its branch, on the same computer, and writes both numbers in the pull request.
 Instructions are the same on every machine, so they decide; milliseconds are only a hint. A step that passes a limit finds the
@@ -295,13 +295,22 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
 - Spec: SPEC-01 §5 (ARC-07); ADR 0022
 - Scope: the drawing of a long chart (`UI/Timeline.lua`) as a job; a new drawing cancels the one that runs. Then each function that still uses `Scheduler.Frame`: heavy work (cards of the losses, unit cards, indexes of a replay, the switches turned on one by one) becomes a job; light work that must come at the next frame (a profile that settles, the news) becomes `Compat.After(0, …)`. `Scheduler.Frame` and `Scheduler.Waiting` go away.
 - Done when:
-  - [ ] `Scheduler.Frame` is in no file; the ticks of `Core/Scheduler.lua` are not touched.
-  - [ ] The crowd control message still goes out at the next frame while the largest report is built.
-  - [ ] The frame budget holds with a report, its chart and its metrics together.
-  - [ ] At most 5 210 KB after loading; if less is measured, the limit goes down to it.
+  - [x] `Scheduler.Frame` is in no file; the ticks of `Core/Scheduler.lua` are not touched.
+  - [x] The crowd control message still goes out at the next frame while the largest report is built.
+  - [x] The frame budget holds with a report, its chart and its metrics together.
+  - [x] At most 5 210 KB after loading; if less is measured, the limit goes down to it.
 - Tests: all, the long ones included. The cases of `test_scheduler.lua` about `Frame` go away with it.
 - Real client: in M26.10.
 - *What the player could notice:* a long chart filled in sooner.
+- *Done (2026-12-28):* the drawing after its first frame is a job before the builds; each chart has its own lists, so two can take turns.
+  `Scheduler.Frame` and `Scheduler.Waiting` are gone; what used them goes through the new `Work.Later(fn)`, alone in a coming
+  frame. **One change from the plan:** a profile that settles and the news use it too, not `Compat.After(0, …)`: the library does not
+  see what a timer costs, and a build could fill the same frame ([ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)).
+  Three recordings at the limits, two widths: 4 to 24 → **3 to 9** frames, the worst 634 000 → 852 000 instructions, the largest piece
+  **88 199**. Memory after loading 5 206 KB (5 208 without the API dump), so **the limit goes from 5 210 to 5 208**.
+  Tests changed: the cases of the queue in `test_scheduler.lua` and `test_jobs.lua` went away with it, those of `Work.Later` are in `test_work.lua`;
+  "no timers" became "a client without frames" in the tests of the profiles and of the functions; the tests of the long chart
+  cut it by the clock and no longer by `FRAME_WORK`. Tests new: `Tests/long/test_chart_budget.lua`, two charts drawn together. Nothing was tried in the game.
 
 ### M26.10 — One session in the game
 - Branch: `step/m26-10-checklist`

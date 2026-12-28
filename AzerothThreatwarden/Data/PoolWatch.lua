@@ -207,7 +207,7 @@ local function publish()
 end
 
 -- Something visible changed: told on the next frame, once, whatever changed until then. A timer of its own and not
--- Scheduler.Frame: a warning must not wait behind the slices of a report being built.
+-- Work.Later: a warning must not wait behind the slices of a report being built.
 local function changed()
 	if not waiting then waiting = Compat.After(0, publish) end
 end

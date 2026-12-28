@@ -477,7 +477,7 @@ describe("the Reports tab opened and closed many times", function()
 		-- end before or after the report is closed, and the last that ends stays in memory
 		local function idle()
 			local guard = 0
-			while ns.Work.Jobs():Count() > 0 or ns.Scheduler.Waiting() > 0 do
+			while ns.Work.Jobs():Count() > 0 do
 				Mock.Advance(0.1)
 				guard = guard + 1
 				truthy(guard < 100, "the timeline and the metrics are built")

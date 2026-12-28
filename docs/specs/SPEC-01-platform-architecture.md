@@ -114,8 +114,8 @@ altro modulo caricato dopo di lui al caricamento del file, solo nei suoi gestori
 | `Core/Features.lua` | interruttori delle parti non finite (§3.4); `Features.On(name)` si chiede quando si agisce, mai una volta sola al caricamento | — | `test_features.lua` | M1.2 |
 | `Core/Bus.lua` | publish/subscribe interno, copiato da Accord: `Bus.On`, `Bus.Off`, `Bus.Emit` (chiamate con il punto); un ascoltatore che solleva un errore non ferma gli altri (l'errore va nell'anello degli errori); un `Emit` non alloca (ARC-06) e non consegna un evento con un argomento segreto | — | `test_bus.lua` | M1.4 |
 | `Core/Compat.lua` | unica porta verso le API del gioco: `Resolve`, `Call` sotto `pcall`, `IsSecret`/`Readable`, tabella delle API e delle capacità (§8), lettura normalizzata della threat (§8.3), timer, restrizioni | emette `CAPABILITY_CHANGED`; ascolta (dal gioco) `ADDON_RESTRICTION_STATE_CHANGED` | `test_compat.lua`, `test_api_boundary.lua` (nessun file di `UI/` chiama il gioco) | M1.4 |
-| `Core/Scheduler.lua` | tick limitati con nome (ARC-09): avvio, arresto, frequenza, misura del costo; da M8.6 `Scheduler.Frame`, la coda di un lavoro lungo per frame (ARC-07), da M26.3 dentro un lavoro di *Jobs* | ascolta `COMBAT_ENDED` (ferma i tick legati al combattimento) | `test_scheduler.lua` | M1.4 |
-| `Core/Work.lua` | l'unico oggetto *Jobs* dell'addon (`Work.Jobs()`) e la forma di ogni costruzione lunga (ARC-07): `Work.Run(build)`, `Work.Build(id, build)`, `Work.Spent()`, `Work.Sort(list, less, step)`; si carica prima di `Core/Scheduler.lua`, la cui coda è un suo lavoro | — (chiama `Storage.Decode`) | `test_work.lua` | M26.4 |
+| `Core/Scheduler.lua` | tick limitati con nome (ARC-09): avvio, arresto, frequenza, misura del costo (la coda di un lavoro per frame, qui dalla M8.6, non c'è più dalla M26.9: `Core/Work.lua`) | ascolta `COMBAT_ENDED` (ferma i tick legati al combattimento) | `test_scheduler.lua` | M1.4 |
+| `Core/Work.lua` | l'unico oggetto *Jobs* dell'addon (`Work.Jobs()`) e la forma di ogni costruzione lunga (ARC-07): `Work.Run(build)`, `Work.Build(id, build)`, `Work.Later(fn)`, `Work.Spent()`, `Work.Sort(list, less, step)` | — (chiama `Storage.Decode`) | `test_work.lua` | M26.4 |
 | `Core/Config.lua` | SavedVariables, schema 1, regole tipizzate, predefiniti, migrazioni, sola lettura, `corrupt` ([SPEC-02 §3](SPEC-02-data-model-storage.md#3-savedvariables)); `Config:Get(path)`, `Config:Set(path, value)`, `Config:ResetSettings()`, `Config:ResetWindow()`, `Config:DebugLines()` (sezione *Saved data* di §9); `Config.LANGUAGES`, l'elenco delle lingue (§10) | emette `CONFIG_LOADED`, `CONFIG_CHANGED(path)` | `test_config.lua`, `test_language.lua` | M1.5 |
 | `Core/Diagnostics.lua` | anello degli errori dell'addon (10, ripuliti dai percorsi), testo del rapporto (§9), mai nomi | — (legge Bus, Compat, Config, Scheduler) | `test_diagnostics.lua` | M1.4 |
 | `Core/Commands.lua` | `/threatwarden` e `/atw` ([SPEC-03 §5](SPEC-03-threat-monitor-ui.md#5-comandi-e-configurazione)); un comando di una parte spenta in `Features` risponde *This arrives in vX* e non fa nulla | — (chiama le funzioni pubbliche di Window e Diagnostics) | `test_commands.lua` | M1.7 |
@@ -286,14 +286,13 @@ aggiornamento di M1.1; §10).
   aggiornate solo quando cambiano.
 - **ARC-07** MUST: analisi e serializzazioni pesanti fuori dal combattimento o spezzate su più frame. Dalla M8.6
   ([ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): al più 1 000 000 di istruzioni offline
-  in un frame fuori dai tick, e le fette di ogni lavoro lungo passano da `Scheduler.Frame(fn)`, una funzione in attesa
-  per frame, nell'ordine in cui è stata chiesta (`Scheduler.Waiting()` dice quante aspettano). *M26.3*
-  ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)): la coda gira in **un solo lavoro di *Jobs*** (priorità
-  alta, anche in combattimento), senza timer propri, e il suo tempo conta nel limite di frame della libreria (4 ms,
-  1 in combattimento) condiviso da ogni lavoro; un errore di una funzione va al gestore del gioco e le altre proseguono;
-  senza il frame del modulo `Frame` risponde `false` e il lavoro prosegue subito. Il messaggio di un CC e il nuovo
-  tentativo delle targhe non stanno più nella coda (`Compat.After(0, …)`): in combattimento non devono aspettare un
-  report. *M26.4*: le costruzioni diventano lavori con la stessa forma (`Work.Build`), la timeline per prima e il report
+  in un frame fuori dai tick. Dalla M26 ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)) ogni lavoro lungo
+  è un **lavoro di *Jobs*** e tutti dividono il limite di frame della libreria (4 ms, 1 in combattimento). Ciò che pesa e non
+  si spezza (una pagina ridisegnata, le card preparate, un profilo che si applica) passa da `Work.Later(fn)`: `fn` da sola in
+  un frame prossimo, prima delle costruzioni e anche in combattimento; un suo errore va al gestore del gioco e le altre
+  proseguono; senza il frame del modulo gira subito. *M26.9*: la coda `Scheduler.Frame`, una funzione per frame, non c'è più.
+  Il messaggio di un CC e il nuovo tentativo delle targhe usano `Compat.After(0, …)`: in combattimento non devono aspettare
+  un report. *M26.4*: le costruzioni diventano lavori con la stessa forma (`Work.Build`), la timeline per prima e il report
   con la M26.5, metriche e confronto con la M26.6 (il confronto è un lavoro suo, `Work.Run`, che in combattimento
   aspetta), l'esportazione con la M26.7, i riepiloghi con la M26.8 (priorità più bassa, fermi in combattimento): ancora
   richiesta?, decodifica, calcolo, un frame suo per il risultato (uno in cui l'addon non ha fatto altro lavoro lungo),

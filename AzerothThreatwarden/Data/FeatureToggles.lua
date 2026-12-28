@@ -296,8 +296,7 @@ function FeatureToggles.Running() return running end
 -- Turns on every function that is on in a new installation, one a frame (all together they cost more than a frame may,
 -- SPEC-03 §8.8), in the order of the list, so that what a function needs comes before it. The optional ones stay as the
 -- player left them. A function that cannot be used now is wanted again all the same: it works when its cause ends.
--- `done(count)` is called in the frame after the last one. Returns true, or false and why: "off", "running", "read-only" or
--- "no timers".
+-- `done(count)` is called in the frame after the last one. Returns true, or false and why: "off", "running" or "read-only".
 function FeatureToggles.TurnOnStandard(done)
 	if not togglesOn() then return false, "off" end
 	if running then return false, "running" end
@@ -310,14 +309,15 @@ function FeatureToggles.TurnOnStandard(done)
 			if not row.optional and not FeatureToggles.ONLY_BY_HAND[row.id] and not FeatureToggles.Wanted(row.id)
 				and FeatureToggles.Shown(row) and Config:Set(row.path, true) then
 				count = count + 1
-				if ns.Scheduler.Frame(step) then return end
+				ns.Work.Later(step)
+				return
 			end
 		end
 		running = false
 		if done then done(count) end
 	end
-	running = ns.Scheduler.Frame(step)
-	if not running then return false, "no timers" end
+	running = true
+	ns.Work.Later(step)
 	return true
 end
 
