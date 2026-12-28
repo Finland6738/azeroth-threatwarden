@@ -458,7 +458,7 @@ describe("the comparison (SPEC-06 §3.2)", function()
 		frames()
 		eq(page.compare.message:GetText(), L().ANALYTICS_PAUSED)
 		AzerothThreatwarden.inCombat = false
-		Mock.ns.Metrics.SLICE = 5
+		Mock.ns.Report.AT_ONCE = 1
 		bus().Emit("COMBAT_ENDED")
 		matches(page.compare.message:GetText(), "^Building %d of 4")
 		frames()
@@ -546,7 +546,7 @@ describe("the Analytics card of a report (SPEC-06 §3.3)", function()
 
 	it("says Building analytics while it is built, after the report, in combat too", function()
 		local s = session()
-		Mock.ns.Metrics.SLICE = 2
+		Mock.ns.Report.AT_ONCE = 1
 		AzerothThreatwarden.inCombat = true
 		local view = openTab()
 		view:Select(s.id)
@@ -658,7 +658,7 @@ describe("the Analytics card of a report (SPEC-06 §3.3)", function()
 
 	it("closes with the report and a later selection wins", function()
 		local a, b = session(), session{ mob = { name = "Pup", class = "normal", npc = 7 } }
-		Mock.ns.Metrics.SLICE = 5
+		Mock.ns.Report.AT_ONCE = 1
 		local view = openTab()
 		view:Select(a.id)
 		view:Select(b.id)

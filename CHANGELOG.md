@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **The analytics of a long recording, and a comparison, are ready sooner** (M26.6,
+  [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): both are built as jobs of *Jobs*, with a limit of time for each
+  frame and no longer a number of rows. In the offline tests the metrics of recordings at the limits take 11 to 15 frames in place of 31 to 40,
+  and a comparison of twenty such fights 202 frames in place of 621; its heaviest frame goes from 391 000 instructions to 833 000, under the
+  limit of 1 000 000. During a fight the comparison still waits, now also in the middle of one recording, and goes on by itself at most half a
+  second after it. The results are the same as in `1.1.0`, also for twenty fights and for recordings at the limits. Not tried in the game.
+  Memory after loading: about 4 KB more (5 207 KB run alone, limit 5 210).
 - **A long report is ready sooner** (M26.5, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): the report of a
   recording, with its *Aggro lost* cards and its percentage drops, is built as a job of *Jobs*, with a limit of time for each frame and no longer a
   number of rows. Recordings at the limits take 13 to 23 frames in place of 44 to 61 in the offline tests, and the heaviest frame goes from 1 358 000

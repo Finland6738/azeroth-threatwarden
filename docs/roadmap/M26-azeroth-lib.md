@@ -221,11 +221,25 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
 - Spec: SPEC-06 §1, §4
 - Scope: `Metrics.Build` through `Core/Work.lua`; `Compare` is one job that computes the metrics of each fight in turn, with the same function, because a job cannot wait for another one. It still stops in combat and says *paused* on the page: a job held by the module could not say it, so it asks for `combat = true` and waits by itself, with `yield(0.5)`, until the fight is over.
 - Done when:
-  - [ ] The same metrics and the same comparison of 20 fights as `v1.1.0`; *paused* appears and goes away as today; at most 5 210 KB after loading.
-  - [ ] A fight deleted during the comparison leaves it, as today.
+  - [x] The same metrics and the same comparison of 20 fights as `v1.1.0`; *paused* appears and goes away as today; at most 5 210 KB after loading.
+  - [x] A fight deleted during the comparison leaves it, as today.
 - Tests: `test_metrics.lua`, `test_analytics_view.lua`, `Tests/long/test_compare_long.lua`, `test_frame_budget.lua`.
 - Real client: in M26.10.
 - *What the player could notice:* a comparison ready sooner.
+- *Done (2026-12-28):* `Metrics.Build` goes through `Work.Build`; `Compare.Build` is one job on the new `Work.Run`, the shape
+  of every job (`Work.Build` is its case of one recording), which holds itself during a fight with `yield(0.5)`. One computed
+  fight a frame, as before, and those in memory at once. A fight that raises ends the job, is that fight's row, and a new job
+  goes on with the others. Metrics of the five recordings of M26.5 at the limits: 31 to 40 → **11 to 15** frames, the worst
+  809 000 → 849 000 instructions, the largest piece **56 499**; a comparison of twenty fights: 621 → **202** frames, the
+  worst 391 000 → 833 000, the largest piece **51 200**. The same metrics and the same comparison of twenty fights as
+  `v1.1.0` (`limits_metrics.txt` and `limits_comparison.txt`, made by the code of the tag; the other fixtures did not
+  change). Memory after loading run alone: 5 203.05 (`main`) → **5 207.05 KB**, limit 5 210: the job costs 4 KB more than
+  the loops it replaces give back. **The limit of a frame of the comparison** in `test_compare_long.lua`, the number 585 000
+  (1.5 times the report's worst frame while it was cut by rows), is now the 1 000 000 of one frame outside the ticks,
+  decided by the session that coordinates M26: a job fills the time of its frame. The one of the export is left as it was
+  (M26.7). Tests changed: those that set `Metrics.SLICE`, gone, now set `Report.AT_ONCE`; four of `test_metrics.lua` let
+  one frame pass after the login; the long test of the comparison takes its fights from the fixtures' `common.lua`. Nothing
+  was tried in the game.
 
 ### M26.7 — The export
 - Branch: `step/m26-7-export`

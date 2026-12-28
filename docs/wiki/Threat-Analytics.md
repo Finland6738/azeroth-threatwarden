@@ -78,7 +78,7 @@ compared. Click an enemy to compare its fights:
 - in a narrow window the last columns disappear and stay in the row's tooltip.
 
 The comparison is built one fight at a time, a little in every frame, and **pauses during combat**: comparing many very
-long raid fights for the first time takes several seconds, and the game does not stop for it. A deleted recording leaves
+long raid fights for the first time takes a few seconds, and the game does not stop for it. After the fight it goes on by itself. A deleted recording leaves
 it; for new ones a **Refresh** button appears.
 
 ## Export

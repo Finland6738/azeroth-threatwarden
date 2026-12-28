@@ -81,7 +81,7 @@ for a reason that is gone: *nothing could be tested offline*. The tests now have
 same places at every run. That a cut can fall anywhere is checked too: a test cuts a build at every pause and compares.
 
 Points 1 and 2 change, for the builds that have become jobs; **the timeline is the first**, the report the second (M26.5,
-below), and M26.6 to M26.9 move the others:
+below), the metrics and the comparison the third (M26.6, below), and M26.7 to M26.9 move the others:
 
 1. **One set of jobs in place of the queue of slices.** `Core/Work.lua` holds the addon's one *Jobs* object and the shape of
    every build: is it still wanted, decode, compute, a frame of its own for the result, `done` called once in every case.
@@ -112,3 +112,17 @@ Measured on the recordings at the limits (raid, broken at every tick, one unit a
 frames in place of 44 to 61, the worst 848 000 instructions (1 358 000 before, over the budget of this ADR, on the one
 broken at every tick), the largest piece 58 900. The report is the same as `v1.1.0`, with the card and the role signals
 on and off.
+
+## Update (2026-12-28, M26.6): the metrics and the comparison are jobs
+
+`Metrics.Build` goes through `Core/Work.lua`. A comparison is **one** job of its own, because a job cannot wait for another
+one: it computes the metrics of each fight in turn with `Metrics.Compute`, one computed fight a frame. So the shape every
+job has is now `Work.Run` (the work, when the job holds itself, why it no longer matters, `done`), and `Work.Build` is the
+case of one recording. The comparison holds itself during a fight, and asks again every half second: it stops in the
+middle of a recording too, no longer only between two. A fight that raises ends the job, is that fight's row, and a new
+job goes on with the others. A frame of the comparison may cost what any frame outside the ticks may (1 000 000); the
+number it had while it was cut by rows (1.5 times the worst frame of a report) is no measure for a job.
+
+Measured: the metrics of the five recordings at the limits of M26.5, 11 to 15 frames in place of 31 to 40, the largest
+piece 56 499; a comparison of twenty fights at the row limit, 202 frames in place of 621, the worst 833 000 (391 000),
+the largest piece 51 200. The same results as `v1.1.0` for both.

@@ -1,18 +1,16 @@
 -- What a comparison of twenty fights may cost (run_tests.py --long, SPEC-06 §2.4, M6.3): twenty sessions of the same
 -- enemy at the row limit (30 000 rows: 40 units for 750 recording ticks), compared with Compare.Build. The queue builds
--- one session at a time with Metrics.Build in slices; every frame of it is measured against SLICED, and the memory
+-- one session at a time, as one job; every frame of it is measured against FRAME, and the memory
 -- after the comparison must not grow past what the cache of the metrics holds. Offline numbers on the mock client: the
 -- cost in the game is the probe's P10.
 --
 -- Work is counted in Lua VM instructions (T.instructions), the same on every machine.
 
-local UNITS, TICKS, STEP, FIGHTS = 40, 750, 5, 20
+local FIGHTS = 20
 
--- A frame of the queue may cost at most SLICED: 1.5 times the worst frame of the report of the same kind of session
--- while it was cut by rows too (390 000, until M26.5; a job fills the time of its frame, so it is no measure any more).
--- Since M8.6 the decoding is cut over frames too and the work of the coroutines counts; no frame, the report's neither,
--- costs more than FRAME (SPEC-08 §8).
-local SLICED = 585000
+-- A frame of the comparison, a job since M26.6, may cost at most FRAME, the limit of one frame outside the ticks
+-- (docs/roadmap/M26-azeroth-lib.md, "What must not get slower"): a job fills the time of its frame, so the number of the
+-- time it was cut by rows (1.5 times the report's worst frame then, 585 000) is no measure any more.
 local FRAME = 1000000
 -- What a second comparison of the same twenty fights (all from the cache) may leave in memory.
 local REPEAT_KB = 256
@@ -23,41 +21,16 @@ before_boot(function(M)
 		analytics = true }
 end)
 
-local function fullSession(k)
-	local S = Mock.ns.Session
-	local s = S.New{ id = "compare-" .. k, started = 4000 + k, group = "raid", diff = 3,
-		rec = { hz = 2, warning = 80, danger = 95, mode = "values" } }
-	for u = 1, UNITS do
-		S.AddUnit(s, { name = "Raider" .. u, token = "raid" .. u, me = u == 1 or nil,
-			role = u <= 2 and "TANK" or "DAMAGER" }, 0)
-	end
-	S.AddMob(s, { name = "Boss", class = "worldboss", npc = 9001 }, 0)
-	S.AddEvent(s, 0, "C", 0, 0, 0, "1")
-	S.AddEvent(s, 0, "M", 0, 0, 0, "v")
-	S.AddEvent(s, 0, "T", 1)
-	S.AddEvent(s, 0, "A", 1, 2, 0, "1")
-	for u = 1, UNITS do S.AddEvent(s, 0, "S", 1, u, 0, "S", "-") end
-	for tick = 1, TICKS do
-		local t = tick * STEP
-		for u = 1, UNITS do
-			local p = u == 2 and 1000 or ((tick * 7 + u * 13 + k) % 1100)
-			S.AddRow(s, t, 1, u, p, p >= 1000 and "3" or "0")
-		end
-		if tick % 50 == 0 then
-			local u = 3 + tick % 30
-			S.AddEvent(s, t, "S", 1, u, 0, "W", "S")
-			S.AddEvent(s, t + 1, "S", 1, u, 0, "S", "W")
-		end
-	end
-	for u = 1, UNITS do s.q.v[u] = TICKS end
-	S.AddEvent(s, TICKS * STEP + 5, "c")
-	S.Join(s)
-	s.state, s.ended, s.dur, s.fight = "complete", "combat", TICKS * STEP + 5, TICKS * STEP + 5
-	eq(s.n, S.LIMITS.rows)
-	truthy(Mock.ns.Storage.Add(s))
-	truthy(Mock.ns.Storage.Closed(s, true))
-	while Mock.ns.Scheduler.Waiting() > 0 do Mock.Advance(0.02, 0.02) end   -- its summary, a slice a frame
-	return s
+local env = getfenv(1)
+local function common()
+	local chunk = assert(loadstring(T.readFile("Tests/fixtures/v1_1_0/common.lua"), "@common.lua"))
+	setfenv(chunk, env)
+	return chunk()
+end
+
+local function saved(C)
+	local function text(name) return (T.readFile(C.DIR .. name .. ".txt"):sub(1, -2)) end
+	return { account = text("saved_account"), char = text("saved_char") }
 end
 
 -- Runs `start` and then the frames after it while a slice waits (Scheduler.Frame) or a job runs (the report, M26.5),
@@ -86,7 +59,8 @@ describe("the cost of a comparison of twenty fights at the row limit (SPEC-06 §
 		-- twenty full raid sessions need more than the default 2 MB of recordings (about 250 KB each)
 		truthy(Mock.ns.Config:Set("account.settings.recording.maxKB", Mock.ns.Config.RECORDING.maxKB.max))
 		local sessions = {}
-		for k = 1, FIGHTS do sessions[k] = fullSession(k) end
+		local C = common()
+		for k = 1, FIGHTS do sessions[k] = C.AddFight(k) end
 		eq(#Compare.Set("npc:9001").fights, FIGHTS)
 
 		local report
@@ -108,7 +82,6 @@ describe("the cost of a comparison of twenty fights at the row limit (SPEC-06 §
 		eq(Metrics.CacheSize(), 5)
 		T.log(("comparison: worst frame %d instructions over %d frames (%.2f of the report's)"):format(worst, count,
 			worst / reportWorst))
-		truthy(worst <= SLICED, ("worst frame %d, at most %d"):format(worst, SLICED))
 		truthy(worst <= FRAME and reportWorst <= FRAME, ("a frame of %d instructions"):format(math.max(worst, reportWorst)))
 		truthy(count >= FIGHTS, "one session at a time")
 		small = nil

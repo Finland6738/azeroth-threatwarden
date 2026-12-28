@@ -705,7 +705,7 @@ describe("Build (§1.7)", function()
 	it("gives the same metrics in slices as in one pass, over several frames", function()
 		local s = add(build(known()))
 		local whole = metrics(s)
-		Mx().SLICE = 3
+		Mock.ns.Report.AT_ONCE = 1
 		local got, calls = nil, 0
 		Mx().Build(s.id, function(m) got, calls = m, calls + 1 end)
 		isNil(got, "more frames to go")
@@ -720,6 +720,7 @@ describe("Build (§1.7)", function()
 	end)
 
 	it("leaves the session as it was (ANA-05)", function()
+		Mock.Advance(0.02)      -- past the first frame after the login, where a build waits one
 		local s = add(build(known()))
 		local before = deepCopy(s)
 		local got
@@ -729,6 +730,7 @@ describe("Build (§1.7)", function()
 	end)
 
 	it("keeps at most CACHE sessions, the least used going first", function()
+		Mock.Advance(0.02)      -- past the first frame after the login, where a build waits one
 		Mx().CACHE = 2
 		local a, b, c = add(build(known())), add(build(known())), add(build(known()))
 		local function build1(s) local m Mx().Build(s.id, function(x) m = x end) return m end
@@ -743,6 +745,7 @@ describe("Build (§1.7)", function()
 	end)
 
 	it("drops what is gone at SESSIONS_CHANGED, and refuses an unknown, damaged or open session", function()
+		Mock.Advance(0.02)      -- past the first frame after the login, where a build waits one
 		local why
 		local function done(_, reason) why = reason end
 		Mx().Build("nope", done)
@@ -766,7 +769,7 @@ describe("Build (§1.7)", function()
 
 	it("stops when the session goes while it is being built", function()
 		local s = add(build(known()))
-		Mx().SLICE = 3
+		Mock.ns.Report.AT_ONCE = 1
 		local why
 		Mx().Build(s.id, function(_, reason) why = reason end)
 		truthy(St().Delete(s.id))
@@ -775,6 +778,7 @@ describe("Build (§1.7)", function()
 	end)
 
 	it("writes its lines in /atw debug, with counts only", function()
+		Mock.Advance(0.02)      -- past the first frame after the login, where a build waits one
 		local s = add(build(known()))
 		local text = Mock.ns.Diagnostics.Report()
 		contains(text, "== Analytics and export ==")

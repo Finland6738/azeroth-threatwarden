@@ -1,5 +1,5 @@
--- Metrics: the analytics of one recorded session (SPEC-06 §1; ANA-01–ANA-05; ADR 0003, 0018). Lua 5.1, no game API
--- (the next frame and the profiling clock through Core/Compat.lua), nothing saved. Behind the `analytics` switch
+-- Metrics: the analytics of one recorded session (SPEC-06 §1; ANA-01–ANA-05; ADR 0003, 0018). Lua 5.1, no game API,
+-- nothing saved. Behind the `analytics` switch
 -- (ADR 0014). Threatwarden's own.
 --
 -- A read-only view over the session, like the report and the timeline: everything comes from its rows and events
@@ -11,9 +11,10 @@
 -- ranking of people, no verdict, no trend (ANA-01): the units keep the order player, designated tanks, then index.
 --
 --   Metrics.Compute(session, decoded, step)  the metrics (§1.7); `step` is called once per event and row of each pass
---   Metrics.Build(id, done)                   Storage.Decode, then Compute in slices of SLICE rows or events per frame;
---                                             done(metrics) or done(nil, "off" / "unknown" / "recording" / "damaged" /
---                                             "error"); at most CACHE results in memory, dropped at SESSIONS_CHANGED
+--   Metrics.Build(id, done)                   Compute as a job (Core/Work.lua); done(metrics) or done(nil, "off" /
+--                                             "unknown" / "recording" / "damaged" / "error"); at most CACHE results in
+--                                             memory, dropped at SESSIONS_CHANGED
+--   Metrics.Cached / Keep                     the cache and the counts, for the comparison's job (Data/Compare.lua)
 --   Metrics.Key(session, mob)                 the comparison key of an enemy (§2.1): "npc:<n>", "name:<name>:<class>"
 --   Metrics.Text / ReasonText / Tooltip / IntervalText   the words (ANALYTICS_* keys)
 --
@@ -30,7 +31,6 @@ local Session, Storage, Compat, Report = ns.Session, ns.Storage, ns.Compat, ns.R
 local type, pairs, ipairs, tostring, floor, sort, remove = type, pairs, ipairs, tostring, math.floor, table.sort, table.remove
 local concat = table.concat
 
-Metrics.SLICE = 5000              -- rows or events per frame (§1.7)
 Metrics.CACHE = 25                -- sessions kept in memory, the least used goes first
 Metrics.MIN_VALID = 50            -- % of valid samples under which a metric is "Insufficient data" (ANA-02)
 Metrics.MIN_COVERAGE = 50         -- % of combat with the enemy monitored, the same (ANA-02)
@@ -87,16 +87,17 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- Unstable intervals (§1.5)
 ---------------------------------------------------------------------------------------------------------------------
-local function unstableIntervals(changes)
-	sort(changes, function(a, b)
+local function unstableIntervals(changes, step)
+	changes = ns.Work.Sort(changes, function(a, b)
 		if a.t ~= b.t then return a.t < b.t end
 		return a.seq < b.seq
-	end)
+	end, step)
 	local K, W, n = Metrics.UNSTABLE_MIN, Metrics.UNSTABLE_WINDOW, #changes
 	local found = {}
 	for i = 1, n - K + 1 do
 		local j = i + K - 1
 		local a, b = changes[i], changes[j]
+		step()
 		if a.pull == b.pull and b.t - a.t <= W then
 			local last = found[#found]
 			if last and last.pull == a.pull and a.t <= last.to then
@@ -116,6 +117,7 @@ local function unstableIntervals(changes)
 		local holders, crossings = 0, 0
 		for x = lo, hi do
 			if changes[x].kind == "holder" then holders = holders + 1 else crossings = crossings + 1 end
+			step()
 		end
 		total = total + iv.to - iv.from
 		if k <= Metrics.MAX_UNSTABLE then
@@ -229,18 +231,21 @@ local function readRows(x)
 end
 
 -- A copy of the intervals of `list`, joined to those of `out`.
-local function spans(list, out)
-	for _, p in ipairs(list) do out[#out + 1] = { p[1], p[2] } end
+local function spans(list, out, step)
+	for _, p in ipairs(list) do
+		out[#out + 1] = { p[1], p[2] }
+		step()
+	end
 	return out
 end
 
 -- The bases (§1.2). Adds combat, unknownMob (the enemy's unknown time), known (its known time), coverage, V and S (samples
 -- with a value, with a state), N (all the samples), valid.
 local function measureBases(x)
-	local acc = x.acc
-	local combat = I.length(I.merge(spans(acc.combat, {})))
-	local watched = I.merge(spans(x.watch, {}))
-	local unknownMob = I.length(I.intersect(watched, I.merge(spans(acc.gaps, spans(acc.none, {})))))
+	local acc, step = x.acc, x.step
+	local combat = I.length(I.merge(spans(acc.combat, {}, step), step))
+	local watched = I.merge(spans(x.watch, {}, step), step)
+	local unknownMob = I.length(I.intersect(watched, I.merge(spans(acc.gaps, spans(acc.none, {}, step), step), step), step))
 	local known = I.length(watched) - unknownMob
 	x.combat, x.unknownMob, x.known = combat, unknownMob, known
 	x.coverage = combat > 0 and percent(known, combat) or nil
@@ -368,8 +373,8 @@ end
 -- the union of the state intervals of all units (already cut to combat and the monitored enemy)
 function make.stateTime(x)
 	if x.known < Report.MIN_KNOWN then return missing("stateTime", "insufficient", "little-known") end
-	return bounded(x, "stateTime", "calculated", { warningAny = I.length(I.merge(x.wd)),
-		dangerAny = I.length(I.merge(x.dd)), unknownTime = x.unknownMob > 0 and x.unknownMob or nil })
+	return bounded(x, "stateTime", "calculated", { warningAny = I.length(I.merge(x.wd, x.step)),
+		dangerAny = I.length(I.merge(x.dd, x.step)), unknownTime = x.unknownMob > 0 and x.unknownMob or nil })
 end
 
 -- who took the enemy from a known holder, split three ways; the monitored enemy's own changes as context
@@ -378,6 +383,7 @@ function make.holders(x)
 	for _, w in ipairs(x.watch) do
 		if prev and prev[3] ~= w[3] then
 			for _, p in ipairs(x.acc.combat) do
+				x.step()
 				if prev[1] >= p[1] and w[2] <= p[2] then holders.targets = holders.targets + 1 break end
 			end
 		end
@@ -402,7 +408,7 @@ end
 
 -- K changes within W in the same pull (§1.5)
 function make.unstable(x)
-	return bounded(x, "unstable", "calculated", unstableIntervals(x.changes))
+	return bounded(x, "unstable", "calculated", unstableIntervals(x.changes, x.step))
 end
 
 -- entries into Danger of the counted units plus the enemy taken by a non-tank, per minute of known combat
@@ -529,57 +535,37 @@ end
 
 function Metrics.Listening() return listening end
 
+-- The metrics of session `id` kept in memory (not when the session is another table), now the last to be dropped; nil
+-- without them.
+function Metrics.Cached(id)
+	local s = Storage.Get(id)
+	return s and find(id, s)
+end
+
+-- Keeps what was computed, with the milliseconds (nil without a clock) and frames it took.
+function Metrics.Keep(id, s, metrics, ms, frames)
+	listen()
+	store(id, s, metrics)
+	local st = Metrics.stats
+	st.builds, st.frames, st.ms = st.builds + 1, frames, ms
+end
+
+local function compute(s, d, step) return Metrics.Compute(s, d, step) end
+
 function Metrics.Build(id, done)
 	if not on() then done(nil, "off") return end
 	listen()
-	local s = Storage.Get(id)
-	if not s then done(nil, "unknown") return end
-	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then done(nil, "recording") return end
-	local hit = find(id, s)
+	local hit, s = Metrics.Cached(id), Storage.Get(id)
 	if hit then done(hit) return end
 
-	local ms, frames = 0, 0
-	local step, pause, edge = Report.Slicer(s, Metrics.SLICE)
-	local co = coroutine.create(function()
-		edge()
-		local d, why = Storage.Decode(id, pause)
-		if not d then return nil, why end
-		edge()
-		local result = Metrics.Compute(s, d, step)
-		edge()
-		return result
-	end)
-	local function resume()
-		if Storage.Get(id) ~= s then done(nil, "unknown") return end   -- deleted while building
-		if not on() then done(nil, "off") return end                    -- turned off while building (M23.4b)
-		local before = Compat.ProfileMs()
-		local ok, result, why = coroutine.resume(co)
-		local after = Compat.ProfileMs()
-		frames = frames + 1
-		if before and after then ms = ms + after - before end
-		if not ok then
-			local Diag = ns.Diagnostics
-			Metrics.lastError = Diag and Diag.CleanError(result) or tostring(result)
-			done(nil, "error")
-		elseif coroutine.status(co) == "dead" then
-			if not result then done(nil, why) return end
-			store(id, s, result)
-			local st = Metrics.stats
-			st.builds, st.frames, st.ms = st.builds + 1, frames, (before and after) and ms or nil
-			done(result)
-		elseif not ns.Scheduler.Frame(resume) then
-			resume()
+	ns.Work.Build(id, { on = on, compute = compute, done = function(metrics, why, text)
+		if metrics then
+			Metrics.Keep(id, s, metrics, ns.Work.Spent())
+		elseif text then
+			Metrics.lastError = text
 		end
-	end
-	resume()
-end
-
--- The metrics of session `id` kept in memory, nil without them (or when the session is not the same table).
-function Metrics.Cached(id)
-	for _, entry in ipairs(cache) do
-		if entry.id == id and Storage.Get(id) == entry.s then return entry.metrics end
-	end
-	return nil
+		done(metrics, why)
+	end })
 end
 
 function Metrics.CacheSize() return #cache end

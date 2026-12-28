@@ -612,6 +612,65 @@ describe("the queue (§2.4)", function()
 	end)
 end)
 
+describe("the comparison as a job (M26.6)", function()
+	-- every fight is a large one: the queue has a frame of its own before it computes anything
+	local function start()
+		Mock.ns.Report.AT_ONCE = 1
+		Mock.Advance(0.02)
+		local log = { calls = {}, done = 0 }
+		C().Build(KEY, nil, function(i, n, paused) log.calls[#log.calls + 1] = { i, n, paused } end,
+			function(result, why) log.done, log.result, log.why = log.done + 1, result, why end)
+		return log
+	end
+
+	it("waits in a fight that starts while it works, and goes on by itself after it", function()
+		session()
+		local newest = session()
+		local log = start()
+		eq(log.done, 0)
+		AzerothThreatwarden.inCombat = true
+		frames(40)
+		eq(log.done, 0)
+		isNil(Mx().Cached(newest.id), "nothing is computed in the fight")
+		eq(C().Queue().paused, true)
+		deepEq(log.calls[#log.calls], { 1, 2, true })
+		AzerothThreatwarden.inCombat = false
+		frames(40)
+		eq(log.done, 1)
+		eq(#log.result.rows, 2)
+		eq(#Mock.errors, 0)
+	end)
+
+	it("leaves no job behind when it is cancelled", function()
+		session()
+		session()
+		local log = start()
+		truthy(C().Cancel())
+		eq(log.why, "cancelled")
+		frames(40)
+		eq(log.done, 1)
+		eq(Mock.ns.Work.Jobs():Count(), 0)
+		eq(Mx().CacheSize(), 0)
+	end)
+
+	it("counts a fight that raises as its own row, and compares the others", function()
+		local broken = session()
+		session()
+		local compute = Mx().Compute
+		Mx().Compute = function(s, ...)
+			if s.id == broken.id then error("boom") end
+			return compute(s, ...)
+		end
+		local log = start()
+		frames(80)
+		eq(log.done, 1)
+		eq(log.result.damaged, 1)
+		eq(log.result.counted, 1)
+		contains(table.concat(Mx().DebugLines(), "\n"), "boom")
+		eq(#Mock.errors, 0)
+	end)
+end)
+
 describe("the words (ANA-01, ANA-04)", function()
 	it("have a label for every measure and filter, and mark every value with its category", function()
 		local L = Mock.ns.L

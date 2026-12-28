@@ -301,6 +301,75 @@ function C.LimitReports(saved)
 	return table.concat(out)
 end
 
+---------------------------------------------------------------------------------------------------------------------
+-- The metrics at the limits and a comparison of twenty fights (M26.6)
+---------------------------------------------------------------------------------------------------------------------
+-- The metrics of each recording of C.REPORT_LIMITS, with the *Aggro lost* card (which adds a metric) on and off.
+function C.LimitMetrics(saved)
+	local out = {}
+	for i = 1, #C.REPORT_LIMITS do
+		for _, part in ipairs({ C.PARTS[1], C.PARTS[2] }) do
+			C.Load(saved)
+			turnOff(part)
+			local s = C.AddLimit(i, C.REPORT_LIMITS)
+			local m = build("metrics", function(done) Mock.ns.Metrics.Build(s.id, done) end)
+			out[#out + 1] = ("[%s %s]\n%s\n"):format(C.REPORT_LIMITS[i].name, part.name, digest(m))
+		end
+	end
+	return table.concat(out)
+end
+
+C.FIGHTS = 20
+
+-- Fight `k` of twenty of the same enemy at the row limit: 40 units for 750 recording ticks, stored with its summary.
+function C.AddFight(k)
+	local ns = Mock.ns
+	local S = ns.Session
+	local s = S.New{ id = "compare-" .. k, started = 4000 + k, group = "raid", diff = 3,
+		rec = { hz = 2, warning = 80, danger = 95, mode = "values" } }
+	for u = 1, 40 do
+		S.AddUnit(s, { name = "Raider" .. u, token = "raid" .. u, me = u == 1 or nil,
+			role = u <= 2 and "TANK" or "DAMAGER" }, 0)
+	end
+	S.AddMob(s, { name = "Boss", class = "worldboss", npc = 9001 }, 0)
+	S.AddEvent(s, 0, "C", 0, 0, 0, "1")
+	S.AddEvent(s, 0, "M", 0, 0, 0, "v")
+	S.AddEvent(s, 0, "T", 1)
+	S.AddEvent(s, 0, "A", 1, 2, 0, "1")
+	for u = 1, 40 do S.AddEvent(s, 0, "S", 1, u, 0, "S", "-") end
+	for tick = 1, 750 do
+		local t = tick * 5
+		for u = 1, 40 do
+			local p = u == 2 and 1000 or ((tick * 7 + u * 13 + k) % 1100)
+			S.AddRow(s, t, 1, u, p, p >= 1000 and "3" or "0")
+		end
+		if tick % 50 == 0 then
+			local u = 3 + tick % 30
+			S.AddEvent(s, t, "S", 1, u, 0, "W", "S")
+			S.AddEvent(s, t + 1, "S", 1, u, 0, "S", "W")
+		end
+	end
+	for u = 1, 40 do s.q.v[u] = 750 end
+	S.AddEvent(s, 3755, "c")
+	S.Join(s)
+	s.state, s.ended, s.dur, s.fight = "complete", "combat", 3755, 3755
+	eq(s.n, S.LIMITS.rows)
+	truthy(ns.Storage.Add(s))
+	truthy(ns.Storage.Closed(s, true))
+	for _ = 1, 100 do Mock.Advance(0.02, 0.02) end      -- its summary
+	return s
+end
+
+-- The comparison of those twenty, one digest of each part.
+function C.Comparison(saved)
+	C.Load(saved)
+	truthy(Mock.ns.Config:Set("account.settings.recording.maxKB", Mock.ns.Config.RECORDING.maxKB.max))
+	for k = 1, C.FIGHTS do C.AddFight(k) end
+	local result = build("comparison", function(done) Mock.ns.Compare.Build("npc:9001", nil, nil, done) end)
+	eq(result.counted, C.FIGHTS)
+	return digest(result) .. "\n"
+end
+
 -- *Reset settings* as the button of the Settings window does it (UI/Settings.lua).
 function C.ResetSettings()
 	local ns = Mock.ns

@@ -1,5 +1,5 @@
 -- Compare: recorded fights against the same enemy side by side, with their aggregates, and the overview by enemy
--- (SPEC-06 §2; ANA-01, ANA-04; ADR 0003, 0018; Q23). Lua 5.1, no game API (the next frame and the player's combat
+-- (SPEC-06 §2; ANA-01, ANA-04; ADR 0003, 0018; Q23). Lua 5.1, no game API (the player's combat
 -- flag through Core/Compat.lua), nothing saved. Behind the `analytics` switch (ADR 0014). Threatwarden's own.
 --
 -- Only what can be compared honestly is compared: fights with the same key (the main enemy: its creature number, else
@@ -11,8 +11,9 @@
 --
 --   Compare.Set(key, filters)                  the fights of `key` from the headers (newest first, at most MAX_FIGHTS)
 --                                              and the ones left out with the reason; nothing decoded
---   Compare.Build(key, filters, progress, done) Metrics.Build one session at a time, paused in combat; progress(i, n,
---                                              paused), done(result) or done(nil, "off" / "no-key" / "cancelled")
+--   Compare.Build(key, filters, progress, done) the metrics of one session at a time, as one job, paused in combat;
+--                                              progress(i, n, paused), done(result) or done(nil, "off" / "no-key" /
+--                                              "cancelled" / "error")
 --   Compare.Assemble(set, rows)                the comparison of rows already built: comparability and aggregates
 --   Compare.Value(row, measure)                one cell of the comparison table: { status, value, lower, ... }
 --   Compare.Overview()                         one row per enemy from the headers only (§2.3), never decoded
@@ -40,6 +41,7 @@ Compare.PAUSE_IN_COMBAT = true     -- the queue stops in combat (the monitor fir
 -- `kind`: "count" and "time" add up (a total) and become lower bounds in an interrupted fight; "pct" and "rate" do not.
 -- `unit`: a cell of the player's unit, compared only with the same role.
 local function field(name) return function(v) return v[name] end end
+local function same(v) return v end
 Compare.MEASURES = {
 	{ id = "fight", cell = "context", group = "all", kind = "time", get = field("fight") },
 	{ id = "valid", cell = "valid", group = "all", kind = "pct", get = function(_, m) return m.valid and m.valid.state end },
@@ -50,23 +52,19 @@ Compare.MEASURES = {
 	{ id = "warningAny", cell = "stateTime", group = "state", kind = "time", get = field("warningAny") },
 	{ id = "dangerAny", cell = "stateTime", group = "state", kind = "time", get = field("dangerAny") },
 	{ id = "holders", cell = "holders", group = "all", kind = "count", get = field("total") },
-	{ id = "aggroTaken", cell = "aggroTaken", group = "all", kind = "count", get = function(v) return v end },
+	{ id = "aggroTaken", cell = "aggroTaken", group = "all", kind = "count", get = same },
 	{ id = "closest", cell = "maxNotHolding", group = "values", kind = "pct", get = field("pct") },
 	{ id = "unstable", cell = "unstable", group = "state", kind = "count", get = field("count") },
 	{ id = "unstableTime", cell = "unstable", group = "state", kind = "time", get = field("total") },
 	{ id = "risk", cell = "risk", group = "state", kind = "rate", get = field("perMinute") },
 	{ id = "deaths", cell = "deaths", group = "all", kind = "count",
 		get = function(v) return type(v) == "table" and #v or nil end },
-	{ id = "myWarningCross", cell = "warningCross", unit = true, group = "state", kind = "count",
-		get = function(v) return v end },
-	{ id = "myDangerCross", cell = "dangerCross", unit = true, group = "state", kind = "count",
-		get = function(v) return v end },
-	{ id = "myWarningTime", cell = "warningTime", unit = true, group = "state", kind = "time",
-		get = function(v) return v end },
-	{ id = "myDangerTime", cell = "dangerTime", unit = true, group = "state", kind = "time",
-		get = function(v) return v end },
+	{ id = "myWarningCross", cell = "warningCross", unit = true, group = "state", kind = "count", get = same },
+	{ id = "myDangerCross", cell = "dangerCross", unit = true, group = "state", kind = "count", get = same },
+	{ id = "myWarningTime", cell = "warningTime", unit = true, group = "state", kind = "time", get = same },
+	{ id = "myDangerTime", cell = "dangerTime", unit = true, group = "state", kind = "time", get = same },
 	{ id = "myMaxPct", cell = "maxPct", unit = true, group = "values", kind = "pct", get = field("pct") },
-	{ id = "myAggro", cell = "aggro", unit = true, group = "all", kind = "count", get = function(v) return v end },
+	{ id = "myAggro", cell = "aggro", unit = true, group = "all", kind = "count", get = same },
 }
 Compare.MEASURE = {}
 for _, ms in ipairs(Compare.MEASURES) do Compare.MEASURE[ms.id] = ms end
@@ -346,7 +344,7 @@ function Compare.Assemble(set, rows, gone)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
--- Building: a queue of Metrics.Build, one session at a time, paused in combat (§2.4)
+-- Building: one job (Core/Work.lua) that computes the metrics one session at a time, paused in combat (§2.4)
 ---------------------------------------------------------------------------------------------------------------------
 local function notify()
 	if changed then changed(last) end
@@ -375,46 +373,98 @@ local function take(j, h, m, why)
 	end
 end
 
-local run
-local function later(j)
-	if not ns.Scheduler.Frame(function() run(j) end) then run(j) end
+-- Whether the queue waits for the end of the fight, the page told when that changes.
+local function tell(j, waits)
+	if j and waits ~= j.paused then
+		j.paused = waits
+		j.progress(j.i, #j.set.fights, waits)
+	end
+	return waits
 end
 
-function run(j)
-	while job == j do
-		local n = #j.set.fights
-		if j.i >= n then finish(j) return end
-		if Compare.PAUSE_IN_COMBAT and inCombat() then
-			j.paused = true
-			j.progress(j.i, n, true)
-			return
-		end
-		j.paused = false
-		j.i = j.i + 1
-		local h = j.set.fights[j.i]
-		j.progress(j.i, n, false)
-		local hit = Metrics.Cached(h.id) ~= nil
-		local waiting, answered = true, false
-		Metrics.Build(h.id, function(m, why)
-			answered = true
+local function hold(j)
+	return job == j and tell(j, Compare.PAUSE_IN_COMBAT and inCombat())
+end
+
+-- The next fight of the queue and, if the metrics of it are in memory, the row: true when it was taken.
+local function fromMemory(j)
+	local h = j.set.fights[j.i + 1]
+	local m = Metrics.Cached(h.id)
+	if not m then return false end
+	j.i = j.i + 1
+	j.progress(j.i, #j.set.fights, false)
+	if job == j then take(j, h, m) end
+	return true
+end
+
+-- The metrics of fight `h` computed inside the job: -> them, or nil and why, and whether the recording is a large one.
+-- A fight deleted while it is computed leaves the comparison at its end (finish).
+local function compute(h, step, pause)
+	local s = Storage.Get(h.id)
+	if not s then return nil, "unknown" end
+	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then return nil, "recording" end
+	local large = (s.n or 0) + (s.ne or 0) > Report.AT_ONCE
+	if large then pause(nil, 0) end
+	local ms, frames = ns.Work.Spent()
+	local d, why = Storage.Decode(h.id, pause)
+	if not d then return nil, why end
+	local m = Metrics.Compute(s, d, step)
+	if Storage.Get(h.id) == s then
+		local now, count = ns.Work.Spent()
+		Metrics.Keep(h.id, s, m, ms and now and now - ms, count - frames + 1)
+	end
+	return m, nil, large
+end
+
+-- The queue as a job. A fight that raises ends the job: it is that fight's row, and a new job goes on with the others.
+local function start(j)
+	local handle = ns.Work.Run{
+		hold = function() return hold(j) end,
+		check = function() return job ~= j and "cancelled" or not on() and "off" or nil end,
+		work = function(step, pause, own)
+			while job == j and j.i < #j.set.fights do
+				if fromMemory(j) then
+					pause()
+				else
+					j.i = j.i + 1
+					local h = j.set.fights[j.i]
+					j.progress(j.i, #j.set.fights, false)
+					if job ~= j then return end
+					j.computing = h
+					local m, why, large = compute(h, step, pause)
+					j.computing = nil
+					take(j, h, m, why)
+					j.large = j.large or large
+					pause(nil, 0)       -- one fight computed a frame
+				end
+			end
+			if j.large then own() end   -- a frame of its own for what shows the result
+			return true
+		end,
+		done = function(result, why, text)
 			if job ~= j then return end
-			if why == "off" then
-				job = nil
-				j.done(nil, "off")
+			if result then finish(j) return end
+			if text then Metrics.lastError = text end
+			local h = j.computing
+			if h then
+				j.computing = nil
+				take(j, h, nil, "error")
+				start(j)
 				return
 			end
-			take(j, h, m, why)
-			if not waiting then later(j) end   -- answered in a later frame: the next session on the next frame
-		end)
-		waiting = false
-		if not answered then return end
-		-- answered at once: from memory the next one follows in this frame; else on the next frame
-		if not hit then later(j) return end
-	end
+			job = nil
+			j.done(nil, why)
+		end,
+	}
+	-- a job that is over (a fight raised in this frame) does not take the place of the one that went on
+	if handle and handle:Waiting() then j.handle = handle end
 end
 
-local function onCombatEnded()
-	if job and job.paused then run(job) end
+local function drop()
+	local old = job
+	job = nil
+	if old.handle then old.handle:Cancel() end
+	old.done(nil, "cancelled")
 end
 
 -- SESSIONS_CHANGED (§2.4): a deleted fight leaves the comparison; a fight recorded after the set was made (not in
@@ -458,10 +508,9 @@ end
 local function listen()
 	if listening or not ns.Bus then return end
 	listening = true
-	ns.Bus.On("COMBAT_ENDED", onCombatEnded)
-	ns.Bus.On("COMBAT_STARTED", function()
-		if job then job.progress(job.i, #job.set.fights, true) end
-	end)
+	-- the page follows the fight at once; the job sees its start in its next frame, its end within half a second
+	ns.Bus.On("COMBAT_STARTED", function() tell(job, Compare.PAUSE_IN_COMBAT) end)
+	ns.Bus.On("COMBAT_ENDED", function() tell(job, false) end)
 	ns.Bus.On("SESSIONS_CHANGED", onSessionsChanged)
 end
 
@@ -471,23 +520,23 @@ function Compare.Build(key, filters, progress, done)
 	progress, done = progress or noop, done or noop
 	if not on() then done(nil, "off") return end
 	listen()
-	if job then
-		local old = job
-		job = nil
-		old.done(nil, "cancelled")
-	end
+	if job then drop() end
 	if key == nil then done(nil, "no-key") return end
-	local j = { set = Compare.Set(key, filters), i = 0, rows = {}, gone = 0, progress = progress,
+	local j = { set = Compare.Set(key, filters), i = 0, rows = {}, gone = 0, paused = false, progress = progress,
 		done = done }
 	job = j
-	run(j)
+	-- what is in memory is taken at once, in this frame
+	while job == j and j.i < #j.set.fights and not hold(j) do
+		if not fromMemory(j) then break end
+	end
+	if job ~= j then return end
+	if j.i >= #j.set.fights then finish(j) return end
+	start(j)
 end
 
 function Compare.Cancel()
 	if not job then return false end
-	local old = job
-	job = nil
-	old.done(nil, "cancelled")
+	drop()
 	return true
 end
 

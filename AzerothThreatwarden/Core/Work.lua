@@ -8,6 +8,12 @@
 --       build.compute(s, d, step)      the result, from the decoded rows and events `d`; calls `step` once per small unit
 --       build.done(result, why, text)  called once in every case: the result, or nil and "unknown", "recording", "off",
 --                                      "error" (with the cleaned text) or what Storage.Decode says
+--   Work.Run(build)        what every job of ours is, for one that is not over one recording (the comparison):
+--       build.work(step, pause, own)   the work, -> the result or nil and why; `step` once per small unit, pause(nil,
+--                                      seconds) gives way at once, `own` waits for a frame for the result
+--       build.hold()                   may be nil: true while the job must wait (it asks again every half second)
+--       build.check()                  may be nil: asked in every new frame, why the job no longer matters
+--       build.done(result, why, text)  as above
 --   Work.Sort(list, less, step)   table.sort for a list that can be long: -> the list in order (maybe a new table)
 --   Work.Spent()           ms (nil without a clock) and frames of the build that runs, until now: for compute and done
 --
@@ -29,6 +35,7 @@ local Compat = ns.Compat
 local sort = table.sort
 local STEPS = 100
 local SORT = 800
+local HELD = 0.5      -- seconds a job that holds itself waits before it asks again
 local OPTIONS = { combat = true }
 
 local jobs
@@ -102,24 +109,24 @@ end
 
 local function noop() end
 
-function Work.Build(id, build)
-	local Storage = ns.Storage
-	local s = Storage.Get(id)
-	if not s then build.done(nil, "unknown") return end
-	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then build.done(nil, "recording") return end
+function Work.Run(build)
+	local handle, whole
 
-	local handle, frame
 	local function begin()      -- a slice begins
-		current, frame = build, Compat.Now()
+		current, build.frame = build, Compat.Now()
 		build.since, build.frames = Compat.ProfileMs(), build.frames + 1
 	end
-	function build.run(yield)
+	local function run(yield)
+		local function held()       -- waits while the job holds itself
+			while not whole and build.hold and build.hold() do yield(HELD) end
+		end
 		-- (Session.Decode gives the pause a number, for the builds that are not jobs yet)
 		local function pause(_, seconds)
 			yield(seconds)
-			if Compat.Now() == frame then return end
+			if Compat.Now() == build.frame then return end
+			held()
 			begin()
-			local why = Storage.Get(id) ~= s and "unknown" or not build.on() and "off"      -- deleted or turned off meanwhile
+			local why = build.check and build.check()
 			if why then
 				answer(build, nil, why)
 				handle:Cancel()
@@ -134,14 +141,13 @@ function Work.Build(id, build)
 				pause()
 			end
 		end
-		begin()
-		local large = (s.n or 0) + (s.ne or 0) > ns.Report.AT_ONCE
-		if large then pause(nil, 0) end
-		local d, why = Storage.Decode(id, pause)
-		local result = d and build.compute(s, d, step)
-		if result and large then
-			repeat pause(nil, 0) until worked ~= frame
+		local function own()        -- waits for a frame where the addon has done no other long work
+			repeat pause(nil, 0) until worked ~= build.frame
 		end
+		current = build
+		held()
+		begin()
+		local result, why = build.work(step, pause, own)
 		-- done in the caller's frame: answered outside the job, so that a build `done` asks for can run at once too
 		if result and build.asking then
 			build.result = result
@@ -149,18 +155,39 @@ function Work.Build(id, build)
 			answer(build, result, why)
 		end
 	end
+	build.run = run
 	build.ms, build.frames, build.asking = 0, 0, true
-	handle = Work.Jobs() and jobs:Run(build.run, nil, OPTIONS)
+	handle = Work.Jobs() and jobs:Run(run, nil, OPTIONS)
 	build.asking = false
 	if build.result then
 		build.since = Compat.ProfileMs()      -- the library has measured the slice: it counts once
 		answer(build, build.result)
 	elseif not handle then              -- a client without frames: now, whole
-		worked = nil
-		local ok, err = pcall(build.run, noop)
+		worked, whole = nil, true
+		local ok, err = pcall(run, noop)
 		if not ok then failed(err) end
 	end
 	return handle
+end
+
+function Work.Build(id, build)
+	local Storage = ns.Storage
+	local s = Storage.Get(id)
+	if not s then build.done(nil, "unknown") return end
+	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then build.done(nil, "recording") return end
+
+	function build.check()      -- deleted or turned off meanwhile
+		return Storage.Get(id) ~= s and "unknown" or not build.on() and "off"
+	end
+	function build.work(step, pause, own)
+		local large = (s.n or 0) + (s.ne or 0) > ns.Report.AT_ONCE
+		if large then pause(nil, 0) end
+		local d, why = Storage.Decode(id, pause)
+		local result = d and build.compute(s, d, step)
+		if result and large then own() end
+		return result, why
+	end
+	return Work.Run(build)
 end
 
 if ns.addon then ns.addon.Work = Work end

@@ -184,11 +184,11 @@ metrics = {
 - `Metrics.Compute(s, d, step)`: `Report.Compute(s, d, step)` per le celle del report, poi `Report.Walk(s, d, step,
   hooks)` con i richiami `state`, `hold`, `cross`, `watch` e `holder`, poi un passaggio sulle righe per `maxNotHolding`.
   Due passaggi sugli eventi (al più 6 000) e due sulle righe: il costo resta vicino a quello del report.
-- `Metrics.Build(id, done)` come `Report.Build`: `Storage.Decode`, poi `Compute` a **fette** di `Metrics.SLICE` =
-  5 000 righe o eventi per frame (`Scheduler.Frame`; dalla M8.6 anche la decodifica, come SPEC-05 §3.4), dentro o
-  fuori dal combattimento; `done(metrics)` o
+- `Metrics.Build(id, done)` come `Report.Build`: un **lavoro di *Jobs*** (`Work.Build`, M26.6,
+  [ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)), dentro o fuori dal combattimento, con il
+  limite di tempo della libreria e al più 150 000 istruzioni fra due sguardi all'orologio; `done(metrics)` o
   `done(nil, motivo)` con `off`, `unknown` (anche eliminata durante la costruzione), `recording`, `damaged`, `error`. Il
-  risultato a fette è uguale a quello di un'unica passata (test).
+  risultato è lo stesso comunque sia tagliato (test).
 - **Cache in memoria** di al più `Metrics.CACHE` = **25** sessioni (la meno usata esce), per `id` e per tabella della
   sessione (`Storage.Get(id)` deve essere la stessa tabella); si butta a `SESSIONS_CHANGED` per le sessioni che non ci
   sono più. Mai salvata.
@@ -273,11 +273,15 @@ l'ultima registrazione prima (mai per rischio o per numeri della threat). Un cli
 ### 2.4 Costruzione
 
 - `Compare.Set(key, filters)` → l'elenco delle sessioni (dalle intestazioni) e le escluse con il motivo;
-  `Compare.Build(key, filters, progress, done)` costruisce con `Metrics.Build` **una sessione alla volta**, in coda,
-  usando la cache; `progress(i, n)` per *Building 4 of 9…*; `done(result)` con le righe e gli aggregati.
+  `Compare.Build(key, filters, progress, done)` costruisce **una sessione alla volta** in **un solo lavoro di *Jobs***
+  (`Work.Run`, M26.6: un lavoro non può aspettarne un altro), con `Metrics.Compute` e la cache di `Metrics`; le sessioni
+  in cache si prendono subito, poi al più una sessione calcolata per frame; `progress(i, n, paused)` per *Building 4 of
+  9…*; `done(result)` con le righe e gli aggregati. Uno scontro che solleva un errore ha la sua riga (*damaged*) e gli
+  altri proseguono.
 - **In combattimento la coda si ferma** (`Compare.PAUSE_IN_COMBAT` = vero, come il replay: il monitor ha la priorità,
-  P10) e riparte a `COMBAT_ENDED`; il confronto mostra *Paused during combat*. Il calcolo di una sola sessione (la card
-  del report) non si ferma, come il report.
+  P10), anche a metà di una sessione, e riparte da sola entro mezzo secondo dalla fine; il confronto mostra *Paused during
+  combat* e torna *Building …* a `COMBAT_ENDED`. Il calcolo di una sola sessione (la card del report) non si ferma, come
+  il report.
 - `SESSIONS_CHANGED`: le sessioni eliminate escono dall'insieme e dagli aggregati, una sessione danneggiata si mostra
   con *damaged* e non conta. Una nuova sessione della chiave entra solo con un nuovo `Build` (il confronto aperto dice
   *1 new fight: Refresh*).
@@ -318,9 +322,9 @@ l'ultima registrazione prima (mai per rischio o per numeri della threat). Un cli
   con lo stato `damaged` e non conta. A `SESSIONS_CHANGED` l'ultimo confronto (`Compare.Current()`) perde le sessioni
   eliminate, ricalcola gli aggregati e conta le nuove della chiave (`newFights`), con `Compare.OnChange(fn)` per la
   pagina di M6.4.
-- **Costo** (prova lunga, 20 sessioni da 30 000 righe e 40 unità): il frame peggiore del confronto è quello del report
-  (circa 10 milioni di istruzioni: `Storage.Decode` e la prima fetta, rapporto 1,00), in circa 260 frame; lo stesso
-  confronto dalla cache in un frame.
+- **Costo** (prova lunga, 20 sessioni da 30 000 righe e 40 unità, M26.6): nessun frame del confronto oltre 1 000 000 di
+  istruzioni, il limite di un frame fuori dai tick (833 000 misurate, in 202 frame); lo stesso confronto dalla cache in un
+  frame.
 - **Parole**: chiavi `ANALYTICS_M_*` (le misure), `ANALYTICS_FILTER_*`, `ANALYTICS_AGG_*`, *Not comparable* con le basi,
   *Only one comparable fight*, *Building 4 of 9…*, *Paused during combat*, le note degli scontri lasciati fuori,
   eliminati, danneggiati e nuovi; `Compare.CellText`, `AggregateText`, `AggregateTip`, `NoteLines`, `RowNotes`,
