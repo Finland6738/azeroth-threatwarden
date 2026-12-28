@@ -1761,10 +1761,11 @@ REPLAY_KINDS = [
 
 # ---- Analytics (UI/Analytics.lua, M6.4). Invented data: the places, the players and the fights do not exist. --------
 
-def analytics_head(on):
+def analytics_head(on, places=0):
     selector = seg([T("ANALYTICS_PAGE_RECORDINGS"), T("ANALYTICS_PAGE")], on)
     if on:
-        text = T("ANALYTICS_HEADER", T("REPORTS_COUNT", 12), T("ANALYTICS_ENEMIES_COUNT", 3))
+        groups = T("ANALYTICS_PLACES_COUNT", places) if places else T("ANALYTICS_ENEMIES_COUNT", 3)
+        text = T("ANALYTICS_HEADER", T("REPORTS_COUNT", 12), groups)
         side = f'<span style="color:var(--text-1);font-weight:500">{esc(text)}</span>'
     else:
         text = T("REPORTS_USAGE", T("REPORTS_COUNT", 12), T("REPORTS_KB", 640), T("REPORTS_MB_WHOLE", 2))
@@ -1858,6 +1859,24 @@ def analytics_window(theme, cards, x, style="", module="idle", scroll=0):
             f'{"".join(cards)}</div></div>')
     html = window(theme, "reports", body, x, TOP, module=module)
     return html.replace('style="left:', f'style="{style}left:', 1)
+
+
+def analytics_places(theme):
+    def place(name, count, combat, states):
+        numbers = (T("ANALYTICS_FIGHTS", count) if count > 1 else T("ANALYTICS_FIGHTS_ONE")) + " · " + T("ANALYTICS_IN_COMBAT", combat)
+        worst = " · ".join(T("REPORTS_TIP_LINE", T(key), str(n)) for key, n in states)
+        return (f'<div style="height:56px;padding:2px 8px"><div style="font-size:13px">{esc(name)}</div>'
+                f'<div style="font-size:12px;color:var(--text-2)">{esc(numbers)}</div>'
+                f'<div style="font-size:12px;color:var(--text-2)">{esc(worst)}</div></div>')
+
+    rows = (place("Blackrock Depths", 7, "21:40", [("STATE_DANGER", 2), ("STATE_WARNING", 3), ("STATE_SAFE", 2)])
+            + place("The Deadmines", 4, "9:12", [("STATE_WARNING", 1), ("STATE_SAFE", 3)])
+            + place(T("REPORTS_ZONE_UNKNOWN"), 1, "0:48", [("STATE_UNKNOWN", 1)]))
+    inner = (f'<div style="margin-top:6px;font-size:12px;color:var(--text-2)">{esc(T("ANALYTICS_PLACES_NOTE"))}</div>'
+             f'<div style="margin-top:8px">{rows}</div>')
+    body = (f'<div class="page">{analytics_head(1, 3)}<div class="column">'
+            f'{card(T("ANALYTICS_BY_PLACE"), inner)}</div></div>')
+    return window(theme, "reports", body, LEFT, TOP, module="idle")
 
 
 def analytics_overview(theme):
@@ -1958,6 +1977,9 @@ ANALYTICS_KINDS = [
     ("analytics-overview", analytics_overview, ["nebula"],
      "The Analytics page: the enemies, and a comparison in a narrow window with the last columns left out",
      "La pagina Analytics: i nemici, e un confronto in una finestra stretta con le ultime colonne fuori"),
+    ("analytics-places", analytics_places, ["nebula"],
+     "The Analytics page when the game hid every enemy name: the fights grouped by place",
+     "La pagina Analytics quando il gioco ha nascosto i nomi dei nemici: gli scontri per luogo"),
     ("analytics-compare", analytics_compare, THEMES,
      "A comparison of fights: the All fights row, Insufficient data and Not comparable",
      "Un confronto di scontri: la riga Tutti gli scontri, Dati insufficienti e Non confrontabile"),

@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 - M18.12: **the recordings are in a table**: when and where each fight was, its enemy, length, your worst state, aggro lost and readable share,
   each sortable by its header, with four icons on every row to open the report, replay, export or delete, a scroll bar and *1–9 of 22*. A narrow
   window folds columns instead of cutting the icons. What cannot be known is shown as unknown. Not tried in the game.
+- M18.13: **By place**: when the game hid every enemy name, *Analytics* groups the fights by where they were, with the time in combat and your
+  worst states, instead of saying *0 enemies*. Unknown enemies are still never compared. Not tried in the game.
 
 ### Fixed
 

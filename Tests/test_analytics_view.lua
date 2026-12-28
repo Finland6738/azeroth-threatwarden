@@ -251,6 +251,7 @@ describe("the overview (SPEC-06 §2.3, §3.2)", function()
 	end)
 
 	it("says that unknown enemies cannot be compared", function()
+		session{}                          -- with no known enemy at all the page shows *By place* instead
 		session{ mob = NAMELESS }
 		local _, page = analytics()
 		choose(page, false)

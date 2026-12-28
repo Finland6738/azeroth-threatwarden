@@ -62,6 +62,16 @@ over a value says the category, the reason and the basis (the thresholds, or the
 - **Not comparable**: in the comparison, the fight does not share the basis (other thresholds, or game states) or, for
   your own columns, your role.
 
+## By place
+
+In instances the game often hides the names of the enemies. When **no** recording has a readable one, the page shows a
+single **By place** card instead of the enemies and the comparison: for each place, the number of fights, the time in
+combat and how often your worst state was Danger, Warning, Safe or Unknown, the most recent place first. Fights against
+unknown enemies are never compared and no name is guessed. As soon as one enemy has a readable name, the page is the
+usual one.
+
+![The Analytics page when the game hid every enemy name: the fights grouped by place](../specs/mockups/previews/analytics-places-nebula.webp)
+
 ## Comparing fights
 
 The **Enemies** card lists every enemy you recorded, the most recent first, with the number of fights, the time in

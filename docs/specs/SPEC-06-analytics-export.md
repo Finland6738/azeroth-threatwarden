@@ -270,6 +270,13 @@ per chiave con il nome e la classificazione, il gruppo, quante registrazioni, il
 massimo; *unknown* se `sum` manca); le sessioni senza chiave in un'unica riga *Unknown enemies (not comparable)*. Ordine:
 l'ultima registrazione prima (mai per rischio o per numeri della threat). Un clic apre il confronto di quella chiave.
 
+**Per luogo** (M18.13, `Compare.Places`): se **nessuna** registrazione ha un nemico con un nome leggibile (in istanza il
+gioco spesso lo nasconde), al posto di *Enemies* e *Compare fights* c'è una sola card *By place*: per ogni luogo, quante
+registrazioni, il tempo in combattimento e quante volte è stato il tuo stato peggiore *Danger*, *Warning*, *Safe* o
+*Unknown*, il luogo con lo scontro più recente per primo; senza zona *Unknown zone*. Solo dalle intestazioni. Nessun
+confronto fra nemici sconosciuti, nessun nome indovinato, nessuna mediana fra nemici diversi (ANA-01). L'intestazione dice
+*12 recordings · 3 places*. Basta un nemico leggibile perché la pagina torni quella di sempre.
+
 ### 2.4 Costruzione
 
 - `Compare.Set(key, filters)` → l'elenco delle sessioni (dalle intestazioni) e le escluse con il motivo;

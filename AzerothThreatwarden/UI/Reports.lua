@@ -1224,8 +1224,12 @@ function Reports.Build(parent)
 				if not row.unknown then known = known + 1 end
 			end
 			local recordings = count == 1 and L.REPORTS_COUNT_ONE or L.REPORTS_COUNT:format(count)
-			self.usage:SetText(L.ANALYTICS_HEADER:format(recordings,
-				known == 1 and L.ANALYTICS_ENEMIES_ONE or L.ANALYTICS_ENEMIES_COUNT:format(known)))
+			local groups = known == 1 and L.ANALYTICS_ENEMIES_ONE or L.ANALYTICS_ENEMIES_COUNT:format(known)
+			if known == 0 and #enemies > 0 then       -- *By place*: the places, not "0 enemies"
+				local places = #ns.Compare.Places()
+				groups = places == 1 and L.ANALYTICS_PLACES_ONE or L.ANALYTICS_PLACES_COUNT:format(places)
+			end
+			self.usage:SetText(L.ANALYTICS_HEADER:format(recordings, groups))
 			self.usageMarker:Hide()
 			self.usageHit:Hide()   -- its tooltip is about the size, which this line no longer says
 		else

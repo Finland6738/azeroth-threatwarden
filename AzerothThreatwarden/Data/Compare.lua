@@ -602,6 +602,34 @@ function Compare.Overview()
 end
 
 ---------------------------------------------------------------------------------------------------------------------
+-- By place (M18.13, SPEC-06 §2.3): what is shown when no recording has a readable enemy, from the headers only
+---------------------------------------------------------------------------------------------------------------------
+-- One row for each place, the most recent recording first (never by a number of the threat, ANA-01):
+-- { zone = string or nil (unknown), count, fight, fightLower, last, worst = { D = n, W = n, S = n, U = n } }.
+function Compare.Places()
+	local rows, byZone = {}, {}
+	if not on() then return rows end
+	for _, h in ipairs(Storage.List()) do
+		if closed(h) then
+			local zone = type(h.zone) == "string" and h.zone ~= "" and h.zone or nil
+			local row = byZone[zone or ""]
+			if not row then
+				row = { zone = zone, count = 0, fight = 0, last = h.started, worst = { D = 0, W = 0, S = 0, U = 0 } }
+				byZone[zone or ""] = row
+				rows[#rows + 1] = row
+			end
+			row.count = row.count + 1
+			row.fight = row.fight + (type(h.fight) == "number" and h.fight or 0)
+			if h.state == "interrupted" and not ((h.fight or 0) > 0) then row.fightLower = true end
+			local worst = type(h.sum) == "table" and h.sum.worst or "U"
+			if not row.worst[worst] then worst = "U" end
+			row.worst[worst] = row.worst[worst] + 1
+		end
+	end
+	return rows
+end
+
+---------------------------------------------------------------------------------------------------------------------
 -- Words (ADR 0009; ANA-01: no ranking, no merit, no trend; ANA-04: the category of every value)
 ---------------------------------------------------------------------------------------------------------------------
 Compare.MEASURE_KEYS = {

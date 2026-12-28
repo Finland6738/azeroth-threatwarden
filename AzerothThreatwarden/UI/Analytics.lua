@@ -64,6 +64,8 @@ local MARK = {
 }
 local CATEGORY_KEY = { detected = "CAT_DETECTED", calculated = "CAT_CALCULATED", estimated = "CAT_ESTIMATED" }
 local GROUP_KEY = { solo = "ANALYTICS_GROUP_SOLO", party = "ANALYTICS_GROUP_PARTY", raid = "ANALYTICS_GROUP_RAID" }
+local PLACE_STATE = { D = "STATE_DANGER", W = "STATE_WARNING", S = "STATE_SAFE", U = "STATE_UNKNOWN" }
+Analytics.PLACE_HEIGHT, Analytics.PLACE_ROWS = 56, 8
 local ROLE_KEY = { TANK = "ROLE_TANK", HEALER = "ROLE_HEALER", DAMAGER = "ROLE_DAMAGER" }
 local CLASS_KEY = { elite = "MON_CLASS_ELITE", rare = "MON_CLASS_RARE", rareelite = "MON_CLASS_RAREELITE",
 	worldboss = "MON_CLASS_BOSS" }
@@ -563,6 +565,44 @@ local function contextText(result)
 	return concat(parts, " · ")
 end
 
+-- *By place* (M18.13): with no recording of a readable enemy, the fights grouped by where they were. Nothing is compared
+-- across enemies nobody can name (ANA-01).
+local function placeRow(card)
+	local row = CreateFrame("Frame", nil, card.list.child)
+	row:SetHeight(Analytics.PLACE_HEIGHT)
+	row:EnableMouse(true)
+	row.name = Widgets.Text(row, "Body", "text-1", "LEFT")
+	row.name:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -2)
+	row.name:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+	row.numbers = Widgets.Text(row, "Cell", "text-2", "LEFT")
+	row.numbers:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -20)
+	row.numbers:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+	row.states = Widgets.Text(row, "Cell", "text-2", "LEFT")
+	row.states:SetPoint("TOPLEFT", row, "TOPLEFT", 8, -37)
+	row.states:SetPoint("RIGHT", row, "RIGHT", -8, 0)
+	Widgets.Tooltip.Attach(row, function(self) return self.tip end, "TOP")
+	return row
+end
+
+local function paintPlace(row, data)
+	local name = data.zone or L.REPORTS_ZONE_UNKNOWN
+	Theme.SetNameText(row.name, name)
+	local combat = L.ANALYTICS_IN_COMBAT:format(atLeast(ns.Report.Time(data.fight), data.fightLower))
+	row.numbers:SetText(fightsText(data.count) .. " · " .. combat)
+	local states = {}
+	for _, code in ipairs({ "D", "W", "S", "U" }) do
+		if data.worst[code] > 0 then
+			states[#states + 1] = L.REPORTS_TIP_LINE:format(L[PLACE_STATE[code]], data.worst[code])
+		end
+	end
+	local worst = concat(states, " · ")
+	row.states:SetText(worst)
+	row.tip = { name, L.TIP_TAGGED:format(fightsText(data.count), L.CAT_DETECTED),
+		L.TIP_TAGGED:format(combat, L[data.fightLower and "CAT_ESTIMATED" or "CAT_CALCULATED"]),
+		tagged(L.REPORTS_WORST, L.TIP_TAGGED:format(worst, L.CAT_CALCULATED)) }
+	row:Show()
+end
+
 function Analytics.Build(parent)
 	local holder = CreateFrame("Frame", nil, parent)
 	local column = ns.Settings.Column(holder)
@@ -597,6 +637,15 @@ function Analytics.Build(parent)
 	compare.legend = ns.Settings.CardText(compare, "Cell", "text-3", L.ANALYTICS_LEGEND, 6)
 	page.compare = compare
 	column.cards[1], column.cards[2] = enemies, compare
+
+	local places = ns.Settings.StackCard(column.frame)
+	ns.Settings.CardText(places, "H2", "text-1", L.ANALYTICS_BY_PLACE, 0)
+	ns.Settings.CardText(places, "Cell", "text-2", L.ANALYTICS_PLACES_NOTE, 6)
+	places.list = ns.Reports.ScrollPane(places)
+	places:Add(places.list, 8, { stretch = true })
+	places.rows = {}
+	places:Hide()
+	page.places = places
 
 	-- Starts building the comparison of the key and filters chosen (a build still running is cancelled).
 	function page:Start()
@@ -695,6 +744,15 @@ function Analytics.Build(parent)
 			row:SetWidth(inner)
 		end
 		enemies.list:SetContent(inner, count * Analytics.ENEMY_HEIGHT)
+		local shown = self.byPlace and #self.byPlace or 0
+		places.list:SetHeight(max(1, min(shown, Analytics.PLACE_ROWS)) * Analytics.PLACE_HEIGHT)
+		for i = 1, shown do
+			local row = places.rows[i]
+			row:ClearAllPoints()
+			row:SetPoint("TOPLEFT", places.list.child, "TOPLEFT", 0, -(i - 1) * Analytics.PLACE_HEIGHT)
+			row:SetWidth(inner)
+		end
+		places.list:SetContent(inner, shown * Analytics.PLACE_HEIGHT)
 		column:Layout(width)
 	end
 
@@ -705,8 +763,28 @@ function Analytics.Build(parent)
 		self:Relayout()
 	end
 
+	-- With no readable enemy the two cards give way to *By place*.
+	function page:ShowPlaces()
+		local known = false
+		for _, data in ipairs(self.overview) do
+			if not data.unknown then known = true break end
+		end
+		self.byPlace = not known and #self.overview > 0 and ns.Compare.Places() or nil
+		enemies:SetShown(self.byPlace == nil)
+		compare:SetShown(self.byPlace == nil)
+		places:SetShown(self.byPlace ~= nil)
+		column.cards[1], column.cards[2] = self.byPlace and places or enemies, not self.byPlace and compare or nil
+		for i, data in ipairs(self.byPlace or {}) do
+			if not places.rows[i] then places.rows[i] = placeRow(places) end
+			paintPlace(places.rows[i], data)
+		end
+		for i = (self.byPlace and #self.byPlace or 0) + 1, #places.rows do places.rows[i]:Hide() end
+		if self.byPlace then Analytics.key = nil end
+	end
+
 	function page:Refresh()
 		self.overview = ns.Compare.Overview()
+		self:ShowPlaces()
 		local found = Analytics.key == nil
 		for i, data in ipairs(self.overview) do
 			if not self.rows[i] then self.rows[i] = enemyRow(self) end

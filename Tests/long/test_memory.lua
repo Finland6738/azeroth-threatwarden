@@ -40,7 +40,8 @@ local BUDGET = {
 -- v1.1.0 (2026-12-26): 5 210 KB with M18.8 and M18.9; the rows of Data/FeatureToggles.lua share one empty list: 5 206 KB.
 -- v1.1.2 (M26.9, 2026-12-28): with Jobs of azeroth-lib and without our own loops 5 206 KB, 5 208 with no API dump: the limit
 -- went from 5 210 to that.
-local LOADED_M25_2 = 5208
+-- M18.11 to M18.13 (the Reports window, its table, *By place*): 5 205 KB, 5 207 with no API dump: the limit went down to that.
+local LOADED_M25_2 = 5207
 local SAVED_REST_KB = 32  -- what the account data weighs besides the recordings (settings, three profiles)
 local RINGS_KB = 32       -- the rings of the time to pull, full: 25 KB measured by M11.4 (SPEC-07 §8.2)
 local GROWTH_KB = 16      -- how much the Lua state may grow over a long pull of twelve mobs after its warm-up

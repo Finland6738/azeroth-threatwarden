@@ -1320,6 +1320,8 @@ numeri in SPEC-01 §5.1.
   *M26.9 (2026-12-28)*: tolti i nostri cicli e la coda `Scheduler.Frame`, 5 206 KB, 5 208 senza il dump delle API: il limite scende
   da 5 210 a **5 208**. Il grafico di tre registrazioni al limite (`test_chart_budget.lua`) si disegna in 3–9 frame (4–24
   prima), al più 852 000 istruzioni in un frame e 88 199 fra due sguardi all'orologio.
+  *M18.13 (2026-12-28)*: dopo la finestra Reports (M18.11–M18.13), 5 205 KB, 5 207 senza il dump delle API: il limite scende
+  da 5 208 a **5 207**.
 - *La timeline come lavoro* (M26.4, 2026-12-28, `test_timeline_budget.lua`): tre registrazioni al limite in **15–16** frame (32–36
   prima), al più 837 000 istruzioni in un frame (2 122 000 prima, con una sola unità), e nessun pezzo fra due sguardi all'orologio oltre 62 000 (limite nuovo: **150 000**; ne
   aveva uno di 713 000). Tre registrazioni al limite danno lo stesso modello di `v1.1.0` (`Tests/fixtures/v1_1_0/limits.txt`). La

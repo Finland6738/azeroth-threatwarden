@@ -343,8 +343,8 @@ are those of the release before and nothing more is read.
   - [x] No limit of memory or of frames is raised.
 - Tests: `test_reports_window.lua`, `test_escape.lua`, `test_storage.lua`, and the ones of the views that moved.
 - Real client: the window and its first place, the `Esc` order (the stand-in shown again), the dialog.
-
-*Done 2026-12-28.*
+- *Done (2026-12-28)*: as above. The Monitor turned off no longer turns into the reports: its window closes and comes back with it, and the
+  Reports window never opens by itself. The dialog's confirm button wakes after half a second.
 
 ### M18.12 — The recordings in a table, the report in the same window
 
@@ -360,7 +360,21 @@ are those of the release before and nothing more is read.
   - [x] No limit of memory or of frames is raised.
 - Tests: `test_reports_table.lua`, and the ones of the views that moved.
 - Real client: the widths with the game's font, the scroll bar (drag and wheel), the tooltips of the headers and actions.
+- *Done (2026-12-28)*: as above. Only the rows on screen have frames (one row for each recording cost 935 000 instructions at the first
+  opening with 25). The badges of a recording sit after the time, inside the first column, and a narrow table hides those that do not fit.
 
-*Done 2026-12-28.*
-- *Done (2026-12-28)*: as above. The Monitor turned off no longer turns into the reports: its window closes and comes back with it, and the
-  Reports window never opens by itself. The dialog's confirm button wakes after half a second.
+### M18.13 — *By place* when the game hid every enemy name
+
+- Branch: `step/m18-13-analytics-places`
+- Depends on: `M18.12`
+- Spec: SPEC-06 §2.3; ADR 0003
+- Scope: with no recording of a readable enemy, the *Analytics* page shows one card *By place* (place, fights, time in combat, your worst
+  states) in place of the enemies and the comparison; nothing is compared across unknown enemies and no name is guessed (ANA-01). The memory
+  limit after loading goes down to what is measured.
+- Done when:
+  - [x] With only unknown enemies the page groups the fights by place; one readable enemy brings the usual page back.
+  - [x] A fight with no zone says *Unknown zone*.
+  - [x] No limit of memory or of frames is raised; the memory limit after loading is the measured one.
+- Tests: `test_places.lua`, `test_analytics_view.lua`, `long/test_memory.lua`.
+- Real client: the card in a dungeon, where the game hides the names.
+- *Done (2026-12-28)*: as above; the memory limit after loading went from 5 208 to **5 207 KB**.
