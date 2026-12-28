@@ -404,7 +404,7 @@ local function compute(h, step, pause)
 	if not s then return nil, "unknown" end
 	if s.state == "open" or (ns.Recorder and ns.Recorder.current == s) then return nil, "recording" end
 	local large = (s.n or 0) + (s.ne or 0) > Report.AT_ONCE
-	if large then pause(nil, 0) end
+	if large then pause(0) end
 	local ms, frames = ns.Work.Spent()
 	local d, why = Storage.Decode(h.id, pause)
 	if not d then return nil, why end
@@ -435,7 +435,7 @@ local function start(j)
 					j.computing = nil
 					take(j, h, m, why)
 					j.large = j.large or large
-					pause(nil, 0)       -- one fight computed a frame
+					pause(0)       -- one fight computed a frame
 				end
 			end
 			if j.large then own() end   -- a frame of its own for what shows the result

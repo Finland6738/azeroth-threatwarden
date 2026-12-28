@@ -18,8 +18,6 @@
 --                                           with the switch `rolesignals` report.drops (Data/ThreatDrop.lua, SPEC-04
 --                                           §8.7: the threat drops of the recorded rows, calculated)
 --   Report.Summary(session)                 `sum` (SPEC-02 §4.1) for the list, nil while the switch is off;
---   Report.SummaryTask(session)             the same as a coroutine that yields between frames (M8.6)
---   Report.Slicer(session, slice)           how a build is cut into frames (ARC-07): step, pause, edge
 --   Report.Walk(session, decoded, step, hooks)  the pass over the events alone (periods, states, holders, crossings),
 --                                           with optional hooks, so that Data/Timeline.lua (M5.2) uses the same
 --                                           functions: hooks.state(u, m, state, from, to), hooks.hold(u, m, from, to),
@@ -46,7 +44,6 @@ local Session, Storage = ns.Session, ns.Storage
 local type, pairs, ipairs, tostring, floor, max, min, sort = type, pairs, ipairs, tostring, math.floor, math.max, math.min, table.sort
 local concat = table.concat
 
-Report.SLICE = 2500                 -- rows or events per frame of a summary (§3.4, Report.SummaryTask)
 Report.AT_ONCE = 500                -- rows and events a build takes in the caller's frame; more take their own (M8.6)
 Report.MIN_ROWS = 3                 -- useful readings below which a unit metric is "Insufficient data" (REC-10)
 Report.MIN_KNOWN = 10               -- tenths of known state below which a state metric is "Insufficient data"
@@ -645,45 +642,13 @@ function Report.Compute(s, d, step, hooks)
 	return report, acc
 end
 
--- The work of a build of `s` cut into frames (ARC-07, SPEC-08 §8), for a coroutine: `step`, called once per row or
--- event, yields every `slice` of them; `pause` yields at once, or with a `part` of a frame (the decoding gives it) once the
--- parts make a whole one; `edge` is `pause` for a recording of more than AT_ONCE rows and events (or than one slice) and
--- does nothing for a smaller one. A large recording is built with nothing of it in the caller's frame, and its end is a
--- frame of its own, free for what shows the result. The report and the timeline are jobs instead (Core/Work.lua,
--- M26.4, M26.5), and the other builds follow; this goes away with the last of them.
-function Report.Slicer(s, slice)
-	local count, done = 0, 0
-	local function pause(part)
-		done = done + (part or 1)
-		if done < 1 then return end
-		count, done = 0, 0
-		coroutine.yield()
-	end
-	local function step()
-		count = count + 1
-		if count >= slice then pause() end
-	end
-	local large = (s.n or 0) + (s.ne or 0) > min(slice, Report.AT_ONCE)
-	return step, pause, large and pause or noop
-end
-
--- `sum` (SPEC-02 §4.1): computed by the same functions as the report, nil while the switch is off. `step` and `pause`
--- (Report.Slicer) cut a large one into frames.
+-- `sum` (SPEC-02 §4.1): computed by the same functions as the report, nil while the switch is off. `step` and `pause` are
+-- those of the job of Data/Storage.lua (Core/Work.lua).
 function Report.Summary(s, step, pause)
 	if not on() then return nil end
 	local d = Session.Decode(s, pause)
 	if not d then return nil end
 	return Report.Compute(s, d, step).summary
-end
-
--- Report.Summary as a coroutine, for Data/Storage.lua: resume it, a frame at a time, until it is dead.
-function Report.SummaryTask(s)
-	local step, pause, edge = Report.Slicer(s, Report.SLICE)
-	return coroutine.create(function()
-		edge()
-		local sum = Report.Summary(s, step, pause)
-		return sum
-	end)
 end
 
 ---------------------------------------------------------------------------------------------------------------------

@@ -439,7 +439,7 @@ describe("the Reports tab opened and closed many times", function()
 		for _, h in ipairs(store().List()) do ids[#ids + 1] = h.id end
 		eq(#ids, 8)
 		local long = list()[1]
-		truthy(long.n + long.ne > ns.Report.SLICE, "built in slices: " .. long.n + long.ne)
+		truthy(long.n + long.ne > ns.Report.AT_ONCE, "built over several frames: " .. long.n + long.ne)
 		local Window = AzerothThreatwarden.Window
 		local view
 

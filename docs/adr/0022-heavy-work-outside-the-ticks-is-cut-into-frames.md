@@ -81,8 +81,8 @@ for a reason that is gone: *nothing could be tested offline*. The tests now have
 same places at every run. That a cut can fall anywhere is checked too: a test cuts a build at every pause and compares.
 
 Points 1 and 2 change, for the builds that have become jobs; **the timeline is the first**, the report the second (M26.5,
-below), the metrics and the comparison the third (M26.6, below), the export the fourth (M26.7, below), and M26.8 and M26.9 move
-the others:
+below), the metrics and the comparison the third (M26.6, below), the export the fourth (M26.7, below), the summaries the fifth
+(M26.8, below), and M26.9 moves the others:
 
 1. **One set of jobs in place of the queue of slices.** `Core/Work.lua` holds the addon's one *Jobs* object and the shape of
    every build: is it still wanted, decode, compute, a frame of its own for the result, `done` called once in every case.
@@ -141,3 +141,16 @@ Measured on the five recordings at the limits: 3 to 7 frames for each export wit
 the worst 871 000 instructions (699 000), the largest piece 95 300, the join of the text included; a recording not decoded
 yet, 13 frames in place of 26 for its readings and 5 in place of 10 for its events. Every text is byte by byte that of
 `v1.1.0`, with the names and without.
+
+## Update (2026-12-28, M26.8): the summaries are a job
+
+The summaries of the list of recordings are one job, that makes those that are missing one after the other. Its priority is
+below every build the player asked for, and it does not ask for `combat`: the library holds it during a fight, where the
+module had to stop and start its slices by itself. The small ones stay as they were, up to `Report.AT_ONCE` rows and events
+in the frame of who asks (the close, the load, the end of a fight): a job does nothing before the first frame of the
+client, and a recording closed just before a logout would lose its summary until the next login. A recording that raises or
+is deleted meanwhile ends the job, and a new one goes on with the others. `Report.SummaryTask`, `Report.Slicer`,
+`Report.SLICE` and the parts of a frame that the decoding told its pause are gone with the last build that used them.
+
+Measured on the five recordings at the limits: 6 to 8 frames in place of 21 to 32, the worst 837 000 instructions (433 000),
+the largest piece 45 299. Three of them that wait at the end of a fight: 19 frames in place of 81.

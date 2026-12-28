@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **The summary of a long fight is ready sooner** (M26.8, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): the
+  summaries of the list of recordings are made in one job of *Jobs*, behind every report, chart or export you ask for, and none of it during a fight,
+  as before. In the offline tests the summary of a recording at the limits takes 6 to 8 frames in place of 21 to 32; the heaviest frame goes from
+  433 000 instructions to 837 000, under the limit of 1 000 000. A small recording still has its summary at once. The summaries and the saved
+  data are the same as in `1.1.0`. Not tried in the game.
 - **A large export is ready sooner** (M26.7, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): every export is
   written as a job of *Jobs*, with a limit of time for each frame and no longer a number of rows. In the offline tests the readings of a
   recording at the limits take 13 frames in place of 26 and its events 5 in place of 10; the heaviest frame goes from 527 000 instructions to

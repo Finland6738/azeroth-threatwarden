@@ -227,7 +227,6 @@ local NUMBERED, ROW_CODES, KINDS = Session.NUMBERED, Session.ROW_CODES, Session.
 local function deepCheck(s, out, pause)
 	local nu, nm = #s.units, #s.mobs
 	local MAX_T, MAX_N, block = Session.MAX_T, Session.MAX_N, Storage.CHECK_ROWS
-	local part = block / Session.FRAME_ROWS       -- of a frame, for Report.Slicer
 	local times, mobs, units, values, codes = out.t, out.m, out.u, out.p, out.s
 	local last = 0
 	for first = 1, out.n, block do
@@ -246,9 +245,9 @@ local function deepCheck(s, out, pause)
 				return "value"                   -- DAT-31: an unknown read is a code, never a number
 			end
 		end
-		if pause and first + block <= out.n then pause(part) end
+		if pause and first + block <= out.n then pause() end
 	end
-	if pause and out.n >= block / 2 then pause(part) end
+	if pause and out.n >= block / 2 then pause() end
 	last = 0
 	local events, count = out.events, #out.events
 	for first = 1, count, block do
@@ -264,7 +263,7 @@ local function deepCheck(s, out, pause)
 				return "index"
 			end
 		end
-		if pause and first + block <= count then pause(part) end
+		if pause and first + block <= count then pause() end
 	end
 	return nil
 end
@@ -358,13 +357,11 @@ local function total(list)
 	return bytes
 end
 
--- `sum` for the list (SPEC-05 §3.4) by Data/Report.lua (M4.4), out of combat; until it exists `sum` stays nil. The
--- summary of a large recording is built in slices (M8.6, ARC-07): the first on the next frame, none in combat (it goes
--- on at COMBAT_ENDED), and at most one large recording per frame. Small ones are done at once, up to Report.AT_ONCE
--- rows and events in a frame; the others follow on the next frames.
-local summing                 -- { s, co }: the summary being built
-local sumScheduled = false    -- a frame already waits for it
-local summarizeLater
+-- `sum` for the list (SPEC-05 §3.4) by Data/Report.lua (M4.4), out of combat; until it exists `sum` stays nil. Small
+-- recordings are done at once, up to Report.AT_ONCE rows and events in the caller's frame. One job (Core/Work.lua, M26.8)
+-- makes the others, one after the other: behind every build the player asked for, and still during a fight.
+local SUMMARIES = { priority = -1 }
+local making                  -- the handle of that job
 
 local function listed(s)
 	for _, other in ipairs(sessions() or {}) do
@@ -373,56 +370,83 @@ local function listed(s)
 	return false
 end
 
--- Returns true when a summary was stored.
-local function summarize()
-	if sumScheduled or readOnly() or inCombat() then return false end
-	local Report = ns.Report
-	if not (Report and type(Report.SummaryTask) == "function") then
-		clear(waitingSum)
-		return false
-	end
-	local stored, spent = false, 0
-	while true do
-		if not summing then
-			if spent > Report.AT_ONCE and #waitingSum > 0 and ns.Scheduler.Frame(summarizeLater) then
-				sumScheduled = true
-				return stored
-			end
-			local s = table.remove(waitingSum, 1)
-			if not s then return stored end
-			if s.sum == nil and not hidden[s] then summing = { s = s, co = Report.SummaryTask(s) } end
-		end
-		if summing then
-			local s = summing.s
-			if s.sum ~= nil or hidden[s] or not listed(s) then
-				summing = nil
-			else
-				local ok, sum = coroutine.resume(summing.co)
-				if ok and coroutine.status(summing.co) ~= "dead" then
-					if ns.Scheduler.Frame(summarizeLater) then
-						sumScheduled = true
-						return stored
-					end                          -- no timers: the next slice in this frame
-				else
-					summing = nil
-					spent = spent + s.n + s.ne
-					if ok and type(sum) == "table" then
-						s.sum = sum
-						size[s] = nil            -- the summary is part of what is saved: estimated again
-						stored = true
-					end
-				end
-			end
-		end
-	end
+local function dropSummaries()
+	if making then making:Cancel() end
+	making = nil
+	clear(waitingSum)
 end
 
--- A frame of the summaries: when one was stored, the limits and the list again.
-function summarizeLater()
-	sumScheduled = false
-	if not Storage.loaded or not summarize() then return end
-	Storage.Prune()
-	emit("SESSIONS_CHANGED")
+local function missing(s) return s.sum == nil and not hidden[s] and listed(s) end
+
+-- Makes and stores the summary of `s`: true when there is one.
+local function store(s, step, pause)
+	local sum = ns.Report.Summary(s, step, pause)
+	if type(sum) ~= "table" then return false end
+	s.sum = sum
+	size[s] = nil                -- the summary is part of what is saved: estimated again
+	return true
+end
+
+-- The job. When some were stored, the limits and the list again: in its next frame, or at its end.
+local summarizeRest
+function summarizeRest()
+	local stored, summing = false, nil     -- summing: the recording whose summary is being made
+	local function tell()
+		if not stored then return end
+		stored = false
+		Storage.Prune()
+		emit("SESSIONS_CHANGED")
+	end
+	making = ns.Work.Run{ options = SUMMARIES, work = function(step, pause)
+		pause(0)
+		while waitingSum[1] do
+			local s = table.remove(waitingSum, 1)
+			if missing(s) then
+				summing = s
+				stored = store(s, step, pause) or stored
+				summing = nil
+				pause()
+			end
+		end
+		return true
+	end, check = function()
+		tell()
+		return summing and not missing(summing) and "unknown" or nil
+	end, done = function()
+		tell()
+		-- a recording that raises, or that went meanwhile, ends the job: the others have a new one
+		making = nil
+		if waitingSum[1] then summarizeRest() end
+	end }
+end
+
+-- Returns true when a summary was stored in this frame.
+local function summarize()
+	if making or readOnly() or inCombat() then return false end
+	local AT_ONCE = ns.Report.AT_ONCE
+	local stored, spent = false, 0
+	while waitingSum[1] do
+		local s = waitingSum[1]
+		if missing(s) then
+			local rows = s.n + s.ne
+			if rows > AT_ONCE or spent > AT_ONCE then
+				summarizeRest()
+				break
+			end
+			spent = spent + rows
+			local ok, made = pcall(store, s)
+			stored = ok and made or stored
+		end
+		table.remove(waitingSum, 1)
+	end
+	return stored
+end
+
+local function summarizeLater()
+	if Storage.loaded and summarize() then
+		Storage.Prune()
+		emit("SESSIONS_CHANGED")
+	end
 end
 
 local function needsSum(s)
@@ -432,17 +456,13 @@ end
 -- The reports came back (M23.4b): the recordings kept while they were off get the summary they missed, from the next
 -- frame on. Off, one being built is dropped. Nothing else of a recording is written.
 function Storage.ReportsChanged()
-	clear(waitingSum)
+	dropSummaries()
 	local G = ns.ReportGates
-	if G and not G.On("reports") then
-		summing = nil
-		return
-	end
-	if not Storage.loaded or not on() or readOnly() then return end
+	if G and not G.On("reports") or not Storage.loaded or not on() or readOnly() then return end
 	for _, s in ipairs(sessions() or {}) do
 		if not hidden[s] then needsSum(s) end
 	end
-	if #waitingSum > 0 and not sumScheduled then sumScheduled = ns.Scheduler.Frame(summarizeLater) end
+	Compat.After(0, summarizeLater)
 end
 if ns.ReportGates then
 	ns.ReportGates.Watch(function(changes)
@@ -602,9 +622,8 @@ function Storage.Load()
 	for s in pairs(hidden) do hidden[s] = nil end
 	for s in pairs(damagedLater) do damagedLater[s] = nil end
 	decoded.s, decoded.out = nil, nil
-	summing = nil
+	dropSummaries()
 	clear(waitingEnded)
-	clear(waitingSum)
 	listen()
 	if readOnly() then
 		loadReadOnly(list)
@@ -641,11 +660,7 @@ end
 function onCombatEnded()
 	if not Storage.loaded then return end
 	setAsideLater()
-	if summing and not sumScheduled and ns.Scheduler.Frame(summarizeLater) then
-		sumScheduled = true          -- a summary under way goes on in a frame of its own
-	else
-		summarize()
-	end
+	summarize()                      -- one under way goes on by itself
 end
 
 ---------------------------------------------------------------------------------------------------------------------
@@ -754,8 +769,7 @@ function Storage.Decode(id, pause)
 	if decoded.s == s then return decoded.out end
 	local out, why = Session.Decode(s, pause)
 	if out then
-		-- the end of the decoding is a frame's work, the check the next one's
-		if pause and out.n + out.ne >= Session.FRAME_ROWS / 2 then pause() end
+		if pause and out.n + out.ne >= Storage.CHECK_ROWS / 2 then pause() end
 		why = deepCheck(s, out, pause)
 	end
 	if not out or why then

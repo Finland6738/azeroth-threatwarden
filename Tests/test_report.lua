@@ -464,8 +464,8 @@ describe("Build (SPEC-05 §3.4)", function()
 		eq(why, "unknown")
 	end)
 
-	it("makes the summary of a large recording in slices, none of them in combat (M8.6)", function()
-		R().SLICE = 3
+	it("makes the summary of a large recording as a job, nothing of it in combat (M8.6, M26.8)", function()
+		R().AT_ONCE = 3
 		local s = add(build(known()))
 		isNil(s.sum, "not in the frame of the close")
 		for _ = 1, 40 do Mock.Advance(0.05) end
@@ -484,6 +484,55 @@ describe("Build (SPEC-05 §3.4)", function()
 		for _ = 1, 40 do Mock.Advance(0.05) end
 		isNil(gone.sum)
 		eq(#Mock.errors, 0)
+	end)
+
+	it("makes the others when one raises, and leaves that one without", function()
+		local list = {}
+		for i = 1, 4 do list[i] = add(build(known())) end
+		for _, s in ipairs(list) do s.sum = nil end
+		R().AT_ONCE = 3
+		local summary = R().Summary
+		R().Summary = function(s, ...)
+			if s == list[2] then error("broken") end
+			return summary(s, ...)
+		end
+		St().Load()
+		for _ = 1, 40 do Mock.Advance(0.05) end
+		deepEq({ list[1].sum ~= nil, list[2].sum ~= nil, list[3].sum ~= nil, list[4].sum ~= nil }, { true, false, true, true })
+		eq(Mock.ns.Work.Jobs():Count(), 0)
+	end)
+
+	it("builds a report asked for while 25 summaries wait before them (M26.8)", function()
+		local list = {}
+		for i = 1, 25 do list[i] = add(build(known())) end
+		for _, s in ipairs(list) do s.sum = nil end
+		R().AT_ONCE = 3
+		debugprofilestop = nil                  -- one unit of work a frame, so that they last
+		St().Load()
+		local made, at = 0, nil
+		local summary = R().Summary
+		R().Summary = function(...)
+			made = made + 1
+			return summary(...)
+		end
+		Mock.Advance(0.05)
+		R().Build(list[25].id, function(r) at = r and made end)
+		for _ = 1, 400 do Mock.Advance(0.05) end
+		notNil(at)
+		truthy(at <= 2, "summaries begun before the report: " .. at)
+		for _, s in ipairs(list) do notNil(s.sum) end
+	end)
+
+	it("leaves a recording without `sum` at a logout in the middle, and makes it at the next login", function()
+		local s = add(build(known()))
+		local sum = s.sum
+		s.sum = nil
+		R().AT_ONCE = 3
+		St().Load()
+		Mock.Reload()
+		falsy(Mock.savedText.AzerothThreatwardenDB:find('["sum"]', 1, true))
+		for _ = 1, 40 do Mock.Advance(0.05) end
+		deepEq(St().List()[1].sum, sum)
 	end)
 
 	it("makes many small summaries over several frames, not all in one (M8.6)", function()

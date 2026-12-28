@@ -10,11 +10,13 @@
 --       build.done(result, why, text)  called once in every case: the result, or nil and "unknown", "recording", "off",
 --                                      "error" (with the cleaned text) or what Storage.Decode says
 --   Work.Run(build)        what every job of ours is, for one that is not over one recording (the comparison):
---       build.work(step, pause, own)   the work, -> the result or nil and why; `step` once per small unit, pause(nil,
---                                      seconds) gives way at once, `own` waits for a frame for the result
+--       build.work(step, pause, own)   the work, -> the result or nil and why; `step` once per small unit, pause()
+--                                      after a larger one, pause(seconds) gives way at once, `own` waits for a
+--                                      frame for the result
 --       build.hold()                   may be nil: true while the job must wait (it asks again every half second)
 --       build.check()                  may be nil: asked in every new frame, why the job no longer matters
 --       build.done(result, why, text)  as above
+--       build.options                  may be nil: the options of the job, when it is not one the player asked for
 --   Work.Sort(list, less, step)   table.sort for a list that can be long: -> the list in order (maybe a new table)
 --   Work.Spent()           ms (nil without a clock) and frames of the build that runs, until now: for compute and done
 --
@@ -121,8 +123,7 @@ function Work.Run(build)
 		local function held()       -- waits while the job holds itself
 			while not whole and build.hold and build.hold() do yield(HELD) end
 		end
-		-- (Session.Decode gives the pause a number, for the builds that are not jobs yet)
-		local function pause(_, seconds)
+		local function pause(seconds)
 			yield(seconds)
 			if Compat.Now() == build.frame then return end
 			held()
@@ -143,7 +144,7 @@ function Work.Run(build)
 			end
 		end
 		local function own()        -- waits for a frame where the addon has done no other long work
-			repeat pause(nil, 0) until worked ~= build.frame
+			repeat pause(0) until worked ~= build.frame
 		end
 		current = build
 		held()
@@ -158,7 +159,7 @@ function Work.Run(build)
 	end
 	build.run = run
 	build.ms, build.frames, build.asking = 0, 0, true
-	handle = Work.Jobs() and jobs:Run(run, nil, OPTIONS)
+	handle = Work.Jobs() and jobs:Run(run, nil, build.options or OPTIONS)
 	build.asking = false
 	if build.result then
 		build.since = Compat.ProfileMs()      -- the library has measured the slice: it counts once
@@ -182,7 +183,7 @@ function Work.Build(id, build)
 	end
 	function build.work(step, pause, own)
 		local large = (s.n or 0) + (s.ne or 0) > ns.Report.AT_ONCE
-		if large then pause(nil, 0) end
+		if large then pause(0) end
 		local d, why = Storage.Decode(id, pause)
 		local result = d and build.compute(s, d, step, pause)
 		if result and large then own() end

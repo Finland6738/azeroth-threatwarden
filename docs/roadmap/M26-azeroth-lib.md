@@ -22,7 +22,7 @@ come out alone and that the tests in the game are not waited for ([SPEC-09 Q166]
 | M26.5 The report | the loop of `Report.Build` | 5 205, measured | Sonnet | high |
 | M26.6 The metrics and the comparison | the loops of `Metrics.Build` and `Compare` | 5 207, measured | Sonnet | medium |
 | M26.7 The export | the loop of `Data/Export.lua` | 5 205, measured | Sonnet | medium |
-| M26.8 The summaries of the recordings | the loop of `Data/Storage.lua` | at most 5 210 | Sonnet | high |
+| M26.8 The summaries of the recordings | the loop of `Data/Storage.lua` | 5 203, measured | Sonnet | high |
 | M26.9 The long chart, and the end of the old queue | the loop of the chart and `Scheduler.Frame` | at most 5 210 | Sonnet | high |
 | M26.10 One session in the game | nothing | | Sonnet | low |
 | M26.R Release preparation | nothing | | Sonnet | medium |
@@ -272,12 +272,21 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
 - Spec: SPEC-02 §4.1; SPEC-05 §3.4; ADR 0016
 - Scope: the summaries made after a fight and at the login (`Data/Storage.lua`) as jobs with a priority below that of a build the player asked for, and without `combat`: they wait for the end of the fight, as today. `Report.SummaryTask` and `Report.Slicer` go away when nothing uses them.
 - Done when:
-  - [ ] The same `sum` for each recording, and the same saved text after a logout as `v1.1.0`; at most 5 210 KB after loading.
-  - [ ] A logout in the middle of a summary leaves a recording without `sum`, made at the next login, as today.
-  - [ ] A report asked for while 25 summaries wait goes first.
+  - [x] The same `sum` for each recording, and the same saved text after a logout as `v1.1.0`; at most 5 210 KB after loading.
+  - [x] A logout in the middle of a summary leaves a recording without `sum`, made at the next login, as today.
+  - [x] A report asked for while 25 summaries wait goes first.
 - Tests: `test_storage.lua`, `test_report.lua`, `Tests/long/test_frame_budget.lua` (*the end of a fight, summaries waiting*), `test_recorder_raid.lua`, `test_memory.lua`.
 - Real client: a fight recorded, `/reload`, the fight in the list with its summary. In M26.10.
 - *What the player could notice:* nothing.
+- *Done (2026-12-28):* one job makes the missing summaries one after the other, with priority -1 and without `combat`. The
+  small ones are still made in the frame of who asks, as before (up to `Report.AT_ONCE` rows and events): as a job they would wait for the
+  first frame after a login. `Report.SummaryTask`, `Report.Slicer`, `Report.SLICE`, `Session.FRAME_ROWS` and `FRAME_EVENTS` are
+  gone. The five recordings at the limits: 21 to 32 → **6 to 8** frames, the worst 433 000 → 837 000 instructions, the largest
+  piece **45 299**; three that wait at the end of a fight 81 → **19** frames. Each `sum` is the summary of its report, which is
+  that of `v1.1.0`; the saved texts of the fixtures did not change. Memory after loading 5 203 KB, as M26.7 on the same computer.
+  Tests changed: two that set `Report.SLICE` or compared with it now use `Report.AT_ONCE`; `test_export_long.lua` waits for the jobs too. Tests
+  new: a summary that raises, a report asked for while 25 wait, a logout in the middle, `Tests/long/test_summary_budget.lua`.
+  Nothing was tried in the game.
 
 ### M26.9 — The long chart, and the end of the old queue
 - Branch: `step/m26-9-queue`

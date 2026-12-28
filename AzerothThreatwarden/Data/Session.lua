@@ -399,12 +399,9 @@ end
 ---------------------------------------------------------------------------------------------------------------------
 -- A recording at the limits is some millions of instructions to decode: `pause` (when given) is called after every
 -- PAUSE_ROWS rows or PAUSE_EVENTS events, so that a build can go on in the next frame (ARC-07, SPEC-08 §8). Only for a
--- session that no longer changes. The characters are read as bytes: no string made per value. `pause` gets the part of a
--- frame that was done (of FRAME_ROWS or FRAME_EVENTS), for the builds that still take one slice a frame (Report.Slicer,
--- until M26.8); a job (Core/Work.lua) looks at the clock instead.
+-- session that no longer changes. The characters are read as bytes: no string made per value.
 Session.PAUSE_ROWS = 500
 Session.PAUSE_EVENTS = 500
-Session.FRAME_ROWS, Session.FRAME_EVENTS = 4000, 2500
 Session.BLOCK = 500                  -- rows or events read between two looks at the counter
 
 local min = math.min
@@ -453,13 +450,13 @@ local function decodeValues(str, column, from, to, out, n)
 	return true
 end
 
--- Calls `pause` with its part of a `frame` once `work.done` reaches `every`.
-local function paced(work, count, every, frame, pause)
+-- Calls `pause` once `work.done` reaches `every`.
+local function paced(work, count, every, pause)
 	if not pause then return end
 	work.done = work.done + count
 	if work.done >= every then
 		work.done = 0
-		pause(every / frame)
+		pause()
 	end
 end
 
@@ -481,7 +478,7 @@ local function decodeEvents(str, out, work, pause)
 				b = str:sub(pos + 8, pos + 8), c = str:sub(pos + 9, pos + 9),
 				n = (high and low) and high * 62 + low or -1, raw = str:sub(pos + 10, pos + 11) }
 		end
-		paced(work, last - first + 1, Session.PAUSE_EVENTS, Session.FRAME_EVENTS, pause)
+		paced(work, last - first + 1, Session.PAUSE_EVENTS, pause)
 	end
 	return true
 end
@@ -517,7 +514,7 @@ function Session.Decode(s, pause)
 				if not decodeValues(strs[column], column, first, last, out[column], done) then return nil, "rows" end
 			end
 			done = done + last - first + 1
-			paced(work, last - first + 1, Session.PAUSE_ROWS, Session.FRAME_ROWS, pause)
+			paced(work, last - first + 1, Session.PAUSE_ROWS, pause)
 		end
 	end
 	local waiting = type(buf.t) == "table" and #buf.t or 0

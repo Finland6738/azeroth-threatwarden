@@ -359,14 +359,12 @@ con l'interruttore `rolesignals` acceso; la loro riga nella scheda Reports e le 
 - *M8.6* ([ADR 0022](../adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md), [SPEC-08 §8](SPEC-08-quality-probe-release.md#8-passata-finale-di-prestazioni-e-memoria-m86)):
   anche la **decodifica** e il controllo profondo si spezzano (`Session.Decode(s, pause)`: una pausa ogni
   `Session.PAUSE_ROWS` = 500 righe o `PAUSE_EVENTS` = 500 eventi, il controllo ogni `Storage.CHECK_ROWS` = 500; fino a
-  M26.4 4 000, 2 500 e 4 000). Un lavoro di *Jobs* a ogni pausa guarda l'orologio; `Report.Slicer`, per le costruzioni che
-  non lo sono ancora, somma la parte di frame che la pausa gli dice (`Session.FRAME_ROWS`, `FRAME_EVENTS`: i numeri di
-  prima) e cede quando fa un frame intero, come prima.
+  M26.4 4 000, 2 500 e 4 000). Un lavoro di *Jobs* a ogni pausa guarda l'orologio.
   Una registrazione di al più `Report.AT_ONCE` = **500** righe ed eventi si costruisce nel frame che la chiede, se quel
   frame ha ancora tempo; una più lunga non fa nulla di pesante in quel frame e finisce in un frame suo, libero per il
-  disegno (`Core/Work.lua`; `Report.Slicer` resta per i riepiloghi). Il riepilogo `sum` di una registrazione lunga si fa a fette
-  (`Report.SummaryTask`): la prima nel frame dopo la chiusura, nessuna in combattimento (riprende a `COMBAT_ENDED`),
-  al più una registrazione lunga per frame; l'elenco la mostra quando c'è (`SESSIONS_CHANGED`), e al `PLAYER_LOGOUT`
+  disegno (`Core/Work.lua`). Il riepilogo `sum` di una registrazione lunga si fa in
+  un lavoro di *Jobs* (M26.8), uno per tutte quelle che aspettano: dal frame dopo la chiusura, dietro a ogni costruzione
+  chiesta dal giocatore, mai in combattimento; una breve (`Report.AT_ONCE`) si riassume subito; l'elenco la mostra quando c'è (`SESSIONS_CHANGED`), e al `PLAYER_LOGOUT`
   quello non finito si rifà al caricamento seguente. Nella scheda Reports la scelta di un report disegna **una volta**
   per frame, le card delle unità di un raid (`Reports.SPARE_CARDS` = 40) si preparano in anticipo, 8 per frame, e un
   *Reset settings* ridisegna una volta (`Config.more`).

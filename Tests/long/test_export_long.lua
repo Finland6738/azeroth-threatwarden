@@ -46,7 +46,7 @@ local function readingsSession(k)
 	eq(s.n, S.LIMITS.rows)
 	truthy(Mock.ns.Storage.Add(s))
 	truthy(Mock.ns.Storage.Closed(s, true))
-	while Mock.ns.Scheduler.Waiting() > 0 do Mock.Advance(0.02, 0.02) end   -- its summary, a slice a frame
+	while Mock.ns.Work.Jobs():Count() > 0 do Mock.Advance(0.02, 0.02) end   -- its summary, a job
 	return s
 end
 
@@ -69,7 +69,7 @@ local function eventsSession()
 	eq(s.ne, S.LIMITS.events)
 	truthy(Mock.ns.Storage.Add(s))
 	truthy(Mock.ns.Storage.Closed(s, true))
-	while Mock.ns.Scheduler.Waiting() > 0 do Mock.Advance(0.02, 0.02) end   -- its summary, a slice a frame
+	while Mock.ns.Work.Jobs():Count() > 0 do Mock.Advance(0.02, 0.02) end   -- its summary, a job
 	return s
 end
 

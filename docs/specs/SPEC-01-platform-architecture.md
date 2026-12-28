@@ -295,7 +295,7 @@ aggiornamento di M1.1; §10).
   tentativo delle targhe non stanno più nella coda (`Compat.After(0, …)`): in combattimento non devono aspettare un
   report. *M26.4*: le costruzioni diventano lavori con la stessa forma (`Work.Build`), la timeline per prima e il report
   con la M26.5, metriche e confronto con la M26.6 (il confronto è un lavoro suo, `Work.Run`, che in combattimento
-  aspetta), l'esportazione con la M26.7: ancora
+  aspetta), l'esportazione con la M26.7, i riepiloghi con la M26.8 (priorità più bassa, fermi in combattimento): ancora
   richiesta?, decodifica, calcolo, un frame suo per il risultato (uno in cui l'addon non ha fatto altro lavoro lungo),
   `done` chiamato **una volta** in ogni caso (`unknown` se la registrazione si elimina intanto, `off`, `error`…). Il limite
   è il tempo, non un numero di righe; al più **150 000** istruzioni fra due sguardi all'orologio; anche in combattimento
