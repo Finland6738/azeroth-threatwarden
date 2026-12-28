@@ -25,7 +25,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M15** | [M15-threat-on-nameplates.md](M15-threat-on-nameplates.md) | The player's threat on each plate: state badge, percentage and change, a short advice above the name (one per plate in WARNING or DANGER from M15.7) | 6 + R + 1 | `v0.15.0`; M15.7 in the next release |
 | **M16** | [M16-class-advice.md](M16-class-advice.md) | Class-aware advice: a threat tool the character knows, with the game's cooldown on its icon | 6 + R | `v0.16.0` |
 | **M17** | [M17-tactical-advice.md](M17-tactical-advice.md) | Tactical advice, **feasibility first**: control, interrupt and silence with known abilities | 6 + R | `v0.17.0` |
-| **M18** | [M18-call-icons.md](M18-call-icons.md) | Call icons, **feasibility first**: an icon of our own on each mob a non-tank took from the tank, the same for everyone with the addon, with a glossary to call it; M18.8, the tooltips in the colours of the theme, and M18.9, the cast bar that says whether a cast can be interrupted, are retouches after `v1.0.0`; M18.10 cuts the long functions of the report calculations | 7 + R + 3 | `v0.18.0`; M18.8 and M18.9 in `v1.1.0`, M18.10 in `v1.1.1` |
+| **M18** | [M18-call-icons.md](M18-call-icons.md) | Call icons, **feasibility first**: an icon of our own on each mob a non-tank took from the tank, the same for everyone with the addon, with a glossary to call it; M18.8, the tooltips in the colours of the theme, and M18.9, the cast bar that says whether a cast can be interrupted, are retouches after `v1.0.0`; M18.10 cuts the long functions of the report calculations; M18.11 to M18.13 give the reports a window of their own | 7 + R + 6 | `v0.18.0`; M18.8 and M18.9 in `v1.1.0`, M18.10 to M18.13 in `v1.2.0` |
 | **M19** | [M19-translations.md](M19-translations.md) | Interface translations, **feasibility first**: every feasible language of the owner's 28, machine-translated and marked for native review, a font per script; Thai, Hebrew, Arabic and Hindi excluded | 10 + R | `v0.19.0` |
 | **M20** | [M20-comfort-and-coach.md](M20-comfort-and-coach.md) | Comfort and Coach: *may flee* and the pet's signals in the Coach; the module **Vigilwarden** with disabled settings that say why, your threat near the cursor and the taskbar flash | 7 + R | `v0.21.0` (with M21) |
 | **M21** | [M21-vigilwarden-proximity.md](M21-vigilwarden-proximity.md) | Vigilwarden proximity: the distance band in the core (probe P19), the mobs near their estimated aggro radius, the plate mark, the rest guard, the ghost line, click to target | 9 + R | `v0.21.0` |
@@ -33,7 +33,7 @@ the behaviour every step implements is in the [specification](../specs/README.md
 | **M23** | [M23-feature-toggles.md](M23-feature-toggles.md) | The player chooses the features: a *Features* page in Settings with one on/off switch for each of the 39 player-facing features (40 with M25's); off means no events and no cost; nothing optional turns itself on | 8 + R | `v0.23.0` |
 | **M24** | [M24-cc-announcement-and-pool-alert.md](M24-cc-announcement-and-pool-alert.md) | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers (off by default), and Vigilwarden's alert of a ground pool, a hypothesis in a window the player places | 7, no R | `v0.23.0` (with M23) |
 | **M25** | [M25-whats-new.md](M25-whats-new.md) | The *What's new* popup (built, M25.R prepared `v0.24.0`): after an update, once and in a quiet moment, the news of the release in a summary with detail pages, in 25 languages, in a folder loaded only when there is something to show | 7 + R | `v0.24.0` ([SPEC-09 Q162](../specs/SPEC-09-risks-open-questions.md)) |
-| **M26** | [M26-azeroth-lib.md](M26-azeroth-lib.md) | The shared library (**built, its [session in the game](../checklists/M26.md) not run**): the *Jobs* module of `azeroth-lib` in place of our own code for the long builds; nothing changes for the player, except large reports that can be ready sooner | 10 + R | `v1.1.2`, with the changes of `v1.1.1` ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md)) |
+| **M26** | [M26-azeroth-lib.md](M26-azeroth-lib.md) | The shared library (**built, its [session in the game](../checklists/M26.md) not run**): the *Jobs* module of `azeroth-lib` in place of our own code for the long builds; nothing changes for the player, except large reports that can be ready sooner | 10 + R | `v1.2.0`, with the changes of `v1.1.1` and the Reports window ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md)) |
 
 ```mermaid
 flowchart LR
@@ -44,9 +44,12 @@ flowchart LR
   M17 --> M18[M18 Call icons] --> M19[M19 Translations]
   V1F[v1.0.0]
   M19 --> M20[M20 Comfort and Coach] --> M21[M21 Vigilwarden proximity] --> M22[M22 Direction and group] --> M24[M24 CC announcement and pool alert] --> M23[M23 Feature switches]
-  M23 --> M25[M25 What's new] --> V1F --> V11[v1.1.0: M18.8, M18.9] --> V111[v1.1.1: M18.10, not published alone] --> M26[M26 The shared library] --> V112[v1.1.2]
-  V11 --> CHECKS[In-game checks on the latest published version]
+  M23 --> M25[M25 What's new] --> V1F --> V11[v1.1.0: M18.8, M18.9] --> V111[v1.1.1: M18.10, not published alone] --> M26[M26 The shared library] --> V120[v1.2.0: with M18.11 to M18.13]
+  V120 --> CHECKS[In-game checks on the latest published version]
 ```
+
+**2026-12-28 (`v1.2.0`):** M26 and the Reports window (M18.11 to M18.13), asked for by the owner after using `main` in the game, come out together as `v1.2.0`, in place of
+the `v1.1.2` planned below: the window is something new for a player. The in-game checks move to it.
 
 **2026-12-27 (M26 planned):** the owner decided that the released addons take the modules of `azeroth-lib`, Threatwarden first. It is **M26**
 ([ADR 0039](../adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)): one module of eight, *Jobs*, because the memory after loading has only 1 to 3 KB free and the

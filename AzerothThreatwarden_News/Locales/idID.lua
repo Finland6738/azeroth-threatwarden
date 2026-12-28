@@ -20,6 +20,18 @@ News.Register("idID", {
 	NEWS_TIP_NEXT = "Lanjut",
 	NEWS_TIP_DONE = "Selesai",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Laporan punya jendela sendiri",
+	N1_2_0_REPORTS_L = "Monitor tetap terbuka di sampingnya. Tiap pertarungan satu baris.",
+	N1_2_0_REPORTS_W = "Pertarungan yang direkam ada di sebuah tabel, di jendela di samping Monitor. Jendela baru ini belum dicoba di dalam game.",
+	N1_2_0_REPORTS_1 = "Empat ikon tiap baris: buka, replay, ekspor, hapus.",
+	N1_2_0_REPORTS_2 = "Klik nama kolom untuk mengurutkan.",
+	N1_2_0_REPORTS_3 = "Hapus semua… menghapus setiap rekaman, setelah satu pertanyaan.",
+	N1_2_0_ESC_T = "Esc menutup satu jendela setiap kali",
+	N1_2_0_ESC_L = "Yang terakhir dibuka lebih dulu, tidak lagi semuanya sekaligus.",
+	N1_2_0_PLACES_T = "Analitik per tempat",
+	N1_2_0_PLACES_L = "Jika game menyembunyikan nama musuh, pertarungan dikelompokkan per tempat.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Apakah cast bisa diinterupsi?",
 	N1_1_0_CASTBAR_L = "Di papan nama, warna dan simbol memberi tahu.",

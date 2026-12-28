@@ -20,6 +20,18 @@ News.Register("huHU", {
 	NEWS_TIP_NEXT = "Tovább",
 	NEWS_TIP_DONE = "Kész",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "A jelentéseknek saját ablaka van",
+	N1_2_0_REPORTS_L = "A Monitor nyitva marad mellette. Minden harc egy sor.",
+	N1_2_0_REPORTS_W = "A felvett harcok egy táblázatban vannak, a Monitor melletti ablakban. Az új ablakot a játékban még nem próbáltuk ki.",
+	N1_2_0_REPORTS_1 = "Négy ikon soronként: megnyitás, visszajátszás, export, törlés.",
+	N1_2_0_REPORTS_2 = "Kattints egy oszlop nevére a rendezéshez.",
+	N1_2_0_REPORTS_3 = "Összes törlése… minden felvételt töröl, egy kérdés után.",
+	N1_2_0_ESC_T = "Az Esc egyszerre egy ablakot zár be",
+	N1_2_0_ESC_L = "Először az utoljára nyitottat, nem mindet egyszerre.",
+	N1_2_0_PLACES_T = "Elemzés helyek szerint",
+	N1_2_0_PLACES_L = "Ha a játék elrejti az ellenfelek nevét, a harcok hely szerint állnak.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Megszakítható a varázslás?",
 	N1_1_0_CASTBAR_L = "A névtáblákon egy szín és egy jel mondja meg.",

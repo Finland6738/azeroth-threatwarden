@@ -22,7 +22,7 @@ GitHub only): the owner creates the project and the secret
   [full release check](checklists/release.md).
 - [ ] Rewrite *What is verified*, the notice at the top of the description and the feature list with what the probe and
   the checklists showed. Remove every feature that did not work; if the game blames the raid frame marks, remove them.
-- [ ] For `v1.1.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): the text below is written for `1.1.0` (like `1.0.0`, released
+- [ ] For `v1.2.0` ([Q31](specs/SPEC-09-risks-open-questions.md)): the text below is written for `1.2.0` (like `1.0.0`, released
   before the in-game checks, by the owner's decision). Drop *Not verified in the game* only for what
   has been verified.
 - [ ] Upload the [images](#images): the avatar, the header and the gallery of `docs/curseforge/`, each gallery image
@@ -30,7 +30,11 @@ GitHub only): the owner creates the project and the secret
   design previews, never to be presented as screenshots; replace them with real screenshots, names hidden, once the
   in-game checks have been made.
 
-> **2026-12-27:** the description below names `v1.1.0` in its version box and in the title of *Features*: `v1.1.1` is not published on its own ([Q166](specs/SPEC-09-risks-open-questions.md)). Nothing else changes, and no image does.
+> **2026-12-28:** the description below is updated for `v1.2.0`, ready to paste: the Reports window with its table, *Delete all...* and *By place*; not tried
+> in the game. `v1.1.1` is not published on its own; what it holds comes with this version.
+> The image `07-aggro-lost.jpg` and the tour are drawn again: upload them in place of the old ones.
+
+> **2026-12-27:** the description below named `v1.1.0` in its version box and in the title of *Features*: `v1.1.1` is not published on its own ([Q166](specs/SPEC-09-risks-open-questions.md)). Nothing else changes, and no image does.
 
 > **2026-12-26:** the description below is updated for `v1.1.0`, ready to paste: the four looks of the nameplates' cast bar, the Coach's
 > *Interrupt?* when nobody knows, the tooltips in the colours of the theme; not tried in the game. The header, the first four images of
@@ -116,10 +120,10 @@ the game.
 
 ## Description
 
-The text for `v1.1.0`, ready to paste in CurseForge's editor (Markdown): copy everything inside the box. It keeps the structure the
+The text for `v1.2.0`, ready to paste in CurseForge's editor (Markdown): copy everything inside the box. It keeps the structure the
 owner put on the live page (the title line, the Ko-fi badge, the footer). The two lines in brackets mark where the header image and
 the animated tour already uploaded on the page stay: keep those images there and delete the two lines. Everything it lists is
-tested offline only; the *Version 1.1.0* box and *What is verified* say so, and change only after the in-game checks.
+tested offline only; the *Version 1.2.0* box and *What is verified* say so, and change only after the in-game checks.
 
 ````markdown
 # Know your threat. Understand your mistakes. Prevent aggro loss.
@@ -130,11 +134,11 @@ tested offline only; the *Version 1.1.0* box and *What is verified* say so, and 
 
 **Azeroth Threatwarden** is a threat monitor, threat coach and combat analysis addon for **WoW Forever** (`## Interface: 16001`). It shows who has threat on your enemies, warns you before you pull aggro, gives you its own enemy nameplates and lets you replay a fight afterwards. It is an independent addon, for players who want an Omen alternative that says what it knows and what it does not.
 
-> **Version 1.1.0: every function is in, but the in-game tests have not been done yet.** It has been tested only offline, with a simulated client; the checks in the game come after this release. WoW Forever may hide some data from addons: the addon then shows only the threat state, or says *Unknown*. It does not guess.
+> **Version 1.2.0: every function is in, but the in-game tests have not been done yet.** It has been tested only offline, with a simulated client; the checks in the game come after this release. WoW Forever may hide some data from addons: the addon then shows only the threat state, or says *Unknown*. It does not guess.
 
 *(image: tour gif — keep the animated tour already uploaded on this page)*
 
-## Features (version 1.1.0)
+## Features (version 1.2.0)
 
 ### During the fight
 
@@ -175,6 +179,7 @@ A second module you can untick. Most of its parts are off until you turn them on
 
 ### After the fight
 
+- **Reports window** (new in 1.2.0): every recorded fight in a table beside the monitor, to sort, open, replay, export or delete, one or all of them.
 - **Combat report**: duration, time in Warning and Danger, tank changes, aggro losses, deaths, alerts and data quality.
 - **Why did we lose aggro?**: a card for each time a non-tank took the enemy, with what was recorded and a link to the replay. It never claims to know the cause.
 - **Timeline and combat replay**: play, pause, seek and step through a recorded fight. Estimates and gaps look different from detected readings.

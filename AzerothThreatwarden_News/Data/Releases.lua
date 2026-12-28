@@ -13,7 +13,11 @@ local ns = News.ns
 if not ns then return end   -- refused by the core (Module.lua)
 
 News.RELEASES = {
-	{ version = "1.1.1", items = {} },   -- nothing a player would read: no popup for it
+	{ version = "1.2.0", items = {
+		{ id = "REPORTS", icon = "book", steps = 3 },
+		{ id = "ESC", icon = "cross" },
+		{ id = "PLACES", icon = "pin" },
+	} },
 	{ version = "1.1.0", items = {
 		{ id = "CASTBAR", icon = "hand", steps = 3, open = "settings:plates" },
 		{ id = "COACHMAY", icon = "coach" },

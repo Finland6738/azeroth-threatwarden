@@ -20,6 +20,18 @@ News.Register("fiFI", {
 	NEWS_TIP_NEXT = "Seuraava",
 	NEWS_TIP_DONE = "Valmis",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Raporteilla on oma ikkuna",
+	N1_2_0_REPORTS_L = "Seuranta pysyy auki vieressä. Jokainen taistelu on rivi.",
+	N1_2_0_REPORTS_W = "Tallennetut taistelut ovat taulukossa, ikkunassa Seurannan vieressä. Uutta ikkunaa ei ole vielä kokeiltu pelissä.",
+	N1_2_0_REPORTS_1 = "Neljä kuvaketta rivillä: avaa, toisto, vienti, poista.",
+	N1_2_0_REPORTS_2 = "Lajittele napsauttamalla sarakkeen nimeä.",
+	N1_2_0_REPORTS_3 = "Poista kaikki… poistaa joka tallenteen yhden kysymyksen jälkeen.",
+	N1_2_0_ESC_T = "Esc sulkee yhden ikkunan kerrallaan",
+	N1_2_0_ESC_L = "Viimeksi avattu ensin, ei enää kaikkia kerralla.",
+	N1_2_0_PLACES_T = "Analyysi paikan mukaan",
+	N1_2_0_PLACES_L = "Jos peli piilottaa vihollisten nimet, taistelut ryhmitellään paikan mukaan.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Voiko loitsun keskeyttää?",
 	N1_1_0_CASTBAR_L = "Nimikilvissä sen kertovat väri ja symboli.",

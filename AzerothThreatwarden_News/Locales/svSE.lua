@@ -20,6 +20,18 @@ News.Register("svSE", {
 	NEWS_TIP_NEXT = "Nästa",
 	NEWS_TIP_DONE = "Klar",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Rapporter har ett eget fönster",
+	N1_2_0_REPORTS_L = "Monitor är kvar öppen bredvid. Varje strid är en rad.",
+	N1_2_0_REPORTS_W = "Dina inspelade strider finns i en tabell, i ett fönster bredvid Monitor. Det nya fönstret är inte provat i spelet än.",
+	N1_2_0_REPORTS_1 = "Fyra ikoner per rad: öppna, repris, exportera, ta bort.",
+	N1_2_0_REPORTS_2 = "Klicka på en kolumns namn för att sortera.",
+	N1_2_0_REPORTS_3 = "Ta bort alla… raderar varje inspelning, efter en fråga.",
+	N1_2_0_ESC_T = "Esc stänger ett fönster i taget",
+	N1_2_0_ESC_L = "Det senast öppnade först, inte längre alla på en gång.",
+	N1_2_0_PLACES_T = "Analys efter plats",
+	N1_2_0_PLACES_L = "När spelet döljer fiendernas namn grupperas strider efter plats.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Kan casten avbrytas?",
 	N1_1_0_CASTBAR_L = "På namnplattorna visar en färg och en symbol det.",

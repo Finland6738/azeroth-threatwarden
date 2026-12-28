@@ -47,6 +47,30 @@ local function resize(f, w, h)
 	Mock.RunScript(f.grip, "OnMouseUp", "LeftButton")
 end
 
+describe("what deletes recordings (M18.11)", function()
+	it("is written and edged in the red of the theme: Delete all, and the button of the question; Cancel is not", function()
+		local ns = Mock.ns
+		local St, S = ns.Storage, ns.Session
+		local s = S.New{ id = "red-1", started = 1767225600, rec = {} }
+		S.AddUnit(s, { name = "Testchar", token = "player", me = true }, 0)
+		S.AddEvent(s, 0, "C", 0, 0, 0, "1")
+		S.Join(s)
+		s.state, s.ended, s.dur, s.fight = "complete", "combat", 100, 100
+		St.Add(s)
+		St.Closed(s, true)
+		local R = AzerothThreatwarden.ReportsWindow
+		R.Open()
+		eq(R.View().deleteAll.style, "danger")
+		R.View().deleteAll:Click()
+		local d = ns.DeleteBox.Frame(R.frame)
+		eq(d.confirm.style, "danger")
+		eq(d.cancel.style, "ghost")
+		local danger = ns.Widgets.BUTTON_STYLES.danger
+		eq(danger.ink, "err")
+		eq(danger.ring, "err")
+	end)
+end)
+
 describe("the Reports window and the Monitor", function()
 	it("leaves the Monitor as it is while it opens, moves, changes size and closes", function()
 		monitorAt(100, 900)

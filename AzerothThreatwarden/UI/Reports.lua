@@ -997,7 +997,7 @@ function Reports.Build(parent)
 	view.gone = Widgets.Text(view, "Cell", "text-2", "LEFT")   -- how many the last deletion took
 	view.gone:SetWordWrap(true)
 	-- hidden with nothing to delete; disabled, with the reason, on read-only data
-	view.deleteAll = Widgets.Button(view, { text = L.DELETE_ALL, style = "secondary",
+	view.deleteAll = Widgets.Button(view, { text = L.DELETE_ALL, style = "danger",
 		onClick = function() deleteAllClicked(view) end })
 	view.deleteAll:SetPoint("TOPRIGHT", view, "TOPRIGHT", 0, 0)
 	if view.deleteAll.SetMotionScriptsWhileDisabled then view.deleteAll:SetMotionScriptsWhileDisabled(true) end

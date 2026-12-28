@@ -20,6 +20,18 @@ News.Register("nbNO", {
 	NEWS_TIP_NEXT = "Neste",
 	NEWS_TIP_DONE = "Ferdig",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Rapporter har sitt eget vindu",
+	N1_2_0_REPORTS_L = "Monitor blir stående åpen ved siden av. Hver kamp er en rad.",
+	N1_2_0_REPORTS_W = "Kampene du har tatt opp er i en tabell, i et vindu ved siden av Monitor. Det nye vinduet er ikke prøvd i spillet ennå.",
+	N1_2_0_REPORTS_1 = "Fire ikoner per rad: åpne, reprise, eksport, slett.",
+	N1_2_0_REPORTS_2 = "Klikk på navnet på en kolonne for å sortere.",
+	N1_2_0_REPORTS_3 = "Slett alle… fjerner hvert opptak, etter ett spørsmål.",
+	N1_2_0_ESC_T = "Esc lukker ett vindu om gangen",
+	N1_2_0_ESC_L = "Det sist åpnede først, ikke lenger alle på én gang.",
+	N1_2_0_PLACES_T = "Analyse etter sted",
+	N1_2_0_PLACES_L = "Når spillet skjuler fiendenes navn, grupperes kamper etter sted.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Kan casten avbrytes?",
 	N1_1_0_CASTBAR_L = "På navneplatene viser en farge og et symbol det.",

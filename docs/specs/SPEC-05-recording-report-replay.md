@@ -397,7 +397,7 @@ una sessione chiusa con i report spenti riceve il suo `sum` quando tornano.
 
 - **Finestra dei report** (da M18.11, [SPEC-03 §4.11](SPEC-03-threat-monitor-ui.md#411-la-finestra-reports-m1811); fino a
   M18.10 una scheda della finestra del Monitor; solo con l'interruttore `reports`): testata *12 recordings · about 640 KB of
-  2 MB*, *Delete all...* in alto a destra (§2.5) e, da **M18.12**, la **tabella** delle registrazioni. Vuota: *No recordings
+  2 MB*, *Delete all...* in alto a destra, in rosso (§2.5) e, da **M18.12**, la **tabella** delle registrazioni. Vuota: *No recordings
   yet* e, se la registrazione è spenta o non scatta, il motivo (*Recording is off*, *Recording only in a group or an
   instance*, *read-only*). `/atw reports` apre la finestra.
 - **La tabella** (M18.12, `UI/ReportsTable.lua`): colonne *When* (ora e data), *Place*, *Enemy*, *Length*, *Your worst*,

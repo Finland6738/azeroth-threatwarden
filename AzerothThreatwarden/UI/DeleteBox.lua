@@ -33,7 +33,7 @@ local function build(over)
 	d.note:SetWordWrap(true)
 	d.note:SetPoint("TOPLEFT", d.title, "BOTTOMLEFT", 0, -8)
 	d.note:SetWidth(Box.WIDTH - 2 * pad)
-	d.confirm = Widgets.Button(c, { text = "", style = "secondary", onClick = function()
+	d.confirm = Widgets.Button(c, { text = "", style = "danger", onClick = function()
 		local ok, count = ns.Storage.DeleteMany(d.ids)
 		d:Close()
 		if d.done then d.done(ok and count or 0, not ok and count or nil) end

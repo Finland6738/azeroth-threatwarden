@@ -20,6 +20,18 @@ News.Register("roRO", {
 	NEWS_TIP_NEXT = "Înainte",
 	NEWS_TIP_DONE = "Gata",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Rapoartele au fereastra lor",
+	N1_2_0_REPORTS_L = "Monitorul rămâne deschis alături. Fiecare luptă e un rând.",
+	N1_2_0_REPORTS_W = "Luptele înregistrate sunt într-un tabel, într-o fereastră lângă Monitor. Fereastra nouă nu a fost încă încercată în joc.",
+	N1_2_0_REPORTS_1 = "Patru pictograme pe rând: deschide, reluare, export, șterge.",
+	N1_2_0_REPORTS_2 = "Fă clic pe numele unei coloane ca să sortezi.",
+	N1_2_0_REPORTS_3 = "Șterge tot… elimină fiecare înregistrare, după o întrebare.",
+	N1_2_0_ESC_T = "Esc închide câte o fereastră",
+	N1_2_0_ESC_L = "Întâi ultima deschisă, nu toate deodată.",
+	N1_2_0_PLACES_T = "Analiză după loc",
+	N1_2_0_PLACES_L = "Când jocul ascunde numele inamicilor, luptele sunt grupate după loc.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Poate fi întreruptă vraja?",
 	N1_1_0_CASTBAR_L = "Pe bare o spun o culoare și un simbol.",

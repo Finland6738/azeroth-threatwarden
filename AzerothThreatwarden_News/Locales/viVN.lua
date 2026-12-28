@@ -20,6 +20,18 @@ News.Register("viVN", {
 	NEWS_TIP_NEXT = "Tiếp",
 	NEWS_TIP_DONE = "Xong",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Báo cáo có cửa sổ riêng",
+	N1_2_0_REPORTS_L = "Theo dõi vẫn mở bên cạnh. Mỗi trận là một dòng.",
+	N1_2_0_REPORTS_W = "Các trận đã ghi nằm trong một bảng, ở cửa sổ bên cạnh Theo dõi. Cửa sổ mới chưa được thử trong trò chơi.",
+	N1_2_0_REPORTS_1 = "Bốn biểu tượng mỗi dòng: mở, phát lại, xuất, xóa.",
+	N1_2_0_REPORTS_2 = "Nhấp vào tên cột để sắp xếp.",
+	N1_2_0_REPORTS_3 = "Xóa tất cả… xóa mọi bản ghi, sau một câu hỏi.",
+	N1_2_0_ESC_T = "Esc đóng từng cửa sổ một",
+	N1_2_0_ESC_L = "Cửa sổ mở sau cùng đóng trước, không còn đóng hết cùng lúc.",
+	N1_2_0_PLACES_T = "Phân tích theo nơi",
+	N1_2_0_PLACES_L = "Khi trò chơi ẩn tên kẻ địch, các trận được nhóm theo nơi.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Có ngắt được phép này không?",
 	N1_1_0_CASTBAR_L = "Trên thanh tên, một màu và một biểu tượng cho biết.",

@@ -20,6 +20,18 @@ News.Register("plPL", {
 	NEWS_TIP_NEXT = "Dalej",
 	NEWS_TIP_DONE = "Gotowe",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Raporty mają własne okno",
+	N1_2_0_REPORTS_L = "Monitor zostaje otwarty obok. Każda walka to wiersz.",
+	N1_2_0_REPORTS_W = "Nagrane walki są w tabeli, w oknie obok Monitora. Nowe okno nie było jeszcze sprawdzone w grze.",
+	N1_2_0_REPORTS_1 = "Cztery ikony w wierszu: otwórz, powtórka, eksport, usuń.",
+	N1_2_0_REPORTS_2 = "Kliknij nazwę kolumny, aby posortować.",
+	N1_2_0_REPORTS_3 = "Usuń wszystkie… kasuje każde nagranie, po jednym pytaniu.",
+	N1_2_0_ESC_T = "Esc zamyka po jednym oknie",
+	N1_2_0_ESC_L = "Najpierw ostatnio otwarte, już nie wszystkie naraz.",
+	N1_2_0_PLACES_T = "Analityka według miejsca",
+	N1_2_0_PLACES_L = "Gdy gra ukrywa nazwy wrogów, walki są grupowane według miejsca.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Czy rzucanie można przerwać?",
 	N1_1_0_CASTBAR_L = "Na paskach mówią o tym kolor i symbol.",

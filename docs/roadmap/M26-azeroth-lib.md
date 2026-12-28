@@ -11,7 +11,7 @@ went from 8 to 8.5 % in M26.2 by the owner's decision, [ADR 0039](../adr/0039-on
 game finds nothing different.
 
 *State (2026-12-28): the memory made free (M26.2) and *Jobs* embedded, running the queue of long work (M26.3); every build is its job since M26.8, and the long chart since M26.9, which removed the addon's own queue. What is left is the session in the game, with [its checklist](../checklists/M26.md), and the release (M26.R). The owner decided that `v1.1.1` does not
-come out alone and that the tests in the game are not waited for ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md) and Q167). The version is `v1.1.2`; its tag is a separate word.*
+come out alone and that the tests in the game are not waited for ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md) and Q167). The version is `v1.2.0` (it was `v1.1.2` until 2026-12-28, when the Reports window joined it); its tag is a separate word.*
 
 | Step | What it replaces | Memory after loading (limit 5 210 KB) | Model | Effort |
 |---|---|---|---|---|
@@ -335,14 +335,16 @@ The fixtures come from `v1.1.0` in every case: it is the version players have.
   checked. **The session itself is not done**: it is the owner's, and M26.R waits for it.
 
 ### M26.R — Release preparation
-- Branch: `chore/release-v1-1-2`
+- Branch: `chore/release-v1-2-0`
 - Session: Sonnet, medium
 - Depends on: M26.10 run by the owner, and their word on the release
 - Spec: ADR 0014; docs/RELEASING.md; SPEC-13 §5
-- Scope: the changelog promoted, with the section of `1.1.1`, never published, inside that of `1.1.2`; in the popup's data the entry without pieces of `1.1.1` becomes that of `1.1.2`; README, ROADMAP and the versions' table; the package checked, with *Jobs* loaded and the MIT licence of the library in it. **The owner decides the release, and the tag only after their word.**
+- Scope: the changelog promoted, with the section of `1.1.1`, never published, inside that of the new version; in the popup's data the entry without pieces of `1.1.1` goes; README, ROADMAP and the versions' table; the package checked, with *Jobs* loaded and the MIT licence of the library in it. **The owner decides the release, and the tag only after their word.**
 - Done when:
-  - [ ] Every check and the whole long suite pass; the release says what was tried in the game and what was not.
+  - [x] Every check and the whole long suite pass; the release says what was tried in the game and what was not.
 - Real client: the zip of the release installed once, with a login and one report.
+- *Done (2026-12-28)*: as `v1.2.0`, not `v1.1.2`, because the Reports window (M18.11 to M18.13) joined it. The owner used M26 in the game and found nothing wrong,
+  then asked for the release; the checklist of M26.10 was not filled in point by point.
 
 ## Later: *Bus*
 

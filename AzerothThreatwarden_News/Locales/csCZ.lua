@@ -20,6 +20,18 @@ News.Register("csCZ", {
 	NEWS_TIP_NEXT = "Dále",
 	NEWS_TIP_DONE = "Hotovo",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Zprávy mají vlastní okno",
+	N1_2_0_REPORTS_L = "Monitor zůstává otevřený vedle. Každý boj je řádek.",
+	N1_2_0_REPORTS_W = "Nahrané boje jsou v tabulce, v okně vedle Monitoru. Nové okno zatím nebylo ve hře vyzkoušeno.",
+	N1_2_0_REPORTS_1 = "Čtyři ikony v řádku: otevřít, záznam, export, smazat.",
+	N1_2_0_REPORTS_2 = "Klikni na název sloupce a seřadíš podle něj.",
+	N1_2_0_REPORTS_3 = "Smazat vše… odstraní každou nahrávku, po jedné otázce.",
+	N1_2_0_ESC_T = "Esc zavírá okna po jednom",
+	N1_2_0_ESC_L = "Nejdřív naposledy otevřené, už ne všechna najednou.",
+	N1_2_0_PLACES_T = "Analytika podle místa",
+	N1_2_0_PLACES_L = "Když hra skryje jména nepřátel, boje jsou seskupené podle místa.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Lze sesílání přerušit?",
 	N1_1_0_CASTBAR_L = "Na ukazatelích to říká barva a symbol.",

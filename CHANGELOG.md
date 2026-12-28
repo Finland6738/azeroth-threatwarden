@@ -5,6 +5,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
+### What you get
+
+**Version 1.2.0: the reports have a window of their own, with every fight in a table.** Your settings and recordings stay as they are, and no
+function is turned on or off.
+
+- **The Reports window**: *Reports* no longer takes the Monitor's place. It opens beside it, with its own place and size.
+- **A table of your fights**: when and where, the enemy, the length, your worst state, aggro lost and how much was readable. Click a header to sort
+  by it. Four icons on each row open the report, start the replay, export or delete.
+- **Delete all...** removes every recording after one question, which says how many. A double click deletes nothing.
+- **`Esc` closes one window at a time**, the last opened first.
+- **Analytics by place**, when the game hides the names of the enemies.
+- **Long reports, charts, exports and comparisons** are built with *Jobs*, the first module of the shared library `azeroth-lib`: in the offline tests
+  they need fewer frames. Their results are the same.
+
+This version also holds what was prepared as `1.1.1`, which was never published: the calculations of the reports in smaller pieces, with the same results.
+
+The *What's new* window tells about `1.2.0` (three pieces, the reports with a detail page) and, below, about `1.1.0` and `1.0.0`.
+
+**What was tried in the game.** On 2026-12-28 the owner used a build of `main` with *Jobs*, made before the new Reports window, and found
+nothing wrong; the [checklist](docs/checklists/M26.md) was not filled in point by point. **The Reports window, the table, `Esc`, *Delete all...* and *By place*
+have not been tried in the game**, only offline with a simulated client. The other in-game checks run on this version
+([release checklist](docs/checklists/release.md)). The news texts in the 23 languages besides English and Italian are machine-translated;
+the Italian ones were read and approved by the owner on 2026-12-28.
+
 ### Added
 
 - M18.11: **the reports have a window of their own** ([ADR 0040](docs/adr/0040-the-reports-have-a-window-and-escape-closes-one-at-a-time.md)).
@@ -16,13 +42,12 @@ All notable changes to this project are documented here. The format follows
 - M18.13: **By place**: when the game hid every enemy name, *Analytics* groups the fights by where they were, with the time in combat and your
   worst states, instead of saying *0 enemies*. Unknown enemies are still never compared. Not tried in the game.
 
-### Fixed
-
-- M18.11: a recording still being made no longer counts towards the limits of the saved recordings, so a fight too short to keep cannot
-  cost an old recording. Not tried in the game.
-
 ### Changed
 
+- **The news of `1.2.0`** (`AzerothThreatwarden_News`): `Data/Releases.lua` holds 1.2.0, 1.1.0 and 1.0.0 (the entry without pieces of 1.1.1, never
+  published, is gone), `## X-News-Latest` is `1.2.0`, and the 25 language files have the ten new texts. The previews of the popup and of the *Info*
+  page are redrawn.
+- **What deletes recordings is red**: *Delete all...* and the button of the question have the new button style `danger`, as in the approved design.
 - M18.11: **`Esc` closes one window of the addon at each press**, the last opened first, after any menu, question or export box. Before, one
   press closed them all. Not tried in the game.
 - M18.11: every delete asks the same question, which says how many recordings and about how much space: *Delete recording*, *Delete all...*
@@ -31,7 +56,6 @@ All notable changes to this project are documented here. The format follows
 - M18.11: with the Monitor window turned off in the Features page, the window that was open closes and no longer turns into the reports.
 - M18.12: a report takes the table's place, with **All recordings** to go back, and its members are one table instead of one card each. No text
   of the Reports window is smaller than 12 pt.
-
 - M26.10: the checklist of the one session in the game that M26 asks for, [`docs/checklists/M26.md`](docs/checklists/M26.md), for the
   owner to run on a build of `main`. It is written and not run.
 - **A long chart is filled in sooner** (M26.9, [ADR 0022](docs/adr/0022-heavy-work-outside-the-ticks-is-cut-into-frames.md)): the timeline of a
@@ -81,42 +105,6 @@ All notable changes to this project are documented here. The format follows
   costs the same as before; the rest got cheaper.
 - **Offline tests compare the addon with the data of `1.1.0`**: the saved data written by that version and the reports, timelines,
   Analytics and exports it gave (`Tests/fixtures/`, made by `tools/make_fixtures.py`).
-
-### Documentation
-
-- **The plan to take one module of `azeroth-lib`**, *Jobs*, for the long builds (M26,
-  [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)): what each module costs in memory, which are not taken and why, and one step for
-  each thing replaced. No code changes yet.
-- **`1.1.1` is not published on its own** (the owner's decision, [SPEC-09 Q166](docs/specs/SPEC-09-risks-open-questions.md)): its changes come out with
-  `1.1.2`. README, wiki, checklists and the CurseForge text name `v1.1.0` as the latest version again.
-
-## [1.1.1] - 2026-12-27
-
-> Not published on its own: these changes come out with `1.1.2`.
-
-### What you get
-
-**Version 1.1.1: the same addon as 1.1.0, tidied up inside.** There is no new function, nothing you can see changes, no function is turned
-on or off, and your settings and recordings stay as they are.
-
-- **The calculations behind the reports** are written in smaller pieces, easier to check and to correct. The reports, the timeline, Analytics and
-  the exports give the same results as before.
-- Everything else in this version is for the development only: the offline tests run on several cores, and the check workflows on GitHub are
-  removed.
-
-The *What's new* window has nothing to tell about `1.1.1`, so it does not open for it. If you come from a version before `1.1.0`, it still shows
-you the news you have missed. It keeps the three latest versions, so the entry of `0.24.0` left it.
-
-**Not verified in the game.** Nothing since `v0.23.1` has been tried in the real client, this version included: that the reports are
-the same was checked offline, with a simulated client. The in-game checks run on this version ([release checklist](docs/checklists/release.md)).
-The full long suite was not run for it, only the long tests of the memory.
-
-### Changed
-
-- **The news of `1.1.1`** (`AzerothThreatwarden_News`): `Data/Releases.lua` holds 1.1.1 (no pieces, the first entry of this kind), 1.1.0 and
-  1.0.0; `## X-News-Latest` stays `1.1.0`, and the 25 language files no longer have the texts of 0.24.0. The made-up mistakes of
-  `tools/check_news.py` and the previews of the popup no longer need the newest version to have pieces. The previews of the popup and
-  of the *Info* page (the version) are redrawn.
 - **The offline tests run on several cores** ([ADR 0010](docs/adr/0010-offline-tests-with-lupa-and-a-mock-client.md)): `Tests/run_tests.py`
   gives each test file a process and a Lua state of its own, by default as many at a time as the cores less one, at a low priority
   (`--jobs N`; `--jobs 1` is the single process of before). The same tests with the same results and no limit changed: 16 minutes instead of 41
@@ -127,12 +115,25 @@ The full long suite was not run for it, only the long tests of the memory.
 - **The calculations of the reports are cut into small functions** (M18.10: `Data/Metrics.lua`, `Report.lua`, `Timeline.lua`, `AggroLoss.lua`,
   `Export.lua`). Nothing changes in the reports, in the timeline, in Analytics or in the exports.
 
+### Fixed
+
+- M18.11: a recording still being made no longer counts towards the limits of the saved recordings, so a fight too short to keep cannot
+  cost an old recording. Not tried in the game.
+
 ### Removed
 
 - **The check workflows on GitHub** (`ci.yml`, `long-tests.yml`, `docs-check.yml`, `dco.yml`), suspended since 2026-12-13, by the owner's
   decision ([ADR 0006](docs/adr/0006-git-flow-and-automated-shipping.md)). `tools/ship_step.py` no longer waits for them: the local checks,
   the short suite and the docs rule included, are the only gate. Lost with them: nobody checks an outside pull request automatically, and
   the long tests run only by hand. The release and wiki workflows do not change.
+
+### Documentation
+
+- **The plan to take one module of `azeroth-lib`**, *Jobs*, for the long builds (M26,
+  [ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)): what each module costs in memory, which are not taken and why, and one step for
+  each thing replaced. No code changes yet.
+- **`1.1.1` is not published on its own** (the owner's decision, [SPEC-09 Q166](docs/specs/SPEC-09-risks-open-questions.md)): its changes come out with
+  this version, first planned as `1.1.2`.
 
 ## [1.1.0] - 2026-12-26
 

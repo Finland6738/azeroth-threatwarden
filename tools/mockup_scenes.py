@@ -834,7 +834,7 @@ def report_table(width, count=6, foot=True):
         out.append(f'<div style="{line};height:44px;margin:0 14px 2px 0;border-bottom:1px solid var(--border-subtle)">'
                    + "".join(parts) + "</div>")
     if foot:
-        out.append(f'<div style="color:var(--text-2);padding:4px 6px">{esc(T("REPORTS_SHOWN", 1, count, 22))}</div>')
+        out.append(f'<div style="color:var(--text-2);padding:4px 6px">{esc(T("REPORTS_SHOWN", 1, count, 12))}</div>')
         out.append('<div style="position:absolute;right:0;top:32px;width:10px;height:200px;border-radius:5px;'
                    'background:var(--surface-3)"><div style="width:10px;height:56px;border-radius:5px;'
                    'background:var(--outline)"></div></div>')
@@ -869,8 +869,12 @@ def report_page(theme, cards, x, scroll, module):
     return window(theme, "reports", body, x, TOP, module=module)
 
 
+# the button style `danger` of UI/Widgets/Core.lua
+DELETES = "background:var(--surface-1);border-color:var(--err);color:var(--err);"
+
+
 def delete_all_button():
-    return button(T("DELETE_ALL"), "", "position:absolute;right:0;top:0;margin-top:0")
+    return button(T("DELETE_ALL"), "", DELETES + "position:absolute;right:0;top:0;margin-top:0")
 
 
 def delete_dialog(title, confirm):
@@ -881,7 +885,7 @@ def delete_dialog(title, confirm):
             'background:var(--surface-1);border:1px solid var(--border);border-radius:12px">'
             f'<h2 style="margin:0 0 8px">{esc(title)}</h2><div class="note">{esc(note)}</div>'
             '<div style="position:absolute;right:20px;bottom:20px;display:flex;gap:16px">'
-            f'{button(T("DELETE_CANCEL"), "ghost")}{button(confirm)}</div></div></div>')
+            f'{button(T("DELETE_CANCEL"), "ghost")}{button(confirm, "", DELETES)}</div></div></div>')
 
 
 def reports_delete(theme):

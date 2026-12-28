@@ -20,6 +20,18 @@ News.Register("trTR", {
 	NEWS_TIP_NEXT = "İleri",
 	NEWS_TIP_DONE = "Bitti",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Raporların kendi penceresi var",
+	N1_2_0_REPORTS_L = "Monitör yanında açık kalır. Her savaş bir satır.",
+	N1_2_0_REPORTS_W = "Kaydedilen savaşlar, Monitörün yanındaki pencerede bir tabloda. Yeni pencere oyunda henüz denenmedi.",
+	N1_2_0_REPORTS_1 = "Her satırda dört simge: aç, tekrar, dışa aktar, sil.",
+	N1_2_0_REPORTS_2 = "Sıralamak için bir sütunun adına tıkla.",
+	N1_2_0_REPORTS_3 = "Tümünü sil… bir sorudan sonra her kaydı siler.",
+	N1_2_0_ESC_T = "Esc her seferinde bir pencere kapatır",
+	N1_2_0_ESC_L = "Önce son açılan; artık hepsi birden değil.",
+	N1_2_0_PLACES_T = "Yere göre Analiz",
+	N1_2_0_PLACES_L = "Oyun düşman adlarını gizlerse savaşlar yere göre gruplanır.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Büyü kesilebilir mi?",
 	N1_1_0_CASTBAR_L = "İsim çubuklarında bir renk ve bir simge söyler.",

@@ -17,7 +17,7 @@ local CARDS = { "profile", "combat", "monitor", "focus", "heatmap", "plates", "v
 local function client(on)
 	return function(M)
 		M.features = { news = on }
-		M.toc = { AzerothThreatwarden = { Version = "v1.1.1" }, [MODULE] = { Version = "v1.1.1", ["X-News-Latest"] = "1.1.0" } }
+		M.toc = { AzerothThreatwarden = { Version = "v1.2.0" }, [MODULE] = { Version = "v1.2.0", ["X-News-Latest"] = "1.2.0" } }
 	end
 end
 local News
@@ -79,11 +79,11 @@ end
 describe("the versions (SPEC-13 §5.1, §5.4)", function()
 	before_boot(client(true))
 
-	it("holds the three latest versions, the newest first: 1.1.1 on top", function()
+	it("holds the three latest versions, the newest first: 1.2.0 on top (1.1.1 was never published)", function()
 		load()
 		local versions = {}
 		for i, release in ipairs(News.RELEASES) do versions[i] = release.version end
-		deepEq(versions, { "1.1.1", "1.1.0", "1.0.0" })
+		deepEq(versions, { "1.2.0", "1.1.0", "1.0.0" })
 	end)
 
 	it("has at most three versions, none twice, each older than the one before", function()
@@ -125,16 +125,15 @@ describe("the versions (SPEC-13 §5.1, §5.4)", function()
 		end
 	end)
 
-	it("is the data that Offer reads: 1.1.1 has nothing to tell, a first opening offers the two others", function()
+	it("is the data that Offer reads: a first opening offers the three versions", function()
 		load()
-		eq(#News.RELEASES[1].items, 0)
-		for i = 2, 3 do truthy(#News.RELEASES[i].items > 0, News.RELEASES[i].version) end
-		local list, skipped = News.Offer({ running = "1.1.1", seen = "", byHand = false })
-		eq(#list, 2)
+		for i = 1, 3 do truthy(#News.RELEASES[i].items > 0, News.RELEASES[i].version) end
+		local list, skipped = News.Offer({ running = "1.2.0", seen = "", byHand = false })
+		eq(#list, 3)
 		falsy(skipped, "not known what the player had: other versions, not skipped ones")
-		eq(list[1].version, "1.1.0")
-		local list2, skipped2 = News.Offer({ running = "1.1.1", seen = "0.24.0", byHand = false })
-		eq(#list2, 2)
+		eq(list[1].version, "1.2.0")
+		local list2, skipped2 = News.Offer({ running = "1.2.0", seen = "0.24.0", byHand = false })
+		eq(#list2, 3)
 		truthy(skipped2)
 		local list3 = News.Offer({ running = "1.0.0", seen = "0.24.0", byHand = false })
 		eq(#list3, 1, "a version above the one that runs is ignored")
@@ -159,7 +158,7 @@ describe("the versions (SPEC-13 §5.1, §5.4)", function()
 end)
 
 -- The real folder, its real window and the core together, at the login after an update to this version (SPEC-13 §3.1, §4.2).
-describe("a player who updates to 1.1.1, on the real data", function()
+describe("a player who updates to 1.2.0, on the real data", function()
 	local function update(from)
 		boot(function(M)
 			client(true)(M)
@@ -171,26 +170,26 @@ describe("a player who updates to 1.1.1, on the real data", function()
 		return state, Mock.moduleNs[MODULE]
 	end
 
-	it("sees no popup from 1.1.0: the folder is not even loaded, and 1.1.1 is taken as seen", function()
-		local state, folder = update("1.1.0")
-		eq(state, "nothing")
-		eq(Mock.ns.WhatsNew.state, "nothing")
+	it("sees no popup with 1.2.0 already seen: the folder is not even loaded", function()
+		local state, folder = update("1.2.0")
+		eq(state, "seen")
+		eq(Mock.ns.WhatsNew.state, "seen")
 		eq(Mock.addonCalls.LoadAddOn or 0, 0)
 		falsy(folder and folder.frame)
-		eq(AzerothThreatwardenDB.newsSeen, "1.1.1")
+		eq(AzerothThreatwardenDB.newsSeen, "1.2.0")
 		eq(#Mock.errors, 0)
 	end)
 
-	it("sees the news of 1.1.0 from 1.0.0, once, with no line of other versions", function()
-		local state, folder = update("1.0.0")
+	it("sees the news of 1.2.0 from 1.1.0, once, with no line of other versions", function()
+		local state, folder = update("1.1.0")
 		eq(state, "waiting")
 		eq(Mock.ns.WhatsNew.state, "open")
 		truthy(folder.frame:IsShown())
 		eq(#folder.state.list, 1)
-		eq(folder.state.list[1].version, "1.1.0")
-		eq(folder.frame.summary.eyebrow:GetText(), "AZEROTH THREATWARDEN · 1.1.0")
+		eq(folder.state.list[1].version, "1.2.0")
+		eq(folder.frame.summary.eyebrow:GetText(), "AZEROTH THREATWARDEN · 1.2.0")
 		falsy(folder.frame.summary.word:IsShown())
-		eq(AzerothThreatwardenDB.newsSeen, "1.1.1", "the version that runs, not the one shown")
+		eq(AzerothThreatwardenDB.newsSeen, "1.2.0", "the version that runs")
 		eq(#Mock.errors, 0)
 	end)
 end)

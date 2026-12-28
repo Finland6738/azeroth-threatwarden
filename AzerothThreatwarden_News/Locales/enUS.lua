@@ -19,6 +19,18 @@ News.Register("enUS", {
 	NEWS_TIP_NEXT = "Next",
 	NEWS_TIP_DONE = "Done",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Reports have their own window",
+	N1_2_0_REPORTS_L = "The Monitor stays open beside it. Every fight is a row.",
+	N1_2_0_REPORTS_W = "Your recorded fights are in a table, in a window beside the Monitor. The new window is not tried in the game yet.",
+	N1_2_0_REPORTS_1 = "Four icons on each row: open, replay, export, delete.",
+	N1_2_0_REPORTS_2 = "Click the name of a column to sort by it.",
+	N1_2_0_REPORTS_3 = "Delete all… removes every recording, after one question.",
+	N1_2_0_ESC_T = "Esc closes one window at a time",
+	N1_2_0_ESC_L = "The last one opened goes first, not all of them at once.",
+	N1_2_0_PLACES_T = "Analytics by place",
+	N1_2_0_PLACES_L = "When the game hides the enemy names, fights go by place.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Can the cast be interrupted?",
 	N1_1_0_CASTBAR_L = "On the nameplates: a colour and a symbol say it.",

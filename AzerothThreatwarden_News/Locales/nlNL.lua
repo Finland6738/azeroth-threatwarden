@@ -20,6 +20,18 @@ News.Register("nlNL", {
 	NEWS_TIP_NEXT = "Volgende",
 	NEWS_TIP_DONE = "Klaar",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Rapporten hebben een eigen venster",
+	N1_2_0_REPORTS_L = "De Monitor blijft ernaast open. Elk gevecht is een rij.",
+	N1_2_0_REPORTS_W = "Je opgenomen gevechten staan in een tabel, in een venster naast de Monitor. Het nieuwe venster is nog niet in het spel getest.",
+	N1_2_0_REPORTS_1 = "Vier pictogrammen per rij: openen, replay, export, wissen.",
+	N1_2_0_REPORTS_2 = "Klik op de naam van een kolom om te sorteren.",
+	N1_2_0_REPORTS_3 = "Alles wissen… verwijdert elke opname, na één vraag.",
+	N1_2_0_ESC_T = "Esc sluit één venster tegelijk",
+	N1_2_0_ESC_L = "Eerst het laatst geopende, niet meer alles in één keer.",
+	N1_2_0_PLACES_T = "Analytics per plaats",
+	N1_2_0_PLACES_L = "Verbergt het spel de namen van vijanden, dan gaan gevechten per plaats.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Kan de cast onderbroken worden?",
 	N1_1_0_CASTBAR_L = "Op de naambalken zeggen een kleur en een symbool het.",

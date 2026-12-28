@@ -38,7 +38,7 @@ local BUDGET = {
 -- v1.0.0 (2026-12-22): `preaggro` and `coachflee` on here too, as they ship (listeners at the login, nothing read with the option
 -- off or without the humanoid number): 5 196 KB after loading; the budget unchanged.
 -- v1.1.0 (2026-12-26): 5 210 KB with M18.8 and M18.9; the rows of Data/FeatureToggles.lua share one empty list: 5 206 KB.
--- v1.1.2 (M26.9, 2026-12-28): with Jobs of azeroth-lib and without our own loops 5 206 KB, 5 208 with no API dump: the limit
+-- M26.9 (2026-12-28): with Jobs of azeroth-lib and without our own loops 5 206 KB, 5 208 with no API dump: the limit
 -- went from 5 210 to that.
 -- M18.11 to M18.13 (the Reports window, its table, *By place*): 5 205 KB, 5 207 with no API dump: the limit went down to that.
 local LOADED_M25_2 = 5207

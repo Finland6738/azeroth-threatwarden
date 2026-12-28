@@ -20,6 +20,18 @@ News.Register("esES", {
 	NEWS_TIP_NEXT = "Siguiente",
 	NEWS_TIP_DONE = "Listo",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Los informes tienen su propia ventana",
+	N1_2_0_REPORTS_L = "El Monitor sigue abierto al lado. Cada combate es una fila.",
+	N1_2_0_REPORTS_W = "Tus combates grabados están en una tabla, en una ventana junto al Monitor. La nueva ventana aún no se ha probado en el juego.",
+	N1_2_0_REPORTS_1 = "Cuatro iconos por fila: abrir, repetición, exportar, borrar.",
+	N1_2_0_REPORTS_2 = "Haz clic en el nombre de una columna para ordenar.",
+	N1_2_0_REPORTS_3 = "Borrar todo… quita cada grabación, tras una pregunta.",
+	N1_2_0_ESC_T = "Esc cierra una ventana cada vez",
+	N1_2_0_ESC_L = "Primero la última abierta, ya no todas a la vez.",
+	N1_2_0_PLACES_T = "Analytics por lugar",
+	N1_2_0_PLACES_L = "Si el juego oculta los nombres enemigos, los combates van por lugar.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "¿Se puede interrumpir el lanzamiento?",
 	N1_1_0_CASTBAR_L = "En las placas de nombre lo dicen un color y un símbolo.",

@@ -248,3 +248,9 @@ to it. The tag waits for the owner's word.
 Decided by the owner ([SPEC-09 Q166](../specs/SPEC-09-risks-open-questions.md)). `v1.1.1` gets no tag. Its changes come out inside `v1.1.2`, together with
 [M26](../roadmap/M26-azeroth-lib.md), and the notes of `v1.1.2` say so. Until then the latest published version is `v1.1.0`, and the
 in-game checks run on the latest published version. The tag of `v1.1.2` waits for the owner's word.
+
+## Update 2026-12-28: `v1.2.0` prepared, in place of `v1.1.2`
+
+Asked for by the owner after using `main` with M26 in the game. It holds the Reports window, the table of the recordings and *By place* (M18.11 to M18.13,
+[ADR 0040](0040-the-reports-have-a-window-and-escape-closes-one-at-a-time.md)), M26 and the changes of `v1.1.1`. It is a minor version, as it adds something a
+player sees; `v1.1.2`, planned for M26 alone, does not exist. No switch is added or changed. The in-game checks move to it. The owner gave the word for the tag on 2026-12-28.

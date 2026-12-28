@@ -25,7 +25,7 @@ controlled.
 [Changelog](CHANGELOG.md)
 
 > [!IMPORTANT]
-> **`v1.1.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
+> **`v1.2.0`: built and tested offline, not yet verified in the game.** Every feature below is covered by automated
 > tests on a simulated client, but none has run in the real WoW Forever client yet. Read [Status](#status) before you
 > rely on it.
 
@@ -197,8 +197,10 @@ The [wiki](docs/wiki/Home.md) is the user manual, in English:
 
 ## Status
 
-**Latest release: [`v1.1.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0)** (2026-12-26):
-the cast bar of the nameplates [says whether a cast can be interrupted](docs/wiki/Plateswarden.md#can-you-interrupt-it),
+**Latest release: [`v1.2.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.2.0)** (2026-12-28):
+the reports [have a window of their own](docs/wiki/Combat-Reports.md), beside the Monitor, with every fight in a table and a button that
+deletes them all; `Esc` closes one window at a time; long reports and exports are built with the first module of the shared library `azeroth-lib`.
+[`v1.1.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0) (2026-12-26): the cast bar of the nameplates [says whether a cast can be interrupted](docs/wiki/Plateswarden.md#can-you-interrupt-it),
 with a colour and a symbol; the Coach says *you may be able to interrupt it* when nobody knows; and every tooltip of the addon has
 the colours of the theme. [`v1.0.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0)
 (2026-12-22) turned on every function of the addon, by the owner's decision, before the checks in the game. The three parts that
@@ -218,7 +220,7 @@ and two new things that stay off until you turn them on: a
 [chat message to your group](docs/wiki/Settings.md#crowd-control-announcement) when you are crowd controlled, which other
 players read, and an [alert for damaging ground pools](docs/wiki/Vigilwarden.md#the-alert-for-damage-under-your-feet).
 It also fixes a few things: see the [changelog](CHANGELOG.md). Milestones M1 to M25 are built and released, and the M0
-probe is written. The in-game checks run on the latest published version, now `v1.1.0` (the owner's decision of 2026-12-22).
+probe is written. The in-game checks run on the latest published version, now `v1.2.0` (the owner's decision of 2026-12-22).
 
 > [!WARNING]
 > **Nothing has been verified in the real game yet.** The addon is checked by offline tests on a simulated client. The

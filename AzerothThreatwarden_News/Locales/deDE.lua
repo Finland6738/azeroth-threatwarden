@@ -20,6 +20,18 @@ News.Register("deDE", {
 	NEWS_TIP_NEXT = "Weiter",
 	NEWS_TIP_DONE = "Fertig",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Berichte haben ein eigenes Fenster",
+	N1_2_0_REPORTS_L = "Der Monitor bleibt daneben offen. Jeder Kampf ist eine Zeile.",
+	N1_2_0_REPORTS_W = "Deine aufgezeichneten Kämpfe stehen in einer Tabelle, in einem Fenster neben dem Monitor. Das neue Fenster ist noch nicht im Spiel getestet.",
+	N1_2_0_REPORTS_1 = "Vier Symbole je Zeile: öffnen, Replay, exportieren, löschen.",
+	N1_2_0_REPORTS_2 = "Klicke auf einen Spaltennamen, um danach zu sortieren.",
+	N1_2_0_REPORTS_3 = "Alle löschen… entfernt jede Aufzeichnung, nach einer Frage.",
+	N1_2_0_ESC_T = "Esc schließt ein Fenster nach dem anderen",
+	N1_2_0_ESC_L = "Zuerst das zuletzt geöffnete, nicht mehr alle auf einmal.",
+	N1_2_0_PLACES_T = "Analytics nach Ort",
+	N1_2_0_PLACES_L = "Verbirgt das Spiel die Gegnernamen, werden Kämpfe nach Ort geordnet.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Kann der Zauber unterbrochen werden?",
 	N1_1_0_CASTBAR_L = "Auf den Namensplaketten zeigen es eine Farbe und ein Symbol.",

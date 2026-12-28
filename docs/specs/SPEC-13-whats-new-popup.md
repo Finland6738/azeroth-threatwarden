@@ -251,7 +251,8 @@ nome del pulsante di *Info* (M25.6). Tutte le lingue diverse dall'inglese sono `
 del dettaglio di `0.24.0`) e il file è `reviewed`. Le due righe dei pezzi aggiunti il 2026-12-21 (titolo e riga di `GROUPPLACE`, `PLATESCALE` e `LEVELS`) non le ha ancora lette: aspettano il proprietario.
 
 **Dalla `1.1.1`** (2026-12-27) i dati hanno la prima voce **senza pezzi**: chi arriva dalla `1.1.0` non vede nulla e la `1.1.1` è già presa per vista, chi arriva
-dalla `1.0.0` vede la `1.1.0`. Una prova lo controlla sui dati veri (`test_news_data.lua`).
+dalla `1.0.0` vede la `1.1.0`. Una prova lo controlla sui dati veri (`test_news_data.lua`). **Dalla `1.2.0`** (2026-12-28) quella voce non c'è più, perché la `1.1.1` non è mai uscita: i dati hanno `1.2.0` (tre
+pezzi, i report con il dettaglio), `1.1.0` e `1.0.0`.
 
 ### 5.2 Le lunghezze
 

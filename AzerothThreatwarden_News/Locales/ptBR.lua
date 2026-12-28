@@ -20,6 +20,18 @@ News.Register("ptBR", {
 	NEWS_TIP_NEXT = "Avançar",
 	NEWS_TIP_DONE = "Concluir",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Os relatórios têm janela própria",
+	N1_2_0_REPORTS_L = "O Monitor continua aberto ao lado. Cada luta é uma linha.",
+	N1_2_0_REPORTS_W = "Suas lutas gravadas ficam em uma tabela, em uma janela ao lado do Monitor. A nova janela ainda não foi testada no jogo.",
+	N1_2_0_REPORTS_1 = "Quatro ícones por linha: abrir, replay, exportar, excluir.",
+	N1_2_0_REPORTS_2 = "Clique no nome de uma coluna para ordenar.",
+	N1_2_0_REPORTS_3 = "Excluir tudo… remove cada gravação, após uma pergunta.",
+	N1_2_0_ESC_T = "Esc fecha uma janela por vez",
+	N1_2_0_ESC_L = "Primeiro a última aberta, não mais todas de uma vez.",
+	N1_2_0_PLACES_T = "Analytics por lugar",
+	N1_2_0_PLACES_L = "Se o jogo esconde os nomes dos inimigos, as lutas vão por lugar.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "A conjuração pode ser interrompida?",
 	N1_1_0_CASTBAR_L = "Nas placas, uma cor e um símbolo mostram isso.",

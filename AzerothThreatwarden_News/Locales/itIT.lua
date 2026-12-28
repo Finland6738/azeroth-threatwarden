@@ -20,6 +20,18 @@ News.Register("itIT", {
 	NEWS_TIP_NEXT = "Avanti",
 	NEWS_TIP_DONE = "Fine",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "I report hanno la loro finestra",
+	N1_2_0_REPORTS_L = "Il Monitor resta aperto accanto. Ogni scontro è una riga.",
+	N1_2_0_REPORTS_W = "Gli scontri registrati sono in una tabella, in una finestra accanto al Monitor. La nuova finestra non è ancora provata nel gioco.",
+	N1_2_0_REPORTS_1 = "Quattro icone su ogni riga: apri, replay, esporta, elimina.",
+	N1_2_0_REPORTS_2 = "Clicca il nome di una colonna per ordinare.",
+	N1_2_0_REPORTS_3 = "Elimina tutte… toglie ogni registrazione, dopo una domanda.",
+	N1_2_0_ESC_T = "Esc chiude una finestra alla volta",
+	N1_2_0_ESC_L = "Prima l'ultima aperta, non più tutte insieme.",
+	N1_2_0_PLACES_T = "Analytics per luogo",
+	N1_2_0_PLACES_L = "Se il gioco nasconde i nomi dei nemici, gli scontri vanno per luogo.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Il lancio si può interrompere?",
 	N1_1_0_CASTBAR_L = "Sulle targhe lo dicono un colore e un simbolo.",

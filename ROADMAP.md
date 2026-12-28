@@ -4,23 +4,22 @@ This page is the short version and the rules every step follows. **The developme
 [docs/roadmap/](docs/roadmap/README.md)**, one file per milestone, with the model and effort of the session that runs
 each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-quality-probe-release.md) (Italian).
 
-## Where things stand (2026-12-27)
+## Where things stand (2026-12-28)
 
 - **Built and released:** M1–M19, as `v0.1.0`–`v0.19.0` (M13 and M14 together in `v0.14.0`, so there is no
   `v0.13.0`); M20 and M21 came out together as `v0.21.0`, with Vigilwarden and the pet's Coach tips; M22 as
   `v0.22.0`; M23 and M24 as `v0.23.0`; M25 as `v0.24.0` (2026-12-21), the *What's new* window; the MVP is `v0.4.0`. The latest
   release is
-  [`v1.1.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0) (2026-12-26), the retouches M18.8 and M18.9: tooltips in the colours of the theme, a cast bar that says whether the cast can
+  [`v1.2.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.2.0) (2026-12-28), the Reports window (M18.11 to M18.13) and the module *Jobs* of the shared library (M26), with the changes prepared as `v1.1.1`,
+  never published; before it [`v1.1.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.1.0) (2026-12-26), the retouches M18.8 and M18.9: tooltips in the colours of the theme, a cast bar that says whether the cast can
   be interrupted; before it [`v1.0.0`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v1.0.0) (2026-12-22), every
   switch on by the owner's decision, before the in-game checks; before `v0.24.0`
   [`v0.23.1`](https://github.com/Finland6738/azeroth-threatwarden/releases/tag/v0.23.1) (2026-12-20), fixes of the first
   game tests of `v0.23.0` (that one brought the *Features* page, the crowd control announcement and the ground pool alert).
-- **On `main`, not published:** `v1.1.1` (M18.10, the report calculations in small functions, nothing a player sees). It comes out inside `v1.1.2`,
-  with M26 (the owner's decision of 2026-12-27, [SPEC-09 Q166](docs/specs/SPEC-09-risks-open-questions.md)).
 - **Switched off:** nothing. The last three, the time to pull per mob (M11, `timetopull`), the pre-aggro count (M13, `preaggro`,
   a player's option off by default) and the Coach's *may flee* tip (M20, `coachflee`, silent until probe check P16 gives the
   number of a humanoid), came on with `v1.0.0`.
-- **Next:** M26, and the in-game checks on the latest published version, run by the owner. Every milestone up to M25 is built and released: M20–M22
+- **Next:** the in-game checks on the latest published version, run by the owner. Every milestone up to M25 is built and released: M20–M22
   were the ideas of issues #206–#217 with the companion module *Vigilwarden*
   ([ADR 0031](docs/adr/0031-distance-bands-to-enemies-and-the-vigilwarden-module.md)), M24 the crowd control announcement
   and the ground pool alert, both off until the player turns them on, and M23 a Settings switch for every feature
@@ -29,13 +28,9 @@ each step; the checks behind the plan are in [SPEC-08](docs/specs/SPEC-08-qualit
   answers until the owner decides.
 - **Waiting for the real client:** the in-game checklists and the probe checks P1–P20
   ([docs/checklists/](docs/checklists/README.md), [full release check](docs/checklists/release.md)). They run on
-  the latest published version, now `v1.1.0`; no release up to it waited for them (the owner's decision of 2026-12-22,
+  the latest published version, now `v1.2.0`; no release up to it waited for them (the owner's decision of 2026-12-22,
   [SPEC-09 Q31](docs/specs/SPEC-09-risks-open-questions.md)), and every release says what is not verified in the game.
-- **After those checks:** fixes as `v1.1.x`.
-- **In progress:** M26, the shared library: the *Jobs* module of `azeroth-lib` in place of our own code for the long builds, with nothing new for the player
-  (the module is in and runs the queue of long work since M26.3, the timeline, the report, the metrics, the comparison, the export, the summaries and the long chart are its jobs since M26.4 to M26.9; the old queue is gone; the [checklist of the session in the game](docs/checklists/M26.md) is written and **not run**)
-  ([ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)). It comes out as `v1.1.2`, together with the changes
-  of `v1.1.1`, and its code does not wait for the tests in the game ([SPEC-09 Q166 and Q167](docs/specs/SPEC-09-risks-open-questions.md), decided).
+- **After those checks:** fixes as `v1.2.x`.
 
 The dated decisions that shaped this plan are in the [decision log](#decision-log) at the end of this page.
 
@@ -69,7 +64,7 @@ The dated decisions that shaped this plan are in the [decision log](#decision-lo
 | **[M23 – The player chooses the features](docs/roadmap/M23-feature-toggles.md)** | `step/m23-…` | Built (M23.1–M23.6), [in-game checklist](docs/checklists/M23.md) not run: a *Features* page in Settings with one on/off switch for each of the 39 player-facing features, old and new; separate from the developer switches; off means no events and no cost; each choice saved where that feature's settings already are; nothing optional turns itself on ([#223](https://github.com/Finland6738/azeroth-threatwarden/issues/223)) | every feature can be turned off and costs nothing while off | `v0.23.0` |
 | **[M24 – Crowd control announcement and ground pool alert](docs/roadmap/M24-cc-announcement-and-pool-alert.md)** | `step/m24-…` | **Built before M23** (specified, M24.1): one chat message to the group for each crowd control the player suffers, off by default ([ADR 0033](docs/adr/0033-one-chat-message-for-each-crowd-control-if-the-player-asks.md)), with the type, the health and the time only where the game lets them be read (today it hides all three); in Vigilwarden a movable *MOVE!* window when hits follow one another like those of a ground pool, always a hypothesis | one message for each crowd control and nothing else in chat; the alert never claims to know | `v0.23.0` (with M23) |
 | **[M25 – The What's new popup](docs/roadmap/M25-whats-new.md)** | `step/m25-…` | **Built and released as `v0.24.0`** (M25.R, 2026-12-21; specified in M25.1; the part that decides and the folder loaded on demand, M25.3, the news as data in 25 languages with their checks, M25.4, the window, M25.5, the *Info* button with the fortieth row of the *Features* page, M25.6, and its in-game checklist, M25.7; the switch is on and the folder in the package; nothing of it has been tried in the game): after an update, once for each version and account and only in a quiet moment, a card with the addon's logo behind the text shows the news of the release: a summary and, where it helps, detail pages like a small guide, in all 25 languages; reopened from *Info*, with a switch ([#275](https://github.com/Finland6738/azeroth-threatwarden/issues/275)). The window and its texts are a folder the addon loads only when there is something to show ([ADR 0036](docs/adr/0036-the-whats-new-popup-is-a-folder-loaded-on-demand.md)). Before `v1.0.0`, as its own version: [SPEC-09 Q162](docs/specs/SPEC-09-risks-open-questions.md), answered by the owner on 2026-12-21 | an updated account sees it once, and a login with nothing to show loads nothing | `v0.24.0` |
-| **[M26 – The shared library](docs/roadmap/M26-azeroth-lib.md)** | `step/m26-…` | The module *Jobs* of `azeroth-lib` `v0.5.0` in place of the long builds driven by hand, after a step that frees the memory it needs; the other seven modules are not taken ([ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)) | the same results and saved data as `v1.1.0`, no limit raised | `v1.1.2`, with the changes of `v1.1.1` (Q166) |
+| **[M26 – The shared library](docs/roadmap/M26-azeroth-lib.md)** | `step/m26-…` | The module *Jobs* of `azeroth-lib` `v0.5.0` in place of the long builds driven by hand, after a step that frees the memory it needs; the other seven modules are not taken ([ADR 0039](docs/adr/0039-only-jobs-of-azeroth-lib-is-taken-now.md)) | the same results and saved data as `v1.1.0`, no limit raised | `v1.2.0`, with the changes of `v1.1.1` (Q166) and the Reports window |
 
 **Versions** ([ADR 0014](docs/adr/0014-one-version-per-milestone-and-feature-switches.md)): every milestone N is
 released as `v0.N.0` after its release preparation `M<N>.R`; fixes raise only the last number; `v1.0.0` follows M8.
@@ -99,6 +94,10 @@ Unfinished parts of later milestones are switched off in `Core/Features.lua`: a 
 
 The owner's dated decisions about the plan, newest first. They are kept as written; a later entry may replace an
 earlier one.
+
+**2026-12-28 (`v1.2.0`):** the owner used `main` with M26 in the game, found nothing wrong, and asked for the reports in a window of their own that does not
+close the Monitor, with a table, icons and a button that deletes every recording (M18.11 to M18.13), then for a new release. As it adds something a player sees,
+it is `v1.2.0` and not `v1.1.2`: the owner approved the number, the Italian news texts and the publication the same day. It holds M26 and the changes of `v1.1.1` too.
 
 **2026-12-27 (the shared library):** the owner decided that the released addons take the modules of `azeroth-lib` now, Threatwarden first,
 because it has no network; Accord and Unspoken follow only when it holds. The plan is M26

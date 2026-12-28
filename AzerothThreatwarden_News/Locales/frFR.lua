@@ -20,6 +20,18 @@ News.Register("frFR", {
 	NEWS_TIP_NEXT = "Suivant",
 	NEWS_TIP_DONE = "Terminé",
 
+	-- 1.2.0
+	N1_2_0_REPORTS_T = "Les rapports ont leur propre fenêtre",
+	N1_2_0_REPORTS_L = "Le Moniteur reste ouvert à côté. Chaque combat est une ligne.",
+	N1_2_0_REPORTS_W = "Tes combats enregistrés sont dans un tableau, dans une fenêtre à côté du Moniteur. La nouvelle fenêtre n'est pas encore testée en jeu.",
+	N1_2_0_REPORTS_1 = "Quatre icônes par ligne : ouvrir, replay, exporter, supprimer.",
+	N1_2_0_REPORTS_2 = "Clique sur le nom d'une colonne pour trier.",
+	N1_2_0_REPORTS_3 = "Tout supprimer… efface chaque enregistrement, après une question.",
+	N1_2_0_ESC_T = "Échap ferme une fenêtre à la fois",
+	N1_2_0_ESC_L = "D'abord la dernière ouverte, plus toutes d'un coup.",
+	N1_2_0_PLACES_T = "Analytics par lieu",
+	N1_2_0_PLACES_L = "Si le jeu cache le nom des ennemis, les combats sont classés par lieu.",
+
 	-- 1.1.0
 	N1_1_0_CASTBAR_T = "Le sort peut-il être interrompu ?",
 	N1_1_0_CASTBAR_L = "Sur les barres de nom, une couleur et un symbole le disent.",

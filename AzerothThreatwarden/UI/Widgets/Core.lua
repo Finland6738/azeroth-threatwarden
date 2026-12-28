@@ -34,11 +34,12 @@ local BUTTON_STYLES = {
 	secondary = { fill = "surface-3", ink = "text-1",    ring = "outline" },
 	ghost     = { fill = nil,         ink = "text-2",    ring = nil },
 	neon      = { fill = "surface-1", ink = "text-1",    ring = "neon", glow = "neon", glowAlpha = 0.5 },
+	danger    = { fill = "surface-1", ink = "err",       ring = "err" },   -- what deletes recordings
 }
 Widgets.BUTTON_STYLES = BUTTON_STYLES
 Widgets.HOVER, Widgets.PRESSED = 0.08, 0.12   -- the white layers of the states (FDCP)
 
--- opts: text, style ("primary" | "secondary" | "ghost" | "neon"), width (without it the button fits its text), height,
+-- opts: text, style ("primary" | "secondary" | "ghost" | "neon" | "danger"), width (without it the button fits its text), height,
 -- onClick. The primary button has the glow of the accent (dark themes, "Neon effects"), the neon one a ring and a glow in
 -- the neon colour; hover lays 8 % white over the shape and pressed 12 % (faded in 120 ms), a press shrinks the button to
 -- 0.97 (Motion.Press). :SetLabel(text), :GetLabel(), :SetEnabled(bool).

@@ -188,7 +188,7 @@ def full():
 
 
 def newest():
-    """The newest version that has pieces (1.1.0; 1.1.1 has none): the one an opening shows first."""
+    """The newest version that has pieces (1.2.0): the one an opening shows first."""
     return next(i for i, r in enumerate(releases()) if r["items"])
 
 
